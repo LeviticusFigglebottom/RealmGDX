@@ -1,0 +1,11 @@
+{
+  "names": {
+    "min_len": 3, "max_len": 8, "capitalize": "words", "forbid": ["uu"],
+    "rules": {
+      "given_m": [["<g_root><nope>", 1]],
+      "g_root": [["Tor", 1], ["Nuur", 1]],
+      "given_f": [["Una", 1]],
+      "settlement": [["<missing_{found}>", 1]]
+    }
+  }
+}
