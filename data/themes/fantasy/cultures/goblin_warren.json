@@ -101,6 +101,46 @@
     [
      "Mog",
      1
+    ],
+    [
+     "Wizz",
+     1
+    ],
+    [
+     "Grot",
+     1
+    ],
+    [
+     "Splug",
+     1
+    ],
+    [
+     "Nurk",
+     1
+    ],
+    [
+     "Bodge",
+     1
+    ],
+    [
+     "Klunk",
+     1
+    ],
+    [
+     "Yeep",
+     1
+    ],
+    [
+     "Skwee",
+     1
+    ],
+    [
+     "Lug",
+     1
+    ],
+    [
+     "Pox",
+     1
     ]
    ],
    "g_b": [
@@ -138,6 +178,30 @@
     ],
     [
      "rot",
+     1
+    ],
+    [
+     "muck",
+     1
+    ],
+    [
+     "wig",
+     1
+    ],
+    [
+     "sniff",
+     1
+    ],
+    [
+     "nob",
+     1
+    ],
+    [
+     "zit",
+     1
+    ],
+    [
+     "grin",
      1
     ]
    ],
@@ -195,6 +259,50 @@
     [
      "Spoon",
      1
+    ],
+    [
+     "Cheese",
+     1
+    ],
+    [
+     "Rock",
+     1
+    ],
+    [
+     "Stick",
+     1
+    ],
+    [
+     "Worm",
+     1
+    ],
+    [
+     "Fire",
+     1
+    ],
+    [
+     "Nail",
+     1
+    ],
+    [
+     "Mug",
+     1
+    ],
+    [
+     "Sock",
+     1
+    ],
+    [
+     "Bug",
+     1
+    ],
+    [
+     "Crust",
+     1
+    ],
+    [
+     "Lard",
+     1
     ]
    ],
    "boast_b": [
@@ -229,6 +337,30 @@
     [
      "ear",
      1
+    ],
+    [
+     "chewer",
+     1
+    ],
+    [
+     "smasher",
+     1
+    ],
+    [
+     "sniffer",
+     1
+    ],
+    [
+     "kicker",
+     1
+    ],
+    [
+     "eater",
+     1
+    ],
+    [
+     "hoarder",
+     1
     ]
    ],
    "boast_adj": [
@@ -258,6 +390,38 @@
     ],
     [
      "Sneaky",
+     1
+    ],
+    [
+     "Enormous",
+     1
+    ],
+    [
+     "Lucky",
+     1
+    ],
+    [
+     "Fearsome",
+     1
+    ],
+    [
+     "Unstabbable",
+     1
+    ],
+    [
+     "Wise",
+     1
+    ],
+    [
+     "Loud",
+     1
+    ],
+    [
+     "Untouchable",
+     1
+    ],
+    [
+     "Many-Knived",
      1
     ]
    ],
@@ -572,36 +736,36 @@
  "samples": {
   "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
   "given_m": [
-   "Murkbit",
-   "Nogg",
-   "Skratnik",
-   "Zaglick",
-   "Fizznik",
-   "Gnash",
-   "Nogg",
-   "Gnash",
-   "Nibgut",
-   "Bligwort"
+   "Krotzit",
+   "Rit",
+   "Yeepnik",
+   "Gnashsnout",
+   "Gobnik",
+   "Wort",
+   "Zag",
+   "Snot",
+   "Nurksniff",
+   "Skratket"
   ],
   "given_f": [
-   "Nib",
-   "Bliggob",
+   "Bodge",
    "Driblick",
-   "Krot",
-   "Zagket",
-   "Zagsnout",
-   "Murkbit",
-   "Murkrot",
+   "Lugket",
    "Nib",
-   "Fizz"
+   "Murkbit",
+   "Murkmuck",
+   "Blignob",
+   "Bliggrin",
+   "Bodge",
+   "Wort"
   ],
   "full_names": [
-   "Krotgob the Very Tall",
-   "Drib Biggrabber",
-   "Skratlick Eyetooth",
-   "Murk the Terrible",
-   "Fizzgob Spoonlicker",
-   "Drib the Unbeatable"
+   "Skratgob the Unbeatable",
+   "Skwee Cheesestabber",
+   "Klunksnout Naillicker",
+   "Blig the Clever",
+   "Wortgob Crustgrabber",
+   "Skwee the Lucky"
   ],
   "settlements": [
    {
@@ -661,9 +825,9 @@
    "chiefdom": "the Stink Tribe"
   },
   "generated_deities": [
-   "the Big Boss Terrible",
+   "the Big Boss Clever",
    "the Shiny One",
-   "the Big Boss Very Tall",
+   "the Big Boss Lucky",
    "the Shiny One"
   ],
   "eras": [

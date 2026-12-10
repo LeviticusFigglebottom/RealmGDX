@@ -162,6 +162,34 @@
     [
      "Thim",
      1
+    ],
+    [
+     "Bunt",
+     1
+    ],
+    [
+     "Dimm",
+     1
+    ],
+    [
+     "Fitch",
+     1
+    ],
+    [
+     "Kipp",
+     1
+    ],
+    [
+     "Lobb",
+     1
+    ],
+    [
+     "Ross",
+     1
+    ],
+    [
+     "Wim",
+     1
     ]
    ],
    "fey_b_m": [
@@ -406,6 +434,26 @@
     [
      "Gall",
      1
+    ],
+    [
+     "Puddle",
+     1
+    ],
+    [
+     "Thimble",
+     1
+    ],
+    [
+     "Cobble",
+     1
+    ],
+    [
+     "Mallow",
+     1
+    ],
+    [
+     "Toadstool",
+     1
     ]
    ],
    "hf_b": [
@@ -459,6 +507,18 @@
     ],
     [
      "pocket",
+     1
+    ],
+    [
+     "knock",
+     1
+    ],
+    [
+     "wallow",
+     1
+    ],
+    [
+     "cap",
      1
     ]
    ],
@@ -880,6 +940,14 @@
     [
      "-~at-~the-Stile",
      1
+    ],
+    [
+     "stile",
+     2
+    ],
+    [
+     "gate",
+     1
     ]
    ],
    "hs_suf_mine": [
@@ -1252,8 +1320,8 @@
  "samples": {
   "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
   "given_m": [
-   "Cobo",
-   "Fenock",
+   "Fitcho",
+   "Lirrock",
    "Burdock",
    "Yarrow",
    "Basil",
@@ -1268,20 +1336,20 @@
    "Wren",
    "Nettle",
    "Hyssop",
-   "Quillia",
+   "Tibbia",
    "Patience",
    "Snowdrop",
    "Hyssop",
-   "Nimette",
+   "Puckette",
    "Clover"
   ],
   "full_names": [
-   "Patience Buttonwort",
-   "Quillina Mosswhistle",
-   "Alder Willowhollow",
+   "Patience Cobbleroot",
+   "Quillina Mossby",
+   "Alder Brackenknock",
    "Clover Mothwing",
-   "Tamble Brambleroot",
-   "Nettle Crookwort"
+   "Ashble Toadpocket",
+   "Nettle Bramblefoot"
   ],
   "settlements": [
    {
@@ -1297,7 +1365,7 @@
     "biome": "blossom_vale"
    },
    {
-    "name": "Moss-at-the-Stile",
+    "name": "Owl Toadstile",
     "gloss": null,
     "founding_reason": "found.crossroads",
     "biome": "deepwood"
@@ -1341,10 +1409,10 @@
    "chiefdom": "the Hundred of Brambleholt"
   },
   "generated_deities": [
-   "Tamia of the Hill",
-   "Mottia of the Hill",
+   "the Sleeping King of the Crossroads",
+   "Buntia of the Hill",
    "the Sleeping King of Mouse-Bones",
-   "Hobia of the Hill"
+   "Buntwen of the Hill"
   ],
   "true_names": [
    "Cinderwick",

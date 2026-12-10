@@ -104,6 +104,46 @@
     [
      "Rann",
      1
+    ],
+    [
+     "Art",
+     1
+    ],
+    [
+     "Cuan",
+     1
+    ],
+    [
+     "Lorc",
+     1
+    ],
+    [
+     "Murch",
+     1
+    ],
+    [
+     "Brann",
+     1
+    ],
+    [
+     "Conn",
+     1
+    ],
+    [
+     "Diarm",
+     1
+    ],
+    [
+     "Fionn",
+     1
+    ],
+    [
+     "Gill",
+     1
+    ],
+    [
+     "Tormod",
+     1
     ]
    ],
    "cm_end": [
@@ -129,6 +169,14 @@
     ],
     [
      "ric",
+     1
+    ],
+    [
+     "ain",
+     2
+    ],
+    [
+     "or",
      1
     ]
    ],
@@ -179,6 +227,30 @@
     ],
     [
      "Eachann",
+     1
+    ],
+    [
+     "Ruairidh",
+     1
+    ],
+    [
+     "Coinneach",
+     1
+    ],
+    [
+     "Uilleam",
+     1
+    ],
+    [
+     "Padruig",
+     1
+    ],
+    [
+     "Somhairle",
+     1
+    ],
+    [
+     "Torquil",
      1
     ]
    ],
@@ -238,7 +310,7 @@
      1
     ],
     [
-     "Ead",
+     "Orl",
      1
     ],
     [
@@ -251,6 +323,38 @@
     ],
     [
      "Dear",
+     1
+    ],
+    [
+     "Ciar",
+     1
+    ],
+    [
+     "Rois",
+     1
+    ],
+    [
+     "Beath",
+     1
+    ],
+    [
+     "Muir",
+     1
+    ],
+    [
+     "Teag",
+     1
+    ],
+    [
+     "Sian",
+     1
+    ],
+    [
+     "Brig",
+     1
+    ],
+    [
+     "Lile",
      1
     ]
    ],
@@ -281,6 +385,14 @@
     ],
     [
      "ie",
+     1
+    ],
+    [
+     "ina",
+     1
+    ],
+    [
+     "ean",
      1
     ]
    ],
@@ -327,6 +439,30 @@
     ],
     [
      "Deirdre",
+     1
+    ],
+    [
+     "Rhona",
+     1
+    ],
+    [
+     "Iseabail",
+     1
+    ],
+    [
+     "Peigi",
+     1
+    ],
+    [
+     "Oighrig",
+     1
+    ],
+    [
+     "Beathag",
+     1
+    ],
+    [
+     "Ealasaid",
      1
     ]
    ],
@@ -942,36 +1078,36 @@
  "samples": {
   "note": "Golden outputs of the reference realiser (docs/CULTURES.md 5) with name_seed = (u32)mix64((salt << 20) + i*7919 + 13), salt = sum of the culture id's character codes. A port must reproduce these exactly.",
   "given_m": [
-   "Lachlan",
-   "Moras",
-   "Tavach",
-   "Seoral",
-   "Iain",
-   "Gormie",
-   "Niallric",
+   "Padruig",
+   "Taval",
+   "Ewanach",
+   "Seorach",
+   "Seumas",
+   "Moral",
+   "Lorcor",
    "Ruadh",
-   "Somhach",
-   "Alastas"
+   "Brannas",
+   "Diarmal"
   ],
   "given_f": [
-   "Eadiona",
-   "Maira",
-   "Caita",
-   "Maira",
-   "Sine",
-   "Eadith",
+   "Beathith",
+   "Ceita",
+   "Eila",
    "Una",
-   "Dearel",
-   "Briag",
+   "Una",
+   "Beathel",
+   "Ciara",
+   "Brigina",
+   "Caitag",
    "Sine"
   ],
   "full_names": [
-   "Coll mac Alastach",
-   "Caitie nic Seoran",
-   "Ferghach mac Lachas",
-   "Sinead nic Ruadhan",
-   "Dughie mac Caelan",
-   "Moread nic Torcall"
+   "Fingal mac Diarmach",
+   "Eilean nic Dughach",
+   "Gormach mac Ruadhie",
+   "Sorchead nic Brodan",
+   "Artal mac Dunan",
+   "Orlead nic Calum"
   ],
   "settlements": [
    {
@@ -1031,10 +1167,10 @@
    "chiefdom": "Clan Glenlie"
   },
   "generated_deities": [
-   "Saint Gormas",
-   "Saint Angus",
-   "Saint Brodal",
-   "Saint Ruadhal"
+   "Saint Morie",
+   "Saint Torcall",
+   "Saint Coll",
+   "Saint Eoinric"
   ],
   "eras": [
    {
