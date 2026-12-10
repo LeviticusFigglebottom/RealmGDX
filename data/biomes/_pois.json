@@ -119,7 +119,7 @@
       "builder": "planned:bridge_stone",
       "placement": "river_road_crossing",
       "min_spacing_km": 5.0,
-      "situations": ["threat"],
+      "situations": ["threat", "caravan_missing"],
       "doc": "Old stone bridge with a lair underneath; the troll charges a toll in riddles or flesh.",
       "tags": ["monster"]
     },
@@ -405,7 +405,7 @@
       "builder": "planned:slot_carve",
       "placement": "canyon_floor",
       "min_spacing_km": 2.0,
-      "situations": ["lost_item"],
+      "situations": ["lost_item", "caravan_missing"],
       "doc": "Narrow, deep cut; floods when it rains upstream.",
       "tags": ["hazard"]
     },
@@ -740,7 +740,7 @@
       "builder": "planned:gibbet",
       "placement": "crossroads",
       "min_spacing_km": 2.0,
-      "situations": ["feud"],
+      "situations": ["feud", "debt"],
       "doc": "An iron cage on a post at a crossroads; a warning to brigands.",
       "tags": [],
       "gore_variants": {

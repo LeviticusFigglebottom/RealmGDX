@@ -99,7 +99,9 @@
         "waterhole",
         "plague_village",
         "leper_colony",
-        "sulfur_vent"
+        "sulfur_vent",
+        "woodcutters_camp",
+        "charcoal_burners_clearing"
       ],
       "quest_kinds": [
         "relieve_shortage"
@@ -234,7 +236,9 @@
         "gallows_hill",
         "gibbet_cage",
         "hanging_tree",
-        "pirate_gibbets"
+        "pirate_gibbets",
+        "woodcutters_camp",
+        "hunting_lodge"
       ],
       "quest_kinds": [
         "end_feud"
@@ -342,7 +346,9 @@
         "blight_heart",
         "wolf_den",
         "plague_pit",
-        "wreckers_light"
+        "wreckers_light",
+        "hillfort",
+        "skyshard_isle"
       ],
       "quest_kinds": [
         "clear_threat"
@@ -566,7 +572,9 @@
         "stilt_village_ruin",
         "haunted_manor",
         "hanging_tree",
-        "witch_hut"
+        "witch_hut",
+        "charcoal_burners_clearing",
+        "hunting_lodge"
       ],
       "quest_kinds": [
         "find_missing"
@@ -825,7 +833,8 @@
         "nomad_camp",
         "caravanserai",
         "troll_bridge",
-        "slot_canyon"
+        "slot_canyon",
+        "sand_swallowed_caravan"
       ],
       "quest_kinds": [
         "recover_caravan"
@@ -1004,7 +1013,8 @@
         "witch_hut",
         "sacrificial_altar",
         "plague_village",
-        "blight_heart"
+        "blight_heart",
+        "mirage_shrine"
       ],
       "quest_kinds": []
     },
@@ -1173,7 +1183,9 @@
         "mausoleum_row",
         "witch_hut",
         "bog_body_site",
-        "giant_grave"
+        "giant_grave",
+        "sand_swallowed_caravan",
+        "mirage_shrine"
       ],
       "quest_kinds": []
     },
