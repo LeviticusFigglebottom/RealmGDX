@@ -99,9 +99,62 @@ python3 tools/biome_sheets/render.py --data data/biomes --out /tmp/biome_sheets
 
 ---
 
+## Job 4: `biome-distinctness`, data fixes from the biome-sheets report (PR #1)
+**Goal.** Make every biome visually and mechanically distinct, and make every `distinct_from` claim true. The lead's decisions are below; follow them.
+Measure with the merged tool `tools/biome_sheets` (see `docs/BIOME_SHEETS.md`). Read `docs/BIOMES.md`, `docs/STYLE_RULES.md` (palette jitter/shade rules), and `docs/STRUCTURES.md` for building ids.
+
+**Lead decisions (2026-12-10):**
+1. **deepwood vs mixed_forest.**
+   - Deepwood goes darker and cooler: deep blue-green canopy, moss-lit floor, huge trunks. It keeps `giant_tree`, `hanging_tree` and `fairy_ring`.
+   - Mixed_forest goes brighter and warmer: oak/beech/birch mix and dappled gold. Swap its shared POIs for working-forest ones that exist in `data/biomes/_pois.json`, such as woodcutter, hunting or charcoal POIs; check the ids. Move `witch_hut` to deepwood or witchwood only.
+2. **blossom_vale vs temperate_meadow.** Make blossom dominate: pink-white petal ground cover and blossom canopy in the top-ground and flora rows. The meadow stays green-gold baseline. Drop at least 3 shared POIs from one side.
+3. **lakeland vs river_delta.**
+   - Lakeland: blue-green water edge, lilies, willow greens, reed.
+   - River_delta: ochre-brown mud, papyrus gold, terracotta mudbrick.
+   - Split the shared `drowned_village` and `sunken_temple` so each lives in one biome only.
+4. **badlands vs desert_dunes.**
+   - Badlands: striped clay bands (red, ochre, purple, cream) as distinct strata groups. It keeps `dragon_skeleton` and `bone_pit`.
+   - Desert_dunes: pure sand-golds; give it other POIs (buried city, sand-swallowed caravan, mirage shrine, if present in `_pois.json`).
+   - Claims: badlands becomes "almost nothing burns" with `matter.fire_spread_mult` = 0.1. Desert_dunes becomes "almost no plants" (keep its 2 flora).
+5. **steppe** separates from meadow, birch_hills, tundra and savanna. Steppe is dry straw, olive and khaki with sway-grass; savanna is red soil, gold grass and flat crowns; tundra is pastel lichen and grey-green; birch_hills is pale trunks, white bark and autumn gold.
+6. **Other claims.**
+   - Jungle must have the highest mean flora chroma (raise its accent ramps above oasis) and keep "maximum colour".
+   - Blighted_land becomes the least saturated non-glow palette, or its claim is reworded to "drained, sickly".
+   - Obsidian_fields becomes the most isolated top ground (glassy black-violet with a sheen accent), or its claim is reworded.
+   - For blighted_land's "only overlay", reword to "the overlay that spreads". Overlays are listed in `_index.json`.
+7. **Housekeeping.**
+   - Dedupe the 2 ramps declared twice.
+   - Wire each unused local group into a role, or delete it. Prefer wiring: `turquoise_shallows` → shallow water, `aurora` → sky/ambient accent, `glowworm` → cave ceiling accent, `hedge` → field boundaries, and so on.
+   - Identical shared colours between related biomes (e.g. sandstone in desert and oasis) are allowed if intentional; note them.
+8. Keep every file valid against existing consumers. Do not rename biome ids or group ids that other areas reference: grep `data/**` before renaming anything.
+
+**May touch only:** `data/biomes/**`, `docs/BIOMES.md` (claims and tables only), and `docs/BIOME_SHEETS.md` (only if you adjust thresholds with justification).
+
+**Verify:**
+- `python3 tools/biome_sheets/render.py --data data/biomes --out /tmp/bs` and attach `report.md`. The targets:
+  - no look-alike or feature-twin pairs;
+  - palette-twins at most 2, each justified in the PR;
+  - 0 contradicted claims;
+  - 0 duplicate ramps;
+  - 0 unused groups.
+- Attach before/after `overview.png` (PR comment images are fine; don't commit them).
+- All JSON parses. `python3 tools/config_lint.py` still reports 0 errors (read-only check).
+- If the `datalint` job has merged by then, `python3 tools/datalint/datalint.py data` must also show no new errors.
+
+**Build/test:**
+```
+python3 -m pip install -r tools/biome_sheets/requirements.txt
+python3 -m pytest -q tools/biome_sheets/tests
+python3 tools/biome_sheets/render.py --data data/biomes --out /tmp/bs && cat /tmp/bs/report.md
+python3 tools/config_lint.py
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
 | datalint | open | – | |
 | textgen-preview | open | – | |
-| biome-sheets | open | – | |
+| biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
+| biome-distinctness | open | – | data fixes from the PR #1 report; lead decisions in job 4 |
