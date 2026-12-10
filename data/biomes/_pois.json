@@ -394,7 +394,7 @@
       "builder": "planned:rock_arch",
       "placement": "canyon_or_coast",
       "min_spacing_km": 3.0,
-      "situations": [],
+      "situations": ["threat"],
       "doc": "A stone arch; a famous meeting place and ambush spot.",
       "tags": ["landmark"]
     },

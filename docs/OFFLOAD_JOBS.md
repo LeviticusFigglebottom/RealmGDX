@@ -334,4 +334,4 @@ python3 tools/config_lint.py
 | text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
 | datalint-fixes | blocked on job 5 | – | clear the baseline to empty; lead decisions in job 6 |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
-| poi-situation-sync | open | – | wire PR #5 POIs into situation_kinds; audit all 88; new two-way datalint rule |
+| poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |

@@ -348,7 +348,8 @@
         "plague_pit",
         "wreckers_light",
         "hillfort",
-        "skyshard_isle"
+        "skyshard_isle",
+        "natural_arch"
       ],
       "quest_kinds": [
         "clear_threat"
