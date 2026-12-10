@@ -25,6 +25,8 @@ Useful flags:
 | `--topics a,b` | Dialogue topic files to expand (default `greeting,haggle,rumour,request,refusal,threat,barks`). |
 | `--profiles file.json` | Your own trait profiles: `[{"id", "traits": [8 ints -100..100], "mood", "opinion", "doc"}]`, axes in SIM_CONTRACT order (Bold, Kind, Honest, Greedy, Pious, Ambitious, Loyal, Hot). |
 | `--theme NAME` | Theme folder under `data/themes` (default `fantasy`). |
+| `--context file.json` | Extra stub values for sim-supplied name context variables, `{"key": [["value", weight], ...]}`, merged over the built-in table (`CONTEXT_STUBS` in `tgp/analysis.py`, e.g. `ordinal_f`, `nisba`). |
+| `--no-context` | Leave sim-supplied context variables as `{key}` gaps, which is the old behaviour; uniqueness figures for cultures that use them will read low. |
 | `--no-transforms` | Skip voice transforms (hedges, oaths, ellipses, stutter, address). |
 | `--strict` | Exit 1 when there are error-level findings (unknown symbols, missing rules). Without it the exit code is 0 unless the tool itself fails. |
 
@@ -69,4 +71,4 @@ Dialogue tables give unique-line ratio per topic and profile, the most repeated 
 - The RNG is SplitMix64, not ChronicleRng, so the drawn names are not the game's names for the same seed. Golden `samples` are only checked for being producible by the grammar.
 - Variables (`{speaker.name}` and so on) are not filled; each counts as one form.
 - Role weights and per-NPC quirks are not applied; profiles only set the 8 traits, mood and opinion.
-- Rule names or context keys filled by code (for example imperial `{ordinal_f}`) show up as gaps; check them against the generator before treating them as data bugs.
+- Context variables filled by the sim (for example imperial `{ordinal_f}`, wellfolk `{nisba}`) are filled with stub values from `CONTEXT_STUBS`, so name uniqueness is realistic. A new sim-supplied key needs a stub there (or via `--context`); until then it shows up as a gap, so check it against the generator before treating it as a data bug.

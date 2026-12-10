@@ -196,7 +196,7 @@ python3 tools/config_lint.py
 ---
 
 ## Job 6: `datalint-fixes`, clear the datalint baseline (PR #3)
-**Start only after job 5 is merged** (job 4 merged 2026-12-10) (see the job log); they edit the same culture/dialogue/biome files. Rebase on the latest `main` first.
+**Ready (2026-12-10): jobs 4, 5 and 8 are merged.** Start from the latest `main`. It includes job 8's datalint rule **R109** (POI/situation links, both ways) and its `situation_kinds.json` edits, so build on them: keep R109 at 0, and if the new `contest` template (decision 4) uses POIs, add them on both sides of the link (see the job log); they edit the same culture/dialogue/biome files. Rebase on the latest `main` first.
 **Goal.** `tools/datalint` reports **0 errors with an empty `tools/datalint/baseline.json`**, and warnings ≤ 10, each justified in the PR. Read `docs/DATALINT.md` for the rule ids.
 
 **Lead decisions (2026-12-10):**
@@ -214,6 +214,7 @@ python3 tools/config_lint.py
    - Use only kinds in the committed `docs/SIM_CONTRACT.md` enums. **Do not edit SIM_CONTRACT.md**; if a kind is truly missing, list it in the PR for the lead.
 6. **K302** (knobs marked "requested" that `schema.json` already has): drop the "requested" markers in the data. Don't edit `schema.json`.
 7. **Warnings (R103/R104/R106/R108/U203 and the rest).** Fix all you can by the same principles. Justify any you leave.
+9. **Elder-aside join (found reviewing PR #7; was already on `main`):** the `elder_ramble` transform (`voice.json`, op `suffix`) appends `common.elder_aside` lines that all begin with "...". The game's suffix join gives "here. ...My knees told me..." and the preview gives "here....my knees". Fix it in data only (the game grammar belongs to the M2 work). Rewrite every `common.elder_aside` line (and any other suffix-fed aside list that starts with "...", e.g. `common.child_aside`) as a standalone sentence with a rambling opener, e.g. "Mind you, my knees told me rain was coming." or "In my day we'd have had them in the stocks, you know." Keep ≥ 8 forms. Check: no "...." and no ". ..." in the textgen preview samples.
 
 **May touch only:**
 - `data/combat/**`, `data/crafting/**`, `data/structures/**`, `data/quests/**`, `data/magic/**`, `data/monsters/**`;
@@ -331,7 +332,7 @@ python3 tools/config_lint.py
 | textgen-preview | **merged** | PR #2 (offload/textgen-preview) | 33 tests; findings + spec decision queued as job 5 |
 | biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
 | biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
-| text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
-| datalint-fixes | blocked on job 5 | – | clear the baseline to empty; lead decisions in job 6 |
+| text-variety | **merged** | PR #7 | preview 0/0; floor misses 28 → 0; greet/refuse/threat 76–86% unique; full names ≥ 95.9%; imperial max_len 12 → 14 accepted; game dialogue tests pass |
+| datalint-fixes | **ready** | – | jobs 4, 5 and 8 merged; rebase on main, keep R109 green; lead decisions in job 6 (+ decision 9) |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
