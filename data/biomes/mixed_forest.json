@@ -65,8 +65,6 @@
       "oakleaf",
       "birch",
       "birchleaf",
-      "pine",
-      "pinebark",
       "bark",
       "bush",
       "moss",
@@ -82,10 +80,34 @@
         "sway": 1.0,
         "glow": false,
         "surface": "LEAF"
+      },
+      "goldlitter": {
+        "hex": ["#6a5a2a", "#7a6a30", "#8a7434", "#5e4a26", "#9a8a3e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "beechleaf": {
+        "hex": ["#7aa034", "#8cb03c", "#9cba48", "#b0b84a", "#c8a440"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
+      },
+      "beechbark": {
+        "hex": ["#8a8478", "#9a9488", "#7a746a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "WOOD"
+      },
+      "sunfleck": {
+        "hex": ["#c8b050", "#d8c060", "#e0cc78"],
+        "sway": 1.0,
+        "glow": false,
+        "surface": "GRASS"
       }
     },
     "roles": {
-      "top": "litter",
+      "top": "goldlitter",
       "sub": "soil",
       "deep": "strata",
       "cliff": "stone",
@@ -122,14 +144,18 @@
       "scale": [0.8, 1.2]
     },
     {
-      "species": "pine",
-      "op": "pine",
+      "species": "beech",
+      "op": "oak",
       "density_per_ha": 10,
       "slope": [0.1, 0.7],
       "wetness": [0, 0.7],
       "altitude": [0.3, 1],
       "cluster": 0.5,
-      "scale": [0.8, 1.2]
+      "scale": [0.8, 1.2],
+      "palette": {
+        "bark": "beechbark",
+        "oakleaf": "beechleaf"
+      }
     },
     {
       "species": "fern",
@@ -187,6 +213,11 @@
       "group": "moss",
       "density": 0.2,
       "where": "north_faces"
+    },
+    {
+      "group": "sunfleck",
+      "density": 0.1,
+      "where": "canopy_gaps"
     }
   ],
   "fauna": {
@@ -251,20 +282,8 @@
   },
   "pois": [
     {
-      "poi": "giant_tree",
-      "weight": 2
-    },
-    {
-      "poi": "hermit_cottage",
-      "weight": 2
-    },
-    {
       "poi": "bandit_camp",
       "weight": 2.5
-    },
-    {
-      "poi": "witch_hut",
-      "weight": 1.2
     },
     {
       "poi": "wolf_den",
@@ -277,10 +296,6 @@
     {
       "poi": "ruined_tower",
       "weight": 1.2
-    },
-    {
-      "poi": "fairy_ring",
-      "weight": 2
     },
     {
       "poi": "cave_mouth",

@@ -33,7 +33,7 @@ The registry has **37 biomes**:
 ```
 data/biomes/_index.json           id, name, family, rollout, overlay?, layer: the registry order
 data/biomes/_pois.json            POI catalogue: every POI declared once (builder, placement, spacing, situations, gore variants)
-data/biomes/_shared_palette.json  settlement material groups every biome may use (shingle, slate, adobe, logwall, felt...)
+data/biomes/_shared_palette.json  groups every biome may use: settlement materials (shingle, slate, adobe, logwall, felt...) and natural ramps several biomes share (sandstone, granite, dunesand, peat, snow)
 data/biomes/<id>.json             one biome
 ```
 
@@ -221,16 +221,16 @@ Current result: 0 errors, 0 biome warnings.
 | 15 | `taiga` | Taiga | cold | M8 | -6..3 / 0.35..0.75 / 20..700 | Near-black spruce under white snow; seasonal extremes; tracks in snow. | tracks_persist, deep_winter, cold_exposure |
 | 16 | `tundra` | Tundra | cold | catalogue | -15..-5 / 0.15..0.5 / 0..400 | Flat pastel lichen floor, zero trees, aurora sky; bones thaw from the ground. | aurora_magic, permafrost, endless_sky |
 | 17 | `redrock_canyon` | Red-Rock Canyon | arid | catalogue | 12..24 / 0.1..0.35 / 300..1500 | Banded red stone and vertical canyon play; flash floods. | flash_floods, strata_bands, ledge_fighting |
-| 18 | `badlands` | Badlands | arid | catalogue | 8..22 / 0.05..0.3 / 100..900 | Multicolour striped clay maze; fossils and bone dragons; nothing burns. | crumbling_hoodoos, fossil_trade, gumbo |
+| 18 | `badlands` | Badlands | arid | catalogue | 8..22 / 0.05..0.3 / 100..900 | Multicolour striped clay maze; fossils and bone dragons; almost nothing burns. | crumbling_hoodoos, fossil_trade, gumbo |
 | 19 | `steppe` | Grass Steppe | arid | M8 | 4..16 / 0.2..0.45 / 50..800 | Moving sea of sway-grass to the horizon; mobile towns; fire fronts. | grass_fire_fronts, far_horizon, mobile_towns |
 | 20 | `savanna` | Savanna | hot | catalogue | 20..30 / 0.3..0.6 / 50..1200 | Gold grass + flat crowns + red soil; wet/dry season engine. | wet_dry_seasons, waterhole_dusk, termite_cathedrals |
-| 21 | `desert_dunes` | Desert Dunes | hot | catalogue | 22..34 / 0.0..0.12 / 0..800 | Pure sand-gold, no plants, shifting terrain; extreme day/night. | migrating_dunes, diurnal_extremes, no_soak |
+| 21 | `desert_dunes` | Desert Dunes | hot | catalogue | 22..34 / 0.0..0.12 / 0..800 | Pure sand-gold where almost nothing grows; shifting terrain; extreme day/night. | migrating_dunes, diurnal_extremes, no_soak |
 | 22 | `oasis` | Oasis | hot | catalogue | 20..34 / 0.0..0.2 / 0..600 (overlay: worldgen) | Turquoise water and green palms against sand; a tiny overlay biome that dominates trade. | water_rights, caravan_hub, sacred_spring |
 | 23 | `ashlands` | Volcanic Ashlands | volcanic | catalogue | 5..25 / 0.1..0.6 / 100..2000 | Grey-black ground with yellow sulfur and orange glow; fertile margins. | ashfall, fertile_edges, vent_forges |
 | 24 | `obsidian_fields` | Obsidian Fields | volcanic | catalogue | 5..30 / 0.0..0.5 / 200..2500 | Black mirror-glass ground with orange glowing seams; the most alien surface. | razor_ground, mirror_world, live_fissures |
 | 25 | `fungal_forest` | Fungal Forest | arcane | catalogue | 8..20 / 0.7..1.0 / 0..500 | Violet/teal caps the size of trees, glowing at night; spore mechanics. | spore_visions, spore_explosion, night_glow |
 | 26 | `crystal_barrens` | Crystal Barrens | arcane | catalogue | -5..25 / 0.0..0.6 / 100..2000 | Glowing blue/rose crystal on grey; Storm chains; caustic rainbows. | resonance, prism_light, humming |
-| 27 | `blighted_land` | Blightlands | dark | M8 | -5..25 / 0.0..1.0 / 0..1500 (overlay: worldgen_or_chronicle) | Desaturated violet-grey with glowing veins; the only biome that spreads (overlay). | blight_spread, crop_failure, cleansing, undead_regen |
+| 27 | `blighted_land` | Blightlands | dark | M8 | -5..25 / 0.0..1.0 / 0..1500 (overlay: worldgen_or_chronicle) | Drained, sickly violet-grey with glowing veins; the overlay that spreads. | blight_spread, crop_failure, cleansing, undead_regen |
 | 28 | `necropolis_plain` | Barrow Plain & Necropolis | dark | M8 | 0..18 / 0.15..0.6 / 50..600 | Permanent dusk over mounds and tomb streets; the undead's home turf. | moonless_rising, grave_goods, ever_dusk |
 | 29 | `warscar` | Warscar | dark | M8 | -10..35 / 0.0..1.0 / 0..1500 (overlay: chronicle_event:battle) | History made visible: an overlay that only exists because a battle happened there. | chronicle_born, salvage, restless_dead |
 | 30 | `coastal_cliffs` | Coastal Cliffs | coastal | M8 | 3..16 / 0.4..0.9 / 10..200 | Vertical sea walls, white guano ledges, surf; gale shoves. | gales, wreckers, tide_caves |

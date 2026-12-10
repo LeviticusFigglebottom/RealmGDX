@@ -37,7 +37,7 @@
     "features": ["swells", "kurgans", "gullies"],
     "strata": [
       {
-        "group": "dirt",
+        "group": "chernozem",
         "depth_m": 1.5
       },
       {
@@ -51,10 +51,10 @@
     ]
   },
   "palette": {
-    "inherit": ["dirt", "strata", "stone", "pebble", "flower"],
+    "inherit": ["strata", "stone", "pebble", "flower"],
     "groups": {
       "steppegrass": {
-        "hex": ["#a8a85a", "#9a9a4a", "#b8b86a", "#8a9048", "#c0b070"],
+        "hex": ["#b8a870", "#a89a60", "#c8b47c", "#8a8650", "#9a9460"],
         "sway": 1.0,
         "glow": false,
         "surface": "GRASS"
@@ -70,11 +70,23 @@
         "sway": 0.0,
         "glow": false,
         "surface": "CLOTH"
+      },
+      "chernozem": {
+        "hex": ["#2e2822", "#38302a", "#26201c", "#40362e"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "steppeoak": {
+        "hex": ["#5a6a34", "#6a7a3c", "#4e5c2e", "#7a8848"],
+        "sway": 0.5,
+        "glow": false,
+        "surface": "LEAF"
       }
     },
     "roles": {
       "top": "steppegrass",
-      "sub": "dirt",
+      "sub": "chernozem",
       "deep": "strata",
       "cliff": "stone",
       "path": "path",
@@ -97,7 +109,10 @@
       "wetness": [0.3, 1],
       "altitude": [0, 1],
       "cluster": 0.0,
-      "scale": [0.7, 1.0]
+      "scale": [0.7, 1.0],
+      "palette": {
+        "oakleaf": "steppeoak"
+      }
     },
     {
       "species": "tall_grass",
@@ -219,10 +234,6 @@
     {
       "poi": "gallows_hill",
       "weight": 0.5
-    },
-    {
-      "poi": "bone_pit",
-      "weight": 1
     },
     {
       "poi": "caravanserai",

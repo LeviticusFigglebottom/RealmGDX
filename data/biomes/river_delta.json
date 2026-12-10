@@ -64,7 +64,7 @@
         "surface": "GRASS"
       },
       "papyrus": {
-        "hex": ["#5a8a2a", "#6a9a34", "#7aaa40"],
+        "hex": ["#b8a040", "#c8b04c", "#a89038", "#d8c060"],
         "sway": 1.0,
         "glow": false,
         "surface": "LEAF"
@@ -76,14 +76,20 @@
         "surface": "SOIL"
       },
       "mudbrick": {
-        "hex": ["#8a6a4a", "#9a7a56", "#7a5c40", "#a8885e"],
+        "hex": ["#b0603a", "#a05232", "#c07048", "#904a2c"],
         "sway": 0.0,
         "glow": false,
         "surface": "STONE"
+      },
+      "ochremud": {
+        "hex": ["#8a6a3a", "#7a5a30", "#9a7a44", "#6a4e2a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "MUD"
       }
     },
     "roles": {
-      "top": "deltagrass",
+      "top": "ochremud",
       "sub": "richsilt",
       "deep": "strata",
       "cliff": "mudbrick",
@@ -142,6 +148,11 @@
       "group": "wheat",
       "density": 0.0,
       "where": "fields_only"
+    },
+    {
+      "group": "deltagrass",
+      "density": 0.3,
+      "where": "channel_banks"
     }
   ],
   "fauna": {
@@ -226,10 +237,6 @@
     {
       "poi": "toll_bridge",
       "weight": 1.5
-    },
-    {
-      "poi": "sunken_temple",
-      "weight": 1
     },
     {
       "poi": "plague_pit",

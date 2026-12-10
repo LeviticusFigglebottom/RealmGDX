@@ -50,7 +50,7 @@
     "inherit": ["basalt", "hot", "ember", "mglass", "slag", "ash"],
     "groups": {
       "obsidian": {
-        "hex": ["#0e0c12", "#1a1620", "#24202c", "#08060a"],
+        "hex": ["#180826", "#260a40", "#341056", "#0c0414", "#4a2a80"],
         "sway": 0.0,
         "glow": false,
         "surface": "GLASS"

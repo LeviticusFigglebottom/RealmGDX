@@ -54,25 +54,25 @@
     "inherit": ["litter", "fern", "moss", "hmoss", "root", "bark", "cstone", "dmoss"],
     "groups": {
       "junglefloor": {
-        "hex": ["#4a2a18", "#5a3420", "#3a2214", "#3a4a1e"],
+        "hex": ["#6a2e18", "#7a3a1e", "#5a2614", "#3a6a1e"],
         "sway": 0.0,
         "glow": false,
         "surface": "SOIL"
       },
       "junglecanopy": {
-        "hex": ["#1e5a1e", "#2a6a24", "#165016", "#3a7a2a", "#4a8a30"],
+        "hex": ["#0e7a2a", "#149034", "#0a6622", "#22a040", "#3ab048"],
         "sway": 0.4,
         "glow": false,
         "surface": "LEAF"
       },
       "liana": {
-        "hex": ["#3a5a20", "#4a6a28"],
+        "hex": ["#2a8a2a", "#3aa034"],
         "sway": 0.95,
         "glow": false,
         "surface": "HANG"
       },
       "bloom": {
-        "hex": ["#e83a6a", "#f08a1a", "#a03ad0", "#f0d020"],
+        "hex": ["#ff2a6a", "#ff8a10", "#b028f0", "#ffd810"],
         "sway": 1.0,
         "glow": false,
         "surface": "LEAF"
@@ -84,7 +84,7 @@
         "surface": "SOIL"
       },
       "temple_stone": {
-        "hex": ["#7a7a5a", "#6a6a4a", "#8a8a6a", "#5a5a40"],
+        "hex": ["#6a8a4a", "#5a7a3e", "#7a9a5a", "#4a6a36"],
         "sway": 0.0,
         "glow": false,
         "surface": "STONE"

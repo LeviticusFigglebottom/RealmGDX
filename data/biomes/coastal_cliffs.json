@@ -62,7 +62,7 @@
         "surface": "LEAF"
       },
       "seagrass": {
-        "hex": ["#7a9a4a", "#8aaa54", "#6a8a40"],
+        "hex": ["#8a9a6a", "#9aa878", "#7a8a5c"],
         "sway": 1.0,
         "glow": false,
         "surface": "GRASS"

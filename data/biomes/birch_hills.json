@@ -37,7 +37,7 @@
     "features": ["rounded_hills", "valley_lakes", "erratics"],
     "strata": [
       {
-        "group": "dirt",
+        "group": "podzol",
         "depth_m": 1.0
       },
       {
@@ -51,10 +51,10 @@
     ]
   },
   "palette": {
-    "inherit": ["birch", "birchleaf", "grass", "tuft", "dirt", "strata", "stone", "pebble", "bush", "fern", "flower"],
+    "inherit": ["birch", "birchleaf", "grass", "strata", "stone", "pebble", "bush", "fern", "flower"],
     "groups": {
       "hillgrass": {
-        "hex": ["#8a9a3a", "#9aaa44", "#7a8a30", "#aab650"],
+        "hex": ["#a0b070", "#b0c080", "#90a060", "#c0c890"],
         "sway": 0.0,
         "glow": false,
         "surface": "GRASS"
@@ -70,11 +70,17 @@
         "sway": 0.0,
         "glow": false,
         "surface": "WOOD"
+      },
+      "podzol": {
+        "hex": ["#a8a498", "#989488", "#b8b4a8", "#8a8478"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
       }
     },
     "roles": {
       "top": "hillgrass",
-      "sub": "dirt",
+      "sub": "podzol",
       "deep": "strata",
       "cliff": "stone",
       "path": "path",
@@ -126,7 +132,7 @@
   ],
   "ground_cover": [
     {
-      "group": "tuft",
+      "group": "hillgrass",
       "density": 0.2,
       "where": "flat"
     },
@@ -137,7 +143,7 @@
     },
     {
       "group": "goldleaf",
-      "density": 0.0,
+      "density": 0.25,
       "where": "autumn_leaf_litter"
     }
   ],

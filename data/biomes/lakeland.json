@@ -58,13 +58,13 @@
     "inherit": ["grass", "tuft", "reed", "lily", "mud", "dirt", "sand", "pebble", "oak", "oakleaf", "bush", "moss"],
     "groups": {
       "lakegrass": {
-        "hex": ["#3e7a3a", "#4a8a44", "#356a30", "#5a9a4e"],
+        "hex": ["#2e6a50", "#3a7a5c", "#285e46", "#4a8a68"],
         "sway": 0.0,
         "glow": false,
         "surface": "GRASS"
       },
       "willow": {
-        "hex": ["#6a8a3a", "#7a9a44", "#5a7a30", "#8aaa52"],
+        "hex": ["#7a9a6a", "#8aaa7a", "#6a8a5c", "#9ab88a"],
         "sway": 0.8,
         "glow": false,
         "surface": "LEAF"
@@ -87,7 +87,7 @@
     }
   },
   "water": {
-    "tint": "#3a6a72",
+    "tint": "#2a6a7a",
     "clarity": 0.75,
     "behaviour": "still",
     "freezes_in_winter": true
@@ -227,10 +227,6 @@
     {
       "poi": "toll_bridge",
       "weight": 2
-    },
-    {
-      "poi": "drowned_village",
-      "weight": 1
     },
     {
       "poi": "sunken_temple",

@@ -126,7 +126,10 @@
       "altitude": [0, 1],
       "cluster": 0.95,
       "scale": [0.8, 1.4],
-      "recipe": "bush rows along field-strip edges"
+      "recipe": "bush rows along field-strip edges",
+      "palette": {
+        "bush": "hedge"
+      }
     },
     {
       "species": "hawthorn",
@@ -239,19 +242,11 @@
       "weight": 4
     },
     {
-      "poi": "beehive_garden",
-      "weight": 3
-    },
-    {
       "poi": "wayshrine",
       "weight": 3
     },
     {
       "poi": "standing_stones",
-      "weight": 1.5
-    },
-    {
-      "poi": "fairy_ring",
       "weight": 1.5
     },
     {
@@ -272,10 +267,6 @@
     },
     {
       "poi": "toll_bridge",
-      "weight": 1.0
-    },
-    {
-      "poi": "wishing_well",
       "weight": 1.0
     },
     {
