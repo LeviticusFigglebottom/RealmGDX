@@ -566,7 +566,7 @@
    "facts": {
     "food_security": "fill level visible through open loading door; empty in famine",
     "policy.tithes": "tithe variant (bigger, lord's banner)",
-    "deed.arson": "GAME_PLAN P1 proof chain: burn it -> stock drops -> prices rise"
+    "deed.Arson": "GAME_PLAN P1 proof chain: burn it -> stock drops -> prices rise"
    },
    "function": {
     "staff": [
@@ -612,6 +612,220 @@
     "full_at": "M12",
     "dev_note": "sacks and barrels from existing kits; fill level shown by sack count"
    }
+  },
+  {
+   "id": "stabbur",
+   "group": "rural",
+   "role": "granary",
+   "tags": [
+    "storage",
+    "food",
+    "fuel_load_high"
+   ],
+   "setting": "rural",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "storeys": [
+    2,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "culture": [
+     "fjordfolk"
+    ]
+   },
+   "count": {
+    "per": "farmstead",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "grain_bin",
+     "n": 1
+    },
+    {
+     "room": "storeroom",
+     "n": 1
+    },
+    {
+     "room": "loft",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "raised_staddle_stones",
+    "outside_stair",
+    "turf_roof?"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "raised_floor"
+    ],
+    "facade_tokens": [
+     "door",
+     "vent_slit",
+     "plain"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "planned:staddle_stones"
+    ]
+   },
+   "facts": {
+    "food_security": "the household's winter stores; an empty stabbur by midwinter means the family is in trouble",
+    "wealth": "carved door posts and a painted upper storey on rich farms"
+   },
+   "function": {
+    "staff": [],
+    "hours": "private",
+    "player": [
+     "steal",
+     "set_fire",
+     "store_goods",
+     "sleep"
+    ],
+    "npc_recipe": {
+     "none": "household store: holds the farmstead's grain and meat; no goods flow of its own"
+    },
+    "p3": "the family's best clothes and silver are kept upstairs; the store is only as full as the harvest was good"
+   },
+   "culture_variant_from": "culture.architecture.role_variants.granary",
+   "dev_note": "Job 6 (datalint-fixes): fjordfolk role_variants.granary. A raised two-storey storehouse with its own room program (stores below, a loft above), so it is a type rather than a granary variant."
+  },
+  {
+   "id": "corn_kiln",
+   "group": "rural",
+   "role": "granary",
+   "tags": [
+    "storage",
+    "food",
+    "processing",
+    "fire_risk"
+   ],
+   "setting": "rural",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "storeys": [
+    1,
+    1
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "hamlet",
+     "town"
+    ],
+    "culture": [
+     "clanfolk"
+    ]
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     2
+    ]
+   },
+   "rooms": [
+    {
+     "room": "kiln_room",
+     "n": 1
+    },
+    {
+     "room": "grain_bin",
+     "n": 1
+    }
+   ],
+   "exterior": [
+    "kiln_dome",
+    "smoke_vent",
+    "threshing_doors?"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "shed",
+     "kiln"
+    ],
+    "facade_tokens": [
+     "door",
+     "vent_slit",
+     "plain"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "planned:kiln_bottle"
+    ]
+   },
+   "facts": {
+    "food_security": "a lit kiln after harvest means the grain will keep through the wet winter",
+    "deed.Arson": "grain and straw on a lit flue: the classic kiln fire, and the commonest accidental burning in the glens"
+   },
+   "function": {
+    "staff": [
+     [
+      "laborer",
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    "hours": "seasonal",
+    "player": [
+     "work_shift",
+     "set_fire",
+     "steal",
+     "hear_rumours"
+    ],
+    "npc_recipe": {
+     "in": {
+      "grain": 1.0,
+      "timber": 0.1
+     },
+     "out": {
+      "grain": 1.0
+     },
+     "per": "month",
+     "effect": "dried grain keeps: winter spoilage of stocked grain is halved in the settlement"
+    },
+    "p3": "the night-long fire is where the glen tells its stories"
+   },
+   "culture_variant_from": "culture.architecture.role_variants.granary",
+   "dev_note": "Job 6 (datalint-fixes): clanfolk role_variants.granary. A grain-drying kiln with its own room program (kiln and drying floor), not a store, so it is a type."
   },
   {
    "id": "watermill",

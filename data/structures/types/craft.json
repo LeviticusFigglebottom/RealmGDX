@@ -2383,6 +2383,121 @@
    },
    "dev_note": "Per-guild: the variant decides the sign, the hall's ground floor (smiths: forge display; mages: library/lab; thieves: hidden behind a gaming_house), and its job filter.",
    "storeys_if_allowed": 3
+  },
+  {
+   "id": "bellows_house",
+   "group": "craft",
+   "role": "mill",
+   "tags": [
+    "production",
+    "processing",
+    "fire_risk"
+   ],
+   "setting": "both",
+   "rollout": "M8",
+   "footprint_bays": [
+    [
+     3,
+     4
+    ],
+    [
+     2,
+     3
+    ]
+   ],
+   "storeys": [
+    1,
+    2
+   ],
+   "tall": false,
+   "requires": {
+    "tier": [
+     "village",
+     "metropolis"
+    ],
+    "culture": [
+     "forgefolk"
+    ]
+   },
+   "count": {
+    "per": "settlement",
+    "n": [
+     0,
+     1
+    ]
+   },
+   "rooms": [
+    {
+     "room": "mill_floor",
+     "n": 1
+    },
+    {
+     "room": "workshop_floor",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ],
+   "exterior": [
+    "waterwheel?",
+    "mill_race?",
+    "vent_tower?",
+    "smoke_vent"
+   ],
+   "grammar": {
+    "plan_shape": "rect",
+    "massing": [
+     "range",
+     "wheel_side"
+    ],
+    "facade_tokens": [
+     "door",
+     "window",
+     "plain"
+    ],
+    "roof": "culture",
+    "ops": [
+     "cot.build",
+     "planned:waterwheel",
+     "planned:bellows"
+    ]
+   },
+   "facts": {
+    "prosperity": "the bellows' breathing is heard across the hold; a missed beat means trouble at the wheel",
+    "deed.Vandalism": "a cut bellows skin puts every forge in the hold out until it is mended"
+   },
+   "function": {
+    "staff": [
+     [
+      "artisan",
+      [
+       1,
+       1
+      ]
+     ],
+     [
+      "laborer",
+      [
+       0,
+       2
+      ]
+     ]
+    ],
+    "hours": "always",
+    "player": [
+     "work_shift",
+     "sabotage",
+     "repair",
+     "hear_rumours"
+    ],
+    "npc_recipe": {
+     "none": "drives the great bellows for the settlement's forges (a river wheel or a vent draught); it moves no goods itself"
+    },
+    "p3": "when it stops, every smithy in the hold goes cold"
+   },
+   "culture_variant_from": "culture.architecture.role_variants.mill",
+   "dev_note": "Job 6 (datalint-fixes): forgefolk role_variants.mill. It powers forges, not millstones, and has its own room program, so it is a type rather than a watermill variant."
   }
  ]
 }

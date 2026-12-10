@@ -23,8 +23,8 @@
    "cursed_ground_for_sanctity_casters": 0.5
   },
   "knobs": [
-   "magic.cost_scale (requested)",
-   "magic.will_regen (requested)"
+   "magic.cost_scale",
+   "magic.will_regen"
   ]
  },
  "formula": {

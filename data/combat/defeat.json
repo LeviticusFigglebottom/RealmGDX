@@ -6,8 +6,8 @@
   "knobs": [
     "combat.permadeath",
     "combat.defeat_outcomes",
-    "combat.npc_mercy (requested)",
-    "combat.wounds (requested)"
+    "combat.npc_mercy",
+    "combat.wounds"
   ],
   "downed_or_dead": {
     "player": "permadeath off: 0 hp -> downed, never dead (environmental deaths included: lava, drowning and falls become 'rescued'). permadeath on: 0 hp -> dead.",

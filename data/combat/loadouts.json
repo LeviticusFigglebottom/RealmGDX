@@ -3,9 +3,9 @@
   "id": "loadouts",
   "version": 1,
   "doc": "Who carries what. Planner-side: drawn when an NpcLook/loadout plan is made, from a plan seed on the REQUESTED stream combat.loadout (new constant CNT_Loadout) so the baker always carries the same knife. Weights are per role; arms_level scales how many commoners carry real weapons; wealth tier picks material and quality; culture and biome tags add their own weights; traits nudge.",
-  "stream": "combat.loadout (requested)",
+  "stream": "combat.loadout",
   "knobs": [
-    "combat.arms_level (requested)",
+    "combat.arms_level",
     "content.variety"
   ],
   "arms_level": {

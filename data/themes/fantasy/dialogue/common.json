@@ -29,24 +29,29 @@
       "Plainly:", "I'll not dress it up.", "Straight answer:", "Truth is,", "I'll tell you true.", "No sense lying:"
     ],
     "common.greedy_aside": [
-      "...not that there's coin in it for me.", "...and nobody's paid me for saying so.", "...that's worth a penny, that is.", "...mind, information isn't free.",
-      "...a crown would jog my memory further.", "...if there were profit in it I'd say more."
+      "Not that there's coin in it for me.", "And nobody's paid me for saying so.", "Mind, that's worth a penny, that is.",
+      "Information isn't free, mind.", "A crown would jog my memory further.", "If there were profit in it, I'd say more.",
+      "Course, a coin or two never hurt the telling.", "I'm only saying it because I'm generous like that."
     ],
     "common.self_regard": [
-      "...but then, I always knew it.", "...as I've said to better folk than you.", "...remember who told you.", "...you'll find I'm usually right.",
-      "...one day they'll listen to me.", "...I'll have a seat at that table before long."
+      "But then, I always knew it.", "I've said as much to better folk than you.", "Remember who told you, mind.",
+      "You'll find I'm usually right.", "One day they'll listen to me.", "I'll have a seat at that table before long.",
+      "Not that anyone asks my opinion. Yet.", "Mark me, I saw that coming before anyone."
     ],
     "common.measured": [
       "Let us be sensible.", "Calmly, now.", "Think on it.", "Let me consider.", "One thing at a time.", "Slowly does it."
     ],
     "common.hic": ["*hic*", "*hic* pardon", "*urp*", "*hic* ...where was I"],
     "common.elder_aside": [
-      "...in my day we'd have had them in the stocks.", "...my knees told me rain was coming, you know.", "...not like when the old lord was alive.",
-      "...I buried two husbands and a goat, I know trouble.", "...the young never listen.", "...mark an old body's words."
+      "In my day we'd have had them in the stocks, you know.", "Mind you, my knees told me rain was coming.",
+      "It wasn't like this when the old lord was alive.", "I've buried two husbands and a goat, so I know trouble.",
+      "Not that the young ever listen.", "You mark an old body's words.", "Now, where was I? Oh, yes.",
+      "My father used to say the same, rest him."
     ],
     "common.child_aside": [
-      "...is that a real sword?", "...my mam says I'm not to talk to strangers.", "...I found a frog this morning!", "...are you a hero or a robber?",
-      "...I can whistle with my fingers, watch.", "...do you have any sweets?", {"t": "...there's a ghost in the well, everyone knows.", "tags": ["whimsy"]}
+      "Is that a real sword?", "My mam says I'm not to talk to strangers.", "Guess what, I found a frog this morning!",
+      "Are you a hero or a robber?", "I can whistle with my fingers, watch.", "Have you got any sweets?",
+      {"t": "There's a ghost in the well, everyone knows.", "tags": ["whimsy"]}, "When I'm big I'm going to have a horse."
     ],
 
     "common.yes": ["Aye.", "Yes.", "That's so.", "True enough.", "Right you are.", "Course."],

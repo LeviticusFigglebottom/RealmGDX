@@ -431,6 +431,69 @@
           "hot": -10
         },
         "note": "the agent yielded. Bold/Hot witnesses think less of them; Kind/Calm approve. Accepting a yield is deed.Spared."
+      },
+      "deed.Poison": {
+        "base": -45,
+        "poles": {
+          "cruel": 20,
+          "kind": -20,
+          "honest": -15,
+          "pious": -10
+        },
+        "violent": true,
+        "note": "feeding someone a harmful brew or dish (CRAFTING). Judged harder than Assault because it is hidden and betrays a host's or cook's trust."
+      },
+      "deed.Poach": {
+        "base": -10,
+        "poles": {
+          "loyal": -15,
+          "greedy": 10,
+          "bold": 5,
+          "generous": 5
+        },
+        "law_scaled": true,
+        "note": "taking game under hunting_rights; the victim term uses the rights holder, so folk who dislike the lord judge it mildly."
+      },
+      "deed.Pickpocket": {
+        "base": -30,
+        "poles": {
+          "greedy": 15,
+          "honest": -20,
+          "fickle": 10,
+          "loyal": -5
+        },
+        "coin": true,
+        "note": "judged as Theft; being caught in the act adds the public flag."
+      },
+      "deed.Plant": {
+        "base": -40,
+        "poles": {
+          "honest": -30,
+          "deceitful": 15,
+          "kind": -10
+        },
+        "coin": true,
+        "note": "slipping an item onto someone to frame or rob them later; when it leads to a false Accuse, that deed's false_accusation flag applies too."
+      },
+      "deed.LockPicked": {
+        "base": -20,
+        "poles": {
+          "honest": -15,
+          "loyal": -10,
+          "bold": 5,
+          "fickle": 5
+        },
+        "note": "a lock picked on property that is not yours; Theft or Trespass that follows is judged on its own row."
+      },
+      "deed.Dig": {
+        "base": -15,
+        "poles": {
+          "pious": -10,
+          "content": -10,
+          "hot": 5
+        },
+        "sanctity": true,
+        "note": "digging protected masonry or someone's ground; x2 in a churchyard or barrow (Desecrate covers disturbing the dead)."
       }
     },
     "canonical": true,

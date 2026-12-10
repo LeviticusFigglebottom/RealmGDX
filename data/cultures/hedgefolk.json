@@ -803,10 +803,10 @@
    "traits": "people.traits (GEN_Traits)",
    "quirks": "people.quirks (GEN_Quirks)",
    "looks": "people.looks (GEN_Look, CNT_NpcLook)",
-   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths) [requested]",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
    "buildings": "content.building (CNT_BuildingPlan)",
    "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
-   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) [requested] picks non-core holidays per world",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
    "policies": "politics.policy (POL_Policy) reads law.policy_bias",
    "justice": "politics.justice (POL_Justice) reads law.punishments",
    "fire": "fire.response (FIRE_Response) reads fire_customs"

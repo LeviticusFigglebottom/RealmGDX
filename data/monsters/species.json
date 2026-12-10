@@ -1828,7 +1828,7 @@
       "hooks": [
         {
           "kind": "carries_light",
-          "item": "torch",
+          "item": "kit.torch",
           "doc": "their torches light the Underdeep: follow the light, or snuff it"
         }
       ],

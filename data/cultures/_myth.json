@@ -1,7 +1,7 @@
 {
  "schema": "realm-myth/1",
  "rollout": "M5 (sacred-site hooks at worldgen, pilgrim POIs); M7 (books, murals, temple dialogue, culture retellings and friction)",
- "stream": "worldgen.lore (WG_Myth) [requested]",
+ "stream": "worldgen.lore (WG_Myth)",
  "knobs": [
   "culture.lore_variety [requested]",
   "content.dark_events (read for debt_unpaid)",

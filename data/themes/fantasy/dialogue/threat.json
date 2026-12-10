@@ -56,7 +56,7 @@
     ],
     "threat.holdup_infamous": [
       {"t": "#threat.infamous_notice# #threat.infamous_backout#", "w": 8},
-      "Wait... it's {listener.epithet}. ...On second thought, safe travels.", {"t": "Lads, it's {listener.epithet}. Lads? Lads, come back!", "tags": ["nervous", "whimsy"]}
+      "Wait... it's {listener.epithet}! On second thought, safe travels.", {"t": "Lads, it's {listener.epithet}. Lads? Lads, come back!", "tags": ["nervous", "whimsy"]}
     ],
     "threat.mob": [
       {"t": "#threat.mob_shout# #threat.mob_cry#", "w": 8},

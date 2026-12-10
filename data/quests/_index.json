@@ -57,11 +57,11 @@
   "counts": {
     "situation_kinds": "13 contract + 1 requested (opportunity)",
     "m4_quest_kinds": 6,
-    "story_templates": 30,
+    "story_templates": 31,
     "dark_templates": 9,
     "approaches": 22,
-    "consequence_rows": 74,
-    "consequence_rows_with_callbacks": 70
+    "consequence_rows": 77,
+    "consequence_rows_with_callbacks": 73
   },
   "theme_files": [
     "data/themes/fantasy/quests/nouns.json",

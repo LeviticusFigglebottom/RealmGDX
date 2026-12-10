@@ -1652,6 +1652,153 @@
       "links": "cultures holidays/observances; combat brawl rules; deed judgement (sabotage)"
     },
     {
+      "id": "contest",
+      "modes": [
+        "frame"
+      ],
+      "applies_to": [
+        "opportunity",
+        "ambition_blocked",
+        "debt",
+        "feud"
+      ],
+      "weight": 1.0,
+      "preconditions": [
+        {
+          "calendar": "a holiday or observance with activity contest or games, or a market day or fortnight fair, within 3 days (data/cultures/*.json holidays, _observances.json)"
+        },
+        {
+          "exists": "$organiser",
+          "filter": "the reeve, guild warden, herald or tavern keeper who keeps the entry roll"
+        }
+      ],
+      "slots": {
+        "$prize": "a real item, animal or purse from settlement stock or the organiser's pocket (a ram, a cheese wheel, a silver cup, the wager pot)",
+        "$organiser": "keeps the roll, takes the entry fee and judges",
+        "$favourite": "the local favourite, a resident with the best skill for the event (promote a strong commoner if none)",
+        "$giver": "whoever wants the player to enter: kin of the debtor who needs the purse, one side of a feud settling it by contest, or the player alone (no giver)",
+        "$bookmaker": "optional: a Greedy resident taking bets (wager variant)",
+        "$cheat": "whoever fixed the contest (the briber, the sabotaging rival or $bookmaker); filled when the_fix fires"
+      },
+      "variants": [
+        {
+          "id": "fair_games",
+          "doc": "Market-day or holiday games: sheaf toss, greasy pole, archery at the butts, a footrace round the green. Open to anyone who pays a penny.",
+          "requires": "holiday, observance or market day"
+        },
+        {
+          "id": "tournament",
+          "doc": "A lord's tournament: jousting at the lists for gentry, a blunted-weapon melee for everyone else. Entry needs a sponsor or a coat of arms.",
+          "requires": "settlement has a seat type and a noble resident"
+        },
+        {
+          "id": "wager",
+          "doc": "A private wager: a horse race, a wrestling bout or a drinking match, staked with real coin. $bookmaker holds the pot; losers must pay.",
+          "requires": "$bookmaker exists or $giver is Greedy"
+        }
+      ],
+      "variant_draw": {
+        "stream": "QST_Beat",
+        "knob": "quests.density"
+      },
+      "beats": [
+        {
+          "id": "announce",
+          "trigger": "open",
+          "doc": "$organiser cries the contest in the square; the prize is on show and the entry roll is pinned up.",
+          "surfaces": [
+            "bark",
+            "notice_board",
+            "voxel prize"
+          ]
+        },
+        {
+          "id": "entry",
+          "trigger": "accept",
+          "doc": "The player signs the roll and pays the entry fee (fair_games, wager stake) or finds a sponsor (tournament).",
+          "surfaces": [
+            "dialogue",
+            "journal"
+          ]
+        },
+        {
+          "id": "the_fix",
+          "trigger": "talk to $bookmaker or enter the tavern the night before",
+          "doc": "Rumour that the contest is fixed: someone has bribed the judge, weighted a rival's sheaf, or paid $favourite to lose. The player can expose it, ignore it or join it.",
+          "surfaces": [
+            "rumour",
+            "dialogue"
+          ]
+        },
+        {
+          "id": "heats",
+          "trigger": "holiday day",
+          "doc": "The contest runs as a real bubble event: footraces use the road graph, wrestling and the melee use brawl rules, archery uses ranged. Crowd barks by trait.",
+          "surfaces": [
+            "crowd",
+            "barks"
+          ]
+        },
+        {
+          "id": "result",
+          "trigger": "resolution",
+          "doc": "Win: $organiser hands over the prize in front of the crowd and a ContestWon Event names the player. Lose: the crowd cheers $favourite. Rigged and caught: the prize is withheld and the cheat is pilloried.",
+          "surfaces": [
+            "rumour",
+            "journal",
+            "voxel prize"
+          ]
+        }
+      ],
+      "complications": [
+        {
+          "kind": "feud",
+          "when": "resolution",
+          "doc": "a sore loser's household accuses the winner of cheating (stronger if the fix was real)"
+        },
+        {
+          "kind": "debt",
+          "when": "resolution",
+          "doc": "wager variant: a loser cannot pay the stake and $bookmaker comes collecting"
+        },
+        {
+          "kind": "ambition_blocked",
+          "when": "resolution",
+          "doc": "$favourite, beaten, wants a rematch at the next holiday"
+        }
+      ],
+      "approaches": [
+        "compete (win it fair; practise the day before for a skill bonus)",
+        "sabotage (weight a rival's sheaf, loosen a girth strap; judged through the canonical table)",
+        "bribe (the judge or $favourite)",
+        "deceive (enter a ringer under your name)",
+        "expose (bring the fix to $organiser with a witness or the bribe coin)",
+        "back a champion (stake coin on $favourite or the player through $bookmaker)",
+        "decline (the contest runs without you)"
+      ],
+      "changes": {
+        "outcomes_extra": [
+          {
+            "id": "contest_won",
+            "consequence": "template.contest_won"
+          },
+          {
+            "id": "fix_exposed",
+            "consequence": "template.contest_fix_exposed"
+          },
+          {
+            "id": "cheat_caught",
+            "consequence": "template.contest_cheat_caught"
+          },
+          {
+            "id": "contest_lost",
+            "consequence": "generic.moot_rival"
+          }
+        ]
+      },
+      "links": "cultures holidays, observances and market days; combat brawl rules; deed judgement (sabotage, bribe); request.beat.contest giver lines"
+    },
+    {
       "id": "treasure_rumour",
       "modes": [
         "frame"

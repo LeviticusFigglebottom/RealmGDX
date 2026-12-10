@@ -341,6 +341,168 @@
     },
     "kit.chair_leg": {
       "name": "chair leg"
+    },
+    "kit.chair": {
+      "name": "chair",
+      "variants": {
+        "brawl": "tavern chair",
+        "noble": "carved chair",
+        "farm": "settle chair"
+      }
+    },
+    "kit.stool": {
+      "name": "stool",
+      "variants": {
+        "farm": "milking stool",
+        "brawl": "tap-room stool"
+      }
+    },
+    "kit.bottle": {
+      "name": "bottle",
+      "variants": {
+        "brawl": "ale bottle",
+        "noble": "wine bottle",
+        "criminal": "gin bottle"
+      }
+    },
+    "kit.mug": {
+      "name": "tankard",
+      "variants": {
+        "brawl": "pewter tankard",
+        "farm": "clay mug",
+        "northern": "drinking horn"
+      }
+    },
+    "kit.plate": {
+      "name": "plate",
+      "variants": {
+        "farm": "wooden trencher",
+        "town": "pewter plate",
+        "noble": "silver platter"
+      }
+    },
+    "kit.pan": {
+      "name": "frying pan",
+      "variants": {
+        "farm": "skillet",
+        "town": "griddle"
+      }
+    },
+    "kit.broom": {
+      "name": "broom",
+      "variants": {
+        "farm": "besom",
+        "town": "yard brush"
+      }
+    },
+    "kit.pitchfork": {
+      "name": "pitchfork",
+      "variants": {
+        "farm": "hay fork",
+        "mob": "pitchfork"
+      }
+    },
+    "kit.shovel": {
+      "name": "shovel",
+      "variants": {
+        "crypt": "grave spade",
+        "miner": "miner's shovel",
+        "farm": "spade",
+        "town": "fire shovel"
+      }
+    },
+    "kit.woodaxe": {
+      "name": "woodaxe",
+      "variants": {
+        "farm": "splitting axe",
+        "laborer": "felling axe",
+        "northern": "chopping axe"
+      }
+    },
+    "kit.hammer": {
+      "name": "hammer",
+      "variants": {
+        "laborer": "bung mallet",
+        "miner": "rock hammer",
+        "farm": "fencing maul"
+      }
+    },
+    "kit.torch": {
+      "name": "torch",
+      "variants": {
+        "mob": "pitch torch",
+        "crypt": "tallow brand",
+        "town": "fire iron"
+      }
+    },
+    "kit.lantern": {
+      "name": "lantern",
+      "variants": {
+        "coastal": "storm lantern",
+        "crypt": "dark lantern",
+        "guard_post": "watch lantern"
+      }
+    },
+    "kit.candlestick": {
+      "name": "candlestick",
+      "variants": {
+        "clergy": "altar candlestick",
+        "noble": "silver candlestick"
+      }
+    },
+    "kit.bucket": {
+      "name": "bucket",
+      "variants": {
+        "farm": "milk pail",
+        "coastal": "bailing bucket",
+        "town": "fire bucket"
+      }
+    },
+    "kit.plank": {
+      "name": "plank",
+      "variants": {
+        "coastal": "deck plank",
+        "laborer": "scaffold board",
+        "brawl": "bench seat"
+      }
+    },
+    "kit.bone": {
+      "name": "bone",
+      "variants": {
+        "crypt": "ossuary femur",
+        "herder": "ox shank"
+      }
+    },
+    "kit.skull": {
+      "name": "skull",
+      "variants": {
+        "crypt": "ossuary skull"
+      }
+    },
+    "kit.fish": {
+      "name": "fish",
+      "plural": "fish",
+      "variants": {
+        "coastal": "salt cod",
+        "northern": "stockfish",
+        "town": "wet herring"
+      }
+    },
+    "kit.rope": {
+      "name": "rope",
+      "variants": {
+        "coastal": "hawser",
+        "farm": "hay rope",
+        "executioner": "hangman's rope"
+      }
+    },
+    "kit.barrel": {
+      "name": "barrel",
+      "variants": {
+        "brawl": "ale cask",
+        "coastal": "herring barrel",
+        "farm": "cider barrel"
+      }
     }
   },
   "quality_words": {
