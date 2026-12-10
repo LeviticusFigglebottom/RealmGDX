@@ -179,6 +179,28 @@
       "tags": ["faction"]
     },
     {
+      "id": "woodcutters_camp",
+      "name": "Woodcutters' Camp",
+      "dark": false,
+      "builder": "planned:woodcutters_camp",
+      "placement": "glade_or_village_edge",
+      "min_spacing_km": 1.5,
+      "situations": ["shortage", "feud"],
+      "doc": "Felling clearing with log stacks, a saw-pit and a lean-to; fresh stumps ring it, and the clearing grows as Chronicle consumes timber (woodcutting quirk).",
+      "tags": ["economy", "npc"]
+    },
+    {
+      "id": "charcoal_burners_clearing",
+      "name": "Charcoal Burners' Clearing",
+      "dark": false,
+      "builder": "planned:charcoal_burners_clearing",
+      "placement": "glade",
+      "min_spacing_km": 1.5,
+      "situations": ["shortage", "missing_person"],
+      "doc": "Earth-covered charcoal clamps smoking for days in a cleared ring, a turf hut and the burners' ladders; smoke columns show above the canopy, and an untended clamp can flare.",
+      "tags": ["economy", "npc", "hazard"]
+    },
+    {
       "id": "monster_lair",
       "name": "Monster Lair",
       "dark": false,
@@ -474,6 +496,17 @@
       "situations": ["missing_person"],
       "doc": "A shimmering lake that is not there (screen-space heat haze).",
       "tags": ["fx"]
+    },
+    {
+      "id": "mirage_shrine",
+      "name": "Mirage Shrine",
+      "dark": false,
+      "builder": "planned:mirage_shrine",
+      "placement": "dune_flat",
+      "min_spacing_km": 6.0,
+      "situations": ["lost_item", "heresy"],
+      "doc": "A tiny tiled shrine with a brass bell that is solid only in the hour after dawn and the hour before dusk; at noon it is heat haze. Leave water in its bowl and something you lost turns up nearby.",
+      "tags": ["sacred", "whimsy", "fx"]
     },
     {
       "id": "caravanserai",
@@ -1018,6 +1051,38 @@
         "off": "bones",
         "low": "gnawed carcasses",
         "full": "a half-eaten traveller"
+      }
+    },
+    {
+      "id": "hunting_lodge",
+      "name": "Hunting Lodge",
+      "dark": true,
+      "builder": "planned:hunting_lodge",
+      "placement": "forest_core",
+      "min_spacing_km": 3.0,
+      "situations": ["feud", "missing_person"],
+      "doc": "Timber lodge with antler racks on the gable and a hound kennel; the lord's foresters keep a poacher's gibbet by the gate (law hook, like gibbet_cage).",
+      "tags": ["npc", "economy"],
+      "gore_variants": {
+        "off": "an empty gibbet cage by the kennel gate, antlers on the gable",
+        "low": "a poacher's remains in the gibbet: bone and rag, no flesh, a snare hung round the neck",
+        "full": "a hooded poacher left in their own clothes in the gibbet, flies, hounds gnawing a deer carcass below"
+      }
+    },
+    {
+      "id": "sand_swallowed_caravan",
+      "name": "Sand-Swallowed Caravan",
+      "dark": true,
+      "builder": "planned:sand_swallowed_caravan",
+      "placement": "dune_trough",
+      "min_spacing_km": 4.0,
+      "situations": ["caravan_missing", "lost_item"],
+      "doc": "Half-buried wagons, torn awnings and bleached animals in a dune trough; migrating_dunes uncovers it for a season and swallows it again, so it moves. The cargo is a real Chronicle caravan loss.",
+      "tags": ["loot", "hazard"],
+      "gore_variants": {
+        "off": "half-buried wagons, bleached ox and camel skulls",
+        "low": "drovers' skeletons in rag and harness beside the wagons, no flesh",
+        "full": "sun-dried bodies of the caravan folk in their own clothes, a camel half-eaten, vultures"
       }
     }
   ]

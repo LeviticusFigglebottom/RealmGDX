@@ -207,6 +207,14 @@
     {
       "poi": "sacrificial_altar",
       "weight": 0.5
+    },
+    {
+      "poi": "sand_swallowed_caravan",
+      "weight": 2
+    },
+    {
+      "poi": "mirage_shrine",
+      "weight": 1
     }
   ],
   "settlement": {
