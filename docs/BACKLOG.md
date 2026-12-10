@@ -42,3 +42,6 @@ All five are `planned:<id>` in `data/biomes/_pois.json`. They are PC work for th
 - `hunting_lodge` (mixed_forest, lightly dark): timber lodge with antler racks, kennel, and a poacher's gibbet at the gate. Reuse the `hunting_lodge` structure type plus the `gibbet` dark type. The POI id and the structure id coincide; they live in separate registries, which is fine.
 - `sand_swallowed_caravan` (desert_dunes, dark): half-buried wagons and animal remains, hooked into the `migrating_dunes` bury/reveal cycle and a Chronicle caravan-loss cargo table.
 - `mirage_shrine` (desert_dunes, whimsy): small tiled shrine with a bell. Visible and solid only in the hour after dawn and the hour before dusk, heat-haze fx otherwise. A water-bowl interaction surfaces a lost item.
+
+## MatterSim materials named by data but not defined (datalint R104, PR #8)
+`verdigris` (x3), `tarnish`, `milk`, `tallow` and `char` are corrosion, burn or base products that crafting, magic and monster data already reference. Add them to the MatterSim material table (C++ `matter_sim` and `game/matter/matter_registry.gd`) with burn and corrosion links: copper/bronze to verdigris, silver to tarnish, fat to tallow, wood to char. Then datalint goes to 0 warnings. This is PC work for the M2 native/matter owner.

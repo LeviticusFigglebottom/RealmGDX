@@ -325,6 +325,103 @@ python3 tools/config_lint.py
 
 ---
 
+## Job 9: `textgen-game-parity`, make the preview's grammar match the game's
+**Goal.** `tools/textgen_preview` reimplements the dialogue grammar in Python. The game's real grammar is `game/dialogue/text_grammar.gd`, a pure GDScript file that you may read but not edit. They have drifted:
+- `end_ellipsis` uses `re.sub(r"[.!?]*$", "...", text)`, which matches twice and turns "Now." into "Now......". The game does `rstrip(".!?") + "..."`.
+- The `suffix` join differs: the game does `_end_punct(line) + " " + _sentence_case(sfx)`, while the tool joins raw text.
+
+Make every transform op and every join rule in the tool behave exactly like the game.
+
+**Lead decisions (2026-12-10):**
+1. The game is the reference: port behaviour from `text_grammar.gd` to `tgp/grammar.py` op by op. That covers `prefix`, `suffix`, `interject`, `end_ellipsis`, `end_exclaim`, `stutter_first_word`, `slur`, `address`, `_end_punct`, `_sentence_case`, `_join_prefix`, and anything else the GDScript has.
+2. Add a **parity test table** in `tools/textgen_preview/tests/test_game_parity.py`. For each op, give hand-computed input → output pairs worked out by reading the GDScript, including edge cases: lines ending in ".", "!", "?", "...", "*", or a quote; an empty suffix; a line with no comma for `interject`.
+3. If Godot 4.x can be installed headless on the runner, optionally run `text_grammar.gd` on the same table through a tiny `--script` harness to confirm. This is optional because the file may depend on project autoloads. If it can't run standalone, say so in the PR and rely on the table.
+4. Rerun the preview and report before/after: six-dot runs should go from 10 to 0, and there should be no "...." and no ". ...". Any new floor misses or uniqueness drops caused by the corrected joins go in the PR as findings, not fixes.
+5. **Do not edit `game/**` or `data/**`.** If you find a game-side bug (e.g. a join that reads badly in the game itself), list it in the PR for the lead.
+
+**May touch only:** `tools/textgen_preview/**`, `docs/TEXTGEN_PREVIEW.md`.
+
+**Verify:**
+- `python3 -m pytest -q tools/textgen_preview/tests` passes, including the parity table.
+- `python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md` shows 0 errors, and its JSON has no `......`, `....` or `. ...` in samples.
+
+**Build/test:**
+```
+python3 -m pytest -q tools/textgen_preview/tests
+python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md && grep -c '\.\.\.\.' /tmp/tg.json
+```
+
+---
+
+## Job 10: `data-loose-ends`, the items PR #8 left for other owners (data side)
+**Goal.** Close the data findings that PR #8 listed but could not fix within its own file list, and stop them recurring with lint.
+
+**Lead decisions (2026-12-10):**
+1. **Policy tags.** `PolicyEnacted` subkind `lawful_anatomy` (used in `data/quests/consequences.json`) is missing from `data/cultures/_shared.json` → `policy_tags`. Add it, with a doc line in the same style as its neighbours (dark-flavoured: legal dissection of the hanged). Then add a **datalint rule** (next free id) checking that every `PolicyEnacted`/`PolicyRepealed` subkind anywhere in `data/` is a declared policy tag. Include fixtures and a `docs/DATALINT.md` line.
+2. **Stone giant boulder (R108).** A thrown boulder is a natural attack, not loot. Express it the way the monsters data expresses other natural weapons or attack hooks (read `data/monsters/species.json` and MONSTERS.md for the existing pattern, e.g. a `natural_attacks`/kit token list). If there is no such pattern, add `boulder` to the kit token list that R108 accepts, as a data token with a doc line. Don't change R108's logic unless the pattern really requires it.
+3. **Doc counts.** STRUCTURES.md's line about the number of building types per category is stale (now 132: rural 29, craft 18). Fix it, then write `tools/doccounts/`: a small checker that finds numeric claims in docs that are tagged with an HTML comment marker, e.g. `<!-- count: structures.types -->129<!-- /count -->`, and compares them with the data. Tag the counts in STRUCTURES.md, BIOMES.md (biome count, POI count, dark POI count) and QUESTS.md (template counts). Add tests, and add a step to `.github/workflows/datalint.yml` so stale counts fail CI.
+4. The 7 R104 material warnings (verdigris, tarnish, milk, tallow, char) are **not** this job's: they need new MatterSim materials, which is PC work in the lead's backlog. Leave them.
+
+**May touch only:**
+- `data/cultures/_shared.json` (`policy_tags` only);
+- `data/monsters/**`;
+- `tools/datalint/**`, `tools/doccounts/**`, `.github/workflows/datalint.yml`;
+- `docs/DATALINT.md`;
+- `docs/STRUCTURES.md`, `docs/BIOMES.md`, `docs/QUESTS.md` (count markers and the stale count only).
+
+**Verify:**
+- datalint shows 0 errors with an empty baseline, and warnings ≤ 7 (only the R104 materials).
+- The new rules fire on their fixtures.
+- `python3 tools/doccounts/doccounts.py` reports 0 stale counts.
+- Run each suite separately. `config_lint` reports 0 errors. CI is green.
+
+**Build/test:**
+```
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+python3 tools/doccounts/doccounts.py
+for t in biome_sheets datalint textgen_preview doccounts; do python3 -m pytest -q tools/$t/tests; done
+python3 tools/config_lint.py
+```
+
+---
+
+## Job 11: `chronicle-ci`, run the Chronicle Linux suite in GitHub Actions
+**Goal.** Chronicle (the deterministic C++ history sim) has a Linux test suite that is today only run by hand in WSL on the lead's PC (`chronicle/tests/run_m1.sh`). Run it on every push, on GitHub's Ubuntu runners. That checks the goldens and determinism on a different CPU, compiler build and OS image: an independent cross-machine determinism check, which multiplayer lockstep will depend on.
+
+**Lead decisions (2026-12-10):**
+1. **Do not edit `chronicle/**`**: the PC's M2 work is changing it. Add a wrapper, `tools/ci/chronicle_ci.sh`, that builds with the existing `chronicle/Makefile` (native Linux targets only), then runs the suite's portable gates:
+   - lint;
+   - knob/rule C++ vs Python twin;
+   - determinism with threads 1 vs 6;
+   - save/load round-trip;
+   - goldens (6 presets × seed 1 × 50 y) and goldens-long;
+   - divergence with its 0/20 control;
+   - two_players.
+   
+   Skip the parts that need MinGW, Godot or Windows, and skip perf/timing gates, which are meaningless on shared runners. Read `run_m1.sh` and the scripts it calls, and call the same scripts where possible rather than copying their logic.
+2. If a gate script hard-codes something WSL-specific (paths, `-j8`, the MinGW step), don't fork the script. Make the wrapper set things up (env vars, a symlink, `make` targets) so the original runs unchanged. If that's impossible, list the needed one-line change to `chronicle/tests/*` in the PR for the lead to apply.
+3. Add `.github/workflows/chronicle.yml`:
+   - `ubuntu-latest`, read-only `permissions: contents: read`, no secrets;
+   - triggers on push/PR when `chronicle/**`, `data/config/**` or the workflow changes;
+   - timeout ≤ 30 min;
+   - upload `chronicle/tests/out` as an artifact.
+4. **Any golden or determinism mismatch on the runner is a finding, not a fix.** Report the first diverging decade and hash in the PR. A mismatch there means a platform-dependent bit (float use, hash-map iteration, thread scheduling) slipped into the sim, and the lead must know.
+5. Document it in a new `docs/CHRONICLE_CI.md`: what runs, what's skipped and why, and how to reproduce locally.
+
+**May touch only:** `tools/ci/**`, `.github/workflows/chronicle.yml`, `docs/CHRONICLE_CI.md`.
+
+**Verify:**
+- The workflow runs green on the PR branch (link the run), or red with a documented determinism finding.
+- `bash tools/ci/chronicle_ci.sh` works locally on Ubuntu 22.04 or 24.04 with `build-essential` and `python3`.
+
+**Build/test:**
+```
+sudo apt-get install -y build-essential python3
+bash tools/ci/chronicle_ci.sh
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -333,6 +430,9 @@ python3 tools/config_lint.py
 | biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
 | biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
 | text-variety | **merged** | PR #7 | preview 0/0; floor misses 28 → 0; greet/refuse/threat 76–86% unique; full names ≥ 95.9%; imperial max_len 12 → 14 accepted; game dialogue tests pass |
-| datalint-fixes | **ready** | – | jobs 4, 5 and 8 merged; rebase on main, keep R109 green; lead decisions in job 6 (+ decision 9) |
+| datalint-fixes | **merged** | PR #8 | errors 29 → 0, baseline empty; warnings 78 → 8 (7 R104 materials → BACKLOG, boulder → job 10); 16 game tests unchanged |
+| textgen-game-parity | open | – | port the game grammar ops to the preview; fixes "Now......"; parity table |
+| data-loose-ends | open | – | lawful_anatomy policy tag + lint; stone giant boulder; doc-count checker in CI |
+| chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
