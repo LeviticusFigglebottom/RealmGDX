@@ -1,0 +1,2106 @@
+chronicle_cli preset=old_empire seed=2 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=251 households=2569 population=11635 caravans=23 map=250x250
+[y  0 m03] #10     DEATH     Hamon of Varunmere (artisan) dies aged 59 at Osaric
+[y  0 m03] #12     DEATH     Bertha of Bramiamund (merchant) dies aged 39 at Wilaven
+[y  0 m05] #14     DEATH     Odo of Rosunthas (scholar) dies aged 38 at Wilaven
+[y  0 m08] #16     FIRE      fire breaks out in Eliathas
+[y  0 m08] #17     BUCKETS   the folk of Eliathas form bucket chains from the wells
+[y  0 m08] #18     FIRE OUT  the fire in Eliathas is out: 5% burned, 3 homes lost
+[y  0 m08] #19     REBUILT   Eliathas rises again from the ashes
+[y  0 m09] #20     WAR       the Empire of Caeliias declares war on the Kingdom of Galaholt
+[y  0 m10] #24     CAPTURE   the Empire of Caeliias takes Pellordor (pop 308) from the Kingdom of Galaholt
+[y  0 m10] #26     FALL      the Kingdom of Galaholt is no more (taken by the Empire of Caeliias)
+[y  0 m11] #27     FAMINE    hunger in Toraeven
+[y  0 m12] #28     MARRIAGE  Sigurd of Galenholt weds Cedric of Belustead at Bramunstead
+[y  1 m01] #29     DEATH     Njal of Pelluholt (guard) dies aged 23 at Draegard
+[y  1 m06] #31     DEATH     Brana of Elilmere (noble) dies aged 56 at Moraeric
+[y  1 m08] #33     FAMINE    hunger in Pellunbrook
+[y  1 m08] #34     DEATH     Hamon of Evaford (merchant) dies aged 56 at Pelluric
+[y  1 m08] #36     FIRE      fire breaks out in Halarven
+[y  1 m08] #37     BUCKETS   the folk of Halarven form bucket chains from the wells
+[y  1 m08] #38     FIRE OUT  the fire in Halarven is out: 3% burned, 2 homes lost
+[y  1 m09] #39     MARRIAGE  Brana of Rosarric weds Maud of Draunstead at Pellordor
+[y  1 m11] #40     DEATH     Petra of Keluven (artisan) dies aged 34 at Eliathas
+[y  2 m03] #45     DEATH     Emeric of Aleric (guard) dies aged 25 at Bramaewick
+[y  2 m07] #48     DEATH     Jory of Wilunthas (guard) dies aged 44 at Alaias
+[y  2 m08] #50     DEATH     Yvain of Zaniric (scholar) dies aged 61 at Gwynestead
+[y  2 m10] #52     DEATH     Maud of Dunormere (artisan) dies aged 56 at Eliathas
+[y  2 m10] #54     FAMINE    hunger in Alunmar
+[y  3 m01] #55     FIRE      fire breaks out in Evarmar
+[y  3 m01] #56     BUCKETS   the folk of Evarmar form bucket chains from the wells
+[y  3 m01] #57     FIRE OUT  the fire in Evarmar is out: 6% burned, 4 homes lost
+[y  3 m01] #58     MARRIAGE  Cedric of Yregard weds Brana of Fenarwyn at Pelluric
+[y  3 m02] #59     REBUILT   Evarmar rises again from the ashes
+[y  3 m03] #60     DEATH     Corwin of Uluholt (guard) dies aged 63 at Zanaefell
+[y  3 m05] #62     DEATH     Edda of Morenfell (priest) dies aged 25 at Halarven
+[y  3 m07] #64     MARRIAGE  Cedric of Quenuholt weds Yvain of Ithigard at Ulaemund
+[y  3 m08] #65     DEATH     Ivo of Ulufell (scholar) dies aged 58 at Halilmere
+[y  3 m10] #69     DEATH     Petra of Bramaefell (priest) dies aged 60 at Halilmere
+[y  4 m01] #73     DEATH     Delia of Belagard (merchant) dies aged 39 at Pellunbrook
+[y  4 m02] #77     DEATH     Petra of Wiliamund (priest) dies aged 29 at Bramaewick
+[y  4 m03] #79     DEATH     Godric of Toromund (noble) dies aged 64 at Zanaefell
+[y  4 m03] #81     FIRE      fire breaks out in Eviric
+[y  4 m03] #82     BUCKETS   the folk of Eviric form bucket chains from the wells
+[y  4 m03] #83     FIREBREAK Eviric pulls down a house to stop the flames
+[y  4 m03] #84     FIRE OUT  the fire in Eviric is out: 14% burned, 33 homes lost
+[y  4 m03] #85     REBUILT   Eviric rises again from the ashes
+[y  4 m06] #86     DEATH     Jory of Yriric (merchant) dies aged 61 at Eliathas
+[y  4 m10] #88     DEATH     Brana of Eveholt (scholar) dies aged 48 at Ashothas
+[y  4 m11] #90     MARRIAGE  Isolde of Draenwick weds Gisla of Zanilwyn at Bramunstead
+[y  4 m12] #91     FIRE      fire breaks out in Pellunbrook
+[y  4 m12] #92     BUCKETS   the folk of Pellunbrook form bucket chains from the wells
+[y  4 m12] #93     FIRE OUT  the fire in Pellunbrook is out: 1% burned, 0 homes lost
+[y  5 m01] #94     FIRE      fire breaks out in Wiloven
+[y  5 m01] #95     BUCKETS   the folk of Wiloven form bucket chains from the wells
+[y  5 m01] #96     FIRE OUT  the fire in Wiloven is out: 1% burned, 0 homes lost
+[y  5 m02] #97     DEATH     Ansel of Alaven (merchant) dies aged 60 at Wilaven
+[y  5 m05] #100    DEATH     Cedric of Yriaford (artisan) dies aged 56 at Yrorwick
+[y  5 m08] #102    DEATH     Isolde of Lorawyn (priest) dies aged 57 at Bramaewick
+[y  5 m08] #104    DEATH     Yvain of Alowick (noble) dies aged 46 at Osemar
+[y  5 m10] #106    DEATH     Emeric of Moraeholt (priest) dies aged 47 at Ashothas
+[y  5 m12] #108    FIRE      fire breaks out in Lorabrook
+[y  5 m12] #109    BUCKETS   the folk of Lorabrook form bucket chains from the wells
+[y  5 m12] #110    FIRE OUT  the fire in Lorabrook is out: 2% burned, 1 homes lost
+[y  6 m01] #111    DEATH     Edda of Draildor (merchant) dies aged 57 at Halilmere
+[y  6 m01] #113    DEATH     Hamon of Osorwick (merchant) dies aged 66 at Pelluric
+[y  6 m02] #116    REBUILT   Lorabrook rises again from the ashes
+[y  6 m03] #117    FAMINE    hunger in Norormere
+[y  6 m04] #118    DEATH     Thora of Draenmere (scholar) dies aged 55 at Lorabrook
+[y  6 m04] #120    MARRIAGE  Aldric of Bramawick weds Cedric of Gwynilmere at Halilmere
+[y  6 m06] #121    DEATH     Aldric of Dunofell (artisan) dies aged 57 at Selendor
+[y  6 m08] #125    DEATH     Maud of Haleholt (merchant) dies aged 66 at Alormar
+[y  7 m01] #127    DEATH     Njal of Bramomere (artisan) dies aged 47 at Ithamar
+[y  7 m04] #129    DEATH     Fulk of Varenric (priest) dies aged 61 at Ithamar
+[y  7 m07] #131    DEATH     Sigurd of Moristead (merchant) dies aged 63 at Torilwick
+[y  7 m08] #133    DEATH     Njal of Elunric (noble) dies aged 48 at Wilaven
+[y  7 m10] #135    DEATH     Aldric of Selilmere (merchant) dies aged 59 at Alaias
+[y  7 m10] #137    FIRE      fire breaks out in Pellunbrook
+[y  7 m10] #138    BUCKETS   the folk of Pellunbrook form bucket chains from the wells
+[y  7 m10] #139    FIREBREAK Pellunbrook pulls down a house to stop the flames
+[y  7 m10] #140    FIRE OUT  the fire in Pellunbrook is out: 10% burned, 1 homes lost
+[y  7 m11] #141    REBUILT   Pellunbrook rises again from the ashes
+[y  8 m02] #142    DROUGHT   the fields of Lorenmere wither
+[y  8 m03] #143    FIRE      fire breaks out in Alorholt
+[y  8 m03] #144    BUCKETS   the folk of Alorholt form bucket chains from the wells
+[y  8 m03] #145    FIRE OUT  the fire in Alorholt is out: 4% burned, 13 homes lost
+[y  8 m03] #146    FAMINE    hunger in Caelenmere (after the drought/plague)
+[y  8 m03] #147    DEATH     Corwin of Zaniaias (merchant) dies aged 67 at Zanaefell
+[y  8 m03] #149    FAMINE    hunger in Pellunbrook (after the drought/plague)
+[y  8 m04] #150    FAMINE    hunger in Halilmere (after the drought/plague)
+[y  8 m04] #152    DEATH     Ragna of Galiamere (noble) dies aged 55 at Wilaven
+[y  8 m05] #154    DEATH     Ivo of Noriaven (scholar) dies aged 53 at Eviric
+[y  8 m05] #156    DEATH     Brana of Norimund (priest) dies aged 59 at Galunwyn
+[y  8 m07] #158    DEATH     Bertha of Quenoric (artisan) dies aged 33 at Ithamar
+[y  8 m07] #160    REBUILT   Alorholt rises again from the ashes
+[y  8 m07] #161    FAMINE    hunger in Draenven (after the drought/plague)
+[y  8 m08] #162    DEATH     Brana of Bramuven (priest) dies aged 55 at Selendor
+[y  8 m08] #164    DEATH     Corwin of Wilarmere (merchant) dies aged 63 at Elorthas
+[y  8 m08] #166    DEATH     Ivo of Wilorbrook (guard) dies aged 53 at Alaias
+[y  8 m09] #168    DEATH     Bertha of Zaniawick (artisan) dies aged 58 at Draenven
+[y  9 m02] #170    DEATH     Ansel of Kelaethas (artisan) dies aged 67 at Wiloven
+[y  9 m02] #172    MARRIAGE  Njal of Corilric weds Leofric of Selimund at Moraeric
+[y  9 m07] #174    MARRIAGE  Petra of Wiliamere weds Gisla of Itheric at Elorthas
+[y  9 m08] #175    DEATH     Sigurd of Belawyn (scholar) dies aged 68 at Norormere
+[y  9 m10] #177    DROUGHT   the fields of Lorenmere wither
+[y  9 m10] #179    FAMINE    hunger in Pellunbrook (after the drought/plague)
+[y  9 m11] #180    DEATH     Yvain of Morathas (guard) dies aged 62 at Zanaefell
+[y  9 m11] #182    FAMINE    hunger in Halilmere (after the drought/plague)
+[y  9 m12] #183    FAMINE    hunger in Caelenmere (after the drought/plague)
+[y 10 m01] #184    DEATH     Maud of Varoford (priest) dies aged 62 at Halarven
+[y 10 m02] #186    PLAGUE    pestilence in the province of Alorwick
+[y 10 m02] #187    FAMINE    hunger in Draenven (after the drought/plague)
+[y 10 m03] #188    DEATH     Njal of Belormere (merchant) dies aged 66 at Bramunstead
+[y 10 m04] #190    DEATH     Cedric of Alaewick (priest) dies aged 60 at Ashothas
+[y 10 m04] #192    DEATH     Thora of Eviwyn (priest) dies aged 57 at Ithamar
+[y 10 m07] #195    REBUILT   Halarven rises again from the ashes
+[y 11 m01] #198    DEATH     Yvain of Torundor (artisan) dies aged 54 at Alaias
+[y 11 m01] #200    DEATH     Jory of Wiluwick (guard) dies aged 54 at Gwynestead
+[y 11 m03] #202    DEATH     Thora of Elormund (noble) dies aged 70 at Osaric
+[y 11 m04] #204    FIRE      fire breaks out in Zanaefell
+[y 11 m04] #205    BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 11 m04] #206    FIRE OUT  the fire in Zanaefell is out: 4% burned, 5 homes lost
+[y 11 m04] #207    REBUILT   Zanaefell rises again from the ashes
+[y 11 m07] #209    PLAGUE    pestilence in the province of Ulenmund
+[y 11 m07] #211    DEATH     Hilde of Norowick (child) dies aged 2 at Halilmere
+[y 11 m10] #212    DEATH     Hamon of Osogard (merchant) dies aged 63 at Eliathas
+[y 11 m11] #214    FIRE      fire breaks out in Draegard
+[y 11 m11] #215    BUCKETS   the folk of Draegard form bucket chains from the wells
+[y 11 m11] #216    FIRE OUT  the fire in Draegard is out: 2% burned, 1 homes lost
+[y 11 m11] #217    DEATH     Bertha of Wilarmere (merchant) dies aged 66 at Evarmar
+[y 11 m12] #219    DEATH     Fulk of Quenorwick (guard) dies aged 61 at Selendor
+[y 12 m01] #221    DEATH     Juta of Ashaebrook (merchant) dies aged 63 at Eviric
+[y 12 m03] #223    DEATH     Ulf of Rosarmere (merchant) dies aged 64 at Alorholt
+[y 12 m04] #225    DEATH     Hamon of Gwynobrook (scholar) dies aged 57 at Norormere
+[y 12 m09] #227    DEATH     Bertha of Yrowick (noble) dies aged 66 at Galunwyn
+[y 12 m11] #230    DEATH     Emeric of Eviric (noble) dies aged 59 at Wilaven
+[y 12 m11] #232    DEATH     Ivo of Selilford (noble) dies aged 56 at Torilwick
+[y 12 m12] #234    FIRE      fire breaks out in Bramaewick
+[y 12 m12] #235    BUCKETS   the folk of Bramaewick form bucket chains from the wells
+[y 12 m12] #236    FIRE OUT  the fire in Bramaewick is out: 4% burned, 4 homes lost
+[y 12 m12] #237    REBUILT   Bramaewick rises again from the ashes
+[y 13 m02] #238    FIRE      fire breaks out in Torunmund
+[y 13 m02] #239    BUCKETS   the folk of Torunmund form bucket chains from the wells
+[y 13 m02] #240    FIRE OUT  the fire in Torunmund is out: 2% burned, 1 homes lost
+[y 13 m03] #242    DEATH     Edda of Ashilric (artisan) dies aged 71 at Pellordor
+[y 13 m05] #244    REBUILT   Torunmund rises again from the ashes
+[y 13 m05] #245    DEATH     Ansel of Bramaeric (merchant) dies aged 62 at Alormar
+[y 13 m07] #247    DEATH     Cedric of Quenuholt (priest) dies aged 60 at Ulaemund
+[y 13 m08] #249    DROUGHT   the fields of Rosenfell wither
+[y 13 m10] #250    DEATH     Fulk of Kelilfell (ruler) dies aged 68 at Elorthas
+[y 13 m10] #251    CROWN     Odo of Ithiwyn succeeds Fulk of Kelilfell in the Empire of Caeliias (elected)
+[y 13 m11] #252    FIRE      fire breaks out in Ithamar
+[y 13 m11] #253    BUCKETS   the folk of Ithamar form bucket chains from the wells
+[y 13 m11] #254    FIRE OUT  the fire in Ithamar is out: 4% burned, 1 homes lost
+[y 13 m11] #255    REBUILT   Ithamar rises again from the ashes
+[y 13 m12] #256    DEATH     Frey of Corarfell (artisan) dies aged 65 at Evarmar
+[y 13 m12] #258    DEATH     Yvain of Varenholt (merchant) dies aged 65 at Caelarmar
+[y 13 m12] #260    DEATH     Odo of Ithiwyn (ruler) dies aged 70 at Bramaewick
+[y 13 m12] #261    CROWN     Katla of Zanefell succeeds Odo of Ithiwyn in the Empire of Caeliias (elected)
+[y 13 m12] #262    CRISIS    Odo of Osaethas disputes the succession in the Empire of Caeliias
+[y 14 m02] #264    DEATH     Edda of Loromere (scholar) dies aged 65 at Ashothas
+[y 14 m04] #266    MARRIAGE  Bertha of Halildor weds Yvain of Ithigard at Ulaemund
+[y 14 m05] #267    DEATH     Fulk of Galilholt (merchant) dies aged 59 at Keluthas
+[y 14 m06] #269    DEATH     Odo of Pellowick (priest) dies aged 65 at Halilmere
+[y 14 m08] #271    DEATH     Edda of Elamar (artisan) dies aged 61 at Draenven
+[y 14 m09] #273    DEATH     Isolde of Quenilmund (artisan) dies aged 42 at Toraeven
+[y 14 m09] #275    FIRE      fire breaks out in Halarven
+[y 14 m09] #276    BUCKETS   the folk of Halarven form bucket chains from the wells
+[y 14 m09] #277    FIRE OUT  the fire in Halarven is out: 4% burned, 3 homes lost
+[y 15 m01] #278    DEATH     Isolde of Alormund (scholar) dies aged 42 at Halilmere
+[y 15 m02] #280    WAR       the Empire of Caeliias declares war on the Kingdom of Keleric
+[y 15 m03] #283    RAID      a caravan of Draegard is plundered by the Empire of Caeliias
+[y 15 m03] #284    CAPTURE   the Empire of Caeliias takes Draegard (pop 162) from the Kingdom of Keleric
+[y 15 m03] #285    DEATH     Delia of Feniric (merchant) dies aged 62 at Elorthas
+[y 15 m04] #287    CAPTURE   the Empire of Caeliias takes Bramunstead (pop 497) from the Kingdom of Keleric
+[y 15 m04] #289    COURT     the Kingdom of Keleric moves its court to Galunwyn
+[y 15 m04] #290    CAPTURE   the Empire of Caeliias takes Galunwyn (pop 137) from the Kingdom of Keleric
+[y 15 m04] #291    COURT     the Kingdom of Keleric moves its court to Wiloven
+[y 15 m05] #292    REBUILT   Halarven rises again from the ashes
+[y 15 m05] #293    DEATH     Brana of Fenormund (noble) dies aged 73 at Evarmar
+[y 15 m05] #295    CAPTURE   the Empire of Caeliias takes Wiloven (pop 92) from the Kingdom of Keleric
+[y 15 m05] #296    FALL      the Kingdom of Keleric is no more (taken by the Empire of Caeliias)
+[y 15 m08] #297    FIRE      fire breaks out in Torilwick
+[y 15 m08] #298    BUCKETS   the folk of Torilwick form bucket chains from the wells
+[y 15 m08] #299    FIRE OUT  the fire in Torilwick is out: 2% burned, 4 homes lost
+[y 15 m08] #300    REBUILT   Torilwick rises again from the ashes
+[y 15 m09] #301    DROUGHT   the fields of Zanemere wither
+[y 15 m09] #302    DROUGHT   the fields of Lorenmere wither
+[y 15 m09] #303    DEATH     Gisla of Varaholt (guard) dies aged 69 at Draegard
+[y 15 m11] #305    DEATH     Ivo of Bramilmere (scholar) dies aged 68 at Halilmere
+[y 15 m11] #307    FAMINE    hunger in Halilmere (after the drought/plague)
+[y 15 m12] #308    DEATH     Aldric of Galiamar (merchant) dies aged 57 at Alormar
+[y 15 m12] #310    FAMINE    hunger in Draenven (after the drought/plague)
+[y 16 m01] #311    DEATH     Fulk of Belamere (noble) dies aged 65 at Osemar
+[y 16 m03] #313    DEATH     Corwin of Pellarias (guard) dies aged 67 at Pellordor
+[y 16 m03] #315    DEATH     Ragna of Zanunfell (guard) dies aged 65 at Halarven
+[y 16 m04] #317    FIRE      fire breaks out in Draenven
+[y 16 m04] #318    BUCKETS   the folk of Draenven form bucket chains from the wells
+[y 16 m04] #319    FIRE OUT  the fire in Draenven is out: 4% burned, 4 homes lost
+[y 16 m04] #321    REBUILT   Draenven rises again from the ashes
+[y 16 m05] #322    DEATH     Dagna of Gwynamar (guard) dies aged 76 at Wilaven
+[y 16 m07] #325    DEATH     Cedric of Zanaven (scholar) dies aged 71 at Wilaven
+[y 16 m08] #327    DEATH     Godric of Varilmere (scholar) dies aged 64 at Lorabrook
+[y 16 m09] #329    DEATH     Emeric of Draoven (guard) dies aged 69 at Ulaemund
+[y 16 m10] #331    DEATH     Petra of Dunufell (artisan) dies aged 65 at Selendor
+[y 16 m10] #333    REBUILT   Draegard rises again from the ashes
+[y 16 m11] #334    DEATH     Wynn of Ithenford (artisan) dies aged 70 at Eliathas
+[y 16 m11] #336    DEATH     Ulf of Variabrook (guard) dies aged 61 at Zanaefell
+[y 16 m12] #338    DROUGHT   the fields of Haloias wither
+[y 16 m12] #339    ORE       a rich lode is struck at Gwynestead
+[y 16 m12] #340    DEATH     Leofric of Corilwyn (guard) dies aged 70 at Bramaewick
+[y 17 m01] #342    DEATH     Cedric of Belustead (noble) dies aged 65 at Wiloven
+[y 17 m01] #343    DEATH     Ivo of Dunafell (merchant) dies aged 49 at Caelenmere
+[y 17 m02] #345    DEATH     Emeric of Keludor (merchant) dies aged 72 at Moraeric
+[y 17 m05] #348    DEATH     Godric of Halomere (noble) dies aged 58 at Wilaven
+[y 17 m07] #350    DEATH     Cedric of Fenawick (artisan) dies aged 76 at Eliathas
+[y 17 m08] #352    DEATH     Sigurd of Uluwick (priest) dies aged 77 at Wilaven
+[y 17 m09] #356    DEATH     Dagna of Morethas (merchant) dies aged 56 at Alormar
+[y 17 m10] #359    DEATH     Dagna of Ulenfell (noble) dies aged 76 at Draarwyn
+[y 17 m12] #361    DEATH     Sigurd of Galenholt (noble) dies aged 67 at Bramunstead
+[y 17 m12] #363    DEATH     Isolde of Osaeford (artisan) dies aged 66 at Caelarmar
+[y 18 m02] #365    DEATH     Ragna of Zanestead (scholar) dies aged 78 at Eliathas
+[y 18 m02] #367    DEATH     Brana of Rosarford (merchant) dies aged 61 at Evarmar
+[y 18 m04] #369    DEATH     Dagna of Gwynuric (child) dies aged 1 at Moraeric
+[y 18 m05] #370    DROUGHT   the fields of Haloias wither
+[y 18 m05] #373    DEATH     Njal of Norunric (artisan) dies aged 63 at Zanenric
+[y 18 m07] #375    DEATH     Isolde of Pelloford (guard) dies aged 65 at Zanenric
+[y 18 m07] #377    DEATH     Dagna of Halordor (scholar) dies aged 56 at Moraeric
+[y 18 m07] #379    FIRE      fire breaks out in Alunmar
+[y 18 m07] #380    BUCKETS   the folk of Alunmar form bucket chains from the wells
+[y 18 m07] #381    FIRE OUT  the fire in Alunmar is out: 1% burned, 1 homes lost
+[y 18 m07] #382    REBUILT   Alunmar rises again from the ashes
+[y 18 m07] #383    DEATH     Ansel of Caelenstead (child) dies aged 1 at Moraeric
+[y 18 m08] #384    DEATH     Isolde of Halunthas (guard) dies aged 59 at Ashothas
+[y 18 m08] #386    DEATH     Frey of Dunenstead (noble) dies aged 55 at Draarwyn
+[y 19 m01] #391    DEATH     Sigurd of Quenilmund (guard) dies aged 50 at Norormere
+[y 19 m02] #393    DEATH     Isolde of Haloven (noble) dies aged 63 at Toraeven
+[y 19 m03] #395    DEATH     Ivo of Duniamar (guard) dies aged 78 at Moraeric
+[y 19 m03] #397    DEATH     Fulk of Bramaewyn (scholar) dies aged 74 at Moraeric
+[y 19 m05] #399    DEATH     Juta of Yrilholt (scholar) dies aged 60 at Alormar
+[y 19 m06] #401    PLAGUE    pestilence in the province of Beluric
+[y 19 m07] #402    DROUGHT   the fields of Ashaegard wither
+[y 19 m07] #403    DEATH     Ulf of Alilgard (priest) dies aged 69 at Bramaewick
+[y 19 m08] #405    DEATH     Leofric of Halibrook (scholar) dies aged 56 at Wilaven
+[y 19 m09] #408    DEATH     Ulf of Elumar (noble) dies aged 77 at Pelluric
+[y 19 m10] #410    DEATH     Bertha of Torenven (merchant) dies aged 65 at Alormar
+[y 19 m10] #412    DEATH     Edda of Bramiaven (merchant) dies aged 69 at Wilaven
+[y 20 m03] #415    DEATH     Edda of Aliawick (priest) dies aged 59 at Wilaven
+[y 20 m03] #417    DEATH     Maud of Kelunford (merchant) dies aged 79 at Draarwyn
+[y 20 m04] #419    DEATH     Godric of Toraedor (priest) dies aged 69 at Toraeven
+[y 20 m04] #421    DEATH     Thora of Morunmund (merchant) dies aged 74 at Pelluric
+[y 20 m05] #423    DEATH     Delia of Keliias (priest) dies aged 63 at Lorabrook
+[y 20 m07] #425    FIRE      fire breaks out in Alormar
+[y 20 m07] #426    BUCKETS   the folk of Alormar form bucket chains from the wells
+[y 20 m07] #427    FIRE OUT  the fire in Alormar is out: 1% burned, 1 homes lost
+[y 20 m07] #428    REBUILT   Alormar rises again from the ashes
+[y 20 m09] #429    DEATH     Ragna of Caelaefell (merchant) dies aged 64 at Selendor
+[y 20 m09] #431    DEATH     Cedric of Ularias (merchant) dies aged 64 at Alorholt
+[y 20 m11] #433    DEATH     Odo of Seludor (noble) dies aged 77 at Gwynestead
+[y 21 m01] #435    DEATH     Leofric of Ashuthas (artisan) dies aged 65 at Alaias
+[y 21 m01] #437    DEATH     Dagna of Draargard (merchant) dies aged 58 at Alormar
+[y 21 m03] #439    DEATH     Katla of Zanefell (ruler) dies aged 72 at Alorholt
+[y 21 m03] #440    CROWN     Odo of Osaethas succeeds Katla of Zanefell in the Empire of Caeliias (elected)
+[y 21 m04] #441    MARRIAGE  Ulf of Ulemar weds Odo of Osaethas at Pellordor
+[y 21 m04] #442    FIRE      fire breaks out in Pelluric
+[y 21 m04] #443    BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 21 m04] #444    FIRE OUT  the fire in Pelluric is out: 2% burned, 11 homes lost
+[y 21 m04] #445    REBUILT   Pelluric rises again from the ashes
+[y 21 m04] #446    DEATH     Ivo of Bramodor (guard) dies aged 79 at Zanaefell
+[y 21 m05] #448    FIRE      fire breaks out in Eviric
+[y 21 m05] #449    BUCKETS   the folk of Eviric form bucket chains from the wells
+[y 21 m05] #450    FIRE OUT  the fire in Eviric is out: 3% burned, 12 homes lost
+[y 21 m05] #451    REBUILT   Eviric rises again from the ashes
+[y 21 m07] #452    DEATH     Gisla of Uliaford (artisan) dies aged 75 at Alunmar
+[y 21 m07] #454    DEATH     Delia of Zanenbrook (merchant) dies aged 61 at Keluthas
+[y 21 m07] #456    DEATH     Godric of Selathas (artisan) dies aged 60 at Selendor
+[y 21 m07] #459    DEATH     Godric of Noraewyn (priest) dies aged 78 at Alorholt
+[y 21 m07] #461    DEATH     Hamon of Galithas (merchant) dies aged 69 at Yrorwick
+[y 21 m08] #463    DEATH     Fulk of Dunamere (merchant) dies aged 71 at Halilmere
+[y 21 m09] #466    DEATH     Ansel of Alorias (priest) dies aged 78 at Yrorwick
+[y 21 m10] #468    DROUGHT   the fields of Alorwick wither
+[y 21 m11] #470    DEATH     Yvain of Gwynaemar (noble) dies aged 76 at Moraeric
+[y 21 m11] #472    DEATH     Maud of Varimund (artisan) dies aged 61 at Evarmar
+[y 22 m01] #474    DEATH     Wynn of Zanuven (merchant) dies aged 79 at Zanenric
+[y 22 m01] #476    DEATH     Petra of Yrunthas (scholar) dies aged 77 at Pellordor
+[y 22 m01] #478    DEATH     Cedric of Yregard (merchant) dies aged 66 at Pelluric
+[y 22 m02] #480    DEATH     Odo of Alaias (artisan) dies aged 59 at Caelarmar
+[y 22 m06] #482    DEATH     Aldric of Wileric (noble) dies aged 81 at Zanaefell
+[y 22 m07] #484    DEATH     Ulf of Loraric (noble) dies aged 77 at Torunmund
+[y 22 m07] #486    DEATH     Thora of Rosibrook (priest) dies aged 58 at Bramaewick
+[y 22 m08] #488    DEATH     Bertha of Selenthas (merchant) dies aged 78 at Halilmere
+[y 22 m08] #490    DEATH     Dagna of Zaniaias (scholar) dies aged 70 at Eviric
+[y 22 m09] #492    FIRE      fire breaks out in Draegard
+[y 22 m09] #493    BUCKETS   the folk of Draegard form bucket chains from the wells
+[y 22 m09] #494    FIRE OUT  the fire in Draegard is out: 3% burned, 2 homes lost
+[y 22 m09] #495    DEATH     Juta of Selormar (merchant) dies aged 70 at Torilwick
+[y 22 m09] #497    DEATH     Ivo of Draenstead (merchant) dies aged 66 at Eliathas
+[y 22 m10] #499    REBUILT   Draegard rises again from the ashes
+[y 22 m10] #500    DEATH     Ivo of Lorestead (artisan) dies aged 75 at Eviric
+[y 22 m10] #502    DEATH     Ansel of Yrorford (scholar) dies aged 57 at Wilaven
+[y 22 m12] #504    DEATH     Wynn of Belowick (scholar) dies aged 63 at Halilmere
+[y 22 m12] #506    DEATH     Dagna of Dunador (priest) dies aged 70 at Selendor
+[y 23 m01] #508    DEATH     Jory of Elaewick (merchant) dies aged 78 at Pellordor
+[y 23 m01] #510    DEATH     Hamon of Coromar (noble) dies aged 41 at Torunmund
+[y 23 m03] #512    DEATH     Njal of Varenford (merchant) dies aged 72 at Pellunbrook
+[y 23 m06] #514    FIRE      fire breaks out in Elorthas
+[y 23 m06] #515    BUCKETS   the folk of Elorthas form bucket chains from the wells
+[y 23 m06] #516    FIRE OUT  the fire in Elorthas is out: 6% burned, 31 homes lost
+[y 23 m06] #517    DEATH     Gisla of Itheric (heir) dies aged 32 at Elorthas
+[y 23 m06] #518    FIRE      fire breaks out in Pelluric
+[y 23 m06] #519    BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 23 m06] #520    FIREBREAK Pelluric pulls down a house to stop the flames
+[y 23 m06] #521    FIRE OUT  the fire in Pelluric is out: 10% burned, 48 homes lost
+[y 23 m07] #522    REBUILT   Elorthas rises again from the ashes
+[y 23 m07] #523    REBUILT   Pelluric rises again from the ashes
+[y 23 m08] #524    DEATH     Edda of Selowick (merchant) dies aged 77 at Ulaemund
+[y 23 m08] #526    DEATH     Ulf of Rosiawick (artisan) dies aged 68 at Zanaefell
+[y 23 m11] #528    DEATH     Fulk of Wiliador (priest) dies aged 79 at Alormar
+[y 24 m01] #530    DEATH     Yvain of Zanunwick (guard) dies aged 74 at Alorholt
+[y 24 m02] #532    DEATH     Wynn of Dunenthas (noble) dies aged 66 at Osaric
+[y 24 m03] #535    DEATH     Hilde of Corarthas (priest) dies aged 72 at Toraeven
+[y 24 m03] #537    DEATH     Katla of Lorufell (merchant) dies aged 62 at Alunmar
+[y 24 m03] #539    DEATH     Ansel of Itharthas (noble) dies aged 58 at Pellunbrook
+[y 24 m04] #541    DEATH     Godric of Draenias (guard) dies aged 67 at Selendor
+[y 24 m04] #543    FIRE      fire breaks out in Caelenmere
+[y 24 m04] #544    BUCKETS   the folk of Caelenmere form bucket chains from the wells
+[y 24 m04] #545    FIRE OUT  the fire in Caelenmere is out: 1% burned, 1 homes lost
+[y 24 m04] #546    REBUILT   Caelenmere rises again from the ashes
+[y 24 m04] #547    DEATH     Thora of Yrunmar (noble) dies aged 76 at Zanaefell
+[y 24 m05] #549    DEATH     Odo of Quenildor (scholar) dies aged 65 at Ashothas
+[y 24 m07] #553    DEATH     Wynn of Selumar (guard) dies aged 61 at Ashothas
+[y 24 m07] #555    DEATH     Odo of Feneric (artisan) dies aged 68 at Norormere
+[y 24 m08] #557    DEATH     Odo of Osaethas (ruler) dies aged 32 at Pellordor
+[y 24 m08] #558    CROWN     Leofric of Selimund succeeds Odo of Osaethas in the Empire of Caeliias (elected)
+[y 24 m09] #559    DEATH     Bertha of Rosunric (priest) dies aged 71 at Zanaefell
+[y 24 m10] #561    DEATH     Hamon of Noramund (merchant) dies aged 55 at Norormere
+[y 24 m10] #563    DEATH     Cedric of Caelathas (scholar) dies aged 57 at Halilmere
+[y 25 m02] #565    FIRE      fire breaks out in Elorthas
+[y 25 m02] #566    BUCKETS   the folk of Elorthas form bucket chains from the wells
+[y 25 m02] #567    FIRE OUT  the fire in Elorthas is out: 2% burned, 11 homes lost
+[y 25 m02] #568    REBUILT   Elorthas rises again from the ashes
+[y 25 m02] #569    DEATH     Aldric of Galoven (noble) dies aged 61 at Pelluric
+[y 25 m03] #571    DEATH     Ivo of Pellomere (artisan) dies aged 57 at Zanaefell
+[y 25 m03] #573    FIRE      fire breaks out in Eliathas
+[y 25 m03] #574    BUCKETS   the folk of Eliathas form bucket chains from the wells
+[y 25 m03] #575    FIRE OUT  the fire in Eliathas is out: 4% burned, 5 homes lost
+[y 25 m03] #576    REBUILT   Eliathas rises again from the ashes
+[y 25 m04] #577    DEATH     Brana of Zanunford (artisan) dies aged 68 at Zanenric
+[y 25 m05] #579    DEATH     Emeric of Bramuford (noble) dies aged 70 at Alunmar
+[y 25 m05] #581    DEATH     Cedric of Draistead (priest) dies aged 65 at Torilwick
+[y 25 m06] #583    DEATH     Brana of Zanamund (noble) dies aged 50 at Draegard
+[y 25 m06] #585    DEATH     Cedric of Yrabrook (priest) dies aged 60 at Lorabrook
+[y 25 m06] #587    DEATH     Isolde of Selunven (artisan) dies aged 73 at Bramunstead
+[y 25 m06] #589    DEATH     Yvain of Ithigard (noble) dies aged 60 at Ulaemund
+[y 25 m08] #591    DEATH     Isolde of Elewyn (noble) dies aged 55 at Pellunbrook
+[y 25 m10] #593    DEATH     Corwin of Galiaford (noble) dies aged 70 at Pellordor
+[y 25 m11] #595    DEATH     Hilde of Morundor (guard) dies aged 78 at Alaias
+[y 25 m12] #597    DEATH     Fulk of Fenenwyn (priest) dies aged 70 at Draegard
+[y 25 m12] #599    DEATH     Wynn of Corarford (merchant) dies aged 65 at Draenven
+[y 26 m02] #601    DEATH     Njal of Rosunias (artisan) dies aged 75 at Yrorwick
+[y 26 m02] #603    DEATH     Yvain of Ithigard (merchant) dies aged 55 at Draenven
+[y 26 m03] #605    DROUGHT   the fields of Haloias wither
+[y 26 m03] #606    FIRE      fire breaks out in Draegard
+[y 26 m03] #607    BUCKETS   the folk of Draegard form bucket chains from the wells
+[y 26 m03] #608    FIRE OUT  the fire in Draegard is out: 7% burned, 4 homes lost
+[y 26 m04] #609    DEATH     Ulf of Zanardor (scholar) dies aged 83 at Torunmund
+[y 26 m07] #611    DEATH     Yvain of Selunbrook (priest) dies aged 80 at Evarmar
+[y 26 m08] #613    DEATH     Bertha of Ashifell (guard) dies aged 73 at Torilwick
+[y 26 m09] #615    DEATH     Emeric of Fenilfell (noble) dies aged 47 at Ulaemund
+[y 26 m11] #618    DEATH     Odo of Pellarwick (merchant) dies aged 58 at Alunmar
+[y 26 m12] #620    DEATH     Petra of Evarwick (scholar) dies aged 71 at Selendor
+[y 26 m12] #622    DEATH     Hamon of Zanumar (guard) dies aged 58 at Alorholt
+[y 27 m01] #624    DEATH     Hilde of Ulunmund (merchant) dies aged 75 at Draenven
+[y 27 m02] #626    DEATH     Sigurd of Zanamund (noble) dies aged 78 at Selendor
+[y 27 m02] #628    DEATH     Cedric of Draunven (guard) dies aged 56 at Bramunstead
+[y 27 m02] #630    DEATH     Yvain of Elunmund (scholar) dies aged 58 at Eliathas
+[y 27 m03] #632    DEATH     Ragna of Uliamar (scholar) dies aged 66 at Halilmere
+[y 27 m05] #634    DEATH     Cedric of Gwynilmere (noble) dies aged 49 at Halilmere
+[y 27 m08] #635    DEATH     Hamon of Draormere (merchant) dies aged 63 at Pelluric
+[y 27 m10] #637    ORE       a rich lode is struck at Halarven
+[y 27 m11] #639    DEATH     Petra of Aluwick (guard) dies aged 70 at Alorholt
+[y 27 m11] #641    DEATH     Isolde of Alowyn (noble) dies aged 57 at Torilwick
+[y 27 m12] #643    DEATH     Jory of Bramiaholt (guard) dies aged 65 at Bramaewick
+[y 27 m12] #645    DEATH     Maud of Norarmere (noble) dies aged 58 at Pellordor
+[y 28 m01] #647    DEATH     Ragna of Kelorven (priest) dies aged 62 at Toraeven
+[y 28 m03] #650    DEATH     Godric of Lorenford (priest) dies aged 57 at Lorabrook
+[y 28 m04] #652    DEATH     Gisla of Drailholt (artisan) dies aged 76 at Ithamar
+[y 28 m04] #654    DEATH     Fulk of Torabrook (guard) dies aged 49 at Alaias
+[y 28 m04] #656    DEATH     Aldric of Quenarbrook (guard) dies aged 75 at Halilmere
+[y 28 m04] #658    DEATH     Jory of Kelaemere (noble) dies aged 64 at Torunmund
+[y 28 m05] #660    DEATH     Petra of Noraedor (merchant) dies aged 62 at Wilaven
+[y 28 m05] #662    DEATH     Hamon of Feniaven (child) dies aged 15 at Bramunstead
+[y 28 m05] #663    DEATH     Ivo of Seliaven (artisan) dies aged 75 at Ithamar
+[y 28 m05] #665    DEATH     Fulk of Lororthas (priest) dies aged 59 at Yrorwick
+[y 28 m05] #667    DEATH     Corwin of Ithaebrook (merchant) dies aged 58 at Pellunbrook
+[y 28 m06] #669    DEATH     Frey of Fenorholt (merchant) dies aged 57 at Norormere
+[y 28 m06] #671    DEATH     Emeric of Dunaeholt (noble) dies aged 61 at Moraeric
+[y 28 m07] #674    DEATH     Leofric of Caeliagard (merchant) dies aged 76 at Zanaefell
+[y 28 m08] #676    DEATH     Brana of Fenarwyn (noble) dies aged 66 at Pelluric
+[y 28 m09] #678    DEATH     Frey of Varunven (merchant) dies aged 69 at Elorthas
+[y 28 m11] #680    DEATH     Dagna of Fenomar (noble) dies aged 62 at Pellordor
+[y 28 m11] #682    DEATH     Wynn of Ulunias (guard) dies aged 64 at Wilaven
+[y 28 m12] #684    DEATH     Njal of Yramere (noble) dies aged 73 at Halarven
+[y 28 m12] #686    DEATH     Emeric of Kelarstead (guard) dies aged 69 at Elorthas
+[y 28 m12] #688    DEATH     Ragna of Galunwyn (priest) dies aged 69 at Halilmere
+[y 28 m12] #690    DEATH     Petra of Fenilholt (noble) dies aged 61 at Torunmund
+[y 29 m01] #692    FIRE      fire breaks out in Eviric
+[y 29 m01] #693    BUCKETS   the folk of Eviric form bucket chains from the wells
+[y 29 m01] #694    FIRE OUT  the fire in Eviric is out: 2% burned, 8 homes lost
+[y 29 m01] #695    REBUILT   Eviric rises again from the ashes
+[y 29 m02] #696    DEATH     Fulk of Osiawick (merchant) dies aged 60 at Yrorwick
+[y 29 m02] #698    DEATH     Hilde of Halowyn (guard) dies aged 67 at Wilaven
+[y 29 m02] #700    DEATH     Hamon of Fenunven (priest) dies aged 74 at Ithamar
+[y 29 m03] #702    PLAGUE    pestilence in the province of Haloias
+[y 29 m04] #703    DEATH     Ulf of Ulemar (noble) dies aged 48 at Pellordor
+[y 29 m05] #705    DEATH     Ivo of Wiliastead (guard) dies aged 75 at Alaias
+[y 29 m05] #707    DEATH     Aldric of Kelaeias (guard) dies aged 55 at Alaias
+[y 29 m05] #709    DEATH     Ivo of Lorunwyn (scholar) dies aged 73 at Halarven
+[y 29 m09] #711    REBUILT   Draegard rises again from the ashes
+[y 29 m09] #712    DEATH     Maud of Draunstead (noble) dies aged 56 at Pellordor
+[y 29 m11] #715    FIRE      fire breaks out in Zanaefell
+[y 29 m11] #716    BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 29 m11] #717    FIRE OUT  the fire in Zanaefell is out: 4% burned, 7 homes lost
+[y 29 m11] #718    REBUILT   Zanaefell rises again from the ashes
+[y 29 m11] #719    DEATH     Sigurd of Norifell (noble) dies aged 58 at Selendor
+[y 29 m11] #721    DEATH     Odo of Quenuholt (guard) dies aged 61 at Caelenmere
+[y 29 m11] #723    DEATH     Edda of Beliaias (artisan) dies aged 59 at Zanenric
+[y 29 m12] #725    DEATH     Thora of Osidor (artisan) dies aged 68 at Norormere
+[y 29 m12] #727    DEATH     Ragna of Moraethas (noble) dies aged 69 at Evarmar
+[y 30 m02] #729    DEATH     Wynn of Norunthas (scholar) dies aged 83 at Gwynestead
+[y 30 m03] #731    DEATH     Leofric of Bramorbrook (artisan) dies aged 58 at Evarmar
+[y 30 m04] #733    DEATH     Bertha of Halildor (artisan) dies aged 59 at Ulaemund
+[y 30 m05] #735    DEATH     Hilde of Belunias (noble) dies aged 75 at Caelenmere
+[y 30 m06] #737    DEATH     Maud of Halenthas (artisan) dies aged 68 at Eviric
+[y 30 m07] #739    DROUGHT   the fields of Ulenmund wither
+[y 30 m07] #741    DEATH     Ivo of Varamund (artisan) dies aged 71 at Eviric
+[y 30 m08] #743    DEATH     Maud of Ithamund (merchant) dies aged 63 at Halilmere
+[y 30 m09] #745    DEATH     Isolde of Dunaebrook (artisan) dies aged 56 at Zanenric
+[y 30 m09] #747    DEATH     Aldric of Halenven (scholar) dies aged 56 at Gwynestead
+[y 30 m09] #749    FIRE      fire breaks out in Torilwick
+[y 30 m09] #750    BUCKETS   the folk of Torilwick form bucket chains from the wells
+[y 30 m09] #751    FIRE OUT  the fire in Torilwick is out: 3% burned, 6 homes lost
+[y 30 m09] #752    REBUILT   Torilwick rises again from the ashes
+[y 30 m09] #753    DEATH     Bertha of Yrabrook (priest) dies aged 58 at Alorholt
+[y 30 m12] #755    DEATH     Delia of Belilias (artisan) dies aged 56 at Torilwick
+[y 30 m12] #757    DEATH     Ragna of Fenunias (noble) dies aged 74 at Torilwick
+[y 31 m01] #759    DEATH     Hilde of Lorunford (scholar) dies aged 67 at Moraeric
+[y 31 m02] #761    DEATH     Ansel of Tororbrook (artisan) dies aged 63 at Eviric
+[y 31 m02] #763    DEATH     Sigurd of Zanumund (merchant) dies aged 58 at Wilaven
+[y 31 m02] #765    DEATH     Isolde of Ithenford (scholar) dies aged 68 at Caelarmar
+[y 31 m04] #767    DEATH     Edda of Galiafell (priest) dies aged 78 at Galunwyn
+[y 31 m04] #769    DEATH     Juta of Toriholt (scholar) dies aged 73 at Norormere
+[y 31 m05] #771    DEATH     Maud of Galunmund (priest) dies aged 76 at Ashothas
+[y 31 m06] #773    DEATH     Fulk of Lorilias (artisan) dies aged 85 at Osaric
+[y 31 m07] #775    PLAGUE    pestilence in the province of Rosenfell
+[y 31 m08] #777    DEATH     Maud of Selilmund (noble) dies aged 72 at Galunwyn
+[y 31 m10] #779    DEATH     Corwin of Kelebrook (noble) dies aged 65 at Ulaemund
+[y 31 m11] #781    DEATH     Petra of Eliaric (merchant) dies aged 65 at Alormar
+[y 31 m11] #783    DEATH     Leofric of Gwyniwick (noble) dies aged 70 at Osemar
+[y 31 m12] #785    DEATH     Frey of Draowick (guard) dies aged 76 at Gwynestead
+[y 32 m01] #787    DEATH     Ivo of Evuwyn (guard) dies aged 57 at Gwynestead
+[y 32 m04] #789    DEATH     Katla of Belobrook (artisan) dies aged 66 at Selendor
+[y 32 m05] #791    DEATH     Aldric of Evumere (noble) dies aged 63 at Torunmund
+[y 32 m06] #793    DEATH     Ulf of Rosorstead (artisan) dies aged 75 at Pellordor
+[y 32 m07] #795    DEATH     Ragna of Caelestead (merchant) dies aged 59 at Zanaefell
+[y 32 m07] #797    DEATH     Ivo of Lororven (scholar) dies aged 76 at Eviric
+[y 32 m08] #799    ORE       a rich lode is struck at Wiloven
+[y 32 m08] #800    DEATH     Katla of Pellubrook (noble) dies aged 68 at Alorholt
+[y 32 m10] #802    DEATH     Frey of Yruias (priest) dies aged 65 at Selendor
+[y 32 m10] #804    DEATH     Ivo of Dunofell (noble) dies aged 63 at Osaric
+[y 32 m10] #806    DEATH     Yvain of Zanunric (priest) dies aged 57 at Ashothas
+[y 32 m11] #808    DEATH     Dagna of Drauholt (artisan) dies aged 76 at Elorthas
+[y 32 m12] #810    DEATH     Wynn of Pellunias (priest) dies aged 68 at Wilaven
+[y 32 m12] #812    DEATH     Ulf of Varewyn (merchant) dies aged 71 at Moraeric
+[y 33 m01] #814    DEATH     Godric of Rosemere (scholar) dies aged 75 at Osemar
+[y 33 m01] #816    DEATH     Wynn of Noroholt (priest) dies aged 62 at Evarmar
+[y 33 m01] #818    DEATH     Delia of Corungard (priest) dies aged 66 at Wilaven
+[y 33 m03] #820    DEATH     Delia of Rosorias (noble) dies aged 58 at Caelenmere
+[y 33 m04] #822    FIRE      fire breaks out in Evarmar
+[y 33 m04] #823    BUCKETS   the folk of Evarmar form bucket chains from the wells
+[y 33 m04] #824    FIRE OUT  the fire in Evarmar is out: 3% burned, 3 homes lost
+[y 33 m06] #825    DEATH     Corwin of Halorholt (artisan) dies aged 70 at Elorthas
+[y 33 m06] #827    DEATH     Godric of Belaeholt (priest) dies aged 67 at Alorholt
+[y 33 m07] #829    DEATH     Ragna of Alarmere (scholar) dies aged 55 at Osemar
+[y 33 m08] #831    DEATH     Cedric of Caelaeric (merchant) dies aged 77 at Eviric
+[y 33 m09] #833    DEATH     Ansel of Loraford (guard) dies aged 72 at Ulaemund
+[y 33 m10] #835    DEATH     Juta of Noraedor (merchant) dies aged 79 at Bramunstead
+[y 33 m12] #837    DEATH     Odo of Alormar (priest) dies aged 67 at Bramaewick
+[y 34 m04] #839    FIRE      fire breaks out in Pelluric
+[y 34 m04] #840    BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 34 m04] #841    FIRE OUT  the fire in Pelluric is out: 1% burned, 7 homes lost
+[y 34 m04] #842    REBUILT   Pelluric rises again from the ashes
+[y 34 m04] #843    DEATH     Ulf of Draistead (noble) dies aged 62 at Pellunbrook
+[y 34 m05] #845    DEATH     Maud of Toraewick (merchant) dies aged 70 at Alorholt
+[y 34 m05] #847    DEATH     Leofric of Duniaias (merchant) dies aged 75 at Caelarmar
+[y 34 m05] #849    DEATH     Fulk of Dunorford (artisan) dies aged 58 at Ulaemund
+[y 34 m06] #851    FIRE      fire breaks out in Norormere
+[y 34 m06] #852    BUCKETS   the folk of Norormere form bucket chains from the wells
+[y 34 m06] #853    FIRE OUT  the fire in Norormere is out: 3% burned, 2 homes lost
+[y 34 m06] #854    DEATH     Ansel of Ashafell (priest) dies aged 76 at Ulaemund
+[y 34 m06] #856    REBUILT   Norormere rises again from the ashes
+[y 34 m06] #857    DEATH     Bertha of Morenthas (artisan) dies aged 61 at Ithamar
+[y 34 m07] #859    DEATH     Aldric of Dunodor (priest) dies aged 85 at Eliathas
+[y 34 m08] #861    REBUILT   Evarmar rises again from the ashes
+[y 34 m10] #862    DEATH     Maud of Seliafell (artisan) dies aged 75 at Toraeven
+[y 34 m10] #864    DEATH     Aldric of Gwynorric (merchant) dies aged 67 at Torilwick
+[y 34 m11] #866    DEATH     Bertha of Fenilven (merchant) dies aged 76 at Alorholt
+[y 34 m12] #868    DEATH     Isolde of Ashorford (scholar) dies aged 70 at Alunmar
+[y 34 m12] #870    FIRE      fire breaks out in Toraeven
+[y 34 m12] #871    BUCKETS   the folk of Toraeven form bucket chains from the wells
+[y 34 m12] #872    FIRE OUT  the fire in Toraeven is out: 1% burned, 1 homes lost
+[y 34 m12] #873    DEATH     Godric of Pellimere (noble) dies aged 66 at Zanaefell
+[y 34 m12] #875    REBUILT   Toraeven rises again from the ashes
+[y 34 m12] #876    DEATH     Sigurd of Alubrook (guard) dies aged 74 at Zanaefell
+[y 35 m01] #878    DEATH     Godric of Fenunbrook (noble) dies aged 70 at Toraeven
+[y 35 m02] #880    DEATH     Njal of Corilric (scholar) dies aged 67 at Moraeric
+[y 35 m02] #882    DEATH     Katla of Varothas (merchant) dies aged 69 at Keluthas
+[y 35 m03] #884    DEATH     Thora of Zanenmar (noble) dies aged 70 at Wilaven
+[y 35 m07] #886    DEATH     Hilde of Pellaedor (merchant) dies aged 68 at Zanenric
+[y 35 m07] #888    DEATH     Delia of Morowyn (merchant) dies aged 85 at Pelluric
+[y 35 m07] #890    DEATH     Leofric of Gwynenwick (noble) dies aged 60 at Selendor
+[y 35 m08] #892    DEATH     Dagna of Fenilholt (guard) dies aged 56 at Alunmar
+[y 35 m09] #894    DEATH     Gisla of Elarven (merchant) dies aged 70 at Selendor
+[y 35 m10] #896    FIRE      fire breaks out in Elorthas
+[y 35 m10] #897    FIREBREAK Elorthas pulls down a house to stop the flames
+[y 35 m10] #898    BUCKETS   the folk of Elorthas form bucket chains from the wells
+[y 35 m10] #899    FIRE OUT  the fire in Elorthas is out: 16% burned, 94 homes lost
+[y 35 m10] #900    DEATH     Bertha of Ithefell (merchant) dies aged 69 at Eliathas
+[y 35 m10] #902    DEATH     Ulf of Varefell (artisan) dies aged 59 at Pellordor
+[y 35 m10] #904    DEATH     Yvain of Pellenthas (guard) dies aged 87 at Elorthas
+[y 35 m11] #906    REBUILT   Elorthas rises again from the ashes
+[y 35 m11] #907    DEATH     Gisla of Rosibrook (guard) dies aged 61 at Caelenmere
+[y 35 m12] #909    DEATH     Njal of Ulithas (guard) dies aged 56 at Bramunstead
+[y 36 m01] #911    DEATH     Cedric of Pelliaford (merchant) dies aged 59 at Zanaefell
+[y 36 m01] #913    DEATH     Dagna of Fenenmere (guard) dies aged 64 at Bramunstead
+[y 36 m01] #915    DEATH     Sigurd of Fenaegard (guard) dies aged 75 at Halarven
+[y 36 m02] #917    DEATH     Delia of Varorwick (priest) dies aged 86 at Evarmar
+[y 36 m03] #919    DEATH     Wynn of Galemere (artisan) dies aged 77 at Wiloven
+[y 36 m04] #921    DEATH     Katla of Seliwyn (noble) dies aged 61 at Pellordor
+[y 36 m04] #923    DEATH     Wynn of Varunmar (artisan) dies aged 69 at Alunmar
+[y 36 m04] #925    DEATH     Frey of Varaias (artisan) dies aged 69 at Eviric
+[y 36 m05] #927    DEATH     Ulf of Belaias (guard) dies aged 56 at Elorthas
+[y 36 m07] #929    DEATH     Hamon of Tororgard (scholar) dies aged 59 at Gwynestead
+[y 36 m07] #931    DEATH     Hamon of Norarmar (merchant) dies aged 57 at Alorholt
+[y 36 m07] #933    DEATH     Corwin of Dunomar (priest) dies aged 57 at Eliathas
+[y 36 m07] #935    DEATH     Ivo of Bramiador (scholar) dies aged 66 at Torunmund
+[y 36 m09] #937    DEATH     Frey of Kelaethas (artisan) dies aged 77 at Draenven
+[y 36 m10] #939    DEATH     Edda of Gwynilmund (guard) dies aged 69 at Lorabrook
+[y 36 m12] #941    DEATH     Brana of Varilholt (artisan) dies aged 75 at Eliathas
+[y 37 m01] #943    DEATH     Hilde of Morunias (artisan) dies aged 64 at Bramaewick
+[y 37 m01] #945    DEATH     Brana of Torarbrook (priest) dies aged 80 at Halilmere
+[y 37 m01] #947    DEATH     Ansel of Torunthas (artisan) dies aged 78 at Galunwyn
+[y 37 m04] #949    PLAGUE    pestilence in the province of Haloias
+[y 37 m04] #950    DEATH     Aldric of Norudor (merchant) dies aged 55 at Eviric
+[y 37 m05] #952    DEATH     Sigurd of Varorbrook (noble) dies aged 66 at Selendor
+[y 37 m05] #954    DEATH     Odo of Gwynarric (artisan) dies aged 62 at Eviric
+[y 37 m05] #956    DEATH     Petra of Dunaegard (artisan) dies aged 66 at Yrorwick
+[y 37 m05] #958    DEATH     Wynn of Morigard (noble) dies aged 68 at Pelluric
+[y 37 m06] #960    DEATH     Wynn of Norarwick (merchant) dies aged 57 at Zanaefell
+[y 37 m06] #962    DEATH     Gisla of Dunamund (guard) dies aged 76 at Pellordor
+[y 37 m07] #964    DEATH     Aldric of Quenoric (merchant) dies aged 76 at Caelenmere
+[y 37 m08] #966    DEATH     Fulk of Torunmar (guard) dies aged 74 at Moraeric
+[y 37 m09] #968    DEATH     Thora of Draeford (noble) dies aged 59 at Osemar
+[y 37 m09] #970    DEATH     Petra of Norilric (artisan) dies aged 55 at Wiloven
+[y 37 m09] #972    DEATH     Fulk of Wiliwyn (scholar) dies aged 71 at Pellordor
+[y 37 m11] #974    ORE       a rich lode is struck at Alormar
+[y 37 m11] #975    DEATH     Ansel of Fenunven (merchant) dies aged 66 at Alunmar
+[y 37 m11] #977    DEATH     Katla of Morundor (artisan) dies aged 68 at Bramunstead
+[y 37 m12] #979    DEATH     Hilde of Morunmere (artisan) dies aged 63 at Norormere
+[y 38 m01] #981    DEATH     Juta of Toruholt (merchant) dies aged 59 at Bramunstead
+[y 38 m01] #983    DEATH     Ansel of Alimar (merchant) dies aged 75 at Osaric
+[y 38 m01] #985    DEATH     Ansel of Dunifell (merchant) dies aged 68 at Gwynestead
+[y 38 m02] #987    PLAGUE    pestilence in the province of Caelarwick
+[y 38 m02] #988    DEATH     Leofric of Norawyn (priest) dies aged 61 at Selendor
+[y 38 m04] #990    DEATH     Juta of Moramar (artisan) dies aged 59 at Ithamar
+[y 38 m05] #992    DEATH     Bertha of Selilgard (merchant) dies aged 65 at Elorthas
+[y 38 m05] #994    DEATH     Katla of Osardor (merchant) dies aged 75 at Evarmar
+[y 38 m06] #996    DEATH     Wynn of Elamund (artisan) dies aged 68 at Keluthas
+[y 38 m06] #998    DEATH     Thora of Draunmund (scholar) dies aged 63 at Moraeric
+[y 38 m08] #1000   PLAGUE    pestilence in the province of Rosenfell
+[y 38 m08] #1001   DEATH     Ivo of Alenmund (merchant) dies aged 64 at Eliathas
+[y 38 m09] #1003   DEATH     Ansel of Lorodor (noble) dies aged 83 at Caelenmere
+[y 38 m09] #1005   DEATH     Cedric of Ulargard (priest) dies aged 69 at Torilwick
+[y 38 m10] #1007   DEATH     Cedric of Keliric (priest) dies aged 65 at Halilmere
+[y 38 m10] #1009   DEATH     Aldric of Galarfell (noble) dies aged 81 at Torilwick
+[y 38 m12] #1011   DEATH     Cedric of Evunford (guard) dies aged 67 at Alorholt
+[y 38 m12] #1013   DEATH     Edda of Norilbrook (noble) dies aged 72 at Torunmund
+[y 39 m01] #1015   DEATH     Odo of Evarven (scholar) dies aged 57 at Torunmund
+[y 39 m03] #1017   DEATH     Jory of Moruven (merchant) dies aged 68 at Pellunbrook
+[y 39 m03] #1019   DEATH     Petra of Draenven (priest) dies aged 61 at Alorholt
+[y 39 m03] #1021   DEATH     Juta of Evobrook (merchant) dies aged 65 at Gwynestead
+[y 39 m05] #1023   DEATH     Yvain of Dunigard (merchant) dies aged 76 at Elorthas
+[y 39 m05] #1025   DEATH     Brana of Noraric (artisan) dies aged 66 at Caelarmar
+[y 39 m06] #1027   DEATH     Frey of Ulogard (guard) dies aged 75 at Zanenric
+[y 39 m08] #1030   DEATH     Hamon of Zanomar (scholar) dies aged 81 at Alorholt
+[y 39 m09] #1032   DEATH     Brana of Rosarric (guard) dies aged 60 at Pellordor
+[y 39 m09] #1034   DEATH     Wynn of Ulemund (artisan) dies aged 59 at Elorthas
+[y 39 m10] #1036   DEATH     Ragna of Ulomund (priest) dies aged 85 at Halarven
+[y 39 m11] #1038   DEATH     Ivo of Yrormere (priest) dies aged 68 at Toraeven
+[y 39 m11] #1040   DEATH     Bertha of Eviholt (priest) dies aged 69 at Draegard
+[y 39 m12] #1042   DEATH     Hilde of Zanumere (guard) dies aged 76 at Bramaewick
+[y 40 m02] #1045   DEATH     Delia of Gwynenven (merchant) dies aged 63 at Alormar
+[y 40 m03] #1047   DEATH     Ragna of Ithaven (merchant) dies aged 75 at Draenven
+[y 40 m03] #1049   DEATH     Ulf of Quenunric (noble) dies aged 67 at Pellordor
+[y 40 m03] #1051   DEATH     Frey of Caelumund (merchant) dies aged 69 at Draenven
+[y 40 m05] #1053   DEATH     Wynn of Caeliholt (noble) dies aged 30 at Halilmere
+[y 40 m06] #1055   DEATH     Hamon of Caelumund (merchant) dies aged 72 at Ulaemund
+[y 40 m06] #1057   DEATH     Katla of Fenastead (guard) dies aged 71 at Selendor
+[y 40 m07] #1059   DEATH     Ragna of Osorgard (priest) dies aged 61 at Eviric
+[y 40 m09] #1061   DEATH     Yvain of Morarmere (priest) dies aged 55 at Draegard
+[y 40 m10] #1063   DEATH     Corwin of Wilebrook (merchant) dies aged 88 at Elorthas
+[y 40 m12] #1065   DEATH     Ivo of Halenthas (artisan) dies aged 75 at Alaias
+[y 40 m12] #1067   DEATH     Emeric of Moriaric (artisan) dies aged 75 at Osaric
+[y 41 m01] #1069   DEATH     Fulk of Moroford (artisan) dies aged 71 at Zanaefell
+[y 41 m01] #1071   DEATH     Hamon of Loreric (merchant) dies aged 68 at Norormere
+[y 41 m02] #1073   DEATH     Aldric of Corarholt (guard) dies aged 86 at Keluthas
+[y 41 m04] #1075   DEATH     Ulf of Osilwick (scholar) dies aged 70 at Eliathas
+[y 41 m05] #1077   DEATH     Frey of Caeliven (merchant) dies aged 62 at Torilwick
+[y 41 m05] #1079   DEATH     Brana of Caeloholt (guard) dies aged 57 at Pellordor
+[y 41 m07] #1081   DEATH     Cedric of Fenarias (priest) dies aged 85 at Alorholt
+[y 41 m07] #1083   DEATH     Isolde of Alebrook (scholar) dies aged 65 at Norormere
+[y 41 m08] #1085   DEATH     Cedric of Lorarmere (artisan) dies aged 59 at Wiloven
+[y 41 m10] #1087   DEATH     Ragna of Quenestead (scholar) dies aged 60 at Gwynestead
+[y 41 m12] #1089   DEATH     Njal of Bramiamere (guard) dies aged 61 at Bramunstead
+[y 41 m12] #1091   DEATH     Odo of Varorthas (guard) dies aged 69 at Halilmere
+[y 41 m12] #1093   DEATH     Odo of Asheholt (priest) dies aged 65 at Pellunbrook
+[y 41 m12] #1095   DEATH     Hamon of Caelunmar (noble) dies aged 68 at Torunmund
+[y 42 m01] #1097   DEATH     Isolde of Norarric (noble) dies aged 61 at Pellordor
+[y 42 m01] #1099   DEATH     Odo of Zanuias (merchant) dies aged 65 at Moraeric
+[y 42 m02] #1101   DEATH     Ragna of Belumar (guard) dies aged 69 at Elorthas
+[y 42 m04] #1103   FIRE      fire breaks out in Moraeric
+[y 42 m04] #1104   BUCKETS   the folk of Moraeric form bucket chains from the wells
+[y 42 m04] #1105   FIRE OUT  the fire in Moraeric is out: 1% burned, 2 homes lost
+[y 42 m04] #1106   REBUILT   Moraeric rises again from the ashes
+[y 42 m04] #1107   DEATH     Godric of Queneford (guard) dies aged 71 at Alaias
+[y 42 m05] #1109   DEATH     Emeric of Bramidor (guard) dies aged 61 at Elorthas
+[y 42 m05] #1111   DEATH     Leofric of Morenfell (merchant) dies aged 67 at Wilaven
+[y 42 m06] #1113   DEATH     Ivo of Alador (artisan) dies aged 80 at Eliathas
+[y 42 m07] #1115   DEATH     Aldric of Ashenric (priest) dies aged 59 at Torilwick
+[y 42 m08] #1117   DEATH     Fulk of Quenenven (noble) dies aged 65 at Halarven
+[y 42 m08] #1119   DEATH     Ivo of Kelilthas (merchant) dies aged 62 at Eliathas
+[y 42 m09] #1121   DEATH     Njal of Fenunholt (scholar) dies aged 80 at Eliathas
+[y 42 m11] #1123   DEATH     Godric of Lorestead (artisan) dies aged 68 at Evarmar
+[y 42 m11] #1125   DEATH     Godric of Dununmund (merchant) dies aged 70 at Pellunbrook
+[y 42 m11] #1127   DEATH     Wynn of Osuven (guard) dies aged 83 at Draegard
+[y 42 m11] #1129   DEATH     Thora of Bramenmar (guard) dies aged 70 at Alorholt
+[y 42 m11] #1131   DEATH     Katla of Dunudor (priest) dies aged 70 at Toraeven
+[y 42 m11] #1133   DEATH     Gisla of Yrumar (noble) dies aged 67 at Torilwick
+[y 42 m12] #1136   DEATH     Brana of Morunmere (noble) dies aged 70 at Gwynestead
+[y 42 m12] #1138   DEATH     Yvain of Zanaethas (priest) dies aged 70 at Yrorwick
+[y 43 m01] #1140   DEATH     Bertha of Rosarholt (artisan) dies aged 64 at Pelluric
+[y 43 m01] #1142   DEATH     Petra of Halunford (guard) dies aged 71 at Draarwyn
+[y 43 m02] #1144   DEATH     Corwin of Morenmere (noble) dies aged 78 at Draarwyn
+[y 43 m04] #1146   DEATH     Aldric of Bramawick (noble) dies aged 75 at Halilmere
+[y 43 m05] #1148   DEATH     Dagna of Gwynaemere (merchant) dies aged 76 at Alormar
+[y 43 m06] #1150   DEATH     Yvain of Ithaethas (priest) dies aged 64 at Ulaemund
+[y 43 m06] #1152   DEATH     Aldric of Feniric (scholar) dies aged 66 at Eviric
+[y 43 m06] #1154   DEATH     Dagna of Pellothas (noble) dies aged 66 at Alorholt
+[y 43 m06] #1156   DEATH     Corwin of Keliaias (merchant) dies aged 77 at Pelluric
+[y 43 m07] #1158   DEATH     Emeric of Tororfell (scholar) dies aged 79 at Alormar
+[y 43 m07] #1160   DEATH     Ulf of Rosowyn (scholar) dies aged 82 at Lorabrook
+[y 43 m07] #1162   DEATH     Brana of Bramunmund (merchant) dies aged 60 at Eliathas
+[y 43 m08] #1164   DEATH     Delia of Bramaeford (scholar) dies aged 80 at Moraeric
+[y 43 m10] #1166   DEATH     Jory of Wilarford (scholar) dies aged 55 at Eliathas
+[y 43 m10] #1168   DEATH     Dagna of Belilthas (noble) dies aged 70 at Bramunstead
+[y 43 m10] #1170   DEATH     Ansel of Kelunwick (priest) dies aged 71 at Wiloven
+[y 43 m10] #1172   DEATH     Corwin of Rosilwyn (merchant) dies aged 71 at Bramaewick
+[y 43 m10] #1174   DEATH     Hilde of Alenfell (artisan) dies aged 69 at Draenven
+[y 43 m11] #1176   DEATH     Wynn of Osilthas (artisan) dies aged 67 at Selendor
+[y 43 m12] #1178   DEATH     Sigurd of Halarmund (artisan) dies aged 62 at Alunmar
+[y 44 m01] #1180   DEATH     Leofric of Quenarmund (guard) dies aged 66 at Gwynestead
+[y 44 m04] #1183   DEATH     Leofric of Quenuric (merchant) dies aged 91 at Alaias
+[y 44 m04] #1185   DEATH     Odo of Galiafell (scholar) dies aged 65 at Halilmere
+[y 44 m05] #1187   DEATH     Hamon of Draumund (guard) dies aged 73 at Norormere
+[y 44 m05] #1189   DEATH     Sigurd of Rosithas (merchant) dies aged 66 at Eviric
+[y 44 m06] #1191   DEATH     Cedric of Dunarmund (priest) dies aged 78 at Moraeric
+[y 44 m08] #1194   DEATH     Hamon of Dunenias (merchant) dies aged 73 at Draenven
+[y 44 m09] #1196   DROUGHT   the fields of Zanemere wither
+[y 44 m10] #1197   DEATH     Sigurd of Corumund (scholar) dies aged 71 at Halarven
+[y 44 m11] #1199   FIRE      fire breaks out in Alorholt
+[y 44 m11] #1200   BUCKETS   the folk of Alorholt form bucket chains from the wells
+[y 44 m11] #1201   FIRE OUT  the fire in Alorholt is out: 6% burned, 31 homes lost
+[y 44 m11] #1202   REBUILT   Alorholt rises again from the ashes
+[y 44 m12] #1203   DEATH     Petra of Fenorbrook (guard) dies aged 63 at Pellordor
+[y 44 m12] #1205   DEATH     Dagna of Evormar (noble) dies aged 88 at Torilwick
+[y 45 m02] #1207   FAMINE    hunger in Zanaefell (after the drought/plague)
+[y 45 m04] #1208   DEATH     Katla of Quenunbrook (priest) dies aged 61 at Toraeven
+[y 45 m04] #1210   FIRE      fire breaks out in Torunmund
+[y 45 m04] #1211   BUCKETS   the folk of Torunmund form bucket chains from the wells
+[y 45 m04] #1212   FIRE OUT  the fire in Torunmund is out: 9% burned, 5 homes lost
+[y 45 m04] #1213   REBUILT   Torunmund rises again from the ashes
+[y 45 m05] #1214   DEATH     Fulk of Bramiholt (noble) dies aged 63 at Torilwick
+[y 45 m06] #1216   DEATH     Cedric of Galorholt (scholar) dies aged 55 at Halarven
+[y 45 m06] #1218   FIRE      fire breaks out in Selendor
+[y 45 m06] #1219   BUCKETS   the folk of Selendor form bucket chains from the wells
+[y 45 m06] #1220   FIRE OUT  the fire in Selendor is out: 3% burned, 6 homes lost
+[y 45 m06] #1221   REBUILT   Selendor rises again from the ashes
+[y 45 m07] #1222   DEATH     Emeric of Wilaford (merchant) dies aged 67 at Caelarmar
+[y 45 m07] #1224   DEATH     Wynn of Dunemar (guard) dies aged 65 at Caelenmere
+[y 45 m07] #1226   DEATH     Jory of Seledor (noble) dies aged 68 at Caelenmere
+[y 45 m07] #1228   DEATH     Corwin of Coruthas (scholar) dies aged 68 at Yrorwick
+[y 45 m08] #1230   DEATH     Aldric of Zaniawick (priest) dies aged 68 at Ashothas
+[y 45 m08] #1232   DEATH     Wynn of Alebrook (merchant) dies aged 61 at Draenven
+[y 45 m08] #1234   DEATH     Ragna of Gwyniamar (guard) dies aged 66 at Zanaefell
+[y 45 m08] #1236   DEATH     Brana of Morumund (scholar) dies aged 77 at Bramunstead
+[y 45 m09] #1238   DEATH     Ivo of Gwynilgard (priest) dies aged 70 at Alorholt
+[y 45 m09] #1240   DEATH     Ansel of Ithilford (artisan) dies aged 62 at Wiloven
+[y 45 m10] #1242   DEATH     Yvain of Osiathas (merchant) dies aged 67 at Alorholt
+[y 45 m11] #1244   PLAGUE    pestilence in the province of Beluric
+[y 45 m11] #1245   DEATH     Maud of Coraias (scholar) dies aged 63 at Pellordor
+[y 45 m11] #1247   DEATH     Corwin of Bramuthas (guard) dies aged 68 at Halarven
+[y 45 m11] #1249   DEATH     Edda of Rosiford (priest) dies aged 62 at Alorholt
+[y 45 m12] #1251   DEATH     Godric of Coristead (scholar) dies aged 69 at Yrorwick
+[y 46 m01] #1253   DEATH     Ulf of Fenewyn (artisan) dies aged 83 at Zanenric
+[y 46 m01] #1255   DEATH     Frey of Alenholt (artisan) dies aged 79 at Caelarmar
+[y 46 m03] #1258   DEATH     Corwin of Corundor (artisan) dies aged 79 at Evarmar
+[y 46 m04] #1260   FIRE      fire breaks out in Caelenmere
+[y 46 m04] #1261   BUCKETS   the folk of Caelenmere form bucket chains from the wells
+[y 46 m04] #1262   FIRE OUT  the fire in Caelenmere is out: 4% burned, 3 homes lost
+[y 46 m04] #1263   REBUILT   Caelenmere rises again from the ashes
+[y 46 m05] #1264   DEATH     Dagna of Kelenfell (merchant) dies aged 80 at Halilmere
+[y 46 m06] #1266   DEATH     Wynn of Drauias (priest) dies aged 63 at Selendor
+[y 46 m06] #1268   DEATH     Godric of Wilafell (priest) dies aged 57 at Toraeven
+[y 46 m07] #1270   DEATH     Ragna of Pellarthas (artisan) dies aged 69 at Elorthas
+[y 46 m07] #1272   DEATH     Thora of Moromar (artisan) dies aged 72 at Eviric
+[y 46 m08] #1274   DEATH     Corwin of Varenwyn (noble) dies aged 74 at Moraeric
+[y 46 m09] #1276   DEATH     Corwin of Ashenwyn (scholar) dies aged 79 at Wilaven
+[y 46 m10] #1278   DROUGHT   the fields of Evenbrook wither
+[y 46 m10] #1279   DEATH     Ragna of Ularias (priest) dies aged 69 at Wilaven
+[y 46 m11] #1281   DEATH     Isolde of Draenwick (guard) dies aged 76 at Bramunstead
+[y 46 m12] #1283   DEATH     Leofric of Yreven (artisan) dies aged 70 at Elorthas
+[y 46 m12] #1285   DEATH     Petra of Yraemar (guard) dies aged 59 at Draegard
+[y 47 m01] #1287   DEATH     Yvain of Varenholt (artisan) dies aged 65 at Galunwyn
+[y 47 m01] #1289   DEATH     Maud of Dunarmar (guard) dies aged 65 at Alunmar
+[y 47 m02] #1291   FAMINE    hunger in Toraeven (after the drought/plague)
+[y 47 m02] #1292   DEATH     Wynn of Elowick (artisan) dies aged 65 at Yrorwick
+[y 47 m03] #1294   DROUGHT   the fields of Zanemere wither
+[y 47 m03] #1295   FIRE      fire breaks out in Halarven
+[y 47 m03] #1296   BUCKETS   the folk of Halarven form bucket chains from the wells
+[y 47 m03] #1297   FIRE OUT  the fire in Halarven is out: 5% burned, 4 homes lost
+[y 47 m03] #1298   FAMINE    hunger in Alaias (after the drought/plague)
+[y 47 m03] #1299   REBUILT   Halarven rises again from the ashes
+[y 47 m05] #1300   PLAGUE    pestilence in the province of Ulenmund
+[y 47 m05] #1301   DEATH     Yvain of Bramenmere (guard) dies aged 60 at Alorholt
+[y 47 m06] #1303   DEATH     Bertha of Ashimund (artisan) dies aged 71 at Draenven
+[y 47 m09] #1305   DEATH     Ansel of Quenebrook (noble) dies aged 74 at Pellordor
+[y 47 m09] #1307   DEATH     Wynn of Belaeford (scholar) dies aged 72 at Caelarmar
+[y 47 m10] #1309   DEATH     Njal of Osigard (priest) dies aged 73 at Galunwyn
+[y 47 m11] #1311   DEATH     Fulk of Fenenven (guard) dies aged 74 at Moraeric
+[y 47 m11] #1313   DEATH     Maud of Norilwick (noble) dies aged 60 at Halilmere
+[y 47 m12] #1315   DEATH     Thora of Rosabrook (merchant) dies aged 69 at Draenven
+[y 48 m01] #1317   DEATH     Bertha of Wilorwick (merchant) dies aged 73 at Halilmere
+[y 48 m02] #1319   DEATH     Bertha of Gwyneven (scholar) dies aged 68 at Moraeric
+[y 48 m02] #1321   DEATH     Brana of Galuric (priest) dies aged 66 at Halilmere
+[y 48 m03] #1324   DEATH     Corwin of Norudor (merchant) dies aged 68 at Zanenric
+[y 48 m05] #1326   DEATH     Hamon of Dunargard (merchant) dies aged 81 at Pellordor
+[y 48 m07] #1328   DEATH     Delia of Ashefell (guard) dies aged 75 at Alaias
+[y 48 m07] #1330   DEATH     Hamon of Galogard (noble) dies aged 40 at Halilmere
+[y 48 m09] #1332   DEATH     Delia of Varaias (priest) dies aged 75 at Lorabrook
+[y 48 m09] #1334   DEATH     Leofric of Evilthas (artisan) dies aged 67 at Bramaewick
+[y 48 m09] #1336   DEATH     Godric of Elarstead (noble) dies aged 69 at Zanaefell
+[y 48 m10] #1338   DEATH     Cedric of Caeliabrook (scholar) dies aged 68 at Alunmar
+[y 48 m10] #1340   DEATH     Maud of Coriaholt (artisan) dies aged 72 at Zanenric
+[y 48 m11] #1342   DEATH     Ragna of Galorstead (scholar) dies aged 66 at Zanaefell
+[y 48 m12] #1344   DEATH     Ansel of Zanarstead (merchant) dies aged 54 at Zanenric
+[y 48 m12] #1346   DEATH     Katla of Evunmund (scholar) dies aged 59 at Lorabrook
+[y 49 m02] #1348   DEATH     Isolde of Selunmere (artisan) dies aged 78 at Pellordor
+[y 49 m02] #1350   DEATH     Leofric of Variaric (merchant) dies aged 66 at Gwynestead
+[y 49 m02] #1352   DEATH     Emeric of Selilmere (guard) dies aged 60 at Pellordor
+[y 49 m04] #1354   DEATH     Petra of Elordor (scholar) dies aged 77 at Halilmere
+[y 49 m04] #1356   DEATH     Wynn of Fenuwyn (scholar) dies aged 70 at Evarmar
+[y 49 m04] #1358   DEATH     Yvain of Kelaewick (merchant) dies aged 68 at Draarwyn
+[y 49 m04] #1360   DEATH     Aldric of Uleford (merchant) dies aged 65 at Elorthas
+[y 49 m04] #1362   DEATH     Wynn of Coriwick (artisan) dies aged 63 at Alaias
+[y 49 m05] #1364   DEATH     Godric of Wilorwyn (artisan) dies aged 74 at Eviric
+[y 49 m05] #1366   DEATH     Delia of Galarmund (artisan) dies aged 62 at Eliathas
+[y 49 m06] #1368   DEATH     Bertha of Evildor (artisan) dies aged 73 at Ithamar
+[y 49 m06] #1370   DEATH     Gisla of Pellengard (scholar) dies aged 79 at Halarven
+[y 49 m07] #1372   DEATH     Jory of Evawick (guard) dies aged 67 at Pelluric
+[y 49 m07] #1374   DEATH     Ulf of Caelaeford (noble) dies aged 65 at Halilmere
+[y 49 m07] #1376   DEATH     Maud of Gwynarmund (merchant) dies aged 64 at Elorthas
+[y 49 m07] #1378   DEATH     Brana of Elenstead (merchant) dies aged 67 at Elorthas
+[y 49 m08] #1381   DROUGHT   the fields of Ashaegard wither
+[y 49 m08] #1382   DEATH     Sigurd of Fenodor (merchant) dies aged 77 at Pelluric
+[y 49 m08] #1384   DEATH     Fulk of Osargard (scholar) dies aged 62 at Eviric
+[y 49 m09] #1388   DEATH     Ulf of Varunmere (priest) dies aged 69 at Evarmar
+[y 49 m09] #1390   DEATH     Ansel of Queniaven (merchant) dies aged 73 at Ulaemund
+[y 49 m09] #1392   DEATH     Petra of Moreias (priest) dies aged 71 at Wilaven
+[y 49 m10] #1394   DEATH     Odo of Ulodor (priest) dies aged 71 at Bramaewick
+[y 49 m10] #1396   DEATH     Corwin of Noraemar (artisan) dies aged 67 at Lorabrook
+[y 49 m10] #1398   DEATH     Maud of Pellaven (guard) dies aged 68 at Lorabrook
+[y 49 m10] #1400   DEATH     Petra of Varorric (noble) dies aged 69 at Wilaven
+[y 49 m10] #1402   DEATH     Godric of Wiliholt (priest) dies aged 75 at Pelluric
+[y 49 m11] #1404   DEATH     Yvain of Kelaven (merchant) dies aged 82 at Bramaewick
+[y 49 m11] #1406   DEATH     Emeric of Ulumund (merchant) dies aged 84 at Draarwyn
+[y 49 m12] #1408   DEATH     Isolde of Alebrook (guard) dies aged 64 at Keluthas
+[y 49 m12] #1410   DEATH     Njal of Beliric (artisan) dies aged 56 at Eviric
+[y 49 m12] #1412   DEATH     Ulf of Keludor (merchant) dies aged 69 at Alorholt
+[y 49 m12] #1415   MUTINY    Fulk of Elothas rises against the Empire of Caeliias: 8 settlements break away as the Principality of Quenaias
+[y 49 m12] #1416   RECOGNISE the Empire of Caeliias accepts the independence of the Principality of Quenaias
+[y 49 m12] #1417   FIRE      fire breaks out in Alunmar
+[y 49 m12] #1418   BUCKETS   the folk of Alunmar form bucket chains from the wells
+[y 49 m12] #1419   FIRE OUT  the fire in Alunmar is out: 4% burned, 2 homes lost
+[y 49 m12] #1420   REBUILT   Alunmar rises again from the ashes
+[y 50 m01] #1421   DEATH     Fulk of Wilomar (noble) dies aged 61 at Bramunstead
+[y 50 m02] #1423   DEATH     Jory of Fenunven (guard) dies aged 60 at Zanaefell
+[y 50 m02] #1425   DEATH     Yvain of Fenaebrook (scholar) dies aged 57 at Moraeric
+[y 50 m03] #1427   DEATH     Dagna of Gwynarthas (noble) dies aged 77 at Pelluric
+[y 50 m04] #1429   DEATH     Gisla of Uliwick (artisan) dies aged 63 at Wiloven
+[y 50 m04] #1431   DEATH     Njal of Osunbrook (noble) dies aged 70 at Selendor
+[y 50 m04] #1433   DEATH     Isolde of Kelorholt (noble) dies aged 75 at Evarmar
+[y 50 m05] #1435   DEATH     Gisla of Gwynemere (noble) dies aged 79 at Ulaemund
+[y 50 m06] #1437   DEATH     Corwin of Bramormar (merchant) dies aged 56 at Elorthas
+[y 50 m07] #1439   DEATH     Hamon of Coraegard (merchant) dies aged 65 at Ulaemund
+[y 50 m07] #1441   DEATH     Ansel of Draiaias (artisan) dies aged 56 at Eviric
+[y 50 m08] #1443   DEATH     Odo of Yraedor (scholar) dies aged 62 at Halilmere
+[y 50 m09] #1445   PLAGUE    pestilence in the province of Caelarwick
+[y 50 m09] #1446   DEATH     Gisla of Zanilwyn (noble) dies aged 65 at Bramunstead
+[y 50 m09] #1448   DEATH     Fulk of Elothas (ruler) dies aged 85 at Pelluric
+[y 50 m09] #1449   CROWN     Njal of Moribrook succeeds Fulk of Elothas in the Principality of Quenaias (elected)
+[y 50 m10] #1450   DEATH     Corwin of Gwynunmar (artisan) dies aged 69 at Eliathas
+[y 50 m11] #1452   DEATH     Sigurd of Kelorbrook (priest) dies aged 81 at Zanaefell
+[y 50 m11] #1454   DEATH     Thora of Moraemere (guard) dies aged 59 at Alunmar
+[y 50 m12] #1456   DEATH     Thora of Alarwick (noble) dies aged 72 at Keluthas
+[y 51 m01] #1458   DEATH     Cedric of Rosiholt (merchant) dies aged 67 at Alunmar
+[y 51 m01] #1460   FIRE      fire breaks out in Caelarmar
+[y 51 m01] #1461   BUCKETS   the folk of Caelarmar form bucket chains from the wells
+[y 51 m01] #1462   FIRE OUT  the fire in Caelarmar is out: 2% burned, 1 homes lost
+[y 51 m01] #1463   REBUILT   Caelarmar rises again from the ashes
+[y 51 m02] #1464   DEATH     Katla of Quenaedor (artisan) dies aged 66 at Zanaefell
+[y 51 m02] #1466   DEATH     Leofric of Torunthas (scholar) dies aged 83 at Elorthas
+[y 51 m03] #1468   DEATH     Hilde of Osilford (scholar) dies aged 67 at Alorholt
+[y 51 m03] #1470   FIRE      fire breaks out in Bramaewick
+[y 51 m03] #1471   BUCKETS   the folk of Bramaewick form bucket chains from the wells
+[y 51 m03] #1472   FIRE OUT  the fire in Bramaewick is out: 1% burned, 3 homes lost
+[y 51 m03] #1473   REBUILT   Bramaewick rises again from the ashes
+[y 51 m05] #1474   DEATH     Sigurd of Toriaven (artisan) dies aged 68 at Keluthas
+[y 51 m06] #1476   DEATH     Ivo of Elorholt (merchant) dies aged 86 at Alorholt
+[y 51 m08] #1478   DEATH     Ragna of Eliwick (guard) dies aged 75 at Gwynestead
+[y 51 m08] #1480   DEATH     Hilde of Ashodor (guard) dies aged 72 at Osemar
+[y 51 m09] #1482   DROUGHT   the fields of Lorenmere wither
+[y 51 m09] #1483   DEATH     Njal of Ulubrook (artisan) dies aged 77 at Ulaemund
+[y 51 m10] #1485   WAR       the Empire of Caeliias declares war on the Principality of Quenaias
+[y 51 m10] #1487   DEATH     Yvain of Osostead (priest) dies aged 83 at Alormar
+[y 51 m10] #1489   DEATH     Hilde of Osunmar (noble) dies aged 81 at Alunmar
+[y 51 m11] #1493   RAID      a caravan of Zanaefell is plundered by the Empire of Caeliias
+[y 51 m11] #1494   DEATH     Wynn of Ashigard (merchant) dies aged 70 at Zanaefell
+[y 51 m11] #1496   RAID      a caravan of Alunmar is plundered by the Principality of Quenaias
+[y 51 m11] #1497   RAID      a caravan of Osaric is plundered by the Principality of Quenaias
+[y 51 m11] #1498   RAID      a caravan of Pellordor is plundered by the Principality of Quenaias
+[y 51 m11] #1499   FIRE      fire breaks out in Alormar
+[y 51 m11] #1500   BUCKETS   the folk of Alormar form bucket chains from the wells
+[y 51 m11] #1501   FIRE OUT  the fire in Alormar is out: 2% burned, 3 homes lost
+[y 51 m11] #1502   REBUILT   Alormar rises again from the ashes
+[y 51 m11] #1503   CAPTURE   the Empire of Caeliias takes Ashothas (pop 175) from the Principality of Quenaias
+[y 51 m11] #1504   DEATH     Sigurd of Ashewick (scholar) dies aged 82 at Halilmere
+[y 51 m12] #1506   CAPTURE   the Empire of Caeliias takes Lorabrook (pop 192) from the Principality of Quenaias
+[y 51 m12] #1507   DEATH     Bertha of Kelagard (noble) dies aged 69 at Pelluric
+[y 51 m12] #1509   CAPTURE   the Principality of Quenaias takes Gwynestead (pop 321) from the Empire of Caeliias
+[y 52 m01] #1511   CAPTURE   the Empire of Caeliias takes Ulaemund (pop 838) from the Principality of Quenaias
+[y 52 m01] #1513   DEATH     Ivo of Coriastead (merchant) dies aged 62 at Alaias
+[y 52 m01] #1515   FAMINE    hunger in Halilmere (after the drought/plague)
+[y 52 m02] #1516   CAPTURE   the Principality of Quenaias takes Torunmund (pop 170) from the Empire of Caeliias
+[y 52 m02] #1517   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (68 fall)
+[y 52 m02] #1518   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (47 fall)
+[y 52 m02] #1519   EVENT     kind 25
+[y 52 m02] #1520   DEATH     Hamon of Torafell (merchant) dies aged 72 at Keluthas
+[y 52 m02] #1522   DEATH     Njal of Moribrook (ruler) dies aged 81 at Ashothas
+[y 52 m02] #1523   CROWN     Emeric of Caelaewyn succeeds Njal of Moribrook in the Principality of Quenaias (elected)
+[y 52 m02] #1524   CRISIS    Fulk of Asharias disputes the succession in the Principality of Quenaias
+[y 52 m02] #1526   DEATH     Hamon of Ulunven (noble) dies aged 72 at Pellunbrook
+[y 52 m03] #1529   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (59 fall)
+[y 52 m03] #1530   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (39 fall)
+[y 52 m03] #1531   EVENT     kind 25
+[y 52 m03] #1532   DEATH     Leofric of Halathas (noble) dies aged 57 at Bramunstead
+[y 52 m04] #1535   PLAGUE    pestilence in the province of Haloias
+[y 52 m04] #1536   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (52 fall)
+[y 52 m04] #1537   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (34 fall)
+[y 52 m04] #1538   EVENT     kind 25
+[y 52 m04] #1539   DEATH     Ragna of Selilholt (guard) dies aged 66 at Pellordor
+[y 52 m04] #1541   DEATH     Isolde of Morethas (guard) dies aged 73 at Caelarmar
+[y 52 m04] #1543   DEATH     Dagna of Zanunstead (artisan) dies aged 69 at Bramunstead
+[y 52 m04] #1545   DEATH     Brana of Duniador (artisan) dies aged 69 at Norormere
+[y 52 m04] #1547   DEATH     Leofric of Selimund (ruler) dies aged 75 at Moraeric
+[y 52 m04] #1548   CROWN     Maud of Fenoric succeeds Leofric of Selimund in the Empire of Caeliias (elected)
+[y 52 m04] #1549   DEATH     Bertha of Halenmund (merchant) dies aged 72 at Pelluric
+[y 52 m05] #1551   PEACE     the Principality of Quenaias and the Empire of Caeliias make peace
+[y 52 m06] #1552   DEATH     Odo of Beloford (artisan) dies aged 68 at Ithamar
+[y 52 m06] #1554   DEATH     Ragna of Ulormere (artisan) dies aged 68 at Caelarmar
+[y 52 m07] #1557   DEATH     Hamon of Oseric (guard) dies aged 59 at Alaias
+[y 52 m07] #1559   DEATH     Ulf of Fenastead (artisan) dies aged 72 at Pellordor
+[y 52 m08] #1561   DEATH     Aldric of Varaethas (merchant) dies aged 70 at Bramunstead
+[y 52 m11] #1563   DEATH     Bertha of Bramibrook (noble) dies aged 61 at Draarwyn
+[y 52 m12] #1565   DEATH     Emeric of Rosidor (priest) dies aged 64 at Moraeric
+[y 53 m02] #1567   DEATH     Delia of Norenias (scholar) dies aged 86 at Eviric
+[y 53 m02] #1569   DEATH     Aldric of Ithuias (scholar) dies aged 77 at Osemar
+[y 53 m03] #1571   DEATH     Wynn of Gwynugard (merchant) dies aged 60 at Pellordor
+[y 53 m04] #1573   DEATH     Delia of Itharic (guard) dies aged 58 at Zanaefell
+[y 53 m05] #1575   DEATH     Ulf of Lorifell (guard) dies aged 78 at Alaias
+[y 53 m05] #1577   DEATH     Ansel of Ithaeven (noble) dies aged 61 at Pellordor
+[y 53 m05] #1579   DEATH     Katla of Fenilwyn (artisan) dies aged 56 at Ithamar
+[y 53 m06] #1581   FIRE      fire breaks out in Zanaefell
+[y 53 m06] #1582   BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 53 m06] #1583   FIRE OUT  the fire in Zanaefell is out: 8% burned, 14 homes lost
+[y 53 m06] #1584   DEATH     Hilde of Quenorven (scholar) dies aged 84 at Ashothas
+[y 53 m06] #1586   REBUILT   Zanaefell rises again from the ashes
+[y 53 m07] #1588   DEATH     Leofric of Toriaford (merchant) dies aged 83 at Lorabrook
+[y 53 m08] #1590   PLAGUE    pestilence in the province of Gwynimere
+[y 53 m08] #1591   DEATH     Brana of Quenenstead (guard) dies aged 79 at Wilaven
+[y 53 m08] #1593   DEATH     Hilde of Norormund (noble) dies aged 72 at Draegard
+[y 53 m09] #1595   WAR       the Empire of Caeliias declares war on the Principality of Quenaias
+[y 53 m10] #1599   RAID      a caravan of Eviric is plundered by the Principality of Quenaias
+[y 53 m10] #1600   RAID      a caravan of Torilwick is plundered by the Principality of Quenaias
+[y 53 m10] #1601   RAID      a caravan of Ulaemund is plundered by the Principality of Quenaias
+[y 53 m10] #1602   RAID      a caravan of Bramunstead is plundered by the Principality of Quenaias
+[y 53 m10] #1603   RAID      a caravan of Evarmar is plundered by the Empire of Caeliias
+[y 53 m10] #1604   RAID      a caravan of Alaias is plundered by the Principality of Quenaias
+[y 53 m10] #1605   RAID      a caravan of Draenven is plundered by the Principality of Quenaias
+[y 53 m10] #1606   RAID      a caravan of Alunmar is plundered by the Principality of Quenaias
+[y 53 m10] #1607   RAID      a caravan of Bramunstead is plundered by the Principality of Quenaias
+[y 53 m10] #1608   DEATH     Frey of Itheven (guard) dies aged 61 at Moraeric
+[y 53 m10] #1610   CAPTURE   the Empire of Caeliias takes Zanaefell (pop 522) from the Principality of Quenaias
+[y 53 m10] #1612   DEATH     Odo of Bramoven (scholar) dies aged 58 at Lorabrook
+[y 53 m10] #1614   DEATH     Corwin of Beliwyn (guard) dies aged 57 at Lorabrook
+[y 53 m10] #1616   DEATH     Godric of Zaniwick (noble) dies aged 66 at Halarven
+[y 53 m10] #1618   DEATH     Hilde of Draunwick (guard) dies aged 66 at Zanenric
+[y 53 m10] #1620   DEATH     Corwin of Ithufell (priest) dies aged 66 at Yrorwick
+[y 53 m11] #1622   DEATH     Ivo of Ithunfell (guard) dies aged 72 at Selendor
+[y 53 m11] #1624   CAPTURE   the Empire of Caeliias takes Evarmar (pop 335) from the Principality of Quenaias
+[y 53 m11] #1625   DEATH     Delia of Yruven (scholar) dies aged 60 at Halilmere
+[y 53 m11] #1627   DEATH     Wynn of Fenafell (noble) dies aged 76 at Osaric
+[y 53 m11] #1629   DEATH     Aldric of Wilaias (priest) dies aged 55 at Yrorwick
+[y 53 m12] #1631   CAPTURE   the Empire of Caeliias takes Halarven (pop 274) from the Principality of Quenaias
+[y 53 m12] #1632   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (67 fall)
+[y 53 m12] #1633   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (45 fall)
+[y 53 m12] #1634   EVENT     kind 25
+[y 53 m12] #1635   DEATH     Odo of Torithas (scholar) dies aged 59 at Moraeric
+[y 53 m12] #1637   DEATH     Godric of Ashilfell (guard) dies aged 67 at Elorthas
+[y 53 m12] #1639   CAPTURE   the Empire of Caeliias takes Torunmund (pop 171) from the Principality of Quenaias
+[y 54 m01] #1641   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (43 fall)
+[y 54 m01] #1642   EVENT     kind 25
+[y 54 m02] #1644   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (40 fall)
+[y 54 m02] #1645   EVENT     kind 25
+[y 54 m02] #1646   CAPTURE   the Empire of Caeliias takes Gwynestead (pop 324) from the Principality of Quenaias
+[y 54 m02] #1647   DEATH     Cedric of Pelluven (priest) dies aged 80 at Eviric
+[y 54 m02] #1649   FIRE      fire breaks out in Selendor
+[y 54 m02] #1650   BUCKETS   the folk of Selendor form bucket chains from the wells
+[y 54 m02] #1651   FIRE OUT  the fire in Selendor is out: 7% burned, 15 homes lost
+[y 54 m03] #1653   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (33 fall)
+[y 54 m03] #1654   EVENT     kind 25
+[y 54 m03] #1655   DEATH     Leofric of Quenaewyn (noble) dies aged 78 at Torilwick
+[y 54 m04] #1658   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (31 fall)
+[y 54 m04] #1659   EVENT     kind 25
+[y 54 m04] #1660   DEATH     Sigurd of Selengard (scholar) dies aged 68 at Gwynestead
+[y 54 m04] #1662   DEATH     Gisla of Fenaewick (artisan) dies aged 58 at Wiloven
+[y 54 m04] #1664   DEATH     Juta of Rosarford (scholar) dies aged 71 at Moraeric
+[y 54 m05] #1667   ORE       a rich lode is struck at Bramaewick
+[y 54 m05] #1668   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (29 fall)
+[y 54 m05] #1669   EVENT     kind 25
+[y 54 m06] #1671   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (28 fall)
+[y 54 m06] #1672   EVENT     kind 25
+[y 54 m06] #1673   DEATH     Dagna of Rosimere (scholar) dies aged 64 at Yrorwick
+[y 54 m06] #1675   DEATH     Hamon of Kelunwyn (artisan) dies aged 70 at Elorthas
+[y 54 m07] #1678   BATTLE    the Principality of Quenaias defeats the Empire of Caeliias (27 fall)
+[y 54 m07] #1679   EVENT     kind 25
+[y 54 m07] #1680   EVENT     kind 25
+[y 54 m07] #1681   DEATH     Maud of Wilaebrook (noble) dies aged 67 at Torunmund
+[y 54 m07] #1683   DEATH     Fulk of Dunilthas (merchant) dies aged 61 at Draarwyn
+[y 54 m08] #1687   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (65 fall)
+[y 54 m08] #1688   EVENT     kind 25
+[y 54 m09] #1690   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (59 fall)
+[y 54 m09] #1691   EVENT     kind 25
+[y 54 m09] #1692   DEATH     Odo of Dunilias (merchant) dies aged 70 at Draenven
+[y 54 m10] #1695   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (53 fall)
+[y 54 m10] #1696   EVENT     kind 25
+[y 54 m11] #1698   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (48 fall)
+[y 54 m11] #1699   EVENT     kind 25
+[y 54 m11] #1700   DEATH     Ivo of Evenbrook (noble) dies aged 68 at Bramunstead
+[y 54 m12] #1702   PEACE     the Principality of Quenaias and the Empire of Caeliias make peace
+[y 55 m01] #1704   DEATH     Njal of Ithunwick (scholar) dies aged 67 at Moraeric
+[y 55 m01] #1706   DEATH     Bertha of Seliias (merchant) dies aged 61 at Pelluric
+[y 55 m01] #1708   DEATH     Ivo of Yriaias (artisan) dies aged 76 at Ulaemund
+[y 55 m01] #1710   DEATH     Emeric of Noramar (merchant) dies aged 72 at Caelenmere
+[y 55 m03] #1713   PLOT      the Empire of Caeliias uncovers the conspiracy of Godric of Feniholt
+[y 55 m03] #1714   EXILE     Godric of Feniholt is exiled
+[y 55 m03] #1716   FIRE      fire breaks out in Halarven
+[y 55 m03] #1717   BUCKETS   the folk of Halarven form bucket chains from the wells
+[y 55 m03] #1718   FIRE OUT  the fire in Halarven is out: 1% burned, 1 homes lost
+[y 55 m03] #1719   REBUILT   Halarven rises again from the ashes
+[y 55 m04] #1721   DEATH     Godric of Corunholt (artisan) dies aged 64 at Elorthas
+[y 55 m04] #1723   DEATH     Gisla of Norarven (priest) dies aged 77 at Pelluric
+[y 55 m05] #1725   WAR       the Empire of Caeliias declares war on the Principality of Quenaias
+[y 55 m05] #1727   DEATH     Katla of Yrarven (guard) dies aged 77 at Ulaemund
+[y 55 m06] #1731   DROUGHT   the fields of Haloias wither
+[y 55 m06] #1732   BATTLE    the Empire of Caeliias defeats the Principality of Quenaias (65 fall)
+[y 55 m06] #1733   EVENT     kind 25
+[y 55 m06] #1734   RAID      a caravan of Wilaven is plundered by the Empire of Caeliias
+[y 55 m06] #1735   CAPTURE   the Empire of Caeliias takes Pelluric (pop 1838) from the Principality of Quenaias
+[y 55 m06] #1737   COURT     the Principality of Quenaias moves its court to Wilaven
+[y 55 m06] #1738   SACK      the Empire of Caeliias puts Pelluric to the torch
+[y 55 m06] #1739   FIRE      fire breaks out in Pelluric
+[y 55 m06] #1740   BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 55 m06] #1741   FIREBREAK Pelluric pulls down a house to stop the flames
+[y 55 m06] #1742   FIRE OUT  the fire in Pelluric is out: 15% burned, 92 homes lost
+[y 55 m07] #1743   DEATH     Bertha of Bramordor (artisan) dies aged 58 at Bramunstead
+[y 55 m07] #1745   DEATH     Petra of Wiliamere (guard) dies aged 73 at Elorthas
+[y 55 m07] #1747   DEATH     Leofric of Eloford (guard) dies aged 63 at Draegard
+[y 55 m07] #1749   REBUILT   Pelluric rises again from the ashes
+[y 55 m07] #1750   CAPTURE   the Empire of Caeliias takes Wilaven (pop 325) from the Principality of Quenaias
+[y 55 m07] #1751   FALL      the Principality of Quenaias is no more (taken by the Empire of Caeliias)
+[y 55 m11] #1755   DEATH     Sigurd of Alufell (guard) dies aged 60 at Alunmar
+[y 55 m11] #1757   DEATH     Yvain of Wilethas (scholar) dies aged 66 at Bramunstead
+[y 55 m12] #1759   DROUGHT   the fields of Lorenmere wither
+[y 56 m04] #1760   ORE       a rich lode is struck at Keluthas
+[y 56 m04] #1761   FAMINE    hunger in Caelenmere (after the drought/plague)
+[y 56 m04] #1762   DEATH     Godric of Belarmund (scholar) dies aged 67 at Eliathas
+[y 56 m04] #1764   DEATH     Wynn of Galunwyn (artisan) dies aged 68 at Alunmar
+[y 56 m05] #1766   DEATH     Ivo of Selumar (noble) dies aged 85 at Bramunstead
+[y 56 m05] #1768   FAMINE    hunger in Halilmere (after the drought/plague)
+[y 56 m05] #1770   REBUILT   Selendor rises again from the ashes
+[y 56 m05] #1771   MUTINY    Sigurd of Fenistead rises against the Empire of Caeliias: 13 settlements break away as the Duchy of Ithiven
+[y 56 m05] #1772   RECOGNISE the Empire of Caeliias accepts the independence of the Duchy of Ithiven
+[y 56 m06] #1773   DEATH     Ulf of Gwynaewick (merchant) dies aged 71 at Alormar
+[y 56 m06] #1775   DEATH     Corwin of Varildor (guard) dies aged 74 at Moraeric
+[y 56 m06] #1777   DEATH     Juta of Belilric (priest) dies aged 78 at Evarmar
+[y 56 m07] #1779   DEATH     Godric of Caelunmund (artisan) dies aged 69 at Pelluric
+[y 56 m07] #1781   DEATH     Isolde of Wilarstead (priest) dies aged 66 at Ashothas
+[y 56 m07] #1783   DEATH     Maud of Rosorholt (merchant) dies aged 83 at Yrorwick
+[y 56 m07] #1785   DEATH     Juta of Bramarthas (noble) dies aged 60 at Keluthas
+[y 56 m08] #1787   DEATH     Aldric of Gwynaefell (noble) dies aged 70 at Eliathas
+[y 56 m08] #1789   DEATH     Yvain of Yrestead (priest) dies aged 80 at Galunwyn
+[y 56 m09] #1791   FIRE      fire breaks out in Ulaemund
+[y 56 m09] #1792   BUCKETS   the folk of Ulaemund form bucket chains from the wells
+[y 56 m09] #1793   FIRE OUT  the fire in Ulaemund is out: 2% burned, 6 homes lost
+[y 56 m09] #1794   REBUILT   Ulaemund rises again from the ashes
+[y 56 m09] #1795   DEATH     Cedric of Aluwyn (scholar) dies aged 77 at Osemar
+[y 56 m10] #1797   DEATH     Aldric of Rosewyn (merchant) dies aged 61 at Alunmar
+[y 56 m10] #1799   DEATH     Ivo of Morarmere (artisan) dies aged 66 at Wiloven
+[y 56 m10] #1801   DEATH     Hamon of Dunimere (priest) dies aged 87 at Keluthas
+[y 56 m10] #1803   FIRE      fire breaks out in Yrorwick
+[y 56 m10] #1804   BUCKETS   the folk of Yrorwick form bucket chains from the wells
+[y 56 m10] #1805   FIRE OUT  the fire in Yrorwick is out: 3% burned, 3 homes lost
+[y 56 m11] #1806   REBUILT   Yrorwick rises again from the ashes
+[y 56 m12] #1807   DEATH     Hamon of Alemund (merchant) dies aged 70 at Wilaven
+[y 57 m01] #1809   DEATH     Corwin of Zanaethas (scholar) dies aged 66 at Pellordor
+[y 57 m01] #1811   DEATH     Leofric of Selilthas (artisan) dies aged 76 at Eviric
+[y 57 m02] #1813   DEATH     Isolde of Belarias (guard) dies aged 84 at Bramaewick
+[y 57 m02] #1815   DEATH     Hilde of Norarmere (noble) dies aged 59 at Draarwyn
+[y 57 m03] #1817   DEATH     Bertha of Ithowyn (priest) dies aged 63 at Wilaven
+[y 57 m04] #1820   DEATH     Katla of Osenric (merchant) dies aged 75 at Eviric
+[y 57 m05] #1822   FIRE      fire breaks out in Eliathas
+[y 57 m05] #1823   BUCKETS   the folk of Eliathas form bucket chains from the wells
+[y 57 m05] #1824   FIRE OUT  the fire in Eliathas is out: 1% burned, 2 homes lost
+[y 57 m05] #1825   REBUILT   Eliathas rises again from the ashes
+[y 57 m05] #1826   DEATH     Hamon of Toraestead (artisan) dies aged 86 at Norormere
+[y 57 m06] #1828   DEATH     Cedric of Fenibrook (priest) dies aged 72 at Halarven
+[y 57 m07] #1830   DEATH     Ansel of Wiliven (noble) dies aged 68 at Torilwick
+[y 57 m07] #1832   DEATH     Emeric of Ithiwick (merchant) dies aged 71 at Norormere
+[y 57 m08] #1834   DEATH     Hilde of Quenenbrook (merchant) dies aged 78 at Ashothas
+[y 57 m08] #1836   DEATH     Thora of Elufell (merchant) dies aged 55 at Norormere
+[y 57 m09] #1838   DROUGHT   the fields of Alorwick wither
+[y 57 m09] #1839   DEATH     Godric of Ashawyn (scholar) dies aged 70 at Norormere
+[y 57 m10] #1841   DEATH     Leofric of Galorias (priest) dies aged 69 at Wiloven
+[y 57 m10] #1843   DEATH     Njal of Bramumar (noble) dies aged 75 at Evarmar
+[y 57 m11] #1845   DEATH     Ulf of Gwynaeholt (priest) dies aged 64 at Pellunbrook
+[y 57 m11] #1847   DEATH     Isolde of Kelaeias (merchant) dies aged 66 at Halilmere
+[y 57 m11] #1849   DEATH     Maud of Varormund (priest) dies aged 65 at Halilmere
+[y 57 m12] #1851   DEATH     Gisla of Moraedor (artisan) dies aged 78 at Toraeven
+[y 57 m12] #1853   DEATH     Cedric of Itharmar (merchant) dies aged 64 at Gwynestead
+[y 57 m12] #1855   FAMINE    hunger in Bramunstead (after the drought/plague)
+[y 58 m01] #1856   DEATH     Delia of Gwynogard (guard) dies aged 77 at Bramunstead
+[y 58 m04] #1858   DEATH     Corwin of Wilarias (priest) dies aged 64 at Bramaewick
+[y 58 m04] #1860   DEATH     Petra of Kelaias (noble) dies aged 80 at Galunwyn
+[y 58 m06] #1862   DEATH     Sigurd of Haloias (scholar) dies aged 64 at Eviric
+[y 58 m07] #1864   DEATH     Fulk of Asharias (noble) dies aged 62 at Gwynestead
+[y 58 m08] #1866   DEATH     Sigurd of Fenistead (ruler) dies aged 61 at Pelluric
+[y 58 m08] #1867   CROWN     Brana of Quenethas succeeds Sigurd of Fenistead in the Duchy of Ithiven (elected)
+[y 58 m09] #1868   DEATH     Odo of Gwyniwick (priest) dies aged 75 at Halilmere
+[y 58 m09] #1870   DEATH     Odo of Rosiafell (guard) dies aged 87 at Torilwick
+[y 58 m10] #1872   DEATH     Dagna of Osunmere (priest) dies aged 64 at Pelluric
+[y 58 m11] #1874   DEATH     Delia of Ashuford (merchant) dies aged 63 at Alorholt
+[y 59 m01] #1876   DEATH     Fulk of Halaegard (scholar) dies aged 66 at Alunmar
+[y 59 m01] #1878   DEATH     Odo of Quenomund (guard) dies aged 72 at Halilmere
+[y 59 m02] #1880   DEATH     Bertha of Corimar (guard) dies aged 71 at Gwynestead
+[y 59 m03] #1882   DEATH     Dagna of Wilenbrook (noble) dies aged 82 at Torunmund
+[y 59 m03] #1884   DEATH     Wynn of Varimere (noble) dies aged 63 at Alunmar
+[y 59 m03] #1886   FIRE      fire breaks out in Alunmar
+[y 59 m03] #1887   BUCKETS   the folk of Alunmar form bucket chains from the wells
+[y 59 m03] #1888   FIRE OUT  the fire in Alunmar is out: 2% burned, 2 homes lost
+[y 59 m03] #1889   REBUILT   Alunmar rises again from the ashes
+[y 59 m04] #1890   DEATH     Dagna of Evoholt (guard) dies aged 72 at Alaias
+[y 59 m04] #1892   DEATH     Hilde of Loriathas (artisan) dies aged 58 at Wiloven
+[y 59 m06] #1894   DEATH     Emeric of Ulaemund (noble) dies aged 63 at Bramunstead
+[y 59 m06] #1896   DEATH     Fulk of Kelenwyn (artisan) dies aged 62 at Pellordor
+[y 59 m08] #1898   DEATH     Dagna of Elaewick (scholar) dies aged 61 at Lorabrook
+[y 59 m08] #1900   DEATH     Njal of Dunimund (merchant) dies aged 70 at Draenven
+[y 59 m10] #1902   DEATH     Yvain of Lorunwyn (scholar) dies aged 57 at Norormere
+[y 59 m10] #1904   DEATH     Odo of Noriastead (scholar) dies aged 69 at Yrorwick
+[y 59 m11] #1906   DEATH     Juta of Caelawyn (guard) dies aged 85 at Bramaewick
+[y 59 m11] #1908   DEATH     Njal of Draenwick (priest) dies aged 75 at Eviric
+[y 59 m12] #1910   DEATH     Fulk of Mororfell (noble) dies aged 65 at Bramunstead
+[y 60 m01] #1912   DEATH     Isolde of Norunstead (scholar) dies aged 65 at Halilmere
+[y 60 m01] #1914   DEATH     Frey of Rosaestead (artisan) dies aged 78 at Eviric
+[y 60 m01] #1916   DEATH     Corwin of Quenunford (artisan) dies aged 60 at Elorthas
+[y 60 m02] #1918   DEATH     Delia of Zanudor (artisan) dies aged 69 at Elorthas
+[y 60 m03] #1920   DEATH     Maud of Fenoric (ruler) dies aged 73 at Osemar
+[y 60 m03] #1921   CROWN     Godric of Pellunric succeeds Maud of Fenoric in the Empire of Caeliias (elected)
+[y 60 m04] #1922   DEATH     Hilde of Halilwyn (scholar) dies aged 69 at Wilaven
+[y 60 m05] #1924   DEATH     Hilde of Bramunthas (merchant) dies aged 66 at Bramaewick
+[y 60 m06] #1926   PLAGUE    pestilence in the province of Alorwick
+[y 60 m06] #1927   DEATH     Sigurd of Varigard (guard) dies aged 66 at Pelluric
+[y 60 m06] #1929   DEATH     Emeric of Varumar (merchant) dies aged 66 at Elorthas
+[y 60 m06] #1931   DEATH     Cedric of Belarmar (scholar) dies aged 67 at Evarmar
+[y 60 m07] #1933   ORE       a rich lode is struck at Draegard
+[y 60 m08] #1934   DEATH     Ulf of Bramewick (merchant) dies aged 66 at Elorthas
+[y 60 m09] #1936   DEATH     Corwin of Osoford (merchant) dies aged 77 at Evarmar
+[y 60 m09] #1938   DEATH     Hamon of Uleias (priest) dies aged 57 at Bramaewick
+[y 60 m10] #1940   DEATH     Godric of Feniholt (noble) dies aged 69 at Galunwyn
+[y 60 m10] #1941   DEATH     Dagna of Draargard (guard) dies aged 77 at Alorholt
+[y 60 m11] #1943   DEATH     Isolde of Keliaford (merchant) dies aged 68 at Draenven
+[y 60 m12] #1945   FIRE      fire breaks out in Zanaefell
+[y 60 m12] #1946   BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 60 m12] #1947   FIRE OUT  the fire in Zanaefell is out: 1% burned, 2 homes lost
+[y 60 m12] #1948   REBUILT   Zanaefell rises again from the ashes
+[y 61 m01] #1950   DEATH     Fulk of Torobrook (guard) dies aged 67 at Keluthas
+[y 61 m01] #1952   DEATH     Cedric of Toriamere (artisan) dies aged 70 at Evarmar
+[y 61 m04] #1954   DEATH     Fulk of Osaeholt (scholar) dies aged 67 at Caelarmar
+[y 61 m04] #1956   DEATH     Sigurd of Elilfell (scholar) dies aged 56 at Lorabrook
+[y 61 m06] #1958   DEATH     Ragna of Wiliford (artisan) dies aged 66 at Eviric
+[y 61 m06] #1960   DEATH     Hilde of Seloven (priest) dies aged 66 at Zanaefell
+[y 61 m08] #1962   DEATH     Aldric of Bramiholt (merchant) dies aged 65 at Zanaefell
+[y 61 m08] #1964   DEATH     Ivo of Elaholt (noble) dies aged 70 at Caelenmere
+[y 61 m09] #1966   DEATH     Hilde of Wilaemar (priest) dies aged 76 at Alorholt
+[y 61 m09] #1968   DEATH     Ragna of Fenilford (noble) dies aged 67 at Evarmar
+[y 61 m10] #1970   DEATH     Aldric of Wilothas (merchant) dies aged 75 at Moraeric
+[y 61 m11] #1972   DEATH     Brana of Kelaestead (priest) dies aged 59 at Halarven
+[y 62 m01] #1974   DEATH     Aldric of Belubrook (guard) dies aged 75 at Elorthas
+[y 62 m01] #1976   DEATH     Njal of Noriwick (merchant) dies aged 62 at Caelenmere
+[y 62 m01] #1978   DEATH     Wynn of Aleholt (priest) dies aged 72 at Alorholt
+[y 62 m03] #1980   DEATH     Odo of Morilric (artisan) dies aged 68 at Pellordor
+[y 62 m03] #1982   DEATH     Frey of Wililholt (merchant) dies aged 74 at Alormar
+[y 62 m05] #1984   FIRE      fire breaks out in Halarven
+[y 62 m05] #1985   BUCKETS   the folk of Halarven form bucket chains from the wells
+[y 62 m05] #1986   FIRE OUT  the fire in Halarven is out: 3% burned, 3 homes lost
+[y 62 m05] #1987   REBUILT   Halarven rises again from the ashes
+[y 62 m06] #1988   DROUGHT   the fields of Halamund wither
+[y 62 m06] #1989   DEATH     Corwin of Gwynoford (noble) dies aged 75 at Pellordor
+[y 62 m07] #1991   FAMINE    hunger in Alunmar (after the drought/plague)
+[y 62 m09] #1992   DEATH     Gisla of Yremund (artisan) dies aged 87 at Osaric
+[y 62 m09] #1994   FAMINE    hunger in Norormere (after the drought/plague)
+[y 62 m10] #1995   DEATH     Emeric of Fenunford (priest) dies aged 82 at Eliathas
+[y 62 m10] #1997   FAMINE    hunger in Osaric (after the drought/plague)
+[y 62 m10] #1998   FAMINE    hunger in Bramaewick (after the drought/plague)
+[y 62 m11] #1999   DEATH     Katla of Varenwick (priest) dies aged 57 at Bramaewick
+[y 62 m12] #2001   DEATH     Ulf of Nororven (artisan) dies aged 65 at Caelarmar
+[y 63 m01] #2003   DEATH     Ansel of Fenifell (merchant) dies aged 63 at Pelluric
+[y 63 m02] #2005   FIRE      fire breaks out in Elorthas
+[y 63 m02] #2006   BUCKETS   the folk of Elorthas form bucket chains from the wells
+[y 63 m02] #2007   FIRE OUT  the fire in Elorthas is out: 3% burned, 24 homes lost
+[y 63 m02] #2008   REBUILT   Elorthas rises again from the ashes
+[y 63 m02] #2009   DEATH     Juta of Morador (noble) dies aged 81 at Pelluric
+[y 63 m03] #2011   DEATH     Jory of Draaholt (noble) dies aged 72 at Draenven
+[y 63 m04] #2013   DEATH     Gisla of Lorilthas (noble) dies aged 80 at Torilwick
+[y 63 m04] #2015   DEATH     Juta of Fenorwick (noble) dies aged 67 at Ulaemund
+[y 63 m05] #2017   DEATH     Thora of Pellenfell (artisan) dies aged 59 at Wiloven
+[y 63 m06] #2019   DEATH     Aldric of Ashilwick (heir) dies aged 49 at Pellordor
+[y 63 m07] #2020   DEATH     Petra of Kelorthas (merchant) dies aged 75 at Bramaewick
+[y 63 m09] #2022   DEATH     Ulf of Rosarbrook (merchant) dies aged 66 at Pellordor
+[y 63 m09] #2024   DEATH     Hilde of Belaethas (guard) dies aged 90 at Wilaven
+[y 63 m10] #2026   DEATH     Aldric of Dunaholt (noble) dies aged 63 at Bramunstead
+[y 63 m10] #2028   DEATH     Leofric of Rosothas (noble) dies aged 70 at Halilmere
+[y 63 m10] #2030   DEATH     Ulf of Galugard (scholar) dies aged 88 at Gwynestead
+[y 64 m01] #2035   DEATH     Maud of Fenowick (merchant) dies aged 74 at Caelarmar
+[y 64 m01] #2037   DEATH     Delia of Morenwick (guard) dies aged 62 at Alunmar
+[y 64 m01] #2039   FIRE      fire breaks out in Zanenric
+[y 64 m01] #2040   BUCKETS   the folk of Zanenric form bucket chains from the wells
+[y 64 m01] #2041   FIRE OUT  the fire in Zanenric is out: 5% burned, 2 homes lost
+[y 64 m02] #2042   REBUILT   Zanenric rises again from the ashes
+[y 64 m02] #2043   DEATH     Corwin of Eliawick (guard) dies aged 66 at Zanenric
+[y 64 m02] #2045   DEATH     Sigurd of Alaewyn (guard) dies aged 72 at Alorholt
+[y 64 m03] #2047   DEATH     Yvain of Halodor (priest) dies aged 74 at Alorholt
+[y 64 m03] #2049   DEATH     Ivo of Lorilmere (scholar) dies aged 65 at Moraeric
+[y 64 m03] #2051   DEATH     Sigurd of Yrunric (artisan) dies aged 68 at Keluthas
+[y 64 m05] #2053   WAR       the Duchy of Ithiven declares war on the Empire of Caeliias
+[y 64 m05] #2055   DEATH     Gisla of Osobrook (artisan) dies aged 77 at Evarmar
+[y 64 m06] #2059   RAID      a caravan of Halarven is plundered by the Duchy of Ithiven
+[y 64 m06] #2060   RAID      a caravan of Torilwick is plundered by the Duchy of Ithiven
+[y 64 m06] #2061   RAID      a caravan of Ulaemund is plundered by the Duchy of Ithiven
+[y 64 m06] #2062   RAID      a caravan of Torilwick is plundered by the Duchy of Ithiven
+[y 64 m06] #2063   RAID      a caravan of Osaric is plundered by the Duchy of Ithiven
+[y 64 m06] #2064   RAID      a caravan of Ulaemund is plundered by the Duchy of Ithiven
+[y 64 m06] #2065   RAID      a caravan of Zanaefell is plundered by the Duchy of Ithiven
+[y 64 m06] #2066   RAID      a caravan of Bramaewick is plundered by the Duchy of Ithiven
+[y 64 m06] #2067   RAID      a caravan of Halilmere is plundered by the Empire of Caeliias
+[y 64 m06] #2068   DEATH     Thora of Alorgard (noble) dies aged 56 at Torilwick
+[y 64 m06] #2070   CAPTURE   the Duchy of Ithiven takes Torilwick (pop 750) from the Empire of Caeliias
+[y 64 m06] #2072   CAPTURE   the Empire of Caeliias takes Draenven (pop 461) from the Duchy of Ithiven
+[y 64 m06] #2073   SACK      the Empire of Caeliias puts Draenven to the torch
+[y 64 m06] #2074   FIRE      fire breaks out in Draenven
+[y 64 m06] #2075   BUCKETS   the folk of Draenven form bucket chains from the wells
+[y 64 m06] #2076   FIREBREAK Draenven pulls down a house to stop the flames
+[y 64 m06] #2077   FIRE OUT  the fire in Draenven is out: 17% burned, 26 homes lost
+[y 64 m07] #2078   REBUILT   Draenven rises again from the ashes
+[y 64 m07] #2079   FIRE      fire breaks out in Pelluric
+[y 64 m07] #2080   BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 64 m07] #2081   FIRE OUT  the fire in Pelluric is out: 2% burned, 14 homes lost
+[y 64 m07] #2082   REBUILT   Pelluric rises again from the ashes
+[y 64 m07] #2083   CAPTURE   the Empire of Caeliias takes Caelenmere (pop 291) from the Duchy of Ithiven
+[y 64 m08] #2084   CAPTURE   the Empire of Caeliias takes Pellunbrook (pop 59) from the Duchy of Ithiven
+[y 64 m08] #2085   FAMINE    hunger in Alormar
+[y 64 m08] #2086   DEATH     Brana of Gwynemere (scholar) dies aged 70 at Halarven
+[y 64 m08] #2088   CAPTURE   the Duchy of Ithiven takes Ulaemund (pop 855) from the Empire of Caeliias
+[y 64 m09] #2090   RAID      a caravan of Draarwyn is plundered by the Duchy of Ithiven
+[y 64 m09] #2091   DEATH     Yvain of Gwynungard (merchant) dies aged 70 at Draarwyn
+[y 64 m09] #2094   RAID      a caravan of Alorholt is plundered by the Duchy of Ithiven
+[y 64 m09] #2095   CAPTURE   the Empire of Caeliias takes Halilmere (pop 563) from the Duchy of Ithiven
+[y 64 m09] #2096   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (66 fall)
+[y 64 m09] #2097   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (43 fall)
+[y 64 m09] #2098   EVENT     kind 25
+[y 64 m09] #2099   RAID      a caravan of Draegard is plundered by the Empire of Caeliias
+[y 64 m09] #2100   DEATH     Bertha of Rosiamere (guard) dies aged 67 at Alaias
+[y 64 m09] #2102   DEATH     Aldric of Asheven (priest) dies aged 78 at Torilwick
+[y 64 m10] #2105   DROUGHT   the fields of Rosenfell wither
+[y 64 m10] #2106   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (71 fall)
+[y 64 m10] #2107   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (44 fall)
+[y 64 m10] #2108   FALLEN    Fulk of Mororwick (noble) falls leading the host of the Duchy of Ithiven
+[y 64 m10] #2110   EVENT     kind 25
+[y 64 m10] #2111   DEATH     Gisla of Bramorwyn (guard) dies aged 59 at Alorholt
+[y 64 m10] #2113   DEATH     Thora of Asharbrook (priest) dies aged 72 at Galunwyn
+[y 64 m10] #2115   DEATH     Ulf of Aluric (scholar) dies aged 66 at Moraeric
+[y 64 m11] #2118   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (66 fall)
+[y 64 m11] #2119   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (40 fall)
+[y 64 m11] #2120   EVENT     kind 25
+[y 64 m11] #2121   CAPTURE   the Empire of Caeliias takes Ulaemund (pop 855) from the Duchy of Ithiven
+[y 64 m12] #2123   BATTLE    the Duchy of Ithiven defeats the Empire of Caeliias (40 fall)
+[y 64 m12] #2124   EVENT     kind 25
+[y 64 m12] #2125   RAID      a caravan of Alaias is plundered by the Duchy of Ithiven
+[y 64 m12] #2126   RAID      a caravan of Norormere is plundered by the Duchy of Ithiven
+[y 64 m12] #2127   RAID      a caravan of Ulaemund is plundered by the Duchy of Ithiven
+[y 64 m12] #2128   RAID      a caravan of Eviric is plundered by the Duchy of Ithiven
+[y 64 m12] #2129   RAID      a caravan of Eviric is plundered by the Duchy of Ithiven
+[y 64 m12] #2130   RAID      a caravan of Ashothas is plundered by the Duchy of Ithiven
+[y 64 m12] #2131   DEATH     Hamon of Galarbrook (artisan) dies aged 66 at Wiloven
+[y 64 m12] #2133   DEATH     Corwin of Yriamar (merchant) dies aged 72 at Halilmere
+[y 64 m12] #2137   DEATH     Wynn of Elebrook (artisan) dies aged 83 at Draenven
+[y 65 m01] #2140   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (76 fall)
+[y 65 m01] #2141   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (53 fall)
+[y 65 m01] #2142   EVENT     kind 25
+[y 65 m01] #2143   RAID      a caravan of Draegard is plundered by the Empire of Caeliias
+[y 65 m01] #2144   RAID      a caravan of Gwynestead is plundered by the Empire of Caeliias
+[y 65 m01] #2148   DEATH     Emeric of Bramiamar (guard) dies aged 75 at Halarven
+[y 65 m02] #2150   PLOT      the Empire of Caeliias uncovers the conspiracy of Ragna of Bramunford
+[y 65 m02] #2151   GALLOWS   Ragna of Bramunford is hanged at Elorthas by order of Godric of Pellunric
+[y 65 m02] #2154   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (72 fall)
+[y 65 m02] #2155   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (48 fall)
+[y 65 m02] #2156   EVENT     kind 25
+[y 65 m02] #2157   CAPTURE   the Empire of Caeliias takes Torilwick (pop 752) from the Duchy of Ithiven
+[y 65 m02] #2158   SACK      the Empire of Caeliias puts Torilwick to the torch
+[y 65 m02] #2159   FIRE      fire breaks out in Torilwick
+[y 65 m02] #2160   BUCKETS   the folk of Torilwick form bucket chains from the wells
+[y 65 m02] #2161   FIREBREAK Torilwick pulls down a house to stop the flames
+[y 65 m02] #2162   FIRE OUT  the fire in Torilwick is out: 16% burned, 38 homes lost
+[y 65 m02] #2163   FAMINE    hunger in Osemar
+[y 65 m02] #2164   DEATH     Aldric of Bramengard (noble) dies aged 93 at Pellordor
+[y 65 m03] #2166   PEACE     the Duchy of Ithiven and the Empire of Caeliias make peace
+[y 65 m03] #2167   REBUILT   Torilwick rises again from the ashes
+[y 65 m03] #2168   DEATH     Ulf of Asharwyn (guard) dies aged 64 at Moraeric
+[y 65 m05] #2170   DEATH     Hamon of Evilmere (guard) dies aged 76 at Draarwyn
+[y 65 m06] #2172   DEATH     Yvain of Quenawick (artisan) dies aged 66 at Elorthas
+[y 65 m06] #2174   FIRE      fire breaks out in Halilmere
+[y 65 m06] #2175   BUCKETS   the folk of Halilmere form bucket chains from the wells
+[y 65 m06] #2176   FIRE OUT  the fire in Halilmere is out: 4% burned, 8 homes lost
+[y 65 m06] #2177   REBUILT   Halilmere rises again from the ashes
+[y 65 m07] #2178   DEATH     Wynn of Ulilford (artisan) dies aged 74 at Eviric
+[y 65 m09] #2180   DEATH     Yvain of Dunethas (merchant) dies aged 80 at Torilwick
+[y 65 m10] #2182   DEATH     Fulk of Keliwyn (priest) dies aged 68 at Moraeric
+[y 65 m11] #2184   FIRE      fire breaks out in Gwynestead
+[y 65 m11] #2185   BUCKETS   the folk of Gwynestead form bucket chains from the wells
+[y 65 m11] #2186   FIRE OUT  the fire in Gwynestead is out: 1% burned, 2 homes lost
+[y 65 m11] #2187   REBUILT   Gwynestead rises again from the ashes
+[y 65 m11] #2188   DEATH     Wynn of Torormere (noble) dies aged 69 at Pelluric
+[y 66 m01] #2190   FIRE      fire breaks out in Draarwyn
+[y 66 m01] #2191   BUCKETS   the folk of Draarwyn form bucket chains from the wells
+[y 66 m01] #2192   FIRE OUT  the fire in Draarwyn is out: 3% burned, 3 homes lost
+[y 66 m01] #2193   REBUILT   Draarwyn rises again from the ashes
+[y 66 m02] #2194   WAR       the Empire of Caeliias declares war on the Duchy of Ithiven
+[y 66 m03] #2200   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (78 fall)
+[y 66 m03] #2201   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (54 fall)
+[y 66 m03] #2202   EVENT     kind 25
+[y 66 m04] #2204   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (67 fall)
+[y 66 m04] #2205   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (45 fall)
+[y 66 m04] #2206   EVENT     kind 25
+[y 66 m04] #2207   DEATH     Bertha of Ithafell (merchant) dies aged 78 at Eliathas
+[y 66 m04] #2209   DEATH     Njal of Ithithas (noble) dies aged 68 at Halarven
+[y 66 m05] #2212   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (59 fall)
+[y 66 m05] #2213   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (38 fall)
+[y 66 m05] #2214   EVENT     kind 25
+[y 66 m05] #2215   DEATH     Ivo of Bramengard (guard) dies aged 81 at Selendor
+[y 66 m06] #2217   PEACE     the Duchy of Ithiven and the Empire of Caeliias make peace
+[y 66 m06] #2218   DEATH     Jory of Beliagard (guard) dies aged 68 at Wilaven
+[y 66 m07] #2220   DEATH     Wynn of Zanunfell (guard) dies aged 85 at Halarven
+[y 66 m07] #2222   DEATH     Aldric of Osumund (artisan) dies aged 79 at Osaric
+[y 66 m09] #2224   PLAGUE    pestilence in the province of Evenbrook
+[y 66 m09] #2225   DEATH     Jory of Draiafell (scholar) dies aged 82 at Torunmund
+[y 66 m10] #2227   DEATH     Hilde of Selaeven (scholar) dies aged 69 at Eviric
+[y 66 m10] #2229   DEATH     Dagna of Ithorwyn (artisan) dies aged 71 at Eliathas
+[y 66 m10] #2231   DEATH     Ivo of Selunholt (artisan) dies aged 67 at Bramunstead
+[y 66 m10] #2233   DEATH     Juta of Caelilmar (merchant) dies aged 70 at Alaias
+[y 66 m11] #2235   DEATH     Brana of Wililthas (priest) dies aged 89 at Ithamar
+[y 66 m12] #2237   DEATH     Gisla of Belaethas (scholar) dies aged 77 at Halarven
+[y 67 m01] #2239   DEATH     Corwin of Ashiven (artisan) dies aged 75 at Yrorwick
+[y 67 m01] #2241   DEATH     Thora of Haliaias (scholar) dies aged 62 at Norormere
+[y 67 m04] #2243   WAR       the Empire of Caeliias declares war on the Duchy of Ithiven
+[y 67 m05] #2248   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (77 fall)
+[y 67 m05] #2249   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (54 fall)
+[y 67 m05] #2250   EVENT     kind 25
+[y 67 m05] #2251   DEATH     Ansel of Torenwick (guard) dies aged 69 at Alaias
+[y 67 m05] #2253   RAID      a caravan of Wilaven is plundered by the Empire of Caeliias
+[y 67 m05] #2254   FIRE      fire breaks out in Moraeric
+[y 67 m05] #2255   BUCKETS   the folk of Moraeric form bucket chains from the wells
+[y 67 m05] #2256   FIRE OUT  the fire in Moraeric is out: 7% burned, 12 homes lost
+[y 67 m05] #2257   DEATH     Edda of Evomund (merchant) dies aged 72 at Ulaemund
+[y 67 m05] #2259   REBUILT   Moraeric rises again from the ashes
+[y 67 m06] #2260   PEACE     the Duchy of Ithiven and the Empire of Caeliias make peace
+[y 67 m06] #2261   DEATH     Cedric of Aliric (artisan) dies aged 69 at Ithamar
+[y 67 m06] #2263   DEATH     Corwin of Seliamar (priest) dies aged 76 at Toraeven
+[y 67 m06] #2265   FIRE      fire breaks out in Ashothas
+[y 67 m06] #2266   BUCKETS   the folk of Ashothas form bucket chains from the wells
+[y 67 m06] #2267   FIRE OUT  the fire in Ashothas is out: 4% burned, 2 homes lost
+[y 67 m06] #2268   DEATH     Maud of Toriawick (artisan) dies aged 76 at Caelarmar
+[y 67 m06] #2270   REBUILT   Ashothas rises again from the ashes
+[y 67 m06] #2271   DEATH     Fulk of Gwynildor (scholar) dies aged 65 at Osemar
+[y 67 m07] #2273   DEATH     Fulk of Wilunford (scholar) dies aged 61 at Alunmar
+[y 67 m08] #2275   DEATH     Petra of Feneias (merchant) dies aged 84 at Osaric
+[y 67 m08] #2277   DEATH     Hilde of Haluford (guard) dies aged 58 at Zanenric
+[y 67 m08] #2279   DEATH     Brana of Belarbrook (artisan) dies aged 60 at Pellordor
+[y 67 m09] #2281   DEATH     Cedric of Moromar (priest) dies aged 69 at Eviric
+[y 67 m09] #2283   DEATH     Dagna of Caelaeford (priest) dies aged 65 at Keluthas
+[y 67 m09] #2285   DEATH     Wynn of Oseric (priest) dies aged 81 at Draegard
+[y 67 m10] #2288   DEATH     Corwin of Norothas (priest) dies aged 65 at Halilmere
+[y 67 m11] #2290   DEATH     Cedric of Varastead (priest) dies aged 69 at Yrorwick
+[y 67 m11] #2292   DEATH     Brana of Selilstead (merchant) dies aged 61 at Caelenmere
+[y 67 m11] #2294   DEATH     Delia of Pelledor (guard) dies aged 69 at Elorthas
+[y 67 m11] #2296   DEATH     Thora of Draeholt (noble) dies aged 59 at Halilmere
+[y 67 m12] #2298   DROUGHT   the fields of Rosenfell wither
+[y 67 m12] #2299   DEATH     Jory of Draagard (guard) dies aged 78 at Norormere
+[y 68 m01] #2301   DEATH     Fulk of Rosastead (guard) dies aged 57 at Moraeric
+[y 68 m03] #2303   DEATH     Brana of Quenethas (ruler) dies aged 83 at Torunmund
+[y 68 m03] #2304   CROWN     Cedric of Zanathas succeeds Brana of Quenethas in the Duchy of Ithiven (elected)
+[y 68 m03] #2305   DEATH     Frey of Coraven (guard) dies aged 84 at Bramaewick
+[y 68 m03] #2307   DEATH     Odo of Ashorwyn (noble) dies aged 75 at Zanaefell
+[y 68 m05] #2309   FIRE      fire breaks out in Selendor
+[y 68 m05] #2310   BUCKETS   the folk of Selendor form bucket chains from the wells
+[y 68 m05] #2311   FIRE OUT  the fire in Selendor is out: 3% burned, 5 homes lost
+[y 68 m05] #2312   DEATH     Ansel of Dunorthas (merchant) dies aged 78 at Alorholt
+[y 68 m05] #2314   DEATH     Ivo of Caelenmar (merchant) dies aged 60 at Bramaewick
+[y 68 m06] #2316   DEATH     Ragna of Kelewyn (noble) dies aged 85 at Caelenmere
+[y 68 m07] #2318   FIRE      fire breaks out in Ashothas
+[y 68 m07] #2319   BUCKETS   the folk of Ashothas form bucket chains from the wells
+[y 68 m07] #2320   FIRE OUT  the fire in Ashothas is out: 3% burned, 2 homes lost
+[y 68 m07] #2321   REBUILT   Ashothas rises again from the ashes
+[y 68 m07] #2322   FIRE      fire breaks out in Torunmund
+[y 68 m07] #2323   BUCKETS   the folk of Torunmund form bucket chains from the wells
+[y 68 m07] #2324   FIRE OUT  the fire in Torunmund is out: 2% burned, 1 homes lost
+[y 68 m07] #2325   DEATH     Godric of Alimere (priest) dies aged 58 at Moraeric
+[y 68 m07] #2327   DEATH     Emeric of Zanarwick (guard) dies aged 77 at Bramunstead
+[y 68 m07] #2329   REBUILT   Torunmund rises again from the ashes
+[y 68 m07] #2330   DEATH     Ulf of Torenfell (noble) dies aged 77 at Moraeric
+[y 68 m08] #2332   DEATH     Edda of Norenwick (merchant) dies aged 85 at Gwynestead
+[y 68 m08] #2334   DEATH     Dagna of Gwynorias (merchant) dies aged 57 at Caelarmar
+[y 68 m09] #2336   ORE       a rich lode is struck at Selendor
+[y 68 m09] #2337   REBUILT   Selendor rises again from the ashes
+[y 68 m09] #2338   FIRE      fire breaks out in Alormar
+[y 68 m09] #2339   BUCKETS   the folk of Alormar form bucket chains from the wells
+[y 68 m09] #2340   FIRE OUT  the fire in Alormar is out: 3% burned, 3 homes lost
+[y 68 m09] #2341   REBUILT   Alormar rises again from the ashes
+[y 68 m09] #2342   DEATH     Ragna of Wilistead (priest) dies aged 65 at Halilmere
+[y 68 m10] #2344   DEATH     Emeric of Keluford (scholar) dies aged 57 at Eviric
+[y 68 m10] #2346   FAMINE    hunger in Draarwyn
+[y 68 m11] #2347   DEATH     Ivo of Varoric (guard) dies aged 65 at Halilmere
+[y 69 m01] #2349   DEATH     Fulk of Duniagard (scholar) dies aged 71 at Osemar
+[y 69 m01] #2351   DEATH     Godric of Gwynaric (artisan) dies aged 75 at Ithamar
+[y 69 m01] #2353   FIRE      fire breaks out in Alaias
+[y 69 m01] #2354   BUCKETS   the folk of Alaias form bucket chains from the wells
+[y 69 m01] #2355   FIRE OUT  the fire in Alaias is out: 1% burned, 1 homes lost
+[y 69 m01] #2356   REBUILT   Alaias rises again from the ashes
+[y 69 m02] #2357   DEATH     Frey of Halawyn (merchant) dies aged 88 at Selendor
+[y 69 m03] #2359   DEATH     Isolde of Selumere (noble) dies aged 65 at Torunmund
+[y 69 m03] #2361   DEATH     Yvain of Loraeholt (artisan) dies aged 76 at Bramaewick
+[y 69 m06] #2363   DEATH     Fulk of Ulagard (scholar) dies aged 81 at Alormar
+[y 69 m06] #2365   DEATH     Hilde of Alordor (scholar) dies aged 71 at Ashothas
+[y 69 m06] #2367   DEATH     Maud of Elenmar (scholar) dies aged 74 at Elorthas
+[y 69 m07] #2369   DEATH     Sigurd of Selumund (guard) dies aged 73 at Pellordor
+[y 69 m08] #2371   DEATH     Fulk of Ithaegard (priest) dies aged 73 at Alormar
+[y 69 m09] #2373   FIRE      fire breaks out in Pelluric
+[y 69 m09] #2374   BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 69 m09] #2375   FIRE OUT  the fire in Pelluric is out: 2% burned, 15 homes lost
+[y 69 m09] #2376   REBUILT   Pelluric rises again from the ashes
+[y 69 m09] #2377   DEATH     Yvain of Norunven (priest) dies aged 67 at Wiloven
+[y 69 m10] #2379   DEATH     Hilde of Elidor (priest) dies aged 76 at Lorabrook
+[y 69 m10] #2381   DEATH     Yvain of Zanaemere (noble) dies aged 77 at Halilmere
+[y 69 m10] #2383   DEATH     Petra of Moroven (merchant) dies aged 67 at Alunmar
+[y 69 m10] #2385   DEATH     Katla of Wilostead (artisan) dies aged 65 at Pellordor
+[y 69 m11] #2387   DEATH     Emeric of Caelaewyn (noble) dies aged 78 at Wilaven
+[y 69 m11] #2389   DEATH     Aldric of Alunias (merchant) dies aged 56 at Bramaewick
+[y 69 m12] #2391   DEATH     Ansel of Galormund (noble) dies aged 68 at Keluthas
+[y 69 m12] #2393   DEATH     Yvain of Belaemar (merchant) dies aged 68 at Wilaven
+[y 69 m12] #2395   DEATH     Frey of Variwick (guard) dies aged 56 at Halilmere
+[y 70 m01] #2397   DEATH     Gisla of Torarwick (guard) dies aged 71 at Lorabrook
+[y 70 m02] #2402   DEATH     Ulf of Fenoven (noble) dies aged 66 at Pellunbrook
+[y 70 m02] #2404   DEATH     Katla of Draidor (priest) dies aged 82 at Toraeven
+[y 70 m03] #2407   MUTINY    Wynn of Quenestead rises against the Empire of Caeliias: 10 settlements break away as the Free League of Belorven
+[y 70 m03] #2408   RECOGNISE the Empire of Caeliias accepts the independence of the Free League of Belorven
+[y 70 m03] #2409   DEATH     Maud of Haliaford (guard) dies aged 74 at Osemar
+[y 70 m04] #2411   DEATH     Katla of Galebrook (merchant) dies aged 76 at Alorholt
+[y 70 m04] #2413   DEATH     Corwin of Gwynorford (merchant) dies aged 71 at Draarwyn
+[y 70 m05] #2415   DEATH     Isolde of Ithendor (guard) dies aged 57 at Norormere
+[y 70 m05] #2417   DEATH     Hamon of Evamar (priest) dies aged 71 at Pelluric
+[y 70 m05] #2419   FIRE      fire breaks out in Torunmund
+[y 70 m05] #2420   BUCKETS   the folk of Torunmund form bucket chains from the wells
+[y 70 m05] #2421   FIRE OUT  the fire in Torunmund is out: 3% burned, 1 homes lost
+[y 70 m06] #2422   REBUILT   Torunmund rises again from the ashes
+[y 70 m06] #2423   DEATH     Gisla of Gwynebrook (noble) dies aged 71 at Torunmund
+[y 70 m06] #2425   DEATH     Emeric of Feniamere (scholar) dies aged 62 at Gwynestead
+[y 70 m06] #2427   DEATH     Dagna of Ithestead (noble) dies aged 63 at Pelluric
+[y 70 m07] #2429   DEATH     Ivo of Vararric (noble) dies aged 55 at Halilmere
+[y 70 m07] #2431   DEATH     Yvain of Toraewick (merchant) dies aged 65 at Evarmar
+[y 70 m07] #2433   DEATH     Wynn of Lorarbrook (artisan) dies aged 82 at Selendor
+[y 70 m07] #2435   DEATH     Jory of Osabrook (noble) dies aged 85 at Pellordor
+[y 70 m08] #2437   DEATH     Leofric of Toriaford (merchant) dies aged 79 at Pellunbrook
+[y 70 m08] #2439   DEATH     Ivo of Evunmund (merchant) dies aged 56 at Selendor
+[y 70 m09] #2441   DEATH     Godric of Pellunric (ruler) dies aged 81 at Eliathas
+[y 70 m09] #2442   CROWN     Godric of Osaestead succeeds Godric of Pellunric in the Empire of Caeliias (elected)
+[y 70 m09] #2443   DEATH     Ansel of Torenmund (priest) dies aged 69 at Evarmar
+[y 70 m10] #2445   DEATH     Juta of Fenarholt (guard) dies aged 59 at Alaias
+[y 70 m10] #2447   DEATH     Godric of Osaestead (ruler) dies aged 56 at Halilmere
+[y 70 m10] #2448   CROWN     Thora of Alengard succeeds Godric of Osaestead in the Empire of Caeliias
+[y 70 m12] #2449   DEATH     Isolde of Zanoford (artisan) dies aged 76 at Zanenric
+[y 71 m01] #2452   DEATH     Ulf of Yraholt (guard) dies aged 77 at Pellordor
+[y 71 m01] #2454   DEATH     Cedric of Zanathas (ruler) dies aged 69 at Wilaven
+[y 71 m01] #2455   CROWN     Brana of Belormar succeeds Cedric of Zanathas in the Duchy of Ithiven
+[y 71 m01] #2456   DEATH     Isolde of Morestead (merchant) dies aged 57 at Bramaewick
+[y 71 m02] #2458   DEATH     Hilde of Elarstead (scholar) dies aged 50 at Osemar
+[y 71 m05] #2460   DEATH     Godric of Quenewick (artisan) dies aged 79 at Draenven
+[y 71 m05] #2462   DEATH     Corwin of Morenric (guard) dies aged 59 at Elorthas
+[y 71 m05] #2464   DEATH     Bertha of Quenamar (heir) dies aged 8 at Eliathas
+[y 71 m06] #2465   WAR       the Duchy of Ithiven declares war on the Empire of Caeliias
+[y 71 m07] #2468   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (71 fall)
+[y 71 m07] #2469   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (48 fall)
+[y 71 m07] #2470   EVENT     kind 25
+[y 71 m07] #2471   RAID      a caravan of Gwynestead is plundered by the Empire of Caeliias
+[y 71 m07] #2472   DEATH     Delia of Bramaric (merchant) dies aged 68 at Halilmere
+[y 71 m08] #2475   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (63 fall)
+[y 71 m08] #2476   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (41 fall)
+[y 71 m08] #2477   EVENT     kind 25
+[y 71 m08] #2478   DEATH     Fulk of Ashildor (artisan) dies aged 56 at Zanenric
+[y 71 m08] #2480   DEATH     Isolde of Norigard (priest) dies aged 57 at Alormar
+[y 71 m09] #2483   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (57 fall)
+[y 71 m09] #2484   BATTLE    the Empire of Caeliias defeats the Duchy of Ithiven (35 fall)
+[y 71 m09] #2485   EVENT     kind 25
+[y 71 m09] #2486   DEATH     Juta of Galimere (scholar) dies aged 78 at Zanaefell
+[y 71 m10] #2489   BATTLE    the Duchy of Ithiven defeats the Empire of Caeliias (48 fall)
+[y 71 m10] #2490   BATTLE    the Duchy of Ithiven defeats the Empire of Caeliias (30 fall)
+[y 71 m10] #2491   EVENT     kind 25
+[y 71 m10] #2492   RAID      a caravan of Caelenmere is plundered by the Duchy of Ithiven
+[y 71 m10] #2493   RAID      a caravan of Draenven is plundered by the Duchy of Ithiven
+[y 71 m10] #2494   RAID      a caravan of Keluthas is plundered by the Duchy of Ithiven
+[y 71 m11] #2495   PEACE     the Duchy of Ithiven and the Empire of Caeliias make peace
+[y 71 m11] #2496   DEATH     Godric of Caelenmere (priest) dies aged 68 at Pelluric
+[y 71 m12] #2498   DEATH     Ansel of Ithiholt (priest) dies aged 65 at Alorholt
+[y 71 m12] #2500   DEATH     Edda of Uleven (scholar) dies aged 58 at Ashothas
+[y 71 m12] #2502   DEATH     Wynn of Quenestead (ruler) dies aged 78 at Ulaemund
+[y 71 m12] #2503   CROWN     Fulk of Variastead succeeds Wynn of Quenestead in the Free League of Belorven (elected)
+[y 72 m01] #2504   DEATH     Ragna of Rosilric (noble) dies aged 74 at Pellordor
+[y 72 m03] #2506   DEATH     Odo of Kelaven (scholar) dies aged 66 at Caelarmar
+[y 72 m04] #2508   PLAGUE    pestilence in the province of Halamund
+[y 72 m04] #2509   DEATH     Yvain of Dunilstead (priest) dies aged 68 at Eviric
+[y 72 m05] #2511   DEATH     Fulk of Kelaegard (artisan) dies aged 76 at Ulaemund
+[y 72 m06] #2513   WAR       the Duchy of Ithiven declares war on the Free League of Belorven
+[y 72 m07] #2516   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (48 fall)
+[y 72 m07] #2517   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (30 fall)
+[y 72 m07] #2518   EVENT     kind 25
+[y 72 m07] #2519   RAID      a caravan of Evarmar is plundered by the Duchy of Ithiven
+[y 72 m07] #2520   RAID      a caravan of Torilwick is plundered by the Duchy of Ithiven
+[y 72 m07] #2521   RAID      a caravan of Alaias is plundered by the Duchy of Ithiven
+[y 72 m07] #2522   RAID      a caravan of Halarven is plundered by the Duchy of Ithiven
+[y 72 m08] #2524   BATTLE    the Free League of Belorven defeats the Duchy of Ithiven (41 fall)
+[y 72 m08] #2525   EVENT     kind 25
+[y 72 m08] #2526   RAID      a caravan of Torunmund is plundered by the Free League of Belorven
+[y 72 m08] #2527   DEATH     Delia of Loroford (noble) dies aged 62 at Halarven
+[y 72 m09] #2530   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (43 fall)
+[y 72 m09] #2531   EVENT     kind 25
+[y 72 m09] #2532   RAID      a caravan of Ashothas is plundered by the Duchy of Ithiven
+[y 72 m09] #2533   RAID      a caravan of Ulaemund is plundered by the Duchy of Ithiven
+[y 72 m09] #2534   RAID      a caravan of Alaias is plundered by the Duchy of Ithiven
+[y 72 m09] #2535   RAID      a caravan of Halarven is plundered by the Duchy of Ithiven
+[y 72 m09] #2536   DEATH     Brana of Kelumere (guard) dies aged 73 at Ulaemund
+[y 72 m09] #2538   FAMINE    hunger in Osemar
+[y 72 m10] #2540   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (46 fall)
+[y 72 m10] #2541   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (29 fall)
+[y 72 m10] #2542   EVENT     kind 25
+[y 72 m10] #2543   DEATH     Bertha of Gwynilmere (merchant) dies aged 84 at Eviric
+[y 72 m11] #2546   BATTLE    the Free League of Belorven defeats the Duchy of Ithiven (36 fall)
+[y 72 m11] #2547   EVENT     kind 25
+[y 72 m11] #2548   DEATH     Delia of Alidor (noble) dies aged 74 at Torilwick
+[y 72 m11] #2550   DEATH     Thora of Corunthas (artisan) dies aged 66 at Eviric
+[y 72 m12] #2553   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (43 fall)
+[y 72 m12] #2554   EVENT     kind 25
+[y 72 m12] #2555   DEATH     Jory of Osilford (guard) dies aged 70 at Bramunstead
+[y 72 m12] #2557   CAPTURE   the Duchy of Ithiven takes Torilwick (pop 728) from the Free League of Belorven
+[y 72 m12] #2559   DEATH     Katla of Evilford (artisan) dies aged 79 at Zanenric
+[y 72 m12] #2561   DEATH     Emeric of Kelustead (merchant) dies aged 64 at Draarwyn
+[y 72 m12] #2563   DEATH     Petra of Yrormar (merchant) dies aged 58 at Alunmar
+[y 72 m12] #2565   DEATH     Dagna of Elorgard (artisan) dies aged 75 at Norormere
+[y 73 m01] #2568   WAR       the Empire of Caeliias declares war on the Free League of Belorven
+[y 73 m01] #2569   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (37 fall)
+[y 73 m01] #2570   EVENT     kind 25
+[y 73 m01] #2571   DEATH     Isolde of Ithaemere (priest) dies aged 66 at Bramaewick
+[y 73 m01] #2573   DEATH     Maud of Fenarmere (artisan) dies aged 55 at Ulaemund
+[y 73 m01] #2575   DEATH     Ansel of Wilendor (artisan) dies aged 62 at Osaric
+[y 73 m02] #2577   PEACE     the Empire of Caeliias and the Free League of Belorven make peace
+[y 73 m02] #2579   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (36 fall)
+[y 73 m02] #2580   EVENT     kind 25
+[y 73 m02] #2581   DEATH     Brana of Ashenmar (artisan) dies aged 62 at Wiloven
+[y 73 m02] #2583   DEATH     Gisla of Rosilholt (guard) dies aged 67 at Pelluric
+[y 73 m02] #2585   DEATH     Gisla of Loredor (artisan) dies aged 66 at Osaric
+[y 73 m03] #2588   WAR       the Empire of Caeliias declares war on the Free League of Belorven
+[y 73 m03] #2589   BATTLE    the Free League of Belorven defeats the Duchy of Ithiven (32 fall)
+[y 73 m03] #2590   EVENT     kind 25
+[y 73 m03] #2591   RAID      a caravan of Alormar is plundered by the Free League of Belorven
+[y 73 m03] #2592   RAID      a caravan of Eviric is plundered by the Free League of Belorven
+[y 73 m03] #2593   RAID      a caravan of Torilwick is plundered by the Free League of Belorven
+[y 73 m03] #2594   RAID      a caravan of Torunmund is plundered by the Free League of Belorven
+[y 73 m03] #2595   RAID      a caravan of Caelenmere is plundered by the Free League of Belorven
+[y 73 m03] #2596   DEATH     Edda of Yremar (scholar) dies aged 72 at Eliathas
+[y 73 m03] #2598   DEATH     Fulk of Selaford (noble) dies aged 76 at Pellunbrook
+[y 73 m04] #2602   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (39 fall)
+[y 73 m04] #2603   EVENT     kind 25
+[y 73 m04] #2604   DEATH     Frey of Ithemund (noble) dies aged 85 at Alorholt
+[y 73 m04] #2606   RAID      a caravan of Zanaefell is plundered by the Empire of Caeliias
+[y 73 m04] #2607   RAID      a caravan of Ulaemund is plundered by the Duchy of Ithiven
+[y 73 m04] #2608   DEATH     Ansel of Halethas (artisan) dies aged 79 at Eliathas
+[y 73 m04] #2610   CAPTURE   the Empire of Caeliias takes Ashothas (pop 176) from the Free League of Belorven
+[y 73 m04] #2611   DEATH     Thora of Corilmar (priest) dies aged 57 at Alormar
+[y 73 m04] #2613   DEATH     Isolde of Alamar (priest) dies aged 57 at Pelluric
+[y 73 m05] #2616   BATTLE    the Duchy of Ithiven defeats the Free League of Belorven (39 fall)
+[y 73 m05] #2617   EVENT     kind 25
+[y 73 m05] #2618   CAPTURE   the Duchy of Ithiven takes Ulaemund (pop 878) from the Free League of Belorven
+[y 73 m05] #2620   COURT     the Free League of Belorven moves its court to Zanaefell
+[y 73 m05] #2621   CAPTURE   the Duchy of Ithiven takes Lorabrook (pop 205) from the Free League of Belorven
+[y 73 m05] #2622   DEATH     Sigurd of Fenithas (guard) dies aged 75 at Selendor
+[y 73 m05] #2624   CAPTURE   the Duchy of Ithiven takes Alaias (pop 250) from the Free League of Belorven
+[y 73 m06] #2625   CAPTURE   the Duchy of Ithiven takes Toraeven (pop 137) from the Free League of Belorven
+[y 73 m06] #2626   SACK      the Duchy of Ithiven puts Toraeven to the torch
+[y 73 m06] #2627   FIRE      fire breaks out in Toraeven
+[y 73 m06] #2628   BUCKETS   the folk of Toraeven form bucket chains from the wells
+[y 73 m06] #2629   FIREBREAK Toraeven pulls down a house to stop the flames
+[y 73 m06] #2630   FIRE OUT  the fire in Toraeven is out: 19% burned, 8 homes lost
+[y 73 m07] #2631   PEACE     the Free League of Belorven and the Duchy of Ithiven make peace
+[y 73 m07] #2632   CAPTURE   the Empire of Caeliias takes Halarven (pop 232) from the Free League of Belorven
+[y 73 m07] #2633   DEATH     Bertha of Ashothas (priest) dies aged 67 at Alorholt
+[y 73 m07] #2635   REBUILT   Toraeven rises again from the ashes
+[y 73 m08] #2636   CAPTURE   the Empire of Caeliias takes Evarmar (pop 355) from the Free League of Belorven
+[y 73 m08] #2637   SACK      the Empire of Caeliias puts Evarmar to the torch
+[y 73 m08] #2638   FIRE      fire breaks out in Evarmar
+[y 73 m08] #2639   BUCKETS   the folk of Evarmar form bucket chains from the wells
+[y 73 m08] #2640   FIREBREAK Evarmar pulls down a house to stop the flames
+[y 73 m08] #2641   FIRE OUT  the fire in Evarmar is out: 19% burned, 22 homes lost
+[y 73 m08] #2642   DEATH     Njal of Noraefell (guard) dies aged 73 at Draegard
+[y 73 m09] #2644   CAPTURE   the Empire of Caeliias takes Zanaefell (pop 550) from the Free League of Belorven
+[y 73 m09] #2646   COURT     the Free League of Belorven moves its court to Osemar
+[y 73 m09] #2647   SACK      the Empire of Caeliias puts Zanaefell to the torch
+[y 73 m09] #2648   FIRE      fire breaks out in Zanaefell
+[y 73 m09] #2649   BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 73 m09] #2650   FIREBREAK Zanaefell pulls down a house to stop the flames
+[y 73 m09] #2651   FIRE OUT  the fire in Zanaefell is out: 18% burned, 32 homes lost
+[y 73 m09] #2652   REBUILT   Evarmar rises again from the ashes
+[y 73 m10] #2653   WAR       the Duchy of Ithiven declares war on the Free League of Belorven
+[y 73 m10] #2654   REBUILT   Zanaefell rises again from the ashes
+[y 73 m10] #2655   CAPTURE   the Empire of Caeliias takes Osemar (pop 43) from the Free League of Belorven
+[y 73 m10] #2656   FALL      the Free League of Belorven is no more (taken by the Empire of Caeliias)
+[y 73 m11] #2657   MARRIAGE  Thora of Alengard weds Brana of Belormar at Eliathas
+[y 73 m11] #2658   PACT      the Empire of Caeliias and the Duchy of Ithiven are bound by marriage
+[y 73 m11] #2659   DEATH     Aldric of Aloven (merchant) dies aged 78 at Zanenric
+[y 73 m12] #2664   DEATH     Gisla of Varunias (scholar) dies aged 75 at Moraeric
+[y 73 m12] #2666   DEATH     Edda of Belunfell (artisan) dies aged 62 at Bramunstead
+[y 74 m03] #2669   DEATH     Cedric of Caeledor (artisan) dies aged 69 at Eviric
+[y 74 m04] #2671   DEATH     Jory of Ithamere (artisan) dies aged 73 at Pelluric
+[y 74 m04] #2673   DEATH     Sigurd of Ithiaholt (scholar) dies aged 57 at Ashothas
+[y 74 m05] #2676   FIRE      fire breaks out in Keluthas
+[y 74 m05] #2677   BUCKETS   the folk of Keluthas form bucket chains from the wells
+[y 74 m05] #2678   FIRE OUT  the fire in Keluthas is out: 4% burned, 3 homes lost
+[y 74 m05] #2679   DEATH     Isolde of Osowyn (merchant) dies aged 86 at Pelluric
+[y 74 m05] #2681   REBUILT   Keluthas rises again from the ashes
+[y 74 m06] #2682   DEATH     Hilde of Vararric (merchant) dies aged 80 at Ulaemund
+[y 74 m06] #2684   DEATH     Ragna of Corenthas (priest) dies aged 61 at Halilmere
+[y 74 m07] #2686   DEATH     Hilde of Ithiric (guard) dies aged 56 at Selendor
+[y 74 m07] #2688   DEATH     Emeric of Selormar (artisan) dies aged 68 at Evarmar
+[y 74 m10] #2690   DEATH     Delia of Galowyn (scholar) dies aged 65 at Moraeric
+[y 74 m10] #2692   DEATH     Juta of Elaestead (noble) dies aged 67 at Pellordor
+[y 74 m10] #2694   DEATH     Leofric of Alarwick (scholar) dies aged 69 at Lorabrook
+[y 74 m10] #2696   DEATH     Yvain of Noraefell (merchant) dies aged 72 at Norormere
+[y 74 m11] #2698   FIRE      fire breaks out in Bramunstead
+[y 74 m11] #2699   BUCKETS   the folk of Bramunstead form bucket chains from the wells
+[y 74 m11] #2700   FIREBREAK Bramunstead pulls down a house to stop the flames
+[y 74 m11] #2701   FIRE OUT  the fire in Bramunstead is out: 13% burned, 28 homes lost
+[y 74 m11] #2702   DEATH     Leofric of Alarwyn (artisan) dies aged 55 at Wiloven
+[y 74 m12] #2705   REBUILT   Bramunstead rises again from the ashes
+[y 75 m01] #2706   DEATH     Fulk of Ithiastead (priest) dies aged 68 at Halarven
+[y 75 m02] #2708   DEATH     Aldric of Selador (guard) dies aged 77 at Moraeric
+[y 75 m02] #2710   DEATH     Fulk of Halaemere (guard) dies aged 70 at Keluthas
+[y 75 m02] #2712   DEATH     Sigurd of Wiluford (noble) dies aged 80 at Wilaven
+[y 75 m02] #2714   DEATH     Katla of Ashoven (merchant) dies aged 73 at Ashothas
+[y 75 m03] #2716   DEATH     Thora of Selormar (artisan) dies aged 87 at Draenven
+[y 75 m04] #2718   DEATH     Juta of Bramarven (scholar) dies aged 56 at Ashothas
+[y 75 m04] #2720   DEATH     Odo of Varilven (noble) dies aged 57 at Halarven
+[y 75 m05] #2722   DEATH     Gisla of Selarmere (guard) dies aged 65 at Alorholt
+[y 75 m06] #2724   DEATH     Corwin of Noreven (noble) dies aged 55 at Wilaven
+[y 75 m06] #2726   DEATH     Godric of Eleric (noble) dies aged 60 at Pelluric
+[y 75 m07] #2728   DEATH     Dagna of Osarholt (guard) dies aged 75 at Elorthas
+[y 75 m07] #2730   DEATH     Yvain of Norilwyn (noble) dies aged 58 at Pellordor
+[y 75 m07] #2732   DEATH     Corwin of Bramamar (scholar) dies aged 66 at Moraeric
+[y 75 m10] #2734   DEATH     Dagna of Fenimar (priest) dies aged 59 at Alorholt
+[y 75 m10] #2736   DEATH     Dagna of Morunbrook (artisan) dies aged 55 at Draenven
+[y 75 m10] #2738   DEATH     Dagna of Gwynenford (guard) dies aged 63 at Bramunstead
+[y 75 m10] #2740   DEATH     Bertha of Caeledor (merchant) dies aged 61 at Pellunbrook
+[y 75 m12] #2743   DEATH     Katla of Draistead (merchant) dies aged 82 at Pellunbrook
+[y 76 m02] #2745   DROUGHT   the fields of Gwynimere wither
+[y 76 m02] #2746   FIRE      fire breaks out in Norormere
+[y 76 m02] #2747   BUCKETS   the folk of Norormere form bucket chains from the wells
+[y 76 m02] #2748   FIRE OUT  the fire in Norormere is out: 4% burned, 3 homes lost
+[y 76 m02] #2749   REBUILT   Norormere rises again from the ashes
+[y 76 m03] #2750   DEATH     Odo of Galiwick (noble) dies aged 74 at Draarwyn
+[y 76 m04] #2752   FAMINE    hunger in Eviric (after the drought/plague)
+[y 76 m05] #2753   DROUGHT   the fields of Zanemere wither
+[y 76 m05] #2754   DEATH     Wynn of Quenabrook (guard) dies aged 70 at Elorthas
+[y 76 m05] #2756   DEATH     Frey of Bramewick (artisan) dies aged 74 at Alunmar
+[y 76 m05] #2758   DEATH     Ansel of Zanordor (guard) dies aged 79 at Caelarmar
+[y 76 m06] #2760   DEATH     Sigurd of Alaeven (guard) dies aged 85 at Caelenmere
+[y 76 m06] #2762   DEATH     Cedric of Pellomere (scholar) dies aged 75 at Bramunstead
+[y 76 m06] #2764   DEATH     Katla of Nororias (noble) dies aged 70 at Evarmar
+[y 76 m06] #2766   DEATH     Maud of Gwynorbrook (guard) dies aged 63 at Bramaewick
+[y 76 m07] #2768   FAMINE    hunger in Alormar
+[y 76 m08] #2769   DEATH     Ivo of Ashuwick (merchant) dies aged 70 at Moraeric
+[y 76 m08] #2771   DEATH     Yvain of Rosarfell (artisan) dies aged 80 at Zanaefell
+[y 76 m08] #2773   FAMINE    hunger in Zanaefell (after the drought/plague)
+[y 76 m09] #2774   DEATH     Sigurd of Torarmar (artisan) dies aged 55 at Zanaefell
+[y 76 m09] #2776   DEATH     Isolde of Wilormere (merchant) dies aged 69 at Alormar
+[y 76 m10] #2778   FIRE      fire breaks out in Wiloven
+[y 76 m10] #2779   FIREBREAK Wiloven pulls down a house to stop the flames
+[y 76 m10] #2780   BUCKETS   the folk of Wiloven form bucket chains from the wells
+[y 76 m10] #2781   FIRE OUT  the fire in Wiloven is out: 13% burned, 5 homes lost
+[y 76 m10] #2782   FAMINE    hunger in Evarmar (after the drought/plague)
+[y 76 m12] #2783   DEATH     Delia of Rosobrook (merchant) dies aged 80 at Keluthas
+[y 77 m01] #2785   DEATH     Jory of Kelidor (scholar) dies aged 72 at Evarmar
+[y 77 m01] #2787   FIRE      fire breaks out in Alormar
+[y 77 m01] #2788   BUCKETS   the folk of Alormar form bucket chains from the wells
+[y 77 m01] #2789   FIRE OUT  the fire in Alormar is out: 5% burned, 9 homes lost
+[y 77 m01] #2790   REBUILT   Alormar rises again from the ashes
+[y 77 m06] #2793   DEATH     Gisla of Uliabrook (merchant) dies aged 79 at Lorabrook
+[y 77 m06] #2795   DEATH     Yvain of Gwynigard (guard) dies aged 73 at Bramaewick
+[y 77 m06] #2797   DEATH     Maud of Elaric (merchant) dies aged 71 at Zanaefell
+[y 77 m06] #2799   DEATH     Hamon of Fenenford (merchant) dies aged 73 at Draenven
+[y 77 m10] #2803   DEATH     Njal of Belunmar (priest) dies aged 68 at Torilwick
+[y 77 m11] #2805   DEATH     Jory of Selagard (guard) dies aged 61 at Elorthas
+[y 77 m11] #2807   DEATH     Brana of Elunholt (artisan) dies aged 76 at Eviric
+[y 77 m11] #2809   DEATH     Corwin of Vararmar (guard) dies aged 80 at Zanaefell
+[y 78 m01] #2812   DEATH     Sigurd of Varoholt (scholar) dies aged 82 at Alorholt
+[y 78 m02] #2815   DEATH     Ragna of Varormund (artisan) dies aged 73 at Toraeven
+[y 78 m02] #2817   DEATH     Delia of Draenmar (scholar) dies aged 66 at Alunmar
+[y 78 m03] #2819   DEATH     Yvain of Norimar (artisan) dies aged 62 at Zanenric
+[y 78 m03] #2821   DEATH     Frey of Fenigard (noble) dies aged 76 at Evarmar
+[y 78 m04] #2823   DEATH     Ansel of Seliastead (priest) dies aged 66 at Toraeven
+[y 78 m04] #2825   DEATH     Sigurd of Zaniathas (guard) dies aged 74 at Gwynestead
+[y 78 m05] #2827   DEATH     Odo of Toraeven (priest) dies aged 66 at Draegard
+[y 78 m05] #2829   DEATH     Ansel of Morunmere (priest) dies aged 59 at Halarven
+[y 78 m06] #2831   PLOT      the Empire of Caeliias uncovers the conspiracy of Dagna of Evilmar
+[y 78 m06] #2832   GALLOWS   Dagna of Evilmar is hanged at Elorthas by order of Thora of Alengard
+[y 78 m08] #2834   DEATH     Aldric of Bramorstead (noble) dies aged 63 at Torunmund
+[y 78 m09] #2836   DEATH     Katla of Lorudor (noble) dies aged 68 at Pellordor
+[y 78 m10] #2838   DEATH     Odo of Gwyneias (artisan) dies aged 61 at Zanenric
+[y 78 m11] #2840   DROUGHT   the fields of Alorwick wither
+[y 78 m11] #2841   DEATH     Jory of Bramunford (merchant) dies aged 85 at Elorthas
+[y 78 m12] #2843   FIRE      fire breaks out in Lorabrook
+[y 78 m12] #2844   BUCKETS   the folk of Lorabrook form bucket chains from the wells
+[y 78 m12] #2845   FIRE OUT  the fire in Lorabrook is out: 3% burned, 2 homes lost
+[y 78 m12] #2846   REBUILT   Lorabrook rises again from the ashes
+[y 78 m12] #2847   DEATH     Katla of Rosilstead (priest) dies aged 78 at Galunwyn
+[y 78 m12] #2849   DEATH     Juta of Pellarias (noble) dies aged 80 at Osaric
+[y 79 m01] #2851   DEATH     Isolde of Galamar (merchant) dies aged 78 at Alormar
+[y 79 m01] #2853   DEATH     Njal of Varunmund (guard) dies aged 70 at Alunmar
+[y 79 m02] #2855   DEATH     Gisla of Halorstead (merchant) dies aged 75 at Alorholt
+[y 79 m02] #2857   DEATH     Leofric of Evenric (artisan) dies aged 80 at Ulaemund
+[y 79 m02] #2859   DEATH     Cedric of Bramaeias (guard) dies aged 68 at Selendor
+[y 79 m03] #2861   DEATH     Thora of Itheford (noble) dies aged 76 at Galunwyn
+[y 79 m03] #2863   FAMINE    hunger in Bramunstead (after the drought/plague)
+[y 79 m04] #2864   FAMINE    hunger in Draegard (after the drought/plague)
+[y 79 m04] #2865   DEATH     Isolde of Ithemar (noble) dies aged 54 at Osaric
+[y 79 m06] #2867   DEATH     Edda of Lorormund (merchant) dies aged 68 at Torilwick
+[y 79 m07] #2869   FIRE      fire breaks out in Torunmund
+[y 79 m07] #2870   BUCKETS   the folk of Torunmund form bucket chains from the wells
+[y 79 m07] #2871   FIRE OUT  the fire in Torunmund is out: 3% burned, 2 homes lost
+[y 79 m07] #2872   REBUILT   Torunmund rises again from the ashes
+[y 79 m07] #2873   DEATH     Jory of Wilawick (guard) dies aged 59 at Moraeric
+[y 79 m08] #2875   DEATH     Godric of Caeloven (noble) dies aged 75 at Bramunstead
+[y 79 m08] #2877   DEATH     Bertha of Coraefell (artisan) dies aged 65 at Bramaewick
+[y 79 m10] #2879   DEATH     Odo of Ithuthas (scholar) dies aged 77 at Pellordor
+[y 79 m11] #2881   DEATH     Godric of Galumere (priest) dies aged 57 at Torilwick
+[y 79 m11] #2883   DEATH     Corwin of Belafell (guard) dies aged 69 at Draarwyn
+[y 79 m11] #2885   DEATH     Ragna of Wiloford (artisan) dies aged 62 at Eviric
+[y 79 m11] #2887   DEATH     Thora of Alengard (ruler) dies aged 26 at Eliathas
+[y 79 m11] #2888   CROWN     Brana of Pellomar succeeds Thora of Alengard in the Empire of Caeliias (elected)
+[y 79 m11] #2889   DEATH     Hamon of Alibrook (scholar) dies aged 74 at Wilaven
+[y 79 m12] #2891   PLAGUE    pestilence in the province of Zanemere
+[y 79 m12] #2892   DEATH     Njal of Gwynador (scholar) dies aged 81 at Halilmere
+[y 79 m12] #2894   DEATH     Hilde of Caeludor (merchant) dies aged 57 at Zanaefell
+[y 79 m12] #2896   DEATH     Ragna of Torarholt (guard) dies aged 75 at Alaias
+[y 79 m12] #2898   MARRIAGE  Bertha of Beluford weds Brana of Belormar at Pelluric
+[y 80 m01] #2899   DEATH     Aldric of Draenmund (noble) dies aged 65 at Keluthas
+[y 80 m02] #2901   DEATH     Isolde of Galumere (merchant) dies aged 64 at Bramaewick
+[y 80 m02] #2903   DEATH     Maud of Ulenmund (noble) dies aged 60 at Wilaven
+[y 80 m03] #2905   DEATH     Yvain of Morarford (scholar) dies aged 75 at Yrorwick
+[y 80 m03] #2907   DEATH     Leofric of Belunstead (artisan) dies aged 68 at Caelarmar
+[y 80 m03] #2909   DEATH     Katla of Rosenford (noble) dies aged 60 at Pelluric
+[y 80 m03] #2911   DEATH     Ivo of Rosorholt (artisan) dies aged 67 at Yrorwick
+[y 80 m04] #2913   DEATH     Brana of Zaniawyn (guard) dies aged 66 at Pellordor
+[y 80 m05] #2915   DEATH     Brana of Pellomar (ruler) dies aged 69 at Halarven
+[y 80 m05] #2916   CROWN     Sigurd of Ithiaford succeeds Brana of Pellomar in the Empire of Caeliias (elected)
+[y 80 m05] #2917   DEATH     Dagna of Draagard (guard) dies aged 78 at Bramaewick
+[y 80 m06] #2919   DEATH     Odo of Halilven (guard) dies aged 59 at Osemar
+[y 80 m07] #2921   DROUGHT   the fields of Rosenfell wither
+[y 80 m08] #2922   DEATH     Ulf of Noreford (scholar) dies aged 66 at Elorthas
+[y 80 m09] #2924   DEATH     Ansel of Caelamere (artisan) dies aged 67 at Ithamar
+[y 80 m10] #2926   DEATH     Leofric of Rosaeven (priest) dies aged 68 at Eviric
+[y 80 m11] #2928   DEATH     Ansel of Osorfell (artisan) dies aged 56 at Yrorwick
+[y 80 m11] #2930   DEATH     Thora of Dunargard (guard) dies aged 63 at Pelluric
+[y 80 m11] #2932   DEATH     Bertha of Gwynunwyn (scholar) dies aged 61 at Lorabrook
+[y 80 m12] #2935   DEATH     Godric of Bramemere (priest) dies aged 89 at Selendor
+[y 81 m01] #2937   DEATH     Petra of Rosomar (priest) dies aged 73 at Eliathas
+[y 81 m01] #2939   DEATH     Jory of Variagard (scholar) dies aged 85 at Halilmere
+[y 81 m01] #2941   DEATH     Leofric of Gwyneven (noble) dies aged 68 at Caelenmere
+[y 81 m02] #2944   DEATH     Isolde of Gwynarmere (artisan) dies aged 72 at Draenven
+[y 81 m02] #2946   DEATH     Bertha of Fenilholt (noble) dies aged 60 at Evarmar
+[y 81 m02] #2948   DEATH     Delia of Corilmere (merchant) dies aged 66 at Draarwyn
+[y 81 m04] #2950   DEATH     Maud of Wililias (merchant) dies aged 67 at Wilaven
+[y 81 m04] #2952   DEATH     Thora of Caelaven (merchant) dies aged 79 at Yrorwick
+[y 81 m04] #2954   DEATH     Ivo of Zanunholt (scholar) dies aged 65 at Zanaefell
+[y 81 m04] #2956   FIRE      fire breaks out in Draenven
+[y 81 m04] #2957   BUCKETS   the folk of Draenven form bucket chains from the wells
+[y 81 m04] #2958   FIRE OUT  the fire in Draenven is out: 5% burned, 8 homes lost
+[y 81 m04] #2959   REBUILT   Draenven rises again from the ashes
+[y 81 m05] #2960   DEATH     Thora of Fenidor (scholar) dies aged 83 at Gwynestead
+[y 81 m07] #2962   DEATH     Juta of Galedor (guard) dies aged 56 at Bramaewick
+[y 81 m10] #2964   DEATH     Ivo of Ashibrook (noble) dies aged 75 at Alunmar
+[y 81 m11] #2966   DEATH     Fulk of Galendor (priest) dies aged 63 at Alormar
+[y 81 m11] #2968   DEATH     Leofric of Draaric (artisan) dies aged 71 at Eviric
+[y 81 m12] #2970   DEATH     Ulf of Corilwyn (scholar) dies aged 68 at Eviric
+[y 82 m01] #2972   DEATH     Sigurd of Caelaethas (merchant) dies aged 59 at Toraeven
+[y 82 m01] #2974   DEATH     Wynn of Corithas (artisan) dies aged 88 at Alaias
+[y 82 m02] #2976   DEATH     Hilde of Bramimar (merchant) dies aged 58 at Torilwick
+[y 82 m03] #2978   DEATH     Corwin of Ithemund (scholar) dies aged 69 at Halarven
+[y 82 m03] #2980   DEATH     Gisla of Bramuric (guard) dies aged 63 at Selendor
+[y 82 m04] #2982   FIRE      fire breaks out in Zanaefell
+[y 82 m04] #2983   BUCKETS   the folk of Zanaefell form bucket chains from the wells
+[y 82 m04] #2984   FIRE OUT  the fire in Zanaefell is out: 1% burned, 2 homes lost
+[y 82 m04] #2985   REBUILT   Zanaefell rises again from the ashes
+[y 82 m04] #2986   DEATH     Ragna of Eveven (noble) dies aged 79 at Torilwick
+[y 82 m05] #2988   DEATH     Juta of Eliaholt (scholar) dies aged 65 at Caelarmar
+[y 82 m05] #2990   DEATH     Cedric of Elaeford (guard) dies aged 71 at Wilaven
+[y 82 m06] #2992   DEATH     Bertha of Pellunstead (merchant) dies aged 75 at Pelluric
+[y 82 m06] #2994   DEATH     Ivo of Osiric (scholar) dies aged 56 at Lorabrook
+[y 82 m07] #2996   DEATH     Edda of Rosethas (guard) dies aged 68 at Norormere
+[y 82 m09] #2998   DEATH     Odo of Caeliamere (artisan) dies aged 70 at Wiloven
+[y 82 m09] #3000   DEATH     Yvain of Selefell (merchant) dies aged 72 at Halilmere
+[y 82 m09] #3002   DEATH     Edda of Draumund (noble) dies aged 56 at Alunmar
+[y 82 m10] #3004   DEATH     Katla of Ithiven (merchant) dies aged 57 at Bramaewick
+[y 82 m10] #3006   DEATH     Juta of Galiastead (merchant) dies aged 70 at Caelenmere
+[y 82 m10] #3008   DEATH     Frey of Quenunholt (priest) dies aged 64 at Alorholt
+[y 82 m11] #3010   DEATH     Katla of Moraeias (merchant) dies aged 77 at Elorthas
+[y 82 m11] #3012   DEATH     Leofric of Rosoford (noble) dies aged 70 at Halilmere
+[y 82 m11] #3014   DEATH     Aldric of Pellunwyn (guard) dies aged 62 at Elorthas
+[y 83 m01] #3018   DEATH     Aldric of Ashigard (priest) dies aged 71 at Ithamar
+[y 83 m01] #3020   DEATH     Dagna of Wiliric (artisan) dies aged 68 at Selendor
+[y 83 m04] #3022   DEATH     Ragna of Fenaestead (scholar) dies aged 69 at Alormar
+[y 83 m04] #3024   DEATH     Juta of Zanefell (noble) dies aged 65 at Alorholt
+[y 83 m06] #3027   DEATH     Edda of Coraestead (priest) dies aged 65 at Pelluric
+[y 83 m06] #3029   DEATH     Delia of Kelaedor (noble) dies aged 75 at Ulaemund
+[y 83 m09] #3031   FIRE      fire breaks out in Pelluric
+[y 83 m09] #3032   BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 83 m09] #3033   FIRE OUT  the fire in Pelluric is out: 2% burned, 13 homes lost
+[y 83 m09] #3034   REBUILT   Pelluric rises again from the ashes
+[y 83 m09] #3035   DEATH     Brana of Zaniwick (merchant) dies aged 68 at Selendor
+[y 83 m10] #3037   DEATH     Isolde of Wililias (priest) dies aged 71 at Halilmere
+[y 83 m10] #3039   DEATH     Maud of Wilamund (noble) dies aged 58 at Pelluric
+[y 83 m10] #3041   DEATH     Frey of Torenbrook (guard) dies aged 57 at Selendor
+[y 83 m10] #3043   DEATH     Emeric of Osiamund (merchant) dies aged 75 at Draarwyn
+[y 83 m12] #3045   DEATH     Aldric of Noriastead (priest) dies aged 83 at Ashothas
+[y 83 m12] #3047   DEATH     Yvain of Ashilbrook (artisan) dies aged 60 at Zanenric
+[y 84 m02] #3049   DEATH     Cedric of Draildor (noble) dies aged 67 at Ulaemund
+[y 84 m02] #3051   DEATH     Ulf of Pellilgard (merchant) dies aged 81 at Eviric
+[y 84 m03] #3053   DEATH     Edda of Selowick (merchant) dies aged 63 at Pellunbrook
+[y 84 m03] #3055   DEATH     Juta of Beliwyn (guard) dies aged 74 at Halarven
+[y 84 m03] #3057   DEATH     Gisla of Yrenford (artisan) dies aged 65 at Evarmar
+[y 84 m03] #3059   DEATH     Fulk of Pellestead (merchant) dies aged 63 at Alormar
+[y 84 m04] #3061   DEATH     Isolde of Ashomere (artisan) dies aged 79 at Elorthas
+[y 84 m08] #3063   DEATH     Delia of Caeliathas (artisan) dies aged 75 at Evarmar
+[y 84 m09] #3065   DEATH     Sigurd of Belaric (merchant) dies aged 72 at Osaric
+[y 84 m11] #3067   DROUGHT   the fields of Ulenmund wither
+[y 84 m12] #3068   DEATH     Juta of Fenoric (guard) dies aged 61 at Alunmar
+[y 84 m12] #3070   DEATH     Ansel of Elawick (merchant) dies aged 82 at Gwynestead
+[y 84 m12] #3072   DEATH     Gisla of Ulunmere (noble) dies aged 66 at Pellordor
+[y 84 m12] #3074   FAMINE    hunger in Alormar (after the drought/plague)
+[y 85 m02] #3075   DEATH     Thora of Varormere (priest) dies aged 67 at Eviric
+[y 85 m02] #3077   DEATH     Fulk of Elemere (merchant) dies aged 86 at Draenven
+[y 85 m02] #3079   DEATH     Edda of Morafell (noble) dies aged 65 at Pellordor
+[y 85 m02] #3081   DEATH     Cedric of Draiafell (scholar) dies aged 73 at Torunmund
+[y 85 m03] #3083   FAMINE    hunger in Caelarmar (after the drought/plague)
+[y 85 m03] #3084   DEATH     Njal of Galunwyn (artisan) dies aged 57 at Selendor
+[y 85 m03] #3086   FAMINE    hunger in Moraeric (after the drought/plague)
+[y 85 m05] #3087   DEATH     Hamon of Mororholt (merchant) dies aged 80 at Elorthas
+[y 85 m06] #3089   DEATH     Delia of Bramowick (guard) dies aged 70 at Alaias
+[y 85 m07] #3091   DEATH     Wynn of Fenilwyn (artisan) dies aged 84 at Norormere
+[y 85 m08] #3093   DEATH     Petra of Quenenwick (guard) dies aged 71 at Lorabrook
+[y 85 m08] #3095   DEATH     Isolde of Quenarias (artisan) dies aged 67 at Norormere
+[y 85 m08] #3097   DEATH     Fulk of Torungard (guard) dies aged 63 at Bramaewick
+[y 85 m10] #3099   DEATH     Ivo of Gwynunbrook (artisan) dies aged 67 at Bramunstead
+[y 85 m10] #3101   DEATH     Juta of Kelaford (artisan) dies aged 77 at Keluthas
+[y 85 m10] #3103   DEATH     Frey of Belarholt (merchant) dies aged 74 at Alaias
+[y 85 m11] #3105   DEATH     Isolde of Coraias (noble) dies aged 81 at Bramunstead
+[y 85 m11] #3107   DEATH     Ansel of Elumund (noble) dies aged 65 at Draarwyn
+[y 85 m12] #3109   DEATH     Wynn of Draorven (priest) dies aged 60 at Eviric
+[y 86 m01] #3111   DEATH     Jory of Yrathas (scholar) dies aged 81 at Halilmere
+[y 86 m01] #3113   DEATH     Fulk of Evewick (merchant) dies aged 59 at Halilmere
+[y 86 m01] #3115   FIRE      fire breaks out in Alaias
+[y 86 m01] #3116   BUCKETS   the folk of Alaias form bucket chains from the wells
+[y 86 m01] #3117   FIRE OUT  the fire in Alaias is out: 1% burned, 1 homes lost
+[y 86 m01] #3118   REBUILT   Alaias rises again from the ashes
+[y 86 m02] #3119   DEATH     Cedric of Wilengard (artisan) dies aged 55 at Keluthas
+[y 86 m02] #3121   DEATH     Katla of Wilungard (priest) dies aged 70 at Wiloven
+[y 86 m02] #3123   DEATH     Leofric of Yrigard (priest) dies aged 57 at Halilmere
+[y 86 m03] #3125   DEATH     Cedric of Ithathas (guard) dies aged 60 at Osemar
+[y 86 m04] #3127   DEATH     Corwin of Moriaias (guard) dies aged 56 at Halarven
+[y 86 m05] #3129   DEATH     Thora of Fenarthas (noble) dies aged 59 at Torilwick
+[y 86 m06] #3131   DEATH     Delia of Beluford (merchant) dies aged 60 at Wilaven
+[y 86 m07] #3133   DEATH     Ulf of Draenwick (artisan) dies aged 71 at Ithamar
+[y 86 m08] #3135   DEATH     Delia of Rosenmar (merchant) dies aged 63 at Elorthas
+[y 86 m09] #3137   DEATH     Corwin of Wilogard (child) dies aged 5 at Pelluric
+[y 86 m10] #3138   DEATH     Godric of Evustead (priest) dies aged 78 at Alorholt
+[y 86 m10] #3140   DEATH     Isolde of Yrufell (guard) dies aged 74 at Moraeric
+[y 86 m11] #3142   DEATH     Ivo of Ithungard (artisan) dies aged 77 at Caelarmar
+[y 86 m11] #3144   DEATH     Hilde of Alunwyn (merchant) dies aged 62 at Zanaefell
+[y 86 m12] #3147   DEATH     Odo of Pellagard (merchant) dies aged 71 at Halilmere
+[y 87 m02] #3149   DEATH     Fulk of Variastead (noble) dies aged 78 at Osemar
+[y 87 m03] #3151   DEATH     Edda of Yriador (guard) dies aged 53 at Osemar
+[y 87 m05] #3153   DEATH     Corwin of Caelundor (guard) dies aged 65 at Elorthas
+[y 87 m06] #3155   DEATH     Wynn of Loruven (artisan) dies aged 66 at Alunmar
+[y 87 m06] #3157   DEATH     Jory of Evormere (merchant) dies aged 74 at Alorholt
+[y 87 m06] #3159   DEATH     Odo of Eliamund (artisan) dies aged 68 at Pelluric
+[y 87 m09] #3161   DEATH     Sigurd of Caelorias (scholar) dies aged 89 at Yrorwick
+[y 87 m10] #3163   FIRE      fire breaks out in Ashothas
+[y 87 m10] #3164   BUCKETS   the folk of Ashothas form bucket chains from the wells
+[y 87 m10] #3165   FIRE OUT  the fire in Ashothas is out: 3% burned, 2 homes lost
+[y 87 m10] #3166   REBUILT   Ashothas rises again from the ashes
+[y 87 m11] #3167   DEATH     Delia of Alenwyn (artisan) dies aged 83 at Elorthas
+[y 87 m12] #3169   DEATH     Brana of Quenugard (merchant) dies aged 70 at Eviric
+[y 88 m01] #3171   DEATH     Ansel of Galunford (guard) dies aged 68 at Alorholt
+[y 88 m02] #3173   FIRE      fire breaks out in Moraeric
+[y 88 m02] #3174   BUCKETS   the folk of Moraeric form bucket chains from the wells
+[y 88 m02] #3175   FIRE OUT  the fire in Moraeric is out: 1% burned, 4 homes lost
+[y 88 m02] #3176   REBUILT   Moraeric rises again from the ashes
+[y 88 m02] #3177   DEATH     Wynn of Norenford (noble) dies aged 60 at Ulaemund
+[y 88 m03] #3179   DEATH     Thora of Coriamund (scholar) dies aged 66 at Evarmar
+[y 88 m03] #3181   DEATH     Dagna of Gwynunstead (merchant) dies aged 60 at Draarwyn
+[y 88 m03] #3183   DEATH     Leofric of Selaemar (scholar) dies aged 62 at Zanaefell
+[y 88 m04] #3185   DEATH     Hilde of Fenaeholt (scholar) dies aged 63 at Elorthas
+[y 88 m05] #3187   DEATH     Brana of Yrodor (merchant) dies aged 69 at Alunmar
+[y 88 m05] #3189   DEATH     Ulf of Morenias (priest) dies aged 65 at Halarven
+[y 88 m06] #3191   DEATH     Cedric of Caelebrook (child) dies aged 1 at Pelluric
+[y 88 m06] #3192   DEATH     Hamon of Kelaeric (scholar) dies aged 65 at Alorholt
+[y 88 m07] #3194   DEATH     Delia of Osiastead (noble) dies aged 74 at Wilaven
+[y 88 m08] #3196   DEATH     Njal of Halowyn (noble) dies aged 75 at Moraeric
+[y 88 m08] #3198   FIRE      fire breaks out in Alorholt
+[y 88 m08] #3199   BUCKETS   the folk of Alorholt form bucket chains from the wells
+[y 88 m08] #3200   FIRE OUT  the fire in Alorholt is out: 1% burned, 9 homes lost
+[y 88 m08] #3201   REBUILT   Alorholt rises again from the ashes
+[y 88 m08] #3202   DEATH     Cedric of Yrilias (scholar) dies aged 70 at Moraeric
+[y 88 m08] #3204   DEATH     Fulk of Osorwyn (priest) dies aged 63 at Galunwyn
+[y 88 m09] #3206   DEATH     Dagna of Evewyn (priest) dies aged 62 at Eliathas
+[y 88 m09] #3208   DEATH     Frey of Noristead (merchant) dies aged 83 at Bramaewick
+[y 88 m10] #3210   DEATH     Odo of Seliias (guard) dies aged 80 at Wilaven
+[y 88 m11] #3212   DEATH     Thora of Halefell (priest) dies aged 70 at Halilmere
+[y 88 m12] #3214   DEATH     Yvain of Yrorford (scholar) dies aged 55 at Elorthas
+[y 89 m02] #3216   DEATH     Maud of Rosenmar (artisan) dies aged 71 at Osaric
+[y 89 m04] #3218   DEATH     Brana of Norarfell (guard) dies aged 68 at Elorthas
+[y 89 m04] #3220   DEATH     Katla of Varunford (guard) dies aged 65 at Selendor
+[y 89 m04] #3222   DEATH     Sigurd of Zanilven (guard) dies aged 85 at Torilwick
+[y 89 m04] #3224   DEATH     Delia of Ithuholt (merchant) dies aged 62 at Draarwyn
+[y 89 m05] #3226   DEATH     Corwin of Ithubrook (artisan) dies aged 65 at Ulaemund
+[y 89 m07] #3228   DROUGHT   the fields of Ulenmund wither
+[y 89 m07] #3229   DEATH     Aldric of Corunstead (priest) dies aged 77 at Yrorwick
+[y 89 m09] #3231   DEATH     Ivo of Varuwyn (merchant) dies aged 57 at Pellunbrook
+[y 89 m10] #3233   DEATH     Jory of Gwynenias (artisan) dies aged 57 at Pelluric
+[y 89 m10] #3235   FAMINE    hunger in Caelarmar (after the drought/plague)
+[y 89 m10] #3236   DEATH     Brana of Nororric (merchant) dies aged 76 at Gwynestead
+[y 89 m10] #3238   FAMINE    hunger in Alormar (after the drought/plague)
+[y 89 m11] #3239   DEATH     Bertha of Halorven (priest) dies aged 75 at Toraeven
+[y 90 m01] #3241   DEATH     Njal of Rosordor (merchant) dies aged 67 at Pellunbrook
+[y 90 m02] #3243   DEATH     Dagna of Pellilric (guard) dies aged 57 at Alorholt
+[y 90 m02] #3245   DEATH     Leofric of Corunric (noble) dies aged 67 at Pellordor
+[y 90 m03] #3247   DEATH     Aldric of Lorilstead (artisan) dies aged 63 at Wiloven
+[y 90 m04] #3249   DEATH     Aldric of Norodor (artisan) dies aged 76 at Pellordor
+[y 90 m04] #3251   DEATH     Brana of Belenmar (scholar) dies aged 68 at Osemar
+[y 90 m05] #3253   DEATH     Leofric of Wilarthas (priest) dies aged 61 at Eviric
+[y 90 m05] #3255   DEATH     Ragna of Haliamere (merchant) dies aged 68 at Draenven
+[y 90 m05] #3257   DEATH     Maud of Halarstead (noble) dies aged 75 at Halilmere
+[y 90 m06] #3259   DEATH     Delia of Ithistead (noble) dies aged 65 at Galunwyn
+[y 90 m06] #3261   DEATH     Fulk of Selarwyn (guard) dies aged 65 at Pelluric
+[y 90 m06] #3263   DEATH     Thora of Ithiaven (artisan) dies aged 78 at Pellordor
+[y 90 m08] #3265   DEATH     Wynn of Osifell (guard) dies aged 53 at Osemar
+[y 90 m08] #3267   DEATH     Leofric of Moreric (noble) dies aged 84 at Caelenmere
+[y 90 m09] #3269   DEATH     Isolde of Osilmar (priest) dies aged 77 at Moraeric
+[y 90 m09] #3271   DEATH     Fulk of Loroholt (merchant) dies aged 73 at Draarwyn
+[y 90 m10] #3273   DEATH     Njal of Draaemar (artisan) dies aged 72 at Eviric
+[y 90 m10] #3275   DEATH     Dagna of Zaniamere (priest) dies aged 81 at Galunwyn
+[y 90 m10] #3277   MARRIAGE  Maud of Torarric weds Sigurd of Ithiaford at Elorthas
+[y 90 m10] #3278   DEATH     Yvain of Selilmar (scholar) dies aged 79 at Norormere
+[y 90 m10] #3280   DEATH     Emeric of Pellemar (artisan) dies aged 65 at Yrorwick
+[y 90 m11] #3282   DEATH     Corwin of Elethas (merchant) dies aged 72 at Zanenric
+[y 90 m11] #3284   DEATH     Juta of Fenuven (artisan) dies aged 71 at Wiloven
+[y 90 m11] #3286   DEATH     Maud of Keliabrook (merchant) dies aged 75 at Evarmar
+[y 90 m12] #3288   DEATH     Ragna of Zanenmar (merchant) dies aged 80 at Eliathas
+[y 91 m01] #3290   DEATH     Edda of Varumar (noble) dies aged 57 at Ulaemund
+[y 91 m03] #3292   DEATH     Fulk of Rosorfell (scholar) dies aged 58 at Evarmar
+[y 91 m04] #3294   DEATH     Hamon of Belidor (scholar) dies aged 88 at Eviric
+[y 91 m06] #3296   DEATH     Frey of Ithodor (noble) dies aged 65 at Evarmar
+[y 91 m06] #3298   DEATH     Thora of Kelefell (scholar) dies aged 55 at Norormere
+[y 91 m07] #3300   DEATH     Katla of Pellostead (artisan) dies aged 60 at Norormere
+[y 91 m07] #3302   FIRE      fire breaks out in Evarmar
+[y 91 m07] #3303   BUCKETS   the folk of Evarmar form bucket chains from the wells
+[y 91 m07] #3304   FIREBREAK Evarmar pulls down a house to stop the flames
+[y 91 m07] #3305   FIRE OUT  the fire in Evarmar is out: 10% burned, 12 homes lost
+[y 91 m07] #3306   DEATH     Juta of Caelethas (merchant) dies aged 71 at Norormere
+[y 91 m08] #3308   REBUILT   Evarmar rises again from the ashes
+[y 91 m09] #3309   DEATH     Dagna of Keligard (scholar) dies aged 67 at Pellordor
+[y 91 m10] #3311   DEATH     Cedric of Pellenwick (noble) dies aged 83 at Bramunstead
+[y 91 m10] #3313   FIRE      fire breaks out in Draarwyn
+[y 91 m10] #3314   BUCKETS   the folk of Draarwyn form bucket chains from the wells
+[y 91 m10] #3315   FIRE OUT  the fire in Draarwyn is out: 3% burned, 2 homes lost
+[y 91 m10] #3316   REBUILT   Draarwyn rises again from the ashes
+[y 91 m12] #3317   DEATH     Katla of Dunoford (artisan) dies aged 68 at Toraeven
+[y 91 m12] #3319   DEATH     Maud of Halobrook (noble) dies aged 78 at Torunmund
+[y 91 m12] #3321   DEATH     Njal of Ashufell (artisan) dies aged 57 at Ulaemund
+[y 92 m02] #3323   DEATH     Wynn of Galaric (priest) dies aged 74 at Bramaewick
+[y 92 m03] #3325   FIRE      fire breaks out in Ashothas
+[y 92 m03] #3326   BUCKETS   the folk of Ashothas form bucket chains from the wells
+[y 92 m03] #3327   FIRE OUT  the fire in Ashothas is out: 2% burned, 1 homes lost
+[y 92 m03] #3328   REBUILT   Ashothas rises again from the ashes
+[y 92 m03] #3329   DEATH     Fulk of Pellubrook (guard) dies aged 61 at Lorabrook
+[y 92 m03] #3331   FIRE      fire breaks out in Pelluric
+[y 92 m03] #3332   BUCKETS   the folk of Pelluric form bucket chains from the wells
+[y 92 m03] #3333   FIRE OUT  the fire in Pelluric is out: 1% burned, 10 homes lost
+[y 92 m03] #3334   REBUILT   Pelluric rises again from the ashes
+[y 92 m05] #3335   DEATH     Katla of Beliias (merchant) dies aged 70 at Keluthas
+[y 92 m06] #3337   DEATH     Emeric of Gwyniric (merchant) dies aged 63 at Gwynestead
+[y 92 m06] #3339   DEATH     Ragna of Gwynomund (merchant) dies aged 57 at Zanenric
+[y 92 m06] #3341   DEATH     Corwin of Dunomund (noble) dies aged 59 at Osemar
+[y 92 m07] #3343   DEATH     Njal of Fenuwick (priest) dies aged 66 at Selendor
+[y 92 m09] #3345   DEATH     Brana of Halemere (merchant) dies aged 57 at Draenven
+[y 92 m09] #3347   DEATH     Ulf of Morumund (noble) dies aged 77 at Pellordor
+[y 92 m10] #3349   DEATH     Isolde of Gwynenfell (scholar) dies aged 72 at Bramunstead
+[y 92 m11] #3351   DEATH     Petra of Feniford (priest) dies aged 86 at Zanaefell
+[y 92 m12] #3353   DEATH     Hilde of Elunfell (guard) dies aged 73 at Keluthas
+[y 92 m12] #3355   DEATH     Frey of Selumund (guard) dies aged 68 at Draarwyn
+[y 92 m12] #3357   DEATH     Wynn of Elegard (priest) dies aged 77 at Pelluric
+[y 93 m02] #3359   DEATH     Frey of Ithaemere (priest) dies aged 59 at Halarven
+[y 93 m02] #3361   DEATH     Ivo of Evaebrook (guard) dies aged 81 at Alaias
+[y 93 m02] #3363   DEATH     Hamon of Morunmere (guard) dies aged 69 at Alaias
+[y 93 m02] #3365   DEATH     Emeric of Dunenford (scholar) dies aged 69 at Wilaven
+[y 93 m05] #3367   DEATH     Leofric of Torenric (noble) dies aged 18 at Eliathas
+[y 93 m05] #3369   DEATH     Ulf of Kelunholt (guard) dies aged 77 at Pellordor
+[y 93 m06] #3371   DEATH     Corwin of Dunagard (scholar) dies aged 75 at Eliathas
+[y 93 m08] #3373   FIRE      fire breaks out in Elorthas
+[y 93 m08] #3374   BUCKETS   the folk of Elorthas form bucket chains from the wells
+[y 93 m08] #3375   FIREBREAK Elorthas pulls down a house to stop the flames
+[y 93 m08] #3376   FIRE OUT  the fire in Elorthas is out: 14% burned, 96 homes lost
+[y 93 m08] #3377   DEATH     Ansel of Selamar (scholar) dies aged 74 at Moraeric
+[y 93 m08] #3379   REBUILT   Elorthas rises again from the ashes
+[y 93 m09] #3380   DEATH     Cedric of Elebrook (scholar) dies aged 68 at Halilmere
+[y 93 m10] #3382   FIRE      fire breaks out in Alorholt
+[y 93 m10] #3383   BUCKETS   the folk of Alorholt form bucket chains from the wells
+[y 93 m10] #3384   FIRE OUT  the fire in Alorholt is out: 3% burned, 22 homes lost
+[y 93 m10] #3385   REBUILT   Alorholt rises again from the ashes
+[y 93 m10] #3386   DEATH     Edda of Corilfell (noble) dies aged 58 at Ulaemund
+[y 93 m11] #3388   DEATH     Edda of Dunarwyn (artisan) dies aged 82 at Eliathas
+[y 93 m11] #3390   FIRE      fire breaks out in Toraeven
+[y 93 m11] #3391   BUCKETS   the folk of Toraeven form bucket chains from the wells
+[y 93 m11] #3392   FIRE OUT  the fire in Toraeven is out: 3% burned, 2 homes lost
+[y 93 m11] #3393   REBUILT   Toraeven rises again from the ashes
+[y 93 m11] #3394   DEATH     Jory of Haliric (artisan) dies aged 57 at Osaric
+[y 93 m12] #3396   DEATH     Brana of Belormar (ruler) dies aged 47 at Pelluric
+[y 93 m12] #3397   CROWN     Wynn of Torenmere succeeds Brana of Belormar in the Duchy of Ithiven (elected)
+[y 93 m12] #3398   DEATH     Thora of Cororic (artisan) dies aged 67 at Draenven
+[y 93 m12] #3400   DEATH     Yvain of Morostead (merchant) dies aged 88 at Draenven
+[y 94 m02] #3402   DEATH     Isolde of Rosorven (noble) dies aged 66 at Halilmere
+[y 94 m03] #3404   DEATH     Njal of Ithobrook (artisan) dies aged 78 at Draenven
+[y 94 m03] #3406   DEATH     Yvain of Coruven (priest) dies aged 58 at Eviric
+[y 94 m05] #3408   ORE       a rich lode is struck at Keluthas
+[y 94 m05] #3409   DEATH     Fulk of Alofell (guard) dies aged 76 at Bramunstead
+[y 94 m07] #3411   DEATH     Ragna of Coremere (guard) dies aged 86 at Alorholt
+[y 94 m09] #3413   DEATH     Ansel of Dunilven (guard) dies aged 76 at Draegard
+[y 94 m10] #3415   DEATH     Yvain of Seloias (noble) dies aged 77 at Pellunbrook
+[y 94 m10] #3417   DEATH     Njal of Osilwick (priest) dies aged 79 at Evarmar
+[y 94 m11] #3419   DEATH     Sigurd of Galilias (guard) dies aged 70 at Moraeric
+[y 94 m11] #3421   FIRE      fire breaks out in Bramunstead
+[y 94 m11] #3422   BUCKETS   the folk of Bramunstead form bucket chains from the wells
+[y 94 m11] #3423   FIRE OUT  the fire in Bramunstead is out: 3% burned, 7 homes lost
+[y 94 m11] #3424   REBUILT   Bramunstead rises again from the ashes
+[y 94 m11] #3425   DEATH     Leofric of Morenric (noble) dies aged 67 at Alunmar
+[y 94 m12] #3427   DEATH     Cedric of Osunthas (scholar) dies aged 79 at Gwynestead
+[y 94 m12] #3429   DEATH     Yvain of Elaemar (guard) dies aged 72 at Zanaefell
+[y 94 m12] #3431   DEATH     Katla of Coriamere (noble) dies aged 73 at Elorthas
+[y 95 m01] #3433   DEATH     Cedric of Halaestead (merchant) dies aged 67 at Selendor
+[y 95 m01] #3435   DEATH     Ulf of Morilwyn (merchant) dies aged 75 at Pelluric
+[y 95 m01] #3437   DEATH     Leofric of Wilaemar (merchant) dies aged 55 at Zanenric
+[y 95 m02] #3439   DEATH     Jory of Corilholt (guard) dies aged 81 at Zanenric
+[y 95 m04] #3441   ORE       a rich lode is struck at Toraeven
+[y 95 m04] #3442   DEATH     Ulf of Fenorfell (scholar) dies aged 72 at Alunmar
+[y 95 m05] #3444   DEATH     Ivo of Morimere (scholar) dies aged 76 at Osemar
+[y 95 m05] #3446   DEATH     Leofric of Bramemund (noble) dies aged 65 at Pellordor
+[y 95 m05] #3448   DEATH     Leofric of Rosuric (priest) dies aged 80 at Lorabrook
+[y 95 m05] #3450   DEATH     Aldric of Selarmar (artisan) dies aged 72 at Zanenric
+[y 95 m08] #3452   DEATH     Njal of Yriford (noble) dies aged 58 at Bramunstead
+[y 95 m09] #3454   DEATH     Leofric of Lororic (scholar) dies aged 64 at Halilmere
+[y 95 m10] #3456   DEATH     Yvain of Wileholt (artisan) dies aged 71 at Eviric
+[y 95 m11] #3458   DEATH     Ansel of Variford (merchant) dies aged 68 at Elorthas
+[y 95 m12] #3460   DEATH     Dagna of Zanodor (noble) dies aged 65 at Bramunstead
+[y 95 m12] #3462   DEATH     Leofric of Alomar (priest) dies aged 72 at Toraeven
+[y 96 m01] #3464   DEATH     Juta of Ithilholt (merchant) dies aged 64 at Elorthas
+[y 96 m02] #3466   DEATH     Bertha of Gwynarholt (artisan) dies aged 66 at Selendor
+[y 96 m03] #3468   DEATH     Gisla of Bramiador (guard) dies aged 57 at Zanaefell
+[y 96 m03] #3470   FIRE      fire breaks out in Wilaven
+[y 96 m03] #3471   BUCKETS   the folk of Wilaven form bucket chains from the wells
+[y 96 m03] #3472   FIRE OUT  the fire in Wilaven is out: 2% burned, 3 homes lost
+[y 96 m03] #3473   REBUILT   Wilaven rises again from the ashes
+[y 96 m03] #3474   DEATH     Juta of Varimund (artisan) dies aged 65 at Caelarmar
+[y 96 m03] #3476   DEATH     Edda of Ulimere (artisan) dies aged 75 at Zanaefell
+[y 96 m06] #3478   DEATH     Jory of Rosilven (priest) dies aged 68 at Alorholt
+[y 96 m08] #3480   DEATH     Ulf of Loreholt (noble) dies aged 61 at Pellordor
+[y 96 m08] #3482   DEATH     Bertha of Wilegard (merchant) dies aged 88 at Pellordor
+[y 96 m08] #3484   DEATH     Gisla of Noroias (artisan) dies aged 86 at Elorthas
+[y 96 m09] #3486   DEATH     Hilde of Lorigard (merchant) dies aged 73 at Alorholt
+[y 96 m12] #3490   DEATH     Sigurd of Dunilholt (artisan) dies aged 70 at Alaias
+[y 96 m12] #3492   DEATH     Leofric of Ulemere (merchant) dies aged 71 at Yrorwick
+[y 96 m12] #3494   DEATH     Sigurd of Zanaeric (scholar) dies aged 63 at Elorthas
+[y 96 m12] #3496   DEATH     Ragna of Gwynowyn (merchant) dies aged 56 at Elorthas
+[y 97 m01] #3498   DEATH     Fulk of Ashunmar (guard) dies aged 59 at Draarwyn
+[y 97 m02] #3500   DEATH     Hamon of Lorarmere (merchant) dies aged 76 at Ashothas
+[y 97 m02] #3502   DEATH     Maud of Ithimar (noble) dies aged 58 at Elorthas
+[y 97 m04] #3504   REBUILT   Wiloven rises again from the ashes
+[y 97 m05] #3505   FIRE      fire breaks out in Alorholt
+[y 97 m05] #3506   BUCKETS   the folk of Alorholt form bucket chains from the wells
+[y 97 m05] #3507   FIRE OUT  the fire in Alorholt is out: 1% burned, 9 homes lost
+[y 97 m05] #3508   REBUILT   Alorholt rises again from the ashes
+[y 97 m06] #3509   DEATH     Maud of Osestead (guard) dies aged 76 at Caelenmere
+[y 97 m06] #3511   DEATH     Yvain of Morunstead (noble) dies aged 78 at Halarven
+[y 97 m07] #3513   DEATH     Hilde of Caeliawyn (scholar) dies aged 61 at Pellordor
+[y 97 m08] #3515   DEATH     Sigurd of Ulenfell (scholar) dies aged 55 at Osemar
+[y 97 m10] #3517   DEATH     Jory of Caeliford (merchant) dies aged 67 at Halilmere
+[y 97 m12] #3520   DEATH     Ulf of Gwynunstead (merchant) dies aged 61 at Pellunbrook
+[y 98 m01] #3522   DEATH     Ulf of Osefell (scholar) dies aged 72 at Halilmere
+[y 98 m02] #3524   DEATH     Odo of Bramaeias (merchant) dies aged 63 at Draarwyn
+[y 98 m02] #3526   DEATH     Emeric of Lorilwick (merchant) dies aged 85 at Caelarmar
+[y 98 m03] #3528   DEATH     Gisla of Keloven (priest) dies aged 73 at Torilwick
+[y 98 m04] #3530   DEATH     Maud of Selorias (guard) dies aged 71 at Norormere
+[y 98 m05] #3532   DEATH     Isolde of Duniagard (artisan) dies aged 72 at Ithamar
+[y 98 m05] #3534   DEATH     Delia of Varenmere (priest) dies aged 66 at Alorholt
+[y 98 m05] #3536   DEATH     Godric of Kelarwick (scholar) dies aged 78 at Moraeric
+[y 98 m06] #3538   DROUGHT   the fields of Halamere wither
+[y 98 m06] #3539   DEATH     Wynn of Queneven (guard) dies aged 77 at Caelarmar
+[y 98 m07] #3541   FAMINE    hunger in Eliathas (after the drought/plague)
+[y 98 m08] #3542   DEATH     Corwin of Gwynefell (noble) dies aged 65 at Moraeric
+[y 98 m09] #3544   FIRE      fire breaks out in Draegard
+[y 98 m09] #3545   BUCKETS   the folk of Draegard form bucket chains from the wells
+[y 98 m09] #3546   FIRE OUT  the fire in Draegard is out: 7% burned, 6 homes lost
+[y 98 m10] #3547   DEATH     Ulf of Caelarias (scholar) dies aged 77 at Ashothas
+[y 98 m11] #3549   DEATH     Petra of Pellarholt (artisan) dies aged 78 at Draenven
+[y 98 m12] #3552   DEATH     Petra of Rosorric (artisan) dies aged 69 at Elorthas
+[y 99 m02] #3554   DEATH     Juta of Yrunstead (noble) dies aged 57 at Elorthas
+[y 99 m03] #3556   DEATH     Sigurd of Lorunmund (artisan) dies aged 58 at Caelarmar
+[y 99 m03] #3558   DEATH     Isolde of Yragard (priest) dies aged 73 at Alormar
+[y 99 m03] #3560   DEATH     Gisla of Ithunmar (artisan) dies aged 76 at Eviric
+[y 99 m04] #3562   FIRE      fire breaks out in Evarmar
+[y 99 m04] #3563   BUCKETS   the folk of Evarmar form bucket chains from the wells
+[y 99 m04] #3564   FIRE OUT  the fire in Evarmar is out: 3% burned, 4 homes lost
+[y 99 m04] #3565   REBUILT   Evarmar rises again from the ashes
+[y 99 m04] #3566   REBUILT   Draegard rises again from the ashes
+[y 99 m04] #3567   DEATH     Leofric of Pellaholt (merchant) dies aged 62 at Norormere
+[y 99 m07] #3569   DEATH     Hilde of Dununthas (noble) dies aged 56 at Moraeric
+[y 99 m08] #3571   DEATH     Dagna of Halamund (scholar) dies aged 73 at Gwynestead
+[y 99 m10] #3573   DEATH     Ansel of Morubrook (merchant) dies aged 58 at Alorholt
+[y 99 m10] #3575   DEATH     Fulk of Alomar (scholar) dies aged 62 at Halilmere
+[y 99 m10] #3577   DEATH     Brana of Belufell (scholar) dies aged 67 at Yrorwick
+[y 99 m10] #3579   DEATH     Wynn of Torenmere (ruler) dies aged 69 at Alaias
+[y 99 m10] #3580   CROWN     Sigurd of Rosoholt succeeds Wynn of Torenmere in the Duchy of Ithiven (elected)
+[y 99 m10] #3581   DEATH     Hilde of Belilthas (noble) dies aged 74 at Wilaven
+[y 99 m10] #3583   DEATH     Edda of Halumund (noble) dies aged 69 at Pellordor
+[y 99 m12] #3585   DROUGHT   the fields of Zanemere wither
+[y 99 m12] #3587   DEATH     Ansel of Zanofell (artisan) dies aged 82 at Eliathas

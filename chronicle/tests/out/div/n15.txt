@@ -1,0 +1,658 @@
+chronicle_cli preset=old_empire seed=15 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=283 households=3555 population=15939 caravans=34 map=250x250
+[y  0 m01] #11     MARRIAGE  Isolde of Yrarstead weds Godric of Wilaeias at Corenthas
+[y  0 m01] #12     MARRIAGE  Katla of Osiaric weds Juta of Selaeias at Moriaven
+[y  0 m01] #13     MARRIAGE  Hamon of Beloholt weds Emeric of Yruven at Alorven
+[y  0 m05] #20     MARRIAGE  Njal of Bramastead weds Ansel of Gwynodor at Alorven
+[y  0 m07] #21     ORE       a rich lode is struck at Evamere
+[y  1 m01] #28     NUDGE     Godric of Wilaeias: bold +0
+[y  1 m03] #33     REBUILT   Zanibrook rises again from the ashes
+[y  1 m07] #36     MARRIAGE  Dagna of Lorarthas weds Thora of Duniaholt at Moriaven
+[y  1 m09] #37     WAR       the Empire of Fenibrook declares war on the Kingdom of Gwynaeford
+[y  1 m09] #38     DROUGHT   the fields of Galenias wither
+[y  1 m09] #40     FAMINE    hunger in Wililgard (after the drought/plague)
+[y  1 m10] #42     RAID      a caravan of Alorven is plundered by the Empire of Fenibrook
+[y  2 m01] #51     REBUILT   Uliastead rises again from the ashes
+[y  2 m01] #52     CAPTURE   the Empire of Fenibrook takes Alorven (pop 1102) from the Kingdom of Gwynaeford
+[y  2 m01] #54     COURT     the Kingdom of Gwynaeford moves its court to Evarias
+[y  2 m02] #57     CAPTURE   the Empire of Fenibrook takes Rosiwyn (pop 79) from the Kingdom of Gwynaeford
+[y  2 m02] #60     CAPTURE   the Empire of Fenibrook takes Evarias (pop 100) from the Kingdom of Gwynaeford
+[y  2 m02] #61     FALL      the Kingdom of Gwynaeford is no more (taken by the Empire of Fenibrook)
+[y  2 m08] #64     PLAGUE    pestilence in the province of Dunarmund
+[y  3 m12] #97     PLAGUE    pestilence in the province of Moraefell
+[y  4 m02] #107    FIRE OUT  the fire in Rosuric is out: 6% burned, 20 homes lost
+[y  4 m03] #108    REBUILT   Rosuric rises again from the ashes
+[y  4 m05] #109    WAR       the Empire of Fenibrook declares war on the Kingdom of Morilbrook
+[y  4 m05] #114    REBUILT   Yrarthas rises again from the ashes
+[y  4 m06] #118    CAPTURE   the Empire of Fenibrook takes Uliastead (pop 367) from the Kingdom of Morilbrook
+[y  4 m06] #121    CAPTURE   the Empire of Fenibrook takes Moriaven (pop 379) from the Kingdom of Morilbrook
+[y  4 m06] #123    COURT     the Kingdom of Morilbrook moves its court to Ithormere
+[y  4 m07] #126    CAPTURE   the Empire of Fenibrook takes Ithormere (pop 67) from the Kingdom of Morilbrook
+[y  4 m07] #127    FALL      the Kingdom of Morilbrook is no more (taken by the Empire of Fenibrook)
+[y  6 m01] #148    FIRE OUT  the fire in Kelaeford is out: 1% burned, 7 homes lost
+[y  6 m01] #149    REBUILT   Kelaeford rises again from the ashes
+[y  9 m09] #217    REBUILT   Caelaeias rises again from the ashes
+[y  9 m11] #218    PLAGUE    pestilence in the province of Moraefell
+[y 12 m05] #255    PLAGUE    pestilence in the province of Ashunmund
+[y 12 m12] #270    FIRE OUT  the fire in Corenthas is out: 2% burned, 16 homes lost
+[y 12 m12] #271    REBUILT   Corenthas rises again from the ashes
+[y 13 m03] #283    ORE       a rich lode is struck at Dunamund
+[y 14 m06] #300    REBUILT   Morarric rises again from the ashes
+[y 14 m08] #301    PLAGUE    pestilence in the province of Keluford
+[y 14 m08] #304    REBUILT   Coriven rises again from the ashes
+[y 15 m01] #315    ORE       a rich lode is struck at Bramorfell
+[y 15 m07] #327    REBUILT   Dunamund rises again from the ashes
+[y 16 m05] #361    FIRE OUT  the fire in Zanibrook is out: 8% burned, 11 homes lost
+[y 16 m05] #364    REBUILT   Zanibrook rises again from the ashes
+[y 19 m05] #437    FIRE OUT  the fire in Galimar is out: 10% burned, 17 homes lost
+[y 19 m05] #440    REBUILT   Galimar rises again from the ashes
+[y 19 m07] #443    DROUGHT   the fields of Dunarmund wither
+[y 20 m01] #462    DROUGHT   the fields of Lorudor wither
+[y 21 m04] #495    DROUGHT   the fields of Moraefell wither
+[y 21 m06] #500    FAMINE    hunger in Noriric (after the drought/plague)
+[y 21 m06] #508    FIRE OUT  the fire in Zanibrook is out: 6% burned, 8 homes lost
+[y 21 m07] #509    REBUILT   Zanibrook rises again from the ashes
+[y 21 m09] #520    REBUILT   Yruwyn rises again from the ashes
+[y 22 m08] #561    REBUILT   Alorven rises again from the ashes
+[y 22 m12] #580    REBUILT   Ithilwick rises again from the ashes
+[y 23 m08] #600    FIRE OUT  the fire in Belilmund is out: 7% burned, 12 homes lost
+[y 23 m08] #601    REBUILT   Belilmund rises again from the ashes
+[y 24 m09] #619    REBUILT   Alorven rises again from the ashes
+[y 24 m10] #622    DEATH     Godric of Wilaeias (ruler) dies aged 71 at Corenthas
+[y 24 m10] #623    CROWN     Ansel of Quenebrook succeeds Godric of Wilaeias in the Empire of Fenibrook
+[y 24 m11] #626    MARRIAGE  Ulf of Loriaias weds Ansel of Quenebrook at Corenthas
+[y 24 m12] #630    FIRE OUT  the fire in Corordor is out: 12% burned, 17 homes lost
+[y 25 m01] #633    PLAGUE    pestilence in the province of Moraefell
+[y 25 m01] #638    REBUILT   Corordor rises again from the ashes
+[y 25 m05] #650    REBUILT   Evarias rises again from the ashes
+[y 27 m05] #728    REBUILT   Yruwyn rises again from the ashes
+[y 28 m04] #762    FIRE OUT  the fire in Rosuric is out: 10% burned, 56 homes lost
+[y 28 m04] #763    REBUILT   Rosuric rises again from the ashes
+[y 28 m06] #771    REBUILT   Ithilwick rises again from the ashes
+[y 29 m05] #793    REBUILT   Dunamund rises again from the ashes
+[y 29 m08] #796    DROUGHT   the fields of Belamar wither
+[y 29 m09] #799    FAMINE    hunger in Corenthas (after the drought/plague)
+[y 29 m09] #800    FAMINE    hunger in Galimar (after the drought/plague)
+[y 30 m05] #822    REBUILT   Evarias rises again from the ashes
+[y 30 m08] #831    FAMINE    hunger in Lorarwyn
+[y 30 m11] #834    DROUGHT   the fields of Gwynilmar wither
+[y 30 m12] #842    REBUILT   Noriric rises again from the ashes
+[y 31 m04] #853    DROUGHT   the fields of Lorudor wither
+[y 31 m09] #870    ORE       a rich lode is struck at Ashundor
+[y 34 m04] #971    PLAGUE    pestilence in the province of Galenias
+[y 35 m01] #1019   REBUILT   Wililgard rises again from the ashes
+[y 35 m08] #1056   PLAGUE    pestilence in the province of Dunarmund
+[y 36 m09] #1092   DROUGHT   the fields of Ashunmund wither
+[y 36 m10] #1096   FIRE OUT  the fire in Kelaeford is out: 11% burned, 77 homes lost
+[y 36 m11] #1101   REBUILT   Kelaeford rises again from the ashes
+[y 38 m12] #1183   REBUILT   Galimar rises again from the ashes
+[y 39 m03] #1190   FIRE OUT  the fire in Kelaeford is out: 4% burned, 28 homes lost
+[y 39 m03] #1191   REBUILT   Kelaeford rises again from the ashes
+[y 40 m06] #1227   FIRE OUT  the fire in Corarthas is out: 13% burned, 24 homes lost
+[y 40 m06] #1230   REBUILT   Corarthas rises again from the ashes
+[y 40 m09] #1241   DROUGHT   the fields of Lorudor wither
+[y 40 m10] #1248   FIRE OUT  the fire in Coriven is out: 4% burned, 24 homes lost
+[y 40 m12] #1260   FIRE OUT  the fire in Rosuric is out: 3% burned, 21 homes lost
+[y 41 m01] #1261   REBUILT   Rosuric rises again from the ashes
+[y 41 m12] #1288   FIRE OUT  the fire in Rosaemar is out: 15% burned, 30 homes lost
+[y 44 m01] #1365   REBUILT   Corarthas rises again from the ashes
+[y 44 m08] #1388   PLAGUE    pestilence in the province of Rosaeven
+[y 44 m09] #1396   REBUILT   Zanibrook rises again from the ashes
+[y 44 m09] #1400   REBUILT   Rosaemar rises again from the ashes
+[y 44 m09] #1401   REBUILT   Corarthas rises again from the ashes
+[y 45 m03] #1420   FIRE OUT  the fire in Corarthas is out: 9% burned, 18 homes lost
+[y 45 m03] #1421   REBUILT   Corarthas rises again from the ashes
+[y 45 m07] #1443   REBUILT   Selaholt rises again from the ashes
+[y 45 m12] #1452   DROUGHT   the fields of Ashunmund wither
+[y 46 m10] #1482   DROUGHT   the fields of Dunarmund wither
+[y 47 m05] #1510   PLAGUE    pestilence in the province of Lorudor
+[y 47 m05] #1511   PLAGUE    pestilence in the province of Rosaeven
+[y 47 m06] #1516   DEATH     Ansel of Quenebrook (ruler) dies aged 56 at Corenthas
+[y 47 m06] #1517   CROWN     Hilde of Elenias succeeds Ansel of Quenebrook in the Empire of Fenibrook
+[y 48 m01] #1543   REBUILT   Moriaven rises again from the ashes
+[y 48 m02] #1550   MARRIAGE  Petra of Rosomund weds Hilde of Elenias at Corenthas
+[y 51 m02] #1673   REBUILT   Moriaven rises again from the ashes
+[y 51 m10] #1688   DROUGHT   the fields of Rosaeven wither
+[y 53 m03] #1754   DROUGHT   the fields of Ashilias wither
+[y 53 m03] #1758   REBUILT   Galimar rises again from the ashes
+[y 53 m04] #1761   FAMINE    hunger in Lorarwyn (after the drought/plague)
+[y 53 m05] #1762   FAMINE    hunger in Rosuric (after the drought/plague)
+[y 53 m06] #1766   FIRE OUT  the fire in Rosuric is out: 16% burned, 121 homes lost
+[y 53 m07] #1773   REBUILT   Rosuric rises again from the ashes
+[y 53 m09] #1782   DROUGHT   the fields of Belamar wither
+[y 53 m10] #1789   FIRE OUT  the fire in Kelaeford is out: 2% burned, 18 homes lost
+[y 53 m10] #1790   REBUILT   Kelaeford rises again from the ashes
+[y 53 m10] #1791   FAMINE    hunger in Galimar (after the drought/plague)
+[y 53 m11] #1794   FAMINE    hunger in Corenthas (after the drought/plague)
+[y 53 m11] #1797   MARRIAGE  Corwin of Gwynethas weds Hilde of Elenias at Corenthas
+[y 54 m01] #1800   FAMINE    hunger in Corarthas (after the drought/plague)
+[y 54 m01] #1807   FIRE OUT  the fire in Yruwyn is out: 9% burned, 11 homes lost
+[y 54 m02] #1808   REBUILT   Yruwyn rises again from the ashes
+[y 54 m05] #1814   PLAGUE    pestilence in the province of Ashilias
+[y 54 m12] #1840   ORE       a rich lode is struck at Alegard
+[y 56 m02] #1893   PLAGUE    pestilence in the province of Galenias
+[y 57 m07] #1966   REBUILT   Wililgard rises again from the ashes
+[y 58 m01] #2003   FIRE OUT  the fire in Kelaeford is out: 6% burned, 50 homes lost
+[y 58 m02] #2006   REBUILT   Kelaeford rises again from the ashes
+[y 58 m10] #2033   DROUGHT   the fields of Lorudor wither
+[y 59 m09] #2056   REBUILT   Coriven rises again from the ashes
+[y 59 m12] #2063   DROUGHT   the fields of Quenilmar wither
+[y 61 m02] #2111   ORE       a rich lode is struck at Lorarwyn
+[y 61 m05] #2118   PLOT      the Empire of Fenibrook uncovers the conspiracy of Thora of Bramormar
+[y 61 m05] #2119   EXILE     Thora of Bramormar is exiled
+[y 61 m08] #2129   FIRE OUT  the fire in Galimar is out: 25% burned, 53 homes lost
+[y 61 m09] #2131   REBUILT   Galimar rises again from the ashes
+[y 61 m09] #2136   REBUILT   Evarias rises again from the ashes
+[y 62 m08] #2170   MUTINY    Corwin of Itharthas rises against the Empire of Fenibrook: 17 settlements break away as the Principality of Kelibrook
+[y 62 m08] #2171   RECOGNISE the Empire of Fenibrook accepts the independence of the Principality of Kelibrook
+[y 64 m10] #2244   REBUILT   Corordor rises again from the ashes
+[y 65 m03] #2249   FIRE OUT  the fire in Caelaeias is out: 5% burned, 15 homes lost
+[y 65 m04] #2257   REBUILT   Uliastead rises again from the ashes
+[y 65 m06] #2260   DROUGHT   the fields of Ashilias wither
+[y 65 m06] #2261   REBUILT   Rosaemar rises again from the ashes
+[y 65 m08] #2268   FAMINE    hunger in Rosuric (after the drought/plague)
+[y 65 m08] #2272   FIRE OUT  the fire in Rosuric is out: 12% burned, 91 homes lost
+[y 65 m08] #2279   REBUILT   Rosuric rises again from the ashes
+[y 65 m11] #2284   REBUILT   Rosiwyn rises again from the ashes
+[y 66 m02] #2298   FIRE OUT  the fire in Wililgard is out: 4% burned, 14 homes lost
+[y 66 m07] #2312   REBUILT   Corordor rises again from the ashes
+[y 66 m09] #2317   REBUILT   Caelaeias rises again from the ashes
+[y 66 m12] #2333   REBUILT   Dunomar rises again from the ashes
+[y 67 m01] #2337   REBUILT   Yruwyn rises again from the ashes
+[y 67 m07] #2350   ORE       a rich lode is struck at Rosorric
+[y 67 m07] #2358   REBUILT   Ashundor rises again from the ashes
+[y 67 m10] #2374   FIRE OUT  the fire in Evamere is out: 10% burned, 24 homes lost
+[y 67 m10] #2375   REBUILT   Evamere rises again from the ashes
+[y 67 m10] #2378   FIRE OUT  the fire in Coriven is out: 5% burned, 36 homes lost
+[y 67 m12] #2387   DEATH     Corwin of Itharthas (ruler) dies aged 73 at Noriric
+[y 67 m12] #2388   CROWN     Jory of Ulomund succeeds Corwin of Itharthas in the Principality of Kelibrook
+[y 68 m01] #2389   WAR       the Empire of Fenibrook declares war on the Principality of Kelibrook
+[y 68 m02] #2395   RAID      a caravan of Rosuric is plundered by the Principality of Kelibrook
+[y 68 m02] #2396   RAID      a caravan of Alorven is plundered by the Principality of Kelibrook
+[y 68 m02] #2397   RAID      a caravan of Alorven is plundered by the Principality of Kelibrook
+[y 68 m02] #2398   RAID      a caravan of Rosuric is plundered by the Principality of Kelibrook
+[y 68 m02] #2399   RAID      a caravan of Alorven is plundered by the Principality of Kelibrook
+[y 68 m02] #2400   CAPTURE   the Empire of Fenibrook takes Evamere (pop 659) from the Principality of Kelibrook
+[y 68 m02] #2402   SACK      the Empire of Fenibrook puts Evamere to the torch
+[y 68 m02] #2403   FIRE      fire breaks out in Evamere
+[y 68 m02] #2406   FIRE OUT  the fire in Evamere is out: 16% burned, 38 homes lost
+[y 68 m02] #2407   REBUILT   Evamere rises again from the ashes
+[y 68 m02] #2408   CAPTURE   the Empire of Fenibrook takes Bramorfell (pop 124) from the Principality of Kelibrook
+[y 68 m03] #2409   CAPTURE   the Principality of Kelibrook takes Belaven (pop 377) from the Empire of Fenibrook
+[y 68 m03] #2411   SACK      the Principality of Kelibrook puts Belaven to the torch
+[y 68 m03] #2412   FIRE      fire breaks out in Belaven
+[y 68 m03] #2417   FIRE OUT  the fire in Belaven is out: 18% burned, 23 homes lost
+[y 68 m03] #2420   CAPTURE   the Empire of Fenibrook takes Selaholt (pop 430) from the Principality of Kelibrook
+[y 68 m03] #2421   SACK      the Empire of Fenibrook puts Selaholt to the torch
+[y 68 m03] #2422   FIRE      fire breaks out in Selaholt
+[y 68 m03] #2425   FIRE OUT  the fire in Selaholt is out: 20% burned, 26 homes lost
+[y 68 m03] #2426   REBUILT   Belaven rises again from the ashes
+[y 68 m04] #2431   REBUILT   Selaholt rises again from the ashes
+[y 68 m04] #2432   CAPTURE   the Empire of Fenibrook takes Gwynenford (pop 288) from the Principality of Kelibrook
+[y 68 m04] #2434   CAPTURE   the Principality of Kelibrook takes Rosorric (pop 480) from the Empire of Fenibrook
+[y 68 m04] #2435   RAID      a caravan of Gwynenford is plundered by the Principality of Kelibrook
+[y 68 m04] #2436   RAID      a caravan of Corarthas is plundered by the Principality of Kelibrook
+[y 68 m04] #2437   CAPTURE   the Empire of Fenibrook takes Fenifell (pop 116) from the Principality of Kelibrook
+[y 68 m05] #2442   CAPTURE   the Empire of Fenibrook takes Yrefell (pop 156) from the Principality of Kelibrook
+[y 68 m05] #2443   FAMINE    hunger in Lorarwyn
+[y 68 m06] #2446   CAPTURE   the Empire of Fenibrook takes Morarric (pop 273) from the Principality of Kelibrook
+[y 68 m06] #2447   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (81 fall)
+[y 68 m07] #2448   CAPTURE   the Empire of Fenibrook takes Rosorric (pop 480) from the Principality of Kelibrook
+[y 68 m07] #2449   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (51 fall)
+[y 68 m08] #2456   BATTLE    the Principality of Kelibrook defeats the Empire of Fenibrook (69 fall)
+[y 68 m08] #2457   BATTLE    the Principality of Kelibrook defeats the Empire of Fenibrook (43 fall)
+[y 68 m08] #2459   RAID      a caravan of Evamere is plundered by the Principality of Kelibrook
+[y 68 m08] #2460   RAID      a caravan of Galimar is plundered by the Principality of Kelibrook
+[y 68 m08] #2461   RAID      a caravan of Corenthas is plundered by the Principality of Kelibrook
+[y 68 m08] #2462   RAID      a caravan of Yruwyn is plundered by the Principality of Kelibrook
+[y 68 m08] #2463   RAID      a caravan of Alorven is plundered by the Principality of Kelibrook
+[y 68 m08] #2464   RAID      a caravan of Yrefell is plundered by the Principality of Kelibrook
+[y 68 m09] #2470   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (96 fall)
+[y 68 m09] #2471   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (70 fall)
+[y 68 m09] #2473   RAID      a caravan of Ithilwick is plundered by the Empire of Fenibrook
+[y 68 m09] #2474   CAPTURE   the Empire of Fenibrook takes Alegard (pop 162) from the Principality of Kelibrook
+[y 68 m09] #2475   SACK      the Empire of Fenibrook puts Alegard to the torch
+[y 68 m09] #2476   FIRE      fire breaks out in Alegard
+[y 68 m09] #2479   FIRE OUT  the fire in Alegard is out: 28% burned, 16 homes lost
+[y 68 m10] #2481   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (87 fall)
+[y 68 m10] #2482   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (60 fall)
+[y 68 m10] #2484   REBUILT   Alegard rises again from the ashes
+[y 68 m10] #2485   CAPTURE   the Empire of Fenibrook takes Belilmund (pop 880) from the Principality of Kelibrook
+[y 68 m11] #2487   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (65 fall)
+[y 68 m11] #2488   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (43 fall)
+[y 68 m11] #2492   CAPTURE   the Empire of Fenibrook takes Dunomar (pop 94) from the Principality of Kelibrook
+[y 68 m12] #2496   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (56 fall)
+[y 68 m12] #2497   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (36 fall)
+[y 69 m01] #2502   BATTLE    the Principality of Kelibrook defeats the Empire of Fenibrook (49 fall)
+[y 69 m01] #2503   BATTLE    the Principality of Kelibrook defeats the Empire of Fenibrook (31 fall)
+[y 69 m01] #2505   RAID      a caravan of Yrarthas is plundered by the Principality of Kelibrook
+[y 69 m01] #2509   RAID      a caravan of Morarric is plundered by the Principality of Kelibrook
+[y 69 m01] #2510   RAID      a caravan of Caelaeias is plundered by the Principality of Kelibrook
+[y 69 m01] #2511   RAID      a caravan of Yruwyn is plundered by the Principality of Kelibrook
+[y 69 m01] #2512   RAID      a caravan of Corenthas is plundered by the Principality of Kelibrook
+[y 69 m01] #2513   RAID      a caravan of Caelaeias is plundered by the Principality of Kelibrook
+[y 69 m01] #2514   RAID      a caravan of Rosuric is plundered by the Principality of Kelibrook
+[y 69 m01] #2515   RAID      a caravan of Alorven is plundered by the Principality of Kelibrook
+[y 69 m02] #2521   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (91 fall)
+[y 69 m02] #2523   RAID      a caravan of Uliastead is plundered by the Empire of Fenibrook
+[y 69 m02] #2526   RAID      a caravan of Belaven is plundered by the Empire of Fenibrook
+[y 69 m02] #2531   CAPTURE   the Empire of Fenibrook takes Uliastead (pop 624) from the Principality of Kelibrook
+[y 69 m03] #2537   RAID      a caravan of Caelaeias is plundered by the Principality of Kelibrook
+[y 69 m03] #2538   RAID      a caravan of Yrarthas is plundered by the Principality of Kelibrook
+[y 69 m03] #2539   RAID      a caravan of Corenthas is plundered by the Principality of Kelibrook
+[y 69 m03] #2540   RAID      a caravan of Corenthas is plundered by the Principality of Kelibrook
+[y 69 m03] #2541   RAID      a caravan of Rosuric is plundered by the Principality of Kelibrook
+[y 69 m03] #2542   CAPTURE   the Empire of Fenibrook takes Moriaven (pop 535) from the Principality of Kelibrook
+[y 69 m03] #2549   CAPTURE   the Empire of Fenibrook takes Ithormere (pop 80) from the Principality of Kelibrook
+[y 69 m03] #2550   REBUILT   Morarric rises again from the ashes
+[y 69 m03] #2551   CAPTURE   the Principality of Kelibrook takes Dunomar (pop 94) from the Empire of Fenibrook
+[y 69 m04] #2552   PEACE     the Empire of Fenibrook and the Principality of Kelibrook make peace
+[y 69 m09] #2562   REBUILT   Wililgard rises again from the ashes
+[y 70 m02] #2572   DROUGHT   the fields of Quenistead wither
+[y 70 m04] #2583   FIRE OUT  the fire in Alorven is out: 2% burned, 15 homes lost
+[y 70 m05] #2587   MUTINY    Ragna of Loriaias rises against the Empire of Fenibrook: 14 settlements break away as the Free League of Bramawick
+[y 70 m05] #2588   WAR       the Empire of Fenibrook declares war on the Free League of Bramawick
+[y 70 m06] #2591   PEACE     the Empire of Fenibrook and the Free League of Bramawick make peace
+[y 70 m06] #2593   FAMINE    hunger in Belilmund (after the drought/plague)
+[y 70 m09] #2602   WAR       the Empire of Fenibrook declares war on the Principality of Kelibrook
+[y 70 m10] #2609   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (64 fall)
+[y 70 m10] #2613   RAID      a caravan of Noriric is plundered by the Empire of Fenibrook
+[y 70 m10] #2617   CAPTURE   the Empire of Fenibrook takes Dunomar (pop 134) from the Principality of Kelibrook
+[y 70 m10] #2618   CAPTURE   the Empire of Fenibrook takes Ithilwick (pop 159) from the Principality of Kelibrook
+[y 70 m10] #2619   SACK      the Empire of Fenibrook puts Ithilwick to the torch
+[y 70 m10] #2620   FIRE      fire breaks out in Ithilwick
+[y 70 m10] #2623   FIRE OUT  the fire in Ithilwick is out: 15% burned, 9 homes lost
+[y 70 m11] #2627   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (50 fall)
+[y 70 m11] #2628   FALLEN    Jory of Ulomund (ruler) falls leading the host of the Principality of Kelibrook
+[y 70 m11] #2630   CROWN     Ansel of Coreven succeeds Jory of Ulomund in the Principality of Kelibrook
+[y 70 m11] #2633   REBUILT   Ithilwick rises again from the ashes
+[y 70 m12] #2636   PEACE     the Empire of Fenibrook and the Principality of Kelibrook make peace
+[y 72 m09] #2713   FIRE OUT  the fire in Corenthas is out: 4% burned, 32 homes lost
+[y 72 m09] #2714   REBUILT   Corenthas rises again from the ashes
+[y 72 m11] #2727   FIRE OUT  the fire in Coriven is out: 3% burned, 20 homes lost
+[y 72 m11] #2728   REBUILT   Alorven rises again from the ashes
+[y 72 m11] #2731   FIRE OUT  the fire in Kelaeford is out: 2% burned, 19 homes lost
+[y 72 m11] #2734   REBUILT   Kelaeford rises again from the ashes
+[y 73 m06] #2751   PLAGUE    pestilence in the province of Dunarmund
+[y 73 m10] #2773   FIRE OUT  the fire in Evarias is out: 12% burned, 7 homes lost
+[y 73 m10] #2774   REBUILT   Evarias rises again from the ashes
+[y 74 m06] #2797   WAR       the Free League of Bramawick declares war on the Empire of Fenibrook
+[y 74 m07] #2804   RAID      a caravan of Wililgard is plundered by the Empire of Fenibrook
+[y 74 m07] #2805   RAID      a caravan of Gwynenford is plundered by the Free League of Bramawick
+[y 74 m07] #2806   RAID      a caravan of Uliastead is plundered by the Empire of Fenibrook
+[y 74 m07] #2807   RAID      a caravan of Alegard is plundered by the Free League of Bramawick
+[y 74 m07] #2808   RAID      a caravan of Ashundor is plundered by the Empire of Fenibrook
+[y 74 m07] #2811   CAPTURE   the Free League of Bramawick takes Corarthas (pop 694) from the Empire of Fenibrook
+[y 74 m07] #2812   CAPTURE   the Empire of Fenibrook takes Lorarwyn (pop 603) from the Free League of Bramawick
+[y 74 m08] #2819   CAPTURE   the Free League of Bramawick takes Galimar (pop 618) from the Empire of Fenibrook
+[y 74 m08] #2820   SACK      the Free League of Bramawick puts Galimar to the torch
+[y 74 m08] #2821   FIRE      fire breaks out in Galimar
+[y 74 m08] #2824   FIRE OUT  the fire in Galimar is out: 16% burned, 30 homes lost
+[y 74 m09] #2825   REBUILT   Galimar rises again from the ashes
+[y 74 m09] #2826   CAPTURE   the Free League of Bramawick takes Yruwyn (pop 332) from the Empire of Fenibrook
+[y 74 m09] #2831   FAMINE    hunger in Rosuric
+[y 74 m10] #2832   CAPTURE   the Free League of Bramawick takes Alegard (pop 153) from the Empire of Fenibrook
+[y 74 m10] #2833   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (111 fall)
+[y 74 m11] #2842   CAPTURE   the Free League of Bramawick takes Selaholt (pop 434) from the Empire of Fenibrook
+[y 74 m11] #2843   SACK      the Free League of Bramawick puts Selaholt to the torch
+[y 74 m11] #2844   FIRE      fire breaks out in Selaholt
+[y 74 m12] #2848   FIRE OUT  the fire in Selaholt is out: 18% burned, 24 homes lost
+[y 74 m12] #2849   REBUILT   Selaholt rises again from the ashes
+[y 74 m12] #2852   FIRE OUT  the fire in Kelaeford is out: 3% burned, 25 homes lost
+[y 74 m12] #2853   REBUILT   Kelaeford rises again from the ashes
+[y 75 m01] #2856   CAPTURE   the Free League of Bramawick takes Bramorfell (pop 122) from the Empire of Fenibrook
+[y 75 m01] #2857   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (62 fall)
+[y 75 m01] #2858   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (42 fall)
+[y 75 m02] #2862   PEACE     the Free League of Bramawick and the Empire of Fenibrook make peace
+[y 75 m02] #2866   REBUILT   Dunamund rises again from the ashes
+[y 75 m11] #2898   REBUILT   Noriric rises again from the ashes
+[y 76 m02] #2911   WAR       the Empire of Fenibrook declares war on the Principality of Kelibrook
+[y 76 m03] #2916   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (57 fall)
+[y 76 m03] #2918   RAID      a caravan of Ulawick is plundered by the Empire of Fenibrook
+[y 76 m03] #2922   REBUILT   Rosorric rises again from the ashes
+[y 76 m03] #2925   CAPTURE   the Empire of Fenibrook takes Belaven (pop 498) from the Principality of Kelibrook
+[y 76 m04] #2927   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (45 fall)
+[y 76 m04] #2929   CAPTURE   the Empire of Fenibrook takes Ulawick (pop 421) from the Principality of Kelibrook
+[y 76 m04] #2930   SACK      the Empire of Fenibrook puts Ulawick to the torch
+[y 76 m04] #2931   FIRE      fire breaks out in Ulawick
+[y 76 m04] #2934   FIRE OUT  the fire in Ulawick is out: 18% burned, 24 homes lost
+[y 76 m05] #2935   PEACE     the Empire of Fenibrook and the Principality of Kelibrook make peace
+[y 76 m05] #2938   REBUILT   Ulawick rises again from the ashes
+[y 76 m09] #2945   WAR       the Empire of Fenibrook declares war on the Principality of Kelibrook
+[y 76 m10] #2952   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (50 fall)
+[y 76 m11] #2955   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (45 fall)
+[y 76 m12] #2962   BATTLE    the Empire of Fenibrook defeats the Principality of Kelibrook (41 fall)
+[y 76 m12] #2966   FAMINE    hunger in Noriric
+[y 77 m05] #2987   CAPTURE   the Empire of Fenibrook takes Noriric (pop 946) from the Principality of Kelibrook
+[y 77 m05] #2989   COURT     the Principality of Kelibrook moves its court to Zanibrook
+[y 77 m06] #2996   WAR       the Empire of Fenibrook declares war on the Free League of Bramawick
+[y 77 m06] #2997   PLAGUE    pestilence in the province of Belamar
+[y 77 m06] #2998   RAID      a caravan of Uliastead is plundered by the Empire of Fenibrook
+[y 77 m06] #3003   CAPTURE   the Empire of Fenibrook takes Zanibrook (pop 669) from the Principality of Kelibrook
+[y 77 m06] #3004   FALL      the Principality of Kelibrook is no more (taken by the Empire of Fenibrook)
+[y 77 m06] #3005   SACK      the Empire of Fenibrook puts Zanibrook to the torch
+[y 77 m06] #3006   FIRE      fire breaks out in Zanibrook
+[y 77 m06] #3009   FIRE OUT  the fire in Zanibrook is out: 16% burned, 34 homes lost
+[y 77 m06] #3012   REBUILT   Zanibrook rises again from the ashes
+[y 77 m07] #3014   RAID      a caravan of Morarric is plundered by the Free League of Bramawick
+[y 77 m07] #3015   RAID      a caravan of Caelaeias is plundered by the Free League of Bramawick
+[y 77 m07] #3016   RAID      a caravan of Alorven is plundered by the Free League of Bramawick
+[y 77 m07] #3017   CAPTURE   the Empire of Fenibrook takes Ithormere (pop 79) from the Free League of Bramawick
+[y 77 m08] #3022   FAMINE    hunger in Corenthas (after the drought/plague)
+[y 77 m09] #3023   PEACE     the Empire of Fenibrook and the Free League of Bramawick make peace
+[y 77 m10] #3041   REBUILT   Ashundor rises again from the ashes
+[y 78 m01] #3059   FIRE OUT  the fire in Alorven is out: 1% burned, 11 homes lost
+[y 78 m08] #3076   WAR       the Empire of Fenibrook declares war on the Free League of Bramawick
+[y 78 m09] #3079   PEACE     the Empire of Fenibrook and the Free League of Bramawick make peace
+[y 79 m03] #3093   REBUILT   Alorven rises again from the ashes
+[y 79 m11] #3124   REBUILT   Alildor rises again from the ashes
+[y 79 m12] #3125   DROUGHT   the fields of Rosaeven wither
+[y 80 m01] #3128   DROUGHT   the fields of Moraefell wither
+[y 80 m02] #3136   FAMINE    hunger in Ulawick (after the drought/plague)
+[y 80 m03] #3137   FAMINE    hunger in Noriric (after the drought/plague)
+[y 80 m03] #3140   FAMINE    hunger in Zanibrook (after the drought/plague)
+[y 80 m03] #3150   FIRE OUT  the fire in Rosorric is out: 13% burned, 16 homes lost
+[y 80 m04] #3153   REBUILT   Rosorric rises again from the ashes
+[y 81 m05] #3190   REBUILT   Yrefell rises again from the ashes
+[y 81 m08] #3201   PLAGUE    pestilence in the province of Rosaeven
+[y 83 m05] #3250   PLAGUE    pestilence in the province of Ashilias
+[y 83 m09] #3267   DROUGHT   the fields of Quenistead wither
+[y 83 m10] #3271   REBUILT   Ulawick rises again from the ashes
+[y 83 m10] #3275   FIRE OUT  the fire in Dunomar is out: 11% burned, 6 homes lost
+[y 83 m10] #3280   FIRE OUT  the fire in Yrarthas is out: 4% burned, 13 homes lost
+[y 83 m10] #3281   REBUILT   Dunomar rises again from the ashes
+[y 83 m10] #3282   REBUILT   Yrarthas rises again from the ashes
+[y 83 m11] #3283   DEATH     Ragna of Loriaias (ruler) dies aged 73 at Kelaeford
+[y 83 m11] #3284   CROWN     Hamon of Belenmere succeeds Ragna of Loriaias in the Free League of Bramawick
+[y 84 m02] #3299   FAMINE    hunger in Belilmund (after the drought/plague)
+[y 84 m12] #3324   PLAGUE    pestilence in the province of Ashilias
+[y 85 m03] #3329   WAR       the Empire of Fenibrook declares war on the Free League of Bramawick
+[y 85 m04] #3336   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (147 fall)
+[y 85 m04] #3337   FALLEN    Jory of Lororfell (noble) falls leading the host of the Empire of Fenibrook
+[y 85 m04] #3339   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (94 fall)
+[y 85 m04] #3340   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (63 fall)
+[y 85 m04] #3341   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (45 fall)
+[y 85 m04] #3343   RAID      a caravan of Belaven is plundered by the Free League of Bramawick
+[y 85 m04] #3344   RAID      a caravan of Caelaeias is plundered by the Free League of Bramawick
+[y 85 m04] #3345   RAID      a caravan of Rosorric is plundered by the Free League of Bramawick
+[y 85 m04] #3346   RAID      a caravan of Dunomar is plundered by the Free League of Bramawick
+[y 85 m04] #3347   RAID      a caravan of Gwynenford is plundered by the Free League of Bramawick
+[y 85 m05] #3353   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (104 fall)
+[y 85 m05] #3354   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (68 fall)
+[y 85 m05] #3355   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (46 fall)
+[y 85 m05] #3357   RAID      a caravan of Ashundor is plundered by the Empire of Fenibrook
+[y 85 m05] #3358   RAID      a caravan of Wililgard is plundered by the Empire of Fenibrook
+[y 85 m05] #3359   RAID      a caravan of Selaholt is plundered by the Empire of Fenibrook
+[y 85 m05] #3365   REBUILT   Lorarwyn rises again from the ashes
+[y 85 m06] #3369   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (107 fall)
+[y 85 m06] #3370   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (72 fall)
+[y 85 m06] #3371   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (51 fall)
+[y 85 m06] #3373   RAID      a caravan of Gwynenford is plundered by the Free League of Bramawick
+[y 85 m06] #3374   RAID      a caravan of Ithilwick is plundered by the Free League of Bramawick
+[y 85 m06] #3375   RAID      a caravan of Morarric is plundered by the Free League of Bramawick
+[y 85 m06] #3376   RAID      a caravan of Rosaemar is plundered by the Free League of Bramawick
+[y 85 m06] #3381   MUTINY    Thora of Alifell rises against the Empire of Fenibrook: 5 settlements break away as the Free League of Loreven
+[y 85 m06] #3382   WAR       the Empire of Fenibrook declares war on the Free League of Loreven
+[y 85 m07] #3384   PEACE     the Free League of Loreven and the Empire of Fenibrook make peace
+[y 85 m07] #3385   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (110 fall)
+[y 85 m07] #3386   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (69 fall)
+[y 85 m07] #3387   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (46 fall)
+[y 85 m07] #3391   RAID      a caravan of Ashundor is plundered by the Empire of Fenibrook
+[y 85 m07] #3392   RAID      a caravan of Corarthas is plundered by the Empire of Fenibrook
+[y 85 m07] #3393   RAID      a caravan of Corordor is plundered by the Empire of Fenibrook
+[y 85 m07] #3394   CAPTURE   the Empire of Fenibrook takes Galimar (pop 612) from the Free League of Bramawick
+[y 85 m08] #3398   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (90 fall)
+[y 85 m08] #3399   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (63 fall)
+[y 85 m08] #3401   RAID      a caravan of Ithilwick is plundered by the Free League of Bramawick
+[y 85 m08] #3402   RAID      a caravan of Rosorric is plundered by the Free League of Bramawick
+[y 85 m08] #3403   RAID      a caravan of Corenthas is plundered by the Free League of Bramawick
+[y 85 m08] #3404   RAID      a caravan of Morarric is plundered by the Free League of Bramawick
+[y 85 m08] #3405   RAID      a caravan of Yrefell is plundered by the Free League of Bramawick
+[y 85 m09] #3411   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (122 fall)
+[y 85 m09] #3412   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (75 fall)
+[y 85 m09] #3413   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (50 fall)
+[y 85 m09] #3417   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 85 m09] #3418   RAID      a caravan of Coriven is plundered by the Empire of Fenibrook
+[y 85 m09] #3419   RAID      a caravan of Coriven is plundered by the Empire of Fenibrook
+[y 85 m09] #3420   RAID      a caravan of Moriaven is plundered by the Empire of Fenibrook
+[y 85 m09] #3421   RAID      a caravan of Alegard is plundered by the Empire of Fenibrook
+[y 85 m09] #3422   RAID      a caravan of Coriven is plundered by the Empire of Fenibrook
+[y 85 m09] #3423   RAID      a caravan of Wililgard is plundered by the Empire of Fenibrook
+[y 85 m09] #3424   RAID      a caravan of Corarthas is plundered by the Empire of Fenibrook
+[y 85 m09] #3427   CAPTURE   the Empire of Fenibrook takes Yruwyn (pop 327) from the Free League of Bramawick
+[y 85 m10] #3428   WAR       the Empire of Fenibrook declares war on the Free League of Loreven
+[y 85 m10] #3430   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (92 fall)
+[y 85 m10] #3431   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (63 fall)
+[y 85 m10] #3433   RAID      a caravan of Lorarwyn is plundered by the Free League of Bramawick
+[y 85 m10] #3434   RAID      a caravan of Rosaemar is plundered by the Free League of Bramawick
+[y 85 m10] #3435   CAPTURE   the Free League of Bramawick takes Galimar (pop 613) from the Empire of Fenibrook
+[y 85 m10] #3438   CAPTURE   the Free League of Bramawick takes Yruwyn (pop 327) from the Empire of Fenibrook
+[y 85 m11] #3441   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (109 fall)
+[y 85 m11] #3442   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (67 fall)
+[y 85 m11] #3443   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (43 fall)
+[y 85 m12] #3448   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (73 fall)
+[y 85 m12] #3449   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (49 fall)
+[y 85 m12] #3451   RAID      a caravan of Belilmund is plundered by the Empire of Fenibrook
+[y 85 m12] #3452   RAID      a caravan of Bramorfell is plundered by the Empire of Fenibrook
+[y 85 m12] #3456   RAID      a caravan of Dunomar is plundered by the Empire of Fenibrook
+[y 85 m12] #3457   RAID      a caravan of Ashenfell is plundered by the Empire of Fenibrook
+[y 85 m12] #3458   RAID      a caravan of Uliastead is plundered by the Empire of Fenibrook
+[y 86 m01] #3464   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (106 fall)
+[y 86 m01] #3465   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (71 fall)
+[y 86 m01] #3466   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (51 fall)
+[y 86 m01] #3468   FAMINE    hunger in Corenthas
+[y 86 m02] #3470   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (110 fall)
+[y 86 m02] #3471   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (69 fall)
+[y 86 m02] #3472   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (45 fall)
+[y 86 m02] #3474   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 86 m02] #3475   RAID      a caravan of Corarthas is plundered by the Empire of Fenibrook
+[y 86 m02] #3476   RAID      a caravan of Dunomar is plundered by the Empire of Fenibrook
+[y 86 m02] #3477   RAID      a caravan of Belilmund is plundered by the Empire of Fenibrook
+[y 86 m02] #3478   FAMINE    hunger in Galimar
+[y 86 m02] #3481   CAPTURE   the Empire of Fenibrook takes Galimar (pop 612) from the Free League of Bramawick
+[y 86 m02] #3482   CAPTURE   the Free League of Loreven takes Caelaeias (pop 965) from the Empire of Fenibrook
+[y 86 m03] #3487   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (90 fall)
+[y 86 m03] #3488   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (62 fall)
+[y 86 m03] #3490   FAMINE    hunger in Yrarthas
+[y 86 m04] #3499   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (112 fall)
+[y 86 m04] #3500   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (71 fall)
+[y 86 m04] #3501   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (46 fall)
+[y 86 m04] #3503   CAPTURE   the Free League of Bramawick takes Galimar (pop 612) from the Empire of Fenibrook
+[y 86 m05] #3507   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (77 fall)
+[y 86 m05] #3508   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (49 fall)
+[y 86 m05] #3510   RAID      a caravan of Ashenfell is plundered by the Empire of Fenibrook
+[y 86 m05] #3511   RAID      a caravan of Bramorfell is plundered by the Empire of Fenibrook
+[y 86 m05] #3512   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 86 m05] #3513   RAID      a caravan of Selaholt is plundered by the Empire of Fenibrook
+[y 86 m05] #3514   RAID      a caravan of Coriven is plundered by the Empire of Fenibrook
+[y 86 m06] #3516   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (100 fall)
+[y 86 m06] #3517   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (69 fall)
+[y 86 m06] #3519   CAPTURE   the Free League of Loreven takes Yrarthas (pop 785) from the Empire of Fenibrook
+[y 86 m07] #3521   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (98 fall)
+[y 86 m07] #3522   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (64 fall)
+[y 86 m07] #3523   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (44 fall)
+[y 86 m07] #3527   FIRE OUT  the fire in Kelaeford is out: 4% burned, 37 homes lost
+[y 86 m07] #3530   REBUILT   Kelaeford rises again from the ashes
+[y 86 m08] #3534   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (85 fall)
+[y 86 m08] #3535   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (53 fall)
+[y 86 m08] #3536   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (34 fall)
+[y 86 m08] #3542   FIRE OUT  the fire in Corenthas is out: 4% burned, 24 homes lost
+[y 86 m09] #3547   PEACE     the Empire of Fenibrook and the Free League of Loreven make peace
+[y 86 m09] #3549   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (59 fall)
+[y 86 m09] #3550   FALLEN    Hamon of Belenmere (ruler) falls leading the host of the Free League of Bramawick
+[y 86 m09] #3551   CROWN     Hamon of Osarmere succeeds Hamon of Belenmere in the Free League of Bramawick
+[y 86 m09] #3552   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (39 fall)
+[y 86 m09] #3554   RAID      a caravan of Wililgard is plundered by the Empire of Fenibrook
+[y 86 m09] #3555   RAID      a caravan of Selaholt is plundered by the Empire of Fenibrook
+[y 86 m09] #3556   RAID      a caravan of Bramorfell is plundered by the Empire of Fenibrook
+[y 86 m09] #3557   RAID      a caravan of Ashenfell is plundered by the Empire of Fenibrook
+[y 86 m09] #3558   RAID      a caravan of Ashundor is plundered by the Empire of Fenibrook
+[y 86 m09] #3559   RAID      a caravan of Rosuric is plundered by the Empire of Fenibrook
+[y 86 m09] #3560   REBUILT   Corenthas rises again from the ashes
+[y 86 m09] #3562   FAMINE    hunger in Yruwyn
+[y 86 m09] #3563   CAPTURE   the Empire of Fenibrook takes Galimar (pop 485) from the Free League of Bramawick
+[y 86 m10] #3565   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (86 fall)
+[y 86 m10] #3566   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (61 fall)
+[y 86 m10] #3568   RAID      a caravan of Yrefell is plundered by the Free League of Bramawick
+[y 86 m10] #3569   RAID      a caravan of Corenthas is plundered by the Free League of Bramawick
+[y 86 m10] #3570   RAID      a caravan of Rosorric is plundered by the Free League of Bramawick
+[y 86 m10] #3573   CAPTURE   the Free League of Bramawick takes Galimar (pop 485) from the Empire of Fenibrook
+[y 86 m11] #3575   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (93 fall)
+[y 86 m11] #3576   FALLEN    Edda of Toraemere (noble) falls leading the host of the Empire of Fenibrook
+[y 86 m11] #3578   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (60 fall)
+[y 86 m11] #3579   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (39 fall)
+[y 86 m12] #3585   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (82 fall)
+[y 86 m12] #3586   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (51 fall)
+[y 86 m12] #3587   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (31 fall)
+[y 87 m01] #3594   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (53 fall)
+[y 87 m01] #3595   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (36 fall)
+[y 87 m01] #3597   RAID      a caravan of Coriven is plundered by the Empire of Fenibrook
+[y 87 m01] #3598   RAID      a caravan of Bramorfell is plundered by the Empire of Fenibrook
+[y 87 m01] #3599   RAID      a caravan of Rosuric is plundered by the Empire of Fenibrook
+[y 87 m01] #3600   RAID      a caravan of Wililgard is plundered by the Empire of Fenibrook
+[y 87 m01] #3601   RAID      a caravan of Rosuric is plundered by the Empire of Fenibrook
+[y 87 m01] #3602   RAID      a caravan of Ashenfell is plundered by the Empire of Fenibrook
+[y 87 m01] #3603   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 87 m02] #3605   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (92 fall)
+[y 87 m02] #3606   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (64 fall)
+[y 87 m02] #3608   RAID      a caravan of Evamere is plundered by the Free League of Bramawick
+[y 87 m02] #3609   RAID      a caravan of Lorarwyn is plundered by the Free League of Bramawick
+[y 87 m03] #3613   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (96 fall)
+[y 87 m03] #3614   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (63 fall)
+[y 87 m03] #3615   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (42 fall)
+[y 87 m03] #3617   CAPTURE   the Free League of Bramawick takes Corenthas (pop 1829) from the Empire of Fenibrook
+[y 87 m03] #3619   COURT     the Empire of Fenibrook moves its court to Rosaemar
+[y 87 m04] #3623   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (67 fall)
+[y 87 m04] #3624   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (42 fall)
+[y 87 m05] #3629   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (56 fall)
+[y 87 m05] #3630   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (36 fall)
+[y 87 m05] #3632   RAID      a caravan of Corarthas is plundered by the Empire of Fenibrook
+[y 87 m05] #3633   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 87 m06] #3635   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (85 fall)
+[y 87 m06] #3636   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (62 fall)
+[y 87 m06] #3638   RAID      a caravan of Lorarwyn is plundered by the Free League of Bramawick
+[y 87 m06] #3639   RAID      a caravan of Morarric is plundered by the Free League of Bramawick
+[y 87 m06] #3640   CAPTURE   the Free League of Bramawick takes Evamere (pop 602) from the Empire of Fenibrook
+[y 87 m06] #3642   CAPTURE   the Free League of Bramawick takes Gwynenford (pop 304) from the Empire of Fenibrook
+[y 87 m07] #3644   RAID      a caravan of Evamere is plundered by the Empire of Fenibrook
+[y 87 m07] #3645   RAID      a caravan of Yruwyn is plundered by the Empire of Fenibrook
+[y 87 m07] #3648   FIRE OUT  the fire in Kelaeford is out: 2% burned, 24 homes lost
+[y 87 m07] #3649   REBUILT   Kelaeford rises again from the ashes
+[y 87 m07] #3652   CAPTURE   the Free League of Bramawick takes Fenifell (pop 108) from the Empire of Fenibrook
+[y 87 m07] #3653   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (69 fall)
+[y 87 m07] #3654   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (46 fall)
+[y 87 m08] #3659   ORE       a rich lode is struck at Alegard
+[y 87 m08] #3660   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (61 fall)
+[y 87 m08] #3661   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (39 fall)
+[y 87 m08] #3665   FAMINE    hunger in Lorarwyn
+[y 87 m08] #3668   CAPTURE   the Free League of Bramawick takes Yrefell (pop 147) from the Empire of Fenibrook
+[y 87 m08] #3669   SACK      the Free League of Bramawick puts Yrefell to the torch
+[y 87 m08] #3670   FIRE      fire breaks out in Yrefell
+[y 87 m08] #3673   FIRE OUT  the fire in Yrefell is out: 23% burned, 11 homes lost
+[y 87 m09] #3676   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (53 fall)
+[y 87 m09] #3677   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (33 fall)
+[y 87 m09] #3679   REBUILT   Yrefell rises again from the ashes
+[y 87 m10] #3685   BATTLE    the Empire of Fenibrook defeats the Free League of Bramawick (41 fall)
+[y 87 m10] #3687   RAID      a caravan of Corarthas is plundered by the Empire of Fenibrook
+[y 87 m10] #3688   RAID      a caravan of Alegard is plundered by the Empire of Fenibrook
+[y 87 m10] #3689   RAID      a caravan of Corenthas is plundered by the Empire of Fenibrook
+[y 87 m10] #3690   RAID      a caravan of Corenthas is plundered by the Empire of Fenibrook
+[y 87 m10] #3700   REBUILT   Evamere rises again from the ashes
+[y 87 m11] #3701   WAR       the Free League of Bramawick declares war on the Free League of Loreven
+[y 87 m11] #3703   PEACE     the Empire of Fenibrook and the Free League of Bramawick make peace
+[y 87 m11] #3706   RAID      a caravan of Caelaeias is plundered by the Free League of Bramawick
+[y 87 m11] #3707   RAID      a caravan of Dunomar is plundered by the Free League of Bramawick
+[y 87 m11] #3710   CAPTURE   the Free League of Bramawick takes Belilmund (pop 741) from the Free League of Loreven
+[y 87 m12] #3715   RAID      a caravan of Evamere is plundered by the Free League of Loreven
+[y 87 m12] #3716   RAID      a caravan of Gwynenford is plundered by the Free League of Loreven
+[y 87 m12] #3717   RAID      a caravan of Moriaven is plundered by the Free League of Loreven
+[y 87 m12] #3718   RAID      a caravan of Corarthas is plundered by the Free League of Loreven
+[y 87 m12] #3719   RAID      a caravan of Corarthas is plundered by the Free League of Loreven
+[y 87 m12] #3720   CAPTURE   the Free League of Bramawick takes Dunomar (pop 187) from the Free League of Loreven
+[y 87 m12] #3721   SACK      the Free League of Bramawick puts Dunomar to the torch
+[y 87 m12] #3722   FIRE      fire breaks out in Dunomar
+[y 87 m12] #3725   FIRE OUT  the fire in Dunomar is out: 19% burned, 11 homes lost
+[y 87 m12] #3726   REBUILT   Dunomar rises again from the ashes
+[y 88 m01] #3733   CAPTURE   the Free League of Bramawick takes Caelaeias (pop 972) from the Free League of Loreven
+[y 88 m01] #3734   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (81 fall)
+[y 88 m01] #3735   FALLEN    Thora of Alifell (ruler) falls leading the host of the Free League of Loreven
+[y 88 m01] #3736   CROWN     Cedric of Zanarholt succeeds Thora of Alifell in the Free League of Loreven
+[y 88 m01] #3737   CRISIS    Sigurd of Alorric disputes the succession in the Free League of Loreven
+[y 88 m01] #3738   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (56 fall)
+[y 88 m01] #3740   MUTINY    Sigurd of Alorric rises against the Free League of Loreven: 2 settlements break away as the Free League of Rosaric
+[y 88 m01] #3741   RECOGNISE the Free League of Loreven accepts the independence of the Free League of Rosaric
+[y 88 m02] #3742   WAR       the Free League of Loreven declares war on the Free League of Rosaric
+[y 88 m02] #3744   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (56 fall)
+[y 88 m02] #3748   REBUILT   Caelaeias rises again from the ashes
+[y 88 m02] #3749   CAPTURE   the Free League of Bramawick takes Yrarthas (pop 789) from the Free League of Loreven
+[y 88 m02] #3750   SACK      the Free League of Bramawick puts Yrarthas to the torch
+[y 88 m02] #3751   FIRE      fire breaks out in Yrarthas
+[y 88 m02] #3754   FIRE OUT  the fire in Yrarthas is out: 18% burned, 45 homes lost
+[y 88 m03] #3760   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (41 fall)
+[y 88 m03] #3766   FIRE OUT  the fire in Corarthas is out: 5% burned, 14 homes lost
+[y 88 m03] #3767   REBUILT   Corarthas rises again from the ashes
+[y 88 m04] #3769   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (38 fall)
+[y 88 m05] #3776   BATTLE    the Free League of Bramawick defeats the Free League of Loreven (35 fall)
+[y 88 m05] #3782   REBUILT   Yrarthas rises again from the ashes
+[y 88 m06] #3783   WAR       the Empire of Fenibrook declares war on the Free League of Rosaric
+[y 88 m06] #3784   PEACE     the Free League of Loreven and the Free League of Bramawick make peace
+[y 88 m06] #3786   RAID      a caravan of Evarias is plundered by the Free League of Loreven
+[y 88 m06] #3790   REBUILT   Bramorfell rises again from the ashes
+[y 88 m07] #3791   WAR       the Empire of Fenibrook declares war on the Free League of Loreven
+[y 88 m07] #3793   PEACE     the Free League of Rosaric and the Empire of Fenibrook make peace
+[y 88 m07] #3794   BATTLE    the Empire of Fenibrook defeats the Free League of Loreven (33 fall)
+[y 88 m08] #3797   BATTLE    the Empire of Fenibrook defeats the Free League of Loreven (31 fall)
+[y 88 m08] #3801   FAMINE    hunger in Alorven
+[y 88 m08] #3805   FIRE OUT  the fire in Corarthas is out: 10% burned, 26 homes lost
+[y 88 m09] #3811   PEACE     the Free League of Rosaric and the Free League of Loreven make peace
+[y 88 m09] #3812   BATTLE    the Empire of Fenibrook defeats the Free League of Loreven (29 fall)
+[y 88 m10] #3815   BATTLE    the Empire of Fenibrook defeats the Free League of Loreven (28 fall)
+[y 88 m12] #3823   REBUILT   Corarthas rises again from the ashes
+[y 89 m03] #3832   PEACE     the Free League of Loreven and the Empire of Fenibrook make peace
+[y 89 m04] #3833   WAR       the Free League of Bramawick declares war on the Free League of Rosaric
+[y 89 m05] #3839   CAPTURE   the Free League of Bramawick takes Rosiwyn (pop 80) from the Free League of Rosaric
+[y 89 m05] #3840   CAPTURE   the Free League of Bramawick takes Evarias (pop 179) from the Free League of Rosaric
+[y 89 m05] #3841   FALL      the Free League of Rosaric is no more (taken by the Free League of Bramawick)
+[y 90 m02] #3867   DEATH     Hilde of Elenias (ruler) dies aged 73 at Rosaemar
+[y 90 m02] #3868   CROWN     Yvain of Lorilbrook succeeds Hilde of Elenias in the Empire of Fenibrook (elected)
+[y 90 m03] #3869   WAR       the Free League of Bramawick declares war on the Empire of Fenibrook
+[y 90 m04] #3872   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (101 fall)
+[y 90 m04] #3873   BATTLE    the Free League of Bramawick defeats the Empire of Fenibrook (74 fall)
+[y 90 m04] #3875   RAID      a caravan of Lorarwyn is plundered by the Free League of Bramawick
+[y 90 m04] #3876   CAPTURE   the Free League of Bramawick takes Lorarwyn (pop 617) from the Empire of Fenibrook
+[y 90 m05] #3878   PEACE     the Free League of Bramawick and the Empire of Fenibrook make peace
+[y 90 m08] #3889   ORE       a rich lode is struck at Yruwyn
+[y 91 m03] #3911   REBUILT   Dunamund rises again from the ashes
+[y 91 m04] #3912   ANNEX     the Free League of Bramawick absorbs the Empire of Fenibrook peacefully
+[y 91 m04] #3914   COURT     the Empire of Fenibrook moves its court to Morarric
+[y 91 m04] #3915   FALL      the Empire of Fenibrook is no more (taken by the Free League of Bramawick)
+[y 91 m04] #3916   PLAGUE    pestilence in the province of Varaestead
+[y 92 m05] #3966   REBUILT   Evamere rises again from the ashes
+[y 92 m07] #3967   PLAGUE    pestilence in the province of Gwynilmar
+[y 92 m11] #3983   ORE       a rich lode is struck at Kelaeford
+[y 94 m05] #4040   REBUILT   Evamere rises again from the ashes
+[y 94 m12] #4059   FIRE OUT  the fire in Corordor is out: 4% burned, 11 homes lost
+[y 94 m12] #4060   REBUILT   Corordor rises again from the ashes
+[y 95 m01] #4071   REBUILT   Alildor rises again from the ashes
+[y 95 m10] #4086   WAR       the Free League of Bramawick declares war on the Free League of Loreven
+[y 95 m11] #4090   REBUILT   Coriven rises again from the ashes
+[y 95 m12] #4093   CAPTURE   the Free League of Bramawick takes Alorven (pop 1460) from the Free League of Loreven
+[y 95 m12] #4094   FALL      the Free League of Loreven is no more (taken by the Free League of Bramawick)
+[y 96 m01] #4101   REBUILT   Gwynenford rises again from the ashes
+[y 96 m09] #4120   MARRIAGE  Corwin of Rosunfell weds Hamon of Osarmere at Kelaeford
+[y 97 m06] #4152   DROUGHT   the fields of Quenistead wither
+[y 97 m09] #4158   REBUILT   Zanibrook rises again from the ashes
+[y 98 m01] #4171   DROUGHT   the fields of Quenilmar wither
+[y 98 m02] #4182   FAMINE    hunger in Uliastead (after the drought/plague)
+[y 98 m03] #4185   FAMINE    hunger in Moriaven (after the drought/plague)
+[y 98 m03] #4188   FIRE OUT  the fire in Rosuric is out: 1% burned, 8 homes lost
+[y 98 m03] #4189   REBUILT   Rosuric rises again from the ashes
+[y 99 m01] #4215   FIRE OUT  the fire in Ashundor is out: 9% burned, 18 homes lost
+[y 99 m01] #4218   REBUILT   Ashundor rises again from the ashes
+[y 99 m02] #4223   FIRE OUT  the fire in Corarthas is out: 5% burned, 13 homes lost
+[y 99 m02] #4226   REBUILT   Corarthas rises again from the ashes
+[y 99 m02] #4230   REBUILT   Corarthas rises again from the ashes
+[y 99 m03] #4236   REBUILT   Noriric rises again from the ashes
+[y 99 m10] #4261   REBUILT   Selaholt rises again from the ashes
+--- summary at year 100 ---
+population 26750, notables 234 (promoted 225), events 4265: wars 20, mutinies 4 (recognised 2), captures 60, battles 113, realms fallen 6, annexations 1, successions 8, plots revealed 1, executions 0, plagues 20, droughts 23, famines 65, fires 116 (great 0, rebuilt 113, sacks 12), marriages 15 (pacts 0), caravans lost 122, fallen commanders 5
+  the Free League of Bramawick                 settlements  40  pop  26750  cohesion 0.41  legitimacy 0.47  admin 8.3/55.2  ruler Hamon of Osarmere

@@ -1,0 +1,244 @@
+{
+  "scenario": "street256",
+  "intensity": "heavy",
+  "physics_engine": "DEFAULT",
+  "ground_y": 53,
+  "size": "(256, 128, 256)",
+  "cells": 8388608,
+  "cell_m": 0.0625,
+  "origin": "(44, 37, 14)",
+  "mem_sim_create": {
+    "before": {
+      "working_set_mib": 121.6,
+      "private_mib": 85.3,
+      "godot_static_mib": 53.9
+    },
+    "after": {
+      "working_set_mib": 249.8,
+      "private_mib": 213.7,
+      "godot_static_mib": 53.9
+    }
+  },
+  "import_volume_ms": 10.402,
+  "set_target_ms": 11.563,
+  "chunk_grid": "(8, 8)",
+  "chunk": 32,
+  "collision_triangles": 51548,
+  "initial_collision_ms": 748.459,
+  "initial_mesh_ms": 83.474,
+  "roof_cell": "(128.0, 89.0, 128.0)",
+  "setup_ms": 1426.638,
+  "settle_ticks": {
+    "actors_move": {
+      "n": 60,
+      "min_ms": 0.518,
+      "median_ms": 9.666,
+      "p95_ms": 10.231,
+      "max_ms": 19.804,
+      "mean_ms": 9.582,
+      "total_ms": 574.931
+    },
+    "actors_sample": {
+      "n": 60,
+      "min_ms": 0.665,
+      "median_ms": 0.689,
+      "p95_ms": 0.753,
+      "max_ms": 0.794,
+      "mean_ms": 0.699,
+      "total_ms": 41.945
+    },
+    "sim_step": {
+      "n": 60,
+      "min_ms": 90.429,
+      "median_ms": 93.466,
+      "p95_ms": 109.448,
+      "max_ms": 112.799,
+      "mean_ms": 94.285,
+      "total_ms": 5657.114
+    },
+    "events": {
+      "n": 60,
+      "min_ms": 0.001,
+      "median_ms": 0.002,
+      "p95_ms": 0.003,
+      "max_ms": 0.004,
+      "mean_ms": 0.002,
+      "total_ms": 0.137
+    },
+    "remesh_voxel": {
+      "n": 60,
+      "min_ms": 0.003,
+      "median_ms": 0.004,
+      "p95_ms": 0.005,
+      "max_ms": 0.012,
+      "mean_ms": 0.004,
+      "total_ms": 0.241
+    },
+    "remesh_fluid": {
+      "n": 60,
+      "min_ms": 0.0,
+      "median_ms": 0.001,
+      "p95_ms": 0.002,
+      "max_ms": 18.046,
+      "mean_ms": 0.302,
+      "total_ms": 18.097
+    },
+    "lights": {
+      "n": 60,
+      "min_ms": 0.007,
+      "median_ms": 0.009,
+      "p95_ms": 0.01,
+      "max_ms": 0.015,
+      "mean_ms": 0.009,
+      "total_ms": 0.539
+    },
+    "tick_total": {
+      "n": 60,
+      "min_ms": 98.86,
+      "median_ms": 104.165,
+      "p95_ms": 120.686,
+      "max_ms": 128.767,
+      "mean_ms": 104.914,
+      "total_ms": 6294.853
+    }
+  },
+  "scenario_ticks": {
+    "actors_move": {
+      "n": 300,
+      "min_ms": 9.267,
+      "median_ms": 13.945,
+      "p95_ms": 24.067,
+      "max_ms": 25.56,
+      "mean_ms": 15.325,
+      "total_ms": 4597.375
+    },
+    "actors_sample": {
+      "n": 300,
+      "min_ms": 0.646,
+      "median_ms": 0.705,
+      "p95_ms": 0.83,
+      "max_ms": 1.415,
+      "mean_ms": 0.726,
+      "total_ms": 217.759
+    },
+    "sim_step": {
+      "n": 300,
+      "min_ms": 10.704,
+      "median_ms": 35.855,
+      "p95_ms": 40.661,
+      "max_ms": 41.26,
+      "mean_ms": 31.734,
+      "total_ms": 9520.151
+    },
+    "events": {
+      "n": 300,
+      "min_ms": 0.001,
+      "median_ms": 0.003,
+      "p95_ms": 0.014,
+      "max_ms": 1.174,
+      "mean_ms": 0.01,
+      "total_ms": 2.89
+    },
+    "remesh_voxel": {
+      "n": 300,
+      "min_ms": 0.003,
+      "median_ms": 46.902,
+      "p95_ms": 68.629,
+      "max_ms": 75.425,
+      "mean_ms": 46.477,
+      "total_ms": 13943.179
+    },
+    "remesh_fluid": {
+      "n": 300,
+      "min_ms": 0.004,
+      "median_ms": 21.492,
+      "p95_ms": 24.846,
+      "max_ms": 31.973,
+      "mean_ms": 18.065,
+      "total_ms": 5419.562
+    },
+    "lights": {
+      "n": 300,
+      "min_ms": 0.018,
+      "median_ms": 0.024,
+      "p95_ms": 0.027,
+      "max_ms": 0.053,
+      "mean_ms": 0.024,
+      "total_ms": 7.215
+    },
+    "tick_total": {
+      "n": 300,
+      "min_ms": 26.737,
+      "median_ms": 121.152,
+      "p95_ms": 149.858,
+      "max_ms": 160.743,
+      "mean_ms": 112.395,
+      "total_ms": 33718.431
+    }
+  },
+  "sim_step_median_per_second": [
+    16.947,
+    19.043,
+    21.845,
+    32.442,
+    35.357,
+    36.524,
+    37.505,
+    38.42,
+    39.478,
+    40.153
+  ],
+  "dirty_chunk_voxel_remesh": {
+    "n": 1218,
+    "min_ms": 9.151,
+    "median_ms": 11.39,
+    "p95_ms": 12.957,
+    "max_ms": 14.232,
+    "mean_ms": 11.444,
+    "total_ms": 13938.548
+  },
+  "fluid_chunk_remesh": {
+    "n": 5950,
+    "min_ms": 0.254,
+    "median_ms": 0.609,
+    "p95_ms": 2.55,
+    "max_ms": 5.508,
+    "mean_ms": 0.913,
+    "total_ms": 5433.722
+  },
+  "counts_scenario": {
+    "dirty": {
+      "max": 7,
+      "mean": 4.06
+    },
+    "fluid": {
+      "max": 27,
+      "mean": 19.62
+    },
+    "awake": {
+      "max": 360,
+      "mean": 286.05
+    },
+    "stepped": {
+      "max": 360,
+      "mean": 286.05
+    },
+    "energized": {
+      "max": 30,
+      "mean": 0.37
+    }
+  },
+  "census_end_cells": {
+    "fire": 8576,
+    "smoke": 91776,
+    "water": 31328,
+    "ash": 1192,
+    "steam": 416
+  },
+  "bricks": 2048,
+  "mem_end": {
+    "working_set_mib": 264.0,
+    "private_mib": 227.0,
+    "godot_static_mib": 56.5
+  }
+}

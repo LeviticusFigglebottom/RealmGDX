@@ -1,0 +1,1471 @@
+# REALM: Simulation Contract (`SIM_CONTRACT.md`)
+
+*Contract version **0.3** (registry integration pass), 2026-12-10. Binding for every agent writing Chronicle, Bubble,
+content-planner, save or UI code. Parent documents: `docs/GAME_PLAN.md` (§3 architecture, §8 owner decisions, both
+binding), `docs/MULTIPLAYER_READY.md` (binding from M1, made concrete in §20 here) and `docs/SPEC.md` (the ported
+engine, bit-exact). What changed in 0.3 and what Chronicle code must change to conform: §19.1.*
+
+**How to read this.** Every rule is binding unless it is tagged **[PROVISIONAL]**. A provisional rule is the answer to
+code against today; it may change at the milestone named next to it, and the change will bump the contract's minor
+version. Anything not covered here is the implementer's choice, **as long as it does not break §3 (numbers), §4 (RNG),
+§8 (tick pipeline) or §16 (goldens)**. When in doubt, ask in the design ledger rather than inventing a fifth tier.
+
+**Changing this contract.** Edit this file, bump the version in the header and in `chronicle/contract.h`
+(`CONTRACT_VERSION_MAJOR/MINOR`), add a line to §19, and re-bless goldens in the same change if hashes move.
+A major bump means old saves are refused (§15.5).
+
+---
+
+## 0. Ten rules to remember
+
+1. One tick is one game minute. One game day is 1,440 ticks ≈ 30 real minutes (`time.day_length_min` = 30, i.e. time
+   scale 1440 / 30 = 48×).
+2. No `float`/`double` anywhere in the Chronicle library. Money, stock, opinion, population and politics use `fx`
+   (Q16.16 `i32`) or `fxl` (Q47.16 `i64`).
+3. All sim randomness is `rng(world_seed, entity_id, stream, key, n)`. There is no stateful global generator.
+4. Every sim RNG stream has a config scalar and a salt (§13), and maps to one registry name in `schema.json`
+   (lint L10/L11). Raw `rand()`/`randf()` in sim, worldgen or planners fails CI.
+5. A tick runs passes. Each pass is: intents in parallel per province (read-only) → commands sorted → applied serially.
+6. Entities have one 64-bit ID for life. Promoted commoners get `hash(settlement, household_slot, birth_tick)`.
+7. Physics, movement and combat are **not** deterministic. They reach the sim only as **Deeds**, which are journaled.
+8. The sim never writes voxels. Voxels change only through plans and explicit Events (Invariant 1 of the plan).
+9. Core code knows **tags and roles**, never nouns. "grain", "sword" and "king" exist only in the theme pack.
+10. The per-decade state hash of a headless run is the truth. It must be identical on 1 thread or 18, Debug or Release.
+
+Since 0.3 (multiplayer-ready, §20): there is **no player singleton**. Players are Persons with a `PlayerSlot` row, and
+every player action is a `PlayerCommand {actor_id, slot, client_seq, op, args}` that enters the same journal and
+two-phase apply path as everything else.
+
+---
+
+## 1. Tiers and names
+
+Two sets of names exist and they never overlap. The sim side (Chronicle, in C++) uses **World / Region / Bubble / Focus**.
+The voxel side uses **Map / Sites / Field / Chunks**.
+
+### 1.1 Simulation tiers
+
+| Tier | Scope | Individuals simulated | Cadence | Deterministic? |
+|---|---|---|---|---|
+| **World** | the whole world | factions, settlements (as aggregates), households (as member lists), parties, lairs, **notables** (~2–5k on medium) | scheduler buckets (§8.2): hourly, daily, weekly-sliced, monthly, yearly-sliced | **yes** |
+| **Region** | the **focus set**: the union over all players of each player's focus province plus its graph neighbours | World tier, plus household heads of every settlement in scope, plus every promoted person in scope | schedules every **10 ticks**, needs every **60 ticks** | **yes**, given the journal |
+| **Bubble** | streamed full-resolution chunks around **each** player (radius `perf.bubble_radius_m`, 48 m default, up to 150 m); overlapping bubbles merge | everyone physically present (50–150 agents per bubble) | real time; agent AI at 4–10 Hz | **no** (outputs are journaled Deeds and commands) |
+| **Focus** | whoever a player talks to or fights (1–20 per player) | full dialogue, memory recall, combat AI | per frame | **no** |
+
+- **Region membership** is set by the journaled command `SetFocusProvince(slot, province)` (§17.3), one per player
+  slot. A Bubble issues it when its player crosses a province border. Region scope is the union of every slot's focus
+  province and its neighbours, so it is a deterministic function of the journal. Systems that take a focus (streaming,
+  AI LOD, MatterSim focus, promotion "seen" tests) take a **set** of focus points, one per player (§20.4); a code path
+  that reads "the" player position is a lint failure.
+- **One canonical table.** A person is the same `Person` row whether they are updated weekly (World), every 10 minutes
+  (Region) or per frame (Bubble/Focus). Detail level changes the update rate and which side tables are populated, never
+  the object or its ID.
+- Huge worlds stay cheap because far provinces run World tier only, and World-tier cost scales with
+  settlements + parties + notables, not with area.
+
+### 1.2 Voxel tiers
+
+| Tier | What | Resolution | Lifetime | Owner |
+|---|---|---|---|---|
+| **Map** | worldgen grid: height, climate, biome, rivers, resources, roads, province ids | 16 m per cell (256 voxels) | whole world, built once at worldgen, road and resource fields mutable | Chronicle (C++) |
+| **Sites** | plans for a place: `SiteDescriptor`, `BuildingPlan`, `DungeonPlan`, `NpcLook` | pure data | generated when a site comes within ~300 m, cached by key (§15.4) | planners (GDScript first) seeded by Chronicle |
+| **Field** | `TerrainFn(x, y, z)`: Map plus the ported `fbm`/`value_noise`/`hash3` | 1/16 m, sampled on demand | stateless | VoxelWorld (C++) |
+| **Chunks** | 32³ bricks inside 64³ sections; one 1/4 m LOD ring; heightfield beyond | 1/16 m (ring 1/4 m) | streamed ring around the player; edits stored as deltas | VoxelWorld (C++) |
+
+"Field" means the terrain sampler only. MatterSim's `build_field_mesh` fields (temperature, charge, soak…) are called
+**matter fields** to avoid the clash.
+
+### 1.3 How the tiers line up
+
+```
+World   ≈ Map                     (everything; abstract)
+Region  ≈ Sites within ~300 m     (plans exist, people have schedules)
+Bubble  ⊆ Chunks (full res ring)  (voxels, MatterSim, real bodies)
+Focus   ⊂ Bubble                  (dialogue, melee)
+```
+
+MatterSim, VoxelLiquid and VoxelConditions run only inside the Bubble. Outside it, fire, floods and weather are
+**abstract** World-tier models (§12 for fire). (M0_PERF measured a coarse 1/4 m whole-region MatterSim at 10 ms/tick;
+that is a possible *Bubble-ring* LOD for a later milestone, not a change to this rule.)
+
+---
+
+## 2. Time
+
+### 2.1 Units (decided)
+
+| Unit | Ticks | Notes |
+|---|---|---|
+| tick | 1 | = 1 game minute. Type `Tick` = `i64`, tick 0 = midnight, day 0 of year 0 of the epoch. |
+| hour | 60 | |
+| day | 1,440 | default ≈ 30 real minutes (`time.day_length_min` = 30 → scale 48 → 1 tick = 1.25 real s) |
+| week | 8,640 (6 days) | 5 weeks per month |
+| month | 43,200 (30 days) | 12 months per year |
+| year | 518,400 (360 days) | |
+| decade | 5,184,000 | golden-hash boundary (§16) |
+
+- The calendar is 12 × 30 days with 6-day weeks so that every bucket divides evenly. Month and weekday **names** are
+  theme data. **[PROVISIONAL until M6]**: a theme may ask for an intercalary festival week; if it does, it is added as
+  a 13th "month" of 6 days and every bucket rule below still holds.
+- Seasons: `time.days_per_season` (default 90 = 3 months) must divide 360; the schema lint enforces it (`divides`).
+- 300 years = 155,520,000 ticks; `i64` is used anyway so nothing ever overflows.
+- Calendar helpers (`year_of`, `month_of`, `day_of_month`, `dow`, `minute_of_day`) are integer functions in
+  `chronicle/sim_time.h`. Nobody computes them by hand. (v0.3 accepts Track S deviation 2: the file is `sim_time.h`,
+  because `time.h` shadowed the system `<time.h>` on the GDExtension include path.)
+- **Pre-epoch ticks** (Track S deviation 9, accepted): `birth_tick` of people born before the epoch is negative. The
+  sentinel −1 ("never") is used only by fields that are ≥ 0 whenever set (`death_tick`, `due`, `fire_started`);
+  `birth_tick` has no sentinel.
+
+### 2.2 Real time
+
+- `time.day_length_min` (live knob, default 30, range 10–120, tested 15–60) sets real minutes per game day while walking
+  around; the time scale is derived as `1440 / time.day_length_min` (48× by default, range 12×–144×). There is no
+  separate `time.scale` knob.
+- Travel, sleep and waiting set a compression factor (`time.travel_compression`, default: a 3-day journey ≈ 30 s real).
+  During compression the Bubble is suspended and the Chronicle runs as fast as its passes allow.
+- **Compression is a world-level request** (§20.6): a player submits `RequestCompression{factor, until}`; with one
+  player it is granted at once (single-player auto-agrees), with 2+ players it is granted only when every connected
+  slot has a matching request pending. Pause is a host setting, never a player command. The sim clock is authoritative
+  on the host.
+- The Bubble may keep a fractional clock (`float`, for sun angle and animation). It is not part of the contract. The
+  Chronicle only ever sees whole ticks.
+
+### 2.3 Skipping
+
+The Chronicle never iterates empty ticks. After each tick it computes `next_due = min(next due tick of every phase,
+next inbox item, next reaction)` and jumps there. Headless runs with no Region therefore advance hour by hour
+(864k steps per 100 years).
+
+---
+
+## 3. Numbers: fixed point
+
+### 3.1 Types (`chronicle/fixed.h`)
+
+| Type | Storage | Meaning | Range | Use for |
+|---|---|---|---|---|
+| `fx` | `i32` Q16.16 | real number | ±32767.99998 | rates, ratios, multipliers, prices per unit, legitimacy, cohesion, morale, urgency, confidence-as-fraction |
+| `fxl` | `i64` Q47.16 | real number, same 16 fraction bits | ±1.4·10¹⁴ | money, treasuries, stock, population totals, **every accumulator/sum** |
+| `Trait` | `i8` | trait axis | −100..+100 (others invalid) | §7 |
+| `Opinion` | `i16` | opinion, permille | −1000..+1000 | relationship edges |
+| `Lvl` | `u8` | fraction `v/256` | 0..255 | needs, condition, confidence, salience, fire intensity |
+| `Tick` | `i64` | game minutes | ≥ 0, −1 = never | all times |
+| `VPos` | `i32` ×2 or ×3 | position in **voxels** (1/16 m) | ±134,000 km | party and site positions; Map cell = `VPos >> 8` |
+| `TagId` | `u16` | interned theme token | 0 = none | §14 |
+
+`fx` ↔ `fxl` conversion is a sign extension (same scale); narrowing `fxl` → `fx` **saturates**.
+
+### 3.2 Arithmetic and rounding (decided, identical in every build)
+
+```cpp
+fx  fx_add(fx a, fx b)  = sat32((i64)a + b);                      // saturating, never wraps
+fx  fx_mul(fx a, fx b)  = sat32(((i64)a * b + 0x8000) >> 16);     // round half up (toward +inf)
+fx  fx_div(fx a, fx b):                                           // round half away from zero
+      if (b == 0) { diag(DivZero); return a == 0 ? 0 : (a > 0 ? FX_MAX : FX_MIN); }
+      i64 n = (i64)a << 16, h = (b > 0 ? (i64)b : -(i64)b) / 2;
+      return sat32((n >= 0 ? n + h : n - h) / b);
+fxl fxl_mul(fxl a, fxl b) = sat64(((i128)a * b + 0x8000) >> 16); // __int128
+fxl fxl_div  — as fx_div in i128.
+i32 fx_floor(fx a) = a >> 16;          i32 fx_round(fx a) = (a + 0x8000) >> 16;
+fx  fx_sqrt(fx a)  = isqrt_u64((u64)max(a,0) << 16);              // integer bitwise isqrt
+fx  fx_exp2(fx), fx_log2(fx)  — 256-entry integer tables + linear interpolation (tables are committed literals)
+fx  fx_pow(fx base, fx e) = fx_exp2(fx_mul(e, fx_log2(base)))    // base > 0
+```
+
+- Right shift of negative values is arithmetic (C++20 guarantees it; the library is built with `-std=c++20`).
+- Saturation is the same in Debug and Release. Debug builds also count saturations in `diag` (diagnostics are never
+  hashed).
+- Sums over many entities accumulate in `fxl` and are narrowed once at the end.
+- Lerp: `a + fx_mul(t, b − a)`. Exponential smoothing: `s += fx_mul(alpha, x − s)`.
+- Clamp helpers: `fx_clamp`, `lvl_from_fx` (`clamp(fx >> 8, 0, 255)`), `fx_from_lvl` (`v << 8`).
+- **Order of operations is part of the contract**: reordering a formula moves the goldens, so it needs a re-bless.
+
+### 3.3 Forbidden float paths
+
+The Chronicle library (`gdx/src/chronicle/**`) must not contain `float`, `double`, `long double`, `<cmath>`, `<random>`,
+`std::chrono` (except in the profiler), `rand`, `time(`, thread ids, or pointer values used as keys. A CI lint greps for
+them. There are exactly three crossing points, each in one named file:
+
+| Crossing | File | Rule |
+|---|---|---|
+| config text → `fx` | `chronicle/knobs.cpp` | decimal **text** is parsed with integer arithmetic (`round-half-even(digits·65536 / 10^k)`), never `strtod` |
+| Bubble float → `fx` | `chronicle/ingest.cpp` | `fx_from_float_boundary(f) = (i32)floor(f·65536 + 0.5)` with saturation, applied when a Deed or command is **journaled**. The journal stores the `fx`, so replays never touch floats. |
+| `fx` → display | `chronicle_gd/views.cpp` | `v / 65536.0` for views only; one-way |
+
+Other determinism hazards that are also linted: iteration over `std::unordered_map`/`unordered_set` (use sorted
+`std::map` or sorted vectors), `std::sort` with a comparator that can tie (every sort key ends with the entity ID),
+reading the wall clock, and depending on WorkerThreadPool task order.
+
+---
+
+## 4. Random numbers (counter-based)
+
+### 4.1 Algorithm (decided): chained SplitMix64 finaliser
+
+```cpp
+u64 mix64(u64 z) {                       // SplitMix64 finaliser (Steele/Vigna)
+    z += 0x9E3779B97F4A7C15ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
+u64 rng(u64 world_seed, EntityId entity, Stream stream, u64 key, u32 n) {
+    u64 salt = knobs.salt(domain_of(stream));            // §13; 0 by default
+    u64 h = mix64(world_seed ^ 0x52454C4D5F524E47ull);   // "RELM_RNG"
+    h = mix64(h ^ entity);
+    h = mix64(h ^ (((u64)stream << 48) | ((salt & 0xFFFFFFFFull) << 16) | (n >> 16)));
+    h = mix64(h ^ key);
+    return mix64(h ^ (u64)(n & 0xFFFF));
+}
+```
+
+- Philox was rejected: costlier, and the sim needs one draw per decision, not bulk streams. Quality is checked by a
+  PractRand smoke test over 2³⁰ outputs in CI-nightly **[PROVISIONAL: test added in M1]**.
+- `key` is usually the **tick** of the pass. It may instead be a revision counter (plan revisions, §4.4) or a
+  worldgen coordinate; the call site documents which.
+- `n` is the draw index within one `(entity, stream, key)`. Intent functions get an `RngCursor` that holds those three
+  values and increments `n` itself, so the call order inside one pure function is the only thing that matters.
+- **No draw ever depends on another entity's draw count.** One extra draw for Alice never changes Bob.
+- `mix64` and `rng` are exposed to GDScript as static methods of `ChronicleRng` (§17), so planners never re-implement
+  64-bit multiplication in GDScript.
+
+### 4.2 Derived draws (`chronicle/rng.h`)
+
+| Helper | Definition |
+|---|---|
+| `u32 next_u32()` | high 32 bits of `rng(...)` |
+| `u32 below(u32 bound)` | `(u64)next_u32() * bound >> 32` (Lemire, no rejection; bias < 2⁻³² · bound, accepted) |
+| `i32 range(i32 lo, i32 hi)` | `lo + below(hi − lo + 1)` (inclusive) |
+| `fx unit()` | `next_u32() >> 16` → [0, 1) in Q16.16 |
+| `bool chance(fx p)` | `unit() < fx_mul(p, domain_scale)` clamped to [0, 1]; see §13.2 |
+| `fx bell(fx spread)` | Irwin–Hall: `(unit()+unit()+unit()+unit() − 2.0) · spread`, range ±2·spread |
+| `u32 pick_weighted(span<const fxl> w)` | cumulative sum in `fxl`, `unit()` scaled by the total, first index whose cumulative sum is greater; zero total → index 0 |
+| `void shuffle(span<T>)` | Fisher–Yates with `below` |
+
+### 4.3 Named streams
+
+`enum class Stream : u16` in `chronicle/streams.h`. The **high byte is the domain**, the low byte the sub-stream.
+Values are **append-only**: never renumber, never reuse. Each stream must be listed in §13.3 with its knobs.
+
+```
+0x00 SYS   01 ApplyOrder  02 IdSalt  03 Diag
+0x01 WG    01 Height 02 Warp 03 Rivers 04 Climate 05 Biomes 06 Resources 07 SiteFounding
+           08 Cultures 09 Factions 0A Roads 0B POI 0C Lairs 0D Provinces
+           0E Faiths 0F Myth 10 Calendar 11 Ley
+0x02 GEN   01 Name 02 Traits 03 Quirks 04 Look 05 Attributes 06 Ambition 07 Faith 08 Skills 09 Background
+           0A EraName 0B AnimalTraits
+0x03 DEM   01 Birth 02 Death 03 Marriage 04 Migration 05 Illness 06 Twins 07 NotableDeath
+0x04 ECO   01 Production 02 Price 03 Caravan 04 RoadDecay 05 Growth 06 Trade
+0x05 PPL   01 Decision 02 Opinion 03 Memory 04 Rumour 05 Schedule 06 CatchUp 07 Lie 08 Witness
+0x06 POL   01 Policy 02 Succession 03 Plot 04 Diplomacy 05 War 06 Battle 07 Admin 08 Justice
+           09 RevoltResponse 0A Colony 0B Verdict
+0x07 INJ   01 Roll 02 Plague 03 Drought 04 MonsterMigration 05 Omen 06 Prophet 07 OreStrike 08 DarkEvent
+0x08 FIRE  01 Ignite 02 Spread 03 Response 04 Rebuild 05 Casualty
+0x09 MON   01 LairGrowth 02 Raid 03 Migrate 04 Spawn 05 Bestiary 06 Hunt 07 Response
+0x0A QST   01 Detect 02 Beat 03 Twist 04 Director 05 Reward 06 Moot 07 Complication 08 Callback
+0x0B CNT   01 SettlementPlan 02 BuildingPlan 03 Interior 04 DungeonPlan 05 NpcLook 06 Loot 07 Ageing 08 BiomePOI
+           09 BiomeQuirk 0A Flora 0B Text 0C Loadout 0D MonsterLook 0E SettlementIdentity 0F ItemLook
+0x0C TRV   01 Encounter 02 Weather 03 Defeat 04 News
+0x0D MAG   01 NpcCaster 02 Backlash 03 Surge 04 Aptitude 05 Lore 06 Guild 07 WitchHunt
+0x0E CRF   01 Variance 02 Profile 03 Repertoire 04 Feast
+0x0F PLR   01 Gather 02 Farm 03 Disease 04 Gamble
+```
+
+**Domain and sub-stream limits.** Domains are `0x00..0x0F` and sub-streams `0x01..0x1F`: Chronicle's per-stream scale
+table has 16 × 32 slots (`stream_slot`). 0x0F PLR is the last domain that fits; a 17th domain, or a 32nd sub-stream in
+one domain, needs the slot table widened in the same change (no golden moves, it is an index).
+
+**Registry names (v0.2).** Config, biome data and the New Game UI name streams by dotted **registry names**
+(`worldgen.biome`, `fire.response`, …) declared in `data/config/schema.json → rng_streams[]`. Each registry entry
+lists the `Stream` constants it covers in its `enum` field (one name may cover several constants, e.g.
+`people.demography` = DEM_Birth/Death/Marriage/Illness/Twins/NotableDeath) and its `side`: `sim` (drawn by
+Chronicle), `planner` (drawn by GDScript planners from a plan seed derived on the `CNT_*` constant, §4.4) or `local`
+(`LocalRng`). **Every constant above appears in exactly one registry entry**, and `chronicle/src/streams.h` may only
+declare constants listed here; `tools/config_lint.py` L10 enforces both. The generated table is CONFIG_SCHEMA §12.
+The constants appended in v0.2 (DEM_NotableDeath, POL_RevoltResponse, and the registry gaps GEN_Background,
+PPL_Witness, POL_Colony, INJ_DarkEvent, CNT_BiomeQuirk, CNT_Flora, MAG_Surge) follow the append-only rule.
+
+**Appended in v0.3** (DESIGN_DATA_INDEX §5.2 final numbering, CRAFTING §15, GAPS §6), each with its owner and key
+convention:
+
+| Constant | Registry | Side | Entity / key |
+|---|---|---|---|
+| WG_Faiths 0x010E, WG_Myth 0x010F, WG_Calendar 0x0110 | `worldgen.lore` | sim | worldgen (entity 0); WG_Calendar observances key = settlement id |
+| WG_Ley 0x0111 | `worldgen.ley` | sim | worldgen |
+| GEN_EraName 0x020A | `history.eras` | sim | entity = faction, key = era start tick |
+| GEN_AnimalTraits 0x020B | `people.animals` | sim | entity = Animal id, key 0 (genesis, §6.13) |
+| POL_Verdict 0x060B | `crime.verdict` | sim | entity = accused, key = trial tick |
+| MON_Hunt 0x0906 | `monsters.raids` | sim | entity = party, key = tick |
+| MON_Response 0x0907 | `monsters.responses` | sim | entity = site or settlement, key = tick; the other system's stream stays as `handoff_stream` |
+| QST_Complication 0x0A07 | `quests.complications` | sim | entity = Situation, key = tick |
+| QST_Callback 0x0A08 | `quests.callbacks` | sim | entity = Situation, key = consequence row index (QST_Fill withdrawn) |
+| CNT_Text 0x0B0B | `content.text` | planner | plan seed per document owner |
+| CNT_Loadout 0x0B0C | `combat.loadout` | planner | plan seed per person |
+| CNT_MonsterLook 0x0B0D | `monsters.looks` | planner | plan seed from (party id, index) or the notable's id |
+| CNT_SettlementIdentity 0x0B0E | `content.settlement_identity` | planner | plan seed per settlement |
+| CNT_ItemLook 0x0B0F | `crafting.look` | planner | plan seed from `Item.look_seed` (CNT_Heraldry withdrawn: heraldry is `hash3(Faction.heraldry_seed, field)`) |
+| MAG_Aptitude 0x0D04, MAG_Lore 0x0D05, MAG_Guild 0x0D06, MAG_WitchHunt 0x0D07 | `magic.aptitude`, `magic.lore`, `magic.guilds`, `magic.witch_hunts` | sim | aptitude: entity = person, key 0; others: key = tick |
+| CRF_Variance 0x0E01 | `crafting.variance` | sim | entity = crafter, key = the crafter's craft serial |
+| CRF_Profile 0x0E02 | `crafting.profiles` | sim | entity = settlement, key = profile rev |
+| CRF_Repertoire 0x0E03 | `crafting.lore` | sim | entity = master, key 0 |
+| CRF_Feast 0x0E04 | `crafting.feasts` | sim | entity = eater (settlement for abstract feasts), key = meal serial |
+| PLR_Gather 0x0F01, PLR_Farm 0x0F02, PLR_Disease 0x0F03, PLR_Gamble 0x0F04 | `player.gather`, `player.farm`, `player.disease`, `player.gamble` | sim | entity = the acting player's Person (farm: the plot Building), key = that player's per-op serial. Drawn in P0 when the journaled command applies, so N players never share a counter. |
+
+**Key conventions for existing streams (v0.3):** `GEN_Background` key 1 = start date and season; `QST_Director` key 0 =
+arrival start picker; `MON_LairGrowth` key = month index during play and year in epoch history, key = week for the
+stir pass. New local registry entries: `dialogue.lines`, `dialogue.persuasion`, `magic.local`, `crafting.local`,
+`bubble.fauna`.
+
+Bubble-only randomness (hit variance, particles, critter wander, bark choice) uses a **local** generator
+(`LocalRng`, any algorithm). It is outside the contract and may only reach the sim through a journaled Deed. It is
+still parameterised: registry entries `combat.local`, `matter.local` and `bubble.local` (side `local`) name its knobs.
+
+### 4.4 Deriving per-system and per-plan streams
+
+- A system draws with `ctx.rng(Stream::X, entity)` inside its intent function. The context fixes `key = tick` of the
+  pass. Two systems never share a stream.
+- A sub-decision that needs its own independent sequence uses a different `Stream` constant (add one) rather than
+  offsetting `n`.
+- **Plan seeds**: `plan_seed = (u32)(rng(seed, owner_id, Stream::CNT_*, plan_rev, 0) >> 32)`. `owner_id` is the
+  building, site or person; `plan_rev` increments only when the owner's history changes (rebuilt, extended, aged into a
+  new condition bucket). Planners in GDScript draw from `PlanRng.new(plan_seed)`, a counter-based wrapper over
+  `ChronicleRng.rng(plan_seed, 0, stream, 0, n)`. Planners never read the world seed (plan §3.3).
+- **Worldgen** uses `entity = 0`, `key = (u64)cell_index` or a site index.
+- **Genesis** of a person uses `entity = person_id`, `key = 0`. A person's name, look, traits and quirks are a pure
+  function of their ID and their household's culture, so the baker is the same on every visit.
+
+---
+
+## 5. Entity IDs
+
+### 5.1 Layout (decided)
+
+```
+ 63   62 ............ 56   55   54 ........................................ 0
+ [0] [ type (7 bits)    ] [H] [ payload (55 bits)                            ]
+```
+
+- Bit 63 is always 0, so IDs survive GDScript's signed `int` unchanged.
+- **H = 0**: serial ID. The payload is a per-type counter starting at 1, incremented only in the serial apply phase.
+  It is never reused, even after the entity dies.
+- **H = 1**: hashed ID (promoted commoners only, §5.3).
+- `EntityId 0` is null. `type(id) = id >> 56`, `is_hashed(id) = id >> 55 & 1`.
+
+### 5.2 Types (append-only)
+
+| Code | Type | Code | Type |
+|---|---|---|---|
+| 0 | Null | 9 | Event |
+| 1 | Person | 10 | Situation |
+| 2 | Household | 11 | Building |
+| 3 | Settlement | 12 | Quest (instance) |
+| 4 | Province | 13 | Route (road edge) |
+| 5 | Faction (realms and all other factions) | 14 | Policy instance |
+| 6 | Party | 15 | Lair *(reserved; lairs are currently Sites with an occupant faction)* |
+| 7 | Site | 16 | Animal (owned animals: livestock, working animals, pets, mounts; §6.13, v0.3) |
+| 8 | Item (unique items only) | 17–126 | reserved |
+| | | 127 | Debug/test |
+
+A player is **not** an entity type: players are Persons (type 1) with a `PlayerSlot` row (§6.11, §20.1).
+
+Data IDs (materials, goods, biomes, cultures, quirks, roles, building types) are **not** entities. They are `u16`
+registry indices (`TagId`, `GoodId` = `u8`, `BiomeId` = `u8`, `CultureId` = `u16`) assigned at theme load in sorted
+token order, so they are stable for a given theme version (§14.3).
+
+### 5.3 Promotion IDs (decided)
+
+A commoner held as a household member record gets this ID when promoted:
+
+```cpp
+EntityId promoted_id(EntityId settlement, u32 household_slot, Tick birth_tick, u8 twin_index) {
+    u64 h = mix64(0x50524F4D4F544521ull ^ settlement);            // "PROMOTE!"
+    h = mix64(h ^ (((u64)household_slot << 8) | twin_index));
+    h = mix64(h ^ (u64)birth_tick);
+    return ((u64)TYPE_PERSON << 56) | (1ull << 55) | (h & PAYLOAD_MASK_55);
+}
+```
+
+- `settlement` and `household_slot` are the member's **origin** (where they were born), stored in the member record
+  and in the Person row. They never change when the person migrates, so the ID is stable for life.
+- `household_slot` is a per-settlement counter assigned when the household is founded, never reused.
+- `twin_index` (0 normally) separates siblings born on the same tick.
+- The world seed is deliberately **not** part of the ID: IDs are names, not randomness. Genesis draws still use the
+  world seed through `rng()`.
+- **Collision** (another live Person already has the ID with a different origin; expected ~10⁻⁵ per world): retry with
+  `h = mix64(h ^ k)`, k = 1, 2, … The result is recorded in the member record so it never changes afterwards.
+  Promotion is a journaled command applied serially, so the retry order is deterministic.
+- Anyone can compute the ID before promotion (`Chronicle.promoted_id(...)`), so the Bubble can spawn and draw an
+  unpromoted extra with the same face the promoted person will have.
+
+---
+
+## 6. Canonical entity tables
+
+### 6.1 Conventions
+
+- Storage is C++ struct-of-arrays or array-of-structs at the implementer's choice. The **field list and order below is
+  the serialisation and hash order** (§15, §16).
+- Serial entities live in vectors indexed by payload. Hashed persons live in a sorted map. All iteration is in
+  ascending ID order.
+- Field tags: **[derived]** = cache recomputed after load, not saved and not hashed. **[local]** = owned by the Bubble,
+  saved in the non-contract `BUBL` chunk, not hashed. **[region]** = populated only while the entity is in Region scope
+  or individual; cleared (zeroed) on fold-back. **[Mn]** = a *staged* field (below).
+- `PlaceRef` = an `EntityId` of a Settlement, Building, Site, Party or Province (0 = nowhere).
+- `NameRef` = `{CultureId culture; u32 name_seed; EventId epithet; u32 lineage_seed; u32 parent_seed}`. Text is realised
+  by the theme grammar (§14). v0.3 appended `lineage_seed` (inherited per the culture's `lineage_inherit`: paternal,
+  father_name, clan, house, hold, lineage or none) and `parent_seed` (the father's `name_seed` at birth); both change
+  the state hash.
+- Fixed-capacity inline arrays are noted `[N]`; side tables are noted `→ Table`.
+- Every row starts with `EntityId id; u32 flags; Tick created;`, omitted below.
+- **Staged fields (v0.3).** A field whose system has not landed yet is *staged*: it is part of the layout but is not
+  serialised until the chunk version that implements it. Present fields are always serialised **in the order listed
+  here**; implementing a staged field bumps that chunk's `chunk_version` (§15.5) and re-blesses goldens. A field tagged
+  **[Mn]** is expected by milestone n; untagged fields of tables Chronicle already writes are expected now (§19.1 lists
+  the current gaps). This replaces the "append at the end only" reading of §18 rule 3 for staged fields; fields that
+  are new to the contract are still appended.
+- **Accepted M1 extensions.** Fields Track S appended after the contract fields (marked *ext* below) are accepted into
+  the contract in the position shown.
+
+### 6.2 Person
+
+| Field | Type | Notes |
+|---|---|---|
+| origin_settlement, origin_household_slot, birth_tick, twin_index | `EntityId, u32, Tick, u8` | identity for hashed IDs; kept for serial too |
+| death_tick | `Tick` | −1 if alive |
+| sex, body | `u8, u8` | body plan token index (theme); also accepts **monster body tokens** for notable monsters (v0.3) |
+| name | `NameRef` | full NameRef (§6.1), including `lineage_seed`, `parent_seed` |
+| culture, faith | `CultureId, TagId` | |
+| household, residence | `EntityId ×2` | residence = settlement |
+| location | `PlaceRef` | coarse; exact position is **[local]** |
+| party | `EntityId` | 0 if not in a party |
+| role | `TagId` | core role token (§14.2), e.g. `role.ruler`, `role.artisan` |
+| employer, liege | `EntityId ×2` | |
+| traits | `Trait[8]` | §7.1, in that order |
+| quirks | `u16[3]` | 0 = empty slot |
+| attributes | `u8[5]` | Might, Grace, Wits, Presence, Vigor (0–100) |
+| health | `Lvl` | 255 = whole |
+| wounds | `u16` | 16 lasting-injury bits; their meanings are `data/combat/hit_zones.json` (theme names them) |
+| fame, infamy | `fx ×2` | kept separate (Fable style) |
+| wealth | `fxl` | coin |
+| needs | `Lvl[6]` | **[region]** food, safety, rest, social, wealth, purpose |
+| mood | `i8` | World-tier persons use household/cohort mood |
+| ambitions | `Ambition[2]` | `{u16 template; EntityId target; fx progress; Tick since}` |
+| schedule_phase, last_local_tick | `u8, Tick` | **[region]**; catch-up anchor (§11.4) |
+| look_rev | `u16` | bumps `NpcLook` plan revision (wealth tier, wear, morphology) |
+| tier_state | `u8` | Cohort(0, not a row) / Transient / Permanent / Notable / Player |
+| office | `EntityId` | *ext*: province governed (0 = none) |
+| plot | `EntityId` | *ext*: the plot Situation this person belongs to |
+| spouse | `EntityId` | *ext*: mirrors the `spouse` bond edge |
+| parent | `EntityId` | *ext*: dynastic parent (the one who raises the child) |
+| → Info, Relationship, Skills, Membership, PlayerSlot | side tables | §6.11 |
+
+Flags (bit values fixed in v0.3, matching the M1 code): `ALIVE 1, NOTABLE 2, HASHED 4, PLAYER 8, PERMANENT 16,
+IN_BUBBLE 32, CAPTIVE 64, OUTLAW 128, COMPANION 256, HIDDEN_IDENTITY 512` (HIDDEN_IDENTITY: shapeshifters, disguises).
+`PLAYER` is set exactly when a `PlayerSlot` row points at the person; code tests the flag or the slot table, never a
+global "the player" id.
+
+**Genesis traits (v0.3, CRAFTING §11 and GAPS G-44).** §7.1's genesis gains two deterministic, bounded terms and no new
+draws: `t = clamp(culture_mean[t] + resource_nudge[t] + hardship[t] + bell(people.trait_spread · 25), −100, 100)`.
+- `resource_nudge[t]`: weighted sum of the trait nudges of the birth settlement's top 3 resource tokens
+  (`data/crafting/npc_profiles.json → resource_tendencies`), times `crafting.resource_personality`, clamped to ±10 per
+  axis. It is the only resource → person term.
+- `hardship[t]`: famine, war or plague events in the birth settlement within 5 years after `birth_tick` shift traits by
+  the table in GAPS G-44, times `people.hardship_imprint`, clamped to ±10 per axis. Applied in closed form at genesis
+  or promotion; no ongoing state.
+
+### 6.3 Household
+
+| Field | Type | Notes |
+|---|---|---|
+| settlement, household_slot | `EntityId, u32` | |
+| culture, faith | `CultureId, TagId` | |
+| head | `EntityId` | a Person row if individual, else 0 (head is member 0) |
+| members | `Member[12]`, `u8 count` | see below |
+| dwelling | `EntityId` | Building |
+| wealth | `fxl` | |
+| food | `fx` | days of food in store |
+| mood | `i8` | cohort mood used at World tier |
+| role | `TagId` | main livelihood, keys cohort summaries |
+| good | `u8` | *ext*: the good the household produces (keys the economy; `GOOD_NONE` = none) |
+
+`Member { Tick birth_tick; u8 twin_index; u8 sex; u8 age_band; TagId role; u8 flags; EntityId promoted_id; }`.
+A member with `promoted_id ≠ 0` is a Person row; the member record stays as the household's pointer. Births add
+members; deaths and departures remove them (emigrants travel as their member record to the new household, origin
+fields unchanged).
+
+### 6.4 Settlement
+
+| Field | Type | Notes |
+|---|---|---|
+| name | `NameRef` | |
+| province, site | `EntityId ×2` | |
+| founded, founding_reason | `Tick, TagId` | `found.ford`, `found.crossroads`, `found.mine`, `found.shrine`, `found.harbour`, … |
+| tier | `u8` | hamlet 0 … metropolis 4 |
+| culture, faith, owner | `CultureId, TagId, EntityId` | owner = faction |
+| stock, demand | `fxl[G]` ×2 | G = goods in the resolved `economy.goods_set` (8 for basic8, ≤ `MAX_GOODS` = 32); fixed per world, so no count prefix |
+| price, price_smoothed | `fx[G]` ×2 | `p = base · clamp((demand+ε)/(stock+ε), 0.25, 4)` |
+| safety, prosperity, food_security, unrest | `fx ×4` | 0..1 |
+| garrison, walls | `u16, u8` | |
+| x, z | `VPos` | *ext*: position in voxels |
+| land, yield | `u32[G]`, `fx[G]` | *ext*: worker capacity per good (fields, pasture, woods, quarry, mines, workshops); local resource multiplier from the Map |
+| next_household_slot | `u32` | *ext*: §5.3 household slot counter (never reused) |
+| besieger, siege_progress | `EntityId, fx` | *ext* |
+| fire | `FireState` | *ext* order, §12: `{u8 active, intensity, response, flags; fx burned; Tick started; EventId event}` |
+| ruined, caravans, fire_delay | `u16, u8, u8` | *ext*: dwellings burned and not yet rebuilt; caravan parties homed here; hours before bucket chains form |
+| workers | `u32[G+1]` | adults by produced good, `[G]` = non-producers. **State** (saved and hashed), accepting Track S deviation 3: it is age-banded at the last rebuild and cannot be derived at load. |
+| buildings | `→ Building` list, sorted by slot **[M3]** | |
+| build_queue | `BuildIntent[≤16]` **[M3]** | ordered intents exported to content |
+| craft_profile | `CraftProfile` **[M5]** | CRAFTING §11: `{u16 rev; Product products[8]; u8 cuisine_quality}`, `Product = {u64 craft_key; u8 quality; u32 look_seed; u8 quirks[2]}` for blade, heavy, polearm, armour_metal, armour_soft, bow, staple_dish, remedy. Stats are never stored (recomputed from the craft key). Recomputed only as a P1 Reaction to a changed input (founding, resource strike or exhaustion, route opened or closed, best smith died or moved 20 skill points, majority culture change) and at decade compaction; tie-breaks on `CRF_Profile` (key = rev). State, because inputs drift between recomputes. |
+| cohorts | `Cohort[≤16]` **[derived]** | `{TagId role; u32 count; i8 mood}`, rebuilt daily from households |
+| population, households | `u32`, `EntityId` list **[derived]** | |
+
+### 6.5 Building
+
+`settlement, site: EntityId; slot: u16; type: TagId; lot: VPos[4] (x0,z0,x1,z1); storeys: u8; condition: Lvl;
+burn: Lvl; owner: EntityId; built: Tick; plan_rev: u16; archetype_version: u16; history: EventId list (append-only);
+style_culture: CultureId; district: u8` **[M3]**.
+Flags: `RUINED, BURNING, UNDER_CONSTRUCTION, ABANDONED, FIREBREAK, WELL` (well = water source for bucket chains).
+
+- `type` is the TagId `bt.<id>` of a STRUCTURES type (content reads types); its **role** is a §14.2 building role (the
+  sim counts roles). `seat` counts as `hall` for role counts.
+- `style_culture` (v0.3, STRUCTURES §12): the builder's culture at build time, for conquest layering; a conquered
+  town keeps old buildings in the old style. `district` (v0.3): district index from the SettlementPlan.
+- `owner` may be a player's Person: a player-built structure registers as a Building row with that owner (GAPS G-1),
+  so Chronicle can tax, raid or burn it.
+- `type` changes only through a `convert` BuildIntent (§6.11), which keeps the history and emits `BuildingConverted`.
+
+### 6.6 Province
+
+`name: NameRef; owner: EntityId (faction); capital: EntityId; settlements: EntityId list (sorted); neighbours:
+EntityId list (sorted); resources: fx[5] (fertility, ore, fish, timber, stone); danger: fx;` *ext:* `plague_until,
+drought_until: Tick; plague_event, drought_event: EventId; biome: u8 (dominant biome class)`; then `biome_share:
+u8[≤8] {BiomeId, share}` **[M3]**`; weather_today: u8 (TagId index)` **[M4]**`; lairs: EntityId list` **[M5]**`;
+region_flag: u8 [derived]`.
+The Map cells of a province are the Map's per-cell `province` field (the Map regenerates from seed and knobs, §15.2),
+so the M0 `cells: CellRange list` field is dropped. Provinces are the **intent-parallel partition** (§8.3).
+
+### 6.7 Faction (realms and every other faction)
+
+| Field | Type | Notes |
+|---|---|---|
+| kind | `u8` enum | Realm 0, VassalHolding 1, Guild 2, Cult 3, Order 4, BanditCompany 5, Colony 6, CityState 7, MonsterTribe 8 |
+| name, culture | `NameRef, CultureId` | |
+| faith | `TagId` **[M7]** | |
+| parent | `EntityId` | liege faction; depth ≤ 2 in v1 |
+| leader, heir | `EntityId ×2` | |
+| government, succession_law | `TagId, u8` | succession: Primogeniture 0, Elective 1 (v1); `strongest_claim` is v2 only (until then its weight folds into Elective) |
+| policies | `EntityId[6]` **[M7]** | Policy instances |
+| treasury | `fxl` | |
+| legitimacy, cohesion, admin_capacity, admin_load | `fx ×4` | |
+| holdings | Settlement ID list (sorted) | provinces held are derived from their settlements |
+| wars, claims | sorted side lists: wars `{EntityId other; u8 kind; Tick since; EventId cause}`, claims `EntityId` | |
+| capital, army, plot | `EntityId ×3` | *ext* |
+| war_weariness | `fx` | *ext* |
+| last_succession | `EventId` | *ext* |
+| origin | `EntityId` | *ext*: realm it seceded from |
+| treaties | sorted side list, same row as wars | *ext* order (marriage pacts and every later treaty kind) |
+| heraldry_seed | `u32` **[M3]** | heraldry is `hash3(heraldry_seed, field)` through the culture's weights; no stream |
+| faith_patron | `u16` **[M7]** | v0.3 (CULTURES): patron deity index in the faction's faith |
+| → Membership | side table `{person, rank u8, joined Tick}` **[M7]** | players hold ranks here like anyone else |
+| → Standing | side table `{faction, person, standing: fx}` **[M7]** | v0.3: replaces the M0 field `standing_with_player`, which assumed one player. One row per (faction, player Person); notables may get rows too. |
+
+### 6.8 Party
+
+`kind: u8 (Army 0, Caravan 1, Warband 2, MonsterPack 3, Pilgrims 4, Refugees 5, Patrol 6, PlayerParty 7); owner:
+EntityId; leader: EntityId; notables: EntityId list` **[M4]**`; troops: {TagId type; u16 count}[≤6]; pos: VPos(x,z);
+route: Route EntityId list` **[M8]**`; route_ix: u16` **[M8]**`; goal: PlaceRef; order: u8; speed: i32 voxels/tick;
+strength: fx` **[M4]**`; morale, supplies: fx; home: PlaceRef;` *ext:* `cause: EventId; cargo: fxl[G]; depart, arrive:
+Tick` (caravans: the current leg; position is interpolated).
+
+- **Orders** (v0.3 numbering = the M1 code, then appended): Idle 0, Trade 1, Return 2, Travel 3, Siege 4, Raid 5,
+  Patrol 6, Flee 7, Escort 8, Hunt 9.
+- **Troops** `type` is a TagId that accepts role tokens and **species tokens** (monster packs, v0.3). A party with one
+  troop type has one row.
+- A `PlayerParty` has the player as leader; with several players each slot leads its own PlayerParty, or one leads and
+  the others are `notables` of it.
+
+### 6.9 Site
+
+`kind: TagId (core site role, §14.2); biome: BiomeId; cell: VPos(x,z); footprint: VPos[4]; plan_seed: u32;
+plan_rev: u16; archetype_version: u16; condition: Lvl; occupant: EntityId (faction); threat: fx; population: u16;
+dark: u8 (bitmask: execution, burial, mass_grave, battlefield, plague, torture, cult)`; `history: EventId list`;
+v0.3 appended: `hoard_value: fxl` (drake hoards, MONSTERS); `sanctity: fx` (abstract, −1..+1; QUESTS, MAGIC);
+`last_entered_tick: Tick` (−1 = never; `unexplored_ruin` opportunities); `stage: u8` **[derived]** (lair stage 0–4
+from population / capacity, MONSTERS). The whole table is **[M3]**.
+Settlements, dungeons, lairs, ruins, shrines, battlefields, gallows, crypts and POIs are all Sites. Dark places are
+first-class Sites (owner decision 3). How much gore they show is decided at surfacing, not in the sim (§14.4).
+
+**Player-hamlet path (GAPS G-1, v0.3).** Outside any settlement, when 3 or more Buildings owned by players stand within
+one Map cell's 8-neighbourhood and one of them has the `hearth` flag, the next daily pass emits a `found` BuildIntent
+(`cause` = the event of the last building's completion). Applying it creates a Site (`kind = settlement`) and a
+Settlement (`founding_reason = found.player_hamlet`, `owner` = the founding players' faction or 0, tier hamlet) and
+re-points those Buildings at it. From then on it is an ordinary settlement: migration (`systems.migration`) can bring
+settlers, and it can be taxed, raided or burned.
+
+### 6.10 Item (unique items only)
+
+`base: TagId; material: u16 (MatterSim material id via theme); quality: u8; count: u16; maker: EntityId; holder:
+PlaceRef or Person; owner_of_record: EntityId (theft tracking); durability: u16; enchant: u32 (reserved);
+history: EventId list`; v0.3 appended (CRAFTING §13): `craft_key: u64; look_seed: u32; quirks: u8[2]; origin:
+EntityId (settlement whose profile or forge made it); made: Tick; corrosion: u8; wear_flags: u8 (dented, soaked,
+burned, broken); freshness: Lvl`. `durability` is CRAFTING's "condition". The table is **[M5]**.
+Commodity goods are never entities; they are `fxl` stocks.
+
+- **Stats are never stored.** They are recomputed from `craft_key` (+ material, quality, quirks) by the pure craft
+  function, so records stay small and reproducible. `crafting.max_quirks` ≤ 2 because `quirks` is `u8[2]`.
+- **One item model, bounded promotion.** Every non-commodity item is first a ~40-byte **item record** (the same fields
+  minus `history` and `holder`) in a **per-player item ledger** (`LDGR` chunk, §15.2): host-authoritative, keyed by
+  player slot, outside the state hash, written by the same versioned delta encoders as saves (§20.5). A record becomes
+  an Item **entity** only when it matters to someone else: it is the instrument of a Deed (promoted at Deed
+  submission), it leaves a player's hands into the world and is fine or better, masterwork or quirked, it is given to or
+  taken from a notable, a quest names it, or it is an heirloom older than 30 years. Crafting alone never promotes.
+- **Caps:** at most `crafting.promoted_cap` (default 64) promoted Items whose last link is a given player, and at most
+  `crafting.settlement_item_cap` (default 8) held by NPCs per settlement. Over a cap, the least recently referenced
+  item that no live Event, Quest or notable names is demoted back to a record (its EventIds are kept). Items named only
+  by compacted events demote at decade compaction. Promotion and demotion are journaled `Promote`/`Demote` entries.
+
+### 6.11 Side tables
+
+| Table | Row | Caps |
+|---|---|---|
+| **Info** (facts, memories and rumours: one model) | `{holder, event: EventId, subject: EntityId, source: EntityId, confidence: Lvl, valence: i8, salience: Lvl, hops: u8, distortion: u8, learned: Tick}`. A memory is a row with `hops = 0`. Serialised per holder (§15.2 `INFO`), so `holder` is implicit; `source`, `confidence` and `distortion` are **[M2]**. | notables and anyone who met a player: 32; others: 4 memories + 8 active facts. **[PROVISIONAL until M2]**: the M1 World tier keeps 8 per person. Eviction: lowest `salience·confidence`, then oldest, then lowest event ID. |
+| **Relationship** (directed) | `{from, to, opinion: Opinion, familiarity: Lvl, bonds: u16}`. Serialised per `from` (§15.2 `RELN`), so `from` is implicit. Bond bits: kin 1, spouse 2, rival 4, oath 8, debt 16, lover 32, mentor 64, liege 128, companion 256, life_debt 512 (v0.3: the `rescued` defeat outcome) | ~30 per notable (`people.relationship_cap`); **[PROVISIONAL until M2]**: 16 in the M1 World tier. Eviction: lowest `|opinion|·familiarity`, never kin/spouse/oath/life_debt |
+| **Skills** **[M2]** | `{person, skill: u8, level: u8, xp: u16}`; skill indices in §14.2 | notables, companions, players |
+| **Situation** | `{id, kind: u8, wanting: EntityId[3], subjects: EntityId[3], place: PlaceRef, urgency: fx, due: Tick, stakes: fx, causes: EventId[2], state: u8, event: EventId` (*ext*: the event that opened it)`, predicate: {op u16, target EntityId, field u16, cmp u8, value fx}` **[M4]**`, subkind: TagId, strikes: u8, ladder: u8` **[M4]**`}`. v0.3: `subkind` carries the cross-area subkinds (`witch_trial`, `licensing_raid`, `lair_threat`, the `opportunity` subkinds…; registry `data/quests/situation_kinds.json → cross_area_subkinds`), `strikes` counts failed approaches, `ladder` indexes the clock ladder (`data/quests/clocks.json`). Kinds below. | |
+| **Quest** **[M4]** | `{situation, giver, player, beat: u16, twist: u16, approach_stakes: fx[4], state, variant: u8, credit: u8}` + side list `QuestPredicate[≤4]` (same shape as the Situation predicate). `player` is the accepting player's Person (any slot); `credit` is the shared-credit share of the other players and allies. | |
+| **BuildIntent** **[M3]** | `{seq, kind: u8, type: TagId, slot, cause: EventId}`; kinds: found 0, build 1, upgrade 2, repair 3, rebuild 4, raze 5, wall 6, **convert 7** (v0.3: same footprint, new type; mansion → tenement, temple re-dedication, house → plague house, a seized guildhall; emits `BuildingConverted`, history keeps the old type) | |
+| **PlayerSlot** (v0.3, §20.1) | `{slot: u8, person: EntityId, joined: Tick, focus_province: EntityId, last_client_seq: u32, flags: u8}`; flags: HOST 1, ACTIVE 2 (has a body in the world). Rows sorted by `slot`. | `slot` 0..N−1; N is a host setting (1 in the initial release) |
+| **Standing** **[M7]** | `{faction, person, standing: fx}` (§6.7) | one row per (faction, player) plus notables on demand |
+
+<!-- enum SituationKind -->
+```
+SituationKind (u8, append-only; data/quests/situation_kinds.json core_index must match)
+   0 shortage          1 feud              2 threat            3 debt
+   4 missing_person    5 succession        6 plot_forming      7 caravan_missing
+   8 ambition_blocked  9 heresy           10 siege            11 lost_item
+  12 fire             13 opportunity
+```
+
+- `fire` (12) is contract-owned (§12); at the World tier fire is abstract settlement state and opens no Situation; Region
+  and quest code open one when a player can act on a fire.
+- `opportunity` (13, accepted v0.3) is the lure kind: subkinds `treasure_rumour`, `contest`, `unexplored_ruin`,
+  `pilgrimage`, `bounty`. Rate: `quests.lure_rate`.
+- Requested but **not accepted yet**: `apprenticeship` (CRAFTING §16). Until QUESTS defines it, an apprenticeship is
+  `ambition_blocked` with the player as `wanting` and subkind `apprenticeship`.
+- Defeat outcomes map onto existing kinds (`data/combat/defeat.json` is canonical): robbed → `lost_item`, debt →
+  `debt`, captured → `missing_person` (subject = the defeated player), rescued → `debt` plus a `life_debt` bond and a
+  callback; `none` is a fixed brawl result.
+
+### 6.12 Event (the log)
+
+| Field | Type | Notes |
+|---|---|---|
+| id | `EventId` (type 9, serial) | strictly increasing in apply order; never reused |
+| tick | `Tick` | |
+| kind | `u16` core `EventKind` | the enum below (append-only) |
+| subkind | `TagId` | theme detail (which spell, which crime, which policy tag) |
+| place | `PlaceRef` | |
+| actors | `{EntityId id; u8 role}[4]` | roles: agent 0, victim 1, target 2, beneficiary 3, witness 4, instrument 5 |
+| causes | `EventId[2]` | 0 = none; see §9.2 |
+| magnitude | `fx` | system-defined 0..∞ |
+| base_importance | `fx` | magnitude × fame × rarity; **proximity to a player is applied at view time only** (per viewing player) |
+| payload | `i64[2]` | kind-specific (e.g. old/new condition, goods id and amount) |
+| flags | `u16` | SECRET 1, WITNESSED 2, TRACED 4, DEED 8, PLAYER_INVOLVED 16, FABRICATED 32 (a lie), GORE 64 (surfacing hint) |
+| origin | `u8` | Chronicle 0, BubbleDeed 1, PlayerCommand 2, Injector 3 |
+| deed_kind | `u16` | v0.3: the `DeedKind` (§10.1) when `kind = Deed`, else 0. Appended, so `EVNT` bumps its chunk version. |
+
+`PLAYER_INVOLVED` means *any* player Person is an actor; which player is read from the actors, never from a global.
+
+<!-- enum EventKind -->
+```
+EventKind (u16, append-only; 0-46 are the M1 Chronicle values)
+   0 None                 1 Founded              2 Death                3 Succession
+   4 WarDeclared          5 Peace                6 Battle               7 SettlementCaptured
+   8 Annexed              9 PlotFormed          10 PlotJoined          11 PlotRevealed
+  12 Execution           13 Exile               14 Revolt              15 RevoltRecognised
+  16 RealmFell           17 Famine              18 PriceShock          19 Plague
+  20 Drought             21 OreStrike           22 TierChange          23 DebugNudge
+  24 ArmyRaised          25 ArmyDisbanded       26 CapitalMoved        27 NotableArrived
+  28 OfficeGranted       29 PlotAbandoned       30 SuccessionCrisis    31 Married
+  32 Birth               33 FireStarted         34 FireFought          35 FirebreakCut
+  36 FireContained       37 BuildingBurned      38 Rebuilt             39 CaravanLost
+  40 Promoted            41 FellInBattle        42 MarriagePact        43 Sacked
+  44 AllianceCall        45 ColonyFounded       46 ColonyJoined
+  47 Deed                48 AmbitionFulfilled   49 AmbitionThwarted    50 InjectorStarted
+  51 SituationOpened     52 SituationClosed     53 SiteCleared         54 Seizure
+  55 ThreatEscalated     56 CaravanRecovered    57 Reconciled          58 Judgement
+  59 FeudEscalated       60 DebtForgiven        61 DebtCollected       62 MissingPresumedDead
+  63 Pardon              64 Riot                65 PlagueEnded         66 FactionDissolved
+  67 Purge               68 Rite                69 Burial              70 Expulsion
+  71 ContestWon          72 PolicyEnacted       73 PolicyRepealed      74 BountyPosted
+  75 ExecutionScheduled  76 Harvest             77 EraBegan            78 EraEnded
+  79 GuildSchism         80 LicenceIssued       81 LicenceRevoked      82 WitchTrial
+  83 TomeFound           84 SpellDiscovered     85 Duel                86 Brawl
+  87 Rout                88 MonsterRaid         89 Flood               90 Shipwreck
+  91 BuildingConverted   92 Crafted             93 Feast               94 FeastSickness
+  95 TechniqueLearned    96 PatternWritten      97 Trial               98 Verdict
+  99 Election           100 Inheritance        101 Massacre           102 PlayerJoined
+ 103 PlayerLeft
+```
+
+Who asked for what (v0.3): 47–51 complete the M0 examples and §9.1 ("every Situation opened or closed"); 52–71 QUESTS
+(`SituationClosed` payload = outcome and approach); 72–76 DIALOGUE (`PolicyEnacted`/`PolicyRepealed` carry the
+policy tag as `subkind`; QUESTS' `Policy(subkind)` uses them); 77–78 CULTURES; 79–84 MAGIC (`SpellDiscovered` is
+emitted for players only, for the journal); 85–87 COMBAT; 88–90 MONSTERS; 91 STRUCTURES; 92–96 CRAFTING (`Crafted`
+only for masterworks or the first appearance of a quirk per player); 97–100 GAPS (trials G-19, elections G-45,
+inheritance G-21); 101 §14.4 dark events; 102–103 §20.
+
+**Aliases** (names used in design docs and data that are *not* separate kinds): `PeaceMade` = Peace (5); `Marriage` =
+Married (31); `NotableDeath` and `PlagueDeath` = Death (2) with a rank condition or with `causes[0]` = the Plague
+event; `Killed`, `Theft`, `Arson`, `Rescue`, `Desecration`, `BuildingDamaged` = `Deed` (47) with that `deed_kind`.
+
+### 6.13 Animal (v0.3, GAPS G-25 and G-7) **[M4]**
+
+Owned animals that someone can see, steal, ride or mourn: town livestock as agents (M4), mounts (M8), pets (M11).
+Cohort-level animals stay numbers in a household; wild fauna and monsters are not Animals (they are Bubble agents and
+Parties).
+
+| Field | Type | Notes |
+|---|---|---|
+| species | `TagId` | content token (stable id; display name in the theme) |
+| kind | `u8` | livestock 0, working 1 (dog, cat, draught), mount 2, pet 3 |
+| owner | `EntityId` | Person, Household or Settlement; a player's Person for player animals |
+| home, location | `PlaceRef ×2` | stable, pen or property; coarse location (exact position is **[local]**) |
+| name | `NameRef` | named animals only (pets, mounts, the goose that guards the bridge); `name_seed` 0 = unnamed |
+| birth_tick, death_tick | `Tick ×2` | −1 = alive |
+| bold, hot | `Trait ×2` | the two temper axes reused from §7.1 (fear near fire and monsters, biting, bolting); genesis on `GEN_AnimalTraits` with `people.trait_spread` |
+| health | `Lvl` | |
+| value | `fx` | market value in coin (theft and sale) |
+
+Flags: `ALIVE 1, STOLEN 2, IN_BUBBLE 4, COMPANION 8`. Taking an animal without consent is a `Theft` Deed (a horse
+theft also opens `lost_item`); monsters carrying off livestock kill or remove Animal rows through Events. Chunk `ANML`.
+
+---
+
+## 7. Personality
+
+### 7.1 The 8 traits (exactly these, in this order)
+
+Stored as `Trait` (`i8`), −100..+100, positive pole first. Index order is the storage and hash order.
+
+| # | Axis (+ / −) | Drives |
+|---|---|---|
+| 0 | **Bold / Timid** | combat stance (Press vs Guard), flee threshold, risk weight in decisions (rebellion, adventure, raids), firefighting role (Bold enters burning houses and leads bucket chains; Timid saves belongings or flees), willingness to confront the player |
+| 1 | **Kind / Cruel** | mercy vs execution, treatment of captives and debtors, use of gallows and torture (dark events), charity and alms, approval of the player's violent deeds, NPC harmful-spell gating |
+| 2 | **Honest / Deceitful** | lying in dialogue (FABRICATED facts), rumour distortion added per hop, quest-giver lies (beat template), bribe acceptance, trade fraud, keeping treaties |
+| 3 | **Greedy / Generous** | price markup, theft and smuggling, tolls and tax policy, gifts, caravan arbitrage aggressiveness, looting; looks (rings, well-fed) |
+| 4 | **Pious / Profane** | tithes and temples, sanctity use, reaction to necromancy, heresy and desecration of crypts, pilgrimages, policy preferences |
+| 5 | **Ambitious / Content** | ambition generation rate, office-seeking, plotting, marrying up, migrating to cities, starting businesses |
+| 6 | **Loyal / Fickle** | plot recruitment resistance, desertion, betrayal, companion leaving, contribution to faction cohesion, oath bonds |
+| 7 | **Hot / Calm** | escalation speed, brawls and duels, opinion swing size, decision noise temperature, casting in anger, panic in fires |
+
+- **Genesis**: `t = clamp(culture_mean[t] + bell(people.trait_spread · 25), −100, 100)` from `GEN_Traits`. Children
+  of two individual Persons: `t = (parent_mean + fresh_draw) / 2` (integer, rounding toward zero). Hashed commoners
+  never blend parents, because their parents' individuality depends on where the player has been.
+- **Decision utility** (`PPL_Decision`): `score = base + Σ_t fx_mul(w_t, t/100) + needs_term + opinion_term +
+  ambition_term + noise`, `noise = bell(people.decision_noise · (1 + max(Hot,0)/100) · 0.1)`. Weights `w_t` are data in
+  the action template. Ties broken by template ID.
+- **Opinion drift** (weekly): compatibility is `Σ_t sign-agreement` over traits where both |t| ≥ 30, with data-table
+  weights (Kind–Cruel and Honest–Deceitful repel strongly; shared quirks attract).
+- Curiosity and vanity are **quirks**, not axes (plan §7.2). No ninth axis may be added without a major contract bump.
+
+### 7.2 Quirks
+
+- `u16` IDs from the theme registry `quirks/*.json`: `{token, category, effects[], visible: bool, conflicts[], weight}`.
+- Core understands only these **effect tags** (append-only): `fear(tag)`, `love(tag)`, `hate(group_tag)`,
+  `habit(anim_tag)` (a visible idle: hum, sing, whittle), `vice(tag)` (gambling, drink → debt and brawl weights),
+  `secret(tag)` (secret heretic, hidden lover → Situation seeds), `collector(item_tag)` (clutter and loot),
+  `vanity`, `curious`, `phobia_place(site_role)`, `oath(tag)`, `appetite(good_tag)`.
+- Count: notables 3, promoted commoners 2 (`people.quirk_count` shifts both, 1..3). **Every notable has at least one
+  `visible` quirk** (P4: seen within 30 s). Draws come from `GEN_Quirks` without replacement, skipping conflicts;
+  culture weights apply.
+
+---
+
+## 8. The tick pipeline
+
+### 8.1 Passes
+
+A **pass** is one `(phase, system, slice)` and always runs:
+
+```
+1. INTENT  (parallel, one task per province with work)
+     for each issuer homed in this province and due in this pass, in ascending ID order:
+         system.intent(const World&, issuer, RngCursor, CommandSink&)    // reads only, emits commands
+2. SORT    concatenate all sinks; sort by (order_key, issuer, seq)
+3. APPLY   (serial) for each command: validate preconditions against the *current* state, then mutate;
+           ops marked POOLED only record their claim here
+4. REDUCE  (serial) per target in ascending ID: resolve pooled claims (pro-rata, largest remainder, ties by issuer ID)
+5. REACT   handlers of events created in 3–4 may enqueue Reactions for the NEXT tick's Reaction phase (never this pass)
+```
+
+- `order_key = rng(seed, issuer, SYS_ApplyOrder, tick, pass_index)`. **Decision:** the plan said "sorted by
+  (entity_id, seq)"; a per-pass shuffle key is added in front so low (old) IDs do not always win contested commands.
+  The sort is still a total order and still independent of thread count.
+- **Home province** of an issuer: a Person → their residence's province (or their party's province); Household and
+  Settlement → its province; Party → the province under `pos` at the start of the pass **[PROVISIONAL until the Map lands in M1: the province of
+  the nearest settlement, ties to the lower settlement index; M1 replaces the O(settlements) scan with a Map lookup]**; Faction → its capital's
+  province (homeless factions go in partition 0); Site → its province.
+- Intents may not allocate IDs. They emit `Spawn` commands; apply assigns serial IDs in sorted order.
+- Intent functions are pure: no static state, no caches that persist between passes unless they are rebuilt
+  deterministically at pass start.
+- A failed validation drops the command and writes a diagnostic (diagnostics are not hashed).
+
+### 8.2 Scheduler
+
+Phases run in this fixed order within a tick. Each phase lists its systems in order; each system is its own pass.
+
+| # | Phase | When (T = tick, m = minute of day) | Systems, in order |
+|---|---|---|---|
+| P0 | **Inbox** | any tick with journaled external input | player commands and Deeds (§10, §20.2), sorted by `(arrival_tick, slot, seq)` and applied serially (no intent step) |
+| P1 | **Reactions** | any tick with queued reactions | reactions sorted by `(target, cause_event, seq)` run as intents for their target (incl. CraftProfile recomputes, §6.4) |
+| P2 | Region.Schedule | `T % 10 == 0`, Region active | schedules (activity, location within settlement) |
+| P3 | Region.Needs | `T % 60 == 0`, Region active | needs decay and satisfaction |
+| P4 | World.Hourly | `T % 60 == 0` | Parties (movement, encounters, battles, sieges); Fire (abstract §12); Lairs (raids due) |
+| P5 | World.Daily | `m == 0` | Weather; Economy (production at monthly recipe rates ÷ 30, consumption, prices); Caravans (routing); Rumour exchange; Situations (detect, clocks, moot); Fire risk (accidental ignitions); **Lairs.Monthly** (v0.3: a lair runs when `day_of_month == mix64(site_id) % 30`: growth at `r / 12` under the default `monsters.growth_cadence = monthly`, the spring brood pulse, migration decisions; `MON_LairGrowth` key = month index) |
+| P6 | World.WeeklySliced | `m % 60 == 0`; a notable runs when `dow·24 + hour == mix64(id) % 144` | Notables: decisions, opinion drift, ambitions, memory decay; **Lairs.Stir** (v0.3: lairs known to any player, same slicing on the site id; heralded stage changes; key = week index; every lair when cadence = `session`) |
+| P7 | World.Monthly | day of month 0, `m == 0` | Factions (policy, admin load, cohesion, plots, diplomacy, war declarations); Injectors; Situation director (world part) |
+| P8 | World.YearlySliced | day of month 0, `m == 0`; a settlement runs when `month == mix64(id) % 12` | Demography (births, deaths, marriages, migration, tier growth); Road decay; Lair growth **only** when `monsters.growth_cadence = yearly` and in epoch history (key = year) |
+| P9 | Decade | year % 10 == 0, first tick of the year, after P8 | Event compaction (§9.3), keyframe snapshot (every `history.snapshot_interval_years`, a multiple of 10), golden hash (§16) |
+
+- `mix64(id) % N` slicing spreads load and is deterministic. A system that must see all its entities in the same pass
+  (for example factions) is unsliced.
+- Each knob that scales a cadence (`sim.notable_period`, etc.) is **hidden** and fixed per world at creation; changing
+  cadence moves goldens.
+- **Decided (M0 spike d, `docs/M0_PERF.md`/`docs/M0_REPORT.md`)**: the daily economy stays unsliced. Measured 8 µs
+  average, 0.2 ms worst on a medium world, far below the 4 ms slicing threshold. Re-check at 10k settlements (M8).
+
+### 8.3 Threads
+
+- Intent tasks run on Godot's `WorkerThreadPool` in-game and on `std::thread` workers in `chronicle_cli`
+  (`--threads N`, default 8, never more than 8 on the dev PC). Task completion order is irrelevant because of the sort.
+- While a pass's APPLY/REDUCE runs, the Chronicle holds a write lock. GDScript views (§17) take a read lock per call.
+  **[PROVISIONAL until M2]**: if the lock shows up in frame time, views switch to a published double-buffer.
+
+### 8.4 Commands
+
+```cpp
+struct Command {
+    EntityId issuer; u32 seq;          // seq increments per issuer per pass; for player commands = client_seq
+    u16 op; u16 flags;                 // flags: POOLED 1, PLAYER 2, FROM_DEED 4
+    EntityId target;
+    i64 a[4];                          // op-specific; fx/fxl stored raw
+    EventId cause;                     // the event this command answers (0 if none)
+    u32 ext, n_ext;                    // v0.3: variable payload words in the pass's ext buffer (0 = none)
+};
+```
+
+- **Payload commands (v0.3, Track S deviation 7 accepted).** A command may carry `n_ext` `i64` words in the pass's
+  payload buffer, so bulky per-entity results travel as one command (`OP_ECO_DAY`: one per settlement-day;
+  `OP_FIRE_END`: the casualty list). The payload is part of the command: it sorts with it, is journaled with it when
+  the command is a player command, and is hashed nowhere except through the state it produces. The sort key never
+  reads the payload.
+- **Draw keys carried by commands (Track S deviation 6 accepted).** A sack draws on `FIRE_Ignite` keyed by the siege
+  goal, carried in the `OP_SIEGE` arguments; battle commander-fate draws travel in `OP_BATTLE a[2..3]` from a
+  `POL_Battle` cursor. A command may carry draws made in its intent; the applier must not draw again.
+- **Player commands** (§20.2) are `PlayerCommand {actor_id, slot, client_seq, op, args}`. In P0 each becomes a Command
+  with `issuer = actor_id` (the slot's Person), `seq = client_seq`, flags `PLAYER`; validation checks that the slot
+  owns `actor_id`.
+
+Ops are an append-only `enum class Op : u16` in `chronicle/ops.h` (M1: `core_tokens.h`), each with: validator,
+applier, whether POOLED, and the GDScript-visible name if a player may submit it (§17.3). M1 retired ops 2–4 (the
+3-good economy); their numbers stay reserved.
+
+---
+
+## 9. Events, causes and information
+
+### 9.1 Emitting
+
+Only APPLY/REDUCE handlers and the Inbox create Events. An Event is created whenever state changes in a way a player
+could perceive (P3), at minimum: deaths, births of notables, building condition crossing a 25 % bucket, price moves of
+more than 20 % in a day, faction changes, war and peace, succession, every Deed, every Situation opened or closed.
+
+### 9.2 Causes
+
+- `causes[0]` is the **proximate** cause (the event this one directly answers: the arson that made the building burn).
+  `causes[1]` is the **enabling** cause (the famine that made the arsonist desperate), or 0.
+- Commands carry `cause`; the handler copies it into `causes[0]` of what it emits. Systems set `causes[1]` from the
+  issuer's top motive (the Info row or Situation that scored highest in its decision).
+- A cause always has a lower EventId than its effect. The graph is therefore acyclic and "Why?" walks downward.
+- **Worldline**: an event is *player-linked* if any ancestor within 12 hops has `PLAYER_INVOLVED`. Computed on demand
+  in views, never stored.
+
+### 9.3 Compaction (in the Decade phase)
+
+An event older than `chronicle.retain_years` (default 50) is deleted if its `base_importance` is below
+`chronicle.retain_threshold` **and** nothing retained references it (causes, Info, item/site/building history,
+Situations, epithets). References to deleted events become 0. The pass is deterministic and part of the golden.
+Deleted IDs are never reused.
+
+### 9.4 Information spread
+
+Info rows move only through `PPL_Rumour` (daily, at taverns, markets and road encounters, about 8 active facts per
+commoner) and through direct witnessing. Each hop: `confidence −= rumour_decay`, `hops += 1`, and a Deceitful source
+may add `distortion` or emit a FABRICATED event. A lord reacts to the player's deed only once an Info row about it
+reaches him.
+
+---
+
+## 10. The Deed boundary
+
+### 10.1 What a Deed is
+
+The Bubble and Focus tiers (physics, MatterSim, movement, combat, dialogue) are **not deterministic**. Anything they
+do that the world must remember is turned into a **Deed** by the Bubble's `DeedResolver` (C++) and submitted to the
+Inbox. The Deed is converted to fixed point and **journaled** on submission (§15.3), so replaying a save reproduces
+the sim exactly even though the physics would not.
+
+```cpp
+struct Deed {
+    u16 kind;                 // DeedKind (enum below)
+    TagId subkind;            // which spell, which weapon family, which act
+    EntityId agent;           // 0 = unknown/environment
+    EntityId targets[3];
+    PlaceRef place;
+    fx magnitude;             // already converted at the boundary
+    i64 payload[2];
+    EntityId witnesses[8]; u8 witness_count;
+    u8 trace;                 // 0 = clean, 1 = evidence left (blood, tracks), 2 = caught in the act
+    u8 attribution;           // Direct, Blame (via MatterSim slot), DamageShare, ItemLedger, Self-report
+    u8 slot;                  // v0.3: the player slot that owns the reporting Bubble (merged bubbles: lowest slot)
+    u32 bubble_seq;           // monotonic per slot across every journaled kind (= the slot's seq, §20.2)
+};
+```
+
+<!-- enum DeedKind -->
+```
+DeedKind (u16, append-only)
+   0 None             1 Kill             2 Wound            3 Assault          4 Theft
+   5 Arson            6 Vandalism        7 Trespass         8 Rescue           9 Heal
+  10 Gift            11 Trade           12 Bribe           13 Threaten        14 Lie
+  15 Desecrate       16 Consecrate      17 Free            18 Imprison        19 Extinguish
+  20 Build           21 Repair          22 BuildingDamaged 23 Death           24 Spared
+  25 Accuse          26 Recruit         27 Escort          28 Mediate         29 Inform
+  30 Betray          31 Bewitch         32 IllegalCasting  33 Defeat          34 Yield
+  35 Poison          36 Poach           37 Pickpocket      38 Plant           39 LockPicked
+  40 Dig
+```
+
+- 1–24 are the M0 kinds (`Death` = a non-agent death, `BuildingDamaged` = §10.4; neither is judged). v0.3 appended
+  25–30 (QUESTS), 31–32 (MAGIC), 33–34 (COMBAT), 35 (CRAFTING: feeding someone a harmful brew or dish), 36–40 (GAPS:
+  poaching under `hunting_rights`, pickpocketing, planting an item on someone, picking a lock, digging protected
+  masonry or someone's ground; `Build` already existed).
+- **Every judged Deed kind has exactly one row** in the canonical judgement table
+  `data/dialogue/deed_surfacing.json → judgement.deeds` (`deed.<Kind>`), which drives both what NPCs say and how
+  opinion moves. Kinds 35–40 still need rows (lint warns until DIALOGUE adds them); until then they are judged as
+  Theft (36–39), Vandalism (40) and Assault (35).
+- Deed flags (judgement modifiers, in `payload[1]` bits): `dishonour 1, false_accusation 2, aiding_fugitive 4,
+  public 8, self_defence 16`.
+
+- Deeds apply at the next tick boundary (Inbox phase). Each becomes an Event of kind `Deed` with `deed_kind` set and
+  the `DEED` flag (SECRET when `witness_count == 0`), plus Info rows (memories) for the agent, the targets and each
+  witness.
+- A secret deed can later be **traced**: guards run a `PPL_Decision` investigation that scores the `trace` level. If
+  traced, the Event gains `TRACED` and Info rows spread from the investigator.
+
+### 10.2 Attribution sources
+
+| Source | Rule |
+|---|---|
+| Direct | melee or ranged hit, dialogue act, item transfer done by an actor |
+| DamageShare | a kill goes to the actor with the last hit, **and** to any actor with ≥ 30 % of the damage dealt in the last 60 real seconds (both appear as `agent` and `instrument` actors) |
+| Blame (MatterSim) | the cell's blame slot (below) resolved through the blame table |
+| ItemLedger | the item's previous holder at the time of the act (theft, planted evidence) |
+| Environment | agent 0, e.g. a lightning strike or a hearth fire; still an Event |
+
+### 10.3 MatterSim blame slots and the blame table
+
+The ported MatterSim already stores a per-cell `cause` byte, but that byte is the **process code** (0–17: none, built,
+painted, melted, froze, boiled, condensed, burned, smothered, corroded, sanctity, soaked, dried, decayed, shocked,
+moved, ignited, shattered). It is part of the bit-exact port and is **not** reused for actors.
+
+**Decision:** add a parallel per-cell `blame` byte array to `gdx/src/matter_sim.*`. Rules:
+- The parity dumps never include it, and `harness/run_matter.ps1` must stay 226/226 after the change.
+- Slot 0 = environment/none, 255 = untraceable (lost), 1..254 = live slots.
+- Propagation: ops (`paint`, `paint_box`, `add_heat`, `discharge`, `set_cell`) stamp the **current op blame** (set by
+  `set_op_blame(slot)`, default 0). Ignition from a burning neighbour copies the igniter's blame. Spawned flame,
+  smoke and fumes copy the source's blame. Moves swap blame with the rest of the cell. Melt, boil, freeze, corrode and
+  decay keep the cell's blame. A newer act always overwrites an older blame.
+- New methods: `set_op_blame(slot)`, `get_blame(cell)`, `blame_histogram(from, to) → PackedInt32Array(256)`,
+  `remap_blame(old, new)` (active bricks only).
+
+The **BlameTable** lives in the Bubble (C++): `slot → {EntityId actor; TagId act; EventId event; Tick tick; u32
+live_cells; u16 generation}`.
+- `acquire(actor, act)` returns the lowest free slot. Free = `live_cells == 0` after the last census.
+- Census: once per real second, a worker counts blame bytes over awake bricks and refreshes `live_cells`.
+- **Recycling when full:** evict the slot with the oldest `tick` among those whose actor is 0 or already has a
+  newer slot; otherwise the oldest overall. Its cells are remapped to 255 (`remap_blame`) **before** the slot is
+  reused, so a slot never silently changes owner. `generation` increments on each reuse.
+- The table is saved in the non-contract `BUBL` chunk; it does not affect the hash.
+
+### 10.4 When the Bubble emits
+
+| Physical fact | Deed |
+|---|---|
+| an agent with a Chronicle ID dies | Kill (attributed) or Death (environment) |
+| a Building's footprint loses solid voxels or gets burned cells crossing a 25 % condition bucket | BuildingDamaged (per-slot attribution from `blame_histogram` over the footprint; the largest live slot is the agent, others are instruments) |
+| a fire in a settlement is first detected by a resident | Arson (if a live slot has a non-zero actor) or Event FireStarted (environment) |
+| a fire is extinguished or a firebreak is cut | Extinguish / Vandalism-by-consent (the `subkind` says firebreak) |
+| an item changes holder without consent | Theft |
+| the player or an NPC completes a dialogue act (bribe, threaten, lie, gift) | the matching kind |
+
+Thresholds are knobs in `bubble.*` (hidden tier).
+
+---
+
+## 11. Promotion, demotion and catch-up
+
+### 11.1 States
+
+`Cohort` (member record only) → `Transient` (Person row, may fold back) → `Permanent` (Person row for life) →
+`Notable` (Permanent + World-tier individual decisions). Every player Person is `Player` (one per `PlayerSlot`).
+
+### 11.2 Promotion triggers (all journaled as `Promote` commands)
+
+- Region entry: household heads of settlements in Region scope (the union over all players' focus provinces, §1.1)
+  become **Transient** (needed for schedules).
+- Bubble: a commoner is **seen** by any player (in Focus, spoken to, or within 8 m and in view for 3 s), named in a
+  rumour or quest, or does something that produces a Deed → **Transient**.
+- Systems: a commoner chosen for an office, a quest subject, a plot recruit, a party leader → **Permanent**.
+- Genesis on promotion: name, look, traits, quirks and attributes from `GEN_*` streams with `entity = promoted_id`,
+  `key = 0`. Culture and faith from the household. Needs start at the household's mood mapped to `Lvl`.
+
+### 11.3 Demotion (fold-back)
+
+A Transient person leaving Region scope folds back into their member record **unless** any of these hold, in which
+case they become **Permanent**:
+1. an Info row of theirs references an event with `PLAYER_INVOLVED`, or they have a relationship edge with any player;
+2. a relationship edge with a notable with `|opinion| ≥ 300` or any bond;
+3. they hold a unique Item, lead a party, hold an office or rank, or are a Situation or Quest subject;
+4. they are an actor in an event with `base_importance ≥ people.permanence_threshold`.
+
+On fold-back the Person row is deleted, its ID is cleared from `Member.promoted_id`, and its **[region]** fields are
+lost. Re-promotion produces the same ID and the same genesis. `people.permanent_cap` (default 20,000, hidden) bounds
+permanents; above it the least important Permanent non-notables fold back, ordered by `(base importance of their
+newest event, id)`.
+
+### 11.4 Catch-up (closed form, no replay)
+
+When a place re-enters Region or Bubble scope after `Δ = now − last_local_tick`:
+- **Schedules**: the phase is `schedule_at(role, dow(now), minute_of_day(now))`; no history is replayed.
+- **Needs**: `n = clamp(n0 − decay·Δ + satisfy(schedule, Δ), 0, 255)` with `satisfy` the integral of the schedule's
+  average satisfaction (a table per role, integer).
+- **Stocks** (household food, shop shelves): `stock −= daily_use · days(Δ)`, refilled from settlement stock at the
+  settlement's last daily price.
+- **Positions**: the schedule's anchor building, plus `PPL_CatchUp` jitter keyed `(id, now)`.
+- Catch-up writes no Events. It is a pure function of `(state, now, id)`.
+
+While a person is `IN_BUBBLE`, their World and Region intents still run but may only emit **proposal** commands
+(`ProposeGoal`) that the Bubble AI executes physically and reports back as Deeds. Decisions such as "murder rival" are
+thereby carried out in front of the player instead of being teleported into the log.
+
+---
+
+## 12. Fire in settlements (owner decision 8)
+
+- `FireState` per settlement (v0.3, accepting Track S deviation 5): `{u8 active; u8 intensity; u8 response; u8 flags
+  (FOUGHT 1, BREAK 2); fx burned (share of the town burned by the current fire); Tick started; EventId event (its
+  FireStarted)}`, plus the Settlement fields `ruined` (dwellings burned and not yet rebuilt) and `fire_delay` (hours
+  before the bucket chains form). Per building (once Buildings exist, M3): `burn: Lvl` and the `BURNING` flag.
+- **World tier (M1, decided).** Fire is abstract settlement state, not a Situation. Hourly (P4): intensity grows
+  (faster in drought, when the wells are also low); bucket chains engage after `fire_delay` (usually 1 h; longer when
+  it smoulders unseen, +1 h in drought, +2 h under siege, 4–10 h during a sack by the commander's cruelty); brigade
+  strength comes from `sim.fire_response`, residents' Bold and Loyal traits and the tier; above intensity 100 the chains
+  lose ground; a firebreak is cut when `sim.firebreak_demolition` is on. Streams `FIRE_Ignite/Spread/Response/Rebuild/
+  Casualty` (0x0801–0x0805). A sack ignites on `FIRE_Ignite` keyed by the siege goal (§8.4). Events: FireStarted,
+  FireFought, FirebreakCut, FireContained, BuildingBurned, Rebuilt, Sacked.
+- **Outside the Bubble once Buildings exist** (World.Hourly, `FIRE_Spread`, M3+): each burning building raises `burn` by
+  `fire.burn_rate × (1 − wetness)` and ignites lot-adjacent buildings with chance `fire.spread_rate ×
+  adjacency × material_flammability` (theme tags), blocked by `FIREBREAK` buildings and stone. Buildings reaching
+  `burn = 255` become RUINED and emit `BuildingBurned`.
+- **Remediation** (`FIRE_Response`, `sim.fire_response` = none | basic | organised, default organised): residents
+  within the settlement are assigned roles by trait (§7.1 Bold/Timid, Loyal) to bucket chains from `WELL` buildings and
+  water Sites, wetting of neighbours, and (organised only) firebreak demolition of the cheapest adjacent building.
+  The response multiplies down the spread and burn rates. Each action is an Event (`FireFought`, `FirebreakCut`), so
+  it is visible in rumours and books.
+- **Inside the Bubble** MatterSim burns for real and NPCs perform the same roles physically: queue at a well, pass
+  buckets (Tide-style water painting), throw water (`add_wetness`, `paint`), demolish a firebreak. Abstract state
+  seeds MatterSim on entry (cells ignited proportionally to `burn`) and is rebuilt from `blame_histogram` and the burned
+  fraction per footprint on exit. **[PROVISIONAL until M4]**: the exact seeding rule.
+- **Rebuilding** (`FIRE_Rebuild`, daily): burned or ruined buildings enqueue `rebuild` BuildIntents ordered by owner
+  wealth, settlement prosperity and `fire.rebuild_rate`. Rebuilt buildings bump `plan_rev`, so the new building looks
+  new while the history keeps the scorch (content ageing pass).
+- `magic.fire_spread_in_towns` (default on) gates whether MatterSim fire may cross building lots inside the Bubble.
+
+---
+
+## 13. Configuration hooks
+
+### 13.1 Knobs in the core
+
+- The schema (`data/config/schema.json`, plan §5.3; see `docs/CONFIG_SCHEMA.md`) is the only declaration. A build step generates
+  `chronicle/knob_ids.h` (`enum class Knob : u16`, append-only) and a table of defaults.
+- At world creation the knob values are resolved (preset overrides, then user overrides), parsed to `fx`/`i32`
+  (§3.3) and frozen into `KnobTable`. Knobs flagged `"live": true` in the schema (the list is generated in
+  CONFIG_SCHEMA §11) may change during play; any **live knob that affects the sim** changes through a journaled
+  `SetKnob` command, which only the host may submit.
+- **Knob scope (v0.3, MULTIPLAYER_READY rule 10).** Each knob has a `scope`: `world` (default; host-owned, frozen into
+  `KnobTable`), `player` (a per-player client preference: camera, `combat.style`, `content.gore`, `dialogue.verbosity`,
+  `crafting.complexity`, accessibility…) or `machine` (performance budgets of the machine that runs it; on the host
+  they bound the authoritative Bubble, on clients only presentation). Only `world` knobs enter `KnobTable`, the save
+  header and the hash; `player` knobs are stored per slot in `PLYR`; `machine` knobs live in the user profile. A
+  `player`/`machine` knob may not be read by a sim system (lint L13).
+- The resolved world knob table is written in canonical form into the save header and into the `KNOB` chunk, which is
+  the first contract chunk and is hashed at every golden point (v0.3 accepts Track S deviation 4: the hash covers the
+  knob table every decade, not only at year 0).
+
+### 13.2 Every RNG domain has a config scalar
+
+1. **Intensity**: every `Stream` has at least one scale knob. `RngCursor::chance(p)` multiplies `p` by the stream's
+   bound scale before comparing, and `bell()` multiplies spread by its bound spread knob, automatically. A system
+   that bypasses the bound scale fails review.
+2. **Salt**: each domain (`SYS`, `WG`, `GEN`, …) has an advanced knob `rng.salt.<domain>` (`u32`, default 0, group
+   `rng`; domains `sys wg gen dem eco ppl pol inj fire mon qst cnt trv mag crf plr`) that is
+   mixed into `rng()` (§4.1). This gives the New Game screen per-domain "reroll" buttons (reroll names but keep the
+   terrain; reroll politics but keep the map).
+3. **Off switch**: every domain whose system can be toggled (`sys.plague`, `sys.monsters`, …) skips its draws when off;
+   other systems must run correctly without it (plan §5.3 toggle matrix).
+
+### 13.3 Stream → knob table (defaults = The Old Empire preset)
+
+v0.3 adds the rows of every constant appended in §4.3 and the knobs of the integration pass. v0.2 reconciled this table with `data/config/schema.json` (M0 review H1–H3): every name below is a real schema key, defaults and ranges are copied from the schema (whose defaults *are* the Old Empire preset), and each row names the registry entry that owns the constants. `chance()`/`bell()` apply the first listed knob as the bound scale; enum knobs scale through their `values` table.
+
+| Stream(s) | Registry name | Scale / spread knob(s) | Default (Old Empire) | Range |
+|---|---|---|---|---|
+| WG_Height, WG_Warp | `worldgen.height` | `world.mountainousness` | 1.0 | 0.0–3.0 (tested 0.3–2.0) |
+| WG_Rivers | `worldgen.rivers` | `world.river_density`, `world.lake_density` | 1.0, 1.0 | 0.0–3.0 (tested 0.3–2.0); 0.0–3.0 (tested 0.2–2.0) |
+| WG_Climate | `worldgen.climate` | `world.climate`, `world.climate_spread`, `world.rainfall` | temperate, 1.0, 1.0 | frozen -14 / cold -4 / temperate 9 / warm 18 / hot 27; 0.0–3.0 (tested 0.4–2.0); 0.0–3.0 (tested 0.3–2.0) |
+| WG_Biomes | `worldgen.biome` | `biomes.weights`, `biomes.patch_scale_km`, `biomes.target_count` | {}, 1.0, 0 | 0.25–8.0 (tested 0.5–3.0); 0–64 (tested 0–24) |
+| WG_Resources | `worldgen.resources` | `world.resource_richness` | 1.0 | 0.25–3.0 (tested 0.5–2.0) |
+| WG_SiteFounding | `worldgen.sites` | `settlement.density`, `world.wilderness_share` | 1.0, 0.35 | 0.1–3.0 (tested 0.4–2.0); 0.0–0.95 (tested 0.1–0.7) |
+| WG_POI, WG_Lairs, CNT_BiomePOI | `worldgen.poi` | `world.poi_density`, `world.dungeon_density`, `content.dark_places` | 1.0, 1.0, 1.0 | 0.0–4.0 (tested 0.3–2.5); 0.0–4.0 (tested 0.3–2.5); 0.0–3.0 (tested 0.25–2.0) |
+| WG_Cultures | `worldgen.culture` | `culture.count`, `culture.style_spread` | 5, 1.0 | 1–16 (tested 2–8); 0.0–2.0 |
+| WG_Factions | `worldgen.factions` | `politics.realm_count`, `politics.max_realm_share` | [1, 1], 0.85 | 0–64 (tested 0–20); 0.1–1.0 (tested 0.15–0.9) |
+| WG_Provinces | `worldgen.provinces` | `world.province_scale` | 1.0 | 0.25–4.0 (tested 0.5–2.0) |
+| WG_Roads, ECO_RoadDecay | `economy.roads` | `economy.road_decay` | 1.0 | 0.0–3.0 |
+| GEN_Name | `people.names` | `people.name_style`, `culture.border_blend` | culture, 0.25 | culture / anglo / norse / latin / fey / mixed; 0.0–1.0 |
+| GEN_Traits, GEN_Ambition | `people.traits` | `people.trait_spread`, `people.hardship_imprint`, `crafting.resource_personality` | 1.0, 1.0, 1.0 | 0.25–2.0; 0.0–2.0; 0.0–2.0 (the last two scale deterministic genesis terms, §6.2) |
+| GEN_Quirks | `people.quirks` | `people.quirk_count` | [2, 3] | 0–5 |
+| GEN_Look, CNT_NpcLook | `people.looks` | `content.variety`, `culture.border_blend` | 1.0, 0.25 | 0.0–2.0; 0.0–1.0 |
+| GEN_Attributes, GEN_Skills | `people.talents` | `people.talent_spread` | 1.0 | 0.0–3.0 (tested 0.3–2.0) |
+| GEN_Faith | `people.faith` | `people.faith_diversity` | 1.0 | 0.0–3.0 (tested 0.0–2.0) |
+| GEN_Background | `player.backgrounds` | `player.background_mode`, `start.near_holiday_days`, `time.start_season` | generated, 2, random | generated / preset / custom; 0–10; spring / summer / autumn / winter / random |
+| DEM_Birth, DEM_Death, DEM_Marriage, DEM_Illness, DEM_Twins, DEM_NotableDeath | `people.demography` | `people.demography_rate` | 1.0 | 0.25–3.0 |
+| DEM_Migration | `people.migration` | `people.migration_rate` | 1.0 | 0.0–3.0 (tested 0.0–2.0) |
+| ECO_Production, ECO_Price | `economy.shocks` | `economy.volatility` | medium | low 0.5 / medium 1.0 / high 1.6 / wild 2.5 |
+| ECO_Caravan, ECO_Trade | `economy.caravans` | `economy.caravan_density` | 1.0 | 0.0–3.0 (tested 0.3–2.0) |
+| ECO_Growth | `settlement.growth` | `settlement.growth_rate`, `settlement.seat_grandeur` | 1.0, 1.0 | 0.0–3.0 (tested 0.3–2.0); 0.0–2.0 |
+| PPL_Decision | `people.decisions` | `sim.dynamism` | medium | calm 0.3 / low 0.6 / medium 1.0 / high 1.5 / chaotic 2.2 |
+| PPL_Opinion, PPL_Memory | `people.opinion` | `people.opinion_volatility`, `people.memory_cap` | 1.0, 32 | 0.0–3.0 (tested 0.3–2.0); 8–64 |
+| PPL_Rumour, TRV_News | `rumor.spread` | `people.rumor_speed` | 1.0 | 0.1–4.0 (tested 0.3–2.5) |
+| PPL_Lie | `people.deceit` | `people.deceit_rate` | 1.0 | 0.0–2.0 |
+| PPL_Schedule, PPL_CatchUp | `people.schedules` | `people.schedule_jitter` | 1.0 | 0.0–2.0 |
+| PPL_Witness | `crime.witness` | `player.crime_witnesses` | realistic | lenient / realistic / omniscient |
+| POL_Policy | `politics.policy` | `politics.policy_churn` | 1.0 | 0.0–3.0 |
+| POL_Succession | `politics.succession` | `politics.succession_crisis_rate`, `politics.succession_laws`, `politics.election_volatility` | 1.0, ["primogeniture", "elective"], 1.0 | 0.0–3.0 (tested 0.0–2.0); primogeniture / elective / theocratic / strongest_claim; 0.0–2.0 |
+| POL_Plot | `politics.plots` | `politics.plot_rate` | high | none 0.0 / low 0.5 / medium 1.0 / high 1.6 / rampant 2.5 |
+| POL_War | `politics.war` | `politics.war_frequency`, `politics.war_curve` | low, rising | none 0.0 / low 0.5 / medium 1.0 / high 1.6 / constant 2.5; flat / rising / falling / cyclic |
+| POL_Diplomacy | `politics.diplomacy` | `politics.diplomacy_rate` | 1.0 | 0.0–3.0 (tested 0.3–2.0) |
+| POL_RevoltResponse | `politics.revolt_response` | `politics.revolt_response` | 1.0 | 0.0–3.0 (tested 0.3–2.0) |
+| POL_Battle | `combat.autoresolve` | `combat.autoresolve_variance` | 1.0 | 0.0–2.0 (tested 0.3–2.0) |
+| POL_Admin | `politics.admin` | `politics.admin_capacity_mult` | 0.6 | 0.2–3.0 (tested 0.4–2.0) |
+| POL_Justice | `politics.justice` | `politics.law_harshness` | 1.0 | 0.0–2.0 |
+| POL_Colony | `politics.colonies` | `politics.colony_founding` | 0.3 | 0.0–3.0 |
+| INJ_Roll (× `sim.dynamism`), INJ_* | `history.injectors` | `sim.injector_rate`, `sim.injector_set` | 1.0, ["plague", "drought", "monster_migration", "omen", "prophet", "ore_strike", "flood"] | 0.0–3.0 (tested 0.3–2.0); plague / drought / monster_migration / omen / prophet / ore_strike / flood / blight_spread |
+| INJ_DarkEvent | `history.dark_events` | `content.dark_events` | 1.0 | 0.0–3.0 |
+| FIRE_Ignite | `fire.town_ignition` | `sim.town_fire_rate` | 1.0 | 0.0–3.0 (tested 0.0–2.0) |
+| FIRE_Spread | `fire.spread` | `magic.fire_spread_rate`, `magic.fire_spread_in_towns` | 1.0, true | 0.25–2.0 |
+| FIRE_Response | `fire.response` | `sim.fire_response`, `sim.fire_brigade_share` | organised, 0.25 | none / basic / organised; 0.0–0.6 |
+| FIRE_Rebuild | `fire.rebuild` | `sim.rebuild_rate` | 1.0 | 0.0–3.0 |
+| FIRE_Casualty | `fire.casualties` | `sim.fire_lethality` | 1.0 | 0.0–2.0 |
+| MON_LairGrowth, MON_Spawn, MON_Bestiary | `monsters.lairs` | `monsters.pressure`, `monsters.lair_growth`, `monsters.undead`, `monsters.named_rate`, `monsters.growth_cadence`, `monsters.brood_pulse`, `monsters.recolonize_years` | low, 1.0, normal, 1.0, monthly, true, 3 | none 0.0 / low 0.5 / medium 1.0 / high 1.6 / very_high 2.5; 0.0–3.0; off 0.0 / rare 0.4 / normal 1.0 / plentiful 2.0; 0.0–3.0; yearly / monthly / session; 0.0–20.0 years |
+| MON_Raid, MON_Migrate, MON_Hunt | `monsters.raids` | `monsters.raid_rate`, `monsters.migration_rate` | 1.0, 1.0 | 0.0–3.0; 0.0–3.0 (MON_Migrate scales by the second) |
+| MON_Response | `monsters.responses` | `monsters.sim_coupling` | 1.0 | 0.0–2.0 |
+| QST_Detect, QST_Beat | `quests.templates` | `quests.density`, `quests.lure_rate` | 1.0, 1.0 | 0.0–3.0 (tested 0.3–2.0); 0.0–2.0 |
+| QST_Complication | `quests.complications` | `quests.complication_rate` | 1.0 | 0.0–2.0 |
+| QST_Callback | `quests.callbacks` | `quests.callback_rate` | 1.0 | 0.0–2.0 |
+| QST_Twist | `quests.twists` | `quests.twist_rate` | 0.3 | 0.0–1.0 |
+| QST_Moot | `quests.clocks` | `quests.clock_speed`, `quests.moot_enabled` | 1.0, true | 0.25–3.0 |
+| QST_Director | `director.nudge` | `quests.director_strength`, `quests.opening_hook`, `quests.arrival_director_days` | normal, true, 2 | off 0.0 / gentle 0.5 / normal 1.0 / insistent 1.8; bool; 0–5 days |
+| QST_Reward | `quests.rewards` | `quests.reward_scale`, `dungeon.loot_richness` | 1.0, 1.0 | 0.25–3.0; 0.0–3.0 (v0.3 split from `content.loot`) |
+| CNT_Loot | `content.loot` | `dungeon.loot_richness` | 1.0 | 0.0–3.0 |
+| CNT_SettlementPlan | `content.settlement_layout` | `content.variety`, `settlement.firebreak_density`, `settlement.district_contrast`, `settlement.rural_spread` | 1.0, 1.0, 1.0, 1.0 | 0.0–2.0 each |
+| CNT_BuildingPlan | `content.building` | `content.variety`, `content.storeys_max`, `content.age_bias` | 1.0, 2, 0.0 | 0.0–2.0; 1–3 (tested 1–2); -1.0–1.0 |
+| CNT_Interior | `content.interior_clutter` | `content.clutter`, `content.lock_rate` | 1.0, 1.0 | 0.0–2.0; 0.0–3.0 |
+| CNT_DungeonPlan | `content.dungeon` | `dungeon.depth`, `dungeon.loop_ratio`, `dungeon.set_pieces`, `dungeon.era_layers` | [1, 3], 0.3, [1, 2], 2 | 1–6; 0.0–1.0; 0–3; 1–2 |
+| CNT_Ageing | `content.ruins` | `content.ruin_frequency`, `content.history_marks` | 1.0, 1.0 | 0.0–3.0; 0.0–2.0 |
+| CNT_BiomeQuirk | `biome.quirks` | `biomes.quirk_intensity` | 1.0 | 0.0–2.0 |
+| CNT_Flora | `content.flora` | `content.flora_density`, `content.whimsy`, `content.variety` | 1.0, 1.0, 1.0 | 0.0–2.0 (tested 0.25–1.75); 0.0–2.0; 0.0–2.0 |
+| TRV_Encounter | `travel.encounters` | `travel.encounter_rate` | 1.0 | 0.0–3.0 |
+| TRV_Weather | `weather.fronts` | `weather.variability` | 1.0 | 0.0–2.0 |
+| TRV_Defeat | `combat.defeat` | `combat.permadeath`, `combat.defeat_outcomes`, `combat.wounds`, `combat.npc_mercy` | false, ["robbed", "debt", "captured", "rescued"], normal, 1.0 | robbed / debt / captured / rescued; off 0 / rare 0.1 / normal 0.25 / harsh 0.45; 0.0–2.0 |
+| MAG_NpcCaster | `magic.npc_casting` | `magic.npc_casters`, `magic.legality` (enum: gates who may roll) | personality, culture | none / law_abiding / personality / anyone; culture / free / licensed / feared / banned |
+| MAG_Backlash | `magic.backlash` | `magic.backlash` | 1.0 | 0.0–2.0 |
+| MAG_Surge | `magic.surges` | `magic.wild_surges` | 1.0 | 0.0–2.0 |
+| WG_Faiths, WG_Myth, WG_Calendar | `worldgen.lore` | `culture.lore_variety`, `people.faith_diversity`, `culture.holiday_density`, `culture.minor_observances` | 1.0, 1.0, 1.0, 1.0 | 0.0–2.0; 0.0–3.0; 0.0–2.0; 0.0–2.0 |
+| WG_Ley | `worldgen.ley` | `magic.ley_density`, `magic.prevalence` | 1.0, common | 0.0–3.0; none 0.0 / rare 0.35 / common 1.0 / everywhere 2.0 |
+| GEN_EraName | `history.eras` | `history.era_min_years`, `history.chronicler_bias` | 5, 1.0 | 1–30 years; 0.0–2.0 |
+| GEN_AnimalTraits | `people.animals` | `people.trait_spread` | 1.0 | 0.25–2.0 |
+| POL_Verdict | `crime.verdict` | `politics.law_harshness` | 1.0 | 0.0–2.0 |
+| CNT_Text | `content.text` | `history.chronicler_bias`, `content.variety` | 1.0, 1.0 | 0.0–2.0; 0.0–2.0 |
+| CNT_Loadout | `combat.loadout` | `combat.arms_level`, `content.variety` | 1.0, 1.0 | 0.0–2.0; 0.0–2.0 |
+| CNT_MonsterLook | `monsters.looks` | `content.variety` | 1.0 | 0.0–2.0 |
+| CNT_SettlementIdentity | `content.settlement_identity` | `settlement.identity_strength` | 1.0 | 0.0–2.0 |
+| CNT_ItemLook | `crafting.look` | `content.variety` | 1.0 | 0.0–2.0 |
+| MAG_Aptitude | `magic.aptitude` | `magic.prevalence`, `people.talent_spread` | common, 1.0 | none 0.0 / rare 0.35 / common 1.0 / everywhere 2.0; 0.0–3.0 |
+| MAG_Lore | `magic.lore` | `magic.lore_density`, `magic.prevalence` | 1.0, common | 0.0–3.0; as above |
+| MAG_Guild | `magic.guilds` | `magic.guild_politics`, `magic.prevalence` | 1.0, common | 0.0–3.0; as above |
+| MAG_WitchHunt | `magic.witch_hunts` | `magic.witch_hunts`, `magic.legality`, `politics.law_harshness` | 1.0, culture, 1.0 | 0.0–3.0; culture / free / licensed / feared / banned; 0.0–2.0 |
+| CRF_Variance | `crafting.variance` | `crafting.variance` | 1.0 | 0.0–2.0 |
+| CRF_Profile | `crafting.profiles` | `crafting.regional_spread`, `content.variety` | 1.0, 1.0 | 0.0–2.0; 0.0–2.0 |
+| CRF_Repertoire | `crafting.lore` | `crafting.lore_density` | 1.0 | 0.0–3.0 |
+| CRF_Feast | `crafting.feasts` | `crafting.feast_impact`, `crafting.spoilage` | 1.0, 1.0 | 0.0–2.0; 0.0–3.0 |
+| PLR_Gather | `player.gather` | `player.gather_yield` | 1.0 | 0.0–3.0 |
+| PLR_Farm | `player.farm` | `player.farm_variance` | 1.0 | 0.0–2.0 |
+| PLR_Disease | `player.disease` | `people.disease_virulence` | 1.0 | 0.0–3.0 |
+| PLR_Gamble | `player.gamble` | `player.gamble_luck` | 1.0 | 0.0–2.0 |
+| SYS_ApplyOrder, SYS_IdSalt, SYS_Diag | `system.structural` | `rng.salt.sys` (structural: salt only, no intensity) | 0 | 0–4294967295 |
+
+Every knob above must exist in the schema with `tier`, `range`, `supported_range` and `doc`. `tools/config_lint.py`
+L11 fails CI if this table names a knob the schema does not declare, and L10 fails if a `Stream` constant has no
+registry entry.
+
+---
+
+## 14. Theme boundary
+
+### 14.1 The rule
+
+Core C++ (Chronicle, Bubble rules, ops) refers to **core tokens** and **registry indices**, never to theme nouns. The
+words "grain", "sword", "king", "mana", "elf" may not appear in `gdx/src/chronicle/**` (a lint greps the theme's noun
+list). Names, descriptions, dialogue, book text and calendar names are produced by the theme's text grammar in
+GDScript from `NameRef`, `TagId` and Event data.
+
+### 14.2 Core tokens (`chronicle/core_tokens.h`, append-only)
+
+| Family | Tokens |
+|---|---|
+| goods tags | `food`, `fuel`, `build`, `metal`, `tool`, `military`, `cloth`, `luxury`, `arcane`, `drink`, `medicine`, `reagent` (v0.3) |
+| roles | `ruler`, `heir`, `noble`, `official`, `priest`, `guard`, `soldier`, `merchant`, `artisan`, `laborer`, `farmer`, `herder`, `fisher`, `miner`, `scholar`, `healer`, `entertainer`, `criminal`, `beggar`, `child`, `executioner`, `gravedigger` |
+| site roles | `settlement`, `dungeon`, `lair`, `ruin`, `shrine`, `battlefield`, `execution`, `burial`, `mass_grave`, `plague_pit`, `waystation`, `landmark`, `resource` |
+| building roles | `dwelling`, `market`, `tavern`, `temple`, `smithy`, `granary`, `warehouse`, `barracks`, `hall`, `well`, `wall`, `gate`, `gallows`, `crypt`, `jail`, `workshop`, `farmstead`, `mill`, `dock`, then v0.3 (STRUCTURES §12): `seat` (parent `hall` for role counts), `tower`, `bath`, `venue`, `school`, `hospice`, `bank`, `stable`, `bridge` |
+| founding reasons | `found.fields`, `found.pasture`, `found.woods`, `found.quarry`, `found.mine`, `found.harbour`, `found.crossroads` (M1 order), then `found.ford`, `found.shrine`, `found.player_hamlet` (v0.3, §6.9) |
+| substances | `heat`, `cold`, `charge`, `water`, `earth`, `rot`, `sanctity`, `mind`, `air` (v0.3, M9+) |
+| damage types | `cut`, `pierce`, `crush` (v0.3; COMBAT `families.json → damage_mix`; with the substances they are the only `weak`/`resist` keys besides `bane_*` special tags) |
+| weapon families | `blade`, `heavy`, `polearm`, `short`, `ranged`, `unarmed`, `blunt`, `thrown` (v0.3: `blunt` trains `heavy`, `thrown` trains `ranged`) |
+| monster families | `beast`, `undead`, `goblinoid`, `spirit`, `fey`, `aberration`, `giant`, `dragon`, `elemental`, `construct`, `humanoid` (v0.3; = `monsters.species_set` options; outlaws and cults are `humanoid`; `human` is retired) |
+| light kinds | `SPELL_HEAT`, `SPELL_CHARGE`, `SPELL_HOLY`, `SPELL_PROFANE` (v0.3; STYLE_RULES §5.1 `LOOK`) |
+| animal kinds | `livestock`, `working`, `mount`, `pet` (v0.3, §6.13) |
+| skills | v0.3, lead decision 1 (19 skills, `Skills.skill` index in this order): weapons 0 `blade`, 1 `short`, 2 `heavy`, 3 `polearm`, 4 `ranged`, 5 `unarmed`; magic 6 `magic.heat`, 7 `magic.cold`, 8 `magic.charge`, 9 `magic.water`, 10 `magic.earth`, 11 `magic.sanctity`; general 12 `athletics`, 13 `stealth`, 14 `speech`, 15 `trade`, 16 `craft`, 17 `lore`, 18 `riding`. `magic.rot`, `magic.mind`, `magic.air` append at M9. `might` and `presence` are attributes, not skills. Crafting uses the fallback: cooking trains `craft` at ×0.5 XP, alchemy trains `lore`. |
+| bonds, needs, situation kinds, event kinds, deed kinds | as listed in §6.11, §6.12 and §10.1 |
+
+**Content tokens (v0.3, lead decision 6).** Species, item, lair and weapon-shape ids (`wolf`, `wolf_pelt`,
+`wpn.blade.arming`, `bt.stone_keep`…) are stable **content tokens**, like biome ids: data may use them in core files,
+their display names live only in the theme, and the theme-noun lint checks that each token has a theme entry, not that
+the id is noun-free. Succession `strongest_claim` is v2 only.
+
+A theme maps each of its nouns to one or more core tokens (`"grain": {"tags": ["food"]}`). A token whose name
+happens to be an English noun (`farmer`) is a **role**: a theme may render it as "thrall" or "hydroponics tech".
+
+### 14.3 Registry stability
+
+Theme registries are loaded in sorted token order, so indices are stable for a theme version. The save header stores
+the theme id and the hash of its registries; a mismatch on load is refused unless a migration exists.
+
+### 14.4 Tone and gore (owner decision 3)
+
+The sim records dark events plainly (Execution, Massacre, Desecration, PlagueDeath) and marks `GORE` as a surfacing
+hint. `content.gore` (off / low / full, default low, live) is read only by surfacing and the Bubble (gibs, blood
+decals, corpse display, gallows occupancy). The sim's state and hash never depend on it. Whimsy versus darkness is a
+property of **places and events** (dark Sites, `content.dark_places`, `content.dark_events`), not a global filter.
+
+---
+
+## 15. Save format
+
+### 15.1 Container (decided)
+
+```
+"RLMSAVE\0"  u32 format_version (=1)  u16 contract_major  u16 contract_minor
+header TLV:  world_seed u64, tick, theme_id + registry hash, game build string,
+             canonical knob table (sorted "key=value" text, decimal fx), journal_cursor
+chunks:      repeated { FourCC tag; u16 chunk_version; u16 flags (OPTIONAL, CONTRACT); u64 length; u32 crc32; payload }
+```
+
+Little-endian throughout. Payloads are the canonical serialisation of §6 tables: rows in ascending ID, fields in table
+order, variable-length lists prefixed with a `u32` count. **[PROVISIONAL until M4]**: chunk compression (LZ4 per chunk,
+flag bit), added once saves exceed 50 MB.
+
+### 15.2 Chunks
+
+| Tag | Contents | Contract (hashed)? |
+|---|---|---|
+| `MAP_` | mutable Map fields (roads, resource depletion); the rest regenerates from seed | yes |
+| `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` | §6 tables | yes |
+| `SCHD` | scheduler state: next due ticks, reaction queue, serial counters per type | yes |
+| `JRNL` | journal of external input since the last keyframe (§15.3) | no (input, not state) |
+| `KEYF` | optional decadal keyframes (history scrub, recovery) | no |
+| `VOXD` | voxel deltas per section (§15.4) | no |
+| `BUBL` | Bubble state: positions, velocities, AI states, MatterSim snapshot near the player, blame table | no |
+| `PLYR` | UI-side player data (journal notes, map marks); the player's sim state is in `PERS` | no |
+
+Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refuse the load.
+
+### 15.3 Snapshot plus deltas
+
+- **Chronicle**: a save is a full snapshot of every contract chunk (small: tens of MB on medium) **plus** the journal of
+  external input since the last keyframe. Loading uses the snapshot directly. `--verify-replay` in dev builds loads
+  the keyframe, replays the journal and checks the snapshot's hash, which catches any leak of non-journaled input.
+- **Journal entries**: `{Tick arrival; u32 bubble_seq; u8 kind (Command | Deed | SetKnob | SetFocusProvince |
+  Promote | Demote); payload}`, already in fixed point.
+- **Voxels**: `VOXD` stores, per 64³ section, the edits relative to the generator's output: sorted runs of
+  `(index u32, material u16)` plus the list of `(plan owner id, plan_rev, archetype_version)` that overlapped the
+  section when the edits were made. If a plan's `archetype_version` changed since (new generator), deltas inside that
+  plan's footprint are **dropped**, not misapplied (plan risk 11). Deltas outside footprints are kept.
+
+### 15.4 Plan cache
+
+Plans are cached on disk keyed by `(world_seed, owner id, plan_rev, archetype_version, condition_bucket)`. The cache is
+disposable and never part of a save.
+
+### 15.5 Versioning
+
+- `contract_major` mismatch → refuse with a message naming the versions.
+- `contract_minor` or `chunk_version` older → run the registered migration chain `migrate_<TAG>_v<N>_to_v<N+1>`, each a
+  pure function with a round-trip test. Newer → refuse.
+- Every migration ships with a fixture save in `tests/saves/`.
+
+---
+
+## 16. Golden hashes
+
+### 16.1 Definition (decided)
+
+The **state hash** at tick T is computed after every pass of tick T has finished:
+
+```
+H = mix64(((u64)CONTRACT_MAJOR << 32 | CONTRACT_MINOR) ^ world_seed)
+for each CONTRACT chunk in tag order (§15.2 table order):
+    h_tag = mix64(fourcc)
+    for each 8-byte little-endian word w of the chunk's canonical payload (zero-padded):
+        h_tag = mix64(h_tag ^ w)
+    H = mix64(H ^ h_tag)
+```
+
+Hashing the save serialiser's own bytes means there is **one serialiser** (plan risk 7) and save layout changes move
+the goldens on purpose.
+
+### 16.2 Golden points and output
+
+At year 0 (after worldgen, before the first tick) and at every decade boundary (Decade phase, after compaction):
+
+```
+chronicle_cli --preset old_empire --seed 1 --years 100 --hash [--threads N]
+→ year=0   tick=0        H=0x…  MAP_=0x… PERS=0x… HOUS=0x… …
+→ year=10  tick=5184000  H=0x…  …
+```
+
+Per-chunk hashes are printed so that a drift can be bisected to a table at once.
+
+### 16.3 CI gates
+
+| Gate | When | Rule |
+|---|---|---|
+| goldens | every change to `gdx/src/chronicle/**` or the theme data | 6 presets × seed 1 × 50 years must match `tests/goldens/*.txt` |
+| goldens-long | nightly | 6 presets × seeds 1–3 × 100 years |
+| threads | nightly | `--threads 1` and `--threads 8` produce identical lines |
+| build parity | nightly | Debug vs Release, MinGW (Windows DLL) vs g++ (Linux CLI) identical |
+| divergence | nightly | a journaled `DebugNudgeTrait(+10 Bold)` on one notable at tick 0 must change the year-100 hash and move at least one border (plan M1 demo) |
+| replay | nightly | save at year 37, `--verify-replay` from the year-30 keyframe matches |
+| lints | every change | float/unordered/rand/noun greps (§3.3, §14.1), stream table complete (§13.3) |
+
+Re-blessing: `chronicle_cli … --bless` rewrites the golden file. The same change must add a line to
+`tests/goldens/CHANGELOG.md` saying why the hashes moved. The voxel parity harnesses (`run_ours.ps1` 239/239,
+`run_matter.ps1` 226/226) stay as separate, permanent gates.
+
+---
+
+## 17. C++ ↔ GDScript API
+
+### 17.1 Layout
+
+- `gdx/src/chronicle/`: pure C++20, **no Godot headers**. Builds both into the GDExtension and into `chronicle_cli`
+  (Linux g++ in WSL `hymn`, and MinGW).
+- `gdx/src/chronicle_gd/`: the Godot binding classes below. This is the only place that converts between Godot types
+  and contract types.
+- GDScript never holds a pointer into C++ tables, only IDs. IDs are `int`; fixed-point values arrive as `float`
+  (display only); tags arrive as `StringName` theme tokens.
+
+### 17.2 Read-only views
+
+| Class | Methods (all read-only) |
+|---|---|
+| `Chronicle` (RefCounted) | `create_world(config: Dictionary, theme_dir: String) -> Error`, `load(path)`, `save(path)`, `advance_real(delta: float)`, `advance_ticks(n: int)`, `get_tick()`, `get_calendar() -> Dictionary`, `promoted_id(settlement, household_slot, birth_tick, twin) -> int`, `knob(key) -> Variant`, signals `ticked(tick)`, `events_emitted(ids: PackedInt64Array)` (once per tick, batched) |
+| `ChronicleView` (from `Chronicle.view()`) | `person(id) -> Dictionary` (fields of §6.2, traits as `PackedInt32Array`), `household(id)`, `settlement(id)`, `building(id)`, `faction(id)`, `party(id)`, `site(id)`, `item(id)`, `event(id)`, `situation(id)` |
+| | bulk: `people_at(place) -> PackedInt64Array`, `residents(settlement)`, `parties_near(vpos, radius)`, `sites_near(vpos, radius, kind_tag)`, `prices(settlement) -> Dictionary`, `schedule_of(person, tick) -> Dictionary` |
+| | information: `info_of(person, limit) -> Array`, `relationships(person) -> Array`, `opinion(from, to) -> int` |
+| | history: `events_since(event_id, filter: Dictionary, limit) -> PackedInt64Array`, `why(event_id, depth) -> Array` (cause chain), `worldline(event_id) -> bool`, `importance(event_id, player_pos) -> float` (adds proximity) |
+| | content: `site_descriptor(site) -> Dictionary`, `building_plan_input(building) -> Dictionary` (type, lot, culture, owner traits, wealth, history, `plan_seed`), `npc_look_input(person) -> Dictionary` |
+| `ChronicleRng` (static) | `mix64(x)`, `rng(seed, entity, stream, key, n)`, `plan_rng(plan_seed) -> PlanRng` |
+| `PersonView`-style helpers | GDScript `Actor` wraps an ID and calls `ChronicleView.person(id)` lazily; a dead or folded ID returns `{}` and the Actor reports `is_valid() == false` |
+
+Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with the M1 binding) and are append-only.
+
+### 17.3 Writing: commands and deeds only
+
+| Method | Use |
+|---|---|
+| `submit(op: StringName, args: Dictionary) -> int` | a player command (buy, sell, pay, give_item, take_item, accept_quest, join_faction, set_directive, rest, travel_to, …). Returns its journal seq. Validated at apply; the result arrives as Events. |
+| `submit_deed(deed: Dictionary) -> int` | a Deed from the Bubble's DeedResolver (§10.1). Floats are converted here and journaled. |
+| `bubble_enter(site)`, `bubble_leave(site)`, `set_focus_province(id)` | tier changes (journaled) |
+| `promote(settlement, household, member_index) -> int`, `demote(person)` | §11 (journaled) |
+| `set_knob(key, value)` | live knobs only (§13.1) |
+
+There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
+is added to `ops.h`, not worked around.
+
+### 17.4 Bubble ownership
+
+While a person is `IN_BUBBLE`: the Bubble owns their position, animation and combat state (**[local]**). The Chronicle
+owns everything in §6.2. The Bubble reads `schedule_of()` and `ProposeGoal` commands and reports Deeds; it never
+edits Chronicle fields directly.
+
+---
+
+## 18. Lint and review checklist (for every Chronicle change)
+
+1. No forbidden tokens (§3.3), no theme nouns (§14.1).
+2. Every new random draw uses a `Stream` that is listed in §13.3 with a scale knob, through `ctx.rng`.
+3. New fields are added at the **end** of their table, with a chunk version bump and migration.
+4. New event kinds, ops, streams, entity types and core tokens are appended, never inserted.
+5. Every new sim variable names its player-facing surface (P3) in the design ledger.
+6. Goldens are re-blessed with a reason, or unchanged.
+
+---
+
+## 19. Provisional register and change log
+
+| Item | Section | Decide by |
+|---|---|---|
+| intercalary festival week | §2.1 | M6 |
+| PractRand quality test | §4.1 | M1 |
+| Party home province = nearest settlement's province | §8.1 | M1 (Map lands) |
+| view read-lock vs double buffer | §8.3 | M2 |
+| abstract ↔ MatterSim fire seeding rule | §12 | M4 |
+| save chunk compression | §15.1 | M4 |
+| `docs/API_CHRONICLE.md` key lists | §17.2 | M1 |
+| prototype deviations listed in `chronicle/README.md` (repo-root location, appended fields, negative pre-epoch birth ticks, `KNOB` chunk hashed every decade, notable mortality slot, cache rebuild timing) | §5, §6, §8.2, §16.1 | M1 Track S (accept into the contract or fix the code) |
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-10 | First draft (M0). Decisions: tick = 1 game minute; 360-day calendar with 6-day weeks; SplitMix64 counter RNG with per-domain salt; 7-bit type / hashed-flag ID layout; per-pass shuffle key in front of (issuer, seq); separate MatterSim `blame` array (the existing `cause` byte stays a process code); hash over the canonical save bytes. |
+| 0.2 | 2026-12-10 | M0 review. Stream registry names (schema `rng_streams[].enum`/`side`) mapped 1:1 onto §4.3 constants, lint L10/L11; §13.3 rewritten with real schema keys (40 phantom knob names removed, 30 knobs added to the schema incl. `rng.salt.*`, `sim.fire_lethality`, `politics.diplomacy_rate`, `politics.law_harshness`, `content.gore_decay_days`, `content.flora_density`); appended DEM_NotableDeath, POL_RevoltResponse, GEN_Background, PPL_Witness, POL_Colony, INJ_DarkEvent, CNT_BiomeQuirk, CNT_Flora, MAG_Surge; `time.scale` replaced by `time.day_length_min`; live flag defined; seasons must divide 360; daily economy stays unsliced (spike d); Party home province provisional. Goldens re-blessed (knob table and streams changed). |
+
+
+## Addendum: multiplayer-ready (owner decision 2026-12-10)
+Binding: see `docs/MULTIPLAYER_READY.md`.
+- Players are `Person` entities with a `PlayerSlot`; there may be N of them.
+- All player actions enter the two-phase tick as commands.
+- Tier promotion and focus take a *set* of focus points.
+- All runtime-mutable state has versioned delta encoders, shared by saves and the network.

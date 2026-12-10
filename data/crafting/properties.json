@@ -1,0 +1,368 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "properties",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "The craft property axes. 'shared' axes ARE MatterSim define_material fields (SPEC MatterSim): crafting, physics, magic, combat gear rules and economy read the same number. 'craft' axes exist only in the craft block. 'essence' is a sparse vector over the magic substances (data/magic/substances.json core ids). Every axis declares its combine rule, its hard clamp, and which derived stats read it.",
+ "normalisers": {
+  "hardness_n": "hardness / 1.6 (obsidian 1.6 is the registry maximum)",
+  "density_n": "density / 8.0",
+  "doc": "Normalised forms used by derivation.json. Chronicle stores them as fx."
+ },
+ "shared": [
+  {
+   "axis": "density",
+   "unit": "g/cm3",
+   "clamp": [
+    0.03,
+    19.5
+   ],
+   "combine": "mean",
+   "reads": [
+    "mass_mult",
+    "blunt dmg",
+    "swim rule"
+   ],
+   "matter_field": "density"
+  },
+  {
+   "axis": "hardness",
+   "unit": "MatterSim hardness (iron 1.0)",
+   "clamp": [
+    0.05,
+    1.6
+   ],
+   "combine": "mean",
+   "reads": [
+    "dmg_mult",
+    "armour_mult",
+    "corrosion damage (MatterSim)"
+   ],
+   "matter_field": "hardness"
+  },
+  {
+   "axis": "brittle",
+   "unit": "0..1",
+   "clamp": [
+    0.0,
+    0.95
+   ],
+   "combine": "weakest_link",
+   "reads": [
+    "durability_mult",
+    "shatter rule",
+    "quirks"
+   ],
+   "matter_field": "brittle"
+  },
+  {
+   "axis": "resist",
+   "unit": "0..1 corrosion resistance",
+   "clamp": [
+    0.0,
+    0.98
+   ],
+   "combine": "mean",
+   "reads": [
+    "corrosion rule",
+    "rust_proof quirk"
+   ],
+   "matter_field": "resist"
+  },
+  {
+   "axis": "electric",
+   "unit": "0..1",
+   "clamp": [
+    0.0,
+    1.0
+   ],
+   "combine": "mean",
+   "reads": [
+    "charge rule",
+    "lightning_rod quirk"
+   ],
+   "matter_field": "electric"
+  },
+  {
+   "axis": "conductivity",
+   "unit": "MatterSim conductivity (iron 8)",
+   "clamp": [
+    0.01,
+    40.0
+   ],
+   "combine": "mean",
+   "reads": [
+    "heat rule",
+    "cold rule",
+    "quench speed"
+   ],
+   "matter_field": "conductivity"
+  },
+  {
+   "axis": "sanctity",
+   "unit": "-1..1 signed",
+   "clamp": [
+    -0.6,
+    0.6
+   ],
+   "combine": "taint",
+   "reads": [
+    "sanctity rule",
+    "holy_edge / grave_touched quirks",
+    "legality"
+   ],
+   "matter_field": "sanctity",
+   "note": "Items are clamped to +-0.6: a stronger relic exists only as an event-history artifact (Item.history), never from a recipe."
+  },
+  {
+   "axis": "melt",
+   "unit": "deg C",
+   "clamp": [
+    60,
+    3000
+   ],
+   "combine": "min_share",
+   "reads": [
+    "work window",
+    "heat source gate",
+    "fire damage to items"
+   ],
+   "matter_field": "melt"
+  },
+  {
+   "axis": "ignite",
+   "unit": "deg C (+inf = never)",
+   "clamp": [
+    150,
+    1000000000.0
+   ],
+   "combine": "min_share",
+   "reads": [
+    "ignite rule (hafts, grips, cloth)"
+   ],
+   "matter_field": "ignite"
+  },
+  {
+   "axis": "fuel",
+   "unit": "MatterSim fuel",
+   "clamp": [
+    0,
+    6
+   ],
+   "combine": "mean",
+   "reads": [
+    "ignite rule",
+    "fuel value as a heat source"
+   ],
+   "matter_field": "fuel"
+  },
+  {
+   "axis": "porosity",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "soak rule",
+    "treatments (waxed/tarred)"
+   ],
+   "matter_field": "porosity"
+  },
+  {
+   "axis": "emission",
+   "unit": "MatterSim emission",
+   "clamp": [
+    0,
+    0.5
+   ],
+   "combine": "max_share",
+   "reads": [
+    "glow accent voxels",
+    "light anchor"
+   ],
+   "matter_field": "emission",
+   "note": "Items never become light sources brighter than 0.5 (a candle); STYLE_RULES 3.4 glow-on-small-cores."
+  }
+ ],
+ "craft": [
+  {
+   "axis": "toughness",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "durability_mult",
+    "armour_mult"
+   ],
+   "doc": "resistance to fracture and bending; opposite pressure to hardness"
+  },
+  {
+   "axis": "edge",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "dmg_mult (cut/pierce)",
+    "keen quirk"
+   ],
+   "doc": "how fine and keen an edge the material takes and holds"
+  },
+  {
+   "axis": "flex",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "bow draw",
+    "blade spring",
+    "singing quirk",
+    "haft durability"
+   ],
+   "doc": "springiness; bows and long blades want it"
+  },
+  {
+   "axis": "workability",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "min_share",
+   "reads": [
+    "precision",
+    "time per heat",
+    "shape variants"
+   ],
+   "doc": "how forgiving it is to shape; low = needs skill, time and a hotter, more even fire"
+  },
+  {
+   "axis": "purity",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "quality",
+    "edge bonus",
+    "brittle"
+   ],
+   "doc": "freedom from slag, sulphur and inclusions; raised by folding and flux, lowered by dirty fuel"
+  },
+  {
+   "axis": "lustre",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "lustre",
+   "reads": [
+    "value_mult",
+    "palette brightness band"
+   ],
+   "doc": "how it takes a polish; drives value and the lit shade chosen"
+  },
+  {
+   "axis": "resonance",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean_plus_pair",
+   "reads": [
+    "enchant capacity (reserved, Item.enchant)",
+    "essence uptake",
+    "singing quirk"
+   ],
+   "doc": "affinity for magic; how much essence the piece holds from fuel, quench and dust"
+  },
+  {
+   "axis": "hardenability",
+   "unit": "0..1",
+   "clamp": [
+    0,
+    1
+   ],
+   "combine": "mean",
+   "reads": [
+    "quench gain"
+   ],
+   "doc": "how much a quench hardens it (steel high, bronze ~0, gold 0)"
+  }
+ ],
+ "essence": {
+  "axes": [
+   "heat",
+   "cold",
+   "charge",
+   "water",
+   "earth",
+   "rot",
+   "mind",
+   "air"
+  ],
+  "clamp": [
+   0,
+   0.6
+  ],
+  "combine": "essence_soft",
+  "doc": "Sparse substance affinities. Read by quirks (ember_veined, rime_bitten, storm_touched...), by alchemy and cooking buffs, and by MatterSim-facing gear rules. Sanctity is NOT here: it is the signed shared axis."
+ },
+ "food": {
+  "axes": [
+   "nutrition",
+   "fat",
+   "moisture",
+   "sweet",
+   "salty",
+   "sour",
+   "bitter",
+   "savoury",
+   "pungent",
+   "toxicity",
+   "potency"
+  ],
+  "per_ingredient": [
+   "spoil_days",
+   "cook_window_c"
+  ],
+  "combine": "mean (flavour/nutrition), max_share (toxicity before cooking)",
+  "doc": "Only ingredients carry a food block. Flavour axes 0..1. See cooking.json."
+ },
+ "alchemy": {
+  "axes": [
+   "potency",
+   "toxicity",
+   "stability",
+   "volatility",
+   "solubility"
+  ],
+  "doc": "Only reagents and ingredients carry an alchemy block. See alchemy.json."
+ },
+ "combine_rules": {
+  "mean": "sum_i s_i * p_i over base inputs (shares renormalised to sum 1 after removing additives)",
+  "weakest_link": "m = mean; m + 0.5 * (max{p_i : s_i >= 1/16} - m). One brittle inclusion makes the whole piece more brittle.",
+  "taint": "m = mean; if any input with s_i >= 1/8 has p_i < 0 then min(m, 0). A profane share cannot be averaged away.",
+  "min_share": "min{p_i : s_i >= 1/8}; else mean. The weakest significant input sets the melt point / ignition / workability.",
+  "max_share": "max{p_i : s_i >= 1/16}",
+  "lustre": "m + 0.3 * (max - m): a bright inclusion shows",
+  "mean_plus_pair": "mean + 0.1 if two or more inputs have resonance >= 0.5 (they 'sing together'), clamped",
+  "essence_soft": "x = sum_i s_i * e_i (+ additive and process transfers); e = x * 0.6 / (x + 0.6): monotonic, diminishing, asymptote 0.6 (x=0.1 -> 0.09, 0.3 -> 0.20, 0.6 -> 0.30, 1.0 -> 0.375, 2.0 -> 0.46)",
+  "share_quantum": "shares are quantised to 1/16 before anything else; the UI offers sixteenths"
+ }
+}

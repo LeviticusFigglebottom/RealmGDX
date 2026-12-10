@@ -1,0 +1,348 @@
+class_name RegionBuilder
+extends SliceBuilder
+## The slice tile grown into a 48 x 44 m region. The original tile (0..320 on x and z) is generated
+## exactly as before and sits in the north-west corner; everything new lies east and south of it:
+##
+##   north   pine plateau, standing stones, a stream that falls off the cliff
+##   east    dense mixed forest (oak, birch, pine, snags) with a lumber clearing
+##   south   farm fields with a well, cart and haystacks
+##   s-east  a lake: beach, rocky and reedy shores, a dock with a rowboat, an island
+##
+## Roads link the cottage to the dock, the farm and a stone bridge over the stream.
+
+const RX := 768
+const RZ := 704
+const RY := 256
+const CORE := 320                                  # the original tile's extent
+const LAKE_C := Vector2(500, 552)
+const LAKE_R := Vector2(190, 112)
+const ISLAND := Vector3(586, 596, 22)              # x, z, radius
+const STREAM := [Vector2(618, 4), Vector2(614, 48), Vector2(607, 92), Vector2(602, 132), Vector2(620, 192),
+	Vector2(604, 252), Vector2(574, 312), Vector2(556, 372), Vector2(562, 428), Vector2(568, 468)]
+const FALL_X := 606.0                              # the cliff is sheer around the waterfall
+const ROADS := [
+	[Vector2(321, 232), Vector2(362, 238), Vector2(410, 252), Vector2(468, 278), Vector2(520, 298), Vector2(574, 318), Vector2(640, 336), Vector2(767, 352)],
+	[Vector2(468, 278), Vector2(474, 340), Vector2(480, 400), Vector2(482, 436)],
+	[Vector2(362, 238), Vector2(350, 300), Vector2(330, 350), Vector2(262, 366)],
+]
+const FARM := Rect2i(60, 356, 190, 92)
+const CLEARING := Vector3(420, 172, 34)
+const STONES := Vector3(690, 40, 22)
+const DOCK_ZONE := Rect2i(440, 380, 100, 130)
+
+var water := PackedFloat32Array()                  # liquid surface height per column (voxels), -1 = none
+var farm_h := 0
+var stones_h := 0
+var stream_pts: Array[Vector2] = []                # stream centre line, 1 voxel apart
+var stream_lvl := PackedInt32Array()               # water level (voxels) at each centre point
+var sdist := PackedFloat32Array()                  # per column: distance to the stream centre
+var slevel := PackedInt32Array()                   # per column: level of the nearest stream point
+var swidth := PackedFloat32Array()                 # per column: channel half-width there
+var flora: Flora
+
+
+func _init() -> void:
+	nx = RX
+	nz = RZ
+	ny = RY
+	paths = PATHS + ROADS
+
+
+func build() -> void:
+	farm_h = roundi(base_h(FARM.get_center().x, FARM.get_center().y))
+	stones_h = roundi(base_h(STONES.x, STONES.y) + cliff_h(STONES.x, STONES.y))
+	_trace_stream()
+	super.build()                                   # tile + region terrain, cottage, camp, meadow grass
+	flora = Flora.new(volume, pal)
+	var st := RegionStructures.new(self)
+	st.build()
+	_forest()
+	_shore()
+	_water_levels(st.dry_cells)
+
+
+# ---------- shape ----------
+
+static func lake_d(x: float, z: float) -> float:
+	var q := Vector2((x - LAKE_C.x) / LAKE_R.x, (z - LAKE_C.y) / LAKE_R.y)
+	return q.length() + 0.22 * (VoxelVolume.fbm(x / 70.0, z / 70.0, 71) - 0.45)
+
+
+static func in_core(x: float, z: float, margin := 0.0) -> bool:
+	return x < CORE + margin and z < CORE + margin
+
+
+func height(x: float, z: float) -> float:
+	if in_core(x, z):
+		return raw_h(x, z)  # the original tile stays exactly as it was
+	var sharp := lerpf(1.0, 0.1, sstep(46.0, 12.0, absf(x - FALL_X)))
+	var h := base_h(x, z) + cliff_h(x, z, sharp) - 30.0 * sstep(62.0, 14.0, _pond_dist(x, z))
+	var ld := lake_d(x, z)
+	if ld < 1.4:
+		var bottom := WL - 9.0 - 10.0 * sstep(0.95, 0.55, ld) - 13.0 * sstep(0.7, 0.2, ld)  # shelving shore, 2 m middle (volume floor)
+		h = lerpf(h, bottom, sstep(1.34, 0.86, ld))
+	var di := Vector2(x - ISLAND.x, z - ISLAND.y).length() / ISLAND.z
+	if di < 1.7:
+		h = maxf(h, WL + 6.0 - 13.0 * di * di + 3.0 * vnoise(x / 9.0, z / 9.0, 5))
+	var fd := Vector2(maxf(maxf(FARM.position.x - x, 0.0), x - FARM.end.x), maxf(maxf(FARM.position.y - z, 0.0), z - FARM.end.y)).length()
+	h += (farm_h - h) * (1.0 - sstep(0.0, 26.0, fd))
+	h += (stones_h - h) * (1.0 - sstep(STONES.z + 4.0, STONES.z + 16.0, Vector2(x, z).distance_to(Vector2(STONES.x, STONES.y))))
+	return h
+
+
+func _final_height(x: int, z: int, h: float) -> float:
+	var i := z * nx + x
+	var d := sdist[i]
+	var w := swidth[i]
+	if d > w + 14.0:
+		return h
+	var lvl := float(slevel[i])
+	var carved := (lvl - 3.0 - 2.0 * (1.0 - d / w)) if d < w else (lvl - 1.0 + (d - w) * 1.1)
+	return minf(h, carved)
+
+
+## Walks the stream from its spring to the lake. The water level only ever falls; it holds flat in
+## pools and drops in steps, so the sheer cliff makes one tall waterfall.
+func _trace_stream() -> void:
+	stream_pts.clear()
+	for i in STREAM.size() - 1:
+		var a: Vector2 = STREAM[i]
+		var b: Vector2 = STREAM[i + 1]
+		var n := int(a.distance_to(b))
+		for k in n:
+			stream_pts.append(a.lerp(b, float(k) / n))
+	stream_lvl.resize(stream_pts.size())
+	var lvl := 1e9
+	for i in stream_pts.size():
+		var p := stream_pts[i]
+		lvl = minf(lvl, height(p.x, p.y) - 3.0)
+		stream_lvl[i] = maxi(WL, floori(lvl / 3.0) * 3)
+	var total := nx * nz
+	sdist.resize(total)
+	slevel.resize(total)
+	swidth.resize(total)
+	sdist.fill(1e9)
+	for i in stream_pts.size():
+		var p := stream_pts[i]
+		var w := 5.0 + 5.0 * sstep(0.7, 1.0, float(i) / stream_pts.size())
+		var r := int(w + 15.0)
+		for oz in range(-r, r + 1):
+			var z := int(p.y) + oz
+			if z < 0 or z >= nz:
+				continue
+			for ox in range(-r, r + 1):
+				var x := int(p.x) + ox
+				if x < 0 or x >= nx:
+					continue
+				var d := Vector2(x + 0.5, z + 0.5).distance_to(p)
+				var c := z * nx + x
+				if d < sdist[c]:
+					sdist[c] = d
+					slevel[c] = stream_lvl[i]
+					swidth[c] = w
+	# Waterfall: the biggest single drop along the stream.
+	var best := 1
+	for i in range(1, stream_lvl.size()):
+		if stream_lvl[i - 1] - stream_lvl[i] > stream_lvl[best - 1] - stream_lvl[best]:
+			best = i
+	var top := stream_pts[best - 1]
+	anchors[&"fall_top"] = Vector3i(int(top.x), stream_lvl[best - 1], int(top.y))
+	var low := stream_pts[mini(best + 3, stream_pts.size() - 1)]
+	anchors[&"fall_base"] = Vector3i(int(low.x), stream_lvl[best], int(low.y))
+
+
+# ---------- surface ----------
+
+## 0..1: how much a column belongs to the forest (also used for the forest-floor material).
+func forest(x: float, z: float) -> float:
+	var f := maxf(sstep(338.0, 380.0, x), sstep(470.0, 520.0, z))
+	if f <= 0.0:
+		return 0.0
+	f *= 0.75 + 0.5 * VoxelVolume.fbm(x / 46.0, z / 46.0, 81)
+	f *= sstep(1.1, 1.36, lake_d(x, z))
+	f *= sstep(0.0, 18.0, Vector2(x, z).distance_to(Vector2(ISLAND.x, ISLAND.y)) - ISLAND.z * 1.4) if lake_d(x, z) < 1.6 else 1.0
+	var i := clampi(int(z), 0, nz - 1) * nx + clampi(int(x), 0, nx - 1)
+	f *= sstep(swidth[i] + 4.0, swidth[i] + 14.0, sdist[i])
+	f *= sstep(5.0, 13.0, dist_path(x, z))
+	f *= sstep(CLEARING.z - 4.0, CLEARING.z + 10.0, Vector2(x, z).distance_to(Vector2(CLEARING.x, CLEARING.y)))
+	var fb: Vector3i = anchors[&"fall_base"]
+	f *= sstep(26.0, 44.0, Vector2(x, z).distance_to(Vector2(fb.x, fb.z)))  # glade at the plunge pool
+	f *= sstep(STONES.z + 6.0, STONES.z + 18.0, Vector2(x, z).distance_to(Vector2(STONES.x, STONES.y)))
+	if Rect2(DOCK_ZONE).grow(10).has_point(Vector2(x, z)) or Rect2(FARM).grow(22).has_point(Vector2(x, z)):
+		return 0.0
+	return clampf(f, 0.0, 1.0)
+
+
+func _material(x: int, z: int, h: int, slope: int, dp: float) -> int:
+	if in_core(x, z):
+		return super(x, z, h, slope, dp)
+	var i := z * nx + x
+	if sdist[i] < swidth[i] + 1.5 and h < slevel[i]:
+		return 6                                     # pebbly stream bed
+	if slope >= 5:
+		return 4
+	var ld := lake_d(x, z)
+	var isle := Vector2(x, z).distance_to(Vector2(ISLAND.x, ISLAND.y)) < ISLAND.z * 1.25
+	if (ld < 1.24 or isle) and h <= WL + 4:
+		if h < WL - 1:
+			return 8                                 # lake bed
+		if isle:
+			return 9
+		if z < LAKE_C.y - LAKE_R.y * 0.4 and absf(x - 485.0) < 120.0:
+			return 9                                 # the beach below the dock
+		if x < LAKE_C.x - 70.0:
+			return 2                                 # reedy west shore
+		return 6                                     # pebble shore
+	if slope >= 3:
+		return 3
+	if dp < 4.2:
+		return 1
+	if Rect2i(FARM).grow(-3).has_point(Vector2i(x, z)):
+		return 7
+	if forest(x, z) > 0.42:
+		return 5
+	return 0
+
+
+func _surface_voxel(m: int, x: int, y: int, z: int) -> int:
+	match m:
+		5: return pal.ppick(&"litter", x, y, z, 6.0)
+		6: return pal.pick(&"pebble", x, y, z)
+		7: return pal.pick(&"soil", x, y, z) if posmod(z - FARM.position.y, 5) < 3 else pal.groups[&"soil"][1]
+		8: return pal.ppick(&"mud", x, y, z, 5.0)
+		9: return pal.ppick(&"sand", x, y, z, 6.0)
+	return super(m, x, y, z)
+
+
+func _subsurface_voxel(m: int, x: int, y: int, z: int) -> int:
+	if m == 6 or m == 8 or m == 9:
+		return pal.pick(&"sand", x, y, z)
+	return super(m, x, y, z)
+
+
+# ---------- life ----------
+
+func _forest() -> void:
+	# Forest floor first (ferns, mushrooms, saplings, rocks), so trunks and logs land on top of it.
+	var row := func(z: int) -> void:
+		for x in nx:
+			var i := z * nx + x
+			if mat[i] != 5:
+				continue
+			var h := ground[i]
+			if volume.get_voxel(x, h + 1, z) != 0:
+				continue
+			var r := vhash(x, 51, z)
+			if r < 0.022 * (0.4 + vnoise(x / 20.0, z / 20.0, 52)):
+				flora.fern(x, h, z, x * 7 + z * 13)
+			elif r > 0.985:
+				var g: Array = pal.groups[&"tuft"]
+				volume.set_voxel(x, h + 1, z, g[0])
+				if r > 0.993:
+					volume.set_voxel(x, h + 2, z, g[1])
+	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(row, nz))
+
+	var cell := 21
+	var count := 0
+	for cz in range(0, nz, cell):
+		for cx in range(0, nx, cell):
+			var s := cx * 92821 + cz * 68917
+			var x := cx + int(Flora.rnd(s, 1) * cell)
+			var z := cz + int(Flora.rnd(s, 2) * cell)
+			if x >= nx or z >= nz:
+				continue
+			var f := forest(x, z)
+			if f <= 0.05 or Flora.rnd(s, 3) > f * 1.05:
+				continue
+			var y := gh(x, z)
+			if mat[z * nx + x] == 4 or y <= WL:
+				continue
+			var plateau := cliff_h(x, z) > 20.0
+			var k := Flora.rnd(s, 4)
+			if plateau:
+				if k < 0.72: flora.pine(x, y, z, s)
+				elif k < 0.92: flora.birch(x, y, z, s)
+				else: flora.dead(x, y, z, s)
+			else:
+				var lakeside := lake_d(x, z) < 1.55
+				if k < (0.25 if lakeside else 0.4): flora.oak(x, y, z, s)
+				elif k < (0.7 if lakeside else 0.66): flora.birch(x, y, z, s)
+				elif k < 0.95: flora.pine(x, y, z, s)
+				else: flora.dead(x, y, z, s)
+			count += 1
+	# Undergrowth and deadfall between the trunks.
+	for cz in range(0, nz, 13):
+		for cx in range(0, nx, 13):
+			var s := cx * 7919 + cz * 104729 + 5
+			var x := cx + int(Flora.rnd(s, 1) * 13)
+			var z := cz + int(Flora.rnd(s, 2) * 13)
+			if x >= nx or z >= nz or mat[z * nx + x] != 5:
+				continue
+			var y := gh(x, z)
+			var k := Flora.rnd(s, 3)
+			if k < 0.22:
+				flora.bush(x, y, z, s, 0.7 + Flora.rnd(s, 4) * 0.6)
+			elif k < 0.255:
+				flora.fallen_log(x, y, z, s)
+			elif k < 0.285:
+				flora.boulder(x, y, z, s, 0.7)
+			elif k < 0.31:
+				flora.stump(x, y, z, s)
+			elif k < 0.36:
+				flora.mushrooms(x, y, z, s)
+	# Hedge of bushes along the forest edge, where the meadow meets the trees.
+	for cz in range(0, nz, 9):
+		for cx in range(0, nx, 9):
+			var s := cx * 31 + cz * 977 + 11
+			var x := cx + int(Flora.rnd(s, 1) * 9)
+			var z := cz + int(Flora.rnd(s, 2) * 9)
+			if x >= nx or z >= nz or in_core(x, z, 6):
+				continue
+			var f := forest(x, z)
+			if f > 0.15 and f < 0.42 and mat[z * nx + x] == 0 and Flora.rnd(s, 3) < 0.35:
+				flora.bush(x, gh(x, z), z, s, 0.6 + Flora.rnd(s, 4) * 0.5)
+	print("Region: %d trees" % count)
+
+
+func _shore() -> void:
+	# Lily pads in the reedy west bay, boulders along the pebble shore.
+	for i in 46:
+		var a := PI * 0.55 + vhash(i, 1, 9) * PI * 0.9
+		var rr := 0.62 + vhash(i, 2, 9) * 0.3
+		var x := roundi(LAKE_C.x + cos(a) * LAKE_R.x * rr)
+		var z := roundi(LAKE_C.y + sin(a) * LAKE_R.y * rr)
+		if gh(x, z) < WL - 1:
+			for oz in range(-2, 3):
+				for ox in range(-2, 3):
+					if ox * ox + oz * oz <= 5 and not (ox > 0 and oz == 0):
+						volume.set_voxel(x + ox, WL + 1, z + oz, pal.pick(&"lily", ox, 0, oz))
+			if vhash(i, 3, 9) > 0.7:
+				volume.set_voxel(x, WL + 2, z, pal.groups[&"flower"][3])
+	for i in 34:
+		var a := -PI * 0.45 + vhash(i, 4, 9) * PI * 1.2
+		var x := roundi(LAKE_C.x + cos(a) * LAKE_R.x * 1.0)
+		var z := roundi(LAKE_C.y + sin(a) * LAKE_R.y * 1.0)
+		if not Rect2(DOCK_ZONE).has_point(Vector2(x, z)) and mat[clampi(z, 0, nz - 1) * nx + clampi(x, 0, nx - 1)] == 6:
+			flora.boulder(x, gh(x, z) - 2, z, i * 17 + 3, 0.6 + vhash(i, 5, 9) * 0.8, vhash(i, 6, 9) > 0.5)
+	# Plunge pool rocks under the waterfall.
+	var fb: Vector3i = anchors[&"fall_base"]
+	for i in 7:
+		var a := i * TAU / 7.0 + 0.4
+		flora.boulder(fb.x + roundi(cos(a) * 15.0), fb.y - 1, fb.z + roundi(sin(a) * 13.0), 400 + i, 0.6, true)
+	# The island's lone oak and a few reeds.
+	flora.oak(int(ISLAND.x), gh(ISLAND.x, ISLAND.y), int(ISLAND.y), 7771)
+
+
+func _water_levels(dry: Dictionary) -> void:
+	water.resize(nx * nz)
+	water.fill(-1.0)
+	for z in nz:
+		for x in nx:
+			var i := z * nx + x
+			if dry.has(i):
+				continue
+			var g := ground[i]
+			if sdist[i] < swidth[i] + 2.0 and g < slevel[i] and slevel[i] > WL:
+				water[i] = slevel[i] + 0.85
+			elif g <= WL - 1:
+				water[i] = WL + 0.85

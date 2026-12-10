@@ -1,0 +1,8 @@
+chronicle_cli preset=old_empire seed=3 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=297 households=3819 population=17029 caravans=37 map=250x250
+--- summary at year 100 ---
+population 28100, notables 246 (promoted 226), events 5061: wars 43, mutinies 6 (recognised 4), captures 90, battles 295, realms fallen 4, annexations 0, successions 10, plots revealed 2, executions 0, plagues 13, droughts 30, famines 111, fires 144 (great 0, rebuilt 132, sacks 20), marriages 16 (pacts 2), caravans lost 239, fallen commanders 8
+  the Empire of Evaemere                       settlements  14  pop  13103  cohesion 0.42  legitimacy 0.35  admin 8.3/20.0  ruler Bertha of Pelliaric
+  the Principality of Quenoven                 settlements   1  pop   1042  cohesion 0.64  legitimacy 0.26  admin 7.3/1.0  ruler Yvain of Yremund
+  the Free League of Rosiathas                 settlements   1  pop   1598  cohesion 0.60  legitimacy 0.37  admin 8.6/1.2  ruler Ragna of Varabrook
+  the Duchy of Pelliias                        settlements  16  pop   8552  cohesion 0.69  legitimacy 0.49  admin 9.2/16.0  ruler Thora of Corimere
+  the Principality of Kelaegard                settlements   8  pop   3805  cohesion 0.75  legitimacy 0.49  admin 8.4/10.0  ruler Fulk of Bramiaric

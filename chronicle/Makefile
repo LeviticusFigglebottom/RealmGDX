@@ -1,0 +1,43 @@
+# Chronicle prototype. `make -j8` builds the Linux CLI; `make -j8 mingw` cross-builds the Windows .exe.
+# The library is C++20 per SIM_CONTRACT §3.2 (it also compiles as C++17: `make STD=c++17`).
+STD      ?= c++20
+CXX      ?= g++
+MINGW    ?= x86_64-w64-mingw32-g++-posix
+CXXFLAGS ?= -O2
+WARN      = -Wall -Wextra -Wno-missing-field-initializers
+SRC       = $(wildcard src/*.cpp) $(wildcard theme/*.cpp) cli/chronicle_cli.cpp
+HDR       = $(wildcard src/*.h) $(wildcard theme/*.h) cli/pool.h
+LOBJ      = $(patsubst %.cpp,build/linux/%.o,$(SRC))
+WOBJ      = $(patsubst %.cpp,build/mingw/%.o,$(SRC))
+
+all: build/linux/chronicle_cli
+mingw: build/mingw/chronicle_cli.exe
+
+build/linux/%.o: %.cpp $(HDR)
+	@mkdir -p $(dir $@)
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme -c $< -o $@
+build/linux/chronicle_cli: $(LOBJ)
+	$(CXX) $(LOBJ) -o $@ -pthread
+
+build/mingw/%.o: %.cpp $(HDR)
+	@mkdir -p $(dir $@)
+	$(MINGW) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme -c $< -o $@
+build/mingw/chronicle_cli.exe: $(WOBJ)
+	$(MINGW) $(WOBJ) -o $@ -static -static-libgcc -static-libstdc++
+
+lint:
+	@bash tests/lint.sh
+
+clean:
+	rm -rf build
+cxx17:
+	@for f in $(SRC); do $(CXX) -std=c++17 -fsyntax-only $(WARN) -Isrc -Itheme $$f || exit 1; done; echo "c++17: ok"
+
+.PHONY: all mingw lint clean cxx17
+
+# S13: raw RNG output for PractRand (tests/practrand.sh)
+build/linux/rng_stream: tools/rng_stream.cpp $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) -O2 $(WARN) -Isrc tools/rng_stream.cpp -o $@
+rngstream: build/linux/rng_stream
+.PHONY: rngstream

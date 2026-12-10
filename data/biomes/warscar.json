@@ -1,0 +1,310 @@
+{
+  "schema": "realm-biome/1",
+  "id": "warscar",
+  "name": "Warscar",
+  "family": "dark",
+  "tagline": "Land a great battle ruined: cratered fields, burned farms, rusting arms, mass graves and crows.",
+  "rollout": "M8",
+  "default_weight": 0.0,
+  "habitability": 0.3,
+  "tone": {
+    "whimsy": 0.1,
+    "dread": 0.85
+  },
+  "placement": {
+    "temperature_c": [-10, 35],
+    "rainfall": [0.0, 1.0],
+    "elevation_m": [0, 1500],
+    "slope_max": 1.0,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": [],
+      "avoids": []
+    },
+    "min_patch_km2": 0.05,
+    "layer": "surface",
+    "overlay": {
+      "hosts": ["*"],
+      "trigger": "chronicle_event:battle",
+      "max_share": 0.05,
+      "radius_m": [150, 800],
+      "heals_years": 30
+    }
+  },
+  "terrain": {
+    "base_height_m": 0,
+    "relief_m": 3,
+    "roughness": 0.6,
+    "octaves": 3,
+    "domain_warp": 0.2,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.5,
+    "features": ["craters", "trench_lines", "burned_farms", "grave_mounds"],
+    "strata": [
+      {
+        "group": "mud",
+        "depth_m": 0.6
+      },
+      {
+        "group": "dirt",
+        "depth_m": 1.0
+      },
+      {
+        "group": "strata",
+        "depth_m": 6
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["mud", "dirt", "char", "ash", "rust", "iron", "bone", "deadwood", "plank", "canvas"],
+    "groups": {
+      "trampled": {
+        "hex": ["#5a5030", "#4a4428", "#6a5a38", "#3e3622"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "MUD"
+      },
+      "bloodsoil": {
+        "hex": ["#4a2a1e", "#3e2218"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "banner": {
+        "hex": ["#8a2a22", "#2a4a7a", "#c8a040"],
+        "sway": 0.9,
+        "glow": false,
+        "surface": "CLOTH"
+      }
+    },
+    "roles": {
+      "top": "trampled",
+      "sub": "dirt",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "mud",
+      "shore": "mud",
+      "accent": "banner"
+    }
+  },
+  "water": {
+    "tint": "#3a3020",
+    "clarity": 0.2,
+    "behaviour": "still",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "burnt_snag",
+      "op": "dead",
+      "density_per_ha": 3,
+      "slope": [0, 0.8],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.4,
+      "scale": [0.6, 1.0],
+      "palette": {
+        "deadwood": "char"
+      }
+    },
+    {
+      "species": "broken_cart",
+      "op": "planned:cart_wreck",
+      "density_per_ha": 0.5,
+      "slope": [0, 0.3],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [0.8, 1.2],
+      "recipe": "plank + iron wheel fragments"
+    },
+    {
+      "species": "stuck_arms",
+      "op": "planned:spear_field",
+      "density_per_ha": 5,
+      "slope": [0, 0.4],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.8, 1.2],
+      "recipe": "iron/rust thin tapers stuck in ground at angles, banner strands"
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "bloodsoil",
+      "density": 0.0,
+      "where": "gore_full_only"
+    },
+    {
+      "group": "bone",
+      "density": 0.005,
+      "where": "gore_low_up"
+    }
+  ],
+  "fauna": {
+    "critters": ["carrion_fly", "rat"],
+    "game": ["wild_dog"],
+    "birds": ["crow", "raven", "vulture"]
+  },
+  "monsters": [
+    {
+      "species": "revenant_soldier",
+      "weight": 3,
+      "family": "undead",
+      "lair": "battlefield",
+      "matter_hook": "fights in formation; sanctity breaks them",
+      "night_only": true
+    },
+    {
+      "species": "carrion_hound",
+      "weight": 2,
+      "family": "beast",
+      "lair": "bone_pit",
+      "matter_hook": "packs follow armies",
+      "night_only": false
+    },
+    {
+      "species": "deserters",
+      "weight": 2,
+      "family": "human",
+      "lair": "bandit_camp",
+      "matter_hook": "sympathetic target beat template",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 2,
+      "cloudy": 4,
+      "drizzle": 2,
+      "rain": 2,
+      "downpour": 0.5,
+      "storm": 0.5
+    },
+    "fog": 0.3,
+    "wind_mult": 1.0,
+    "light_tint": "#e0d8c8",
+    "sky_tint": "#7a8090",
+    "specials": [
+      {
+        "id": "smoke_pall",
+        "weight": 0.5,
+        "doc": "smoke from burning farms"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": "inherit_host",
+    "humidity": 0.5,
+    "ground_soak": 0.5,
+    "dry_rate_mult": 1.0,
+    "fire_spread_mult": 1.0,
+    "sanctity_bias": -0.3,
+    "notes": "Inherits host ambient; adds negative sanctity until graves are consecrated."
+  },
+  "pois": [
+    {
+      "poi": "battlefield",
+      "weight": 6
+    },
+    {
+      "poi": "gibbet_cage",
+      "weight": 2
+    },
+    {
+      "poi": "hanging_tree",
+      "weight": 2
+    },
+    {
+      "poi": "plague_pit",
+      "weight": 1.5
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 1.5
+    },
+    {
+      "poi": "bandit_camp",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["plank", "char"],
+      "frame": "oak",
+      "roof": "thatch"
+    },
+    "foundation_type": "stone_footing",
+    "roof_styles": [
+      {
+        "style": "thatch_ragged",
+        "weight": 3
+      },
+      {
+        "style": "canvas_patch",
+        "weight": 3
+      }
+    ],
+    "layout_bias": "rebuilding",
+    "economy": {
+      "grain": 0.4,
+      "meat_fish": 0.4,
+      "timber": 0.6,
+      "stone": 0.6,
+      "iron": 1.2,
+      "cloth": 0.4,
+      "luxury": 0.2,
+      "extended": {
+        "salvage": 2.0
+      }
+    },
+    "special_buildings": ["field_hospital", "mass_grave", "rebuild_scaffold"],
+    "max_tier": "village",
+    "notes": "Burned farms with rebuilding scaffolds; the Chronicle's rebuild intents show here."
+  },
+  "quirks": [
+    {
+      "id": "chronicle_born",
+      "kind": "both",
+      "doc": "Only created by recorded battles; heals back to its host biome over ~30 years.",
+      "systems": ["chronicle.history", "terrain_fn"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "heal_years": 30
+      }
+    },
+    {
+      "id": "salvage",
+      "kind": "gameplay",
+      "doc": "Arms and armour can be salvaged (low quality, items carry battle history).",
+      "systems": ["content.loot", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "restless_dead",
+      "kind": "gameplay",
+      "doc": "Unburied dead rise at night until mass graves are dug and consecrated (quest).",
+      "systems": ["chronicle.monsters", "chronicle.quests"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["war_drums_far", "cello_lament"],
+    "day": ["crows", "flies", "wind"],
+    "night": ["moan", "crow", "chains"],
+    "tags": ["grim", "aftermath"]
+  },
+  "distinct_from": "History made visible: an overlay that only exists because a battle happened there.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

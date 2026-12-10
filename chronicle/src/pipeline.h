@@ -1,0 +1,63 @@
+// Intent context and system entry points (SIM_CONTRACT §8).
+// An intent function READS the world and EMITS commands. It must be pure: no statics, no
+// mutation, all randomness through ctx.rng(stream) (one cursor per stream per call).
+#pragma once
+#include <vector>
+#include "world.h"
+
+namespace chr {
+// One sink per intent task: commands plus their variable-length payload (M1: an 8-good settlement
+// day is ONE command with ~30 words instead of nine commands; rebased when sinks are merged).
+struct Sink {
+    std::vector<Command> cmds;
+    std::vector<i64> ext;
+    void clear() { cmds.clear(); ext.clear(); ext.push_back(0); }   // offset 0 = "no payload"
+};
+
+struct Ctx {
+    const World& w;
+    Tick tick;
+    EntityId issuer;
+    Sink& out;
+    u64 order_key;
+    const Reaction* reaction = nullptr;
+    u32 seq = 0;
+
+    RngCursor rng(Stream s) const { return RngCursor(w.R, issuer, s, (u64)tick); }
+    RngCursor rng(Stream s, EntityId entity) const { return RngCursor(w.R, entity, s, (u64)tick); }
+    void emit(u16 op, EntityId target, i64 a0 = 0, i64 a1 = 0, i64 a2 = 0, i64 a3 = 0, EventId cause = 0, u16 flags = 0) {
+        out.cmds.push_back(Command{issuer, seq++, op, flags, target, {a0, a1, a2, a3}, cause, order_key, 0, 0});
+    }
+    // Command with a variable payload (values copied into the sink's ext buffer).
+    void emit_ext(u16 op, EntityId target, const i64* v, u32 n, i64 a0 = 0, i64 a1 = 0, EventId cause = 0) {
+        u32 off = (u32)out.ext.size();
+        out.ext.insert(out.ext.end(), v, v + n);
+        out.cmds.push_back(Command{issuer, seq++, op, 0, target, {a0, a1, 0, 0}, cause, order_key, off, n});
+    }
+};
+using IntentFn = void (*)(Ctx&);
+
+// Systems. Each is one pass in the scheduler (chronicle.cpp).
+void intent_army(Ctx&);         // P4 hourly   : armies move, besiege, fight           (sys_politics.cpp)
+void intent_fire_hour(Ctx&);    // P4 hourly   : burning settlements (abstract fire)    (sys_economy.cpp)
+void intent_economy(Ctx&);      // P5 daily    : production, consumption, prices, indices
+void intent_caravan(Ctx&);      // P5 daily    : caravan parties load, travel, sell, return
+void intent_fire_day(Ctx&);     // P5 daily    : accidental ignition, rebuilding
+void intent_notable(Ctx&);      // P6 weekly   : opinions, rumours, plots, marriage, births (sys_people.cpp)
+void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, war, peace, annexation
+void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike
+void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
+void intent_reaction(Ctx&);     // P1          : succession, response to revolt
+
+// Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
+// `ext` points at the command's payload (n_ext words) or is null.
+void apply_command(World& w, const Command& c, const i64* ext);
+bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
+bool apply_people(World& w, const Command& c, const i64* ext);     // ops of sys_people.cpp
+u32 settlement_tier_for_pop(u32 pop);
+TagId role_of_good(u8 good);                                       // sys_people.cpp
+void spawn_caravan(World& w, EntityId settlement);                 // worldgen.cpp (also on tier growth)
+
+// Shared numbers (sys_economy.cpp) used by worldgen and views.
+extern const fx kGoodBase[NUM_GOODS];
+} // namespace chr

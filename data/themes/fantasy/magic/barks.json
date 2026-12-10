@@ -1,0 +1,85 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Witness, investigator, combo and surge barks.",
+ "witness": {
+  "free": {
+   "benign": [
+    "Nice trick."
+   ],
+   "harmful": [
+    "Oi! Watch it, mage!"
+   ],
+   "destructive": [
+    "FIRE! The mage did it!"
+   ],
+   "forbidden": [
+    "Black arts! Fetch the cantor!"
+   ]
+  },
+  "licensed": {
+   "benign": [
+    "Hope you've a licence for that."
+   ],
+   "harmful": [
+    "Guard! An unlicensed caster!"
+   ],
+   "destructive": [
+    "Arson! A rogue caster!"
+   ],
+   "forbidden": [
+    "Necromancy! Run!"
+   ]
+  },
+  "feared": {
+   "benign": [
+    "Witch...",
+    "Don't look at it."
+   ],
+   "harmful": [
+    "Witchcraft! Seize them!"
+   ],
+   "destructive": [
+    "Witch-fire! Burn the witch!"
+   ],
+   "forbidden": [
+    "The dead walk! God keep us!"
+   ]
+  },
+  "banned": {
+   "benign": [
+    "Witch! WITCH!"
+   ],
+   "harmful": [
+    "Fetch the witch-finder!"
+   ],
+   "destructive": [
+    "It's the witch! Burn the witch!"
+   ],
+   "forbidden": [
+    "Lord preserve us!"
+   ]
+  }
+ },
+ "residue_reader": [
+  "Pyre work. Hot, too. Someone who knows thatch.",
+  "Rime residue, a day old. Melted fast, so they cast in the afternoon.",
+  "That's canker pitting. Nobody honest learns canker."
+ ],
+ "combo_discovery": [
+  "The wet ones lit up like a festival!",
+  "It froze them where they stood. Clever.",
+  "The holy water hissed like a cat."
+ ],
+ "fire_remediation": [
+  "Warden! The baker's roof!",
+  "Curtain the chandler's, it's next!",
+  "Raise stone between them, quick!"
+ ],
+ "surge": [
+  "Was... was that FROGS?",
+  "Why are you glowing?",
+  "Petals. You cast petals at a bandit."
+ ]
+}

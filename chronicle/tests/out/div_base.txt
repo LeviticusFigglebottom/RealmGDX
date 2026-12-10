@@ -1,0 +1,104 @@
+chronicle_cli preset=old_empire seed=1 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=272 households=4495 population=20246
+year=0   tick=0          H=0x30df4f3842677fc7 KNOB=84ca8496 PERS=7c82c0a4 HOUS=00664869 SETL=a0accaf9 PROV=7a7fd066 FCTN=3a9bb8df PRTY=fe898bdc EVNT=7151a6a3 RELN=a177f024 SITU=16277250 SCHD=caac34e5
+[y  0 m06] #6      PLAGUE    pestilence in the province of Variaias
+[y  1 m01] #12     FAMINE    hunger in Selomar (after the drought/plague)
+[y  1 m09] #19     WAR       the Empire of Zanilstead declares war on the Kingdom of Variaven
+[y  1 m11] #28     FALL      the Kingdom of Variaven is no more (taken by the Empire of Zanilstead)
+[y  7 m04] #73     FAMINE    hunger in Galormar
+[y  8 m12] #91     PLAGUE    pestilence in the province of Fenugard
+[y  9 m10] #105    DEATH     Cedric of Draordor, ruler of the Empire of Zanilstead, dies aged 36
+[y  9 m10] #106    CROWN     Isolde of Morodor succeeds Cedric of Draordor in the Empire of Zanilstead
+year=10  tick=5184000    H=0x4c099e0d7008b8b8 KNOB=84ca8496 PERS=4cde2424 HOUS=47e2b841 SETL=e11d6458 PROV=591fff47 FCTN=751ef35f PRTY=19702c60 EVNT=7282d9f7 RELN=83c8c812 SITU=16277250 SCHD=db484c4c
+[y 13 m12] #147    WAR       the Empire of Zanilstead declares war on the Kingdom of Bramoias
+[y 14 m02] #154    PEACE     the Kingdom of Bramoias and the Empire of Zanilstead make peace
+[y 15 m09] #176    PLAGUE    pestilence in the province of Yrilholt
+[y 17 m01] #186    PLAGUE    pestilence in the province of Fenathas
+[y 17 m03] #191    WAR       the Empire of Zanilstead declares war on the Kingdom of Bramoias
+[y 17 m07] #209    CAPTURE   the Empire of Zanilstead takes Evebrook (pop 1458) from the Kingdom of Bramoias
+[y 17 m09] #215    FALL      the Kingdom of Bramoias is no more (taken by the Empire of Zanilstead)
+year=20  tick=10368000   H=0x33239251f8cac45c KNOB=84ca8496 PERS=a419dc9c HOUS=b0801398 SETL=53d622f2 PROV=9bfe7a4c FCTN=0fd444be PRTY=cf5c3841 EVNT=6cc6382f RELN=7bb133e9 SITU=16277250 SCHD=74160b73
+[y 26 m06] #294    DEATH     Isolde of Morodor, ruler of the Empire of Zanilstead, dies aged 46
+[y 26 m06] #295    CROWN     Godric of Torilbrook succeeds Isolde of Morodor in the Empire of Zanilstead
+year=30  tick=15552000   H=0x57d45467c7f61185 KNOB=84ca8496 PERS=fde2e54d HOUS=b87f4eaf SETL=51c3f4f7 PROV=435d788c FCTN=a177168f PRTY=cf5c3841 EVNT=d0f4fb94 RELN=2ccddc17 SITU=16277250 SCHD=1812c08e
+[y 37 m09] #407    FAMINE    hunger in Fenarfell (after the drought/plague)
+year=40  tick=20736000   H=0x94d114bc5d363566 KNOB=84ca8496 PERS=76aeb4e9 HOUS=bd250172 SETL=285ffc16 PROV=53c4ffd4 FCTN=43541ac0 PRTY=cf5c3841 EVNT=35325188 RELN=e7a465b9 SITU=16277250 SCHD=e99e327a
+[y 42 m10] #469    PLOT      the Empire of Zanilstead uncovers the conspiracy of Ivo of Corenholt
+[y 45 m08] #490    PLAGUE    pestilence in the province of Keliamere
+[y 49 m09] #551    MUTINY    Ragna of Varilwick rises against the Empire of Zanilstead: 13 settlements break away as the Duchy of Moraven
+[y 49 m09] #552    RECOGNISE the Empire of Zanilstead accepts the independence of the Duchy of Moraven
+year=50  tick=25920000   H=0xf8d3d496de9d626f KNOB=84ca8496 PERS=923933c7 HOUS=cfb8b3e3 SETL=d9af5783 PROV=a9e52e6f FCTN=68c52eb3 PRTY=cf5c3841 EVNT=31252c4d RELN=e942f148 SITU=3065e7a2 SCHD=1649afd7
+[y 53 m02] #597    WAR       the Empire of Zanilstead declares war on the Duchy of Moraven
+[y 53 m06] #608    PLAGUE    pestilence in the province of Variaias
+[y 53 m06] #609    CAPTURE   the Duchy of Moraven takes Evilmund (pop 1930) from the Empire of Zanilstead
+[y 53 m08] #612    PEACE     the Empire of Zanilstead and the Duchy of Moraven make peace
+year=60  tick=31104000   H=0x688a723c0a661b09 KNOB=84ca8496 PERS=737b6304 HOUS=8d824257 SETL=69c9008f PROV=b9732bb1 FCTN=14eafea7 PRTY=07f17cd8 EVNT=a5de52f6 RELN=69f7f2c6 SITU=3065e7a2 SCHD=ea35dab5
+[y 61 m03] #674    DEATH     Godric of Torilbrook, ruler of the Empire of Zanilstead, dies aged 59
+[y 61 m03] #675    CROWN     Godric of Kelaedor succeeds Godric of Torilbrook in the Empire of Zanilstead
+[y 63 m02] #687    WAR       the Empire of Zanilstead declares war on the Duchy of Moraven
+[y 63 m04] #702    CAPTURE   the Empire of Zanilstead takes Ulorford (pop 771) from the Duchy of Moraven
+[y 63 m08] #724    FAMINE    hunger in Evilmund
+[y 63 m08] #726    CAPTURE   the Empire of Zanilstead takes Evilmund (pop 1975) from the Duchy of Moraven
+[y 63 m12] #747    FAMINE    hunger in Galormar
+[y 64 m12] #807    CAPTURE   the Empire of Zanilstead takes Galormar (pop 1695) from the Duchy of Moraven
+[y 65 m03] #814    PEACE     the Empire of Zanilstead and the Duchy of Moraven make peace
+[y 65 m08] #838    MUTINY    Frey of Gwynidor rises against the Empire of Zanilstead: 12 settlements break away as the Duchy of Gwynenbrook
+[y 65 m08] #839    WAR       the Empire of Zanilstead declares war on the Duchy of Gwynenbrook
+[y 65 m11] #846    CAPTURE   the Empire of Zanilstead takes Ashilwyn (pop 453) from the Duchy of Gwynenbrook
+[y 65 m11] #848    FAMINE    hunger in Evilmund
+[y 65 m12] #850    CAPTURE   the Duchy of Gwynenbrook takes Evilmund (pop 2088) from the Empire of Zanilstead
+[y 66 m02] #853    PEACE     the Duchy of Gwynenbrook and the Empire of Zanilstead make peace
+[y 66 m04] #858    WAR       the Empire of Zanilstead declares war on the Duchy of Gwynenbrook
+[y 66 m05] #861    PEACE     the Empire of Zanilstead and the Duchy of Gwynenbrook make peace
+[y 68 m09] #890    DEATH     Godric of Kelaedor, ruler of the Empire of Zanilstead, dies aged 50
+[y 68 m09] #891    CROWN     Aldric of Ithoias succeeds Godric of Kelaedor in the Empire of Zanilstead
+[y 69 m06] #897    WAR       the Empire of Zanilstead declares war on the Duchy of Gwynenbrook
+[y 69 m08] #904    CAPTURE   the Duchy of Gwynenbrook takes Belofell (pop 960) from the Empire of Zanilstead
+[y 69 m09] #907    CAPTURE   the Empire of Zanilstead takes Fenothas (pop 1231) from the Duchy of Gwynenbrook
+[y 70 m01] #917    PEACE     the Duchy of Gwynenbrook and the Empire of Zanilstead make peace
+year=70  tick=36288000   H=0x988cd87adc75b3f9 KNOB=84ca8496 PERS=c52a9f11 HOUS=967b6a4e SETL=c71d06b6 PROV=2f28584c FCTN=0a824531 PRTY=829dfc40 EVNT=12301edc RELN=61cfaff8 SITU=8433a826 SCHD=f08ef802
+[y 70 m08] #944    MUTINY    Petra of Caelifell rises against the Empire of Zanilstead: 14 settlements break away as the Free League of Yruven
+[y 70 m08] #945    RECOGNISE the Empire of Zanilstead accepts the independence of the Free League of Yruven
+[y 70 m10] #947    WAR       the Duchy of Gwynenbrook declares war on the Free League of Yruven
+[y 71 m06] #986    PEACE     the Free League of Yruven and the Duchy of Gwynenbrook make peace
+[y 71 m07] #987    PLAGUE    pestilence in the province of Yrilholt
+[y 74 m03] #1012   WAR       the Empire of Zanilstead declares war on the Free League of Yruven
+[y 74 m06] #1021   PEACE     the Empire of Zanilstead and the Free League of Yruven make peace
+[y 74 m07] #1022   WAR       the Duchy of Gwynenbrook declares war on the Free League of Yruven
+[y 74 m09] #1025   CAPTURE   the Duchy of Gwynenbrook takes Corarmere (pop 605) from the Free League of Yruven
+[y 75 m02] #1047   WAR       the Empire of Zanilstead declares war on the Free League of Yruven
+[y 75 m02] #1051   DEATH     Frey of Gwynidor, ruler of the Duchy of Gwynenbrook, dies aged 69
+[y 75 m02] #1052   CROWN     Juta of Gwynaestead succeeds Frey of Gwynidor in the Duchy of Gwynenbrook
+[y 75 m03] #1055   PEACE     the Free League of Yruven and the Empire of Zanilstead make peace
+[y 75 m06] #1068   CAPTURE   the Duchy of Gwynenbrook takes Kelunbrook (pop 673) from the Free League of Yruven
+[y 75 m07] #1070   WAR       the Duchy of Gwynenbrook declares war on the Duchy of Moraven
+[y 75 m08] #1077   FALL      the Duchy of Moraven is no more (taken by the Duchy of Gwynenbrook)
+[y 75 m10] #1079   FALL      the Free League of Yruven is no more (taken by the Duchy of Gwynenbrook)
+year=80  tick=41472000   H=0x25c490dfa3ba8c06 KNOB=84ca8496 PERS=83740b86 HOUS=87a656bb SETL=f621a15a PROV=bcbb0e62 FCTN=37c156a3 PRTY=7327206d EVNT=51774e14 RELN=ff46f05e SITU=ea85f879 SCHD=1646c556
+[y 82 m03] #1129   FAMINE    hunger in Fenarfell (after the drought/plague)
+[y 82 m09] #1138   FAMINE    hunger in Fenarfell (after the drought/plague)
+[y 83 m09] #1152   WAR       the Duchy of Gwynenbrook declares war on the Empire of Zanilstead
+[y 84 m01] #1164   FAMINE    hunger in Wilowyn
+[y 84 m03] #1166   CAPTURE   the Empire of Zanilstead takes Belofell (pop 950) from the Duchy of Gwynenbrook
+[y 84 m03] #1167   CAPTURE   the Duchy of Gwynenbrook takes Wilowyn (pop 1556) from the Empire of Zanilstead
+[y 84 m05] #1170   CAPTURE   the Duchy of Gwynenbrook takes Belofell (pop 950) from the Empire of Zanilstead
+[y 84 m07] #1180   MUTINY    Sigurd of Ithawick rises against the Empire of Zanilstead: 3 settlements break away as the Duchy of Zanostead
+[y 84 m07] #1181   RECOGNISE the Empire of Zanilstead accepts the independence of the Duchy of Zanostead
+[y 84 m11] #1189   WAR       the Duchy of Gwynenbrook declares war on the Duchy of Zanostead
+[y 85 m03] #1198   PEACE     the Duchy of Gwynenbrook and the Duchy of Zanostead make peace
+[y 85 m08] #1215   WAR       the Empire of Zanilstead declares war on the Duchy of Zanostead
+[y 85 m10] #1222   CAPTURE   the Duchy of Gwynenbrook takes Belabrook (pop 598) from the Empire of Zanilstead
+[y 85 m11] #1223   PEACE     the Empire of Zanilstead and the Duchy of Gwynenbrook make peace
+[y 85 m12] #1230   PEACE     the Empire of Zanilstead and the Duchy of Zanostead make peace
+[y 87 m06] #1245   PLAGUE    pestilence in the province of Halumar
+[y 87 m08] #1249   WAR       the Duchy of Gwynenbrook declares war on the Empire of Zanilstead
+[y 88 m01] #1256   CAPTURE   the Duchy of Gwynenbrook takes Fenarfell (pop 1598) from the Empire of Zanilstead
+[y 88 m03] #1260   WAR       the Duchy of Gwynenbrook declares war on the Duchy of Zanostead
+[y 88 m04] #1264   PEACE     the Empire of Zanilstead and the Duchy of Gwynenbrook make peace
+[y 88 m08] #1275   PEACE     the Duchy of Gwynenbrook and the Duchy of Zanostead make peace
+year=90  tick=46656000   H=0xf45af114ede10757 KNOB=84ca8496 PERS=65e59cf8 HOUS=77ac6e4c SETL=c9ceca28 PROV=10894b04 FCTN=52f4e91a PRTY=d8fc2b8b EVNT=1681db31 RELN=7e3d8e0a SITU=83135193 SCHD=06133a5e
+[y 90 m02] #1283   WAR       the Duchy of Gwynenbrook declares war on the Duchy of Zanostead
+[y 90 m03] #1284   PEACE     the Duchy of Zanostead and the Duchy of Gwynenbrook make peace
+[y 90 m10] #1289   ANNEX     the Duchy of Gwynenbrook absorbs the Empire of Zanilstead peacefully
+[y 90 m10] #1292   FALL      the Empire of Zanilstead is no more (taken by the Duchy of Gwynenbrook)
+[y 98 m03] #1346   PLAGUE    pestilence in the province of Galafell
+year=100 tick=51840000   H=0x78fb6f195283517b KNOB=84ca8496 PERS=5ec67733 HOUS=198269f7 SETL=1b9ba4fd PROV=349ffa20 FCTN=f7fa836d PRTY=d8fc2b8b EVNT=1016c81a RELN=6fcae85f SITU=83135193 SCHD=51cb3687

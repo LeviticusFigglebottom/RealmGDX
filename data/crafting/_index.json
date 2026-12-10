@@ -1,0 +1,342 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "_index",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "Crafting manifest: forging, cooking and alchemy on one material-property registry that extends MatterSim materials. See docs/CRAFTING.md.",
+ "files": {
+  "properties.json": "property axes, combine rules, clamps",
+  "materials.json": "THE registry: metals, stones, crystals, monster parts (refs), woods, hides, fibres, additives, fuels, blood",
+  "ingredients.json": "food and alchemy ingredients on the same schema (matter + food + alchemy blocks)",
+  "processes.json": "heat sources, quench media, tempers, stations, time, tool and skill",
+  "derivation.json": "the craft pipeline, alloys, techniques, stat maps",
+  "quirks.json": "derived quirks with tells",
+  "parts.json": "voxel part templates, shape selection, palette rules, rig/viewmodel compatibility",
+  "palettes.json": "requested curated ramps and process variants",
+  "cooking.json": "methods, doneness, dish and drink templates, buffs, spoilage, feasts",
+  "cuisines.json": "per-culture cuisine, shape weights, smith tradition",
+  "alchemy.json": "bases, processes, effects by substance x delivery, caps",
+  "knowledge.json": "property reveal, journal, techniques, masters, skills",
+  "npc_profiles.json": "regional output profiles, resource -> trait/role/skill tendencies, per-biome reference table",
+  "inventory.json": "inventory model requirements",
+  "examples.json": "worked examples computed by the reference derivation"
+ },
+ "theme_files": "data/themes/fantasy/crafting/{materials,ingredients,processes,quirks,dishes,grammar}.json",
+ "rollout": {
+  "doc": "The single rollout used by CRAFTING.md, STRUCTURES.md, GAPS.md and GAME_PLAN 6 (2026-12-10 integration). Stations carry their own 'since' in processes.json.",
+  "M4": "no player crafting. Smithies offer a repair SERVICE; taverns sell meals. NPC recipes only.",
+  "M5": "registry, derivation and CraftProfiles drive loot, shop stock and NPC loadout looks and stats; the per-player item ledger, bounded promotion, item cards.",
+  "M7": "player cooking and forging in simple mode at campfire, hearth, kitchen, oven, smokehouse, bloomery and forge; containers, condition, provenance; the experimentation journal (keyed by player id). Owner playtest of the hammer-timing minigame decides the standard-mode default.",
+  "M9": "standard and deep modes; alchemy; exotic heat sources (ember core, dragonfire, forge_breath spell, holy and profane fire, solar lens, vent and guild forges); holy and profane quenches; coatings; feasts as player verbs.",
+  "M13": "breadth: apprenticeships, books written by the player, NPC commissions, mount gear, enchanting, armour shells beyond plate/mail/scale, the reserved stations (workbench, loom, dye vat, kiln, glass furnace, tannery)."
+ },
+ "rng": {
+  "requested_streams": [
+   {
+    "constant": "CRF_Variance",
+    "proposed_value": "0x0E01",
+    "registry": "crafting.variance",
+    "side": "sim",
+    "knobs": [
+     "crafting.variance"
+    ],
+    "entity": "crafter",
+    "key": "craft serial (per-crafter counter)",
+    "use": "the only randomness in a craft: bell() on quality"
+   },
+   {
+    "constant": "CRF_Profile",
+    "proposed_value": "0x0E02",
+    "registry": "crafting.profiles",
+    "side": "sim",
+    "knobs": [
+     "crafting.regional_spread",
+     "content.variety"
+    ],
+    "entity": "settlement",
+    "key": "profile rev",
+    "use": "tie-breaks between candidate materials; representative skill offset"
+   },
+   {
+    "constant": "CRF_Repertoire",
+    "proposed_value": "0x0E03",
+    "registry": "crafting.lore",
+    "side": "sim",
+    "knobs": [
+     "crafting.lore_density"
+    ],
+    "entity": "master person",
+    "key": "0",
+    "use": "which techniques and material rows a master can teach; which patterns a found book holds"
+   },
+   {
+    "constant": "CRF_Feast",
+    "proposed_value": "0x0E04",
+    "registry": "crafting.feasts",
+    "side": "sim",
+    "knobs": [
+     "crafting.feast_impact",
+     "crafting.spoilage"
+    ],
+    "entity": "the eater (player or guest); the settlement for abstract holiday feasts",
+    "key": "the eater's meal serial (feasts: the feast serial)",
+    "use": "food sickness for the player's meals and for feast guests; lean holiday feasts; brawl seeding uses PPL_Decision as usual"
+   },
+   {
+    "constant": "CNT_ItemLook",
+    "proposed_value": "lead assigns in DESIGN_DATA_INDEX 5.2 (0x0B0F requested; STRUCTURES withdrew its CNT_Heraldry request for the same number)",
+    "registry": "crafting.look",
+    "side": "planner",
+    "knobs": [
+     "content.variety"
+    ],
+    "entity": "plan seed from craft key / item id",
+    "key": "0",
+    "use": "fleck/vein positions are hash3 of the look seed; the stream only perturbs shape scores by bell(content.variety x 0.1)"
+   },
+   {
+    "constant": "-",
+    "proposed_value": "-",
+    "registry": "crafting.local",
+    "side": "local",
+    "knobs": [
+     "crafting.variance",
+     "crafting.spoilage"
+    ],
+    "use": "Bubble-only and cosmetic: forge sparks, sizzle, steam puffs. Never changes committed state (quench cracks are deterministic; food sickness is on CRF_Feast)"
+   }
+  ],
+  "domain_note": "0x0E CRF is a new domain (append-only, SIM_CONTRACT 4.3); final numbers are the lead's call in DESIGN_DATA_INDEX. rng.salt.crf joins the salt list.",
+  "no_hidden_dice": "Everything else is a pure function of inputs + process: material shares, heat measurements, quench, temper, folds, skill, tool, station."
+ },
+ "knobs_requested": [
+  {
+   "key": "crafting.complexity",
+   "type": "enum",
+   "options": [
+    "simple",
+    "standard",
+    "deep"
+   ],
+   "default": "simple",
+   "tier": "advanced",
+   "scope": "per-player client preference (MULTIPLAYER_READY rule 10); revisit the default after the M7 hammer-timing playtest",
+   "read_by": [
+    "crafting",
+    "ui"
+   ],
+   "doc": "simple: process auto-optimal for your skill, 3 numbers on the card; standard: you choose fuel/quench/temper, hammer timing counts half; deep: exact numbers, every parameter"
+  },
+  {
+   "key": "crafting.variance",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    2.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting"
+   ],
+   "doc": "craft variance (CRF_Variance spread). 0 = perfectly repeatable"
+  },
+  {
+   "key": "crafting.discovery",
+   "type": "enum",
+   "options": [
+    "open",
+    "journal",
+    "hidden"
+   ],
+   "default": "journal",
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "ui"
+   ],
+   "doc": "how material properties are revealed"
+  },
+  {
+   "key": "crafting.spoilage",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    3.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "player",
+    "chronicle.economy"
+   ],
+   "doc": "food and potion decay rate; 0 = never spoils"
+  },
+  {
+   "key": "crafting.buff_strength",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    2.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "player"
+   ],
+   "doc": "food and drink buff magnitudes"
+  },
+  {
+   "key": "crafting.power_cap",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.7,
+    1.3
+   ],
+   "supported_range": [
+    0.9,
+    1.1
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "combat"
+   ],
+   "doc": "scales the 1.40 x base damage ceiling for crafted items"
+  },
+  {
+   "key": "crafting.max_quirks",
+   "type": "int",
+   "default": 2,
+   "range": [
+    0,
+    2
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting"
+   ],
+   "doc": "quirks per item"
+  },
+  {
+   "key": "crafting.regional_spread",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    2.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "content.npc",
+    "chronicle.economy"
+   ],
+   "doc": "how strongly regional NPC goods differ (0 = everyone makes the same item)"
+  },
+  {
+   "key": "crafting.resource_personality",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    2.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "chronicle.people"
+   ],
+   "doc": "how much local resources nudge trait means at genesis"
+  },
+  {
+   "key": "crafting.lore_density",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    3.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "content.loot"
+   ],
+   "doc": "masters, notes and books that teach crafting"
+  },
+  {
+   "key": "crafting.feast_impact",
+   "type": "float",
+   "default": 1.0,
+   "range": [
+    0.0,
+    2.0
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "chronicle.people",
+    "crafting"
+   ],
+   "doc": "opinion and fame from feasts"
+  },
+  {
+   "key": "crafting.station_required",
+   "type": "bool",
+   "default": true,
+   "tier": "advanced",
+   "read_by": [
+    "crafting"
+   ],
+   "doc": "false = craft anywhere (relaxed)"
+  },
+  {
+   "key": "crafting.promoted_cap",
+   "type": "int",
+   "default": 64,
+   "range": [
+    16,
+    256
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "chronicle"
+   ],
+   "doc": "promoted Item entities per player before least-recently-referenced demotion (bounds entity growth)"
+  },
+  {
+   "key": "crafting.settlement_item_cap",
+   "type": "int",
+   "default": 8,
+   "range": [
+    0,
+    32
+   ],
+   "tier": "advanced",
+   "read_by": [
+    "crafting",
+    "chronicle"
+   ],
+   "doc": "promoted Item entities held by NPCs per settlement (GAPS P8)"
+  }
+ ],
+ "other_requests": [
+  "schema.json: new group 'crafting' and system 'crafting' (read_by)",
+  "SIM_CONTRACT 6.10 Item: craft_key, look_seed, quirks, origin, made, condition fields (inventory.json item_record_request)",
+  "SIM_CONTRACT 7.1 genesis: + resource_nudge term (npc_profiles.json resource_tendencies)",
+  "SIM_CONTRACT 6.4 Settlement: craft_profile side data (npc_profiles.json profile_struct)",
+  "SIM_CONTRACT 17: Chronicle.craft_preview(args) -> Dictionary (pure, no journal) and submit('craft', args) command",
+  "EventKinds: Crafted (masterwork only, or the first appearance of a quirk per player), Feast, FeastSickness, TechniqueLearned, PatternWritten; DeedKind: Poison",
+  "Situation kind: apprenticeship (QUESTS owner)",
+  "Base MatterSim materials: charcoal, coal, peat, dung_cake, blood, tallow, spirits, bog_iron/deep_iron/steel/star_iron/copper/tin/bronze/silver/gold variants (materials.json matter blocks are the proposal), verdigris and tarnish corrosion products",
+  "gear_materials.json: crafted items carry their own matter_props; the class rows stay as defaults for uncrafted NPC kit",
+  "COMBAT loadouts: when crafting is on, wealth_material picks from the settlement profile (npc_profiles.json)",
+  "Skills: 'cooking' and 'alchemy' (or the fallback in knowledge.json)",
+  "Palette owner: append the ramps in palettes.json",
+  "Content: station building types per region (bloomery, guild forge, vent forge, temple forge, smokehouse, brewhouse, oven, alembic) in BuildingPlan room kits",
+  "MAGIC: essence axis 'air' is still a MAGIC request (not core); crafting rows that carry air essence are inert until it lands. 'healing' in alchemy.json is an alchemy-only effect family from herb hooks, not a MAGIC substance."
+ ]
+}

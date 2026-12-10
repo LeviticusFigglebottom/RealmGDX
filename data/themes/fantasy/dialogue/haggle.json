@@ -1,0 +1,116 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "haggle",
+  "doc": "Haggling lines (attitudes.json haggle model) and price talk (topics.json prices). Price talk always tries to name a cause from the Event log, so the economy explains itself.",
+  "symbols": {
+    "haggle.open": [
+      {"t": "Looking to buy? Everything's for sale. Except the cat.", "tags": ["whimsy", "merry"]},
+      {"t": "Coin first, questions after.", "tags": ["curt", "greedy"]},
+      {"t": "Have a look. Touch nothing you can't afford.", "tags": ["cold", "greedy"]},
+      {"t": "Best goods in {place.settlement}. Well, the only goods. Same thing.", "tags": ["boastful", "whimsy"]},
+      {"t": "For you, {listener.address}, a fair price. A fair-ish price.", "tags": ["warm", "sly"]},
+      {"t": "I-I can do you a good price. I think. Let me see.", "tags": ["nervous"]},
+      {"t": "Honest weights, honest prices. You'll not find better.", "tags": ["honest"]},
+      {"t": "Prices are up, before you ask. Blame the times.", "when": ["settlement.price_shock != none"], "tags": ["gloomy"]},
+      "What'll it be?"
+    ],
+    "haggle.ask": [
+      "That'll be {offer.price}.", {"t": "{offer.price}, and I'm robbing myself.", "tags": ["greedy", "whimsy"]}, {"t": "{offer.price}. Non-negotiable. Well. Slightly negotiable.", "tags": ["sly"]},
+      {"t": "For that? {offer.price}. It's worth twice.", "tags": ["boastful", "greedy"]}, {"t": "{offer.price}, as it's you.", "tags": ["warm"]}
+    ],
+    "haggle.insult": [
+      "Is that a joke? Are you a jester?", {"t": "For that price I'd sooner feed it to the pigs.", "tags": ["folksy", "sneer"]},
+      {"t": "You insult me, my wares, and my dead mother.", "tags": ["hot", "whimsy"]}, {"t": "Get out before I set the dog on you. I don't have a dog. I'll get one.", "tags": ["hot", "whimsy"]},
+      {"t": "Oh. Oh no. No, no, no.", "tags": ["nervous"]}, {"t": "I'll pretend I didn't hear that.", "tags": ["calm"]},
+      {"t": "Cheaper than that and I'd be paying you. I don't pay strangers.", "tags": ["greedy"]}
+    ],
+    "haggle.lowball": [
+      "Too low. Try again.", {"t": "You've a nerve. I like that. Still too low.", "tags": ["merry"]}, {"t": "I've children to feed, you know. Hungry ones.", "tags": ["weary", "flatter"]},
+      {"t": "Nearer, but not near enough.", "tags": ["calm"]}, {"t": "At that price the gods would weep. Try again.", "tags": ["pious", "whimsy"]}
+    ],
+    "haggle.counter": [
+      "Meet me halfway. {offer.price}.", {"t": "{offer.price}. Final offer. Probably.", "tags": ["sly"]}, {"t": "Ugh. {offer.price}, and don't tell anyone.", "tags": ["greedy", "whimsy"]},
+      {"t": "I'll do {offer.price}. You drive a hard bargain, {listener.address}.", "tags": ["warm"]}, {"t": "{offer.price}. My wife will kill me.", "tags": ["whimsy", "dark"]}
+    ],
+    "haggle.accept": [
+      "Done.", {"t": "Done! Pleasure doing business.", "tags": ["merry"]}, {"t": "Fair enough. Here.", "tags": ["folksy"]}, {"t": "Deal. Shake on it. Not that hand, the other one.", "tags": ["whimsy"]},
+      {"t": "Taken. Gods witness it.", "tags": ["pious"]}
+    ],
+    "haggle.overpay": [
+      "Ha! Generous. I'll take it.", {"t": "Well! Come back any time. Come back every day.", "tags": ["greedy", "merry"]},
+      {"t": "That's more than it's worth, you know. I'm keeping it anyway.", "tags": ["sly"]}
+    ],
+    "haggle.honest_refund": [
+      "Here, that's too much. Take this back. Honest weights, honest prices.", {"t": "No, no. I'll not cheat a customer. Here's your change.", "tags": ["honest", "warm"]}
+    ],
+    "haggle.walkout": [
+      "We're done. Go haggle with someone else.", {"t": "Out! Out! And take your pennies with you!", "tags": ["hot"]}, {"t": "I've lost patience, and I didn't have much.", "tags": ["curt"]},
+      {"t": "No sale. Good day.", "tags": ["cold", "formal"]}, {"t": "You've worn me out. Come back when you're serious.", "tags": ["weary"]}
+    ],
+    "haggle.deal": ["Pleasure.", {"t": "Use it well. Or badly. It's yours now.", "tags": ["whimsy"]}, {"t": "And no refunds. Not even if it's cursed. Especially if it's cursed.", "tags": ["dark", "whimsy"]}],
+    "haggle.no_coin": [
+      "Come back when your purse is heavier.", {"t": "Can't pay? Can't have.", "tags": ["curt"]}, {"t": "I don't do credit. The last fellow I gave credit is in the churchyard. Unrelated. Mostly.", "tags": ["dark", "whimsy"]}
+    ],
+    "haggle.fence": [
+      "Where'd this come from? ...No, don't tell me. Half price.", {"t": "Hot goods sell cold. A third, take it or leave it.", "tags": ["sly", "greedy"]},
+      {"t": "I recognise this. I'll not touch it. Not in this town.", "tags": ["nervous"]}
+    ],
+    "haggle.scarce": [
+      "Not much left. {price.good|noun} is dear since #prices.cause_phrase#.", {"t": "Last of it. After that, who knows? Pray for a caravan.", "tags": ["pious", "gloomy"]},
+      {"t": "Scarce as honest lawyers. Price is what it is.", "tags": ["whimsy", "greedy"]}
+    ],
+    "haggle.buying": [
+      "What'll you sell me? I'll give you {offer.price}.", {"t": "I'll take it off your hands for {offer.price}. That's charity, that is.", "tags": ["greedy", "sly"]},
+      {"t": "{offer.price}. Fair, and you know it.", "tags": ["honest"]}
+    ],
+    "haggle.item_history": [
+      "This? This is the {offer.item} that {offer.history}. Pricier, for the story.", {"t": "Now this one has a past. {offer.history|cap}. You can feel it, can't you?", "tags": ["chatty", "dark"]},
+      {"t": "This {offer.item}, I swear on my mother, {offer.history}. My mother's alive, so it's a strong oath.", "tags": ["sly", "whimsy"]}
+    ],
+
+    "prices.up": [
+      "{price.good|noun.cap} is up {price.delta_pct} since last week. #prices.cause#", {"t": "Robbery, the price of {price.good|noun}! #prices.cause#", "tags": ["hot"]},
+      {"t": "Have you seen what they want for {price.good|noun}? I nearly fainted. #prices.cause#", "tags": ["nervous", "whimsy"]},
+      {"t": "{price.good|noun.cap}'s dear. Good time to be selling it, bad time to be eating it. #prices.cause#", "tags": ["greedy"]}
+    ],
+    "prices.down": [
+      "{price.good|noun.cap}'s cheap this week. Buy while you can. #prices.cause#", {"t": "You can't give {price.good|noun} away at the moment. Ruined, I am. #prices.cause#", "tags": ["gloomy", "greedy"]},
+      {"t": "{price.good|noun.cap} for a song. Bring a sack. #prices.cause#", "tags": ["merry"]}
+    ],
+    "prices.stable": [
+      "Prices are steady. Dull, but steady.", {"t": "Nothing's moved. Market's asleep.", "tags": ["weary"]}, {"t": "Same as always. Too much, but the usual too much.", "tags": ["folksy"]}
+    ],
+    "prices.scarce": [
+      "There's no {price.good|noun} to be had. Not for love nor coin. #prices.cause#", {"t": "Empty stalls. Folk are going hungry. #prices.cause#", "tags": ["gloomy", "dark"]}
+    ],
+    "prices.glut": [
+      "We're drowning in {price.good|noun}. #prices.cause#", {"t": "So much {price.good|noun} the rats are getting fat. #prices.cause#", "tags": ["whimsy"]}
+    ],
+    "prices.cause": [
+      {"t": "Ever since #prices.cause_phrase#.", "w": 3, "when": ["price.cause"]},
+      {"t": "All because #prices.cause_phrase#. You can thank whoever did that.", "when": ["price.cause"], "tags": ["sneer"]},
+      {"t": "Blame #prices.cause_phrase#.", "when": ["price.cause"], "tags": ["curt"]},
+      {"t": "And that's your doing, if what they say about #prices.cause_phrase# is true.", "when": ["price.cause.about_player"], "tags": ["cold"], "w": 4},
+      {"t": "Nobody knows why. The gods' sense of humour.", "tags": ["profane"]},
+      "Who knows why."
+    ],
+    "prices.cause_phrase": [
+      {"t": "the granary burned", "when": ["price.cause.kind in [event.BuildingBurned, deed.Arson]"]},
+      {"t": "the caravan from {price.cause.place} went missing", "when": ["price.cause.kind == situation.caravan_missing"]},
+      {"t": "bandits took the road to {price.cause.place}", "when": ["price.cause.kind == event.Theft"]},
+      {"t": "the war started and the army bought everything", "when": ["price.cause.kind == event.WarDeclared"]},
+      {"t": "the drought", "when": ["price.cause.kind == injector.drought"]},
+      {"t": "the plague closed the roads", "when": ["price.cause.kind == injector.plague"]},
+      {"t": "they found the new ore up at {price.cause.place}", "when": ["price.cause.kind == injector.ore_strike"]},
+      {"t": "the siege at {price.cause.place}", "when": ["price.cause.kind == situation.siege"]},
+      {"t": "the new toll on the bridge", "when": ["price.cause.kind == policy.tolls"]},
+      {"t": "the harvest came in good", "when": ["price.cause.kind == event.Harvest"]},
+      "{price.cause.kind|noun} at {price.cause.place}"
+    ],
+    "prices.advice": [
+      "If I were you I'd buy {price.cheap_good|noun} here and sell it in {price.dear_place}.", {"t": "Want a tip? {price.dear_place} is paying through the nose for {price.cheap_good|noun}.", "tags": ["gossip", "greedy"]},
+      {"t": "Don't buy {price.good|noun} here. Wait till the caravans come.", "tags": ["honest"]}
+    ]
+  }
+}

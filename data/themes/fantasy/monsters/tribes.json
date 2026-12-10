@@ -1,0 +1,187 @@
+{
+  "format": "realm-theme-fantasy-monster-tribes",
+  "schema_version": 1,
+  "status": "v1 draft 2026-12-10",
+  "doc": "Theme NOUNS for intelligent monster factions: names, kit prose, dress, values text, barks, diplomacy flavour. All numbers and ids (faction kind, species, trait means, layout, proportions) are core: data/monsters/tribes.json. Goblins use the core culture data/cultures/goblin_warren.json.",
+  "tribes": {
+    "goblin_warren": {
+      "names": {
+        "style": "short, guttural, with a trade-word title",
+        "syllables": [
+          "Grub",
+          "Nik",
+          "Snag",
+          "Mott",
+          "Wib",
+          "Krag",
+          "Pell",
+          "Zub",
+          "Fen",
+          "Tock"
+        ],
+        "titles": [
+          "the Tinker",
+          "Spoon-Keeper",
+          "Big Ears",
+          "the Lucky",
+          "Priest of the Pews"
+        ]
+      },
+      "architecture": {
+        "kit": "warren: round plank doors in earth banks, low tunnels shored with mismatched planks, junk totems (stolen tools lashed in towers), mushroom gardens",
+        "motif_names": [
+          "round_door",
+          "junk_totem",
+          "stolen_bell"
+        ]
+      },
+      "dress": "patched tunics in stolen cloth, one good item worn proudly (a too-big hat, a mitre, a single boot)",
+      "values": [
+        "trade",
+        "salvage",
+        "cleverness",
+        "noise"
+      ],
+      "religion": "they adopt whatever shrine they squat in, slightly wrong (the goblin priest reads sermons to empty pews)",
+      "barks": [
+        "Shiny! Mine.",
+        "We is trading, not stealing. Today.",
+        "Big-folk smells like soap.",
+        "Chief says no.",
+        "You want spoons? We got spoons."
+      ],
+      "diplomacy": "trade, tolls, hireable as scouts; feud with spiders; will take over abandoned villages"
+    },
+    "outlaw_band": {
+      "names": {
+        "style": "the members' own culture names + a nickname from their deed",
+        "nicknames": [
+          "Red",
+          "One-Ear",
+          "the Parson",
+          "Lucky",
+          "Crow",
+          "Half-Penny",
+          "the Widow"
+        ]
+      },
+      "architecture": {
+        "kit": "lean-tos, canvas, a palisade of stakes, a lookout platform; their own gallows when strong (dark POI)",
+        "motif_names": [
+          "stake_palisade",
+          "loot_pile",
+          "wanted_posters_as_trophies"
+        ]
+      },
+      "dress": "their old clothes, worn hard (wear high), stolen finery on top",
+      "values": [
+        "loyalty to the band",
+        "coin",
+        "revenge on a lord"
+      ],
+      "barks": [
+        "Your purse or your teeth.",
+        "I used to farm, you know.",
+        "Tell the reeve we said hello."
+      ],
+      "diplomacy": "amnesty policies turn them back into villagers (Persons return to households)"
+    },
+    "bone_cult": {
+      "names": {
+        "style": "members keep their names in public; cult names in secret",
+        "cult_names": [
+          "Brother Marrow",
+          "Sister Hollow",
+          "the Sexton",
+          "the Ninth"
+        ]
+      },
+      "architecture": {
+        "kit": "a cellar ossuary (dungeon_chapel ossuary op, C6 bones-as-architecture), bone chandeliers, ritual circle in chalk",
+        "motif_names": [
+          "bone_chandelier",
+          "skull_niche",
+          "chalk_circle"
+        ]
+      },
+      "dress": "ordinary town clothes; a bone charm under the collar",
+      "values": [
+        "death as order",
+        "obedience"
+      ],
+      "barks": [
+        "Every grave is a door.",
+        "The master remembers your name.",
+        "Nothing personal. Everything permanent."
+      ],
+      "diplomacy": "secret members in towns (quirk secret(heretic)); exposed via cult_tome"
+    },
+    "serpent_cult": {
+      "names": {
+        "style": "sibilant titles",
+        "cult_names": [
+          "the Coil",
+          "Speaker Ssa",
+          "the Shed Skin",
+          "Mother Scale"
+        ]
+      },
+      "architecture": {
+        "kit": "overgrown ziggurat steps, serpent-carved altar (sacrificial_altar POI with gore variants), shed-skin banners",
+        "motif_names": [
+          "serpent_carving",
+          "stepped_altar"
+        ]
+      },
+      "dress": "serpent-scale masks, green and gold",
+      "values": [
+        "devotion",
+        "renewal by shedding"
+      ],
+      "barks": [
+        "The coil tightens.",
+        "Shed your old life.",
+        "It is hungry. It is always hungry."
+      ],
+      "diplomacy": "none with outsiders; recruits from despair"
+    },
+    "centaur_herd": {
+      "names": {
+        "style": "two-part names from sky and grass",
+        "syllables": [
+          "Arro",
+          "Kesh",
+          "Tava",
+          "Orun",
+          "Meri",
+          "Sko",
+          "Dalu"
+        ],
+        "titles": [
+          "Far-Runner",
+          "Bow-Singer",
+          "Grass-Reader"
+        ]
+      },
+      "architecture": {
+        "kit": "felt tents in a ring (shared palette 'felt'), horse-hair standards, a fire pit; gone by morning",
+        "motif_names": [
+          "horsehair_standard",
+          "felt_ring"
+        ]
+      },
+      "dress": "painted hides, bone beads",
+      "values": [
+        "honour",
+        "freedom",
+        "a promise kept"
+      ],
+      "barks": [
+        "The grass remembers.",
+        "You speak true, two-legs?",
+        "We ride at dawn. Ride with us or out of the way."
+      ],
+      "diplomacy": "grazing treaties, mercenary service, feuds over pasture"
+    }
+  }
+}

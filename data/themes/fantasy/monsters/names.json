@@ -1,0 +1,127 @@
+{
+ "format": "realm-theme-fantasy-monster-names",
+ "schema_version": 1,
+ "status": "v1 draft 2026-12-10",
+ "doc": "Names and epithets for notable monsters (Person rows with a monster body token). An epithet is earned from the Event that made the monster famous (P4: every notable has a visible history). Draws through GEN_Name with entity = the monster's Person id.",
+ "patterns": {
+  "beast": [
+   "Old {Adj}",
+   "{Adj}{body_part}",
+   "the {Adj} {Collective}-Leader"
+  ],
+  "dragon": [
+   "{Syl}{syl}{suffix} the {Epithet}",
+   "{Syl}{suffix}"
+  ],
+  "undead": [
+   "{OriginalName}, {Epithet}",
+   "the {Adj} King of {lair}"
+  ],
+  "fey": [
+   "{FlowerOrTree}{Dim}",
+   "Mistress {Adj}"
+  ],
+  "giant": [
+   "{Syl}{syl} {Epithet}",
+   "Old Man {Landmark}"
+  ],
+  "tribe": [
+   "see tribes.json"
+  ]
+ },
+ "parts": {
+  "Adj": [
+   "Grey",
+   "Notch",
+   "One-Eye",
+   "Grim",
+   "Silver",
+   "Hollow",
+   "Scar",
+   "Long",
+   "Black",
+   "White",
+   "Limping",
+   "Patient",
+   "Hungry",
+   "Laughing"
+  ],
+  "body_part": [
+   "tooth",
+   "jaw",
+   "claw",
+   "tail",
+   "back",
+   "ear",
+   "fang",
+   "hide"
+  ],
+  "Syl": [
+   "Vor",
+   "Ska",
+   "Ith",
+   "Mal",
+   "Ghor",
+   "Ves",
+   "Ur",
+   "Thal",
+   "Aza",
+   "Kor",
+   "Nym",
+   "Bre"
+  ],
+  "syl": [
+   "ga",
+   "ra",
+   "th",
+   "on",
+   "ix",
+   "um",
+   "eth",
+   "ul"
+  ],
+  "suffix": [
+   "ax",
+   "ith",
+   "orn",
+   "esh",
+   "yr",
+   "a"
+  ],
+  "FlowerOrTree": [
+   "Thistle",
+   "Hawthorn",
+   "Bramble",
+   "Willow",
+   "Foxglove",
+   "Nettle",
+   "Rowan",
+   "Elder"
+  ],
+  "Dim": [
+   "kin",
+   "wick",
+   "ling",
+   "bell"
+  ],
+  "Landmark": [
+   "Mountain",
+   "Ridge",
+   "Cairn",
+   "Scree",
+   "Tor"
+  ]
+ },
+ "epithets_from_events": {
+  "Killed(count>=3, place=settlement)": "{Settlement}-Eater",
+  "Killed(victim=notable)": "Bane of {Victim}",
+  "Raid(count>=5)": "the Raider",
+  "BuildingBurned(agent=monster)": "the Burner of {Settlement}",
+  "Survived(player_fight)": "the One Who Got Away",
+  "Wounded(by=player)": "Scar-of-{PlayerName}",
+  "Theft(item=hoard)": "the Robbed",
+  "Bargain": "the Dealer",
+  "Age>=100y": "the Ancient",
+  "Hoard>=500": "the Rich"
+ }
+}

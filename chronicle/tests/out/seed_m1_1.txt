@@ -1,0 +1,7 @@
+chronicle_cli preset=old_empire seed=1 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=287 households=4495 population=20246 caravans=32 map=250x250
+--- summary at year 100 ---
+population 28075, notables 238 (promoted 219), events 4556: wars 26, mutinies 5 (recognised 0), captures 78, battles 99, realms fallen 4, annexations 0, successions 8, plots revealed 9, executions 2, plagues 9, droughts 23, famines 133, fires 134 (great 0, rebuilt 125, sacks 21), marriages 20 (pacts 0), caravans lost 132, fallen commanders 5
+  the Empire of Zanilstead                     settlements  21  pop  15249  cohesion 0.38  legitimacy 0.30  admin 8.7/29.3  ruler Ivo of Corenholt
+  the Free League of Yruven                    settlements   2  pop   3984  cohesion 0.90  legitimacy 0.50  admin 8.7/2.2  ruler Godric of Uloholt
+  the Duchy of Zanostead                       settlements   8  pop   4615  cohesion 0.68  legitimacy 0.47  admin 9.0/8.9  ruler Petra of Torafell
+  the Duchy of Morenfell                       settlements   9  pop   4227  cohesion 0.75  legitimacy 0.46  admin 8.3/9.3  ruler Godric of Dunofell

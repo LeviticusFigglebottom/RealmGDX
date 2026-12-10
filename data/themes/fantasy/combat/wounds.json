@@ -1,0 +1,73 @@
+{
+  "schema": "realm-theme-combat/1",
+  "theme": "fantasy",
+  "id": "wounds",
+  "version": 1,
+  "doc": "Names and short descriptions for the 16 lasting-wound bits (data/combat/hit_zones.json -> wounds).",
+  "wounds": {
+    "wound.face_scar": {
+      "name": "facial scar",
+      "describe": "a pale line from brow to cheek"
+    },
+    "wound.lost_eye": {
+      "name": "lost eye",
+      "describe": "an eyepatch, or a milky eye that follows nobody"
+    },
+    "wound.broken_nose": {
+      "name": "broken nose",
+      "describe": "a nose that has been in more fights than its owner"
+    },
+    "wound.torn_ear": {
+      "name": "torn ear",
+      "describe": "a notch out of one ear"
+    },
+    "wound.lost_fingers": {
+      "name": "missing fingers",
+      "describe": "a hand short a finger or two"
+    },
+    "wound.broken_arm": {
+      "name": "broken arm",
+      "describe": "an arm in a sling"
+    },
+    "wound.lame_leg": {
+      "name": "bad leg",
+      "describe": "a limp and, some days, a crutch"
+    },
+    "wound.broken_ribs": {
+      "name": "cracked ribs",
+      "describe": "careful breathing and a hunch"
+    },
+    "wound.concussion": {
+      "name": "concussion",
+      "describe": "a bandaged head and a far-away look"
+    },
+    "wound.burn_scars": {
+      "name": "burn scars",
+      "describe": "skin like candle wax on one side"
+    },
+    "wound.frostbite": {
+      "name": "frostbite",
+      "describe": "black-tipped fingers, mittens in summer"
+    },
+    "wound.chest_scar": {
+      "name": "chest scar",
+      "describe": "a long scar that gets shown off in brawls"
+    },
+    "wound.lost_teeth": {
+      "name": "missing teeth",
+      "describe": "a gap-toothed grin and a whistle"
+    },
+    "wound.shaky_hands": {
+      "name": "the shakes",
+      "describe": "hands that won't stay still"
+    },
+    "wound.brand": {
+      "name": "brand",
+      "describe": "the mark of a realm's justice"
+    },
+    "wound.lost_hand": {
+      "name": "lost hand",
+      "describe": "a stump, or a fine iron hook"
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "dungeon": {
+    "compare": {
+      "chunks": 110,
+      "chunks_identical": 110,
+      "ms": 16507.025,
+      "section_quads": 3559934,
+      "section_quads_match": true,
+      "sky_cells": 225280,
+      "sky_diff": 0,
+      "volume_quads": 3559934,
+      "voxel_diff": 0
+    },
+    "compare_after_edits": {
+      "chunks": 110,
+      "chunks_identical": 110,
+      "ms": 16524.994,
+      "section_quads": 3560338,
+      "section_quads_match": true,
+      "sky_cells": 225280,
+      "sky_diff": 0,
+      "volume_quads": 3560338,
+      "voxel_diff": 0
+    },
+    "deltas_bytes": 5274,
+    "import_ms": 439.44,
+    "size": [
+      640,
+      256,
+      700
+    ],
+    "sky_on_change_cells": 2873,
+    "sky_on_change_ms": [
+      1.705,
+      1.09,
+      0.409
+    ],
+    "stats": {
+      "bricks_dense": 0,
+      "bricks_pal4": 980,
+      "bricks_pal8": 551,
+      "bricks_uniform": 1989,
+      "collision_ms": 0.0,
+      "columns": 110,
+      "delta_entries": 0,
+      "gen_ms": 0.0,
+      "jobs_collision": 0,
+      "jobs_gen": 0,
+      "jobs_mesh": 0,
+      "jobs_sky": 0,
+      "mesh_ms": 0.0,
+      "occ_arrays": 440,
+      "section_bytes": 34903882,
+      "sections": 440,
+      "sky_arrays": 440,
+      "sky_ms": 0.0,
+      "voxel_bytes": 34154122
+    },
+    "volume_bake_sky_ms": 253.576,
+    "world_bake_sky_ms_1thread": 219.672,
+    "world_bake_sky_ms_8threads": 31.74
+  },
+  "region": {
+    "compare": {
+      "chunks": 90,
+      "chunks_identical": 90,
+      "ms": 17255.7,
+      "section_quads": 5463869,
+      "section_quads_match": true,
+      "sky_cells": 270336,
+      "sky_diff": 0,
+      "volume_quads": 5463869,
+      "voxel_diff": 0
+    },
+    "compare_after_edits": {
+      "chunks": 90,
+      "chunks_identical": 90,
+      "ms": 17177.593,
+      "section_quads": 5464147,
+      "section_quads_match": true,
+      "sky_cells": 270336,
+      "sky_diff": 0,
+      "volume_quads": 5464147,
+      "voxel_diff": 0
+    },
+    "deltas_bytes": 9346,
+    "import_ms": 278.746,
+    "size": [
+      768,
+      256,
+      704
+    ],
+    "sky_on_change_cells": 1761,
+    "sky_on_change_ms": [
+      2.493,
+      1.513,
+      0.005
+    ],
+    "stats": {
+      "bricks_dense": 0,
+      "bricks_pal4": 1005,
+      "bricks_pal8": 983,
+      "bricks_uniform": 2236,
+      "collision_ms": 0.0,
+      "columns": 132,
+      "delta_entries": 0,
+      "gen_ms": 0.0,
+      "jobs_collision": 0,
+      "jobs_gen": 0,
+      "jobs_mesh": 0,
+      "jobs_sky": 0,
+      "mesh_ms": 0.0,
+      "occ_arrays": 362,
+      "section_bytes": 49510098,
+      "sections": 528,
+      "sky_arrays": 421,
+      "sky_ms": 0.0,
+      "voxel_bytes": 48750162
+    },
+    "volume_bake_sky_ms": 366.688,
+    "world_bake_sky_ms_1thread": 325.564,
+    "world_bake_sky_ms_8threads": 63.863
+  },
+  "slice": {
+    "compare": {
+      "chunks": 16,
+      "chunks_identical": 16,
+      "ms": 1147.608,
+      "section_quads": 360933,
+      "section_quads_match": true,
+      "sky_cells": 40000,
+      "sky_diff": 0,
+      "volume_quads": 360933,
+      "voxel_diff": 0
+    },
+    "compare_after_edits": {
+      "chunks": 16,
+      "chunks_identical": 16,
+      "ms": 1133.348,
+      "section_quads": 360755,
+      "section_quads_match": true,
+      "sky_cells": 40000,
+      "sky_diff": 0,
+      "volume_quads": 360755,
+      "voxel_diff": 0
+    },
+    "deltas_bytes": 9326,
+    "import_ms": 41.537,
+    "size": [
+      320,
+      200,
+      320
+    ],
+    "sky_on_change_cells": 1573,
+    "sky_on_change_ms": [
+      1.829,
+      0.16,
+      0.214
+    ],
+    "stats": {
+      "bricks_dense": 0,
+      "bricks_pal4": 151,
+      "bricks_pal8": 110,
+      "bricks_uniform": 539,
+      "collision_ms": 0.0,
+      "columns": 25,
+      "delta_entries": 0,
+      "gen_ms": 0.0,
+      "jobs_collision": 0,
+      "jobs_gen": 0,
+      "jobs_mesh": 0,
+      "jobs_sky": 0,
+      "mesh_ms": 0.0,
+      "occ_arrays": 49,
+      "section_bytes": 6212916,
+      "sections": 100,
+      "sky_arrays": 66,
+      "sky_ms": 0.0,
+      "voxel_bytes": 6086036
+    },
+    "volume_bake_sky_ms": 50.25,
+    "world_bake_sky_ms_1thread": 41.312,
+    "world_bake_sky_ms_8threads": 6.877
+  }
+}

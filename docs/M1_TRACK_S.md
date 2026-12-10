@@ -1,0 +1,224 @@
+# M1 Track S: Chronicle core + watch
+
+Date: 2026-12-10. Contract: `SIM_CONTRACT.md` v0.2. Code: `chronicle/` (library `src/`, theme `theme/`,
+CLI `cli/`, GDExtension `gdx/`), viewer `spikes/chronicle_view/`, captures `captures/chronicle/`.
+Usage and layout: `chronicle/README.md`.
+
+## 1. What was built
+- **World tier per the contract.** It has the scheduler phases P0 Inbox, P1 Reactions, P4 hourly (armies, burning
+  settlements), P5 daily (economy, caravans, fire risk/rebuild), P6 weekly-sliced notables, P7 monthly
+  (factions, injectors), P8 yearly-sliced demography and P9 decade hash. Every pass is two-phase: intents run in
+  parallel and only emit Commands, which are sorted by `(rng(SYS_ApplyOrder), issuer, seq)` and applied serially.
+  Bulky per-settlement results travel as command payloads (`Command.ext`, one `OP_ECO_DAY` per settlement-day).
+- **Map grid.** Cells are 16 m (256 voxels). Each cell has fBm height and moisture, a biome class
+  (water/meadow/forest/upland/mountain/wetland, mapped to registry biomes by the theme), the nearest settlement
+  and its province (multi-source BFS). Landmass options supported: coastline, continent, island. `inland` and
+  `archipelago` fall back to coastline.
+- **8 goods** by core tag: STAPLE, FARE, FUEL, BUILD, METAL, TOOL, CLOTH, LUXURY.
+  - Production depends on workers, land, yield, tools and drought/siege.
+  - TOOL and LUXURY consume METAL, FUEL and CLOTH as inputs.
+  - Food substitutes between STAPLE and FARE. There is spoilage.
+  - Prices are banded by `economy.price_band` and smoothed.
+  - Prosperity and unrest respond to the realm, siege, ruin and the ruler's Greedy and Kind traits.
+- **Settlements on resources.** Sites are dart-thrown over land. Each site's score combines fertility, pasture,
+  forest, stone, ore and water, sampled at 9 points about 200 m out. The minimum score and the minimum distance
+  both relax over rounds. Yields come from the resources, and so does the founding reason (fields, pasture,
+  woods, quarry, mine, harbour, crossroads). Households pick their trade from the yields, and split-off
+  households pick the most rewarding trade by price, yield, free land and craft inputs.
+- **Realms** with legitimacy, cohesion and admin capacity/load.
+  - War (pacts and the ruler's opinion of the rival gate it), levies (cohesion, Bold), armies as hourly
+    Parties, sieges, battles, peaceful annexation.
+  - Plots lead to mutiny. Recruitment runs along relationship edges or by letter between office holders, and the
+    court may uncover a plot and execute or exile its members.
+  - Succession is primogeniture (the eldest living child, so dynasties persist) or elective, with crises.
+- **Fire as an event type** (abstract at the World tier). Ignition depends on tier, drought, siege, or a sack
+  after a capture, which is the commander's Kind trait drawing on `FIRE_Ignite`. The hourly sequence is:
+  1. intensity grows (faster in a drought, when the wells are also low),
+  2. bucket chains respond after the alarm (`fire_delay`: usually 1 h; 21% of fires get 2–4 h and 4% get 5–10 h
+     because they smoulder unseen; +1 h in a drought, +2 h under siege; a sack holds the townsfolk off for
+     4–10 h depending on the commander's cruelty). Brigade strength comes from `sim.fire_response`, residents'
+     Bold and Loyal traits and the town tier. Above intensity 100 the chains lose ground (to 25% at 255),
+  3. a firebreak is cut if `sim.firebreak_demolition` is on.
+
+  A fire that got away burns until the firebreak and the shrinking fuel stop it. At default settings
+  (3 presets × 3 seeds × 100 y) 2,084 fires: median 5% burned, 82 reach ≥ 25%, 4 are great fires (≥ 50%,
+  BUILDING_BURNED; max 58%), mostly sacks under cruel commanders (before: max 14%, 0 great). Casualties: commoners in proportion to the damage, and
+  notables by Bold. Burned households are `ruined` and pay a production penalty plus migration push. A rebuild
+  drive spends BUILD and FUEL. Events: FIRE_STARTED, FIRE_FOUGHT, FIREBREAK_CUT, FIRE_CONTAINED,
+  BUILDING_BURNED, REBUILT, SACKED.
+- **Promotion IDs for commoners** (§5.3). `promoted_id(settlement, household_slot, birth_tick, twin)` has a
+  collision retry chain. Hashed persons live in a sorted side table, and the member record keeps `promoted_id`.
+  A commoner is promoted when:
+  - an office or heirdom must be filled and no kin is available;
+  - a caravan needs a master;
+  - a master dies on the road;
+  - a `JK_PROMOTE` journal entry arrives.
+
+  At Old Empire seed 1, year 100, 219 of the 238 living notables are promoted commoners.
+- **Caravans** are persistent Parties, one per settlement tier and at most 3. They take the best arbitrage route
+  to a neighbour and carry real cargo there and back. Hostile armies within 2 km can plunder them, which may
+  kill the master.
+- **People.**
+  - Information: relationships (cap 16) and Facts (cap 8, salience fading over 20 years) learned by witnessing
+    (by residence or court) and passed on as rumours along edges.
+  - Opinions of the ruler include the Facts a person holds about the ruler's deeds.
+  - Marriages: within the realm, or between ruling houses, which creates a marriage pact.
+  - Dynastic births blend the parents' traits, and upbringing drifts them.
+  - Commanders: a Bold ruler leads the army in person. Bold and Wits shape battle strength, and commanders can
+    fall in battle.
+- **Snapshot save/load (§15).** `RLMSAVE` header with seed, tick, theme, build, the canonical knob table,
+  the journal cursor and the state hash. Chunks with CRC32. ONE templated serialiser is used for save, load and
+  the hash, so they cannot drift apart. Load regenerates the Map and routes from seed and knobs, replaces every
+  table and checks that the state hash equals the saved one. `--verify-replay` re-simulates keyframe to
+  snapshot with the snapshot's journal.
+- **Watch mode** (`spikes/chronicle_view`): the Godot 2D viewer over the `Chronicle` GDExtension class. See the
+  README for the API.
+
+## 2. Test results (this PC, WSL hymn, Godot 4.8-beta5)
+| test | result |
+|---|---|
+| lint (no float/double/cmath/random/chrono/unordered/theme nouns in `src/`), C++17 syntax, MinGW build | ok, 0 warnings |
+| determinism, Old Empire seed 1, 100 y, threads 1 vs 6 (`--par-min 1`, forced parallel) | IDENTICAL, 11 decade hashes × 12 chunks |
+| 400 settlements, 100 y, threads 1 vs 6 forced parallel | IDENTICAL |
+| Linux CLI vs MinGW `.exe` (Windows, 6 threads) | IDENTICAL, 11 lines |
+| Linux CLI goldens vs **MinGW GDExtension DLL through Godot** (`hash_check.gd`, 6 presets × 6 decades) | IDENTICAL, 36 hashes |
+| save@y30 → load → y100 vs the straight run | IDENTICAL, 7 decade hashes |
+| `--verify-replay`: keyframe y30 saved without the nudge → snapshot y37 whose journal has a nudge arriving at y32 | MATCH, 1 entry replayed; control (snapshot without the nudge) has a different hash |
+| save at y1 with a truly pending nudge (arrives y2) → load → y30 | IDENTICAL to the nudged straight run `0xd25bdb8494468ed4`, differs from no nudge `0xbefaa60c06b00c94` |
+| save/load through the DLL (seed 2, save@30 → load → 50) | MATCH `0x39cf7c22787b45be` |
+| goldens, 6 presets × seed 1 × 50 y (`tests/goldens/*.golden`) | OK. Old Empire y0 `0x2a9e8e9d2578d4fb`, y50 `0x9e05dfed6996e512` |
+| goldens-long, 6 presets × seeds 1–3 × 100 y (`tests/goldens/long/`) | 18/18 OK. Old Empire seed 1 y100 `0xa50fdb7edef23fce` |
+| S14: `knob_ids.h` current; C++ rules vs Python twin (`tests/rules.sh`) | 315/315 configs agree (6 presets, 2 examples, 7 targeted, 300 sweep); 24/24 rules fire at least once |
+| `tools/config_lint.py` | 0 errors (2 warnings in the custom_massive example, pre-existing) |
+
+**Causality (new test, `tests/divergence.sh`).**
+- The nudge is the ruler of realm #1, +10 Bold at year 1.
+- "Major history" is the ordered sequence of WAR, PEACE, MUTINY, RECOGNISE, FALL, ANNEX, CAPTURE, CROWN, PACT and
+  SACK lines over 100 years, with dates and serials stripped. A war that only shifts by a month does not count.
+- **Result: 19/20 seeds changed** (target ≥10; 20/20 before the verifier follow-up, seed 2 is now unchanged).
+  At M0 it was 2/8, measured on dated lines. The border proxy (final realm lineup with settlement counts)
+  differs in 19/20 too.
+- **Control** (+0 Bold: the same journal entry and NUDGE event, which shifts event IDs, but no trait change):
+  **0/20 changed** (history, loose and lineup). The divergence is therefore causal, not ID or RNG noise.
+- Caveat (verifier): +10 Bold is helped by a hard cutoff in `commander()`: a ruler with Bold > 0 leads in person.
+  Other nudges also diverge (verifier: +1 Bold 12/20, +10 Kind 10/20, realm #2's ruler 14/20, −10 Bold 20/20).
+- Traced channels:
+  - Seeds 1 and 9: the +10 lifts the ruler above Bold 0, so the ruler takes command in person (`commander()`).
+    The sack of the first captured town then follows a different commander's Kind trait, and the realms'
+    histories split from year 1.
+  - Seed 2: the first difference is a rebuild finishing six months later (y68 instead of y69). Through
+    levy/treasury and opinions, a different town is captured in y73.
+
+**Perf. The M1 target is MISSED.** M0_REPORT task S11 set "400 settlements × 100 years < 4 s". Measured
+(`tests/perf_m1.sh`, wall time, sim only, after the verifier follow-up):
+| world | threads 1 | threads 6 |
+|---|---|---|
+| Old Empire 40 settlements, 100 y | 1.60 s | 1.59 s |
+| 400 settlements (`world.size_km=12.65`), 100 y | 33.1 s (**8.3× over S11**) | 22.7 s (**5.7× over S11**) |
+
+At year 100 the 400 world has 286,139 people, 2,348 notables (2,212 promoted), 19 realms, 1,353 famines and 1,511
+caravans lost; 52.6 M commands (S11's "measure command volume": M0 had ~83 M with 3 goods). Parallel speedup is
+1.46× at 400 settlements and none at 40, because the apply step is serial and most passes have < 64 issuers.
+Per-pass volume (`--profile`, 400 settlements, 20 y, 1 thread): economy 400 cmds/pass (one payload command per
+settlement-day), caravans 146, notables 36 (hourly slots), demography 905 (monthly slices).
+
+**S8 re-profile at 2,000 settlements** (`tests/perf_2000.sh`, 20 y, 6 threads): 14.4 s for 20 years (≈ 72 s per
+century), 2,002 settlements, 989k people, 14.5k notables, 53.4 M commands. Notables are 48% (6.8 s; hourly
+slices of ~104 notables, each scanning all persons for some decisions), caravans 19%, economy 18%,
+demography 4%, fire_hour 4% (`brigade_of` scans all persons per burning town per hour). The daily economy at
+358 µs per 2,002-settlement pass stays affordable unsliced, as S8 assumed.
+
+The fixes are M2 work and are not attempted here: per-settlement person indexes instead of `each_person` scans
+(notables, brigades, demography), batch per-good noise into one draw, shard the apply step by home province,
+and weekly economy with daily interpolation if needed. A regression guard in `perf_m1.sh` fails the suite if
+the 6-thread 400 run exceeds 60 s.
+
+**Old Empire, 3 seeds** (captures at y0, y50, y100):
+- seed 1: 3 realms at y100 (the Duchy of Zanostead, 26 settlements, now outweighs the old Empire);
+- seed 2: 2 realms;
+- seed 3: 5 realms.
+
+Seeds 1–6 at y100 after the follow-up: mutinies 5, 3, 5, 4, 4, 1; realms 3, 2, 5, 4, 2, 2; population 20–35k
+(from 20k); 1, 0, 1, 0, 0, 0 great fires among 102–155 fires per seed.
+
+## 3. Watch mode and captures
+`captures/chronicle/old_empire_seed{1,2,3}_y{000,050,100}.png` are 1440×900 captures, windowed with
+`--fixed-fps 60` through the capture mode of `main.gd`, re-rendered after the verifier follow-up with the DLL
+built from the final sources. `captures/chronicle/capture_log.txt` records each capture's hash line; all 9
+equal the Linux CLI goldens-long hashes (seed 1 y100 `0xa50fdb7edef23fce`, seed 2 y100 `0x5f6b76f832745a3c`,
+seed 3 y100 `0x9379feaeaa77a625`). **All 9 images were viewed.** They show:
+- biome-shaded terrain under a 30% realm tint; the tint and the realm borders now follow the owner of each
+  cell's nearest settlement (not the province owner), so a realm holding towns in a split province shows its
+  territory and its settlement dots match the tint around them (verifier finding 9);
+- faint province borders and dark realm borders;
+- settlements sized by population, with fire, famine and siege rings; army triangles;
+- the realm panel, largest realm first, two lines per realm (one compact line each above 5 realms), so every
+  realm fits: seed 3 y100 lists all five, down to the Duchy of Pelliias (2 settlements);
+- a colour-coded ticker.
+
+Seed 1 at y100: the Duchy of Zanostead (26 settlements) and the Duchy of Morenfell (10) have broken away and the
+Empire of Zanilstead holds 4. Seed 2 at y50 shows the Principality of Quenaias (8 settlements) breaking away in
+y49. Duplicate realm names now get an ordinal in the theme ("… the Second"), display only (finding 8).
+
+## 4. Deviations from SIM_CONTRACT v0.2 (to settle in v0.3)
+1. **Location.** The library stays at repo-root `chronicle/` and builds its own DLL (`chronicle/gdx/`, private
+   godot-cpp copy), because `gdx/` belongs to Track V. It moves into `gdx/src/chronicle/` when the tracks merge.
+2. **`time.h` renamed to `src/sim_time.h`.** It shadowed the system `<time.h>` once `src/` was on the include path
+   of the GDExtension build. Contract §2 names `chronicle/time.h`.
+3. **`workers[]` is serialised in SETL.** It is age-banded at the last rebuild and cannot be derived at load time,
+   because caches rebuild only when touched. Contract option: mark it state, or rebuild all caches on a fixed
+   cadence.
+4. **The Map is not a chunk.** It is immutable in M1 and regenerates from seed and knobs at load. KNOB stays in
+   every decade hash.
+5. **Fire is abstract.** It lives in settlement fields (`fire_*`, `ruined`), not a Situation, at the World tier.
+   Streams `FIRE_Ignite/Spread/Response/Rebuild/Casualty` (0x0801–0x0805) were added.
+6. **A sack draws on `FIRE_Ignite`** keyed by the siege goal, via the OP_SIEGE payload. Battle commander-fate
+   draws travel in OP_BATTLE `a[2..3]` (`POL_Battle` cursor).
+7. **Payload commands.** `Command.ext/n_ext` carry variable payloads, so OP_ECO_DAY (32 words) and OP_FIRE_END
+   (casualty list) are one command each. Proposed for §6.
+8. **Persons in two tables.** Serial persons stay in `persons`; hashed (promoted) persons sit in `hpersons`,
+   sorted by id. The canonical order is serial first, then hashed. INFO and RELN serialise per person in that
+   order.
+9. Pre-epoch births still use negative `Tick`, as at M0.
+
+## 5. Proposed contract changes (v0.3)
+- Make payload commands (`ext`) official, sorted with their command.
+- Add `INFO` and `RELN` per-person layout (Facts: event, subject, valence, salience, hops, learned; Rels: to,
+  opinion, familiarity, bond flags) to §15.
+- Settle the World-tier fire fields and the FIRE streams (§12).
+- Add `promoted_id` for caravan masters and replacement officials to the §5.3 trigger list.
+- Formalise the divergence gate: "≥10/20 seeds change the date-free major-history sequence; the +0 control must
+  give 0/20".
+
+## 6. Known gaps and balance notes
+- **Not done from the M1 Track S list:** S11 perf target (above); S1 library move (deviation 1).
+  S13 PractRand: the harness exists (`tools/rng_stream.cpp`, five draw patterns; `tests/practrand.sh`,
+  nightly, 1 GB smoke / `TLMAX=32GB`), and PractRand 0.95 was built outside the repo from a GitHub mirror, but
+  running it from this session was blocked by the PC's permission policy, so **there is no PractRand result yet**.
+- There is no Region or Bubble tier, and no event compaction.
+- Frontier Colonies (S10, done in the follow-up): free notables charter colonies (`EK_COLONY_FOUNDED`, stream
+  POL_Colony scaled by `politics.colony_founding`), realms take in free holds by fealty (`EK_COLONY_JOINED`),
+  and free folk replace their dead headmen. Seeds 1–3 at y100: 2, 2 and 3 colonies, 145/119/183 notables
+  (before: 168 → 2). Colonies are chartered fast (years 0–18) at the preset's 2.0.
+- Famines are frequent (about 1 per settlement per 40 years).
+- FARE workers overshoot their land at the Old Empire scale.
+- The Empire's cohesion runs low (0.02–0.4) for decades before a mutiny lands.
+- Daggerfall and Shattered presets are very warlike: 150–300 battles a century and many caravans plundered.
+- `gdx/` (Track V) was not touched by this track. Gates re-run after the follow-up anyway: `run_ours.ps1` 239/239 exact, `run_matter.ps1` 226/226 exact; `chronicle/tests/run_tests.ps1`: `RUN_M1: ALL GATES PASS`, MinGW .exe IDENTICAL (threads 1 and 6), DLL through Godot IDENTICAL (36 hashes) + round trip MATCH, `RUN_TESTS: ALL PASS`.
+
+## 7. Verifier follow-up (2026-12-10)
+| # | finding | fix |
+|---|---|---|
+| 1 | S11 perf target missed, not disclosed | Disclosed in §2 with fresh numbers (5.7–8.3× over), per-pass command volume, the M2 fix list and a 60 s regression guard. Not fixed. |
+| 2 | S8, S10, S13, S14 not mentioned | S14 done: `tools/gen_knob_ids.py` → `src/knob_ids.h` (192 knobs, `--check` in the suite; every `Knobs` lookup in `src/` uses `KnobId`), `src/rules.cpp` evaluator for all 24 rules incl. the 9 `$derived` values (climate coverage given a provisional definition), Python twin agreeing on 315 configs, applied at every create in the CLI and the DLL (`--rules`, `--config`, `get_rule_report()`). S10 done (colonies, §6). S8 done (2,000-settlement profile, §2). S13 harness done, PractRand run blocked (§6). |
+| 3 | pending-nudge test was not pending | Nudge now arrives at y2, save at y1; also checks it differs from no nudge. |
+| 4 | no great fires at default | Alarm delay, overwhelmed buckets, drought, sacks hold the chains off: 4 great fires and 82 ≥ 25% in 2,084 (§1). `fire_stats.sh` reports it in the suite. |
+| 5 | `--verify-replay` replayed no journal | Keyframe saved without the nudge, snapshot y37 with a nudge arriving at y32: 1 entry replayed, MATCH, plus a control. |
+| 6 | fragile drivers | `run_m1.sh` returns non-zero on any failed gate (incl. divergence < 10 or control ≠ 0, perf regression); `run_tests.ps1` imports the project first, deletes the old hash file, times Godot out (300/600 s) and propagates every failure; `hash_check.gd` exits with an error if the class is missing or the DLL round trip mismatches; `compare_dll.sh` fails on a missing file or round-trip MISMATCH. |
+| 7 | load hash check is near-tautological | Kept (it catches serialiser asymmetry); the save → load → continue equality remains the real gate. |
+| 8 | perf table quoted year-0 numbers; duplicate realm name | Year-100 numbers in §2; theme ordinals. |
+| 9 | panel overflow; tint by province owner | Fixed (§3). |
+| 10 | goldens-long, border check | `tests/goldens_long.sh` (18 goldens); divergence reports the lineup proxy (19/20, control 0/20). |
+
+Goldens re-blessed once (logged in `tests/goldens/CHANGELOG.md`): `Settlement.fire_delay` is a new saved and
+hashed field, so every hash moved, including year 0. Saves written before this change are not compatible (untested; the format has no migration).

@@ -1,0 +1,484 @@
+// Knob resolution and year-0 worldgen (World tier): the Map grid, settlements founded on resources,
+// households by trade, provinces (cells on the Map), realms, notables and caravans.
+// Every draw uses entity 0 (or the site's id) and a site/cell key (§4.4).
+#include <algorithm>
+#include "knobs.h"
+#include "knob_ids.h"
+#include "pipeline.h"
+
+namespace chr {
+
+void resolve_params(World& w, const Knobs& k, u64 seed) {
+    Params& P = w.P;
+    P.seed = seed;
+    std::string size = k.option(KnobId::world_size, "medium");
+    fx km = size == "custom" ? k.fixed(KnobId::world_size_km, fx_from_int(4)) : k.fixed(KnobId::world_size, fx_from_int(4));
+    km = fx_clamp(km, FX_ONE, fx_from_int(64));
+    P.world_edge_vox = (i32)fxl_round(fxl_mul(km, fxl_from_int(16000)));
+    fx area = fx_mul(km, km);                                   // km^2
+    i32 n = fx_round(fx_mul(fx_mul(area, FXR(5, 2)), k.fixed(KnobId::settlement_density, FX_ONE)));  // ~2.5/km^2
+    fx cap = k.fixed(KnobId::perf_max_settlements, 0);
+    if (cap > 0 && n > fx_floor(cap)) n = fx_floor(cap);
+    P.n_settlements = n < 3 ? 3 : n;
+    P.size_distribution = k.option(KnobId::settlement_size_distribution, "balanced");
+    P.war_curve = k.option(KnobId::politics_war_curve, "flat");
+    P.landmass = k.option(KnobId::world_landmass, "coastline");
+    std::string mt = k.option(KnobId::settlement_max_tier, "city");
+    P.max_tier = fx_from_int(mt == "hamlet" ? 0 : mt == "village" ? 1 : mt == "town" ? 2 : mt == "city" ? 3 : 4);
+    P.growth_rate = k.fixed(KnobId::settlement_growth_rate, FX_ONE);
+    P.notable_density = k.fixed(KnobId::people_notable_density, FX_ONE);
+    P.trait_spread = k.fixed(KnobId::people_trait_spread, FX_ONE);
+    P.demography_rate = k.fixed(KnobId::people_demography_rate, FX_ONE);
+    P.volatility = k.fixed(KnobId::economy_volatility, FX_ONE);
+    P.starting_wealth = k.fixed(KnobId::economy_starting_wealth, FX_ONE);
+    P.price_band = k.fixed(KnobId::economy_price_band, fx_from_int(4));
+    P.caravan_density = k.fixed(KnobId::economy_caravan_density, FX_ONE);
+    P.max_realm_share = k.fixed(KnobId::politics_max_realm_share, FXR(85, 100));
+    P.admin_mult = k.fixed(KnobId::politics_admin_capacity_mult, FXR(6, 10));
+    P.plot_rate = k.fixed(KnobId::politics_plot_rate, FX_ONE);
+    P.war_frequency = k.fixed(KnobId::politics_war_frequency, FX_ONE);
+    P.dynamism = k.fixed(KnobId::sim_dynamism, FX_ONE);
+    P.injector_rate = k.fixed(KnobId::sim_injector_rate, FX_ONE);
+    P.sea_level = k.fixed(KnobId::world_sea_level, FXR(18, 100));
+    P.mountainousness = k.fixed(KnobId::world_mountainousness, FX_ONE);
+    P.rainfall = k.fixed(KnobId::world_rainfall, FX_ONE);
+    P.resource_richness = k.fixed(KnobId::world_resource_richness, FX_ONE);
+    P.wilderness = k.fixed(KnobId::world_wilderness_share, FXR(35, 100));
+    P.fire_brigade_share = k.fixed(KnobId::sim_fire_brigade_share, FXR(25, 100));
+    P.fire_spread_rate = k.fixed(KnobId::magic_fire_spread_rate, FX_ONE);
+    P.fire_lethality = k.fixed(KnobId::sim_fire_lethality, FX_ONE);
+    P.rebuild_rate = k.fixed(KnobId::sim_rebuild_rate, FX_ONE);
+    P.fire_in_towns = k.fixed(KnobId::magic_fire_spread_in_towns, FX_ONE) != 0;
+    P.firebreaks = k.fixed(KnobId::sim_firebreak_demolition, FX_ONE) != 0;
+    std::string fr = k.option(KnobId::sim_fire_response, "organised");
+    P.fire_response = fr == "none" ? FRS_NONE : (fr == "basic" ? FRS_BASIC : FRS_ORGANISED);
+    if (!P.fire_in_towns) P.fire_spread_rate = fx_mul(P.fire_spread_rate, FXR(1, 2));   // no lot-to-lot spread
+    k.int_range(KnobId::politics_realm_count, P.realm_lo, P.realm_hi, 1, 1);
+    k.int_range(KnobId::politics_minor_realms, P.minor_lo, P.minor_hi, 0, 0);
+    P.succ_primo = k.set_contains(KnobId::politics_succession_laws, "primogeniture", true);
+    P.succ_elective = k.set_contains(KnobId::politics_succession_laws, "elective", true);
+    P.inj_plague = k.set_contains(KnobId::sim_injector_set, "plague", true);
+    P.inj_drought = k.set_contains(KnobId::sim_injector_set, "drought", true);
+    P.inj_ore = k.set_contains(KnobId::sim_injector_set, "ore_strike", true);
+    P.culture_count = fx_floor(k.fixed(KnobId::culture_count, fx_from_int(5)));
+    if (P.culture_count < 1) P.culture_count = 1;
+    P.notable_budget = fx_floor(k.fixed(KnobId::perf_notable_budget, fx_from_int(4000)));
+
+    // RNG: seed, per-domain salts (rng.salt.<domain>) and the stream intensity table of
+    // SIM_CONTRACT §13.3 (chance() and bell() apply these automatically).
+    RngCtx& R = w.R;
+    R.seed = seed;
+    static const char* domains[14] = {"sys", "wg", "gen", "dem", "eco", "ppl", "pol", "inj", "fire", "mon", "qst", "cnt", "trv", "mag"};
+    for (int d = 0; d < 14; ++d) {
+        std::string key = std::string("rng.salt.") + domains[d];
+        if (k.has(key)) R.salt[d] = (u32)fx_floor(k.fixed(key, 0));
+    }
+    auto chance = [&](Stream s, fx v) { R.chance_scale[stream_slot(s)] = v; };
+    auto spread = [&](Stream s, fx v) { R.spread_scale[stream_slot(s)] = v; };
+    spread(Stream::GEN_Traits, P.trait_spread);
+    chance(Stream::DEM_Birth, P.demography_rate);
+    chance(Stream::DEM_Death, P.demography_rate);
+    chance(Stream::DEM_Marriage, P.demography_rate);
+    chance(Stream::DEM_NotableDeath, P.demography_rate);
+    chance(Stream::DEM_Migration, k.fixed(KnobId::people_migration_rate, FX_ONE));
+    spread(Stream::ECO_Production, P.volatility);
+    spread(Stream::ECO_Price, P.volatility);
+    chance(Stream::ECO_Caravan, P.caravan_density);
+    spread(Stream::PPL_Decision, P.dynamism);
+    spread(Stream::PPL_Opinion, k.fixed(KnobId::people_opinion_volatility, FX_ONE));
+    chance(Stream::PPL_Rumour, k.fixed(KnobId::people_rumor_speed, FX_ONE));
+    chance(Stream::POL_Plot, P.plot_rate);
+    chance(Stream::POL_War, P.war_frequency);
+    chance(Stream::POL_RevoltResponse, k.fixed(KnobId::politics_revolt_response, FX_ONE));
+    chance(Stream::POL_Diplomacy, k.fixed(KnobId::politics_diplomacy_rate, FX_ONE));
+    spread(Stream::POL_Battle, k.fixed(KnobId::combat_autoresolve_variance, FX_ONE));
+    chance(Stream::POL_Succession, k.fixed(KnobId::politics_succession_crisis_rate, FX_ONE));
+    chance(Stream::POL_Justice, k.fixed(KnobId::politics_law_harshness, FX_ONE));
+    chance(Stream::POL_Colony, k.fixed(KnobId::politics_colony_founding, FXR(3, 10)));
+    chance(Stream::INJ_Roll, fx_mul(P.injector_rate, P.dynamism));
+    chance(Stream::FIRE_Ignite, k.fixed(KnobId::sim_town_fire_rate, FX_ONE));
+    spread(Stream::FIRE_Spread, P.fire_spread_rate);
+    chance(Stream::FIRE_Rebuild, P.rebuild_rate);
+    chance(Stream::FIRE_Casualty, P.fire_lethality);
+    w.knob_text = k.canonical_text();
+}
+
+namespace {
+constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
+i64 dist2(const Settlement& a, const Settlement& b) {
+    i64 dx = a.x - b.x, dz = a.z - b.z;
+    return dx * dx + dz * dz;
+}
+u32 tier_for_pop(u32 pop) { return pop < 150 ? 0 : pop < 500 ? 1 : pop < 1500 ? 2 : pop < 5000 ? 3 : 4; }
+
+// Mean resources of a site: the cell and 8 points 12 cells out (about 200 m), plus "water near".
+void site_resources(const World& w, i32 x, i32 z, fx out[NUM_RES]) {
+    const Map& m = w.map;
+    i32 cx = x / m.cell_vox, cz = z / m.cell_vox, r = std::max(2, 3072 / m.cell_vox);
+    static const i32 dx[9] = {0, 1, 1, 0, -1, -1, -1, 0, 1}, dz[9] = {0, 0, 1, 1, 1, 0, -1, -1, -1};
+    fxl acc[NUM_RES] = {};
+    for (int k = 0; k < 9; ++k) {
+        fx c[NUM_RES];
+        cell_resources(w, cx + dx[k] * r, cz + dz[k] * r, c);
+        for (int i = 0; i < NUM_RES; ++i) acc[i] += c[i];
+    }
+    for (int i = 0; i < NUM_RES; ++i) out[i] = fx_narrow(acc[i] / 9);
+    if (out[RES_WATER] > 0) out[RES_WATER] = FX_ONE;
+}
+fx site_score(const fx r[NUM_RES]) {
+    fx s = fx_add(r[RES_FERTILITY], fx_mul(F(1, 2), r[RES_PASTURE]));
+    s = fx_add(s, fx_add(fx_mul(F(3, 10), r[RES_FOREST]), fx_mul(F(25, 100), r[RES_STONE])));
+    s = fx_add(s, fx_add(fx_mul(F(6, 10), r[RES_ORE]), fx_mul(F(35, 100), r[RES_WATER])));
+    return s;
+}
+} // namespace
+
+u32 settlement_tier_for_pop(u32 pop) { return tier_for_pop(pop); }
+
+void spawn_caravan(World& w, EntityId sid) {
+    Settlement& s = w.settlement(sid);
+    Party p;
+    p.id = make_id(T_PARTY, w.parties.size() + 1);
+    p.flags = PTF_ALIVE; p.created = w.tick; p.kind = PK_CARAVAN; p.owner = s.owner; p.home = sid;
+    p.x = s.x; p.z = s.z; p.order = PO_IDLE; p.speed = 400; p.morale = FX_ONE; p.supplies = FX_ONE;
+    p.troops = 6 * (1 + s.tier);
+    p.depart = w.tick; p.arrive = w.tick + (Tick)(1 + s.caravans * 3) * TICKS_PER_DAY;   // staggered first trip
+    s.caravans++;
+    w.parties.push_back(p);
+    EntityId pid = w.parties.back().id;
+    // The master: a merchant notable of the town, else a commoner raised to it (§11.2 party leader).
+    EntityId lead = 0;
+    w.each_person([&](const Person& q) {
+        if (lead || !(q.flags & PF_ALIVE) || q.residence != sid || q.role != ROLE_MERCHANT) return;
+        bool busy = false;
+        for (auto& o : w.parties) if (o.kind == PK_CARAVAN && (o.flags & PTF_ALIVE) && o.leader == q.id) busy = true;
+        if (!busy) lead = q.id;
+    });
+    if (!lead) lead = w.promote_from(sid, ROLE_MERCHANT, w.settlement(sid).owner, 0);
+    w.party(pid).leader = lead;
+}
+
+void generate_world(World& w) {
+    const Params& P = w.P;
+    const i32 edge = P.world_edge_vox;
+    w.tick = 0;
+    w.notable_slots.assign(144, {});
+
+    // 0. Map terrain (height, moisture, biome classes).
+    generate_map_terrain(w);
+
+    // 1. Cultures: trait means and a centre each.
+    std::vector<std::pair<i32, i32>> ccentre;
+    for (i32 c = 0; c < P.culture_count; ++c) {
+        RngCursor r(w.R, 0, Stream::WG_Cultures, (u64)c);
+        ccentre.push_back({(i32)r.below((u32)edge), (i32)r.below((u32)edge)});
+        for (int t = 0; t < NUM_TRAITS; ++t) w.culture_mean.push_back((i8)fx_round(r.bell(fx_from_int(18))));
+    }
+
+    // 2. Founding sites on resources: dart throwing over land, a site must score well enough
+    //    (fields, pasture, woods, stone, ore, water) and keep its distance; both bars relax over rounds.
+    std::vector<std::vector<fx>> sres;
+    {
+        i64 mind = (i64)edge * 7 / 10 / (i64)isqrt_u64((u64)P.n_settlements);
+        fx thr = F(12, 10);
+        u64 attempt = 0;
+        for (int round = 0; (i32)w.settlements.size() < P.n_settlements; ++round) {
+            for (int tries = 0; tries < 40 * P.n_settlements && (i32)w.settlements.size() < P.n_settlements; ++tries) {
+                RngCursor r(w.R, 0, Stream::WG_SiteFounding, attempt++);
+                Settlement s;
+                s.x = (i32)r.below((u32)edge); s.z = (i32)r.below((u32)edge);
+                if (round < 12 && w.map.biome[(size_t)w.map.cell_of(s.x, s.z)] == BC_WATER) continue;
+                fx res[NUM_RES];
+                site_resources(w, s.x, s.z, res);
+                if (round < 12 && site_score(res) < thr) continue;
+                bool ok = true;
+                for (auto& o : w.settlements) if (dist2(o, s) < mind * mind) { ok = false; break; }
+                if (!ok) continue;
+                s.id = make_id(T_SETTLEMENT, w.settlements.size() + 1);
+                w.settlements.push_back(s);
+                sres.push_back(std::vector<fx>(res, res + NUM_RES));
+            }
+            mind = mind * 8 / 10;
+            thr = fx_mul(thr, F(85, 100));
+        }
+    }
+    const u32 N = (u32)w.settlements.size();
+
+    // 3. Yields, culture, tier and population per site; households by trade.
+    std::vector<fxl> tier_w;
+    if (P.size_distribution == "many_small") tier_w = {fxl_from_int(55), fxl_from_int(33), fxl_from_int(10), fxl_from_int(2)};
+    else if (P.size_distribution == "few_large") tier_w = {fxl_from_int(25), fxl_from_int(30), fxl_from_int(30), fxl_from_int(15)};
+    else tier_w = {fxl_from_int(40), fxl_from_int(36), fxl_from_int(18), fxl_from_int(6)};
+    static const u32 pop_lo[4] = {60, 160, 520, 1600}, pop_hi[4] = {140, 480, 1400, 4200};
+    u32 max_tier = (u32)fx_floor(P.max_tier);
+    for (u32 i = 0; i < N; ++i) {
+        Settlement& s = w.settlements[i];
+        const fx* res = sres[i].data();
+        RngCursor r(w.R, s.id, Stream::WG_SiteFounding, 0);
+        s.name_seed = r.next_u32();
+        s.yield[GOOD_STAPLE] = fx_add(F(4, 10), fx_mul(F(9, 10), res[RES_FERTILITY]));
+        s.yield[GOOD_FARE] = fx_add(fx_add(F(3, 10), fx_mul(F(8, 10), res[RES_PASTURE])), fx_mul(F(4, 10), res[RES_WATER]));
+        s.yield[GOOD_FUEL] = fx_add(F(3, 10), fx_mul(F(9, 10), res[RES_FOREST]));
+        s.yield[GOOD_BUILD] = fx_add(F(3, 10), fx_mul(F(9, 10), res[RES_STONE]));
+        s.yield[GOOD_METAL] = fx_add(F(15, 100), fx_mul(F(15, 10), res[RES_ORE]));
+        s.yield[GOOD_TOOL] = FX_ONE;
+        s.yield[GOOD_CLOTH] = fx_add(F(6, 10), fx_mul(F(5, 10), res[RES_PASTURE]));
+        s.yield[GOOD_LUXURY] = FX_ONE;
+        // Founding reason: the strongest local draw.
+        static const TagId reason_of[NUM_RES] = {FR_FIELDS, FR_PASTURE, FR_WOODS, FR_QUARRY, FR_MINE, FR_HARBOUR};
+        fx bestr = -1; s.founding_reason = FR_FIELDS;
+        for (int k = 0; k < NUM_RES; ++k) {
+            fx v = k == RES_ORE ? fx_mul(res[k], fx_from_int(2)) : res[k];
+            if (v > bestr) { bestr = v; s.founding_reason = reason_of[k]; }
+        }
+        i64 best = -1;
+        for (i32 c = 0; c < P.culture_count; ++c) {
+            i64 dx = s.x - ccentre[(size_t)c].first, dz = s.z - ccentre[(size_t)c].second, d = dx * dx + dz * dz;
+            if (best < 0 || d < best) { best = d; s.culture = (CultureId)c; }
+        }
+        u32 tier = r.pick_weighted(tier_w.data(), 4);
+        if (tier > max_tier) tier = max_tier;
+        s.tier = (u8)tier;
+        u32 pop = (u32)r.range((i32)pop_lo[tier], (i32)pop_hi[tier]);
+        // Households of 2-7 members: a head, maybe a spouse, children; trades by local yields.
+        fxl gw[NUM_GOODS] = {fxl_mul(fxl_from_int(52), s.yield[GOOD_STAPLE]), fxl_mul(fxl_from_int(14), s.yield[GOOD_FARE]),
+                             fxl_mul(fxl_from_int(6), s.yield[GOOD_FUEL]), fxl_mul(fxl_from_int(5), s.yield[GOOD_BUILD]),
+                             fxl_mul(fxl_from_int(7), s.yield[GOOD_METAL]), fxl_from_int(4), fxl_mul(fxl_from_int(4), s.yield[GOOD_CLOTH]),
+                             fxl_from_int(1 + (i32)tier)};
+        u32 made = 0;
+        while (made < pop) {
+            RngCursor hr(w.R, s.id, Stream::WG_SiteFounding, (u64)s.next_household_slot);
+            u8 good = (u8)hr.pick_weighted(gw, NUM_GOODS);
+            TagId role = role_of_good(good);
+            if (good == GOOD_FARE && s.founding_reason == FR_HARBOUR) role = ROLE_FISHER;
+            EntityId hid = w.spawn_household(s.id, role, good);
+            Household& h = w.household(hid);
+            i32 head_age = hr.range(18, 55);
+            u32 size = (u32)hr.range(2, 7);
+            for (u32 m = 0; m < size; ++m) {
+                i32 age = m == 0 ? head_age : m == 1 ? head_age - hr.range(-5, 5) : hr.range(0, head_age - 17 > 0 ? head_age - 17 : 0);
+                if (age < 0) age = 0;
+                Member mem{};
+                mem.birth_tick = -(Tick)age * TICKS_PER_YEAR - (Tick)hr.below((u32)TICKS_PER_YEAR);
+                mem.sex = (u8)(m == 0 ? hr.below(2) : m == 1 ? 1 - h.members[0].sex : hr.below(2));
+                mem.role = h.role;
+                h.members.push_back(mem);
+            }
+            h.food = fx_from_int(30);
+            made += size;
+        }
+        w.rebuild_settlement_cache(s);
+        for (int g = 0; g < NUM_GOODS; ++g) s.land[g] = s.workers[g] * 13 / 10 + (g >= GOOD_TOOL && g != GOOD_CLOTH ? 4 : 8);
+        fxl pl = fxl_from_int(s.population);
+        static const i32 days[NUM_GOODS] = {90, 30, 6, 5, 1, 1, 1, 0};
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            s.stock[g] = fxl_mul(fxl_mul(pl, fxl_from_int(days[g])), P.starting_wealth);
+            s.price[g] = kGoodBase[g]; s.price_smoothed[g] = kGoodBase[g];
+        }
+        s.stock[GOOD_TOOL] = fxl_mul(pl, F(1, 2)); s.stock[GOOD_LUXURY] = fxl_mul(pl, F(5, 100));
+        s.food_security = FX_ONE; s.prosperity = FXR(6, 10); s.safety = FXR(7, 10); s.unrest = FXR(1, 10);
+        s.garrison = (u16)(s.population * 3 / 100);
+        s.walls = (u8)(s.tier >= 2 ? 1 : 0);
+        s.founded = -(Tick)(50 + (s.name_seed % 300)) * TICKS_PER_YEAR;
+    }
+
+    // 4. Routes: 3 nearest neighbours (symmetric), then join components by their closest pair.
+    w.routes.assign(N, {});
+    for (u32 i = 0; i < N; ++i) {
+        std::vector<std::pair<i64, u32>> d;
+        for (u32 j = 0; j < N; ++j) if (j != i) d.push_back({dist2(w.settlements[i], w.settlements[j]), j});
+        std::sort(d.begin(), d.end());
+        for (u32 k = 0; k < 3 && k < d.size(); ++k) { w.routes[i].push_back(d[k].second); w.routes[d[k].second].push_back(i); }
+    }
+    for (;;) {
+        std::vector<i32> comp(N, -1); i32 nc = 0;
+        for (u32 i = 0; i < N; ++i) {
+            if (comp[i] >= 0) continue;
+            std::vector<u32> st{i}; comp[i] = nc;
+            while (!st.empty()) { u32 a = st.back(); st.pop_back(); for (u32 b : w.routes[a]) if (comp[b] < 0) { comp[b] = nc; st.push_back(b); } }
+            ++nc;
+        }
+        if (nc <= 1) break;
+        i64 best = -1; u32 ba = 0, bb = 0;
+        for (u32 i = 0; i < N; ++i) for (u32 j = 0; j < N; ++j)
+            if (comp[i] == 0 && comp[j] != 0) { i64 d = dist2(w.settlements[i], w.settlements[j]); if (best < 0 || d < best) { best = d; ba = i; bb = j; } }
+        w.routes[ba].push_back(bb); w.routes[bb].push_back(ba);
+    }
+    for (auto& r : w.routes) { std::sort(r.begin(), r.end()); r.erase(std::unique(r.begin(), r.end()), r.end()); }
+    // Crossroads: a site with many roads and no strong resource is a market town.
+    for (u32 i = 0; i < N; ++i) if (w.routes[i].size() >= 6 && w.settlements[i].founding_reason == FR_FIELDS) w.settlements[i].founding_reason = FR_CROSSROADS;
+
+    // 5. Provinces: farthest-point seeds over settlements, nearest-seed assignment; then the Map
+    //    cells (BFS from the settlements) carry the province ids.
+    u32 NP = (N + 1) / 3; if (NP < 1) NP = 1;
+    std::vector<u32> seeds;
+    { RngCursor r(w.R, 0, Stream::WG_Provinces, 0); seeds.push_back(r.below(N)); }
+    while (seeds.size() < NP) {
+        i64 bestd = -1; u32 bi = 0;
+        for (u32 i = 0; i < N; ++i) {
+            i64 dmin = -1;
+            for (u32 s : seeds) { i64 d = dist2(w.settlements[i], w.settlements[s]); if (dmin < 0 || d < dmin) dmin = d; }
+            if (dmin > bestd) { bestd = dmin; bi = i; }
+        }
+        seeds.push_back(bi);
+    }
+    for (u32 p = 0; p < NP; ++p) {
+        Province pv; pv.id = make_id(T_PROVINCE, p + 1);
+        RngCursor r(w.R, pv.id, Stream::WG_Provinces, 0); pv.name_seed = r.next_u32();
+        w.provinces.push_back(pv);
+    }
+    for (u32 i = 0; i < N; ++i) {
+        i64 best = -1; u32 bp = 0;
+        for (u32 p = 0; p < NP; ++p) { i64 d = dist2(w.settlements[i], w.settlements[seeds[p]]); if (best < 0 || d < best) { best = d; bp = p; } }
+        w.settlements[i].province = w.provinces[bp].id;
+        w.provinces[bp].settlements.push_back(w.settlements[i].id);
+    }
+    assign_map_provinces(w);
+    for (auto& pv : w.provinces) {
+        if (pv.settlements.empty()) continue;                    // guarded: capital stays 0
+        EntityId cap = pv.settlements[0];
+        for (EntityId s : pv.settlements) if (w.settlement(s).population > w.settlement(cap).population) cap = s;
+        pv.capital = cap;
+        fxl f = 0, o = 0, t = 0, fi = 0, st = 0;
+        for (EntityId s : pv.settlements) {
+            const Settlement& x = w.settlement(s);
+            f += x.yield[GOOD_STAPLE]; o += x.yield[GOOD_METAL]; t += x.yield[GOOD_FUEL]; fi += x.yield[GOOD_FARE]; st += x.yield[GOOD_BUILD];
+        }
+        fxl n = (fxl)pv.settlements.size();
+        pv.resources[0] = fx_narrow(f / n); pv.resources[1] = fx_narrow(o / n); pv.resources[2] = fx_narrow(fi / n);
+        pv.resources[3] = fx_narrow(t / n); pv.resources[4] = fx_narrow(st / n);
+        pv.danger = FXR(1, 10);
+    }
+    for (u32 i = 0; i < N; ++i)
+        for (u32 j : w.routes[i]) {
+            EntityId a = w.settlements[i].province, b = w.settlements[j].province;
+            if (a != b) w.province(a).neighbours.push_back(b);
+        }
+    for (auto& pv : w.provinces) { std::sort(pv.neighbours.begin(), pv.neighbours.end()); pv.neighbours.erase(std::unique(pv.neighbours.begin(), pv.neighbours.end()), pv.neighbours.end()); }
+    w.province_hops.assign(NP, std::vector<u32>(NP, 0xFFFF));
+    for (u32 p = 0; p < NP; ++p) {
+        std::vector<u32> q{p}; w.province_hops[p][p] = 0;
+        for (size_t qi = 0; qi < q.size(); ++qi)
+            for (EntityId nb : w.provinces[q[qi]].neighbours) {
+                u32 j = (u32)id_index(nb);
+                if (w.province_hops[p][j] == 0xFFFF) { w.province_hops[p][j] = w.province_hops[p][q[qi]] + 1; q.push_back(j); }
+            }
+    }
+
+    // 6. Realms: majors grow from the biggest/farthest provinces up to max_realm_share each,
+    //    minors take what is left; unclaimed land goes to the nearest realm.
+    RngCursor fr(w.R, 0, Stream::WG_Factions, 0);
+    i32 majors = fr.range(P.realm_lo, P.realm_hi), minors = fr.range(P.minor_lo, P.minor_hi);
+    i32 NR = majors + minors;
+    if (NR > (i32)NP) NR = (i32)NP;
+    if (majors > NR) majors = NR;
+    std::vector<i32> owner(NP, -1);
+    std::vector<u32> rseed;
+    u32 biggest = 0;
+    for (u32 i = 0; i < N; ++i) if (w.settlements[i].population > w.settlements[biggest].population) biggest = i;
+    for (i32 r = 0; r < NR; ++r) {
+        u32 pick;
+        if (r == 0) pick = (u32)id_index(w.settlements[biggest].province);
+        else {
+            u32 bestd = 0; pick = 0; bool found = false;
+            for (u32 p = 0; p < NP; ++p) {
+                if (owner[p] >= 0) continue;
+                u32 dmin = 0xFFFF;
+                for (u32 s : rseed) dmin = std::min(dmin, w.province_hops[p][s]);
+                if (!found || dmin > bestd) { bestd = dmin; pick = p; found = true; }
+            }
+        }
+        owner[pick] = r; rseed.push_back(pick);
+    }
+    std::vector<u32> held((size_t)NR, 0);
+    for (i32 r = 0; r < NR; ++r) held[(size_t)r] = (u32)w.provinces[rseed[(size_t)r]].settlements.size();
+    u32 major_target = (u32)fx_floor(fx_mul(fx_from_int(N), P.max_realm_share));
+    for (bool grew = true; grew;) {
+        grew = false;
+        for (i32 r = 0; r < NR; ++r) {
+            if (r < majors && held[(size_t)r] >= major_target) continue;
+            if (r >= majors) {                       // minors wait until majors are done
+                bool majors_done = true;
+                for (i32 m = 0; m < majors; ++m) if (held[(size_t)m] < major_target) majors_done = false;
+                if (!majors_done) continue;
+            }
+            u32 bestp = 0xFFFFFFFF, bestd = 0xFFFF;
+            for (u32 p = 0; p < NP; ++p) {
+                if (owner[p] >= 0) continue;
+                bool adj = false;
+                for (EntityId nb : w.provinces[p].neighbours) if (owner[id_index(nb)] == r) adj = true;
+                if (!adj) continue;
+                u32 d = w.province_hops[rseed[(size_t)r]][p];
+                if (d < bestd) { bestd = d; bestp = p; }
+            }
+            if (bestp != 0xFFFFFFFF) { owner[bestp] = r; held[(size_t)r] += (u32)w.provinces[bestp].settlements.size(); grew = true; }
+        }
+    }
+    for (u32 p = 0; p < NP; ++p) if (owner[p] < 0 && NR > 0) {
+        u32 bestd = 0xFFFF; i32 br = 0;
+        for (i32 r = 0; r < NR; ++r) if (w.province_hops[p][rseed[(size_t)r]] < bestd) { bestd = w.province_hops[p][rseed[(size_t)r]]; br = r; }
+        owner[p] = br;
+    }
+    for (i32 r = 0; r < NR; ++r) {
+        Faction f; f.id = make_id(T_FACTION, (u64)r + 1); f.flags = FF_ALIVE; f.kind = FK_REALM;
+        RngCursor rr(w.R, f.id, Stream::WG_Factions, 0);
+        f.name_seed = rr.next_u32();
+        f.succession_law = (P.succ_primo && (!P.succ_elective || rr.unit() < FXR(7, 10))) ? SUCC_PRIMOGENITURE : SUCC_ELECTIVE;
+        f.legitimacy = r < majors ? FXR(75, 100) : FXR(6, 10);
+        f.cohesion = FXR(85, 100);
+        f.government = (TagId)(r < majors ? 1 : 2);
+        w.factions.push_back(f);
+    }
+    for (u32 p = 0; p < NP && NR > 0; ++p) {
+        EntityId fid = w.factions[(size_t)owner[p]].id;
+        w.provinces[p].owner = fid;
+        for (EntityId s : w.provinces[p].settlements) { w.settlement(s).owner = fid; w.faction(fid).settlements.push_back(s); }
+    }
+    for (auto& f : w.factions) {
+        std::sort(f.settlements.begin(), f.settlements.end());
+        EntityId cap = f.settlements[0];
+        for (EntityId s : f.settlements) if (w.settlement(s).population > w.settlement(cap).population) cap = s;
+        f.capital = cap;
+        f.culture = w.settlement(cap).culture;
+        f.treasury = fxl_mul(fxl_from_int(w.realm_population(f.id) * 2), P.starting_wealth);
+    }
+
+    // 7. Notables: ruler + heir (the ruler's child) per realm, a governor per province, then
+    //    settlement notables. spawn_person links each newcomer to the notables of its town.
+    i32 budget = P.notable_budget;
+    for (size_t r = 0; r < w.factions.size(); ++r) {
+        EntityId fid = w.factions[r].id, cap = w.factions[r].capital;
+        RngCursor ar(w.R, fid, Stream::GEN_Attributes, 1);
+        EntityId ruler = w.spawn_person(cap, fid, ROLE_RULER, 0, -(Tick)ar.range(25, 55) * TICKS_PER_YEAR);
+        w.faction(fid).leader = ruler;
+        EntityId heir = w.spawn_person(cap, fid, ROLE_HEIR, ruler, -(Tick)ar.range(4, 20) * TICKS_PER_YEAR);
+        if (w.age_years(w.person(heir).birth_tick) < 16) w.person(heir).role = ROLE_CHILD;
+        w.faction(fid).heir = heir;
+        w.person(ruler).office = w.settlement(cap).province;
+        budget -= 2;
+    }
+    for (auto& pv : w.provinces) {
+        if (!pv.owner || w.settlement(w.faction(pv.owner).capital).province == pv.id) continue;
+        RngCursor ar(w.R, pv.id, Stream::GEN_Attributes, 1);
+        EntityId g = w.spawn_person(pv.capital, pv.owner, ROLE_NOBLE, 0, -(Tick)ar.range(22, 60) * TICKS_PER_YEAR);
+        w.person(g).office = pv.id;
+        --budget;
+    }
+    static const TagId extra_roles[6] = {ROLE_PRIEST, ROLE_MERCHANT, ROLE_GUARD, ROLE_ARTISAN, ROLE_SCHOLAR, ROLE_NOBLE};
+    for (u32 i = 0; i < N && budget > 0; ++i) {
+        const Settlement& s = w.settlements[i];
+        i32 n = fx_round(fx_mul(fx_from_int(4 + 3 * s.tier), P.notable_density));
+        RngCursor ar(w.R, s.id, Stream::GEN_Attributes, 1);
+        for (i32 k = 0; k < n && budget > 0; ++k, --budget)
+            w.spawn_person(s.id, s.owner, extra_roles[ar.below(6)], 0, -(Tick)ar.range(18, 60) * TICKS_PER_YEAR);
+    }
+
+    // 8. Caravans: one per settlement tier (hamlets have none), at most three.
+    for (u32 i = 0; i < N; ++i) {
+        u32 n = std::min<u32>(3, w.settlements[i].tier);
+        for (u32 k = 0; k < n; ++k) spawn_caravan(w, w.settlements[i].id);
+    }
+    for (auto& f : w.factions)
+        w.emit(EK_FOUNDED, f.capital, {{f.id, AR_AGENT}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, FXR(2, 10));
+}
+} // namespace chr

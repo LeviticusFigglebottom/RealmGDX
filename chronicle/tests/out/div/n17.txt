@@ -1,0 +1,890 @@
+chronicle_cli preset=old_empire seed=17 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=273 households=3310 population=14707 caravans=30 map=250x250
+[y  0 m01] #11     MARRIAGE  Maud of Halunwyn weds Petra of Roseholt at Lorarbrook
+[y  0 m01] #12     MARRIAGE  Frey of Ashaedor weds Dagna of Pellumere at Wilaewyn
+[y  0 m07] #17     WAR       the Empire of Ashuric declares war on the Kingdom of Dunaeric
+[y  0 m07] #21     REBUILT   Ashaewyn rises again from the ashes
+[y  0 m08] #23     CAPTURE   the Empire of Ashuric takes Wilaemund (pop 189) from the Kingdom of Dunaeric
+[y  0 m08] #25     COURT     the Kingdom of Dunaeric moves its court to Ashargard
+[y  0 m08] #26     CAPTURE   the Empire of Ashuric takes Ashargard (pop 74) from the Kingdom of Dunaeric
+[y  0 m08] #27     FALL      the Kingdom of Dunaeric is no more (taken by the Empire of Ashuric)
+[y  0 m12] #28     DROUGHT   the fields of Osilwyn wither
+[y  1 m01] #33     NUDGE     Petra of Roseholt: bold +0
+[y  2 m01] #36     DROUGHT   the fields of Pellorric wither
+[y  5 m09] #68     DROUGHT   the fields of Uliwyn wither
+[y  6 m07] #75     PLAGUE    pestilence in the province of Rosustead
+[y  7 m02] #80     WAR       the Empire of Ashuric declares war on the Kingdom of Ashordor
+[y  7 m03] #82     DROUGHT   the fields of Ashiafell wither
+[y  7 m03] #85     CAPTURE   the Empire of Ashuric takes Ashomar (pop 213) from the Kingdom of Ashordor
+[y  7 m03] #86     CAPTURE   the Empire of Ashuric takes Corarias (pop 109) from the Kingdom of Ashordor
+[y  7 m03] #87     SACK      the Empire of Ashuric puts Corarias to the torch
+[y  7 m03] #88     FIRE      fire breaks out in Corarias
+[y  7 m03] #91     FIRE OUT  the fire in Corarias is out: 22% burned, 5 homes lost
+[y  7 m04] #96     CAPTURE   the Empire of Ashuric takes Wilaewyn (pop 264) from the Kingdom of Ashordor
+[y  7 m04] #98     COURT     the Kingdom of Ashordor moves its court to Gwynedor
+[y  7 m04] #99     CAPTURE   the Empire of Ashuric takes Gwynedor (pop 83) from the Kingdom of Ashordor
+[y  7 m04] #100    FALL      the Kingdom of Ashordor is no more (taken by the Empire of Ashuric)
+[y  7 m04] #101    SACK      the Empire of Ashuric puts Gwynedor to the torch
+[y  7 m04] #102    FIRE      fire breaks out in Gwynedor
+[y  7 m04] #105    FIRE OUT  the fire in Gwynedor is out: 17% burned, 4 homes lost
+[y 10 m10] #164    DROUGHT   the fields of Rosustead wither
+[y 11 m03] #181    FIRE OUT  the fire in Lorarbrook is out: 2% burned, 25 homes lost
+[y 11 m04] #183    REBUILT   Lorarbrook rises again from the ashes
+[y 12 m07] #217    FIRE OUT  the fire in Ularmere is out: 5% burned, 7 homes lost
+[y 12 m12] #231    REBUILT   Ularmere rises again from the ashes
+[y 13 m02] #241    REBUILT   Wilethas rises again from the ashes
+[y 14 m03] #264    DROUGHT   the fields of Moriford wither
+[y 14 m03] #267    REBUILT   Evundor rises again from the ashes
+[y 14 m04] #272    REBUILT   Corarias rises again from the ashes
+[y 14 m05] #276    REBUILT   Quenaemere rises again from the ashes
+[y 14 m10] #290    FIRE OUT  the fire in Evaemar is out: 15% burned, 19 homes lost
+[y 14 m10] #295    REBUILT   Evaemar rises again from the ashes
+[y 14 m12] #302    REBUILT   Quenaemere rises again from the ashes
+[y 16 m01] #325    MARRIAGE  Emeric of Wileven weds Petra of Roseholt at Lorarbrook
+[y 16 m02] #331    REBUILT   Ithodor rises again from the ashes
+[y 17 m07] #357    ORE       a rich lode is struck at Quenaemere
+[y 17 m07] #361    REBUILT   Draimere rises again from the ashes
+[y 20 m01] #420    FIRE OUT  the fire in Wilaewyn is out: 9% burned, 7 homes lost
+[y 20 m07] #436    REBUILT   Toriamund rises again from the ashes
+[y 20 m12] #441    FIRE OUT  the fire in Lorarbrook is out: 4% burned, 48 homes lost
+[y 21 m02] #444    REBUILT   Zaniawick rises again from the ashes
+[y 21 m08] #464    FIRE OUT  the fire in Ashaewyn is out: 1% burned, 7 homes lost
+[y 21 m10] #469    DROUGHT   the fields of Ulorholt wither
+[y 21 m10] #471    REBUILT   Ashaewyn rises again from the ashes
+[y 22 m12] #497    REBUILT   Alilstead rises again from the ashes
+[y 23 m01] #500    REBUILT   Ashargard rises again from the ashes
+[y 23 m10] #529    DEATH     Petra of Roseholt (ruler) dies aged 55 at Lorarbrook
+[y 23 m10] #530    CROWN     Maud of Dunuven succeeds Petra of Roseholt in the Empire of Ashuric
+[y 23 m10] #531    MARRIAGE  Cedric of Wilunfell weds Maud of Dunuven at Lorarbrook
+[y 24 m03] #541    REBUILT   Draimere rises again from the ashes
+[y 24 m05] #544    DROUGHT   the fields of Norowick wither
+[y 24 m12] #557    DROUGHT   the fields of Pellorric wither
+[y 25 m07] #577    REBUILT   Alilstead rises again from the ashes
+[y 25 m12] #595    REBUILT   Evundor rises again from the ashes
+[y 27 m07] #642    REBUILT   Corarias rises again from the ashes
+[y 27 m09] #645    ORE       a rich lode is struck at Duniamar
+[y 28 m04] #667    REBUILT   Draaegard rises again from the ashes
+[y 28 m08] #677    REBUILT   Ithenbrook rises again from the ashes
+[y 28 m11] #680    ORE       a rich lode is struck at Ithenbrook
+[y 29 m01] #693    FIRE OUT  the fire in Ularmere is out: 4% burned, 8 homes lost
+[y 29 m01] #696    REBUILT   Ularmere rises again from the ashes
+[y 29 m03] #699    DROUGHT   the fields of Alenthas wither
+[y 29 m06] #710    FIRE OUT  the fire in Gwynenven is out: 26% burned, 74 homes lost
+[y 29 m11] #720    DROUGHT   the fields of Osaewick wither
+[y 30 m02] #723    PLAGUE    pestilence in the province of Alenthas
+[y 30 m03] #736    FIRE OUT  the fire in Draaegard is out: 5% burned, 9 homes lost
+[y 30 m04] #737    REBUILT   Wilaewyn rises again from the ashes
+[y 30 m04] #738    REBUILT   Draaegard rises again from the ashes
+[y 30 m06] #747    DROUGHT   the fields of Loreford wither
+[y 30 m11] #763    FIRE OUT  the fire in Ashaewyn is out: 8% burned, 42 homes lost
+[y 30 m11] #770    REBUILT   Ashaewyn rises again from the ashes
+[y 30 m12] #773    REBUILT   Varildor rises again from the ashes
+[y 31 m07] #802    DROUGHT   the fields of Ulorholt wither
+[y 32 m03] #815    DROUGHT   the fields of Ulorholt wither
+[y 32 m11] #839    DROUGHT   the fields of Ashiafell wither
+[y 33 m03] #858    DROUGHT   the fields of Uliwyn wither
+[y 33 m12] #884    FIRE OUT  the fire in Halenbrook is out: 3% burned, 17 homes lost
+[y 34 m01] #885    REBUILT   Halenbrook rises again from the ashes
+[y 34 m09] #907    FIRE OUT  the fire in Lorawyn is out: 6% burned, 31 homes lost
+[y 34 m12] #922    MARRIAGE  Katla of Evarholt weds Petra of Toraebrook at Lorarbrook
+[y 35 m02] #940    REBUILT   Toriamund rises again from the ashes
+[y 35 m03] #941    DROUGHT   the fields of Moriford wither
+[y 35 m11] #968    FIRE OUT  the fire in Draaegard is out: 10% burned, 18 homes lost
+[y 35 m11] #973    REBUILT   Draaegard rises again from the ashes
+[y 35 m11] #976    FIRE OUT  the fire in Toraefell is out: 7% burned, 13 homes lost
+[y 35 m12] #977    REBUILT   Toraefell rises again from the ashes
+[y 37 m01] #1016   REBUILT   Gwynedor rises again from the ashes
+[y 37 m10] #1034   FIRE OUT  the fire in Gwynenven is out: 7% burned, 25 homes lost
+[y 37 m11] #1037   DROUGHT   the fields of Pellorric wither
+[y 38 m04] #1058   FAMINE    hunger in Ularmere (after the drought/plague)
+[y 38 m12] #1072   ORE       a rich lode is struck at Halargard
+[y 40 m01] #1107   REBUILT   Draimere rises again from the ashes
+[y 40 m04] #1119   REBUILT   Alamar rises again from the ashes
+[y 42 m01] #1167   REBUILT   Toraefell rises again from the ashes
+[y 42 m03] #1170   DROUGHT   the fields of Uliwyn wither
+[y 43 m07] #1221   FIRE OUT  the fire in Mororbrook is out: 11% burned, 14 homes lost
+[y 43 m08] #1225   REBUILT   Ularmere rises again from the ashes
+[y 43 m10] #1233   REBUILT   Gwynenven rises again from the ashes
+[y 44 m05] #1265   REBUILT   Corarias rises again from the ashes
+[y 45 m06] #1304   REBUILT   Ithenbrook rises again from the ashes
+[y 45 m09] #1320   REBUILT   Toraefell rises again from the ashes
+[y 45 m12] #1330   REBUILT   Lorarbrook rises again from the ashes
+[y 46 m06] #1356   REBUILT   Lorawyn rises again from the ashes
+[y 47 m08] #1398   DROUGHT   the fields of Uliwyn wither
+[y 48 m04] #1425   DROUGHT   the fields of Yrorbrook wither
+[y 49 m02] #1469   REBUILT   Alamar rises again from the ashes
+[y 49 m03] #1474   FIRE OUT  the fire in Ashaewyn is out: 3% burned, 20 homes lost
+[y 49 m03] #1477   REBUILT   Ashaewyn rises again from the ashes
+[y 49 m08] #1490   FIRE OUT  the fire in Lorarbrook is out: 2% burned, 35 homes lost
+[y 49 m09] #1493   PLAGUE    pestilence in the province of Uliwyn
+[y 51 m01] #1557   REBUILT   Wilaewyn rises again from the ashes
+[y 51 m09] #1580   REBUILT   Quenaemere rises again from the ashes
+[y 52 m09] #1612   REBUILT   Ashomar rises again from the ashes
+[y 53 m09] #1649   DROUGHT   the fields of Uliwyn wither
+[y 54 m05] #1678   PLAGUE    pestilence in the province of Ashiafell
+[y 54 m09] #1691   ORE       a rich lode is struck at Ashomar
+[y 55 m03] #1714   PLAGUE    pestilence in the province of Pellorric
+[y 55 m08] #1747   DROUGHT   the fields of Ulorholt wither
+[y 56 m03] #1770   PLOT      the Empire of Ashuric uncovers the conspiracy of Petra of Morarholt
+[y 56 m03] #1771   GALLOWS   Petra of Morarholt is hanged at Lorarbrook by order of Maud of Dunuven
+[y 58 m02] #1839   ORE       a rich lode is struck at Ithenbrook
+[y 58 m04] #1861   MUTINY    Odo of Belofell rises against the Empire of Ashuric: 22 settlements break away as the Free League of Belithas
+[y 58 m04] #1862   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 58 m05] #1867   RAID      a caravan of Ashomar is plundered by the Empire of Ashuric
+[y 58 m05] #1868   RAID      a caravan of Alamere is plundered by the Empire of Ashuric
+[y 58 m05] #1869   RAID      a caravan of Lorawyn is plundered by the Empire of Ashuric
+[y 58 m05] #1870   RAID      a caravan of Evundor is plundered by the Empire of Ashuric
+[y 58 m05] #1871   RAID      a caravan of Gwynedor is plundered by the Empire of Ashuric
+[y 58 m05] #1872   CAPTURE   the Empire of Ashuric takes Zaniawick (pop 117) from the Free League of Belithas
+[y 58 m05] #1873   SACK      the Empire of Ashuric puts Zaniawick to the torch
+[y 58 m05] #1874   FIRE      fire breaks out in Zaniawick
+[y 58 m05] #1877   FIRE OUT  the fire in Zaniawick is out: 22% burned, 9 homes lost
+[y 58 m05] #1878   CAPTURE   the Free League of Belithas takes Ashargard (pop 143) from the Empire of Ashuric
+[y 58 m06] #1881   REBUILT   Zaniawick rises again from the ashes
+[y 58 m06] #1882   CAPTURE   the Empire of Ashuric takes Duniamar (pop 170) from the Free League of Belithas
+[y 58 m06] #1883   CAPTURE   the Free League of Belithas takes Wilaemund (pop 317) from the Empire of Ashuric
+[y 58 m06] #1884   RAID      a caravan of Pelliathas is plundered by the Free League of Belithas
+[y 58 m06] #1887   CAPTURE   the Empire of Ashuric takes Evundor (pop 475) from the Free League of Belithas
+[y 58 m06] #1888   SACK      the Empire of Ashuric puts Evundor to the torch
+[y 58 m06] #1889   FIRE      fire breaks out in Evundor
+[y 58 m06] #1892   FIRE OUT  the fire in Evundor is out: 17% burned, 28 homes lost
+[y 58 m07] #1893   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 374) from the Free League of Belithas
+[y 58 m08] #1901   CAPTURE   the Empire of Ashuric takes Ashomar (pop 323) from the Free League of Belithas
+[y 58 m09] #1904   CAPTURE   the Empire of Ashuric takes Alamere (pop 186) from the Free League of Belithas
+[y 58 m10] #1907   PEACE     the Free League of Belithas and the Empire of Ashuric make peace
+[y 58 m10] #1908   REBUILT   Lorarbrook rises again from the ashes
+[y 58 m12] #1911   REBUILT   Evundor rises again from the ashes
+[y 58 m12] #1917   REBUILT   Evaemar rises again from the ashes
+[y 59 m07] #1934   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 59 m08] #1937   RAID      a caravan of Quenaemere is plundered by the Empire of Ashuric
+[y 59 m08] #1938   RAID      a caravan of Draagard is plundered by the Free League of Belithas
+[y 59 m08] #1939   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 59 m08] #1940   CAPTURE   the Empire of Ashuric takes Quenaemere (pop 416) from the Free League of Belithas
+[y 59 m08] #1941   CAPTURE   the Free League of Belithas takes Alamere (pop 187) from the Empire of Ashuric
+[y 59 m08] #1942   SACK      the Free League of Belithas puts Alamere to the torch
+[y 59 m08] #1943   FIRE      fire breaks out in Alamere
+[y 59 m08] #1946   FIRE OUT  the fire in Alamere is out: 17% burned, 11 homes lost
+[y 59 m08] #1947   REBUILT   Rosumar rises again from the ashes
+[y 59 m09] #1948   REBUILT   Alamere rises again from the ashes
+[y 59 m09] #1949   CAPTURE   the Empire of Ashuric takes Osiawick (pop 123) from the Free League of Belithas
+[y 59 m09] #1950   SACK      the Empire of Ashuric puts Osiawick to the torch
+[y 59 m09] #1951   FIRE      fire breaks out in Osiawick
+[y 59 m09] #1954   FIRE OUT  the fire in Osiawick is out: 19% burned, 10 homes lost
+[y 59 m09] #1955   CAPTURE   the Free League of Belithas takes Ashomar (pop 312) from the Empire of Ashuric
+[y 59 m09] #1956   REBUILT   Osiawick rises again from the ashes
+[y 59 m10] #1957   ORE       a rich lode is struck at Ithodor
+[y 59 m10] #1958   CAPTURE   the Empire of Ashuric takes Draimere (pop 808) from the Free League of Belithas
+[y 59 m10] #1959   CAPTURE   the Free League of Belithas takes Mororbrook (pop 377) from the Empire of Ashuric
+[y 59 m11] #1962   CAPTURE   the Empire of Ashuric takes Toraefell (pop 658) from the Free League of Belithas
+[y 59 m11] #1963   CAPTURE   the Free League of Belithas takes Duniamar (pop 170) from the Empire of Ashuric
+[y 59 m11] #1964   SACK      the Free League of Belithas puts Duniamar to the torch
+[y 59 m11] #1965   FIRE      fire breaks out in Duniamar
+[y 59 m11] #1968   FIRE OUT  the fire in Duniamar is out: 21% burned, 11 homes lost
+[y 59 m12] #1973   CAPTURE   the Empire of Ashuric takes Draaegard (pop 664) from the Free League of Belithas
+[y 59 m12] #1974   CAPTURE   the Free League of Belithas takes Evundor (pop 481) from the Empire of Ashuric
+[y 60 m01] #1975   CAPTURE   the Free League of Belithas takes Draaric (pop 197) from the Empire of Ashuric
+[y 60 m04] #1983   PEACE     the Empire of Ashuric and the Free League of Belithas make peace
+[y 60 m06] #1993   REBUILT   Duniamar rises again from the ashes
+[y 60 m09] #2005   REBUILT   Wilethas rises again from the ashes
+[y 61 m04] #2027   REBUILT   Alamere rises again from the ashes
+[y 61 m06] #2030   DROUGHT   the fields of Osilwyn wither
+[y 61 m09] #2036   DROUGHT   the fields of Osaewick wither
+[y 61 m11] #2046   FAMINE    hunger in Lorarbrook (after the drought/plague)
+[y 62 m03] #2061   REBUILT   Draimere rises again from the ashes
+[y 62 m05] #2070   PLAGUE    pestilence in the province of Norowick
+[y 62 m05] #2076   FIRE OUT  the fire in Draagard is out: 11% burned, 25 homes lost
+[y 62 m06] #2077   DROUGHT   the fields of Ulorholt wither
+[y 62 m06] #2080   DEATH     Maud of Dunuven (ruler) dies aged 75 at Lorarbrook
+[y 62 m06] #2081   CROWN     Petra of Toraebrook succeeds Maud of Dunuven in the Empire of Ashuric
+[y 64 m06] #2131   ORE       a rich lode is struck at Ithodor
+[y 64 m09] #2136   DROUGHT   the fields of Yrorbrook wither
+[y 65 m07] #2171   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 65 m07] #2172   PLAGUE    pestilence in the province of Pellorric
+[y 65 m07] #2173   DEATH     Odo of Belofell (ruler) dies aged 67 at Lorawyn
+[y 65 m07] #2174   CROWN     Odo of Queniaias succeeds Odo of Belofell in the Free League of Belithas
+[y 65 m08] #2183   RAID      a caravan of Alilstead is plundered by the Free League of Belithas
+[y 65 m08] #2184   RAID      a caravan of Draimere is plundered by the Free League of Belithas
+[y 65 m08] #2185   RAID      a caravan of Draaric is plundered by the Empire of Ashuric
+[y 65 m08] #2186   RAID      a caravan of Gwynedor is plundered by the Empire of Ashuric
+[y 65 m08] #2187   RAID      a caravan of Alilstead is plundered by the Free League of Belithas
+[y 65 m08] #2188   RAID      a caravan of Pelliathas is plundered by the Free League of Belithas
+[y 65 m08] #2189   CAPTURE   the Empire of Ashuric takes Draaric (pop 206) from the Free League of Belithas
+[y 65 m08] #2194   CAPTURE   the Free League of Belithas takes Osiawick (pop 129) from the Empire of Ashuric
+[y 65 m09] #2195   CAPTURE   the Empire of Ashuric takes Evundor (pop 472) from the Free League of Belithas
+[y 65 m09] #2196   SACK      the Empire of Ashuric puts Evundor to the torch
+[y 65 m09] #2197   FIRE      fire breaks out in Evundor
+[y 65 m09] #2200   FIRE OUT  the fire in Evundor is out: 19% burned, 30 homes lost
+[y 65 m09] #2201   CAPTURE   the Empire of Ashuric takes Duniamar (pop 167) from the Free League of Belithas
+[y 65 m10] #2202   CAPTURE   the Free League of Belithas takes Draimere (pop 813) from the Empire of Ashuric
+[y 65 m10] #2205   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 368) from the Free League of Belithas
+[y 65 m11] #2208   CAPTURE   the Empire of Ashuric takes Ashomar (pop 333) from the Free League of Belithas
+[y 65 m11] #2209   CAPTURE   the Free League of Belithas takes Toraefell (pop 667) from the Empire of Ashuric
+[y 65 m11] #2210   RAID      a caravan of Pelliathas is plundered by the Free League of Belithas
+[y 65 m12] #2211   CAPTURE   the Empire of Ashuric takes Alamere (pop 193) from the Free League of Belithas
+[y 65 m12] #2215   CAPTURE   the Free League of Belithas takes Draaegard (pop 675) from the Empire of Ashuric
+[y 66 m01] #2218   PEACE     the Free League of Belithas and the Empire of Ashuric make peace
+[y 66 m02] #2223   REBUILT   Evundor rises again from the ashes
+[y 66 m04] #2234   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 66 m05] #2241   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 66 m05] #2242   RAID      a caravan of Draaric is plundered by the Free League of Belithas
+[y 66 m05] #2243   RAID      a caravan of Evundor is plundered by the Free League of Belithas
+[y 66 m05] #2244   RAID      a caravan of Duniamar is plundered by the Free League of Belithas
+[y 66 m05] #2245   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 66 m05] #2252   CAPTURE   the Empire of Ashuric takes Toriamund (pop 211) from the Free League of Belithas
+[y 66 m05] #2253   CAPTURE   the Free League of Belithas takes Alamere (pop 192) from the Empire of Ashuric
+[y 66 m05] #2256   CAPTURE   the Empire of Ashuric takes Alamar (pop 163) from the Free League of Belithas
+[y 66 m06] #2257   CAPTURE   the Free League of Belithas takes Ashomar (pop 333) from the Empire of Ashuric
+[y 66 m07] #2258   CAPTURE   the Free League of Belithas takes Mororbrook (pop 362) from the Empire of Ashuric
+[y 66 m07] #2259   SACK      the Free League of Belithas puts Mororbrook to the torch
+[y 66 m07] #2260   FIRE      fire breaks out in Mororbrook
+[y 66 m07] #2263   FIRE OUT  the fire in Mororbrook is out: 19% burned, 24 homes lost
+[y 66 m08] #2264   DROUGHT   the fields of Morifell wither
+[y 66 m08] #2269   CAPTURE   the Free League of Belithas takes Duniamar (pop 167) from the Empire of Ashuric
+[y 66 m08] #2270   FAMINE    hunger in Halenbrook (after the drought/plague)
+[y 66 m08] #2276   FIRE OUT  the fire in Evundor is out: 18% burned, 28 homes lost
+[y 66 m09] #2279   CAPTURE   the Free League of Belithas takes Evundor (pop 482) from the Empire of Ashuric
+[y 66 m10] #2280   FAMINE    hunger in Draaegard (after the drought/plague)
+[y 66 m10] #2287   CAPTURE   the Empire of Ashuric takes Halenbrook (pop 1424) from the Free League of Belithas
+[y 66 m10] #2288   CAPTURE   the Free League of Belithas takes Draaric (pop 210) from the Empire of Ashuric
+[y 66 m11] #2293   CAPTURE   the Empire of Ashuric takes Draaegard (pop 671) from the Free League of Belithas
+[y 66 m12] #2297   FAMINE    hunger in Toraefell (after the drought/plague)
+[y 66 m12] #2300   CAPTURE   the Empire of Ashuric takes Toraefell (pop 661) from the Free League of Belithas
+[y 67 m02] #2307   PEACE     the Empire of Ashuric and the Free League of Belithas make peace
+[y 67 m04] #2316   REBUILT   Evundor rises again from the ashes
+[y 67 m05] #2320   REBUILT   Alamar rises again from the ashes
+[y 67 m07] #2323   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 67 m08] #2330   ORE       a rich lode is struck at Alamar
+[y 67 m08] #2331   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (124 fall)
+[y 67 m08] #2332   FALLEN    Petra of Toraebrook (ruler) falls leading the host of the Empire of Ashuric
+[y 67 m08] #2333   CROWN     Yvain of Corundor succeeds Petra of Toraebrook in the Empire of Ashuric
+[y 67 m08] #2334   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (83 fall)
+[y 67 m08] #2335   FALLEN    Odo of Queniaias (ruler) falls leading the host of the Free League of Belithas
+[y 67 m08] #2336   CROWN     Petra of Draaebrook succeeds Odo of Queniaias in the Free League of Belithas
+[y 67 m08] #2337   CRISIS    Wynn of Evegard disputes the succession in the Free League of Belithas
+[y 67 m08] #2338   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (58 fall)
+[y 67 m08] #2340   RAID      a caravan of Mororbrook is plundered by the Empire of Ashuric
+[y 67 m08] #2341   RAID      a caravan of Ashomar is plundered by the Empire of Ashuric
+[y 67 m08] #2342   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 67 m08] #2343   CAPTURE   the Empire of Ashuric takes Draaric (pop 208) from the Free League of Belithas
+[y 67 m08] #2344   SACK      the Empire of Ashuric puts Draaric to the torch
+[y 67 m08] #2345   FIRE      fire breaks out in Draaric
+[y 67 m08] #2348   FIRE OUT  the fire in Draaric is out: 16% burned, 11 homes lost
+[y 67 m09] #2352   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (99 fall)
+[y 67 m09] #2353   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (62 fall)
+[y 67 m09] #2354   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (41 fall)
+[y 67 m10] #2362   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (74 fall)
+[y 67 m10] #2363   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (47 fall)
+[y 67 m10] #2365   RAID      a caravan of Wilethas is plundered by the Free League of Belithas
+[y 67 m10] #2366   RAID      a caravan of Gwynaewick is plundered by the Free League of Belithas
+[y 67 m10] #2367   RAID      a caravan of Pelliathas is plundered by the Free League of Belithas
+[y 67 m10] #2368   RAID      a caravan of Alilstead is plundered by the Free League of Belithas
+[y 67 m10] #2369   RAID      a caravan of Halenbrook is plundered by the Free League of Belithas
+[y 67 m11] #2373   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (101 fall)
+[y 67 m11] #2374   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (70 fall)
+[y 67 m11] #2376   RAID      a caravan of Alamere is plundered by the Empire of Ashuric
+[y 67 m11] #2377   RAID      a caravan of Mororbrook is plundered by the Empire of Ashuric
+[y 67 m11] #2378   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 67 m11] #2379   RAID      a caravan of Ashomar is plundered by the Empire of Ashuric
+[y 67 m11] #2380   RAID      a caravan of Evundor is plundered by the Empire of Ashuric
+[y 67 m11] #2381   CAPTURE   the Empire of Ashuric takes Evundor (pop 480) from the Free League of Belithas
+[y 67 m11] #2382   SACK      the Empire of Ashuric puts Evundor to the torch
+[y 67 m11] #2383   FIRE      fire breaks out in Evundor
+[y 67 m11] #2386   FIRE OUT  the fire in Evundor is out: 18% burned, 29 homes lost
+[y 67 m11] #2391   CAPTURE   the Empire of Ashuric takes Duniamar (pop 135) from the Free League of Belithas
+[y 67 m12] #2395   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (95 fall)
+[y 67 m12] #2396   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (60 fall)
+[y 67 m12] #2397   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (40 fall)
+[y 67 m12] #2399   REBUILT   Evundor rises again from the ashes
+[y 67 m12] #2401   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 299) from the Free League of Belithas
+[y 68 m01] #2403   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (69 fall)
+[y 68 m01] #2404   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (44 fall)
+[y 68 m01] #2406   RAID      a caravan of Evundor is plundered by the Free League of Belithas
+[y 68 m01] #2407   RAID      a caravan of Rosumar is plundered by the Free League of Belithas
+[y 68 m01] #2408   RAID      a caravan of Mororbrook is plundered by the Free League of Belithas
+[y 68 m01] #2409   RAID      a caravan of Ashiafell is plundered by the Free League of Belithas
+[y 68 m02] #2411   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (96 fall)
+[y 68 m02] #2412   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (68 fall)
+[y 68 m02] #2414   RAID      a caravan of Ithodor is plundered by the Empire of Ashuric
+[y 68 m02] #2415   RAID      a caravan of Alamere is plundered by the Empire of Ashuric
+[y 68 m02] #2416   RAID      a caravan of Draimere is plundered by the Empire of Ashuric
+[y 68 m02] #2417   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 68 m02] #2422   CAPTURE   the Empire of Ashuric takes Ashomar (pop 388) from the Free League of Belithas
+[y 68 m03] #2424   ORE       a rich lode is struck at Wilaemund
+[y 68 m03] #2426   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (93 fall)
+[y 68 m03] #2427   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (61 fall)
+[y 68 m03] #2428   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (42 fall)
+[y 68 m03] #2430   CAPTURE   the Empire of Ashuric takes Alamere (pop 193) from the Free League of Belithas
+[y 68 m04] #2435   PEACE     the Empire of Ashuric and the Free League of Belithas make peace
+[y 68 m04] #2436   ORE       a rich lode is struck at Ularmere
+[y 68 m06] #2439   PLAGUE    pestilence in the province of Osaewick
+[y 69 m01] #2475   MUTINY    Juta of Moramund rises against the Empire of Ashuric: 10 settlements break away as the Duchy of Pellodor
+[y 69 m01] #2476   WAR       the Empire of Ashuric declares war on the Duchy of Pellodor
+[y 69 m02] #2480   RAID      a caravan of Alilstead is plundered by the Duchy of Pellodor
+[y 69 m02] #2481   RAID      a caravan of Alilstead is plundered by the Duchy of Pellodor
+[y 69 m02] #2486   CAPTURE   the Empire of Ashuric takes Zaniawick (pop 139) from the Duchy of Pellodor
+[y 69 m02] #2487   SACK      the Empire of Ashuric puts Zaniawick to the torch
+[y 69 m02] #2488   FIRE      fire breaks out in Zaniawick
+[y 69 m02] #2491   FIRE OUT  the fire in Zaniawick is out: 20% burned, 9 homes lost
+[y 69 m02] #2492   REBUILT   Zaniawick rises again from the ashes
+[y 69 m03] #2493   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 69 m03] #2494   RAID      a caravan of Lorawyn is plundered by the Empire of Ashuric
+[y 69 m03] #2495   RAID      a caravan of Lorawyn is plundered by the Empire of Ashuric
+[y 69 m03] #2496   RAID      a caravan of Wilaewyn is plundered by the Empire of Ashuric
+[y 69 m03] #2497   CAPTURE   the Empire of Ashuric takes Duniamar (pop 138) from the Duchy of Pellodor
+[y 69 m03] #2505   REBUILT   Lororwyn rises again from the ashes
+[y 69 m03] #2506   CAPTURE   the Duchy of Pellodor takes Alamar (pop 161) from the Empire of Ashuric
+[y 69 m03] #2507   CAPTURE   the Empire of Ashuric takes Evundor (pop 487) from the Duchy of Pellodor
+[y 69 m04] #2509   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (87 fall)
+[y 69 m04] #2510   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (56 fall)
+[y 69 m04] #2511   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (39 fall)
+[y 69 m04] #2517   CAPTURE   the Duchy of Pellodor takes Toriamund (pop 207) from the Empire of Ashuric
+[y 69 m04] #2521   RAID      a caravan of Duniamar is plundered by the Duchy of Pellodor
+[y 69 m05] #2523   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (76 fall)
+[y 69 m05] #2524   FALLEN    Dagna of Ashuholt (noble) falls leading the host of the Free League of Belithas
+[y 69 m05] #2526   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (46 fall)
+[y 69 m05] #2527   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (31 fall)
+[y 69 m05] #2531   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 219) from the Duchy of Pellodor
+[y 69 m05] #2532   DEATH     Juta of Moramund (ruler) dies aged 68 at Halenbrook
+[y 69 m05] #2533   CROWN     Thora of Dunuias succeeds Juta of Moramund in the Duchy of Pellodor
+[y 69 m06] #2535   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (50 fall)
+[y 69 m06] #2536   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (34 fall)
+[y 69 m06] #2540   REBUILT   Ashomar rises again from the ashes
+[y 69 m06] #2541   CAPTURE   the Duchy of Pellodor takes Pelliathas (pop 220) from the Empire of Ashuric
+[y 69 m07] #2543   PEACE     the Free League of Belithas and the Empire of Ashuric make peace
+[y 69 m07] #2544   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (78 fall)
+[y 69 m07] #2545   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (55 fall)
+[y 69 m07] #2547   RAID      a caravan of Toraefell is plundered by the Empire of Ashuric
+[y 69 m07] #2548   RAID      a caravan of Alamar is plundered by the Empire of Ashuric
+[y 69 m07] #2549   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 69 m07] #2550   RAID      a caravan of Toriamund is plundered by the Empire of Ashuric
+[y 69 m07] #2553   CAPTURE   the Empire of Ashuric takes Pelliathas (pop 220) from the Duchy of Pellodor
+[y 69 m08] #2555   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (68 fall)
+[y 69 m08] #2556   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (46 fall)
+[y 69 m08] #2560   CAPTURE   the Empire of Ashuric takes Toriamund (pop 207) from the Duchy of Pellodor
+[y 69 m09] #2562   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (57 fall)
+[y 69 m09] #2563   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (36 fall)
+[y 69 m10] #2568   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 69 m10] #2569   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (52 fall)
+[y 69 m10] #2570   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (33 fall)
+[y 69 m10] #2572   CAPTURE   the Empire of Ashuric takes Alamar (pop 162) from the Duchy of Pellodor
+[y 69 m11] #2581   DROUGHT   the fields of Ulorholt wither
+[y 69 m11] #2582   BATTLE    the Duchy of Pellodor defeats the Empire of Ashuric (37 fall)
+[y 69 m11] #2584   RAID      a caravan of Ashaewyn is plundered by the Free League of Belithas
+[y 69 m11] #2585   RAID      a caravan of Ithenbrook is plundered by the Duchy of Pellodor
+[y 69 m11] #2586   CAPTURE   the Free League of Belithas takes Mororbrook (pop 219) from the Empire of Ashuric
+[y 69 m12] #2591   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (94 fall)
+[y 69 m12] #2592   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (64 fall)
+[y 69 m12] #2594   RAID      a caravan of Draimere is plundered by the Empire of Ashuric
+[y 69 m12] #2595   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 69 m12] #2596   RAID      a caravan of Quenaemere is plundered by the Empire of Ashuric
+[y 69 m12] #2597   RAID      a caravan of Ashomar is plundered by the Empire of Ashuric
+[y 69 m12] #2598   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 69 m12] #2599   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 219) from the Free League of Belithas
+[y 69 m12] #2600   CAPTURE   the Duchy of Pellodor takes Alamar (pop 161) from the Empire of Ashuric
+[y 70 m01] #2603   DROUGHT   the fields of Ashiafell wither
+[y 70 m01] #2604   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (85 fall)
+[y 70 m01] #2605   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (54 fall)
+[y 70 m01] #2606   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (38 fall)
+[y 70 m01] #2610   CAPTURE   the Empire of Ashuric takes Ashomar (pop 406) from the Duchy of Pellodor
+[y 70 m02] #2616   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (66 fall)
+[y 70 m03] #2620   CAPTURE   the Duchy of Pellodor takes Toriamund (pop 243) from the Empire of Ashuric
+[y 70 m03] #2625   CAPTURE   the Free League of Belithas takes Ashomar (pop 406) from the Empire of Ashuric
+[y 70 m03] #2626   BATTLE    the Free League of Belithas defeats the Empire of Ashuric (40 fall)
+[y 70 m04] #2635   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (80 fall)
+[y 70 m04] #2636   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (56 fall)
+[y 70 m04] #2638   CAPTURE   the Empire of Ashuric takes Quenaemere (pop 380) from the Duchy of Pellodor
+[y 70 m05] #2645   CAPTURE   the Empire of Ashuric takes Osiawick (pop 124) from the Free League of Belithas
+[y 70 m05] #2646   CAPTURE   the Empire of Ashuric takes Draimere (pop 822) from the Free League of Belithas
+[y 70 m05] #2647   SACK      the Empire of Ashuric puts Draimere to the torch
+[y 70 m05] #2648   FIRE      fire breaks out in Draimere
+[y 70 m05] #2651   CAPTURE   the Duchy of Pellodor takes Pelliathas (pop 176) from the Empire of Ashuric
+[y 70 m05] #2652   FIRE OUT  the fire in Draimere is out: 18% burned, 47 homes lost
+[y 70 m05] #2653   CAPTURE   the Free League of Belithas takes Mororbrook (pop 194) from the Empire of Ashuric
+[y 70 m05] #2654   SACK      the Free League of Belithas puts Mororbrook to the torch
+[y 70 m05] #2655   FIRE      fire breaks out in Mororbrook
+[y 70 m05] #2658   FIRE OUT  the fire in Mororbrook is out: 22% burned, 14 homes lost
+[y 70 m06] #2663   FIRE OUT  the fire in Quenemere is out: 8% burned, 16 homes lost
+[y 70 m06] #2664   CAPTURE   the Free League of Belithas takes Duniamar (pop 139) from the Empire of Ashuric
+[y 70 m06] #2665   CAPTURE   the Empire of Ashuric takes Toraefell (pop 665) from the Duchy of Pellodor
+[y 70 m07] #2666   PEACE     the Duchy of Pellodor and the Empire of Ashuric make peace
+[y 70 m07] #2667   PEACE     the Empire of Ashuric and the Free League of Belithas make peace
+[y 70 m08] #2668   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 70 m08] #2669   REBUILT   Draaric rises again from the ashes
+[y 70 m09] #2670   PEACE     the Free League of Belithas and the Empire of Ashuric make peace
+[y 71 m03] #2691   REBUILT   Draimere rises again from the ashes
+[y 71 m11] #2716   DROUGHT   the fields of Ulorholt wither
+[y 71 m12] #2724   REBUILT   Draaegard rises again from the ashes
+[y 72 m01] #2727   PLAGUE    pestilence in the province of Yrorbrook
+[y 72 m06] #2736   WAR       the Empire of Ashuric declares war on the Duchy of Pellodor
+[y 72 m07] #2739   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (74 fall)
+[y 72 m07] #2740   FALLEN    Delia of Torunven (noble) falls leading the host of the Duchy of Pellodor
+[y 72 m07] #2743   CAPTURE   the Empire of Ashuric takes Pelliathas (pop 186) from the Duchy of Pellodor
+[y 72 m08] #2745   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (61 fall)
+[y 72 m08] #2747   CAPTURE   the Empire of Ashuric takes Toriamund (pop 249) from the Duchy of Pellodor
+[y 72 m08] #2752   CAPTURE   the Empire of Ashuric takes Alamar (pop 158) from the Duchy of Pellodor
+[y 72 m09] #2754   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (47 fall)
+[y 72 m10] #2761   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (43 fall)
+[y 72 m11] #2769   PEACE     the Duchy of Pellodor and the Empire of Ashuric make peace
+[y 72 m11] #2772   REBUILT   Corarias rises again from the ashes
+[y 73 m01] #2779   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 73 m02] #2786   RAID      a caravan of Pelliathas is plundered by the Free League of Belithas
+[y 73 m02] #2787   RAID      a caravan of Varildor is plundered by the Empire of Ashuric
+[y 73 m02] #2788   RAID      a caravan of Draimere is plundered by the Free League of Belithas
+[y 73 m02] #2789   RAID      a caravan of Ashaewyn is plundered by the Free League of Belithas
+[y 73 m02] #2790   RAID      a caravan of Ashomar is plundered by the Empire of Ashuric
+[y 73 m02] #2791   RAID      a caravan of Draaric is plundered by the Free League of Belithas
+[y 73 m02] #2792   RAID      a caravan of Evundor is plundered by the Free League of Belithas
+[y 73 m02] #2793   RAID      a caravan of Gwynenven is plundered by the Empire of Ashuric
+[y 73 m02] #2794   RAID      a caravan of Toraefell is plundered by the Free League of Belithas
+[y 73 m02] #2795   RAID      a caravan of Evundor is plundered by the Free League of Belithas
+[y 73 m02] #2796   CAPTURE   the Empire of Ashuric takes Duniamar (pop 136) from the Free League of Belithas
+[y 73 m02] #2799   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 144) from the Free League of Belithas
+[y 73 m03] #2800   PEACE     the Free League of Belithas and the Empire of Ashuric make peace
+[y 73 m03] #2801   WAR       the Empire of Ashuric declares war on the Duchy of Pellodor
+[y 73 m03] #2802   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 73 m03] #2803   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 73 m03] #2804   RAID      a caravan of Alamere is plundered by the Empire of Ashuric
+[y 73 m03] #2805   CAPTURE   the Empire of Ashuric takes Alamere (pop 200) from the Duchy of Pellodor
+[y 73 m04] #2807   BATTLE    the Empire of Ashuric defeats the Duchy of Pellodor (55 fall)
+[y 73 m04] #2809   CAPTURE   the Empire of Ashuric takes Draaegard (pop 675) from the Duchy of Pellodor
+[y 73 m08] #2821   FAMINE    hunger in Halenbrook
+[y 73 m09] #2829   FIRE OUT  the fire in Wilaemund is out: 11% burned, 12 homes lost
+[y 73 m11] #2835   CAPTURE   the Empire of Ashuric takes Halenbrook (pop 1195) from the Duchy of Pellodor
+[y 73 m11] #2837   FALL      the Duchy of Pellodor is no more (taken by the Empire of Ashuric)
+[y 74 m01] #2844   WAR       the Empire of Ashuric declares war on the Free League of Belithas
+[y 74 m02] #2849   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (104 fall)
+[y 74 m02] #2850   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (73 fall)
+[y 74 m02] #2852   RAID      a caravan of Ashargard is plundered by the Empire of Ashuric
+[y 74 m02] #2857   CAPTURE   the Empire of Ashuric takes Ashomar (pop 397) from the Free League of Belithas
+[y 74 m03] #2860   RAID      a caravan of Draaegard is plundered by the Free League of Belithas
+[y 74 m03] #2861   CAPTURE   the Empire of Ashuric takes Corarias (pop 305) from the Free League of Belithas
+[y 74 m04] #2868   CAPTURE   the Empire of Ashuric takes Wilaewyn (pop 414) from the Free League of Belithas
+[y 74 m04] #2869   CAPTURE   the Free League of Belithas takes Alamere (pop 199) from the Empire of Ashuric
+[y 74 m04] #2870   CAPTURE   the Empire of Ashuric takes Gwynedor (pop 190) from the Free League of Belithas
+[y 74 m04] #2871   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (68 fall)
+[y 74 m04] #2872   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (44 fall)
+[y 74 m05] #2875   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (58 fall)
+[y 74 m05] #2876   BATTLE    the Empire of Ashuric defeats the Free League of Belithas (38 fall)
+[y 74 m05] #2881   FIRE OUT  the fire in Draimere is out: 11% burned, 29 homes lost
+[y 74 m05] #2886   REBUILT   Draimere rises again from the ashes
+[y 74 m06] #2888   FAMINE    hunger in Draagard
+[y 74 m06] #2889   PEACE     the Empire of Ashuric and the Free League of Belithas make peace
+[y 74 m06] #2892   MUTINY    Dagna of Alenstead rises against the Empire of Ashuric: 17 settlements break away as the Duchy of Pellarias
+[y 74 m06] #2893   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 74 m07] #2898   RAID      a caravan of Wilaewyn is plundered by the Empire of Ashuric
+[y 74 m07] #2899   RAID      a caravan of Toriamund is plundered by the Duchy of Pellarias
+[y 74 m07] #2900   RAID      a caravan of Alamar is plundered by the Duchy of Pellarias
+[y 74 m07] #2901   RAID      a caravan of Alilstead is plundered by the Duchy of Pellarias
+[y 74 m07] #2904   CAPTURE   the Empire of Ashuric takes Zaniawick (pop 144) from the Duchy of Pellarias
+[y 74 m07] #2905   CAPTURE   the Duchy of Pellarias takes Alamar (pop 159) from the Empire of Ashuric
+[y 74 m07] #2908   SACK      the Duchy of Pellarias puts Alamar to the torch
+[y 74 m07] #2909   FIRE      fire breaks out in Alamar
+[y 74 m07] #2912   FIRE OUT  the fire in Alamar is out: 27% burned, 14 homes lost
+[y 74 m08] #2913   CAPTURE   the Empire of Ashuric takes Duniamar (pop 134) from the Duchy of Pellarias
+[y 74 m09] #2921   PEACE     the Empire of Ashuric and the Duchy of Pellarias make peace
+[y 74 m09] #2922   REBUILT   Draimere rises again from the ashes
+[y 74 m09] #2923   REBUILT   Alamar rises again from the ashes
+[y 75 m04] #2949   DROUGHT   the fields of Osaewick wither
+[y 75 m06] #2953   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 75 m06] #2954   FAMINE    hunger in Lorarbrook (after the drought/plague)
+[y 75 m07] #2962   RAID      a caravan of Toriamund is plundered by the Duchy of Pellarias
+[y 75 m07] #2963   RAID      a caravan of Duniamar is plundered by the Duchy of Pellarias
+[y 75 m07] #2964   RAID      a caravan of Evundor is plundered by the Empire of Ashuric
+[y 75 m07] #2970   CAPTURE   the Empire of Ashuric takes Halargard (pop 355) from the Duchy of Pellarias
+[y 75 m08] #2974   CAPTURE   the Empire of Ashuric takes Ithenbrook (pop 181) from the Duchy of Pellarias
+[y 75 m08] #2975   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (96 fall)
+[y 75 m08] #2976   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (63 fall)
+[y 75 m08] #2977   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (42 fall)
+[y 75 m09] #2981   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (79 fall)
+[y 75 m09] #2982   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (50 fall)
+[y 75 m09] #2983   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (32 fall)
+[y 75 m09] #2985   CAPTURE   the Empire of Ashuric takes Pelliathas (pop 191) from the Duchy of Pellarias
+[y 75 m09] #2986   FAMINE    hunger in Lororwyn
+[y 75 m10] #2988   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (53 fall)
+[y 75 m10] #2989   RAID      a caravan of Corarias is plundered by the Empire of Ashuric
+[y 75 m10] #2990   RAID      a caravan of Halargard is plundered by the Duchy of Pellarias
+[y 75 m10] #2991   RAID      a caravan of Alilstead is plundered by the Duchy of Pellarias
+[y 75 m10] #2992   RAID      a caravan of Wilethas is plundered by the Duchy of Pellarias
+[y 75 m10] #2993   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 75 m10] #2994   CAPTURE   the Empire of Ashuric takes Evundor (pop 637) from the Duchy of Pellarias
+[y 75 m12] #3000   CAPTURE   the Duchy of Pellarias takes Alilstead (pop 1430) from the Empire of Ashuric
+[y 76 m01] #3012   FAMINE    hunger in Draagard
+[y 76 m01] #3013   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 67) from the Duchy of Pellarias
+[y 76 m03] #3020   FAMINE    hunger in Evaemar
+[y 76 m04] #3031   MARRIAGE  Petra of Draaebrook weds Yvain of Corundor at Lorawyn
+[y 76 m04] #3032   PACT      the Free League of Belithas and the Empire of Ashuric are bound by marriage
+[y 76 m06] #3035   PEACE     the Empire of Ashuric and the Duchy of Pellarias make peace
+[y 76 m06] #3041   REBUILT   Toraefell rises again from the ashes
+[y 76 m07] #3052   FIRE OUT  the fire in Ashomar is out: 13% burned, 18 homes lost
+[y 76 m08] #3058   REBUILT   Alamere rises again from the ashes
+[y 76 m08] #3061   FAMINE    hunger in Osunstead
+[y 76 m10] #3066   WAR       the Free League of Belithas declares war on the Duchy of Pellarias
+[y 76 m11] #3070   RAID      a caravan of Quenaemere is plundered by the Free League of Belithas
+[y 76 m11] #3071   RAID      a caravan of Lorawyn is plundered by the Duchy of Pellarias
+[y 76 m11] #3072   RAID      a caravan of Gwynenven is plundered by the Duchy of Pellarias
+[y 76 m11] #3073   CAPTURE   the Free League of Belithas takes Ashomar (pop 396) from the Duchy of Pellarias
+[y 76 m11] #3074   CAPTURE   the Duchy of Pellarias takes Varildor (pop 167) from the Free League of Belithas
+[y 76 m11] #3075   SACK      the Duchy of Pellarias puts Varildor to the torch
+[y 76 m11] #3076   FIRE      fire breaks out in Varildor
+[y 76 m11] #3079   FIRE OUT  the fire in Varildor is out: 19% burned, 11 homes lost
+[y 76 m12] #3081   REBUILT   Varildor rises again from the ashes
+[y 77 m01] #3082   CAPTURE   the Free League of Belithas takes Corarias (pop 298) from the Duchy of Pellarias
+[y 77 m01] #3085   FIRE OUT  the fire in Draimere is out: 5% burned, 15 homes lost
+[y 77 m01] #3086   REBUILT   Draimere rises again from the ashes
+[y 77 m01] #3090   CAPTURE   the Duchy of Pellarias takes Ularmere (pop 741) from the Free League of Belithas
+[y 77 m02] #3091   PEACE     the Free League of Belithas and the Duchy of Pellarias make peace
+[y 77 m02] #3092   REBUILT   Wilaemund rises again from the ashes
+[y 77 m02] #3093   REBUILT   Ashomar rises again from the ashes
+[y 77 m03] #3094   WAR       the Duchy of Pellarias declares war on the Free League of Belithas
+[y 77 m04] #3100   BATTLE    the Duchy of Pellarias defeats the Free League of Belithas (61 fall)
+[y 77 m04] #3101   BATTLE    the Duchy of Pellarias defeats the Free League of Belithas (39 fall)
+[y 77 m04] #3103   RAID      a caravan of Ashomar is plundered by the Duchy of Pellarias
+[y 77 m05] #3105   BATTLE    the Duchy of Pellarias defeats the Free League of Belithas (55 fall)
+[y 77 m05] #3106   BATTLE    the Duchy of Pellarias defeats the Free League of Belithas (34 fall)
+[y 77 m05] #3110   CAPTURE   the Duchy of Pellarias takes Wilaemund (pop 311) from the Free League of Belithas
+[y 77 m06] #3111   PEACE     the Duchy of Pellarias and the Free League of Belithas make peace
+[y 77 m09] #3115   WAR       the Duchy of Pellarias declares war on the Empire of Ashuric
+[y 77 m10] #3124   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (106 fall)
+[y 77 m10] #3125   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (69 fall)
+[y 77 m10] #3126   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (47 fall)
+[y 77 m10] #3128   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 77 m10] #3129   RAID      a caravan of Draimere is plundered by the Empire of Ashuric
+[y 77 m10] #3130   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 77 m10] #3131   RAID      a caravan of Varildor is plundered by the Empire of Ashuric
+[y 77 m10] #3132   RAID      a caravan of Toraefell is plundered by the Empire of Ashuric
+[y 77 m10] #3133   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 77 m11] #3139   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (91 fall)
+[y 77 m11] #3140   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (57 fall)
+[y 77 m11] #3141   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (37 fall)
+[y 77 m12] #3144   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (66 fall)
+[y 77 m12] #3145   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (42 fall)
+[y 77 m12] #3147   CAPTURE   the Duchy of Pellarias takes Toriamund (pop 247) from the Empire of Ashuric
+[y 77 m12] #3150   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 77 m12] #3151   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 77 m12] #3152   RAID      a caravan of Halargard is plundered by the Duchy of Pellarias
+[y 77 m12] #3153   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 77 m12] #3154   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 78 m01] #3160   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (81 fall)
+[y 78 m01] #3161   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (55 fall)
+[y 78 m01] #3163   RAID      a caravan of Toraefell is plundered by the Empire of Ashuric
+[y 78 m01] #3164   RAID      a caravan of Varildor is plundered by the Empire of Ashuric
+[y 78 m01] #3165   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 78 m01] #3166   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 78 m01] #3167   RAID      a caravan of Toriamund is plundered by the Empire of Ashuric
+[y 78 m02] #3173   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (98 fall)
+[y 78 m02] #3174   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (61 fall)
+[y 78 m02] #3175   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (41 fall)
+[y 78 m02] #3179   MARRIAGE  Emeric of Ashunbrook weds Hamon of Ulibrook at Lorarbrook
+[y 78 m03] #3183   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (73 fall)
+[y 78 m03] #3184   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (47 fall)
+[y 78 m03] #3186   RAID      a caravan of Pelliathas is plundered by the Duchy of Pellarias
+[y 78 m03] #3187   RAID      a caravan of Osunstead is plundered by the Duchy of Pellarias
+[y 78 m03] #3188   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 78 m03] #3189   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 78 m03] #3190   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 78 m03] #3191   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 78 m04] #3193   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (88 fall)
+[y 78 m04] #3194   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (58 fall)
+[y 78 m04] #3196   RAID      a caravan of Alamar is plundered by the Empire of Ashuric
+[y 78 m04] #3197   RAID      a caravan of Toraefell is plundered by the Empire of Ashuric
+[y 78 m04] #3201   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 78 m04] #3202   REBUILT   Alamere rises again from the ashes
+[y 78 m04] #3203   RAID      a caravan of Quenaemere is plundered by the Empire of Ashuric
+[y 78 m05] #3211   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (97 fall)
+[y 78 m05] #3212   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (61 fall)
+[y 78 m05] #3213   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (41 fall)
+[y 78 m06] #3223   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (71 fall)
+[y 78 m06] #3224   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (47 fall)
+[y 78 m06] #3226   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 78 m06] #3227   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 78 m06] #3228   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 78 m06] #3229   RAID      a caravan of Duniamar is plundered by the Duchy of Pellarias
+[y 78 m06] #3230   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 78 m06] #3231   REBUILT   Ularmere rises again from the ashes
+[y 78 m07] #3233   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (88 fall)
+[y 78 m07] #3234   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (58 fall)
+[y 78 m07] #3236   RAID      a caravan of Alamar is plundered by the Empire of Ashuric
+[y 78 m07] #3237   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 78 m08] #3239   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (97 fall)
+[y 78 m08] #3240   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (61 fall)
+[y 78 m08] #3241   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (41 fall)
+[y 78 m08] #3242   FALLEN    Yvain of Bramenthas (noble) falls leading the host of the Duchy of Pellarias
+[y 78 m09] #3249   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (71 fall)
+[y 78 m09] #3250   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (47 fall)
+[y 78 m09] #3252   RAID      a caravan of Ithenbrook is plundered by the Duchy of Pellarias
+[y 78 m09] #3253   RAID      a caravan of Wilethas is plundered by the Duchy of Pellarias
+[y 78 m09] #3254   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 78 m09] #3255   RAID      a caravan of Pelliathas is plundered by the Duchy of Pellarias
+[y 78 m09] #3256   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 78 m09] #3257   RAID      a caravan of Osunstead is plundered by the Duchy of Pellarias
+[y 78 m10] #3265   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (88 fall)
+[y 78 m10] #3266   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (58 fall)
+[y 78 m10] #3268   RAID      a caravan of Quenaemere is plundered by the Empire of Ashuric
+[y 78 m10] #3269   RAID      a caravan of Draimere is plundered by the Empire of Ashuric
+[y 78 m10] #3270   RAID      a caravan of Toriamund is plundered by the Empire of Ashuric
+[y 78 m11] #3276   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (97 fall)
+[y 78 m11] #3277   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (61 fall)
+[y 78 m11] #3278   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (39 fall)
+[y 78 m12] #3283   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (71 fall)
+[y 78 m12] #3284   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (47 fall)
+[y 78 m12] #3286   RAID      a caravan of Evaemar is plundered by the Duchy of Pellarias
+[y 78 m12] #3287   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 78 m12] #3288   RAID      a caravan of Wilethas is plundered by the Duchy of Pellarias
+[y 78 m12] #3289   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 78 m12] #3293   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 78 m12] #3294   RAID      a caravan of Osunstead is plundered by the Duchy of Pellarias
+[y 78 m12] #3295   RAID      a caravan of Draaric is plundered by the Duchy of Pellarias
+[y 79 m01] #3297   PEACE     the Duchy of Pellarias and the Empire of Ashuric make peace
+[y 79 m04] #3310   MUTINY    Odo of Elarven rises against the Empire of Ashuric: 9 settlements break away as the Duchy of Pelliathas
+[y 79 m04] #3311   RECOGNISE the Empire of Ashuric accepts the independence of the Duchy of Pelliathas
+[y 79 m05] #3317   REBUILT   Alilstead rises again from the ashes
+[y 80 m09] #3344   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 80 m10] #3349   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (108 fall)
+[y 80 m10] #3350   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (66 fall)
+[y 80 m10] #3351   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (43 fall)
+[y 80 m10] #3355   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 80 m10] #3356   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 80 m10] #3357   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 80 m10] #3358   RAID      a caravan of Ashiafell is plundered by the Duchy of Pellarias
+[y 80 m11] #3363   PEACE     the Duchy of Pellarias and the Empire of Ashuric make peace
+[y 82 m04] #3428   WAR       the Empire of Ashuric declares war on the Duchy of Pelliathas
+[y 82 m05] #3429   PEACE     the Empire of Ashuric and the Duchy of Pelliathas make peace
+[y 82 m07] #3434   WAR       the Empire of Ashuric declares war on the Duchy of Pelliathas
+[y 82 m08] #3446   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (61 fall)
+[y 82 m08] #3447   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (42 fall)
+[y 82 m08] #3449   RAID      a caravan of Mororbrook is plundered by the Empire of Ashuric
+[y 82 m08] #3450   RAID      a caravan of Wilethas is plundered by the Empire of Ashuric
+[y 82 m09] #3453   PEACE     the Duchy of Pelliathas and the Empire of Ashuric make peace
+[y 83 m03] #3463   DEATH     Dagna of Alenstead (ruler) dies aged 76 at Halenbrook
+[y 83 m03] #3464   CROWN     Njal of Fenarven succeeds Dagna of Alenstead in the Duchy of Pellarias
+[y 83 m05] #3480   REBUILT   Evaemar rises again from the ashes
+[y 83 m06] #3481   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 83 m07] #3488   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (100 fall)
+[y 83 m07] #3489   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (64 fall)
+[y 83 m07] #3490   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (42 fall)
+[y 83 m07] #3492   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 83 m07] #3493   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 83 m07] #3494   RAID      a caravan of Alilstead is plundered by the Empire of Ashuric
+[y 83 m07] #3495   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 83 m07] #3498   CAPTURE   the Empire of Ashuric takes Alilstead (pop 1447) from the Duchy of Pellarias
+[y 83 m08] #3500   ORE       a rich lode is struck at Ithodor
+[y 83 m08] #3501   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (66 fall)
+[y 83 m08] #3502   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (42 fall)
+[y 83 m08] #3504   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 83 m08] #3505   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 83 m08] #3506   RAID      a caravan of Osunstead is plundered by the Duchy of Pellarias
+[y 83 m08] #3507   RAID      a caravan of Draaric is plundered by the Duchy of Pellarias
+[y 83 m09] #3509   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (75 fall)
+[y 83 m09] #3510   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (50 fall)
+[y 83 m09] #3514   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 83 m09] #3515   RAID      a caravan of Ularmere is plundered by the Empire of Ashuric
+[y 83 m09] #3516   RAID      a caravan of Draimere is plundered by the Empire of Ashuric
+[y 83 m09] #3517   RAID      a caravan of Draaegard is plundered by the Empire of Ashuric
+[y 83 m09] #3518   RAID      a caravan of Wilaemund is plundered by the Empire of Ashuric
+[y 83 m09] #3521   CAPTURE   the Empire of Ashuric takes Quenaemere (pop 393) from the Duchy of Pellarias
+[y 83 m10] #3523   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (75 fall)
+[y 83 m10] #3524   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (48 fall)
+[y 83 m11] #3531   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (69 fall)
+[y 83 m11] #3532   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (43 fall)
+[y 83 m11] #3534   CAPTURE   the Empire of Ashuric takes Osiawick (pop 112) from the Duchy of Pellarias
+[y 83 m12] #3538   PEACE     the Empire of Ashuric and the Duchy of Pellarias make peace
+[y 84 m05] #3552   WAR       the Duchy of Pelliathas declares war on the Empire of Ashuric
+[y 84 m06] #3559   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (67 fall)
+[y 84 m06] #3560   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (46 fall)
+[y 84 m06] #3562   RAID      a caravan of Wilethas is plundered by the Empire of Ashuric
+[y 84 m06] #3563   CAPTURE   the Empire of Ashuric takes Wilethas (pop 720) from the Duchy of Pelliathas
+[y 84 m06] #3564   COURT     the Duchy of Pelliathas moves its court to Evaemar
+[y 84 m07] #3566   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (48 fall)
+[y 84 m08] #3571   BATTLE    the Empire of Ashuric defeats the Duchy of Pelliathas (45 fall)
+[y 84 m08] #3575   FIRE OUT  the fire in Lorarbrook is out: 2% burned, 34 homes lost
+[y 84 m08] #3576   CAPTURE   the Empire of Ashuric takes Evaemar (pop 678) from the Duchy of Pelliathas
+[y 84 m08] #3577   COURT     the Duchy of Pelliathas moves its court to Evundor
+[y 84 m08] #3580   REBUILT   Lorarbrook rises again from the ashes
+[y 84 m09] #3581   WAR       the Free League of Belithas declares war on the Duchy of Pelliathas
+[y 84 m09] #3583   RAID      a caravan of Ashiafell is plundered by the Duchy of Pelliathas
+[y 84 m09] #3584   RAID      a caravan of Alilstead is plundered by the Duchy of Pelliathas
+[y 84 m09] #3585   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pelliathas
+[y 84 m09] #3586   RAID      a caravan of Osunstead is plundered by the Duchy of Pelliathas
+[y 84 m09] #3587   RAID      a caravan of Draaric is plundered by the Duchy of Pelliathas
+[y 84 m09] #3588   RAID      a caravan of Lororwyn is plundered by the Duchy of Pelliathas
+[y 84 m09] #3589   RAID      a caravan of Alilstead is plundered by the Duchy of Pelliathas
+[y 84 m10] #3594   CAPTURE   the Empire of Ashuric takes Halargard (pop 370) from the Duchy of Pelliathas
+[y 84 m10] #3597   FAMINE    hunger in Draaric
+[y 84 m11] #3600   CAPTURE   the Free League of Belithas takes Mororbrook (pop 25) from the Duchy of Pelliathas
+[y 84 m11] #3601   BATTLE    the Free League of Belithas defeats the Duchy of Pelliathas (30 fall)
+[y 84 m11] #3603   CAPTURE   the Empire of Ashuric takes Ithenbrook (pop 198) from the Duchy of Pelliathas
+[y 85 m01] #3606   CAPTURE   the Empire of Ashuric takes Pelliathas (pop 200) from the Duchy of Pelliathas
+[y 85 m01] #3607   CAPTURE   the Free League of Belithas takes Duniamar (pop 248) from the Duchy of Pelliathas
+[y 85 m03] #3612   CAPTURE   the Empire of Ashuric takes Evundor (pop 774) from the Duchy of Pelliathas
+[y 85 m03] #3614   COURT     the Duchy of Pelliathas moves its court to Zaniawick
+[y 85 m03] #3620   REBUILT   Lororwyn rises again from the ashes
+[y 85 m04] #3621   PEACE     the Duchy of Pelliathas and the Empire of Ashuric make peace
+[y 85 m04] #3624   CAPTURE   the Free League of Belithas takes Zaniawick (pop 229) from the Duchy of Pelliathas
+[y 85 m04] #3625   FALL      the Duchy of Pelliathas is no more (taken by the Free League of Belithas)
+[y 85 m04] #3626   SACK      the Free League of Belithas puts Zaniawick to the torch
+[y 85 m04] #3627   FIRE      fire breaks out in Zaniawick
+[y 85 m04] #3630   FIRE OUT  the fire in Zaniawick is out: 19% burned, 15 homes lost
+[y 85 m09] #3649   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 85 m10] #3657   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (96 fall)
+[y 85 m10] #3658   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (65 fall)
+[y 85 m10] #3660   CAPTURE   the Empire of Ashuric takes Toriamund (pop 255) from the Duchy of Pellarias
+[y 85 m11] #3664   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (78 fall)
+[y 85 m11] #3665   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (51 fall)
+[y 85 m11] #3667   CAPTURE   the Empire of Ashuric takes Alamar (pop 152) from the Duchy of Pellarias
+[y 85 m12] #3675   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (67 fall)
+[y 85 m12] #3676   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (42 fall)
+[y 85 m12] #3677   FALLEN    Ragna of Wiliaias (noble) falls leading the host of the Duchy of Pellarias
+[y 86 m01] #3681   BATTLE    the Duchy of Pellarias defeats the Empire of Ashuric (55 fall)
+[y 86 m01] #3682   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 86 m01] #3683   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 86 m01] #3684   RAID      a caravan of Quenaemere is plundered by the Duchy of Pellarias
+[y 86 m01] #3687   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 86 m02] #3695   CAPTURE   the Duchy of Pellarias takes Alamar (pop 152) from the Empire of Ashuric
+[y 86 m04] #3697   CAPTURE   the Duchy of Pellarias takes Toriamund (pop 259) from the Empire of Ashuric
+[y 86 m05] #3702   FAMINE    hunger in Ularmere
+[y 86 m05] #3703   CAPTURE   the Empire of Ashuric takes Ularmere (pop 716) from the Duchy of Pellarias
+[y 86 m05] #3704   SACK      the Empire of Ashuric puts Ularmere to the torch
+[y 86 m05] #3705   FIRE      fire breaks out in Ularmere
+[y 86 m05] #3708   FIRE OUT  the fire in Ularmere is out: 18% burned, 43 homes lost
+[y 86 m06] #3709   CAPTURE   the Duchy of Pellarias takes Pelliathas (pop 205) from the Empire of Ashuric
+[y 86 m08] #3717   PEACE     the Empire of Ashuric and the Duchy of Pellarias make peace
+[y 86 m09] #3720   REBUILT   Ularmere rises again from the ashes
+[y 86 m12] #3729   DROUGHT   the fields of Morifell wither
+[y 87 m02] #3748   FAMINE    hunger in Draaegard (after the drought/plague)
+[y 87 m04] #3753   FAMINE    hunger in Toraefell (after the drought/plague)
+[y 87 m04] #3758   FAMINE    hunger in Halenbrook (after the drought/plague)
+[y 88 m06] #3809   REBUILT   Alamar rises again from the ashes
+[y 88 m07] #3810   DROUGHT   the fields of Pellorric wither
+[y 88 m08] #3819   WAR       the Free League of Belithas declares war on the Duchy of Pellarias
+[y 88 m08] #3822   FIRE OUT  the fire in Lororwyn is out: 7% burned, 13 homes lost
+[y 88 m08] #3823   REBUILT   Lororwyn rises again from the ashes
+[y 88 m09] #3826   RAID      a caravan of Halenbrook is plundered by the Free League of Belithas
+[y 88 m09] #3827   RAID      a caravan of Lorawyn is plundered by the Duchy of Pellarias
+[y 88 m09] #3828   CAPTURE   the Free League of Belithas takes Varildor (pop 178) from the Duchy of Pellarias
+[y 88 m10] #3829   CAPTURE   the Duchy of Pellarias takes Mororbrook (pop 12) from the Free League of Belithas
+[y 88 m10] #3830   SACK      the Duchy of Pellarias puts Mororbrook to the torch
+[y 88 m10] #3831   FIRE      fire breaks out in Mororbrook
+[y 88 m10] #3834   FIRE OUT  the fire in Mororbrook is out: 22% burned, 1 homes lost
+[y 88 m11] #3844   CAPTURE   the Duchy of Pellarias takes Duniamar (pop 258) from the Free League of Belithas
+[y 88 m11] #3845   FAMINE    hunger in Ularmere (after the drought/plague)
+[y 88 m11] #3846   CAPTURE   the Free League of Belithas takes Draimere (pop 996) from the Duchy of Pellarias
+[y 88 m11] #3847   SACK      the Free League of Belithas puts Draimere to the torch
+[y 88 m11] #3848   FIRE      fire breaks out in Draimere
+[y 88 m11] #3851   FIRE OUT  the fire in Draimere is out: 17% burned, 53 homes lost
+[y 89 m01] #3858   CAPTURE   the Duchy of Pellarias takes Zaniawick (pop 234) from the Free League of Belithas
+[y 89 m02] #3865   CAPTURE   the Free League of Belithas takes Toraefell (pop 676) from the Duchy of Pellarias
+[y 89 m03] #3868   CAPTURE   the Duchy of Pellarias takes Corarias (pop 315) from the Free League of Belithas
+[y 89 m05] #3881   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 89 m05] #3882   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 89 m05] #3883   RAID      a caravan of Rosumar is plundered by the Duchy of Pellarias
+[y 89 m05] #3884   RAID      a caravan of Gwynaewick is plundered by the Duchy of Pellarias
+[y 89 m05] #3885   RAID      a caravan of Ularmere is plundered by the Duchy of Pellarias
+[y 89 m05] #3886   RAID      a caravan of Quenaemere is plundered by the Duchy of Pellarias
+[y 89 m05] #3887   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 89 m05] #3888   RAID      a caravan of Alilstead is plundered by the Duchy of Pellarias
+[y 89 m05] #3889   CAPTURE   the Free League of Belithas takes Draaegard (pop 517) from the Duchy of Pellarias
+[y 89 m05] #3890   SACK      the Free League of Belithas puts Draaegard to the torch
+[y 89 m05] #3891   FIRE      fire breaks out in Draaegard
+[y 89 m05] #3894   FIRE OUT  the fire in Draaegard is out: 17% burned, 31 homes lost
+[y 89 m05] #3895   CAPTURE   the Duchy of Pellarias takes Ashomar (pop 410) from the Free League of Belithas
+[y 89 m06] #3897   REBUILT   Draaegard rises again from the ashes
+[y 89 m06] #3898   CAPTURE   the Empire of Ashuric takes Zaniawick (pop 236) from the Duchy of Pellarias
+[y 89 m07] #3900   CAPTURE   the Empire of Ashuric takes Duniamar (pop 257) from the Duchy of Pellarias
+[y 89 m07] #3901   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (63 fall)
+[y 89 m07] #3909   CAPTURE   the Empire of Ashuric takes Mororbrook (pop 11) from the Duchy of Pellarias
+[y 89 m07] #3910   REBUILT   Draimere rises again from the ashes
+[y 89 m08] #3912   BATTLE    the Duchy of Pellarias defeats the Free League of Belithas (38 fall)
+[y 89 m08] #3914   RAID      a caravan of Ashaewyn is plundered by the Duchy of Pellarias
+[y 89 m08] #3915   RAID      a caravan of Lorawyn is plundered by the Duchy of Pellarias
+[y 89 m08] #3916   RAID      a caravan of Quenaemere is plundered by the Duchy of Pellarias
+[y 89 m08] #3920   RAID      a caravan of Alilstead is plundered by the Duchy of Pellarias
+[y 89 m08] #3921   RAID      a caravan of Varildor is plundered by the Duchy of Pellarias
+[y 89 m08] #3922   CAPTURE   the Empire of Ashuric takes Ashomar (pop 410) from the Duchy of Pellarias
+[y 89 m09] #3927   MARRIAGE  Isolde of Lorarford weds Njal of Fenarven at Halenbrook
+[y 89 m09] #3928   CAPTURE   the Empire of Ashuric takes Corarias (pop 315) from the Duchy of Pellarias
+[y 89 m09] #3929   SACK      the Empire of Ashuric puts Corarias to the torch
+[y 89 m09] #3930   FIRE      fire breaks out in Corarias
+[y 89 m09] #3933   FIRE OUT  the fire in Corarias is out: 17% burned, 17 homes lost
+[y 89 m09] #3937   FIRE OUT  the fire in Wilaewyn is out: 9% burned, 9 homes lost
+[y 89 m10] #3941   CAPTURE   the Empire of Ashuric takes Wilaewyn (pop 290) from the Duchy of Pellarias
+[y 89 m10] #3943   SACK      the Empire of Ashuric puts Wilaewyn to the torch
+[y 89 m10] #3944   FIRE      fire breaks out in Wilaewyn
+[y 89 m10] #3947   FIRE OUT  the fire in Wilaewyn is out: 20% burned, 19 homes lost
+[y 89 m10] #3948   CAPTURE   the Free League of Belithas takes Wilaemund (pop 308) from the Duchy of Pellarias
+[y 89 m10] #3949   BATTLE    the Free League of Belithas defeats the Duchy of Pellarias (43 fall)
+[y 89 m11] #3953   PEACE     the Duchy of Pellarias and the Free League of Belithas make peace
+[y 89 m11] #3955   RAID      a caravan of Lorarbrook is plundered by the Duchy of Pellarias
+[y 89 m11] #3956   RAID      a caravan of Lororwyn is plundered by the Duchy of Pellarias
+[y 89 m11] #3957   RAID      a caravan of Osunstead is plundered by the Duchy of Pellarias
+[y 89 m11] #3958   RAID      a caravan of Wilethas is plundered by the Duchy of Pellarias
+[y 89 m11] #3959   RAID      a caravan of Draaric is plundered by the Duchy of Pellarias
+[y 89 m11] #3960   RAID      a caravan of Quenaemere is plundered by the Duchy of Pellarias
+[y 89 m11] #3961   RAID      a caravan of Evundor is plundered by the Duchy of Pellarias
+[y 89 m11] #3964   CAPTURE   the Empire of Ashuric takes Gwynedor (pop 307) from the Duchy of Pellarias
+[y 89 m11] #3965   BATTLE    the Empire of Ashuric defeats the Duchy of Pellarias (36 fall)
+[y 90 m01] #3971   PEACE     the Duchy of Pellarias and the Empire of Ashuric make peace
+[y 90 m11] #4006   ORE       a rich lode is struck at Pelliathas
+[y 91 m01] #4011   WAR       the Empire of Ashuric declares war on the Duchy of Pellarias
+[y 91 m01] #4012   REBUILT   Zaniawick rises again from the ashes
+[y 91 m02] #4014   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 91 m02] #4015   RAID      a caravan of Halenbrook is plundered by the Empire of Ashuric
+[y 91 m02] #4016   CAPTURE   the Empire of Ashuric takes Pelliathas (pop 212) from the Duchy of Pellarias
+[y 91 m03] #4019   CAPTURE   the Empire of Ashuric takes Toriamund (pop 268) from the Duchy of Pellarias
+[y 91 m03] #4024   CAPTURE   the Empire of Ashuric takes Alamar (pop 153) from the Duchy of Pellarias
+[y 91 m06] #4033   CAPTURE   the Empire of Ashuric takes Halenbrook (pop 1247) from the Duchy of Pellarias
+[y 91 m06] #4034   FALL      the Duchy of Pellarias is no more (taken by the Empire of Ashuric)
+[y 91 m11] #4046   PLAGUE    pestilence in the province of Rosustead
+[y 91 m11] #4047   PLAGUE    pestilence in the province of Moriford
+[y 91 m12] #4050   REBUILT   Corarias rises again from the ashes
+[y 92 m12] #4081   MUTINY    Hamon of Zanilric rises against the Empire of Ashuric: 11 settlements break away as the Free League of Elunthas
+[y 92 m12] #4082   RECOGNISE the Empire of Ashuric accepts the independence of the Free League of Elunthas
+[y 93 m08] #4099   REBUILT   Wilaewyn rises again from the ashes
+[y 93 m11] #4115   WAR       the Free League of Elunthas declares war on the Empire of Ashuric
+[y 93 m12] #4125   RAID      a caravan of Lorarbrook is plundered by the Free League of Elunthas
+[y 93 m12] #4126   RAID      a caravan of Duniamar is plundered by the Empire of Ashuric
+[y 93 m12] #4127   RAID      a caravan of Halargard is plundered by the Free League of Elunthas
+[y 93 m12] #4130   CAPTURE   the Empire of Ashuric takes Lororwyn (pop 591) from the Free League of Elunthas
+[y 93 m12] #4133   CAPTURE   the Free League of Elunthas takes Pelliathas (pop 215) from the Empire of Ashuric
+[y 94 m01] #4136   CAPTURE   the Empire of Ashuric takes Zaniawick (pop 240) from the Free League of Elunthas
+[y 94 m01] #4138   CAPTURE   the Free League of Elunthas takes Ithenbrook (pop 196) from the Empire of Ashuric
+[y 94 m01] #4139   SACK      the Free League of Elunthas puts Ithenbrook to the torch
+[y 94 m01] #4140   FIRE      fire breaks out in Ithenbrook
+[y 94 m01] #4143   FIRE OUT  the fire in Ithenbrook is out: 17% burned, 12 homes lost
+[y 94 m02] #4146   CAPTURE   the Empire of Ashuric takes Duniamar (pop 258) from the Free League of Elunthas
+[y 94 m03] #4149   CAPTURE   the Free League of Elunthas takes Halargard (pop 401) from the Empire of Ashuric
+[y 94 m03] #4150   RAID      a caravan of Gwynaewick is plundered by the Free League of Elunthas
+[y 94 m03] #4153   FIRE OUT  the fire in Wilethas is out: 7% burned, 15 homes lost
+[y 94 m03] #4154   CAPTURE   the Empire of Ashuric takes Evundor (pop 805) from the Free League of Elunthas
+[y 94 m05] #4162   CAPTURE   the Empire of Ashuric takes Draaric (pop 512) from the Free League of Elunthas
+[y 94 m05] #4165   CAPTURE   the Free League of Elunthas takes Wilethas (pop 680) from the Empire of Ashuric
+[y 94 m07] #4171   CAPTURE   the Free League of Elunthas takes Evaemar (pop 632) from the Empire of Ashuric
+[y 94 m07] #4172   FAMINE    hunger in Ashaewyn
+[y 94 m09] #4175   DROUGHT   the fields of Ulorholt wither
+[y 94 m09] #4180   FAMINE    hunger in Evaemar
+[y 94 m11] #4188   ORE       a rich lode is struck at Ashargard
+[y 94 m11] #4193   FAMINE    hunger in Lorarbrook
+[y 95 m01] #4199   PEACE     the Free League of Elunthas and the Empire of Ashuric make peace
+[y 95 m08] #4217   DROUGHT   the fields of Ashiafell wither
+[y 96 m01] #4238   FIRE OUT  the fire in Halenbrook is out: 5% burned, 23 homes lost
+[y 96 m01] #4239   REBUILT   Halenbrook rises again from the ashes
+[y 96 m04] #4251   REBUILT   Alilstead rises again from the ashes
+[y 96 m04] #4255   REBUILT   Alilstead rises again from the ashes
+[y 96 m05] #4260   DROUGHT   the fields of Yrorbrook wither
+[y 96 m06] #4270   REBUILT   Gwynedor rises again from the ashes
+[y 96 m08] #4273   REBUILT   Wilethas rises again from the ashes
+[y 96 m12] #4282   REBUILT   Ithenbrook rises again from the ashes
+[y 97 m07] #4306   REBUILT   Gwynedor rises again from the ashes
+[y 97 m08] #4309   ORE       a rich lode is struck at Ularmere
+[y 97 m11] #4328   REBUILT   Halenbrook rises again from the ashes
+[y 97 m12] #4329   PLAGUE    pestilence in the province of Moriford
+[y 98 m02] #4332   DROUGHT   the fields of Osaewick wither
+[y 98 m05] #4346   FAMINE    hunger in Lorarbrook (after the drought/plague)
+[y 98 m08] #4349   FAMINE    hunger in Lororwyn
+[y 99 m05] #4376   FIRE OUT  the fire in Ashaewyn is out: 5% burned, 31 homes lost
+[y 99 m09] #4396   DEATH     Hamon of Zanilric (ruler) dies aged 80 at Ashaewyn
+[y 99 m09] #4397   CROWN     Leofric of Evodor succeeds Hamon of Zanilric in the Free League of Elunthas
+[y 99 m11] #4406   FIRE OUT  the fire in Ashaewyn is out: 3% burned, 18 homes lost
+--- summary at year 100 ---
+population 24613, notables 249 (promoted 230), events 4413: wars 31, mutinies 5 (recognised 2), captures 152, battles 136, realms fallen 5, annexations 0, successions 8, plots revealed 1, executions 1, plagues 12, droughts 38, famines 67, fires 117 (great 0, rebuilt 100, sacks 24), marriages 16 (pacts 1), caravans lost 197, fallen commanders 6
+  the Empire of Ashuric                        settlements  19  pop  11696  cohesion 0.38  legitimacy 0.47  admin 9.7/23.1  ruler Yvain of Corundor
+  the Free League of Belithas                  settlements  10  pop   6366  cohesion 0.48  legitimacy 0.46  admin 8.7/11.9  ruler Petra of Draaebrook
+  the Free League of Elunthas                  settlements  11  pop   6551  cohesion 0.72  legitimacy 0.45  admin 8.7/11.1  ruler Leofric of Evodor

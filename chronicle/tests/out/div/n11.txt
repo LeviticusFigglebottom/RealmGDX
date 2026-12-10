@@ -1,0 +1,656 @@
+chronicle_cli preset=old_empire seed=11 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=262 households=2507 population=11189 caravans=26 map=250x250
+[y  0 m01] #12     MARRIAGE  Sigurd of Elaethas weds Yvain of Keliford at Pellaemund
+[y  0 m01] #13     MARRIAGE  Godric of Varador weds Corwin of Ashiwyn at Zanaven
+[y  0 m04] #16     PLAGUE    pestilence in the province of Yraric
+[y  0 m06] #17     MARRIAGE  Bertha of Alunwyn weds Maud of Draorgard at Rosundor
+[y  0 m07] #18     MARRIAGE  Hilde of Eledor weds Maud of Wililwyn at Zanaven
+[y  0 m10] #26     REBUILT   Wilimere rises again from the ashes
+[y  1 m01] #34     NUDGE     Yvain of Keliford: bold +0
+[y  1 m11] #46     MARRIAGE  Godric of Dunowick weds Emeric of Pellenford at Pellaemund
+[y  3 m04] #60     FAMINE    hunger in Zanaven
+[y  3 m07] #62     ORE       a rich lode is struck at Beliawyn
+[y  3 m08] #65     FAMINE    hunger in Evunwyn
+[y  5 m05] #92     WAR       the Empire of Caeliabrook declares war on the Kingdom of Corobrook
+[y  5 m06] #101    RAID      a caravan of Ulengard is plundered by the Empire of Caeliabrook
+[y  5 m06] #104    CAPTURE   the Empire of Caeliabrook takes Ulengard (pop 201) from the Kingdom of Corobrook
+[y  5 m07] #105    CAPTURE   the Empire of Caeliabrook takes Rosundor (pop 208) from the Kingdom of Corobrook
+[y  5 m07] #107    FALL      the Kingdom of Corobrook is no more (taken by the Empire of Caeliabrook)
+[y  7 m03] #134    REBUILT   Evunwyn rises again from the ashes
+[y  9 m08] #175    PLAGUE    pestilence in the province of Wilaewick
+[y  9 m11] #186    REBUILT   Pellengard rises again from the ashes
+[y 10 m01] #191    ORE       a rich lode is struck at Varawyn
+[y 10 m03] #197    REBUILT   Beliaias rises again from the ashes
+[y 10 m07] #206    DROUGHT   the fields of Elaeias wither
+[y 11 m06] #229    REBUILT   Ashaford rises again from the ashes
+[y 13 m09] #267    REBUILT   Pellengard rises again from the ashes
+[y 14 m01] #273    DROUGHT   the fields of Yraric wither
+[y 14 m04] #280    REBUILT   Pellaemund rises again from the ashes
+[y 14 m07] #283    MARRIAGE  Hilde of Eledor weds Cedric of Fenunwyn at Zanaven
+[y 15 m08] #311    PLAGUE    pestilence in the province of Caelormere
+[y 16 m01] #325    FIRE OUT  the fire in Pellengard is out: 10% burned, 14 homes lost
+[y 16 m02] #328    REBUILT   Pellengard rises again from the ashes
+[y 17 m06] #355    WAR       the Empire of Caeliabrook declares war on the Kingdom of Ithendor
+[y 17 m06] #360    REBUILT   Galilbrook rises again from the ashes
+[y 17 m07] #364    CAPTURE   the Empire of Caeliabrook takes Evormere (pop 207) from the Kingdom of Ithendor
+[y 17 m08] #367    CAPTURE   the Empire of Caeliabrook takes Pellengard (pop 523) from the Kingdom of Ithendor
+[y 17 m10] #382    CAPTURE   the Empire of Caeliabrook takes Zanaven (pop 438) from the Kingdom of Ithendor
+[y 17 m10] #384    FALL      the Kingdom of Ithendor is no more (taken by the Empire of Caeliabrook)
+[y 17 m11] #389    FIRE OUT  the fire in Zanigard is out: 9% burned, 6 homes lost
+[y 17 m12] #392    REBUILT   Zanigard rises again from the ashes
+[y 18 m01] #400    REBUILT   Varibrook rises again from the ashes
+[y 19 m01] #425    DROUGHT   the fields of Torimere wither
+[y 19 m03] #428    FAMINE    hunger in Gwynilmar (after the drought/plague)
+[y 19 m08] #434    PLAGUE    pestilence in the province of Wilewick
+[y 20 m11] #466    REBUILT   Osarford rises again from the ashes
+[y 20 m12] #470    REBUILT   Evunwyn rises again from the ashes
+[y 22 m03] #498    FIRE OUT  the fire in Bramuwyn is out: 10% burned, 4 homes lost
+[y 22 m05] #501    ORE       a rich lode is struck at Halafell
+[y 22 m06] #507    REBUILT   Halafell rises again from the ashes
+[y 22 m12] #516    FIRE OUT  the fire in Pellaemund is out: 3% burned, 15 homes lost
+[y 22 m12] #517    REBUILT   Pellaemund rises again from the ashes
+[y 23 m02] #529    REBUILT   Pellengard rises again from the ashes
+[y 23 m05] #534    REBUILT   Bramuwyn rises again from the ashes
+[y 23 m08] #550    REBUILT   Zanilthas rises again from the ashes
+[y 24 m01] #563    DROUGHT   the fields of Varefell wither
+[y 25 m10] #602    DEATH     Yvain of Keliford (ruler) dies aged 57 at Pellaemund
+[y 25 m10] #603    CROWN     Emeric of Pellenford succeeds Yvain of Keliford in the Empire of Caeliabrook
+[y 25 m10] #608    MARRIAGE  Maud of Toraebrook weds Emeric of Pellenford at Pellaemund
+[y 26 m10] #645    REBUILT   Osarford rises again from the ashes
+[y 27 m11] #674    REBUILT   Pelliamund rises again from the ashes
+[y 29 m01] #710    REBUILT   Yrilgard rises again from the ashes
+[y 31 m04] #765    REBUILT   Varawyn rises again from the ashes
+[y 31 m07] #771    FIRE OUT  the fire in Morestead is out: 10% burned, 29 homes lost
+[y 31 m07] #774    REBUILT   Morestead rises again from the ashes
+[y 33 m02] #818    REBUILT   Mororbrook rises again from the ashes
+[y 33 m07] #828    REBUILT   Halafell rises again from the ashes
+[y 33 m08] #829    PLAGUE    pestilence in the province of Varunwyn
+[y 33 m09] #833    REBUILT   Bramuwyn rises again from the ashes
+[y 33 m12] #842    FIRE OUT  the fire in Bramuwyn is out: 11% burned, 5 homes lost
+[y 33 m12] #843    REBUILT   Bramuwyn rises again from the ashes
+[y 35 m11] #908    DROUGHT   the fields of Wilewick wither
+[y 36 m02] #931    REBUILT   Osarford rises again from the ashes
+[y 37 m01] #969    DROUGHT   the fields of Elaeias wither
+[y 37 m07] #995    REBUILT   Gwynilmar rises again from the ashes
+[y 37 m08] #998    REBUILT   Seliaias rises again from the ashes
+[y 39 m07] #1054   DROUGHT   the fields of Wilaewick wither
+[y 40 m05] #1089   REBUILT   Galilbrook rises again from the ashes
+[y 40 m11] #1104   DROUGHT   the fields of Wilaewick wither
+[y 40 m12] #1114   REBUILT   Varawyn rises again from the ashes
+[y 41 m08] #1132   PLAGUE    pestilence in the province of Elaeias
+[y 41 m08] #1136   REBUILT   Galilbrook rises again from the ashes
+[y 41 m12] #1151   REBUILT   Seliaias rises again from the ashes
+[y 42 m02] #1156   DROUGHT   the fields of Caelormere wither
+[y 42 m08] #1175   DROUGHT   the fields of Pellilstead wither
+[y 43 m01] #1195   REBUILT   Halafell rises again from the ashes
+[y 43 m03] #1209   REBUILT   Halafell rises again from the ashes
+[y 43 m06] #1218   PLAGUE    pestilence in the province of Seliford
+[y 43 m08] #1230   FIRE OUT  the fire in Osunven is out: 10% burned, 11 homes lost
+[y 43 m12] #1246   DROUGHT   the fields of Pellilstead wither
+[y 44 m06] #1269   REBUILT   Varibrook rises again from the ashes
+[y 44 m12] #1293   REBUILT   Zanigard rises again from the ashes
+[y 45 m01] #1298   REBUILT   Osunven rises again from the ashes
+[y 45 m11] #1332   REBUILT   Wilimere rises again from the ashes
+[y 46 m09] #1361   PLAGUE    pestilence in the province of Caelormere
+[y 46 m10] #1377   REBUILT   Zanigard rises again from the ashes
+[y 47 m09] #1405   REBUILT   Bramenias rises again from the ashes
+[y 48 m09] #1435   DROUGHT   the fields of Ashunwyn wither
+[y 49 m05] #1462   REBUILT   Evormere rises again from the ashes
+[y 49 m07] #1470   REBUILT   Evormere rises again from the ashes
+[y 51 m01] #1518   DROUGHT   the fields of Dunuwick wither
+[y 53 m08] #1619   PLAGUE    pestilence in the province of Torimere
+[y 54 m03] #1652   DROUGHT   the fields of Ashunwyn wither
+[y 54 m08] #1676   REBUILT   Uluwick rises again from the ashes
+[y 54 m10] #1681   DROUGHT   the fields of Ashunwyn wither
+[y 54 m10] #1685   REBUILT   Wilimere rises again from the ashes
+[y 56 m02] #1719   FIRE OUT  the fire in Selistead is out: 9% burned, 6 homes lost
+[y 57 m12] #1794   REBUILT   Caelebrook rises again from the ashes
+[y 58 m01] #1797   DROUGHT   the fields of Wilaewick wither
+[y 58 m05] #1814   ORE       a rich lode is struck at Rosiaholt
+[y 58 m07] #1822   REBUILT   Beliawyn rises again from the ashes
+[y 58 m08] #1823   REBUILT   Uloholt rises again from the ashes
+[y 59 m09] #1864   DROUGHT   the fields of Seliford wither
+[y 60 m03] #1889   REBUILT   Selistead rises again from the ashes
+[y 60 m09] #1900   REBUILT   Gwynilmar rises again from the ashes
+[y 60 m10] #1901   DROUGHT   the fields of Dunuwick wither
+[y 61 m07] #1931   REBUILT   Mororbrook rises again from the ashes
+[y 61 m11] #1942   PLAGUE    pestilence in the province of Torimere
+[y 61 m11] #1943   REBUILT   Varawyn rises again from the ashes
+[y 62 m07] #1978   MUTINY    Jory of Galithas rises against the Empire of Caeliabrook: 14 settlements break away as the Duchy of Zaniador
+[y 62 m07] #1979   WAR       the Empire of Caeliabrook declares war on the Duchy of Zaniador
+[y 62 m08] #1982   RAID      a caravan of Dunaven is plundered by the Duchy of Zaniador
+[y 62 m08] #1983   RAID      a caravan of Pellaemund is plundered by the Duchy of Zaniador
+[y 62 m08] #1984   RAID      a caravan of Evunwyn is plundered by the Duchy of Zaniador
+[y 62 m08] #1985   RAID      a caravan of Varibrook is plundered by the Duchy of Zaniador
+[y 62 m08] #1986   RAID      a caravan of Beliawyn is plundered by the Duchy of Zaniador
+[y 62 m08] #1987   RAID      a caravan of Rosiaholt is plundered by the Duchy of Zaniador
+[y 62 m08] #1988   RAID      a caravan of Mororbrook is plundered by the Duchy of Zaniador
+[y 62 m08] #1993   CAPTURE   the Empire of Caeliabrook takes Yrilgard (pop 65) from the Duchy of Zaniador
+[y 62 m09] #1996   CAPTURE   the Empire of Caeliabrook takes Selistead (pop 206) from the Duchy of Zaniador
+[y 62 m09] #1999   CAPTURE   the Empire of Caeliabrook takes Bramenias (pop 262) from the Duchy of Zaniador
+[y 62 m10] #2003   FIRE OUT  the fire in Varibrook is out: 7% burned, 27 homes lost
+[y 62 m10] #2004   CAPTURE   the Empire of Caeliabrook takes Dununmar (pop 119) from the Duchy of Zaniador
+[y 62 m11] #2005   CAPTURE   the Empire of Caeliabrook takes Caelebrook (pop 164) from the Duchy of Zaniador
+[y 62 m12] #2008   FAMINE    hunger in Varibrook
+[y 62 m12] #2010   CAPTURE   the Empire of Caeliabrook takes Galilbrook (pop 394) from the Duchy of Zaniador
+[y 63 m02] #2013   PEACE     the Empire of Caeliabrook and the Duchy of Zaniador make peace
+[y 63 m03] #2016   DROUGHT   the fields of Caelormere wither
+[y 63 m07] #2022   FAMINE    hunger in Seliaias (after the drought/plague)
+[y 63 m09] #2034   REBUILT   Pellengard rises again from the ashes
+[y 63 m09] #2035   DROUGHT   the fields of Varunwyn wither
+[y 63 m09] #2038   REBUILT   Varibrook rises again from the ashes
+[y 64 m01] #2049   WAR       the Empire of Caeliabrook declares war on the Duchy of Zaniador
+[y 64 m02] #2060   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (71 fall)
+[y 64 m02] #2061   RAID      a caravan of Pelliamund is plundered by the Duchy of Zaniador
+[y 64 m02] #2062   RAID      a caravan of Zanigard is plundered by the Duchy of Zaniador
+[y 64 m02] #2063   RAID      a caravan of Gwynilmar is plundered by the Empire of Caeliabrook
+[y 64 m02] #2064   RAID      a caravan of Beliaias is plundered by the Duchy of Zaniador
+[y 64 m02] #2065   RAID      a caravan of Varawyn is plundered by the Empire of Caeliabrook
+[y 64 m02] #2066   CAPTURE   the Empire of Caeliabrook takes Halarthas (pop 32) from the Duchy of Zaniador
+[y 64 m02] #2067   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (48 fall)
+[y 64 m02] #2068   FALLEN    Corwin of Norarbrook (noble) falls leading the host of the Duchy of Zaniador
+[y 64 m03] #2074   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (57 fall)
+[y 64 m03] #2075   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (40 fall)
+[y 64 m03] #2079   CAPTURE   the Empire of Caeliabrook takes Osarford (pop 214) from the Duchy of Zaniador
+[y 64 m04] #2083   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (46 fall)
+[y 64 m04] #2084   FALLEN    Isolde of Halenford (noble) falls leading the host of the Duchy of Zaniador
+[y 64 m04] #2091   CAPTURE   the Empire of Caeliabrook takes Varawyn (pop 180) from the Duchy of Zaniador
+[y 64 m05] #2093   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (40 fall)
+[y 64 m06] #2098   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (38 fall)
+[y 64 m07] #2105   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (36 fall)
+[y 64 m07] #2107   CAPTURE   the Empire of Caeliabrook takes Uluwick (pop 459) from the Duchy of Zaniador
+[y 64 m07] #2108   FAMINE    hunger in Pelliamund
+[y 64 m08] #2112   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (30 fall)
+[y 64 m09] #2115   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (29 fall)
+[y 64 m10] #2122   ORE       a rich lode is struck at Halarthas
+[y 64 m10] #2123   BATTLE    the Empire of Caeliabrook defeats the Duchy of Zaniador (65 fall)
+[y 64 m10] #2127   CAPTURE   the Empire of Caeliabrook takes Gwynilmar (pop 773) from the Duchy of Zaniador
+[y 64 m10] #2128   COURT     the Duchy of Zaniador moves its court to Ashaford
+[y 64 m11] #2131   CAPTURE   the Empire of Caeliabrook takes Ashaford (pop 707) from the Duchy of Zaniador
+[y 64 m11] #2132   COURT     the Duchy of Zaniador moves its court to Fenunric
+[y 64 m11] #2133   CAPTURE   the Empire of Caeliabrook takes Fenunric (pop 569) from the Duchy of Zaniador
+[y 64 m11] #2135   COURT     the Duchy of Zaniador moves its court to Alistead
+[y 64 m12] #2141   CAPTURE   the Empire of Caeliabrook takes Alistead (pop 272) from the Duchy of Zaniador
+[y 64 m12] #2142   FALL      the Duchy of Zaniador is no more (taken by the Empire of Caeliabrook)
+[y 65 m03] #2151   FIRE OUT  the fire in Evunwyn is out: 9% burned, 20 homes lost
+[y 65 m03] #2152   REBUILT   Evunwyn rises again from the ashes
+[y 65 m04] #2158   REBUILT   Ashaford rises again from the ashes
+[y 65 m12] #2190   REBUILT   Halarthas rises again from the ashes
+[y 66 m09] #2215   REBUILT   Rosundor rises again from the ashes
+[y 67 m06] #2228   DEATH     Emeric of Pellenford (ruler) dies aged 84 at Pellaemund
+[y 67 m06] #2229   CROWN     Fulk of Norargard succeeds Emeric of Pellenford in the Empire of Caeliabrook
+[y 67 m10] #2239   FIRE OUT  the fire in Osunven is out: 10% burned, 10 homes lost
+[y 67 m10] #2242   REBUILT   Osunven rises again from the ashes
+[y 69 m03] #2292   MUTINY    Hamon of Seliafell rises against the Empire of Caeliabrook: 17 settlements break away as the Principality of Asharven
+[y 69 m03] #2293   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 69 m04] #2298   RAID      a caravan of Osarford is plundered by the Principality of Asharven
+[y 69 m04] #2299   RAID      a caravan of Bramenias is plundered by the Empire of Caeliabrook
+[y 69 m04] #2300   RAID      a caravan of Ashaford is plundered by the Principality of Asharven
+[y 69 m04] #2301   RAID      a caravan of Belunford is plundered by the Principality of Asharven
+[y 69 m04] #2302   RAID      a caravan of Uluwick is plundered by the Principality of Asharven
+[y 69 m04] #2303   RAID      a caravan of Caelebrook is plundered by the Empire of Caeliabrook
+[y 69 m04] #2304   RAID      a caravan of Zanigard is plundered by the Principality of Asharven
+[y 69 m04] #2305   RAID      a caravan of Morestead is plundered by the Principality of Asharven
+[y 69 m04] #2306   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 69 m04] #2307   RAID      a caravan of Pelliamund is plundered by the Principality of Asharven
+[y 69 m04] #2308   CAPTURE   the Empire of Caeliabrook takes Yrilgard (pop 66) from the Principality of Asharven
+[y 69 m05] #2313   CAPTURE   the Empire of Caeliabrook takes Selistead (pop 205) from the Principality of Asharven
+[y 69 m05] #2316   CAPTURE   the Empire of Caeliabrook takes Bramenias (pop 278) from the Principality of Asharven
+[y 69 m05] #2318   SACK      the Empire of Caeliabrook puts Bramenias to the torch
+[y 69 m05] #2319   FIRE      fire breaks out in Bramenias
+[y 69 m05] #2322   FIRE OUT  the fire in Bramenias is out: 15% burned, 12 homes lost
+[y 69 m06] #2323   CAPTURE   the Principality of Asharven takes Ashaford (pop 726) from the Empire of Caeliabrook
+[y 69 m06] #2324   REBUILT   Bramenias rises again from the ashes
+[y 69 m06] #2332   CAPTURE   the Empire of Caeliabrook takes Dununmar (pop 124) from the Principality of Asharven
+[y 69 m07] #2333   DEATH     Hamon of Seliafell (ruler) dies aged 81 at Evunwyn
+[y 69 m07] #2334   CROWN     Njal of Evoholt succeeds Hamon of Seliafell in the Principality of Asharven
+[y 69 m07] #2335   CAPTURE   the Empire of Caeliabrook takes Caelebrook (pop 240) from the Principality of Asharven
+[y 69 m07] #2336   CAPTURE   the Principality of Asharven takes Uluwick (pop 470) from the Empire of Caeliabrook
+[y 69 m07] #2338   SACK      the Principality of Asharven puts Uluwick to the torch
+[y 69 m07] #2339   FIRE      fire breaks out in Uluwick
+[y 69 m07] #2342   FIRE OUT  the fire in Uluwick is out: 18% burned, 26 homes lost
+[y 69 m08] #2349   CAPTURE   the Empire of Caeliabrook takes Galilbrook (pop 413) from the Principality of Asharven
+[y 69 m09] #2352   CAPTURE   the Principality of Asharven takes Varawyn (pop 186) from the Empire of Caeliabrook
+[y 69 m10] #2355   CAPTURE   the Empire of Caeliabrook takes Fenunric (pop 567) from the Principality of Asharven
+[y 69 m11] #2362   CAPTURE   the Principality of Asharven takes Osarford (pop 235) from the Empire of Caeliabrook
+[y 69 m11] #2363   REBUILT   Uluwick rises again from the ashes
+[y 69 m11] #2365   CAPTURE   the Empire of Caeliabrook takes Alistead (pop 279) from the Principality of Asharven
+[y 69 m11] #2366   SACK      the Empire of Caeliabrook puts Alistead to the torch
+[y 69 m11] #2367   FIRE      fire breaks out in Alistead
+[y 69 m11] #2370   FIRE OUT  the fire in Alistead is out: 18% burned, 17 homes lost
+[y 69 m12] #2371   CAPTURE   the Empire of Caeliabrook takes Lorofell (pop 135) from the Principality of Asharven
+[y 70 m02] #2378   REBUILT   Caelebrook rises again from the ashes
+[y 70 m02] #2381   CAPTURE   the Empire of Caeliabrook takes Uloholt (pop 347) from the Principality of Asharven
+[y 70 m04] #2387   FAMINE    hunger in Morestead
+[y 70 m04] #2388   CAPTURE   the Empire of Caeliabrook takes Osunven (pop 336) from the Principality of Asharven
+[y 70 m04] #2392   REBUILT   Bramenias rises again from the ashes
+[y 70 m06] #2394   FAMINE    hunger in Gwynilmar
+[y 70 m06] #2395   CAPTURE   the Empire of Caeliabrook takes Zanilthas (pop 471) from the Principality of Asharven
+[y 70 m09] #2399   PEACE     the Empire of Caeliabrook and the Principality of Asharven make peace
+[y 72 m01] #2452   REBUILT   Bramuwyn rises again from the ashes
+[y 72 m03] #2457   DROUGHT   the fields of Wilewick wither
+[y 72 m04] #2464   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 72 m04] #2465   DROUGHT   the fields of Varefell wither
+[y 72 m05] #2472   PEACE     the Empire of Caeliabrook and the Principality of Asharven make peace
+[y 72 m10] #2491   FIRE OUT  the fire in Pellaemund is out: 3% burned, 23 homes lost
+[y 72 m10] #2492   REBUILT   Pellaemund rises again from the ashes
+[y 72 m10] #2495   FIRE OUT  the fire in Fenunric is out: 5% burned, 11 homes lost
+[y 73 m05] #2504   REBUILT   Fenunric rises again from the ashes
+[y 73 m06] #2505   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 73 m07] #2515   RAID      a caravan of Pellengard is plundered by the Principality of Asharven
+[y 73 m07] #2516   RAID      a caravan of Gwynilmar is plundered by the Principality of Asharven
+[y 73 m07] #2517   RAID      a caravan of Galilbrook is plundered by the Principality of Asharven
+[y 73 m07] #2518   RAID      a caravan of Uloholt is plundered by the Principality of Asharven
+[y 73 m07] #2521   CAPTURE   the Empire of Caeliabrook takes Halarthas (pop 23) from the Principality of Asharven
+[y 73 m07] #2522   RAID      a caravan of Evunwyn is plundered by the Empire of Caeliabrook
+[y 73 m08] #2523   CAPTURE   the Empire of Caeliabrook takes Osarford (pop 227) from the Principality of Asharven
+[y 73 m08] #2524   SACK      the Empire of Caeliabrook puts Osarford to the torch
+[y 73 m08] #2525   FIRE      fire breaks out in Osarford
+[y 73 m08] #2528   FIRE OUT  the fire in Osarford is out: 21% burned, 16 homes lost
+[y 73 m08] #2533   CAPTURE   the Empire of Caeliabrook takes Varawyn (pop 189) from the Principality of Asharven
+[y 73 m08] #2536   CAPTURE   the Principality of Asharven takes Evormere (pop 217) from the Empire of Caeliabrook
+[y 73 m09] #2537   CAPTURE   the Empire of Caeliabrook takes Uluwick (pop 480) from the Principality of Asharven
+[y 73 m10] #2542   CAPTURE   the Empire of Caeliabrook takes Ashaford (pop 741) from the Principality of Asharven
+[y 73 m11] #2548   CAPTURE   the Principality of Asharven takes Pellengard (pop 370) from the Empire of Caeliabrook
+[y 73 m12] #2550   PLOT      the Empire of Caeliabrook uncovers the conspiracy of Fulk of Caelarthas
+[y 73 m12] #2551   GALLOWS   Fulk of Caelarthas is hanged at Pellaemund by order of Fulk of Norargard
+[y 74 m02] #2562   MUTINY    Odo of Ashenholt rises against the Empire of Caeliabrook: 12 settlements break away as the Free League of Ularic
+[y 74 m02] #2563   WAR       the Empire of Caeliabrook declares war on the Free League of Ularic
+[y 74 m02] #2564   BATTLE    the Empire of Caeliabrook defeats the Principality of Asharven (50 fall)
+[y 74 m02] #2569   FAMINE    hunger in Evunwyn
+[y 74 m03] #2572   PEACE     the Empire of Caeliabrook and the Principality of Asharven make peace
+[y 74 m03] #2573   RAID      a caravan of Bramenias is plundered by the Free League of Ularic
+[y 74 m04] #2576   CAPTURE   the Free League of Ularic takes Dununmar (pop 122) from the Empire of Caeliabrook
+[y 74 m04] #2579   CAPTURE   the Empire of Caeliabrook takes Zanilthas (pop 484) from the Free League of Ularic
+[y 74 m05] #2585   REBUILT   Bramenias rises again from the ashes
+[y 74 m05] #2588   CAPTURE   the Free League of Ularic takes Bramenias (pop 280) from the Empire of Caeliabrook
+[y 74 m05] #2592   MARRIAGE  Emeric of Draordor weds Fulk of Norargard at Pellaemund
+[y 74 m06] #2593   PEACE     the Empire of Caeliabrook and the Free League of Ularic make peace
+[y 75 m02] #2608   WAR       the Empire of Caeliabrook declares war on the Free League of Ularic
+[y 75 m03] #2610   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 75 m03] #2612   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (81 fall)
+[y 75 m03] #2613   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (54 fall)
+[y 75 m03] #2615   RAID      a caravan of Caelebrook is plundered by the Empire of Caeliabrook
+[y 75 m03] #2616   RAID      a caravan of Loruholt is plundered by the Empire of Caeliabrook
+[y 75 m04] #2625   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (73 fall)
+[y 75 m04] #2626   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (47 fall)
+[y 75 m04] #2628   RAID      a caravan of Ashaford is plundered by the Principality of Asharven
+[y 75 m04] #2629   CAPTURE   the Empire of Caeliabrook takes Bramenias (pop 283) from the Free League of Ularic
+[y 75 m04] #2630   RAID      a caravan of Halafell is plundered by the Principality of Asharven
+[y 75 m04] #2631   RAID      a caravan of Pelliamund is plundered by the Principality of Asharven
+[y 75 m04] #2635   REBUILT   Mororbrook rises again from the ashes
+[y 75 m05] #2637   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (62 fall)
+[y 75 m05] #2638   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (39 fall)
+[y 75 m05] #2644   CAPTURE   the Empire of Caeliabrook takes Loruholt (pop 179) from the Free League of Ularic
+[y 75 m05] #2645   SACK      the Empire of Caeliabrook puts Loruholt to the torch
+[y 75 m05] #2646   FIRE      fire breaks out in Loruholt
+[y 75 m05] #2649   FIRE OUT  the fire in Loruholt is out: 16% burned, 10 homes lost
+[y 75 m06] #2653   PEACE     the Empire of Caeliabrook and the Free League of Ularic make peace
+[y 75 m08] #2663   CAPTURE   the Empire of Caeliabrook takes Mororbrook (pop 268) from the Principality of Asharven
+[y 75 m08] #2664   CAPTURE   the Empire of Caeliabrook takes Wilimere (pop 358) from the Principality of Asharven
+[y 75 m08] #2665   BATTLE    the Empire of Caeliabrook defeats the Principality of Asharven (28 fall)
+[y 75 m09] #2670   REBUILT   Loruholt rises again from the ashes
+[y 75 m10] #2671   PEACE     the Empire of Caeliabrook and the Principality of Asharven make peace
+[y 76 m01] #2679   FIRE OUT  the fire in Gwynilmar is out: 10% burned, 27 homes lost
+[y 76 m01] #2684   REBUILT   Gwynilmar rises again from the ashes
+[y 76 m05] #2695   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 76 m05] #2696   PLAGUE    pestilence in the province of Wilaewick
+[y 76 m06] #2709   CAPTURE   the Empire of Caeliabrook takes Beliaias (pop 267) from the Principality of Asharven
+[y 76 m07] #2710   PEACE     the Principality of Asharven and the Empire of Caeliabrook make peace
+[y 76 m11] #2721   WAR       the Empire of Caeliabrook declares war on the Free League of Ularic
+[y 76 m11] #2722   DROUGHT   the fields of Wilewick wither
+[y 76 m12] #2729   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (80 fall)
+[y 76 m12] #2730   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (55 fall)
+[y 77 m01] #2733   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (70 fall)
+[y 77 m01] #2734   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (47 fall)
+[y 77 m01] #2736   CAPTURE   the Empire of Caeliabrook takes Caelebrook (pop 364) from the Free League of Ularic
+[y 77 m02] #2740   PEACE     the Empire of Caeliabrook and the Free League of Ularic make peace
+[y 77 m03] #2748   FIRE OUT  the fire in Zanaven is out: 14% burned, 24 homes lost
+[y 77 m04] #2749   REBUILT   Zanaven rises again from the ashes
+[y 77 m05] #2752   WAR       the Empire of Caeliabrook declares war on the Free League of Ularic
+[y 77 m06] #2762   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (78 fall)
+[y 77 m06] #2763   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (52 fall)
+[y 77 m06] #2765   RAID      a caravan of Fenunric is plundered by the Empire of Caeliabrook
+[y 77 m06] #2766   RAID      a caravan of Galilbrook is plundered by the Empire of Caeliabrook
+[y 77 m06] #2767   CAPTURE   the Empire of Caeliabrook takes Dununmar (pop 123) from the Free League of Ularic
+[y 77 m06] #2768   RAID      a caravan of Lorofell is plundered by the Empire of Caeliabrook
+[y 77 m07] #2770   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (64 fall)
+[y 77 m07] #2771   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (42 fall)
+[y 77 m08] #2776   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (58 fall)
+[y 77 m08] #2777   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (37 fall)
+[y 77 m09] #2780   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (54 fall)
+[y 77 m09] #2781   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (33 fall)
+[y 77 m09] #2782   FALLEN    Delia of Rosordor (noble) falls leading the host of the Free League of Ularic
+[y 77 m10] #2796   BATTLE    the Free League of Ularic defeats the Empire of Caeliabrook (41 fall)
+[y 77 m10] #2798   RAID      a caravan of Selistead is plundered by the Free League of Ularic
+[y 77 m10] #2799   RAID      a caravan of Pellaemund is plundered by the Free League of Ularic
+[y 77 m11] #2803   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (71 fall)
+[y 77 m11] #2804   RAID      a caravan of Rosundor is plundered by the Empire of Caeliabrook
+[y 77 m11] #2805   RAID      a caravan of Fenunric is plundered by the Empire of Caeliabrook
+[y 77 m11] #2806   CAPTURE   the Empire of Caeliabrook takes Galilbrook (pop 427) from the Free League of Ularic
+[y 77 m11] #2807   CAPTURE   the Empire of Caeliabrook takes Fenunric (pop 562) from the Free League of Ularic
+[y 77 m11] #2809   SACK      the Empire of Caeliabrook puts Fenunric to the torch
+[y 77 m11] #2810   FIRE      fire breaks out in Fenunric
+[y 77 m11] #2813   FIRE OUT  the fire in Fenunric is out: 20% burned, 37 homes lost
+[y 77 m12] #2818   WAR       the Free League of Ularic declares war on the Principality of Asharven
+[y 77 m12] #2819   CAPTURE   the Free League of Ularic takes Loruholt (pop 168) from the Empire of Caeliabrook
+[y 77 m12] #2820   CAPTURE   the Empire of Caeliabrook takes Alistead (pop 271) from the Free League of Ularic
+[y 77 m12] #2821   SACK      the Empire of Caeliabrook puts Alistead to the torch
+[y 77 m12] #2822   FIRE      fire breaks out in Alistead
+[y 77 m12] #2825   FIRE OUT  the fire in Alistead is out: 18% burned, 15 homes lost
+[y 78 m01] #2828   CAPTURE   the Empire of Caeliabrook takes Lorofell (pop 136) from the Free League of Ularic
+[y 78 m02] #2833   CAPTURE   the Empire of Caeliabrook takes Uloholt (pop 368) from the Free League of Ularic
+[y 78 m03] #2834   PEACE     the Free League of Ularic and the Principality of Asharven make peace
+[y 78 m04] #2837   PEACE     the Empire of Caeliabrook and the Free League of Ularic make peace
+[y 78 m04] #2838   WAR       the Empire of Caeliabrook declares war on the Principality of Asharven
+[y 78 m04] #2839   RAID      a caravan of Pellengard is plundered by the Empire of Caeliabrook
+[y 78 m05] #2844   CAPTURE   the Empire of Caeliabrook takes Pellengard (pop 331) from the Principality of Asharven
+[y 78 m06] #2849   CAPTURE   the Empire of Caeliabrook takes Evormere (pop 227) from the Principality of Asharven
+[y 78 m07] #2850   CAPTURE   the Empire of Caeliabrook takes Evunwyn (pop 569) from the Principality of Asharven
+[y 78 m07] #2851   FALL      the Principality of Asharven is no more (taken by the Empire of Caeliabrook)
+[y 78 m07] #2852   SACK      the Empire of Caeliabrook puts Evunwyn to the torch
+[y 78 m07] #2853   FIRE      fire breaks out in Evunwyn
+[y 78 m07] #2856   FIRE OUT  the fire in Evunwyn is out: 17% burned, 31 homes lost
+[y 78 m07] #2860   REBUILT   Osunven rises again from the ashes
+[y 78 m07] #2861   REBUILT   Evunwyn rises again from the ashes
+[y 78 m12] #2873   FIRE OUT  the fire in Selistead is out: 14% burned, 10 homes lost
+[y 78 m12] #2874   REBUILT   Selistead rises again from the ashes
+[y 79 m12] #2898   FIRE OUT  the fire in Seliaias is out: 7% burned, 40 homes lost
+[y 80 m03] #2910   REBUILT   Uluwick rises again from the ashes
+[y 80 m10] #2935   WAR       the Empire of Caeliabrook declares war on the Free League of Ularic
+[y 80 m10] #2939   REBUILT   Pellengard rises again from the ashes
+[y 80 m11] #2942   RAID      a caravan of Galilbrook is plundered by the Free League of Ularic
+[y 80 m11] #2943   RAID      a caravan of Fenunric is plundered by the Free League of Ularic
+[y 80 m11] #2944   RAID      a caravan of Seliaias is plundered by the Empire of Caeliabrook
+[y 80 m11] #2945   RAID      a caravan of Bramenias is plundered by the Free League of Ularic
+[y 80 m11] #2946   RAID      a caravan of Caelebrook is plundered by the Free League of Ularic
+[y 80 m11] #2947   CAPTURE   the Empire of Caeliabrook takes Loruholt (pop 167) from the Free League of Ularic
+[y 80 m11] #2948   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (65 fall)
+[y 80 m11] #2950   REBUILT   Osarford rises again from the ashes
+[y 80 m12] #2952   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (58 fall)
+[y 80 m12] #2956   FIRE OUT  the fire in Fenunric is out: 9% burned, 17 homes lost
+[y 81 m01] #2958   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (54 fall)
+[y 81 m02] #2963   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (50 fall)
+[y 81 m02] #2967   FAMINE    hunger in Seliaias
+[y 81 m03] #2969   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (46 fall)
+[y 81 m04] #2974   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (43 fall)
+[y 81 m05] #2977   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (41 fall)
+[y 81 m06] #2984   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (39 fall)
+[y 81 m07] #2991   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (37 fall)
+[y 81 m08] #2998   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (36 fall)
+[y 81 m09] #3002   BATTLE    the Empire of Caeliabrook defeats the Free League of Ularic (34 fall)
+[y 81 m10] #3007   PEACE     the Empire of Caeliabrook and the Free League of Ularic make peace
+[y 82 m02] #3030   FIRE OUT  the fire in Seliaias is out: 2% burned, 9 homes lost
+[y 82 m07] #3042   DROUGHT   the fields of Wilaewick wither
+[y 82 m07] #3046   DEATH     Odo of Ashenholt (ruler) dies aged 67 at Seliaias
+[y 82 m07] #3047   CROWN     Njal of Corenholt succeeds Odo of Ashenholt in the Free League of Ularic
+[y 82 m12] #3066   PLOT      the Empire of Caeliabrook uncovers the conspiracy of Ansel of Dunaedor
+[y 82 m12] #3067   EXILE     Ansel of Dunaedor is exiled
+[y 83 m01] #3079   REBUILT   Zanaven rises again from the ashes
+[y 83 m03] #3094   MARRIAGE  Njal of Corenholt weds Katla of Belunven at Seliaias
+[y 83 m03] #3095   PACT      the Free League of Ularic and the Empire of Caeliabrook are bound by marriage
+[y 83 m03] #3096   REBUILT   Lorofell rises again from the ashes
+[y 83 m12] #3117   MUTINY    Thora of Fenowick rises against the Empire of Caeliabrook: 15 settlements break away as the Free League of Belarmere
+[y 83 m12] #3118   WAR       the Empire of Caeliabrook declares war on the Free League of Belarmere
+[y 84 m01] #3125   RAID      a caravan of Ashaford is plundered by the Free League of Belarmere
+[y 84 m01] #3126   RAID      a caravan of Uluwick is plundered by the Free League of Belarmere
+[y 84 m01] #3127   CAPTURE   the Empire of Caeliabrook takes Yrilgard (pop 61) from the Free League of Belarmere
+[y 84 m02] #3128   CAPTURE   the Empire of Caeliabrook takes Selistead (pop 204) from the Free League of Belarmere
+[y 84 m02] #3129   SACK      the Empire of Caeliabrook puts Selistead to the torch
+[y 84 m02] #3130   FIRE      fire breaks out in Selistead
+[y 84 m02] #3133   FIRE OUT  the fire in Selistead is out: 19% burned, 12 homes lost
+[y 84 m02] #3134   REBUILT   Selistead rises again from the ashes
+[y 84 m03] #3137   CAPTURE   the Empire of Caeliabrook takes Bramenias (pop 272) from the Free League of Belarmere
+[y 84 m03] #3138   SACK      the Empire of Caeliabrook puts Bramenias to the torch
+[y 84 m03] #3139   FIRE      fire breaks out in Bramenias
+[y 84 m03] #3142   FIRE OUT  the fire in Bramenias is out: 18% burned, 16 homes lost
+[y 84 m03] #3144   CAPTURE   the Free League of Belarmere takes Zanilthas (pop 494) from the Empire of Caeliabrook
+[y 84 m03] #3147   REBUILT   Bramenias rises again from the ashes
+[y 84 m03] #3151   CAPTURE   the Empire of Caeliabrook takes Dununmar (pop 127) from the Free League of Belarmere
+[y 84 m03] #3152   SACK      the Empire of Caeliabrook puts Dununmar to the torch
+[y 84 m03] #3153   FIRE      fire breaks out in Dununmar
+[y 84 m03] #3156   FIRE OUT  the fire in Dununmar is out: 18% burned, 8 homes lost
+[y 84 m05] #3162   CAPTURE   the Empire of Caeliabrook takes Caelebrook (pop 363) from the Free League of Belarmere
+[y 84 m05] #3163   CAPTURE   the Free League of Belarmere takes Wilimere (pop 352) from the Empire of Caeliabrook
+[y 84 m05] #3164   SACK      the Free League of Belarmere puts Wilimere to the torch
+[y 84 m05] #3165   FIRE      fire breaks out in Wilimere
+[y 84 m05] #3166   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (51 fall)
+[y 84 m05] #3167   FALLEN    Aldric of Corunmere (noble) falls leading the host of the Empire of Caeliabrook
+[y 84 m05] #3172   FIRE OUT  the fire in Wilimere is out: 19% burned, 22 homes lost
+[y 84 m05] #3173   REBUILT   Zanigard rises again from the ashes
+[y 84 m05] #3174   REBUILT   Dununmar rises again from the ashes
+[y 84 m06] #3178   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (53 fall)
+[y 84 m06] #3179   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (33 fall)
+[y 84 m06] #3183   CAPTURE   the Empire of Caeliabrook takes Galilbrook (pop 436) from the Free League of Belarmere
+[y 84 m07] #3187   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (42 fall)
+[y 84 m07] #3188   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (27 fall)
+[y 84 m08] #3198   PEACE     the Free League of Belarmere and the Empire of Caeliabrook make peace
+[y 84 m08] #3201   REBUILT   Wilimere rises again from the ashes
+[y 84 m11] #3212   WAR       the Free League of Ularic declares war on the Free League of Belarmere
+[y 84 m11] #3219   FIRE OUT  the fire in Halafell is out: 4% burned, 9 homes lost
+[y 84 m12] #3224   RAID      a caravan of Ulengard is plundered by the Free League of Belarmere
+[y 84 m12] #3225   RAID      a caravan of Fenunric is plundered by the Free League of Ularic
+[y 84 m12] #3226   RAID      a caravan of Lorofell is plundered by the Free League of Ularic
+[y 84 m12] #3227   RAID      a caravan of Fenunric is plundered by the Free League of Ularic
+[y 84 m12] #3228   REBUILT   Halafell rises again from the ashes
+[y 84 m12] #3229   CAPTURE   the Free League of Belarmere takes Osunven (pop 459) from the Free League of Ularic
+[y 85 m02] #3241   CAPTURE   the Free League of Ularic takes Alistead (pop 66) from the Free League of Belarmere
+[y 85 m02] #3242   CAPTURE   the Free League of Belarmere takes Rosundor (pop 360) from the Free League of Ularic
+[y 85 m04] #3243   WAR       the Empire of Caeliabrook declares war on the Free League of Belarmere
+[y 85 m04] #3244   RAID      a caravan of Caelebrook is plundered by the Free League of Belarmere
+[y 85 m04] #3248   CAPTURE   the Free League of Ularic takes Fenunric (pop 618) from the Free League of Belarmere
+[y 85 m04] #3250   COURT     the Free League of Belarmere moves its court to Zanaven
+[y 85 m05] #3251   PEACE     the Free League of Ularic and the Free League of Belarmere make peace
+[y 85 m05] #3253   RAID      a caravan of Selistead is plundered by the Free League of Belarmere
+[y 85 m05] #3254   REBUILT   Osarford rises again from the ashes
+[y 85 m05] #3255   CAPTURE   the Empire of Caeliabrook takes Rosiaholt (pop 109) from the Free League of Belarmere
+[y 85 m06] #3256   CAPTURE   the Empire of Caeliabrook takes Wilimere (pop 354) from the Free League of Belarmere
+[y 85 m06] #3257   BATTLE    the Empire of Caeliabrook defeats the Free League of Belarmere (54 fall)
+[y 85 m07] #3260   RAID      a caravan of Halafell is plundered by the Free League of Belarmere
+[y 85 m07] #3261   RAID      a caravan of Mororbrook is plundered by the Free League of Belarmere
+[y 85 m07] #3262   RAID      a caravan of Mororbrook is plundered by the Free League of Belarmere
+[y 85 m07] #3263   RAID      a caravan of Uluwick is plundered by the Free League of Belarmere
+[y 85 m07] #3264   RAID      a caravan of Bramuwyn is plundered by the Free League of Belarmere
+[y 85 m07] #3265   RAID      a caravan of Osarford is plundered by the Free League of Belarmere
+[y 85 m07] #3266   RAID      a caravan of Gwynilmar is plundered by the Free League of Belarmere
+[y 85 m07] #3267   RAID      a caravan of Varawyn is plundered by the Free League of Belarmere
+[y 85 m07] #3270   CAPTURE   the Empire of Caeliabrook takes Zanilthas (pop 487) from the Free League of Belarmere
+[y 85 m08] #3276   CAPTURE   the Empire of Caeliabrook takes Osunven (pop 459) from the Free League of Belarmere
+[y 85 m10] #3283   CAPTURE   the Empire of Caeliabrook takes Uloholt (pop 380) from the Free League of Belarmere
+[y 85 m11] #3288   PEACE     the Free League of Belarmere and the Empire of Caeliabrook make peace
+[y 86 m09] #3316   REBUILT   Alistead rises again from the ashes
+[y 87 m03] #3339   WAR       the Empire of Caeliabrook declares war on the Free League of Belarmere
+[y 87 m04] #3345   CAPTURE   the Empire of Caeliabrook takes Halarthas (pop 21) from the Free League of Belarmere
+[y 87 m04] #3346   SACK      the Empire of Caeliabrook puts Halarthas to the torch
+[y 87 m04] #3347   FIRE      fire breaks out in Halarthas
+[y 87 m04] #3350   FIRE OUT  the fire in Halarthas is out: 21% burned, 1 homes lost
+[y 87 m04] #3351   REBUILT   Halarthas rises again from the ashes
+[y 87 m05] #3356   MUTINY    Odo of Rosestead rises against the Empire of Caeliabrook: 10 settlements break away as the Free League of Bramufell
+[y 87 m05] #3357   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 87 m06] #3359   RAID      a caravan of Varibrook is plundered by the Free League of Bramufell
+[y 87 m06] #3360   RAID      a caravan of Varibrook is plundered by the Free League of Bramufell
+[y 87 m06] #3361   RAID      a caravan of Morestead is plundered by the Free League of Bramufell
+[y 87 m07] #3366   CAPTURE   the Free League of Bramufell takes Rosiaholt (pop 115) from the Empire of Caeliabrook
+[y 87 m07] #3367   CAPTURE   the Empire of Caeliabrook takes Zanaven (pop 595) from the Free League of Belarmere
+[y 87 m07] #3368   COURT     the Free League of Belarmere moves its court to Rosundor
+[y 87 m07] #3369   SACK      the Empire of Caeliabrook puts Zanaven to the torch
+[y 87 m07] #3370   FIRE      fire breaks out in Zanaven
+[y 87 m07] #3373   FIRE OUT  the fire in Zanaven is out: 15% burned, 29 homes lost
+[y 87 m07] #3375   REBUILT   Zanaven rises again from the ashes
+[y 87 m08] #3376   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 87 m08] #3377   CAPTURE   the Empire of Caeliabrook takes Evormere (pop 230) from the Free League of Belarmere
+[y 87 m08] #3378   SACK      the Empire of Caeliabrook puts Evormere to the torch
+[y 87 m08] #3379   FIRE      fire breaks out in Evormere
+[y 87 m08] #3382   FIRE OUT  the fire in Evormere is out: 17% burned, 11 homes lost
+[y 87 m08] #3383   REBUILT   Evormere rises again from the ashes
+[y 87 m08] #3386   DEATH     Odo of Rosestead (ruler) dies aged 83 at Ashaford
+[y 87 m08] #3387   CROWN     Frey of Gwynaeford succeeds Odo of Rosestead in the Free League of Bramufell
+[y 87 m08] #3388   CAPTURE   the Empire of Caeliabrook takes Pellengard (pop 346) from the Free League of Belarmere
+[y 87 m09] #3389   CAPTURE   the Empire of Caeliabrook takes Rosundor (pop 357) from the Free League of Belarmere
+[y 87 m09] #3390   COURT     the Free League of Belarmere moves its court to Lorofell
+[y 87 m10] #3391   CAPTURE   the Empire of Caeliabrook takes Lorofell (pop 145) from the Free League of Belarmere
+[y 87 m10] #3392   FALL      the Free League of Belarmere is no more (taken by the Empire of Caeliabrook)
+[y 88 m12] #3433   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 89 m01] #3436   RAID      a caravan of Morestead is plundered by the Free League of Bramufell
+[y 89 m01] #3437   RAID      a caravan of Ashaford is plundered by the Empire of Caeliabrook
+[y 89 m01] #3438   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 89 m01] #3439   RAID      a caravan of Uluwick is plundered by the Empire of Caeliabrook
+[y 89 m01] #3440   RAID      a caravan of Dunaven is plundered by the Free League of Bramufell
+[y 89 m01] #3441   RAID      a caravan of Uluwick is plundered by the Empire of Caeliabrook
+[y 89 m01] #3442   CAPTURE   the Empire of Caeliabrook takes Rosiaholt (pop 116) from the Free League of Bramufell
+[y 89 m02] #3446   CAPTURE   the Empire of Caeliabrook takes Beliaias (pop 281) from the Free League of Bramufell
+[y 89 m02] #3451   CAPTURE   the Free League of Bramufell takes Bramuwyn (pop 487) from the Empire of Caeliabrook
+[y 89 m02] #3452   SACK      the Free League of Bramufell puts Bramuwyn to the torch
+[y 89 m02] #3453   FIRE      fire breaks out in Bramuwyn
+[y 89 m02] #3456   FIRE OUT  the fire in Bramuwyn is out: 16% burned, 27 homes lost
+[y 89 m03] #3457   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 89 m03] #3460   REBUILT   Bramuwyn rises again from the ashes
+[y 89 m04] #3461   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 89 m05] #3468   RAID      a caravan of Pellaemund is plundered by the Free League of Bramufell
+[y 89 m05] #3469   RAID      a caravan of Rosiaholt is plundered by the Free League of Bramufell
+[y 89 m05] #3470   RAID      a caravan of Morestead is plundered by the Free League of Bramufell
+[y 89 m05] #3471   RAID      a caravan of Galilbrook is plundered by the Free League of Bramufell
+[y 89 m05] #3472   RAID      a caravan of Belunford is plundered by the Free League of Bramufell
+[y 89 m05] #3479   CAPTURE   the Empire of Caeliabrook takes Bramuwyn (pop 487) from the Free League of Bramufell
+[y 89 m06] #3480   CAPTURE   the Free League of Bramufell takes Beliaias (pop 281) from the Empire of Caeliabrook
+[y 89 m06] #3485   CAPTURE   the Empire of Caeliabrook takes Osarford (pop 244) from the Free League of Bramufell
+[y 89 m07] #3486   CAPTURE   the Empire of Caeliabrook takes Varawyn (pop 194) from the Free League of Bramufell
+[y 89 m07] #3487   CAPTURE   the Free League of Bramufell takes Rosiaholt (pop 116) from the Empire of Caeliabrook
+[y 89 m07] #3488   SACK      the Free League of Bramufell puts Rosiaholt to the torch
+[y 89 m07] #3489   FIRE      fire breaks out in Rosiaholt
+[y 89 m07] #3492   FIRE OUT  the fire in Rosiaholt is out: 18% burned, 7 homes lost
+[y 89 m08] #3494   REBUILT   Rosiaholt rises again from the ashes
+[y 89 m08] #3497   CAPTURE   the Free League of Bramufell takes Belunford (pop 166) from the Empire of Caeliabrook
+[y 89 m08] #3501   CAPTURE   the Empire of Caeliabrook takes Uluwick (pop 500) from the Free League of Bramufell
+[y 89 m09] #3502   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 89 m09] #3508   REBUILT   Mororbrook rises again from the ashes
+[y 89 m10] #3515   PLAGUE    pestilence in the province of Caelormere
+[y 90 m12] #3549   FIRE OUT  the fire in Halafell is out: 11% burned, 21 homes lost
+[y 91 m03] #3558   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 91 m04] #3565   RAID      a caravan of Evunwyn is plundered by the Empire of Caeliabrook
+[y 91 m04] #3566   RAID      a caravan of Zanaven is plundered by the Free League of Bramufell
+[y 91 m04] #3567   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 91 m04] #3568   CAPTURE   the Empire of Caeliabrook takes Belunford (pop 140) from the Free League of Bramufell
+[y 91 m04] #3571   FIRE OUT  the fire in Uluwick is out: 4% burned, 7 homes lost
+[y 91 m05] #3572   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 91 m05] #3575   REBUILT   Uluwick rises again from the ashes
+[y 91 m07] #3583   REBUILT   Halafell rises again from the ashes
+[y 91 m08] #3589   FIRE OUT  the fire in Fenunric is out: 10% burned, 21 homes lost
+[y 91 m09] #3594   REBUILT   Galilbrook rises again from the ashes
+[y 93 m04] #3639   REBUILT   Fenunric rises again from the ashes
+[y 93 m07] #3648   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 93 m08] #3651   RAID      a caravan of Evormere is plundered by the Free League of Bramufell
+[y 93 m08] #3652   RAID      a caravan of Varawyn is plundered by the Free League of Bramufell
+[y 93 m08] #3653   RAID      a caravan of Zanilthas is plundered by the Empire of Caeliabrook
+[y 93 m08] #3654   RAID      a caravan of Zanilthas is plundered by the Empire of Caeliabrook
+[y 93 m08] #3655   RAID      a caravan of Varibrook is plundered by the Free League of Bramufell
+[y 93 m08] #3656   RAID      a caravan of Beliaias is plundered by the Empire of Caeliabrook
+[y 93 m08] #3657   CAPTURE   the Empire of Caeliabrook takes Rosiaholt (pop 112) from the Free League of Bramufell
+[y 93 m08] #3658   CAPTURE   the Empire of Caeliabrook takes Beliaias (pop 297) from the Free League of Bramufell
+[y 93 m09] #3659   CAPTURE   the Free League of Bramufell takes Uluwick (pop 503) from the Empire of Caeliabrook
+[y 93 m11] #3669   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 93 m12] #3670   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 94 m01] #3678   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (73 fall)
+[y 94 m01] #3679   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (50 fall)
+[y 94 m01] #3681   RAID      a caravan of Ashaford is plundered by the Empire of Caeliabrook
+[y 94 m01] #3682   RAID      a caravan of Uluwick is plundered by the Empire of Caeliabrook
+[y 94 m01] #3683   RAID      a caravan of Gwynilmar is plundered by the Empire of Caeliabrook
+[y 94 m02] #3690   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (63 fall)
+[y 94 m02] #3691   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (42 fall)
+[y 94 m02] #3693   CAPTURE   the Empire of Caeliabrook takes Gwynilmar (pop 804) from the Free League of Bramufell
+[y 94 m03] #3695   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (47 fall)
+[y 94 m04] #3702   ORE       a rich lode is struck at Halarthas
+[y 94 m04] #3703   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (44 fall)
+[y 94 m05] #3708   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (43 fall)
+[y 94 m05] #3710   CAPTURE   the Empire of Caeliabrook takes Ashaford (pop 893) from the Free League of Bramufell
+[y 94 m05] #3711   COURT     the Free League of Bramufell moves its court to Evunwyn
+[y 94 m06] #3717   RAID      a caravan of Dunaven is plundered by the Free League of Bramufell
+[y 94 m06] #3718   RAID      a caravan of Rosiaholt is plundered by the Free League of Bramufell
+[y 94 m08] #3728   CAPTURE   the Empire of Caeliabrook takes Uluwick (pop 448) from the Free League of Bramufell
+[y 94 m08] #3729   SACK      the Empire of Caeliabrook puts Uluwick to the torch
+[y 94 m08] #3730   FIRE      fire breaks out in Uluwick
+[y 94 m08] #3731   BATTLE    the Empire of Caeliabrook defeats the Free League of Bramufell (30 fall)
+[y 94 m08] #3735   FIRE OUT  the fire in Uluwick is out: 16% burned, 23 homes lost
+[y 94 m09] #3740   PLAGUE    pestilence in the province of Seliford
+[y 94 m10] #3744   PEACE     the Empire of Caeliabrook and the Free League of Bramufell make peace
+[y 94 m10] #3745   DROUGHT   the fields of Pellilstead wither
+[y 94 m11] #3754   FAMINE    hunger in Morestead (after the drought/plague)
+[y 95 m01] #3758   REBUILT   Uluwick rises again from the ashes
+[y 95 m06] #3779   WAR       the Empire of Caeliabrook declares war on the Free League of Bramufell
+[y 95 m07] #3788   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 95 m07] #3789   RAID      a caravan of Wilimere is plundered by the Empire of Caeliabrook
+[y 95 m07] #3790   RAID      a caravan of Zanilthas is plundered by the Empire of Caeliabrook
+[y 95 m07] #3791   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 95 m07] #3792   RAID      a caravan of Evunwyn is plundered by the Empire of Caeliabrook
+[y 95 m07] #3793   CAPTURE   the Empire of Caeliabrook takes Mororbrook (pop 266) from the Free League of Bramufell
+[y 95 m08] #3794   CAPTURE   the Empire of Caeliabrook takes Wilimere (pop 306) from the Free League of Bramufell
+[y 95 m08] #3795   SACK      the Empire of Caeliabrook puts Wilimere to the torch
+[y 95 m08] #3796   FIRE      fire breaks out in Wilimere
+[y 95 m08] #3799   FIRE OUT  the fire in Wilimere is out: 18% burned, 17 homes lost
+[y 95 m08] #3803   CAPTURE   the Empire of Caeliabrook takes Evunwyn (pop 590) from the Free League of Bramufell
+[y 95 m08] #3805   COURT     the Free League of Bramufell moves its court to Zanilthas
+[y 95 m08] #3806   SACK      the Empire of Caeliabrook puts Evunwyn to the torch
+[y 95 m08] #3807   FIRE      fire breaks out in Evunwyn
+[y 95 m08] #3810   FIRE OUT  the fire in Evunwyn is out: 18% burned, 33 homes lost
+[y 95 m09] #3811   WAR       the Free League of Ularic declares war on the Free League of Bramufell
+[y 95 m09] #3812   REBUILT   Wilimere rises again from the ashes
+[y 95 m09] #3813   REBUILT   Evunwyn rises again from the ashes
+[y 95 m09] #3814   CAPTURE   the Empire of Caeliabrook takes Zanilthas (pop 581) from the Free League of Bramufell
+[y 95 m09] #3815   FALL      the Free League of Bramufell is no more (taken by the Empire of Caeliabrook)
+[y 96 m02] #3826   REBUILT   Zanilthas rises again from the ashes
+[y 96 m10] #3853   DROUGHT   the fields of Wilaewick wither
+[y 98 m06] #3890   ORE       a rich lode is struck at Pelliamund
+[y 98 m06] #3897   MUTINY    Odo of Alorgard rises against the Empire of Caeliabrook: 10 settlements break away as the Principality of Dunaegard
+[y 98 m06] #3898   WAR       the Empire of Caeliabrook declares war on the Principality of Dunaegard
+[y 98 m07] #3901   RAID      a caravan of Mororbrook is plundered by the Empire of Caeliabrook
+[y 98 m07] #3902   RAID      a caravan of Beliaias is plundered by the Empire of Caeliabrook
+[y 98 m07] #3903   RAID      a caravan of Varawyn is plundered by the Principality of Dunaegard
+[y 98 m07] #3904   RAID      a caravan of Wilimere is plundered by the Empire of Caeliabrook
+[y 98 m07] #3905   RAID      a caravan of Rosiaholt is plundered by the Empire of Caeliabrook
+[y 98 m07] #3906   CAPTURE   the Empire of Caeliabrook takes Rosiaholt (pop 116) from the Principality of Dunaegard
+[y 98 m08] #3909   CAPTURE   the Empire of Caeliabrook takes Beliaias (pop 300) from the Principality of Dunaegard
+[y 98 m09] #3912   CAPTURE   the Principality of Dunaegard takes Osarford (pop 458) from the Empire of Caeliabrook
+[y 98 m09] #3913   SACK      the Principality of Dunaegard puts Osarford to the torch
+[y 98 m09] #3914   FIRE      fire breaks out in Osarford
+[y 98 m09] #3919   FIRE OUT  the fire in Osarford is out: 17% burned, 28 homes lost
+[y 98 m09] #3920   CAPTURE   the Principality of Dunaegard takes Varawyn (pop 196) from the Empire of Caeliabrook
+[y 98 m11] #3923   CAPTURE   the Principality of Dunaegard takes Uluwick (pop 449) from the Empire of Caeliabrook
+[y 98 m11] #3924   BATTLE    the Empire of Caeliabrook defeats the Principality of Dunaegard (57 fall)
+[y 98 m11] #3925   FALLEN    Godric of Ashenmund (noble) falls leading the host of the Principality of Dunaegard
+[y 98 m12] #3929   RAID      a caravan of Pellaemund is plundered by the Principality of Dunaegard
+[y 98 m12] #3930   RAID      a caravan of Zanigard is plundered by the Principality of Dunaegard
+[y 98 m12] #3931   RAID      a caravan of Beliawyn is plundered by the Principality of Dunaegard
+[y 98 m12] #3932   RAID      a caravan of Rosiaholt is plundered by the Principality of Dunaegard
+[y 98 m12] #3933   RAID      a caravan of Pellaemund is plundered by the Principality of Dunaegard
+[y 98 m12] #3934   RAID      a caravan of Varibrook is plundered by the Principality of Dunaegard
+[y 98 m12] #3935   CAPTURE   the Empire of Caeliabrook takes Evunwyn (pop 609) from the Principality of Dunaegard
+[y 99 m01] #3939   CAPTURE   the Empire of Caeliabrook takes Wilimere (pop 305) from the Principality of Dunaegard
+[y 99 m02] #3941   CAPTURE   the Empire of Caeliabrook takes Mororbrook (pop 276) from the Principality of Dunaegard
+[y 99 m02] #3942   FAMINE    hunger in Varibrook
+[y 99 m02] #3943   FAMINE    hunger in Evunwyn
+[y 99 m03] #3944   FAMINE    hunger in Gwynilmar
+[y 99 m04] #3946   CAPTURE   the Empire of Caeliabrook takes Zanilthas (pop 587) from the Principality of Dunaegard
+[y 99 m05] #3950   CAPTURE   the Principality of Dunaegard takes Varibrook (pop 937) from the Empire of Caeliabrook
+[y 99 m05] #3953   DEATH     Fulk of Norargard (ruler) dies aged 59 at Pellaemund
+[y 99 m05] #3954   CROWN     Hamon of Seluthas succeeds Fulk of Norargard in the Empire of Caeliabrook (elected)
+[y 99 m06] #3955   CAPTURE   the Empire of Caeliabrook takes Uluwick (pop 449) from the Principality of Dunaegard
+[y 99 m06] #3961   FIRE OUT  the fire in Zanigard is out: 13% burned, 16 homes lost
+[y 99 m06] #3963   CAPTURE   the Principality of Dunaegard takes Zanigard (pop 381) from the Empire of Caeliabrook
+[y 99 m07] #3964   CAPTURE   the Empire of Caeliabrook takes Varawyn (pop 259) from the Principality of Dunaegard
+[y 99 m08] #3972   CAPTURE   the Principality of Dunaegard takes Dunaven (pop 203) from the Empire of Caeliabrook
+[y 99 m09] #3978   CAPTURE   the Empire of Caeliabrook takes Osarford (pop 351) from the Principality of Dunaegard
+[y 99 m09] #3979   SACK      the Empire of Caeliabrook puts Osarford to the torch
+[y 99 m09] #3980   FIRE      fire breaks out in Osarford
+[y 99 m09] #3983   FIRE OUT  the fire in Osarford is out: 18% burned, 23 homes lost
+[y 99 m10] #3984   CAPTURE   the Principality of Dunaegard takes Beliawyn (pop 271) from the Empire of Caeliabrook
+[y 99 m10] #3985   SACK      the Principality of Dunaegard puts Beliawyn to the torch
+[y 99 m10] #3986   FIRE      fire breaks out in Beliawyn
+[y 99 m10] #3989   FIRE OUT  the fire in Beliawyn is out: 17% burned, 16 homes lost
+[y 99 m11] #3993   FAMINE    hunger in Bramuwyn
+[y 99 m12] #3998   FAMINE    hunger in Morestead
+[y 99 m12] #4007   MARRIAGE  Odo of Ashaeholt weds Hamon of Seluthas at Pellaemund
+[y100 m01] #4008   PEACE     the Principality of Dunaegard and the Empire of Caeliabrook make peace
+--- summary at year 100 ---
+population 18100, notables 215 (promoted 201), events 4008: wars 29, mutinies 6 (recognised 0), captures 123, battles 59, realms fallen 6, annexations 0, successions 6, plots revealed 2, executions 1, plagues 13, droughts 26, famines 75, fires 122 (great 0, rebuilt 102, sacks 23), marriages 17 (pacts 1), caravans lost 107, fallen commanders 5
+  the Empire of Caeliabrook                    settlements  28  pop  12307  cohesion 0.39  legitimacy 0.23  admin 8.4/33.3  ruler Hamon of Seluthas
+  the Free League of Ularic                    settlements   4  pop   2215  cohesion 1.00  legitimacy 0.57  admin 7.9/4.1  ruler Njal of Corenholt
+  the Principality of Dunaegard                settlements   8  pop   3578  cohesion 0.74  legitimacy 0.47  admin 8.2/8.1  ruler Odo of Alorgard

@@ -1,0 +1,149 @@
+{
+  "schema": "realm-combat/1",
+  "id": "group_fights",
+  "version": 1,
+  "doc": "Fights up to ~20 per side (P5: a war band of up to about 20 with orders you could shout). Bubble agents run at 4-10 Hz; Focus tier (1-20 actors) runs full combat AI per frame. The rules keep big fights readable: a few attack at once, the rest circle, shout, shoot and throw.",
+  "attack_tokens": {
+    "doc": "Melee attackers allowed to engage one target at once. Others wait in the ring.",
+    "by_difficulty": {
+      "story": 1,
+      "easy": 2,
+      "normal": 3,
+      "hard": 4,
+      "brutal": 5
+    },
+    "ranged_tokens": 2,
+    "vs_npc": 3,
+    "token_priority": "aggression x (1 + glory_target if target is famous) - distance/4; Loyal protectors jump the queue",
+    "knob_requested": "combat.max_attackers (0 = from difficulty)"
+  },
+  "ring": {
+    "slots": 8,
+    "engage_radius": "weapon reach + 0.3 m",
+    "wait_radius_m": [
+      2.5,
+      4.5
+    ],
+    "waiting_behaviour": [
+      "circle to flank (Bold, skill)",
+      "taunt bark + habit idle",
+      "throw improvised items (Timid, thrown family)",
+      "pick up dropped weapons",
+      "bandage allies (healer role)",
+      "loot (Greedy)"
+    ]
+  },
+  "roles": [
+    {
+      "id": "front",
+      "from": "shield or polearm, Guard bias",
+      "behaviour": "holds the line, braces, blocks for others"
+    },
+    {
+      "id": "striker",
+      "from": "blade/heavy/blunt, Press bias",
+      "behaviour": "takes attack tokens first"
+    },
+    {
+      "id": "flanker",
+      "from": "short or blade, Bold + skill",
+      "behaviour": "circles to backs: back hits x1.25, backstabs"
+    },
+    {
+      "id": "shooter",
+      "from": "ranged/thrown",
+      "behaviour": "keeps 8-25 m, needs line of fire; won't shoot into a melee with friendly_fire = full unless Cruel"
+    },
+    {
+      "id": "support",
+      "from": "healer role, casters",
+      "behaviour": "bandages, buffs, casts (magic gating by personality and law)"
+    },
+    {
+      "id": "leader",
+      "from": "party leader / band captain",
+      "behaviour": "barks orders, morale anchor; their fall costs 25 morale"
+    }
+  ],
+  "formations": [
+    {
+      "id": "line",
+      "trigger": "order 'hold' with 3+ melee",
+      "effect": "even spacing 1.2 m facing the threat",
+      "visible": "a neat row"
+    },
+    {
+      "id": "shield_wall",
+      "trigger": "line with 3+ shields (auto)",
+      "effect": "adjacent shields share blocks (unarmed.guard style), arrow cover x1.5, move x0.5",
+      "visible": "overlapping shields, archers' arrows thudding in"
+    },
+    {
+      "id": "hedge",
+      "trigger": "line with 3+ polearms (auto)",
+      "effect": "everyone braced; charging into it is suicide",
+      "visible": "a row of points"
+    },
+    {
+      "id": "ring",
+      "trigger": "surrounded with 4+ allies",
+      "effect": "back-to-back: no back hits",
+      "visible": "a tight circle"
+    },
+    {
+      "id": "rabble",
+      "trigger": "default for untrained (skill < 20)",
+      "effect": "no formation; attack tokens only",
+      "visible": "a mob"
+    }
+  ],
+  "orders": {
+    "doc": "Three shouted orders (GAME_PLAN 4.9). Keys in input_modes.json. Each order is a bark the enemy hears too.",
+    "hold": "form line/shield wall/hedge where you point; archers volley on your release",
+    "follow": "stay within 6 m of you, engage what attacks you",
+    "charge": "everyone takes tokens on the nearest enemies; +10 morale for 10 s; formation breaks",
+    "obedience": "band members obey with chance 0.7 + 0.3 x loyal+ - 0.2 x hot+ (Hot ones may charge on their own)"
+  },
+  "morale": {
+    "doc": "Per side, 0..100, starts at the mean of members' morale_base + leader Presence bonus. Visible through barks, postures and the rout itself.",
+    "events": {
+      "ally_down": "-8 x (1 + 0.5 x loyal+ of the observer)",
+      "leader_down": -25,
+      "enemy_down": 6,
+      "enemy_leader_down": 20,
+      "outnumbered_per_extra_ratio": -6,
+      "on_fire_nearby": -10,
+      "undead_present": "-10 (pious+ x 15 cancels)",
+      "monster_bigger_than_door": -12,
+      "spell_flash_first_time": -5,
+      "order_charge": 10,
+      "allies_arrive": 15,
+      "brace_kill": 5
+    },
+    "waver_at": 30,
+    "rout_at": 15,
+    "surrender_at": 5,
+    "waver": "Timid members (bold- > 0.3) start fleeing; others Guard",
+    "rout": "everyone flees except oath(vengeance), protect_allies > 0.8 and the berserk; each fleeing ally -4 morale (cascade)",
+    "surrender": "cornered members yield (defeat.json yield)",
+    "rally": "a leader with Presence > 60 standing still and shouting for 3 s: +15, once per fight"
+  },
+  "friendly_fire": {
+    "knob": "combat.friendly_fire",
+    "off": 0.0,
+    "reduced": 0.35,
+    "full": 1.0,
+    "doc": "Sweeps, heavy arcs, thrown flasks and spells hit allies. With 'full', formation matters and Cruel archers shoot into melees."
+  },
+  "scale": {
+    "max_per_side_focus": 20,
+    "beyond_focus": "Bubble 'skirmish brain' at 4 Hz: tokens and morale only, no feints or reading",
+    "beyond_bubble": "fights outside the Bubble autoresolve (combat.autoresolve, POL_Battle)",
+    "perf_doc": "20 v 20 = 40 hit sweepers; only token holders sweep each frame (<= 3 per target), others run at 4 Hz"
+  },
+  "crowds": {
+    "bystanders": "civilians flee (Timid) or watch (Bold, vice(gambling) bet); guards come at the bark 'Guards!' within hearing (30 m)",
+    "children": "never fight; flee to a household member; cannot be targeted by AI and hits pass through them",
+    "brawl_ring": "a consensual brawl forms a ring of watchers at 2.5 m who cheer, bet and shove fighters back in"
+  }
+}

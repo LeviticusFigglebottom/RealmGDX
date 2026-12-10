@@ -1,0 +1,25 @@
+// Fantasy theme stand-in (SIM_CONTRACT §14): turns NameRef seeds, core tokens and Events into words
+// and colours. Shared by chronicle_cli and the GDExtension binding so both print identical text.
+// This is the theme side: the library (chronicle/src) never sees these nouns.
+#pragma once
+#include <string>
+#include "world.h"
+
+namespace theme {
+std::string place_name(chr::u32 seed);
+std::string person_name(const chr::World& w, chr::EntityId id);
+std::string realm_name(const chr::World& w, chr::EntityId id);
+std::string town(const chr::World& w, chr::EntityId id);
+std::string date(chr::Tick t);
+const char* trait_name(int t);
+const char* good_name(int g);
+const char* role_name(chr::TagId r);
+const char* biome_name(int b);              // registry biome id (data/biomes) for a core biome class
+// One line per event (theme grammar stand-in). Empty for kinds without text.
+std::string describe(const chr::World& w, const chr::Event& e);
+// Events the chronicle ticker and the divergence test print ("major history").
+bool is_major(const chr::Event& e, chr::fx min_importance);
+// Colours as 0xRRGGBB.
+chr::u32 realm_color(const chr::World& w, chr::EntityId f);
+chr::u32 biome_color(int b, int height);
+} // namespace theme

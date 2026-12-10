@@ -1,0 +1,658 @@
+chronicle_cli preset=old_empire seed=18 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=265 households=2403 population=10900 caravans=25 map=250x250
+[y  0 m01] #18     MARRIAGE  Juta of Yrustead weds Maud of Ithegard at Queneric
+[y  0 m03] #24     MARRIAGE  Fulk of Halildor weds Ansel of Varenias at Gwynengard
+[y  0 m09] #27     DROUGHT   the fields of Gwynefell wither
+[y  1 m01] #31     NUDGE     Maud of Ithegard: bold +0
+[y  1 m08] #38     ORE       a rich lode is struck at Selenford
+[y  2 m02] #50     REBUILT   Quenamere rises again from the ashes
+[y  2 m08] #59     DROUGHT   the fields of Dunargard wither
+[y  3 m03] #71     WAR       the Empire of Yrimar declares war on the Kingdom of Evimar
+[y  3 m04] #77     CAPTURE   the Empire of Yrimar takes Gwynengard (pop 479) from the Kingdom of Evimar
+[y  3 m04] #79     COURT     the Kingdom of Evimar moves its court to Ashiaford
+[y  3 m05] #84     CAPTURE   the Empire of Yrimar takes Ashiaford (pop 72) from the Kingdom of Evimar
+[y  3 m05] #85     FALL      the Kingdom of Evimar is no more (taken by the Empire of Yrimar)
+[y  3 m12] #92     MARRIAGE  Odo of Evarven weds Odo of Varenmund at Queneric
+[y  5 m07] #109    ORE       a rich lode is struck at Bramedor
+[y  7 m04] #141    WAR       the Empire of Yrimar declares war on the Kingdom of Pellothas
+[y  7 m05] #148    CAPTURE   the Empire of Yrimar takes Rosaemund (pop 460) from the Kingdom of Pellothas
+[y  7 m05] #150    COURT     the Kingdom of Pellothas moves its court to Draogard
+[y  7 m06] #151    CAPTURE   the Empire of Yrimar takes Draogard (pop 418) from the Kingdom of Pellothas
+[y  7 m06] #152    COURT     the Kingdom of Pellothas moves its court to Galunias
+[y  7 m07] #153    CAPTURE   the Empire of Yrimar takes Galunias (pop 151) from the Kingdom of Pellothas
+[y  7 m07] #154    FALL      the Kingdom of Pellothas is no more (taken by the Empire of Yrimar)
+[y  7 m08] #162    REBUILT   Quenilven rises again from the ashes
+[y  7 m10] #165    REBUILT   Bramidor rises again from the ashes
+[y  8 m02] #171    PLAGUE    pestilence in the province of Drailric
+[y  8 m04] #172    PLAGUE    pestilence in the province of Kelenstead
+[y  9 m10] #190    REBUILT   Rosaemund rises again from the ashes
+[y 11 m05] #210    FIRE OUT  the fire in Bramedor is out: 8% burned, 10 homes lost
+[y 12 m09] #232    FIRE OUT  the fire in Kelengard is out: 26% burned, 2 homes lost
+[y 12 m10] #233    REBUILT   Kelengard rises again from the ashes
+[y 12 m10] #234    REBUILT   Bramunmund rises again from the ashes
+[y 16 m01] #282    DROUGHT   the fields of Loriafell wither
+[y 16 m06] #296    FAMINE    hunger in Dunistead (after the drought/plague)
+[y 16 m06] #301    REBUILT   Belenford rises again from the ashes
+[y 17 m09] #334    PLAGUE    pestilence in the province of Drailric
+[y 18 m06] #353    REBUILT   Halador rises again from the ashes
+[y 19 m04] #370    REBUILT   Bramedor rises again from the ashes
+[y 19 m09] #379    DROUGHT   the fields of Elorbrook wither
+[y 20 m01] #397    DROUGHT   the fields of Draargard wither
+[y 20 m01] #398    ORE       a rich lode is struck at Ashiaford
+[y 20 m02] #399    FAMINE    hunger in Quenamere (after the drought/plague)
+[y 20 m07] #409    FIRE OUT  the fire in Bramedor is out: 4% burned, 7 homes lost
+[y 20 m11] #418    PLAGUE    pestilence in the province of Loriafell
+[y 20 m12] #419    PLAGUE    pestilence in the province of Dunargard
+[y 21 m10] #452    REBUILT   Bramedor rises again from the ashes
+[y 22 m05] #472    REBUILT   Draogard rises again from the ashes
+[y 22 m08] #478    REBUILT   Dunorbrook rises again from the ashes
+[y 23 m02] #488    ORE       a rich lode is struck at Gwynengard
+[y 23 m08] #494    REBUILT   Dunistead rises again from the ashes
+[y 24 m01] #514    REBUILT   Dunorbrook rises again from the ashes
+[y 24 m09] #525    DROUGHT   the fields of Drailric wither
+[y 24 m10] #530    PLAGUE    pestilence in the province of Wiliathas
+[y 27 m02] #583    ORE       a rich lode is struck at Belenias
+[y 27 m06] #598    FIRE OUT  the fire in Gwynengard is out: 4% burned, 7 homes lost
+[y 27 m06] #599    REBUILT   Gwynengard rises again from the ashes
+[y 28 m04] #617    DROUGHT   the fields of Gwynefell wither
+[y 28 m05] #620    PLAGUE    pestilence in the province of Lorunford
+[y 28 m08] #630    FIRE OUT  the fire in Kelengard is out: 15% burned, 2 homes lost
+[y 28 m08] #631    REBUILT   Kelengard rises again from the ashes
+[y 28 m08] #635    REBUILT   Morewick rises again from the ashes
+[y 32 m02] #745    REBUILT   Alithas rises again from the ashes
+[y 33 m06] #773    REBUILT   Dunaias rises again from the ashes
+[y 33 m09] #777    FIRE OUT  the fire in Dunistead is out: 16% burned, 35 homes lost
+[y 33 m09] #778    REBUILT   Dunistead rises again from the ashes
+[y 34 m08] #805    REBUILT   Queneric rises again from the ashes
+[y 35 m02] #821    REBUILT   Zanamar rises again from the ashes
+[y 35 m12] #857    REBUILT   Evaric rises again from the ashes
+[y 36 m01] #862    PLAGUE    pestilence in the province of Loriafell
+[y 36 m08] #894    REBUILT   Rosaemund rises again from the ashes
+[y 37 m07] #930    PLAGUE    pestilence in the province of Drailric
+[y 38 m05] #943    DROUGHT   the fields of Kelenstead wither
+[y 39 m02] #980    REBUILT   Wiliaven rises again from the ashes
+[y 39 m07] #1000   REBUILT   Pelleholt rises again from the ashes
+[y 40 m01] #1020   ORE       a rich lode is struck at Gwynengard
+[y 40 m02] #1027   DROUGHT   the fields of Lorunford wither
+[y 40 m03] #1028   PLAGUE    pestilence in the province of Osumere
+[y 40 m04] #1035   FAMINE    hunger in Queneric (after the drought/plague)
+[y 40 m10] #1048   PLAGUE    pestilence in the province of Wiliathas
+[y 41 m11] #1078   ORE       a rich lode is struck at Evaric
+[y 43 m02] #1105   REBUILT   Gwynaeven rises again from the ashes
+[y 43 m03] #1106   DROUGHT   the fields of Osumere wither
+[y 43 m08] #1123   FIRE OUT  the fire in Wiliaven is out: 4% burned, 16 homes lost
+[y 43 m08] #1124   REBUILT   Wiliaven rises again from the ashes
+[y 44 m05] #1131   DROUGHT   the fields of Ulemere wither
+[y 45 m02] #1157   REBUILT   Elorford rises again from the ashes
+[y 45 m04] #1164   PLAGUE    pestilence in the province of Kelenstead
+[y 46 m02] #1198   REBUILT   Alimar rises again from the ashes
+[y 47 m10] #1265   DEATH     Maud of Ithegard (ruler) dies aged 72 at Queneric
+[y 47 m10] #1266   CROWN     Sigurd of Gwynumund succeeds Maud of Ithegard in the Empire of Yrimar (elected)
+[y 47 m10] #1267   CRISIS    Jory of Haliwick disputes the succession in the Empire of Yrimar
+[y 48 m03] #1279   PLAGUE    pestilence in the province of Kelenstead
+[y 49 m09] #1339   PLOT      the Empire of Yrimar uncovers the conspiracy of Jory of Haliwick
+[y 49 m09] #1340   EXILE     Jory of Haliwick is exiled
+[y 50 m04] #1385   FIRE OUT  the fire in Selenholt is out: 18% burned, 19 homes lost
+[y 50 m04] #1390   REBUILT   Selenholt rises again from the ashes
+[y 50 m05] #1396   REBUILT   Dunorbrook rises again from the ashes
+[y 51 m03] #1413   ORE       a rich lode is struck at Galunias
+[y 52 m01] #1452   REBUILT   Rosaemund rises again from the ashes
+[y 52 m09] #1486   FIRE OUT  the fire in Belenias is out: 4% burned, 8 homes lost
+[y 52 m09] #1489   REBUILT   Belenias rises again from the ashes
+[y 52 m10] #1492   FIRE OUT  the fire in Pelleholt is out: 8% burned, 6 homes lost
+[y 52 m10] #1493   REBUILT   Pelleholt rises again from the ashes
+[y 52 m11] #1497   REBUILT   Dunorbrook rises again from the ashes
+[y 54 m01] #1528   FIRE OUT  the fire in Belenias is out: 4% burned, 8 homes lost
+[y 54 m01] #1533   REBUILT   Belenias rises again from the ashes
+[y 54 m06] #1542   DROUGHT   the fields of Draiawick wither
+[y 54 m06] #1543   PLAGUE    pestilence in the province of Loriafell
+[y 54 m08] #1554   FAMINE    hunger in Alithas (after the drought/plague)
+[y 55 m12] #1607   DROUGHT   the fields of Elorbrook wither
+[y 56 m02] #1609   DROUGHT   the fields of Draargard wither
+[y 56 m04] #1618   FAMINE    hunger in Quenamere (after the drought/plague)
+[y 56 m06] #1623   FIRE OUT  the fire in Bramedor is out: 5% burned, 12 homes lost
+[y 56 m06] #1624   REBUILT   Bramedor rises again from the ashes
+[y 57 m08] #1679   DROUGHT   the fields of Pellunbrook wither
+[y 58 m10] #1720   FIRE OUT  the fire in Pelloford is out: 21% burned, 10 homes lost
+[y 58 m11] #1729   REBUILT   Pelloford rises again from the ashes
+[y 59 m06] #1753   DEATH     Sigurd of Gwynumund (ruler) dies aged 84 at Varenias
+[y 59 m06] #1754   CROWN     Brana of Toraemar succeeds Sigurd of Gwynumund in the Empire of Yrimar (elected)
+[y 59 m12] #1776   PLAGUE    pestilence in the province of Gwynefell
+[y 60 m02] #1784   REBUILT   Yrador rises again from the ashes
+[y 62 m07] #1863   FIRE OUT  the fire in Draogard is out: 5% burned, 8 homes lost
+[y 62 m08] #1864   ORE       a rich lode is struck at Dunistead
+[y 62 m08] #1865   REBUILT   Draogard rises again from the ashes
+[y 62 m10] #1868   FIRE OUT  the fire in Draogard is out: 9% burned, 15 homes lost
+[y 62 m10] #1871   FIRE OUT  the fire in Quenamere is out: 5% burned, 14 homes lost
+[y 62 m11] #1872   REBUILT   Draogard rises again from the ashes
+[y 62 m11] #1873   REBUILT   Quenamere rises again from the ashes
+[y 62 m12] #1893   MUTINY    Gisla of Norarven rises against the Empire of Yrimar: 11 settlements break away as the Principality of Ashiabrook
+[y 62 m12] #1894   WAR       the Empire of Yrimar declares war on the Principality of Ashiabrook
+[y 63 m01] #1897   RAID      a caravan of Rosaemund is plundered by the Principality of Ashiabrook
+[y 63 m01] #1898   RAID      a caravan of Morewick is plundered by the Empire of Yrimar
+[y 63 m01] #1899   RAID      a caravan of Morewick is plundered by the Empire of Yrimar
+[y 63 m01] #1900   RAID      a caravan of Bramunmund is plundered by the Empire of Yrimar
+[y 63 m01] #1901   RAID      a caravan of Bramedor is plundered by the Empire of Yrimar
+[y 63 m01] #1902   RAID      a caravan of Belenias is plundered by the Empire of Yrimar
+[y 63 m01] #1905   CAPTURE   the Empire of Yrimar takes Dunorbrook (pop 141) from the Principality of Ashiabrook
+[y 63 m02] #1908   CAPTURE   the Empire of Yrimar takes Belenias (pop 584) from the Principality of Ashiabrook
+[y 63 m03] #1912   CAPTURE   the Empire of Yrimar takes Morowyn (pop 144) from the Principality of Ashiabrook
+[y 63 m03] #1913   CAPTURE   the Principality of Ashiabrook takes Rosaemund (pop 589) from the Empire of Yrimar
+[y 63 m03] #1917   CAPTURE   the Empire of Yrimar takes Bramunmund (pop 158) from the Principality of Ashiabrook
+[y 63 m04] #1920   CAPTURE   the Empire of Yrimar takes Ithilfell (pop 129) from the Principality of Ashiabrook
+[y 63 m05] #1923   CAPTURE   the Principality of Ashiabrook takes Draogard (pop 545) from the Empire of Yrimar
+[y 63 m05] #1924   CAPTURE   the Empire of Yrimar takes Evaric (pop 151) from the Principality of Ashiabrook
+[y 63 m05] #1925   RAID      a caravan of Bramedor is plundered by the Empire of Yrimar
+[y 63 m07] #1931   CAPTURE   the Empire of Yrimar takes Morewick (pop 620) from the Principality of Ashiabrook
+[y 63 m07] #1932   SACK      the Empire of Yrimar puts Morewick to the torch
+[y 63 m07] #1933   FIRE      fire breaks out in Morewick
+[y 63 m07] #1936   FIRE OUT  the fire in Morewick is out: 17% burned, 36 homes lost
+[y 63 m07] #1938   CAPTURE   the Principality of Ashiabrook takes Galunias (pop 203) from the Empire of Yrimar
+[y 63 m08] #1941   FIRE OUT  the fire in Morewick is out: 8% burned, 17 homes lost
+[y 63 m09] #1946   CAPTURE   the Empire of Yrimar takes Bramidor (pop 586) from the Principality of Ashiabrook
+[y 63 m10] #1951   FAMINE    hunger in Morewick
+[y 63 m10] #1952   CAPTURE   the Principality of Ashiabrook takes Belenias (pop 584) from the Empire of Yrimar
+[y 63 m10] #1953   CAPTURE   the Empire of Yrimar takes Belefell (pop 308) from the Principality of Ashiabrook
+[y 63 m12] #1959   CAPTURE   the Empire of Yrimar takes Halador (pop 481) from the Principality of Ashiabrook
+[y 63 m12] #1960   CAPTURE   the Principality of Ashiabrook takes Dunorbrook (pop 144) from the Empire of Yrimar
+[y 64 m03] #1967   CAPTURE   the Empire of Yrimar takes Bramedor (pop 671) from the Principality of Ashiabrook
+[y 64 m03] #1968   COURT     the Principality of Ashiabrook moves its court to Rosaemund
+[y 64 m03] #1973   CAPTURE   the Principality of Ashiabrook takes Belormere (pop 387) from the Empire of Yrimar
+[y 64 m03] #1974   SACK      the Principality of Ashiabrook puts Belormere to the torch
+[y 64 m03] #1975   FIRE      fire breaks out in Belormere
+[y 64 m03] #1978   FIRE OUT  the fire in Belormere is out: 19% burned, 24 homes lost
+[y 64 m03] #1981   FIRE OUT  the fire in Dunistead is out: 4% burned, 10 homes lost
+[y 64 m04] #1982   REBUILT   Dunistead rises again from the ashes
+[y 64 m05] #1995   CAPTURE   the Empire of Yrimar takes Rosaemund (pop 624) from the Principality of Ashiabrook
+[y 64 m05] #1997   COURT     the Principality of Ashiabrook moves its court to Belenias
+[y 64 m07] #2007   REBUILT   Gwynaeven rises again from the ashes
+[y 64 m08] #2013   FIRE OUT  the fire in Queneric is out: 10% burned, 45 homes lost
+[y 64 m08] #2015   CAPTURE   the Empire of Yrimar takes Draogard (pop 555) from the Principality of Ashiabrook
+[y 64 m08] #2016   FAMINE    hunger in Queneric
+[y 64 m09] #2021   PEACE     the Principality of Ashiabrook and the Empire of Yrimar make peace
+[y 64 m10] #2026   REBUILT   Morewick rises again from the ashes
+[y 64 m11] #2032   FIRE OUT  the fire in Belenias is out: 10% burned, 20 homes lost
+[y 64 m11] #2033   REBUILT   Belenias rises again from the ashes
+[y 65 m01] #2036   REBUILT   Queneric rises again from the ashes
+[y 65 m05] #2048   REBUILT   Alimar rises again from the ashes
+[y 65 m10] #2068   WAR       the Empire of Yrimar declares war on the Principality of Ashiabrook
+[y 65 m11] #2070   RAID      a caravan of Belenias is plundered by the Empire of Yrimar
+[y 65 m11] #2071   CAPTURE   the Empire of Yrimar takes Belormere (pop 389) from the Principality of Ashiabrook
+[y 65 m12] #2072   CAPTURE   the Empire of Yrimar takes Dunorbrook (pop 143) from the Principality of Ashiabrook
+[y 66 m01] #2077   CAPTURE   the Empire of Yrimar takes Belenias (pop 600) from the Principality of Ashiabrook
+[y 66 m01] #2078   COURT     the Principality of Ashiabrook moves its court to Galunias
+[y 66 m01] #2079   CAPTURE   the Empire of Yrimar takes Galunias (pop 166) from the Principality of Ashiabrook
+[y 66 m01] #2080   FALL      the Principality of Ashiabrook is no more (taken by the Empire of Yrimar)
+[y 66 m11] #2101   DROUGHT   the fields of Pellunbrook wither
+[y 67 m01] #2112   DROUGHT   the fields of Lorunford wither
+[y 67 m01] #2115   FIRE OUT  the fire in Belenias is out: 8% burned, 17 homes lost
+[y 67 m02] #2118   REBUILT   Belenias rises again from the ashes
+[y 67 m03] #2123   FAMINE    hunger in Belenias (after the drought/plague)
+[y 67 m06] #2141   FAMINE    hunger in Queneric (after the drought/plague)
+[y 67 m08] #2158   MUTINY    Leofric of Rosiwick rises against the Empire of Yrimar: 11 settlements break away as the Principality of Galiwyn
+[y 67 m08] #2159   WAR       the Empire of Yrimar declares war on the Principality of Galiwyn
+[y 67 m09] #2166   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (85 fall)
+[y 67 m09] #2167   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (56 fall)
+[y 67 m09] #2169   RAID      a caravan of Caelaewick is plundered by the Empire of Yrimar
+[y 67 m09] #2175   FIRE OUT  the fire in Rosaemund is out: 11% burned, 27 homes lost
+[y 67 m10] #2177   PLAGUE    pestilence in the province of Lorunford
+[y 67 m10] #2179   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (75 fall)
+[y 67 m10] #2180   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (49 fall)
+[y 67 m10] #2182   REBUILT   Rosaemund rises again from the ashes
+[y 67 m10] #2185   CAPTURE   the Empire of Yrimar takes Alimar (pop 580) from the Principality of Galiwyn
+[y 67 m10] #2188   FIRE OUT  the fire in Wiliaven is out: 4% burned, 17 homes lost
+[y 67 m10] #2189   REBUILT   Wiliaven rises again from the ashes
+[y 67 m11] #2191   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (61 fall)
+[y 67 m11] #2192   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (38 fall)
+[y 67 m12] #2197   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (56 fall)
+[y 67 m12] #2198   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (35 fall)
+[y 67 m12] #2200   FAMINE    hunger in Dunistead
+[y 68 m01] #2209   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (41 fall)
+[y 68 m02] #2212   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (74 fall)
+[y 68 m02] #2213   FALLEN    Leofric of Rosiwick (ruler) falls leading the host of the Principality of Galiwyn
+[y 68 m02] #2214   CROWN     Frey of Caelefell succeeds Leofric of Rosiwick in the Principality of Galiwyn (elected)
+[y 68 m02] #2215   CRISIS    Hamon of Gwynilmar disputes the succession in the Principality of Galiwyn
+[y 68 m02] #2216   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (51 fall)
+[y 68 m02] #2218   RAID      a caravan of Caeleias is plundered by the Empire of Yrimar
+[y 68 m02] #2219   RAID      a caravan of Dunistead is plundered by the Empire of Yrimar
+[y 68 m02] #2220   RAID      a caravan of Dunistead is plundered by the Empire of Yrimar
+[y 68 m02] #2229   FIRE OUT  the fire in Queneric is out: 16% burned, 54 homes lost
+[y 68 m03] #2233   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (69 fall)
+[y 68 m03] #2234   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (45 fall)
+[y 68 m03] #2236   REBUILT   Queneric rises again from the ashes
+[y 68 m04] #2242   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (62 fall)
+[y 68 m04] #2243   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (40 fall)
+[y 68 m05] #2256   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (54 fall)
+[y 68 m05] #2257   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (34 fall)
+[y 68 m05] #2259   RAID      a caravan of Queneric is plundered by the Principality of Galiwyn
+[y 68 m05] #2260   RAID      a caravan of Elorford is plundered by the Principality of Galiwyn
+[y 68 m05] #2261   RAID      a caravan of Alimar is plundered by the Principality of Galiwyn
+[y 68 m05] #2262   RAID      a caravan of Yrador is plundered by the Principality of Galiwyn
+[y 68 m05] #2263   RAID      a caravan of Quenilven is plundered by the Principality of Galiwyn
+[y 68 m05] #2264   RAID      a caravan of Belormere is plundered by the Principality of Galiwyn
+[y 68 m05] #2267   CAPTURE   the Principality of Galiwyn takes Halemar (pop 111) from the Empire of Yrimar
+[y 68 m06] #2275   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (63 fall)
+[y 68 m06] #2279   RAID      a caravan of Caelaewick is plundered by the Empire of Yrimar
+[y 68 m06] #2284   CAPTURE   the Empire of Yrimar takes Halemar (pop 111) from the Principality of Galiwyn
+[y 68 m06] #2285   SACK      the Empire of Yrimar puts Halemar to the torch
+[y 68 m06] #2286   FIRE      fire breaks out in Halemar
+[y 68 m06] #2289   FIRE OUT  the fire in Halemar is out: 25% burned, 10 homes lost
+[y 68 m06] #2290   REBUILT   Belormere rises again from the ashes
+[y 68 m07] #2292   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (71 fall)
+[y 68 m07] #2293   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (46 fall)
+[y 68 m07] #2295   DEATH     Frey of Caelefell (ruler) dies aged 74 at Halador
+[y 68 m07] #2296   CROWN     Hamon of Gwynilmar succeeds Frey of Caelefell in the Principality of Galiwyn
+[y 68 m08] #2300   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (64 fall)
+[y 68 m08] #2301   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (40 fall)
+[y 68 m09] #2304   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (59 fall)
+[y 68 m09] #2305   FALLEN    Isolde of Morifell (noble) falls leading the host of the Principality of Galiwyn
+[y 68 m09] #2308   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (36 fall)
+[y 68 m10] #2311   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (46 fall)
+[y 68 m10] #2312   FALLEN    Bertha of Toraholt (noble) falls leading the host of the Empire of Yrimar
+[y 68 m10] #2317   RAID      a caravan of Elorford is plundered by the Principality of Galiwyn
+[y 68 m11] #2323   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (73 fall)
+[y 68 m11] #2324   FALLEN    Hamon of Yrilthas (noble) falls leading the host of the Empire of Yrimar
+[y 68 m11] #2326   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (51 fall)
+[y 68 m11] #2328   RAID      a caravan of Gwynaeven is plundered by the Empire of Yrimar
+[y 68 m11] #2329   RAID      a caravan of Dunistead is plundered by the Empire of Yrimar
+[y 68 m11] #2330   RAID      a caravan of Caelaewick is plundered by the Empire of Yrimar
+[y 68 m11] #2331   FAMINE    hunger in Dunistead
+[y 68 m12] #2337   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (68 fall)
+[y 68 m12] #2338   FALLEN    Hilde of Morarwick (noble) falls leading the host of the Empire of Yrimar
+[y 68 m12] #2340   FALLEN    Odo of Coraefell (noble) falls leading the host of the Principality of Galiwyn
+[y 68 m12] #2343   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (45 fall)
+[y 68 m12] #2345   CAPTURE   the Empire of Yrimar takes Dunistead (pop 660) from the Principality of Galiwyn
+[y 69 m01] #2347   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (52 fall)
+[y 69 m01] #2348   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (34 fall)
+[y 69 m02] #2353   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (48 fall)
+[y 69 m02] #2354   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (30 fall)
+[y 69 m02] #2356   RAID      a caravan of Queneric is plundered by the Principality of Galiwyn
+[y 69 m02] #2357   CAPTURE   the Principality of Galiwyn takes Halemar (pop 111) from the Empire of Yrimar
+[y 69 m02] #2358   SACK      the Principality of Galiwyn puts Halemar to the torch
+[y 69 m02] #2359   FIRE      fire breaks out in Halemar
+[y 69 m02] #2362   FIRE OUT  the fire in Halemar is out: 19% burned, 8 homes lost
+[y 69 m03] #2364   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (60 fall)
+[y 69 m03] #2366   RAID      a caravan of Caeleias is plundered by the Empire of Yrimar
+[y 69 m03] #2367   CAPTURE   the Empire of Yrimar takes Halemar (pop 111) from the Principality of Galiwyn
+[y 69 m03] #2368   DEATH     Brana of Toraemar (ruler) dies aged 75 at Quenamere
+[y 69 m03] #2369   CROWN     Maud of Quenaemund succeeds Brana of Toraemar in the Empire of Yrimar (elected)
+[y 69 m04] #2371   PEACE     the Empire of Yrimar and the Principality of Galiwyn make peace
+[y 69 m04] #2372   REBUILT   Bramedor rises again from the ashes
+[y 69 m04] #2373   REBUILT   Halemar rises again from the ashes
+[y 69 m04] #2376   REBUILT   Halador rises again from the ashes
+[y 70 m09] #2452   REBUILT   Yrador rises again from the ashes
+[y 70 m10] #2453   WAR       the Empire of Yrimar declares war on the Principality of Galiwyn
+[y 70 m11] #2456   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (72 fall)
+[y 70 m11] #2457   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (50 fall)
+[y 70 m12] #2460   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (62 fall)
+[y 70 m12] #2461   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (42 fall)
+[y 71 m01] #2466   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (55 fall)
+[y 71 m01] #2467   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (36 fall)
+[y 71 m02] #2470   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (49 fall)
+[y 71 m02] #2471   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (32 fall)
+[y 71 m03] #2476   BATTLE    the Principality of Galiwyn defeats the Empire of Yrimar (42 fall)
+[y 71 m03] #2478   RAID      a caravan of Alimar is plundered by the Principality of Galiwyn
+[y 71 m03] #2479   RAID      a caravan of Yrador is plundered by the Principality of Galiwyn
+[y 71 m03] #2480   RAID      a caravan of Alimar is plundered by the Principality of Galiwyn
+[y 71 m03] #2481   RAID      a caravan of Morowyn is plundered by the Principality of Galiwyn
+[y 71 m04] #2487   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (67 fall)
+[y 71 m04] #2489   CAPTURE   the Empire of Yrimar takes Caeleias (pop 763) from the Principality of Galiwyn
+[y 71 m04] #2491   COURT     the Principality of Galiwyn moves its court to Bramedor
+[y 71 m04] #2496   CAPTURE   the Empire of Yrimar takes Gwynaeven (pop 213) from the Principality of Galiwyn
+[y 71 m04] #2497   SACK      the Empire of Yrimar puts Gwynaeven to the torch
+[y 71 m04] #2498   FIRE      fire breaks out in Gwynaeven
+[y 71 m04] #2501   FIRE OUT  the fire in Gwynaeven is out: 19% burned, 13 homes lost
+[y 71 m05] #2504   PLOT      the Empire of Yrimar uncovers the conspiracy of Emeric of Wilaewyn
+[y 71 m05] #2505   EXILE     Emeric of Wilaewyn is exiled
+[y 71 m05] #2510   REBUILT   Gwynaeven rises again from the ashes
+[y 71 m05] #2516   CAPTURE   the Empire of Yrimar takes Caelaewick (pop 182) from the Principality of Galiwyn
+[y 71 m06] #2519   PLOT      the Empire of Yrimar uncovers the conspiracy of Aldric of Ithewick
+[y 71 m06] #2520   GALLOWS   Aldric of Ithewick is hanged at Queneric by order of Maud of Quenaemund
+[y 71 m06] #2524   CAPTURE   the Empire of Yrimar takes Belefell (pop 325) from the Principality of Galiwyn
+[y 71 m06] #2525   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (45 fall)
+[y 71 m07] #2530   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (37 fall)
+[y 71 m08] #2542   PEACE     the Principality of Galiwyn and the Empire of Yrimar make peace
+[y 71 m09] #2553   MUTINY    Maud of Corilstead rises against the Empire of Yrimar: 12 settlements break away as the Principality of Kelilmund
+[y 71 m09] #2554   RECOGNISE the Empire of Yrimar accepts the independence of the Principality of Kelilmund
+[y 72 m03] #2571   WAR       the Empire of Yrimar declares war on the Principality of Galiwyn
+[y 72 m04] #2574   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (48 fall)
+[y 72 m04] #2576   RAID      a caravan of Halador is plundered by the Empire of Yrimar
+[y 72 m05] #2580   BATTLE    the Empire of Yrimar defeats the Principality of Galiwyn (44 fall)
+[y 72 m05] #2582   CAPTURE   the Empire of Yrimar takes Bramedor (pop 675) from the Principality of Galiwyn
+[y 72 m05] #2584   COURT     the Principality of Galiwyn moves its court to Bramidor
+[y 72 m05] #2585   SACK      the Empire of Yrimar puts Bramedor to the torch
+[y 72 m05] #2586   FIRE      fire breaks out in Bramedor
+[y 72 m05] #2589   FIRE OUT  the fire in Bramedor is out: 19% burned, 41 homes lost
+[y 72 m05] #2590   REBUILT   Bramedor rises again from the ashes
+[y 72 m05] #2591   CAPTURE   the Empire of Yrimar takes Halador (pop 484) from the Principality of Galiwyn
+[y 72 m07] #2596   CAPTURE   the Empire of Yrimar takes Bramidor (pop 633) from the Principality of Galiwyn
+[y 72 m07] #2597   COURT     the Principality of Galiwyn moves its court to Pelleholt
+[y 72 m09] #2603   CAPTURE   the Empire of Yrimar takes Pelleholt (pop 228) from the Principality of Galiwyn
+[y 72 m09] #2604   COURT     the Principality of Galiwyn moves its court to Selenford
+[y 72 m10] #2605   CAPTURE   the Empire of Yrimar takes Selenford (pop 88) from the Principality of Galiwyn
+[y 72 m10] #2606   FALL      the Principality of Galiwyn is no more (taken by the Empire of Yrimar)
+[y 72 m10] #2610   REBUILT   Queneric rises again from the ashes
+[y 72 m11] #2621   REBUILT   Alimar rises again from the ashes
+[y 73 m03] #2634   REBUILT   Bramedor rises again from the ashes
+[y 73 m04] #2635   PLOT      the Empire of Yrimar uncovers the conspiracy of Katla of Quenunven
+[y 73 m04] #2636   EXILE     Katla of Quenunven is exiled
+[y 73 m10] #2658   DROUGHT   the fields of Draargard wither
+[y 74 m02] #2676   REBUILT   Dunistead rises again from the ashes
+[y 74 m06] #2683   WAR       the Empire of Yrimar declares war on the Principality of Kelilmund
+[y 74 m07] #2690   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (84 fall)
+[y 74 m07] #2691   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (57 fall)
+[y 74 m07] #2693   RAID      a caravan of Morewick is plundered by the Empire of Yrimar
+[y 74 m08] #2699   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (74 fall)
+[y 74 m08] #2700   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (49 fall)
+[y 74 m08] #2702   CAPTURE   the Empire of Yrimar takes Alimar (pop 660) from the Principality of Kelilmund
+[y 74 m08] #2703   COURT     the Principality of Kelilmund moves its court to Caeleias
+[y 74 m09] #2708   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (59 fall)
+[y 74 m09] #2709   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (37 fall)
+[y 74 m09] #2714   REBUILT   Galunias rises again from the ashes
+[y 74 m10] #2716   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (54 fall)
+[y 74 m10] #2717   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (34 fall)
+[y 74 m11] #2720   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (51 fall)
+[y 74 m11] #2721   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (31 fall)
+[y 74 m11] #2723   FAMINE    hunger in Dunistead
+[y 74 m12] #2727   BATTLE    the Principality of Kelilmund defeats the Empire of Yrimar (33 fall)
+[y 74 m12] #2729   RAID      a caravan of Selarwyn is plundered by the Principality of Kelilmund
+[y 74 m12] #2730   RAID      a caravan of Alithas is plundered by the Principality of Kelilmund
+[y 74 m12] #2731   RAID      a caravan of Queneric is plundered by the Principality of Kelilmund
+[y 74 m12] #2732   RAID      a caravan of Queneric is plundered by the Principality of Kelilmund
+[y 74 m12] #2733   CAPTURE   the Principality of Kelilmund takes Halemar (pop 112) from the Empire of Yrimar
+[y 75 m01] #2737   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (68 fall)
+[y 75 m01] #2738   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (48 fall)
+[y 75 m01] #2740   RAID      a caravan of Dunistead is plundered by the Empire of Yrimar
+[y 75 m01] #2744   REBUILT   Gwynengard rises again from the ashes
+[y 75 m01] #2745   CAPTURE   the Empire of Yrimar takes Halemar (pop 112) from the Principality of Kelilmund
+[y 75 m02] #2747   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (66 fall)
+[y 75 m02] #2748   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (43 fall)
+[y 75 m03] #2759   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (60 fall)
+[y 75 m03] #2760   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (38 fall)
+[y 75 m04] #2763   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (56 fall)
+[y 75 m04] #2764   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (34 fall)
+[y 75 m05] #2775   BATTLE    the Principality of Kelilmund defeats the Empire of Yrimar (41 fall)
+[y 75 m05] #2777   RAID      a caravan of Queneric is plundered by the Principality of Kelilmund
+[y 75 m05] #2778   RAID      a caravan of Belormere is plundered by the Principality of Kelilmund
+[y 75 m06] #2786   PEACE     the Principality of Kelilmund and the Empire of Yrimar make peace
+[y 75 m06] #2793   FIRE OUT  the fire in Quenilven is out: 4% burned, 7 homes lost
+[y 75 m06] #2794   REBUILT   Quenilven rises again from the ashes
+[y 75 m12] #2817   REBUILT   Wiliaven rises again from the ashes
+[y 76 m07] #2828   DEATH     Maud of Corilstead (ruler) dies aged 71 at Caeleias
+[y 76 m07] #2829   CROWN     Edda of Zanilmere succeeds Maud of Corilstead in the Principality of Kelilmund (elected)
+[y 78 m01] #2867   DEATH     Maud of Quenaemund (ruler) dies aged 75 at Belenias
+[y 78 m01] #2868   CROWN     Fulk of Ashimar succeeds Maud of Quenaemund in the Empire of Yrimar (elected)
+[y 79 m09] #2916   MUTINY    Njal of Draeias rises against the Empire of Yrimar: 6 settlements break away as the Duchy of Gwynarwick
+[y 79 m09] #2917   WAR       the Empire of Yrimar declares war on the Duchy of Gwynarwick
+[y 79 m10] #2922   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (64 fall)
+[y 79 m10] #2923   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (43 fall)
+[y 79 m10] #2925   RAID      a caravan of Yrador is plundered by the Empire of Yrimar
+[y 79 m10] #2926   RAID      a caravan of Yrador is plundered by the Empire of Yrimar
+[y 79 m11] #2934   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (56 fall)
+[y 79 m11] #2935   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (37 fall)
+[y 79 m11] #2937   CAPTURE   the Empire of Yrimar takes Elorford (pop 475) from the Duchy of Gwynarwick
+[y 79 m12] #2941   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (44 fall)
+[y 80 m01] #2943   FAMINE    hunger in Yrador
+[y 80 m01] #2945   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (42 fall)
+[y 80 m02] #2948   BATTLE    the Duchy of Gwynarwick defeats the Empire of Yrimar (40 fall)
+[y 80 m03] #2953   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (56 fall)
+[y 80 m03] #2955   RAID      a caravan of Yrador is plundered by the Empire of Yrimar
+[y 80 m03] #2956   RAID      a caravan of Yrador is plundered by the Empire of Yrimar
+[y 80 m03] #2957   RAID      a caravan of Zanamar is plundered by the Empire of Yrimar
+[y 80 m04] #2959   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (57 fall)
+[y 80 m05] #2964   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (53 fall)
+[y 80 m06] #2969   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (49 fall)
+[y 80 m06] #2970   FALLEN    Bertha of Toriamund (noble) falls leading the host of the Empire of Yrimar
+[y 80 m06] #2978   REBUILT   Halador rises again from the ashes
+[y 80 m07] #2980   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (47 fall)
+[y 80 m08] #2983   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (44 fall)
+[y 80 m09] #2986   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (42 fall)
+[y 80 m10] #2991   DROUGHT   the fields of Lorunford wither
+[y 80 m10] #2992   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (41 fall)
+[y 80 m11] #3001   BATTLE    the Duchy of Gwynarwick defeats the Empire of Yrimar (36 fall)
+[y 80 m11] #3003   RAID      a caravan of Selenholt is plundered by the Duchy of Gwynarwick
+[y 80 m11] #3004   RAID      a caravan of Belenias is plundered by the Duchy of Gwynarwick
+[y 80 m11] #3005   RAID      a caravan of Dunorbrook is plundered by the Duchy of Gwynarwick
+[y 80 m11] #3006   RAID      a caravan of Elorford is plundered by the Duchy of Gwynarwick
+[y 80 m12] #3010   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (56 fall)
+[y 80 m12] #3012   RAID      a caravan of Zanamar is plundered by the Empire of Yrimar
+[y 81 m01] #3014   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (55 fall)
+[y 81 m02] #3023   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (52 fall)
+[y 81 m03] #3027   PEACE     the Duchy of Gwynarwick and the Empire of Yrimar make peace
+[y 81 m03] #3031   FIRE OUT  the fire in Queneric is out: 13% burned, 45 homes lost
+[y 81 m08] #3040   WAR       the Empire of Yrimar declares war on the Duchy of Gwynarwick
+[y 81 m09] #3047   BATTLE    the Empire of Yrimar defeats the Duchy of Gwynarwick (59 fall)
+[y 81 m09] #3049   CAPTURE   the Empire of Yrimar takes Yrador (pop 1220) from the Duchy of Gwynarwick
+[y 81 m09] #3050   COURT     the Duchy of Gwynarwick moves its court to Wiliaven
+[y 81 m10] #3051   CAPTURE   the Empire of Yrimar takes Kelengard (pop 25) from the Duchy of Gwynarwick
+[y 81 m11] #3054   CAPTURE   the Empire of Yrimar takes Zanamar (pop 342) from the Duchy of Gwynarwick
+[y 81 m11] #3055   SACK      the Empire of Yrimar puts Zanamar to the torch
+[y 81 m11] #3056   FIRE      fire breaks out in Zanamar
+[y 81 m11] #3059   FIRE OUT  the fire in Zanamar is out: 18% burned, 20 homes lost
+[y 81 m12] #3062   REBUILT   Zanamar rises again from the ashes
+[y 82 m06] #3081   DEATH     Edda of Zanilmere (ruler) dies aged 66 at Rosaemund
+[y 82 m06] #3082   CROWN     Odo of Variaias succeeds Edda of Zanilmere in the Principality of Kelilmund (elected)
+[y 82 m07] #3088   FAMINE    hunger in Wiliaven
+[y 82 m07] #3089   REBUILT   Halador rises again from the ashes
+[y 82 m09] #3092   CAPTURE   the Empire of Yrimar takes Wiliaven (pop 1171) from the Duchy of Gwynarwick
+[y 82 m09] #3094   COURT     the Duchy of Gwynarwick moves its court to Belenford
+[y 82 m10] #3097   CAPTURE   the Empire of Yrimar takes Belenford (pop 176) from the Duchy of Gwynarwick
+[y 82 m10] #3098   FALL      the Duchy of Gwynarwick is no more (taken by the Empire of Yrimar)
+[y 82 m12] #3105   REBUILT   Queneric rises again from the ashes
+[y 83 m02] #3108   WAR       the Empire of Yrimar declares war on the Principality of Kelilmund
+[y 83 m03] #3116   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (80 fall)
+[y 83 m03] #3117   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (55 fall)
+[y 83 m03] #3119   RAID      a caravan of Caelaewick is plundered by the Empire of Yrimar
+[y 83 m03] #3120   RAID      a caravan of Caeleias is plundered by the Empire of Yrimar
+[y 83 m04] #3122   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (70 fall)
+[y 83 m04] #3123   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (46 fall)
+[y 83 m05] #3128   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (63 fall)
+[y 83 m05] #3129   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (40 fall)
+[y 83 m05] #3131   FAMINE    hunger in Dunistead
+[y 83 m06] #3139   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (57 fall)
+[y 83 m06] #3140   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (35 fall)
+[y 83 m07] #3145   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (53 fall)
+[y 83 m07] #3146   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (32 fall)
+[y 83 m08] #3151   BATTLE    the Principality of Kelilmund defeats the Empire of Yrimar (37 fall)
+[y 83 m08] #3155   RAID      a caravan of Morowyn is plundered by the Principality of Kelilmund
+[y 83 m08] #3156   RAID      a caravan of Queneric is plundered by the Principality of Kelilmund
+[y 83 m08] #3160   FIRE OUT  the fire in Gwynaeven is out: 10% burned, 7 homes lost
+[y 83 m08] #3161   REBUILT   Gwynaeven rises again from the ashes
+[y 83 m08] #3162   CAPTURE   the Principality of Kelilmund takes Halemar (pop 121) from the Empire of Yrimar
+[y 83 m09] #3166   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (70 fall)
+[y 83 m09] #3167   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (49 fall)
+[y 83 m09] #3169   RAID      a caravan of Gwynaeven is plundered by the Empire of Yrimar
+[y 83 m09] #3170   RAID      a caravan of Caeleias is plundered by the Empire of Yrimar
+[y 83 m09] #3171   RAID      a caravan of Caeleias is plundered by the Empire of Yrimar
+[y 83 m09] #3172   CAPTURE   the Empire of Yrimar takes Halemar (pop 121) from the Principality of Kelilmund
+[y 83 m10] #3173   PEACE     the Empire of Yrimar and the Principality of Kelilmund make peace
+[y 84 m12] #3210   WAR       the Empire of Yrimar declares war on the Principality of Kelilmund
+[y 85 m01] #3221   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (79 fall)
+[y 85 m01] #3222   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (54 fall)
+[y 85 m01] #3224   RAID      a caravan of Dunistead is plundered by the Empire of Yrimar
+[y 85 m01] #3225   CAPTURE   the Empire of Yrimar takes Dunistead (pop 536) from the Principality of Kelilmund
+[y 85 m02] #3231   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (61 fall)
+[y 85 m02] #3232   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (40 fall)
+[y 85 m03] #3239   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (54 fall)
+[y 85 m03] #3240   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (35 fall)
+[y 85 m03] #3250   FAMINE    hunger in Caeleias
+[y 85 m04] #3251   PEACE     the Principality of Kelilmund and the Empire of Yrimar make peace
+[y 85 m10] #3268   DEATH     Fulk of Ashimar (ruler) dies aged 73 at Bramidor
+[y 85 m10] #3269   CROWN     Godric of Rosiaven succeeds Fulk of Ashimar in the Empire of Yrimar (elected)
+[y 86 m01] #3283   REBUILT   Wiliaven rises again from the ashes
+[y 86 m02] #3284   WAR       the Empire of Yrimar declares war on the Principality of Kelilmund
+[y 86 m03] #3289   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (75 fall)
+[y 86 m03] #3290   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (53 fall)
+[y 86 m03] #3292   RAID      a caravan of Bramunmund is plundered by the Empire of Yrimar
+[y 86 m04] #3296   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (64 fall)
+[y 86 m04] #3297   BATTLE    the Empire of Yrimar defeats the Principality of Kelilmund (44 fall)
+[y 86 m04] #3299   FAMINE    hunger in Caeleias
+[y 86 m05] #3304   PEACE     the Principality of Kelilmund and the Empire of Yrimar make peace
+[y 87 m02] #3342   MUTINY    Hamon of Gwynilmar rises against the Empire of Yrimar: 9 settlements break away as the Duchy of Moroford
+[y 87 m02] #3344   WAR       the Empire of Yrimar declares war on the Duchy of Moroford
+[y 87 m03] #3347   RAID      a caravan of Kelengard is plundered by the Empire of Yrimar
+[y 87 m03] #3351   RAID      a caravan of Elorford is plundered by the Empire of Yrimar
+[y 87 m03] #3354   CAPTURE   the Empire of Yrimar takes Elorford (pop 458) from the Duchy of Moroford
+[y 87 m04] #3357   CAPTURE   the Duchy of Moroford takes Selenholt (pop 429) from the Empire of Yrimar
+[y 87 m05] #3360   FAMINE    hunger in Yrador
+[y 87 m07] #3367   CAPTURE   the Duchy of Moroford takes Quenamere (pop 877) from the Empire of Yrimar
+[y 87 m09] #3373   CAPTURE   the Duchy of Moroford takes Pelloford (pop 232) from the Empire of Yrimar
+[y 87 m09] #3374   SACK      the Duchy of Moroford puts Pelloford to the torch
+[y 87 m09] #3375   FIRE      fire breaks out in Pelloford
+[y 87 m09] #3376   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (57 fall)
+[y 87 m09] #3378   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (40 fall)
+[y 87 m09] #3381   FIRE OUT  the fire in Pelloford is out: 19% burned, 14 homes lost
+[y 87 m10] #3383   BATTLE    the Duchy of Moroford defeats the Empire of Yrimar (73 fall)
+[y 87 m10] #3384   BATTLE    the Duchy of Moroford defeats the Empire of Yrimar (46 fall)
+[y 87 m10] #3386   RAID      a caravan of Belenias is plundered by the Duchy of Moroford
+[y 87 m10] #3387   RAID      a caravan of Dunistead is plundered by the Duchy of Moroford
+[y 87 m10] #3390   REBUILT   Pelloford rises again from the ashes
+[y 87 m11] #3394   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (64 fall)
+[y 87 m11] #3395   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (42 fall)
+[y 87 m11] #3399   MARRIAGE  Njal of Ithunford weds Hamon of Gwynilmar at Wiliaven
+[y 87 m11] #3400   CAPTURE   the Empire of Yrimar takes Yrador (pop 1031) from the Duchy of Moroford
+[y 87 m12] #3402   RAID      a caravan of Elorford is plundered by the Duchy of Moroford
+[y 87 m12] #3403   RAID      a caravan of Belenias is plundered by the Duchy of Moroford
+[y 87 m12] #3404   RAID      a caravan of Dunorbrook is plundered by the Duchy of Moroford
+[y 87 m12] #3407   RAID      a caravan of Alithas is plundered by the Duchy of Moroford
+[y 87 m12] #3412   CAPTURE   the Empire of Yrimar takes Kelengard (pop 156) from the Duchy of Moroford
+[y 87 m12] #3413   BATTLE    the Duchy of Moroford defeats the Empire of Yrimar (59 fall)
+[y 87 m12] #3414   BATTLE    the Duchy of Moroford defeats the Empire of Yrimar (37 fall)
+[y 88 m01] #3417   CAPTURE   the Duchy of Moroford takes Elorford (pop 605) from the Empire of Yrimar
+[y 88 m02] #3421   CAPTURE   the Empire of Yrimar takes Bramedor (pop 677) from the Duchy of Moroford
+[y 88 m02] #3422   RAID      a caravan of Selenholt is plundered by the Empire of Yrimar
+[y 88 m03] #3425   PLAGUE    pestilence in the province of Gwynefell
+[y 88 m03] #3426   CAPTURE   the Empire of Yrimar takes Pelleholt (pop 247) from the Duchy of Moroford
+[y 88 m03] #3429   CAPTURE   the Empire of Yrimar takes Selenford (pop 69) from the Duchy of Moroford
+[y 88 m04] #3438   CAPTURE   the Empire of Yrimar takes Belenford (pop 174) from the Duchy of Moroford
+[y 88 m04] #3439   SACK      the Empire of Yrimar puts Belenford to the torch
+[y 88 m04] #3440   FIRE      fire breaks out in Belenford
+[y 88 m04] #3443   FIRE OUT  the fire in Belenford is out: 18% burned, 10 homes lost
+[y 88 m05] #3444   REBUILT   Belenford rises again from the ashes
+[y 88 m06] #3447   WAR       the Duchy of Moroford declares war on the Principality of Kelilmund
+[y 88 m06] #3448   RAID      a caravan of Caelaewick is plundered by the Duchy of Moroford
+[y 88 m06] #3453   FIRE OUT  the fire in Caeleias is out: 4% burned, 14 homes lost
+[y 88 m06] #3454   REBUILT   Caeleias rises again from the ashes
+[y 88 m07] #3456   BATTLE    the Principality of Kelilmund defeats the Duchy of Moroford (40 fall)
+[y 88 m07] #3458   FAMINE    hunger in Alimar
+[y 88 m08] #3460   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (54 fall)
+[y 88 m08] #3461   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (35 fall)
+[y 88 m09] #3465   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (48 fall)
+[y 88 m09] #3466   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (30 fall)
+[y 88 m10] #3475   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (45 fall)
+[y 88 m10] #3476   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (27 fall)
+[y 88 m10] #3478   CAPTURE   the Principality of Kelilmund takes Elorford (pop 604) from the Duchy of Moroford
+[y 88 m11] #3484   REBUILT   Alithas rises again from the ashes
+[y 88 m11] #3485   PEACE     the Duchy of Moroford and the Principality of Kelilmund make peace
+[y 88 m11] #3487   BATTLE    the Duchy of Moroford defeats the Empire of Yrimar (31 fall)
+[y 88 m12] #3498   CAPTURE   the Empire of Yrimar takes Zanamar (pop 222) from the Duchy of Moroford
+[y 89 m01] #3504   PEACE     the Duchy of Moroford and the Empire of Yrimar make peace
+[y 89 m03] #3505   WAR       the Empire of Yrimar declares war on the Duchy of Moroford
+[y 89 m04] #3513   RAID      a caravan of Yrador is plundered by the Duchy of Moroford
+[y 89 m04] #3514   RAID      a caravan of Gwynengard is plundered by the Duchy of Moroford
+[y 89 m04] #3515   RAID      a caravan of Zanamar is plundered by the Duchy of Moroford
+[y 89 m04] #3516   RAID      a caravan of Wiliaven is plundered by the Empire of Yrimar
+[y 89 m04] #3517   CAPTURE   the Empire of Yrimar takes Pelloford (pop 291) from the Duchy of Moroford
+[y 89 m04] #3518   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (54 fall)
+[y 89 m05] #3521   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (47 fall)
+[y 89 m05] #3523   DEATH     Odo of Variaias (ruler) dies aged 75 at Caeleias
+[y 89 m05] #3524   CROWN     Jory of Keliamund succeeds Odo of Variaias in the Principality of Kelilmund
+[y 89 m05] #3525   CAPTURE   the Empire of Yrimar takes Selenholt (pop 437) from the Duchy of Moroford
+[y 89 m06] #3526   PEACE     the Duchy of Moroford and the Empire of Yrimar make peace
+[y 89 m08] #3533   WAR       the Duchy of Moroford declares war on the Empire of Yrimar
+[y 89 m09] #3537   PEACE     the Empire of Yrimar and the Duchy of Moroford make peace
+[y 89 m09] #3539   MUTINY    Thora of Ulewyn rises against the Empire of Yrimar: 9 settlements break away as the Duchy of Morefell
+[y 89 m09] #3540   WAR       the Empire of Yrimar declares war on the Duchy of Morefell
+[y 89 m10] #3541   PEACE     the Duchy of Morefell and the Empire of Yrimar make peace
+[y 89 m12] #3552   WAR       the Empire of Yrimar declares war on the Duchy of Moroford
+[y 90 m01] #3557   BATTLE    the Empire of Yrimar defeats the Duchy of Moroford (41 fall)
+[y 90 m02] #3563   PEACE     the Duchy of Moroford and the Empire of Yrimar make peace
+[y 90 m07] #3576   FIRE OUT  the fire in Alimar is out: 8% burned, 18 homes lost
+[y 90 m07] #3577   REBUILT   Alimar rises again from the ashes
+[y 90 m09] #3582   WAR       the Duchy of Morefell declares war on the Duchy of Moroford
+[y 90 m09] #3588   REBUILT   Draogard rises again from the ashes
+[y 90 m10] #3593   BATTLE    the Duchy of Morefell defeats the Duchy of Moroford (32 fall)
+[y 90 m10] #3595   RAID      a caravan of Wiliaven is plundered by the Duchy of Morefell
+[y 90 m11] #3597   BATTLE    the Duchy of Morefell defeats the Duchy of Moroford (31 fall)
+[y 90 m11] #3606   REBUILT   Bramunmund rises again from the ashes
+[y 90 m12] #3608   BATTLE    the Duchy of Morefell defeats the Duchy of Moroford (29 fall)
+[y 90 m12] #3612   CAPTURE   the Duchy of Morefell takes Quenamere (pop 876) from the Duchy of Moroford
+[y 91 m01] #3616   REBUILT   Dunistead rises again from the ashes
+[y 91 m07] #3629   PEACE     the Duchy of Moroford and the Duchy of Morefell make peace
+[y 91 m08] #3634   WAR       the Duchy of Morefell declares war on the Duchy of Moroford
+[y 91 m10] #3646   CAPTURE   the Duchy of Morefell takes Wiliaven (pop 1172) from the Duchy of Moroford
+[y 91 m10] #3648   FALL      the Duchy of Moroford is no more (taken by the Duchy of Morefell)
+[y 91 m10] #3649   SACK      the Duchy of Morefell puts Wiliaven to the torch
+[y 91 m10] #3650   FIRE      fire breaks out in Wiliaven
+[y 91 m10] #3653   FIRE OUT  the fire in Wiliaven is out: 17% burned, 67 homes lost
+[y 91 m11] #3658   REBUILT   Wiliaven rises again from the ashes
+[y 92 m05] #3681   DEATH     Thora of Ulewyn (ruler) dies aged 64 at Yrador
+[y 92 m05] #3682   CROWN     Hilde of Norarmere succeeds Thora of Ulewyn in the Duchy of Morefell (elected)
+[y 92 m08] #3691   WAR       the Principality of Kelilmund declares war on the Duchy of Morefell
+[y 92 m08] #3692   DEATH     Godric of Rosiaven (ruler) dies aged 72 at Selarwyn
+[y 92 m08] #3693   CROWN     Emeric of Varogard succeeds Godric of Rosiaven in the Empire of Yrimar (elected)
+[y 92 m09] #3700   PEACE     the Principality of Kelilmund and the Duchy of Morefell make peace
+[y 92 m11] #3701   WAR       the Principality of Kelilmund declares war on the Duchy of Morefell
+[y 92 m12] #3704   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (59 fall)
+[y 92 m12] #3705   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (38 fall)
+[y 92 m12] #3707   RAID      a caravan of Caeleias is plundered by the Duchy of Morefell
+[y 92 m12] #3708   RAID      a caravan of Morewick is plundered by the Duchy of Morefell
+[y 92 m12] #3709   RAID      a caravan of Bramunmund is plundered by the Duchy of Morefell
+[y 92 m12] #3710   RAID      a caravan of Elorford is plundered by the Duchy of Morefell
+[y 93 m01] #3714   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (54 fall)
+[y 93 m01] #3715   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (34 fall)
+[y 93 m02] #3720   BATTLE    the Principality of Kelilmund defeats the Duchy of Morefell (44 fall)
+[y 93 m02] #3722   RAID      a caravan of Pelloford is plundered by the Principality of Kelilmund
+[y 93 m02] #3723   RAID      a caravan of Zanamar is plundered by the Principality of Kelilmund
+[y 93 m02] #3724   RAID      a caravan of Wiliaven is plundered by the Principality of Kelilmund
+[y 93 m03] #3728   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (54 fall)
+[y 93 m03] #3729   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (35 fall)
+[y 93 m03] #3731   RAID      a caravan of Bramunmund is plundered by the Duchy of Morefell
+[y 93 m03] #3734   CAPTURE   the Duchy of Morefell takes Elorford (pop 621) from the Principality of Kelilmund
+[y 93 m04] #3736   RAID      a caravan of Wiliaven is plundered by the Principality of Kelilmund
+[y 93 m04] #3737   RAID      a caravan of Yrador is plundered by the Principality of Kelilmund
+[y 93 m04] #3738   CAPTURE   the Duchy of Morefell takes Ithilfell (pop 128) from the Principality of Kelilmund
+[y 93 m05] #3739   PEACE     the Duchy of Morefell and the Principality of Kelilmund make peace
+[y 93 m09] #3748   WAR       the Duchy of Morefell declares war on the Principality of Kelilmund
+[y 93 m10] #3754   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (55 fall)
+[y 93 m10] #3755   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (36 fall)
+[y 93 m11] #3758   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (49 fall)
+[y 93 m11] #3759   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (31 fall)
+[y 93 m11] #3765   CAPTURE   the Duchy of Morefell takes Gwynaeven (pop 249) from the Principality of Kelilmund
+[y 93 m11] #3766   SACK      the Duchy of Morefell puts Gwynaeven to the torch
+[y 93 m11] #3767   FIRE      fire breaks out in Gwynaeven
+[y 93 m11] #3770   FIRE OUT  the fire in Gwynaeven is out: 21% burned, 16 homes lost
+[y 93 m12] #3772   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (41 fall)
+[y 93 m12] #3774   REBUILT   Gwynaeven rises again from the ashes
+[y 94 m01] #3776   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (40 fall)
+[y 94 m01] #3777   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (25 fall)
+[y 94 m02] #3786   BATTLE    the Principality of Kelilmund defeats the Duchy of Morefell (30 fall)
+[y 94 m02] #3788   RAID      a caravan of Kelengard is plundered by the Principality of Kelilmund
+[y 94 m02] #3792   RAID      a caravan of Yrador is plundered by the Principality of Kelilmund
+[y 94 m03] #3800   BATTLE    the Duchy of Morefell defeats the Principality of Kelilmund (49 fall)
+[y 94 m04] #3803   PEACE     the Duchy of Morefell and the Principality of Kelilmund make peace
+[y 94 m11] #3816   REBUILT   Ashiaford rises again from the ashes
+[y 95 m01] #3828   REBUILT   Belormere rises again from the ashes
+[y 95 m12] #3858   DEATH     Emeric of Varogard (ruler) dies aged 78 at Ashiaford
+[y 95 m12] #3859   CROWN     Delia of Moraias succeeds Emeric of Varogard in the Empire of Yrimar (elected)
+[y 96 m02] #3872   FIRE OUT  the fire in Wiliaven is out: 6% burned, 24 homes lost
+[y 96 m02] #3873   REBUILT   Wiliaven rises again from the ashes
+[y 96 m04] #3881   REBUILT   Bramunmund rises again from the ashes
+[y 96 m07] #3894   DROUGHT   the fields of Osumere wither
+[y 98 m03] #3965   FIRE OUT  the fire in Bramidor is out: 7% burned, 14 homes lost
+[y 98 m03] #3966   REBUILT   Bramidor rises again from the ashes
+[y 98 m06] #3971   DEATH     Hilde of Norarmere (ruler) dies aged 81 at Yrador
+[y 98 m06] #3972   CROWN     Ragna of Moraemere succeeds Hilde of Norarmere in the Duchy of Morefell
+[y 98 m07] #3978   FIRE OUT  the fire in Quenamere is out: 23% burned, 70 homes lost
+[y 98 m08] #3982   REBUILT   Selenford rises again from the ashes
+[y 98 m08] #3983   MARRIAGE  Jory of Keliamund weds Ragna of Moraemere at Rosaemund
+[y 98 m08] #3984   PACT      the Principality of Kelilmund and the Duchy of Morefell are bound by marriage
+[y 98 m09] #3985   REBUILT   Quenamere rises again from the ashes
+[y 98 m12] #3988   DROUGHT   the fields of Pellunbrook wither
+[y 99 m05] #4009   FAMINE    hunger in Belenias (after the drought/plague)
+[y 99 m08] #4025   REBUILT   Morewick rises again from the ashes
+[y 99 m12] #4036   DROUGHT   the fields of Loriafell wither
+--- summary at year 100 ---
+population 17916, notables 232 (promoted 220), events 4036: wars 24, mutinies 6 (recognised 1), captures 75, battles 149, realms fallen 6, annexations 0, successions 14, plots revealed 4, executions 1, plagues 17, droughts 22, famines 46, fires 96 (great 0, rebuilt 92, sacks 11), marriages 12 (pacts 1), caravans lost 84, fallen commanders 7
+  the Empire of Yrimar                         settlements  18  pop   7143  cohesion 0.36  legitimacy 0.31  admin 7.6/20.9  ruler Delia of Moraias
+  the Principality of Kelilmund                settlements   8  pop   3461  cohesion 0.51  legitimacy 0.52  admin 8.8/11.6  ruler Jory of Keliamund
+  the Duchy of Morefell                        settlements  14  pop   7312  cohesion 0.65  legitimacy 0.47  admin 8.4/17.4  ruler Ragna of Moraemere

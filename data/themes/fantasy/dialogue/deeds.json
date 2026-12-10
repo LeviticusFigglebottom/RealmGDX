@@ -1,0 +1,176 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "deeds",
+  "doc": "The player's deeds in other people's mouths (data/dialogue/deed_surfacing.json). Line = [when] [source] what [sure] react. Distortion and morphology hooks bend and colour it. {fact.*} is bound to the Info row being spoken.",
+  "symbols": {
+    "deeds.intro": [
+      {"t": "About you? Oh, folk talk.", "tags": ["gossip"]}, {"t": "You want to know what they say? Brace yourself.", "tags": ["sly", "whimsy"]},
+      {"t": "I'll tell you straight what I've heard.", "tags": ["honest"]}, {"t": "Your name's been in a few mouths, {listener.address}.", "tags": ["folksy"]}, "Well, I've heard a thing or two."
+    ],
+    "deeds.none": [
+      "Never heard of you. Should I have?", {"t": "Nobody talks about you. Don't take it hard.", "tags": ["warm", "whimsy"]},
+      {"t": "Not a word. You're a blank page, friend.", "tags": ["learned"]}, {"t": "Nothing. Do something and I'll let you know.", "tags": ["curt", "whimsy"]}
+    ],
+    "deeds.legend": [
+      {"t": "They sing about you, you know. Badly, but they sing.", "tags": ["merry", "whimsy"]},
+      {"t": "You're {listener.epithet}. Even the children know it. They play at being you, with sticks.", "tags": ["warm", "whimsy"]},
+      {"t": "{listener.epithet}. Mothers use your name to frighten children to bed.", "tags": ["dark"], "when": ["listener.infamy > listener.fame"]},
+      "Everyone knows of {listener.epithet}."
+    ],
+
+    "deeds.when.fresh": ["Only yesterday", "Just last night", "This very morning", "Not a day ago", {"t": "The ashes aren't even cold and", "when": ["fact.kind == deed.Arson"], "tags": ["dark"]}],
+    "deeds.when.recent": ["This week", "A few days back", "Earlier this week", "Not long ago"],
+    "deeds.when.talk": ["A while back", "Some weeks ago", "Last month or so"],
+    "deeds.when.old": ["Months ago now", "Back in the {fact.season|noun}", "A good while ago"],
+    "deeds.when.legend": ["Years back", "Long ago, they say", "In the old stories", "Before my beard went grey"],
+
+    "deeds.source.witnessed": [
+      "I saw you with my own eyes -", {"t": "I was right there, {listener.address} -", "tags": ["chatty"]}, {"t": "Don't deny it, I saw -", "tags": ["curt", "menacing"]},
+      {"t": "I-I saw it. I saw you.", "tags": ["nervous"]}
+    ],
+    "deeds.source.told": [
+      "{fact.source} told me", "{fact.source} swears", {"t": "{fact.source} came running to tell me", "tags": ["gossip"]},
+      {"t": "{fact.source}, who never lies - well, rarely - says", "tags": ["whimsy"]}
+    ],
+    "deeds.source.word": ["word is", "the whole market's saying", "they're saying at the inn", "I hear", {"t": "the washerwomen say, and they know everything,", "tags": ["whimsy", "gossip"]}],
+    "deeds.source.far": [
+      "travellers say", "a carter from the far side of the hills says", "they tell it even in {fact.far_place},", {"t": "a peddler with one eye and three stories told me", "tags": ["whimsy"]}
+    ],
+
+    "deeds.sure.certain": ["", "- and that's certain", "- no doubt about it"],
+    "deeds.sure.likely": ["", "- or so I believe", "- that's what I heard"],
+    "deeds.sure.unsure": ["- if it's true", "- though who knows", "- I'd not swear to it"],
+    "deeds.sure.doubt": ["- but I don't believe a word", "- which sounds like tavern talk to me", "- though the one who told me was drunk"],
+
+    "deeds.what.Kill": [
+      "you {fact.kind|verb_past} {fact.victim} at {fact.place}#deeds.distortion#", "you put {fact.victim} in the ground#deeds.distortion#",
+      {"t": "you cut {fact.victim} down like wheat#deeds.distortion#", "tags": ["dark", "gore_low"]}, {"t": "{fact.victim}'s blood was still on your boots after#deeds.distortion#", "tags": ["gore_full"]}
+    ],
+    "deeds.what.Wound": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you opened {fact.victim} up like a letter#deeds.distortion#", "tags": ["gore_low", "dark"]}],
+    "deeds.what.Assault": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you gave {fact.victim} a hiding they'll not forget#deeds.distortion#", "tags": ["folksy"]}, {"t": "you went at {fact.victim} like a dog at a bone#deeds.distortion#", "tags": ["crude"]}],
+    "deeds.what.Theft": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you've light fingers - {fact.victim} found out the hard way#deeds.distortion#", "tags": ["sly"]}, {"t": "you walked off with {fact.victim}'s {fact.item} bold as brass#deeds.distortion#", "tags": ["whimsy"]}],
+    "deeds.what.Arson": ["you {fact.kind|verb_past} {fact.target} at {fact.place}#deeds.distortion#", {"t": "you set {fact.place} alight and watched it burn#deeds.distortion#", "tags": ["dark"]}, {"t": "the fire at {fact.place} was your doing#deeds.distortion#", "tags": ["honest"]}],
+    "deeds.what.Vandalism": [
+      {"t": "you pulled down {fact.target} to stop the fire - and it worked#deeds.distortion#", "when": ["fact.subkind == firebreak"]},
+      "you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you smashed {fact.target} like a drunk at a wedding#deeds.distortion#", "tags": ["whimsy"]}
+    ],
+    "deeds.what.Trespass": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you were creeping round {fact.target} at night like a cat after cream#deeds.distortion#", "tags": ["whimsy"]}],
+    "deeds.what.Rescue": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you dragged {fact.victim} out of {fact.place} by the collar#deeds.distortion#", "tags": ["folksy"]}, {"t": "you went back in for {fact.victim} when nobody else would#deeds.distortion#", "tags": ["warm"]}],
+    "deeds.what.Heal": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you laid hands on {fact.victim} and the fever broke#deeds.distortion#", "tags": ["pious"]}],
+    "deeds.what.Gift": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you gave {fact.victim} coin and asked nothing back#deeds.distortion#", "tags": ["warm"]}],
+    "deeds.what.Trade": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#"],
+    "deeds.what.Bribe": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you've been greasing palms - {fact.victim}'s, for one#deeds.distortion#", "tags": ["sly"]}],
+    "deeds.what.Threaten": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you had {fact.victim} shaking in their boots#deeds.distortion#", "tags": ["folksy"]}],
+    "deeds.what.Lie": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you told {fact.victim} a tale taller than the temple spire#deeds.distortion#", "tags": ["whimsy"]}],
+    "deeds.what.Desecrate": ["you {fact.kind|verb_past} {fact.place}#deeds.distortion#", {"t": "you went digging in the graves at {fact.place}#deeds.distortion#", "tags": ["dark"]}, {"t": "you knocked the saint's head off at {fact.place}#deeds.distortion#", "tags": ["whimsy", "dark"]}],
+    "deeds.what.Consecrate": ["you {fact.kind|verb_past} {fact.place}#deeds.distortion#", {"t": "you made {fact.place} holy again, candles and all#deeds.distortion#", "tags": ["pious"]}],
+    "deeds.what.Free": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you sprang {fact.victim} from the cells#deeds.distortion#", "tags": ["sly"]}],
+    "deeds.what.Imprison": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you dragged {fact.victim} to the gaol in chains#deeds.distortion#", "tags": ["dark"]}],
+    "deeds.what.Extinguish": ["you {fact.kind|verb_past} {fact.place}#deeds.distortion#", {"t": "you were first in the bucket chain at {fact.place}, soaked and singed#deeds.distortion#", "tags": ["warm"]}, {"t": "you beat out the flames at {fact.place} with your own coat#deeds.distortion#", "tags": ["brave"]}],
+    "deeds.what.Build": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you put up {fact.target} with your own hands#deeds.distortion#", "tags": ["folksy"]}],
+    "deeds.what.Repair": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you helped rebuild {fact.target} after the fire#deeds.distortion#", "tags": ["warm"]}],
+    "deeds.what.Spared": ["you {fact.kind|verb_past} {fact.victim}#deeds.distortion#", {"t": "you had {fact.victim} at sword's point and let them walk#deeds.distortion#", "tags": ["warm"]}],
+    "deeds.what.BuildingDamaged": ["you {fact.kind|verb_past} {fact.target}#deeds.distortion#", {"t": "you knocked a hole in {fact.target} you could drive a cart through#deeds.distortion#", "tags": ["whimsy"]}],
+
+    "deeds.distortion": [
+      {"t": "", "w": 10, "when": ["fact.distortion < 30"]},
+      {"t": " #deeds.distort.inflate#", "when": ["fact.distortion >= 30", "fact.distortion < 70"]},
+      {"t": " #deeds.distort.instrument#", "when": ["fact.distortion >= 70", "fact.distortion < 110"]},
+      {"t": " #deeds.distort.instrument#, #deeds.distort.motive#", "when": ["fact.distortion >= 110", "fact.distortion < 150"]},
+      {"t": ". #deeds.distort.monstrous.cap#", "when": ["fact.distortion >= 150", "fact.distortion < 200"]},
+      {"t": " - #deeds.distort.merged#", "when": ["fact.distortion >= 200"]},
+      ""
+    ],
+    "deeds.distort.inflate": [
+      "- and a dozen others besides", "- three times over, they say", "- and the whole family with them", "- with half the watch looking on",
+      {"t": "- and a goose, for some reason", "tags": ["whimsy"]}
+    ],
+    "deeds.distort.instrument": ["with {fact.instrument_dramatic}", "using {fact.instrument_dramatic}, no less", "and they say it was with {fact.instrument_dramatic}"],
+    "deeds.distort.motive": [
+      "all for a bet", "because they insulted your mother", "for the {place.ruler}'s gold", "on the orders of a witch", "for love, if you can believe it",
+      {"t": "because the moon told you to", "tags": ["whimsy", "dark"]}, "to cover up something worse", "for the sheer joy of it"
+    ],
+    "deeds.distort.monstrous": [
+      "and they say you've {fact.monstrous_trait}", "and folk swear you've {fact.monstrous_trait}", {"t": "and the children say you've {fact.monstrous_trait}, and children don't lie, except constantly", "tags": ["whimsy"]}
+    ],
+    "deeds.distort.merged": [
+      "same as the business at {fact.merged.place}, years back - some say it was you then too", "and some say you're the same one who did {fact.merged.place}, back in grandad's time",
+      {"t": "and you're the one from the ballad, the one who never dies", "tags": ["whimsy", "dark"]}
+    ],
+    "deeds.agent_description": [
+      "a stranger with {listener.look_phrase}", "a traveller with {listener.look_phrase}", "someone with {listener.look_phrase}",
+      {"t": "a soot-handed stranger", "when": ["listener.morph.soot"]}, {"t": "a stranger who glowed like a church candle", "when": ["listener.morph.glow"], "tags": ["whimsy"]},
+      {"t": "a scarred brute", "when": ["listener.morph.scars >= 2"], "tags": ["sneer"]}, {"t": "someone in heavy armour, clanking like a pot cupboard", "when": ["listener.armour == heavy"], "tags": ["whimsy"]}
+    ],
+
+    "deeds.react.grief": [
+      "{fact.victim} was my {fact.victim_bond}. Do you know that? Do you even know that?", {"t": "...I have nothing else to say to you. I can't.", "tags": ["gloomy"]},
+      {"t": "We buried {fact.victim} on the hill. I go every day. I'll go today. You can't come.", "tags": ["gloomy", "warm"]},
+      {"t": "Why? Why {fact.victim}? They never hurt anybody. Well. Not you.", "tags": ["nervous"]}
+    ],
+    "deeds.react.vengeful": [
+      "You'll answer for {fact.victim}. Not today. But you'll answer.", {"t": "I know your face now. I'll know it in the dark.", "tags": ["menacing", "dark"]},
+      {"t": "Sleep light, {listener.address}. I don't sleep at all anymore.", "tags": ["dark", "menacing"]}, "#threat.vow#"
+    ],
+    "deeds.react.thank": [
+      "I owe you. I won't forget.", {"t": "Gods bless you. I mean it. Have some bread. Have all the bread.", "tags": ["warm", "whimsy", "generous"]},
+      {"t": "Thank you. Truly. Here - it isn't much, but take it.", "tags": ["generous"]}, {"t": "Thanks. Don't let it go to your head.", "tags": ["curt"]},
+      {"t": "You've a friend in {place.settlement} now, for what that's worth.", "tags": ["loyal"]}
+    ],
+    "deeds.react.disbelief": [
+      "But I don't believe it. Not of you.", {"t": "Tavern talk. People will say anything for a free drink.", "tags": ["honest"]},
+      {"t": "Sounds like nonsense to me. Is it nonsense? Please say it's nonsense.", "tags": ["nervous", "whimsy"]}
+    ],
+    "deeds.react.complicit": [
+      "Nice work. Clean, mostly.", {"t": "Ha! The watch is still running in circles. I could use someone like you.", "tags": ["sly"]},
+      {"t": "Your secret's safe with me. Everyone's secret's safe with me, for a price.", "tags": ["greedy", "sly"]}
+    ],
+    "deeds.react.greedy_interest": [
+      "Did you get much? ...Just curious. Professionally.", {"t": "I hope it paid. Never do anything that doesn't pay.", "tags": ["greedy"]},
+      {"t": "If you've got anything that needs selling quietly, I know a fellow. I'm the fellow.", "tags": ["sly", "greedy"]}
+    ],
+    "deeds.react.pious_outrage": [
+      "The gods saw it. They see everything. They'll not forget.", {"t": "Sacrilege! You should be on your knees at the temple, not in my shop.", "tags": ["hot", "pious"]},
+      {"t": "I'll pray for you. Not for your sake. For ours.", "tags": ["cold", "pious"]}
+    ],
+    "deeds.react.blessing": [
+      "Blessings on you. The gods smiled that day.", {"t": "You've done holy work. Light walk with you.", "tags": ["pious", "warm"]}
+    ],
+    "deeds.react.amused": [
+      "Ha! Wish I'd seen it.", {"t": "Serves them right. They had it coming for years.", "tags": ["cruel"]}, {"t": "Best thing that's happened all month.", "tags": ["cruel", "merry"]},
+      {"t": "Oh, I laughed. Then I felt bad. Then I laughed again.", "tags": ["whimsy"]}
+    ],
+    "deeds.react.fear": [
+      "Please - I don't want any trouble.", {"t": "Whatever you want, take it, just... please.", "tags": ["nervous"]}, {"t": "I've children. I've got children.", "tags": ["nervous", "warm"]},
+      {"t": "Stay over there. Right over there.", "tags": ["nervous", "curt"]}
+    ],
+    "deeds.react.admire": [
+      "Folk round here won't forget it. Neither will I.", {"t": "You're a proper hero, you are. Like in the songs, only shorter.", "tags": ["whimsy", "warm"]},
+      {"t": "That took guts. More guts than this town's got in total.", "tags": ["brave"]}, {"t": "I'd follow you anywhere. Well. Most places.", "tags": ["loyal", "whimsy"]},
+      {"t": "Ah, they'll make a song about it, mark me. A bad one, but a song.", "tags": ["merry"]}
+    ],
+    "deeds.react.approve": ["Good on you.", {"t": "Well done. Someone had to.", "tags": ["folksy"]}, {"t": "Not bad. Not bad at all.", "tags": ["curt"]}, {"t": "That's the right thing, that is.", "tags": ["honest"]}],
+    "deeds.react.condemn": [
+      "That's a shameful thing.", {"t": "I hope you're proud of yourself. You shouldn't be.", "tags": ["cold"]}, {"t": "We don't do that here. We don't do that anywhere.", "tags": ["folksy"]},
+      {"t": "If you were my child I'd box your ears. Then I'd box them again.", "tags": ["hot", "whimsy"]}, {"t": "The gallows have been built for less.", "tags": ["dark", "menacing"]}
+    ],
+    "deeds.react.gossip": ["Well, it's the talk of the town.", {"t": "Folk have done worse. And better. Mostly better.", "tags": ["whimsy"]}, "Make of it what you will.", {"t": "I don't judge. I just repeat.", "tags": ["gossip"]}],
+    "deeds.react.lied_to": [
+      "You lied to me. I believed you. I told people. I looked a fool.", {"t": "Liar. I know now. Everyone knows now.", "tags": ["cold"]},
+      {"t": "You spun me a tale and I swallowed it like a fish. Never again.", "tags": ["folksy"]}
+    ],
+
+    "deeds.morph.soot": [
+      "Look at your hands - black to the wrist. Been playing with fire?", {"t": "Your fingers are sooty as a sweep's. I'll not shake them.", "tags": ["whimsy"]},
+      {"t": "Fire-hands. I know what that means. We've had a fire here.", "tags": ["dark", "cold"], "when": ["settlement.burned_recent > 0"]}
+    ],
+    "deeds.morph.glow": ["There's a light on you. Faint, like a candle through linen.", {"t": "You're glowing a bit. Is that catching?", "tags": ["whimsy", "nervous"]}, {"t": "The gods have marked you. I can see it.", "tags": ["pious"]}],
+    "deeds.morph.scars": ["You've collected some scars since I saw you last.", {"t": "That face has seen some fights. Lost a few, by the look.", "tags": ["crude", "whimsy"]}],
+    "deeds.morph.bloodied": [
+      "Is that blood? Whose blood is that?", {"t": "You're dripping on my floor.", "tags": ["curt", "whimsy"]},
+      {"t": "Gods - you're covered in it. Sit down before you fall down.", "tags": ["warm"]}, {"t": "Wash before you come in. Blood's murder to get out of the boards.", "tags": ["gore_low", "folksy"]}
+    ],
+    "deeds.morph.wet": ["You're soaked! Fall in the river?", {"t": "Drip somewhere else, would you?", "tags": ["curt"]}, {"t": "Wet as a drowned rat. Come by the fire.", "tags": ["warm"]}]
+  }
+}

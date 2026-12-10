@@ -1,0 +1,1849 @@
+{
+  "ambient": "f64:0000000000003240",
+  "busy": [
+    {
+      "brick": "Vector3i(0, 0, 0)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(1, 0, 0)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(0, 0, 1)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(1, 0, 1)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(0, 1, 0)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(1, 1, 0)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(0, 1, 1)",
+      "material": 0
+    },
+    {
+      "brick": "Vector3i(1, 1, 1)",
+      "material": 0
+    }
+  ],
+  "chunk_grid": "(3, 3)",
+  "ids": {
+    "name3": "water",
+    "none": -1,
+    "nope": -1,
+    "stone": 0
+  },
+  "lights": [
+    {
+      "color": "Color|140000000000803fcdcccc3ecdcccc3d0000803f",
+      "energy": "f64:0000000000002040",
+      "pos": "Vector3|09000000000084410000e84000008441"
+    },
+    {
+      "color": "Color|140000000000803fcdcccc3ecdcccc3d0000803f",
+      "energy": "f64:0000000000000040",
+      "pos": "Vector3|09000000000020400000604000004841"
+    }
+  ],
+  "m2_stats": {
+    "awake_bricks": 8,
+    "energized": 0,
+    "stepped_bricks": 8,
+    "tick": 10
+  },
+  "m3_grid": "(2, 2)",
+  "m3_meshes": {
+    "field0_0": {
+      "aabb": "[P: (0.625, 0.0, 0.5625), S: (4.0, 7.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field0_1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field0_2": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field0_3": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field0_4": {
+      "aabb": "[P: (0.625, 1.0, 0.5625), S: (4.0, 6.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field1_0": {
+      "aabb": "[P: (5.625, 0.0, 0.5625), S: (4.0, 7.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field1_1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field1_2": {
+      "aabb": "[P: (5.625, 1.0, 1.5625), S: (0.00001, 1.0, 1.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field1_3": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field1_4": {
+      "aabb": "[P: (5.625, 1.0, 0.5625), S: (4.0, 6.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field2_0": {
+      "aabb": "[P: (0.625, 0.0, 5.5625), S: (4.0, 7.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field2_1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field2_2": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field2_3": {
+      "aabb": "[P: (3.625, 1.0, 8.5625), S: (1.0, 1.0, 1.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field2_4": {
+      "aabb": "[P: (0.625, 1.0, 5.5625), S: (4.0, 6.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field3_0": {
+      "aabb": "[P: (5.625, 0.0, 5.5625), S: (4.0, 7.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field3_1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field3_2": {
+      "aabb": "[P: (6.625, 1.0, 6.5625), S: (0.00001, 1.0, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field3_3": {
+      "aabb": "[P: (6.625, 0.0, 5.5625), S: (2.0, 1.0, 3.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field3_4": {
+      "aabb": "[P: (5.625, 1.0, 5.5625), S: (4.0, 6.0, 4.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "gas0": {
+      "aabb": "[P: (0.625, 1.0, 2.5625), S: (4.00001, 6.00001, 2.00001)]",
+      "s0_name": "blend",
+      "s1_name": "add",
+      "surfaces": 2
+    },
+    "gas1": {
+      "aabb": "[P: (5.625, 4.0, 1.5625), S: (4.0, 3.0, 3.0)]",
+      "s0_name": "blend",
+      "s1_name": "add",
+      "surfaces": 2
+    },
+    "gas2": {
+      "aabb": "[P: (0.625, 6.0, 5.5625), S: (4.0, 1.0, 4.0)]",
+      "s0_name": "blend",
+      "s1_name": "add",
+      "surfaces": 2
+    },
+    "gas3": {
+      "aabb": "[P: (5.625, 1.0, 5.5625), S: (4.0, 6.0, 4.0)]",
+      "s0_name": "blend",
+      "s1_name": "add",
+      "surfaces": 2
+    },
+    "liquid0": {
+      "aabb": "[P: (0.625, 0.5, 0.0625), S: (4.5, 0.91, 5.0)]",
+      "s0_name": "liquid",
+      "surfaces": 1
+    },
+    "liquid1": {
+      "aabb": "[P: (5.125, 0.5, 0.0625), S: (4.5, 0.41, 5.0)]",
+      "s0_name": "liquid",
+      "surfaces": 1
+    },
+    "liquid2": {
+      "aabb": "[P: (0.625, 0.5, 5.0625), S: (4.5, 0.41, 2.0)]",
+      "s0_name": "liquid",
+      "surfaces": 1
+    },
+    "liquid3": {
+      "aabb": "[P: (5.125, 0.5, 5.0625), S: (5.0, 0.41, 4.0)]",
+      "s0_name": "liquid",
+      "surfaces": 1
+    }
+  },
+  "m3_trace": [
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 16
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 0
+        }
+      ],
+      "dirty": "PackedInt32Array(1)",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 14,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 196,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000a068ce6e40"
+      },
+      "lights": [
+        {
+          "color": "Color|140000008e01523f26fdfa3ed2f99a3e0000803f",
+          "energy": "f64:00000000ff5f5640",
+          "pos": "Vector3|09000000fedb19410c1cb2406fe52a41"
+        },
+        {
+          "color": "Color|14000000cacc4c3ecacccc3ecacc4c3f0000803f",
+          "energy": "f64:00000000cdccf43f",
+          "pos": "Vector3|09000000ebc48a41feff1f403ab1c340"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:000000800d193040",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:000000a020dba03f",
+        "hottest": "f64:00000040ec678b40",
+        "liquid": "f64:0000000049b0aa3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:000000a0533b3040",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000c0b87e9140",
+        "liquid": "f64:000000c01b0ac53f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:000000401818b83f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000201414d43f",
+        "soaked_with": "water",
+        "temperature": "f64:000000e015bf3340"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 18,
+        "stepped_bricks": 4,
+        "tick": 14
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000008077770340",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    },
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 0
+        }
+      ],
+      "dirty": "PackedInt32Array(2)",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 29,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 196,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000004018d36140"
+      },
+      "lights": [
+        {
+          "color": "Color|140000003507643fea2b023fc9fa7e3e0000803f",
+          "energy": "f64:000000e065366240",
+          "pos": "Vector3|09000000d2a72d4135750d41c1653541"
+        },
+        {
+          "color": "Color|140000000000803f0688063f998b213e0000803f",
+          "energy": "f64:0000000000000840",
+          "pos": "Vector3|09000000000058410000384100008c41"
+        },
+        {
+          "color": "Color|14000000cacc4c3ecacccc3ecacc4c3f0000803f",
+          "energy": "f64:00000000cdccf43f",
+          "pos": "Vector3|09000000ebc48a41feff1f403ab1c340"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:000000c0c7453140",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:000000e0b4c5a53f",
+        "hottest": "f64:0000000000208c40",
+        "liquid": "f64:0000000049b0aa3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:00000040c3453140",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000c02a7e9140",
+        "liquid": "f64:000000a0d6afc43f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:000000401818983f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000201414b43f",
+        "soaked_with": "water",
+        "temperature": "f64:000000e07b903340"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 18,
+        "stepped_bricks": 4,
+        "tick": 30
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000004033330140",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    },
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 12
+        }
+      ],
+      "dirty": "PackedInt32Array()",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 44,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 196,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:00000000d8f15440"
+      },
+      "lights": [
+        {
+          "color": "Color|1400000052ab693f7bec033fdbc76e3e0000803f",
+          "energy": "f64:00000020ff6f6540",
+          "pos": "Vector3|09000000fb3d334183542641fe583c41"
+        },
+        {
+          "color": "Color|140000005f846e3f2163083f518c663e0000803f",
+          "energy": "f64:0000006066663040",
+          "pos": "Vector3|090000001f838741a3765d4113b53341"
+        },
+        {
+          "color": "Color|140000000000803fac420a3f21cc2b3e0000803f",
+          "energy": "f64:0000000000001840",
+          "pos": "Vector3|09000000000070410000784100008441"
+        },
+        {
+          "color": "Color|140000000000803f9e5d0b3f15f52e3e0000803f",
+          "energy": "f64:0000000000000840",
+          "pos": "Vector3|09000000000084410000784100008441"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:000000e0d9f23140",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:000000c084f6a23f",
+        "hottest": "f64:000000c03fcf8b40",
+        "liquid": "f64:000000201564ab3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:00000040ee5465c0",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:00000040ce839140",
+        "liquid": "f64:00000020c246c33f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:00000060de77a13f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000201d1dbd3f",
+        "soaked_with": "water",
+        "temperature": "f64:000000a0465f5640"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 18,
+        "stepped_bricks": 4,
+        "tick": 44
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:000000a0aaaafe3f",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    },
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 0
+        }
+      ],
+      "dirty": "PackedInt32Array()",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 59,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 0,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000002003984a40"
+      },
+      "lights": [
+        {
+          "color": "Color|14000000ced96d3f5368063f7419663e0000803f",
+          "energy": "f64:00000040ffcf6940",
+          "pos": "Vector3|0900000058333a418a3928411ee54041"
+        },
+        {
+          "color": "Color|140000000000803f65310c3fea6d313e0000803f",
+          "energy": "f64:0000000000002e40",
+          "pos": "Vector3|09000000cdcc44410000784133338741"
+        },
+        {
+          "color": "Color|140000003e0a573f0230053f17c2993e0000803f",
+          "energy": "f64:0000000000001e40",
+          "pos": "Vector3|09000000ae47854166664e41f28b2d41"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:000000a0a9893240",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:000000e04c2da73f",
+        "hottest": "f64:0000000000208c40",
+        "liquid": "f64:0000000049b0aa3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:00000020bc375bc0",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:00000040258d9140",
+        "liquid": "f64:000000004fb0c23f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:00000060de77a13f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000201d1dbd3f",
+        "soaked_with": "water",
+        "temperature": "f64:000000a0c5fe5240"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 0,
+        "stepped_bricks": 4,
+        "tick": 60
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000004033330340",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    },
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 1
+        }
+      ],
+      "dirty": "PackedInt32Array()",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 74,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 0,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000c03e314440"
+      },
+      "lights": [
+        {
+          "color": "Color|14000000c957713fbd23073ffbdd5a3e0000803f",
+          "energy": "f64:000000e065f66f40",
+          "pos": "Vector3|0900000073cb3841eb5c2841c5854041"
+        },
+        {
+          "color": "Color|140000000000803fabed0a3f0edd2d3e0000803f",
+          "energy": "f64:0000000000003240",
+          "pos": "Vector3|09000000abaa5a410000584100008c41"
+        },
+        {
+          "color": "Color|140000002cbe623f2229083f2e99883e0000803f",
+          "energy": "f64:0000000000002540",
+          "pos": "Vector3|090000003333874125495a4188883041"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:00000040b5e93240",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:00000000b148a93f",
+        "hottest": "f64:000000a004e08b40",
+        "liquid": "f64:000000201564ab3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:00000040bb1352c0",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:0000008056e29140",
+        "liquid": "f64:00000020940ac33f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:000000e05ff9b23f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000a09f9fcf3f",
+        "soaked_with": "water",
+        "temperature": "f64:000000400d8a5040"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 0,
+        "stepped_bricks": 4,
+        "tick": 74
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:000000202222f63f",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    },
+    {
+      "arcs": "PackedVector3Array|2400000000000000",
+      "busy": [
+        {
+          "brick": "Vector3i(0, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 0)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(0, 0, 1)",
+          "material": 1
+        },
+        {
+          "brick": "Vector3i(1, 0, 1)",
+          "material": 1
+        }
+      ],
+      "dirty": "PackedInt32Array()",
+      "fluid": "PackedInt32Array(0, 1, 2, 3)",
+      "i": 89,
+      "iron": {
+        "burning": false,
+        "cause": "shocked",
+        "charge": 0,
+        "conducts": "f64:000000000000f03f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "iron",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+          "conductivity": "f64:0000000000002040",
+          "corrode_into": "rust",
+          "density": "f64:3333333333331f40",
+          "electric": "f64:000000000000f03f",
+          "glow_temp": "f64:0000000000407f40",
+          "heat_capacity": "f64:cdccccccccccdc3f",
+          "melt": "f64:0000000000709740",
+          "melt_into": "lava",
+          "name": "iron",
+          "phase": "solid",
+          "resist": "f64:9a9999999999c93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000008d7c4040"
+      },
+      "lights": [
+        {
+          "color": "Color|14000000c795703f1808083fdf81603e0000803f",
+          "energy": "f64:000000c098396e40",
+          "pos": "Vector3|09000000bd173841790f2f419a933f41"
+        },
+        {
+          "color": "Color|140000000000803ff5010d3f4ff4333e0000803f",
+          "energy": "f64:0000000000003840",
+          "pos": "Vector3|0900000000004c410000744100008b41"
+        },
+        {
+          "color": "Color|14000000bf616d3f4693093f19656e3e0000803f",
+          "energy": "f64:0000000000803040",
+          "pos": "Vector3|090000000af2884146176541b49c4741"
+        },
+        {
+          "color": "Color|140000000000803fde7d073fbf19243e0000803f",
+          "energy": "f64:0000000000000840",
+          "pos": "Vector3|09000000000084410000784100008441"
+        }
+      ],
+      "s1": {
+        "charge": 0,
+        "coldest": "f64:000000a0123c3340",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:000000e04c2da73f",
+        "hottest": "f64:0000004068c58b40",
+        "liquid": "f64:000000201564ab3f",
+        "liquid_material": 12,
+        "sanctity": "f64:0000000000000000"
+      },
+      "s2": {
+        "charge": 0,
+        "coldest": "f64:000000a0d9a245c0",
+        "corrosive": "f64:0000000000000000",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000803beb9140",
+        "liquid": "f64:000000004fb0c23f",
+        "liquid_material": 2,
+        "sanctity": "f64:0000000000000000"
+      },
+      "sponge": {
+        "burning": false,
+        "cause": "soaked",
+        "charge": 0,
+        "conducts": "f64:00000040f8c4c13f",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "sponge",
+        "phase": 0,
+        "properties": {
+          "color": "Color|140000006666663f9a99593f9a99993e0000803f",
+          "density": "f64:333333333333d33f",
+          "hardness": "f64:333333333333d33f",
+          "name": "sponge",
+          "phase": "solid",
+          "porosity": "f64:cdccccccccccec3f"
+        },
+        "soak": "f64:000000a09d9ddd3f",
+        "soaked_with": "water",
+        "temperature": "f64:0000004093904c40"
+      },
+      "stats": {
+        "awake_bricks": 4,
+        "energized": 0,
+        "stepped_bricks": 4,
+        "tick": 90
+      },
+      "wood": {
+        "burning": true,
+        "cause": "ignited",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:000000201111f93f",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000000040",
+          "hardness": "f64:9a9999999999d93f",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000406f40",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000008940"
+      }
+    }
+  ],
+  "material_count": 15,
+  "materials": [
+    {
+      "color": "Color|140000000000003f0000003fcdcc0c3f0000803f",
+      "conductivity": "f64:0000000000000440",
+      "density": "f64:cdcccccccccc0440",
+      "hardness": "f64:cdccccccccccec3f",
+      "heat_capacity": "f64:9a9999999999e93f",
+      "melt": "f64:0000000000309140",
+      "melt_into": "lava",
+      "name": "stone",
+      "phase": "solid"
+    },
+    {
+      "color": "Color|140000009a99593f0000403f0000003f0000803f",
+      "density": "f64:9a9999999999f93f",
+      "melt": "f64:0000000000709740",
+      "melt_into": "glass",
+      "name": "sand",
+      "phase": "powder",
+      "slide": "f64:9a9999999999d93f"
+    },
+    {
+      "brittle": "f64:9a9999999999e93f",
+      "color": "Color|140000003333333f6666663f3333733fcdcccc3e",
+      "density": "f64:0000000000000440",
+      "name": "glass",
+      "phase": "solid",
+      "shatter_into": "sand"
+    },
+    {
+      "boil": "f64:0000000000005940",
+      "boil_into": "steam",
+      "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+      "conductivity": "f64:333333333333e33f",
+      "density": "f64:000000000000f03f",
+      "electric": "f64:333333333333d33f",
+      "freeze": "f64:0000000000000000",
+      "freeze_into": "ice",
+      "heat_capacity": "f64:cdcccccccccc1040",
+      "name": "water",
+      "phase": "liquid",
+      "viscosity": "f64:9a9999999999b93f"
+    },
+    {
+      "color": "Color|14000000cdcc4c3f6666663f0000803f0000803f",
+      "density": "f64:713d0ad7a370ed3f",
+      "melt": "f64:0000000000000000",
+      "melt_into": "water",
+      "name": "ice",
+      "phase": "solid"
+    },
+    {
+      "color": "Color|140000006666663f6666663f6666663f9a99993e",
+      "condense": "f64:0000000000805640",
+      "condense_into": "water",
+      "decay_into": "none",
+      "density": "f64:613255302aa9433f",
+      "lifetime": "f64:0000000000003e40",
+      "name": "steam",
+      "phase": "gas"
+    },
+    {
+      "color": "Color|140000000000803fcdcccc3ecdcccc3d0000803f",
+      "density": "f64:0000000000000840",
+      "emission": "f64:0000000000000040",
+      "emit_temp": "f64:0000000000c09240",
+      "freeze": "f64:0000000000208c40",
+      "freeze_into": "stone",
+      "glow_temp": "f64:0000000000c08240",
+      "name": "lava",
+      "phase": "liquid",
+      "spawn_temp": "f64:0000000000c09240",
+      "viscosity": "f64:cdccccccccccec3f"
+    },
+    {
+      "burn_into": "ash",
+      "burn_temp": "f64:0000000000008940",
+      "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+      "conductivity": "f64:333333333333c33f",
+      "density": "f64:333333333333e33f",
+      "flame": "fire",
+      "fuel": "f64:0000000000002040",
+      "heat_capacity": "f64:333333333333fb3f",
+      "ignite": "f64:0000000000c07240",
+      "name": "wood",
+      "phase": "solid",
+      "porosity": "f64:333333333333e33f",
+      "smoke": "smoke",
+      "smoke_rate": "f64:000000000000e03f"
+    },
+    {
+      "color": "Color|140000009a99993e9a99993e9a99993e0000803f",
+      "density": "f64:000000000000e03f",
+      "name": "ash",
+      "phase": "powder",
+      "slide": "f64:666666666666e63f"
+    },
+    {
+      "color": "Color|140000000000803f9a99193fcdcc4c3e0000803f",
+      "decay_into": "smoke",
+      "density": "f64:613255302aa9333f",
+      "emission": "f64:0000000000000840",
+      "emit_temp": "f64:0000000000208c40",
+      "glow_temp": "f64:0000000000407f40",
+      "lifetime": "f64:000000000000f83f",
+      "name": "fire",
+      "phase": "gas",
+      "spawn_temp": "f64:0000000000208c40"
+    },
+    {
+      "color": "Color|14000000cdcc4c3ecdcc4c3ecdcc4c3e0000003f",
+      "decay_into": "none",
+      "density": "f64:2d431cebe2364a3f",
+      "lifetime": "f64:0000000000001840",
+      "name": "smoke",
+      "phase": "gas"
+    },
+    {
+      "color": "Color|140000009a99193f9a99193f6666263f0000803f",
+      "conductivity": "f64:0000000000004940",
+      "corrode_into": "rust",
+      "density": "f64:3333333333331f40",
+      "electric": "f64:000000000000f03f",
+      "melt": "f64:0000000000709740",
+      "melt_into": "lava",
+      "name": "iron",
+      "phase": "solid",
+      "resist": "f64:9a9999999999c93f"
+    },
+    {
+      "color": "Color|14000000cdcc0c3f0000803ecdcccc3d0000803f",
+      "density": "f64:0000000000000840",
+      "name": "rust",
+      "phase": "powder"
+    },
+    {
+      "color": "Color|140000000000003f0000803fcdcc4c3e3333333f",
+      "corrosive": "f64:9a9999999999e93f",
+      "density": "f64:333333333333f33f",
+      "fumes": "smoke",
+      "name": "acid",
+      "oxidizer": "f64:000000000000e03f",
+      "phase": "liquid",
+      "spent_into": "water"
+    },
+    {
+      "name": "holy",
+      "phase": "solid",
+      "sanctity": "f64:000000000000f03f",
+      "shades": "PackedInt32Array(3, 4, 5)",
+      "style": 2
+    }
+  ],
+  "meshes": {
+    "field0": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field2": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "field3": {
+      "aabb": "[P: (0.25, 0.75, 2.75), S: (1.0, 0.5, 1.0)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field4": {
+      "aabb": "[P: (3.75, 1.25, 3.75), S: (0.00001, 0.5, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field5": {
+      "aabb": "[P: (4.25, 0.75, 3.75), S: (0.00001, 1.5, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field6": {
+      "aabb": "[P: (1.25, 0.75, 4.25), S: (0.00001, 1.5, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field7": {
+      "aabb": "[P: (3.75, 1.25, 4.25), S: (0.00001, 1.0, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "field8": {
+      "aabb": "[P: (4.25, 0.75, 4.25), S: (0.00001, 2.0, 0.00001)]",
+      "s0_name": "field",
+      "surfaces": 1
+    },
+    "gas0": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas2": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas3": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas4": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas5": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas6": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas7": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "gas8": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid0": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid1": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid2": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid3": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid4": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid5": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid6": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid7": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    },
+    "liquid8": {
+      "aabb": "[P: (0.0, 0.0, 0.0), S: (0.0, 0.0, 0.0)]",
+      "surfaces": 0
+    }
+  },
+  "size": "(24, 20, 24)",
+  "trace": [
+    {
+      "arcs": 0,
+      "dirty": "[]",
+      "fluid": "[0, 1, 2, 3, 4, 5, 6, 7, 8]",
+      "i": 9,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000e019ff3140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000057597940"
+      },
+      "sample": {
+        "charge": 0,
+        "coldest": "f64:00000020835d6fc0",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:0000004063cc9040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 0,
+        "stepped_bricks": 8,
+        "tick": 10
+      }
+    },
+    {
+      "arcs": 2,
+      "dirty": "[]",
+      "fluid": "[]",
+      "i": 19,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:00000040c4f23140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000805dff7240"
+      },
+      "sample": {
+        "charge": 5,
+        "coldest": "f64:000000a06cce43c0",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000e0abe09040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 1,
+        "stepped_bricks": 8,
+        "tick": 20
+      }
+    },
+    {
+      "arcs": 0,
+      "dirty": "[]",
+      "fluid": "[]",
+      "i": 29,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000000dd3140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:00000060ac1e6d40"
+      },
+      "sample": {
+        "charge": 0,
+        "coldest": "f64:0000000042780bc0",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:0000004061f29040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 0,
+        "stepped_bricks": 8,
+        "tick": 30
+      }
+    },
+    {
+      "arcs": 0,
+      "dirty": "[]",
+      "fluid": "[]",
+      "i": 39,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000000038c13140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:0000004047d16640"
+      },
+      "sample": {
+        "charge": 0,
+        "coldest": "f64:00000080192d2040",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:00000000c4f89040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 0,
+        "stepped_bricks": 8,
+        "tick": 40
+      }
+    },
+    {
+      "arcs": 0,
+      "dirty": "[]",
+      "fluid": "[]",
+      "i": 49,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000005ea13140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000e038426240"
+      },
+      "sample": {
+        "charge": 0,
+        "coldest": "f64:000000a06ec72940",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000c031fb9040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 0,
+        "stepped_bricks": 8,
+        "tick": 50
+      }
+    },
+    {
+      "arcs": 0,
+      "dirty": "[]",
+      "fluid": "[]",
+      "i": 59,
+      "probe_water": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:000000403333d33f",
+        "fixed": false,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "water",
+        "phase": 2,
+        "properties": {
+          "boil": "f64:0000000000005940",
+          "boil_into": "steam",
+          "color": "Color|14000000cdcc4c3ecdcccc3ecdcc4c3f9a99193f",
+          "conductivity": "f64:333333333333e33f",
+          "density": "f64:000000000000f03f",
+          "electric": "f64:333333333333d33f",
+          "freeze": "f64:0000000000000000",
+          "freeze_into": "ice",
+          "heat_capacity": "f64:cdcccccccccc1040",
+          "name": "water",
+          "phase": "liquid",
+          "viscosity": "f64:9a9999999999b93f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:000000c02c863140"
+      },
+      "probe_wood": {
+        "burning": false,
+        "cause": "built",
+        "charge": 0,
+        "conducts": "f64:0000000000000000",
+        "fixed": true,
+        "integrity": 255,
+        "life": "f64:0000000000000000",
+        "material": "wood",
+        "phase": 0,
+        "properties": {
+          "burn_into": "ash",
+          "burn_temp": "f64:0000000000008940",
+          "color": "Color|140000000000003fc3f5a83eec51383e0000803f",
+          "conductivity": "f64:333333333333c33f",
+          "density": "f64:333333333333e33f",
+          "flame": "fire",
+          "fuel": "f64:0000000000002040",
+          "heat_capacity": "f64:333333333333fb3f",
+          "ignite": "f64:0000000000c07240",
+          "name": "wood",
+          "phase": "solid",
+          "porosity": "f64:333333333333e33f",
+          "smoke": "smoke",
+          "smoke_rate": "f64:000000000000e03f"
+        },
+        "soak": "f64:0000000000000000",
+        "soaked_with": "",
+        "temperature": "f64:00000060aacb5d40"
+      },
+      "sample": {
+        "charge": 0,
+        "coldest": "f64:00000020123a2e40",
+        "corrosive": "f64:000000a09999e93f",
+        "fire": "f64:0000000000000000",
+        "hottest": "f64:000000a072fc9040",
+        "liquid": "f64:000000a0d889ad3f",
+        "liquid_material": 6,
+        "sanctity": "f64:0000000000000000"
+      },
+      "stats": {
+        "awake_bricks": 8,
+        "energized": 0,
+        "stepped_bricks": 8,
+        "tick": 60
+      }
+    }
+  ]
+}

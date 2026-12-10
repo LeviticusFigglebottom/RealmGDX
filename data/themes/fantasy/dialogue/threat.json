@@ -1,0 +1,49 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "threat",
+  "doc": "Threats aimed at the player: vows of vengeance (deed surfacing), guard warnings and arrests, road hold-ups, angry crowds, rival notables. Each threat names something real (the deed, the law, the gallows on the hill) so the menace is a visible consequence, not noise.",
+  "symbols": {
+    "threat.vow": [
+      "I'll see you hang for {fact.victim}.", {"t": "Every night I'll think of you. Every night. Until it's done.", "tags": ["dark", "menacing"]},
+      {"t": "You won't see me coming. You'll see me going.", "tags": ["menacing", "whimsy"]}, {"t": "My family remembers. My family always remembers.", "tags": ["loyal", "menacing"]},
+      {"t": "The gods may forgive you. I'm not a god.", "tags": ["pious", "menacing"]}, {"t": "I'll find you, and I'll bring friends, and the friends will bring rope.", "tags": ["dark"]}
+    ],
+    "threat.warn": [
+      "Put that weapon away, or I'll put it away for you.", {"t": "Easy now. We don't draw steel in {place.settlement}.", "tags": ["calm"]},
+      {"t": "Sheathe it. Last warning. Second last. Gods, just sheathe it.", "tags": ["weary", "whimsy"]}, {"t": "You want trouble? The watch has trouble to spare.", "tags": ["menacing"]},
+      {"t": "Weapons away inside the walls. Law of {place.ruler}.", "tags": ["formal"]}
+    ],
+    "threat.arrest": [
+      "Stop right there, {listener.address}! You're wanted for {fact.kind|noun}.", {"t": "In the name of {place.ruler}, you're under arrest.", "tags": ["formal"]},
+      {"t": "Come quietly. Or don't. I've not hit anyone all week.", "tags": ["menacing", "whimsy"]}, {"t": "Pay the fine of {listener.bounty}, or come with me to the cells.", "tags": ["curt"]},
+      {"t": "It's the gallows for you, unless you've a very good story. Have you got a very good story?", "tags": ["dark", "whimsy"], "when": ["politics.law_harshness >= 1.4"]}
+    ],
+    "threat.arrest_choice_pay": ["Smart. Coin's cheaper than rope.", {"t": "Paid in full. Behave yourself.", "tags": ["curt"]}],
+    "threat.arrest_choice_jail": ["Off to the cells, then. Mind the step. And the rats.", {"t": "You'll enjoy the gaol. Everybody does, eventually. Or else.", "tags": ["dark", "whimsy"]}],
+    "threat.arrest_choice_resist": ["Resisting! To arms!", {"t": "Oh, you'll regret that.", "tags": ["menacing"]}],
+    "threat.holdup": [
+      "Your purse or your life. Purse preferred - less mess.", {"t": "Stand and deliver! ...That's how you say it, isn't it?", "tags": ["nervous", "whimsy"]},
+      {"t": "Toll road. Toll's everything you're carrying.", "tags": ["greedy", "menacing"]}, {"t": "Hand it over, quick, and nobody needs digging a grave.", "tags": ["dark"]},
+      {"t": "We were soldiers once. Now we're hungry. Your coin, please.", "tags": ["weary", "humble"]}
+    ],
+    "threat.holdup_infamous": [
+      "Wait... it's {listener.epithet}. ...On second thought, safe travels.", {"t": "Lads, it's {listener.epithet}. Lads? Lads, come back!", "tags": ["nervous", "whimsy"]}
+    ],
+    "threat.mob": [
+      "That's them! That's the one!", {"t": "Get the rope!", "tags": ["dark", "menacing"]}, {"t": "Murderer! Fire-raiser! Out of our town!", "tags": ["hot"]},
+      {"t": "We've had enough of you! Out!", "tags": ["folksy"]}, {"t": "Throw something! Throw something! Not that, that's my cabbage!", "tags": ["whimsy"]}
+    ],
+    "threat.rival_notable": [
+      "You've been meddling in my affairs. That stops now.", {"t": "I've lords in my pocket and knives in my cellar. Choose which you'd like to meet.", "tags": ["scheming", "menacing"]},
+      {"t": "Stay out of my way, or you'll find there are worse things than dying. Debts, for instance.", "tags": ["greedy", "dark"]}
+    ],
+    "threat.last_warning": [
+      "One more step.", {"t": "I mean it.", "tags": ["curt"]}, {"t": "I'll do it. I will. I'm doing it.", "tags": ["nervous"]}, {"t": "Don't make me.", "tags": ["warm", "menacing"]}
+    ],
+    "threat.defeated_player": [
+      "Stay down. Stay down and live.", {"t": "Take their purse and leave them for the crows.", "tags": ["cruel", "dark"]},
+      {"t": "We'll let you live. Tell everyone who spared you.", "tags": ["boastful"]}, {"t": "Drag them to the lord. Let the lord decide.", "tags": ["loyal"]}
+    ]
+  }
+}

@@ -1,0 +1,191 @@
+{
+ "schema": "realm-religion-text/1",
+ "domain_epithets": {
+  "hearth": [
+   "of the Banked Fire",
+   "Who Warms the Cradle",
+   "of the Kettle"
+  ],
+  "harvest": [
+   "of the Last Sheaf",
+   "Who Fills the Barn"
+  ],
+  "growth": [
+   "of the Green Shoot",
+   "Who Splits the Seed"
+  ],
+  "wild": [
+   "of the Thicket",
+   "Who Runs With the Deer"
+  ],
+  "beasts": [
+   "of the Herds",
+   "Horn-Crowned"
+  ],
+  "sea": [
+   "of the Nets",
+   "Who Keeps the Drowned"
+  ],
+  "water": [
+   "of the Spring",
+   "Who Never Runs Dry"
+  ],
+  "rain": [
+   "the Cloud-Singer",
+   "of the Long Rains"
+  ],
+  "storm": [
+   "the Thunderer",
+   "Who Splits the Oak"
+  ],
+  "sky": [
+   "the All-Seeing",
+   "of the Open Blue"
+  ],
+  "sun": [
+   "of the Noon",
+   "the Bright Wheel"
+  ],
+  "moon": [
+   "of the Silver Road",
+   "Who Keeps the Night"
+  ],
+  "stars": [
+   "Star-Reader",
+   "of the Lantern Star"
+  ],
+  "fire": [
+   "the Kindler",
+   "of the Forge-Mouth"
+  ],
+  "frost": [
+   "the White Hand",
+   "of the Long Freeze"
+  ],
+  "winter": [
+   "Mother of Snows",
+   "Who Ends the Year"
+  ],
+  "earth": [
+   "of the Deep Stone",
+   "Who Holds the Hills"
+  ],
+  "death": [
+   "Who Walks the Dead Home",
+   "of the Last Lamp"
+  ],
+  "ancestors": [
+   "of the Name-Wall",
+   "Keeper of Bones"
+  ],
+  "war": [
+   "of the Broken Spear",
+   "Shield-Breaker"
+  ],
+  "craft": [
+   "of the Anvil",
+   "Who Makes No Mistakes"
+  ],
+  "trade": [
+   "of the Scales",
+   "Friend of Caravans"
+  ],
+  "healing": [
+   "Who Cools the Fever",
+   "of the Clean Wound"
+  ],
+  "fertility": [
+   "of the Full Cradle",
+   "Mother of Lambs"
+  ],
+  "love": [
+   "of the Stolen Glance",
+   "Who Ties the Knot"
+  ],
+  "poetry": [
+   "of the Long Song",
+   "Tongue of Honey"
+  ],
+  "trickery": [
+   "Who Laughs Last",
+   "the Pocket-Picker"
+  ],
+  "knowledge": [
+   "Who Reads in the Dark",
+   "of the Open Book"
+  ],
+  "dreams": [
+   "of the Pillow",
+   "Who Walks Behind the Eyes"
+  ],
+  "fate": [
+   "Who Knows How It Ends",
+   "of the Cut Thread"
+  ],
+  "justice": [
+   "of the Even Scales",
+   "the Oath-Keeper"
+  ],
+  "order": [
+   "of the Straight Furrow",
+   "Who Holds the Dike"
+  ],
+  "roads": [
+   "of the Milestone",
+   "Who Points the Way"
+  ],
+  "fortune": [
+   "of the Lucky Throw",
+   "Who Turns the Wheel"
+  ],
+  "mercy": [
+   "the Merciful",
+   "Who Opens Cells"
+  ],
+  "destruction": [
+   "the Unmaker",
+   "Who Sleeps Under the Cone"
+  ],
+  "renewal": [
+   "of the Ash-Shoot",
+   "Who Comes After Fire"
+  ],
+  "bargains": [
+   "Who Keeps Her Word to the Letter",
+   "of the Short End"
+  ],
+  "loot": [
+   "of the Full Sack",
+   "Who Takes the Biggest Share"
+  ],
+  "luck": [
+   "of the Coin in the Dark"
+  ],
+  "weather": [
+   "of the Turning Wind",
+   "Weather-Wife"
+  ]
+ },
+ "structure_names": {
+  "pantheon": "the Many Gods",
+  "dualist": "the Two Powers",
+  "monolatry": "the One Above",
+  "animist": "the Spirits",
+  "ancestor_veneration": "the Honoured Dead",
+  "mystery": "the Mysteries"
+ },
+ "rite_barks": {
+  "offering": [
+   "Leave a crust, it costs you nothing."
+  ],
+  "procession": [
+   "Make way! Make way for the god!"
+  ],
+  "fast": [
+   "Not till sunset, friend."
+  ],
+  "silence": [
+   "Shh. Not a word till the bell."
+  ]
+ }
+}

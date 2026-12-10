@@ -1,0 +1,5 @@
+chronicle_cli preset=old_empire seed=2 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=251 households=2569 population=11635 caravans=23 map=250x250
+--- summary at year 100 ---
+population 20462, notables 213 (promoted 206), events 3585: wars 7, mutinies 3 (recognised 1), captures 43, battles 18, realms fallen 4, annexations 0, successions 14, plots revealed 12, executions 4, plagues 17, droughts 30, famines 42, fires 110 (great 0, rebuilt 106, sacks 12), marriages 11 (pacts 1), caravans lost 31, fallen commanders 0
+  the Empire of Caeliias                       settlements  29  pop  16350  cohesion 0.02  legitimacy 0.42  admin 9.1/35.5  ruler Leofric of Torenric
+  the Duchy of Ithiven                         settlements  11  pop   4112  cohesion 0.65  legitimacy 0.47  admin 8.1/11.8  ruler Isolde of Coruric

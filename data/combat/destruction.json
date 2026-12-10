@@ -1,0 +1,221 @@
+{
+  "schema": "realm-combat/1",
+  "id": "destruction",
+  "version": 1,
+  "doc": "Voxel destruction from weapons (GAME_PLAN 4.6 destruction scope). Weapons damage MatterSim cell integrity (255 = whole) with the same shape as MatterSim's corrosion formula: loss = voxel_power x attack.dmg x vs[type] x 40 / max(hardness, 0.05). A cell at 0 integrity is removed into its shatter_into/burn_into material or debris voxels. Every combat op stamps the actor's blame slot (set_op_blame), so a broken door or a burned granary is attributable (SIM_CONTRACT 10.3/10.4).",
+  "knob": "combat.destruction",
+  "levels": {
+    "off": "weapons never change voxels; projectiles still stick (cosmetic)",
+    "light": "rope, cloth, vegetation, doors, crates, barrels, furniture, shields",
+    "full": "light + timber walls, thin stone (<= 4 voxels thick), ice, glass, felling trees, ground slam debris (default)"
+  },
+  "never": [
+    "thick or 'structural' masonry (> 4 voxels, dungeon shell, city walls): no sword-tunnelling",
+    "structural collapse (deferred, GAME_PLAN 4.6)",
+    "terrain digging by non-tools: only picks, shovels and war picks dig, slowly"
+  ],
+  "cells_per_hit": {
+    "cut": 6,
+    "chop": 9,
+    "crush": 12,
+    "thrust": 2,
+    "slam": 32,
+    "doc": "cap on cells touched per hit (perf guardrail, like magic's cap per cast)"
+  },
+  "vs_type": {
+    "doc": "Multiplier of voxel_power by damage type vs target class",
+    "classes": [
+      "fibre",
+      "vegetation",
+      "timber",
+      "furniture",
+      "brittle",
+      "stone_thin",
+      "ice",
+      "soil"
+    ],
+    "cut": {
+      "fibre": 3.0,
+      "vegetation": 2.5,
+      "timber": 0.8,
+      "furniture": 0.8,
+      "brittle": 0.3,
+      "stone_thin": 0.0,
+      "ice": 0.3,
+      "soil": 0.1
+    },
+    "pierce": {
+      "fibre": 1.0,
+      "vegetation": 0.5,
+      "timber": 0.4,
+      "furniture": 0.4,
+      "brittle": 0.8,
+      "stone_thin": 0.05,
+      "ice": 0.6,
+      "soil": 0.2
+    },
+    "crush": {
+      "fibre": 0.2,
+      "vegetation": 0.6,
+      "timber": 1.0,
+      "furniture": 1.4,
+      "brittle": 3.0,
+      "stone_thin": 0.6,
+      "ice": 2.0,
+      "soil": 0.3
+    },
+    "heat": {
+      "fibre": "ignite",
+      "vegetation": "ignite",
+      "timber": "ignite",
+      "furniture": "ignite",
+      "brittle": 0.0,
+      "stone_thin": 0.0,
+      "ice": "melt",
+      "soil": 0.0
+    }
+  },
+  "class_from_matter": "fibre: fuel>0 & hardness<=0.2; vegetation: flora tag; timber: wood material, building member; furniture: interior kit piece; brittle: brittle>=0.4 (glass, pottery, bone); stone_thin: stone material and wall thickness <= 4 voxels; ice; soil: powder/dirt",
+  "targets": [
+    {
+      "target": "door",
+      "stages": [
+        "intact",
+        "cracked (shade)",
+        "splintered (holes, can see through)",
+        "unhinged (falls; liftable as shd.door)"
+      ],
+      "who_breaks_it": "heavy 4-6 hits, blunt 5-8, kick 6-10 if hardness <= 0.4, maul 2-3",
+      "consequence": "a locked door becomes passable; noise radius 25 m",
+      "deed": "Vandalism (+Trespass if not yours)"
+    },
+    {
+      "target": "crate",
+      "stages": [
+        "intact",
+        "broken"
+      ],
+      "who_breaks_it": "any 2-4 hits",
+      "consequence": "spills contents (loot items, or powder: grain, flour, salt)",
+      "deed": "Vandalism if owned"
+    },
+    {
+      "target": "barrel",
+      "stages": [
+        "intact",
+        "holed",
+        "staved"
+      ],
+      "who_breaks_it": "heavy/pierce holes it",
+      "consequence": "leaks its liquid as MatterSim paint: water, ale, OIL (then fire)",
+      "deed": "Vandalism if owned"
+    },
+    {
+      "target": "furniture",
+      "stages": [
+        "intact",
+        "broken"
+      ],
+      "who_breaks_it": "any 1-3 hits",
+      "consequence": "drops improvised pieces (chair legs, planks)",
+      "deed": "Vandalism if owned"
+    },
+    {
+      "target": "rope_and_cloth",
+      "stages": [
+        "intact",
+        "cut"
+      ],
+      "who_breaks_it": "blade/short/heavy 1 hit; arrows 25%",
+      "consequence": "hanging things fall (lanterns, signs, chandeliers, bridges!), sails/banners tear, sacks spill",
+      "deed": "Vandalism if owned"
+    },
+    {
+      "target": "vegetation",
+      "stages": [
+        "intact",
+        "cut"
+      ],
+      "who_breaks_it": "blade x2.5, chopper/billhook x3",
+      "consequence": "clears vines, reeds, hedges, webs; reveals hidden doors"
+    },
+    {
+      "target": "tree",
+      "stages": [
+        "intact",
+        "notched",
+        "felled"
+      ],
+      "who_breaks_it": "heavy 4-8 chops (2x with woodaxe), blades cannot",
+      "consequence": "trunk falls as a rigid body along the notch side: bridges a stream, crushes what's under",
+      "deed": "Vandalism if in an orchard/owned wood"
+    },
+    {
+      "target": "timber_wall",
+      "stages": [
+        "intact",
+        "holed",
+        "breach"
+      ],
+      "who_breaks_it": "heavy/maul, full only",
+      "consequence": "a man-sized breach after ~12 axe hits; burning walls break 3x faster",
+      "deed": "BuildingDamaged at 25% buckets"
+    },
+    {
+      "target": "stone_thin",
+      "stages": [
+        "intact",
+        "cracked",
+        "breach"
+      ],
+      "who_breaks_it": "maul 3-5, war pick 8-12, full only",
+      "consequence": "rubble kit drops; dust (powder) falls",
+      "deed": "BuildingDamaged"
+    },
+    {
+      "target": "ice",
+      "stages": [
+        "intact",
+        "cracked",
+        "shattered"
+      ],
+      "who_breaks_it": "blunt x2, any heavy",
+      "consequence": "ice bridges and frozen rivers break: people fall into cold water (Frost/Tide combos)"
+    },
+    {
+      "target": "glass_pottery",
+      "stages": [
+        "intact",
+        "shattered"
+      ],
+      "who_breaks_it": "anything, thrown rocks, sling",
+      "consequence": "shards (sand); jars spill reagents",
+      "deed": "Vandalism if owned"
+    },
+    {
+      "target": "shield",
+      "stages": [
+        "planks n..0"
+      ],
+      "who_breaks_it": "heavy cut 1 plank, thrown axe 2, crush 0.5",
+      "consequence": "a broken shield drops as planks; the arm is free"
+    }
+  ],
+  "environmental_kills": {
+    "rule": "A shove, throw, knockback or brace that sends an actor into a hazard (ledge > 4 m, fire, lava, deep water in heavy armour, spike pit, falling trunk) attributes the resulting death to the shover for 5 s (DamageShare/Direct, SIM_CONTRACT 10.2).",
+    "hazards": [
+      "ledge",
+      "burning cells",
+      "lava",
+      "deep water (armour > 15 kg sinks)",
+      "spikes",
+      "falling objects (cut rope, felled tree)",
+      "stampeding beasts",
+      "crowds (trampling at > 8 actors/4 m2 in a rout)"
+    ],
+    "why": "P1: the environment kills as often as the blade, and you own the consequences."
+  },
+  "durability_wear": {
+    "doc": "Weapons lose durability on hits: flesh 1, armour 2, shield 2, wood voxel 1, stone voxel 4 (blades), metal 3. Blades striking stone are visibly notched. Knob requested: combat.durability (off/light/full)."
+  }
+}

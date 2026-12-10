@@ -1,0 +1,227 @@
+{
+  "reps": 5,
+  "mem_start": {
+    "working_set_mib": 115.7,
+    "private_mib": 79.8,
+    "godot_static_mib": 48.5
+  },
+  "cottage_build": {
+    "n": 7,
+    "min_ms": 78.523,
+    "median_ms": 78.913,
+    "p95_ms": 79.723,
+    "max_ms": 79.723,
+    "mean_ms": 79.123,
+    "total_ms": 553.862
+  },
+  "cottage_build_in_region_volume": {
+    "n": 5,
+    "min_ms": 78.306,
+    "median_ms": 79.213,
+    "p95_ms": 79.352,
+    "max_ms": 79.352,
+    "mean_ms": 79.002,
+    "total_ms": 395.012
+  },
+  "set_voxel_call_ns": 28.57,
+  "pal_pick_call_ns": 216.635,
+  "slice_build_total": {
+    "n": 5,
+    "min_ms": 443.158,
+    "median_ms": 450.928,
+    "p95_ms": 453.984,
+    "max_ms": 453.984,
+    "mean_ms": 450.296,
+    "total_ms": 2251.481
+  },
+  "region_build_repeatable": false,
+  "region_build_total": {
+    "n": 5,
+    "min_ms": 3445.018,
+    "median_ms": 6747.633,
+    "p95_ms": 6771.963,
+    "max_ms": 6771.963,
+    "mean_ms": 5966.96,
+    "total_ms": 29834.802
+  },
+  "region_build_per_rep_ms": [
+    3445.018,
+    6116.217,
+    6771.963,
+    6747.633,
+    6753.971
+  ],
+  "mem_after_region_reps": {
+    "working_set_mib": 115.1,
+    "private_mib": 77.9,
+    "godot_static_mib": 48.7
+  },
+  "region_breakdown_matches_build": false,
+  "region_build_breakdown": {
+    "0_prelude_stream": {
+      "n": 5,
+      "min_ms": 122.144,
+      "median_ms": 122.804,
+      "p95_ms": 123.671,
+      "max_ms": 123.671,
+      "mean_ms": 122.762,
+      "total_ms": 613.811,
+      "per_rep_ms": [
+        122.9,
+        123.671,
+        122.804,
+        122.292,
+        122.144
+      ]
+    },
+    "1_create_palette": {
+      "n": 5,
+      "min_ms": 24.954,
+      "median_ms": 25.445,
+      "p95_ms": 25.937,
+      "max_ms": 25.937,
+      "mean_ms": 25.459,
+      "total_ms": 127.295,
+      "per_rep_ms": [
+        25.442,
+        25.445,
+        24.954,
+        25.937,
+        25.517
+      ]
+    },
+    "2_terrain": {
+      "n": 5,
+      "min_ms": 3028.609,
+      "median_ms": 3055.816,
+      "p95_ms": 3069.296,
+      "max_ms": 3069.296,
+      "mean_ms": 3055.637,
+      "total_ms": 15278.184,
+      "per_rep_ms": [
+        3068.698,
+        3028.609,
+        3069.296,
+        3055.765,
+        3055.816
+      ]
+    },
+    "3_cottage": {
+      "n": 5,
+      "min_ms": 164.29,
+      "median_ms": 164.615,
+      "p95_ms": 165.296,
+      "max_ms": 165.296,
+      "mean_ms": 164.744,
+      "total_ms": 823.721,
+      "per_rep_ms": [
+        164.615,
+        164.921,
+        164.29,
+        164.599,
+        165.296
+      ]
+    },
+    "4_tile_trees_rocks": {
+      "n": 5,
+      "min_ms": 391.941,
+      "median_ms": 393.879,
+      "p95_ms": 410.115,
+      "max_ms": 410.115,
+      "mean_ms": 397.528,
+      "total_ms": 1987.638,
+      "per_rep_ms": [
+        392.945,
+        391.941,
+        410.115,
+        398.758,
+        393.879
+      ]
+    },
+    "5_fence_camp_dressing": {
+      "n": 5,
+      "min_ms": 64.778,
+      "median_ms": 65.443,
+      "p95_ms": 67.557,
+      "max_ms": 67.557,
+      "mean_ms": 65.786,
+      "total_ms": 328.93,
+      "per_rep_ms": [
+        65.443,
+        65.346,
+        64.778,
+        65.806,
+        67.557
+      ]
+    },
+    "6_structures": {
+      "n": 5,
+      "min_ms": 68.551,
+      "median_ms": 69.644,
+      "p95_ms": 72.062,
+      "max_ms": 72.062,
+      "mean_ms": 69.811,
+      "total_ms": 349.053,
+      "per_rep_ms": [
+        70.18,
+        69.644,
+        68.551,
+        72.062,
+        68.616
+      ]
+    },
+    "7_forest": {
+      "n": 5,
+      "min_ms": 2769.18,
+      "median_ms": 2776.22,
+      "p95_ms": 2782.025,
+      "max_ms": 2782.025,
+      "mean_ms": 2776.135,
+      "total_ms": 13880.676,
+      "per_rep_ms": [
+        2782.025,
+        2779.665,
+        2776.22,
+        2773.586,
+        2769.18
+      ]
+    },
+    "8_shore": {
+      "n": 5,
+      "min_ms": 6.973,
+      "median_ms": 6.976,
+      "p95_ms": 7.011,
+      "max_ms": 7.011,
+      "mean_ms": 6.989,
+      "total_ms": 34.944,
+      "per_rep_ms": [
+        7.011,
+        7.01,
+        6.974,
+        6.973,
+        6.976
+      ]
+    },
+    "9_water_levels": {
+      "n": 5,
+      "min_ms": 76.684,
+      "median_ms": 77.131,
+      "p95_ms": 94.124,
+      "max_ms": 94.124,
+      "mean_ms": 80.47,
+      "total_ms": 402.35,
+      "per_rep_ms": [
+        94.124,
+        77.499,
+        77.131,
+        76.684,
+        76.912
+      ]
+    }
+  },
+  "mem_after_region_breakdown": {
+    "working_set_mib": 115.2,
+    "private_mib": 78.2,
+    "godot_static_mib": 48.7
+  }
+}

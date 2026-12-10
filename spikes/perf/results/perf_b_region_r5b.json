@@ -1,0 +1,140 @@
+{
+  "reps": 5,
+  "mem_start": {
+    "working_set_mib": 115.0,
+    "private_mib": 79.7,
+    "godot_static_mib": 48.5
+  },
+  "cottage_build": {
+    "n": 7,
+    "min_ms": 77.27,
+    "median_ms": 78.069,
+    "p95_ms": 79.129,
+    "max_ms": 79.129,
+    "mean_ms": 78.121,
+    "total_ms": 546.849
+  },
+  "cottage_build_in_region_volume": {
+    "n": 5,
+    "min_ms": 77.44,
+    "median_ms": 77.802,
+    "p95_ms": 77.998,
+    "max_ms": 77.998,
+    "mean_ms": 77.795,
+    "total_ms": 388.975
+  },
+  "set_voxel_call_ns": 28.35,
+  "pal_pick_call_ns": 218.72,
+  "slice_build_total": {
+    "n": 5,
+    "min_ms": 447.701,
+    "median_ms": 451.826,
+    "p95_ms": 456.673,
+    "max_ms": 456.673,
+    "mean_ms": 452.533,
+    "total_ms": 2262.663
+  },
+  "region_build_repeatable": false,
+  "region_build_total": {
+    "n": 5,
+    "min_ms": 3480.84,
+    "median_ms": 6784.796,
+    "p95_ms": 6851.081,
+    "max_ms": 6851.081,
+    "mean_ms": 6017.231,
+    "total_ms": 30086.156
+  },
+  "region_breakdown_matches_build": false,
+  "region_build_breakdown": {
+    "0_prelude_stream": {
+      "n": 5,
+      "min_ms": 122.128,
+      "median_ms": 122.554,
+      "p95_ms": 125.293,
+      "max_ms": 125.293,
+      "mean_ms": 123.35,
+      "total_ms": 616.751
+    },
+    "1_create_palette": {
+      "n": 5,
+      "min_ms": 24.667,
+      "median_ms": 25.338,
+      "p95_ms": 25.669,
+      "max_ms": 25.669,
+      "mean_ms": 25.267,
+      "total_ms": 126.337
+    },
+    "2_terrain": {
+      "n": 5,
+      "min_ms": 3068.387,
+      "median_ms": 3079.022,
+      "p95_ms": 3109.322,
+      "max_ms": 3109.322,
+      "mean_ms": 3085.331,
+      "total_ms": 15426.655
+    },
+    "3_cottage": {
+      "n": 5,
+      "min_ms": 161.103,
+      "median_ms": 161.834,
+      "p95_ms": 164.646,
+      "max_ms": 164.646,
+      "mean_ms": 162.553,
+      "total_ms": 812.765
+    },
+    "4_tile_trees_rocks": {
+      "n": 5,
+      "min_ms": 396.06,
+      "median_ms": 407.142,
+      "p95_ms": 485.481,
+      "max_ms": 485.481,
+      "mean_ms": 423.306,
+      "total_ms": 2116.532
+    },
+    "5_fence_camp_dressing": {
+      "n": 5,
+      "min_ms": 67.394,
+      "median_ms": 68.521,
+      "p95_ms": 69.114,
+      "max_ms": 69.114,
+      "mean_ms": 68.325,
+      "total_ms": 341.624
+    },
+    "6_structures": {
+      "n": 5,
+      "min_ms": 68.507,
+      "median_ms": 69.06,
+      "p95_ms": 70.761,
+      "max_ms": 70.761,
+      "mean_ms": 69.313,
+      "total_ms": 346.567
+    },
+    "7_forest": {
+      "n": 5,
+      "min_ms": 2766.202,
+      "median_ms": 2770.241,
+      "p95_ms": 2771.884,
+      "max_ms": 2771.884,
+      "mean_ms": 2769.613,
+      "total_ms": 13848.063
+    },
+    "8_shore": {
+      "n": 5,
+      "min_ms": 6.977,
+      "median_ms": 6.991,
+      "p95_ms": 7.022,
+      "max_ms": 7.022,
+      "mean_ms": 6.995,
+      "total_ms": 34.973
+    },
+    "9_water_levels": {
+      "n": 5,
+      "min_ms": 76.675,
+      "median_ms": 76.957,
+      "p95_ms": 78.602,
+      "max_ms": 78.602,
+      "mean_ms": 77.209,
+      "total_ms": 386.044
+    }
+  }
+}

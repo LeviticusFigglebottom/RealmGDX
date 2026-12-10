@@ -1,0 +1,324 @@
+{
+ "schema": "realm-myth-text/1",
+ "capitalize": "first",
+ "rules": {
+  "myth_before_grey_sea": [
+   [
+    "Before anything, there was only the Grey Sea, and it was very bored.",
+    1
+   ]
+  ],
+  "myth_before_great_silence": [
+   [
+    "In the beginning nothing had a name, because nobody had thought to say one.",
+    1
+   ]
+  ],
+  "myth_before_endless_night": [
+   [
+    "Once it was always night, and the night was lonely.",
+    1
+   ]
+  ],
+  "myth_before_the_egg": [
+   [
+    "First there was an Egg, and nobody knows who laid it.",
+    1
+   ]
+  ],
+  "myth_before_the_dreamer": [
+   [
+    "Something vast was asleep, and everything you see is what it dreamed.",
+    1
+   ]
+  ],
+  "myth_before_the_long_frost": [
+   [
+    "All the world was one white frost, ringing like a struck bell.",
+    1
+   ]
+  ],
+  "myth_maker_smith": [
+   [
+    "{maker} woke at the bottom of the dark and built a forge out of the dark itself.",
+    1
+   ]
+  ],
+  "myth_maker_weaver": [
+   [
+    "{maker} sat at a loom with no threads and began to weave anyway.",
+    1
+   ]
+  ],
+  "myth_maker_singer": [
+   [
+    "{maker} sang one long note, and the note would not stop.",
+    1
+   ]
+  ],
+  "myth_maker_twins": [
+   [
+    "Two were born at once, {maker} and the other, and they quarrelled from the first breath.",
+    1
+   ]
+  ],
+  "myth_maker_great_beast": [
+   [
+    "A great elk walked out of the nothing, and where its hooves fell the ground stayed.",
+    1
+   ]
+  ],
+  "myth_maker_mother_tree": [
+   [
+    "A seed fell from nowhere and grew into {maker}, the first tree, whose roots are still holding everything together.",
+    1
+   ]
+  ],
+  "myth_maker_drowned_giant": [
+   [
+    "{maker} drowned in the first water and floated there, huge and patient.",
+    1
+   ]
+  ],
+  "myth_maker_fire_wyrm": [
+   [
+    "{maker} uncoiled in the deep fire and breathed, and everything that cooled became the world.",
+    1
+   ]
+  ],
+  "myth_land_hammered": [
+   [
+    "With a hammer of starlight the maker beat out the land, and the anvil is still there: you call it {peak}.",
+    1
+   ]
+  ],
+  "myth_land_giant_body": [
+   [
+    "The land is the giant's body; the long ridge is the spine, and on cold nights you can hear it creak.",
+    1
+   ]
+  ],
+  "myth_land_sung": [
+   [
+    "Where the note pooled it became {lake}, and the shores are the echo.",
+    1
+   ]
+  ],
+  "myth_land_fished_up": [
+   [
+    "The maker fished the islands up one by one with a hook made of a whale's jaw.",
+    1
+   ]
+  ],
+  "myth_land_spilled": [
+   [
+    "A cup of sky was spilled, and {lake} is what is left of it.",
+    1
+   ]
+  ],
+  "myth_land_fallen_sky": [
+   [
+    "The sky cracked and pieces fell; they are still up there in the Reach, refusing to land.",
+    1
+   ]
+  ],
+  "myth_land_grown": [
+   [
+    "The land grew outward from the oldest wood, ring by ring, like a tree.",
+    1
+   ]
+  ],
+  "myth_people_clay": [
+   [
+    "{people} were shaped from river clay and set on a shelf to dry; some cracked, which explains a great deal.",
+    1
+   ]
+  ],
+  "myth_people_carved_wood": [
+   [
+    "{people} were carved from ash and elm and given a splinter of the maker's heart.",
+    1
+   ]
+  ],
+  "myth_people_tears": [
+   [
+    "{people} grew from the maker's tears, which is why we are salty and sad and very persistent.",
+    1
+   ]
+  ],
+  "myth_people_sparks": [
+   [
+    "{people} flew up as sparks from the forge and simply refused to go out.",
+    1
+   ]
+  ],
+  "myth_people_from_beasts": [
+   [
+    "{people} were beasts once, until one of them stood up and asked why.",
+    1
+   ]
+  ],
+  "myth_people_dreamed": [
+   [
+    "{people} were dreamed, and must be careful not to wake the dreamer.",
+    1
+   ]
+  ],
+  "myth_people_washed_ashore": [
+   [
+    "{people} washed up on the first beach in a boat that nobody built.",
+    1
+   ]
+  ],
+  "myth_wound_theft_of_fire": [
+   [
+    "Then the Trickster stole the fire and gave it to us, and the gods have never forgiven either of us.",
+    1
+   ]
+  ],
+  "myth_wound_kinslaying": [
+   [
+    "Then brother killed brother among the gods, and blood got into everything.",
+    1
+   ]
+  ],
+  "myth_wound_broken_oath": [
+   [
+    "Then an oath was broken at the first feast, and that is why words are weighed now.",
+    1
+   ]
+  ],
+  "myth_wound_great_hunger": [
+   [
+    "Then came the Great Hunger, and the gods ate one of their own to live.",
+    1
+   ]
+  ],
+  "myth_wound_sleeper_woke": [
+   [
+    "Then the Sleeper beneath stirred, and the mountains split and burned.",
+    1
+   ]
+  ],
+  "myth_wound_sky_cracked": [
+   [
+    "Then someone threw a stone at the sky, and it cracked.",
+    1
+   ]
+  ],
+  "myth_wound_first_lie": [
+   [
+    "Then someone told the first lie, and it was such a good one that it is still going around.",
+    1
+   ]
+  ],
+  "myth_sundering_gods_withdrew": [
+   [
+    "So the gods went away behind the sky and only listen on holy days.",
+    1
+   ]
+  ],
+  "myth_sundering_gods_died": [
+   [
+    "So the gods died, and their grave is out on the barrow plain; do not dig there.",
+    1
+   ]
+  ],
+  "myth_sundering_gods_sleep_beneath": [
+   [
+    "So the gods lay down beneath the world to sleep it off. Walk softly.",
+    1
+   ]
+  ],
+  "myth_sundering_gods_walk_disguised": [
+   [
+    "So the gods put on old coats and walk among us still. Feed every stranger; you never know.",
+    1
+   ]
+  ],
+  "myth_sundering_gods_imprisoned": [
+   [
+    "So the worst of them was chained in the deepest dark, and the chain is wearing thin.",
+    1
+   ]
+  ],
+  "myth_promise_return_at_omen": [
+   [
+    "When the sky shows a sign, they will come back. Keep watching.",
+    1
+   ]
+  ],
+  "myth_promise_chosen_one": [
+   [
+    "One day someone ordinary will be chosen, and everything will change. It might be you. It probably isn't.",
+    1
+   ]
+  ],
+  "myth_promise_endless_cycle": [
+   [
+    "It has all happened before and it will all happen again; this is only the latest turning.",
+    1
+   ]
+  ],
+  "myth_promise_final_fire": [
+   [
+    "At the end everything will burn clean, and something better will grow in the ash.",
+    1
+   ]
+  ],
+  "myth_promise_debt_unpaid": [
+   [
+    "The gods are still owed for the making, and they will collect.",
+    1
+   ]
+  ],
+  "myth_promise_none": [
+   [
+    "And that is all. Nobody promised anything. Eat your supper.",
+    1
+   ]
+  ]
+ },
+ "samples": [
+  {
+   "world_seed": "0x5eed",
+   "ctx": {
+    "maker": "Durnmar",
+    "peak": "the Anvil",
+    "lake": "the Long Mere",
+    "people": "the first people"
+   },
+   "beats": [
+    "before.great_silence",
+    "maker.singer",
+    "land.sung",
+    "people.clay",
+    "wound.great_hunger",
+    "sundering.gods_withdrew",
+    "promise.chosen_one"
+   ],
+   "text": "In the beginning nothing had a name, because nobody had thought to say one. Durnmar sang one long note, and the note would not stop. Where the note pooled it became the Long Mere, and the shores are the echo. The first people were shaped from river clay and set on a shelf to dry; some cracked, which explains a great deal. Then came the Great Hunger, and the gods ate one of their own to live. So the gods went away behind the sky and only listen on holy days. One day someone ordinary will be chosen, and everything will change. It might be you. It probably isn't.",
+   "note": "Sample only: world facts gating ('requires') were treated as absent."
+  },
+  {
+   "world_seed": "0xc0ffee",
+   "ctx": {
+    "maker": "the Weaver",
+    "peak": "Kaldfjall",
+    "lake": "Lake Velia",
+    "people": "the first people"
+   },
+   "beats": [
+    "before.the_egg",
+    "maker.weaver",
+    "land.hammered",
+    "people.tears",
+    "wound.theft_of_fire",
+    "sundering.gods_sleep_beneath",
+    "promise.debt_unpaid"
+   ],
+   "text": "First there was an Egg, and nobody knows who laid it. The Weaver sat at a loom with no threads and began to weave anyway. With a hammer of starlight the maker beat out the land, and the anvil is still there: you call it Kaldfjall. The first people grew from the maker's tears, which is why we are salty and sad and very persistent. Then the Trickster stole the fire and gave it to us, and the gods have never forgiven either of us. So the gods lay down beneath the world to sleep it off. Walk softly. The gods are still owed for the making, and they will collect.",
+   "note": "Sample only: world facts gating ('requires') were treated as absent."
+  }
+ ]
+}

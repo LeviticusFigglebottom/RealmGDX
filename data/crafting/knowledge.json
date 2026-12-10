@@ -1,0 +1,140 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "knowledge",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "Discovery as progression. The player does not start knowing the numbers: properties are revealed by handling, use, teaching and experiment, and recorded in the Experimentation Journal. Skill governs execution (precision); knowledge governs what you can plan. Mirrors MAGIC 10 (combo discovery, observation).",
+ "property_reveal": {
+  "mode": "crafting.discovery: open (all numbers shown) | journal (default: revealed as below) | hidden (qualitative words only, never numbers)",
+  "levels": [
+   "unknown ('?')",
+   "hinted (a word: 'heavy', 'springy', 'holy')",
+   "known (a 5-pip bar)",
+   "exact (number, deep mode only)"
+  ],
+  "sources": [
+   {
+    "how": "handle",
+    "reveals": [
+     "density"
+    ],
+    "level": "known",
+    "doc": "picking it up tells you its weight"
+   },
+   {
+    "how": "use in combat 20 hits / wear 1 day",
+    "reveals": [
+     "hardness",
+     "toughness",
+     "brittle",
+     "edge"
+    ],
+    "level": "hinted"
+   },
+   {
+    "how": "craft with it once",
+    "reveals": "every axis the craft changed, at 'hinted'; at 'known' after 3 crafts",
+    "level": "hinted->known"
+   },
+   {
+    "how": "assay tools",
+    "reveals": {
+     "touchstone": [
+      "purity (noble metals)"
+     ],
+     "lodestone": [
+      "ferrous yes/no"
+     ],
+     "candle": [
+      "ignite",
+      "fuel"
+     ],
+     "taste (food)": [
+      "flavour axes",
+      "toxicity (risky!)"
+     ]
+    },
+    "level": "known"
+   },
+   {
+    "how": "a master's lesson",
+    "reveals": "the full row of one material, or one process rule (e.g. 'brine is harsher than water')",
+    "level": "known"
+   },
+   {
+    "how": "a book (smith's notes, herbals, cookbooks; loot and shops)",
+    "reveals": "rows and recipes, possibly wrong if the author was Deceitful (the book has an author Person; FABRICATED facts)",
+    "level": "known"
+   },
+   {
+    "how": "salvage (smelt down an item)",
+    "reveals": "its input materials and shares (not its process)",
+    "level": "known"
+   },
+   {
+    "how": "observation",
+    "reveals": "watch an NPC smith/cook complete the same craft 3 times: their regional technique enters the journal as a pattern",
+    "level": "known"
+   }
+  ]
+ },
+ "journal": {
+  "entry": "{craft key, date, place, inputs, process, result card, quirks gained, 'near misses' (thresholds within 0.05: 'almost holy'), what the master said}",
+  "near_miss_hints": "for each quirk whose condition failed by <= 0.05 (or by <= half its threshold for sanctity and essence quirks), one line naming the axis and direction ('the silver almost took; a harsher quench or more dust')",
+  "discovery_xp": "first time a quirk, alloy or technique appears in your result: +2 craft skill (like MAGIC combo discovery) and a 'You discovered: ...' line",
+  "patterns": "any journal entry can be saved as a Pattern (recipe): inputs + process. A pattern replays with your current skill; NPC commissions use your patterns",
+  "sharing": "you can write a pattern into a blank book (scribe verb) and sell or gift it: a book item with you as author; NPCs who read it gain the technique (a Fact with you as source)"
+ },
+ "techniques": [
+  {
+   "id": "tech.fold",
+   "perk": 0,
+   "doc": "everyone can fold; the journal teaches diminishing returns"
+  },
+  {
+   "id": "tech.carburise",
+   "perk": 25,
+   "doc": "carbon packing (alloy.carburised); or taught by any master"
+  },
+  {
+   "id": "tech.inlay",
+   "perk": 25
+  },
+  {
+   "id": "tech.pattern_weld",
+   "perk": 50,
+   "masters": [
+    "fjordfolk",
+    "forgefolk"
+   ]
+  },
+  {
+   "id": "tech.differential",
+   "perk": 50,
+   "masters": [
+    "forgefolk"
+   ]
+  },
+  {
+   "id": "tech.essence_infusion",
+   "perk": 75,
+   "doc": "lets heat-source and quench transfers count at uptake 1.0 regardless of resonance"
+  },
+  {
+   "id": "tech.maker_mark",
+   "perk": 100,
+   "doc": "your masterworks carry your mark: the Fact 'made by <you>' travels with the item, fame +, and the culture craftname rule names you (forgefolk Anvilhand)"
+  }
+ ],
+ "perks_note": "Perks at 25/50/75/100 change verbs (GAME_PLAN 4.9): 25 assay by eye (property hints without tools); 50 the two techniques; 75 infusion, sublimation (alchemy), fermentation control (cooking: never spoils a batch); 100 maker's mark / signature dish (a feast with it counts double) / named elixir (your potion gets a grammar name).",
+ "masters": {
+  "who": "NPC artisans whose craft skill >= 60 (Skills side table). Each has a repertoire drawn once at promotion from CRF_Repertoire (entity = person, key = 0, knob crafting.lore_density): 1-3 techniques from their culture's smith_tradition and 2-6 material rows from their region.",
+  "teaching": "lessons cost coin and opinion >= 0 (Honest masters teach truly; Deceitful ones hold back one rule, which the journal later flags as 'he lied about the oil'). Apprenticeship is a Situation kind (requested 'apprenticeship'): work N commissions for them, then they teach their signature technique.",
+  "rivalry": "two masters in one settlement with opposed traditions (oil vs brine) are a feud seed: the player's choice of master moves opinions"
+ },
+ "skills": {
+  "request": "GAME_PLAN 4.9 lists one 'craft' skill. Proposal: keep 'craft' for forging/armour/woodwork and add 'cooking' and 'alchemy' (two more use-based skills, ~20 total like the COMBAT request). Fallback if the lead keeps 18: cooking and alchemy both use 'craft' at x0.5 XP and 'lore' respectively.",
+  "xp": "XP = (quality / 255) x (1 + 0.5 x novelty) x tier; novelty = 1 if the craft key is new to you; gain = XP / (10 + 0.6 skill) as MAGIC practice; practice alone caps at 40, masters and books lift the cap in steps of 20"
+ }
+}

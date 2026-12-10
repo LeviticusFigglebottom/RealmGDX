@@ -1,0 +1,300 @@
+{
+  "schema": "realm-biome/1",
+  "id": "karst",
+  "name": "Karst Spires",
+  "family": "highland",
+  "tagline": "Tower karst: green-capped limestone pinnacles, sinkholes, vanishing streams and cave villages.",
+  "rollout": "catalogue",
+  "default_weight": 0.8,
+  "habitability": 0.45,
+  "tone": {
+    "whimsy": 0.75,
+    "dread": 0.35
+  },
+  "placement": {
+    "temperature_c": [10, 26],
+    "rainfall": [0.5, 0.95],
+    "elevation_m": [50, 900],
+    "slope_max": 3.0,
+    "coast": "any",
+    "river": "prefer",
+    "adjacency": {
+      "prefers": ["jungle", "mixed_forest", "river_delta"],
+      "avoids": []
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 150,
+    "relief_m": 200,
+    "roughness": 0.6,
+    "octaves": 5,
+    "domain_warp": 0.3,
+    "ridge": 0.7,
+    "terrace_m": 0.0,
+    "erosion": 0.6,
+    "features": ["tower_karst", "sinkholes", "dry_valleys", "cave_rivers"],
+    "strata": [
+      {
+        "group": "dirt",
+        "depth_m": 0.4
+      },
+      {
+        "group": "limestone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["dirt", "moss", "fern", "pine", "pinebark", "bush", "hmoss", "pebble"],
+    "groups": {
+      "limestone": {
+        "hex": ["#b8b4a4", "#c8c4b4", "#a8a494", "#d4d0c0", "#989484"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "karstgreen": {
+        "hex": ["#3a6a2a", "#4a7a34", "#2e5a22"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "GRASS"
+      },
+      "flowstone": {
+        "hex": ["#d8c8a8", "#e8dcc0"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      }
+    },
+    "roles": {
+      "top": "karstgreen",
+      "sub": "dirt",
+      "deep": "limestone",
+      "cliff": "limestone",
+      "path": "path",
+      "shore": "pebble",
+      "accent": "flowstone"
+    }
+  },
+  "water": {
+    "tint": "#4ab0a8",
+    "clarity": 0.95,
+    "behaviour": "flowing",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "cliff_pine",
+      "op": "pine",
+      "density_per_ha": 6,
+      "slope": [0.3, 2.0],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.5,
+      "scale": [0.4, 0.7],
+      "recipe": "pine op rooted on ledges"
+    },
+    {
+      "species": "bush",
+      "op": "bush",
+      "density_per_ha": 20,
+      "slope": [0, 1.5],
+      "wetness": [0.3, 1],
+      "altitude": [0, 1],
+      "cluster": 0.7,
+      "scale": [0.6, 1.0]
+    },
+    {
+      "species": "hang_moss",
+      "op": "planned:hang_curtain",
+      "density_per_ha": 10,
+      "slope": [1.0, 3.0],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [0.8, 1.2]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "karstgreen",
+      "density": 0.9,
+      "where": "flat"
+    },
+    {
+      "group": "fern",
+      "density": 0.1,
+      "where": "flat"
+    }
+  ],
+  "fauna": {
+    "critters": ["bat", "cave_salamander"],
+    "game": ["goat", "monkey"],
+    "birds": ["swiftlet", "cormorant"]
+  },
+  "monsters": [
+    {
+      "species": "cave_troll",
+      "weight": 2,
+      "family": "giant",
+      "lair": "cave_mouth",
+      "matter_hook": "sunlight stiffens",
+      "night_only": false
+    },
+    {
+      "species": "bat_swarm",
+      "weight": 3,
+      "family": "beast",
+      "lair": "sinkhole",
+      "matter_hook": "swarm at dusk; fire scatters",
+      "night_only": false
+    },
+    {
+      "species": "drowned_dead",
+      "weight": 1,
+      "family": "undead",
+      "lair": "cave_river",
+      "matter_hook": "soaked",
+      "night_only": true
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 3,
+      "cloudy": 3,
+      "drizzle": 3,
+      "rain": 2,
+      "downpour": 1,
+      "storm": 0.6
+    },
+    "fog": 0.5,
+    "wind_mult": 0.8,
+    "light_tint": "#f0f4e8",
+    "sky_tint": "#a0c0c8",
+    "specials": [
+      {
+        "id": "pinnacle_mist",
+        "weight": 0.6,
+        "doc": "mist between spires"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 22,
+      "night": 15,
+      "season_swing": 8
+    },
+    "humidity": 0.8,
+    "ground_soak": 0.5,
+    "dry_rate_mult": 0.8,
+    "fire_spread_mult": 0.6,
+    "sanctity_bias": 0.0,
+    "notes": "Rain disappears into rock: surface dries fast; caves are wet."
+  },
+  "pois": [
+    {
+      "poi": "sinkhole",
+      "weight": 5
+    },
+    {
+      "poi": "cave_mouth",
+      "weight": 4
+    },
+    {
+      "poi": "waterfall_grotto",
+      "weight": 2
+    },
+    {
+      "poi": "oracle_cave",
+      "weight": 1.5
+    },
+    {
+      "poi": "hermit_cottage",
+      "weight": 1.5
+    },
+    {
+      "poi": "crypt",
+      "weight": 1
+    },
+    {
+      "poi": "ruined_tower",
+      "weight": 1
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["limestone", "plank"],
+      "frame": "oak",
+      "roof": "terracotta"
+    },
+    "foundation_type": "cliff_cut",
+    "roof_styles": [
+      {
+        "style": "tile_terracotta",
+        "weight": 4
+      },
+      {
+        "style": "shingle",
+        "weight": 2
+      }
+    ],
+    "layout_bias": "valley_floor",
+    "economy": {
+      "grain": 0.9,
+      "meat_fish": 1.2,
+      "timber": 0.8,
+      "stone": 1.6,
+      "iron": 0.4,
+      "cloth": 0.8,
+      "luxury": 0.8,
+      "extended": {
+        "lime": 1.5,
+        "bird_nests": 1.0
+      }
+    },
+    "special_buildings": ["cave_house", "limekiln", "ladder_shrine"],
+    "max_tier": "town",
+    "notes": "Houses on valley floors and built into cave mouths."
+  },
+  "quirks": [
+    {
+      "id": "vanishing_rivers",
+      "kind": "gameplay",
+      "doc": "Streams drop into sinkholes and re-emerge km away: underground routes.",
+      "systems": ["terrain_fn", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "sinkhole_collapse",
+      "kind": "gameplay",
+      "doc": "New sinkholes can open under heavy rain (rare; a Chronicle event if in a town).",
+      "systems": ["terrain_fn", "chronicle.history"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "rate": 0.02
+      }
+    },
+    {
+      "id": "pinnacles",
+      "kind": "visual",
+      "doc": "Towers 50-200 m tall with green caps: a skyline like nowhere else.",
+      "systems": ["terrain_fn"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["guzheng_like", "flute_bamboo"],
+    "day": ["drips", "swiftlets", "river"],
+    "night": ["bats", "drip"],
+    "tags": ["serene", "mysterious"]
+  },
+  "distinct_from": "Vertical grey-white pinnacles with green caps; holes everywhere.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

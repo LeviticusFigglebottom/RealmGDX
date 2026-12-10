@@ -1,0 +1,1199 @@
+chronicle_cli preset=old_empire seed=13 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=270 households=3315 population=14724 caravans=29 map=250x250
+[y  0 m01] #11     MARRIAGE  Katla of Osarstead weds Frey of Corumund at Eviven
+[y  0 m01] #12     MARRIAGE  Cedric of Wilaewyn weds Isolde of Eliathas at Halidor
+[y  0 m02] #13     WAR       the Empire of Yrumere declares war on the Kingdom of Belimere
+[y  0 m02] #14     MARRIAGE  Odo of Corunstead weds Gisla of Galenric at Selafell
+[y  0 m03] #16     RAID      a caravan of Seleias is plundered by the Empire of Yrumere
+[y  0 m07] #24     CAPTURE   the Empire of Yrumere takes Halidor (pop 1059) from the Kingdom of Belimere
+[y  0 m07] #26     COURT     the Kingdom of Belimere moves its court to Seleias
+[y  0 m07] #27     SACK      the Empire of Yrumere puts Halidor to the torch
+[y  0 m07] #28     FIRE      fire breaks out in Halidor
+[y  0 m07] #31     FIRE OUT  the fire in Halidor is out: 15% burned, 35 homes lost
+[y  0 m07] #32     CAPTURE   the Empire of Yrumere takes Galilias (pop 188) from the Kingdom of Belimere
+[y  0 m07] #33     SACK      the Empire of Yrumere puts Galilias to the torch
+[y  0 m07] #34     FIRE      fire breaks out in Galilias
+[y  0 m07] #37     FIRE OUT  the fire in Galilias is out: 17% burned, 8 homes lost
+[y  0 m08] #38     REBUILT   Galilias rises again from the ashes
+[y  0 m08] #39     CAPTURE   the Empire of Yrumere takes Seleias (pop 244) from the Kingdom of Belimere
+[y  0 m08] #40     FALL      the Kingdom of Belimere is no more (taken by the Empire of Yrumere)
+[y  0 m08] #41     SACK      the Empire of Yrumere puts Seleias to the torch
+[y  0 m08] #42     FIRE      fire breaks out in Seleias
+[y  0 m08] #45     REBUILT   Halidor rises again from the ashes
+[y  0 m08] #46     FIRE OUT  the fire in Seleias is out: 18% burned, 11 homes lost
+[y  0 m08] #47     REBUILT   Seleias rises again from the ashes
+[y  1 m05] #60     REBUILT   Galiamere rises again from the ashes
+[y  2 m03] #78     PLAGUE    pestilence in the province of Elaeias
+[y  3 m01] #94     MARRIAGE  Hamon of Osorven weds Juta of Zaniaven at Eviven
+[y  5 m12] #137    DROUGHT   the fields of Galenwyn wither
+[y  6 m01] #141    FAMINE    hunger in Halidor (after the drought/plague)
+[y  6 m08] #158    WAR       the Empire of Yrumere declares war on the Kingdom of Dunarstead
+[y  6 m09] #163    DROUGHT   the fields of Wilildor wither
+[y  6 m09] #164    CAPTURE   the Empire of Yrumere takes Selafell (pop 482) from the Kingdom of Dunarstead
+[y  6 m09] #166    COURT     the Kingdom of Dunarstead moves its court to Gwynilmere
+[y  6 m09] #167    FAMINE    hunger in Elenven (after the drought/plague)
+[y  6 m09] #168    CAPTURE   the Empire of Yrumere takes Gwynilmere (pop 162) from the Kingdom of Dunarstead
+[y  6 m09] #169    FALL      the Kingdom of Dunarstead is no more (taken by the Empire of Yrumere)
+[y  6 m10] #170    REBUILT   Dunenford rises again from the ashes
+[y  7 m06] #186    REBUILT   Itharmar rises again from the ashes
+[y  7 m06] #188    REBUILT   Fenarholt rises again from the ashes
+[y  7 m11] #194    ORE       a rich lode is struck at Osunholt
+[y  9 m02] #215    ORE       a rich lode is struck at Ashuven
+[y  9 m03] #220    FIRE OUT  the fire in Osilgard is out: 4% burned, 7 homes lost
+[y  9 m03] #221    REBUILT   Osilgard rises again from the ashes
+[y 10 m04] #239    REBUILT   Selafell rises again from the ashes
+[y 10 m05] #243    REBUILT   Alistead rises again from the ashes
+[y 10 m11] #251    REBUILT   Bramathas rises again from the ashes
+[y 11 m03] #258    REBUILT   Galiamere rises again from the ashes
+[y 12 m01] #266    DROUGHT   the fields of Eluias wither
+[y 12 m02] #269    PLAGUE    pestilence in the province of Dunathas
+[y 13 m02] #295    ORE       a rich lode is struck at Galemar
+[y 13 m12] #315    REBUILT   Halorwyn rises again from the ashes
+[y 14 m02] #318    DROUGHT   the fields of Wilildor wither
+[y 14 m04] #327    FAMINE    hunger in Elenven (after the drought/plague)
+[y 14 m05] #330    ORE       a rich lode is struck at Osundor
+[y 14 m05] #335    FIRE OUT  the fire in Dunenford is out: 5% burned, 11 homes lost
+[y 14 m11] #338    PLAGUE    pestilence in the province of Galenwyn
+[y 14 m11] #341    FIRE OUT  the fire in Eviven is out: 3% burned, 34 homes lost
+[y 14 m11] #342    REBUILT   Eviven rises again from the ashes
+[y 15 m04] #352    REBUILT   Dunenford rises again from the ashes
+[y 15 m09] #365    DROUGHT   the fields of Galenwyn wither
+[y 15 m09] #369    REBUILT   Norafell rises again from the ashes
+[y 15 m10] #375    REBUILT   Bramathas rises again from the ashes
+[y 16 m06] #393    REBUILT   Halorwyn rises again from the ashes
+[y 16 m10] #403    DEATH     Frey of Corumund (ruler) dies aged 54 at Eviven
+[y 16 m10] #404    CROWN     Juta of Zaniaven succeeds Frey of Corumund in the Empire of Yrumere
+[y 17 m07] #434    FIRE OUT  the fire in Osilgard is out: 9% burned, 17 homes lost
+[y 17 m07] #435    REBUILT   Osilgard rises again from the ashes
+[y 17 m08] #439    REBUILT   Rosaethas rises again from the ashes
+[y 17 m11] #451    REBUILT   Evemund rises again from the ashes
+[y 18 m05] #463    REBUILT   Bramathas rises again from the ashes
+[y 19 m05] #484    ORE       a rich lode is struck at Galoford
+[y 20 m06] #522    FIRE OUT  the fire in Ithilwick is out: 4% burned, 12 homes lost
+[y 20 m06] #523    REBUILT   Ithilwick rises again from the ashes
+[y 21 m01] #537    REBUILT   Alistead rises again from the ashes
+[y 23 m03] #584    FIRE OUT  the fire in Elenven is out: 9% burned, 21 homes lost
+[y 23 m03] #585    REBUILT   Elenven rises again from the ashes
+[y 23 m10] #605    PLAGUE    pestilence in the province of Wilildor
+[y 23 m11] #611    REBUILT   Wiliven rises again from the ashes
+[y 23 m11] #615    REBUILT   Bramorven rises again from the ashes
+[y 24 m01] #620    DROUGHT   the fields of Belorwyn wither
+[y 24 m05] #640    REBUILT   Osundor rises again from the ashes
+[y 24 m06] #645    ORE       a rich lode is struck at Caelidor
+[y 24 m12] #672    REBUILT   Osundor rises again from the ashes
+[y 26 m12] #726    DROUGHT   the fields of Dunilmere wither
+[y 27 m01] #729    ORE       a rich lode is struck at Galemar
+[y 27 m12] #763    REBUILT   Selafell rises again from the ashes
+[y 28 m01] #766    DROUGHT   the fields of Dunathas wither
+[y 28 m05] #783    DROUGHT   the fields of Varaemere wither
+[y 29 m01] #811    ORE       a rich lode is struck at Rosaethas
+[y 29 m11] #846    DROUGHT   the fields of Yrastead wither
+[y 31 m01] #887    DROUGHT   the fields of Belorwyn wither
+[y 31 m04] #895    REBUILT   Galilias rises again from the ashes
+[y 32 m11] #938    DROUGHT   the fields of Dunilholt wither
+[y 34 m07] #986    REBUILT   Bramorven rises again from the ashes
+[y 34 m12] #1004   REBUILT   Osustead rises again from the ashes
+[y 35 m02] #1007   ORE       a rich lode is struck at Bramathas
+[y 35 m04] #1014   DROUGHT   the fields of Yrastead wither
+[y 35 m08] #1028   REBUILT   Evemund rises again from the ashes
+[y 35 m10] #1033   DROUGHT   the fields of Corenbrook wither
+[y 35 m11] #1036   PLAGUE    pestilence in the province of Belaestead
+[y 36 m01] #1046   FAMINE    hunger in Galiamere (after the drought/plague)
+[y 36 m03] #1055   FAMINE    hunger in Dunenford (after the drought/plague)
+[y 36 m07] #1074   DROUGHT   the fields of Dunilmere wither
+[y 37 m04] #1101   FIRE OUT  the fire in Alistead is out: 9% burned, 16 homes lost
+[y 37 m04] #1102   REBUILT   Alistead rises again from the ashes
+[y 37 m09] #1118   REBUILT   Galilias rises again from the ashes
+[y 40 m04] #1200   FIRE OUT  the fire in Fenarholt is out: 3% burned, 17 homes lost
+[y 40 m04] #1201   REBUILT   Fenarholt rises again from the ashes
+[y 40 m09] #1220   DROUGHT   the fields of Corenbrook wither
+[y 40 m11] #1227   PLAGUE    pestilence in the province of Elaeias
+[y 40 m12] #1228   FAMINE    hunger in Galiamere (after the drought/plague)
+[y 40 m12] #1232   REBUILT   Halidor rises again from the ashes
+[y 41 m03] #1246   REBUILT   Wiliven rises again from the ashes
+[y 41 m04] #1249   FIRE OUT  the fire in Itharmar is out: 9% burned, 12 homes lost
+[y 41 m04] #1250   REBUILT   Itharmar rises again from the ashes
+[y 41 m04] #1258   REBUILT   Selafell rises again from the ashes
+[y 41 m10] #1277   DROUGHT   the fields of Corenbrook wither
+[y 41 m11] #1280   FAMINE    hunger in Galiamere (after the drought/plague)
+[y 42 m01] #1288   REBUILT   Selafell rises again from the ashes
+[y 42 m02] #1291   FAMINE    hunger in Dunenford (after the drought/plague)
+[y 42 m02] #1297   REBUILT   Gwynilmere rises again from the ashes
+[y 42 m09] #1323   PLAGUE    pestilence in the province of Corenbrook
+[y 42 m10] #1335   REBUILT   Queneford rises again from the ashes
+[y 42 m10] #1339   REBUILT   Wiliven rises again from the ashes
+[y 43 m01] #1359   REBUILT   Halorwyn rises again from the ashes
+[y 43 m09] #1391   REBUILT   Osustead rises again from the ashes
+[y 44 m04] #1410   ORE       a rich lode is struck at Ithilwick
+[y 44 m07] #1421   FIRE OUT  the fire in Ithilwick is out: 6% burned, 20 homes lost
+[y 44 m08] #1422   REBUILT   Ithilwick rises again from the ashes
+[y 44 m10] #1431   FIRE OUT  the fire in Alistead is out: 4% burned, 7 homes lost
+[y 44 m10] #1434   REBUILT   Alistead rises again from the ashes
+[y 45 m01] #1443   PLAGUE    pestilence in the province of Belorwyn
+[y 45 m05] #1456   FIRE OUT  the fire in Seleias is out: 6% burned, 12 homes lost
+[y 45 m05] #1459   REBUILT   Seleias rises again from the ashes
+[y 45 m09] #1483   REBUILT   Galenfell rises again from the ashes
+[y 47 m01] #1538   DROUGHT   the fields of Elaeias wither
+[y 47 m01] #1539   DROUGHT   the fields of Dunilmere wither
+[y 47 m10] #1565   FIRE OUT  the fire in Eviven is out: 2% burned, 39 homes lost
+[y 47 m10] #1566   REBUILT   Eviven rises again from the ashes
+[y 48 m07] #1590   REBUILT   Ashuven rises again from the ashes
+[y 49 m06] #1615   DROUGHT   the fields of Varaemere wither
+[y 50 m04] #1661   ORE       a rich lode is struck at Bramorven
+[y 50 m04] #1667   REBUILT   Osustead rises again from the ashes
+[y 51 m05] #1708   REBUILT   Gwynilmere rises again from the ashes
+[y 51 m06] #1711   ORE       a rich lode is struck at Galenfell
+[y 52 m08] #1755   REBUILT   Alistead rises again from the ashes
+[y 53 m04] #1783   PLAGUE    pestilence in the province of Eluias
+[y 53 m06] #1799   REBUILT   Itharmar rises again from the ashes
+[y 54 m06] #1846   MUTINY    Corwin of Zaniador rises against the Empire of Yrumere: 15 settlements break away as the Duchy of Moraford
+[y 54 m06] #1847   WAR       the Empire of Yrumere declares war on the Duchy of Moraford
+[y 54 m07] #1858   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 54 m07] #1859   RAID      a caravan of Osilgard is plundered by the Duchy of Moraford
+[y 54 m07] #1860   RAID      a caravan of Osilgard is plundered by the Duchy of Moraford
+[y 54 m07] #1863   CAPTURE   the Empire of Yrumere takes Alistead (pop 578) from the Duchy of Moraford
+[y 54 m07] #1868   CAPTURE   the Duchy of Moraford takes Norafell (pop 221) from the Empire of Yrumere
+[y 54 m08] #1873   CAPTURE   the Empire of Yrumere takes Halorwyn (pop 371) from the Duchy of Moraford
+[y 54 m09] #1874   CAPTURE   the Empire of Yrumere takes Queneford (pop 373) from the Duchy of Moraford
+[y 54 m09] #1875   FAMINE    hunger in Osilgard
+[y 54 m09] #1878   CAPTURE   the Duchy of Moraford takes Osilgard (pop 858) from the Empire of Yrumere
+[y 54 m10] #1881   CAPTURE   the Duchy of Moraford takes Galoford (pop 20) from the Empire of Yrumere
+[y 54 m10] #1882   SACK      the Duchy of Moraford puts Galoford to the torch
+[y 54 m10] #1883   FIRE      fire breaks out in Galoford
+[y 54 m10] #1886   FIRE OUT  the fire in Galoford is out: 22% burned, 2 homes lost
+[y 54 m11] #1892   CAPTURE   the Duchy of Moraford takes Galarbrook (pop 431) from the Empire of Yrumere
+[y 54 m11] #1893   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (81 fall)
+[y 54 m11] #1894   RAID      a caravan of Seleias is plundered by the Duchy of Moraford
+[y 54 m12] #1895   RAID      a caravan of Bramathas is plundered by the Duchy of Moraford
+[y 54 m12] #1896   RAID      a caravan of Seleias is plundered by the Duchy of Moraford
+[y 54 m12] #1899   CAPTURE   the Empire of Yrumere takes Galiamere (pop 743) from the Duchy of Moraford
+[y 55 m02] #1908   CAPTURE   the Duchy of Moraford takes Wilunmar (pop 113) from the Empire of Yrumere
+[y 55 m03] #1909   PEACE     the Duchy of Moraford and the Empire of Yrumere make peace
+[y 55 m03] #1910   REBUILT   Galoford rises again from the ashes
+[y 55 m06] #1928   REBUILT   Evemund rises again from the ashes
+[y 55 m09] #1944   REBUILT   Mororric rises again from the ashes
+[y 56 m01] #1959   REBUILT   Selafell rises again from the ashes
+[y 56 m01] #1963   REBUILT   Evemund rises again from the ashes
+[y 56 m06] #1977   WAR       the Empire of Yrumere declares war on the Duchy of Moraford
+[y 56 m07] #1982   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 56 m07] #1983   RAID      a caravan of Rosaethas is plundered by the Duchy of Moraford
+[y 56 m07] #1984   RAID      a caravan of Galilias is plundered by the Duchy of Moraford
+[y 56 m07] #1985   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 56 m07] #1986   RAID      a caravan of Seleias is plundered by the Duchy of Moraford
+[y 56 m07] #1989   CAPTURE   the Empire of Yrumere takes Osundor (pop 231) from the Duchy of Moraford
+[y 56 m07] #1993   CAPTURE   the Duchy of Moraford takes Rosaethas (pop 422) from the Empire of Yrumere
+[y 56 m08] #1994   CAPTURE   the Empire of Yrumere takes Selafell (pop 364) from the Duchy of Moraford
+[y 56 m08] #1995   CAPTURE   the Empire of Yrumere takes Galenfell (pop 202) from the Duchy of Moraford
+[y 56 m08] #1996   CAPTURE   the Duchy of Moraford takes Bramathas (pop 182) from the Empire of Yrumere
+[y 56 m09] #1997   CAPTURE   the Empire of Yrumere takes Pellunric (pop 101) from the Duchy of Moraford
+[y 56 m11] #2014   CAPTURE   the Duchy of Moraford takes Bramorven (pop 945) from the Empire of Yrumere
+[y 56 m11] #2017   FAMINE    hunger in Elenven
+[y 56 m12] #2021   CAPTURE   the Duchy of Moraford takes Galilias (pop 437) from the Empire of Yrumere
+[y 56 m12] #2022   SACK      the Duchy of Moraford puts Galilias to the torch
+[y 56 m12] #2023   FIRE      fire breaks out in Galilias
+[y 56 m12] #2026   FIRE OUT  the fire in Galilias is out: 22% burned, 30 homes lost
+[y 57 m01] #2027   CAPTURE   the Empire of Yrumere takes Elenven (pop 852) from the Duchy of Moraford
+[y 57 m01] #2029   REBUILT   Galilias rises again from the ashes
+[y 57 m02] #2031   CAPTURE   the Empire of Yrumere takes Caelidor (pop 133) from the Duchy of Moraford
+[y 57 m03] #2036   FAMINE    hunger in Ithilwick
+[y 57 m04] #2039   CAPTURE   the Empire of Yrumere takes Ithilwick (pop 1198) from the Duchy of Moraford
+[y 57 m04] #2040   COURT     the Duchy of Moraford moves its court to Dunenford
+[y 57 m05] #2043   FAMINE    hunger in Eviven
+[y 57 m05] #2045   CAPTURE   the Empire of Yrumere takes Selafell (pop 682) from the Duchy of Moraford
+[y 57 m05] #2048   FIRE OUT  the fire in Halidor is out: 6% burned, 27 homes lost
+[y 57 m06] #2049   CAPTURE   the Empire of Yrumere takes Gwynilmere (pop 228) from the Duchy of Moraford
+[y 57 m08] #2054   CAPTURE   the Empire of Yrumere takes Norafell (pop 226) from the Duchy of Moraford
+[y 57 m08] #2055   SACK      the Empire of Yrumere puts Norafell to the torch
+[y 57 m08] #2056   FIRE      fire breaks out in Norafell
+[y 57 m08] #2059   FIRE OUT  the fire in Norafell is out: 16% burned, 10 homes lost
+[y 57 m08] #2061   REBUILT   Norafell rises again from the ashes
+[y 57 m09] #2066   FAMINE    hunger in Osilgard
+[y 57 m10] #2069   CAPTURE   the Empire of Yrumere takes Osilgard (pop 739) from the Duchy of Moraford
+[y 57 m11] #2074   PEACE     the Empire of Yrumere and the Duchy of Moraford make peace
+[y 57 m11] #2075   REBUILT   Halidor rises again from the ashes
+[y 58 m08] #2107   DROUGHT   the fields of Eluias wither
+[y 59 m05] #2133   REBUILT   Gwynilmere rises again from the ashes
+[y 59 m12] #2148   DROUGHT   the fields of Yrastead wither
+[y 60 m04] #2160   REBUILT   Seleias rises again from the ashes
+[y 60 m04] #2161   FAMINE    hunger in Selafell (after the drought/plague)
+[y 61 m06] #2189   ORE       a rich lode is struck at Selafell
+[y 61 m06] #2194   DEATH     Juta of Zaniaven (ruler) dies aged 76 at Eviven
+[y 61 m06] #2195   CROWN     Gisla of Yruwick succeeds Juta of Zaniaven in the Empire of Yrumere
+[y 61 m10] #2207   REBUILT   Galoford rises again from the ashes
+[y 61 m11] #2216   WAR       the Empire of Yrumere declares war on the Duchy of Moraford
+[y 61 m12] #2221   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (88 fall)
+[y 61 m12] #2222   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (64 fall)
+[y 62 m01] #2227   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (73 fall)
+[y 62 m01] #2228   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (52 fall)
+[y 62 m02] #2234   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (63 fall)
+[y 62 m02] #2235   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (43 fall)
+[y 62 m03] #2242   DROUGHT   the fields of Wilildor wither
+[y 62 m03] #2243   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (56 fall)
+[y 62 m03] #2244   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (37 fall)
+[y 62 m04] #2251   DROUGHT   the fields of Varaemere wither
+[y 62 m04] #2252   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (50 fall)
+[y 62 m04] #2253   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (32 fall)
+[y 62 m05] #2258   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (46 fall)
+[y 62 m05] #2259   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (29 fall)
+[y 62 m05] #2262   FAMINE    hunger in Elenven (after the drought/plague)
+[y 62 m05] #2265   FAMINE    hunger in Ithilwick (after the drought/plague)
+[y 62 m06] #2267   BATTLE    the Duchy of Moraford defeats the Empire of Yrumere (35 fall)
+[y 62 m06] #2269   RAID      a caravan of Halorwyn is plundered by the Duchy of Moraford
+[y 62 m06] #2270   RAID      a caravan of Evemund is plundered by the Duchy of Moraford
+[y 62 m06] #2271   RAID      a caravan of Queneford is plundered by the Duchy of Moraford
+[y 62 m06] #2272   RAID      a caravan of Wiliven is plundered by the Duchy of Moraford
+[y 62 m06] #2276   RAID      a caravan of Alistead is plundered by the Duchy of Moraford
+[y 62 m06] #2277   RAID      a caravan of Osustead is plundered by the Duchy of Moraford
+[y 62 m06] #2278   RAID      a caravan of Halenric is plundered by the Duchy of Moraford
+[y 62 m06] #2279   RAID      a caravan of Osustead is plundered by the Duchy of Moraford
+[y 62 m07] #2282   BATTLE    the Empire of Yrumere defeats the Duchy of Moraford (83 fall)
+[y 62 m07] #2287   FIRE OUT  the fire in Elenven is out: 13% burned, 37 homes lost
+[y 62 m07] #2292   CAPTURE   the Empire of Yrumere takes Dunenford (pop 1119) from the Duchy of Moraford
+[y 62 m07] #2293   COURT     the Duchy of Moraford moves its court to Bramorven
+[y 62 m07] #2294   CAPTURE   the Empire of Yrumere takes Galarbrook (pop 164) from the Duchy of Moraford
+[y 62 m07] #2296   REBUILT   Elenven rises again from the ashes
+[y 62 m08] #2297   CAPTURE   the Empire of Yrumere takes Galoford (pop 154) from the Duchy of Moraford
+[y 62 m08] #2300   RAID      a caravan of Halidor is plundered by the Duchy of Moraford
+[y 62 m08] #2301   FAMINE    hunger in Bramorven (after the drought/plague)
+[y 62 m08] #2302   CAPTURE   the Empire of Yrumere takes Wilunmar (pop 113) from the Duchy of Moraford
+[y 62 m09] #2304   PEACE     the Empire of Yrumere and the Duchy of Moraford make peace
+[y 62 m12] #2311   DROUGHT   the fields of Belaestead wither
+[y 63 m11] #2370   MUTINY    Hilde of Ashiven rises against the Empire of Yrumere: 17 settlements break away as the Free League of Haliaric
+[y 63 m11] #2371   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 63 m12] #2378   WAR       the Free League of Haliaric declares war on the Duchy of Moraford
+[y 63 m12] #2381   RAID      a caravan of Osilgard is plundered by the Free League of Haliaric
+[y 63 m12] #2382   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 63 m12] #2383   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 63 m12] #2384   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 63 m12] #2387   CAPTURE   the Empire of Yrumere takes Osustead (pop 440) from the Free League of Haliaric
+[y 63 m12] #2388   SACK      the Empire of Yrumere puts Osustead to the torch
+[y 63 m12] #2389   FIRE      fire breaks out in Osustead
+[y 63 m12] #2392   FIRE OUT  the fire in Osustead is out: 29% burned, 42 homes lost
+[y 64 m01] #2394   CAPTURE   the Empire of Yrumere takes Halenric (pop 9) from the Free League of Haliaric
+[y 64 m01] #2395   SACK      the Empire of Yrumere puts Halenric to the torch
+[y 64 m01] #2396   FIRE      fire breaks out in Halenric
+[y 64 m01] #2399   FIRE OUT  the fire in Halenric is out: 27% burned, 1 homes lost
+[y 64 m01] #2400   CAPTURE   the Free League of Haliaric takes Norafell (pop 244) from the Empire of Yrumere
+[y 64 m01] #2401   SACK      the Free League of Haliaric puts Norafell to the torch
+[y 64 m01] #2402   FIRE      fire breaks out in Norafell
+[y 64 m01] #2405   FIRE OUT  the fire in Norafell is out: 16% burned, 11 homes lost
+[y 64 m01] #2406   REBUILT   Norafell rises again from the ashes
+[y 64 m01] #2407   CAPTURE   the Empire of Yrumere takes Galenfell (pop 256) from the Free League of Haliaric
+[y 64 m01] #2408   SACK      the Empire of Yrumere puts Galenfell to the torch
+[y 64 m01] #2409   FIRE      fire breaks out in Galenfell
+[y 64 m01] #2412   FIRE OUT  the fire in Galenfell is out: 24% burned, 18 homes lost
+[y 64 m01] #2413   REBUILT   Osustead rises again from the ashes
+[y 64 m02] #2416   CAPTURE   the Empire of Yrumere takes Selafell (pop 344) from the Free League of Haliaric
+[y 64 m02] #2417   SACK      the Empire of Yrumere puts Selafell to the torch
+[y 64 m02] #2418   FIRE      fire breaks out in Selafell
+[y 64 m02] #2421   FIRE OUT  the fire in Selafell is out: 21% burned, 24 homes lost
+[y 64 m02] #2422   REBUILT   Galenfell rises again from the ashes
+[y 64 m03] #2423   PEACE     the Duchy of Moraford and the Free League of Haliaric make peace
+[y 64 m03] #2425   FAMINE    hunger in Osilgard
+[y 64 m03] #2426   CAPTURE   the Empire of Yrumere takes Osundor (pop 253) from the Free League of Haliaric
+[y 64 m03] #2427   REBUILT   Selafell rises again from the ashes
+[y 64 m03] #2428   CAPTURE   the Free League of Haliaric takes Osilgard (pop 825) from the Empire of Yrumere
+[y 64 m03] #2429   CAPTURE   the Empire of Yrumere takes Galemar (pop 74) from the Free League of Haliaric
+[y 64 m04] #2430   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 64 m04] #2431   REBUILT   Halenric rises again from the ashes
+[y 64 m06] #2438   DROUGHT   the fields of Eluias wither
+[y 64 m09] #2448   REBUILT   Alistead rises again from the ashes
+[y 64 m12] #2451   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 65 m01] #2457   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 65 m01] #2458   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 65 m01] #2459   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 65 m01] #2460   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 65 m01] #2461   RAID      a caravan of Halenric is plundered by the Free League of Haliaric
+[y 65 m01] #2462   RAID      a caravan of Galenfell is plundered by the Free League of Haliaric
+[y 65 m01] #2463   RAID      a caravan of Bramilford is plundered by the Empire of Yrumere
+[y 65 m01] #2464   RAID      a caravan of Wilunmar is plundered by the Free League of Haliaric
+[y 65 m01] #2468   CAPTURE   the Empire of Yrumere takes Wiliven (pop 407) from the Free League of Haliaric
+[y 65 m01] #2470   CAPTURE   the Free League of Haliaric takes Galoford (pop 166) from the Empire of Yrumere
+[y 65 m01] #2471   SACK      the Free League of Haliaric puts Galoford to the torch
+[y 65 m01] #2472   FIRE      fire breaks out in Galoford
+[y 65 m01] #2477   FIRE OUT  the fire in Galoford is out: 20% burned, 12 homes lost
+[y 65 m02] #2478   CAPTURE   the Empire of Yrumere takes Mororric (pop 250) from the Free League of Haliaric
+[y 65 m02] #2483   CAPTURE   the Empire of Yrumere takes Norebrook (pop 110) from the Free League of Haliaric
+[y 65 m02] #2484   SACK      the Empire of Yrumere puts Norebrook to the torch
+[y 65 m02] #2485   FIRE      fire breaks out in Norebrook
+[y 65 m02] #2490   FIRE OUT  the fire in Norebrook is out: 16% burned, 6 homes lost
+[y 65 m02] #2491   REBUILT   Galoford rises again from the ashes
+[y 65 m02] #2492   REBUILT   Norebrook rises again from the ashes
+[y 65 m03] #2493   CAPTURE   the Free League of Haliaric takes Galarbrook (pop 160) from the Empire of Yrumere
+[y 65 m03] #2494   SACK      the Free League of Haliaric puts Galarbrook to the torch
+[y 65 m03] #2495   FIRE      fire breaks out in Galarbrook
+[y 65 m03] #2496   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (74 fall)
+[y 65 m03] #2499   FIRE OUT  the fire in Galarbrook is out: 35% burned, 20 homes lost
+[y 65 m03] #2501   CAPTURE   the Empire of Yrumere takes Bramilford (pop 226) from the Free League of Haliaric
+[y 65 m03] #2502   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 65 m04] #2513   CAPTURE   the Empire of Yrumere takes Galarbrook (pop 160) from the Free League of Haliaric
+[y 65 m04] #2514   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (44 fall)
+[y 65 m04] #2516   REBUILT   Galarbrook rises again from the ashes
+[y 65 m05] #2520   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 66 m02] #2561   REBUILT   Queneford rises again from the ashes
+[y 66 m02] #2566   REBUILT   Coraeric rises again from the ashes
+[y 66 m04] #2574   REBUILT   Norafell rises again from the ashes
+[y 66 m04] #2575   MUTINY    Jory of Varuwyn rises against the Empire of Yrumere: 13 settlements break away as the Principality of Draiamar
+[y 66 m04] #2576   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 66 m05] #2584   RAID      a caravan of Halenric is plundered by the Empire of Yrumere
+[y 66 m05] #2585   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 66 m05] #2589   REBUILT   Osustead rises again from the ashes
+[y 66 m05] #2592   CAPTURE   the Empire of Yrumere takes Osustead (pop 489) from the Principality of Draiamar
+[y 66 m06] #2593   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 66 m08] #2600   ORE       a rich lode is struck at Galarbrook
+[y 66 m09] #2606   REBUILT   Ashuven rises again from the ashes
+[y 67 m04] #2617   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 67 m05] #2620   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 67 m05] #2621   RAID      a caravan of Galenfell is plundered by the Empire of Yrumere
+[y 67 m05] #2622   RAID      a caravan of Wilunmar is plundered by the Principality of Draiamar
+[y 67 m05] #2623   RAID      a caravan of Osustead is plundered by the Principality of Draiamar
+[y 67 m05] #2624   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 67 m05] #2625   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 67 m05] #2626   CAPTURE   the Principality of Draiamar takes Itharmar (pop 492) from the Empire of Yrumere
+[y 67 m06] #2627   CAPTURE   the Empire of Yrumere takes Alistead (pop 605) from the Principality of Draiamar
+[y 67 m06] #2628   SACK      the Empire of Yrumere puts Alistead to the torch
+[y 67 m06] #2629   FIRE      fire breaks out in Alistead
+[y 67 m06] #2632   FIRE OUT  the fire in Alistead is out: 23% burned, 42 homes lost
+[y 67 m07] #2637   CAPTURE   the Empire of Yrumere takes Halorwyn (pop 498) from the Principality of Draiamar
+[y 67 m07] #2638   SACK      the Empire of Yrumere puts Halorwyn to the torch
+[y 67 m07] #2639   FIRE      fire breaks out in Halorwyn
+[y 67 m07] #2642   FIRE OUT  the fire in Halorwyn is out: 17% burned, 28 homes lost
+[y 67 m08] #2649   CAPTURE   the Empire of Yrumere takes Queneford (pop 400) from the Principality of Draiamar
+[y 67 m08] #2653   FIRE OUT  the fire in Alistead is out: 21% burned, 38 homes lost
+[y 67 m09] #2656   FAMINE    hunger in Fenarholt
+[y 67 m10] #2661   FAMINE    hunger in Galiamere
+[y 67 m12] #2666   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 67 m12] #2673   REBUILT   Wiliven rises again from the ashes
+[y 67 m12] #2674   REBUILT   Halorwyn rises again from the ashes
+[y 68 m04] #2680   FAMINE    hunger in Evemund
+[y 68 m06] #2687   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 68 m07] #2695   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 68 m07] #2696   RAID      a caravan of Halenric is plundered by the Empire of Yrumere
+[y 68 m07] #2699   CAPTURE   the Empire of Yrumere takes Osundor (pop 263) from the Principality of Draiamar
+[y 68 m08] #2700   CAPTURE   the Principality of Draiamar takes Wilunmar (pop 247) from the Empire of Yrumere
+[y 68 m08] #2701   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (74 fall)
+[y 68 m08] #2702   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (49 fall)
+[y 68 m08] #2706   CAPTURE   the Empire of Yrumere takes Itharmar (pop 492) from the Principality of Draiamar
+[y 68 m09] #2707   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 68 m11] #2716   REBUILT   Alistead rises again from the ashes
+[y 69 m01] #2720   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 69 m02] #2727   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 69 m02] #2728   RAID      a caravan of Alistead is plundered by the Free League of Haliaric
+[y 69 m02] #2729   RAID      a caravan of Galarbrook is plundered by the Free League of Haliaric
+[y 69 m02] #2730   RAID      a caravan of Bramilford is plundered by the Free League of Haliaric
+[y 69 m02] #2731   RAID      a caravan of Gwynilmere is plundered by the Empire of Yrumere
+[y 69 m03] #2734   CAPTURE   the Free League of Haliaric takes Galarbrook (pop 157) from the Empire of Yrumere
+[y 69 m05] #2741   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 69 m05] #2742   RAID      a caravan of Galenfell is plundered by the Empire of Yrumere
+[y 69 m05] #2743   CAPTURE   the Empire of Yrumere takes Elenven (pop 692) from the Free League of Haliaric
+[y 69 m05] #2745   CAPTURE   the Free League of Haliaric takes Wiliven (pop 419) from the Empire of Yrumere
+[y 69 m05] #2747   FAMINE    hunger in Eviven
+[y 69 m05] #2748   CAPTURE   the Empire of Yrumere takes Pellunric (pop 102) from the Free League of Haliaric
+[y 69 m05] #2749   SACK      the Empire of Yrumere puts Pellunric to the torch
+[y 69 m05] #2750   FIRE      fire breaks out in Pellunric
+[y 69 m06] #2752   DROUGHT   the fields of Dunilholt wither
+[y 69 m06] #2755   RAID      a caravan of Rosunven is plundered by the Principality of Draiamar
+[y 69 m06] #2756   FIRE OUT  the fire in Pellunric is out: 27% burned, 9 homes lost
+[y 69 m06] #2757   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 69 m06] #2760   REBUILT   Pellunric rises again from the ashes
+[y 69 m07] #2762   CAPTURE   the Free League of Haliaric takes Mororric (pop 249) from the Empire of Yrumere
+[y 69 m07] #2763   CAPTURE   the Empire of Yrumere takes Ithilwick (pop 932) from the Free League of Haliaric
+[y 69 m07] #2764   COURT     the Free League of Haliaric moves its court to Selafell
+[y 69 m07] #2767   CAPTURE   the Empire of Yrumere takes Caelidor (pop 135) from the Free League of Haliaric
+[y 69 m07] #2770   CAPTURE   the Principality of Draiamar takes Itharmar (pop 522) from the Empire of Yrumere
+[y 69 m08] #2772   CAPTURE   the Empire of Yrumere takes Wilunmar (pop 243) from the Principality of Draiamar
+[y 69 m08] #2773   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (60 fall)
+[y 69 m09] #2777   CAPTURE   the Free League of Haliaric takes Norebrook (pop 107) from the Empire of Yrumere
+[y 69 m09] #2779   CAPTURE   the Empire of Yrumere takes Selafell (pop 299) from the Principality of Draiamar
+[y 69 m09] #2780   SACK      the Empire of Yrumere puts Selafell to the torch
+[y 69 m09] #2781   FIRE      fire breaks out in Selafell
+[y 69 m09] #2784   FIRE OUT  the fire in Selafell is out: 21% burned, 21 homes lost
+[y 69 m11] #2788   REBUILT   Selafell rises again from the ashes
+[y 69 m11] #2790   CAPTURE   the Free League of Haliaric takes Bramilford (pop 233) from the Empire of Yrumere
+[y 69 m11] #2791   CAPTURE   the Empire of Yrumere takes Galenfell (pop 276) from the Principality of Draiamar
+[y 69 m11] #2792   SACK      the Empire of Yrumere puts Galenfell to the torch
+[y 69 m11] #2793   FIRE      fire breaks out in Galenfell
+[y 69 m11] #2794   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (40 fall)
+[y 69 m11] #2798   FIRE OUT  the fire in Galenfell is out: 20% burned, 16 homes lost
+[y 69 m12] #2802   CAPTURE   the Principality of Draiamar takes Wilunmar (pop 243) from the Empire of Yrumere
+[y 69 m12] #2803   REBUILT   Galenfell rises again from the ashes
+[y 69 m12] #2804   CAPTURE   the Empire of Yrumere takes Halenric (pop 7) from the Principality of Draiamar
+[y 69 m12] #2806   SACK      the Empire of Yrumere puts Halenric to the torch
+[y 69 m12] #2807   FIRE      fire breaks out in Halenric
+[y 69 m12] #2810   FIRE OUT  the fire in Halenric is out: 25% burned, 1 homes lost
+[y 70 m01] #2811   FAMINE    hunger in Ithilwick
+[y 70 m03] #2817   CAPTURE   the Empire of Yrumere takes Wiliven (pop 346) from the Free League of Haliaric
+[y 70 m03] #2818   SACK      the Empire of Yrumere puts Wiliven to the torch
+[y 70 m03] #2819   FIRE      fire breaks out in Wiliven
+[y 70 m03] #2822   FIRE OUT  the fire in Wiliven is out: 18% burned, 19 homes lost
+[y 70 m03] #2825   CAPTURE   the Free League of Haliaric takes Ithilwick (pop 923) from the Empire of Yrumere
+[y 70 m03] #2826   CAPTURE   the Free League of Haliaric takes Caelidor (pop 135) from the Empire of Yrumere
+[y 70 m03] #2827   SACK      the Free League of Haliaric puts Caelidor to the torch
+[y 70 m03] #2828   FIRE      fire breaks out in Caelidor
+[y 70 m03] #2831   FIRE OUT  the fire in Caelidor is out: 22% burned, 9 homes lost
+[y 70 m03] #2832   REBUILT   Wiliven rises again from the ashes
+[y 70 m03] #2835   REBUILT   Caelidor rises again from the ashes
+[y 70 m04] #2840   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 70 m04] #2841   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 70 m05] #2847   FAMINE    hunger in Alistead
+[y 70 m06] #2851   FAMINE    hunger in Galiamere
+[y 70 m06] #2852   FAMINE    hunger in Elenven
+[y 70 m08] #2865   CAPTURE   the Empire of Yrumere takes Galiamere (pop 830) from the Principality of Draiamar
+[y 70 m08] #2866   REBUILT   Caelidor rises again from the ashes
+[y 70 m09] #2867   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 70 m11] #2882   FIRE OUT  the fire in Elenven is out: 6% burned, 13 homes lost
+[y 70 m11] #2885   REBUILT   Elenven rises again from the ashes
+[y 70 m11] #2886   CAPTURE   the Free League of Haliaric takes Pellunric (pop 146) from the Empire of Yrumere
+[y 71 m02] #2892   WAR       the Free League of Haliaric declares war on the Principality of Draiamar
+[y 71 m02] #2893   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (32 fall)
+[y 71 m02] #2899   FAMINE    hunger in Halorwyn
+[y 71 m02] #2900   CAPTURE   the Free League of Haliaric takes Elenven (pop 614) from the Empire of Yrumere
+[y 71 m02] #2901   FAMINE    hunger in Dunenford
+[y 71 m03] #2905   CAPTURE   the Principality of Draiamar takes Osundor (pop 171) from the Empire of Yrumere
+[y 71 m04] #2907   DEATH     Corwin of Zaniador (ruler) dies aged 77 at Bramorven
+[y 71 m04] #2908   CROWN     Sigurd of Queniholt succeeds Corwin of Zaniador in the Duchy of Moraford (elected)
+[y 71 m05] #2913   PEACE     the Principality of Draiamar and the Free League of Haliaric make peace
+[y 71 m05] #2914   CAPTURE   the Free League of Haliaric takes Galenfell (pop 259) from the Empire of Yrumere
+[y 71 m07] #2926   CAPTURE   the Free League of Haliaric takes Selafell (pop 258) from the Empire of Yrumere
+[y 71 m08] #2929   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 71 m08] #2930   WAR       the Principality of Draiamar declares war on the Free League of Haliaric
+[y 71 m08] #2931   BATTLE    the Principality of Draiamar defeats the Free League of Haliaric (35 fall)
+[y 71 m08] #2933   RAID      a caravan of Gwynilmere is plundered by the Principality of Draiamar
+[y 71 m08] #2934   REBUILT   Halenric rises again from the ashes
+[y 71 m09] #2941   RAID      a caravan of Osundor is plundered by the Free League of Haliaric
+[y 71 m10] #2947   PEACE     the Principality of Draiamar and the Free League of Haliaric make peace
+[y 71 m10] #2948   RAID      a caravan of Galiamere is plundered by the Free League of Haliaric
+[y 71 m10] #2949   CAPTURE   the Empire of Yrumere takes Ashuven (pop 421) from the Free League of Haliaric
+[y 71 m11] #2950   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 72 m07] #2972   DEATH     Hilde of Ashiven (ruler) dies aged 79 at Selafell
+[y 72 m07] #2973   CROWN     Fulk of Pelluwick succeeds Hilde of Ashiven in the Free League of Haliaric (elected)
+[y 72 m07] #2977   FIRE OUT  the fire in Fenarholt is out: 11% burned, 45 homes lost
+[y 72 m07] #2978   REBUILT   Fenarholt rises again from the ashes
+[y 72 m07] #2979   MARRIAGE  Katla of Caelumere weds Fulk of Pelluwick at Ithilwick
+[y 72 m08] #2980   WAR       the Principality of Draiamar declares war on the Free League of Haliaric
+[y 72 m09] #2983   RAID      a caravan of Halidor is plundered by the Free League of Haliaric
+[y 72 m09] #2984   RAID      a caravan of Elenven is plundered by the Principality of Draiamar
+[y 72 m09] #2985   RAID      a caravan of Osilgard is plundered by the Principality of Draiamar
+[y 72 m09] #2986   RAID      a caravan of Selafell is plundered by the Principality of Draiamar
+[y 72 m09] #2987   RAID      a caravan of Wilunmar is plundered by the Free League of Haliaric
+[y 72 m09] #2988   RAID      a caravan of Ithilwick is plundered by the Principality of Draiamar
+[y 72 m09] #2995   CAPTURE   the Free League of Haliaric takes Wilunmar (pop 285) from the Principality of Draiamar
+[y 72 m09] #2996   CAPTURE   the Principality of Draiamar takes Selafell (pop 256) from the Free League of Haliaric
+[y 72 m11] #3001   PEACE     the Free League of Haliaric and the Principality of Draiamar make peace
+[y 72 m12] #3002   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 73 m01] #3007   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (81 fall)
+[y 73 m01] #3010   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (52 fall)
+[y 73 m01] #3012   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 73 m01] #3013   RAID      a caravan of Wilunmar is plundered by the Empire of Yrumere
+[y 73 m01] #3014   CAPTURE   the Empire of Yrumere takes Galenfell (pop 189) from the Free League of Haliaric
+[y 73 m02] #3016   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (68 fall)
+[y 73 m02] #3017   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (43 fall)
+[y 73 m02] #3019   CAPTURE   the Empire of Yrumere takes Pellunric (pop 146) from the Free League of Haliaric
+[y 73 m03] #3025   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 74 m05] #3063   FIRE OUT  the fire in Queneford is out: 19% burned, 20 homes lost
+[y 74 m05] #3064   REBUILT   Queneford rises again from the ashes
+[y 74 m10] #3077   DROUGHT   the fields of Dunilholt wither
+[y 74 m12] #3088   WAR       the Free League of Haliaric declares war on the Duchy of Moraford
+[y 75 m01] #3094   BATTLE    the Free League of Haliaric defeats the Duchy of Moraford (38 fall)
+[y 75 m01] #3096   RAID      a caravan of Galilias is plundered by the Free League of Haliaric
+[y 75 m02] #3098   BATTLE    the Free League of Haliaric defeats the Duchy of Moraford (35 fall)
+[y 75 m02] #3100   CAPTURE   the Free League of Haliaric takes Rosaethas (pop 439) from the Duchy of Moraford
+[y 75 m02] #3101   SACK      the Free League of Haliaric puts Rosaethas to the torch
+[y 75 m02] #3102   FIRE      fire breaks out in Rosaethas
+[y 75 m02] #3105   FIRE OUT  the fire in Rosaethas is out: 18% burned, 26 homes lost
+[y 75 m02] #3110   REBUILT   Rosaethas rises again from the ashes
+[y 75 m03] #3112   PEACE     the Free League of Haliaric and the Duchy of Moraford make peace
+[y 75 m06] #3127   REBUILT   Norafell rises again from the ashes
+[y 76 m03] #3157   DROUGHT   the fields of Corenbrook wither
+[y 76 m03] #3164   DEATH     Sigurd of Queniholt (ruler) dies aged 79 at Bramathas
+[y 76 m03] #3165   CROWN     Hilde of Draorric succeeds Sigurd of Queniholt in the Duchy of Moraford
+[y 76 m06] #3175   FAMINE    hunger in Galiamere (after the drought/plague)
+[y 76 m07] #3176   FAMINE    hunger in Alistead (after the drought/plague)
+[y 76 m11] #3188   PLAGUE    pestilence in the province of Dunilmere
+[y 76 m12] #3189   WAR       the Principality of Draiamar declares war on the Duchy of Moraford
+[y 77 m01] #3193   PEACE     the Principality of Draiamar and the Duchy of Moraford make peace
+[y 77 m02] #3197   REBUILT   Osustead rises again from the ashes
+[y 77 m05] #3219   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 77 m06] #3222   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (65 fall)
+[y 77 m06] #3223   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (45 fall)
+[y 77 m06] #3227   RAID      a caravan of Osundor is plundered by the Empire of Yrumere
+[y 77 m06] #3234   CAPTURE   the Empire of Yrumere takes Osundor (pop 159) from the Principality of Draiamar
+[y 77 m07] #3237   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (54 fall)
+[y 77 m07] #3238   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (35 fall)
+[y 77 m08] #3243   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (49 fall)
+[y 77 m08] #3244   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (31 fall)
+[y 77 m09] #3253   BATTLE    the Principality of Draiamar defeats the Empire of Yrumere (42 fall)
+[y 77 m09] #3254   FALLEN    Frey of Fenunford (noble) falls leading the host of the Empire of Yrumere
+[y 77 m09] #3257   RAID      a caravan of Fenarholt is plundered by the Principality of Draiamar
+[y 77 m09] #3258   RAID      a caravan of Halorwyn is plundered by the Principality of Draiamar
+[y 77 m09] #3259   RAID      a caravan of Galenfell is plundered by the Principality of Draiamar
+[y 77 m10] #3263   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (60 fall)
+[y 77 m10] #3265   CAPTURE   the Empire of Yrumere takes Itharmar (pop 368) from the Principality of Draiamar
+[y 77 m10] #3266   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 77 m10] #3267   RAID      a caravan of Itharmar is plundered by the Empire of Yrumere
+[y 77 m10] #3268   CAPTURE   the Empire of Yrumere takes Galemar (pop 34) from the Principality of Draiamar
+[y 77 m11] #3272   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (51 fall)
+[y 77 m12] #3285   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (48 fall)
+[y 78 m01] #3292   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (46 fall)
+[y 78 m02] #3301   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (44 fall)
+[y 78 m03] #3306   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (42 fall)
+[y 78 m04] #3311   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (40 fall)
+[y 78 m05] #3319   PEACE     the Empire of Yrumere and the Principality of Draiamar make peace
+[y 78 m07] #3323   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 78 m08] #3326   PEACE     the Empire of Yrumere and the Principality of Draiamar make peace
+[y 78 m08] #3327   WAR       the Empire of Yrumere declares war on the Duchy of Moraford
+[y 78 m08] #3329   RAID      a caravan of Galilias is plundered by the Empire of Yrumere
+[y 78 m08] #3330   RAID      a caravan of Bramorven is plundered by the Empire of Yrumere
+[y 78 m08] #3338   CAPTURE   the Empire of Yrumere takes Bramathas (pop 194) from the Duchy of Moraford
+[y 78 m09] #3345   CAPTURE   the Empire of Yrumere takes Bramorven (pop 959) from the Duchy of Moraford
+[y 78 m09] #3347   COURT     the Duchy of Moraford moves its court to Galilias
+[y 78 m10] #3350   CAPTURE   the Empire of Yrumere takes Galilias (pop 474) from the Duchy of Moraford
+[y 78 m10] #3351   COURT     the Duchy of Moraford moves its court to Osunholt
+[y 78 m11] #3352   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 78 m11] #3362   CAPTURE   the Empire of Yrumere takes Osunholt (pop 268) from the Duchy of Moraford
+[y 78 m11] #3364   FALL      the Duchy of Moraford is no more (taken by the Empire of Yrumere)
+[y 78 m12] #3366   RAID      a caravan of Halenric is plundered by the Free League of Haliaric
+[y 78 m12] #3367   RAID      a caravan of Halorwyn is plundered by the Free League of Haliaric
+[y 78 m12] #3368   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 78 m12] #3369   RAID      a caravan of Bramathas is plundered by the Free League of Haliaric
+[y 78 m12] #3375   REBUILT   Rosunven rises again from the ashes
+[y 79 m01] #3376   CAPTURE   the Free League of Haliaric takes Pellunric (pop 135) from the Empire of Yrumere
+[y 79 m01] #3377   CAPTURE   the Empire of Yrumere takes Rosaethas (pop 448) from the Free League of Haliaric
+[y 79 m02] #3382   CAPTURE   the Free League of Haliaric takes Galenfell (pop 208) from the Empire of Yrumere
+[y 79 m02] #3383   CAPTURE   the Empire of Yrumere takes Wilunmar (pop 284) from the Free League of Haliaric
+[y 79 m02] #3384   CAPTURE   the Free League of Haliaric takes Osustead (pop 386) from the Empire of Yrumere
+[y 79 m03] #3387   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 79 m06] #3394   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 79 m07] #3406   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 79 m07] #3407   RAID      a caravan of Galilias is plundered by the Free League of Haliaric
+[y 79 m07] #3408   RAID      a caravan of Bramathas is plundered by the Free League of Haliaric
+[y 79 m07] #3409   RAID      a caravan of Wilunmar is plundered by the Free League of Haliaric
+[y 79 m07] #3415   CAPTURE   the Empire of Yrumere takes Osustead (pop 386) from the Free League of Haliaric
+[y 79 m07] #3416   SACK      the Empire of Yrumere puts Osustead to the torch
+[y 79 m07] #3417   FIRE      fire breaks out in Osustead
+[y 79 m07] #3420   FIRE OUT  the fire in Osustead is out: 16% burned, 21 homes lost
+[y 79 m08] #3421   REBUILT   Osustead rises again from the ashes
+[y 79 m08] #3422   CAPTURE   the Free League of Haliaric takes Wilunmar (pop 217) from the Empire of Yrumere
+[y 79 m08] #3423   SACK      the Free League of Haliaric puts Wilunmar to the torch
+[y 79 m08] #3424   FIRE      fire breaks out in Wilunmar
+[y 79 m08] #3427   FIRE OUT  the fire in Wilunmar is out: 16% burned, 12 homes lost
+[y 79 m08] #3428   CAPTURE   the Empire of Yrumere takes Galenfell (pop 208) from the Free League of Haliaric
+[y 79 m08] #3429   REBUILT   Wilunmar rises again from the ashes
+[y 79 m09] #3430   CAPTURE   the Empire of Yrumere takes Pellunric (pop 140) from the Free League of Haliaric
+[y 79 m09] #3436   CAPTURE   the Free League of Haliaric takes Rosaethas (pop 454) from the Empire of Yrumere
+[y 79 m10] #3437   DEATH     Jory of Varuwyn (ruler) dies aged 79 at Halidor
+[y 79 m10] #3438   CROWN     Leofric of Norenfell succeeds Jory of Varuwyn in the Principality of Draiamar
+[y 79 m11] #3452   CAPTURE   the Free League of Haliaric takes Bramathas (pop 197) from the Empire of Yrumere
+[y 79 m11] #3453   MUTINY    Juta of Caelormar rises against the Empire of Yrumere: 9 settlements break away as the Principality of Alunmar
+[y 79 m11] #3454   RECOGNISE the Empire of Yrumere accepts the independence of the Principality of Alunmar
+[y 80 m01] #3457   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 80 m05] #3462   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 80 m06] #3469   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (80 fall)
+[y 80 m06] #3470   FALLEN    Odo of Gwynegard (noble) falls leading the host of the Free League of Haliaric
+[y 80 m06] #3472   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (52 fall)
+[y 80 m06] #3474   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 80 m06] #3475   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 80 m06] #3476   RAID      a caravan of Caelidor is plundered by the Empire of Yrumere
+[y 80 m06] #3477   CAPTURE   the Empire of Yrumere takes Elenven (pop 669) from the Free League of Haliaric
+[y 80 m06] #3478   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 80 m06] #3479   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 80 m06] #3480   RAID      a caravan of Gwynilmere is plundered by the Empire of Yrumere
+[y 80 m06] #3481   RAID      a caravan of Galarbrook is plundered by the Empire of Yrumere
+[y 80 m06] #3486   CAPTURE   the Empire of Yrumere takes Caelidor (pop 178) from the Free League of Haliaric
+[y 80 m07] #3487   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 80 m07] #3489   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (62 fall)
+[y 80 m07] #3490   RAID      a caravan of Bramorven is plundered by the Free League of Haliaric
+[y 80 m08] #3499   CAPTURE   the Free League of Haliaric takes Caelidor (pop 178) from the Empire of Yrumere
+[y 80 m08] #3500   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (38 fall)
+[y 80 m09] #3507   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (59 fall)
+[y 80 m09] #3509   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 80 m09] #3512   RAID      a caravan of Caelidor is plundered by the Empire of Yrumere
+[y 80 m09] #3514   CAPTURE   the Empire of Yrumere takes Selafell (pop 276) from the Principality of Draiamar
+[y 80 m09] #3515   SACK      the Empire of Yrumere puts Selafell to the torch
+[y 80 m09] #3516   FIRE      fire breaks out in Selafell
+[y 80 m09] #3519   FIRE OUT  the fire in Selafell is out: 17% burned, 16 homes lost
+[y 80 m09] #3522   REBUILT   Selafell rises again from the ashes
+[y 80 m10] #3523   WAR       the Free League of Haliaric declares war on the Principality of Alunmar
+[y 80 m10] #3525   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (69 fall)
+[y 80 m10] #3526   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (45 fall)
+[y 80 m10] #3529   CAPTURE   the Empire of Yrumere takes Caelidor (pop 178) from the Free League of Haliaric
+[y 80 m10] #3532   CAPTURE   the Principality of Draiamar takes Galilias (pop 481) from the Empire of Yrumere
+[y 80 m11] #3534   PEACE     the Principality of Alunmar and the Free League of Haliaric make peace
+[y 80 m11] #3535   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (58 fall)
+[y 80 m11] #3536   FALLEN    Ansel of Rosilmund (noble) falls leading the host of the Free League of Haliaric
+[y 80 m11] #3540   DEATH     Juta of Caelormar (ruler) dies aged 66 at Alistead
+[y 80 m11] #3541   CROWN     Corwin of Dunaemund succeeds Juta of Caelormar in the Principality of Alunmar
+[y 80 m12] #3544   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 80 m12] #3548   FIRE OUT  the fire in Bramilford is out: 10% burned, 8 homes lost
+[y 80 m12] #3551   REBUILT   Bramilford rises again from the ashes
+[y 80 m12] #3554   CAPTURE   the Principality of Draiamar takes Bramorven (pop 970) from the Empire of Yrumere
+[y 81 m01] #3555   CAPTURE   the Principality of Draiamar takes Caelidor (pop 178) from the Empire of Yrumere
+[y 81 m01] #3556   SACK      the Principality of Draiamar puts Caelidor to the torch
+[y 81 m01] #3557   FIRE      fire breaks out in Caelidor
+[y 81 m01] #3560   FIRE OUT  the fire in Caelidor is out: 18% burned, 10 homes lost
+[y 81 m02] #3563   REBUILT   Caelidor rises again from the ashes
+[y 81 m04] #3569   WAR       the Principality of Alunmar declares war on the Principality of Draiamar
+[y 81 m04] #3570   RAID      a caravan of Halorwyn is plundered by the Principality of Draiamar
+[y 81 m04] #3577   FAMINE    hunger in Elenven
+[y 81 m05] #3578   PEACE     the Principality of Draiamar and the Principality of Alunmar make peace
+[y 81 m06] #3582   FAMINE    hunger in Dunenford
+[y 81 m09] #3602   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 81 m12] #3611   WAR       the Principality of Draiamar declares war on the Free League of Haliaric
+[y 82 m01] #3617   RAID      a caravan of Bramorven is plundered by the Free League of Haliaric
+[y 82 m02] #3619   CAPTURE   the Free League of Haliaric takes Caelidor (pop 170) from the Principality of Draiamar
+[y 82 m02] #3620   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (57 fall)
+[y 82 m02] #3621   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (35 fall)
+[y 82 m02] #3629   REBUILT   Halidor rises again from the ashes
+[y 82 m03] #3631   PEACE     the Free League of Haliaric and the Principality of Draiamar make peace
+[y 83 m01] #3653   WAR       the Principality of Alunmar declares war on the Empire of Yrumere
+[y 83 m02] #3656   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (61 fall)
+[y 83 m02] #3657   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (41 fall)
+[y 83 m02] #3659   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 83 m02] #3660   RAID      a caravan of Galenfell is plundered by the Empire of Yrumere
+[y 83 m02] #3661   RAID      a caravan of Halenric is plundered by the Empire of Yrumere
+[y 83 m02] #3662   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 83 m02] #3663   RAID      a caravan of Alistead is plundered by the Empire of Yrumere
+[y 83 m03] #3665   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (55 fall)
+[y 83 m03] #3666   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (35 fall)
+[y 83 m03] #3668   CAPTURE   the Empire of Yrumere takes Osustead (pop 402) from the Principality of Alunmar
+[y 83 m04] #3670   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (45 fall)
+[y 83 m04] #3671   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (28 fall)
+[y 83 m05] #3677   BATTLE    the Principality of Alunmar defeats the Empire of Yrumere (35 fall)
+[y 83 m05] #3679   RAID      a caravan of Selafell is plundered by the Principality of Alunmar
+[y 83 m05] #3680   RAID      a caravan of Fenarholt is plundered by the Principality of Alunmar
+[y 83 m05] #3681   RAID      a caravan of Osustead is plundered by the Principality of Alunmar
+[y 83 m05] #3682   RAID      a caravan of Itharmar is plundered by the Principality of Alunmar
+[y 83 m05] #3683   RAID      a caravan of Elenven is plundered by the Principality of Alunmar
+[y 83 m06] #3689   WAR       the Free League of Haliaric declares war on the Principality of Alunmar
+[y 83 m06] #3690   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (53 fall)
+[y 83 m06] #3692   RAID      a caravan of Alistead is plundered by the Empire of Yrumere
+[y 83 m07] #3695   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (55 fall)
+[y 83 m07] #3696   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (36 fall)
+[y 83 m08] #3701   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (49 fall)
+[y 83 m08] #3702   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (32 fall)
+[y 83 m08] #3706   CAPTURE   the Free League of Haliaric takes Galenfell (pop 211) from the Principality of Alunmar
+[y 83 m08] #3707   CAPTURE   the Empire of Yrumere takes Alistead (pop 1077) from the Principality of Alunmar
+[y 83 m08] #3708   COURT     the Principality of Alunmar moves its court to Galiamere
+[y 83 m09] #3710   BATTLE    the Empire of Yrumere defeats the Principality of Alunmar (32 fall)
+[y 83 m09] #3713   CAPTURE   the Free League of Haliaric takes Halenric (pop 204) from the Principality of Alunmar
+[y 83 m09] #3715   SACK      the Free League of Haliaric puts Halenric to the torch
+[y 83 m09] #3716   FIRE      fire breaks out in Halenric
+[y 83 m09] #3719   FIRE OUT  the fire in Halenric is out: 18% burned, 12 homes lost
+[y 83 m09] #3722   REBUILT   Halenric rises again from the ashes
+[y 83 m10] #3724   BATTLE    the Free League of Haliaric defeats the Principality of Alunmar (33 fall)
+[y 83 m10] #3729   CAPTURE   the Empire of Yrumere takes Halorwyn (pop 490) from the Principality of Alunmar
+[y 83 m11] #3732   CAPTURE   the Empire of Yrumere takes Queneford (pop 422) from the Principality of Alunmar
+[y 83 m12] #3734   PEACE     the Empire of Yrumere and the Principality of Alunmar make peace
+[y 84 m02] #3743   FAMINE    hunger in Galiamere
+[y 84 m05] #3754   REBUILT   Caelidor rises again from the ashes
+[y 84 m06] #3755   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 84 m07] #3761   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 84 m07] #3762   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 84 m07] #3763   CAPTURE   the Empire of Yrumere takes Dunenford (pop 1060) from the Principality of Draiamar
+[y 84 m07] #3764   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (69 fall)
+[y 84 m07] #3765   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (45 fall)
+[y 84 m07] #3766   FALLEN    Ivo of Bramaric (noble) falls leading the host of the Principality of Draiamar
+[y 84 m07] #3769   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 84 m08] #3773   DROUGHT   the fields of Galenwyn wither
+[y 84 m08] #3774   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (51 fall)
+[y 84 m08] #3775   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (34 fall)
+[y 84 m09] #3784   PEACE     the Principality of Alunmar and the Free League of Haliaric make peace
+[y 84 m09] #3785   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (46 fall)
+[y 84 m09] #3786   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (30 fall)
+[y 84 m10] #3792   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (42 fall)
+[y 84 m10] #3793   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (27 fall)
+[y 84 m10] #3797   FAMINE    hunger in Seleias (after the drought/plague)
+[y 84 m11] #3799   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (39 fall)
+[y 84 m11] #3800   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (24 fall)
+[y 84 m12] #3806   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (64 fall)
+[y 84 m12] #3807   BATTLE    the Empire of Yrumere defeats the Principality of Draiamar (45 fall)
+[y 84 m12] #3809   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 85 m01] #3812   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 85 m07] #3830   FIRE OUT  the fire in Seleias is out: 11% burned, 20 homes lost
+[y 85 m07] #3831   REBUILT   Seleias rises again from the ashes
+[y 85 m11] #3850   REBUILT   Bramorven rises again from the ashes
+[y 85 m12] #3851   WAR       the Free League of Haliaric declares war on the Principality of Alunmar
+[y 86 m01] #3860   WAR       the Free League of Haliaric declares war on the Empire of Yrumere
+[y 86 m01] #3864   RAID      a caravan of Alistead is plundered by the Free League of Haliaric
+[y 86 m01] #3865   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 86 m02] #3870   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 86 m02] #3871   RAID      a caravan of Galenfell is plundered by the Empire of Yrumere
+[y 86 m02] #3872   RAID      a caravan of Caelidor is plundered by the Empire of Yrumere
+[y 86 m02] #3876   CAPTURE   the Free League of Haliaric takes Pellunric (pop 148) from the Empire of Yrumere
+[y 86 m02] #3877   SACK      the Free League of Haliaric puts Pellunric to the torch
+[y 86 m02] #3878   FIRE      fire breaks out in Pellunric
+[y 86 m02] #3881   FIRE OUT  the fire in Pellunric is out: 18% burned, 8 homes lost
+[y 86 m02] #3883   REBUILT   Pellunric rises again from the ashes
+[y 86 m02] #3884   CAPTURE   the Empire of Yrumere takes Halenric (pop 195) from the Free League of Haliaric
+[y 86 m02] #3885   SACK      the Empire of Yrumere puts Halenric to the torch
+[y 86 m02] #3886   FIRE      fire breaks out in Halenric
+[y 86 m02] #3887   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (76 fall)
+[y 86 m02] #3890   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (50 fall)
+[y 86 m02] #3893   FIRE OUT  the fire in Halenric is out: 16% burned, 11 homes lost
+[y 86 m03] #3895   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (72 fall)
+[y 86 m03] #3896   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (46 fall)
+[y 86 m03] #3900   REBUILT   Halenric rises again from the ashes
+[y 86 m03] #3904   CAPTURE   the Empire of Yrumere takes Galenfell (pop 221) from the Free League of Haliaric
+[y 86 m04] #3906   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (57 fall)
+[y 86 m04] #3907   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (36 fall)
+[y 86 m04] #3909   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 86 m04] #3910   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 86 m04] #3911   RAID      a caravan of Galiamere is plundered by the Free League of Haliaric
+[y 86 m04] #3912   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 86 m04] #3914   RAID      a caravan of Alistead is plundered by the Free League of Haliaric
+[y 86 m04] #3915   RAID      a caravan of Osundor is plundered by the Free League of Haliaric
+[y 86 m05] #3925   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (69 fall)
+[y 86 m05] #3926   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (48 fall)
+[y 86 m05] #3928   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 86 m05] #3929   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 86 m05] #3930   RAID      a caravan of Galarbrook is plundered by the Empire of Yrumere
+[y 86 m05] #3931   RAID      a caravan of Galoford is plundered by the Empire of Yrumere
+[y 86 m05] #3932   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 86 m05] #3933   RAID      a caravan of Rosaethas is plundered by the Empire of Yrumere
+[y 86 m05] #3934   RAID      a caravan of Caelidor is plundered by the Empire of Yrumere
+[y 86 m05] #3936   CAPTURE   the Empire of Yrumere takes Pellunric (pop 148) from the Free League of Haliaric
+[y 86 m06] #3938   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (69 fall)
+[y 86 m06] #3939   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (45 fall)
+[y 86 m07] #3948   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (63 fall)
+[y 86 m07] #3949   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (40 fall)
+[y 86 m07] #3951   FAMINE    hunger in Ithilwick
+[y 86 m07] #3952   CAPTURE   the Empire of Yrumere takes Ithilwick (pop 1045) from the Free League of Haliaric
+[y 86 m08] #3954   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (44 fall)
+[y 86 m08] #3956   RAID      a caravan of Elenven is plundered by the Free League of Haliaric
+[y 86 m09] #3960   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (68 fall)
+[y 86 m09] #3961   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (48 fall)
+[y 86 m09] #3963   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 86 m09] #3964   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 86 m09] #3965   RAID      a caravan of Mororric is plundered by the Empire of Yrumere
+[y 86 m09] #3966   RAID      a caravan of Norafell is plundered by the Empire of Yrumere
+[y 86 m09] #3967   CAPTURE   the Empire of Yrumere takes Galoford (pop 158) from the Free League of Haliaric
+[y 86 m10] #3974   RAID      a caravan of Elenven is plundered by the Free League of Haliaric
+[y 86 m10] #3975   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 86 m10] #3976   CAPTURE   the Empire of Yrumere takes Galarbrook (pop 331) from the Free League of Haliaric
+[y 86 m10] #3977   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (58 fall)
+[y 86 m10] #3978   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (38 fall)
+[y 86 m11] #3985   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (51 fall)
+[y 86 m11] #3986   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (32 fall)
+[y 86 m11] #3990   FAMINE    hunger in Osilgard
+[y 86 m12] #3993   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (45 fall)
+[y 86 m12] #3994   RAID      a caravan of Elenven is plundered by the Free League of Haliaric
+[y 86 m12] #3995   RAID      a caravan of Elenven is plundered by the Free League of Haliaric
+[y 86 m12] #4000   FAMINE    hunger in Ithilwick
+[y 87 m01] #4002   CAPTURE   the Free League of Haliaric takes Ithilwick (pop 852) from the Empire of Yrumere
+[y 87 m02] #4007   CAPTURE   the Empire of Yrumere takes Bramilford (pop 179) from the Free League of Haliaric
+[y 87 m04] #4009   PLOT      the Empire of Yrumere uncovers the conspiracy of Ansel of Gwyniford
+[y 87 m04] #4010   EXILE     Ansel of Gwyniford is exiled
+[y 87 m04] #4012   CAPTURE   the Free League of Haliaric takes Pellunric (pop 150) from the Empire of Yrumere
+[y 87 m04] #4025   CAPTURE   the Empire of Yrumere takes Mororric (pop 313) from the Free League of Haliaric
+[y 87 m05] #4027   CAPTURE   the Free League of Haliaric takes Elenven (pop 564) from the Empire of Yrumere
+[y 87 m08] #4037   CAPTURE   the Empire of Yrumere takes Norebrook (pop 87) from the Free League of Haliaric
+[y 87 m08] #4038   RAID      a caravan of Gwynilmere is plundered by the Empire of Yrumere
+[y 87 m08] #4039   CAPTURE   the Free League of Haliaric takes Galenfell (pop 223) from the Empire of Yrumere
+[y 87 m08] #4040   SACK      the Free League of Haliaric puts Galenfell to the torch
+[y 87 m08] #4041   FIRE      fire breaks out in Galenfell
+[y 87 m08] #4044   FIRE OUT  the fire in Galenfell is out: 19% burned, 13 homes lost
+[y 87 m09] #4049   FAMINE    hunger in Osilgard
+[y 87 m09] #4050   REBUILT   Galenfell rises again from the ashes
+[y 87 m11] #4054   CAPTURE   the Empire of Yrumere takes Osilgard (pop 724) from the Free League of Haliaric
+[y 87 m11] #4056   FAMINE    hunger in Eviven
+[y 87 m11] #4057   MARRIAGE  Leofric of Norenfell weds Corwin of Dunaemund at Halidor
+[y 87 m11] #4058   PACT      the Principality of Draiamar and the Principality of Alunmar are bound by marriage
+[y 87 m12] #4061   CAPTURE   the Free League of Haliaric takes Selafell (pop 279) from the Empire of Yrumere
+[y 88 m01] #4064   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 88 m01] #4065   REBUILT   Ithilwick rises again from the ashes
+[y 88 m02] #4072   FAMINE    hunger in Osustead
+[y 88 m02] #4073   MUTINY    Bertha of Elomar rises against the Empire of Yrumere: 11 settlements break away as the Duchy of Pellenmund
+[y 88 m02] #4074   RECOGNISE the Empire of Yrumere accepts the independence of the Duchy of Pellenmund
+[y 88 m03] #4082   REBUILT   Alistead rises again from the ashes
+[y 88 m04] #4083   CAPTURE   the Free League of Haliaric takes Osundor (pop 255) from the Principality of Alunmar
+[y 88 m06] #4088   DROUGHT   the fields of Varaemere wither
+[y 88 m08] #4093   FAMINE    hunger in Bramorven (after the drought/plague)
+[y 88 m08] #4097   CAPTURE   the Free League of Haliaric takes Osunholt (pop 265) from the Principality of Alunmar
+[y 88 m09] #4101   DROUGHT   the fields of Eluias wither
+[y 88 m11] #4108   WAR       the Empire of Yrumere declares war on the Principality of Alunmar
+[y 88 m12] #4114   CAPTURE   the Empire of Yrumere takes Galiamere (pop 744) from the Principality of Alunmar
+[y 88 m12] #4115   FALL      the Principality of Alunmar is no more (taken by the Empire of Yrumere)
+[y 89 m01] #4121   REBUILT   Bramilford rises again from the ashes
+[y 89 m04] #4132   REBUILT   Galoford rises again from the ashes
+[y 90 m01] #4163   MUTINY    Wynn of Ashaedor rises against the Empire of Yrumere: 5 settlements break away as the Duchy of Fenuwick
+[y 90 m01] #4164   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 90 m02] #4173   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (55 fall)
+[y 90 m02] #4174   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (35 fall)
+[y 90 m02] #4176   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 90 m02] #4177   REBUILT   Osilgard rises again from the ashes
+[y 90 m02] #4178   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 90 m02] #4179   RAID      a caravan of Halorwyn is plundered by the Empire of Yrumere
+[y 90 m02] #4180   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 90 m03] #4183   WAR       the Duchy of Pellenmund declares war on the Empire of Yrumere
+[y 90 m03] #4185   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (50 fall)
+[y 90 m03] #4186   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (31 fall)
+[y 90 m03] #4191   RAID      a caravan of Galoford is plundered by the Empire of Yrumere
+[y 90 m03] #4192   RAID      a caravan of Galarbrook is plundered by the Empire of Yrumere
+[y 90 m04] #4195   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (39 fall)
+[y 90 m04] #4197   BATTLE    the Duchy of Fenuwick defeats the Empire of Yrumere (36 fall)
+[y 90 m04] #4201   RAID      a caravan of Eviven is plundered by the Duchy of Fenuwick
+[y 90 m04] #4202   RAID      a caravan of Evemund is plundered by the Duchy of Fenuwick
+[y 90 m04] #4203   RAID      a caravan of Eviven is plundered by the Duchy of Fenuwick
+[y 90 m04] #4204   RAID      a caravan of Coraeric is plundered by the Duchy of Fenuwick
+[y 90 m05] #4210   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (49 fall)
+[y 90 m05] #4211   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (45 fall)
+[y 90 m05] #4213   CAPTURE   the Duchy of Fenuwick takes Coraeric (pop 163) from the Empire of Yrumere
+[y 90 m05] #4214   SACK      the Duchy of Fenuwick puts Coraeric to the torch
+[y 90 m05] #4215   FIRE      fire breaks out in Coraeric
+[y 90 m05] #4218   RAID      a caravan of Queneford is plundered by the Empire of Yrumere
+[y 90 m05] #4219   RAID      a caravan of Galoford is plundered by the Empire of Yrumere
+[y 90 m05] #4220   REBUILT   Itharmar rises again from the ashes
+[y 90 m05] #4221   FIRE OUT  the fire in Coraeric is out: 22% burned, 11 homes lost
+[y 90 m05] #4222   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 90 m05] #4223   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 90 m05] #4226   REBUILT   Coraeric rises again from the ashes
+[y 90 m06] #4228   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (43 fall)
+[y 90 m06] #4232   FIRE OUT  the fire in Evemund is out: 8% burned, 8 homes lost
+[y 90 m06] #4233   REBUILT   Evemund rises again from the ashes
+[y 90 m07] #4235   BATTLE    the Duchy of Pellenmund defeats the Empire of Yrumere (44 fall)
+[y 90 m07] #4236   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (22 fall)
+[y 90 m08] #4247   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (43 fall)
+[y 90 m08] #4249   RAID      a caravan of Halorwyn is plundered by the Empire of Yrumere
+[y 90 m08] #4250   RAID      a caravan of Halorwyn is plundered by the Empire of Yrumere
+[y 90 m08] #4251   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 90 m08] #4252   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 90 m08] #4253   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 90 m08] #4254   CAPTURE   the Empire of Yrumere takes Osustead (pop 795) from the Duchy of Pellenmund
+[y 90 m08] #4255   COURT     the Duchy of Pellenmund moves its court to Osilgard
+[y 90 m09] #4259   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (36 fall)
+[y 90 m09] #4261   CAPTURE   the Duchy of Fenuwick takes Rosunven (pop 305) from the Empire of Yrumere
+[y 90 m10] #4263   BATTLE    the Duchy of Pellenmund defeats the Empire of Yrumere (42 fall)
+[y 90 m10] #4264   BATTLE    the Duchy of Fenuwick defeats the Empire of Yrumere (30 fall)
+[y 90 m11] #4271   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (39 fall)
+[y 90 m11] #4273   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (46 fall)
+[y 90 m11] #4275   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 90 m11] #4276   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 90 m11] #4277   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 90 m11] #4278   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 90 m11] #4279   RAID      a caravan of Rosunven is plundered by the Empire of Yrumere
+[y 90 m11] #4280   RAID      a caravan of Galoford is plundered by the Empire of Yrumere
+[y 90 m11] #4281   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 90 m11] #4282   RAID      a caravan of Coraeric is plundered by the Empire of Yrumere
+[y 90 m12] #4285   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (54 fall)
+[y 90 m12] #4286   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (35 fall)
+[y 90 m12] #4288   BATTLE    the Empire of Yrumere defeats the Duchy of Pellenmund (33 fall)
+[y 90 m12] #4294   CAPTURE   the Empire of Yrumere takes Alistead (pop 1065) from the Duchy of Fenuwick
+[y 91 m01] #4302   WAR       the Free League of Haliaric declares war on the Duchy of Pellenmund
+[y 91 m01] #4304   BATTLE    the Duchy of Fenuwick defeats the Empire of Yrumere (33 fall)
+[y 91 m01] #4307   RAID      a caravan of Norafell is plundered by the Duchy of Pellenmund
+[y 91 m01] #4308   RAID      a caravan of Fenarholt is plundered by the Duchy of Fenuwick
+[y 91 m01] #4309   RAID      a caravan of Elenven is plundered by the Duchy of Pellenmund
+[y 91 m01] #4310   RAID      a caravan of Eviven is plundered by the Duchy of Fenuwick
+[y 91 m01] #4311   RAID      a caravan of Osustead is plundered by the Duchy of Fenuwick
+[y 91 m01] #4312   RAID      a caravan of Galenfell is plundered by the Duchy of Pellenmund
+[y 91 m02] #4319   BATTLE    the Free League of Haliaric defeats the Duchy of Pellenmund (37 fall)
+[y 91 m02] #4321   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (49 fall)
+[y 91 m02] #4323   RAID      a caravan of Osilgard is plundered by the Free League of Haliaric
+[y 91 m02] #4324   RAID      a caravan of Ashuven is plundered by the Empire of Yrumere
+[y 91 m02] #4325   RAID      a caravan of Bramilford is plundered by the Empire of Yrumere
+[y 91 m02] #4326   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 91 m02] #4331   CAPTURE   the Empire of Yrumere takes Coraeric (pop 167) from the Duchy of Fenuwick
+[y 91 m03] #4334   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (47 fall)
+[y 91 m03] #4336   BATTLE    the Free League of Haliaric defeats the Duchy of Pellenmund (35 fall)
+[y 91 m04] #4339   PEACE     the Duchy of Fenuwick and the Empire of Yrumere make peace
+[y 91 m04] #4341   BATTLE    the Free League of Haliaric defeats the Duchy of Pellenmund (33 fall)
+[y 91 m04] #4345   FAMINE    hunger in Osilgard
+[y 91 m05] #4347   BATTLE    the Free League of Haliaric defeats the Duchy of Pellenmund (31 fall)
+[y 91 m05] #4354   CAPTURE   the Free League of Haliaric takes Osilgard (pop 717) from the Duchy of Pellenmund
+[y 91 m05] #4356   COURT     the Duchy of Pellenmund moves its court to Galarbrook
+[y 91 m05] #4357   SACK      the Free League of Haliaric puts Osilgard to the torch
+[y 91 m05] #4358   FIRE      fire breaks out in Osilgard
+[y 91 m05] #4361   FIRE OUT  the fire in Osilgard is out: 16% burned, 37 homes lost
+[y 91 m05] #4362   CAPTURE   the Empire of Yrumere takes Ashuven (pop 213) from the Duchy of Pellenmund
+[y 91 m05] #4365   REBUILT   Osilgard rises again from the ashes
+[y 91 m06] #4369   CAPTURE   the Empire of Yrumere takes Galemar (pop 13) from the Duchy of Pellenmund
+[y 91 m07] #4371   PEACE     the Empire of Yrumere and the Duchy of Pellenmund make peace
+[y 91 m08] #4374   CAPTURE   the Free League of Haliaric takes Galoford (pop 155) from the Duchy of Pellenmund
+[y 91 m12] #4391   CAPTURE   the Free League of Haliaric takes Galarbrook (pop 435) from the Duchy of Pellenmund
+[y 91 m12] #4392   COURT     the Duchy of Pellenmund moves its court to Wiliven
+[y 92 m01] #4395   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 92 m02] #4406   WAR       the Free League of Haliaric declares war on the Principality of Draiamar
+[y 92 m02] #4409   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (53 fall)
+[y 92 m03] #4418   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 92 m03] #4419   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (36 fall)
+[y 92 m03] #4421   RAID      a caravan of Eviven is plundered by the Duchy of Fenuwick
+[y 92 m03] #4422   RAID      a caravan of Alistead is plundered by the Duchy of Fenuwick
+[y 92 m03] #4423   RAID      a caravan of Fenarholt is plundered by the Duchy of Fenuwick
+[y 92 m03] #4424   RAID      a caravan of Fenarholt is plundered by the Duchy of Fenuwick
+[y 92 m03] #4425   RAID      a caravan of Alistead is plundered by the Duchy of Fenuwick
+[y 92 m03] #4426   RAID      a caravan of Osunholt is plundered by the Principality of Draiamar
+[y 92 m03] #4427   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 92 m03] #4428   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 92 m03] #4433   CAPTURE   the Empire of Yrumere takes Halorwyn (pop 488) from the Duchy of Fenuwick
+[y 92 m03] #4434   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (45 fall)
+[y 92 m04] #4436   PEACE     the Duchy of Fenuwick and the Empire of Yrumere make peace
+[y 92 m04] #4437   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 92 m04] #4439   RAID      a caravan of Halenric is plundered by the Free League of Haliaric
+[y 92 m04] #4440   CAPTURE   the Free League of Haliaric takes Halenric (pop 258) from the Duchy of Pellenmund
+[y 92 m04] #4445   CAPTURE   the Free League of Haliaric takes Wiliven (pop 427) from the Duchy of Pellenmund
+[y 92 m04] #4446   COURT     the Duchy of Pellenmund moves its court to Mororric
+[y 92 m04] #4449   CAPTURE   the Principality of Draiamar takes Osunholt (pop 270) from the Free League of Haliaric
+[y 92 m05] #4450   CAPTURE   the Principality of Draiamar takes Bramathas (pop 170) from the Free League of Haliaric
+[y 92 m05] #4451   SACK      the Principality of Draiamar puts Bramathas to the torch
+[y 92 m05] #4452   FIRE      fire breaks out in Bramathas
+[y 92 m05] #4455   FIRE OUT  the fire in Bramathas is out: 19% burned, 11 homes lost
+[y 92 m05] #4458   REBUILT   Bramathas rises again from the ashes
+[y 92 m06] #4459   PEACE     the Free League of Haliaric and the Duchy of Pellenmund make peace
+[y 92 m06] #4460   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (42 fall)
+[y 92 m06] #4462   RAID      a caravan of Seleias is plundered by the Free League of Haliaric
+[y 92 m06] #4463   RAID      a caravan of Galilias is plundered by the Free League of Haliaric
+[y 92 m07] #4467   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (51 fall)
+[y 92 m07] #4468   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (32 fall)
+[y 92 m07] #4470   CAPTURE   the Free League of Haliaric takes Bramathas (pop 170) from the Principality of Draiamar
+[y 92 m08] #4474   BATTLE    the Principality of Draiamar defeats the Free League of Haliaric (36 fall)
+[y 92 m08] #4476   RAID      a caravan of Rosaethas is plundered by the Principality of Draiamar
+[y 92 m08] #4477   RAID      a caravan of Galenfell is plundered by the Principality of Draiamar
+[y 92 m08] #4478   RAID      a caravan of Ithilwick is plundered by the Principality of Draiamar
+[y 92 m09] #4484   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (50 fall)
+[y 92 m09] #4485   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (34 fall)
+[y 92 m09] #4487   RAID      a caravan of Bramorven is plundered by the Free League of Haliaric
+[y 92 m10] #4494   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 92 m10] #4497   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (51 fall)
+[y 92 m10] #4498   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (32 fall)
+[y 92 m11] #4505   BATTLE    the Principality of Draiamar defeats the Free League of Haliaric (42 fall)
+[y 92 m11] #4509   RAID      a caravan of Bramathas is plundered by the Principality of Draiamar
+[y 92 m11] #4510   RAID      a caravan of Selafell is plundered by the Principality of Draiamar
+[y 92 m11] #4511   RAID      a caravan of Osundor is plundered by the Principality of Draiamar
+[y 92 m11] #4512   RAID      a caravan of Elenven is plundered by the Principality of Draiamar
+[y 92 m11] #4514   CAPTURE   the Empire of Yrumere takes Osundor (pop 175) from the Free League of Haliaric
+[y 92 m11] #4515   CAPTURE   the Principality of Draiamar takes Bramathas (pop 169) from the Free League of Haliaric
+[y 92 m11] #4516   SACK      the Principality of Draiamar puts Bramathas to the torch
+[y 92 m11] #4517   FIRE      fire breaks out in Bramathas
+[y 92 m11] #4520   FIRE OUT  the fire in Bramathas is out: 17% burned, 10 homes lost
+[y 92 m12] #4524   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (46 fall)
+[y 92 m12] #4526   RAID      a caravan of Itharmar is plundered by the Free League of Haliaric
+[y 92 m12] #4527   RAID      a caravan of Halidor is plundered by the Free League of Haliaric
+[y 92 m12] #4531   RAID      a caravan of Bramorven is plundered by the Free League of Haliaric
+[y 92 m12] #4532   RAID      a caravan of Halidor is plundered by the Free League of Haliaric
+[y 92 m12] #4533   CAPTURE   the Empire of Yrumere takes Selafell (pop 281) from the Free League of Haliaric
+[y 93 m01] #4535   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (54 fall)
+[y 93 m01] #4536   BATTLE    the Free League of Haliaric defeats the Principality of Draiamar (35 fall)
+[y 93 m01] #4538   CAPTURE   the Free League of Haliaric takes Bramathas (pop 111) from the Principality of Draiamar
+[y 93 m01] #4539   SACK      the Free League of Haliaric puts Bramathas to the torch
+[y 93 m01] #4540   FIRE      fire breaks out in Bramathas
+[y 93 m01] #4545   FIRE OUT  the fire in Bramathas is out: 28% burned, 11 homes lost
+[y 93 m01] #4547   CAPTURE   the Empire of Yrumere takes Galenfell (pop 118) from the Free League of Haliaric
+[y 93 m02] #4549   BATTLE    the Principality of Draiamar defeats the Free League of Haliaric (42 fall)
+[y 93 m03] #4556   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (70 fall)
+[y 93 m03] #4557   BATTLE    the Free League of Haliaric defeats the Empire of Yrumere (43 fall)
+[y 93 m03] #4559   RAID      a caravan of Selafell is plundered by the Free League of Haliaric
+[y 93 m03] #4560   RAID      a caravan of Halorwyn is plundered by the Free League of Haliaric
+[y 93 m03] #4561   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 93 m03] #4564   CAPTURE   the Principality of Draiamar takes Bramathas (pop 111) from the Free League of Haliaric
+[y 93 m04] #4567   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (62 fall)
+[y 93 m04] #4568   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (42 fall)
+[y 93 m04] #4570   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 93 m04] #4573   REBUILT   Bramathas rises again from the ashes
+[y 93 m05] #4575   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (68 fall)
+[y 93 m05] #4576   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (43 fall)
+[y 93 m05] #4579   CAPTURE   the Empire of Yrumere takes Halenric (pop 257) from the Free League of Haliaric
+[y 93 m05] #4580   SACK      the Empire of Yrumere puts Halenric to the torch
+[y 93 m05] #4581   FIRE      fire breaks out in Halenric
+[y 93 m05] #4584   FIRE OUT  the fire in Halenric is out: 18% burned, 16 homes lost
+[y 93 m05] #4585   CAPTURE   the Principality of Draiamar takes Rosaethas (pop 509) from the Free League of Haliaric
+[y 93 m06] #4586   PEACE     the Free League of Haliaric and the Principality of Draiamar make peace
+[y 93 m06] #4588   RAID      a caravan of Alistead is plundered by the Free League of Haliaric
+[y 93 m06] #4589   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 93 m06] #4590   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 93 m06] #4591   RAID      a caravan of Evemund is plundered by the Free League of Haliaric
+[y 93 m06] #4592   RAID      a caravan of Osundor is plundered by the Free League of Haliaric
+[y 93 m06] #4593   RAID      a caravan of Selafell is plundered by the Free League of Haliaric
+[y 93 m06] #4594   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 93 m06] #4595   REBUILT   Halenric rises again from the ashes
+[y 93 m06] #4596   CAPTURE   the Free League of Haliaric takes Galenfell (pop 118) from the Empire of Yrumere
+[y 93 m07] #4601   CAPTURE   the Empire of Yrumere takes Wiliven (pop 430) from the Free League of Haliaric
+[y 93 m08] #4605   CAPTURE   the Free League of Haliaric takes Selafell (pop 230) from the Empire of Yrumere
+[y 93 m08] #4606   REBUILT   Galenfell rises again from the ashes
+[y 93 m09] #4607   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 93 m11] #4622   DEATH     Bertha of Elomar (ruler) dies aged 67 at Mororric
+[y 93 m11] #4623   CROWN     Odo of Caelunven succeeds Bertha of Elomar in the Duchy of Pellenmund (elected)
+[y 94 m02] #4628   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 94 m03] #4633   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (52 fall)
+[y 94 m03] #4635   RAID      a caravan of Dunenford is plundered by the Empire of Yrumere
+[y 94 m03] #4642   CAPTURE   the Empire of Yrumere takes Queneford (pop 385) from the Duchy of Fenuwick
+[y 94 m04] #4644   RAID      a caravan of Queneford is plundered by the Duchy of Fenuwick
+[y 94 m04] #4648   RAID      a caravan of Evemund is plundered by the Duchy of Fenuwick
+[y 94 m04] #4649   RAID      a caravan of Eviven is plundered by the Duchy of Fenuwick
+[y 94 m05] #4650   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 94 m05] #4655   CAPTURE   the Duchy of Fenuwick takes Coraeric (pop 165) from the Empire of Yrumere
+[y 94 m05] #4656   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (40 fall)
+[y 94 m06] #4659   PEACE     the Principality of Draiamar and the Empire of Yrumere make peace
+[y 94 m06] #4660   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (41 fall)
+[y 94 m07] #4668   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (39 fall)
+[y 94 m07] #4670   MARRIAGE  Odo of Caelunven weds Sigurd of Beloven at Mororric
+[y 94 m07] #4671   PACT      the Duchy of Pellenmund and the Empire of Yrumere are bound by marriage
+[y 94 m07] #4674   FAMINE    hunger in Galiamere
+[y 94 m08] #4675   WAR       the Duchy of Fenuwick declares war on the Duchy of Pellenmund
+[y 94 m08] #4677   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (36 fall)
+[y 94 m09] #4685   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (34 fall)
+[y 94 m10] #4694   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (33 fall)
+[y 94 m11] #4696   PEACE     the Empire of Yrumere and the Duchy of Fenuwick make peace
+[y 94 m11] #4698   RAID      a caravan of Bramilford is plundered by the Duchy of Fenuwick
+[y 94 m11] #4699   RAID      a caravan of Mororric is plundered by the Duchy of Fenuwick
+[y 95 m01] #4704   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 95 m01] #4706   CAPTURE   the Duchy of Fenuwick takes Bramilford (pop 161) from the Duchy of Pellenmund
+[y 95 m02] #4709   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 95 m02] #4710   RAID      a caravan of Halidor is plundered by the Empire of Yrumere
+[y 95 m02] #4714   RAID      a caravan of Bramorven is plundered by the Empire of Yrumere
+[y 95 m02] #4715   RAID      a caravan of Itharmar is plundered by the Principality of Draiamar
+[y 95 m02] #4716   RAID      a caravan of Evemund is plundered by the Principality of Draiamar
+[y 95 m02] #4717   CAPTURE   the Duchy of Fenuwick takes Mororric (pop 331) from the Duchy of Pellenmund
+[y 95 m02] #4718   COURT     the Duchy of Pellenmund moves its court to Norebrook
+[y 95 m02] #4720   CAPTURE   the Empire of Yrumere takes Bramathas (pop 113) from the Principality of Draiamar
+[y 95 m03] #4721   CAPTURE   the Empire of Yrumere takes Bramorven (pop 1127) from the Principality of Draiamar
+[y 95 m03] #4722   CAPTURE   the Principality of Draiamar takes Galemar (pop 14) from the Empire of Yrumere
+[y 95 m04] #4725   MUTINY    Fulk of Kelarwick rises against the Free League of Haliaric: 4 settlements break away as the Duchy of Selaefell
+[y 95 m04] #4726   WAR       the Free League of Haliaric declares war on the Duchy of Selaefell
+[y 95 m04] #4729   CAPTURE   the Empire of Yrumere takes Galilias (pop 469) from the Principality of Draiamar
+[y 95 m04] #4730   FAMINE    hunger in Fenarholt
+[y 95 m05] #4735   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 95 m05] #4737   WAR       the Duchy of Fenuwick declares war on the Empire of Yrumere
+[y 95 m05] #4740   RAID      a caravan of Osilgard is plundered by the Free League of Haliaric
+[y 95 m05] #4741   RAID      a caravan of Wiliven is plundered by the Duchy of Fenuwick
+[y 95 m05] #4742   RAID      a caravan of Wiliven is plundered by the Duchy of Fenuwick
+[y 95 m05] #4743   RAID      a caravan of Galoford is plundered by the Free League of Haliaric
+[y 95 m05] #4744   CAPTURE   the Duchy of Fenuwick takes Norebrook (pop 72) from the Duchy of Pellenmund
+[y 95 m05] #4745   FALL      the Duchy of Pellenmund is no more (taken by the Duchy of Fenuwick)
+[y 95 m05] #4746   SACK      the Duchy of Fenuwick puts Norebrook to the torch
+[y 95 m05] #4747   FIRE      fire breaks out in Norebrook
+[y 95 m05] #4750   FIRE OUT  the fire in Norebrook is out: 17% burned, 4 homes lost
+[y 95 m05] #4753   REBUILT   Norebrook rises again from the ashes
+[y 95 m06] #4760   CAPTURE   the Free League of Haliaric takes Norafell (pop 201) from the Duchy of Selaefell
+[y 95 m07] #4761   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 95 m07] #4768   CAPTURE   the Empire of Yrumere takes Halidor (pop 1522) from the Principality of Draiamar
+[y 95 m07] #4769   COURT     the Principality of Draiamar moves its court to Seleias
+[y 95 m09] #4775   PEACE     the Empire of Yrumere and the Principality of Draiamar make peace
+[y 95 m09] #4776   RAID      a caravan of Coraeric is plundered by the Empire of Yrumere
+[y 95 m09] #4779   FAMINE    hunger in Osilgard
+[y 95 m09] #4780   CAPTURE   the Duchy of Fenuwick takes Wiliven (pop 443) from the Empire of Yrumere
+[y 95 m10] #4783   CAPTURE   the Empire of Yrumere takes Rosunven (pop 314) from the Duchy of Fenuwick
+[y 95 m10] #4786   CAPTURE   the Free League of Haliaric takes Osilgard (pop 734) from the Duchy of Selaefell
+[y 95 m10] #4788   COURT     the Duchy of Selaefell moves its court to Galarbrook
+[y 95 m10] #4789   SACK      the Free League of Haliaric puts Osilgard to the torch
+[y 95 m10] #4790   FIRE      fire breaks out in Osilgard
+[y 95 m10] #4793   FIRE OUT  the fire in Osilgard is out: 16% burned, 38 homes lost
+[y 95 m11] #4798   REBUILT   Osilgard rises again from the ashes
+[y 95 m11] #4799   CAPTURE   the Empire of Yrumere takes Coraeric (pop 160) from the Duchy of Fenuwick
+[y 95 m12] #4800   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 95 m12] #4804   FIRE OUT  the fire in Seleias is out: 19% burned, 33 homes lost
+[y 95 m12] #4808   CAPTURE   the Free League of Haliaric takes Galoford (pop 153) from the Duchy of Selaefell
+[y 96 m01] #4809   FAMINE    hunger in Dunenford
+[y 96 m02] #4810   PEACE     the Free League of Haliaric and the Duchy of Selaefell make peace
+[y 96 m02] #4812   FAMINE    hunger in Osundor
+[y 96 m02] #4815   CAPTURE   the Duchy of Fenuwick takes Halorwyn (pop 481) from the Empire of Yrumere
+[y 96 m02] #4816   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (29 fall)
+[y 96 m03] #4818   PEACE     the Duchy of Fenuwick and the Empire of Yrumere make peace
+[y 96 m03] #4819   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (36 fall)
+[y 96 m03] #4823   RAID      a caravan of Ithilwick is plundered by the Empire of Yrumere
+[y 96 m03] #4824   RAID      a caravan of Caelidor is plundered by the Empire of Yrumere
+[y 96 m03] #4826   REBUILT   Queneford rises again from the ashes
+[y 96 m04] #4832   RAID      a caravan of Halidor is plundered by the Free League of Haliaric
+[y 96 m04] #4833   RAID      a caravan of Itharmar is plundered by the Free League of Haliaric
+[y 96 m05] #4837   CAPTURE   the Empire of Yrumere takes Selafell (pop 241) from the Free League of Haliaric
+[y 96 m05] #4840   CAPTURE   the Free League of Haliaric takes Bramathas (pop 117) from the Empire of Yrumere
+[y 96 m05] #4841   REBUILT   Bramathas rises again from the ashes
+[y 96 m07] #4847   PEACE     the Free League of Haliaric and the Empire of Yrumere make peace
+[y 96 m09] #4856   WAR       the Empire of Yrumere declares war on the Principality of Draiamar
+[y 96 m10] #4862   FIRE OUT  the fire in Eviven is out: 2% burned, 26 homes lost
+[y 96 m10] #4863   REBUILT   Eviven rises again from the ashes
+[y 96 m10] #4864   CAPTURE   the Empire of Yrumere takes Galemar (pop 14) from the Principality of Draiamar
+[y 96 m11] #4871   CAPTURE   the Empire of Yrumere takes Osunholt (pop 270) from the Principality of Draiamar
+[y 96 m11] #4872   SACK      the Empire of Yrumere puts Osunholt to the torch
+[y 96 m11] #4873   FIRE      fire breaks out in Osunholt
+[y 96 m11] #4876   FIRE OUT  the fire in Osunholt is out: 17% burned, 16 homes lost
+[y 96 m11] #4877   CAPTURE   the Empire of Yrumere takes Seleias (pop 589) from the Principality of Draiamar
+[y 96 m11] #4878   COURT     the Principality of Draiamar moves its court to Rosaethas
+[y 96 m12] #4879   REBUILT   Osunholt rises again from the ashes
+[y 96 m12] #4880   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 96 m12] #4883   CAPTURE   the Empire of Yrumere takes Rosaethas (pop 522) from the Principality of Draiamar
+[y 96 m12] #4884   FALL      the Principality of Draiamar is no more (taken by the Empire of Yrumere)
+[y 96 m12] #4885   RAID      a caravan of Wiliven is plundered by the Empire of Yrumere
+[y 96 m12] #4886   RAID      a caravan of Galiamere is plundered by the Empire of Yrumere
+[y 97 m01] #4888   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (55 fall)
+[y 97 m01] #4889   BATTLE    the Empire of Yrumere defeats the Duchy of Fenuwick (36 fall)
+[y 97 m01] #4893   CAPTURE   the Empire of Yrumere takes Halorwyn (pop 394) from the Duchy of Fenuwick
+[y 97 m02] #4894   PEACE     the Empire of Yrumere and the Duchy of Fenuwick make peace
+[y 97 m03] #4899   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 97 m04] #4913   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 97 m05] #4918   WAR       the Empire of Yrumere declares war on the Free League of Haliaric
+[y 97 m05] #4919   WAR       the Free League of Haliaric declares war on the Duchy of Selaefell
+[y 97 m05] #4928   MUTINY    Katla of Keloven rises against the Empire of Yrumere: 9 settlements break away as the Principality of Galofell
+[y 97 m05] #4929   WAR       the Empire of Yrumere declares war on the Principality of Galofell
+[y 97 m06] #4933   PEACE     the Empire of Yrumere and the Principality of Galofell make peace
+[y 97 m06] #4936   RAID      a caravan of Galoford is plundered by the Empire of Yrumere
+[y 97 m06] #4937   RAID      a caravan of Elenven is plundered by the Empire of Yrumere
+[y 97 m06] #4938   RAID      a caravan of Eviven is plundered by the Free League of Haliaric
+[y 97 m06] #4939   RAID      a caravan of Pellunric is plundered by the Empire of Yrumere
+[y 97 m06] #4942   RAID      a caravan of Osilgard is plundered by the Empire of Yrumere
+[y 97 m06] #4943   RAID      a caravan of Galarbrook is plundered by the Free League of Haliaric
+[y 97 m06] #4944   RAID      a caravan of Bramathas is plundered by the Empire of Yrumere
+[y 97 m06] #4945   RAID      a caravan of Alistead is plundered by the Free League of Haliaric
+[y 97 m06] #4946   RAID      a caravan of Osustead is plundered by the Free League of Haliaric
+[y 97 m06] #4947   CAPTURE   the Empire of Yrumere takes Galenfell (pop 207) from the Free League of Haliaric
+[y 97 m06] #4948   CAPTURE   the Empire of Yrumere takes Pellunric (pop 146) from the Free League of Haliaric
+[y 97 m07] #4952   CAPTURE   the Free League of Haliaric takes Galarbrook (pop 369) from the Duchy of Selaefell
+[y 97 m07] #4953   FALL      the Duchy of Selaefell is no more (taken by the Free League of Haliaric)
+[y 97 m07] #4954   RAID      a caravan of Itharmar is plundered by the Free League of Haliaric
+[y 97 m07] #4962   REBUILT   Mororric rises again from the ashes
+[y 97 m08] #4963   CAPTURE   the Free League of Haliaric takes Halenric (pop 330) from the Empire of Yrumere
+[y 97 m09] #4971   CAPTURE   the Free League of Haliaric takes Osustead (pop 470) from the Empire of Yrumere
+[y 97 m10] #4979   FAMINE    hunger in Eviven
+[y 97 m11] #4982   CAPTURE   the Empire of Yrumere takes Elenven (pop 512) from the Free League of Haliaric
+[y 97 m12] #4986   CAPTURE   the Empire of Yrumere takes Caelidor (pop 168) from the Free League of Haliaric
+[y 97 m12] #4987   DEATH     Gisla of Yruwick (ruler) dies aged 89 at Eviven
+[y 97 m12] #4988   CROWN     Delia of Yristead succeeds Gisla of Yruwick in the Empire of Yrumere (elected)
+[y 98 m02] #4989   FAMINE    hunger in Ithilwick
+[y 98 m02] #4992   FAMINE    hunger in Alistead
+[y 98 m02] #4993   CAPTURE   the Empire of Yrumere takes Ithilwick (pop 1049) from the Free League of Haliaric
+[y 98 m03] #4994   WAR       the Duchy of Fenuwick declares war on the Free League of Haliaric
+[y 98 m03] #4995   RAID      a caravan of Dunenford is plundered by the Free League of Haliaric
+[y 98 m03] #4996   RAID      a caravan of Galiamere is plundered by the Free League of Haliaric
+[y 98 m03] #4997   REBUILT   Seleias rises again from the ashes
+[y 98 m04] #4998   WAR       the Empire of Yrumere declares war on the Principality of Galofell
+[y 98 m04] #5000   BATTLE    the Duchy of Fenuwick defeats the Free League of Haliaric (40 fall)
+[y 98 m04] #5003   RAID      a caravan of Selafell is plundered by the Empire of Yrumere
+[y 98 m04] #5006   FAMINE    hunger in Selafell
+[y 98 m05] #5013   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (46 fall)
+[y 98 m05] #5014   BATTLE    the Empire of Yrumere defeats the Free League of Haliaric (31 fall)
+[y 98 m05] #5016   RAID      a caravan of Fenarholt is plundered by the Principality of Galofell
+[y 98 m05] #5021   CAPTURE   the Empire of Yrumere takes Selafell (pop 1016) from the Free League of Haliaric
+[y 98 m05] #5023   COURT     the Free League of Haliaric moves its court to Osilgard
+[y 98 m06] #5024   PEACE     the Empire of Yrumere and the Free League of Haliaric make peace
+[y 98 m06] #5026   RAID      a caravan of Galiamere is plundered by the Free League of Haliaric
+[y 98 m06] #5029   CAPTURE   the Principality of Galofell takes Osunholt (pop 270) from the Empire of Yrumere
+[y 98 m06] #5031   SACK      the Principality of Galofell puts Osunholt to the torch
+[y 98 m06] #5032   FIRE      fire breaks out in Osunholt
+[y 98 m06] #5035   FIRE OUT  the fire in Osunholt is out: 17% burned, 15 homes lost
+[y 98 m07] #5038   PEACE     the Free League of Haliaric and the Duchy of Fenuwick make peace
+[y 98 m07] #5040   REBUILT   Osunholt rises again from the ashes
+[y 98 m08] #5043   CAPTURE   the Principality of Galofell takes Itharmar (pop 410) from the Empire of Yrumere
+[y 98 m08] #5044   CAPTURE   the Empire of Yrumere takes Rosaethas (pop 521) from the Principality of Galofell
+[y 98 m09] #5050   FAMINE    hunger in Fenarholt
+[y 98 m10] #5051   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 98 m10] #5055   FAMINE    hunger in Bramorven
+[y 98 m10] #5056   CAPTURE   the Principality of Galofell takes Fenarholt (pop 1202) from the Empire of Yrumere
+[y 98 m10] #5057   CAPTURE   the Principality of Galofell takes Evemund (pop 295) from the Empire of Yrumere
+[y 98 m11] #5058   PEACE     the Empire of Yrumere and the Duchy of Fenuwick make peace
+[y 99 m01] #5066   CAPTURE   the Principality of Galofell takes Rosunven (pop 323) from the Empire of Yrumere
+[y 99 m01] #5069   CAPTURE   the Empire of Yrumere takes Bramorven (pop 1150) from the Principality of Galofell
+[y 99 m02] #5071   PEACE     the Empire of Yrumere and the Principality of Galofell make peace
+[y 99 m03] #5076   WAR       the Empire of Yrumere declares war on the Duchy of Fenuwick
+[y 99 m04] #5079   PEACE     the Duchy of Fenuwick and the Empire of Yrumere make peace
+[y 99 m06] #5082   WAR       the Free League of Haliaric declares war on the Duchy of Fenuwick
+[y 99 m07] #5089   DROUGHT   the fields of Eluias wither
+[y 99 m07] #5090   CAPTURE   the Duchy of Fenuwick takes Osustead (pop 393) from the Free League of Haliaric
+[y 99 m07] #5091   BATTLE    the Duchy of Fenuwick defeats the Free League of Haliaric (31 fall)
+[y 99 m07] #5095   RAID      a caravan of Osustead is plundered by the Duchy of Fenuwick
+[y 99 m08] #5099   BATTLE    the Duchy of Fenuwick defeats the Free League of Haliaric (26 fall)
+[y 99 m09] #5102   PEACE     the Free League of Haliaric and the Duchy of Fenuwick make peace
+[y 99 m12] #5112   REBUILT   Caelidor rises again from the ashes
+--- summary at year 100 ---
+population 21823, notables 248 (promoted 224), events 5112: wars 62, mutinies 8 (recognised 2), captures 207, battles 164, realms fallen 7, annexations 0, successions 9, plots revealed 1, executions 0, plagues 10, droughts 33, famines 192, fires 138 (great 0, rebuilt 136, sacks 41), marriages 16 (pacts 2), caravans lost 245, fallen commanders 4
+  the Empire of Yrumere                        settlements  13  pop   9958  cohesion 0.44  legitimacy 0.31  admin 8.8/17.6  ruler Delia of Yristead
+  the Free League of Haliaric                  settlements   8  pop   2267  cohesion 0.45  legitimacy 0.38  admin 8.6/7.7  ruler Fulk of Pelluwick
+  the Duchy of Fenuwick                        settlements   7  pop   3611  cohesion 0.79  legitimacy 0.56  admin 8.5/6.6  ruler Wynn of Ashaedor
+  the Principality of Galofell                 settlements  12  pop   5987  cohesion 0.73  legitimacy 0.48  admin 9.0/15.5  ruler Katla of Keloven

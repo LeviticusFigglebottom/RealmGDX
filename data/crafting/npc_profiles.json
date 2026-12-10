@@ -1,0 +1,2380 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "npc_profiles",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "NPC SIDE (owner direction): NPC smiths, cooks and apothecaries never run the per-reaction pipeline. Each settlement holds one small CraftProfile, computed by evaluating the SAME derivation once with representative inputs (local materials, local fuel, the culture's smith tradition, the settlement's typical artisan skill). Items NPCs carry, sell and drop are drawn from the profile, so a region's goods have a characteristic look and feel. Bounded: the profile is a fixed-size struct, recomputed only when an input changes.",
+ "profile_struct": {
+  "fields": {
+   "rev": "u16 (bumps on recompute)",
+   "products": "fixed array of 8 product classes: blade, heavy, polearm, armour_metal, armour_soft, bow, staple_dish, remedy",
+   "per_product": "{craft key (inputs+process), quality fx, stats (the combat columns), look (ItemLook plan seed + ramp/variant/shape ids), quirks[2]}",
+   "cuisine_quality": "fx 0..1 (feeds abstract feasts and tavern food)",
+   "tradition": "culture smith_tradition id"
+  },
+  "size": "~8 x 48 bytes + header; stored in the Settlement side data (request: SIM_CONTRACT 6.4 'craft_profile' field or a side table)",
+  "when_recomputed": [
+   "founding",
+   "the settlement's top resource changes (ore strike injector, mine exhausted)",
+   "a trade route brings or loses a material (caravan stock above threshold for 30 days)",
+   "the best local artisan (skill) dies, leaves or is promoted past a 20-point step",
+   "the culture of the majority changes",
+   "decade compaction (otherwise never)"
+  ],
+  "cost": "one derivation per product class per recompute (~8 x a few hundred fx ops): negligible at World tier; no per-tick work at all",
+  "stream": "crafting.profiles (CRF_Profile, entity = settlement, key = rev): picks between tied material candidates and the representative skill offset, scaled by crafting.regional_spread"
+ },
+ "inputs_rules": {
+  "materials": "top-weighted settlement resource token that maps to a craft material (resource_to_material); else the cheapest import on a road within 3 days; else the biome default (bloom iron by charcoal)",
+  "fuel": "biome default heat source (fen/moor peat, steppe/savanna/tundra dung, volcanic vent, coal where coal is mined, charcoal elsewhere); a city with a guild forge upgrades to its best",
+  "quench_temper_folds": "culture smith_tradition (cuisines.json), overridden by biome customs (coasts brine, the frozen north snow, witchwood blood)",
+  "skill": "the settlement's best artisan skill if a Person row exists, else 30 + 10 x tier (hamlet 30 ... city 70) +- bell(crafting.regional_spread x 5)",
+  "quality_per_item": "an individual NPC's item: profile quality +- wealth tier offset (poor -40, middling 0, rich +30, noble +50, clamp) -> combat loadouts wealth_material is replaced by this when crafting is on",
+  "provenance": "items drawn from a profile carry origin = settlement and maker = the best artisan's id if they are a Person row (else 0 = 'a smith of <settlement>')"
+ },
+ "resource_to_material": {
+  "bog_iron": "ferrous.bog",
+  "ore": "ferrous.deep",
+  "silver": "noble.silver",
+  "copper": "cuprous.copper",
+  "obsidian": "glassy.obsidian",
+  "crystals": "arcane.crystal",
+  "flint": "stone.flint",
+  "salvage": "ferrous.bloom",
+  "ivory": "mon.bone",
+  "funerary": "mon.gravebone"
+ },
+ "economy_link": {
+  "goods": "the tools/weapons good's local quality factor = profile blade quality / 128 (fx); price boards show it ('fen blades: cheap, soft')",
+  "trade": "caravans carry the origin profile: raiding a caravan from the fens yields fen-profile items; a region's look spreads along roads",
+  "demand": "regional quirks create demand: holy_edge blades sell at x1.5 near undead-heavy biomes (necropolis, blighted, warscar)"
+ },
+ "resource_tendencies": {
+  "doc": "Local resources nudge people born in a settlement. Applied at genesis as an additive to the culture's trait means: t = clamp(culture_mean + resource_nudge + bell(...)) (requested SIM_CONTRACT 7.1 change). resource_nudge[axis] = clamp(sum_r w_r / sum_r w_r_total x nudge_r[axis] x crafting.resource_personality, -10, +10) over the settlement's top 3 resource tokens. Deterministic (no stream); the bell term is the existing GEN_Traits draw. Also role_bias multipliers on household livelihoods and skill means for artisans (GEN_Skills). P3 surface: the trait nudge alone is too small to see (+-2..4 under a +-25 bell), so it is flavour; what the player sees is the role mix (role multipliers decide who you meet: a salt town is full of merchants) and resource barks ('Patience is in the peat'). This is the ONLY resource -> person term; GAPS G-44 keeps only the hardship imprint.",
+  "trait_order": [
+   "bold",
+   "kind",
+   "honest",
+   "greedy",
+   "pious",
+   "ambitious",
+   "loyal",
+   "hot"
+  ],
+  "resources": {
+   "ore": {
+    "traits": [
+     3,
+     0,
+     2,
+     0,
+     0,
+     0,
+     2,
+     2
+    ],
+    "roles": {
+     "miner": 2.0,
+     "artisan": 1.3
+    },
+    "skills": {
+     "craft": 10
+    },
+    "why": "mining towns: hard, plain, loyal to the crew"
+   },
+   "bog_iron": {
+    "traits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     -2,
+     2,
+     -3
+    ],
+    "roles": {
+     "artisan": 1.2
+    },
+    "skills": {
+     "craft": 5
+    },
+    "why": "patient, unhurried fen smiths"
+   },
+   "silver": {
+    "traits": [
+     0,
+     0,
+     -2,
+     4,
+     2,
+     3,
+     0,
+     0
+    ],
+    "roles": {
+     "miner": 1.5,
+     "merchant": 1.3
+    },
+    "skills": {
+     "trade": 5
+    },
+    "why": "silver towns covet"
+   },
+   "copper": {
+    "traits": [
+     2,
+     0,
+     0,
+     2,
+     0,
+     2,
+     0,
+     0
+    ],
+    "roles": {
+     "miner": 1.5,
+     "artisan": 1.2
+    },
+    "skills": {
+     "craft": 5
+    }
+   },
+   "obsidian": {
+    "traits": [
+     2,
+     -2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "roles": {
+     "artisan": 1.3
+    },
+    "skills": {
+     "craft": 5
+    }
+   },
+   "crystals": {
+    "traits": [
+     0,
+     0,
+     0,
+     2,
+     0,
+     4,
+     0,
+     0
+    ],
+    "roles": {
+     "miner": 1.4,
+     "scholar": 1.3
+    },
+    "skills": {
+     "lore": 5
+    }
+   },
+   "salt": {
+    "traits": [
+     0,
+     0,
+     0,
+     3,
+     0,
+     2,
+     0,
+     -2
+    ],
+    "roles": {
+     "merchant": 1.4,
+     "laborer": 1.2
+    },
+    "skills": {
+     "trade": 5
+    },
+    "why": "salt is money"
+   },
+   "salts": {
+    "traits": [
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "roles": {
+     "laborer": 1.2
+    }
+   },
+   "fish": {
+    "traits": [
+     2,
+     0,
+     0,
+     0,
+     2,
+     0,
+     0,
+     -3
+    ],
+    "roles": {
+     "fisher": 2.0
+    },
+    "skills": {},
+    "why": "sea-patience and sea-prayers"
+   },
+   "eels": {
+    "traits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     -2,
+     0,
+     -3
+    ],
+    "roles": {
+     "fisher": 1.6
+    }
+   },
+   "peat": {
+    "traits": [
+     0,
+     0,
+     0,
+     -2,
+     0,
+     -3,
+     2,
+     -2
+    ],
+    "roles": {
+     "laborer": 1.3
+    }
+   },
+   "furs": {
+    "traits": [
+     3,
+     -2,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "roles": {
+     "herder": 0.8,
+     "laborer": 1.2
+    },
+    "skills": {
+     "blade": 5
+    },
+    "why": "trappers"
+   },
+   "horses": {
+    "traits": [
+     4,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2,
+     2
+    ],
+    "roles": {
+     "herder": 2.0
+    },
+    "skills": {
+     "riding": 10
+    }
+   },
+   "cattle": {
+    "traits": [
+     2,
+     0,
+     0,
+     2,
+     0,
+     0,
+     3,
+     0
+    ],
+    "roles": {
+     "herder": 2.0
+    }
+   },
+   "wool": {
+    "traits": [
+     0,
+     2,
+     0,
+     -2,
+     2,
+     -2,
+     2,
+     -2
+    ],
+    "roles": {
+     "herder": 1.6,
+     "artisan": 1.2
+    }
+   },
+   "spice": {
+    "traits": [
+     0,
+     0,
+     -2,
+     4,
+     0,
+     3,
+     0,
+     0
+    ],
+    "roles": {
+     "merchant": 1.8
+    },
+    "skills": {
+     "trade": 10
+    }
+   },
+   "spices": {
+    "traits": [
+     0,
+     0,
+     -2,
+     4,
+     0,
+     3,
+     0,
+     0
+    ],
+    "roles": {
+     "merchant": 1.6
+    }
+   },
+   "pearls": {
+    "traits": [
+     2,
+     0,
+     -2,
+     4,
+     0,
+     2,
+     0,
+     0
+    ],
+    "roles": {
+     "fisher": 1.4,
+     "merchant": 1.4
+    }
+   },
+   "wine": {
+    "traits": [
+     0,
+     2,
+     0,
+     -2,
+     0,
+     0,
+     0,
+     3
+    ],
+    "roles": {
+     "farmer": 1.3,
+     "entertainer": 1.3
+    },
+    "why": "generous and quick to temper"
+   },
+   "ale": {
+    "traits": [
+     0,
+     2,
+     0,
+     -2,
+     0,
+     0,
+     0,
+     2
+    ],
+    "roles": {
+     "entertainer": 1.2
+    }
+   },
+   "whisky": {
+    "traits": [
+     2,
+     0,
+     0,
+     -2,
+     0,
+     0,
+     2,
+     3
+    ],
+    "roles": {
+     "artisan": 1.2
+    }
+   },
+   "cider": {
+    "traits": [
+     0,
+     2,
+     0,
+     -2,
+     0,
+     -2,
+     0,
+     2
+    ],
+    "roles": {
+     "farmer": 1.3
+    }
+   },
+   "kumis": {
+    "traits": [
+     2,
+     0,
+     0,
+     -2,
+     0,
+     0,
+     0,
+     2
+    ],
+    "roles": {
+     "herder": 1.2
+    }
+   },
+   "honey": {
+    "traits": [
+     0,
+     3,
+     0,
+     -2,
+     2,
+     -2,
+     0,
+     -2
+    ],
+    "roles": {
+     "farmer": 1.2
+    }
+   },
+   "herbs": {
+    "traits": [
+     0,
+     3,
+     0,
+     0,
+     2,
+     0,
+     0,
+     -2
+    ],
+    "roles": {
+     "healer": 1.8
+    },
+    "skills": {
+     "alchemy": 10
+    }
+   },
+   "reagents": {
+    "traits": [
+     0,
+     0,
+     -3,
+     0,
+     -3,
+     2,
+     0,
+     0
+    ],
+    "roles": {
+     "healer": 1.4,
+     "scholar": 1.2
+    },
+    "skills": {
+     "alchemy": 10
+    },
+    "why": "the witchwood's secrets"
+   },
+   "funerary": {
+    "traits": [
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     2,
+     -3
+    ],
+    "roles": {
+     "gravedigger": 2.0,
+     "priest": 1.5
+    }
+   },
+   "salvage": {
+    "traits": [
+     2,
+     -3,
+     -2,
+     3,
+     -2,
+     0,
+     -2,
+     2
+    ],
+    "roles": {
+     "criminal": 1.5,
+     "laborer": 1.3
+    },
+    "why": "battlefield scavengers"
+   },
+   "contraband": {
+    "traits": [
+     2,
+     0,
+     -4,
+     3,
+     0,
+     2,
+     -2,
+     0
+    ],
+    "roles": {
+     "criminal": 2.0,
+     "merchant": 1.3
+    }
+   },
+   "sulfur": {
+    "traits": [
+     2,
+     0,
+     0,
+     0,
+     -2,
+     0,
+     0,
+     3
+    ],
+    "roles": {
+     "miner": 1.4
+    }
+   },
+   "arcana": {
+    "traits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     4,
+     0,
+     0
+    ],
+    "roles": {
+     "scholar": 2.0
+    },
+    "skills": {
+     "lore": 10
+    }
+   },
+   "ivory": {
+    "traits": [
+     3,
+     -2,
+     0,
+     3,
+     0,
+     0,
+     0,
+     0
+    ],
+    "roles": {
+     "herder": 1.0,
+     "artisan": 1.3
+    }
+   },
+   "lime": {
+    "traits": [
+     0,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0,
+     -2
+    ],
+    "roles": {
+     "laborer": 1.3
+    }
+   },
+   "flint": {
+    "traits": [
+     0,
+     0,
+     2,
+     -2,
+     0,
+     -2,
+     2,
+     0
+    ],
+    "roles": {
+     "artisan": 1.2
+    }
+   },
+   "dates": {
+    "traits": [
+     0,
+     3,
+     0,
+     -2,
+     2,
+     0,
+     0,
+     0
+    ],
+    "roles": {
+     "farmer": 1.5
+    }
+   },
+   "cacao": {
+    "traits": [
+     0,
+     2,
+     0,
+     2,
+     0,
+     0,
+     0,
+     0
+    ],
+    "roles": {
+     "farmer": 1.4,
+     "merchant": 1.2
+    }
+   },
+   "*": {
+    "traits": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "doc": "resources not listed nudge nothing"
+   }
+  }
+ },
+ "biome_fuel": {
+  "doc": "THE single biome -> default forge fuel table (STRUCTURES reads it; it no longer keeps its own). Charcoal unless listed. A culture smith_tradition or a site (vent POI, coal seam, guild forge) can override per settlement.",
+  "default": "hs.charcoal",
+  "table": {
+   "alpine": "hs.coal",
+   "archipelago": "hs.charcoal",
+   "ashlands": "hs.volcanic_vent",
+   "badlands": "hs.coal",
+   "birch_hills": "hs.charcoal",
+   "blighted_land": "hs.charcoal",
+   "blossom_vale": "hs.charcoal",
+   "chalk_downs": "hs.charcoal",
+   "coastal_cliffs": "hs.coal",
+   "crystal_barrens": "hs.solar_lens",
+   "deepwood": "hs.wood_fire",
+   "desert_dunes": "hs.dung",
+   "fen": "hs.peat",
+   "fungal_forest": "hs.wood_fire",
+   "glacier": "hs.dung",
+   "highland_moor": "hs.peat",
+   "jungle": "hs.wood_fire",
+   "karst": "hs.coal",
+   "lakeland": "hs.charcoal",
+   "mangrove": "hs.wood_fire",
+   "mixed_forest": "hs.charcoal",
+   "necropolis_plain": "hs.charcoal",
+   "oasis": "hs.solar_lens",
+   "obsidian_fields": "hs.volcanic_vent",
+   "pine_upland": "hs.charcoal",
+   "redrock_canyon": "hs.charcoal",
+   "river_delta": "hs.charcoal",
+   "salt_marsh": "hs.peat",
+   "savanna": "hs.dung",
+   "skyshard_reach": "hs.charcoal",
+   "steppe": "hs.dung",
+   "taiga": "hs.charcoal",
+   "temperate_meadow": "hs.charcoal",
+   "tundra": "hs.dung",
+   "underdeep": "hs.coal",
+   "warscar": "hs.charcoal",
+   "witchwood": "hs.charcoal"
+  }
+ },
+ "family_signature": {
+  "doc": "Every biome family's smiths leave one guaranteed look mark (a curated palette variant or a pattern) on CraftProfile items, so regions read apart at a glance even when the numbers are close (P3, P4). Look only: no stat effect.",
+  "table": {
+   "temperate": {
+    "pattern": "inlay"
+   },
+   "wetland": {
+    "variant": "blackened"
+   },
+   "highland": {
+    "variant": "bronzed"
+   },
+   "cold": {
+    "variant": "frosted"
+   },
+   "arid": {
+    "variant": "straw"
+   },
+   "hot": {
+    "pattern": "banding"
+   },
+   "volcanic": {
+    "pattern": "veins"
+   },
+   "arcane": {
+    "pattern": "flecks"
+   },
+   "dark": {
+    "variant": "bruise"
+   },
+   "coastal": {
+    "variant": "tarnish"
+   },
+   "tropical": {
+    "variant": "verdigris"
+   },
+   "subterranean": {
+    "variant": "rust_dark"
+   }
+  }
+ },
+ "quality_column": {
+  "doc": "Price boards and barks describe regional quality by RANK against the world's profile median (quintiles: cheap, plain, sound, good, prized), not by the absolute combat band, so a 158 vs 160 difference never flips a word. Item cards keep the absolute band."
+ },
+ "per_biome_profiles": {
+  "alpine": {
+   "culture": "clanfolk",
+   "blade_metal": "noble.silver",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.875
+    ],
+    [
+     "add.silver_dust",
+     0.125
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.coal",
+   "quench": "q.water",
+   "temper": "t.bronze",
+   "folds": 2,
+   "typical_smith_skill": 45,
+   "station": "st.forge",
+   "haft": "wood.pine",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 160,
+    "band": "fine",
+    "dmg_mult": 1.068,
+    "durability_mult": 1.05,
+    "mass_kg": 1.05,
+    "value_mult": 0.97,
+    "quirks": [
+     "holy_edge"
+    ],
+    "sanctity": 0.2,
+    "brittle": 0.178
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "bronzed",
+    "quench_variant": "grey",
+    "guard": "crescent",
+    "pommel": "wheel",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "variant": "bronzed"
+    }
+   }
+  },
+  "archipelago": {
+   "culture": "canopy_kin",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.brine",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.palm",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 158,
+    "band": "common",
+    "dmg_mult": 1.068,
+    "durability_mult": 0.939,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.312
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "grey",
+    "quench_variant": "grey",
+    "guard": "none",
+    "pommel": "ring",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "tarnish"
+    }
+   }
+  },
+  "ashlands": {
+   "culture": "forgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.sulfur",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.volcanic_vent",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 8,
+   "typical_smith_skill": 60,
+   "station": "st.vent_forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 167,
+    "band": "fine",
+    "dmg_mult": 1.075,
+    "durability_mult": 1.055,
+    "mass_kg": 0.93,
+    "value_mult": 0.85,
+    "quirks": [
+     "brimstone_reek"
+    ],
+    "sanctity": 0.0,
+    "brittle": 0.238
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "stone",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "pattern": "veins"
+    }
+   }
+  },
+  "badlands": {
+   "culture": "goblin_warren",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.salt",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.coal",
+   "quench": "q.blood",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.acacia",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 151,
+    "band": "common",
+    "dmg_mult": 1.064,
+    "durability_mult": 1.002,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.215
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "rust_dark",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "skull",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "straw"
+    }
+   }
+  },
+  "birch_hills": {
+   "culture": "fjordfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 6,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.birch",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 163,
+    "band": "fine",
+    "dmg_mult": 1.074,
+    "durability_mult": 1.109,
+    "mass_kg": 0.97,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.172
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "lobed",
+    "pommel": "nut",
+    "blade_profile": "fullered",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "blighted_land": {
+   "culture": "hedgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.blood",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 152,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 1.068,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.17
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "nut",
+    "blade_profile": "needle",
+    "family_signature": {
+     "variant": "bruise"
+    }
+   }
+  },
+  "blossom_vale": {
+   "culture": "hedgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.blood",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.oak",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 160,
+    "band": "fine",
+    "dmg_mult": 1.065,
+    "durability_mult": 1.068,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.17
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "nut",
+    "blade_profile": "needle",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "chalk_downs": {
+   "culture": "hearthfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.lime",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": "stone.flint",
+   "heat_source": "hs.charcoal",
+   "quench": "q.water",
+   "temper": "t.straw",
+   "folds": 2,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 168,
+    "band": "fine",
+    "dmg_mult": 1.074,
+    "durability_mult": 1.041,
+    "mass_kg": 1.05,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.21
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "wheel",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "coastal_cliffs": {
+   "culture": "fjordfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.coal",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 6,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 156,
+    "band": "common",
+    "dmg_mult": 1.071,
+    "durability_mult": 1.109,
+    "mass_kg": 0.97,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.172
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "lobed",
+    "pommel": "nut",
+    "blade_profile": "fullered",
+    "family_signature": {
+     "variant": "tarnish"
+    }
+   }
+  },
+  "crystal_barrens": {
+   "culture": "forgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.crystal_dust",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": "arcane.crystal",
+   "heat_source": "hs.solar_lens",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 8,
+   "typical_smith_skill": 60,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 182,
+    "band": "fine",
+    "dmg_mult": 1.082,
+    "durability_mult": 1.087,
+    "mass_kg": 0.93,
+    "value_mult": 0.869,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.199
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "stone",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "pattern": "flecks"
+    }
+   }
+  },
+  "deepwood": {
+   "culture": "hedgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.wood_fire",
+   "quench": "q.blood",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.oak",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 146,
+    "band": "common",
+    "dmg_mult": 1.064,
+    "durability_mult": 1.068,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.17
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "nut",
+    "blade_profile": "needle",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "desert_dunes": {
+   "culture": "wellfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.dung",
+   "quench": "q.oil",
+   "temper": "t.blue",
+   "folds": 4,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.palm",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 149,
+    "band": "common",
+    "dmg_mult": 1.066,
+    "durability_mult": 1.182,
+    "mass_kg": 1.01,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.103
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "blackened",
+    "guard": "crescent",
+    "pommel": "stone",
+    "blade_profile": "curved",
+    "family_signature": {
+     "pattern": "banding"
+    }
+   }
+  },
+  "fen": {
+   "culture": "fenfolk",
+   "blade_metal": "ferrous.bog",
+   "inputs": [
+    [
+     "ferrous.bog",
+     1.0
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.peat",
+   "quench": "q.oil",
+   "temper": "t.straw",
+   "folds": 3,
+   "typical_smith_skill": 45,
+   "station": "st.bloomery",
+   "haft": "wood.bog_oak",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 149,
+    "band": "common",
+    "dmg_mult": 1.039,
+    "durability_mult": 0.909,
+    "mass_kg": 1.01,
+    "value_mult": 0.75,
+    "quirks": [
+     "cold_short",
+     "rusts_fast"
+    ],
+    "sanctity": 0.0,
+    "brittle": 0.22
+   },
+   "look": {
+    "ramp": "metal.bog",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "bar",
+    "pommel": "disc",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "variant": "blackened"
+    }
+   }
+  },
+  "fungal_forest": {
+   "culture": "hedgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.wood_fire",
+   "quench": "q.blood",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.fungal",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 146,
+    "band": "common",
+    "dmg_mult": 1.064,
+    "durability_mult": 1.068,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.17
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "nut",
+    "blade_profile": "needle",
+    "family_signature": {
+     "pattern": "flecks"
+    }
+   }
+  },
+  "glacier": {
+   "culture": "fjordfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.dung",
+   "quench": "q.snow",
+   "temper": "t.blue",
+   "folds": 6,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "fur.pelt",
+   "ref_blade": {
+    "quality": 149,
+    "band": "common",
+    "dmg_mult": 1.07,
+    "durability_mult": 1.139,
+    "mass_kg": 0.97,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.131
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "frosted",
+    "guard": "lobed",
+    "pommel": "nut",
+    "blade_profile": "fullered",
+    "family_signature": {
+     "variant": "frosted"
+    }
+   }
+  },
+  "highland_moor": {
+   "culture": "clanfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.peat",
+   "quench": "q.water",
+   "temper": "t.bronze",
+   "folds": 2,
+   "typical_smith_skill": 45,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 154,
+    "band": "common",
+    "dmg_mult": 1.07,
+    "durability_mult": 1.084,
+    "mass_kg": 1.05,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.178
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "bronzed",
+    "quench_variant": "grey",
+    "guard": "crescent",
+    "pommel": "wheel",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "variant": "bronzed"
+    }
+   }
+  },
+  "jungle": {
+   "culture": "canopy_kin",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.wood_fire",
+   "quench": "q.water",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.bamboo",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 152,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 0.97,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.265
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "grey",
+    "quench_variant": "grey",
+    "guard": "none",
+    "pommel": "ring",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "verdigris"
+    }
+   }
+  },
+  "karst": {
+   "culture": "imperial",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.lime",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.coal",
+   "quench": "q.oil",
+   "temper": "t.straw",
+   "folds": 3,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 166,
+    "band": "fine",
+    "dmg_mult": 1.071,
+    "durability_mult": 1.108,
+    "mass_kg": 1.03,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.147
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "bar",
+    "pommel": "disc",
+    "blade_profile": "leaf",
+    "family_signature": {
+     "variant": "bronzed"
+    }
+   }
+  },
+  "lakeland": {
+   "culture": "fenfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.oil",
+   "temper": "t.straw",
+   "folds": 3,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.oak",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 162,
+    "band": "fine",
+    "dmg_mult": 1.067,
+    "durability_mult": 1.108,
+    "mass_kg": 1.03,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.147
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "bar",
+    "pommel": "disc",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "variant": "blackened"
+    }
+   }
+  },
+  "mangrove": {
+   "culture": "canopy_kin",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.wood_fire",
+   "quench": "q.water",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.bamboo",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 144,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 0.97,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.265
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "grey",
+    "quench_variant": "grey",
+    "guard": "none",
+    "pommel": "ring",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "verdigris"
+    }
+   }
+  },
+  "mixed_forest": {
+   "culture": "hearthfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.carbon",
+     0.0625
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.water",
+   "temper": "t.straw",
+   "folds": 2,
+   "typical_smith_skill": 45,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 167,
+    "band": "fine",
+    "dmg_mult": 1.101,
+    "durability_mult": 1.047,
+    "mass_kg": 1.05,
+    "value_mult": 0.888,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.236
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "wheel",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "necropolis_plain": {
+   "culture": "goblin_warren",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.grave_dust",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.profane_water",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.yew",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 150,
+    "band": "common",
+    "dmg_mult": 1.066,
+    "durability_mult": 0.926,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [
+     "grave_touched"
+    ],
+    "sanctity": -0.438,
+    "brittle": 0.265
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "bruise",
+    "quench_variant": "bruise",
+    "guard": "none",
+    "pommel": "skull",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "bruise"
+    }
+   }
+  },
+  "oasis": {
+   "culture": "wellfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.solar_lens",
+   "quench": "q.oil",
+   "temper": "t.blue",
+   "folds": 4,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.palm",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 166,
+    "band": "fine",
+    "dmg_mult": 1.068,
+    "durability_mult": 1.182,
+    "mass_kg": 1.01,
+    "value_mult": 0.867,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.103
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "blackened",
+    "guard": "crescent",
+    "pommel": "stone",
+    "blade_profile": "curved",
+    "family_signature": {
+     "pattern": "banding"
+    }
+   }
+  },
+  "obsidian_fields": {
+   "culture": "forgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": "glassy.obsidian",
+   "heat_source": "hs.volcanic_vent",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 8,
+   "typical_smith_skill": 60,
+   "station": "st.vent_forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 170,
+    "band": "fine",
+    "dmg_mult": 1.077,
+    "durability_mult": 1.109,
+    "mass_kg": 0.93,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.172
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "stone",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "pattern": "veins"
+    }
+   }
+  },
+  "pine_upland": {
+   "culture": "fjordfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 6,
+   "typical_smith_skill": 45,
+   "station": "st.forge",
+   "haft": "wood.pine",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 169,
+    "band": "fine",
+    "dmg_mult": 1.076,
+    "durability_mult": 1.109,
+    "mass_kg": 0.97,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.172
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "lobed",
+    "pommel": "nut",
+    "blade_profile": "fullered",
+    "family_signature": {
+     "variant": "bronzed"
+    }
+   }
+  },
+  "redrock_canyon": {
+   "culture": "wellfolk",
+   "blade_metal": "cuprous.copper",
+   "inputs": [
+    [
+     "cuprous.copper",
+     0.875
+    ],
+    [
+     "cuprous.tin",
+     0.125
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.oil",
+   "temper": "t.blue",
+   "folds": 4,
+   "typical_smith_skill": 45,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 154,
+    "band": "common",
+    "dmg_mult": 1.038,
+    "durability_mult": 1.237,
+    "mass_kg": 1.1,
+    "value_mult": 1.15,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.068
+   },
+   "look": {
+    "ramp": "metal.copper",
+    "variant": "blued",
+    "quench_variant": "blackened",
+    "guard": "crescent",
+    "pommel": "stone",
+    "blade_profile": "curved",
+    "family_signature": {
+     "variant": "straw"
+    }
+   }
+  },
+  "river_delta": {
+   "culture": "imperial",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.oil",
+   "temper": "t.straw",
+   "folds": 3,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.ash",
+   "grip": "fibre.linen",
+   "ref_blade": {
+    "quality": 162,
+    "band": "fine",
+    "dmg_mult": 1.067,
+    "durability_mult": 1.108,
+    "mass_kg": 1.03,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.147
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "bar",
+    "pommel": "disc",
+    "blade_profile": "leaf",
+    "family_signature": {
+     "variant": "blackened"
+    }
+   }
+  },
+  "salt_marsh": {
+   "culture": "fenfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     0.9375
+    ],
+    [
+     "add.salt",
+     0.0625
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.peat",
+   "quench": "q.brine",
+   "temper": "t.straw",
+   "folds": 3,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 153,
+    "band": "common",
+    "dmg_mult": 1.074,
+    "durability_mult": 1.015,
+    "mass_kg": 1.03,
+    "value_mult": 0.85,
+    "quirks": [
+     "rusts_fast"
+    ],
+    "sanctity": 0.0,
+    "brittle": 0.247
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "disc",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "variant": "tarnish"
+    }
+   }
+  },
+  "savanna": {
+   "culture": "steppe_riders",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.dung",
+   "quench": "q.fat",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.acacia",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 146,
+    "band": "common",
+    "dmg_mult": 1.061,
+    "durability_mult": 1.112,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.141
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "crescent",
+    "pommel": "ring",
+    "blade_profile": "curved",
+    "family_signature": {
+     "pattern": "banding"
+    }
+   }
+  },
+  "skyshard_reach": {
+   "culture": "forgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.spring_water",
+   "temper": "t.blue",
+   "folds": 8,
+   "typical_smith_skill": 60,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 171,
+    "band": "fine",
+    "dmg_mult": 1.08,
+    "durability_mult": 1.128,
+    "mass_kg": 0.93,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.146
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "stone",
+    "blade_profile": "broad_taper",
+    "family_signature": {
+     "pattern": "flecks"
+    }
+   }
+  },
+  "steppe": {
+   "culture": "steppe_riders",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.dung",
+   "quench": "q.fat",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "fibre.felt",
+   "ref_blade": {
+    "quality": 146,
+    "band": "common",
+    "dmg_mult": 1.061,
+    "durability_mult": 1.112,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.141
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "blackened",
+    "guard": "crescent",
+    "pommel": "ring",
+    "blade_profile": "curved",
+    "family_signature": {
+     "variant": "straw"
+    }
+   }
+  },
+  "taiga": {
+   "culture": "fjordfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.brine",
+   "temper": "t.blue",
+   "folds": 6,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.pine",
+   "grip": "fur.pelt",
+   "ref_blade": {
+    "quality": 163,
+    "band": "fine",
+    "dmg_mult": 1.074,
+    "durability_mult": 1.109,
+    "mass_kg": 0.97,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.172
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "blued",
+    "quench_variant": "grey",
+    "guard": "lobed",
+    "pommel": "nut",
+    "blade_profile": "fullered",
+    "family_signature": {
+     "variant": "frosted"
+    }
+   }
+  },
+  "temperate_meadow": {
+   "culture": "hearthfolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.water",
+   "temper": "t.straw",
+   "folds": 2,
+   "typical_smith_skill": 35,
+   "station": "st.forge",
+   "haft": "wood.oak",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 161,
+    "band": "fine",
+    "dmg_mult": 1.07,
+    "durability_mult": 1.041,
+    "mass_kg": 1.05,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.21
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "grey",
+    "guard": "bar",
+    "pommel": "wheel",
+    "blade_profile": "straight_taper",
+    "family_signature": {
+     "pattern": "inlay"
+    }
+   }
+  },
+  "tundra": {
+   "culture": "steppe_riders",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.dung",
+   "quench": "q.snow",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "fur.pelt",
+   "ref_blade": {
+    "quality": 146,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 1.055,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": 0.0,
+    "brittle": 0.188
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "frosted",
+    "guard": "crescent",
+    "pommel": "ring",
+    "blade_profile": "curved",
+    "family_signature": {
+     "variant": "frosted"
+    }
+   }
+  },
+  "underdeep": {
+   "culture": "goblin_warren",
+   "blade_metal": "ferrous.deep",
+   "inputs": [
+    [
+     "ferrous.deep",
+     1.0
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.coal",
+   "quench": "q.blood",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 45,
+   "station": "st.bloomery",
+   "haft": "wood.fungal",
+   "grip": "fibre.silk",
+   "ref_blade": {
+    "quality": 154,
+    "band": "common",
+    "dmg_mult": 1.089,
+    "durability_mult": 1.081,
+    "mass_kg": 1.11,
+    "value_mult": 1.44,
+    "quirks": [],
+    "sanctity": -0.05,
+    "brittle": 0.192
+   },
+   "look": {
+    "ramp": "metal.deep",
+    "variant": "rust_dark",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "skull",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "rust_dark"
+    }
+   }
+  },
+  "warscar": {
+   "culture": "goblin_warren",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": false,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.blood",
+   "temper": "t.none",
+   "folds": 0,
+   "typical_smith_skill": 45,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 156,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 1.002,
+    "mass_kg": 1.1,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.215
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "rust_dark",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "skull",
+    "blade_profile": "broad",
+    "family_signature": {
+     "variant": "bruise"
+    }
+   }
+  },
+  "witchwood": {
+   "culture": "hedgefolk",
+   "blade_metal": "ferrous.bloom",
+   "inputs": [
+    [
+     "ferrous.bloom",
+     1.0
+    ]
+   ],
+   "imported_metal": true,
+   "knapped_alternative": null,
+   "heat_source": "hs.charcoal",
+   "quench": "q.blood",
+   "temper": "t.straw",
+   "folds": 1,
+   "typical_smith_skill": 35,
+   "station": "st.bloomery",
+   "haft": "wood.ash",
+   "grip": "hide.tanned",
+   "ref_blade": {
+    "quality": 152,
+    "band": "common",
+    "dmg_mult": 1.065,
+    "durability_mult": 1.068,
+    "mass_kg": 1.08,
+    "value_mult": 0.85,
+    "quirks": [],
+    "sanctity": -0.044,
+    "brittle": 0.17
+   },
+   "look": {
+    "ramp": "metal.iron",
+    "variant": "straw",
+    "quench_variant": "rust_dark",
+    "guard": "none",
+    "pommel": "nut",
+    "blade_profile": "needle",
+    "family_signature": {
+     "variant": "bruise"
+    }
+   }
+  }
+ },
+ "per_biome_doc": "Generated by evaluating derivation.json on each biome's representative inputs with its homeland culture (the culture whose seeding.homeland_biomes weights it highest; biome family default otherwise). Reference blade (ref_blade, the one-handed straight blade): base 18 light cut, 1.1 kg. This table is a design reference for review and contact sheets; the game computes per settlement."
+}

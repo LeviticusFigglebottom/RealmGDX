@@ -1,0 +1,89 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "attitudes",
+  "doc": "Responses to charm, threaten, bribe, lie, plead and gift (data/dialogue/attitudes.json). Plus the player's own lie claims.",
+  "symbols": {
+    "attitude.charm.ok": [
+      "Oh, go on. You're sweet.", {"t": "Ha! Flatterer. I like you.", "tags": ["merry"]}, {"t": "Well. That's... kind. Nobody says kind things.", "tags": ["nervous", "warm"]},
+      {"t": "You've a silver tongue. Mind nobody cuts it out.", "tags": ["dark", "whimsy"]}, {"t": "Very well, you've charmed me. Don't make a habit of it.", "tags": ["formal"]},
+      {"t": "Aren't you lovely. Sit down, I'll tell you everything.", "tags": ["gossip", "warm"]}
+    ],
+    "attitude.charm.fail": [
+      "Save it.", {"t": "Pretty words. Empty, though.", "tags": ["cold"]}, {"t": "Er. Thank you? Please stop.", "tags": ["nervous"]}, {"t": "I've been sweet-talked by better.", "tags": ["sneer"]},
+      {"t": "Flattery won't fill my pot.", "tags": ["folksy", "greedy"]}
+    ],
+    "attitude.charm.seen_through": [
+      "I know when I'm being buttered, and I'm not a crust.", {"t": "You don't mean a word of that. Speak plain or not at all.", "tags": ["honest"]},
+      {"t": "Honey on a knife. I see the knife.", "tags": ["calm", "dark"]}
+    ],
+    "attitude.charm.mocked": [
+      "Ha! Did you hear that? This one thinks they're charming!", {"t": "Oh, that's precious. Say it again, louder, so everyone can laugh.", "tags": ["cruel", "sneer"]}
+    ],
+
+    "attitude.threaten.cowed": [
+      "All right! All right. What do you want?", {"t": "Please - I'll tell you. Just put that away.", "tags": ["nervous"]},
+      {"t": "Fine. Fine! But I'll remember this.", "tags": ["hot"]}, {"t": "No need for that. No need at all. Here.", "tags": ["humble"]}
+    ],
+    "attitude.threaten.pays": [
+      "Take it! Take my purse, just leave me be!", {"t": "Here - it's all I have - don't hurt the children.", "tags": ["nervous", "warm"]}
+    ],
+    "attitude.threaten.defiant": [
+      "Ha! You don't scare me.", {"t": "Go on, then. Do it. See what happens.", "tags": ["brave", "menacing"]}, {"t": "I've been threatened by wolves, tax-men and my mother-in-law. You're nothing.", "tags": ["whimsy", "brave"]},
+      {"t": "The watch is right over there, friend.", "tags": ["calm", "sly"]}, {"t": "Threaten me again and see where it gets you. The gallows, is where.", "tags": ["dark", "cold"]}
+    ],
+    "attitude.threaten.fight": [
+      "Right! That's it!", {"t": "You want a fight? You've got one!", "tags": ["hot"]}, {"t": "Outside. Now. No - here. Now!", "tags": ["hot", "whimsy"]}
+    ],
+    "attitude.threaten.flees": ["Guards! GUARDS!", {"t": "Help! Help! Murder! Almost murder!", "tags": ["nervous", "whimsy"]}, "Somebody help me!"],
+    "attitude.threaten.arrest": ["Threatening a guard? That's the cells for you.", {"t": "You've just made my day a lot more interesting.", "tags": ["menacing", "whimsy"]}],
+
+    "attitude.bribe.taken": [
+      "I didn't see anything. I don't see much of anything, these days.", {"t": "Pleasure doing business. What business? Exactly.", "tags": ["sly"]},
+      {"t": "My eyes are terrible. Always have been. Since just now.", "tags": ["whimsy", "greedy"]}, {"t": "...Fine. Quickly. Before I change my mind.", "tags": ["nervous"]}
+    ],
+    "attitude.bribe.refused": [
+      "Put that away.", {"t": "Not enough. Not nearly.", "tags": ["greedy"]}, {"t": "Coin can't buy everything. It can buy most things, but not this.", "tags": ["calm"]},
+      {"t": "I'll pretend you dropped that.", "tags": ["warm"]}
+    ],
+    "attitude.bribe.insulted": [
+      "You think I can be bought? I'll be telling the reeve about this.", {"t": "How dare you. HOW dare you.", "tags": ["hot", "honest"]},
+      {"t": "My honour isn't for sale. Not even at a discount.", "tags": ["honest", "whimsy"]}
+    ],
+    "attitude.bribe.suspicious": [
+      "That much? What on earth are you mixed up in?", {"t": "Nobody pays that kind of coin for nothing. What's the catch?", "tags": ["nervous", "sly"]}
+    ],
+
+    "attitude.lie.claim": [
+      "I'm a messenger from {place.ruler}.", "The bandits on the road are gone. I saw to it.", "That wasn't me. I was nowhere near.", "I've already paid.",
+      "{subject.first} sent me.", "I'm a cousin of the reeve.", "The temple said I could.", "There's a dragon coming. Run."
+    ],
+    "attitude.lie.believed": [
+      "Oh! Well, why didn't you say?", {"t": "Truly? Gods. I'll tell everyone.", "tags": ["gossip"]}, {"t": "I believe you. Thousands wouldn't.", "tags": ["warm", "whimsy"]},
+      {"t": "Ah. Of course. My mistake.", "tags": ["nervous"]}
+    ],
+    "attitude.lie.caught": [
+      "Liar.", {"t": "That's a lie, and not even a good one.", "tags": ["honest"]}, {"t": "You must think I was born yesterday. I was born the day before, at least.", "tags": ["whimsy"]},
+      {"t": "Pull the other one. It's got bells on.", "tags": ["folksy"]}
+    ],
+    "attitude.lie.caught_angry": ["You lie to my face? In my own house?", {"t": "Liar! Get out before I make you!", "tags": ["hot"]}],
+
+    "attitude.plead.moved": [
+      "Oh, all right. Just this once.", {"t": "Poor soul. Of course. Of course.", "tags": ["warm"]}, {"t": "The gods ask mercy of us. I'll give it.", "tags": ["pious"]},
+      {"t": "Don't cry. Gods, don't cry. Fine!", "tags": ["nervous", "whimsy"]}
+    ],
+    "attitude.plead.unmoved": ["Sob stories don't pay rent.", {"t": "Everybody's got troubles.", "tags": ["weary"]}, {"t": "No. I'm sorry. No.", "tags": ["honest"]}],
+    "attitude.plead.mocked": ["Beg louder. I like it.", {"t": "On your knees? Lower.", "tags": ["cruel", "menacing"]}],
+
+    "attitude.gift.delighted": [
+      "For me? Oh! Oh, you shouldn't have. You should, actually. Thank you.", {"t": "That's the nicest thing anyone's done all year.", "tags": ["warm"]},
+      {"t": "Ha! I'll treasure it. Or sell it. Treasure it, probably.", "tags": ["greedy", "whimsy"]}
+    ],
+    "attitude.gift.polite": ["Thank you. That's kind.", {"t": "Oh. How... thoughtful.", "tags": ["cold", "formal"]}, {"t": "I'll find a use for it.", "tags": ["folksy"]}],
+    "attitude.gift.quirk_match": [
+      "How did you know? I love {quirk.arg}! I love them more than people!", {"t": "{quirk.arg|cap}! You've been asking about me. I'm flattered. And delighted.", "tags": ["warm"]},
+      {"t": "Oh, for my collection! This goes right next to the others. Want to see the others? There are hundreds.", "tags": ["chatty", "whimsy"]}
+    ],
+    "attitude.gift.refused": ["I don't need charity.", {"t": "Keep it. I'm doing quite well, thank you.", "tags": ["boastful"]}, {"t": "Give it to someone who needs it.", "tags": ["generous"]}]
+  }
+}

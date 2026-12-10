@@ -1,0 +1,1027 @@
+chronicle_cli preset=old_empire seed=3 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=297 households=3819 population=17029 caravans=37 map=250x250
+[y  0 m01] #16     MARRIAGE  Bertha of Rosofell weds Bertha of Yrilias at Ulormund
+[y  0 m02] #17     DROUGHT   the fields of Gwynenric wither
+[y  0 m02] #18     MARRIAGE  Corwin of Zanarwick weds Bertha of Evamere at Corigard
+[y  0 m06] #26     FIRE OUT  the fire in Galador is out: 13% burned, 3 homes lost
+[y  0 m07] #27     ORE       a rich lode is struck at Wilenbrook
+[y  1 m01] #32     NUDGE     Bertha of Yrilias: bold +0
+[y  1 m07] #37     WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y  1 m08] #49     RAID      a caravan of Elarthas is plundered by the Kingdom of Norawyn
+[y  1 m08] #50     RAID      a caravan of Zaniawyn is plundered by the Kingdom of Norawyn
+[y  1 m10] #52     PEACE     the Empire of Evaemere and the Kingdom of Norawyn make peace
+[y  1 m11] #53     DROUGHT   the fields of Ulofell wither
+[y  2 m01] #54     DEATH     Sigurd of Evaefell (ruler) dies aged 56 at Quenuven
+[y  2 m01] #55     CROWN     Brana of Halardor succeeds Sigurd of Evaefell in the Kingdom of Selewick
+[y  3 m05] #81     REBUILT   Moraedor rises again from the ashes
+[y  3 m11] #90     DROUGHT   the fields of Asharford wither
+[y  4 m01] #94     FAMINE    hunger in Draamere (after the drought/plague)
+[y  4 m02] #99     REBUILT   Corigard rises again from the ashes
+[y  4 m03] #102    FIRE OUT  the fire in Rosenfell is out: 9% burned, 5 homes lost
+[y  4 m03] #105    REBUILT   Rosenfell rises again from the ashes
+[y  4 m10] #116    REBUILT   Fenilstead rises again from the ashes
+[y  4 m10] #122    REBUILT   Quenuven rises again from the ashes
+[y  4 m12] #124    DROUGHT   the fields of Corendor wither
+[y  5 m06] #133    ORE       a rich lode is struck at Eliaias
+[y  5 m10] #138    REBUILT   Varenford rises again from the ashes
+[y  6 m04] #152    FIRE OUT  the fire in Caelaeven is out: 6% burned, 24 homes lost
+[y  6 m04] #155    REBUILT   Caelaeven rises again from the ashes
+[y  7 m03] #172    PLAGUE    pestilence in the province of Kelarven
+[y  7 m08] #180    REBUILT   Zanodor rises again from the ashes
+[y  8 m06] #198    DROUGHT   the fields of Rosemere wither
+[y 10 m01] #228    DROUGHT   the fields of Belaebrook wither
+[y 10 m04] #235    REBUILT   Fenilstead rises again from the ashes
+[y 11 m01] #245    REBUILT   Galador rises again from the ashes
+[y 11 m03] #249    DROUGHT   the fields of Belaebrook wither
+[y 11 m08] #262    WAR       the Empire of Evaemere declares war on the Kingdom of Selewick
+[y 11 m09] #268    CAPTURE   the Empire of Evaemere takes Varenford (pop 198) from the Kingdom of Selewick
+[y 11 m09] #271    CAPTURE   the Empire of Evaemere takes Quenuven (pop 320) from the Kingdom of Selewick
+[y 11 m09] #273    COURT     the Kingdom of Selewick moves its court to Variawyn
+[y 11 m10] #275    CAPTURE   the Empire of Evaemere takes Variawyn (pop 177) from the Kingdom of Selewick
+[y 11 m10] #276    FALL      the Kingdom of Selewick is no more (taken by the Empire of Evaemere)
+[y 12 m07] #293    WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y 12 m07] #294    DROUGHT   the fields of Noraemund wither
+[y 12 m07] #299    FIRE OUT  the fire in Eluwyn is out: 5% burned, 11 homes lost
+[y 12 m07] #302    REBUILT   Eluwyn rises again from the ashes
+[y 12 m08] #305    RAID      a caravan of Dunarmar is plundered by the Kingdom of Norawyn
+[y 12 m08] #309    RAID      a caravan of Zaniawyn is plundered by the Kingdom of Norawyn
+[y 12 m08] #310    RAID      a caravan of Fenilstead is plundered by the Kingdom of Norawyn
+[y 12 m08] #311    CAPTURE   the Empire of Evaemere takes Selaethas (pop 1010) from the Kingdom of Norawyn
+[y 12 m08] #312    BATTLE    the Empire of Evaemere defeats the Kingdom of Norawyn (84 fall)
+[y 12 m09] #315    BATTLE    the Empire of Evaemere defeats the Kingdom of Norawyn (65 fall)
+[y 12 m10] #318    BATTLE    the Empire of Evaemere defeats the Kingdom of Norawyn (58 fall)
+[y 12 m11] #325    PEACE     the Empire of Evaemere and the Kingdom of Norawyn make peace
+[y 13 m01] #332    WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y 13 m02] #342    BATTLE    the Empire of Evaemere defeats the Kingdom of Norawyn (82 fall)
+[y 13 m03] #345    BATTLE    the Empire of Evaemere defeats the Kingdom of Norawyn (73 fall)
+[y 13 m03] #347    CAPTURE   the Empire of Evaemere takes Corigard (pop 1074) from the Kingdom of Norawyn
+[y 13 m03] #349    COURT     the Kingdom of Norawyn moves its court to Moraedor
+[y 13 m06] #353    PEACE     the Kingdom of Norawyn and the Empire of Evaemere make peace
+[y 13 m08] #359    REBUILT   Halorholt rises again from the ashes
+[y 15 m03] #388    PLAGUE    pestilence in the province of Asharford
+[y 15 m06] #395    DROUGHT   the fields of Dununwyn wither
+[y 15 m06] #401    REBUILT   Draagard rises again from the ashes
+[y 15 m07] #402    FAMINE    hunger in Kelunstead (after the drought/plague)
+[y 15 m09] #408    FAMINE    hunger in Zaniawyn (after the drought/plague)
+[y 15 m10] #414    FIRE OUT  the fire in Eluwyn is out: 14% burned, 34 homes lost
+[y 16 m10] #444    REBUILT   Eluwyn rises again from the ashes
+[y 17 m02] #457    FIRE OUT  the fire in Wilenbrook is out: 16% burned, 12 homes lost
+[y 17 m02] #460    REBUILT   Wilenbrook rises again from the ashes
+[y 17 m02] #464    REBUILT   Rosenfell rises again from the ashes
+[y 17 m05] #476    REBUILT   Ulobrook rises again from the ashes
+[y 17 m10] #487    DEATH     Bertha of Yrilias (ruler) dies aged 62 at Ulormund
+[y 17 m10] #488    CROWN     Corwin of Beliaford succeeds Bertha of Yrilias in the Empire of Evaemere
+[y 18 m01] #495    MARRIAGE  Maud of Torabrook weds Corwin of Beliaford at Ulormund
+[y 18 m08] #511    FIRE OUT  the fire in Corigard is out: 5% burned, 17 homes lost
+[y 18 m09] #514    WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y 18 m09] #516    REBUILT   Corigard rises again from the ashes
+[y 18 m10] #520    CAPTURE   the Empire of Evaemere takes Moraedor (pop 891) from the Kingdom of Norawyn
+[y 18 m10] #521    FALL      the Kingdom of Norawyn is no more (taken by the Empire of Evaemere)
+[y 19 m05] #540    FIRE OUT  the fire in Caelaeven is out: 2% burned, 11 homes lost
+[y 19 m05] #541    REBUILT   Caelaeven rises again from the ashes
+[y 20 m07] #572    FIRE OUT  the fire in Draamere is out: 1% burned, 5 homes lost
+[y 20 m07] #573    REBUILT   Draamere rises again from the ashes
+[y 21 m11] #616    FIRE OUT  the fire in Draamere is out: 3% burned, 16 homes lost
+[y 21 m11] #619    REBUILT   Draamere rises again from the ashes
+[y 22 m05] #638    FIRE OUT  the fire in Ulormund is out: 1% burned, 7 homes lost
+[y 22 m07] #641    REBUILT   Ulormund rises again from the ashes
+[y 22 m08] #644    DROUGHT   the fields of Caeliwyn wither
+[y 23 m03] #670    REBUILT   Gwynendor rises again from the ashes
+[y 23 m10] #681    ORE       a rich lode is struck at Dunarmar
+[y 23 m11] #694    FIRE OUT  the fire in Fenedor is out: 4% burned, 8 homes lost
+[y 23 m11] #695    REBUILT   Fenedor rises again from the ashes
+[y 25 m06] #742    FIRE OUT  the fire in Moraedor is out: 7% burned, 19 homes lost
+[y 25 m06] #745    FIRE OUT  the fire in Eluwyn is out: 4% burned, 13 homes lost
+[y 25 m07] #746    REBUILT   Moraedor rises again from the ashes
+[y 25 m07] #747    REBUILT   Eluwyn rises again from the ashes
+[y 27 m08] #813    FIRE OUT  the fire in Draamere is out: 1% burned, 7 homes lost
+[y 27 m08] #814    REBUILT   Draamere rises again from the ashes
+[y 27 m08] #820    REBUILT   Fenedor rises again from the ashes
+[y 28 m02] #833    ORE       a rich lode is struck at Variawyn
+[y 28 m11] #867    FIRE OUT  the fire in Kelunstead is out: 7% burned, 29 homes lost
+[y 28 m11] #868    REBUILT   Kelunstead rises again from the ashes
+[y 30 m02] #906    REBUILT   Kelunstead rises again from the ashes
+[y 31 m08] #947    PLAGUE    pestilence in the province of Gwynenric
+[y 32 m05] #974    FIRE OUT  the fire in Caelaeven is out: 2% burned, 12 homes lost
+[y 32 m05] #975    REBUILT   Caelaeven rises again from the ashes
+[y 32 m07] #986    DROUGHT   the fields of Wiluven wither
+[y 32 m09] #991    FAMINE    hunger in Caelaeven (after the drought/plague)
+[y 32 m10] #996    MARRIAGE  Sigurd of Alarven weds Corwin of Beliaford at Ulormund
+[y 33 m06] #1015   ORE       a rich lode is struck at Fenedor
+[y 33 m08] #1027   REBUILT   Corigard rises again from the ashes
+[y 33 m09] #1031   REBUILT   Fenilven rises again from the ashes
+[y 34 m01] #1043   DROUGHT   the fields of Corendor wither
+[y 34 m03] #1048   FAMINE    hunger in Elarthas (after the drought/plague)
+[y 34 m04] #1061   REBUILT   Ulobrook rises again from the ashes
+[y 35 m06] #1099   FIRE OUT  the fire in Fenedor is out: 4% burned, 9 homes lost
+[y 35 m06] #1100   REBUILT   Fenedor rises again from the ashes
+[y 35 m06] #1104   REBUILT   Ulobrook rises again from the ashes
+[y 37 m08] #1185   DROUGHT   the fields of Caeliwyn wither
+[y 37 m08] #1186   REBUILT   Duniafell rises again from the ashes
+[y 38 m05] #1218   PLAGUE    pestilence in the province of Corendor
+[y 38 m11] #1256   REBUILT   Draomere rises again from the ashes
+[y 39 m10] #1282   FIRE OUT  the fire in Zanodor is out: 10% burned, 54 homes lost
+[y 40 m01] #1300   REBUILT   Zanodor rises again from the ashes
+[y 40 m10] #1336   REBUILT   Fenedor rises again from the ashes
+[y 41 m06] #1359   DEATH     Corwin of Beliaford (ruler) dies aged 45 at Ulormund
+[y 41 m06] #1360   CROWN     Bertha of Pelliaric succeeds Corwin of Beliaford in the Empire of Evaemere
+[y 41 m08] #1369   MARRIAGE  Dagna of Quenuias weds Bertha of Pelliaric at Ulormund
+[y 42 m01] #1382   PLAGUE    pestilence in the province of Kelarven
+[y 42 m09] #1403   ORE       a rich lode is struck at Ulobrook
+[y 43 m11] #1454   REBUILT   Ulobrook rises again from the ashes
+[y 44 m02] #1465   FIRE OUT  the fire in Draamere is out: 2% burned, 13 homes lost
+[y 44 m03] #1466   REBUILT   Draamere rises again from the ashes
+[y 44 m06] #1479   FIRE OUT  the fire in Ulormund is out: 4% burned, 29 homes lost
+[y 44 m08] #1482   REBUILT   Toromund rises again from the ashes
+[y 44 m08] #1483   REBUILT   Ulormund rises again from the ashes
+[y 44 m11] #1493   REBUILT   Moraedor rises again from the ashes
+[y 46 m07] #1546   FIRE OUT  the fire in Caelaeven is out: 2% burned, 13 homes lost
+[y 46 m07] #1547   REBUILT   Caelaeven rises again from the ashes
+[y 48 m02] #1595   REBUILT   Draenmere rises again from the ashes
+[y 48 m11] #1625   REBUILT   Fenedor rises again from the ashes
+[y 49 m01] #1635   FIRE OUT  the fire in Yrestead is out: 17% burned, 17 homes lost
+[y 49 m01] #1640   REBUILT   Yrestead rises again from the ashes
+[y 49 m02] #1644   REBUILT   Draenmere rises again from the ashes
+[y 49 m09] #1675   DROUGHT   the fields of Caeliwyn wither
+[y 50 m02] #1689   FAMINE    hunger in Quenuven (after the drought/plague)
+[y 50 m07] #1708   REBUILT   Pellilmund rises again from the ashes
+[y 50 m12] #1731   FIRE OUT  the fire in Ulormund is out: 3% burned, 25 homes lost
+[y 51 m03] #1744   ORE       a rich lode is struck at Draenmere
+[y 51 m03] #1747   FIRE OUT  the fire in Quenuven is out: 4% burned, 9 homes lost
+[y 51 m03] #1748   REBUILT   Ulormund rises again from the ashes
+[y 51 m04] #1753   FIRE OUT  the fire in Kelunstead is out: 4% burned, 22 homes lost
+[y 51 m04] #1754   REBUILT   Quenuven rises again from the ashes
+[y 51 m04] #1755   REBUILT   Kelunstead rises again from the ashes
+[y 52 m07] #1804   ORE       a rich lode is struck at Moraedor
+[y 53 m04] #1837   REBUILT   Yrestead rises again from the ashes
+[y 53 m06] #1845   REBUILT   Zaniawyn rises again from the ashes
+[y 53 m09] #1850   FIRE OUT  the fire in Ulormund is out: 5% burned, 41 homes lost
+[y 54 m03] #1864   REBUILT   Ulormund rises again from the ashes
+[y 54 m05] #1878   REBUILT   Ulobrook rises again from the ashes
+[y 55 m04] #1919   REBUILT   Wilenbrook rises again from the ashes
+[y 55 m09] #1945   REBUILT   Draagard rises again from the ashes
+[y 56 m02] #1956   REBUILT   Draomere rises again from the ashes
+[y 57 m01] #1998   REBUILT   Gwynendor rises again from the ashes
+[y 57 m01] #2002   FIRE OUT  the fire in Kelunstead is out: 29% burned, 149 homes lost
+[y 57 m02] #2005   REBUILT   Kelunstead rises again from the ashes
+[y 57 m10] #2020   MARRIAGE  Isolde of Kelenmere weds Sigurd of Alunbrook at Ulormund
+[y 57 m12] #2028   REBUILT   Ulobrook rises again from the ashes
+[y 58 m10] #2065   PLAGUE    pestilence in the province of Ulofell
+[y 60 m05] #2153   REBUILT   Toromund rises again from the ashes
+[y 60 m06] #2166   FIRE OUT  the fire in Pellilmund is out: 14% burned, 36 homes lost
+[y 60 m07] #2174   FIRE OUT  the fire in Pellilmund is out: 12% burned, 31 homes lost
+[y 61 m02] #2198   MUTINY    Bertha of Coraemund rises against the Empire of Evaemere: 12 settlements break away as the Principality of Keleford
+[y 61 m02] #2199   RECOGNISE the Empire of Evaemere accepts the independence of the Principality of Keleford
+[y 61 m05] #2211   DEATH     Bertha of Coraemund (ruler) dies aged 74 at Caelaeven
+[y 61 m05] #2212   CROWN     Aldric of Halorwyn succeeds Bertha of Coraemund in the Principality of Keleford
+[y 61 m06] #2213   DROUGHT   the fields of Wiluven wither
+[y 61 m07] #2222   FAMINE    hunger in Caelaeven (after the drought/plague)
+[y 61 m08] #2225   FAMINE    hunger in Eluwyn (after the drought/plague)
+[y 61 m08] #2226   REBUILT   Galador rises again from the ashes
+[y 61 m09] #2228   DEATH     Aldric of Halorwyn (ruler) dies aged 10 at Caelaeven
+[y 61 m09] #2229   CROWN     Juta of Ithilven succeeds Aldric of Halorwyn in the Principality of Keleford
+[y 62 m05] #2255   FAMINE    hunger in Quenuven
+[y 62 m08] #2268   REBUILT   Variawyn rises again from the ashes
+[y 63 m03] #2295   ORE       a rich lode is struck at Evilfell
+[y 63 m08] #2314   DROUGHT   the fields of Kelaemund wither
+[y 63 m10] #2319   FAMINE    hunger in Selaethas (after the drought/plague)
+[y 63 m11] #2320   PLAGUE    pestilence in the province of Rosemere
+[y 63 m11] #2321   DROUGHT   the fields of Wiluven wither
+[y 63 m12] #2330   FAMINE    hunger in Corigard (after the drought/plague)
+[y 63 m12] #2331   FAMINE    hunger in Moraedor (after the drought/plague)
+[y 64 m01] #2338   FAMINE    hunger in Caelaeven (after the drought/plague)
+[y 64 m01] #2345   FIRE OUT  the fire in Ulormund is out: 1% burned, 9 homes lost
+[y 64 m02] #2346   REBUILT   Ulormund rises again from the ashes
+[y 64 m03] #2355   FAMINE    hunger in Eluwyn (after the drought/plague)
+[y 65 m04] #2405   REBUILT   Elarthas rises again from the ashes
+[y 65 m08] #2414   PLAGUE    pestilence in the province of Ulofell
+[y 67 m03] #2455   WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 67 m04] #2460   RAID      a caravan of Gwynendor is plundered by the Principality of Keleford
+[y 67 m04] #2461   CAPTURE   the Principality of Keleford takes Variawyn (pop 276) from the Empire of Evaemere
+[y 67 m04] #2462   CAPTURE   the Empire of Evaemere takes Aliwick (pop 892) from the Principality of Keleford
+[y 67 m04] #2464   SACK      the Empire of Evaemere puts Aliwick to the torch
+[y 67 m04] #2465   FIRE      fire breaks out in Aliwick
+[y 67 m04] #2468   FIRE OUT  the fire in Aliwick is out: 16% burned, 43 homes lost
+[y 67 m05] #2472   CAPTURE   the Empire of Evaemere takes Eliaias (pop 384) from the Principality of Keleford
+[y 67 m05] #2479   CAPTURE   the Empire of Evaemere takes Varunmar (pop 130) from the Principality of Keleford
+[y 67 m05] #2480   RAID      a caravan of Fenedor is plundered by the Empire of Evaemere
+[y 67 m05] #2481   RAID      a caravan of Kelunstead is plundered by the Empire of Evaemere
+[y 67 m05] #2482   RAID      a caravan of Elarthas is plundered by the Empire of Evaemere
+[y 67 m05] #2483   RAID      a caravan of Fenedor is plundered by the Empire of Evaemere
+[y 67 m05] #2484   CAPTURE   the Principality of Keleford takes Quenuven (pop 838) from the Empire of Evaemere
+[y 67 m06] #2487   CAPTURE   the Empire of Evaemere takes Draenmere (pop 366) from the Principality of Keleford
+[y 67 m06] #2488   CAPTURE   the Principality of Keleford takes Varenford (pop 188) from the Empire of Evaemere
+[y 67 m06] #2489   CAPTURE   the Empire of Evaemere takes Varaestead (pop 9) from the Principality of Keleford
+[y 67 m06] #2490   SACK      the Empire of Evaemere puts Varaestead to the torch
+[y 67 m06] #2491   FIRE      fire breaks out in Varaestead
+[y 67 m06] #2494   FIRE OUT  the fire in Varaestead is out: 19% burned, 1 homes lost
+[y 67 m07] #2496   CAPTURE   the Principality of Keleford takes Draagard (pop 296) from the Empire of Evaemere
+[y 67 m08] #2501   FAMINE    hunger in Elarthas
+[y 67 m08] #2502   CAPTURE   the Empire of Evaemere takes Elarthas (pop 780) from the Principality of Keleford
+[y 67 m08] #2503   CAPTURE   the Principality of Keleford takes Evilfell (pop 110) from the Empire of Evaemere
+[y 67 m09] #2506   CAPTURE   the Empire of Evaemere takes Dunarmar (pop 814) from the Principality of Keleford
+[y 67 m09] #2511   FIRE OUT  the fire in Draamere is out: 9% burned, 63 homes lost
+[y 67 m09] #2514   FAMINE    hunger in Draamere
+[y 67 m11] #2523   CAPTURE   the Empire of Evaemere takes Fenedor (pop 966) from the Principality of Keleford
+[y 67 m11] #2524   SACK      the Empire of Evaemere puts Fenedor to the torch
+[y 67 m11] #2525   FIRE      fire breaks out in Fenedor
+[y 67 m11] #2528   FIRE OUT  the fire in Fenedor is out: 17% burned, 54 homes lost
+[y 68 m01] #2532   FAMINE    hunger in Kelunstead
+[y 68 m06] #2547   ORE       a rich lode is struck at Varenford
+[y 68 m07] #2553   FAMINE    hunger in Fenedor
+[y 68 m08] #2556   ORE       a rich lode is struck at Fenunford
+[y 68 m09] #2561   DROUGHT   the fields of Asharford wither
+[y 68 m11] #2572   CAPTURE   the Principality of Keleford takes Draamere (pop 1602) from the Empire of Evaemere
+[y 68 m12] #2575   REBUILT   Draamere rises again from the ashes
+[y 68 m12] #2576   CAPTURE   the Empire of Evaemere takes Kelunstead (pop 1442) from the Principality of Keleford
+[y 68 m12] #2580   CAPTURE   the Principality of Keleford takes Rosenfell (pop 262) from the Empire of Evaemere
+[y 68 m12] #2581   SACK      the Principality of Keleford puts Rosenfell to the torch
+[y 68 m12] #2582   FIRE      fire breaks out in Rosenfell
+[y 68 m12] #2585   FIRE OUT  the fire in Rosenfell is out: 58% burned, 49 homes lost
+[y 68 m12] #2586   BURNED    the great fire of Rosenfell: 49 homes in ashes
+[y 69 m01] #2594   FIRE OUT  the fire in Toromund is out: 11% burned, 29 homes lost
+[y 69 m01] #2597   CAPTURE   the Principality of Keleford takes Dunorgard (pop 28) from the Empire of Evaemere
+[y 69 m03] #2604   REBUILT   Fenunford rises again from the ashes
+[y 69 m04] #2610   CAPTURE   the Principality of Keleford takes Ulobrook (pop 647) from the Empire of Evaemere
+[y 69 m04] #2615   FAMINE    hunger in Zaniawyn
+[y 69 m04] #2619   MUTINY    Juta of Galestead rises against the Empire of Evaemere: 6 settlements break away as the Principality of Quenoven
+[y 69 m04] #2620   RECOGNISE the Empire of Evaemere accepts the independence of the Principality of Quenoven
+[y 69 m05] #2621   ORE       a rich lode is struck at Halorholt
+[y 69 m05] #2622   CAPTURE   the Principality of Keleford takes Ashastead (pop 165) from the Empire of Evaemere
+[y 69 m05] #2623   REBUILT   Fenedor rises again from the ashes
+[y 69 m07] #2626   FAMINE    hunger in Pellilmund
+[y 69 m08] #2634   CAPTURE   the Principality of Keleford takes Pellilmund (pop 851) from the Empire of Evaemere
+[y 69 m08] #2635   SACK      the Principality of Keleford puts Pellilmund to the torch
+[y 69 m08] #2636   FIRE      fire breaks out in Pellilmund
+[y 69 m08] #2639   FIRE OUT  the fire in Pellilmund is out: 17% burned, 45 homes lost
+[y 69 m10] #2643   PEACE     the Empire of Evaemere and the Principality of Keleford make peace
+[y 69 m11] #2650   REBUILT   Eliford rises again from the ashes
+[y 69 m12] #2654   REBUILT   Gwynendor rises again from the ashes
+[y 70 m01] #2655   REBUILT   Rosenfell rises again from the ashes
+[y 70 m05] #2669   REBUILT   Fenedor rises again from the ashes
+[y 70 m09] #2682   REBUILT   Varaestead rises again from the ashes
+[y 70 m12] #2688   DROUGHT   the fields of Wiluven wither
+[y 71 m02] #2697   FAMINE    hunger in Caelaeven (after the drought/plague)
+[y 71 m02] #2698   REBUILT   Draagard rises again from the ashes
+[y 71 m03] #2699   FAMINE    hunger in Eluwyn (after the drought/plague)
+[y 71 m04] #2703   FIRE OUT  the fire in Eluwyn is out: 15% burned, 59 homes lost
+[y 71 m09] #2733   DROUGHT   the fields of Rosemere wither
+[y 71 m10] #2738   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 71 m11] #2741   RAID      a caravan of Wilenbrook is plundered by the Principality of Quenoven
+[y 71 m11] #2742   RAID      a caravan of Galador is plundered by the Principality of Quenoven
+[y 71 m11] #2743   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 71 m11] #2744   RAID      a caravan of Moraedor is plundered by the Empire of Evaemere
+[y 71 m11] #2749   CAPTURE   the Principality of Quenoven takes Fenunford (pop 173) from the Empire of Evaemere
+[y 72 m01] #2754   CAPTURE   the Principality of Quenoven takes Elarthas (pop 796) from the Empire of Evaemere
+[y 72 m01] #2756   SACK      the Principality of Quenoven puts Elarthas to the torch
+[y 72 m01] #2757   FIRE      fire breaks out in Elarthas
+[y 72 m01] #2760   FIRE OUT  the fire in Elarthas is out: 16% burned, 40 homes lost
+[y 72 m01] #2761   FAMINE    hunger in Selaethas
+[y 72 m02] #2764   CAPTURE   the Principality of Quenoven takes Varaestead (pop 36) from the Empire of Evaemere
+[y 72 m02] #2765   SACK      the Principality of Quenoven puts Varaestead to the torch
+[y 72 m02] #2766   FIRE      fire breaks out in Varaestead
+[y 72 m02] #2769   FIRE OUT  the fire in Varaestead is out: 16% burned, 2 homes lost
+[y 72 m03] #2777   CAPTURE   the Principality of Quenoven takes Draenmere (pop 148) from the Empire of Evaemere
+[y 72 m04] #2787   REBUILT   Rosenfell rises again from the ashes
+[y 72 m04] #2788   CAPTURE   the Principality of Quenoven takes Galador (pop 317) from the Empire of Evaemere
+[y 72 m06] #2799   CAPTURE   the Principality of Quenoven takes Draomere (pop 243) from the Empire of Evaemere
+[y 72 m06] #2800   CAPTURE   the Empire of Evaemere takes Selaethas (pop 1435) from the Principality of Quenoven
+[y 72 m10] #2810   FAMINE    hunger in Ulormund
+[y 72 m12] #2814   FAMINE    hunger in Corigard
+[y 73 m01] #2815   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 73 m02] #2823   DROUGHT   the fields of Noraemund wither
+[y 73 m06] #2835   FAMINE    hunger in Toromund (after the drought/plague)
+[y 73 m09] #2844   ORE       a rich lode is struck at Quenuven
+[y 74 m04] #2870   REBUILT   Varaestead rises again from the ashes
+[y 74 m08] #2878   DROUGHT   the fields of Noraemund wither
+[y 74 m11] #2882   FAMINE    hunger in Toromund (after the drought/plague)
+[y 74 m11] #2883   FAMINE    hunger in Ulormund (after the drought/plague)
+[y 75 m01] #2892   FIRE OUT  the fire in Aliwick is out: 9% burned, 26 homes lost
+[y 75 m02] #2895   DROUGHT   the fields of Caeliwyn wither
+[y 75 m03] #2899   WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 75 m04] #2908   RAID      a caravan of Fenilven is plundered by the Principality of Keleford
+[y 75 m04] #2909   RAID      a caravan of Zanodor is plundered by the Principality of Keleford
+[y 75 m04] #2910   RAID      a caravan of Ulobrook is plundered by the Empire of Evaemere
+[y 75 m04] #2911   RAID      a caravan of Pellilmund is plundered by the Empire of Evaemere
+[y 75 m04] #2912   RAID      a caravan of Zanodor is plundered by the Principality of Keleford
+[y 75 m05] #2915   CAPTURE   the Principality of Keleford takes Gwynendor (pop 621) from the Empire of Evaemere
+[y 75 m05] #2916   SACK      the Principality of Keleford puts Gwynendor to the torch
+[y 75 m05] #2917   FIRE      fire breaks out in Gwynendor
+[y 75 m05] #2920   FIRE OUT  the fire in Gwynendor is out: 16% burned, 33 homes lost
+[y 75 m05] #2921   CAPTURE   the Empire of Evaemere takes Pellilmund (pop 860) from the Principality of Keleford
+[y 75 m05] #2922   SACK      the Empire of Evaemere puts Pellilmund to the torch
+[y 75 m05] #2923   FIRE      fire breaks out in Pellilmund
+[y 75 m05] #2926   FIRE OUT  the fire in Pellilmund is out: 15% burned, 42 homes lost
+[y 75 m05] #2929   REBUILT   Gwynendor rises again from the ashes
+[y 75 m05] #2930   CAPTURE   the Principality of Keleford takes Eliford (pop 55) from the Empire of Evaemere
+[y 75 m05] #2931   SACK      the Principality of Keleford puts Eliford to the torch
+[y 75 m05] #2932   FIRE      fire breaks out in Eliford
+[y 75 m05] #2935   FIRE OUT  the fire in Eliford is out: 19% burned, 4 homes lost
+[y 75 m06] #2938   CAPTURE   the Empire of Evaemere takes Ashastead (pop 159) from the Principality of Keleford
+[y 75 m06] #2939   SACK      the Empire of Evaemere puts Ashastead to the torch
+[y 75 m06] #2940   FIRE      fire breaks out in Ashastead
+[y 75 m06] #2943   FIRE OUT  the fire in Ashastead is out: 19% burned, 10 homes lost
+[y 75 m06] #2944   CAPTURE   the Principality of Keleford takes Duniafell (pop 188) from the Empire of Evaemere
+[y 75 m06] #2945   SACK      the Principality of Keleford puts Duniafell to the torch
+[y 75 m06] #2946   FIRE      fire breaks out in Duniafell
+[y 75 m06] #2949   FIRE OUT  the fire in Duniafell is out: 21% burned, 13 homes lost
+[y 75 m06] #2952   REBUILT   Ashastead rises again from the ashes
+[y 75 m07] #2953   PEACE     the Empire of Evaemere and the Principality of Keleford make peace
+[y 75 m07] #2954   REBUILT   Duniafell rises again from the ashes
+[y 75 m07] #2955   FAMINE    hunger in Quenuven (after the drought/plague)
+[y 75 m07] #2956   REBUILT   Eliford rises again from the ashes
+[y 75 m10] #2964   REBUILT   Elarthas rises again from the ashes
+[y 76 m01] #2973   FIRE OUT  the fire in Eluwyn is out: 4% burned, 19 homes lost
+[y 76 m02] #2975   PLOT      the Empire of Evaemere uncovers the conspiracy of Sigurd of Yriaford
+[y 76 m02] #2976   EXILE     Sigurd of Yriaford is exiled
+[y 76 m03] #2987   REBUILT   Eliaias rises again from the ashes
+[y 76 m05] #2994   DROUGHT   the fields of Caeliwyn wither
+[y 76 m09] #3009   FAMINE    hunger in Quenuven (after the drought/plague)
+[y 77 m08] #3029   WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 77 m08] #3030   PLAGUE    pestilence in the province of Noraemund
+[y 77 m09] #3038   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (118 fall)
+[y 77 m09] #3039   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (74 fall)
+[y 77 m09] #3040   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (48 fall)
+[y 77 m09] #3042   RAID      a caravan of Gwynendor is plundered by the Empire of Evaemere
+[y 77 m09] #3043   RAID      a caravan of Quenuven is plundered by the Empire of Evaemere
+[y 77 m09] #3044   RAID      a caravan of Evilfell is plundered by the Empire of Evaemere
+[y 77 m09] #3045   MARRIAGE  Sigurd of Wilewyn weds Frey of Quenawyn at Caelaeven
+[y 77 m09] #3046   PACT      the Principality of Keleford and the Principality of Quenoven are bound by marriage
+[y 77 m09] #3047   CAPTURE   the Empire of Evaemere takes Eliford (pop 60) from the Principality of Keleford
+[y 77 m10] #3049   RAID      a caravan of Toromund is plundered by the Principality of Keleford
+[y 77 m10] #3056   CAPTURE   the Principality of Keleford takes Halorholt (pop 327) from the Empire of Evaemere
+[y 77 m10] #3057   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (76 fall)
+[y 77 m10] #3058   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (49 fall)
+[y 77 m11] #3061   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (86 fall)
+[y 77 m11] #3062   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (56 fall)
+[y 77 m11] #3063   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (38 fall)
+[y 77 m11] #3065   RAID      a caravan of Halorholt is plundered by the Empire of Evaemere
+[y 77 m11] #3066   CAPTURE   the Empire of Evaemere takes Duniafell (pop 189) from the Principality of Keleford
+[y 77 m12] #3074   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (77 fall)
+[y 77 m12] #3075   RAID      a caravan of Duniafell is plundered by the Principality of Keleford
+[y 77 m12] #3076   RAID      a caravan of Eliaias is plundered by the Principality of Keleford
+[y 77 m12] #3077   RAID      a caravan of Pellilmund is plundered by the Principality of Keleford
+[y 77 m12] #3078   RAID      a caravan of Ashastead is plundered by the Principality of Keleford
+[y 77 m12] #3080   CAPTURE   the Principality of Keleford takes Eliford (pop 60) from the Empire of Evaemere
+[y 77 m12] #3083   CAPTURE   the Empire of Evaemere takes Ulobrook (pop 656) from the Principality of Keleford
+[y 77 m12] #3084   SACK      the Empire of Evaemere puts Ulobrook to the torch
+[y 77 m12] #3085   FIRE      fire breaks out in Ulobrook
+[y 77 m12] #3088   FIRE OUT  the fire in Ulobrook is out: 18% burned, 36 homes lost
+[y 78 m01] #3089   CAPTURE   the Principality of Keleford takes Duniafell (pop 189) from the Empire of Evaemere
+[y 78 m02] #3090   ORE       a rich lode is struck at Eliaias
+[y 78 m02] #3093   CAPTURE   the Principality of Keleford takes Fenilven (pop 239) from the Empire of Evaemere
+[y 78 m03] #3102   CAPTURE   the Empire of Evaemere takes Dunorgard (pop 26) from the Principality of Keleford
+[y 78 m03] #3105   CAPTURE   the Principality of Keleford takes Eliaias (pop 318) from the Empire of Evaemere
+[y 78 m04] #3112   FAMINE    hunger in Aliwick
+[y 78 m05] #3113   FAMINE    hunger in Eluwyn
+[y 78 m05] #3116   CAPTURE   the Principality of Keleford takes Aliwick (pop 908) from the Empire of Evaemere
+[y 78 m06] #3117   PEACE     the Principality of Keleford and the Empire of Evaemere make peace
+[y 79 m04] #3144   REBUILT   Eluwyn rises again from the ashes
+[y 79 m08] #3157   REBUILT   Ulobrook rises again from the ashes
+[y 79 m09] #3158   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 79 m10] #3165   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 79 m10] #3166   RAID      a caravan of Ashastead is plundered by the Principality of Quenoven
+[y 79 m10] #3171   CAPTURE   the Empire of Evaemere takes Draomere (pop 196) from the Principality of Quenoven
+[y 79 m11] #3174   CAPTURE   the Principality of Quenoven takes Fenilstead (pop 473) from the Empire of Evaemere
+[y 79 m11] #3175   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (91 fall)
+[y 79 m11] #3176   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (58 fall)
+[y 79 m11] #3177   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (38 fall)
+[y 79 m12] #3181   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (68 fall)
+[y 79 m12] #3182   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (45 fall)
+[y 79 m12] #3184   RAID      a caravan of Corigard is plundered by the Empire of Evaemere
+[y 79 m12] #3185   RAID      a caravan of Fenunford is plundered by the Empire of Evaemere
+[y 79 m12] #3190   FIRE OUT  the fire in Draamere is out: 1% burned, 8 homes lost
+[y 79 m12] #3191   REBUILT   Draamere rises again from the ashes
+[y 80 m01] #3193   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (81 fall)
+[y 80 m01] #3194   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (52 fall)
+[y 80 m01] #3196   RAID      a caravan of Varunmar is plundered by the Principality of Quenoven
+[y 80 m01] #3197   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 80 m01] #3198   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 80 m01] #3199   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 80 m01] #3202   CAPTURE   the Principality of Quenoven takes Wilenbrook (pop 368) from the Empire of Evaemere
+[y 80 m02] #3204   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (76 fall)
+[y 80 m02] #3205   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (49 fall)
+[y 80 m02] #3207   RAID      a caravan of Elarthas is plundered by the Empire of Evaemere
+[y 80 m02] #3209   RAID      a caravan of Fenedor is plundered by the Empire of Evaemere
+[y 80 m02] #3210   RAID      a caravan of Wilenbrook is plundered by the Empire of Evaemere
+[y 80 m02] #3211   CAPTURE   the Empire of Evaemere takes Galador (pop 400) from the Principality of Quenoven
+[y 80 m02] #3212   SACK      the Empire of Evaemere puts Galador to the torch
+[y 80 m02] #3213   FIRE      fire breaks out in Galador
+[y 80 m02] #3216   FIRE OUT  the fire in Galador is out: 19% burned, 23 homes lost
+[y 80 m03] #3225   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (73 fall)
+[y 80 m03] #3226   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (48 fall)
+[y 80 m03] #3228   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 80 m03] #3229   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 80 m03] #3230   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 80 m04] #3234   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (82 fall)
+[y 80 m04] #3235   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (53 fall)
+[y 80 m04] #3236   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (36 fall)
+[y 80 m04] #3238   MARRIAGE  Edda of Loriawyn weds Sigurd of Alunbrook at Ulormund
+[y 80 m04] #3241   RAID      a caravan of Kelunstead is plundered by the Empire of Evaemere
+[y 80 m04] #3242   RAID      a caravan of Kelunstead is plundered by the Empire of Evaemere
+[y 80 m05] #3245   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (73 fall)
+[y 80 m05] #3246   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (47 fall)
+[y 80 m05] #3248   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 80 m05] #3249   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 80 m05] #3250   RAID      a caravan of Ashastead is plundered by the Principality of Quenoven
+[y 80 m05] #3251   CAPTURE   the Principality of Quenoven takes Galador (pop 400) from the Empire of Evaemere
+[y 80 m06] #3253   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (76 fall)
+[y 80 m06] #3254   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (49 fall)
+[y 80 m06] #3256   RAID      a caravan of Fenedor is plundered by the Empire of Evaemere
+[y 80 m06] #3257   RAID      a caravan of Elarthas is plundered by the Empire of Evaemere
+[y 80 m06] #3258   RAID      a caravan of Elarthas is plundered by the Empire of Evaemere
+[y 80 m06] #3259   RAID      a caravan of Fenunford is plundered by the Empire of Evaemere
+[y 80 m06] #3260   RAID      a caravan of Corigard is plundered by the Empire of Evaemere
+[y 80 m07] #3268   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (80 fall)
+[y 80 m07] #3269   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (52 fall)
+[y 80 m07] #3271   RAID      a caravan of Varunmar is plundered by the Principality of Quenoven
+[y 80 m07] #3272   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 80 m07] #3273   RAID      a caravan of Ashastead is plundered by the Principality of Quenoven
+[y 80 m07] #3278   CAPTURE   the Principality of Quenoven takes Draomere (pop 234) from the Empire of Evaemere
+[y 80 m08] #3282   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (87 fall)
+[y 80 m08] #3283   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (54 fall)
+[y 80 m08] #3284   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (34 fall)
+[y 80 m09] #3292   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (58 fall)
+[y 80 m10] #3303   CAPTURE   the Empire of Evaemere takes Draomere (pop 234) from the Principality of Quenoven
+[y 80 m10] #3304   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (36 fall)
+[y 80 m10] #3308   CAPTURE   the Empire of Evaemere takes Galador (pop 400) from the Principality of Quenoven
+[y 80 m10] #3309   SACK      the Empire of Evaemere puts Galador to the torch
+[y 80 m10] #3310   FIRE      fire breaks out in Galador
+[y 80 m10] #3313   FIRE OUT  the fire in Galador is out: 18% burned, 23 homes lost
+[y 80 m11] #3317   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (67 fall)
+[y 80 m11] #3318   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (44 fall)
+[y 80 m11] #3320   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 80 m11] #3321   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 80 m11] #3322   RAID      a caravan of Ashastead is plundered by the Principality of Quenoven
+[y 80 m11] #3323   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 80 m12] #3327   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (82 fall)
+[y 80 m12] #3328   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (53 fall)
+[y 80 m12] #3329   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (36 fall)
+[y 80 m12] #3331   RAID      a caravan of Fenilstead is plundered by the Empire of Evaemere
+[y 80 m12] #3332   RAID      a caravan of Kelunstead is plundered by the Empire of Evaemere
+[y 80 m12] #3333   CAPTURE   the Empire of Evaemere takes Wilenbrook (pop 320) from the Principality of Quenoven
+[y 81 m01] #3337   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 81 m01] #3340   REBUILT   Fenilstead rises again from the ashes
+[y 81 m04] #3353   REBUILT   Pellilmund rises again from the ashes
+[y 82 m04] #3398   DEATH     Juta of Galestead (ruler) dies aged 85 at Kelunstead
+[y 82 m04] #3399   CROWN     Frey of Quenawyn succeeds Juta of Galestead in the Principality of Quenoven
+[y 82 m08] #3410   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 82 m09] #3413   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 82 m09] #3419   FIRE OUT  the fire in Ulobrook is out: 11% burned, 23 homes lost
+[y 82 m09] #3423   REBUILT   Varunmar rises again from the ashes
+[y 82 m09] #3426   REBUILT   Ulobrook rises again from the ashes
+[y 84 m10] #3494   FIRE OUT  the fire in Toromund is out: 10% burned, 26 homes lost
+[y 85 m05] #3522   REBUILT   Variawyn rises again from the ashes
+[y 85 m07] #3535   FIRE OUT  the fire in Draamere is out: 2% burned, 13 homes lost
+[y 85 m07] #3536   REBUILT   Draamere rises again from the ashes
+[y 85 m11] #3556   REBUILT   Halorholt rises again from the ashes
+[y 86 m02] #3570   REBUILT   Toromund rises again from the ashes
+[y 86 m06] #3584   REBUILT   Varenford rises again from the ashes
+[y 86 m10] #3602   FIRE OUT  the fire in Ashastead is out: 10% burned, 6 homes lost
+[y 86 m11] #3605   REBUILT   Ashastead rises again from the ashes
+[y 87 m02] #3608   WAR       the Principality of Keleford declares war on the Empire of Evaemere
+[y 87 m03] #3611   RAID      a caravan of Ulobrook is plundered by the Principality of Keleford
+[y 87 m03] #3612   RAID      a caravan of Ulormund is plundered by the Principality of Keleford
+[y 87 m03] #3613   RAID      a caravan of Eliaias is plundered by the Empire of Evaemere
+[y 87 m03] #3614   RAID      a caravan of Fenilven is plundered by the Empire of Evaemere
+[y 87 m03] #3615   RAID      a caravan of Ashastead is plundered by the Principality of Keleford
+[y 87 m03] #3619   FIRE OUT  the fire in Duniafell is out: 16% burned, 10 homes lost
+[y 87 m04] #3620   REBUILT   Duniafell rises again from the ashes
+[y 87 m04] #3623   CAPTURE   the Empire of Evaemere takes Aliwick (pop 937) from the Principality of Keleford
+[y 87 m04] #3625   SACK      the Empire of Evaemere puts Aliwick to the torch
+[y 87 m04] #3626   FIRE      fire breaks out in Aliwick
+[y 87 m04] #3629   FIRE OUT  the fire in Aliwick is out: 16% burned, 44 homes lost
+[y 87 m05] #3633   REBUILT   Varaestead rises again from the ashes
+[y 87 m05] #3638   CAPTURE   the Empire of Evaemere takes Eliaias (pop 326) from the Principality of Keleford
+[y 87 m06] #3641   FAMINE    hunger in Zanodor
+[y 87 m06] #3645   FIRE OUT  the fire in Yrestead is out: 10% burned, 12 homes lost
+[y 87 m06] #3648   REBUILT   Yrestead rises again from the ashes
+[y 87 m06] #3649   CAPTURE   the Empire of Evaemere takes Fenilven (pop 256) from the Principality of Keleford
+[y 87 m06] #3650   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (86 fall)
+[y 87 m06] #3651   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (58 fall)
+[y 87 m07] #3654   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (99 fall)
+[y 87 m07] #3655   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (63 fall)
+[y 87 m07] #3656   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (43 fall)
+[y 87 m07] #3658   CAPTURE   the Empire of Evaemere takes Eliford (pop 56) from the Principality of Keleford
+[y 87 m08] #3660   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (76 fall)
+[y 87 m08] #3661   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (51 fall)
+[y 87 m08] #3663   RAID      a caravan of Ulobrook is plundered by the Principality of Keleford
+[y 87 m08] #3664   RAID      a caravan of Fenilven is plundered by the Principality of Keleford
+[y 87 m08] #3665   RAID      a caravan of Yrestead is plundered by the Principality of Keleford
+[y 87 m08] #3666   RAID      a caravan of Varunmar is plundered by the Principality of Keleford
+[y 87 m08] #3667   RAID      a caravan of Yrestead is plundered by the Principality of Keleford
+[y 87 m09] #3673   DROUGHT   the fields of Kelaemund wither
+[y 87 m09] #3674   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (89 fall)
+[y 87 m09] #3675   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (57 fall)
+[y 87 m09] #3676   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (39 fall)
+[y 87 m09] #3678   RAID      a caravan of Evilfell is plundered by the Empire of Evaemere
+[y 87 m09] #3679   RAID      a caravan of Variawyn is plundered by the Empire of Evaemere
+[y 87 m09] #3680   RAID      a caravan of Varenford is plundered by the Empire of Evaemere
+[y 87 m10] #3685   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (81 fall)
+[y 87 m10] #3686   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (53 fall)
+[y 87 m10] #3688   RAID      a caravan of Ulobrook is plundered by the Principality of Keleford
+[y 87 m10] #3689   RAID      a caravan of Draomere is plundered by the Principality of Keleford
+[y 87 m10] #3690   RAID      a caravan of Fenilven is plundered by the Principality of Keleford
+[y 87 m10] #3691   RAID      a caravan of Aliwick is plundered by the Principality of Keleford
+[y 87 m10] #3692   RAID      a caravan of Varunmar is plundered by the Principality of Keleford
+[y 87 m10] #3693   CAPTURE   the Principality of Keleford takes Eliford (pop 56) from the Empire of Evaemere
+[y 87 m10] #3698   FIRE OUT  the fire in Zanodor is out: 3% burned, 22 homes lost
+[y 87 m11] #3700   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (83 fall)
+[y 87 m11] #3701   BATTLE    the Empire of Evaemere defeats the Principality of Keleford (54 fall)
+[y 87 m11] #3703   RAID      a caravan of Quenuven is plundered by the Empire of Evaemere
+[y 87 m11] #3704   RAID      a caravan of Draagard is plundered by the Empire of Evaemere
+[y 87 m11] #3705   RAID      a caravan of Draamere is plundered by the Empire of Evaemere
+[y 87 m11] #3706   RAID      a caravan of Draamere is plundered by the Empire of Evaemere
+[y 87 m11] #3707   REBUILT   Zanodor rises again from the ashes
+[y 87 m11] #3708   FAMINE    hunger in Draamere
+[y 87 m11] #3709   CAPTURE   the Empire of Evaemere takes Eliford (pop 56) from the Principality of Keleford
+[y 87 m11] #3710   SACK      the Empire of Evaemere puts Eliford to the torch
+[y 87 m11] #3711   FIRE      fire breaks out in Eliford
+[y 87 m11] #3714   FIRE OUT  the fire in Eliford is out: 19% burned, 3 homes lost
+[y 87 m12] #3718   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (84 fall)
+[y 87 m12] #3719   BATTLE    the Principality of Keleford defeats the Empire of Evaemere (54 fall)
+[y 87 m12] #3721   RAID      a caravan of Ulormund is plundered by the Principality of Keleford
+[y 87 m12] #3722   RAID      a caravan of Fenilven is plundered by the Principality of Keleford
+[y 87 m12] #3723   RAID      a caravan of Draomere is plundered by the Principality of Keleford
+[y 87 m12] #3724   RAID      a caravan of Pellilmund is plundered by the Principality of Keleford
+[y 87 m12] #3725   RAID      a caravan of Zanodor is plundered by the Principality of Keleford
+[y 88 m01] #3730   FAMINE    hunger in Moraedor (after the drought/plague)
+[y 88 m01] #3732   PEACE     the Principality of Keleford and the Empire of Evaemere make peace
+[y 88 m01] #3735   FAMINE    hunger in Corigard (after the drought/plague)
+[y 88 m02] #3742   FAMINE    hunger in Selaethas (after the drought/plague)
+[y 88 m02] #3743   MUTINY    Bertha of Bramenven rises against the Empire of Evaemere: 7 settlements break away as the Principality of Draarias
+[y 88 m02] #3744   RECOGNISE the Empire of Evaemere accepts the independence of the Principality of Draarias
+[y 88 m03] #3749   WAR       the Principality of Quenoven declares war on the Principality of Draarias
+[y 88 m03] #3755   REBUILT   Draagard rises again from the ashes
+[y 88 m04] #3760   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (67 fall)
+[y 88 m04] #3761   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (44 fall)
+[y 88 m04] #3763   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 88 m04] #3764   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 88 m04] #3768   CAPTURE   the Principality of Quenoven takes Galador (pop 80) from the Principality of Draarias
+[y 88 m05] #3770   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (57 fall)
+[y 88 m05] #3771   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (37 fall)
+[y 88 m05] #3778   REBUILT   Halorholt rises again from the ashes
+[y 88 m06] #3783   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (49 fall)
+[y 88 m06] #3784   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (32 fall)
+[y 88 m06] #3786   RAID      a caravan of Elarthas is plundered by the Principality of Draarias
+[y 88 m06] #3787   RAID      a caravan of Dunarmar is plundered by the Principality of Draarias
+[y 88 m07] #3792   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (55 fall)
+[y 88 m07] #3794   REBUILT   Eliford rises again from the ashes
+[y 88 m08] #3797   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (62 fall)
+[y 88 m08] #3798   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (41 fall)
+[y 88 m08] #3802   CAPTURE   the Principality of Quenoven takes Ulobrook (pop 685) from the Principality of Draarias
+[y 88 m09] #3803   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 88 m09] #3805   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (48 fall)
+[y 88 m09] #3806   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (31 fall)
+[y 88 m09] #3808   RAID      a caravan of Aliwick is plundered by the Principality of Quenoven
+[y 88 m09] #3809   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 88 m09] #3810   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 88 m10] #3817   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (42 fall)
+[y 88 m10] #3819   FAMINE    hunger in Dunarmar
+[y 88 m10] #3820   RAID      a caravan of Corigard is plundered by the Principality of Draarias
+[y 88 m10] #3821   RAID      a caravan of Elarthas is plundered by the Principality of Draarias
+[y 88 m10] #3828   CAPTURE   the Empire of Evaemere takes Galador (pop 79) from the Principality of Quenoven
+[y 88 m10] #3829   CAPTURE   the Empire of Evaemere takes Draenmere (pop 13) from the Principality of Quenoven
+[y 88 m11] #3835   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (74 fall)
+[y 88 m11] #3836   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (49 fall)
+[y 88 m11] #3838   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (48 fall)
+[y 88 m11] #3839   FALLEN    Frey of Quenawyn (ruler) falls leading the host of the Principality of Quenoven
+[y 88 m11] #3841   CROWN     Fulk of Rosemere succeeds Frey of Quenawyn in the Principality of Quenoven
+[y 88 m11] #3842   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 88 m11] #3843   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 88 m11] #3844   RAID      a caravan of Draenmere is plundered by the Principality of Quenoven
+[y 88 m11] #3845   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 88 m11] #3846   RAID      a caravan of Zanodor is plundered by the Principality of Quenoven
+[y 88 m11] #3852   CAPTURE   the Principality of Quenoven takes Draenmere (pop 13) from the Empire of Evaemere
+[y 88 m11] #3853   SACK      the Principality of Quenoven puts Draenmere to the torch
+[y 88 m11] #3854   FIRE      fire breaks out in Draenmere
+[y 88 m12] #3859   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (73 fall)
+[y 88 m12] #3860   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (45 fall)
+[y 88 m12] #3861   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (29 fall)
+[y 88 m12] #3863   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (39 fall)
+[y 88 m12] #3865   FIRE OUT  the fire in Draenmere is out: 18% burned, 1 homes lost
+[y 88 m12] #3866   RAID      a caravan of Corigard is plundered by the Principality of Draarias
+[y 88 m12] #3868   RAID      a caravan of Elarthas is plundered by the Principality of Draarias
+[y 88 m12] #3869   MUTINY    Njal of Wililford rises against the Principality of Keleford: 7 settlements break away as the Free League of Rosiathas
+[y 88 m12] #3870   RECOGNISE the Principality of Keleford accepts the independence of the Free League of Rosiathas
+[y 89 m01] #3875   RAID      a caravan of Zanodor is plundered by the Principality of Quenoven
+[y 89 m01] #3876   RAID      a caravan of Galador is plundered by the Principality of Quenoven
+[y 89 m01] #3877   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 89 m01] #3878   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 89 m01] #3879   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 89 m01] #3880   RAID      a caravan of Aliwick is plundered by the Principality of Quenoven
+[y 89 m01] #3881   CAPTURE   the Empire of Evaemere takes Ulobrook (pop 685) from the Principality of Quenoven
+[y 89 m01] #3882   SACK      the Empire of Evaemere puts Ulobrook to the torch
+[y 89 m01] #3883   FIRE      fire breaks out in Ulobrook
+[y 89 m01] #3884   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (57 fall)
+[y 89 m01] #3886   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (75 fall)
+[y 89 m01] #3887   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (48 fall)
+[y 89 m01] #3893   FIRE OUT  the fire in Ulobrook is out: 18% burned, 36 homes lost
+[y 89 m02] #3896   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (80 fall)
+[y 89 m02] #3897   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (49 fall)
+[y 89 m02] #3898   FALLEN    Gisla of Coraemund (noble) falls leading the host of the Principality of Draarias
+[y 89 m02] #3900   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (47 fall)
+[y 89 m02] #3901   FALLEN    Cedric of Fenarric (noble) falls leading the host of the Principality of Quenoven
+[y 89 m02] #3903   FALLEN    Juta of Bramoias (noble) falls leading the host of the Empire of Evaemere
+[y 89 m02] #3905   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (29 fall)
+[y 89 m02] #3907   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (28 fall)
+[y 89 m02] #3912   CAPTURE   the Principality of Quenoven takes Wilenbrook (pop 336) from the Empire of Evaemere
+[y 89 m03] #3917   PLAGUE    pestilence in the province of Ulofell
+[y 89 m03] #3918   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (31 fall)
+[y 89 m03] #3920   RAID      a caravan of Wilenbrook is plundered by the Principality of Draarias
+[y 89 m03] #3921   RAID      a caravan of Kelunstead is plundered by the Principality of Draarias
+[y 89 m04] #3924   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (55 fall)
+[y 89 m04] #3926   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (83 fall)
+[y 89 m04] #3927   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (52 fall)
+[y 89 m04] #3928   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (34 fall)
+[y 89 m04] #3930   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 89 m04] #3931   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 89 m04] #3932   RAID      a caravan of Zanodor is plundered by the Principality of Quenoven
+[y 89 m04] #3933   RAID      a caravan of Ashastead is plundered by the Principality of Quenoven
+[y 89 m04] #3934   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 89 m04] #3935   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 89 m04] #3936   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 89 m04] #3937   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 89 m05] #3941   ORE       a rich lode is struck at Moraedor
+[y 89 m05] #3942   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (48 fall)
+[y 89 m05] #3943   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (30 fall)
+[y 89 m05] #3945   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (50 fall)
+[y 89 m05] #3949   RAID      a caravan of Draenmere is plundered by the Empire of Evaemere
+[y 89 m05] #3950   RAID      a caravan of Wilenbrook is plundered by the Empire of Evaemere
+[y 89 m05] #3951   RAID      a caravan of Fenedor is plundered by the Empire of Evaemere
+[y 89 m05] #3952   RAID      a caravan of Kelunstead is plundered by the Empire of Evaemere
+[y 89 m05] #3953   RAID      a caravan of Fenilstead is plundered by the Empire of Evaemere
+[y 89 m05] #3954   CAPTURE   the Empire of Evaemere takes Wilenbrook (pop 336) from the Principality of Quenoven
+[y 89 m05] #3955   REBUILT   Draenmere rises again from the ashes
+[y 89 m06] #3958   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (70 fall)
+[y 89 m06] #3959   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (55 fall)
+[y 89 m06] #3960   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (43 fall)
+[y 89 m06] #3962   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (33 fall)
+[y 89 m06] #3964   RAID      a caravan of Draomere is plundered by the Principality of Quenoven
+[y 89 m06] #3965   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 89 m06] #3966   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 89 m06] #3967   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 89 m06] #3968   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 89 m06] #3969   RAID      a caravan of Toromund is plundered by the Principality of Quenoven
+[y 89 m06] #3970   FAMINE    hunger in Aliwick
+[y 89 m07] #3975   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (59 fall)
+[y 89 m07] #3976   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (32 fall)
+[y 89 m07] #3980   RAID      a caravan of Dunarmar is plundered by the Principality of Draarias
+[y 89 m07] #3981   RAID      a caravan of Fenilstead is plundered by the Principality of Draarias
+[y 89 m07] #3982   RAID      a caravan of Fenedor is plundered by the Principality of Draarias
+[y 89 m07] #3983   RAID      a caravan of Kelunstead is plundered by the Principality of Draarias
+[y 89 m07] #3984   RAID      a caravan of Fenunford is plundered by the Principality of Draarias
+[y 89 m07] #3985   CAPTURE   the Empire of Evaemere takes Draenmere (pop 11) from the Principality of Quenoven
+[y 89 m07] #3988   CAPTURE   the Empire of Evaemere takes Varaestead (pop 52) from the Principality of Quenoven
+[y 89 m08] #3990   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (53 fall)
+[y 89 m08] #3992   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (74 fall)
+[y 89 m08] #3993   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (45 fall)
+[y 89 m08] #3994   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (28 fall)
+[y 89 m09] #4004   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (51 fall)
+[y 89 m09] #4006   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (55 fall)
+[y 89 m09] #4007   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 89 m09] #4008   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 89 m09] #4009   REBUILT   Ulobrook rises again from the ashes
+[y 89 m09] #4010   RAID      a caravan of Ulobrook is plundered by the Principality of Quenoven
+[y 89 m09] #4011   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 89 m09] #4012   RAID      a caravan of Pellilmund is plundered by the Principality of Quenoven
+[y 89 m10] #4018   CAPTURE   the Principality of Quenoven takes Varaestead (pop 52) from the Empire of Evaemere
+[y 89 m10] #4019   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (34 fall)
+[y 89 m10] #4021   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (60 fall)
+[y 89 m10] #4022   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (40 fall)
+[y 89 m10] #4026   CAPTURE   the Empire of Evaemere takes Fenilstead (pop 458) from the Principality of Quenoven
+[y 89 m10] #4028   SACK      the Empire of Evaemere puts Fenilstead to the torch
+[y 89 m10] #4029   FIRE      fire breaks out in Fenilstead
+[y 89 m10] #4032   FIRE OUT  the fire in Fenilstead is out: 20% burned, 31 homes lost
+[y 89 m10] #4036   REBUILT   Fenilstead rises again from the ashes
+[y 89 m11] #4039   WAR       the Principality of Keleford declares war on the Principality of Draarias
+[y 89 m11] #4042   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (64 fall)
+[y 89 m11] #4046   RAID      a caravan of Eluwyn is plundered by the Principality of Draarias
+[y 89 m11] #4047   RAID      a caravan of Yrestead is plundered by the Principality of Quenoven
+[y 89 m11] #4048   RAID      a caravan of Gwynendor is plundered by the Principality of Draarias
+[y 89 m11] #4049   RAID      a caravan of Gwynendor is plundered by the Principality of Draarias
+[y 89 m11] #4052   FIRE OUT  the fire in Zanodor is out: 1% burned, 9 homes lost
+[y 89 m12] #4054   BATTLE    the Principality of Keleford defeats the Principality of Draarias (54 fall)
+[y 89 m12] #4055   BATTLE    the Principality of Keleford defeats the Principality of Draarias (35 fall)
+[y 89 m12] #4061   CAPTURE   the Principality of Quenoven takes Fenilstead (pop 460) from the Empire of Evaemere
+[y 90 m01] #4066   DROUGHT   the fields of Corendor wither
+[y 90 m01] #4067   BATTLE    the Principality of Draarias defeats the Principality of Keleford (52 fall)
+[y 90 m01] #4068   BATTLE    the Principality of Draarias defeats the Principality of Keleford (32 fall)
+[y 90 m01] #4071   RAID      a caravan of Gwynendor is plundered by the Principality of Draarias
+[y 90 m01] #4072   CAPTURE   the Principality of Quenoven takes Wilenbrook (pop 336) from the Empire of Evaemere
+[y 90 m01] #4073   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (38 fall)
+[y 90 m02] #4075   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 90 m02] #4077   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (38 fall)
+[y 90 m02] #4079   CAPTURE   the Principality of Keleford takes Eliford (pop 59) from the Principality of Draarias
+[y 90 m02] #4080   SACK      the Principality of Keleford puts Eliford to the torch
+[y 90 m02] #4081   FIRE      fire breaks out in Eliford
+[y 90 m02] #4084   FIRE OUT  the fire in Eliford is out: 19% burned, 3 homes lost
+[y 90 m02] #4085   FAMINE    hunger in Elarthas (after the drought/plague)
+[y 90 m03] #4087   PEACE     the Principality of Keleford and the Principality of Draarias make peace
+[y 90 m03] #4088   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (45 fall)
+[y 90 m03] #4089   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (28 fall)
+[y 90 m04] #4094   WAR       the Free League of Rosiathas declares war on the Principality of Keleford
+[y 90 m04] #4095   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (35 fall)
+[y 90 m04] #4096   FALLEN    Edda of Zanenfell (noble) falls leading the host of the Principality of Quenoven
+[y 90 m04] #4101   RAID      a caravan of Fenunford is plundered by the Principality of Draarias
+[y 90 m04] #4102   RAID      a caravan of Dunarmar is plundered by the Principality of Draarias
+[y 90 m04] #4103   RAID      a caravan of Kelunstead is plundered by the Principality of Draarias
+[y 90 m04] #4104   RAID      a caravan of Wilenbrook is plundered by the Principality of Draarias
+[y 90 m04] #4105   REBUILT   Zanodor rises again from the ashes
+[y 90 m04] #4108   REBUILT   Eliford rises again from the ashes
+[y 90 m05] #4112   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (53 fall)
+[y 90 m05] #4114   RAID      a caravan of Gwynendor is plundered by the Free League of Rosiathas
+[y 90 m05] #4115   RAID      a caravan of Halorholt is plundered by the Free League of Rosiathas
+[y 90 m05] #4116   RAID      a caravan of Eluwyn is plundered by the Free League of Rosiathas
+[y 90 m05] #4117   RAID      a caravan of Quenuven is plundered by the Principality of Keleford
+[y 90 m05] #4118   RAID      a caravan of Fenilven is plundered by the Principality of Quenoven
+[y 90 m05] #4119   CAPTURE   the Principality of Quenoven takes Pellilmund (pop 822) from the Principality of Draarias
+[y 90 m05] #4120   CAPTURE   the Free League of Rosiathas takes Halorholt (pop 333) from the Principality of Keleford
+[y 90 m05] #4124   REBUILT   Wilenbrook rises again from the ashes
+[y 90 m05] #4125   CAPTURE   the Principality of Quenoven takes Ashastead (pop 148) from the Principality of Draarias
+[y 90 m06] #4128   WAR       the Empire of Evaemere declares war on the Free League of Rosiathas
+[y 90 m06] #4130   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (41 fall)
+[y 90 m06] #4132   RAID      a caravan of Draomere is plundered by the Free League of Rosiathas
+[y 90 m06] #4133   RAID      a caravan of Aliwick is plundered by the Free League of Rosiathas
+[y 90 m06] #4134   RAID      a caravan of Toromund is plundered by the Free League of Rosiathas
+[y 90 m06] #4135   RAID      a caravan of Draenmere is plundered by the Free League of Rosiathas
+[y 90 m06] #4136   CAPTURE   the Principality of Keleford takes Variawyn (pop 246) from the Free League of Rosiathas
+[y 90 m06] #4137   RAID      a caravan of Rosenfell is plundered by the Principality of Keleford
+[y 90 m06] #4145   CAPTURE   the Free League of Rosiathas takes Eliford (pop 59) from the Principality of Keleford
+[y 90 m06] #4146   CAPTURE   the Free League of Rosiathas takes Duniafell (pop 206) from the Principality of Keleford
+[y 90 m07] #4148   PEACE     the Empire of Evaemere and the Free League of Rosiathas make peace
+[y 90 m07] #4149   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (38 fall)
+[y 90 m07] #4150   FALLEN    Bertha of Bramenven (ruler) falls leading the host of the Principality of Draarias
+[y 90 m07] #4152   CROWN     Corwin of Noraestead succeeds Bertha of Bramenven in the Principality of Draarias
+[y 90 m07] #4159   FAMINE    hunger in Zanodor
+[y 90 m08] #4161   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (36 fall)
+[y 90 m08] #4163   CAPTURE   the Principality of Keleford takes Quenuven (pop 803) from the Free League of Rosiathas
+[y 90 m08] #4164   SACK      the Principality of Keleford puts Quenuven to the torch
+[y 90 m08] #4165   FIRE      fire breaks out in Quenuven
+[y 90 m08] #4170   FIRE OUT  the fire in Quenuven is out: 20% burned, 51 homes lost
+[y 90 m09] #4172   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (34 fall)
+[y 90 m09] #4174   CAPTURE   the Free League of Rosiathas takes Gwynendor (pop 609) from the Principality of Keleford
+[y 90 m09] #4175   SACK      the Free League of Rosiathas puts Gwynendor to the torch
+[y 90 m09] #4176   FIRE      fire breaks out in Gwynendor
+[y 90 m09] #4179   FIRE OUT  the fire in Gwynendor is out: 18% burned, 35 homes lost
+[y 90 m09] #4180   CAPTURE   the Principality of Keleford takes Varenford (pop 179) from the Free League of Rosiathas
+[y 90 m09] #4181   FAMINE    hunger in Quenuven
+[y 90 m10] #4183   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (33 fall)
+[y 90 m11] #4189   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (31 fall)
+[y 90 m11] #4191   CAPTURE   the Principality of Keleford takes Draagard (pop 201) from the Free League of Rosiathas
+[y 90 m12] #4195   BATTLE    the Principality of Draarias defeats the Principality of Quenoven (28 fall)
+[y 90 m12] #4197   RAID      a caravan of Fenilstead is plundered by the Principality of Draarias
+[y 90 m12] #4200   CAPTURE   the Principality of Keleford takes Evilfell (pop 315) from the Free League of Rosiathas
+[y 91 m01] #4202   PEACE     the Principality of Draarias and the Principality of Quenoven make peace
+[y 91 m01] #4203   PEACE     the Principality of Keleford and the Free League of Rosiathas make peace
+[y 91 m01] #4204   PLAGUE    pestilence in the province of Dununwyn
+[y 91 m05] #4218   FAMINE    hunger in Yrestead
+[y 91 m06] #4223   REBUILT   Gwynendor rises again from the ashes
+[y 91 m07] #4226   WAR       the Principality of Quenoven declares war on the Principality of Draarias
+[y 91 m07] #4235   REBUILT   Quenuven rises again from the ashes
+[y 91 m08] #4238   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (47 fall)
+[y 91 m08] #4240   RAID      a caravan of Zanodor is plundered by the Principality of Quenoven
+[y 91 m09] #4244   WAR       the Empire of Evaemere declares war on the Free League of Rosiathas
+[y 91 m09] #4245   DROUGHT   the fields of Kelaemund wither
+[y 91 m09] #4246   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (43 fall)
+[y 91 m10] #4254   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (39 fall)
+[y 91 m10] #4256   RAID      a caravan of Selaethas is plundered by the Free League of Rosiathas
+[y 91 m10] #4257   RAID      a caravan of Yrestead is plundered by the Free League of Rosiathas
+[y 91 m10] #4258   RAID      a caravan of Gwynendor is plundered by the Empire of Evaemere
+[y 91 m10] #4259   RAID      a caravan of Ulormund is plundered by the Free League of Rosiathas
+[y 91 m10] #4266   CAPTURE   the Empire of Evaemere takes Eliford (pop 48) from the Free League of Rosiathas
+[y 91 m10] #4267   SACK      the Empire of Evaemere puts Eliford to the torch
+[y 91 m10] #4268   FIRE      fire breaks out in Eliford
+[y 91 m10] #4271   FIRE OUT  the fire in Eliford is out: 22% burned, 3 homes lost
+[y 91 m11] #4273   PLAGUE    pestilence in the province of Kelaemund
+[y 91 m11] #4274   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (37 fall)
+[y 91 m11] #4278   FAMINE    hunger in Zanodor
+[y 91 m11] #4279   CAPTURE   the Free League of Rosiathas takes Dunorgard (pop 25) from the Empire of Evaemere
+[y 91 m11] #4281   CAPTURE   the Empire of Evaemere takes Duniafell (pop 210) from the Free League of Rosiathas
+[y 91 m11] #4282   SACK      the Empire of Evaemere puts Duniafell to the torch
+[y 91 m11] #4283   FIRE      fire breaks out in Duniafell
+[y 91 m11] #4286   FIRE OUT  the fire in Duniafell is out: 17% burned, 11 homes lost
+[y 91 m12] #4288   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (34 fall)
+[y 91 m12] #4294   FIRE OUT  the fire in Zanodor is out: 9% burned, 55 homes lost
+[y 91 m12] #4295   FAMINE    hunger in Moraedor (after the drought/plague)
+[y 92 m01] #4296   WAR       the Principality of Draarias declares war on the Empire of Evaemere
+[y 92 m01] #4298   BATTLE    the Principality of Quenoven defeats the Principality of Draarias (32 fall)
+[y 92 m01] #4302   CAPTURE   the Empire of Evaemere takes Gwynendor (pop 506) from the Free League of Rosiathas
+[y 92 m01] #4305   FAMINE    hunger in Corigard (after the drought/plague)
+[y 92 m02] #4306   FAMINE    hunger in Selaethas (after the drought/plague)
+[y 92 m03] #4317   PEACE     the Principality of Draarias and the Principality of Quenoven make peace
+[y 92 m03] #4320   CAPTURE   the Empire of Evaemere takes Halorholt (pop 322) from the Free League of Rosiathas
+[y 92 m03] #4321   BATTLE    the Empire of Evaemere defeats the Free League of Rosiathas (41 fall)
+[y 92 m04] #4325   REBUILT   Eliford rises again from the ashes
+[y 92 m04] #4327   BATTLE    the Empire of Evaemere defeats the Free League of Rosiathas (31 fall)
+[y 92 m05] #4331   PLAGUE    pestilence in the province of Wiluven
+[y 92 m05] #4332   BATTLE    the Empire of Evaemere defeats the Free League of Rosiathas (29 fall)
+[y 92 m06] #4337   PEACE     the Principality of Draarias and the Empire of Evaemere make peace
+[y 92 m06] #4338   BATTLE    the Empire of Evaemere defeats the Free League of Rosiathas (27 fall)
+[y 92 m06] #4345   FAMINE    hunger in Draamere
+[y 92 m06] #4346   REBUILT   Duniafell rises again from the ashes
+[y 92 m06] #4347   REBUILT   Varunmar rises again from the ashes
+[y 92 m07] #4348   WAR       the Principality of Quenoven declares war on the Principality of Draarias
+[y 92 m07] #4349   PEACE     the Free League of Rosiathas and the Empire of Evaemere make peace
+[y 92 m08] #4357   FAMINE    hunger in Zanodor
+[y 92 m09] #4363   CAPTURE   the Principality of Quenoven takes Zanodor (pop 1366) from the Principality of Draarias
+[y 92 m09] #4365   COURT     the Principality of Draarias moves its court to Fenilven
+[y 92 m10] #4373   CAPTURE   the Principality of Quenoven takes Fenilven (pop 382) from the Principality of Draarias
+[y 92 m10] #4374   FALL      the Principality of Draarias is no more (taken by the Principality of Quenoven)
+[y 92 m11] #4375   DROUGHT   the fields of Wiluven wither
+[y 92 m12] #4378   ORE       a rich lode is struck at Eliaias
+[y 93 m03] #4389   FIRE OUT  the fire in Eluwyn is out: 11% burned, 47 homes lost
+[y 93 m03] #4391   REBUILT   Eluwyn rises again from the ashes
+[y 93 m04] #4396   DROUGHT   the fields of Ulofell wither
+[y 93 m06] #4399   FAMINE    hunger in Dunarmar (after the drought/plague)
+[y 93 m07] #4400   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 93 m08] #4403   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 93 m08] #4404   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 93 m08] #4405   RAID      a caravan of Galador is plundered by the Principality of Quenoven
+[y 93 m08] #4406   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 93 m08] #4409   CAPTURE   the Principality of Quenoven takes Draenmere (pop 8) from the Empire of Evaemere
+[y 93 m08] #4410   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (96 fall)
+[y 93 m08] #4411   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (61 fall)
+[y 93 m08] #4412   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (41 fall)
+[y 93 m08] #4417   REBUILT   Fenilstead rises again from the ashes
+[y 93 m08] #4418   CAPTURE   the Principality of Quenoven takes Galador (pop 47) from the Empire of Evaemere
+[y 93 m08] #4419   SACK      the Principality of Quenoven puts Galador to the torch
+[y 93 m08] #4420   FIRE      fire breaks out in Galador
+[y 93 m08] #4423   FIRE OUT  the fire in Galador is out: 18% burned, 3 homes lost
+[y 93 m09] #4425   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (83 fall)
+[y 93 m09] #4426   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (50 fall)
+[y 93 m09] #4427   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (32 fall)
+[y 93 m10] #4434   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 94 m03] #4447   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 94 m04] #4451   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 94 m04] #4457   REBUILT   Dunarmar rises again from the ashes
+[y 94 m05] #4461   REBUILT   Eliaias rises again from the ashes
+[y 94 m11] #4483   FIRE OUT  the fire in Zaniawyn is out: 2% burned, 14 homes lost
+[y 94 m11] #4484   REBUILT   Zaniawyn rises again from the ashes
+[y 94 m12] #4489   REBUILT   Galador rises again from the ashes
+[y 95 m03] #4499   FIRE OUT  the fire in Toromund is out: 13% burned, 50 homes lost
+[y 95 m08] #4509   ORE       a rich lode is struck at Moraedor
+[y 95 m11] #4512   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 95 m12] #4515   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (98 fall)
+[y 95 m12] #4516   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (63 fall)
+[y 95 m12] #4517   BATTLE    the Principality of Quenoven defeats the Empire of Evaemere (43 fall)
+[y 95 m12] #4521   RAID      a caravan of Ulormund is plundered by the Principality of Quenoven
+[y 95 m12] #4522   CAPTURE   the Principality of Quenoven takes Draomere (pop 517) from the Empire of Evaemere
+[y 96 m01] #4524   BATTLE    the Empire of Evaemere defeats the Principality of Quenoven (74 fall)
+[y 96 m01] #4525   RAID      a caravan of Fenilstead is plundered by the Empire of Evaemere
+[y 96 m01] #4526   RAID      a caravan of Fenilstead is plundered by the Empire of Evaemere
+[y 96 m01] #4527   RAID      a caravan of Fenunford is plundered by the Empire of Evaemere
+[y 96 m01] #4528   CAPTURE   the Principality of Quenoven takes Ulobrook (pop 726) from the Empire of Evaemere
+[y 96 m01] #4529   RAID      a caravan of Galador is plundered by the Empire of Evaemere
+[y 96 m01] #4530   RAID      a caravan of Wilenbrook is plundered by the Empire of Evaemere
+[y 96 m02] #4535   CAPTURE   the Empire of Evaemere takes Draomere (pop 516) from the Principality of Quenoven
+[y 96 m03] #4538   CAPTURE   the Principality of Quenoven takes Halorholt (pop 313) from the Empire of Evaemere
+[y 96 m03] #4539   CAPTURE   the Empire of Evaemere takes Galador (pop 45) from the Principality of Quenoven
+[y 96 m04] #4544   CAPTURE   the Empire of Evaemere takes Draenmere (pop 8) from the Principality of Quenoven
+[y 96 m04] #4545   CAPTURE   the Empire of Evaemere takes Varaestead (pop 39) from the Principality of Quenoven
+[y 96 m05] #4548   WAR       the Principality of Keleford declares war on the Free League of Rosiathas
+[y 96 m05] #4549   CAPTURE   the Principality of Quenoven takes Eliford (pop 51) from the Empire of Evaemere
+[y 96 m06] #4552   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (39 fall)
+[y 96 m06] #4554   RAID      a caravan of Draamere is plundered by the Principality of Keleford
+[y 96 m06] #4555   CAPTURE   the Empire of Evaemere takes Elarthas (pop 844) from the Principality of Quenoven
+[y 96 m07] #4557   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (37 fall)
+[y 96 m08] #4563   PEACE     the Free League of Rosiathas and the Principality of Keleford make peace
+[y 96 m08] #4566   FAMINE    hunger in Dunarmar
+[y 96 m08] #4567   REBUILT   Wilenbrook rises again from the ashes
+[y 96 m09] #4572   CAPTURE   the Principality of Quenoven takes Duniafell (pop 276) from the Empire of Evaemere
+[y 96 m10] #4578   CAPTURE   the Empire of Evaemere takes Dunarmar (pop 1020) from the Principality of Quenoven
+[y 96 m11] #4580   CAPTURE   the Empire of Evaemere takes Corigard (pop 848) from the Principality of Quenoven
+[y 96 m11] #4582   SACK      the Empire of Evaemere puts Corigard to the torch
+[y 96 m11] #4583   FIRE      fire breaks out in Corigard
+[y 96 m11] #4586   FIRE OUT  the fire in Corigard is out: 16% burned, 44 homes lost
+[y 96 m11] #4587   REBUILT   Corigard rises again from the ashes
+[y 96 m12] #4588   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 97 m01] #4598   REBUILT   Dunarmar rises again from the ashes
+[y 97 m02] #4601   WAR       the Principality of Keleford declares war on the Free League of Rosiathas
+[y 97 m02] #4607   MUTINY    Cedric of Halarmund rises against the Empire of Evaemere: 9 settlements break away as the Duchy of Pelliias
+[y 97 m02] #4608   RECOGNISE the Empire of Evaemere accepts the independence of the Duchy of Pelliias
+[y 97 m03] #4611   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (39 fall)
+[y 97 m04] #4616   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (37 fall)
+[y 97 m04] #4620   REBUILT   Zanodor rises again from the ashes
+[y 97 m04] #4621   FAMINE    hunger in Draamere
+[y 97 m05] #4623   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (34 fall)
+[y 97 m05] #4624   FALLEN    Leofric of Moridor (noble) falls leading the host of the Free League of Rosiathas
+[y 97 m06] #4628   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (32 fall)
+[y 97 m07] #4630   WAR       the Duchy of Pelliias declares war on the Principality of Keleford
+[y 97 m07] #4632   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (30 fall)
+[y 97 m07] #4636   RAID      a caravan of Gwynendor is plundered by the Principality of Keleford
+[y 97 m07] #4637   RAID      a caravan of Selaethas is plundered by the Principality of Keleford
+[y 97 m07] #4638   RAID      a caravan of Elarthas is plundered by the Principality of Keleford
+[y 97 m07] #4641   FIRE OUT  the fire in Draamere is out: 6% burned, 35 homes lost
+[y 97 m08] #4644   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (29 fall)
+[y 97 m08] #4646   BATTLE    the Duchy of Pelliias defeats the Principality of Keleford (37 fall)
+[y 97 m08] #4650   RAID      a caravan of Quenuven is plundered by the Duchy of Pelliias
+[y 97 m08] #4651   RAID      a caravan of Caelaeven is plundered by the Duchy of Pelliias
+[y 97 m09] #4654   RAID      a caravan of Gwynendor is plundered by the Principality of Keleford
+[y 97 m09] #4655   REBUILT   Draamere rises again from the ashes
+[y 97 m09] #4656   RAID      a caravan of Gwynendor is plundered by the Principality of Keleford
+[y 97 m09] #4657   CAPTURE   the Free League of Rosiathas takes Evilfell (pop 285) from the Principality of Keleford
+[y 97 m09] #4658   SACK      the Free League of Rosiathas puts Evilfell to the torch
+[y 97 m09] #4659   FIRE      fire breaks out in Evilfell
+[y 97 m09] #4662   FIRE OUT  the fire in Evilfell is out: 19% burned, 18 homes lost
+[y 97 m10] #4665   REBUILT   Evilfell rises again from the ashes
+[y 97 m10] #4666   CAPTURE   the Principality of Keleford takes Gwynendor (pop 525) from the Duchy of Pelliias
+[y 97 m10] #4667   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (53 fall)
+[y 97 m10] #4668   FALLEN    Cedric of Halarmund (ruler) falls leading the host of the Duchy of Pelliias
+[y 97 m10] #4669   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (33 fall)
+[y 97 m10] #4671   CROWN     Wynn of Osefell succeeds Cedric of Halarmund in the Duchy of Pelliias
+[y 97 m10] #4672   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (33 fall)
+[y 97 m11] #4676   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (33 fall)
+[y 97 m11] #4678   BATTLE    the Duchy of Pelliias defeats the Principality of Keleford (40 fall)
+[y 97 m11] #4680   RAID      a caravan of Eluwyn is plundered by the Duchy of Pelliias
+[y 97 m11] #4681   RAID      a caravan of Varenford is plundered by the Duchy of Pelliias
+[y 97 m11] #4682   CAPTURE   the Duchy of Pelliias takes Draagard (pop 156) from the Principality of Keleford
+[y 97 m11] #4683   SACK      the Duchy of Pelliias puts Draagard to the torch
+[y 97 m11] #4684   FIRE      fire breaks out in Draagard
+[y 97 m11] #4687   FIRE OUT  the fire in Draagard is out: 17% burned, 8 homes lost
+[y 97 m11] #4690   REBUILT   Draagard rises again from the ashes
+[y 97 m12] #4697   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (48 fall)
+[y 97 m12] #4699   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (39 fall)
+[y 97 m12] #4701   RAID      a caravan of Draamere is plundered by the Principality of Keleford
+[y 97 m12] #4702   RAID      a caravan of Selaethas is plundered by the Principality of Keleford
+[y 97 m12] #4703   RAID      a caravan of Evilfell is plundered by the Principality of Keleford
+[y 98 m01] #4704   WAR       the Duchy of Pelliias declares war on the Free League of Rosiathas
+[y 98 m01] #4708   BATTLE    the Principality of Keleford defeats the Free League of Rosiathas (36 fall)
+[y 98 m01] #4710   BATTLE    the Duchy of Pelliias defeats the Principality of Keleford (49 fall)
+[y 98 m01] #4711   BATTLE    the Duchy of Pelliias defeats the Principality of Keleford (30 fall)
+[y 98 m02] #4722   WAR       the Principality of Quenoven declares war on the Free League of Rosiathas
+[y 98 m02] #4724   BATTLE    the Duchy of Pelliias defeats the Free League of Rosiathas (31 fall)
+[y 98 m02] #4726   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (44 fall)
+[y 98 m02] #4728   CAPTURE   the Principality of Keleford takes Draagard (pop 156) from the Duchy of Pelliias
+[y 98 m02] #4731   FIRE OUT  the fire in Kelunstead is out: 2% burned, 12 homes lost
+[y 98 m02] #4732   REBUILT   Kelunstead rises again from the ashes
+[y 98 m03] #4733   PEACE     the Principality of Keleford and the Free League of Rosiathas make peace
+[y 98 m03] #4736   PEACE     the Free League of Rosiathas and the Principality of Quenoven make peace
+[y 98 m03] #4739   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (51 fall)
+[y 98 m03] #4740   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (33 fall)
+[y 98 m04] #4743   PEACE     the Free League of Rosiathas and the Duchy of Pelliias make peace
+[y 98 m04] #4744   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (47 fall)
+[y 98 m04] #4745   FALLEN    Odo of Draunwyn (noble) falls leading the host of the Duchy of Pelliias
+[y 98 m04] #4747   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (29 fall)
+[y 98 m05] #4752   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (44 fall)
+[y 98 m05] #4753   BATTLE    the Principality of Keleford defeats the Duchy of Pelliias (27 fall)
+[y 98 m06] #4756   WAR       the Principality of Quenoven declares war on the Duchy of Pelliias
+[y 98 m06] #4757   BATTLE    the Duchy of Pelliias defeats the Principality of Keleford (30 fall)
+[y 98 m06] #4759   RAID      a caravan of Ulobrook is plundered by the Duchy of Pelliias
+[y 98 m06] #4760   RAID      a caravan of Moraedor is plundered by the Duchy of Pelliias
+[y 98 m06] #4761   RAID      a caravan of Moraedor is plundered by the Duchy of Pelliias
+[y 98 m07] #4765   RAID      a caravan of Corigard is plundered by the Principality of Quenoven
+[y 98 m07] #4766   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 98 m07] #4767   RAID      a caravan of Selaethas is plundered by the Principality of Quenoven
+[y 98 m08] #4770   CAPTURE   the Principality of Keleford takes Eliaias (pop 313) from the Duchy of Pelliias
+[y 98 m08] #4771   CAPTURE   the Principality of Quenoven takes Elarthas (pop 833) from the Duchy of Pelliias
+[y 98 m08] #4773   DEATH     Fulk of Rosemere (ruler) dies aged 24 at Kelunstead
+[y 98 m08] #4774   CROWN     Ragna of Varabrook succeeds Fulk of Rosemere in the Principality of Quenoven
+[y 98 m08] #4775   CAPTURE   the Principality of Quenoven takes Varaestead (pop 32) from the Duchy of Pelliias
+[y 98 m08] #4776   FAMINE    hunger in Moraedor
+[y 98 m09] #4779   CAPTURE   the Principality of Keleford takes Varunmar (pop 302) from the Duchy of Pelliias
+[y 98 m09] #4780   CAPTURE   the Principality of Quenoven takes Draenmere (pop 8) from the Duchy of Pelliias
+[y 98 m09] #4781   BATTLE    the Principality of Quenoven defeats the Duchy of Pelliias (51 fall)
+[y 98 m09] #4786   REBUILT   Yrestead rises again from the ashes
+[y 98 m10] #4787   WAR       the Principality of Quenoven declares war on the Free League of Rosiathas
+[y 98 m10] #4788   PEACE     the Duchy of Pelliias and the Principality of Keleford make peace
+[y 98 m10] #4792   BATTLE    the Principality of Quenoven defeats the Duchy of Pelliias (38 fall)
+[y 98 m10] #4794   RAID      a caravan of Draamere is plundered by the Principality of Quenoven
+[y 98 m11] #4797   BATTLE    the Principality of Quenoven defeats the Duchy of Pelliias (36 fall)
+[y 98 m11] #4799   RAID      a caravan of Wilenbrook is plundered by the Free League of Rosiathas
+[y 98 m11] #4802   RAID      a caravan of Fenilstead is plundered by the Free League of Rosiathas
+[y 98 m11] #4803   RAID      a caravan of Elarthas is plundered by the Free League of Rosiathas
+[y 98 m12] #4809   BATTLE    the Principality of Quenoven defeats the Duchy of Pelliias (34 fall)
+[y 99 m01] #4816   BATTLE    the Principality of Quenoven defeats the Duchy of Pelliias (32 fall)
+[y 99 m01] #4820   FAMINE    hunger in Selaethas
+[y 99 m01] #4823   CAPTURE   the Free League of Rosiathas takes Ashastead (pop 131) from the Principality of Quenoven
+[y 99 m01] #4824   MARRIAGE  Corwin of Noraestead weds Ragna of Varabrook at Kelunstead
+[y 99 m02] #4825   PEACE     the Duchy of Pelliias and the Principality of Quenoven make peace
+[y 99 m04] #4827   CAPTURE   the Principality of Quenoven takes Rosenfell (pop 511) from the Free League of Rosiathas
+[y 99 m05] #4832   FAMINE    hunger in Pellilmund
+[y 99 m05] #4833   FAMINE    hunger in Draamere
+[y 99 m06] #4834   WAR       the Empire of Evaemere declares war on the Duchy of Pelliias
+[y 99 m06] #4841   CAPTURE   the Free League of Rosiathas takes Pellilmund (pop 1095) from the Principality of Quenoven
+[y 99 m07] #4846   RAID      a caravan of Galador is plundered by the Duchy of Pelliias
+[y 99 m07] #4849   CAPTURE   the Empire of Evaemere takes Aliwick (pop 92) from the Duchy of Pelliias
+[y 99 m07] #4850   RAID      a caravan of Selaethas is plundered by the Empire of Evaemere
+[y 99 m07] #4851   RAID      a caravan of Selaethas is plundered by the Empire of Evaemere
+[y 99 m08] #4855   REBUILT   Dunarmar rises again from the ashes
+[y 99 m08] #4856   REBUILT   Aliwick rises again from the ashes
+[y 99 m08] #4857   FAMINE    hunger in Dunarmar
+[y 99 m09] #4858   PEACE     the Principality of Quenoven and the Free League of Rosiathas make peace
+[y 99 m09] #4859   WAR       the Principality of Keleford declares war on the Empire of Evaemere
+[y 99 m09] #4860   PEACE     the Duchy of Pelliias and the Empire of Evaemere make peace
+[y 99 m09] #4863   RAID      a caravan of Caelaeven is plundered by the Empire of Evaemere
+[y 99 m09] #4864   RAID      a caravan of Quenuven is plundered by the Empire of Evaemere
+[y 99 m10] #4868   DROUGHT   the fields of Asharford wither
+[y 99 m10] #4869   RAID      a caravan of Toromund is plundered by the Principality of Keleford
+[y 99 m10] #4870   CAPTURE   the Empire of Evaemere takes Draagard (pop 154) from the Principality of Keleford
+[y 99 m10] #4871   CAPTURE   the Principality of Keleford takes Yrestead (pop 472) from the Empire of Evaemere
+[y 99 m11] #4881   CAPTURE   the Empire of Evaemere takes Varenford (pop 308) from the Principality of Keleford
+--- summary at year 100 ---
+population 27811, notables 241 (promoted 226), events 4887: wars 33, mutinies 5 (recognised 5), captures 126, battles 181, realms fallen 3, annexations 0, successions 10, plots revealed 1, executions 0, plagues 13, droughts 30, famines 121, fires 155 (great 1, rebuilt 134, sacks 29), marriages 16 (pacts 1), caravans lost 205, fallen commanders 9
+  the Empire of Evaemere                       settlements   8  pop   5851  cohesion 0.35  legitimacy 0.35  admin 8.3/9.1  ruler Bertha of Pelliaric
+  the Principality of Keleford                 settlements   9  pop   7650  cohesion 0.48  legitimacy 0.44  admin 8.4/12.2  ruler Juta of Ithilven
+  the Principality of Quenoven                 settlements  16  pop   9296  cohesion 0.54  legitimacy 0.48  admin 8.9/20.2  ruler Ragna of Varabrook
+  the Free League of Rosiathas                 settlements   5  pop   2837  cohesion 0.84  legitimacy 0.57  admin 8.8/4.4  ruler Njal of Wililford
+  the Duchy of Pelliias                        settlements   2  pop   2177  cohesion 0.74  legitimacy 0.45  admin 7.7/2.0  ruler Wynn of Osefell

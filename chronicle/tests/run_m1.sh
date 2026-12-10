@@ -1,0 +1,72 @@
+#!/bin/bash
+# M1 Track S test suite (Linux half). Run from WSL hymn:  bash chronicle/tests/run_m1.sh
+# The Windows half (MinGW .exe and the MinGW DLL through Godot) is tests/run_tests.ps1.
+# Exit code is non-zero if ANY gate fails (determinism, save/load, journal replay, goldens, rules,
+# divergence >= 10/20 with a 0/20 control, perf regression guard).
+cd "$(dirname "$0")/.."
+OUT=tests/out; mkdir -p $OUT
+CLI=./build/linux/chronicle_cli
+P=../data/config/presets/old_empire.json
+S=../data/config/schema.json
+yr() { grep '^year=' "$1"; }
+rc=0
+fail() { echo "FAILED: $1"; rc=1; }
+
+echo "== build + lint + c++17 + mingw"
+{ make -j8 >/dev/null && make -j8 mingw >/dev/null && bash tests/lint.sh && make -s cxx17; } || fail build
+
+echo "== (0) S14 knob ids + rule evaluator (C++ vs Python twin)"
+bash tests/rules.sh || fail rules
+
+echo "== (1) determinism: threads 1 vs 6 (forced parallel, --par-min 1), Old Empire seed 1, 100 y"
+$CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 1             > $OUT/m1_t1.txt 2>/dev/null
+$CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 6 --par-min 1 > $OUT/m1_t6.txt 2>/dev/null
+if [ "$(yr $OUT/m1_t1.txt | wc -l)" = 11 ] && cmp -s <(yr $OUT/m1_t1.txt) <(yr $OUT/m1_t6.txt); then
+  echo "threads 1 vs 6: IDENTICAL ($(yr $OUT/m1_t1.txt | wc -l) decade hashes, 12 chunk hashes each)"; else fail "threads 1 vs 6"; fi
+yr $OUT/m1_t1.txt | cut -c1-50 | sed -n '1p;6p;11p'
+
+echo "== (2) save/load round-trip"
+$CLI --preset $P --seed 1 --years 40 --quiet --save-at 30:$OUT/m1_y30.sav 2>/dev/null | grep saved
+$CLI --load $OUT/m1_y30.sav --schema $S --years 100 --hash --quiet 2>/dev/null > $OUT/m1_load.txt
+if [ "$(yr $OUT/m1_load.txt | wc -l)" = 7 ] && cmp -s <(yr $OUT/m1_t1.txt | grep -vE '^year=(0|10|20|30) ') <(yr $OUT/m1_load.txt); then
+  echo "save@y30 -> load -> y100: IDENTICAL to the straight run (7 decade hashes)"; else fail "save/load"; fi
+# Journal replay (contract §16.3): keyframe y30 saved WITHOUT the nudge; snapshot y37 from a run whose
+# journal holds a nudge arriving at y32. --verify-replay must re-apply that entry to reach the snapshot.
+$CLI --preset $P --seed 1 --years 38 --quiet --save-at 37:$OUT/m1_y37n.sav --nudge ruler:bold:+10@y32 2>/dev/null | grep saved
+$CLI --verify-replay $OUT/m1_y30.sav $OUT/m1_y37n.sav --schema $S | tee $OUT/m1_vr.txt
+grep -q '1 replayed in between.*MATCH' $OUT/m1_vr.txt || fail "verify-replay with a journal entry"
+$CLI --preset $P --seed 1 --years 38 --quiet --save-at 37:$OUT/m1_y37.sav 2>/dev/null >/dev/null
+$CLI --verify-replay $OUT/m1_y30.sav $OUT/m1_y37.sav --schema $S > $OUT/m1_vr0.txt
+if cmp -s <(grep -o 'snapshot H=[0-9a-fx]*' $OUT/m1_vr.txt) <(grep -o 'snapshot H=[0-9a-fx]*' $OUT/m1_vr0.txt); then fail "journal entry had no effect"
+else echo "  (control: the y37 snapshot without the nudge has a different hash, so the replayed entry mattered)"; fi
+# A truly PENDING journal entry: the nudge arrives at y2, the save is at y1, so the entry is in the saved
+# journal but not yet applied. Load -> y30 must equal the straight run with the nudge, and differ from no nudge.
+$CLI --preset $P --seed 1 --years 2 --quiet --save-at 1:$OUT/m1_n1.sav --nudge ruler:bold:+10@y2 2>/dev/null | grep saved
+$CLI --load $OUT/m1_n1.sav --schema $S --years 30 --hash --quiet 2>/dev/null | grep '^year=' | tail -1 > $OUT/m1_n_load.txt
+$CLI --preset $P --seed 1 --years 30 --hash --quiet --nudge ruler:bold:+10@y2 2>/dev/null | grep '^year=' | tail -1 > $OUT/m1_n_straight.txt
+$CLI --preset $P --seed 1 --years 30 --hash --quiet 2>/dev/null | grep '^year=' | tail -1 > $OUT/m1_n_none.txt
+if cmp -s $OUT/m1_n_load.txt $OUT/m1_n_straight.txt && ! cmp -s $OUT/m1_n_load.txt $OUT/m1_n_none.txt; then
+  echo "save@y1 with a pending nudge (arrives y2) -> load -> y30: IDENTICAL to the straight nudged run, differs from no nudge"
+  echo "  $(cut -c1-48 $OUT/m1_n_load.txt) (no nudge: $(grep -o 'H=0x[0-9a-f]*' $OUT/m1_n_none.txt | head -1))"
+else fail "pending journal round-trip"; fi
+
+echo "== (3) goldens (6 presets x seed 1 x 50 y) and goldens-long (6 presets x seeds 1-3 x 100 y)"
+bash tests/goldens.sh || fail goldens
+bash tests/goldens_long.sh || fail goldens-long
+
+echo "== (4) divergence: ruler of realm #1 +10 Bold at year 1, 20 seeds"
+bash tests/divergence.sh | tail -21
+read changed borders < tests/out/div/result.txt
+(( changed >= 10 )) || fail "divergence $changed/20 < 10"
+echo "-- control (+0 Bold: same journal entry and NUDGE event, no trait change)"
+bash tests/divergence.sh $P 100 ruler:bold:+0@y1 | tail -1
+read cchanged cborders < tests/out/div/result.txt
+(( cchanged == 0 )) || fail "control changed $cchanged/20"
+
+echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
+bash tests/fire_stats.sh 100
+
+echo "== (6) perf"
+bash tests/perf_m1.sh || fail "perf regression guard"
+[ $rc = 0 ] && echo "RUN_M1: ALL GATES PASS" || echo "RUN_M1: FAILURES (see FAILED lines)"
+exit $rc

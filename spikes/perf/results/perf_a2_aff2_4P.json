@@ -1,0 +1,74 @@
+{
+  "reps": 3,
+  "build_chunks64_collision_false": {
+    "n": 3,
+    "min_ms": 1914.509,
+    "median_ms": 2993.226,
+    "p95_ms": 3011.89,
+    "max_ms": 3011.89,
+    "mean_ms": 2639.875,
+    "total_ms": 7919.625
+  },
+  "build_chunks64_collision_true": {
+    "n": 3,
+    "min_ms": 5993.355,
+    "median_ms": 6508.471,
+    "p95_ms": 9263.278,
+    "max_ms": 9263.278,
+    "mean_ms": 7255.035,
+    "total_ms": 21765.104
+  },
+  "per_call": [
+    {
+      "collision": false,
+      "wall_ms": 1914.509,
+      "user_cpu_s": 2.61,
+      "kernel_cpu_s": 0.66
+    },
+    {
+      "collision": true,
+      "wall_ms": 6508.471,
+      "user_cpu_s": 16.02,
+      "kernel_cpu_s": 0.67
+    },
+    {
+      "collision": false,
+      "wall_ms": 3011.89,
+      "user_cpu_s": 2.59,
+      "kernel_cpu_s": 0.48
+    },
+    {
+      "collision": true,
+      "wall_ms": 5993.355,
+      "user_cpu_s": 15.75,
+      "kernel_cpu_s": 0.66
+    },
+    {
+      "collision": false,
+      "wall_ms": 2993.226,
+      "user_cpu_s": 2.53,
+      "kernel_cpu_s": 0.52
+    },
+    {
+      "collision": true,
+      "wall_ms": 9263.278,
+      "user_cpu_s": 15.7,
+      "kernel_cpu_s": 0.67
+    }
+  ],
+  "serial_mesh": {
+    "wall_ms": 3009.568,
+    "user_cpu_s": 2.56,
+    "kernel_cpu_s": 0.44
+  },
+  "serial_collision": {
+    "wall_ms": 12022.945,
+    "user_cpu_s": 12.02,
+    "kernel_cpu_s": 0.0
+  },
+  "mem_end": {
+    "working_set_mib": 259.1,
+    "private_mib": 222.9,
+    "godot_static_mib": 45.5
+  }
+}

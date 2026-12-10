@@ -1,0 +1,520 @@
+{
+ "format": "realm-theme-fantasy-monster-items",
+ "schema_version": 1,
+ "status": "v1 draft 2026-12-10",
+ "doc": "Display names for monster loot tokens (data/monsters/loot.json). Descriptions are the core doc text until the text grammar writes per-instance ones ('{owner}'s ring, taken by the {species} of {lair} in {year}').",
+ "items": {
+  "beast_meat": {
+   "name": "Game Meat",
+   "desc": "Game meat. Spoils in 3 days unless salted/smoked."
+  },
+  "beast_hide": {
+   "name": "Thick Hide",
+   "desc": "Generic thick hide."
+  },
+  "beast_bone": {
+   "name": "Beast Bone",
+   "desc": "Bone for handles, needles, dice."
+  },
+  "beast_fang": {
+   "name": "Fang",
+   "desc": "Fangs for charms and necklaces."
+  },
+  "wolf_pelt": {
+   "name": "Wolf Pelt",
+   "desc": "Warm, soaks when wet (heavier, still warm). Many parishes pay a bounty."
+  },
+  "bear_pelt": {
+   "name": "Bear Pelt",
+   "desc": "A rug in every lord's hall."
+  },
+  "bear_claw": {
+   "name": "Bear Claw",
+   "desc": "Claw necklaces mark hunters (+fame among herders)."
+  },
+  "boar_tusk": {
+   "name": "Boar Tusk",
+   "desc": "Tusks for handles and the hunt-feast trophy."
+  },
+  "lion_mane": {
+   "name": "Lion's Mane",
+   "desc": "A chief's mantle in the savanna."
+  },
+  "big_cat_pelt": {
+   "name": "Great-Cat Pelt",
+   "desc": "Spotted or tawny pelt."
+  },
+  "yeti_pelt": {
+   "name": "Yeti Pelt",
+   "desc": "Best cold-weather cloak in the world: resist cold."
+  },
+  "croc_hide": {
+   "name": "Crocodile Hide",
+   "desc": "Scaled hide; blades skid off."
+  },
+  "serpent_skin": {
+   "name": "Serpent Skin",
+   "desc": "Shed or flayed; boots and belts."
+  },
+  "venom_sac": {
+   "name": "Venom Sac",
+   "desc": "Coats a blade (+poison); healers make antivenom."
+  },
+  "basilisk_eye": {
+   "name": "Basilisk Eye",
+   "desc": "Still petrifies for a day after harvest: a stone-trap if thrown. Handle with a blindfold."
+  },
+  "stone_dust": {
+   "name": "Stone-Flesh Dust",
+   "desc": "Petrified flesh ground to dust: mortar that sets in seconds."
+  },
+  "sea_serpent_scale": {
+   "name": "Sea-Serpent Scale",
+   "desc": "Light blue-green scale; never rusts."
+  },
+  "kraken_ink": {
+   "name": "Kraken Ink",
+   "desc": "Scribes' best ink; smoke screen in water."
+  },
+  "sucker_ring": {
+   "name": "Sucker Ring",
+   "desc": "Horny rings from tentacles; sailors' charms."
+  },
+  "wyrm_tooth": {
+   "name": "Sand-Wyrm Tooth",
+   "desc": "Sand-wyrm tooth: a ready-made dagger blade."
+  },
+  "mound_clay": {
+   "name": "Mound Clay",
+   "desc": "Termite clay: the best kiln and oven lining."
+  },
+  "termite_queen_jelly": {
+   "name": "Queen's Jelly",
+   "desc": "Restores Vigor; a delicacy."
+  },
+  "wax_comb": {
+   "name": "Wasp Comb",
+   "desc": "Candles that burn twice as long."
+  },
+  "royal_jelly": {
+   "name": "Royal Jelly",
+   "desc": "A tonic sold to the old and vain."
+  },
+  "bat_guano": {
+   "name": "Bat Guano",
+   "desc": "Fertiliser (+farm yield) and the theme's black-powder input; a real reason to keep the roost."
+  },
+  "crow_feather": {
+   "name": "Crow Feather",
+   "desc": "Black fletching and mourning hats."
+  },
+  "rat_tail": {
+   "name": "Rat Tail",
+   "desc": "Bounty token. Ratcatchers count them."
+  },
+  "rat_king_knot": {
+   "name": "Rat-King Knot",
+   "desc": "The knotted tails. Collectors and apothecaries pay well; townsfolk find it horrifying."
+  },
+  "moth_dust": {
+   "name": "Gloom-Moth Dust",
+   "desc": "Wing dust: a sleeping draught."
+  },
+  "leech_jar": {
+   "name": "Jar of Leeches",
+   "desc": "Living leeches for healers."
+  },
+  "spider_silk": {
+   "name": "Spider Silk",
+   "desc": "Spun into rope that doesn't fray, or silk that turns arrows (light armour)."
+  },
+  "chitin_plate": {
+   "name": "Chitin Plate",
+   "desc": "Shell plates: light armour, cracks under maces."
+  },
+  "griffin_feather": {
+   "name": "Griffin Feather",
+   "desc": "Fletching that flies true (+ranged accuracy)."
+  },
+  "griffin_egg": {
+   "name": "Griffin Egg",
+   "desc": "Worth a manor. The parent will come for it (egg_trade)."
+  },
+  "harpy_plume": {
+   "name": "Harpy Plume",
+   "desc": "Gaudy hat plumes."
+  },
+  "roc_feather": {
+   "name": "Roc Feather",
+   "desc": "A feather the length of a boat: a hall banner."
+  },
+  "storm_feather": {
+   "name": "Thunder Plume",
+   "desc": "Arrows fletched with it arc on impact (mon_storm_feather is a tiny charge source)."
+  },
+  "were_pelt": {
+   "name": "Werewolf Pelt",
+   "desc": "Cursed: wearing it at the full moon is a bad idea (beast_shape)."
+  },
+  "stolen_tools": {
+   "name": "Bundle of Stolen Tools",
+   "desc": "A bundle of hammers, shears, spoons and a thimble. Each has an owner in the nearest village (owner_of_record)."
+  },
+  "tribal_token": {
+   "name": "Tribal Token",
+   "desc": "Proof of a deal or a kill; tribes trade on it."
+  },
+  "goblin_brew": {
+   "name": "Goblin Mushroom Beer",
+   "desc": "Mushroom beer. Strong. Goblins sell it to anyone."
+  },
+  "shiny_hoard": {
+   "name": "Magpie Hoard",
+   "desc": "Buttons, spoons, a locket. Some of it has owners."
+  },
+  "troll_blood": {
+   "name": "Troll Blood",
+   "desc": "Regeneration draught. Turns to stone at noon if left in the sun."
+  },
+  "troll_stone": {
+   "name": "Troll Stone",
+   "desc": "A chunk of a petrified troll. Masons argue whether it's stone."
+  },
+  "toll_heap": {
+   "name": "Troll's Toll-Heap",
+   "desc": "Years of tolls: coins, cheese, a fiddle, a love letter."
+  },
+  "giant_tooth": {
+   "name": "Giant's Tooth",
+   "desc": "A tooth like a loaf."
+  },
+  "giant_cairn_stone": {
+   "name": "Giant's Cairn-Stone",
+   "desc": "Moving it angers the giant's kin; placing it honours them."
+  },
+  "chalk_heart": {
+   "name": "Chalk Giant's Heart",
+   "desc": "The giant's heart is a flint nodule the size of a sheep."
+  },
+  "wyvern_sting": {
+   "name": "Wyvern Sting",
+   "desc": "A spear-head with venom built in."
+  },
+  "drake_scale": {
+   "name": "Drake Scale",
+   "desc": "Does not burn and barely conducts heat: the fire-proof shield."
+  },
+  "magma_scale": {
+   "name": "Magma-Wyrm Scale",
+   "desc": "Black scale, warm to the touch forever."
+  },
+  "wyrm_scale_frost": {
+   "name": "Frost-Wyrm Scale",
+   "desc": "Always cold: armour that freezes water that splashes it."
+  },
+  "prism_scale": {
+   "name": "Prism Scale",
+   "desc": "Focuses light: a burning-glass lens."
+  },
+  "ember_core": {
+   "name": "Ember Heart",
+   "desc": "Always 900 C. A forge that needs no coal; a grenade if dropped in oil."
+  },
+  "frost_heart": {
+   "name": "Frost Heart",
+   "desc": "Always −40 C. Icehouses, ice bridges, keeping a corpse fresh for a funeral."
+  },
+  "dragon_hoard": {
+   "name": "Dragon's Hoard",
+   "desc": "Coins of many realms + 2-6 unique items with history (the hoard's victims, by Event)."
+  },
+  "frozen_hoard": {
+   "name": "Frozen Hoard",
+   "desc": "Things frozen in with their owners (glacier frozen_history)."
+  },
+  "dragon_bone": {
+   "name": "Dragon Bone",
+   "desc": "Bone of the animated fossil: sanctity shatters it, so it's a heretic's material."
+  },
+  "grave_goods": {
+   "name": "Grave Goods",
+   "desc": "Rings, brooches, coins of old cultures. Selling them is Desecration if the grave's people still live nearby."
+  },
+  "grave_dust": {
+   "name": "Grave Dust",
+   "desc": "Necromancers' reagent; illegal where magic.legality is strict."
+  },
+  "old_weapon": {
+   "name": "Old Weapon",
+   "desc": "A rusted or ancient weapon; may carry history (a regiment, a dead hero)."
+  },
+  "battle_standard": {
+   "name": "Battle Standard",
+   "desc": "Returning it to its regiment's town lays the revenants to rest."
+  },
+  "victim_belongings": {
+   "name": "A Victim's Belongings",
+   "desc": "The things a dead or missing Person had on them (from the Event log): a letter, a ring, a toy (gore-safe evidence). Return them for reputation and closure."
+  },
+  "ash_cast_fragment": {
+   "name": "Ash-Cast Fragment",
+   "desc": "A piece of an ash-cast face. Scholars want it."
+  },
+  "peat_resin": {
+   "name": "Bog Resin",
+   "desc": "Bog tannin: preserves bodies and leather."
+  },
+  "drowned_pearl": {
+   "name": "Drowned Pearl",
+   "desc": "Pearls from the throats of the drowned (in folklore). Pretty, unlucky."
+  },
+  "shipwreck_salvage": {
+   "name": "Wreck Salvage",
+   "desc": "Cargo with a manifest: the merchant's family wants it back."
+  },
+  "mummy_linen": {
+   "name": "Resin Linen",
+   "desc": "Resin linen; burns like a torch. Apothecaries grind it (theme lore)."
+  },
+  "tomb_amulet": {
+   "name": "Tomb Amulet",
+   "desc": "Carries the tomb curse (tomb_robbed) until returned."
+  },
+  "mammoth_ivory": {
+   "name": "Mammoth Ivory",
+   "desc": "Old ivory, carvable."
+  },
+  "wight_blade": {
+   "name": "Wight-Blade",
+   "desc": "A grave-good sword that stays cold: + cold damage; the barrow wants it back."
+  },
+  "barrow_gold": {
+   "name": "Barrow Gold",
+   "desc": "Torcs and arm-rings of a forgotten king."
+  },
+  "kurgan_gold": {
+   "name": "Kurgan Gold",
+   "desc": "Steppe gold: animals biting animals."
+  },
+  "guardian_stone": {
+   "name": "Guardian's Cup",
+   "desc": "The statue's cup. Return it and the guardian sleeps."
+  },
+  "phylactery_shard": {
+   "name": "Phylactery Shard",
+   "desc": "Breaking the last shard ends the lich (needs sanctity or a forge at 1400 C)."
+  },
+  "necro_tome": {
+   "name": "Necromancer's Tome",
+   "desc": "Teaches Rot forms. Owning it is a crime in pious realms (heresy Situation)."
+  },
+  "plague_censer": {
+   "name": "Plague Censer",
+   "desc": "Swinging it spreads illness. Destroying it at a temple is a public event (+legitimacy)."
+  },
+  "blight_ichor": {
+   "name": "Blight Ichor",
+   "desc": "Corrodes iron (mon_blightflesh)."
+  },
+  "spirit_ember": {
+   "name": "Spirit Ember",
+   "desc": "A coal that burns cold blue: carrying it scares animals away (fear aura, small)."
+  },
+  "wendigo_antler": {
+   "name": "Wendigo Antler",
+   "desc": "Taboo to keep indoors (folk belief; some NPCs have the fear(tag))."
+  },
+  "ectoplasm_vial": {
+   "name": "Vial of Ectoplasm",
+   "desc": "Glowing gas in a bottle; dissolves on holy ground."
+  },
+  "resonant_shard": {
+   "name": "Resonant Shard",
+   "desc": "Hums; chains Storm spells one extra jump."
+  },
+  "wisp_glass": {
+   "name": "Wisp in a Jar",
+   "desc": "A captured wisp in a jar: a lantern that needs no oil (and lures things)."
+  },
+  "arcane_mote": {
+   "name": "Arcane Mote",
+   "desc": "Restores Will when crushed."
+  },
+  "djinn_lamp": {
+   "name": "Djinn's Lamp",
+   "desc": "Binds a bargain. The djinn reads contracts better than you do."
+  },
+  "elemental_mote": {
+   "name": "Elemental Mote",
+   "desc": "A spark or gust in a stone; element depends on source (instance field)."
+  },
+  "fey_dust": {
+   "name": "Fey Dust",
+   "desc": "Glamour reagent; makes things look like other things for an hour."
+  },
+  "redcap_cap": {
+   "name": "Redcap's Cap",
+   "desc": "The cap. Its shade is a history (at gore=off, just a dark red cap)."
+  },
+  "huldra_hair": {
+   "name": "Huldra's Hair",
+   "desc": "Gold thread that never tangles."
+  },
+  "green_man_acorn": {
+   "name": "Green Man's Acorn",
+   "desc": "Plant it and a grove grows in a season (Flora ops), a guardian's gift or theft."
+  },
+  "heartwood": {
+   "name": "Heartwood",
+   "desc": "Wood that never rots; staves."
+  },
+  "spore_cap": {
+   "name": "Spore Cap",
+   "desc": "Eat for visions (fungal_forest spore_visions), or calm a riot."
+  },
+  "fungal_flesh": {
+   "name": "Myconid Flesh",
+   "desc": "Myconid meat. Myconids notice."
+  },
+  "hag_charm": {
+   "name": "Hag's Charm",
+   "desc": "Bone and herb charm: protects from one curse, or casts one."
+  },
+  "witch_herbs": {
+   "name": "Witch's Herbs",
+   "desc": "The hag's pantry: half medicine, half poison, unlabeled."
+  },
+  "nixie_comb": {
+   "name": "Nixie's Comb",
+   "desc": "Return it and the nixie grants safe passage on her lake."
+  },
+  "kelpie_bridle": {
+   "name": "Kelpie Bridle",
+   "desc": "Put it on a kelpie and it must obey you: a mount that runs on water (post-M10 mounts)."
+  },
+  "naga_scale": {
+   "name": "Naga Scale",
+   "desc": "Turquoise scale; Tide-affine."
+  },
+  "siren_shell": {
+   "name": "Siren's Shell",
+   "desc": "Hold it to your ear: hear the nearest boat crew."
+  },
+  "ritual_dagger": {
+   "name": "Ritual Dagger",
+   "desc": "Evidence of the cult; its sigil identifies the faction."
+  },
+  "cult_tome": {
+   "name": "Cult Tome",
+   "desc": "Names of secret members: reveals Info rows (exposes the cult)."
+  },
+  "centaur_bow": {
+   "name": "Centaur Bow",
+   "desc": "Composite horn bow; long draw, long range."
+  },
+  "bandit_loot": {
+   "name": "Bandit Spoils",
+   "desc": "Stolen goods with owners_of_record from robbed caravans."
+  },
+  "water_skin": {
+   "name": "Water Skin",
+   "desc": "Water: worth more than gold in the dunes."
+  },
+  "pirate_chart": {
+   "name": "Pirate Chart",
+   "desc": "Seeds a lost_item Situation: a real cache somewhere (CNT_Loot places it)."
+  },
+  "smuggled_goods": {
+   "name": "Smuggled Goods",
+   "desc": "Untaxed brandy, silk, tea (theme goods); seized if inspected."
+  },
+  "wrecker_lantern": {
+   "name": "Wrecker's Lantern",
+   "desc": "Evidence that the wreck was no accident."
+  },
+  "deserter_letters": {
+   "name": "Unsent Letters",
+   "desc": "Unsent letters home. Delivering them is a small kindness the world remembers."
+  },
+  "spade": {
+   "name": "Grave Robber's Spade",
+   "desc": "A grave robber's spade, and evidence."
+  },
+  "crystal_core": {
+   "name": "Golem Crystal",
+   "desc": "Golem heart: a battery for Storm spells."
+  },
+  "obsidian_shard": {
+   "name": "Obsidian Shard",
+   "desc": "Sharper than steel, brittle as glass."
+  },
+  "golem_rune": {
+   "name": "Golem Rune",
+   "desc": "The word that made it walk."
+  },
+  "straw_heart": {
+   "name": "Straw Heart",
+   "desc": "A knot of straw tied around a nail. Who made the scarecrow walk?"
+  },
+  "seed_bundle": {
+   "name": "Seed Corn",
+   "desc": "The scarecrow's pockets: seed corn the village thought was stolen."
+  },
+  "slime_jelly": {
+   "name": "Ooze Jelly",
+   "desc": "Corrodes locks and bars (rot the prison bars, GAME_PLAN §4.7) in a jar."
+  },
+  "dissolved_hoard": {
+   "name": "Etched Hoard",
+   "desc": "Coins and buckles etched by the ooze/mimic: gold survives, iron doesn't."
+  },
+  "rot_compost": {
+   "name": "Rot Compost",
+   "desc": "Black compost: +farm yield."
+  },
+  "vine_fibre": {
+   "name": "Vine Fibre",
+   "desc": "Rope and basketry."
+  },
+  "shrieker_pod": {
+   "name": "Shrieker Pod",
+   "desc": "Squeeze to scream: an alarm, a lure, a distraction."
+  },
+  "mimic_teeth": {
+   "name": "Mimic Teeth",
+   "desc": "Dungeon delvers wear them as a joke necklace."
+  },
+  "pike_roe": {
+   "name": "Pike Roe",
+   "desc": "A lakeland delicacy at feasts."
+  }
+ },
+ "instance_grammar": {
+  "victim_belongings": [
+   "{owner}'s {thing}",
+   "a {thing} engraved '{owner}'",
+   "{thing} from {settlement}, its owner long gone"
+  ],
+  "dragon_hoard": [
+   "the hoard of {monster}, gathered from {count} raids",
+   "{monster}'s bed of coins"
+  ],
+  "old_weapon": [
+   "a {faction} soldier's {weapon} from the battle of {place}",
+   "an ancient {weapon}, its maker's mark worn smooth"
+  ],
+  "things": [
+   "ring",
+   "locket",
+   "letter",
+   "comb",
+   "wooden toy",
+   "pipe",
+   "rosary",
+   "purse",
+   "knife",
+   "brooch",
+   "spectacles"
+  ]
+ }
+}

@@ -1,0 +1,69 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "refusal",
+  "doc": "Saying no, in character. refusal.any dispatches on the reason the realiser passes in {refusal.reason}. Refusals are content too: what someone won't say tells you who they are (and what the law is).",
+  "symbols": {
+    "refusal.any": [
+      {"t": "#refusal.hostile#", "when": ["refusal.reason == hostile"]}, {"t": "#refusal.fed_up#", "when": ["refusal.reason == fed_up"]},
+      {"t": "#refusal.busy#", "when": ["refusal.reason == busy"]}, {"t": "#refusal.not_my_business#", "when": ["refusal.reason == not_my_business"]},
+      {"t": "#refusal.too_dangerous#", "when": ["refusal.reason == too_dangerous"]}, {"t": "#refusal.no_trust#", "when": ["refusal.reason == no_trust"]},
+      {"t": "#refusal.price#", "when": ["refusal.reason == price"]}, {"t": "#refusal.pious#", "when": ["refusal.reason == pious"]},
+      {"t": "#refusal.law#", "when": ["refusal.reason == law"]}, {"t": "#refusal.loyal#", "when": ["refusal.reason == loyal"]},
+      {"t": "#refusal.night#", "when": ["refusal.reason == night"]}, {"t": "#refusal.grief#", "when": ["refusal.reason == grief"]},
+      "#refusal.generic#"
+    ],
+    "refusal.generic": [
+      "No.", {"t": "I'd rather not.", "tags": ["formal"]}, {"t": "Not a chance.", "tags": ["curt"]}, {"t": "Ask someone else.", "tags": ["weary"]},
+      {"t": "Sorry, no. Sorry.", "tags": ["nervous"]}, {"t": "Nay, and nay again.", "tags": ["folksy"]}, {"t": "Hah! No.", "tags": ["merry", "sneer"]}
+    ],
+    "refusal.hostile": [
+      "I'll not talk to you.", {"t": "Say another word and I scream for the watch.", "tags": ["nervous", "menacing"]}, {"t": "Walk away while you still can.", "tags": ["menacing"]},
+      {"t": "You've done enough here. Go.", "tags": ["cold"]}, {"t": "Get out of my sight, you rotten {listener.address}.", "tags": ["crude", "hot"]},
+      {"t": "My dog likes you more than I do, and my dog bit the priest.", "tags": ["whimsy", "sneer"]}
+    ],
+    "refusal.fed_up": [
+      "That's enough. Out.", {"t": "I've had it with you. Good day.", "tags": ["curt"]}, {"t": "I'm done. I'm done talking. I'm done with everything, frankly.", "tags": ["weary", "whimsy"]},
+      {"t": "Try one more trick and you'll be trying it on the headsman.", "tags": ["dark", "menacing"]}, {"t": "Please leave. Please. I'll remember this.", "tags": ["nervous"]}
+    ],
+    "refusal.busy": [
+      "Can't stop, sorry.", {"t": "Busy! Ask me later!", "tags": ["curt"]}, {"t": "I've three jobs and two hands. Later.", "tags": ["weary", "whimsy"]},
+      {"t": "Not now. The bread's burning. Everything's burning. Metaphorically.", "tags": ["whimsy"]}
+    ],
+    "refusal.not_my_business": [
+      "Not my business. Not yours either, I'd wager.", {"t": "I mind my own, and I live longer for it.", "tags": ["nervous", "dark"]},
+      {"t": "Ask them yourself.", "tags": ["curt"]}, {"t": "What the great folk do is the great folk's business. I'm small folk.", "tags": ["humble", "folksy"]}
+    ],
+    "refusal.too_dangerous": [
+      "Go there? Me? Do I look like I've a death wish?", {"t": "I've children. I'm not going near that place.", "tags": ["nervous", "warm"]},
+      {"t": "No. The last one who went is a bone in a wall now.", "tags": ["dark", "gore_low"]}, {"t": "Not for all the crowns in the Crown.", "tags": ["whimsy"]}
+    ],
+    "refusal.no_trust": [
+      "I don't know you well enough for that.", {"t": "Trust is earned. You haven't earned a crumb.", "tags": ["cold"]},
+      {"t": "Strangers ask too many questions. Strangers end up in the river.", "tags": ["dark", "menacing"]}, {"t": "Come back when folk know your name.", "tags": ["folksy"]}
+    ],
+    "refusal.price": [
+      "That'll cost you.", {"t": "Information's a trade good like any other. Pay up.", "tags": ["greedy"]},
+      {"t": "My lips are sealed. Seals can be broken. With silver.", "tags": ["sly", "greedy"]}
+    ],
+    "refusal.pious": [
+      "The gods forbid it.", {"t": "I'll not speak of such things under a holy roof.", "tags": ["pious", "formal"]},
+      {"t": "Don't ask me that. It's a sin even to answer.", "tags": ["pious", "nervous"]}
+    ],
+    "refusal.law": [
+      "That's against the law, and the law has long arms.", {"t": "They hang folk for less. I've seen it.", "tags": ["dark", "nervous"]},
+      {"t": "I could tell you. Then I could hang beside you. No thanks.", "tags": ["dark", "whimsy"]}
+    ],
+    "refusal.loyal": [
+      "I'll not betray my lord. Not for coin, not for you.", {"t": "I swore an oath. I keep oaths.", "tags": ["loyal", "formal"]},
+      {"t": "Ask me to turn on my own? I'd sooner eat my boots.", "tags": ["loyal", "whimsy"]}
+    ],
+    "refusal.night": [
+      "It's late. Come back in daylight.", {"t": "I don't open the door after dark. To anybody. To you especially.", "tags": ["nervous", "dark"]},
+      {"t": "Night's for sleeping and for thieves. Which are you?", "tags": ["sly"]}
+    ],
+    "refusal.grief": [
+      "Please. Not now. I've just buried someone.", {"t": "...", "tags": ["gloomy"]}, {"t": "Leave me be. I'm not fit for talking.", "tags": ["gloomy", "warm"]}
+    ]
+  }
+}

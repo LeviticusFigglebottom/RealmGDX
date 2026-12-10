@@ -1,0 +1,88 @@
+{
+  "cpu": {
+    "performance": 16,
+    "efficiency": 8,
+    "classes": 2
+  },
+  "main_default": {
+    "n": 8,
+    "min_ms": 83.705,
+    "median_ms": 85.135,
+    "p95_ms": 86.566,
+    "max_ms": 86.566,
+    "mean_ms": 85.242,
+    "total_ms": 681.939
+  },
+  "pin_e_ok": true,
+  "main_pinned_e_cores": {
+    "n": 8,
+    "min_ms": 172.299,
+    "median_ms": 173.541,
+    "p95_ms": 182.534,
+    "max_ms": 182.534,
+    "mean_ms": 175.187,
+    "total_ms": 1401.496
+  },
+  "prefer_ok": true,
+  "main_prefer_performance": {
+    "n": 8,
+    "min_ms": 82.415,
+    "median_ms": 83.087,
+    "p95_ms": 84.021,
+    "max_ms": 84.021,
+    "mean_ms": 83.186,
+    "total_ms": 665.487
+  },
+  "worker_default": {
+    "n": 8,
+    "min_ms": 95.405,
+    "median_ms": 97.586,
+    "p95_ms": 98.516,
+    "max_ms": 98.516,
+    "mean_ms": 97.442,
+    "total_ms": 779.532
+  },
+  "worker_default_main_tick_overrun": {
+    "n": 783,
+    "min_ms": 0.0,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "max_ms": 0.005,
+    "mean_ms": 0.0,
+    "total_ms": 0.005
+  },
+  "worker_default_main_ticks": 783,
+  "worker_prefer": {
+    "n": 8,
+    "min_ms": 97.891,
+    "median_ms": 98.729,
+    "p95_ms": 99.654,
+    "max_ms": 99.654,
+    "mean_ms": 98.745,
+    "total_ms": 789.959
+  },
+  "worker_prefer_main_tick_overrun": {
+    "n": 793,
+    "min_ms": 0.0,
+    "median_ms": 0.0,
+    "p95_ms": 0.0,
+    "max_ms": 0.08,
+    "mean_ms": 0.0,
+    "total_ms": 0.149
+  },
+  "worker_prefer_main_ticks": 793,
+  "worker_equals_main": true,
+  "build_hash": "1557706541",
+  "prefab_store_ms": 4.057,
+  "prefab_hit": {
+    "n": 8,
+    "min_ms": 11.736,
+    "median_ms": 11.969,
+    "p95_ms": 13.313,
+    "max_ms": 13.313,
+    "mean_ms": 12.13,
+    "total_ms": 97.036
+  },
+  "prefab_hit_equal": true,
+  "prefab_bytes": 24606
+}

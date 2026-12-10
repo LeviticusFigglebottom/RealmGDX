@@ -1,0 +1,445 @@
+chronicle_cli preset=old_empire seed=9 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=264 households=3286 population=14800 caravans=27 map=250x250
+[y  0 m01] #11     MARRIAGE  Corwin of Wililfell weds Gisla of Caelunholt at Coridor
+[y  0 m01] #13     MARRIAGE  Petra of Toraven weds Yvain of Ashunfell at Rosengard
+[y  0 m03] #16     MARRIAGE  Juta of Quenawyn weds Leofric of Kelubrook at Noriathas
+[y  0 m04] #22     REBUILT   Osaias rises again from the ashes
+[y  0 m10] #36     REBUILT   Galenven rises again from the ashes
+[y  0 m11] #40     REBUILT   Norewyn rises again from the ashes
+[y  0 m12] #45     DROUGHT   the fields of Draebrook wither
+[y  1 m03] #54     MARRIAGE  Ulf of Duniawick weds Hilde of Caeleford at Noriathas
+[y  1 m07] #56     WAR       the Empire of Fenewick declares war on the Kingdom of Evaeholt
+[y  1 m07] #57     ORE       a rich lode is struck at Ashogard
+[y  1 m08] #61     ORE       a rich lode is struck at Draubrook
+[y  1 m08] #62     CAPTURE   the Empire of Fenewick takes Eviven (pop 110) from the Kingdom of Evaeholt
+[y  1 m08] #63     CAPTURE   the Empire of Fenewick takes Morarmund (pop 199) from the Kingdom of Evaeholt
+[y  1 m08] #64     SACK      the Empire of Fenewick puts Morarmund to the torch
+[y  1 m08] #65     FIRE      fire breaks out in Morarmund
+[y  1 m08] #68     FIRE OUT  the fire in Morarmund is out: 17% burned, 7 homes lost
+[y  1 m09] #71     PEACE     the Kingdom of Evaeholt and the Empire of Fenewick make peace
+[y  1 m09] #72     PLAGUE    pestilence in the province of Kelugard
+[y  1 m09] #73     DROUGHT   the fields of Ithigard wither
+[y  1 m09] #74     REBUILT   Morarmund rises again from the ashes
+[y  1 m11] #76     DROUGHT   the fields of Eviric wither
+[y  2 m12] #87     WAR       the Empire of Fenewick declares war on the Kingdom of Evaeholt
+[y  3 m01] #93     PEACE     the Kingdom of Evaeholt and the Empire of Fenewick make peace
+[y  3 m11] #105    PLAGUE    pestilence in the province of Seloholt
+[y  3 m11] #106    DROUGHT   the fields of Beliford wither
+[y  4 m04] #113    FAMINE    hunger in Coridor (after the drought/plague)
+[y  4 m10] #118    WAR       the Empire of Fenewick declares war on the Kingdom of Draunric
+[y  4 m11] #123    CAPTURE   the Empire of Fenewick takes Corilmere (pop 259) from the Kingdom of Draunric
+[y  4 m11] #126    CAPTURE   the Empire of Fenewick takes Vararwyn (pop 128) from the Kingdom of Draunric
+[y  4 m12] #130    CAPTURE   the Empire of Fenewick takes Noriathas (pop 433) from the Kingdom of Draunric
+[y  4 m12] #132    FALL      the Kingdom of Draunric is no more (taken by the Empire of Fenewick)
+[y  5 m11] #150    PLAGUE    pestilence in the province of Wilobrook
+[y  6 m01] #158    REBUILT   Galorwick rises again from the ashes
+[y  6 m03] #163    REBUILT   Ashogard rises again from the ashes
+[y  6 m12] #169    REBUILT   Vararwyn rises again from the ashes
+[y  8 m07] #189    MARRIAGE  Bertha of Draorias weds Dagna of Elargard at Rosengard
+[y  9 m06] #212    DROUGHT   the fields of Beliford wither
+[y  9 m09] #216    FAMINE    hunger in Coridor (after the drought/plague)
+[y 10 m06] #226    FIRE OUT  the fire in Dunamar is out: 4% burned, 18 homes lost
+[y 10 m06] #227    REBUILT   Dunamar rises again from the ashes
+[y 12 m04] #263    REBUILT   Rosengard rises again from the ashes
+[y 12 m12] #286    REBUILT   Osildor rises again from the ashes
+[y 14 m03] #309    FIRE OUT  the fire in Galenias is out: 1% burned, 6 homes lost
+[y 14 m03] #310    REBUILT   Galenias rises again from the ashes
+[y 15 m02] #327    MARRIAGE  Delia of Lorilwyn weds Yvain of Ashunfell at Rosengard
+[y 15 m03] #328    MARRIAGE  Isolde of Wiliador weds Ansel of Fenuwick at Coridor
+[y 15 m05] #334    FIRE OUT  the fire in Coridor is out: 10% burned, 81 homes lost
+[y 15 m05] #335    REBUILT   Coridor rises again from the ashes
+[y 15 m10] #340    DEATH     Gisla of Caelunholt (ruler) dies aged 45 at Coridor
+[y 15 m10] #341    CROWN     Ansel of Fenuwick succeeds Gisla of Caelunholt in the Empire of Fenewick
+[y 15 m11] #345    REBUILT   Pellufell rises again from the ashes
+[y 17 m03] #366    PLAGUE    pestilence in the province of Yrenwyn
+[y 17 m06] #372    REBUILT   Loriholt rises again from the ashes
+[y 17 m08] #376    ORE       a rich lode is struck at Coridor
+[y 18 m02] #383    DROUGHT   the fields of Wilobrook wither
+[y 20 m03] #446    ORE       a rich lode is struck at Itheholt
+[y 20 m09] #461    DROUGHT   the fields of Draebrook wither
+[y 21 m07] #484    ORE       a rich lode is struck at Wilibrook
+[y 21 m07] #487    FIRE OUT  the fire in Galenias is out: 7% burned, 38 homes lost
+[y 21 m07] #488    REBUILT   Galenias rises again from the ashes
+[y 22 m07] #518    DROUGHT   the fields of Eviric wither
+[y 23 m05] #549    REBUILT   Gwyniford rises again from the ashes
+[y 23 m09] #566    DEATH     Yvain of Ashunfell (ruler) dies aged 53 at Rosengard
+[y 23 m09] #567    CROWN     Dagna of Elargard succeeds Yvain of Ashunfell in the Kingdom of Evaeholt
+[y 24 m04] #577    REBUILT   Varador rises again from the ashes
+[y 24 m06] #582    ORE       a rich lode is struck at Gwyniford
+[y 24 m08] #591    REBUILT   Draubrook rises again from the ashes
+[y 26 m08] #638    REBUILT   Galaedor rises again from the ashes
+[y 27 m06] #656    PLAGUE    pestilence in the province of Kelugard
+[y 27 m06] #657    ORE       a rich lode is struck at Dunamar
+[y 27 m12] #679    FIRE OUT  the fire in Galenias is out: 1% burned, 10 homes lost
+[y 28 m01] #682    REBUILT   Galenias rises again from the ashes
+[y 28 m04] #697    ORE       a rich lode is struck at Dunamar
+[y 28 m08] #713    REBUILT   Vararwyn rises again from the ashes
+[y 30 m01] #754    REBUILT   Osaias rises again from the ashes
+[y 30 m04] #762    REBUILT   Varador rises again from the ashes
+[y 30 m05] #763    DROUGHT   the fields of Bramilbrook wither
+[y 30 m11] #788    REBUILT   Gwyniford rises again from the ashes
+[y 31 m05] #799    FIRE OUT  the fire in Osildor is out: 4% burned, 7 homes lost
+[y 31 m05] #800    MARRIAGE  Ivo of Zaniwyn weds Hilde of Dunuford at Rosengard
+[y 31 m05] #801    REBUILT   Osildor rises again from the ashes
+[y 32 m01] #825    REBUILT   Osaefell rises again from the ashes
+[y 32 m05] #833    WAR       the Empire of Fenewick declares war on the Kingdom of Evaeholt
+[y 32 m06] #835    CAPTURE   the Empire of Fenewick takes Dunenbrook (pop 151) from the Kingdom of Evaeholt
+[y 32 m09] #841    CAPTURE   the Empire of Fenewick takes Rosengard (pop 1087) from the Kingdom of Evaeholt
+[y 32 m09] #843    FALL      the Kingdom of Evaeholt is no more (taken by the Empire of Fenewick)
+[y 33 m12] #879    PLAGUE    pestilence in the province of Draebrook
+[y 34 m01] #880    DROUGHT   the fields of Eviric wither
+[y 34 m01] #884    REBUILT   Corilmere rises again from the ashes
+[y 34 m01] #888    REBUILT   Loriholt rises again from the ashes
+[y 34 m06] #908    MARRIAGE  Hamon of Aliastead weds Ansel of Fenuwick at Coridor
+[y 35 m10] #952    PLAGUE    pestilence in the province of Corebrook
+[y 36 m03] #957    DROUGHT   the fields of Kelugard wither
+[y 36 m05] #969    FIRE OUT  the fire in Galenven is out: 42% burned, 17 homes lost
+[y 36 m06] #972    REBUILT   Galenven rises again from the ashes
+[y 36 m08] #985    FIRE OUT  the fire in Coridor is out: 1% burned, 12 homes lost
+[y 36 m08] #986    REBUILT   Coridor rises again from the ashes
+[y 37 m04] #1020   REBUILT   Ithabrook rises again from the ashes
+[y 37 m10] #1041   DROUGHT   the fields of Corebrook wither
+[y 38 m02] #1059   FAMINE    hunger in Rosengard (after the drought/plague)
+[y 38 m03] #1060   PLAGUE    pestilence in the province of Caelethas
+[y 38 m10] #1076   PLAGUE    pestilence in the province of Draebrook
+[y 39 m03] #1094   DROUGHT   the fields of Caeleias wither
+[y 39 m04] #1100   FAMINE    hunger in Torunholt (after the drought/plague)
+[y 43 m01] #1227   PLAGUE    pestilence in the province of Bramilbrook
+[y 43 m01] #1230   FIRE OUT  the fire in Yriamere is out: 9% burned, 4 homes lost
+[y 43 m01] #1233   REBUILT   Yriamere rises again from the ashes
+[y 43 m03] #1244   DROUGHT   the fields of Caeleias wither
+[y 43 m04] #1249   FAMINE    hunger in Torunholt (after the drought/plague)
+[y 44 m08] #1290   FIRE OUT  the fire in Yrumund is out: 2% burned, 16 homes lost
+[y 44 m08] #1291   REBUILT   Yrumund rises again from the ashes
+[y 45 m03] #1312   FIRE OUT  the fire in Dunamar is out: 1% burned, 9 homes lost
+[y 45 m03] #1313   REBUILT   Dunamar rises again from the ashes
+[y 46 m08] #1350   DROUGHT   the fields of Caelethas wither
+[y 46 m09] #1356   FIRE OUT  the fire in Ithabrook is out: 4% burned, 16 homes lost
+[y 46 m09] #1357   REBUILT   Ithabrook rises again from the ashes
+[y 47 m01] #1366   DROUGHT   the fields of Yrenwyn wither
+[y 47 m04] #1379   FAMINE    hunger in Ithabrook (after the drought/plague)
+[y 48 m02] #1404   FIRE OUT  the fire in Dunamar is out: 1% burned, 7 homes lost
+[y 48 m02] #1405   REBUILT   Dunamar rises again from the ashes
+[y 49 m03] #1462   REBUILT   Lororias rises again from the ashes
+[y 49 m09] #1483   FIRE OUT  the fire in Dunamar is out: 2% burned, 18 homes lost
+[y 49 m09] #1484   REBUILT   Dunamar rises again from the ashes
+[y 49 m11] #1485   DROUGHT   the fields of Beliford wither
+[y 49 m11] #1486   PLAGUE    pestilence in the province of Kelugard
+[y 50 m01] #1497   FIRE OUT  the fire in Loriholt is out: 9% burned, 6 homes lost
+[y 50 m01] #1498   REBUILT   Loriholt rises again from the ashes
+[y 50 m01] #1501   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 50 m02] #1505   FIRE OUT  the fire in Yrumund is out: 50% burned, 270 homes lost
+[y 50 m02] #1506   BURNED    the great fire of Yrumund: 270 homes in ashes
+[y 50 m04] #1516   FAMINE    hunger in Coridor (after the drought/plague)
+[y 50 m04] #1517   REBUILT   Yrumund rises again from the ashes
+[y 51 m08] #1565   FIRE OUT  the fire in Ithabrook is out: 5% burned, 21 homes lost
+[y 51 m09] #1568   REBUILT   Ithabrook rises again from the ashes
+[y 51 m10] #1577   DROUGHT   the fields of Corebrook wither
+[y 52 m03] #1592   FAMINE    hunger in Rosengard (after the drought/plague)
+[y 52 m06] #1606   REBUILT   Osildor rises again from the ashes
+[y 53 m03] #1631   FIRE OUT  the fire in Yrumund is out: 1% burned, 6 homes lost
+[y 53 m03] #1632   REBUILT   Yrumund rises again from the ashes
+[y 54 m04] #1678   REBUILT   Varador rises again from the ashes
+[y 55 m03] #1706   DROUGHT   the fields of Corebrook wither
+[y 55 m12] #1728   FIRE OUT  the fire in Rosengard is out: 6% burned, 19 homes lost
+[y 56 m01] #1731   REBUILT   Rosengard rises again from the ashes
+[y 56 m01] #1735   REBUILT   Torunholt rises again from the ashes
+[y 57 m01] #1769   REBUILT   Loriholt rises again from the ashes
+[y 57 m03] #1775   REBUILT   Ithabrook rises again from the ashes
+[y 57 m09] #1794   ORE       a rich lode is struck at Selildor
+[y 57 m09] #1795   PLAGUE    pestilence in the province of Caeleias
+[y 58 m09] #1831   FIRE OUT  the fire in Yriamere is out: 9% burned, 7 homes lost
+[y 58 m09] #1832   REBUILT   Yriamere rises again from the ashes
+[y 60 m02] #1877   FIRE OUT  the fire in Coridor is out: 1% burned, 24 homes lost
+[y 60 m02] #1878   REBUILT   Coridor rises again from the ashes
+[y 61 m04] #1902   FIRE OUT  the fire in Yrumund is out: 4% burned, 24 homes lost
+[y 61 m04] #1903   REBUILT   Yrumund rises again from the ashes
+[y 62 m09] #1970   PLAGUE    pestilence in the province of Kelugard
+[y 62 m12] #1983   DROUGHT   the fields of Beliford wither
+[y 63 m02] #1988   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 63 m03] #1989   FAMINE    hunger in Coridor (after the drought/plague)
+[y 63 m03] #1990   FAMINE    hunger in Galenias (after the drought/plague)
+[y 63 m10] #2020   REBUILT   Gwyniford rises again from the ashes
+[y 64 m03] #2032   REBUILT   Noriathas rises again from the ashes
+[y 64 m04] #2038   PLAGUE    pestilence in the province of Corebrook
+[y 64 m04] #2040   FIRE OUT  the fire in Coridor is out: 8% burned, 107 homes lost
+[y 64 m04] #2043   REBUILT   Coridor rises again from the ashes
+[y 64 m05] #2048   FAMINE    hunger in Galaedor
+[y 65 m10] #2094   FIRE OUT  the fire in Gwyniford is out: 7% burned, 17 homes lost
+[y 65 m10] #2097   REBUILT   Gwyniford rises again from the ashes
+[y 66 m04] #2110   DROUGHT   the fields of Ulorfell wither
+[y 66 m07] #2126   FAMINE    hunger in Pellufell (after the drought/plague)
+[y 67 m01] #2135   FIRE OUT  the fire in Noriathas is out: 6% burned, 11 homes lost
+[y 67 m01] #2136   REBUILT   Noriathas rises again from the ashes
+[y 69 m09] #2218   DROUGHT   the fields of Beliford wither
+[y 69 m10] #2221   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 69 m11] #2228   FAMINE    hunger in Galenias (after the drought/plague)
+[y 69 m12] #2231   FAMINE    hunger in Coridor (after the drought/plague)
+[y 70 m05] #2255   FIRE OUT  the fire in Loriholt is out: 11% burned, 9 homes lost
+[y 70 m05] #2256   REBUILT   Loriholt rises again from the ashes
+[y 70 m11] #2281   FIRE OUT  the fire in Pellufell is out: 4% burned, 10 homes lost
+[y 70 m11] #2282   REBUILT   Pellufell rises again from the ashes
+[y 71 m04] #2295   FIRE OUT  the fire in Dunamar is out: 2% burned, 15 homes lost
+[y 71 m04] #2296   REBUILT   Dunamar rises again from the ashes
+[y 71 m08] #2314   REBUILT   Selildor rises again from the ashes
+[y 71 m12] #2319   DROUGHT   the fields of Wilobrook wither
+[y 72 m03] #2326   DROUGHT   the fields of Kelugard wither
+[y 73 m03] #2353   ORE       a rich lode is struck at Ithabrook
+[y 74 m01] #2400   DROUGHT   the fields of Ithigard wither
+[y 74 m03] #2405   FAMINE    hunger in Gwyniford (after the drought/plague)
+[y 74 m03] #2406   FAMINE    hunger in Galaedor (after the drought/plague)
+[y 75 m06] #2448   DEATH     Ansel of Fenuwick (ruler) dies aged 79 at Coridor
+[y 75 m06] #2449   CROWN     Ansel of Ashundor succeeds Ansel of Fenuwick in the Empire of Fenewick
+[y 76 m01] #2474   FIRE OUT  the fire in Morarmund is out: 14% burned, 10 homes lost
+[y 76 m01] #2477   REBUILT   Morarmund rises again from the ashes
+[y 76 m02] #2478   DROUGHT   the fields of Beliford wither
+[y 76 m04] #2481   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 76 m06] #2488   ORE       a rich lode is struck at Wilibrook
+[y 76 m07] #2491   FAMINE    hunger in Coridor (after the drought/plague)
+[y 76 m07] #2494   FAMINE    hunger in Galenias (after the drought/plague)
+[y 77 m10] #2528   REBUILT   Draubrook rises again from the ashes
+[y 78 m05] #2553   REBUILT   Varador rises again from the ashes
+[y 78 m07] #2560   DROUGHT   the fields of Corebrook wither
+[y 78 m10] #2564   FAMINE    hunger in Rosengard (after the drought/plague)
+[y 81 m04] #2630   ORE       a rich lode is struck at Yrumund
+[y 81 m08] #2642   REBUILT   Beluford rises again from the ashes
+[y 81 m11] #2647   DROUGHT   the fields of Beliford wither
+[y 82 m01] #2656   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 82 m03] #2664   FAMINE    hunger in Galenias (after the drought/plague)
+[y 82 m08] #2679   REBUILT   Osaias rises again from the ashes
+[y 83 m01] #2699   REBUILT   Selildor rises again from the ashes
+[y 83 m07] #2722   REBUILT   Pellufell rises again from the ashes
+[y 84 m07] #2763   MUTINY    Aldric of Rosorbrook rises against the Empire of Fenewick: 17 settlements break away as the Principality of Kelilric
+[y 84 m07] #2764   RECOGNISE the Empire of Fenewick accepts the independence of the Principality of Kelilric
+[y 85 m05] #2786   REBUILT   Yraias rises again from the ashes
+[y 86 m07] #2819   ORE       a rich lode is struck at Wilibrook
+[y 86 m09] #2825   REBUILT   Yriamere rises again from the ashes
+[y 87 m12] #2848   WAR       the Empire of Fenewick declares war on the Principality of Kelilric
+[y 88 m01] #2857   RAID      a caravan of Uluford is plundered by the Principality of Kelilric
+[y 88 m01] #2858   RAID      a caravan of Draubrook is plundered by the Principality of Kelilric
+[y 88 m01] #2859   RAID      a caravan of Yrumund is plundered by the Principality of Kelilric
+[y 88 m01] #2860   RAID      a caravan of Yraias is plundered by the Principality of Kelilric
+[y 88 m01] #2864   RAID      a caravan of Noriathas is plundered by the Principality of Kelilric
+[y 88 m01] #2865   RAID      a caravan of Varador is plundered by the Empire of Fenewick
+[y 88 m01] #2870   CAPTURE   the Empire of Fenewick takes Torunholt (pop 623) from the Principality of Kelilric
+[y 88 m01] #2872   CAPTURE   the Empire of Fenewick takes Norewyn (pop 2) from the Principality of Kelilric
+[y 88 m02] #2873   PEACE     the Principality of Kelilric and the Empire of Fenewick make peace
+[y 88 m07] #2884   PLAGUE    pestilence in the province of Ithigard
+[y 89 m01] #2909   PLAGUE    pestilence in the province of Caeleias
+[y 90 m04] #2954   ORE       a rich lode is struck at Eviven
+[y 90 m04] #2955   DEATH     Ansel of Ashundor (ruler) dies aged 73 at Coridor
+[y 90 m04] #2956   CROWN     Cedric of Caeliamar succeeds Ansel of Ashundor in the Empire of Fenewick
+[y 90 m08] #2970   DROUGHT   the fields of Bramilbrook wither
+[y 90 m09] #2974   MUTINY    Godric of Torenwick rises against the Empire of Fenewick: 13 settlements break away as the Principality of Kelamund
+[y 90 m09] #2975   WAR       the Empire of Fenewick declares war on the Principality of Kelamund
+[y 90 m10] #2978   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (103 fall)
+[y 90 m10] #2979   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (69 fall)
+[y 90 m10] #2980   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (47 fall)
+[y 90 m10] #2982   RAID      a caravan of Osildor is plundered by the Empire of Fenewick
+[y 90 m10] #2983   RAID      a caravan of Galorwick is plundered by the Empire of Fenewick
+[y 90 m11] #2987   DROUGHT   the fields of Beliford wither
+[y 90 m11] #2988   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (88 fall)
+[y 90 m11] #2989   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (57 fall)
+[y 90 m11] #2990   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (36 fall)
+[y 90 m11] #2995   REBUILT   Rosengard rises again from the ashes
+[y 90 m11] #2996   CAPTURE   the Empire of Fenewick takes Gwyniford (pop 632) from the Principality of Kelamund
+[y 90 m12] #2999   BATTLE    the Principality of Kelamund defeats the Empire of Fenewick (60 fall)
+[y 90 m12] #3000   BATTLE    the Principality of Kelamund defeats the Empire of Fenewick (38 fall)
+[y 90 m12] #3002   RAID      a caravan of Yrumund is plundered by the Principality of Kelamund
+[y 90 m12] #3003   RAID      a caravan of Galenias is plundered by the Principality of Kelamund
+[y 90 m12] #3004   RAID      a caravan of Yrumund is plundered by the Principality of Kelamund
+[y 90 m12] #3005   RAID      a caravan of Galenias is plundered by the Principality of Kelamund
+[y 90 m12] #3008   MARRIAGE  Dagna of Fenuias weds Cedric of Caeliamar at Coridor
+[y 91 m01] #3011   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (82 fall)
+[y 91 m01] #3012   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (58 fall)
+[y 91 m01] #3014   RAID      a caravan of Selildor is plundered by the Empire of Fenewick
+[y 91 m01] #3015   RAID      a caravan of Osildor is plundered by the Empire of Fenewick
+[y 91 m01] #3016   FAMINE    hunger in Yrumund (after the drought/plague)
+[y 91 m01] #3017   CAPTURE   the Empire of Fenewick takes Galaedor (pop 517) from the Principality of Kelamund
+[y 91 m01] #3020   FIRE OUT  the fire in Galenias is out: 7% burned, 63 homes lost
+[y 91 m02] #3022   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (79 fall)
+[y 91 m02] #3023   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (50 fall)
+[y 91 m02] #3025   REBUILT   Galenias rises again from the ashes
+[y 91 m02] #3026   CAPTURE   the Empire of Fenewick takes Yraias (pop 191) from the Principality of Kelamund
+[y 91 m02] #3027   FAMINE    hunger in Galenias (after the drought/plague)
+[y 91 m03] #3031   RAID      a caravan of Gwyniford is plundered by the Principality of Kelamund
+[y 91 m03] #3032   RAID      a caravan of Yrumund is plundered by the Principality of Kelamund
+[y 91 m03] #3033   RAID      a caravan of Galaedor is plundered by the Principality of Kelamund
+[y 91 m03] #3034   RAID      a caravan of Coridor is plundered by the Principality of Kelamund
+[y 91 m03] #3035   FAMINE    hunger in Osaias
+[y 91 m04] #3037   CAPTURE   the Principality of Kelamund takes Yraias (pop 191) from the Empire of Fenewick
+[y 91 m04] #3038   SACK      the Principality of Kelamund puts Yraias to the torch
+[y 91 m04] #3039   FIRE      fire breaks out in Yraias
+[y 91 m04] #3040   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (62 fall)
+[y 91 m04] #3043   FIRE OUT  the fire in Yraias is out: 16% burned, 9 homes lost
+[y 91 m04] #3046   CAPTURE   the Principality of Kelamund takes Norewyn (pop 2) from the Empire of Fenewick
+[y 91 m04] #3047   REBUILT   Yraias rises again from the ashes
+[y 91 m04] #3048   FAMINE    hunger in Coridor (after the drought/plague)
+[y 91 m04] #3051   CAPTURE   the Empire of Fenewick takes Osaias (pop 833) from the Principality of Kelamund
+[y 91 m07] #3059   CAPTURE   the Empire of Fenewick takes Draubrook (pop 571) from the Principality of Kelamund
+[y 91 m08] #3063   CAPTURE   the Principality of Kelamund takes Torunholt (pop 569) from the Empire of Fenewick
+[y 91 m08] #3064   SACK      the Principality of Kelamund puts Torunholt to the torch
+[y 91 m08] #3065   FIRE      fire breaks out in Torunholt
+[y 91 m08] #3068   FIRE OUT  the fire in Torunholt is out: 18% burned, 32 homes lost
+[y 91 m09] #3069   REBUILT   Torunholt rises again from the ashes
+[y 91 m09] #3070   CAPTURE   the Empire of Fenewick takes Selildor (pop 686) from the Principality of Kelamund
+[y 91 m11] #3079   FAMINE    hunger in Gwyniford
+[y 91 m11] #3080   CAPTURE   the Empire of Fenewick takes Eviven (pop 129) from the Principality of Kelamund
+[y 92 m01] #3084   CAPTURE   the Principality of Kelamund takes Gwyniford (pop 629) from the Empire of Fenewick
+[y 92 m01] #3087   CAPTURE   the Empire of Fenewick takes Morarmund (pop 158) from the Principality of Kelamund
+[y 92 m01] #3088   SACK      the Empire of Fenewick puts Morarmund to the torch
+[y 92 m01] #3089   FIRE      fire breaks out in Morarmund
+[y 92 m01] #3092   FIRE OUT  the fire in Morarmund is out: 18% burned, 9 homes lost
+[y 92 m02] #3097   REBUILT   Morarmund rises again from the ashes
+[y 92 m03] #3101   CAPTURE   the Empire of Fenewick takes Dunenbrook (pop 169) from the Principality of Kelamund
+[y 92 m04] #3104   PEACE     the Principality of Kelamund and the Empire of Fenewick make peace
+[y 93 m05] #3120   WAR       the Empire of Fenewick declares war on the Principality of Kelamund
+[y 93 m06] #3125   RAID      a caravan of Dunenbrook is plundered by the Principality of Kelamund
+[y 93 m06] #3126   RAID      a caravan of Osildor is plundered by the Empire of Fenewick
+[y 93 m06] #3127   RAID      a caravan of Torunholt is plundered by the Empire of Fenewick
+[y 93 m06] #3128   RAID      a caravan of Draubrook is plundered by the Principality of Kelamund
+[y 93 m06] #3129   CAPTURE   the Empire of Fenewick takes Gwyniford (pop 512) from the Principality of Kelamund
+[y 93 m07] #3130   CAPTURE   the Empire of Fenewick takes Torunholt (pop 556) from the Principality of Kelamund
+[y 93 m07] #3131   SACK      the Empire of Fenewick puts Torunholt to the torch
+[y 93 m07] #3132   FIRE      fire breaks out in Torunholt
+[y 93 m07] #3135   FIRE OUT  the fire in Torunholt is out: 15% burned, 27 homes lost
+[y 93 m07] #3138   CAPTURE   the Principality of Kelamund takes Dunenbrook (pop 179) from the Empire of Fenewick
+[y 93 m07] #3139   CAPTURE   the Empire of Fenewick takes Norewyn (pop 2) from the Principality of Kelamund
+[y 93 m07] #3140   SACK      the Empire of Fenewick puts Norewyn to the torch
+[y 93 m07] #3141   FIRE      fire breaks out in Norewyn
+[y 93 m07] #3144   FIRE OUT  the fire in Norewyn is out: 14% burned, 0 homes lost
+[y 93 m07] #3145   REBUILT   Torunholt rises again from the ashes
+[y 93 m08] #3151   REBUILT   Varador rises again from the ashes
+[y 93 m08] #3156   CAPTURE   the Empire of Fenewick takes Yraias (pop 188) from the Principality of Kelamund
+[y 93 m08] #3157   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (62 fall)
+[y 93 m08] #3158   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (43 fall)
+[y 93 m09] #3161   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (46 fall)
+[y 93 m09] #3163   CAPTURE   the Empire of Fenewick takes Dunenbrook (pop 179) from the Principality of Kelamund
+[y 93 m10] #3167   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (39 fall)
+[y 93 m10] #3169   REBUILT   Norewyn rises again from the ashes
+[y 93 m11] #3175   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (37 fall)
+[y 93 m12] #3180   BATTLE    the Empire of Fenewick defeats the Principality of Kelamund (35 fall)
+[y 94 m01] #3187   PEACE     the Empire of Fenewick and the Principality of Kelamund make peace
+[y 94 m05] #3213   REBUILT   Noriathas rises again from the ashes
+[y 94 m07] #3220   WAR       the Empire of Fenewick declares war on the Principality of Kelilric
+[y 94 m08] #3225   CAPTURE   the Principality of Kelilric takes Lorunford (pop 178) from the Empire of Fenewick
+[y 94 m08] #3226   RAID      a caravan of Dunamar is plundered by the Empire of Fenewick
+[y 94 m08] #3227   RAID      a caravan of Uluford is plundered by the Principality of Kelilric
+[y 94 m08] #3231   CAPTURE   the Empire of Fenewick takes Itheholt (pop 427) from the Principality of Kelilric
+[y 94 m08] #3233   SACK      the Empire of Fenewick puts Itheholt to the torch
+[y 94 m08] #3234   FIRE      fire breaks out in Itheholt
+[y 94 m08] #3237   FIRE OUT  the fire in Itheholt is out: 20% burned, 30 homes lost
+[y 94 m09] #3240   PEACE     the Principality of Kelilric and the Empire of Fenewick make peace
+[y 94 m09] #3241   DROUGHT   the fields of Caelethas wither
+[y 94 m09] #3242   DROUGHT   the fields of Eviric wither
+[y 94 m09] #3247   REBUILT   Itheholt rises again from the ashes
+[y 95 m01] #3257   DEATH     Aldric of Rosorbrook (ruler) dies aged 79 at Dunamar
+[y 95 m01] #3258   CROWN     Hamon of Alaemund succeeds Aldric of Rosorbrook in the Principality of Kelilric
+[y 95 m01] #3263   DEATH     Godric of Torenwick (ruler) dies aged 80 at Rosengard
+[y 95 m01] #3264   CROWN     Ivo of Draaeven succeeds Godric of Torenwick in the Principality of Kelamund
+[y 95 m01] #3265   CRISIS    Godric of Torunwick disputes the succession in the Principality of Kelamund
+[y 95 m01] #3268   MUTINY    Godric of Torunwick rises against the Principality of Kelamund: 3 settlements break away as the Duchy of Selaedor
+[y 95 m01] #3269   WAR       the Principality of Kelamund declares war on the Duchy of Selaedor
+[y 95 m02] #3270   WAR       the Empire of Fenewick declares war on the Principality of Kelamund
+[y 95 m02] #3271   FAMINE    hunger in Osaias (after the drought/plague)
+[y 95 m03] #3275   PEACE     the Principality of Kelamund and the Empire of Fenewick make peace
+[y 95 m04] #3278   DROUGHT   the fields of Yrenwyn wither
+[y 95 m05] #3279   PEACE     the Duchy of Selaedor and the Principality of Kelamund make peace
+[y 95 m06] #3280   FAMINE    hunger in Ithabrook (after the drought/plague)
+[y 96 m01] #3297   WAR       the Empire of Fenewick declares war on the Principality of Kelilric
+[y 96 m01] #3298   ORE       a rich lode is struck at Osaias
+[y 96 m02] #3303   RAID      a caravan of Torunholt is plundered by the Principality of Kelilric
+[y 96 m02] #3304   RAID      a caravan of Galaedor is plundered by the Principality of Kelilric
+[y 96 m02] #3305   RAID      a caravan of Gwyniford is plundered by the Principality of Kelilric
+[y 96 m02] #3306   RAID      a caravan of Coridor is plundered by the Principality of Kelilric
+[y 96 m02] #3307   RAID      a caravan of Draubrook is plundered by the Principality of Kelilric
+[y 96 m02] #3308   RAID      a caravan of Varador is plundered by the Empire of Fenewick
+[y 96 m02] #3309   RAID      a caravan of Pellufell is plundered by the Empire of Fenewick
+[y 96 m02] #3314   CAPTURE   the Empire of Fenewick takes Yrilholt (pop 101) from the Principality of Kelilric
+[y 96 m02] #3315   SACK      the Empire of Fenewick puts Yrilholt to the torch
+[y 96 m02] #3316   FIRE      fire breaks out in Yrilholt
+[y 96 m02] #3319   FIRE OUT  the fire in Yrilholt is out: 21% burned, 6 homes lost
+[y 96 m02] #3322   REBUILT   Yrilholt rises again from the ashes
+[y 96 m02] #3323   CAPTURE   the Empire of Fenewick takes Varador (pop 99) from the Principality of Kelilric
+[y 96 m03] #3328   CAPTURE   the Empire of Fenewick takes Wilunric (pop 102) from the Principality of Kelilric
+[y 96 m03] #3329   CAPTURE   the Principality of Kelilric takes Uluford (pop 562) from the Empire of Fenewick
+[y 96 m03] #3330   CAPTURE   the Empire of Fenewick takes Loriholt (pop 323) from the Principality of Kelilric
+[y 96 m04] #3331   WAR       the Empire of Fenewick declares war on the Principality of Kelamund
+[y 96 m04] #3332   RAID      a caravan of Rosengard is plundered by the Empire of Fenewick
+[y 96 m05] #3339   CAPTURE   the Empire of Fenewick takes Pellufell (pop 782) from the Principality of Kelilric
+[y 96 m05] #3340   CAPTURE   the Principality of Kelilric takes Lororias (pop 336) from the Empire of Fenewick
+[y 96 m05] #3341   SACK      the Principality of Kelilric puts Lororias to the torch
+[y 96 m05] #3342   FIRE      fire breaks out in Lororias
+[y 96 m05] #3345   FIRE OUT  the fire in Lororias is out: 16% burned, 16 homes lost
+[y 96 m05] #3348   CAPTURE   the Empire of Fenewick takes Beluford (pop 95) from the Principality of Kelilric
+[y 96 m06] #3349   REBUILT   Lororias rises again from the ashes
+[y 96 m06] #3352   DEATH     Godric of Torunwick (ruler) dies aged 68 at Osildor
+[y 96 m06] #3353   CROWN     Katla of Caelenbrook succeeds Godric of Torunwick in the Duchy of Selaedor
+[y 96 m06] #3354   CAPTURE   the Empire of Fenewick takes Ashogard (pop 450) from the Principality of Kelilric
+[y 96 m07] #3355   PEACE     the Empire of Fenewick and the Principality of Kelilric make peace
+[y 96 m10] #3368   FAMINE    hunger in Galorwick
+[y 96 m11] #3375   FAMINE    hunger in Rosengard
+[y 96 m12] #3378   CAPTURE   the Empire of Fenewick takes Rosengard (pop 1126) from the Principality of Kelamund
+[y 96 m12] #3379   FALL      the Principality of Kelamund is no more (taken by the Empire of Fenewick)
+[y 97 m10] #3407   MUTINY    Ragna of Ulaefell rises against the Empire of Fenewick: 15 settlements break away as the Duchy of Varaegard
+[y 97 m10] #3408   WAR       the Empire of Fenewick declares war on the Duchy of Varaegard
+[y 97 m11] #3414   BATTLE    the Empire of Fenewick defeats the Duchy of Varaegard (104 fall)
+[y 97 m11] #3415   BATTLE    the Empire of Fenewick defeats the Duchy of Varaegard (68 fall)
+[y 97 m11] #3416   BATTLE    the Empire of Fenewick defeats the Duchy of Varaegard (47 fall)
+[y 97 m11] #3418   RAID      a caravan of Rosengard is plundered by the Empire of Fenewick
+[y 97 m11] #3419   RAID      a caravan of Ithabrook is plundered by the Empire of Fenewick
+[y 97 m11] #3420   RAID      a caravan of Pellufell is plundered by the Empire of Fenewick
+[y 97 m11] #3421   RAID      a caravan of Norewyn is plundered by the Empire of Fenewick
+[y 97 m11] #3422   REBUILT   Uluford rises again from the ashes
+[y 97 m12] #3426   WAR       the Duchy of Varaegard declares war on the Duchy of Selaedor
+[y 97 m12] #3428   BATTLE    the Duchy of Varaegard defeats the Empire of Fenewick (92 fall)
+[y 97 m12] #3429   BATTLE    the Duchy of Varaegard defeats the Empire of Fenewick (57 fall)
+[y 97 m12] #3430   BATTLE    the Duchy of Varaegard defeats the Empire of Fenewick (37 fall)
+[y 97 m12] #3432   RAID      a caravan of Yrumund is plundered by the Duchy of Varaegard
+[y 97 m12] #3433   RAID      a caravan of Yrumund is plundered by the Duchy of Varaegard
+[y 97 m12] #3434   REBUILT   Selildor rises again from the ashes
+[y 97 m12] #3435   RAID      a caravan of Coridor is plundered by the Duchy of Varaegard
+[y 97 m12] #3436   RAID      a caravan of Coridor is plundered by the Duchy of Varaegard
+[y 98 m01] #3443   FAMINE    hunger in Osildor
+[y 98 m01] #3445   BATTLE    the Empire of Fenewick defeats the Duchy of Varaegard (77 fall)
+[y 98 m01] #3446   BATTLE    the Empire of Fenewick defeats the Duchy of Varaegard (54 fall)
+[y 98 m01] #3448   RAID      a caravan of Loriholt is plundered by the Empire of Fenewick
+[y 98 m01] #3449   RAID      a caravan of Pellufell is plundered by the Empire of Fenewick
+[y 98 m01] #3450   CAPTURE   the Empire of Fenewick takes Torunholt (pop 564) from the Duchy of Varaegard
+[y 98 m01] #3453   CAPTURE   the Empire of Fenewick takes Norewyn (pop 1) from the Duchy of Varaegard
+[y 98 m01] #3454   SACK      the Empire of Fenewick puts Norewyn to the torch
+[y 98 m01] #3455   FIRE      fire breaks out in Norewyn
+[y 98 m01] #3458   FIRE OUT  the fire in Norewyn is out: 18% burned, 0 homes lost
+[y 98 m02] #3460   RAID      a caravan of Galaedor is plundered by the Duchy of Varaegard
+[y 98 m02] #3461   RAID      a caravan of Osildor is plundered by the Duchy of Varaegard
+[y 98 m02] #3462   RAID      a caravan of Gwyniford is plundered by the Duchy of Varaegard
+[y 98 m02] #3463   RAID      a caravan of Coridor is plundered by the Duchy of Varaegard
+[y 98 m02] #3464   RAID      a caravan of Norewyn is plundered by the Duchy of Varaegard
+[y 98 m02] #3467   RAID      a caravan of Galaedor is plundered by the Duchy of Varaegard
+[y 98 m02] #3468   CAPTURE   the Empire of Fenewick takes Wilunric (pop 100) from the Duchy of Varaegard
+[y 98 m03] #3469   CAPTURE   the Duchy of Varaegard takes Osildor (pop 751) from the Duchy of Selaedor
+[y 98 m03] #3471   COURT     the Duchy of Selaedor moves its court to Galorwick
+[y 98 m03] #3474   CAPTURE   the Empire of Fenewick takes Loriholt (pop 316) from the Duchy of Varaegard
+[y 98 m04] #3479   CAPTURE   the Duchy of Varaegard takes Torunholt (pop 562) from the Empire of Fenewick
+[y 98 m04] #3480   SACK      the Duchy of Varaegard puts Torunholt to the torch
+[y 98 m04] #3481   FIRE      fire breaks out in Torunholt
+[y 98 m04] #3484   FIRE OUT  the fire in Torunholt is out: 17% burned, 30 homes lost
+[y 98 m05] #3485   PEACE     the Empire of Fenewick and the Duchy of Varaegard make peace
+[y 98 m05] #3486   REBUILT   Torunholt rises again from the ashes
+[y 98 m06] #3487   CAPTURE   the Duchy of Varaegard takes Halorias (pop 16) from the Duchy of Selaedor
+[y 98 m06] #3488   FAMINE    hunger in Galorwick
+[y 98 m06] #3491   REBUILT   Norewyn rises again from the ashes
+[y 98 m06] #3496   FIRE OUT  the fire in Dunamar is out: 4% burned, 28 homes lost
+[y 98 m07] #3497   REBUILT   Dunamar rises again from the ashes
+[y 98 m07] #3503   REBUILT   Osaias rises again from the ashes
+[y 98 m08] #3506   CAPTURE   the Duchy of Varaegard takes Galorwick (pop 623) from the Duchy of Selaedor
+[y 98 m08] #3507   FALL      the Duchy of Selaedor is no more (taken by the Duchy of Varaegard)
+[y 99 m05] #3538   DEATH     Ragna of Ulaefell (ruler) dies aged 78 at Ithabrook
+[y 99 m05] #3539   CROWN     Bertha of Norimar succeeds Ragna of Ulaefell in the Duchy of Varaegard
+[y 99 m06] #3542   FIRE OUT  the fire in Gwyniford is out: 6% burned, 11 homes lost
+[y 99 m06] #3545   REBUILT   Gwyniford rises again from the ashes
+[y 99 m09] #3551   REBUILT   Galorwick rises again from the ashes
+--- summary at year 100 ---
+population 24665, notables 218 (promoted 203), events 3557: wars 14, mutinies 4 (recognised 1), captures 48, battles 27, realms fallen 4, annexations 0, successions 8, plots revealed 0, executions 0, plagues 16, droughts 33, famines 88, fires 90 (great 1, rebuilt 89, sacks 11), marriages 19 (pacts 0), caravans lost 48, fallen commanders 0
+  the Empire of Fenewick                       settlements  15  pop  13095  cohesion 0.46  legitimacy 0.40  admin 9.3/17.5  ruler Cedric of Caeliamar
+  the Principality of Kelilric                 settlements  10  pop   4221  cohesion 0.69  legitimacy 0.51  admin 9.0/10.0  ruler Hamon of Alaemund
+  the Duchy of Varaegard                       settlements  15  pop   7349  cohesion 0.72  legitimacy 0.45  admin 8.3/19.8  ruler Bertha of Norimar

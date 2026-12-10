@@ -1,0 +1,278 @@
+{
+  "format": "realm-grammar/1",
+  "theme": "fantasy",
+  "area": "rumour",
+  "doc": "Rumours (Info rows not about the player), situations told as gossip, people talk (relationship edges and trait gossip), politics, news since you left, and the 'Why?' follow-up.",
+  "symbols": {
+    "rumour.intro": [
+      {"t": "Rumours? Pull up a stool.", "tags": ["chatty", "gossip"]},
+      {"t": "I don't gossip. But since you asked...", "tags": ["sly", "gossip"]},
+      {"t": "Keep this under your hat.", "tags": ["sly"]},
+      {"t": "I hear things. Ears are free, aren't they?", "tags": ["folksy"]},
+      {"t": "What's it worth to you? ...Oh, fine.", "tags": ["greedy"]},
+      {"t": "Only what everyone knows.", "tags": ["curt"]},
+      {"t": "Ooh, have I got one for you.", "tags": ["merry", "gossip"]},
+      {"t": "The gods frown on idle talk. So I'll be quick.", "tags": ["pious", "whimsy"]},
+      "Well, there's talk."
+    ],
+    "rumour.line": [
+      "#rumour.frame# #rumour.body#",
+      {"t": "#rumour.body.cap# #rumour.tail#", "w": 0.6}
+    ],
+    "rumour.frame": [
+      {"t": "{fact.source} says", "when": ["fact.hops == 1"]},
+      {"t": "I saw it myself:", "when": ["fact.hops == 0"]},
+      {"t": "word is", "when": ["fact.hops >= 2"]},
+      {"t": "they're saying at the inn", "when": ["fact.hops >= 2"], "tags": ["gossip"]},
+      {"t": "a carter told me", "when": ["fact.hops >= 2"]},
+      {"t": "my sister's husband's cousin swears", "when": ["fact.hops >= 3"], "tags": ["whimsy", "gossip"]},
+      {"t": "it's all over {place.settlement} that", "when": ["fact.hops >= 2"]},
+      "they say"
+    ],
+    "rumour.tail": [
+      {"t": "Can you believe it?", "tags": ["chatty"]}, {"t": "Mark my words, there's more to it.", "tags": ["scheming"]},
+      {"t": "Gods help us.", "tags": ["pious"]}, {"t": "Serves them right.", "tags": ["cruel", "sneer"]}, {"t": "Poor souls.", "tags": ["warm"]},
+      {"t": "Not that I believe it.", "when": ["fact.confidence < 100"], "tags": ["honest"]},
+      {"t": "And that's the truth.", "tags": ["sly"]}, "Strange times."
+    ],
+    "rumour.body": [
+      {"t": "{fact.agent} {fact.kind|verb_past} {fact.victim} out by {fact.place}.", "when": ["fact.kind in [deed.Kill, event.Killed]"]},
+      {"t": "{fact.victim} was found dead near {fact.place}. (?Throat opened like a purse.?)", "when": ["fact.kind in [deed.Kill, event.Killed]", "content.gore >= low"], "tags": ["dark", "gore_low"]},
+      {"t": "{fact.victim} is dead, and {fact.agent} did it, and nobody's doing anything.", "when": ["fact.kind in [deed.Kill, event.Killed]"], "tags": ["menacing"]},
+      {"t": "somebody robbed {fact.victim} blind. Took the spoons. Who takes spoons?", "when": ["fact.kind in [deed.Theft, event.Theft]"], "tags": ["whimsy"]},
+      {"t": "{fact.agent} is a thief. Lifted a purse off {fact.victim} at the market.", "when": ["fact.kind in [deed.Theft, event.Theft]"]},
+      {"t": "fire took {fact.target} at {fact.place}. Someone set it, they reckon.", "when": ["fact.kind in [deed.Arson, event.Arson, event.FireStarted]"]},
+      {"t": "{fact.place} burned. Four houses, and the bakery. The bread smelled lovely, then awful.", "when": ["fact.kind in [event.BuildingBurned]"], "tags": ["dark", "whimsy"]},
+      {"t": "the bucket chain at {fact.place} saved half the street. {fact.agent} led it, soaked to the skin.", "when": ["fact.kind in [event.FireFought, event.FireContained]"], "tags": ["warm"]},
+      {"t": "they pulled down {fact.target} to stop the fire spreading. The owner's still crying.", "when": ["fact.kind == event.FirebreakCut"]},
+      {"t": "they're rebuilding {fact.target} already. New thatch, same old drafts.", "when": ["fact.kind == event.Rebuilt"], "tags": ["folksy"]},
+      {"t": "they hanged {fact.victim} at {fact.place}. Kicked a long while.", "when": ["fact.kind == event.Execution"], "tags": ["dark", "gore_low"]},
+      {"t": "they hanged {fact.victim} at {fact.place}. Quiet crowd. Nobody threw anything.", "when": ["fact.kind == event.Execution"], "tags": ["dark"]},
+      {"t": "{fact.victim} lost their head at {fact.place}. Took the headsman two swings.", "when": ["fact.kind == event.Execution"], "tags": ["dark", "gore_full"]},
+      {"t": "{fact.agent} and {fact.victim} were wed at last. Took them long enough.", "when": ["fact.kind == event.Married"], "tags": ["merry", "romantic"]},
+      {"t": "{fact.victim} has a new babe. Ugly as a turnip. Lovely, though.", "when": ["fact.kind == event.Birth"], "tags": ["whimsy", "warm"]},
+      {"t": "old {fact.victim} has died. Peaceful, in bed. The only one this year.", "when": ["fact.kind == event.Death"], "tags": ["dark"]},
+      {"t": "{fact.victim} is gone. We'll miss them, mostly.", "when": ["fact.kind == event.Death"], "tags": ["folksy"]},
+      {"t": "it's war. {fact.agent} against {fact.target}. The levy's being called.", "when": ["fact.kind == event.WarDeclared"]},
+      {"t": "there was a battle near {fact.place}. The crows are fat this season.", "when": ["fact.kind == event.Battle"], "tags": ["dark"]},
+      {"t": "{fact.agent} has the throne now. Long may it last. Or not.", "when": ["fact.kind == event.Succession"], "tags": ["sly"]},
+      {"t": "a plot was found against {fact.target}. Heads will roll. Literally, I mean.", "when": ["fact.kind == event.PlotRevealed"], "tags": ["dark", "whimsy"]},
+      {"t": "{fact.agent} got what they always wanted. Good for them, I suppose.", "when": ["fact.kind == event.AmbitionFulfilled"], "tags": ["gloomy"]},
+      {"t": "{fact.agent} wanted {fact.target} and didn't get it. Sulking something awful.", "when": ["fact.kind == event.AmbitionThwarted"], "tags": ["whimsy", "gossip"]},
+      {"t": "{fact.good|noun} went up something terrible at {fact.place}.", "when": ["fact.kind == event.PriceShock"], "tags": ["greedy"]},
+      {"t": "the plague's in {fact.place}. They've barred the doors with folk still inside.", "when": ["fact.kind == event.PlagueDeath"], "tags": ["dark"]},
+      {"t": "someone broke into the crypt at {fact.place}. Scattered bones like kindling.", "when": ["fact.kind in [deed.Desecrate, event.Desecration]"], "tags": ["dark"]},
+      {"t": "{fact.agent} saved {fact.victim} from {fact.place}. Brave as a badger.", "when": ["fact.kind in [deed.Rescue, event.Rescue]"], "tags": ["warm", "whimsy"]},
+      {"t": "there was trouble with {fact.agent} at {fact.place}. Fists and furniture.", "when": ["fact.kind in [deed.Assault, deed.Wound]"], "tags": ["crude"]},
+      {"t": "something bad happened at {fact.place}. What, I couldn't tell you. Something.", "tags": ["nervous"]},
+      "something happened at {fact.place} with {fact.agent}."
+    ],
+    "rumour.situation": [
+      {"t": "The granaries are near empty. {situation.subject} is hoarding, they say.", "when": ["situation.kind == shortage"], "tags": ["gossip"]},
+      {"t": "We're short of {situation.subject|noun}. Folk are getting hungry, and hungry folk get angry.", "when": ["situation.kind == shortage"], "tags": ["gloomy"]},
+      {"t": "{situation.subject} and the family across the lane haven't spoken in years. It's getting nasty.", "when": ["situation.kind == feud"], "tags": ["gossip"]},
+      {"t": "Something comes down from {situation.place} at night. Took a calf. Then a child's shoe. Just the shoe.", "when": ["situation.kind == threat"], "tags": ["dark", "whimsy"]},
+      {"t": "The beasts at {situation.place} are getting bolder. One night they'll come for more than sheep.", "when": ["situation.kind == threat"], "tags": ["dark", "nervous"]},
+      {"t": "{situation.subject} owes money to the wrong people. Money and maybe fingers.", "when": ["situation.kind == debt"], "tags": ["dark", "sly"]},
+      {"t": "{situation.subject} has gone missing. Their mother's been at the crossroads every night with a lamp.", "when": ["situation.kind == missing_person"], "tags": ["warm", "gloomy"]},
+      {"t": "The old lord's dying and his children are sharpening knives. Figuratively. So far.", "when": ["situation.kind == succession"], "tags": ["dark", "whimsy"]},
+      {"t": "There's whispering among the lords. Meetings after dark. I'd not be the king this winter.", "when": ["situation.kind == plot_forming"], "tags": ["scheming"]},
+      {"t": "The caravan from {situation.place} never came. Wagons, mules, the lot. Gone.", "when": ["situation.kind == caravan_missing"], "tags": ["nervous"]},
+      {"t": "{situation.subject} has wanted that post for years and someone keeps blocking them.", "when": ["situation.kind == ambition_blocked"], "tags": ["gossip"]},
+      {"t": "There's folk praying wrong in the old chapel. The temple's not happy.", "when": ["situation.kind == heresy"], "tags": ["pious"]},
+      {"t": "The army's camped round {situation.place}. Nothing in, nothing out. They're eating the horses.", "when": ["situation.kind == siege"], "tags": ["dark"]},
+      {"t": "{situation.subject} lost a family heirloom. Turned the house upside down. Crying about it, a grown adult.", "when": ["situation.kind == lost_item"], "tags": ["whimsy"]},
+      {"t": "If someone doesn't do something soon...", "when": ["situation.urgency >= 0.7"], "tags": ["nervous"]},
+      "There's trouble with {situation.kind|noun} round here."
+    ],
+    "rumour.none": [
+      {"t": "Nothing. Dull as ditchwater, this town.", "tags": ["gloomy"]}, {"t": "Not a whisper. Which is suspicious in itself.", "tags": ["scheming"]},
+      {"t": "Rumours cost a drink, and you've not bought me one.", "tags": ["greedy", "whimsy"]}, {"t": "I keep my nose out of things. Nose and fingers.", "tags": ["nervous"]},
+      {"t": "The cow's poorly. That's the big news.", "tags": ["folksy", "whimsy"]}, "Nothing I'd care to repeat."
+    ],
+    "rumour.outro": [
+      {"t": "But you didn't hear it from me.", "tags": ["sly"]}, {"t": "Make of it what you will.", "tags": ["calm"]}, {"t": "And that's all I'll say.", "tags": ["curt"]},
+      {"t": "Isn't it just awful? I love it.", "tags": ["gossip", "merry"]}, "That's the talk, anyway."
+    ],
+
+    "people.spouse": [
+      {"t": "{subject.first}? Best thing that ever happened to me. Don't tell them I said so.", "tags": ["warm", "whimsy"]},
+      {"t": "My {subject.bond|noun}. We've had our years. Some of them good.", "tags": ["weary", "folksy"]},
+      {"t": "Don't speak to me of {subject.first}. Not today.", "when": ["subject.opinion <= -20"], "tags": ["cold"]},
+      "{subject.first} is my {subject.bond|noun}."
+    ],
+    "people.kin": [
+      {"t": "{subject.first}'s my {subject.relation}. Blood's blood, even when it's sour.", "tags": ["folksy"]},
+      {"t": "Ah, {subject.first}. The family's pride. Or shame, depending on the day.", "tags": ["whimsy"]},
+      "{subject.first} is family."
+    ],
+    "people.lover": [
+      {"t": "{subject.first}? What about them? Why are you looking at me like that?", "tags": ["nervous", "romantic"]},
+      {"t": "I... might be fond of {subject.first}. A little. A lot.", "tags": ["romantic", "warm"]},
+      "{subject.first} is... a friend. A good friend."
+    ],
+    "people.rival": [
+      {"t": "{subject.first}? A snake in a good coat.", "tags": ["sneer"]},
+      {"t": "That one? I'd not cross the road to piss on them if they were on fire.", "tags": ["crude", "menacing"]},
+      {"t": "{subject.first} and I go back. Back to the day they stole my {subject.grievance}.", "tags": ["gossip"]},
+      {"t": "Don't trust {subject.first}. Don't trust anything they say about me either.", "tags": ["scheming"]},
+      "We don't get on, {subject.first} and I."
+    ],
+    "people.mentor": ["{subject.first} taught me everything I know. Not everything they know, mind.", {"t": "My old master. Hard hands, soft heart.", "tags": ["warm"]}],
+    "people.debt": [
+      {"t": "{subject.first} owes me, and I don't forget.", "when": ["subject.owes_speaker"], "tags": ["greedy", "menacing"]},
+      {"t": "I owe {subject.first} a bit. A bit more than a bit.", "when": ["!subject.owes_speaker"], "tags": ["nervous"]},
+      "There's money between {subject.first} and me."
+    ],
+    "people.liege": [
+      {"t": "{subject.name} is my lord. I serve.", "tags": ["loyal", "formal"]},
+      {"t": "My liege? I serve them. I don't have to like them.", "tags": ["scheming"], "when": ["subject.opinion <= 0"]},
+      "{subject.name} is my liege."
+    ],
+    "people.oath": ["{subject.first} and I swore an oath, blood on our palms. I'd die for that fool.", {"t": "My oath-friend. Ask them about me and they'll lie kindly.", "tags": ["warm", "whimsy"]}],
+    "people.likes": [
+      {"t": "{subject.first}? Salt of the earth.", "tags": ["warm", "folksy"]}, {"t": "Lovely sort. Bakes for the sick.", "tags": ["warm"]},
+      {"t": "I'd trust {subject.first} with my last crown. Well, my second last.", "tags": ["greedy", "whimsy"]}, "I like {subject.first}."
+    ],
+    "people.neutral": ["{subject.first}? Can't say I know them well.", {"t": "Lives over by the {subject.home|noun}. Keeps to themselves.", "tags": ["folksy"]}, "{subject.first}. They're all right."],
+    "people.dislikes": [
+      {"t": "{subject.first}? Wouldn't trust them to hold a candle.", "tags": ["sneer"]}, {"t": "Rotten through, that one.", "tags": ["cold"]},
+      {"t": "I'll say nothing. Nothing at all. Except they're a weasel.", "tags": ["sly", "whimsy"]}, "Not fond of {subject.first}."
+    ],
+    "people.dead": [
+      {"t": "{subject.first}'s dead. {subject.death_ago}. I still set a place sometimes.", "tags": ["warm", "gloomy"]},
+      {"t": "Dead and buried. Well, dead. The burying was a bit rushed.", "tags": ["dark", "whimsy"]},
+      {"t": "Gone to the gods. Or the other place, knowing them.", "tags": ["profane", "dark"]},
+      "{subject.first} is dead."
+    ],
+    "people.unknown": ["Never heard of them.", {"t": "Who? No.", "tags": ["curt"]}, {"t": "That name rings a bell. A little bell. Far off.", "tags": ["whimsy"]}],
+    "people.trait_gossip": [
+      "{subject.first}? {subject.pron|cap}'s #people.pole_phrase#.",
+      {"t": "Everyone knows {subject.first} is #people.pole_phrase#.", "tags": ["gossip"]}
+    ],
+    "people.pole_phrase": [
+      {"t": "brave to the point of stupid", "when": ["subject.pole == bold"]}, {"t": "the sort to run into a burning house for a stranger's goat", "when": ["subject.pole == bold"], "tags": ["whimsy"]},
+      {"t": "frightened of their own shadow, and the shadow's frightened back", "when": ["subject.pole == timid"], "tags": ["whimsy"]}, {"t": "jumpy as a hare", "when": ["subject.pole == timid"]},
+      {"t": "kind as warm bread", "when": ["subject.pole == kind"]}, {"t": "the sort who feeds strays and then the strays' friends", "when": ["subject.pole == kind"], "tags": ["whimsy"]},
+      {"t": "cruel. Kicks dogs. Smiles at hangings", "when": ["subject.pole == cruel"], "tags": ["dark"]}, {"t": "hard as a coffin nail", "when": ["subject.pole == cruel"], "tags": ["dark"]},
+      {"t": "honest to a fault, and the fault is honesty", "when": ["subject.pole == honest"]}, {"t": "too honest to be any use at cards", "when": ["subject.pole == honest"], "tags": ["whimsy"]},
+      {"t": "a liar. Lies about the weather, and it's right there", "when": ["subject.pole == deceitful"], "tags": ["whimsy"]}, {"t": "slippery as an eel in butter", "when": ["subject.pole == deceitful"]},
+      {"t": "tight-fisted. Counts the peas in the soup", "when": ["subject.pole == greedy"], "tags": ["whimsy"]}, {"t": "greedy. Would sell their gran and charge for the wrapping", "when": ["subject.pole == greedy"], "tags": ["dark", "whimsy"]},
+      {"t": "generous. Too generous. Gave the shirt off their back to a scarecrow once", "when": ["subject.pole == generous"], "tags": ["whimsy"]},
+      {"t": "pious. Prays before eating, after eating, and during", "when": ["subject.pole == pious"], "tags": ["whimsy"]}, {"t": "never misses temple, not even with the pox", "when": ["subject.pole == pious"]},
+      {"t": "godless. Laughs in temple", "when": ["subject.pole == profane"]}, {"t": "the sort to spit on a shrine for a bet", "when": ["subject.pole == profane"]},
+      {"t": "ambitious. Wants the lord's seat and the lord's hat", "when": ["subject.pole == ambitious"], "tags": ["whimsy"]}, {"t": "always climbing, and doesn't mind whose back the ladder's on", "when": ["subject.pole == ambitious"], "tags": ["scheming"]},
+      {"t": "content as a cat on a wall", "when": ["subject.pole == content"], "tags": ["whimsy"]},
+      {"t": "loyal as an old dog", "when": ["subject.pole == loyal"]}, {"t": "the sort who'd follow their lord into the river", "when": ["subject.pole == loyal"]},
+      {"t": "fickle. Changes sides like shirts", "when": ["subject.pole == fickle"]}, {"t": "loyal right up until it costs them", "when": ["subject.pole == fickle"], "tags": ["sneer"]},
+      {"t": "a hothead. Broke a table on a man's back for whistling", "when": ["subject.pole == hot"], "tags": ["whimsy"]}, {"t": "quick to anger and slow to forget", "when": ["subject.pole == hot"]},
+      {"t": "calm as a millpond. Nothing ruffles them", "when": ["subject.pole == calm"]}, {"t": "the sort who'd finish their soup in an earthquake", "when": ["subject.pole == calm"], "tags": ["whimsy"]},
+      "an odd one"
+    ],
+
+    "politics.ruler_praise": [
+      {"t": "{place.ruler} is a fair ruler. Strict, but fair.", "tags": ["loyal", "formal"]},
+      {"t": "Long live {place.ruler}! Free ale on their name day. Gods, I love them.", "tags": ["merry", "whimsy"]},
+      {"t": "Better {place.ruler} than the last one. The last one ate swans. Live ones.", "tags": ["whimsy", "dark"]},
+      {"t": "{place.ruler} keeps the roads safe. I'll say no more and no less.", "tags": ["calm"]},
+      "{place.ruler} rules well enough."
+    ],
+    "politics.ruler_complain": [
+      {"t": "{place.ruler}? Fat on our taxes while we eat roots.", "tags": ["crude", "gloomy"]},
+      {"t": "Wouldn't spit on {place.ruler} if they were on fire. Well. I'd watch.", "tags": ["dark", "crude"]},
+      {"t": "The ruler's a fool. And fools in crowns are the worst sort.", "tags": ["sneer"]},
+      {"t": "Taxes up again. Next they'll tax the air. Then the farting.", "tags": ["crude", "whimsy"]},
+      {"t": "I've nothing against {place.ruler} that a short drop wouldn't fix.", "tags": ["dark", "menacing", "scheming"]},
+      "I don't think much of {place.ruler}."
+    ],
+    "politics.fear_to_speak": [
+      {"t": "{place.ruler}? Fine. Wonderful. I love {place.ruler}. Please go away.", "tags": ["nervous", "whimsy"]},
+      {"t": "Shh! Walls have ears. And the ears have friends with rope.", "tags": ["nervous", "dark"]},
+      {"t": "I've nothing to say about the Crown. Nothing. Ask me about turnips.", "tags": ["nervous"]},
+      "I don't talk about that."
+    ],
+    "politics.policy": [
+      {"t": "Have you seen the new toll on the bridge? Three pennies to cross a river I learned to swim in.", "when": ["has:place.policies:tolls"], "tags": ["greedy", "whimsy"]},
+      {"t": "The tithe collector came again. Took a tenth of the harvest and a tenth of my patience.", "when": ["has:place.policies:tithes"], "tags": ["profane"]},
+      {"t": "Curfew at dusk now. Guards beat anyone out after the bell.", "when": ["has:place.policies:curfew"], "tags": ["dark"]},
+      {"t": "They're drafting for the levy. Every second son. Mine's the second son.", "when": ["has:place.policies:conscription"], "tags": ["gloomy"]},
+      {"t": "Magic's banned now. Even the hedge-witch had to stop doing warts.", "when": ["has:place.policies:magic_ban"], "tags": ["whimsy"]},
+      {"t": "They hang thieves now. Used to be just the hand.", "when": ["has:place.policies:public_execution"], "tags": ["dark", "gore_low"]},
+      {"t": "Free bread on holy days! The Crown's going soft. I'm not complaining.", "when": ["has:place.policies:alms"], "tags": ["merry"]},
+      {"t": "New laws every season. I can't keep up. I just assume everything's illegal.", "tags": ["whimsy", "weary"]},
+      "The laws change and we pay for it."
+    ],
+    "politics.war": [
+      {"t": "War with {politics.enemy}. My boy's gone with the levy. I light a candle every night.", "tags": ["warm", "gloomy"]},
+      {"t": "War's good for business. Swords, bandages, coffins. Bad for everything else.", "tags": ["greedy", "dark"]},
+      {"t": "We'll crush {politics.enemy}! Or they'll crush us. Either way, crushing.", "tags": ["brave", "whimsy"]},
+      {"t": "The crows know there's a war before we do. Look at them, fat as priests.", "tags": ["dark", "profane"]},
+      "There's a war on with {politics.enemy}."
+    ],
+    "politics.plot_hint": [
+      {"t": "If I were you, I'd watch who meets {politics.plotter} after dark.", "tags": ["scheming", "sly"]},
+      {"t": "Some lords aren't as loyal as they bow. That's all I'll say.", "tags": ["sly"]},
+      {"t": "Changes are coming. Pick your side early, friend.", "tags": ["scheming", "menacing"]},
+      "There's whispering among the great folk."
+    ],
+    "politics.succession": [
+      {"t": "Who'll rule next? Whoever's got the sharpest knife and the shortest conscience.", "tags": ["dark", "sneer"]},
+      {"t": "The heir's a good lad. Shame about the brothers.", "tags": ["sly", "dark"]},
+      "The succession's in dispute."
+    ],
+
+    "news.intro": [
+      {"t": "Oh, you missed a lot!", "tags": ["chatty", "merry"]}, {"t": "Where to start...", "tags": ["gossip"]},
+      {"t": "While you were gone? Plenty.", "tags": ["folksy"]}, {"t": "Not much. Well. Some.", "tags": ["curt"]}, "Since you left..."
+    ],
+    "news.item": [
+      "#rumour.body.cap#",
+      {"t": "{fact.age_ago|cap}, #rumour.body#", "tags": ["chatty"]}
+    ],
+    "news.none": [
+      "Nothing's changed. Nothing ever changes.", {"t": "Same as ever. Same faces, same mud.", "tags": ["folksy"]}, {"t": "Quiet. Too quiet. I hate it.", "tags": ["nervous", "whimsy"]}
+    ],
+
+    "why.known": [
+      {"t": "Why? Because #why.cause_body#.", "tags": ["honest"]},
+      {"t": "It all started when #why.cause_body#. And then one thing led to another, as things do.", "tags": ["chatty"]},
+      {"t": "Ask anyone: #why.cause_body#.", "tags": ["curt"]},
+      "Because #why.cause_body#."
+    ],
+    "why.cause_body": [
+      "{fact.cause.agent} {fact.cause.kind|verb_past} {fact.cause.victim}",
+      {"t": "{fact.cause.kind|noun} at {fact.cause.place}", "w": 0.7}
+    ],
+    "why.enabling": [
+      {"t": "Mind, none of it would've happened without {fact.enabling.kind|noun} at {fact.enabling.place}. That's what really did it.", "tags": ["learned", "chatty"]},
+      "It goes back further: {fact.enabling.kind|noun} at {fact.enabling.place}."
+    ],
+    "why.player_linked": [
+      {"t": "And you know where it really started? With you. Back at {fact.player_root.place}. You {fact.player_root.kind|verb_past} {fact.player_root.victim}. Everything after followed like ducklings.", "tags": ["whimsy", "honest"]},
+      {"t": "Funny thing. It all traces back to what you did at {fact.player_root.place}. Don't look so surprised.", "tags": ["sly"]},
+      {"t": "You started this. {fact.player_root.age_ago|cap}, at {fact.player_root.place}. I hope you're pleased.", "tags": ["cold", "sneer"]},
+      "It goes back to you, {listener.address}. To {fact.player_root.place}."
+    ],
+    "why.guess.pious": [
+      "The gods are punishing us. For what, I couldn't say. For everything, maybe.", {"t": "Sin. It's always sin. Mostly other people's.", "tags": ["whimsy"]}
+    ],
+    "why.guess.profane": [
+      "Because the lords are fools and the gods are deaf.", {"t": "Bad luck and worse rulers. Same as always.", "tags": ["gloomy"]}
+    ],
+    "why.guess.greedy": [
+      "Money. It's always money. Follow the crowns.", {"t": "Someone's getting rich off it. Find them and you'll find your why.", "tags": ["scheming"]}
+    ],
+    "why.guess.cruel": [
+      "Because people are weak and the weak get eaten.", {"t": "Why does a wolf eat a lamb? It can.", "tags": ["dark"]}
+    ],
+    "why.guess.fickle": [
+      "Who knows? Yesterday I'd have said one thing, today another.", {"t": "Depends who's asking, doesn't it?", "tags": ["sly"]}
+    ],
+    "why.guess.timid": [
+      "I don't know and I don't want to know. Knowing gets you noticed.", {"t": "Please don't make me guess. Guessing's dangerous.", "tags": ["nervous"]}
+    ],
+    "why.guess.default": [
+      "Couldn't tell you. Things happen.", {"t": "Ask the priest. Or the reeve. Or a goat. They know as much as me.", "tags": ["whimsy"]}
+    ]
+  }
+}

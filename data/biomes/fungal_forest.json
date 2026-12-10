@@ -1,0 +1,316 @@
+{
+  "schema": "realm-biome/1",
+  "id": "fungal_forest",
+  "name": "Fungal Forest",
+  "family": "arcane",
+  "tagline": "Giant mushrooms taller than oaks, spore-haze and blue-green glow at night; myconid villages in the stems.",
+  "rollout": "catalogue",
+  "default_weight": 0.8,
+  "habitability": 0.45,
+  "tone": {
+    "whimsy": 0.85,
+    "dread": 0.45
+  },
+  "placement": {
+    "temperature_c": [8, 20],
+    "rainfall": [0.7, 1.0],
+    "elevation_m": [0, 500],
+    "slope_max": 0.6,
+    "coast": "any",
+    "river": "any",
+    "adjacency": {
+      "prefers": ["deepwood", "fen", "jungle"],
+      "avoids": ["desert_dunes"]
+    },
+    "min_patch_km2": 0.5,
+    "layer": "surface"
+  },
+  "terrain": {
+    "base_height_m": 40,
+    "relief_m": 30,
+    "roughness": 0.5,
+    "octaves": 4,
+    "domain_warp": 0.6,
+    "ridge": 0.0,
+    "terrace_m": 0.0,
+    "erosion": 0.3,
+    "features": ["spore_hollows", "cap_canopy", "rot_logs"],
+    "strata": [
+      {
+        "group": "mycelium",
+        "depth_m": 0.6
+      },
+      {
+        "group": "soil",
+        "depth_m": 1.5
+      },
+      {
+        "group": "strata",
+        "depth_m": 6
+      },
+      {
+        "group": "stone",
+        "depth_m": 999
+      }
+    ]
+  },
+  "palette": {
+    "inherit": ["capred", "capbrown", "stem", "fstem", "fungus", "soil", "litter", "deadwood", "moss", "hmoss"],
+    "groups": {
+      "mycelium": {
+        "hex": ["#c8c0b0", "#b4ac9c", "#d8d0c0", "#a89c8c"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SOIL"
+      },
+      "capviolet": {
+        "hex": ["#6a3a8a", "#7a4a9a", "#5a2a7a", "#8a5aaa"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SKIN"
+      },
+      "capteal": {
+        "hex": ["#2a8a8a", "#3a9a9a", "#1a7a7a"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SKIN"
+      },
+      "gill": {
+        "hex": ["#e8d8c0", "#d8c8b0"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "SKIN"
+      },
+      "sporeglow": {
+        "hex": ["#52e6c6", "#8cf6e0", "#a0f0ff", "#c890ff"],
+        "sway": 0.0,
+        "glow": true,
+        "surface": "GLASS"
+      }
+    },
+    "roles": {
+      "top": "mycelium",
+      "sub": "soil",
+      "deep": "strata",
+      "cliff": "stone",
+      "path": "litter",
+      "shore": "mycelium",
+      "accent": "sporeglow"
+    }
+  },
+  "water": {
+    "tint": "#2a3a4a",
+    "clarity": 0.4,
+    "behaviour": "still",
+    "freezes_in_winter": false
+  },
+  "flora": [
+    {
+      "species": "giant_mushroom",
+      "op": "planned:giant_cap",
+      "density_per_ha": 12,
+      "slope": [0, 0.6],
+      "wetness": [0.5, 1],
+      "altitude": [0, 1],
+      "cluster": 0.6,
+      "scale": [1.0, 3.0],
+      "recipe": "fill_taper stem (fstem) ra 6 rb 4, h 60-180; flattened fill_blob cap (capviolet/capteal/capred), gill ring underneath, sporeglow dots on cap edge"
+    },
+    {
+      "species": "shelf_log",
+      "op": "fallen_log",
+      "density_per_ha": 4,
+      "slope": [0, 0.3],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.3,
+      "scale": [1.0, 1.6]
+    },
+    {
+      "species": "mushrooms",
+      "op": "mushrooms",
+      "density_per_ha": 80,
+      "slope": [0, 0.6],
+      "wetness": [0.4, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.8, 1.2]
+    }
+  ],
+  "ground_cover": [
+    {
+      "group": "sporeglow",
+      "density": 0.02,
+      "where": "night"
+    },
+    {
+      "group": "mycelium",
+      "density": 0.7,
+      "where": "flat"
+    }
+  ],
+  "fauna": {
+    "critters": ["glow_snail", "spore_moth"],
+    "game": ["cave_deer"],
+    "birds": ["bat", "owl"]
+  },
+  "monsters": [
+    {
+      "species": "myconid",
+      "weight": 3,
+      "family": "fey",
+      "lair": "mushroom_hollow",
+      "matter_hook": "peaceful unless burned; spores calm or enrage",
+      "night_only": false
+    },
+    {
+      "species": "shrieker",
+      "weight": 2,
+      "family": "aberration",
+      "lair": "spore_hollow",
+      "matter_hook": "screams to summon others",
+      "night_only": false
+    },
+    {
+      "species": "rot_hulk",
+      "weight": 1,
+      "family": "aberration",
+      "lair": "rot_log",
+      "matter_hook": "Rot spells heal it; Flame hurts x2",
+      "night_only": false
+    }
+  ],
+  "weather": {
+    "fronts": {
+      "clear": 2,
+      "cloudy": 4,
+      "drizzle": 4,
+      "rain": 2,
+      "downpour": 0.4,
+      "storm": 0.2
+    },
+    "fog": 0.5,
+    "wind_mult": 0.4,
+    "light_tint": "#e0d8ff",
+    "sky_tint": "#6a6a9a",
+    "specials": [
+      {
+        "id": "spore_bloom",
+        "weight": 0.4,
+        "doc": "glowing spore clouds drift; breathing them causes visions"
+      }
+    ],
+    "season_amplitude": 1.0
+  },
+  "matter": {
+    "ambient_c": {
+      "day": 18,
+      "night": 12,
+      "season_swing": 4
+    },
+    "humidity": 0.9,
+    "ground_soak": 0.75,
+    "dry_rate_mult": 0.5,
+    "fire_spread_mult": 0.6,
+    "sanctity_bias": 0.0,
+    "notes": "Fungus flesh is wet and burns poorly, but spore clouds are explosive near flame."
+  },
+  "pois": [
+    {
+      "poi": "mushroom_hollow",
+      "weight": 5
+    },
+    {
+      "poi": "spore_shrine",
+      "weight": 3
+    },
+    {
+      "poi": "fairy_ring",
+      "weight": 3
+    },
+    {
+      "poi": "cave_mouth",
+      "weight": 2
+    },
+    {
+      "poi": "witch_hut",
+      "weight": 1
+    },
+    {
+      "poi": "bone_pit",
+      "weight": 0.8
+    }
+  ],
+  "settlement": {
+    "materials": {
+      "walls": ["fstem", "plank"],
+      "frame": "fstem",
+      "roof": "capbrown"
+    },
+    "foundation_type": "none",
+    "roof_styles": [
+      {
+        "style": "cap_roof",
+        "weight": 5
+      },
+      {
+        "style": "thatch_steep",
+        "weight": 1
+      }
+    ],
+    "layout_bias": "organic",
+    "economy": {
+      "grain": 0.2,
+      "meat_fish": 0.4,
+      "timber": 0.4,
+      "stone": 0.3,
+      "iron": 0.1,
+      "cloth": 0.6,
+      "luxury": 1.6,
+      "extended": {
+        "reagents": 2.5,
+        "dyes": 1.5
+      }
+    },
+    "special_buildings": ["stem_house", "spore_garden", "dye_works"],
+    "max_tier": "village",
+    "notes": "Houses carved into giant stems with cap roofs; dyers make the rarest colours."
+  },
+  "quirks": [
+    {
+      "id": "spore_visions",
+      "kind": "gameplay",
+      "doc": "Breathing spore clouds shows a rumour (Fact) about a distant event.",
+      "systems": ["chronicle.people", "player"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks",
+      "params": {
+        "vision_rate": 0.2
+      }
+    },
+    {
+      "id": "spore_explosion",
+      "kind": "gameplay",
+      "doc": "Dense spore clouds ignite: Flame in a bloom causes a flash explosion.",
+      "systems": ["matter", "magic"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    },
+    {
+      "id": "night_glow",
+      "kind": "visual",
+      "doc": "At night caps and motes glow teal/violet; no torch needed.",
+      "systems": ["content.flora"],
+      "knob": "biomes.quirk_intensity",
+      "rng_stream": "biome.quirks"
+    }
+  ],
+  "ambience": {
+    "music": ["music_box", "glass_harmonica", "soft_choir"],
+    "day": ["drips", "puff", "chitter"],
+    "night": ["hum_glow", "drip"],
+    "tags": ["whimsical", "uncanny"]
+  },
+  "distinct_from": "Violet/teal caps the size of trees, glowing at night; spore mechanics.",
+  "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
+}

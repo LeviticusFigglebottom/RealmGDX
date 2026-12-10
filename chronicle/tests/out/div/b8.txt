@@ -1,0 +1,1187 @@
+chronicle_cli preset=old_empire seed=8 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=322 households=5337 population=24024 caravans=44 map=250x250
+[y  0 m01] #20     MARRIAGE  Frey of Zanildor weds Edda of Osaemar at Dunilholt
+[y  0 m05] #22     MARRIAGE  Emeric of Wiliamund weds Leofric of Quenomere at Pelliias
+[y  0 m10] #25     MARRIAGE  Wynn of Moraefell weds Juta of Lorustead at Elaewick
+[y  1 m02] #32     REBUILT   Beluford rises again from the ashes
+[y  3 m04] #42     ORE       a rich lode is struck at Yrungard
+[y  3 m09] #47     FIRE OUT  the fire in Varunford is out: 3% burned, 22 homes lost
+[y  3 m10] #48     DROUGHT   the fields of Yremund wither
+[y  4 m08] #68     ORE       a rich lode is struck at Caelilric
+[y  5 m04] #80     MARRIAGE  Ulf of Pellilford weds Odo of Haliastead at Elaewick
+[y  5 m06] #83     DROUGHT   the fields of Rosiwyn wither
+[y  6 m04] #91     WAR       the Empire of Torenford declares war on the Kingdom of Draowyn
+[y  6 m05] #101    CAPTURE   the Empire of Torenford takes Noribrook (pop 106) from the Kingdom of Draowyn
+[y  6 m05] #102    SACK      the Empire of Torenford puts Noribrook to the torch
+[y  6 m05] #103    FIRE      fire breaks out in Noribrook
+[y  6 m05] #106    FIRE OUT  the fire in Noribrook is out: 21% burned, 5 homes lost
+[y  6 m05] #109    CAPTURE   the Empire of Torenford takes Elaewick (pop 109) from the Kingdom of Draowyn
+[y  6 m05] #111    FALL      the Kingdom of Draowyn is no more (taken by the Empire of Torenford)
+[y  6 m06] #112    PLAGUE    pestilence in the province of Rosiwyn
+[y  6 m10] #119    DEATH     Edda of Osaemar (ruler) dies aged 56 at Dunilholt
+[y  6 m10] #120    CROWN     Ragna of Draoford succeeds Edda of Osaemar in the Empire of Torenford
+[y  6 m10] #121    CRISIS    Godric of Haliamere disputes the succession in the Empire of Torenford
+[y  7 m01] #130    ORE       a rich lode is struck at Halunwyn
+[y  7 m04] #137    PLAGUE    pestilence in the province of Rosoford
+[y  7 m09] #153    FIRE OUT  the fire in Ashilstead is out: 4% burned, 9 homes lost
+[y  7 m09] #154    REBUILT   Noribrook rises again from the ashes
+[y  7 m10] #157    REBUILT   Ashilstead rises again from the ashes
+[y  9 m06] #191    FIRE OUT  the fire in Gwynengard is out: 3% burned, 27 homes lost
+[y  9 m09] #205    REBUILT   Zanarthas rises again from the ashes
+[y 10 m07] #227    REBUILT   Uluric rises again from the ashes
+[y 11 m01] #236    MARRIAGE  Sigurd of Morunthas weds Ragna of Draoford at Dunilholt
+[y 13 m02] #294    REBUILT   Halemund rises again from the ashes
+[y 13 m06] #299    REBUILT   Beluford rises again from the ashes
+[y 13 m07] #307    REBUILT   Dunostead rises again from the ashes
+[y 13 m08] #310    PLAGUE    pestilence in the province of Bramorven
+[y 13 m10] #313    REBUILT   Uliawick rises again from the ashes
+[y 14 m06] #335    FIRE OUT  the fire in Pelliias is out: 1% burned, 9 homes lost
+[y 14 m06] #336    REBUILT   Pelliias rises again from the ashes
+[y 14 m12] #352    FIRE OUT  the fire in Zanunmund is out: 4% burned, 6 homes lost
+[y 16 m07] #398    WAR       the Kingdom of Zaniaven declares war on the Empire of Torenford
+[y 16 m08] #403    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (138 fall)
+[y 16 m08] #404    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (102 fall)
+[y 16 m09] #411    DROUGHT   the fields of Yremund wither
+[y 16 m09] #412    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (113 fall)
+[y 16 m09] #413    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (81 fall)
+[y 16 m10] #418    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (95 fall)
+[y 16 m10] #419    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (66 fall)
+[y 16 m10] #423    FAMINE    hunger in Pelliias
+[y 16 m11] #425    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (83 fall)
+[y 16 m11] #426    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (55 fall)
+[y 16 m12] #430    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (73 fall)
+[y 16 m12] #431    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (48 fall)
+[y 17 m01] #436    BATTLE    the Kingdom of Zaniaven defeats the Empire of Torenford (70 fall)
+[y 17 m01] #437    BATTLE    the Kingdom of Zaniaven defeats the Empire of Torenford (43 fall)
+[y 17 m01] #439    RAID      a caravan of Zanarthas is plundered by the Kingdom of Zaniaven
+[y 17 m01] #443    RAID      a caravan of Noriaholt is plundered by the Kingdom of Zaniaven
+[y 17 m01] #444    RAID      a caravan of Galiafell is plundered by the Kingdom of Zaniaven
+[y 17 m01] #445    RAID      a caravan of Gwynengard is plundered by the Kingdom of Zaniaven
+[y 17 m01] #449    RAID      a caravan of Gwynengard is plundered by the Kingdom of Zaniaven
+[y 17 m01] #450    RAID      a caravan of Galiafell is plundered by the Kingdom of Zaniaven
+[y 17 m01] #454    RAID      a caravan of Uluric is plundered by the Kingdom of Zaniaven
+[y 17 m02] #462    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (125 fall)
+[y 17 m02] #463    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (95 fall)
+[y 17 m02] #465    RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 17 m02] #469    RAID      a caravan of Gwynenfell is plundered by the Empire of Torenford
+[y 17 m02] #474    REBUILT   Zanunmund rises again from the ashes
+[y 17 m03] #476    DROUGHT   the fields of Elamar wither
+[y 17 m03] #477    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (113 fall)
+[y 17 m03] #478    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (82 fall)
+[y 17 m04] #481    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (95 fall)
+[y 17 m04] #482    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (66 fall)
+[y 17 m05] #487    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (83 fall)
+[y 17 m05] #488    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (55 fall)
+[y 17 m05] #489    FALLEN    Leofric of Quenomere (ruler) falls leading the host of the Kingdom of Zaniaven
+[y 17 m05] #491    CROWN     Maud of Gwynungard succeeds Leofric of Quenomere in the Kingdom of Zaniaven
+[y 17 m06] #493    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (73 fall)
+[y 17 m06] #494    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (48 fall)
+[y 17 m07] #497    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (67 fall)
+[y 17 m07] #498    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (42 fall)
+[y 17 m07] #500    FAMINE    hunger in Gwynenfell (after the drought/plague)
+[y 17 m08] #502    BATTLE    the Kingdom of Zaniaven defeats the Empire of Torenford (55 fall)
+[y 17 m08] #503    BATTLE    the Kingdom of Zaniaven defeats the Empire of Torenford (34 fall)
+[y 17 m08] #505    RAID      a caravan of Noriaholt is plundered by the Kingdom of Zaniaven
+[y 17 m08] #506    RAID      a caravan of Dunostead is plundered by the Kingdom of Zaniaven
+[y 17 m08] #507    RAID      a caravan of Uliawyn is plundered by the Kingdom of Zaniaven
+[y 17 m08] #508    RAID      a caravan of Uluric is plundered by the Kingdom of Zaniaven
+[y 17 m09] #513    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (125 fall)
+[y 17 m09] #514    BATTLE    the Empire of Torenford defeats the Kingdom of Zaniaven (95 fall)
+[y 17 m09] #516    RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 17 m09] #517    RAID      a caravan of Gwynenfell is plundered by the Empire of Torenford
+[y 17 m09] #522    CAPTURE   the Empire of Torenford takes Pelliias (pop 2684) from the Kingdom of Zaniaven
+[y 17 m09] #524    COURT     the Kingdom of Zaniaven moves its court to Gwynenfell
+[y 17 m10] #525    PEACE     the Empire of Torenford and the Kingdom of Zaniaven make peace
+[y 17 m10] #528    FAMINE    hunger in Halunwyn
+[y 17 m11] #533    FIRE OUT  the fire in Bramenwick is out: 9% burned, 9 homes lost
+[y 18 m01] #537    WAR       the Empire of Torenford declares war on the Kingdom of Zaniaven
+[y 18 m02] #542    PEACE     the Kingdom of Zaniaven and the Empire of Torenford make peace
+[y 18 m03] #556    REBUILT   Alemund rises again from the ashes
+[y 18 m03] #557    REBUILT   Corestead rises again from the ashes
+[y 19 m02] #584    WAR       the Empire of Torenford declares war on the Kingdom of Zaniaven
+[y 19 m04] #599    REBUILT   Caelunmere rises again from the ashes
+[y 19 m05] #602    CAPTURE   the Empire of Torenford takes Gwynenfell (pop 1301) from the Kingdom of Zaniaven
+[y 19 m05] #603    FALL      the Kingdom of Zaniaven is no more (taken by the Empire of Torenford)
+[y 19 m05] #604    SACK      the Empire of Torenford puts Gwynenfell to the torch
+[y 19 m05] #605    FIRE      fire breaks out in Gwynenfell
+[y 19 m05] #608    FIRE OUT  the fire in Gwynenfell is out: 17% burned, 57 homes lost
+[y 19 m05] #613    REBUILT   Gwynenfell rises again from the ashes
+[y 20 m02] #633    REBUILT   Bramenwick rises again from the ashes
+[y 20 m11] #649    REBUILT   Caelilric rises again from the ashes
+[y 21 m01] #657    REBUILT   Uliawick rises again from the ashes
+[y 21 m06] #670    DEATH     Ragna of Draoford (ruler) dies aged 28 at Dunilholt
+[y 21 m06] #671    CROWN     Leofric of Noromund succeeds Ragna of Draoford in the Empire of Torenford
+[y 21 m07] #672    PLAGUE    pestilence in the province of Rosiwyn
+[y 22 m01] #681    MARRIAGE  Aldric of Pellilmere weds Leofric of Noromund at Dunilholt
+[y 22 m05] #694    DROUGHT   the fields of Evenmund wither
+[y 22 m05] #699    FIRE OUT  the fire in Beliador is out: 14% burned, 15 homes lost
+[y 22 m06] #704    REBUILT   Beliador rises again from the ashes
+[y 22 m08] #709    DROUGHT   the fields of Quenumar wither
+[y 22 m08] #713    FIRE OUT  the fire in Corestead is out: 15% burned, 18 homes lost
+[y 22 m09] #715    REBUILT   Corestead rises again from the ashes
+[y 22 m12] #720    DROUGHT   the fields of Bramorven wither
+[y 23 m07] #733    DROUGHT   the fields of Quenumar wither
+[y 24 m03] #763    FIRE OUT  the fire in Dunostead is out: 3% burned, 16 homes lost
+[y 24 m03] #766    REBUILT   Dunostead rises again from the ashes
+[y 24 m08] #792    REBUILT   Bramenwick rises again from the ashes
+[y 25 m07] #817    PLAGUE    pestilence in the province of Rosiwyn
+[y 26 m04] #864    DEATH     Leofric of Noromund (ruler) dies aged 27 at Dunilholt
+[y 26 m04] #865    CROWN     Brana of Evofell succeeds Leofric of Noromund in the Empire of Torenford
+[y 27 m12] #911    PLAGUE    pestilence in the province of Elumere
+[y 27 m12] #912    DROUGHT   the fields of Elamar wither
+[y 28 m04] #929    FAMINE    hunger in Pelliias (after the drought/plague)
+[y 28 m09] #942    PLAGUE    pestilence in the province of Evenmund
+[y 28 m12] #955    DROUGHT   the fields of Rosoford wither
+[y 29 m04] #964    FIRE OUT  the fire in Dunilholt is out: 1% burned, 25 homes lost
+[y 29 m04] #965    REBUILT   Dunilholt rises again from the ashes
+[y 29 m06] #982    ORE       a rich lode is struck at Zanamund
+[y 29 m11] #1003   DROUGHT   the fields of Bramorven wither
+[y 29 m11] #1008   REBUILT   Draamund rises again from the ashes
+[y 29 m12] #1011   ORE       a rich lode is struck at Dunilholt
+[y 30 m05] #1022   PLAGUE    pestilence in the province of Yremund
+[y 30 m07] #1031   DROUGHT   the fields of Rosiwyn wither
+[y 30 m07] #1034   FIRE OUT  the fire in Galiafell is out: 6% burned, 24 homes lost
+[y 30 m11] #1047   FAMINE    hunger in Varunford (after the drought/plague)
+[y 31 m07] #1077   DROUGHT   the fields of Osuven wither
+[y 31 m08] #1080   MARRIAGE  Ragna of Caelunias weds Brana of Evofell at Dunilholt
+[y 31 m09] #1085   FIRE OUT  the fire in Varunford is out: 2% burned, 27 homes lost
+[y 32 m08] #1132   FIRE OUT  the fire in Dunilholt is out: 3% burned, 54 homes lost
+[y 32 m08] #1135   REBUILT   Dunilholt rises again from the ashes
+[y 32 m12] #1150   REBUILT   Beliador rises again from the ashes
+[y 33 m01] #1162   REBUILT   Caelegard rises again from the ashes
+[y 34 m04] #1199   DROUGHT   the fields of Yremund wither
+[y 34 m05] #1202   DROUGHT   the fields of Rosoford wither
+[y 34 m05] #1203   FAMINE    hunger in Halunwyn (after the drought/plague)
+[y 34 m07] #1206   PLAGUE    pestilence in the province of Caeluford
+[y 34 m09] #1222   FIRE OUT  the fire in Pelliias is out: 4% burned, 31 homes lost
+[y 34 m10] #1223   REBUILT   Pelliias rises again from the ashes
+[y 35 m04] #1238   DROUGHT   the fields of Kelormere wither
+[y 35 m10] #1270   REBUILT   Caelegard rises again from the ashes
+[y 35 m10] #1277   FIRE OUT  the fire in Dunilholt is out: 4% burned, 72 homes lost
+[y 35 m11] #1278   REBUILT   Dunilholt rises again from the ashes
+[y 36 m01] #1281   REBUILT   Haluwyn rises again from the ashes
+[y 36 m02] #1285   REBUILT   Gwynenfell rises again from the ashes
+[y 36 m02] #1291   REBUILT   Uluric rises again from the ashes
+[y 36 m04] #1305   REBUILT   Halemund rises again from the ashes
+[y 36 m06] #1308   FIRE OUT  the fire in Rosarthas is out: 5% burned, 16 homes lost
+[y 36 m06] #1309   REBUILT   Rosarthas rises again from the ashes
+[y 36 m07] #1315   REBUILT   Uliawick rises again from the ashes
+[y 37 m01] #1333   MARRIAGE  Aldric of Pellilmere weds Ivo of Alowyn at Dunilholt
+[y 37 m12] #1363   PLAGUE    pestilence in the province of Bramorven
+[y 38 m04] #1381   ORE       a rich lode is struck at Zanamund
+[y 38 m04] #1386   FIRE OUT  the fire in Pelliias is out: 2% burned, 22 homes lost
+[y 38 m04] #1387   REBUILT   Pelliias rises again from the ashes
+[y 38 m06] #1403   REBUILT   Rosarthas rises again from the ashes
+[y 39 m03] #1435   DROUGHT   the fields of Yremund wither
+[y 40 m08] #1487   FIRE OUT  the fire in Yrowyn is out: 4% burned, 10 homes lost
+[y 41 m02] #1503   REBUILT   Yrowyn rises again from the ashes
+[y 41 m08] #1531   FIRE OUT  the fire in Uluric is out: 10% burned, 11 homes lost
+[y 41 m08] #1534   REBUILT   Uluric rises again from the ashes
+[y 41 m09] #1538   FIRE OUT  the fire in Gwynenfell is out: 6% burned, 30 homes lost
+[y 41 m09] #1539   REBUILT   Gwynenfell rises again from the ashes
+[y 43 m01] #1607   FIRE OUT  the fire in Varunford is out: 2% burned, 27 homes lost
+[y 43 m01] #1617   REBUILT   Uliawick rises again from the ashes
+[y 45 m01] #1710   FIRE OUT  the fire in Pelliias is out: 1% burned, 12 homes lost
+[y 45 m01] #1711   REBUILT   Pelliias rises again from the ashes
+[y 45 m09] #1745   REBUILT   Caelegard rises again from the ashes
+[y 46 m01] #1763   REBUILT   Torenwyn rises again from the ashes
+[y 47 m04] #1817   ORE       a rich lode is struck at Gwynenfell
+[y 47 m06] #1824   FIRE OUT  the fire in Varunford is out: 1% burned, 15 homes lost
+[y 47 m07] #1832   PLAGUE    pestilence in the province of Yremund
+[y 47 m09] #1842   DROUGHT   the fields of Osuven wither
+[y 47 m12] #1865   FAMINE    hunger in Zanunmund (after the drought/plague)
+[y 48 m04] #1878   ORE       a rich lode is struck at Draiias
+[y 48 m04] #1879   MARRIAGE  Aldric of Ithimund weds Ivo of Alowyn at Dunilholt
+[y 49 m02] #1918   MUTINY    Delia of Kelemund rises against the Empire of Torenford: 11 settlements break away as the Free League of Evunthas
+[y 49 m02] #1919   WAR       the Empire of Torenford declares war on the Free League of Evunthas
+[y 49 m03] #1922   RAID      a caravan of Yrowyn is plundered by the Free League of Evunthas
+[y 49 m03] #1923   RAID      a caravan of Caelunmere is plundered by the Free League of Evunthas
+[y 49 m03] #1924   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1925   RAID      a caravan of Haluwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1926   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 49 m03] #1927   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1928   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1929   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1930   RAID      a caravan of Haluwyn is plundered by the Free League of Evunthas
+[y 49 m03] #1931   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 49 m03] #1932   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 49 m04] #1946   FIRE OUT  the fire in Wililwick is out: 13% burned, 9 homes lost
+[y 49 m04] #1949   REBUILT   Wililwick rises again from the ashes
+[y 49 m05] #1952   CAPTURE   the Empire of Torenford takes Draiias (pop 959) from the Free League of Evunthas
+[y 49 m05] #1953   SACK      the Empire of Torenford puts Draiias to the torch
+[y 49 m05] #1954   FIRE      fire breaks out in Draiias
+[y 49 m05] #1957   FIRE OUT  the fire in Draiias is out: 16% burned, 49 homes lost
+[y 49 m05] #1960   CAPTURE   the Empire of Torenford takes Yridor (pop 720) from the Free League of Evunthas
+[y 49 m05] #1961   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (191 fall)
+[y 49 m05] #1962   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (123 fall)
+[y 49 m05] #1963   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (84 fall)
+[y 49 m05] #1964   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (60 fall)
+[y 49 m05] #1966   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 49 m05] #1967   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 49 m05] #1968   REBUILT   Draiias rises again from the ashes
+[y 49 m06] #1970   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (135 fall)
+[y 49 m06] #1971   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (86 fall)
+[y 49 m06] #1972   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (56 fall)
+[y 49 m06] #1974   RAID      a caravan of Rosarthas is plundered by the Free League of Evunthas
+[y 49 m06] #1975   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 49 m06] #1976   RAID      a caravan of Uliawyn is plundered by the Free League of Evunthas
+[y 49 m06] #1977   RAID      a caravan of Yrowyn is plundered by the Free League of Evunthas
+[y 49 m06] #1978   RAID      a caravan of Caelilric is plundered by the Free League of Evunthas
+[y 49 m06] #1979   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 49 m06] #1980   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 49 m06] #1981   RAID      a caravan of Rosarthas is plundered by the Free League of Evunthas
+[y 49 m06] #1982   RAID      a caravan of Uluric is plundered by the Free League of Evunthas
+[y 49 m06] #1983   RAID      a caravan of Wililwick is plundered by the Free League of Evunthas
+[y 49 m06] #1986   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 49 m06] #1987   RAID      a caravan of Zanunmund is plundered by the Free League of Evunthas
+[y 49 m06] #1988   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 49 m06] #1989   RAID      a caravan of Zanunmund is plundered by the Free League of Evunthas
+[y 49 m06] #1990   RAID      a caravan of Caelunmere is plundered by the Free League of Evunthas
+[y 49 m06] #1991   RAID      a caravan of Corestead is plundered by the Free League of Evunthas
+[y 49 m07] #1997   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (150 fall)
+[y 49 m07] #1998   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (107 fall)
+[y 49 m07] #1999   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (81 fall)
+[y 49 m07] #2001   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 49 m07] #2002   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 49 m08] #2006   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (161 fall)
+[y 49 m08] #2007   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (104 fall)
+[y 49 m08] #2008   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (70 fall)
+[y 49 m08] #2009   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (49 fall)
+[y 49 m08] #2013   FAMINE    hunger in Varunford
+[y 49 m09] #2014   PEACE     the Free League of Evunthas and the Empire of Torenford make peace
+[y 49 m09] #2018   FIRE OUT  the fire in Zanunmund is out: 12% burned, 33 homes lost
+[y 49 m09] #2024   FIRE OUT  the fire in Varunford is out: 10% burned, 115 homes lost
+[y 50 m11] #2075   WAR       the Empire of Torenford declares war on the Free League of Evunthas
+[y 50 m12] #2082   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (192 fall)
+[y 50 m12] #2083   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (131 fall)
+[y 50 m12] #2084   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (92 fall)
+[y 50 m12] #2085   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (68 fall)
+[y 50 m12] #2089   RAID      a caravan of Noriaholt is plundered by the Empire of Torenford
+[y 50 m12] #2090   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 50 m12] #2093   FAMINE    hunger in Varunford
+[y 51 m01] #2095   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (153 fall)
+[y 51 m01] #2096   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (97 fall)
+[y 51 m01] #2097   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (64 fall)
+[y 51 m01] #2098   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (44 fall)
+[y 51 m02] #2103   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (104 fall)
+[y 51 m02] #2104   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (69 fall)
+[y 51 m02] #2105   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (47 fall)
+[y 51 m02] #2107   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 51 m02] #2108   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m02] #2109   RAID      a caravan of Zanunmund is plundered by the Free League of Evunthas
+[y 51 m02] #2110   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m02] #2111   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 51 m02] #2112   RAID      a caravan of Wilemund is plundered by the Free League of Evunthas
+[y 51 m02] #2113   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 51 m03] #2119   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (150 fall)
+[y 51 m03] #2120   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (108 fall)
+[y 51 m03] #2121   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (80 fall)
+[y 51 m03] #2123   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 51 m03] #2124   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 51 m03] #2125   RAID      a caravan of Evoias is plundered by the Empire of Torenford
+[y 51 m04] #2129   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (189 fall)
+[y 51 m04] #2130   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (115 fall)
+[y 51 m04] #2131   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (72 fall)
+[y 51 m04] #2132   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (47 fall)
+[y 51 m04] #2134   RAID      a caravan of Caelilric is plundered by the Free League of Evunthas
+[y 51 m04] #2135   RAID      a caravan of Dunostead is plundered by the Free League of Evunthas
+[y 51 m04] #2136   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 51 m04] #2137   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 51 m04] #2138   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 51 m04] #2139   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 51 m04] #2140   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 51 m04] #2141   RAID      a caravan of Dunostead is plundered by the Free League of Evunthas
+[y 51 m04] #2142   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 51 m04] #2143   RAID      a caravan of Caelilric is plundered by the Free League of Evunthas
+[y 51 m04] #2144   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m05] #2151   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (140 fall)
+[y 51 m05] #2152   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (102 fall)
+[y 51 m05] #2153   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (77 fall)
+[y 51 m05] #2155   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 51 m05] #2156   RAID      a caravan of Noribrook is plundered by the Empire of Torenford
+[y 51 m06] #2165   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (160 fall)
+[y 51 m06] #2166   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (104 fall)
+[y 51 m06] #2167   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (69 fall)
+[y 51 m06] #2168   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (49 fall)
+[y 51 m07] #2175   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (116 fall)
+[y 51 m07] #2176   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (75 fall)
+[y 51 m07] #2177   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (50 fall)
+[y 51 m07] #2179   RAID      a caravan of Wililwick is plundered by the Free League of Evunthas
+[y 51 m07] #2180   RAID      a caravan of Zanamund is plundered by the Free League of Evunthas
+[y 51 m07] #2181   RAID      a caravan of Uliawyn is plundered by the Free League of Evunthas
+[y 51 m07] #2182   RAID      a caravan of Rosarthas is plundered by the Free League of Evunthas
+[y 51 m07] #2183   RAID      a caravan of Yrowyn is plundered by the Free League of Evunthas
+[y 51 m07] #2184   RAID      a caravan of Yrowyn is plundered by the Free League of Evunthas
+[y 51 m07] #2185   RAID      a caravan of Beliador is plundered by the Free League of Evunthas
+[y 51 m07] #2186   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 51 m07] #2187   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m07] #2188   RAID      a caravan of Dunostead is plundered by the Free League of Evunthas
+[y 51 m07] #2191   FIRE OUT  the fire in Caelunmere is out: 4% burned, 10 homes lost
+[y 51 m07] #2198   FIRE OUT  the fire in Galiafell is out: 6% burned, 30 homes lost
+[y 51 m08] #2200   DROUGHT   the fields of Caeluford wither
+[y 51 m08] #2201   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (151 fall)
+[y 51 m08] #2202   FALLEN    Delia of Kelemund (ruler) falls leading the host of the Free League of Evunthas
+[y 51 m08] #2203   CROWN     Brana of Dununwick succeeds Delia of Kelemund in the Free League of Evunthas
+[y 51 m08] #2204   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (109 fall)
+[y 51 m08] #2205   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (81 fall)
+[y 51 m08] #2207   RAID      a caravan of Zanarthas is plundered by the Empire of Torenford
+[y 51 m09] #2213   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (153 fall)
+[y 51 m09] #2214   FALLEN    Maud of Ithorholt (noble) falls leading the host of the Free League of Evunthas
+[y 51 m09] #2216   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (100 fall)
+[y 51 m09] #2217   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (68 fall)
+[y 51 m10] #2222   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (129 fall)
+[y 51 m10] #2223   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (82 fall)
+[y 51 m10] #2224   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (53 fall)
+[y 51 m10] #2225   FALLEN    Brana of Evofell (ruler) falls leading the host of the Empire of Torenford
+[y 51 m10] #2227   CROWN     Ivo of Alowyn succeeds Brana of Evofell in the Empire of Torenford
+[y 51 m10] #2228   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 51 m10] #2229   RAID      a caravan of Corestead is plundered by the Free League of Evunthas
+[y 51 m10] #2230   RAID      a caravan of Zanunmund is plundered by the Free League of Evunthas
+[y 51 m10] #2231   RAID      a caravan of Zanunmund is plundered by the Free League of Evunthas
+[y 51 m10] #2232   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m10] #2233   RAID      a caravan of Dunilholt is plundered by the Free League of Evunthas
+[y 51 m10] #2234   RAID      a caravan of Uliawick is plundered by the Free League of Evunthas
+[y 51 m10] #2238   RAID      a caravan of Rosarthas is plundered by the Free League of Evunthas
+[y 51 m11] #2239   PEACE     the Empire of Torenford and the Free League of Evunthas make peace
+[y 52 m03] #2247   DROUGHT   the fields of Ashiric wither
+[y 52 m07] #2267   FAMINE    hunger in Draiias (after the drought/plague)
+[y 52 m08] #2277   FIRE OUT  the fire in Beluford is out: 9% burned, 19 homes lost
+[y 52 m12] #2296   REBUILT   Caelunmere rises again from the ashes
+[y 53 m07] #2323   WAR       the Empire of Torenford declares war on the Free League of Evunthas
+[y 53 m07] #2324   REBUILT   Ashilstead rises again from the ashes
+[y 53 m08] #2329   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (184 fall)
+[y 53 m08] #2330   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (125 fall)
+[y 53 m08] #2331   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (90 fall)
+[y 53 m08] #2335   RAID      a caravan of Zanarthas is plundered by the Empire of Torenford
+[y 53 m08] #2336   RAID      a caravan of Noriaholt is plundered by the Empire of Torenford
+[y 53 m09] #2338   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (152 fall)
+[y 53 m09] #2339   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (99 fall)
+[y 53 m09] #2340   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (67 fall)
+[y 53 m10] #2347   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (128 fall)
+[y 53 m10] #2348   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (80 fall)
+[y 53 m10] #2349   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (52 fall)
+[y 53 m10] #2351   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 53 m10] #2352   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 53 m10] #2353   RAID      a caravan of Zanamund is plundered by the Free League of Evunthas
+[y 53 m10] #2354   RAID      a caravan of Rosarthas is plundered by the Free League of Evunthas
+[y 53 m10] #2355   RAID      a caravan of Yrowyn is plundered by the Free League of Evunthas
+[y 53 m10] #2356   RAID      a caravan of Corestead is plundered by the Free League of Evunthas
+[y 53 m10] #2357   RAID      a caravan of Caelunmere is plundered by the Free League of Evunthas
+[y 53 m10] #2358   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 53 m10] #2359   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 53 m10] #2360   RAID      a caravan of Haluwyn is plundered by the Free League of Evunthas
+[y 53 m10] #2370   REBUILT   Wilemund rises again from the ashes
+[y 53 m10] #2373   FIRE OUT  the fire in Yrowyn is out: 6% burned, 15 homes lost
+[y 53 m11] #2379   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (145 fall)
+[y 53 m11] #2380   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (104 fall)
+[y 53 m11] #2381   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (78 fall)
+[y 53 m11] #2383   RAID      a caravan of Noribrook is plundered by the Empire of Torenford
+[y 53 m11] #2384   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 53 m11] #2385   RAID      a caravan of Noriaholt is plundered by the Empire of Torenford
+[y 53 m11] #2386   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 53 m11] #2389   FIRE OUT  the fire in Pelliias is out: 1% burned, 13 homes lost
+[y 53 m11] #2390   FAMINE    hunger in Varunford
+[y 53 m11] #2391   REBUILT   Pelliias rises again from the ashes
+[y 53 m11] #2392   CAPTURE   the Empire of Torenford takes Varunford (pop 2864) from the Free League of Evunthas
+[y 53 m11] #2393   COURT     the Free League of Evunthas moves its court to Pelliias
+[y 53 m12] #2397   PLAGUE    pestilence in the province of Evenmund
+[y 53 m12] #2398   RAID      a caravan of Uliawick is plundered by the Free League of Evunthas
+[y 53 m12] #2402   RAID      a caravan of Gwynengard is plundered by the Free League of Evunthas
+[y 53 m12] #2403   RAID      a caravan of Dunostead is plundered by the Free League of Evunthas
+[y 53 m12] #2404   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 53 m12] #2405   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 53 m12] #2406   RAID      a caravan of Haluwyn is plundered by the Free League of Evunthas
+[y 53 m12] #2407   RAID      a caravan of Gwynengard is plundered by the Free League of Evunthas
+[y 53 m12] #2408   RAID      a caravan of Beliador is plundered by the Free League of Evunthas
+[y 53 m12] #2409   RAID      a caravan of Varunford is plundered by the Free League of Evunthas
+[y 53 m12] #2410   RAID      a caravan of Gwynengard is plundered by the Free League of Evunthas
+[y 53 m12] #2411   CAPTURE   the Free League of Evunthas takes Halunwyn (pop 597) from the Empire of Torenford
+[y 53 m12] #2412   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 53 m12] #2413   CAPTURE   the Empire of Torenford takes Evoias (pop 193) from the Free League of Evunthas
+[y 53 m12] #2414   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (106 fall)
+[y 53 m12] #2415   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (70 fall)
+[y 53 m12] #2416   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (49 fall)
+[y 54 m01] #2421   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (101 fall)
+[y 54 m01] #2422   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (63 fall)
+[y 54 m01] #2423   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (41 fall)
+[y 54 m01] #2425   RAID      a caravan of Zanamund is plundered by the Free League of Evunthas
+[y 54 m01] #2426   RAID      a caravan of Torenwyn is plundered by the Free League of Evunthas
+[y 54 m01] #2427   RAID      a caravan of Uluric is plundered by the Free League of Evunthas
+[y 54 m02] #2435   CAPTURE   the Free League of Evunthas takes Corestead (pop 348) from the Empire of Torenford
+[y 54 m03] #2443   REBUILT   Draiias rises again from the ashes
+[y 54 m03] #2450   CAPTURE   the Free League of Evunthas takes Uliawyn (pop 203) from the Empire of Torenford
+[y 54 m04] #2457   CAPTURE   the Empire of Torenford takes Ashilstead (pop 1305) from the Free League of Evunthas
+[y 54 m04] #2458   SACK      the Empire of Torenford puts Ashilstead to the torch
+[y 54 m04] #2459   FIRE      fire breaks out in Ashilstead
+[y 54 m04] #2462   FIRE OUT  the fire in Ashilstead is out: 18% burned, 73 homes lost
+[y 54 m04] #2463   CAPTURE   the Empire of Torenford takes Noriaholt (pop 372) from the Free League of Evunthas
+[y 54 m04] #2464   SACK      the Empire of Torenford puts Noriaholt to the torch
+[y 54 m04] #2465   FIRE      fire breaks out in Noriaholt
+[y 54 m04] #2468   FIRE OUT  the fire in Noriaholt is out: 19% burned, 21 homes lost
+[y 54 m04] #2469   CAPTURE   the Empire of Torenford takes Zanarthas (pop 85) from the Free League of Evunthas
+[y 54 m05] #2472   CAPTURE   the Empire of Torenford takes Halunwyn (pop 597) from the Free League of Evunthas
+[y 54 m05] #2473   SACK      the Empire of Torenford puts Halunwyn to the torch
+[y 54 m05] #2474   FIRE      fire breaks out in Halunwyn
+[y 54 m05] #2475   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (97 fall)
+[y 54 m05] #2476   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (71 fall)
+[y 54 m05] #2477   FALLEN    Ragna of Morubrook (noble) falls leading the host of the Free League of Evunthas
+[y 54 m05] #2482   FIRE OUT  the fire in Halunwyn is out: 20% burned, 35 homes lost
+[y 54 m05] #2486   REBUILT   Halunwyn rises again from the ashes
+[y 54 m05] #2487   REBUILT   Beluford rises again from the ashes
+[y 54 m05] #2488   CAPTURE   the Empire of Torenford takes Corestead (pop 348) from the Free League of Evunthas
+[y 54 m05] #2489   SACK      the Empire of Torenford puts Corestead to the torch
+[y 54 m05] #2490   FIRE      fire breaks out in Corestead
+[y 54 m05] #2493   FIRE OUT  the fire in Corestead is out: 19% burned, 20 homes lost
+[y 54 m06] #2495   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (92 fall)
+[y 54 m06] #2496   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (62 fall)
+[y 54 m06] #2498   REBUILT   Corestead rises again from the ashes
+[y 54 m06] #2499   CAPTURE   the Empire of Torenford takes Uliawyn (pop 203) from the Free League of Evunthas
+[y 54 m07] #2501   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (77 fall)
+[y 54 m07] #2502   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (50 fall)
+[y 54 m07] #2506   REBUILT   Zanunmund rises again from the ashes
+[y 54 m07] #2508   MUTINY    Corwin of Kelormere rises against the Free League of Evunthas: 1 settlements break away as the Duchy of Gwynaewick
+[y 54 m07] #2509   WAR       the Free League of Evunthas declares war on the Duchy of Gwynaewick
+[y 54 m08] #2513   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (55 fall)
+[y 54 m08] #2514   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (36 fall)
+[y 54 m09] #2519   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (50 fall)
+[y 54 m09] #2520   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (32 fall)
+[y 54 m09] #2524   FAMINE    hunger in Pelliias
+[y 54 m10] #2526   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (46 fall)
+[y 54 m10] #2527   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (29 fall)
+[y 54 m11] #2532   PEACE     the Duchy of Gwynaewick and the Free League of Evunthas make peace
+[y 54 m11] #2533   BATTLE    the Free League of Evunthas defeats the Empire of Torenford (31 fall)
+[y 54 m11] #2535   RAID      a caravan of Galiafell is plundered by the Free League of Evunthas
+[y 54 m11] #2536   RAID      a caravan of Zanarthas is plundered by the Free League of Evunthas
+[y 54 m11] #2537   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 54 m11] #2538   RAID      a caravan of Varunford is plundered by the Free League of Evunthas
+[y 54 m11] #2539   RAID      a caravan of Yrungard is plundered by the Free League of Evunthas
+[y 54 m11] #2540   RAID      a caravan of Corestead is plundered by the Free League of Evunthas
+[y 54 m11] #2541   RAID      a caravan of Gwynengard is plundered by the Free League of Evunthas
+[y 54 m11] #2542   RAID      a caravan of Halunwyn is plundered by the Free League of Evunthas
+[y 54 m11] #2543   RAID      a caravan of Gwynengard is plundered by the Free League of Evunthas
+[y 54 m12] #2550   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (121 fall)
+[y 54 m12] #2552   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 54 m12] #2553   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 55 m01] #2555   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (111 fall)
+[y 55 m02] #2560   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (99 fall)
+[y 55 m03] #2563   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (89 fall)
+[y 55 m04] #2571   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (80 fall)
+[y 55 m05] #2581   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (73 fall)
+[y 55 m06] #2586   BATTLE    the Empire of Torenford defeats the Free League of Evunthas (66 fall)
+[y 55 m06] #2592   CAPTURE   the Empire of Torenford takes Pelliias (pop 2623) from the Free League of Evunthas
+[y 55 m06] #2594   COURT     the Free League of Evunthas moves its court to Noribrook
+[y 55 m07] #2595   RAID      a caravan of Noribrook is plundered by the Empire of Torenford
+[y 55 m07] #2596   PEACE     the Free League of Evunthas and the Empire of Torenford make peace
+[y 56 m01] #2624   REBUILT   Ashilstead rises again from the ashes
+[y 56 m04] #2636   REBUILT   Uliawyn rises again from the ashes
+[y 56 m07] #2648   FIRE OUT  the fire in Zanunmund is out: 10% burned, 29 homes lost
+[y 56 m10] #2656   DROUGHT   the fields of Elumere wither
+[y 57 m03] #2672   FAMINE    hunger in Yrowyn (after the drought/plague)
+[y 57 m09] #2687   REBUILT   Zanunmund rises again from the ashes
+[y 57 m11] #2688   ORE       a rich lode is struck at Bramefell
+[y 58 m01] #2695   DEATH     Ivo of Alowyn (ruler) dies aged 39 at Dunilholt
+[y 58 m01] #2696   CROWN     Thora of Alomund succeeds Ivo of Alowyn in the Empire of Torenford
+[y 58 m01] #2697   CRISIS    Ivo of Draiathas disputes the succession in the Empire of Torenford
+[y 58 m02] #2702   REBUILT   Haluwyn rises again from the ashes
+[y 58 m03] #2706   MUTINY    Ivo of Draiathas rises against the Empire of Torenford: 14 settlements break away as the Duchy of Pellimar
+[y 58 m03] #2707   RECOGNISE the Empire of Torenford accepts the independence of the Duchy of Pellimar
+[y 58 m04] #2710   WAR       the Empire of Torenford declares war on the Free League of Evunthas
+[y 58 m05] #2714   RAID      a caravan of Noribrook is plundered by the Empire of Torenford
+[y 58 m05] #2715   CAPTURE   the Empire of Torenford takes Noribrook (pop 150) from the Free League of Evunthas
+[y 58 m05] #2716   COURT     the Free League of Evunthas moves its court to Elaewick
+[y 58 m05] #2717   CAPTURE   the Empire of Torenford takes Elaewick (pop 130) from the Free League of Evunthas
+[y 58 m05] #2719   FALL      the Free League of Evunthas is no more (taken by the Empire of Torenford)
+[y 58 m06] #2724   FIRE OUT  the fire in Torenwyn is out: 7% burned, 13 homes lost
+[y 58 m06] #2725   REBUILT   Torenwyn rises again from the ashes
+[y 58 m09] #2736   WAR       the Empire of Torenford declares war on the Duchy of Gwynaewick
+[y 58 m10] #2740   BATTLE    the Empire of Torenford defeats the Duchy of Gwynaewick (96 fall)
+[y 58 m11] #2745   BATTLE    the Empire of Torenford defeats the Duchy of Gwynaewick (85 fall)
+[y 58 m11] #2749   FAMINE    hunger in Gwynenfell
+[y 58 m12] #2750   PEACE     the Duchy of Gwynaewick and the Empire of Torenford make peace
+[y 59 m01] #2761   ORE       a rich lode is struck at Corestead
+[y 59 m01] #2765   REBUILT   Uliawyn rises again from the ashes
+[y 60 m07] #2816   DEATH     Ivo of Draiathas (ruler) dies aged 66 at Varunford
+[y 60 m07] #2817   CROWN     Cedric of Nororic succeeds Ivo of Draiathas in the Duchy of Pellimar
+[y 61 m06] #2850   FIRE OUT  the fire in Galiafell is out: 3% burned, 17 homes lost
+[y 62 m08] #2910   FIRE OUT  the fire in Pelliias is out: 6% burned, 56 homes lost
+[y 62 m08] #2911   REBUILT   Pelliias rises again from the ashes
+[y 62 m09] #2912   DROUGHT   the fields of Osuven wither
+[y 62 m11] #2917   FAMINE    hunger in Zanunmund (after the drought/plague)
+[y 63 m01] #2928   MARRIAGE  Hamon of Fenigard weds Thora of Alomund at Dunilholt
+[y 63 m04] #2939   REBUILT   Noriaholt rises again from the ashes
+[y 63 m08] #2968   WAR       the Duchy of Gwynaewick declares war on the Duchy of Pellimar
+[y 63 m08] #2972   MUTINY    Emeric of Selaric rises against the Empire of Torenford: 12 settlements break away as the Duchy of Zanaeric
+[y 63 m08] #2973   WAR       the Empire of Torenford declares war on the Duchy of Zanaeric
+[y 63 m09] #2978   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (164 fall)
+[y 63 m09] #2979   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (61 fall)
+[y 63 m09] #2981   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 63 m09] #2982   RAID      a caravan of Yrowyn is plundered by the Empire of Torenford
+[y 63 m09] #2983   RAID      a caravan of Yrungard is plundered by the Empire of Torenford
+[y 63 m09] #2984   RAID      a caravan of Zanamund is plundered by the Empire of Torenford
+[y 63 m09] #2985   RAID      a caravan of Wilemund is plundered by the Empire of Torenford
+[y 63 m09] #2986   RAID      a caravan of Gwynengard is plundered by the Empire of Torenford
+[y 63 m09] #2987   CAPTURE   the Duchy of Zanaeric takes Uliawick (pop 165) from the Empire of Torenford
+[y 63 m09] #2988   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (100 fall)
+[y 63 m09] #2989   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (66 fall)
+[y 63 m09] #2990   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (45 fall)
+[y 63 m09] #2991   FALLEN    Ragna of Caelunias (noble) falls leading the host of the Empire of Torenford
+[y 63 m09] #2994   DEATH     Corwin of Kelormere (ruler) dies aged 76 at Gwynenfell
+[y 63 m09] #2995   CROWN     Petra of Draiaford succeeds Corwin of Kelormere in the Duchy of Gwynaewick
+[y 63 m10] #2999   WAR       the Duchy of Zanaeric declares war on the Duchy of Gwynaewick
+[y 63 m10] #3001   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (54 fall)
+[y 63 m10] #3003   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (139 fall)
+[y 63 m10] #3004   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (82 fall)
+[y 63 m10] #3005   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (51 fall)
+[y 63 m10] #3006   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (32 fall)
+[y 63 m10] #3010   FIRE OUT  the fire in Varunford is out: 2% burned, 26 homes lost
+[y 63 m10] #3011   FAMINE    hunger in Gwynenfell
+[y 63 m11] #3014   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (46 fall)
+[y 63 m11] #3016   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (74 fall)
+[y 63 m11] #3017   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (52 fall)
+[y 63 m11] #3020   CAPTURE   the Empire of Torenford takes Uliawick (pop 165) from the Duchy of Zanaeric
+[y 63 m11] #3021   SACK      the Empire of Torenford puts Uliawick to the torch
+[y 63 m11] #3022   FIRE      fire breaks out in Uliawick
+[y 63 m11] #3025   FIRE OUT  the fire in Uliawick is out: 21% burned, 11 homes lost
+[y 63 m12] #3028   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (123 fall)
+[y 63 m12] #3029   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (42 fall)
+[y 63 m12] #3031   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (82 fall)
+[y 63 m12] #3034   RAID      a caravan of Dunilholt is plundered by the Duchy of Zanaeric
+[y 63 m12] #3035   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 63 m12] #3036   RAID      a caravan of Rosarthas is plundered by the Duchy of Zanaeric
+[y 63 m12] #3037   RAID      a caravan of Draiias is plundered by the Duchy of Zanaeric
+[y 63 m12] #3038   RAID      a caravan of Uliawick is plundered by the Duchy of Zanaeric
+[y 63 m12] #3042   REBUILT   Uliawick rises again from the ashes
+[y 63 m12] #3045   CAPTURE   the Duchy of Zanaeric takes Uliawick (pop 163) from the Empire of Torenford
+[y 63 m12] #3046   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (54 fall)
+[y 63 m12] #3048   CAPTURE   the Duchy of Zanaeric takes Duniaric (pop 357) from the Empire of Torenford
+[y 64 m01] #3053   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (39 fall)
+[y 64 m01] #3055   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (108 fall)
+[y 64 m01] #3056   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (71 fall)
+[y 64 m01] #3057   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (49 fall)
+[y 64 m01] #3059   RAID      a caravan of Yrowyn is plundered by the Empire of Torenford
+[y 64 m01] #3060   RAID      a caravan of Haluwyn is plundered by the Empire of Torenford
+[y 64 m01] #3061   RAID      a caravan of Gwynengard is plundered by the Empire of Torenford
+[y 64 m01] #3062   RAID      a caravan of Haluwyn is plundered by the Empire of Torenford
+[y 64 m01] #3063   RAID      a caravan of Yrungard is plundered by the Empire of Torenford
+[y 64 m02] #3066   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (36 fall)
+[y 64 m02] #3068   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (118 fall)
+[y 64 m02] #3069   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (80 fall)
+[y 64 m02] #3070   RAID      a caravan of Dunilholt is plundered by the Duchy of Zanaeric
+[y 64 m02] #3071   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 64 m02] #3072   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 64 m02] #3073   RAID      a caravan of Dunilholt is plundered by the Duchy of Zanaeric
+[y 64 m02] #3074   CAPTURE   the Empire of Torenford takes Duniaric (pop 357) from the Duchy of Zanaeric
+[y 64 m02] #3075   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (54 fall)
+[y 64 m03] #3081   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (33 fall)
+[y 64 m03] #3083   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (129 fall)
+[y 64 m03] #3084   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (83 fall)
+[y 64 m03] #3085   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (55 fall)
+[y 64 m03] #3087   RAID      a caravan of Gwynengard is plundered by the Empire of Torenford
+[y 64 m03] #3088   RAID      a caravan of Gwynengard is plundered by the Empire of Torenford
+[y 64 m03] #3089   CAPTURE   the Empire of Torenford takes Uliawick (pop 163) from the Duchy of Zanaeric
+[y 64 m03] #3090   SACK      the Empire of Torenford puts Uliawick to the torch
+[y 64 m03] #3091   FIRE      fire breaks out in Uliawick
+[y 64 m03] #3094   FIRE OUT  the fire in Uliawick is out: 26% burned, 13 homes lost
+[y 64 m04] #3097   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (31 fall)
+[y 64 m04] #3099   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (110 fall)
+[y 64 m04] #3100   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (76 fall)
+[y 64 m04] #3101   RAID      a caravan of Beluford is plundered by the Duchy of Zanaeric
+[y 64 m04] #3102   RAID      a caravan of Dunilholt is plundered by the Duchy of Zanaeric
+[y 64 m04] #3103   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 64 m04] #3104   RAID      a caravan of Rosarthas is plundered by the Duchy of Zanaeric
+[y 64 m04] #3105   RAID      a caravan of Bramenwick is plundered by the Duchy of Zanaeric
+[y 64 m04] #3106   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 64 m04] #3107   FAMINE    hunger in Halunwyn
+[y 64 m04] #3108   CAPTURE   the Empire of Torenford takes Halemund (pop 94) from the Duchy of Zanaeric
+[y 64 m04] #3109   SACK      the Empire of Torenford puts Halemund to the torch
+[y 64 m04] #3110   FIRE      fire breaks out in Halemund
+[y 64 m04] #3111   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (52 fall)
+[y 64 m04] #3115   FIRE OUT  the fire in Halemund is out: 26% burned, 7 homes lost
+[y 64 m04] #3116   REBUILT   Halemund rises again from the ashes
+[y 64 m04] #3117   CAPTURE   the Duchy of Zanaeric takes Uliawick (pop 165) from the Empire of Torenford
+[y 64 m05] #3120   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (29 fall)
+[y 64 m05] #3122   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (117 fall)
+[y 64 m05] #3123   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (76 fall)
+[y 64 m05] #3124   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (51 fall)
+[y 64 m05] #3126   RAID      a caravan of Haluwyn is plundered by the Empire of Torenford
+[y 64 m05] #3127   RAID      a caravan of Yrungard is plundered by the Empire of Torenford
+[y 64 m06] #3132   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (118 fall)
+[y 64 m06] #3133   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (28 fall)
+[y 64 m06] #3134   FALLEN    Petra of Draiaford (ruler) falls leading the host of the Duchy of Gwynaewick
+[y 64 m06] #3136   CROWN     Corwin of Kelabrook succeeds Petra of Draiaford in the Duchy of Gwynaewick
+[y 64 m06] #3137   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (80 fall)
+[y 64 m06] #3138   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (56 fall)
+[y 64 m06] #3140   RAID      a caravan of Dunilholt is plundered by the Duchy of Zanaeric
+[y 64 m06] #3141   RAID      a caravan of Beluford is plundered by the Duchy of Zanaeric
+[y 64 m06] #3142   CAPTURE   the Duchy of Zanaeric takes Zanunmund (pop 954) from the Empire of Torenford
+[y 64 m07] #3147   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (27 fall)
+[y 64 m07] #3149   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (134 fall)
+[y 64 m07] #3150   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (82 fall)
+[y 64 m07] #3151   FALLEN    Emeric of Selaric (ruler) falls leading the host of the Duchy of Zanaeric
+[y 64 m07] #3152   CROWN     Gisla of Rosiric succeeds Emeric of Selaric in the Duchy of Zanaeric
+[y 64 m07] #3153   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (51 fall)
+[y 64 m07] #3154   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (34 fall)
+[y 64 m08] #3160   BATTLE    the Duchy of Pellimar defeats the Duchy of Gwynaewick (25 fall)
+[y 64 m08] #3162   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (77 fall)
+[y 64 m08] #3163   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (52 fall)
+[y 64 m08] #3165   RAID      a caravan of Zanunmund is plundered by the Empire of Torenford
+[y 64 m08] #3166   RAID      a caravan of Gwynengard is plundered by the Empire of Torenford
+[y 64 m08] #3167   CAPTURE   the Empire of Torenford takes Uliawick (pop 165) from the Duchy of Zanaeric
+[y 64 m09] #3170   PEACE     the Duchy of Gwynaewick and the Duchy of Pellimar make peace
+[y 64 m09] #3173   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (119 fall)
+[y 64 m09] #3174   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (80 fall)
+[y 64 m09] #3175   BATTLE    the Duchy of Zanaeric defeats the Empire of Torenford (56 fall)
+[y 64 m09] #3177   RAID      a caravan of Draiias is plundered by the Duchy of Zanaeric
+[y 64 m09] #3178   RAID      a caravan of Caelilric is plundered by the Duchy of Zanaeric
+[y 64 m09] #3181   CAPTURE   the Duchy of Zanaeric takes Uliawick (pop 165) from the Empire of Torenford
+[y 64 m09] #3182   SACK      the Duchy of Zanaeric puts Uliawick to the torch
+[y 64 m09] #3183   FIRE      fire breaks out in Uliawick
+[y 64 m09] #3186   FIRE OUT  the fire in Uliawick is out: 20% burned, 10 homes lost
+[y 64 m10] #3190   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (117 fall)
+[y 64 m10] #3191   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (74 fall)
+[y 64 m10] #3192   BATTLE    the Empire of Torenford defeats the Duchy of Zanaeric (50 fall)
+[y 64 m11] #3198   PEACE     the Empire of Torenford and the Duchy of Zanaeric make peace
+[y 64 m11] #3199   PLAGUE    pestilence in the province of Bramorven
+[y 64 m11] #3200   BATTLE    the Duchy of Zanaeric defeats the Duchy of Gwynaewick (67 fall)
+[y 64 m11] #3202   CAPTURE   the Duchy of Zanaeric takes Gwynenfell (pop 1486) from the Duchy of Gwynaewick
+[y 64 m11] #3203   FALL      the Duchy of Gwynaewick is no more (taken by the Duchy of Zanaeric)
+[y 66 m11] #3278   WAR       the Duchy of Pellimar declares war on the Duchy of Zanaeric
+[y 66 m12] #3284   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (197 fall)
+[y 66 m12] #3285   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (120 fall)
+[y 66 m12] #3286   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (76 fall)
+[y 66 m12] #3287   FALLEN    Emeric of Wileford (noble) falls leading the host of the Duchy of Zanaeric
+[y 66 m12] #3289   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (51 fall)
+[y 66 m12] #3291   RAID      a caravan of Haluwyn is plundered by the Duchy of Pellimar
+[y 66 m12] #3292   RAID      a caravan of Zanamund is plundered by the Duchy of Pellimar
+[y 66 m12] #3293   RAID      a caravan of Dunostead is plundered by the Duchy of Pellimar
+[y 66 m12] #3294   RAID      a caravan of Yrungard is plundered by the Duchy of Pellimar
+[y 66 m12] #3295   RAID      a caravan of Halunwyn is plundered by the Duchy of Pellimar
+[y 67 m01] #3297   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (115 fall)
+[y 67 m01] #3298   FALLEN    Cedric of Nororic (ruler) falls leading the host of the Duchy of Pellimar
+[y 67 m01] #3299   CROWN     Jory of Toriaias succeeds Cedric of Nororic in the Duchy of Pellimar
+[y 67 m01] #3300   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (79 fall)
+[y 67 m01] #3301   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (57 fall)
+[y 67 m01] #3303   RAID      a caravan of Torenwyn is plundered by the Duchy of Zanaeric
+[y 67 m01] #3304   RAID      a caravan of Galiafell is plundered by the Duchy of Zanaeric
+[y 67 m01] #3305   RAID      a caravan of Pelliias is plundered by the Duchy of Zanaeric
+[y 67 m01] #3306   RAID      a caravan of Evoias is plundered by the Duchy of Zanaeric
+[y 67 m01] #3307   RAID      a caravan of Zanarthas is plundered by the Duchy of Zanaeric
+[y 67 m01] #3308   RAID      a caravan of Torenwyn is plundered by the Duchy of Zanaeric
+[y 67 m02] #3310   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (138 fall)
+[y 67 m02] #3311   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (88 fall)
+[y 67 m02] #3312   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (57 fall)
+[y 67 m02] #3314   RAID      a caravan of Dunostead is plundered by the Duchy of Pellimar
+[y 67 m02] #3315   RAID      a caravan of Wililwick is plundered by the Duchy of Pellimar
+[y 67 m02] #3316   RAID      a caravan of Caelunmere is plundered by the Duchy of Pellimar
+[y 67 m03] #3320   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (126 fall)
+[y 67 m03] #3321   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (85 fall)
+[y 67 m03] #3322   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (60 fall)
+[y 67 m03] #3324   RAID      a caravan of Pelliias is plundered by the Duchy of Zanaeric
+[y 67 m03] #3325   RAID      a caravan of Torenwyn is plundered by the Duchy of Zanaeric
+[y 67 m03] #3326   RAID      a caravan of Evoias is plundered by the Duchy of Zanaeric
+[y 67 m03] #3327   RAID      a caravan of Zanarthas is plundered by the Duchy of Zanaeric
+[y 67 m04] #3332   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (152 fall)
+[y 67 m04] #3333   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (93 fall)
+[y 67 m04] #3334   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (59 fall)
+[y 67 m04] #3335   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (40 fall)
+[y 67 m04] #3339   FAMINE    hunger in Galiafell
+[y 67 m05] #3341   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (92 fall)
+[y 67 m05] #3342   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (62 fall)
+[y 67 m05] #3344   RAID      a caravan of Haluwyn is plundered by the Duchy of Pellimar
+[y 67 m05] #3345   RAID      a caravan of Zanamund is plundered by the Duchy of Pellimar
+[y 67 m05] #3346   RAID      a caravan of Uliawick is plundered by the Duchy of Pellimar
+[y 67 m06] #3359   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (138 fall)
+[y 67 m06] #3360   FALLEN    Thora of Torowyn (noble) falls leading the host of the Duchy of Pellimar
+[y 67 m06] #3362   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (93 fall)
+[y 67 m06] #3363   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (64 fall)
+[y 67 m06] #3365   RAID      a caravan of Corestead is plundered by the Duchy of Zanaeric
+[y 67 m06] #3366   RAID      a caravan of Varunford is plundered by the Duchy of Zanaeric
+[y 67 m07] #3368   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (151 fall)
+[y 67 m07] #3369   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (93 fall)
+[y 67 m07] #3370   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (59 fall)
+[y 67 m07] #3371   FALLEN    Bertha of Draiaric (noble) falls leading the host of the Duchy of Pellimar
+[y 67 m07] #3373   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (40 fall)
+[y 67 m08] #3377   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (91 fall)
+[y 67 m08] #3378   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (61 fall)
+[y 67 m08] #3380   RAID      a caravan of Wilemund is plundered by the Duchy of Pellimar
+[y 67 m08] #3381   RAID      a caravan of Wililwick is plundered by the Duchy of Pellimar
+[y 67 m08] #3382   RAID      a caravan of Uliawick is plundered by the Duchy of Pellimar
+[y 67 m09] #3389   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (138 fall)
+[y 67 m09] #3390   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (93 fall)
+[y 67 m09] #3391   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (64 fall)
+[y 67 m09] #3393   RAID      a caravan of Beliador is plundered by the Duchy of Zanaeric
+[y 67 m09] #3394   RAID      a caravan of Varunford is plundered by the Duchy of Zanaeric
+[y 67 m09] #3395   RAID      a caravan of Varunford is plundered by the Duchy of Zanaeric
+[y 67 m10] #3400   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (151 fall)
+[y 67 m10] #3401   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (92 fall)
+[y 67 m10] #3402   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (59 fall)
+[y 67 m10] #3403   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (40 fall)
+[y 67 m11] #3410   ORE       a rich lode is struck at Dunilholt
+[y 67 m11] #3411   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (89 fall)
+[y 67 m11] #3412   BATTLE    the Duchy of Pellimar defeats the Duchy of Zanaeric (61 fall)
+[y 67 m11] #3414   RAID      a caravan of Uliawick is plundered by the Duchy of Pellimar
+[y 67 m11] #3415   RAID      a caravan of Zanamund is plundered by the Duchy of Pellimar
+[y 67 m11] #3416   RAID      a caravan of Haluwyn is plundered by the Duchy of Pellimar
+[y 67 m11] #3419   RAID      a caravan of Yrowyn is plundered by the Duchy of Pellimar
+[y 67 m12] #3427   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (137 fall)
+[y 67 m12] #3428   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (91 fall)
+[y 67 m12] #3429   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (64 fall)
+[y 67 m12] #3431   RAID      a caravan of Ashilstead is plundered by the Duchy of Zanaeric
+[y 67 m12] #3432   RAID      a caravan of Noriaholt is plundered by the Duchy of Zanaeric
+[y 67 m12] #3433   RAID      a caravan of Ashilstead is plundered by the Duchy of Zanaeric
+[y 67 m12] #3434   RAID      a caravan of Beliador is plundered by the Duchy of Zanaeric
+[y 67 m12] #3435   RAID      a caravan of Varunford is plundered by the Duchy of Zanaeric
+[y 68 m01] #3437   PEACE     the Duchy of Zanaeric and the Duchy of Pellimar make peace
+[y 68 m01] #3438   REBUILT   Gwynengard rises again from the ashes
+[y 68 m02] #3443   WAR       the Duchy of Zanaeric declares war on the Empire of Torenford
+[y 68 m03] #3444   PEACE     the Duchy of Zanaeric and the Empire of Torenford make peace
+[y 68 m11] #3471   FIRE OUT  the fire in Yrowyn is out: 11% burned, 29 homes lost
+[y 69 m01] #3479   WAR       the Duchy of Pellimar declares war on the Empire of Torenford
+[y 69 m02] #3488   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (143 fall)
+[y 69 m02] #3489   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (90 fall)
+[y 69 m02] #3490   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (59 fall)
+[y 69 m02] #3491   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (41 fall)
+[y 69 m02] #3493   RAID      a caravan of Dunilholt is plundered by the Duchy of Pellimar
+[y 69 m02] #3494   RAID      a caravan of Duniaric is plundered by the Duchy of Pellimar
+[y 69 m02] #3499   CAPTURE   the Duchy of Pellimar takes Halemund (pop 100) from the Empire of Torenford
+[y 69 m03] #3501   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (89 fall)
+[y 69 m03] #3502   RAID      a caravan of Noribrook is plundered by the Duchy of Pellimar
+[y 69 m03] #3503   RAID      a caravan of Caelegard is plundered by the Empire of Torenford
+[y 69 m03] #3504   RAID      a caravan of Uluric is plundered by the Duchy of Pellimar
+[y 69 m03] #3507   CAPTURE   the Empire of Torenford takes Halemund (pop 100) from the Duchy of Pellimar
+[y 69 m03] #3508   SACK      the Empire of Torenford puts Halemund to the torch
+[y 69 m03] #3509   FIRE      fire breaks out in Halemund
+[y 69 m03] #3512   FIRE OUT  the fire in Halemund is out: 19% burned, 6 homes lost
+[y 69 m04] #3513   CAPTURE   the Empire of Torenford takes Alemund (pop 82) from the Duchy of Pellimar
+[y 69 m04] #3514   REBUILT   Halemund rises again from the ashes
+[y 69 m05] #3517   CAPTURE   the Duchy of Pellimar takes Noribrook (pop 169) from the Empire of Torenford
+[y 69 m05] #3518   SACK      the Duchy of Pellimar puts Noribrook to the torch
+[y 69 m05] #3519   FIRE      fire breaks out in Noribrook
+[y 69 m05] #3522   FIRE OUT  the fire in Noribrook is out: 19% burned, 11 homes lost
+[y 69 m05] #3523   CAPTURE   the Empire of Torenford takes Caelegard (pop 181) from the Duchy of Pellimar
+[y 69 m05] #3524   REBUILT   Noribrook rises again from the ashes
+[y 69 m06] #3527   CAPTURE   the Empire of Torenford takes Bramefell (pop 220) from the Duchy of Pellimar
+[y 69 m06] #3529   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 69 m06] #3530   RAID      a caravan of Beliador is plundered by the Empire of Torenford
+[y 69 m06] #3531   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 69 m07] #3534   CAPTURE   the Duchy of Pellimar takes Elaewick (pop 135) from the Empire of Torenford
+[y 69 m07] #3535   FAMINE    hunger in Varunford
+[y 69 m10] #3547   CAPTURE   the Duchy of Pellimar takes Uluric (pop 369) from the Empire of Torenford
+[y 69 m10] #3548   SACK      the Duchy of Pellimar puts Uluric to the torch
+[y 69 m10] #3549   FIRE      fire breaks out in Uluric
+[y 69 m10] #3552   RAID      a caravan of Yridor is plundered by the Duchy of Pellimar
+[y 69 m10] #3553   RAID      a caravan of Bramefell is plundered by the Duchy of Pellimar
+[y 69 m10] #3554   FIRE OUT  the fire in Uluric is out: 19% burned, 23 homes lost
+[y 69 m10] #3555   RAID      a caravan of Rosarthas is plundered by the Duchy of Pellimar
+[y 69 m11] #3556   REBUILT   Uluric rises again from the ashes
+[y 70 m01] #3563   CAPTURE   the Duchy of Pellimar takes Alemund (pop 82) from the Empire of Torenford
+[y 70 m04] #3570   CAPTURE   the Duchy of Pellimar takes Caelegard (pop 184) from the Empire of Torenford
+[y 70 m07] #3595   FAMINE    hunger in Draiias
+[y 70 m07] #3596   CAPTURE   the Duchy of Pellimar takes Bramefell (pop 222) from the Empire of Torenford
+[y 70 m07] #3597   SACK      the Duchy of Pellimar puts Bramefell to the torch
+[y 70 m07] #3598   FIRE      fire breaks out in Bramefell
+[y 70 m07] #3601   FIRE OUT  the fire in Bramefell is out: 17% burned, 14 homes lost
+[y 70 m09] #3602   PEACE     the Duchy of Pellimar and the Empire of Torenford make peace
+[y 71 m01] #3623   ORE       a rich lode is struck at Beluford
+[y 71 m10] #3668   PLOT      the Empire of Torenford uncovers the conspiracy of Thora of Norufell
+[y 71 m10] #3669   EXILE     Thora of Norufell is exiled
+[y 71 m10] #3676   REBUILT   Draiias rises again from the ashes
+[y 71 m11] #3680   REBUILT   Halunwyn rises again from the ashes
+[y 71 m12] #3687   REBUILT   Bramefell rises again from the ashes
+[y 72 m01] #3692   WAR       the Empire of Torenford declares war on the Duchy of Pellimar
+[y 72 m01] #3697   MARRIAGE  Ivo of Galilwyn weds Gisla of Rosiric at Gwynengard
+[y 72 m01] #3698   PACT      the Empire of Torenford and the Duchy of Zanaeric are bound by marriage
+[y 72 m02] #3701   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (134 fall)
+[y 72 m02] #3702   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (84 fall)
+[y 72 m02] #3703   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (55 fall)
+[y 72 m02] #3704   FALLEN    Edda of Torarfell (noble) falls leading the host of the Empire of Torenford
+[y 72 m02] #3707   RAID      a caravan of Beluford is plundered by the Duchy of Pellimar
+[y 72 m02] #3708   RAID      a caravan of Rosarthas is plundered by the Duchy of Pellimar
+[y 72 m02] #3709   RAID      a caravan of Beluford is plundered by the Duchy of Pellimar
+[y 72 m02] #3712   CAPTURE   the Duchy of Pellimar takes Halemund (pop 101) from the Empire of Torenford
+[y 72 m03] #3716   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (117 fall)
+[y 72 m03] #3717   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (70 fall)
+[y 72 m03] #3718   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (43 fall)
+[y 72 m04] #3723   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (69 fall)
+[y 72 m04] #3724   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (48 fall)
+[y 72 m04] #3726   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 72 m04] #3727   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 72 m04] #3728   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 72 m04] #3733   CAPTURE   the Empire of Torenford takes Halemund (pop 101) from the Duchy of Pellimar
+[y 72 m04] #3734   SACK      the Empire of Torenford puts Halemund to the torch
+[y 72 m04] #3735   FIRE      fire breaks out in Halemund
+[y 72 m04] #3738   FIRE OUT  the fire in Halemund is out: 22% burned, 7 homes lost
+[y 72 m05] #3742   RAID      a caravan of Yridor is plundered by the Duchy of Pellimar
+[y 72 m05] #3743   RAID      a caravan of Duniaric is plundered by the Duchy of Pellimar
+[y 72 m05] #3744   RAID      a caravan of Caelilric is plundered by the Duchy of Pellimar
+[y 72 m05] #3745   RAID      a caravan of Yridor is plundered by the Duchy of Pellimar
+[y 72 m05] #3746   RAID      a caravan of Caelilric is plundered by the Duchy of Pellimar
+[y 72 m05] #3747   REBUILT   Halemund rises again from the ashes
+[y 72 m05] #3748   CAPTURE   the Duchy of Pellimar takes Halemund (pop 101) from the Empire of Torenford
+[y 72 m05] #3749   CAPTURE   the Empire of Torenford takes Alemund (pop 86) from the Duchy of Pellimar
+[y 72 m05] #3750   SACK      the Empire of Torenford puts Alemund to the torch
+[y 72 m05] #3751   FIRE      fire breaks out in Alemund
+[y 72 m05] #3754   FIRE OUT  the fire in Alemund is out: 22% burned, 6 homes lost
+[y 72 m06] #3757   REBUILT   Alemund rises again from the ashes
+[y 72 m06] #3762   CAPTURE   the Empire of Torenford takes Caelegard (pop 182) from the Duchy of Pellimar
+[y 72 m08] #3767   DROUGHT   the fields of Quenumar wither
+[y 72 m08] #3768   CAPTURE   the Empire of Torenford takes Bramefell (pop 226) from the Duchy of Pellimar
+[y 72 m08] #3769   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (79 fall)
+[y 72 m08] #3770   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (53 fall)
+[y 72 m09] #3777   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (124 fall)
+[y 72 m09] #3778   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (75 fall)
+[y 72 m09] #3779   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (48 fall)
+[y 72 m09] #3780   FALLEN    Leofric of Pellarven (noble) falls leading the host of the Empire of Torenford
+[y 72 m09] #3790   REBUILT   Zanarthas rises again from the ashes
+[y 72 m10] #3794   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (77 fall)
+[y 72 m10] #3795   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (52 fall)
+[y 72 m10] #3797   RAID      a caravan of Zanarthas is plundered by the Empire of Torenford
+[y 72 m10] #3798   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 72 m10] #3799   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 72 m10] #3802   FAMINE    hunger in Dunilholt (after the drought/plague)
+[y 72 m10] #3803   CAPTURE   the Empire of Torenford takes Halemund (pop 100) from the Duchy of Pellimar
+[y 72 m11] #3807   ORE       a rich lode is struck at Haluwyn
+[y 72 m11] #3808   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (99 fall)
+[y 72 m11] #3809   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (64 fall)
+[y 72 m11] #3810   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (44 fall)
+[y 72 m11] #3812   RAID      a caravan of Beluford is plundered by the Duchy of Pellimar
+[y 72 m11] #3813   RAID      a caravan of Draiias is plundered by the Duchy of Pellimar
+[y 72 m11] #3814   RAID      a caravan of Caelegard is plundered by the Duchy of Pellimar
+[y 72 m11] #3816   FAMINE    hunger in Rosarthas (after the drought/plague)
+[y 72 m11] #3821   FIRE OUT  the fire in Pelliias is out: 2% burned, 27 homes lost
+[y 72 m11] #3822   REBUILT   Pelliias rises again from the ashes
+[y 72 m11] #3823   FAMINE    hunger in Beluford
+[y 72 m12] #3825   ORE       a rich lode is struck at Caelegard
+[y 72 m12] #3826   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (96 fall)
+[y 72 m12] #3827   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (63 fall)
+[y 72 m12] #3828   FALLEN    Njal of Halorias (noble) falls leading the host of the Empire of Torenford
+[y 72 m12] #3830   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (43 fall)
+[y 72 m12] #3832   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 72 m12] #3833   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 72 m12] #3834   RAID      a caravan of Zanarthas is plundered by the Empire of Torenford
+[y 72 m12] #3835   RAID      a caravan of Ashilstead is plundered by the Empire of Torenford
+[y 72 m12] #3836   RAID      a caravan of Uluric is plundered by the Empire of Torenford
+[y 72 m12] #3837   RAID      a caravan of Corestead is plundered by the Empire of Torenford
+[y 72 m12] #3838   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 73 m01] #3844   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (96 fall)
+[y 73 m01] #3845   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (63 fall)
+[y 73 m01] #3846   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (43 fall)
+[y 73 m01] #3848   RAID      a caravan of Dunilholt is plundered by the Duchy of Pellimar
+[y 73 m01] #3849   RAID      a caravan of Bramefell is plundered by the Duchy of Pellimar
+[y 73 m01] #3850   RAID      a caravan of Draiias is plundered by the Duchy of Pellimar
+[y 73 m01] #3851   CAPTURE   the Duchy of Pellimar takes Halemund (pop 100) from the Empire of Torenford
+[y 73 m01] #3852   SACK      the Duchy of Pellimar puts Halemund to the torch
+[y 73 m01] #3853   FIRE      fire breaks out in Halemund
+[y 73 m01] #3856   FIRE OUT  the fire in Halemund is out: 18% burned, 6 homes lost
+[y 73 m02] #3862   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (88 fall)
+[y 73 m02] #3863   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (58 fall)
+[y 73 m02] #3865   REBUILT   Halemund rises again from the ashes
+[y 73 m02] #3868   CAPTURE   the Empire of Torenford takes Halemund (pop 78) from the Duchy of Pellimar
+[y 73 m03] #3872   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (96 fall)
+[y 73 m03] #3873   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (63 fall)
+[y 73 m03] #3874   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (43 fall)
+[y 73 m03] #3876   RAID      a caravan of Bramefell is plundered by the Duchy of Pellimar
+[y 73 m03] #3877   RAID      a caravan of Dunilholt is plundered by the Duchy of Pellimar
+[y 73 m03] #3878   RAID      a caravan of Dunilholt is plundered by the Duchy of Pellimar
+[y 73 m03] #3879   RAID      a caravan of Caelegard is plundered by the Duchy of Pellimar
+[y 73 m04] #3881   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (95 fall)
+[y 73 m04] #3882   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (62 fall)
+[y 73 m04] #3883   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (42 fall)
+[y 73 m04] #3885   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 73 m04] #3886   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 73 m04] #3887   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 73 m04] #3888   RAID      a caravan of Pelliias is plundered by the Empire of Torenford
+[y 73 m04] #3889   RAID      a caravan of Uliawyn is plundered by the Empire of Torenford
+[y 73 m04] #3890   CAPTURE   the Empire of Torenford takes Galiafell (pop 1331) from the Duchy of Pellimar
+[y 73 m05] #3892   PEACE     the Empire of Torenford and the Duchy of Pellimar make peace
+[y 73 m10] #3914   FAMINE    hunger in Varunford
+[y 73 m12] #3919   DROUGHT   the fields of Ashiric wither
+[y 74 m03] #3940   FAMINE    hunger in Draiias (after the drought/plague)
+[y 74 m04] #3943   FAMINE    hunger in Yridor (after the drought/plague)
+[y 74 m05] #3944   REBUILT   Uliawick rises again from the ashes
+[y 74 m12] #3978   REBUILT   Yridor rises again from the ashes
+[y 74 m12] #3981   FIRE OUT  the fire in Pelliias is out: 5% burned, 56 homes lost
+[y 74 m12] #3982   REBUILT   Pelliias rises again from the ashes
+[y 75 m02] #3989   DROUGHT   the fields of Evenmund wither
+[y 75 m05] #4006   REBUILT   Bramenwick rises again from the ashes
+[y 75 m05] #4012   FAMINE    hunger in Galiafell (after the drought/plague)
+[y 76 m08] #4049   PLAGUE    pestilence in the province of Ashiric
+[y 76 m12] #4067   REBUILT   Duniaric rises again from the ashes
+[y 78 m07] #4137   ORE       a rich lode is struck at Uluric
+[y 79 m07] #4181   DROUGHT   the fields of Ashiric wither
+[y 79 m09] #4187   FIRE OUT  the fire in Dunostead is out: 1% burned, 16 homes lost
+[y 79 m09] #4188   REBUILT   Dunostead rises again from the ashes
+[y 79 m11] #4193   FAMINE    hunger in Draiias (after the drought/plague)
+[y 79 m12] #4194   ORE       a rich lode is struck at Zanunmund
+[y 81 m03] #4257   PLOT      the Duchy of Pellimar uncovers the conspiracy of Ansel of Wililholt
+[y 81 m03] #4258   EXILE     Ansel of Wililholt is exiled
+[y 81 m05] #4269   FIRE OUT  the fire in Dunostead is out: 5% burned, 42 homes lost
+[y 81 m05] #4273   MUTINY    Sigurd of Galaias rises against the Duchy of Pellimar: 7 settlements break away as the Free League of Uliamund
+[y 81 m05] #4274   RECOGNISE the Duchy of Pellimar accepts the independence of the Free League of Uliamund
+[y 81 m07] #4285   FIRE OUT  the fire in Haluwyn is out: 5% burned, 11 homes lost
+[y 81 m11] #4298   DROUGHT   the fields of Yremund wither
+[y 82 m01] #4303   FAMINE    hunger in Halunwyn (after the drought/plague)
+[y 82 m02] #4309   DROUGHT   the fields of Elumere wither
+[y 82 m02] #4312   FIRE OUT  the fire in Haluwyn is out: 10% burned, 20 homes lost
+[y 82 m02] #4318   FAMINE    hunger in Dunostead (after the drought/plague)
+[y 82 m03] #4323   FAMINE    hunger in Yrungard (after the drought/plague)
+[y 82 m03] #4328   FAMINE    hunger in Haluwyn (after the drought/plague)
+[y 82 m04] #4329   FAMINE    hunger in Yrowyn (after the drought/plague)
+[y 82 m05] #4330   DROUGHT   the fields of Elamar wither
+[y 82 m05] #4333   FAMINE    hunger in Gwynengard (after the drought/plague)
+[y 82 m06] #4334   REBUILT   Dunostead rises again from the ashes
+[y 82 m07] #4339   FAMINE    hunger in Gwynenfell (after the drought/plague)
+[y 82 m07] #4342   FAMINE    hunger in Pelliias (after the drought/plague)
+[y 82 m12] #4353   FAMINE    hunger in Corestead
+[y 83 m09] #4371   WAR       the Free League of Uliamund declares war on the Duchy of Zanaeric
+[y 83 m10] #4376   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (87 fall)
+[y 83 m10] #4377   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (65 fall)
+[y 83 m10] #4379   RAID      a caravan of Ashilstead is plundered by the Duchy of Zanaeric
+[y 83 m10] #4380   CAPTURE   the Duchy of Zanaeric takes Evoias (pop 311) from the Free League of Uliamund
+[y 83 m10] #4381   SACK      the Duchy of Zanaeric puts Evoias to the torch
+[y 83 m10] #4382   FIRE      fire breaks out in Evoias
+[y 83 m10] #4385   FIRE OUT  the fire in Evoias is out: 23% burned, 23 homes lost
+[y 83 m11] #4389   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (65 fall)
+[y 83 m11] #4391   CAPTURE   the Duchy of Zanaeric takes Zanarthas (pop 75) from the Free League of Uliamund
+[y 83 m12] #4393   PEACE     the Duchy of Zanaeric and the Free League of Uliamund make peace
+[y 84 m01] #4399   WAR       the Empire of Torenford declares war on the Duchy of Pellimar
+[y 84 m02] #4402   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (82 fall)
+[y 84 m02] #4403   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (57 fall)
+[y 84 m02] #4405   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 84 m02] #4406   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 84 m02] #4407   RAID      a caravan of Corestead is plundered by the Empire of Torenford
+[y 84 m03] #4411   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (72 fall)
+[y 84 m03] #4412   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (48 fall)
+[y 84 m03] #4415   CAPTURE   the Empire of Torenford takes Torenwyn (pop 580) from the Duchy of Pellimar
+[y 84 m03] #4416   SACK      the Empire of Torenford puts Torenwyn to the torch
+[y 84 m03] #4417   FIRE      fire breaks out in Torenwyn
+[y 84 m03] #4420   FIRE OUT  the fire in Torenwyn is out: 16% burned, 30 homes lost
+[y 84 m04] #4422   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (58 fall)
+[y 84 m04] #4423   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (37 fall)
+[y 84 m04] #4429   REBUILT   Bramenwick rises again from the ashes
+[y 84 m04] #4430   CAPTURE   the Empire of Torenford takes Uliawyn (pop 182) from the Duchy of Pellimar
+[y 84 m04] #4431   SACK      the Empire of Torenford puts Uliawyn to the torch
+[y 84 m04] #4432   FIRE      fire breaks out in Uliawyn
+[y 84 m04] #4435   FIRE OUT  the fire in Uliawyn is out: 22% burned, 12 homes lost
+[y 84 m05] #4439   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (47 fall)
+[y 84 m05] #4440   RAID      a caravan of Rosarthas is plundered by the Duchy of Pellimar
+[y 84 m05] #4441   RAID      a caravan of Dunilholt is plundered by the Duchy of Pellimar
+[y 84 m06] #4449   DROUGHT   the fields of Elumere wither
+[y 84 m06] #4454   FIRE OUT  the fire in Dunilholt is out: 2% burned, 46 homes lost
+[y 84 m06] #4455   REBUILT   Dunilholt rises again from the ashes
+[y 84 m06] #4456   FAMINE    hunger in Galiafell
+[y 84 m07] #4467   FIRE OUT  the fire in Galiafell is out: 12% burned, 90 homes lost
+[y 84 m08] #4471   FAMINE    hunger in Yrowyn (after the drought/plague)
+[y 84 m08] #4472   FAMINE    hunger in Yrungard (after the drought/plague)
+[y 84 m09] #4473   CAPTURE   the Empire of Torenford takes Beliador (pop 417) from the Duchy of Pellimar
+[y 84 m09] #4474   BATTLE    the Duchy of Pellimar defeats the Empire of Torenford (28 fall)
+[y 84 m10] #4479   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (67 fall)
+[y 84 m10] #4481   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 84 m10] #4482   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 84 m10] #4483   FAMINE    hunger in Gwynengard (after the drought/plague)
+[y 84 m10] #4484   CAPTURE   the Empire of Torenford takes Varunford (pop 157) from the Duchy of Pellimar
+[y 84 m10] #4486   COURT     the Duchy of Pellimar moves its court to Pelliias
+[y 84 m10] #4487   SACK      the Empire of Torenford puts Varunford to the torch
+[y 84 m10] #4488   FIRE      fire breaks out in Varunford
+[y 84 m10] #4491   FIRE OUT  the fire in Varunford is out: 20% burned, 12 homes lost
+[y 84 m11] #4497   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (63 fall)
+[y 84 m11] #4498   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (43 fall)
+[y 84 m11] #4500   CAPTURE   the Empire of Torenford takes Corestead (pop 529) from the Duchy of Pellimar
+[y 84 m12] #4503   REBUILT   Torenwyn rises again from the ashes
+[y 84 m12] #4505   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (47 fall)
+[y 85 m01] #4507   PEACE     the Empire of Torenford and the Duchy of Pellimar make peace
+[y 85 m01] #4508   REBUILT   Uliawyn rises again from the ashes
+[y 85 m02] #4511   WAR       the Duchy of Zanaeric declares war on the Duchy of Pellimar
+[y 85 m03] #4517   PEACE     the Duchy of Pellimar and the Duchy of Zanaeric make peace
+[y 85 m04] #4521   REBUILT   Yrungard rises again from the ashes
+[y 85 m04] #4522   REBUILT   Varunford rises again from the ashes
+[y 85 m04] #4523   REBUILT   Evoias rises again from the ashes
+[y 85 m06] #4532   WAR       the Duchy of Zanaeric declares war on the Duchy of Pellimar
+[y 85 m07] #4539   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (86 fall)
+[y 85 m07] #4541   RAID      a caravan of Pelliias is plundered by the Duchy of Zanaeric
+[y 85 m08] #4547   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (77 fall)
+[y 85 m09] #4550   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (70 fall)
+[y 85 m10] #4555   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (63 fall)
+[y 85 m10] #4559   REBUILT   Galiafell rises again from the ashes
+[y 85 m10] #4560   FAMINE    hunger in Pelliias
+[y 85 m11] #4562   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (52 fall)
+[y 85 m11] #4566   FAMINE    hunger in Corestead
+[y 85 m12] #4572   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (48 fall)
+[y 86 m01] #4580   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (44 fall)
+[y 86 m02] #4587   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (40 fall)
+[y 86 m03] #4590   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (38 fall)
+[y 86 m04] #4595   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (35 fall)
+[y 86 m05] #4602   BATTLE    the Duchy of Zanaeric defeats the Duchy of Pellimar (33 fall)
+[y 86 m06] #4609   PEACE     the Duchy of Pellimar and the Duchy of Zanaeric make peace
+[y 86 m08] #4612   WAR       the Duchy of Zanaeric declares war on the Free League of Uliamund
+[y 86 m09] #4615   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (86 fall)
+[y 86 m09] #4617   RAID      a caravan of Ashilstead is plundered by the Duchy of Zanaeric
+[y 86 m10] #4625   PEACE     the Free League of Uliamund and the Duchy of Zanaeric make peace
+[y 86 m10] #4635   REBUILT   Uluric rises again from the ashes
+[y 86 m12] #4643   REBUILT   Draiias rises again from the ashes
+[y 87 m01] #4644   WAR       the Empire of Torenford declares war on the Duchy of Pellimar
+[y 87 m01] #4645   DROUGHT   the fields of Bramorven wither
+[y 87 m02] #4655   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (62 fall)
+[y 87 m03] #4658   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (56 fall)
+[y 87 m03] #4663   FIRE OUT  the fire in Dunilholt is out: 17% burned, 273 homes lost
+[y 87 m03] #4666   REBUILT   Dunilholt rises again from the ashes
+[y 87 m04] #4667   WAR       the Duchy of Zanaeric declares war on the Duchy of Pellimar
+[y 87 m04] #4669   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (51 fall)
+[y 87 m04] #4671   FAMINE    hunger in Caelunmere (after the drought/plague)
+[y 87 m04] #4674   FAMINE    hunger in Zanamund (after the drought/plague)
+[y 87 m05] #4678   PEACE     the Duchy of Pellimar and the Duchy of Zanaeric make peace
+[y 87 m05] #4680   BATTLE    the Empire of Torenford defeats the Duchy of Pellimar (47 fall)
+[y 87 m05] #4682   FAMINE    hunger in Pelliias
+[y 87 m06] #4683   PEACE     the Duchy of Pellimar and the Empire of Torenford make peace
+[y 87 m08] #4690   MARRIAGE  Corwin of Halamere weds Thora of Alomund at Dunilholt
+[y 87 m10] #4698   MUTINY    Ansel of Galenbrook rises against the Empire of Torenford: 5 settlements break away as the Principality of Kelarwyn
+[y 87 m10] #4699   RECOGNISE the Empire of Torenford accepts the independence of the Principality of Kelarwyn
+[y 88 m11] #4750   DROUGHT   the fields of Elamar wither
+[y 89 m01] #4763   FIRE OUT  the fire in Dunilholt is out: 3% burned, 51 homes lost
+[y 89 m01] #4764   REBUILT   Dunilholt rises again from the ashes
+[y 89 m03] #4769   PLAGUE    pestilence in the province of Caeluford
+[y 89 m03] #4772   FAMINE    hunger in Pelliias (after the drought/plague)
+[y 89 m03] #4773   FAMINE    hunger in Gwynenfell (after the drought/plague)
+[y 89 m03] #4778   FIRE OUT  the fire in Dunostead is out: 4% burned, 40 homes lost
+[y 89 m04] #4787   REBUILT   Dunostead rises again from the ashes
+[y 89 m10] #4800   WAR       the Duchy of Pellimar declares war on the Principality of Kelarwyn
+[y 89 m11] #4804   WAR       the Duchy of Zanaeric declares war on the Duchy of Pellimar
+[y 89 m11] #4806   BATTLE    the Principality of Kelarwyn defeats the Duchy of Pellimar (36 fall)
+[y 89 m11] #4808   RAID      a caravan of Pelliias is plundered by the Principality of Kelarwyn
+[y 89 m11] #4809   RAID      a caravan of Pelliias is plundered by the Principality of Kelarwyn
+[y 89 m11] #4818   CAPTURE   the Principality of Kelarwyn takes Pelliias (pop 2396) from the Duchy of Pellimar
+[y 89 m11] #4819   FALL      the Duchy of Pellimar is no more (taken by the Principality of Kelarwyn)
+[y 90 m08] #4839   FIRE OUT  the fire in Gwynengard is out: 2% burned, 43 homes lost
+[y 90 m08] #4844   FIRE OUT  the fire in Pelliias is out: 2% burned, 21 homes lost
+[y 90 m08] #4845   REBUILT   Pelliias rises again from the ashes
+[y 91 m04] #4856   DEATH     Sigurd of Galaias (ruler) dies aged 86 at Ashilstead
+[y 91 m04] #4857   CROWN     Ansel of Alunric succeeds Sigurd of Galaias in the Free League of Uliamund
+[y 91 m12] #4885   WAR       the Empire of Torenford declares war on the Principality of Kelarwyn
+[y 92 m01] #4894   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (99 fall)
+[y 92 m01] #4895   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (64 fall)
+[y 92 m01] #4896   FALLEN    Hilde of Zanunthas (noble) falls leading the host of the Empire of Torenford
+[y 92 m01] #4898   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (43 fall)
+[y 92 m01] #4900   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 92 m01] #4901   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 92 m02] #4905   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (82 fall)
+[y 92 m02] #4906   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (52 fall)
+[y 92 m02] #4907   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (34 fall)
+[y 92 m02] #4909   RAID      a caravan of Draiias is plundered by the Principality of Kelarwyn
+[y 92 m02] #4910   RAID      a caravan of Rosarthas is plundered by the Principality of Kelarwyn
+[y 92 m02] #4916   REBUILT   Varunford rises again from the ashes
+[y 92 m03] #4918   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (73 fall)
+[y 92 m03] #4919   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (50 fall)
+[y 92 m03] #4921   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 92 m03] #4922   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 92 m03] #4923   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 92 m04] #4927   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (90 fall)
+[y 92 m04] #4928   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (57 fall)
+[y 92 m04] #4929   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (37 fall)
+[y 92 m05] #4939   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (66 fall)
+[y 92 m05] #4940   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (43 fall)
+[y 92 m05] #4941   FALLEN    Hamon of Tororic (noble) falls leading the host of the Empire of Torenford
+[y 92 m05] #4944   RAID      a caravan of Varunford is plundered by the Principality of Kelarwyn
+[y 92 m05] #4945   REBUILT   Evoias rises again from the ashes
+[y 92 m06] #4951   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (81 fall)
+[y 92 m06] #4952   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (54 fall)
+[y 92 m06] #4954   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 92 m06] #4955   RAID      a caravan of Torenwyn is plundered by the Empire of Torenford
+[y 92 m06] #4959   REBUILT   Bramefell rises again from the ashes
+[y 92 m07] #4963   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (90 fall)
+[y 92 m07] #4964   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (57 fall)
+[y 92 m07] #4965   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (37 fall)
+[y 92 m07] #4967   FAMINE    hunger in Galiafell
+[y 92 m08] #4975   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (66 fall)
+[y 92 m08] #4976   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (43 fall)
+[y 92 m08] #4977   FALLEN    Ivo of Rosiaven (noble) falls leading the host of the Empire of Torenford
+[y 92 m08] #4980   RAID      a caravan of Varunford is plundered by the Principality of Kelarwyn
+[y 92 m08] #4981   RAID      a caravan of Varunford is plundered by the Principality of Kelarwyn
+[y 92 m08] #4982   CAPTURE   the Principality of Kelarwyn takes Varunford (pop 167) from the Empire of Torenford
+[y 92 m08] #4983   CAPTURE   the Principality of Kelarwyn takes Halemund (pop 96) from the Empire of Torenford
+[y 92 m09] #4985   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (71 fall)
+[y 92 m09] #4986   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (49 fall)
+[y 92 m09] #4988   RAID      a caravan of Varunford is plundered by the Empire of Torenford
+[y 92 m09] #4989   RAID      a caravan of Galiafell is plundered by the Empire of Torenford
+[y 92 m09] #4994   CAPTURE   the Empire of Torenford takes Halemund (pop 96) from the Principality of Kelarwyn
+[y 92 m09] #4997   FIRE OUT  the fire in Ashilstead is out: 3% burned, 16 homes lost
+[y 92 m09] #4998   REBUILT   Ashilstead rises again from the ashes
+[y 92 m10] #5002   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (89 fall)
+[y 92 m10] #5003   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (55 fall)
+[y 92 m10] #5004   BATTLE    the Empire of Torenford defeats the Principality of Kelarwyn (36 fall)
+[y 92 m11] #5007   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (61 fall)
+[y 92 m11] #5008   BATTLE    the Principality of Kelarwyn defeats the Empire of Torenford (39 fall)
+[y 92 m11] #5010   RAID      a caravan of Draiias is plundered by the Principality of Kelarwyn
+[y 92 m11] #5011   RAID      a caravan of Yridor is plundered by the Principality of Kelarwyn
+[y 92 m11] #5012   RAID      a caravan of Caelilric is plundered by the Principality of Kelarwyn
+[y 92 m11] #5013   RAID      a caravan of Caelegard is plundered by the Principality of Kelarwyn
+[y 92 m12] #5014   PEACE     the Empire of Torenford and the Principality of Kelarwyn make peace
+[y 93 m06] #5028   DROUGHT   the fields of Osuven wither
+[y 93 m06] #5041   FAMINE    hunger in Zanunmund (after the drought/plague)
+[y 93 m08] #5046   ORE       a rich lode is struck at Draiias
+[y 93 m08] #5047   FAMINE    hunger in Duniaric (after the drought/plague)
+[y 93 m09] #5051   REBUILT   Draiias rises again from the ashes
+[y 94 m03] #5072   PLAGUE    pestilence in the province of Kelormere
+[y 94 m04] #5080   WAR       the Duchy of Zanaeric declares war on the Free League of Uliamund
+[y 94 m05] #5085   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (89 fall)
+[y 94 m05] #5087   RAID      a caravan of Ashilstead is plundered by the Duchy of Zanaeric
+[y 94 m06] #5090   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (81 fall)
+[y 94 m07] #5095   ORE       a rich lode is struck at Haluwyn
+[y 94 m07] #5096   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (73 fall)
+[y 94 m08] #5101   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (67 fall)
+[y 94 m09] #5108   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (61 fall)
+[y 94 m09] #5110   FAMINE    hunger in Ashilstead
+[y 94 m10] #5121   BATTLE    the Duchy of Zanaeric defeats the Free League of Uliamund (57 fall)
+[y 94 m10] #5122   FALLEN    Ansel of Alunric (ruler) falls leading the host of the Free League of Uliamund
+[y 94 m10] #5124   CROWN     Sigurd of Halenmar succeeds Ansel of Alunric in the Free League of Uliamund
+[y 94 m10] #5132   CAPTURE   the Duchy of Zanaeric takes Ashilstead (pop 1619) from the Free League of Uliamund
+[y 94 m10] #5133   COURT     the Free League of Uliamund moves its court to Noriaholt
+[y 94 m10] #5134   SACK      the Duchy of Zanaeric puts Ashilstead to the torch
+[y 94 m10] #5135   FIRE      fire breaks out in Ashilstead
+[y 94 m10] #5140   FIRE OUT  the fire in Ashilstead is out: 21% burned, 107 homes lost
+[y 94 m11] #5141   REBUILT   Wililwick rises again from the ashes
+[y 94 m11] #5142   CAPTURE   the Duchy of Zanaeric takes Noriaholt (pop 451) from the Free League of Uliamund
+[y 94 m11] #5143   COURT     the Free League of Uliamund moves its court to Uluric
+[y 94 m11] #5144   REBUILT   Torenwyn rises again from the ashes
+[y 94 m12] #5147   FIRE OUT  the fire in Gwynengard is out: 1% burned, 32 homes lost
+[y 94 m12] #5150   CAPTURE   the Duchy of Zanaeric takes Uluric (pop 365) from the Free League of Uliamund
+[y 94 m12] #5152   COURT     the Free League of Uliamund moves its court to Noribrook
+[y 95 m01] #5155   PEACE     the Free League of Uliamund and the Duchy of Zanaeric make peace
+[y 95 m05] #5176   FIRE OUT  the fire in Dunilholt is out: 1% burned, 19 homes lost
+[y 95 m05] #5177   REBUILT   Dunilholt rises again from the ashes
+[y 95 m05] #5178   REBUILT   Ashilstead rises again from the ashes
+[y 95 m07] #5184   FIRE OUT  the fire in Pelliias is out: 3% burned, 24 homes lost
+[y 95 m07] #5185   REBUILT   Pelliias rises again from the ashes
+[y 96 m03] #5224   FIRE OUT  the fire in Corestead is out: 4% burned, 9 homes lost
+[y 96 m03] #5225   REBUILT   Corestead rises again from the ashes
+[y 96 m04] #5233   REBUILT   Yridor rises again from the ashes
+[y 96 m06] #5242   FIRE OUT  the fire in Beluford is out: 4% burned, 10 homes lost
+[y 96 m08] #5243   REBUILT   Beluford rises again from the ashes
+[y 96 m12] #5256   FIRE OUT  the fire in Ashilstead is out: 2% burned, 12 homes lost
+[y 96 m12] #5257   REBUILT   Ashilstead rises again from the ashes
+[y 97 m02] #5264   FIRE OUT  the fire in Beluford is out: 4% burned, 11 homes lost
+[y 97 m03] #5267   REBUILT   Beluford rises again from the ashes
+[y 97 m04] #5277   FIRE OUT  the fire in Bramefell is out: 10% burned, 9 homes lost
+[y 97 m05] #5280   REBUILT   Haluwyn rises again from the ashes
+[y 97 m06] #5285   FIRE OUT  the fire in Gwynengard is out: 6% burned, 132 homes lost
+[y 97 m08] #5290   FIRE OUT  the fire in Dunostead is out: 2% burned, 25 homes lost
+[y 97 m09] #5297   DEATH     Ansel of Galenbrook (ruler) dies aged 68 at Galiafell
+[y 97 m09] #5298   CROWN     Katla of Rosungard succeeds Ansel of Galenbrook in the Principality of Kelarwyn
+[y 97 m11] #5303   REBUILT   Dunostead rises again from the ashes
+[y 98 m04] #5318   WAR       the Duchy of Zanaeric declares war on the Free League of Uliamund
+[y 98 m05] #5324   CAPTURE   the Duchy of Zanaeric takes Noribrook (pop 184) from the Free League of Uliamund
+[y 98 m05] #5325   COURT     the Free League of Uliamund moves its court to Elaewick
+[y 98 m05] #5326   SACK      the Duchy of Zanaeric puts Noribrook to the torch
+[y 98 m05] #5327   FIRE      fire breaks out in Noribrook
+[y 98 m05] #5330   FIRE OUT  the fire in Noribrook is out: 16% burned, 9 homes lost
+[y 98 m05] #5335   CAPTURE   the Duchy of Zanaeric takes Elaewick (pop 173) from the Free League of Uliamund
+[y 98 m05] #5336   FALL      the Free League of Uliamund is no more (taken by the Duchy of Zanaeric)
+[y 98 m05] #5337   REBUILT   Noribrook rises again from the ashes
+[y 98 m07] #5346   REBUILT   Bramefell rises again from the ashes
+[y 99 m08] #5369   WAR       the Duchy of Zanaeric declares war on the Principality of Kelarwyn
+[y 99 m09] #5374   PEACE     the Duchy of Zanaeric and the Principality of Kelarwyn make peace
+[y 99 m11] #5381   DROUGHT   the fields of Yremund wither
+[y 99 m11] #5382   PLAGUE    pestilence in the province of Quenumar
+--- summary at year 100 ---
+population 39599, notables 267 (promoted 241), events 5386: wars 30, mutinies 6 (recognised 3), captures 69, battles 317, realms fallen 6, annexations 0, successions 15, plots revealed 2, executions 0, plagues 17, droughts 34, famines 83, fires 143 (great 0, rebuilt 118, sacks 24), marriages 15 (pacts 1), caravans lost 285, fallen commanders 19
+  the Empire of Torenford                      settlements  12  pop  11563  cohesion 0.25  legitimacy 0.48  admin 9.0/13.6  ruler Thora of Alomund
+  the Duchy of Zanaeric                        settlements  21  pop  21663  cohesion 0.43  legitimacy 0.53  admin 8.9/25.1  ruler Gisla of Rosiric
+  the Principality of Kelarwyn                 settlements   7  pop   6373  cohesion 0.84  legitimacy 0.53  admin 9.2/7.4  ruler Katla of Rosungard

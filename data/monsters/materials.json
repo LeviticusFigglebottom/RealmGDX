@@ -1,0 +1,411 @@
+{
+  "format": "realm-monster-materials",
+  "schema_version": 1,
+  "status": "v1 draft 2026-12-10",
+  "doc": "MatterSim materials that monster bodies and harvested parts are made of (SPEC MatterSim material struct; unset fields keep the struct defaults). One table serves the world and gear (GAME_PLAN §4.6): a drake-scale shield really does not conduct heat, a web really does burn in a second. 'role_tags' are core goods tags; theme nouns live in themes/fantasy/monsters/items.json. Keys are exactly MatterSim.define_material keys (gdx/src/matter_sim.cpp: ignite, melt, freeze, boil; NOT *_temp except spawn/emit/burn/glow_temp). Omitted ignite/melt/boil = +inf (never). Density in g/cm3 like the base set (stone 2.6, water 1.0, iron 7.8). Temperatures in degrees C.",
+  "materials": {
+    "mon_fur": {
+      "phase": "solid",
+      "density": 0.3,
+      "heat_capacity": 1.2,
+      "conductivity": 0.04,
+      "fuel": 0.4,
+      "smoke_rate": 0.5,
+      "porosity": 0.6,
+      "hardness": 0.25,
+      "resist": 0.4,
+      "burn_into": "ash",
+      "shades": "wolfgrey",
+      "role_tags": [
+        "cloth"
+      ],
+      "doc": "Pelts. Soaks (heavy when wet), insulates against cold, smoulders.",
+      "ignite": 290
+    },
+    "mon_hide": {
+      "phase": "solid",
+      "density": 0.9,
+      "heat_capacity": 1.4,
+      "conductivity": 0.06,
+      "fuel": 0.2,
+      "porosity": 0.35,
+      "hardness": 0.5,
+      "resist": 0.55,
+      "burn_into": "char",
+      "shades": "leather",
+      "role_tags": [
+        "cloth",
+        "military"
+      ],
+      "doc": "Thick hide (bear, troll, boar). Leather armour stock.",
+      "ignite": 380
+    },
+    "mon_scale": {
+      "phase": "solid",
+      "density": 1.8,
+      "heat_capacity": 1.6,
+      "conductivity": 0.03,
+      "hardness": 1.3,
+      "resist": 0.85,
+      "brittle": 0.1,
+      "shades": "wyvernred",
+      "role_tags": [
+        "military",
+        "luxury"
+      ],
+      "doc": "Dragon scale: does not burn, barely conducts heat, resists corrosion. Shields made of it shrug off Flame.",
+      "melt": 1400
+    },
+    "mon_scale_frost": {
+      "phase": "solid",
+      "density": 1.7,
+      "heat_capacity": 2.0,
+      "conductivity": 0.02,
+      "emit_temp": -20,
+      "hardness": 1.2,
+      "resist": 0.8,
+      "shades": "frostwyrm",
+      "role_tags": [
+        "military",
+        "arcane"
+      ],
+      "doc": "Frost-wyrm scale: always cold (emit_temp pulls neighbours down); water touching it freezes.",
+      "melt": 2400
+    },
+    "mon_chitin": {
+      "phase": "solid",
+      "density": 1.1,
+      "heat_capacity": 1.0,
+      "conductivity": 0.08,
+      "fuel": 0.15,
+      "hardness": 0.9,
+      "brittle": 0.35,
+      "resist": 0.6,
+      "shades": "chitin",
+      "role_tags": [
+        "build",
+        "military"
+      ],
+      "doc": "Insect and spider shell; heavy weapons crack it.",
+      "ignite": 420
+    },
+    "mon_bone": {
+      "phase": "solid",
+      "density": 1.9,
+      "heat_capacity": 1.1,
+      "conductivity": 0.1,
+      "hardness": 1.1,
+      "brittle": 0.3,
+      "resist": 0.5,
+      "shades": "bone",
+      "role_tags": [
+        "build",
+        "tool"
+      ],
+      "doc": "Plain bone (C6: bones are architecture)."
+    },
+    "mon_gravebone": {
+      "phase": "solid",
+      "density": 1.8,
+      "conductivity": 0.1,
+      "hardness": 1.0,
+      "brittle": 0.45,
+      "resist": 0.4,
+      "sanctity": -0.4,
+      "shades": "bone",
+      "role_tags": [
+        "arcane"
+      ],
+      "doc": "Bone of the risen dead. Negative sanctity: holy ground corrodes it (MatterSim sanctity rule), which is why skeletons crumble on consecrated flags."
+    },
+    "mon_web": {
+      "phase": "solid",
+      "density": 0.06,
+      "heat_capacity": 0.6,
+      "conductivity": 0.02,
+      "fuel": 0.9,
+      "smoke_rate": 0.2,
+      "hardness": 0.08,
+      "resist": 0.1,
+      "porosity": 0.2,
+      "burn_into": "none",
+      "shades": "silk",
+      "role_tags": [
+        "cloth",
+        "luxury"
+      ],
+      "doc": "Web: lowest hardness of any solid, so blades cut it and one torch clears a corridor in seconds.",
+      "ignite": 200
+    },
+    "mon_straw": {
+      "phase": "solid",
+      "density": 0.12,
+      "fuel": 1.0,
+      "smoke_rate": 0.6,
+      "hardness": 0.15,
+      "porosity": 0.5,
+      "burn_into": "ash",
+      "shades": "straw",
+      "role_tags": [
+        "fuel"
+      ],
+      "doc": "Scarecrow-thing stuffing: a torch is a win condition.",
+      "ignite": 220
+    },
+    "mon_linen_wrap": {
+      "phase": "solid",
+      "density": 0.3,
+      "fuel": 0.9,
+      "smoke_rate": 0.4,
+      "hardness": 0.2,
+      "porosity": 0.4,
+      "burn_into": "ash",
+      "shades": "mummylinen",
+      "role_tags": [
+        "cloth"
+      ],
+      "doc": "Embalmed linen with resin: the most flammable body in the bestiary (mummy Flame x2).",
+      "ignite": 180
+    },
+    "mon_peat_skin": {
+      "phase": "solid",
+      "density": 1.1,
+      "conductivity": 0.3,
+      "fuel": 0.3,
+      "porosity": 0.95,
+      "hardness": 0.4,
+      "electric": 0.4,
+      "shades": "peatbody",
+      "role_tags": [
+        "medicine"
+      ],
+      "doc": "Bog-tanned skin, always soaked: Storm does double, Flame merely steams it.",
+      "ignite": 500
+    },
+    "mon_ectoplasm": {
+      "phase": "gas",
+      "density": 0.0011,
+      "lifetime": 40,
+      "sanctity": -0.6,
+      "emission": 0.35,
+      "shades": "ecto",
+      "role_tags": [
+        "arcane"
+      ],
+      "doc": "What a ghost is made of and what it leaves behind: a drifting glowing gas that holy ground dissolves."
+    },
+    "mon_slime": {
+      "phase": "liquid",
+      "density": 1.2,
+      "viscosity": 0.85,
+      "corrosive": 0.7,
+      "resist": 0.2,
+      "porosity": 0.0,
+      "shades": "slime",
+      "corrode_into": "none",
+      "role_tags": [
+        "arcane",
+        "tool"
+      ],
+      "doc": "Ooze body: corrodes metal (iron armour loses integrity, resist matters), leaves wood and stone alone at low amounts."
+    },
+    "mon_ichor": {
+      "phase": "liquid",
+      "density": 1.05,
+      "viscosity": 0.3,
+      "corrosive": 0.35,
+      "shades": "slime",
+      "role_tags": [
+        "medicine",
+        "arcane"
+      ],
+      "doc": "Aberration blood. Mildly corrosive; alchemists want it."
+    },
+    "mon_venom": {
+      "phase": "liquid",
+      "density": 1.0,
+      "viscosity": 0.4,
+      "corrosive": 0.15,
+      "shades": "slime",
+      "role_tags": [
+        "medicine",
+        "military"
+      ],
+      "doc": "Serpent, spider and wyvern venom. Coats blades."
+    },
+    "mon_blightflesh": {
+      "phase": "solid",
+      "density": 1.0,
+      "fuel": 0.3,
+      "hardness": 0.4,
+      "corrosive": 0.2,
+      "sanctity": -0.8,
+      "decay_into": "none",
+      "lifetime": 0,
+      "shades": "blightflesh",
+      "role_tags": [
+        "arcane"
+      ],
+      "doc": "Rots what it touches and is eaten by sanctity: consecration is the cure.",
+      "ignite": 320
+    },
+    "mon_crystal": {
+      "phase": "solid",
+      "density": 2.6,
+      "heat_capacity": 0.8,
+      "conductivity": 0.9,
+      "electric": 0.9,
+      "hardness": 1.4,
+      "brittle": 0.7,
+      "emission": 0.3,
+      "shades": "crystal",
+      "role_tags": [
+        "arcane",
+        "luxury"
+      ],
+      "doc": "Golem crystal: conducts Storm superbly (arcs chain through golems), shatters under heavy blows."
+    },
+    "mon_obsidian": {
+      "phase": "solid",
+      "density": 2.4,
+      "conductivity": 0.5,
+      "hardness": 1.6,
+      "brittle": 0.92,
+      "shades": "obsidian",
+      "role_tags": [
+        "military",
+        "tool"
+      ],
+      "doc": "Hardest body, most brittle: thermal shock or a maul shatters it (shatter_into obsidian shards, which are sharp loot).",
+      "melt": 900
+    },
+    "mon_ember_core": {
+      "phase": "solid",
+      "density": 1.5,
+      "emit_temp": 900,
+      "glow_temp": 500,
+      "emission": 0.8,
+      "hardness": 0.8,
+      "shades": "magmaglow",
+      "role_tags": [
+        "fuel",
+        "arcane"
+      ],
+      "doc": "Heart of fire elementals and drakes: a stone that is always 900 C. A forge fuel and a trap."
+    },
+    "mon_frost_heart": {
+      "phase": "solid",
+      "density": 1.0,
+      "emit_temp": -40,
+      "hardness": 0.9,
+      "brittle": 0.5,
+      "emission": 0.2,
+      "shades": "frostwyrm",
+      "role_tags": [
+        "arcane",
+        "food"
+      ],
+      "doc": "Pulls everything around it below freezing. Icehouses pay well; so does anyone crossing a river.",
+      "freeze": 0
+    },
+    "mon_feather": {
+      "phase": "solid",
+      "density": 0.05,
+      "fuel": 0.6,
+      "hardness": 0.1,
+      "porosity": 0.3,
+      "shades": "featherbrown",
+      "role_tags": [
+        "luxury",
+        "military"
+      ],
+      "doc": "Fletching and finery.",
+      "ignite": 260
+    },
+    "mon_storm_feather": {
+      "phase": "solid",
+      "density": 0.06,
+      "conductivity": 0.95,
+      "electric": 0.6,
+      "power": 12,
+      "emission": 0.15,
+      "hardness": 0.1,
+      "shades": "featherstorm",
+      "role_tags": [
+        "arcane"
+      ],
+      "doc": "Thunderbird plume: a tiny charge source. Arrows fletched with it arc on impact.",
+      "ignite": 400
+    },
+    "mon_ash_crust": {
+      "phase": "solid",
+      "density": 1.3,
+      "hardness": 0.5,
+      "brittle": 0.6,
+      "conductivity": 0.15,
+      "porosity": 0.4,
+      "shatter_into": "ash",
+      "shades": "ashcast",
+      "role_tags": [
+        "build"
+      ],
+      "doc": "Ash-ghoul casing: Tide turns it to mud and the thing inside falls apart."
+    },
+    "mon_fungal": {
+      "phase": "solid",
+      "density": 0.5,
+      "fuel": 0.35,
+      "smoke_rate": 0.8,
+      "porosity": 0.7,
+      "hardness": 0.2,
+      "shades": "myconid",
+      "role_tags": [
+        "food",
+        "medicine"
+      ],
+      "doc": "Myconid and shrieker flesh; burns into choking smoke (spore clouds).",
+      "ignite": 300
+    },
+    "mon_vine": {
+      "phase": "solid",
+      "density": 0.6,
+      "fuel": 0.5,
+      "porosity": 0.6,
+      "hardness": 0.12,
+      "shades": "vine",
+      "role_tags": [
+        "cloth",
+        "build"
+      ],
+      "doc": "Low hardness: blades hack through, which is the whole point of the vine horror.",
+      "ignite": 340
+    },
+    "mon_chalk": {
+      "phase": "solid",
+      "density": 2.0,
+      "hardness": 0.45,
+      "brittle": 0.4,
+      "porosity": 0.5,
+      "shades": "chalkbody",
+      "role_tags": [
+        "build"
+      ],
+      "doc": "The chalk giant's body: soft, soaks rain, crumbles to powder under hammers."
+    },
+    "mon_wax": {
+      "phase": "solid",
+      "density": 0.95,
+      "fuel": 0.8,
+      "hardness": 0.3,
+      "shades": "waxcomb",
+      "role_tags": [
+        "luxury",
+        "fuel"
+      ],
+      "doc": "Giant-wasp comb: melts, then burns. Candles.",
+      "ignite": 250,
+      "melt": 62
+    }
+  },
+  "reconciled": "2026-12-10: renamed ignite_temp/melt_temp/freeze_temp -> ignite/melt/freeze (loader keys); density kg/m3 -> g/cm3; mon_ectoplasm gas density set just under-neutral to air."
+}

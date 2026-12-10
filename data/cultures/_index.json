@@ -1,0 +1,290 @@
+{
+ "format": "realm-culture-index",
+ "schema_version": 1,
+ "doc": "Culture registry in load order (sorted token order is used for CultureId at theme load, SIM_CONTRACT 14.3; this list is for humans and lint). Details: docs/CULTURES.md.",
+ "name_style_map": {
+  "anglo": "hearthfolk",
+  "norse": "fjordfolk",
+  "latin": "imperial",
+  "fey": "hedgefolk",
+  "mixed": "per person: pick_weighted over the four above on GEN_Name n=0",
+  "culture": "each person's own culture grammar"
+ },
+ "cultures": [
+  {
+   "id": "hearthfolk",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "anglo",
+   "language_family": "lowland",
+   "playable_origin": true,
+   "default_weight": 1.0,
+   "top_biomes": [
+    "temperate_meadow",
+    "mixed_forest",
+    "chalk_downs"
+   ],
+   "trait_means": [
+    0,
+    33,
+    2,
+    -11,
+    10,
+    -11,
+    18,
+    6
+   ]
+  },
+  {
+   "id": "fjordfolk",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "norse",
+   "language_family": "northern",
+   "playable_origin": true,
+   "default_weight": 1.0,
+   "top_biomes": [
+    "pine_upland",
+    "taiga",
+    "coastal_cliffs"
+   ],
+   "trait_means": [
+    44,
+    5,
+    18,
+    0,
+    -2,
+    1,
+    26,
+    10
+   ]
+  },
+  {
+   "id": "imperial",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "latin",
+   "language_family": "imperial",
+   "playable_origin": true,
+   "default_weight": 1.2,
+   "top_biomes": [
+    "karst",
+    "temperate_meadow",
+    "river_delta"
+   ],
+   "trait_means": [
+    6,
+    0,
+    4,
+    12,
+    16,
+    27,
+    28,
+    -21
+   ]
+  },
+  {
+   "id": "clanfolk",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "anglo",
+   "language_family": "highland",
+   "playable_origin": true,
+   "default_weight": 0.9,
+   "top_biomes": [
+    "highland_moor",
+    "pine_upland",
+    "alpine"
+   ],
+   "trait_means": [
+    18,
+    20,
+    0,
+    -20,
+    2,
+    -7,
+    40,
+    22
+   ]
+  },
+  {
+   "id": "fenfolk",
+   "kind": "people",
+   "rollout": "v1",
+   "style_family": "anglo",
+   "language_family": "lowland",
+   "playable_origin": true,
+   "default_weight": 0.9,
+   "top_biomes": [
+    "fen",
+    "lakeland",
+    "salt_marsh"
+   ],
+   "trait_means": [
+    -4,
+    10,
+    -3,
+    5,
+    7,
+    -14,
+    18,
+    -21
+   ]
+  },
+  {
+   "id": "steppe_riders",
+   "kind": "people",
+   "rollout": "M8",
+   "style_family": "mixed",
+   "language_family": "steppe",
+   "playable_origin": true,
+   "default_weight": 0.8,
+   "top_biomes": [
+    "steppe",
+    "savanna",
+    "tundra"
+   ],
+   "trait_means": [
+    42,
+    15,
+    0,
+    -14,
+    0,
+    18,
+    -6,
+    8
+   ]
+  },
+  {
+   "id": "wellfolk",
+   "kind": "people",
+   "rollout": "M8",
+   "style_family": "mixed",
+   "language_family": "desert",
+   "playable_origin": true,
+   "default_weight": 0.8,
+   "top_biomes": [
+    "oasis",
+    "desert_dunes",
+    "redrock_canyon"
+   ],
+   "trait_means": [
+    5,
+    24,
+    12,
+    -2,
+    16,
+    12,
+    14,
+    -6
+   ]
+  },
+  {
+   "id": "canopy_kin",
+   "kind": "people",
+   "rollout": "catalogue",
+   "style_family": "mixed",
+   "language_family": "canopy",
+   "playable_origin": true,
+   "default_weight": 0.8,
+   "top_biomes": [
+    "jungle",
+    "mangrove",
+    "archipelago"
+   ],
+   "trait_means": [
+    0,
+    38,
+    0,
+    -12,
+    18,
+    -21,
+    29,
+    5
+   ]
+  },
+  {
+   "id": "hedgefolk",
+   "kind": "people",
+   "rollout": "M8",
+   "style_family": "fey",
+   "language_family": "lowland",
+   "playable_origin": true,
+   "default_weight": 0.8,
+   "top_biomes": [
+    "witchwood",
+    "blossom_vale",
+    "deepwood"
+   ],
+   "trait_means": [
+    -12,
+    24,
+    -32,
+    -8,
+    4,
+    -7,
+    8,
+    8
+   ]
+  },
+  {
+   "id": "forgefolk",
+   "kind": "people",
+   "rollout": "M8",
+   "style_family": "norse",
+   "language_family": "mountain",
+   "playable_origin": true,
+   "default_weight": 0.8,
+   "top_biomes": [
+    "ashlands",
+    "obsidian_fields",
+    "crystal_barrens"
+   ],
+   "trait_means": [
+    10,
+    -4,
+    27,
+    8,
+    10,
+    -12,
+    20,
+    -28
+   ]
+  },
+  {
+   "id": "goblin_warren",
+   "kind": "monster_tribe",
+   "rollout": "M5",
+   "style_family": "mixed",
+   "language_family": "goblin",
+   "playable_origin": false,
+   "default_weight": 1.0,
+   "top_biomes": [
+    "underdeep",
+    "badlands",
+    "witchwood"
+   ],
+   "trait_means": [
+    0,
+    -11,
+    -34,
+    16,
+    -2,
+    29,
+    8,
+    24
+   ]
+  }
+ ],
+ "support_files": {
+  "_shared.json": "values->traits, architecture vocabulary, policy tag REGISTRY (all areas), holiday activities, epithet triggers",
+  "_religion.json": "pantheon generator",
+  "_myth.json": "world myth generator",
+  "_eras.json": "era detection and naming",
+  "_observances.json": "per-settlement weekly/fortnightly minor observances; start-date bias",
+  "_settlement_identity.json": "per-settlement identity derived from the Chronicle"
+ },
+ "related": {
+  "data/monsters/tribes.json": "goblin_warren tribe uses this registry's goblin_warren culture; centaur_herd rides on steppe_riders until a centaur culture exists"
+ }
+}

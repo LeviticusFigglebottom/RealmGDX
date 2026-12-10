@@ -1,0 +1,288 @@
+{
+  "schema": "realm-combat/1",
+  "id": "hit_zones",
+  "version": 1,
+  "doc": "Body zones are a simple multiplier plus one readable side-effect each (GAME_PLAN 4.6). The zone is picked by the actual contact point on the rig hurtboxes (RIG.md). Bestiary body plans map their parts onto these four zones.",
+  "zones": [
+    {
+      "id": "head",
+      "mult": 1.5,
+      "effects": [
+        {
+          "id": "daze",
+          "when": "crush, or any heavy",
+          "time": 1.2,
+          "visible": "player: ring + blur; NPC: staggers, guard drops, little stars at whimsy >= 1"
+        },
+        {
+          "id": "hat_fly",
+          "when": "any hit >= 8",
+          "chance": {
+            "hat": 0.6,
+            "hood": 0.3,
+            "cap": 0.25,
+            "open_helm": 0.1,
+            "great_helm": 0.0
+          },
+          "visible": "headgear tumbles off as a physics prop and can be picked up (all gore levels)"
+        }
+      ]
+    },
+    {
+      "id": "torso",
+      "mult": 1.0,
+      "effects": [
+        {
+          "id": "winded",
+          "when": "crush heavy",
+          "stamina": -25,
+          "visible": "doubles over 0.4 s"
+        },
+        {
+          "id": "back",
+          "when": "hit from the rear 90 degrees",
+          "mult": 1.25,
+          "doc": "short family backstab replaces this with x3 on unaware targets"
+        }
+      ]
+    },
+    {
+      "id": "arms",
+      "mult": 0.7,
+      "effects": [
+        {
+          "id": "disarm",
+          "when": "weapon arm takes >= 15 after armour",
+          "chance": 0.12,
+          "visible": "weapon spins away and lands (pick it up, or kick it away)"
+        },
+        {
+          "id": "shield_numb",
+          "when": "shield arm takes >= 12 after armour",
+          "effect": "block_eff -0.1 for 5 s"
+        }
+      ]
+    },
+    {
+      "id": "legs",
+      "mult": 0.75,
+      "effects": [
+        {
+          "id": "limp",
+          "when": ">= 12 after armour",
+          "time": 4.0,
+          "effect": "move x0.8",
+          "visible": "hobbling gait"
+        },
+        {
+          "id": "sweep",
+          "when": "crush heavy or hook_trip",
+          "effect": "knockdown if poise < 50%"
+        }
+      ]
+    }
+  ],
+  "random_choices": {
+    "stream": "combat.local",
+    "knobs": [
+      "combat.difficulty"
+    ]
+  },
+  "wounds": {
+    "doc": "Lasting injuries: Person.wounds (u16 bitmask, SIM_CONTRACT 6.2). Inflicted through the sim on defeat (combat.defeat stream, see defeat.json) or by the Bubble on a downing blow with overkill >= 25 (journaled as a Wound deed with the bit in payload). Every wound changes the look (NpcLook rev bump) and most change one verb, so a scarred veteran reads as one. Names: data/themes/fantasy/combat/wounds.json.",
+    "bits": [
+      {
+        "bit": 0,
+        "id": "wound.face_scar",
+        "from": [
+          "cut"
+        ],
+        "heal": "never",
+        "effect": "Presence -3 with Kind NPCs, +5 intimidate",
+        "look": "scar line across the face (2-voxel shade stripe)"
+      },
+      {
+        "bit": 1,
+        "id": "wound.lost_eye",
+        "from": [
+          "cut",
+          "pierce"
+        ],
+        "heal": "never",
+        "effect": "first person: 12% dark vignette on one side; ranged sway x1.2",
+        "look": "eyepatch or milky eye"
+      },
+      {
+        "bit": 2,
+        "id": "wound.broken_nose",
+        "from": [
+          "crush"
+        ],
+        "heal": "never",
+        "effect": "none (charm)",
+        "look": "nose 1 voxel crooked"
+      },
+      {
+        "bit": 3,
+        "id": "wound.torn_ear",
+        "from": [
+          "cut"
+        ],
+        "heal": "never",
+        "effect": "hearing-based alerts at -15% range",
+        "look": "notched ear"
+      },
+      {
+        "bit": 4,
+        "id": "wound.lost_fingers",
+        "from": [
+          "cut"
+        ],
+        "heal": "never",
+        "effect": "heavy chains -1 step; two-handed weapons speed x0.95",
+        "look": "hand missing a finger voxel"
+      },
+      {
+        "bit": 5,
+        "id": "wound.broken_arm",
+        "from": [
+          "crush"
+        ],
+        "heal": "healer: 10 days / time: 30 days",
+        "effect": "that arm cannot hold a shield or two-hander",
+        "look": "sling"
+      },
+      {
+        "bit": 6,
+        "id": "wound.lame_leg",
+        "from": [
+          "crush",
+          "cut"
+        ],
+        "heal": "healer: 20 days / time: never",
+        "effect": "move x0.9, no sprint-jump",
+        "look": "limp gait; maybe a crutch item"
+      },
+      {
+        "bit": 7,
+        "id": "wound.broken_ribs",
+        "from": [
+          "crush"
+        ],
+        "heal": "healer: 8 days / time: 20 days",
+        "effect": "stamina regen x0.75",
+        "look": "hunched idle"
+      },
+      {
+        "bit": 8,
+        "id": "wound.concussion",
+        "from": [
+          "crush"
+        ],
+        "heal": "time: 3 days",
+        "effect": "parry window x0.8, occasional screen wobble",
+        "look": "dazed idle, bandaged head"
+      },
+      {
+        "bit": 9,
+        "id": "wound.burn_scars",
+        "from": [
+          "heat"
+        ],
+        "heal": "never",
+        "effect": "heat damage x0.9 (calloused)",
+        "look": "mottled skin shade on one arm/face"
+      },
+      {
+        "bit": 10,
+        "id": "wound.frostbite",
+        "from": [
+          "cold"
+        ],
+        "heal": "never",
+        "effect": "sprint stamina x1.2",
+        "look": "darkened fingertips/toes; mittens preferred"
+      },
+      {
+        "bit": 11,
+        "id": "wound.chest_scar",
+        "from": [
+          "cut",
+          "pierce"
+        ],
+        "heal": "never",
+        "effect": "+5 intimidate when shirtless (brawls)",
+        "look": "scar visible in bath/brawl looks"
+      },
+      {
+        "bit": 12,
+        "id": "wound.lost_teeth",
+        "from": [
+          "crush"
+        ],
+        "heal": "never",
+        "effect": "dialogue grammar adds a whistle tag (whimsy)",
+        "look": "gap in the grin"
+      },
+      {
+        "bit": 13,
+        "id": "wound.shaky_hands",
+        "from": [
+          "charge",
+          "crush"
+        ],
+        "heal": "healer: 15 days",
+        "effect": "ranged sway x1.3, lockpicking -10%",
+        "look": "trembling idle"
+      },
+      {
+        "bit": 14,
+        "id": "wound.brand",
+        "from": [
+          "justice"
+        ],
+        "heal": "never",
+        "effect": "guards and merchants of that realm recognise you (infamy +)",
+        "look": "brand mark on hand or cheek; set by POL_Justice, not combat"
+      },
+      {
+        "bit": 15,
+        "id": "wound.lost_hand",
+        "from": [
+          "cut"
+        ],
+        "heal": "never",
+        "effect": "no two-handed weapons or shields on that side; a hook prosthetic becomes a short weapon (cut 8)",
+        "look": "hook or stump; only when combat.wounds = harsh"
+      }
+    ],
+    "severity": {
+      "minor": [
+        0,
+        2,
+        3,
+        12
+      ],
+      "moderate": [
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13
+      ],
+      "major": [
+        1,
+        4,
+        6
+      ],
+      "harsh_only": [
+        15
+      ],
+      "not_combat": [
+        14
+      ]
+    }
+  }
+}

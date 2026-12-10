@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="MatterSim" inherits="RefCounted" api_type="core" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../class.xsd">
+	<brief_description>
+	</brief_description>
+	<description>
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="add_heat">
+			<return type="void" />
+			<param index="0" name="centre" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="degrees" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="build_field_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="chunk" type="int" />
+			<param index="1" name="field" type="int" />
+			<param index="2" name="scale" type="float" />
+			<param index="3" name="offset" type="Vector3" />
+			<description>
+			</description>
+		</method>
+		<method name="build_gas_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="chunk" type="int" />
+			<param index="1" name="scale" type="float" />
+			<param index="2" name="offset" type="Vector3" />
+			<description>
+			</description>
+		</method>
+		<method name="build_liquid_mesh" qualifiers="const">
+			<return type="ArrayMesh" />
+			<param index="0" name="chunk" type="int" />
+			<param index="1" name="scale" type="float" />
+			<param index="2" name="offset" type="Vector3" />
+			<description>
+			</description>
+		</method>
+		<method name="create">
+			<return type="void" />
+			<param index="0" name="size" type="Vector3i" />
+			<param index="1" name="voxel_size" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="define_material">
+			<return type="int" />
+			<param index="0" name="definition" type="Dictionary" />
+			<description>
+			</description>
+		</method>
+		<method name="discharge">
+			<return type="void" />
+			<param index="0" name="centre" type="Vector3" />
+			<param index="1" name="power" type="float" />
+			<param index="2" name="seconds" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="finish_step" qualifiers="const">
+			<return type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="get_ambient" qualifiers="const">
+			<return type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="get_arcs" qualifiers="const">
+			<return type="PackedVector3Array" />
+			<description>
+			</description>
+		</method>
+		<method name="get_busy_bricks" qualifiers="const">
+			<return type="Array" />
+			<description>
+			</description>
+		</method>
+		<method name="get_cell" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell" type="Vector3i" />
+			<description>
+			</description>
+		</method>
+		<method name="get_charge" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="cell" type="Vector3i" />
+			<description>
+			</description>
+		</method>
+		<method name="get_chunk_grid" qualifiers="const">
+			<return type="Vector2i" />
+			<description>
+			</description>
+		</method>
+		<method name="get_lights" qualifiers="const">
+			<return type="Array" />
+			<param index="0" name="max" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="get_material" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="id" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="get_material_count" qualifiers="const">
+			<return type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="get_material_id" qualifiers="const">
+			<return type="int" />
+			<param index="0" name="name" type="String" />
+			<description>
+			</description>
+		</method>
+		<method name="get_material_name" qualifiers="const">
+			<return type="String" />
+			<param index="0" name="id" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="get_size" qualifiers="const">
+			<return type="Vector3i" />
+			<description>
+			</description>
+		</method>
+		<method name="get_stats" qualifiers="const">
+			<return type="Dictionary" />
+			<description>
+			</description>
+		</method>
+		<method name="get_temperature" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="cell" type="Vector3i" />
+			<description>
+			</description>
+		</method>
+		<method name="import_volume">
+			<return type="void" />
+			<param index="0" name="volume" type="VoxelVolume" />
+			<param index="1" name="palette_to_material" type="PackedInt32Array" />
+			<description>
+			</description>
+		</method>
+		<method name="link_materials">
+			<return type="void" />
+			<description>
+			</description>
+		</method>
+		<method name="paint">
+			<return type="void" />
+			<param index="0" name="centre" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<param index="2" name="material" type="int" />
+			<param index="3" name="replace_solids" type="bool" default="false" />
+			<param index="4" name="fixed" type="bool" default="false" />
+			<description>
+			</description>
+		</method>
+		<method name="paint_box">
+			<return type="void" />
+			<param index="0" name="from" type="Vector3i" />
+			<param index="1" name="to" type="Vector3i" />
+			<param index="2" name="material" type="int" />
+			<param index="3" name="fixed" type="bool" default="true" />
+			<description>
+			</description>
+		</method>
+		<method name="probe" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="cell" type="Vector3i" />
+			<description>
+			</description>
+		</method>
+		<method name="sample" qualifiers="const">
+			<return type="Dictionary" />
+			<param index="0" name="centre" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="set_ambient">
+			<return type="void" />
+			<param index="0" name="celsius" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="set_cell">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector3i" />
+			<param index="1" name="material" type="int" />
+			<param index="2" name="fixed" type="bool" default="true" />
+			<description>
+			</description>
+		</method>
+		<method name="set_focus">
+			<return type="void" />
+			<param index="0" name="centre" type="Vector3" />
+			<param index="1" name="radius" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="set_hot_shades">
+			<return type="void" />
+			<param index="0" name="palette_ids" type="PackedInt32Array" />
+			<description>
+			</description>
+		</method>
+		<method name="set_step_rate">
+			<return type="void" />
+			<param index="0" name="hz" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="set_target">
+			<return type="void" />
+			<param index="0" name="volume" type="VoxelVolume" />
+			<param index="1" name="chunk" type="int" />
+			<description>
+			</description>
+		</method>
+		<method name="set_temperature">
+			<return type="void" />
+			<param index="0" name="cell" type="Vector3i" />
+			<param index="1" name="celsius" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="start_step">
+			<return type="void" />
+			<param index="0" name="delta" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="step">
+			<return type="int" />
+			<param index="0" name="delta" type="float" />
+			<description>
+			</description>
+		</method>
+		<method name="step_once">
+			<return type="void" />
+			<description>
+			</description>
+		</method>
+		<method name="take_dirty_chunks">
+			<return type="PackedInt32Array" />
+			<description>
+			</description>
+		</method>
+		<method name="take_fluid_chunks">
+			<return type="PackedInt32Array" />
+			<description>
+			</description>
+		</method>
+	</methods>
+	<constants>
+		<constant name="PHASE_SOLID" value="0" enum="Phase">
+		</constant>
+		<constant name="PHASE_POWDER" value="1" enum="Phase">
+		</constant>
+		<constant name="PHASE_LIQUID" value="2" enum="Phase">
+		</constant>
+		<constant name="PHASE_GAS" value="3" enum="Phase">
+		</constant>
+		<constant name="FIELD_TEMPERATURE" value="0" enum="Field">
+		</constant>
+		<constant name="FIELD_CHARGE" value="1" enum="Field">
+		</constant>
+		<constant name="FIELD_SOAK" value="2" enum="Field">
+		</constant>
+		<constant name="FIELD_INTEGRITY" value="3" enum="Field">
+		</constant>
+		<constant name="FIELD_ACTIVITY" value="4" enum="Field">
+		</constant>
+	</constants>
+</class>

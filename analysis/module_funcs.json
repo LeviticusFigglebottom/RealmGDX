@@ -1,0 +1,1408 @@
+[
+ {
+  "start": "0x14180ee81",
+  "end": "0x14180eefc",
+  "size": 123,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\ul_runtime.cpp"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14180f6c0",
+  "end": "0x14180f944",
+  "size": 644,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\ul_runtime.cpp"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14180fa5c",
+  "end": "0x14180fb55",
+  "size": 249,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\ul_runtime.cpp"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418130b1",
+  "end": "0x141813103",
+  "size": 82,
+  "refs": [
+   "HashMap<class String,struct WebView::Anchor,struct HashMapHasherDefault,struct HashMapComparatorDefault<class String,void>,class DefaultTypedAllocator<struct HashMapElement<class String,struct WebView::Anchor> > >::_insert"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181326e",
+  "end": "0x14181370d",
+  "size": 1183,
+  "refs": [
+   "CowData<struct WebView::Region>::_alloc_exact",
+   "CowData<struct WebView::Region>::_realloc_exact"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141813720",
+  "end": "0x141813c73",
+  "size": 1363,
+  "refs": [
+   "CowData<struct WebView::Region>::get"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141814180",
+  "end": "0x14181420f",
+  "size": 143,
+  "refs": [
+   "CowData<struct WebView::Message>::_alloc_exact"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141814210",
+  "end": "0x1418142a0",
+  "size": 144,
+  "refs": [
+   "CowData<struct WebView::Region>::_alloc_exact"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141817acb",
+  "end": "0x141817d9d",
+  "size": 722,
+  "refs": [
+   "CowData<struct WebView::Message>::_alloc_exact",
+   "CowData<struct WebView::Message>::_realloc_exact"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141817e10",
+  "end": "0x141817f4f",
+  "size": 319,
+  "refs": [
+   "CowData<struct WebView::Region>::_alloc_exact",
+   "CowData<struct WebView::Region>::_realloc_exact"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418187c0",
+  "end": "0x141818a57",
+  "size": 663,
+  "refs": [
+   "CowData<struct WebView::Region>::ptrw"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418191a0",
+  "end": "0x1418191e0",
+  "size": 64,
+  "refs": [
+   "CowData<struct WebView::Message>::_unref"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418191e0",
+  "end": "0x14181926b",
+  "size": 139,
+  "refs": [
+   "CowData<struct WebView::Region>::_unref"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181c2f7",
+  "end": "0x14181c439",
+  "size": 322,
+  "refs": [
+   "CowData<struct WebView::Region>::ptrw"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181c59b",
+  "end": "0x14181c89e",
+  "size": 771,
+  "refs": [
+   "CowData<struct WebView::Region>::ptrw"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181c9b0",
+  "end": "0x14181ca85",
+  "size": 213,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::ensure_view"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181cc7b",
+  "end": "0x14181cddd",
+  "size": 354,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::eval_js"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181ce64",
+  "end": "0x14181d26b",
+  "size": 1031,
+  "refs": [
+   "CowData<struct WebView::Message>::_alloc_exact",
+   "CowData<struct WebView::Message>::_realloc_exact",
+   "CowData<struct WebView::Message>::ptrw"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181eb30",
+  "end": "0x14181ec0c",
+  "size": 220,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::load_html"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181efa0",
+  "end": "0x14181f555",
+  "size": 1461,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14181f9d0",
+  "end": "0x14181fb34",
+  "size": 356,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::play_fx"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141821870",
+  "end": "0x1418218fc",
+  "size": 140,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::publish_texture"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418225b0",
+  "end": "0x14182263e",
+  "size": 142,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_ui\\web_view.cpp",
+   "WebView::set_anchor"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14182c920",
+  "end": "0x14182e38d",
+  "size": 6765,
+  "refs": [
+   "MatterSim::Field",
+   "MatterSim::Phase"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418315d4",
+  "end": "0x1418317b9",
+  "size": 485,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::_resolve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14183216a",
+  "end": "0x1418324ad",
+  "size": 835,
+  "refs": [
+   "LocalVector<struct `private: void __cdecl MatterSim::_solve_charge(float)'::`2'::Seed,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418324ad",
+  "end": "0x141833c4f",
+  "size": 6050,
+  "refs": [
+   "LocalVector<struct MatterSim::Discharge,unsigned int,0,0>::operator []",
+   "LocalVector<struct MatterSim::Discharge,unsigned int,0,0>::remove_at_unordered",
+   "LocalVector<struct `private: void __cdecl MatterSim::_solve_charge(float)'::`2'::Seed,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141834432",
+  "end": "0x1418344a7",
+  "size": 117,
+  "refs": [
+   "LocalVector<struct MatterSim::BrickLight,unsigned int,0,0>::operator []"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141838ea0",
+  "end": "0x141838efb",
+  "size": 91,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::_tick"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418393b7",
+  "end": "0x141839403",
+  "size": 76,
+  "refs": [
+   "MatterSim bricks"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14183ba3c",
+  "end": "0x14183ba9c",
+  "size": 96,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::build_field_mesh"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14183c967",
+  "end": "0x14183c9e3",
+  "size": 124,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::build_gas_mesh"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14183d535",
+  "end": "0x14183d59d",
+  "size": 104,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::build_liquid_mesh"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141841ef8",
+  "end": "0x1418425ea",
+  "size": 1778,
+  "refs": [
+   "LocalVector<struct MatterSim::BrickLight,unsigned int,0,0>::operator []",
+   "LocalVector<struct MatterSim::BrickLight,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418425ea",
+  "end": "0x141842627",
+  "size": 61,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::create"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141842630",
+  "end": "0x1418426dd",
+  "size": 173,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::define_material"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184498e",
+  "end": "0x141844b9c",
+  "size": 526,
+  "refs": [
+   "LocalVector<struct MatterSim::BrickLight,unsigned int,0,0>::operator []",
+   "LocalVector<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141844b9c",
+  "end": "0x141845087",
+  "size": 1259,
+  "refs": [
+   "LocalVector<struct MatterSim::BrickLight,unsigned int,0,0>::operator []",
+   "SortArray<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item,struct Comparator<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item>,1>::unguarded_linear_insert"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141845164",
+  "end": "0x1418451d0",
+  "size": 108,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::get_material"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141845210",
+  "end": "0x1418452fa",
+  "size": 234,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::get_material_name"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141845f6e",
+  "end": "0x141845fac",
+  "size": 62,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::import_volume"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141845fda",
+  "end": "0x1418461bf",
+  "size": 485,
+  "refs": [
+   "SortArray<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item,struct Comparator<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item>,1>::partitioner"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141846e28",
+  "end": "0x141846e9e",
+  "size": 118,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::paint"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418470e5",
+  "end": "0x14184714b",
+  "size": 102,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::paint_box"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184c1c0",
+  "end": "0x14184c28c",
+  "size": 204,
+  "refs": [
+   "LocalVector<struct MatterSim::Discharge,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184ce00",
+  "end": "0x14184cfe6",
+  "size": 486,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::set_cell"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184d3e1",
+  "end": "0x14184d41e",
+  "size": 61,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::set_target"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184d54c",
+  "end": "0x14184d589",
+  "size": 61,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::set_temperature"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184d590",
+  "end": "0x14184d653",
+  "size": 195,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\matter_sim.cpp",
+   "MatterSim::start_step"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14184dc70",
+  "end": "0x14184dd31",
+  "size": 193,
+  "refs": [
+   "SortArray<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item,struct Comparator<struct `public: class Array __cdecl MatterSim::get_lights(int)const '::`2'::Item>,1>::unguarded_linear_insert"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418574a0",
+  "end": "0x141857549",
+  "size": 169,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_conditions.cpp",
+   "VoxelConditions::set_water_levels"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418578c0",
+  "end": "0x141857910",
+  "size": 80,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_conditions.cpp",
+   "VoxelConditions::setup"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141859fa0",
+  "end": "0x14185a0e0",
+  "size": 320,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_liquid.cpp",
+   "VoxelLiquid::build_mesh"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14185e870",
+  "end": "0x14185e9ab",
+  "size": 315,
+  "refs": [
+   "LocalVector<struct VoxelVolume::SurfaceBuffer,unsigned int,0,0>::reserve"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418673d0",
+  "end": "0x14186755b",
+  "size": 395,
+  "refs": [
+   "LocalVector<struct VoxelVolume::SurfaceBuffer,unsigned int,0,0>::operator []"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186ad40",
+  "end": "0x14186adac",
+  "size": 108,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::bake_sky"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186b439",
+  "end": "0x14186b485",
+  "size": 76,
+  "refs": [
+   "VoxelVolume sky"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186b490",
+  "end": "0x14186b56c",
+  "size": 220,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::build_chunks"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186b56c",
+  "end": "0x14186beba",
+  "size": 2382,
+  "refs": [
+   "LocalVector<struct VoxelVolume::SurfaceBuffer,unsigned int,0,0>::operator []"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186bf0b",
+  "end": "0x14186bf57",
+  "size": 76,
+  "refs": [
+   "VoxelVolume chunks"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186bf60",
+  "end": "0x14186c030",
+  "size": 208,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::build_collision"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186c607",
+  "end": "0x14186c6b5",
+  "size": 174,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::build_height_image"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186c6c0",
+  "end": "0x14186ca25",
+  "size": 869,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::build_mesh"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14186f785",
+  "end": "0x14186f7c4",
+  "size": 63,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::create"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418706d1",
+  "end": "0x141870711",
+  "size": 64,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::fill_blob"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x14187106b",
+  "end": "0x1418710a8",
+  "size": 61,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::fill_cone"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141871755",
+  "end": "0x141871795",
+  "size": 64,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::fill_taper"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141874840",
+  "end": "0x1418748b3",
+  "size": 115,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::set_data"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1418748c0",
+  "end": "0x141874951",
+  "size": 145,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::set_palette_entry"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x141874960",
+  "end": "0x1418749de",
+  "size": 126,
+  "refs": [
+   "C:\\Claude Projects\\Claude Render-Engine\\modules\\claude_voxel\\voxel_volume.cpp",
+   "VoxelVolume::set_palette_surface"
+  ],
+  "kind": "anchor"
+ },
+ {
+  "start": "0x1400208e0",
+  "end": "0x140020b0e",
+  "size": 558,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14002b480",
+  "end": "0x14002b58c",
+  "size": 268,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14005a480",
+  "end": "0x14005a50b",
+  "size": 139,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x1400cb770",
+  "end": "0x1400cb79b",
+  "size": 43,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1400db8b0",
+  "end": "0x1400db940",
+  "size": 144,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1401177d0",
+  "end": "0x140117853",
+  "size": 131,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14013b000",
+  "end": "0x14013b08b",
+  "size": 139,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x140141bf0",
+  "end": "0x140141cb8",
+  "size": 200,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x14018ba20",
+  "end": "0x14018ba76",
+  "size": 86,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x140518db0",
+  "end": "0x140518de4",
+  "size": 52,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14055c1c0",
+  "end": "0x14055c28c",
+  "size": 204,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14180f950",
+  "end": "0x14180f9c0",
+  "size": 112,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1418105b0",
+  "end": "0x14181066b",
+  "size": 187,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1418125f0",
+  "end": "0x1418128a5",
+  "size": 693,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141812fb0",
+  "end": "0x141813025",
+  "size": 117,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141817a90",
+  "end": "0x141817acb",
+  "size": 59,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141818e30",
+  "end": "0x141818e7b",
+  "size": 75,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141818ef0",
+  "end": "0x141818f70",
+  "size": 128,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141819100",
+  "end": "0x141819136",
+  "size": 54,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14181c090",
+  "end": "0x14181c276",
+  "size": 486,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x14181c8b0",
+  "end": "0x14181c8e7",
+  "size": 55,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14181ce20",
+  "end": "0x14181ce64",
+  "size": 68,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141821900",
+  "end": "0x14182195d",
+  "size": 93,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141821fc0",
+  "end": "0x14182209e",
+  "size": 222,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1418229a0",
+  "end": "0x141822a13",
+  "size": 115,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x141823410",
+  "end": "0x141823447",
+  "size": 55,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1418267d0",
+  "end": "0x141826818",
+  "size": 72,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827260",
+  "end": "0x141827357",
+  "size": 247,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827360",
+  "end": "0x141827453",
+  "size": 243,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827460",
+  "end": "0x141827553",
+  "size": 243,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827560",
+  "end": "0x141827653",
+  "size": 243,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827660",
+  "end": "0x14182774d",
+  "size": 237,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827750",
+  "end": "0x141827857",
+  "size": 263,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827860",
+  "end": "0x141827967",
+  "size": 263,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141827970",
+  "end": "0x141827a71",
+  "size": 257,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14182ba40",
+  "end": "0x14182baf5",
+  "size": 181,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x14182e460",
+  "end": "0x14182e55a",
+  "size": 250,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1418317e0",
+  "end": "0x14183180f",
+  "size": 47,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141839410",
+  "end": "0x1418395ee",
+  "size": 478,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141839a40",
+  "end": "0x141839a77",
+  "size": 55,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x141845fb0",
+  "end": "0x141845fda",
+  "size": 42,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x141847150",
+  "end": "0x141847318",
+  "size": 456,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141863f70",
+  "end": "0x141864025",
+  "size": 181,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x141864610",
+  "end": "0x1418656fd",
+  "size": 4333,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x1418675e0",
+  "end": "0x1418684d0",
+  "size": 3824,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x1418684d0",
+  "end": "0x141868565",
+  "size": 149,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x142db88b0",
+  "end": "0x142db8abf",
+  "size": 527,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x142fddd80",
+  "end": "0x142fdddf9",
+  "size": 121,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x143060c30",
+  "end": "0x143060de2",
+  "size": 434,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x143155460",
+  "end": "0x1431555f2",
+  "size": 402,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x14316cdc0",
+  "end": "0x14316d07c",
+  "size": 700,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144d5d230",
+  "end": "0x144d5d2ce",
+  "size": 158,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144d5d3f0",
+  "end": "0x144d5d480",
+  "size": 144,
+  "refs": [],
+  "kind": "callee",
+  "callers": 5
+ },
+ {
+  "start": "0x144d60300",
+  "end": "0x144d60415",
+  "size": 277,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144d62fe0",
+  "end": "0x144d630ec",
+  "size": 268,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144d63130",
+  "end": "0x144d63165",
+  "size": 53,
+  "refs": [],
+  "kind": "callee",
+  "callers": 5
+ },
+ {
+  "start": "0x144d632f0",
+  "end": "0x144d63349",
+  "size": 89,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144d66de0",
+  "end": "0x144d66f30",
+  "size": 336,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x144d6c320",
+  "end": "0x144d6c406",
+  "size": 230,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144d86a00",
+  "end": "0x144d86aa3",
+  "size": 163,
+  "refs": [],
+  "kind": "callee",
+  "callers": 4
+ },
+ {
+  "start": "0x144d86e70",
+  "end": "0x144d86ed3",
+  "size": 99,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144d88270",
+  "end": "0x144d882ce",
+  "size": 94,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144d88c40",
+  "end": "0x144d88ccc",
+  "size": 140,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x144db3bd0",
+  "end": "0x144db3c81",
+  "size": 177,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144db4950",
+  "end": "0x144db49a4",
+  "size": 84,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144db4a10",
+  "end": "0x144db4a6d",
+  "size": 93,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144db6ec0",
+  "end": "0x144db6ef7",
+  "size": 55,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144db7460",
+  "end": "0x144db74c8",
+  "size": 104,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144db7760",
+  "end": "0x144db7968",
+  "size": 520,
+  "refs": [],
+  "kind": "callee",
+  "callers": 6
+ },
+ {
+  "start": "0x144dc1990",
+  "end": "0x144dc1aee",
+  "size": 350,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144dc2e90",
+  "end": "0x144dc2fae",
+  "size": 286,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144dc2fb0",
+  "end": "0x144dc300d",
+  "size": 93,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x144dde580",
+  "end": "0x144dde5fd",
+  "size": 125,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144de8880",
+  "end": "0x144de88c8",
+  "size": 72,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144de8da0",
+  "end": "0x144de8e4e",
+  "size": 174,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x144e63150",
+  "end": "0x144e631c4",
+  "size": 116,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144e664a0",
+  "end": "0x144e66505",
+  "size": 101,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144e66750",
+  "end": "0x144e667fa",
+  "size": 170,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x144e6c7a0",
+  "end": "0x144e6c80f",
+  "size": 111,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ },
+ {
+  "start": "0x144e6f8b0",
+  "end": "0x144e6f8d9",
+  "size": 41,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1450655f0",
+  "end": "0x145065b0d",
+  "size": 1309,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14506e060",
+  "end": "0x14506e2ea",
+  "size": 650,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14508cdd0",
+  "end": "0x14508ce61",
+  "size": 145,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1450ec0d0",
+  "end": "0x1450ec197",
+  "size": 199,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14511cf30",
+  "end": "0x14511cff4",
+  "size": 196,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1453ec8c0",
+  "end": "0x1453ec904",
+  "size": 68,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x14588fb00",
+  "end": "0x14588fb69",
+  "size": 105,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x14588fb6c",
+  "end": "0x14588fbe7",
+  "size": 123,
+  "refs": [],
+  "kind": "callee",
+  "callers": 3
+ },
+ {
+  "start": "0x1458b9110",
+  "end": "0x1458b91ab",
+  "size": 155,
+  "refs": [],
+  "kind": "callee",
+  "callers": 1
+ },
+ {
+  "start": "0x1458e0bf0",
+  "end": "0x1458e125d",
+  "size": 1645,
+  "refs": [],
+  "kind": "callee",
+  "callers": 5
+ },
+ {
+  "start": "0x1458e1290",
+  "end": "0x1458e1618",
+  "size": 904,
+  "refs": [],
+  "kind": "callee",
+  "callers": 2
+ }
+]

@@ -1,0 +1,533 @@
+// APPLY phase (SIM_CONTRACT §8.1 step 3): serial, in sorted command order. Each op validates its
+// preconditions against the CURRENT state (an earlier command may have changed it) and silently
+// drops the command if they fail. Only here (and the Inbox) are Events created (§9.1).
+#include <algorithm>
+#include "pipeline.h"
+
+namespace chr {
+namespace {
+constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
+bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
+bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
+void touch(World& w, EntityId sid) { w.touched.push_back(sid); }
+void close_plot(World& w, EntityId sid) {
+    Situation& s = w.situation(sid);
+    s.state = SS_CLOSED;
+    w.each_person([&](Person& p) { if (p.plot == sid) p.plot = 0; });
+    if (faction_alive(w, s.subjects[0]) && w.faction(s.subjects[0]).plot == sid) w.faction(s.subjects[0]).plot = 0;
+}
+EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 kind) {
+    Situation s;
+    s.id = make_id(T_SITUATION, w.situations.size() + 1);
+    s.created = w.tick; s.kind = SK_PLOT; s.wanting[0] = leader; s.subjects[0] = fid;
+    s.place = w.person(leader).residence; s.causes[0] = cause; s.causes[1] = w.faction(fid).last_succession;
+    s.event = w.emit(kind, s.place, {{leader, AR_AGENT}, {fid, AR_TARGET}}, cause, s.causes[1], FX_ONE,
+                     kind == EK_SUCCESSION_CRISIS ? F(7, 10) : F(3, 10), 0, 0, kind == EK_PLOT_FORMED ? EF_SECRET : 0);
+    w.situations.push_back(s);
+    w.person(leader).plot = s.id;
+    w.faction(fid).plot = s.id;
+    return s.id;
+}
+// The realm's commander: a Bold adult ruler leads in person, else the boldest office holder.
+EntityId commander(const World& w, EntityId fid) {
+    const Faction& f = w.faction(fid);
+    if (f.leader) {
+        const Person& r = w.person(f.leader);
+        i64 age = w.age_years(r.birth_tick);
+        if (r.traits[T_BOLD] > 0 && age >= 18 && age <= 65) return r.id;
+    }
+    EntityId best = 0; i32 bb = -1000;
+    w.each_person([&](const Person& p) {
+        if ((p.flags & PF_ALIVE) && p.liege == fid && p.office && p.id != f.leader && p.traits[T_BOLD] > bb) { best = p.id; bb = p.traits[T_BOLD]; }
+    });
+    return best ? best : f.leader;
+}
+fx command_mult(const World& w, const Party& p) {
+    if (!p.leader || !w.person_exists(p.leader) || !(w.person(p.leader).flags & PF_ALIVE)) return FX_ONE;
+    const Person& l = w.person(p.leader);
+    fx m = fx_add(FX_ONE, fx_add(fx_mul(F(25, 100), FXR(l.traits[T_BOLD], 100)), FXR((i32)l.attributes[2] - 50, 300)));
+    return fx_clamp(m, F(6, 10), F(15, 10));
+}
+fx importance_of_death(const World& w, const Person& p) {
+    if (p.liege && faction_alive(w, p.liege) && w.faction(p.liege).leader == p.id) return F(7, 10);
+    return p.office ? F(25, 100) : F(1, 10);
+}
+} // namespace
+
+void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
+    switch (c.op) {
+    case OP_NUDGE_TRAIT: {                            // journaled debug input (§16.3 divergence gate)
+        EntityId pid = c.target;
+        if (!pid) {                                   // alias: ruler of realm #a3 (or first alive realm)
+            EntityId f = make_id(T_FACTION, (u64)(c.a[3] > 0 ? c.a[3] : 1));
+            if (id_index(f) >= w.factions.size() || !faction_alive(w, f))
+                for (auto& x : w.factions) if (x.flags & FF_ALIVE) { f = x.id; break; }
+            pid = w.faction(f).leader;
+        }
+        if (!w.person_exists(pid)) return;
+        Person& p = w.person(pid);
+        i32 t = (i32)c.a[0];
+        if (t < 0 || t >= NUM_TRAITS) return;
+        i32 v = p.traits[t] + (i32)c.a[1];
+        p.traits[t] = (i8)(v < -100 ? -100 : (v > 100 ? 100 : v));
+        w.emit(EK_DEBUG_NUDGE, p.residence, {{pid, AR_TARGET}}, 0, 0, fx_from_int((i32)c.a[1]), F(1, 2), t, c.a[1], 0, EO_PLAYER);
+        return;
+    }
+    // OP_ECO_STOCK, OP_ECO_INDICES and OP_TRADE are retired (3-good economy, M0); see OP_ECO_DAY.
+    case OP_HOUSEHOLD_YEAR: {
+        Household& h0 = w.household(c.target);
+        if (!(h0.flags & HF_ALIVE)) return;
+        u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
+        std::vector<Member> keep, moved;
+        for (u32 i = 0; i < h0.members.size(); ++i) {
+            if (dmask & (1u << i)) continue;
+            ((smask & (1u << i)) ? moved : keep).push_back(h0.members[i]);
+        }
+        for (u32 b = 0; b < births && keep.size() < MAX_MEMBERS; ++b)
+            keep.push_back(Member{w.tick, (u8)b, (u8)((sexbits >> b) & 1), 0, h0.role, 0, 0});
+        EntityId hid = h0.id, sid = h0.settlement;
+        w.household(hid).members = keep;
+        if (!moved.empty()) {
+            u8 good = (u8)c.a[3];
+            EntityId nh = w.spawn_household(sid, role_of_good(good), good);          // invalidates h0
+            Household& n = w.household(nh);
+            n.members = moved;
+            for (auto& m : n.members) m.role = n.role;
+            n.food = fx_from_int(10);
+        }
+        if (w.household(hid).members.empty()) {
+            w.household(hid).flags &= ~HF_ALIVE;
+            auto& v = w.settlement(sid).households;
+            v.erase(std::remove(v.begin(), v.end(), hid), v.end());
+        }
+        touch(w, sid);
+        return;
+    }
+    case OP_MIGRATE: {
+        Household& h = w.household(c.target);
+        EntityId dest = (EntityId)c.a[0];
+        if (!(h.flags & HF_ALIVE) || h.settlement != c.issuer || h.members.empty()) return;
+        for (auto& m : h.members) if (m.promoted_id) return;          // promoted members stay (M1 rule)
+        auto& v = w.settlement(h.settlement).households;
+        v.erase(std::remove(v.begin(), v.end(), h.id), v.end());
+        Settlement& d = w.settlement(dest);
+        h.settlement = dest; h.household_slot = d.next_household_slot++;
+        d.households.insert(std::lower_bound(d.households.begin(), d.households.end(), h.id), h.id);
+        touch(w, c.issuer); touch(w, dest);
+        return;
+    }
+    case OP_PERSON_DIES: {
+        Person& p = w.person(c.target);
+        if (!(p.flags & PF_ALIVE)) return;
+        EventId ev = w.emit(EK_DEATH, p.residence, {{p.id, AR_VICTIM}, {p.liege, AR_WITNESS}}, c.cause, 0, FX_ONE,
+                            importance_of_death(w, p), w.age_years(p.birth_tick), p.role);
+        w.kill_person(p.id, ev);
+        return;
+    }
+    case OP_SET_OPINION: {
+        Person& p = w.person(c.issuer);
+        if (!(p.flags & PF_ALIVE)) return;
+        bool liege = p.liege && faction_alive(w, p.liege) && w.faction(p.liege).leader == c.target;
+        w.set_opinion(p, c.target, (i16)c.a[0], liege ? BOND_LIEGE : 0);
+        return;
+    }
+    case OP_FORM_PLOT: {
+        Person& p = w.person(c.issuer);
+        if (!(p.flags & PF_ALIVE) || p.liege != c.target || p.plot || !faction_alive(w, c.target)) return;
+        if (w.faction(c.target).plot || w.faction(c.target).leader == p.id) return;
+        open_plot(w, p.id, c.target, c.cause, EK_PLOT_FORMED);
+        return;
+    }
+    case OP_JOIN_PLOT: {
+        Person& p = w.person(c.issuer);
+        Situation& s = w.situation(c.target);
+        if (!(p.flags & PF_ALIVE) || p.plot || s.state != SS_OPEN || p.liege != s.subjects[0]) return;
+        p.plot = s.id;
+        w.set_opinion(p, s.wanting[0], (i16)std::max<i32>(w.opinion(p, s.wanting[0]), 300));
+        w.emit(EK_PLOT_JOINED, p.residence, {{p.id, AR_AGENT}, {s.wanting[0], AR_BENEFICIARY}}, s.event, 0, FX_ONE, F(1, 10), 0, 0, EF_SECRET);
+        return;
+    }
+    case OP_LEAVE_PLOT: {
+        Person& p = w.person(c.issuer);
+        Situation& s = w.situation(c.target);
+        if (p.plot != s.id || s.state != SS_OPEN) return;
+        if (s.wanting[0] == p.id) {
+            w.emit(EK_PLOT_ABANDONED, p.residence, {{p.id, AR_AGENT}}, s.event, 0, FX_ONE, F(2, 10), 0, 0, EF_SECRET);
+            close_plot(w, s.id);
+        } else p.plot = 0;
+        return;
+    }
+    case OP_DECLARE_REVOLT: {
+        Situation& s = w.situation(c.target);
+        EntityId lid = s.wanting[0], old = s.subjects[0];
+        if (s.state != SS_OPEN || lid != c.issuer || !faction_alive(w, old)) return;
+        if (!(w.person(lid).flags & PF_ALIVE) || w.person(lid).liege != old || w.faction(old).leader == lid) return;
+        // Lands of the conspirators: whole provinces for governors, the home town otherwise.
+        std::vector<EntityId> members, lands;
+        EntityId plot_id = s.id;
+        w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        for (EntityId m : members) {
+            const Person& p = w.person(m);
+            if (p.office) { for (EntityId st : w.province(p.office).settlements) if (w.settlement(st).owner == old) lands.push_back(st); }
+            else if (w.settlement(p.residence).owner == old) lands.push_back(p.residence);
+        }
+        std::sort(lands.begin(), lands.end()); lands.erase(std::unique(lands.begin(), lands.end()), lands.end());
+        lands.erase(std::remove(lands.begin(), lands.end(), w.faction(old).capital), lands.end());
+        if (lands.empty()) { close_plot(w, plot_id); return; }
+        u32 pop_before = w.realm_population(old), pop_lands = 0;
+        EntityId capital = lands[0];
+        for (EntityId st : lands) {
+            pop_lands += w.settlement(st).population;
+            if (w.settlement(st).population > w.settlement(capital).population) capital = st;
+        }
+        Faction nf;
+        nf.id = make_id(T_FACTION, w.factions.size() + 1);
+        nf.flags = FF_ALIVE; nf.created = w.tick; nf.kind = FK_REALM;
+        nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
+        nf.culture = w.person(lid).culture; nf.leader = lid;
+        nf.government = w.faction(old).government; nf.succession_law = w.faction(old).succession_law;
+        nf.legitimacy = F(45, 100); nf.cohesion = F(75, 100);
+        nf.capital = capital; nf.origin = old;
+        w.factions.push_back(nf);                                   // invalidates Faction refs
+        EventId ev = w.emit(EK_REVOLT, capital, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, w.situation(plot_id).event,
+                            w.faction(old).last_succession, FXR(pop_lands, pop_before ? pop_before : 1), FX_ONE,
+                            (i64)lands.size(), (i64)members.size());
+        for (EntityId m : members) {                                 // conspirators follow the new crown
+            Person& p = w.person(m);
+            p.liege = nf.id; p.plot = 0;
+            if (!std::binary_search(lands.begin(), lands.end(), p.residence)) { p.residence = capital; p.location = capital; }
+        }
+        Person& lead = w.person(lid);
+        lead.role = ROLE_RULER; lead.residence = capital; lead.location = capital;
+        for (EntityId st : lands) w.set_settlement_owner(st, nf.id, ev);
+        Faction& o = w.faction(old);
+        fxl share = o.treasury > 0 ? fxl_mul(o.treasury, FXR(pop_lands, pop_before ? pop_before : 1)) : 0;
+        o.treasury -= share;
+        o.claims.insert(std::lower_bound(o.claims.begin(), o.claims.end(), nf.id), nf.id);
+        o.legitimacy = fx_max(0, fx_sub(o.legitimacy, F(1, 10)));
+        o.cohesion = fx_min(FX_ONE, fx_add(o.cohesion, F(15, 100)));
+        close_plot(w, plot_id);
+        Faction& n = w.faction(nf.id);
+        n.treasury = share;
+        n.heir = 0;
+        {
+            EntityId kid = 0; Tick bt = 0;                          // the rebel's eldest child, else a new heir
+            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; k.residence = capital; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
+            else w.faction(nf.id).heir = w.spawn_person(capital, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
+        }
+        for (size_t i = 0; i < w.provinces.size(); ++i) if (w.provinces[i].owner == nf.id) w.appoint_governor(w.provinces[i].id, ev);
+        w.witness(ev);
+        w.queue_reaction(old, ev, RK_RESPOND_REVOLT);
+        return;
+    }
+    case OP_FACTION_STATS: {
+        Faction& f = w.faction(c.target);
+        if (!(f.flags & FF_ALIVE)) return;
+        if (c.flags == 1) { f.treasury = c.a[0]; return; }
+        f.cohesion = (fx)c.a[0]; f.legitimacy = (fx)c.a[1];
+        f.admin_capacity = (fx)(u32)(u64)c.a[2]; f.admin_load = (fx)(u32)((u64)c.a[2] >> 32);
+        f.war_weariness = (fx)c.a[3];
+        return;
+    }
+    case OP_DECLARE_WAR: {
+        EntityId a = c.issuer, b = c.target;
+        if (a == b || !faction_alive(w, a) || !faction_alive(w, b) || w.at_war(a, b) || (w.pacted(a, b) && !c.cause)) return;
+        EventId ev = w.emit(EK_WAR_DECLARED, w.faction(b).capital, {{a, AR_AGENT}, {b, AR_TARGET}, {w.faction(a).leader, AR_AGENT}},
+                            c.cause, 0, FX_ONE, F(9, 10));
+        auto add = [&](EntityId x, EntityId y) {
+            auto& v = w.faction(x).wars;
+            War war{y, 0, w.tick, ev};
+            v.insert(std::lower_bound(v.begin(), v.end(), war, [](const War& p, const War& q) { return p.other < q.other; }), war);
+        };
+        add(a, b); add(b, a);
+        w.witness(ev);
+        return;
+    }
+    case OP_MAKE_PEACE: {
+        EntityId a = c.issuer, b = c.target;
+        if (!faction_alive(w, a) || !faction_alive(w, b) || !w.at_war(a, b)) return;
+        w.end_war(a, b);
+        EventId ev = w.emit(EK_PEACE, w.faction(a).capital, {{a, AR_AGENT}, {b, AR_TARGET}}, c.cause, 0, FX_ONE, F(7, 10));
+        w.witness(ev);
+        return;
+    }
+    case OP_RAISE_ARMY: {
+        if (!faction_alive(w, c.issuer) || party_alive(w, w.faction(c.issuer).army) || w.faction(c.issuer).wars.empty()) return;
+        u32 troops = (u32)c.a[0];
+        if (troops < 40) return;
+        Party a;
+        a.id = make_id(T_PARTY, w.parties.size() + 1);
+        a.flags = PTF_ALIVE; a.created = w.tick; a.kind = PK_ARMY; a.owner = c.issuer;
+        Faction& f = w.faction(c.issuer);
+        const Settlement& cap = w.settlement(f.capital);
+        a.leader = commander(w, c.issuer); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
+        a.speed = 160; a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = c.cause;
+        f.army = a.id;
+        f.treasury -= fxl_from_int(troops * 2);
+        w.parties.push_back(a);
+        w.emit(EK_ARMY_RAISED, a.home, {{c.issuer, AR_AGENT}, {a.id, AR_INSTRUMENT}}, c.cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
+        return;
+    }
+    case OP_ANNEX: {
+        EntityId a = c.issuer, b = c.target;
+        if (!faction_alive(w, a) || !faction_alive(w, b) || w.at_war(a, b)) return;
+        if (w.realm_population(b) * 4 >= w.realm_population(a)) return;
+        EventId ev = w.emit(EK_ANNEXED, w.faction(b).capital, {{a, AR_AGENT}, {b, AR_VICTIM}}, 0, 0, FX_ONE, F(9, 10),
+                            (i64)w.faction(b).settlements.size());
+        std::vector<EntityId> lands = w.faction(b).settlements;
+        for (EntityId st : lands) w.set_settlement_owner(st, a, ev);
+        w.witness(ev);
+        return;
+    }
+    case OP_REVEAL_PLOT: {
+        Situation& s = w.situation(c.target);
+        EntityId f = c.issuer, lid = s.wanting[0];
+        if (s.state != SS_OPEN || s.subjects[0] != f || !faction_alive(w, f)) return;
+        EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, 0, FX_ONE, F(6, 10));
+        std::vector<EntityId> members;
+        EntityId plot_id = s.id;
+        w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        close_plot(w, plot_id);
+        w.witness(ev);
+        EntityId ruler = w.faction(f).leader;
+        for (EntityId m : members) {
+            Person& p = w.person(m);
+            if (ruler) w.set_opinion(p, ruler, (i16)std::max<i32>(-1000, w.opinion(p, ruler) - 150));
+        }
+        if (c.a[0]) {                                            // the gallows (a dark, remembered event)
+            EventId ex = w.emit(EK_EXECUTION, w.faction(f).capital, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(6, 10),
+                                0, 0, EF_GORE);
+            w.witness(ex);
+            w.kill_person(lid, ex);
+        } else {
+            Person& p = w.person(lid);
+            EntityId office = p.office;
+            p.liege = 0; p.office = 0; p.flags |= PF_OUTLAW;
+            w.emit(EK_EXILE, p.residence, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(4, 10));
+            if (office) w.appoint_governor(office, ev);
+        }
+        return;
+    }
+    case OP_SUCCEED: {
+        EntityId fid = c.target;
+        if (!faction_alive(w, fid)) return;
+        EntityId pick = (EntityId)c.a[0], old = w.faction(fid).leader;
+        if (pick && (!(w.person(pick).flags & PF_ALIVE) || w.person(pick).liege != fid)) pick = 0;
+        if (!pick) pick = w.spawn_person(w.faction(fid).capital, fid, ROLE_NOBLE, 0, w.tick - 30 * TICKS_PER_YEAR);
+        Faction& f = w.faction(fid);
+        bool by_heir = pick == f.heir;
+        f.leader = pick;
+        if (by_heir) f.heir = 0;
+        Person& r = w.person(pick);
+        r.role = ROLE_RULER; r.plot = 0;
+        f.legitimacy = fx_max(0, fx_sub(f.legitimacy, by_heir ? F(3, 100) : F(10, 100)));
+        EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
+                            FX_ONE, F(6, 10), by_heir ? 0 : 1);
+        w.faction(fid).last_succession = ev;
+        {
+            // Primogeniture: the new ruler's eldest living child; otherwise a younger kinsman.
+            EntityId kid = 0; Tick bt = 0;
+            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            EntityId h0 = w.faction(fid).heir;
+            if (kid && kid != h0) {
+                if (h0 && w.person_exists(h0) && w.person(h0).role == ROLE_HEIR) w.person(h0).role = ROLE_NOBLE;
+                w.faction(fid).heir = kid;
+                if (w.person(kid).role != ROLE_CHILD) w.person(kid).role = ROLE_HEIR;
+            } else if (!h0) {
+                EntityId h = w.spawn_person(w.person(pick).residence, fid, ROLE_HEIR, pick, w.tick - 8 * TICKS_PER_YEAR, w.person(pick).spouse);
+                w.faction(fid).heir = h;
+            }
+        }
+        EntityId cl = (EntityId)c.a[1];
+        if (cl && cl != pick && (w.person(cl).flags & PF_ALIVE) && w.person(cl).liege == fid && !w.faction(fid).plot) {
+            w.faction(fid).legitimacy = fx_max(0, fx_sub(w.faction(fid).legitimacy, F(1, 10)));
+            open_plot(w, cl, fid, ev, EK_SUCCESSION_CRISIS);
+        }
+        return;
+    }
+    case OP_FOUND_COLONY: {                                       // S10: a charter for the free holds of a province
+        Settlement& s0 = w.settlement(c.target);
+        EntityId lid = (EntityId)c.a[0], sid = s0.id;
+        if (s0.owner || !lid || !w.person_exists(lid)) return;
+        {
+            const Person& L = w.person(lid);
+            if (!(L.flags & PF_ALIVE) || L.liege || L.residence != sid || (L.flags & PF_OUTLAW)) return;
+        }
+        std::vector<EntityId> lands;
+        for (EntityId st : w.province(s0.province).settlements) if (!w.settlement(st).owner) lands.push_back(st);
+        u32 pop_lands = 0;
+        for (EntityId st : lands) pop_lands += w.settlement(st).population;
+        Faction nf;
+        nf.id = make_id(T_FACTION, w.factions.size() + 1);
+        nf.flags = FF_ALIVE; nf.created = w.tick; nf.kind = FK_REALM;
+        nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
+        nf.culture = w.person(lid).culture; nf.leader = lid;
+        nf.government = 3;                                          // colony charter
+        nf.succession_law = w.P.succ_primo ? SUCC_PRIMOGENITURE : SUCC_ELECTIVE;
+        nf.legitimacy = F(5, 10); nf.cohesion = F(8, 10);
+        nf.capital = sid;
+        nf.treasury = fxl_mul(fxl_from_int(pop_lands), w.P.starting_wealth);
+        w.factions.push_back(nf);                                   // invalidates Faction refs
+        EventId ev = w.emit(EK_COLONY_FOUNDED, sid, {{nf.id, AR_AGENT}, {lid, AR_AGENT}}, 0, 0, FX_ONE, F(8, 10),
+                            (i64)lands.size(), (i64)pop_lands);
+        Person& lead = w.person(lid);
+        lead.role = ROLE_RULER; lead.office = w.settlement(sid).province;
+        for (EntityId st : lands) w.set_settlement_owner(st, nf.id, ev);
+        {
+            EntityId kid = 0; Tick bt = 0;                          // the founder's eldest child, else a kinsman
+            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
+            else w.faction(nf.id).heir = w.spawn_person(sid, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
+        }
+        w.witness(ev);
+        return;
+    }
+    case OP_JOIN_COLONY: {                                        // S10: a free hold swears fealty
+        if (!faction_alive(w, c.issuer) || w.settlement(c.target).owner) return;
+        EventId ev = w.emit(EK_COLONY_JOINED, c.target, {{c.issuer, AR_AGENT}, {c.target, AR_TARGET}}, 0, 0, FX_ONE, F(5, 10),
+                            (i64)w.settlement(c.target).population);
+        w.set_settlement_owner(c.target, c.issuer, ev);
+        w.witness(ev);
+        return;
+    }
+    case OP_RESPOND_REVOLT: {                                     // recognise the rebels' independence
+        Faction& f = w.faction(c.issuer);
+        if (!(f.flags & FF_ALIVE)) return;
+        f.claims.erase(std::remove(f.claims.begin(), f.claims.end(), c.target), f.claims.end());
+        w.emit(EK_REVOLT_RECOGNISED, f.capital, {{c.issuer, AR_AGENT}, {c.target, AR_BENEFICIARY}}, c.cause, 0, FX_ONE, F(8, 10));
+        return;
+    }
+    case OP_INJECTOR: {
+        Province& pv = w.province(c.target);
+        if (c.a[0] == 0) {
+            EventId ev = w.emit(EK_PLAGUE, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(6, 10), 0, 0, EF_GORE, EO_INJECTOR);
+            w.province(c.target).plague_until = w.tick + c.a[1]; w.province(c.target).plague_event = ev;
+        } else if (c.a[0] == 1) {
+            EventId ev = w.emit(EK_DROUGHT, pv.capital, {{pv.id, AR_VICTIM}}, 0, 0, FX_ONE, F(4, 10), 0, 0, 0, EO_INJECTOR);
+            w.province(c.target).drought_until = w.tick + c.a[1]; w.province(c.target).drought_event = ev;
+        } else {
+            Settlement& s = w.settlement((EntityId)c.a[1]);
+            s.yield[GOOD_METAL] = fx_add(s.yield[GOOD_METAL], F(1, 2));
+            s.land[GOOD_METAL] += 20;
+            w.emit(EK_ORE_STRIKE, s.id, {{s.id, AR_BENEFICIARY}}, 0, 0, F(1, 2), F(3, 10), 0, 0, 0, EO_INJECTOR);
+        }
+        return;
+    }
+    case OP_ARMY_MOVE: {
+        Party& a = w.party(c.issuer);
+        if (!(a.flags & PTF_ALIVE)) return;
+        a.x = (i32)c.a[0]; a.z = (i32)c.a[1];
+        return;
+    }
+    case OP_ARMY_TARGET: {
+        Party& a = w.party(c.issuer);
+        if (a.flags & PTF_ALIVE) a.goal = c.target;
+        return;
+    }
+    case OP_BATTLE: {
+        Party& a = w.party(c.issuer);
+        Party& b = w.party(c.target);
+        if (!(a.flags & PTF_ALIVE) || !(b.flags & PTF_ALIVE) || !w.at_war(a.owner, b.owner)) return;
+        // Strength = troops x morale x luck x the commander (Bold presses, Wits manoeuvres; §7.1).
+        fxl pa = fxl_mul(fxl_mul(fxl_mul(fxl_from_int(a.troops), a.morale), fx_add(FX_ONE, (fx)c.a[0])), command_mult(w, a));
+        fxl pb = fxl_mul(fxl_mul(fxl_mul(fxl_from_int(b.troops), b.morale), fx_add(FX_ONE, (fx)c.a[1])), command_mult(w, b));
+        bool a_wins = pa >= pb;
+        Party& win = a_wins ? a : b;
+        Party& lose = a_wins ? b : a;
+        u32 lw = win.troops * 15 / 100, ll = lose.troops * 45 / 100;
+        win.troops -= lw; lose.troops -= ll;
+        win.morale = fx_min(F(12, 10), fx_add(win.morale, F(5, 100)));
+        lose.morale = fx_max(F(2, 10), fx_sub(lose.morale, F(3, 10)));
+        const Settlement& home = w.settlement(lose.home);
+        i64 dx = home.x - lose.x, dz = home.z - lose.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));
+        if (d > 0) { i64 st = d < 32000 ? d : 32000; lose.x += (i32)(dx * st / d); lose.z += (i32)(dz * st / d); }
+        lose.goal = 0;
+        u32 losses = lw + ll;
+        EntityId win_id = win.id, lose_id = lose.id, win_owner = win.owner, lose_owner = lose.owner;
+        EventId ev = w.emit(EK_BATTLE, 0, {{win_owner, AR_AGENT}, {lose_owner, AR_VICTIM}, {win_id, AR_INSTRUMENT}, {lose_id, AR_INSTRUMENT}},
+                            c.cause, 0, fx_from_int((i32)(losses > 30000 ? 30000 : losses)),
+                            fx_min(FX_ONE, fx_add(F(3, 10), FXR(losses, 3000))), losses, 0, EF_GORE);
+        w.witness(ev);
+        // Commanders who lead from the front may fall (Bold more often; losers more often).
+        for (int k = 0; k < 2; ++k) {
+            Party& p = w.party(k == 0 ? c.issuer : c.target);
+            EntityId lid = p.leader;
+            if (!lid || !w.person_exists(lid) || !(w.person(lid).flags & PF_ALIVE)) continue;
+            bool lost = p.id == lose_id;
+            fx pd = fx_add(lost ? F(25, 1000) : F(5, 1000), fx_mul(lost ? F(5, 100) : F(2, 100), fx_max(0, FXR(w.person(lid).traits[T_BOLD], 100))));
+            if ((fx)c.a[2 + k] >= pd) continue;
+            const Person& l = w.person(lid);
+            bool ruler = l.liege && faction_alive(w, l.liege) && w.faction(l.liege).leader == lid;
+            EventId fe = w.emit(EK_FELL_IN_BATTLE, 0, {{lid, AR_VICTIM}, {p.owner, AR_WITNESS}, {p.id, AR_INSTRUMENT}}, ev, 0, FX_ONE,
+                                ruler ? F(8, 10) : F(3, 10), w.age_years(l.birth_tick), l.role, EF_GORE);
+            w.witness(fe);
+            w.party(p.id).leader = 0;
+            w.kill_person(lid, fe);
+            Party& q = w.party(k == 0 ? c.issuer : c.target);
+            if (faction_alive(w, q.owner)) q.leader = commander(w, q.owner);
+        }
+        for (EntityId pid : {c.issuer, c.target}) {
+            Party& p = w.party(pid);
+            if (p.troops < 40 && (p.flags & PTF_ALIVE)) {
+                p.flags &= ~PTF_ALIVE;
+                if (w.faction(p.owner).army == p.id) w.faction(p.owner).army = 0;
+                w.emit(EK_ARMY_DISBANDED, 0, {{p.owner, AR_VICTIM}, {p.id, AR_INSTRUMENT}}, ev, 0, FX_ONE, F(2, 10));
+            }
+        }
+        return;
+    }
+    case OP_SIEGE: {
+        Party& a = w.party(c.issuer);
+        Settlement& s = w.settlement(c.target);
+        if (!(a.flags & PTF_ALIVE) || !w.at_war(a.owner, s.owner)) return;
+        s.besieger = a.id;
+        s.siege_progress = fx_add(s.siege_progress, (fx)c.a[0]);
+        a.troops -= a.troops / 2000;                          // hourly attrition
+        if (s.siege_progress < FX_ONE) return;
+        EntityId loser = s.owner, sid = s.id, aid = a.id, owner = a.owner;
+        EventId ev = w.emit(EK_SETTLEMENT_CAPTURED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {aid, AR_INSTRUMENT}}, c.cause, 0,
+                            FX_ONE, fx_add(F(3, 10), FXR(s.tier * 15, 100)), s.tier, (i64)s.population);
+        w.witness(ev);
+        w.set_settlement_owner(sid, owner, ev);
+        Settlement& t = w.settlement(sid);
+        Party& b = w.party(aid);
+        u32 gar = b.troops / 10;
+        t.garrison = (u16)(gar > 65535 ? 65535 : gar);
+        b.troops -= gar; b.goal = 0;
+        // The sack: cruel or vengeful commanders put the town to the torch (FIRE_Ignite draw, a[1]).
+        const Person* cmd = b.leader && w.person_exists(b.leader) ? &w.person(b.leader) : nullptr;
+        fx p = F(2, 10);
+        if (cmd) p = fx_add(p, fx_mul(F(4, 10), fx_max(0, FXR(-cmd->traits[T_KIND], 100))));
+        if ((fx)c.a[1] < fx_mul(p, w.R.chance_scale[stream_slot(Stream::FIRE_Ignite)]) && !t.fire_active && t.population > 0) {
+            EventId se = w.emit(EK_SACKED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {b.leader, AR_AGENT}}, ev, 0, FX_ONE, F(7, 10), 0, 0, EF_GORE);
+            w.witness(se);
+            t.fire_active = 1; t.fire_intensity = 140; t.fire_burned = 0; t.fire_flags = 0; t.fire_response = w.P.fire_response;
+            t.fire_started = w.tick;
+            // The soldiers hold the streets while they loot: hours before the townsfolk may fight the
+            // flames, longer under a cruel commander.
+            t.fire_delay = (u8)(4 + (cmd ? std::max(0, -(i32)cmd->traits[T_KIND]) / 15 : 2));
+            t.fire_event = w.emit(EK_FIRE_STARTED, sid, {{sid, AR_VICTIM}, {owner, AR_AGENT}}, se, 0, FXR(140, 255), F(4, 10), 140, 0, 0);
+        }
+        return;
+    }
+    case OP_DISBAND: {
+        Party& a = w.party(c.issuer);
+        if (!(a.flags & PTF_ALIVE)) return;
+        a.flags &= ~PTF_ALIVE;
+        if (faction_alive(w, a.owner) && w.faction(a.owner).army == a.id) w.faction(a.owner).army = 0;
+        return;
+    }
+    case OP_SET_TIER: {
+        Settlement& s = w.settlement(c.target);
+        u8 old = s.tier;
+        s.tier = (u8)c.a[0];
+        if (s.tier > s.caravans && s.caravans < 3 && s.tier >= 1) spawn_caravan(w, s.id);
+        w.emit(EK_TIER_CHANGE, s.id, {{s.id, AR_BENEFICIARY}}, 0, 0, FX_ONE, fx_add(F(15, 100), FXR(s.tier, 10)), old, s.tier);
+        return;
+    }
+    default: return;
+    }
+}
+} // namespace chr

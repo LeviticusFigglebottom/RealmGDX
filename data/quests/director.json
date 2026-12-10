@@ -1,0 +1,101 @@
+{
+  "format": "realm-quest-director",
+  "schema_version": 1,
+  "doc": "The situation density director (GAME_PLAN 4.8): if no active Situation lies within ~10 real minutes of travel of the player, it nudges the sim deterministically. It never creates a Situation out of nothing; it makes the sim produce one sooner. All draws: stream QST_Director, scale quests.director_strength (off 0 / gentle 0.5 / normal 1.0 / insistent 1.8).",
+  "check": {
+    "cadence_game_hours": 6,
+    "radius": "10 real minutes of travel at walking pace along the road graph (~ 1.2 km at default speeds); compressed travel counts by road distance",
+    "counts_as_active": "Situation state open/ripening/crisis, not yet offered-and-declined twice, and not a slow_burn hidden stage",
+    "quiet_threshold": "0 active within radius for 2 consecutive checks"
+  },
+  "nudges": [
+    {
+      "id": "ripen_ambition",
+      "weight": 3,
+      "doc": "Pick the nearest notable whose ambition is closest to stalling and advance its stall timer so ambition_blocked or feud opens sooner.",
+      "visible": "the notable complains loudly in the tavern that evening"
+    },
+    {
+      "id": "route_party",
+      "weight": 3,
+      "doc": "Bias the next ECO_Caravan or MON_Raid route choice toward the player's region (a caravan can then go missing, a pack can raid).",
+      "visible": "a caravan or a howl on the road"
+    },
+    {
+      "id": "advance_injector",
+      "weight": 1.5,
+      "doc": "Advance a pending injector roll in the province (omen, prophet, ore strike, monster migration). Not plague unless systems.plague and content.dark_events > 0.",
+      "visible": "an omen in the sky, a prophet at the crossroads"
+    },
+    {
+      "id": "surface_dormant",
+      "weight": 2,
+      "doc": "Run the on-demand detector (QST_Detect) on settlements in radius with a relaxed threshold (x0.8): a debt or missing person that was nearly a Situation becomes one.",
+      "visible": "a giver approaches"
+    },
+    {
+      "id": "lair_stir",
+      "weight": 1.5,
+      "doc": "Bump a nearby lair's hunger so it raids within 2 days.",
+      "visible": "tracks and torn fences the next morning"
+    },
+    {
+      "id": "dark_event",
+      "weight": "1 x content.dark_events",
+      "doc": "Schedule a public dark event (an execution, a plague cart) through INJ_DarkEvent if law and place allow.",
+      "visible": "a herald's proclamation"
+    }
+  ],
+  "caps": {
+    "max_nudges_per_game_day": "2 x director_strength (rounded down, min 1 unless off)",
+    "never_in_bubble": "nudges apply to World/Region tier state only; never spawn things inside the player's view",
+    "fairness": "never seeds a hostage-ladder Situation farther than 1 day's travel from the player (clocks.json pause_rules)"
+  },
+  "stream": "QST_Director",
+  "knob": "quests.director_strength",
+  "arrival": {
+    "doc": "Reconciled 2026-12-10 (fun review S1: 'nobody owns the first two hours'). For the first quests.arrival_director_days game days (requested int 0-5, default 2) the director runs in ARRIVAL mode, and at world start it PRE-RIPENS the opening instead of nudging later. Still never creates a Situation from nothing: it picks the start settlement and start date so the sim's own state already contains these, and advances clocks that exist. Draws: QST_Director key = 0 (arrival), knob quests.opening_hook (requested bool, default true; false = old behaviour).",
+    "cadence_game_hours": 2,
+    "quiet_threshold": "1 check (not 2)",
+    "start_picker": {
+      "doc": "Scores candidate start settlements (and start dates via start.near_holiday_days) and takes the best; ties on QST_Director. Guarantees within ~10 real minutes of the start:",
+      "must": [
+        {
+          "id": "loud_notable",
+          "test": "a resident Person with a quirk whose first-meeting tic is guaranteed (dialogue quirk_hooks) and |pole| >= 60; they greet the player first (settlement identity showcase_notable)"
+        },
+        {
+          "id": "boiling_situation",
+          "test": "one Situation already at stage boil with a visible clock (stage dressing + rumours at every inn); the director advances an existing ripening one if needed"
+        },
+        {
+          "id": "dark_poi_in_sight",
+          "test": "a dark POI (gibbet, barrow, burned farm, haunt) visible from the start point, scaled by content.dark_places (skipped at 0)"
+        },
+        {
+          "id": "physics_toy",
+          "test": "thatch, a well, ice, a stream or a hay rick within 100 m (MatterSim interactions the player can poke)"
+        },
+        {
+          "id": "personal_tie",
+          "test": "one tie from the background (GEN_Background): kin in the settlement, a debt owed to someone here, a rival, or a stolen heirloom that is already a lost_item Situation with a real holder"
+        }
+      ],
+      "nice": [
+        "a minor observance or core holiday within 3 days",
+        "a named monster within a day's travel (bounty poster on the board)",
+        "a rival_adventurer-eligible notable in the inn"
+      ]
+    },
+    "nudge_weights_mult": {
+      "surface_dormant": 2.0,
+      "route_party": 1.5,
+      "lair_stir": 1.5,
+      "ripen_ambition": 1.0,
+      "advance_injector": 0.5,
+      "dark_event": 0.5
+    },
+    "exit": "after quests.arrival_director_days game days, or when the player has resolved one Situation, whichever comes first"
+  },
+  "owner_note": "The arrival design is quests-owned for now; a docs/OPENING.md owner (backgrounds, first-hour script tests) is recommended in docs/DESIGN_DATA_INDEX.md."
+}

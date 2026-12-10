@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dn8a4u3rmxna7"
+path="res://.godot/imported/ripple_step.glsl-567e97509d71eab8b1c64b08cb29136b.res"
+
+[deps]
+
+source_file="res://rendering/water/ripple_step.glsl"
+dest_files=["res://.godot/imported/ripple_step.glsl-567e97509d71eab8b1c64b08cb29136b.res"]
+
+[params]
+

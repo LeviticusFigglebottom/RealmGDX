@@ -1,0 +1,143 @@
+#include "theme.h"
+#include <cstdio>
+
+using namespace chr;
+
+namespace theme {
+namespace {
+const char* kOn[] = {"Al", "Bel", "Cor", "Dun", "El", "Fen", "Gal", "Hal", "Ith", "Kel", "Lor", "Mor", "Nor", "Os", "Pell",
+                     "Quen", "Ros", "Sel", "Tor", "Ul", "Var", "Wil", "Yr", "Zan", "Ash", "Bram", "Cael", "Dra", "Ev", "Gwyn"};
+const char* kMid[] = {"a", "e", "i", "o", "u", "ae", "ia", "or", "en", "ar", "il", "un"};
+const char* kEnd[] = {"dor", "mere", "wick", "ford", "holt", "gard", "stead", "ven", "mar", "ric", "wyn", "thas", "brook", "fell", "mund", "ias"};
+const char* kGiven[] = {"Aldric", "Brana", "Cedric", "Dagna", "Edda", "Fulk", "Gisla", "Hamon", "Isolde", "Jory", "Katla", "Leofric",
+                        "Maud", "Njal", "Odo", "Petra", "Ragna", "Sigurd", "Thora", "Ulf", "Wynn", "Yvain", "Ansel", "Bertha",
+                        "Corwin", "Delia", "Emeric", "Frey", "Godric", "Hilde", "Ivo", "Juta"};
+const char* kTrait[] = {"bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"};
+const char* kGood[] = {"grain", "meat and fish", "timber", "stone", "iron", "tools and arms", "cloth", "luxuries"};
+} // namespace
+
+std::string place_name(u32 seed) {
+    u64 h = mix64(seed);
+    return std::string(kOn[h % 30]) + kMid[(h >> 8) % 12] + kEnd[(h >> 16) % 16];
+}
+std::string person_name(const World& w, EntityId id) {
+    if (!id || !w.person_exists(id)) return "nobody";
+    const Person& p = w.person(id);
+    u64 h = mix64(p.name_seed);
+    return std::string(kGiven[h % 32]) + " of " + place_name((u32)(h >> 20));
+}
+std::string realm_name(const World& w, EntityId id) {
+    if (!id || id_type(id) != T_FACTION || id_index(id) >= w.factions.size()) return "the free folk";
+    const Faction& f = w.faction(id);
+    static const char* kind[] = {"Empire", "Kingdom", "Principality", "Free League", "Duchy", "Colony"};
+    auto kind_of = [&](const Faction& g) -> u32 {
+        if (g.government == 3) return 5;                                   // colony charter (S10)
+        return id_serial(g.id) == 1 ? 0 : (g.origin ? 2 + (u32)(mix64(g.name_seed) % 3) : 1);
+    };
+    u32 k = kind_of(f);
+    std::string place = place_name(f.name_seed);
+    // Display only: a later realm whose style and name repeat an earlier one's is numbered.
+    u32 dup = 0;
+    for (size_t i = 0; i < id_index(id); ++i)
+        if (kind_of(w.factions[i]) == k && place_name(w.factions[i].name_seed) == place) ++dup;
+    static const char* ord[] = {"", " the Second", " the Third", " the Fourth", " the Fifth"};
+    return "the " + std::string(kind[k]) + " of " + place + (dup ? (dup < 5 ? ord[dup] : " the Younger") : "");
+}
+std::string town(const World& w, EntityId id) { return id && id_type(id) == T_SETTLEMENT ? place_name(w.settlement(id).name_seed) : "the field"; }
+const char* trait_name(int t) { return t >= 0 && t < 8 ? kTrait[t] : "?"; }
+const char* good_name(int g) { return g >= 0 && g < 8 ? kGood[g] : "?"; }
+const char* role_name(TagId r) {
+    static const char* n[] = {"-", "ruler", "heir", "noble", "official", "priest", "guard", "soldier", "merchant", "artisan", "laborer",
+                              "farmer", "herder", "fisher", "miner", "scholar", "healer", "entertainer", "criminal", "beggar", "child",
+                              "executioner", "gravedigger"};
+    return r < 23 ? n[r] : "?";
+}
+const char* biome_name(int b) {
+    static const char* n[] = {"water", "temperate_meadow", "mixed_forest", "pine_upland", "alpine", "lakeland"};
+    return b >= 0 && b < 6 ? n[b] : "?";
+}
+
+std::string date(Tick t) {
+    char b[32];
+    std::snprintf(b, sizeof b, "y%3lld m%02lld", (long long)year_of(t), (long long)month_of(t) + 1);
+    return b;
+}
+
+std::string describe(const World& w, const Event& e) {
+    auto A = [&](int i) { return e.actors[i].id; };
+    char b[512];
+    switch (e.kind) {
+    case EK_WAR_DECLARED: std::snprintf(b, sizeof b, "WAR       %s declares war on %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_PEACE: std::snprintf(b, sizeof b, "PEACE     %s and %s make peace", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_REVOLT: std::snprintf(b, sizeof b, "MUTINY    %s rises against %s: %lld settlements break away as %s", person_name(w, A(2)).c_str(),
+                                  realm_name(w, A(1)).c_str(), (long long)e.payload[0], realm_name(w, A(0)).c_str()); break;
+    case EK_REVOLT_RECOGNISED: std::snprintf(b, sizeof b, "RECOGNISE %s accepts the independence of %s", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_REALM_FELL: std::snprintf(b, sizeof b, "FALL      %s is no more (taken by %s)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_ANNEXED: std::snprintf(b, sizeof b, "ANNEX     %s absorbs %s peacefully", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_SETTLEMENT_CAPTURED: std::snprintf(b, sizeof b, "CAPTURE   %s takes %s (pop %lld) from %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str(),
+                                               (long long)e.payload[1], realm_name(w, A(1)).c_str()); break;
+    case EK_BATTLE: std::snprintf(b, sizeof b, "BATTLE    %s defeats %s (%lld fall)", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str(), (long long)e.payload[0]); break;
+    case EK_SUCCESSION: std::snprintf(b, sizeof b, "CROWN     %s succeeds %s in %s%s", person_name(w, A(1)).c_str(), person_name(w, A(2)).c_str(),
+                                      realm_name(w, A(0)).c_str(), e.payload[0] ? " (elected)" : ""); break;
+    case EK_SUCCESSION_CRISIS: std::snprintf(b, sizeof b, "CRISIS    %s disputes the succession in %s", person_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_PLOT_REVEALED: std::snprintf(b, sizeof b, "PLOT      %s uncovers the conspiracy of %s", realm_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+    case EK_EXECUTION: std::snprintf(b, sizeof b, "GALLOWS   %s is hanged at %s by order of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), person_name(w, A(1)).c_str()); break;
+    case EK_EXILE: std::snprintf(b, sizeof b, "EXILE     %s is exiled", person_name(w, A(0)).c_str()); break;
+    case EK_PLAGUE: std::snprintf(b, sizeof b, "PLAGUE    pestilence in the province of %s", place_name(w.province(A(0)).name_seed).c_str()); break;
+    case EK_DROUGHT: std::snprintf(b, sizeof b, "DROUGHT   the fields of %s wither", place_name(w.province(A(0)).name_seed).c_str()); break;
+    case EK_FAMINE: std::snprintf(b, sizeof b, "FAMINE    hunger in %s%s", town(w, e.place).c_str(), e.causes[0] ? " (after the drought/plague)" : ""); break;
+    case EK_DEATH: std::snprintf(b, sizeof b, "DEATH     %s (%s) dies aged %lld at %s", person_name(w, A(0)).c_str(), role_name((TagId)e.payload[1]),
+                                 (long long)e.payload[0], town(w, e.place).c_str()); break;
+    case EK_FELL_IN_BATTLE: std::snprintf(b, sizeof b, "FALLEN    %s (%s) falls leading the host of %s", person_name(w, A(0)).c_str(),
+                                          role_name((TagId)e.payload[1]), realm_name(w, A(1)).c_str()); break;
+    case EK_CAPITAL_MOVED: std::snprintf(b, sizeof b, "COURT     %s moves its court to %s", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_DEBUG_NUDGE: std::snprintf(b, sizeof b, "NUDGE     %s: %s %+lld", person_name(w, A(0)).c_str(), kTrait[e.payload[0] & 7], (long long)e.payload[1]); break;
+    case EK_MARRIED: std::snprintf(b, sizeof b, "MARRIAGE  %s weds %s at %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str(), town(w, e.place).c_str()); break;
+    case EK_MARRIAGE_PACT: std::snprintf(b, sizeof b, "PACT      %s and %s are bound by marriage", realm_name(w, A(0)).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_BIRTH: std::snprintf(b, sizeof b, "BIRTH     a child, %s, is born to %s", person_name(w, A(0)).c_str(), person_name(w, A(1)).c_str()); break;
+    case EK_FIRE_STARTED: std::snprintf(b, sizeof b, "FIRE      fire breaks out in %s", town(w, e.place).c_str()); break;
+    case EK_FIRE_FOUGHT: std::snprintf(b, sizeof b, "BUCKETS   the folk of %s form bucket chains from the wells", town(w, e.place).c_str()); break;
+    case EK_FIREBREAK_CUT: std::snprintf(b, sizeof b, "FIREBREAK %s pulls down a house to stop the flames", town(w, e.place).c_str()); break;
+    case EK_FIRE_CONTAINED: std::snprintf(b, sizeof b, "FIRE OUT  the fire in %s is out: %lld%% burned, %lld homes lost", town(w, e.place).c_str(),
+                                          (long long)(e.magnitude * 100 / 65536), (long long)e.payload[0]); break;
+    case EK_BUILDING_BURNED: std::snprintf(b, sizeof b, "BURNED    the great fire of %s: %lld homes in ashes", town(w, e.place).c_str(), (long long)e.payload[0]); break;
+    case EK_REBUILT: std::snprintf(b, sizeof b, "REBUILT   %s rises again from the ashes", town(w, e.place).c_str()); break;
+    case EK_COLONY_FOUNDED: std::snprintf(b, sizeof b, "CHARTER   %s founds %s at %s (%lld holds)", person_name(w, A(1)).c_str(),
+                                          realm_name(w, A(0)).c_str(), town(w, e.place).c_str(), (long long)e.payload[0]); break;
+    case EK_COLONY_JOINED: std::snprintf(b, sizeof b, "FEALTY    %s swears fealty to %s", town(w, e.place).c_str(), realm_name(w, A(0)).c_str()); break;
+    case EK_SACKED: std::snprintf(b, sizeof b, "SACK      %s puts %s to the torch", realm_name(w, A(0)).c_str(), town(w, e.place).c_str()); break;
+    case EK_CARAVAN_LOST: std::snprintf(b, sizeof b, "RAID      a caravan of %s is plundered by %s", town(w, e.place).c_str(), realm_name(w, A(1)).c_str()); break;
+    case EK_PROMOTED: std::snprintf(b, sizeof b, "RISE      %s of %s rises to %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str(), role_name((TagId)e.payload[0])); break;
+    case EK_TIER_CHANGE: std::snprintf(b, sizeof b, "GROWTH    %s is now tier %lld", town(w, e.place).c_str(), (long long)e.payload[1]); break;
+    case EK_ORE_STRIKE: std::snprintf(b, sizeof b, "ORE       a rich lode is struck at %s", town(w, e.place).c_str()); break;
+    case EK_PRICE_SHOCK: std::snprintf(b, sizeof b, "PRICES    the price of %s jumps in %s", good_name((int)e.payload[0]), town(w, e.place).c_str()); break;
+    default: std::snprintf(b, sizeof b, "EVENT     kind %u", e.kind); break;
+    }
+    return b;
+}
+
+bool is_major(const Event& e, fx min_imp) {
+    if (e.flags & EF_SECRET) return false;
+    switch (e.kind) {
+    case EK_FOUNDED: case EK_TIER_CHANGE: case EK_OFFICE_GRANTED: case EK_ARMY_RAISED: case EK_PROMOTED: case EK_BIRTH:
+    case EK_PRICE_SHOCK: return false;
+    default: return e.base_importance >= min_imp;
+    }
+}
+
+u32 realm_color(const World& w, EntityId f) {
+    if (!f) return 0x808080;
+    static const u32 pal[] = {0xC0392B, 0x2E86C1, 0xD4AC0D, 0x8E44AD, 0x16A085, 0xD35400, 0x7F8C8D, 0x27AE60,
+                              0xE84393, 0x34495E, 0xA04000, 0x1ABC9C, 0x5B2C6F, 0xB7950B, 0x2874A6, 0x922B21};
+    u64 h = mix64(w.faction(f).name_seed ^ 0x5EEDu);
+    if (id_serial(f) <= 16) return pal[(id_serial(f) - 1) % 16];
+    return pal[h % 16];
+}
+u32 biome_color(int b, int height) {
+    static const u32 base[] = {0x3A6EA5, 0x9DBF5A, 0x4E7A3A, 0x7D8A5A, 0xA7A39A, 0x6C9A8B};
+    u32 c = base[b >= 0 && b < 6 ? b : 1];
+    int shade = b == 0 ? (height - 30) / 2 : (height - 128) / 4;
+    auto ch = [&](int sh) { int v = (int)((c >> sh) & 255) + shade; return (u32)(v < 0 ? 0 : (v > 255 ? 255 : v)); };
+    return ch(16) << 16 | ch(8) << 8 | ch(0);
+}
+} // namespace theme

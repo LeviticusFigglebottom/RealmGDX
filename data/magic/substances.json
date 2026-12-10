@@ -1,0 +1,340 @@
+{
+ "format": "realm-magic/1",
+ "schema_version": 1,
+ "theme_boundary": "core: tags/roles/ids only; nouns in data/themes/fantasy/magic/",
+ "doc": "Schools as verbs over MatterSim material properties. One school = one substance = one skill. 'school' values are core ids; display names are in themes/fantasy/magic/schools.json.",
+ "substances": [
+  {
+   "id": "heat",
+   "verb": "kindle",
+   "property": "temperature (+)",
+   "school": "school.heat",
+   "rollout": "M9",
+   "base_cost": 6,
+   "skill": "skill.magic.heat",
+   "matter_ops": [
+    "add_heat"
+   ],
+   "op_sign": 1,
+   "does": "Raises cell temperature. Fuel above its ignite point burns, ice melts, water boils to steam, iron glows and conducts heat to whoever wears it.",
+   "counters": [
+    "cold"
+   ],
+   "amplified_by": [
+    "fuel",
+    "oil",
+    "dry_air",
+    "reagent.ember"
+   ],
+   "damped_by": [
+    "soak",
+    "rain",
+    "stone"
+   ],
+   "tells": {
+    "cast": "orange sigil, roar of draught",
+    "light": "SPELL_HEAT",
+    "residue": "scorch shade + ash powder",
+    "residue_game_hours": 24
+   },
+   "actor_status": "burning",
+   "legality_base": "harmful",
+   "doc": "Seed, don't fill: Pyre spells put heat into a few cells and let MatterSim fire do the rest. That is both the fun (a dart into a hayloft) and the perf guardrail."
+  },
+  {
+   "id": "cold",
+   "verb": "still",
+   "property": "temperature (-) and phase change",
+   "school": "school.cold",
+   "rollout": "M9",
+   "base_cost": 6,
+   "skill": "skill.magic.cold",
+   "matter_ops": [
+    "add_heat"
+   ],
+   "op_sign": -1,
+   "does": "Lowers temperature. Water and soak freeze (ice bridges, seals, frozen-in-place targets), lava crusts to stone, heated brittle things shatter from the shock.",
+   "counters": [
+    "heat"
+   ],
+   "amplified_by": [
+    "soak",
+    "water",
+    "night",
+    "reagent.frost"
+   ],
+   "damped_by": [
+    "fire",
+    "hot_ambient"
+   ],
+   "tells": {
+    "cast": "white breath plume, crackle of rime",
+    "light": "COLD",
+    "residue": "frost shade on surfaces until thaw",
+    "residue_game_hours": 6
+   },
+   "actor_status": "chilled",
+   "legality_base": "utility",
+   "doc": "Rime turns water into architecture. Everything it makes melts back at the biome's ambient temperature, so its bridges and walls have visible clocks."
+  },
+  {
+   "id": "charge",
+   "verb": "conduct",
+   "property": "charge / electric",
+   "school": "school.charge",
+   "rollout": "M9",
+   "base_cost": 8,
+   "skill": "skill.magic.charge",
+   "matter_ops": [
+    "discharge"
+   ],
+   "op_sign": 1,
+   "does": "Discharges arcs that flood along electric materials and soaked cells (conductance = max(electric, soak x liquid electric)). With nothing to conduct it heats the struck cell (power x 2) and can light thatch.",
+   "counters": [],
+   "amplified_by": [
+    "soak",
+    "brine",
+    "iron",
+    "storm_weather",
+    "crystal",
+    "reagent.storm"
+   ],
+   "damped_by": [
+    "dry_ground",
+    "desert"
+   ],
+   "tells": {
+    "cast": "blue-white arcs (get_arcs), thunder crack scaled by power",
+    "light": "SPELL_CHARGE",
+    "residue": "fern-shaped scorch on struck ground",
+    "residue_game_hours": 12
+   },
+   "actor_status": "shocked",
+   "legality_base": "harmful",
+   "doc": "Tempest is the payoff school: it is weak alone and devastating on whatever Tide or the weather has soaked."
+  },
+  {
+   "id": "water",
+   "verb": "drench",
+   "property": "soak / liquid",
+   "school": "school.water",
+   "rollout": "M9",
+   "base_cost": 4,
+   "skill": "skill.magic.water",
+   "matter_ops": [
+    "paint"
+   ],
+   "op_sign": 1,
+   "does": "Paints liquid into open cells. Porous cells absorb it (soak), fires are smothered (soak boil pins temperature at 100 C), targets get wet and conductive, rooms flood.",
+   "counters": [
+    "heat"
+   ],
+   "amplified_by": [
+    "rain",
+    "rivers",
+    "reagent.salt"
+   ],
+   "damped_by": [
+    "desert",
+    "heat"
+   ],
+   "tells": {
+    "cast": "rushing-water hiss, blue-green sigil",
+    "light": null,
+    "residue": "wet darkening (VoxelConditions) + puddles",
+    "residue_game_hours": 3
+   },
+   "actor_status": "wet",
+   "legality_base": "benign",
+   "doc": "Tide is the setup school and the firefighter's school. Its consequences are the most visible of all: wet walls, puddles, floods, steam."
+  },
+  {
+   "id": "earth",
+   "verb": "shape",
+   "property": "solids / integrity",
+   "school": "school.earth",
+   "rollout": "M9",
+   "base_cost": 7,
+   "skill": "skill.magic.earth",
+   "matter_ops": [
+    "paint",
+    "paint_box"
+   ],
+   "op_sign": 1,
+   "does": "Conjures fixed stone or loose earth with a lifetime; walls, stairs, bridges, pillars and plugs that decay into sand when the lifetime ends.",
+   "counters": [
+    "air"
+   ],
+   "amplified_by": [
+    "stone_ground",
+    "reagent.ore"
+   ],
+   "damped_by": [
+    "water_ground",
+    "air_gaps"
+   ],
+   "tells": {
+    "cast": "grinding rumble, ochre sigil, dust puff",
+    "light": null,
+    "residue": "sand heaps where conjured stone decayed",
+    "residue_game_hours": 48
+   },
+   "actor_status": "rooted",
+   "legality_base": "utility",
+   "doc": "Earthcraft changes the map for a minute. Conjured stone is not fuel, so it is also the fastest firebreak in the game."
+  },
+  {
+   "id": "air",
+   "verb": "stir",
+   "property": "gas",
+   "school": "school.air",
+   "rollout": "post_M9",
+   "base_cost": 4,
+   "skill": "skill.magic.air",
+   "matter_ops": [
+    "push_gas",
+    "paint_phase"
+   ],
+   "op_sign": 1,
+   "needs_core_token": "air",
+   "does": "Moves gas cells: blows smoke, steam, fumes and fire downwind, clears a room of smoke, fans flames, shoves light actors.",
+   "counters": [
+    "earth"
+   ],
+   "amplified_by": [
+    "wind",
+    "open_sky"
+   ],
+   "damped_by": [
+    "enclosed_rooms"
+   ],
+   "tells": {
+    "cast": "whistle and dust swirl",
+    "light": null,
+    "residue": "none (leaves and ash scattered)",
+    "residue_game_hours": 1
+   },
+   "actor_status": "staggered",
+   "legality_base": "benign",
+   "doc": "Galecraft never damages on its own; it relocates what other schools made. Requires the push_gas op (requested)."
+  },
+  {
+   "id": "rot",
+   "verb": "unmake",
+   "property": "corrosion / integrity",
+   "school": "school.rot",
+   "rollout": "M9",
+   "base_cost": 9,
+   "skill": "skill.magic.rot",
+   "matter_ops": [
+    "paint"
+   ],
+   "op_sign": 1,
+   "does": "Paints corrosive liquid or fumes. Neighbours whose resist is below the corrosive value lose integrity and crumble into their corrode_into material: bars, hinges, doors, shields, crops.",
+   "counters": [
+    "sanctity"
+   ],
+   "amplified_by": [
+    "soak",
+    "grave_ground",
+    "reagent.grave"
+   ],
+   "damped_by": [
+    "sanctity",
+    "fire (burns fumes)"
+   ],
+   "tells": {
+    "cast": "wet sizzle, sickly green sigil, sweet-rotten smell bark",
+    "light": "SPELL_PROFANE",
+    "residue": "pitted, stained voxels; green fumes",
+    "residue_game_hours": 72
+   },
+   "actor_status": "sickened",
+   "legality_base": "feared",
+   "doc": "Rot magic is the burglar's and saboteur's school: rot the prison bars, the bridge ropes, the granary floor. It is slow, so you can watch it work."
+  },
+  {
+   "id": "sanctity",
+   "verb": "hallow",
+   "property": "sanctity field (signed)",
+   "school": "school.sanctity",
+   "rollout": "M9",
+   "base_cost": 8,
+   "skill": "skill.magic.sanctity",
+   "matter_ops": [
+    "paint",
+    "paint_phase"
+   ],
+   "op_sign": 1,
+   "polarity": "signed: +hallow, -profane (modifier 'profane')",
+   "does": "Paints materials carrying sanctity. Opposite-signed neighbours eat each other (MatterSim: |s1*s2| x 1.5 damage, 30 integrity cost). Hallowed ground repels undead, burns cursed things and stops undead regeneration; profane ground does the reverse.",
+   "counters": [
+    "rot",
+    "profane"
+   ],
+   "amplified_by": [
+    "temple",
+    "shrine",
+    "sacred_spring",
+    "reagent.relic"
+   ],
+   "damped_by": [
+    "blighted_land",
+    "necropolis_plain"
+   ],
+   "tells": {
+    "cast": "chant, gold motes (style add), bell tone",
+    "light": "SPELL_HOLY",
+    "residue": "faint gold motes over hallowed ground for its lifetime",
+    "residue_game_hours": 168
+   },
+   "actor_status": "blessed",
+   "legality_base": "benign",
+   "doc": "Litany is a contest of fields. The same rule that makes holy water burn a ghoul makes grave-mist eat a shrine, so desecration is visible physics, not a flag."
+  },
+  {
+   "id": "mind",
+   "verb": "sway",
+   "property": "opinion, fear, calm (people, not matter)",
+   "school": "school.mind",
+   "rollout": "last",
+   "base_cost": 10,
+   "skill": "skill.magic.mind",
+   "matter_ops": [],
+   "op_sign": 0,
+   "does": "Acts on people: calms a brawl, breaks a charge with fear, tilts opinion for a scene. Never on matter.",
+   "counters": [],
+   "amplified_by": [
+    "target Hot/Timid traits",
+    "reagent.dream"
+   ],
+   "damped_by": [
+    "target Loyal/Pious",
+    "sanctity aura"
+   ],
+   "tells": {
+    "cast": "violet shimmer around the target's head, whisper",
+    "light": null,
+    "residue": "target remembers a gap (Info row) once it wears off",
+    "residue_game_hours": 24
+   },
+   "actor_status": "swayed",
+   "legality_base": "forbidden",
+   "doc": "Glamour comes last (GAME_PLAN 4.7). Every Mind effect wears off and the target remembers being bewitched, which is itself a Deed."
+  }
+ ],
+ "schema_mapping": {
+  "doc": "magic.schools currently lists theme names; mapping to core ids (request: switch options to core ids, or add tide/rot_ooze/gale/glamour).",
+  "pyre": "heat",
+  "rime": "cold",
+  "tempest": "charge",
+  "earthcraft": "earth",
+  "litany": "sanctity",
+  "_missing_options": [
+   "water",
+   "rot",
+   "air",
+   "mind"
+  ]
+ }
+}

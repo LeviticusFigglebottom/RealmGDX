@@ -1,0 +1,140 @@
+{
+  "reps": 5,
+  "processor_count": 24,
+  "processor_name": "12th Gen Intel(R) Core(TM) i9-12900K",
+  "engine": "4.8-beta5 (official)",
+  "region_build_ms": 3885.544,
+  "region_size": "(768, 256, 704)",
+  "sections": {
+    "x": 12,
+    "y": 4,
+    "z": 11,
+    "total": 528
+  },
+  "column64_arraymesh_commit_only": {
+    "n": 132,
+    "min_ms": 0.397,
+    "median_ms": 3.939,
+    "p95_ms": 8.207,
+    "max_ms": 11.26,
+    "mean_ms": 4.129,
+    "total_ms": 545.077
+  },
+  "column64_full_height_build_mesh": {
+    "n": 660,
+    "min_ms": 2.761,
+    "median_ms": 21.412,
+    "p95_ms": 44.169,
+    "max_ms": 69.817,
+    "mean_ms": 22.821,
+    "total_ms": 15062.061
+  },
+  "column64_full_height_build_collision": {
+    "n": 660,
+    "min_ms": 79.575,
+    "median_ms": 92.84,
+    "p95_ms": 106.106,
+    "max_ms": 173.181,
+    "mean_ms": 93.803,
+    "total_ms": 61909.757
+  },
+  "region_total_faces": 5464209,
+  "section_kinds": {
+    "empty": 164,
+    "full": 12,
+    "mixed": 352
+  },
+  "section_build_mesh": {
+    "n": 1820,
+    "min_ms": 0.183,
+    "median_ms": 7.243,
+    "p95_ms": 20.67,
+    "max_ms": 31.71,
+    "mean_ms": 8.317,
+    "total_ms": 15136.866
+  },
+  "section_build_collision": {
+    "n": 1820,
+    "min_ms": 12.162,
+    "median_ms": 15.254,
+    "p95_ms": 18.008,
+    "max_ms": 19.225,
+    "mean_ms": 15.149,
+    "total_ms": 27571.701
+  },
+  "section_mesh_plus_collision": {
+    "n": 1820,
+    "min_ms": 12.409,
+    "median_ms": 23.682,
+    "p95_ms": 36.98,
+    "max_ms": 48.149,
+    "mean_ms": 23.466,
+    "total_ms": 42708.567
+  },
+  "section_bake_sky_isolated_66": {
+    "n": 1820,
+    "min_ms": 0.41,
+    "median_ms": 0.628,
+    "p95_ms": 0.727,
+    "max_ms": 0.827,
+    "mean_ms": 0.607,
+    "total_ms": 1104.218
+  },
+  "section_faces": {
+    "median": 14578,
+    "max": 56504
+  },
+  "section_bake_sky_with_neighbours": {
+    "n": 255,
+    "min_ms": 7.243,
+    "median_ms": 41.12,
+    "p95_ms": 86.683,
+    "max_ms": 123.124,
+    "mean_ms": 39.611,
+    "total_ms": 10100.861
+  },
+  "section_bake_sky_with_neighbours_sampled_sections": 51,
+  "bake_sky_single_voxel_change": {
+    "n": 20,
+    "min_ms": 3.263,
+    "median_ms": 10.26,
+    "p95_ms": 45.828,
+    "max_ms": 46.834,
+    "mean_ms": 17.472,
+    "total_ms": 349.443
+  },
+  "bake_sky_whole_region": {
+    "n": 5,
+    "min_ms": 373.645,
+    "median_ms": 374.48,
+    "p95_ms": 374.855,
+    "max_ms": 374.855,
+    "mean_ms": 374.309,
+    "total_ms": 1871.545
+  },
+  "build_chunks64_region_collision_false": {
+    "n": 5,
+    "min_ms": 1600.163,
+    "median_ms": 1684.085,
+    "p95_ms": 1824.677,
+    "max_ms": 1824.677,
+    "mean_ms": 1702.958,
+    "total_ms": 8514.792
+  },
+  "build_chunks64_region_nonempty_chunks": 132,
+  "build_chunks64_region_collision_true": {
+    "n": 5,
+    "min_ms": 2484.78,
+    "median_ms": 2554.194,
+    "p95_ms": 2668.542,
+    "max_ms": 2668.542,
+    "mean_ms": 2574.08,
+    "total_ms": 12870.402
+  },
+  "serial_region_mesh_plus_collision_ms": 15394.36,
+  "mem_end": {
+    "working_set_mib": 392.7,
+    "private_mib": 360.2,
+    "godot_static_mib": 188.9
+  }
+}

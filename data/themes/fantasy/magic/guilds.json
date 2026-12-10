@@ -1,0 +1,114 @@
+{
+ "format": "realm-theme-magic/1",
+ "schema_version": 1,
+ "theme": "fantasy",
+ "doc": "Guild names, rank titles and naming grammar.",
+ "grammar": {
+  "academy": [
+   "The {adj} College of {place}",
+   "The {place} Lyceum",
+   "The Hall of {noun}"
+  ],
+  "temple_order": [
+   "The Order of the {saint}",
+   "The Keepers of {place}",
+   "The {adj} Choir"
+  ],
+  "hedge_circle": [
+   "The {plant} Circle",
+   "The {place} Cunning-folk",
+   "The Hearth-Sisters"
+  ],
+  "war_college": [
+   "The {ruler_house} Sashes",
+   "The Battle-College of {place}"
+  ],
+  "cabal": [
+   "The {adj2} Hand",
+   "The Quiet Choir",
+   "The Grave-Singers of {place}",
+   "The Unlit"
+  ]
+ },
+ "words": {
+  "adj": [
+   "Gilded",
+   "Seventh",
+   "Lamplit",
+   "Brass",
+   "Patient",
+   "Old",
+   "Copper",
+   "Iron"
+  ],
+  "adj2": [
+   "Green",
+   "Black",
+   "Folded",
+   "Sleeping",
+   "Hollow"
+  ],
+  "noun": [
+   "Glyphs",
+   "Candles",
+   "Seven Doors",
+   "Quiet Ink",
+   "Lanterns"
+  ],
+  "plant": [
+   "Rowan",
+   "Elder",
+   "Yarrow",
+   "Hawthorn",
+   "Nettle",
+   "Mallow"
+  ],
+  "saint": [
+   "Lamp",
+   "Well",
+   "Bell",
+   "Hearth-Saint",
+   "Patient Saint",
+   "Drowned Saint"
+  ]
+ },
+ "ranks": {
+  "academy": [
+   "Novice",
+   "Scribe",
+   "Journeyman",
+   "Magister",
+   "Archmagister"
+  ],
+  "temple_order": [
+   "Acolyte",
+   "Cantor",
+   "Font-Keeper",
+   "Prior"
+  ],
+  "hedge_circle": [
+   "Friend",
+   "Sister/Brother",
+   "Elder"
+  ],
+  "war_college": [
+   "Cadet",
+   "Sash",
+   "Captain-Arcane",
+   "Marshal-Arcane"
+  ],
+  "cabal": [
+   "Listener",
+   "Singer",
+   "Hand",
+   "Voice"
+  ]
+ },
+ "skill_rank_titles": [
+  "Novice",
+  "Apprentice",
+  "Journeyman",
+  "Adept",
+  "Master"
+ ]
+}

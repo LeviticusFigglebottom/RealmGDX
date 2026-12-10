@@ -1,0 +1,813 @@
+{
+ "format": "realm-craft/1",
+ "schema_version": 1,
+ "id": "processes",
+ "status": "v1 design 2026-12-10",
+ "theme_boundary": "core tokens, tags and numbers only; every noun is in data/themes/fantasy/crafting/",
+ "doc": "Everything about HOW a thing is made. Each process parameter is either measured in the Bubble (from MatterSim and the player's hands) or, for NPC profiles, taken from the defaults below. Measured values cross into the sim once, quantised, through SIM_CONTRACT 3.3 ingest (fx_from_float_boundary) as arguments of the journaled 'craft' command.",
+ "heat_sources": [
+  {
+   "id": "hs.wood_fire",
+   "control": 0.9,
+   "fuel_material": "wood",
+   "base_peak_c": 900,
+   "bellows_c": 150,
+   "evenness": 0.45,
+   "impurity": 0.02,
+   "smoke": 0.6,
+   "transfer": {},
+   "gate_note": "cannot work any ferrous metal (window starts 850-950 C) without bellows; fine for bronze, copper, silver, gold, cooking",
+   "stations": [
+    "st.campfire",
+    "st.hearth",
+    "st.bloomery",
+    "st.forge",
+    "st.kitchen",
+    "st.oven",
+    "st.smokehouse",
+    "st.brewhouse",
+    "st.alembic",
+    "st.dye_vat",
+    "st.kiln"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.charcoal",
+   "control": 0.9,
+   "fuel_material": "fuel.charcoal",
+   "base_peak_c": 1100,
+   "bellows_c": 250,
+   "evenness": 0.7,
+   "impurity": 0.01,
+   "smoke": 0.1,
+   "transfer": {},
+   "gate_note": "the default; reaches 1350 C with good bellows, enough for everything except a clean star-iron weld",
+   "stations": [
+    "st.bloomery",
+    "st.forge",
+    "st.guild_forge",
+    "st.kitchen",
+    "st.oven",
+    "st.brewhouse",
+    "st.alembic",
+    "st.dye_vat",
+    "st.kiln",
+    "st.glass_furnace"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.coal",
+   "control": 0.8,
+   "fuel_material": "fuel.coal",
+   "base_peak_c": 1200,
+   "bellows_c": 300,
+   "evenness": 0.6,
+   "impurity": 0.12,
+   "smoke": 0.5,
+   "transfer": {},
+   "gate_note": "hot but sulphurous: purity -0.12 unless fluxed (lime, bone ash, salt)",
+   "stations": [
+    "st.bloomery",
+    "st.forge",
+    "st.guild_forge",
+    "st.kiln",
+    "st.glass_furnace"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.peat",
+   "control": 0.95,
+   "fuel_material": "fuel.peat",
+   "base_peak_c": 850,
+   "bellows_c": 150,
+   "evenness": 0.55,
+   "impurity": 0.05,
+   "smoke": 1.0,
+   "transfer": {},
+   "gate_note": "barely works bog iron; the fens' smiths are famous for patience and for their smoked eels",
+   "stations": [
+    "st.campfire",
+    "st.hearth",
+    "st.bloomery",
+    "st.kitchen",
+    "st.smokehouse",
+    "st.brewhouse"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.dung",
+   "control": 0.95,
+   "fuel_material": "fuel.dung",
+   "base_peak_c": 800,
+   "bellows_c": 150,
+   "evenness": 0.5,
+   "impurity": 0.04,
+   "smoke": 0.7,
+   "transfer": {},
+   "gate_note": "steppe smiths work bronze and buy iron bar from caravans",
+   "stations": [
+    "st.campfire",
+    "st.hearth",
+    "st.bloomery",
+    "st.kitchen",
+    "st.smokehouse"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.volcanic_vent",
+   "control": 0.5,
+   "fuel_material": null,
+   "base_peak_c": 1250,
+   "bellows_c": 0,
+   "evenness": 0.5,
+   "impurity": 0.15,
+   "smoke": 0.4,
+   "transfer": {
+    "essence.heat": 0.05
+   },
+   "requires_site": "a vent POI (ashlands, obsidian_fields)",
+   "gate_note": "free, hot, sulphurous; forgefolk flux it with lime",
+   "stations": [
+    "st.vent_forge"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.ember_core",
+   "control": 0.8,
+   "fuel_material": "mon_ember_core",
+   "base_peak_c": 1450,
+   "bellows_c": 100,
+   "evenness": 0.8,
+   "impurity": 0.0,
+   "smoke": 0.0,
+   "transfer": {
+    "essence.heat": 0.12
+   },
+   "consumes": "one ember core per 3 forgings",
+   "gate_note": "a looted elemental heart in your hearth: clean, very hot, faintly ember-touched",
+   "stations": [
+    "st.forge",
+    "st.guild_forge"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.monster_breath",
+   "control": 0.4,
+   "fuel_material": null,
+   "base_peak_c": 1700,
+   "bellows_c": 0,
+   "evenness": 0.35,
+   "impurity": 0.0,
+   "smoke": 0.2,
+   "transfer": {
+    "essence.heat": 0.25
+   },
+   "any_station": true,
+   "since": "M9",
+   "requires": "a bound, tamed or bargained-with breath-weapon creature (quest/Situation); or the Bubble detects real breath cells on the workpiece",
+   "gate_note": "the hottest fire in the world and the least even: skill decides whether you get a legend or a puddle",
+   "stations": [
+    "*"
+   ]
+  },
+  {
+   "id": "hs.magic_flame",
+   "control": 1.0,
+   "fuel_material": null,
+   "base_peak_c": "spell.forge_breath (data/magic/spells.json): +160 C per pulse held, cap 1500 C; previews use 1500",
+   "bellows_c": 0,
+   "evenness": 0.95,
+   "impurity": 0.0,
+   "smoke": 0.0,
+   "transfer": {
+    "resonance": 0.08
+   },
+   "any_station": true,
+   "since": "M9",
+   "spell": "spell.forge_breath",
+   "cost": "exactly the spell's cost: will_cost 10 per pulse (data/magic/spells.json forge_breath); no separate crafting cost",
+   "legality": "the spell's legality_class (utility) under the realm's magic regime (data/magic/legality.json); the cast is a normal act_tag spell.forge_breath",
+   "gate_note": "perfectly even, perfectly clean, and expensive; wizard-smiths are rare and recognisable",
+   "stations": [
+    "*"
+   ]
+  },
+  {
+   "id": "hs.profane_fire",
+   "control": 0.7,
+   "fuel_material": "profane_fire",
+   "base_peak_c": 1100,
+   "bellows_c": 0,
+   "evenness": 0.6,
+   "impurity": 0.03,
+   "smoke": 0.3,
+   "transfer": {
+    "sanctity": -0.2,
+    "essence.rot": 0.1
+   },
+   "any_station": true,
+   "since": "M9",
+   "legality": "profane class (magic legality.json)",
+   "gate_note": "green fire; every piece it touches is grave_touched-eligible",
+   "stations": [
+    "*"
+   ]
+  },
+  {
+   "id": "hs.holy_flame",
+   "control": 0.9,
+   "fuel_material": "fuel.charcoal",
+   "base_peak_c": 1000,
+   "bellows_c": 200,
+   "evenness": 0.7,
+   "impurity": 0.01,
+   "smoke": 0.1,
+   "transfer": {
+    "sanctity": 0.12
+   },
+   "requires": "a consecrated hearth (sanctity >= 0.4 cells under it) with the temple's consent",
+   "gate_note": "temple smiths of pious cultures; the hearth's sanctity is a real MatterSim field",
+   "stations": [
+    "st.temple_forge"
+   ],
+   "since": "M7"
+  },
+  {
+   "id": "hs.solar_lens",
+   "control": 0.85,
+   "fuel_material": null,
+   "base_peak_c": 1200,
+   "bellows_c": 0,
+   "evenness": 0.85,
+   "impurity": 0.0,
+   "smoke": 0.0,
+   "transfer": {
+    "lustre": 0.03
+   },
+   "requires_site": "open sky in daylight: the hearth is a MatterSim brick heated by a focused-light add_heat op while the sun is up and cloud < 0.5 (weather); dead at night and in cloud",
+   "since": "M9",
+   "gate_note": "a quartz or glass lens array (crystal_barrens, oasis): clean and even but only by day; work stops at dusk, which is visible in every lens town",
+   "stations": [
+    "st.forge"
+   ]
+  }
+ ],
+ "heat_source_rules": {
+  "src_max_c": "base_peak_c + (bellows ? bellows_c x bellows_skill : 0); bellows_skill = 0.5 + 0.5 x craft/100. The hottest the source can get; the smith works BELOW it.",
+  "control": "0..1 per source: how well heat can be held at a chosen temperature (magic flame 1.0, peat 0.95, charcoal 0.9, coal 0.8, vent 0.5, dragonfire 0.4). NPC/preview peak in derivation.json step 5.",
+  "measured_in_bubble": "The hearth is a real MatterSim brick: fuel cells use the fuel material's burn_temp; bellows push air (MAGIC request push_gas, or a 'bellows' op that raises burn_temp by bellows_c while pumped). The workpiece's T is sample()d at 3 probe points every 0.25 s. peak_c = max T held for >= 2 s; evenness = 1 - (Tmax - Tmin) / max(Tmax, 1) across the probes, averaged over the heat, quantised to Lvl.",
+  "gate": "If peak_c < the base mix's work_c[0], the piece cannot be shaped: the UI shows the glow colour and the line 'not hot enough' (P3). Above work_c[1] it burns (purity loss, see derivation).",
+  "colour_tell": "The workpiece glow shade is chosen from the heat ramp by T (MatterSim already colours hot cells); smiths judge heat by colour, so can the player.",
+  "npc_default": "NPC profiles use base_peak_c + bellows_c x 0.75 and the listed evenness.",
+  "single_owner": "This file is the ONLY owner of heat sources, stations and quench media. hs.*.stations is derived from stations[].heat_sources ('*' = usable at any station that allows forge.*). STRUCTURES types name st.* ids and supply only what the building decides (station tier from wealth, condition and guild; fuels on hand from npc_profiles.json biome_fuel + culture; the default trough medium = the settlement CraftProfile quench).",
+  "legality_lint": "Every (station, heat source) pair used by examples.json and npc_profiles.json must be legal by this table (checked by the reference generator; proposed config_lint rule C1)."
+ },
+ "quench_media": [
+  {
+   "id": "q.air",
+   "material": "air",
+   "severity": 0.1,
+   "transfer": {},
+   "palette_variant": "scaled",
+   "hazard": null
+  },
+  {
+   "id": "q.water",
+   "material": "water",
+   "severity": 0.8,
+   "transfer": {},
+   "palette_variant": "grey",
+   "hazard": "steam burst: a soak puff around the trough (VoxelConditions). Deterministic hairline crack (brittle +0.05, a visible dark line on the card and the blade) when the post-quench brittle > 0.30 and evenness < 0.6; the preview warns before you commit. No dice."
+  },
+  {
+   "id": "q.brine",
+   "material": "brine",
+   "severity": 0.95,
+   "transfer": {
+    "resist": -0.05,
+    "essence.water": 0.05
+   },
+   "palette_variant": "grey",
+   "hazard": "fastest and harshest; the coast's quench"
+  },
+  {
+   "id": "q.oil",
+   "material": "lamp_oil",
+   "severity": 0.45,
+   "transfer": {
+    "toughness": 0.05
+   },
+   "palette_variant": "blackened",
+   "hazard": "workpiece above 180 C ignites the trough (MatterSim lamp_oil ignite 180): a flare for 1-2 s; in a thatched smithy the flare carries the smith's blame slot (fire is a Deed, P1)"
+  },
+  {
+   "id": "q.fat",
+   "material": "tallow",
+   "severity": 0.4,
+   "transfer": {
+    "toughness": 0.05
+   },
+   "palette_variant": "blackened",
+   "hazard": "as oil, smokier; the kitchen-smith's quench"
+  },
+  {
+   "id": "q.blood",
+   "material": "blood",
+   "severity": 0.6,
+   "transfer": {
+    "sanctity": -0.08,
+    "essence.rot": 0.03,
+    "creature_essence": 0.5
+   },
+   "palette_variant": "rust_dark",
+   "hazard": "carries half the bled creature's essence (drake blood: heat 0.2 x 0.5). Blood of a person: Desecrate deed; blood of a notable: the item's history names them."
+  },
+  {
+   "id": "q.holy_water",
+   "material": "sanctified_water",
+   "severity": 0.8,
+   "transfer": {
+    "sanctity": 0.25
+   },
+   "palette_variant": "gilt",
+   "hazard": "the boil releases sanctity_motes (MatterSim) - visible, and a priest notices a smith wasting it"
+  },
+  {
+   "id": "q.profane_water",
+   "material": "profane_water",
+   "severity": 0.8,
+   "transfer": {
+    "sanctity": -0.25,
+    "essence.rot": 0.08
+   },
+   "palette_variant": "bruise",
+   "hazard": "illegal under feared/banned"
+  },
+  {
+   "id": "q.snow",
+   "material": "frost_shards",
+   "severity": 0.7,
+   "transfer": {
+    "essence.cold": 0.08
+   },
+   "palette_variant": "frosted",
+   "hazard": "only where ambient < 0 C or with frost reagent"
+  },
+  {
+   "id": "q.spring_water",
+   "material": "spring_water",
+   "severity": 0.8,
+   "transfer": {
+    "resonance": 0.05
+   },
+   "palette_variant": "grey",
+   "hazard": "from a ley spring POI"
+  }
+ ],
+ "quench_rules": {
+  "severity": "0..1, derived from the medium's MatterSim heat_capacity x conductivity (water 0.8 = reference)",
+  "when": "within 6 s of leaving the fire (Bubble timer); a late quench uses severity x (1 - late_s/10)",
+  "air_cool": "q.air is what happens if you do nothing"
+ },
+ "tempers": [
+  {
+   "id": "t.none",
+   "temp_c": null,
+   "k": 0.0,
+   "palette_variant": null
+  },
+  {
+   "id": "t.straw",
+   "temp_c": [
+    200,
+    240
+   ],
+   "k": 0.35,
+   "palette_variant": "straw"
+  },
+  {
+   "id": "t.bronze",
+   "temp_c": [
+    240,
+    280
+   ],
+   "k": 0.55,
+   "palette_variant": "bronzed"
+  },
+  {
+   "id": "t.blue",
+   "temp_c": [
+    280,
+    320
+   ],
+   "k": 0.75,
+   "palette_variant": "blued"
+  },
+  {
+   "id": "t.grey",
+   "temp_c": [
+    320,
+    400
+   ],
+   "k": 0.9,
+   "palette_variant": "grey"
+  }
+ ],
+ "stations": [
+  {
+   "id": "st.campfire",
+   "tier": 0,
+   "score": 0.1,
+   "since": "M7",
+   "building_role": null,
+   "structure_types": [
+    "herder_camp",
+    "charcoal_camp",
+    "shepherd_hut",
+    "(player camp)"
+   ],
+   "allows": [
+    "cook.roast",
+    "cook.boil",
+    "cook.smoke",
+    "forge.repair"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.dung",
+    "hs.peat"
+   ]
+  },
+  {
+   "id": "st.hearth",
+   "tier": 1,
+   "score": 0.2,
+   "since": "M7",
+   "building_role": "dwelling|tavern",
+   "structure_types": [
+    "cottage",
+    "longhouse",
+    "farmstead",
+    "hex_hut",
+    "hermitage",
+    "townhouse_row"
+   ],
+   "allows": [
+    "cook.*",
+    "alch.steep",
+    "alch.decoct",
+    "forge.repair"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.peat",
+    "hs.dung"
+   ]
+  },
+  {
+   "id": "st.bloomery",
+   "tier": 1,
+   "score": 0.3,
+   "since": "M7",
+   "building_role": "smithy",
+   "structure_types": [
+    "smithy (poor, village or damaged)",
+    "mine_head"
+   ],
+   "allows": [
+    "smelt",
+    "forge.*"
+   ],
+   "heat_sources": [
+    "hs.charcoal",
+    "hs.peat",
+    "hs.dung",
+    "hs.coal",
+    "hs.wood_fire"
+   ],
+   "doc": "the village smith's bloom hearth: smelts its own bloom and forges it; low station score; the only forge that burns peat or dung"
+  },
+  {
+   "id": "st.forge",
+   "tier": 2,
+   "score": 0.5,
+   "since": "M7",
+   "building_role": "smithy",
+   "structure_types": [
+    "smithy",
+    "armourer",
+    "goldsmith"
+   ],
+   "allows": [
+    "forge.*",
+    "smelt"
+   ],
+   "heat_sources": [
+    "hs.charcoal",
+    "hs.coal",
+    "hs.wood_fire",
+    "hs.ember_core",
+    "hs.solar_lens"
+   ]
+  },
+  {
+   "id": "st.guild_forge",
+   "tier": 3,
+   "score": 0.85,
+   "since": "M9",
+   "building_role": "smithy (city, guild)",
+   "structure_types": [
+    "smithy (guild, city+)",
+    "armourer (guild, city+)"
+   ],
+   "allows": [
+    "forge.*",
+    "smelt",
+    "alloy.crucible"
+   ],
+   "heat_sources": [
+    "hs.charcoal",
+    "hs.coal",
+    "hs.ember_core"
+   ],
+   "doc": "crucible: makes ferrous.steel bar directly"
+  },
+  {
+   "id": "st.vent_forge",
+   "tier": 2,
+   "score": 0.55,
+   "since": "M9",
+   "building_role": "smithy (vent site)",
+   "structure_types": [
+    "smithy (variant vent_forge)"
+   ],
+   "allows": [
+    "forge.*"
+   ],
+   "heat_sources": [
+    "hs.volcanic_vent"
+   ]
+  },
+  {
+   "id": "st.temple_forge",
+   "tier": 2,
+   "score": 0.55,
+   "since": "M9",
+   "building_role": "temple",
+   "structure_types": [
+    "temple (form forge_hall)"
+   ],
+   "allows": [
+    "forge.*"
+   ],
+   "heat_sources": [
+    "hs.holy_flame"
+   ]
+  },
+  {
+   "id": "st.kitchen",
+   "tier": 2,
+   "score": 0.5,
+   "since": "M7",
+   "building_role": "tavern|hall",
+   "structure_types": [
+    "tavern",
+    "inn",
+    "wayside_inn",
+    "caravanserai",
+    "manor_house",
+    "noble_mansion",
+    "pilgrim_hospice",
+    "monastery"
+   ],
+   "allows": [
+    "cook.*"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.charcoal",
+    "hs.peat",
+    "hs.dung"
+   ]
+  },
+  {
+   "id": "st.oven",
+   "tier": 2,
+   "score": 0.5,
+   "since": "M7",
+   "building_role": "workshop (bakery)",
+   "structure_types": [
+    "bakery"
+   ],
+   "allows": [
+    "cook.bake",
+    "cook.roast"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.charcoal"
+   ]
+  },
+  {
+   "id": "st.smokehouse",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M7",
+   "building_role": "workshop",
+   "structure_types": [
+    "fishery"
+   ],
+   "allows": [
+    "cook.smoke",
+    "cook.dry"
+   ],
+   "heat_sources": [
+    "hs.peat",
+    "hs.wood_fire",
+    "hs.dung"
+   ]
+  },
+  {
+   "id": "st.brewhouse",
+   "tier": 2,
+   "score": 0.5,
+   "since": "M9",
+   "building_role": "workshop|tavern",
+   "structure_types": [
+    "brewery",
+    "monastery"
+   ],
+   "allows": [
+    "cook.ferment",
+    "cook.boil",
+    "alch.distil"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.charcoal",
+    "hs.peat"
+   ]
+  },
+  {
+   "id": "st.alembic",
+   "tier": 2,
+   "score": 0.6,
+   "since": "M9",
+   "building_role": "workshop (apothecary)|temple|tower",
+   "structure_types": [
+    "apothecary",
+    "alchemist",
+    "academy",
+    "hex_hut"
+   ],
+   "allows": [
+    "alch.*"
+   ],
+   "heat_sources": [
+    "hs.charcoal",
+    "hs.wood_fire"
+   ]
+  },
+  {
+   "id": "st.knapping_stone",
+   "tier": 0,
+   "score": 0.4,
+   "since": "M7",
+   "building_role": null,
+   "structure_types": [
+    "(anywhere)"
+   ],
+   "allows": [
+    "knap"
+   ],
+   "heat_sources": []
+  },
+  {
+   "id": "st.tannery",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "tannery"
+   ],
+   "allows": [
+    "tan",
+    "sew"
+   ],
+   "heat_sources": []
+  },
+  {
+   "id": "st.workbench",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "cooperage",
+    "bowyer"
+   ],
+   "allows": [
+    "carve",
+    "fletch"
+   ],
+   "heat_sources": [],
+   "doc": "station reserved; bows and hafts use the carve method (GAPS G-71 other crafts)"
+  },
+  {
+   "id": "st.loom",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "weaver"
+   ],
+   "allows": [
+    "weave"
+   ],
+   "heat_sources": [],
+   "doc": "station reserved; process designed with GAPS G-71"
+  },
+  {
+   "id": "st.dye_vat",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "dyeworks"
+   ],
+   "allows": [
+    "dye"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.charcoal"
+   ],
+   "doc": "station reserved; dyes stay curated palette ramps (STYLE N6)"
+  },
+  {
+   "id": "st.kiln",
+   "tier": 1,
+   "score": 0.4,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "pottery",
+    "kiln_works"
+   ],
+   "allows": [
+    "fire_clay"
+   ],
+   "heat_sources": [
+    "hs.wood_fire",
+    "hs.charcoal",
+    "hs.coal"
+   ],
+   "doc": "station reserved; process designed with GAPS G-71"
+  },
+  {
+   "id": "st.glass_furnace",
+   "tier": 2,
+   "score": 0.5,
+   "since": "M13",
+   "building_role": "workshop",
+   "structure_types": [
+    "glassworks"
+   ],
+   "allows": [
+    "glass"
+   ],
+   "heat_sources": [
+    "hs.charcoal",
+    "hs.coal"
+   ],
+   "doc": "station reserved; process designed with GAPS G-71"
+  }
+ ],
+ "time": {
+  "soak": "minutes held inside the work window per heat. ideal = 4 x (1 - workability) + 2. Under ideal: evenness x (soak/ideal). Over 2 x ideal: purity -0.02 per extra 5 min (scale), and for steel edge -0.03 per extra 5 min (decarburised).",
+  "folds": "0..12. Each fold: 1 extra heat, 3 % mass lost to scale (the piece is visibly smaller), purity gain with diminishing returns (derivation.json). Bronze and noble metals do not fold; they are hammered (work_hammer) instead, same curve.",
+  "temper_minutes": "fixed 10 game-minutes at the band temperature; over-temper (the bar passes the band) slides to the next band, which the player sees as the colour running",
+  "cooking_and_alchemy": "see cooking.json methods and alchemy.json processes: time is the main lever there"
+ },
+ "tool_quality": {
+  "source": "the hammer/tongs/knife/pot item's quality (u8)/255",
+  "weight_in_precision": 0.2,
+  "doc": "A masterwork hammer is a real advantage; an improvised rock hammer caps precision at 0.6."
+ },
+ "skill": {
+  "source": "Person skill 'craft' (or the requested 'cooking'/'alchemy', see CRAFTING.md 12)",
+  "weight_in_precision": 0.45,
+  "player_timing": "simple mode ignores the hammer-timing minigame; standard/deep blend 50 % character skill and 50 % the player's timing score (crafting.complexity)"
+ },
+ "methods_doc": "Non-heat shaping methods: knap (obsidian, flint), grind (crystal), carve (wood, bone), lace (scales, chitin), sew (cloth, hide), tan (hide -> leather, uses tannin/bark/brains; time 3-10 days). They skip heat_source and quench; skill, tool and time apply as for forging."
+}

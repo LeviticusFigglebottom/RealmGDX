@@ -1,0 +1,43 @@
+# daggerfall_classic
+year=0 tick=0 H=0xf8e58cfc809e152e
+year=10 tick=5184000 H=0x2ffaf05e13119b31
+year=20 tick=10368000 H=0x243298487e89f388
+year=30 tick=15552000 H=0xe6566e0a6487433e
+year=40 tick=20736000 H=0xdc91444dc43f7d73
+year=50 tick=25920000 H=0x63e1b2a98c565728
+# dark_age
+year=0 tick=0 H=0x9e03af392618e3fe
+year=10 tick=5184000 H=0xfb223293460d97f6
+year=20 tick=10368000 H=0xf83365ab4d79aa92
+year=30 tick=15552000 H=0xfa8a0e8b2d23608c
+year=40 tick=20736000 H=0x1fd76f3b1f02370f
+year=50 tick=25920000 H=0x89ffb7df1856c233
+# free_cities
+year=0 tick=0 H=0x1b26743ab41a6365
+year=10 tick=5184000 H=0xc2e116c944e8bbb9
+year=20 tick=10368000 H=0x8ac24801c2715520
+year=30 tick=15552000 H=0xdd1c14c9b8a1baf7
+year=40 tick=20736000 H=0x6778187a555a40a1
+year=50 tick=25920000 H=0xdc435437aa073f06
+# frontier_colonies
+year=0 tick=0 H=0xc989edb7982afde3
+year=10 tick=5184000 H=0xf08946fc7b1a0f32
+year=20 tick=10368000 H=0x3ea344cc878e5df6
+year=30 tick=15552000 H=0x47bf27aa238d8fa1
+year=40 tick=20736000 H=0xff345a204882a7dd
+year=50 tick=25920000 H=0x9a7269f3a67d57de
+# old_empire
+year=0 tick=0 H=0x2a9e8e9d2578d4fb
+year=10 tick=5184000 H=0x6d3f7661a839879c
+year=20 tick=10368000 H=0x642289c5cf1614da
+year=30 tick=15552000 H=0xbefaa60c06b00c94
+year=40 tick=20736000 H=0x06d74d6b0775ab2d
+year=50 tick=25920000 H=0x9e05dfed6996e512
+# shattered_provinces
+year=0 tick=0 H=0xc25be2fd067c645e
+year=10 tick=5184000 H=0x35d743eead8e5c17
+year=20 tick=10368000 H=0xd837fa39fde98423
+year=30 tick=15552000 H=0xbdf63743b159d6b3
+year=40 tick=20736000 H=0x96b7fd9d5ffb6dbf
+year=50 tick=25920000 H=0x4d549e823079f1c6
+# roundtrip old_empire seed 2 save@y30 load -> y50: straight 0x96c7a266098dd534 loaded 0x96c7a266098dd534 MATCH

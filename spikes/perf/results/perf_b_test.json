@@ -1,0 +1,499 @@
+{
+  "reps": 1,
+  "mem_start": {
+    "working_set_mib": 114.3,
+    "private_mib": 79.5,
+    "godot_static_mib": 48.5
+  },
+  "cottage_build": {
+    "n": 3,
+    "min_ms": 78.789,
+    "median_ms": 79.449,
+    "p95_ms": 80.17,
+    "max_ms": 80.17,
+    "mean_ms": 79.469,
+    "total_ms": 238.408
+  },
+  "cottage_build_in_region_volume": {
+    "n": 1,
+    "min_ms": 78.523,
+    "median_ms": 78.523,
+    "p95_ms": 78.523,
+    "max_ms": 78.523,
+    "mean_ms": 78.523,
+    "total_ms": 78.523
+  },
+  "set_voxel_call_ns": 28.36,
+  "pal_pick_call_ns": 217.255,
+  "slice_build_total": {
+    "n": 1,
+    "min_ms": 463.132,
+    "median_ms": 463.132,
+    "p95_ms": 463.132,
+    "max_ms": 463.132,
+    "mean_ms": 463.132,
+    "total_ms": 463.132
+  },
+  "region_build_total": {
+    "n": 1,
+    "min_ms": 3535.935,
+    "median_ms": 3535.935,
+    "p95_ms": 3535.935,
+    "max_ms": 3535.935,
+    "mean_ms": 3535.935,
+    "total_ms": 3535.935
+  },
+  "region_breakdown_matches_build": false,
+  "region_build_breakdown": {
+    "0_prelude_stream": {
+      "n": 1,
+      "min_ms": 64.002,
+      "median_ms": 64.002,
+      "p95_ms": 64.002,
+      "max_ms": 64.002,
+      "mean_ms": 64.002,
+      "total_ms": 64.002
+    },
+    "1_create_palette": {
+      "n": 1,
+      "min_ms": 22.572,
+      "median_ms": 22.572,
+      "p95_ms": 22.572,
+      "max_ms": 22.572,
+      "mean_ms": 22.572,
+      "total_ms": 22.572
+    },
+    "2_terrain": {
+      "n": 1,
+      "min_ms": 1386.652,
+      "median_ms": 1386.652,
+      "p95_ms": 1386.652,
+      "max_ms": 1386.652,
+      "mean_ms": 1386.652,
+      "total_ms": 1386.652
+    },
+    "3_cottage": {
+      "n": 1,
+      "min_ms": 79.886,
+      "median_ms": 79.886,
+      "p95_ms": 79.886,
+      "max_ms": 79.886,
+      "mean_ms": 79.886,
+      "total_ms": 79.886
+    },
+    "4_tile_trees_rocks": {
+      "n": 1,
+      "min_ms": 203.747,
+      "median_ms": 203.747,
+      "p95_ms": 203.747,
+      "max_ms": 203.747,
+      "mean_ms": 203.747,
+      "total_ms": 203.747
+    },
+    "5_fence_camp_dressing": {
+      "n": 1,
+      "min_ms": 39.928,
+      "median_ms": 39.928,
+      "p95_ms": 39.928,
+      "max_ms": 39.928,
+      "mean_ms": 39.928,
+      "total_ms": 39.928
+    },
+    "6_structures": {
+      "n": 1,
+      "min_ms": 32.706,
+      "median_ms": 32.706,
+      "p95_ms": 32.706,
+      "max_ms": 32.706,
+      "mean_ms": 32.706,
+      "total_ms": 32.706
+    },
+    "7_forest": {
+      "n": 1,
+      "min_ms": 2081.444,
+      "median_ms": 2081.444,
+      "p95_ms": 2081.444,
+      "max_ms": 2081.444,
+      "mean_ms": 2081.444,
+      "total_ms": 2081.444
+    },
+    "8_shore": {
+      "n": 1,
+      "min_ms": 7.011,
+      "median_ms": 7.011,
+      "p95_ms": 7.011,
+      "max_ms": 7.011,
+      "mean_ms": 7.011,
+      "total_ms": 7.011
+    },
+    "9_water_levels": {
+      "n": 1,
+      "min_ms": 77.742,
+      "median_ms": 77.742,
+      "p95_ms": 77.742,
+      "max_ms": 77.742,
+      "mean_ms": 77.742,
+      "total_ms": 77.742
+    }
+  },
+  "dungeon_bake_sky_whole_ms": 253.286,
+  "dungeon_build_chunks80_ms": 5857.682,
+  "dungeon_build_total": {
+    "n": 1,
+    "min_ms": 12267.415,
+    "median_ms": 12267.415,
+    "p95_ms": 12267.415,
+    "max_ms": 12267.415,
+    "mean_ms": 12267.415,
+    "total_ms": 12267.415
+  },
+  "dense_volume_memory": {
+    "before_create": {
+      "working_set_mib": 114.2,
+      "private_mib": 77.3,
+      "godot_static_mib": 48.7
+    },
+    "after_create_empty": {
+      "working_set_mib": 223.6,
+      "private_mib": 186.9,
+      "godot_static_mib": 48.7
+    },
+    "after_build": {
+      "working_set_mib": 224.3,
+      "private_mib": 187.6,
+      "godot_static_mib": 49.1
+    },
+    "after_get_data_copy": {
+      "working_set_mib": 334.2,
+      "private_mib": 297.6,
+      "godot_static_mib": 158.5
+    },
+    "voxels": 114688000,
+    "solid_voxels": 89190842,
+    "after_build_chunks": {
+      "working_set_mib": 880.8,
+      "private_mib": 848.7,
+      "godot_static_mib": 706.4
+    },
+    "mesh": {
+      "chunks": 72,
+      "vertices": 14239736,
+      "indices": 21359604,
+      "collision_vertices": 2360208,
+      "est_mesh_mib_uncompressed": 842.0,
+      "est_collision_mib": 27.0
+    }
+  },
+  "dungeon_breakdown_matches_build": true,
+  "dungeon_build_breakdown": {
+    "00_create_fill": {
+      "n": 1,
+      "min_ms": 110.248,
+      "median_ms": 110.248,
+      "p95_ms": 110.248,
+      "max_ms": 110.248,
+      "mean_ms": 110.248,
+      "total_ms": 110.248
+    },
+    "01_carve_dress": {
+      "n": 1,
+      "min_ms": 1852.634,
+      "median_ms": 1852.634,
+      "p95_ms": 1852.634,
+      "max_ms": 1852.634,
+      "mean_ms": 1852.634,
+      "total_ms": 1852.634
+    },
+    "02_stalactites_pillars": {
+      "n": 1,
+      "min_ms": 251.179,
+      "median_ms": 251.179,
+      "p95_ms": 251.179,
+      "max_ms": 251.179,
+      "mean_ms": 251.179,
+      "total_ms": 251.179
+    },
+    "03_tunnel_frames": {
+      "n": 1,
+      "min_ms": 37.361,
+      "median_ms": 37.361,
+      "p95_ms": 37.361,
+      "max_ms": 37.361,
+      "mean_ms": 37.361,
+      "total_ms": 37.361
+    },
+    "04_gallery_door_cavein_hall": {
+      "n": 1,
+      "min_ms": 1259.34,
+      "median_ms": 1259.34,
+      "p95_ms": 1259.34,
+      "max_ms": 1259.34,
+      "mean_ms": 1259.34,
+      "total_ms": 1259.34
+    },
+    "05_chapel": {
+      "n": 1,
+      "min_ms": 2465.897,
+      "median_ms": 2465.897,
+      "p95_ms": 2465.897,
+      "max_ms": 2465.897,
+      "mean_ms": 2465.897,
+      "total_ms": 2465.897
+    },
+    "06_shop": {
+      "n": 1,
+      "min_ms": 718.038,
+      "median_ms": 718.038,
+      "p95_ms": 718.038,
+      "max_ms": 718.038,
+      "mean_ms": 718.038,
+      "total_ms": 718.038
+    },
+    "07_inn": {
+      "n": 1,
+      "min_ms": 1879.613,
+      "median_ms": 1879.613,
+      "p95_ms": 1879.613,
+      "max_ms": 1879.613,
+      "mean_ms": 1879.613,
+      "total_ms": 1879.613
+    },
+    "08_prison": {
+      "n": 1,
+      "min_ms": 1850.357,
+      "median_ms": 1850.357,
+      "p95_ms": 1850.357,
+      "max_ms": 1850.357,
+      "mean_ms": 1850.357,
+      "total_ms": 1850.357
+    },
+    "09_undercroft": {
+      "n": 1,
+      "min_ms": 1810.91,
+      "median_ms": 1810.91,
+      "p95_ms": 1810.91,
+      "max_ms": 1810.91,
+      "mean_ms": 1810.91,
+      "total_ms": 1810.91
+    },
+    "10_grates_floorhole": {
+      "n": 1,
+      "min_ms": 0.83,
+      "median_ms": 0.83,
+      "p95_ms": 0.83,
+      "max_ms": 0.83,
+      "mean_ms": 0.83,
+      "total_ms": 0.83
+    },
+    "11_life": {
+      "n": 1,
+      "min_ms": 119.572,
+      "median_ms": 119.572,
+      "p95_ms": 119.572,
+      "max_ms": 119.572,
+      "mean_ms": 119.572,
+      "total_ms": 119.572
+    }
+  },
+  "characters": {
+    "villager": {
+      "n": 20,
+      "min_ms": 3.288,
+      "median_ms": 3.379,
+      "p95_ms": 3.417,
+      "max_ms": 3.5,
+      "mean_ms": 3.372,
+      "total_ms": 67.447
+    },
+    "trader": {
+      "n": 20,
+      "min_ms": 15.461,
+      "median_ms": 15.659,
+      "p95_ms": 16.061,
+      "max_ms": 16.516,
+      "mean_ms": 15.712,
+      "total_ms": 314.241
+    },
+    "innkeeper": {
+      "n": 20,
+      "min_ms": 16.359,
+      "median_ms": 16.537,
+      "p95_ms": 16.857,
+      "max_ms": 16.887,
+      "mean_ms": 16.574,
+      "total_ms": 331.475
+    },
+    "prisoner": {
+      "n": 20,
+      "min_ms": 8.255,
+      "median_ms": 8.318,
+      "p95_ms": 8.409,
+      "max_ms": 8.449,
+      "mean_ms": 8.333,
+      "total_ms": 166.656
+    },
+    "goblin_priest": {
+      "n": 20,
+      "min_ms": 11.445,
+      "median_ms": 11.546,
+      "p95_ms": 11.646,
+      "max_ms": 11.684,
+      "mean_ms": 11.556,
+      "total_ms": 231.121
+    },
+    "patron_00": {
+      "n": 20,
+      "min_ms": 34.601,
+      "median_ms": 35.236,
+      "p95_ms": 35.542,
+      "max_ms": 35.556,
+      "mean_ms": 35.197,
+      "total_ms": 703.932
+    },
+    "patron_01": {
+      "n": 20,
+      "min_ms": 31.32,
+      "median_ms": 31.663,
+      "p95_ms": 32.116,
+      "max_ms": 32.234,
+      "mean_ms": 31.698,
+      "total_ms": 633.962
+    },
+    "patron_02": {
+      "n": 20,
+      "min_ms": 18.927,
+      "median_ms": 19.152,
+      "p95_ms": 19.327,
+      "max_ms": 19.4,
+      "mean_ms": 19.173,
+      "total_ms": 383.453
+    },
+    "patron_03": {
+      "n": 20,
+      "min_ms": 52.368,
+      "median_ms": 53.071,
+      "p95_ms": 53.362,
+      "max_ms": 55.219,
+      "mean_ms": 53.092,
+      "total_ms": 1061.835
+    },
+    "patron_04": {
+      "n": 20,
+      "min_ms": 30.423,
+      "median_ms": 30.991,
+      "p95_ms": 31.352,
+      "max_ms": 31.55,
+      "mean_ms": 30.957,
+      "total_ms": 619.143
+    },
+    "patron_05": {
+      "n": 20,
+      "min_ms": 33.608,
+      "median_ms": 34.069,
+      "p95_ms": 34.391,
+      "max_ms": 34.449,
+      "mean_ms": 34.103,
+      "total_ms": 682.065
+    },
+    "patron_06": {
+      "n": 20,
+      "min_ms": 31.588,
+      "median_ms": 31.997,
+      "p95_ms": 32.398,
+      "max_ms": 32.408,
+      "mean_ms": 31.993,
+      "total_ms": 639.859
+    },
+    "patron_07": {
+      "n": 20,
+      "min_ms": 30.065,
+      "median_ms": 30.41,
+      "p95_ms": 31.181,
+      "max_ms": 31.322,
+      "mean_ms": 30.651,
+      "total_ms": 613.029
+    },
+    "patron_08": {
+      "n": 20,
+      "min_ms": 18.113,
+      "median_ms": 18.651,
+      "p95_ms": 18.964,
+      "max_ms": 19.008,
+      "mean_ms": 18.628,
+      "total_ms": 372.558
+    },
+    "patron_09": {
+      "n": 20,
+      "min_ms": 28.992,
+      "median_ms": 29.276,
+      "p95_ms": 29.555,
+      "max_ms": 29.602,
+      "mean_ms": 29.3,
+      "total_ms": 585.994
+    },
+    "patron_10": {
+      "n": 20,
+      "min_ms": 32.07,
+      "median_ms": 32.233,
+      "p95_ms": 32.716,
+      "max_ms": 32.759,
+      "mean_ms": 32.293,
+      "total_ms": 645.853
+    },
+    "patron_11": {
+      "n": 20,
+      "min_ms": 28.777,
+      "median_ms": 29.073,
+      "p95_ms": 29.533,
+      "max_ms": 29.651,
+      "mean_ms": 29.109,
+      "total_ms": 582.185
+    },
+    "skeleton_00_slumped": {
+      "n": 20,
+      "min_ms": 6.954,
+      "median_ms": 7.018,
+      "p95_ms": 7.107,
+      "max_ms": 7.317,
+      "mean_ms": 7.041,
+      "total_ms": 140.818
+    },
+    "skeleton_01_slumped": {
+      "n": 20,
+      "min_ms": 6.95,
+      "median_ms": 7.038,
+      "p95_ms": 7.143,
+      "max_ms": 7.154,
+      "mean_ms": 7.045,
+      "total_ms": 140.891
+    },
+    "skeleton_02_hung": {
+      "n": 20,
+      "min_ms": 6.506,
+      "median_ms": 6.598,
+      "p95_ms": 6.645,
+      "max_ms": 6.655,
+      "mean_ms": 6.593,
+      "total_ms": 131.862
+    },
+    "door_all_18": {
+      "n": 20,
+      "min_ms": 40.418,
+      "median_ms": 40.93,
+      "p95_ms": 41.43,
+      "max_ms": 41.617,
+      "mean_ms": 40.984,
+      "total_ms": 819.684
+    },
+    "villager_build_mesh": {
+      "n": 20,
+      "min_ms": 0.631,
+      "median_ms": 0.648,
+      "p95_ms": 0.706,
+      "max_ms": 1.008,
+      "mean_ms": 0.67,
+      "total_ms": 13.4
+    },
+    "villager_size": "(13, 26, 8)"
+  }
+}

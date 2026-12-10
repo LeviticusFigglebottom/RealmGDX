@@ -1,0 +1,106 @@
+chronicle_cli preset=old_empire seed=3 years=100 threads=8 settlements=40 provinces=13 realms=3 notables=287 households=3819 population=17029
+[y  1 m07] #12     WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y  1 m10] #20     PEACE     the Empire of Evaemere and the Kingdom of Norawyn make peace
+[y  2 m01] #33     DEATH     Sigurd of Evaefell, ruler of the Kingdom of Selewick, dies aged 56
+[y  2 m01] #34     CROWN     Brana of Halardor succeeds Sigurd of Evaefell in the Kingdom of Selewick
+[y  7 m03] #84     PLAGUE    pestilence in the province of Kelarven
+[y 11 m08] #137    WAR       the Empire of Evaemere declares war on the Kingdom of Selewick
+[y 11 m10] #141    CAPTURE   the Empire of Evaemere takes Zanodor (pop 568) from the Kingdom of Selewick
+[y 11 m11] #149    FALL      the Kingdom of Selewick is no more (taken by the Empire of Evaemere)
+[y 12 m07] #159    WAR       the Empire of Evaemere declares war on the Kingdom of Norawyn
+[y 12 m09] #167    CAPTURE   the Empire of Evaemere takes Draamere (pop 1419) from the Kingdom of Norawyn
+[y 12 m09] #169    FALL      the Kingdom of Norawyn is no more (taken by the Empire of Evaemere)
+[y 15 m03] #202    PLAGUE    pestilence in the province of Asharford
+[y 17 m10] #224    DEATH     Bertha of Yrilias, ruler of the Empire of Evaemere, dies aged 62
+[y 17 m10] #225    CROWN     Corwin of Beliaford succeeds Bertha of Yrilias in the Empire of Evaemere
+[y 31 m08] #385    PLAGUE    pestilence in the province of Gwynenric
+[y 38 m05] #463    PLAGUE    pestilence in the province of Corendor
+[y 41 m06] #488    DEATH     Corwin of Beliaford, ruler of the Empire of Evaemere, dies aged 45
+[y 41 m06] #489    CROWN     Odo of Bramemar succeeds Corwin of Beliaford in the Empire of Evaemere
+[y 42 m01] #496    PLAGUE    pestilence in the province of Kelarven
+[y 58 m10] #642    PLAGUE    pestilence in the province of Ulofell
+[y 63 m11] #689    PLAGUE    pestilence in the province of Rosemere
+[y 63 m12] #692    FAMINE    hunger in Draamere (after the drought/plague)
+[y 65 m08] #703    PLAGUE    pestilence in the province of Ulofell
+[y 67 m03] #724    MUTINY    Ivo of Yriafell rises against the Empire of Evaemere: 8 settlements break away as the Principality of Keleford
+[y 67 m03] #725    RECOGNISE the Empire of Evaemere accepts the independence of the Principality of Keleford
+[y 67 m07] #728    WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 67 m09] #732    CAPTURE   the Principality of Keleford takes Fenilstead (pop 605) from the Empire of Evaemere
+[y 68 m02] #744    CAPTURE   the Empire of Evaemere takes Kelunstead (pop 753) from the Principality of Keleford
+[y 68 m04] #747    CAPTURE   the Empire of Evaemere takes Fenilstead (pop 612) from the Principality of Keleford
+[y 68 m10] #762    CAPTURE   the Empire of Evaemere takes Eluwyn (pop 834) from the Principality of Keleford
+[y 69 m01] #770    CAPTURE   the Empire of Evaemere takes Aliwick (pop 621) from the Principality of Keleford
+[y 69 m08] #783    CAPTURE   the Principality of Keleford takes Aliwick (pop 621) from the Empire of Evaemere
+[y 70 m03] #800    PEACE     the Empire of Evaemere and the Principality of Keleford make peace
+[y 73 m06] #832    FAMINE    hunger in Ulormund (after the drought/plague)
+[y 74 m11] #857    FAMINE    hunger in Ulormund (after the drought/plague)
+[y 75 m03] #863    WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 75 m05] #876    CAPTURE   the Empire of Evaemere takes Fenilstead (pop 498) from the Principality of Keleford
+[y 75 m07] #900    MUTINY    Leofric of Coruthas rises against the Empire of Evaemere: 17 settlements break away as the Principality of Quenoven
+[y 75 m07] #901    WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 75 m09] #910    PEACE     the Empire of Evaemere and the Principality of Keleford make peace
+[y 75 m11] #921    PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 77 m08] #940    WAR       the Empire of Evaemere declares war on the Principality of Keleford
+[y 77 m08] #941    PLAGUE    pestilence in the province of Noraemund
+[y 77 m09] #944    CAPTURE   the Empire of Evaemere takes Aliwick (pop 617) from the Principality of Keleford
+[y 78 m02] #951    CAPTURE   the Principality of Keleford takes Eluwyn (pop 744) from the Empire of Evaemere
+[y 78 m04] #954    FAMINE    hunger in Draamere
+[y 78 m06] #955    PEACE     the Principality of Keleford and the Empire of Evaemere make peace
+[y 79 m09] #966    WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 79 m10] #972    CAPTURE   the Empire of Evaemere takes Draagard (pop 871) from the Principality of Quenoven
+[y 80 m06] #984    CAPTURE   the Principality of Quenoven takes Aliwick (pop 618) from the Empire of Evaemere
+[y 81 m01] #995    PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 82 m08] #1008   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 82 m09] #1011   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 85 m11] #1031   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 86 m02] #1044   MUTINY    Njal of Coregard rises against the Empire of Evaemere: 6 settlements break away as the Principality of Draarias
+[y 86 m02] #1045   WAR       the Empire of Evaemere declares war on the Principality of Draarias
+[y 86 m05] #1054   PEACE     the Principality of Draarias and the Empire of Evaemere make peace
+[y 86 m11] #1064   CAPTURE   the Principality of Quenoven takes Ulobrook (pop 505) from the Empire of Evaemere
+[y 87 m01] #1069   WAR       the Empire of Evaemere declares war on the Principality of Draarias
+[y 87 m02] #1071   WAR       the Principality of Keleford declares war on the Principality of Quenoven
+[y 87 m02] #1072   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 87 m06] #1081   CAPTURE   the Principality of Keleford takes Aliwick (pop 598) from the Principality of Quenoven
+[y 87 m07] #1082   PEACE     the Principality of Draarias and the Empire of Evaemere make peace
+[y 87 m09] #1085   PEACE     the Principality of Quenoven and the Principality of Keleford make peace
+[y 88 m08] #1095   WAR       the Principality of Quenoven declares war on the Principality of Draarias
+[y 88 m09] #1097   WAR       the Principality of Quenoven declares war on the Empire of Evaemere
+[y 89 m03] #1128   PLAGUE    pestilence in the province of Ulofell
+[y 89 m08] #1142   WAR       the Empire of Evaemere declares war on the Principality of Draarias
+[y 89 m10] #1144   WAR       the Principality of Keleford declares war on the Principality of Draarias
+[y 89 m11] #1147   WAR       the Principality of Keleford declares war on the Principality of Quenoven
+[y 89 m12] #1151   CAPTURE   the Principality of Keleford takes Fenilstead (pop 504) from the Principality of Quenoven
+[y 90 m02] #1154   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 90 m03] #1159   CAPTURE   the Principality of Keleford takes Kelunstead (pop 743) from the Principality of Quenoven
+[y 90 m05] #1169   PEACE     the Principality of Draarias and the Principality of Keleford make peace
+[y 90 m05] #1170   PEACE     the Principality of Quenoven and the Principality of Draarias make peace
+[y 90 m06] #1172   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 90 m07] #1173   PEACE     the Principality of Quenoven and the Principality of Keleford make peace
+[y 90 m07] #1174   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 90 m09] #1178   PEACE     the Empire of Evaemere and the Principality of Draarias make peace
+[y 90 m12] #1179   WAR       the Empire of Evaemere declares war on the Principality of Draarias
+[y 90 m12] #1180   WAR       the Principality of Keleford declares war on the Empire of Evaemere
+[y 91 m01] #1183   PEACE     the Principality of Draarias and the Empire of Evaemere make peace
+[y 91 m01] #1185   PLAGUE    pestilence in the province of Dununwyn
+[y 91 m02] #1188   PEACE     the Empire of Evaemere and the Principality of Keleford make peace
+[y 91 m02] #1189   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 91 m03] #1192   PEACE     the Empire of Evaemere and the Principality of Quenoven make peace
+[y 91 m07] #1196   WAR       the Empire of Evaemere declares war on the Principality of Draarias
+[y 91 m08] #1200   FALL      the Principality of Draarias is no more (taken by the Empire of Evaemere)
+[y 91 m11] #1202   PLAGUE    pestilence in the province of Kelaemund
+[y 92 m05] #1206   PLAGUE    pestilence in the province of Wiluven
+[y 93 m03] #1218   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 93 m10] #1230   PEACE     the Principality of Quenoven and the Empire of Evaemere make peace
+[y 94 m06] #1237   WAR       the Empire of Evaemere declares war on the Principality of Quenoven
+[y 94 m07] #1242   FALL      the Principality of Quenoven is no more (taken by the Empire of Evaemere)
+[y 97 m03] #1285   MUTINY    Leofric of Toraven rises against the Empire of Evaemere: 21 settlements break away as the Free League of Rosiathas
+[y 97 m03] #1287   RECOGNISE the Empire of Evaemere accepts the independence of the Free League of Rosiathas
+[y 97 m04] #1288   WAR       the Free League of Rosiathas declares war on the Empire of Evaemere
+[y 98 m01] #1328   FAMINE    hunger in Ulormund
+[y 98 m04] #1339   PEACE     the Free League of Rosiathas and the Empire of Evaemere make peace
+[y 99 m09] #1356   WAR       the Principality of Keleford declares war on the Empire of Evaemere
+--- summary at year 100 ---
+population 15376, events 1375: wars 27, mutinies 4 (recognised 2), captures 87, battles 64, realms fallen 4, annexations 0, successions 3, plots revealed 0, executions 0, plagues 13, droughts 30, famines 113
+  the Empire of Evaemere                       settlements   8  pop   2947  cohesion 0.33  legitimacy 0.42  admin 9.6/7.8  ruler Odo of Bramemar
+  the Principality of Keleford                 settlements  11  pop   7532  cohesion 0.90  legitimacy 0.60  admin 9.1/14.3  ruler Ivo of Yriafell
+  the Free League of Rosiathas                 settlements  21  pop   4897  cohesion 0.72  legitimacy 0.48  admin 7.9/19.0  ruler Leofric of Toraven

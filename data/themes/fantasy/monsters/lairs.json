@@ -1,0 +1,353 @@
+{
+ "format": "realm-theme-fantasy-monster-lairs",
+ "schema_version": 1,
+ "status": "v1 draft 2026-12-10",
+ "doc": "Display names and naming grammar for lairs. A named lair is '{the} {adj} {noun}' or '{founder}'s {noun}' or named after the Event that made it famous ('the Den Where Wenna Died'). Stage words describe it in rumours.",
+ "lairs": {
+  "bandit_camp": {
+   "name": "Bandit Camp"
+  },
+  "barrow": {
+   "name": "Barrow"
+  },
+  "battlefield": {
+   "name": "Battlefield"
+  },
+  "blight_heart": {
+   "name": "Blight Heart"
+  },
+  "bog_body_site": {
+   "name": "Bog Body Site"
+  },
+  "bog_pool": {
+   "name": "Bog Pool"
+  },
+  "bone_pit": {
+   "name": "Bone Pit"
+  },
+  "buried_city": {
+   "name": "Buried City"
+  },
+  "buried_village": {
+   "name": "Ash-Buried Village"
+  },
+  "cave_mouth": {
+   "name": "Cave Mouth"
+  },
+  "cave_river": {
+   "name": "Drowned Cave River"
+  },
+  "cenote": {
+   "name": "Serpent Cenote"
+  },
+  "chalk_figure": {
+   "name": "Chalk Figure"
+  },
+  "channel": {
+   "name": "Croc Channel"
+  },
+  "chimney": {
+   "name": "Drake's Chimney"
+  },
+  "cliff_dwellings": {
+   "name": "Cliff Dwellings"
+  },
+  "creek": {
+   "name": "Tidal Creek"
+  },
+  "crossroads": {
+   "name": "Crossroads Grave"
+  },
+  "crypt": {
+   "name": "Crypt"
+  },
+  "deep_channel": {
+   "name": "Kraken Channel"
+  },
+  "deep_crevasse": {
+   "name": "Wyrm Crevasse"
+  },
+  "deep_water": {
+   "name": "Deep Water"
+  },
+  "dragon_skeleton": {
+   "name": "Dragon Skeleton"
+  },
+  "drowned_village": {
+   "name": "Drowned Village"
+  },
+  "dune_sea": {
+   "name": "Dune Sea"
+  },
+  "dungeon_room": {
+   "name": "Vault"
+  },
+  "eyrie": {
+   "name": "Eyrie"
+  },
+  "fairy_ring": {
+   "name": "Fairy Ring"
+  },
+  "field_edge": {
+   "name": "Haunted Field"
+  },
+  "floodgate": {
+   "name": "Floodgate"
+  },
+  "frozen_lake": {
+   "name": "Frozen Lake"
+  },
+  "geode_grotto": {
+   "name": "Geode Grotto"
+  },
+  "giant_grave": {
+   "name": "Giant Grave"
+  },
+  "giant_tree": {
+   "name": "Giant Tree"
+  },
+  "glade": {
+   "name": "Birch Glade"
+  },
+  "glass_garden": {
+   "name": "Glass Garden"
+  },
+  "gravity_well": {
+   "name": "Gravity Well"
+  },
+  "haunt": {
+   "name": "Haunted Place"
+  },
+  "hive": {
+   "name": "Wasp Nest"
+  },
+  "ice_cave": {
+   "name": "Ice Cave"
+  },
+  "isle_top": {
+   "name": "Windy Isle-Top"
+  },
+  "kopje": {
+   "name": "Lion Kopje"
+  },
+  "kurgan": {
+   "name": "Kurgan"
+  },
+  "lake": {
+   "name": "Nixie's Lake"
+  },
+  "lava_tube": {
+   "name": "Lava Tube"
+  },
+  "liana_curtain": {
+   "name": "Liana Curtain"
+  },
+  "loch": {
+   "name": "Kelpie Loch"
+  },
+  "mammoth_graveyard": {
+   "name": "Mammoth Graveyard"
+  },
+  "mausoleum_row": {
+   "name": "Mausoleum Row"
+  },
+  "mirage_pool": {
+   "name": "Mirage Pool"
+  },
+  "moth_roost": {
+   "name": "Moth Roost"
+  },
+  "mushroom_hollow": {
+   "name": "Mushroom Hollow"
+  },
+  "necromancer_tower": {
+   "name": "Necromancer Tower"
+  },
+  "nomad_camp": {
+   "name": "Nomad Camp"
+  },
+  "obsidian_quarry": {
+   "name": "Obsidian Quarry"
+  },
+  "overgrown_ziggurat": {
+   "name": "Overgrown Ziggurat"
+  },
+  "plague_village": {
+   "name": "Plague Village"
+  },
+  "pool": {
+   "name": "Acid Pool"
+  },
+  "rat_warren": {
+   "name": "Rat Warren"
+  },
+  "resonance_spire": {
+   "name": "Resonance Spire"
+  },
+  "rookery": {
+   "name": "Rookery"
+  },
+  "rot_log": {
+   "name": "Rotten Log"
+  },
+  "ruin": {
+   "name": "Overgrown Ruin"
+  },
+  "ruined_tower": {
+   "name": "Ruined Tower"
+  },
+  "sacrificial_altar": {
+   "name": "Sacrificial Altar"
+  },
+  "sea_cave": {
+   "name": "Sea Cave"
+  },
+  "shipwreck": {
+   "name": "Shipwreck"
+  },
+  "sinkhole": {
+   "name": "Sinkhole"
+  },
+  "skerry": {
+   "name": "Siren Skerry"
+  },
+  "smugglers_cove": {
+   "name": "Smugglers Cove"
+  },
+  "spore_hollow": {
+   "name": "Spore Hollow"
+  },
+  "spring_pool": {
+   "name": "Naga Spring"
+  },
+  "sulfur_vent": {
+   "name": "Sulfur Vent"
+  },
+  "termite_cathedral": {
+   "name": "Termite Cathedral"
+  },
+  "tidal_creek": {
+   "name": "Drowned Creek"
+  },
+  "tor": {
+   "name": "Tor"
+  },
+  "troll_bridge": {
+   "name": "Troll Bridge"
+  },
+  "wallow": {
+   "name": "Boar Wallow"
+  },
+  "warren": {
+   "name": "Goblin Warren"
+  },
+  "web_hollow": {
+   "name": "Web Hollow"
+  },
+  "witch_hut": {
+   "name": "Witch Hut"
+  },
+  "wolf_den": {
+   "name": "Wolf Den"
+  },
+  "wreckers_light": {
+   "name": "Wreckers Light"
+  }
+ },
+ "name_grammar": {
+  "patterns": [
+   "the {adj} {noun}",
+   "{founder}'s {noun}",
+   "{noun} of the {epithet}",
+   "the {noun} where {victim} died"
+  ],
+  "adj": [
+   "Black",
+   "Hollow",
+   "Grey",
+   "Weeping",
+   "Bone",
+   "Cold",
+   "Old",
+   "Whistling",
+   "Crooked",
+   "Red",
+   "Mossy",
+   "Hungry",
+   "Silent",
+   "Laughing",
+   "Drowned"
+  ],
+  "noun": {
+   "den": [
+    "Den",
+    "Hole",
+    "Lie",
+    "Earth",
+    "Hollow"
+   ],
+   "nest": [
+    "Nest",
+    "Roost",
+    "Eyrie",
+    "Rookery"
+   ],
+   "water": [
+    "Pool",
+    "Mere",
+    "Deep",
+    "Reach"
+   ],
+   "burial": [
+    "Barrow",
+    "Howe",
+    "Mound",
+    "Tomb"
+   ],
+   "fey": [
+    "Ring",
+    "Glade",
+    "Grove",
+    "Bower"
+   ],
+   "arcane": [
+    "Spire",
+    "Well",
+    "Garden"
+   ],
+   "fire": [
+    "Vent",
+    "Throat",
+    "Forge"
+   ],
+   "camp": [
+    "Camp",
+    "Hold",
+    "Roost",
+    "Hideout"
+   ],
+   "ruin": [
+    "Ruin",
+    "Shell",
+    "Keep"
+   ],
+   "haunt": [
+    "House",
+    "Corner",
+    "Crossing"
+   ],
+   "dread": [
+    "Pit",
+    "Field",
+    "Heart"
+   ]
+  },
+  "stage_words": [
+   "they say there's something at",
+   "there's definitely something at",
+   "the {species} of",
+   "the infestation at",
+   "the {species} have spread from"
+  ]
+ }
+}

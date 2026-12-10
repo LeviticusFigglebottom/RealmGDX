@@ -1,0 +1,481 @@
+chronicle_cli preset=old_empire seed=20 years=100 threads=1 settlements=40 provinces=13 realms=3 notables=273 households=2737 population=12352 caravans=29 map=250x250
+[y  0 m02] #14     MARRIAGE  Bertha of Belenwyn weds Emeric of Duniaford at Corawyn
+[y  0 m03] #15     DROUGHT   the fields of Toriaven wither
+[y  0 m05] #27     MARRIAGE  Hilde of Noriabrook weds Edda of Elunfell at Elidor
+[y  0 m09] #29     DROUGHT   the fields of Elemund wither
+[y  0 m09] #33     FIRE OUT  the fire in Ulunford is out: 12% burned, 8 homes lost
+[y  0 m09] #34     REBUILT   Ulunford rises again from the ashes
+[y  1 m01] #40     REBUILT   Evethas rises again from the ashes
+[y  1 m01] #41     FAMINE    hunger in Osaewyn
+[y  1 m02] #43     WAR       the Empire of Kelilstead declares war on the Kingdom of Elorwyn
+[y  1 m03] #49     RAID      a caravan of Elebrook is plundered by the Empire of Kelilstead
+[y  1 m03] #50     RAID      a caravan of Corawyn is plundered by the Empire of Kelilstead
+[y  1 m03] #51     CAPTURE   the Empire of Kelilstead takes Elebrook (pop 269) from the Kingdom of Elorwyn
+[y  1 m04] #54     CAPTURE   the Empire of Kelilstead takes Corawyn (pop 447) from the Kingdom of Elorwyn
+[y  1 m04] #56     COURT     the Kingdom of Elorwyn moves its court to Rosarwyn
+[y  1 m05] #57     CAPTURE   the Empire of Kelilstead takes Dunilric (pop 193) from the Kingdom of Elorwyn
+[y  1 m06] #58     CAPTURE   the Empire of Kelilstead takes Rosarwyn (pop 371) from the Kingdom of Elorwyn
+[y  1 m06] #59     FALL      the Kingdom of Elorwyn is no more (taken by the Empire of Kelilstead)
+[y  2 m09] #71     DROUGHT   the fields of Duniamere wither
+[y  2 m10] #73     REBUILT   Elidor rises again from the ashes
+[y  2 m12] #76     ORE       a rich lode is struck at Elebrook
+[y  2 m12] #83     REBUILT   Wilogard rises again from the ashes
+[y  3 m12] #103    WAR       the Empire of Kelilstead declares war on the Kingdom of Pellenholt
+[y  4 m01] #114    CAPTURE   the Empire of Kelilstead takes Osenfell (pop 457) from the Kingdom of Pellenholt
+[y  4 m01] #115    SACK      the Empire of Kelilstead puts Osenfell to the torch
+[y  4 m01] #116    FIRE      fire breaks out in Osenfell
+[y  4 m01] #119    FIRE OUT  the fire in Osenfell is out: 16% burned, 18 homes lost
+[y  4 m01] #122    MARRIAGE  Thora of Belidor weds Odo of Wilardor at Itheric
+[y  4 m02] #123    REBUILT   Osenfell rises again from the ashes
+[y  4 m02] #124    FAMINE    hunger in Elidor
+[y  4 m04] #128    REBUILT   Wilogard rises again from the ashes
+[y  4 m07] #134    CAPTURE   the Empire of Kelilstead takes Elidor (pop 954) from the Kingdom of Pellenholt
+[y  4 m07] #136    FALL      the Kingdom of Pellenholt is no more (taken by the Empire of Kelilstead)
+[y  4 m08] #137    DROUGHT   the fields of Alilmund wither
+[y  4 m11] #142    PLAGUE    pestilence in the province of Keliawyn
+[y  5 m01] #146    FAMINE    hunger in Morafell (after the drought/plague)
+[y  5 m05] #152    PLAGUE    pestilence in the province of Draugard
+[y  6 m07] #182    PLAGUE    pestilence in the province of Ithuholt
+[y  6 m09] #187    FIRE OUT  the fire in Morafell is out: 5% burned, 10 homes lost
+[y  6 m09] #188    REBUILT   Morafell rises again from the ashes
+[y  6 m10] #197    REBUILT   Morafell rises again from the ashes
+[y  7 m01] #201    ORE       a rich lode is struck at Zanaven
+[y  7 m09] #225    REBUILT   Brameholt rises again from the ashes
+[y  7 m12] #228    DROUGHT   the fields of Keliawyn wither
+[y  8 m03] #237    REBUILT   Zanorwyn rises again from the ashes
+[y 10 m02] #267    ORE       a rich lode is struck at Ashorric
+[y 10 m10] #283    REBUILT   Zanorwyn rises again from the ashes
+[y 12 m06] #315    FIRE OUT  the fire in Ulunford is out: 12% burned, 17 homes lost
+[y 12 m06] #316    REBUILT   Ulunford rises again from the ashes
+[y 12 m09] #325    ORE       a rich lode is struck at Pelleven
+[y 13 m11] #352    REBUILT   Morafell rises again from the ashes
+[y 14 m03] #356    PLAGUE    pestilence in the province of Elemund
+[y 19 m09] #482    DROUGHT   the fields of Keliawyn wither
+[y 19 m10] #486    DEATH     Godric of Noraemund (ruler) dies aged 70 at Itheric
+[y 19 m10] #487    CROWN     Odo of Wilardor succeeds Godric of Noraemund in the Empire of Kelilstead
+[y 20 m01] #496    FIRE OUT  the fire in Elidor is out: 6% burned, 16 homes lost
+[y 20 m01] #497    REBUILT   Elidor rises again from the ashes
+[y 20 m05] #505    REBUILT   Galiabrook rises again from the ashes
+[y 20 m06] #506    PLAGUE    pestilence in the province of Toriaven
+[y 21 m07] #557    REBUILT   Corenmere rises again from the ashes
+[y 23 m03] #608    DROUGHT   the fields of Elemund wither
+[y 23 m07] #619    REBUILT   Evethas rises again from the ashes
+[y 23 m10] #629    REBUILT   Selaewick rises again from the ashes
+[y 24 m09] #644    ORE       a rich lode is struck at Galilbrook
+[y 24 m10] #645    DROUGHT   the fields of Toriaven wither
+[y 26 m07] #698    REBUILT   Bramaebrook rises again from the ashes
+[y 28 m04] #743    FIRE OUT  the fire in Elidor is out: 4% burned, 12 homes lost
+[y 28 m04] #744    REBUILT   Elidor rises again from the ashes
+[y 28 m06] #753    DEATH     Odo of Wilardor (ruler) dies aged 43 at Itheric
+[y 28 m06] #754    CROWN     Ragna of Morebrook succeeds Odo of Wilardor in the Empire of Kelilstead
+[y 28 m07] #755    REBUILT   Pelleven rises again from the ashes
+[y 29 m07] #794    REBUILT   Bramaebrook rises again from the ashes
+[y 29 m09] #801    ORE       a rich lode is struck at Galilbrook
+[y 29 m12] #810    PLAGUE    pestilence in the province of Elefell
+[y 30 m03] #823    MARRIAGE  Hilde of Elunias weds Ragna of Morebrook at Itheric
+[y 30 m03] #831    REBUILT   Halenmere rises again from the ashes
+[y 31 m03] #867    MARRIAGE  Katla of Itharford weds Ragna of Morebrook at Itheric
+[y 31 m11] #882    REBUILT   Gwynunholt rises again from the ashes
+[y 32 m05] #891    DROUGHT   the fields of Zanunbrook wither
+[y 32 m06] #901    REBUILT   Corenmere rises again from the ashes
+[y 32 m11] #921    REBUILT   Zanoford rises again from the ashes
+[y 34 m04] #950    DROUGHT   the fields of Ithuholt wither
+[y 34 m05] #955    FAMINE    hunger in Osenfell (after the drought/plague)
+[y 34 m07] #964    FAMINE    hunger in Elidor (after the drought/plague)
+[y 35 m01] #996    REBUILT   Keliaford rises again from the ashes
+[y 35 m04] #1014   REBUILT   Elidor rises again from the ashes
+[y 35 m10] #1029   REBUILT   Gwynunholt rises again from the ashes
+[y 36 m05] #1054   DROUGHT   the fields of Elefell wither
+[y 36 m11] #1073   DROUGHT   the fields of Toraewick wither
+[y 37 m02] #1087   FAMINE    hunger in Quenomere (after the drought/plague)
+[y 38 m01] #1123   REBUILT   Wilogard rises again from the ashes
+[y 38 m02] #1128   DEATH     Ragna of Morebrook (ruler) dies aged 26 at Itheric
+[y 38 m02] #1129   CROWN     Yvain of Elunias succeeds Ragna of Morebrook in the Empire of Kelilstead
+[y 38 m08] #1154   MARRIAGE  Petra of Osomund weds Yvain of Elunias at Itheric
+[y 38 m12] #1167   DROUGHT   the fields of Alilmund wither
+[y 39 m01] #1173   FAMINE    hunger in Morafell (after the drought/plague)
+[y 39 m02] #1179   REBUILT   Osenfell rises again from the ashes
+[y 40 m01] #1199   REBUILT   Pelleven rises again from the ashes
+[y 40 m09] #1218   DROUGHT   the fields of Zanuford wither
+[y 40 m09] #1221   FAMINE    hunger in Varorholt (after the drought/plague)
+[y 41 m01] #1235   ORE       a rich lode is struck at Elidor
+[y 41 m09] #1268   DROUGHT   the fields of Ithuholt wither
+[y 41 m10] #1273   FIRE OUT  the fire in Quenomere is out: 4% burned, 16 homes lost
+[y 41 m10] #1274   REBUILT   Quenomere rises again from the ashes
+[y 41 m10] #1275   FAMINE    hunger in Osenfell (after the drought/plague)
+[y 41 m11] #1282   FAMINE    hunger in Elidor (after the drought/plague)
+[y 42 m06] #1304   FIRE OUT  the fire in Draunven is out: 6% burned, 11 homes lost
+[y 42 m08] #1315   REBUILT   Draunven rises again from the ashes
+[y 42 m09] #1316   PLAGUE    pestilence in the province of Duniamere
+[y 44 m08] #1386   DROUGHT   the fields of Zanuford wither
+[y 44 m09] #1397   DROUGHT   the fields of Ithuholt wither
+[y 44 m11] #1408   FAMINE    hunger in Elidor (after the drought/plague)
+[y 45 m01] #1427   REBUILT   Gwynunholt rises again from the ashes
+[y 45 m10] #1456   FIRE OUT  the fire in Itheric is out: 1% burned, 10 homes lost
+[y 45 m11] #1459   REBUILT   Itheric rises again from the ashes
+[y 46 m06] #1483   ORE       a rich lode is struck at Varilgard
+[y 47 m01] #1505   REBUILT   Morafell rises again from the ashes
+[y 47 m08] #1519   REBUILT   Draunven rises again from the ashes
+[y 48 m08] #1548   ORE       a rich lode is struck at Brameholt
+[y 48 m08] #1549   DEATH     Yvain of Elunias (ruler) dies aged 28 at Itheric
+[y 48 m08] #1550   CROWN     Dagna of Pellilric succeeds Yvain of Elunias in the Empire of Kelilstead
+[y 48 m08] #1554   REBUILT   Varorholt rises again from the ashes
+[y 49 m02] #1577   MARRIAGE  Aldric of Draubrook weds Dagna of Pellilric at Itheric
+[y 49 m09] #1598   FIRE OUT  the fire in Evethas is out: 5% burned, 11 homes lost
+[y 49 m09] #1599   REBUILT   Evethas rises again from the ashes
+[y 50 m01] #1614   DROUGHT   the fields of Zanuford wither
+[y 50 m09] #1640   DROUGHT   the fields of Zanuford wither
+[y 51 m06] #1663   REBUILT   Varilgard rises again from the ashes
+[y 51 m07] #1666   DROUGHT   the fields of Alilmund wither
+[y 51 m07] #1671   FAMINE    hunger in Morafell (after the drought/plague)
+[y 52 m03] #1697   REBUILT   Evethas rises again from the ashes
+[y 52 m10] #1730   REBUILT   Brameholt rises again from the ashes
+[y 53 m03] #1745   REBUILT   Morafell rises again from the ashes
+[y 53 m06] #1767   REBUILT   Wilogard rises again from the ashes
+[y 54 m08] #1797   ORE       a rich lode is struck at Rosarwyn
+[y 54 m11] #1806   DROUGHT   the fields of Zanuford wither
+[y 55 m03] #1821   REBUILT   Ashiwick rises again from the ashes
+[y 56 m01] #1852   DROUGHT   the fields of Duniamere wither
+[y 56 m02] #1863   REBUILT   Keliaford rises again from the ashes
+[y 56 m09] #1886   REBUILT   Draunven rises again from the ashes
+[y 58 m05] #1962   REBUILT   Evethas rises again from the ashes
+[y 58 m05] #1963   REBUILT   Aluthas rises again from the ashes
+[y 59 m06] #1999   REBUILT   Selaewick rises again from the ashes
+[y 59 m06] #2000   REBUILT   Draunven rises again from the ashes
+[y 60 m07] #2060   FIRE OUT  the fire in Varorric is out: 11% burned, 7 homes lost
+[y 60 m08] #2063   REBUILT   Varorric rises again from the ashes
+[y 60 m10] #2070   DROUGHT   the fields of Bramudor wither
+[y 60 m10] #2073   FAMINE    hunger in Corawyn (after the drought/plague)
+[y 61 m03] #2080   DROUGHT   the fields of Keliawyn wither
+[y 62 m02] #2120   REBUILT   Pelleven rises again from the ashes
+[y 62 m05] #2136   MUTINY    Hilde of Loruwyn rises against the Empire of Kelilstead: 8 settlements break away as the Free League of Rosunstead
+[y 62 m05] #2137   RECOGNISE the Empire of Kelilstead accepts the independence of the Free League of Rosunstead
+[y 64 m06] #2189   PLAGUE    pestilence in the province of Ithuholt
+[y 64 m08] #2196   DROUGHT   the fields of Keliawyn wither
+[y 65 m02] #2222   FIRE OUT  the fire in Varorric is out: 9% burned, 5 homes lost
+[y 65 m03] #2223   REBUILT   Varorric rises again from the ashes
+[y 65 m06] #2238   FIRE OUT  the fire in Varorholt is out: 4% burned, 10 homes lost
+[y 65 m06] #2239   REBUILT   Varorholt rises again from the ashes
+[y 65 m12] #2266   REBUILT   Elidor rises again from the ashes
+[y 67 m01] #2306   REBUILT   Evethas rises again from the ashes
+[y 67 m11] #2331   DROUGHT   the fields of Toraewick wither
+[y 68 m02] #2346   FAMINE    hunger in Quenomere (after the drought/plague)
+[y 68 m02] #2349   MARRIAGE  Katla of Alarias weds Dagna of Pellilric at Itheric
+[y 68 m09] #2358   WAR       the Empire of Kelilstead declares war on the Free League of Rosunstead
+[y 68 m10] #2370   RAID      a caravan of Itheric is plundered by the Free League of Rosunstead
+[y 68 m10] #2371   RAID      a caravan of Galiabrook is plundered by the Free League of Rosunstead
+[y 68 m10] #2372   RAID      a caravan of Torenmund is plundered by the Free League of Rosunstead
+[y 68 m10] #2373   RAID      a caravan of Ashorric is plundered by the Free League of Rosunstead
+[y 68 m10] #2374   CAPTURE   the Empire of Kelilstead takes Varilgard (pop 609) from the Free League of Rosunstead
+[y 68 m11] #2381   CAPTURE   the Empire of Kelilstead takes Halenmere (pop 616) from the Free League of Rosunstead
+[y 68 m11] #2382   SACK      the Empire of Kelilstead puts Halenmere to the torch
+[y 68 m11] #2383   FIRE      fire breaks out in Halenmere
+[y 68 m11] #2384   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (74 fall)
+[y 68 m11] #2387   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (49 fall)
+[y 68 m11] #2389   FIRE OUT  the fire in Halenmere is out: 17% burned, 32 homes lost
+[y 68 m12] #2393   ORE       a rich lode is struck at Ulunford
+[y 68 m12] #2394   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (54 fall)
+[y 68 m12] #2395   FALLEN    Wynn of Evorgard (noble) falls leading the host of the Empire of Kelilstead
+[y 68 m12] #2397   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (36 fall)
+[y 68 m12] #2401   REBUILT   Halenmere rises again from the ashes
+[y 69 m01] #2409   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (48 fall)
+[y 69 m01] #2410   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (31 fall)
+[y 69 m01] #2412   CAPTURE   the Empire of Kelilstead takes Elebrook (pop 425) from the Free League of Rosunstead
+[y 69 m02] #2414   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (37 fall)
+[y 69 m03] #2423   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (36 fall)
+[y 69 m03] #2427   FAMINE    hunger in Corawyn
+[y 69 m04] #2429   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (34 fall)
+[y 69 m05] #2432   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (33 fall)
+[y 69 m05] #2436   CAPTURE   the Empire of Kelilstead takes Corawyn (pop 753) from the Free League of Rosunstead
+[y 69 m05] #2438   COURT     the Free League of Rosunstead moves its court to Draunven
+[y 69 m06] #2440   BATTLE    the Free League of Rosunstead defeats the Empire of Kelilstead (22 fall)
+[y 69 m07] #2449   BATTLE    the Empire of Kelilstead defeats the Free League of Rosunstead (62 fall)
+[y 69 m07] #2451   RAID      a caravan of Draunven is plundered by the Empire of Kelilstead
+[y 69 m07] #2452   RAID      a caravan of Draunven is plundered by the Empire of Kelilstead
+[y 69 m07] #2453   RAID      a caravan of Torawick is plundered by the Empire of Kelilstead
+[y 69 m07] #2454   RAID      a caravan of Pelleven is plundered by the Empire of Kelilstead
+[y 69 m07] #2457   CAPTURE   the Empire of Kelilstead takes Pelleven (pop 397) from the Free League of Rosunstead
+[y 69 m08] #2464   CAPTURE   the Empire of Kelilstead takes Draunven (pop 706) from the Free League of Rosunstead
+[y 69 m08] #2465   COURT     the Free League of Rosunstead moves its court to Bramenfell
+[y 69 m09] #2470   CAPTURE   the Empire of Kelilstead takes Torawick (pop 235) from the Free League of Rosunstead
+[y 69 m10] #2479   CAPTURE   the Empire of Kelilstead takes Bramenfell (pop 649) from the Free League of Rosunstead
+[y 69 m10] #2480   FALL      the Free League of Rosunstead is no more (taken by the Empire of Kelilstead)
+[y 71 m03] #2536   REBUILT   Wilogard rises again from the ashes
+[y 71 m08] #2541   DROUGHT   the fields of Bramudor wither
+[y 71 m11] #2545   FAMINE    hunger in Corawyn (after the drought/plague)
+[y 73 m04] #2595   DROUGHT   the fields of Alilmund wither
+[y 73 m07] #2612   FAMINE    hunger in Morafell (after the drought/plague)
+[y 74 m03] #2642   MUTINY    Ragna of Quenorbrook rises against the Empire of Kelilstead: 6 settlements break away as the Principality of Ashiafell
+[y 74 m03] #2643   WAR       the Empire of Kelilstead declares war on the Principality of Ashiafell
+[y 74 m04] #2646   RAID      a caravan of Zanaven is plundered by the Principality of Ashiafell
+[y 74 m04] #2647   RAID      a caravan of Gwynunholt is plundered by the Principality of Ashiafell
+[y 74 m04] #2648   RAID      a caravan of Elebrook is plundered by the Empire of Kelilstead
+[y 74 m04] #2649   RAID      a caravan of Aluthas is plundered by the Principality of Ashiafell
+[y 74 m04] #2650   RAID      a caravan of Selaewick is plundered by the Principality of Ashiafell
+[y 74 m04] #2651   RAID      a caravan of Quenomere is plundered by the Principality of Ashiafell
+[y 74 m04] #2652   RAID      a caravan of Quenomere is plundered by the Principality of Ashiafell
+[y 74 m04] #2653   CAPTURE   the Empire of Kelilstead takes Elebrook (pop 435) from the Principality of Ashiafell
+[y 74 m05] #2656   CAPTURE   the Empire of Kelilstead takes Corawyn (pop 612) from the Principality of Ashiafell
+[y 74 m06] #2657   CAPTURE   the Principality of Ashiafell takes Zanorwyn (pop 230) from the Empire of Kelilstead
+[y 74 m06] #2658   SACK      the Principality of Ashiafell puts Zanorwyn to the torch
+[y 74 m06] #2659   FIRE      fire breaks out in Zanorwyn
+[y 74 m06] #2662   FIRE OUT  the fire in Zanorwyn is out: 19% burned, 15 homes lost
+[y 74 m06] #2663   CAPTURE   the Empire of Kelilstead takes Torawick (pop 244) from the Principality of Ashiafell
+[y 74 m07] #2666   PEACE     the Empire of Kelilstead and the Principality of Ashiafell make peace
+[y 75 m01] #2692   REBUILT   Ulunford rises again from the ashes
+[y 75 m02] #2693   WAR       the Empire of Kelilstead declares war on the Principality of Ashiafell
+[y 75 m03] #2704   BATTLE    the Empire of Kelilstead defeats the Principality of Ashiafell (63 fall)
+[y 75 m03] #2706   RAID      a caravan of Zanorwyn is plundered by the Empire of Kelilstead
+[y 75 m03] #2709   CAPTURE   the Empire of Kelilstead takes Pelleven (pop 412) from the Principality of Ashiafell
+[y 75 m04] #2710   CAPTURE   the Empire of Kelilstead takes Draunven (pop 741) from the Principality of Ashiafell
+[y 75 m04] #2712   COURT     the Principality of Ashiafell moves its court to Bramenfell
+[y 75 m04] #2713   SACK      the Empire of Kelilstead puts Draunven to the torch
+[y 75 m04] #2714   FIRE      fire breaks out in Draunven
+[y 75 m04] #2717   FIRE OUT  the fire in Draunven is out: 17% burned, 39 homes lost
+[y 75 m04] #2721   REBUILT   Torawick rises again from the ashes
+[y 75 m04] #2722   CAPTURE   the Empire of Kelilstead takes Zanorwyn (pop 232) from the Principality of Ashiafell
+[y 75 m05] #2726   REBUILT   Zanorwyn rises again from the ashes
+[y 75 m05] #2729   CAPTURE   the Empire of Kelilstead takes Bramenfell (pop 656) from the Principality of Ashiafell
+[y 75 m05] #2730   FALL      the Principality of Ashiafell is no more (taken by the Empire of Kelilstead)
+[y 76 m02] #2756   PLAGUE    pestilence in the province of Bramudor
+[y 76 m09] #2790   MUTINY    Odo of Beluwick rises against the Empire of Kelilstead: 9 settlements break away as the Free League of Lorundor
+[y 76 m09] #2791   RECOGNISE the Empire of Kelilstead accepts the independence of the Free League of Lorundor
+[y 76 m10] #2792   DROUGHT   the fields of Elemund wither
+[y 76 m10] #2797   FAMINE    hunger in Rosarwyn (after the drought/plague)
+[y 78 m10] #2851   WAR       the Empire of Kelilstead declares war on the Free League of Lorundor
+[y 78 m11] #2858   REBUILT   Rosarwyn rises again from the ashes
+[y 78 m11] #2859   RAID      a caravan of Varorric is plundered by the Free League of Lorundor
+[y 78 m11] #2860   RAID      a caravan of Osenfell is plundered by the Free League of Lorundor
+[y 78 m11] #2865   CAPTURE   the Empire of Kelilstead takes Elebrook (pop 410) from the Free League of Lorundor
+[y 78 m12] #2866   PEACE     the Free League of Lorundor and the Empire of Kelilstead make peace
+[y 80 m02] #2903   FIRE OUT  the fire in Itheric is out: 1% burned, 8 homes lost
+[y 80 m02] #2904   REBUILT   Itheric rises again from the ashes
+[y 80 m05] #2915   REBUILT   Draunven rises again from the ashes
+[y 80 m10] #2931   DEATH     Odo of Beluwick (ruler) dies aged 63 at Quenomere
+[y 80 m10] #2932   CROWN     Corwin of Fenudor succeeds Odo of Beluwick in the Free League of Lorundor
+[y 81 m03] #2954   MUTINY    Corwin of Osaeholt rises against the Empire of Kelilstead: 9 settlements break away as the Free League of Osaias
+[y 81 m03] #2955   RECOGNISE the Empire of Kelilstead accepts the independence of the Free League of Osaias
+[y 81 m04] #2956   WAR       the Free League of Osaias declares war on the Free League of Lorundor
+[y 81 m05] #2963   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (54 fall)
+[y 81 m05] #2964   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (34 fall)
+[y 81 m05] #2966   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 81 m05] #2967   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 81 m06] #2972   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (45 fall)
+[y 81 m06] #2973   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (29 fall)
+[y 81 m06] #2975   RAID      a caravan of Torawick is plundered by the Free League of Osaias
+[y 81 m06] #2976   RAID      a caravan of Corawyn is plundered by the Free League of Osaias
+[y 81 m06] #2977   RAID      a caravan of Pelleven is plundered by the Free League of Osaias
+[y 81 m06] #2978   REBUILT   Zanorwyn rises again from the ashes
+[y 81 m06] #2979   RAID      a caravan of Corawyn is plundered by the Free League of Osaias
+[y 81 m07] #2983   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (44 fall)
+[y 81 m07] #2985   RAID      a caravan of Wilogard is plundered by the Free League of Lorundor
+[y 81 m08] #2987   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (52 fall)
+[y 81 m08] #2988   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (32 fall)
+[y 81 m08] #2991   CAPTURE   the Free League of Lorundor takes Ulunford (pop 483) from the Free League of Osaias
+[y 81 m08] #2992   SACK      the Free League of Lorundor puts Ulunford to the torch
+[y 81 m08] #2993   FIRE      fire breaks out in Ulunford
+[y 81 m08] #2996   FIRE OUT  the fire in Ulunford is out: 26% burned, 40 homes lost
+[y 81 m09] #3002   DROUGHT   the fields of Alilmund wither
+[y 81 m09] #3003   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (36 fall)
+[y 81 m09] #3005   RAID      a caravan of Draunven is plundered by the Free League of Osaias
+[y 81 m09] #3006   RAID      a caravan of Quenomere is plundered by the Free League of Osaias
+[y 81 m09] #3007   RAID      a caravan of Pelleven is plundered by the Free League of Osaias
+[y 81 m09] #3010   REBUILT   Ulunford rises again from the ashes
+[y 81 m09] #3011   CAPTURE   the Free League of Osaias takes Lororfell (pop 24) from the Free League of Lorundor
+[y 81 m10] #3013   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (43 fall)
+[y 81 m10] #3015   RAID      a caravan of Varorric is plundered by the Free League of Lorundor
+[y 81 m10] #3016   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 81 m10] #3017   RAID      a caravan of Ashorric is plundered by the Free League of Lorundor
+[y 81 m11] #3022   PEACE     the Free League of Lorundor and the Free League of Osaias make peace
+[y 81 m12] #3025   FAMINE    hunger in Morafell (after the drought/plague)
+[y 82 m06] #3039   WAR       the Free League of Lorundor declares war on the Free League of Osaias
+[y 82 m06] #3040   PLAGUE    pestilence in the province of Zanunbrook
+[y 82 m07] #3043   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (52 fall)
+[y 82 m07] #3044   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (32 fall)
+[y 82 m07] #3046   RAID      a caravan of Elebrook is plundered by the Free League of Lorundor
+[y 82 m07] #3047   RAID      a caravan of Wilogard is plundered by the Free League of Lorundor
+[y 82 m07] #3048   RAID      a caravan of Elebrook is plundered by the Free League of Lorundor
+[y 82 m07] #3051   CAPTURE   the Free League of Lorundor takes Lororfell (pop 24) from the Free League of Osaias
+[y 82 m08] #3057   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (43 fall)
+[y 82 m08] #3058   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (28 fall)
+[y 82 m08] #3060   RAID      a caravan of Corawyn is plundered by the Free League of Osaias
+[y 82 m09] #3066   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (42 fall)
+[y 82 m09] #3070   FAMINE    hunger in Morafell
+[y 82 m10] #3074   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (48 fall)
+[y 82 m10] #3075   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (30 fall)
+[y 82 m10] #3079   FIRE OUT  the fire in Corenmere is out: 4% burned, 11 homes lost
+[y 82 m11] #3081   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (41 fall)
+[y 82 m11] #3083   RAID      a caravan of Corawyn is plundered by the Free League of Osaias
+[y 82 m11] #3084   RAID      a caravan of Torawick is plundered by the Free League of Osaias
+[y 82 m11] #3085   RAID      a caravan of Draunven is plundered by the Free League of Osaias
+[y 82 m11] #3086   CAPTURE   the Free League of Osaias takes Lororfell (pop 19) from the Free League of Lorundor
+[y 82 m12] #3088   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (43 fall)
+[y 82 m12] #3090   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 82 m12] #3091   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 83 m01] #3093   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (48 fall)
+[y 83 m01] #3094   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (30 fall)
+[y 83 m01] #3096   CAPTURE   the Free League of Lorundor takes Lororfell (pop 19) from the Free League of Osaias
+[y 83 m01] #3097   SACK      the Free League of Lorundor puts Lororfell to the torch
+[y 83 m01] #3098   FIRE      fire breaks out in Lororfell
+[y 83 m01] #3101   FIRE OUT  the fire in Lororfell is out: 28% burned, 2 homes lost
+[y 83 m02] #3104   FAMINE    hunger in Morafell
+[y 83 m02] #3106   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (38 fall)
+[y 83 m02] #3108   RAID      a caravan of Quenomere is plundered by the Free League of Osaias
+[y 83 m03] #3110   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (46 fall)
+[y 83 m03] #3112   RAID      a caravan of Elebrook is plundered by the Free League of Lorundor
+[y 83 m03] #3122   REBUILT   Lororfell rises again from the ashes
+[y 83 m04] #3124   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (52 fall)
+[y 83 m04] #3125   BATTLE    the Free League of Osaias defeats the Free League of Lorundor (31 fall)
+[y 83 m04] #3127   RAID      a caravan of Corawyn is plundered by the Free League of Osaias
+[y 83 m04] #3128   RAID      a caravan of Quenomere is plundered by the Free League of Osaias
+[y 83 m04] #3129   RAID      a caravan of Ulunford is plundered by the Free League of Osaias
+[y 83 m04] #3134   CAPTURE   the Free League of Osaias takes Lororfell (pop 19) from the Free League of Lorundor
+[y 83 m04] #3135   SACK      the Free League of Osaias puts Lororfell to the torch
+[y 83 m04] #3136   FIRE      fire breaks out in Lororfell
+[y 83 m04] #3139   FIRE OUT  the fire in Lororfell is out: 22% burned, 2 homes lost
+[y 83 m05] #3143   BATTLE    the Free League of Lorundor defeats the Free League of Osaias (39 fall)
+[y 83 m05] #3145   RAID      a caravan of Morafell is plundered by the Free League of Lorundor
+[y 83 m05] #3146   REBUILT   Lororfell rises again from the ashes
+[y 83 m05] #3150   REBUILT   Elidor rises again from the ashes
+[y 83 m06] #3151   PEACE     the Free League of Osaias and the Free League of Lorundor make peace
+[y 84 m04] #3182   ORE       a rich lode is struck at Galilbrook
+[y 84 m10] #3208   DROUGHT   the fields of Draugard wither
+[y 84 m12] #3218   ORE       a rich lode is struck at Bramenfell
+[y 84 m12] #3219   FAMINE    hunger in Corenmere (after the drought/plague)
+[y 85 m01] #3222   FAMINE    hunger in Evethas (after the drought/plague)
+[y 85 m01] #3223   MARRIAGE  Maud of Alilford weds Corwin of Fenudor at Quenomere
+[y 85 m01] #3224   PACT      the Empire of Kelilstead and the Free League of Lorundor are bound by marriage
+[y 85 m04] #3232   FIRE OUT  the fire in Halenmere is out: 6% burned, 13 homes lost
+[y 85 m05] #3237   DROUGHT   the fields of Caelunric wither
+[y 85 m07] #3240   FAMINE    hunger in Bramenfell (after the drought/plague)
+[y 85 m09] #3247   FAMINE    hunger in Draunven (after the drought/plague)
+[y 85 m10] #3250   REBUILT   Halenmere rises again from the ashes
+[y 85 m11] #3255   DROUGHT   the fields of Elemund wither
+[y 85 m11] #3258   FIRE OUT  the fire in Itheric is out: 1% burned, 7 homes lost
+[y 85 m12] #3260   REBUILT   Itheric rises again from the ashes
+[y 85 m12] #3262   FAMINE    hunger in Rosarwyn (after the drought/plague)
+[y 86 m07] #3284   REBUILT   Wilogard rises again from the ashes
+[y 86 m10] #3294   DROUGHT   the fields of Bramudor wither
+[y 86 m12] #3299   DROUGHT   the fields of Draugard wither
+[y 87 m01] #3306   FIRE OUT  the fire in Evethas is out: 9% burned, 20 homes lost
+[y 87 m01] #3309   REBUILT   Evethas rises again from the ashes
+[y 87 m01] #3310   FAMINE    hunger in Corawyn (after the drought/plague)
+[y 87 m03] #3316   FAMINE    hunger in Corenmere (after the drought/plague)
+[y 87 m04] #3317   WAR       the Free League of Osaias declares war on the Empire of Kelilstead
+[y 87 m04] #3318   FAMINE    hunger in Evethas (after the drought/plague)
+[y 87 m05] #3324   RAID      a caravan of Brameholt is plundered by the Free League of Osaias
+[y 87 m05] #3325   RAID      a caravan of Elebrook is plundered by the Empire of Kelilstead
+[y 87 m05] #3326   RAID      a caravan of Galilbrook is plundered by the Free League of Osaias
+[y 87 m05] #3327   RAID      a caravan of Torenmund is plundered by the Free League of Osaias
+[y 87 m05] #3330   FIRE OUT  the fire in Itheric is out: 1% burned, 12 homes lost
+[y 87 m05] #3331   REBUILT   Itheric rises again from the ashes
+[y 87 m06] #3334   CAPTURE   the Empire of Kelilstead takes Varilgard (pop 612) from the Free League of Osaias
+[y 87 m06] #3335   SACK      the Empire of Kelilstead puts Varilgard to the torch
+[y 87 m06] #3336   FIRE      fire breaks out in Varilgard
+[y 87 m06] #3339   FIRE OUT  the fire in Varilgard is out: 17% burned, 35 homes lost
+[y 87 m06] #3342   CAPTURE   the Free League of Osaias takes Osaewyn (pop 0) from the Empire of Kelilstead
+[y 87 m06] #3343   REBUILT   Varilgard rises again from the ashes
+[y 87 m07] #3344   FAMINE    hunger in Varorholt
+[y 87 m07] #3345   CAPTURE   the Empire of Kelilstead takes Halenmere (pop 631) from the Free League of Osaias
+[y 87 m07] #3346   BATTLE    the Empire of Kelilstead defeats the Free League of Osaias (54 fall)
+[y 87 m07] #3348   RAID      a caravan of Morafell is plundered by the Empire of Kelilstead
+[y 87 m08] #3353   BATTLE    the Empire of Kelilstead defeats the Free League of Osaias (41 fall)
+[y 87 m08] #3355   CAPTURE   the Empire of Kelilstead takes Elebrook (pop 330) from the Free League of Osaias
+[y 87 m09] #3360   BATTLE    the Empire of Kelilstead defeats the Free League of Osaias (33 fall)
+[y 87 m10] #3365   ORE       a rich lode is struck at Varilgard
+[y 87 m10] #3366   BATTLE    the Empire of Kelilstead defeats the Free League of Osaias (31 fall)
+[y 87 m10] #3368   CAPTURE   the Empire of Kelilstead takes Varorric (pop 190) from the Free League of Osaias
+[y 87 m12] #3376   CAPTURE   the Empire of Kelilstead takes Ashorric (pop 404) from the Free League of Osaias
+[y 88 m01] #3386   REBUILT   Varilgard rises again from the ashes
+[y 88 m02] #3396   CAPTURE   the Empire of Kelilstead takes Galiabrook (pop 11) from the Free League of Osaias
+[y 88 m02] #3397   SACK      the Empire of Kelilstead puts Galiabrook to the torch
+[y 88 m02] #3398   FIRE      fire breaks out in Galiabrook
+[y 88 m02] #3401   FIRE OUT  the fire in Galiabrook is out: 20% burned, 1 homes lost
+[y 88 m02] #3409   REBUILT   Galiabrook rises again from the ashes
+[y 88 m04] #3413   PEACE     the Free League of Osaias and the Empire of Kelilstead make peace
+[y 88 m04] #3414   PLOT      the Empire of Kelilstead uncovers the conspiracy of Ivo of Quenaven
+[y 88 m04] #3415   EXILE     Ivo of Quenaven is exiled
+[y 88 m08] #3433   PLAGUE    pestilence in the province of Keliawyn
+[y 88 m11] #3447   PLAGUE    pestilence in the province of Toraewick
+[y 89 m02] #3458   PLAGUE    pestilence in the province of Zanuford
+[y 89 m03] #3459   PLAGUE    pestilence in the province of Duniamere
+[y 89 m08] #3476   PLOT      the Empire of Kelilstead uncovers the conspiracy of Hilde of Dunostead
+[y 89 m08] #3477   GALLOWS   Hilde of Dunostead is hanged at Itheric by order of Dagna of Pellilric
+[y 89 m12] #3483   REBUILT   Halenmere rises again from the ashes
+[y 90 m07] #3495   ORE       a rich lode is struck at Keliaford
+[y 90 m09] #3500   DROUGHT   the fields of Elefell wither
+[y 90 m10] #3505   WAR       the Free League of Lorundor declares war on the Free League of Osaias
+[y 90 m11] #3509   CAPTURE   the Free League of Lorundor takes Lororfell (pop 13) from the Free League of Osaias
+[y 91 m01] #3527   FAMINE    hunger in Morafell
+[y 91 m04] #3538   CAPTURE   the Free League of Lorundor takes Morafell (pop 793) from the Free League of Osaias
+[y 91 m04] #3539   COURT     the Free League of Osaias moves its court to Wilogard
+[y 91 m06] #3544   CAPTURE   the Free League of Lorundor takes Osaewyn (pop 0) from the Free League of Osaias
+[y 91 m06] #3550   CAPTURE   the Free League of Lorundor takes Wilogard (pop 378) from the Free League of Osaias
+[y 91 m06] #3551   FALL      the Free League of Osaias is no more (taken by the Free League of Lorundor)
+[y 91 m11] #3571   REBUILT   Aluthas rises again from the ashes
+[y 91 m12] #3576   MUTINY    Ulf of Quenorias rises against the Empire of Kelilstead: 9 settlements break away as the Free League of Elaefell
+[y 91 m12] #3577   WAR       the Empire of Kelilstead declares war on the Free League of Elaefell
+[y 92 m01] #3584   BATTLE    the Empire of Kelilstead defeats the Free League of Elaefell (56 fall)
+[y 92 m01] #3586   RAID      a caravan of Corenmere is plundered by the Empire of Kelilstead
+[y 92 m01] #3587   RAID      a caravan of Evethas is plundered by the Empire of Kelilstead
+[y 92 m01] #3588   CAPTURE   the Empire of Kelilstead takes Galilbrook (pop 184) from the Free League of Elaefell
+[y 92 m02] #3590   RAID      a caravan of Elebrook is plundered by the Free League of Elaefell
+[y 92 m02] #3591   RAID      a caravan of Itheric is plundered by the Free League of Elaefell
+[y 92 m02] #3592   RAID      a caravan of Fenarwick is plundered by the Free League of Elaefell
+[y 92 m02] #3593   RAID      a caravan of Zanorwyn is plundered by the Free League of Elaefell
+[y 92 m02] #3594   CAPTURE   the Empire of Kelilstead takes Bramaebrook (pop 140) from the Free League of Elaefell
+[y 92 m03] #3596   REBUILT   Pelleven rises again from the ashes
+[y 92 m04] #3597   DROUGHT   the fields of Alilmund wither
+[y 92 m04] #3598   CAPTURE   the Empire of Kelilstead takes Keliaford (pop 234) from the Free League of Elaefell
+[y 92 m04] #3603   CAPTURE   the Free League of Elaefell takes Brameholt (pop 325) from the Empire of Kelilstead
+[y 92 m05] #3606   CAPTURE   the Empire of Kelilstead takes Aluthas (pop 316) from the Free League of Elaefell
+[y 92 m05] #3608   FAMINE    hunger in Morafell (after the drought/plague)
+[y 92 m06] #3611   CAPTURE   the Empire of Kelilstead takes Drailias (pop 77) from the Free League of Elaefell
+[y 92 m06] #3612   SACK      the Empire of Kelilstead puts Drailias to the torch
+[y 92 m06] #3613   FIRE      fire breaks out in Drailias
+[y 92 m06] #3616   FIRE OUT  the fire in Drailias is out: 18% burned, 4 homes lost
+[y 92 m07] #3617   CAPTURE   the Free League of Elaefell takes Torenmund (pop 198) from the Empire of Kelilstead
+[y 92 m07] #3618   REBUILT   Drailias rises again from the ashes
+[y 92 m09] #3624   CAPTURE   the Empire of Kelilstead takes Evethas (pop 674) from the Free League of Elaefell
+[y 92 m09] #3626   CAPTURE   the Free League of Elaefell takes Fenarwick (pop 175) from the Empire of Kelilstead
+[y 92 m09] #3627   BATTLE    the Empire of Kelilstead defeats the Free League of Elaefell (32 fall)
+[y 92 m10] #3633   WAR       the Free League of Lorundor declares war on the Free League of Elaefell
+[y 92 m10] #3635   BATTLE    the Empire of Kelilstead defeats the Free League of Elaefell (29 fall)
+[y 92 m11] #3645   BATTLE    the Empire of Kelilstead defeats the Free League of Elaefell (28 fall)
+[y 92 m12] #3649   BATTLE    the Empire of Kelilstead defeats the Free League of Elaefell (26 fall)
+[y 92 m12] #3651   CAPTURE   the Free League of Lorundor takes Zanoford (pop 270) from the Free League of Elaefell
+[y 92 m12] #3652   CAPTURE   the Free League of Lorundor takes Corenmere (pop 682) from the Free League of Elaefell
+[y 92 m12] #3653   COURT     the Free League of Elaefell moves its court to Gwynunholt
+[y 92 m12] #3654   SACK      the Free League of Lorundor puts Corenmere to the torch
+[y 92 m12] #3655   FIRE      fire breaks out in Corenmere
+[y 92 m12] #3658   FIRE OUT  the fire in Corenmere is out: 16% burned, 33 homes lost
+[y 92 m12] #3659   REBUILT   Zanoford rises again from the ashes
+[y 93 m01] #3662   PEACE     the Empire of Kelilstead and the Free League of Elaefell make peace
+[y 93 m01] #3663   CAPTURE   the Free League of Lorundor takes Gwynunholt (pop 355) from the Free League of Elaefell
+[y 93 m01] #3664   COURT     the Free League of Elaefell moves its court to Brameholt
+[y 93 m02] #3669   FIRE OUT  the fire in Quenomere is out: 10% burned, 44 homes lost
+[y 93 m02] #3670   REBUILT   Quenomere rises again from the ashes
+[y 93 m03] #3673   CAPTURE   the Free League of Lorundor takes Brameholt (pop 271) from the Free League of Elaefell
+[y 93 m03] #3674   COURT     the Free League of Elaefell moves its court to Torenmund
+[y 93 m03] #3675   SACK      the Free League of Lorundor puts Brameholt to the torch
+[y 93 m03] #3676   FIRE      fire breaks out in Brameholt
+[y 93 m03] #3679   FIRE OUT  the fire in Brameholt is out: 16% burned, 16 homes lost
+[y 93 m04] #3680   CAPTURE   the Free League of Lorundor takes Torenmund (pop 197) from the Free League of Elaefell
+[y 93 m04] #3681   COURT     the Free League of Elaefell moves its court to Fenarwick
+[y 93 m05] #3682   REBUILT   Brameholt rises again from the ashes
+[y 93 m06] #3685   CAPTURE   the Free League of Lorundor takes Fenarwick (pop 174) from the Free League of Elaefell
+[y 93 m06] #3686   FALL      the Free League of Elaefell is no more (taken by the Free League of Lorundor)
+[y 94 m05] #3711   PLAGUE    pestilence in the province of Caelunric
+[y 94 m06] #3712   ORE       a rich lode is struck at Varilgard
+[y 94 m08] #3728   REBUILT   Varilgard rises again from the ashes
+[y 95 m03] #3763   REBUILT   Varorric rises again from the ashes
+[y 95 m06] #3766   REBUILT   Corenmere rises again from the ashes
+[y 96 m11] #3816   DROUGHT   the fields of Duniamere wither
+[y 96 m12] #3819   ORE       a rich lode is struck at Lororfell
+[y 97 m04] #3833   FIRE OUT  the fire in Corenmere is out: 4% burned, 10 homes lost
+[y 97 m09] #3836   REBUILT   Corenmere rises again from the ashes
+[y 99 m06] #3898   REBUILT   Morafell rises again from the ashes
+--- summary at year 100 ---
+population 18793, notables 233 (promoted 208), events 3918: wars 12, mutinies 5 (recognised 3), captures 55, battles 47, realms fallen 6, annexations 0, successions 5, plots revealed 2, executions 1, plagues 15, droughts 38, famines 95, fires 97 (great 0, rebuilt 91, sacks 12), marriages 18 (pacts 1), caravans lost 59, fallen commanders 1
+  the Empire of Kelilstead                     settlements  22  pop  10928  cohesion 0.27  legitimacy 0.36  admin 8.4/32.2  ruler Dagna of Pellilric
+  the Free League of Lorundor                  settlements  18  pop   7865  cohesion 0.66  legitimacy 0.47  admin 8.1/20.6  ruler Corwin of Fenudor

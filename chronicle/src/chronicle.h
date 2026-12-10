@@ -1,0 +1,72 @@
+// Chronicle: owns the World, runs the scheduler (SIM_CONTRACT §8.2) and the two-phase passes, and
+// saves/loads snapshots (§15). Threading is injected through TaskRunner: a std::thread pool in
+// chronicle_cli and in the GDExtension. Results never depend on the runner (sorted apply).
+#pragma once
+#include <functional>
+#include <string>
+#include <vector>
+#include "pipeline.h"
+
+namespace chr {
+class Knobs;
+
+struct TaskRunner {
+    virtual ~TaskRunner() = default;
+    virtual int workers() const = 0;
+    // Run fn(0..n-1), any order, any thread; return when all are done.
+    virtual void run(int n, const std::function<void(int)>& fn) = 0;
+};
+
+struct ChunkHash { char tag[5]; u64 hash; };
+
+// Optional profiler (wall clock lives in the host, never in the library: SIM_CONTRACT §3.3).
+enum SystemId { SYS_REACTION = 0, SYS_ARMY, SYS_FIRE_HOUR, SYS_ECONOMY, SYS_CARAVAN, SYS_FIRE_DAY, SYS_NOTABLE,
+                SYS_FACTION, SYS_INJECTOR, SYS_DEMOGRAPHY, SYS_COUNT };
+extern const char* const kSystemNames[SYS_COUNT];
+struct Profiler {
+    virtual ~Profiler() = default;
+    virtual void begin(int system) = 0;
+    virtual void end(int system, size_t issuers, size_t commands) = 0;
+};
+
+class Chronicle {
+public:
+    // par_min: passes with fewer issuers run their intents inline (cheaper than a dispatch).
+    // It is a performance knob only: results are identical for every value.
+    Chronicle(TaskRunner* runner, u32 par_min) : runner_(runner), par_min_(par_min) {}
+    bool create(const Knobs& knobs, u64 seed);
+    // Journal external input (§15.3). Entries apply in the Inbox phase of their arrival tick.
+    void submit(const JournalEntry& e);
+    // Advance through tick `end` inclusive. on_decade fires in the Decade phase (P9).
+    void run_until(Tick end, const std::function<void(const Chronicle&)>& on_decade);
+    const World& world() const { return w_; }
+    World& world_mut() { return w_; }
+    void set_profiler(Profiler* p) { prof_ = p; }
+    void set_runner(TaskRunner* r) { runner_ = r; }
+    u64 state_hash(std::vector<ChunkHash>* chunks) const;    // §16.1, save.cpp
+
+    // Snapshot save/load (§15.1, save.cpp). load() needs the schema to resolve the stored knob table.
+    std::vector<u8> save_bytes() const;
+    bool save(const std::string& path) const;
+    bool load_bytes(const std::vector<u8>& b, const std::string& schema_path, std::string& err);
+    bool load(const std::string& path, const std::string& schema_path, std::string& err);
+    // Header of a save without loading it (tick and seed), for tools.
+    static bool peek(const std::vector<u8>& b, u64& seed, Tick& tick);
+
+    struct Stats { u64 ticks = 0, passes = 0, parallel_passes = 0, commands = 0; } stats;
+private:
+    void step(Tick t, const std::function<void(const Chronicle&)>& on_decade);
+    void run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system);
+    void apply_sorted(Sink& all);
+    World w_;
+    TaskRunner* runner_;
+    Profiler* prof_ = nullptr;
+    u32 par_min_;
+    std::vector<std::vector<EntityId>> parts_;
+    std::vector<Sink> sinks_;
+    std::vector<int> nonempty_;
+    struct SpanT { u64 key; EntityId issuer; u32 begin, end; };
+    std::vector<SpanT> spans_;
+    Sink all_;
+};
+} // namespace chr

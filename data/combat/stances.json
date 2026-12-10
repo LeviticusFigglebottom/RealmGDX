@@ -1,0 +1,164 @@
+{
+  "schema": "realm-combat/1",
+  "id": "stances",
+  "version": 1,
+  "doc": "Fighting style = stance x family x perk (GAME_PLAN 4.6), not a skill tree. Three stances change costs, windows and follow-ups; each family adds one signature follow-up per stance (24 styles). Posture is visible from 20 m in both cameras so the player can read an opponent before the first swing (P3).",
+  "switch_time": 0.3,
+  "switch_doc": "Switching is a 0.3 s posture shift (no attacks, block allowed). Shown on the rig.",
+  "stances": [
+    {
+      "id": "guard",
+      "posture": "weapon high and forward, shield up, knees bent, small steps",
+      "mods": {
+        "damage": 0.9,
+        "attack_speed": 0.95,
+        "attack_stamina": 1.0,
+        "block_stamina": 0.8,
+        "stamina_regen": 1.2,
+        "parry_window": 0.18,
+        "poise": 1.25,
+        "move_speed": 0.9,
+        "dodge_stamina": 1.0,
+        "chain_window_add": 0.0
+      },
+      "follow_up": "After any successful block the next attack's windup is x0.6 (counter).",
+      "npc_bias_doc": "Timid, Calm, Loyal (protecting someone)."
+    },
+    {
+      "id": "flow",
+      "posture": "weapon low and loose, weight shifting, circling",
+      "mods": {
+        "damage": 0.95,
+        "attack_speed": 1.1,
+        "attack_stamina": 0.85,
+        "block_stamina": 1.0,
+        "stamina_regen": 1.0,
+        "parry_window": 0.12,
+        "poise": 0.9,
+        "move_speed": 1.05,
+        "dodge_stamina": 0.7,
+        "chain_window_add": 0.1
+      },
+      "follow_up": "Chains continue through a dodge: dodge then attack keeps the chain index.",
+      "npc_bias_doc": "Calm, skilled, Deceitful (feints)."
+    },
+    {
+      "id": "press",
+      "posture": "leaning in, weapon forward, advancing on every step",
+      "mods": {
+        "damage": 1.15,
+        "attack_speed": 1.0,
+        "attack_stamina": 1.0,
+        "block_stamina": 1.3,
+        "stamina_regen": 0.85,
+        "parry_window": 0.08,
+        "poise": 1.1,
+        "poise_damage": 1.25,
+        "move_speed": 1.0,
+        "forward_speed": 1.1,
+        "dodge_stamina": 1.2,
+        "chain_window_add": 0.05
+      },
+      "follow_up": "A hit that lands pushes the target back 0.3 m and you step in: pressure against walls and ledges.",
+      "npc_bias_doc": "Bold, Hot, Ambitious."
+    }
+  ],
+  "styles": [
+    {
+      "id": "blade.guard",
+      "signature": "riposte_window 0.8 s and riposte x1.7 (instead of 0.6 s / x1.5)"
+    },
+    {
+      "id": "blade.flow",
+      "signature": "chain extends to 6 hits; each hit after the 2nd is 5% faster"
+    },
+    {
+      "id": "blade.press",
+      "signature": "thrust is a lunge (+0.4 m reach, step) that chains straight into an overhead"
+    },
+    {
+      "id": "short.guard",
+      "signature": "a perfect parry with a short blade disarms on 25% (combat.local); off-hand parrying dagger raises it to 40%"
+    },
+    {
+      "id": "short.flow",
+      "signature": "dodging through an attacker's swing leaves you behind them: backstab-eligible for 0.5 s"
+    },
+    {
+      "id": "short.press",
+      "signature": "a landed light followed by shove inside 0.4 s is an instant grapple"
+    },
+    {
+      "id": "heavy.guard",
+      "signature": "haft block: block_eff 0.8 with an axe; a blocked hit lets you hook their weapon arm (disarm 20%)"
+    },
+    {
+      "id": "heavy.flow",
+      "signature": "windmill: side swings alternate with no recovery, each one -10% poise for you until you stop"
+    },
+    {
+      "id": "heavy.press",
+      "signature": "red swing: +5% damage per hit taken (max +30%, decays 5%/s); you cannot raise a guard"
+    },
+    {
+      "id": "blunt.guard",
+      "signature": "after a block, your bash costs no stamina and dazes on a head-height bash"
+    },
+    {
+      "id": "blunt.flow",
+      "signature": "spinning weapons (flail, staff) hit up to 2 targets and keep blocking while swinging (block_eff 0.5)"
+    },
+    {
+      "id": "blunt.press",
+      "signature": "every 3rd landed hit dazes regardless of zone"
+    },
+    {
+      "id": "polearm.guard",
+      "signature": "auto-brace when an enemy sprints at you inside 4 m"
+    },
+    {
+      "id": "polearm.flow",
+      "signature": "every attack steps you back 0.3 m: keep them at the point"
+    },
+    {
+      "id": "polearm.press",
+      "signature": "sprint attack with the point lowered: x1.8 damage, knockdown on hit, 25 stamina"
+    },
+    {
+      "id": "ranged.guard",
+      "signature": "kneel: sway -50%, no movement, +15% damage at full draw"
+    },
+    {
+      "id": "ranged.flow",
+      "signature": "shoot on the move: draw time x1.15 but no movement penalty while drawing"
+    },
+    {
+      "id": "ranged.press",
+      "signature": "hail: half-draw shots at 1.4x rate, 0.7 damage"
+    },
+    {
+      "id": "thrown.guard",
+      "signature": "catch: block timing on an incoming thrown item catches it into your hand"
+    },
+    {
+      "id": "thrown.flow",
+      "signature": "juggler: two flicks from one windup"
+    },
+    {
+      "id": "thrown.press",
+      "signature": "after an overhand throw, your next melee within 1 s gets +30% and a step"
+    },
+    {
+      "id": "unarmed.guard",
+      "signature": "shield wall: block cost x0.6; an adjacent ally with a shield shares your block (both must face the hit)"
+    },
+    {
+      "id": "unarmed.flow",
+      "signature": "wrestler: grapple windup x0.6, throws go 4 m instead of 2.5 m"
+    },
+    {
+      "id": "unarmed.press",
+      "signature": "tavern brawler: your punches also drain stamina equal to the damage dealt"
+    }
+  ]
+}
