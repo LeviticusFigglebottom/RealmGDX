@@ -12,7 +12,7 @@
  "blurb": "They built the roads you walk on, and they will tell you so. Taxes are counted, laws are written, and everyone has three names and a strong opinion about baths.",
  "names": {
   "min_len": 3,
-  "max_len": 12,
+  "max_len": 14,
   "capitalize": "words",
   "forbid": [
    "(\\w{2,3})\\1",
@@ -206,27 +206,363 @@
     [
      "Pomp",
      1
+    ],
+    [
+     "Aemil",
+     1
+    ],
+    [
+     "Ael",
+     1
+    ],
+    [
+     "Afran",
+     1
+    ],
+    [
+     "Apul",
+     1
+    ],
+    [
+     "Aquil",
+     1
+    ],
+    [
+     "Atil",
+     1
+    ],
+    [
+     "Aufid",
+     1
+    ],
+    [
+     "Avid",
+     1
+    ],
+    [
+     "Caecil",
+     1
+    ],
+    [
+     "Calv",
+     1
+    ],
+    [
+     "Canin",
+     1
+    ],
+    [
+     "Carvil",
+     1
+    ],
+    [
+     "Claud",
+     1
+    ],
+    [
+     "Cluent",
+     1
+    ],
+    [
+     "Coel",
+     1
+    ],
+    [
+     "Curt",
+     1
+    ],
+    [
+     "Decim",
+     1
+    ],
+    [
+     "Duill",
+     1
+    ],
+    [
+     "Egnat",
+     1
+    ],
+    [
+     "Fabr",
+     1
+    ],
+    [
+     "Flamin",
+     1
+    ],
+    [
+     "Flav",
+     1
+    ],
+    [
+     "Fulv",
+     1
+    ],
+    [
+     "Fur",
+     1
+    ],
+    [
+     "Gell",
+     1
+    ],
+    [
+     "Gemin",
+     1
+    ],
+    [
+     "Herenn",
+     1
+    ],
+    [
+     "Hirt",
+     1
+    ],
+    [
+     "Hostil",
+     1
+    ],
+    [
+     "Jun",
+     1
+    ],
+    [
+     "Laber",
+     1
+    ],
+    [
+     "Lael",
+     1
+    ],
+    [
+     "Larc",
+     1
+    ],
+    [
+     "Lucr",
+     1
+    ],
+    [
+     "Lutat",
+     1
+    ],
+    [
+     "Maec",
+     1
+    ],
+    [
+     "Mamil",
+     1
+    ],
+    [
+     "Manl",
+     1
+    ],
+    [
+     "Marc",
+     1
+    ],
+    [
+     "Memm",
+     1
+    ],
+    [
+     "Minuc",
+     1
+    ],
+    [
+     "Muc",
+     1
+    ],
+    [
+     "Munat",
+     1
+    ],
+    [
+     "Naev",
+     1
+    ],
+    [
+     "Numit",
+     1
+    ],
+    [
+     "Caes",
+     1
+    ],
+    [
+     "Octav",
+     1
+    ],
+    [
+     "Opim",
+     1
+    ],
+    [
+     "Ovin",
+     1
+    ],
+    [
+     "Papir",
+     1
+    ],
+    [
+     "Pers",
+     1
+    ],
+    [
+     "Pinar",
+     1
+    ],
+    [
+     "Plot",
+     1
+    ],
+    [
+     "Porc",
+     1
+    ],
+    [
+     "Postum",
+     1
+    ],
+    [
+     "Quinct",
+     1
+    ],
+    [
+     "Rabir",
+     1
+    ],
+    [
+     "Rubell",
+     1
+    ],
+    [
+     "Rutil",
+     1
+    ],
+    [
+     "Salv",
+     1
+    ],
+    [
+     "Scrib",
+     1
+    ],
+    [
+     "Serg",
+     1
+    ],
+    [
+     "Sert",
+     1
+    ],
+    [
+     "Sext",
+     1
+    ],
+    [
+     "Sicin",
+     1
+    ],
+    [
+     "Suet",
+     1
+    ],
+    [
+     "Tarquin",
+     1
+    ],
+    [
+     "Statil",
+     1
+    ],
+    [
+     "Treb",
+     1
+    ],
+    [
+     "Tuc",
+     1
+    ],
+    [
+     "Ulp",
+     1
+    ],
+    [
+     "Umbr",
+     1
+    ],
+    [
+     "Vatin",
+     1
+    ],
+    [
+     "Ventid",
+     1
+    ],
+    [
+     "Verg",
+     1
+    ],
+    [
+     "Vib",
+     1
+    ],
+    [
+     "Vinic",
+     1
+    ],
+    [
+     "Vips",
+     1
+    ],
+    [
+     "Volumn",
+     1
+    ],
+    [
+     "Acil",
+     1
     ]
    ],
    "gens_end": [
     [
      "ius",
-     5
+     2
     ],
     [
      "inius",
-     2
+     1
     ],
     [
      "ellius",
-     2
+     1
     ],
     [
      "onius",
-     2
+     1
     ],
     [
      "idius",
+     1
+    ],
+    [
+     "enius",
+     1
+    ],
+    [
+     "atius",
+     1
+    ],
+    [
+     "ilius",
+     1
+    ],
+    [
+     "anius",
      1
     ]
    ],
@@ -239,22 +575,38 @@
    "gens_end_f": [
     [
      "ia",
-     5
+     2
     ],
     [
      "inia",
-     2
+     1
     ],
     [
      "ellia",
-     2
+     1
     ],
     [
      "onia",
-     2
+     1
     ],
     [
      "idia",
+     1
+    ],
+    [
+     "enia",
+     1
+    ],
+    [
+     "atia",
+     1
+    ],
+    [
+     "ilia",
+     1
+    ],
+    [
+     "ania",
      1
     ]
    ],
@@ -330,6 +682,102 @@
     ],
     [
      "Dentatus",
+     1
+    ],
+    [
+     "Albinus",
+     1
+    ],
+    [
+     "Bibulus",
+     1
+    ],
+    [
+     "Caepio",
+     1
+    ],
+    [
+     "Calvus",
+     1
+    ],
+    [
+     "Crispus",
+     1
+    ],
+    [
+     "Densus",
+     1
+    ],
+    [
+     "Gallus",
+     1
+    ],
+    [
+     "Galba",
+     1
+    ],
+    [
+     "Lepidus",
+     1
+    ],
+    [
+     "Lupus",
+     1
+    ],
+    [
+     "Maximus",
+     1
+    ],
+    [
+     "Nerva",
+     1
+    ],
+    [
+     "Pansa",
+     1
+    ],
+    [
+     "Piso",
+     1
+    ],
+    [
+     "Pulcher",
+     1
+    ],
+    [
+     "Regulus",
+     1
+    ],
+    [
+     "Sura",
+     1
+    ],
+    [
+     "Strabo",
+     1
+    ],
+    [
+     "Tubero",
+     1
+    ],
+    [
+     "Vitulus",
+     1
+    ],
+    [
+     "Corvus",
+     1
+    ],
+    [
+     "Silo",
+     1
+    ],
+    [
+     "Turdus",
+     1
+    ],
+    [
+     "Nasica",
      1
     ]
    ],
@@ -559,7 +1007,7 @@
      "saltworks"
     ],
     [
-     "Promontorium",
+     "Caput",
      1,
      "headland"
     ]
@@ -581,9 +1029,9 @@
      "red"
     ],
     [
-     "Sol Invictus",
+     "Solis",
      1,
-     "unconquered sun"
+     "of the sun"
     ]
    ],
    "iroot_hot": "<iroot_arid>",
@@ -1013,24 +1461,24 @@
    "Sextus"
   ],
   "given_f": [
-   "Petria",
-   "Sabinia",
-   "Petria",
-   "Valia",
-   "Terentonia",
-   "Versidia",
-   "Julia",
-   "Terentinia",
-   "Sulpia",
-   "Domitia"
+   "Scribia",
+   "Sextia",
+   "Salvia",
+   "Pompia",
+   "Manlellia",
+   "Tarquinonia",
+   "Petrinia",
+   "Lucronia",
+   "Aufidia",
+   "Pinaria"
   ],
   "full_names": [
-   "Kaeso Terentonius Tuditanus",
-   "Petria Minor",
-   "Numerius Auronius Scaevola",
-   "Sulpia Quarta",
-   "Sextus Terentinius Lentulus",
-   "Julia Maior"
+   "Kaeso Opimellius Tubero",
+   "Rutilia Minor",
+   "Numerius Flavonius Maximus",
+   "Antania Quarta",
+   "Sextus Lutatonius Tuditanus",
+   "Sabinia Maior"
   ],
   "settlements": [
    {
@@ -1046,20 +1494,20 @@
     "biome": "temperate_meadow"
    },
    {
-    "name": "Forum Palus",
-    "gloss": "market of marsh",
+    "name": "Forum Aquileia",
+    "gloss": "market of of the eagle-waters",
     "founding_reason": "found.crossroads",
     "biome": "river_delta"
    },
    {
-    "name": "Litora Nova",
-    "gloss": "shores new",
+    "name": "Metalla Caput",
+    "gloss": "mines of headland",
     "founding_reason": "found.mine",
     "biome": "archipelago"
    },
    {
-    "name": "Templum Velia",
-    "gloss": "temple of Velius's",
+    "name": "Fanum Lucentum",
+    "gloss": "shrine of shining",
     "founding_reason": "found.shrine",
     "biome": "chalk_downs"
    },

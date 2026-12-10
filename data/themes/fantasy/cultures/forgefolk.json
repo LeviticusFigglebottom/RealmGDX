@@ -162,7 +162,7 @@
      1
     ],
     [
-     "Dag",
+     "Durn",
      1
     ],
     [
@@ -170,7 +170,7 @@
      1
     ],
     [
-     "Hild",
+     "Morv",
      1
     ],
     [
@@ -182,15 +182,15 @@
      1
     ],
     [
-     "Ran",
+     "Grend",
      1
     ],
     [
-     "Sig",
+     "Ulm",
      1
     ],
     [
-     "Thor",
+     "Torv",
      1
     ],
     [
@@ -198,7 +198,7 @@
      1
     ],
     [
-     "Bryn",
+     "Hesk",
      1
     ],
     [
@@ -210,7 +210,7 @@
      1
     ],
     [
-     "Hel",
+     "Vosk",
      1
     ],
     [
@@ -236,7 +236,7 @@
      2
     ],
     [
-     "hild",
+     "grun",
      1
     ],
     [
@@ -893,11 +893,11 @@
    "Berauna",
    "Beraka",
    "Gerra",
-   "Brynhild",
-   "Hela",
-   "Brynhild",
-   "Heluna",
-   "Brynuna",
+   "Heskgrun",
+   "Voska",
+   "Heskgrun",
+   "Voskuna",
+   "Heskuna",
    "Ostka"
   ],
   "full_names": [
@@ -906,7 +906,7 @@
    "Bromgar Bellowsbeard",
    "Berawyn Cinderborn",
    "Skarn Quenchhand",
-   "Daga Coaldelver"
+   "Durna Coaldelver"
   ],
   "settlements": [
    {

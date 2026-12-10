@@ -91,6 +91,12 @@ def render(summary: dict, top: int = 25) -> str:
             L.append("Format placeholders with no grammar rule (left as `{key}` in full names; probably filled by code): "
                      + "; ".join(f"{cid}: {', '.join(sorted(v))}" for cid, v in ph.items()) + ".")
             L.append("")
+        st = {cid: c["format_placeholders_stubbed"] for cid, c in names["cultures"].items() if c.get("format_placeholders_stubbed")}
+        if st:
+            stubs = summary.get("meta", {}).get("context_stubs", {})
+            L.append("Sim-supplied context variables filled with stub values (`--context`): "
+                     + "; ".join(f"{cid}: " + ", ".join(f"{k} ({' / '.join(stubs.get(k, []))})" for k in sorted(v)) for cid, v in st.items()) + ".")
+            L.append("")
 
     # ---------------------------------------------------------------- dialogue
     dia = summary.get("dialogue")

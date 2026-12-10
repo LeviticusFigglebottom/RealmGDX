@@ -428,6 +428,27 @@
     "tags": [
      "learned"
     ]
+   },
+   {
+    "t": "Find out which way the guard captain leans. Then lean them our way.",
+    "tags": [
+     "scheming",
+     "sly"
+    ]
+   },
+   {
+    "t": "There's a will. There's always a will. Someone's hidden it.",
+    "tags": [
+     "learned",
+     "nervous"
+    ]
+   },
+   {
+    "t": "When the bells ring for the old lord, I want our banner hung first.",
+    "tags": [
+     "loyal",
+     "boastful"
+    ]
    }
   ],
   "request.kind.plot_forming": [
@@ -463,6 +484,27 @@
     "tags": [
      "dark"
     ]
+   },
+   {
+    "t": "Too many cloaks in the tavern lately. Too many whispers. Count them for me.",
+    "tags": [
+     "sly",
+     "gossip"
+    ]
+   },
+   {
+    "t": "Three people asked me the steward's hours today. Nobody asks that.",
+    "tags": [
+     "nervous",
+     "learned"
+    ]
+   },
+   {
+    "t": "Find the letter they're passing round. Then find who wrote it.",
+    "tags": [
+     "curt",
+     "scheming"
+    ]
    }
   ],
   "request.kind.caravan_missing": [
@@ -496,6 +538,27 @@
     "t": "{situation.rival} rode out after it already. I'd rather you got there first.",
     "tags": [
      "scheming"
+    ]
+   },
+   {
+    "t": "The last trader through said he saw smoke on the road. Smoke and crows.",
+    "tags": [
+     "dark",
+     "gossip"
+    ]
+   },
+   {
+    "t": "Find the drivers. One of them owes me a song and two silver.",
+    "tags": [
+     "whimsy",
+     "greedy"
+    ]
+   },
+   {
+    "t": "If the mules came home without the wagons, I'll know who to blame.",
+    "tags": [
+     "menacing",
+     "sly"
     ]
    }
   ],
@@ -533,6 +596,26 @@
      "scheming",
      "learned"
     ]
+   },
+   {
+    "t": "They laugh at me in the hall. I'd like them to stop laughing. Help me with that.",
+    "tags": [
+     "hot",
+     "boastful"
+    ]
+   },
+   {
+    "t": "Get me one seat at the right table. I'll do the rest. I'll do all the rest.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "My grandfather nearly had it. My father nearly had it. I'm done with nearly.",
+    "tags": [
+     "weary",
+     "loyal"
+    ]
    }
   ],
   "request.kind.heresy": [
@@ -568,6 +651,27 @@
     "tags": [
      "honest",
      "nervous"
+    ]
+   },
+   {
+    "t": "The new hymn has a verse the priests don't like. Find out who wrote it.",
+    "tags": [
+     "learned",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Someone's leaving offerings at the old stones again. Nobody admits a thing.",
+    "tags": [
+     "gossip",
+     "pious"
+    ]
+   },
+   {
+    "t": "Heretics or neighbours. Today it's hard to tell the difference.",
+    "tags": [
+     "weary",
+     "dark"
     ]
    }
   ],
@@ -605,6 +709,27 @@
      "whimsy",
      "menacing"
     ]
+   },
+   {
+    "t": "They're starving us slow. I'd rather they tried it fast. Help us last.",
+    "tags": [
+     "gloomy",
+     "brave"
+    ]
+   },
+   {
+    "t": "Find a guide who knows the old drains. Pay them. Pay them double.",
+    "tags": [
+     "sly",
+     "greedy"
+    ]
+   },
+   {
+    "t": "Every night they sing outside the walls. I want them to stop singing.",
+    "tags": [
+     "dark",
+     "menacing"
+    ]
    }
   ],
   "request.kind.lost_item": [
@@ -640,6 +765,27 @@
     "tags": [
      "loyal"
     ]
+   },
+   {
+    "t": "It was in the chest last night. The chest was locked. I had the key. Explain that.",
+    "tags": [
+     "whimsy",
+     "nervous"
+    ]
+   },
+   {
+    "t": "Find it and I'll stop accusing my brother. He'd like that very much.",
+    "tags": [
+     "whimsy",
+     "honest"
+    ]
+   },
+   {
+    "t": "It's small, it's silver, and it hums at night. Don't ask about the humming.",
+    "tags": [
+     "whimsy",
+     "dark"
+    ]
    }
   ],
   "request.kind.fire": [
@@ -674,6 +820,27 @@
     "tags": [
      "nervous",
      "dark"
+    ]
+   },
+   {
+    "t": "Get the old folk out of the almshouse! They can't run!",
+    "tags": [
+     "warm",
+     "brave"
+    ]
+   },
+   {
+    "t": "Ring the bell! Then help me with this door!",
+    "tags": [
+     "curt",
+     "brave"
+    ]
+   },
+   {
+    "t": "The wind's turning! It'll take the whole street!",
+    "tags": [
+     "nervous",
+     "gloomy"
     ]
    }
   ],
@@ -725,6 +892,25 @@
      "dark"
     ]
    },
+   {
+    "t": "Every day you wait costs us.",
+    "tags": [
+     "weary"
+    ],
+    "when": [
+     "situation.urgency >= 0.4",
+     "situation.urgency < 0.7"
+    ]
+   },
+   {
+    "t": "The crows are already circling, and I don't mean it kindly.",
+    "tags": [
+     "dark"
+    ],
+    "when": [
+     "situation.urgency >= 0.7"
+    ]
+   },
    ""
   ],
   "request.reward": [
@@ -760,6 +946,27 @@
     "t": "The gods will reward you. And so will I: {situation.reward}.",
     "tags": [
      "pious"
+    ]
+   },
+   {
+    "t": "{situation.reward}, and you can keep the mule.",
+    "tags": [
+     "whimsy",
+     "generous"
+    ]
+   },
+   {
+    "t": "{situation.reward}. Counted twice, so don't haggle.",
+    "tags": [
+     "curt",
+     "greedy"
+    ]
+   },
+   {
+    "t": "{situation.reward}, and I'll say nice things about you at your funeral.",
+    "tags": [
+     "dark",
+     "whimsy"
     ]
    }
   ],

@@ -19,6 +19,16 @@ FLOOR_PATTERNS = ["bark.idle.*", "rumour.situation", "request.kind.*", "request.
                   "request.deadline_named", "request.giver_pleads"]
 FLOOR_OVERRIDES = {"bark.guard.patrol": 16, "bark.hawker": 12}
 
+# Context variables the sim fills into name formats (data/cultures/_shared.json `name_placeholders`,
+# docs/CULTURES.md 5.2) that have no grammar rule. The preview fills them with plausible stub values
+# so full-name variety is measured on realistic names instead of `{key}` gaps. Each entry is a list
+# of [value, weight]. Override or extend with `--context file.json` (same shape); `--no-context` turns
+# the stubs off.
+CONTEXT_STUBS = {
+    # birth order among sisters; most women have one or two sisters, few have five
+    "ordinal_f": [["Maior", 3], ["Minor", 3], ["Tertia", 2], ["Quarta", 1], ["Quinta", 1]],
+}
+
 DEFAULT_PROFILES = [
     Profile("neutral", [0, 0, 0, 0, 0, 0, 0, 0], 0, 0, "every axis 0, mood 0, opinion 0"),
     Profile("timid_kind_baker", [-65, 70, 60, 0, 30, -30, 30, -20], 10, 20, "Timid, Kind, Honest, a little Pious"),
@@ -83,7 +93,30 @@ PLACEHOLDER_RULES = {
 }
 
 
-def realise_full(gram: NameGrammar, fmt: str, sex: str, rng: SplitMix64, epithets: dict, unfilled: Counter) -> str:
+def load_context(path: str | None, use_stubs: bool = True) -> dict:
+    """The stub table for sim-supplied context variables: CONTEXT_STUBS, then `path` on top."""
+    table = {k: [list(v) for v in vals] for k, vals in CONTEXT_STUBS.items()} if use_stubs else {}
+    if path:
+        doc = load_json(path)
+        if not isinstance(doc, dict):
+            raise ValueError(f"{path}: expected an object {{key: [[value, weight], ...]}}")
+        for key, vals in doc.items():
+            if not isinstance(vals, list) or not vals:
+                raise ValueError(f"{path}: `{key}` needs a non-empty list of values")
+            table[key] = [list(v) if isinstance(v, list) else [v, 1] for v in vals]
+    return table
+
+
+def stub_value(context: dict, key: str, rng: SplitMix64) -> str | None:
+    vals = context.get(key) if context else None
+    if not vals:
+        return None
+    i = rng.pick_weighted([float(v[1]) if len(v) > 1 else 1.0 for v in vals])
+    return str(vals[max(i, 0)][0])
+
+
+def realise_full(gram: NameGrammar, fmt: str, sex: str, rng: SplitMix64, epithets: dict, unfilled: Counter,
+                 context: dict | None = None, stubbed: Counter | None = None) -> str:
     import re
 
     def fill(m):
@@ -106,6 +139,11 @@ def realise_full(gram: NameGrammar, fmt: str, sex: str, rng: SplitMix64, epithet
         for r in rules:
             if r in gram.rules:
                 return gram.realise(r, rng).raw  # finish once, on the whole name
+        stub = stub_value(context, key, rng)
+        if stub is not None:  # a sim-supplied context variable (CONTEXT_STUBS / --context)
+            if stubbed is not None:
+                stubbed[key] += 1
+            return stub
         unfilled[key] += 1
         return "{" + key + "}"
 
@@ -115,7 +153,7 @@ def realise_full(gram: NameGrammar, fmt: str, sex: str, rng: SplitMix64, epithet
     return finish(raw, gram.capitalize)
 
 
-def run_names(data_root: str, seed: int, n: int, theme: str) -> dict:
+def run_names(data_root: str, seed: int, n: int, theme: str, context: dict | None = None) -> dict:
     cult_dir = os.path.join(data_root, "cultures")
     results = {"cultures": {}, "issues": [], "overlap": []}
     given_sets = {}
@@ -198,20 +236,22 @@ def run_names(data_root: str, seed: int, n: int, theme: str) -> dict:
         # full names through the culture's own format
         formats = doc["names"].get("formats", {})
         rng = SplitMix64.stream(seed, "names", cid, "full")
-        unfilled = Counter()
+        unfilled, stubbed = Counter(), Counter()
         fulls = []
         for i in range(n):
             sex = "m" if i % 2 == 0 else "f"
             fmt = _format_for(formats, sex)
             if not fmt:
                 continue
-            fulls.append(realise_full(gram, fmt, sex, rng, tdoc.get("epithets", {}), unfilled))
+            fulls.append(realise_full(gram, fmt, sex, rng, tdoc.get("epithets", {}), unfilled, context, stubbed))
         if fulls:
             st = variety.collision_stats(fulls)
             st.update(variety.extremes(fulls))
             entry["rules"]["full_name"] = st
         if unfilled:
             entry["format_placeholders_without_rule"] = dict(unfilled)
+        if stubbed:
+            entry["format_placeholders_stubbed"] = dict(stubbed)
 
         # golden samples: can the current grammar still produce them?
         samples = tdoc.get("samples", {}) if isinstance(tdoc.get("samples"), dict) else {}

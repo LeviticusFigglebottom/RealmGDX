@@ -91,7 +91,19 @@
       {"t": "Gods, it's you. Stay back.", "tags": ["nervous", "pious"]},
       {"t": "Murderer. Thief. Whatever you are today - go.", "tags": ["sneer"]},
       {"t": "If I were braver I'd spit. Consider yourself spat at.", "tags": ["nervous", "whimsy"]},
-      "Go away.", "I'll not talk to you."
+      {"t": "#greet.hostile_open# #greet.hostile_close#", "w": 12},
+      {"t": "Go away.", "w": 0.5}, {"t": "I'll not talk to you.", "w": 0.5}
+    ],
+    "greet.hostile_open": [
+      "You.", "You've some nerve.", "Gods, it's you.", "Well, look what crawled in.", "Back off.", "Not one step closer.",
+      "I know what you did.", {"t": "Murderer.", "tags": ["sneer"]}, "Don't you dare.", "Oh, wonderful.", "Not you again.",
+      {"t": "The crows told me you'd come.", "tags": ["dark", "whimsy"]}
+    ],
+    "greet.hostile_close": [
+      "Speak quick or I call the watch.", "Get out of my sight.", {"t": "I'd sooner kiss a toad than talk to you.", "tags": ["whimsy"]},
+      {"t": "The crows have a seat saved for you.", "tags": ["dark"]}, "My dog bites, and so do I.", "There's nothing for you here.",
+      {"t": "Go, before I find my courage.", "tags": ["nervous"]}, "Your shadow's not welcome either.", "Say your piece and go.",
+      "I'll spit. I mean it.", "Leave, {listener.address}.", {"t": "The rope on the hill still has your size.", "tags": ["dark", "menacing"]}
     ],
     "greet.busy_fire": [
       {"t": "FIRE! Don't stand there - the well's that way!", "tags": ["curt"]},
@@ -99,7 +111,17 @@
       {"t": "Oh gods, oh gods, it's spreading - help us!", "tags": ["nervous"]},
       {"t": "Grab a bucket, {listener.address}! Talk later!", "tags": ["brave", "warm"]},
       {"t": "My house, my house is in there!", "tags": ["nervous", "gloomy"]},
-      "Not now - fire!", "Water! We need water!"
+      {"t": "#greet.fire_cry# #greet.fire_order#", "w": 14},
+      {"t": "Not now - fire!", "w": 0.5}
+    ],
+    "greet.fire_cry": [
+      "Fire!", "FIRE!", "Gods, the roof's caught!", "It's spreading!", "The thatch is going up!", "Smoke, smoke everywhere!",
+      "Not now!", "Can't talk!", "Help!", "Oh, the sparks!", {"t": "The fire's hungry tonight!", "tags": ["dark", "whimsy"]}
+    ],
+    "greet.fire_order": [
+      "Get a bucket!", "The well's that way!", "Form a line!", "Wet those sacks!", "Pull the thatch down!", "Water, we need water!",
+      "Get the children out!", "Beat it out with something!", "Help or get out of the road!", "Grab that ladder!",
+      {"t": "Fetch the priest - no, fetch water!", "tags": ["whimsy"]}, {"t": "Mind the eaves, they'll come down on you!", "tags": ["brave"]}
     ],
     "greet.dying": [
       {"t": "...tell {speaker.kin_name}... tell them I...", "tags": ["warm"]},
@@ -107,7 +129,19 @@
       {"t": "Listen. Listen. There's something you must know...", "tags": ["honest"]},
       {"t": "Heh. Didn't think it'd be today. Funny, that.", "tags": ["profane", "folksy"]},
       {"t": "Gods, take me gentle... I've not been good, but I've been trying.", "tags": ["pious"]},
-      "...help... me..."
+      {"t": "#greet.dying_gasp# #greet.dying_last#", "w": 10},
+      {"t": "...help... me...", "w": 0.5}
+    ],
+    "greet.dying_gasp": [
+      "...", "Heh...", "Ah...", "So cold...", "Listen...", "Closer...", "Is that you?", "The light's going...", "Don't fuss...",
+      "Stay a moment...", "Funny..."
+    ],
+    "greet.dying_last": [
+      "tell {speaker.kin_name} I'm sorry.", {"t": "the coin's under the third floorboard.", "tags": ["honest"]}, "I never did see the sea.",
+      {"t": "don't let them bury me shallow.", "tags": ["dark"]}, {"t": "say a word for me.", "tags": ["pious"]}, "it doesn't hurt now.",
+      {"t": "who'll feed the goats?", "tags": ["whimsy", "folksy"]}, {"t": "I hear singing. Is someone singing?", "tags": ["whimsy", "dark"]},
+      {"t": "the crows are early.", "tags": ["dark"]}, "remember my name. It's {speaker.name}.", "I was going to be somebody.",
+      {"t": "keep my boots. They're good boots.", "tags": ["folksy"]}
     ],
     "greet.time_of_day": [
       {"t": "good morning", "when": ["place.time in [dawn, morning]"]},
@@ -132,7 +166,18 @@
       {"t": "Take care, {listener.address}. I mean it.", "tags": ["warm", "honest"]},
       {"t": "Until next time. If there is one.", "tags": ["gloomy"]},
       {"t": "Go on. And don't burn anything down.", "tags": ["folksy", "sneer"], "when": ["listener.morph.soot"]},
-      "Goodbye.", "Farewell."
+      {"t": "#farewell.part# #farewell.wish#", "w": 14},
+      {"t": "Goodbye.", "w": 0.5}, {"t": "Farewell.", "w": 0.5}
+    ],
+    "farewell.part": [
+      "Off you go, then.", "Right, then.", "Well.", "Go on with you.", "That's that, then.", "Safe road.", "Mind the step.",
+      "Farewell, {listener.address}.", "Go well.", "Until next time."
+    ],
+    "farewell.wish": [
+      {"t": "Don't let the crows get you.", "tags": ["dark", "folksy"]}, "Mind the ditches.", {"t": "May your boots stay dry.", "tags": ["warm"]},
+      {"t": "Keep your purse close.", "tags": ["sly"]}, {"t": "Watch the roads after dark.", "tags": ["dark"]}, {"t": "Don't trust the ferryman.", "tags": ["whimsy"]},
+      {"t": "May the gods look elsewhere.", "tags": ["pious", "whimsy"]}, {"t": "Come back with stories.", "tags": ["chatty"]}, {"t": "Try not to die.", "tags": ["dark", "whimsy"]},
+      {"t": "Give my regards to the river.", "tags": ["whimsy"]}, {"t": "Count your fingers after market.", "tags": ["sly"]}, {"t": "Sleep with one eye open.", "tags": ["dark"]}
     ]
   }
 }

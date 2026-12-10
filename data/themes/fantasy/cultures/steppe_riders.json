@@ -380,7 +380,7 @@
      "white"
     ],
     [
-     "Ruu",
+     "Ulan",
      1,
      "red"
     ],
@@ -442,7 +442,7 @@
      "cliff"
     ],
     [
-     "Nuur",
+     "Nur",
      1,
      "lake"
     ],
@@ -471,9 +471,14 @@
      "where roads meet"
     ],
     [
-     "Uulzvar",
+     "Ulzvar",
      1,
      "crossroad"
+    ],
+    [
+     "Zam",
+     2,
+     "road"
     ]
    ],
    "sfeat_mine": [
@@ -486,6 +491,11 @@
      "Altai",
      1,
      "gold-hill"
+    ],
+    [
+     "Ord",
+     1,
+     "pit"
     ]
    ],
    "sfeat_shrine": [
@@ -502,7 +512,7 @@
    ],
    "sfeat_harbour": [
     [
-     "Nuur",
+     "Nur",
      2,
      "lake"
     ],
@@ -510,6 +520,11 @@
      "Usan",
      1,
      "water"
+    ],
+    [
+     "Bulan",
+     1,
+     "shore"
     ]
    ],
    "sdim": [
@@ -928,14 +943,14 @@
     "biome": "savanna"
    },
    {
-    "name": "Sar-Belchir",
-    "gloss": "yellow where roads meet",
+    "name": "Alun-Zam-Ikh",
+    "gloss": "white road great",
     "founding_reason": "found.crossroads",
     "biome": "tundra"
    },
    {
-    "name": "Alun-Tumur",
-    "gloss": "white iron",
+    "name": "Alun-Altai",
+    "gloss": "white gold-hill",
     "founding_reason": "found.mine",
     "biome": "badlands"
    },
@@ -946,8 +961,8 @@
     "biome": "desert_dunes"
    },
    {
-    "name": "Sar-Usan-Bag",
-    "gloss": "yellow water little",
+    "name": "Mung-Nur",
+    "gloss": "silver lake",
     "founding_reason": "found.harbour",
     "biome": "highland_moor"
    },
@@ -958,8 +973,8 @@
     "biome": "steppe"
    },
    {
-    "name": "Tengi-Gol-Bag",
-    "gloss": "blue river little",
+    "name": "Ulan-Bulag",
+    "gloss": "red spring",
     "founding_reason": "found.default",
     "biome": "savanna"
    }

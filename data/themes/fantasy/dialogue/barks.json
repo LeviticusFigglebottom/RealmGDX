@@ -99,6 +99,31 @@
     "tags": [
      "folksy"
     ]
+   },
+   {
+    "t": "Buckets up! Pass, pass, pass!",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Beat the sparks out on the grass!",
+    "tags": [
+     "brave"
+    ]
+   },
+   {
+    "t": "Children to the green! Count them! Count them again!",
+    "tags": [
+     "calm",
+     "warm"
+    ]
+   },
+   {
+    "t": "Pull that thatch down before it pulls us down!",
+    "tags": [
+     "folksy"
+    ]
    }
   ],
   "bark.fire.firebreak": [
@@ -536,6 +561,19 @@
     "tags": [
      "cruel",
      "gore_full"
+    ]
+   },
+   {
+    "t": "Hold still, I'm aiming!",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The crows are watching. Give them a show.",
+    "tags": [
+     "dark",
+     "menacing"
     ]
    }
   ],
@@ -1667,7 +1705,27 @@
     "tags": [
      "merry"
     ]
-   }
+   },
+   {
+    "t": "Gods, what a day.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Now, what was I doing?",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Somebody's watching. Somebody's always watching.",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   "Right. Right, then."
   ],
   "bark.idle.ruler": [
    "Must I hear every petition myself?",
@@ -1683,7 +1741,35 @@
      "scheming",
      "nervous"
     ]
-   }
+   },
+   {
+    "t": "Fetch the steward. Fetch the other steward.",
+    "tags": [
+     "curt",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "A crown is heavier than it looks.",
+    "tags": [
+     "weary",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Smile at the people. Count the guards.",
+    "tags": [
+     "scheming"
+    ]
+   },
+   {
+    "t": "Who let the goat into the hall?",
+    "tags": [
+     "hot",
+     "whimsy"
+    ]
+   },
+   "Taxes. Always taxes."
   ],
   "bark.idle.noble": [
    "Ugh, the smell of commoners.",
@@ -1704,6 +1790,33 @@
     "tags": [
      "whimsy"
     ]
+   },
+   {
+    "t": "Is there no one competent in this town?",
+    "tags": [
+     "sneer"
+    ]
+   },
+   {
+    "t": "My tailor will hear about this mud.",
+    "tags": [
+     "whimsy",
+     "boastful"
+    ]
+   },
+   {
+    "t": "Bow. Lower. Lower than that.",
+    "tags": [
+     "cruel",
+     "sneer"
+    ]
+   },
+   {
+    "t": "Such charming poverty. So rustic.",
+    "tags": [
+     "sneer",
+     "whimsy"
+    ]
    }
   ],
   "bark.idle.official": [
@@ -1719,7 +1832,34 @@
     "tags": [
      "gloomy"
     ]
-   }
+   },
+   {
+    "t": "Sign here. And here. And there.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Stamp. Stamp. Stamp.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "The ledger never lies. People lie. The ledger reports it.",
+    "tags": [
+     "learned",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "That form is the wrong colour.",
+    "tags": [
+     "curt",
+     "whimsy"
+    ]
+   },
+   "Next!"
   ],
   "bark.idle.priest": [
    "Light keep you.",
@@ -1735,7 +1875,35 @@
      "whimsy"
     ]
    },
-   "Blessings."
+   "Blessings.",
+   {
+    "t": "The gods are watching. Mostly fondly.",
+    "tags": [
+     "pious",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Come to the shrine. Bring a candle. Or a coin.",
+    "tags": [
+     "pious",
+     "greedy"
+    ]
+   },
+   {
+    "t": "Every soul's a lamp. Some burn dim.",
+    "tags": [
+     "pious",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Pray for rain. Not too much rain.",
+    "tags": [
+     "pious",
+     "folksy"
+    ]
+   }
   ],
   "bark.idle.guard": [
    "#bark.guard.patrol#"
@@ -1753,6 +1921,39 @@
     "t": "Another march. Another mud.",
     "tags": [
      "weary"
+    ]
+   },
+   {
+    "t": "Sharpen the sword, polish the boots, wait.",
+    "tags": [
+     "weary",
+     "folksy"
+    ]
+   },
+   {
+    "t": "Seen worse. Smelled worse too.",
+    "tags": [
+     "crude",
+     "brave"
+    ]
+   },
+   {
+    "t": "The captain's in a mood.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Stand up straight, they said. I'm standing!",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Every scar's a story. Most are boring.",
+    "tags": [
+     "boastful",
+     "whimsy"
     ]
    }
   ],
@@ -1816,6 +2017,32 @@
      "whimsy",
      "crude"
     ]
+   },
+   {
+    "t": "That joint won't hold. Neither will my temper.",
+    "tags": [
+     "hot",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Good work takes time. Bad work takes longer.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Sawdust in my teeth again.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Made a coffin this morning. Lovely grain. Shame to bury it.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
    }
   ],
   "bark.idle.laborer": [
@@ -1831,7 +2058,34 @@
     "tags": [
      "whimsy"
     ]
-   }
+   },
+   {
+    "t": "Lift with the legs, they say. My legs say no.",
+    "tags": [
+     "whimsy",
+     "weary"
+    ]
+   },
+   {
+    "t": "A day's pay for a day's pain.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Who stacked these? A madman?",
+    "tags": [
+     "hot"
+    ]
+   },
+   {
+    "t": "Break's over. Break was never.",
+    "tags": [
+     "weary",
+     "whimsy"
+    ]
+   },
+   "Mind your backs!"
   ],
   "bark.idle.farmer": [
    "Come on, girl. Come on.",
@@ -1848,7 +2102,34 @@
      "whimsy"
     ]
    },
-   "Shoo! Shoo, crows!"
+   "Shoo! Shoo, crows!",
+   {
+    "t": "If it rains I'm ruined. If it doesn't, I'm ruined.",
+    "tags": [
+     "gloomy",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Good dirt. Smell that.",
+    "tags": [
+     "folksy",
+     "content"
+    ]
+   },
+   {
+    "t": "Something's been at the cabbages. Something big.",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "Up before the rooster, again.",
+    "tags": [
+     "weary"
+    ]
+   }
   ],
   "bark.idle.herder": [
    "Hup! Hup!",
@@ -1863,7 +2144,35 @@
     "tags": [
      "nervous"
     ]
-   }
+   },
+   {
+    "t": "One, two, three... where's four?",
+    "tags": [
+     "whimsy",
+     "nervous"
+    ]
+   },
+   {
+    "t": "Good dog. Good dog. Bad goat.",
+    "tags": [
+     "folksy"
+    ]
+   },
+   {
+    "t": "Rain's coming. The sheep know.",
+    "tags": [
+     "calm",
+     "folksy"
+    ]
+   },
+   {
+    "t": "Something took a lamb last night. Left the bell.",
+    "tags": [
+     "dark",
+     "gloomy"
+    ]
+   },
+   "Come by! Come by!"
   ],
   "bark.idle.fisher": [
    "Nothing biting.",
@@ -1878,7 +2187,36 @@
     "tags": [
      "whimsy"
     ]
-   }
+   },
+   {
+    "t": "Patience. The fish are thinking.",
+    "tags": [
+     "calm",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Something big down there. Too big.",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "Mend the net, cast the net, mend the net.",
+    "tags": [
+     "weary",
+     "folksy"
+    ]
+   },
+   {
+    "t": "Never whistle on the water. The drowned whistle back.",
+    "tags": [
+     "dark",
+     "folksy"
+    ]
+   },
+   "Smells like rain. Fish like rain."
   ],
   "bark.idle.miner": [
    "Mind your head.",
@@ -1890,6 +2228,39 @@
    },
    {
     "t": "Hear that creak? No? Good.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Dig deep, but not too deep.",
+    "tags": [
+     "folksy",
+     "dark"
+    ]
+   },
+   {
+    "t": "Canary's quiet today.",
+    "tags": [
+     "nervous",
+     "dark"
+    ]
+   },
+   {
+    "t": "Lamp oil, lamp oil. Never enough lamp oil.",
+    "tags": [
+     "weary"
+    ]
+   },
+   {
+    "t": "Found a vein! Or a crack. Probably a crack.",
+    "tags": [
+     "whimsy"
+    ]
+   },
+   {
+    "t": "The stone sings, if you listen. Don't listen.",
     "tags": [
      "dark",
      "whimsy"
@@ -1909,7 +2280,36 @@
     "tags": [
      "weary"
     ]
-   }
+   },
+   {
+    "t": "If the moon is a cheese, who milked the cow?",
+    "tags": [
+     "whimsy",
+     "learned"
+    ]
+   },
+   {
+    "t": "Quiet! I almost had it.",
+    "tags": [
+     "hot",
+     "learned"
+    ]
+   },
+   {
+    "t": "Books don't lie. Authors do.",
+    "tags": [
+     "learned",
+     "sly"
+    ]
+   },
+   {
+    "t": "Forbidden, you say? How very interesting.",
+    "tags": [
+     "learned",
+     "dark"
+    ]
+   },
+   "Hm. Hmm. Hmmm."
   ],
   "bark.idle.healer": [
    "Boil the water.",
@@ -1924,7 +2324,35 @@
     "tags": [
      "folksy"
     ]
-   }
+   },
+   {
+    "t": "Wash your hands. No, wash them again.",
+    "tags": [
+     "curt"
+    ]
+   },
+   {
+    "t": "Leeches! Who took my leeches?",
+    "tags": [
+     "whimsy",
+     "hot"
+    ]
+   },
+   {
+    "t": "Rest, broth, and stop poking it.",
+    "tags": [
+     "folksy",
+     "warm"
+    ]
+   },
+   {
+    "t": "Most fevers break. Most.",
+    "tags": [
+     "honest",
+     "dark"
+    ]
+   },
+   "Where does it hurt? Everywhere? Ah."
   ],
   "bark.idle.entertainer": [
    "#ballad.refrain#",
@@ -1955,7 +2383,34 @@
      "sly",
      "dark"
     ]
-   }
+   },
+   {
+    "t": "Lovely boots. Shame if they walked off.",
+    "tags": [
+     "sly",
+     "menacing"
+    ]
+   },
+   {
+    "t": "I didn't see nothing. I never see nothing.",
+    "tags": [
+     "nervous"
+    ]
+   },
+   {
+    "t": "Watch's changing. Mind your pockets.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Busy night ahead. Busy, busy.",
+    "tags": [
+     "dark",
+     "whimsy"
+    ]
+   },
+   "Keep walking, friend."
   ],
   "bark.idle.beggar": [
    "Spare a penny?",
@@ -1971,7 +2426,35 @@
      "whimsy",
      "sly"
     ]
-   }
+   },
+   {
+    "t": "A crust? Half a crust? The smell of a crust?",
+    "tags": [
+     "whimsy",
+     "humble"
+    ]
+   },
+   {
+    "t": "Bless you, bless you. Or not. Your choice.",
+    "tags": [
+     "sly"
+    ]
+   },
+   {
+    "t": "Cold tonight. Colder for some.",
+    "tags": [
+     "gloomy",
+     "dark"
+    ]
+   },
+   {
+    "t": "I've a story for a penny. A good one. Mostly true.",
+    "tags": [
+     "chatty",
+     "sly"
+    ]
+   },
+   "Kind sir, kind madam, kind anyone?"
   ],
   "bark.idle.executioner": [
    "Sharpen, sharpen.",
@@ -1986,6 +2469,40 @@
     "t": "Nobody sits with me at the tavern.",
     "tags": [
      "gloomy"
+    ]
+   },
+   {
+    "t": "Clean cut. Always a clean cut.",
+    "tags": [
+     "calm",
+     "dark"
+    ]
+   },
+   {
+    "t": "The block needs oiling. So do I.",
+    "tags": [
+     "weary",
+     "whimsy"
+    ]
+   },
+   {
+    "t": "Children wave at me. Then their mothers pull them away.",
+    "tags": [
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Nobody tips the headsman.",
+    "tags": [
+     "whimsy",
+     "gloomy"
+    ]
+   },
+   {
+    "t": "Measure the neck, measure the rope.",
+    "tags": [
+     "dark",
+     "gore_low"
     ]
    }
   ],
@@ -2016,7 +2533,29 @@
      "merry",
      "whimsy"
     ]
-   }
+   },
+   {
+    "t": "Dig, dig, dig. Never short of work.",
+    "tags": [
+     "merry",
+     "dark"
+    ]
+   },
+   {
+    "t": "Hello, old friend. Back for a visit?",
+    "tags": [
+     "whimsy",
+     "dark"
+    ]
+   },
+   {
+    "t": "Damp ground. They'll stay fresh.",
+    "tags": [
+     "crude",
+     "dark"
+    ]
+   },
+   "Busy season."
   ],
   "bark.quirk": [
    "#quirk.tic#"
