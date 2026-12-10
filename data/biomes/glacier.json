@@ -53,12 +53,6 @@
   "palette": {
     "inherit": ["ice", "stone", "dstone", "pebble"],
     "groups": {
-      "snow": {
-        "hex": ["#f4f6fa", "#e8ecf4", "#dce2ee", "#ffffff"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "SOIL"
-      },
       "glacierice": {
         "hex": ["#9cc8da", "#7ab4d0", "#b8dcea", "#5a9ac0"],
         "sway": 0.0,

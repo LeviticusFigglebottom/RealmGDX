@@ -72,19 +72,19 @@
     ],
     "groups": {
       "oldbark": {
-        "hex": ["#2a1e14", "#33251a", "#3e2e20", "#24190f"],
+        "hex": ["#262a22", "#30342a", "#3a3e32", "#1e221a"],
         "sway": 0.0,
         "glow": false,
         "surface": "WOOD"
       },
       "deepleaf": {
-        "hex": ["#1e3816", "#26441a", "#2e5020", "#1a3012", "#365a24"],
+        "hex": ["#12302a", "#183a32", "#1e443a", "#0e2822", "#244e42"],
         "sway": 0.4,
         "glow": false,
         "surface": "LEAF"
       },
       "deepmoss": {
-        "hex": ["#2e5a1e", "#3a6a24", "#4a7c2c", "#264c18"],
+        "hex": ["#1e5a3e", "#26684a", "#307a56", "#184c34"],
         "sway": 0.0,
         "glow": false,
         "surface": "GRASS"
@@ -101,7 +101,7 @@
     }
   },
   "water": {
-    "tint": "#1e3a30",
+    "tint": "#16343a",
     "clarity": 0.4,
     "behaviour": "flowing",
     "freezes_in_winter": false
@@ -321,7 +321,7 @@
         "herbs": 1.5
       }
     },
-    "special_buildings": ["treehouse", "charcoal_clamp", "druid_grove"],
+    "special_buildings": ["treehouse", "druid_grove"],
     "max_tier": "village",
     "notes": "Settlements only in clearings; houses built around/onto giant trunks."
   },

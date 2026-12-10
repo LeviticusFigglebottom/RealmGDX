@@ -149,6 +149,11 @@
       "group": "moss",
       "density": 0.3,
       "where": "summer"
+    },
+    {
+      "group": "snowbough",
+      "density": 0.0,
+      "where": "spruce_tier_tops_winter"
     }
   ],
   "fauna": {

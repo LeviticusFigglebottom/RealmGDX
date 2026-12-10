@@ -132,6 +132,17 @@
       "cluster": 0.6,
       "scale": [0.8, 1.2],
       "recipe": "rib-like taper arcs of bone"
+    },
+    {
+      "species": "weeping_strands",
+      "op": "planned:hang_curtain",
+      "density_per_ha": 20,
+      "slope": [0, 1],
+      "wetness": [0, 1],
+      "altitude": [0, 1],
+      "cluster": 0.8,
+      "scale": [0.8, 1.2],
+      "recipe": "weep strands hanging from twisted_tree limbs"
     }
   ],
   "ground_cover": [
@@ -328,6 +339,6 @@
     "night": ["moan", "whisper", "bell_far"],
     "tags": ["dread", "grim"]
   },
-  "distinct_from": "Desaturated violet-grey with glowing veins; the only biome that spreads (overlay).",
+  "distinct_from": "Drained, sickly violet-grey with glowing veins; the overlay that spreads.",
   "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
 }

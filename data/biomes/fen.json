@@ -57,12 +57,6 @@
   "palette": {
     "inherit": ["mud", "silt", "reed", "moss", "deadwood", "birch", "birchleaf", "dplank", "rope"],
     "groups": {
-      "peat": {
-        "hex": ["#2a1e14", "#33241a", "#3c2c1e", "#221810"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "MUD"
-      },
       "sphagnum": {
         "hex": ["#6a8a2a", "#8a9a34", "#a07a2a", "#7a4a2a"],
         "sway": 0.0,

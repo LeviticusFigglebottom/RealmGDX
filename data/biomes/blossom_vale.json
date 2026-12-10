@@ -55,7 +55,7 @@
     ]
   },
   "palette": {
-    "inherit": ["grass", "tuft", "flower", "dirt", "soil", "path", "bark", "plast", "thatch", "bush"],
+    "inherit": ["grass", "tuft", "flower", "dirt", "soil", "path", "bark", "plast", "thatch"],
     "groups": {
       "valegrass": {
         "hex": ["#5aa83a", "#6ab844", "#4e9632", "#7ac850"],
@@ -70,7 +70,7 @@
         "surface": "LEAF"
       },
       "petal": {
-        "hex": ["#f8d8e4", "#f0c0d0"],
+        "hex": ["#f8d8e4", "#f0c0d0", "#fae8ee", "#e8b0c4"],
         "sway": 1.0,
         "glow": false,
         "surface": "LEAF"
@@ -83,7 +83,7 @@
       }
     },
     "roles": {
-      "top": "valegrass",
+      "top": "petal",
       "sub": "dirt",
       "deep": "strata",
       "cliff": "stone",
@@ -131,14 +131,17 @@
       "wetness": [0.3, 0.9],
       "altitude": [0, 1],
       "cluster": 0.3,
-      "scale": [0.8, 1.2]
+      "scale": [0.8, 1.2],
+      "palette": {
+        "bush": "blossom"
+      }
     }
   ],
   "ground_cover": [
     {
       "group": "petal",
-      "density": 0.1,
-      "where": "under_blossom"
+      "density": 0.5,
+      "where": "flat"
     },
     {
       "group": "flower",
@@ -148,6 +151,11 @@
     {
       "group": "tuft",
       "density": 0.25,
+      "where": "flat"
+    },
+    {
+      "group": "valegrass",
+      "density": 0.3,
       "where": "flat"
     }
   ],

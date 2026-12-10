@@ -65,18 +65,6 @@
         "glow": false,
         "surface": "LEAF"
       },
-      "peat": {
-        "hex": ["#2a1e14", "#33241a", "#3c2c1e"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "MUD"
-      },
-      "granite": {
-        "hex": ["#8a8680", "#9a958e", "#7a7670", "#aaa49c"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "STONE"
-      },
       "drystone": {
         "hex": ["#6a665e", "#7a766c", "#5a564e", "#8a857a"],
         "sway": 0.0,

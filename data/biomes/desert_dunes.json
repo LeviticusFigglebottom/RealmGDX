@@ -49,18 +49,6 @@
   "palette": {
     "inherit": ["pebble", "bone", "deadwood"],
     "groups": {
-      "dunesand": {
-        "hex": ["#e0b870", "#d4a860", "#ecc888", "#c89850", "#f0d498"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "SOIL"
-      },
-      "sandstone": {
-        "hex": ["#c8a070", "#b89060", "#d8b084"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "STONE"
-      },
       "desertvarnish": {
         "hex": ["#5a3a2a", "#4a2e20"],
         "sway": 0.0,
@@ -117,6 +105,11 @@
       "group": "bone",
       "density": 0.001,
       "where": "dune_troughs"
+    },
+    {
+      "group": "desertvarnish",
+      "density": 0.05,
+      "where": "rock_faces"
     }
   ],
   "fauna": {
@@ -212,20 +205,8 @@
       "weight": 2
     },
     {
-      "poi": "dragon_skeleton",
-      "weight": 0.8
-    },
-    {
-      "poi": "bone_pit",
-      "weight": 1
-    },
-    {
       "poi": "sacrificial_altar",
       "weight": 0.5
-    },
-    {
-      "poi": "gibbet_cage",
-      "weight": 0.6
     }
   ],
   "settlement": {
@@ -301,6 +282,6 @@
     "night": ["jackal", "wind_cold"],
     "tags": ["vast", "ancient"]
   },
-  "distinct_from": "Pure sand-gold, no plants, shifting terrain; extreme day/night.",
+  "distinct_from": "Pure sand-gold where almost nothing grows; shifting terrain; extreme day/night.",
   "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
 }

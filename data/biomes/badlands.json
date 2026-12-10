@@ -37,6 +37,22 @@
     "features": ["hoodoos", "rills", "alkali_flats", "fossil_beds"],
     "strata": [
       {
+        "group": "band_cream",
+        "depth_m": 2
+      },
+      {
+        "group": "band_red",
+        "depth_m": 4
+      },
+      {
+        "group": "band_ochre",
+        "depth_m": 3
+      },
+      {
+        "group": "band_purple",
+        "depth_m": 4
+      },
+      {
         "group": "clay_stripe",
         "depth_m": 20
       },
@@ -50,7 +66,7 @@
     "inherit": ["pebble", "bone", "deadwood", "sand"],
     "groups": {
       "clay_stripe": {
-        "hex": ["#b8a080", "#a07858", "#d0c0a0", "#8a5a40", "#c8b088", "#6a5a50"],
+        "hex": ["#b85848", "#c08a40", "#e0d0b0", "#7a5a70", "#a8483a", "#d09a50"],
         "sway": 0.0,
         "glow": false,
         "surface": "STONE"
@@ -72,13 +88,37 @@
         "sway": 0.4,
         "glow": false,
         "surface": "LEAF"
+      },
+      "band_red": {
+        "hex": ["#a8483a", "#984034", "#b85848"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_ochre": {
+        "hex": ["#c08a40", "#b07c38", "#d09a50"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_purple": {
+        "hex": ["#7a5a70", "#6a4c62", "#8a6a80"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
+      },
+      "band_cream": {
+        "hex": ["#e0d0b0", "#d4c4a4", "#ece0c4"],
+        "sway": 0.0,
+        "glow": false,
+        "surface": "STONE"
       }
     },
     "roles": {
       "top": "clay_stripe",
-      "sub": "clay_stripe",
-      "deep": "clay_stripe",
-      "cliff": "clay_stripe",
+      "sub": "band_red",
+      "deep": "band_purple",
+      "cliff": "band_red",
       "path": "alkali",
       "shore": "alkali",
       "accent": "caprock"
@@ -194,7 +234,7 @@
     "humidity": 0.15,
     "ground_soak": 0.05,
     "dry_rate_mult": 1.5,
-    "fire_spread_mult": 0.4,
+    "fire_spread_mult": 0.1,
     "sanctity_bias": -0.1,
     "notes": "Little fuel: fire barely spreads. Rain turns clay to gumbo mud."
   },
@@ -297,6 +337,6 @@
     "night": ["coyote", "wind_moan"],
     "tags": ["barren", "eerie"]
   },
-  "distinct_from": "Multicolour striped clay maze; fossils and bone dragons; nothing burns.",
+  "distinct_from": "Multicolour striped clay maze; fossils and bone dragons; almost nothing burns.",
   "rng_streams": ["worldgen.biome", "content.flora", "worldgen.poi", "weather.fronts", "biome.quirks", "monsters.lairs"]
 }

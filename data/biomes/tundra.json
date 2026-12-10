@@ -58,7 +58,7 @@
     "inherit": ["pebble", "stone", "moss", "ice", "bone"],
     "groups": {
       "lichen": {
-        "hex": ["#8a9a6a", "#a0a87a", "#c8b880", "#7a6a4a", "#b0b8a0"],
+        "hex": ["#a8b8a0", "#c0c8b0", "#d8c8b0", "#b0a8b8", "#98a890"],
         "sway": 0.0,
         "glow": false,
         "surface": "GRASS"
@@ -70,7 +70,7 @@
         "surface": "SOIL"
       },
       "snowpatch": {
-        "hex": ["#f0f2f6", "#e2e6ee"],
+        "hex": ["#e4ecf6", "#d2dcec"],
         "sway": 0.0,
         "glow": false,
         "surface": "SOIL"
@@ -89,7 +89,7 @@
       "cliff": "stone",
       "path": "pebble",
       "shore": "pebble",
-      "accent": "snowpatch"
+      "accent": "aurora"
     }
   },
   "water": {

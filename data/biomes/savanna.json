@@ -54,7 +54,7 @@
     "inherit": ["pebble", "stone", "bark", "deadwood"],
     "groups": {
       "goldgrass": {
-        "hex": ["#c8a84a", "#d8b85a", "#b8983a", "#e0c870", "#a88a38"],
+        "hex": ["#d8a840", "#e0b850", "#c89838", "#e8c460", "#b88a30"],
         "sway": 1.0,
         "glow": false,
         "surface": "GRASS"
@@ -66,7 +66,7 @@
         "surface": "SOIL"
       },
       "acacialeaf": {
-        "hex": ["#5a7a2a", "#6a8a34", "#4a6a24"],
+        "hex": ["#6a7a44", "#7a8a50", "#5a6a3a"],
         "sway": 0.4,
         "glow": false,
         "surface": "LEAF"
@@ -104,7 +104,7 @@
       "altitude": [0, 1],
       "cluster": 0.2,
       "scale": [0.8, 1.2],
-      "recipe": "taper trunk splitting into 3 limbs, wide flat blob crown (radius x1.8, height x0.3)"
+      "recipe": "taper trunk splitting into 3 limbs, wide flat blob crown (acacialeaf) (radius x1.8, height x0.3)"
     },
     {
       "species": "baobab",

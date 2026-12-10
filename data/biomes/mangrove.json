@@ -60,7 +60,7 @@
         "surface": "LEAF"
       },
       "proproot": {
-        "hex": ["#5a4a3a", "#4a3c2e", "#6a5a46", "#3a2e24"],
+        "hex": ["#6a4a3a", "#5a3e30", "#7a5a46", "#4a3226"],
         "sway": 0.0,
         "glow": false,
         "surface": "WOOD"
@@ -104,7 +104,7 @@
       "altitude": [0, 1],
       "cluster": 0.8,
       "scale": [0.7, 1.2],
-      "recipe": "8-14 arching fill_taper prop roots (proproot) meeting a trunk 2-4 m up; dense blob crown"
+      "recipe": "8-14 arching fill_taper prop roots (proproot) meeting a trunk 2-4 m up; dense blob crown (mangroveleaf)"
     },
     {
       "species": "snag",
@@ -207,10 +207,6 @@
     {
       "poi": "stilt_village_ruin",
       "weight": 3
-    },
-    {
-      "poi": "witch_hut",
-      "weight": 2
     },
     {
       "poi": "smugglers_cove",

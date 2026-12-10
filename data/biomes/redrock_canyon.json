@@ -82,7 +82,7 @@
         "surface": "LEAF"
       },
       "cottonwood": {
-        "hex": ["#6a9a3a", "#7aaa44", "#5a8a30"],
+        "hex": ["#9ab04a", "#aabc58", "#8aa040"],
         "sway": 0.5,
         "glow": false,
         "surface": "LEAF"

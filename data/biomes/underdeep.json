@@ -122,7 +122,8 @@
       "wetness": [0.6, 1],
       "altitude": [0, 1],
       "cluster": 0.8,
-      "scale": [0.8, 1.2]
+      "scale": [0.8, 1.2],
+      "recipe": "glowworm strands hanging from cave ceilings"
     }
   ],
   "ground_cover": [
@@ -135,6 +136,11 @@
       "group": "fungus",
       "density": 0.03,
       "where": "flat"
+    },
+    {
+      "group": "flowstone",
+      "density": 0.05,
+      "where": "seep_walls"
     }
   ],
   "fauna": {

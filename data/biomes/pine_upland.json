@@ -62,12 +62,6 @@
         "sway": 0.0,
         "glow": false,
         "surface": "SOIL"
-      },
-      "granite": {
-        "hex": ["#8a8680", "#9a958e", "#7a7670", "#aaa49c"],
-        "sway": 0.0,
-        "glow": false,
-        "surface": "STONE"
       }
     },
     "roles": {
