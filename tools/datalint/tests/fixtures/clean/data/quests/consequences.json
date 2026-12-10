@@ -1,0 +1,12 @@
+{
+ "rows": {
+  "fetch_done": {
+   "events": [
+    {
+     "kind": "Theft"
+    }
+   ],
+   "deed_kind": "Kill"
+  }
+ }
+}

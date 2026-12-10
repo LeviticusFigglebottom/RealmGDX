@@ -1,0 +1,100 @@
+{
+ "rule": "R108",
+ "cases": [
+  {
+   "name": "unknown weapon token",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "weapon": "wpn.claw"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "wpn.claw"
+    ]
+   ]
+  },
+  {
+   "name": "unknown prey species",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "prey": [
+        "unicorn"
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "unicorn"
+    ]
+   ]
+  },
+  {
+   "name": "unknown lair",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "lair": "nest"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "error",
+     "nest"
+    ]
+   ]
+  },
+  {
+   "name": "unknown loot item",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "hooks": [
+        {
+         "item": "boulder"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R108",
+     "warn",
+     "boulder"
+    ]
+   ]
+  },
+  {
+   "name": "wildcard weapon token is allowed",
+   "patch": {
+    "data/monsters/species.json": {
+     "species": {
+      "wolf": {
+       "weapon": "wpn.*"
+      }
+     }
+    }
+   },
+   "expect": []
+  }
+ ]
+}

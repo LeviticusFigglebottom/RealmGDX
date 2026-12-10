@@ -1,0 +1,13 @@
+{
+ "templates": [
+  {
+   "id": "curse",
+   "applies_to": [
+    "town"
+   ],
+   "beats": [
+    "omen"
+   ]
+  }
+ ]
+}

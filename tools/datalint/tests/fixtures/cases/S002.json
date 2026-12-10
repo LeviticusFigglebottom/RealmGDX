@@ -1,0 +1,17 @@
+{
+ "rule": "S002",
+ "cases": [
+  {
+   "name": "a key written twice",
+   "raw": {
+    "data/monsters/lairs.json": "{\"lairs\": {\"den\": {}, \"den\": {\"size\": 3}}}"
+   },
+   "expect": [
+    [
+     "S002",
+     "error"
+    ]
+   ]
+  }
+ ]
+}

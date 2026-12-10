@@ -1,0 +1,69 @@
+{
+ "id": "tundra",
+ "name": "Tundra",
+ "family": "cold",
+ "rollout": 1,
+ "tagline": "The tundra.",
+ "placement": {
+  "adjacency": {
+   "prefers": [
+    "meadow"
+   ],
+   "avoids": []
+  }
+ },
+ "terrain": {
+  "roughness": 0.3
+ },
+ "palette": {
+  "groups": {
+   "tundra_grass": {
+    "hex": [
+     "#c8d0d8",
+     "#dce3ea",
+     "#f0f4f8"
+    ],
+    "sway": 0.2,
+    "glow": 0,
+    "surface": "soil"
+   }
+  },
+  "roles": {
+   "ground": "tundra_grass"
+  }
+ },
+ "flora": [
+  {
+   "species": "birch",
+   "weight": 1
+  }
+ ],
+ "pois": [
+  {
+   "poi": "old_well",
+   "weight": 2
+  }
+ ],
+ "settlement": {
+  "max_tier": 1,
+  "density": 0.1,
+  "roads": "none",
+  "walls": true,
+  "snow_cover": 0.9,
+  "special_buildings": []
+ },
+ "quirks": [
+  {
+   "id": "tundra_fog",
+   "kind": "weather",
+   "doc": "Morning fog."
+  }
+ ],
+ "distinct_from": {
+  "meadow": "colder"
+ },
+ "rng_streams": [
+  "biome.quirks (MON_LairGrowth)"
+ ],
+ "knob": "monsters.growth_rate"
+}

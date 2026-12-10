@@ -1,0 +1,29 @@
+{
+ "rule": "S001",
+ "cases": [
+  {
+   "name": "broken JSON is an error",
+   "raw": {
+    "data/biomes/broken.json": "{\"id\": \n"
+   },
+   "expect": [
+    [
+     "S001",
+     "error"
+    ]
+   ]
+  },
+  {
+   "name": "a byte-order mark is a warning",
+   "raw": {
+    "data/monsters/lairs.json": "﻿{\"lairs\": {\"den\": {}}}"
+   },
+   "expect": [
+    [
+     "S001",
+     "warn"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "species": {
+  "wolf": {
+   "archetype": "beast",
+   "lair": "den",
+   "prey": [
+    "deer"
+   ],
+   "hooks": [
+    {
+     "item": "pelt"
+    }
+   ],
+   "weapon": "wpn.fang"
+  },
+  "deer": {
+   "archetype": "prey",
+   "material": "hide"
+  }
+ }
+}

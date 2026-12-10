@@ -1,0 +1,11 @@
+{
+ "materials": [
+  {
+   "name": "ember"
+  }
+ ],
+ "base_materials_assumed": [
+  "ash",
+  "iron"
+ ]
+}
