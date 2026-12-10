@@ -196,7 +196,7 @@ python3 tools/config_lint.py
 ---
 
 ## Job 6: `datalint-fixes`, clear the datalint baseline (PR #3)
-**Start only after jobs 4 and 5 are merged** (see the job log); they edit the same culture/dialogue/biome files. Rebase on the latest `main` first.
+**Start only after job 5 is merged** (job 4 merged 2026-12-10) (see the job log); they edit the same culture/dialogue/biome files. Rebase on the latest `main` first.
 **Goal.** `tools/datalint` reports **0 errors with an empty `tools/datalint/baseline.json`**, and warnings ≤ 10, each justified in the PR. Read `docs/DATALINT.md` for the rule ids.
 
 **Lead decisions (2026-12-10):**
@@ -236,12 +236,61 @@ python3 tools/config_lint.py
 
 ---
 
+## Job 7: `biome-pois`, the POIs job 4 could not add
+**Goal.** Add the POI catalogue entries that the job 4 decisions asked for but that don't exist yet. Wire each into its biome so the biomes' identities are complete, and keep the biome-sheets report clean.
+**Read first:**
+- `data/biomes/_pois.json` (format: id, name, dark, `builder: "planned:<id>"`, placement, min_spacing_km, situations, doc, tags);
+- `docs/BIOMES.md` (POI rules, whimsy/dark balance);
+- `docs/STRUCTURES.md` (for any building the POI implies);
+- `docs/QUESTS.md` (situation ids).
+
+**Lead decisions (2026-12-10):**
+1. **mixed_forest**, the bright, working beech wood, gets 3 working-forest POIs:
+   - `woodcutters_camp`: felling clearing, log stacks, saw-pit;
+   - `hunting_lodge`: timber lodge, antler racks, hound kennel;
+   - `charcoal_burners_clearing`: earth-covered clamps and smoke. This is the mixed_forest home for the clamp that job 4 removed from deepwood.
+   
+   Make 1 of the 3 lightly dark, e.g. the hunting lodge's poacher gibbet or a sinister trophy room.
+2. **desert_dunes**, pure sand-gold, gets 3 POIs:
+   - `buried_city` (dark: false): dome and minaret tops showing above the dunes, and a way down;
+   - `sand_swallowed_caravan` (dark: true): half-buried wagons and bleached animals, sand-shifting placement;
+   - `mirage_shrine`: a small whimsical shrine that's only visible at certain hours (tag `whimsy`).
+3. Every POI needs:
+   - a `placement` value that already exists in `_pois.json`, unless a new one is described in the `doc`;
+   - sensible `min_spacing_km`;
+   - `situations` from QUESTS.md's ids only;
+   - tags from the existing tag set.
+4. Add them to the biomes' POI lists. **After adding, rerun biome-sheets:** no new look-alike or feature-twin pairs.
+5. Builders stay `planned:<id>`. The game-side builders are PC work for a later milestone; list them in the PR so the lead can add them to BACKLOG.
+
+**May touch only:**
+- `data/biomes/_pois.json`, `data/biomes/mixed_forest.json`, `data/biomes/desert_dunes.json`;
+- `docs/BIOMES.md` (POI tables only);
+- `data/themes/fantasy/**` (only if POIs have theme names there).
+
+**Verify:**
+- Biome-sheets `report.md` still shows 0 flagged pairs, 0 contradicted claims and 0 unused groups.
+- datalint reports no new errors against the baseline.
+- `config_lint` reports 0 errors.
+- All tool test suites pass. **Run each suite separately**: their `tests/conftest.py` files clash in one pytest call.
+
+**Build/test:**
+```
+python3 tools/biome_sheets/render.py --data data/biomes --out /tmp/bs && sed -n '1,25p' /tmp/bs/report.md
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+for t in biome_sheets datalint textgen_preview; do python3 -m pytest -q tools/$t/tests; done
+python3 tools/config_lint.py
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
 | datalint | **merged** | PR #3 (offload/datalint) | 75 tests, CI; 29 errors baselined; fixes queued as job 6 |
 | textgen-preview | **merged** | PR #2 (offload/textgen-preview) | 33 tests; findings + spec decision queued as job 5 |
 | biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
-| biome-distinctness | open | – | data fixes from the PR #1 report; lead decisions in job 4 |
+| biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
 | text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
-| datalint-fixes | blocked on jobs 4+5 | – | clear the baseline to empty; lead decisions in job 6 |
+| datalint-fixes | blocked on job 5 | – | clear the baseline to empty; lead decisions in job 6 |
+| biome-pois | open | – | 6 POIs for mixed_forest + desert_dunes; lead decisions in job 7 |
