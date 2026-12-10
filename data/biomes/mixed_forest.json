@@ -300,6 +300,18 @@
     {
       "poi": "cave_mouth",
       "weight": 1
+    },
+    {
+      "poi": "woodcutters_camp",
+      "weight": 3
+    },
+    {
+      "poi": "charcoal_burners_clearing",
+      "weight": 2
+    },
+    {
+      "poi": "hunting_lodge",
+      "weight": 1.5
     }
   ],
   "settlement": {
