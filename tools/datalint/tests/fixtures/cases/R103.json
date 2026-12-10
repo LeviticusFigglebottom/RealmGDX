@@ -1,0 +1,88 @@
+{
+ "rule": "R103",
+ "cases": [
+  {
+   "name": "biome special building with no mapping",
+   "patch": {
+    "data/biomes/meadow.json": {
+     "settlement": {
+      "special_buildings": [
+       "forge",
+       "windmill"
+      ]
+     }
+    }
+   },
+   "expect": [
+    [
+     "R103",
+     "error",
+     "windmill"
+    ]
+   ]
+  },
+  {
+   "name": "mapping to an unknown structure type",
+   "patch": {
+    "data/structures/variation_matrix.json": {
+     "biomes": {
+      "meadow": {
+       "specials": {
+        "forge": [
+         "bakery",
+         "x"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R103",
+     "error",
+     "bakery"
+    ]
+   ]
+  },
+  {
+   "name": "unknown POI",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "pois": [
+      {
+       "poi": "volcano",
+       "weight": 1
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R103",
+     "error",
+     "volcano"
+    ]
+   ]
+  },
+  {
+   "name": "burial custom without a variation_matrix row",
+   "patch": {
+    "data/cultures/hillfolk.json": {
+     "death_customs": {
+      "burial": {
+       "sky_burial": 1
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R103",
+     "error",
+     "sky_burial"
+    ]
+   ]
+  }
+ ]
+}

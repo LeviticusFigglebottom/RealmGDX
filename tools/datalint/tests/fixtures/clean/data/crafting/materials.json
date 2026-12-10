@@ -1,0 +1,10 @@
+{
+ "materials": [
+  {
+   "id": "ferrous.iron",
+   "matter": {
+    "name": "iron"
+   }
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "rule": "K302",
+ "cases": [
+  {
+   "name": "knob not in schema.json",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "knob": "monsters.swim_speed"
+    }
+   },
+   "expect": [
+    [
+     "K302",
+     "error",
+     "monsters.swim_speed"
+    ]
+   ]
+  },
+  {
+   "name": "requested knob is a warning",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "knobs_requested": [
+      "monsters.swim_speed"
+     ]
+    }
+   },
+   "expect": [
+    [
+     "K302",
+     "warn",
+     "monsters.swim_speed"
+    ]
+   ]
+  },
+  {
+   "name": "min/max suffix of a real knob is allowed",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "knob": "monsters.growth_rate.max"
+    }
+   },
+   "expect": []
+  }
+ ]
+}

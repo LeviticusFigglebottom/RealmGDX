@@ -1,0 +1,85 @@
+{
+ "rule": "K301",
+ "cases": [
+  {
+   "name": "registry name not in schema.json",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "rng_streams": [
+      "biome.weather"
+     ]
+    }
+   },
+   "expect": [
+    [
+     "K301",
+     "error",
+     "biome.weather"
+    ]
+   ]
+  },
+  {
+   "name": "Stream constant not in the contract",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "rng_streams": [
+      "biome.quirks (MON_Swim)"
+     ]
+    }
+   },
+   "expect": [
+    [
+     "K301",
+     "error",
+     "MON_Swim"
+    ]
+   ]
+  },
+  {
+   "name": "missing name marked requested is a warning",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "rng_streams": [
+      "biome.weather (requested)"
+     ]
+    }
+   },
+   "expect": [
+    [
+     "K301",
+     "warn",
+     "biome.weather"
+    ]
+   ]
+  },
+  {
+   "name": "registered name still marked requested is info",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "rng_streams": [
+      "biome.quirks (requested)"
+     ]
+    }
+   },
+   "expect": [
+    [
+     "K301",
+     "info",
+     "biome.quirks"
+    ]
+   ]
+  },
+  {
+   "name": "withdrawn request is ignored",
+   "patch": {
+    "data/biomes/tundra.json": {
+     "rng_streams": [
+      "biome.quirks",
+      "MON_Swim was withdrawn"
+     ]
+    }
+   },
+   "expect": []
+  }
+ ]
+}

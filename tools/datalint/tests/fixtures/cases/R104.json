@@ -1,0 +1,83 @@
+{
+ "rule": "R104",
+ "cases": [
+  {
+   "name": "ref to a missing crafting material",
+   "patch": {
+    "data/crafting/recipes.json": {
+     "recipes": [
+      {
+       "id": "bar",
+       "input": {
+        "ref": "data/crafting/materials.json#cuprous.copper"
+       }
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R104",
+     "error",
+     "cuprous.copper"
+    ]
+   ]
+  },
+  {
+   "name": "unregistered MatterSim material",
+   "patch": {
+    "data/monsters/loot.json": {
+     "items": {
+      "pelt": {
+       "material": "silk"
+      }
+     }
+    }
+   },
+   "expect": [
+    [
+     "R104",
+     "warn",
+     "silk"
+    ]
+   ]
+  },
+  {
+   "name": "unknown gear material token",
+   "patch": {
+    "data/combat/weapons.json": {
+     "melee": [
+      {
+       "id": "wpn.sword",
+       "gear": "gear.mithril"
+      },
+      {
+       "id": "wpn.fang"
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R104",
+     "error",
+     "gear.mithril"
+    ]
+   ]
+  },
+  {
+   "name": "prose gear_class is not a reference",
+   "patch": {
+    "data/combat/gear_materials.json": {
+     "materials": [
+      {
+       "id": "gear.iron",
+       "gear_class": "copied from the parent metal"
+      }
+     ]
+    }
+   },
+   "expect": []
+  }
+ ]
+}

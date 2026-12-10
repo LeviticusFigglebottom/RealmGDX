@@ -1,0 +1,23 @@
+{
+ "types": [
+  {
+   "id": "smithy",
+   "group": "craft",
+   "role": "smith",
+   "rollout": 1,
+   "variants": {
+    "stone_smithy": {}
+   }
+  },
+  {
+   "id": "shrine",
+   "group": "faith",
+   "role": "priest",
+   "rollout": 1,
+   "facts": {
+    "deed.Theft": "frowned on",
+    "event.Killed": "mourned"
+   }
+  }
+ ]
+}

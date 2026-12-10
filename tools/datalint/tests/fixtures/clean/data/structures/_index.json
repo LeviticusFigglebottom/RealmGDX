@@ -1,0 +1,10 @@
+{
+ "registry": [
+  {
+   "id": "smithy"
+  },
+  {
+   "id": "shrine"
+  }
+ ]
+}
