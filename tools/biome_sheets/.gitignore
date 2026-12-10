@@ -1,0 +1,4 @@
+# Rendered sheets go here when --out points inside the tool folder; never commit them.
+out/
+__pycache__/
+.pytest_cache/
