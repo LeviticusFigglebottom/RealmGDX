@@ -195,11 +195,53 @@ python3 tools/config_lint.py
 
 ---
 
+## Job 6: `datalint-fixes`, clear the datalint baseline (PR #3)
+**Start only after jobs 4 and 5 are merged** (see the job log); they edit the same culture/dialogue/biome files. Rebase on the latest `main` first.
+**Goal.** `tools/datalint` reports **0 errors with an empty `tools/datalint/baseline.json`**, and warnings ≤ 10, each justified in the PR. Read `docs/DATALINT.md` for the rule ids.
+
+**Lead decisions (2026-12-10):**
+1. **R107, 21 improvised weapons with no theme noun.** Add theme nouns in `data/themes/fantasy/combat/**` in the established voice (e.g. "fire iron", "milking stool", "bung mallet"). Don't rename the core ids.
+2. **R103, culture role variants and special buildings with no type or theme name.** For each `architecture.role_variants` entry and each `biome_variants.*.special_buildings` entry:
+   - if it's a variant of an existing `data/structures` type, map it explicitly to that type, e.g. `kil_chapel` → chapel, `manor_hall` → manor, `ale_hall` → tavern, `pit_cell`/`drowning_cell`/`mine_cell` → gaol/lockup;
+   - otherwise add a theme name in `data/themes/fantasy/cultures/**`;
+   - add a new structure type in `data/structures/**` only when it is a distinct building with its own room program (e.g. `stabbur` raised storehouse, `tide_mill`, `corn_kiln`, `bellows_house`). Follow STRUCTURES.md's entry format, including role tags, footprint and room program.
+   - The 4 culture special buildings with no building type at all must end up as real types or explicit mappings.
+3. **R101.** `themes/fantasy/crafting/ingredients.json` `allium.biomes` lists `imperial`, which is a culture, not a biome. Replace it with `temperate_meadow` and `chalk_downs`.
+4. **R105.** `request.beat.contest` has no quest template. Add a small **`contest` quest template** to `data/quests` (a fair, tournament or wager contest at a holiday or market day). It should emit the existing `ContestWon` event and follow the template format in QUESTS.md (beats, complications, approaches, consequences, ≥ 8 text forms). It ties into the holiday and market-day work.
+5. **R106, wrong event kinds in `quests/consequences.json`.**
+   - `"kind": "Policy"` becomes `PolicyEnacted` or `PolicyRepealed`, whichever the consequence means, with the policy tag as `subkind`.
+   - `"kind": "Spared"` means the DeedKind `Spared`: express it as a deed (`"deed": "Spared"`), as `combat/defeat.json` does. Events come from deeds.
+   - Use only kinds in the committed `docs/SIM_CONTRACT.md` enums. **Do not edit SIM_CONTRACT.md**; if a kind is truly missing, list it in the PR for the lead.
+6. **K302** (knobs marked "requested" that `schema.json` already has): drop the "requested" markers in the data. Don't edit `schema.json`.
+7. **Warnings (R103/R104/R106/R108/U203 and the rest).** Fix all you can by the same principles. Justify any you leave.
+
+**May touch only:**
+- `data/combat/**`, `data/crafting/**`, `data/structures/**`, `data/quests/**`, `data/magic/**`, `data/monsters/**`;
+- `data/cultures/**`, `data/dialogue/**`, `data/themes/fantasy/**`;
+- `tools/datalint/baseline.json`, which must end empty: `[]` or `{}` per the tool's format;
+- `docs/STRUCTURES.md` (catalogue entries only) and `docs/QUESTS.md` (template list only).
+
+**Verify:**
+- `python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json` gives 0 errors, and the baseline is empty.
+- `pytest tools/datalint/tests`, `tools/textgen_preview` and `tools/biome_sheets` all still pass, and their report targets from jobs 4 and 5 still hold.
+- `python3 tools/config_lint.py` reports 0 errors. CI is green.
+
+**Build/test:**
+```
+python3 -m pip install -r tools/datalint/requirements.txt
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+python3 -m pytest -q tools/datalint/tests tools/textgen_preview/tests tools/biome_sheets/tests
+python3 tools/config_lint.py
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
-| datalint | open | – | |
+| datalint | **merged** | PR #3 (offload/datalint) | 75 tests, CI; 29 errors baselined; fixes queued as job 6 |
 | textgen-preview | **merged** | PR #2 (offload/textgen-preview) | 33 tests; findings + spec decision queued as job 5 |
 | biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
 | biome-distinctness | open | – | data fixes from the PR #1 report; lead decisions in job 4 |
 | text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
+| datalint-fixes | blocked on jobs 4+5 | – | clear the baseline to empty; lead decisions in job 6 |
