@@ -274,7 +274,16 @@ public:
 	int evict_margin = 2;
 	int max_inflight = 64;
 	void start_streaming(int threads);
-	void set_focus(int vx, int vy, int vz) { focus[0] = vx; focus[1] = vy; focus[2] = vz; }
+	void set_focus(int vx, int vy, int vz) { focus[0] = vx; focus[1] = vy; focus[2] = vz; extra_focus.clear(); }
+	// Focus SET (MULTIPLAYER_READY rule 5): the first point is the focus, the rest are extra. A column's distance is
+	// its distance to the nearest point; scheduling walks the rings of all points nearest-first. One point is the
+	// single-focus behaviour exactly.
+	void set_focus_points(const std::vector<std::array<int, 3>> &pts) {
+		if (pts.empty()) return;
+		focus[0] = pts[0][0]; focus[1] = pts[0][1]; focus[2] = pts[0][2];
+		extra_focus.assign(pts.begin() + 1, pts.end());
+	}
+	size_t focus_count() const { return 1 + extra_focus.size(); }
 	void set_actor(int id, int vx, int vy, int vz);
 	void remove_actor(int id);
 	void update();                      // main thread: integrate results, schedule jobs, evict
@@ -296,6 +305,7 @@ public:
 
 private:
 	int focus[3] = { 0, 0, 0 };
+	std::vector<std::array<int, 3>> extra_focus;
 	std::map<int, std::array<int, 3>> actors;
 	std::unique_ptr<Pool> pool;
 	std::atomic<int> inflight{ 0 };

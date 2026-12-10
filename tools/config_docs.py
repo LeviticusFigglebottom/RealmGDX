@@ -48,6 +48,13 @@ def knob_row(k):
         doc += f" **[owner #{k['owner_decision']}]**"
     if k.get("live"):
         doc += " *(live)*"
+    if k.get("scope", "world") != "world":
+        doc += f" *(scope: {k['scope']})*"
+    if k.get("milestone"):
+        doc += f" *(arrives {k['milestone']})*"
+    if k.get("presets"):
+        doc += " Presets: " + "; ".join(
+            f"{o} = " + ", ".join(f"`{kk}={json.dumps(vv)}`" for kk, vv in w.items()) for o, w in k["presets"].items()) + "."
     return (f"| `{k['key']}` | {k['type']} | {range_col(k)} | `{json.dumps(k['default'])}` | {k['tier']} | "
             f"{', '.join(k['read_by'])} | {', '.join(stream_of.get(k['key'], [])) or '-'} | {doc} |")
 
@@ -55,9 +62,12 @@ def knob_row(k):
 def sec11():
     tiers = {t: sum(1 for k in knobs if k["tier"] == t) for t in ("basic", "advanced", "hidden")}
     live = sum(1 for k in knobs if k.get("live"))
+    scopes = {s: sum(1 for k in knobs if k.get("scope", "world") == s) for s in ("world", "player", "machine")}
     out = ["## 11. Knob reference (generated from `schema.json`)", "",
-           f"There are {len(knobs)} knobs: {tiers['basic']} basic, {tiers['advanced']} advanced and {tiers['hidden']} hidden "
-           f"({live} flagged *live*, changeable during play). Strikethrough options are declared but unavailable.", ""]
+           f"Schema version {schema['schema_version']}. There are {len(knobs)} knobs: {tiers['basic']} basic, "
+           f"{tiers['advanced']} advanced and {tiers['hidden']} hidden ({live} flagged *live*, changeable during play). "
+           f"By scope: {scopes['world']} world, {scopes['player']} player, {scopes['machine']} machine (§3). "
+           "Strikethrough options are declared but unavailable.", ""]
     for g in schema["groups"]:
         ks = [k for k in knobs if k["group"] == g["id"]]
         if not ks:
@@ -66,6 +76,16 @@ def sec11():
                 "| Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |",
                 "|---|---|---|---|---|---|---|---|"]
         out += [knob_row(k) for k in ks]
+        out.append("")
+    if schema.get("option_migrations") or schema.get("requested_aliases"):
+        out += ["### Option migrations and aliases", "",
+                "Old option names are rewritten on load (§5.4). Aliases are names other design docs requested; they "
+                "resolve to the listed knob and are never written.", "",
+                "| Knob or alias | Since schema | Mapping |", "|---|---|---|"]
+        for key, m in schema.get("option_migrations", {}).items():
+            out.append(f"| `{key}` | {m['since_schema']} | " + ", ".join(f"{a} → {b}" for a, b in m["map"].items()) + " |")
+        for a, b in schema.get("requested_aliases", {}).items():
+            out.append(f"| `{a}` (alias) | - | → `{b}` |")
         out.append("")
     return out
 

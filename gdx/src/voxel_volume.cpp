@@ -325,34 +325,39 @@ static const FaceDef FACES[6] = {
 	{ { 0, 0, -1 }, { { 0, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 }, { 1, 0, 0 } } },
 };
 
-namespace godot {
-struct SurfBuf {
-	PackedVector3Array v, n;
-	PackedColorArray col;
-	PackedVector2Array uv, uv2;
-	PackedInt32Array idx;
-};
+template <class P, class T>
+static P to_packed(const std::vector<T> &src) {
+	P out;
+	out.resize((int64_t)src.size());
+	if (!src.empty()) memcpy((void *)out.ptrw(), src.data(), src.size() * sizeof(T));
+	return out;
 }
 
 static void commit_surfaces(Ref<ArrayMesh> &mesh, SurfBuf *sb) {
 	static const char *NAMES[3] = { "solid", "sway", "glow" };
 	for (int s = 0; s < 3; s++) {
-		if (sb[s].v.is_empty()) continue;
+		if (sb[s].v.empty()) continue;
 		Array a;
 		a.resize(Mesh::ARRAY_MAX);
-		a[Mesh::ARRAY_VERTEX] = sb[s].v;
-		a[Mesh::ARRAY_NORMAL] = sb[s].n;
-		a[Mesh::ARRAY_COLOR] = sb[s].col;
-		a[Mesh::ARRAY_TEX_UV] = sb[s].uv;
-		a[Mesh::ARRAY_TEX_UV2] = sb[s].uv2;
-		a[Mesh::ARRAY_INDEX] = sb[s].idx;
+		a[Mesh::ARRAY_VERTEX] = to_packed<PackedVector3Array>(sb[s].v);
+		a[Mesh::ARRAY_NORMAL] = to_packed<PackedVector3Array>(sb[s].n);
+		a[Mesh::ARRAY_COLOR] = to_packed<PackedColorArray>(sb[s].col);
+		a[Mesh::ARRAY_TEX_UV] = to_packed<PackedVector2Array>(sb[s].uv);
+		a[Mesh::ARRAY_TEX_UV2] = to_packed<PackedVector2Array>(sb[s].uv2);
+		a[Mesh::ARRAY_INDEX] = to_packed<PackedInt32Array>(sb[s].idx);
 		mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a);
 		mesh->surface_set_name(mesh->get_surface_count() - 1, NAMES[s]);
 	}
 }
 
 void VoxelVolume::mesh_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, SurfBuf *sb) const {
-	for (int y = 0; y < size.y; y++)
+	mesh_region_y(x0, x1, z0, z1, 0, size.y, scale, off, sb);
+}
+
+// Layers [y0, y1) only. Output is in y-major order, so meshing [0, H) equals concatenating per-layer outputs
+// (with indices offset by the vertices before them); MatterRemesher's incremental remesh relies on this.
+void VoxelVolume::mesh_region_y(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb) const {
+	for (int y = MAX(y0, 0); y < MIN(y1, size.y); y++)
 		for (int z = z0; z < z1; z++)
 			for (int x = x0; x < x1; x++) {
 				uint8_t id = vox[idx(x, y, z)];
@@ -428,31 +433,66 @@ Ref<ArrayMesh> VoxelVolume::build_mesh(const Vector2i &from, const Vector2i &to,
 }
 
 // ---- collision: greedy-merged triangle soup (ported from the reference) ----
-void VoxelVolume::collision_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, PackedVector3Array &out) const {
-	int lo[3] = { x0, 0, z0 }, hi[3] = { x1, size.y, z1 };
+// M2 perf: solidity is precomputed once into a padded byte grid (one cell of margin, so neighbours outside the
+// region read the real volume and outside-the-volume reads are "not solid"), and faces go to a native vector.
+// Loop order, masks and the greedy merge are unchanged, so the triangle soup is byte-identical. The grid is also
+// the snapshot that VoxelCollisionJob builds collision from off the main thread.
+void VoxelVolume::make_solid_grid(int x0, int x1, int z0, int z1, CollisionGrid &g) const {
+	g.ox = x0;
+	g.oz = z0;
+	g.PX = x1 - x0 + 2;
+	g.PY = size.y + 2;
+	g.PZ = z1 - z0 + 2;
+	g.s.assign((size_t)g.PX * g.PY * g.PZ, 0);
+	uint8_t solid_id[256];
+	for (int k = 0; k < 256; k++) solid_id[k] = (k != 0 && palette[k].sway <= 0.0f) ? 1 : 0;
+	int xa = MAX(x0 - 1, 0), xb = MIN(x1 + 1, size.x);
+	for (int y = 0; y < size.y; y++)
+		for (int z = z0 - 1; z <= z1; z++) {
+			if (z < 0 || z >= size.z) continue;
+			const uint8_t *row = &vox[idx(0, y, z)];
+			uint8_t *dst = &g.s[((size_t)(y + 1) * g.PZ + (z - z0 + 1)) * g.PX];
+			for (int x = xa; x < xb; x++) dst[x - x0 + 1] = solid_id[row[x]];
+		}
+}
+
+void VoxelVolume::collision_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, std::vector<Vector3> &out) const {
+	if (x1 <= x0 || z1 <= z0 || size.y <= 0) return;
+	CollisionGrid g;
+	make_solid_grid(x0, x1, z0, z1, g);
+	collision_from_grid(g, x0, x1, z0, z1, scale, off, out);
+}
+
+// Greedy pass over a padded solid grid that covers [x0, x1) x [z0, z1) (and may extend beyond it).
+void VoxelVolume::collision_from_grid(const CollisionGrid &g, int x0, int x1, int z0, int z1, float scale, const Vector3 &off, std::vector<Vector3> &out) {
+	const int sy = g.PY - 2;
+	int lo[3] = { x0, 0, z0 }, hi[3] = { x1, sy, z1 };
+	if (x1 <= x0 || z1 <= z0 || sy <= 0) return;
+	const int PX = g.PX, PZ = g.PZ;
+	const uint8_t *sol0 = g.s.data() + (x0 - g.ox) + (int64_t)(z0 - g.oz) * PX;  // grid origin shifted to (x0, z0)
+	const int64_t st[3] = { 1, (int64_t)PX * PZ, PX };
 	std::vector<uint8_t> mask;
-	auto solid = [&](const int *p) -> bool {
-		if (!inside(p[0], p[1], p[2])) return false;
-		uint8_t b = vox[idx(p[0], p[1], p[2])];
-		return b != 0 && palette[b].sway <= 0.0f;
-	};
 	for (int d = 0; d < 3; d++) {
 		int u = (d + 1) % 3, v = (d + 2) % 3;
 		int U = hi[u] - lo[u], V = hi[v] - lo[v];
 		if (U <= 0 || V <= 0) continue;
 		mask.assign((size_t)U * V, 0);
+		const int64_t su = st[u], sv = st[v];
 		for (int dir = -1; dir <= 1; dir += 2) {
+			const int64_t qd = dir * st[d];
 			for (int s = lo[d]; s < hi[d]; s++) {
 				int cnt = 0;
-				for (int j = 0; j < V; j++)
+				const int64_t sbase = (int64_t)(s - lo[d] + 1) * st[d] + su + sv;
+				for (int j = 0; j < V; j++) {
+					const uint8_t *pp = sol0 + sbase + (int64_t)j * sv;
+					uint8_t *mrow = &mask[(size_t)j * U];
 					for (int i = 0; i < U; i++) {
-						int p[3], q[3];
-						p[d] = s; p[u] = lo[u] + i; p[v] = lo[v] + j;
-						q[0] = p[0]; q[1] = p[1]; q[2] = p[2]; q[d] += dir;
-						uint8_t m = (solid(p) && !solid(q)) ? 1 : 0;
-						mask[(size_t)j * U + i] = m;
+						const uint8_t *c = pp + (int64_t)i * su;
+						uint8_t m = (uint8_t)(c[0] & (c[qd] ^ 1));
+						mrow[i] = m;
 						cnt += m;
 					}
+				}
 				if (!cnt) continue;
 				float plane = (float)(dir < 1 ? s : s + 1);
 				for (int j = 0; j < V; j++) {
@@ -468,7 +508,7 @@ void VoxelVolume::collision_region(int x0, int x1, int z0, int z1, float scale, 
 							hgt++;
 						}
 						for (int jj = 0; jj < hgt; jj++)
-							for (int k = 0; k < w; k++) mask[(size_t)(j + jj) * U + i + k] = 0;
+							memset(&mask[(size_t)(j + jj) * U + i], 0, (size_t)w);
 						auto vert = [&](int a, int b) {
 							float f[3];
 							f[d] = plane; f[u] = (float)a; f[v] = (float)b;
@@ -489,8 +529,17 @@ void VoxelVolume::collision_region(int x0, int x1, int z0, int z1, float scale, 
 PackedVector3Array VoxelVolume::build_collision(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const {
 	PackedVector3Array out;
 	ERR_FAIL_COND_V(vox.empty(), out);
-	collision_region(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, out);
-	return out;
+	std::vector<Vector3> f;
+	collision_region(MAX(from.x, 0), MIN(to.x, size.x), MAX(from.y, 0), MIN(to.y, size.z), scale, offset, f);
+	return to_packed<PackedVector3Array>(f);
+}
+
+PackedVector3Array VoxelVolume::faces_to_packed(const std::vector<Vector3> &f) { return to_packed<PackedVector3Array>(f); }
+Ref<ArrayMesh> VoxelVolume::commit_mesh(SurfBuf *sb) {
+	Ref<ArrayMesh> m;
+	m.instantiate();
+	commit_surfaces(m, sb);
+	return m;
 }
 
 Ref<Image> VoxelVolume::build_height_image(const Vector2i &from, const Vector2i &sz, const PackedFloat32Array &water, const Vector2i &wsz) const {
@@ -521,7 +570,7 @@ Array VoxelVolume::build_chunks(int chunk, float scale, const Vector3 &offset, b
 	int nx = (size.x - 1 + chunk) / chunk, nz = (size.z - 1 + chunk) / chunk;
 	int n = nx * nz;
 	std::vector<SurfBuf> bufs((size_t)n * 3);
-	std::vector<PackedVector3Array> faces(collision ? n : 0);
+	std::vector<std::vector<Vector3>> faces(collision ? n : 0);
 	std::atomic<int> next(0);
 	auto work = [&]() {
 		for (;;) {
@@ -545,7 +594,7 @@ Array VoxelVolume::build_chunks(int chunk, float scale, const Vector3 &offset, b
 		Dictionary d;
 		d["mesh"] = m;
 		d["origin"] = Vector2i((i % nx) * chunk, (i / nx) * chunk);
-		if (collision) d["faces"] = faces[i];
+		if (collision) d["faces"] = to_packed<PackedVector3Array>(faces[i]);
 		out.push_back(d);
 	}
 	return out;

@@ -29,6 +29,16 @@ const FARM := Rect2i(60, 356, 190, 92)
 const CLEARING := Vector3(420, 172, 34)
 const STONES := Vector3(690, 40, 22)
 const DOCK_ZONE := Rect2i(440, 380, 100, 130)
+## v2 (docs/SCALE.md F1-F3): footpaths through the forest. A trail is a 2 m wide earth path inside a
+## 2.5 m clear corridor (no trunk, log or boulder), so the player can walk the wood; off the trails the
+## trees keep a capsule-width gap and the undergrowth (leafy, walk-through) keeps the wood dense.
+const TRAILS := [
+	[Vector2(468, 278), Vector2(462, 246), Vector2(458, 214), Vector2(456, 190)],            # road to the clearing (east of the tent)
+	[Vector2(456, 190), Vector2(490, 180), Vector2(530, 214), Vector2(542, 256), Vector2(530, 296)],  # clearing loop back to the road
+	[Vector2(640, 336), Vector2(676, 372), Vector2(704, 420), Vector2(712, 470), Vector2(700, 520)],  # east wood to the lake
+]
+const TRAIL_CLEAR := 16.0                          # trunk centres stay this far from a trail's centre line
+const TREE_GAP := 17.0                             # v2: least distance between two trunk centres off the trails
 
 var water := PackedFloat32Array()                  # liquid surface height per column (voxels), -1 = none
 var farm_h := 0
@@ -39,6 +49,8 @@ var sdist := PackedFloat32Array()                  # per column: distance to the
 var slevel := PackedInt32Array()                   # per column: level of the nearest stream point
 var swidth := PackedFloat32Array()                 # per column: channel half-width there
 var flora: Flora
+var v2 := false                                    # docs/SCALE.md: walkable forest (the reference region is v1)
+var trails: Array = []                             # v2: each trail as a dense list of Vector2i points
 
 
 func _init() -> void:
@@ -52,6 +64,18 @@ func build() -> void:
 	farm_h = roundi(base_h(FARM.get_center().x, FARM.get_center().y))
 	stones_h = roundi(base_h(STONES.x, STONES.y) + cliff_h(STONES.x, STONES.y))
 	_trace_stream()
+	if v2:
+		paths = PATHS + ROADS + TRAILS
+		for tl: Array in TRAILS:
+			var pts: Array[Vector2i] = []
+			for i in tl.size() - 1:
+				var a: Vector2 = tl[i]
+				var b: Vector2 = tl[i + 1]
+				var n := ceili(a.distance_to(b))
+				for k in n:
+					pts.append(Vector2i(a.lerp(b, float(k) / n).round()))
+			pts.append(Vector2i(tl[-1]))
+			trails.append(pts)
 	super.build()                                   # tile + region terrain, cottage, camp, meadow grass
 	flora = Flora.new(volume, pal)
 	var st := RegionStructures.new(self)
@@ -251,6 +275,7 @@ func _forest() -> void:
 
 	var cell := 21
 	var count := 0
+	var trunks: Array[Vector2] = []
 	for cz in range(0, nz, cell):
 		for cx in range(0, nx, cell):
 			var s := cx * 92821 + cz * 68917
@@ -264,6 +289,20 @@ func _forest() -> void:
 			var y := gh(x, z)
 			if mat[z * nx + x] == 4 or y <= WL:
 				continue
+			if v2:
+				if _trail_d(x, z) < TRAIL_CLEAR:
+					continue
+				var crowded := false
+				for t: Vector2 in trunks:
+					if t.distance_squared_to(Vector2(x, z)) < TREE_GAP * TREE_GAP:
+						crowded = true
+						break
+				if crowded:
+					# Too close to a trunk for the player to pass: a leafy thicket instead (walk-through,
+					# so the wood stays dense to the eye).
+					flora.bush(x, y, z, s, 1.0 + Flora.rnd(s, 5) * 0.5)
+					continue
+				trunks.append(Vector2(x, z))
 			var plateau := cliff_h(x, z) > 20.0
 			var k := Flora.rnd(s, 4)
 			if plateau:
@@ -287,6 +326,8 @@ func _forest() -> void:
 				continue
 			var y := gh(x, z)
 			var k := Flora.rnd(s, 3)
+			if v2 and k < 0.31 and _trail_d(x, z) < (12.0 if k < 0.22 else 30.0):
+				continue                                 # no bush on a trail, no log, boulder or stump across one
 			if k < 0.22:
 				flora.bush(x, y, z, s, 0.7 + Flora.rnd(s, 4) * 0.6)
 			elif k < 0.255:
@@ -306,9 +347,20 @@ func _forest() -> void:
 			if x >= nx or z >= nz or in_core(x, z, 6):
 				continue
 			var f := forest(x, z)
+			if v2 and _trail_d(x, z) < 12.0:
+				continue
 			if f > 0.15 and f < 0.42 and mat[z * nx + x] == 0 and Flora.rnd(s, 3) < 0.35:
 				flora.bush(x, gh(x, z), z, s, 0.6 + Flora.rnd(s, 4) * 0.5)
 	print("Region: %d trees" % count)
+
+
+func _trail_d(x: float, z: float) -> float:
+	var p := Vector2(x, z)
+	var d := 1e9
+	for tl: Array in TRAILS:
+		for i in tl.size() - 1:
+			d = minf(d, _dist_seg(p, tl[i], tl[i + 1]))
+	return d
 
 
 func _shore() -> void:

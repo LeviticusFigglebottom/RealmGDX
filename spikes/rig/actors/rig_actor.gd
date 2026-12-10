@@ -21,6 +21,7 @@ const GRAVITY := 9.8
 const JUMP_V := 3.6           # m/s: about 0.65 m (10 voxels)
 const MAX_STEP := 4           # voxels climbed without jumping (smoothly)
 const AIR_STEP := 8           # voxels mantled when in the air against a ledge
+const MAX_FALL := 15.0        # m/s terminal fall speed: 0.25 m a 60 Hz tick, under the capsule radius (fall-through fix)
 
 var rig: VoxelRig
 var anim: RigAnimator
@@ -51,6 +52,7 @@ var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage}]
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
+var fall_guards := 0          # how many times _fall_guard put the feet back on a floor they passed
 var _hurt_rids: Array[RID] = []
 var _seg_prev := []           # [base, tip] last tick
 var _hit_ids := {}            # swing_id -> {actor: true}
@@ -165,12 +167,13 @@ func _move(dt: float) -> void:
 			velocity.y = JUMP_V
 			noise.emit(&"jump", global_position)
 	else:
-		velocity.y -= GRAVITY * dt
+		velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
 	want_jump = false
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y
 	move_and_slide()
+	_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
 	velocity.x -= knock.x
 	velocity.z -= knock.z
@@ -191,6 +194,23 @@ func _move(dt: float) -> void:
 	anim.vy = vy_before if not is_on_floor() else velocity.y
 	if is_on_floor() and not was_floor:
 		anim.vy = vy_before
+
+
+## Continuous-collision backstop for falls (fall-through fix): if this tick moved the feet down past a
+## walkable world surface straight below the body (a vertical ray from last tick's waist height to the
+## new feet hits an upward face above the feet), the capsule went through it: put the feet back on top.
+func _fall_guard(before: Vector3) -> void:
+	if is_on_floor() or global_position.y > before.y - 0.02:
+		return
+	var from := Vector3(global_position.x, before.y + HEIGHT * 0.5, global_position.z)
+	var q := PhysicsRayQueryParameters3D.create(from, global_position, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or (hit.normal as Vector3).y < 0.7 or (hit.position as Vector3).y <= global_position.y + 0.01:
+		return
+	global_position.y = (hit.position as Vector3).y + 0.01
+	velocity.y = 0.0
+	fall_guards += 1
+	apply_floor_snap()
 
 
 ## Up a 1..MAX_STEP voxel ledge without jumping: if we were stopped by a wall while trying to move, try

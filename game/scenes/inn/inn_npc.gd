@@ -1,0 +1,307 @@
+extends NpcDummy
+## A living inn regular (M2 "One Evening at the Inn"): a RigActor whose brain issues the same GameCommands a
+## player's input does (slot -1 through the host's bus). The PersonStore (stand-in Chronicle) decides WHERE
+## they are and WHAT they do (schedule -> InnPresenter action); this brain only turns that into the body:
+##   away      not at the inn (patrol / home): hidden, not ticked, no collision
+##   seat      on their bench doing the scheduled hand action (drink, talk, dice, strum, sleep)
+##   stand     at a standing post (the innkeeper behind the bar, the watch by the door), authored pose
+##   walk      to a target (arriving through the door, going back to the seat after a fight)
+##   talk      facing the player they are in conversation with
+##   fight     a foe: close in and swing (Bold / Hot people and the watch), else...
+##   flee      ...back off from the threat (Timid people), or kneel and yield when cornered
+##   fire      fetch water and throw it, or flee (FireResponse intents; owner decision 8)
+## Down: knocked out people come to after DOWN_S and go back to their seat; the dead stay dead.
+## Nothing here writes sim state: deeds come from the actor (CombatDeeds) and the matter layer.
+
+const DOWN_S := 40.0
+const STUCK_S := 4.0
+const ARRIVE_M := 0.35
+
+var person := 0                       # Person id (== actor_id)
+var key := &""                        # cast key (marta, rusk, ...)
+var mode := &"away"
+var seat_pos := Vector3.ZERO          # world metres, floor level
+var seat_yaw := 0.0
+var seat_action := &""                # scheduled hand action (drink / talk / dice / strum / sleep / wipe / watch)
+var standing_post := false            # stands at its spot instead of sitting
+var talk_to: RigActor = null          # conversation partner (faces them)
+var walk_to := Vector3.ZERO
+var walk_then := &"seat"
+var fire_intent := {}                 # FireResponse.intents[person] (set by the bubble each tick)
+var bold := 0                         # trait poles, -100..100
+var hot := 0
+var guard := false
+var fight_t := 0.0
+var _down_t := 0.0
+var _stuck_t := 0.0
+var _last_pos := Vector3.ZERO
+var _hidden := false
+
+
+func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
+	person = p_person
+	key = p_key
+	bold = int(trait_row[0]) if trait_row.size() > 0 else 0
+	hot = int(trait_row[7]) if trait_row.size() > 7 else 0
+	guard = is_guard
+	var names := ["bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"]
+	for i in mini(names.size(), trait_row.size()):
+		traits[names[i]] = float(trait_row[i]) / 100.0
+	traits["calm"] = -float(traits.get("hot", 0.0))
+	victor_kind = &"law" if guard else &"brawl"
+	respawn_time = 1e9                # the bubble decides when people come to (DOWN_S)
+	retaliate = bold >= 30 or hot >= 50 or guard
+	block_mode = &"react"
+	skill = clampf(0.35 + bold / 300.0 + (0.3 if guard else 0.0), 0.1, 0.9)
+
+
+func _on_hit(info: Dictionary) -> void:
+	super._on_hit(info)
+	var a: RigActor = info.get("attacker")
+	if a == null or a == self:
+		return
+	foe = a
+	sitting = &""
+	anim.action = &""
+	anim.authored_w = 0.0
+	talk_to = null
+	if retaliate:
+		mode = &"fight"
+		fight_t = 25.0
+	else:
+		mode = &"flee"
+		fight_t = 12.0
+
+
+## The watch (or anyone) takes on a foe (arrest resisted, a brawl joined).
+func engage(target: RigActor, seconds := 40.0) -> void:
+	foe = target
+	alert = seconds
+	fight_t = seconds
+	sitting = &""
+	anim.action = &""
+	anim.authored_w = 0.0
+	talk_to = null
+	retaliate = true
+	mode = &"fight"
+	if guard and family == &"":
+		send(&"equip", {"family": &"blade"})
+
+
+## Placed by the schedule: on its seat (or standing post) doing `action`.
+func place_at_seat(pos: Vector3, yaw: float, action: StringName, standing: bool) -> void:
+	seat_pos = pos
+	seat_yaw = yaw
+	seat_action = action
+	standing_post = standing
+	_show(true)
+	global_position = pos
+	rotation.y = yaw
+	face_yaw = yaw
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	_sit_down()
+
+
+func _sit_down() -> void:
+	mode = &"stand" if standing_post else &"seat"
+	sitting = &"" if standing_post else &"sit"
+	anim.action = &"" if seat_action in [&"watch", &""] else seat_action
+	anim.authored_w = 1.0 if standing_post and not anim.authored.is_empty() else 0.0
+	_sent.clear()
+
+
+## Arrives from somewhere (the inn door) and walks to its seat.
+func arrive(from: Vector3, pos: Vector3, yaw: float, action: StringName, standing: bool) -> void:
+	seat_pos = pos
+	seat_yaw = yaw
+	seat_action = action
+	standing_post = standing
+	_show(true)
+	global_position = from
+	velocity = Vector3.ZERO
+	reset_physics_interpolation()
+	sitting = &""
+	anim.action = &""
+	anim.authored_w = 0.0
+	walk_to = pos
+	walk_then = &"seat"
+	mode = &"walk"
+	_stuck_t = 0.0
+
+
+func go_away() -> void:
+	mode = &"away"
+	_show(false)
+
+
+func _show(on: bool) -> void:
+	_hidden = not on
+	visible = on
+	collision_layer = ACTOR_LAYER if on and not is_down() else 0
+	for hb in _hurt_areas():
+		hb.monitorable = on and not is_down()
+
+
+func is_present() -> bool:
+	return mode != &"away"
+
+
+func tick(dt: float) -> void:
+	if mode == &"away":
+		return
+	super.tick(dt)
+
+
+## Seated or standing at a post: the body is held exactly on its spot (benches overlap the capsule).
+func _move(dt: float) -> void:
+	if mode in [&"seat", &"stand", &"talk"] and not is_down() and fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		global_position = seat_pos if mode != &"talk" or sitting != &"" else global_position
+		velocity = Vector3.ZERO
+		if sitting == &"" :
+			rotation.y = rotate_toward(rotation.y, face_yaw, turn_rate * dt)
+		_yaw_rate = 0.0
+		_prev_yaw = rotation.y
+		return
+	super._move(dt)
+
+
+func _brain(dt: float) -> void:
+	if is_down():
+		if dead:
+			return
+		_down_t += dt
+		if _down_t >= DOWN_S:
+			_down_t = 0.0
+			get_up(0.4)
+			foe = null
+			_sent.clear()
+			_walk_home()
+		return
+	_down_t = 0.0
+	match mode:
+		&"seat", &"stand":
+			_state(&"move", {"dir": Vector3.ZERO})
+			_state(&"block", {"on": false, "dir": &""})
+			if talk_to != null and is_instance_valid(talk_to):
+				var to := talk_to.global_position - global_position
+				if standing_post:
+					_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+			else:
+				_state(&"look", {"yaw": snappedf(seat_yaw, 0.001), "pitch": 0.0})
+			if not fire_intent.is_empty() and StringName(fire_intent.get("kind", &"idle")) != &"idle":
+				sitting = &""
+				anim.action = &""
+				anim.authored_w = 0.0
+				mode = &"fire"
+		&"talk":
+			_state(&"move", {"dir": Vector3.ZERO})
+		&"walk":
+			if _walk_step(walk_to, dt, 1.0):
+				if walk_then == &"seat":
+					place_at_seat(seat_pos, seat_yaw, seat_action, standing_post)
+				else:
+					mode = walk_then
+		&"fight":
+			fight_t -= dt
+			_fight(dt)
+			if fight_t <= 0.0 or foe == null or not is_instance_valid(foe) or foe.is_down() or (foe.yielded and not guard):
+				foe = null
+				alert = 0.0
+				_state(&"block", {"on": false, "dir": &""})
+				_walk_home()
+		&"flee":
+			fight_t -= dt
+			if foe != null and is_instance_valid(foe) and not foe.is_down():
+				var away := global_position - foe.global_position
+				away.y = 0.0
+				if away.length() < 6.0:
+					_walk_step(global_position + away.normalized() * 3.0, dt, 1.0, true)
+				else:
+					_state(&"move", {"dir": Vector3.ZERO})
+				if fight_t < 8.0 and away.length() < 1.6 and not yielded and bold < -30:
+					send(&"yield", {"to": foe.actor_id})
+			if fight_t <= 0.0:
+				foe = null
+				_walk_home()
+		&"fire":
+			var k := StringName(fire_intent.get("kind", &"idle"))
+			if fire_intent.is_empty() or k == &"idle":
+				_walk_home()
+			else:
+				var tgt: Vector3 = fire_intent.get("target", global_position)
+				if k == &"throw" and Vector2(tgt.x - global_position.x, tgt.z - global_position.z).length() <= 2.0:
+					_state(&"move", {"dir": Vector3.ZERO})
+					var to := tgt - global_position
+					_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+				else:
+					_walk_step(tgt, dt, 1.0 if k != &"flee" else 1.0, k == &"flee")
+
+
+func _walk_home() -> void:
+	sitting = &""
+	anim.action = &""
+	anim.authored_w = 0.0
+	walk_to = seat_pos
+	walk_then = &"seat"
+	mode = &"walk"
+	_stuck_t = 0.0
+
+
+## One step toward `to`; true when there. Teleports when stuck (benches, tables: there is no navmesh yet).
+func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false) -> bool:
+	var d := Vector3(to.x - global_position.x, 0, to.z - global_position.z)
+	if d.length() < ARRIVE_M:
+		_state(&"move", {"dir": Vector3.ZERO})
+		return true
+	var moved := global_position.distance_to(_last_pos)
+	_last_pos = global_position
+	if moved < 0.4 * dt:
+		_stuck_t += dt
+	else:
+		_stuck_t = maxf(0.0, _stuck_t - dt)
+	if _stuck_t > STUCK_S and not sprinting:
+		_stuck_t = 0.0
+		global_position = to
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
+		return true
+	_state(&"move", {"dir": (d.normalized() * pace).snapped(Vector3.ONE * 0.001), "sprint": sprinting})
+	_state(&"look", {"yaw": snappedf(atan2(d.x, d.z), 0.001), "pitch": 0.0})
+	return false
+
+
+func _fight(dt: float) -> void:
+	if foe == null or not is_instance_valid(foe):
+		return
+	alert = maxf(alert, 1.0)
+	anim.ready = true
+	var to := foe.global_position - global_position
+	to.y = 0.0
+	var dist := to.length()
+	_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
+	if dist > 1.45:
+		_state(&"block", {"on": false, "dir": &""})
+		_state(&"move", {"dir": (to.normalized()).snapped(Vector3.ONE * 0.001), "sprint": dist > 4.0})
+		return
+	_state(&"move", {"dir": Vector3.ZERO})
+	# Guard reads directional swings after the data-driven read delay (NpcDummy's rule), else guesses.
+	var bdir := &""
+	if foe.input_style == &"directional" and foe.fsm.state == ActionFSM.State.WINDUP and foe.fsm.state_t >= CombatRules.read_delay(skill, float(traits.get("calm", 0.0)), float(traits.get("hot", 0.0))):
+		bdir = foe.fsm.dir
+	var threatened := foe.fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE]
+	_think -= dt
+	if fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK]:
+		if threatened and brain_rng.randf() < 0.5 + skill * 0.4:
+			_state(&"block", {"on": true, "dir": bdir})
+		elif _think <= 0.0 and not vitals.is_winded():
+			_think = brain_rng.randf_range(0.6, 1.3) * (0.8 if hot >= 50 else 1.0)
+			_state(&"block", {"on": false, "dir": &""})
+			var d: StringName = [&"right", &"left", &"overhead"][brain_rng.randi() % 3]
+			send(&"attack_press", {"dir": d})
+			if brain_rng.randf() >= 0.3:
+				send(&"attack_release")
+		elif not threatened and fsm.state == ActionFSM.State.BLOCK:
+			_state(&"block", {"on": false, "dir": &""})
+	elif fsm.state == ActionFSM.State.WINDUP and fsm.charging and fsm.hold >= ActionFSM.HOLD_T:
+		send(&"attack_release")

@@ -1,0 +1,633 @@
+extends Node3D
+## The host Bubble of "One Evening at the Inn" (M2): the glue between every M2 system, headless-capable.
+##
+##   PersonStore (InnSeed; stand-in Chronicle)  <- every deed (combat, matter, theft) and every SIM command
+##   ActorHost: PlayerSlots + CommandBus + actors (players and inn regulars, all RigActors)
+##   DialogueService + BarkDirector             <- dialogue_choice commands; deeds -> crime barks
+##   MatterRegion (the inn) + MatterActors + MatterWatch + FireResponse + MatterDeeds + MagicSystem (op `cast`)
+##
+## MULTIPLAYER_READY: there is no player singleton. `players` is keyed by slot; every player action arrives as a
+## GameCommand on the host bus (presentation sends them through the slot's CommandSource); the store, the matter
+## region and the actors are the authority; `state_hash()` covers store + actors + bus journal. Time compression
+## (rest) is a world-level request that needs every joined slot (rule 8).
+##
+## Wiring done here (owner-requested integrator items):
+##   host.deeds.sink / matter deeds.sink -> _deed() -> store.submit_deed (witnesses re-resolved by sight line)
+##   bus.sim_sink -> dialogue first, then take_item (theft) / request_compression (rest), else store.submit
+##   actor.handlers[cast] -> MagicSystem.execute; actor.handlers[use] -> doors and props
+##   MatterActors.damage_sink -> RigActor vitals (down / defeat through the actor's own rules)
+
+const Seed := preload("res://people/inn_seed.gd")
+const E := preload("res://people/people_enums.gd")
+const Svc := preload("res://dialogue/dialogue_service.gd")
+const Barks := preload("res://dialogue/bark_director.gd")
+const Ctx := preload("res://dialogue/dialogue_context.gd")
+const Presenter := preload("res://people/inn_presenter.gd")
+const Layout := preload("res://people/inn_layout.gd")
+const Witness := preload("res://people/crime_witness.gd")
+const OpeningT := preload("res://people/opening.gd")
+const NpcT := preload("res://scenes/inn/inn_npc.gd")
+
+const S := 1.0 / 16.0
+const GAME_MIN_REAL_S := 1.25           # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
+const MATTER_DT := 1.0 / 30.0
+const PICK_REACH := 1.8
+const EVENING_HOUR := 18
+
+signal caption(text: String, kind: String)                    # HUD caption log (presentation)
+signal bark_shown(speaker: int, text: String, priority: int, at: Vector3)
+signal dialogue_response(player_id: int, resp: Dictionary)
+signal player_downed(slot: int, info: Dictionary)
+signal deed_recorded(deed: Dictionary)
+signal day_changed(day: int)
+
+var scene: Node3D                       # the inn scene (vpos, world volume, doors)
+var store: Object
+var host: ActorHost
+var dialogue: Object
+var barks: Object
+var region: MatterRegion
+var registry: MatterRegistry
+var mactors: MatterActors
+var mdeeds: MatterDeeds
+var watch: MatterWatch
+var fire: FireResponse
+var magic: MagicSystem
+var npcs: Dictionary = {}               # person id -> InnNpc
+var players: Dictionary = {}            # slot -> {person, actor, source}
+var actors_by_id: Dictionary = {}       # actor id -> RigActor
+var deed_log: Array = []                # every deed as submitted to the store (tests, captions)
+var refusals: Array = []
+var perf := {}                         # smoothed ms per matter tick by stage (diagnostics)
+var damage_log: Array = []             # matter harm as applied (tests)
+var headless := false
+var run_clock := true                   # the game clock advances with real time (tests drive it by hand)
+var spawn_at := Vector3.ZERO            # the inn door (world)
+var door_at := Vector3.ZERO             # where arrivals come in
+var strongbox_at := Vector3.ZERO
+var props: Dictionary = {}              # name -> {pos, kind, owner, taken}
+var doors: Array = []                   # DungeonDoor nodes (use op)
+var arrest_opened := {}                 # "guard:player:event" -> true
+var down_t := {}                        # slot -> seconds downed
+var _clock_acc := 0.0
+var _matter_acc := 0.0
+var _last_hour := -1
+var _picked := {}                       # "player:npc:day" -> true
+var _seat_cache := {}
+
+
+func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, knob_overrides := {}) -> void:
+	scene = p_scene
+	region = p_region
+	registry = p_registry
+	headless = DisplayServer.get_name() == "headless"
+	store = Seed.build(0x5EED, knob_overrides)
+	host = ActorHost.new()
+	host.name = "ActorHost"
+	add_child(host)
+	host.deeds.sink = func(d: Dictionary) -> void: _deed(d, "combat")
+	host.bus.sim_sink = _sim_command
+	CommandOps.register(&"use", CommandOps.Route.BUBBLE, ["target"])
+	dialogue = Svc.new(store)
+	dialogue.witness_fn = func(agent: int, target: int) -> Array:
+		var a: RigActor = actors_by_id.get(agent)
+		return witnesses_of(agent, target, a.global_position + Vector3(0, 1.0, 0) if a else Vector3.ZERO)
+	dialogue.response.connect(func(pid: int, resp: Dictionary) -> void: dialogue_response.emit(pid, resp))
+	dialogue.outcome.connect(_on_dialogue_outcome)
+	barks = Barks.new(store)
+	barks.bark.connect(_on_bark)
+	barks.tell.connect(func(sid: int, cue: String) -> void:
+		caption.emit("(%s: %s)" % [store.first_name(sid), cue.replace("_", " ")], "tell"))
+	# Matter + magic on the inn region.
+	mactors = MatterActors.new(region)
+	mactors.track_hp = false
+	mactors.damage_sink = _matter_damage
+	mdeeds = MatterDeeds.new()
+	mdeeds.watch_harm(mactors)
+	mdeeds.sink = func(d: Dictionary) -> void: _deed(d, "matter")
+	mdeeds.event_sink = func(e: Dictionary) -> void:
+		caption.emit("%s." % String(e.kind).capitalize(), "event")
+	watch = MatterWatch.new(region, mdeeds)
+	watch.route_opened.connect(func(n: StringName, o: Dictionary) -> void:
+		caption.emit("The way through %s is open (burned through by %s)." % [_opening_name(n), store.display_name(int(o.get("agent", 0))) if int(o.get("agent", 0)) != 0 else "nobody"], "world"))
+	watch.fire_started.connect(func(_f: Dictionary) -> void: caption.emit("Fire!", "world"))
+	fire = FireResponse.new(region, watch, mactors, mdeeds)
+	fire.drive_bodies = false
+	fire.alarm_raised.connect(func(id: int, _f: Dictionary) -> void:
+		if npcs.has(id):
+			barks.say(id, "bark.fire.alarm", 80, 0, "fire"))
+	fire.response_delay_s = float(store.knob("sim.fire_response_delay_s", 20.0))
+	magic = MagicSystem.new(MagicData.new().load_all(), region, mactors, mdeeds)
+	magic.locator = func(id: int) -> Dictionary:
+		var a: RigActor = actors_by_id.get(id)
+		if a == null:
+			return {pos = Vector3.ZERO, dir = Vector3.FORWARD}
+		var d := Vector3(sin(a.face_yaw), 0, cos(a.face_yaw)) * cos(a.aim_pitch) + Vector3(0, -sin(a.aim_pitch), 0)
+		return {pos = a.global_position, dir = d.normalized()}
+	magic.cast_refused.connect(func(id: int, spell: String, why: String) -> void:
+		refusals.append([id, spell, why])
+		if store.is_player(id):
+			caption.emit("The %s fizzles: %s." % [spell.replace("_", " "), why], "refusal"))
+
+
+## Spawns every inn regular as a RigActor (hidden when the schedule says they are away).
+func spawn_npcs(mat: Material, glow: Material) -> void:
+	var ids: Array = store.persons.keys()
+	ids.sort()
+	var seats := Layout.seats()
+	for id: int in ids:
+		if store.is_player(id):
+			continue
+		var ex: Dictionary = store.extra.get(id, {})
+		var look := StringName(ex.get("look", ""))
+		var desc := _figure_for(look)
+		var npc: RigActor = NpcT.new()
+		npc.actor_id = id
+		npc.name = "Npc_%s" % store.first_name(id)
+		var seat: StringName = ex.get("seat", &"")
+		var sp: Dictionary = seats.get(seat, {})
+		var at: Vector3 = spawn_at
+		if not sp.is_empty():
+			at = scene.vpos(Vector3(sp.pos.x, DungeonBuilder.FY, sp.pos.y)) if sp.pos is Vector2 else scene.vpos(sp.pos)
+		npc.position = at
+		add_child(npc)
+		npc.global_position = at
+		var role := String(store.token(int(store.persons[id].role)))
+		var is_guard := role == "role.guard"
+		npc.setup(desc, RigWorld.style(&"brute" if is_guard else &"default"), mat, glow, &"blade" if is_guard else &"")
+		npc.begin(int(id & 0x7fffffff))
+		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
+		npcs[id] = npc
+		actors_by_id[id] = npc
+		host.add_actor(npc)
+		npc.hit_taken.connect(func(info: Dictionary) -> void: _on_npc_hit(npc, info))
+		npc.go_away()
+	refresh_schedule(true)
+
+
+func _key_of(id: int) -> StringName:
+	for k in ["marta", "brannoc", "odile", "wendel", "pip", "harl", "mags", "tobble", "rusk"]:
+		if store.person_by_key(StringName(k)) == id:
+			return StringName(k)
+	return &""
+
+
+func _figure_for(look: StringName) -> Dictionary:
+	if look == &"innkeeper":
+		return RigParts.innkeeper()
+	var r := NpcLook.patron_recipe(look)
+	if r.is_empty():
+		return RigParts.villager()
+	r["pose"] = &"stand"            # the living body stands up to walk and fight; it sits with the rig's sit pose
+	r.erase("head_rest")
+	r.erase("eyes")
+	return RigParts.patron(NpcLook.from_patron_recipe(r))
+
+
+## Joins a player: a Person in the store, a PlayerSlot on the host bus, a body at the inn door, the opening tie.
+## Returns {person, actor, source, opening}.
+func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "") -> Dictionary:
+	var pid: int = store.player_join(slot, display_name, {"location": store.venue, "look_phrase": look_phrase})
+	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
+	store.advance_ticks(0)
+	var pos := spawn_at if at == Vector3.INF else at
+	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, RigParts.villager(RigWorld.look(0)), &"blade", pid)
+	a.name = "Player%d" % slot
+	var s := host.join_player(a, slot)
+	actors_by_id[pid] = a
+	_bind_actor(a)
+	a.downed.connect(func(info: Dictionary) -> void: _on_player_downed(slot, info))
+	var src := host.source_for(s)
+	players[s] = {person = pid, actor = a, source = src, opening = op}
+	Ctx.player_looks[pid] = {"look_phrase": look_phrase, "armed": true}
+	caption.emit(op.get("hook", ""), "opening")
+	return players[s]
+
+
+func _bind_actor(a: RigActor) -> void:
+	a.handlers[&"cast"] = func(actor: RigActor, cmd: GameCommand) -> void:
+		if actor.is_down() or actor.yielded:
+			return
+		magic.execute(cmd)
+	a.handlers[&"use"] = func(actor: RigActor, cmd: GameCommand) -> void: _use(actor, cmd)
+	mactors.register(a.actor_id, a.global_position, {getter = func() -> Vector3: return a.global_position,
+		traits = {bold = int(roundf(float(a.traits.get("bold", 0.0)) * 100.0))}, hp = a.vitals.hp})
+	if npcs.has(a.actor_id) and not fire.responders.has(a.actor_id):
+		var n = npcs[a.actor_id]
+		fire.add_responder(a.actor_id, {bold = int(50.0 + 50.0 * float(n.bold)), role = &"guard" if n.guard else &""})
+
+
+# ------------------------------------------------------------------ the clock and the schedule
+
+func _physics_process(delta: float) -> void:
+	if store == null:
+		return
+	# Matter (30 Hz), magic, fire minds; the host steps actors itself (ActorHost._physics_process).
+	_matter_acc += delta
+	while _matter_acc >= MATTER_DT:
+		_matter_acc -= MATTER_DT
+		matter_tick()
+	_people_tick(delta)
+
+
+func matter_tick() -> void:
+	var focus := []
+	for s: int in players:
+		focus.append((players[s].actor as RigActor).global_position)
+	if not focus.is_empty():
+		region.set_focus_points(focus)
+	var t0 := Time.get_ticks_usec()
+	magic.tick(MATTER_DT)
+	var t1 := Time.get_ticks_usec()
+	region.step_once()
+	var t2 := Time.get_ticks_usec()
+	mactors.step(MATTER_DT)
+	var t3 := Time.get_ticks_usec()
+	watch.step()
+	var t4 := Time.get_ticks_usec()
+	fire.step(MATTER_DT)
+	var t5 := Time.get_ticks_usec()
+	for k: String in ["magic", "region", "actors", "watch", "fire"]:
+		perf[k] = float(perf.get(k, 0.0)) * 0.9
+	perf.magic += (t1 - t0) / 10000.0
+	perf.region += (t2 - t1) / 10000.0
+	perf.actors += (t3 - t2) / 10000.0
+	perf.watch += (t4 - t3) / 10000.0
+	perf.fire += (t5 - t4) / 10000.0
+	mdeeds.tick = region.tick
+	for id: int in npcs:
+		var n = npcs[id]
+		n.fire_intent = fire.intents.get(id, {})
+
+
+func _people_tick(delta: float) -> void:
+	if run_clock:
+		_clock_acc += delta
+		while _clock_acc >= GAME_MIN_REAL_S:
+			_clock_acc -= GAME_MIN_REAL_S
+			advance_minutes(1)
+	# Barks for every hearer (every player in this Bubble).
+	var hearers := []
+	for s: int in players:
+		var a: RigActor = players[s].actor
+		hearers.append({"id": int(players[s].person), "pos": a.global_position + Vector3(0, 1.5, 0)})
+	barks.update(delta, hearers, speakers())
+	_guard_duty(delta)
+	for s: int in down_t.keys():
+		down_t[s] = float(down_t[s]) + delta
+		var a: RigActor = players[s].actor
+		if float(down_t[s]) >= 6.0 and a.downed_t >= 0.0 and not a.dead:
+			down_t.erase(s)
+			a.get_up(0.35)
+			var b := mactors.body(a.actor_id)
+			if not b.is_empty():
+				b.dead = false
+			caption.emit("You come to, aching.", "world")
+
+
+func advance_minutes(n: int) -> void:
+	store.advance_ticks(n)
+	var h: int = store.hour_of(store.tick)
+	if h != _last_hour:
+		_last_hour = h
+		refresh_schedule(false)
+
+
+func speakers() -> Dictionary:
+	var out := {}
+	for id: int in npcs:
+		var n = npcs[id]
+		if n.is_present() and not n.is_down():
+			out[id] = n.rig.eye_global() if n.rig.has_method(&"eye_global") else n.global_position + Vector3(0, 1.5, 0)
+	return out
+
+
+## Applies the store's schedule to the bodies: who is here, on which seat, doing what.
+func refresh_schedule(instant: bool) -> void:
+	var rows: Array = Presenter.patrons(store)
+	var here := {}
+	for r: Dictionary in rows:
+		here[int(r.person)] = r
+	var seats := Layout.seats()
+	for id: int in npcs:
+		var n = npcs[id]
+		if n.dead:
+			continue
+		if not here.has(id):
+			# the watch on patrol and anyone gone home: they leave by the door
+			if n.is_present() and n.mode in [&"seat", &"stand", &"walk"]:
+				n.go_away()
+				mactors.unregister(id)
+			continue
+		var r: Dictionary = here[id]
+		var act := StringName(r.action)
+		var seat := StringName(r.seat)
+		var standing: bool = act in [&"watch", &"wipe"] or seat in [&"door", &"innkeeper"] or bool(seats.get(seat, {}).get("stand", false))
+		if String(r.recipe.get("pose", "")) == "stand":
+			standing = true
+		var pos: Vector3 = scene.vpos(r.pos)
+		var yaw := float(r.yaw)
+		if not n.is_present():
+			if instant:
+				n.place_at_seat(pos, yaw, act, standing)
+			else:
+				n.arrive(door_at, pos, yaw, act, standing)
+				caption.emit("%s comes in." % store.first_name(id), "world")
+			_bind_actor(n)
+		elif n.mode in [&"seat", &"stand"]:
+			if n.seat_action != act:
+				n.seat_action = act
+				n.place_at_seat(pos, yaw, act, standing)
+		else:
+			n.seat_pos = pos
+			n.seat_yaw = yaw
+			n.seat_action = act
+			n.standing_post = standing
+
+
+# ------------------------------------------------------------------ commands (host side)
+
+func source_of(slot: int) -> CommandSource:
+	return players[slot].source
+
+
+## SIM-routed commands (journaled): dialogue first, then the Bubble-resolved ones, else the store.
+func _sim_command(cmd: GameCommand) -> void:
+	if dialogue.handle_command(cmd):
+		var npc: RigActor = npcs.get(int(cmd.args.get("npc", 0)))
+		var me: RigActor = actors_by_id.get(cmd.actor_id)
+		if npc != null and me != null and String(cmd.args.get("choice", "")) != "farewell":
+			npc.talk_to = me
+		elif npc != null:
+			npc.talk_to = null
+		return
+	match cmd.op:
+		&"take_item":
+			_take_item(cmd)
+		&"request_compression":
+			var granted: bool = store.request_compression(store.slot_of(cmd.actor_id), float(cmd.args.get("factor", 60.0)))
+			if granted:
+				rest_until_evening()
+			else:
+				caption.emit("%s is ready to rest; waiting for the others." % store.first_name(cmd.actor_id), "world")
+		_:
+			store.submit(cmd.actor_id, cmd.op, cmd.args, cmd.client_seq)
+
+
+## Doors and props: `use {target: "door:<i>"}`.
+func _use(a: RigActor, cmd: GameCommand) -> void:
+	var t := String(cmd.args.get("target", ""))
+	if t.begins_with("door:"):
+		var i := int(t.get_slice(":", 1))
+		if i >= 0 and i < doors.size() and (doors[i] as Node3D).global_position.distance_to(a.global_position) < 3.5:
+			doors[i].toggle()
+
+
+## Pickpocketing and lifting: the host checks reach and the purse, resolves witnesses by sight line, and the
+## Theft becomes a Deed (journaled through the store like every other).
+func _take_item(cmd: GameCommand) -> void:
+	var a: RigActor = actors_by_id.get(cmd.actor_id)
+	var from := int(cmd.args.get("from", 0))
+	var item := String(cmd.args.get("item", "purse"))
+	if a == null or a.is_down():
+		return
+	var at := Vector3.INF
+	var victim := from
+	if props.has(item):
+		var p: Dictionary = props[item]
+		if bool(p.taken):
+			caption.emit("Nothing left in it.", "refusal")
+			return
+		at = p.pos
+		victim = int(p.owner)
+	elif npcs.has(from):
+		at = (npcs[from] as RigActor).global_position + Vector3(0, 0.8, 0)
+	if at == Vector3.INF or a.global_position.distance_to(at) > PICK_REACH + 0.8:
+		caption.emit("Out of reach.", "refusal")
+		return
+	var day: int = store.day_of(store.tick)
+	var k := "%d:%d:%s:%d" % [cmd.actor_id, victim, item, day]
+	if _picked.has(k):
+		caption.emit("You already lifted that.", "refusal")
+		return
+	_picked[k] = true
+	var coin := mini(int(store.persons[victim].wealth / E.FX_ONE), 5 if item == "purse" else 12)
+	if coin <= 0:
+		caption.emit("Empty.", "refusal")
+		return
+	if props.has(item):
+		props[item].taken = true
+	var d := {kind = E.deed_kind(&"Theft"), kind_name = "Theft", subkind = &"purse" if item == "purse" else StringName(item),
+		agent = cmd.actor_id, targets = [victim], place = at, magnitude = 0.6, payload = [coin, 0], witnesses = [],
+		slot = store.slot_of(cmd.actor_id), bubble_seq = 0}
+	_deed(d, "theft")
+	caption.emit("You lift %d crowns from %s." % [coin, store.first_name(victim)] if item == "purse" else "You take %d crowns of %s's takings." % [coin, store.first_name(victim)], "deed")
+
+
+## Rest until the next evening (a granted compression request): the sim jumps, the bodies follow the schedule.
+func rest_until_evening() -> void:
+	var day: int = store.day_of(store.tick)
+	var target: int = (day + 1) * 1440 + EVENING_HOUR * 60
+	if store.hour_of(store.tick) < EVENING_HOUR - 6:
+		target = day * 1440 + EVENING_HOUR * 60
+	while store.tick < target:
+		store.advance_ticks(mini(60, target - store.tick))
+	_last_hour = store.hour_of(store.tick)
+	for id: int in npcs:
+		var n = npcs[id]
+		if n.is_down() and not n.dead:
+			n.get_up(1.0)
+		if not n.dead:
+			n.foe = null
+			n.talk_to = null
+			n.go_away()
+	refresh_schedule(true)
+	for s: int in players:
+		var a: RigActor = players[s].actor
+		if a.is_down() and not a.dead:
+			a.get_up(1.0)
+		a.vitals.reset()
+		var w := magic.will_of(a.actor_id)
+		w.cur = w.max
+	day_changed.emit(store.day_of(store.tick))
+	caption.emit("You rest. It is evening again, day %d." % store.day_of(store.tick), "world")
+
+
+# ------------------------------------------------------------------ deeds
+
+## Every Bubble deed (combat, matter, theft) -> one contract-shaped record -> the store; witnesses re-resolved by
+## sight line (CrimeWitness: facing cones, hearing, a physics ray, the PPL_Witness notice roll).
+func _deed(d: Dictionary, source: String) -> void:
+	var kind := int(d.get("kind", 0))
+	var agent := int(d.get("agent", 0))
+	var targets: Array = []
+	for t in d.get("targets", []):
+		targets.append(int(t) if store.persons.has(int(t)) else 0)
+	var pos := Vector3.ZERO
+	var pl: Variant = d.get("place", Vector3.ZERO)
+	if pl is Dictionary:
+		pos = (pl as Dictionary).get("pos", Vector3.ZERO)
+	elif pl is Vector3:
+		pos = pl
+	var victim: int = targets[0] if not targets.is_empty() else 0
+	var wit: Array = witnesses_of(agent, victim, pos) if agent != 0 else []
+	var mag := clampf(float(d.get("magnitude", 1.0)), 0.05, 2.0)
+	if source == "matter" and kind == MatterDeeds.Kind.WOUND:
+		mag = clampf(mag / 20.0, 0.1, 1.5)
+	var payload: Array = d.get("payload", [0, 0])
+	var rec := {"kind": kind, "subkind": String(d.get("subkind", "")), "agent": agent, "targets": targets,
+		"place": int(store.venue), "magnitude": mag, "payload": [int(payload[0]) if payload.size() > 0 else 0, int(payload[1]) if payload.size() > 1 else 0],
+		"witnesses": wit, "trace": 2 if not wit.is_empty() else 1, "attribution": 0,
+		"slot": int(d.get("slot", -1)), "bubble_seq": int(d.get("bubble_seq", 0))}
+	if kind == E.deed_kind(&"Theft"):
+		rec.payload = [int(payload[0]), 0]
+	store.submit_deed(rec)
+	var said := rec.duplicate()
+	said.kind = E.DEED_KINDS[kind] if kind >= 0 and kind < E.DEED_KINDS.size() else &"None"
+	barks.on_deed(said)              # BarkDirector reads token kinds
+	var logged := rec.duplicate()
+	logged.kind_name = String(E.DEED_KINDS[kind]) if kind >= 0 and kind < E.DEED_KINDS.size() else str(kind)
+	logged.source = source
+	logged.tick = store.tick
+	logged.pos = pos
+	deed_log.append(logged)
+	deed_recorded.emit(logged)
+
+
+## Who saw it: present, awake NPCs by facing cone, hearing and a clear physics line.
+func witnesses_of(agent: int, victim: int, act_pos: Vector3) -> Array:
+	var obs := []
+	for id: int in npcs:
+		var n = npcs[id]
+		if not n.is_present() or n.is_down():
+			continue
+		var eye: Vector3 = n.global_position + Vector3(0, 1.1 if n.sitting != &"" else 1.5, 0)
+		obs.append({"id": id, "pos": eye, "facing": Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)),
+			"awake": n.seat_action != &"sleep" or n.mode != &"seat"})
+	return Witness.witnesses(store, agent, victim, act_pos, obs, _los)
+
+
+func _los(from: Vector3, to: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var q := PhysicsRayQueryParameters3D.create(from, to, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit.position as Vector3).distance_to(to) < 0.35
+
+
+# ------------------------------------------------------------------ hits, matter harm, defeat
+
+func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
+	var a: RigActor = info.get("attacker")
+	if a == null:
+		return
+	# Friends and the watch join in when a player starts a fight in the inn.
+	if store.is_player(a.actor_id):
+		for id: int in npcs:
+			var n = npcs[id]
+			if n == npc or not n.is_present() or n.is_down():
+				continue
+			if (n.guard or store.opinion(id, npc.actor_id) >= 40) and n.global_position.distance_to(npc.global_position) < 12.0 and n.mode != &"fight":
+				n.engage(a, 30.0)
+				barks.say(id, "bark.crime.assault", 88, 0, "crime")
+
+
+## Matter harm (fire, heat, shock) lands on the actor's own vitals; 0 hp goes through the actor's defeat rules.
+func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary) -> void:
+	var a: RigActor = actors_by_id.get(id)
+	if a == null or a.is_down():
+		return
+	damage_log.append({id = id, amount = amount, kind = kind, agent = int(cause.get("agent", 0)), tick = region.tick})
+	a.vitals.hp -= amount
+	if amount > 2.0:
+		a.anim.hit_react(Vector3(0, 0, -1), clampf(amount / 15.0, 0.2, 1.0))
+	if a.vitals.hp <= 0.0:
+		var attacker: RigActor = actors_by_id.get(int(cause.get("agent", 0)))
+		var info := {attacker = attacker, family = &"", dtype = String(kind), zone = &"torso", kind = &"matter", heavy = false,
+			push = Vector3.ZERO, dir = Vector3.ZERO, damage = amount}
+		a._fall(info, Vector3(0, 0, -1), 0)
+		var b := mactors.body(id)
+		if not b.is_empty():
+			b.dead = true
+
+
+func _on_player_downed(slot: int, info: Dictionary) -> void:
+	down_t[slot] = 0.0
+	var pv: Dictionary = info.get("preview", {})
+	player_downed.emit(slot, info)
+	caption.emit("You are down. (%s: %s)" % [String(info.get("victor_kind", "")), String(pv.get("outcome", "?"))], "defeat")
+
+
+func _on_dialogue_outcome(pid: int, npc_id: int, what: String) -> void:
+	var npc = npcs.get(npc_id)
+	var me: RigActor = actors_by_id.get(pid)
+	if npc != null:
+		npc.talk_to = null
+	match what:
+		"combat":
+			if npc != null and me != null:
+				npc.engage(me, 60.0)
+				caption.emit("%s draws steel." % store.first_name(npc_id), "world")
+		"jailed":
+			caption.emit("You go quietly. A night in the cells.", "world")
+		"fined":
+			caption.emit("You pay the fine.", "world")
+
+
+## The watch acts on an arrest goal: walks up to the wanted player and opens the arrest conversation.
+func _guard_duty(_dt: float) -> void:
+	for id: int in npcs:
+		var n = npcs[id]
+		if not n.guard or not n.is_present() or n.is_down() or n.mode == &"fight":
+			continue
+		var g: Dictionary = store.goals_of(id)
+		if StringName(g.get("goal", "")) != &"arrest":
+			continue
+		var target := int(g.get("target", 0))
+		var k := "%d:%d:%d" % [id, target, int(g.get("cause", 0))]
+		if arrest_opened.has(k):
+			continue
+		var t: RigActor = actors_by_id.get(target)
+		if t == null or t.is_down():
+			continue
+		var d: float = n.global_position.distance_to(t.global_position)
+		if d > 2.2:
+			if n.mode in [&"seat", &"stand"] or (n.mode == &"walk" and n.walk_then != &"talk"):
+				n.sitting = &""
+				n.anim.authored_w = 0.0
+				n.walk_to = t.global_position
+				n.walk_then = &"talk"
+				n.mode = &"walk"
+			elif n.mode == &"walk":
+				n.walk_to = t.global_position
+			continue
+		arrest_opened[k] = true
+		n.mode = &"talk"
+		n.talk_to = t
+		n.seat_pos = n.global_position if n.standing_post else n.seat_pos
+		caption.emit("%s blocks your way." % store.first_name(id), "world")
+		dialogue.choose(target, id, "open")
+
+
+# ------------------------------------------------------------------ presentation hooks
+
+func _on_bark(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
+	var n = npcs.get(sid)
+	var at: Vector3 = (n.global_position + Vector3(0, 1.7, 0)) if n != null else Vector3.ZERO
+	bark_shown.emit(sid, text, priority, at)
+	if not headless and n != null:
+		BarkLabel.spawn(self, at, text, duration, priority, sid)
+
+
+func _opening_name(n: StringName) -> String:
+	return String(props.get(String(n), {}).get("label", String(n).replace("_", " ")))
+
+
+# ------------------------------------------------------------------ replication / determinism
+
+func state_hash() -> int:
+	return hash([store.state_hash(), host.bus.journal_hash()])
+
+
+func full_hash() -> int:
+	return hash([store.state_hash(), host.bus.journal_hash(), host.state_hash()])

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "chronicle_gd.h"
 #include <cstdio>
 #include <godot_cpp/core/class_db.hpp>
@@ -288,9 +289,66 @@ Ref<Image> Chronicle::render_map(int64_t mode) const {
 bool Chronicle::nudge(int64_t target, int64_t trait, int64_t delta) {
     if (!ok() || trait < 0 || trait >= chr::NUM_TRAITS) return false;
     chr::i64 tgt = target == 0 ? -1 : target;
-    ch_->submit(chr::JournalEntry{ch_->world().tick + 1, 0, chr::JK_COMMAND, {chr::OP_NUDGE_TRAIT, tgt, trait, delta}});
+    chr::JournalEntry e;
+    e.arrival = ch_->world().tick + 1; e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_NUDGE_TRAIT; e.payload[1] = tgt; e.payload[2] = trait; e.payload[3] = delta;
+    ch_->submit(e);
     return true;
 }
+
+// ---- players (SIM_CONTRACT §20): every call journals an entry that P0 applies at the next tick ----
+chr::Tick Chronicle::next_arrival() const { return std::max<chr::Tick>(ch_->world().next_tick, ch_->world().tick + 1); }
+bool Chronicle::player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    ch_->player_join((chr::u8)slot, (chr::EntityId)settlement_id, (chr::EntityId)adopt_person, next_arrival());
+    return true;
+}
+bool Chronicle::player_leave(int64_t slot, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    ch_->player_leave((chr::u8)slot, (chr::u32)client_seq, next_arrival());
+    return true;
+}
+bool Chronicle::submit_command(int64_t actor_id, int64_t slot, int64_t op, const PackedInt64Array& args, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    chr::PlayerCommand pc;
+    pc.actor_id = (chr::EntityId)actor_id; pc.slot = (chr::u8)slot; pc.client_seq = (chr::u32)client_seq;
+    pc.op = (chr::u16)(chr::OP_P_TRAVEL + op);          // op: 0 travel, 1 buy, 2 sell, 3 pay, 4 rest (chr::OP_P_* order)
+    for (int i = 0; i < 4 && i < args.size(); ++i) pc.args[i] = args[i];
+    ch_->submit_command(pc, next_arrival());
+    return true;
+}
+bool Chronicle::set_focus_province(int64_t slot, int64_t province_id, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    ch_->set_focus_province((chr::u8)slot, (chr::EntityId)province_id, (chr::u32)client_seq, next_arrival());
+    return true;
+}
+bool Chronicle::request_compression(int64_t slot, int64_t factor, int64_t client_seq) {
+    if (!ok() || slot < 0 || slot > 254) return false;
+    ch_->request_compression((chr::u8)slot, (chr::u16)factor, (chr::u32)client_seq, next_arrival());
+    return true;
+}
+Array Chronicle::get_players() const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (auto& s : w.slots) {
+        Dictionary d;
+        d["slot"] = (int64_t)s.slot; d["person"] = (int64_t)s.person; d["joined"] = (int64_t)s.joined;
+        d["focus_province"] = (int64_t)s.focus_province; d["last_client_seq"] = (int64_t)s.last_client_seq;
+        d["active"] = (s.flags & chr::PSF_ACTIVE) != 0; d["host"] = (s.flags & chr::PSF_HOST) != 0;
+        d["compression"] = (int64_t)s.compression;
+        if (w.person_exists(s.person)) { d["location"] = (int64_t)w.person(s.person).location; d["wealth"] = (double)w.person(s.person).wealth / 65536.0; }
+        out.push_back(d);
+    }
+    return out;
+}
+PackedInt64Array Chronicle::region_provinces() const {
+    PackedInt64Array out;
+    if (!ok()) return out;
+    for (chr::EntityId p : ch_->world().region_provinces()) out.push_back((int64_t)p);
+    return out;
+}
+int64_t Chronicle::compression_factor() const { return ok() ? (int64_t)ch_->world().compression_factor() : 1; }
 
 void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("create", "preset_path", "seed", "schema_path"), &Chronicle::create);
@@ -325,4 +383,12 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("biome_raster"), &Chronicle::biome_raster);
     ClassDB::bind_method(D_METHOD("province_raster"), &Chronicle::province_raster);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
+    ClassDB::bind_method(D_METHOD("player_join", "slot", "settlement_id", "adopt_person"), &Chronicle::player_join);
+    ClassDB::bind_method(D_METHOD("player_leave", "slot", "client_seq"), &Chronicle::player_leave);
+    ClassDB::bind_method(D_METHOD("submit", "actor_id", "slot", "op", "args", "client_seq"), &Chronicle::submit_command);
+    ClassDB::bind_method(D_METHOD("set_focus_province", "slot", "province_id", "client_seq"), &Chronicle::set_focus_province);
+    ClassDB::bind_method(D_METHOD("request_compression", "slot", "factor", "client_seq"), &Chronicle::request_compression);
+    ClassDB::bind_method(D_METHOD("players"), &Chronicle::get_players);
+    ClassDB::bind_method(D_METHOD("region_provinces"), &Chronicle::region_provinces);
+    ClassDB::bind_method(D_METHOD("compression_factor"), &Chronicle::compression_factor);
 }

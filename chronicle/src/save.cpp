@@ -1,10 +1,11 @@
 // Canonical serialisation, snapshot save/load and the golden state hash (SIM_CONTRACT §15, §16).
 // ONE serialiser: every table is described once by a template over the archive direction, and the
 // hash is computed over the same bytes a save contains (plan risk 7).
-// Contract chunks, in this order: KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU SCHD.
+// Contract chunks, in this order: KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU PSLT SCHD.
 // Non-contract: JRNL (journal). MAP_ is omitted: the Map regenerates from seed + knobs and is
 // immutable in M1 (no roads or depletion yet).
 #include <cstdio>
+#include <algorithm>
 #include <cstring>
 #include "chronicle.h"
 #include "contract.h"
@@ -12,7 +13,7 @@
 
 namespace chr {
 namespace {
-constexpr u32 SAVE_FORMAT = 1;
+constexpr u32 SAVE_FORMAT = 2;   // 2 = contract v0.3 (per-chunk versions, PSLT)
 constexpr u16 CHUNK_CONTRACT = 1, CHUNK_OPTIONAL = 2;
 
 struct Out {
@@ -43,110 +44,106 @@ template <class A, class T> void vec_size(A& a, std::vector<T>& v) {
 }
 template <class A, class T, size_t N> void arr(A& a, T (&x)[N]) { for (size_t i = 0; i < N; ++i) a.v(x[i]); }
 
+// Row I/O: one function per table row, shared by the chunk serialiser and the delta encoder.
+template <class A> void ids(A& a, std::vector<EntityId>& v) { vec_size(a, v); for (auto& x : v) a.v(x); }
+template <class A> void wars(A& a, std::vector<War>& v) { vec_size(a, v); for (auto& x : v) { a.v(x.other); a.v(x.kind); a.v(x.since); a.v(x.cause); } }
 template <class A> void io_person(A& a, Person& p) {
     a.v(p.id); a.v(p.flags); a.v(p.created);
     a.v(p.origin_settlement); a.v(p.origin_household_slot); a.v(p.birth_tick); a.v(p.twin_index);
     a.v(p.death_tick); a.v(p.sex); a.v(p.body); a.v(p.culture); a.v(p.name_seed);
+    a.v(p.lineage_seed); a.v(p.parent_seed);                                        // PERS v2 (NameRef v0.3)
     a.v(p.household); a.v(p.residence); a.v(p.location); a.v(p.party);
     a.v(p.role); a.v(p.employer); a.v(p.liege);
     arr(a, p.traits); arr(a, p.attributes);
     a.v(p.health); a.v(p.fame); a.v(p.infamy); a.v(p.wealth);
     a.v(p.office); a.v(p.plot); a.v(p.spouse); a.v(p.parent);
 }
+template <class A> void io_household(A& a, Household& h) {
+    a.v(h.id); a.v(h.flags); a.v(h.created); a.v(h.settlement); a.v(h.household_slot);
+    a.v(h.culture); a.v(h.faith); a.v(h.head);
+    vec_size(a, h.members);
+    for (auto& m : h.members) { a.v(m.birth_tick); a.v(m.twin_index); a.v(m.sex); a.v(m.age_band); a.v(m.role); a.v(m.flags); a.v(m.promoted_id); }
+    a.v(h.dwelling); a.v(h.wealth); a.v(h.food); a.v(h.mood); a.v(h.role); a.v(h.good);
+}
+template <class A> void io_settlement(A& a, Settlement& s) {
+    a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.name_seed); a.v(s.province); a.v(s.site);
+    a.v(s.founded); a.v(s.founding_reason); a.v(s.tier); a.v(s.culture); a.v(s.faith); a.v(s.owner);
+    arr(a, s.stock); arr(a, s.demand); arr(a, s.price); arr(a, s.price_smoothed);
+    a.v(s.safety); a.v(s.prosperity); a.v(s.food_security); a.v(s.unrest);
+    a.v(s.garrison); a.v(s.walls);
+    a.v(s.x); a.v(s.z);
+    arr(a, s.land); arr(a, s.yield);
+    a.v(s.next_household_slot); a.v(s.besieger); a.v(s.siege_progress);
+    a.v(s.fire_active); a.v(s.fire_intensity); a.v(s.fire_response); a.v(s.fire_flags);
+    a.v(s.fire_burned); a.v(s.fire_started); a.v(s.fire_event); a.v(s.ruined); a.v(s.caravans); a.v(s.fire_delay);
+    arr(a, s.workers);          // age-banded at the last rebuild: state, not derivable at load time
+}
+template <class A> void io_province(A& a, Province& p) {
+    a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.name_seed); a.v(p.owner); a.v(p.capital);
+    ids(a, p.settlements); ids(a, p.neighbours);
+    arr(a, p.resources);
+    a.v(p.danger); a.v(p.plague_until); a.v(p.drought_until); a.v(p.plague_event); a.v(p.drought_event); a.v(p.biome);
+}
+template <class A> void io_faction(A& a, Faction& f) {
+    a.v(f.id); a.v(f.flags); a.v(f.created); a.v(f.kind); a.v(f.name_seed); a.v(f.culture);
+    a.v(f.lineage_seed); a.v(f.parent_seed);                                        // FCTN v2 (NameRef v0.3)
+    a.v(f.parent); a.v(f.leader); a.v(f.heir); a.v(f.government); a.v(f.succession_law);
+    a.v(f.treasury); a.v(f.legitimacy); a.v(f.cohesion); a.v(f.admin_capacity); a.v(f.admin_load);
+    ids(a, f.settlements); wars(a, f.wars); ids(a, f.claims);
+    a.v(f.capital); a.v(f.army); a.v(f.plot); a.v(f.war_weariness); a.v(f.last_succession); a.v(f.origin);
+    wars(a, f.treaties);
+}
+template <class A> void io_party(A& a, Party& p) {
+    a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.kind); a.v(p.owner); a.v(p.leader);
+    a.v(p.troops); a.v(p.x); a.v(p.z); a.v(p.goal); a.v(p.order); a.v(p.speed);
+    a.v(p.morale); a.v(p.supplies); a.v(p.home); a.v(p.cause);
+    arr(a, p.cargo); a.v(p.depart); a.v(p.arrive);
+}
+template <class A> void io_event(A& a, Event& e) {
+    a.v(e.id); a.v(e.tick); a.v(e.kind); a.v(e.subkind); a.v(e.place);
+    for (auto& x : e.actors) { a.v(x.id); a.v(x.role); }
+    a.v(e.causes[0]); a.v(e.causes[1]); a.v(e.magnitude); a.v(e.base_importance);
+    a.v(e.payload[0]); a.v(e.payload[1]); a.v(e.flags); a.v(e.origin);
+    a.v(e.deed_kind);                                                               // EVNT v2
+}
+template <class A> void io_facts(A& a, Person& p) {
+    vec_size(a, p.facts);
+    for (auto& f : p.facts) { a.v(f.event); a.v(f.subject); a.v(f.valence); a.v(f.salience); a.v(f.hops); a.v(f.learned); }
+}
+template <class A> void io_rels(A& a, Person& p) {
+    vec_size(a, p.rels);
+    for (auto& r : p.rels) { a.v(r.to); a.v(r.opinion); a.v(r.familiarity); a.v(r.bonds); }
+}
+template <class A> void io_situation(A& a, Situation& s) {
+    a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.kind);
+    arr(a, s.wanting); arr(a, s.subjects);
+    a.v(s.place); a.v(s.urgency); a.v(s.due); a.v(s.stakes); a.v(s.causes[0]); a.v(s.causes[1]);
+    a.v(s.state); a.v(s.event);
+    a.v(s.subkind); a.v(s.strikes); a.v(s.ladder);                                  // SITU v2
+}
+template <class A> void io_slot(A& a, PlayerSlot& s) {
+    a.v(s.slot); a.v(s.person); a.v(s.joined); a.v(s.focus_province); a.v(s.last_client_seq); a.v(s.flags);
+    a.v(s.compression);
+}
+
 template <class A> void pers(A& a, World& w) {
     vec_size(a, w.persons);
     for (auto& p : w.persons) io_person(a, p);
-    vec_size(a, w.hpersons);
-    for (auto& p : w.hpersons) io_person(a, p);
+    vec_size(a, w.hpersons);                        // canonical order: ascending id (horder)
+    if constexpr (A::reading) { for (auto& p : w.hpersons) io_person(a, p); w.rebuild_hp_index(); }
+    else for (u32 k : w.horder) io_person(a, w.hpersons[k]);
 }
-template <class A> void hous(A& a, World& w) {
-    vec_size(a, w.households);
-    for (auto& h : w.households) {
-        a.v(h.id); a.v(h.flags); a.v(h.created); a.v(h.settlement); a.v(h.household_slot);
-        a.v(h.culture); a.v(h.faith); a.v(h.head);
-        vec_size(a, h.members);
-        for (auto& m : h.members) { a.v(m.birth_tick); a.v(m.twin_index); a.v(m.sex); a.v(m.age_band); a.v(m.role); a.v(m.flags); a.v(m.promoted_id); }
-        a.v(h.dwelling); a.v(h.wealth); a.v(h.food); a.v(h.mood); a.v(h.role); a.v(h.good);
-    }
-}
-template <class A> void setl(A& a, World& w) {
-    vec_size(a, w.settlements);
-    for (auto& s : w.settlements) {
-        a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.name_seed); a.v(s.province); a.v(s.site);
-        a.v(s.founded); a.v(s.founding_reason); a.v(s.tier); a.v(s.culture); a.v(s.faith); a.v(s.owner);
-        arr(a, s.stock); arr(a, s.demand); arr(a, s.price); arr(a, s.price_smoothed);
-        a.v(s.safety); a.v(s.prosperity); a.v(s.food_security); a.v(s.unrest);
-        a.v(s.garrison); a.v(s.walls);
-        a.v(s.x); a.v(s.z);
-        arr(a, s.land); arr(a, s.yield);
-        a.v(s.next_household_slot); a.v(s.besieger); a.v(s.siege_progress);
-        a.v(s.fire_active); a.v(s.fire_intensity); a.v(s.fire_response); a.v(s.fire_flags);
-        a.v(s.fire_burned); a.v(s.fire_started); a.v(s.fire_event); a.v(s.ruined); a.v(s.caravans); a.v(s.fire_delay);
-        arr(a, s.workers);          // age-banded at the last rebuild: state, not derivable at load time
-    }
-}
-template <class A> void ids(A& a, std::vector<EntityId>& v) { vec_size(a, v); for (auto& x : v) a.v(x); }
-template <class A> void wars(A& a, std::vector<War>& v) { vec_size(a, v); for (auto& x : v) { a.v(x.other); a.v(x.kind); a.v(x.since); a.v(x.cause); } }
-template <class A> void prov(A& a, World& w) {
-    vec_size(a, w.provinces);
-    for (auto& p : w.provinces) {
-        a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.name_seed); a.v(p.owner); a.v(p.capital);
-        ids(a, p.settlements); ids(a, p.neighbours);
-        arr(a, p.resources);
-        a.v(p.danger); a.v(p.plague_until); a.v(p.drought_until); a.v(p.plague_event); a.v(p.drought_event); a.v(p.biome);
-    }
-}
-template <class A> void fctn(A& a, World& w) {
-    vec_size(a, w.factions);
-    for (auto& f : w.factions) {
-        a.v(f.id); a.v(f.flags); a.v(f.created); a.v(f.kind); a.v(f.name_seed); a.v(f.culture);
-        a.v(f.parent); a.v(f.leader); a.v(f.heir); a.v(f.government); a.v(f.succession_law);
-        a.v(f.treasury); a.v(f.legitimacy); a.v(f.cohesion); a.v(f.admin_capacity); a.v(f.admin_load);
-        ids(a, f.settlements); wars(a, f.wars); ids(a, f.claims);
-        a.v(f.capital); a.v(f.army); a.v(f.plot); a.v(f.war_weariness); a.v(f.last_succession); a.v(f.origin);
-        wars(a, f.treaties);
-    }
-}
-template <class A> void prty(A& a, World& w) {
-    vec_size(a, w.parties);
-    for (auto& p : w.parties) {
-        a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.kind); a.v(p.owner); a.v(p.leader);
-        a.v(p.troops); a.v(p.x); a.v(p.z); a.v(p.goal); a.v(p.order); a.v(p.speed);
-        a.v(p.morale); a.v(p.supplies); a.v(p.home); a.v(p.cause);
-        arr(a, p.cargo); a.v(p.depart); a.v(p.arrive);
-    }
-}
-template <class A> void evnt(A& a, World& w) {
-    vec_size(a, w.events);
-    for (auto& e : w.events) {
-        a.v(e.id); a.v(e.tick); a.v(e.kind); a.v(e.subkind); a.v(e.place);
-        for (auto& x : e.actors) { a.v(x.id); a.v(x.role); }
-        a.v(e.causes[0]); a.v(e.causes[1]); a.v(e.magnitude); a.v(e.base_importance);
-        a.v(e.payload[0]); a.v(e.payload[1]); a.v(e.flags); a.v(e.origin);
-    }
-}
+template <class A> void hous(A& a, World& w) { vec_size(a, w.households); for (auto& h : w.households) io_household(a, h); }
+template <class A> void setl(A& a, World& w) { vec_size(a, w.settlements); for (auto& s : w.settlements) io_settlement(a, s); }
+template <class A> void prov(A& a, World& w) { vec_size(a, w.provinces); for (auto& p : w.provinces) io_province(a, p); }
+template <class A> void fctn(A& a, World& w) { vec_size(a, w.factions); for (auto& f : w.factions) io_faction(a, f); }
+template <class A> void prty(A& a, World& w) { vec_size(a, w.parties); for (auto& p : w.parties) io_party(a, p); }
+template <class A> void evnt(A& a, World& w) { vec_size(a, w.events); for (auto& e : w.events) io_event(a, e); }
 // Side tables keyed by person, in ascending person ID (serial persons first, then hashed).
-template <class A> void info(A& a, World& w) {
-    w.each_person([&](Person& p) {
-        vec_size(a, p.facts);
-        for (auto& f : p.facts) { a.v(f.event); a.v(f.subject); a.v(f.valence); a.v(f.salience); a.v(f.hops); a.v(f.learned); }
-    });
-}
-template <class A> void reln(A& a, World& w) {
-    w.each_person([&](Person& p) {
-        vec_size(a, p.rels);
-        for (auto& r : p.rels) { a.v(r.to); a.v(r.opinion); a.v(r.familiarity); a.v(r.bonds); }
-    });
-}
-template <class A> void situ(A& a, World& w) {
-    vec_size(a, w.situations);
-    for (auto& s : w.situations) {
-        a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.kind);
-        arr(a, s.wanting); arr(a, s.subjects);
-        a.v(s.place); a.v(s.urgency); a.v(s.due); a.v(s.stakes); a.v(s.causes[0]); a.v(s.causes[1]);
-        a.v(s.state); a.v(s.event);
-    }
-}
+template <class A> void info(A& a, World& w) { w.each_person([&](Person& p) { io_facts(a, p); }); }
+template <class A> void reln(A& a, World& w) { w.each_person([&](Person& p) { io_rels(a, p); }); }
+template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (auto& s : w.situations) io_situation(a, s); }
+template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);
     vec_size(a, w.reactions);
@@ -161,16 +158,38 @@ template <class A> void knob(A& a, World& w) {
 }
 template <class A> void jrnl(A& a, World& w) {
     vec_size(a, w.journal);
-    for (auto& j : w.journal) { a.v(j.arrival); a.v(j.seq); a.v(j.kind); arr(a, j.payload); }
+    for (auto& j : w.journal) {
+        a.v(j.arrival); a.v(j.slot); a.v(j.seq); a.v(j.kind); arr(a, j.payload);   // JRNL v2: slot, ext
+        u32 n = (u32)j.ext.size(); a.count(n);
+        if (A::reading) j.ext.resize(n);
+        for (auto& x : j.ext) a.v(x);
+    }
 }
 
-struct ChunkDef { const char* tag; void (*out)(Out&, World&); void (*in)(In&, World&); bool contract; };
+// Chunk table: contract order (§15.1; PSLT after SITU, before SCHD) and per-chunk format versions.
+struct ChunkDef { const char* tag; u16 version; void (*out)(Out&, World&); void (*in)(In&, World&); bool contract; };
 const ChunkDef kChunks[] = {
-    {"KNOB", knob<Out>, knob<In>, true}, {"PERS", pers<Out>, pers<In>, true}, {"HOUS", hous<Out>, hous<In>, true},
-    {"SETL", setl<Out>, setl<In>, true}, {"PROV", prov<Out>, prov<In>, true}, {"FCTN", fctn<Out>, fctn<In>, true},
-    {"PRTY", prty<Out>, prty<In>, true}, {"EVNT", evnt<Out>, evnt<In>, true}, {"INFO", info<Out>, info<In>, true},
-    {"RELN", reln<Out>, reln<In>, true}, {"SITU", situ<Out>, situ<In>, true}, {"SCHD", schd<Out>, schd<In>, true},
-    {"JRNL", jrnl<Out>, jrnl<In>, false},
+    {"KNOB", 2, knob<Out>, knob<In>, true},   // v2: world-scope knobs only (§13.1)
+    {"PERS", 2, pers<Out>, pers<In>, true},   // v2: lineage_seed, parent_seed
+    {"HOUS", 1, hous<Out>, hous<In>, true},
+    {"SETL", 1, setl<Out>, setl<In>, true},
+    {"PROV", 1, prov<Out>, prov<In>, true},
+    {"FCTN", 2, fctn<Out>, fctn<In>, true},   // v2: lineage_seed, parent_seed
+    {"PRTY", 1, prty<Out>, prty<In>, true},
+    {"EVNT", 2, evnt<Out>, evnt<In>, true},   // v2: deed_kind
+    {"INFO", 1, info<Out>, info<In>, true},
+    {"RELN", 1, reln<Out>, reln<In>, true},
+    {"SITU", 2, situ<Out>, situ<In>, true},   // v2: subkind, strikes, ladder
+    {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
+    {"SCHD", 1, schd<Out>, schd<In>, true},
+    {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
+};
+
+// Field-recording archive for the delta encoder: every scalar written is one field.
+struct Rec : Out {
+    std::vector<u32> marks;
+    template <class T> void v(const T& x) { marks.push_back((u32)b.size()); Out::v(x); }
+    void count(u32& n) { v(n); }
 };
 
 u32 fourcc(const char* t) { return (u32)(u8)t[0] | (u32)(u8)t[1] << 8 | (u32)(u8)t[2] << 16 | (u32)(u8)t[3] << 24; }
@@ -220,13 +239,13 @@ std::vector<u8> Chronicle::save_bytes() const {
     o.v(SAVE_FORMAT); o.v((u16)CONTRACT_VERSION_MAJOR); o.v((u16)CONTRACT_VERSION_MINOR);
     // Header: seed, tick, theme, build, canonical knob table, journal cursor, state hash.
     o.v(w.R.seed); o.v(w.tick);
-    put_str(o, "fantasy"); put_str(o, "chronicle m1");
+    put_str(o, "fantasy"); put_str(o, "chronicle m1+v0.3");
     put_str(o, w.knob_text);
     o.v((u64)w.journal_cursor); o.v(state_hash(nullptr));
     for (auto& d : kChunks) {
         Out c;
         d.out(c, w);
-        o.v(fourcc(d.tag)); o.v((u16)1); o.v((u16)(d.contract ? CHUNK_CONTRACT : CHUNK_OPTIONAL));
+        o.v(fourcc(d.tag)); o.v(d.version); o.v((u16)(d.contract ? CHUNK_CONTRACT : CHUNK_OPTIONAL));
         o.v((u64)c.b.size()); o.v(crc32(c.b.data(), c.b.size()));
         o.b.insert(o.b.end(), c.b.begin(), c.b.end());
     }
@@ -271,11 +290,13 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
+    w.slots.clear();
     for (auto& d : kChunks) {
         u32 cc = 0; u16 ver = 0, flags = 0; u64 len = 0; u32 crc = 0;
         in.v(cc); in.v(ver); in.v(flags); in.v(len); in.v(crc);
         if (!in.ok || in.pos + len > in.n) { err = std::string("truncated chunk ") + d.tag; return false; }
         if (cc != fourcc(d.tag)) { err = std::string("expected chunk ") + d.tag; return false; }
+        if (ver != d.version) { err = std::string("unsupported version of chunk ") + d.tag; return false; }
         if (crc32(in.p + in.pos, (size_t)len) != crc) { err = std::string("crc mismatch in ") + d.tag; return false; }
         In c; c.p = in.p + in.pos; c.n = (size_t)len;
         d.in(c, w);
@@ -284,6 +305,177 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     }
     w.rebuild_derived();
     if (state_hash(nullptr) != hash) { err = "state hash after load differs from the saved hash"; return false; }
+    return true;
+}
+
+// ---- Delta encoders (MULTIPLAYER_READY §4, SIM_CONTRACT §19.1 item 16) ----
+// A delta turns a base world into a newer one. Every contract chunk is a table of rows keyed by
+// EntityId (person, household, ...; INFO/RELN rows are a person's facts/relations; PSLT by slot;
+// KNOB, SCHD and JRNL are one row, key 0). A changed row is sent either as a field patch (bit mask over
+// the row's scalars + the changed scalars) or, when its shape changed (a list grew) or it is new, whole.
+// Tables are append-only (no row is ever deleted), so there is no removal record. Rows are written
+// with the same row I/O as the save, so delta(base -> cur) applied to base is byte-identical to cur.
+namespace {
+struct RowTable {
+    const char* tag;
+    void (*keys)(World&, std::vector<u64>&);
+    bool (*has)(World&, u64);
+    void (*put)(Rec&, World&, u64);
+    bool (*get)(In&, World&, u64, bool exists);
+};
+template <class T> bool dense_has(const std::vector<T>& v, u64 key) { return key && id_index((EntityId)key) < v.size(); }
+template <class T> T& dense_row(std::vector<T>& v, u64 key, bool exists, bool& ok) {
+    if (!exists) { ok = id_index((EntityId)key) == v.size(); v.emplace_back(); return v.back(); }   // append-only
+    return v[id_index((EntityId)key)];
+}
+template <class T> void dense_keys(const std::vector<T>& v, std::vector<u64>& out) { for (auto& x : v) out.push_back((u64)x.id); }
+#define CHR_DENSE(TAG, VEC, IO)                                                                                  \
+    RowTable{TAG, [](World& w, std::vector<u64>& k) { dense_keys(w.VEC, k); },                                  \
+             [](World& w, u64 key) { return dense_has(w.VEC, key); },                                           \
+             [](Rec& r, World& w, u64 key) { IO(r, w.VEC[id_index((EntityId)key)]); },                          \
+             [](In& in, World& w, u64 key, bool ex) { bool ok = true; auto& row = dense_row(w.VEC, key, ex, ok); IO(in, row); return ok && row.id == (decltype(row.id))key; }}
+const RowTable kRowTables[] = {
+    RowTable{"KNOB", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { knob(r, w); }, [](In& in, World& w, u64, bool) { knob(in, w); return true; }},
+    RowTable{"PERS", [](World& w, std::vector<u64>& k) { w.each_person([&](Person& p) { k.push_back(p.id); }); },
+             [](World& w, u64 key) { return w.person_exists((EntityId)key); },
+             [](Rec& r, World& w, u64 key) { io_person(r, w.person((EntityId)key)); },
+             [](In& in, World& w, u64 key, bool ex) {
+                 if (ex) { io_person(in, w.person((EntityId)key)); return true; }
+                 Person p; io_person(in, p);
+                 if (p.id != (EntityId)key) return false;
+                 if (p.flags & PF_HASHED) { w.hpersons.push_back(std::move(p)); w.hp_index_insert((u32)w.hpersons.size() - 1); return true; }
+                 if (id_index(p.id) != w.persons.size()) return false;
+                 w.persons.push_back(std::move(p));
+                 return true;
+             }},
+    CHR_DENSE("HOUS", households, io_household),
+    CHR_DENSE("SETL", settlements, io_settlement),
+    CHR_DENSE("PROV", provinces, io_province),
+    CHR_DENSE("FCTN", factions, io_faction),
+    CHR_DENSE("PRTY", parties, io_party),
+    CHR_DENSE("EVNT", events, io_event),
+    RowTable{"INFO", [](World& w, std::vector<u64>& k) { w.each_person([&](Person& p) { k.push_back(p.id); }); },
+             [](World& w, u64 key) { return w.person_exists((EntityId)key); },
+             [](Rec& r, World& w, u64 key) { io_facts(r, w.person((EntityId)key)); },
+             [](In& in, World& w, u64 key, bool) { if (!w.person_exists((EntityId)key)) return false; io_facts(in, w.person((EntityId)key)); return true; }},
+    RowTable{"RELN", [](World& w, std::vector<u64>& k) { w.each_person([&](Person& p) { k.push_back(p.id); }); },
+             [](World& w, u64 key) { return w.person_exists((EntityId)key); },
+             [](Rec& r, World& w, u64 key) { io_rels(r, w.person((EntityId)key)); },
+             [](In& in, World& w, u64 key, bool) { if (!w.person_exists((EntityId)key)) return false; io_rels(in, w.person((EntityId)key)); return true; }},
+    CHR_DENSE("SITU", situations, io_situation),
+    RowTable{"PSLT", [](World& w, std::vector<u64>& k) { for (auto& s : w.slots) k.push_back(s.slot); },
+             [](World& w, u64 key) { return w.slot_row((u8)key) != nullptr; },
+             [](Rec& r, World& w, u64 key) { io_slot(r, *w.slot_row((u8)key)); },
+             [](In& in, World& w, u64 key, bool ex) {
+                 if (ex) { io_slot(in, *w.slot_row((u8)key)); return true; }
+                 PlayerSlot s; io_slot(in, s);
+                 auto it = std::lower_bound(w.slots.begin(), w.slots.end(), s.slot, [](const PlayerSlot& x, u8 v) { return x.slot < v; });
+                 w.slots.insert(it, s);
+                 return s.slot == (u8)key;
+             }},
+    RowTable{"SCHD", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { schd(r, w); }, [](In& in, World& w, u64, bool) { schd(in, w); return true; }},
+    RowTable{"JRNL", [](World&, std::vector<u64>& k) { k.push_back(0); }, [](World&, u64) { return true; },
+             [](Rec& r, World& w, u64) { jrnl(r, w); }, [](In& in, World& w, u64, bool) { jrnl(in, w); return true; }},
+};
+#undef CHR_DENSE
+enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
+constexpr u32 kDeltaMagic = 0x31544C44;   // "DLT1"
+void put_bytes(Out& o, const u8* p, size_t n) { o.v((u32)n); o.b.insert(o.b.end(), p, p + n); }
+bool get_bytes(In& in, std::vector<u8>& out) {
+    u32 n = 0; in.count(n); if (!in.ok) return false;
+    out.assign(in.p + in.pos, in.p + in.pos + n); in.pos += n; return true;
+}
+// Field i of a recorded row = bytes [marks[i], marks[i+1]).
+size_t field_end(const Rec& r, size_t i) { return i + 1 < r.marks.size() ? r.marks[i + 1] : r.b.size(); }
+} // namespace
+
+std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st) const {
+    World& base = const_cast<World&>(base_c.w_);
+    World& cur = const_cast<World&>(w_);
+    Out o;
+    o.v(kDeltaMagic); o.v(base.tick); o.v(cur.tick); o.v(base_c.state_hash(nullptr)); o.v(state_hash(nullptr));
+    DeltaStats s;
+    for (auto& t : kRowTables) {
+        std::vector<u64> keys; t.keys(cur, keys);
+        Out body; u32 nrows = 0;
+        for (u64 key : keys) {
+            Rec nr; t.put(nr, cur, key);
+            bool had = t.has(base, key);
+            if (had) {
+                Rec br; t.put(br, base, key);
+                if (br.b == nr.b) continue;
+                if (br.marks.size() == nr.marks.size()) {
+                    u32 F = (u32)nr.marks.size();
+                    std::vector<u8> mask((F + 7) / 8, 0);
+                    Out fields;
+                    for (u32 i = 0; i < F; ++i) {
+                        size_t b0 = br.marks[i], b1 = field_end(br, i), n0 = nr.marks[i], n1 = field_end(nr, i);
+                        if (b1 - b0 == n1 - n0 && std::memcmp(br.b.data() + b0, nr.b.data() + n0, n1 - n0) == 0) continue;
+                        mask[i / 8] |= (u8)(1u << (i % 8));
+                        fields.v((u8)(n1 - n0));                  // a scalar is at most 8 bytes
+                        fields.b.insert(fields.b.end(), nr.b.begin() + (long)n0, nr.b.begin() + (long)n1);
+                    }
+                    body.v(key); body.v(DM_PATCH); body.v(F);
+                    body.b.insert(body.b.end(), mask.begin(), mask.end());
+                    put_bytes(body, fields.b.data(), fields.b.size());
+                    ++nrows; ++s.patched;
+                    continue;
+                }
+            }
+            body.v(key); body.v(DM_FULL); put_bytes(body, nr.b.data(), nr.b.size());
+            ++nrows; ++(had ? s.reshaped : s.added);
+        }
+        o.v(fourcc(t.tag)); o.v(nrows); put_bytes(o, body.b.data(), body.b.size());
+    }
+    s.bytes = o.b.size();
+    if (st) *st = s;
+    return o.b;
+}
+
+bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
+    World& w = w_;
+    In in; in.p = d.data(); in.n = d.size();
+    u32 magic = 0; Tick bt = 0, ct = 0; u64 bh = 0, ch = 0;
+    in.v(magic); in.v(bt); in.v(ct); in.v(bh); in.v(ch);
+    if (!in.ok || magic != kDeltaMagic) { err = "not a delta"; return false; }
+    if (bt != w.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
+    for (auto& t : kRowTables) {
+        u32 cc = 0, nrows = 0; in.v(cc); in.v(nrows);
+        std::vector<u8> body;
+        if (!in.ok || cc != fourcc(t.tag) || !get_bytes(in, body)) { err = std::string("delta: bad table ") + t.tag; return false; }
+        In bi; bi.p = body.data(); bi.n = body.size();
+        for (u32 r = 0; r < nrows; ++r) {
+            u64 key = 0; u8 mode = 0; bi.v(key); bi.v(mode);
+            std::vector<u8> row;
+            bool ex = t.has(w, key);
+            if (mode == DM_FULL) {
+                if (!get_bytes(bi, row)) break;
+            } else {
+                u32 F = 0; bi.v(F);
+                if (!ex || !bi.ok || bi.pos + (F + 7) / 8 > bi.n) { err = std::string("delta: patch of a missing row in ") + t.tag; return false; }
+                std::vector<u8> mask(bi.p + bi.pos, bi.p + bi.pos + (F + 7) / 8); bi.pos += (F + 7) / 8;
+                std::vector<u8> fields; if (!get_bytes(bi, fields)) break;
+                Rec br; t.put(br, w, key);
+                if (br.marks.size() != F) { err = std::string("delta: row shape differs in ") + t.tag; return false; }
+                size_t fp = 0;
+                for (u32 i = 0; i < F; ++i) {
+                    if (mask[i / 8] & (1u << (i % 8))) {
+                        if (fp >= fields.size()) { err = "delta: short patch"; return false; }
+                        u8 n = fields[fp++];
+                        if (fp + n > fields.size()) { err = "delta: short patch"; return false; }
+                        row.insert(row.end(), fields.begin() + (long)fp, fields.begin() + (long)(fp + n)); fp += n;
+                    } else row.insert(row.end(), br.b.begin() + br.marks[i], br.b.begin() + (long)field_end(br, i));
+                }
+            }
+            In ri; ri.p = row.data(); ri.n = row.size();
+            if (!t.get(ri, w, key, ex) || !ri.ok || ri.pos != ri.n) { err = std::string("delta: malformed row in ") + t.tag; return false; }
+        }
+        if (!bi.ok || bi.pos != bi.n) { err = std::string("delta: malformed table ") + t.tag; return false; }
+    }
+    w.rebuild_derived();
+    if (state_hash(nullptr) != ch) { err = "state hash after delta differs from the target hash"; return false; }
     return true;
 }
 

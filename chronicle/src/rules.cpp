@@ -98,18 +98,18 @@ public:
         if (key[0] == '$') { V v; v.t = V::Num; v.n = derived(key); return v; }
         size_t d = key.rfind('.');
         if (!types_.count(key) && d != std::string::npos) {           // int_range end
-            const Value* r = k_.raw(key.substr(0, d));
+            const Value* r = k_.raw_by_key(key.substr(0, d));
             V v; v.t = V::Num;
             if (r && r->type == Value::Arr && r->a.size() == 2) v.n = num_of(&r->a[key.substr(d) == ".min" ? 0 : 1], 0);
             else if (r && r->type == Value::Num) v.n = num_of(r, 0);
             return v;
         }
-        const Value* r = k_.raw(key);
+        const Value* r = k_.raw_by_key(key);
         return r ? from_json(*r) : V();
     }
     // Numeric meaning of an enum/number knob (enum options map through the schema's values{}).
     fxl number(const std::string& key) {
-        const Value* r = k_.raw(key);
+        const Value* r = k_.raw_by_key(key);
         if (!r) return 0;
         if (r->type == Value::Num) return num_of(r, 0);
         if (r->type == Value::Bool) return r->b ? FX_ONE : 0;
@@ -117,14 +117,14 @@ public:
         return 0;
     }
     bool enabled(const std::string& id) const {
-        const Value* e = k_.raw("biomes.enabled");
+        const Value* e = k_.raw_by_key("biomes.enabled");
         if (!e || (e->type == Value::Str && e->s == "all")) return true;
         if (e->type != Value::Arr) return true;
         for (auto& x : e->a) if (x.s == id) return true;
         return false;
     }
     fxl weight(const std::string& id) const {
-        const Value* w = k_.raw("biomes.weights");
+        const Value* w = k_.raw_by_key("biomes.weights");
         if (w && w->type == Value::Obj) if (const Value* x = w->get(id)) return num_of(x, FX_ONE);
         return FX_ONE;
     }
@@ -133,7 +133,7 @@ public:
         if (it != cache_.end()) return it->second;
         fxl v = 0;
         if (key == "$world.edge_km") {
-            const Value* s = k_.raw("world.size");
+            const Value* s = k_.raw_by_key("world.size");
             v = s && s->type == Value::Str && s->s == "custom" ? number("world.size_km") : number("world.size");
         } else if (key == "$world.area_km2") {
             fxl e = derived("$world.edge_km");
@@ -280,7 +280,7 @@ bool evaluate_rules(Knobs& k, const std::string& schema_path, bool apply_adjust,
             fxl nd = ex > 0 ? fxl_div(fxl_mul(d, mx), ex) : d;
             nd = nd * 10000 / 65536 * 65536 / 10000;                     // whole 1e-4 steps, rounded down
             h.action = "auto clamp_settlement_density: settlement.density " + fxl_text(d) + " -> " + fxl_text(nd);
-            if (apply_adjust) { Value nv; nv.type = Value::Num; nv.s = fxl_text(nd); k.set_raw("settlement.density", nv); }
+            if (apply_adjust) { Value nv; nv.type = Value::Num; nv.s = fxl_text(nd); k.set_raw(KnobId::settlement_density, nv); }
             else h.action += " (not applied)";
         } else if (au && au->type == Value::Str) {
             h.action = "auto " + au->s + " (advisory at severity " + h.severity + ")";

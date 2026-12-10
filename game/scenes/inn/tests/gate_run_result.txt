@@ -1,0 +1,6 @@
+  [PASS] G3 the strongroom door blocks the way before the fire 
+  [FAIL] G3 MatterWatch: the burning door opened a person-sized route 75 s
+  [FAIL] G3 the opening is blamed on the caster 0
+  [PASS] G3 the physics world agrees: a ray now passes through the doorway (region collision rebuilt) 
+  [PASS] G3 the store holds the caster's Arson/Vandalism deed ["Arson w[]"]
+GATE RUN FAIL 3/5

@@ -1,6 +1,6 @@
 # Chronicle (M1 Track S: Chronicle core + watch)
 
-World-tier history sim per `docs/SIM_CONTRACT.md` v0.2. It is a float-free C++20 library (`src/`) with three
+World-tier history sim per `docs/SIM_CONTRACT.md` v0.3 (`src/contract.h`; conformance notes in §19.1). It is a float-free C++20 library (`src/`) with three
 hosts:
 - `cli/chronicle_cli`, the headless runner;
 - `gdx/`, its own GDExtension DLL (class `Chronicle`);
@@ -21,9 +21,10 @@ The library never sees theme nouns (`make lint`). Design notes, numbers and devi
 | `src/sys_politics.cpp` | factions (tax, war, peace, levy, annex, plot discovery), injectors, armies, reactions (succession) |
 | `src/apply.cpp` | serial appliers for the political/military ops; economy/people ops are applied in their own files |
 | `src/chronicle.cpp` | scheduler: phases P0–P9, two-phase passes (parallel intent → sorted commands → serial apply) |
-| `src/knob_ids.h` | GENERATED from `data/config/schema.json` by `tools/gen_knob_ids.py` (S14): `KnobId`, keys, types, rule ids; `Knobs` lookups use it, so a key missing from the schema does not compile |
+| `src/knob_ids.h` | GENERATED from `data/config/schema.json` (v2) by `tools/gen_knob_ids.py`: `KnobId`, keys, types, scopes (world/player/machine), a key-sorted index, rule ids. `Knobs` stores values in a table indexed by `KnobId`. Text keys become ids only at the config boundary (schema, presets, `--set`, save header, rule expressions), which is also where the schema's `requested_aliases` and `option_migrations` apply. Only world-scope knobs enter KNOB and the hash |
 | `src/rules.h rules.cpp` | C++ evaluator for the 24 validation rules (S14); Python twin `tools/rules_ref.py` |
-| `src/save.cpp` | ONE serialiser for save/load and the state hash (§15, §16); chunks KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU SCHD (+JRNL) |
+| `src/players.cpp` | PlayerSlot table, the P0 Inbox (journal sorted by arrival, slot, seq), PlayerCommand validation (slot owns actor, client_seq = last + 1), join/leave, focus provinces, compression requests, Deeds (§10.1, §20) |
+| `src/save.cpp` | ONE serialiser for save/load, the state hash and the delta encoders (§15, §16, §19.1); chunks KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU PSLT SCHD (+JRNL), each with its own version |
 | `theme/theme.*` | fantasy names, event sentences, realm/biome colours |
 | `tools/` | `gen_knob_ids.py`, `rules_ref.py`, `rng_stream.cpp` (raw RNG output for PractRand, S13) |
 | `gdx/` | `build.sh` (WSL, MinGW, private godot-cpp copy), `SConstruct`, `src/chronicle_gd.*` binding |
@@ -40,9 +41,13 @@ The library never sees theme nouns (`make lint`). Design notes, numbers and devi
                   [--save-at Y:file.sav]... [--load file.sav --schema ../data/config/schema.json]
                   [--verify-replay keyframe.sav snapshot.sav]
                   [--config record.json] [--rules] [--no-rules]
+                  [--players script.txt] [--players-reverse] [--delta-check base_year]
 `--config` takes a preset or a saved Custom record (`format: realm-config`, `preset` + `overrides`). Every create
 evaluates the validation rules: `error` rules refuse the config, `adjust` rules apply their fix (R05 trims
 `settlement.density`), `warn` rules are printed. `--rules` prints the hits and every `$derived` value, then exits.
+`--players` plays a script of player inputs (format: `tests/players/two_players.txt`). `--delta-check Y` encodes
+the delta from the year-Y snapshot to the end state, applies it to a fresh load of that snapshot, and requires
+the result to be byte-identical.
 
 ## Watch mode
     Godot_v4.8-beta5_win64_console.exe --path spikes/chronicle_view
@@ -69,9 +74,14 @@ These are read-only views plus journaled commands. Godot never writes World.
 - Map: `map_size`, `cell_vox`, `world_size_vox`, `render_map(mode)` (0 political, 1 terrain, 2 provinces),
   `biome_raster`, `province_raster`.
 - Commands: `nudge(target, trait, delta)`, journaled for the next tick.
+- Players (§20). Every call is journaled for the next tick and applied in P0:
+  - `player_join(slot, settlement_id, adopt_person)` and `player_leave(slot, client_seq)`;
+  - `submit(actor_id, slot, op, args, client_seq)`, where op is 0 travel, 1 buy, 2 sell, 3 pay or 4 rest;
+  - `set_focus_province(slot, province_id, client_seq)` and `request_compression(slot, factor, client_seq)`;
+  - reads: `players()`, `region_provinces()` (the union of every active slot's focus area) and `compression_factor()`.
 
 ## Tests
-`powershell -File chronicle	estsun_tests.ps1` runs `tests/run_m1.sh` in WSL, then the MinGW .exe and the MinGW DLL
+`powershell -File chronicle\tests\run_tests.ps1` runs `tests/run_m1.sh` in WSL, then the MinGW .exe and the MinGW DLL
 through Godot (it imports the project first, deletes the old hash file, times Godot out, and fails on any
 mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The exit code is non-zero if any gate fails:
 - lint, C++17 syntax and MinGW build; `knob_ids.h` up to date and C++ rules == Python rules (`tests/rules.sh`);
@@ -80,12 +90,27 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
   control); save with a truly PENDING journal entry (arrives y2, saved y1);
 - goldens (`tests/goldens.sh`, 6 presets × seed 1 × 50 y) and goldens-long (`tests/goldens_long.sh`, 6 presets ×
   seeds 1–3 × 100 y); re-bless with `--bless`, then log in `tests/goldens/CHANGELOG.md`;
-- divergence over 20 seeds (≥ 10) plus a +0 control (must be 0) and a border/lineup proxy (`tests/divergence.sh`);
+- divergence (§16.3 v0.3, `tests/divergence.sh`). The nudge is +10 Bold on the ruler of realm #1 at tick 0. It
+  must change the date-free major-history sequence (Succession, WarDeclared, Peace, SettlementCaptured, Annexed,
+  RealmFell, Revolt) on ≥ 10 of 20 seeds and the year-100 hash on 20 of 20. The +0 control must change the
+  sequence on 0 of 20. Last run: 19/20, 20/20 and 0/20;
+- two players (`tests/two_players.sh`, §20.7). Two slots join, set focus, travel, buy, pay and file a deed. The
+  script also sends a duplicate seq, a seq gap and a forged actor, and all three must be rejected. The hash must
+  match across reversed submission order of same-tick inputs, threads 1 vs 6, save/reload and `--verify-replay`.
+  Both delta round trips (the small world y3 → y10 and Old Empire y30 → y100) must be byte-identical;
 - fire outcome distribution (`tests/fire_stats.sh`, report only);
 - perf at 40 and 400 settlements with a regression guard (`tests/perf_m1.sh`); `tests/perf_2000.sh` profiles 2,000.
 
-Nightly, not in the suite: `tests/practrand.sh` (S13). PractRand 0.95 is not vendored: build `RNG_test` outside
-the repo and set `PRACTRAND=/path/to/RNG_test`. Other helpers: `tests/seeds_m1.sh`, `tests/presets_m1.sh`.
+Nightly, not in the suite: `tests/practrand.sh` (S13). PractRand is not vendored. The WSL build used is 0.94 at
+`~/practrand_build/RNG_test`, which is the default path (override it with `PRACTRAND=`). To build it, unzip
+PractRand into `~/practrand_build` and compile `tools/RNG_test.cpp` together with `src/*.cpp`, `src/RNGs/*.cpp` and
+`src/RNGs/other/*.cpp` (`g++ -O3 -pthread -Iinclude`).
+Results on 2026-12-10 (`TLMAX=64GB`, outputs in `tests/out/practrand/`):
+- keys, entities, streams and seeds pass to 64 GB with no failures (seeds has one "unusual" line);
+- cursor passes to 32 GB.
+Cursor fails past 32 GB because a single cursor has a u32 draw counter and repeats after 2^32 draws. That is a
+limit of the test harness, not of the generator, so the script caps cursor mode at 32 GB.
+Other helpers: `tests/seeds_m1.sh`, `tests/presets_m1.sh`.
 Outputs go to `tests/out/`.
 
 ## Scope and known gaps
@@ -93,5 +118,20 @@ Outputs go to `tests/out/`.
 - **The Map is immutable in M1.** It regenerates from seed and knobs at load, and there is no MAP_ chunk.
 - **Frontier Colonies** starts with no realms; colonies are chartered by free notables (`politics.colony_founding`)
   and take in free holds by fealty. Free folk replace their dead headmen.
-- **Perf misses the M1 S11 target** (400 settlements × 100 y < 4 s); see `docs/M1_TRACK_S.md` §2.
+- **Perf still misses the M1 S11 target** (400 settlements × 100 y in under 4 s). On 2026-12-10 the sim took
+  15.4–17.8 s on 1 thread and 14.3–16.9 s on 6 threads on a busy desktop; before the optimisation pass it took
+  36.1 s and 28.3 s. Every optimisation in that pass was checked bit-identical:
+  - a hashed-person index;
+  - live-person, army and caravan lists;
+  - cached route distances;
+  - squared-distance checks;
+  - a cached per-issuer entity hash.
+  The rest is dominated by the serial hourly notable slices (contract-fixed slicing, about 45 %) and by the
+  economy RNG; see `docs/M1_TRACK_S.md` §2.
+- **v0.3 items not done yet:**
+  - the genesis `resource_nudge` and `hardship` terms (§6.2). Chronicle has no per-settlement resource-token
+    layer yet (a province has 5 abstract resource scalars), and the G-44 hardship table is not in `data/`;
+  - lair passes: the P5 monthly and P6 weekly hooks exist but get no rows until the monster tables land;
+  - player ops sell, craft, eat, dig and build_piece are reserved, and their applier ignores them;
+  - SetKnob and Demote journal kinds are logged as rejected.
 - **Balance is first-pass.** Famines are frequent (~1 per settlement per 40 y), and fare workers overshoot their land.

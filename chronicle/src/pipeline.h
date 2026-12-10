@@ -23,8 +23,11 @@ struct Ctx {
     const Reaction* reaction = nullptr;
     u32 seq = 0;
 
-    RngCursor rng(Stream s) const { return RngCursor(w.R, issuer, s, (u64)tick); }
-    RngCursor rng(Stream s, EntityId entity) const { return RngCursor(w.R, entity, s, (u64)tick); }
+    u64 issuer_h = 0;                    // rng_entity(w.R, issuer), filled by the scheduler (0 = not cached)
+    RngCursor rng(Stream s) const { return issuer_h ? RngCursor(w.R, issuer, issuer_h, s, (u64)tick) : RngCursor(w.R, issuer, s, (u64)tick); }
+    RngCursor rng(Stream s, EntityId entity) const {
+        return (issuer_h && entity == issuer) ? RngCursor(w.R, entity, issuer_h, s, (u64)tick) : RngCursor(w.R, entity, s, (u64)tick);
+    }
     void emit(u16 op, EntityId target, i64 a0 = 0, i64 a1 = 0, i64 a2 = 0, i64 a3 = 0, EventId cause = 0, u16 flags = 0) {
         out.cmds.push_back(Command{issuer, seq++, op, flags, target, {a0, a1, a2, a3}, cause, order_key, 0, 0});
     }
@@ -52,6 +55,11 @@ void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 // Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
 // `ext` points at the command's payload (n_ext words) or is null.
 void apply_command(World& w, const Command& c, const i64* ext);
+void apply_journal_entry(World& w, const JournalEntry& e);
+// Lair passes (§19.1): hooks only; lair rows and their MON_* draws land with the monster tables.
+inline void intent_lair_month(Ctx&) {}
+inline void intent_lair_stir(Ctx&) {}   // P0 Inbox (players.cpp)
+bool apply_player(World& w, const Command& c, const i64* ext);   // player ops and deeds (players.cpp)
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
 bool apply_people(World& w, const Command& c, const i64* ext);     // ops of sys_people.cpp
 u32 settlement_tier_for_pop(u32 pop);

@@ -13,7 +13,7 @@ void touch(World& w, EntityId sid) { w.touched.push_back(sid); }
 void close_plot(World& w, EntityId sid) {
     Situation& s = w.situation(sid);
     s.state = SS_CLOSED;
-    w.each_person([&](Person& p) { if (p.plot == sid) p.plot = 0; });
+    w.each_living([&](Person& p) { if (p.plot == sid) p.plot = 0; });   // the dead hold no plot (kill_person)
     if (faction_alive(w, s.subjects[0]) && w.faction(s.subjects[0]).plot == sid) w.faction(s.subjects[0]).plot = 0;
 }
 EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 kind) {
@@ -37,7 +37,7 @@ EntityId commander(const World& w, EntityId fid) {
         if (r.traits[T_BOLD] > 0 && age >= 18 && age <= 65) return r.id;
     }
     EntityId best = 0; i32 bb = -1000;
-    w.each_person([&](const Person& p) {
+    w.each_living([&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == fid && p.office && p.id != f.leader && p.traits[T_BOLD] > bb) { best = p.id; bb = p.traits[T_BOLD]; }
     });
     return best ? best : f.leader;
@@ -55,6 +55,7 @@ fx importance_of_death(const World& w, const Person& p) {
 } // namespace
 
 void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
     if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
     switch (c.op) {
     case OP_NUDGE_TRAIT: {                            // journaled debug input (§16.3 divergence gate)
@@ -166,7 +167,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         // Lands of the conspirators: whole provinces for governors, the home town otherwise.
         std::vector<EntityId> members, lands;
         EntityId plot_id = s.id;
-        w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
         for (EntityId m : members) {
             const Person& p = w.person(m);
             if (p.office) { for (EntityId st : w.province(p.office).settlements) if (w.settlement(st).owner == old) lands.push_back(st); }
@@ -186,6 +187,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         nf.flags = FF_ALIVE; nf.created = w.tick; nf.kind = FK_REALM;
         nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
         nf.culture = w.person(lid).culture; nf.leader = lid;
+        nf.lineage_seed = w.person(lid).lineage_seed; nf.parent_seed = w.faction(old).name_seed;   // NameRef v0.3
         nf.government = w.faction(old).government; nf.succession_law = w.faction(old).succession_law;
         nf.legitimacy = F(45, 100); nf.cohesion = F(75, 100);
         nf.capital = capital; nf.origin = old;
@@ -213,7 +215,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         n.heir = 0;
         {
             EntityId kid = 0; Tick bt = 0;                          // the rebel's eldest child, else a new heir
-            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
             if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; k.residence = capital; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
             else w.faction(nf.id).heir = w.spawn_person(capital, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
         }
@@ -267,6 +269,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         f.army = a.id;
         f.treasury -= fxl_from_int(troops * 2);
         w.parties.push_back(a);
+        w.party_added(w.parties.back());
         w.emit(EK_ARMY_RAISED, a.home, {{c.issuer, AR_AGENT}, {a.id, AR_INSTRUMENT}}, c.cause, 0, fx_from_int((i32)(troops > 30000 ? 30000 : troops)), F(2, 10), troops);
         return;
     }
@@ -288,7 +291,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, 0, FX_ONE, F(6, 10));
         std::vector<EntityId> members;
         EntityId plot_id = s.id;
-        w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
         close_plot(w, plot_id);
         w.witness(ev);
         EntityId ruler = w.faction(f).leader;
@@ -329,7 +332,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         {
             // Primogeniture: the new ruler's eldest living child; otherwise a younger kinsman.
             EntityId kid = 0; Tick bt = 0;
-            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
             EntityId h0 = w.faction(fid).heir;
             if (kid && kid != h0) {
                 if (h0 && w.person_exists(h0) && w.person(h0).role == ROLE_HEIR) w.person(h0).role = ROLE_NOBLE;
@@ -364,6 +367,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         nf.flags = FF_ALIVE; nf.created = w.tick; nf.kind = FK_REALM;
         nf.name_seed = (u32)(rng(w.R, nf.id, Stream::WG_Factions, 0, 0) >> 32);   // genesis: entity = id, key = 0
         nf.culture = w.person(lid).culture; nf.leader = lid;
+        nf.lineage_seed = w.person(lid).lineage_seed;              // NameRef v0.3; a colony has no parent realm
         nf.government = 3;                                          // colony charter
         nf.succession_law = w.P.succ_primo ? SUCC_PRIMOGENITURE : SUCC_ELECTIVE;
         nf.legitimacy = F(5, 10); nf.cohesion = F(8, 10);
@@ -377,7 +381,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         for (EntityId st : lands) w.set_settlement_owner(st, nf.id, ev);
         {
             EntityId kid = 0; Tick bt = 0;                          // the founder's eldest child, else a kinsman
-            w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
             if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
             else w.faction(nf.id).heir = w.spawn_person(sid, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
         }
@@ -471,7 +475,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         for (EntityId pid : {c.issuer, c.target}) {
             Party& p = w.party(pid);
             if (p.troops < 40 && (p.flags & PTF_ALIVE)) {
-                p.flags &= ~PTF_ALIVE;
+                w.party_died(p);
                 if (w.faction(p.owner).army == p.id) w.faction(p.owner).army = 0;
                 w.emit(EK_ARMY_DISBANDED, 0, {{p.owner, AR_VICTIM}, {p.id, AR_INSTRUMENT}}, ev, 0, FX_ONE, F(2, 10));
             }
@@ -515,7 +519,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     case OP_DISBAND: {
         Party& a = w.party(c.issuer);
         if (!(a.flags & PTF_ALIVE)) return;
-        a.flags &= ~PTF_ALIVE;
+        w.party_died(a);
         if (faction_alive(w, a.owner) && w.faction(a.owner).army == a.id) w.faction(a.owner).army = 0;
         return;
     }

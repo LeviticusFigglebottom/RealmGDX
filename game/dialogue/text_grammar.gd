@@ -1,0 +1,769 @@
+class_name TextGrammar
+extends RefCounted
+## The `realm-grammar/1` realiser (DIALOGUE.md §3–4, data/dialogue/context.json): Tracery-like symbols with
+## `when` predicates, voice-weighted fragment choice (voice.json: trait poles, mood, opinion, role, place, knobs,
+## dialogue.variety), lexicon rendering of tokens, modifiers, bindings, optional clauses, and post-expansion
+## transforms (hedges, oaths, the liar's tell, slurring, address, quirk tics).
+##
+## Pure presentation: it reads a context Dictionary (built by dialogue_context.gd from read-only views) and a
+## LocalRng seed; it never touches sim state. Unknown paths in `when` evaluate false; a fragment whose text needs a
+## missing value is skipped in favour of another (never crashes, never prints "{fact.victim}").
+
+const R := preload("res://people/people_rng.gd")
+const D := preload("res://people/people_data.gd")
+
+const MODS := ["cap", "capall", "a", "s", "pos", "lower", "ed"]
+const FORMS := ["noun", "plural", "adj", "verb_past", "verb_ing", "title", "address"]
+const POLES := ["bold", "timid", "kind", "cruel", "honest", "deceitful", "greedy", "generous", "pious", "profane",
+	"ambitious", "content", "loyal", "fickle", "hot", "calm"]
+const ENUM_ORDER := {"off": 0, "low": 1, "full": 2, "terse": 0, "normal": 1, "chatty": 2,
+	"none": 0, "light": 1, "heavy": 2}
+const LEX_CATS := ["roles", "deeds", "events", "goods_tags_fallback", "site_roles", "building_roles", "substances",
+	"weapon_families", "bonds", "situations", "weather", "seasons", "times", "wealth_tiers", "trait_poles",
+	"quirk_args", "dark_bits", "governments"]
+const MAX_DEPTH := 14
+
+var symbols: Dictionary = {}      # name -> Array[Dictionary {t, w, tags, when, once}]
+var lexicon: Dictionary = {}
+var voice: Dictionary = {}
+var quirk_hooks: Dictionary = {}
+var _lex_index: Dictionary = {}   # token -> entry (Dictionary of forms or Array of nouns)
+var _re_bind := RegEx.new()
+var _re_opt := RegEx.new()
+var _re_sym := RegEx.new()
+var _re_var := RegEx.new()
+var missing_log: Array = []       # symbols that were asked for but do not exist (lint/test aid)
+
+static var _shared: Object = null
+
+
+## One grammar per process (the theme files are ~250 KB); `theme` selects data/themes/<theme>/dialogue.
+static func shared(theme: String = "fantasy") -> Object:
+	if _shared == null:
+		_shared = load("res://dialogue/text_grammar.gd").new(theme)
+	return _shared
+
+
+func _init(theme: String = "fantasy") -> void:
+	_re_bind.compile("\\[(\\w+):#([^#]+)#\\]")
+	_re_opt.compile("\\(\\?(.*?)\\?\\)")
+	_re_sym.compile("#([^#\\s]+)#")
+	_re_var.compile("\\{([^}|]+)(?:\\|([^}]+))?\\}")
+	voice = D.data("dialogue/voice.json")
+	quirk_hooks = D.data("dialogue/quirk_hooks.json")
+	var dir := D.root().path_join("themes/%s/dialogue" % theme)
+	for f in DirAccess.get_files_at(dir):
+		if not f.ends_with(".json"):
+			continue
+		var d: Variant = D.load_path(dir.path_join(f))
+		if not (d is Dictionary):
+			continue
+		if f == "lexicon.json":
+			lexicon = d
+			continue
+		var syms: Dictionary = (d as Dictionary).get("symbols", {})
+		for k: String in syms:
+			var arr: Array = []
+			for fr in syms[k]:
+				arr.append(_norm(fr))
+			symbols[k] = arr
+	for cat: String in LEX_CATS:
+		var m: Variant = lexicon.get(cat, {})
+		if m is Dictionary:
+			for tok: String in m:
+				_lex_index[tok] = m[tok]
+
+
+static func _norm(fr: Variant) -> Dictionary:
+	if fr is String:
+		return {"t": fr, "w": 1.0, "tags": [], "when": [], "once": false}
+	var d: Dictionary = fr
+	return {"t": str(d.get("t", "")), "w": float(d.get("w", 1.0)), "tags": d.get("tags", []), "when": d.get("when", []),
+		"once": bool(d.get("once", false))}
+
+
+func has_symbol(name: String) -> bool:
+	return symbols.has(name)
+
+
+# ---------------------------------------------------------------- public
+
+## Realises `symbol` for `ctx` with a deterministic seed: expansion + transforms + sentence casing.
+## opts: transforms (bool, default true), memory (DialogueMemory-like object for recent/town penalties).
+func realise(symbol: String, ctx: Dictionary, seed: int, opts: Dictionary = {}) -> String:
+	var rng := R.Local.new(seed)
+	var out: Variant = expand(symbol, ctx, rng, {}, 0, opts)
+	var line: String = out if out != null else ""
+	line = _tidy(line)
+	if bool(opts.get("transforms", true)) and line != "":
+		line = _transforms(line, ctx, rng, opts)
+	return _tidy(_sentence_case(line))
+
+
+## Expands a template string (may contain #sym# and {vars}) for `ctx`.
+func realise_text(text: String, ctx: Dictionary, seed: int, opts: Dictionary = {}) -> String:
+	var rng := R.Local.new(seed)
+	var out: Variant = _expand_text(text, ctx, rng, {}, 0, opts)
+	var line: String = out if out != null else ""
+	if bool(opts.get("transforms", false)) and line != "":
+		line = _transforms(line, ctx, rng, opts)
+	return _tidy(_sentence_case(_tidy(line)))
+
+
+## Expands one symbol: picks a fragment by weight among those whose `when` holds, expands it; a fragment that needs
+## a missing value is dropped and another picked. Returns null only if nothing at all can be produced.
+func expand(symbol: String, ctx: Dictionary, rng: Object, bind: Dictionary, depth: int, opts: Dictionary = {}) -> Variant:
+	if depth > MAX_DEPTH:
+		return ""
+	if not symbols.has(symbol):
+		if not (symbol in missing_log):
+			missing_log.append(symbol)
+		return null
+	var frags: Array = symbols[symbol]
+	var cands: Array = []
+	var weights: Array = []
+	for i in frags.size():
+		var f: Dictionary = frags[i]
+		if not _all_when(f.when, ctx):
+			continue
+		var w := fragment_weight(f, ctx, symbol, i, opts)
+		if w <= 0.0:
+			continue
+		cands.append(i)
+		weights.append(w)
+	var tries := 0
+	while not cands.is_empty() and tries < 6:
+		var k := _pick(weights, rng)
+		var fi: int = cands[k]
+		var out: Variant = _expand_text(frags[fi].t, ctx, rng, bind.duplicate(), depth + 1, opts)
+		if out != null:
+			var mem: Object = opts.get("memory")
+			if mem != null and mem.has_method("note_fragment"):
+				mem.note_fragment(symbol, fi)
+			opts["last_fragment"] = [symbol, fi]
+			return out
+		cands.remove_at(k)
+		weights.remove_at(k)
+		tries += 1
+	# Fallback (voice.json empty_symbol_fallback): first fragment without `when`, missing values softened.
+	for f: Dictionary in frags:
+		if (f.when as Array).is_empty():
+			var o2: Variant = _expand_text(f.t, ctx, rng, bind.duplicate(), depth + 1, opts.merged({"soft": true}))
+			return o2 if o2 != null else ""
+	return ""
+
+
+## Weight of a fragment for this speaker/place (voice.json): w × Π tag multipliers, variety-flattened, penalised
+## if recently heard. Exposed so tests can measure trait-driven differences directly.
+const _TIME_OPENERS := {"morning": ["dawn", "morning"], "good morning": ["dawn", "morning"],
+	"afternoon": ["noon", "afternoon"], "good afternoon": ["noon", "afternoon"],
+	"evening": ["dusk", "evening", "night"], "good evening": ["dusk", "evening", "night"]}
+
+
+## A fragment that opens with a time-of-day greeting ("Morning.") but has no `when` is only said at that time
+## (guards a few unconditioned data lines; returns false to drop it).
+func _time_ok(f: Dictionary, ctx: Dictionary) -> bool:
+	if f.get("when") != null and not (f.when is Array and (f.when as Array).is_empty()):
+		return true
+	var t := String(f.t).to_lower()
+	var now := String(_path(ctx, "place.time", ""))
+	if now == "":
+		return true
+	for k: String in _TIME_OPENERS:
+		if t.begins_with(k) and t.length() > k.length() and t[k.length()] in [".", "!", ",", " "]:
+			if k == "evening" and t.begins_with("evening star"):
+				continue
+			return now in _TIME_OPENERS[k]
+	return true
+
+
+func fragment_weight(f: Dictionary, ctx: Dictionary, symbol: String = "", index: int = -1, opts: Dictionary = {}) -> float:
+	if not _time_ok(f, ctx):
+		return 0.0
+	var w: float = f.w
+	for tg in f.tags:
+		w *= tag_mult(String(tg), ctx)
+		if w <= 0.0:
+			return 0.0
+	var v := float(_path(ctx, "knob.dialogue.variety", 1.0))
+	w = pow(w, 1.0 / (0.5 + v))
+	var mem: Object = opts.get("memory")
+	if mem != null and symbol != "" and mem.has_method("penalty"):
+		w *= float(mem.penalty(symbol, index, ctx))
+	var minw := float(voice.get("selection", {}).get("min_weight", 0.02))
+	return maxf(w, minw)
+
+
+## Product of every voice multiplier that applies to `tag` for this context.
+func tag_mult(tag: String, ctx: Dictionary) -> float:
+	var m := 1.0
+	var tm: Dictionary = voice.get("trait_multipliers", {})
+	var thr := int(voice.get("selection", {}).get("trait_threshold", 20))
+	for pole: String in tm:
+		var mm: Dictionary = tm[pole]
+		if not mm.has(tag):
+			continue
+		var s := int(pole_value(ctx, pole))
+		if s >= thr:
+			m *= 1.0 + (float(mm[tag]) - 1.0) * (s / 100.0)
+	for band: Dictionary in voice.get("mood_bands", []):
+		if eval_pred(String(band.when), ctx):
+			m *= float((band.mult as Dictionary).get(tag, 1.0))
+			break
+	var ob: Array = voice.get("opinion_bands", [])
+	for band: Dictionary in _ordered_opinion_bands(ob):
+		if eval_pred(String(band.when), ctx):
+			m *= float((band.mult as Dictionary).get(tag, 1.0))
+			break
+	var role := String(_path(ctx, "speaker.role", ""))
+	var rm: Dictionary = voice.get("role_multipliers", {}).get(role, {})
+	if rm.has(tag):
+		m *= float(rm[tag])
+	for pm: Dictionary in voice.get("place_multipliers", []):
+		if eval_pred(String(pm.when), ctx):
+			m *= float((pm.mult as Dictionary).get(tag, 1.0))
+	if tag == "whimsy":
+		m *= float(_path(ctx, "knob.content.whimsy", 1.0))
+	if tag == "gore_low" or tag == "gore_full":
+		var g := String(_path(ctx, "knob.content.gore", "low"))
+		m *= float(voice.get("knob_multipliers", {}).get("content.gore", {}).get(g, {}).get(tag, 1.0))
+	if tag == "chatty":
+		var vb := String(_path(ctx, "knob.dialogue.verbosity", "normal"))
+		m *= float(voice.get("knob_multipliers", {}).get("dialogue.verbosity", {}).get(vb, {}).get("chatty", 1.0))
+	return m
+
+
+func _ordered_opinion_bands(ob: Array) -> Array:
+	# hostile before wary, adoring before friendly (first match wins)
+	var order := {"hostile": 0, "adoring": 1, "wary": 2, "friendly": 3}
+	var a := ob.duplicate()
+	a.sort_custom(func(x, y): return int(order.get(x.get("id", ""), 9)) < int(order.get(y.get("id", ""), 9)))
+	return a
+
+
+func verbosity_keep(ctx: Dictionary) -> float:
+	var vb := String(_path(ctx, "knob.dialogue.verbosity", "normal"))
+	return float(voice.get("knob_multipliers", {}).get("dialogue.verbosity", {}).get(vb, {}).get("verbosity_keep", 0.5))
+
+
+# ---------------------------------------------------------------- expansion
+
+func _expand_text(text: String, ctx: Dictionary, rng: Object, bind: Dictionary, depth: int, opts: Dictionary) -> Variant:
+	var t := text.replace("##", "\u0001")
+	# 1. bindings [key:#sym#]
+	for m in _re_bind.search_all(t):
+		var v: Variant = expand(m.get_string(2), ctx, rng, bind, depth, opts)
+		if v == null:
+			return null
+		bind[m.get_string(1)] = v
+	t = _re_bind.sub(t, "", true)
+	# 2. optional clauses (?text?)
+	var keep := verbosity_keep(ctx)
+	var out := ""
+	var last := 0
+	for m in _re_opt.search_all(t):
+		out += t.substr(last, m.get_start() - last)
+		if rng.unit() < keep:
+			out += m.get_string(1)
+		last = m.get_end()
+	out += t.substr(last)
+	t = out
+	# 3. symbols #sym.mods#
+	out = ""
+	last = 0
+	for m in _re_sym.search_all(t):
+		out += t.substr(last, m.get_start() - last)
+		var r: Variant = _expand_ref(m.get_string(1), ctx, rng, bind, depth, opts)
+		if r == null:
+			return null
+		out += r
+		last = m.get_end()
+	out += t.substr(last)
+	t = out
+	# 4. variables {path|form.mods}
+	out = ""
+	last = 0
+	for m in _re_var.search_all(t):
+		out += t.substr(last, m.get_start() - last)
+		var r2: Variant = _render_var(m.get_string(1), m.get_string(2), ctx, rng)
+		if r2 == null:
+			if bool(opts.get("soft", false)):
+				r2 = _soft_value(m.get_string(1))
+			else:
+				return null
+		out += r2
+		last = m.get_end()
+	out += t.substr(last)
+	return out.replace("\u0001", "#")
+
+
+func _expand_ref(ref: String, ctx: Dictionary, rng: Object, bind: Dictionary, depth: int, opts: Dictionary) -> Variant:
+	var parts := ref.split(".")
+	var mods: Array = []
+	var name := ref
+	# longest prefix that is a symbol or a binding; the rest are modifiers
+	for i in range(parts.size(), 0, -1):
+		var cand := ".".join(parts.slice(0, i))
+		if symbols.has(cand) or bind.has(cand):
+			name = cand
+			mods = Array(parts.slice(i))
+			break
+	var v: Variant
+	if bind.has(name):
+		v = bind[name]
+	else:
+		v = expand(name, ctx, rng, bind, depth, opts)
+	if v == null:
+		return null
+	return _apply_mods(String(v), mods)
+
+
+func _render_var(path: String, form_mods: String, ctx: Dictionary, rng: Object) -> Variant:
+	path = path.strip_edges()
+	var form := ""
+	var mods: Array = []
+	if form_mods != "":
+		var fp := form_mods.split(".")
+		if fp[0] in FORMS:
+			form = fp[0]
+			mods = Array(fp.slice(1))
+		else:
+			mods = Array(fp)
+	var v: Variant = _path(ctx, path, null)
+	if v == null:
+		return null
+	var s := lex_render(v, form, rng)
+	if s == "" and not (v is String and String(v) == ""):
+		return null
+	return _apply_mods(s, mods)
+
+
+## Renders a value: theme tokens go through the lexicon (form, default noun); numbers print as integers.
+func lex_render(v: Variant, form: String, rng: Object) -> String:
+	if v is bool:
+		return "yes" if v else "no"
+	if v is int:
+		return str(v)
+	if v is float:
+		return str(int(round(v)))
+	if v is Array:
+		return ", ".join(v.map(func(x): return lex_render(x, form, rng)))
+	var s := String(v)
+	if _lex_index.has(s):
+		var e: Variant = _lex_index[s]
+		var lst: Variant = null
+		if e is Array:
+			lst = e
+			if form == "plural":
+				return _plural(String(_pick_list(e, rng)))
+		elif e is Dictionary:
+			var f := form if form != "" else "noun"
+			if (e as Dictionary).has(f):
+				lst = e[f]
+			elif f == "plural" and (e as Dictionary).has("noun"):
+				return _plural(String(_pick_list(e.noun, rng)))
+			elif (e as Dictionary).has("noun"):
+				lst = e.noun
+			elif (e as Dictionary).has("adj"):
+				lst = e.adj
+			else:
+				for k in e:
+					lst = e[k]
+					break
+		if lst is Array and not (lst as Array).is_empty():
+			return String(_pick_list(lst, rng))
+		if lst is String:
+			return lst
+	if s.begins_with("deed.") or s.begins_with("event.") or s.begins_with("role."):
+		return s.get_slice(".", 1).to_lower()
+	return s
+
+
+func _pick_list(a: Array, rng: Object) -> Variant:
+	return a[rng.below(a.size())] if a.size() > 0 else ""
+
+
+func _soft_value(path: String) -> String:
+	if path.ends_with("place") or path.ends_with("settlement"):
+		return "these parts"
+	if path.ends_with("item") or path.ends_with("good") or path.ends_with("thing"):
+		return "the goods"
+	if path.ends_with("address"):
+		return "friend"
+	return "someone"
+
+
+func _apply_mods(s: String, mods: Array) -> String:
+	for m in mods:
+		match String(m):
+			"cap":
+				s = _sentence_case(s)
+			"capall":
+				s = s.capitalize()
+			"lower":
+				s = s.to_lower()
+			"a":
+				s = _article(s) + " " + s
+			"s":
+				s = _plural(s)
+			"pos":
+				s = s + ("'" if s.ends_with("s") else "'s")
+			"ed":
+				s = s + ("d" if s.ends_with("e") else "ed")
+	return s
+
+
+func _article(s: String) -> String:
+	var low := s.to_lower()
+	var art: Dictionary = lexicon.get("articles", {})
+	for ex in art.get("a_exceptions", []):
+		if low.begins_with(String(ex)):
+			return "a"
+	for an in art.get("an_before", ["a", "e", "i", "o", "u"]):
+		if low.begins_with(String(an)):
+			return "an"
+	return "a"
+
+
+func _plural(s: String) -> String:
+	var irr: Dictionary = lexicon.get("plural_irregular", {})
+	if irr.has(s):
+		return irr[s]
+	for rule in lexicon.get("plural_rules", []):
+		var re := RegEx.new()
+		re.compile(String(rule[0]))
+		if re.search(s) != null:
+			if rule[1] != null:
+				var re2 := RegEx.new()
+				re2.compile(String(rule[1]))
+				if re2.search(s) == null:
+					continue
+			if String(rule[0]) == "y$":
+				return s.substr(0, s.length() - 1) + String(rule[2])
+			if String(rule[0]) == "f$":
+				return s.substr(0, s.length() - 1) + String(rule[2])
+			if String(rule[0]) == "fe$":
+				return s.substr(0, s.length() - 2) + String(rule[2])
+			return s + String(rule[2])
+	return s + "s"
+
+
+static func _pick(weights: Array, rng: Object) -> int:
+	var tot := 0.0
+	for w in weights:
+		tot += float(w)
+	var r: float = rng.unit() * tot
+	var acc := 0.0
+	for i in weights.size():
+		acc += float(weights[i])
+		if r < acc:
+			return i
+	return weights.size() - 1
+
+
+# ---------------------------------------------------------------- predicates and paths
+
+func _all_when(preds: Array, ctx: Dictionary) -> bool:
+	for p in preds:
+		if not eval_pred(String(p), ctx):
+			return false
+	return true
+
+
+## The predicate language of context.json: "<lhs> <op> <rhs>", "<flag>", "!<flag>", "has:<set>:<value>", plus
+## "a and b" / "a or b" (used by bark and attitude data). Unknown paths are false.
+func eval_pred(p: String, ctx: Dictionary) -> bool:
+	p = p.strip_edges()
+	if p == "" or p == "true":
+		return true
+	if p == "false":
+		return false
+	if " or " in p:
+		for part in p.split(" or "):
+			if eval_pred(part, ctx):
+				return true
+		return false
+	if " and " in p:
+		for part in p.split(" and "):
+			if not eval_pred(part, ctx):
+				return false
+		return true
+	if p.begins_with("!"):
+		return not _truthy(_path(ctx, p.substr(1), null))
+	if p.begins_with("has:"):
+		var rest := p.substr(4)
+		var c := rest.find(":")
+		if c < 0:
+			return false
+		var set_v: Variant = _path(ctx, rest.substr(0, c), null)
+		var want := rest.substr(c + 1)
+		if set_v is Array:
+			for x in set_v:
+				if String(x) == want:
+					return true
+		elif set_v is Dictionary:
+			return (set_v as Dictionary).has(want)
+		return false
+	for op in [" in ", ">=", "<=", "==", "!=", ">", "<"]:
+		var i := p.find(op)
+		if i > 0:
+			var lhs := p.substr(0, i).strip_edges()
+			var rhs := p.substr(i + op.length()).strip_edges()
+			var lv: Variant = _lhs(ctx, lhs)
+			if lv == null:
+				return false
+			return _compare(lv, op.strip_edges(), rhs)
+	return _truthy(_lhs(ctx, p))
+
+
+func _lhs(ctx: Dictionary, lhs: String) -> Variant:
+	if lhs in POLES:
+		return pole_value(ctx, lhs)
+	if lhs == "opinion":
+		return _path(ctx, "rel.opinion", 0)
+	if lhs == "mood":
+		return _path(ctx, "speaker.mood", 0)
+	if lhs == "familiarity":
+		return _path(ctx, "rel.familiarity", 0)
+	return _path(ctx, lhs, null)
+
+
+func _compare(lv: Variant, op: String, rhs: String) -> bool:
+	if op == "in":
+		var items: Array = []
+		for x in rhs.trim_prefix("[").trim_suffix("]").split(","):
+			items.append(x.strip_edges())
+		if lv is Array:
+			for a in lv:
+				if String(a) in items:
+					return true
+			return false
+		return String(lv) in items
+	var ln: Variant = _num(lv)
+	var rn: Variant = _num(rhs)
+	if ln == null or rn == null:
+		if ENUM_ORDER.has(String(lv)) and ENUM_ORDER.has(rhs):
+			ln = ENUM_ORDER[String(lv)]
+			rn = ENUM_ORDER[rhs]
+		else:
+			match op:
+				"==":
+					return String(lv) == rhs
+				"!=":
+					return String(lv) != rhs
+			return false
+	match op:
+		">=":
+			return float(ln) >= float(rn)
+		"<=":
+			return float(ln) <= float(rn)
+		">":
+			return float(ln) > float(rn)
+		"<":
+			return float(ln) < float(rn)
+		"==":
+			return is_equal_approx(float(ln), float(rn))
+		"!=":
+			return not is_equal_approx(float(ln), float(rn))
+	return false
+
+
+static func _num(v: Variant) -> Variant:
+	if v is int or v is float:
+		return float(v)
+	if v is bool:
+		return 1.0 if v else 0.0
+	var s := String(v)
+	if s.is_valid_float() or s.is_valid_int():
+		return s.to_float()
+	return null
+
+
+static func _truthy(v: Variant) -> bool:
+	if v == null:
+		return false
+	if v is bool:
+		return v
+	if v is int or v is float:
+		return float(v) != 0.0
+	if v is Array:
+		return not (v as Array).is_empty()
+	if v is Dictionary:
+		return not (v as Dictionary).is_empty()
+	return String(v) != ""
+
+
+## Trait pole strength (positive pole = t, negative = −t) of the speaker.
+func pole_value(ctx: Dictionary, pole: String) -> int:
+	var tr: Variant = _path(ctx, "speaker.traits", null)
+	if tr == null:
+		return 0
+	var idx := POLES.find(pole)
+	if idx < 0:
+		return 0
+	var t := int(tr[idx / 2])
+	return t if idx % 2 == 0 else -t
+
+
+## Dotted path lookup; knob paths (content.*, dialogue.*) are read from ctx.knob.
+static func _path(ctx: Dictionary, path: String, fallback: Variant) -> Variant:
+	if path.begins_with("content.") or path.begins_with("dialogue."):
+		var kn: Dictionary = ctx.get("knob", {})
+		return kn.get(path, fallback)
+	if path.begins_with("knob."):
+		var kn2: Dictionary = ctx.get("knob", {})
+		return kn2.get(path.substr(5), fallback)
+	var cur: Variant = ctx
+	var parts := path.split(".")
+	var i := 0
+	while i < parts.size():
+		if not (cur is Dictionary):
+			return fallback
+		var d: Dictionary = cur
+		# keys may themselves contain dots ("household.size", "morph.soot", "fire.active")
+		var found := false
+		for j in range(parts.size(), i, -1):
+			var key := ".".join(parts.slice(i, j))
+			if d.has(key):
+				cur = d[key]
+				i = j
+				found = true
+				break
+		if not found:
+			return fallback
+	return fallback if cur == null else cur
+
+
+func get_path(ctx: Dictionary, path: String, fallback: Variant = null) -> Variant:
+	return _path(ctx, path, fallback)
+
+
+# ---------------------------------------------------------------- transforms
+
+func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -> String:
+	var list: Array = voice.get("transforms", {}).get("list", [])
+	var tics := float(_path(ctx, "knob.dialogue.quirk_tics", 1.0))
+	for tr: Dictionary in list:
+		var id := String(tr.id)
+		if id == "quirk_tic" and not bool(opts.get("quirk_tics", true)):
+			continue
+		if id == "address_tag" and not bool(opts.get("address", true)):
+			continue
+		if not eval_pred(String(tr.when), ctx):
+			continue
+		if tr.has("unless") and eval_pred(String(tr.unless), ctx):
+			continue
+		var ch := float(tr.get("chance", 1.0))
+		if tr.has("scale_by"):
+			ch *= clampf(pole_value(ctx, String(tr.scale_by)) / 100.0, 0.0, 1.0)
+		if tr.has("scale_knob"):
+			ch *= tics
+		if rng.unit() >= ch:
+			continue
+		var sym := String(tr.get("symbol", ""))
+		match String(tr.op):
+			"prefix":
+				var p: Variant = expand(sym, ctx, rng, {}, 1, {})
+				if p != null and String(p) != "":
+					line = _join_prefix(String(p), line)
+			"suffix":
+				var sfx: Variant = expand(sym, ctx, rng, {}, 1, {})
+				if sfx != null and String(sfx) != "":
+					line = _end_punct(line) + " " + _sentence_case(String(sfx))
+			"interject":
+				var it: Variant = expand(sym, ctx, rng, {}, 1, {})
+				if it != null and String(it) != "":
+					line = _join_prefix(String(it), line)
+			"stutter_first_word":
+				var w := line.get_slice(" ", 0)
+				if w.length() > 1 and w[0].to_upper() != w[0].to_lower():
+					line = w[0] + "-" + line
+			"end_ellipsis":
+				line = line.rstrip(".!?") + "..."
+			"end_exclaim":
+				if line.ends_with("."):
+					line = line.substr(0, line.length() - 1) + "!"
+			"slur":
+				line = line.replace("s ", "sh ").replace("ss", "sh")
+				var hic: Variant = expand(sym, ctx, rng, {}, 1, {})
+				if hic != null:
+					var sp := line.find(" ", line.length() / 2)
+					if sp > 0:
+						line = line.substr(0, sp) + " " + String(hic) + line.substr(sp)
+			"address":
+				var addr := String(_path(ctx, "listener.address", ""))
+				if addr != "" and not (addr.to_lower() in line.to_lower()):
+					if rng.unit() < 0.5:
+						line = _sentence_case(addr) + ", " + _lower_first(line)
+					else:
+						var core := line.rstrip(".!?")
+						var tail := line.substr(core.length())
+						line = core + ", " + addr + (tail if tail != "" else ".")
+			"quirk_interject":
+				var q: Variant = expand("quirk.tic", ctx, rng, {}, 1, {})
+				if q != null and String(q) != "":
+					line = _end_punct(line) + " " + String(q)
+	return line
+
+
+func _join_prefix(p: String, line: String) -> String:
+	p = p.strip_edges()
+	if p.ends_with(".") or p.ends_with("!") or p.ends_with("?") or p.ends_with("...") or p.ends_with("-") or p.ends_with(":") or p.ends_with("*"):
+		return p + " " + line
+	if p.ends_with(","):
+		return p + " " + _lower_first(line)
+	return p + ", " + _lower_first(line)
+
+
+static func _lower_first(s: String) -> String:
+	if s.length() == 0:
+		return s
+	# keep "I", "I'm", names (a crude test: second char lowercase and the word is in the lexicon of pronouns)
+	if s.begins_with("I ") or s.begins_with("I'"):
+		return s
+	return s[0].to_lower() + s.substr(1)
+
+
+static func _end_punct(s: String) -> String:
+	s = s.strip_edges()
+	if s.ends_with(".") or s.ends_with("!") or s.ends_with("?") or s.ends_with("*") or s.ends_with("...") or s.ends_with("\""):
+		return s
+	return s + "."
+
+
+static func _sentence_case(s: String) -> String:
+	var i := 0
+	while i < s.length() and (s[i] == " " or s[i] == "*" or s[i] == "\"" or s[i] == "(" or s[i] == "."):
+		i += 1
+	if i < s.length():
+		return s.substr(0, i) + s[i].to_upper() + s.substr(i + 1)
+	return s
+
+
+static var _re_sp_punct: RegEx = null
+static var _re_dot: RegEx = null
+
+
+static func _tidy(s: String) -> String:
+	if _re_sp_punct == null:
+		_re_sp_punct = RegEx.create_from_string("[ ]+([,!?:;])")
+		_re_dot = RegEx.create_from_string("[ ]+[.](?![.])")
+	s = s.strip_edges()
+	while "  " in s:
+		s = s.replace("  ", " ")
+	s = _re_sp_punct.sub(s, "$1", true)
+	s = _re_dot.sub(s, ".", true)
+	s = s.replace(",,", ",").replace(",.", ".").replace(":,", ":")
+	while "... ..." in s:
+		s = s.replace("... ...", "...")
+	while "......" in s:
+		s = s.replace("......", "...")
+	for pair in [["!.", "!"], ["?.", "?"]]:
+		var i := s.find(String(pair[0]))
+		while i >= 0:
+			if i + 2 < s.length() and s[i + 2] == ".":
+				i = s.find(String(pair[0]), i + 3)
+				continue
+			s = s.substr(0, i) + String(pair[1]) + s.substr(i + 2)
+			i = s.find(String(pair[0]), i + 1)
+	return s

@@ -184,6 +184,12 @@ func _init(kit := &"overworld") -> void:
 		_add(&"pot", ["#a05c3a", "#83482c"])                             # chimney pots
 		_add(&"dpaint", ["#3e5e5a", "#2e4a46", "#4a6c66"])               # painted door: verdigris green
 		_add(&"rpaint", ["#6e2a22", "#58201a", "#7e342a"])               # painted door: ox-blood
+		# Furnishing (v2 interiors, cottage_interior.gd): the few colours the town kit lacks. The kit is
+		# full after these (254 ids); everything else a furnishing kit names is an alias onto existing
+		# ids (CottageInterior.host_palette), so no further entries are spent.
+		_add(&"rug", ["#7a2a1e", "#2e3a5a", "#a8803a"])                 # madder, woad, weld wool
+		_add(&"linen", ["#e2d6ba", "#c8b996"])
+		_add(&"ember", ["#ff7424", "#c2400e"], 0.0, true)               # a banked hearth fire
 	if kit == &"dungeon" or kit == &"matter":
 		_add(&"dcobble", ["#3a3936", "#46443f", "#53504a", "#615d56", "#706b62"])
 		_add(&"dmortar", ["#1e1c19", "#25221e"])

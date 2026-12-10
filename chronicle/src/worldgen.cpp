@@ -67,12 +67,12 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     // RNG: seed, per-domain salts (rng.salt.<domain>) and the stream intensity table of
     // SIM_CONTRACT §13.3 (chance() and bell() apply these automatically).
     RngCtx& R = w.R;
-    R.seed = seed;
-    static const char* domains[14] = {"sys", "wg", "gen", "dem", "eco", "ppl", "pol", "inj", "fire", "mon", "qst", "cnt", "trv", "mag"};
-    for (int d = 0; d < 14; ++d) {
-        std::string key = std::string("rng.salt.") + domains[d];
-        if (k.has(key)) R.salt[d] = (u32)fx_floor(k.fixed(key, 0));
-    }
+    R.set_seed(seed);
+    static const KnobId salts[16] = {KnobId::rng_salt_sys, KnobId::rng_salt_wg, KnobId::rng_salt_gen, KnobId::rng_salt_dem,
+                                     KnobId::rng_salt_eco, KnobId::rng_salt_ppl, KnobId::rng_salt_pol, KnobId::rng_salt_inj,
+                                     KnobId::rng_salt_fire, KnobId::rng_salt_mon, KnobId::rng_salt_qst, KnobId::rng_salt_cnt,
+                                     KnobId::rng_salt_trv, KnobId::rng_salt_mag, KnobId::rng_salt_crf, KnobId::rng_salt_plr};
+    for (int d = 0; d < 16; ++d) R.salt[d] = (u32)fx_floor(k.fixed(salts[d], 0));   // domain index = stream high byte
     auto chance = [&](Stream s, fx v) { R.chance_scale[stream_slot(s)] = v; };
     auto spread = [&](Stream s, fx v) { R.spread_scale[stream_slot(s)] = v; };
     spread(Stream::GEN_Traits, P.trait_spread);
@@ -100,6 +100,49 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     spread(Stream::FIRE_Spread, P.fire_spread_rate);
     chance(Stream::FIRE_Rebuild, P.rebuild_rate);
     chance(Stream::FIRE_Casualty, P.fire_lethality);
+    // v0.3 (§19.1 item 3): every constant declared since v0.2 is bound to the first knob of its §13.3
+    // row, for both chance() and bell(). None of them is drawn by Chronicle yet (no hash effect); a
+    // first knob that is not a scale (int / int_range / bool, or an enum without values{}) leaves 1.0.
+    static const struct { Stream s; KnobId k; } kBind[] = {
+        {Stream::WG_Faiths, KnobId::culture_lore_variety}, {Stream::WG_Myth, KnobId::culture_lore_variety},
+        {Stream::WG_Calendar, KnobId::culture_lore_variety}, {Stream::WG_Ley, KnobId::magic_ley_density},
+        {Stream::GEN_Background, KnobId::player_background_mode}, {Stream::GEN_AnimalTraits, KnobId::people_trait_spread},
+        {Stream::PPL_Witness, KnobId::player_crime_witnesses}, {Stream::POL_Verdict, KnobId::politics_law_harshness},
+        {Stream::INJ_DarkEvent, KnobId::content_dark_events},
+        {Stream::MON_LairGrowth, KnobId::monsters_pressure}, {Stream::MON_Raid, KnobId::monsters_raid_rate},
+        {Stream::MON_Migrate, KnobId::monsters_raid_rate}, {Stream::MON_Spawn, KnobId::monsters_pressure},
+        {Stream::MON_Bestiary, KnobId::monsters_pressure}, {Stream::MON_Hunt, KnobId::monsters_raid_rate},
+        {Stream::MON_Response, KnobId::monsters_sim_coupling},
+        {Stream::QST_Detect, KnobId::quests_density}, {Stream::QST_Beat, KnobId::quests_density},
+        {Stream::QST_Twist, KnobId::quests_twist_rate}, {Stream::QST_Director, KnobId::quests_director_strength},
+        {Stream::QST_Reward, KnobId::quests_reward_scale}, {Stream::QST_Moot, KnobId::quests_clock_speed},
+        {Stream::QST_Complication, KnobId::quests_complication_rate}, {Stream::QST_Callback, KnobId::quests_callback_rate},
+        {Stream::CNT_SettlementPlan, KnobId::content_variety}, {Stream::CNT_BuildingPlan, KnobId::content_variety},
+        {Stream::CNT_Interior, KnobId::content_clutter}, {Stream::CNT_NpcLook, KnobId::content_variety},
+        {Stream::CNT_Loot, KnobId::dungeon_loot_richness}, {Stream::CNT_Ageing, KnobId::content_ruin_frequency},
+        {Stream::CNT_BiomePOI, KnobId::world_poi_density}, {Stream::CNT_BiomeQuirk, KnobId::biomes_quirk_intensity},
+        {Stream::CNT_Flora, KnobId::content_flora_density}, {Stream::CNT_Text, KnobId::history_chronicler_bias},
+        {Stream::CNT_Loadout, KnobId::combat_arms_level}, {Stream::CNT_MonsterLook, KnobId::content_variety},
+        {Stream::CNT_SettlementIdentity, KnobId::settlement_identity_strength}, {Stream::CNT_ItemLook, KnobId::content_variety},
+        {Stream::TRV_Encounter, KnobId::travel_encounter_rate}, {Stream::TRV_Weather, KnobId::weather_variability},
+        {Stream::TRV_News, KnobId::people_rumor_speed},
+        {Stream::MAG_NpcCaster, KnobId::magic_npc_casters}, {Stream::MAG_Backlash, KnobId::magic_backlash},
+        {Stream::MAG_Surge, KnobId::magic_wild_surges}, {Stream::MAG_Aptitude, KnobId::magic_prevalence},
+        {Stream::MAG_Lore, KnobId::magic_lore_density}, {Stream::MAG_Guild, KnobId::magic_guild_politics},
+        {Stream::MAG_WitchHunt, KnobId::magic_witch_hunts},
+        {Stream::CRF_Variance, KnobId::crafting_variance}, {Stream::CRF_Profile, KnobId::crafting_regional_spread},
+        {Stream::CRF_Repertoire, KnobId::crafting_lore_density}, {Stream::CRF_Feast, KnobId::crafting_feast_impact},
+        {Stream::PLR_Gather, KnobId::player_gather_yield}, {Stream::PLR_Farm, KnobId::player_farm_variance},
+        {Stream::PLR_Disease, KnobId::people_disease_virulence}, {Stream::PLR_Gamble, KnobId::player_gamble_luck},
+        // GEN_EraName (history.era_min_years: int), CNT_DungeonPlan (dungeon.depth: int_range) and
+        // TRV_Defeat (combat.permadeath: bool) have no scale as their first knob: they stay 1.0.
+    };
+    for (auto& b : kBind) {
+        KnobType t = kKnobType[(u16)b.k];
+        if (t != KnobType::Float && t != KnobType::Enum) continue;
+        fx v = k.fixed(b.k, FX_ONE);
+        chance(b.s, v); spread(b.s, v);
+    }
     w.knob_text = k.canonical_text();
 }
 
@@ -145,13 +188,14 @@ void spawn_caravan(World& w, EntityId sid) {
     p.depart = w.tick; p.arrive = w.tick + (Tick)(1 + s.caravans * 3) * TICKS_PER_DAY;   // staggered first trip
     s.caravans++;
     w.parties.push_back(p);
+    w.party_added(w.parties.back());
     EntityId pid = w.parties.back().id;
     // The master: a merchant notable of the town, else a commoner raised to it (§11.2 party leader).
     EntityId lead = 0;
-    w.each_person([&](const Person& q) {
+    w.each_living([&](const Person& q) {
         if (lead || !(q.flags & PF_ALIVE) || q.residence != sid || q.role != ROLE_MERCHANT) return;
         bool busy = false;
-        for (auto& o : w.parties) if (o.kind == PK_CARAVAN && (o.flags & PTF_ALIVE) && o.leader == q.id) busy = true;
+        for (EntityId o : w.live_caravans) if (w.party(o).leader == q.id) busy = true;
         if (!busy) lead = q.id;
     });
     if (!lead) lead = w.promote_from(sid, ROLE_MERCHANT, w.settlement(sid).owner, 0);
@@ -305,6 +349,12 @@ void generate_world(World& w) {
         w.routes[ba].push_back(bb); w.routes[bb].push_back(ba);
     }
     for (auto& r : w.routes) { std::sort(r.begin(), r.end()); r.erase(std::unique(r.begin(), r.end()), r.end()); }
+    w.route_dist.assign(N, {});                    // straight-line length of each route (voxels, isqrt floor)
+    for (u32 i = 0; i < N; ++i)
+        for (u32 j : w.routes[i]) {
+            i64 dx = (i64)w.settlements[j].x - w.settlements[i].x, dz = (i64)w.settlements[j].z - w.settlements[i].z;
+            w.route_dist[i].push_back((i64)isqrt_u64((u64)(dx * dx + dz * dz)));
+        }
     // Crossroads: a site with many roads and no strong resource is a market town.
     for (u32 i = 0; i < N; ++i) if (w.routes[i].size() >= 6 && w.settlements[i].founding_reason == FR_FIELDS) w.settlements[i].founding_reason = FR_CROSSROADS;
 
@@ -423,6 +473,7 @@ void generate_world(World& w) {
         Faction f; f.id = make_id(T_FACTION, (u64)r + 1); f.flags = FF_ALIVE; f.kind = FK_REALM;
         RngCursor rr(w.R, f.id, Stream::WG_Factions, 0);
         f.name_seed = rr.next_u32();
+        f.lineage_seed = f.name_seed;                                // NameRef v0.3: founding dynasty (no draw)
         f.succession_law = (P.succ_primo && (!P.succ_elective || rr.unit() < FXR(7, 10))) ? SUCC_PRIMOGENITURE : SUCC_ELECTIVE;
         f.legitimacy = r < majors ? FXR(75, 100) : FXR(6, 10);
         f.cohesion = FXR(85, 100);

@@ -63,6 +63,16 @@ var wing := {}
 var lean_to := {}
 var porch := {}               # {style: &"hood" | &"gabled"} over the front door
 
+# ---- v2: human scale (docs/SCALE.md, docs/WALKABILITY.md). The reference plan keeps v2 = false and
+# builds byte-for-byte as before (tools/golden.gd); generate() sets it unless culture_params.v2 = false. ----
+## v2 = true: 2.0 m doors standing open, windows at eye height, the threshold flush, a staircase with
+## headroom cut through the floor above, annexes opened into the house, and a furnished interior.
+var v2 := false
+## The household the interior is furnished for (v2 only): {wealth: &"poor"|&"common"|&"wealthy",
+## role: &"farmer"|&"carpenter"|&"weaver"|&"cooper"|&"baker"|&"fisher", household: int (sleepers),
+## seed: int}. CottageInterior reads it; every piece's choice and place is derived from it.
+var interior := {}
+
 # ---- materials: palette groups (must exist in the palette the builder is given) ----
 var materials := {
 	timber = &"oak", plaster = &"plast", plinth = &"ashlar", thatch = &"straw", ridge = &"ridge",
@@ -182,6 +192,7 @@ const CULTURES := {
 static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette = null) -> BuildingPlan:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([rng_seed, &"building", VERSION])
+	var v2: bool = culture_params.get("v2", true)
 	var cname: StringName = culture_params.get("name", &"")
 	if cname == &"":
 		cname = CULTURES.keys()[rng.randi() % CULTURES.size()]
@@ -210,9 +221,17 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 	var chance := func(key: String) -> bool:
 		return rng.randf() < float(c[key]) * (1.0 if key in ["chimney", "flower_boxes", "lamp"] else v)
 	p.bay = ri.call("bay", 16)
+	if v2:
+		p.bay = maxi(p.bay, 16)        # door clear width = bay - 4 >= 12 (SCALE.md D1)
 	p.bays_x = ri.call("bays_x", 4)
 	p.bays_z = ri.call("bays_z", 3)
+	if v2:
+		# A household's house: 4-6 m long, 3-4 m deep inside (SCALE.md R2); the 1 m bay grid stays.
+		p.bays_x = clampi(p.bays_x + 1, 4, 6)
+		p.bays_z = clampi(p.bays_z + 1, 3, 4)
 	p.plate = ri.call("plate", 42)
+	if v2:
+		p.plate = clampi(p.plate + 5, 44, 52)   # a 2.0 m door under its head beam and a wall plate above it
 	p.plinth_top = ri.call("plinth", 6)
 	p.eave = ri.call("eave", 7)
 	p.verge = ri.call("verge", 5)
@@ -248,6 +267,8 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 			p.storeys = k
 			break
 	p.storeys = minf(p.storeys, float(culture_params.get("storeys_max", 2.0)))
+	if v2 and p.storeys > 1.0:
+		p.bays_x = maxi(p.bays_x, 5)    # room for a staircase beside the hearth and the hall (SCALE.md S1)
 	p.facade = _facade(rng, p.bays_x, p.bays_z)
 	# Upper storey: a full storey (often jettied) or a knee wall under the roof.
 	if p.storeys > 1.0:
@@ -257,6 +278,12 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 		var close: bool = full and chance.call("close_studding")
 		p.upper = {h = rng.randi_range(32, 36) if full else rng.randi_range(10, 13), jetty_s = js, jetty_n = jn,
 				facade = _upper_facade(rng, p, full, close)}
+		if v2:
+			# Full storey: lights at eye height under a mid rail; loft: a knee wall tall enough to stand
+			# at, under a roof steep enough to stand in (SCALE.md H3, H4).
+			p.upper.h += 3 if full else 8
+			if not full:
+				p.pitch = maxf(p.pitch, 1.15)
 	# Gable window centred on the roof's gable, clear of studs.
 	var span := p.length_z() + p.jetty_s() + p.jetty_n()
 	var gw := mini(10, p.bay - 4)
@@ -273,7 +300,7 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 				has_gw = false
 	p.gable_window = {west = has_gw and rng.randf() < 0.8, east = has_gw and rng.randf() < 0.8, lo = glo, width = gw}
 	# Chimney: an external gable stack (stone or brick) or a stack up through the ridge.
-	if chance.call("chimney"):
+	if chance.call("chimney") or v2:  # v2: every household has a hearth with a flue
 		var side := &"east" if rng.randf() < 0.5 else &"west"
 		var half := clampi(roundi(p.length_z() * 0.14) + rng.randi_range(-1, 1), 5, 8)
 		p.chimney = {side = side, breast_half = half, breast_depth = half + 1, stack_half = maxi(3, half - 3),
@@ -298,6 +325,8 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 	if p.storeys < 2.0 or p.jetty_s() == 0:
 		if p.bays_x >= 3 and p.bays_z >= 2 and chance.call("wing"):
 			var wb := 1 if p.bays_x <= 3 or rng.randf() < 0.6 else 2
+			if v2 and p.bays_x >= 4:
+				wb = 2                         # a wing is a room (SCALE.md R2), not a closet
 			var west := rng.randf() < 0.5
 			if (west and door < wb) or (not west and door >= p.bays_x - wb):
 				west = not west
@@ -306,6 +335,8 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 				for i in wb:
 					wf.append("window" if wb == 1 or rng.randf() < 0.7 else ("brace_l" if i == 0 else "brace_r"))
 				var depth := 1 if p.bays_z <= 2 or rng.randf() < 0.6 else 2
+				if v2:
+					depth = 3 if p.bays_z >= 3 else 2
 				var sf: Array = []
 				for i in depth:
 					sf.append(["window", "plain", "brace_l"][rng.randi() % 3] if depth > 1 else "window")
@@ -321,13 +352,15 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 		if not sides.is_empty():
 			var side: StringName = sides[rng.randi() % sides.size()]
 			var back := rng.randi_range(0, p.bays_z - 1) if p.bays_z >= 3 else 0
+			if v2:
+				back = 0                       # the outshot runs the gable's full depth (a usable store)
 			var n := p.bays_z - back
 			var out: Array = []
 			for i in n:
 				out.append(["window", "plain", "brace_l", "brace_r"][rng.randi() % 4])
 			if not out.has("window"):
 				out[n / 2] = "window"
-			p.lean_to = {side = side, depth = p.bay, z_lo_bays = back, plate = 28,
+			p.lean_to = {side = side, depth = p.bay, z_lo_bays = back, plate = 36 if v2 else 28,
 					facade = {out = out, south = ["window" if rng.randf() < 0.6 else "plain"], north = ["plain"]}}
 	# Porch over the door: a gabled porch under a high eave, else a hood on brackets.
 	if door >= 0 and chance.call("porch"):
@@ -352,7 +385,26 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 			cands.erase(b - 1)
 			cands.erase(b + 1)
 			p.dormers.append({bay = b, h = rng.randi_range(15, 18)})
+	if v2:
+		p.v2 = true
+		p.interior = _household(rng_seed, p, culture_params)
 	return p
+
+
+const ROLES := [&"farmer", &"carpenter", &"weaver", &"cooper", &"baker", &"fisher"]
+
+
+## Who lives here (v2). Its own stream, so the house's form draws above are untouched by it.
+static func _household(rng_seed: int, p: BuildingPlan, culture_params: Dictionary) -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([rng_seed, &"household", VERSION])
+	var w := r.randf()
+	var bias := 0.15 if p.culture == &"market" else (-0.1 if p.culture == &"upland" else 0.0)
+	var wealth: StringName = &"poor" if w < 0.25 - bias else (&"wealthy" if w > 0.85 - bias else &"common")
+	var role: StringName = ROLES[r.randi() % ROLES.size()]
+	var n := r.randi_range(1, 2) + (r.randi_range(0, 3) if p.storeys > 1.0 else r.randi_range(0, 1))
+	return {wealth = culture_params.get("wealth", wealth), role = culture_params.get("role", role),
+			household = int(culture_params.get("household", n)), seed = r.randi()}
 
 
 static func _town_only(g: StringName) -> bool:
@@ -418,7 +470,7 @@ func to_dict() -> Dictionary:
 			chimney = chimney.duplicate(), entrance = entrance.duplicate(), flower_boxes = flower_boxes,
 			masonry = masonry, roof = roof.duplicate(), storeys = storeys, upper = upper.duplicate(true),
 			dormers = dormers.duplicate(true), wing = wing.duplicate(true), lean_to = lean_to.duplicate(true),
-			porch = porch.duplicate(), materials = materials.duplicate()}
+			porch = porch.duplicate(), materials = materials.duplicate(), v2 = v2, interior = interior.duplicate()}
 
 
 static func from_dict(d: Dictionary) -> BuildingPlan:

@@ -9,6 +9,9 @@
 #include "matter_sim.h"
 #include "voxel_world.h"
 #include "realm_threads.h"
+#include "matter_remesh.h"
+#include "voxel_mover.h"
+#include "voxel_jobs.h"
 
 using namespace godot;
 
@@ -21,6 +24,9 @@ static void initialize_realm(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(MatterSim);
 	GDREGISTER_CLASS(VoxelWorld);
 	GDREGISTER_CLASS(RealmThreads);
+	GDREGISTER_CLASS(MatterRemesher);
+	GDREGISTER_CLASS(VoxelMover);
+	GDREGISTER_CLASS(VoxelCollisionJob);
 }
 static void uninitialize_realm(ModuleInitializationLevel p_level) {}
 

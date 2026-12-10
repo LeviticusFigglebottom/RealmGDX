@@ -1,6 +1,0 @@
-chronicle_cli preset=old_empire seed=4 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=289 households=4640 population=20821 caravans=34 map=250x250
---- summary at year 100 ---
-population 33714, notables 254 (promoted 247), events 4287: wars 11, mutinies 3 (recognised 2), captures 33, battles 121, realms fallen 3, annexations 0, successions 12, plots revealed 8, executions 6, plagues 6, droughts 34, famines 83, fires 128 (great 0, rebuilt 117, sacks 7), marriages 14 (pacts 0), caravans lost 92, fallen commanders 8
-  the Empire of Zanorford                      settlements  17  pop  16576  cohesion 0.14  legitimacy 0.40  admin 8.5/23.3  ruler Petra of Evamere
-  the Duchy of Pellistead                      settlements   5  pop   4526  cohesion 0.87  legitimacy 0.47  admin 9.1/5.0  ruler Aldric of Gwynarias
-  the Duchy of Vararbrook                      settlements  18  pop  12612  cohesion 0.67  legitimacy 0.53  admin 9.5/19.4  ruler Fulk of Duneric

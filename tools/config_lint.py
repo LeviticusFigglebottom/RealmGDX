@@ -383,6 +383,366 @@ for pid in pois:
 if len(biome_ids) < 24:
     err(f"biome registry has {len(biome_ids)} biomes; owner decision 7 needs >= 24")
 
+# ---------------------------------------------------------------- v2 rules (schema_version 2, SIM_CONTRACT v0.3)
+# L12-L27: knob scope, enum presets, option migrations, and the cross-file data rules of DESIGN_DATA_INDEX §7.
+SCOPES = ("world", "player", "machine")
+SIM_SYSTEMS = {s for s in systems if s.startswith("chronicle.")} | {"worldgen", "director", "crafting"}
+for key, k in knobs.items():
+    sc = k.get("scope", "world")
+    if sc not in SCOPES:
+        err(f"L12: {key} scope {sc!r} not in {SCOPES}")
+    elif sc != "world":
+        bad = sorted(set(k["read_by"]) & SIM_SYSTEMS)
+        if bad:
+            err(f"L13: {key} has scope {sc} but is read by sim systems {bad} (only world knobs enter the KnobTable)")
+        if k.get("owner_decision") is None and k["tier"] == "basic" and sc == "machine":
+            warn(f"L13: machine-scope knob {key} sits on the basic tier")
+    if "presets" in k:
+        if k["type"] != "enum":
+            err(f"L14: {key}: presets{{}} only on enum knobs")
+        for opt, writes in k["presets"].items():
+            if opt not in k.get("options", []):
+                err(f"L14: {key}: preset for unknown option {opt}")
+            for kk, vv in writes.items():
+                check_value(kk, vv, f"{key} preset {opt}")
+                if kk in knobs and knobs[kk].get("scope", "world") == "world":
+                    err(f"L14: {key} preset {opt} writes world knob {kk} (a machine/player preset must not reshape the world)")
+for key, mig in schema.get("option_migrations", {}).items():
+    if key not in knobs:
+        err(f"L14: option_migrations names unknown knob {key}")
+        continue
+    if not isinstance(mig.get("since_schema"), int) or mig["since_schema"] > schema["schema_version"]:
+        err(f"L14: option_migrations {key}: bad since_schema")
+    for old, new in mig.get("map", {}).items():
+        if new not in knobs[key].get("options", []):
+            err(f"L14: option_migrations {key}: {old} -> {new}, which is not an option")
+        if old in knobs[key].get("options", []):
+            err(f"L14: option_migrations {key}: old name {old} is still an option")
+for alias, target in schema.get("requested_aliases", {}).items():
+    if target not in knobs:
+        err(f"L14: requested_aliases {alias} -> unknown knob {target}")
+    if alias in knobs:
+        err(f"L14: requested_aliases {alias} is itself a knob")
+
+# Load every non-config data file once for the cross-file rules.
+DATA = {}
+for dp, _, fns in os.walk(os.path.join(ROOT, "data")):
+    for fn in fns:
+        if fn.endswith(".json"):
+            rel = os.path.relpath(os.path.join(dp, fn), os.path.join(ROOT, "data")).replace("\\", "/")
+            if rel.startswith("config/"):
+                continue
+            try:
+                with open(os.path.join(dp, fn), encoding="utf-8") as f:
+                    DATA[rel] = json.load(f)
+            except ValueError as e:
+                err(f"data/{rel}: invalid JSON ({e})")
+
+
+def walk(o, path=()):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield path + (k,), k, v
+            yield from walk(v, path + (k,))
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from walk(v, path + (i,))
+
+
+def P(path):
+    return "/".join(str(x) for x in path[-4:])
+
+
+# L15: unique Stream constants and values in SIM_CONTRACT §4.3; other docs that quote a constant with a different value
+CONST_VAL = {}
+if os.path.exists(contract_path):
+    m = re.search(r"### 4\.3 Named streams.*?```\n(.*?)```", ctext, re.S)
+    if m:
+        seen_val = {}
+        for line in m.group(1).splitlines():
+            dm = re.match(r"\s*(0x[0-9A-Fa-f]{2})\s+(\w+)\s+(.*)$", line)
+            if dm:
+                dhex, dom, rest = dm.group(1), dm.group(2), dm.group(3)
+            elif line.strip():
+                rest = line.strip()
+            else:
+                continue
+            for sub_hex, sub in re.findall(r"([0-9A-Fa-f]{2})\s+(\w+)", rest):
+                name, val = f"{dom}_{sub}", int(dhex, 16) << 8 | int(sub_hex, 16)
+                if name in CONST_VAL and CONST_VAL[name] != val:
+                    err(f"L15: Stream {name} declared twice in §4.3")
+                if val in seen_val and seen_val[val] != name:
+                    err(f"L15: Stream value 0x{val:04X} used by {seen_val[val]} and {name}")
+                CONST_VAL[name], seen_val[val] = val, name
+    QUOTE = re.compile(r"\b([A-Z]{2,4}_[A-Z][A-Za-z0-9]+)[`*\s=:(]{1,8}0x([0-9A-Fa-f]{4})\b")
+    for dp, _, fns in os.walk(os.path.join(ROOT, "docs")):
+        for fn in fns:
+            if fn.endswith(".md") and fn != "SIM_CONTRACT.md":
+                for name, hx in QUOTE.findall(open(os.path.join(dp, fn), encoding="utf-8").read()):
+                    if name in CONST_VAL and CONST_VAL[name] != int(hx, 16):
+                        warn(f"L15: docs/{fn} quotes {name} = 0x{hx}, contract says 0x{CONST_VAL[name]:04X}")
+    for rel, o in DATA.items():
+        for path, k, v in walk(o):
+            if k in ("proposed_value", "value") and isinstance(v, str) and re.fullmatch(r"0x[0-9A-Fa-f]{4}", v):
+                parent = o
+                for x in path[:-1]:
+                    parent = parent[x]
+                c = parent.get("constant") if isinstance(parent, dict) else None
+                if c in CONST_VAL and CONST_VAL[c] != int(v, 16):
+                    err(f"L15: data/{rel} {P(path)}: {c} = {v}, contract says 0x{CONST_VAL[c]:04X}")
+
+# L16: stream references in data name a registered registry entry or Stream constant
+consts_all = set(CONST_VAL) | {e for s in schema["rng_streams"] for e in s.get("enum", [])}
+CONST_TOK = re.compile(r"\b([A-Z]{2,4}_[A-Z][A-Za-z0-9]+)\b")
+REG_TOK = re.compile(r"^([a-z_]+(?:\.[a-z_]+)+)")
+STREAM_KEYS = {"stream", "handoff_stream", "rng_stream", "reward_stream", "exposure_stream", "callback_stream", "constant"}
+n_stream_refs = 0
+
+
+def check_stream_ref(where, s):
+    global n_stream_refs
+    if not isinstance(s, str):
+        return
+    st = s.strip()
+    if not st or st.lower().startswith(("none", "-", "n/a")):
+        return
+    n_stream_refs += 1
+    m = REG_TOK.match(st)
+    if m and m.group(1) not in streams:
+        err(f"L16: {where}: stream {m.group(1)} is not a schema rng_streams entry")
+    for t in CONST_TOK.findall(st):
+        if t not in consts_all:
+            err(f"L16: {where}: Stream constant {t} is not in SIM_CONTRACT §4.3")
+
+
+for rel, o in DATA.items():
+    for path, k, v in walk(o):
+        w = f"data/{rel} {P(path)}"
+        if k in STREAM_KEYS:
+            if isinstance(v, dict):
+                check_stream_ref(w, v.get("stream"))
+            elif isinstance(v, list):
+                for x in v:
+                    check_stream_ref(w, x)
+            else:
+                check_stream_ref(w, v)
+        elif k == "rng_streams" and isinstance(v, list):
+            for x in v:
+                check_stream_ref(w, x)
+        elif k == "streams" and isinstance(v, dict) and rel.startswith("cultures/"):
+            for x in v.values():
+                check_stream_ref(w, x)
+sr = DATA.get("monsters/sim_responses.json", {})
+for rid, r in (sr.get("responses") or {}).items():
+    s = r.get("stream") if isinstance(r, dict) else None
+    if isinstance(s, str) and not s.startswith(("MON_", "monsters.")):
+        err(f"L16: monsters/sim_responses.json {rid}: stream {s} must be a MON_* stream (SIM_CONTRACT §4.4)")
+
+# L17: policy tags (law.policy_bias keys, structures policy lists, structures/_vocab.json policy_surfaces keys)
+POLICY = set((DATA.get("cultures/_shared.json") or {}).get("policy_tags", {}))
+for rel, o in DATA.items():
+    for path, k, v in walk(o):
+        bad = []
+        if k == "policy_bias" and isinstance(v, dict):
+            bad = [t for t in v if t not in POLICY]
+        elif k in ("policy", "policies") and isinstance(v, list) and rel.startswith("structures/"):
+            bad = [t for t in v if isinstance(t, str) and t not in POLICY]
+        elif k == "policy_surfaces" and isinstance(v, dict):
+            bad = [t for t in v if not t.startswith(("_", "doc")) and t not in POLICY]
+        for t in bad:
+            warn(f"L17: data/{rel} {P(path)}: policy tag {t} is not in cultures/_shared.json policy_tags")
+
+# L18: judgement lives only in dialogue/deed_surfacing.json; L19: deed kinds used in data are contract DeedKinds with a row
+for rel, o in DATA.items():
+    if rel == "dialogue/deed_surfacing.json":
+        continue
+    for path, k, v in walk(o):
+        if k == "judges" and isinstance(v, dict):
+            err(f"L18: data/{rel} {P(path)}: trait-weight judges map outside dialogue/deed_surfacing.json judgement")
+DEED_KINDS = []
+if os.path.exists(contract_path):
+    m = re.search(r"<!-- enum DeedKind -->\s*```\n(.*?)```", ctext, re.S)
+    if not m:
+        err("L19: SIM_CONTRACT.md: cannot find the DeedKind enum block (§10.1)")
+    else:
+        DEED_KINDS = [n for _, n in re.findall(r"(\d+)\s+([A-Z]\w+)", m.group(1))]
+JUDGED = {d[5:] for d in ((DATA.get("dialogue/deed_surfacing.json") or {}).get("judgement", {}).get("deeds", {}))}
+DEED_TOK = re.compile(r"\bdeed\.([A-Z][A-Za-z]+)\b")
+deed_uses = set()
+for rel, o in DATA.items():
+    for path, k, v in walk(o):
+        for s in ([v] if isinstance(v, str) else []) + ([k] if isinstance(k, str) else []):
+            for d in DEED_TOK.findall(s):
+                deed_uses.add((d, rel))
+        if k in ("deed", "deeds", "deed_kind"):
+            for x in (v if isinstance(v, list) else [v]):
+                if isinstance(x, str) and re.fullmatch(r"[A-Z][A-Za-z]+", x):
+                    deed_uses.add((x, rel))
+for d, rel in sorted(deed_uses):
+    if DEED_KINDS and d not in DEED_KINDS:
+        err(f"L19: data/{rel}: deed kind {d} is not in SIM_CONTRACT §10.1 DeedKind")
+    elif d not in JUDGED and d not in ("BuildingDamaged", "Death", "None"):
+        err(f"L19: data/{rel}: deed kind {d} has no judgement row in dialogue/deed_surfacing.json")
+for d in DEED_KINDS:
+    if d not in JUDGED and d not in ("None", "BuildingDamaged", "Death"):
+        warn(f"L19: DeedKind {d} has no judgement row in dialogue/deed_surfacing.json yet")
+for d in sorted(JUDGED):
+    if DEED_KINDS and d not in DEED_KINDS:
+        err(f"L19: judgement row deed.{d} is not a contract DeedKind")
+
+# L20: material keys = MatterSim.define_material keys; density < 25 g/cm3
+MAT_KEYS = set()
+msrc = os.path.join(ROOT, "gdx/src/matter_sim.cpp")
+if os.path.exists(msrc):
+    src = open(msrc, encoding="utf-8").read()
+    a = src.find("int MatterSim::define_material")
+    body = src[a:src.find("\n}\n", a)] if a >= 0 else ""
+    MAT_KEYS = set(re.findall(r'(?:RD\(|d\.has\(|d\.get\()\s*"(\w+)"', body))
+    MAT_KEYS |= set(re.findall(r'_resolve\(d,\s*"(\w+)"', src))
+MAT_META = {"doc", "role_tags", "name", "id"}
+
+
+def check_material(where, m):
+    if not isinstance(m, dict):
+        return
+    for kk in m:
+        if kk.startswith("_") or kk in MAT_META:
+            continue
+        if MAT_KEYS and kk not in MAT_KEYS:
+            err(f"L20: {where}: key {kk} is not a MatterSim.define_material key")
+    if isinstance(m.get("density"), (int, float)) and m["density"] >= 25:
+        err(f"L20: {where}: density {m['density']} >= 25 g/cm3")
+
+
+mm = (DATA.get("monsters/materials.json") or {}).get("materials", {})
+for mid, m in (mm.items() if isinstance(mm, dict) else []):
+    if not mid.startswith("_"):
+        check_material(f"monsters/materials.json {mid}", m)
+gm = DATA.get("magic/materials.json") or {}
+for m in gm.get("materials", []) if isinstance(gm.get("materials"), list) else []:
+    check_material(f"magic/materials.json {m.get('name')}", m)
+for mid, m in (gm.get("requested_base_links") or {}).items():
+    check_material(f"magic/materials.json requested_base_links.{mid}", m)
+for m in (DATA.get("crafting/materials.json") or {}).get("materials", []):
+    if isinstance(m, dict) and isinstance(m.get("matter"), dict):
+        check_material(f"crafting/materials.json {m.get('id')} matter.props", m["matter"].get("props"))
+
+# L21: weak/resist keys are substances, damage types or special tags, never weapon families; every species spawns
+arch = DATA.get("monsters/archetypes.json") or {}
+SUBST = set(knobs["magic.schools"].get("options", [])) | {"heat", "cold", "charge", "water", "earth", "rot", "sanctity", "mind", "air"}
+DMG = {"cut", "pierce", "crush"}
+SPECIAL = set(arch.get("special_weakness_tags", {}))
+FAMILIES = {"blade", "heavy", "polearm", "short", "ranged", "unarmed", "blunt", "thrown"}
+for rel in ("monsters/archetypes.json", "monsters/species.json"):
+    for path, k, v in walk(DATA.get(rel) or {}):
+        if k in ("weak", "resist") and isinstance(v, dict):
+            for kk in v:
+                if kk in FAMILIES:
+                    err(f"L21: data/{rel} {P(path)}: {k} key {kk} is a weapon family")
+                elif kk not in SUBST | DMG | SPECIAL and not kk.startswith("bane_"):
+                    err(f"L21: data/{rel} {P(path)}: {k} key {kk} is not a substance, damage type or special tag")
+species = set((DATA.get("monsters/species.json") or {}).get("species", {}))
+spawned = {r.get("species") for r in (DATA.get("monsters/spawn_rows.json") or {}).get("rows", [])}
+for rel, o in DATA.items():
+    if rel.startswith("biomes/") and isinstance(o, dict):
+        spawned |= {r.get("species") for r in o.get("monsters", []) if isinstance(r, dict)}
+for s in sorted(species - spawned):
+    err(f"L21: species {s} has no biome monsters[] row and no monsters/spawn_rows.json row (never spawns)")
+
+# L22-L24: text (theme grammar symbols)
+SYMS = {}
+for rel, o in DATA.items():
+    if rel.startswith("themes/") and isinstance(o, dict) and isinstance(o.get("symbols"), dict):
+        for s, forms in o["symbols"].items():
+            SYMS.setdefault(s, []).extend(forms if isinstance(forms, list) else [forms])
+TEMPLATE_IDS = set()
+for rel in ("quests/story_templates.json", "quests/dark_templates.json"):
+    for t in (DATA.get(rel) or {}).get("templates", []):
+        if isinstance(t, dict) and t.get("id"):
+            TEMPLATE_IDS.add(t["id"])
+for s in sorted(SYMS):
+    if s.startswith("request.beat.") and s[len("request.beat."):] not in TEMPLATE_IDS:
+        warn(f"L22: symbol {s} names no quest template (story_templates / dark_templates); it falls back to text_templates")
+for lad in (DATA.get("quests/clocks.json") or {}).get("ladders", []):
+    for st in lad.get("stages", []):
+        for surf in st.get("surfaces", []):
+            if surf.startswith("request.") and surf not in SYMS:
+                err(f"L22: clocks ladder {lad.get('id')}/{st.get('id')}: surface {surf} is not a grammar symbol")
+            elif surf.startswith(("bark.", "rumour.")) and surf not in SYMS and not any(x.startswith(surf + ".") for x in SYMS):
+                warn(f"L22: clocks ladder {lad.get('id')}/{st.get('id')}: surface {surf} has no grammar symbol yet")
+DELEG = re.compile(r"^#([\w.]+)#$")
+
+
+def n_forms(sym, depth=0):
+    if depth > 6:
+        return 0
+    n = 0
+    for f in SYMS.get(sym, []):
+        t = f.get("t") if isinstance(f, dict) else f
+        m = DELEG.match(t.strip()) if isinstance(t, str) else None
+        n += n_forms(m.group(1), depth + 1) if m else 1
+    return n
+
+
+FLOOR = ["bark.guard.patrol", "bark.hawker", "bark.idle.merchant", "bark.idle.guard", "request.offer",
+         "request.kind.shortage", "request.kind.feud", "request.kind.threat", "request.kind.debt", "request.kind.missing_person"]
+for s in FLOOR:
+    n = n_forms(s)
+    if n < 8:
+        err(f"L23: symbol {s} has {n} surface forms (fragment floor is 8, after #delegation#)")
+TAGSET = set((DATA.get("dialogue/voice.json") or {}).get("tag_set", []))
+for s, forms in SYMS.items():
+    for f in forms:
+        for tg in (f.get("tags", []) if isinstance(f, dict) else []):
+            if TAGSET and tg not in TAGSET:
+                err(f"L24: symbol {s}: voice tag {tg} is not in dialogue/voice.json tag_set")
+
+# L25: cross-file consistency (defeat outcomes, situation kinds, theme packs)
+for rel, o in DATA.items():
+    if rel == "combat/defeat.json":
+        continue
+    for path, k, v in walk(o):
+        if k == "defeat_outcomes" and isinstance(v, (dict, list)):
+            err(f"L25: data/{rel} {P(path)}: defeat outcome table outside combat/defeat.json")
+SIT_KINDS = []
+if os.path.exists(contract_path):
+    m = re.search(r"<!-- enum SituationKind -->\s*```\n(.*?)```", ctext, re.S)
+    if not m:
+        err("L25: SIM_CONTRACT.md: cannot find the SituationKind enum block (§6.11)")
+    else:
+        SIT_KINDS = [n for _, n in sorted((int(i), n) for i, n in re.findall(r"(\d+)\s+([a-z_]+)", m.group(1)))]
+for row in (DATA.get("quests/situation_kinds.json") or {}).get("kinds", []):
+    ci = row.get("core_index")
+    if SIT_KINDS and (ci is None or ci >= len(SIT_KINDS) or SIT_KINDS[ci] != row.get("id")):
+        err(f"L25: quests/situation_kinds.json {row.get('id')}: core_index {ci} does not match SIM_CONTRACT §6.11")
+for rel, o in DATA.items():
+    for path, k, v in walk(o):
+        if k == "situation_kind" and isinstance(v, str) and SIT_KINDS and v not in SIT_KINDS:
+            err(f"L25: data/{rel} {P(path)}: situation_kind {v} is not a contract kind")
+        elif k == "situation" and isinstance(v, str) and SIT_KINDS:
+            head = re.match(r"[a-z_]+", v)
+            if head and "." not in v.split(" ")[0] and head.group(0) not in SIT_KINDS + ["none"]:
+                warn(f"L25: data/{rel} {P(path)}: situation {v[:40]!r} does not start with a contract kind")
+        if rel.startswith("themes/") and k in ("trait_means", "proportions"):
+            err(f"L25: data/{rel} {P(path)}: {k} belongs in core data, not a theme pack")
+
+# L26: knob references in data exist; L27: culture.enabled options = the people cultures
+for rel, o in DATA.items():
+    for path, k, v in walk(o):
+        if k in ("knob", "rate_knob", "scale_knob", "knobs", "gate_knob"):
+            for x in (v if isinstance(v, list) else [v]):
+                if isinstance(x, str):
+                    m = re.match(r"([a-z_]+\.[a-z_.]*[a-z_])", x)
+                    if m and m.group(1) not in knobs and "<" not in x:
+                        err(f"L26: data/{rel} {P(path)}: knob {m.group(1)} is not in schema.json")
+cidx = DATA.get("cultures/_index.json") or {}
+people = {fn[:-5] for fn in os.listdir(os.path.join(ROOT, "data/cultures")) if fn.endswith(".json") and not fn.startswith("_")}
+people = {c for c in people if (DATA.get(f"cultures/{c}.json") or {}).get("kind", "people") == "people"}
+if "culture.enabled" in knobs:
+    opts = set(knobs["culture.enabled"].get("options", []))
+    if opts != people:
+        err(f"L27: culture.enabled options {sorted(opts ^ people)} differ from data/cultures people files")
+
 # ---------------------------------------------------------------- code scan (raw RNG + unregistered streams)
 CODE_DIRS = ["chronicle/src", "gdx/src/chronicle", "gdx/src/worldgen", "gdx/src/content", "game/sim", "game/worldgen", "game/content"]
 RAW = re.compile(r"\b(randf|randi|randf_range|randi_range|std::rand|rand\(\))\b")
@@ -407,6 +767,8 @@ for d in CODE_DIRS:
 
 print(f"knobs {len(knobs)}, streams {len(streams)} ({len(contract_enum)} contract Stream constants), rules {len(schema['rules'])}, presets {len(presets)}, "
       f"biomes {len(biome_ids)}, pois {len(pois)}, code files scanned {scanned}")
+print(f"schema_version {schema['schema_version']}, data files {len(DATA)}, stream refs {n_stream_refs}, deed kinds {len(DEED_KINDS)} "
+      f"({len(JUDGED)} judged), grammar symbols {len(SYMS)}, material keys {len(MAT_KEYS)}")
 for m in warnings:
     print("WARN ", m)
 for m in errors:

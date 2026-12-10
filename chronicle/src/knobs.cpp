@@ -39,6 +39,32 @@ bool load_json(const std::string& path, json::Value& v, std::string& err) {
 }
 } // namespace
 
+bool Knobs::find(const std::string& key, KnobId& out) {
+    u32 lo = 0, hi = kKnobCount;
+    while (lo < hi) {
+        u32 mid = (lo + hi) / 2;
+        int c = key.compare(kKnobKey[kKnobByKey[mid]]);
+        if (c == 0) { out = (KnobId)kKnobByKey[mid]; return true; }
+        if (c < 0) hi = mid; else lo = mid + 1;
+    }
+    return false;
+}
+
+bool Knobs::assign(const std::string& key0, const json::Value& v0, std::string& err) {
+    std::string key = key0;
+    for (auto& a : aliases_) if (a.first == key) { key = a.second; break; }   // schema requested_aliases
+    KnobId id;
+    if (!find(key, id)) { err = "unknown knob '" + key0 + "' (not in the schema)"; return false; }
+    json::Value v = v0;
+    for (auto& m : migrations_) {                                             // schema option_migrations
+        if (m.first != key) continue;
+        auto map1 = [&](json::Value& x) { if (x.type == json::Value::Str) if (const json::Value* to = m.second.get(x.s)) x.s = to->s; };
+        if (v.type == json::Value::Arr) for (auto& x : v.a) map1(x); else map1(v);
+    }
+    values_[(u16)id] = v;
+    return true;
+}
+
 bool Knobs::load_resolved(const std::string& schema_path, const std::string& text, std::string& err) {
     if (!load_schema(schema_path, err)) return false;
     preset_id = "save";
@@ -52,23 +78,48 @@ bool Knobs::load_resolved(const std::string& schema_path, const std::string& tex
         if (eq == std::string::npos) continue;
         json::Value v; std::string e2;
         if (!json::parse(line.substr(eq + 1), v, e2)) { err = "bad knob line: " + line; return false; }
-        values_[line.substr(0, eq)] = v;
+        if (!assign(line.substr(0, eq), v, err)) return false;
     }
     return true;
 }
+
+namespace {
+u64 fnv1a64(const std::string& t) {
+    u64 h = 0xCBF29CE484222325ull;
+    for (unsigned char c : t) { h ^= c; h *= 0x100000001B3ull; }
+    return h;
+}
+} // namespace
 
 bool Knobs::load_schema(const std::string& schema_path, std::string& err) {
     json::Value schema;
     if (!load_json(schema_path, schema, err)) return false;
     const json::Value* knobs = schema.get("knobs");
     if (!knobs || knobs->type != json::Value::Arr) { err = "schema has no knobs[]"; return false; }
+    values_.assign(kKnobCount, json::Value());
+    enum_values_.assign(kKnobCount, json::Value());
+    // The generated ids must describe this schema exactly (same keys, types and scopes, same order).
+    std::string lines;
+    u32 n = 0;
     for (auto& k : knobs->a) {
         const json::Value* key = k.get("key");
-        const json::Value* def = k.get("default");
-        if (!key || !def) continue;
-        values_[key->s] = *def;
-        if (const json::Value* vals = k.get("values")) if (vals->type == json::Value::Obj) enum_values_[key->s] = *vals;
+        const json::Value* type = k.get("type");
+        const json::Value* scope = k.get("scope");
+        if (!key || !type) { err = "schema knob without key/type"; return false; }
+        if (n) lines += (char)10;
+        lines += key->s + ":" + type->s + ":" + (scope ? scope->s : std::string("world"));
+        KnobId id;
+        if (!find(key->s, id) || (u32)id != n) { err = "knob_ids.h is stale for schema knob '" + key->s + "' (run chronicle/tools/gen_knob_ids.py)"; return false; }
+        if (const json::Value* def = k.get("default")) values_[n] = *def;
+        if (const json::Value* vals = k.get("values")) if (vals->type == json::Value::Obj) enum_values_[n] = *vals;
+        ++n;
     }
+    if (n != kKnobCount || fnv1a64(lines) != kKnobSchemaFingerprint) { err = "knob_ids.h fingerprint differs from the schema (run chronicle/tools/gen_knob_ids.py)"; return false; }
+    aliases_.clear(); migrations_.clear();
+    if (const json::Value* al = schema.get("requested_aliases"))
+        for (auto& kv : al->o) if (kv.second.type == json::Value::Str) aliases_.push_back({kv.first, kv.second.s});
+    if (const json::Value* mg = schema.get("option_migrations"))
+        for (auto& kv : mg->o) if (const json::Value* map = kv.second.get("map")) migrations_.push_back({kv.first, *map});
     return true;
 }
 
@@ -93,11 +144,11 @@ bool Knobs::load(const std::string& schema_path, const std::string& preset_path,
     else if (const json::Value* pre = chain.front().get("preset")) preset_id = "custom(" + pre->s + ")";
     for (auto it = chain.rbegin(); it != chain.rend(); ++it)
         if (const json::Value* ov = it->get("overrides"))
-            for (auto& kv : ov->o) values_[kv.first] = kv.second;
+            for (auto& kv : ov->o) if (!assign(kv.first, kv.second, err)) return false;
     for (auto& s : sets) {
         json::Value v; std::string e2;
         if (!json::parse(s.second, v, e2)) { v = json::Value(); v.type = json::Value::Str; v.s = s.second; }
-        values_[s.first] = v;
+        if (!assign(s.first, v, err)) return false;
     }
     return true;
 }
@@ -106,47 +157,44 @@ void Knobs::note_missing(const std::string& k) const {
     if (std::find(missing_.begin(), missing_.end(), k) == missing_.end()) missing_.push_back(k);
 }
 
-fx Knobs::fixed(const std::string& key, fx fallback) const {
-    auto it = values_.find(key);
-    if (it == values_.end()) { note_missing(key); return fallback; }
-    const json::Value& v = it->second;
+fx Knobs::fixed(KnobId id, fx fallback) const {
+    const json::Value& v = values_[(u16)id];
     bool ok = false;
-    if (v.type == json::Value::Num) { fx r = parse_decimal_fx(v.s, ok); return ok ? r : fallback; }
+    if (v.type == json::Value::Num) { fx r = parse_decimal_fx(v.s, ok); if (ok) return r; note_missing(std::string(knob_key(id)) + " (unparsable, default used)"); return fallback; }
     if (v.type == json::Value::Bool) return v.b ? FX_ONE : 0;
-    if (v.type == json::Value::Str) {
-        auto ev = enum_values_.find(key);
-        if (ev != enum_values_.end())
-            if (const json::Value* x = ev->second.get(v.s)) { fx r = parse_decimal_fx(x->s, ok); if (ok) return r; }
-    }
+    if (v.type == json::Value::Str)
+        if (const json::Value* ev = enum_values(id))
+            if (const json::Value* x = ev->get(v.s)) { fx r = parse_decimal_fx(x->s, ok); if (ok) return r; }
     return fallback;
 }
-std::string Knobs::option(const std::string& key, const std::string& fallback) const {
-    auto it = values_.find(key);
-    if (it == values_.end()) { note_missing(key); return fallback; }
-    return it->second.type == json::Value::Str ? it->second.s : fallback;
+std::string Knobs::option(KnobId id, const std::string& fallback) const {
+    const json::Value& v = values_[(u16)id];
+    return v.type == json::Value::Str ? v.s : fallback;
 }
-void Knobs::int_range(const std::string& key, i32& lo, i32& hi, i32 dlo, i32 dhi) const {
+void Knobs::int_range(KnobId id, i32& lo, i32& hi, i32 dlo, i32 dhi) const {
     lo = dlo; hi = dhi;
-    auto it = values_.find(key);
-    if (it == values_.end()) { note_missing(key); return; }
-    const json::Value& v = it->second;
+    const json::Value& v = values_[(u16)id];
     bool ok0 = false, ok1 = false;
     i32 a = dlo, b = dhi;
     if (v.type == json::Value::Arr && v.a.size() == 2) {
         a = fx_floor(parse_decimal_fx(v.a[0].s, ok0)); b = fx_floor(parse_decimal_fx(v.a[1].s, ok1));
     } else if (v.type == json::Value::Num) { a = b = fx_floor(parse_decimal_fx(v.s, ok0)); ok1 = ok0; }
-    if (!ok0 || !ok1) { note_missing(key + " (unparsable, default used)"); return; }   // never silently 0
+    if (!ok0 || !ok1) { note_missing(std::string(knob_key(id)) + " (unparsable, default used)"); return; }   // never silently 0
     lo = a; hi = b < a ? a : b;
 }
-bool Knobs::set_contains(const std::string& key, const std::string& item, bool fallback) const {
-    auto it = values_.find(key);
-    if (it == values_.end()) { note_missing(key); return fallback; }
-    for (auto& x : it->second.a) if (x.s == item) return true;
+bool Knobs::set_contains(KnobId id, const std::string& item, bool fallback) const {
+    const json::Value& v = values_[(u16)id];
+    if (v.type != json::Value::Arr) return fallback;
+    for (auto& x : v.a) if (x.s == item) return true;
     return false;
 }
 std::string Knobs::canonical_text() const {
     std::string out;
-    for (auto& kv : values_) { out += kv.first; out += '='; out += json::canonical(kv.second); out += '\n'; }
+    for (u32 i = 0; i < kKnobCount; ++i) {
+        u16 id = kKnobByKey[i];
+        if (kKnobScope[id] != KnobScope::World) continue;          // player/machine knobs never enter KNOB (§13.1)
+        out += kKnobKey[id]; out += '='; out += json::canonical(values_[id]); out += '\n';
+    }
     return out;
 }
 } // namespace chr

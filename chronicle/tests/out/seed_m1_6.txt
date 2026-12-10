@@ -1,5 +1,0 @@
-chronicle_cli preset=old_empire seed=6 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=286 households=4519 population=20350 caravans=33 map=250x250
---- summary at year 100 ---
-population 33111, notables 225 (promoted 217), events 5381: wars 41, mutinies 4 (recognised 0), captures 120, battles 468, realms fallen 5, annexations 0, successions 15, plots revealed 5, executions 1, plagues 19, droughts 27, famines 47, fires 130 (great 0, rebuilt 127, sacks 17), marriages 11 (pacts 0), caravans lost 447, fallen commanders 20
-  the Empire of Varostead                      settlements   7  pop  10642  cohesion 0.27  legitimacy 0.47  admin 9.2/7.8  ruler Odo of Moraeven
-  the Free League of Belagard                  settlements  33  pop  22469  cohesion 0.33  legitimacy 0.45  admin 9.4/40.2  ruler Jory of Quenistead

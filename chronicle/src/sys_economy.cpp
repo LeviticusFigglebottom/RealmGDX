@@ -31,9 +31,12 @@ fx ruined_share(const Settlement& s) {
 // A hostile army (at war with `owner`) within `range` voxels of (x, z)?
 EntityId hostile_army_near(const World& w, EntityId owner, i32 x, i32 z, i64 range) {
     if (!owner || w.faction(owner).wars.empty()) return 0;
-    for (auto& a : w.parties) {
-        if (!(a.flags & PTF_ALIVE) || a.kind != PK_ARMY || !w.at_war(owner, a.owner)) continue;
-        if (dist(a.x, a.z, x, z) <= range) return a.id;
+    const i64 lim = (range + 1) * (range + 1);                         // isqrt(d2) <= range  <=>  d2 < (range+1)^2
+    for (EntityId id : w.live_armies) {
+        const Party& a = w.party(id);
+        if (!w.at_war(owner, a.owner)) continue;
+        i64 dx = (i64)x - a.x, dz = (i64)z - a.z;
+        if (dx * dx + dz * dz < lim) return a.id;
     }
     return 0;
 }
@@ -152,7 +155,9 @@ void intent_caravan(Ctx& c) {
         const fx cap = fx_from_int(40 + 30 * home.tier);
         i32 best = -1; fxl best_v = fxl_from_int(3);
         fxl best_cargo[NUM_GOODS] = {};
-        for (u32 j : w.routes[id_index(home.id)]) {
+        const std::vector<u32>& rts = w.routes[id_index(home.id)];
+        for (size_t ri = 0; ri < rts.size(); ++ri) {
+            const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
             if (w.at_war(home.owner, d.owner)) continue;
             if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;          // 3 km: not worth the risk
@@ -165,7 +170,7 @@ void intent_caravan(Ctx& c) {
                 fxl amt = fxl_min(fxl_min(surplus / 4, d.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE));
                 cargo[g] = amt; v += fxl_mul(amt, margin);
             }
-            v -= fxl_from_int(dist(home.x, home.z, d.x, d.z) / 4000);               // a day's road costs
+            v -= fxl_from_int(w.route_dist[id_index(home.id)][ri] / 4000);          // a day's road costs
             if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
         }
         if (best < 0 || !r.chance(F(1, 2))) return;
@@ -186,7 +191,7 @@ namespace {
 struct Brigade { i32 n = 0, bold = 0, loyal = 0; };
 Brigade brigade_of(const World& w, EntityId sid) {
     Brigade b;
-    w.each_person([&](const Person& p) {
+    w.each_living([&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != sid || p.role == ROLE_CHILD) return;
         ++b.n; b.bold += p.traits[T_BOLD]; b.loyal += p.traits[T_LOYAL];
     });
@@ -265,7 +270,7 @@ void intent_fire_hour(Ctx& c) {
     std::vector<i64> dead;
     i64 commoners = fxl_floor(fxl_mul(fxl_mul(fxl_from_int(s.population), burned), fx_mul(F(1, 100), fx_add(FX_ONE, rc.bell(F(1, 2))))));
     dead.push_back(commoners < 0 ? 0 : commoners);
-    w.each_person([&](const Person& p) {
+    w.each_living([&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != s.id || p.role == ROLE_CHILD) return;
         fx pd = fx_mul(burned, fx_add(F(4, 100), fx_mul(F(12, 100), fx_max(0, tr(p, T_BOLD)))));
         if (rc.chance(pd)) dead.push_back((i64)p.id);

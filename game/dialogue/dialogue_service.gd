@@ -1,0 +1,773 @@
+class_name DialogueService
+extends RefCounted
+## Host-side conversations (DIALOGUE.md §5–7). One session per (player Person id, NPC id); every choice arrives as
+## the `dialogue_choice {npc, choice}` command (MULTIPLAYER_READY rule 2) through `handle_command`, and every answer
+## leaves as a `response(player_id, resp)` signal for that player's UI only. Words never change the sim: outcomes go
+## out as journaled player commands (`converse`, `learn_fact`, `pay`) or Deeds (`Bribe`, `Threaten`, `Yield`, ...)
+## through the store's submit/submit_deed — the same path the Chronicle binding will take.
+##
+## resp = {npc, player, speaker, lines: [{who, text, kind}], menu: [{id, label}], closed: bool, outcome: String}
+## Choice ids: open, topic:<rumours|people|self|smalltalk|your_deeds|prices|work|why>, people:<id>,
+##             attitude:<charm|bribe|threaten>, arrest:<pay|jail|resist>, farewell.
+
+signal response(player_id: int, resp: Dictionary)
+signal outcome(player_id: int, npc_id: int, what: String)   # "combat" (the Bubble starts a fight), "jailed", "fined"
+
+const E := preload("res://people/people_enums.gd")
+const R := preload("res://people/people_rng.gd")
+const D := preload("res://people/people_data.gd")
+const Judge := preload("res://people/deed_judge.gd")
+const Ctx := preload("res://dialogue/dialogue_context.gd")
+const Mem := preload("res://dialogue/dialogue_memory.gd")
+const Grammar := preload("res://dialogue/text_grammar.gd")
+
+var store: Object
+var grammar: Object
+var memories: Dictionary = {}       # player_id -> DialogueMemory
+var sessions: Dictionary = {}       # "player:npc" -> session dict
+var overrides: Dictionary = {}      # Bubble facts for contexts: weather, building_role, knobs
+## Bubble hook: Callable(agent_id, target_id) -> Array[int] of witnesses who can see/hear the act. Default: everyone
+## awake at the venue (the inn is one room).
+var witness_fn: Callable
+var deed_surfacing: Dictionary = {}
+var attitudes: Dictionary = {}
+var topics: Dictionary = {}
+
+
+func _init(p_store: Object, p_grammar: Object = null) -> void:
+	store = p_store
+	grammar = p_grammar if p_grammar != null else Grammar.shared()
+	deed_surfacing = D.data("dialogue/deed_surfacing.json")
+	attitudes = D.data("dialogue/attitudes.json")
+	topics = D.data("dialogue/topics.json")
+	# Ops this service consumes or emits (CommandOps.register is idempotent; names stay stable for the journal).
+	var ops: Variant = load("res://core/commands/command_ops.gd") if ResourceLoader.exists("res://core/commands/command_ops.gd") else null
+	if ops != null:
+		ops.register(&"learn_fact", 0, ["event"])
+		ops.register(&"converse", 0, ["npc"])
+
+
+func memory(player_id: int) -> Object:
+	if not memories.has(player_id):
+		memories[player_id] = Mem.new(player_id)
+	return memories[player_id]
+
+
+## The command entry point (bus.sim_sink chain). Accepts a GameCommand or an equivalent Dictionary. Returns true if
+## the op was a dialogue op (consumed).
+func handle_command(cmd: Variant) -> bool:
+	var op: StringName
+	var actor := 0
+	var args: Dictionary
+	if cmd is Dictionary:
+		op = StringName(cmd.get("op", ""))
+		actor = int(cmd.get("actor_id", 0))
+		args = cmd.get("args", {})
+	else:
+		op = cmd.op
+		actor = cmd.actor_id
+		args = cmd.args
+	if op != &"dialogue_choice":
+		return false
+	choose(actor, int(args.get("npc", 0)), String(args.get("choice", "open")))
+	return true
+
+
+## Runs one choice for `player_id` talking to `npc` and returns (and emits) the response.
+func choose(player_id: int, npc: int, choice: String) -> Dictionary:
+	var resp: Dictionary
+	if choice == "open" or not sessions.has(_key(player_id, npc)):
+		resp = _open(player_id, npc)
+	else:
+		resp = _choose(player_id, npc, choice)
+	response.emit(player_id, resp)
+	return resp
+
+
+func _key(p: int, n: int) -> String:
+	return "%d:%d" % [p, n]
+
+
+func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
+	var day: int = store.day_of(store.tick)
+	return R.mix64(npc ^ R.hash_str(topic) ^ (day * 0x9E37) ^ (ev << 1) ^ (k * 0x51ED27))
+
+
+func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
+	var mem := memory(player_id)
+	mem.set_day(store.day_of(store.tick))
+	var c: Dictionary = Ctx.build(store, npc, player_id, mem, overrides)
+	c.conversation = {"turn": int(sess.get("turn", 0)), "topic": String(sess.get("topic", "")),
+		"last_attitude": String(sess.get("last_attitude", "none")), "strikes": int(sess.get("strikes", 0))}
+	c.listener.address = _address(c, npc)
+	var arrest: Dictionary = sess.get("arrest", {})
+	if not arrest.is_empty():
+		c.listener.bounty = "%d crowns" % int(arrest.fine)
+	return c
+
+
+func _address(c: Dictionary, npc: int) -> String:
+	for rule: Dictionary in grammar.voice.get("address_rules", {}).get("rules", []):
+		if grammar.eval_pred(String(rule.when), c):
+			return grammar.realise(String(rule.symbol), c, _seed(npc, "address"), {"transforms": false})
+	return "friend"
+
+
+func _say(c: Dictionary, symbol: String, seed: int, player_id: int, opts: Dictionary = {}) -> String:
+	var o := opts.duplicate()
+	o["memory"] = memory(player_id)
+	return grammar.realise(symbol, c, seed, o)
+
+
+func _line(lines: Array, who: int, text: String, kind: String) -> void:
+	if text.strip_edges() != "":
+		lines.append({"who": who, "text": text, "kind": kind})
+
+
+func _label(c: Dictionary, symbol: String, fallback: String) -> String:
+	if not grammar.has_symbol(symbol):
+		return fallback
+	return grammar.realise(symbol, c, 1, {"transforms": false})
+
+
+# ---------------------------------------------------------------- open
+
+func _open(player_id: int, npc: int) -> Dictionary:
+	var sess := {"player": player_id, "npc": npc, "turn": 0, "strikes": 0, "topic": "greet", "last_fact": {}}
+	sessions[_key(player_id, npc)] = sess
+	var lines: Array = []
+	var c := _ctx(player_id, npc, sess)
+	var first_meeting := not bool(c.rel.met_before)
+	var mem := memory(player_id)
+	# A guard with an arrest goal on this player skips the chat (deed_surfacing mention_rules guard_exception).
+	var goal: Dictionary = store.goals_of(npc)
+	if StringName(goal.get("goal", "")) == &"arrest" and int(goal.target) == player_id:
+		return _arrest_open(player_id, npc, sess, goal)
+	_line(lines, npc, _say(c, "greet.open", _seed(npc, "greet", player_id), player_id, {"address": false, "quirk_tics": not first_meeting}), "greet")
+	var hostile := int(c.rel.opinion) <= -70
+	# At most one deed hook (DIALOGUE §6 mention rules).
+	if not hostile:
+		var hook := _deed_hook(player_id, npc, c)
+		if not hook.is_empty():
+			_line(lines, npc, hook.text, "deed")
+			mem.mark_told(npc, int(hook.event))
+	# First-meeting quirk tic, guaranteed for notables (P4: visible within 30 s).
+	if first_meeting and (int(store.persons[npc].flags) & E.P_NOTABLE):
+		var tic: String = grammar.realise("quirk.tic", c, _seed(npc, "tic"), {"transforms": false})
+		if tic != "":
+			_line(lines, npc, tic, "tic")
+	# Situation hook: the speaker wants something urgent.
+	var sit := _wanted_situation(npc)
+	if not sit.is_empty() and not hostile:
+		c.situation = _situation_ctx(sit, npc)
+		_line(lines, npc, _say(c, "request.hook", _seed(npc, "hook", int(sit.id)), player_id), "hook")
+	sess.turn = 1
+	_converse(player_id, npc, 12 if first_meeting else 6, 0)
+	mem.mark_talk(npc, store.day_of(store.tick))
+	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
+
+
+## The deed hook: the best Info row about this player the speaker has not told them yet, gated by salience,
+## age and a per-conversation chance (forced for victims and their kin). Returns {text, event} or {}.
+func _deed_hook(player_id: int, npc: int, c: Dictionary) -> Dictionary:
+	var rows := _about_player_rows(player_id, npc)
+	var mem := memory(player_id)
+	var deed_talk := float(store.knob("dialogue.deed_talk", 1.0))
+	var best: Dictionary = {}
+	var best_p := -1.0
+	for r: Dictionary in rows:
+		if mem.was_told(npc, int(r.event)):
+			continue
+		var ev: Dictionary = store.events[int(r.event)]
+		var age: int = (int(store.tick) - int(ev.tick)) / 1440
+		if age > 30:
+			continue
+		if float(r.salience) * float(r.confidence) / 255.0 < 40.0 / maxf(deed_talk, 0.01):
+			continue
+		var mag := float(ev.magnitude) / 65536.0
+		var pri := mag * (2.0 if age <= 1 else 1.0) * (3.0 if _close_to_victim(npc, ev) else 1.0)
+		if pri > best_p:
+			best_p = pri
+			best = r
+	if best.is_empty():
+		return {}
+	var ev2: Dictionary = store.events[int(best.event)]
+	var mag2 := float(ev2.magnitude) / 65536.0
+	var gossip: float = grammar.tag_mult("gossip", c)
+	var chance := clampf((0.35 + 0.3 * mag2 + (gossip - 1.0) * 0.2) * deed_talk, 0.0, 0.95)
+	if _close_to_victim(npc, ev2) or _actor(ev2, E.R_BENEFICIARY) == npc:
+		chance = 1.0
+	var rng := R.Local.new(_seed(npc, "deed_hook", int(best.event), player_id))
+	if rng.unit() >= chance:
+		return {}
+	return {"text": deed_line(player_id, npc, best, c), "event": int(best.event)}
+
+
+func _about_player_rows(player_id: int, npc: int) -> Array:
+	var out: Array = []
+	for r: Dictionary in store.info_of(npc):
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or int(ev.kind) != E.event_kind(&"Deed"):
+			continue
+		if _actor(ev, E.R_AGENT) == player_id:
+			out.append(r)
+	return out
+
+
+func _close_to_victim(npc: int, ev: Dictionary) -> bool:
+	var v := _actor(ev, E.R_VICTIM)
+	if v == 0:
+		return false
+	return v == npc or (int(store.bonds(npc, v)) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER)) != 0
+
+
+## One spoken deed line (deed_surfacing.json line_template):
+## [when] [source] what [hedge]. reaction
+func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> String:
+	var ev: Dictionary = store.events[int(row.event)]
+	c = c.duplicate(true)
+	c.fact = Ctx.fact(store, npc, row, player_id, grammar)
+	var dk := String(E.DEED_KINDS[int(ev.deed_kind)])
+	var seed := _seed(npc, "deed", int(row.event), player_id)
+	var rng := R.Local.new(seed)
+	var keep: float = grammar.verbosity_keep(c)
+	var ladder := "legend"
+	for step: Dictionary in deed_surfacing.get("freshness_ladder", []):
+		if grammar.eval_pred(String(step.when), c):
+			ladder = String(step.id)
+			break
+	var framing := "far"
+	for step: Dictionary in deed_surfacing.get("source_framing", []):
+		if grammar.eval_pred(String(step.when), c):
+			framing = String(step.id)
+			break
+	var hedge := ""
+	for step: Dictionary in deed_surfacing.get("confidence_hedges", []):
+		if grammar.eval_pred(String(step.when), c):
+			hedge = String(step.symbol)
+			break
+	var what_sym := "deeds.what.%s" % dk
+	if not grammar.has_symbol(what_sym):
+		what_sym = "deeds.what.%s" % String(Judge.FALLBACK.get(StringName(dk), &"Assault"))
+	var parts: Array = []
+	if rng.unit() < maxf(keep, 0.6):
+		parts.append(_say(c, "deeds.when.%s" % ladder, seed ^ 1, player_id, {"transforms": false}))
+	if framing == "told" or rng.unit() < maxf(keep, 0.5):
+		parts.append(_lower(_say(c, "deeds.source.%s" % framing, seed ^ 2, player_id, {"transforms": false})))
+	parts.append(_lower(_say(c, what_sym, seed ^ 3, player_id, {"transforms": false})))
+	var body := " ".join(parts).strip_edges().rstrip(".")
+	if hedge != "" and int(c.fact.confidence) < 200:
+		body += " " + _lower(_say(c, hedge, seed ^ 4, player_id, {"transforms": false})).rstrip(".")
+	var react := reaction(npc, ev, c)
+	var reaction_text := _say(c, "deeds.react.%s" % react, seed ^ 5, player_id, {"quirk_tics": false, "address": false})
+	var out: String = grammar._tidy(grammar._sentence_case(body + ". " + reaction_text))
+	if int(c.fact.get("victim_id", 0)) == npc:          # the speaker is the victim: first person
+		out = out.replace(" me's ", " my ").replace("- me found", "- I found").replace(" me was ", " I was ")
+	return out
+
+
+static func _lower(s: String) -> String:
+	if s.length() > 1 and s[0] == "I" and (s[1] == " " or s[1] == "'"):
+		return s
+	return s[0].to_lower() + s.substr(1) if s.length() > 0 else s
+
+
+## First matching reaction rule (deed_surfacing.json reaction_rules), judged with the canonical table.
+func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
+	var kind: StringName = E.DEED_KINDS[int(ev.deed_kind)]
+	var row := Judge.row(kind)
+	var j := Judge.judge(store, npc, ev)
+	var harmful := Judge.is_harmful(kind)
+	var close := _close_to_victim(npc, ev)
+	var benefited := _actor(ev, E.R_BENEFICIARY) == npc or (not harmful and _actor(ev, E.R_TARGET) == npc)
+	var sanct := bool(row.get("sanctity", kind in [&"Desecrate", &"Consecrate"]))
+	var coin := bool(row.get("coin", kind in [&"Theft", &"Bribe", &"Pickpocket"]))
+	var violent := bool(row.get("violent", false))
+	var p := func(name: String) -> int: return grammar.pole_value(c, name)
+	# Deviation (people/README): grief lines are about loss of life ("we buried..."), so they need a violent deed;
+	# a close victim of a non-violent harm is vengeful if Bold+Hot, else falls through to the judgement rules.
+	if close and harmful and violent and not (p.call("bold") >= 40 and p.call("hot") >= 30):
+		return "grief"
+	if close and harmful and (violent or (p.call("bold") >= 40 and p.call("hot") >= 30)):
+		return "vengeful"
+	if benefited:
+		return "thank"
+	if int(c.fact.confidence) < 100 and p.call("honest") >= 30:
+		return "disbelief"
+	if String(c.speaker.role) == "role.criminal" and j > 0 and Judge.is_crime(kind):
+		return "complicit"
+	if p.call("greedy") >= 50 and coin:
+		return "greedy_interest"
+	if sanct and p.call("pious") >= 40:
+		return "pious_outrage" if j < 0 else "blessing"
+	if p.call("cruel") >= 40 and violent and j > -10:
+		return "amused"
+	if j <= -30 and (p.call("timid") >= 30 or float(c.listener.get("infamy", 0.0)) >= 0.5):
+		return "fear"
+	if j >= 40:
+		return "admire"
+	if j >= 10:
+		return "approve"
+	if j <= -10:
+		return "condemn"
+	return "gossip"
+
+
+# ---------------------------------------------------------------- menu and choices
+
+func _menu(player_id: int, npc: int, c: Dictionary, sess: Dictionary) -> Array:
+	var m: Array = []
+	var hostile := int(c.rel.opinion) <= -70
+	if not hostile:
+		m.append({"id": "topic:rumours", "label": _label(c, "menu.rumours", "Rumours?")})
+		m.append({"id": "topic:people", "label": _label(c, "menu.people", "People")})
+		m.append({"id": "topic:self", "label": _label(c, "menu.self", "About you")})
+		m.append({"id": "topic:smalltalk", "label": _label(c, "menu.smalltalk", "Small talk")})
+		var role := String(c.speaker.role)
+		if role in ["role.merchant", "role.artisan", "role.farmer", "role.fisher", "role.laborer", "role.herder", "role.miner"] or String(c.place.building_role) in ["market", "tavern"]:
+			m.append({"id": "topic:prices", "label": _label(c, "menu.prices", "Prices")})
+		if not _wanted_situation(npc).is_empty():
+			m.append({"id": "topic:work", "label": _label(c, "menu.work", "Work")})
+	if not _about_player_rows(player_id, npc).is_empty():
+		m.append({"id": "topic:your_deeds", "label": _label(c, "menu.deeds", "What do folk say of me?")})
+	if not (sess.get("last_fact", {}) as Dictionary).is_empty() and int(sess.last_fact.get("cause_event", 0)) != 0:
+		m.append({"id": "topic:why", "label": _label(c, "menu.why", "Why?")})
+	m.append({"id": "attitude:charm", "label": _label(c, "menu.charm", "Charm")})
+	m.append({"id": "attitude:bribe", "label": _label(c, "menu.bribe", "Bribe (10 crowns)")})
+	m.append({"id": "attitude:threaten", "label": _label(c, "menu.threaten", "Threaten")})
+	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
+	return m
+
+
+func _resp(player_id: int, npc: int, lines: Array, menu: Array, closed: bool = false, outc: String = "") -> Dictionary:
+	return {"npc": npc, "player": player_id, "speaker": store.display_name(npc), "lines": lines, "menu": menu,
+		"closed": closed, "outcome": outc, "tick": store.tick}
+
+
+func _choose(player_id: int, npc: int, choice: String) -> Dictionary:
+	var sess: Dictionary = sessions[_key(player_id, npc)]
+	sess.turn = int(sess.turn) + 1
+	var lines: Array = []
+	var c := _ctx(player_id, npc, sess)
+	var head := choice.get_slice(":", 0)
+	var arg := choice.get_slice(":", 1) if ":" in choice else ""
+	match head:
+		"farewell":
+			_line(lines, npc, _say(c, "farewell.line", _seed(npc, "farewell", player_id), player_id), "farewell")
+			sessions.erase(_key(player_id, npc))
+			return _resp(player_id, npc, lines, [], true)
+		"topic":
+			sess.topic = arg
+			c.conversation.topic = arg
+			match arg:
+				"rumours":
+					_topic_rumours(player_id, npc, c, sess, lines)
+				"people":
+					return _resp(player_id, npc, [{"who": npc, "text": _say(c, "rumour.intro", _seed(npc, "people_intro"), player_id, {"transforms": false}), "kind": "topic"}],
+						_people_menu(npc, c))
+				"self":
+					_topic_self(player_id, npc, c, lines)
+				"smalltalk":
+					_line(lines, npc, _say(c, "smalltalk.weather", _seed(npc, "smalltalk"), player_id), "topic")
+				"your_deeds":
+					_topic_deeds(player_id, npc, c, lines)
+				"prices":
+					_topic_prices(player_id, npc, c, lines)
+				"work":
+					_topic_work(player_id, npc, c, lines)
+				"why":
+					_topic_why(player_id, npc, c, sess, lines)
+		"people":
+			_topic_person(player_id, npc, int(arg), c, lines)
+		"attitude":
+			sess.last_attitude = arg
+			var ended := _attitude(player_id, npc, arg, c, sess, lines)
+			if ended:
+				sessions.erase(_key(player_id, npc))
+				return _resp(player_id, npc, lines, [], true)
+		"arrest":
+			return _arrest_choice(player_id, npc, arg, c, sess, lines)
+	return _resp(player_id, npc, lines, _menu(player_id, npc, c, sess))
+
+
+# ---------------------------------------------------------------- topics
+
+func _topic_rumours(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines: Array) -> void:
+	var mem := memory(player_id)
+	var count := 1
+	if grammar.tag_mult("gossip", c) > 1.3:
+		count += 1
+	if int(c.rel.opinion) >= 30:
+		count += 1
+	var told := 0
+	var t: Array = store.persons[npc].traits
+	for r: Dictionary in store.info_of(npc):
+		if told >= mini(count, 3):
+			break
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or mem.was_told(npc, int(r.event)):
+			continue
+		var agent := _actor(ev, E.R_AGENT)
+		if agent == player_id:
+			continue
+		if agent == npc and Judge.is_harmful(E.DEED_KINDS[int(ev.deed_kind)]):
+			continue
+		if (int(ev.flags) & E.E_SECRET) and E.pole(t, &"loyal") >= 40:
+			continue
+		var cc := c.duplicate(true)
+		cc.fact = Ctx.fact(store, npc, r, player_id, grammar)
+		if told == 0:
+			_line(lines, npc, _say(cc, "rumour.intro", _seed(npc, "rumour_intro"), player_id, {"transforms": false}), "topic")
+		_line(lines, npc, _say(cc, "rumour.line", _seed(npc, "rumours", int(r.event), told), player_id), "rumour")
+		mem.mark_told(npc, int(r.event))
+		sess.last_fact = {"event": int(r.event), "cause_event": int(ev.causes[0])}
+		# The player now holds the fact (DIALOGUE §12 request 1: journaled LearnFact).
+		store.submit(player_id, &"learn_fact", {"event": int(r.event), "source": npc,
+			"confidence": maxi(int(r.confidence) - 35, 20), "distortion": int(r.distortion)}, 0)
+		told += 1
+	# A Situation the speaker knows about.
+	for sit: Dictionary in store.open_situations():
+		if told >= 3:
+			break
+		if mem.was_told(npc, int(sit.event)):
+			continue
+		var knows: bool = not store.info_row(npc, int(sit.causes[0])).is_empty() or npc in sit.wanting
+		if not knows:
+			continue
+		var cs := c.duplicate(true)
+		cs.situation = _situation_ctx(sit, npc)
+		_line(lines, npc, _say(cs, "rumour.situation", _seed(npc, "situation", int(sit.id)), player_id), "rumour")
+		mem.mark_told(npc, int(sit.event))
+		told += 1
+	if told == 0:
+		_line(lines, npc, _say(c, "rumour.none", _seed(npc, "rumour_none"), player_id), "topic")
+
+
+func _people_menu(npc: int, c: Dictionary) -> Array:
+	var rs: Array = store.relationships(npc).filter(func(r): return not store.is_player(int(r.to)))
+	rs.sort_custom(func(a, b):
+		var va := absi(int(a.opinion)) * int(a.familiarity)
+		var vb := absi(int(b.opinion)) * int(b.familiarity)
+		return va > vb if va != vb else int(a.to) < int(b.to))
+	var m: Array = []
+	for r in rs.slice(0, 6):
+		m.append({"id": "people:%d" % int(r.to), "label": store.display_name(int(r.to))})
+	m.append({"id": "farewell", "label": _label(c, "menu.farewell", "Farewell")})
+	return m
+
+
+func _topic_person(player_id: int, npc: int, subj: int, c: Dictionary, lines: Array) -> void:
+	c.subject = Ctx.subject(store, npc, subj)
+	var sym := ""
+	var bond := String(c.subject.bond)
+	var by_bond: Dictionary = {"spouse": "people.spouse", "kin": "people.kin", "lover": "people.lover", "rival": "people.rival",
+		"mentor": "people.mentor", "debt": "people.debt", "liege": "people.liege", "oath": "people.oath"}
+	if bond != "" and by_bond.has(bond):
+		sym = by_bond[bond]
+	elif int(c.subject.opinion) >= 30:
+		sym = "people.likes"
+	elif int(c.subject.opinion) <= -30:
+		sym = "people.dislikes"
+	else:
+		sym = "people.neutral"
+	# A secret lover is not discussed as a lover with strangers.
+	if bond == "lover" and "secret(lover)" in c.speaker.quirks and int(c.rel.familiarity) < 160:
+		sym = "people.likes"
+	_line(lines, npc, _say(c, sym, _seed(npc, "people", subj), player_id), "topic")
+	if int(store.rel(npc, subj).get("familiarity", 0)) >= 120 and String(c.subject.pole) != "":
+		_line(lines, npc, _say(c, "people.trait_gossip", _seed(npc, "pole", subj), player_id, {"quirk_tics": false}), "topic")
+
+
+func _topic_self(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	_line(lines, npc, _say(c, "self.role", _seed(npc, "self_role"), player_id), "topic")
+	var visible := false
+	for q in store.quirk_tokens(npc):
+		var qi: int = store.quirk_index(q)
+		if bool(store.quirk_reg[qi].get("visible", false)):
+			visible = true
+	if visible:
+		_line(lines, npc, _say(c, "quirk.self", _seed(npc, "self_quirk"), player_id, {"quirk_tics": false}), "topic")
+	var amb: bool = grammar.pole_value(c, "ambitious") >= 30
+	_line(lines, npc, _say(c, "self.ambition" if amb else "self.content", _seed(npc, "self_amb"), player_id, {"quirk_tics": false}), "topic")
+
+
+func _topic_deeds(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var rows := _about_player_rows(player_id, npc)
+	if rows.is_empty():
+		_line(lines, npc, _say(c, "deeds.none", _seed(npc, "deeds_none"), player_id), "topic")
+		return
+	_line(lines, npc, _say(c, "deeds.intro", _seed(npc, "deeds_intro"), player_id, {"transforms": false}), "topic")
+	for r in rows.slice(0, 3):
+		_line(lines, npc, deed_line(player_id, npc, r, c), "deed")
+		memory(player_id).mark_told(npc, int(r.event))
+
+
+func _topic_prices(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	for r: Dictionary in store.info_of(npc):
+		var ev: Dictionary = store.events.get(int(r.event), {})
+		if ev.is_empty() or E.EVENT_KINDS[int(ev.kind)] != &"PriceShock":
+			continue
+		var f := Ctx.fact(store, npc, r, player_id, grammar)
+		c.price = {"good": f.good, "now": 6, "base": 4, "delta_pct": 40, "cheap_good": "cloth", "dear_place": "Mossby"}
+		if f.has("cause"):
+			c.price.cause = f.cause
+		_line(lines, npc, _say(c, "prices.up", _seed(npc, "prices", int(r.event)), player_id), "topic")
+		return
+	c.price = {"good": "drink", "now": 4, "base": 4, "delta_pct": 0, "cheap_good": "cloth", "dear_place": "Mossby"}
+	_line(lines, npc, _say(c, "prices.stable", _seed(npc, "prices"), player_id), "topic")
+
+
+func _wanted_situation(npc: int) -> Dictionary:
+	for sit: Dictionary in store.open_situations():
+		if npc in sit.wanting and int(sit.urgency) >= 32768:
+			return sit
+	return {}
+
+
+func _situation_ctx(sit: Dictionary, npc: int) -> Dictionary:
+	var kind := String(E.SITUATION_KINDS[int(sit.kind)])
+	var subj := int(sit.subjects[0])
+	var place: Dictionary = store.places.get(int(sit.place), {})
+	var days := -1
+	if int(sit.due) > 0:
+		days = maxi((int(sit.due) - int(store.tick)) / 1440, 0)
+	var w0 := int(sit.wanting[0])
+	return {"kind": kind, "subject": store.first_name(subj) if subj != 0 else (store.first_name(w0) + "'s wagons" if kind == "caravan_missing" else "the matter"),
+		"place": String(place.get("name", "the road")), "urgency": float(sit.urgency) / 65536.0, "days_left": days,
+		"due_day": "the %dth" % (days + 3), "stakes": float(sit.stakes) / 65536.0, "giver_lies": false, "twist": "none",
+		"reward": "20 crowns", "giver": store.first_name(w0) if w0 != 0 else "the reeve", "giver_place": "tavern",
+		"rival": "Brannoc", "solver": "someone", "subject_bond": "", "failed": false}
+
+
+func _topic_work(player_id: int, npc: int, c: Dictionary, lines: Array) -> void:
+	var sit := _wanted_situation(npc)
+	if sit.is_empty():
+		_line(lines, npc, _say(c, "request.nothing", _seed(npc, "work_none"), player_id), "topic")
+		return
+	c.situation = _situation_ctx(sit, npc)
+	var sym := "request.kind.%s" % String(c.situation.kind)
+	_line(lines, npc, _say(c, sym if grammar.has_symbol(sym) else "request.offer", _seed(npc, "work", int(sit.id)), player_id), "request")
+	_line(lines, npc, _say(c, "request.urgency", _seed(npc, "urgency", int(sit.id)), player_id, {"quirk_tics": false}), "request")
+
+
+func _topic_why(player_id: int, npc: int, c: Dictionary, sess: Dictionary, lines: Array) -> void:
+	var lf: Dictionary = sess.get("last_fact", {})
+	var cause := int(lf.get("cause_event", 0))
+	var row: Dictionary = store.info_row(npc, cause)
+	if cause != 0 and not row.is_empty():
+		c.fact = Ctx.fact(store, npc, store.info_row(npc, int(lf.event)), player_id, grammar)
+		_line(lines, npc, _say(c, "why.known", _seed(npc, "why", cause), player_id), "why")
+	else:
+		var g := "why.guess.default"
+		for pole in ["pious", "profane", "greedy", "cruel", "fickle", "timid"]:
+			if grammar.pole_value(c, pole) >= 40 and grammar.has_symbol("why.guess.%s" % pole):
+				g = "why.guess.%s" % pole
+				break
+		_line(lines, npc, _say(c, g, _seed(npc, "why_guess"), player_id), "why")
+	sess.last_fact = {}
+
+
+# ---------------------------------------------------------------- attitudes (attitudes.json)
+
+## p(success) = clamp(0.5 + score/200, 0.03, 0.97) / dialogue.persuasion_difficulty (attitudes.json doc).
+func attitude_score(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
+	var spec: Dictionary = {}
+	for v: Dictionary in attitudes.get("verbs", []):
+		if String(v.id) == verb:
+			spec = v
+	if spec.is_empty():
+		return 0.0
+	var pl: Dictionary = store.persons[player_id]
+	var vars := {"speech": 30.0, "presence": float(pl.attributes[3]), "might": float(pl.attributes[0]),
+		"wits": float(pl.attributes[2]), "opinion": float(c.rel.opinion), "fame": float(c.listener.fame),
+		"infamy": float(c.listener.infamy), "armed": bool(c.listener.armed), "party_size": 0.0,
+		"familiarity": float(c.rel.familiarity), "r": float(extra.get("r", 1.0))}
+	var score := float(spec.score.get("offset", 0))
+	for term: Dictionary in spec.score.get("terms", []):
+		score += _term(String(term.from), vars, c) * float(term.w)
+	return score
+
+
+func _term(expr: String, vars: Dictionary, c: Dictionary) -> float:
+	expr = expr.strip_edges()
+	var q := expr.find(" ? ")
+	if q > 0:
+		var cond := expr.substr(0, q)
+		var rest := expr.substr(q + 3)
+		var a := rest.get_slice(" : ", 0)
+		var b := rest.get_slice(" : ", 1)
+		var ok := false
+		if vars.has(cond):
+			ok = bool(vars[cond])
+		else:
+			ok = grammar.eval_pred(cond, c)
+		return _term(a if ok else b, vars, c)
+	if expr.begins_with("log2("):
+		var inner := expr.substr(5, expr.find(")") - 5)
+		var mul := expr.substr(expr.find(")") + 1).strip_edges()
+		var v := log(maxf(_term(inner, vars, c), 0.01)) / log(2.0)
+		if mul.begins_with("*"):
+			v *= mul.substr(1).strip_edges().to_float()
+		return v
+	if " * " in expr:
+		var parts := expr.split(" * ")
+		return _term(parts[0], vars, c) * _term(parts[1], vars, c)
+	if " / " in expr:
+		var p2 := expr.split(" / ")
+		var den := _term(p2[1], vars, c)
+		return _term(p2[0], vars, c) / den if den != 0.0 else 0.0
+	if expr.is_valid_float():
+		return expr.to_float()
+	if vars.has(expr):
+		var v2: Variant = vars[expr]
+		return (1.0 if v2 else 0.0) if v2 is bool else float(v2)
+	if expr in grammar.POLES:
+		return float(maxi(grammar.pole_value(c, expr), 0))
+	if expr == "conversation.strikes":
+		return float(c.conversation.strikes)
+	if expr.begins_with("("):
+		return _term(expr.trim_prefix("(").trim_suffix(")"), vars, c)
+	return 0.0
+
+
+func attitude_p(verb: String, player_id: int, npc: int, c: Dictionary, extra: Dictionary = {}) -> float:
+	var s := attitude_score(verb, player_id, npc, c, extra)
+	var diff := maxf(float(store.knob("dialogue.persuasion_difficulty", 1.0)), 0.01)
+	return clampf(clampf(0.5 + s / 200.0, 0.03, 0.97) / diff, 0.0, 1.0)
+
+
+func _witnesses(agent: int, target: int) -> Array:
+	if witness_fn.is_valid():
+		return witness_fn.call(agent, target)
+	var out: Array = []
+	for id in store.people_at(store.venue):
+		if id == agent or id == target or store.is_player(id):
+			continue
+		if StringName(store.schedule.get(id, {}).get("activity", "")) == &"sleep":
+			continue
+		out.append(id)
+	return out
+
+
+## Returns true if the conversation ends.
+func _attitude(player_id: int, npc: int, verb: String, c: Dictionary, sess: Dictionary, lines: Array) -> bool:
+	var rng := R.Local.new(_seed(npc, "persuade_" + verb, int(sess.turn), player_id))   # dialogue.persuasion (local)
+	var roll := rng.unit()
+	var coin := 10
+	var income := maxf(float(store.persons[npc].wealth) / 65536.0 / 30.0, 0.5)
+	var p := attitude_p(verb, player_id, npc, c, {"r": coin / income})
+	var ok := roll < p
+	var pol := func(name: String) -> int: return grammar.pole_value(c, name)
+	match verb:
+		"charm":
+			if ok:
+				_line(lines, npc, _say(c, "attitude.charm.ok", _seed(npc, "charm_ok", int(sess.turn)), player_id), "attitude")
+				_converse(player_id, npc, 4, 40 + 40 * 30 / 100)
+			else:
+				var sym := "attitude.charm.seen_through" if pol.call("honest") >= 40 else "attitude.charm.fail"
+				if roll > 0.95 and pol.call("cruel") >= 40:
+					sym = "attitude.charm.mocked"
+				_line(lines, npc, _say(c, sym, _seed(npc, "charm_fail", int(sess.turn)), player_id), "attitude")
+				_converse(player_id, npc, 2, -50)
+		"bribe":
+			if int(store.persons[player_id].wealth) < coin * E.FX_ONE:
+				_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin"), player_id), "attitude")
+				return false
+			if ok:
+				_line(lines, npc, _say(c, "attitude.bribe.taken", _seed(npc, "bribe_ok", int(sess.turn)), player_id), "attitude")
+				store.submit_deed({"kind": "Bribe", "agent": player_id, "targets": [npc], "place": store.venue, "magnitude": 0.3,
+					"payload": [coin, 0], "witnesses": _witnesses(player_id, npc), "attribution": 0, "slot": store.slot_of(player_id)})
+			else:
+				var sym2 := "attitude.bribe.insulted" if pol.call("honest") >= 60 else "attitude.bribe.refused"
+				_line(lines, npc, _say(c, sym2, _seed(npc, "bribe_fail", int(sess.turn)), player_id), "attitude")
+				if pol.call("honest") >= 60:
+					# The attempt becomes a witnessed Bribe Deed (no coin moves).
+					store.submit_deed({"kind": "Bribe", "subkind": "refused", "agent": player_id, "targets": [npc], "place": store.venue,
+						"magnitude": 0.3, "payload": [0, 0], "witnesses": _witnesses(player_id, npc) + [npc], "trace": 2,
+						"slot": store.slot_of(player_id)})
+		"threaten":
+			var sym3 := "attitude.threaten.cowed" if ok else "attitude.threaten.defiant"
+			var ends := false
+			if not ok:
+				if String(c.speaker.role) in ["role.guard", "role.soldier"]:
+					sym3 = "attitude.threaten.arrest"
+				elif pol.call("hot") >= 50 and pol.call("bold") >= 30:
+					sym3 = "attitude.threaten.fight"
+					ends = true
+					outcome.emit(player_id, npc, "combat")
+				elif pol.call("timid") >= 50:
+					sym3 = "attitude.threaten.flees"
+					ends = true
+			_line(lines, npc, _say(c, sym3, _seed(npc, "threat", int(sess.turn)), player_id), "attitude")
+			store.submit_deed({"kind": "Threaten", "agent": player_id, "targets": [npc], "place": store.venue,
+				"magnitude": 0.3 + 0.5 * float(c.listener.infamy), "payload": [0, 0], "witnesses": _witnesses(player_id, npc),
+				"trace": 2 if sym3 == "attitude.threaten.flees" else 1, "slot": store.slot_of(player_id)})
+			if ends:
+				return true
+	if not ok:
+		sess.strikes = int(sess.strikes) + 1
+		if int(sess.strikes) >= int(attitudes.get("strikes", {}).get("max", 3)):
+			c.refusal = {"reason": "fed_up"}
+			_line(lines, npc, _say(c, "refusal.fed_up", _seed(npc, "fed_up"), player_id), "refusal")
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- arrest (crime chain: guard response)
+
+func _arrest_open(player_id: int, npc: int, sess: Dictionary, goal: Dictionary) -> Dictionary:
+	var ev: Dictionary = store.events.get(int(goal.cause), {})
+	var fine := 10 + int(float(ev.get("magnitude", 65536)) / 65536.0 * 20.0)
+	sess.arrest = {"cause": int(goal.cause), "fine": fine}
+	var c := _ctx(player_id, npc, sess)
+	var row: Dictionary = store.info_row(npc, int(goal.cause))
+	c.fact = Ctx.fact(store, npc, row if not row.is_empty() else {"event": int(goal.cause), "hops": 1, "confidence": 200}, player_id, grammar)
+	var lines: Array = []
+	_line(lines, npc, _say(c, "threat.arrest", _seed(npc, "arrest", int(goal.cause)), player_id, {"quirk_tics": false}), "threat")
+	var menu: Array = []
+	menu.append({"id": "arrest:pay", "label": "Pay the fine (%d crowns)" % fine})
+	menu.append({"id": "arrest:jail", "label": "Go quietly"})
+	menu.append({"id": "arrest:resist", "label": "Resist"})
+	sess.turn = 1
+	return _resp(player_id, npc, lines, menu)
+
+
+func _arrest_choice(player_id: int, npc: int, arg: String, c: Dictionary, sess: Dictionary, lines: Array) -> Dictionary:
+	var ar: Dictionary = sess.get("arrest", {})
+	var fine := int(ar.get("fine", 10))
+	match arg:
+		"pay":
+			if int(store.persons[player_id].wealth) < fine * E.FX_ONE:
+				_line(lines, npc, _say(c, "haggle.no_coin", _seed(npc, "nocoin2"), player_id), "threat")
+				return _resp(player_id, npc, lines, [{"id": "arrest:jail", "label": "Go quietly"}, {"id": "arrest:resist", "label": "Resist"}])
+			store.submit(player_id, &"pay", {"to": npc, "amount": fine, "reason": "fine"}, 0)
+			_line(lines, npc, _say(c, "threat.arrest_choice_pay", _seed(npc, "pay"), player_id), "threat")
+			sessions.erase(_key(player_id, npc))
+			outcome.emit(player_id, npc, "fined")
+			return _resp(player_id, npc, lines, [], true, "fined")
+		"jail":
+			store.submit_deed({"kind": "Yield", "agent": player_id, "targets": [npc], "place": store.venue, "magnitude": 0.2,
+				"payload": [0, 0], "witnesses": _witnesses(player_id, npc), "slot": store.slot_of(player_id)})
+			_line(lines, npc, _say(c, "threat.arrest_choice_jail", _seed(npc, "jail"), player_id), "threat")
+			sessions.erase(_key(player_id, npc))
+			outcome.emit(player_id, npc, "jailed")
+			return _resp(player_id, npc, lines, [], true, "jailed")
+		_:
+			_line(lines, npc, _say(c, "threat.arrest_choice_resist", _seed(npc, "resist"), player_id), "threat")
+			sessions.erase(_key(player_id, npc))
+			outcome.emit(player_id, npc, "combat")
+			return _resp(player_id, npc, lines, [], true, "combat")
+
+
+# ---------------------------------------------------------------- helpers
+
+## Journaled follow-up of a conversation turn: familiarity (and opinion from charm) move in the sim.
+func _converse(player_id: int, npc: int, fam: int, opinion_pm: int) -> void:
+	store.submit(player_id, &"converse", {"npc": npc, "familiarity": fam, "opinion": opinion_pm}, 0)
+
+
+static func _actor(ev: Dictionary, role: int) -> int:
+	for a: Array in ev.get("actors", []):
+		if int(a[1]) == role:
+			return int(a[0])
+	return 0

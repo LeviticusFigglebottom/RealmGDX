@@ -43,7 +43,37 @@ func _init() -> void:
 	lines.append("# roundtrip old_empire seed 2 save@y30 load -> y50: straight %s loaded %s %s" % [a.state_hash(), b.state_hash(),
 		"MATCH" if ok and a.state_hash() == b.state_hash() else "MISMATCH " + b.get_error()])
 	var rt_ok: bool = ok and a.state_hash() == b.state_hash()
-	_finish(out_path, "\n".join(lines), 0 if rt_ok else 1)
+	# Players through the DLL (SIM_CONTRACT §20): two slots join, slot 0 travels, slot 1 focuses; a save/load
+	# in between must not change the hash, and the region scope is the union of the focus areas.
+	var pl_ok := true
+	var c: Object = ClassDB.instantiate("Chronicle")
+	c.create(data.path_join("presets/old_empire.json"), 7, data.path_join("schema.json"))
+	var towns: Array = c.get_settlements()
+	var s1: int = towns[0]["id"]
+	var s2: int = towns[1]["id"]
+	c.player_join(0, s1, 0)
+	c.player_join(1, s2, 0)
+	c.run_years(1)
+	var ps: Array = c.players()
+	pl_ok = pl_ok and ps.size() == 2 and ps[0]["active"] and ps[1]["active"]
+	var me: int = ps[0]["person"] if ps.size() > 0 else 0
+	c.submit(me, 0, 0, PackedInt64Array([s2]), 1)          # travel
+	c.submit(me, 1, 4, PackedInt64Array(), 1)              # forged: slot 1 does not own slot 0's person
+	c.set_focus_province(1, int(towns[2]["province"]), 1)
+	c.request_compression(0, 8, 2)
+	c.run_years(1)
+	ps = c.players()
+	pl_ok = pl_ok and ps.size() == 2 and int(ps[0]["location"]) == s2 and int(ps[0]["last_client_seq"]) == 2
+	var sav2 := OS.get_user_data_dir().path_join("players.sav")
+	c.save_snapshot(sav2)
+	c.run_years(2)
+	var d: Object = ClassDB.instantiate("Chronicle")
+	pl_ok = pl_ok and d.load_snapshot(sav2, data.path_join("schema.json"))
+	d.run_years(2)
+	pl_ok = pl_ok and c.state_hash() == d.state_hash() and d.players().size() == 2 and c.region_provinces().size() > 0
+	lines.append("# players 2 slots, travel, forged actor, focus, save@y2 load -> y4: %s region %d compression %d %s" % [c.state_hash(),
+		c.region_provinces().size(), c.compression_factor(), "MATCH" if pl_ok else "MISMATCH"])
+	_finish(out_path, "\n".join(lines), 0 if (rt_ok and pl_ok) else 1)
 
 func _finish(out_path: String, text: String, code: int) -> void:
 	print(text)

@@ -1,6 +1,6 @@
 # REALM config schema
 
-*Status: v1, 2026-12-10. Implements GAME_PLAN §5 (New Game flow, presets, schema, validation) and principle P7. Binding owner decisions (GAME_PLAN §8) are marked **[owner #n]** in the knob tables. The data lives in `data/config/`; this document explains it. The knob, stream and rule tables in §11–§13 are generated from `data/config/schema.json`, so they match the data.*
+*Status: v2 (schema_version 2), 2026-12-10; changes in §15. Implements GAME_PLAN §5 (New Game flow, presets, schema, validation) and principle P7. Binding owner decisions (GAME_PLAN §8) are marked **[owner #n]** in the knob tables. The data lives in `data/config/`; this document explains it. The knob, stream and rule tables in §11–§13 are generated from `data/config/schema.json`, so they match the data.*
 
 ---
 
@@ -24,7 +24,8 @@ data/config/presets/<id>.json           6 presets (sparse overrides + inheritanc
 data/config/examples/*.json             saved "Custom" configs (examples of the save-header format)
 data/biomes/*.json                      biome registry (docs/BIOMES.md), referenced by biomes.* knobs
 tools/config_lint.py                    lint: schema, presets, examples, biomes, RNG principle, raw-rand scan,
-                                        schema <-> SIM_CONTRACT stream/knob cross-check (L10, L11)
+                                        schema <-> SIM_CONTRACT stream/knob cross-check (L10, L11), knob scope
+                                        and enum presets (L12-L14), cross-file data rules (L15-L27, §6.1)
 tools/config_docs.py                    regenerates §11-§13 of this file from schema.json (--check for CI)
 ```
 
@@ -55,6 +56,8 @@ Each entry in `schema.json → knobs[]`:
 | `writes` | macro only | Stops `{at, set{}}`: moving the slider writes concrete knobs (see §5.3). |
 | `milestone` | optional | The knob exists but its system arrives later; the UI shows a "coming in …" tag. |
 | `live` | optional | `true` = may change during play (SIM_CONTRACT §13.1). Sim-affecting live knobs change through a journaled `SetKnob` command; all others are frozen at world creation. |
+| `scope` | optional | v2. `world` (default): host-owned, frozen into the save and the sim's `KnobTable`, part of the hash. `player`: a per-player client preference (camera, combat style, gore, verbosity, crafting complexity…), stored per player slot in the save's `PLYR` chunk, never read by a sim system. `machine`: a performance budget of the machine running it (bubble and MatterSim radii, spell cell caps, quality preset), kept in the user profile. Lint L12/L13; SIM_CONTRACT §13.1 and MULTIPLAYER_READY rule 10. |
+| `presets` | optional, `enum` | v2. `{option: {knob: value}}`: choosing that option writes the listed knobs, like a macro stop (e.g. `perf.quality`). Targets must not be `world` knobs (lint L14). An option with no entry (e.g. `custom`) writes nothing. |
 | `divides` / `multiple_of` | optional, `int` | Extra integer constraints checked by lint L5: e.g. `time.days_per_season` must divide 360 (the calendar year) and `history.snapshot_interval_years` must be a multiple of 10 (golden decades). |
 
 Validation of values by type: `int_range` is `[min,max]` with `min ≤ max`, both within `range`. `weights` keys must lie in the domain (a fixed list or `biome_registry`) and values within `range`. `set` items must be unique options. `seed` is `"random"` or a u64 written as a decimal or `0x` string, because JSON numbers lose precision above 2^53.
@@ -90,7 +93,7 @@ resolved = schema defaults  ◄  preset chain (root first)  ◄  player override
 "Custom" is not a preset file. When the player changes any knob, the setup screen keeps `{preset: <selected>, overrides: {...}}`. That object is the world's **config record**, saved verbatim in the save header (see `data/config/examples/*.json`):
 
 ```json
-{ "format": "realm-config", "schema_version": 1, "theme": "fantasy", "preset": "daggerfall_classic",
+{ "format": "realm-config", "schema_version": 2, "theme": "fantasy", "preset": "daggerfall_classic",
   "overrides": { "world.size": "custom", "world.size_km": 24.0, "combat.style": "directional" } }
 ```
 
@@ -107,6 +110,9 @@ resolved = schema defaults  ◄  preset chain (root first)  ◄  player override
 `schema_version` goes into every preset, config record and save.
 - When loading an older config, unknown keys are dropped with a warning in the load report, and missing keys take the current defaults.
 - A knob whose meaning changes gets a **new key**; the old key goes into `schema.json → renamed{}` with a converter. Keys are never re-purposed.
+- An **option** that is renamed goes into `schema.json → option_migrations{knob: {since_schema, map{old: new}}}`; loading an older record rewrites the old names (v2: `magic.schools` pyre → heat, rime → cold, tempest → charge, earthcraft → earth, litany → sanctity, so the options are the core substance ids and the theme names them). Old names may not remain options (lint L14).
+- `schema.json → requested_aliases{}` records names that design docs asked for but that an existing knob already covers (v2: `start.season` → `time.start_season`). The loader accepts an alias in a config record and writes the target; the schema never declares the alias as a knob.
+- v1 → v2 is additive apart from the `magic.schools` options and the `time.start_season` default (now `random`): every v2 knob is appended, so `KnobId`s of v1 knobs are unchanged (`tools/gen_knob_ids.py`), and v1 presets load unchanged. The six presets are stamped `schema_version: 2`; `examples/` stay at v1 on purpose, as migration fixtures.
 - The world seed plus a resolved config fully determine worldgen (GAME_PLAN Invariant 1), so the save stores the **resolved** table as well as the record, and an old save keeps its world even after defaults change.
 
 ## 6. The "everything RNG is configurable" principle
@@ -132,9 +138,26 @@ GAME_PLAN P7/§5.3: *every random choice reads its parameters from one declared 
 | L8 | Rules reference only real knobs, `.min`/`.max` of `int_range` knobs, or declared `$derived` values. | error |
 | L10 | Each `Stream` constant in SIM_CONTRACT §4.3 is listed in exactly one registry entry's `enum`; every `enum` item exists in §4.3; `chronicle/src/streams.h` declares only §4.3 constants; `sim`/`planner` entries must list constants. | error |
 | L11 | Every knob and registry name in SIM_CONTRACT §13.3 exists in `schema.json`. | error |
+| L12 | v2: `scope` is `world`, `player` or `machine`. | error |
+| L13 | v2: a `player`/`machine` knob is not read by a sim system (`chronicle.*`, `worldgen`, `director`, `crafting`); only world knobs enter the `KnobTable` and the hash. | error |
+| L14 | v2: enum `presets` name real options and type-check, and never write `world` knobs; `option_migrations` map old names (no longer options) onto real options; `requested_aliases` point at real knobs and are not knobs themselves. | error |
+| L15 | Stream constants and values are unique in SIM_CONTRACT §4.3 (error); a data `constant`/`proposed_value` pair that disagrees with §4.3 (error); another doc quoting a constant with a different hex value (warn). | error / warn |
+| L16 | Every stream reference in data (`stream`, `rng_stream`, `handoff_stream`, `reward_stream`, `exposure_stream`, `callback_stream`, `constant`, `rng_streams[]`, culture `rng.streams{}`) names a registry entry or a §4.3 constant. Monster `sim_responses` streams are `MON_*`. | error |
+| L17 | Policy tags (`law.policy_bias` keys, structures `policy` lists, `_vocab.policy_surfaces` keys) are in `cultures/_shared.json → policy_tags`. (Guild-internal policies in `magic/guilds.json` are a different vocabulary.) | warn until the data debt in §15 is cleared, then error |
+| L18 | No trait-weight `judges` map outside `dialogue/deed_surfacing.json → judgement`. | error |
+| L19 | Deed kinds used in data (`deed.<Kind>`, `deed`/`deeds` values) are SIM_CONTRACT §10.1 `DeedKind`s and have a judgement row; every judgement row is a contract kind (error). Contract kinds with no row yet (except `BuildingDamaged`, `Death`) warn. | error / warn |
+| L20 | Material definitions (`monsters/materials.json`, `magic/materials.json`, crafting `matter.props`) use only `MatterSim.define_material` keys (parsed from `gdx/src/matter_sim.cpp`), plus `doc`, `name`, `id`, `role_tags` and `_`-prefixed notes; density < 25 g/cm³. | error |
+| L21 | `weak`/`resist` keys are substances, damage types (`cut`, `pierce`, `crush`) or `special_weakness_tags` / `bane_*`, never weapon families; every species has a biome `monsters[]` row or a `spawn_rows.json` row. | error |
+| L22 | `request.beat.<id>` symbols name a story or dark template (warn: a miss falls back to `text_templates`); clock-ladder `request.*` surfaces are grammar symbols (error); `bark.*`/`rumour.*` surfaces without a symbol warn. | error / warn |
+| L23 | Fragment floor: the frequently heard symbols (`bark.guard.patrol`, `bark.hawker`, `bark.idle.merchant`, `bark.idle.guard`, `request.offer`, `request.kind.{shortage, feud, threat, debt, missing_person}`) have ≥ 8 surface forms, counting `#symbol#` delegation. | error |
+| L24 | Voice tags on grammar forms are in `dialogue/voice.json → tag_set`. | error |
+| L25 | Defeat outcome tables only in `combat/defeat.json`; `situation_kind` values are contract kinds (error), `situation` prose that starts with a non-kind warns; `quests/situation_kinds.json` `core_index` matches SIM_CONTRACT §6.11; no `trait_means` or `proportions` in theme packs. | error / warn |
+| L26 | Every `knob`/`knobs`/`rate_knob` reference in data exists in the schema. | error |
+| L27 | `culture.enabled` options equal the `people` culture files in `data/cultures/`. | error |
 | L9 | (CI, M6) Every knob must change something visible in a contact sheet or a 50-year soak, or it is demoted to `hidden` (§5.3). Implemented as a knob-sweep job that diffs soak metrics and captures. | warn |
+| — | Contact-sheet gate (DESIGN_DATA_INDEX §7): no two settlement identity sentences in a generated valley match. Needs planner output; lands with the M4 settlement planner, not in this lint. | (M4) |
 
-Current result (M0 review, 192 knobs, 70 streams covering all 97 contract constants, 21 code files scanned): **0 errors**. The only warnings are the two deliberately experimental values in `examples/custom_massive.json`.
+Current result (v2 integration pass, 2026-12-10: 275 knobs, 101 streams covering all 125 contract constants, 220 data files, 764 stream references, 41 deed kinds, 600 grammar symbols, 28 code files scanned): **0 errors, 23 warnings**. Warnings: the two deliberately experimental values in `examples/custom_massive.json`; six DeedKinds without a judgement row yet (Poison, Poach, Pickpocket, Plant, LockPicked, Dig); twelve clock-ladder surfaces without grammar symbols (`rumour.low/mid/high/whisper`, `bark.worried`, `bark.crowd_gathers`); and three data items listed in §15.
 
 ## 7. Validation: keeping worlds fun (GAME_PLAN §5.4)
 
@@ -182,9 +205,9 @@ There are four layers:
 | **The Old Empire** (default) | `old_empire.json` | – | none: one realm (+2 minor), max share 0.85, admin 0.6, plots high, wars low→rising, monsters low, magic common, epoch 100 |
 | **Shattered Provinces** | `shattered_provinces.json` | old_empire | realms 10–14, share 0.25, admin 1.0, wars high/flat, monsters medium, density 1.2, quests 1.2, epoch 80, dynamism high, bandits many, more warscar and necropolis |
 | **Free Cities** | `free_cities.json` | old_empire | small world, density 0.6 with few_large settlements up to metropolis, 4–6 city-states (free_city/council mix), share 0.3, admin 1.2, volatility high, caravans 1.6, guilds many, magic licensed, dungeons 0.6, epoch 120; delta, oasis and coast weighted up |
-| **Frontier Colonies** | `frontier_colonies.json` | old_empire | 0 realms at start, colony_founding 2.0, independents colonies and free_holds, many_small up to town, wilderness 0.6, monsters high, magic rare, dungeons 1.2, ruins 1.6, epoch 40, younger buildings; deepwood, taiga and jungle weighted up |
+| **Frontier Colonies** | `frontier_colonies.json` | old_empire | 0 realms at start, colony_founding 2.0, arms level 1.5, independents colonies and free_holds, many_small up to town, wilderness 0.6, monsters high, magic rare, dungeons 1.2, ruins 1.6, epoch 40, younger buildings; deepwood, taiga and jungle weighted up |
 | **Daggerfall Classic** | `daggerfall_classic.json` | old_empire | large world, 3–5 realms + 4–8 minor, share 0.45, dungeons 2.0 (depth 2–4), quests 1.5, guilds many, full journal hints, fast travel anywhere |
-| **Dark Age** | `dark_age.json` | old_empire | density 0.5, 2–4 weak realms, monsters very_high, undead plentiful, magic rare and feared, dungeons 1.5, epoch 150, dynamism high, cold climate, dark places 1.6, dark events 1.5, cults many, fire response basic; blight, necropolis, warscar and witchwood weighted up, blossom vale down |
+| **Dark Age** | `dark_age.json` | old_empire | density 0.5, arms level 1.5, 2–4 weak realms, monsters very_high, undead plentiful, magic rare and feared, dungeons 1.5, epoch 150, dynamism high, cold climate, dark places 1.6, dark events 1.5, cults many, fire response basic; blight, necropolis, warscar and witchwood weighted up, blossom vale down |
 | **Custom** | (config record) | any | §5.2 |
 
 Values match GAME_PLAN §5.2. Two cells there were prose and are now encoded explicitly. "Low then high" wars became `war_frequency: low` + `war_curve: rising`. "Rare, feared" magic became `magic.prevalence: rare` + `magic.legality: feared`.
@@ -200,6 +223,10 @@ Values match GAME_PLAN §5.2. Two cells there were prose and are now encoded exp
 | 6 | Combat style is a player option | `combat.style` = simple \| directional (\| ~~arcade~~ later), `combat.directional_assist` |
 | 7 | Size customisable to massive; dozens of biomes | `world.size` up to huge, plus `custom` with `world.size_km` 1–64 (tested 2–8, warn above). `biomes.enabled`, `biomes.weights`, `biomes.target_count` (0 = auto, up to 64), `biomes.patch_scale_km`, `biomes.climate_fidelity`, `biomes.overlay_rate`, `biomes.quirk_intensity`, `world.climate_spread`. The registry has 37 biomes. |
 | 8 | Fire burns towns, with visible remediation, plus a setting | `magic.fire_spread_in_towns` (on), `magic.fire_spread_rate`, `sim.fire_response` none/basic/**organised**, `sim.fire_response_delay_s`, `sim.fire_brigade_share`, `sim.firebreak_demolition`, `sim.town_fire_rate`, `sim.rebuild_rate`, `settlement.firebreak_density` |
+
+| 9 | Every gap is valid and is implemented | v2 GAPS knobs: `player.gather_yield`, `monsters.fauna_density`, `player.farm_variance`, `content.lock_rate`, `people.hardship_imprint`, `politics.election_volatility`, `people.disease_virulence`, `tone.audio_variety`, `player.gamble_luck`; `player.needs` gains `full` (hunger plus fatigue; never kills) |
+| 10 | Multiplayer later, built for now | knob `scope` (§3): 11 `player` knobs (`camera.default`, `combat.style`, `combat.directional_assist`, `combat.hit_stop`, `combat.helmet_vision`, `content.gore`, `quests.journal_hints`, `dialogue.verbosity`, `monsters.harvest_display`, `crafting.complexity`, `tone.audio_variety`) and 10 `machine` knobs (`perf.*` radii and pools, `magic.cell_cap`, `magic.cells_per_second`, `magic.npc_cast_budget`, `magic.burning_cells_cap`, `perf.quality`). SIM_CONTRACT §20. |
+| 11 | Structures, crafting and the friend's mechanics | v2 `crafting` group (15 knobs from `data/crafting/_index.json`, `crafting.complexity` is a player preference), `settlement.district_contrast`, `settlement.seat_grandeur`, `settlement.rural_spread`, `content.history_marks`, `settlement.identity_strength` |
 
 ### 9.1 What `sim.fire_response` means on screen
 
@@ -221,7 +248,7 @@ Every response act is a Deed with a cause: the player can join the chain, which 
 
 ## 11. Knob reference (generated from `schema.json`)
 
-There are 192 knobs: 25 basic, 159 advanced and 8 hidden (8 flagged *live*, changeable during play). Strikethrough options are declared but unavailable.
+Schema version 2. There are 275 knobs: 29 basic, 232 advanced and 14 hidden (12 flagged *live*, changeable during play). By scope: 254 world, 11 player, 10 machine (§3). Strikethrough options are declared but unavailable.
 
 ### World (`world`)
 
@@ -262,7 +289,7 @@ Which biomes exist and how they are mixed. Registry: data/biomes/.
 | `biomes.edge_blend_m` | float | 8.0..256.0 (m) | `48.0` | advanced | terrain_fn, content.flora | worldgen.biome, content.flora | Transition width between biomes. |
 | `biomes.overlay_rate` | float | 0.0..4.0 (tested 0.0..2.0) | `1.0` | advanced | worldgen | worldgen.biome | Frequency of overlay biomes (oasis, blight, skyshard anomaly; warscar is event-driven). |
 | `biomes.quirk_intensity` | float | 0.0..2.0 | `1.0` | advanced | worldgen, matter, weather, player, chronicle.history | biome.quirks, matter.local | Scales every biome quirk's numeric params toward neutral (0 = quirks off, 2 = exaggerated). |
-| `biomes.dynamic_overlays` | bool |  | `false` | advanced | chronicle.history, worldgen | - | Let the Chronicle grow/spread overlays during play (blight spread, warscar creation and healing). Deferred per GAME_PLAN 7.3 (sim-driven biome shift); epoch-time warscars are always on. |
+| `biomes.dynamic_overlays` | bool |  | `false` | advanced | chronicle.history, worldgen | - | Let the Chronicle grow/spread overlays during play (blight spread, warscar creation and healing). Deferred per GAME_PLAN 7.3 (sim-driven biome shift); epoch-time warscars are always on. *(arrives post-M10)* |
 
 ### Settlements (`settlement`)
 
@@ -276,6 +303,10 @@ How many places, how big, how they grow and how they are laid out.
 | `settlement.growth_rate` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.economy | settlement.growth | Growth/decline speed. |
 | `settlement.walls_threshold` | float | 0.0..1.0 | `0.5` | advanced | chronicle.history, content.settlement | content.settlement_layout | Threat level at which a settlement starts building walls. |
 | `settlement.firebreak_density` | float | 0.0..2.0 | `1.0` | advanced | content.settlement, fire_response | content.settlement_layout, fire.spread | Stone/plaster firebreaks, wells and open squares per block (also the NPC brigade's water sources). **[owner #8]** |
+| `settlement.identity_strength` | float | 0.0..2.0 | `1.0` | advanced | content.settlement, dialogue, content.text | content.settlement_identity | Settlement identity layer: what a place is known for (0 = off; 2 = every slot filled and exaggerated). |
+| `settlement.district_contrast` | float | 0.0..2.0 | `1.0` | advanced | content.settlement | content.settlement_layout | Wealth gap between districts (0 = every district looks the same, 2 = gilded palace quarter beside shanties). |
+| `settlement.seat_grandeur` | float | 0.0..2.0 | `1.0` | advanced | chronicle.history, chronicle.economy, content.building | settlement.growth | Scale and upgrade speed of seats of power relative to treasury (0 = modest halls, 2 = castles and palaces early). |
+| `settlement.rural_spread` | float | 0.0..2.0 | `1.0` | advanced | content.settlement | content.settlement_layout | Share of farm households in dispersed farmsteads vs nucleated villages. |
 
 ### People (`people`)
 
@@ -284,9 +315,9 @@ Notables, traits, quirks, rumours.
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
 | `people.notable_density` | float | 0.25..3.0 (tested 0.5..2.0) | `1.0` | advanced | chronicle.people, perf | - | Notables per settlement (auto-capped by perf.notable_budget on big worlds). |
-| `people.trait_spread` | float | 0.25..2.0 | `1.0` | advanced | chronicle.people | people.traits | Std-dev scale of the 8 trait axes (low = moderate people, high = extremes). |
-| `people.talent_spread` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.people, content.npc | people.talents | Spread of attributes and skills at birth. |
-| `people.faith_diversity` | float | 0.0..3.0 (tested 0.0..2.0) | `1.0` | advanced | chronicle.people | people.faith | How often people hold a faith other than their culture's main one. |
+| `people.trait_spread` | float | 0.25..2.0 | `1.0` | advanced | chronicle.people | people.traits, people.animals | Std-dev scale of the 8 trait axes (low = moderate people, high = extremes). |
+| `people.talent_spread` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.people, content.npc | people.talents, magic.aptitude | Spread of attributes and skills at birth. |
+| `people.faith_diversity` | float | 0.0..3.0 (tested 0.0..2.0) | `1.0` | advanced | chronicle.people | people.faith, worldgen.lore | How often people hold a faith other than their culture's main one. |
 | `people.quirk_count` | int_range | 0..5 | `[2, 3]` | advanced | chronicle.people, content.npc | people.quirks | Quirks per notable. |
 | `people.rumor_speed` | float | 0.1..4.0 (tested 0.3..2.5) | `1.0` | advanced | chronicle.people | rumor.spread | Fact exchange rate per encounter. |
 | `people.memory_cap` | int | 8..64 | `32` | hidden | chronicle.people, perf | people.opinion | Memories per notable. |
@@ -297,6 +328,8 @@ Notables, traits, quirks, rumours.
 | `people.deceit_rate` | float | 0.0..2.0 | `1.0` | advanced | chronicle.people | people.deceit | How often people lie in dialogue and rumours (scaled by the Honest trait). |
 | `people.schedule_jitter` | float | 0.0..2.0 | `1.0` | advanced | chronicle.people | people.schedules | Day-to-day variation in NPC routines and closed-form catch-up. |
 | `people.uniqueness_strictness` | float | 0.0..1.0 | `1.0` | advanced | content.npc | people.looks | How hard the NpcAssembler re-rolls look collisions within a settlement. |
+| `people.hardship_imprint` | float | 0.0..2.0 | `1.0` | advanced | chronicle.people | people.traits | Trait shift from a childhood in famine, war or plague (closed form at promotion, bounded; GAPS G-44). |
+| `people.disease_virulence` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.disease | Personal disease catch and progression rate (PLR_Disease; GAPS G-11). World-tier plague stays sim.injector_*. |
 
 ### Cultures (`culture`)
 
@@ -307,6 +340,12 @@ Number and spread of cultures; biome adaptation of architecture.
 | `culture.count` | int | 1..16 (tested 2..8) | `5` | advanced | worldgen, content.building | worldgen.culture | Number of cultures seeded by region. |
 | `culture.style_spread` | float | 0.0..2.0 | `1.0` | advanced | worldgen, content.building | worldgen.culture | How different cultures' proportions/motifs/colours are. |
 | `culture.biome_adaptation` | float | 0.0..1.0 | `0.8` | advanced | content.building, content.settlement | content.building | How strongly a biome's settlement adaptations (materials, roofs, foundations) override culture defaults. |
+| `culture.enabled` | set | canopy_kin \| clanfolk \| fenfolk \| fjordfolk \| forgefolk \| hearthfolk \| hedgefolk \| imperial \| steppe_riders \| wellfolk | `["canopy_kin", "clanfolk", "fenfolk", "fjordfolk", "forgefolk", "hearthfolk", "hedgefolk", "imperial", "steppe_riders", "wellfolk"]` | advanced | worldgen | - | Which people cultures can be seeded (data/cultures/, kind people). Monster-tribe cultures follow factions.monster_tribes. |
+| `culture.weights` | weights | 0.0..8.0 | `{}` | advanced | worldgen | - | Seeding weight multipliers per culture; missing ids mean 1.0 (like biomes.weights). |
+| `culture.lore_variety` | float | 0.0..2.0 | `1.0` | advanced | worldgen, chronicle.people | worldgen.lore | How far pantheons and myth retellings stray from the anchors (0 = canonical faiths, identical retellings). |
+| `culture.holiday_density` | float | 0.0..2.0 | `1.0` | advanced | worldgen, chronicle.history | worldgen.lore | Share of non-core holidays kept (0 = core holidays only). |
+| `culture.border_blend` | float | 0.0..1.0 | `0.25` | advanced | worldgen, chronicle.people, content.npc | people.names, people.looks | Share of border households with neighbour-culture names and looks. |
+| `culture.minor_observances` | float | 0.0..2.0 | `1.0` | advanced | chronicle.history, content.settlement | worldgen.lore | How many weekly/fortnightly observances a settlement keeps and how big the crowd is (0 = none). |
 
 ### Economy (`economy`)
 
@@ -339,11 +378,12 @@ Realms, admin capacity, plots, war, succession, governments.
 | `politics.revolt_response` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.politics | politics.revolt_response | How readily a realm answers a revolt with war rather than accepting the loss. |
 | `politics.policy_churn` | float | 0.0..3.0 | `1.0` | advanced | chronicle.politics | politics.policy | How often rulers change laws, taxes and edicts. |
 | `politics.succession_crisis_rate` | float | 0.0..3.0 (tested 0.0..2.0) | `1.0` | advanced | chronicle.politics | - | Chance that a succession produces a rival claimant. |
-| `politics.law_harshness` | float | 0.0..2.0 | `1.0` | advanced | chronicle.politics, content.poi | politics.justice | Weight of gallows, fines and exile in justice: plots uncovered, criminals executed. **[owner #3]** |
+| `politics.law_harshness` | float | 0.0..2.0 | `1.0` | advanced | chronicle.politics, content.poi, dialogue, content.text | politics.justice, magic.witch_hunts, crime.verdict | Weight of gallows, fines and exile in justice: plots uncovered, criminals executed. **[owner #3]** |
 | `politics.succession_laws` | set | primogeniture \| elective \| ~~theocratic~~ \| ~~strongest_claim~~ | `["primogeniture", "elective"]` | advanced | chronicle.politics | politics.succession | Allowed succession laws (theocratic and strongest_claim are post-M10). |
 | `politics.government_mix` | weights | 0.0..10.0 | `{"monarchy": 0.7, "council": 0.1, "theocracy": 0.1, "free_city": 0.05, "chiefdom": 0.05}` | advanced | worldgen, chronicle.politics | worldgen.factions | Weights for government types of new realms. |
 | `politics.independents` | set | colonies \| city_states \| free_holds | `["free_holds"]` | advanced | worldgen, chronicle.politics | worldgen.factions | Kinds of independent polity allowed. |
 | `politics.colony_founding` | float | 0.0..3.0 | `0.3` | advanced | chronicle.politics, chronicle.history | politics.colonies | Rate at which independent settlements band into colony factions (Frontier). |
+| `politics.election_volatility` | float | 0.0..2.0 | `1.0` | advanced | chronicle.politics | politics.succession | Noise in elector votes and council elections (tie-breaks on POL_Succession; GAPS G-45). |
 
 ### Factions (`factions`)
 
@@ -370,7 +410,9 @@ Epoch, dynamism, injectors, chronicle surfacing.
 | `sim.injector_rate` | float | 0.0..3.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.history | history.injectors | Pressure injector frequency. |
 | `sim.injector_set` | set | plague \| drought \| monster_migration \| omen \| prophet \| ore_strike \| flood \| blight_spread | `["plague", "drought", "monster_migration", "omen", "prophet", "ore_strike", "flood"]` | advanced | chronicle.history | history.injectors | Enabled pressure injectors. |
 | `sim.stagnation_guard` | bool |  | `true` | advanced | chronicle.history | - | Dynamism meter raises injector rate when borders freeze for 50 years. |
-| `chronicle.importance_threshold` | float | 0.0..1.0 | `0.35` | advanced | chronicle.history, ui | - | Event importance needed to show in the viewer/books. |
+| `chronicle.importance_threshold` | float | 0.0..1.0 | `0.35` | advanced | chronicle.history, ui, dialogue, content.text | - | Event importance needed to show in the viewer/books. |
+| `history.chronicler_bias` | float | 0.0..2.0 | `1.0` | advanced | chronicle.history, content.text, dialogue | history.eras, content.text | How strongly chroniclers' culture slants era names and book text (0 = neutral). The only chronicler knob (dialogue.chronicler_bias merged into it). |
+| `history.era_min_years` | int | 1..30 | `5` | advanced | chronicle.history | history.eras | Shortest era that gets a name. |
 
 ### Fire & Remediation (`fire`)
 
@@ -398,7 +440,8 @@ Day length, compression, seasons.
 | `time.travel_compression` | float | 1.0..1000.0 | `180.0` | advanced | player, chronicle.history | - | Extra compression during overland fast travel (default: 3-day trip ~30 s). |
 | `time.rest_compression` | float | 1.0..1000.0 | `120.0` | advanced | player | - | Extra compression while sleeping/waiting. |
 | `time.days_per_season` | int | 30..180 (days) | `90` | advanced | weather, chronicle.economy | - | Season length. Must divide the 360-day year (30, 36, 40, 45, 60, 72, 90, 120, 180); default 4 seasons of 3 months. |
-| `time.start_season` | enum | spring \| summer \| autumn \| winter \| random | `"spring"` | advanced | weather | - | Season at jump-in. |
+| `time.start_season` | enum | spring \| summer \| autumn \| winter \| random | `"random"` | basic | weather, chronicle.history, director | player.backgrounds | Season at jump-in (random draws on GEN_Background key 1). This is the knob CULTURES/DESIGN_DATA_INDEX requested as start.season; the existing key is kept. |
+| `start.near_holiday_days` | int | 0..10 | `2` | basic | chronicle.history, director | player.backgrounds | The game opens this many days before a core holiday of the start culture (0 = calendar start). Draws on GEN_Background key 1. |
 
 ### Weather (`weather`)
 
@@ -423,6 +466,14 @@ Pressure, species families, lairs, raids, undead.
 | `monsters.raid_rate` | float | 0.0..3.0 | `1.0` | advanced | chronicle.monsters | monsters.raids | Raid frequency. |
 | `monsters.undead` | enum | off \| rare \| normal \| plentiful | `"normal"` | advanced | chronicle.monsters | monsters.lairs | Undead share and rising rate. |
 | `monsters.night_bonus` | float | 0.0..3.0 | `1.0` | advanced | chronicle.monsters | monsters.lairs | Night-only monster weight multiplier. |
+| `monsters.migration_rate` | float | 0.0..3.0 | `1.0` | advanced | chronicle.monsters | monsters.raids | Scales MON_Migrate separately from raids. |
+| `monsters.sim_coupling` | float | 0.0..2.0 | `1.0` | advanced | chronicle.monsters | monsters.responses | Multiplies every monster sim_responses magnitude (0 = monsters ignore famine, war and curses). |
+| `monsters.recolonize_years` | float | 0.0..20.0 (years) | `3.0` | advanced | chronicle.monsters | monsters.lairs | How long a cleared lair stays empty before a new species may claim it. |
+| `monsters.named_rate` | float | 0.0..3.0 | `1.0` | advanced | chronicle.monsters | monsters.lairs | Rate of notable-monster promotion at lair stage >= 3. |
+| `monsters.brood_pulse` | bool |  | `true` | advanced | chronicle.monsters | monsters.lairs | Spring brood pulse for nest_brood species (P7 monthly lair slice). |
+| `monsters.harvest_display` | enum | auto \| inventory_only | `"auto"` | advanced | content.npc, ui | - | auto shows carcass work at the gore level; inventory_only hides it even at gore=full. *(scope: player)* |
+| `monsters.growth_cadence` | enum | yearly \| monthly \| session | `"monthly"` | advanced | chronicle.monsters | monsters.lairs | Lair growth slice: monthly (default; the 5 stages move inside play sessions), yearly (epoch-style), session (weekly stir pass for every lair). |
+| `monsters.fauna_density` | float | 0.0..3.0 | `1.0` | advanced | bubble | bubble.fauna | Huntable game spawned around the player from biome fauna.game[] (bubble.fauna). |
 
 ### Magic (`magic`)
 
@@ -430,13 +481,24 @@ Prevalence, schools, NPC casters, legality, backlash, surges.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `magic.prevalence` | enum | none \| rare \| common \| everywhere | `"common"` | basic | worldgen, chronicle.people, magic | - | How common magic users and magical sites are. |
+| `magic.prevalence` | enum | none \| rare \| common \| everywhere | `"common"` | basic | worldgen, chronicle.people, magic | worldgen.ley, magic.aptitude, magic.lore, magic.guilds | How common magic users and magical sites are. |
 | `magic.npc_casters` | enum | none \| law_abiding \| personality \| anyone | `"personality"` | advanced | chronicle.people, magic | magic.npc_casting | Who among NPCs casts in public. |
 | `magic.backlash` | float | 0.0..2.0 | `1.0` | advanced | magic | magic.backlash | Overcast backlash strength. |
-| `magic.schools` | set | pyre \| rime \| tempest \| earthcraft \| litany | `["pyre", "rime", "tempest", "earthcraft", "litany"]` | advanced | magic, chronicle.people | - | Enabled schools. |
-| `magic.legality` | enum | culture \| free \| licensed \| feared \| banned | `"culture"` | advanced | chronicle.politics, chronicle.people | magic.npc_casting | Default legal status of magic ('culture' = each culture decides). |
-| `magic.wild_surges` | float | 0.0..2.0 | `1.0` | advanced | magic | magic.surges | Chance scale of wild-magic surges in arcane biomes. |
-| `magic.cell_cap` | int | 1000..200000 | `20000` | hidden | matter, perf | - | Hard cap on MatterSim cells touched per cast. |
+| `magic.schools` | set | heat \| cold \| charge \| water \| earth \| rot \| sanctity \| mind \| air | `["heat", "cold", "charge", "water", "earth", "sanctity"]` | advanced | magic, chronicle.people | - | Enabled schools, by core substance id (one school = one substance = one skill, MAGIC §2). Default: the 6 v1 schools; rot, mind and air come in at M9 (lead decision 2026-12-10). Theme names (Pyre, Rime, Tempest, Tide, Earthcraft, Litany...) live in the theme pack. |
+| `magic.legality` | enum | culture \| free \| licensed \| feared \| banned | `"culture"` | advanced | chronicle.politics, chronicle.people | magic.npc_casting, magic.witch_hunts | Default legal status of magic ('culture' = each culture decides). |
+| `magic.wild_surges` | float | 0.0..2.0 | `1.0` | advanced | magic | magic.surges, magic.local | Chance scale of wild-magic surges in arcane biomes. |
+| `magic.cell_cap` | int | 1000..200000 | `20000` | hidden | matter, perf | - | Hard cap on MatterSim cells touched per cast. *(scope: machine)* |
+| `magic.cost_scale` | float | 0.25..3.0 (tested 0.5..2.0) | `1.0` | advanced | magic | - | Global Will cost (a difficulty lever). |
+| `magic.will_regen` | float | 0.25..4.0 | `1.0` | advanced | magic, player | - | Will regeneration multiplier. |
+| `magic.learning_speed` | float | 0.25..4.0 | `1.0` | advanced | magic, player | - | Practice and lesson gains. |
+| `magic.spellmaking` | enum | free \| tutor_only \| off | `"free"` | advanced | magic, ui | - | Daggerfall-style spell composer: free, only with a tutor, or off. |
+| `magic.mind_spells` | bool |  | `true` | advanced | magic, chronicle.people | - | Mind magic allowed (school mind, M9+). |
+| `magic.profane` | bool |  | `true` | advanced | magic, chronicle.people | - | Profane modifier and necromancy allowed. |
+| `magic.lore_density` | float | 0.0..3.0 | `1.0` | advanced | magic, chronicle.people, content.loot | magic.lore | Tomes, tutors and shrine glyphs (scales magic.lore / MAG_Lore). |
+| `magic.guild_politics` | float | 0.0..3.0 | `1.0` | advanced | chronicle.politics | magic.guilds | Rate of guild Situations: founding, schisms, licensing raids (MAG_Guild). |
+| `magic.witch_hunts` | float | 0.0..3.0 | `1.0` | advanced | chronicle.politics, chronicle.quests | magic.witch_hunts | Witch-trial rate: witnessed spells under feared/banned law, plus scapegoating after misfortune under any regime but free. The ONLY witch-hunt knob (MAG_WitchHunt). |
+| `magic.ley_density` | float | 0.0..3.0 | `1.0` | advanced | worldgen, magic | worldgen.ley | Ley nodes placed at worldgen (WG_Ley). |
+| `magic.cast_variance` | float | 0.0..2.0 | `1.0` | advanced | magic | magic.local | Bolt spread and arc randomness (local, magic.local). |
 
 ### Combat (`combat`)
 
@@ -444,15 +506,21 @@ Style (simple/directional), difficulty, permadeath, destruction.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `combat.style` | enum | simple \| directional \| ~~arcade~~ | `"simple"` | basic | combat, ui | combat.local | simple = Barony/Minecraft immediacy (tap light, hold heavy, block, dodge, shove). directional = Mount & Blade swings from mouse direction. Weapon families, stances and timings are shared. **[owner #6]** *(live)* |
-| `combat.directional_assist` | float | 0.0..1.0 | `0.5` | advanced | combat | - | Directional style only: snap-to-best-direction assist. **[owner #6]** *(live)* |
+| `combat.style` | enum | simple \| directional \| ~~arcade~~ | `"simple"` | basic | combat, ui | combat.local | simple = Barony/Minecraft immediacy (tap light, hold heavy, block, dodge, shove). directional = Mount & Blade swings from mouse direction. Weapon families, stances and timings are shared. **[owner #6]** *(live)* *(scope: player)* |
+| `combat.directional_assist` | float | 0.0..1.0 | `0.5` | advanced | combat | - | Directional style only: snap-to-best-direction assist. **[owner #6]** *(live)* *(scope: player)* |
 | `combat.difficulty` | enum | story \| easy \| normal \| hard \| brutal | `"normal"` | basic | combat, chronicle.monsters | combat.local | Damage/AI scale. *(live)* |
 | `combat.friendly_fire` | enum | off \| reduced \| full | `"reduced"` | advanced | combat, magic | - | Damage to allies. |
 | `combat.permadeath` | bool |  | `false` | basic | player, ui | combat.defeat | Off (default): defeat becomes a situation (robbed, in debt, captured, rescued). On: death ends the character. **[owner #5]** |
 | `combat.defeat_outcomes` | set | robbed \| debt \| captured \| rescued | `["robbed", "debt", "captured", "rescued"]` | advanced | player, chronicle.quests | combat.defeat | Which defeat situations can happen when permadeath is off. |
 | `combat.destruction` | enum | off \| light \| full | `"full"` | advanced | combat, matter | - | Breakable doors/crates/walls. |
-| `combat.hit_stop` | float | 0.0..2.0 | `1.0` | advanced | combat | - | Hit-stop/feedback strength. *(live)* |
+| `combat.hit_stop` | float | 0.0..2.0 | `1.0` | advanced | combat | - | Hit-stop/feedback strength. *(live)* *(scope: player)* |
 | `combat.autoresolve_variance` | float | 0.0..2.0 (tested 0.3..2.0) | `1.0` | advanced | chronicle.politics | combat.autoresolve | Luck in off-screen (autoresolved) battles; 0 = the bigger host always wins. |
+| `combat.arms_level` | float | 0.0..2.0 | `1.0` | advanced | content.npc, combat | combat.loadout | How armed commoners are (frontier and Dark Age presets about 1.5). |
+| `combat.wounds` | enum | off \| rare \| normal \| harsh | `"normal"` | advanced | player, chronicle.people | combat.defeat | Lasting-injury chance on defeat; harsh enables lost hands (Person.wounds bits, combat/hit_zones.json). |
+| `combat.npc_mercy` | float | 0.0..2.0 | `1.0` | advanced | combat, chronicle.quests | combat.defeat | Scales NPC sparing; how often fights end in Situations instead of death. |
+| `combat.max_attackers` | int | 0..8 | `0` | advanced | combat | - | Attack tokens per target (0 = from combat.difficulty). |
+| `combat.durability` | enum | off \| light \| full | `"full"` | advanced | combat | - | Weapon and armour wear. |
+| `combat.helmet_vision` | bool |  | `true` | advanced | combat, player | - | First-person great-helm view slit (combat feel). *(live)* *(scope: player)* |
 
 ### Tone & Content (`tone`)
 
@@ -460,17 +528,20 @@ Gore, dark places and events, whimsy, variety, ageing.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `content.gore` | enum | off \| low \| full | `"low"` | basic | combat, content.npc, content.poi, ui | - | off: no blood, empty nooses, shrouded mounds, bloodless gibs (wood/cloth chips). low (the reference's level): dried stains, bones, hooded hanged figures cut down within a day, dry remains in gibbets, no flesh. full: fresh blood that dries into stains, voxel gibs, remains keep their clothing, bodies left at gallows and battlefields. Never on children; never in cosy interiors except as an event. Display only: the sim state and hash never depend on it (STYLE_RULES §7.2, SIM_CONTRACT §14.4). **[owner #3]** *(live)* |
+| `content.gore` | enum | off \| low \| full | `"low"` | basic | combat, content.npc, content.poi, ui, dialogue, content.text | - | off: no blood, empty nooses, shrouded mounds, bloodless gibs (wood/cloth chips). low (the reference's level): dried stains, bones, hooded hanged figures cut down within a day, dry remains in gibbets, no flesh. full: fresh blood that dries into stains, voxel gibs, remains keep their clothing, bodies left at gallows and battlefields. Never on children; never in cosy interiors except as an event. Display only: the sim state and hash never depend on it (STYLE_RULES §7.2, SIM_CONTRACT §14.4). **[owner #3]** *(live)* *(scope: player)* |
 | `content.gore_decay_days` | float | 0.5..30.0 (days) | `3.0` | advanced | content.poi, fire_response | - | Game days for event gore to be cleaned, buried or cut down by NPCs (visible remediation, STYLE_RULES §7.2). **[owner #3]** |
 | `content.dark_places` | float | 0.0..3.0 (tested 0.25..2.0) | `1.0` | basic | worldgen, content.poi | worldgen.poi | Weight multiplier on dark POIs (gallows, crypts, plague pits, barrows, battlefields, witch huts). **[owner #3]** |
-| `content.dark_events` | float | 0.0..3.0 | `1.0` | advanced | chronicle.history, chronicle.politics | history.dark_events | Rate of public dark events (executions, plague carts, burnings, hangings) emitted by laws and injectors. **[owner #3]** |
-| `content.whimsy` | float | 0.0..2.0 | `1.0` | advanced | content.flora, content.building, content.npc | content.building, content.flora, bubble.local | Flower/critter density, painted bays, bunting, window boxes, quirky NPC props. |
-| `content.variety` | float | 0.0..2.0 | `1.0` | advanced | content.building, content.npc, content.flora | people.looks, content.building, content.settlement_layout, content.flora, bubble.local | Master jitter range for content generation. |
+| `content.dark_events` | float | 0.0..3.0 | `1.0` | advanced | chronicle.history, chronicle.politics, worldgen, chronicle.quests | history.dark_events | Rate of public dark events (executions, plague carts, burnings, hangings) emitted by laws and injectors. **[owner #3]** |
+| `content.whimsy` | float | 0.0..2.0 | `1.0` | advanced | content.flora, content.building, content.npc, dialogue | content.building, content.flora, bubble.local | Flower/critter density, painted bays, bunting, window boxes, quirky NPC props. |
+| `content.variety` | float | 0.0..2.0 | `1.0` | advanced | content.building, content.npc, content.flora | people.looks, content.building, content.settlement_layout, content.flora, bubble.local, content.text, combat.loadout, monsters.looks, crafting.profiles, crafting.look | Master jitter range for content generation. |
 | `content.flora_density` | float | 0.0..2.0 (tested 0.25..1.75) | `1.0` | advanced | content.flora, terrain_fn | content.flora | Multiplier on every biome flora[] and ground_cover[] density; 1.0 = the biome files (and the reference slice). |
 | `content.clutter` | float | 0.0..2.0 | `1.0` | advanced | content.building | content.interior_clutter | Interior dressing density. |
 | `content.age_bias` | float | -1.0..1.0 | `0.0` | advanced | content.building | content.building | -1 freshly built .. +1 ancient and patched. |
 | `content.storeys_max` | int | 1..3 (tested 1..2) | `2` | advanced | content.building | content.building | Max storeys (3 is experimental). |
 | `content.ruin_frequency` | float | 0.0..3.0 | `1.0` | advanced | chronicle.history, content.settlement | content.ruins | Abandoned/ruined sites kept and built over. |
+| `content.history_marks` | float | 0.0..2.0 | `1.0` | advanced | content.building, content.settlement | content.ruins | How strongly sieges, fires, booms, plagues and conquests stay visible in buildings (0 = rebuilt seamlessly). |
+| `content.lock_rate` | float | 0.0..3.0 | `1.0` | advanced | content.building | content.interior_clutter | Share and tier of locked doors and containers (drawn on CNT_Interior). |
+| `tone.audio_variety` | float | 0.0..2.0 | `1.0` | advanced | audio | bubble.local | Sound variation: material sfx, bark voices, ambience (bubble.local). *(live)* *(scope: player)* |
 
 ### Dungeons (`dungeon`)
 
@@ -483,7 +554,7 @@ Depth, loops, set pieces, eras, traps, loot.
 | `dungeon.set_pieces` | int_range | 0..3 | `[1, 2]` | advanced | content.dungeon | content.dungeon | Hero rooms per dungeon. |
 | `dungeon.era_layers` | int | 1..2 | `2` | advanced | content.dungeon | content.dungeon | Max era layers. |
 | `dungeon.trap_rate` | float | 0.0..2.0 | `1.0` | advanced | content.dungeon | content.dungeon | Trap density. |
-| `dungeon.loot_richness` | float | 0.0..3.0 | `1.0` | advanced | content.loot | content.loot | Loot table quality/quantity. |
+| `dungeon.loot_richness` | float | 0.0..3.0 | `1.0` | advanced | content.loot | content.loot, quests.rewards | Loot table quality/quantity. |
 
 ### Quests (`quests`)
 
@@ -496,7 +567,48 @@ Density, moot, clocks, twists, director, hints.
 | `quests.clock_speed` | float | 0.25..3.0 | `1.0` | advanced | chronicle.quests | quests.clocks | Situation clock speed. |
 | `quests.twist_rate` | float | 0.0..1.0 | `0.3` | advanced | chronicle.quests | quests.twists | Chance a quest gets a beat-template twist. |
 | `quests.director_strength` | enum | off \| gentle \| normal \| insistent | `"normal"` | advanced | director | director.nudge | How hard the situation director nudges the sim near the player. |
-| `quests.journal_hints` | enum | full \| light \| none | `"light"` | advanced | ui | - | Journal guidance. *(live)* |
+| `quests.journal_hints` | enum | full \| light \| none | `"light"` | advanced | ui | - | Journal guidance. *(live)* *(scope: player)* |
+| `quests.reward_scale` | float | 0.25..3.0 | `1.0` | advanced | chronicle.quests | quests.rewards | Quest reward size (scales QST_Reward; split from dungeon.loot_richness). |
+| `quests.complication_rate` | float | 0.0..2.0 | `1.0` | advanced | chronicle.quests | quests.complications | How often a Situation spawns a complication (QST_Complication). 0 = none. |
+| `quests.callback_rate` | float | 0.0..2.0 | `1.0` | advanced | chronicle.quests | quests.callbacks | Delayed consequence callbacks with real people (QST_Callback). 0 = consequences never come back to you. |
+| `quests.lure_rate` | float | 0.0..2.0 | `1.0` | advanced | chronicle.quests, director | quests.templates | How often 'opportunity' Situations (treasure rumours, contests, ruins, pilgrimages, bounties) appear. |
+| `quests.opening_hook` | bool |  | `true` | basic | director, chronicle.quests | director.nudge | Arrival start picker: the start guarantees a loud notable, a boiling Situation, a dark POI in sight, a physics toy and a personal tie (QST_Director key 0). |
+| `quests.arrival_director_days` | int | 0..5 | `2` | advanced | director | director.nudge | Game days the director stays in arrival mode after jump-in. |
+
+### Dialogue & Text (`dialogue`)
+
+How people talk: verbosity, variety, quirks, barks, persuasion (DIALOGUE.md).
+
+| Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
+|---|---|---|---|---|---|---|---|
+| `dialogue.verbosity` | enum | terse \| normal \| chatty | `"normal"` | basic | dialogue, ui | dialogue.lines | Optional clauses kept; terse suits fast players. *(live)* *(scope: player)* |
+| `dialogue.variety` | float | 0.0..2.0 | `1.0` | advanced | dialogue | dialogue.lines | Flattens or sharpens line weights; 0 = each person repeats their most characteristic lines. |
+| `dialogue.quirk_tics` | float | 0.0..2.0 | `1.0` | advanced | dialogue | dialogue.lines | How often quirks interrupt speech (the first-meeting tic stays guaranteed). |
+| `dialogue.deed_talk` | float | 0.0..3.0 (tested 0.5..2.0) | `1.0` | advanced | dialogue | dialogue.lines | How readily people bring up your deeds. |
+| `dialogue.bark_rate` | float | 0.0..3.0 | `1.0` | advanced | dialogue | bubble.local | Ambient bark frequency. *(live)* |
+| `dialogue.persuasion_difficulty` | float | 0.25..3.0 | `1.0` | advanced | dialogue, player | dialogue.persuasion | Divides attitude success chances. |
+
+### Crafting (`crafting`)
+
+Forging, cooking and alchemy derived from materials; NPC CraftProfiles; bounded item promotion (CRAFTING.md).
+
+| Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
+|---|---|---|---|---|---|---|---|
+| `crafting.complexity` | enum | simple \| standard \| deep | `"simple"` | advanced | player, ui | - | simple: process auto-optimal for your skill, 3 numbers on the card; standard: you choose fuel, quench and temper, hammer timing counts half; deep: exact numbers, every parameter. Per-player preference; the committed craft command carries the chosen parameters. Default revisited after the M7 playtest. *(scope: player)* |
+| `crafting.variance` | float | 0.0..2.0 | `1.0` | advanced | crafting | crafting.variance, crafting.local | Craft variance (CRF_Variance spread). 0 = perfectly repeatable. |
+| `crafting.discovery` | enum | open \| journal \| hidden | `"journal"` | advanced | crafting, ui | - | How material properties are revealed. |
+| `crafting.spoilage` | float | 0.0..3.0 | `1.0` | advanced | crafting, player, chronicle.economy | crafting.feasts, crafting.local | Food and potion decay rate; 0 = never spoils. |
+| `crafting.buff_strength` | float | 0.0..2.0 | `1.0` | advanced | crafting, player | - | Food and drink buff magnitudes. |
+| `crafting.power_cap` | float | 0.7..1.3 (tested 0.9..1.1) | `1.0` | advanced | crafting, combat | - | Scales the 1.40 x base damage ceiling for crafted items. |
+| `crafting.max_quirks` | int | 0..2 | `2` | advanced | crafting | - | Quirks per item. Capped at 2 by Item.quirks u8[2]. |
+| `crafting.regional_spread` | float | 0.0..2.0 | `1.0` | advanced | crafting, content.npc, chronicle.economy | crafting.profiles | How strongly regional NPC goods differ (0 = everyone makes the same item). |
+| `crafting.resource_personality` | float | 0.0..2.0 | `1.0` | advanced | chronicle.people | people.traits | How much local resources nudge trait means at genesis. |
+| `crafting.lore_density` | float | 0.0..3.0 | `1.0` | advanced | crafting, content.loot | crafting.lore | Masters, notes and books that teach crafting. |
+| `crafting.feast_impact` | float | 0.0..2.0 | `1.0` | advanced | chronicle.people, crafting | crafting.feasts | Opinion and fame from feasts. |
+| `crafting.station_required` | bool |  | `true` | advanced | crafting | - | False = craft anywhere (relaxed). |
+| `crafting.promoted_cap` | int | 16..256 | `64` | advanced | crafting, perf | - | Promoted Item entities per player before least-recently-referenced demotion (bounds entity growth). |
+| `crafting.settlement_item_cap` | int | 0..32 | `8` | advanced | crafting, perf | - | Promoted Item entities held by NPCs per settlement (GAPS P8). |
+| `crafting.cold_short` | bool |  | `true` | advanced | crafting | - | Bog iron's cold-short flaw (brittle in frost). Its own toggle (lead decision 2026-12-10) so taiga campaigns can drop it without crafting.max_quirks = 0. |
 
 ### Player (`player`)
 
@@ -504,16 +616,19 @@ Progression, needs, companions, camera, crime.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `camera.default` | enum | first_person \| third_person | `"first_person"` | basic | player | - | Starting camera; both are always available. **[owner #2]** *(live)* |
+| `camera.default` | enum | first_person \| third_person | `"first_person"` | basic | player | - | Starting camera; both are always available. **[owner #2]** *(live)* *(scope: player)* |
 | `player.skill_rate` | float | 0.25..4.0 | `1.0` | advanced | player | - | Use-based skill gain speed. |
 | `player.perk_pace` | float | 0.5..2.0 | `1.0` | advanced | player | - | Perk threshold scale. |
 | `player.morphology` | enum | off \| tint \| ~~full~~ | `"tint"` | advanced | player, content.npc | - | Deeds marking the body. |
 | `player.companion_cap` | int | 0..4 | `4` | advanced | player | - | Max travelling companions. |
 | `player.companion_death` | bool |  | `true` | advanced | player | - | Companions can die permanently. |
-| `player.needs` | enum | off \| wet_cold \| full | `"wet_cold"` | advanced | player, conditions | - | Survival needs. |
+| `player.needs` | enum | off \| wet_cold \| full | `"wet_cold"` | advanced | player, conditions, crafting | - | Survival needs (GAPS G-5). off: none. wet_cold: body temperature from MatterSim ambient + soak + clothing insulation; cold slows stamina regen then grip; hypothermia downs you (a 'rescued' defeat). full: wet_cold + hunger (one meal per game day restores; two missed meals give -25% stamina regen; never kills, it downs) + fatigue (sleep resets; 48 h awake blurs vision and slows Will regen). Cooked-food buffs apply at every setting (CRAFTING §9). full lands at M11. |
 | `player.crime_witnesses` | enum | lenient \| realistic \| omniscient | `"realistic"` | advanced | player, chronicle.people | crime.witness | How crimes are noticed. |
 | `player.property_upkeep` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.economy | - | Property costs. |
 | `player.background_mode` | enum | generated \| preset \| custom | `"generated"` | advanced | ui, chronicle.people | player.backgrounds | Default background picker mode. |
+| `player.gather_yield` | float | 0.0..3.0 | `1.0` | advanced | player, chronicle.player | player.gather | Yield of mining, foraging, hunting and fishing (PLR_Gather). |
+| `player.farm_variance` | float | 0.0..2.0 | `1.0` | advanced | player, chronicle.player | player.farm | Spread of crop and livestock yields on the player's farm (PLR_Farm). |
+| `player.gamble_luck` | float | 0.0..2.0 | `1.0` | advanced | chronicle.player | player.gamble | House edge in dice and card games (PLR_Gamble; 1 = the owner's Greed sets the edge). |
 
 ### Travel (`travel`)
 
@@ -550,10 +665,17 @@ Not RNG; budgets that keep huge worlds cheap.
 
 | Key | Type | Range / options | Default | Tier | Read by | RNG streams | Description |
 |---|---|---|---|---|---|---|---|
-| `perf.bubble_radius_m` | float | 32.0..150.0 (m) | `48.0` | hidden | perf | - | Full-resolution bubble radius. |
+| `perf.bubble_radius_m` | float | 32.0..150.0 (m) | `48.0` | hidden | perf | - | Full-resolution bubble radius. *(scope: machine)* |
 | `perf.notable_budget` | int | 500..20000 | `4000` | hidden | perf, chronicle.people | - | Max notables in the World tier; notable density auto-scales down to fit on huge worlds. |
 | `perf.max_settlements` | int | 10..5000 (tested 10..400) | `400` | hidden | perf, worldgen | - | Hard cap on settlements; on massive worlds density is lowered to fit (warned). |
-| `perf.matter_radius_m` | float | 8.0..64.0 | `24.0` | hidden | perf, matter | - | MatterSim focus radius. |
+| `perf.matter_radius_m` | float | 8.0..64.0 | `24.0` | hidden | perf, matter | - | MatterSim focus radius. *(scope: machine)* |
+| `magic.cells_per_second` | int | 10000..400000 | `60000` | hidden | matter, perf | - | Per-second Bubble budget of MatterSim cells touched by magic. *(scope: machine)* |
+| `magic.npc_cast_budget` | int | 0..16 | `4` | hidden | magic, perf | - | NPC casts per second in the Bubble. *(scope: machine)* |
+| `magic.burning_cells_cap` | int | 1000..40000 | `6000` | hidden | matter, perf | - | Hard cap on fire cells from magic ignitions. *(scope: machine)* |
+| `perf.quality` | enum | low \| medium \| high \| ultra \| custom | `"high"` | advanced | perf, ui | - | Quality preset (auto-detected on first run). Choosing an option writes the perf knobs it lists; custom writes nothing. World-shaping budgets (perf.notable_budget, perf.max_settlements) are world config and NOT part of it. *(scope: machine)* *(arrives M8)* Presets: low = `perf.bubble_radius_m=32.0`, `perf.matter_radius_m=12.0`, `perf.lod_ring_m=96.0`, `perf.light_pool=8`, `perf.flora_draw_scale=0.5`, `magic.cells_per_second=20000`; medium = `perf.bubble_radius_m=40.0`, `perf.matter_radius_m=18.0`, `perf.lod_ring_m=128.0`, `perf.light_pool=16`, `perf.flora_draw_scale=0.75`, `magic.cells_per_second=40000`; high = `perf.bubble_radius_m=48.0`, `perf.matter_radius_m=24.0`, `perf.lod_ring_m=192.0`, `perf.light_pool=32`, `perf.flora_draw_scale=1.0`, `magic.cells_per_second=60000`; ultra = `perf.bubble_radius_m=64.0`, `perf.matter_radius_m=32.0`, `perf.lod_ring_m=256.0`, `perf.light_pool=64`, `perf.flora_draw_scale=1.0`, `magic.cells_per_second=120000`. |
+| `perf.lod_ring_m` | float | 64.0..512.0 (m) | `192.0` | hidden | perf, terrain_fn | - | Outer edge of the 1/4 m LOD ring; heightfield beyond. *(scope: machine)* |
+| `perf.light_pool` | int | 4..128 | `32` | hidden | perf | - | Dynamic light pool size (carried lights, spell lights, fires; STYLE_RULES light priority). *(scope: machine)* |
+| `perf.flora_draw_scale` | float | 0.25..1.0 | `1.0` | hidden | perf, content.flora | - | Share of planned flora instances drawn (presentation only; the plan is unchanged). *(scope: machine)* |
 
 ### Randomness (`rng`)
 
@@ -575,6 +697,17 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 | `rng.salt.cnt` | int | 0..4294967295 | `0` | advanced | chronicle.history | - | Salt mixed into every 'cnt' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only. |
 | `rng.salt.trv` | int | 0..4294967295 | `0` | advanced | chronicle.history | - | Salt mixed into every 'trv' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only. |
 | `rng.salt.mag` | int | 0..4294967295 | `0` | advanced | chronicle.history | - | Salt mixed into every 'mag' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only. |
+| `rng.salt.crf` | int | 0..4294967295 | `0` | advanced | chronicle.history | - | Salt mixed into every 'crf' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only. |
+| `rng.salt.plr` | int | 0..4294967295 | `0` | advanced | chronicle.history | - | Salt mixed into every 'plr' stream (SIM_CONTRACT §4.1). Change it to reroll this domain only. |
+
+### Option migrations and aliases
+
+Old option names are rewritten on load (§5.4). Aliases are names other design docs requested; they resolve to the listed knob and are never written.
+
+| Knob or alias | Since schema | Mapping |
+|---|---|---|
+| `magic.schools` | 2 | pyre → heat, rime → cold, tempest → charge, earthcraft → earth, litany → sanctity |
+| `start.season` (alias) | - | → `time.start_season` |
 
 ## 12. RNG stream registry (generated)
 
@@ -591,10 +724,10 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 | `worldgen.poi` | sim | WG_POI, WG_Lairs, CNT_BiomePOI | `world.poi_density`, `world.dungeon_density`, `content.dark_places` |  |
 | `worldgen.culture` | sim | WG_Cultures | `culture.count`, `culture.style_spread` |  |
 | `worldgen.factions` | sim | WG_Factions | `politics.realm_count`, `politics.minor_realms`, `politics.max_realm_share`, `politics.government_mix`, `politics.independents`, `factions.guilds`, `factions.cults`, `factions.bandits`, `factions.orders`, `factions.monster_tribes` |  |
-| `people.traits` | sim | GEN_Traits, GEN_Ambition | `people.trait_spread` |  |
+| `people.traits` | sim | GEN_Traits, GEN_Ambition | `people.trait_spread`, `people.hardship_imprint`, `crafting.resource_personality` |  |
 | `people.quirks` | sim | GEN_Quirks | `people.quirk_count` |  |
-| `people.names` | sim | GEN_Name | `people.name_style` |  |
-| `people.looks` | sim | GEN_Look, CNT_NpcLook | `content.variety`, `people.uniqueness_strictness` |  |
+| `people.names` | sim | GEN_Name | `people.name_style`, `culture.border_blend` |  |
+| `people.looks` | sim | GEN_Look, CNT_NpcLook | `content.variety`, `people.uniqueness_strictness`, `culture.border_blend` |  |
 | `people.decisions` | sim | PPL_Decision | `sim.dynamism` |  |
 | `people.demography` | sim | DEM_Birth, DEM_Death, DEM_Marriage, DEM_Illness, DEM_Twins, DEM_NotableDeath | `people.demography_rate` |  |
 | `rumor.spread` | sim | PPL_Rumour, TRV_News | `people.rumor_speed`, `systems.rumor_delay` |  |
@@ -602,30 +735,30 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 | `economy.caravans` | sim | ECO_Caravan, ECO_Trade | `economy.caravan_density` |  |
 | `politics.plots` | sim | POL_Plot | `politics.plot_rate`, `systems.plots` |  |
 | `politics.war` | sim | POL_War | `politics.war_frequency`, `politics.war_curve` |  |
-| `politics.succession` | sim | POL_Succession | `politics.succession_laws`, `systems.succession_crises` |  |
+| `politics.succession` | sim | POL_Succession | `politics.succession_laws`, `systems.succession_crises`, `politics.election_volatility` |  |
 | `politics.colonies` | sim | POL_Colony | `politics.colony_founding` |  |
 | `history.injectors` | sim | INJ_Roll, INJ_Plague, INJ_Drought, INJ_MonsterMigration, INJ_Omen, INJ_Prophet, INJ_OreStrike | `sim.injector_rate`, `sim.injector_set`, `sim.dynamism` |  |
 | `history.dark_events` | sim | INJ_DarkEvent | `content.dark_events` |  |
-| `monsters.lairs` | sim | MON_LairGrowth, MON_Spawn, MON_Bestiary | `monsters.pressure`, `monsters.lair_growth`, `monsters.species_set`, `monsters.undead`, `monsters.night_bonus` |  |
-| `monsters.raids` | sim | MON_Raid, MON_Migrate | `monsters.raid_rate` |  |
+| `monsters.lairs` | sim | MON_LairGrowth, MON_Spawn, MON_Bestiary | `monsters.pressure`, `monsters.lair_growth`, `monsters.species_set`, `monsters.undead`, `monsters.night_bonus`, `monsters.growth_cadence`, `monsters.brood_pulse`, `monsters.named_rate`, `monsters.recolonize_years` |  |
+| `monsters.raids` | sim | MON_Raid, MON_Migrate, MON_Hunt | `monsters.raid_rate`, `monsters.migration_rate` |  |
 | `weather.fronts` | sim | TRV_Weather | `weather.variability`, `weather.severity`, `weather.biome_specials` |  |
-| `quests.templates` | sim | QST_Detect, QST_Beat | `quests.density` |  |
+| `quests.templates` | sim | QST_Detect, QST_Beat | `quests.density`, `quests.lure_rate` |  |
 | `quests.twists` | sim | QST_Twist | `quests.twist_rate` |  |
 | `quests.clocks` | sim | QST_Moot | `quests.clock_speed` |  |
-| `director.nudge` | sim | QST_Director | `quests.director_strength` |  |
+| `director.nudge` | sim | QST_Director | `quests.director_strength`, `quests.opening_hook`, `quests.arrival_director_days` |  |
 | `content.building` | planner | CNT_BuildingPlan | `content.variety`, `content.age_bias`, `content.storeys_max`, `culture.biome_adaptation`, `content.whimsy` |  |
-| `content.settlement_layout` | planner | CNT_SettlementPlan | `settlement.firebreak_density`, `content.variety`, `settlement.walls_threshold` |  |
-| `content.interior_clutter` | planner | CNT_Interior | `content.clutter` |  |
+| `content.settlement_layout` | planner | CNT_SettlementPlan | `settlement.firebreak_density`, `content.variety`, `settlement.walls_threshold`, `settlement.district_contrast`, `settlement.rural_spread` |  |
+| `content.interior_clutter` | planner | CNT_Interior | `content.clutter`, `content.lock_rate` |  |
 | `content.flora` | planner | CNT_Flora | `content.flora_density`, `content.whimsy`, `content.variety`, `biomes.edge_blend_m` |  |
-| `content.ruins` | planner | CNT_Ageing | `content.ruin_frequency` |  |
+| `content.ruins` | planner | CNT_Ageing | `content.ruin_frequency`, `content.history_marks` |  |
 | `content.dungeon` | planner | CNT_DungeonPlan | `dungeon.depth`, `dungeon.loop_ratio`, `dungeon.set_pieces`, `dungeon.era_layers`, `dungeon.trap_rate` |  |
-| `content.loot` | sim | CNT_Loot, QST_Reward | `dungeon.loot_richness` |  |
+| `content.loot` | sim | CNT_Loot | `dungeon.loot_richness` |  |
 | `fire.town_ignition` | sim | FIRE_Ignite | `sim.town_fire_rate`, `magic.fire_spread_in_towns`, `magic.fire_spread_rate` |  |
 | `fire.response` | sim | FIRE_Response | `sim.fire_response`, `sim.fire_brigade_share`, `sim.fire_response_delay_s`, `sim.firebreak_demolition` |  |
 | `fire.rebuild` | sim | FIRE_Rebuild | `sim.rebuild_rate` |  |
 | `biome.quirks` | planner | CNT_BiomeQuirk | `biomes.quirk_intensity` |  |
 | `travel.encounters` | sim | TRV_Encounter | `travel.encounter_rate` |  |
-| `player.backgrounds` | sim | GEN_Background | `player.background_mode` |  |
+| `player.backgrounds` | sim | GEN_Background | `player.background_mode`, `start.near_holiday_days`, `time.start_season` |  |
 | `combat.local` | local | - | `combat.difficulty`, `combat.style` | Local tier, not in the determinism contract (Invariant 2); still parameterised. |
 | `magic.surges` | sim | MAG_Surge | `magic.wild_surges` |  |
 | `magic.backlash` | sim | MAG_Backlash | `magic.backlash` |  |
@@ -634,7 +767,7 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 | `system.structural` | sim | SYS_ApplyOrder, SYS_IdSalt, SYS_Diag | `rng.salt.sys` | Structural: apply-order shuffle, ID-hash salt, diagnostics. No intensity; salt only (SIM_CONTRACT §13.3). |
 | `worldgen.provinces` | sim | WG_Provinces | `world.province_scale`, `world.size` |  |
 | `economy.roads` | sim | WG_Roads, ECO_RoadDecay | `economy.road_decay`, `systems.dynamic_roads` |  |
-| `settlement.growth` | sim | ECO_Growth | `settlement.growth_rate` |  |
+| `settlement.growth` | sim | ECO_Growth | `settlement.growth_rate`, `settlement.seat_grandeur` |  |
 | `people.talents` | sim | GEN_Attributes, GEN_Skills | `people.talent_spread` |  |
 | `people.faith` | sim | GEN_Faith | `people.faith_diversity`, `systems.religion` |  |
 | `people.migration` | sim | DEM_Migration | `people.migration_rate`, `systems.migration` |  |
@@ -649,9 +782,40 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 | `combat.autoresolve` | sim | POL_Battle | `combat.autoresolve_variance` | Off-screen battles (World tier). Bubble fights use combat.local. |
 | `fire.spread` | sim | FIRE_Spread | `magic.fire_spread_rate`, `magic.fire_spread_in_towns`, `settlement.firebreak_density` | Abstract spread outside the Bubble (SIM_CONTRACT §12). |
 | `fire.casualties` | sim | FIRE_Casualty | `sim.fire_lethality` |  |
-| `combat.defeat` | sim | TRV_Defeat | `combat.defeat_outcomes`, `combat.permadeath` |  |
+| `combat.defeat` | sim | TRV_Defeat | `combat.defeat_outcomes`, `combat.permadeath`, `combat.wounds`, `combat.npc_mercy` |  |
 | `magic.npc_casting` | sim | MAG_NpcCaster | `magic.npc_casters`, `magic.legality` |  |
-| `bubble.local` | local | - | `content.whimsy`, `content.variety` | Bubble LocalRng: critter wander, particles, bark choice. Non-deterministic by contract; never reaches the sim except through a journaled Deed. |
+| `bubble.local` | local | - | `content.whimsy`, `content.variety`, `dialogue.bark_rate`, `tone.audio_variety` | Bubble LocalRng: critter wander, particles, bark choice. Non-deterministic by contract; never reaches the sim except through a journaled Deed. |
+| `worldgen.lore` | sim | WG_Faiths, WG_Myth, WG_Calendar | `culture.lore_variety`, `people.faith_diversity`, `culture.holiday_density`, `culture.minor_observances` | Pantheons, world myth, non-core holidays and per-settlement observances (CULTURES). |
+| `worldgen.ley` | sim | WG_Ley | `magic.ley_density`, `magic.prevalence` | Ley-node placement at worldgen (MAGIC). |
+| `history.eras` | sim | GEN_EraName | `history.era_min_years`, `history.chronicler_bias` | Era names (CULTURES). |
+| `monsters.responses` | sim | MON_Response | `monsters.sim_coupling` | Every non-spawn monster sim_responses roll; the other system's stream stays as handoff_stream (MONSTERS). |
+| `quests.complications` | sim | QST_Complication | `quests.complication_rate` | Complications spawned by Situations (QUESTS). |
+| `quests.callbacks` | sim | QST_Callback | `quests.callback_rate` | Delayed consequence callbacks; separate from QST_Beat so callbacks never shift frame draws (QUESTS). |
+| `quests.rewards` | sim | QST_Reward | `quests.reward_scale`, `dungeon.loot_richness` | Quest rewards (split from content.loot, QUESTS §12). |
+| `content.text` | planner | CNT_Text | `history.chronicler_bias`, `content.variety` | Books, notices, ballads, epitaphs (DIALOGUE). |
+| `combat.loadout` | planner | CNT_Loadout | `combat.arms_level`, `content.variety` | NPC weapons and armour, separate from CNT_NpcLook (COMBAT). |
+| `monsters.looks` | planner | CNT_MonsterLook | `content.variety` | Per-individual monster jitter and marks (MONSTERS). |
+| `content.settlement_identity` | planner | CNT_SettlementIdentity | `settlement.identity_strength` | Identity-slot tie-breaks (CULTURES settlement identity layer). |
+| `magic.aptitude` | sim | MAG_Aptitude | `magic.prevalence`, `people.talent_spread` | Who is a caster and in which schools, at genesis or promotion (entity = person, key 0). |
+| `magic.lore` | sim | MAG_Lore | `magic.lore_density`, `magic.prevalence` | Tutor and tome contents. |
+| `magic.guilds` | sim | MAG_Guild | `magic.guild_politics`, `magic.prevalence` | Guild founding, schisms, licensing raids, successions. |
+| `magic.witch_hunts` | sim | MAG_WitchHunt | `magic.witch_hunts`, `magic.legality`, `politics.law_harshness` | The only witch-trial source (false accusations use PPL_Lie). |
+| `dialogue.lines` | local | - | `dialogue.variety`, `dialogue.verbosity`, `dialogue.quirk_tics`, `dialogue.deed_talk` | Line choice (Bubble LocalRng). |
+| `dialogue.persuasion` | local | - | `dialogue.persuasion_difficulty` | Attitude checks (Bubble LocalRng); the outcome reaches the sim as a Deed. |
+| `magic.local` | local | - | `magic.cast_variance`, `magic.wild_surges` | Bolt spread, arc jitter, rune glyph look (Bubble only). |
+| `crafting.variance` | sim | CRF_Variance | `crafting.variance` | The only randomness in a craft: bell() on quality. Entity = crafter, key = craft serial. |
+| `crafting.profiles` | sim | CRF_Profile | `crafting.regional_spread`, `content.variety` | CraftProfile tie-breaks and representative skill. Entity = settlement, key = profile rev. |
+| `crafting.lore` | sim | CRF_Repertoire | `crafting.lore_density` | Masters' techniques; book contents. Entity = person, key 0. |
+| `crafting.feasts` | sim | CRF_Feast | `crafting.feast_impact`, `crafting.spoilage` | Food sickness for any eater; lean holiday feasts. Entity = eater, key = meal serial. |
+| `crafting.look` | planner | CNT_ItemLook | `content.variety` | Item shape-score jitter; flecks and veins use hash3(look_seed). |
+| `crafting.local` | local | - | `crafting.variance`, `crafting.spoilage` | Cosmetic only: sparks, sizzle, steam puffs. Never changes committed state. |
+| `player.gather` | sim | PLR_Gather | `player.gather_yield` | Ore drops, catches, foraging yields of a player's gather command. Entity = player Person, key = the player's gather serial. |
+| `player.farm` | sim | PLR_Farm | `player.farm_variance` | Player farm yields (closed form while away). Entity = plot Building, key = harvest day. |
+| `player.disease` | sim | PLR_Disease | `people.disease_virulence` | Personal disease catch and stages. Entity = player Person, key = exposure tick. |
+| `player.gamble` | sim | PLR_Gamble | `player.gamble_luck` | Dice and cards (the stake changes state, so not LocalRng). Entity = player Person, key = hand serial. |
+| `bubble.fauna` | local | - | `monsters.fauna_density` | Huntable game spawns around a player (Bubble LocalRng); a kill reaches the sim as a Deed. |
+| `people.animals` | sim | GEN_AnimalTraits | `people.trait_spread` | Animal genesis (mount and pet temper). Entity = Animal id, key 0. |
+| `crime.verdict` | sim | POL_Verdict | `politics.law_harshness` | Trial verdicts from the culture's punishments table (GAPS G-19). |
 
 ## 13. Validation rules (generated)
 
@@ -688,3 +852,18 @@ Per-domain salts: reroll one domain (names, politics, terrain...) while keeping 
 - **GDScript `Knobs` autoload and schema-driven setup UI** (M6). The UI is generated from `groups`, `tier`, `type`, `options`, `range` and `doc`.
 - **Knob-sweep CI (L9)** and **toggle-matrix CI** (§5.3) need the M1 Chronicle.
 - **Theme packs** may add knobs under `theme.<pack>.*` with the same declaration format. `theme_scoped` knobs read their meaning from the pack.
+- **`player`-scope storage** (M4 with the PlayerSlot table): per-slot values in `PLYR`; until then the single player's values sit in the config record like any knob.
+- **`knob_ids.h`** is stale until Chronicle regenerates it from schema v2 (SIM_CONTRACT §19.1 item 2); `KnobId`s of v1 knobs do not move.
+
+## 15. Change log
+
+| Version | Date | Change |
+|---|---|---|
+| v1 | 2026-12-10 | M0 schema: 192 knobs, 70 streams, 24 rules, 6 presets; M0 review added `live`, `divides`/`multiple_of`, stream `side`/`enum`, L10/L11. |
+| v2 | 2026-12-10 | Registry integration pass (DESIGN_DATA_INDEX §5/§6a, STRUCTURES, CRAFTING, GAPS, MULTIPLAYER_READY; SIM_CONTRACT v0.3). **275 knobs** (83 appended, none removed or reordered): quests (reward_scale, complication_rate, callback_rate, lure_rate, opening_hook, arrival_director_days), new `dialogue` group (6), history (chronicler_bias, era_min_years), cultures (culture.enabled/weights over 10 people cultures, lore_variety, holiday_density, border_blend, minor_observances), settlement identity and districts, 14 magic, 6 combat, 7 monsters, new `crafting` group (15), 9 GAPS knobs, `perf.quality` + 3 perf budgets, `rng.salt.crf`, `rng.salt.plr`. New systems `dialogue`, `content.text`, `crafting`, `chronicle.player`, `bubble`, `audio`. **101 streams** (31 new registry entries, 16 changed; `QST_Reward` split into `quests.rewards`). New fields `scope`, enum `presets`; new top-level `option_migrations`, `requested_aliases`. `magic.schools` options renamed to substance ids; `time.start_season` default `random`; `player.needs` gains `full`. Presets stamped `schema_version: 2`; Frontier Colonies and Dark Age set `combat.arms_level: 1.5`. Lint L12–L27. `config_docs` shows scope, milestone and presets and a migrations table. |
+
+**Data debt found by the v2 lint** (warnings; the owning area fixes the data, then L17/L22 become errors):
+- `data/cultures/imperial.json → law.policy_bias.census`: `census` is not a policy tag (add it to `_shared.json policy_tags` or drop it).
+- `data/themes/fantasy/dialogue/request.json → request.beat.contest`: no template `contest` (the template is `contest_champion`).
+- `data/structures/types/dark.json` type 3 `requires.situation: "plague"`: not a Situation kind (use `site.dark` plague or an Event condition).
+- `docs/MONSTERS.md` and others still quote the stream numbers they requested; §4.3 of SIM_CONTRACT is canonical (L15 warns only when a doc quotes a different value).

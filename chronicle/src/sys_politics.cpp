@@ -62,7 +62,7 @@ void intent_faction(Ctx& c) {
                                                 fx_add(FXR(wits_pres, 40), fx_mul(fx_from_int(4), f.legitimacy))));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
     i64 op_sum = 0, op_n = 0;
-    w.each_person([&](const Person& p) {
+    w.each_living([&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == f.id && p.id != f.leader && p.role != ROLE_CHILD) { op_sum += w.opinion(p, f.leader); ++op_n; }
     });
     fx mean_op = op_n ? FXR(op_sum / op_n, 1000) : 0;
@@ -141,7 +141,7 @@ void intent_faction(Ctx& c) {
     if (f.plot) {                                                // the court may uncover the plot
         const Situation& s = w.situation(f.plot);
         i64 members = 0;
-        w.each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
+        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
         const Person& lead = w.person(s.wanting[0]);
         fx p = fx_add(F(15, 1000), FXR(members, 160));          // monthly: bigger plots leak
         p = fx_max(F(1, 100), fx_sub(p, fx_mul(F(2, 100), tr(lead, T_HONEST) < 0 ? -tr(lead, T_HONEST) : 0)));
@@ -174,7 +174,7 @@ void intent_injector(Ctx& c) {
         const Settlement& s = w.settlement(sid);
         if (s.owner || s.population < 120) continue;
         const Person* best = nullptr;
-        w.each_person([&](const Person& p) {
+        w.each_living([&](const Person& p) {
             if (!(p.flags & PF_ALIVE) || p.liege || p.residence != sid || (p.flags & PF_OUTLAW) || p.role == ROLE_CHILD) return;
             if (w.age_years(p.birth_tick) < 20) return;
             if (!best || p.traits[T_AMBITIOUS] > best->traits[T_AMBITIOUS]) best = &p;
@@ -204,9 +204,10 @@ void intent_army(Ctx& c) {
         else move_to(home.x, home.z);
         return;
     }
-    for (auto& o : w.parties) {                                   // meet an enemy host within 1 km
-        if (!(o.flags & PTF_ALIVE) || o.kind != PK_ARMY || o.id == a.id || !w.at_war(a.owner, o.owner)) continue;
-        if (dist(a.x, a.z, o.x, o.z) > 16000) continue;
+    for (EntityId oid : w.live_armies) {                          // meet an enemy host within 1 km
+        const Party& o = w.party(oid);
+        if (o.id == a.id || !w.at_war(a.owner, o.owner)) continue;
+        { i64 dx = (i64)o.x - a.x, dz = (i64)o.z - a.z; if (dx * dx + dz * dz >= 16001ll * 16001ll) continue; }   // isqrt > 16000
         if (a.id < o.id) {
             RngCursor rb = c.rng(Stream::POL_Battle);
             fx ra = rb.bell(F(25, 100)), rb2 = rb.bell(F(25, 100));
@@ -220,7 +221,9 @@ void intent_army(Ctx& c) {
         goal = 0; i64 best = -1;
         for (auto& s : w.settlements) {
             if (!w.at_war(a.owner, s.owner)) continue;
-            i64 d = dist(a.x, a.z, s.x, s.z);
+            i64 dx = (i64)s.x - a.x, dz = (i64)s.z - a.z, d2 = dx * dx + dz * dz;
+            if (best >= 0 && d2 >= (best + 1) * (best + 1)) continue;      // isqrt(d2) > best: cannot win (exact)
+            i64 d = (i64)isqrt_u64((u64)d2);
             if (best < 0 || d < best) { best = d; goal = s.id; }
         }
         if (!goal) { move_to(home.x, home.z); return; }
@@ -249,13 +252,13 @@ void intent_reaction(Ctx& c) {
             if (ok(f.heir)) pick = f.heir;
             else {                                                 // the late ruler's eldest living child
                 Tick bt = 0;
-                w.each_person([&](const Person& p) {
+                w.each_living([&](const Person& p) {
                     if (p.parent == f.leader && ok(p.id) && (!pick || p.birth_tick < bt)) { pick = p.id; bt = p.birth_tick; }
                 });
             }
         }
         EntityId best = 0, second = 0; fx bs = FX_MIN, ss = FX_MIN;
-        w.each_person([&](const Person& p) {                     // electors weigh the great nobles
+        w.each_living([&](const Person& p) {                     // electors weigh the great nobles
             if (!(p.flags & PF_ALIVE) || p.liege != f.id || p.id == f.leader || !(p.office || p.role == ROLE_HEIR)) return;
             fx sc = fx_from_int(p.attributes[2] + p.attributes[3]);
             sc = fx_add(sc, fx_mul(fx_from_int(50), tr(p, T_AMBITIOUS)));

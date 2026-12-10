@@ -63,7 +63,7 @@ fx plot_share(const World& w, const Situation& s) {
     u32 total = w.realm_population(f), held = 0;
     if (!total) return 0;
     std::vector<EntityId> provs, setts;
-    w.each_person([&](const Person& p) {
+    w.each_living([&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.plot != s.id) return;
         if (p.office) provs.push_back(p.office); else setts.push_back(p.residence);
     });

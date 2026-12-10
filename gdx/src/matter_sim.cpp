@@ -198,6 +198,7 @@ void MatterSim::_swap(uint32_t a, uint32_t b, const int *pa, const int *pb) {
 	std::swap(life[a], life[b]);
 	std::swap(flags[a], flags[b]);
 	std::swap(cause[a], cause[b]);
+	std::swap(blame[a], blame[b]);
 	std::swap(fall[a], fall[b]);
 	uint8_t st = (uint8_t)(tick + tick / 255 + 1);
 	stamp[a] = st;
@@ -410,6 +411,7 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 				if (inside(nx, ny, nz) && cells[idx(nx, ny, nz)] == 0) {
 					_set_cell(idx(nx, ny, nz), s.boil_into, 5, true);
 					temp[idx(nx, ny, nz)] = s.boil + 5.0f;
+					blame[idx(nx, ny, nz)] = blame[i];
 				}
 			}
 			if (soak[i] == 0) {
@@ -482,6 +484,10 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 				if (ign <= temp[i] && 0 < (int)cnt) {
 					flags[i] |= 1;
 					cause[i] = 16;
+					{
+						uint8_t hb = _hot_blame(x, y, z);
+						if (hb != 0) blame[i] = hb;
+					}
 					float f2 = soakfuel ? 2.0f : 0.0f;
 					float fm = m.fuel > f2 ? m.fuel : f2;
 					fm = fm * 60.0f;
@@ -523,6 +529,7 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 							_set_cell(n, smoke, 7, true);
 							bt = bt * 0.5f;
 						}
+						if (!skip) blame[n] = blame[i];
 						if (!skip) {
 							float Tn = temp[n];
 							if (Tn <= bt) Tn = bt;
@@ -574,12 +581,14 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 					} else {
 						_set_cell(n, corrode_into, cz, true);
 					}
+					if (blame[i] != 0) blame[n] = blame[i];
 					if (m.fumes >= 0 && rf(rng) < 0.35f) {
 						for (int t = 0; t < 3; t++) {
 							int e = (int)(xs(rng) % 6);
 							int fx = x + N6[e][0], fy = y + N6[e][1], fz = z + N6[e][2];
 							if (inside(fx, fy, fz) && cells[idx(fx, fy, fz)] == 0) {
 								_set_cell(idx(fx, fy, fz), m.fumes, cz, true);
+								blame[idx(fx, fy, fz)] = blame[i];
 								break;
 							}
 						}
@@ -612,6 +621,7 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 					int v = (int)soak[i] + 160;
 					soak[i] = (uint8_t)(cap < v ? cap : v);
 					cause[i] = 11;
+					if (blame[n] != 0) blame[i] = blame[n];
 					_set_cell(n, 0, 11, true);
 					*active = 1;
 					wick = false;
@@ -627,6 +637,7 @@ void MatterSim::_update_cell(int x, int y, int z, uint32_t *rng, uint8_t *active
 						soak[n] = (uint8_t)(soak[n] + give);
 						soak[i] = (uint8_t)(soak[i] - give);
 						cause[n] = 11;
+						if (blame[i] != 0) blame[n] = blame[i];
 						_wake(nx, ny, nz, 40);
 						*active = 1;
 					}
@@ -732,7 +743,7 @@ void MatterSim::_solve_charge(float dt) {
 	}
 	energized.clear();
 	arcs.clear();
-	struct Seed { uint32_t i; uint8_t l; };
+	struct Seed { uint32_t i; uint8_t l; uint8_t b; };
 	std::vector<Seed> seeds;
 	{
 		size_t w = 0;
@@ -744,7 +755,7 @@ void MatterSim::_solve_charge(float dt) {
 				int l = (int)p;
 				if (l < 1) l = 1;
 				else if (l > 255) l = 255;
-				seeds.push_back({ s, (uint8_t)l });
+				seeds.push_back({ s, (uint8_t)l, blame[s] });
 			}
 		}
 		sources.resize(w);
@@ -783,13 +794,14 @@ void MatterSim::_solve_charge(float dt) {
 			if (inside(px, py, pz)) {
 				uint32_t c = idx(px, py, pz);
 				temp[c] = D.power * 2.0f + temp[c];
+				if (D.blame != 0) blame[c] = D.blame;
 				_wake(px, py, pz, 40);
 			}
 		} else {
 			int l = (int)D.power;
 			if (l < 1) l = 1;
 			else if (l > 255) l = 255;
-			seeds.push_back({ best, (uint8_t)l });
+			seeds.push_back({ best, (uint8_t)l, D.blame });
 			arcs.push_back(Vector3((float)px + 0.5f, (float)py + 0.5f, (float)pz + 0.5f));
 			int qx, qy, qz;
 			_decode(best, qx, qy, qz);
@@ -805,6 +817,7 @@ void MatterSim::_solve_charge(float dt) {
 	for (const Seed &s : seeds) {
 		if (charge[s.i] < s.l) {
 			charge[s.i] = s.l;
+			if (s.b != 0) blame[s.i] = s.b;
 			bucket[s.l].push_back(s.i);
 		}
 	}
@@ -829,6 +842,7 @@ void MatterSim::_solve_charge(float dt) {
 				int nl = L - (int)((1.0f - cd) * 22.0f) - 1;
 				if ((int)charge[n] < nl) {
 					charge[n] = (uint8_t)nl;
+					if (blame[c] != 0) blame[n] = blame[c];
 					bucket[nl].push_back(n);
 				}
 			}
@@ -846,6 +860,7 @@ void MatterSim::_solve_charge(float dt) {
 							int nl = L + k2 * -30;
 							if ((int)charge[q] < nl) {
 								charge[q] = (uint8_t)nl;
+								if (blame[c] != 0) blame[q] = blame[c];
 								bucket[nl].push_back(q);
 								arcs.push_back(Vector3((float)x + 0.5f, (float)y + 0.5f, (float)z + 0.5f));
 								arcs.push_back(Vector3((float)qx + 0.5f, (float)qy + 0.5f, (float)qz + 0.5f));
@@ -907,6 +922,14 @@ void MatterSim::_tick() {
 					float dx = fx - ((float)x + 0.5f);
 					float dy = fy - ((float)y + 0.5f);
 					float d = std::sqrt(dx * dx + dy * dy + dz * dz);
+					if (!focus_points.empty()) {
+						d = 1e30f;
+						for (const Vector3 &f : focus_points) {
+							float ex = f.x / 16.0f - ((float)x + 0.5f), ey = f.y / 16.0f - ((float)y + 0.5f), ez = f.z / 16.0f - ((float)z + 0.5f);
+							float e = std::sqrt(ex * ex + ey * ey + ez * ez);
+							if (e < d) d = e;
+						}
+					}
 					if (d <= fr + 1.0f) list.push_back(Vector3i(x, y, z));
 				}
 		static const bool serial = getenv("REALM_MATTER_SERIAL") != nullptr;  // A/B switch for perf runs
@@ -962,6 +985,7 @@ void MatterSim::create(const Vector3i &p_size, float p_voxel_size) {
 	life.assign(count, 0);
 	flags.assign(count, 0);
 	cause.assign(count, 0);
+	blame.assign(count, 0);
 	charge.assign(count, 0);
 	fall.assign(count, 0);
 	stamp.assign(count, 0);
@@ -1152,6 +1176,7 @@ void MatterSim::paint(const Vector3 &c, float r, int m, bool replace_solids, boo
 					if ((p == PHASE_SOLID || p == PHASE_POWDER) && cells[i] != 0) continue;
 				}
 				_set_cell(i, m, 2, false);
+				blame[i] = op_blame;
 				if (fixed && mats[m].phase == PHASE_SOLID) flags[i] |= 2;
 			}
 }
@@ -1167,6 +1192,7 @@ void MatterSim::paint_box(const Vector3i &from, const Vector3i &to, int m, bool 
 			for (int x = x0; x <= x1; x++) {
 				uint32_t i = idx(x, y, z);
 				_set_cell(i, m, 1, false);
+				blame[i] = op_blame;
 				if (fixed && mats[m].phase == PHASE_SOLID) flags[i] |= 2;
 			}
 }
@@ -1177,6 +1203,7 @@ void MatterSim::set_cell(const Vector3i &c, int m, bool fixed) {
 	if (m < 0 || m >= mat_count) return;
 	uint32_t i = idx(c.x, c.y, c.z);
 	_set_cell(i, m, 1, false);
+	blame[i] = op_blame;
 	if (fixed && mats[m].phase == PHASE_SOLID) flags[i] |= 2;
 }
 
@@ -1202,6 +1229,7 @@ void MatterSim::add_heat(const Vector3 &c, float r, float deg) {
 				float t = (1.0f - dist / r) * deg + temp[i];
 				if (t <= -273.0f) t = -273.0f;
 				temp[i] = t;
+				if (op_blame != 0) blame[i] = op_blame;
 				_wake(x, y, z, 40);
 			}
 }
@@ -1218,7 +1246,7 @@ void MatterSim::discharge(const Vector3 &c, float power, float seconds) {
 	float p = power;
 	if (p < 1.0f) p = 1.0f;
 	else if (p > 255.0f) p = 255.0f;
-	discharges.push_back({ Vector3i((int)std::floor(c.x), (int)std::floor(c.y), (int)std::floor(c.z)), p, seconds });
+	discharges.push_back({ Vector3i((int)std::floor(c.x), (int)std::floor(c.y), (int)std::floor(c.z)), p, seconds, op_blame });
 }
 
 float MatterSim::get_temperature(const Vector3i &c) {
@@ -1297,6 +1325,7 @@ void MatterSim::set_focus(const Vector3 &c, float r) {
 	_wait();
 	focus = c;
 	focus_radius = r;
+	focus_points.clear();
 }
 
 void MatterSim::set_step_rate(float hz) {
@@ -1711,6 +1740,89 @@ Ref<ArrayMesh> MatterSim::build_field_mesh(int c, int field, float scale, const 
 	return mesh;
 }
 
+// ---------------------------------------------------------------- blame + focus set (contract extensions)
+
+// The blame of the hottest burning/flame/hot neighbour that carries one (used at ignition: "ignition from a burning
+// neighbour copies the igniter's blame", SIM_CONTRACT §10.3). 0 when no neighbour carries blame.
+uint8_t MatterSim::_hot_blame(int x, int y, int z) const {
+	uint8_t best = 0;
+	float bt = -1e30f;
+	for (int d = 0; d < 6; d++) {
+		int nx = x + N6[d][0], ny = y + N6[d][1], nz = z + N6[d][2];
+		if (!inside(nx, ny, nz)) continue;
+		uint32_t n = idx(nx, ny, nz);
+		if (blame[n] == 0) continue;
+		if (bt < temp[n]) {
+			bt = temp[n];
+			best = blame[n];
+		}
+	}
+	return best;
+}
+
+void MatterSim::set_op_blame(int slot) {
+	_wait();
+	op_blame = (uint8_t)(slot < 0 ? 0 : (slot > 255 ? 255 : slot));
+}
+
+int MatterSim::get_blame(const Vector3i &c) {
+	_wait();
+	if (!inside(c.x, c.y, c.z) || blame.empty()) return 0;
+	return blame[idx(c.x, c.y, c.z)];
+}
+
+PackedInt32Array MatterSim::blame_histogram(const Vector3i &from, const Vector3i &to) {
+	_wait();
+	PackedInt32Array h;
+	h.resize(256);
+	h.fill(0);
+	if (count == 0) return h;
+	Vector3i a = from.min(to), b = from.max(to);
+	int x0 = a.x > 0 ? a.x : 0, y0 = a.y > 0 ? a.y : 0, z0 = a.z > 0 ? a.z : 0;
+	int x1 = b.x < size.x - 1 ? b.x : size.x - 1, y1 = b.y < size.y - 1 ? b.y : size.y - 1, z1 = b.z < size.z - 1 ? b.z : size.z - 1;
+	int32_t *w = h.ptrw();
+	for (int y = y0; y <= y1; y++)
+		for (int z = z0; z <= z1; z++) {
+			const uint8_t *row = blame.data() + idx(0, y, z);
+			for (int x = x0; x <= x1; x++) w[row[x]]++;
+		}
+	return h;
+}
+
+int MatterSim::remap_blame(int from_slot, int to_slot) {
+	_wait();
+	if (from_slot < 0 || from_slot > 255) return 0;
+	uint8_t f = (uint8_t)from_slot, t = (uint8_t)(to_slot < 0 ? 0 : (to_slot > 255 ? 255 : to_slot));
+	int n = 0;
+	for (uint32_t i = 0; i < count; i++)
+		if (blame[i] == f) {
+			blame[i] = t;
+			n++;
+		}
+	for (Discharge &D : discharges)
+		if (D.blame == f) D.blame = t;
+	if (op_blame == f) op_blame = t;
+	return n;
+}
+
+void MatterSim::set_focus_points(const PackedVector3Array &points, float r) {
+	_wait();
+	focus_points.clear();
+	for (int64_t k = 0; k < points.size(); k++) focus_points.push_back(points[k]);
+	if (!focus_points.empty()) focus = focus_points[0];
+	focus_radius = r;
+}
+
+PackedVector3Array MatterSim::get_focus_points() const {
+	PackedVector3Array a;
+	if (focus_points.empty()) {
+		a.push_back(focus);
+		return a;
+	}
+	for (const Vector3 &f : focus_points) a.push_back(f);
+	return a;
+}
+
 void MatterSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("create", "size", "voxel_size"), &MatterSim::create);
 	ClassDB::bind_method(D_METHOD("get_size"), &MatterSim::get_size);
@@ -1754,6 +1866,13 @@ void MatterSim::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("build_field_mesh", "chunk", "field", "scale", "offset"), &MatterSim::build_field_mesh);
 	ClassDB::bind_method(D_METHOD("get_arcs"), &MatterSim::get_arcs);
 	ClassDB::bind_method(D_METHOD("get_lights", "max"), &MatterSim::get_lights);
+	ClassDB::bind_method(D_METHOD("set_op_blame", "slot"), &MatterSim::set_op_blame);
+	ClassDB::bind_method(D_METHOD("get_op_blame"), &MatterSim::get_op_blame);
+	ClassDB::bind_method(D_METHOD("get_blame", "cell"), &MatterSim::get_blame);
+	ClassDB::bind_method(D_METHOD("blame_histogram", "from", "to"), &MatterSim::blame_histogram);
+	ClassDB::bind_method(D_METHOD("remap_blame", "from_slot", "to_slot"), &MatterSim::remap_blame);
+	ClassDB::bind_method(D_METHOD("set_focus_points", "points", "radius"), &MatterSim::set_focus_points);
+	ClassDB::bind_method(D_METHOD("get_focus_points"), &MatterSim::get_focus_points);
 
 	BIND_ENUM_CONSTANT(PHASE_SOLID);
 	BIND_ENUM_CONSTANT(PHASE_POWDER);

@@ -4,7 +4,7 @@
 
 namespace chr {
 const char* const kSystemNames[SYS_COUNT] = {"reaction", "army", "fire_hour", "economy", "caravan", "fire_day",
-                                             "notable", "faction", "injector", "demography"};
+                                             "notable", "faction", "injector", "demography", "lair_month", "lair_stir"};
 
 bool Chronicle::create(const Knobs& knobs, u64 seed) {
     w_ = World();
@@ -16,10 +16,45 @@ bool Chronicle::create(const Knobs& knobs, u64 seed) {
 
 void Chronicle::submit(const JournalEntry& e) {
     JournalEntry x = e;
-    x.seq = (u32)w_.journal.size();
-    auto it = std::upper_bound(w_.journal.begin() + (long)w_.journal_cursor, w_.journal.end(), x,
-                               [](const JournalEntry& a, const JournalEntry& b) { return a.arrival < b.arrival; });
+    if (x.slot == SLOT_HOST_SYSTEM) x.seq = (u32)w_.journal.size();   // host input: arrival order; players bring client_seq
+    auto it = std::upper_bound(w_.journal.begin() + (long)w_.journal_cursor, w_.journal.end(), x, journal_before);
     w_.journal.insert(it, x);
+}
+
+// PlayerCommand (§20.2): journaled under its slot with seq = client_seq; P0 checks that the slot owns
+// the actor and that client_seq is the slot's next number. The applier sees issuer = actor_id.
+void Chronicle::submit_command(const PlayerCommand& pc, Tick arrival) {
+    JournalEntry e;
+    e.arrival = arrival; e.slot = pc.slot; e.seq = pc.client_seq; e.kind = JK_COMMAND;
+    e.payload[0] = pc.op; e.payload[1] = (i64)pc.actor_id;
+    e.ext.assign(pc.args, pc.args + 4);
+    submit(e);
+}
+void Chronicle::player_join(u8 slot, EntityId settlement, EntityId adopt, Tick arrival) {
+    JournalEntry e; e.arrival = arrival; e.slot = slot; e.seq = 0; e.kind = JK_PLAYER_JOIN;
+    e.payload[0] = (i64)settlement; e.payload[1] = (i64)adopt;
+    submit(e);
+}
+void Chronicle::player_leave(u8 slot, u32 client_seq, Tick arrival) {
+    JournalEntry e; e.arrival = arrival; e.slot = slot; e.seq = client_seq; e.kind = JK_PLAYER_LEAVE;
+    submit(e);
+}
+void Chronicle::set_focus_province(u8 slot, EntityId province, u32 client_seq, Tick arrival) {
+    JournalEntry e; e.arrival = arrival; e.slot = slot; e.seq = client_seq; e.kind = JK_SET_FOCUS;
+    e.payload[0] = (i64)province;
+    submit(e);
+}
+void Chronicle::request_compression(u8 slot, u16 factor, u32 client_seq, Tick arrival) {
+    JournalEntry e; e.arrival = arrival; e.slot = slot; e.seq = client_seq; e.kind = JK_REQUEST_COMPRESSION;
+    e.payload[0] = factor;
+    submit(e);
+}
+void Chronicle::submit_deed(const Deed& d, Tick arrival) {
+    JournalEntry e; e.arrival = arrival; e.slot = d.slot; e.seq = d.bubble_seq; e.kind = JK_DEED;
+    e.payload[0] = (i64)d.kind | ((i64)d.subkind << 16); e.payload[1] = (i64)d.agent; e.payload[2] = (i64)d.place; e.payload[3] = d.magnitude;
+    e.ext = {(i64)d.targets[0], (i64)d.targets[1], (i64)d.targets[2], (i64)d.witness_count};
+    for (u8 i = 0; i < d.witness_count && i < 8; ++i) e.ext.push_back((i64)d.witnesses[i]);
+    submit(e);
 }
 
 // Sort key (§8.1): (order_key, issuer, seq), a total order independent of thread count.
@@ -55,7 +90,9 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
     ++stats.passes;
     auto intents = [&](const std::vector<EntityId>& list, Sink& out) {
         for (EntityId id : list) {
-            Ctx c{w_, w_.tick, id, out, rng(w_.R, id, Stream::SYS_ApplyOrder, (u64)w_.tick, pass)};
+            const u64 eh = rng_entity(w_.R, id);
+            Ctx c{w_, w_.tick, id, out, RngCursor(w_.R, id, eh, Stream::SYS_ApplyOrder, (u64)w_.tick).at(pass)};
+            c.issuer_h = eh;
             fn(c);
         }
     };
@@ -97,23 +134,10 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     World& w = w_;
     w.tick = t; w.pass_index = 0;
     ++stats.ticks;
-    // P0 Inbox: journaled external input, in (arrival, seq) order, serial, no intent step.
+    // P0 Inbox: journaled external input, in (arrival, slot, seq) order, serial, no intent step.
     while (w.journal_cursor < w.journal.size() && w.journal[w.journal_cursor].arrival <= t) {
         const JournalEntry& e = w.journal[w.journal_cursor++];
-        if (e.kind == JK_COMMAND) {
-            // payload: {op, target id (<= 0: alias "ruler of realm #-v", 0 = #1), a0, a1}
-            EntityId target = e.payload[1] > 0 ? (EntityId)e.payload[1] : 0;
-            i64 realm = e.payload[1] < 0 ? -e.payload[1] : 1;
-            Command c{0, e.seq, (u16)e.payload[0], 0, target, {e.payload[2], e.payload[3], 0, realm}, 0, 0, 0, 0};
-            apply_command(w, c, nullptr);
-        } else if (e.kind == JK_PROMOTE) {
-            // payload: {household id, member index, role, 0}
-            EntityId hid = (EntityId)e.payload[0];
-            if (id_type(hid) == T_HOUSEHOLD && id_index(hid) < w.households.size()) {
-                Command c{0, e.seq, OP_PROMOTE, 0, hid, {e.payload[1], e.payload[2], 0, 0}, 0, 0, 0, 0};
-                apply_command(w, c, nullptr);
-            }
-        }
+        apply_journal_entry(w, e);                    // players.cpp
         std::sort(w.touched.begin(), w.touched.end());
         w.touched.erase(std::unique(w.touched.begin(), w.touched.end()), w.touched.end());
         for (EntityId s : w.touched) w.rebuild_settlement_cache(w.settlement(s));
@@ -145,9 +169,9 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         }
     }
     if (t % TICKS_PER_HOUR != 0) return;
-    std::vector<EntityId> ids;
+    std::vector<EntityId>& ids = ids_;
     // P4 World.Hourly: armies, then burning settlements.
-    for (auto& p : w.parties) if ((p.flags & PTF_ALIVE) && p.kind == PK_ARMY) ids.push_back(p.id);
+    ids = w.live_armies;
     run_pass(ids, intent_army, SYS_ARMY);
     ids.clear();
     for (auto& s : w.settlements) if (s.fire_active) ids.push_back(s.id);
@@ -158,15 +182,26 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         ids.clear();
         for (auto& s : w.settlements) ids.push_back(s.id);
         run_pass(ids, intent_economy, SYS_ECONOMY);
-        std::vector<EntityId> cv;
-        for (auto& p : w.parties) if ((p.flags & PTF_ALIVE) && p.kind == PK_CARAVAN) cv.push_back(p.id);
+        std::vector<EntityId>& cv = ids2_;
+        cv = w.live_caravans;
         run_pass(cv, intent_caravan, SYS_CARAVAN);
         run_pass(ids, intent_fire_day, SYS_FIRE_DAY);
+        // Lairs (§19.1, MONSTERS): monthly growth/raid pass in P5. No lair rows exist until the monster
+        // tables land (WG_Lairs), so the list is empty and the pass costs nothing (no pass index is used).
+        if (day_of_month(t) == 0) run_pass(w.lairs, intent_lair_month, SYS_LAIR_MONTH);
     }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     if (!w.notable_slots.empty()) {
-        std::vector<EntityId> slot = w.notable_slots[(size_t)(dow(t) * 24 + hour_of_day(t))];
+        std::vector<EntityId>& slot = ids2_;      // a copy: the applier edits notable_slots
+        slot = w.notable_slots[(size_t)(dow(t) * 24 + hour_of_day(t))];
         run_pass(slot, intent_notable, SYS_NOTABLE);
+    }
+    // Lair weekly stir in P6: lairs whose week slot is this hour (empty until lairs exist).
+    if (!w.lairs.empty()) {
+        std::vector<EntityId>& st = ids2_;
+        st.clear();
+        for (EntityId l : w.lairs) if ((i64)(mix64(l) % 168) == dow(t) * 24 + hour_of_day(t)) st.push_back(l);
+        run_pass(st, intent_lair_stir, SYS_LAIR_STIR);
     }
     // P7 World.Monthly (unsliced) and P8 World.YearlySliced (settlement month = mix64(id) % 12).
     if (day && day_of_month(t) == 0) {

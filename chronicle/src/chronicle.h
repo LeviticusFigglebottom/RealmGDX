@@ -21,7 +21,7 @@ struct ChunkHash { char tag[5]; u64 hash; };
 
 // Optional profiler (wall clock lives in the host, never in the library: SIM_CONTRACT §3.3).
 enum SystemId { SYS_REACTION = 0, SYS_ARMY, SYS_FIRE_HOUR, SYS_ECONOMY, SYS_CARAVAN, SYS_FIRE_DAY, SYS_NOTABLE,
-                SYS_FACTION, SYS_INJECTOR, SYS_DEMOGRAPHY, SYS_COUNT };
+                SYS_FACTION, SYS_INJECTOR, SYS_DEMOGRAPHY, SYS_LAIR_MONTH, SYS_LAIR_STIR, SYS_COUNT };
 extern const char* const kSystemNames[SYS_COUNT];
 struct Profiler {
     virtual ~Profiler() = default;
@@ -37,6 +37,13 @@ public:
     bool create(const Knobs& knobs, u64 seed);
     // Journal external input (§15.3). Entries apply in the Inbox phase of their arrival tick.
     void submit(const JournalEntry& e);
+    // Players (§20). Every call journals an entry; nothing touches the world until P0 of `arrival`.
+    void submit_command(const PlayerCommand& pc, Tick arrival);
+    void player_join(u8 slot, EntityId settlement, EntityId adopt, Tick arrival);
+    void player_leave(u8 slot, u32 client_seq, Tick arrival);
+    void set_focus_province(u8 slot, EntityId province, u32 client_seq, Tick arrival);   // N focus points
+    void request_compression(u8 slot, u16 factor, u32 client_seq, Tick arrival);
+    void submit_deed(const Deed& d, Tick arrival);
     // Advance through tick `end` inclusive. on_decade fires in the Decade phase (P9).
     void run_until(Tick end, const std::function<void(const Chronicle&)>& on_decade);
     const World& world() const { return w_; }
@@ -50,6 +57,10 @@ public:
     bool save(const std::string& path) const;
     bool load_bytes(const std::vector<u8>& b, const std::string& schema_path, std::string& err);
     bool load(const std::string& path, const std::string& schema_path, std::string& err);
+    // Delta encoders (§19.1 item 16): rows keyed by EntityId with per-row field masks, every chunk.
+    struct DeltaStats { u64 bytes = 0; u32 patched = 0, reshaped = 0, added = 0; };
+    std::vector<u8> encode_delta(const Chronicle& base, DeltaStats* st = nullptr) const;   // base -> this
+    bool apply_delta(const std::vector<u8>& d, std::string& err);                         // this must be base
     // Header of a save without loading it (tick and seed), for tools.
     static bool peek(const std::vector<u8>& b, u64& seed, Tick& tick);
 
@@ -68,5 +79,6 @@ private:
     struct SpanT { u64 key; EntityId issuer; u32 begin, end; };
     std::vector<SpanT> spans_;
     Sink all_;
+    std::vector<EntityId> ids_, ids2_;           // issuer lists, reused between passes (no per-hour allocation)
 };
 } // namespace chr

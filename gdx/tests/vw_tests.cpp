@@ -12,6 +12,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <random>
+#include <set>
+#include <tuple>
 #include <string>
 #ifdef _WIN32
 #include <windows.h>
@@ -697,12 +699,76 @@ static void memory(int side) {
 	printf("  => %.1f MiB per km^2 (voxels + section records), vs dense u8 %.1f GiB per km^2\n", st.section_bytes / 1048576.0 / km2, 16000.0 * 16000.0 * 256 / 1073741824.0);
 }
 
+
+// Focus set (MULTIPLAYER_READY rule 5): one point via set_focus_points == set_focus; two far-apart points both stream.
+static void test_focus() {
+	auto mk = [](int R) {
+		auto w = std::make_unique<World>();
+		setup_mats(*w);
+		w->terrain = terrain();
+		w->mesh_radius = R;
+		w->start_streaming(4);
+		return w;
+	};
+	auto settle = [](World &w, std::set<std::tuple<int, int, int>> &meshed) {
+		for (int it = 0; it < 300; it++) {
+			w.update();
+			Output o;
+			while (w.drain(o)) {
+				if (o.op == Output::MESH) meshed.insert({ o.sx, o.sy, o.sz });
+				if (o.op == Output::EVICT) meshed.erase({ o.sx, o.sy, o.sz });
+			}
+			while (w.sky_busy()) w.process_sky(1000000);
+			wait_jobs(w);
+		}
+	};
+	puts("[focus] one point == set_focus");
+	{
+		auto a = mk(2), b = mk(2);
+		a->set_focus(100, 80, -40);
+		b->set_focus_points({ { 100, 80, -40 } });
+		std::set<std::tuple<int, int, int>> ma, mb;
+		settle(*a, ma);
+		settle(*b, mb);
+		printf("  meshed sections: %zu vs %zu, columns %zu vs %zu", ma.size(), mb.size(), (size_t)a->stats().columns, (size_t)b->stats().columns);
+		puts("");
+		CHECK(ma == mb && !ma.empty(), "single point set differs from set_focus");
+		CHECK(a->stats().columns == b->stats().columns, "column count differs");
+	}
+	puts("[focus] two points 20 sections apart");
+	{
+		auto w = mk(1);
+		w->set_focus_points({ { 32, 80, 32 }, { 20 * 64 + 32, 80, 32 } });
+		CHECK(w->focus_count() == 2, "focus_count");
+		std::set<std::tuple<int, int, int>> m;
+		settle(*w, m);
+		bool near0 = false, near20 = false, between = false;
+		for (auto &t : m) {
+			int sx = std::get<0>(t);
+			near0 |= std::abs(sx) <= 1;
+			near20 |= std::abs(sx - 20) <= 1;
+			between |= sx > 3 && sx < 17;
+		}
+		printf("  meshed %zu sections; around point 0: %d, around point 1: %d, in between: %d", m.size(), near0, near20, between);
+		puts("");
+		CHECK(near0 && near20 && !between, "both points stream, nothing in between");
+		w->set_focus(32, 80, 32);  // drop the second point: its columns are evicted
+		settle(*w, m);
+		CHECK(w->find(20, 1, 0) == nullptr, "second point's columns evicted after it is removed");
+		int n = 0, d = sky_mismatch(*w, &n);
+		printf("  after dropping point 1: vs full re-bake over %d sections: %d differing sky cells", n, d);
+		puts("");
+		CHECK(d == 0, "sky after focus change");
+	}
+}
+
 int main(int argc, char **argv) {
 	setvbuf(stdout, nullptr, _IONBF, 0);
 	std::string mode = argc > 1 ? argv[1] : "unit";
 	if (mode == "unit") test_unit();
 	else if (mode == "invariance") test_invariance();
 	else if (mode == "race") test_race();
+	else if (mode == "focus") test_focus();
 	else if (mode == "bench" && argc >= 7) bench(argv[2], atoi(argv[3]), atoi(argv[4]), atoi(argv[5]), argv[6], argc > 7 ? atoi(argv[7]) : 5);
 	else if (mode == "walk") walk(argc > 2 ? atof(argv[2]) : 2.0, argc > 3 ? atof(argv[3]) : 8.0, argc > 4 ? atoi(argv[4]) : 12, argc > 5 ? atoi(argv[5]) : 7);
 	else if (mode == "memory") memory(argc > 2 ? atoi(argv[2]) : 64);

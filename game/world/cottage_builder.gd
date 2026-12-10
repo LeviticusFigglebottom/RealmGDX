@@ -53,6 +53,19 @@ var _js := 0
 var _up_h := 0                # upper-storey wall height above its sill beam (0 = single storey)
 var _y_up := 0                # the upper storey's sill line
 var _tiled := false
+# Opening heights (wall-local h). Reference values below; plan.v2 moves them to human scale (SCALE.md):
+# a 32-voxel (2.0 m) door, ground lights from 0.75 to 1.6 m above the floor, upper lights likewise.
+var _v2 := false
+var _door_top := 32           # last door voxel (the head beam is the two above)
+var _win_lo := 12             # ground-floor glass rows
+var _win_hi := 23
+var _rail := 24               # mid rail (window heads), 2 rows
+var _brace := 14.0            # lower-panel brace rise (h 9 .. 9 + _brace)
+var _uwin_lo := 4             # upper-storey glass rows (above its sill line)
+var _uwin_hi := 13
+var _urail := 14
+var _dy := 0                  # how far the door dressing (lamp, porch) rises with the door
+var _knee := false            # v2: a 1.5-storey upper wall is a knee wall whatever its height
 
 
 ## `origin` = (x0, floor_y, z0): the footprint's north-west corner and the floor line.
@@ -88,7 +101,19 @@ func _init(volume: VoxelVolume, palette: VoxelPalette, building_plan: BuildingPl
 		rz0 = z0 - _jn
 		rz1 = z1 + _js
 		wall_top = _y_up + _up_h
-
+	if plan.v2:
+		_v2 = true
+		_door_top = 38
+		_win_lo = 19
+		_win_hi = 32
+		_rail = 33
+		_brace = 23.0
+		_uwin_lo = 12
+		_uwin_hi = 25
+		_urail = 26
+		_dy = 6
+		_knee = plan.storeys < 2.0
+	
 
 func build() -> void:
 	# Interior first (floor + hollow), so walls can recess glass and the door into it.
@@ -132,6 +157,9 @@ func build() -> void:
 	if not plan.porch.is_empty():
 		_porch()
 	_door_dressing()
+	if _v2:
+		_v2_openings()
+		CottageInterior.new(self).build()
 
 
 # ---------- helpers ----------
@@ -196,7 +224,7 @@ func _wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: 
 			var p: Vector3i = at.call(u, h, 0)
 			var q: Vector3i = at.call(u, h, 1)
 			if h <= _plinth:
-				if not (kind == "door" and h >= 5 and u >= a and u <= b):
+				if _v2 or not (kind == "door" and h >= 5 and u >= a and u <= b):
 					vol.set_voxel(p.x, p.y, p.z, _ashlar(p.x, p.y, p.z))
 					vol.set_voxel(q.x, q.y, q.z, _ashlar(q.x, q.y, q.z))
 				continue
@@ -209,39 +237,42 @@ func _wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: 
 				"jamb":  # thin frame flush with the plaster
 					vol.set_voxel(p.x, p.y, p.z, _timber(p.x, p.y, p.z, true))
 				"glass":
-					vol.set_voxel(p.x, p.y, p.z, 0)
-					var r: Vector3i = at.call(u, h, -1)
-					vol.set_voxel(r.x, r.y, r.z, _pane(u - a, h))
+					if _v2:   # v2: glazed in the wall plane, so the room's first column stays clear
+						vol.set_voxel(p.x, p.y, p.z, _pane(u - a, h))
+					else:
+						vol.set_voxel(p.x, p.y, p.z, 0)
+						var r: Vector3i = at.call(u, h, -1)
+						vol.set_voxel(r.x, r.y, r.z, _pane(u - a, h))
 				"door":
 					vol.set_voxel(p.x, p.y, p.z, 0)
 					var r: Vector3i = at.call(u, h, -1)
-					vol.set_voxel(r.x, r.y, r.z, _door_plank(u - a, h))
+					vol.set_voxel(r.x, r.y, r.z, 0 if _v2 else _door_plank(u - a, h))   # v2: the leaf stands open
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(p.x, p.y, p.z))
 		if kind == "window" and u == (a + b) / 2:  # lit-window light source, just outside the glass
 			if not anchors.has(&"windows"):
 				anchors[&"windows"] = []
-			anchors[&"windows"].append([at.call(u, 16, 6), out])
+			anchors[&"windows"].append([at.call(u, 16 + _win_lo - 12, 6), out])
 		if plan.flower_boxes and kind == "window" and u >= a - 1 and u <= b + 1:  # projecting sill + flower box
 			for d: int in [1, 2]:
-				var s: Vector3i = at.call(u, 11, d)
+				var s: Vector3i = at.call(u, _win_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
 			if u >= a and u <= b:
 				for d in range(1, 4):
-					for h: int in [12, 13]:
+					for h: int in [_win_lo, _win_lo + 1]:
 						var f: Vector3i = at.call(u, h, d)
-						var edge: bool = d == 3 or u == a or u == b or h == 12
+						var edge: bool = d == 3 or u == a or u == b or h == _win_lo
 						vol.set_voxel(f.x, f.y, f.z, pal.pick(_m.box, f.x, h, f.z) if edge else pal.groups[_m.soil][1])
-				var top: Vector3i = at.call(u, 14, 2)
+				var top: Vector3i = at.call(u, _win_lo + 2, 2)
 				var hv := VoxelVolume.hash3(top.x, 3, top.z)
 				if hv > 0.25:
 					vol.set_voxel(top.x, top.y, top.z, pal.pick(_m.flower, top.x, 0, top.z) if hv > 0.62 else pal.pick(_m.leaf, top.x, 1, top.z))
 				if hv > 0.8:
-					var t2: Vector3i = at.call(u, 15, 2)
+					var t2: Vector3i = at.call(u, _win_lo + 3, 2)
 					vol.set_voxel(t2.x, t2.y, t2.z, pal.pick(_m.leaf, t2.x, 2, t2.z))
 		elif not plan.flower_boxes and kind == "window" and u >= a - 1 and u <= b + 1:  # sill only
 			for d: int in [1, 2]:
-				var s: Vector3i = at.call(u, 11, d)
+				var s: Vector3i = at.call(u, _win_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
 
 
@@ -257,21 +288,21 @@ func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> St
 	var c := (_bay - 2) / 2 - 1 + a                      # central stud pair: bay-local u 6, 7 at BAY 16
 	match kind:
 		"door":
-			if h >= 33 and h <= 34:
+			if h >= _door_top + 1 and h <= _door_top + 2:
 				return "timber"                          # door head
-			if h <= 32:
+			if h <= _door_top:
 				return "jamb" if (u == a or u == b) else "door"
 			return "timber_v" if (u == c or u == c + 1) else "plaster"
 		"window":
-			if h >= 12 and h <= 23:
+			if h >= _win_lo and h <= _win_hi:
 				var m := (b - a - 1) / 3                 # 4 at BAY 16: mullions at bay-local u 4 and 9
 				return "timber_v" if (u == a + m or u == b - m) else "glass"  # three lights, two mullions
-	if h == 24 or h == 25:
+	if h == _rail or h == _rail + 1:
 		return "timber"                                  # mid rail
-	if h >= 26:
+	if h >= _rail + 2:
 		return "timber_v" if (u == c or u == c + 1) else "plaster"
 	if kind == "brace_l" or kind == "brace_r":
-		var t := (h - 9) / 14.0
+		var t := (h - 9) / _brace
 		var bu := a + roundi(t * (b - a - 1)) if kind == "brace_l" else b - 1 - roundi(t * (b - a - 1))
 		if u == bu or u == bu + 1:
 			return "timber"
@@ -330,8 +361,9 @@ func _gable(gx: int, out: int, window: bool) -> void:
 					vol.set_voxel(p.x, p.y, p.z, t)
 					vol.set_voxel(q.x, q.y, q.z, t)
 				"glass":
-					vol.set_voxel(p.x, p.y, p.z, 0)
-					vol.set_voxel(gx - out, y, z, _pane(u - wlo, hg))
+					vol.set_voxel(p.x, p.y, p.z, _pane(u - wlo, hg) if _v2 else 0)
+					if not _v2:
+						vol.set_voxel(gx - out, y, z, _pane(u - wlo, hg))
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(gx, y, z))
 		if window and u >= wlo - 1 and u <= whi + 1:  # gable window sill
@@ -455,14 +487,15 @@ func _door_dressing() -> void:
 	var lx := b + 2 if right else a - 3                # the door post: right-hand (reference) or left-hand
 	var ox := 1 if right else -1                       # the lamp hangs outward from the post
 	var iron: Array = pal.groups[_m.iron]
-	vol.set_voxel(lx, y0 + 31, z1 + 2, iron[0])
-	vol.set_voxel(lx, y0 + 31, z1 + 3, iron[0])
-	for y in range(y0 + 25, y0 + 31):
+	var ly := y0 + _dy
+	vol.set_voxel(lx, ly + 31, z1 + 2, iron[0])
+	vol.set_voxel(lx, ly + 31, z1 + 3, iron[0])
+	for y in range(ly + 25, ly + 31):
 		for z: int in [z1 + 3, z1 + 4]:
 			for x: int in [lx, lx + ox]:
-				var cap := y == y0 + 25 or y == y0 + 30
+				var cap := y == ly + 25 or y == ly + 30
 				vol.set_voxel(x, y, z, iron[1] if cap else pal.groups[_m.lamp][0])
-	anchors[&"lamp"] = Vector3i(lx, y0 + 27, z1 + 4)
+	anchors[&"lamp"] = Vector3i(lx, ly + 27, z1 + 4)
 
 
 # ================= v2 forms (generated plans only; the reference plan never reaches these) =================
@@ -513,7 +546,7 @@ func _floor_band(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, 
 func _upper_wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: Array, off: int) -> void:
 	var n := bays.size()
 	var at := func(u: int, h: int, d: int) -> Vector3i: return origin + along * u + Vector3i(0, _y_up + h, 0) + out * d
-	var full := _up_h >= 20
+	var full := _up_h >= 20 and not _knee
 	for u in range(0, length + 1):
 		var bay := clampi((u - off - 2) / _bay, 0, n - 1) if u - off - 2 >= 0 else 0
 		var a := 2 if bay == 0 else off + bay * _bay + 2
@@ -528,18 +561,21 @@ func _upper_wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, 
 					vol.set_voxel(p.x, p.y, p.z, t)
 					vol.set_voxel(q.x, q.y, q.z, t)
 				"glass":
-					vol.set_voxel(p.x, p.y, p.z, 0)
-					var r: Vector3i = at.call(u, h, -1)
-					vol.set_voxel(r.x, r.y, r.z, _pane(u - a, h))
+					if _v2:   # v2: glazed in the wall plane, so the room's first column stays clear
+						vol.set_voxel(p.x, p.y, p.z, _pane(u - a, h))
+					else:
+						vol.set_voxel(p.x, p.y, p.z, 0)
+						var r: Vector3i = at.call(u, h, -1)
+						vol.set_voxel(r.x, r.y, r.z, _pane(u - a, h))
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(p.x, p.y, p.z))
 		if full and kind == "window" and u == (a + b) / 2:
 			if not anchors.has(&"windows"):
 				anchors[&"windows"] = []
-			anchors[&"windows"].append([at.call(u, 9, 6), out])
+			anchors[&"windows"].append([at.call(u, 9 + _uwin_lo - 4, 6), out])
 		if full and kind == "window" and u >= a - 1 and u <= b + 1:   # projecting sill under the lights
 			for d: int in [1, 2]:
-				var s: Vector3i = at.call(u, 3, d)
+				var s: Vector3i = at.call(u, _uwin_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
 
 
@@ -556,29 +592,29 @@ func _upper_cell(u: int, h: int, a: int, b: int, length: int, kind: String, off:
 	if h <= 1 or h >= _up_h - 1:
 		return "timber"                                  # sill beam (bressumer) / wall plate
 	var c := (a + b) / 2                                 # central stud pair (bay-local 6, 7 at bay 16)
-	if _up_h < 20:                                       # knee wall
+	if _up_h < 20 or _knee:                              # knee wall
 		if kind == "brace_l" or kind == "brace_r":
 			var t := (h - 2) / float(maxi(1, _up_h - 4))
 			var bu := a + roundi(t * (b - a - 1)) if kind == "brace_l" else b - 1 - roundi(t * (b - a - 1))
 			if u == bu or u == bu + 1:
 				return "timber"
 		return "timber_v" if (u == c or u == c + 1) else "plaster"
-	if h == 14 or h == 15:
+	if h == _urail or h == _urail + 1:
 		return "timber"                                  # mid rail (window heads)
 	match kind:
 		"window":
-			if h >= 4 and h <= 13:
+			if h >= _uwin_lo and h <= _uwin_hi:
 				var m := (b - a - 1) / 3
 				return "timber_v" if (u == a + m or u == b - m) else "glass"
 		"close":
 			return "timber_v" if posmod(u - a, 3) == 1 else "plaster"   # close studding
 		"brace_l", "brace_r":
-			if h <= 13:
-				var t := (h - 2) / 11.0
+			if h <= _urail - 1:
+				var t := (h - 2) / float(_urail - 3)
 				var bu := a + roundi(t * (b - a - 1)) if kind == "brace_l" else b - 1 - roundi(t * (b - a - 1))
 				if u == bu or u == bu + 1:
 					return "timber"
-	if h >= 16:
+	if h >= _urail + 2:
 		return "timber_v" if (u == c or u == c + 1) else "plaster"
 	return "plaster"
 
@@ -679,8 +715,9 @@ func _gable_x(gz: int, out: int, xa: int, xb: int, base_y: int, top_of: Callable
 					vol.set_voxel(x, y, gz, t)
 					vol.set_voxel(x, y, gz + out, t)
 				"glass":
-					vol.set_voxel(x, y, gz, 0)
-					vol.set_voxel(x, y, gz - out, _pane(x - xa, hg))
+					vol.set_voxel(x, y, gz, _pane(x - xa, hg) if _v2 else 0)
+					if not _v2:
+						vol.set_voxel(x, y, gz - out, _pane(x - xa, hg))
 				_:
 					vol.set_voxel(x, y, gz, _plaster(x, y, gz))
 
@@ -738,8 +775,9 @@ func _dormer(d: Dictionary) -> void:
 					vol.set_voxel(x, y, zf, t)
 					vol.set_voxel(x, y, zf + 1, t)
 				"glass":
-					vol.set_voxel(x, y, zf, 0)
-					vol.set_voxel(x, y, zf - 1, _pane(x - xa, hd))
+					vol.set_voxel(x, y, zf, _pane(x - xa, hd) if _v2 else 0)
+					if not _v2:
+						vol.set_voxel(x, y, zf - 1, _pane(x - xa, hd))
 				_:
 					vol.set_voxel(x, y, zf, _plaster(x, y, zf))
 		if x >= xa + 1 and x <= xb - 1:                     # sill projecting under the lights
@@ -896,16 +934,16 @@ func _porch() -> void:
 		var hx0 := a - 2
 		var hx1 := b + 2
 		for d in range(2, 9):
-			var y := y0 + 37 - (d - 2) / 2
+			var y := y0 + _dy + 37 - (d - 2) / 2
 			for x in range(hx0 - 1, hx1 + 2):
 				for t in 2:
 					if vol.get_voxel(x, y - t, z1 + d) == 0:
 						vol.set_voxel(x, y - t, z1 + d, _roof_id(x, y - t, z1 + d, x, 8 - d, t, 2, x == hx0 - 1 or x == hx1 + 1))
 		for x: int in [hx0, hx1]:
 			for d in range(2, 8):
-				vol.set_voxel(x, y0 + 35 - (d - 2) / 2 - 1, z1 + d, _timber(x, y0 + 34, z1 + d, false))   # bearer
+				vol.set_voxel(x, y0 + _dy + 35 - (d - 2) / 2 - 1, z1 + d, _timber(x, y0 + _dy + 34, z1 + d, false))   # bearer
 			for k in 7:
-				vol.set_voxel(x, y0 + 27 + k, z1 + 2 + k * 4 / 6, _timber(x, y0 + 27 + k, z1 + 2, false))  # brace
+				vol.set_voxel(x, y0 + _dy + 27 + k, z1 + 2 + k * 4 / 6, _timber(x, y0 + _dy + 27 + k, z1 + 2, false))  # brace
 		return
 	# Gabled porch: two posts on stone pads, a tie beam and plates back to the wall, knee braces, a gable
 	# with rafters and a king post, the main covering, a lantern hung from the tie beam.
@@ -913,7 +951,7 @@ func _porch() -> void:
 	var px1 := b + 3
 	var pd: int = int(plan.entrance.get("steps_depth", 4)) + 5
 	var zf := z1 + pd
-	var ytb := y0 + 36
+	var ytb := y0 + 36 + _dy
 	var ov := 2
 	var th := _thatch if not _tiled else 2
 	for x: int in [px0, px1 - 1]:
@@ -987,3 +1025,71 @@ func _pots(x: int, z: int, top: int, n: int) -> void:
 					vol.set_voxel(x + dx, y, pz + dz, g[1] if y == top + 3 else g[0])
 	var a: Vector3i = anchors.get(&"chimney", Vector3i(x, top + 1, z))
 	anchors[&"chimney"] = Vector3i(a.x, top + 4, a.z)
+
+
+# ================= v2: openings (plan.v2 only; docs/SCALE.md D1-D4) =================
+
+## The front door's leaf stands open, swung 90 degrees into the room on its hinge jamb, and each annex
+## (cross wing, lean-to) gets a framed doorway through the main wall with the floor carried through flush.
+## anchors.doors: [{kind, at (sill centre, wall plane), w, h, n (outward), hinge, open}] for the scene
+## (a swinging door node can replace the voxel leaf later) and for tools/walkability.gd.
+func _v2_openings() -> void:
+	anchors[&"doors"] = []
+	var bay := plan.door_bay()
+	if bay >= 0:
+		var a := x0 + bay * _bay + 2
+		var b := a + _bay - 3
+		var w := b - a - 1
+		for j in range(1, w + 1):
+			for h in range(7, _door_top + 1):
+				var z := z1 - j
+				if vol.get_voxel(a, y0 + h, z) == 0:
+					vol.set_voxel(a, y0 + h, z, _door_plank(j, 7 + (h - 7) * 25 / maxi(1, _door_top - 7)))
+		anchors[&"doors"].append({kind = &"front", at = Vector3i((a + b + 1) / 2, y0 + 7, z1), w = w, h = _door_top - 6,
+				n = Vector3i(0, 0, 1), hinge = Vector3i(a, y0 + 7, z1 - 1), open = true})
+	if not plan.wing.is_empty():
+		var wd: Dictionary = plan.wing
+		var wl: int = int(wd.bays) * _bay
+		var wx0 := x0 if wd.side == &"west" else x1 - wl
+		var a := wx0 + (int(wd.bays) - 1) / 2 * _bay + 2
+		var b := a + _bay - 3
+		_doorway(Vector3i(a, 0, z1), _X, Vector3i(0, 0, 1), b - a)
+		anchors[&"doors"].append({kind = &"wing", at = Vector3i((a + b + 1) / 2, y0 + 7, z1), w = b - a - 1,
+				h = _door_top - 6, n = Vector3i(0, 0, 1), open = true})
+	if not plan.lean_to.is_empty():
+		var l: Dictionary = plan.lean_to
+		var east: bool = l.side == &"east"
+		var j: int = (int(l.z_lo_bays) + plan.bays_z - 1) / 2
+		var a := z0 + j * _bay + 2
+		var b := a + _bay - 3
+		var gx := x1 if east else x0
+		var n := Vector3i(1 if east else -1, 0, 0)
+		_doorway(Vector3i(gx, 0, a), _Z, n, b - a)
+		anchors[&"doors"].append({kind = &"lean_to", at = Vector3i(gx, y0 + 7, (a + b + 1) / 2), w = b - a - 1,
+				h = _door_top - 6, n = n, open = true})
+
+
+## A framed doorway through a main wall: jambs at u = 0 and u = span, the opening between them from the
+## floor line to _door_top through the wall's three planes (inside skin, wall, outside skin), a head beam
+## above, and the floor carried through at the ground floor's level.
+func _doorway(o: Vector3i, along: Vector3i, n: Vector3i, span: int) -> void:
+	var floor_g: StringName = _m.floor
+	for u in range(0, span + 1):
+		for d in range(-1, 2):
+			var p := o + along * u + n * d
+			for h in range(_plinth + 1, _door_top + 3):
+				var y := y0 + h
+				if u == 0 or u == span:
+					if d == 0 and h >= 7:
+						vol.set_voxel(p.x, y, p.z, _timber(p.x, y, p.z, true))       # jamb
+					elif h >= 7 and h <= _door_top:
+						vol.set_voxel(p.x, y, p.z, 0)
+				elif h > _door_top:
+					if d == 0:
+						vol.set_voxel(p.x, y, p.z, _timber(p.x, y, p.z, false))      # head beam
+				elif h >= 7:
+					vol.set_voxel(p.x, y, p.z, 0)
+				elif h == 6:
+					vol.set_voxel(p.x, y, p.z, pal.pick(floor_g, p.x, 0, p.z / 3))
+				else:
+					vol.set_voxel(p.x, y, p.z, pal.groups[_m.found][1])

@@ -1,6 +1,0 @@
-chronicle_cli preset=old_empire seed=5 years=100 threads=6 settlements=40 provinces=13 realms=3 notables=301 households=3672 population=16379 caravans=38 map=250x250
---- summary at year 100 ---
-population 25939, notables 257 (promoted 235), events 4567: wars 20, mutinies 4 (recognised 4), captures 51, battles 160, realms fallen 4, annexations 0, successions 7, plots revealed 1, executions 0, plagues 19, droughts 42, famines 111, fires 137 (great 0, rebuilt 121, sacks 11), marriages 14 (pacts 1), caravans lost 121, fallen commanders 8
-  the Empire of Loristead                      settlements  19  pop  12330  cohesion 0.24  legitimacy 0.41  admin 8.7/21.3  ruler Maud of Gwynormund
-  the Free League of Osilmund                  settlements  16  pop  10734  cohesion 0.51  legitimacy 0.44  admin 8.1/23.6  ruler Emeric of Draunric
-  the Principality of Dunendor                 settlements   5  pop   2875  cohesion 0.73  legitimacy 0.51  admin 9.3/8.1  ruler Gisla of Zanethas

@@ -4,6 +4,7 @@
 //                 [--save-at Y:path]... [--load path] [--verify-replay keyframe.sav snapshot.sav]
 // The CLI is the "theme" side: theme/theme.cpp turns NameRef seeds and core tokens into words.
 // Floats are fine here (display and timing only); the library itself is float-free.
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -44,6 +45,7 @@ void usage() {
                          "[--nudge \"<entity>:<trait>:<delta>@<tick>\"] [--set key=value] [--schema path] [--par-min N] "
                          "[--min-importance X] [--quiet] [--summary] [--trace] [--profile] [--save-at Y:path] [--load path] "
                          "[--verify-replay keyframe snapshot] [--config record.json] [--rules] [--no-rules]\n"
+                         "  [--players script] [--players-reverse] [--delta-check base_year]\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
                          "  trait: bold kind honest greedy pious ambitious loyal hot | 0-7;  tick: minutes | y<years>\n");
 }
@@ -58,7 +60,88 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
     for (int i = 0; i < 8; ++i) if (tr == theme::trait_name(i)) trait = i;
     if (trait < 0) trait = std::atoll(tr.c_str());
     Tick tick = (tk[0] == 'y') ? (Tick)std::atoll(tk.c_str() + 1) * TICKS_PER_YEAR : (Tick)std::atoll(tk.c_str());
-    e = JournalEntry{tick, 0, JK_COMMAND, {OP_NUDGE_TRAIT, target, trait, std::atoll(dl.c_str())}};
+    e = JournalEntry();
+    e.arrival = tick; e.kind = JK_COMMAND;
+    e.payload[0] = OP_NUDGE_TRAIT; e.payload[1] = target; e.payload[2] = trait; e.payload[3] = std::atoll(dl.c_str());
+    return true;
+}
+// Player script (--players, tests/two_players.sh): one input per line, "<when> <slot> <verb> args...".
+//   when: minutes | y<years>[+<minutes>]          refs: s<N> settlement, p<N> province, self, slot<K>
+//   verbs: join <s> | leave <seq> | focus <seq> <p> | compress <seq> <factor>
+//          cmd <seq> travel <s> | cmd <seq> buy <s> <good> <n> | cmd <seq> pay <person> <coin> | cmd <seq> rest
+//          cmd <seq> as <person> ...  (forged actor: must be rejected)  | deed <seq> <kind> <target>
+struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
+Tick parse_when(const std::string& t) {
+    if (t.empty()) return 0;
+    if (t[0] != 'y') return (Tick)std::atoll(t.c_str());
+    size_t plus = t.find('+');
+    Tick w = (Tick)std::atoll(t.c_str() + 1) * TICKS_PER_YEAR;
+    return plus == std::string::npos ? w : w + (Tick)std::atoll(t.c_str() + plus + 1);
+}
+bool load_players(const std::string& path, std::vector<PlayerLine>& out) {
+    std::vector<u8> b;
+    FILE* f = std::fopen(path.c_str(), "rb");
+    if (!f) return false;
+    u8 buf[4096];
+    for (size_t n; (n = std::fread(buf, 1, sizeof buf, f)) > 0;) b.insert(b.end(), buf, buf + n);
+    std::fclose(f);
+    std::string text(b.begin(), b.end()), cur;
+    u32 ln = 0;
+    for (size_t i = 0; i <= text.size(); ++i) {
+        char c = i < text.size() ? text[i] : (char)10;
+        if (c != (char)10) { if (c != (char)13) cur += c; continue; }
+        ++ln;
+        PlayerLine pl; pl.line = ln;
+        std::string t;
+        for (size_t k = 0; k <= cur.size(); ++k) {
+            char d = k < cur.size() ? cur[k] : ' ';
+            if (d == '#') break;
+            if (d == ' ' || d == (char)9) { if (!t.empty()) pl.tok.push_back(t); t.clear(); } else t += d;
+        }
+        if (!t.empty()) pl.tok.push_back(t);
+        cur.clear();
+        if (pl.tok.size() < 3) continue;
+        pl.when = parse_when(pl.tok[0]);
+        out.push_back(pl);
+    }
+    std::stable_sort(out.begin(), out.end(), [](const PlayerLine& a, const PlayerLine& c) { return a.when < c.when; });
+    return true;
+}
+i64 player_ref(const World& w, u8 slot, const std::string& t) {
+    if (t == "self") { const PlayerSlot* s = w.slot_row(slot); return s ? (i64)s->person : 0; }
+    if (t.rfind("slot", 0) == 0) { const PlayerSlot* s = w.slot_row((u8)std::atoi(t.c_str() + 4)); return s ? (i64)s->person : 0; }
+    if (t[0] == 's') return (i64)make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 1));
+    if (t[0] == 'p') return (i64)make_id(T_PROVINCE, (u64)std::atoll(t.c_str() + 1));
+    return (i64)std::strtoull(t.c_str(), nullptr, 0);
+}
+// Submits one script line (the client knows its own person once it has joined: refs resolve now).
+bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
+    const World& w = ch.world();
+    u8 slot = (u8)std::atoi(pl.tok[1].c_str());
+    const std::string& verb = pl.tok[2];
+    auto arg = [&](size_t i) { return i < pl.tok.size() ? pl.tok[i] : std::string("0"); };
+    auto num = [&](size_t i) { return (u32)std::atoll(arg(i).c_str()); };
+    if (verb == "join") { ch.player_join(slot, (EntityId)player_ref(w, slot, arg(3)), pl.tok.size() > 4 ? (EntityId)player_ref(w, slot, arg(4)) : 0, pl.when); return true; }
+    if (verb == "leave") { ch.player_leave(slot, num(3), pl.when); return true; }
+    if (verb == "focus") { ch.set_focus_province(slot, (EntityId)player_ref(w, slot, arg(4)), num(3), pl.when); return true; }
+    if (verb == "compress") { ch.request_compression(slot, (u16)num(4), num(3), pl.when); return true; }
+    if (verb == "deed") {
+        Deed d; d.slot = slot; d.bubble_seq = num(3); d.kind = (u16)num(4);
+        d.agent = (EntityId)player_ref(w, slot, "self"); d.targets[0] = (EntityId)player_ref(w, slot, arg(5));
+        d.place = w.person_exists(d.agent) ? w.person(d.agent).location : 0; d.magnitude = FX_ONE;
+        ch.submit_deed(d, pl.when); return true;
+    }
+    if (verb != "cmd") return false;
+    PlayerCommand pc; pc.slot = slot; pc.client_seq = num(3); pc.actor_id = (EntityId)player_ref(w, slot, "self");
+    size_t k = 4;
+    if (arg(k) == "as") { pc.actor_id = (EntityId)player_ref(w, slot, arg(k + 1)); k += 2; }
+    std::string op = arg(k);
+    if (op == "travel") { pc.op = OP_P_TRAVEL; pc.args[0] = player_ref(w, slot, arg(k + 1)); }
+    else if (op == "buy") { pc.op = OP_P_BUY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); pc.args[2] = std::atoll(arg(k + 3).c_str()); }
+    else if (op == "pay") { pc.op = OP_P_PAY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); }
+    else if (op == "rest") pc.op = OP_P_REST;
+    else return false;
+    ch.submit_command(pc, pl.when);
     return true;
 }
 std::string hash_line(const Chronicle& c) {
@@ -88,6 +171,8 @@ int main(int argc, char** argv) {
     std::vector<std::pair<std::string, std::string>> sets;
     std::vector<JournalEntry> nudges;
     std::map<i64, std::string> save_at;
+    std::string players_path; bool players_reverse = false; i64 delta_year = -1;
+    std::vector<u8> delta_base;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { usage(); std::exit(2); } return argv[++i]; };
@@ -109,6 +194,9 @@ int main(int argc, char** argv) {
         else if (a == "--save-at") { std::string v = next(); size_t c = v.find(':'); if (c == std::string::npos) { usage(); return 2; } save_at[std::atoll(v.c_str())] = v.substr(c + 1); }
         else if (a == "--min-importance") { bool ok; min_imp = parse_decimal_fx(next(), ok); }
         else if (a == "--set") { std::string kv = next(); size_t eq = kv.find('='); if (eq == std::string::npos) { usage(); return 2; } sets.push_back({kv.substr(0, eq), kv.substr(eq + 1)}); }
+        else if (a == "--players") players_path = next();
+        else if (a == "--players-reverse") players_reverse = true;
+        else if (a == "--delta-check") delta_year = std::atoll(next().c_str());
         else if (a == "--nudge") { JournalEntry e; if (!parse_nudge(next(), e)) { usage(); return 2; } nudges.push_back(e); }
         else { usage(); return 2; }
     }
@@ -209,6 +297,7 @@ int main(int argc, char** argv) {
         flush_events(c);
         print_trace(c);
         if (hash) std::printf("%s\n", hash_line(c).c_str());
+        if (delta_year >= 0 && year_of(c.world().tick) == delta_year) delta_base = c.save_bytes();
         auto it = save_at.find(year_of(c.world().tick));
         if (it != save_at.end()) {
             bool ok = c.save(it->second);
@@ -220,16 +309,78 @@ int main(int argc, char** argv) {
         if (hash) std::printf("%s\n", hash_line(ch).c_str());
         print_trace(ch);
     }
-    // Non-decade save points run to that year, save, then continue.
-    for (auto& sa : save_at) {
-        if (sa.first % 10 == 0 || sa.first * TICKS_PER_YEAR <= w.tick || sa.first > years) continue;
-        ch.run_until(sa.first * TICKS_PER_YEAR, on_decade);
-        flush_events(ch);
-        bool ok = ch.save(sa.second);
-        std::printf("saved %s at year %lld: %s\n", sa.second.c_str(), (long long)sa.first, ok ? "ok" : "FAILED");
+    // Non-decade save points run to that year, save, then continue (up to tick `upto`).
+    // A non-decade --delta-check base year is a snapshot point too.
+    auto save_points = [&](Tick upto) {
+        std::map<i64, std::string> points;
+        for (auto& sa : save_at) if (sa.first % 10 != 0) points[sa.first] = sa.second;
+        if (delta_year >= 0 && delta_year % 10 != 0 && !points.count(delta_year)) points[delta_year] = "";
+        for (auto& sa : points) {
+            if (sa.first * TICKS_PER_YEAR < w.next_tick || sa.first > years || sa.first * TICKS_PER_YEAR > upto) continue;
+            ch.run_until(sa.first * TICKS_PER_YEAR, on_decade);
+            flush_events(ch);
+            if (sa.first == delta_year) delta_base = ch.save_bytes();
+            if (sa.second.empty()) continue;
+            bool ok = ch.save(sa.second);
+            std::printf("saved %s at year %lld: %s\n", sa.second.c_str(), (long long)sa.first, ok ? "ok" : "FAILED");
+        }
+    };
+    if (!players_path.empty()) {
+        // Players are clients: each input is submitted when the world reaches the tick before its
+        // arrival (so "self" can name the person a join created). Entries sharing an arrival tick are
+        // submitted in file order, or reversed with --players-reverse; P0 applies them by (slot, seq)
+        // either way (arrival-order invariance, tests/two_players.sh).
+        std::vector<PlayerLine> lines;
+        if (!load_players(players_path, lines)) { std::fprintf(stderr, "cannot read %s\n", players_path.c_str()); return 1; }
+        for (size_t i = 0; i < lines.size();) {
+            size_t j = i;
+            while (j < lines.size() && lines[j].when == lines[i].when) ++j;
+            Tick when = lines[i].when;
+            if (when < w.next_tick) { i = j; continue; }                     // already in the loaded journal
+            if (when > years * TICKS_PER_YEAR) break;
+            if (when > 0) { save_points(when - 1); ch.run_until(when - 1, on_decade); flush_events(ch); }
+            for (size_t k = 0; k < j - i; ++k) {
+                const PlayerLine& pl = lines[players_reverse ? j - 1 - k : i + k];
+                if (!submit_player_line(ch, pl)) { std::fprintf(stderr, "%s:%u: bad player line\n", players_path.c_str(), pl.line); return 2; }
+            }
+            i = j;
+        }
     }
+    save_points(years * TICKS_PER_YEAR);
     ch.run_until(years * TICKS_PER_YEAR, on_decade);
     flush_events(ch);
+    if (!players_path.empty()) {
+        std::printf("players: %zu slot(s), %zu rejected input(s), compression x%u, region %zu province(s)\n", w.slots.size(), w.diagnostics.size() / 4,
+                    (unsigned)w.compression_factor(), w.region_provinces().size());
+        for (auto& s : w.slots) {
+            const Person& p = w.person(s.person);
+            std::printf("  slot %u person 0x%llx %s loc #%llu focus #%llu seq %u wealth %.2f rels %zu facts %zu\n", (unsigned)s.slot,
+                        (unsigned long long)s.person, (s.flags & PSF_ACTIVE) ? "active" : "left", (unsigned long long)id_serial(p.location),
+                        (unsigned long long)id_serial(s.focus_province), s.last_client_seq, p.wealth / 65536.0, p.rels.size(), p.facts.size());
+        }
+        for (size_t d = 0; d + 3 < w.diagnostics.size(); d += 4)
+            std::printf("  rejected tick %lld slot %lld seq %lld reason %lld\n", (long long)w.diagnostics[d], (long long)w.diagnostics[d + 1],
+                        (long long)w.diagnostics[d + 2], (long long)w.diagnostics[d + 3]);
+    }
+    if (delta_year >= 0) {
+        // Delta round trip (§19.1 item 16): base snapshot -> delta -> apply to a fresh load of the base
+        // must reproduce this world byte for byte.
+        if (delta_base.empty()) { std::fprintf(stderr, "delta-check: no snapshot at year %lld\n", (long long)delta_year); return 1; }
+        Chronicle base(nullptr, par_min), back(nullptr, par_min);
+        if (!base.load_bytes(delta_base, schema, err) || !back.load_bytes(delta_base, schema, err)) { std::fprintf(stderr, "delta-check: %s\n", err.c_str()); return 1; }
+        Chronicle::DeltaStats st;
+        std::vector<u8> d = ch.encode_delta(base, &st);
+        bool ok = back.apply_delta(d, err);
+        std::vector<u8> full = ch.save_bytes();
+        bool same = ok && back.save_bytes() == full;
+        std::vector<u8> d0 = ch.encode_delta(ch);                            // no change: header + empty tables
+        Chronicle self(nullptr, par_min);
+        bool ok0 = self.load_bytes(full, schema, err) && self.apply_delta(d0, err);
+        std::printf("delta-check: year %lld -> %lld: delta %llu bytes (full save %zu), rows patched %u reshaped %u added %u; apply %s; empty delta %zu bytes %s\n",
+                    (long long)delta_year, (long long)year_of(w.tick), (unsigned long long)st.bytes, full.size(), st.patched, st.reshaped, st.added,
+                    same ? "BYTE-IDENTICAL" : ("FAILED " + err).c_str(), d0.size(), ok0 ? "ok" : "FAILED");
+        if (!same || !ok0) return 3;
+    }
     auto t2 = std::chrono::steady_clock::now();
 
     if (summary) {

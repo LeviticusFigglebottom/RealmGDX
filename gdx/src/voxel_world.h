@@ -51,6 +51,12 @@ public:
 	void set_focus(const Vector3 &voxel_pos) { w->set_focus((int)Math::floor(voxel_pos.x), (int)Math::floor(voxel_pos.y), (int)Math::floor(voxel_pos.z)); }
 	void set_actor(int id, const Vector3 &voxel_pos) { w->set_actor(id, (int)Math::floor(voxel_pos.x), (int)Math::floor(voxel_pos.y), (int)Math::floor(voxel_pos.z)); }
 	void remove_actor(int id) { w->remove_actor(id); }
+	// M2 (switch-over API, docs in gdx/docs/VOXELWORLD_API.md)
+	void set_focus_points(const PackedVector3Array &voxel_positions);
+	int get_focus_count() const { return (int)w->focus_count(); }
+	Dictionary extract_volume(const Vector3i &origin, const Vector3i &size) const;
+	int write_back_volume(const Ref<VoxelVolume> &vol, const Vector3i &origin, const PackedInt32Array &ids);
+	int get_column_top(int x, int z) const;
 	void update() { w->update(); }
 	Array poll(int budget_usec, int max_items);
 	int jobs_inflight() const { return w->jobs_inflight(); }

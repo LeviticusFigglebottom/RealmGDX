@@ -759,7 +759,7 @@ Stored as `Trait` (`i8`), −100..+100, positive pole first. Index order is the 
 | 6 | **Loyal / Fickle** | plot recruitment resistance, desertion, betrayal, companion leaving, contribution to faction cohesion, oath bonds |
 | 7 | **Hot / Calm** | escalation speed, brawls and duels, opinion swing size, decision noise temperature, casting in anger, panic in fires |
 
-- **Genesis**: `t = clamp(culture_mean[t] + bell(people.trait_spread · 25), −100, 100)` from `GEN_Traits`. Children
+- **Genesis**: `t = clamp(culture_mean[t] + resource_nudge[t] + hardship[t] + bell(people.trait_spread · 25), −100, 100)` from `GEN_Traits` (the two v0.3 terms are deterministic and bounded, §6.2). Children
   of two individual Persons: `t = (parent_mean + fresh_draw) / 2` (integer, rounding toward zero). Hashed commoners
   never blend parents, because their parents' individuality depends on where the player has been.
 - **Decision utility** (`PPL_Decision`): `score = base + Σ_t fx_mul(w_t, t/100) + needs_term + opinion_term +
@@ -1288,8 +1288,9 @@ property of **places and events** (dark Sites, `content.dark_places`, `content.d
 
 ```
 "RLMSAVE\0"  u32 format_version (=1)  u16 contract_major  u16 contract_minor
-header TLV:  world_seed u64, tick, theme_id + registry hash, game build string,
-             canonical knob table (sorted "key=value" text, decimal fx), journal_cursor
+header TLV:  world_seed u64, tick, theme_id + registry hash, game build string, schema_version,
+             canonical world knob table (sorted "key=value" text, decimal fx; scope world only, §13.1),
+             journal_cursor, player slot count
 chunks:      repeated { FourCC tag; u16 chunk_version; u16 flags (OPTIONAL, CONTRACT); u64 length; u32 crc32; payload }
 ```
 
@@ -1301,14 +1302,24 @@ flag bit), added once saves exceed 50 MB.
 
 | Tag | Contents | Contract (hashed)? |
 |---|---|---|
-| `MAP_` | mutable Map fields (roads, resource depletion); the rest regenerates from seed | yes |
-| `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` | §6 tables | yes |
+| `KNOB` | the resolved world knob table, canonical form (v0.3: accepted from Track S; first contract chunk, hashed every golden point) | yes |
+| `MAP_` | mutable Map fields (roads, resource depletion); the rest regenerates from seed and knobs. **Staged**: absent while the Map is immutable (M1, Track S deviation 4 accepted); it appears with the first mutable Map field | yes |
+| `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `STND` | §6 tables (`ANML` §6.13, `PSLT` PlayerSlot, `STND` Standing: v0.3) | yes |
 | `SCHD` | scheduler state: next due ticks, reaction queue, serial counters per type | yes |
 | `JRNL` | journal of external input since the last keyframe (§15.3) | no (input, not state) |
 | `KEYF` | optional decadal keyframes (history scrub, recovery) | no |
 | `VOXD` | voxel deltas per section (§15.4) | no |
-| `BUBL` | Bubble state: positions, velocities, AI states, MatterSim snapshot near the player, blame table | no |
-| `PLYR` | UI-side player data (journal notes, map marks); the player's sim state is in `PERS` | no |
+| `BUBL` | Bubble state per bubble: positions, velocities, AI states, MatterSim snapshot near its players, blame table | no |
+| `LDGR` | v0.3: per-player item ledgers (unpromoted item records, CRAFTING §13), keyed by slot | no (host state, delta-encoded, outside the hash by design) |
+| `PLYR` | UI-side data **per player slot** (journal notes, map marks, known recipes, experimentation journal, reputation views, `player`-scope knob values); each player's sim state is in `PERS`/`PSLT` | no |
+
+- **Chunk order** is the table order above; a staged chunk (not yet written by Chronicle) is simply absent, and the
+  hash skips it. Chronicle M1 writes `KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU SCHD`, which is in order.
+- **Persons in two tables (Track S deviation 8 accepted).** `PERS` holds serial persons in ascending payload, then
+  hashed (promoted) persons sorted by id. Because the hashed bit sits above the payload, that is ascending `EntityId`
+  order. `INFO` and `RELN` serialise per person in the same order: for each person a `u32` count, then its rows
+  (`INFO`: event, subject, [source, confidence], valence, salience, hops, [distortion], learned; `RELN`: to, opinion,
+  familiarity, bonds), rows sorted by event id and by `to` respectively.
 
 Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refuse the load.
 
@@ -1317,8 +1328,14 @@ Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refus
 - **Chronicle**: a save is a full snapshot of every contract chunk (small: tens of MB on medium) **plus** the journal of
   external input since the last keyframe. Loading uses the snapshot directly. `--verify-replay` in dev builds loads
   the keyframe, replays the journal and checks the snapshot's hash, which catches any leak of non-journaled input.
-- **Journal entries**: `{Tick arrival; u32 bubble_seq; u8 kind (Command | Deed | SetKnob | SetFocusProvince |
-  Promote | Demote); payload}`, already in fixed point.
+- **Journal entries**: `{Tick arrival; u8 slot; u32 seq; u8 kind (Command 0 | Deed 1 | SetKnob 2 | SetFocusProvince 3 |
+  Promote 4 | Demote 5 | PlayerJoin 6 | PlayerLeave 7 | RequestCompression 8); payload}`, already in fixed point.
+  `slot` is the issuing player slot (255 = host/system, e.g. debug nudges); `seq` is that slot's monotonic counter
+  (`client_seq` for commands, `bubble_seq` for Deeds). P0 applies entries sorted by `(arrival, slot, seq)`, a total
+  order independent of network arrival order.
+- **Delta encoders (§20.5).** Every chunk type has a versioned delta encoder: `encode_delta(prev, cur) → bytes` and
+  `apply_delta(prev, bytes) → cur`, keyed by `EntityId` with a per-row field mask. Saves (keyframe + deltas), network
+  replication and `KEYF` use the same encoders. Gate: snapshot + replayed deltas reproduce the state hash.
 - **Voxels**: `VOXD` stores, per 64³ section, the edits relative to the generator's output: sorted runs of
   `(index u32, material u16)` plus the list of `(plan owner id, plan_rev, archetype_version)` that overlapped the
   section when the edits were made. If a plan's `archetype_version` changed since (new generator), deltas inside that
@@ -1376,9 +1393,10 @@ Per-chunk hashes are printed so that a drift can be bisected to a table at once.
 | goldens-long | nightly | 6 presets × seeds 1–3 × 100 years |
 | threads | nightly | `--threads 1` and `--threads 8` produce identical lines |
 | build parity | nightly | Debug vs Release, MinGW (Windows DLL) vs g++ (Linux CLI) identical |
-| divergence | nightly | a journaled `DebugNudgeTrait(+10 Bold)` on one notable at tick 0 must change the year-100 hash and move at least one border (plan M1 demo) |
+| divergence | nightly | v0.3 (Track S §5 proposal accepted): a journaled `DebugNudgeTrait(+10 Bold)` on one notable at tick 0 changes the **date-free major-history sequence** (ordered kinds and actors of Founded, Succession, WarDeclared, Peace, SettlementCaptured, Annexed, RealmFell, Revolt) by year 100 on **≥ 10 of 20 seeds**, and the `+0` control nudge changes it on **0 of 20**. The year-100 hash must change in every nudged run. (The M0 wording "move at least one border" was not measurable.) |
+| two-player | nightly from M4 | v0.3 (§20.7): a headless 2-slot run with scripted command streams for both slots; host save, reload, replay of both journals and the delta-encoder round trip all reproduce the state hash; swapping the arrival order of same-tick commands from different slots does not change it |
 | replay | nightly | save at year 37, `--verify-replay` from the year-30 keyframe matches |
-| lints | every change | float/unordered/rand/noun greps (§3.3, §14.1), stream table complete (§13.3) |
+| lints | every change | float/unordered/rand/noun greps (§3.3, §14.1), stream table complete (§13.3), `tools/config_lint.py` 0 errors (CONFIG_SCHEMA §6.1) |
 
 Re-blessing: `chronicle_cli … --bless` rewrites the golden file. The same change must add a line to
 `tests/goldens/CHANGELOG.md` saying why the hashes moved. The voxel parity harnesses (`run_ours.ps1` 239/239,
@@ -1401,11 +1419,13 @@ Re-blessing: `chronicle_cli … --bless` rewrites the golden file. The same chan
 
 | Class | Methods (all read-only) |
 |---|---|
-| `Chronicle` (RefCounted) | `create_world(config: Dictionary, theme_dir: String) -> Error`, `load(path)`, `save(path)`, `advance_real(delta: float)`, `advance_ticks(n: int)`, `get_tick()`, `get_calendar() -> Dictionary`, `promoted_id(settlement, household_slot, birth_tick, twin) -> int`, `knob(key) -> Variant`, signals `ticked(tick)`, `events_emitted(ids: PackedInt64Array)` (once per tick, batched) |
+| `Chronicle` (RefCounted) | `create_world(config: Dictionary, theme_dir: String) -> Error`, `load(path)`, `save(path)`, `advance_real(delta: float)`, `advance_ticks(n: int)`, `get_tick()`, `get_calendar() -> Dictionary`, `promoted_id(settlement, household_slot, birth_tick, twin) -> int`, `knob(key) -> Variant`, `players() -> Array` (v0.3: one Dictionary per PlayerSlot `{slot, person, joined, focus_province, flags}`), `local_slot() -> int` (the slot this client controls; 0 single-player), signals `ticked(tick)`, `events_emitted(ids: PackedInt64Array)` (once per tick, batched), `player_joined(slot)`, `player_left(slot)` |
 | `ChronicleView` (from `Chronicle.view()`) | `person(id) -> Dictionary` (fields of §6.2, traits as `PackedInt32Array`), `household(id)`, `settlement(id)`, `building(id)`, `faction(id)`, `party(id)`, `site(id)`, `item(id)`, `event(id)`, `situation(id)` |
 | | bulk: `people_at(place) -> PackedInt64Array`, `residents(settlement)`, `parties_near(vpos, radius)`, `sites_near(vpos, radius, kind_tag)`, `prices(settlement) -> Dictionary`, `schedule_of(person, tick) -> Dictionary` |
 | | information: `info_of(person, limit) -> Array`, `relationships(person) -> Array`, `opinion(from, to) -> int` |
-| | history: `events_since(event_id, filter: Dictionary, limit) -> PackedInt64Array`, `why(event_id, depth) -> Array` (cause chain), `worldline(event_id) -> bool`, `importance(event_id, player_pos) -> float` (adds proximity) |
+| | history: `events_since(event_id, filter: Dictionary, limit) -> PackedInt64Array`, `why(event_id, depth) -> Array` (cause chain), `worldline(event_id) -> bool`, `importance(event_id, viewer_pos) -> float` (adds proximity for the viewing player) |
+| | crafting (v0.3, CRAFTING §14): `craft_preview(spec: Dictionary) -> Dictionary`: **pure and read-only**, the same function the `craft` applier runs (craft key, stats band, look inputs, the quirk chance as a band, never the drawn result); `craft_profile(settlement) -> Dictionary` |
+| | multiplayer: `standing(faction, person) -> float`, `ledger(slot) -> Array` (item records, host-authoritative) |
 | | content: `site_descriptor(site) -> Dictionary`, `building_plan_input(building) -> Dictionary` (type, lot, culture, owner traits, wealth, history, `plan_seed`), `npc_look_input(person) -> Dictionary` |
 | `ChronicleRng` (static) | `mix64(x)`, `rng(seed, entity, stream, key, n)`, `plan_rng(plan_seed) -> PlanRng` |
 | `PersonView`-style helpers | GDScript `Actor` wraps an ID and calls `ChronicleView.person(id)` lazily; a dead or folded ID returns `{}` and the Actor reports `is_valid() == false` |
@@ -1416,11 +1436,21 @@ Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with th
 
 | Method | Use |
 |---|---|
-| `submit(op: StringName, args: Dictionary) -> int` | a player command (buy, sell, pay, give_item, take_item, accept_quest, join_faction, set_directive, rest, travel_to, …). Returns its journal seq. Validated at apply; the result arrives as Events. |
-| `submit_deed(deed: Dictionary) -> int` | a Deed from the Bubble's DeedResolver (§10.1). Floats are converted here and journaled. |
-| `bubble_enter(site)`, `bubble_leave(site)`, `set_focus_province(id)` | tier changes (journaled) |
+| `submit(actor_id: int, op: StringName, args: Dictionary, client_seq: int) -> int` | v0.3: a `PlayerCommand` (§20.2) from the slot that owns `actor_id` (buy, sell, pay, give_item, take_item, accept_quest, join_faction, set_directive, rest, travel_to, **craft**, **eat**, **dig**, **build_piece**, …). Returns the journal seq. Validated at apply; the result arrives as Events. Single-player code passes the local slot's person and its own counter. |
+| `submit_deed(deed: Dictionary) -> int` | a Deed from a Bubble's DeedResolver (§10.1), stamped with that Bubble's slot. Floats are converted here and journaled. |
+| `bubble_enter(slot, site)`, `bubble_leave(slot, site)`, `set_focus_province(slot, id)` | per-slot tier changes (journaled, §20.4) |
 | `promote(settlement, household, member_index) -> int`, `demote(person)` | §11 (journaled) |
-| `set_knob(key, value)` | live knobs only (§13.1) |
+| `request_compression(slot, factor)` | v0.3: a slot asks for sleep/travel compression; applied only when every active slot has an open request (§20.6) |
+| `set_knob(key, value)` | live `world` knobs, host only (§13.1); `player`-scope knobs are set on the slot's `PLYR` data without a command |
+
+New player commands (v0.3; ops appended, names as exposed):
+- `craft {recipe, inputs[≤8] (item records or goods), station, technique}`: CRAFTING §14. The applier computes the
+  craft key, draws variance on `CRF_Variance` (entity = actor, key = the actor's craft counter) and quirks, writes an
+  item record to the slot's ledger, and emits `Crafted` only under §6.12's rule.
+- `eat {item or good, amount}`: needs (`player.needs`), feast buffs (`CRF_Feast`), spoilage and poison checks; a
+  harmful dish fed to someone else arrives as a `Poison` Deed, not through `eat`.
+- `dig {cell, amount}` and `build_piece {piece, pos, rot}`: player building (GAPS G-1); completed structures register
+  Building rows owned by the actor (§6.5, §6.9).
 
 There is no setter on any view. GDScript code that needs to change world state goes through `submit`; a missing op
 is added to `ops.h`, not worked around.
@@ -1437,10 +1467,16 @@ edits Chronicle fields directly.
 
 1. No forbidden tokens (§3.3), no theme nouns (§14.1).
 2. Every new random draw uses a `Stream` that is listed in §13.3 with a scale knob, through `ctx.rng`.
-3. New fields are added at the **end** of their table, with a chunk version bump and migration.
-4. New event kinds, ops, streams, entity types and core tokens are appended, never inserted.
+3. New fields are added at the **end** of their table, with a chunk version bump and migration; staged fields (§6.1)
+   are serialised in contract order when they land.
+4. New event kinds, deed kinds, situation kinds, ops, streams, entity types and core tokens are appended, never
+   inserted.
 5. Every new sim variable names its player-facing surface (P3) in the design ledger.
 6. Goldens are re-blessed with a reason, or unchanged.
+7. (v0.3) No code reads "the player": player identity comes from the `PlayerSlot` table, a command's `actor_id`, or an
+   event's actors (§20).
+8. (v0.3) Sim systems read only `world`-scope knobs (lint L13).
+9. (v0.3) Every new chunk ships its delta encoder in the same change (§20.5).
 
 ---
 
@@ -1450,22 +1486,114 @@ edits Chronicle fields directly.
 |---|---|---|
 | intercalary festival week | §2.1 | M6 |
 | PractRand quality test | §4.1 | M1 |
-| Party home province = nearest settlement's province | §8.1 | M1 (Map lands) |
+| Party home province = nearest settlement's province | §8.1 | M2 (Map lands) |
 | view read-lock vs double buffer | §8.3 | M2 |
 | abstract ↔ MatterSim fire seeding rule | §12 | M4 |
 | save chunk compression | §15.1 | M4 |
-| `docs/API_CHRONICLE.md` key lists | §17.2 | M1 |
-| prototype deviations listed in `chronicle/README.md` (repo-root location, appended fields, negative pre-epoch birth ticks, `KNOB` chunk hashed every decade, notable mortality slot, cache rebuild timing) | §5, §6, §8.2, §16.1 | M1 Track S (accept into the contract or fix the code) |
+| `docs/API_CHRONICLE.md` key lists | §17.2 | M2 |
+| Info and Relationship caps of the M1 World tier (8 / 16) | §6.11 | M2 |
+| `chronicle/` at the repo root (Track S deviation 1, accepted provisionally) | §17.1 | M2 merge into `gdx/src/chronicle/` |
+| `apprenticeship` situation kind (CRAFTING §16) | §6.11 | M4, with QUESTS |
+| judgement rows for deed kinds 35–40 | §10.1 | M4, with DIALOGUE |
+| player-slot count above 1, network transport | §20 | post-1.0 (owner decision) |
+
+**Track S deviations (M1_TRACK_S §4), v0.3 decisions.** 1 repo-root location: accepted provisionally (register above).
+2 `sim_time.h`: accepted (§2.1). 3 `workers[]` saved: accepted as state (§6.4). 4 no Map chunk, `KNOB` hashed every
+decade: accepted (`MAP_` staged, `KNOB` first, §15.2, §13.1). 5 abstract fire fields: accepted (§6.4, §12). 6 sack and
+battle draws carried in commands: accepted (§8.4). 7 payload commands: accepted (§8.4). 8 persons in two tables:
+accepted (§15.2). 9 negative pre-epoch ticks: accepted (§2.1). §5 proposals (INFO/RELN layouts, promoted-id triggers,
+divergence gate): accepted (§15.2, §11, §16.3). No deviation is rejected; §19.1 lists where the code must still move.
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-10 | First draft (M0). Decisions: tick = 1 game minute; 360-day calendar with 6-day weeks; SplitMix64 counter RNG with per-domain salt; 7-bit type / hashed-flag ID layout; per-pass shuffle key in front of (issuer, seq); separate MatterSim `blame` array (the existing `cause` byte stays a process code); hash over the canonical save bytes. |
 | 0.2 | 2026-12-10 | M0 review. Stream registry names (schema `rng_streams[].enum`/`side`) mapped 1:1 onto §4.3 constants, lint L10/L11; §13.3 rewritten with real schema keys (40 phantom knob names removed, 30 knobs added to the schema incl. `rng.salt.*`, `sim.fire_lethality`, `politics.diplomacy_rate`, `politics.law_harshness`, `content.gore_decay_days`, `content.flora_density`); appended DEM_NotableDeath, POL_RevoltResponse, GEN_Background, PPL_Witness, POL_Colony, INJ_DarkEvent, CNT_BiomeQuirk, CNT_Flora, MAG_Surge; `time.scale` replaced by `time.day_length_min`; live flag defined; seasons must divide 360; daily economy stays unsliced (spike d); Party home province provisional. Goldens re-blessed (knob table and streams changed). |
+| 0.3 | 2026-12-10 | Registry integration pass (DESIGN_DATA_INDEX §5/§6a, STRUCTURES, CRAFTING, GAPS, MULTIPLAYER_READY, M1_TRACK_S). **Multiplayer made concrete (§20)**: PlayerSlot table + `PSLT` chunk, `PlayerCommand {actor_id, slot, client_seq}`, journal sorted by `(arrival, slot, seq)`, union focus set, per-slot bubbles, delta encoders, `Standing` replaces `standing_with_player`, knob `scope`. **Streams**: 28 constants appended (97 → 125) (WG 0x0E–0x11, GEN 0x0A–0x0B, POL 0x0B, MON 0x06–0x07, QST 0x07–0x08, CNT 0x0B–0x0F, MAG 0x04–0x07, new domains CRF 0x0E and PLR 0x0F) with §13.3 rows; `QST_Reward` split to `quests.rewards`. **Tables**: entity type 16 Animal (§6.13); staged-field rule; NameRef lineage/parent seeds; Person flag bits, accepted extensions, genesis `resource_nudge`/`hardship`; Settlement accepted extensions, `workers` as state, `CraftProfile`; Building `style_culture`, `district`, roles; Site `hoard_value`, `sanctity`, `last_entered_tick`, `stage`, player-hamlet path; Item craft fields + per-player ledger + promotion caps; Situation kinds enumerated (fire = 12, opportunity = 13), `subkind`/`strikes`/`ladder`; Quest `variant`/`credit`/predicates; BuildIntent `convert`; bonds companion/life_debt; Party orders aligned with M1 code. **Enums**: EventKind numbered (0–46 = M1 code, 47–103 appended) with aliases; Event `deed_kind`; DeedKind numbered 0–40. **Scheduler**: monthly-sliced lairs, weekly stir. **API**: `players()`, `submit(actor_id, …, client_seq)`, `craft_preview`, commands craft/eat/dig/build_piece/RequestCompression. **Tokens**: building roles, `reagent`, `air`, damage types, weapon families blunt/thrown, monster families, light kinds, 19 skills, content-token rule. **Gates**: divergence wording, two-player gate. All nine Track S deviations accepted. Goldens must be re-blessed when Chronicle conforms (§19.1). |
 
+### 19.1 Conformance list for Chronicle (v0.3)
 
-## Addendum: multiplayer-ready (owner decision 2026-12-10)
-Binding: see `docs/MULTIPLAYER_READY.md`.
-- Players are `Person` entities with a `PlayerSlot`; there may be N of them.
-- All player actions enter the two-phase tick as commands.
-- Tier promotion and focus take a *set* of focus points.
-- All runtime-mutable state has versioned delta encoders, shared by saves and the network.
+What `chronicle/src` must change to conform to v0.3 (none of it was edited by the integration pass):
+
+1. `contract.h`: `CONTRACT_VERSION_MINOR = 3`.
+2. `knob_ids.h`: regenerate with `tools/gen_knob_ids.py` (schema v2: 275 knobs, all new ones appended; fingerprint
+   changes). `KNOB` chunk writes only `scope: world` knobs.
+3. `streams.h`: append the v0.3 constants of §4.3 (domains 0x0E CRF and 0x0F PLR are new; `stream_slot` already sizes
+   16 × 32). Bind each to the first knob of its §13.3 row; `QST_Reward` now binds `quests.reward_scale`; updated rows
+   (GEN_Name, GEN_Traits, MON_Raid/Migrate, …) keep their first knob.
+4. Situation kinds: renumber `SK_FIRE` 7 → **12**; add `caravan_missing 7`, `ambition_blocked 8`, `heresy 9`,
+   `siege 10`, `lost_item 11`, `opportunity 13`; append `event`, `subkind`, `strikes`, `ladder` to the Situation row.
+5. Events: append `deed_kind: u16` to the Event row (EVNT chunk version +1); append EventKinds 47–103 in §6.12 order.
+6. Add the `DeedKind` enum (§10.1) and `Deed.slot`.
+7. Person flags: define `IN_BUBBLE 32`, `CAPTIVE 64`, `COMPANION 256`, `HIDDEN_IDENTITY 512` (existing bits unchanged).
+8. Bonds: add `COMPANION 256`, `LIFE_DEBT 512`; never evict `life_debt`.
+9. Party orders: append `Raid 5, Patrol 6, Flee 7, Escort 8, Hunt 9`.
+10. NameRef: append `lineage_seed`, `parent_seed` (person and faction names; PERS/FCTN chunk versions +1).
+11. Settlement: stock/price arrays are length G (already); `workers` stays saved (no change); `craft_profile` at M5.
+12. Faction: drop `standing_with_player` (never implemented); `Standing` side table at M7.
+13. `PlayerSlot` table and `PSLT` chunk (after `SITU`, before `SCHD` once ANML is present); the person with flag
+    `PLAYER` must have a slot row; the bubble/focus code takes a slot.
+14. `SetFocusProvince(slot, province)`; Region scope = union of the slots' focus provinces.
+15. Journal entries `{arrival, slot, seq, kind, payload}` sorted by `(arrival, slot, seq)`; add kinds PlayerJoin,
+    PlayerLeave, RequestCompression.
+16. `PlayerCommand` path in P0: `issuer = actor_id`, `seq = client_seq`, slot-owns-actor validation.
+17. Delta encoders for every contract chunk (§20.5) and the snapshot+delta round-trip gate.
+18. `ANML` chunk and Animal table at M4; Building/Site/Item fields at M3/M5 as tagged.
+19. Genesis: add the `resource_nudge` and `hardship` terms (no new draws) when their data lands.
+20. Lairs: monthly-sliced pass in P5, weekly stir in P6, yearly growth only for cadence `yearly` and epoch history.
+21. Divergence gate: switch to the 10/20 vs 0/20 sequence test; add the two-player gate at M4.
+22. Re-bless goldens with a `tests/goldens/CHANGELOG.md` entry (knob table and fingerprint changed even with no
+    behaviour change).
+23. `rules.h` / `rules.py` twin: unchanged (24 rules); `magic.schools` option names changed (heat/cold/charge/…,
+    migrations in schema `option_migrations`) and `time.start_season` defaults to `random`; any code that reads either
+    must follow.
+
+---
+
+## 20. Multiplayer-ready (owner decision 2026-12-10; concrete in v0.3)
+
+Binding source: `docs/MULTIPLAYER_READY.md`. The initial release is single-player; nothing here adds networking. It
+fixes the shapes so that a later network layer is a transport, not a rewrite.
+
+### 20.1 PlayerSlot
+
+`PlayerSlot {u8 slot; EntityId person; Tick joined; EntityId focus_province; u32 last_client_seq; u8 flags}` (§6.11),
+saved and hashed in `PSLT`, sorted by slot. A player is an ordinary Person (`tier_state = Player`, flag `PLAYER`).
+Joining creates (or adopts) the Person and the slot row through a journaled `PlayerJoin` and emits `PlayerJoined`;
+leaving clears `ACTIVE`, keeps the Person in the world (as a Permanent person, who may be absent) and emits
+`PlayerLeft`. Slot 0 is the host. Single-player is one slot.
+
+### 20.2 PlayerCommand
+
+`PlayerCommand {EntityId actor_id; u8 slot; u32 client_seq; u16 op; args}`. `client_seq` increases by one per command
+per slot and is checked against `last_client_seq` (duplicates and gaps are rejected and logged, never reordered).
+Routing:
+- **Sim commands** (state in §6) are journaled and applied in P0, sorted `(arrival, slot, client_seq)`.
+- **Bubble commands** (movement, swings, casting, building pieces) go to the host's Bubble, which is authoritative;
+  their consequences reach the sim only as Deeds (§10) stamped with the slot.
+Clients predict locally and reconcile against host state; nothing a client predicts is hashed.
+
+### 20.3 Bubbles
+
+One Bubble per active slot, centred on its player. Overlapping bubbles merge into one Bubble (owner = the lowest slot
+among them) and split again when they separate. Deeds carry the reporting slot. Budgets for each Bubble come from
+`machine`-scope knobs of the host.
+
+### 20.4 Focus set
+
+Tier promotion (§11) and Region scope (§1.1) use the **set** of focus provinces, one per slot. A province is in Region
+scope while any slot focuses it or a neighbour of it. `importance()` proximity is per viewing player.
+
+### 20.5 Delta encoders
+
+Every runtime-mutable chunk (contract and non-contract, including `BUBL` and `LDGR`) has a versioned
+`encode_delta/apply_delta` pair keyed by `EntityId` with per-row field masks (§15.3). Saves (keyframe + deltas), the
+network and history scrubbing use the same encoders; a chunk version bump bumps its encoder.
+
+### 20.6 Time
+
+Time runs for everyone. Pause is a host setting (single-player: pause freely). Sleep and travel compression need a
+`RequestCompression` from every active slot; the host applies the smallest requested factor. No per-player clocks.
+
+### 20.7 Gate
+
+From M4, the two-player gate (§16.3) runs nightly.

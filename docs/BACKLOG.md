@@ -10,3 +10,27 @@
 - The back-view cottage sheet camera (about 57°) is steeper than the roof pitch, so it can't be used to judge ridges. Use elevation ≤ 0.3 for back sheets.
 - New cottage interiors are empty shells with floors only. They need furnishing kits (M3/M4).
 - `game/scenes/dungeon/dungeon.gd:134` sets `backface_collision = true`, but this hasn't been tested in the game yet.
+
+## Fall-through (fixed in spikes/rig; M2 must port)
+
+In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. **Cause:** collision was built for only `Rect2i(32, 64, 288, 256)` voxels, but `RegionBuilder` draws the whole 768 x 704 region, so 84.8% of the visible ground had no collision. Nothing caught a fall either: no kill plane, no respawn, no edge walls. The fix is in `spikes/rig`. The game player and world code in `game/` must get the same changes:
+
+1. **Collision covers the whole region** (`scenes/rig/rig_village.gd`). Every 64-voxel chunk gets a body, 132 chunks in all. The chunks round the spawn (`NEAR_CHUNKS` = 1, so 9 chunks) are built first, in parallel on the `WorkerThreadPool`, in about 0.65 s. The rest are built nearest-first in a background `add_group_task` that only makes faces. The main thread attaches `SHAPES_PER_FRAME` (6) shapes per physics frame under a mutex, then calls `wait_for_group_task_completion`; `_exit_tree` waits too. Building serially would take 19.7 s; the threads take about 3.7 s. Nearly all of that time is spent in `VoxelVolume.build_collision`; the shapes take about 0.5 s in total.
+2. **Gate the player on collision being ready.** While any chunk within 1 of the player's chunk has no collision, the player's physics is switched off (`collision_ready_at`, counted in `holds`).
+3. **Safe spawn probe.** The player is created with physics off. On the first physics frame, a downward ray at the spawn column (falling back to a spiral of radius 4 to 32 voxels) looks for an upward face (normal.y ≥ 0.7). The capsule is then lifted 0 to 8 voxels until a standing-capsule query is clear, and only then is physics switched on. Uneven voxel ground blocks a capsule placed exactly on the hit point, so the lift is required.
+4. **Edge walls.** Four `BoxShape3D` walls sit on layer 1 just outside the region bounds, running from -20 m to the sky height + 20 m.
+5. **Safety net** (`_safety_net` / `_respawn`). The last 8 safe floor spots are kept in a ring, each at least 0.5 m apart. The player is respawned at the oldest one if it drops below the kill plane (the lowest ground - 4 m), leaves the region, or stays more than 1 m under the column's terrain top for 6 frames. Each respawn is logged with `print` and `push_warning`, appended to `user://fall_log.txt`, and counted in `respawns`. Scripts that teleport the player call `teleported(w)`.
+6. **Fall speed and continuous-collision backstop** (`actors/rig_actor.gd`, which applies to every RigActor). `MAX_FALL` = 15 m/s terminal speed, which is 0.25 m per 60 Hz tick, less than the 0.28 m capsule radius. `_fall_guard(before)` runs after `move_and_slide`: a vertical ray from last tick's waist height to the new feet checks for an upward face above the feet. If it finds one, the feet are put back on top. It counts in `fall_guards`, which stayed at 0 in all sweeps; it is only a backstop.
+7. **Regression test.** `tests/fall_sweep.gd` (a Node that runs inside the scene, so it also works in an export) and `tests/test_fall.gd`. Run: `godot --headless --fixed-fps 60 --path spikes/rig --script res://tests/test_fall.gd -- minutes=3`. Add the `legacy` user arg to reproduce proto-0.1. The sweep has 5 parts:
+   - collision coverage, one ray every 4 voxels;
+   - a standing spot every 48 voxels, with a sprint and a jump;
+   - 16 runs at the region edges;
+   - 15 m drops on an 8 x 8 grid;
+   - a seeded random walk/sprint/jump/dodge/crouch run, re-seeded at a random spot every 20 s.
+
+   A fall is the feet more than 0.5 m under the terrain top, leaving the region, or a safety-net respawn. **Results** (2026-12-10):
+   - Legacy: FAIL. 28,672 of 33,792 columns have no collision; the grid had 13 falls, the edges 2, the 3-minute random run 59.
+   - Fixed: PASS. 0 falls; 0 of 33,792 columns missing; 222 grid spots, 16 edge runs and 53 drops, 0 falls; 3-minute random run with 258 step-ups and 128 mantles, 0 falls.
+   - Exported debug exe (`REALM_Prototype.exe --headless --fixed-fps 60 -- --test-sweep minutes=3`): PASS, exit code 0.
+   - `test_village` 0 failed; `test_rig` 121/121.
+8. **Still open (not part of this fix):** water has no physics, so the player walks on the lake and pond beds; there is no swimming. The 15 m/s terminal speed is a gameplay value that needs review alongside fall damage.

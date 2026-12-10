@@ -26,6 +26,7 @@ struct Person {
     Tick death_tick = -1;
     u8 sex = 0, body = 0;
     CultureId culture = 0; u32 name_seed = 0;
+    u32 lineage_seed = 0, parent_seed = 0;   // NameRef v0.3 (§6.1): lineage (paternal in M1) and the father's name_seed
     EntityId household = 0, residence = 0, location = 0, party = 0;
     TagId role = 0;
     EntityId employer = 0, liege = 0;
@@ -42,7 +43,9 @@ struct Person {
     std::vector<Rel> rels;               // sorted by `to`; RELN chunk
     std::vector<Fact> facts;             // sorted by event; INFO chunk
 };
-enum PersonFlag : u32 { PF_ALIVE = 1, PF_NOTABLE = 2, PF_HASHED = 4, PF_PLAYER = 8, PF_PERMANENT = 16, PF_OUTLAW = 128 };
+// §6.2 (bit values fixed in v0.3). PLAYER is set exactly when a PlayerSlot row points at the person.
+enum PersonFlag : u32 { PF_ALIVE = 1, PF_NOTABLE = 2, PF_HASHED = 4, PF_PLAYER = 8, PF_PERMANENT = 16, PF_IN_BUBBLE = 32,
+                        PF_CAPTIVE = 64, PF_OUTLAW = 128, PF_COMPANION = 256, PF_HIDDEN_IDENTITY = 512 };
 
 struct Member { Tick birth_tick; u8 twin_index; u8 sex; u8 age_band; TagId role; u8 flags; EntityId promoted_id; };
 constexpr u32 MAX_MEMBERS = 12;
@@ -111,6 +114,7 @@ struct War { EntityId other; u8 kind; Tick since; EventId cause; };
 struct Faction {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
     u8 kind = FK_REALM; u32 name_seed = 0; CultureId culture = 0;
+    u32 lineage_seed = 0, parent_seed = 0;   // NameRef v0.3: founder's lineage; parent = the realm it seceded from
     EntityId parent = 0, leader = 0, heir = 0;
     TagId government = 0; u8 succession_law = 0;
     fxl treasury = 0;
@@ -148,6 +152,8 @@ struct Situation {
     EntityId place = 0; fx urgency = 0; Tick due = -1; fx stakes = 0; EventId causes[2] = {}; u8 state = 0;
     // --- extension ---
     EventId event = 0;                   // the event that opened it (e.g. PlotFormed)
+    // v0.3 (§6.11): predicate is staged [M4]; subkind, strikes, ladder are written (SITU v2).
+    TagId subkind = 0; u8 strikes = 0, ladder = 0;
 };
 enum SituationState : u8 { SS_OPEN = 0, SS_CLOSED = 1 };
 
@@ -159,6 +165,7 @@ struct Event {
     fx magnitude = 0, base_importance = 0;
     i64 payload[2] = {};
     u16 flags = 0; u8 origin = 0;
+    u16 deed_kind = 0;                   // v0.3: DeedKind when kind == EK_DEED, else 0 (EVNT v2)
 };
 
 struct Command {
@@ -167,7 +174,32 @@ struct Command {
     u32 ext, n_ext;                      // variable payload in the pass's ext buffer (0 = none)
 };
 struct Reaction { EntityId target; EventId cause; u32 seq; u16 kind; Tick due; };
-struct JournalEntry { Tick arrival; u32 seq; u8 kind; i64 payload[4]; };
+// Journal entry (§15.3, v0.3): applied in P0 sorted by (arrival, slot, seq). slot 255 = host/system input;
+// seq is that slot's monotonic counter (client_seq for player commands). `ext` carries variable args.
+struct JournalEntry {
+    Tick arrival = 0; u8 slot = SLOT_HOST_SYSTEM; u32 seq = 0; u8 kind = 0; i64 payload[4] = {};
+    std::vector<i64> ext;
+};
+inline bool journal_before(const JournalEntry& a, const JournalEntry& b) {
+    if (a.arrival != b.arrival) return a.arrival < b.arrival;
+    if (a.slot != b.slot) return a.slot < b.slot;
+    return a.seq < b.seq;
+}
+// PlayerSlot (§6.11, §20.1): one row per player slot, sorted by slot; PSLT chunk.
+// `compression` (ext, proposed): the slot's open RequestCompression factor (0 = none, §20.6).
+struct PlayerSlot {
+    u8 slot = 0; EntityId person = 0; Tick joined = 0; EntityId focus_province = 0; u32 last_client_seq = 0; u8 flags = 0;
+    u16 compression = 0;
+};
+enum PlayerSlotFlag : u8 { PSF_HOST = 1, PSF_ACTIVE = 2 };
+// PlayerCommand (§20.2): what a client submits. Becomes a JK_COMMAND journal entry of its slot.
+struct PlayerCommand { EntityId actor_id = 0; u8 slot = 0; u32 client_seq = 0; u16 op = 0; i64 args[4] = {}; };
+// Deed (§10.1): the Bubble -> sim boundary, already in fixed point. Journaled as JK_DEED.
+struct Deed {
+    u16 kind = DK_NONE; TagId subkind = 0; EntityId agent = 0; EntityId targets[3] = {}; EntityId place = 0;
+    fx magnitude = 0; i64 payload[2] = {}; EntityId witnesses[8] = {}; u8 witness_count = 0;
+    u8 trace = 0; u8 attribution = 0; u8 slot = 0; u32 bubble_seq = 0;
+};
 
 // Resolved knob values the systems read (frozen at world creation, §13.1).
 struct Params {
@@ -197,7 +229,8 @@ struct World {
     u32 pass_index = 0;                  // passes run so far in the current tick
 
     std::vector<Person> persons;         // serial persons, index = serial - 1
-    std::vector<Person> hpersons;        // hashed (promoted) persons, sorted by id (§6.1)
+    std::vector<Person> hpersons;        // hashed (promoted) persons: a pool, rows appended, never moved
+    std::vector<u32> horder;             // [derived] hpersons indices sorted by id: the canonical order (§6.1)
     std::vector<Household> households;
     std::vector<Settlement> settlements;
     std::vector<Province> provinces;
@@ -207,19 +240,28 @@ struct World {
     std::vector<Event> events;
     std::vector<Reaction> reactions;     // queued for P1 of a later tick
     u32 reaction_seq = 0;
-    std::vector<JournalEntry> journal;   // external input (sorted by arrival, seq)
+    std::vector<JournalEntry> journal;   // external input (sorted by arrival, slot, seq)
     size_t journal_cursor = 0;
+    std::vector<PlayerSlot> slots;       // PSLT (§20.1), sorted by slot
+    std::vector<EntityId> lairs;         // lair Sites (MONSTERS); empty until the monster tables land
+    std::vector<i64> diagnostics;        // rejected inputs {tick, slot, seq, reason} (not saved, not hashed, §8.1)
     std::string knob_text;               // canonical resolved knob table
     std::vector<EntityId> touched;       // settlements whose [derived] cache needs a rebuild after the pass
 
     // Map (regenerated from seed + knobs; immutable in M1, so not saved and not hashed).
     Map map;
     std::vector<std::vector<u32>> routes;          // settlement index -> neighbour indices (sorted)
+    std::vector<std::vector<i64>> route_dist;      // parallel to routes: distance in voxels (settlements never move)
     std::vector<std::vector<u32>> province_hops;   // province index -> hop distance to every province
     std::vector<i8> culture_mean;                  // culture * 8 + trait
 
-    // [derived] caches, rebuilt deterministically.
+    // [derived] caches, rebuilt deterministically (never saved, never hashed; rebuild_derived() after load).
     std::vector<std::vector<EntityId>> notable_slots;   // 144 weekly slots -> notable ids (sorted)
+    std::vector<EntityId> living;                       // alive persons, ascending id (= canonical order, §6.1)
+    std::vector<EntityId> live_armies;                  // alive army parties, ascending id
+    std::vector<EntityId> live_caravans;                // alive caravan parties, ascending id
+    struct HpSlot { EntityId id; u32 index; };
+    std::vector<HpSlot> hp_index;                       // open-addressing id -> hpersons index (lookups only, never iterated)
 
     // --- accessors (id -> row) ---
     Person& person(EntityId id) { return id_hashed(id) ? *hperson(id) : persons[id_index(id)]; }
@@ -242,8 +284,12 @@ struct World {
     const Event& event(EventId id) const { return events[id_index(id)]; }
 
     // All persons in ascending ID order (serial first; hashed IDs are larger).
-    template <class F> void each_person(F&& f) { for (auto& p : persons) f(p); for (auto& p : hpersons) f(p); }
-    template <class F> void each_person(F&& f) const { for (auto& p : persons) f(p); for (auto& p : hpersons) f(p); }
+    template <class F> void each_person(F&& f) { for (auto& p : persons) f(p); for (u32 k : horder) f(hpersons[k]); }
+    template <class F> void each_person(F&& f) const { for (auto& p : persons) f(p); for (u32 k : horder) f(hpersons[k]); }
+    // Alive persons only, in the same ascending-ID order as each_person (perf, M1 S11): a scan whose
+    // body ignores dead persons gives identical results through either.
+    template <class F> void each_living(F&& f) { for (size_t i = 0; i < living.size(); ++i) f(person(living[i])); }
+    template <class F> void each_living(F&& f) const { for (EntityId id : living) f(person(id)); }
 
     // --- helpers shared by systems ---
     bool alive(const Person& p) const { return p.flags & PF_ALIVE; }
@@ -265,7 +311,11 @@ struct World {
     EntityId promote_from(EntityId settlement, TagId role, EntityId liege, EventId cause);   // eldest free adult
     EntityId spawn_household(EntityId settlement, TagId role, u8 good);
     void rebuild_settlement_cache(Settlement& s, bool workers = true);
-    void rebuild_derived();                          // after load: households lists, caches, slots
+    void rebuild_derived();                          // after load: households lists, caches, slots, indexes
+    void rebuild_hp_index();                         // after loading hpersons (rebuilds horder too)
+    void hp_index_insert(u32 index);
+    void party_died(Party& p);                       // clears PTF_ALIVE and the live_* index
+    void party_added(const Party& p);                // after parties.push_back
     void set_settlement_owner(EntityId sid, EntityId new_owner, EventId cause);
     void refresh_province_owner(EntityId prov, EventId cause);
     void appoint_governor(EntityId prov, EventId cause);
@@ -279,6 +329,15 @@ struct World {
     void meet_locals(EntityId pid);                  // new notable: edges to the notables of its town
     void learn(Person& p, const Event& e, u8 hops, u8 salience);   // INFO row (valence from p's traits)
     void witness(EventId ev);                        // notables who see or hear of a major event at once
+
+    // --- players (§20): no singleton; everything goes through the slot table ---
+    PlayerSlot* slot_row(u8 slot);
+    const PlayerSlot* slot_row(u8 slot) const;
+    u8 slot_of(EntityId person) const;               // 255 = not a player
+    bool is_player(EntityId person) const { return person && person_exists(person) && (this->person(person).flags & PF_PLAYER); }
+    // Region scope (§1.1, §20.4): the union over active slots of the focus province and its neighbours.
+    std::vector<EntityId> region_provinces() const;
+    u16 compression_factor() const;                  // §20.6: smallest open request if every active slot has one, else 1
 };
 
 // Worldgen (worldgen.cpp): builds year-0 state from P and R.

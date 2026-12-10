@@ -7,16 +7,7 @@
 #include <cstring>
 #include <thread>
 
-namespace godot {
-// Identical to the definition in voxel_volume.cpp (same tokens, so the ODR holds); lets the parity check call
-// VoxelVolume::mesh_region directly and compare raw buffers without touching VoxelVolume.
-struct SurfBuf {
-	PackedVector3Array v, n;
-	PackedColorArray col;
-	PackedVector2Array uv, uv2;
-	PackedInt32Array idx;
-};
-}  // namespace godot
+// SurfBuf (native buffers) is defined in voxel_volume.h; the parity check calls VoxelVolume::mesh_region directly.
 
 using namespace godot;
 
@@ -222,11 +213,11 @@ Dictionary VoxelWorld::compare_with_volume(const Ref<VoxelVolume> &vol, int chun
 				// no early exit: the oracle's quad multiset and count stay complete even when a chunk differs
 				bool same = (size_t)sb[s].v.size() == n && (size_t)sb[s].idx.size() == b.idx.size();
 				if (same && n)
-					same = memcmp(sb[s].v.ptr(), b.pos.data(), n * 12) == 0 && memcmp(sb[s].n.ptr(), b.nrm.data(), n * 12) == 0 && memcmp(sb[s].col.ptr(), b.col.data(), n * 16) == 0 &&
-						memcmp(sb[s].uv.ptr(), b.uv.data(), n * 8) == 0 && memcmp(sb[s].uv2.ptr(), b.uv2.data(), n * 8) == 0 && memcmp(sb[s].idx.ptr(), b.idx.data(), b.idx.size() * 4) == 0;
+					same = memcmp(sb[s].v.data(), b.pos.data(), n * 12) == 0 && memcmp(sb[s].n.data(), b.nrm.data(), n * 12) == 0 && memcmp(sb[s].col.data(), b.col.data(), n * 16) == 0 &&
+						memcmp(sb[s].uv.data(), b.uv.data(), n * 8) == 0 && memcmp(sb[s].uv2.data(), b.uv2.data(), n * 8) == 0 && memcmp(sb[s].idx.data(), b.idx.data(), b.idx.size() * 4) == 0;
 				eq &= same;
-				quad_hashes((const float *)sb[s].v.ptr(), (const float *)sb[s].n.ptr(), (const float *)sb[s].col.ptr(), (const float *)sb[s].uv.ptr(), (const float *)sb[s].uv2.ptr(),
-						sb[s].idx.ptr(), (size_t)sb[s].idx.size(), s, hv);
+				quad_hashes((const float *)sb[s].v.data(), (const float *)sb[s].n.data(), (const float *)sb[s].col.data(), (const float *)sb[s].uv.data(), (const float *)sb[s].uv2.data(),
+						sb[s].idx.data(), (size_t)sb[s].idx.size(), s, hv);
 				vol_quads += sb[s].idx.size() / 6;
 			}
 			chunks++;
@@ -355,6 +346,79 @@ PackedFloat32Array VoxelWorld::take_mesh_times() {
 	return a;
 }
 
+void VoxelWorld::set_focus_points(const PackedVector3Array &pts) {
+	std::vector<std::array<int, 3>> v;
+	for (int64_t i = 0; i < pts.size(); i++) {
+		Vector3 p = pts[i];
+		v.push_back({ (int)Math::floor(p.x), (int)Math::floor(p.y), (int)Math::floor(p.z) });
+	}
+	w->set_focus_points(v);
+}
+
+// A dense window of the world as a VoxelVolume (for MatterSim.set_target / import_volume, VoxelLiquid, builders and
+// VoxelMover), with a local palette: ids[local] = global id. At most 255 distinct materials in the window.
+Dictionary VoxelWorld::extract_volume(const Vector3i &origin, const Vector3i &size) const {
+	Dictionary r;
+	ERR_FAIL_COND_V(size.x < 1 || size.y < 1 || size.z < 1, r);
+	vw::Padded P;
+	{
+		std::shared_lock<std::shared_mutex> lk(w->mtx);
+		w->fill_padded(origin.x, origin.y, origin.z, size.x, size.y, size.z, P);
+	}
+	std::vector<int> local(65536, -1);
+	PackedInt32Array ids;
+	ids.push_back(0);
+	local[0] = 0;
+	Ref<VoxelVolume> vol;
+	vol.instantiate();
+	vol->create(size);
+	// fill_padded is x-fastest within z within y, like VoxelVolume
+	for (size_t i = 0; i < P.v.size(); i++) {
+		uint16_t g = P.v[i];
+		int l = local[g];
+		if (l < 0) {
+			ERR_FAIL_COND_V_MSG(ids.size() >= 256, Dictionary(), "VoxelWorld.extract_volume: more than 255 materials in the window.");
+			l = (int)ids.size();
+			local[g] = l;
+			ids.push_back(g);
+			const vw::Material &m = w->mats[g];
+			vol->set_palette_entry(l, Color(m.r, m.g, m.b, m.a), m.sway, m.glow);
+			vol->palette[l].surface = m.surface;
+		}
+		vol->vox[i] = (uint8_t)l;
+	}
+	r["volume"] = vol;
+	r["ids"] = ids;
+	return r;
+}
+
+// Writes a (possibly edited) window back through set_voxel, so edits are logged as save/network deltas, sky is
+// updated on change and the affected sections are remeshed. Returns the number of voxels that changed.
+int VoxelWorld::write_back_volume(const Ref<VoxelVolume> &vol, const Vector3i &origin, const PackedInt32Array &ids) {
+	ERR_FAIL_COND_V(vol.is_null() || vol->vox.empty(), 0);
+	int changed = 0;
+	const Vector3i s = vol->size;
+	for (int y = 0; y < s.y; y++)
+		for (int z = 0; z < s.z; z++)
+			for (int x = 0; x < s.x; x++) {
+				uint8_t l = vol->vox[vol->idx(x, y, z)];
+				int g = l < ids.size() ? ids[l] : 0;
+				int gx = origin.x + x, gy = origin.y + y, gz = origin.z + z;
+				if (w->get_voxel(gx, gy, gz) == (uint16_t)g) continue;
+				w->set_voxel(gx, gy, gz, (uint16_t)g);
+				changed++;
+			}
+	return changed;
+}
+
+int VoxelWorld::get_column_top(int x, int z) const {
+	int top = w->bounded ? w->bmax[1] - 1 : w->height_sections * vw::SEC - 1;
+	int bot = w->bounded ? w->bmin[1] : 0;
+	for (int y = top; y >= bot; y--)
+		if (w->get_voxel(x, y, z) != 0) return y;
+	return -1;
+}
+
 void VoxelWorld::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_material", "id", "color", "sway", "glow", "surface"), &VoxelWorld::set_material);
 	ClassDB::bind_method(D_METHOD("register_volume_palette", "volume", "dedupe"), &VoxelWorld::register_volume_palette, DEFVAL(true));
@@ -380,6 +444,11 @@ void VoxelWorld::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_focus", "voxel_pos"), &VoxelWorld::set_focus);
 	ClassDB::bind_method(D_METHOD("set_actor", "id", "voxel_pos"), &VoxelWorld::set_actor);
 	ClassDB::bind_method(D_METHOD("remove_actor", "id"), &VoxelWorld::remove_actor);
+	ClassDB::bind_method(D_METHOD("set_focus_points", "voxel_positions"), &VoxelWorld::set_focus_points);
+	ClassDB::bind_method(D_METHOD("get_focus_count"), &VoxelWorld::get_focus_count);
+	ClassDB::bind_method(D_METHOD("extract_volume", "origin", "size"), &VoxelWorld::extract_volume);
+	ClassDB::bind_method(D_METHOD("write_back_volume", "volume", "origin", "ids"), &VoxelWorld::write_back_volume);
+	ClassDB::bind_method(D_METHOD("get_column_top", "x", "z"), &VoxelWorld::get_column_top);
 	ClassDB::bind_method(D_METHOD("update"), &VoxelWorld::update);
 	ClassDB::bind_method(D_METHOD("poll", "budget_usec", "max_items"), &VoxelWorld::poll, DEFVAL(64));
 	ClassDB::bind_method(D_METHOD("jobs_inflight"), &VoxelWorld::jobs_inflight);

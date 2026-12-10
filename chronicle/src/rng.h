@@ -17,16 +17,21 @@ constexpr u64 mix64(u64 z) {                       // SplitMix64 finaliser (Stee
 // (§13.2.1) that chance() and bell() apply automatically.
 struct RngCtx {
     u64 seed = 0;
+    u64 seed_h = 0;                     // mix64(seed ^ "RELM_RNG"), cached by set_seed (a pure function of seed)
+    void set_seed(u64 s);
     u32 salt[16] = {};
     fx chance_scale[kStreamSlots];
     fx spread_scale[kStreamSlots];
-    RngCtx() { for (u32 i = 0; i < kStreamSlots; ++i) { chance_scale[i] = FX_ONE; spread_scale[i] = FX_ONE; } }
+    RngCtx() { set_seed(0); for (u32 i = 0; i < kStreamSlots; ++i) { chance_scale[i] = FX_ONE; spread_scale[i] = FX_ONE; } }
 };
+
+inline void RngCtx::set_seed(u64 s) { seed = s; seed_h = mix64(s ^ 0x52454C4D5F524E47ull); }   // "RELM_RNG"
+// Entity part of the prefix: mix64(seed_h ^ entity). Ctx caches it for its issuer (perf; same bits).
+inline u64 rng_entity(const RngCtx& c, EntityId entity) { return mix64(c.seed_h ^ entity); }
 
 inline u64 rng(const RngCtx& c, EntityId entity, Stream stream, u64 key, u32 n) {
     u64 salt = c.salt[stream_domain(stream) & 15];
-    u64 h = mix64(c.seed ^ 0x52454C4D5F524E47ull);                       // "RELM_RNG"
-    h = mix64(h ^ entity);
+    u64 h = rng_entity(c, entity);
     h = mix64(h ^ (((u64)(u16)stream << 48) | ((salt & 0xFFFFFFFFull) << 16) | (n >> 16)));
     h = mix64(h ^ key);
     return mix64(h ^ (u64)(n & 0xFFFF));
@@ -36,14 +41,16 @@ inline u64 rng(const RngCtx& c, EntityId entity, Stream stream, u64 key, u32 n) 
 class RngCursor {
 public:
     RngCursor(const RngCtx& c, EntityId e, Stream s, u64 key) : c_(&c), e_(e), s_(s), key_(key) {}
+    // With the entity prefix rng_entity(c, e) already computed (bit-identical).
+    RngCursor(const RngCtx& c, EntityId e, u64 eh, Stream s, u64 key) : c_(&c), e_(e), s_(s), key_(key), eh_(eh), eh_ok_(true) {}
     // Bit-identical to rng(c, e, s, key, n): the prefix (seed, entity, stream, salt, n>>16, key) is
     // cached per 65536 draws, so a draw costs one mix64 instead of five.
     u64 next_u64() {
         u32 n = n_++;
         if (!pre_ok_ || (n >> 16) != pre_hi_) {
             u64 salt = c_->salt[stream_domain(s_) & 15];
-            u64 h = mix64(c_->seed ^ 0x52454C4D5F524E47ull);
-            h = mix64(h ^ e_);
+            if (!eh_ok_) { eh_ = rng_entity(*c_, e_); eh_ok_ = true; }
+            u64 h = eh_;
             h = mix64(h ^ (((u64)(u16)s_ << 48) | ((salt & 0xFFFFFFFFull) << 16) | (n >> 16)));
             pre_ = mix64(h ^ key_); pre_hi_ = n >> 16; pre_ok_ = true;
         }
@@ -74,8 +81,10 @@ public:
         return count - 1;
     }
     u32 draws() const { return n_; }
+    u64 at(u32 n) { n_ = n; return next_u64(); }   // == rng(c, e, s, key, n)
 private:
     const RngCtx* c_; EntityId e_; Stream s_; u64 key_; u32 n_ = 0;
     u64 pre_ = 0; u32 pre_hi_ = 0; bool pre_ok_ = false;
+    u64 eh_ = 0; bool eh_ok_ = false;
 };
 } // namespace chr

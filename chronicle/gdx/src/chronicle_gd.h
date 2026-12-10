@@ -46,6 +46,15 @@ public:
     Array get_provinces() const;
     Array get_notables(int64_t limit) const;
     Array get_parties() const;
+    // Players (SIM_CONTRACT §20; the M1 binding of MULTIPLAYER_READY's API).
+    bool player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person);
+    bool player_leave(int64_t slot, int64_t client_seq);
+    bool submit_command(int64_t actor_id, int64_t slot, int64_t op, const PackedInt64Array& args, int64_t client_seq);
+    bool set_focus_province(int64_t slot, int64_t province_id, int64_t client_seq);
+    bool request_compression(int64_t slot, int64_t factor, int64_t client_seq);
+    Array get_players() const;
+    PackedInt64Array region_provinces() const;
+    int64_t compression_factor() const;
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;
     Array why(int64_t event_id) const;              // cause chain as text, newest first
@@ -71,6 +80,7 @@ private:
     String err_, rule_report_;
     int threads_ = 4;
     bool ok() const { return ch_ && !ch_->world().settlements.empty(); }
+    chr::Tick next_arrival() const;
 };
 
 } // namespace godot

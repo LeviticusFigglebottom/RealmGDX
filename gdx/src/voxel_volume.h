@@ -13,7 +13,21 @@
 #include <vector>
 
 namespace godot {
-struct SurfBuf;
+// Native mesh buffers (M2 perf): the mesher appends to std::vectors and copies once into the packed arrays at the
+// Godot boundary (commit_mesh). Element layout is identical, so the output is byte-identical to the old
+// per-element PackedArray::push_back path, each of which was a call through the extension interface.
+struct SurfBuf {
+	std::vector<Vector3> v, n;
+	std::vector<Color> col;
+	std::vector<Vector2> uv, uv2;
+	std::vector<int32_t> idx;
+};
+
+// Padded solidity snapshot for collision: s[((y + 1) * PZ + (z - oz + 1)) * PX + (x - ox + 1)], one cell of margin.
+struct CollisionGrid {
+	std::vector<uint8_t> s;
+	int ox = 0, oz = 0, PX = 0, PY = 0, PZ = 0;
+};
 
 struct PaletteEntry { Color color; float sway = 0.0f; bool glow = false; float surface = 0.0f; };
 
@@ -48,7 +62,13 @@ public:
 	void set_data(const PackedByteArray &data);
 
 	void mesh_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, SurfBuf *sb) const;
-	void collision_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, PackedVector3Array &out) const;
+	void mesh_region_y(int x0, int x1, int z0, int z1, int y0, int y1, float scale, const Vector3 &off, SurfBuf *sb) const;
+	void collision_region(int x0, int x1, int z0, int z1, float scale, const Vector3 &off, std::vector<Vector3> &out) const;
+	void make_solid_grid(int x0, int x1, int z0, int z1, CollisionGrid &g) const;
+	static void collision_from_grid(const CollisionGrid &g, int x0, int x1, int z0, int z1, float scale, const Vector3 &off, std::vector<Vector3> &out);
+	// M2: helpers for batch builders (MatterSim.build_remesh, VoxelJobs): commit native buffers at the Godot boundary.
+	static PackedVector3Array faces_to_packed(const std::vector<Vector3> &f);
+	static Ref<ArrayMesh> commit_mesh(SurfBuf *sb);
 	PackedVector3Array build_collision(const Vector2i &from, const Vector2i &to, float scale, const Vector3 &offset) const;
 	Ref<Image> build_height_image(const Vector2i &from, const Vector2i &size, const PackedFloat32Array &water, const Vector2i &water_size) const;
 	Array build_chunks(int chunk, float scale, const Vector3 &offset, bool collision = true) const;

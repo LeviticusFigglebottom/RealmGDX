@@ -1270,12 +1270,28 @@ void World::update() {
 	if (!pool) return;
 
 	// ---- 2. evict far columns
-	int fx = floordiv(focus[0], SEC), fz = floordiv(focus[2], SEC);
+	// focus columns: the focus first, then the extra points (a set; distances are to the nearest point)
+	std::vector<std::pair<int, int>> F;
+	F.push_back({ floordiv(focus[0], SEC), floordiv(focus[2], SEC) });
+	for (auto &p : extra_focus) {
+		std::pair<int, int> c{ floordiv(p[0], SEC), floordiv(p[2], SEC) };
+		if (std::find(F.begin(), F.end(), c) == F.end()) F.push_back(c);
+	}
+	auto cheb_to = [&](int sx, int sz) {
+		int d = INT32_MAX;
+		for (auto &f : F) d = std::min(d, std::max(std::abs(sx - f.first), std::abs(sz - f.second)));
+		return d;
+	};
+	auto d2_to = [&](int sx, int sz) {
+		int64_t d = INT64_MAX;
+		for (auto &f : F) d = std::min(d, (int64_t)(sx - f.first) * (sx - f.first) + (int64_t)(sz - f.second) * (sz - f.second));
+		return d;
+	};
 	const int Rm = mesh_radius, Rs = Rm + 1, Rg = Rm + 1 + SKY_REACH_SEC;
 	std::vector<std::pair<int, int>> far_cols;
 	for (auto &kv : cols) {
 		int sx = ckey_x(kv.first), sz = ckey_z(kv.first);
-		int d = std::max(std::abs(sx - fx), std::abs(sz - fz));
+		int d = cheb_to(sx, sz);
 		if (d > Rg + evict_margin) far_cols.push_back({ sx, sz });
 		else if (d > Rm + evict_margin) {
 			for (int sy = 0; sy < height_sections; sy++) {
@@ -1298,11 +1314,19 @@ void World::update() {
 	}
 	auto ready = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.state == 2; };
 	auto sky_ok = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.sky_ok; };
-	for (auto &o : ring) {
+	std::unordered_set<int64_t> visited;  // with several focus points a column can come up in more than one ring
+	for (size_t oi = 0, fi = 0; oi < ring.size();) {
 		if (inflight.load() >= max_inflight) break;
-		int sx = fx + o[0], sz = fz + o[1];
+		const auto &o = ring[oi];
+		int sx = F[fi].first + o[0], sz = F[fi].second + o[1];
+		if (++fi == F.size()) { fi = 0; oi++; }
 		int cheb = std::max(std::abs(o[0]), std::abs(o[1]));
 		int64_t prio = o[2];
+		if (F.size() > 1) {
+			if (!visited.insert(ckey(sx, sz)).second) continue;
+			cheb = cheb_to(sx, sz);
+			prio = d2_to(sx, sz);
+		}
 		ColState &cs = cols[ckey(sx, sz)];
 		if (cs.state == 0) {  // generate the column
 			cs.state = 1;

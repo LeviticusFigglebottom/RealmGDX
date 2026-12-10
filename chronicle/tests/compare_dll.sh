@@ -12,5 +12,7 @@ for g in tests/goldens/*.golden; do
 done
 grep roundtrip $F | tr -d '\r'
 grep roundtrip $F | grep -q ' MATCH' || { echo "DLL save/load round-trip: MISMATCH"; fail=1; }
+grep '^# players' $F | tr -d '\r'
+grep '^# players' $F | grep -q ' MATCH' || { echo "DLL players (2 slots, save/load): MISMATCH or missing"; fail=1; }
 [ $fail = 0 ] && echo "Linux CLI vs MinGW DLL via Godot: IDENTICAL ($n decade hashes, 6 presets)"
 exit $fail

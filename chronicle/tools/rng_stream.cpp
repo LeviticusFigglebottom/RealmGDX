@@ -18,7 +18,7 @@ int main(int argc, char** argv) {
     if (argc < 2) { std::fprintf(stderr, "usage: rng_stream cursor|keys|entities|streams|seeds [seed]\n"); return 2; }
     const char* mode = argv[1];
     RngCtx c;
-    c.seed = argc > 2 ? std::strtoull(argv[2], nullptr, 0) : 1;
+    c.set_seed(argc > 2 ? std::strtoull(argv[2], nullptr, 0) : 1);
     static const Stream ss[] = {Stream::WG_Height, Stream::GEN_Traits, Stream::DEM_Birth, Stream::ECO_Production,
                                 Stream::PPL_Opinion, Stream::POL_War, Stream::INJ_Roll, Stream::FIRE_Ignite};
     constexpr size_t N = 4096;
@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
             else if (!std::strcmp(mode, "keys")) buf[k] = rng(c, make_id(T_SETTLEMENT, 7), Stream::ECO_Production, i, 0);
             else if (!std::strcmp(mode, "entities")) buf[k] = rng(c, make_id(T_PERSON, i + 1), Stream::PPL_Decision, 518400, 0);
             else if (!std::strcmp(mode, "streams")) buf[k] = rng(c, make_id(T_FACTION, 1), ss[i & 7], i >> 3, 0);
-            else if (!std::strcmp(mode, "seeds")) { RngCtx d; d.seed = i; buf[k] = rng(d, make_id(T_FACTION, 1), Stream::POL_War, 0, 0); }
+            else if (!std::strcmp(mode, "seeds")) { RngCtx d; d.set_seed(i); buf[k] = rng(d, make_id(T_FACTION, 1), Stream::POL_War, 0, 0); }
             else { std::fprintf(stderr, "unknown mode %s\n", mode); return 2; }
         }
         if (std::fwrite(buf, sizeof(u64), N, stdout) != N) return 0;     // the tester closed the pipe

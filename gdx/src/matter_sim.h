@@ -44,7 +44,7 @@ public:
 		Mat();
 	};
 	struct BrickLight { float px, py, pz, r, g, b, a, w; };
-	struct Discharge { Vector3i pos; float power; float time; };
+	struct Discharge { Vector3i pos; float power; float time; uint8_t blame = 0; };
 
 	// grid
 	Vector3i size;
@@ -59,6 +59,14 @@ public:
 
 	std::vector<uint8_t> cells, shade, soak, soaked_with, integ, flags, cause, charge, fall, stamp;
 	std::vector<float> temp;
+	// Blame (SIM_CONTRACT §10.3): per-cell actor slot, parallel to the process-code `cause` byte. Not part of the
+	// reference port; it never feeds back into the simulation, so the parity dumps are unaffected. 0 = environment,
+	// 255 = untraceable, 1..254 = live BlameTable slots (the table itself lives in GDScript/the Bubble).
+	std::vector<uint8_t> blame;
+	uint8_t op_blame = 0;
+	// Focus set (MULTIPLAYER_READY rule 5): when non-empty, a brick steps if it is near ANY of these points
+	// (each with focus_radius); set_focus() clears it, so the single-focus path is the reference's exactly.
+	std::vector<Vector3> focus_points;
 	std::vector<uint16_t> life;
 	std::vector<uint32_t> sources;
 	std::vector<std::vector<uint32_t>> pass_sources;  // per-brick power sources of a parallel pass (serial order)
@@ -149,6 +157,15 @@ public:
 	Ref<ArrayMesh> build_field_mesh(int c, int field, float scale, const Vector3 &off);
 	PackedVector3Array get_arcs();
 	Array get_lights(int max);
+	// --- blame + focus set (contract extensions, not in the reference)
+	void set_op_blame(int slot);
+	int get_op_blame() const { return op_blame; }
+	int get_blame(const Vector3i &c);
+	PackedInt32Array blame_histogram(const Vector3i &from, const Vector3i &to);
+	int remap_blame(int from_slot, int to_slot);
+	void set_focus_points(const PackedVector3Array &points, float r);
+	PackedVector3Array get_focus_points() const;
+	uint8_t _hot_blame(int x, int y, int z) const;
 };
 
 } // namespace godot
