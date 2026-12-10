@@ -6,7 +6,7 @@ import os
 import time
 from collections import Counter
 
-from . import registries, rules_dupes, rules_kinds, rules_refs, rules_rng, rules_shape
+from . import registries, rules_dupes, rules_kinds, rules_links, rules_refs, rules_rng, rules_shape
 from .base import SEV_RANK, Finding, load_repo
 from .contract import parse_contract
 
@@ -23,6 +23,7 @@ RULES = [
     ("R106", "deed, event and Situation kinds vs SIM_CONTRACT", rules_kinds.rule_kinds),
     ("R107", "theme-pack coverage of content tokens", rules_kinds.rule_theme_tokens),
     ("R108", "weapon, species, lair and item tokens used anywhere", rules_kinds.rule_content_tokens),
+    ("R109", "POI situations vs situation kinds' POI lists, both ways", rules_links.rule_poi_situation_link),
     ("U201", "duplicate ids", rules_dupes.rule_duplicate_ids),
     ("U202", "near-duplicate biomes and cultures; shared palette ramps", rules_dupes.rule_near_duplicates),
     ("K301", "RNG stream names vs SIM_CONTRACT and schema", rules_rng.rule_streams),

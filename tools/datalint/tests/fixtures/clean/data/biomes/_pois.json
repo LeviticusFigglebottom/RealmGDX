@@ -1,10 +1,14 @@
 {
  "pois": [
   {
-   "id": "standing_stone"
+   "id": "standing_stone",
+   "situations": [
+    "feud"
+   ]
   },
   {
-   "id": "old_well"
+   "id": "old_well",
+   "situations": []
   }
  ]
 }
