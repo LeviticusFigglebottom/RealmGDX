@@ -1,7 +1,7 @@
 {
  "schema": "realm-eras/1",
  "rollout": "M4 (chronicle books and 'Why?' links name eras); watch-mode ticker M6",
- "stream": "history.eras (GEN_EraName) [requested]",
+ "stream": "history.eras (GEN_EraName)",
  "knobs": [
   "history.era_min_years [requested]",
   "history.chronicler_bias [requested]"

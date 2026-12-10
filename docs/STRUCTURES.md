@@ -197,6 +197,9 @@ Every cross-reference was checked when the files were generated, and again after
 | 127 | `anatomy_theatre` | Anatomy Theatre | dark | venue* | urban | city..metropolis | 6-10 x 6-10 | 2-2 | M12 | watch_show, sell_corpse, research, train_skill (dark) |
 | 128 | `mass_grave` | Mass Grave | dark | crypt | wild | hamlet..metropolis | 6-16 x 4-10 | 1-1 | M8 | pay_respects, loot, lay_the_dead (dark) |
 | 129 | `bandit_hideout` | Bandit Hideout | dark | dwelling | wild | hamlet..metropolis | 4-10 x 4-10 | 1-1 | M5 | raid, parley, join, rescue_captive (dark) |
+| 130 | `stabbur` | Stabbur | rural | granary | rural | hamlet..town | 2-3 x 2-3 | 2-2 | M8 | steal, set_fire, store_goods, sleep |
+| 131 | `corn_kiln` | Corn Kiln | rural | granary | rural | hamlet..town | 2-3 x 2-3 | 1-1 | M8 | work_shift, set_fire, steal, hear_rumours |
+| 132 | `bellows_house` | Bellows House | craft | mill | both | village..metropolis | 3-4 x 2-3 | 1-2 | M8 | work_shift, sabotage, repair, hear_rumours |
 
 **How groups differ, in one line each.**
 - **Rural** buildings follow resources and farms. They stand alone or in loose clusters, have yards and outbuildings, and keep dawn-to-dusk hours.

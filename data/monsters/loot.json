@@ -1191,7 +1191,7 @@
    ],
    "doc": "The cap. Its shade is a history (at gore=off, just a dark red cap).",
    "stack": 1,
-   "material": "canvas",
+   "material": "felt",
    "unique": true
   },
   "huldra_hair": {

@@ -1967,7 +1967,7 @@
     ]
    },
    "facts": {
-    "event.death": "a pyre burns for a day (MatterSim fire near town: fire_spread risk in steppe)"
+    "event.Death": "a pyre burns for a day (MatterSim fire near town: fire_spread risk in steppe)"
    },
    "function": {
     "staff": [

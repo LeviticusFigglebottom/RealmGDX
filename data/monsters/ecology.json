@@ -226,7 +226,7 @@
  "notables": "A lair at stage >= 3 promotes its strongest member to a notable Person (body token = species). Culture: a tribe member keeps its tribe's culture_ref (data/monsters/tribes.json); a beast or undead notable takes the culture of the settlement that suffered it most (most Deeds/Events against that settlement), because that culture's people name it: the epithet is built by that culture's naming grammar from the Event that made it famous ('Three-Farms' in Hearthfolk, 'Barn-Bane' in Fjordfolk). Never culture = none. Rate scaled by monsters.named_rate (requested). A named monster is also a quest target: quests/story_templates.json 'named_beast_bounty'.",
  "hunt": {
   "doc": "World-tier Hunt order (behaviours.json world_order Hunt): which prey herd, livestock pen or road a pack goes for this outing, separate from WHEN it raids (MON_Raid).",
-  "stream": "MON_Hunt (requested 0x0906, monsters.raids)",
+  "stream": "MON_Hunt (0x0906, monsters.raids)",
   "knob": "monsters.raid_rate",
   "weights": "prey_index x 1/distance^2 x (1 + 0.5*hunger) x avoid(torch-lit or walled targets for fire-shy species)",
   "visible": "carcasses and drag marks on the chosen side of the valley; herders move flocks the other way"

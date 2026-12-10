@@ -66,6 +66,10 @@
    "name": "Beacon",
    "blurb": "A cage of fuel on a hill, one of a chain."
   },
+  "bellows_house": {
+   "name": "Bellows House",
+   "blurb": "A wheel turns great leather lungs, and every forge in the hold breathes through it. When it stops, the hold goes cold."
+  },
   "boss_hall": {
    "name": "Boss's Hall",
    "blurb": "A ramshackle hall full of stolen things."
@@ -129,6 +133,10 @@
   "cooperage": {
    "name": "Cooper and Carpenter",
    "blurb": "Barrels, wheels and beams."
+  },
+  "corn_kiln": {
+   "name": "Corn Kiln",
+   "blurb": "A little stone kiln where the wet harvest is dried before it rots. Somebody always falls asleep minding the fire."
   },
   "cottage": {
    "name": "Cottage",
@@ -421,6 +429,10 @@
   "smithy": {
    "name": "Smithy",
    "blurb": "Forge, anvil and quench trough; tools mended, blades sold."
+  },
+  "stabbur": {
+   "name": "Stabbur",
+   "blurb": "A storehouse on posts, out of reach of rats and damp. Meat and grain below, the family's best things above."
   },
   "stone_circle": {
    "name": "Stone Circle",
@@ -750,7 +762,65 @@
   "yurt": "Yurt",
   "fence_backroom": "Fence's Back Room",
   "counting_house": "Counting House",
-  "pleasure_garden": "Pleasure-Garden Manor"
+  "pleasure_garden": "Pleasure-Garden Manor",
+  "palm_wine_shelter": "Palm-Wine Shelter",
+  "rain_jar": "Rain Jars",
+  "canoe_market": "Canoe Market",
+  "rice_pounder": "Rice-Pounding Shed",
+  "cage_house": "Cage House",
+  "kil_chapel": "Kil Chapel",
+  "change_house": "Change-House",
+  "cattle_tryst": "Cattle Tryst",
+  "gallows_hill": "Gallows Hill",
+  "dike_chapel": "Dike Chapel",
+  "bog_ground": "Bog Burial Ground",
+  "raised_loft": "Raised Grain Loft",
+  "drowning_cell": "Drowning Cell",
+  "boat_market": "Boat Market",
+  "ale_hall": "Ale Hall",
+  "boat_strand": "Boat Strand",
+  "pit_cell": "Pit Cell",
+  "forge_temple": "Forge Temple",
+  "hold_hall": "Hold Hall",
+  "alehall_cellar": "Alehall Cellar",
+  "smithing_court": "Smithing Court",
+  "rock_cut_store": "Rock-Cut Store",
+  "mine_cell": "Mine Cell",
+  "junk_chapel": "Junk Chapel",
+  "grog_pit": "Grog Pit",
+  "drip_pool": "Drip Pool",
+  "bone_pile": "Bone Pile",
+  "squirrel_wheel": "Squirrel Wheel",
+  "stash_hole": "Stash Hole",
+  "pit_with_grate": "Grated Pit",
+  "salvage_heap": "Salvage Heap",
+  "village_church": "Village Church",
+  "manor_hall": "Manor Hall",
+  "sign_inn": "Village Inn",
+  "village_pump": "Village Pump",
+  "churchyard_crypt": "Churchyard Crypt",
+  "tithe_barn": "Tithe Barn",
+  "lockup_and_stocks": "Lock-Up and Stocks",
+  "grove_shrine": "Grove Shrine",
+  "crooked_inn": "Crooked Inn",
+  "wishing_well": "Wishing Well",
+  "goblin_market_fair": "Goblin Market",
+  "root_cellar": "Root Cellar",
+  "witch_bottle_stocks": "Witch-Bottle Stocks",
+  "columned_temple": "Columned Temple",
+  "thermopolium": "Thermopolium",
+  "horreum": "Horreum",
+  "carcer": "Carcer",
+  "fort_castellum": "Castellum",
+  "harbour_mole": "Harbour Mole",
+  "khan_tent": "Khan's Tent",
+  "well_sweep": "Well Sweep",
+  "horse_fair": "Horse Fair",
+  "hand_mill_tent": "Hand-Mill Tent",
+  "cart_store": "Store Carts",
+  "cangue_post": "Cangue Post",
+  "covered_well": "Covered Well",
+  "tower_granary": "Tower Granary"
  },
  "guild_signs": {
   "merchants": "scales",

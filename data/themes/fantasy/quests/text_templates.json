@@ -449,6 +449,35 @@
         "Seven years! SEVEN! Sit down, friend, the next round's on me."
       ]
     },
+    "contest": {
+      "announce": [
+        "Hear ye! Games on the green at #due_day#! A penny to enter and #prize# to the winner!",
+        "Roll's on the post by the well. Make your mark and pay your penny, and no ringers this year."
+      ],
+      "entry": [
+        "Name? Can you write it? A cross will do. Penny in the pot, and may the saints help your legs.",
+        "Sponsor, sir? No arms on your shield, no place in the lists. Find a knight who'll vouch for you."
+      ],
+      "the_fix": [
+        "Between you and me, the judge's purse got heavier last night. Bet on the miller's boy.",
+        "Somebody's put a stone in the bottom of the blacksmith's sheaf. I saw it. I'm saying nothing."
+      ],
+      "heats": [
+        "Up the pole! Up! ...Oh, he's in the duck pond again.",
+        "Three pennies on the stranger! No, four! Somebody hold my ale.",
+        "Mind the horse! MIND THE HORSE!"
+      ],
+      "result_win": [
+        "By the roll and by the rules, the prize goes to the stranger. Don't eat it all at once.",
+        "Fairly won, and witnessed. There'll be a song about this, and a rude one too."
+      ],
+      "result_lose": [
+        "Good try, friend. Next year, drink less the night before."
+      ],
+      "result_cheat": [
+        "Cheat! There's lead in the sheaf! Fetch the stocks, and somebody fetch the cabbages."
+      ]
+    },
     "treasure_rumour": {
       "tale": [
         "My grandad swore there's silver in the old barrow. He also swore he once fought a bear with a spoon. So.",

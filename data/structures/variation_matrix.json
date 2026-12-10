@@ -1460,6 +1460,34 @@
     "duck_pond": [
      "feature",
      "duck_pond"
+    ],
+    "village_church": [
+     "chapel",
+     "village_church"
+    ],
+    "manor_hall": [
+     "manor_house",
+     "manor_hall"
+    ],
+    "sign_inn": [
+     "tavern",
+     "sign_inn"
+    ],
+    "village_pump": [
+     "well",
+     "village_pump"
+    ],
+    "churchyard_crypt": [
+     "crypt",
+     "churchyard_crypt"
+    ],
+    "tithe_barn": [
+     "granary",
+     "tithe_barn"
+    ],
+    "lockup_and_stocks": [
+     "lockup",
+     "lockup_and_stocks"
     ]
    }
   },
@@ -1504,6 +1532,22 @@
     "drying_rack": [
      "feature",
      "drying_racks"
+    ],
+    "ale_hall": [
+     "tavern",
+     "ale_hall"
+    ],
+    "boat_strand": [
+     "market_cross",
+     "boat_strand"
+    ],
+    "tide_mill": [
+     "watermill",
+     "tide"
+    ],
+    "pit_cell": [
+     "gaol",
+     "pit_cell"
     ]
    }
   },
@@ -1552,6 +1596,30 @@
     "triumphal_arch": [
      "feature",
      "triumphal_arch"
+    ],
+    "columned_temple": [
+     "temple",
+     "columned_temple"
+    ],
+    "thermopolium": [
+     "tavern",
+     "thermopolium"
+    ],
+    "horreum": [
+     "granary",
+     "horreum"
+    ],
+    "carcer": [
+     "gaol",
+     "carcer"
+    ],
+    "fort_castellum": [
+     "barracks",
+     "fort_castellum"
+    ],
+    "harbour_mole": [
+     "sea_wall",
+     "harbour_mole"
     ]
    }
   },
@@ -1595,6 +1663,22 @@
     "gathering_field": [
      "feature",
      "gathering_field"
+    ],
+    "kil_chapel": [
+     "chapel",
+     "kil_chapel"
+    ],
+    "change_house": [
+     "tavern",
+     "change_house"
+    ],
+    "cattle_tryst": [
+     "market_cross",
+     "cattle_tryst"
+    ],
+    "gallows_hill": [
+     "gallows",
+     "gallows_hill"
     ]
    }
   },
@@ -1639,6 +1723,26 @@
     "dike_watch": [
      "watchtower",
      "dike_watch"
+    ],
+    "dike_chapel": [
+     "chapel",
+     "dike_chapel"
+    ],
+    "bog_ground": [
+     "churchyard",
+     "bog_ground"
+    ],
+    "raised_loft": [
+     "granary",
+     "raised_loft"
+    ],
+    "drowning_cell": [
+     "gaol",
+     "drowning_cell"
+    ],
+    "boat_market": [
+     "market_cross",
+     "boat_market"
     ]
    }
   },
@@ -1682,6 +1786,26 @@
     "winter_quarters": [
      "feature",
      "winter_quarters"
+    ],
+    "khan_tent": [
+     "khan_camp",
+     "khan_tent"
+    ],
+    "well_sweep": [
+     "well",
+     "well_sweep"
+    ],
+    "horse_fair": [
+     "market_cross",
+     "horse_fair"
+    ],
+    "cart_store": [
+     "granary",
+     "cart_store"
+    ],
+    "cangue_post": [
+     "lockup",
+     "cangue_post"
     ]
    }
   },
@@ -1732,6 +1856,18 @@
     "hammam": [
      "bathhouse",
      "hammam"
+    ],
+    "covered_well": [
+     "well",
+     "covered_well"
+    ],
+    "water_wheel_noria": [
+     "watermill",
+     "noria"
+    ],
+    "tower_granary": [
+     "granary",
+     "tower_granary"
     ]
    }
   },
@@ -1775,6 +1911,22 @@
     "walkway": [
      "bridge",
      "walkway"
+    ],
+    "palm_wine_shelter": [
+     "tavern",
+     "palm_wine_shelter"
+    ],
+    "rain_jar": [
+     "well",
+     "rain_jar"
+    ],
+    "canoe_market": [
+     "market_cross",
+     "canoe_market"
+    ],
+    "cage_house": [
+     "lockup",
+     "cage_house"
     ]
    }
   },
@@ -1820,6 +1972,30 @@
     "bee_skeps": [
      "feature",
      "bee_skeps"
+    ],
+    "grove_shrine": [
+     "grove_sanctuary",
+     "grove_shrine"
+    ],
+    "crooked_inn": [
+     "tavern",
+     "crooked_inn"
+    ],
+    "wishing_well": [
+     "well",
+     "wishing_well"
+    ],
+    "goblin_market_fair": [
+     "market_cross",
+     "goblin_market_fair"
+    ],
+    "root_cellar": [
+     "granary",
+     "root_cellar"
+    ],
+    "witch_bottle_stocks": [
+     "lockup",
+     "witch_bottle_stocks"
     ]
    }
   },
@@ -1864,6 +2040,30 @@
     "name_pillars": [
      "ancestor_hall",
      "name_pillars"
+    ],
+    "forge_temple": [
+     "temple",
+     "forge_temple"
+    ],
+    "hold_hall": [
+     "clan_hall",
+     "hold_hall"
+    ],
+    "alehall_cellar": [
+     "tavern",
+     "alehall_cellar"
+    ],
+    "smithing_court": [
+     "market_cross",
+     "smithing_court"
+    ],
+    "rock_cut_store": [
+     "granary",
+     "rock_cut_store"
+    ],
+    "mine_cell": [
+     "gaol",
+     "mine_cell"
     ]
    }
   },
@@ -1900,6 +2100,30 @@
     "rat_pen": [
      "feature",
      "rat_pen"
+    ],
+    "junk_chapel": [
+     "chapel",
+     "junk_chapel"
+    ],
+    "grog_pit": [
+     "tavern",
+     "grog_pit"
+    ],
+    "drip_pool": [
+     "well",
+     "drip_pool"
+    ],
+    "stash_hole": [
+     "granary",
+     "stash_hole"
+    ],
+    "pit_with_grate": [
+     "lockup",
+     "pit_with_grate"
+    ],
+    "salvage_heap": [
+     "market_cross",
+     "salvage_heap"
     ]
    }
   }
@@ -1934,10 +2158,13 @@
   ],
   "mill": [
    "watermill",
-   "windmill"
+   "windmill",
+   "bellows_house"
   ],
   "granary": [
-   "granary"
+   "granary",
+   "stabbur",
+   "corn_kiln"
   ],
   "jail": [
    "lockup",

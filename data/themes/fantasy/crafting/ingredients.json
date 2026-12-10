@@ -58,7 +58,8 @@
    "name": "onions",
    "biomes": {
     "karst": "garlic",
-    "imperial": "garlic",
+    "temperate_meadow": "leeks",
+    "chalk_downs": "garlic",
     "witchwood": "ramsons"
    }
   },

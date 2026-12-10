@@ -20,7 +20,7 @@
  "per_second_bubble": {
   "cells_touched": {
    "value": 60000,
-   "knob": "magic.cells_per_second (requested, hidden)"
+   "knob": "magic.cells_per_second (hidden)"
   },
   "new_ignitions": {
    "value": 24,
@@ -36,7 +36,7 @@
   },
   "npc_casts": {
    "value": 4,
-   "knob": "magic.npc_cast_budget (requested, hidden)"
+   "knob": "magic.npc_cast_budget (hidden)"
   }
  },
  "live_caps": {
@@ -78,8 +78,8 @@
  "knobs": [
   "magic.cell_cap (exists)",
   "perf.matter_radius_m (exists)",
-  "magic.cells_per_second (requested)",
-  "magic.npc_cast_budget (requested)",
-  "magic.burning_cells_cap (requested)"
+  "magic.cells_per_second",
+  "magic.npc_cast_budget",
+  "magic.burning_cells_cap"
  ]
 }

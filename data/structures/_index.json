@@ -18,6 +18,8 @@
    "longhouse",
    "barn",
    "granary",
+   "stabbur",
+   "corn_kiln",
    "watermill",
    "windmill",
    "smithy",
@@ -89,7 +91,8 @@
    "bowyer",
    "apothecary",
    "alchemist",
-   "guildhall"
+   "guildhall",
+   "bellows_house"
   ],
   "religious": [
    "chapel",
@@ -199,6 +202,22 @@
    "role": "granary",
    "setting": "both",
    "rollout": "M4",
+   "dark": false
+  },
+  {
+   "id": "stabbur",
+   "group": "rural",
+   "role": "granary",
+   "setting": "rural",
+   "rollout": "M8",
+   "dark": false
+  },
+  {
+   "id": "corn_kiln",
+   "group": "rural",
+   "role": "granary",
+   "setting": "rural",
+   "rollout": "M8",
    "dark": false
   },
   {
@@ -762,6 +781,14 @@
    "dark": false
   },
   {
+   "id": "bellows_house",
+   "group": "craft",
+   "role": "mill",
+   "setting": "both",
+   "rollout": "M8",
+   "dark": false
+  },
+  {
    "id": "chapel",
    "group": "religious",
    "role": "temple",
@@ -1195,21 +1222,21 @@
   }
  ],
  "counts": {
-  "types": 129,
+  "types": 132,
   "by_rollout": {
    "M3": 5,
    "M4": 13,
    "M5": 15,
    "M7": 16,
-   "M8": 42,
+   "M8": 45,
    "M9": 2,
    "M12": 36
   },
   "by_group": {
-   "rural": 27,
+   "rural": 29,
    "urban_civic": 16,
    "commerce": 11,
-   "craft": 17,
+   "craft": 18,
    "religious": 19,
    "seat": 16,
    "defence": 6,

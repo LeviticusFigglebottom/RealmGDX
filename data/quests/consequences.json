@@ -25,8 +25,8 @@
     },
     "reward": "paid on outcomes marked pay:true, by the giver in person (an item transfer the player sees)",
     "callback_stream": {
-      "stream": "QST_Callback (requested; separate from QST_Beat so callbacks never shift frame draws)",
-      "knob": "quests.callback_rate (requested, float 0-2, default 1)"
+      "stream": "QST_Callback (separate from QST_Beat so callbacks never shift frame draws)",
+      "knob": "quests.callback_rate (float 0-2, default 1)"
     },
     "callback_rule": "Reconciled 2026-12-10 (fun review S2): every row that names a person other than the player schedules >= 1 callback inside 2-60 game days (most 2-20, i.e. within 1-10 sessions), tied to that real entity. If the entity is dead or gone when it fires, the callback passes to their closest kin or is dropped. A returning person is the most memorable thing these systems make.",
     "opinion_temper": "opinion[].temper is how the AFFECTED person's own temperament colours their reaction to this outcome (the culprit, the giver). It is not a deed judgement: witnesses judge the player's deeds only through data/dialogue/deed_surfacing.json judgement (canonical)."
@@ -2831,6 +2831,167 @@
         }
       ]
     },
+    "template.contest_won": {
+      "events": [
+        {
+          "kind": "ContestWon",
+          "agent": "$player",
+          "subkind": "$variant",
+          "targets": [
+            "$favourite"
+          ],
+          "flags": [
+            "PLAYER_INVOLVED"
+          ]
+        }
+      ],
+      "commands": [
+        "$prize transfers from $organiser to the player in front of the crowd",
+        "$favourite.fame -= 0.1"
+      ],
+      "opinion": [
+        {
+          "who": "$favourite",
+          "base": "-15 (Ambitious) or +10 (Kind)",
+          "temper": {
+            "ambitious": -15,
+            "kind": 10
+          }
+        },
+        {
+          "who": "$giver",
+          "base": 30
+        }
+      ],
+      "fame": 0.3,
+      "surfaces": [
+        {
+          "via": "rumour",
+          "what": "the stranger who won the prize is the talk of the next market",
+          "eta_days": [
+            0,
+            3
+          ]
+        }
+      ],
+      "pay": true,
+      "chronicle": "template.contest_won",
+      "callbacks": [
+        {
+          "after_days": [
+            6,
+            20
+          ],
+          "who": "$favourite",
+          "what": "$favourite challenges you to a rematch at the next holiday, or asks you to teach them your trick",
+          "stream": "QST_Callback",
+          "knob": "quests.callback_rate"
+        }
+      ]
+    },
+    "template.contest_fix_exposed": {
+      "events": [
+        {
+          "kind": "Deed",
+          "deed": "Accuse",
+          "agent": "$player",
+          "targets": [
+            "$cheat"
+          ]
+        }
+      ],
+      "commands": [
+        "the fixer is fined or pilloried (POL_Justice)",
+        "the contest is rerun the same day"
+      ],
+      "opinion": [
+        {
+          "who": "$organiser",
+          "base": 30
+        },
+        {
+          "who": "$cheat",
+          "base": -50
+        }
+      ],
+      "fame": 0.3,
+      "surfaces": [
+        {
+          "via": "rumour",
+          "what": "everyone knows who fixed the games",
+          "eta_days": [
+            0,
+            2
+          ]
+        }
+      ],
+      "chronicle": "template.contest_fix_exposed",
+      "callbacks": [
+        {
+          "after_days": [
+            4,
+            16
+          ],
+          "who": "$cheat",
+          "what": "$cheat, shamed, offers you a cut of next year's book or spreads a story that you were in on it, by trait poles",
+          "stream": "QST_Callback",
+          "knob": "quests.callback_rate"
+        }
+      ]
+    },
+    "template.contest_cheat_caught": {
+      "events": [
+        {
+          "kind": "Deed",
+          "deed": "Lie",
+          "agent": "$player",
+          "targets": [
+            "$organiser"
+          ],
+          "flags": [
+            "PLAYER_INVOLVED"
+          ]
+        }
+      ],
+      "commands": [
+        "the prize is withheld",
+        "player set in the stocks for a day or fined (POL_Justice)"
+      ],
+      "opinion": [
+        {
+          "who": "$organiser",
+          "base": -40
+        },
+        {
+          "who": "$favourite",
+          "base": -30
+        }
+      ],
+      "fame": -0.2,
+      "surfaces": [
+        {
+          "via": "npc",
+          "what": "children throw cabbage at the stocks",
+          "eta_days": [
+            0,
+            1
+          ]
+        }
+      ],
+      "chronicle": "template.contest_cheat_caught",
+      "callbacks": [
+        {
+          "after_days": [
+            8,
+            25
+          ],
+          "who": "$organiser",
+          "what": "$organiser bars you from next year's roll, unless you pay double entry and swear on the altar",
+          "stream": "QST_Callback",
+          "knob": "quests.callback_rate"
+        }
+      ]
+    },
     "template.innocent_punished": {
       "events": [
         {
@@ -3635,7 +3796,7 @@
     "dark.anatomist_lawful": {
       "events": [
         {
-          "kind": "Policy",
+          "kind": "PolicyEnacted",
           "subkind": "lawful_anatomy",
           "agent": "$official",
           "instrument": "$player"
@@ -3690,7 +3851,9 @@
           ]
         },
         {
-          "kind": "Spared",
+          "kind": "Deed",
+          "deed": "Spared",
+          "agent": "$player",
           "targets": [
             "$accused"
           ]
@@ -4078,8 +4241,7 @@
     "Purge",
     "Rite",
     "Burial",
-    "Expulsion",
-    "Policy(subkind)"
+    "Expulsion"
   ],
   "note_existing": "Already in SIM_CONTRACT 6.12: Execution, Married, Deed, PlotRevealed, Arson, Theft, Rescue, Killed. Deed kinds used that exist: Kill, Wound, Assault, Theft, Arson, Vandalism, Trespass, Rescue, Heal, Gift, Trade, Bribe, Threaten, Lie, Desecrate, Consecrate, Free, Imprison, Extinguish, Build, Repair, Spared."
 }

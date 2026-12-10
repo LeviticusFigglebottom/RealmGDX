@@ -151,10 +151,11 @@ days (P4). With chance `quests.twist_rate` (`QST_Twist`), a second compatible te
 Slots are filled from real entities. A commoner is promoted (a journaled `Promote` command) only where a template
 needs a face that does not exist yet, such as the children in a sympathetic camp.
 
-**Story templates (25):** lying_giver, sympathetic_target, third_party_opposes, cursed_item, trap_reward,
+**Story templates (31):** lying_giver, sympathetic_target, third_party_opposes, cursed_item, trap_reward,
 doesnt_want_found, double_hire, hidden_culprit, wrong_monster, inside_man, ticking_hostage, rival_adventurer,
 too_late_already, the_proud_refuse, old_debt_old_wound, love_across_lines, false_accusation, the_price_of_mercy,
-weather_turns, the_bigger_fish, ambition_ladder, the_informant, the_last_heir, siege_supply, relic_chain.
+weather_turns, the_bigger_fish, ambition_ladder, the_informant, the_last_heir, siege_supply, relic_chain,
+named_beast_bounty, contest_champion, contest, treasure_rumour, misrule_crime_wave, bargain_night_vanishing.
 
 Every beat names its trigger (accept, a dialogue topic, entering a place, a clock stage, an Event) and what the player
 perceives. Liars have a visible tell (a quirk or a fidget idle), so suspicion can come before proof. Mercy has delayed

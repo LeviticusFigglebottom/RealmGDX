@@ -1240,7 +1240,7 @@
     }
   },
   "growth_cadence": {
-    "knob": "monsters.growth_cadence (requested; yearly|monthly|session, default monthly)",
+    "knob": "monsters.growth_cadence (yearly|monthly|session, default monthly)",
     "stream": "MON_LairGrowth",
     "monthly": "P7 slice: lair runs when day == mix64(site_id) % 30; r/12 per run",
     "yearly": "P8 YearlySliced (old behaviour; always used in pre-play epoch history)",

@@ -2,7 +2,7 @@
  "schema": "realm-religion/1",
  "rollout": "M7 (generator); v1 uses each culture's faith.v1_fallback (one faith tag + temple variant), per GAME_PLAN 7.3 cut order item 2",
  "streams": {
-  "generator": "worldgen.lore (WG_Faiths) [requested]",
+  "generator": "worldgen.lore (WG_Faiths)",
   "person_faith": "people.faith (GEN_Faith)"
  },
  "knobs": {

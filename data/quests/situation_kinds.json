@@ -1297,7 +1297,7 @@
       "detector": {
         "predicate": "per subkind above",
         "stream": "QST_Detect",
-        "knob": "quests.lure_rate (requested, float 0-2, default 1)"
+        "knob": "quests.lure_rate (float 0-2, default 1)"
       },
       "wanting": [
         "the player themself (no giver needed)",

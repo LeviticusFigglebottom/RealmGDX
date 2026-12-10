@@ -378,7 +378,7 @@
  "selection": {
   "rule": "score(variant) = sum(affinity_axis x value_axis) + culture_weight_log + 0.1 x bell(content.variety) on stream crafting.look; highest score wins; ties by variant index. Culture weights come from cultures in cultures.json shape_weights (NPC and player both: a player who learned a fen master's style may pin it).",
   "player_pin": "after learning a style (knowledge.json masters) the player may pin any variant whose 'requires' is met; otherwise the derived one is used",
-  "stream": "crafting.look (requested planner stream CNT_ItemLook), plan seed = item look seed; knob content.variety"
+  "stream": "crafting.look (planner stream CNT_ItemLook), plan seed = item look seed; knob content.variety"
  },
  "palette": {
   "rule": "Each part takes the curated ramp of its dominant input (palettes.json). Process picks a curated VARIANT of that ramp (quench/temper/essence), never an RGB blend. A second input with share >= 1/16 contributes a pattern: flecks (dust), banding (folds with two metals), veins (essence additives, glow-capped), inlay (technique).",
