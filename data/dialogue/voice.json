@@ -61,7 +61,7 @@
       "state": "[local] BUBL chunk"
     },
     "fragment_floor": {
-      "doc": "Lint dialogue.fragment_floor: a symbol reachable from bark.idle.*, rumour.situation, request.kind.*, request.offer or any symbol fired more than once per session must expand to >= 8 distinct surface forms after delegation (#sym# references count their own forms).",
+      "doc": "Lint dialogue.fragment_floor: a symbol reachable from bark.idle.*, bark.combat.taunt, bark.fire.lead, rumour.situation, request.offer, every request.kind.* (and its helpers request.reward, request.urgency, ballad.refrain) or any symbol fired more than once per session must expand to >= 8 distinct surface forms after delegation (#sym# references count their own forms). Overrides: bark.guard.patrol 16, bark.hawker 12.",
       "min_forms": 8
     }
   },

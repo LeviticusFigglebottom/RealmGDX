@@ -257,7 +257,7 @@ Two chronicles of the same war written by authors from opposite factions must re
 ## Reconciliation notes (2026-12-10)
 
 - **Text ownership.** `request.kind.*` (here) is the giver's spoken ask; `themes/fantasy/quests/text_kinds.json` owns per-kind rumours by stage, barks, notices and proclamations, and `rumour.situation` only frames those. `request.beat.<id>` uses the quest template ids exactly (`lying_giver`, `third_party_opposes`, `trap_reward`, `doesnt_want_found`, ...); templates without one fall back to the template's own first beat line in `text_templates.json`. The clock surfaces `request.deadline_named` and `request.giver_pleads` now exist (8 forms each).
-- **Fragment floor.** Symbols heard more than once a session expand to at least 8 surface forms (guard patrol 16, hawker 12, request offers and the frequent kinds 8). Lint rule and the town said-set are in `voice.json → selection`.
+- **Fragment floor.** Symbols heard more than once a session expand to at least 8 surface forms: every `bark.idle.<role>`, `bark.combat.taunt`, `bark.fire.lead`, `rumour.situation`, `request.offer` and every `request.kind.*` (with its helpers `request.reward`, `request.urgency` and `ballad.refrain`) reaches 8; guard patrol 16, hawker 12. Lint rule and the town said-set are in `voice.json → selection`.
 - **Policy tags** are the registry in `data/cultures/_shared.json` (see §9 item on policy tags).
 - **One chronicler knob**: `history.chronicler_bias`.
 

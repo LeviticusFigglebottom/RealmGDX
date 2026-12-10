@@ -170,7 +170,8 @@
     ],
     "ballad.refrain": [
       "With a hey and a ho and a rope on the hill!", "Sing low, sing low, for the dead can hear.", "And the crows came down, the crows came down!",
-      "Hey diddle dee, the gallows tree!", "Fill your cup and fill your grave!", "So lock your doors and mind your sheep!"
+      "Hey diddle dee, the gallows tree!", "Fill your cup and fill your grave!", "So lock your doors and mind your sheep!",
+      "Tra-la, tra-lee, the drowned girl and me!", "Dance, dance, before the bell!", "And the miller laughed, and the mill wheel turned!"
     ],
 
     "epitaph.open": ["Here lies {ep.name}.", "{ep.name}, {ep.role|noun}.", "Sacred to the memory of {ep.name}.", "Beneath this stone, {ep.name}.", {"t": "Here lies {ep.name}. Finally.", "tags": ["whimsy"]}],
