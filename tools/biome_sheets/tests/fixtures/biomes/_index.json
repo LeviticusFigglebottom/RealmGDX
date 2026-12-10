@@ -1,0 +1,5 @@
+{"format": "realm-biome-index", "schema_version": 1, "biomes": [
+  {"id": "meadow", "overlay": false, "layer": "surface"},
+  {"id": "meadow_copy", "overlay": false, "layer": "surface"},
+  {"id": "cinder", "overlay": true, "layer": "surface"}
+]}
