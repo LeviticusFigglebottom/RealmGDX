@@ -34,3 +34,11 @@ In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. 
    - Exported debug exe (`REALM_Prototype.exe --headless --fixed-fps 60 -- --test-sweep minutes=3`): PASS, exit code 0.
    - `test_village` 0 failed; `test_rig` 121/121.
 8. **Still open (not part of this fix):** water has no physics, so the player walks on the lake and pond beds; there is no swimming. The 15 m/s terminal speed is a gameplay value that needs review alongside fall damage.
+
+## POI builders (data added in PR #5; game-side builders needed)
+All five are `planned:<id>` in `data/biomes/_pois.json`. They are PC work for the milestone that builds POIs. Dark ones need the off/low/full gore variants from STYLE_RULES §7.2.
+- `woodcutters_camp` (mixed_forest): felling clearing, log stacks, saw-pit, lean-to. Reuse the `sawmill` (sawpit) structure type and the `stump`/`fallen_log` flora ops.
+- `charcoal_burners_clearing` (mixed_forest): earth-covered clamps with a smoke emitter, turf hut, ladders. Reuse `charcoal_camp`; needs a smoulder/flare hook into MatterSim fire.
+- `hunting_lodge` (mixed_forest, lightly dark): timber lodge with antler racks, kennel, and a poacher's gibbet at the gate. Reuse the `hunting_lodge` structure type plus the `gibbet` dark type. The POI id and the structure id coincide; they live in separate registries, which is fine.
+- `sand_swallowed_caravan` (desert_dunes, dark): half-buried wagons and animal remains, hooked into the `migrating_dunes` bury/reveal cycle and a Chronicle caravan-loss cargo table.
+- `mirage_shrine` (desert_dunes, whimsy): small tiled shrine with a bell. Visible and solid only in the hour after dawn and the hour before dusk, heat-haze fx otherwise. A water-bowl interaction surfaces a lost item.

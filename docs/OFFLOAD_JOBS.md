@@ -284,6 +284,46 @@ python3 tools/config_lint.py
 
 ---
 
+## Job 8: `poi-situation-sync`, wire the new POIs into the quest situations, and lint the link both ways
+**Goal.** `data/quests/situation_kinds.json` lists, for each situation kind, the POIs it can use (QUESTS.md §3: these "match the POI catalogue's `situations` field"). PR #5 added 5 POIs that aren't in those lists yet, and no lint checks the link. Make the link correct both ways, and keep it correct with a datalint rule.
+
+**Lead decisions (2026-12-10):**
+1. Add the PR #5 POIs to the situation lists:
+   - shortage: woodcutters_camp, charcoal_burners_clearing;
+   - feud: woodcutters_camp, hunting_lodge;
+   - missing_person: charcoal_burners_clearing, hunting_lodge;
+   - caravan_missing: sand_swallowed_caravan;
+   - lost_item: sand_swallowed_caravan, mirage_shrine;
+   - heresy: mirage_shrine.
+2. **Audit all 88 POIs, not only the new ones.** For every POI `p` and every `s` in `p.situations`, `p` must be in situation `s`'s POI list, and the reverse must hold too. Fix any mismatch toward what the POI's `doc` describes. If the two sides genuinely disagree about intent, list the case in the PR instead of guessing.
+3. **Add a datalint rule** (next free R1xx id) that checks the link both ways and reports an error for any mismatch, with fixture cases in `tools/datalint/tests/fixtures/cases/` and a line in `docs/DATALINT.md`. Unknown POI ids or situation ids on either side are errors too.
+4. Don't change POI ids or situation ids.
+
+**Coordination:** job 6 also edits `data/quests/**` (consequences, contest template), so this job keeps its data edits to `situation_kinds.json`. Whichever of jobs 6 and 8 merges second rebases on `main` first.
+
+**May touch only:**
+- `data/quests/situation_kinds.json`;
+- `data/biomes/_pois.json` (`situations` fields only, for decision 2);
+- `tools/datalint/**` (the new rule, its tests, and `baseline.json` only if the audit leaves an intentional case);
+- `docs/DATALINT.md` (rule list);
+- `docs/QUESTS.md` (§3 POI lists only, if it duplicates them).
+
+**Verify:**
+- The new rule reports 0 errors on `data/` and fires on its fixture cases.
+- `datalint` reports no new errors overall; CI is green.
+- Run each suite separately: `for t in biome_sheets datalint textgen_preview; do python3 -m pytest -q tools/$t/tests; done`.
+- The biome-sheets report stays 0/0/0. `config_lint` reports 0 errors.
+
+**Build/test:**
+```
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+for t in biome_sheets datalint textgen_preview; do python3 -m pytest -q tools/$t/tests; done
+python3 tools/biome_sheets/render.py --data data/biomes --out /tmp/bs && sed -n '1,12p' /tmp/bs/report.md
+python3 tools/config_lint.py
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -293,4 +333,5 @@ python3 tools/config_lint.py
 | biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
 | text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
 | datalint-fixes | blocked on job 5 | – | clear the baseline to empty; lead decisions in job 6 |
-| biome-pois | open | – | 6 POIs for mixed_forest + desert_dunes; lead decisions in job 7 |
+| biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
+| poi-situation-sync | open | – | wire PR #5 POIs into situation_kinds; audit all 88; new two-way datalint rule |
