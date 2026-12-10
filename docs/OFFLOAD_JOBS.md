@@ -151,10 +151,55 @@ python3 tools/config_lint.py
 
 ---
 
+## Job 5: `text-variety`, name and dialogue fixes from the textgen-preview report (PR #2)
+**Goal.** Bring the name and line variety up to pillar P4 ("nobody is the same within reach") and the fragment-floor rule. Measure with the merged `tools/textgen_preview` (see `docs/TEXTGEN_PREVIEW.md`).
+
+**Lead decisions (2026-12-10):**
+1. **The spec question is settled.** **Every `request.kind.*` must reach ≥ 8 surface forms**, not only the "frequent kinds". Rare requests are exactly the ones that must not feel canned. Update the fragment-floor line in `docs/DIALOGUE.md` (the bullet beginning "**Fragment floor.**") to say so, and make `voice.json`'s floor note agree. Helpers reachable from floor targets (`ballad.refrain`, `request.reward`, `request.urgency`) also go to ≥ 8.
+2. **Barks.** Every `bark.idle.<role>` gets ≥ 8 forms, and `bark.combat.taunt` and `bark.fire.lead` ≥ 8. Write in the established voice: whimsical with dark undertones, trait-tagged where useful.
+3. **Neutral greeting, refusal and threat lines must be ≥ 70% unique in 200 draws** for a neutral speaker. Remove the bare "No." dominance, and reweight context-only lines such as "Water! We need water!" so they only fire in their context (fire/drought). Don't just add filler.
+4. **Dead terminals.** Rewrite each literal that its own culture's `forbid` rule always rejects: steppe_riders "Ruu"/"Nuur"/"Uulzvar", wellfolk "Red Wanderer", canopy_kin "Sleeping". Keep the flavour; obey the phonotactics.
+5. **Settlement names.** Forced-ship overlong names must be 0. Prefer shortening and adding parts over raising `max_len`; raise `max_len` only where the culture's style really is long (e.g. hedgefolk "X-at-the-Y"), and say so in the PR.
+6. **`{ordinal_f}` is a sim-supplied context variable** (birth order among sisters, documented in `_shared.json` and CULTURES.md), not a data bug. Teach `tools/textgen_preview` to fill documented context variables with plausible stub values, via a small `--context` stub table in the tool, so the imperial female uniqueness figure is real. This is the only tool change allowed.
+7. **Pools.**
+   - Imperial `given_m`: keep the small praenomen pool (historically accurate). But make sure full male names reach ≥ 95% unique, through cognomen/agnomen variety.
+   - wellfolk, fjordfolk and canopy_kin family pools: ≥ 60 distinct forms each.
+   - Cross-culture overlaps: fjordfolk vs forgefolk should share ≤ 3 given names, by moving forgefolk toward its own language family; clanfolk/hearthfolk "Ead-" names may share at most 1.
+8. Don't rename any culture id, symbol id or topic id that other data or code references (grep `data/**`, `game/**` and `chronicle/**` before renaming).
+
+**May touch only:**
+- `data/cultures/**`, `data/themes/fantasy/cultures/**`;
+- `data/dialogue/**`, `data/themes/fantasy/dialogue/**`, `data/themes/fantasy/quests/text_kinds.json`;
+- `docs/DIALOGUE.md` (fragment-floor bullet only), `docs/CULTURES.md` (name tables only);
+- `tools/textgen_preview/**` (decision 6 only).
+
+**Before opening the PR, rebase on the latest `main`.** A PC workflow (M2 NPC minds) may add dialogue lines in the same files; keep both sides' additions when resolving.
+
+**Verify:**
+- `python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md`; attach the summary. The targets:
+  - 0 errors;
+  - 0 floor misses;
+  - 0 dead terminals;
+  - 0 forced overlong names;
+  - every culture's full names ≥ 95% unique;
+  - neutral greeting/refusal/threat ≥ 70% unique.
+- `pytest tools/textgen_preview/tests` passes, including new tests for decision 6.
+- All JSON parses. `python3 tools/config_lint.py` reports 0 errors.
+
+**Build/test:**
+```
+python3 -m pytest -q tools/textgen_preview/tests
+python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md && head -60 /tmp/tg.md
+python3 tools/config_lint.py
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
 | datalint | open | – | |
-| textgen-preview | open | – | |
+| textgen-preview | **merged** | PR #2 (offload/textgen-preview) | 33 tests; findings + spec decision queued as job 5 |
 | biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
 | biome-distinctness | open | – | data fixes from the PR #1 report; lead decisions in job 4 |
+| text-variety | open | – | data fixes from the PR #2 report; lead decisions in job 5 |
