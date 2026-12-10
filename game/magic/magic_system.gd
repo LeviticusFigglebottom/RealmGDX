@@ -38,6 +38,7 @@ var knobs := {
 	"magic.schools": ["heat", "cold", "charge", "water", "earth", "sanctity"],
 	"magic.cost_scale": 1.0, "magic.backlash": 1.0, "magic.cell_cap": 20000,
 	"magic.cells_per_second": 60000, "magic.burning_cells_cap": 6000, "magic.cast_variance": 1.0,
+	"magic.will_regen": 1.0,
 }
 var legality: Callable           # (actor_id, spell row) -> bool forbidden here (IllegalCasting); default none
 var locator: Callable            # (actor_id) -> {pos, dir}; default MatterActors position + facing +z
@@ -166,7 +167,7 @@ func tick(dt: float) -> void:
 	for id: int in will:
 		var w: Dictionary = will[id]
 		if _time - float(w.last_cast) >= 3.0 and float(w.cur) < float(w.max):
-			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * dt)
+			w.cur = minf(float(w.max), float(w.cur) + float(w.max) * 0.015 * float(knobs["magic.will_regen"]) * dt)
 	var still: Array[Dictionary] = []
 	for c in casts:
 		c.t -= dt

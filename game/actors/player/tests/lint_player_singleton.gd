@@ -1,13 +1,20 @@
 extends SceneTree
-## MULTIPLAYER_READY lint: no player-singleton patterns in the M2 folders (player, combat, rig, commands).
+## MULTIPLAYER_READY lint: no player-singleton patterns in the M2 folders (player, combat, rig, commands) and the
+## M2 integration (scenes/inn, people, dialogue, magic, matter). The inn scene's local-presentation scripts (the
+## window's own player: camera, HUD, menu, prefs, captures) are listed in PRESENTATION and skip only the
+## local-player-flag pattern; every other pattern applies to them too.
 ## A player is always reached through an actor id / PlayerSlot, never a global, a fixed node path or a
 ## "the player" group. Run: godot --headless --path game --script res://actors/player/tests/lint_player_singleton.gd
 ## Exit code = number of offending lines.
 
-const DIRS := ["res://actors/player", "res://combat", "res://rig", "res://core/commands"]
+const DIRS := ["res://actors/player", "res://combat", "res://rig", "res://core/commands", "res://scenes/inn",
+	"res://people", "res://dialogue", "res://magic", "res://matter"]
+const PRESENTATION := ["res://scenes/inn/inn_evening.gd", "res://scenes/inn/inn_hud.gd", "res://scenes/inn/pause_menu.gd",
+	"res://scenes/inn/player_prefs.gd", "res://scenes/inn/tests/capture.gd", "res://scenes/inn/tests/gate_run.gd"]
 const PATTERNS := [
 	[r'static var (the_)?player', "a static player variable"],
 	[r'static var (local_)?(player|controller)s?\s*[:=]', "a static player/controller store"],
+	[r'static var player_\w+', "a static per-player store"],
 	[r'/root/(Player|player)', "a fixed /root/Player path"],
 	[r'get_node(_or_null)?\("(%|\.\./)*Player"\)', "a node path to Player"],
 	[r'get_first_node_in_group\(&?"player"\)', "the player group lookup"],
@@ -37,6 +44,8 @@ func _initialize() -> void:
 				if line.strip_edges().begins_with("#"):
 					continue
 				for rp: Array in regs:
+					if f in PRESENTATION and String(rp[1]).begins_with("a local-player flag"):
+						continue
 					if (rp[0] as RegEx).search(line):
 						print("LINT %s:%d %s: %s" % [f, i + 1, rp[1], line.strip_edges()])
 						bad += 1

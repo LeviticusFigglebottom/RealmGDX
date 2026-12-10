@@ -8,9 +8,12 @@ extends RefCounted
 const E := preload("res://people/people_enums.gd")
 const Judge := preload("res://people/deed_judge.gd")
 
-## Bubble-side [local] facts about a player that the sim does not own (morphology, kit, how witnesses saw them).
-## player_id -> {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase, background}
-static var player_looks: Dictionary = {}
+## How a player looks to the people around them (morphology, kit, how witnesses saw them): the store's per-person
+## extras, key "player_look" = {morph: {soot, glow, scars}, armed, armour, wet, bloodied, look_phrase}, written by
+## the Bubble when a player joins. It travels with the store's snapshot and delta (MULTIPLAYER_READY rule 1: no
+## process-wide per-player state).
+static func player_look(store: Object, player_id: int) -> Dictionary:
+	return store.extra.get(player_id, {}).get("player_look", {})
 
 
 static func speaker(store: Object, id: int) -> Dictionary:
@@ -67,7 +70,7 @@ static func listener(store: Object, player_id: int, speaker_id: int = 0) -> Dict
 	var p: Dictionary = store.persons.get(player_id, {})
 	if p.is_empty():
 		return {}
-	var look: Dictionary = player_looks.get(player_id, {})
+	var look: Dictionary = player_look(store, player_id)
 	var morph: Dictionary = look.get("morph", {})
 	var ex: Dictionary = store.extra.get(player_id, {})
 	var d := {
@@ -267,7 +270,7 @@ static func _who(store: Object, holder: int, id: int, viewer: int) -> String:
 	if id == holder:
 		return "me"
 	if store.is_player(id) and int(store.rel(holder, id).get("familiarity", 0)) == 0:
-		var look: Dictionary = player_looks.get(id, {})
+		var look: Dictionary = player_look(store, id)
 		return "a stranger with %s" % String(look.get("look_phrase", store.extra.get(id, {}).get("look_phrase", "a dusty cloak")))
 	return store.display_name(id) if store.is_player(id) else store.first_name(id)
 

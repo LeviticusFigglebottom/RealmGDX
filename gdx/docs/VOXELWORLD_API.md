@@ -130,3 +130,23 @@ With the old 64-column instances (64 × 256 × 64) it practically never happens.
    casting off for gas/liquid meshes from `MatterRemesher` (the MatterSim gas quads are billboards and must not cast).
 4. Verify with the M1 tool: `spikes/world` dungeon `room1` captures, using `dungeon.gd` flags `aabb=col` and
    `noshadow`. Rule: o vs w box mean within the floor (≤ 0.25).
+
+## 5. House-fire tick, M1 vs M2 DLL (`spikes/world/tools/perf_fire.gd`, verified A/B)
+Interleaved runs on an isolated copy of `spikes/world`, 2 reps each, 300 scenario ticks, tick p50:
+
+| DLL | remesh path | actor mover | tick p50 |
+|---|---|---|---|
+| M1 | legacy | CharacterBody3D | 92.6 ms |
+| M2 | legacy | CharacterBody3D | 50.6 ms |
+| M2 | batch (`MatterRemesher`) | CharacterBody3D | 32.9 ms |
+| M2 | batch | VoxelMover | 10.4 ms |
+
+- **Same mover, the native work alone is 92.6 → 32.9 ms (2.8×).** The 92.6 → 10.4 ms figure also swaps the actors
+  from CharacterBody3D to VoxelMover (actors_move about 30 → 0.6 ms). Scripted actors keep the sim state equal, so
+  all 8 runs share `state_md5 937eb39f…` and `voxels_md5 e2bbf7fe…`, but the last row is a mover change, not a
+  remesher speedup.
+- `fbudget=6` (fluid-chunk budget) defers liquid/gas meshes (backlog up to 10 chunks). Its saving is presentation
+  lag, not free time; do not quote it as a speedup.
+- `spikes/world/results/m2perf/final/` is the native agent's own A/B and did not finish: `v1_r2.log` holds only the
+  Godot banner and there is no `summary.json`. The table above comes from the verifier's complete re-run, not
+  from that folder.

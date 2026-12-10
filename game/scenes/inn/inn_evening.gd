@@ -26,7 +26,13 @@ const SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)       # tunnel C, a fe
 const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside the entrance (arrivals)
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
 const BUTT := Vector3i(280, DungeonBuilder.FY, 512)             # water butt (lo corner), 12 x 12 x 11
-const GIBBET := Vector3i(212, DungeonBuilder.FY, 262)           # in the hall, in line with tunnel C
+const BUTT_STAND_V := Vector3(285.5, DungeonBuilder.FY, 505.0)  # open floor on its north side: where a fetcher fills
+const STAIR_FOOT_V := Vector3(227.5, DungeonBuilder.FY, 460.0)  # in front of the stair's newel posts
+const STAIR_TOP_V := Vector3(227.5, DungeonInn.DECK_Y, 548.0)   # on the balcony where the stair arrives
+const GIBBET := Vector3i(212, DungeonBuilder.FY, 262)           # the post: in the hall, in line with tunnel C
+## The gibbet's arm reaches west (-1), so the cage hangs in the middle of the view back down tunnel C from the
+## inn door (reaching east, it hid behind a pillar at the edge of the frame).
+const GIBBET_ARM := -1
 const STRONGBOX_V := Vector3(314.5, DungeonInn.DECK_Y, 600.5)
 
 const SPELLS := [
@@ -52,6 +58,7 @@ var spell := 0
 var strong_door := {}
 var load_ms := {}
 var _region_ms := 0
+var gibbet_remains: Node3D                       # the gibbet's content.gore variants (presentation, per player)
 
 
 func _ready() -> void:
@@ -107,12 +114,6 @@ func _stamp_strong_door() -> void:
 	var hinge: Vector3 = strong_door.hinge
 	var along: Vector3i = strong_door.along
 	var leaf := DoorBuilder.new(builder.pal).build(w, h, STRONG_DOOR_NO, &"guest", false)
-	if OS.get_environment("DOOR_PROBE") != "":
-		for z in [566, 570, 571, 572, 573, 574, 575, 576, 578]:
-			var row := ""
-			for y in range(100, 124):
-				row += "#" if builder.volume.get_voxel(315, y, z) != 0 else "."
-			print("door probe z %d y100..123 %s  hinge %s along %s" % [z, row, strong_door.hinge, strong_door.along])
 	var iron: Array = builder.pal.groups[&"iron"]
 	var timber: Array = builder.pal.groups[&"dtimber"]
 	var hz := int(floor(hinge.z))
@@ -122,7 +123,7 @@ func _stamp_strong_door() -> void:
 	var hi := -lo
 	for i in w:
 		for j in h:
-			for k in DoorBuilder.THICK + 1:
+			for k in range(1, DoorBuilder.THICK):     # the two plank layers only: a boarded strongroom door (no ledges or studs)
 				var v := leaf.get_voxel(i, j, k)
 				if v == 0:
 					continue
@@ -160,16 +161,17 @@ func _build_gibbet() -> void:
 	var timber: Array = builder.pal.groups[&"dtimber"]
 	var iron: Array = builder.pal.groups[&"iron"]
 	var g := GIBBET
+	var ax := GIBBET_ARM
 	builder.volume.fill_box(g + Vector3i(-3, 0, -3), g + Vector3i(3, 2, 3), timber[0])
 	builder.volume.fill_box(g + Vector3i(-1, 0, -1), g + Vector3i(1, 86, 1), timber[1])
-	builder.volume.fill_box(g + Vector3i(-1, 84, -1), g + Vector3i(26, 86, 1), timber[2])
+	builder.volume.fill_box(Vector3i(mini(g.x - ax, g.x + 26 * ax), g.y + 84, g.z - 1), Vector3i(maxi(g.x - ax, g.x + 26 * ax), g.y + 86, g.z + 1), timber[2])
 	for k in 12:
-		builder.volume.set_voxel(g.x + 1 + k, g.y + 72 + k, g.z, timber[1])
-		builder.volume.set_voxel(g.x + 2 + k, g.y + 72 + k, g.z, timber[1])
+		builder.volume.set_voxel(g.x + (1 + k) * ax, g.y + 72 + k, g.z, timber[1])
+		builder.volume.set_voxel(g.x + (2 + k) * ax, g.y + 72 + k, g.z, timber[1])
 	for y in range(g.y + 70, g.y + 84):
-		builder.volume.set_voxel(g.x + 22, y, g.z, iron[0])
-	var c0 := Vector3i(g.x + 15, g.y + 34, g.z - 7)
-	var c1 := Vector3i(g.x + 29, g.y + 70, g.z + 7)
+		builder.volume.set_voxel(g.x + 22 * ax, y, g.z, iron[0])
+	var c0 := Vector3i(mini(g.x + 15 * ax, g.x + 29 * ax), g.y + 34, g.z - 7)
+	var c1 := Vector3i(maxi(g.x + 15 * ax, g.x + 29 * ax), g.y + 70, g.z + 7)
 	for y in range(c0.y, c1.y + 1):
 		for z in range(c0.z, c1.z + 1):
 			for x in range(c0.x, c1.x + 1):
@@ -181,10 +183,78 @@ func _build_gibbet() -> void:
 					builder.volume.set_voxel(x, y, z, iron[0] if (x + y + z) % 5 else iron[mini(1, iron.size() - 1)])
 
 
+## The gibbet's remains, one node per content.gore level (owner decision 3: every dark POI has off / low / full
+## variants). off: the cage hangs empty, its door ajar on the ground below; low: bleached bones slumped in the
+## cage; full: the same bones in rotted rags with dark leavings dripped on the flagstones under it. It is a client
+## pref, so this is presentation: `set_gibbet_gore` swaps the variant live.
+## Where the cage hangs (voxels, its middle): tests and captures look at it.
+static func gibbet_cage() -> Vector3:
+	return Vector3(GIBBET.x + 22 * GIBBET_ARM, GIBBET.y + 50, GIBBET.z)
+
+
+## Voxel point dx along the gibbet's arm from the post.
+func _ga(dx: float, dy: float, dz: float) -> Vector3:
+	return Vector3(GIBBET.x + dx * GIBBET_ARM, GIBBET.y + dy, GIBBET.z + dz)
+
+
 func _gibbet_skeleton() -> void:
+	gibbet_remains = Node3D.new()
+	gibbet_remains.name = "GibbetRemains"
+	add_child(gibbet_remains)
+	var bones := Node3D.new()
+	bones.name = "bones"
+	gibbet_remains.add_child(bones)
 	var sk := SkeletonBuilder.new(&"slumped")
 	sk.build()
-	_place_npc(sk.parts(), {pos = Vector3(GIBBET.x + 22, GIBBET.y + 35, GIBBET.z - 2), yaw = 0.0})
+	var npc := VoxelNpc.new()
+	npc.setup(sk.parts(), _mat_voxel, _mat_glow)
+	npc.position = vpos(_ga(22, 35, -2))
+	npc.rotation.y = PI if GIBBET_ARM < 0 else 0.0
+	bones.add_child(npc)
+	var full := Node3D.new()
+	full.name = "full"
+	gibbet_remains.add_child(full)
+	var rag := StandardMaterial3D.new()
+	rag.albedo_color = Color("#3b3024")
+	rag.roughness = 0.95
+	var stain := StandardMaterial3D.new()
+	stain.albedo_color = Color("#2a120c")
+	stain.roughness = 0.6
+	# rags hanging off the bones and through the bars
+	for r: Array in [[_ga(20, 44, -3), Vector3(6, 9, 1)], [_ga(24, 40, 2), Vector3(5, 12, 1)],
+			[_ga(16, 30, 1), Vector3(1, 8, 3)], [_ga(27, 31, -4), Vector3(2, 7, 1)],
+			[_ga(21, 27, 0), Vector3(3, 14, 2)], [_ga(24, 29, -2), Vector3(2, 10, 1)]]:      # through the cage floor
+		_box_at(full, r[0], r[1], rag)
+	# dark leavings on the floor under the cage
+	for d: Array in [[_ga(22, 0.1, 0), Vector3(14, 0.2, 10)], [_ga(19, 0.12, 5), Vector3(6, 0.2, 5)],
+			[_ga(26, 0.12, -6), Vector3(4, 0.2, 3)]]:
+		_box_at(full, d[0], d[1], stain)
+	var empty := Node3D.new()
+	empty.name = "off"
+	gibbet_remains.add_child(empty)
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color("#3d3a38")
+	iron.roughness = 0.7
+	_box_at(empty, _ga(30, 1, 4), Vector3(13, 1, 10), iron)    # the cage door, fallen
+	set_gibbet_gore("low")
+
+
+func _box_at(parent: Node3D, voxel_center: Vector3, voxel_size: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = voxel_size * S
+	bm.material = mat
+	mi.mesh = bm
+	mi.position = vpos(voxel_center)
+	parent.add_child(mi)
+
+
+func set_gibbet_gore(level: String) -> void:
+	if gibbet_remains == null:
+		return
+	gibbet_remains.get_node("bones").visible = level != "off"
+	gibbet_remains.get_node("full").visible = level == "full"
+	gibbet_remains.get_node("off").visible = level == "off"
 
 
 # ------------------------------------------------------------------ the live region
@@ -192,6 +262,8 @@ func _gibbet_skeleton() -> void:
 func _make_region() -> void:
 	var t0 := Time.get_ticks_msec()
 	registry = MatterRegistry.new().load_all()
+	# magic.fire_spread_rate (owner decision 8): how readily built fuel catches from its neighbours in the Bubble
+	registry.scale_fire_spread(float(PeopleData.knob_defaults().get("magic.fire_spread_rate", 1.0)))
 	var lo := REGION_LO
 	var size := REGION_HI - REGION_LO
 	var ws := builder.volume.get_size()
@@ -305,11 +377,16 @@ func _build_bubble() -> void:
 	bubble.props["takings"] = {pos = bubble.strongbox_at, kind = "strongbox", owner = marta, taken = false, label = "Marta's strongbox"}
 	if not strong_door.is_empty():
 		var a: Vector3i = strong_door.cells_lo - REGION_LO
-		var b: Vector3i = strong_door.cells_hi - REGION_LO
+		# one air layer on the room side: MatterWatch reads fully solid bottom rows as a sill, and a boarded
+		# leaf is solid in every row
+		var b: Vector3i = strong_door.cells_hi - REGION_LO + Vector3i(0, 0, 1)
 		bubble.watch.watch_opening(&"strongroom_door", a, b, marta)
 		bubble.props["strongroom_door"] = {pos = Vector3.ZERO, kind = "door", owner = marta, taken = true, label = "the strongroom door"}
 		bubble.watch.watch_footprint(&"inn", Vector3i(0, 0, 0), REGION_HI - REGION_LO - Vector3i.ONE, marta, 6)
-	bubble.fire.add_water_source(region.cell_to_world(Vector3(BUTT - REGION_LO) + Vector3(6, 8, 6)))
+	bubble.fire.add_water_source(region.cell_to_world(Vector3(BUTT - REGION_LO) + Vector3(6, 8, 6)), vpos(BUTT_STAND_V))
+	bubble.stair_foot = vpos(STAIR_FOOT_V)
+	bubble.stair_top = vpos(STAIR_TOP_V)
+	bubble.deck_y = vpos(Vector3(0, DungeonInn.DECK_Y, 0)).y
 	bubble.spawn_npcs(_mat_voxel, _mat_glow)
 	for id: int in bubble.npcs:
 		var n: RigActor = bubble.npcs[id]
@@ -341,14 +418,17 @@ func _build_local_player() -> void:
 	hud = HudT.new()
 	hud.scene = self
 	add_child(hud)
+	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
 	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
-		hud.add_caption("%s: %s" % [bubble.store.first_name(sid), t.trim_prefix("*").trim_suffix("*")], "bark"))
+		hud.add_caption("%s: %s" % [bubble.store.first_name(sid), BarkLabel.plain(t)], "bark"))
+	panel.visibility_changed.connect(func() -> void: hud.dialogue_open(panel.visible))
 	menu = MenuT.new()
 	menu.scene = self
 	add_child(menu)
 	_apply_prefs()
-	hud.add_caption("Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick), "opening")
+	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
+	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
 	_spawn_probe.call_deferred(a)
 
 
@@ -380,9 +460,11 @@ func _apply_prefs() -> void:
 	if pc == null:
 		return
 	pc.combat.style = StringName(prefs.combat_style)
-	pc._send(&"prefs", {"style": pc.combat.style})
+	# content.gore is this player's pref, not world config: it reaches the host's dialogue for this player only
+	# through the slot's own prefs command, and the gibbet / hit particles here read it locally
+	pc._send(&"prefs", {"style": pc.combat.style, "gore": prefs.gore})
 	pc.set_view(&"tp" if prefs.camera == "third_person" else &"fp")
-	bubble.store.knobs["content.gore"] = prefs.gore
+	set_gibbet_gore(prefs.gore)
 	prefs.save()
 
 
@@ -393,7 +475,7 @@ func _process(delta: float) -> void:
 		return
 	var a := pc.actor
 	var talking := panel != null and panel.visible
-	pc.input_enabled = not talking and not (menu != null and menu.visible)
+	pc.input_enabled = not talking and not (menu != null and menu.visible) and not bubble.resting
 	if talking and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if hud:

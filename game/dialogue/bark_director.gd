@@ -35,6 +35,7 @@ var speaker_cd := 25.0
 var symbol_cd := 40.0
 var hearing := 14.0
 var overrides: Dictionary = {}
+var player_knobs: Dictionary = {}   # hearer id -> {knob: value}: per-player knobs (content.gore) from their prefs
 var _active: Array = []            # [{speaker, until}]
 var _queue: Array = []             # [{speaker, symbol, priority, kind, due, hearer, ttl, ctx_extra}]
 var _speaker_last: Dictionary = {} # speaker -> t
@@ -208,7 +209,13 @@ func _drain(hearers: Array, speakers: Dictionary) -> void:
 			# a higher-priority bark interrupts the lowest one
 			_active.sort_custom(func(a, b): return int(a.priority) < int(b.priority))
 			_active.pop_front()
-		var ctx: Dictionary = Ctx.bark_ctx(store, sid, int(q.hearer), overrides)
+		var ov := overrides
+		if player_knobs.has(int(q.hearer)):
+			ov = overrides.duplicate()
+			var kn: Dictionary = (ov.get("knobs", {}) as Dictionary).duplicate()
+			kn.merge(player_knobs[int(q.hearer)], true)
+			ov["knobs"] = kn
+		var ctx: Dictionary = Ctx.bark_ctx(store, sid, int(q.hearer), ov)
 		var seed := R.mix64(sid ^ R.hash_str(String(q.symbol)) ^ int(t * 4.0))
 		var text: String = grammar.realise(String(q.symbol), ctx, seed, {"quirk_tics": q.kind != "quirk", "address": false})
 		if text == "":

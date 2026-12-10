@@ -7,7 +7,8 @@ extends SceneTree
 ##  B. VoxelCollisionJob: start() (snapshot, main thread), then the main thread keeps ticking 1 ms frames until the
 ##     job is done; reports the longest main-thread stall, the job wall time, and take_results + shape creation;
 ##  C. the same with make_shapes (shapes created on the workers).
-## Every chunk's faces from B are compared with A (byte-identical expected).
+## Every chunk's faces from B are compared with A (byte-identical expected); a non-empty chunk of A missing from the
+## job's results counts as a mismatch.
 
 const FROM := Vector2i(40, 20)
 const SIZE := Vector2i(288, 256)
@@ -71,8 +72,10 @@ func _initialize() -> void:
 		t1 = Time.get_ticks_usec()
 		var bad := 0
 		var n := 0
+		var seen := {}
 		for d: Dictionary in res:
 			n += 1
+			seen[d.origin] = true
 			if ref.get(d.origin, PackedVector3Array()) != d.faces:
 				bad += 1
 			if not mk:
@@ -83,12 +86,16 @@ func _initialize() -> void:
 		var shapes_us := Time.get_ticks_usec() - t1 if not mk else 0
 		var tm: Dictionary = job.get_timing()
 		var nonempty := 0
+		var missing := 0
 		for k in ref:
 			nonempty += 1 if ref[k].size() > 0 else 0
+			if ref[k].size() > 0 and not seen.has(k):
+				missing += 1   # a non-empty chunk the job never returned is a failure, not just a count gap
+		bad += missing
 		R["B_job" if not mk else "C_job_make_shapes"] = {
 			start_snapshot_ms = start_us / 1000.0, job_wall_ms = tm.wall_usec / 1000.0, worker_sum_ms = tm.work_usec / 1000.0,
 			main_frames_while_running = frames, worst_main_slice_ms = worst / 1000.0, take_results_ms = take_us / 1000.0,
-			main_set_faces_ms = shapes_us / 1000.0, chunks = n, chunks_expected = nonempty, mismatches = bad,
+			main_set_faces_ms = shapes_us / 1000.0, chunks = n, chunks_expected = nonempty, missing = missing, mismatches = bad,
 			main_thread_total_ms = (start_us + take_us + shapes_us) / 1000.0}
 	_save(out)
 

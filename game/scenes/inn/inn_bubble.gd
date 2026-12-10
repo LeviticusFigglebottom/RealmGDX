@@ -8,8 +8,15 @@ extends Node3D
 ##
 ## MULTIPLAYER_READY: there is no player singleton. `players` is keyed by slot; every player action arrives as a
 ## GameCommand on the host bus (presentation sends them through the slot's CommandSource); the store, the matter
-## region and the actors are the authority; `state_hash()` covers store + actors + bus journal. Time compression
-## (rest) is a world-level request that needs every joined slot (rule 8).
+## region and the actors are the authority; `state_hash()` covers store + bus journal (`full_hash()` adds the
+## actors). Time compression (rest) is a world-level request that needs every joined slot (rule 8). Per-player
+## facts (how a player looks, their content.gore for dialogue) live in the store's per-person extras or arrive
+## through that player's own `prefs` command: nothing per-player is a process-wide static.
+##
+## Config knobs read here (store.knobs, schema defaults + overrides): magic.* (MagicSystem.apply_knobs),
+## time.day_length_min (clock rate), time.rest_compression (how fast a granted rest runs), sim.fire_response and
+## sim.fire_response_delay_s (FireResponse), dialogue.bark_rate (BarkDirector). magic.fire_spread_rate is applied
+## to the matter registry before the region is built (inn_evening._make_region).
 ##
 ## Wiring done here (owner-requested integrator items):
 ##   host.deeds.sink / matter deeds.sink -> _deed() -> store.submit_deed (witnesses re-resolved by sight line)
@@ -29,7 +36,8 @@ const OpeningT := preload("res://people/opening.gd")
 const NpcT := preload("res://scenes/inn/inn_npc.gd")
 
 const S := 1.0 / 16.0
-const GAME_MIN_REAL_S := 1.25           # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
+const SHOCK_LOCK_S := 2.0              # a shocked regular convulses this long before they react
+const PLAYER_GAP_SEATED_M := 0.85      # a player's body is kept this far (flat) from a seated regular
 const MATTER_DT := 1.0 / 30.0
 const PICK_REACH := 1.8
 const EVENING_HOUR := 18
@@ -58,6 +66,7 @@ var players: Dictionary = {}            # slot -> {person, actor, source}
 var actors_by_id: Dictionary = {}       # actor id -> RigActor
 var deed_log: Array = []                # every deed as submitted to the store (tests, captions)
 var refusals: Array = []
+var slow_ticks: Array = []              # [frame, actor, ms, mode] over 20 ms (diagnostics)
 var perf := {}                         # smoothed ms per matter tick by stage (diagnostics)
 var damage_log: Array = []             # matter harm as applied (tests)
 var headless := false
@@ -74,6 +83,13 @@ var _matter_acc := 0.0
 var _last_hour := -1
 var _picked := {}                       # "player:npc:day" -> true
 var _seat_cache := {}
+var game_min_real_s := 1.25            # time.day_length_min 30: 1 game minute = 1.25 real seconds (48x)
+var rest_compression := 120.0          # time.rest_compression: a granted rest runs this much faster
+var resting := false                    # a granted rest is running (the clock is compressed)
+var _rest_target := -1
+var stair_foot := Vector3.INF           # fire responders change floors by the stair (no navmesh yet)
+var stair_top := Vector3.INF
+var deck_y := INF                        # world y of the balcony floor
 
 
 func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, knob_overrides := {}) -> void:
@@ -84,6 +100,7 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 	store = Seed.build(0x5EED, knob_overrides)
 	host = ActorHost.new()
 	host.name = "ActorHost"
+	host.paused = true                   # stepped from _physics_process below
 	add_child(host)
 	host.deeds.sink = func(d: Dictionary) -> void: _deed(d, "combat")
 	host.bus.sim_sink = _sim_command
@@ -117,7 +134,12 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 		if npcs.has(id):
 			barks.say(id, "bark.fire.alarm", 80, 0, "fire"))
 	fire.response_delay_s = float(store.knob("sim.fire_response_delay_s", 20.0))
+	fire.mode = StringName(store.knob("sim.fire_response", "organised"))
+	game_min_real_s = float(store.knob("time.day_length_min", 30.0)) * 60.0 / 1440.0
+	rest_compression = maxf(1.0, float(store.knob("time.rest_compression", 120.0)))
 	magic = MagicSystem.new(MagicData.new().load_all(), region, mactors, mdeeds)
+	magic.apply_knobs(store.knobs)
+	magic.impact.connect(_on_spell_impact)
 	magic.locator = func(id: int) -> Dictionary:
 		var a: RigActor = actors_by_id.get(id)
 		if a == null:
@@ -157,6 +179,7 @@ func spawn_npcs(mat: Material, glow: Material) -> void:
 		npc.setup(desc, RigWorld.style(&"brute" if is_guard else &"default"), mat, glow, &"blade" if is_guard else &"")
 		npc.begin(int(id & 0x7fffffff))
 		npc.configure(id, _key_of(id), store.persons[id].traits, is_guard)
+		npc.safe_pos = door_at
 		npcs[id] = npc
 		actors_by_id[id] = npc
 		host.add_actor(npc)
@@ -187,6 +210,11 @@ func _figure_for(look: StringName) -> Dictionary:
 ## Joins a player: a Person in the store, a PlayerSlot on the host bus, a body at the inn door, the opening tie.
 ## Returns {person, actor, source, opening}.
 func join_player(slot: int, display_name: String, look_phrase: String, mat: Material, glow: Material, at := Vector3.INF, preset := "") -> Dictionary:
+	if players.is_empty():
+		# the session starts with its first player: arrival stamps (and the journal) count from here, so a
+		# replay does not depend on how many frames the load took
+		host.frame = 0
+		host.bus.journal.clear()
 	var pid: int = store.player_join(slot, display_name, {"location": store.venue, "look_phrase": look_phrase})
 	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
 	store.advance_ticks(0)
@@ -199,7 +227,12 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 	a.downed.connect(func(info: Dictionary) -> void: _on_player_downed(slot, info))
 	var src := host.source_for(s)
 	players[s] = {person = pid, actor = a, source = src, opening = op}
-	Ctx.player_looks[pid] = {"look_phrase": look_phrase, "armed": true}
+	store.extra[pid]["player_look"] = {"look_phrase": look_phrase, "armed": true}
+	a.executed.connect(func(cmd: GameCommand) -> void:
+		if cmd.op == &"prefs" and cmd.args.has("gore"):
+			# content.gore is a per-player knob (MULTIPLAYER_READY rule 10): it shapes this player's dialogue only
+			dialogue.player_knobs[pid] = {"content.gore": String(cmd.args.gore)}
+			barks.player_knobs[pid] = {"content.gore": String(cmd.args.gore)})
 	caption.emit(op.get("hook", ""), "opening")
 	return players[s]
 
@@ -222,12 +255,58 @@ func _bind_actor(a: RigActor) -> void:
 func _physics_process(delta: float) -> void:
 	if store == null:
 		return
-	# Matter (30 Hz), magic, fire minds; the host steps actors itself (ActorHost._physics_process).
+	# Actors first (controllers -> bus -> actors in id order; the host's own _physics_process is paused so the
+	# Bubble owns the order), then matter (30 Hz), magic, fire minds, then the people clock.
+	var th := Time.get_ticks_usec()
+	_host_step(delta)
+	perf.host = float(perf.get("host", 0.0)) * 0.9 + (Time.get_ticks_usec() - th) / 10000.0
 	_matter_acc += delta
 	while _matter_acc >= MATTER_DT:
 		_matter_acc -= MATTER_DT
 		matter_tick()
+	var tp := Time.get_ticks_usec()
 	_people_tick(delta)
+	perf.people = float(perf.get("people", 0.0)) * 0.9 + (Time.get_ticks_usec() - tp) / 10000.0
+
+
+## ActorHost.step, inlined so the Bubble can time each actor (same order: controllers, scripted, bus, actors).
+func _host_step(dt: float) -> void:
+	host.frame += 1
+	for pc in host.controllers:
+		if is_instance_valid(pc) and is_instance_valid(pc.actor):
+			pc.poll(dt)
+	for f in host.scripted:
+		f.call(host.frame, dt)
+	host.bus.step(host.frame)
+	for a in host.actors:
+		if is_instance_valid(a):
+			var t0 := Time.get_ticks_usec()
+			a.tick(dt)
+			var us := Time.get_ticks_usec() - t0
+			if us > 20000:
+				slow_ticks.append([host.frame, a.name, us / 1000.0, String(a.get("mode")) if "mode" in a else "", a.get("move_ms"), a.global_position.snapped(Vector3.ONE * 0.1)])
+	_keep_players_off_seated()
+
+
+## A seated regular is held on the bench and their legs and lap reach past their capsule: a player walking into
+## them would put the first-person camera inside the body. Keep every player's body a step away (host side, in
+## slot order, so it is the same on every replay).
+func _keep_players_off_seated() -> void:
+	var slots := players.keys()
+	slots.sort()
+	for s: int in slots:
+		var a: RigActor = players[s].actor
+		if a.is_down():
+			continue
+		for id: int in npcs:
+			var n = npcs[id]
+			if not n.is_present() or n.sitting == &"" or n.mode != &"seat":
+				continue
+			var d := Vector3(a.global_position.x - n.global_position.x, 0.0, a.global_position.z - n.global_position.z)
+			if absf(a.global_position.y - n.global_position.y) > 1.0 or d.length() >= PLAYER_GAP_SEATED_M:
+				continue
+			var dir := d.normalized() if d.length() > 0.01 else Vector3(sin(n.rotation.y), 0, cos(n.rotation.y))
+			a.global_position += dir * (PLAYER_GAP_SEATED_M - d.length())
 
 
 func matter_tick() -> void:
@@ -257,14 +336,52 @@ func matter_tick() -> void:
 	mdeeds.tick = region.tick
 	for id: int in npcs:
 		var n = npcs[id]
-		n.fire_intent = fire.intents.get(id, {})
+		var it: Dictionary = fire.intents.get(id, {})
+		var kind := StringName(it.get("kind", &""))
+		if kind == &"flee":
+			# FireResponse flees straight away from the fire, which in a stone cellar is usually into a wall
+			# (and a capsule ground against rough voxel rock is slow). Flee to the open floor by the door instead.
+			it = {kind = &"flee", target = door_at}
+		elif kind in [&"fetch", &"throw"]:
+			it = _route(n, it)
+		n.fire_intent = it
+
+
+## Fire responders walk in straight lines; a fire on the balcony (or a bucket at the butt seen from it) is on the
+## other floor. Until there is a navmesh, send them by the stair: foot -> top going up, top -> foot going down.
+## The returned intent's target is the waypoint, with `via = true`.
+func _route(n: RigActor, it: Dictionary) -> Dictionary:
+	if stair_foot == Vector3.INF or deck_y == INF:
+		return it
+	var tgt: Vector3 = it.target
+	var p := n.global_position
+	var want_up := tgt.y > deck_y - 0.4
+	var is_up := p.y > deck_y - 0.4
+	if want_up == is_up:
+		return it
+	var on_stair := p.y > stair_foot.y + 0.25 and p.y < deck_y - 0.4
+	var flat_to := func(q: Vector3) -> float: return Vector2(q.x - p.x, q.z - p.z).length()
+	var via: Vector3
+	if want_up:
+		via = stair_top if on_stair or flat_to.call(stair_foot) < 0.5 else stair_foot
+	else:
+		via = stair_foot if on_stair or flat_to.call(stair_top) < 0.5 else stair_top
+	return {kind = it.kind, target = via, via = true}
 
 
 func _people_tick(delta: float) -> void:
-	if run_clock:
+	if resting:
+		# a granted rest: the clock runs time.rest_compression times faster until the evening it was asked for
+		_clock_acc += delta * rest_compression
+		while _clock_acc >= game_min_real_s and store.tick < _rest_target:
+			_clock_acc -= game_min_real_s
+			advance_minutes(1)
+		if store.tick >= _rest_target:
+			_finish_rest()
+	elif run_clock:
 		_clock_acc += delta
-		while _clock_acc >= GAME_MIN_REAL_S:
-			_clock_acc -= GAME_MIN_REAL_S
+		while _clock_acc >= game_min_real_s:
+			_clock_acc -= game_min_real_s
 			advance_minutes(1)
 	# Barks for every hearer (every player in this Bubble).
 	var hearers := []
@@ -290,7 +407,7 @@ func advance_minutes(n: int) -> void:
 	var h: int = store.hour_of(store.tick)
 	if h != _last_hour:
 		_last_hour = h
-		refresh_schedule(false)
+		refresh_schedule(resting)      # while resting nobody is watching the door: place, don't walk in
 
 
 func speakers() -> Dictionary:
@@ -365,6 +482,8 @@ func _sim_command(cmd: GameCommand) -> void:
 		&"take_item":
 			_take_item(cmd)
 		&"request_compression":
+			if resting:
+				return
 			var granted: bool = store.request_compression(store.slot_of(cmd.actor_id), float(cmd.args.get("factor", 60.0)))
 			if granted:
 				rest_until_evening()
@@ -424,14 +543,28 @@ func _take_item(cmd: GameCommand) -> void:
 	caption.emit("You lift %d crowns from %s." % [coin, store.first_name(victim)] if item == "purse" else "You take %d crowns of %s's takings." % [coin, store.first_name(victim)], "deed")
 
 
-## Rest until the next evening (a granted compression request): the sim jumps, the bodies follow the schedule.
-func rest_until_evening() -> void:
+## Rest until the next evening (a granted compression request). The clock then runs time.rest_compression times
+## faster (default 120x: a whole day in about 15 s at day_length_min 30) and the schedule plays out on the way;
+## `_finish_rest` puts everyone back on their evening spots. `instant` jumps at once (tools).
+func rest_until_evening(instant := false) -> void:
 	var day: int = store.day_of(store.tick)
 	var target: int = (day + 1) * 1440 + EVENING_HOUR * 60
 	if store.hour_of(store.tick) < EVENING_HOUR - 6:
 		target = day * 1440 + EVENING_HOUR * 60
-	while store.tick < target:
-		store.advance_ticks(mini(60, target - store.tick))
+	_rest_target = target
+	resting = true
+	_clock_acc = 0.0
+	caption.emit("You rest until tomorrow evening…", "world")
+	if instant:
+		while store.tick < target:
+			advance_minutes(mini(60, target - store.tick))
+		_finish_rest()
+
+
+func _finish_rest() -> void:
+	resting = false
+	_rest_target = -1
+	_clock_acc = 0.0
 	_last_hour = store.hour_of(store.tick)
 	for id: int in npcs:
 		var n = npcs[id]
@@ -532,12 +665,47 @@ func _on_npc_hit(npc: RigActor, info: Dictionary) -> void:
 				barks.say(id, "bark.crime.assault", 88, 0, "crime")
 
 
+## A harmful spell that lands on a regular is an attack on them, as a blow is: they turn on the caster (Bold /
+## Hot / the watch) or back away, and friends and the watch nearby join in (the same rules as a melee hit,
+## _on_npc_hit). A benign one (a splash of Tide) is not an attack, so soak-then-shock can be set up; the shock is.
+func _on_spell_impact(caster: int, spell: String, _point: Vector3, hit_actor: int, substance: String) -> void:
+	if hit_actor == 0 or hit_actor == caster:
+		return
+	if store.is_player(caster) and store.persons.has(hit_actor):
+		# what landed, readably (the HUD log): a soaked body is the point of Tide-then-Storm
+		var who: String = store.first_name(hit_actor)
+		var soak := float(mactors.body(hit_actor).get("soak", 0.0))
+		var line := "Your %s hits %s." % [spell.replace("_", " "), who]
+		if substance == "water":
+			line = "Your %s soaks %s%s." % [spell.replace("_", " "), who, " to the skin" if soak > 0.6 else ""]
+		elif substance == "charge" and soak > 0.3:
+			line = "Your %s strikes %s. Soaked, the charge runs right through." % [spell.replace("_", " "), who]
+		caption.emit(line, "deed")
+	if not MagicSystem.HARMFUL.has(String(magic.data.spell(spell).get("legality_class", ""))):
+		return
+	# a charge locks the body up for as long as it runs (the spell's discharge seconds), then they react
+	_provoke(hit_actor, caster, SHOCK_LOCK_S if substance == "charge" else 0.0)
+
+
+func _provoke(victim: int, agent: int, delay := 0.0) -> void:
+	var n = npcs.get(victim)
+	var a: RigActor = actors_by_id.get(agent)
+	if n == null or a == null or not n.is_present() or n.is_down() or not store.is_player(agent):
+		return
+	if n.mode == &"fire" or (n.mode in [&"fight", &"flee"] and n.foe == a):
+		return
+	n.provoked_after(a, delay)
+	_on_npc_hit(n, {attacker = a})
+
+
 ## Matter harm (fire, heat, shock) lands on the actor's own vitals; 0 hp goes through the actor's defeat rules.
 func _matter_damage(id: int, amount: float, kind: StringName, cause: Dictionary) -> void:
 	var a: RigActor = actors_by_id.get(id)
 	if a == null or a.is_down():
 		return
 	damage_log.append({id = id, amount = amount, kind = kind, agent = int(cause.get("agent", 0)), tick = region.tick})
+	if kind == &"shock" and amount > 1.0 and npcs.has(id):
+		_provoke(id, int(cause.get("agent", 0)), SHOCK_LOCK_S)     # caught by a bolt's reach through the wet
 	a.vitals.hp -= amount
 	if amount > 2.0:
 		a.anim.hit_react(Vector3(0, 0, -1), clampf(amount / 15.0, 0.2, 1.0))
@@ -584,6 +752,8 @@ func _guard_duty(_dt: float) -> void:
 		if StringName(g.get("goal", "")) != &"arrest":
 			continue
 		var target := int(g.get("target", 0))
+		if not store.is_player(target):
+			continue                     # an arrest of a regular stays in the sim (no scene to play yet)
 		var k := "%d:%d:%d" % [id, target, int(g.get("cause", 0))]
 		if arrest_opened.has(k):
 			continue

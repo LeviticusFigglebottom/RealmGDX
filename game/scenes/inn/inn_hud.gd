@@ -17,6 +17,11 @@ var _spell: Label
 var _clock: Label
 var _log: RichTextLabel
 var _help: RichTextLabel
+var _pin: RichTextLabel         # the opening hook + dusk line: pinned for PIN_S, above the scrolling log
+var _pin_t := -1.0
+const PIN_S := 45.0
+const LOG_LINES := 7
+var bars_top := 0.0             # screen y of the top of the bars (the dialogue panel stays above it)
 var _lines: Array = []          # [{t, text, kind}]
 var _time := 0.0
 var _fs := 18
@@ -32,6 +37,7 @@ func _ready() -> void:
 	_fs = int(clampf(vs.y / 48.0, 13.0, 34.0))
 	# Bars, bottom left.
 	var y := vs.y - 24.0 - 3.0 * (_fs + 10)
+	bars_top = y - 8.0
 	for b: Array in [["hp", Color(0.78, 0.16, 0.12), "Health"], ["st", Color(0.82, 0.7, 0.2), "Stamina"], ["will", Color(0.3, 0.5, 0.95), "Will"]]:
 		var back := ColorRect.new()
 		back.color = Color(0, 0, 0, 0.55)
@@ -76,6 +82,17 @@ func _ready() -> void:
 	_log.scroll_active = false
 	_log.fit_content = true
 	_log.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pin = RichTextLabel.new()
+	_pin.bbcode_enabled = true
+	_pin.scroll_active = false
+	_pin.fit_content = true
+	_pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pin.position = Vector2(20, 14)
+	_pin.size = Vector2(vs.x * 0.46, 0)
+	_pin.add_theme_font_size_override("normal_font_size", int(_fs * 0.85))
+	_pin.add_theme_constant_override("outline_size", 4)
+	_pin.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	root.add_child(_pin)
 	_log.position = Vector2(20, 14)
 	_log.size = Vector2(vs.x * 0.46, vs.y * 0.3)
 	_log.add_theme_font_size_override("normal_font_size", int(_fs * 0.8))
@@ -114,12 +131,35 @@ func toggle_help() -> void:
 	_help.visible = not _help.visible
 
 
+## The arrival lines (opening hook, dusk): pinned at the top for PIN_S so the room's first tells and barks
+## cannot scroll them away before they are read.
+func pin_opening(lines: Array) -> void:
+	var out := []
+	for l in lines:
+		if String(l).strip_edges() != "":
+			out.append("[color=#a8d0ff]%s[/color]" % String(l).replace("[", "("))
+	_pin.text = "
+".join(out)
+	_pin_t = _time
+	_place_log.call_deferred()
+
+
+func _place_log() -> void:
+	_log.position.y = 14.0 + (_pin.get_content_height() + 10.0 if _pin.visible and _pin.text != "" else 0.0)
+
+
+## The dialogue panel opened or closed: the controls help would sit on top of it.
+func dialogue_open(on: bool) -> void:
+	if on:
+		_help.visible = false
+
+
 func add_caption(text: String, kind: String) -> void:
 	if text.strip_edges() == "":
 		return
 	_lines.append({t = _time, text = text, kind = kind})
-	if _lines.size() > 7:
-		_lines = _lines.slice(_lines.size() - 7)
+	if _lines.size() > LOG_LINES:
+		_lines = _lines.slice(_lines.size() - LOG_LINES)
 	_render_log()
 
 
@@ -140,6 +180,12 @@ func update_from(a: RigActor, delta: float) -> void:
 	_time += delta
 	if int(_time * 4.0) != int((_time - delta) * 4.0):
 		_render_log()
+		if _pin_t >= 0.0 and _pin.visible:
+			var age := _time - _pin_t
+			_pin.modulate.a = clampf(1.0 - (age - (PIN_S - 3.0)) / 3.0, 0.0, 1.0)
+			if age >= PIN_S:
+				_pin.visible = false
+				_place_log()
 	var b = scene.bubble
 	var w: Dictionary = b.magic.will_of(a.actor_id)
 	_set_bar("hp", a.vitals.hp / maxf(1.0, a.vitals.max_hp))

@@ -331,6 +331,10 @@ func _verify(res: Dictionary, g: Vector2i) -> void:
 			if rf != d.faces:
 				verify_bad += 1
 			mesh_hash.update(d.faces.to_byte_array())
+		elif opt.collision == 1:
+			# collision was requested but this result has no faces: only correct if the legacy builder gives none
+			if vol.build_collision(a, a + Vector2i(chunk, chunk), cs, Vector3.ZERO).size() > 0:
+				verify_bad += 1
 		_hash_mesh(d.mesh)
 	for d: Dictionary in res.fluid:
 		var c: int = d.chunk

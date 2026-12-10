@@ -17,12 +17,19 @@ hist() { grep '^\[' "$1" | grep -E '\] #[0-9]+ +(CROWN|WAR|PEACE|CAPTURE|ANNEX|F
 finalh() { grep "^year=$Y " "$1" | awk '{print $3}'; }
 run() { $CLI --preset $P --seed $1 --years $Y --threads 1 --min-importance 0.3 --hash $2 > $3 2>/dev/null; }
 changed=0; hashed=0
+# Cached baselines are reused only for the same preset and years, and only if they are newer than the CLI and
+# than every file under data/ (presets, config, tables).
+KEY="$P $Y"
+if [ "$(cat $OUT/base.key 2>/dev/null)" != "$KEY" ] || [ -n "$(find ../data -type f -newer $OUT/base.key 2>/dev/null | head -1)" ]; then
+  rm -f $OUT/b*.txt
+fi
 for s in $(seq 1 20); do
   [ -s $OUT/b$s.txt ] && [ "$(finalh $OUT/b$s.txt)" != "" ] && [ $OUT/b$s.txt -nt $CLI ] || run $s "" $OUT/b$s.txt &
   run $s "--nudge $N" $OUT/n$s.txt &
   if (( s % 4 == 0 )); then wait; fi
 done
 wait
+echo "$KEY" > $OUT/base.key
 for s in $(seq 1 20); do
   d=$(diff <(hist $OUT/b$s.txt) <(hist $OUT/n$s.txt) | grep -cE '^[<>]')
   first=$(diff <(hist $OUT/b$s.txt) <(hist $OUT/n$s.txt) | grep -m1 -E '^[<>]' | cut -c1-100)

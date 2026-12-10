@@ -162,6 +162,20 @@ func _finish() -> void:
 			r.color = Color.html(hexc)
 
 
+## magic.fire_spread_rate (CONFIG_SCHEMA, owner decision 8) for a sim built from this registry: how readily built
+## fuel (wood, thatch, cloth: any solid with fuel) catches from a burning neighbour. The ignition point above room
+## temperature is divided by `rate` (2.0 catches at half the rise, 0.5 needs twice it); 1.0 changes nothing.
+## Call before define_into.
+func scale_fire_spread(rate: float, room_c := 20.0) -> void:
+	rate = clampf(rate, 0.25, 2.0)
+	if is_equal_approx(rate, 1.0):
+		return
+	for n: String in order:
+		var r: Dictionary = rows[n]
+		if float(r.get("fuel", 0.0)) > 0.0 and String(r.get("phase", "solid")) == "solid" and r.has("ignite"):
+			r.ignite = room_c + (float(r.ignite) - room_c) / rate
+
+
 func has(name: String) -> bool:
 	return rows.has(name)
 

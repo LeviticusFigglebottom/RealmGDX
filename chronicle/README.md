@@ -105,9 +105,11 @@ Nightly, not in the suite: `tests/practrand.sh` (S13). PractRand is not vendored
 `~/practrand_build/RNG_test`, which is the default path (override it with `PRACTRAND=`). To build it, unzip
 PractRand into `~/practrand_build` and compile `tools/RNG_test.cpp` together with `src/*.cpp`, `src/RNGs/*.cpp` and
 `src/RNGs/other/*.cpp` (`g++ -O3 -pthread -Iinclude`).
-Results on 2026-12-10 (`TLMAX=64GB`, outputs in `tests/out/practrand/`):
-- keys, entities, streams and seeds pass to 64 GB with no failures (seeds has one "unusual" line);
-- cursor passes to 32 GB.
+Results on 2026-12-10, run 18:10–18:20 (`TLMAX=64GB bash tests/practrand.sh`; per-mode outputs and the
+timestamped `run.log` in `tests/out/practrand/`; an independent verifier re-run gave the same verdicts):
+- keys, entities, streams and seeds pass to 64 GB with no failures and no suspicious lines; seeds has one
+  "unusual" line (`[Low4/64]FPF-14+6/16:cross`, p = 1−4.6e-4), which PractRand does not count as an anomaly;
+- cursor passes to 32 GB with no anomalies.
 Cursor fails past 32 GB because a single cursor has a u32 draw counter and repeats after 2^32 draws. That is a
 limit of the test harness, not of the generator, so the script caps cursor mode at 32 GB.
 Other helpers: `tests/seeds_m1.sh`, `tests/presets_m1.sh`.

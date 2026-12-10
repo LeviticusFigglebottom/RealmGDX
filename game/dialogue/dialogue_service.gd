@@ -26,6 +26,7 @@ var grammar: Object
 var memories: Dictionary = {}       # player_id -> DialogueMemory
 var sessions: Dictionary = {}       # "player:npc" -> session dict
 var overrides: Dictionary = {}      # Bubble facts for contexts: weather, building_role, knobs
+var player_knobs: Dictionary = {}   # player id -> {knob: value}: per-player knobs (content.gore) from their prefs
 ## Bubble hook: Callable(agent_id, target_id) -> Array[int] of witnesses who can see/hear the act. Default: everyone
 ## awake at the venue (the inn is one room).
 var witness_fn: Callable
@@ -93,10 +94,22 @@ func _seed(npc: int, topic: String, ev: int = 0, k: int = 0) -> int:
 	return R.mix64(npc ^ R.hash_str(topic) ^ (day * 0x9E37) ^ (ev << 1) ^ (k * 0x51ED27))
 
 
+## The Bubble overrides plus this player's own per-player knobs (MULTIPLAYER_READY rule 10).
+func overrides_for(player_id: int) -> Dictionary:
+	var pk: Dictionary = player_knobs.get(player_id, {})
+	if pk.is_empty():
+		return overrides
+	var o := overrides.duplicate()
+	var k: Dictionary = (o.get("knobs", {}) as Dictionary).duplicate()
+	k.merge(pk, true)
+	o["knobs"] = k
+	return o
+
+
 func _ctx(player_id: int, npc: int, sess: Dictionary) -> Dictionary:
 	var mem := memory(player_id)
 	mem.set_day(store.day_of(store.tick))
-	var c: Dictionary = Ctx.build(store, npc, player_id, mem, overrides)
+	var c: Dictionary = Ctx.build(store, npc, player_id, mem, overrides_for(player_id))
 	c.conversation = {"turn": int(sess.get("turn", 0)), "topic": String(sess.get("topic", "")),
 		"last_attitude": String(sess.get("last_attitude", "none")), "strikes": int(sess.get("strikes", 0))}
 	c.listener.address = _address(c, npc)

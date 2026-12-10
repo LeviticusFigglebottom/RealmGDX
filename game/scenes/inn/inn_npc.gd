@@ -27,6 +27,12 @@ var standing_post := false            # stands at its spot instead of sitting
 var talk_to: RigActor = null          # conversation partner (faces them)
 var walk_to := Vector3.ZERO
 var walk_then := &"seat"
+var move_ms := 0.0                    # last _move cost (diagnostics)
+const WEDGE_MS := 12.0
+const WEDGE_FRAMES := 8
+var safe_pos := Vector3.INF           # open floor to step out to when wedged (the bubble sets the inn door)
+var wedge_resets := 0
+var _wedged := 0
 var fire_intent := {}                 # FireResponse.intents[person] (set by the bubble each tick)
 var bold := 0                         # trait poles, -100..100
 var hot := 0
@@ -36,6 +42,8 @@ var _down_t := 0.0
 var _stuck_t := 0.0
 var _last_pos := Vector3.ZERO
 var _hidden := false
+var _provoke_in := -1.0               # seconds until a delayed reaction (a shock convulses first)
+var _provoke_by: RigActor = null
 
 
 func configure(p_person: int, p_key: StringName, trait_row: Array, is_guard: bool) -> void:
@@ -60,6 +68,23 @@ func _on_hit(info: Dictionary) -> void:
 	var a: RigActor = info.get("attacker")
 	if a == null or a == self:
 		return
+	provoked(a)
+
+
+## As provoked(), after `delay` seconds (a lightning strike locks the body up while the charge runs through it).
+func provoked_after(a: RigActor, delay: float) -> void:
+	if delay <= 0.0:
+		provoked(a)
+		return
+	_provoke_by = a
+	_provoke_in = delay
+
+
+## Someone attacked this person (a blow, or a spell that landed on them): the Bold / Hot and the watch turn on
+## them, the rest back away.
+func provoked(a: RigActor) -> void:
+	_provoke_in = -1.0
+	_provoke_by = null
 	foe = a
 	sitting = &""
 	anim.action = &""
@@ -163,7 +188,18 @@ func _move(dt: float) -> void:
 		_yaw_rate = 0.0
 		_prev_yaw = rotation.y
 		return
+	var t0 := Time.get_ticks_usec()
 	super._move(dt)
+	move_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	# A capsule wedged into rough voxel geometry (a bench, a door stub, rock) makes every move_and_slide resolve
+	# hundreds of tiny triangles. When that persists, step out to known open floor.
+	_wedged = _wedged + 1 if move_ms > WEDGE_MS else 0
+	if _wedged >= WEDGE_FRAMES and safe_pos != Vector3.INF:
+		_wedged = 0
+		wedge_resets += 1
+		global_position = safe_pos
+		velocity = Vector3.ZERO
+		reset_physics_interpolation()
 
 
 func _brain(dt: float) -> void:
@@ -179,6 +215,10 @@ func _brain(dt: float) -> void:
 			_walk_home()
 		return
 	_down_t = 0.0
+	if _provoke_in >= 0.0:
+		_provoke_in -= dt
+		if _provoke_in < 0.0 and _provoke_by != null and is_instance_valid(_provoke_by):
+			provoked(_provoke_by)
 	match mode:
 		&"seat", &"stand":
 			_state(&"move", {"dir": Vector3.ZERO})
@@ -216,7 +256,7 @@ func _brain(dt: float) -> void:
 				var away := global_position - foe.global_position
 				away.y = 0.0
 				if away.length() < 6.0:
-					_walk_step(global_position + away.normalized() * 3.0, dt, 1.0, true)
+					_walk_step(global_position + away.normalized() * 3.0, dt, 1.0, true, false)
 				else:
 					_state(&"move", {"dir": Vector3.ZERO})
 				if fight_t < 8.0 and away.length() < 1.6 and not yielded and bold < -30:
@@ -230,12 +270,22 @@ func _brain(dt: float) -> void:
 				_walk_home()
 			else:
 				var tgt: Vector3 = fire_intent.get("target", global_position)
-				if k == &"throw" and Vector2(tgt.x - global_position.x, tgt.z - global_position.z).length() <= 2.0:
+				var via := bool(fire_intent.get("via", false))     # a stair waypoint, not the fire or the butt
+				var flat := Vector2(tgt.x - global_position.x, tgt.z - global_position.z).length()
+				var there := false
+				if not via:
+					if k == &"throw":
+						there = flat <= 2.0 and absf(tgt.y - global_position.y) <= 2.0
+					elif k == &"fetch":
+						there = flat <= 0.45
+				if there:
 					_state(&"move", {"dir": Vector3.ZERO})
 					var to := tgt - global_position
 					_state(&"look", {"yaw": snappedf(atan2(to.x, to.z), 0.001), "pitch": 0.0})
 				else:
-					_walk_step(tgt, dt, 1.0 if k != &"flee" else 1.0, k == &"flee")
+					# never teleport onto a fire (or into what is burning); a stuck walk to the butt's stand point
+					# or to a stair waypoint (open floor) may step there, like any other stuck walk
+					_walk_step(tgt, dt, 1.0, true, via or k == &"fetch")
 
 
 func _walk_home() -> void:
@@ -248,8 +298,9 @@ func _walk_home() -> void:
 	_stuck_t = 0.0
 
 
-## One step toward `to`; true when there. Teleports when stuck (benches, tables: there is no navmesh yet).
-func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false) -> bool:
+## One step toward `to`; true when there. Teleports when stuck and `may_teleport` (benches, tables: there is no
+## navmesh yet); a flight from a foe or a walk onto a fire never does.
+func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false, may_teleport := true) -> bool:
 	var d := Vector3(to.x - global_position.x, 0, to.z - global_position.z)
 	if d.length() < ARRIVE_M:
 		_state(&"move", {"dir": Vector3.ZERO})
@@ -260,7 +311,7 @@ func _walk_step(to: Vector3, dt: float, pace: float, sprinting := false) -> bool
 		_stuck_t += dt
 	else:
 		_stuck_t = maxf(0.0, _stuck_t - dt)
-	if _stuck_t > STUCK_S and not sprinting:
+	if _stuck_t > STUCK_S and may_teleport:
 		_stuck_t = 0.0
 		global_position = to
 		velocity = Vector3.ZERO

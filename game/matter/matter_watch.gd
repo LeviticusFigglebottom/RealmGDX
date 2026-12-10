@@ -121,6 +121,13 @@ func _check_opening(o: Dictionary) -> void:
 	if clear >= OPEN_CLEAR * 0.75 and not o.open:
 		# most of the leaf is gone: fittings it held (straps, nails, a latch) fall before we judge the gap
 		o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported(o.from - Vector3i(0, 0, 1), o.to + Vector3i(0, 0, 1))
+	elif o.open:
+		# after the gap opens the frame keeps burning: bits of leaf and frame left floating fall about once a second
+		# (a margin around the opening, so a frame still tied into the wall stays put)
+		o.settle_k = int(o.get("settle_k", 0)) + 1
+		if int(o.settle_k) % 6 == 0:
+			var m := Vector3i(3, 3, 1)
+			o.fallen = int(o.get("fallen", 0)) + region.settle_unsupported(o.from - m, o.to + m)
 	var now_open := clear >= OPEN_CLEAR and has_window(o)
 	if now_open and not o.open:
 		o.open = true

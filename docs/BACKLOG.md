@@ -45,3 +45,13 @@ All five are `planned:<id>` in `data/biomes/_pois.json`. They are PC work for th
 
 ## MatterSim materials named by data but not defined (datalint R104, PR #8)
 `verdigris` (x3), `tarnish`, `milk`, `tallow` and `char` are corrosion, burn or base products that crafting, magic and monster data already reference. Add them to the MatterSim material table (C++ `matter_sim` and `game/matter/matter_registry.gd`) with burn and corrosion links: copper/bronze to verdigris, silver to tarnish, fat to tallow, wood to char. Then datalint goes to 0 warnings. This is PC work for the M2 native/matter owner.
+
+## M2 follow-ups (from the M2 recheck, 2026-12-10)
+- `magic.fire_spread_rate` is read from `PeopleData.knob_defaults()` in `inn_evening.gd` `_make_region()`, which runs before the bubble/store exists, so a world override would not reach it. Fix: build the store first, or pass resolved knobs into `_make_region`. Add a test that sets non-default `magic.fire_spread_rate`, `sim.fire_response` (none/basic), `magic.will_regen` and `time.day_length_min`, and checks that each one takes effect. Today only defaults are tested.
+- Tobble's seat (from the world plan) puts his back in the centre of the spawn view (capture 01). Move the seat or the spawn facing so the room reads first. This is a world-plan change, so do it after the scale/walkability work lands.
+- Capture 06: the dialogue camera sits very close to Marta (head fills the screen). Pull it back to a two-shot distance.
+- Captures 10/12: small dark cubes on the walls near the burnt door are either char marks or floating debris. Confirm, and make sure door debris falls.
+- Capture 13: the "full" gibbet variant barely differs from "low", because the cage hangs over the stair and the leavings and fallen cage door are hidden under it. Move the gibbet or its leavings into view.
+- Pause menu: the "Lift Marta's purse" prompt shows faintly behind the sensitivity slider. Hide world prompts while paused.
+- Chronicle S11 perf: 400 settlements × 100 years now takes 13.7–15.6 s (from 23 s; target 4 s). That is still 3.4–3.9× over the target and stays the top sim perf item.
+- PractRand script: report "unusual" lines in run.log as well, and add doubling checkpoints (`-tlmin` < `-tlmax`).

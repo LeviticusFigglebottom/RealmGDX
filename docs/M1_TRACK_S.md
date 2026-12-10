@@ -110,11 +110,18 @@ Usage and layout: `chronicle/README.md`.
     levy/treasury and opinions, a different town is captured in y73.
 
 **Perf. The M1 target is MISSED.** M0_REPORT task S11 set "400 settlements × 100 years < 4 s". Measured
-(`tests/perf_m1.sh`, wall time, sim only, after the verifier follow-up):
+(`tests/perf_m1.sh`, wall time, sim only). The first row pair is before the bit-identical optimisation pass of
+the v0.3 catch-up (hashed-person index; live-person, army and caravan lists; cached route distances;
+squared-distance checks; cached per-issuer entity hash); the last is after it, on a busy desktop:
 | world | threads 1 | threads 6 |
 |---|---|---|
-| Old Empire 40 settlements, 100 y | 1.60 s | 1.59 s |
-| 400 settlements (`world.size_km=12.65`), 100 y | 33.1 s (**8.3× over S11**) | 22.7 s (**5.7× over S11**) |
+| Old Empire 40 settlements, 100 y (before) | 1.60 s | 1.59 s |
+| 400 settlements (`world.size_km=12.65`), 100 y, before (verifier follow-up) | 33.1 s | 22.7 s |
+| 400 settlements, 100 y, before (pre-session source rebuilt by the verifier, same PC as below) | 33.2 s | 26.8 s |
+| 400 settlements, 100 y, **after** (gate runs and the verifier's A/B, 2026-12-10) | 15.4–17.8 s (**3.9–4.5× over S11**) | 13.0–16.9 s (**3.3–4.2× over S11**) |
+
+Before and after do the same work: steps, passes and commands (52,571,142) are identical, both builds are `-O2`,
+and the full event logs and summaries are identical on all 6 presets × seeds 1–3 plus the 400 world (seeds 1–2).
 
 At year 100 the 400 world has 286,139 people, 2,348 notables (2,212 promoted), 19 realms, 1,353 famines and 1,511
 caravans lost; 52.6 M commands (S11's "measure command volume": M0 had ~83 M with 3 goods). Parallel speedup is
@@ -130,8 +137,10 @@ demography 4%, fire_hour 4% (`brigade_of` scans all persons per burning town per
 
 The fixes are M2 work and are not attempted here: per-settlement person indexes instead of `each_person` scans
 (notables, brigades, demography), batch per-good noise into one draw, shard the apply step by home province,
-and weekly economy with daily interpolation if needed. A regression guard in `perf_m1.sh` fails the suite if
-the 6-thread 400 run exceeds 60 s.
+and weekly economy with daily interpolation if needed (the hashed-person index and live lists are done; the
+per-settlement indexes, noise batching and apply sharding are still open). A regression guard in `perf_m1.sh`
+fails the suite if the 6-thread 400 run exceeds 30 s (tightened from 60 s after the optimisation pass, so a 2×
+slowdown now fails).
 
 **Old Empire, 3 seeds** (captures at y0, y50, y100):
 - seed 1: 3 realms at y100 (the Duchy of Zanostead, 26 settlements, now outweighs the old Empire);
@@ -192,9 +201,13 @@ y49. Duplicate realm names now get an ordinal in the theme ("… the Second"), d
 
 ## 6. Known gaps and balance notes
 - **Not done from the M1 Track S list:** S11 perf target (above); S1 library move (deviation 1).
-  S13 PractRand: the harness exists (`tools/rng_stream.cpp`, five draw patterns; `tests/practrand.sh`,
-  nightly, 1 GB smoke / `TLMAX=32GB`), and PractRand 0.95 was built outside the repo from a GitHub mirror, but
-  running it from this session was blocked by the PC's permission policy, so **there is no PractRand result yet**.
+  S13 PractRand is **done** (v0.3 catch-up): harness `tools/rng_stream.cpp` (five draw patterns) and
+  `tests/practrand.sh` (nightly, not in the suite; 1 GB smoke, `TLMAX=64GB` nightly). PractRand **0.94** is built
+  in WSL at `~/practrand_build/RNG_test` (setup in `chronicle/README.md`). Result 2026-12-10, `TLMAX=64GB`
+  (outputs and timestamped `run.log` in `chronicle/tests/out/practrand/`): keys, entities, streams and seeds pass
+  64 GB with 0 failures (seeds: one "unusual" line, p = 1−4.6e-4); cursor passes 32 GB clean. Cursor is capped at
+  32 GB because `RngCursor` has a u32 draw counter and repeats after 2^32 draws, a harness limit (the sim draws
+  at most a few hundred values per cursor).
 - There is no Region or Bubble tier, and no event compaction.
 - Frontier Colonies (S10, done in the follow-up): free notables charter colonies (`EK_COLONY_FOUNDED`, stream
   POL_Colony scaled by `politics.colony_founding`), realms take in free holds by fealty (`EK_COLONY_JOINED`),
@@ -209,8 +222,8 @@ y49. Duplicate realm names now get an ordinal in the theme ("… the Second"), d
 ## 7. Verifier follow-up (2026-12-10)
 | # | finding | fix |
 |---|---|---|
-| 1 | S11 perf target missed, not disclosed | Disclosed in §2 with fresh numbers (5.7–8.3× over), per-pass command volume, the M2 fix list and a 60 s regression guard. Not fixed. |
-| 2 | S8, S10, S13, S14 not mentioned | S14 done: `tools/gen_knob_ids.py` → `src/knob_ids.h` (192 knobs, `--check` in the suite; every `Knobs` lookup in `src/` uses `KnobId`), `src/rules.cpp` evaluator for all 24 rules incl. the 9 `$derived` values (climate coverage given a provisional definition), Python twin agreeing on 315 configs, applied at every create in the CLI and the DLL (`--rules`, `--config`, `get_rule_report()`). S10 done (colonies, §6). S8 done (2,000-settlement profile, §2). S13 harness done, PractRand run blocked (§6). |
+| 1 | S11 perf target missed, not disclosed | Disclosed in §2 with fresh numbers (5.7–8.3× over), per-pass command volume, the M2 fix list and a 60 s regression guard (now 30 s, §2). Not fixed; v0.3 catch-up cut it to 3.3–4.5× over (§2). |
+| 2 | S8, S10, S13, S14 not mentioned | S14 done: `tools/gen_knob_ids.py` → `src/knob_ids.h` (192 knobs, `--check` in the suite; every `Knobs` lookup in `src/` uses `KnobId`), `src/rules.cpp` evaluator for all 24 rules incl. the 9 `$derived` values (climate coverage given a provisional definition), Python twin agreeing on 315 configs, applied at every create in the CLI and the DLL (`--rules`, `--config`, `get_rule_report()`). S10 done (colonies, §6). S8 done (2,000-settlement profile, §2). S13 harness done; PractRand run later done, all pass (§6). |
 | 3 | pending-nudge test was not pending | Nudge now arrives at y2, save at y1; also checks it differs from no nudge. |
 | 4 | no great fires at default | Alarm delay, overwhelmed buckets, drought, sacks hold the chains off: 4 great fires and 82 ≥ 25% in 2,084 (§1). `fire_stats.sh` reports it in the suite. |
 | 5 | `--verify-replay` replayed no journal | Keyframe saved without the nudge, snapshot y37 with a nudge arriving at y32: 1 entry replayed, MATCH, plus a control. |
@@ -222,3 +235,11 @@ y49. Duplicate realm names now get an ordinal in the theme ("… the Second"), d
 
 Goldens re-blessed once (logged in `tests/goldens/CHANGELOG.md`): `Settlement.fire_delay` is a new saved and
 hashed field, so every hash moved, including year 0. Saves written before this change are not compatible (untested; the format has no migration).
+
+## 8. Verifier follow-up 2 (2026-12-10, v0.3 catch-up)
+| # | finding | fix |
+|---|---|---|
+| F1 | PractRand evidence in `tests/out/practrand/` stale (0-byte keys, 4 GB runs, README written mid-run) | Re-ran `TLMAX=64GB` end to end (18:10–18:20); all five files are 64 GB/32 GB runs plus a timestamped `run.log`; README corrected (the "unusual" line is in seeds in this run). |
+| F2 | this doc stale (§2 perf, §6 PractRand blocked, 0.95) | §2 has before/after perf, §6 the PractRand result with 0.94. |
+| F3 | perf guard 60 s too loose | `perf_m1.sh` guard 30 s (6 threads, 400 world). |
+| F4 | divergence baselines reused across preset/years/data changes | `divergence.sh` keys the cache on preset + years (`tests/out/div/base.key`) and drops it when anything under `data/` is newer. |

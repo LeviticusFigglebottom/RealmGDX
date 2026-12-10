@@ -18,7 +18,7 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	if speaker != 0:
 		_by_speaker[speaker] = l
 	l._dur = duration
-	l.text = txt.trim_prefix("*").trim_suffix("*") if txt.begins_with("*") and txt.ends_with("*") else txt
+	l.text = plain(txt)
 	l.position = at + Vector3(0, 0.45, 0)
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.fixed_size = true
@@ -39,6 +39,17 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	l.modulate.a = 0.0
 	parent.add_child(l)
 	return l
+
+
+## A bark as plain text: a whole-line emote (*hums*) loses its asterisks; an emote inside a line
+## ("Gods' teeth, *hums a little tune*") becomes a bracketed aside ("Gods' teeth, (hums a little tune)").
+static func plain(txt: String) -> String:
+	var t := txt.strip_edges()
+	if t.begins_with("*") and t.ends_with("*") and t.count("*") == 2:
+		return t.substr(1, t.length() - 2)
+	var re := RegEx.new()
+	re.compile("[*]([^*]+)[*]")
+	return re.sub(t, "($1)", true).replace("*", "")
 
 
 func _process(dt: float) -> void:

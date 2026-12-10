@@ -15,6 +15,7 @@ signal choice_selected(npc: int, choice: String)
 const MAX_LINES := 4
 
 var player_id := 0
+var bottom_px := 0.0                 # keep the panel's bottom above this many pixels (the HUD's bars)
 var npc := 0
 var _root: PanelContainer
 var _name: Label
@@ -84,7 +85,7 @@ func _fit() -> void:
 	_root.custom_minimum_size = Vector2(w, 0)
 	_text.custom_minimum_size = Vector2(w - 48.0, 0)
 	_root.reset_size()
-	_root.position = Vector2((vs.x - w) * 0.5, vs.y - _root.size.y - vs.y * 0.04)
+	_root.position = Vector2((vs.x - w) * 0.5, vs.y - _root.size.y - maxf(vs.y * 0.04, bottom_px))
 
 
 func show_response(resp: Dictionary) -> void:
@@ -96,10 +97,13 @@ func show_response(resp: Dictionary) -> void:
 	_name.text = String(resp.speaker)
 	for l in resp.lines:
 		var t := String(l.text)
-		if t.begins_with("*") and t.ends_with("*"):
+		if t.begins_with("*") and t.ends_with("*") and t.count("*") == 2:
 			_history.append("[i][color=#b8a890]%s[/color][/i]" % t.trim_prefix("*").trim_suffix("*"))
 		else:
-			_history.append(t)
+			# an emote inside a line reads as an aside in italics, never as raw asterisks
+			var re := RegEx.new()
+			re.compile("[*]([^*]+)[*]")
+			_history.append(re.sub(t.replace("[", "("), "[i][color=#b8a890]$1[/color][/i]", true).replace("*", ""))
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
 	_text.text = "\n".join(_history)
 	_menu = resp.get("menu", [])
