@@ -63,7 +63,7 @@ def rule_kinds(repo, reg):
                 if isinstance(k, str) and KIND_RE.match(k) and k not in events:
                     out.append(Finding("R106", "error", rel, k, f"event kind '{k}' is not an EventKind or alias",
                                        f"{path}[{i}]"))
-        elif key in ("situation_kind", "situations"):
+        elif key == "situation_kind":   # `situation`/`situations` fields are R112's
             for t in _idents(val):
                 if t not in reg.situation_kinds and t not in SENTINELS:
                     out.append(Finding("R106", "error", rel, t, f"'{t}' is not a SituationKind", path))

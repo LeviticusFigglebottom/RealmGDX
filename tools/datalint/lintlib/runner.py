@@ -6,7 +6,8 @@ import os
 import time
 from collections import Counter
 
-from . import registries, rules_attacks, rules_dupes, rules_kinds, rules_links, rules_refs, rules_rng, rules_shape
+from . import (registries, rules_attacks, rules_dupes, rules_kinds, rules_links, rules_refs, rules_rng, rules_shape,
+               rules_situations)
 from .base import SEV_RANK, Finding, load_repo
 from .contract import parse_contract
 
@@ -26,6 +27,7 @@ RULES = [
     ("R109", "POI situations vs situation kinds' POI lists, both ways", rules_links.rule_poi_situation_link),
     ("R110", "PolicyEnacted/PolicyRepealed subkinds vs declared policy tags", rules_kinds.rule_policy_tags),
     ("R111", "natural-attack references resolve on the species' archetype", rules_attacks.rule_attack_refs),
+    ("R112", "situation/situations fields hold bare SituationKind ids", rules_situations.rule_situation_ids),
     ("U201", "duplicate ids", rules_dupes.rule_duplicate_ids),
     ("U202", "near-duplicate biomes and cultures; shared palette ramps", rules_dupes.rule_near_duplicates),
     ("K301", "RNG stream names vs SIM_CONTRACT and schema", rules_rng.rule_streams),
