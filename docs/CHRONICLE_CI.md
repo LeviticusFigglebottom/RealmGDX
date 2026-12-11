@@ -67,4 +67,4 @@ bash tools/ci/chronicle_ci.sh
 
 It rebuilds `chronicle/build/linux` from scratch (`make -B`) and writes to `chronicle/tests/out`, both
 gitignored. The script it actually ran is kept as `chronicle/tests/out/ci_gates.sh`. A full run takes about
-2 minutes on 4 cores.
+2 minutes on 4 cores; the first GitHub run (2 vCPUs) took about 11 minutes.
