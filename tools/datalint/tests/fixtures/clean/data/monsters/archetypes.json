@@ -1,0 +1,31 @@
+{
+ "archetypes": {
+  "beast": {
+   "attacks": [
+    {
+     "id": "bite"
+    },
+    {
+     "id": "rock_throw"
+    }
+   ]
+  },
+  "grazer": {
+   "attacks": [
+    {
+     "id": "kick"
+    }
+   ]
+  },
+  "giant": {
+   "attacks": [
+    {
+     "id": "stomp"
+    },
+    {
+     "id": "boulder"
+    }
+   ]
+  }
+ }
+}
