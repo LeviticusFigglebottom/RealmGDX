@@ -321,7 +321,7 @@
      "village",
      "metropolis"
     ],
-    "situation": "plague"
+    "situation": "threat (plague: an INJ_Plague outbreak here; frame quests/dark_templates.json plague_house)"
    },
    "count": {
     "per": "plague_event",
