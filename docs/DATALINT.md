@@ -53,6 +53,7 @@ Exit codes: 0 no errors, 1 errors, 2 bad usage (missing data root, contract or s
 | R107 | error / warn | Theme-pack coverage. Every core species, loot item, lair, weapon/ammo/shield/improvised token and structure type has a noun in `data/themes/fantasy/**` (error). A theme noun with no core token is an orphan (warning). |
 | R108 | error / warn | Content tokens used anywhere outside theme files must be defined. `wpn.*`, `ammo.*`, `shd.*` and `kit.*` tokens (wildcards allowed), species keys, lair keys, and item keys inside `monsters/` (warning) are all checked. |
 | R109 | error | The POI ↔ Situation link, both ways (QUESTS.md §3). A POI that lists situation `s` in its `situations` (`biomes/_pois.json`) must be in kind `s`'s `pois` list (`quests/situation_kinds.json`), and every POI in a kind's `pois` must list that kind back. An unknown situation id on the POI side, or an unknown POI id on the kind side, is an error too. A kind with no `pois` key counts as an empty list. |
+| R110 | error / warn | Policy tags. Every `PolicyEnacted` or `PolicyRepealed` event anywhere in `data/` carries its policy tag as `subkind` (SIM_CONTRACT §6.12), and that tag must be declared in `cultures/_shared.json` → `policy_tags` (error). A policy event with no `subkind` is a warning. Culture `law/policy_bias` tags are checked by `config_lint` L17. |
 | U201 | error | An `id` twice in one list, and an id defined in two files of one registry. The registries checked are structure types, quest templates, combat items, and MatterSim materials across magic and monsters. |
 | U202 | warn | Near-duplicates at 90% or more (Jaccard). The checks cover biome palettes (hex sets) and biome settlement blocks, plus culture architecture and settlement blocks, compared as flattened leaves. |
 | U203 | warn | The same hex ramp declared as a palette group by two biomes should move to `biomes/_shared_palette.json` (BIOMES.md §4). |
@@ -75,6 +76,36 @@ python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema
 
 Only regenerate to remove fixed entries or after the lead accepts a finding; never add keys by hand. When the
 baseline is empty it can be deleted and CI then fails on any error.
+
+## Doc counts (tools/doccounts)
+
+`tools/doccounts/doccounts.py` checks numbers that the design docs state about the data. A count is tagged with
+an HTML comment pair that Markdown does not render, for example in STRUCTURES.md:
+
+```
+**<!-- count: structures.types -->132<!-- /count --> building types**
+```
+
+The value is digits or a number word ("nine"). The tool finds every tagged count in `docs/**/*.md` (code spans and
+fenced blocks are skipped), computes the key from `data/`, and exits 1 when a value is stale, a key is unknown or a
+marker is not closed on its line. CI runs it after datalint. When you change the data, update the tagged number in
+the same commit.
+
+```
+python3 tools/doccounts/doccounts.py            # 0 stale = exit 0
+python3 tools/doccounts/doccounts.py --list     # every key and its current value
+python3 -m pytest -q tools/doccounts/tests
+```
+
+| Key | Counts |
+|---|---|
+| `structures.types` | building types across every `structures/types/*.json` |
+| `structures.types.<group>` | building types in `structures/types/<group>.json` |
+| `biomes` | biomes in `biomes/_index.json` |
+| `biomes.pois`, `biomes.pois.dark` | POIs in `biomes/_pois.json`, and those with `dark: true` |
+| `quests.templates.story`, `quests.templates.dark` | templates in `quests/story_templates.json` and `quests/dark_templates.json` |
+
+New keys go in `COUNTS` in `doccounts.py`, with a test.
 
 ## Overlap with tools/config_lint.py
 

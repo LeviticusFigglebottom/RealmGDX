@@ -479,7 +479,8 @@
     "ancestor_rites": "crypt upkeep tax; desecration punished harshly",
     "open_roads": "no tolls, roads maintained by levy; faster travel",
     "magic_ban": "any casting is a crime (magic.legality regime 'banned'); witch-finder posters, tome burnings, hedge witches only in the wilds",
-    "alms": "bread or coin given to the poor at the temple door on holy days; beggars gather, fewer thefts in lean months"
+    "alms": "bread or coin given to the poor at the temple door on holy days; beggars gather, fewer thefts in lean months",
+    "lawful_anatomy": "the hanged go to the surgeon's table, not the grave; dissection days posted, kin grieve over empty plots, medicine stocks rise"
   },
   "holiday_activities": {
     "feast": "tables in the square, food demand up, mood up",

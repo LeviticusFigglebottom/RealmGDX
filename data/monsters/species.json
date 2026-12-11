@@ -22,7 +22,8 @@
     "lures_to": "lure_victim hazard tags",
     "curses / bargains / steals / summons / commands / raises": "social and spawn verbs (see behaviours)",
     "wakes_if / wakes_if_neglected / rises_on / rises_with / thaws": "dormancy rules tied to sim state (see sim_responses)",
-    "omen": "appears as a forecast of a scheduled sim event; never wrong"
+    "omen": "appears as a forecast of a scheduled sim event; never wrong",
+    "throws": "a natural ranged attack: 'attack' names an id in the archetype's attacks[] (archetypes.json), which holds reach, windup, damage and what it destroys; never a loot item. cause_attribution: true makes what it smashes the monster's Deed"
   },
   "species": {
     "wolf": {
@@ -2024,7 +2025,7 @@
       "hooks": [
         {
           "kind": "throws",
-          "item": "boulder",
+          "attack": "boulder",
           "cause_attribution": true,
           "doc": "a thrown boulder that smashes a house is the giant's Deed: towns remember"
         }

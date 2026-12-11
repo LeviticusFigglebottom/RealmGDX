@@ -24,6 +24,8 @@ EventKind (u16)
 0 None
 1 Theft
 2 Death
+3 PolicyEnacted
+4 PolicyRepealed
 ```
 
 **Aliases** `Killed` is written as Death with a cause.

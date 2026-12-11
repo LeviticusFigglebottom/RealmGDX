@@ -23,7 +23,7 @@ A biome is **data, not code** (GAME_PLAN §4.1, P6). It does not draw voxels. It
 - `M8` (14).
 - `catalogue` (17).
 
-The registry has **37 biomes**:
+The registry has **<!-- count: biomes -->37<!-- /count --> biomes**:
 - 32 surface biomes;
 - 4 overlays: oasis, blighted_land and skyshard_reach are stamped at worldgen, and warscar is born from battles;
 - 1 underground layer, underdeep.
@@ -113,7 +113,7 @@ These rules come from `reference/game/world/voxel_palette.gd` and `flora.gd`, an
 
 ## 6. POI catalogue and dark places
 
-`_pois.json` declares 88 POIs once:
+`_pois.json` declares <!-- count: biomes.pois -->88<!-- /count --> POIs once:
 - `builder`: an existing op (`cottage_builder:*`, `masonry:*`, `flora:*`, `dungeon:*`, `voxel_liquid:*`, `matter:*`) or `planned:<op>`;
 - `placement` rule and `min_spacing_km`;
 - `situations` they seed (GAME_PLAN §4.8 kinds);
@@ -121,7 +121,7 @@ These rules come from `reference/game/world/voxel_palette.gd` and `flora.gd`, an
 
 Biomes weight them, and `world.poi_density` scales all draws.
 
-**Dark POIs are first-class** (owner decision 3). There are 23, and every biome rolls at least one (lint warning otherwise), even the Blossom Vale (its `too_perfect` quirk guarantees one per patch). Their weights are multiplied by `content.dark_places`. Each has three **gore variants** selected by `content.gore`, so the same place exists for every player and only its dressing changes. The levels follow STYLE_RULES §7.2 (binding): `low` = the reference's own level (dried stains, bone and rag, hooded or shrouded figures, no flesh); `full` = remains keep their `NpcLook` clothing, fresh blood and gibs, still no face detail on the hanged. (M0 review: the gibbet, gallows, hanging-tree, wreckers and pirate-gibbet variants were corrected to this rule.)
+**Dark POIs are first-class** (owner decision 3). There are <!-- count: biomes.pois.dark -->23<!-- /count -->, and every biome rolls at least one (lint warning otherwise), even the Blossom Vale (its `too_perfect` quirk guarantees one per patch). Their weights are multiplied by `content.dark_places`. Each has three **gore variants** selected by `content.gore`, so the same place exists for every player and only its dressing changes. The levels follow STYLE_RULES §7.2 (binding): `low` = the reference's own level (dried stains, bone and rag, hooded or shrouded figures, no flesh); `full` = remains keep their `NpcLook` clothing, fresh blood and gibs, still no face detail on the hanged. (M0 review: the gibbet, gallows, hanging-tree, wreckers and pirate-gibbet variants were corrected to this rule.)
 
 | POI | Dark | Builder | Placement | Gore variants (off / low / full) |
 |---|---|---|---|---|

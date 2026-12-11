@@ -27,6 +27,10 @@ jobs:
           --schema data/config/schema.json
           --baseline tools/datalint/baseline.json
           --json datalint-report.json
+      - name: Doc-count checker tests
+        run: python3 -m pytest -q tools/doccounts/tests
+      - name: Tagged doc counts match the data (fails on stale counts)
+        run: python3 tools/doccounts/doccounts.py
       - name: Upload full report
         if: always()
         uses: actions/upload-artifact@v4

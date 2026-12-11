@@ -1,11 +1,11 @@
 """R106 deed, event and Situation kinds against docs/SIM_CONTRACT.md; R107 theme-pack token coverage;
-R108 content tokens (weapons, species, items, lairs) used anywhere."""
+R108 content tokens (weapons, species, items, lairs) used anywhere; R110 policy event subkinds vs policy tags."""
 from __future__ import annotations
 
 import re
 
 from .base import Finding, dig, walk
-from .rules_refs import IDENT, SENTINELS, _idents, _scan
+from .rules_refs import IDENT, SENTINELS, SKIP_FILES, _idents, _scan
 
 KIND_RE = re.compile(r"^[A-Z][A-Za-z]+$")
 LEAD_KIND = re.compile(r"^([A-Z][A-Za-z]+)\b")
@@ -154,4 +154,35 @@ def rule_content_tokens(repo, reg):
             for t in _idents(val, dict_keys=True):
                 if t not in reg.loot_items and t not in SENTINELS:
                     out.append(Finding("R108", "warn", rel, f"item:{t}", f"unknown loot item token '{t}'", path))
+    return out
+
+
+# ------------------------------------------------------------------ R110 policy event subkinds vs policy tags
+POLICY_EVENTS = ("PolicyEnacted", "PolicyRepealed")
+POLICY_REGISTRY = "cultures/_shared.json"
+
+
+def rule_policy_tags(repo, reg):
+    """A PolicyEnacted/PolicyRepealed event carries its policy tag as `subkind` (SIM_CONTRACT §6.12), and every
+    such tag must be declared in cultures/_shared.json -> policy_tags."""
+    out = []
+    tags = dig(repo.get(POLICY_REGISTRY) or {}, "policy_tags", None)
+    known = set(tags) if isinstance(tags, dict) else set()
+    where = f"{POLICY_REGISTRY} → policy_tags" + ("" if isinstance(tags, dict) else " (missing)")
+    for rel, obj in sorted(repo.files.items()):
+        if rel in SKIP_FILES:
+            continue
+        for path, _key, val in walk(obj):
+            if not isinstance(val, dict) or val.get("kind") not in POLICY_EVENTS:
+                continue
+            kind = val["kind"]
+            sub = val.get("subkind")
+            if sub is None:
+                out.append(Finding("R110", "warn", rel, kind,
+                                   f"{kind} event has no subkind; it should name the policy tag", path))
+                continue
+            for t in [sub] if isinstance(sub, str) else sub if isinstance(sub, list) else [repr(sub)]:
+                if not isinstance(t, str) or t not in known:
+                    out.append(Finding("R110", "error", rel, f"policy:{t}",
+                                       f"{kind} subkind '{t}' is not a policy tag in {where}", path))
     return out
