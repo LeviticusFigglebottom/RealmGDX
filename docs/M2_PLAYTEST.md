@@ -97,7 +97,65 @@ In a conversation, use 1–9 to pick a line and Esc to leave.
   - They walk in straight lines, and they step out to the inn door when they get wedged on benches.
   - Firefighters take the stair by two fixed waypoints, at its foot and its top.
 - When you walk into a seated regular, you are kept a step away from them, so the camera never ends up inside their body.
-- Tobble's seat is the first thing you see from the door. The view is busy but not blocked.
+- Nobody stands on another body's head. A body that lands on someone (a seated regular, the other player) slides off and drops to the floor.
+- In a conversation the camera frames both of you. It tries over your shoulder first, then the other shoulder, then a reverse shot over the speaker's shoulder, then a side or high view. It keeps 0.9 m from both heads, keeps both in frame, and never looks at the speaker through the back of your head. At the bar and in the corners the old camera was pulled in to 0.3–0.7 m from your own head (capture 06).
+- The inn stair's newel posts have caps at head height (24 voxels over the floor), which is reference content. A body walking straight at the stair near either side used to stop under a cap. Two guide boards of collision now stand in front of the posts at 45°, like a flared bottom step, and slide you in toward the middle. Burn a post and its guide goes with it.
+- The Gilded Room's secret wardrobe door at the back of the guest wing cannot be walked through, even when it is open. A voxel bar inside the wardrobe stops the body at head height (y 125, z 659). This is reference content in `world/inn_rooms.gd` and is not fixed. It is not on the playtest route.
+- Guest door 1 has a timber post 4 voxels into its 22-wide opening, so 18 voxels are clear. That is still wide enough for the body (9).
+- Tobble's seat is set by the world builder, so it was not moved. You now arrive turned 20° (0.35 rad), so he sits 13° off the centre of the view and the room reads first.
 - A fire left alone spreads through the inn's timber. The MatterSim step rises to 15–25 ms per tick at about 500 awake bricks, and the frame rate drops.
 - There is no audio for combat hits beyond placeholder thuds.
 - Remote players are not wired to a network. The two-slot proof is in the gate run (G5).
+
+## Never falling through (fall-through protection)
+
+Every player slot is protected, not only the window's player:
+
+- **Collision cover.** The inn region gets collision as well as a picture. The chunks round the spawn, the door and every regular are built before the first frame (33 of 56, about 40 ms), and the rest are built nearest first in the background.
+- **Hold.** A body whose chunk has no collision yet is held still. It does not tick.
+- **Fence.** A body is never let more than 6 voxels into a chunk without collision.
+- **Live rebuild.** Burned or broken voxels rebuild their collision from the MatterSim itself every physics frame, not from the camera's remesh queue. A burnt doorway leaves no hole and no phantom wall.
+- **Debris falls.** Round a fire, and for 30 s after it, whatever the fire left hanging (the last deck strips, charred studs) drops as debris.
+  - A pass runs every 4 sim ticks (0.13 s) and settles one burnt spot's box (±16 voxels), taking the spots in turn.
+  - A spot's passes alternate between islands that nothing holds up and single cells left hanging (air under them, glued to a wall by one face). A dropped cell's neighbours are checked again at once.
+  - A spot's first pass notes what already hung there before its fire (a hat on a peg), and that is left alone.
+  - An island bigger than 1024 cells counts as held, so its flood stops early. A pass drops at most 256 stubs; the rest go on that spot's next pass.
+  - In the full sweep with nothing else running, a pass takes 8.9 ms (median) and 26.5 ms (99th percentile), with a worst of 38.9 ms over 576 passes. It used to be 4 boxes every 0.5 s, at 75–128 ms a pass. With a second Godot process on the same CPU, single passes still reached 66–90 ms. The old doc said "every 1.5 s", but the code was 15 ticks at 30 Hz, which is 0.5 s.
+- **Safety net.** If a body is below the kill plane (y −4 m), outside the world, inside solid voxels, or has had no floor under it for 6 frames, it goes back to its last good spot. Each catch is printed and logged to `user://fall_log.txt`. In play you see a caption. The net should never fire: the sweep counts every respawn as a failure of the other protections.
+  - If a body is caught again within 1.5 s of being put back, the spot it was put on is marked bad and not used again. The next catch uses another remembered spot, or the body's spawn. In the village a body was put back on the same bad spot about 20 times.
+  - The village (RigVillage) net now also catches a body inside solid voxels, such as a trunk or a rock face. Before, it only checked for a body 1 m under the terrain top. It also respawns a body only where there is a floor and room for it.
+- **Stairs.** The inn stair's treads rise 6 voxels against a 4-voxel step-up, so a hidden ramp lies along the tread noses while the treads stand. Burn the stair, and its ramp goes with it. Newel guides (above) take a body walking in near either side onto the treads.
+
+To check this yourself, run the fall sweep:
+
+- In the editor build: `godot --headless --fixed-fps 60 --path game --script res://scenes/inn/tests/test_fall.gd -- minutes=1 seed=4242`
+- In the exported build: `REALM_M2.exe --headless --fixed-fps 60 -- --test-sweep minutes=3 seed=777`
+
+Both print `INN FALL SWEEP: PASS|FAIL` with the falls, uncovered surfaces, unreached floors, blocked door crossings, floating debris, hanging stubs, slow settle passes, held and fenced frames, and respawns. The exit code is 0 on a pass. `phases=door,random` runs only those phases (development). Its result goes to `test_fall_result_phases_door_random.txt`, so the full run's file is not overwritten.
+
+What the sweep does and does not cover (M2 verifier, 2026-12-10):
+
+- **Floors.** The reachable area is flooded from the spawn and from the stair's top. The stair rises about 14 voxels per 16 of going, more than a flood step allows, so the old flood never left the ground floor (highest stand y 68, deck y 108). Its "drops onto the balcony and stair" never landed there. The sweep now fails if the flood has no standing spot on the floor, the stair, the balcony or the guest rooms. It also fails if no drop lands on each of them. Up to 24 drops are made per floor.
+- **The burnt doorway.** A walker that has not moved for 1/3 s hops, as a player would over the rubble heap. A phantom wall still blocks it. One crossing in the verifier's default run stood on a heap 9 voxels up inside the strongroom, and the sweep's walker never jumped. A blocked crossing now also logs the floor heights ahead of the body.
+- **Hanging stubs.** Single cells left hanging round the burnt door count as failures if they are new since before the fire, were still there 10 s earlier, and are not beside a live flame. The search box is ±30 x, −2..+40 y and ±16 z round the doorway.
+- **Settle time.** The sweep logs the median, 99th percentile and worst settle pass, and how many passes went over 40 ms. It fails if the 99th percentile is over 30 ms. It does not fail on the single worst pass, because a pass's wall time jumps whenever another process takes the CPU.
+- **Phase 0** sprints from the spawn before the background collision is done. In the default run the collision is complete at frame 3, so the hold and the fence are exercised only by the controls (`nofence slowbuild`).
+- `test_fall_result_nocover.txt` (the `nocover` control) was re-run on 2026-12-11. It fails as it should: 468 surfaces have no collision, a body is held for 36638 frames, and the stair cannot be climbed (0 of 6).
+
+## Gates for the M2 recheck (2026-12-10)
+
+Each gate fails before its fix (or with its control) and passes after it:
+
+| gate | file | before / control | after |
+|---|---|---|---|
+| M1 stair at every offset (real controller, walk −11..+11, sprint and backwards at the edges) | `scenes/inn/tests/test_m2_fixes.gd` | `noguides`: 27/37 (+8..+11 stopped under the newel cap) | 37/37 |
+| M2 dialogue two-shot (up to 128 spots round the regulars; spots behind a wall from the speaker are left out) | same | 8 of 64 under 0.9 m (verifier) | 120/120 to 128/128 |
+| M3 nobody stands on a head | same | `noheadslide`: both fail (1.43 m up, 4 of 4 on Brannoc) | pass |
+| M4 guest doors walked through across their clear span | same | the nominal-width edge ran into a post | 12/12 |
+| M5 `project.godot` keeps CRLF | same | whole-file LF diff | CRLF |
+| V1 walk across the densest forest cells | `actors/player/tests/test_village_fixes.gd` | `v1`: 13 of 20 did not get through | 20/20 (v2 world) |
+| V2 a body shoved into a trunk is out within 12 frames | same | the verifier saw 900 frames | 5 frames (caught) |
+| V3 a bad respawn spot is not reused | same | about 20 repeats (verifier) | the second catch goes to the spawn |
+| sweep: floors reached, drops per floor, stubs, settle time, hop over rubble | `scenes/inn/tests/fall_sweep.gd` | flood y ≤ 68; stubs 10–13; settle 92–128 ms | see `test_fall_result.txt` |
+
+Captures under `captures/` are gitignored (`captures/*` except `captures/showcase/`), so the M2 captures are not committed.
