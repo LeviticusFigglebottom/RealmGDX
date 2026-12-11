@@ -2212,8 +2212,8 @@
           "substance": "rot",
           "form": "touch",
           "amount": 0.6,
-          "via": "sting",
-          "doc": "poison"
+          "via": "tail_sting",
+          "doc": "poison, delivered by the archetype's tail_sting attack"
         }
       ],
       "loot": [

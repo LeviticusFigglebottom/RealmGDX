@@ -55,3 +55,13 @@ All five are `planned:<id>` in `data/biomes/_pois.json`. They are PC work for th
 - Pause menu: the "Lift Marta's purse" prompt shows faintly behind the sensitivity slider. Hide world prompts while paused.
 - Chronicle S11 perf: 400 settlements × 100 years now takes 13.7–15.6 s (from 23 s; target 4 s). That is still 3.4–3.9× over the target and stays the top sim perf item.
 - PractRand script: report "unusual" lines in run.log as well, and add doubling checkpoints (`-tlmin` < `-tlmax`).
+
+## Game grammar fixes (`game/dialogue/text_grammar.gd`, found by PR #11's parity work)
+The preview now mirrors the game exactly (139/139 parity rows, run through Godot on the PC). These are the game's own rough edges. Fix them in the game, then update the preview and its parity table to match. Each fix needs a parity row.
+1. `end_exclaim` after a trailing ellipsis gives "..!" (timid_trail then hot_exclaim, or a hot speaker on a line ending "..."): skip it when the line ends with "...".
+2. A prefix or suffix meeting a piece that starts with "..." gives ". ...". Fold ". ..." into "... " in `_tidy`.
+3. `_lower_first` lowers names ("Ivy said so" becomes "ivy said so"). Don't lower a token that is a known name or `{…name}` binding.
+4. `slur` double-hits ("Pass" becomes "Pashh"). Replace "ss" first, then "s ".
+5. `_sentence_case` skips leading dots ("...tell" stays lower case). Decide whether that's intended and pin it either way.
+6. `quirk_interject` doesn't sentence-case the tic ("Go home. hm").
+Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): role/place multipliers, the `chatty` knob, the time-of-day opener check, `min_weight` vs the variety exponent, and `true`/`false`/`and`/`or` in `when`.

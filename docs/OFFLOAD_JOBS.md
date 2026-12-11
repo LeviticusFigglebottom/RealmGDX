@@ -547,6 +547,24 @@ python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema
 
 ---
 
+## Job 17: `greeting-floor`, keep neutral greetings at least 70% unique on every seed
+**Goal.** With the preview now shaped exactly like the game (PR #11), neutral-speaker greetings average 71.7% unique, but one seed drops to 68.5%. The target from job 5 is at least 70% **on every seed**, not just on average. Raise the variety of the neutral greeting pool. Use new composites, openers and closers, or weight changes that stop a few lines dominating. Write in the established voice (whimsical with dark undertones); no filler.
+**Do the same check for refusal and threat**, which must also be at least 70% on every seed, and fix any seed that dips below.
+**May touch only:** `data/themes/fantasy/dialogue/greeting.json`, `refusal.json`, `threat.json`.
+**Verify:**
+- For seeds 1–20: `python3 tools/textgen_preview/preview.py --data data --seed N --names 200 --lines 200 --only dialogue --out /tmp/tg_N.md`. Attach a table of neutral greet/refuse/threat uniqueness per seed; the minimum must be at least 70%.
+- The default seed-1 report stays at 0 errors, 0 warnings and 0 floor misses.
+- `pytest tools/textgen_preview/tests` passes.
+- `config_lint` reports 0 errors.
+**Note:** the PC must also run the game's dialogue tests on the PR; say so in the PR description.
+**Build/test:**
+```
+for n in $(seq 1 20); do python3 tools/textgen_preview/preview.py --data data --seed $n --names 200 --lines 200 --only dialogue --out /tmp/tg_$n.md; done
+python3 -m pytest -q tools/textgen_preview/tests
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -556,13 +574,14 @@ python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema
 | biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
 | text-variety | **merged** | PR #7 | preview 0/0; floor misses 28 → 0; greet/refuse/threat 76–86% unique; full names ≥ 95.9%; imperial max_len 12 → 14 accepted; game dialogue tests pass |
 | datalint-fixes | **merged** | PR #8 | errors 29 → 0, baseline empty; warnings 78 → 8 (7 R104 materials → BACKLOG, boulder → job 10); 16 game tests unchanged |
-| textgen-game-parity | open | – | port the game grammar ops to the preview; fixes "Now......"; parity table |
+| textgen-game-parity | **merged** | PR #11 | "Now......" 330 → 0; 191 tests; parity table 139/139 against the real GDScript on the PC (corrupted-row control fails); 6 game-side findings → BACKLOG |
 | data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
 | chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
 | contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
 | chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
 | chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
-| attack-refs-lint | open | – | lint that natural-attack ids resolve on the species' archetype |
+| attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
 | situation-id-lint | open | – | every situation field in data/ holds a bare SituationKind id |
+| greeting-floor | open | – | neutral greet/refuse/threat at least 70% unique on every seed 1-20 |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
