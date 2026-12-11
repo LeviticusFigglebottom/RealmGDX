@@ -47,7 +47,8 @@ evaluates the validation rules: `error` rules refuse the config, `adjust` rules 
 `settlement.density`), `warn` rules are printed. `--rules` prints the hits and every `$derived` value, then exits.
 `--players` plays a script of player inputs (format: `tests/players/two_players.txt`). `--delta-check Y` encodes
 the delta from the year-Y snapshot to the end state, applies it to a fresh load of that snapshot, and requires
-the result to be byte-identical.
+the result to be byte-identical. Each table in a delta carries its chunk version, and the gate also checks that
+a delta whose chunk version this build does not read is refused (§19.1 item 17).
 
 ## Watch mode
     Godot_v4.8-beta5_win64_console.exe --path spikes/chronicle_view
@@ -104,7 +105,14 @@ mismatch; `spikes/chronicle_view/hash_check.gd` + `tests/compare_dll.sh`). The e
 Nightly, not in the suite: `tests/practrand.sh` (S13). PractRand is not vendored. The WSL build used is 0.94 at
 `~/practrand_build/RNG_test`, which is the default path (override it with `PRACTRAND=`). To build it, unzip
 PractRand into `~/practrand_build` and compile `tools/RNG_test.cpp` together with `src/*.cpp`, `src/RNGs/*.cpp` and
-`src/RNGs/other/*.cpp` (`g++ -O3 -pthread -Iinclude`).
+`src/RNGs/other/*.cpp` (`g++ -O3 -pthread -Iinclude`). With a recent GCC (13 here), 0.94's RNG_test segfaults right
+after its first checkpoint, because `show_checkpoint()` in `tools/RNG_test.cpp` falls off the end without a
+`return`; add `return biggest_decimal_suspicion;` as its last line before building. The script reports such a
+crash as INCOMPLETE, not as a pass.
+The script runs each mode to `TLMAX` (default 1 GB) with doubling checkpoints from `TLMIN` (default 128 MB, or
+`TLMAX/8` when that is smaller), so a flag can be followed as the length grows. `run.log` is timestamped and counts
+the flagged result lines of each mode by level (FAIL, very suspicious, suspicious, mildly suspicious, unusual),
+then lists every one. Only FAIL, or a mode with no checkpoint, fails the script.
 Results on 2026-12-10, run 18:10–18:20 (`TLMAX=64GB bash tests/practrand.sh`; per-mode outputs and the
 timestamped `run.log` in `tests/out/practrand/`; an independent verifier re-run gave the same verdicts):
 - keys, entities, streams and seeds pass to 64 GB with no failures and no suspicious lines; seeds has one
@@ -133,7 +141,9 @@ Outputs go to `tests/out/`.
 - **v0.3 items not done yet:**
   - the genesis `resource_nudge` and `hardship` terms (§6.2). Chronicle has no per-settlement resource-token
     layer yet (a province has 5 abstract resource scalars), and the G-44 hardship table is not in `data/`;
-  - lair passes: the P5 monthly and P6 weekly hooks exist but get no rows until the monster tables land;
+  - lair passes: the P5 monthly pass (a lair runs on day `mix64(id) % 30`) and the P6 weekly stir (hour of the
+    144-hour week) exist but get no rows until the monster tables land, and the yearly growth pass for
+    `monsters.growth_cadence = yearly` is not written yet;
   - player ops sell, craft, eat, dig and build_piece are reserved, and their applier ignores them;
   - SetKnob and Demote journal kinds are logged as rejected.
 - **Balance is first-pass.** Famines are frequent (~1 per settlement per 40 y), and fare workers overshoot their land.

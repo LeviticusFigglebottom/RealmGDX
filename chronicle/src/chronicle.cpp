@@ -186,9 +186,15 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         cv = w.live_caravans;
         run_pass(cv, intent_caravan, SYS_CARAVAN);
         run_pass(ids, intent_fire_day, SYS_FIRE_DAY);
-        // Lairs (§19.1, MONSTERS): monthly growth/raid pass in P5. No lair rows exist until the monster
-        // tables land (WG_Lairs), so the list is empty and the pass costs nothing (no pass index is used).
-        if (day_of_month(t) == 0) run_pass(w.lairs, intent_lair_month, SYS_LAIR_MONTH);
+        // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
+        // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
+        // the list is empty and the pass costs nothing (no pass index is used).
+        if (!w.lairs.empty()) {
+            std::vector<EntityId>& lm = ids2_;
+            lm.clear();
+            for (EntityId l : w.lairs) if ((i64)(mix64(l) % 30) == day_of_month(t)) lm.push_back(l);
+            run_pass(lm, intent_lair_month, SYS_LAIR_MONTH);
+        }
     }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
     if (!w.notable_slots.empty()) {
@@ -196,11 +202,13 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         slot = w.notable_slots[(size_t)(dow(t) * 24 + hour_of_day(t))];
         run_pass(slot, intent_notable, SYS_NOTABLE);
     }
-    // Lair weekly stir in P6: lairs whose week slot is this hour (empty until lairs exist).
+    // Lair weekly stir in P6: lairs whose hour of the 6-day week (144 slots, as notables) is this hour
+    // (empty until lairs exist).
     if (!w.lairs.empty()) {
         std::vector<EntityId>& st = ids2_;
         st.clear();
-        for (EntityId l : w.lairs) if ((i64)(mix64(l) % 168) == dow(t) * 24 + hour_of_day(t)) st.push_back(l);
+        const u64 week_slots = (u64)(TICKS_PER_WEEK / TICKS_PER_HOUR);
+        for (EntityId l : w.lairs) if ((i64)(mix64(l) % week_slots) == dow(t) * 24 + hour_of_day(t)) st.push_back(l);
         run_pass(st, intent_lair_stir, SYS_LAIR_STIR);
     }
     // P7 World.Monthly (unsliced) and P8 World.YearlySliced (settlement month = mix64(id) % 12).

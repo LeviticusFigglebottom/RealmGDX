@@ -363,7 +363,7 @@ int main(int argc, char** argv) {
                         (long long)w.diagnostics[d + 2], (long long)w.diagnostics[d + 3]);
     }
     if (delta_year >= 0) {
-        // Delta round trip (§19.1 item 16): base snapshot -> delta -> apply to a fresh load of the base
+        // Delta round trip (§19.1 item 17, §20.5): base snapshot -> delta -> apply to a fresh load of the base
         // must reproduce this world byte for byte.
         if (delta_base.empty()) { std::fprintf(stderr, "delta-check: no snapshot at year %lld\n", (long long)delta_year); return 1; }
         Chronicle base(nullptr, par_min), back(nullptr, par_min);
@@ -376,10 +376,22 @@ int main(int argc, char** argv) {
         std::vector<u8> d0 = ch.encode_delta(ch);                            // no change: header + empty tables
         Chronicle self(nullptr, par_min);
         bool ok0 = self.load_bytes(full, schema, err) && self.apply_delta(d0, err);
-        std::printf("delta-check: year %lld -> %lld: delta %llu bytes (full save %zu), rows patched %u reshaped %u added %u; apply %s; empty delta %zu bytes %s\n",
+        // Versioned encoders (§20.5): the same empty delta with its first table (KNOB) stamped one chunk
+        // version newer must be refused. Layout: magic u32, two ticks, two hashes, then fourcc u32, version u16.
+        std::vector<u8> dv = d0;
+        constexpr size_t kVerAt = 4 + 8 + 8 + 8 + 8 + 4;
+        bool stale_refused = false;
+        if (dv.size() > kVerAt + 1) {
+            ++dv[kVerAt];
+            Chronicle vchk(nullptr, par_min);
+            std::string verr;
+            stale_refused = vchk.load_bytes(full, schema, verr) && !vchk.apply_delta(dv, verr) && verr.find("chunk version") != std::string::npos;
+        }
+        std::printf("delta-check: year %lld -> %lld: delta %llu bytes (full save %zu), rows patched %u reshaped %u added %u; apply %s; "
+                    "other chunk version %s; empty delta %zu bytes %s\n",
                     (long long)delta_year, (long long)year_of(w.tick), (unsigned long long)st.bytes, full.size(), st.patched, st.reshaped, st.added,
-                    same ? "BYTE-IDENTICAL" : ("FAILED " + err).c_str(), d0.size(), ok0 ? "ok" : "FAILED");
-        if (!same || !ok0) return 3;
+                    same ? "BYTE-IDENTICAL" : ("FAILED " + err).c_str(), stale_refused ? "refused" : "ACCEPTED (FAILED)", d0.size(), ok0 && stale_refused ? "ok" : "FAILED");
+        if (!same || !ok0 || !stale_refused) return 3;
     }
     auto t2 = std::chrono::steady_clock::now();
 

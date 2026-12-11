@@ -57,7 +57,7 @@ public:
     bool save(const std::string& path) const;
     bool load_bytes(const std::vector<u8>& b, const std::string& schema_path, std::string& err);
     bool load(const std::string& path, const std::string& schema_path, std::string& err);
-    // Delta encoders (§19.1 item 16): rows keyed by EntityId with per-row field masks, every chunk.
+    // Delta encoders (§19.1 item 17, §20.5; versioned per chunk): rows keyed by EntityId with per-row field masks, every chunk.
     struct DeltaStats { u64 bytes = 0; u32 patched = 0, reshaped = 0, added = 0; };
     std::vector<u8> encode_delta(const Chronicle& base, DeltaStats* st = nullptr) const;   // base -> this
     bool apply_delta(const std::vector<u8>& d, std::string& err);                         // this must be base
