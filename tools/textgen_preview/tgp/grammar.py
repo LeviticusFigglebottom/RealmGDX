@@ -9,8 +9,15 @@ What it implements:
 - `when` predicates (`lhs op rhs`, `flag`, `!flag`, `has:set:value`) evaluated against
   the trait profile for trait / mood / opinion, and against a per-line *scenario
   sampler* for everything else (see Scenario);
-- the empty-symbol fallback from voice.json; and the voice transforms whose ops are
-  pure text (prefix, suffix, interject, end_ellipsis, end_exclaim, stutter, address).
+- the empty-symbol fallback from voice.json; and every voice transform op.
+
+The text-shaping half is a port of the game's realiser, `game/dialogue/text_grammar.gd`
+(the reference): the modifiers (`_apply_mods`, `_article`, `_plural`), the transform ops
+(`_transforms`: prefix, suffix, interject, stutter_first_word, end_ellipsis, end_exclaim,
+slur, address, quirk_interject), the join helpers (`_join_prefix`, `_end_punct`,
+`_lower_first`, `_sentence_case`) and the final `_tidy`, in the order `realise()` applies
+them. `tests/test_game_parity.py` pins each one with input -> output pairs read off the
+GDScript. Keep the two in step: change the GDScript, change this file and that table.
 
 `{path}` variables are NOT filled: they render as `{path}` so the variety numbers
 measure the grammar, not invented context values.
@@ -86,6 +93,7 @@ class Theme:
         self.source: dict[str, str] = {}
         self.duplicates: list[tuple[str, str, str]] = []
         self.by_file: dict[str, list[str]] = {}
+        self.lexicon: dict = {}  # lexicon.json: articles and plural rules for the `a` / `s` modifiers
 
     def add_file(self, area: str, doc: dict):
         names = []
@@ -196,7 +204,7 @@ class Theme:
                 vals = enum_sym(base, stack) if base else ["[[" + sym + "]]"]
                 out = {}
                 for v in vals:
-                    for s in enum_text(rest, stack, {**bindings, key: apply_mods(v, mods)}):
+                    for s in enum_text(rest, stack, {**bindings, key: apply_mods(v, mods, self.lexicon)}):
                         out[s] = None
                         if len(out) >= cap:
                             return list(out)
@@ -216,9 +224,9 @@ class Theme:
                 if base is None:
                     pieces.append(["[[" + mm.group(1) + "]]"])
                 elif base in bindings:
-                    pieces.append([apply_mods(bindings[base], mods)])
+                    pieces.append([apply_mods(bindings[base], mods, self.lexicon)])
                 else:
-                    pieces.append([apply_mods(v, mods) for v in enum_sym(base, stack)])
+                    pieces.append([apply_mods(v, mods, self.lexicon) for v in enum_sym(base, stack)])
                 pos = mm.end()
             pieces.append([text[pos:]])
             acc = [""]
@@ -273,31 +281,151 @@ def core_symbol_ids(core_docs: dict[str, dict]) -> dict[str, list[str]]:
 # --------------------------------------------------------------------------- text helpers
 
 
+_RE_SP_PUNCT = re.compile(r"[ ]+([,!?:;])")
+_RE_SP_DOT = re.compile(r"[ ]+[.](?![.])")
+_SENTENCE_SKIP = (" ", "*", '"', "(", ".")
+_TERMINAL = (".", "!", "?", "*", "...", '"')
+_PREFIX_TERMINAL = (".", "!", "?", "...", "-", ":", "*")
+_DEFAULT_LEXICON: dict = {}
+
+
+def _upper1(c: str) -> str:
+    """One character upper-cased, kept one character (Godot's to_upper of one char)."""
+    u = c.upper()
+    return u if len(u) == 1 else c
+
+
+def _lower1(c: str) -> str:
+    lo = c.lower()
+    return lo if len(lo) == 1 else c
+
+
 def tidy(s: str) -> str:
-    s = re.sub(r"[ \t]+", " ", s).strip()
-    s = re.sub(r" +([,.!?;:])", r"\1", s)
+    """text_grammar.gd `_tidy`: spaces, space-before-punctuation, doubled commas, ellipsis runs, "!." / "?."."""
+    s = s.strip()
+    while "  " in s:
+        s = s.replace("  ", " ")
+    s = _RE_SP_PUNCT.sub(r"\1", s)
+    s = _RE_SP_DOT.sub(".", s)
+    s = s.replace(",,", ",").replace(",.", ".").replace(":,", ":")
+    while "... ..." in s:
+        s = s.replace("... ...", "...")
+    while "......" in s:
+        s = s.replace("......", "...")
+    for pair, repl in (("!.", "!"), ("?.", "?")):
+        i = s.find(pair)
+        while i >= 0:
+            if i + 2 < len(s) and s[i + 2] == ".":  # "!..." is a trailing-off exclamation: keep it
+                i = s.find(pair, i + 3)
+                continue
+            s = s[:i] + repl + s[i + 2:]
+            i = s.find(pair, i + 1)
     return s
 
 
-def apply_mods(s: str, mods) -> str:
-    for m in mods:
-        if not s:
+def sentence_case(s: str) -> str:
+    """text_grammar.gd `_sentence_case`: upper-case the first character after leading spaces, *, ", ( and dots."""
+    i = 0
+    while i < len(s) and s[i] in _SENTENCE_SKIP:
+        i += 1
+    if i < len(s):
+        return s[:i] + _upper1(s[i]) + s[i + 1:]
+    return s
+
+
+def lower_first(s: str) -> str:
+    """text_grammar.gd `_lower_first`: lower-case the first character unless the line opens with "I " or "I'"."""
+    if not s:
+        return s
+    if s.startswith("I ") or s.startswith("I'"):
+        return s
+    return _lower1(s[0]) + s[1:]
+
+
+def end_punct(s: str) -> str:
+    """text_grammar.gd `_end_punct`: strip, then add "." unless the line already ends in . ! ? * ... or a quote."""
+    s = s.strip()
+    if s.endswith(_TERMINAL):
+        return s
+    return s + "."
+
+
+def join_prefix(p: str, line: str) -> str:
+    """text_grammar.gd `_join_prefix`: how a prefix or interjection meets the line.
+
+    A prefix ending in . ! ? ... - : * stands as its own sentence; one ending in "," joins
+    with a space; anything else gets ", ". The line is lower-cased at the join unless the
+    prefix ended a sentence.
+    """
+    p = p.strip()
+    if p.endswith(_PREFIX_TERMINAL):
+        return p + " " + line
+    if p.endswith(","):
+        return p + " " + lower_first(line)
+    return p + ", " + lower_first(line)
+
+
+def godot_capitalize(s: str) -> str:
+    """Godot `String.capitalize()` for the `capall` modifier (no shipped data uses it).
+
+    Split camelCase, turn `_` into spaces, lower-case, then capitalise each word and
+    join with single spaces. Godot 4.x versions differ on letter/digit boundaries;
+    this follows the plain-word behaviour, which is all prose needs.
+    """
+    out = []
+    for i, c in enumerate(s):
+        if i > 0 and c.isupper() and s[i - 1].islower():
+            out.append("_")
+        out.append(c)
+    words = "".join(out).lower().replace("_", " ").strip().split(" ")
+    return " ".join(w[0].upper() + w[1:] for w in words if w)
+
+
+def article(s: str, lexicon: dict | None = None) -> str:
+    """text_grammar.gd `_article`: lexicon `articles.a_exceptions` first, then `an_before` prefixes."""
+    low = s.lower()
+    art = (lexicon or {}).get("articles", {})
+    for ex in art.get("a_exceptions", []):
+        if low.startswith(str(ex)):
+            return "a"
+    for an in art.get("an_before", ["a", "e", "i", "o", "u"]):
+        if low.startswith(str(an)):
+            return "an"
+    return "a"
+
+
+def plural(s: str, lexicon: dict | None = None) -> str:
+    """text_grammar.gd `_plural`: lexicon `plural_irregular`, then `plural_rules` [match, also_match, suffix]."""
+    lex = lexicon or {}
+    irr = lex.get("plural_irregular", {})
+    if s in irr:
+        return irr[s]
+    for rule in lex.get("plural_rules", []):
+        if re.search(str(rule[0]), s) is None:
             continue
+        if rule[1] is not None and re.search(str(rule[1]), s) is None:
+            continue
+        if rule[0] == "y$" or rule[0] == "f$":
+            return s[:-1] + str(rule[2])
+        if rule[0] == "fe$":
+            return s[:-2] + str(rule[2])
+        return s + str(rule[2])
+    return s + "s"
+
+
+def apply_mods(s: str, mods, lexicon: dict | None = None) -> str:
+    """text_grammar.gd `_apply_mods`. Without a lexicon, `a` and `s` use the GDScript defaults."""
+    for m in mods:
         if m == "cap":
-            s = s[0].upper() + s[1:]
+            s = sentence_case(s)
         elif m == "capall":
-            s = " ".join(w[:1].upper() + w[1:] for w in s.split(" "))
+            s = godot_capitalize(s)
         elif m == "lower":
             s = s.lower()
         elif m == "a":
-            s = ("an " if s[0].lower() in "aeiou" else "a ") + s
+            s = article(s, lexicon) + " " + s
         elif m == "s":
-            if s.endswith(("s", "x", "ch", "sh")):
-                s += "es"
-            elif s.endswith("y") and len(s) > 1 and s[-2] not in "aeiou":
-                s = s[:-1] + "ies"
-            else:
-                s += "s"
+            s = plural(s, lexicon)
         elif m == "pos":
             s += "'" if s.endswith("s") else "'s"
         elif m == "ed":
@@ -342,7 +470,8 @@ def parse_threshold(expr: str):
 class Voice:
     def __init__(self, voice: dict, knobs: dict | None = None):
         self.voice = voice or {}
-        self.knobs = {"content.whimsy": 1.0, "content.gore": "low", "dialogue.verbosity": "normal", "dialogue.variety": 1.0}
+        self.knobs = {"content.whimsy": 1.0, "content.gore": "low", "dialogue.verbosity": "normal", "dialogue.variety": 1.0,
+                      "dialogue.quirk_tics": 1.0}
         self.knobs.update(knobs or {})
         sel = self.voice.get("selection", {})
         self.threshold = int(sel.get("trait_threshold", 20))
@@ -542,11 +671,16 @@ class Line:
 
 
 class Expander:
-    def __init__(self, theme: Theme, voice: Voice, domains: Domains, transforms: bool = True):
+    def __init__(self, theme: Theme, voice: Voice, domains: Domains, transforms: bool = True,
+                 state_transforms: bool = False):
         self.theme = theme
         self.voice = voice
         self.domains = domains
         self.use_transforms = transforms
+        # slur (speaker.drunk) and quirk_interject (speaker.quirks) hang on rare speaker state that the
+        # scenario sampler would switch on for about a quarter of all lines, which inflates the variety
+        # figures. They are ported and tested either way; the sampling run uses them only when asked.
+        self.skip_ops = () if state_transforms else STATE_OPS
         self._mult_cache: dict[str, dict] = {}
 
     def mult(self, profile: Profile) -> dict:
@@ -557,10 +691,11 @@ class Expander:
     def expand_line(self, root: str, profile: Profile, rng: SplitMix64) -> Line:
         sc = Scenario(profile, self.voice, self.domains, rng)
         line = Line(root=root, text="")
-        text = self._expand_symbol(root, [], sc, line, profile, 0)
-        if self.use_transforms:
+        # text_grammar.gd realise(): expand, tidy, transforms, then sentence case and a final tidy
+        text = tidy(self._expand_symbol(root, [], sc, line, profile, 0))
+        if self.use_transforms and text != "":
             text = self._transform(text, sc, line, profile)
-        line.text = tidy(text)
+        line.text = tidy(sentence_case(text))
         return line
 
     def _pick(self, name, sc, line, profile):
@@ -601,7 +736,7 @@ class Expander:
                 line.failures.append(("unknown_symbol", sym, "/".join(via)))
                 bindings[key] = "[[" + sym + "]]"
             else:
-                bindings[key] = apply_mods(self._expand_symbol(base, via, sc, line, profile, depth), mods)
+                bindings[key] = apply_mods(self._expand_symbol(base, via, sc, line, profile, depth), mods, self.theme.lexicon)
             return ""
 
         text = BIND_RE.sub(bind, text)
@@ -613,8 +748,8 @@ class Expander:
                 line.failures.append(("unknown_symbol", m.group(1), "/".join(via)))
                 return "[[" + m.group(1) + "]]"
             if base in bindings:
-                return apply_mods(bindings[base], mods)
-            return apply_mods(self._expand_symbol(base, via, sc, line, profile, depth), mods)
+                return apply_mods(bindings[base], mods, self.theme.lexicon)
+            return apply_mods(self._expand_symbol(base, via, sc, line, profile, depth), mods, self.theme.lexicon)
 
         text = REF_RE.sub(ref, text)
         # variables stay as readable placeholders: {path}
@@ -622,49 +757,122 @@ class Expander:
         return text.replace(HASH_SENTINEL, "#")
 
     def _sub(self, symbol, sc, line, profile):
+        """A transform's symbol, expanded raw like the game's `expand(sym, ...)`; None if it does not exist."""
         if symbol not in self.theme.symbols:
             line.failures.append(("unknown_symbol", symbol, "transform"))
-            return "[[" + symbol + "]]"
-        return tidy(self._expand_symbol(symbol, ["transform"], sc, line, profile, 1))
+            return None
+        return self._expand_symbol(symbol, ["transform"], sc, line, profile, 1)
 
     def _transform(self, text, sc, line, profile):
+        """text_grammar.gd `_transforms`: voice.json's list in order, each at most once per line."""
+        tics = float(self.voice.knobs.get("dialogue.quirk_tics", 1.0))
         for t in self.voice.voice.get("transforms", {}).get("list", []):
-            when = t.get("when")
-            if when and not sc.holds(when):
+            when = str(t.get("when", "") or "")
+            if when.strip() and not sc.holds(when):
                 continue
             if t.get("unless") and sc.holds(t["unless"]):
                 continue
-            chance = float(t.get("chance", 0))
-            if t.get("scale_by") in POLES:
-                chance *= max(0, profile.pole(t["scale_by"])) / 100.0
-            if not sc.rng.chance(chance):
+            chance = float(t.get("chance", 1.0))
+            if t.get("scale_by"):
+                pole = profile.pole(t["scale_by"]) if t["scale_by"] in POLES else 0
+                chance *= min(1.0, max(0.0, pole / 100.0))
+            if t.get("scale_knob"):
+                chance *= tics
+            if sc.rng.unit() >= chance:
                 continue
-            op = t.get("op")
-            if op == "prefix" and t.get("symbol"):
-                text = self._sub(t["symbol"], sc, line, profile) + " " + text
-            elif op == "suffix" and t.get("symbol"):
-                text = text + " " + self._sub(t["symbol"], sc, line, profile)
-            elif op == "interject" and t.get("symbol"):
-                word = self._sub(t["symbol"], sc, line, profile)
-                if "," in text:
-                    a, b = text.split(",", 1)
-                    text = a + ", " + word + "," + b
-                else:
-                    text = word + " " + text
-            elif op == "end_ellipsis":
-                text = re.sub(r"[.!?]*$", "...", text.rstrip())
-            elif op == "end_exclaim":
-                text = re.sub(r"\.$", "!", text.rstrip())
-            elif op == "stutter_first_word":
-                m = re.match(r"(\W*)(\w)", text)
-                if m:
-                    text = text[: m.end()] + "-" + m.group(2).lower() + text[m.end():]
+            op = str(t.get("op", ""))
+            if op in self.skip_ops:
+                continue
+            sym = str(t.get("symbol", "") or "")
+            sub = None
+            unit = 0.0
+            if op in ("prefix", "suffix", "interject", "slur"):
+                sub = self._sub(sym, sc, line, profile)
+            elif op == "quirk_interject":
+                sub = self._sub("quirk.tic", sc, line, profile)
             elif op == "address":
-                text = ("{listener.address}, " + text) if sc.rng.chance(0.5) else (text.rstrip(".!?") + ", {listener.address}.")
-            else:  # slur, quirk_interject: need state this preview does not model
-                continue
-            line.transforms.append(t.get("id", op))
+                if ADDRESS_PLACEHOLDER.lower() not in text.lower():
+                    unit = sc.rng.unit()
+            if op == "slur":
+                # The game slurs rendered text; keep the preview's {path} placeholders out of it
+                # ("{listener.address}" must not become "{listener.addresh}").
+                masked, vars_ = _mask_vars(text)
+                new = _unmask_vars(apply_transform(op, masked, sub), vars_)
+            else:
+                new = apply_transform(op, text, sub, address=ADDRESS_PLACEHOLDER, unit=unit)
+            if new != text:
+                line.transforms.append(t.get("id", op))
+            text = new
         return text
+
+
+STATE_OPS = ("slur", "quirk_interject")
+
+# The preview leaves {path} variables unfilled, so the address transform inserts this placeholder
+# where the game inserts the rendered `listener.address`.
+ADDRESS_PLACEHOLDER = "{listener.address}"
+
+
+_MASK_RE = re.compile("\x01\x02*\x03")
+
+
+def _mask_vars(text: str) -> tuple[str, list[str]]:
+    """Swap each {path} placeholder for a same-length run with no spaces or letters (positions keep)."""
+    found = []
+
+    def sub(m):
+        found.append(m.group(0))
+        return "\x01" + "\x02" * (len(m.group(0)) - 2) + "\x03"
+
+    return VAR_RE.sub(sub, text), found
+
+
+def _unmask_vars(text: str, found: list[str]) -> str:
+    it = iter(found)
+    return _MASK_RE.sub(lambda m: next(it), text)
+
+
+def apply_transform(op: str, line: str, sub: str | None = None, *, address: str = "", unit: float = 0.0) -> str:
+    """One transform op from text_grammar.gd `_transforms`, as pure text.
+
+    `sub` is the op's symbol already expanded (None when the symbol does not exist, which
+    makes prefix / suffix / interject / slur / quirk_interject do nothing, as in the game).
+    `address` is `listener.address`; `unit` is the RNG draw the address op compares with 0.5
+    (below 0.5 puts the address in front).
+    """
+    if op in ("prefix", "interject"):
+        if sub is not None and sub != "":
+            line = join_prefix(sub, line)
+    elif op == "suffix":
+        if sub is not None and sub != "":
+            line = end_punct(line) + " " + sentence_case(sub)
+    elif op == "stutter_first_word":
+        w = line.split(" ", 1)[0]
+        if len(w) > 1 and w[0].upper() != w[0].lower():
+            line = w[0] + "-" + line
+    elif op == "end_ellipsis":
+        line = line.rstrip(".!?") + "..."
+    elif op == "end_exclaim":
+        if line.endswith("."):
+            line = line[:-1] + "!"
+    elif op == "slur":
+        line = line.replace("s ", "sh ").replace("ss", "sh")
+        if sub is not None:
+            sp = line.find(" ", len(line) // 2)
+            if sp > 0:
+                line = line[:sp] + " " + sub + line[sp:]
+    elif op == "address":
+        if address != "" and address.lower() not in line.lower():
+            if unit < 0.5:
+                line = sentence_case(address) + ", " + lower_first(line)
+            else:
+                core = line.rstrip(".!?")
+                tail = line[len(core):]
+                line = core + ", " + address + (tail if tail != "" else ".")
+    elif op == "quirk_interject":
+        if sub is not None and sub != "":
+            line = end_punct(line) + " " + sub
+    return line
 
 
 def learn_domains(theme: Theme, extra_exprs=()) -> Domains:

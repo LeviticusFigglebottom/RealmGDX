@@ -25,18 +25,19 @@ from tgp.report import ranked_issues, render  # noqa: E402
 
 def build_summary(data: str, seed: int, names: int, lines: int, theme: str | None = None, profiles_path: str | None = None,
                   topics=None, transforms: bool = True, do_names: bool = True, do_dialogue: bool = True,
-                  context_path: str | None = None, context_stubs: bool = True) -> dict:
+                  context_path: str | None = None, context_stubs: bool = True, state_transforms: bool = False) -> dict:
     theme = theme or theme_name_of(data)
     profiles = load_profiles(profiles_path)
     context = load_context(context_path, context_stubs)
     topics = topics or list(DEFAULT_TOPICS)
     summary = {"meta": {"tool": "textgen-preview", "version": 1, "seed": seed, "names_per_rule": names,
                         "lines_per_topic": lines, "theme": theme, "topics": topics, "transforms": transforms,
+                        "state_transforms": transforms and state_transforms,
                         "context_stubs": {k: [v[0] for v in vals] for k, vals in sorted(context.items())}}}
     if do_names:
         summary["names"] = run_names(data, seed, names, theme, context)
     if do_dialogue:
-        summary["dialogue"] = run_dialogue(data, seed, lines, theme, profiles, topics, transforms)
+        summary["dialogue"] = run_dialogue(data, seed, lines, theme, profiles, topics, transforms, state_transforms)
     issues = ranked_issues(summary)
     summary["meta"]["errors"] = sum(1 for i in issues if i["severity"] == "error")
     summary["meta"]["warnings"] = sum(1 for i in issues if i["severity"] == "warning")
@@ -59,6 +60,9 @@ def main(argv=None) -> int:
                          "such as ordinal_f; merged over the built-in table")
     ap.add_argument("--no-context", action="store_true", help="leave sim-supplied context variables as {key} gaps")
     ap.add_argument("--no-transforms", action="store_true", help="skip voice transforms (hedges, oaths, ellipses...)")
+    ap.add_argument("--state-transforms", action="store_true",
+                    help="also sample slur and quirk_interject, which need speaker state (drunk, quirks) that the "
+                         "sampler would set on about a quarter of lines")
     ap.add_argument("--only", choices=["names", "dialogue"], default=None)
     ap.add_argument("--top", type=int, default=25, help="issues listed in the Markdown report")
     ap.add_argument("--strict", action="store_true", help="exit 1 if there are error-level findings")
@@ -71,7 +75,7 @@ def main(argv=None) -> int:
     summary = build_summary(args.data, args.seed, args.names, args.lines, args.theme, args.profiles,
                             args.topics.split(",") if args.topics else None, not args.no_transforms,
                             args.only in (None, "names"), args.only in (None, "dialogue"),
-                            args.context, not args.no_context)
+                            args.context, not args.no_context, args.state_transforms)
     md = render(summary, top=args.top)
     out_dir = os.path.dirname(os.path.abspath(args.out))
     os.makedirs(out_dir, exist_ok=True)

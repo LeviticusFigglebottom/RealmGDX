@@ -25,11 +25,20 @@ def sample(exp, root, profile, n=300, seed=1):
     return [exp.expand_line(root, profile, r) for _ in range(n)]
 
 
+LEXICON = {  # the shipped lexicon.json's article and plural tables, which the game's `a` and `s` read
+    "articles": {"an_before": ["a", "e", "i", "o", "u", "hon", "hour", "heir"],
+                 "a_exceptions": ["one", "use", "unic", "eu", "ewe"]},
+    "plural_rules": [["y$", "[^aeiou]y$", "ies"], ["s$|x$|ch$|sh$", None, "es"], ["f$", None, "ves"], ["fe$", None, "ves"]],
+    "plural_irregular": {"man": "men", "wolf": "wolves"},
+}
+
+
 def test_modifiers():
-    assert apply_mods("pig", ["s"]) == "pigs"
-    assert apply_mods("berry", ["s"]) == "berries"
-    assert apply_mods("owl", ["a"]) == "an owl"
-    assert apply_mods("smith", ["pos", "cap"]) == "Smith's"
+    assert apply_mods("pig", ["s"], LEXICON) == "pigs"
+    assert apply_mods("berry", ["s"], LEXICON) == "berries"
+    assert apply_mods("owl", ["a"], LEXICON) == "an owl"
+    assert apply_mods("smith", ["pos", "cap"], LEXICON) == "Smith's"
+    assert apply_mods("berry", ["s"]) == "berrys"  # no lexicon: the GDScript's bare "+s"
 
 
 def test_expansion_binding_optional_and_variables():

@@ -291,6 +291,7 @@ def load_theme(data_root: str, theme: str) -> tuple[Theme, dict]:
             t.add_file(area, doc)
         else:
             extras[area] = doc
+    t.lexicon = extras.get("lexicon", {})
     return t, extras
 
 
@@ -308,7 +309,7 @@ def floor_targets(theme: Theme, core: dict, min_forms: int) -> dict[str, int]:
 
 
 def run_dialogue(data_root: str, seed: int, lines: int, theme_name: str, profiles: list[Profile],
-                 topics: list[str], transforms: bool = True) -> dict:
+                 topics: list[str], transforms: bool = True, state_transforms: bool = False) -> dict:
     core = {os.path.basename(p): load_json(p) for p in list_json(os.path.join(data_root, "dialogue"))}
     theme, _ = load_theme(data_root, theme_name)
     voice = Voice(core.get("voice.json", {}))
@@ -317,7 +318,7 @@ def run_dialogue(data_root: str, seed: int, lines: int, theme_name: str, profile
     for t in voice.voice.get("transforms", {}).get("list", []):
         exprs += [t[k] for k in ("when", "unless") if t.get(k)]
     domains: Domains = learn_domains(theme, exprs)
-    exp = Expander(theme, voice, domains, transforms=transforms)
+    exp = Expander(theme, voice, domains, transforms=transforms, state_transforms=state_transforms)
 
     out = {"symbols": len(theme.symbols), "fragments": sum(len(v) for v in theme.symbols.values()),
            "profiles": [{"id": p.id, "traits": p.traits, "mood": p.mood, "opinion": p.opinion, "doc": p.doc} for p in profiles],
