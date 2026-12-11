@@ -129,9 +129,161 @@ def test_list_and_bad_usage(repo, tmp_path):
     assert run(str(tmp_path / "nope"), data).returncode == 2
 
 
+# ------------------------------------------------------------------ dialogue and culture counters
+def add_dialogue_and_cultures(d):
+    """A tiny dialogue pack (2 theme files + a lexicon without symbols) and a 3-culture registry."""
+    th = d / "themes/fantasy/dialogue"
+    write(str(th / "greeting.json"), {"symbols": {
+        "greet.open": ["#greet.generic#", {"t": "#greet.hostile#", "when": ["rel.opinion <= -70"]}],
+        "greet.generic": ["Hello.", "Hi.", {"t": "Well met.", "w": 2}],
+        "greet.hostile": ["Clear off."],
+        "address.kin": ["cousin"], "address.liege": ["my lord"], "address.any": ["you"],
+        "deeds.what.Kill": ["you killed {fact.victim}"], "deeds.what.Theft": "you stole",
+    }})
+    write(str(th / "refusal.json"), {"symbols": {
+        "refusal.any": [
+            "No.",
+            {"t": "#refusal.night#", "when": ["refusal.reason == night"]},
+            {"t": "#refusal.grief#", "when": ["refusal.reason==grief", "speaker.mood < 0"]},
+            {"t": "Not at night, I said.", "when": ["refusal.reason == night"]},
+            {"t": "Ask the priest.", "when": ["has:speaker.quirks:fear", "place.weather in [rain, fog]"]},
+        ],
+        "refusal.night": ["It's late."], "refusal.night_why": ["Wolves."],
+        "refusal.grief": ["Not today."], "refusal.grief_why": ["We buried her."], "refusal.grief_open": ["..."],
+    }})
+    write(str(th / "lexicon.json"), {"format": "lexicon", "articles": {}})
+    write(str(d / "dialogue/barks.json"), {"triggers": [{"id": "a"}, {"id": "b"}, {"id": "c"}],
+                                           "idle_roles": ["guard", "farmer"]})
+    write(str(d / "dialogue/documents.json"), {"generators": [{"id": "ballad"}, {"id": "epitaph"}]})
+    write(str(d / "dialogue/deed_surfacing.json"), {"judgement": {"deeds": {"deed.Kill": {}, "deed.Theft": {},
+                                                                           "deed.Gift": {}}}})
+    write(str(d / "dialogue/attitudes.json"), {"haggle": {"offer_bands": [{"id": "fair"}, {"id": "insult"}]}})
+    cultures = [{"id": "hearthfolk", "kind": "people", "rollout": "v1"},
+                {"id": "fjordfolk", "kind": "people", "rollout": "M8"},
+                {"id": "goblin_warren", "kind": "monster_tribe", "rollout": "v1"}]
+    write(str(d / "cultures/_index.json"), {"cultures": cultures})
+    for c in cultures:
+        write(str(d / f"cultures/{c['id']}.json"), {"id": c["id"]})
+    write(str(d / "cultures/_shared.json"), {
+        "trait_order": ["bold", "kind", "honest"], "values": {"thrift": {}, "valour": {}},
+        "policy_tags": {"tolls": {}, "tithes": {}, "curfew": {}},
+        "epithet_triggers": [{"tag": "slayer"}, {"tag": "slayer"}, {"tag": "burner"}]})
+    write(str(d / "cultures/_religion.json"), {"domains": {"fire": {}, "sea": {}, "grave": {}, "hearth": {}}})
+    write(str(d / "cultures/_myth.json"), {"beats": [{"id": "before"}, {"id": "maker"}]})
+    write(str(d / "themes/fantasy/cultures/_myth.json"), {"samples": ["a", "b", "c"]})
+
+
+EXPECTED = {
+    "dialogue.symbols": 14, "dialogue.fragments": 21,
+    "dialogue.file.greeting.symbols": 8, "dialogue.file.greeting.fragments": 11,
+    "dialogue.file.refusal.symbols": 6, "dialogue.file.refusal.fragments": 10,
+    "dialogue.children.address": 2,          # address.any is a catch-all, not a form of address
+    "dialogue.children.deeds.what": 2, "dialogue.children.refusal": 5,
+    "dialogue.children.greet": 2,            # greet.open and greet.hostile; greet.generic is a catch-all
+    "dialogue.cases.refusal.any": 3,         # night (twice, counted once), grief, has:speaker.quirks:fear
+    "dialogue.symbol.greet.generic": 3, "dialogue.symbol.deeds.what.Theft": 1,
+    "dialogue.refusal_reasons": 2,
+    "dialogue.core.bark_triggers": 3, "dialogue.core.idle_roles": 2, "dialogue.core.document_generators": 2,
+    "dialogue.core.judged_deeds": 3, "dialogue.core.offer_bands": 2,
+    "cultures.files": 3, "cultures.kind.people": 2, "cultures.kind.monster_tribe": 1,
+    "cultures.rollout.v1": 2, "cultures.rollout.M8": 1,
+    "cultures.traits": 3, "cultures.values": 2, "cultures.policy_tags": 3, "cultures.epithet_tags": 2,
+    "cultures.religion.domains": 4, "cultures.myth.beats": 2, "cultures.myth.samples": 3,
+}
+
+
+def test_dialogue_and_culture_counters(repo, tmp_path):
+    docs, data = repo("none\n")
+    add_dialogue_and_cultures(tmp_path / "data")
+    for key, want in EXPECTED.items():
+        spec = doccounts.count_spec(key, data)
+        assert spec is not None, key
+        assert spec[1](data) == want, (key, spec[1](data), want)
+
+
+def test_dialogue_and_culture_counts_in_a_doc(repo, tmp_path):
+    docs, data = repo(f"| greeting.json | {C('dialogue.file.greeting.symbols', 8)} | "
+                      f"{C('dialogue.file.greeting.fragments', 12)} |\n"
+                      f"**{C('cultures.kind.people', 'Two')} human cultures plus "
+                      f"{C('cultures.kind.monster_tribe', 'one')} monster tribe.**\n"
+                      f"{C('dialogue.refusal_reasons', 'Twelve')} refusal reasons.\n")
+    add_dialogue_and_cultures(tmp_path / "data")
+    got = [(c.key, c.problem) for c in claims(docs, data)]
+    assert got == [("dialogue.file.greeting.symbols", ""),
+                   ("dialogue.file.greeting.fragments", "stale: the doc says 12, the data has 11"),
+                   ("cultures.kind.people", ""), ("cultures.kind.monster_tribe", ""),
+                   ("dialogue.refusal_reasons", "stale: the doc says 12, the data has 2")]
+
+
+@pytest.mark.parametrize("key", [
+    "dialogue.file.lexicon.symbols",        # no symbols in the lexicon
+    "dialogue.file.nope.symbols", "dialogue.file.greeting.lines",
+    "dialogue.children.nope", "dialogue.children.greet.generic",   # no greet.generic.<leaf> symbols
+    "dialogue.children.", "dialogue.cases.greet.generic",          # a symbol with no when-cases
+    "dialogue.cases.nope", "dialogue.symbol.nope",
+    "cultures.kind.dragons", "cultures.rollout.M99",
+])
+def test_dynamic_keys_that_name_nothing_are_unknown(repo, tmp_path, key):
+    docs, data = repo(f"{C(key, 1)}\n")
+    add_dialogue_and_cultures(tmp_path / "data")
+    (c,) = claims(docs, data)
+    assert c.problem == f"unknown count key '{key}' (see --list)"
+
+
+def test_dialogue_keys_without_dialogue_data_are_unknown(repo):
+    docs, data = repo(f"{C('dialogue.file.greeting.symbols', 1)}\n")
+    (c,) = claims(docs, data)
+    assert c.problem.startswith("unknown count key")
+
+
+def test_fixed_dialogue_key_with_missing_data_is_an_error(repo):
+    docs, data = repo(f"{C('dialogue.symbols', 1)} {C('cultures.values', 2)}\n")
+    probs = [c.problem for c in claims(docs, data)]
+    assert probs[0].startswith("cannot compute 'dialogue.symbols'")
+    assert probs[1].startswith("cannot compute 'cultures.values'")
+
+
+def test_a_data_edit_is_seen_in_the_same_process(repo, tmp_path):
+    """doccounts caches parsed files; an edit must still show (the cache is keyed on size and mtime)."""
+    docs, data = repo(f"{C('dialogue.file.refusal.symbols', 6)}\n")
+    add_dialogue_and_cultures(tmp_path / "data")
+    assert [c.problem for c in claims(docs, data)] == [""]
+    path = os.path.join(data, "themes/fantasy/dialogue/refusal.json")
+    with open(path, encoding="utf-8") as f:
+        obj = json.load(f)
+    obj["symbols"]["refusal.law"] = ["The Duke is lovely. Go away."]
+    write(path, obj)
+    (c,) = claims(docs, data)
+    assert c.stale and c.data_value == 7
+
+
+def test_list_all_adds_per_symbol_keys(repo, tmp_path):
+    docs, data = repo("no markers\n")
+    add_dialogue_and_cultures(tmp_path / "data")
+    short = run(docs, data, "--list").stdout
+    full = run(docs, data, "--list", "--all").stdout
+    assert "dialogue.file.greeting.fragments" in short and "dialogue.children.address" in short
+    assert "cultures.rollout.v1" in short
+    assert "dialogue.symbol.greet.generic" not in short and "dialogue.cases.refusal.any" not in short
+    assert "dialogue.symbol.greet.generic" in full and "dialogue.cases.refusal.any" in full
+
+
 @pytest.mark.skipif(not os.path.isdir(os.path.join(REPO, "data", "structures")), reason="repo data not present")
 def test_every_key_resolves_on_the_real_data():
     data = os.path.join(REPO, "data")
-    for key in doccounts.all_keys(data):
+    keys = doccounts.all_keys(data, everything=True)
+    assert "dialogue.file.greeting.symbols" in keys and "cultures.kind.people" in keys
+    for key in keys:
         desc, fn = doccounts.count_spec(key, data)
         assert isinstance(fn(data), int) and fn(data) > 0, key
+
+
+@pytest.mark.skipif(not os.path.isdir(os.path.join(REPO, "data", "themes")), reason="repo data not present")
+def test_pack_totals_add_up_on_the_real_data():
+    data = os.path.join(REPO, "data")
+    stems = doccounts._dialogue_files(data)
+    assert "lexicon" not in stems and "greeting" in stems
+    for what in ("symbols", "fragments"):
+        total = doccounts.count_spec(f"dialogue.{what}", data)[1](data)
+        parts = sum(doccounts.count_spec(f"dialogue.file.{s}.{what}", data)[1](data) for s in stems)
+        assert total == parts, what
