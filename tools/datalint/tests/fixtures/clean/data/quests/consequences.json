@@ -7,6 +7,14 @@
     }
    ],
    "deed_kind": "Kill"
+  },
+  "curfew_set": {
+   "events": [
+    {
+     "kind": "PolicyEnacted",
+     "subkind": "curfew"
+    }
+   ]
   }
  }
 }

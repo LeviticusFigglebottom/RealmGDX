@@ -34,8 +34,8 @@ Chronicle system ──emits──► Situation {kind, wanting[3], subjects[3], 
 | `data/quests/clocks.json` | 4 clock ladders, urgency maths, giver stances, moot rules |
 | `data/quests/approaches.json` | 22 approaches → Deed kinds, predicate fields moved, skills, fame/infamy, judgement flags, `live_from` milestone (judged via the canonical deed table) |
 | `data/quests/quest_kinds_m4.json` | The 6 M4 quest kinds, fully specified |
-| `data/quests/story_templates.json` | 25 beat templates |
-| `data/quests/dark_templates.json` | 9 dark-fantasy templates (executions, plague, grave-robbing, cults, witch hunts, ...) |
+| `data/quests/story_templates.json` | <!-- count: quests.templates.story -->31<!-- /count --> beat templates |
+| `data/quests/dark_templates.json` | <!-- count: quests.templates.dark -->9<!-- /count --> dark-fantasy templates (executions, plague, grave-robbing, cults, witch hunts, ...) |
 | `data/quests/consequences.json` | 74 outcome rows → Events/Deeds, commands, Info, opinion, fame, surfaces with ETAs, callbacks |
 | `data/quests/job_sources.json` | Notice board, guild, temple, noble, bounty, desperate stranger, player's home; defeat-as-Situation |
 | `data/quests/director.json` | Situation density director nudges |
@@ -151,7 +151,7 @@ days (P4). With chance `quests.twist_rate` (`QST_Twist`), a second compatible te
 Slots are filled from real entities. A commoner is promoted (a journaled `Promote` command) only where a template
 needs a face that does not exist yet, such as the children in a sympathetic camp.
 
-**Story templates (31):** lying_giver, sympathetic_target, third_party_opposes, cursed_item, trap_reward,
+**Story templates (<!-- count: quests.templates.story -->31<!-- /count -->):** lying_giver, sympathetic_target, third_party_opposes, cursed_item, trap_reward,
 doesnt_want_found, double_hire, hidden_culprit, wrong_monster, inside_man, ticking_hostage, rival_adventurer,
 too_late_already, the_proud_refuse, old_debt_old_wound, love_across_lines, false_accusation, the_price_of_mercy,
 weather_turns, the_bigger_fish, ambition_ladder, the_informant, the_last_heir, siege_supply, relic_chain,
@@ -164,7 +164,7 @@ open MatterSim answers: freeze the flood into a bridge, or soak the smouldering 
 
 ## 8. Dark-fantasy templates and `content.gore`
 
-There are nine: **dawn_execution, plague_house, grave_robbers, the_quiet_cult, body_snatcher, witch_hunt,
+There are <!-- count: quests.templates.dark -->nine<!-- /count -->: **dawn_execution, plague_house, grave_robbers, the_quiet_cult, body_snatcher, witch_hunt,
 gibbet_debt, scapegoat, battlefield_scavengers.** Their rules:
 
 1. **Selection** weight × `content.dark_events` (a sim knob; 0 disables them). `content.gore` **never** affects
