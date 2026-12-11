@@ -1,0 +1,515 @@
+{
+ "rule": "R112",
+ "cases": [
+  {
+   "name": "prose in requires.situation, the PR #10 slip",
+   "patch": {
+    "data/structures/types/civic.json": {
+     "types": [
+      {
+       "id": "smithy",
+       "group": "craft",
+       "role": "smith",
+       "rollout": 1,
+       "variants": {
+        "stone_smithy": {}
+       }
+      },
+      {
+       "id": "shrine",
+       "group": "faith",
+       "role": "priest",
+       "rollout": 1,
+       "facts": {
+        "deed.Theft": "frowned on",
+        "event.Killed": "mourned"
+       },
+       "requires": {
+        "situation": "feud (plague: an outbreak here)"
+       }
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "holds prose"
+    ],
+    [
+     "R112",
+     "error",
+     "It reads as 'feud' plus prose"
+    ]
+   ]
+  },
+  {
+   "name": "unknown bare id",
+   "patch": {
+    "data/structures/types/civic.json": {
+     "types": [
+      {
+       "id": "smithy",
+       "group": "craft",
+       "role": "smith",
+       "rollout": 1,
+       "variants": {
+        "stone_smithy": {}
+       }
+      },
+      {
+       "id": "shrine",
+       "group": "faith",
+       "role": "priest",
+       "rollout": 1,
+       "facts": {
+        "deed.Theft": "frowned on",
+        "event.Killed": "mourned"
+       },
+       "requires": {
+        "situation": "plague"
+       }
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "situation:plague"
+    ]
+   ]
+  },
+  {
+   "name": "misspelt id gets a hint",
+   "patch": {
+    "data/structures/types/civic.json": {
+     "types": [
+      {
+       "id": "smithy",
+       "group": "craft",
+       "role": "smith",
+       "rollout": 1,
+       "variants": {
+        "stone_smithy": {}
+       }
+      },
+      {
+       "id": "shrine",
+       "group": "faith",
+       "role": "priest",
+       "rollout": 1,
+       "facts": {
+        "deed.Theft": "frowned on",
+        "event.Killed": "mourned"
+       },
+       "requires": {
+        "situation": "shortgae"
+       }
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "did you mean 'shortage'"
+    ]
+   ]
+  },
+  {
+   "name": "list with one bad id",
+   "patch": {
+    "data/monsters/sim_responses.json": {
+     "responses": [
+      {
+       "id": "raid",
+       "situations": [
+        "shortage",
+        "plauge",
+        "feud"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "situations:plauge"
+    ]
+   ]
+  },
+  {
+   "name": "list item that is prose",
+   "patch": {
+    "data/monsters/sim_responses.json": {
+     "responses": [
+      {
+       "id": "raid",
+       "situations": [
+        "feud",
+        "threat from the hills"
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "holds prose"
+    ]
+   ]
+  },
+  {
+   "name": "number value",
+   "patch": {
+    "data/monsters/sim_responses.json": {
+     "responses": [
+      {
+       "id": "raid",
+       "situation": 3
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "holds int"
+    ]
+   ]
+  },
+  {
+   "name": "null value",
+   "raw": {
+    "data/monsters/sim_responses.json": "{\"responses\": [{\"id\": \"raid\", \"situation\": null}]}\n"
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "holds NoneType"
+    ]
+   ]
+  },
+  {
+   "name": "table keyed by kind with a bad key",
+   "patch": {
+    "data/themes/fantasy/dialogue/lexicon.json": {
+     "situations": {
+      "feud": [
+       "bad blood"
+      ],
+      "plague": [
+       "the sickness"
+      ]
+     }
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "situations:plague"
+    ]
+   ]
+  },
+  {
+   "name": "without a SituationKind enum the ids come from situation_kinds.json",
+   "patch": {
+    "data/monsters/sim_responses.json": {
+     "responses": [
+      {
+       "id": "raid",
+       "situation": "shortage"
+      }
+     ]
+    }
+   },
+   "raw": {
+    "contract.md": "# SIM_CONTRACT\n\nNo enums here.\n"
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "situation:shortage"
+    ]
+   ]
+  },
+  {
+   "name": "bare id with the words in situation_doc",
+   "patch": {
+    "data/structures/types/civic.json": {
+     "types": [
+      {
+       "id": "smithy",
+       "group": "craft",
+       "role": "smith",
+       "rollout": 1,
+       "variants": {
+        "stone_smithy": {}
+       }
+      },
+      {
+       "id": "shrine",
+       "group": "faith",
+       "role": "priest",
+       "rollout": 1,
+       "facts": {
+        "deed.Theft": "frowned on",
+        "event.Killed": "mourned"
+       },
+       "requires": {
+        "situation": "feud",
+        "situation_doc": "feud: two houses, one well (plague: not a kind)"
+       }
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "good ids as a string, a list and a kind-keyed table",
+   "patch": {
+    "data/monsters/sim_responses.json": {
+     "responses": [
+      {
+       "id": "raid",
+       "situation": "shortage",
+       "situations": [
+        "feud",
+        "shortage"
+       ]
+      }
+     ]
+    },
+    "data/themes/fantasy/dialogue/lexicon.json": {
+     "situations": {
+      "feud": [
+       "bad blood"
+      ],
+      "shortage": [
+       "the dearth"
+      ]
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "a dialogue symbol named situation is skipped",
+   "patch": {
+    "data/dialogue/topics.json": {
+     "topics": [
+      {
+       "id": "rumours",
+       "symbols": {
+        "situation": "rumour.situation"
+       }
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "the dialogue variable declaration is skipped",
+   "patch": {
+    "data/dialogue/context.json": {
+     "variables": {
+      "situation": {
+       "kind": "situation kind token",
+       "place": "place name"
+      }
+     }
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "defeat summary prose that starts with a kind or none is fine",
+   "patch": {
+    "data/combat/defeat.json": {
+     "outcomes": [
+      {
+       "id": "robbed",
+       "situation": "feud (per unique item; holder = victor party)",
+       "situation_kind": "feud"
+      },
+      {
+       "id": "none",
+       "situation": "none (bond debt to the rescuer)"
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "defeat summary prose that starts with a misspelt kind",
+   "patch": {
+    "data/combat/defeat.json": {
+     "outcomes": [
+      {
+       "id": "robbed",
+       "situation": "fued (per unique item)",
+       "situation_kind": "feud"
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "did you mean 'feud'"
+    ]
+   ]
+  },
+  {
+   "name": "quest precondition prose that starts with a kind is fine, nested too",
+   "patch": {
+    "data/quests/story_templates.json": {
+     "templates": [
+      {
+       "id": "fetch",
+       "applies_to": [
+        "village"
+       ],
+       "beats": [
+        "ask",
+        "return"
+       ],
+       "situation_kind": "feud",
+       "preconditions": [
+        {
+         "situation": "feud active at $place"
+        },
+        {
+         "any": [
+          {
+           "situation": "shortage at $place"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "quest precondition prose that starts with a misspelt kind",
+   "patch": {
+    "data/quests/story_templates.json": {
+     "templates": [
+      {
+       "id": "fetch",
+       "applies_to": [
+        "village"
+       ],
+       "beats": [
+        "ask",
+        "return"
+       ],
+       "situation_kind": "feud",
+       "preconditions": [
+        {
+         "situation": "shortgae active at $place"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "did you mean 'shortage'"
+    ]
+   ]
+  },
+  {
+   "name": "quest precondition that is all prose",
+   "patch": {
+    "data/quests/story_templates.json": {
+     "templates": [
+      {
+       "id": "fetch",
+       "applies_to": [
+        "village"
+       ],
+       "beats": [
+        "ask",
+        "return"
+       ],
+       "situation_kind": "feud",
+       "preconditions": [
+        {
+         "situation": "a siege is active at $place"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "starts with 'a'"
+    ]
+   ]
+  },
+  {
+   "name": "the prose allowance is only for those paths: a structure's requires gets none",
+   "patch": {
+    "data/structures/types/civic.json": {
+     "types": [
+      {
+       "id": "smithy",
+       "group": "craft",
+       "role": "smith",
+       "rollout": 1,
+       "variants": {
+        "stone_smithy": {}
+       }
+      },
+      {
+       "id": "shrine",
+       "group": "faith",
+       "role": "priest",
+       "rollout": 1,
+       "facts": {
+        "deed.Theft": "frowned on",
+        "event.Killed": "mourned"
+       },
+       "requires": {
+        "situation": "none (no requirement)"
+       }
+      }
+     ]
+    }
+   },
+   "expect": [
+    [
+     "R112",
+     "error",
+     "holds prose"
+    ]
+   ]
+  }
+ ]
+}
