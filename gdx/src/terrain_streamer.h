@@ -45,12 +45,16 @@ public:
 
 	// ---- per frame (main thread)
 	void set_focus_points(const PackedVector3Array &voxel_positions);
-	void set_actor(int id, const Vector3 &voxel_pos);
+	// voxel_vel (voxels per second): the collision ring is swept along it (collision_lookahead_ms, default 1000)
+	void set_actor(int id, const Vector3 &voxel_pos, const Vector3 &voxel_vel);
 	void remove_actor(int id);
 	int update(int upload_budget_usec);  // returns items uploaded
 
 	// ---- queries
 	bool collision_ready(const Vector3 &voxel_pos, int radius_sections) const;
+	// How far (voxels, along voxel_dir) the fence would let an actor go: the largest d <= max_voxels such that
+	// collision_ready holds at every half-section step up to d. -1 when the current position is not ready.
+	float collision_reach(const Vector3 &voxel_pos, const Vector3 &voxel_dir, float max_voxels, int radius_sections) const;
 	int ground_height(int x, int z) const;   // pure: top ground voxel (no flora)
 	String biome_at(int x, int z) const;
 	int biome_index_at(int x, int z) const;
@@ -85,9 +89,32 @@ private:
 	std::unordered_map<int64_t, bool> col_shown;  // section column -> full-res shown
 	std::unordered_map<int64_t, bool> col_done;   // cached col_complete (recomputed for touched columns)
 	std::unordered_set<int64_t> touched;
-	struct CollPending { int sx, sy, sz; std::shared_ptr<std::vector<float>> faces; };
-	std::unordered_map<int64_t, CollPending> coll_pending;  // built nearest-first under a time budget
-	void build_collision(int64_t key, const CollPending &c);          // columns with section outputs / uploads since the last resolve
+	struct CollPending { int sx, sy, sz; std::shared_ptr<std::vector<float>> faces; int64_t since = 0; };
+	std::unordered_map<int64_t, CollPending> coll_pending;  // built nearest-to-an-actor first under a time budget
+	void build_collision(int64_t key, const CollPending &c);
+	int actor_cheb(int sx, int sz) const;  // Chebyshev columns to the nearest actor (INT32_MAX: none)
+	float coll_us_per_tri = 0.5f;          // running estimate (EMA) for the budget check
+	int coll_lookahead_ms = 1000;
+	std::unordered_map<int, std::array<float, 3>> actor_vel;
+
+	// Upload queue (round 2): finished section meshes and LOD / far tile buffers wait here; RS mesh creation is
+	// dispatched to the pool nearest first while the frame's vertex budget lasts. The budget adapts to the measured
+	// RenderingServer flush (worker-made meshes are committed on the main thread by the next RS call), so the GPU
+	// upload cost per frame stays bounded.
+	struct UpItem { int kind; int64_t key; uint32_t ticket; int64_t prio; std::shared_ptr<vw::SectionMesh> sec; std::shared_ptr<vw::MeshBuf> tile; int quads; float build_ms; size_t verts; };
+	std::vector<UpItem> up_q;
+	double up_vtx_budget = 60000.0;       // vertices dispatched per frame (adaptive)
+	int up_vtx_min = 100000, up_vtx_max = 400000;
+	float flush_lo_ms = 0.8f, flush_hi_ms = 1.6f;
+	bool opt_adaptive = true;
+	RID probe_inst;                        // an empty instance: its visibility call flushes the RS command queue
+	void dispatch_uploads();
+	// Ground cover (each biome's `cover` materials, at most 3 voxels tall) is decorative: it does not collide unless
+	// cover_collides is set or the same material is also ground or flora. A solid 1-voxel moss carpet multiplied the
+	// collision triangles of a section ~7x (round 2 profile); the walker now stands on the ground top under it.
+	bool opt_cover_collides = false;
+	bool streaming = false;  // configure() ran: cover_collides is fixed from then on
+	void apply_cover_collision();
 	std::unordered_map<int64_t, int> chunk_ready; // chunk -> ready LOD column tiles (16 = all)
 	// LOD column tiles, LOD chunk tiles, far tiles
 	struct Tile { uint8_t state = 0; RID mesh, inst; bool vis = false; uint32_t ticket = 0; int quads = 0; };
@@ -96,7 +123,8 @@ private:
 	std::unordered_map<int64_t, uint8_t> disp;  // chunk -> display state
 	uint32_t ticket_ctr = 0;
 
-	struct Res { int kind; int64_t key; uint32_t ticket; RID mesh; int quads; float ms; };  // kind 0 column tile, 1 chunk, 2 far, 3 section
+	// kind 0 column tile, 1 chunk, 2 far, 3 section. buf set: a built tile waiting for the budgeted upload
+	struct Res { int kind; int64_t key; uint32_t ticket; RID mesh; int quads; float ms; std::shared_ptr<vw::MeshBuf> buf; int64_t prio = 0; };
 	std::mutex res_m;
 	std::vector<Res> results;
 	std::atomic<int> lod_inflight{ 0 };
@@ -105,14 +133,25 @@ private:
 
 	// metrics
 	std::vector<float> m_upload_ms, m_update_ms, m_world_ms, m_lod_ms[4], m_mesh_ms, m_item_ms, m_sched_ms, m_vis_ms, m_coll_ms;
+	std::vector<float> m_flush_ms, m_drain_ms, m_collf_ms, m_apply_ms, m_evict_ms, m_coll_tris, m_up_vtx, m_up_budget;
+	int64_t m_coll_urgent = 0, m_coll_deferred_frames = 0, m_up_queue_max = 0;
+	int64_t m_up_n[4] = { 0, 0, 0, 0 }, m_up_v[4] = { 0, 0, 0, 0 }, m_up_dropped = 0;  // dispatched items / vertices per kind
+	bool up_sorted = true;
 	int64_t m_sec_inflight_max = 0;
 	std::atomic<int> sec_inflight{ 0 };
 	int64_t m_frames = 0, m_hole_frames = 0, m_max_holes = 0, m_overlap = 0, m_uploads = 0, m_backlog_max = 0;
+	int64_t m_rid_backlog_max = 0;  // largest rid_free_q seen (hidden, not yet freed RS instances / meshes)
 	int last_holes = 0;
 	size_t gen_seen = 0;
 
 	void free_sec(SecObj &o);
 	void free_tile(Tile &t);
+	// Evictions hide at once and queue their RenderingServer RIDs; at most rid_free_per_frame are freed a frame
+	// (round 2: batched tile evictions were a 5-7 ms p99 spike).
+	std::vector<RID> rid_free_q;
+	int rid_free_per_frame = 64;
+	void free_tile_later(Tile &t);
+	void free_sec_later(SecObj &o);
 	void take_output(vw::Output &o);
 	void apply_result(Res &r);
 	void schedule_lod();

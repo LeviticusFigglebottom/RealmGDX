@@ -44,7 +44,7 @@ are more stable. They need a re-run on an idle machine before anyone quotes them
 * **Prefab cache stub.** `PrefabCache` (FNV keys, zstd in memory, PFB1 files) and `place_prefab*` (stamps blocks
   into generation through a copy-on-write list). A prefab must be placed before its area streams in.
 
-## Exit criteria vs measured
+## Exit criteria vs measured (round 1; see round 2 below for the current numbers)
 
 | criterion | measured | verdict |
 |---|---|---|
@@ -63,7 +63,7 @@ Static frame cost (settled view at the start, uncapped fps): flora 2x with LOD s
 primitives. Flora 1x without LOD shadows gives 6.7 ms. Sun shadows off gives 4.3 ms. Shadows on the full-res
 foliage are most of the GPU cost. The spike defaults to flora 1x.
 
-## Where the hitches come from (main thread, 2 km walk)
+## Where the hitches came from (round 1, main thread, 2 km walk)
 
 | part | p50 | p95 | max (ms) |
 |---|---|---|---|
@@ -91,6 +91,87 @@ Next steps (not done):
    run_ours/run_matter gates.
 4. Make the visibility resolve incremental (dirty chunks only).
 5. Turn off shadows on cover and flora beyond about 20 m.
+
+## Round 2 (2026-12-11): main-thread hitches and fence cost
+
+All windowed numbers come from a busy machine. The other workflow had 2 Godot processes running during most runs (`godot procs before: 2` in the logs). Base and final runs were interleaved. Base is the round-1 DLL with round-1 scripts; final is this round's DLL.
+
+### Exit criteria, round 2
+
+| criterion | base (round-1 DLL) | final | verdict |
+|---|---|---|---|
+| 2 km walk: frame p95 / over 33 ms | runs b1 / b2 / b3: p95 54.8 / 54.6 / 59.5 ms; 2,383 / 2,325 / 2,291 of about 7.5k frames over 33 ms (31%) | runs f1 / f2: p95 34.7 / **32.8** ms; 608 / **444** of 9.1k / 9.6k frames over 33 ms (**4.6-6.7%**). p50 20.4-21.7 ms | much better; **still not hitch-free** (see "what still fails") |
+| section gen p95 < 15 ms per worker | 1.60-1.61 ms | 1.61-1.62 ms on every worker | PASS (it was never the problem) |
+| main-thread upload < 4 ms/frame (`upload_ms` p95) | 16.98-18.17 ms | **3.35 / 2.62 ms** (p99 6.8-7.6, max 21.7-23.6) | **PASS at p95**; p99 still above 4 |
+| scheduler (`vw::World::update`) p95 | windowed 8.3-9.3 ms (p99 25.6, max 97). Native update+drain 8.4-10.2 ms | windowed **1.52-1.62 ms** (max 4.0 in f2). Native `stream_gate`: World::update p95 **0.78 ms**, lock wait p99 0.01 ms; update+drain p95 3.28 ms | PASS |
+| whole `TerrainStreamer.update` p95 | 27.5-29.3 ms | 7.2-7.8 ms (p50 2.2-2.4) | improved |
+| fence movement cost, `mode=adv` apart run (25 m/s, 2 walkers, 20 s) | held 639 / 654 of 1,200 frames (**54.5%**); 231 / 228 m of 504 planned | held **0 / 0**, stopped 0 (**0.0%**), slowed 445 / 248 frames; 438 / 459 m covered. Two runs: 0.0% both | PASS (< 5%) |
+| fence cost, `mode=fall` sprint (400 m at 25 m/s) | 25.85 s, 576 fence-hold frames | 16.55 s, 0 holds, 9 stopped and 30 slowed frames | PASS |
+| 2 km walk fence holds | 460-971 | **0** (slowed 116-198 frames, stopped 0-4, mean speed scale 0.994-0.997) | PASS |
+| falls | 0 everywhere | **0** in walk, `mode=fall`, `mode=adv` | PASS |
+
+### Where the time went, and what changed
+
+1. **`vw::World::update` waited on the content lock.** Integrate and evict took the exclusive `mtx` while mesh and sky jobs held it shared. The windowed integrate p95 of about 5.5 ms was almost all lock wait, with a max of 123 ms. Changes:
+   - A separate `map_mtx` now guards only the section map structure; `find()` takes it shared.
+   - Evicted sections go to a two-generation grave and are freed on the pool once no reader registered before the eviction is still running (`ReadGuard` epochs).
+   - Deltas are applied before the lock.
+
+   Native lock wait p99 went from about 5 ms to 0.01 ms.
+2. **Collision had ~10x more triangles than it needed.** The biome moss carpet (`GROUND_COVER`, density 0.2) is 1 voxel high and solid, so the collider followed every moss tuft. Cover is now not collision (`cover_collides=false`); ground and flora stay solid. Results:
+   - Collision shape p95 went from 5.3 to 0.74-0.91 ms.
+   - Triangles per shape: p95 7,466 → 746-756.
+   - Native `cover` gate: 165,908 → 16,234 triangles over 48 forest sections. Every exposed ground top keeps an upward face (0 of 97,808 missing).
+   - Cost: the player stands on the ground under the moss, 1 voxel (about 6 cm) lower where moss grows (16,399 columns).
+3. **Upload was unbounded.** Finished sections went straight from the drain to RS mesh creation. Now:
+   - Drained outputs go into an upload queue, which dispatches nearest-first under a per-frame vertex budget (adaptive 100k-400k, about 200k used per frame on average). Stale items are dropped before any RS work.
+   - Collision shapes are built urgent-first (actor within 1 section), then by distance, under a time budget estimated from a running us/triangle estimate (clamped 0.1-3.0). A shape waiting over 30 frames goes first.
+   - An RS flush probe (`rs_flush_ms`) measured ~0 ms. Worker-side mesh creation is therefore not being committed inside our main-thread calls. The remaining main-thread cost is our own work.
+4. **Visibility resolve.** Per-frame hash sets are gone, and display states are cached in a dense per-focus chunk grid. A column needs 4 chunk lookups instead of 9 hash finds. Points already covered by an earlier focus window are skipped. Visibility p95 went from 6.8-7.1 to 1.74-1.76 ms.
+5. **Evictions in batches.** Tile and section evictions now hide the instance at once and queue the RIDs. At most 64 RIDs are freed per frame. In the earlier pass, evict p99 had been 5-7 ms in spikes.
+
+### Fence: prediction before freezing
+
+* `set_actor(id, pos, vel)` passes the actor's wished velocity. `vw::World` sweeps the collision ring along it for `collision_lookahead_s` (1 s by default).
+* Its schedule then has a collision-first pass, run before the focus rings. That pass needs only the 3x3 generated neighbours, not sky.
+* A generation that is already queued at a low ring priority gets boosted: a duplicate push at the higher priority, with a shared claim flag so it runs once. Without this the native fence gate held up to 64% of frames.
+* A keep region (wanted collision plus one column) adds hysteresis.
+* Walker: speed is capped so that it covers the ready collision reach (`collision_reach`) in 0.4 s, and recovers at 3/s. The fence hold remains the last resort and counts as `stopped`.
+* Native `fence_gate` (two actors apart at 25 m/s, 60 Hz real time):
+  * lookahead 0: held 42.8% / 49.8%;
+  * lookahead 1 s: **0.0% / 0.0%**, 500 / 500 m covered.
+
+### Round-2 gates (each fails before, passes after)
+
+| gate | before | after |
+|---|---|---|
+| `stream_tests.exe stream_gate`: World::update p95 < 3 ms, lock wait p99 < 1 ms | p95 7.3-8.8 ms, integrate lock wait p95 about 5 ms (round-1 code, same harness phases) | p95 0.78 ms, lock wait p99 0.01 ms |
+| `stream_tests.exe fence_gate`: lookahead 1 s held < 5%, and lookahead 0 holds more | lookahead 0 (= round 1): 42.8-49.8% | 0.0% |
+| `stream_tests.exe cover` (in `all`): solid cover at least doubles the collision triangles, which must now be gone; every exposed ground top keeps an upward face | cover solid (round 1): 165,908 triangles | 16,234 triangles (10.2x fewer), 0 of 97,808 tops uncovered |
+| `mode=adv` movement: `frozen_pct` = max(holds + stopped) / frames < 5 | 54.5% (base DLL + base scripts) | 0.0% |
+| windowed upload p95 < 4 ms (`mode=walk`) | 17.0-18.2 ms | 2.6-3.4 ms |
+
+### Round-1 gates on the final DLL
+
+| gate | result |
+|---|---|
+| `stream_tests.exe all` (map, invariance, lod, seam, seam_sweep, far, cover) | 0 failures; invariance all IDENTICAL, seed hashes unchanged; seam sweep 27 configs 0 uncovered rows; skirts off still 85,701 (the check still sees cracks) |
+| `mode=fall` | PASS: coverage 0/6,912 missing; drops 192/192 airborne, 0 falls; teleports 0 falls; sprint 0 falls; random walk 0 falls |
+| `mode=fall legacy=1` | FAIL as intended: drops 1 fall, teleports 8/8, sprint 1 (then wedged, 44 m in 60 s), random walk 6 |
+| `mode=adv` | PASS: total falls 0, movement 0.0% frozen |
+| `mode=adv legacy=1` | FAIL as intended: 10 falls (B teleports 7/7, border sprints 1 + 1, edge 1) |
+| `mode=seamat` | PASS: 0 uncovered rows |
+| run_ours / run_matter (scratch copy of probe_ours, final DLL) | **239/239 exact, 226/226 exact**, summary differences 0 |
+
+**Legacy now also turns the lookahead off** (`legacy=1` sets `look=0` unless `look=` is given). With the lookahead on, the unfenced legacy fall sweep passed (0 falls). Under `mode=adv legacy=1`, only 1 fall was left (border sprint 0). The prediction alone keeps up most of the time, so legacy would lose its teeth. The lookahead is a speed-up, not a guarantee; the fence stays the rule.
+
+### What still fails / not done
+
+* **The 2 km walk is not hitch-free.** 4.6-6.7% of frames are over 33 ms (base: 31%), with frame p99 40-43 ms and max 446-536 ms (single stalls). Our main-thread update p50 is 2.2 ms. Most of the 20 ms p50 frame is render/GPU (flora shadows, see the static frame cost above). That was measured on a busy machine; **no idle-machine run was made.**
+* `upload_ms` p99 6.8-7.6 ms and max about 22 ms. Single `apply` items still reach 17 ms max (an RS call that blocks now and then); `evict_ms` max 26 ms.
+* `TerrainStreamer.update` p95 7.2-7.8 ms is the sum of upload, visibility, world, scheduling and eviction. The parts are each under 4 ms at p95, but they do not all peak on the same frame.
+* Worker mesh jobs: p95 about 11.9 ms, LOD chunk jobs p95 29 ms, both off the main thread. The section gen criterion is TerrainFn only.
+* Collision cover: a walker stands about 6 cm lower in moss. `cover_collides=1` restores the round-1 behaviour.
 
 ## Fix pass 2026-12-11 (independent verification findings)
 
@@ -121,7 +202,7 @@ from reaching ground before it has collision. The fence is the fix, and this is 
 
 ## Known gaps / what still fails
 
-* **No-hitch walk and upload < 4 ms/frame both fail** (numbers above).
+* **No-hitch walk still fails** (4.6-6.7% of frames over 33 ms on a busy machine; round 2 above). Upload < 4 ms/frame now passes at p95 (2.6-3.4 ms), not at p99.
 * The render seam probe is inconclusive (see the table). Diagonal tile corners are not separately proven. The
   numeric check covers the 4 edges of each tile.
 * Ground cover and flora exist only at full res. The LOD band shows bare tops in the biome top colour. In the
@@ -129,9 +210,65 @@ from reaching ground before it has collision. The fence is the fix, and this is 
   the full-res border, and the far-field step-down at the LOD edge is up to about 1.6 m.
 * Prefabs must be placed before their area streams (no re-generation of loaded sections).
 * Vertical scale is compressed (0.7 voxels per map metre). The 4 km map ends at +-2 km and is clamped beyond.
-* The 12-11 fix-pass DLL is only in `spikes/stream/bin`, so `game_bin` still holds the pre-fix build. The lead
-  should rebuild with `gdx/build.sh` when deploying.
-* The fence freezes a 25 m/s player about half the time (F3b above). This needs a design call.
+* The round-2 DLL (1,993,216 bytes, built in private `~/sstream2`) is only in `spikes/stream/bin`, so `game_bin` still
+  holds an older build. The lead should rebuild with `gdx/build.sh` when deploying.
+* F3b (fence freezes a 25 m/s player half the time) is resolved in round 2 by lookahead + slowing: 0% held.
 * The first spike DLL (built by `gdx/build.sh` into `game_bin`, copied only to `spikes/stream/bin`) is 1.85 MB against
   2.48 MB for older builds. The cause is unexplained (probably build flags). The run_ours/run_matter gates were
   run on it.
+
+## Fix pass 2 (2026-12-11, verification of round 2)
+
+Base for every "before" below is the round-2 final (DLL md5 a4ed6a3e, the verifier's source snapshot). The fixed
+DLL is md5 558d1a86 (1,995,776 bytes), built in a private WSL directory (`~/sstream3`) and copied only to
+`spikes/stream/bin`. `game_bin/`, `game/bin` and `analysis/probe_ours/bin` were not touched; the regression ran on a
+scratch copy of probe_ours. The machine was busy: 2-6 Godot processes from the other workflow during most runs.
+
+| finding | status | fix | gate: before -> after |
+|---|---|---|---|
+| 8 generation churn for an actor outside every focus ring | CONFIRMED, fixed | `vw::World::update` builds the collision rings before the evict pass. With the lookahead on, the keep set (wanted collision + one column round each actor) keeps its section states, and it plus its 3x3 neighbours keep their generated content, wherever the focus points are. Lookahead 0 evicts exactly as in round 1. | `stream_tests.exe churn_gate`, far actor 20 columns away, 8 s: lookahead 1 s **5,534 / 5,620 generations** (6.6x lookahead 0's 841), collision round the actor MISSING, update p95 38.9-43.9 ms -> **890 generations**, collision READY, update p95 1.3-2.95 ms (3 runs) |
+| 9 collision-job churn above ~40 m/s | CONFIRMED, fixed (same change) | as above: the swept ring keeps its section states past Rm + evict_margin | `churn_gate`, COLLISION outputs per distinct section, 10 s: 45 m/s **2.71**, 60 m/s **2.02**, 100 m/s 3.13 -> **1.00, 1.00-1.01, 1.04-1.07** (3 runs); 25 m/s 1.00 both |
+| 10 movement gate passes a walker that never moved | CONFIRMED, fixed | `movement_gate()`: frozen < 5% **and** both walkers cover >= 60% of the planned distance | `mode=adv legacy=1`: walkers covered 0.14 m / 0.14 m of 504; before printed `movement PASS`, now `movement FAIL`. `mode=selftest`: 5 recorded cases (legacy 0 m, two round-2 finals, round-1 base 46%, one walker stuck) all give the expected verdict |
+| 11a `cover_collides` changed mid-stream | PLAUSIBLE, fixed | only before `configure()`; later calls are ignored with an error (workers read `solid_tab`). `get_state()` reports `cover_collides`. The spike now sets it before `configure()`. | `mode=selftest`: old DLL FAIL (option not fixed, state not reported) -> PASS with covercoll 0 and 1 |
+| 11b `register_material(dedupe)` onto a non-solid cover id | PLAUSIBLE, CONFIRMED by the gate, fixed | dedupe reuses an equal material only if its solidity is the default one; ids handed out by `register_material` are pinned (`World::mat_pinned`) and `set_cover_collision` never makes a pinned id non-solid. Volumes registered first keep the shared id solid (the cover moss on that id collides again, round-1 behaviour). | `stream_tests.exe matdedupe` (in `all`): both orders, building moss solid 0 -> 1 |
+| 11c `rid_free_q` 64 RIDs per frame | PLAUSIBLE, measured, not changed | new metric `rid_free_backlog_max` | 2 km walk: max 1,026 / 1,098 RIDs queued, i.e. drained in about 17 frames at 64/frame. Not measured under repeated far teleports (`mode=adv` does not write metrics) |
+| 11d `walker_max_path_error_m` 16.8 | pre-existing, not changed | — | 16.8-16.9 in every walk |
+
+Note on the movement threshold: the verifier suggested 80%. On this machine the fenced `mode=adv` walker A covered 415
+of 504 m (82%, slowed 560 frames, never held), so 80% would be a flaky gate. 60% still fails the walker that never
+moved and the round-1 base (46%).
+
+**Held frames above 40 m/s are a throughput limit, not churn.** In `churn_gate` the 45 and 60 m/s held fractions were
+0.0% in two runs and 12-37% in one (with 4 other Godot processes); 100 m/s held 31-36% in every run. The two
+moving focus rings alone need more column generations per second than 6 workers deliver at those speeds. The gate
+checks holding at 25 m/s only (0.0% in all runs) and reports the rest.
+
+### Gates on the fixed DLL / build
+
+| gate | result |
+|---|---|
+| `stream_tests.exe all` (map, invariance, lod, seam, seam_sweep, far, cover, matdedupe) | 0 failures; invariance all IDENTICAL; seam sweep 27 configs 0 uncovered; skirts off 85,701 (teeth); cover 165,908 -> 16,234 triangles |
+| `stream_tests.exe stream_gate` x2 | World::update p95 0.56 / 0.76 ms, lock wait p99 0.01 / 0.01 ms: PASS |
+| `stream_tests.exe fence_gate` x2 | lookahead 1 s held 0.0% / 0.0% (500 / 500 m); lookahead 0 held 61.2% / 56.3%: PASS |
+| `stream_tests.exe churn_gate` (new) | 0 failures (numbers above); before: 5-6 failures |
+| `vw_tests.exe` unit / invariance / race / focus | 0 failures each |
+| content check (verifier's `v_tests fx ... verify`, built on the fixed source): 3 actors + reversal + teleports every 1 s + stalls + 8 threads; 60 m/s; focus fixed while 2 actors run away (actors outside every ring); teleports + stalls; 4 actors at 45 m/s with a fixed focus | **0 of 1,137 / 1,009 / 555 / 588 / 667** live collision shapes differ from a fresh reference |
+| `mode=fall` | PASS: coverage 0/6,912 missing, drops 192/192 airborne 0 falls, teleports 0, sprint 400 m in 16.5 s (0 holds, 7 stopped, 28 slowed), random walk 0 |
+| `mode=fall legacy=1` | FAIL as intended: drops 1, teleports 8, sprint 1, random walk 6 |
+| `mode=adv` | PASS: 0 falls, drops 192/192; apart frozen 2.2%, covered 415 / 448 of 504 m; border sprints 13.5 / 13.9 s; edge 0 falls |
+| `mode=adv legacy=1` | FAIL as intended: 10 falls, and now movement FAIL too (0.14 m covered) |
+| `mode=seamat` | PASS, 0 uncovered rows |
+| `mode=selftest` (new) | PASS (old DLL: FAIL) |
+| 2 km walk, windowed, interleaved f1 / base / f2 | final: frame p95 26.6 / 29.1 ms, over 33 ms 0.80% / 1.78%, upload p95 2.11 / 2.54 ms (p99 5.2 / 6.2), World::update p95 1.32 / 1.44 ms, 0 falls, 0 fence holds. Base (a4ed): p95 27.8, 1.20%, upload p95 2.55. Same within noise: the walker is a focus point, so these fixes do not touch it |
+| run_ours / run_matter (scratch probe copy, fixed DLL) | **239/239 exact, 226/226 exact**, 0 summary differences |
+
+### Still failing / open
+
+* The 2 km walk is still not hitch-free: 0.8-1.8% of frames over 33 ms, one 425-439 ms stall per run, upload p99
+  above 4 ms. The windowed runs again logged about 11,000 `Couldn't get Vulkan surface capabilities` errors each, so
+  present/GPU cost may be missing from the frame times. A run with the display on is still needed.
+* Under this load the verifier's teleport-every-1 s scenario held the teleporting actor 21-25% with both the base and
+  the fixed build (interleaved, 2 runs each); the verifier measured 2.2% on a quieter machine. Not a regression.
+* Above about 40 m/s, holding depends on load (see above). Mounts or flight need more generation throughput or a
+  bigger lead (lookahead) on the generation side.
+* `rid_free_q` backlog under repeated far teleports was not measured.

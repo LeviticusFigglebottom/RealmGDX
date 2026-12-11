@@ -1,44 +1,52 @@
 {
   "apart": {
     "a_falls": 0,
-    "a_holds": 556,
-    "a_m": 265.333557128906,
+    "a_holds": 0,
+    "a_m": 415.422119140625,
+    "a_slowed": 560,
+    "a_stopped": 0,
     "b_falls": 0,
-    "b_holds": 579,
-    "b_m": 258.877288818359,
+    "b_holds": 0,
+    "b_m": 448.057403564453,
+    "b_slowed": 262,
+    "b_stopped": 26,
     "frames": 1200,
+    "frozen_pct": 2.16666666666667,
     "planned_m": 504.000000000004,
     "seconds": 20.0000000000001,
-    "spikes": 49
+    "spikes": 42
   },
   "border_sprint_0": {
     "falls": 0,
-    "max_off_line": 0.00042724609375,
-    "metres": 300.233581542969,
-    "seconds": 19.2333333333335
+    "max_off_line": 0.0000152587890625,
+    "metres": 300.268218994141,
+    "seconds": 13.5166666666669
   },
   "border_sprint_1": {
     "falls": 0,
     "max_off_line": 0.0,
-    "metres": 300.091156005859,
-    "seconds": 17.016666666667
+    "metres": 300.202880859375,
+    "seconds": 13.9000000000003
   },
   "edge": {
     "falls": 0,
-    "reached_x": 2150.16186523438,
-    "seconds": 10.6666666666668
+    "reached_x": 2150.1474609375,
+    "seconds": 11.0833333333335
   },
   "events_a": [],
   "events_b": [],
   "legacy": 0,
   "mode": "adv",
+  "movement_pass": true,
   "options": {
     "budget": 3000,
     "coll": 2,
     "collbudget": 1500,
+    "covercoll": 0,
     "far": 8,
     "faron": 1,
     "flora": 1.0,
+    "flushms": 1.6,
     "fly_speed": 10.0,
     "fps": 60,
     "fx": 40,
@@ -49,21 +57,24 @@
     "lod_threads": 4,
     "lodon": 1,
     "lodshadows": 1,
+    "look": 1000,
     "mesh": 10,
     "minutes": 1.0,
     "mode": "adv",
     "near": 4,
-    "out": "",
+    "out": "C:/Users/Aaron/AppData/Local/Temp/claude/s/494693102228/scratchpad/sfix3/out/adv_f.json",
     "players": 2,
     "seed": 7,
     "shot": "",
     "shots": 3,
     "skirts": 1,
+    "slow": 1,
     "speed": 10.0,
     "spikes": 0,
     "sunshadows": 1,
     "threads": 6,
-    "trace": 0
+    "trace": 0,
+    "upv": 0
   },
   "pass": true,
   "real_drops": {
@@ -74,24 +85,30 @@
   "teleport_other": {
     "a_falls": 0,
     "b_falls": 0,
-    "spikes": 93,
+    "spikes": 88,
     "teleports": 7
   },
   "total_falls": 0,
   "walker_a": {
     "fall_guards": 0,
     "falls": 0,
-    "fence_holds": 2280,
-    "max_depth_m": 0.00140190124511719,
+    "fence_holds": 365,
+    "max_depth_m": 0.00184822082519531,
+    "mean_speed_scale": 0.861609735949083,
     "respawns": 0,
-    "spawn_holds": 231
+    "slowed_frames": 1576,
+    "spawn_holds": 193,
+    "stopped_frames": 68
   },
   "walker_b": {
     "fall_guards": 0,
     "falls": 0,
-    "fence_holds": 718,
-    "max_depth_m": 0.0000667572021484375,
+    "fence_holds": 0,
+    "max_depth_m": 0.000425338745117188,
+    "mean_speed_scale": 0.903390501753549,
     "respawns": 0,
-    "spawn_holds": 608
+    "slowed_frames": 759,
+    "spawn_holds": 198,
+    "stopped_frames": 129
   }
 }

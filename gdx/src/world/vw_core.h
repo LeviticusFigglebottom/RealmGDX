@@ -218,17 +218,43 @@ public:
 	// ---- materials (16-bit global ids; id 0 = air)
 	std::vector<Material> mats;        // 65536
 	std::vector<uint8_t> solid_tab;    // 65536: id != 0 && sway <= 0 (collision solidity)
+	// 65536: 1 = handed out by register_material (a volume palette, e.g. a building). sm::set_cover_collision never
+	// makes a pinned id non-solid, so a building material equal to a cover material keeps colliding in either order.
+	std::vector<uint8_t> mat_pinned;
 	int next_mat = 1;
 	void set_material(int id, const Material &m);
-	int register_material(const Material &m, bool dedupe);  // returns global id
+	// Returns the global id. dedupe: reuse an equal material only if its collision solidity is the default one for
+	// m (a non-colliding cover id is never reused for a solid material).
+	int register_material(const Material &m, bool dedupe);
 
-	// ---- storage (sections are guarded by mtx: shared for worker reads, exclusive for main-thread writes)
+	// ---- storage. Section CONTENT is guarded by mtx: shared for worker reads, exclusive for main-thread edits.
+	// The map STRUCTURE (insert / erase) is guarded by map_mtx, held only for single lookups, so streaming
+	// integration and eviction never wait for a running mesh / sky job (round 2: the exclusive mtx wait was most of
+	// the main-thread update cost). Evicted sections are freed only after every job that could still hold a pointer
+	// to them has finished (ReadGuard epochs, see update()).
 	mutable std::shared_mutex mtx;
+	mutable std::shared_mutex map_mtx;
 	std::unordered_map<int64_t, std::shared_ptr<Section>> secs;
 	Section *find(int sx, int sy, int sz) const {
+		std::shared_lock<std::shared_mutex> lk(map_mtx);
 		auto it = secs.find(skey(sx, sy, sz));
 		return it == secs.end() ? nullptr : it->second.get();
 	}
+	// A worker's read of section content: shared content lock + registration in the current reclaim epoch.
+	struct ReadGuard {
+		const World &w;
+		int g = 0;
+		std::shared_lock<std::shared_mutex> lk;
+		explicit ReadGuard(const World &w_) : w(w_), lk(w_.mtx) {
+			for (;;) {
+				g = w.rgen.load();
+				w.rc(g).fetch_add(1);
+				if (w.rgen.load() == g) break;
+				w.rc(g).fetch_sub(1);
+			}
+		}
+		~ReadGuard() { w.rc(g).fetch_sub(1); }
+	};
 	Section *ensure(int sx, int sy, int sz);  // exclusive lock held by caller
 	uint16_t get_voxel(int x, int y, int z) const;  // no lock (main thread)
 	void fill_padded(int ox, int oy, int oz, int nx, int ny, int nz, Padded &P) const;  // shared lock held by caller
@@ -285,6 +311,12 @@ public:
 	}
 	size_t focus_count() const { return 1 + extra_focus.size(); }
 	void set_actor(int id, int vx, int vy, int vz);
+	// Actor velocity in voxels per second (default 0). With collision_lookahead_s > 0 every actor's collision ring
+	// is swept along its velocity for that many seconds, and that ring is scheduled FIRST (ahead of every mesh,
+	// sky and ring-generation job, without the sky dependency a mesh needs): collision for the ground ahead of the
+	// motion exists before the actor gets there (round 2, fence movement cost). 0 = round-1 behaviour exactly.
+	void set_actor_velocity(int id, float vx, float vy, float vz);
+	float collision_lookahead_s = 0.0f;
 	void remove_actor(int id);
 	void update();                      // main thread: integrate results, schedule jobs, evict
 	bool drain(Output &o);              // main thread: next output (meshes ready for upload, evictions...)
@@ -301,17 +333,37 @@ public:
 	std::atomic<int64_t> c_gen{ 0 }, c_mesh{ 0 }, c_sky{ 0 }, c_coll{ 0 };
 	std::atomic<int64_t> t_gen_us{ 0 }, t_mesh_us{ 0 }, t_sky_us{ 0 }, t_coll_us{ 0 };
 	std::vector<float> mesh_ms;         // per mesh job (worker time incl. copy), main thread only
+	int64_t prof_us[6] = { 0, 0, 0, 0, 0, 0 };  // last update(): integrate, evict, schedule, total, lock waits (integrate, evict)
+	size_t grave_size() const { return grave_new.size() + grave_old.size(); }
 	std::mutex mesh_ms_m;
 
 private:
 	int focus[3] = { 0, 0, 0 };
 	std::vector<std::array<int, 3>> extra_focus;
+	// reclaim epochs for evicted sections (ReadGuard)
+	mutable std::atomic<int> rgen{ 0 }, rc0{ 0 }, rc1{ 0 };
+	std::atomic<int> &rc(int g) const { return g ? rc1 : rc0; }
+	std::vector<std::shared_ptr<Section>> grave_new, grave_old;
+	void reclaim();
 	std::map<int, std::array<int, 3>> actors;
+	std::map<int, std::array<float, 3>> actor_vel;
+	// collision rings of this update: want (actor box swept along the velocity) and keep (want + a one-column margin
+	// round the current box, so a column does not flip on and off at the edge)
+	std::unordered_map<int64_t, int> coll_want;  // column -> priority (Chebyshev columns from the actor, swept)
+	std::unordered_set<int64_t> coll_keep;
+	void build_collision_rings();
+	void push_gen(int sx, int sz, int64_t prio);
+	void push_sec(int sx, int sy, int sz, int64_t prio, bool do_mesh, bool do_coll);
 	std::unique_ptr<Pool> pool;
 	std::atomic<int> inflight{ 0 };
 	// state: 0 none, 1 queued, 2 ready. occ_serial: re-stamped (from occ_ctr) when the column is queued for generation
 	// and whenever an occupancy change lands within sky reach; sky_job: stamp of the sky bake in flight.
-	struct ColState { uint8_t state = 0; bool sky_q = false, sky_ok = false; uint32_t occ_serial = 0, sky_job = 0; };
+	// gen_claim / gen_prio: a queued generation can be re-pushed at a higher priority (the collision pass); the first
+	// copy to start claims it and the others return at once.
+	struct ColState {
+		uint8_t state = 0; bool sky_q = false, sky_ok = false, has_sst = false; uint32_t occ_serial = 0, sky_job = 0;
+		int64_t gen_prio = 0; std::shared_ptr<std::atomic<bool>> gen_claim;
+	};
 	uint32_t occ_ctr = 0;
 	std::vector<std::array<int, 3>> ring;  // (dx, dz, d2) sorted, per World (was a function static)
 	int ring_r = -1;
@@ -327,6 +379,7 @@ private:
 	std::vector<MeshRes> mesh_res;
 	std::deque<Output> out_q;
 	bool want_collision(int sx, int sz) const;
+	bool keep_collision(int sx, int sz) const;
 	void evict_column(int sx, int sz);
 };
 

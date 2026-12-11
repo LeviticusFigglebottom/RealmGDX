@@ -25,6 +25,7 @@ TerrainStreamer::TerrainStreamer() {}
 TerrainStreamer::~TerrainStreamer() {
 	lod_pool.reset();  // join workers before anything they touch goes away
 	clear();
+	if (probe_inst.is_valid() && RenderingServer::get_singleton()) RenderingServer::get_singleton()->free_rid(probe_inst);
 }
 
 // ---------------------------------------------------------------- setup
@@ -125,9 +126,17 @@ void TerrainStreamer::configure(int height_voxels, const Dictionary &radii, int 
 	W->mesh_radius = Rm;
 	W->collision_radius = Rcoll;
 	W->terrain = terrain;
+	W->collision_lookahead_s = coll_lookahead_ms / 1000.0f;
 	mp = W->mp;
 	W->start_streaming(MAX(1, world_threads));
+	streaming = true;
 	lod_pool.reset(new vw::Pool(MAX(1, lod_threads)));
+	apply_cover_collision();
+}
+
+void TerrainStreamer::apply_cover_collision() {
+	if (!W || !map) return;
+	sm::set_cover_collision(*map, W->mats.data(), W->solid_tab.data(), opt_cover_collides, W->mat_pinned.data());
 }
 
 void TerrainStreamer::set_option(const String &key, const Variant &v) {
@@ -138,7 +147,26 @@ void TerrainStreamer::set_option(const String &key, const Variant &v) {
 	else if (key == "shadows_lod") opt_shadows_lod = v;
 	else if (key == "max_lod_inflight") max_lod_inflight = (int)v;
 	else if (key == "collision_budget_usec") coll_budget_us = (int)v;
-	else ERR_PRINT("TerrainStreamer: unknown option " + key);
+	else if (key == "cover_collides") {
+		// Before configure only (fix pass 2, verification note 11): mid-stream, workers read solid_tab while this
+		// writes it, and shapes already built would keep the old solidity.
+		if (streaming) {
+			ERR_PRINT("TerrainStreamer: cover_collides must be set before configure(); ignored");
+			return;
+		}
+		opt_cover_collides = v;
+		apply_cover_collision();
+	} else if (key == "collision_lookahead_ms") {
+		coll_lookahead_ms = MAX(0, (int)v);
+		if (W) W->collision_lookahead_s = coll_lookahead_ms / 1000.0f;
+	} else if (key == "upload_vertices") {  // fixed per-frame vertex budget (turns the adaptive budget off)
+		up_vtx_budget = MAX(1000, (int)v);
+		opt_adaptive = false;
+	} else if (key == "upload_adaptive") opt_adaptive = v;
+	else if (key == "upload_flush_ms") {  // adaptive target: the RS flush per frame is kept within [0.5x, 1x] of this
+		flush_hi_ms = MAX(0.2f, (float)(double)v);
+		flush_lo_ms = flush_hi_ms * 0.5f;
+	} else ERR_PRINT("TerrainStreamer: unknown option " + key);
 }
 
 void TerrainStreamer::free_sec(SecObj &o) {
@@ -146,6 +174,24 @@ void TerrainStreamer::free_sec(SecObj &o) {
 	PhysicsServer3D *ps = PhysicsServer3D::get_singleton();
 	if (o.inst.is_valid() && rs) rs->free_rid(o.inst);
 	if (o.mesh.is_valid() && rs) rs->free_rid(o.mesh);
+	if (o.body.is_valid() && ps) ps->free_rid(o.body);
+	if (o.shape.is_valid() && ps) ps->free_rid(o.shape);
+	o.inst = o.mesh = o.body = o.shape = RID();
+}
+void TerrainStreamer::free_tile_later(Tile &t) {
+	RenderingServer *rs = RenderingServer::get_singleton();
+	if (t.inst.is_valid() && t.vis && rs) rs->instance_set_visible(t.inst, false);
+	if (t.inst.is_valid()) rid_free_q.push_back(t.inst);
+	if (t.mesh.is_valid()) rid_free_q.push_back(t.mesh);
+	t.inst = t.mesh = RID();
+	t.vis = false;
+}
+void TerrainStreamer::free_sec_later(SecObj &o) {
+	RenderingServer *rs = RenderingServer::get_singleton();
+	PhysicsServer3D *ps = PhysicsServer3D::get_singleton();
+	if (o.inst.is_valid() && rs) rs->instance_set_visible(o.inst, false);
+	if (o.inst.is_valid()) rid_free_q.push_back(o.inst);
+	if (o.mesh.is_valid()) rid_free_q.push_back(o.mesh);
 	if (o.body.is_valid() && ps) ps->free_rid(o.body);
 	if (o.shape.is_valid() && ps) ps->free_rid(o.shape);
 	o.inst = o.mesh = o.body = o.shape = RID();
@@ -167,6 +213,10 @@ void TerrainStreamer::clear() {
 			if (r.mesh.is_valid()) RenderingServer::get_singleton()->free_rid(r.mesh);
 		results.clear();
 	}
+	up_q.clear();
+	if (RenderingServer::get_singleton())
+		for (RID &r : rid_free_q) RenderingServer::get_singleton()->free_rid(r);
+	rid_free_q.clear();
 	for (auto &kv : secs) free_sec(kv.second);
 	for (auto &kv : ctiles) free_tile(kv.second);
 	for (auto &kv : chunks) free_tile(kv.second);
@@ -184,13 +234,23 @@ void TerrainStreamer::set_focus_points(const PackedVector3Array &pts) {
 	}
 	if (W && !focus.empty()) W->set_focus_points(focus);
 }
-void TerrainStreamer::set_actor(int id, const Vector3 &p) {
+void TerrainStreamer::set_actor(int id, const Vector3 &p, const Vector3 &v) {
 	actors[id] = { (int)Math::floor(p.x), (int)Math::floor(p.y), (int)Math::floor(p.z) };
-	if (W) W->set_actor(id, actors[id][0], actors[id][1], actors[id][2]);
+	actor_vel[id] = { v.x, v.y, v.z };
+	if (W) {
+		W->set_actor(id, actors[id][0], actors[id][1], actors[id][2]);
+		W->set_actor_velocity(id, v.x, v.y, v.z);
+	}
 }
 void TerrainStreamer::remove_actor(int id) {
 	actors.erase(id);
+	actor_vel.erase(id);
 	if (W) W->remove_actor(id);
+}
+int TerrainStreamer::actor_cheb(int sx, int sz) const {
+	int d = INT32_MAX;
+	for (auto &a : actors) d = MIN(d, MAX(std::abs(sx - floordiv(a.second[0], SEC)), std::abs(sz - floordiv(a.second[2], SEC))));
+	return d;
 }
 
 int TerrainStreamer::cheb_cols(int sx, int sz) const {
@@ -284,30 +344,16 @@ void TerrainStreamer::take_output(vw::Output &o) {
 				s.mesh_out = true;
 				break;
 			}
-			// convert + create the RS mesh on the pool, nearest first; the old mesh (if any) stays until it lands
+			// queued for the budgeted upload (nearest first); the old mesh (if any) stays until the new one lands
 			int d = cheb_cols(o.sx, o.sz);
-			int64_t prio = (int64_t)d * d * 4 + 1;
-			std::shared_ptr<vw::SectionMesh> m = o.mesh;
-			uint32_t ticket = s.ticket;
-			RID mats[3] = { mat_voxel, mat_sway, mat_glow };
-			RID m0 = mats[0], m1 = mats[1], m2 = mats[2];
-			sec_inflight++;
-			m_sec_inflight_max = MAX(m_sec_inflight_max, (int64_t)sec_inflight.load());
-			lod_pool->push(prio, [this, m, key, ticket, m0, m1, m2]() {
-				auto t0 = std::chrono::steady_clock::now();
-				RID ms[3] = { m0, m1, m2 };
-				Res r{ 3, key, ticket, make_rs_mesh(m->s, 3, ms), (int)((m->s[0].idx.size() + m->s[1].idx.size() + m->s[2].idx.size()) / 6), 0.0f };
-				r.ms = (float)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-				{
-					std::lock_guard<std::mutex> lk(res_m);
-					results.push_back(std::move(r));
-				}
-				sec_inflight--;
-			});
+			UpItem u{ 3, key, s.ticket, (int64_t)d * d * 4 + 1, o.mesh, nullptr, 0, 0.0f, 0 };
+			for (int k = 0; k < 3; k++) u.verts += o.mesh->s[k].verts();
+			up_q.push_back(std::move(u));
+			up_sorted = false;
 			break;
 		}
 		case vw::Output::COLLISION: {
-			coll_pending[key] = CollPending{ o.sx, o.sy, o.sz, o.faces };
+			coll_pending[key] = CollPending{ o.sx, o.sy, o.sz, o.faces, m_frames };
 			break;
 		}
 		case vw::Output::COLLISION_OFF: {
@@ -323,7 +369,7 @@ void TerrainStreamer::take_output(vw::Output &o) {
 			coll_pending.erase(key);
 			auto it = secs.find(key);
 			if (it == secs.end()) break;
-			free_sec(it->second);
+			free_sec_later(it->second);
 			secs.erase(it);  // an in-flight conversion finds no entry (or a new ticket) and frees its mesh
 			break;
 		}
@@ -352,7 +398,11 @@ void TerrainStreamer::build_collision(int64_t key, const CollPending &c) {
 		ps->body_set_space(s.body, space);
 	}
 	s.coll = true;
-	m_coll_ms.push_back((float)(now_us() - a) / 1000.0f);
+	float us = (float)(now_us() - a);
+	m_coll_ms.push_back(us / 1000.0f);
+	size_t tris = c.faces ? c.faces->size() / 9 : 0;
+	m_coll_tris.push_back((float)tris);
+	if (tris >= 200) coll_us_per_tri = CLAMP(0.9f * coll_us_per_tri + 0.1f * (us / tris), 0.1f, 3.0f);  // clamp: a preempted build must not stall the budget
 }
 
 void TerrainStreamer::apply_result(Res &r) {
@@ -473,20 +523,23 @@ void TerrainStreamer::schedule_lod() {
 		int kind = w.kind, x = w.x, z = w.z;
 		uint32_t ticket = t.ticket;
 		RID lm = mat_lod, fm = mat_far;
-		lod_pool->push(w.prio * 4 + (kind == 0 ? 0 : 2), [this, T, mats, mpp, sk, fpp, kind, x, z, k, ticket, lm, fm]() {
+		int64_t up_prio = w.prio * 4 + (kind == 0 ? 0 : 2);
+		lod_pool->push(up_prio, [this, T, mats, mpp, sk, fpp, kind, x, z, k, ticket, up_prio]() {
 			auto t0 = std::chrono::steady_clock::now();
 			Res r{ kind, k, ticket, RID(), 0, 0.0f };
+			r.buf = std::make_shared<vw::MeshBuf>();
+			r.prio = up_prio;
 			if (kind == 2) {
 				sm::FarMesh F;
 				sm::build_far_tile(*T, fpp, mpp, x, z, F);
 				r.quads = (int)(F.m.idx.size() / 6);
-				r.mesh = make_rs_mesh(&F.m, 1, &fm);
+				*r.buf = std::move(F.m);
 			} else {
 				sm::LodMesh L;
 				if (kind == 0) sm::build_lod_tile(*T, mats, mpp, x, z, 1, sk, L);
 				else sm::build_lod_tile(*T, mats, mpp, x * CHUNK, z * CHUNK, CHUNK, sk, L);
 				r.quads = (int)(L.m.idx.size() / 6);
-				r.mesh = make_rs_mesh(&L.m, 1, &lm);
+				*r.buf = std::move(L.m);
 			}
 			r.ms = (float)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 			{
@@ -496,6 +549,57 @@ void TerrainStreamer::schedule_lod() {
 			lod_inflight--;
 		});
 	}
+}
+
+// Budgeted RS mesh creation: nearest first, at most up_vtx_budget vertices a frame (at least one item). Items whose
+// section / tile was evicted or superseded meanwhile are dropped without creating anything.
+void TerrainStreamer::dispatch_uploads() {
+	m_up_queue_max = MAX(m_up_queue_max, (int64_t)up_q.size());
+	if (up_q.empty()) { m_up_vtx.push_back(0); return; }
+	if (!up_sorted) std::stable_sort(up_q.begin(), up_q.end(), [](const UpItem &a, const UpItem &b) { return a.prio < b.prio; });
+	up_sorted = true;
+	size_t vtx = 0, i = 0, n = 0;
+	for (; i < up_q.size(); i++) {
+		UpItem &u = up_q[i];
+		bool live;
+		if (u.kind == 3) {
+			auto it = secs.find(u.key);
+			live = it != secs.end() && it->second.ticket == u.ticket;
+		} else {
+			auto &M = u.kind == 0 ? ctiles : (u.kind == 1 ? chunks : fars);
+			auto it = M.find(u.key);
+			live = it != M.end() && it->second.ticket == u.ticket && it->second.state == 1;
+		}
+		if (!live) { m_up_dropped++; continue; }  // dropped
+		if (n > 0 && (double)(vtx + u.verts) > up_vtx_budget) break;
+		vtx += u.verts;
+		n++;
+		m_up_n[u.kind]++;
+		m_up_v[u.kind] += (int64_t)u.verts;
+		sec_inflight++;
+		m_sec_inflight_max = MAX(m_sec_inflight_max, (int64_t)sec_inflight.load());
+		UpItem job = std::move(u);
+		RID mats[3] = { mat_voxel, mat_sway, mat_glow };
+		RID m0 = mats[0], m1 = mats[1], m2 = mats[2], lm = mat_lod, fm = mat_far;
+		lod_pool->push(job.prio, [this, job, m0, m1, m2, lm, fm]() {
+			auto t0 = std::chrono::steady_clock::now();
+			Res r{ job.kind, job.key, job.ticket, RID(), job.quads, job.build_ms };
+			if (job.kind == 3) {
+				RID ms[3] = { m0, m1, m2 };
+				r.mesh = make_rs_mesh(job.sec->s, 3, ms);
+				r.quads = (int)((job.sec->s[0].idx.size() + job.sec->s[1].idx.size() + job.sec->s[2].idx.size()) / 6);
+				r.ms = 0.0f;
+			} else r.mesh = make_rs_mesh(job.tile.get(), 1, job.kind == 2 ? &fm : &lm);
+			r.ms += (float)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+			{
+				std::lock_guard<std::mutex> lk(res_m);
+				results.push_back(std::move(r));
+			}
+			sec_inflight--;
+		});
+	}
+	up_q.erase(up_q.begin(), up_q.begin() + i);
+	m_up_vtx.push_back((float)vtx);
 }
 
 // ---------------------------------------------------------------- visibility
@@ -518,17 +622,24 @@ void TerrainStreamer::resolve_visibility() {
 	for (int64_t k : touched) col_done[k] = col_complete(vw::ckey_x(k), vw::ckey_z(k));
 	touched.clear();
 	auto done = [&](int sx, int sz) { auto it = col_done.find(ck(sx, sz)); return it != col_done.end() && it->second; };
-	// 1. chunk display states
-	std::unordered_set<int64_t> seen;
-	for (auto &f : focus) {
+	// 1. chunk display states. Round 2: no per-frame hash sets; a chunk inside an earlier focus point's window is
+	// skipped (same state either way), and the windows' display states are cached in small dense grids below.
+	auto earlier = [&](size_t fi, int x, int z, int shift, int R) {  // inside the window of a focus before fi?
+		for (size_t j = 0; j < fi; j++)
+			if (std::abs(x - floordiv(focus[j][0], shift)) <= R && std::abs(z - floordiv(focus[j][2], shift)) <= R) return true;
+		return false;
+	};
+	for (size_t fi = 0; fi < focus.size(); fi++) {
+		auto &f = focus[fi];
 		int fcx = floordiv(f[0], SEC * CHUNK), fcz = floordiv(f[2], SEC * CHUNK);
 		int R = lod_chunks + 1;
 		for (int cz = fcz - R; cz <= fcz + R; cz++)
 			for (int cx = fcx - R; cx <= fcx + R; cx++) {
+				if (fi > 0 && earlier(fi, cx, cz, SEC * CHUNK, R)) continue;
 				int64_t k = ck(cx, cz);
-				if (!seen.insert(k).second) continue;
 				int dn = chunk_dist_cols(cx, cz), dc = chunk_cheb(cx, cz);
-				uint8_t cur = disp.count(k) ? disp[k] : D_NONE, nw = cur;
+				auto dit = disp.find(k);
+				uint8_t cur = dit != disp.end() ? dit->second : D_NONE, nw = cur;
 				auto cr = chunk_ready.find(k);
 				bool all16 = cr != chunk_ready.end() && cr->second >= CHUNK * CHUNK;
 				auto chit = chunks.find(k);
@@ -539,7 +650,8 @@ void TerrainStreamer::resolve_visibility() {
 				else if (dc > lod_chunks) nw = (cur != D_NONE && dc <= lod_chunks + 1) ? cur : D_NONE;  // hysteresis ring
 				if (nw == D_CHUNK && !ch_ready) nw = D_NONE;
 				if (nw == D_NEAR && !all16) nw = D_NONE;
-				disp[k] = nw;
+				if (dit != disp.end()) dit->second = nw;
+				else disp.emplace(k, nw);
 				if (chit != chunks.end() && chit->second.inst.is_valid()) {
 					bool v = nw == D_CHUNK;
 					if (v != chit->second.vis) { rs->instance_set_visible(chit->second.inst, v); chit->second.vis = v; }
@@ -550,24 +662,49 @@ void TerrainStreamer::resolve_visibility() {
 		auto it = disp.find(ck(floordiv(sx, CHUNK), floordiv(sz, CHUNK)));
 		return it == disp.end() ? D_NONE : it->second;
 	};
-	// 2. full-res columns (within the mesh ring + eviction margin)
-	seen.clear();
-	for (auto &f : focus) {
+	// per focus: the display states of the chunks under its column window (+-WR columns), one hash find per chunk
+	const int WR = MAX(Rm + 4, Rm + near_extra + 1);
+	struct Grid { int cx0 = 0, cz0 = 0, n = 0; std::vector<uint8_t> v; };
+	std::vector<Grid> grids(focus.size());
+	for (size_t fi = 0; fi < focus.size(); fi++) {
+		Grid &g = grids[fi];
+		int fx = floordiv(focus[fi][0], SEC), fz = floordiv(focus[fi][2], SEC);
+		g.cx0 = floordiv(fx - WR, CHUNK);
+		g.cz0 = floordiv(fz - WR, CHUNK);
+		g.n = floordiv(fx + WR, CHUNK) - g.cx0 + 1;
+		g.n = MAX(g.n, floordiv(fz + WR, CHUNK) - g.cz0 + 1);
+		g.v.assign((size_t)g.n * g.n, D_NONE);
+		for (int z = 0; z < g.n; z++)
+			for (int x = 0; x < g.n; x++) {
+				auto it = disp.find(ck(g.cx0 + x, g.cz0 + z));
+				if (it != disp.end()) g.v[(size_t)z * g.n + x] = it->second;
+			}
+	}
+	auto gdisp = [&](const Grid &g, int sx, int sz) -> uint8_t {
+		int x = floordiv(sx, CHUNK) - g.cx0, z = floordiv(sz, CHUNK) - g.cz0;
+		if (x < 0 || z < 0 || x >= g.n || z >= g.n) return disp_of_col(sx, sz);
+		return g.v[(size_t)z * g.n + x];
+	};
+	// 2. full-res columns (within the mesh ring + eviction margin). The 3x3 column neighbourhood spans at most 2x2
+	// chunks: a column is shown when it is done and the chunks of its corner neighbours are all NEAR.
+	for (size_t fi = 0; fi < focus.size(); fi++) {
+		auto &f = focus[fi];
+		const Grid &g = grids[fi];
 		int fx = floordiv(f[0], SEC), fz = floordiv(f[2], SEC), R = Rm + 3;
 		for (int sz = fz - R; sz <= fz + R; sz++)
 			for (int sx = fx - R; sx <= fx + R; sx++) {
+				if (fi > 0 && earlier(fi, sx, sz, SEC, R)) continue;
 				int64_t k = ck(sx, sz);
-				if (!seen.insert(k).second) continue;
 				bool show;
 				if (!opt_lod) show = !opt_hold || done(sx, sz);
-				else {
-					show = done(sx, sz) && disp_of_col(sx, sz) == D_NEAR;
-					for (int dz = -1; dz <= 1 && show; dz++)
-						for (int dx = -1; dx <= 1 && show; dx++) show = disp_of_col(sx + dx, sz + dz) == D_NEAR;
-				}
-				bool was = col_shown.count(k) && col_shown[k];
+				else
+					show = gdisp(g, sx - 1, sz - 1) == D_NEAR && gdisp(g, sx + 1, sz - 1) == D_NEAR && gdisp(g, sx - 1, sz + 1) == D_NEAR &&
+							gdisp(g, sx + 1, sz + 1) == D_NEAR && done(sx, sz);
+				auto cs = col_shown.find(k);
+				bool was = cs != col_shown.end() && cs->second;
 				if (show == was) continue;
-				col_shown[k] = show;
+				if (cs != col_shown.end()) cs->second = show;
+				else col_shown.emplace(k, show);
 				for (int sy = 0; sy < H; sy++) {
 					auto it = secs.find(vw::skey(sx, sy, sz));
 					if (it != secs.end() && it->second.inst.is_valid()) rs->instance_set_visible(it->second.inst, show);
@@ -600,16 +737,17 @@ void TerrainStreamer::resolve_visibility() {
 	}
 	// 4. holes / overlaps in the near zone
 	int holes = 0;
-	seen.clear();
-	for (auto &f : focus) {
+	for (size_t fi = 0; fi < focus.size(); fi++) {
+		auto &f = focus[fi];
+		const Grid &g = grids[fi];
 		int fx = floordiv(f[0], SEC), fz = floordiv(f[2], SEC);
 		for (int sz = fz - Rn; sz <= fz + Rn; sz++)
 			for (int sx = fx - Rn; sx <= fx + Rn; sx++) {
+				if (fi > 0 && earlier(fi, sx, sz, SEC, Rn)) continue;
 				int64_t k = ck(sx, sz);
-				if (!seen.insert(k).second) continue;
 				auto cs = col_shown.find(k);
 				bool full = cs != col_shown.end() && cs->second;
-				uint8_t d = disp_of_col(sx, sz);
+				uint8_t d = gdisp(g, sx, sz);
 				auto ct = ctiles.find(k);
 				bool tile = d == D_NEAR && ct != ctiles.end() && ct->second.state == 2;
 				bool tile_vis = ct != ctiles.end() && ct->second.vis;
@@ -625,36 +763,82 @@ void TerrainStreamer::resolve_visibility() {
 
 // ---------------------------------------------------------------- update
 
+// RS flush probe: a main-thread RenderingServer call first runs every command the pool pushed since the last one
+// (the worker-made meshes' GPU buffers), so its duration is the upload cost that landed on this frame.
+static float rs_flush_probe(RID &probe) {
+	RenderingServer *rs = RenderingServer::get_singleton();
+	if (!probe.is_valid()) probe = rs->instance_create();
+	int64_t a = now_us();
+	rs->instance_set_visible(probe, false);
+	return (float)(now_us() - a) / 1000.0f;
+}
+
 int TerrainStreamer::update(int budget_usec) {
 	if (!W) return 0;
+	int64_t tf = now_us();
+	float flush = rs_flush_probe(probe_inst);
 	int64_t t0 = now_us();
 	W->update();
 	int64_t t1 = now_us();
 	int n = 0;
 	vw::Output o;
-	while (W->drain(o)) {  // cheap: meshes go to the pool, collision shapes are built here (near actors only)
+	while (W->drain(o)) {  // cheap: meshes are queued for the budgeted upload, collision shapes wait for the budget below
 		take_output(o);
 		n++;
 	}
-	// collision shapes: nearest (to any focus) first, ~1.5 ms a frame, at least one (the fence covers the wait)
+	int64_t td = now_us();
+	// Collision shapes (main thread: the physics server builds the BVH here). Order: urgent first (a column within
+	// the fence radius 1 of an actor), then by distance to the nearest actor, nearest focus, height. Within
+	// collision_budget_usec using a running us-per-triangle estimate; an urgent shape is built even over budget when
+	// it is the first of the frame, and a shape that waited > 30 frames gets the first slot (no starvation).
 	if (!coll_pending.empty()) {
-		std::vector<std::pair<int, int64_t>> order;
+		struct CO { int urgent, ad, fd, sy; int64_t key; };
+		std::vector<CO> order;
 		order.reserve(coll_pending.size());
-		for (auto &kv : coll_pending) order.push_back({ cheb_cols(kv.second.sx, kv.second.sz) * 64 + kv.second.sy, kv.first });
-		std::sort(order.begin(), order.end());
+		for (auto &kv : coll_pending) {
+			int ad = actor_cheb(kv.second.sx, kv.second.sz);
+			order.push_back({ ad <= 1 ? 0 : 1, ad, cheb_cols(kv.second.sx, kv.second.sz), kv.second.sy, kv.first });
+		}
+		std::sort(order.begin(), order.end(), [](const CO &a, const CO &b) {
+			if (a.urgent != b.urgent) return a.urgent < b.urgent;
+			if (a.ad != b.ad) return a.ad < b.ad;
+			if (a.fd != b.fd) return a.fd < b.fd;
+			if (a.sy != b.sy) return a.sy < b.sy;
+			return a.key < b.key;
+		});
 		int64_t tc = now_us();
-		for (size_t i = 0; i < order.size(); i++) {
-			if (i > 0 && now_us() - tc >= coll_budget_us) break;
-			auto it = coll_pending.find(order[i].second);
+		int built = 0;
+		bool deferred = false;
+		for (auto &c : order) {
+			auto it = coll_pending.find(c.key);
+			size_t tris = it->second.faces ? it->second.faces->size() / 9 : 0;
+			float est = (float)tris * coll_us_per_tri, used = (float)(now_us() - tc);
+			bool ok = used + est <= (float)coll_budget_us || (built == 0 && (c.urgent == 0 || m_frames - it->second.since > 30));
+			if (!ok) { deferred = true; continue; }
+			if (used + est > (float)coll_budget_us) m_coll_urgent++;
 			build_collision(it->first, it->second);
 			coll_pending.erase(it);
+			built++;
 		}
+		if (deferred) m_coll_deferred_frames++;
 	}
 	int64_t t1b = now_us();
+	m_drain_ms.push_back((float)(td - t1) / 1000.0f);
+	m_collf_ms.push_back((float)(t1b - td) / 1000.0f);
 	std::vector<Res> rs;
 	{
 		std::lock_guard<std::mutex> lk(res_m);
 		rs.swap(results);
+	}
+	// built LOD / far tiles join the upload queue (their RS meshes are made under the vertex budget)
+	for (size_t i = 0; i < rs.size();) {
+		if (!rs[i].buf) { i++; continue; }
+		Res &r = rs[i];
+		UpItem u{ r.kind, r.key, r.ticket, r.prio, nullptr, r.buf, r.quads, r.ms, r.buf->verts() };
+		up_q.push_back(std::move(u));
+		up_sorted = false;
+		rs[i] = std::move(rs.back());
+		rs.pop_back();
 	}
 	// nearest first within the budget (sections and tiles alike)
 	std::stable_sort(rs.begin(), rs.end(), [&](const Res &a, const Res &b) { return (a.kind == 3) > (b.kind == 3); });
@@ -670,6 +854,18 @@ int TerrainStreamer::update(int budget_usec) {
 		std::lock_guard<std::mutex> lk(res_m);
 		results.insert(results.begin(), std::make_move_iterator(rs.begin() + used), std::make_move_iterator(rs.end()));
 	}
+	int64_t ta = now_us();
+	m_apply_ms.push_back((float)(ta - t1b) / 1000.0f);
+	// the vertex budget follows the measured flush: shrink fast when over the target, grow slowly when well under
+	flush += rs_flush_probe(probe_inst);
+	m_flush_ms.push_back(flush);
+	if (opt_adaptive) {
+		if (flush > flush_hi_ms) up_vtx_budget *= 0.7;
+		else if (flush < flush_lo_ms) up_vtx_budget *= 1.06;
+		up_vtx_budget = CLAMP(up_vtx_budget, (double)up_vtx_min, (double)up_vtx_max);
+	}
+	m_up_budget.push_back((float)up_vtx_budget);
+	dispatch_uploads();
 	int64_t t2 = now_us();
 	schedule_lod();
 	int64_t t2b = now_us();
@@ -677,34 +873,46 @@ int TerrainStreamer::update(int budget_usec) {
 	int64_t t2c = now_us();
 	m_sched_ms.push_back((float)(t2b - t2) / 1000.0f);
 	m_vis_ms.push_back((float)(t2c - t2b) / 1000.0f);
-	// evict LOD / far tiles out of range (every frame: maps are small)
+	// evict LOD / far tiles out of range (every 4th frame: only memory waits, the display state never shows them)
 	const int Rn = Rm + near_extra;
+	if ((m_frames & 3) == 0)
 	for (auto it = ctiles.begin(); it != ctiles.end();) {
 		int sx = vw::ckey_x(it->first), sz = vw::ckey_z(it->first);
 		int64_t chk = ck(floordiv(sx, CHUNK), floordiv(sz, CHUNK));
 		bool near_disp = disp.count(chk) && disp[chk] == D_NEAR;
 		if (chunk_dist_cols(floordiv(sx, CHUNK), floordiv(sz, CHUNK)) > Rn + 8 && !near_disp) {
 			if (it->second.state == 2 && --chunk_ready[chk] <= 0) chunk_ready.erase(chk);
-			free_tile(it->second);
+			free_tile_later(it->second);
 			it = ctiles.erase(it);
 		}
 		else ++it;
 	}
+	if ((m_frames & 3) == 0)
 	for (auto it = chunks.begin(); it != chunks.end();) {
 		int cx = vw::ckey_x(it->first), cz = vw::ckey_z(it->first);
 		bool shown = disp.count(it->first) && disp[it->first] == D_CHUNK;
-		if (!shown && (chunk_cheb(cx, cz) > lod_chunks + 1 || chunk_dist_cols(cx, cz) <= Rm)) { free_tile(it->second); it = chunks.erase(it); }
+		if (!shown && (chunk_cheb(cx, cz) > lod_chunks + 1 || chunk_dist_cols(cx, cz) <= Rm)) { free_tile_later(it->second); it = chunks.erase(it); }
 		else ++it;
 	}
+	if ((m_frames & 3) == 0)
 	for (auto it = disp.begin(); it != disp.end();) {
 		if (chunk_cheb(vw::ckey_x(it->first), vw::ckey_z(it->first)) > lod_chunks + 2) it = disp.erase(it);
 		else ++it;
 	}
+	if ((m_frames & 3) == 0)
 	for (auto it = fars.begin(); it != fars.end();) {
-		if (far_cheb(vw::ckey_x(it->first), vw::ckey_z(it->first)) > far_tiles + 1) { free_tile(it->second); it = fars.erase(it); }
+		if (far_cheb(vw::ckey_x(it->first), vw::ckey_z(it->first)) > far_tiles + 1) { free_tile_later(it->second); it = fars.erase(it); }
 		else ++it;
 	}
+	m_rid_backlog_max = MAX(m_rid_backlog_max, (int64_t)rid_free_q.size());
+	if (!rid_free_q.empty()) {
+		RenderingServer *rsv = RenderingServer::get_singleton();
+		size_t k = MIN(rid_free_q.size(), (size_t)rid_free_per_frame);
+		for (size_t i = 0; i < k; i++) rsv->free_rid(rid_free_q[i]);
+		rid_free_q.erase(rid_free_q.begin(), rid_free_q.begin() + k);
+	}
 	int64_t t3 = now_us();
+	m_evict_ms.push_back((float)(t3 - t2c) / 1000.0f);
 	{
 		std::lock_guard<std::mutex> lk(W->mesh_ms_m);
 		m_mesh_ms.insert(m_mesh_ms.end(), W->mesh_ms.begin(), W->mesh_ms.end());
@@ -714,8 +922,10 @@ int TerrainStreamer::update(int budget_usec) {
 	m_uploads += n;
 	m_backlog_max = MAX(m_backlog_max, (int64_t)W->outputs_pending());
 	m_world_ms.push_back((float)(t1 - t0) / 1000.0f);
-	m_upload_ms.push_back((float)(t2 - t1) / 1000.0f);
-	m_update_ms.push_back((float)(t3 - t0) / 1000.0f);
+	// upload = every main-thread upload cost of the frame: both RS flush probes, drain, collision shapes, applying
+	// finished meshes (instances) and the upload dispatch
+	m_upload_ms.push_back((float)(t2 - t1) / 1000.0f + (float)(t0 - tf) / 1000.0f);
+	m_update_ms.push_back((float)(t3 - tf) / 1000.0f);
 	return n;
 }
 
@@ -734,6 +944,25 @@ bool TerrainStreamer::collision_ready(const Vector3 &p, int r) const {
 				if (it == secs.end() || !it->second.coll) return false;
 			}
 	return true;
+}
+
+float TerrainStreamer::collision_reach(const Vector3 &p, const Vector3 &dir, float max_voxels, int r) const {
+	if (!collision_ready(p, r)) return -1.0f;
+	Vector3 d = Vector3(dir.x, 0, dir.z);
+	if (d.length_squared() < 1e-12f || max_voxels <= 0.0f) return MAX(0.0f, max_voxels);
+	d = d.normalized();
+	const float step = SEC * 0.5f;
+	int64_t last = ck(floordiv((int)Math::floor(p.x), SEC), floordiv((int)Math::floor(p.z), SEC));
+	for (float s = step; ; s += step) {
+		float t = MIN(s, max_voxels);
+		Vector3 q = p + d * t;
+		int64_t c = ck(floordiv((int)Math::floor(q.x), SEC), floordiv((int)Math::floor(q.z), SEC));
+		if (c != last) {
+			if (!collision_ready(q, r)) return MAX(0.0f, t - step);
+			last = c;
+		}
+		if (t >= max_voxels) return max_voxels;
+	}
 }
 
 int TerrainStreamer::ground_height(int x, int z) const { return terrain ? terrain->ground(x, z) : 0; }
@@ -762,7 +991,7 @@ String TerrainStreamer::map_hash() const {
 bool TerrainStreamer::is_settled() const {
 	if (!W) return false;
 	std::lock_guard<std::mutex> lk(const_cast<std::mutex &>(res_m));
-	return W->jobs_inflight() == 0 && W->outputs_pending() == 0 && lod_inflight.load() == 0 && sec_inflight.load() == 0 && results.empty() && coll_pending.empty() && last_holes == 0;
+	return W->jobs_inflight() == 0 && W->outputs_pending() == 0 && lod_inflight.load() == 0 && sec_inflight.load() == 0 && results.empty() && up_q.empty() && coll_pending.empty() && last_holes == 0;
 }
 
 Dictionary TerrainStreamer::get_state() const {
@@ -788,8 +1017,11 @@ Dictionary TerrainStreamer::get_state() const {
 	d["lod_jobs"] = lod_inflight.load();
 	d["section_uploads_inflight"] = sec_inflight.load();
 	d["collision_pending"] = (int64_t)coll_pending.size();
+	d["upload_queue"] = (int64_t)up_q.size();
+	d["upload_vertex_budget"] = up_vtx_budget;
 	d["focus_points"] = (int64_t)focus.size();
 	d["actors"] = (int64_t)actors.size();
+	d["cover_collides"] = opt_cover_collides;
 	return d;
 }
 
@@ -822,8 +1054,33 @@ Dictionary TerrainStreamer::get_metrics(bool reset) {
 	d["lod_chunk_job_ms"] = summ(m_lod_ms[1]);
 	d["far_job_ms"] = summ(m_lod_ms[2]);
 	d["mesh_job_ms"] = summ(m_mesh_ms);
+	d["rs_flush_ms"] = summ(m_flush_ms);
+	d["drain_ms"] = summ(m_drain_ms);
+	d["collision_frame_ms"] = summ(m_collf_ms);
+	d["collision_tris"] = summ(m_coll_tris);
+	d["collision_us_per_tri"] = coll_us_per_tri;
+	d["collision_over_budget"] = m_coll_urgent;
+	d["collision_deferred_frames"] = m_coll_deferred_frames;
+	d["apply_ms"] = summ(m_apply_ms);
+	d["evict_ms"] = summ(m_evict_ms);
+	d["upload_vertices_frame"] = summ(m_up_vtx);
+	d["upload_vertex_budget"] = summ(m_up_budget);
+	d["upload_queue_max"] = m_up_queue_max;
+	d["upload_dropped"] = m_up_dropped;
+	{
+		static const char *KN[4] = { "column_tile", "chunk_tile", "far_tile", "section" };
+		Dictionary u;
+		for (int k = 0; k < 4; k++) {
+			Dictionary e;
+			e["n"] = m_up_n[k];
+			e["vertices"] = m_up_v[k];
+			u[KN[k]] = e;
+		}
+		d["upload_by_kind"] = u;
+	}
 	d["uploads"] = m_uploads;
 	d["backlog_max"] = m_backlog_max;
+	d["rid_free_backlog_max"] = m_rid_backlog_max;
 	d["hole_frames"] = m_hole_frames;
 	d["max_holes"] = m_max_holes;
 	d["overlap_column_frames"] = m_overlap;
@@ -850,8 +1107,13 @@ Dictionary TerrainStreamer::get_metrics(bool reset) {
 	if (reset) {
 		m_upload_ms.clear(); m_update_ms.clear(); m_world_ms.clear(); m_item_ms.clear(); m_mesh_ms.clear();
 		m_sched_ms.clear(); m_vis_ms.clear(); m_coll_ms.clear(); m_sec_inflight_max = 0;
+		m_flush_ms.clear(); m_drain_ms.clear(); m_collf_ms.clear(); m_apply_ms.clear(); m_evict_ms.clear(); m_coll_tris.clear();
+		m_up_vtx.clear(); m_up_budget.clear();
+		m_coll_urgent = m_coll_deferred_frames = m_up_queue_max = m_up_dropped = 0;
+		for (int k = 0; k < 4; k++) m_up_n[k] = m_up_v[k] = 0;
 		for (auto &v : m_lod_ms) v.clear();
 		m_frames = m_uploads = m_backlog_max = m_hole_frames = m_max_holes = m_overlap = 0;
+		m_rid_backlog_max = 0;
 	}
 	return d;
 }
@@ -937,10 +1199,11 @@ void TerrainStreamer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_option", "key", "value"), &TerrainStreamer::set_option);
 	ClassDB::bind_method(D_METHOD("clear"), &TerrainStreamer::clear);
 	ClassDB::bind_method(D_METHOD("set_focus_points", "voxel_positions"), &TerrainStreamer::set_focus_points);
-	ClassDB::bind_method(D_METHOD("set_actor", "id", "voxel_pos"), &TerrainStreamer::set_actor);
+	ClassDB::bind_method(D_METHOD("set_actor", "id", "voxel_pos", "voxel_vel"), &TerrainStreamer::set_actor, DEFVAL(Vector3()));
 	ClassDB::bind_method(D_METHOD("remove_actor", "id"), &TerrainStreamer::remove_actor);
 	ClassDB::bind_method(D_METHOD("update", "upload_budget_usec"), &TerrainStreamer::update);
 	ClassDB::bind_method(D_METHOD("collision_ready", "voxel_pos", "radius_sections"), &TerrainStreamer::collision_ready, DEFVAL(1));
+	ClassDB::bind_method(D_METHOD("collision_reach", "voxel_pos", "voxel_dir", "max_voxels", "radius_sections"), &TerrainStreamer::collision_reach, DEFVAL(1));
 	ClassDB::bind_method(D_METHOD("ground_height", "x", "z"), &TerrainStreamer::ground_height);
 	ClassDB::bind_method(D_METHOD("biome_at", "x", "z"), &TerrainStreamer::biome_at);
 	ClassDB::bind_method(D_METHOD("biome_index_at", "x", "z"), &TerrainStreamer::biome_index_at);

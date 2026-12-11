@@ -180,6 +180,13 @@ void build_far_tile(const MapTerrain &T, const FarParams &fp, const vw::MeshPara
 int64_t seam_check_tile(const MapTerrain &T, const vw::Material *mats, int sx, int sz, int edge_mask, bool skirts, int64_t &rows, int64_t &gap_vox);
 
 // ---------------------------------------------------------------- helpers
+// Collision solidity of ground cover (round 2): every biome's cover material that is not also a ground (top, sub,
+// deep, stone, cliff) or flora (trunk, leaf) material gets solid_tab 0, or (cover_collides) its default
+// sway <= 0 solidity back. Cover is decorative and at most 3 voxels tall; a solid 1-voxel moss carpet made a
+// section's collision ~7x more triangles. Affects collision only (meshes, sky and generation do not read solid_tab).
+// pinned (optional, 65536): ids that are never made non-solid (vw::World::mat_pinned: volume palette materials).
+void set_cover_collision(const WorldMap &map, const vw::Material *mats, uint8_t *solid_tab, bool cover_collides,
+		const uint8_t *pinned = nullptr);
 uint64_t fnv(const void *p, size_t n, uint64_t h = 1469598103934665603ull);
 uint32_t mix32(uint32_t a, uint32_t b, uint32_t c);
 

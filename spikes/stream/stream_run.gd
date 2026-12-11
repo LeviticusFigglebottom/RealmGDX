@@ -13,13 +13,18 @@ extends Node3D
 ##              is the verification F1 repro (seed 7, flora 1x). PASS iff every audit has 0 uncovered rows
 ## Common args: seed=7 mesh=10 coll=2 near=4 lod=8 far=8 threads=6 lod_threads=2 budget=3000 flora=2 skirts=1
 ##              out=<json> shot=<png prefix>
+## Round 2: look=1000 (collision lookahead ms, 0 = round 1), slow=1 (walkers cap their speed to the ready collision
+##              reach instead of running into the fence; 0 = round 1 freeze only), upv=0 (fixed upload vertex budget
+##              per frame; 0 = adaptive to the measured RS flush), flushms=1.6 (adaptive flush target),
+##              covercoll=0 (1 = ground cover collides, as round 1). legacy=1 also sets look=0 unless look= is given
 
 const S := 1.0 / 16.0
 const BIOMES := ["temperate_meadow", "mixed_forest", "pine_upland"]
 
 var opt := {mode = "walk", out = "", km = 2.0, speed = 10.0, fly_speed = 10.0, seed = 7, mesh = 10, coll = 2, near = 4,
 		lod = 8, far = 8, threads = 6, lod_threads = 4, budget = 3000, shot = "", skirts = 1, lodon = 1, faron = 1,
-		flora = 1.0, legacy = 0, minutes = 1.0, players = 2, shots = 3, lodshadows = 1, sunshadows = 1, fps = 60, collbudget = 1500, trace = 0, spikes = 0, fx = 40, fz = 9}
+		flora = 1.0, legacy = 0, minutes = 1.0, players = 2, shots = 3, lodshadows = 1, sunshadows = 1, fps = 60, collbudget = 1500, trace = 0, spikes = 0, fx = 40, fz = 9,
+		look = 1000, slow = 1, upv = 0, flushms = 1.6, covercoll = 0}
 var world := VoxelWorld.new()
 var ts := TerrainStreamer.new()
 var loader: BiomeLoader
@@ -49,7 +54,11 @@ func _ready() -> void:
 	for k in opt:
 		opt[k] = _arg(k, opt[k])
 	if opt.legacy:
-		print("stream: LEGACY (fence, safety net, fall guard off)")
+		# legacy = every protection off, the round-2 collision lookahead too (unless look= is given): with the
+		# lookahead on, unfenced walkers survived the fall sweep (round 2), so legacy would lose its teeth
+		if int(_arg("look", -1)) < 0:
+			opt.look = 0
+		print("stream: LEGACY (fence, safety net, fall guard, collision lookahead off)")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = int(opt.fps)
 	_setup_scene()
@@ -62,6 +71,7 @@ func _ready() -> void:
 		"static": _run_static()
 		"adv": _run_adv()
 		"seamat": _run_seamat()
+		"selftest": _run_selftest()
 		_: push_error("unknown mode")
 
 
@@ -122,6 +132,7 @@ func _setup_streamer() -> void:
 	ts.setup(world, get_world_3d().scenario, get_world_3d().space,
 			{voxel = mv.get_rid(), sway = mv.get_rid(), glow = mg.get_rid(), lod = ml.get_rid(), far = ml.get_rid()})
 	ts.set_map(opt.seed, bl, {height = 512, flora_mult = opt.flora})
+	ts.set_option("cover_collides", opt.covercoll != 0)  # before configure (fixed from then on)
 	ts.configure(512, {mesh = opt.mesh, collision = opt.coll, near_extra = opt.near, lod_chunks = opt.lod, far_tiles = opt.far},
 			opt.threads, opt.lod_threads)
 	ts.set_option("skirts", opt.skirts != 0)
@@ -129,6 +140,10 @@ func _setup_streamer() -> void:
 	ts.set_option("far", opt.faron != 0)
 	ts.set_option("shadows_lod", opt.lodshadows != 0)
 	ts.set_option("collision_budget_usec", opt.collbudget)
+	ts.set_option("collision_lookahead_ms", opt.look)
+	ts.set_option("upload_flush_ms", opt.flushms)
+	if opt.upv > 0:
+		ts.set_option("upload_vertices", opt.upv)
 	sun.shadow_enabled = opt.sunshadows != 0
 
 
@@ -179,7 +194,7 @@ func _settle(max_s := 60.0) -> bool:
 func _new_walker(id: int, pos: Vector3) -> StreamWalker:
 	var w := StreamWalker.new()
 	add_child(w)
-	w.setup(ts, id, pos, opt.legacy == 0, opt.legacy == 0, opt.legacy == 0)
+	w.setup(ts, id, pos, opt.legacy == 0, opt.legacy == 0, opt.legacy == 0, opt.slow != 0)
 	walkers.append(w)
 	return w
 
@@ -248,7 +263,7 @@ func _run_walk() -> void:
 	if opt.players >= 2:
 		flyer = start + Vector3(0, 12, 0)
 		focus_extra = [flyer]
-		ts.set_actor(1, flyer / S)
+		ts.set_actor(1, flyer / S, dir2 * opt.fly_speed / S)
 	_place_cam(w, dir)
 	var t0 := Time.get_ticks_msec()
 	await _settle(120.0)
@@ -312,7 +327,7 @@ func _run_walk() -> void:
 			var gy := maxf(ground_m(fp.x, fp.z), ground_m(fp.x + dir2.x * 10.0, fp.z + dir2.z * 10.0))
 			flyer = Vector3(fp.x, gy + 12.0, fp.z)
 			focus_extra = [flyer]
-			ts.set_actor(1, flyer / S)
+			ts.set_actor(1, flyer / S, dir2 * opt.fly_speed / S)
 		_place_cam(w, dir)
 		var b := ts.biome_at(int(p.x / S), int(p.z / S))
 		if b != last_b:
@@ -568,6 +583,8 @@ func _run_fall() -> void:
 	# 4. a 25 m/s sprint over 400 m (outruns a 2-section collision ring without the fence)
 	var f0s := w.falls + w.respawns
 	var h0s := w.holds
+	var sl0s := w.slowed
+	var st0s := w.stopped
 	var sp := Vector3(30, 0, -20)
 	sp.y = ground_m(sp.x, sp.z) + 0.1
 	w.teleported(sp)
@@ -587,7 +604,8 @@ func _run_fall() -> void:
 					Time.get_ticks_msec(), (w.global_position - sp).dot(d), ts.collision_ready(w.global_position / S, 1),
 					st.world_jobs, st.world_backlog, st.get("collision_pending"), st.section_uploads_inflight, st.lod_jobs])
 	w.wish = Vector3.ZERO
-	report.sprint = {metres = (w.global_position - sp).dot(d), seconds = t_run, falls = w.falls + w.respawns - f0s, fence_hold_frames = w.holds - h0s}
+	report.sprint = {metres = (w.global_position - sp).dot(d), seconds = t_run, falls = w.falls + w.respawns - f0s, fence_hold_frames = w.holds - h0s,
+			slowed_frames = w.slowed - sl0s, stopped_frames = w.stopped - st0s, frames = int(round(t_run * 60.0))}
 	print("fall: sprint ", report.sprint)
 	# 5. seeded random walk / sprint / jump, re-seeded at a random spot every 20 s
 	var f0r := w.falls + w.respawns
@@ -632,6 +650,17 @@ func _wait_live(w: StreamWalker, max_frames := 1200) -> void:
 		if w.live:
 			return
 		await get_tree().physics_frame
+
+
+# Movement gate (round 2, fixed in fix pass 2): under 5% of frames frozen (fence holds + speed capped to ~0) AND both
+# walkers cover at least 60% of the planned distance. Verification finding 10: frozen_pct alone passed walkers that
+# never moved (legacy=1: 0.14 m and 0.0 m of 504). 60%, not the suggested 80%: on a busy machine a fenced walker
+# that is only slowed (terrain, wall hops, speed cap) covered 415 of 504 m (82%); the round-1 base covered 46%.
+const MOVE_MIN_FRAC := 0.6
+
+
+static func movement_gate(apart: Dictionary) -> bool:
+	return float(apart.frozen_pct) < 5.0 and minf(float(apart.a_m), float(apart.b_m)) >= MOVE_MIN_FRAC * float(apart.planned_m)
 
 
 func _run_adv() -> void:
@@ -684,6 +713,10 @@ func _run_adv() -> void:
 	var f0b := _fl(w2)
 	var h0a := w.holds
 	var h0b := w2.holds
+	var s0a := w.slowed
+	var s0b := w2.slowed
+	var z0a := w.stopped
+	var z0b := w2.stopped
 	var pa := w.global_position
 	var pb := w2.global_position
 	var t := 0.0
@@ -700,7 +733,10 @@ func _run_adv() -> void:
 		frames += 1
 	rep.apart = {seconds = t, planned_m = 25.2 * t, a_m = (w.global_position - pa).length(), b_m = (w2.global_position - pb).length(),
 			a_falls = _fl(w) - f0a, b_falls = _fl(w2) - f0b, frames = frames, a_holds = w.holds - h0a, b_holds = w2.holds - h0b,
+			a_slowed = w.slowed - s0a, b_slowed = w2.slowed - s0b, a_stopped = w.stopped - z0a, b_stopped = w2.stopped - z0b,
 			spikes = spikes_done}
+	# round 2 movement gate: frames frozen (fence holds + speed capped to ~0) under 5% for both walkers
+	rep.apart.frozen_pct = 100.0 * maxf(rep.apart.a_holds + rep.apart.a_stopped, rep.apart.b_holds + rep.apart.b_stopped) / frames
 	print("adv: apart ", rep.apart)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(opt.seed) * 77 + 5
@@ -772,10 +808,13 @@ func _run_adv() -> void:
 			rep.teleport_other.b_falls + rep.border_sprint_0.falls + rep.border_sprint_1.falls + rep.edge.falls
 	rep.total_falls = tot
 	rep.pass = tot == 0 and rep.real_drops.airborne == rep.real_drops.drops
+	rep.movement_pass = movement_gate(rep.apart)
 	_write(rep, "adv_legacy" if opt.legacy else "adv")
-	print("stream adv done: %s total falls %d, drops airborne %d/%d" % ["PASS" if rep.pass else "FAIL", tot,
-			rep.real_drops.airborne, rep.real_drops.drops])
-	get_tree().quit(0 if rep.pass else 1)
+	print("stream adv done: %s total falls %d, drops airborne %d/%d; movement %s (apart frozen %.1f%% of frames, covered A %.0f B %.0f of %.0f m, slowed A %d B %d)" % [
+			"PASS" if rep.pass else "FAIL", tot, rep.real_drops.airborne, rep.real_drops.drops,
+			"PASS" if rep.movement_pass else "FAIL", rep.apart.frozen_pct, rep.apart.a_m, rep.apart.b_m, rep.apart.planned_m,
+			rep.apart.a_slowed, rep.apart.b_slowed])
+	get_tree().quit(0 if rep.pass and rep.movement_pass else 1)
 
 
 # ================================================================ live seam audit at a spot
@@ -799,3 +838,41 @@ func _run_seamat() -> void:
 	_write(rep, "seamat")
 	print("stream seamat done: %s uncovered rows %d" % ["PASS" if ok else "FAIL", bad])
 	get_tree().quit(0 if ok else 1)
+
+
+# ================================================================ quick self-test (fix pass 2): no streaming wait
+# 1. movement_gate on recorded apart runs: legacy=1 (walkers never moved, 0 frozen frames) must FAIL; round-2 final
+#    runs must PASS; a 54.5%-held base run must FAIL.
+# 2. cover_collides is fixed once configure() ran: a later set_option must be ignored (it used to rewrite solid_tab
+#    while workers read it).
+func _run_selftest() -> void:
+	var rep := {mode = "selftest"}
+	var cases := [
+		{name = "legacy=1 (verifier adv_leg_f)", want = false, apart = {frozen_pct = 0.0, a_m = 0.14, b_m = 0.0, planned_m = 504.0}},
+		{name = "round-2 final f1", want = true, apart = {frozen_pct = 0.0, a_m = 449.0, b_m = 467.0, planned_m = 504.0}},
+		{name = "round-2 final seed 3", want = true, apart = {frozen_pct = 2.2, a_m = 461.0, b_m = 452.0, planned_m = 504.0}},
+		{name = "round-1 base", want = false, apart = {frozen_pct = 52.6, a_m = 234.0, b_m = 243.0, planned_m = 504.0}},
+		{name = "one walker stuck", want = false, apart = {frozen_pct = 0.0, a_m = 470.0, b_m = 120.0, planned_m = 504.0}},
+	]
+	var bad := 0
+	rep.movement = []
+	for c: Dictionary in cases:
+		var got := movement_gate(c.apart)
+		rep.movement.append({name = c.name, want = c.want, got = got})
+		print("selftest: movement_gate %s -> %s (want %s)" % [c.name, got, c.want])
+		if got != c.want:
+			bad += 1
+	var st0: Dictionary = ts.get_state()
+	var before: Variant = st0.get("cover_collides", null)
+	ts.set_option("cover_collides", not bool(opt.covercoll != 0))
+	var after: Variant = ts.get_state().get("cover_collides", null)
+	rep.cover_collides = {configured = opt.covercoll != 0, before = before, after_set = after}
+	var cc_ok: bool = before != null and after != null and bool(after) == bool(opt.covercoll != 0)
+	print("selftest: cover_collides after configure: %s -> set %s -> %s (%s)" % [before, not bool(opt.covercoll != 0), after, "PASS" if cc_ok else "FAIL"])
+	if not cc_ok:
+		bad += 1
+	rep.failures = bad
+	rep.pass = bad == 0
+	_write(rep, "selftest")
+	print("stream selftest done: %s (%d failures)" % ["PASS" if rep.pass else "FAIL", bad])
+	get_tree().quit(0 if rep.pass else 1)

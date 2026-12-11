@@ -9,7 +9,18 @@
 //   stream_tests.exe far        far field is a lower bound of the ground (dense sample)
 //   stream_tests.exe perf [km]   per-section gen time (generate + encode + occ), LOD / far tile build times
 //   stream_tests.exe stream [km] [threads]   streamed 2-focus run: gen per worker, mesh times
-//   stream_tests.exe all         map invariance lod seam far
+//   stream_tests.exe fence [lookahead_s] [speed m/s] [seconds]   two actors running apart with the collision fence
+//                                (an actor only moves while the 3x3 columns round it have collision): held frames
+//   stream_tests.exe fence_gate  fence at 25 m/s: lookahead 1 s must hold < 5% of frames, lookahead 0 must hold more
+//   stream_tests.exe cover       ground cover does not collide (round 2): a solid 1-voxel moss carpet in the forest,
+//                                collision triangles with cover solid vs not, and every ground top still has an
+//                                upward collision face over it
+//   stream_tests.exe stream_gate World::update p95 and main-thread lock waits in a 0.3 km streamed run
+//   stream_tests.exe churn_gate  lookahead churn: an actor far from every focus point must not regenerate its columns
+//                                over and over and must get collision; at 25-60 m/s every section's collision is built
+//                                about once (<= 1.25 outputs per section); held < 5% at 25 m/s; 100 m/s reported
+//   stream_tests.exe matdedupe   register_material(dedupe) never maps a solid material onto a non-colliding cover id
+//   stream_tests.exe all         map invariance lod seam far cover matdedupe
 #include "../src/stream/sm_core.h"
 #include <algorithm>
 #include <chrono>
@@ -26,6 +37,7 @@ using namespace vw;
 using namespace sm;
 static int64_t now_us() { return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 static int fails = 0;
+static double g_upd_p95 = 0, g_wait_p99 = 0;  // last stream() run: World::update p95, worst main-thread lock wait p99
 #define CHECK(c, ...) do { if (!(c)) { fails++; printf("  FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
 
 static double pct(std::vector<double> v, double p) {
@@ -522,7 +534,8 @@ static void stream(double km, int threads) {
 	double d = 0;
 	int64_t t0 = now_us();
 	int frames = 0;
-	std::vector<double> upd;
+	std::vector<double> upd, ph[6];
+	std::vector<double> tris;
 	while (d < km * 1000.0) {
 		int64_t f0 = now_us();
 		d += 10.0 / 60.0;
@@ -532,8 +545,10 @@ static void stream(double km, int threads) {
 		w->set_actor(1, ax, 200, az);
 		w->set_actor(2, bx, 200, bz);
 		w->update();
+		for (int k = 0; k < 6; k++) ph[k].push_back(w->prof_us[k] / 1000.0);
 		Output o;
-		while (w->drain(o)) {}
+		while (w->drain(o))
+			if (o.op == Output::COLLISION && o.faces && !o.faces->empty()) tris.push_back((double)(o.faces->size() / 9));
 		w->process_sky(1000);
 		upd.push_back((now_us() - f0) / 1000.0);
 		frames++;
@@ -547,10 +562,333 @@ static void stream(double km, int threads) {
 		for (auto &s : T->gen_times) { per[s.thread].push_back(s.ms); all.push_back(s.ms); }
 	}
 	std::vector<double> mesh(w->mesh_ms.begin(), w->mesh_ms.end());
-	printf("  %d frames in %.1f s; update+drain p95 %.2f ms\n", frames, (now_us() - t0) / 1e6, pct(upd, 95));
+	printf("  %d frames in %.1f s; update+drain p50 %.2f p95 %.2f p99 %.2f max %.2f ms\n", frames, (now_us() - t0) / 1e6, pct(upd, 50), pct(upd, 95), pct(upd, 99), pct(upd, 100));
+	g_upd_p95 = pct(ph[3], 95);
+	g_wait_p99 = std::max(pct(ph[4], 99), pct(ph[5], 99));
+	const char *phn[6] = { "integrate", "evict", "schedule", "update total", "lockwait int", "lockwait evict" };
+	for (int k = 0; k < 6; k++) printf("    %-13s p50 %.2f p95 %.2f p99 %.2f max %.2f ms\n", phn[k], pct(ph[k], 50), pct(ph[k], 95), pct(ph[k], 99), pct(ph[k], 100));
+	printf("  collision shapes (non-empty): n %zu, triangles p50 %.0f p95 %.0f max %.0f\n", tris.size(), pct(tris, 50), pct(tris, 95), pct(tris, 100));
 	printf("  section gen (TerrainFn): n %zu p50 %.2f p95 %.2f max %.2f ms\n", all.size(), pct(all, 50), pct(all, 95), pct(all, 100));
 	for (auto &kv : per) printf("    worker %2d: n %6zu p50 %.2f p95 %.2f max %.2f\n", kv.first, kv.second.size(), pct(kv.second, 50), pct(kv.second, 95), pct(kv.second, 100));
 	printf("  mesh jobs: n %zu p50 %.2f p95 %.2f max %.2f ms; columns generated %lld\n", mesh.size(), pct(mesh, 50), pct(mesh, 95), pct(mesh, 100), (long long)w->c_gen.load());
+}
+
+// ---------------------------------------------------------------- ground cover collision (round 2)
+static void test_cover() {
+	printf("[cover] ground cover is not collision (solid moss carpet, density 0.2, in the forest)\n");
+	const int M_MOSS = M_COUNT;  // 4 shades, sway 0 (solid by the default rule)
+	auto bl = biomes();
+	bl[1].cover.push_back({ (uint16_t)M_MOSS, 4, 0.2f, 1 });
+	auto map = std::make_shared<WorldMap>();
+	map->p.seed = 7;
+	map->biomes = bl;
+	map->build();
+	auto T = std::make_shared<MapTerrain>(map);
+	T->record_times = false;
+	World w;
+	setup_mats(w);
+	for (int k = 0; k < 4; k++) {
+		Material m;
+		m.r = .25f; m.g = .4f; m.b = .15f;
+		w.set_material(M_MOSS + k, m);
+	}
+	w.terrain = T;
+	w.height_sections = H_SECTIONS;
+	w.bounded = false;
+	std::vector<uint8_t> solid_on(w.solid_tab), solid_off(w.solid_tab);
+	set_cover_collision(*map, w.mats.data(), solid_off.data(), false);
+	std::vector<uint8_t> solid_back(w.solid_tab);
+	set_cover_collision(*map, w.mats.data(), solid_back.data(), true);
+	CHECK(solid_on[M_MOSS] == 1 && solid_off[M_MOSS] == 0 && solid_back[M_MOSS] == 1, "moss: solid by default, off, back on");
+	CHECK(solid_off[M_LITTER] == 1 && solid_off[M_OAK] == 1 && solid_off[M_GRANITE] == 1, "ground and flora keep their solidity");
+	// forest columns along a line
+	int64_t tri_on = 0, tri_off = 0, cols = 0, uncovered = 0, dropped = 0, n_sec = 0;
+	int found = 0;
+	for (int k = 0; k < 4000 && found < 24; k++) {
+		int sx = (k * 37) % 500 - 250, sz = (k * 53) % 499 - 250;
+		if (map->biomes[map->biome_at(sx * SEC + 32, sz * SEC + 32)].id != "mixed_forest") continue;
+		found++;
+		for (int dz = -1; dz <= 1; dz++)
+			for (int dx = -1; dx <= 1; dx++)
+				if (!w.find(sx + dx, 0, sz + dz)) w.gen_column_now(sx + dx, sz + dz);
+		int g = T->ground(sx * SEC + 32, sz * SEC + 32), sy = floordiv(g, SEC);
+		for (int yy = sy; yy <= std::min(sy + 1, H_SECTIONS - 1); yy++) {
+			Padded P;
+			w.fill_padded(sx * SEC - 1, yy * SEC - PAD_LO_Y, sz * SEC - 1, PX, PY, PZ, P);
+			std::vector<float> fon, foff;
+			MeshParams mp;
+			collide_section(P, solid_on.data(), mp, sx, yy, sz, false, fon);
+			collide_section(P, solid_off.data(), mp, sx, yy, sz, false, foff);
+			tri_on += fon.size() / 9;
+			tri_off += foff.size() / 9;
+			n_sec++;
+			// highest upward face over every column (cell centres), in voxels
+			auto tops = [&](const std::vector<float> &f) {
+				std::vector<float> t(SEC * SEC, -1e9f);
+				for (size_t i = 0; i + 8 < f.size(); i += 9) {
+					float ax = f[i] / mp.scale, ay = f[i + 1] / mp.scale, az = f[i + 2] / mp.scale;
+					float bx = f[i + 3] / mp.scale, by = f[i + 4] / mp.scale, bz = f[i + 5] / mp.scale;
+					float cx = f[i + 6] / mp.scale, cy = f[i + 7] / mp.scale, cz = f[i + 8] / mp.scale;
+					if (std::fabs(ay - by) > 1e-3f || std::fabs(ay - cy) > 1e-3f) continue;  // not horizontal
+					float nx = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);  // y of (b-a) x (c-a), sign = winding
+					(void)nx;
+					float x0 = std::min(ax, std::min(bx, cx)), x1 = std::max(ax, std::max(bx, cx));
+					float z0 = std::min(az, std::min(bz, cz)), z1 = std::max(az, std::max(bz, cz));
+					for (int z = (int)std::ceil(z0 - 0.5f); z + 0.5f < z1; z++)
+						for (int x = (int)std::ceil(x0 - 0.5f); x + 0.5f < x1; x++) {
+							int lx = x - sx * SEC, lz = z - sz * SEC;
+							if (lx < 0 || lz < 0 || lx >= SEC || lz >= SEC) continue;
+							// inside the triangle (cell centre)
+							float px = x + 0.5f, pz = z + 0.5f;
+							float d1 = (px - bx) * (az - bz) - (ax - bx) * (pz - bz);
+							float d2 = (px - cx) * (bz - cz) - (bx - cx) * (pz - cz);
+							float d3 = (px - ax) * (cz - az) - (cx - ax) * (pz - az);
+							bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+							if (neg && pos) continue;
+							t[lz * SEC + lx] = std::max(t[lz * SEC + lx], ay);
+						}
+				}
+				return t;
+			};
+			auto ton = tops(fon), toff = tops(foff);
+			for (int lz = 0; lz < SEC; lz++)
+				for (int lx = 0; lx < SEC; lx++) {
+					int gy = T->ground(sx * SEC + lx, sz * SEC + lz) + 1;  // walk surface of the bare ground
+					if (gy - 1 < yy * SEC || gy - 1 >= yy * SEC + SEC) continue;  // the top ground voxel is in another section
+					// exposed ground top (nothing solid right above it with cover off): it needs an upward face
+					// exactly there; covered tops (trunks, boulders) carry their own surface higher up
+					int wx = sx * SEC + lx, wz = sz * SEC + lz;
+					if (solid_off[P.at(wx, gy, wz)]) continue;  // P holds one row above the section
+					cols++;
+					if (toff[lz * SEC + lx] < gy - 0.01f) uncovered++;
+					if (toff[lz * SEC + lx] < ton[lz * SEC + lx] - 0.01f) dropped++;
+				}
+		}
+	}
+	printf("  %lld forest sections: collision triangles cover solid %lld, cover not solid %lld (%.1fx fewer)\n", (long long)n_sec,
+			(long long)tri_on, (long long)tri_off, tri_off ? (double)tri_on / tri_off : 0.0);
+	printf("  %lld exposed ground tops: %lld without an upward collision face at the top; %lld stand lower now (moss: 1 voxel)\n",
+			(long long)cols, (long long)uncovered, (long long)dropped);
+	CHECK(n_sec > 20 && cols > 40000, "enough forest sampled");
+	CHECK(tri_on >= 2 * tri_off, "solid cover at least doubles the collision triangles (it must be gone now)");
+	CHECK(uncovered == 0, "every ground top keeps an upward collision face");
+}
+
+// ---------------------------------------------------------------- scheduler gate (round 2)
+// World::update in a 0.3 km two-focus run: p95 under 3 ms and no main-thread wait on the content lock (p99 of the
+// integrate / evict lock waits under 1 ms). Before round 2 both phases took the exclusive content lock and waited
+// for running mesh / sky jobs: World::update p95 7-9 ms, integrate lock wait p95 ~5.5 ms.
+static void test_stream_gate() {
+	printf("[stream_gate] World::update cost and main-thread lock waits\n");
+	stream(0.3, 6);
+	printf("  World::update p95 %.2f ms (gate < 3), lock wait p99 %.2f ms (gate < 1)\n", g_upd_p95, g_wait_p99);
+	CHECK(g_upd_p95 < 3.0, "World::update p95 %.2f ms", g_upd_p95);
+	CHECK(g_wait_p99 < 1.0, "lock wait p99 %.2f ms", g_wait_p99);
+}
+
+// ---------------------------------------------------------------- collision fence (round 2)
+// Two actors start 2 m apart and run in opposite directions at `speed`, both focus points, real-time 60 Hz frames.
+// An actor advances only while every non-air section of the 3x3 columns round it has its collision output (the
+// TerrainStreamer fence, without the main-thread shape build). Returns the worse actor's held-frame fraction.
+struct FenceStats {
+	int64_t coll_out = 0, coll_distinct = 0, gens = 0;  // measured frames only: COLLISION outputs, distinct sections
+};
+static double fence(double look, double speed, double secs, bool quiet = false, FenceStats *st = nullptr) {
+	auto T = make_terrain(7, 1.0f);
+	auto w = mk_world(T, 10, 6);
+	w->collision_radius = 2;
+	w->collision_lookahead_s = (float)look;
+	std::set<int64_t> coll;
+	std::map<int64_t, int> coll_n;  // COLLISION outputs per section (measured frames)
+	bool counting = false;
+	double pos[2][2] = { { 8 * 16.0, 8 * 16.0 }, { 10 * 16.0, 8 * 16.0 } };
+	const double dir[2][2] = { { 0.993, 0.119 }, { -0.981, -0.196 } };  // as mode=adv: (25, 3) and (-25, -5)
+	auto ready = [&](double x, double z) {
+		int cx = floordiv((int)std::floor(x), SEC), cz = floordiv((int)std::floor(z), SEC);
+		for (int dz = -1; dz <= 1; dz++)
+			for (int dx = -1; dx <= 1; dx++)
+				for (int sy = 0; sy < H_SECTIONS; sy++) {
+					Section *s = w->find(cx + dx, sy, cz + dz);
+					if (!s) return false;
+					if (s->all_air()) continue;
+					if (!coll.count(skey(cx + dx, sy, cz + dz))) return false;
+				}
+		return true;
+	};
+	auto step = [&]() {
+		std::vector<std::array<int, 3>> pts;
+		for (int a = 0; a < 2; a++) {
+			pts.push_back({ (int)pos[a][0], 200, (int)pos[a][1] });
+			w->set_actor(a + 1, (int)pos[a][0], 200, (int)pos[a][1]);
+			w->set_actor_velocity(a + 1, (float)(dir[a][0] * speed * 16), 0, (float)(dir[a][1] * speed * 16));
+		}
+		w->set_focus_points(pts);
+		w->update();
+		Output o;
+		while (w->drain(o)) {
+			int64_t k = skey(o.sx, o.sy, o.sz);
+			if (o.op == Output::COLLISION) {
+				coll.insert(k);
+				if (counting) coll_n[k]++;
+			} else if (o.op == Output::COLLISION_OFF || o.op == Output::EVICT) coll.erase(k);
+		}
+	};
+	// settle the start
+	for (int i = 0; i < 6000; i++) {
+		step();
+		if (ready(pos[0][0], pos[0][1]) && ready(pos[1][0], pos[1][1]) && w->jobs_inflight() == 0) break;
+		std::this_thread::sleep_for(std::chrono::milliseconds(2));
+	}
+	int frames = (int)(secs * 60), held[2] = { 0, 0 };
+	double moved[2] = { 0, 0 };
+	counting = true;
+	const int64_t gen0 = w->c_gen.load();
+	int64_t t0 = now_us();
+	std::vector<double> upd;
+	for (int f = 0; f < frames; f++) {
+		int64_t f0 = now_us();
+		step();
+		upd.push_back((now_us() - f0) / 1000.0);
+		for (int a = 0; a < 2; a++) {
+			if (!ready(pos[a][0], pos[a][1])) { held[a]++; continue; }
+			pos[a][0] += dir[a][0] * speed * 16 / 60.0;
+			pos[a][1] += dir[a][1] * speed * 16 / 60.0;
+			moved[a] += speed / 60.0;
+		}
+		int64_t want = (int64_t)(f + 1) * 16667, el = now_us() - t0;
+		if (want > el) std::this_thread::sleep_for(std::chrono::microseconds(want - el));
+	}
+	double worst = std::max(held[0], held[1]) / (double)frames;
+	if (st) {
+		st->coll_out = st->coll_distinct = 0;
+		for (auto &kv : coll_n) { st->coll_out += kv.second; st->coll_distinct++; }
+		st->gens = w->c_gen.load() - gen0;
+	}
+	if (!quiet)
+		printf("  lookahead %.2f s, %.0f m/s, %.0f s: held A %d / B %d of %d frames (%.1f%% / %.1f%%), moved %.0f / %.0f m of %.0f planned; update p95 %.2f max %.2f ms\n",
+				look, speed, secs, held[0], held[1], frames, 100.0 * held[0] / frames, 100.0 * held[1] / frames, moved[0], moved[1], speed * secs,
+				pct(upd, 95), pct(upd, 100));
+	return worst;
+}
+
+static void test_fence_gate() {
+	printf("[fence_gate] two actors apart at 25 m/s for 20 s, collision radius 2, fence radius 1\n");
+	double off = fence(0.0, 25.0, 20.0);
+	double on = fence(1.0, 25.0, 20.0);
+	CHECK(on < 0.05, "lookahead 1 s: held frames %.1f%% must be < 5%%", on * 100);
+	CHECK(off > on, "lookahead 0 (round 1) must hold more than lookahead 1 s (%.1f%% vs %.1f%%)", off * 100, on * 100);
+}
+
+// ---------------------------------------------------------------- lookahead churn (verification round 2, 8 + 9)
+// 8: an actor outside every focus ring (an NPC, or any actor that is not also a focus point). Before the fix, pass
+// 3a generated its collision columns and the evict pass (distance to the focus > Rg + evict_margin) dropped them on
+// the next update, over and over (6.8x the generations of lookahead 0) and the actor never got collision.
+// 9: fast actors (> ~40 m/s): the swept ring reached past Rm + evict_margin, where the section states were dropped
+// (EVICT) and 3a rebuilt the collision on every frame. Gate: every section's collision is built about once.
+static void far_actor(double look, int dist_cols, double secs, int64_t &gens, bool &ready_end, double &upd95) {
+	auto T = make_terrain(7, 1.0f);
+	auto w = mk_world(T, 10, 6);
+	w->collision_radius = 2;
+	w->collision_lookahead_s = (float)look;
+	const int ax = (8 + dist_cols) * SEC + 32, az = 8 * SEC + 32;
+	std::set<int64_t> coll;
+	const int64_t g0 = w->c_gen.load();
+	std::vector<double> upd;
+	int frames = (int)(secs * 60);
+	for (int f = 0; f < frames; f++) {
+		int64_t f0 = now_us();
+		w->set_focus(8 * SEC, 200, 8 * SEC);
+		w->set_actor(1, ax, 200, az);
+		w->set_actor_velocity(1, 0, 0, 0);
+		w->update();
+		Output o;
+		while (w->drain(o)) {
+			int64_t k = skey(o.sx, o.sy, o.sz);
+			if (o.op == Output::COLLISION) coll.insert(k);
+			else if (o.op == Output::COLLISION_OFF || o.op == Output::EVICT) coll.erase(k);
+		}
+		upd.push_back((now_us() - f0) / 1000.0);
+		int64_t el = now_us() - f0;
+		if (el < 16667) std::this_thread::sleep_for(std::chrono::microseconds(16667 - el));
+	}
+	gens = w->c_gen.load() - g0;
+	upd95 = pct(upd, 95);
+	// the 3x3 columns round the actor: generated, and every non-air section has its collision
+	int cx = floordiv(ax, SEC), cz = floordiv(az, SEC);
+	ready_end = true;
+	for (int dz = -1; dz <= 1; dz++)
+		for (int dx = -1; dx <= 1; dx++)
+			for (int sy = 0; sy < H_SECTIONS; sy++) {
+				Section *s = w->find(cx + dx, sy, cz + dz);
+				if (!s) { ready_end = false; continue; }
+				if (!s->all_air() && !coll.count(skey(cx + dx, sy, cz + dz))) ready_end = false;
+			}
+	printf("  far actor %d columns from the focus, lookahead %.1f s, %.0f s: %lld generations, collision round the actor %s; update p95 %.2f ms\n",
+			dist_cols, look, secs, (long long)gens, ready_end ? "READY" : "MISSING", upd95);
+}
+
+static void test_churn_gate() {
+	printf("[churn_gate] lookahead churn: an actor far from every focus point; fast actors near the mesh ring edge\n");
+	int64_t g0 = 0, g1 = 0;
+	bool r0 = false, r1 = false;
+	double u0 = 0, u1 = 0;
+	far_actor(0.0, 20, 8.0, g0, r0, u0);
+	far_actor(1.0, 20, 8.0, g1, r1, u1);
+	CHECK(g1 <= g0 + g0 / 2 + 50, "far actor: lookahead generations %lld must stay within 1.5x lookahead 0 (%lld)", (long long)g1, (long long)g0);
+	CHECK(r1, "far actor: its 3x3 columns have collision with the lookahead on");
+	CHECK(u1 < 3.0, "far actor: World::update p95 %.2f ms < 3", u1);
+	const double speeds[4] = { 25, 45, 60, 100 };
+	for (double sp : speeds) {
+		FenceStats st;
+		double held = fence(1.0, sp, 10.0, false, &st);
+		double ratio = st.coll_distinct ? (double)st.coll_out / st.coll_distinct : 0.0;
+		printf("    %.0f m/s: %lld collision outputs for %lld distinct sections (%.2f per section), %lld generations, held %.1f%%\n", sp,
+				(long long)st.coll_out, (long long)st.coll_distinct, ratio, (long long)st.gens, held * 100);
+		// churn (finding 9) is gated at every speed up to 60 m/s; holding is gated only at the design speed (25 m/s):
+		// above ~40 m/s the moving focus rings alone need more generations per second than the pool delivers
+		if (sp <= 60) CHECK(ratio <= 1.25, "%.0f m/s: collision built %.2f times per section (gate <= 1.25)", sp, ratio);
+		if (sp <= 25) CHECK(held < 0.05, "%.0f m/s: held %.1f%% (gate < 5%%)", sp, held * 100);
+	}
+}
+
+// ---------------------------------------------------------------- material dedupe vs cover (verification round 2, 11)
+// register_material(dedupe) must not map a building material onto a non-colliding cover id, in either order
+// (palette registered after or before set_cover_collision).
+static void apply_cover(World &w, const WorldMap &map, bool cc) {
+#ifdef PRE_FIX
+	set_cover_collision(map, w.mats.data(), w.solid_tab.data(), cc);
+#else
+	set_cover_collision(map, w.mats.data(), w.solid_tab.data(), cc, w.mat_pinned.data());
+#endif
+}
+static void test_matdedupe() {
+	printf("[matdedupe] a building material equal to a cover material stays solid\n");
+	const int M_MOSS = M_COUNT;
+	auto bl = biomes();
+	bl[1].cover.push_back({ (uint16_t)M_MOSS, 4, 0.2f, 1 });
+	auto map = std::make_shared<WorldMap>();
+	map->p.seed = 7;
+	map->biomes = bl;
+	map->build();
+	Material moss;
+	moss.r = .25f; moss.g = .4f; moss.b = .15f;
+	int ok = 0;
+	for (int order = 0; order < 2; order++) {
+		World w;
+		setup_mats(w);
+		for (int k = 0; k < 4; k++) w.set_material(M_MOSS + k, moss);
+		int id;
+		if (order == 0) { apply_cover(w, *map, false); id = w.register_material(moss, true); }
+		else { id = w.register_material(moss, true); apply_cover(w, *map, false); }
+		bool solid = id > 0 && w.solid_tab[id] == 1;
+		printf("  order %s: building moss -> id %d (cover ids %d..%d), solid %d; cover moss solid %d\n",
+				order == 0 ? "cover first" : "palette first", id, M_MOSS, M_MOSS + 3, (int)w.solid_tab[id], (int)w.solid_tab[M_MOSS + 1]);
+		CHECK(solid, "order %d: the building material must stay solid", order);
+		ok += solid;
+		// a plain ground material still dedupes onto the existing id (no regression for imports)
+		Material g = w.mats[M_STONE];
+		CHECK(w.register_material(g, true) == M_STONE, "order %d: solid materials still dedupe", order);
+	}
 }
 
 int main(int argc, char **argv) {
@@ -562,8 +900,17 @@ int main(int argc, char **argv) {
 	if (mode == "seam" || mode == "all") test_seam();
 	if (mode == "seam" || mode == "seam_sweep" || mode == "all") test_seam_sweep();
 	if (mode == "far" || mode == "all") test_far();
+	if (mode == "cover" || mode == "all") test_cover();
+	if (mode == "matdedupe" || mode == "all") test_matdedupe();
+	if (mode == "stream_gate") test_stream_gate();
 	if (mode == "perf") perf(argc > 2 ? atof(argv[2]) : 2.0);
 	if (mode == "stream") stream(argc > 2 ? atof(argv[2]) : 2.0, argc > 3 ? atoi(argv[3]) : 6);
+	if (mode == "fence") {
+		printf("[fence]\n");
+		fence(argc > 2 ? atof(argv[2]) : 1.0, argc > 3 ? atof(argv[3]) : 25.0, argc > 4 ? atof(argv[4]) : 20.0);
+	}
+	if (mode == "fence_gate") test_fence_gate();
+	if (mode == "churn_gate") test_churn_gate();
 	printf("%s: %d failures (%.1f s)\n", mode.c_str(), fails, (now_us() - t0) / 1e6);
 	return fails ? 1 : 0;
 }

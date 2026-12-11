@@ -6,6 +6,10 @@ extends CharacterBody3D
 ##  3. safety net: a ring of the last 8 safe spots (>= 0.5 m apart); respawn below the kill plane or when stuck > 1 m
 ##     under the column's ground for 6 frames;
 ##  4. MAX_FALL 15 m/s and a continuous-collision backstop ray (fall guard).
+##  5. prediction before freezing (round 2): the body reports its wished velocity, so the streamer builds collision
+##     along it first (collision_lookahead_ms); when the ready ground ahead (TerrainStreamer.collision_reach) is
+##     shorter than LOOK_T seconds of motion the speed is capped to it (slowed smoothly, counted in `slowed`). The
+##     fence (1.) stays as the last-resort safety net and is counted in `holds`.
 ## Collision itself is built nearest-first around every actor by VoxelWorld (collision radius in sections).
 ## Positions in metres; the streamer works in voxels (S = 1/16 m).
 
@@ -15,16 +19,24 @@ const MAX_FALL := 15.0
 const RADIUS := 0.28
 const HEIGHT := 1.7
 const JUMP_V := 6.5
+const LOOK_T := 0.4          # s of motion that must stay on ready collision (else the speed is capped)
+const RECOVER := 3.0         # speed-scale recovery per second after a cap (smooth speed-up)
 
 var streamer: TerrainStreamer
 var actor_id := 0
 var fence := true
 var net := true
 var guard := true
+var slow := true             # prediction: cap the speed to the ready reach instead of running into the fence
 var live := false
 var wish := Vector3.ZERO     # desired horizontal velocity (m/s), set by the driver
 var jump := false
-var holds := 0               # physics frames held by the fence
+var holds := 0               # physics frames held by the fence (frozen)
+var slowed := 0              # physics frames with the speed capped by the collision reach
+var stopped := 0             # of those, frames capped to (almost) zero: frozen in effect, reported with holds
+var speed_scale := 1.0
+var speed_sum := 0.0         # sum of (actual / wished) horizontal speed over moving frames
+var speed_frames := 0
 var spawn_holds := 0
 var respawns := 0
 var fall_guards := 0
@@ -49,12 +61,13 @@ func _init() -> void:
 	max_slides = 6
 
 
-func setup(s: TerrainStreamer, id: int, pos: Vector3, p_fence := true, p_net := true, p_guard := true) -> void:
+func setup(s: TerrainStreamer, id: int, pos: Vector3, p_fence := true, p_net := true, p_guard := true, p_slow := true) -> void:
 	streamer = s
 	actor_id = id
 	fence = p_fence
 	net = p_net
 	guard = p_guard
+	slow = p_slow and p_fence
 	global_position = pos
 	live = false
 
@@ -89,7 +102,7 @@ func _vox() -> Vector3:
 func _physics_process(dt: float) -> void:
 	if streamer == null:
 		return
-	streamer.set_actor(actor_id, _vox())
+	streamer.set_actor(actor_id, _vox(), Vector3(wish.x, 0, wish.z) / S)
 	if not live:
 		if fence and not streamer.collision_ready(_vox(), 1):
 			spawn_holds += 1
@@ -99,8 +112,24 @@ func _physics_process(dt: float) -> void:
 	if fence and not streamer.collision_ready(_vox(), 1):
 		holds += 1
 		return
-	velocity.x = wish.x
-	velocity.z = wish.z
+	var spd := Vector2(wish.x, wish.z).length()
+	var scale := 1.0
+	if slow and spd > 0.01:
+		var need := spd * LOOK_T
+		var reach := streamer.collision_reach(_vox(), Vector3(wish.x, 0, wish.z) / S, need / S + 64.0, 1) * S
+		var cap := clampf(reach / need, 0.0, 1.0)
+		# drop at once (safety), recover smoothly
+		speed_scale = cap if cap < speed_scale else minf(cap, speed_scale + RECOVER * dt)
+		scale = speed_scale
+		if scale < 0.98:
+			slowed += 1
+		if scale < 0.05:
+			stopped += 1
+	if spd > 0.01:
+		speed_sum += scale
+		speed_frames += 1
+	velocity.x = wish.x * scale
+	velocity.z = wish.z * scale
 	if is_on_floor():
 		velocity.y = JUMP_V if jump else velocity.y
 	else:
@@ -185,5 +214,6 @@ func _safety_net() -> void:
 
 
 func counters() -> Dictionary:
-	return {falls = falls, respawns = respawns, fence_holds = holds, spawn_holds = spawn_holds, fall_guards = fall_guards,
-			max_depth_m = max_depth}
+	return {falls = falls, respawns = respawns, fence_holds = holds, slowed_frames = slowed, stopped_frames = stopped, spawn_holds = spawn_holds,
+			fall_guards = fall_guards, max_depth_m = max_depth,
+			mean_speed_scale = speed_sum / speed_frames if speed_frames > 0 else 1.0}

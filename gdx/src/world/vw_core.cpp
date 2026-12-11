@@ -691,7 +691,7 @@ size_t Pool::pending() {
 
 // ================================================================ world: storage
 
-World::World() : mats(65536), solid_tab(65536, 0) {}
+World::World() : mats(65536), solid_tab(65536, 0), mat_pinned(65536, 0) {}
 World::~World() { pool.reset(); }
 
 void World::set_material(int id, const Material &m) {
@@ -702,16 +702,22 @@ void World::set_material(int id, const Material &m) {
 }
 
 int World::register_material(const Material &m, bool dedupe) {
+	const uint8_t solid = m.sway <= 0.0f ? 1 : 0;
 	if (dedupe)
 		for (int i = 1; i < next_mat; i++)
-			if (mats[i] == m) return i;
+			if (mats[i] == m && solid_tab[i] == solid) {
+				mat_pinned[i] = 1;
+				return i;
+			}
 	if (next_mat > 65535) return 0;
 	int id = next_mat;
 	set_material(id, m);
+	mat_pinned[id] = 1;
 	return id;
 }
 
 Section *World::ensure(int sx, int sy, int sz) {
+	std::unique_lock<std::shared_mutex> mk(map_mtx);
 	auto &p = secs[skey(sx, sy, sz)];
 	if (!p) {
 		p = std::make_shared<Section>();
@@ -1177,20 +1183,75 @@ void World::start_streaming(int threads) {
 }
 
 void World::set_actor(int id, int vx, int vy, int vz) { actors[id] = { vx, vy, vz }; }
-void World::remove_actor(int id) { actors.erase(id); }
+void World::set_actor_velocity(int id, float vx, float vy, float vz) { actor_vel[id] = { vx, vy, vz }; }
+void World::remove_actor(int id) { actors.erase(id); actor_vel.erase(id); }
 
-bool World::want_collision(int sx, int sz) const {
+// Collision rings for this update. Lookahead off: want = the (2r+1)^2 box round each actor (round 1). On: the box is
+// swept along the actor's velocity for collision_lookahead_s seconds (samples every half column), priority = the
+// Chebyshev distance from the actor's column (nearest first); keep = want + a one-column margin round the actor.
+void World::build_collision_rings() {
+	coll_want.clear();
+	coll_keep.clear();
+	const int R = collision_radius;
 	for (auto &a : actors) {
 		int ax = floordiv(a.second[0], SEC), az = floordiv(a.second[2], SEC);
-		if (std::abs(ax - sx) <= collision_radius && std::abs(az - sz) <= collision_radius) return true;
+		float vx = 0, vz = 0;
+		auto v = actor_vel.find(a.first);
+		if (v != actor_vel.end() && collision_lookahead_s > 0.0f) { vx = v->second[0]; vz = v->second[2]; }
+		float len = std::sqrt(vx * vx + vz * vz) * collision_lookahead_s;  // voxels
+		int steps = (int)std::ceil(len / (SEC * 0.5f));
+		steps = std::min(steps, 64);
+		for (int k = 0; k <= steps; k++) {
+			float t = steps ? (float)k / steps : 0.0f;
+			int cx = floordiv((int)std::floor(a.second[0] + vx * collision_lookahead_s * t), SEC);
+			int cz = floordiv((int)std::floor(a.second[2] + vz * collision_lookahead_s * t), SEC);
+			for (int dz = -R; dz <= R; dz++)
+				for (int dx = -R; dx <= R; dx++) {
+					int64_t key = ckey(cx + dx, cz + dz);
+					int d = std::max(std::abs(cx + dx - ax), std::abs(cz + dz - az));
+					auto it = coll_want.find(key);
+					if (it == coll_want.end()) coll_want.emplace(key, d);
+					else it->second = std::min(it->second, d);
+					coll_keep.insert(key);
+				}
+		}
+		for (int dz = -R - 1; dz <= R + 1; dz++)
+			for (int dx = -R - 1; dx <= R + 1; dx++) coll_keep.insert(ckey(ax + dx, az + dz));
 	}
-	return false;
+}
+
+bool World::want_collision(int sx, int sz) const { return coll_want.count(ckey(sx, sz)) != 0; }
+// Lookahead off: keep == want (round-1 behaviour exactly).
+bool World::keep_collision(int sx, int sz) const {
+	return collision_lookahead_s > 0.0f ? coll_keep.count(ckey(sx, sz)) != 0 : want_collision(sx, sz);
+}
+
+// Evicted sections are freed when no job that started before their eviction can still be reading them: they wait in
+// grave_new; when grave_old is empty the epoch flips (new readers register in the other generation) and grave_new
+// becomes grave_old, which is freed once the old generation's reader count is 0. Freeing runs on the pool.
+void World::reclaim() {
+	if (!grave_old.empty() && rc(rgen.load() ^ 1).load() == 0) {
+		auto bag = std::make_shared<std::vector<std::shared_ptr<Section>>>(std::move(grave_old));
+		grave_old.clear();
+		if (pool) pool->push(-1, [bag]() mutable { bag.reset(); });
+	}
+	if (grave_old.empty() && !grave_new.empty()) {
+		grave_old.swap(grave_new);
+		rgen.store(rgen.load() ^ 1);
+	}
 }
 
 void World::evict_column(int sx, int sz) {
 	{
-		std::unique_lock<std::shared_mutex> lk(mtx);
-		for (int sy = 0; sy < height_sections; sy++) secs.erase(skey(sx, sy, sz));
+		int64_t lw = now_us();
+		std::unique_lock<std::shared_mutex> mk(map_mtx);
+		prof_us[5] += now_us() - lw;
+		for (int sy = 0; sy < height_sections; sy++) {
+			auto it = secs.find(skey(sx, sy, sz));
+			if (it == secs.end()) continue;
+			grave_new.push_back(std::move(it->second));
+			secs.erase(it);
+		}
 	}
 	for (int sy = 0; sy < height_sections; sy++) {
 		auto it = sst.find(skey(sx, sy, sz));
@@ -1211,6 +1272,8 @@ size_t World::outputs_pending() { return out_q.size(); }
 bool World::idle() const { return inflight.load() == 0 && out_q.empty(); }
 
 void World::update() {
+	const int64_t pu0 = now_us();
+	prof_us[4] = prof_us[5] = 0;
 	// ---- 1. integrate finished jobs
 	std::vector<GenRes> g;
 	std::vector<SkyRes> k;
@@ -1224,13 +1287,21 @@ void World::update() {
 	if (!g.empty()) {
 		std::vector<std::array<int, 3>> changed;
 		{
-			std::unique_lock<std::shared_mutex> lk(mtx);
 			for (auto &r : g) {
 				auto it = cols.find(ckey(r.sx, r.sz));
 				if (it == cols.end() || it->second.state != 1) continue;  // evicted meanwhile
+				for (auto &s : r.secs) apply_deltas(*s, &changed);  // edits made since the job was queued are in the log too
+			}
+			int64_t lw = now_us();
+			std::unique_lock<std::shared_mutex> mk(map_mtx);
+			prof_us[4] += now_us() - lw;
+			for (auto &r : g) {
+				auto it = cols.find(ckey(r.sx, r.sz));
+				if (it == cols.end() || it->second.state != 1) continue;
 				for (auto &s : r.secs) {
-					apply_deltas(*s, &changed);  // edits made since the job was queued are in the log too
-					secs[skey(s->sx, s->sy, s->sz)] = s;
+					auto &slot = secs[skey(s->sx, s->sy, s->sz)];
+					if (slot) grave_new.push_back(std::move(slot));  // a job may still read the old one
+					slot = s;
 				}
 				it->second.state = 2;
 			}
@@ -1267,6 +1338,8 @@ void World::update() {
 			out_q.push_back(Output{ Output::COLLISION, r.sx, r.sy, r.sz, nullptr, r.faces });
 		}
 	}
+	const int64_t pu1 = now_us();
+	prof_us[0] = pu1 - pu0; prof_us[1] = prof_us[2] = 0; prof_us[3] = prof_us[0];
 	if (!pool) return;
 
 	// ---- 2. evict far columns
@@ -1288,12 +1361,41 @@ void World::update() {
 		return d;
 	};
 	const int Rm = mesh_radius, Rs = Rm + 1, Rg = Rm + 1 + SKY_REACH_SEC;
+	// Lookahead on: the actors' collision rings are built first, and what they need is exempt from eviction (fix
+	// pass 2, verification findings 8 and 9). Before, a wanted column farther than Rg + evict_margin from every focus
+	// point (an actor that is not a focus point) was evicted on the next update and pass 3a generated it again,
+	// forever; a swept ring past Rm + evict_margin (> ~40 m/s) lost its section states (EVICT) and 3a rebuilt the
+	// collision every frame. Protected: the keep set (want + one column round each actor) keeps its section states,
+	// and it plus its 3x3 neighbours (a collision job reads them) keep their generated content. Lookahead off: the
+	// round-1 eviction exactly.
+	build_collision_rings();
+	const bool protect = collision_lookahead_s > 0.0f && !coll_keep.empty();
+	std::unordered_set<int64_t> coll_gen;  // coll_keep dilated by one column
+	if (protect)
+		for (int64_t k : coll_keep) {
+			int x = ckey_x(k), z = ckey_z(k);
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) coll_gen.insert(ckey(x + dx, z + dz));
+		}
 	std::vector<std::pair<int, int>> far_cols;
 	for (auto &kv : cols) {
 		int sx = ckey_x(kv.first), sz = ckey_z(kv.first);
 		int d = cheb_to(sx, sz);
+		if (d > Rm + evict_margin && protect && coll_gen.count(kv.first)) {
+			if (!coll_keep.count(kv.first) && kv.second.has_sst) {  // a generated neighbour only: no section states
+				kv.second.has_sst = false;
+				for (int sy = 0; sy < height_sections; sy++) {
+					auto it = sst.find(skey(sx, sy, sz));
+					if (it == sst.end()) continue;
+					if (it->second.mesh == 2 || it->second.has_coll) out_q.push_back(Output{ Output::EVICT, sx, sy, sz, nullptr, nullptr });
+					sst.erase(it);
+				}
+			}
+			continue;
+		}
 		if (d > Rg + evict_margin) far_cols.push_back({ sx, sz });
-		else if (d > Rm + evict_margin) {
+		else if (d > Rm + evict_margin && kv.second.has_sst) {
+			kv.second.has_sst = false;
 			for (int sy = 0; sy < height_sections; sy++) {
 				auto it = sst.find(skey(sx, sy, sz));
 				if (it == sst.end()) continue;
@@ -1303,8 +1405,47 @@ void World::update() {
 		}
 	}
 	for (auto &c : far_cols) evict_column(c.first, c.second);
+	reclaim();
+	const int64_t pu2 = now_us();
+	prof_us[1] = pu2 - pu1;
+	struct ProfEnd { World *w; int64_t a, b; ~ProfEnd() { int64_t e = now_us(); w->prof_us[2] = e - b; w->prof_us[3] = e - a; } } prof_end{ this, pu0, pu2 };
 
-	// ---- 3. schedule (nearest first)
+	// ---- 3. schedule (the collision rings were built before the evict pass)
+	auto ready = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.state == 2; };
+	auto sky_ok = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.sky_ok; };
+	// 3a. collision first (lookahead on): the swept actor rings, nearest to the actor first, ahead of everything
+	// else in the pool and outside the in-flight cap (the set is small). A collision job needs only the 3x3
+	// neighbour columns generated, not sky.
+	if (collision_lookahead_s > 0.0f && !coll_want.empty()) {
+		std::vector<std::pair<int, int64_t>> order;
+		order.reserve(coll_want.size());
+		for (auto &kv : coll_want) order.push_back({ kv.second, kv.first });
+		std::sort(order.begin(), order.end());
+		const int64_t BASE = -(int64_t(1) << 40);
+		for (auto &e : order) {
+			int sx = ckey_x(e.second), sz = ckey_z(e.second);
+			int64_t prio = BASE + (int64_t)e.first * 16;
+			bool nb = true;
+			for (int dz = -1; dz <= 1; dz++)
+				for (int dx = -1; dx <= 1; dx++) {
+					ColState &c = cols[ckey(sx + dx, sz + dz)];
+					// not generated, or queued behind the focus rings: (re)push at collision priority
+					if (c.state == 0 || (c.state == 1 && c.gen_prio > prio + 1)) push_gen(sx + dx, sz + dz, prio + 1);
+					nb &= c.state == 2;
+				}
+			if (!nb) continue;
+			cols[ckey(sx, sz)].has_sst = true;
+			for (int sy = 0; sy < height_sections; sy++) {
+				SecState &st = sst[skey(sx, sy, sz)];
+				if (st.coll != 0) continue;
+				Section *sec = find(sx, sy, sz);
+				if (sec && sec->all_air()) { st.coll = 2; continue; }
+				st.coll = 1;
+				push_sec(sx, sy, sz, prio + 2 + sy, false, true);
+			}
+		}
+	}
+	// 3b. the focus rings, nearest first
 	if (ring_r != Rg) {
 		ring.clear();
 		for (int dz = -Rg; dz <= Rg; dz++)
@@ -1312,8 +1453,6 @@ void World::update() {
 		std::stable_sort(ring.begin(), ring.end(), [](auto &a, auto &b) { return a[2] < b[2]; });
 		ring_r = Rg;
 	}
-	auto ready = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.state == 2; };
-	auto sky_ok = [&](int sx, int sz) { auto it = cols.find(ckey(sx, sz)); return it != cols.end() && it->second.sky_ok; };
 	std::unordered_set<int64_t> visited;  // with several focus points a column can come up in more than one ring
 	for (size_t oi = 0, fi = 0; oi < ring.size();) {
 		if (inflight.load() >= max_inflight) break;
@@ -1329,32 +1468,7 @@ void World::update() {
 		}
 		ColState &cs = cols[ckey(sx, sz)];
 		if (cs.state == 0) {  // generate the column
-			cs.state = 1;
-			cs.occ_serial = ++occ_ctr;
-			inflight++;
-			std::shared_ptr<TerrainFn> T = terrain;
-			int H = height_sections;
-			pool->push(prio * 4 + 2, [this, T, H, sx, sz]() {
-				int64_t t0 = now_us();
-				GenRes r{ sx, sz, {} };
-				std::vector<uint16_t> buf((size_t)SEC * SEC * SEC);
-				for (int sy = 0; sy < H; sy++) {
-					auto s = std::make_shared<Section>();
-					s->sx = sx; s->sy = sy; s->sz = sz;
-					if (T) T->generate(sx, sy, sz, buf.data());
-					else std::fill(buf.begin(), buf.end(), 0);
-					s->from_dense(buf.data());
-					s->compute_occ();
-					r.secs.push_back(s);
-				}
-				t_gen_us += now_us() - t0;
-				c_gen++;
-				{
-					std::lock_guard<std::mutex> lk(res_m);
-					gen_res.push_back(std::move(r));
-				}
-				inflight--;
-			});
+			push_gen(sx, sz, prio * 4 + 2);
 			continue;
 		}
 		if (cs.state != 2 || cheb > Rs) continue;
@@ -1372,7 +1486,7 @@ void World::update() {
 					int64_t t0 = now_us();
 					SkyRes r{ sx, sz, true, job, oser };
 					{
-						std::shared_lock<std::shared_mutex> lk(mtx);
+						ReadGuard lk(*this);
 						for (int dz = -SKY_REACH_SEC; dz <= SKY_REACH_SEC && r.ok; dz++)
 							for (int dx = -SKY_REACH_SEC; dx <= SKY_REACH_SEC && r.ok; dx++) r.ok = find(sx + dx, 0, sz + dz) != nullptr;
 						if (r.ok)
@@ -1397,17 +1511,18 @@ void World::update() {
 		for (int dz = -1; dz <= 1 && nb_ok; dz++)
 			for (int dx = -1; dx <= 1 && nb_ok; dx++) nb_ok = sky_ok(sx + dx, sz + dz);
 		if (!nb_ok) continue;
-		bool wc = want_collision(sx, sz);
+		bool wc = want_collision(sx, sz), kc = keep_collision(sx, sz);
+		cs.has_sst = true;
 		for (int sy = 0; sy < height_sections; sy++) {
 			int64_t key = skey(sx, sy, sz);
 			SecState &st = sst[key];
 			bool do_mesh = st.mesh == 0;
 			bool do_coll = wc && st.coll == 0;
-			if (!wc && st.has_coll) {
+			if (!kc && st.has_coll) {
 				out_q.push_back(Output{ Output::COLLISION_OFF, sx, sy, sz, nullptr, nullptr });
 				st.has_coll = false;
 			}
-			if (!wc) st.coll = 0;
+			if (!kc) st.coll = 0;
 			if (!do_mesh && !do_coll) continue;
 			Section *s = find(sx, sy, sz);
 			if (s && s->all_air()) {  // nothing to mesh or collide; neighbours never draw into it
@@ -1420,47 +1535,90 @@ void World::update() {
 			}
 			if (do_mesh) st.mesh = 1;
 			if (do_coll) st.coll = 1;
-			inflight++;
-			uint32_t serial = st.serial;
-			pool->push(prio * 4 + (do_mesh ? 0 : 3), [this, sx, sy, sz, serial, do_mesh, do_coll]() {
-				int64_t t0 = now_us();
-				MeshRes r{ sx, sy, sz, serial, true, do_coll, nullptr, nullptr };
-				Padded P;
-				SkyWindow W;
-				{
-					std::shared_lock<std::shared_mutex> lk(mtx);
-					for (int dz = -1; dz <= 1 && r.ok; dz++)
-						for (int dx = -1; dx <= 1 && r.ok; dx++) r.ok = find(sx + dx, sy, sz + dz) != nullptr;
-					if (r.ok) {
-						fill_padded(sx * SEC - 1, sy * SEC - PAD_LO_Y, sz * SEC - 1, PX, PY, PZ, P);
-						if (do_mesh) fill_sky_window(sx * SC - 1, sy * SC - 1, sz * SC - 1, SC + 3, SC + 3, SC + 3, W);
-					}
-				}
-				if (r.ok && do_mesh) {
-					r.mesh = std::make_shared<SectionMesh>();
-					mesh_box(P, W, mats.data(), mp, sx * SEC, sx * SEC + SEC, sy * SEC, sy * SEC + SEC, sz * SEC, sz * SEC + SEC, *r.mesh);
-				}
-				int64_t t1 = now_us();
-				if (r.ok && do_coll) {
-					r.faces = std::make_shared<std::vector<float>>();
-					collide_section(P, solid_tab.data(), mp, sx, sy, sz, legacy_winding, *r.faces);
-					t_coll_us += now_us() - t1;
-					c_coll++;
-				}
-				if (do_mesh) {
-					t_mesh_us += t1 - t0;
-					c_mesh++;
-					std::lock_guard<std::mutex> lk(mesh_ms_m);
-					mesh_ms.push_back((float)(t1 - t0) / 1000.0f);
-				}
-				{
-					std::lock_guard<std::mutex> lk(res_m);
-					mesh_res.push_back(std::move(r));
-				}
-				inflight--;
-			});
+			push_sec(sx, sy, sz, prio * 4 + (do_mesh ? 0 : 3), do_mesh, do_coll);
 		}
 	}
+}
+
+void World::push_gen(int sx, int sz, int64_t prio) {
+	ColState &cs = cols[ckey(sx, sz)];
+	if (cs.state != 1) {  // a new generation (state 1 = a boost: same claim, the first copy to start does the work)
+		cs.state = 1;
+		cs.occ_serial = ++occ_ctr;
+		cs.gen_claim = std::make_shared<std::atomic<bool>>(false);
+	}
+	cs.gen_prio = prio;
+	inflight++;
+	std::shared_ptr<TerrainFn> T = terrain;
+	std::shared_ptr<std::atomic<bool>> claim = cs.gen_claim;
+	int H = height_sections;
+	pool->push(prio, [this, T, H, sx, sz, claim]() {
+		if (claim->exchange(true)) {
+			inflight--;
+			return;
+		}
+		int64_t t0 = now_us();
+		GenRes r{ sx, sz, {} };
+		std::vector<uint16_t> buf((size_t)SEC * SEC * SEC);
+		for (int sy = 0; sy < H; sy++) {
+			auto s = std::make_shared<Section>();
+			s->sx = sx; s->sy = sy; s->sz = sz;
+			if (T) T->generate(sx, sy, sz, buf.data());
+			else std::fill(buf.begin(), buf.end(), 0);
+			s->from_dense(buf.data());
+			s->compute_occ();
+			r.secs.push_back(s);
+		}
+		t_gen_us += now_us() - t0;
+		c_gen++;
+		{
+			std::lock_guard<std::mutex> lk(res_m);
+			gen_res.push_back(std::move(r));
+		}
+		inflight--;
+	});
+}
+
+void World::push_sec(int sx, int sy, int sz, int64_t prio, bool do_mesh, bool do_coll) {
+	inflight++;
+	uint32_t serial = sst[skey(sx, sy, sz)].serial;
+	pool->push(prio, [this, sx, sy, sz, serial, do_mesh, do_coll]() {
+		int64_t t0 = now_us();
+		MeshRes r{ sx, sy, sz, serial, true, do_coll, nullptr, nullptr };
+		Padded P;
+		SkyWindow W;
+		{
+			ReadGuard lk(*this);
+			for (int dz = -1; dz <= 1 && r.ok; dz++)
+				for (int dx = -1; dx <= 1 && r.ok; dx++) r.ok = find(sx + dx, sy, sz + dz) != nullptr;
+			if (r.ok) {
+				fill_padded(sx * SEC - 1, sy * SEC - PAD_LO_Y, sz * SEC - 1, PX, PY, PZ, P);
+				if (do_mesh) fill_sky_window(sx * SC - 1, sy * SC - 1, sz * SC - 1, SC + 3, SC + 3, SC + 3, W);
+			}
+		}
+		if (r.ok && do_mesh) {
+			r.mesh = std::make_shared<SectionMesh>();
+			mesh_box(P, W, mats.data(), mp, sx * SEC, sx * SEC + SEC, sy * SEC, sy * SEC + SEC, sz * SEC, sz * SEC + SEC, *r.mesh);
+		}
+		int64_t t1 = now_us();
+		if (r.ok && do_coll) {
+			r.faces = std::make_shared<std::vector<float>>();
+			collide_section(P, solid_tab.data(), mp, sx, sy, sz, legacy_winding, *r.faces);
+			t_coll_us += now_us() - t1;
+			c_coll++;
+		}
+		if (do_mesh) {
+			t_mesh_us += t1 - t0;
+			c_mesh++;
+			std::lock_guard<std::mutex> lk(mesh_ms_m);
+			mesh_ms.push_back((float)(t1 - t0) / 1000.0f);
+		}
+		{
+			std::lock_guard<std::mutex> lk(res_m);
+			mesh_res.push_back(std::move(r));
+		}
+		inflight--;
+	});
 }
 
 void World::gen_column_now(int sx, int sz) {
@@ -1478,6 +1636,7 @@ void World::gen_column_now(int sx, int sz) {
 	std::vector<std::array<int, 3>> changed;
 	{
 		std::unique_lock<std::shared_mutex> lk(mtx);
+		std::unique_lock<std::shared_mutex> mk(map_mtx);
 		for (auto &s : list) {
 			apply_deltas(*s, &changed);
 			secs[skey(s->sx, s->sy, s->sz)] = s;

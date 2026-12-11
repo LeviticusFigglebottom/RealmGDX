@@ -744,4 +744,25 @@ int64_t seam_check_tile(const MapTerrain &T, const vw::Material *mats, int sx, i
 	return bad;
 }
 
+void set_cover_collision(const WorldMap &map, const vw::Material *mats, uint8_t *solid_tab, bool cover_collides,
+		const uint8_t *pinned) {
+	std::vector<uint8_t> keep(65536, 0);
+	auto mark = [&](int a, int n) {
+		for (int i = 0; i < n; i++)
+			if (a + i > 0 && a + i < 65536) keep[a + i] = 1;
+	};
+	for (auto &b : map.biomes) {
+		mark(b.top, b.top_n); mark(b.sub, b.sub_n); mark(b.deep, b.deep_n); mark(b.stone, 1); mark(b.cliff, b.cliff_n);
+		for (auto &f : b.flora) { mark(f.trunk, f.trunk_n); mark(f.leaf, f.leaf_n); }
+	}
+	for (auto &b : map.biomes)
+		for (auto &c : b.cover)
+			for (int i = 0; i < c.n; i++) {
+				int id = c.mat + i;
+				if (id <= 0 || id >= 65536 || keep[id]) continue;
+				const uint8_t def = mats[id].sway <= 0.0f ? 1 : 0;
+				solid_tab[id] = (cover_collides || (pinned && pinned[id])) ? def : 0;
+			}
+}
+
 }  // namespace sm
