@@ -618,6 +618,8 @@ python3 -m pytest -q tools/textgen_preview/tests
 ---
 
 ## Job log
+
+**Cloud offload is PAUSED (owner, 2026-12-11).** Do not start any job here until the owner resumes it.
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
 | datalint | **merged** | PR #3 (offload/datalint) | 75 tests, CI; 29 errors baselined; fixes queued as job 6 |
@@ -631,7 +633,7 @@ python3 -m pytest -q tools/textgen_preview/tests
 | chronicle-ci | **merged** | PR #15 | goldens/determinism match on EPYC + g++ 15.2; found the pool.h oversubscription stall, which affects the game DLL too; lead fixed it at the source (identical hashes, no slowdown), CI workaround off by default |
 | contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
 | chronicle-conformance | **merged** | PR #16 | 23 items: 19 done, 2 fixed (delta versioning, lair slicing), 2 deferred to M3/M4; goldens unchanged; PractRand 8 GB x5 modes; lead answered the 3 contract questions |
-| chronicle-perf-s11 | **ready** | – | ~4x faster with bit-identical output; relative timings + hotspot tables; commit 0 = MON_Migrate binding (see job 14) |
+| chronicle-perf-s11 | **moved to the PC** | – | cloud offload paused by the owner 2026-12-11; job 14 never started in the cloud; the PC M3 workflow does it (with commit 0) |
 | attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
 | situation-id-lint | **merged** | PR #13 | R112; catches PR #10's prose and unknown ids (lead re-ran both controls); 122 tests |
 | greeting-floor | **merged** | PR #14 | greeting min 68.5% → 76.0% over seeds 1-20; game dialogue/people tests pass on the PC; "? lowercase" → BACKLOG grammar item 7 |
