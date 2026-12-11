@@ -422,6 +422,106 @@ bash tools/ci/chronicle_ci.sh
 
 ---
 
+## Job 12: `contract-data-debt`, take `config_lint` from 16 warnings to 0
+**Goal.** The M2 contract pass added lint rules L12–L27 and left data debt it was not allowed to fix: `python3 tools/config_lint.py` reports **0 errors, 16 warnings**. Fix the data so it reports 0 warnings, or justify each one left in the PR.
+
+**Known items (run the lint for the full list):**
+- **L17:** `data/cultures/imperial.json` → `law/policy_bias` uses policy tag `census`, which is missing from `data/cultures/_shared.json` → `policy_tags`. Add it with a doc line in the same style as its neighbours. **Job 10 also edits `policy_tags`** (`lawful_anatomy`): whichever of jobs 10 and 12 merges second rebases on `main` and keeps both tags.
+- **L22:** clock-ladder surfaces with no grammar symbol (e.g. `rumour.low`, `rumour.mid`, `rumour.high`, `bark.worried`, `bark.crowd_gathers`, and the rest). Write the missing symbols in `data/themes/fantasy/dialogue/**` in the established voice (whimsical with dark undertones). Each must have ≥ 8 surface forms (the fragment floor) and use only context variables the dialogue system documents (DIALOGUE.md, `voice.json`).
+- **Deed judgements:** 41 DeedKinds, 38 judged. Add judgement rows in `data/dialogue/deed_surfacing.json` → `judgement` for the unjudged kinds among 35–40 (Poison, Poach, Pickpocket, Plant, LockPicked, Dig), following DIALOGUE.md §5 (pole weights, victim/beneficiary terms, flags). Poisoning is grave; poaching and lockpicking are petty, but class-coloured (nobles judge poaching harshly); digging is neutral unless the place is a grave (`desecrate`).
+- **Situation id:** `data/quests/dark.json` (or wherever it is now) uses `situation: "plague"`, which is not a SituationKind. Map it to the right existing kind (read SIM_CONTRACT's SituationKind enum and QUESTS.md). **Do not add a kind and do not edit SIM_CONTRACT.md**; if none fits, list it in the PR.
+
+**May touch only:**
+- `data/cultures/_shared.json` (`policy_tags` only);
+- `data/dialogue/**`, `data/themes/fantasy/dialogue/**`;
+- `data/quests/**` (the situation id fix only);
+- `docs/DIALOGUE.md` (judgement table rows only).
+
+**Verify:**
+- `config_lint` reports 0 errors and 0 warnings, or ≤ 2 warnings, each justified.
+- datalint shows 0 errors with an empty baseline.
+- The textgen preview reports 0 errors, 0 warnings and 0 floor misses.
+- Run each suite separately. The biome report stays clean.
+
+**Build/test:**
+```
+python3 tools/config_lint.py
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md && head -30 /tmp/tg.md
+for t in biome_sheets datalint textgen_preview; do python3 -m pytest -q tools/$t/tests; done
+```
+
+---
+
+## Job 13: `chronicle-conformance`, audit and finish SIM_CONTRACT v0.3 §19.1 in Chronicle
+**Goal.** SIM_CONTRACT v0.3 §19.1 has a 22-item conformance list for Chronicle (the C++ history sim in `chronicle/`). Part of it is done: `CONTRACT_VERSION_MINOR` is 3 and `SK_FIRE` is 12. Audit every item against the code, implement what is missing, and prove nothing else moved.
+
+**Lead decisions (2026-12-10):**
+1. Start with an audit table in the PR, one row per §19.1 item: done, partly done or missing, with the file and line as evidence.
+2. Implement the missing items that belong to M2/M3 now, per the item's milestone tag. Leave items tagged for a later milestone (e.g. ANML chunk, Standing side table at M7, two-player gate at M4) as "deferred" rows.
+3. **Determinism is sacred.**
+   - Keep threads 1 vs 6 identical.
+   - Save/load round-trips and journal replay must stay identical.
+   - Divergence must hold at ≥ 10/20 with the 0/20 control.
+   - Goldens may change **only** where the contract changes the saved format or adds draws. Then re-bless them and add a `chronicle/tests/goldens/CHANGELOG.md` entry naming each contract item that moved them.
+   - Any other golden change is a bug.
+4. Use the Linux half of the suite: `bash chronicle/tests/run_m1.sh`. On Linux it can also cross-build the MinGW target (`sudo apt-get install -y mingw-w64`); the Windows/Godot half is the lead's. In the PR, state which gates you ran and which you skipped.
+5. **PractRand script fixes** (BACKLOG): in `chronicle/tests/practrand.sh`, count "unusual" lines in `run.log`, and use doubling checkpoints (`-tlmin` < `-tlmax`). A shorter run length on the runner is fine, as long as you say so.
+6. Don't touch `gdx/`, `game/` or `data/`. Contract text questions go in the PR, not into SIM_CONTRACT.md.
+
+**May touch only:** `chronicle/**` (src, tests, tools, goldens, README) and `docs/M1_TRACK_S.md` (an appended conformance section).
+
+**Coordination:** job 11 (`chronicle-ci`) adds CI around `chronicle/tests/run_m1.sh` without editing `chronicle/`. If job 11 has merged, CI must be green. Job 14 starts after this job merges.
+
+**Verify:**
+- `bash chronicle/tests/run_m1.sh` exits 0, apart from the gates that are skipped as Windows-only; list them.
+- The audit table has no "missing" row that isn't marked deferred.
+- If goldens moved, there's a CHANGELOG entry that names each contract item that moved them.
+
+**Build/test:**
+```
+sudo apt-get install -y build-essential python3 mingw-w64
+cd chronicle && make -j"$(nproc)" && cd .. && bash chronicle/tests/run_m1.sh
+```
+
+---
+
+## Job 14: `chronicle-perf-s11`, hit the S11 world-sim speed target
+**Start after job 13 merges.** Rebase on `main` first.
+**Goal.** S11 (GAME_PLAN): a 400-settlement world must simulate 100 years in about 4 s on the lead's PC. It now takes 13.7–15.6 s, still 3.4–3.9× over. Find the hotspots and make Chronicle about 4× faster **without changing a single output bit**.
+
+**Lead decisions (2026-12-10):**
+1. **Output is frozen:**
+   - every golden hash, decade hash, save file and journal replay stays identical;
+   - threads 1 vs 6 stay identical;
+   - divergence results stay unchanged.
+   
+   An optimisation that changes any hash is rejected, however fast.
+2. **Measure relatively, on one machine.** Record before/after wall time for the 400 × 100 run (`chronicle/tests/perf_m1.sh` or the CLI directly) on the same runner, best of 3, at 1 and at `nproc` threads. Report the speed-up ratio. The lead re-measures on the PC; the absolute target there is 4 s.
+3. **Profile first** (`perf record`, or `gprof` via the existing `chronicle/tests/gprof.sh`/`profile.sh`). Put the top-10 hotspot table in the PR before and after.
+4. Likely wins, to check rather than assume:
+   - allocation churn in per-tick containers;
+   - hash-map iteration that could be dense arrays (keep the iteration order deterministic);
+   - repeated lookups of knob/config values in inner loops;
+   - per-entity work that can be skipped when nothing changed (dirty flags);
+   - the parallel phase's chunking.
+5. Keep the code readable. Each optimisation goes in its own commit with its measured gain, so the lead can bisect.
+6. Don't change `data/` or the contract.
+
+**May touch only:** `chronicle/src/**`, `chronicle/tests/perf*.sh` and `chronicle/tests/profile.sh`, `chronicle/README.md` (perf section), `docs/M1_TRACK_S.md` (perf section).
+
+**Verify:**
+- `bash chronicle/tests/run_m1.sh` exits 0 with identical goldens; `git diff` shows `chronicle/tests/goldens` unchanged.
+- The PR has before/after timings, the ratio, and hotspot tables.
+
+**Build/test:**
+```
+cd chronicle && make -j"$(nproc)" && cd .. && bash chronicle/tests/run_m1.sh
+bash chronicle/tests/perf_m1.sh
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -434,5 +534,8 @@ bash tools/ci/chronicle_ci.sh
 | textgen-game-parity | open | – | port the game grammar ops to the preview; fixes "Now......"; parity table |
 | data-loose-ends | open | – | lawful_anatomy policy tag + lint; stone giant boulder; doc-count checker in CI |
 | chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
+| contract-data-debt | open | – | config_lint 16 warnings → 0 (census tag, clock-ladder symbols, deed judgements, plague id) |
+| chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
+| chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
