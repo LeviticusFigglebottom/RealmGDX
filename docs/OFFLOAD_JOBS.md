@@ -522,6 +522,18 @@ bash chronicle/tests/perf_m1.sh
 
 ---
 
+## Job 15: `attack-refs-lint`, check that natural-attack references exist
+**Goal.** PR #9 made the stone giant's throw point at its archetype's `boulder` attack (`throws.attack` → an id in the archetype's `attacks[]` in `data/monsters/archetypes.json`). Nothing yet checks that such a reference resolves. Add a datalint rule (next free id after R110) that verifies every species `throws.attack`, and any other field that names an archetype attack (grep `data/monsters` for the pattern), names an attack that exists on **that species' archetype**. Unknown archetypes are errors too. Leave R108 unchanged.
+**May touch only:** `tools/datalint/**`, `docs/DATALINT.md`.
+**Verify:** the rule reports 0 on `data/`, fires on its fixtures (wrong attack id, attack that exists only on another archetype, unknown archetype), CI is green, and `pytest tools/datalint/tests` passes.
+**Build/test:**
+```
+python3 -m pytest -q tools/datalint/tests
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -532,10 +544,11 @@ bash chronicle/tests/perf_m1.sh
 | text-variety | **merged** | PR #7 | preview 0/0; floor misses 28 → 0; greet/refuse/threat 76–86% unique; full names ≥ 95.9%; imperial max_len 12 → 14 accepted; game dialogue tests pass |
 | datalint-fixes | **merged** | PR #8 | errors 29 → 0, baseline empty; warnings 78 → 8 (7 R104 materials → BACKLOG, boulder → job 10); 16 game tests unchanged |
 | textgen-game-parity | open | – | port the game grammar ops to the preview; fixes "Now......"; parity table |
-| data-loose-ends | open | – | lawful_anatomy policy tag + lint; stone giant boulder; doc-count checker in CI |
+| data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
 | chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
 | contract-data-debt | open | – | config_lint 16 warnings → 0 (census tag, clock-ladder symbols, deed judgements, plague id) |
 | chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
 | chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
+| attack-refs-lint | open | – | lint that natural-attack ids resolve on the species' archetype |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
