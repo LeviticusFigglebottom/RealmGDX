@@ -266,9 +266,8 @@ Every item of §19.1 was checked against `chronicle/` at main `e114c69`. The lis
   item 12 (M7).
 - **Goldens:** unchanged. Nothing in this pass changes a draw or the saved format of a contract chunk (the delta
   format is not part of the state hash).
-- **Tests (cloud Linux box, 4 vCPU, GCC 13):** every `run_m1.sh` gate passes except the perf guard, which is
-  timing only: the CLI's spin-waiting thread pool stalls when given 6 threads on 4 cores, and at 1 and 4 threads
-  the branch runs at main's speed. PractRand (`TLMAX=8GB TLMIN=1GB`) passes in all five modes with 3 "unusual"
+- **Tests (cloud Linux box, 4 vCPU, GCC 13, on main `66452fc` with the yielding pool):** every `run_m1.sh` gate
+  passes, the 400-settlement perf run included (22.3 s at 1 thread and at 6; the S11 4 s target is still missed). PractRand (`TLMAX=8GB TLMIN=1GB`) passes in all five modes with 3 "unusual"
   lines and nothing worse. The PractRand script now uses doubling checkpoints, counts "unusual" lines and treats
   an RNG_test crash as a failure (README "PractRand").
 
