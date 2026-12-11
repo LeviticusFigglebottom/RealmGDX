@@ -64,4 +64,5 @@ The preview now mirrors the game exactly (139/139 parity rows, run through Godot
 4. `slur` double-hits ("Pass" becomes "Pashh"). Replace "ss" first, then "s ".
 5. `_sentence_case` skips leading dots ("...tell" stays lower case). Decide whether that's intended and pin it either way.
 6. `quirk_interject` doesn't sentence-case the tic ("Go home. hm").
+7. `_lower_first` also lowers the piece after a prefix or opener that ends a sentence ("Is that you? the crows are early.", "Gods? pfah, …"). Only lower after a comma or a mid-sentence join, never after ".", "?" or "!". It appears 3 times in a seed-1 preview.
 Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): role/place multipliers, the `chatty` knob, the time-of-day opener check, `min_weight` vs the variety exponent, and `true`/`false`/`and`/`or` in `when`.

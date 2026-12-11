@@ -565,6 +565,18 @@ python3 -m pytest -q tools/textgen_preview/tests
 
 ---
 
+## Job 18: `dialogue-doccounts`, put DIALOGUE.md's counts under the doc-count checker
+**Goal.** PR #14 found that `docs/DIALOGUE.md`'s counts for `greeting.json` (and probably others) were already stale. Tag every numeric claim in DIALOGUE.md that is derivable from data with `tools/doccounts` markers: line, symbol and composite counts per topic file, deed kinds judged, reactions, and the like. Add whatever counters `tools/doccounts` needs, fix the stale numbers, and keep CI running it. Do the same for any count in `docs/CULTURES.md` that is derivable from `data/cultures` (cultures, name rules, golden samples).
+**May touch only:** `tools/doccounts/**`, and `docs/DIALOGUE.md` / `docs/CULTURES.md` (count markers and the numbers inside them only).
+**Verify:** `python3 tools/doccounts/doccounts.py` reports 0 stale; `pytest tools/doccounts/tests` passes, including new counter tests; CI is green.
+**Build/test:**
+```
+python3 tools/doccounts/doccounts.py
+python3 -m pytest -q tools/doccounts/tests
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -581,7 +593,8 @@ python3 -m pytest -q tools/textgen_preview/tests
 | chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
 | chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
 | attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
-| situation-id-lint | open | – | every situation field in data/ holds a bare SituationKind id |
-| greeting-floor | open | – | neutral greet/refuse/threat at least 70% unique on every seed 1-20 |
+| situation-id-lint | **merged** | PR #13 | R112; catches PR #10's prose and unknown ids (lead re-ran both controls); 122 tests |
+| greeting-floor | **merged** | PR #14 | greeting min 68.5% → 76.0% over seeds 1-20; game dialogue/people tests pass on the PC; "? lowercase" → BACKLOG grammar item 7 |
+| dialogue-doccounts | open | – | tag DIALOGUE.md counts for doccounts; fix the stale ones |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
