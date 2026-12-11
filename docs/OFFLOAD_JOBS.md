@@ -534,6 +534,19 @@ python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema
 
 ---
 
+## Job 16: `situation-id-lint`, every field that names a SituationKind must hold a bare id
+**Goal.** PR #10 mapped `plague` to `threat`, but it wrote prose into the machine-read field: `requires.situation` in `data/structures/types/dark.json` became `"threat (plague: …)"`. The lead split it into `"situation": "threat"` plus `"situation_doc"`. No lint caught it, because nothing checks `situation` fields outside `data/quests`. Add a datalint rule (next free id) that finds every key named `situation` or `situations`, and every `requires.situation`, in **all** of `data/`, and checks each value is a SituationKind id from SIM_CONTRACT's enum (`situation_kinds.json`'s ids). Sibling `*_doc` keys are free text and exempt. List any matches the rule should deliberately skip in the rule's doc.
+**May touch only:** `tools/datalint/**` and `docs/DATALINT.md`. If the rule finds real data errors, list them in the PR, and fix only obvious id typos in `data/structures/**`.
+**Coordination:** job 15 also adds a datalint rule. Whichever merges second rebases and takes the next free id.
+**Verify:** the rule reports 0 on `data/` and fires on fixtures (prose value, unknown id, list with one bad id); `pytest tools/datalint/tests` passes; CI is green.
+**Build/test:**
+```
+python3 -m pytest -q tools/datalint/tests
+python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -546,9 +559,10 @@ python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema
 | textgen-game-parity | open | – | port the game grammar ops to the preview; fixes "Now......"; parity table |
 | data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
 | chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
-| contract-data-debt | open | – | config_lint 16 warnings → 0 (census tag, clock-ladder symbols, deed judgements, plague id) |
+| contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
 | chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
 | chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
 | attack-refs-lint | open | – | lint that natural-attack ids resolve on the species' archetype |
+| situation-id-lint | open | – | every situation field in data/ holds a bare SituationKind id |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
