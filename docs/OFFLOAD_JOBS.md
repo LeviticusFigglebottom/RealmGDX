@@ -487,7 +487,8 @@ cd chronicle && make -j"$(nproc)" && cd .. && bash chronicle/tests/run_m1.sh
 ---
 
 ## Job 14: `chronicle-perf-s11`, hit the S11 world-sim speed target
-**Start after job 13 merges.** Rebase on `main` first.
+**Ready (2026-12-10): job 13 merged.** Rebase on `main` first.
+**Commit 0 (before any optimisation):** bind `MON_Migrate` to `monsters.migration_rate` instead of `monsters.raid_rate` (`src/worldgen.cpp` `kBind`, around line 113), per the SIM_CONTRACT §19.1 item 3 exception. Both knobs default to 1.0, so every golden must stay identical. Prove it with `run_m1.sh`; if any hash moves, stop and report instead of re-blessing.
 **Goal.** S11 (GAME_PLAN): a 400-settlement world must simulate 100 years in about 4 s on the lead's PC. It now takes 13.7–15.6 s, still 3.4–3.9× over. Find the hotspots and make Chronicle about 4× faster **without changing a single output bit**.
 
 **Lead decisions (2026-12-10):**
@@ -629,12 +630,12 @@ python3 -m pytest -q tools/textgen_preview/tests
 | data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
 | chronicle-ci | **merged** | PR #15 | goldens/determinism match on EPYC + g++ 15.2; found the pool.h oversubscription stall, which affects the game DLL too; lead fixed it at the source (identical hashes, no slowdown), CI workaround off by default |
 | contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
-| chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
-| chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |
+| chronicle-conformance | **merged** | PR #16 | 23 items: 19 done, 2 fixed (delta versioning, lair slicing), 2 deferred to M3/M4; goldens unchanged; PractRand 8 GB x5 modes; lead answered the 3 contract questions |
+| chronicle-perf-s11 | **ready** | – | ~4x faster with bit-identical output; relative timings + hotspot tables; commit 0 = MON_Migrate binding (see job 14) |
 | attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
 | situation-id-lint | **merged** | PR #13 | R112; catches PR #10's prose and unknown ids (lead re-ran both controls); 122 tests |
 | greeting-floor | **merged** | PR #14 | greeting min 68.5% → 76.0% over seeds 1-20; game dialogue/people tests pass on the PC; "? lowercase" → BACKLOG grammar item 7 |
 | dialogue-doccounts | **merged** | PR #17 | 17 → 91 tagged counts, 20 stale numbers fixed; stale-count control fails CI (exit 1); deed-line gap → job 19 |
-| deed-lines | open | – | `deeds.what.*` lines for the 16 judged deed kinds that have none (10 are retold as Assault today) |
+| deed-lines | **merged** | PR #18 | 16 kinds × 9 retellings; game dialogue tests pass on the PC; lead switched Free/Gift/Heal/Rescue/Spared/Trade lines from {fact.victim} to {fact.target} (they printed "some poor soul") |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |

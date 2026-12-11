@@ -1335,7 +1335,9 @@ Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refus
   order independent of network arrival order.
 - **Delta encoders (§20.5).** Every chunk type has a versioned delta encoder: `encode_delta(prev, cur) → bytes` and
   `apply_delta(prev, bytes) → cur`, keyed by `EntityId` with a per-row field mask. Saves (keyframe + deltas), network
-  replication and `KEYF` use the same encoders. Gate: snapshot + replayed deltas reproduce the state hash.
+  replication and `KEYF` use the same encoders. Each delta table carries its chunk's version, and `apply_delta`
+  refuses a delta whose chunk version differs from the reader's (lead, 2026-12-10, from the §19.1 audit). Gate:
+  snapshot + replayed deltas reproduce the state hash.
 - **Voxels**: `VOXD` stores, per 64³ section, the edits relative to the generator's output: sorted runs of
   `(index u32, material u16)` plus the list of `(plan owner id, plan_rev, archetype_version)` that overlapped the
   section when the edits were made. If a plan's `archetype_version` changed since (new generator), deltas inside that
@@ -1519,7 +1521,9 @@ What `chronicle/src` must change to conform to v0.3 (none of it was edited by th
    changes). `KNOB` chunk writes only `scope: world` knobs.
 3. `streams.h`: append the v0.3 constants of §4.3 (domains 0x0E CRF and 0x0F PLR are new; `stream_slot` already sizes
    16 × 32). Bind each to the first knob of its §13.3 row; `QST_Reward` now binds `quests.reward_scale`; updated rows
-   (GEN_Name, GEN_Traits, MON_Raid/Migrate, …) keep their first knob.
+   (GEN_Name, GEN_Traits, MON_Raid, …) keep their first knob. **Exception (lead, 2026-12-10):** `MON_Migrate` binds
+   the second knob of its row, `monsters.migration_rate`, as the §13.3 row note says (both default 1.0, so results at
+   default knobs are unchanged).
 4. Situation kinds: renumber `SK_FIRE` 7 → **12**; add `caravan_missing 7`, `ambition_blocked 8`, `heresy 9`,
    `siege 10`, `lost_item 11`, `opportunity 13`; append `event`, `subkind`, `strikes`, `ladder` to the Situation row.
 5. Events: append `deed_kind: u16` to the Event row (EVNT chunk version +1); append EventKinds 47–103 in §6.12 order.

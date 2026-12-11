@@ -66,6 +66,7 @@ The preview now mirrors the game exactly (139/139 parity rows, run through Godot
 6. `quirk_interject` doesn't sentence-case the tic ("Go home. hm").
 7. `_lower_first` also lowers the piece after a prefix or opener that ends a sentence ("Is that you? the crows are early.", "Gods? pfah, …"). Only lower after a comma or a mid-sentence join, never after ".", "?" or "!". It appears 3 times in a seed-1 preview.
 8. Deed retelling default: `dialogue_service.gd` `deed_line()` falls back to `Judge.FALLBACK.get(kind, &"Assault")`, so any deed kind with no `deeds.what.*` line is retold as an assault. Change the default to a neutral `deeds.what._generic` ("you did something they're still talking about") and add a test that every judged DeedKind resolves to its own symbol. The data side is job 19.
+9. First-person retelling only checks `victim_id` (`deed_line()`: "if victim_id == npc"). For helpful deeds the person helped is the `target`, so "you healed Mags", said to Mags, names her instead of saying "you healed me". Apply the same first-person rewrite when `target_id == npc` for non-harmful kinds, and add a test.
 Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): role/place multipliers, the `chatty` knob, the time-of-day opener check, `min_weight` vs the variety exponent, and `true`/`false`/`and`/`or` in `when`.
 
 ## Rebuild the Chronicle DLL into game/ (after the close-out workflow)
