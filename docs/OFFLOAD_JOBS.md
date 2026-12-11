@@ -588,7 +588,7 @@ python3 -m pytest -q tools/doccounts/tests
 | datalint-fixes | **merged** | PR #8 | errors 29 → 0, baseline empty; warnings 78 → 8 (7 R104 materials → BACKLOG, boulder → job 10); 16 game tests unchanged |
 | textgen-game-parity | **merged** | PR #11 | "Now......" 330 → 0; 191 tests; parity table 139/139 against the real GDScript on the PC (corrupted-row control fails); 6 game-side findings → BACKLOG |
 | data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
-| chronicle-ci | open | – | Chronicle Linux suite in GitHub Actions; cross-machine determinism check |
+| chronicle-ci | **merged** | PR #15 | goldens/determinism match on EPYC + g++ 15.2; found the pool.h oversubscription stall, which affects the game DLL too; lead fixed it at the source (identical hashes, no slowdown), CI workaround off by default |
 | contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
 | chronicle-conformance | open | – | audit + finish SIM_CONTRACT v0.3 §19.1 in Chronicle; PractRand script fixes |
 | chronicle-perf-s11 | blocked on job 13 | – | ~4x faster with bit-identical output; relative timings + hotspot tables |

@@ -41,20 +41,21 @@ platform-dependent bit (float use, hash-map iteration, thread scheduling) reache
 | (5) fire outcome stats | informational only, no gate |
 | (6) perf (`tests/perf_m1.sh`) | timing gates are meaningless on shared runners. Its 400-settlement threads 1 vs 6 hash check is skipped with it |
 
-## The thread-pool build flag
+## The thread pool and oversubscription
 
-The CLI's thread pool (`chronicle/cli/pool.h`) spin-waits on a bare `pause` and never yields. When a run asks
-for more threads than the machine has cores, a descheduled worker stalls every parallel pass: on a 4-core box,
-Old Empire 20 y takes 0.3 s at `--threads 4 --par-min 1` and does not finish in 60 s at `--threads 5` or `6`.
-Hosted runners have 2 to 4 vCPUs and run_m1.sh asks for 6 threads.
+`chronicle/cli/pool.h` used to spin-wait on a bare `pause` and never yield. When a run asked for more threads than the machine had cores, a descheduled worker stalled every parallel pass. On a 4-core box, Old Empire 20 y took 0.3 s at `--threads 4 --par-min 1` and did not finish in 60 s at 5 or 6 threads. PR #15 first worked around this in CI with a compile flag.
 
-So on machines with fewer than 6 cores the wrapper builds with
-`-include sched.h '-D__builtin_ia32_pause()=sched_yield()'`, which makes those spins yield. The builtin is used
-only in `cli/pool.h` (src/ never touches it), so the simulation code is the same; with it, 6 threads on 2 cores
-run Old Empire 100 y in about 6 s with the golden hash. Force it either way with `CHRONICLE_CI_YIELD=1` or `0`.
+**This pool is also the game's.** `chronicle/gdx/src/chronicle_gd.cpp` creates the same `ThreadPool`; the "WorkerThreadPool" note in the old header comment was wrong. In the game, Chronicle shares cores with Godot's and MatterSim's threads, so the stall could reach players. So the lead fixed it at the source (2026-12-10): both spin waits pause for 64 iterations, then call `std::this_thread::yield()`. Task order never matters (results are applied sorted), so output cannot change. Measured in WSL on 18 cores:
 
-This affects only the CLI's pool (the GDExtension uses Godot's `WorkerThreadPool`), but anyone running the CLI
-with more threads than cores, such as a lockstep peer on a small machine, would see the same stall.
+| | before | after |
+|---|---|---|
+| 6 threads pinned to 2 cores, 20 y | killed at 120 s | 2.1 s |
+| 12 threads pinned to 2 cores, 20 y | killed at 120 s | 4.0 s |
+| 1 thread, 100 y (best of 5) | 1.30 s | 1.28 s |
+| 6 threads, 100 y (best of 5) | 1.34 s | 1.33 s |
+| decade hashes, 1 vs 6 threads, before vs after | — | identical |
+
+CI now builds plainly (`CHRONICLE_CI_YIELD` defaults to 0), so a 2-4 vCPU runner passing the 6-thread gates is the standing regression test. `CHRONICLE_CI_YIELD=1` forces the old flag, for bisecting older commits only.
 
 ## Reproduce locally
 

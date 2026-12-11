@@ -66,3 +66,7 @@ The preview now mirrors the game exactly (139/139 parity rows, run through Godot
 6. `quirk_interject` doesn't sentence-case the tic ("Go home. hm").
 7. `_lower_first` also lowers the piece after a prefix or opener that ends a sentence ("Is that you? the crows are early.", "Gods? pfah, …"). Only lower after a comma or a mid-sentence join, never after ".", "?" or "!". It appears 3 times in a seed-1 preview.
 Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): role/place multipliers, the `chatty` knob, the time-of-day opener check, `min_weight` vs the variety exponent, and `true`/`false`/`and`/`or` in `when`.
+
+## Rebuild the Chronicle DLL into game/ (after the close-out workflow)
+`chronicle/cli/pool.h` gained a yield backoff (2026-12-10). It fixes a stall when Chronicle's pool has more threads than free cores, which affects the game's DLL too (chronicle_gd.cpp uses this pool). Rebuild `chronicle.windows.template_debug.x86_64.dll` (MinGW in hymn), copy it into `game/bin`, and run `chronicle/tests/run_tests.ps1` (CLI vs DLL hashes identical) and the M2 gate run. Don't swap the DLL while a workflow is running Godot against `game/bin`.
+

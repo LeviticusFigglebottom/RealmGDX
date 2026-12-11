@@ -1,7 +1,10 @@
-// std::thread TaskRunner for chronicle_cli (the GDExtension supplies WorkerThreadPool instead).
+// std::thread TaskRunner, used by chronicle_cli AND by the GDExtension (chronicle_gd.cpp).
 // N threads in total: N-1 workers plus the calling thread. Passes arrive in rapid bursts, so
 // workers spin (with a pause instruction) for a short while before sleeping on a condition
-// variable, and the caller spins for completion. Task order never matters (sorted apply).
+// variable, and the caller spins for completion. Every spin yields the CPU after a few pauses
+// (backoff), so a descheduled thread is never starved when there are more threads than cores
+// (CI runners, small laptops, or the game sharing cores with Godot and MatterSim workers).
+// Task order never matters (sorted apply), so this cannot change results.
 #pragma once
 #include <atomic>
 #include <condition_variable>
@@ -29,7 +32,7 @@ public:
         { std::lock_guard<std::mutex> l(m_); gen_.fetch_add(1, std::memory_order_release); }
         cv_.notify_all();
         work();
-        while (pending_.load(std::memory_order_acquire) != 0) pause();
+        for (unsigned spin = 0; pending_.load(std::memory_order_acquire) != 0; ++spin) backoff(spin);
     }
 private:
     static void pause() {
@@ -37,13 +40,18 @@ private:
         __builtin_ia32_pause();
 #endif
     }
+    // Pause for the first few iterations (cheap, keeps the burst fast), then hand the core back.
+    static void backoff(unsigned spin) {
+        if (spin < 64) pause();
+        else std::this_thread::yield();
+    }
     void work() {
         for (int k; (k = next_.fetch_add(1, std::memory_order_relaxed)) < count_;) (*fn_)(k);
     }
     void loop() {
         unsigned long long seen = 0;
         for (;;) {
-            for (int spin = 0; spin < 200000 && gen_.load(std::memory_order_acquire) == seen; ++spin) pause();
+            for (unsigned spin = 0; spin < 200000 && gen_.load(std::memory_order_acquire) == seen; ++spin) backoff(spin);
             if (gen_.load(std::memory_order_acquire) == seen) {
                 std::unique_lock<std::mutex> l(m_);
                 cv_.wait(l, [&] { return stop_ || gen_.load(std::memory_order_acquire) != seen; });

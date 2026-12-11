@@ -54,13 +54,13 @@ done
 cd "$CH"
 rc=0
 
-# The CLI's thread pool (chronicle/cli/pool.h) spin-waits with a bare `pause` and never yields. When a gate
-# asks for more threads than the machine has cores (run_m1.sh uses --threads 6 --par-min 1; hosted runners
-# have 2-4 vCPUs), a descheduled worker stalls every parallel pass and a 2 s run takes well over 10 minutes.
-# On such machines, build the CLI with that spin yielding instead (pool.h only: src/ never uses the builtin,
-# so the simulation code is unchanged). Override with CHRONICLE_CI_YIELD=0 or 1.
+# chronicle/cli/pool.h used to spin on a bare `pause` and never yield, so a run with more threads than cores
+# stalled (run_m1.sh asks for 6 threads; hosted runners have 2-4 vCPUs). pool.h now backs off to
+# std::this_thread::yield() (2026-12-10), so the plain build is what CI tests: a 2-core runner passing the
+# 6-thread gates is the regression test for that fix. CHRONICLE_CI_YIELD=1 still forces the old
+# compile-time workaround, for bisecting an old commit only.
 MAX_GATE_THREADS=6
-YIELD=${CHRONICLE_CI_YIELD:-$(( $(nproc) < MAX_GATE_THREADS ? 1 : 0 ))}
+YIELD=${CHRONICLE_CI_YIELD:-0}
 FLAGS="-O2"
 [ "$YIELD" = 1 ] && FLAGS="-O2 -include sched.h '-D__builtin_ia32_pause()=sched_yield()'"
 echo "== build (native Linux CLI, -j$(nproc), CXXFLAGS=$FLAGS) + lint + c++17   [MinGW cross-build skipped]"
