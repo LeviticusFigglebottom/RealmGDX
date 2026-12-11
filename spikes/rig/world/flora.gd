@@ -6,6 +6,11 @@ extends RefCounted
 
 var vol: VoxelVolume
 var pal: VoxelPalette
+## v2 (docs/SCALE.md T2): a person walks under the trees. Limbs, crowns and the lowest pine tiers start at
+## least CLEAR voxels over the ground (the capsule is 26 tall; 30 = 1.9 m), so a body or a first-person eye
+## is never inside a canopy. Off (the reference region) the trees are exactly as before.
+var v2 := false
+const CLEAR := 30.0
 
 
 func _init(volume: VoxelVolume, palette: VoxelPalette) -> void:
@@ -40,6 +45,8 @@ func oak(x: int, y: int, z: int, s: int) -> void:
 	for i in limbs:
 		var a := i * TAU / limbs + rnd(s, 20 + i) * 1.2
 		var from := base.lerp(top, 0.62 + rnd(s, 30 + i) * 0.3)
+		if v2:
+			from = base.lerp(top, maxf((from.y - base.y) / (top.y - base.y), minf(0.95, (CLEAR + 4.0) / (top.y - base.y))))
 		var reach := 17.0 + rnd(s, 40 + i) * 10.0
 		var to := from + Vector3(cos(a) * reach, 9.0 + rnd(s, 50 + i) * 9.0, sin(a) * reach)
 		vol.fill_taper(from, to, 2.6, 1.3, bark, s + i)
@@ -47,6 +54,8 @@ func oak(x: int, y: int, z: int, s: int) -> void:
 	for i in crowns.size():
 		var c := crowns[i]
 		var rr := 15.0 + rnd(s, 60 + i) * 7.0 if i > 0 else 19.0 + rnd(s, 61) * 5.0
+		if v2:
+			c.y = maxf(c.y, y + CLEAR + rr * 0.66 * 1.15)   # the blob's rough underside clears the head
 		vol.fill_blob(c, Vector3(rr, rr * 0.66, rr), leaf, 0.32, s + i, true)
 
 
@@ -80,6 +89,8 @@ func pine(x: int, y: int, z: int, s: int) -> void:
 	var needles := ids(&"pine")
 	var tiers := 6 + int(rnd(s, 2) * 3.0)
 	var start := h * (0.16 + rnd(s, 3) * 0.1)
+	if v2:
+		start = maxf(start, CLEAR + 2.0)               # base is 2 under the ground line
 	var width := 20.0 + rnd(s, 4) * 8.0
 	var step := (h - start) / (tiers + 0.6)
 	for i in tiers:
@@ -100,6 +111,8 @@ func dead(x: int, y: int, z: int, s: int) -> void:
 	for i in 4:
 		var a := i * 1.9 + rnd(s, 10 + i) * 2.0
 		var from := base.lerp(top, 0.45 + i * 0.13)
+		if v2:
+			from = base.lerp(top, maxf(0.45 + i * 0.13, minf(0.95, (CLEAR + 4.0) / (top.y - base.y))))
 		var to := from + Vector3(cos(a) * 14.0, 8.0 + rnd(s, 20 + i) * 8.0, sin(a) * 14.0)
 		vol.fill_taper(from, to, 1.6, 0.6, wood, s + i)
 		vol.fill_taper(to, to + Vector3(cos(a + 0.8) * 6.0, 5.0, sin(a + 0.8) * 6.0), 0.9, 0.5, wood, s + i + 9)

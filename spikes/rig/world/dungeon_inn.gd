@@ -24,11 +24,14 @@ const ENTRY := Vector2i(176, 224)
 
 var b: DungeonBuilder
 var kit: DungeonKit
+var patrons: Array                 # seating records (DungeonPlan.inn_patrons_reference() format)
 
 
-func _init(builder: DungeonBuilder) -> void:
+## `record` = the plan's inn set_piece record; its `patrons` list is who sits where (default: the reference).
+func _init(builder: DungeonBuilder, record := {}) -> void:
 	b = builder
 	kit = DungeonKit.new(builder)
+	patrons = record.get("patrons", DungeonPlan.inn_patrons_reference())
 
 
 func build() -> void:
@@ -400,51 +403,17 @@ func _round(c: Vector3i, r: int, seed: int) -> void:
 		kit.stool(c + Vector3i(int(cos(a) * (r + 5)), 0, int(sin(a) * (r + 5))))
 
 
-## Who is in tonight (PatronBuilder recipes, animated by VoxelNpc). Seats: benches and stools have
-## their tops 9 up; a sitter's anchor is the seat under their neck, facing the table.
+## Who is in tonight: the plan's seating list (DungeonPlan.inn_patrons_reference() for the reference),
+## each a PatronBuilder recipe from NpcLook.patron_recipe(name), animated by VoxelNpc. Seats: benches and
+## stools have their tops 9 up; a sitter's anchor is the seat under their neck, facing `face` or at `yaw`.
 func _patrons() -> void:
 	var fy := float(FY)
 	var p: Array = b.anchors.patrons
-	var toward := func(seat: Vector2, c: Vector2) -> float:
-		return atan2(c.x - seat.x, c.y - seat.y)
-	# The dice game at the round table by the bar: a stout bearded drover and a lean hooded fellow.
-	p.append({pos = Vector3(271.5, fy, 438.5), yaw = toward.call(Vector2(271.5, 438.5), Vector2(262, 430)), recipe = {
-			girth = 1.2, shirt = &"mustard", legs = &"leather", hair = &"ginger", beard = &"full", held = &"dice", action = &"dice"}})
-	p.append({pos = Vector3(253.5, fy, 422.5), yaw = toward.call(Vector2(253.5, 422.5), Vector2(262, 430)), recipe = {
-			girth = 0.85, shirt = &"grey", legs = &"trous", hair = &"black", hat = &"hood", hat_group = &"coat", beard = &"stubble",
-			held = &"mug", action = &"drink", phase = 3.0}})
-	# Two old friends talking at the near round table.
-	p.append({pos = Vector3(181.5, fy, 453.5), yaw = toward.call(Vector2(181.5, 453.5), Vector2(194, 452)), recipe = {
-			shirt = &"wool", hair = &"beard", hair_style = &"bald", beard = &"long", held = &"mug", action = &"talk"}})
-	p.append({pos = Vector3(207.5, fy, 451.5), yaw = toward.call(Vector2(207.5, 451.5), Vector2(194, 452)), recipe = {
-			girth = 1.1, shirt = &"plum", hair = &"hair", hat = &"cap", hat_group = &"leather", skin = 1, held = &"mug", action = &"drink", phase = 5.0}})
-	# A lone drinker at the far round table.
-	p.append({pos = Vector3(271.5, fy, 492.5), yaw = toward.call(Vector2(271.5, 492.5), Vector2(258, 492)), recipe = {
-			shirt = &"coat", hair = &"blond", hair_style = &"tied", held = &"mug", action = &"drink", phase = 1.5}})
-	# Asleep face-down on the long table, arms folded under his head.
-	p.append({pos = Vector3(206.5, fy, 414.5), yaw = 0.0, recipe = {
-			girth = 1.15, shirt = &"tunic", hair = &"hair", hair_style = &"long", beard = &"stubble", held = &"none",
-			action = &"sleep", eyes = &"shut", head_rest = Vector3(1.05, 0.35, 0.1)}})
-	# A pair at the other long table, one telling the story.
-	p.append({pos = Vector3(172.5, fy, 496.5), yaw = 0.0, recipe = {
-			shirt = &"leather", hair = &"black", beard = &"full", held = &"mug", action = &"talk", phase = 2.0}})
-	p.append({pos = Vector3(184.5, fy, 518.5), yaw = PI, recipe = {
-			girth = 0.9, shirt = &"wool", hair = &"ginger", hair_style = &"long", held = &"mug", action = &"drink", phase = 4.0}})
-	# The old man in the armchair with his pipe.
-	p.append({pos = Vector3(154.5, fy, 443.5), yaw = PI / 2.0, recipe = {
-			girth = 0.95, shirt = &"grey", legs = &"leather", hair = &"beard", hair_style = &"bald", beard = &"full",
-			pipe = true, held = &"mug", action = &"drink", phase = 7.0}})
-	# The bard by the hearth, playing to the room.
-	p.append({pos = Vector3(170.5, fy, 470.5), yaw = PI / 2.0, recipe = {
-			pose = &"stand", girth = 0.9, shirt = &"plum", trim = &"mustard", legs = &"wool", hair = &"blond", hair_style = &"long",
-			hat = &"brim", hat_group = &"hat", feather = true, held = &"lute", action = &"strum"}})
-	# A carter leaning on the bar, between two stools.
-	p.append({pos = Vector3(286.5, fy, 449.5), yaw = PI / 2.0, recipe = {
-			pose = &"stand", girth = 1.15, shirt = &"canvas", legs = &"trous", hair = &"hair", hat = &"brim", hat_group = &"leather",
-			beard = &"stubble", held = &"mug", action = &"drink", phase = 6.0}})
-	# A guest at the balcony rail, looking down on it all.
-	p.append({pos = Vector3(250.5, float(DECK_Y), 545.5), yaw = PI, recipe = {
-			pose = &"stand", shirt = &"coat", hair = &"ginger", hair_style = &"tied", held = &"mug", action = &"drink", phase = 8.0}})
+	for e: Dictionary in patrons:
+		var seat: Vector2 = e.seat
+		var yaw: float = atan2(e.face.x - seat.x, e.face.y - seat.y) if e.has("face") else e.yaw
+		var y := float(DECK_Y) if e.get("deck", false) else fy
+		p.append({pos = Vector3(seat.x, y, seat.y), yaw = yaw, recipe = NpcLook.patron_recipe(e.name)})
 
 
 ## A wagon wheel hung on chains, candles round its rim.

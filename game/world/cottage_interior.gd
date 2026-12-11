@@ -19,6 +19,7 @@ extends RefCounted
 const CAP_H := 26
 const STEP := 4
 const HEAD := 32                 # standard headroom over floors, treads and through doors (SCALE.md H1)
+const HEARTH_CLEAR := 10         # kept clear of furniture in front of a hearth
 const REACH := 8                 # a use point is served by a reachable capsule centre this close
 const KEEP_ROOM := 0.4           # each room keeps >= this share of its open standing area once furnished
 ## Capsule disc (radius 4.47 on cell centres): half-width of each row dz = -4..4.
@@ -36,6 +37,7 @@ var household := 2
 var notes: PackedStringArray = []
 
 var _solid := PackedByteArray()
+var _glass := PackedByteArray()          # window panes and leads: nothing stands or hangs in front of them
 var gx0 := 0                     # grid: columns [gx0, gx0 + gw) x [gz0, gz0 + gd)
 var gz0 := 0
 var gw := 0
@@ -64,6 +66,10 @@ func _init(builder: CottageBuilder) -> void:
 	var e: Array = builder.pal.get("_entries")
 	for i in range(1, mini(256, e.size())):
 		_solid[i] = 1 if float(e[i][1]) <= 0.0 else 0
+	_glass.resize(256)
+	for g: StringName in [builder._m.pane, builder._m.lead]:
+		for id: int in builder.pal.groups[g]:
+			_glass[id] = 1
 
 
 func build() -> void:
@@ -129,6 +135,7 @@ func build() -> void:
 	c.anchors[&"uses"] = _uses()
 	c.anchors[&"lamps"] = host.anchors.lamps.duplicate()
 	c.anchors[&"candles"] = host.anchors.candles.duplicate()
+	c.anchors[&"hearth"] = host.anchors.hearth.duplicate()
 	c.anchors[&"interior_log"] = notes
 
 
@@ -357,6 +364,8 @@ func _hearth() -> void:
 		for x in range(xc - hx - 1, xc + hx + 3):
 			for z in range(zc - hz - 2, zf + 2):
 				_mark(&"g", Vector2i(x, z), 1, false)
+			for z in range(zf + 2, zf + 2 + HEARTH_CLEAR):
+				_mark(&"g", Vector2i(x, z), 2, true)
 		_target(&"g", [Vector2i(xc, zf + 7)], &"hearth")
 		host.anchors.hearth.append(Vector3(xc + 0.5, G + 3, zf - 1))
 		return
@@ -405,6 +414,11 @@ func _hearth() -> void:
 	for j in range(-1, dep + 1):
 		for i in range(-1, wdt + 1):
 			_mark(&"g", Vector2i(gx + out * j, za + i), 1, false)
+	# The hearth's front is kept clear (a table or a bench drawn up against the fire read as clutter in
+	# the captures, and the fire's use point needs a body's room): HEARTH_CLEAR deep, the inglenook's width.
+	for j in range(dep + 1, dep + 1 + HEARTH_CLEAR):
+		for i in range(0, wdt):
+			_mark(&"g", Vector2i(gx + out * j, za + i), 2, true)
 	_target(&"g", [Vector2i(gx + out * (dep + 6), zc)], &"hearth")
 	host.anchors.hearth.append(Vector3(gx + out * 2 + 0.5, G + 3, zc + 0.5))
 
@@ -437,8 +451,8 @@ func _stairs() -> void:
 	var m := n - 1
 	var main: Rect2i = fl.g.rooms.main
 	var cands: Array = []
-	var wide := 14 if wealth == &"wealthy" else 12
-	for W: int in [wide, 10]:
+	var wide := 14 if wealth == &"wealthy" else 12   # 10 (S3's old allowance) is too tight for the 9-wide capsule
+	for W: int in ([wide, 12] if wide > 12 else [12]):
 		for t: int in [5, 4]:
 			# Straight flights along x (with the ridge) and along z, against either wall or centred.
 			for ax in 2:
@@ -483,7 +497,8 @@ func _stairs() -> void:
 		return
 	_build_stair(best, G, U)
 	stair = {kind = best.kind, risers = n, rise = R / float(n), run = best.t, width = best.W,
-			foot = best.foot, top = best.top, treads = best.treads.size()}
+			foot = best.foot, top = best.top, treads = best.treads.size(),
+			path = best.treads.map(func(tr: Array) -> Vector3i: return Vector3i((tr[0] as Rect2i).get_center().x, int(tr[1]), (tr[0] as Rect2i).get_center().y))}
 
 
 func _shuffle(a: Array) -> void:
@@ -563,13 +578,41 @@ func _stair_layout(cd: Dictionary, G: int, U: int, n: int) -> Dictionary:
 				_why["arrive_low"] = _why.get("arrive_low", 0) + 1
 				return {}
 	var cells: Array = []
+	var on_tread := {}
 	for tr: Array in treads:
 		var r: Rect2i = tr[0]
 		for z in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
 				cells.append(Vector2i(x, z))
+				on_tread[Vector2i(x, z)] = true
+	# Boxed stair (scale fix): the capsule is 9 across, and its head and its step-up need CAP_H + STEP clear
+	# over the whole disc, not only over the tread under its centre. On an open-sided flight a player
+	# walking off the centre line hangs part of the body out past the strings and lifts its head into the
+	# edge of the floor above; the release controller stalled there mid-flight. So every open side of the
+	# flight is closed by a boarded screen from the ground floor up to the floor above (a boxed cottage
+	# stair): the body stays over the treads, where the floor above is cut away. The entry at the foot and
+	# the arrival stay open; walls already close the other sides. The loft keeps its floor (no wider well).
+	var screen: Array = []
+	var f0r: Rect2i = treads[0][0]
+	var c0f := f0r.get_center()
+	var fp: Vector2i = foot[0]
+	var back := Vector2i(signi(fp.x - c0f.x), signi(fp.y - c0f.y))
+	var entry := Rect2i(f0r.position + back, f0r.size).grow_individual(absi(back.y), absi(back.x), absi(back.y), absi(back.x))   # no newel posts at the entry corners: a body coming in off-centre caught on them
+	var seen_s := {}
+	for tr: Array in treads:
+		var r: Rect2i = tr[0]
+		for z in range(r.position.y - 1, r.end.y + 1):
+			for x in range(r.position.x - 1, r.end.x + 1):
+				var p := Vector2i(x, z)
+				if on_tread.has(p) or seen_s.has(p) or entry.has_point(p) or arrive.has_point(p):
+					continue
+				if not main.has_point(p) or not _in(p) or fl.g.floor[_i(p)] == 0:
+					continue
+				seen_s[p] = true
+				screen.append(p)
 	var top := arrive.get_center()
-	return {kind = cd.kind, W = W, t = cd.t, treads = treads, arrive = arrive, foot = foot, top = top, cells = cells}
+	return {kind = cd.kind, W = W, t = cd.t, treads = treads, arrive = arrive, foot = foot, top = top, cells = cells,
+			screen = screen}
 
 
 func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
@@ -580,7 +623,7 @@ func _rect(ax: int, a0: int, l: int, run: int, W: int) -> Rect2i:
 ## from the arrival. -1 = unusable.
 func _stair_score(s: Dictionary) -> float:
 	var walk: PackedByteArray = fl.g.walk.duplicate()
-	for p: Vector2i in s.cells:
+	for p: Vector2i in s.cells + s.screen:
 		walk[_i(p)] = 0
 	var seen := _reach(&"g", walk)
 	var foot_ok := false
@@ -614,7 +657,24 @@ func _stair_score(s: Dictionary) -> float:
 	var u := _count(useen, fl.u.rooms.up)
 	if u == 0:
 		return -1.0
-	return (g + u * 1.2) * (1.0 + (0.15 if s.t == 5 else 0.0) + (0.1 if s.W >= 12 else 0.0))
+	# A flight run up across a window reads wrong (treads cutting the glass): count the treads with glass
+	# beside them, between the tread and head height, and prefer layouts with none.
+	var crossed := 0
+	for tr: Array in s.treads:
+		var r: Rect2i = tr[0]
+		var yt: int = tr[1]
+		var hit := false
+		for z in range(r.position.y - 1, r.end.y + 1):
+			for x in range(r.position.x - 1, r.end.x + 1):
+				if hit or r.has_point(Vector2i(x, z)):
+					continue
+				for k in range(0, 28, 3):
+					if _glass[vol.get_voxel(x, yt + k, z)] == 1:
+						hit = true
+						break
+		if hit:
+			crossed += 1
+	return (g + u * 1.2) * (1.0 + (0.15 if s.t == 5 else 0.0) + (0.1 if s.W >= 12 else 0.0)) / (1.0 + 0.03 * crossed)
 
 
 func _build_stair(s: Dictionary, G: int, U: int) -> void:
@@ -634,6 +694,10 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 					else:
 						vol.set_voxel(x, y, z, c.pal.pick(c._m.floor, x, 1, z))
 				vol.set_voxel(x, U - 1, z, 0)                                           # the floor above, cut away
+	for p: Vector2i in s.screen:                     # the boxed stair's screen (see _stair_layout)
+		for y in range(G, U - 1):
+			var post := posmod(p.x + p.y, 8) == 0 or y == U - 2
+			vol.set_voxel(p.x, y, p.y, c._timber(p.x, y, p.y, y != U - 2) if post else c.pal.pick(c._m.floor, p.x + p.y, y, 2))
 	# Balustrade on the upper floor round the opening, open where you arrive.
 	var arrive: Rect2i = s.arrive
 	var rail := {}
@@ -649,7 +713,7 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 		for k in range(0, 15):
 			if post or k == 7 or k >= 13:
 				vol.set_voxel(q.x, U + k, q.y, c._timber(q.x, U + k, q.y, post))
-	for p: Vector2i in s.cells:
+	for p: Vector2i in s.cells + s.screen:
 		_mark(&"g", p, 1, false)
 	for p: Vector2i in holes:
 		_mark(&"u", p, 1, false)
@@ -660,10 +724,10 @@ func _build_stair(s: Dictionary, G: int, U: int) -> void:
 	for z in range(arrive.position.y, arrive.end.y):
 		for x in range(arrive.position.x, arrive.end.x):
 			_mark(&"u", Vector2i(x, z), 2, false)
-	# Keep the approach to the foot clear.
+	# Keep the approach to the foot clear: a capsule standing there (radius 4.5) and a step round it.
 	for p: Vector2i in s.foot:
-		for dz in range(-4, 5):
-			for dx in range(-4, 5):
+		for dz in range(-6, 7):
+			for dx in range(-6, 7):
 				_mark(&"g", p + Vector2i(dx, dz), 2, true)
 
 
@@ -807,6 +871,12 @@ func _wall(f: StringName, room: StringName, w: int, dep: int, h: int, draw: Call
 					var back := p0 + a * i
 					if not _in(back) or r.has_point(back + d) or not (_s(back.x + d.x, y + 6, back.y + d.y) and _s(back.x + d.x, y + hw, back.y + d.y)):
 						fits = false
+						break
+					for k in range(1, h + 2 if h >= 20 else 0):   # no tall piece or hanging over window glass (2003)
+						if _glass[vol.get_voxel(back.x + d.x, y + k, back.y + d.y)] == 1:
+							fits = false
+							break
+					if not fits:
 						break
 					for j in dep:
 						var q := o + a * i + d * j
@@ -956,6 +1026,9 @@ func _table_group(f: StringName, room: StringName, rich: bool, poor: bool, small
 		host.put(top.x - a.x * 4 + e.x, top.y, top.z - a.z * 4 + e.z, &"wood", 2)
 		_table_top = top
 		notes.append("table %s at %s (%s)" % [f, str(o2), "x" if along_x else "z"])
+		return
+	if not small:
+		_table_group(f, room, rich, poor, true)   # no room for the household's table: a table for two
 		return
 	notes.append("table %s: no place" % f)
 

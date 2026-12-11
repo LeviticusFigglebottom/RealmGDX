@@ -20,6 +20,7 @@ extends SceneTree
 const CAP_H := 26
 const CAP_R := 4.5
 const STEP := 4
+const GOING := 4             # SCALE.md D3/S2: least tread depth a capsule of radius 4.5 steps onto (step-up reach 3)
 const HEAD := 32             # SCALE.md H1: 2.0 m over floors, treads and through doors
 const EYE := 22              # SCALE.md: first-person eye above the floor (21.5)
 const DOOR_W := 12
@@ -166,6 +167,28 @@ func _house(plan: BuildingPlan, pal: VoxelPalette) -> Dictionary:
 		r.violations.append("V1 door height:%d<%d" % [h, DOOR_H])
 	if w < DOOR_W:
 		r.violations.append("V2 door width:%d<%d" % [w, DOOR_W])
+	# D3: the front steps, street to threshold along the door's centre column: every rise <= STEP and every
+	# intermediate tread >= GOING deep. (The flood links any rise <= 4; a capsule of radius 4.5 needs the
+	# tread too, or its step-up runs straight into the next riser: proto v2 steps were 2 deep.)
+	var runs: Array = []                     # [stand height, run length], street first
+	for z in range(c.z1 + 30, c.z1 - 1, -1):
+		var y := G + 2
+		while y > oy - 3 and not W.s(cx, y - 1, z):
+			y -= 1
+		if runs.is_empty() or int(runs[-1][0]) != y:
+			runs.append([y, 1])
+		else:
+			runs[-1][1] = int(runs[-1][1]) + 1
+	var d3 := []
+	for i in range(1, runs.size()):
+		var rise := int(runs[i][0]) - int(runs[i - 1][0])
+		if rise > STEP:
+			d3.append("rise %d" % rise)
+		if i < runs.size() - 1 and int(runs[i][1]) < GOING:
+			d3.append("going %d" % int(runs[i][1]))
+	r.front_steps = runs.map(func(q: Array) -> String: return "%d+%d" % [int(q[0]) - oy, int(q[1])])
+	if not d3.is_empty():
+		r.violations.append("D3 front steps:%s" % ", ".join(d3))
 	# Rooms.
 	var rooms := {main = Rect2i(c.x0 + 1, c.z0 + 1, c.x1 - c.x0 - 1, c.z1 - c.z0 - 1)}
 	if not plan.wing.is_empty():
@@ -305,6 +328,13 @@ func _region(v2: bool) -> void:
 	# Blocked columns: a collision-solid voxel in the body band over the ground, or deep water.
 	var ball := PackedByteArray()
 	ball.resize(N)
+	var tball := PackedByteArray()        # the same, counting terrain and buildings only (no tree voxels)
+	tball.resize(N)
+	var tree_ids := {}
+	for g: StringName in [&"bark", &"birch", &"pinebark", &"deadwood", &"oakleaf", &"birchleaf", &"pine", &"bush", &"fern", &"moss", &"capred", &"capbrown", &"stem"]:
+		if r.pal.groups.has(g):
+			for id: int in r.pal.groups[g]:
+				tree_ids[id] = true
 	var gh := PackedInt32Array()
 	gh.resize(N)
 	var inforest := PackedByteArray()
@@ -323,11 +353,15 @@ func _region(v2: bool) -> void:
 			var w := r.water[i] if i < r.water.size() else -1.0
 			if w >= 0.0 and w - (g + 1) > 20.0:
 				ball[i] = 1
+				tball[i] = 1
 				continue
 			for y in range(g + 1 + STEP, g + 1 + CAP_H):
-				if _solid[r.volume.get_voxel(x, y, z)] == 1:
+				var v := r.volume.get_voxel(x, y, z)
+				if _solid[v] == 1:
 					ball[i] = 1
-					break
+					if not tree_ids.has(v):
+						tball[i] = 1
+						break
 			if r.mat[i] == 5:
 				inforest[i] = 1
 				if ball[i] == 0:
@@ -337,21 +371,8 @@ func _region(v2: bool) -> void:
 							lowleaf += 1
 							break
 	# Capsule-centre feasibility (disc of radius 4.5 clear, no wall of terrain over a step in it).
-	var feas := PackedByteArray()
-	feas.resize(N)
-	for z in range(5, nz - 5):
-		for x in range(5, nx - 5):
-			var i := z * nx + x
-			if ball[i] == 1:
-				continue
-			var ok := true
-			for o: Vector2i in _offs:
-				var j := (z + o.y) * nx + x + o.x
-				if ball[j] == 1 or gh[j] - gh[i] > STEP + 21:
-					ok = false
-					break
-			if ok:
-				feas[i] = 1
+	var feas := _feasible(ball, gh, nx, nz)
+	var tfeas := _feasible(tball, gh, nx, nz)
 	# Trunk gaps at 0.6 m (10 voxels up), trees as connected trunk components.
 	var trunk_ids := {}
 	for g: StringName in [&"bark", &"birch", &"pinebark", &"deadwood"]:
@@ -387,6 +408,7 @@ func _region(v2: bool) -> void:
 	var tr: Array = comps.filter(func(c: Dictionary) -> bool: return c.area >= 9)
 	var gaps: Array = []
 	var tight := 0
+	var tight_at: Array = []
 	for i in tr.size():
 		var ri := sqrt(tr[i].area / PI)
 		for j in range(i + 1, tr.size()):
@@ -397,6 +419,7 @@ func _region(v2: bool) -> void:
 			gaps.append(g)
 			if g < 2.0 * CAP_R:
 				tight += 1
+				tight_at.append("%s/%s" % [(tr[i].c as Vector2).round(), (tr[j].c as Vector2).round()])
 	gaps.sort()
 	# Sampled corridors: random pairs of open forest points 60-160 voxels apart; passable if the capsule
 	# can get from one to the other inside the forest within 1.6x the straight distance.
@@ -409,6 +432,8 @@ func _region(v2: bool) -> void:
 	var samples := 0
 	var passed := 0
 	var tries := 0
+	var by_terrain := 0               # failed routes that fail with every tree removed too (cliffs, lakes, walls)
+	var fail_at: Array = []
 	while samples < 60 and tries < 4000 and pts.size() > 0:
 		tries += 1
 		var a: int = pts[rng.randi() % pts.size()]
@@ -421,6 +446,10 @@ func _region(v2: bool) -> void:
 		samples += 1
 		if _corridor(feas, inforest, gh, nx, nz, pa, pb, dist * 1.6):
 			passed += 1
+		else:
+			fail_at.append("%s-%s" % [pa, pb])
+			if not _corridor(tfeas, inforest, gh, nx, nz, pa, pb, dist * 1.6):
+				by_terrain += 1
 	# Trails (v2): every trail point's capsule centre feasible.
 	var trail_pts := 0
 	var trail_ok := 0
@@ -434,21 +463,46 @@ func _region(v2: bool) -> void:
 				bad_trail.append(p)
 	var res := {forest_open_columns = forest_open, head_in_leaves = lowleaf, head_in_leaves_share = float(lowleaf) / maxf(1, forest_open),
 			trunks = tr.size(), pairs = gaps.size(), gap_min = gaps[0] if gaps.size() > 0 else -1.0,
-			gap_p5 = gaps[gaps.size() / 20] if gaps.size() > 0 else -1.0, pairs_under_capsule = tight,
-			corridors = samples, corridors_passable = passed, trail_points = trail_pts, trail_points_ok = trail_ok, trail_blocked_at = str(bad_trail),
+			gap_p5 = gaps[gaps.size() / 20] if gaps.size() > 0 else -1.0, pairs_under_capsule = tight, pairs_under_capsule_at = tight_at,
+			corridors = samples, corridors_passable = passed, corridors_failed_by_terrain = by_terrain, corridors_failed_at = fail_at, trail_points = trail_pts, trail_points_ok = trail_ok, trail_blocked_at = str(bad_trail),
 			build_ms = Time.get_ticks_msec() - t}
-	print("WALK region %s: trunks %d, pairs <= 60 vox %d, clear gap min %.1f p5 %.1f, pairs under the capsule (< 9) %d; sampled forest corridors passable %d / %d; trail points ok %d / %d; head height (< 26) inside leaves in %d of %d open forest columns (%.0f %%)" % [
-			tag, tr.size(), gaps.size(), res.gap_min, res.gap_p5, tight, passed, samples, trail_ok, trail_pts, lowleaf, forest_open, 100.0 * res.head_in_leaves_share])
+	print("WALK region %s: trunks %d, pairs <= 60 vox %d, clear gap min %.1f p5 %.1f, pairs under the capsule (< 9) %d; sampled forest corridors passable %d / %d (of the failures, %d fail with every tree removed: terrain); trail points ok %d / %d; head height (< 26) inside leaves in %d of %d open forest columns (%.0f %%)" % [
+			tag, tr.size(), gaps.size(), res.gap_min, res.gap_p5, tight, passed, samples, by_terrain, trail_ok, trail_pts, lowleaf, forest_open, 100.0 * res.head_in_leaves_share])
 	_json["region_" + tag] = res
 
 
-## A* over feasible capsule centres inside (or within 6 of) the forest, step-limited, bounded length.
+## Capsule-centre feasibility: a disc of radius 4.5 clear, no wall of terrain over a step in it.
+func _feasible(ball: PackedByteArray, gh: PackedInt32Array, nx: int, nz: int) -> PackedByteArray:
+	var feas := PackedByteArray()
+	feas.resize(nx * nz)
+	for z in range(5, nz - 5):
+		for x in range(5, nx - 5):
+			var i := z * nx + x
+			if ball[i] == 1:
+				continue
+			var ok := true
+			for o: Vector2i in _offs:
+				var j := (z + o.y) * nx + x + o.x
+				if ball[j] == 1 or gh[j] - gh[i] > STEP + 21:
+					ok = false
+					break
+			if ok:
+				feas[i] = 1
+	return feas
+
+
+const _NB8: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+
+
+## A* over feasible capsule centres (8-connected, no corner cutting), step-limited, bounded length.
+## (Was 4-connected: a diagonal route cost up to 1.41x its length against a 1.6x budget, failing open woods.)
 func _corridor(feas: PackedByteArray, inforest: PackedByteArray, gh: PackedInt32Array, nx: int, nz: int, a: Vector2i, b: Vector2i, max_len: float) -> bool:
 	var open := {a: 0.0}
 	var g := {a: 0.0}
 	var closed := {}
 	var n := 0
-	while not open.is_empty() and n < 60000:
+	while not open.is_empty() and n < 400000:
 		n += 1
 		var cur: Vector2i = open.keys()[0]
 		var bf: float = open[cur]
@@ -460,14 +514,16 @@ func _corridor(feas: PackedByteArray, inforest: PackedByteArray, gh: PackedInt32
 			return true
 		open.erase(cur)
 		closed[cur] = true
-		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		for d: Vector2i in _NB8:
 			var q := cur + d
 			if q.x < 0 or q.y < 0 or q.x >= nx or q.y >= nz or closed.has(q):
 				continue
 			var j := q.y * nx + q.x
 			if feas[j] == 0 or absi(gh[j] - gh[cur.y * nx + cur.x]) > STEP:
 				continue
-			var ng: float = g[cur] + 1.0
+			if d.x != 0 and d.y != 0 and (feas[cur.y * nx + q.x] == 0 or feas[q.y * nx + cur.x] == 0):
+				continue                        # no corner cutting
+			var ng: float = g[cur] + (1.41421 if d.x != 0 and d.y != 0 else 1.0)
 			if ng + Vector2(q).distance_to(Vector2(b)) > max_len:
 				continue
 			if not g.has(q) or ng < g[q]:

@@ -26,9 +26,11 @@ var _hands_at := Vector3(12.0, 14.5, 18.5)
 var _g := 1.0
 
 
-func _init(recipe: Dictionary) -> void:
-	super(VoxelPalette.new(&"people"))
-	r = recipe
+## `recipe_or_look`: a recipe Dictionary (as the inn seats them) or an NpcLook wrapping one.
+func _init(recipe_or_look: Variant) -> void:
+	var l: NpcLook = recipe_or_look if recipe_or_look is NpcLook else NpcLook.from_patron_recipe(recipe_or_look)
+	super(VoxelPalette.new(l.kit if l.kit != &"" else &"people"), l)
+	r = look.recipe
 	_g = r.get("girth", 1.0)
 
 
@@ -151,7 +153,7 @@ func _head() -> void:
 				for x in HEAD_SIZE.x:
 					if _is(v, x, y, z, &"skin"):
 						var id := v.get_voxel(x, y, z)
-						var g: Array = pal.groups[&"skin"]
+						var g: Array = pal.groups[_r(&"skin")]
 						_px(v, x, y, z, &"skin", mini(g.find(id) + 1, 3))
 	# Ears.
 	for side: int in [-1, 1]:
@@ -228,7 +230,7 @@ func _beard(v: VoxelVolume, hair: StringName) -> void:
 			for z in range(10, 17):
 				for x in range(6, 19):
 					if _is(v, x, y, z, &"skin") and v.get_voxel(x, y, z + 1) == 0 and VoxelVolume.hash3(x, y, z) < 0.45:
-						_px(v, x, y, z, group, 3 if (pal.groups[group] as Array).size() > 3 else 2)
+						_px(v, x, y, z, group, 3 if (pal.groups[_r(group)] as Array).size() > 3 else 2)
 		return
 	var long := b == &"long"
 	_ell(v, Vector3(12, 3.0, 12.6), Vector3(4.6, 3.4 + (1.0 if long else 0.0), 3.0), group, func(x: int, y: int, z: int, n: Vector3) -> bool:
@@ -298,7 +300,7 @@ func _hands() -> void:
 				for z in HANDS_SIZE.z:
 					for x in HANDS_SIZE.x:
 						if _is(v, x, y, z, &"skin"):
-							_px(v, x, y, z, &"skin", mini((pal.groups[&"skin"] as Array).find(v.get_voxel(x, y, z)) + 1, 3))
+							_px(v, x, y, z, &"skin", mini((pal.groups[_r(&"skin")] as Array).find(v.get_voxel(x, y, z)) + 1, 3))
 	match held:
 		&"mug":
 			fist.call(Vector3(5.0, 4.0, 6.0))

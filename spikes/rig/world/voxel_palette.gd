@@ -47,6 +47,10 @@ const SURFACE := {
 	&"plum": Surface.CLOTH, &"leather": Surface.WOOD, &"grey": Surface.CLOTH, &"black": Surface.CLOTH, &"blond": Surface.CLOTH,
 	&"quilt": Surface.CLOTH, &"bathwater": Surface.GLASS, &"damask": Surface.CLOTH,
 	&"bread": Surface.SOIL, &"cheese": Surface.SKIN, &"meat": Surface.SKIN, &"ale": Surface.GLASS,
+	&"doak": Surface.WOOD, &"goak": Surface.WOOD, &"whitewash": Surface.STONE, &"ochre": Surface.STONE,
+	&"rosewash": Surface.STONE, &"bluewash": Surface.STONE, &"brick": Surface.STONE, &"flint": Surface.STONE,
+	&"shingle": Surface.WOOD, &"slate": Surface.STONE, &"sridge": Surface.STONE, &"tile": Surface.STONE,
+	&"reedthatch": Surface.CLOTH, &"pot": Surface.STONE, &"dpaint": Surface.WOOD, &"rpaint": Surface.WOOD,
 }
 
 
@@ -119,7 +123,7 @@ func _init(kit := &"overworld") -> void:
 		_add(&"stripe", ["#5a3618", "#46280e"])
 		_add(&"white", ["#ece4d4", "#d2c8b6", "#b4aa98"])
 		_add(&"cateye", ["#e8b028", "#c08a18"])
-	if kit == &"overworld":
+	if kit == &"overworld" or kit == &"town":
 		_add(&"grass", ["#5c7c2c", "#66882f", "#4f6e26", "#739436", "#587a30", "#6e8a34"])
 		_add(&"path", ["#8a6a44", "#7d5f3c", "#96774f", "#8c8478"])
 		_add(&"sand", ["#c2a86c", "#b39a60", "#cfb57a"])
@@ -160,6 +164,32 @@ func _init(kit := &"overworld") -> void:
 		_add(&"crop", ["#3e6e22", "#4c8028", "#5c9230"], 0.6)
 		_add(&"hay", ["#9c7c34", "#b0903e", "#c4a44c", "#d4b65a"])
 		_add(&"cobble", ["#6e6a62", "#7e7a70", "#8e887c", "#5e5a54"])
+	if kit == &"town":
+		# Town: the overworld kit (ids unchanged) plus building materials appended for the cottage
+		# generator's cultures (BuildingPlan.CULTURES). Covering groups (shingle, slate, tile) and the
+		# limewashes list shades mid, darker, lighter, darkest: the roof/plaster ops index them that way.
+		_add(&"doak", ["#3e2c1e", "#30221a", "#241a12"])                 # dark (tarred) oak frames
+		_add(&"goak", ["#7c6e5e", "#685c4e", "#564c40"])                 # silvered, unpainted oak
+		_add(&"whitewash", ["#ece4d2", "#e2d8c4", "#f2ecdf"])
+		_add(&"ochre", ["#d9b46e", "#cda660", "#e2c283"])                # ochre limewash
+		_add(&"rosewash", ["#d9ac98", "#cd9c88", "#e3bcab"])
+		_add(&"bluewash", ["#b9c6c6", "#aab9ba", "#c7d2d1"])
+		_add(&"brick", ["#8e4a30", "#7c3f28", "#9c5638", "#6c3622"])
+		_add(&"flint", ["#3a3a3c", "#4a4846", "#2c2c2e", "#5a5652"])     # knapped flint nodules
+		_add(&"shingle", ["#6e5034", "#5e442c", "#7c5c3c", "#4e3824"])    # riven oak shingles
+		_add(&"slate", ["#4e545c", "#434950", "#5a6068", "#383d44"])
+		_add(&"sridge", ["#2c3036", "#3a3f45"])                          # slate/lead ridge roll
+		_add(&"tile", ["#a4523a", "#924631", "#b0603f", "#7e3c2a"])       # clay peg tiles
+		_add(&"reedthatch", ["#8c7648", "#7c6840", "#9c8452", "#6a5838"]) # water-reed thatch, weathered
+		_add(&"pot", ["#a05c3a", "#83482c"])                             # chimney pots
+		_add(&"dpaint", ["#3e5e5a", "#2e4a46", "#4a6c66"])               # painted door: verdigris green
+		_add(&"rpaint", ["#6e2a22", "#58201a", "#7e342a"])               # painted door: ox-blood
+		# Furnishing (v2 interiors, cottage_interior.gd): the few colours the town kit lacks. The kit is
+		# full after these (254 ids); everything else a furnishing kit names is an alias onto existing
+		# ids (CottageInterior.host_palette), so no further entries are spent.
+		_add(&"rug", ["#7a2a1e", "#2e3a5a", "#a8803a"])                 # madder, woad, weld wool
+		_add(&"linen", ["#e2d6ba", "#c8b996"])
+		_add(&"ember", ["#ff7424", "#c2400e"], 0.0, true)               # a banked hearth fire
 	if kit == &"dungeon" or kit == &"matter":
 		_add(&"dcobble", ["#3a3936", "#46443f", "#53504a", "#615d56", "#706b62"])
 		_add(&"dmortar", ["#1e1c19", "#25221e"])

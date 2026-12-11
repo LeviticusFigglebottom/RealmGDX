@@ -100,7 +100,7 @@
     "test": "step_2"
   },
   {
-    "msg": "climbed the 3-voxel ledge (y 0.196, want 0.188)",
+    "msg": "climbed the 3-voxel ledge (y 0.197, want 0.188)",
     "ok": true,
     "test": "step_3"
   },
@@ -110,7 +110,7 @@
     "test": "step_3"
   },
   {
-    "msg": "camera eased up (largest per-frame rise 0.049 m vs step 0.188 m)",
+    "msg": "camera eased up (largest per-frame rise 0.032 m vs step 0.188 m)",
     "ok": true,
     "test": "step_3"
   },
@@ -125,7 +125,7 @@
     "test": "step_4"
   },
   {
-    "msg": "camera eased up (largest per-frame rise 0.055 m vs step 0.250 m)",
+    "msg": "camera eased up (largest per-frame rise 0.041 m vs step 0.250 m)",
     "ok": true,
     "test": "step_4"
   },

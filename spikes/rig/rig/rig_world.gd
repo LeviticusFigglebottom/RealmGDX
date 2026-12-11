@@ -36,6 +36,7 @@ static func add_collision(parent: Node3D, faces: PackedVector3Array) -> void:
 static func spawn_player(parent: Node, at: Vector3, yaw: float, mat: Material, glow: Material, look := {}) -> PlayerController:
 	var p := PlayerController.new()
 	p.name = "Player"
+	p.add_to_group(&"player")                 # NpcDummy.make_way finds the player by this group
 	p.rotation.y = yaw
 	parent.add_child(p)
 	p.global_position = at

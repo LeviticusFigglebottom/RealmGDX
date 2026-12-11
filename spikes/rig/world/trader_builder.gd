@@ -16,16 +16,23 @@ var body: VoxelVolume
 var head: VoxelVolume
 
 
+func _reference_look() -> NpcLook:
+	return NpcLook.from_reference_trader()
+
+
 func build() -> void:
-	body = new_volume(BODY_SIZE)
-	head = new_volume(HEAD_SIZE)
+	body = new_volume(look.dim(&"body_size", BODY_SIZE))
+	head = new_volume(look.dim(&"head_size", HEAD_SIZE))
 	_body()
 	_head()
 
 
 func parts() -> Dictionary:
-	return {body = body, body_size = BODY_SIZE, neck = NECK, head = head, head_size = HEAD_SIZE,
-			pivot = PIVOT, smoke = PIPE}
+	var p := {body = body, body_size = look.dim(&"body_size", BODY_SIZE), neck = look.dim(&"neck", NECK), head = head,
+			head_size = look.dim(&"head_size", HEAD_SIZE), pivot = look.dim(&"pivot", PIVOT)}
+	if look.acc(&"pipe"):
+		p.smoke = look.dim(&"pipe_at", PIPE)
+	return p
 
 
 # ---------- body ----------
@@ -63,29 +70,31 @@ func _body() -> void:
 				elif y == 10 or y == 9:
 					_px(v, x, y, z, &"belt", 0 if n.dot(LIGHT) > 0 else 1)
 	# Things in the apron pockets: a rolled scroll and a spoon.
-	for k in range(8, 11):
-		_px(v, 7, k, 15, &"canvas", 0)
-	_px(v, 7, 11, 15, &"rope", 0)
-	for k in range(8, 11):
-		_px(v, 15, k, 15, &"iron", 1)
-	_px(v, 15, 11, 15, &"iron", 0)
-	_px(v, 16, 11, 15, &"iron", 0)
+	if look.acc(&"scroll"):
+		for k in range(8, 11):
+			_px(v, 7, k, 15, &"canvas", 0)
+		_px(v, 7, 11, 15, &"rope", 0)
+		for k in range(8, 11):
+			_px(v, 15, k, 15, &"iron", 1)
+		_px(v, 15, 11, 15, &"iron", 0)
+		_px(v, 16, 11, 15, &"iron", 0)
 	# Key ring on the hip.
-	for d: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0)]:
-		_px(v, 2, 9 + d.x, 9 + d.y, &"brass", 1)
-	for k in range(6, 9):
-		_px(v, 2, k, 9, &"iron", 1)
-		_px(v, 2, k - 1, 10, &"brass", 2)
+	if look.acc(&"keys"):
+		for d: Vector2i in [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, 0)]:
+			_px(v, 2, 9 + d.x, 9 + d.y, &"brass", 1)
+		for k in range(6, 9):
+			_px(v, 2, k, 9, &"iron", 1)
+			_px(v, 2, k - 1, 10, &"brass", 2)
 	# Scarf round the neck, one end hanging down the front.
 	for y in range(14, 17):
 		for z in range(3, 15):
 			for x in range(5, 18):
 				var r := Vector2(x + 0.5 - 11, z + 0.5 - 8.5).length()
 				if r <= 5.0 and r >= 2.0 - (y - 14):
-					_px(v, x, y, z, &"rug", 1 if y < 16 else 2)
+					_px(v, x, y, z, &"scarf", 1 if y < 16 else 2)
 	for k in range(9, 14):
-		_px(v, 8, k, 15, &"rug", 1 if k % 2 == 0 else 2)
-		_px(v, 9, k, 15, &"rug", 1)
+		_px(v, 8, k, 15, &"scarf", 1 if k % 2 == 0 else 2)
+		_px(v, 9, k, 15, &"scarf", 1)
 	_px(v, 8, 8, 15, &"canvas", 1)
 	# Arms: shoulder, elbow out to the side, forearm forward, hands resting on the counter.
 	for side: int in [-1, 1]:
@@ -120,15 +129,17 @@ func _head() -> void:
 	for ex: int in [8, 14]:
 		_px(v, ex, 16, 14, &"eye", 0)
 		_px(v, ex, 17, 14, &"skin", 2)
-		for d: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
-			_px(v, ex + d.x, 16 + d.y, 15, &"brass", 1 if d.y < 1 else 2)
-	_px(v, 11, 16, 15, &"brass", 1)
-	_px(v, 12, 16, 15, &"brass", 1)
-	_px(v, 10, 16, 15, &"brass", 1)
-	_px(v, 9, 17, 15, &"lens", 0)
-	for z in range(11, 15):
-		_px(v, 6, 16, z, &"brass", 2)
-		_px(v, 16, 16, z, &"brass", 2)
+		if look.acc(&"spectacles"):
+			for d: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+				_px(v, ex + d.x, 16 + d.y, 15, &"spectacles", 1 if d.y < 1 else 2)
+	if look.acc(&"spectacles"):
+		_px(v, 11, 16, 15, &"spectacles", 1)
+		_px(v, 12, 16, 15, &"spectacles", 1)
+		_px(v, 10, 16, 15, &"spectacles", 1)
+		_px(v, 9, 17, 15, &"lens", 0)
+		for z in range(11, 15):
+			_px(v, 6, 16, z, &"spectacles", 2)
+			_px(v, 16, 16, z, &"spectacles", 2)
 	# Big bulbous nose.
 	_ell(v, Vector3(11, 13.6, 15.2), Vector3(2.3, 2.4, 2.2), &"nose")
 	# Bushy brows.
@@ -136,8 +147,8 @@ func _head() -> void:
 		for t in 5:
 			var x := 11 + side * (1 + t)
 			var y := 18 + (1 if t > 2 else 0)
-			_px(v, x, y, 14, &"beard", 0)
-			_px(v, x, y, 15, &"beard", 1)
+			_px(v, x, y, 14, &"brow", 0)
+			_px(v, x, y, 15, &"brow", 1)
 	# The beard: full, from the cheeks down over the chest, narrowing to a point.
 	_ell(v, Vector3(11, 8.5, 11.5), Vector3(6.8, 8.0, 4.5), &"beard", func(x: int, y: int, z: int, n: Vector3) -> bool:
 		var taper := 1.0 - clampf((10.0 - y) / 9.0, 0.0, 1.0) * 0.55
@@ -202,14 +213,17 @@ func _head() -> void:
 	for t in 5:
 		_px(v, 16 + t, 31 - t / 2, 6, &"hat", 1 if t < 4 else 0)        # the flopped tip
 		_px(v, 16 + t, 30 - t / 2, 6, &"hat", 2)
-	_px(v, 21, 28, 6, &"wax", 1)                                         # a tassel
+	if look.acc(&"tassel"):
+		_px(v, 21, 28, 6, &"wax", 1)                                     # a tassel
 	for x in range(10, 13):
 		_px(v, x, 21, 15, &"brass", 2 if x == 11 else 1)                  # buckle
 		_px(v, x, 22, 15, &"brass", 1)
-	for y in range(24, 27):
+	for y in (range(24, 27) if look.acc(&"hat_patch") else []):
 		for z in range(7, 10):
-			_px(v, 5 + (y - 24) / 2, y, z, &"rug", 3)                      # a patch
+			_px(v, 5 + (y - 24) / 2, y, z, &"patch", 3)                    # a patch
 	# Pipe from the corner of the mouth: stem out and down, bowl up, ember on top.
+	if not look.acc(&"pipe"):
+		return
 	for t in 5:
 		_px(v, 13 + int(t * 0.7), 12 - t / 3, 15 + t, &"dtimber", 1)
 	for y in range(11, 15):

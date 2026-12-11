@@ -1,0 +1,142 @@
+{
+	"failures": 0,
+	"houses": [
+		{
+			"door": true,
+			"npc": true,
+			"seed": 49,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 3.0,
+						"up": true
+					}
+				],
+				"width": 12
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 53,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 3.0,
+						"up": true
+					}
+				],
+				"width": 12
+			},
+			"storeys": 1.5
+		},
+		{
+			"door": true,
+			"npc": true,
+			"seed": 70,
+			"stair": {
+				"kind": "quarter",
+				"runs": [
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 0.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 2.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": -3.0,
+						"up": true
+					},
+					{
+						"down": true,
+						"mantles": 0,
+						"off": 3.0,
+						"up": true
+					}
+				],
+				"width": 12
+			},
+			"storeys": 1.5
+		}
+	],
+	"totals": {
+		"door_ok": 3,
+		"houses": 3,
+		"npc_ok": 3,
+		"npc_runs": 3,
+		"stair_down_ok": 15,
+		"stair_runs": 15,
+		"stair_up_ok": 15,
+		"stairs": 3,
+		"steered_in": 3
+	}
+}

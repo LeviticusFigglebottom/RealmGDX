@@ -39,4 +39,13 @@ static func aliased(kit: StringName) -> VoxelPalette:
 			var ids: Array = pick.call(alias[k])
 			if not ids.is_empty():
 				g[StringName(k)] = ids
+	# Second choices for a kit that lacks the first (the overworld kit has no rug or brick: the village's
+	# v2 house is built in the slice's overworld palette). The town kit never reaches these.
+	var second := {hat = [&"paint", &"tunic"], damask = [&"paint"], meat = [&"paint", &"dirt"], rug = [&"paint"],
+		clay = [&"dirt"], gold = [&"straw"], brass = [&"straw"]}
+	for k: String in second:
+		if not g.has(StringName(k)):
+			var ids: Array = pick.call(second[k])
+			if not ids.is_empty():
+				g[StringName(k)] = ids
 	return p

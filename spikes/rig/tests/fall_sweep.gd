@@ -4,6 +4,9 @@ extends Node
 ## tests/test_fall.gd drives it from the editor binary. A "fall" is the player's feet more than 0.5 m
 ## under the terrain top of its column, or leaving the region / dropping under the kill plane. Every
 ## safety-net respawn also counts as a fall (the net is a backstop; the sweep wants zero).
+##   0. hold: from the first frame the player is placed, before the background collision is done,
+##      sprint and jump away from the spawn in 8 directions (the streaming's worst case): count the
+##      frames the player was held, those held off the floor, and falls
 ##   1. coverage: a downward ray every 4 voxels over the whole region must hit collision
 ##   2. grid: a standing spot every 48 voxels; sprint 1.5 s from it with a jump
 ##   3. edges: sprint at each region edge from 4 spots per edge (walls must hold)
@@ -121,11 +124,44 @@ func _run() -> void:
 	_p = village.get("player")
 	_b = village.get("builder")
 	var t0 := Time.get_ticks_msec()
-	# Wait for the spawn probe and the background collision (legacy: nothing to wait for).
+	# ---- 0. hold ---- (before the background collision is done)
 	var waited := 0
+	while not village.get("spawned") and waited < 60 * 30:
+		await get_tree().physics_frame
+		waited += 1
+	_phase = "hold"
+	_last_ok = _p.global_position
+	var h0: int = village.get("holds") if not village.get("legacy") else 0
+	var ha0: int = village.get("holds_air") if not village.get("legacy") else 0
+	var start := _p.global_position
+	var hold_frames := 0
+	var done_at := -1
+	for dir in 8:
+		_place(start)
+		_p.cam_yaw = dir * TAU / 8.0
+		_p.cam_pitch = 0.0
+		Input.action_press(&"move_forward")
+		Input.action_press(&"sprint")
+		for f in 150:
+			if f % 30 == 0:
+				Input.action_press(&"jump")
+			elif f % 30 == 2:
+				Input.action_release(&"jump")
+			hold_frames += 1
+			if done_at < 0 and village.collision_done():
+				done_at = hold_frames
+			if await _step():
+				break
+		_release()
+	var held: int = (village.get("holds") if not village.get("legacy") else 0) - h0
+	var held_air: int = (village.get("holds_air") if not village.get("legacy") else 0) - ha0
+	log_line("  0 hold: %d frames sprinting and jumping from the spawn before the region collision was complete (done at frame %s): held %d frames, %d of them off the floor; fenced %d frames; %d falls" % [
+			hold_frames, str(done_at) if done_at >= 0 else "never", held, held_air, village.get("fences") if not village.get("legacy") else 0, phase_falls.get("hold", 0)])
+	# Wait for the background collision (legacy: nothing to wait for).
 	while not (village.get("spawned") and village.collision_done()) and waited < 60 * 120:
 		await get_tree().physics_frame
 		waited += 1
+	_place(start)
 	log_line("FALL SWEEP: region %d x %d voxels, legacy=%s, waited %d frames for collision, spawn on floor %s" % [_b.nx, _b.nz, village.get("legacy"), waited, _p.is_on_floor()])
 	_last_ok = _p.global_position
 	_phase = "spawn"
@@ -264,8 +300,8 @@ func _run() -> void:
 	_release()
 	log_line("  5 random: %.1f min, %d jumps, %d falls; step-ups %d, mantles %d, fall guards %d" % [minutes, jumps, phase_falls.get("random", 0), _p.ground_steps, _p.air_steps, _p.get("fall_guards") if _p.get("fall_guards") != null else -1])
 	var respawns: int = village.get("respawns") if not village.get("legacy") else 0
-	log_line("FALL SWEEP: %s - %d falls %s; safety-net respawns %d; held frames %d; %.1f s wall" % [
-		"PASS" if falls == 0 else "FAIL", falls, phase_falls, respawns, village.get("holds"), (Time.get_ticks_msec() - t0) / 1000.0])
+	log_line("FALL SWEEP: %s - %d falls %s; safety-net respawns %d; held frames %d (%d off the floor); %.1f s wall" % [
+		"PASS" if falls == 0 else "FAIL", falls, phase_falls, respawns, village.get("holds"), village.get("holds_air") if not village.get("legacy") else 0, (Time.get_ticks_msec() - t0) / 1000.0])
 	finished.emit(falls)
 	if quit_when_done:
 		get_tree().quit(1 if falls > 0 else 0)

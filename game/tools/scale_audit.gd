@@ -347,6 +347,7 @@ func _dungeon() -> void:
 func _region() -> void:
 	var t := Time.get_ticks_msec()
 	var r := RegionBuilder.new()
+	r.v2 = OS.get_cmdline_user_args().has("v2")      # the release forest (trunk spacing, trails, raised crowns)
 	r.build()
 	_solid_table(r.pal)
 	var nx := r.nx
@@ -603,13 +604,14 @@ func _region() -> void:
 				c = Color(0.9, 0.75, 0.2)
 			elif inforest[i] == 1:
 				c = Color(0.45, 0.35, 0.2)
-			if x >= col.position.x and x < col.end.x and z >= col.position.y and z < col.end.y and (x == col.position.x or x == col.end.x - 1 or z == col.position.y or z == col.end.y - 1):
+			if not r.v2 and x >= col.position.x and x < col.end.x and z >= col.position.y and z < col.end.y and (x == col.position.x or x == col.end.x - 1 or z == col.position.y or z == col.end.y - 1):
 				c = Color(0.2, 0.5, 1.0)
 			img.set_pixel(x, z, c)
 	var outp := OS.get_environment("SCALE_OUT")
 	if outp != "":
-		img.save_png(outp.path_join("walk_map.png"))
-		print("REGION wrote %s" % outp.path_join("walk_map.png"))
+		var nm := "walk_map_v2_raw.png" if r.v2 else "walk_map_v1_raw.png"     # tools/scale_legend.py adds the key
+		img.save_png(outp.path_join(nm))
+		print("REGION wrote %s" % outp.path_join(nm))
 	# Paths: width of the path material across the slice path near the cottage.
 	var pw: Array[int] = []
 	for x in range(150, 320, 10):

@@ -27,6 +27,35 @@ var ground := PackedInt32Array()   # terrain height per column
 var mat := PackedByteArray()       # 0 grass 1 path 2 sand 3 dirt 4 stone
 var pad_h := 0
 var anchors := {}                  # chimney, lamp, fire (Vector3i voxel coords)
+## The cottage is data: a BuildingPlan placed on a lot (north-west corner). The reference plan on the
+## reference lot is the original HOUSE box exactly (tools/golden.gd).
+var house_plan := BuildingPlan.from_reference_cottage()
+var house_lot := Vector2i(HOUSE.x0, HOUSE.z0)
+
+
+## The house box in volume coordinates (inclusive x1/z1, as HOUSE). A v2 plan's box also takes in its
+## outshot and cross wing (the yard, pad and props keep clear of them); the reference box is HOUSE exactly.
+func house_box() -> Dictionary:
+	var b := {x0 = house_lot.x, x1 = house_lot.x + house_plan.length_x(), z0 = house_lot.y, z1 = house_lot.y + house_plan.length_z()}
+	if house_plan.v2:
+		if not house_plan.lean_to.is_empty():
+			if house_plan.lean_to.side == &"east":
+				b.x1 += int(house_plan.lean_to.depth)
+			else:
+				b.x0 -= int(house_plan.lean_to.depth)
+		if not house_plan.wing.is_empty():
+			b.z1 += int(house_plan.wing.depth) * house_plan.bay
+	return b
+
+
+## The front door's centre column (x) and the street line in front of its steps (z); the village path
+## starts there. The reference: (181, 172).
+func door_front() -> Vector2i:
+	var db := maxi(0, house_plan.door_bay())
+	var a := house_lot.x + db * house_plan.bay + 2
+	var b := a + house_plan.bay - 3
+	var steps := 12 if house_plan.v2 else 4
+	return Vector2i((a + b + 1) / 2, house_lot.y + house_plan.length_z() + steps + 1)
 
 
 static func sstep(a: float, b: float, x: float) -> float:
@@ -43,6 +72,12 @@ static func vhash(x: int, y: int, z: int) -> float:
 
 
 func build() -> void:
+	if house_plan.v2:
+		# The path from the door to the camp starts at this house's door (the reference starts at (181, 172)).
+		paths = paths.duplicate()
+		var p0: Array = (paths[0] as Array).duplicate()
+		p0[0] = Vector2(door_front())
+		paths[0] = p0
 	volume.create(Vector3i(nx, ny, nz))
 	pal.apply_to(volume)
 	_terrain()
@@ -163,7 +198,8 @@ func _subsurface_voxel(m: int, x: int, y: int, z: int) -> int:
 func _terrain() -> void:
 	ground.resize(nx * nz)
 	mat.resize(nx * nz)
-	pad_h = roundi(raw_h(172, 142))
+	var hb := house_box()
+	pad_h = roundi(raw_h((hb.x0 + hb.x1) / 2, (hb.z0 + hb.z1) / 2))   # the house box's centre: (172, 142) for the reference
 	var camp_h := roundi(raw_h(CAMP.x, CAMP.y))
 	var dpath := PackedFloat32Array()
 	dpath.resize(nx * nz)
@@ -179,8 +215,8 @@ func _terrain() -> void:
 		dr.resize(nx)
 		for x in nx:
 			var h := height(x, z)
-			var dx := maxf(maxf(HOUSE.x0 - 12 - x, 0.0), x - HOUSE.x1 - 12)
-			var dz := maxf(maxf(HOUSE.z0 - 12 - z, 0.0), z - HOUSE.z1 - 12)
+			var dx := maxf(maxf(hb.x0 - 12 - x, 0.0), x - hb.x1 - 12)
+			var dz := maxf(maxf(hb.z0 - 12 - z, 0.0), z - hb.z1 - 12)
 			var pad := 1.0 - sstep(0.0, 22.0, Vector2(dx, dz).length())
 			h += (pad_h - h) * pad
 			h += (camp_h - h) * (1.0 - sstep(10.0, 26.0, Vector2(x, z).distance_to(CAMP)))  # level camp ground
@@ -246,9 +282,11 @@ func _terrain() -> void:
 # ---------- cottage ----------
 
 func _house() -> void:
-	var cottage := CottageBuilder.new(volume, pal, HOUSE, pad_h + 1)
+	var cottage := CottageBuilder.new(volume, pal, house_plan, Vector3i(house_lot.x, pad_h + 1, house_lot.y))
 	cottage.build()
 	anchors.merge(cottage.anchors, true)
+	if house_plan.v2:
+		anchors[&"house"] = cottage.anchors.duplicate()   # interior lights, doors, stairs (the region reuses some keys)
 
 
 # ---------- nature + props ----------
@@ -298,9 +336,10 @@ func _camp_props() -> void:
 	for t in range(-10, 11):  # log bench, west of the fire
 		for o in [Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 0), Vector2i(2, 1), Vector2i(3, 0)]:
 			_put(fire.x - 16 + o.y + roundi(t * 0.15), bench_y + o.x, fire.z + t, pal.pick(&"trunk", t, o.x, o.y))
-	# barrel
-	var bx := 212
-	var bz := 170
+	# barrel (by the house's east end: (212, 170) for the reference box)
+	var hb := house_box()
+	var bx: int = hb.x1 + 7
+	var bz: int = hb.z1 + 3
 	var by := gh(bx, bz)
 	for y in range(1, 14):
 		var r := 4.0 if (y == 1 or y == 13) else (5.0 if (y > 3 and y < 11) else 4.6)
@@ -308,13 +347,15 @@ func _camp_props() -> void:
 			for ox in range(-6, 7):
 				if ox * ox + oz * oz <= r * r:
 					_put(bx + ox, by + y, bz + oz, pal.pick(&"iron" if (y == 3 or y == 10) else &"plank", ox, y, oz))
-	# crates
+	# crates (against the east end: x 209..218, z 154..163 for the reference box)
 	var p := pad_h
-	_box(209, p + 1, 154, 218, p + 10, 163, func(x: int, y: int, z: int) -> int:
-		var edge := x == 209 or x == 218 or y == p + 1 or y == p + 10 or z == 154 or z == 163
+	var cx: int = hb.x1 + 4
+	var cz: int = hb.z1 - 13
+	_box(cx, p + 1, cz, cx + 9, p + 10, cz + 9, func(x: int, y: int, z: int) -> int:
+		var edge := x == cx or x == cx + 9 or y == p + 1 or y == p + 10 or z == cz or z == cz + 9
 		return pal.pick(&"wood" if edge else &"plank", x, y, z))
-	_box(211, p + 11, 155, 218, p + 17, 161, func(x: int, y: int, z: int) -> int:
-		var edge := x == 211 or x == 218 or y == p + 11 or y == p + 17
+	_box(cx + 2, p + 11, cz + 1, cx + 9, p + 17, cz + 7, func(x: int, y: int, z: int) -> int:
+		var edge := x == cx + 2 or x == cx + 9 or y == p + 11 or y == p + 17
 		return pal.pick(&"wood" if edge else &"plank", x, y, z))
 
 
@@ -354,6 +395,6 @@ func _dressing() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(row, nz))
 
 
-## The villager is built by VillagerBuilder (Barony-style sculpted parts).
-func build_villager() -> VoxelVolume:
-	return VillagerBuilder.new(pal).build()
+## The villager is built by VillagerBuilder (Barony-style sculpted parts) from an NpcLook.
+func build_villager(look: NpcLook = null) -> VoxelVolume:
+	return VillagerBuilder.new(pal, look).build()

@@ -39,6 +39,10 @@ const TRAILS := [
 ]
 const TRAIL_CLEAR := 16.0                          # trunk centres stay this far from a trail's centre line
 const TREE_GAP := 17.0                             # v2: least distance between two trunk centres off the trails
+## v2: each species' trunk radius at body height (with an oak's root flare, a pine's base); two trunks
+## stand at least r1 + r2 + PASS apart (PASS = the capsule's 9 and a voxel each side), never under TREE_GAP.
+const TRUNK_R := {oak = 7.0, birch = 3.0, pine = 3.5, dead = 4.0}
+const PASS := 11.0
 
 var water := PackedFloat32Array()                  # liquid surface height per column (voxels), -1 = none
 var farm_h := 0
@@ -276,6 +280,8 @@ func _forest() -> void:
 	var cell := 21
 	var count := 0
 	var trunks: Array[Vector2] = []
+	var trunk_r: Array[float] = []
+	flora.v2 = v2
 	for cz in range(0, nz, cell):
 		for cx in range(0, nx, cell):
 			var s := cx * 92821 + cz * 68917
@@ -289,12 +295,22 @@ func _forest() -> void:
 			var y := gh(x, z)
 			if mat[z * nx + x] == 4 or y <= WL:
 				continue
+			var plateau := cliff_h(x, z) > 20.0
+			var k := Flora.rnd(s, 4)
+			var lakeside := lake_d(x, z) < 1.55
+			var kind := &"dead"
+			if plateau:
+				kind = &"pine" if k < 0.72 else (&"birch" if k < 0.92 else &"dead")
+			else:
+				kind = &"oak" if k < (0.25 if lakeside else 0.4) else (&"birch" if k < (0.7 if lakeside else 0.66) else (&"pine" if k < 0.95 else &"dead"))
 			if v2:
-				if _trail_d(x, z) < TRAIL_CLEAR:
+				if _trail_d(x, z) < TRAIL_CLEAR + TRUNK_R[kind] - 3.0:
 					continue
 				var crowded := false
-				for t: Vector2 in trunks:
-					if t.distance_squared_to(Vector2(x, z)) < TREE_GAP * TREE_GAP:
+				var rk: float = TRUNK_R[kind]
+				for ti in trunks.size():
+					var need := maxf(TREE_GAP, rk + trunk_r[ti] + PASS)
+					if trunks[ti].distance_squared_to(Vector2(x, z)) < need * need:
 						crowded = true
 						break
 				if crowded:
@@ -303,20 +319,15 @@ func _forest() -> void:
 					flora.bush(x, y, z, s, 1.0 + Flora.rnd(s, 5) * 0.5)
 					continue
 				trunks.append(Vector2(x, z))
-			var plateau := cliff_h(x, z) > 20.0
-			var k := Flora.rnd(s, 4)
-			if plateau:
-				if k < 0.72: flora.pine(x, y, z, s)
-				elif k < 0.92: flora.birch(x, y, z, s)
-				else: flora.dead(x, y, z, s)
-			else:
-				var lakeside := lake_d(x, z) < 1.55
-				if k < (0.25 if lakeside else 0.4): flora.oak(x, y, z, s)
-				elif k < (0.7 if lakeside else 0.66): flora.birch(x, y, z, s)
-				elif k < 0.95: flora.pine(x, y, z, s)
-				else: flora.dead(x, y, z, s)
+				trunk_r.append(rk)
+			match kind:
+				&"oak": flora.oak(x, y, z, s)
+				&"birch": flora.birch(x, y, z, s)
+				&"pine": flora.pine(x, y, z, s)
+				_: flora.dead(x, y, z, s)
 			count += 1
 	# Undergrowth and deadfall between the trunks.
+	var solids: Array = []                               # v2: [p0, p1, radius] of the logs, boulders, stumps placed
 	for cz in range(0, nz, 13):
 		for cx in range(0, nx, 13):
 			var s := cx * 7919 + cz * 104729 + 5
@@ -328,6 +339,11 @@ func _forest() -> void:
 			var k := Flora.rnd(s, 3)
 			if v2 and k < 0.31 and _trail_d(x, z) < (12.0 if k < 0.22 else 30.0):
 				continue                                 # no bush on a trail, no log, boulder or stump across one
+			if v2 and k >= 0.22 and k < 0.31:
+				var fp := _footprint(k, x, z, s)
+				if _steep(x, z) or not _clear_of(fp, trunks, trunk_r, solids):
+					continue                             # a log or boulder hard by a trunk closes the gap between
+				solids.append(fp)
 			if k < 0.22:
 				flora.bush(x, y, z, s, 0.7 + Flora.rnd(s, 4) * 0.6)
 			elif k < 0.255:
@@ -405,3 +421,48 @@ func _water_levels(dry: Dictionary) -> void:
 				water[i] = slevel[i] + 0.85
 			elif g <= WL - 1:
 				water[i] = WL + 0.85
+
+
+## v2: the ground footprint of a fallen log, boulder or stump (the same draws Flora makes): [p0, p1, r].
+static func _footprint(k: float, x: int, z: int, s: int) -> Array:
+	if k < 0.255:
+		var a := Flora.rnd(s, 1) * TAU
+		var l := 34.0 + Flora.rnd(s, 2) * 22.0
+		var r := 3.5 + Flora.rnd(s, 3) * 1.5
+		var d := Vector2(cos(a), sin(a)) * l * 0.5
+		return [Vector2(x, z) - d, Vector2(x, z) + d, r]
+	if k < 0.285:
+		return [Vector2(x, z), Vector2(x, z), (5.0 + Flora.rnd(s, 1) * 6.0) * 0.7 * 1.2]
+	return [Vector2(x, z), Vector2(x, z), 5.0 + Flora.rnd(s, 1) * 2.0 + 1.0]
+
+
+## v2: true when the footprint leaves PASS (a capsule and a voxel each side) to every trunk and every
+## other log, boulder or stump, so the walker can always go round it.
+static func _clear_of(fp: Array, trunks: Array[Vector2], trunk_r: Array[float], solids: Array) -> bool:
+	var a: Vector2 = fp[0]
+	var b: Vector2 = fp[1]
+	var r: float = fp[2]
+	for i in trunks.size():
+		var q := Geometry2D.get_closest_point_to_segment(trunks[i], a, b)
+		if q.distance_to(trunks[i]) < r + trunk_r[i] + PASS:
+			return false
+	for o: Array in solids:
+		var n := maxi(1, ceili(a.distance_to(b) / 4.0))
+		for j in n + 1:
+			var p := a.lerp(b, float(j) / n)
+			var q := Geometry2D.get_closest_point_to_segment(p, o[0], o[1])
+			if q.distance_to(p) < r + float(o[2]) + PASS:
+				return false
+	return true
+
+
+## v2: ground that rises more than a step over 8 voxels somewhere round the point: a hillside or the
+## plateau's ramp, where the walkable line is narrow and deadfall would close it.
+func _steep(x: int, z: int) -> bool:
+	var y := gh(x, z)
+	for o: Vector2i in [Vector2i(8, 0), Vector2i(-8, 0), Vector2i(0, 8), Vector2i(0, -8)]:
+		var xx := clampi(x + o.x, 0, nx - 1)
+		var zz := clampi(z + o.y, 0, nz - 1)
+		if absi(gh(xx, zz) - y) > 6:
+			return true
+	return false

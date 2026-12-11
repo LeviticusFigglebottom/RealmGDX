@@ -37,6 +37,11 @@ func _run() -> void:
 		f += 1
 	Input.action_release(&"move_forward")
 	check(f < 400, "player walks 5 m across the village in %.2f s (y %.2f -> %.2f)" % [f / 60.0, a.y, p.global_position.y])
+	# The release spawn now faces the v2 house's door, so 5 m puts the player on dummy 0's patrol line, where
+	# it stands still and blocks a waypoint (NPCs only make way for a player walking at them). The patrol
+	# checks below are about the NPCs' own navigation, so the player goes back to where it started.
+	p.global_position = a
+	p.velocity = Vector3.ZERO
 	var travelled := []
 	var wps := []                 # per dummy: closest on-floor distance to each waypoint
 	for d: NpcDummy in scene.dummies:

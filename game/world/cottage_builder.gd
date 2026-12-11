@@ -159,6 +159,8 @@ func build() -> void:
 	_door_dressing()
 	if _v2:
 		_v2_openings()
+		if _up_h > 0:
+			_seal_eaves()
 		CottageInterior.new(self).build()
 
 
@@ -459,6 +461,14 @@ func _chimney() -> void:
 		_pots(x1 + 3 if east else x0 - 4, zc, top, c.pots)
 
 
+const V2_STEP_GOING := 6     # v2 front steps: each tread this deep (SCALE.md D3)
+
+
+## How far the front steps run out from the wall (the reference plan's own depth; v2: two deep treads).
+func _steps_depth() -> int:
+	return 2 * V2_STEP_GOING if _v2 else int(plan.entrance.get("steps_depth", 4))
+
+
 func _door_dressing() -> void:
 	# The front door's bay (from the facade tokens): stone steps, and a lantern on a door post.
 	var bay := plan.door_bay()
@@ -468,11 +478,15 @@ func _door_dressing() -> void:
 	var b := a + _bay - 3
 	var e: Dictionary = plan.entrance
 	if e.steps:
-		var depth: int = e.steps_depth
+		var depth := _steps_depth()
+		# Reference: a 2-deep lower step (rise 4 from the ground line) under the threshold slab (rise 3).
+		# v2 (SCALE.md D3): the same rises on treads the capsule can stand on (going >= 5, radius 4.5):
+		# a 6-deep top step at the threshold and a 6-deep bottom step, 12 in all (0.75 m).
+		var lower := V2_STEP_GOING if _v2 else 2
 		for x in range(a - 1, b + 2):
 			for z in range(z1 + 1, z1 + depth + 1):
 				for y in range(y0 - 6, y0 + 7):
-					var step := y <= y0 + 6 - (3 if z >= z1 + depth - 1 else 0)
+					var step := y <= y0 + 6 - (3 if z >= z1 + depth - lower + 1 else 0)
 					if step:
 						vol.set_voxel(x, y, z, _ashlar(x, y, z))
 	if not e.lamp or not plan.porch.is_empty():         # a porch hangs its own lantern
@@ -949,7 +963,7 @@ func _porch() -> void:
 	# with rafters and a king post, the main covering, a lantern hung from the tie beam.
 	var px0 := a - 3
 	var px1 := b + 3
-	var pd: int = int(plan.entrance.get("steps_depth", 4)) + 5
+	var pd: int = _steps_depth() + (2 if _v2 else 5)      # v2: the posts stand beside the deeper steps' foot
 	var zf := z1 + pd
 	var ytb := y0 + 36 + _dy
 	var ov := 2
@@ -1093,3 +1107,22 @@ func _doorway(o: Vector3i, along: Vector3i, n: Vector3i, span: int) -> void:
 					vol.set_voxel(p.x, y, p.z, pal.pick(floor_g, p.x, 0, p.z / 3))
 				else:
 					vol.set_voxel(p.x, y, p.z, pal.groups[_m.found][1])
+
+
+## v2: close the gap between the upper storey's wall plate and the thatch on the eaves sides. Where the
+## pitch puts the roof's underside above the plate (2001: 4 voxels), daylight showed through a slot
+## along the top of the chamber wall. The slot is boarded with a timber eaves plate, column by column,
+## only where the run of air from the wall top is short and closed by the roof above it.
+func _seal_eaves() -> void:
+	for z: int in [rz0, rz1]:
+		for x in range(x0, x1 + 1):
+			var y := _y_up + 1
+			while y < _y_up + 80 and vol.get_voxel(x, y, z) != 0:
+				y += 1
+			var top := y
+			while top < y + 9 and vol.get_voxel(x, top, z) == 0:
+				top += 1
+			if top == y or top >= y + 9:
+				continue
+			for k in range(y, top):
+				vol.set_voxel(x, k, z, _timber(x, k, z, false))

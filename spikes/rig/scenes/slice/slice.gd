@@ -319,8 +319,17 @@ func _build_fire() -> void:
 
 	add_child(lights)
 	lights.add(LightPool.Kind.FIRE, _flame_root.position + Vector3(0, 0.35, 0))
-	var lamp: Vector3i = builder.anchors[&"lamp"]
-	lights.add(LightPool.Kind.LAMP, vpos(Vector3(lamp.x + 0.5, lamp.y, lamp.z + 1.5)))
+	if builder.anchors.has(&"lamp"):
+		var lamp: Vector3i = builder.anchors[&"lamp"]
+		lights.add(LightPool.Kind.LAMP, vpos(Vector3(lamp.x + 0.5, lamp.y, lamp.z + 1.5)))
+	# A v2 house (SliceBuilder.house_plan): its hearth, hung lamps and candles light the rooms inside.
+	var house: Dictionary = builder.anchors.get(&"house", {})
+	for p: Variant in house.get(&"hearth", []):
+		lights.add(LightPool.Kind.FIRE, vpos(Vector3(p)), 0.7)
+	for p: Variant in house.get(&"lamps", []):
+		lights.add(LightPool.Kind.LAMP, vpos(Vector3(p)))
+	for p: Variant in house.get(&"candles", []):
+		lights.add(LightPool.Kind.LAMP, vpos(Vector3(p)), 0.35)
 	for l: Vector3i in builder.anchors[&"lamps"]:
 		lights.add(LightPool.Kind.LAMP, vpos(Vector3(l.x + 0.5, l.y, l.z + 0.5)))
 	for w: Array in builder.anchors.get(&"windows", []):

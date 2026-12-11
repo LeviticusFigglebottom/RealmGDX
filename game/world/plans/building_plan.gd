@@ -269,6 +269,9 @@ static func generate(rng_seed: int, culture_params := {}, palette: VoxelPalette 
 	p.storeys = minf(p.storeys, float(culture_params.get("storeys_max", 2.0)))
 	if v2 and p.storeys > 1.0:
 		p.bays_x = maxi(p.bays_x, 5)    # room for a staircase beside the hearth and the hall (SCALE.md S1)
+		# Uniform risers (SCALE.md S1): the stair climbs plate - 4 (ground floor line + 7 to the upper deck
+		# + 1), so a plate on a multiple of 4 gives every riser exactly 4.
+		p.plate = mini(52, ceili(p.plate / 4.0) * 4)
 	p.facade = _facade(rng, p.bays_x, p.bays_z)
 	# Upper storey: a full storey (often jettied) or a knee wall under the roof.
 	if p.storeys > 1.0:
@@ -403,6 +406,8 @@ static func _household(rng_seed: int, p: BuildingPlan, culture_params: Dictionar
 	var wealth: StringName = &"poor" if w < 0.25 - bias else (&"wealthy" if w > 0.85 - bias else &"common")
 	var role: StringName = ROLES[r.randi() % ROLES.size()]
 	var n := r.randi_range(1, 2) + (r.randi_range(0, 3) if p.storeys > 1.0 else r.randi_range(0, 1))
+	if p.storeys > 1.0 and p.bays_z <= 3 and p.bays_x <= 5:
+		n = mini(n, 3)        # a 5 x 3 bay house with a loft sleeps three (its stair takes a third of the loft)
 	return {wealth = culture_params.get("wealth", wealth), role = culture_params.get("role", role),
 			household = int(culture_params.get("household", n)), seed = r.randi()}
 

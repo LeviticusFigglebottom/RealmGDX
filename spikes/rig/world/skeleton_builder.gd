@@ -16,9 +16,11 @@ var head: VoxelVolume
 var _neck := Vector3(12, 16, 8)
 
 
-func _init(p: StringName) -> void:
-	super(VoxelPalette.new(&"people"))
-	pose = p
+## `pose_or_look`: &"slumped" / &"hung" (as the chapel places them) or an NpcLook.
+func _init(pose_or_look: Variant) -> void:
+	var l: NpcLook = pose_or_look if pose_or_look is NpcLook else NpcLook.from_reference_skeleton(pose_or_look)
+	super(VoxelPalette.new(l.kit if l.kit != &"" else &"people"), l)
+	pose = look.recipe.get("pose", &"slumped")
 
 
 func build() -> void:

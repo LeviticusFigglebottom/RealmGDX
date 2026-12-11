@@ -3,14 +3,31 @@ extends RefCounted
 ## Shared tools for building voxel characters in parts (body, head, hands): shaded ellipsoids and
 ## capsules with Barony-style form shading (lit from above, front and left; shades light -> dark).
 ## A builder fills `body`, `head` and optionally `hands`, then hands its parts() to a VoxelNpc.
+##
+## Every builder draws from an NpcLook. Group arguments below are *roles*: the look's `slots` map a
+## role to a palette group (a missing role is the group of that name), so a look can recolour a figure
+## along curated ramps without touching the sculpting code. Each builder's reference look
+## (`_reference_look()`) is the identity on the original groups, so the reference figures are unchanged.
 
 const LIGHT := Vector3(-0.35, 0.75, 0.55)
 
 var pal: VoxelPalette
+var look: NpcLook
 
 
-func _init(palette: VoxelPalette) -> void:
+func _init(palette: VoxelPalette, npc_look: NpcLook = null) -> void:
 	pal = palette
+	look = npc_look if npc_look != null else _reference_look()
+
+
+## The look this builder reproduces when none is given. Override in each character.
+func _reference_look() -> NpcLook:
+	return NpcLook.new()
+
+
+## The palette group a role resolves to.
+func _r(role: StringName) -> StringName:
+	return look.slots.get(role, role)
 
 
 ## Everything a VoxelNpc needs. Override in each character.
@@ -28,16 +45,16 @@ func new_volume(size: Vector3i) -> VoxelVolume:
 func _shade(n: Vector3, group: StringName) -> int:
 	var d := n.normalized().dot(LIGHT.normalized())
 	var s := 0 if d > 0.5 else (1 if d > 0.1 else (2 if d > -0.3 else 3))
-	return mini(s, (pal.groups[group] as Array).size() - 1)
+	return mini(s, (pal.groups[_r(group)] as Array).size() - 1)
 
 
 func _px(v: VoxelVolume, x: int, y: int, z: int, group: StringName, shade: int) -> void:
-	var g: Array = pal.groups[group]
+	var g: Array = pal.groups[_r(group)]
 	v.set_voxel(x, y, z, g[clampi(shade, 0, g.size() - 1)])
 
 
 func _is(v: VoxelVolume, x: int, y: int, z: int, group: StringName) -> bool:
-	return (pal.groups[group] as Array).has(v.get_voxel(x, y, z))
+	return (pal.groups[_r(group)] as Array).has(v.get_voxel(x, y, z))
 
 
 ## Shaded ellipsoid; `keep` (optional) decides per voxel: keep.call(x, y, z, n) -> bool.

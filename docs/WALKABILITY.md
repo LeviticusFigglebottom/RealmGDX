@@ -29,6 +29,7 @@ With no arguments it runs everything. `out=` writes `walkability.json` with per-
 | id | check |
 |---|---|
 | V1 / V2 | door clear height ≥ 32 / width ≥ 12 |
+| D3 | front steps street → threshold on the door's centre column: every rise ≤ 4, every tread ≥ 4 deep |
 | V3 | every room (hall, wing, outshot) is reached through the door |
 | V4 | the upper storey is reached by its stairs |
 | V6 | standing area per room ≥ max(0.75 m², 15 % of its floor); an outshot store ≥ 0.5 m² |
@@ -40,41 +41,47 @@ With no arguments it runs everything. `out=` writes `walkability.json` with per-
 
 **Region checks:**
 - trunk components at 0.6 m and the clear gaps between them (pairs under the capsule's 9);
-- 60 random open-forest pairs 60–160 apart, passable inside the forest within 1.6× the straight distance;
+- 60 random open-forest pairs 60–160 apart, passable within 1.6× the straight distance (A* over capsule centres, 8-connected without corner cutting; it was 4-connected, which charged a diagonal route up to 1.41× its length). Each failed route is re-run with every tree voxel removed, to tell trees from terrain;
 - every point of every v2 trail is a feasible capsule centre;
 - the share of open forest columns with leaves below head height.
 
 **Dungeon:** door anchors against D1. The reference stairs' risers are recorded.
 
-## Results (2026-12-10, 24 generated cottages, seeds 2000–2023)
+**Physics walk-through (the release controller, not the flood):** `spikes/rig/tests/test_houses.gd` builds each v2 house into a RigWorld with the release PlayerController (capsule, step-up and mantle code) and drives it with input:
+- street → door → 10 inside, walking only (no mantles);
+- the stair up and down at lateral offsets 0, ±2, ±3 from the centre line (a quarter-turn's landing takes half the offset). A walker blocked on an off-centre line for 20 frames steers back to the centre line and on, as a player would at a boxed flight (counted as `steered_in`);
+- a villager standing in the doorway makes way for a player walking in.
+
+```
+godot --headless --fixed-fps 60 --path spikes/rig --script res://tests/test_houses.gd -- [n=24] [seed=2000] [only=a,b] [kit=town|overworld]
+```
+
+## Results (2026-12-10, re-run after the verifier's findings; 24 generated cottages, seeds 2000–2023)
 
 | | before (v1 / reference) | after (v2) |
 |---|---|---|
-| Reference cottage | V1 door 12×26, V3 door closed, V10 window head 17 < 22, V11 hollow | unchanged (golden-exact) |
-| Cottages with violations | **24 / 24** | **6 / 24** |
-| V1 door height | 24 | 0 (all 32) |
-| V2 door width | 9 | 0 (12–14) |
-| V3 room unreachable | 24 hall, 11 outshot, 3 wing | 1 outshot |
-| V4 upper storey unreachable | 18 (no stairs) | 0 (18 houses: straight or quarter-turn, 10–12 risers of 3.75–4.0, going 4–5, width 10–12) |
-| V7 stair headroom | n/a | 1 (29 < 32) |
-| V8 use point unreachable | n/a | 3 (one bed, one washstand, one hearth) |
+| Reference cottage | V1 door 12×26, D3 steps 2 deep, V3 door closed, V10 window head 17 < 22, V11 hollow | unchanged (golden-exact) |
+| Cottages with violations | **24 / 24** | **3 / 24** |
+| V1 / V2 door | 24 / 9 | 0 / 0 (32 × 12–14) |
+| D3 front steps (going ≥ 4) | 24 (2-deep treads) | 0 (2 treads of 6) |
+| V3 room unreachable | 24 hall, 11 outshot, 3 wing | 0 |
+| V4 upper storey unreachable | 18 (no stairs) | 0 (18 stairs: straight or quarter-turn, 10–12 risers of exactly 4.00, going 4–5, width 12, boxed) |
+| V7 stair headroom | n/a | 0 |
+| V8 use point unreachable | n/a | 0 (all use points reached) |
 | V10 window head below eye | 22 | 0 |
-| V11 unfurnished | 24 | 0 (6–19 pieces, typically 11–13) |
-| V12 beds / table short | n/a | 2 / 2 (small one-room houses) |
-| Region trunks / pairs under 9 | 480 / 184 | 306 trees plus thickets / 18 |
-| Region gap p5 | 9.5 | 12.6 |
-| Sampled forest routes passable | 24 / 60 | 40 / 60 |
+| V11 unfurnished | 24 | 0 |
+| V12 beds / table short | n/a | 2 / 2 (2014 beds 2 of 3; 2016 beds 1 of 2 and no table; 2018 no table — the smallest plans) |
+| Region trunks / pairs under 9 | 480 / 184 | 250 / 2 |
+| Region gap p5 | 9.5 | 15.2 |
+| Sampled forest routes passable | 31 / 60 | 58 / 60 (the 2 left cross the plateau scarp, where the only way up is a narrow ramp) |
 | Trail points walkable | (no trails) | 479 / 479 |
-| Leaves below head height | 58 % of open forest | 40 % (walk-through) |
+| Leaves below head height | 58 % of open forest | 2 % |
 | Dungeon doors | 17 / 18 meet D1; cellar 14×30 under | reference |
 | Dungeon stairs | inn and gallery risers 6 (> 4) | reference |
 
-The v2 violations left are all in the smallest houses or are near misses:
-- 4×3 one-room houses and 5×3 lofts can't fit the whole household's beds and a table without breaking R1. The planner drops the piece and logs it rather than block the room.
-- 2017's double bed and 2019's washstand have a use point within 9–10 of the flood rather than 8.
-- 2023's lean-to doorway is blocked by the hearth stack, and its quarter-turn stair has 29 headroom at one tread.
+Physics walk-through with the release controller (`test_houses.gd`, town kit, seeds 2000–2023): doors 24/24 walked in without jumping; stairs 90/90 up and 90/90 down at offsets 0, ±2, ±3 (17 runs steered in from ±3 at the boxed entry); a villager in the doorway made way 24/24. The village's own house (seed 70, overworld kit) and candidates 49, 53: 3/3 doors, 15/15 stairs each way, 3/3 villagers.
 
-`out=` lists them per house.
+Release fall sweep (`test_fall.gd minutes=3`, and the exported build `--test-sweep minutes=3 seed=777`): new phase 0 sprints and jumps from the spawn in 8 directions before the background collision is done: 0 frames held, 0 off the floor, 0 falls; coverage 0 of 33,792 columns missing, 0 falls in every phase. With `slowbuild` (400 ms per chunk) the fence turned the player back on 61 frames, 0 held, 0 falls. `legacy` still FAILs as intended.
 
 ## Fixes that made the difference (for whoever touches the generators next)
 
@@ -87,10 +94,17 @@ The v2 violations left are all in the smallest houses or are near misses:
 
 ## Captures
 
-`game/tools/scale_capture.gd` needs a window. Run it with `godot --path game --fixed-fps 30 --script res://tools/scale_capture.gd -- out=<dir>`. It writes to `captures/scale/`:
-- `house_<seed>_ground.png` and `house_<seed>_upper.png` for 6 v2 houses (first person, eye 21.5, FOV 68);
-- `stair_look_up.png` and `stair_look_down.png`;
-- `door_first_person.png`;
-- `door_villager_player.png` (a villager in the doorway, the player's capsule beside it);
-- `forest_trail.png`, `forest_off_trail.png` and `forest_v1_same_spot.png`;
-- `cutaway_ground.png` and `cutaway_upper.png` (top sheets of the furnished floors).
+All in `captures/scale/`; every image was viewed before it was described.
+
+`game/tools/scale_capture.gd` (needs a window: `godot --path game --fixed-fps 30 --script res://tools/scale_capture.gd -- out=<dir>`):
+- `house_<seed>_ground.png` / `house_<seed>_upper.png` for 6 v2 houses (first person, eye 21.5, FOV 68). The eye is the free standing spot nearest a step inside the door (a capsule-sized column of air), aimed at the farthest open floor in sight; proto2 used a fixed 9 voxels in, which jammed it against the stair in 2012 and 2005;
+- `stair_look_up.png`, and `stair_look_down.png` from the stair head down the last flight (proto2 aimed at the foot, round the corner of a quarter-turn);
+- `door_first_person.png`, `door_villager_player.png`, `forest_trail.png`, `forest_off_trail.png`, `forest_v1_same_spot.png`, `cutaway_ground.png`, `cutaway_upper.png`.
+
+`spikes/rig/tools/scale_shots.gd` (the release scene itself: `godot --path spikes/rig --fixed-fps 60 --script res://tools/scale_shots.gd -- [out=<dir>] [legacy]`):
+- `village_house_player.png` (the v2 house in the village, the player and villagers by the door), `village_door_first_person.png`, `village_interior.png`, `village_stair_foot.png` (the boxed flight), `village_forest_player.png`, `village_forest_first_person.png`;
+- raw collision coverage maps (`legacy` = proto-0.1).
+
+`game/tools/scale_legend.py <raw dir> <out dir>` adds titles and colour keys:
+- `collision_coverage.png`: before (proto-0.1, 84.8 % of columns without collision) | after (release, 0 %);
+- `walk_map.png`: v1 | v2 region, capsule reachability from the spawn (raw maps from `scale_audit.gd -- region [v2]` with `SCALE_OUT`).

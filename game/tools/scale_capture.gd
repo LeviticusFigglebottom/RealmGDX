@@ -199,22 +199,72 @@ func _house_shots(seed: int) -> void:
 	var d: Dictionary = c.anchors.doors[0]
 	var at := Vector3(d.at)
 	var n := Vector3(d.n)
-	var mid := Vector3((c.x0 + c.x1) / 2.0, G, (c.z0 + c.z1) / 2.0)
-	# Ground floor: a step inside the front door, looking across the hall.
-	var eye := at - n * 9.0
-	eye.y = G + EYE
-	var far := Vector3(c.x0 + (c.x1 - c.x0) * 0.25 if at.x > mid.x else c.x0 + (c.x1 - c.x0) * 0.75, G + 16, c.z0 + 6)
-	_look(eye, far)
+	# Ground floor: where a player stands just inside the front door (the free standing spot nearest a
+	# step in; proto2 put the eye a fixed 9 voxels in, which jammed it against a stair in 2012 and 2005),
+	# looking at the farthest open floor of the hall.
+	var room := Rect2i(c.x0 + 1, c.z0 + 1, c.x1 - c.x0 - 1, c.z1 - c.z0 - 1)
+	var eye := _free_eye(b.vol, room, G, at - n * 14.0)
+	_look(eye, _far_floor(b.vol, room, G, eye))
 	await _shot("house_%d_ground.png" % seed)
 	# Upper floor: from the stair head, looking down the length of the chamber.
 	var st: Array = c.anchors.get(&"stairs", [])
 	if c._up_h > 0 and not st.is_empty():
 		var top: Vector2i = st[0].top
 		var U: int = c._y_up
-		var e2 := Vector3(top.x, U + EYE, top.y)
-		var tgt := Vector3(c.x0 + 8 if top.x > mid.x else c.x1 - 8, U + 12, (c.rz0 + c.rz1) / 2.0)
-		_look(e2, tgt)
+		var up := Rect2i(c.x0 + 1, c.rz0 + 1, c.x1 - c.x0 - 1, c.rz1 - c.rz0 - 1)
+		var e2 := _free_eye(b.vol, up, U, Vector3(top.x, U, top.y))
+		_look(e2, _far_floor(b.vol, up, U, e2))
 		await _shot("house_%d_upper.png" % seed)
+
+
+## The eye of a player standing on floor y nearest `near`: a capsule-sized column (radius 5, 30 high)
+## of air over solid floor.
+func _free_eye(vol: VoxelVolume, room: Rect2i, y: int, near: Vector3) -> Vector3:
+	var best := Vector3(near.x, y + EYE, near.z)
+	var bd := INF
+	for z in range(room.position.y + 5, room.end.y - 5):
+		for x in range(room.position.x + 5, room.end.x - 5):
+			var d := Vector2(x - near.x, z - near.z).length_squared()
+			if d >= bd or not _clear(vol, x, y, z, 5, 30):
+				continue
+			bd = d
+			best = Vector3(x + 0.5, y + EYE, z + 0.5)
+	return best
+
+
+## The farthest standable floor point of the room from the eye, aimed at chest height.
+func _far_floor(vol: VoxelVolume, room: Rect2i, y: int, eye: Vector3) -> Vector3:
+	var best := Vector3(room.get_center().x, y + 14, room.get_center().y)
+	var bd := -1.0
+	for z in range(room.position.y + 3, room.end.y - 3, 2):
+		for x in range(room.position.x + 3, room.end.x - 3, 2):
+			var d := Vector2(x - eye.x, z - eye.z).length_squared()
+			if d > bd and _clear(vol, x, y, z, 2, 24) and _sight(vol, eye, Vector3(x, y + 14, z)):
+				bd = d
+				best = Vector3(x, y + 14, z)
+	return best
+
+
+func _clear(vol: VoxelVolume, x: int, y: int, z: int, r: int, h: int) -> bool:
+	if vol.get_voxel(x, y - 1, z) == 0:
+		return false
+	for dz in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			if dx * dx + dz * dz > r * r:
+				continue
+			for k in range(0, h, 3):
+				if vol.get_voxel(x + dx, y + k, z + dz) != 0:
+					return false
+	return true
+
+
+func _sight(vol: VoxelVolume, a: Vector3, b: Vector3) -> bool:
+	var n := int(a.distance_to(b))
+	for i in range(2, n):
+		var p := a.lerp(b, float(i) / n)
+		if vol.get_voxel(int(p.x), int(p.y), int(p.z)) != 0:
+			return false
+	return true
 
 
 func _stair_shot(seed: int) -> void:
@@ -232,8 +282,16 @@ func _stair_shot(seed: int) -> void:
 	var eye := Vector3(foot.x, G + EYE, foot.y) - dir * 4.0
 	_look(eye, Vector3(top.x, G + (c._y_up - G) * 0.8, top.y))
 	await _shot("stair_look_up.png")
-	# And from the landing, looking down it.
-	_look(Vector3(top.x, c._y_up + EYE, top.y) + dir * 2.0, Vector3(foot.x, G + 4, foot.y))
+	# And from the stair head, looking down the last flight (proto2 aimed at the foot, which on a
+	# quarter-turn stair is round the corner: the shot showed the balustrade and the floor).
+	var path: Array = st.path
+	var last: Vector3i = path[-1]
+	var prev: Vector3i = path[maxi(0, path.size() - 4)]
+	var down := Vector3(prev.x - last.x, 0, prev.z - last.z).normalized()
+	var up := Rect2i(c.x0 + 1, c.rz0 + 1, c.x1 - c.x0 - 1, c.rz1 - c.rz0 - 1)
+	var head := Vector3(last.x, c._y_up + EYE, last.z) - down * 5.0
+	var low: Vector3i = path[maxi(0, path.size() - 6)]
+	_look(head, Vector3(low.x, low.y, low.z))
 	await _shot("stair_look_down.png")
 
 
