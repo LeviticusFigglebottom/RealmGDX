@@ -308,13 +308,16 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     return true;
 }
 
-// ---- Delta encoders (MULTIPLAYER_READY §4, SIM_CONTRACT §19.1 item 16) ----
+// ---- Delta encoders (MULTIPLAYER_READY §4, SIM_CONTRACT §20.5 and §19.1 item 17) ----
 // A delta turns a base world into a newer one. Every contract chunk is a table of rows keyed by
 // EntityId (person, household, ...; INFO/RELN rows are a person's facts/relations; PSLT by slot;
 // KNOB, SCHD and JRNL are one row, key 0). A changed row is sent either as a field patch (bit mask over
 // the row's scalars + the changed scalars) or, when its shape changed (a list grew) or it is new, whole.
 // Tables are append-only (no row is ever deleted), so there is no removal record. Rows are written
 // with the same row I/O as the save, so delta(base -> cur) applied to base is byte-identical to cur.
+// Versioned per chunk (§15.3, §20.5): each table in a delta carries its chunk's version from kChunks, so
+// bumping a chunk version bumps its encoder, and apply_delta refuses a table written by another version
+// (format DLT2; DLT1 had no versions).
 namespace {
 struct RowTable {
     const char* tag;
@@ -381,7 +384,11 @@ const RowTable kRowTables[] = {
 };
 #undef CHR_DENSE
 enum : u8 { DM_PATCH = 0, DM_FULL = 1 };
-constexpr u32 kDeltaMagic = 0x31544C44;   // "DLT1"
+constexpr u32 kDeltaMagic = 0x32544C44;   // "DLT2": per-table chunk versions
+u16 chunk_version(const char* tag) {
+    for (auto& d : kChunks) if (std::memcmp(d.tag, tag, 4) == 0) return d.version;
+    return 0;
+}
 void put_bytes(Out& o, const u8* p, size_t n) { o.v((u32)n); o.b.insert(o.b.end(), p, p + n); }
 bool get_bytes(In& in, std::vector<u8>& out) {
     u32 n = 0; in.count(n); if (!in.ok) return false;
@@ -427,7 +434,7 @@ std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st)
             body.v(key); body.v(DM_FULL); put_bytes(body, nr.b.data(), nr.b.size());
             ++nrows; ++(had ? s.reshaped : s.added);
         }
-        o.v(fourcc(t.tag)); o.v(nrows); put_bytes(o, body.b.data(), body.b.size());
+        o.v(fourcc(t.tag)); o.v(chunk_version(t.tag)); o.v(nrows); put_bytes(o, body.b.data(), body.b.size());
     }
     s.bytes = o.b.size();
     if (st) *st = s;
@@ -442,9 +449,13 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
     if (!in.ok || magic != kDeltaMagic) { err = "not a delta"; return false; }
     if (bt != w.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
     for (auto& t : kRowTables) {
-        u32 cc = 0, nrows = 0; in.v(cc); in.v(nrows);
+        u32 cc = 0, nrows = 0; u16 ver = 0; in.v(cc); in.v(ver); in.v(nrows);
         std::vector<u8> body;
         if (!in.ok || cc != fourcc(t.tag) || !get_bytes(in, body)) { err = std::string("delta: bad table ") + t.tag; return false; }
+        if (ver != chunk_version(t.tag)) {
+            err = std::string("delta: table ") + t.tag + " is chunk version " + std::to_string(ver) + ", this build reads " + std::to_string(chunk_version(t.tag));
+            return false;
+        }
         In bi; bi.p = body.data(); bi.n = body.size();
         for (u32 r = 0; r < nrows; ++r) {
             u64 key = 0; u8 mode = 0; bi.v(key); bi.v(mode);

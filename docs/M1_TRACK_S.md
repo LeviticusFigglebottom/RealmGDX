@@ -243,3 +243,42 @@ hashed field, so every hash moved, including year 0. Saves written before this c
 | F2 | this doc stale (§2 perf, §6 PractRand blocked, 0.95) | §2 has before/after perf, §6 the PractRand result with 0.94. |
 | F3 | perf guard 60 s too loose | `perf_m1.sh` guard 30 s (6 threads, 400 world). |
 | F4 | divergence baselines reused across preset/years/data changes | `divergence.sh` keys the cache on preset + years (`tests/out/div/base.key`) and drops it when anything under `data/` is newer. |
+
+## 9. SIM_CONTRACT v0.3 conformance (§19.1 audit, 2026-12-11)
+
+Every item of §19.1 was checked against `chronicle/` at main `e114c69`. The list has 23 items (the job brief said
+22). The full table, with file and line evidence, is in the pull request for offload job 13
+(`offload/chronicle-conformance`).
+
+- **Done before this pass (19):** items 1-16 and 21-23. Items 11 and 12 needed no code (Settlement unchanged; no
+  `standing_with_player`). Item 21's two-player gate already runs in `run_m1.sh` step 4b, ahead of M4.
+- **Fixed in this pass (2):**
+  - item 17: the delta encoders and the round-trip gate existed, but a delta did not say which chunk versions it
+    was written with. Each table in a delta now carries its chunk version (delta format `DLT2`), a delta with a
+    version this build does not read is refused, and `--delta-check` checks that refusal;
+  - item 20: the P5 lair pass ran every lair on day 0 of the month, and the P6 stir picked an hour out of 168,
+    though the week has 144 hours (6 days), so a lair with a slot of 144 or more would never stir. The monthly pass
+    now runs a lair on day `mix64(id) % 30` and the stir uses the 144-hour week. There are no lair rows yet, so no
+    hash moved.
+- **Deferred (2, plus parts):** item 18 (ANML at M4; the M3 Building/Site rows wait for the M3 hamlet-from-site
+  system, and Item fields are M5, per the staged-field rule); item 19 (no per-settlement resource tokens yet and no
+  hardship table, GAPS G-44); the yearly lair growth of item 20 (monster tables, M5); the Standing table of
+  item 12 (M7).
+- **Goldens:** unchanged. Nothing in this pass changes a draw or the saved format of a contract chunk (the delta
+  format is not part of the state hash).
+- **Tests (cloud Linux box, 4 vCPU, GCC 13, on main `66452fc` with the yielding pool):** every `run_m1.sh` gate
+  passes, the 400-settlement perf run included (22.3 s at 1 thread and at 6; the S11 4 s target is still missed). PractRand (`TLMAX=8GB TLMIN=1GB`) passes in all five modes with 3 "unusual"
+  lines and nothing worse. The PractRand script now uses doubling checkpoints, counts "unusual" lines and treats
+  an RNG_test crash as a failure (README "PractRand").
+
+Open contract questions:
+1. Item 3 says MON_Raid/Migrate keeps its first knob, so `MON_Migrate` is bound to `monsters.raid_rate`; the §13.3
+   row note says MON_Migrate scales by the second knob (`monsters.migration_rate`). Chronicle keeps the first knob.
+2. Should §19.1 item 17 (or §20.5) name the per-chunk version in the delta header, as done here?
+
+Outside §19.1 but seen during the audit (not changed, since each would move goldens or is later work):
+- Streams that draw but are not bound to a scale knob under §13.2: GEN_Name, GEN_Attributes, the WG_* worldgen
+  streams, FIRE_Response, DEM_Illness/Twins, ECO_Trade, the PPL_* memory/lie/schedule streams, POL_Policy/Admin.
+- Person fields without a milestone tag that Chronicle does not have: faith, quirks, wounds, mood, ambitions,
+  look_rev, tier_state, and NameRef `epithet`.
+- §15.1 header fields (player slot count, schema_version) and §15.5 migrations / optional-chunk skip.

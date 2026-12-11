@@ -58,7 +58,7 @@ void apply_command(World& w, const Command& c, const i64* ext);
 void apply_journal_entry(World& w, const JournalEntry& e);
 // Lair passes (§19.1): hooks only; lair rows and their MON_* draws land with the monster tables.
 inline void intent_lair_month(Ctx&) {}
-inline void intent_lair_stir(Ctx&) {}   // P0 Inbox (players.cpp)
+inline void intent_lair_stir(Ctx&) {}   // P6 weekly stir
 bool apply_player(World& w, const Command& c, const i64* ext);   // player ops and deeds (players.cpp)
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
 bool apply_people(World& w, const Command& c, const i64* ext);     // ops of sys_people.cpp
