@@ -12,6 +12,7 @@
 #include "matter_remesh.h"
 #include "voxel_mover.h"
 #include "voxel_jobs.h"
+#include "terrain_streamer.h"
 
 using namespace godot;
 
@@ -27,6 +28,8 @@ static void initialize_realm(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(MatterRemesher);
 	GDREGISTER_CLASS(VoxelMover);
 	GDREGISTER_CLASS(VoxelCollisionJob);
+	GDREGISTER_CLASS(TerrainStreamer);
+	GDREGISTER_CLASS(PrefabCache);
 }
 static void uninitialize_realm(ModuleInitializationLevel p_level) {}
 

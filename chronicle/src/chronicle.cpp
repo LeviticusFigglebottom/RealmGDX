@@ -3,6 +3,10 @@
 #include "knobs.h"
 
 namespace chr {
+// Parallel dispatch threshold weight per system: a pass runs its intents in parallel when
+// issuers x weight >= par_min. Heavy issuers (a settlement-year of demography, a realm-month)
+// are worth a dispatch even when there are few of them (perf only: results never depend on it).
+static const u32 kParWeight[SYS_COUNT] = {1, 1, 1, 1, 1, 1, 1, 16, 1, 16, 1, 1};
 const char* const kSystemNames[SYS_COUNT] = {"reaction", "army", "fire_hour", "economy", "caravan", "fire_day",
                                              "notable", "faction", "injector", "demography", "lair_month", "lair_stir"};
 
@@ -59,27 +63,72 @@ void Chronicle::submit_deed(const Deed& d, Tick arrival) {
 
 // Sort key (§8.1): (order_key, issuer, seq), a total order independent of thread count.
 // An issuer's commands are contiguous and already in seq order, so sorting the per-issuer spans
-// gives exactly that order at a fraction of the cost.
-void Chronicle::apply_sorted(Sink& all) {
-    std::vector<Command>& cmds = all.cmds;
-    spans_.clear();
-    for (u32 i = 0; i < cmds.size(); ++i) {
-        if (spans_.empty() || cmds[i].issuer != spans_.back().issuer) spans_.push_back({cmds[i].order_key, cmds[i].issuer, i, i + 1});
-        else spans_.back().end = i + 1;
-    }
-    std::sort(spans_.begin(), spans_.end(), [&](const SpanT& a, const SpanT& b) {
-        if (a.key != b.key) return a.key < b.key;
+// gives exactly that order at a fraction of the cost. Commands are applied where the intents left
+// them (one sink per task), so a parallel pass copies nothing (perf, S11).
+// Orders spans_ by (key, issuer, seq0) into order_. Spans are distinct under that order (an issuer
+// appears once per pass), so the sorted order is unique and any correct sort yields it. Keys are
+// uniform hashes, so a counting pass on their top bits leaves the array almost sorted and an
+// insertion sort finishes it in linear time (perf, S11). Should two spans ever compare equal, the
+// result is redone with std::sort so the behaviour matches the plain sort exactly.
+void Chronicle::sort_spans() {
+    const u32 n = (u32)spans_.size();
+    auto less = [&](const KeyIdx& x, const KeyIdx& y) {
+        if (x.key != y.key) return x.key < y.key;
+        const SpanT& a = spans_[x.idx]; const SpanT& b = spans_[y.idx];
         if (a.issuer != b.issuer) return a.issuer < b.issuer;
-        return cmds[a.begin].seq < cmds[b.begin].seq;
-    });
+        return a.seq0 < b.seq0;
+    };
+    order_.resize(n);
+    if (n >= 32) {
+        u32 bits = 1;
+        while ((1u << bits) < n) ++bits;
+        bucket_.assign((size_t)(1u << bits) + 1, 0);
+        for (const SpanT& sp : spans_) ++bucket_[(sp.key >> (64 - bits)) + 1];
+        for (size_t b = 1; b < bucket_.size(); ++b) bucket_[b] += bucket_[b - 1];
+        for (u32 i = 0; i < n; ++i) order_[bucket_[spans_[i].key >> (64 - bits)]++] = {spans_[i].key, i};
+    } else {
+        for (u32 i = 0; i < n; ++i) order_[i] = {spans_[i].key, i};
+    }
+    for (u32 i = 1; i < n; ++i) {
+        const KeyIdx x = order_[i];
+        u32 j = i;
+        for (; j > 0 && less(x, order_[j - 1]); --j) order_[j] = order_[j - 1];
+        order_[j] = x;
+    }
+    for (u32 i = 1; i < n; ++i)
+        if (!less(order_[i - 1], order_[i])) {
+            for (u32 k = 0; k < n; ++k) order_[k] = {spans_[k].key, k};
+            std::sort(order_.begin(), order_.end(), less);
+            return;
+        }
+}
+
+void Chronicle::apply_sinks(Sink* const* sinks, size_t nsinks) {
+    spans_.clear();
+    size_t ncmd = 0;
+    for (u32 k = 0; k < (u32)nsinks; ++k) {
+        const std::vector<Command>& cmds = sinks[k]->cmds;
+        ncmd += cmds.size();
+        for (u32 i = 0; i < (u32)cmds.size(); ++i) {
+            if (i > 0 && cmds[i].issuer == cmds[i - 1].issuer) { spans_.back().end = i + 1; continue; }
+            spans_.push_back({cmds[i].order_key, cmds[i].issuer, cmds[i].seq, k, i, i + 1});
+        }
+    }
+    sort_spans();
     w_.touched.clear();
-    for (const SpanT& sp : spans_)
-        for (u32 i = sp.begin; i < sp.end; ++i) apply_command(w_, cmds[i], cmds[i].n_ext ? &all.ext[cmds[i].ext] : nullptr);
-    stats.commands += cmds.size();
+    for (const KeyIdx& o : order_) {
+        const SpanT& sp = spans_[o.idx];
+        const Sink& sk = *sinks[sp.sink];
+        for (u32 i = sp.begin; i < sp.end; ++i) {
+            const Command& c = sk.cmds[i];
+            apply_command(w_, c, c.n_ext ? &sk.ext[c.ext] : nullptr);
+        }
+    }
+    stats.commands += ncmd;
     // [derived] caches of settlements touched by this pass (deterministic: sorted ids).
     std::sort(w_.touched.begin(), w_.touched.end());
     w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
-    for (EntityId s : w_.touched) w_.rebuild_settlement_cache(w_.settlement(s));
+    for (EntityId s : w_.touched) { w_.rebuild_settlement_cache(w_.settlement(s)); w_.settle_buildings(s); }   // M3 buildings follow the households
     w_.touched.clear();
 }
 
@@ -96,20 +145,26 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
             fn(c);
         }
     };
-    Sink& all = all_;
-    all.clear();
-    if (!runner_ || runner_->workers() <= 1 || issuers.size() < par_min_) {
-        intents(issuers, all);
+    const u64 before = stats.commands;
+    if (!runner_ || runner_->workers() <= 1 || issuers.size() * kParWeight[system] < par_min_) {
+        all_.clear();
+        intents(issuers, all_);
+        Sink* one = &all_;
+        apply_sinks(&one, 1);
     } else {
-        // INTENT in parallel: one task per home province (partition 0 = homeless).
+        // INTENT in parallel: one partition per home province (partition 0 = homeless); tasks take
+        // contiguous runs of partitions, several per worker so uneven provinces balance out.
         size_t np = w_.provinces.size() + 1;
         parts_.resize(np); sinks_.resize(np);
-        for (auto& p : parts_) p.clear();
-        for (EntityId id : issuers) parts_[(size_t)(w_.province_index_of(id) + 1)].push_back(id);
-        nonempty_.clear();
-        for (size_t i = 0; i < np; ++i) if (!parts_[i].empty()) nonempty_.push_back((int)i);
-        int tasks = std::min((int)nonempty_.size(), runner_->workers() * 2);
+        nonempty_.clear();                       // only the partitions used are touched (cheap small passes)
+        for (EntityId id : issuers) {
+            const size_t i = (size_t)(w_.province_index_of(id) + 1);
+            if (parts_[i].empty()) nonempty_.push_back((int)i);
+            parts_[i].push_back(id);
+        }
+        std::sort(nonempty_.begin(), nonempty_.end());
         int ne = (int)nonempty_.size();
+        int tasks = std::min(ne, runner_->workers() * 8);
         runner_->run(tasks, [&](int k) {
             for (int j = k * ne / tasks; j < (k + 1) * ne / tasks; ++j) {
                 size_t i = (size_t)nonempty_[(size_t)j];
@@ -117,17 +172,12 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
                 intents(parts_[i], sinks_[i]);
             }
         });
-        for (int i : nonempty_) {                // merge, rebasing payload offsets
-            Sink& s = sinks_[(size_t)i];
-            u32 base = (u32)all.ext.size() - 1;
-            all.ext.insert(all.ext.end(), s.ext.begin() + 1, s.ext.end());
-            for (Command c : s.cmds) { if (c.n_ext) c.ext += base; all.cmds.push_back(c); }
-        }
+        sink_ptrs_.clear();
+        for (int i : nonempty_) { sink_ptrs_.push_back(&sinks_[(size_t)i]); parts_[(size_t)i].clear(); }
+        apply_sinks(sink_ptrs_.data(), sink_ptrs_.size());
         ++stats.parallel_passes;
     }
-    size_t ncmd = all.cmds.size();
-    apply_sorted(all);
-    if (prof_) prof_->end(system, issuers.size(), ncmd);
+    if (prof_) prof_->end(system, issuers.size(), (size_t)(stats.commands - before));
 }
 
 void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_decade) {
@@ -140,7 +190,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         apply_journal_entry(w, e);                    // players.cpp
         std::sort(w.touched.begin(), w.touched.end());
         w.touched.erase(std::unique(w.touched.begin(), w.touched.end()), w.touched.end());
-        for (EntityId s : w.touched) w.rebuild_settlement_cache(w.settlement(s));
+        for (EntityId s : w.touched) { w.rebuild_settlement_cache(w.settlement(s)); w.settle_buildings(s); }
         w.touched.clear();
     }
     // P1 Reactions due now, sorted by (target, cause, seq), run as intents for their target.
@@ -165,7 +215,8 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
                 intent_reaction(c);
                 seq = c.seq;
             }
-            apply_sorted(cmds);
+            Sink* one = &cmds;
+            apply_sinks(&one, 1);
         }
     }
     if (t % TICKS_PER_HOUR != 0) return;
@@ -174,7 +225,7 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     ids = w.live_armies;
     run_pass(ids, intent_army, SYS_ARMY);
     ids.clear();
-    for (auto& s : w.settlements) if (s.fire_active) ids.push_back(s.id);
+    if (w.fires_burning) for (auto& s : w.settlements) if (s.fire_active) ids.push_back(s.id);
     run_pass(ids, intent_fire_hour, SYS_FIRE_HOUR);
     const bool day = minute_of_day(t) == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.

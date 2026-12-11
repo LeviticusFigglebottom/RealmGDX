@@ -36,9 +36,20 @@ constexpr fx fx_div(fx a, fx b) {                                               
     return sat32((n >= 0 ? n + h : n - h) / b);
 }
 constexpr fxl fxl_add(fxl a, fxl b) { return sat64((i128)a + b); }
-constexpr fxl fxl_mul(fxl a, fxl b) { return sat64(((i128)a * b + 0x8000) >> 16); }
+// fxl_mul and fxl_div are defined in 128 bits; when the operands are small enough that every
+// intermediate fits in 64 bits (almost always), the 64-bit path computes the same value (perf, S11).
+constexpr fxl fxl_mul(fxl a, fxl b) {
+    i64 p = 0;
+    if (!__builtin_mul_overflow(a, b, &p) && p <= FXL_MAX - 0x8000) return (p + 0x8000) >> 16;
+    return sat64(((i128)a * b + 0x8000) >> 16);
+}
 constexpr fxl fxl_div(fxl a, fxl b) {
     if (b == 0) return a == 0 ? 0 : (a > 0 ? FXL_MAX : FXL_MIN);
+    constexpr i64 A = 1ll << 46, B = 1ll << 62;      // |a * 65536| < 2^62 and |b| / 2 < 2^61: no overflow
+    if (a > -A && a < A && b > -B && b < B) {
+        i64 n = a * 65536, h = (b > 0 ? b : -b) / 2;
+        return (n >= 0 ? n + h : n - h) / b;
+    }
     i128 n = (i128)a * 65536, h = (b > 0 ? (i128)b : -(i128)b) / 2;
     return sat64((n >= 0 ? n + h : n - h) / b);
 }
@@ -59,10 +70,15 @@ constexpr fx fx_smooth(fx s, fx x, fx alpha) { return fx_add(s, fx_mul(alpha, fx
 constexpr fx fx_ratio(fxl num, fxl den) { return fx_narrow(fxl_div(num, den)); }
 
 constexpr u64 isqrt_u64(u64 v) {                 // integer bitwise square root, floor
-    u64 r = 0, bit = 1ull << 62;
-    while (bit > v) bit >>= 2;
+    if (v == 0) return 0;
+    // The digit-by-digit method, starting at the largest power of 4 <= v (found with clz instead of a
+    // loop) and with a branch-free step: the same arithmetic, so the same result (perf, S11).
+    u64 r = 0, bit = 1ull << ((63 - __builtin_clzll(v)) & ~1);
     while (bit) {
-        if (v >= r + bit) { v -= r + bit; r = (r >> 1) + bit; } else r >>= 1;
+        const u64 t = r + bit;
+        const u64 ge = v >= t ? ~0ull : 0;
+        v -= t & ge;
+        r = (r >> 1) + (bit & ge);
         bit >>= 2;
     }
     return r;

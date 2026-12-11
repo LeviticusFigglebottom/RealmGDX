@@ -114,4 +114,22 @@ enum JournalKind : u8 { JK_COMMAND = 0, JK_DEED, JK_SET_KNOB, JK_SET_FOCUS, JK_P
 constexpr u8 SLOT_HOST_SYSTEM = 255;               // journal slot of host/system input (debug nudges, §15.3)
 // Command flags (§8.4).
 enum CommandFlag : u16 { CF_POOLED = 1, CF_PLAYER = 2, CF_FROM_DEED = 4 };
+
+// ---- M3 Sites and Buildings (SIM_CONTRACT §6.5, §6.9, §14.2) ----
+// Site roles (§14.2 order). A settlement's Site has kind SR_SETTLEMENT.
+enum SiteRole : TagId { SR_SETTLEMENT = 0, SR_DUNGEON, SR_LAIR, SR_RUIN, SR_SHRINE, SR_BATTLEFIELD, SR_EXECUTION, SR_BURIAL,
+                        SR_MASS_GRAVE, SR_PLAGUE_PIT, SR_WAYSTATION, SR_LANDMARK, SR_RESOURCE };
+// Building roles (§14.2 order; v0.3 roles appended). The sim counts roles; content reads types.
+enum BuildingRole : u8 { BR_DWELLING = 0, BR_MARKET, BR_TAVERN, BR_TEMPLE, BR_SMITHY, BR_GRANARY, BR_WAREHOUSE, BR_BARRACKS,
+                         BR_HALL, BR_WELL, BR_WALL, BR_GATE, BR_GALLOWS, BR_CRYPT, BR_JAIL, BR_WORKSHOP, BR_FARMSTEAD, BR_MILL,
+                         BR_DOCK, BR_SEAT, BR_TOWER, BR_BATH, BR_VENUE, BR_SCHOOL, BR_HOSPICE, BR_BANK, BR_STABLE, BR_BRIDGE };
+// Building type TagIds `bt.<id>` (STRUCTURES ids, data/structures/types/*.json). APPEND-ONLY. M3 rolls out
+// five types (STRUCTURES §15): cottage, farmstead, barn, wayside_shrine, well.
+enum BuildingType : TagId { BT_NONE = 0, BT_COTTAGE = 1, BT_FARMSTEAD = 2, BT_BARN = 3, BT_WAYSIDE_SHRINE = 4, BT_WELL = 5, BT_COUNT };
+// §6.5 Building flags.
+enum BuildingFlag : u32 { BF_RUINED = 1, BF_BURNING = 2, BF_UNDER_CONSTRUCTION = 4, BF_ABANDONED = 8, BF_FIREBREAK = 16, BF_WELL = 32,
+                         BF_CLEARED = 64 };   // M3: the ruin was cleared away; the row keeps its plot, which is built on again
+// Building history change kinds (the `change` of a history row; see world.h BuildingMark). APPEND-ONLY.
+enum BuildingChange : u8 { BH_FOUNDED = 0, BH_BUILT = 1, BH_EXPANDED = 2, BH_BURNED = 3, BH_REBUILT = 4, BH_ABANDONED = 5,
+                           BH_CONVERTED = 6, BH_REOCCUPIED = 7, BH_DEMOLISHED = 8, BH_CLEARED = 9, BH_COUNT };
 } // namespace chr

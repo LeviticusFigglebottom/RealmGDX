@@ -110,7 +110,7 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
         {Stream::PPL_Witness, KnobId::player_crime_witnesses}, {Stream::POL_Verdict, KnobId::politics_law_harshness},
         {Stream::INJ_DarkEvent, KnobId::content_dark_events},
         {Stream::MON_LairGrowth, KnobId::monsters_pressure}, {Stream::MON_Raid, KnobId::monsters_raid_rate},
-        {Stream::MON_Migrate, KnobId::monsters_raid_rate}, {Stream::MON_Spawn, KnobId::monsters_pressure},
+        {Stream::MON_Migrate, KnobId::monsters_migration_rate}, {Stream::MON_Spawn, KnobId::monsters_pressure},
         {Stream::MON_Bestiary, KnobId::monsters_pressure}, {Stream::MON_Hunt, KnobId::monsters_raid_rate},
         {Stream::MON_Response, KnobId::monsters_sim_coupling},
         {Stream::QST_Detect, KnobId::quests_density}, {Stream::QST_Beat, KnobId::quests_density},
@@ -531,5 +531,7 @@ void generate_world(World& w) {
     }
     for (auto& f : w.factions)
         w.emit(EK_FOUNDED, f.capital, {{f.id, AR_AGENT}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, FXR(2, 10));
+    // 9. M3: a Site per settlement and its buildings from the founding to year 0 (sites.cpp; no draws).
+    generate_sites(w);
 }
 } // namespace chr

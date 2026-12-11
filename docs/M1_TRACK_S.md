@@ -119,6 +119,47 @@ squared-distance checks; cached per-issuer entity hash); the last is after it, o
 | 400 settlements (`world.size_km=12.65`), 100 y, before (verifier follow-up) | 33.1 s | 22.7 s |
 | 400 settlements, 100 y, before (pre-session source rebuilt by the verifier, same PC as below) | 33.2 s | 26.8 s |
 | 400 settlements, 100 y, **after** (gate runs and the verifier's A/B, 2026-12-10) | 15.4–17.8 s (**3.9–4.5× over S11**) | 13.0–16.9 s (**3.3–4.2× over S11**) |
+| 400 settlements, 100 y, S11 pass, Linux CLI (interleaved A/B, best of 3, 2026-12-11): before → after | 15.6 → **13.0 s** (1.20×; **3.2× over S11**) | 14.3 → **11.1 s** (1.28×; **2.8× over S11**) |
+| 400 settlements, 100 y, S11 pass, MinGW exe on Windows (same protocol) | 21.8 → **15.4 s** (1.42×) | 17.0 → **11.2 s** (1.51×) |
+
+**S11 perf pass (2026-12-11).** This pass was bit-identical. It did not reach the 4 s target, which would need
+about a further 3×.
+- Gates after the pass:
+  - `run_m1.sh`: ALL GATES PASS, with goldens unchanged.
+  - `run_tests.ps1`: ALL PASS. The MinGW DLL through Godot is identical to Linux.
+  - The 400-world hashes at 1 and 6 threads are identical.
+  - The base and new exes produce byte-identical hash and summary output.
+- `MON_Migrate` is now bound to `monsters.migration_rate`. Both knobs default to 1.0, so the goldens do not move.
+- Person lookups:
+  - `each_living` walks a parallel row array with prefetch, instead of doing one hash probe per id.
+  - `find_person` and `person_alive` are single-probe.
+  - Rumour has-heard checks use a merge walk over the sorted fact lists.
+- Fixed point:
+  - `fxl_mul` and `fxl_div` take a 64-bit path when no overflow is possible; otherwise they use the i128 path.
+  - `isqrt_u64` starts at the top set bit and is branch-free.
+  - Both were checked exhaustively against the old code: 400 M multiply/divide pairs and 133 M square-root inputs.
+- Apply:
+  - Commands are applied straight from the per-task sinks, with no merge copy.
+  - Spans are ordered by a top-bits bucket pass plus insertion sort. If the result is not strictly ordered it
+    falls back to `std::sort`. Sort cost dropped about 3×.
+  - Faction and demography passes are weighted so that small ones stay inline.
+  - Parallel passes only partition the provinces that are used.
+- Thread pool: tasks are claimed with one CAS on a generation-tagged word, the caller runs tasks too, and workers
+  spin briefly before sleeping.
+- Smaller changes:
+  - `OP_HOUSEHOLD_YEAR` reuses World scratch vectors.
+  - Settlement-cache age checks use tick ranges instead of a division per member.
+  - Caravan route scoring is branch-free.
+  - The hourly fire scan is skipped while nothing burns, using a counter of burning towns.
+- Tried and dropped (no measurable gain): radix sort, notable-slot prefetch, a fast path for RNG `bell`, and
+  forcing notable passes parallel.
+- The remaining time is mostly the hourly notable slices and the daily economy:
+  - Notable intents are about 21 % of the 1-thread profile and are bound by memory latency: rows, relations and
+    facts were last touched a week earlier.
+  - Economy intents are about 18 % and are compute-bound on RNG and fixed point.
+  - Serial apply and its sort are about 12 %.
+- Getting to 4 s needs contract-level changes, for example batched per-good noise, sharded apply, or coarser
+  notable slicing. Those are outside a bit-identical pass.
 
 Before and after do the same work: steps, passes and commands (52,571,142) are identical, both builds are `-O2`,
 and the full event logs and summaries are identical on all 6 presets × seeds 1–3 plus the 400 world (seeds 1–2).
@@ -273,7 +314,10 @@ Every item of §19.1 was checked against `chronicle/` at main `e114c69`. The lis
 
 Open contract questions:
 1. Item 3 says MON_Raid/Migrate keeps its first knob, so `MON_Migrate` is bound to `monsters.raid_rate`; the §13.3
-   row note says MON_Migrate scales by the second knob (`monsters.migration_rate`). Chronicle keeps the first knob.
+   row note says MON_Migrate scales by the second knob (`monsters.migration_rate`). Chronicle kept the first knob
+   until the S11 pass (§2), which bound `MON_Migrate` to `monsters.migration_rate` (the row note). Nothing draws
+   the stream yet, so `tests/streams_bind.sh` gates the binding directly (§11). The question for the contract owner
+   remains: which of the two texts is meant.
 2. Should §19.1 item 17 (or §20.5) name the per-chunk version in the delta header, as done here?
 
 Outside §19.1 but seen during the audit (not changed, since each would move goldens or is later work):
@@ -282,3 +326,106 @@ Outside §19.1 but seen during the audit (not changed, since each would move gol
 - Person fields without a milestone tag that Chronicle does not have: faith, quirks, wounds, mood, ambitions,
   look_rev, tier_state, and NameRef `epithet`.
 - §15.1 header fields (player slot count, schema_version) and §15.5 migrations / optional-chunk skip.
+
+## 10. Track Chronicle step 2: M3 Sites and Buildings (2026-12-11)
+
+The Chronicle side of GAME_PLAN M3 ("one hamlet stamped from a Chronicle SiteDescriptor with a building history
+(founding → boom → fire → rebuild)"). Code: `chronicle/src/sites.h`, `sites.cpp`; hooks in `world.cpp` (emit,
+owner change, derived index), `chronicle.cpp` (the `touched` loops), `sys_economy.cpp` (firebreak, fire end,
+rebuild), `worldgen.cpp` (end of worldgen), `save.cpp` (chunks, delta tables, pre-M3 migration).
+
+**Contract items implemented (staged → saved now, §6.1; §19.1 item 18):**
+- §6.5 **Building** table, new contract chunk `BLDG` v1 (after SETL), fields in contract order. Types are the five
+  M3 STRUCTURES types (`cottage`, `farmstead`, `barn`, `wayside_shrine`, `well`; TagIds `bt.<id>` appended in
+  `core_tokens.h`), roles from §14.2 (checked against `data/structures/types/*.json` by the gate).
+- §6.9 **Site** table, new contract chunk `SITE` v1 (after PRTY): one Site (kind `settlement`) per settlement, with
+  biome, anchor, footprint (bounding box of all lots), `plan_seed`/`plan_rev` (§4.4, `CNT_SettlementPlan`),
+  condition (share of dwellings standing), occupant (follows the owner) and `history` (TierChange, FireStarted,
+  FirebreakCut, FireContained, BuildingBurned, Rebuilt, Sacked, SettlementCaptured, ColonyFounded/Joined).
+- §6.4 `Settlement.site` is set; `Settlement.buildings` is a [derived] index over BLDG rows (sorted by slot).
+  §6.3 `Household.dwelling` is set.
+- §17.2 `site_descriptor`: CLI `--site <settlement|hamlet|all> [--json] [--site-out f]`, GDExtension
+  `get_site_descriptor(settlement_id) -> Dictionary` and `get_site_descriptor_json(id) -> String` (the same bytes
+  as the CLI). Debug fire nudge: CLI `--ignite s4@<tick>[:intensity[:delay_h]]`, GDExtension
+  `debug_ignite(settlement_id, intensity, delay_hours)` (host journal entry, `OP_FIRE_IGNITE`).
+
+**Building history, from the sim's own outcomes only:** founding (worldgen: the well on the green, a wayside shrine
+and the first 3–5 households' houses at `founded`; the other year-0 households' houses `built` between founding and
+year 0); growth (a new household reoccupies the first vacant standing house, else `built` on the next plot: the
+boom); `expanded` (a household of 6+ gains a storey); `burned` (the dwellings the abstract fire adds to `ruined`,
+nearest to an origin house drawn on `FIRE_Spread` keyed by the Site and the fire's event; barns in that radius burn
+too); `demolished` (FirebreakCut: the cheapest standing house); `rebuilt` (OP_FIRE_REBUILD's own count, occupied
+first by owner wealth, then slot; the farm's barn with it; rebuilt in the town's current culture); `abandoned`
+(household died out or migrated); `converted` (a vacant house reoccupied by the other kind: cottage ↔ farmstead);
+`reoccupied`. Plots: one Map cell (16 m) each, a square spiral round the green skipping the road corridors toward
+each route neighbour; roads in the descriptor run from the green to the footprint edge toward those neighbours.
+
+**Proposed deviations (for the contract owner):**
+1. Building `history` rows are `{event, tick, change, detail}`, not bare `EventId`s: moving in/out and partial
+   rebuilds have no Event of their own in the M1 log (`event` = the Event, or the one it answers, 0 = none).
+2. Conversions are recorded in the history but emit no `BuildingConverted` event, and per-building burn emits no
+   per-building `BuildingBurned`: new events would change the event log and the behaviour of every other system.
+   They belong with `build_queue` and per-building `FIRE_Spread` (below).
+3. Site `biome` holds the core biome class (the theme maps it to the registry biome); settlement Sites keep
+   `population`/`threat` 0 (the Settlement owns them).
+
+**Still staged / not done:** `Settlement.build_queue` (BuildIntent, [M3]); per-building hourly fire spread
+(§12 "outside the Bubble once Buildings exist"); `Province.biome_share` and `Faction.heraldry_seed` ([M3], not
+needed for a hamlet); districts (always 0); player-hamlet path; types beyond the five M3 types (towns are drawn with
+cottages and farmsteads only).
+
+**Goldens moved (re-blessed, `chronicle/tests/goldens/CHANGELOG.md`):** BLDG and SITE are new hashed chunks and HOUS
+(dwelling) and SETL (site) gained values. **Simulation unchanged:** the other 11 chunk hashes are identical to the
+pre-M3 build in 18/18 runs (6 presets × seeds 1–3 × 100 y, 198 decade lines), and the full event-log text of Old
+Empire and Dark Age seed 2 is line-identical. Old Empire y0 `0x50c3faab16d57c9d`, y50 `0x37b3022bfc9fdc26`.
+
+**Gates (`run_tests.ps1`: RUN_TESTS ALL PASS; `run_m1.sh`: ALL GATES PASS):** threads 1 vs 6 (15 chunk hashes),
+save/load, journal replay, goldens 6/6 and goldens-long 18/18, divergence 19/20 (control 0/20), two players, delta
+round trip, MinGW exe identical, DLL hashes identical (36), plus the new
+- `tests/sites.sh` (in run_m1): (a) building-table invariants 0 violations and ruined dwellings == `settlement.ruined`
+  in 3 presets × y37/y100; (b) the same seed + history gives a byte-identical descriptor at threads 1, 6
+  (par-min 1), twice, and after save@y30/load; (c) Belorgard (#4, hamlet) at y40: no nudge 0 burned, 0 rebuilt,
+  empty site history; fire nudge at y20: 7 burned/demolished, 6 rebuilt, site history fire_started →
+  firebreak_cut → fire_contained → rebuilt, 11 of 20 building histories differ; (d) 14275 buildings in 40
+  settlements: tokens and roles match `data/structures`, lots inside the footprint, one plot per lot, ordered
+  histories, 0 violations; (e) a pre-M3 save (`tests/saves/pre_m3_dark_age_y10.sav.gz`) loads, is migrated and
+  runs on with 0 violations.
+- `run_tests.ps1` step 9 (`tests/godot_site`, `tests/compare_sites.sh`): the MinGW DLL through Godot gives
+  byte-identical SiteDescriptor JSON to the Linux CLI for the control (10435 bytes) and the fire run (12409 bytes),
+  and its Dictionary agrees with the JSON.
+
+**Numbers and known issues:** 400 × 100 y perf is unchanged within noise (pre-M3 12.4–15.1 s vs M3 12.5–14.0 s at 6
+threads, interleaved; S11 4 s target still missed). The Old Empire y100 save grows from 3.1 MB to 5.4 MB (143k
+buildings in the 400 world, 14k in the 40). The ruined mirror is not exact in the 400 world at y100: 2774 ruined
+dwellings vs `settlement.ruined` 2612, off in 4 of 400 towns (likely cause, not yet confirmed: the fire-end clamp
+`ruined <= households` lowers the counter without a rebuild, so those ruins stay). Houses accumulate: a hamlet that
+shrinks keeps its vacant houses (Belorgard y100: 74 buildings, 35 abandoned), which content may show as derelict.
+
+## 11. M3 verifier fix pass (2026-12-11)
+
+Findings from the independent M3 verification, each fixed with a gate that fails on the pre-fix build and passes
+now. Simulation still unchanged: the 11 non-M3 chunk hashes (KNOB PERS PROV FCTN PRTY EVNT INFO RELN SITU PSLT
+SCHD) are identical to the pre-fix build in 18/18 runs (6 presets x seeds 1-3 x 100 y, 198 decade lines).
+
+| # | Finding | Fix | Gate: before -> after |
+|---|---|---|---|
+| 1 | Pre-M3 save migration ran `generate_sites` before `rebuild_derived` (households empty) | `save.cpp`: `rebuild_derived()` first | `sites.sh` (e) at zero ticks: 40 buildings, 1,837 violations, ruins 0 vs 28 -> 2,336 buildings, 0 violations, 28 = 28 |
+| 2 | `OP_FIRE_END` clamps `ruined` to the households without un-ruining houses | `World::buildings_cleared`: the ruins the counter drops are cleared (`BF_CLEARED` = 64, history `cleared`); a cleared plot is built on again before a new plot | `sites.sh` (a), 5 drift worlds + 400-world: off by 37 / 7 / 835 / 360 / 18 / 162 -> 0 in all |
+| 3 | Lots of neighbouring towns overlap; the footprint test could not see it | Plot spiral skips any plot whose lot overlaps an existing lot of any settlement ([derived] lot index by 16 m bucket + per-settlement cursor; serial, so deterministic); `lot_overlaps()` is part of `site_invariant_violations` | `sites.sh` (a) C++ count and (d) independent Python sweep: 930 (Old Empire s1 y100) -> 0; 400-world -> 0 |
+| 4 | M3 cost ~10%, not "none" | Cause: `add_building` replayed the whole spiral per house (O(n^2) per town); `settle_buildings` rescanned the town per homeless household and per farm. Now a cursor, one scan with per-kind vacancy queues, and `site_condition` only when a dwelling was added | Instruction counts (callgrind, Old Empire s1, threads 1, 100 y): perf-only 13.51 G, M3 before 14.51 G (+7.4%), now 13.78 G (+2.0%). Wall clock (pinned, min of 7, noisy PC): 948 / 1,058 / 1,039 ms |
+| 5 | `--ignite` / `debug_ignite` with a bad settlement id crashed or hit the wrong settlement | `OP_FIRE_IGNITE` ignores a target that is not an existing settlement; `debug_ignite` returns false for it | `sites.sh` (f): s9999, s0, a person id fail before (crash / wrong town) -> ignored, world chunks identical, control fire still differs; Godot `BADIGN refused 4 of 4` |
+| 6 | MON_Migrate rebinding had no gate | CLI `--stream-scale <id>`; `tests/streams_bind.sh` (in run_m1) | old binding: 2 of 5 checks fail -> 5/5 |
+| 7 | CRLF in 7+ files | normalised to LF (also README, gdx sources, this doc) | `lint.sh` CR check |
+| 8 | DLL Dictionary check compared only 4 fields | `site_check.gd` writes the Dictionary out canonically and compares it with the JSON byte for byte ("year" keys aside) | DICT CTL/IGN MATCH (20 buildings) |
+
+Goldens moved (BLDG/SITE/HOUS only; CHANGELOG row): 3 of 6 goldens, 8 of 18 long. Old Empire y0
+`0xa9d5cd8bae83bd8c`, y50 `0x8543b5b6f2551249`; long s1 y100 `0xd50249d1f4f95ac4`.
+
+Windows half without touching `spikes/`: `gdx/build.sh` takes `NO_SPIKE_COPY=1`; the MinGW exe matches Linux at
+threads 1 and 6; the DLL hash check (run from a scratch copy of `spikes/chronicle_view`) is identical (36 decade
+hashes, round trip and players MATCH); `tests/godot_site` CTL 10,435 / IGN 12,409 bytes identical to the CLI.
+
+**Still open:** S11 4 s target (400 x 100 y, two run_m1 runs on a loaded PC: 13.5-14.2 s at 1 thread, 11.6-12.7 s at 6; 2.8-3.5x over). Vacant houses still
+accumulate (Old Empire s1 y100: 14,275 buildings for 40 towns; Galormar 1,839 buildings for 723 households after
+its boom). With overlap now forbidden, a booming town grows round a close neighbour instead of into it. Neither
+`BF_CLEARED`/`cleared` nor the cross-settlement plot rule is in SIM_CONTRACT yet (proposed deviations 4 and 5).

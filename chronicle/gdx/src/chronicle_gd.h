@@ -68,8 +68,15 @@ public:
     PackedByteArray biome_raster() const;
     PackedInt32Array province_raster() const;
 
+    // M3 content view (SIM_CONTRACT §17.2 `site_descriptor`; chronicle/src/sites.h): the SiteDescriptor of a
+    // settlement (footprint, roads, plots, buildings with types/roles and per-building history). Ids are int.
+    Dictionary get_site_descriptor(int64_t settlement_id) const;
+    String get_site_descriptor_json(int64_t settlement_id) const;   // byte-identical to chronicle_cli --site <id> --json
+
     // Commands (journaled)
     bool nudge(int64_t target, int64_t trait, int64_t delta);   // target 0 => ruler of realm #1; <0 => ruler of realm #-target
+    // Debug fire (host journal entry, OP_FIRE_IGNITE at the next tick), as chronicle_cli --ignite.
+    bool debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours);
 
 protected:
     static void _bind_methods();

@@ -1,0 +1,352 @@
+{
+  "biomes_crossed": [
+    {
+      "at_m": 0.0,
+      "biome": "pine_upland"
+    },
+    {
+      "at_m": 586.0,
+      "biome": "mixed_forest"
+    },
+    {
+      "at_m": 1016.0,
+      "biome": "temperate_meadow"
+    },
+    {
+      "at_m": 1732.0,
+      "biome": "mixed_forest"
+    }
+  ],
+  "flown_m": 2000.00000000035,
+  "frame_ms": {
+    "max": 194.397,
+    "n": 8116,
+    "p50": 21.261,
+    "p95": 58.772,
+    "p99": 86.017
+  },
+  "frames": 8116,
+  "frames_over_33ms": 2057,
+  "gpu": "AMD Radeon RX 9070 XT",
+  "initial_ring_ms": 3910,
+  "map_hash": "8d42dc4cbeae467d",
+  "metrics": {
+    "backlog_max": 0,
+    "collision_shape_ms": {
+      "max": 11.8219995498657,
+      "mean": 0.820969302370017,
+      "n": 18503,
+      "p50": 0.00600000005215406,
+      "p95": 5.86499977111816,
+      "p99": 8.02000045776367
+    },
+    "far_job_ms": {
+      "max": 21.0249996185303,
+      "mean": 6.0357770798007,
+      "n": 646,
+      "p50": 5.78700017929077,
+      "p95": 9.78400039672852,
+      "p99": 13.1079998016357
+    },
+    "frames": 8125,
+    "hole_frames": 0,
+    "lod_chunk_job_ms": {
+      "max": 58.4980010986328,
+      "mean": 20.7803576753019,
+      "n": 7462,
+      "p50": 20.1340007781982,
+      "p95": 31.5890007019043,
+      "p99": 38.4269981384277
+    },
+    "lod_column_job_ms": {
+      "max": 23.9540004730225,
+      "mean": 2.2282556182352,
+      "n": 49664,
+      "p50": 1.87699997425079,
+      "p95": 4.81300020217896,
+      "p99": 7.36600017547607
+    },
+    "max_holes": 0,
+    "mesh_job_ms": {
+      "max": 45.1240005493164,
+      "mean": 6.3150112594511,
+      "n": 73541,
+      "p50": 5.57299995422363,
+      "p95": 12.4899997711182,
+      "p99": 15.9020004272461
+    },
+    "overlap_column_frames": 0,
+    "schedule_ms": {
+      "max": 3.44700002670288,
+      "mean": 0.341536738400276,
+      "n": 8125,
+      "p50": 0.28600001335144,
+      "p95": 0.690999984741211,
+      "p99": 0.958999991416931
+    },
+    "section_gen_ms": {
+      "max": 4.36199998855591,
+      "mean": 0.334263576107856,
+      "n": 282021,
+      "p50": 0.025000000372529,
+      "p95": 1.60899996757507,
+      "p99": 2.00799989700317
+    },
+    "section_gen_per_worker": [
+      {
+        "max": 3.60500001907349,
+        "mean": 0.333140085729653,
+        "n": 47321,
+        "p50": 0.025000000372529,
+        "p95": 1.60399997234344,
+        "p99": 1.98399996757507,
+        "thread": 0
+      },
+      {
+        "max": 2.86899995803833,
+        "mean": 0.336485647094637,
+        "n": 46785,
+        "p50": 0.025000000372529,
+        "p95": 1.61099994182587,
+        "p99": 2.00999999046326,
+        "thread": 1
+      },
+      {
+        "max": 4.36199998855591,
+        "mean": 0.332867684467096,
+        "n": 47160,
+        "p50": 0.025000000372529,
+        "p95": 1.61000001430511,
+        "p99": 2.01300001144409,
+        "thread": 2
+      },
+      {
+        "max": 3.85999989509583,
+        "mean": 0.334784850024285,
+        "n": 46865,
+        "p50": 0.025000000372529,
+        "p95": 1.61000001430511,
+        "p99": 2.03299999237061,
+        "thread": 3
+      },
+      {
+        "max": 3.83100008964539,
+        "mean": 0.333991168023495,
+        "n": 46648,
+        "p50": 0.025000000372529,
+        "p95": 1.61199998855591,
+        "p99": 2.01300001144409,
+        "thread": 4
+      },
+      {
+        "max": 3.85599994659424,
+        "mean": 0.334333707285079,
+        "n": 47242,
+        "p50": 0.025000000372529,
+        "p95": 1.60800004005432,
+        "p99": 1.99000000953674,
+        "thread": 5
+      }
+    ],
+    "section_upload_inflight_max": 43,
+    "section_upload_job_ms": {
+      "max": 33.0830001831055,
+      "mean": 7.08089956631809,
+      "n": 37906,
+      "p50": 7.05800008773804,
+      "p95": 13.9580001831055,
+      "p99": 17.5400009155273
+    },
+    "update_ms": {
+      "max": 150.337997436523,
+      "mean": 11.0464048043911,
+      "n": 8125,
+      "p50": 6.5460000038147,
+      "p95": 34.9939994812012,
+      "p99": 60.9129981994629
+    },
+    "upload_item_ms": {
+      "max": 104.149002075195,
+      "mean": 0.197771929504621,
+      "n": 95716,
+      "p50": 0.00300000002607703,
+      "p95": 0.0219999998807907,
+      "p99": 6.74399995803833
+    },
+    "upload_ms": {
+      "max": 115.940002441406,
+      "mean": 4.97889746973506,
+      "n": 8125,
+      "p50": 1.4099999666214,
+      "p95": 20.8950004577637,
+      "p99": 34.640998840332
+    },
+    "uploads": 405217,
+    "visibility_ms": {
+      "max": 63.2669982910156,
+      "mean": 2.32179224637839,
+      "n": 8125,
+      "p50": 1.40699994564056,
+      "p95": 7.60799980163574,
+      "p99": 15.0050001144409
+    },
+    "world_update_ms": {
+      "max": 110.044998168945,
+      "mean": 2.91783310777041,
+      "n": 8125,
+      "p50": 0.967000007629395,
+      "p95": 10.7679996490479,
+      "p99": 27.2469997406006
+    }
+  },
+  "mode": "walk",
+  "options": {
+    "budget": 3000,
+    "coll": 2,
+    "far": 8,
+    "faron": 1,
+    "flora": 1.0,
+    "fly_speed": 10.0,
+    "fps": 60,
+    "km": 2.0,
+    "legacy": 0,
+    "lod": 8,
+    "lod_threads": 4,
+    "lodon": 1,
+    "lodshadows": 1,
+    "mesh": 10,
+    "minutes": 1.0,
+    "mode": "walk",
+    "near": 4,
+    "out": "C:\\Users\\Aaron\\Documents\\GitHub\\RealmGDX\\spikes\\stream/results/walk.json",
+    "players": 2,
+    "seed": 7,
+    "shot": "C:\\Users\\Aaron\\Documents\\GitHub\\RealmGDX\\spikes\\stream/results/walk",
+    "shots": 3,
+    "skirts": 1,
+    "speed": 10.0,
+    "sunshadows": 1,
+    "threads": 6
+  },
+  "rendering_driver": "d3d12",
+  "route_biome_samples": {
+    "mixed_forest": 43,
+    "pine_upland": 37,
+    "temperate_meadow": 45
+  },
+  "route_heading_deg": 180,
+  "seam_audits": [
+    {
+      "at_m": 333.371978759766,
+      "boundary_tiles": 159,
+      "edge_rows": 11136,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    },
+    {
+      "at_m": 1000.00604248047,
+      "boundary_tiles": 173,
+      "edge_rows": 11264,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    },
+    {
+      "at_m": 1666.74353027344,
+      "boundary_tiles": 173,
+      "edge_rows": 11392,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    }
+  ],
+  "seconds": 220.975,
+  "shot_frames_ms": [
+    438.256,
+    255.709,
+    33.16,
+    424.108,
+    286.575,
+    41.359,
+    552.524,
+    273.664,
+    32.024
+  ],
+  "states": [
+    {
+      "actors": 2,
+      "collision_bodies": 94,
+      "collision_pending": 17,
+      "far_tiles": 391,
+      "far_tiles_visible": 391,
+      "focus_points": 2,
+      "fullres_columns_shown": 877,
+      "holes": 0,
+      "lod_chunks": 608,
+      "lod_chunks_visible": 552,
+      "lod_column_tiles": 3714,
+      "lod_column_tiles_visible": 1171,
+      "lod_jobs": 0,
+      "section_instances": 1352,
+      "section_uploads_inflight": 0,
+      "world_backlog": 0,
+      "world_jobs": 0
+    },
+    {
+      "actors": 2,
+      "collision_bodies": 75,
+      "collision_pending": 4,
+      "far_tiles": 568,
+      "far_tiles_visible": 568,
+      "focus_points": 2,
+      "fullres_columns_shown": 965,
+      "holes": 0,
+      "lod_chunks": 625,
+      "lod_chunks_visible": 548,
+      "lod_column_tiles": 3841,
+      "lod_column_tiles_visible": 1083,
+      "lod_jobs": 0,
+      "section_instances": 1542,
+      "section_uploads_inflight": 0,
+      "world_backlog": 0,
+      "world_jobs": 0
+    },
+    {
+      "actors": 2,
+      "collision_bodies": 77,
+      "collision_pending": 21,
+      "far_tiles": 633,
+      "far_tiles_visible": 633,
+      "focus_points": 2,
+      "fullres_columns_shown": 955,
+      "holes": 0,
+      "lod_chunks": 606,
+      "lod_chunks_visible": 550,
+      "lod_column_tiles": 3634,
+      "lod_column_tiles_visible": 1093,
+      "lod_jobs": 0,
+      "section_instances": 1387,
+      "section_uploads_inflight": 0,
+      "world_backlog": 0,
+      "world_jobs": 0
+    }
+  ],
+  "unstuck_hops": 0,
+  "walked_m": 2000.09143066406,
+  "walker": {
+    "fall_guards": 0,
+    "falls": 0,
+    "fence_holds": 733,
+    "max_depth_m": 0.000818252563476563,
+    "respawns": 0,
+    "spawn_holds": 19
+  },
+  "walker_max_path_error_m": 16.838565826416
+}

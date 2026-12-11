@@ -1,0 +1,28 @@
+﻿[map] determinism and biome coverage
+  seed 7 hash 8d42dc4cbeae467d, again 8d42dc4cbeae467d, seed 8 40fea72f3383af86
+  cells per biome (4 km map): meadow 19408, forest 16955, pine 29173
+  ground range over 2 km x 2 km: 57 .. 327 voxels (3.6 .. 20.4 m)
+[invariance] MapTerrain sections
+  target section (-29,5,-31): op 3 at (-1806,326,-1954) crosses the +x and +z borders, biome pine_upland
+  alone vs 3x3                                         IDENTICAL  (bytes 196840, quads 35138, mesh 1/1)
+  alone (8 threads) vs 7x7 (1 thread, off-centre)      IDENTICAL  (bytes 196840, quads 35138, mesh 1/1)
+  3x3 vs 7x7, 4 columns x 8 sections: 32/32 IDENTICAL
+  alone vs random load order (seed 1)                  IDENTICAL  (bytes 196840, quads 35138, mesh 1/1)
+  alone vs random load order (seed 2)                  IDENTICAL  (bytes 196840, quads 35138, mesh 1/1)
+  alone vs random load order (seed 3)                  IDENTICAL  (bytes 196840, quads 35138, mesh 1/1)
+[invariance] flora and prefab stamping vs brute-force reference, 3x3 columns x 8 sections
+  plant voxels 308568, prefab voxels 98280, differing voxels 0
+[lod] LOD tiles
+  16 column tiles, serial vs 4 threads shuffled: 16/16 IDENTICAL
+  chunk tile top faces 5150, union of its 16 column tiles 5150: IDENTICAL
+  LOD top >= ground + 1 over the grown footprint: 0 violations in 646416 columns
+  build time: column tile 0.70 ms, chunk tile 13.83 ms; chunk quads 9059
+[seam] full-res / LOD edge coverage (numeric, mesh buffers)
+  skirts on : 400 tiles, 102400 edge rows, 0 uncovered rows (0 voxels)
+  skirts off: 400 tiles, 102400 edge rows, 85701 uncovered rows (158103 voxels)  <- the check sees cracks
+[seam_sweep] numeric edge check over seeds 1-12 x flora 1x/2x + seeds 3, 7, 424242 at flora 3x
+  27 configs x 400 tiles: 2764800 edge rows, 0 uncovered rows (0 voxels), 0 configs with cracks
+  seed 7 flora 1x tile (40,20) edge -z: 0 uncovered rows (0 voxels) of 64
+[far] far field is below the ground
+  18 tiles, 8396802 samples: 0 above the ground (worst 0.00 voxels), mean depth below 26.2 voxels; 548.1 ms per tile
+all: 0 failures (52.6 s)

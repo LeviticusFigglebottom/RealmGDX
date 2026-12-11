@@ -3,6 +3,6 @@ import os
 env = SConscript("godot-cpp/SConstruct")
 env.Append(CPPPATH=["src/"])
 env["SHLIBPREFIX"] = ""
-sources = Glob("src/*.cpp") + Glob("src/world/*.cpp")
+sources = Glob("src/*.cpp") + Glob("src/world/*.cpp") + Glob("src/stream/*.cpp")
 lib = env.SharedLibrary("../game_bin/realm_voxel{}{}".format(env["suffix"], env["SHLIBSUFFIX"]), source=sources)
 Default(lib)

@@ -1,0 +1,81 @@
+{
+  "coverage": {
+    "hit_objects_above_ground": 74,
+    "missing": 0,
+    "rays": 6912
+  },
+  "drops": {
+    "airborne": 192,
+    "drops": 192,
+    "falls": 0
+  },
+  "events": [],
+  "legacy": 0,
+  "mode": "fall",
+  "options": {
+    "budget": 3000,
+    "coll": 2,
+    "collbudget": 1500,
+    "far": 8,
+    "faron": 1,
+    "flora": 1.0,
+    "fly_speed": 10.0,
+    "fps": 60,
+    "fx": 40,
+    "fz": 9,
+    "km": 2.0,
+    "legacy": 0,
+    "lod": 8,
+    "lod_threads": 4,
+    "lodon": 1,
+    "lodshadows": 1,
+    "mesh": 10,
+    "minutes": 2.0,
+    "mode": "fall",
+    "near": 4,
+    "out": "",
+    "players": 2,
+    "seed": 7,
+    "shot": "",
+    "shots": 3,
+    "skirts": 1,
+    "speed": 10.0,
+    "spikes": 0,
+    "sunshadows": 1,
+    "threads": 6,
+    "trace": 0
+  },
+  "pass": true,
+  "random_walk": {
+    "falls": 0,
+    "seconds": 120.0
+  },
+  "sprint": {
+    "falls": 0,
+    "fence_hold_frames": 573,
+    "metres": 400.351654052734,
+    "seconds": 25.7999999999998
+  },
+  "teleports": {
+    "falls": 0,
+    "spawn_hold_frames": [
+      35,
+      32,
+      35,
+      34,
+      32,
+      37,
+      33,
+      37
+    ],
+    "teleports": 8
+  },
+  "walker": {
+    "fall_guards": 0,
+    "falls": 0,
+    "fence_holds": 585,
+    "max_depth_m": 0.00148200988769531,
+    "respawns": 0,
+    "spawn_holds": 984
+  }
+}

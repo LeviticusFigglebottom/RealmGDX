@@ -44,5 +44,16 @@ $code = Invoke-Godot @('--headless', '--path', "`"$proj`"", '-s', 'res://hash_ch
 if ($code -ne 0) { $fail = 1; Write-Output "FAILED: hash_check.gd exit code $code" }
 wsl.exe -d hymn -- bash /mnt/c/Users/Aaron/Documents/GitHub/RealmGDX/chronicle/tests/compare_dll.sh
 if ($LASTEXITCODE -ne 0) { $fail = 1; Write-Output 'FAILED: DLL comparison' }
+Write-Output '== (9) M3 SiteDescriptor: MinGW DLL through Godot vs Linux CLI (chronicle/tests/godot_site)'
+# A private Godot project under chronicle/: the DLL is copied from chronicle/build/gdx (never into game/).
+$siteProj = Join-Path $root 'tests\godot_site'
+Copy-Item -Force (Join-Path $root 'build\gdx\chronicle.windows.template_debug.x86_64.dll') (Join-Path $siteProj 'bin\')
+$sites = Join-Path $out 'godot_sites.txt'
+if (Test-Path $sites) { Remove-Item $sites -Force }
+$null = Invoke-Godot @('--headless', '--path', "`"$siteProj`"", '--import') 300
+$code = Invoke-Godot @('--headless', '--path', "`"$siteProj`"", '-s', 'res://site_check.gd', '--', "`"--out=$sites`"") 600
+if ($code -ne 0) { $fail = 1; Write-Output "FAILED: site_check.gd exit code $code" }
+wsl.exe -d hymn -- bash /mnt/c/Users/Aaron/Documents/GitHub/RealmGDX/chronicle/tests/compare_sites.sh
+if ($LASTEXITCODE -ne 0) { $fail = 1; Write-Output 'FAILED: DLL SiteDescriptor comparison' }
 if ($fail -eq 0) { Write-Output 'RUN_TESTS: ALL PASS' } else { Write-Output 'RUN_TESTS: FAILURES' }
 exit $fail

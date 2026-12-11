@@ -68,7 +68,7 @@ public:
 private:
     void step(Tick t, const std::function<void(const Chronicle&)>& on_decade);
     void run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system);
-    void apply_sorted(Sink& all);
+    void apply_sinks(Sink* const* sinks, size_t nsinks);   // sort the sinks' commands and apply them
     World w_;
     TaskRunner* runner_;
     Profiler* prof_ = nullptr;
@@ -76,8 +76,13 @@ private:
     std::vector<std::vector<EntityId>> parts_;
     std::vector<Sink> sinks_;
     std::vector<int> nonempty_;
-    struct SpanT { u64 key; EntityId issuer; u32 begin, end; };
+    struct SpanT { u64 key; EntityId issuer; u32 seq0, sink, begin, end; };   // one issuer's commands in a pass
     std::vector<SpanT> spans_;
+    struct KeyIdx { u64 key; u32 idx; };
+    std::vector<KeyIdx> order_;
+    std::vector<u32> bucket_;
+    void sort_spans();
+    std::vector<Sink*> sink_ptrs_;
     Sink all_;
     std::vector<EntityId> ids_, ids2_;           // issuer lists, reused between passes (no per-hour allocation)
 };

@@ -1,0 +1,47 @@
+{
+  "audits": [
+    {
+      "boundary_tiles": 84,
+      "edge_rows": 5376,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    },
+    {
+      "boundary_tiles": 86,
+      "edge_rows": 5504,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    },
+    {
+      "boundary_tiles": 88,
+      "edge_rows": 5632,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    },
+    {
+      "boundary_tiles": 88,
+      "edge_rows": 5632,
+      "gap_voxels": 0,
+      "holes": 0,
+      "overlaps": 0,
+      "skirts": true,
+      "uncovered_rows": 0
+    }
+  ],
+  "flora": 1.0,
+  "fx": 40,
+  "fz": 9,
+  "mode": "seamat",
+  "pass": true,
+  "seed": 7,
+  "uncovered_rows": 0
+}

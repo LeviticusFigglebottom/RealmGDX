@@ -60,9 +60,18 @@ void World::party_died(Party& p) {
     p.flags &= ~PTF_ALIVE;
     sorted_erase(p.kind == PK_ARMY ? live_armies : live_caravans, p.id);
 }
-bool World::person_exists(EntityId id) const {
-    if (!id || id_type(id) != T_PERSON) return false;
-    return id_hashed(id) ? hperson(id) != nullptr : id_index(id) < persons.size();
+void World::living_insert(EntityId id) {
+    auto it = std::lower_bound(living.begin(), living.end(), id);
+    if (it != living.end() && *it == id) return;
+    u32 r = id_hashed(id) ? (ROW_HASHED | (u32)(hperson(id) - hpersons.data())) : (u32)id_index(id);
+    living_row.insert(living_row.begin() + (it - living.begin()), r);
+    living.insert(it, id);
+}
+void World::living_erase(EntityId id) {
+    auto it = std::lower_bound(living.begin(), living.end(), id);
+    if (it == living.end() || *it != id) return;
+    living_row.erase(living_row.begin() + (it - living.begin()));
+    living.erase(it);
 }
 
 bool World::at_war(EntityId a, EntityId b) const {
@@ -132,6 +141,7 @@ EventId World::emit(u16 kind, EntityId place, std::initializer_list<Actor> actor
     e.magnitude = magnitude; e.base_importance = importance;
     e.payload[0] = p0; e.payload[1] = p1; e.flags = flags; e.origin = origin;
     events.push_back(e);
+    if (!sites.empty()) site_event(events.back());   // M3: settlement events that change the place (sites.cpp)
     return e.id;
 }
 
@@ -225,7 +235,7 @@ EntityId World::spawn_person(EntityId residence, EntityId liege, TagId role, Ent
     genesis(*this, p, parent ? &person(parent) : nullptr, parent2 ? &person(parent2) : nullptr);
     persons.push_back(p);
     EntityId id = persons.back().id;
-    sorted_insert(living, id);
+    living_insert(id);
     add_notable_slot(id);
     if (parent) { set_opinion(person(id), parent, 400, BOND_KIN); set_opinion(person(parent), id, 500, BOND_KIN); }
     if (parent2) { set_opinion(person(id), parent2, 400, BOND_KIN); set_opinion(person(parent2), id, 500, BOND_KIN); }
@@ -260,7 +270,7 @@ EntityId World::promote_member(EntityId hid, u32 mi, TagId role, EntityId liege,
     h.members[mi].promoted_id = pid;
     hpersons.push_back(p);
     hp_index_insert((u32)hpersons.size() - 1);
-    sorted_insert(living, pid);
+    living_insert(pid);
     add_notable_slot(pid);
     if (liege && (faction(liege).flags & FF_ALIVE) && faction(liege).leader)
         set_opinion(person(pid), faction(liege).leader, (i16)std::clamp(100 + compat_cont(person(pid), person(faction(liege).leader)), -1000, 1000), BOND_LIEGE);
@@ -277,8 +287,8 @@ EntityId World::promote_from(EntityId sid, TagId role, EntityId liege, EventId c
         for (u32 i = 0; i < h.members.size(); ++i) {
             const Member& m = h.members[i];
             if (m.promoted_id) continue;
-            i64 age = (tick - m.birth_tick) / TICKS_PER_YEAR;
-            if (age < 18 || age > 55) continue;
+            const Tick d = tick - m.birth_tick;                // age 18..55  <=>  18 years <= d < 56 years
+            if (d < 18 * TICKS_PER_YEAR || d >= 56 * TICKS_PER_YEAR) continue;
             if (!found || m.birth_tick < bt) { found = true; bt = m.birth_tick; bh = hid; bm = i; }
         }
     }
@@ -303,13 +313,15 @@ void World::rebuild_settlement_cache(Settlement& s, bool with_workers) {
         return;
     }
     for (auto& w : s.workers) w = 0;
+    // 15 <= age < 60 with age = (tick - birth) / year  <=>  15 years <= tick - birth < 60 years.
+    const Tick lo = 15 * TICKS_PER_YEAR, hi = 60 * TICKS_PER_YEAR;
     for (EntityId hid : s.households) {
         const Household& h = household(hid);
         s.population += (u32)h.members.size();
         u32 g = h.good <= (u32)NUM_GOODS ? (u32)h.good : (u32)NUM_GOODS;
         for (auto& m : h.members) {
-            i64 age = (tick - m.birth_tick) / TICKS_PER_YEAR;
-            if (age >= 15 && age < 60) s.workers[g]++;
+            const Tick d = tick - m.birth_tick;
+            s.workers[g] += (d >= lo && d < hi) ? 1u : 0u;
         }
     }
 }
@@ -320,11 +332,20 @@ void World::rebuild_derived() {
     for (auto& s : settlements) rebuild_settlement_cache(s, false);
     notable_slots.assign(144, {});
     rebuild_hp_index();
-    living.clear();
-    each_person([&](const Person& p) { if (p.flags & PF_ALIVE) living.push_back(p.id); });   // ascending already
+    living.clear(); living_row.clear();
+    for (u32 i = 0; i < (u32)persons.size(); ++i) if (persons[i].flags & PF_ALIVE) { living.push_back(persons[i].id); living_row.push_back(i); }
+    for (u32 k : horder) if (hpersons[k].flags & PF_ALIVE) { living.push_back(hpersons[k].id); living_row.push_back(ROW_HASHED | k); }   // ascending already
     each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && (p.flags & PF_NOTABLE)) add_notable_slot(p.id); });
     live_armies.clear(); live_caravans.clear();
     for (auto& p : parties) party_added(p);
+    fires_burning = 0;
+    for (auto& s : settlements) if (s.fire_active) ++fires_burning;
+    settlement_buildings.assign(settlements.size(), {});      // M3: Settlement.buildings, ascending slot
+    for (u32 i = 0; i < (u32)buildings.size(); ++i) {
+        const Building& b = buildings[i];
+        if (id_index(b.settlement) < settlement_buildings.size()) settlement_buildings[id_index(b.settlement)].push_back(i);
+    }
+    lot_index.clear(); plot_cursor.clear(); lot_index_ok = false;   // M3 plot index: rebuilt on first use (sites.cpp)
     touched.clear();
 }
 
@@ -364,6 +385,7 @@ void World::set_settlement_owner(EntityId sid, EntityId nf, EventId cause) {
     if (of) sorted_erase(faction(of).settlements, sid);
     if (nf) sorted_insert(faction(nf).settlements, sid);
     s.owner = nf; s.besieger = 0; s.siege_progress = 0;
+    if (s.site && id_index(s.site) < sites.size()) site(s.site).occupant = nf;   // M3 Site row
     EntityId of_leader = of ? faction(of).leader : 0;
     each_living([&](Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != sid || p.liege != of) return;
@@ -444,7 +466,7 @@ void World::kill_person(EntityId pid, EventId cause) {
     Person& p0 = person(pid);
     if (!(p0.flags & PF_ALIVE)) return;
     p0.flags &= ~PF_ALIVE; p0.death_tick = tick;
-    sorted_erase(living, pid);
+    living_erase(pid);
     remove_notable_slot(pid);
     if (p0.spouse && person_exists(p0.spouse)) person(p0.spouse).spouse = 0;      // widowed
     if (p0.household && (p0.flags & PF_HASHED)) {             // the member record leaves the household

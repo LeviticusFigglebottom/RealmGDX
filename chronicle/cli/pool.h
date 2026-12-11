@@ -1,13 +1,21 @@
 // std::thread TaskRunner, used by chronicle_cli AND by the GDExtension (chronicle_gd.cpp).
-// N threads in total: N-1 workers plus the calling thread. Passes arrive in rapid bursts, so
-// workers spin (with a pause instruction) for a short while before sleeping on a condition
-// variable, and the caller spins for completion. Every spin yields the CPU after a few pauses
-// (backoff), so a descheduled thread is never starved when there are more threads than cores
-// (CI runners, small laptops, or the game sharing cores with Godot and MatterSim workers).
-// Task order never matters (sorted apply), so this cannot change results.
+// N threads in total: N-1 workers plus the calling thread. Task order never matters (sorted apply),
+// so nothing here can change results.
+//
+// Passes arrive in rapid bursts (hourly notable slices, the daily economy), so dispatch must be cheap:
+// - one atomic word holds (generation, next task, task count); a task is claimed with a CAS, so a worker
+//   that wakes late for an old run can never take a task of a newer one;
+// - the caller runs tasks too and waits only until every TASK is done, never for every worker to check
+//   in, so a descheduled or sleeping worker cannot stall a pass;
+// - idle workers spin briefly (pause, then yield), then sleep on a condition variable; the caller only
+//   takes the mutex and notifies when someone is actually asleep.
+// Spinning yields the CPU after a few pauses (backoff), so a descheduled thread is never starved when
+// there are more threads than cores (CI runners, small laptops, or the game sharing cores with Godot).
 #pragma once
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
+#include <cstdint>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -19,22 +27,25 @@ public:
         for (int i = 1; i < n_; ++i) th_.emplace_back([this] { loop(); });
     }
     ~ThreadPool() override {
-        { std::lock_guard<std::mutex> l(m_); stop_ = true; }
+        { std::lock_guard<std::mutex> l(m_); stop_.store(true); }
         cv_.notify_all();
         for (auto& t : th_) t.join();
     }
     int workers() const override { return n_; }
     void run(int n, const std::function<void(int)>& fn) override {
         if (n <= 0) return;
-        fn_ = &fn; count_ = n;
-        next_.store(0, std::memory_order_relaxed);
-        pending_.store((int)th_.size(), std::memory_order_relaxed);
-        { std::lock_guard<std::mutex> l(m_); gen_.fetch_add(1, std::memory_order_release); }
-        cv_.notify_all();
-        work();
-        for (unsigned spin = 0; pending_.load(std::memory_order_acquire) != 0; ++spin) backoff(spin);
+        if (th_.empty() || n > 0xFFFF) { for (int i = 0; i < n; ++i) fn(i); return; }
+        fn_ = &fn;
+        done_.store(0, std::memory_order_relaxed);
+        const uint32_t g = ++gen_;
+        state_.store(pack(g, 0, (uint32_t)n), std::memory_order_seq_cst);   // publishes fn_ and done_ = 0
+        if (sleepers_.load(std::memory_order_seq_cst) > 0) { std::lock_guard<std::mutex> l(m_); cv_.notify_all(); }
+        work(g);
+        for (unsigned spin = 0; done_.load(std::memory_order_acquire) < n; ++spin) backoff(spin);
     }
 private:
+    static uint64_t pack(uint32_t gen, uint32_t next, uint32_t count) { return ((uint64_t)gen << 32) | (next << 16) | count; }
+    static uint32_t gen_of(uint64_t s) { return (uint32_t)(s >> 32); }
     static void pause() {
 #if defined(__x86_64__) || defined(__i386__)
         __builtin_ia32_pause();
@@ -45,30 +56,50 @@ private:
         if (spin < 64) pause();
         else std::this_thread::yield();
     }
-    void work() {
-        for (int k; (k = next_.fetch_add(1, std::memory_order_relaxed)) < count_;) (*fn_)(k);
-    }
-    void loop() {
-        unsigned long long seen = 0;
+    // Claim and run tasks of run `g` until none are left (or a newer run has replaced it).
+    void work(uint32_t g) {
+        uint64_t s = state_.load(std::memory_order_acquire);
         for (;;) {
-            for (unsigned spin = 0; spin < 200000 && gen_.load(std::memory_order_acquire) == seen; ++spin) backoff(spin);
-            if (gen_.load(std::memory_order_acquire) == seen) {
-                std::unique_lock<std::mutex> l(m_);
-                cv_.wait(l, [&] { return stop_ || gen_.load(std::memory_order_acquire) != seen; });
-            }
-            if (stop_) return;
-            seen = gen_.load(std::memory_order_acquire);
-            work();
-            pending_.fetch_sub(1, std::memory_order_release);
+            if (gen_of(s) != g) return;
+            const uint32_t next = (uint32_t)(s >> 16) & 0xFFFF, count = (uint32_t)s & 0xFFFF;
+            if (next >= count) return;
+            if (!state_.compare_exchange_weak(s, s + (1u << 16), std::memory_order_acq_rel, std::memory_order_acquire)) continue;
+            (*fn_)((int)next);
+            done_.fetch_add(1, std::memory_order_release);
+            s = state_.load(std::memory_order_acquire);
         }
     }
+    void loop() {
+        uint32_t seen = 0;
+        for (;;) {
+            // Spin (pause, then yield) for up to kSpin before sleeping: bursts of passes keep workers hot.
+            auto t0 = std::chrono::steady_clock::now();
+            uint64_t s = state_.load(std::memory_order_acquire);
+            for (unsigned spin = 0; gen_of(s) == seen && !stop_.load(std::memory_order_relaxed); ++spin) {
+                backoff(spin);
+                if ((spin & 63) == 63 && std::chrono::steady_clock::now() - t0 > kSpin) break;
+                s = state_.load(std::memory_order_acquire);
+            }
+            if (gen_of(s) == seen && !stop_.load()) {
+                std::unique_lock<std::mutex> l(m_);
+                sleepers_.fetch_add(1, std::memory_order_seq_cst);
+                cv_.wait(l, [&] { return stop_.load() || gen_of(state_.load(std::memory_order_seq_cst)) != seen; });
+                sleepers_.fetch_sub(1, std::memory_order_relaxed);
+                s = state_.load(std::memory_order_acquire);
+            }
+            if (stop_.load()) return;
+            seen = gen_of(s);
+            work(seen);
+        }
+    }
+    static constexpr std::chrono::microseconds kSpin{2000};
     int n_;
     std::vector<std::thread> th_;
     std::mutex m_;
     std::condition_variable cv_;
     const std::function<void(int)>* fn_ = nullptr;
-    int count_ = 0;
-    std::atomic<int> next_{0}, pending_{0};
-    std::atomic<unsigned long long> gen_{0};
+    uint32_t gen_ = 0;                                  // caller only
+    std::atomic<uint64_t> state_{0};                    // [generation:32][next task:16][task count:16]
+    std::atomic<int> done_{0}, sleepers_{0};
     std::atomic<bool> stop_{false};
 };

@@ -1,0 +1,97 @@
+{
+  "apart": {
+    "a_falls": 0,
+    "a_holds": 556,
+    "a_m": 265.333557128906,
+    "b_falls": 0,
+    "b_holds": 579,
+    "b_m": 258.877288818359,
+    "frames": 1200,
+    "planned_m": 504.000000000004,
+    "seconds": 20.0000000000001,
+    "spikes": 49
+  },
+  "border_sprint_0": {
+    "falls": 0,
+    "max_off_line": 0.00042724609375,
+    "metres": 300.233581542969,
+    "seconds": 19.2333333333335
+  },
+  "border_sprint_1": {
+    "falls": 0,
+    "max_off_line": 0.0,
+    "metres": 300.091156005859,
+    "seconds": 17.016666666667
+  },
+  "edge": {
+    "falls": 0,
+    "reached_x": 2150.16186523438,
+    "seconds": 10.6666666666668
+  },
+  "events_a": [],
+  "events_b": [],
+  "legacy": 0,
+  "mode": "adv",
+  "options": {
+    "budget": 3000,
+    "coll": 2,
+    "collbudget": 1500,
+    "far": 8,
+    "faron": 1,
+    "flora": 1.0,
+    "fly_speed": 10.0,
+    "fps": 60,
+    "fx": 40,
+    "fz": 9,
+    "km": 2.0,
+    "legacy": 0,
+    "lod": 8,
+    "lod_threads": 4,
+    "lodon": 1,
+    "lodshadows": 1,
+    "mesh": 10,
+    "minutes": 1.0,
+    "mode": "adv",
+    "near": 4,
+    "out": "",
+    "players": 2,
+    "seed": 7,
+    "shot": "",
+    "shots": 3,
+    "skirts": 1,
+    "speed": 10.0,
+    "spikes": 0,
+    "sunshadows": 1,
+    "threads": 6,
+    "trace": 0
+  },
+  "pass": true,
+  "real_drops": {
+    "airborne": 192,
+    "drops": 192,
+    "falls": 0
+  },
+  "teleport_other": {
+    "a_falls": 0,
+    "b_falls": 0,
+    "spikes": 93,
+    "teleports": 7
+  },
+  "total_falls": 0,
+  "walker_a": {
+    "fall_guards": 0,
+    "falls": 0,
+    "fence_holds": 2280,
+    "max_depth_m": 0.00140190124511719,
+    "respawns": 0,
+    "spawn_holds": 231
+  },
+  "walker_b": {
+    "fall_guards": 0,
+    "falls": 0,
+    "fence_holds": 718,
+    "max_depth_m": 0.0000667572021484375,
+    "respawns": 0,
+    "spawn_holds": 608
+  }
+}

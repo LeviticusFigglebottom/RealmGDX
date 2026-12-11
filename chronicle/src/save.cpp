@@ -1,7 +1,8 @@
 // Canonical serialisation, snapshot save/load and the golden state hash (SIM_CONTRACT §15, §16).
 // ONE serialiser: every table is described once by a template over the archive direction, and the
 // hash is computed over the same bytes a save contains (plan risk 7).
-// Contract chunks, in this order: KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU PSLT SCHD.
+// Contract chunks, in this order: KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU PSLT SCHD
+// (BLDG and SITE since M3: the staged Building and Site tables, §6.1).
 // Non-contract: JRNL (journal). MAP_ is omitted: the Map regenerates from seed + knobs and is
 // immutable in M1 (no roads or depletion yet).
 #include <cstdio>
@@ -78,6 +79,23 @@ template <class A> void io_settlement(A& a, Settlement& s) {
     a.v(s.fire_burned); a.v(s.fire_started); a.v(s.fire_event); a.v(s.ruined); a.v(s.caravans); a.v(s.fire_delay);
     arr(a, s.workers);          // age-banded at the last rebuild: state, not derivable at load time
 }
+// BLDG v1 (M3, §6.5): contract field order; `history` rows are {event, tick, change, detail} (M3 proposal).
+template <class A> void io_building(A& a, Building& b) {
+    a.v(b.id); a.v(b.flags); a.v(b.created); a.v(b.settlement); a.v(b.site); a.v(b.slot); a.v(b.type);
+    arr(a, b.lot); a.v(b.storeys); a.v(b.condition); a.v(b.burn); a.v(b.owner); a.v(b.built);
+    a.v(b.plan_rev); a.v(b.archetype_version);
+    vec_size(a, b.history);
+    for (auto& m : b.history) { a.v(m.event); a.v(m.tick); a.v(m.change); a.v(m.detail); }
+    a.v(b.style_culture); a.v(b.district);
+}
+// SITE v1 (M3, §6.9): contract field order; `stage` is [derived] (lairs) and not written.
+template <class A> void io_site(A& a, Site& t) {
+    a.v(t.id); a.v(t.flags); a.v(t.created); a.v(t.kind); a.v(t.biome); a.v(t.cell_x); a.v(t.cell_z);
+    arr(a, t.footprint); a.v(t.plan_seed); a.v(t.plan_rev); a.v(t.archetype_version); a.v(t.condition);
+    a.v(t.occupant); a.v(t.threat); a.v(t.population); a.v(t.dark);
+    ids(a, t.history);
+    a.v(t.hoard_value); a.v(t.sanctity); a.v(t.last_entered_tick);
+}
 template <class A> void io_province(A& a, Province& p) {
     a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.name_seed); a.v(p.owner); a.v(p.capital);
     ids(a, p.settlements); ids(a, p.neighbours);
@@ -135,6 +153,8 @@ template <class A> void pers(A& a, World& w) {
 }
 template <class A> void hous(A& a, World& w) { vec_size(a, w.households); for (auto& h : w.households) io_household(a, h); }
 template <class A> void setl(A& a, World& w) { vec_size(a, w.settlements); for (auto& s : w.settlements) io_settlement(a, s); }
+template <class A> void bldg(A& a, World& w) { vec_size(a, w.buildings); for (auto& b : w.buildings) io_building(a, b); }
+template <class A> void site(A& a, World& w) { vec_size(a, w.sites); for (auto& t : w.sites) io_site(a, t); }
 template <class A> void prov(A& a, World& w) { vec_size(a, w.provinces); for (auto& p : w.provinces) io_province(a, p); }
 template <class A> void fctn(A& a, World& w) { vec_size(a, w.factions); for (auto& f : w.factions) io_faction(a, f); }
 template <class A> void prty(A& a, World& w) { vec_size(a, w.parties); for (auto& p : w.parties) io_party(a, p); }
@@ -173,9 +193,11 @@ const ChunkDef kChunks[] = {
     {"PERS", 2, pers<Out>, pers<In>, true},   // v2: lineage_seed, parent_seed
     {"HOUS", 1, hous<Out>, hous<In>, true},
     {"SETL", 1, setl<Out>, setl<In>, true},
+    {"BLDG", 1, bldg<Out>, bldg<In>, true},   // M3 (staged until now, §6.1): Building table
     {"PROV", 1, prov<Out>, prov<In>, true},
     {"FCTN", 2, fctn<Out>, fctn<In>, true},   // v2: lineage_seed, parent_seed
     {"PRTY", 1, prty<Out>, prty<In>, true},
+    {"SITE", 1, site<Out>, site<In>, true},   // M3 (staged until now, §6.1): Site table
     {"EVNT", 2, evnt<Out>, evnt<In>, true},   // v2: deed_kind
     {"INFO", 1, info<Out>, info<In>, true},
     {"RELN", 1, reln<Out>, reln<In>, true},
@@ -290,10 +312,17 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
-    w.slots.clear();
+    w.slots.clear(); w.buildings.clear(); w.sites.clear();
+    bool staged_missing = false;
     for (auto& d : kChunks) {
         u32 cc = 0; u16 ver = 0, flags = 0; u64 len = 0; u32 crc = 0;
+        const size_t at = in.pos;
         in.v(cc); in.v(ver); in.v(flags); in.v(len); in.v(crc);
+        // A save written before a staged table landed (§6.1) simply lacks its chunk: BLDG and SITE (M3)
+        // are then rebuilt from the loaded settlements below (migration), so the saved hash cannot match.
+        if (cc != fourcc(d.tag) && (std::memcmp(d.tag, "BLDG", 4) == 0 || std::memcmp(d.tag, "SITE", 4) == 0)) {
+            in.pos = at; in.ok = true; staged_missing = true; continue;
+        }
         if (!in.ok || in.pos + len > in.n) { err = std::string("truncated chunk ") + d.tag; return false; }
         if (cc != fourcc(d.tag)) { err = std::string("expected chunk ") + d.tag; return false; }
         if (ver != d.version) { err = std::string("unsupported version of chunk ") + d.tag; return false; }
@@ -302,6 +331,16 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
         d.in(c, w);
         if (!c.ok || c.pos != c.n) { err = std::string("malformed chunk ") + d.tag; return false; }
         in.pos += (size_t)len;
+    }
+    if (staged_missing) {                                   // pre-M3 save: migrate (sites.cpp generate_sites)
+        // Settlement.households is [derived] (emptied by the load): rebuild it first, or every settlement gets
+        // only its well and shrine and the ruins at the save find no houses to stand in.
+        w.rebuild_derived();
+        for (auto& s : w.settlements) s.site = 0;
+        generate_sites(w);
+        for (auto& s : w.settlements) if (s.ruined) w.buildings_burned(s.id, s.ruined, s.fire_event);   // ruins standing at the save
+        w.rebuild_derived();
+        return true;
     }
     w.rebuild_derived();
     if (state_hash(nullptr) != hash) { err = "state hash after load differs from the saved hash"; return false; }
@@ -354,9 +393,11 @@ const RowTable kRowTables[] = {
              }},
     CHR_DENSE("HOUS", households, io_household),
     CHR_DENSE("SETL", settlements, io_settlement),
+    CHR_DENSE("BLDG", buildings, io_building),
     CHR_DENSE("PROV", provinces, io_province),
     CHR_DENSE("FCTN", factions, io_faction),
     CHR_DENSE("PRTY", parties, io_party),
+    CHR_DENSE("SITE", sites, io_site),
     CHR_DENSE("EVNT", events, io_event),
     RowTable{"INFO", [](World& w, std::vector<u64>& k) { w.each_person([&](Person& p) { k.push_back(p.id); }); },
              [](World& w, u64 key) { return w.person_exists((EntityId)key); },

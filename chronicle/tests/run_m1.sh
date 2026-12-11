@@ -17,12 +17,13 @@ echo "== build + lint + c++17 + mingw"
 
 echo "== (0) S14 knob ids + rule evaluator (C++ vs Python twin)"
 bash tests/rules.sh || fail rules
+bash tests/streams_bind.sh || fail "stream bindings (13.3)"
 
 echo "== (1) determinism: threads 1 vs 6 (forced parallel, --par-min 1), Old Empire seed 1, 100 y"
 $CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 1             > $OUT/m1_t1.txt 2>/dev/null
 $CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 6 --par-min 1 > $OUT/m1_t6.txt 2>/dev/null
 if [ "$(yr $OUT/m1_t1.txt | wc -l)" = 11 ] && cmp -s <(yr $OUT/m1_t1.txt) <(yr $OUT/m1_t6.txt); then
-  echo "threads 1 vs 6: IDENTICAL ($(yr $OUT/m1_t1.txt | wc -l) decade hashes, 13 chunk hashes each)"; else fail "threads 1 vs 6"; fi
+  echo "threads 1 vs 6: IDENTICAL ($(yr $OUT/m1_t1.txt | wc -l) decade hashes, 15 chunk hashes each)"; else fail "threads 1 vs 6"; fi
 yr $OUT/m1_t1.txt | cut -c1-50 | sed -n '1p;6p;11p'
 
 echo "== (2) save/load round-trip"
@@ -71,6 +72,11 @@ tail -9 $OUT/m1_players.txt
 echo "-- delta round trip on a big world (Old Empire seed 1, base y30 -> y100)"
 $CLI --preset $P --seed 1 --years 100 --quiet --threads 6 --delta-check 30 2>/dev/null | grep '^delta-check' | tee $OUT/m1_delta.txt
 grep -q 'BYTE-IDENTICAL.*ok$' $OUT/m1_delta.txt || fail "delta round trip"
+
+echo "== (4c) M3 sites and buildings (tests/sites.sh): invariants, byte-identical descriptors, history divergence, tokens, pre-M3 save"
+bash tests/sites.sh > $OUT/m1_sites.txt; src=$?
+cat $OUT/m1_sites.txt
+(( src == 0 )) || fail "sites"
 
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100

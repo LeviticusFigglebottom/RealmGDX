@@ -17,6 +17,7 @@
 #include "rules.h"
 #include "theme.h"
 #include "pool.h"
+#include "sites.h"
 
 using namespace chr;
 
@@ -46,8 +47,37 @@ void usage() {
                          "[--min-importance X] [--quiet] [--summary] [--trace] [--profile] [--save-at Y:path] [--load path] "
                          "[--verify-replay keyframe snapshot] [--config record.json] [--rules] [--no-rules]\n"
                          "  [--players script] [--players-reverse] [--delta-check base_year]\n"
+                         "  [--site <settlement> [--json] [--site-out path]] [--ignite <settlement>@<tick>[:intensity[:delay_h]]]\n"
+                         "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
+                         "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
                          "  trait: bold kind honest greedy pious ambitious loyal hot | 0-7;  tick: minutes | y<years>\n");
+}
+// --ignite <settlement>@<tick>[:intensity[:delay_h]]: a debug fire (host journal entry, OP_FIRE_IGNITE), the
+// history nudge of the M3 site gate (tests/sites.sh). Settlement refs as --site.
+i64 settlement_ref(const std::string& t) {
+    if (!t.empty() && t[0] == 's') return (i64)make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 1));
+    return (i64)std::strtoull(t.c_str(), nullptr, 0);
+}
+bool parse_ignite(const std::string& s, JournalEntry& e) {
+    size_t at = s.find('@');
+    if (at == std::string::npos) return false;
+    std::string tk = s.substr(at + 1);
+    i64 intensity = 110, delay = 1;
+    size_t c1 = tk.find(':');
+    if (c1 != std::string::npos) {
+        std::string rest = tk.substr(c1 + 1); tk = tk.substr(0, c1);
+        size_t c2 = rest.find(':');
+        intensity = std::atoll(rest.substr(0, c2).c_str());
+        if (c2 != std::string::npos) delay = std::atoll(rest.substr(c2 + 1).c_str());
+    }
+    if (tk.empty()) return false;
+    e = JournalEntry();
+    e.arrival = (tk[0] == 'y') ? (Tick)std::atoll(tk.c_str() + 1) * TICKS_PER_YEAR : (Tick)std::atoll(tk.c_str());
+    e.kind = JK_COMMAND;
+    e.payload[0] = OP_FIRE_IGNITE; e.payload[1] = settlement_ref(s.substr(0, at));
+    e.payload[2] = intensity < 1 ? 1 : (intensity > 255 ? 255 : intensity); e.payload[3] = delay < 1 ? 1 : (delay > 24 ? 24 : delay);
+    return e.payload[1] > 0;
 }
 bool parse_nudge(const std::string& s, JournalEntry& e) {
     size_t c1 = s.find(':'), c2 = s.find(':', c1 + 1), at = s.find('@');
@@ -173,6 +203,8 @@ int main(int argc, char** argv) {
     std::map<i64, std::string> save_at;
     std::string players_path; bool players_reverse = false; i64 delta_year = -1;
     std::vector<u8> delta_base;
+    std::string site_ref, site_out; bool site_json = false;
+    i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { usage(); std::exit(2); } return argv[++i]; };
@@ -198,6 +230,11 @@ int main(int argc, char** argv) {
         else if (a == "--players-reverse") players_reverse = true;
         else if (a == "--delta-check") delta_year = std::atoll(next().c_str());
         else if (a == "--nudge") { JournalEntry e; if (!parse_nudge(next(), e)) { usage(); return 2; } nudges.push_back(e); }
+        else if (a == "--ignite") { JournalEntry e; if (!parse_ignite(next(), e)) { usage(); return 2; } nudges.push_back(e); }
+        else if (a == "--site") site_ref = next();
+        else if (a == "--site-out") site_out = next();
+        else if (a == "--json") site_json = true;
+        else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
     if (schema.empty()) {
@@ -249,6 +286,13 @@ int main(int argc, char** argv) {
             if (rr.errors) { std::fprintf(stderr, "config rejected by %d error rule(s) (--no-rules to override)\n", rr.errors); return 1; }
         }
         ch.create(knobs, seed);
+        if (stream_scale >= 0) {
+            const RngCtx& R = ch.world().R;
+            const u32 k = stream_slot((Stream)stream_scale);
+            std::printf("stream 0x%04llx chance_scale %lld spread_scale %lld (16.16)\n", (unsigned long long)stream_scale,
+                        (long long)R.chance_scale[k], (long long)R.spread_scale[k]);
+            return 0;
+        }
     }
     WallProfiler prof;
     if (profile) ch.set_profiler(&prof);
@@ -394,6 +438,60 @@ int main(int argc, char** argv) {
         if (!same || !ok0 || !stale_refused) return 3;
     }
     auto t2 = std::chrono::steady_clock::now();
+    if (!site_ref.empty()) {
+        // M3 SiteDescriptor (sites.h): `--site X --json` prints the canonical one-line JSON (the same bytes the
+        // GDExtension's get_site_descriptor_json returns); without --json, a one-line text summary.
+        // `--site all` does every settlement, then a world line (history changes by kind, and how far the
+        // per-building ruins follow the abstract `ruined` counter).
+        std::vector<EntityId> sids;
+        if (site_ref == "all") for (auto& s : w.settlements) sids.push_back(s.id);
+        else if (site_ref == "hamlet") { for (auto& s : w.settlements) if (s.tier == 0) { sids.push_back(s.id); break; } }
+        else sids.push_back((EntityId)settlement_ref(site_ref));
+        std::string all_js;
+        u64 ch[BH_COUNT] = {}, nb = 0, ruined_b = 0, ruined_s = 0, off = 0, towns_off = 0;
+        for (EntityId sid : sids) {
+            SiteDescriptor d;
+            if (!site_descriptor(w, sid, d)) { std::fprintf(stderr, "site: no settlement %s\n", site_ref.c_str()); return 1; }
+            SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
+            std::string js = site_descriptor_json(w, d, tx);
+            all_js += js; all_js += '\n';
+            u32 n[BT_COUNT] = {}, ruined = 0, rdw = 0, aband = 0; size_t marks = 0;
+            u32 c[BH_COUNT] = {};
+            for (const Building* b : d.buildings) {
+                n[b->type < BT_COUNT ? b->type : 0]++;
+                ruined += (b->flags & BF_RUINED) != 0; aband += (b->flags & BF_ABANDONED) != 0; marks += b->history.size();
+                if ((b->flags & BF_RUINED) && (b->type == BT_COTTAGE || b->type == BT_FARMSTEAD)) ++rdw;
+                for (auto& m : b->history) if (m.change < BH_COUNT) { ++c[m.change]; ++ch[m.change]; }
+            }
+            nb += d.buildings.size(); ruined_b += rdw; ruined_s += d.ruined;
+            u32 diff = rdw > d.ruined ? rdw - d.ruined : d.ruined - rdw;
+            off += diff; towns_off += diff != 0;
+            if (site_json) std::printf("%s\n", js.c_str());
+            else
+                std::printf("site %s (#%llu, %s, %s): %zu buildings (cottage %u, farmstead %u, barn %u, shrine %u, well %u), ruined %u "
+                            "(dwellings %u, settlement.ruined %u), abandoned %u, %zu history rows (founded %u built %u expanded %u burned %u "
+                            "rebuilt %u abandoned %u converted %u reoccupied %u demolished %u), site history %zu, plan_rev %u\n",
+                            tx.name.c_str(), (unsigned long long)id_serial(sid), tier_token(d.tier), tx.biome.c_str(), d.buildings.size(),
+                            n[BT_COTTAGE], n[BT_FARMSTEAD], n[BT_BARN], n[BT_WAYSIDE_SHRINE], n[BT_WELL], ruined, rdw, (unsigned)d.ruined, aband, marks,
+                            c[BH_FOUNDED], c[BH_BUILT], c[BH_EXPANDED], c[BH_BURNED], c[BH_REBUILT], c[BH_ABANDONED], c[BH_CONVERTED], c[BH_REOCCUPIED],
+                            c[BH_DEMOLISHED], d.row->history.size(), (unsigned)d.row->plan_rev);
+        }
+        if (sids.size() > 1 && !site_json)
+            std::printf("sites world: %zu settlements, %llu buildings; history founded %llu built %llu expanded %llu burned %llu rebuilt %llu "
+                        "abandoned %llu converted %llu reoccupied %llu demolished %llu cleared %llu; ruined dwellings %llu vs settlement.ruined %llu "
+                        "(off by %llu in %llu towns); lot overlaps %llu; invariant violations %llu\n",
+                        sids.size(), (unsigned long long)nb, (unsigned long long)ch[BH_FOUNDED], (unsigned long long)ch[BH_BUILT],
+                        (unsigned long long)ch[BH_EXPANDED], (unsigned long long)ch[BH_BURNED], (unsigned long long)ch[BH_REBUILT],
+                        (unsigned long long)ch[BH_ABANDONED], (unsigned long long)ch[BH_CONVERTED], (unsigned long long)ch[BH_REOCCUPIED],
+                        (unsigned long long)ch[BH_DEMOLISHED], (unsigned long long)ch[BH_CLEARED], (unsigned long long)ruined_b, (unsigned long long)ruined_s,
+                        (unsigned long long)off, (unsigned long long)towns_off, (unsigned long long)lot_overlaps(w),
+                        (unsigned long long)site_invariant_violations(w));
+        if (!site_out.empty()) {
+            FILE* f = std::fopen(site_out.c_str(), "wb");
+            if (!f || std::fwrite(all_js.data(), 1, all_js.size(), f) != all_js.size()) { std::fprintf(stderr, "site: cannot write %s\n", site_out.c_str()); return 1; }
+            std::fclose(f);
+        }
+    }
 
     if (summary) {
         std::printf("--- summary at year %lld ---\n", (long long)year_of(w.tick));

@@ -24,7 +24,8 @@ The library never sees theme nouns (`make lint`). Design notes, numbers and devi
 | `src/knob_ids.h` | GENERATED from `data/config/schema.json` (v2) by `tools/gen_knob_ids.py`: `KnobId`, keys, types, scopes (world/player/machine), a key-sorted index, rule ids. `Knobs` stores values in a table indexed by `KnobId`. Text keys become ids only at the config boundary (schema, presets, `--set`, save header, rule expressions), which is also where the schema's `requested_aliases` and `option_migrations` apply. Only world-scope knobs enter KNOB and the hash |
 | `src/rules.h rules.cpp` | C++ evaluator for the 24 validation rules (S14); Python twin `tools/rules_ref.py` |
 | `src/players.cpp` | PlayerSlot table, the P0 Inbox (journal sorted by arrival, slot, seq), PlayerCommand validation (slot owns actor, client_seq = last + 1), join/leave, focus provinces, compression requests, Deeds (§10.1, §20) |
-| `src/save.cpp` | ONE serialiser for save/load, the state hash and the delta encoders (§15, §16, §19.1); chunks KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU PSLT SCHD (+JRNL), each with its own version |
+| `src/sites.h sites.cpp` | M3: Site rows (one per settlement) and Building rows (cottage, farmstead, barn, wayside_shrine, well) with per-building history driven by the sim's own outcomes (founding, growth, fire, firebreak, rebuild, abandonment, conversion); plot spiral and roads; the SiteDescriptor (JSON for the CLI, Dictionary for Godot) |
+| `src/save.cpp` | ONE serialiser for save/load, the state hash and the delta encoders (§15, §16, §19.1); chunks KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU PSLT SCHD (+JRNL), each with its own version; a pre-M3 save (no BLDG/SITE) loads and is migrated |
 | `theme/theme.*` | fantasy names, event sentences, realm/biome colours |
 | `tools/` | `gen_knob_ids.py`, `rules_ref.py`, `rng_stream.cpp` (raw RNG output for PractRand, S13) |
 | `gdx/` | `build.sh` (WSL, MinGW, private godot-cpp copy), `SConstruct`, `src/chronicle_gd.*` binding |
@@ -42,12 +43,15 @@ The library never sees theme nouns (`make lint`). Design notes, numbers and devi
                   [--verify-replay keyframe.sav snapshot.sav]
                   [--config record.json] [--rules] [--no-rules]
                   [--players script.txt] [--players-reverse] [--delta-check base_year]
+                  [--site <settlement>|hamlet|all [--json] [--site-out file]] [--ignite <settlement>@<tick>[:intensity[:delay_h]]]
 `--config` takes a preset or a saved Custom record (`format: realm-config`, `preset` + `overrides`). Every create
 evaluates the validation rules: `error` rules refuse the config, `adjust` rules apply their fix (R05 trims
 `settlement.density`), `warn` rules are printed. `--rules` prints the hits and every `$derived` value, then exits.
 `--players` plays a script of player inputs (format: `tests/players/two_players.txt`). `--delta-check Y` encodes
 the delta from the year-Y snapshot to the end state, applies it to a fresh load of that snapshot, and requires
-the result to be byte-identical. Each table in a delta carries its chunk version, and the gate also checks that
+the result to be byte-identical. `--site s4 --json` prints settlement #4's SiteDescriptor at the end of the run
+(one line, the same bytes as the GDExtension's `get_site_descriptor_json`); `--site all` prints a summary per
+settlement and a world line with the building-table invariants. `--ignite s4@y20:200:6` journals a debug fire (an id that is not a settlement of the world is ignored). `--stream-scale 0x0903` prints a stream's resolved §13.3 chance/spread scale after worldgen and exits (`tests/streams_bind.sh`). Each table in a delta carries its chunk version, and the gate also checks that
 a delta whose chunk version this build does not read is refused (§19.1 item 17).
 
 ## Watch mode
@@ -74,7 +78,9 @@ These are read-only views plus journaled commands. Godot never writes World.
   `events_since(index, min_importance, major_only)`, `why(event_id)` (the cause chain), `get_summary`.
 - Map: `map_size`, `cell_vox`, `world_size_vox`, `render_map(mode)` (0 political, 1 terrain, 2 provinces),
   `biome_raster`, `province_raster`.
-- Commands: `nudge(target, trait, delta)`, journaled for the next tick.
+- Commands: `nudge(target, trait, delta)` and `debug_ignite(settlement_id, intensity, delay_hours)`, journaled for the next tick.
+- Sites (M3): `get_site_descriptor(settlement_id) -> Dictionary` (footprint, roads, buildings with type, role, lot,
+  storeys, condition, flags, owner, plan_seed and history) and `get_site_descriptor_json(settlement_id)`.
 - Players (§20). Every call is journaled for the next tick and applied in P0:
   - `player_join(slot, settlement_id, adopt_person)` and `player_leave(slot, client_seq)`;
   - `submit(actor_id, slot, op, args, client_seq)`, where op is 0 travel, 1 buy, 2 sell, 3 pay or 4 rest;
@@ -128,9 +134,14 @@ Outputs go to `tests/out/`.
 - **The Map is immutable in M1.** It regenerates from seed and knobs at load, and there is no MAP_ chunk.
 - **Frontier Colonies** starts with no realms; colonies are chartered by free notables (`politics.colony_founding`)
   and take in free holds by fealty. Free folk replace their dead headmen.
-- **Perf still misses the M1 S11 target** (400 settlements × 100 y in under 4 s). On 2026-12-10 the sim took
-  15.4–17.8 s on 1 thread and 14.3–16.9 s on 6 threads on a busy desktop; before the optimisation pass it took
-  36.1 s and 28.3 s. Every optimisation in that pass was checked bit-identical:
+- **Perf still misses the M1 S11 target** (400 settlements × 100 y in under 4 s). After the S11 pass of
+  2026-12-11 the sim takes 13.0 s (1 thread) and 11.1 s (6 threads) for the Linux CLI, and 15.4 s and 11.2 s for
+  the MinGW exe on Windows (best of 3 on a busy desktop; 1.20–1.28× faster on Linux, 1.42–1.51× on Windows).
+  That pass made person lookups single-probe, sped up the 64-bit fixed-point and isqrt paths, replaced the
+  command merge sort with a bucketed span sort, rewrote the thread pool, and removed apply-side allocations.
+  `docs/M1_TRACK_S.md` §2 has the details. On 2026-12-10 the sim took 15.4–17.8 s on 1 thread and 14.3–16.9 s
+  on 6 threads; before the first optimisation pass it took 36.1 s and 28.3 s. Every optimisation in the first
+  pass was checked bit-identical:
   - a hashed-person index;
   - live-person, army and caravan lists;
   - cached route distances;

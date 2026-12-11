@@ -6,6 +6,7 @@
 #include "knobs.h"
 #include "rules.h"
 #include "theme.h"
+#include "sites.h"
 
 using namespace godot;
 
@@ -296,6 +297,101 @@ bool Chronicle::nudge(int64_t target, int64_t trait, int64_t delta) {
     return true;
 }
 
+bool Chronicle::debug_ignite(int64_t settlement_id, int64_t intensity, int64_t delay_hours) {
+    const chr::EntityId sid = (chr::EntityId)settlement_id;
+    if (!ok() || chr::id_type(sid) != chr::T_SETTLEMENT || chr::id_hashed(sid) || chr::id_serial(sid) == 0 ||
+        chr::id_index(sid) >= ch_->world().settlements.size())
+        return false;                                 // a stale id is refused here (and ignored by the applier)
+    chr::JournalEntry e;
+    e.arrival = next_arrival(); e.kind = chr::JK_COMMAND;
+    e.payload[0] = chr::OP_FIRE_IGNITE; e.payload[1] = settlement_id;
+    e.payload[2] = intensity < 1 ? 1 : (intensity > 255 ? 255 : intensity);
+    e.payload[3] = delay_hours < 1 ? 1 : (delay_hours > 24 ? 24 : delay_hours);
+    ch_->submit(e);
+    return true;
+}
+
+// ---- M3 SiteDescriptor (chronicle/src/sites.h) ----
+namespace {
+PackedInt32Array ints(const chr::i32* v, int n) { PackedInt32Array a; for (int i = 0; i < n; ++i) a.push_back(v[i]); return a; }
+}
+String Chronicle::get_site_descriptor_json(int64_t settlement_id) const {
+    if (!ok()) return String();
+    const chr::World& w = ch_->world();
+    chr::SiteDescriptor d;
+    if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return String();
+    chr::SiteText tx{theme::place_name(d.name_seed), theme::biome_name(d.biome)};
+    return S(chr::site_descriptor_json(w, d, tx));
+}
+Dictionary Chronicle::get_site_descriptor(int64_t settlement_id) const {
+    Dictionary out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    chr::SiteDescriptor d;
+    if (!chr::site_descriptor(w, (chr::EntityId)settlement_id, d)) return out;
+    out["schema"] = "realm-site-descriptor/1";
+    out["settlement"] = (int64_t)d.settlement; out["site"] = (int64_t)d.site; out["tick"] = (int64_t)d.tick;
+    out["year"] = (int64_t)chr::year_of(d.tick);
+    out["name"] = S(theme::place_name(d.name_seed)); out["name_seed"] = (int64_t)d.name_seed;
+    out["kind"] = StringName(chr::site_role_token(d.row->kind)); out["settlement_kind"] = StringName(chr::tier_token(d.tier));
+    out["tier"] = (int64_t)d.tier;
+    out["founding_reason"] = StringName(chr::founding_reason_token(d.founding_reason)); out["founded"] = (int64_t)d.founded;
+    out["culture"] = (int64_t)d.culture; out["faith"] = (int64_t)d.faith; out["owner"] = (int64_t)d.owner;
+    out["biome_class"] = StringName(chr::biome_class_token(d.biome)); out["biome"] = StringName(theme::biome_name(d.biome));
+    out["wealth_tier"] = (int64_t)d.wealth_tier; out["prosperity"] = fxd(d.prosperity);
+    out["population"] = (int64_t)d.population; out["households"] = (int64_t)d.households;
+    out["centre"] = Vector2i(d.row->cell_x, d.row->cell_z);
+    out["footprint"] = ints(d.row->footprint, 4);
+    out["plan_seed"] = (int64_t)d.row->plan_seed; out["plan_rev"] = (int64_t)d.row->plan_rev;
+    out["archetype_version"] = (int64_t)d.row->archetype_version; out["condition"] = (int64_t)d.row->condition;
+    out["ruined"] = (int64_t)d.ruined; out["fire_active"] = (int64_t)d.fire_active;
+    Array roads;
+    for (auto& r : d.roads) {
+        Dictionary rd;
+        rd["to"] = (int64_t)r.to; rd["from"] = Vector2i(r.from[0], r.from[1]); rd["end"] = Vector2i(r.end[0], r.end[1]);
+        roads.push_back(rd);
+    }
+    out["roads"] = roads;
+    static const char* fl[] = {"ruined", "burning", "under_construction", "abandoned", "firebreak", "well", "cleared"};
+    Array blds;
+    for (const chr::Building* b : d.buildings) {
+        Dictionary bd;
+        bd["id"] = (int64_t)b->id; bd["slot"] = (int64_t)b->slot;
+        bd["type"] = StringName(chr::building_type_token(b->type));
+        bd["role"] = StringName(chr::building_role_token(chr::building_role_of(b->type)));
+        bd["lot"] = ints(b->lot, 4); bd["storeys"] = (int64_t)b->storeys; bd["condition"] = (int64_t)b->condition; bd["burn"] = (int64_t)b->burn;
+        Array flags;
+        for (int k = 0; k < 7; ++k) if (b->flags & (1u << k)) flags.push_back(StringName(fl[k]));
+        bd["flags"] = flags;
+        bd["owner"] = (int64_t)b->owner; bd["built"] = (int64_t)b->built; bd["plan_rev"] = (int64_t)b->plan_rev;
+        bd["plan_seed"] = (int64_t)chr::building_plan_seed(w, *b); bd["archetype_version"] = (int64_t)b->archetype_version;
+        bd["style_culture"] = (int64_t)b->style_culture; bd["district"] = (int64_t)b->district;
+        Array hist;
+        for (auto& m : b->history) {
+            Dictionary hd;
+            hd["tick"] = (int64_t)m.tick; hd["change"] = StringName(chr::building_change_token(m.change));
+            hd["event"] = (int64_t)m.event;
+            hd["event_kind"] = (int64_t)(m.event && chr::id_index(m.event) < w.events.size() ? w.event(m.event).kind : 0);
+            hd["detail"] = (int64_t)m.detail;
+            hist.push_back(hd);
+        }
+        bd["history"] = hist;
+        blds.push_back(bd);
+    }
+    out["buildings"] = blds;
+    Array sh;
+    for (chr::EventId ev : d.row->history) {
+        if (chr::id_index(ev) >= w.events.size()) continue;
+        const chr::Event& e = w.event(ev);
+        Dictionary hd;
+        hd["event"] = (int64_t)ev; hd["tick"] = (int64_t)e.tick; hd["kind"] = (int64_t)e.kind;
+        hd["kind_token"] = StringName(chr::event_kind_token(e.kind)); hd["p0"] = (int64_t)e.payload[0]; hd["p1"] = (int64_t)e.payload[1];
+        sh.push_back(hd);
+    }
+    out["history"] = sh;
+    return out;
+}
+
 // ---- players (SIM_CONTRACT §20): every call journals an entry that P0 applies at the next tick ----
 chr::Tick Chronicle::next_arrival() const { return std::max<chr::Tick>(ch_->world().next_tick, ch_->world().tick + 1); }
 bool Chronicle::player_join(int64_t slot, int64_t settlement_id, int64_t adopt_person) {
@@ -383,6 +479,9 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("biome_raster"), &Chronicle::biome_raster);
     ClassDB::bind_method(D_METHOD("province_raster"), &Chronicle::province_raster);
     ClassDB::bind_method(D_METHOD("nudge", "target", "trait", "delta"), &Chronicle::nudge);
+    ClassDB::bind_method(D_METHOD("debug_ignite", "settlement_id", "intensity", "delay_hours"), &Chronicle::debug_ignite);
+    ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &Chronicle::get_site_descriptor);
+    ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &Chronicle::get_site_descriptor_json);
     ClassDB::bind_method(D_METHOD("player_join", "slot", "settlement_id", "adopt_person"), &Chronicle::player_join);
     ClassDB::bind_method(D_METHOD("player_leave", "slot", "client_seq"), &Chronicle::player_leave);
     ClassDB::bind_method(D_METHOD("submit", "actor_id", "slot", "op", "args", "client_seq"), &Chronicle::submit_command);

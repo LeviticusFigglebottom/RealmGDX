@@ -3,6 +3,7 @@
 // "extension" marker are appended to the contract table (reported in docs/M1_TRACK_S.md).
 // [derived] fields are rebuilt from the others and are neither saved nor hashed.
 #pragma once
+#include <map>
 #include <string>
 #include <vector>
 #include "core_tokens.h"
@@ -95,6 +96,52 @@ struct Settlement {
 };
 enum SettlementFlag : u32 { SF_FAMINE = 1 };
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
+
+// §6.5 Building history row. The contract field is `history: EventId list`; M3 proposes typed rows
+// (BuildingPlan.history[] of GAME_PLAN §4.11) because several changes have no Event of their own in the
+// M1 log (a household moving in or out, a partial rebuild): `event` is the Event recorded for the change,
+// or the event it answers when there is none (0 = none); `detail` is change-specific (CONVERTED: the old
+// type; EXPANDED: the new storeys; ABANDONED/REOCCUPIED: the household serial).
+struct BuildingMark { EventId event = 0; Tick tick = 0; u8 change = 0; u32 detail = 0; };
+// §6.5 Building (BLDG chunk, M3). Rows are append-only (a ruin keeps its row and its plot).
+struct Building {
+    EntityId id = 0; u32 flags = 0; Tick created = 0;
+    EntityId settlement = 0, site = 0;
+    u16 slot = 0;                        // per-settlement serial (0 = the well on the green); picks the plot
+    TagId type = BT_NONE;                // `bt.<id>`
+    i32 lot[4] = {};                     // VPos x0, z0, x1, z1 (voxels, world space)
+    u8 storeys = 1;
+    u8 condition = 255;                  // Lvl
+    u8 burn = 0;                         // Lvl
+    EntityId owner = 0;                  // Household (dwellings, barns), Person (player-built), 0 = the community / vacant
+    Tick built = 0;                      // when the current fabric went up (rebuilds reset it)
+    u16 plan_rev = 0;                    // bumped on every history change (plan cache key, §4.4, §15.4)
+    u16 archetype_version = 1;
+    std::vector<BuildingMark> history;   // append-only
+    CultureId style_culture = 0;         // the builder's culture at build time
+    u8 district = 0;
+};
+// §6.9 Site (SITE chunk, M3). M3 creates one per settlement (kind SR_SETTLEMENT).
+struct Site {
+    EntityId id = 0; u32 flags = 0; Tick created = 0;
+    TagId kind = SR_SETTLEMENT;
+    u16 biome = 0;                       // BiomeId: the core biome class (BiomeClass); the theme maps it to a registry biome
+    i32 cell_x = 0, cell_z = 0;          // VPos (x, z) of the site's anchor (the green)
+    i32 footprint[4] = {};               // VPos x0, z0, x1, z1: bounding box of every lot
+    u32 plan_seed = 0;                   // (u32)(rng(seed, site, CNT_SettlementPlan, plan_rev, 0) >> 32)
+    u16 plan_rev = 0;
+    u16 archetype_version = 1;
+    u8 condition = 255;                  // Lvl: 255 = whole, falls with the share of ruined dwellings
+    EntityId occupant = 0;               // faction
+    fx threat = 0;
+    u16 population = 0;
+    u8 dark = 0;
+    std::vector<EventId> history;        // settlement-level events that change the place (tier, fire, sack, capture)
+    fxl hoard_value = 0;
+    fx sanctity = 0;
+    Tick last_entered_tick = -1;
+    // [derived] stage (lairs only)
+};
 
 struct Province {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
@@ -237,6 +284,8 @@ struct World {
     std::vector<Faction> factions;
     std::vector<Party> parties;
     std::vector<Situation> situations;
+    std::vector<Building> buildings;     // BLDG (M3)
+    std::vector<Site> sites;             // SITE (M3)
     std::vector<Event> events;
     std::vector<Reaction> reactions;     // queued for P1 of a later tick
     u32 reaction_seq = 0;
@@ -258,8 +307,20 @@ struct World {
     // [derived] caches, rebuilt deterministically (never saved, never hashed; rebuild_derived() after load).
     std::vector<std::vector<EntityId>> notable_slots;   // 144 weekly slots -> notable ids (sorted)
     std::vector<EntityId> living;                       // alive persons, ascending id (= canonical order, §6.1)
+    std::vector<u32> living_row;                        // parallel to living: row ref (bit 31 = hpersons), so scans skip the id lookup
     std::vector<EntityId> live_armies;                  // alive army parties, ascending id
     std::vector<EntityId> live_caravans;                // alive caravan parties, ascending id
+    u32 fires_burning = 0;                              // settlements with fire_active (the hourly fire scan is skipped at 0)
+    std::vector<std::vector<u32>> settlement_buildings; // settlement index -> building indices, ascending slot (= Settlement.buildings)
+    // M3 plot index (sites.cpp): building indices by the 256-voxel bucket of their lot centre (every settlement), and
+    // per settlement the spiral cursor before which every plot is taken, a road or covered by a lot. Lots are never
+    // removed, so the cursor only advances and "the first free plot" is a pure function of the Building table:
+    // after load the index is rebuilt lazily (lot_index_ok = false) and the cursor restarts at the green.
+    struct PlotCursor { i32 r = 0, t = 0; };
+    std::map<u64, std::vector<u32>> lot_index;
+    std::vector<PlotCursor> plot_cursor;
+    bool lot_index_ok = false;
+    std::vector<Member> scratch_keep, scratch_moved;    // APPLY scratch (OP_HOUSEHOLD_YEAR), reused to avoid allocations
     struct HpSlot { EntityId id; u32 index; };
     std::vector<HpSlot> hp_index;                       // open-addressing id -> hpersons index (lookups only, never iterated)
 
@@ -268,7 +329,15 @@ struct World {
     const Person& person(EntityId id) const { return id_hashed(id) ? *hperson(id) : persons[id_index(id)]; }
     Person* hperson(EntityId id);
     const Person* hperson(EntityId id) const;
-    bool person_exists(EntityId id) const;
+    bool person_exists(EntityId id) const { return find_person(id) != nullptr; }
+    // One lookup: the row of a person id, or null if there is none (any id type).
+    const Person* find_person(EntityId id) const {
+        if (!id || id_type(id) != T_PERSON) return nullptr;
+        if (id_hashed(id)) return hperson(id);
+        return id_index(id) < persons.size() ? &persons[id_index(id)] : nullptr;
+    }
+    Person* find_person(EntityId id) { return const_cast<Person*>(static_cast<const World*>(this)->find_person(id)); }
+    bool person_alive(EntityId id) const { const Person* p = find_person(id); return p && (p->flags & PF_ALIVE); }
     Household& household(EntityId id) { return households[id_index(id)]; }
     const Household& household(EntityId id) const { return households[id_index(id)]; }
     Settlement& settlement(EntityId id) { return settlements[id_index(id)]; }
@@ -282,14 +351,41 @@ struct World {
     Situation& situation(EntityId id) { return situations[id_index(id)]; }
     const Situation& situation(EntityId id) const { return situations[id_index(id)]; }
     const Event& event(EventId id) const { return events[id_index(id)]; }
+    Building& building(EntityId id) { return buildings[id_index(id)]; }
+    const Building& building(EntityId id) const { return buildings[id_index(id)]; }
+    Site& site(EntityId id) { return sites[id_index(id)]; }
+    const Site& site(EntityId id) const { return sites[id_index(id)]; }
 
     // All persons in ascending ID order (serial first; hashed IDs are larger).
     template <class F> void each_person(F&& f) { for (auto& p : persons) f(p); for (u32 k : horder) f(hpersons[k]); }
     template <class F> void each_person(F&& f) const { for (auto& p : persons) f(p); for (u32 k : horder) f(hpersons[k]); }
     // Alive persons only, in the same ascending-ID order as each_person (perf, M1 S11): a scan whose
     // body ignores dead persons gives identical results through either.
-    template <class F> void each_living(F&& f) { for (size_t i = 0; i < living.size(); ++i) f(person(living[i])); }
-    template <class F> void each_living(F&& f) const { for (EntityId id : living) f(person(id)); }
+    // Rows of hashed persons are scattered (random ids), so scans prefetch a few rows ahead (perf only).
+    template <class F> void each_living(F&& f) {
+        for (size_t i = 0; i < living_row.size(); ++i) {
+            if (i + kScanAhead < living_row.size()) prefetch_row(living_row[i + kScanAhead]);
+            f(row(living_row[i]));
+        }
+    }
+    template <class F> void each_living(F&& f) const {
+        const size_t n = living_row.size();
+        for (size_t i = 0; i < n; ++i) {
+            if (i + kScanAhead < n) prefetch_row(living_row[i + kScanAhead]);
+            f(row(living_row[i]));
+        }
+    }
+    static constexpr size_t kScanAhead = 8;
+    void prefetch_row(u32 r) const { prefetch_person(&row(r)); }
+    static void prefetch_person(const Person* p) {
+        const char* b = reinterpret_cast<const char*>(p);
+        for (size_t o = 0; o < sizeof(Person); o += 64) __builtin_prefetch(b + o);
+    }
+    static constexpr u32 ROW_HASHED = 0x80000000u;
+    Person& row(u32 r) { return (r & ROW_HASHED) ? hpersons[r & ~ROW_HASHED] : persons[r]; }
+    const Person& row(u32 r) const { return (r & ROW_HASHED) ? hpersons[r & ~ROW_HASHED] : persons[r]; }
+    void living_insert(EntityId id);                 // keeps living and living_row sorted together
+    void living_erase(EntityId id);
 
     // --- helpers shared by systems ---
     bool alive(const Person& p) const { return p.flags & PF_ALIVE; }
@@ -330,6 +426,14 @@ struct World {
     void learn(Person& p, const Event& e, u8 hops, u8 salience);   // INFO row (valence from p's traits)
     void witness(EventId ev);                        // notables who see or hear of a major event at once
 
+    // --- M3 Sites and Buildings (sites.cpp). APPLY phase / worldgen only; no draw on any existing stream ---
+    void settle_buildings(EntityId sid);             // after a settlement's households changed (the `touched` loop)
+    void buildings_firebreak(EntityId sid, EventId ev);
+    void buildings_burned(EntityId sid, u32 n, EventId ev);
+    void buildings_rebuilt(EntityId sid, u32 n, EventId ev);
+    void buildings_cleared(EntityId sid, u32 n, EventId ev);  // the counter dropped without a rebuild (OP_FIRE_END clamp)
+    void site_event(const Event& e);                 // emit() hook: settlement events that change the place
+
     // --- players (§20): no singleton; everything goes through the slot table ---
     PlayerSlot* slot_row(u8 slot);
     const PlayerSlot* slot_row(u8 slot) const;
@@ -342,6 +446,8 @@ struct World {
 
 // Worldgen (worldgen.cpp): builds year-0 state from P and R.
 void generate_world(World& w);
+// M3 (sites.cpp): one Site per settlement and the founding-to-year-0 building history; run at the end of worldgen.
+void generate_sites(World& w);
 // Resolve knobs into P and R (worldgen.cpp).
 void resolve_params(World& w, const Knobs& k, u64 seed);
 // Valence of an event for one person, from that person's traits and allegiance (world.cpp).

@@ -10,7 +10,12 @@ namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 constexpr fx tr(const Person& p, int t) { return FXR(p.traits[t], 100); }
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
-bool alive(const World& w, EntityId id) { return id && w.person_exists(id) && (w.person(id).flags & PF_ALIVE); }
+bool alive(const World& w, EntityId id) { return w.person_alive(id); }
+// The row of a living person, or null (one id lookup instead of alive() + person()).
+const Person* living_row(const World& w, EntityId id) {
+    const Person* p = w.find_person(id);
+    return p && (p->flags & PF_ALIVE) ? p : nullptr;
+}
 
 i32 compat(const Person& a, const Person& b) {                                  // §7.1, continuous (M1)
     static const i32 wt[NUM_TRAITS] = {1, 3, 3, 1, 1, 1, 1, 1};
@@ -39,10 +44,6 @@ i32 facts_about(const World& w, const Person& p, EntityId subject) {
     }
     sum *= 3;
     return (i32)(sum < -450 ? -450 : (sum > 450 ? 450 : sum));
-}
-bool has_fact(const Person& p, EventId e) {
-    auto it = std::lower_bound(p.facts.begin(), p.facts.end(), e, [](const Fact& f, EventId v) { return f.event < v; });
-    return it != p.facts.end() && it->event == e;
 }
 bool kin(const World& w, const Person& a, const Person& b) {
     if (a.parent == b.id || b.parent == a.id || (a.parent && a.parent == b.parent)) return true;
@@ -139,12 +140,15 @@ void intent_notable(Ctx& c) {
     RngCursor rr = c.rng(Stream::PPL_Rumour), ro = c.rng(Stream::PPL_Opinion);
     if (!p.rels.empty()) {
         const Rel& r = p.rels[rr.below((u32)p.rels.size())];
-        if (alive(w, r.to)) {
-            const Person& o = w.person(r.to);
+        if (const Person* op = living_row(w, r.to)) {
+            const Person& o = *op;
             const Fact* best = nullptr; i32 bs = 0;
+            // Both fact lists are sorted by event: one merge walk answers "has o heard it?" for each.
+            size_t j = 0;
             for (auto& f : p.facts) {
+                while (j < o.facts.size() && o.facts[j].event < f.event) ++j;
                 i32 s = eff_salience(w, f);
-                if (s > bs && !has_fact(o, f.event)) { bs = s; best = &f; }
+                if (s > bs && !(j < o.facts.size() && o.facts[j].event == f.event)) { bs = s; best = &f; }
             }
             if (best && rr.chance(F(6, 10))) c.emit(OP_SHARE_FACT, o.id, (i64)best->event, bs * 3 / 4);
             if (!(r.bonds & BOND_LIEGE)) {                       // acquaintances drift by temperament
@@ -188,7 +192,7 @@ void intent_notable(Ctx& c) {
             const Situation& s = w.situation(f.plot);
             const Rel* lr = w.rel(p, s.wanting[0]);
             i32 friends = 0;
-            for (auto& e : p.rels) if (e.opinion > 200 && alive(w, e.to) && w.person(e.to).plot == s.id) ++friends;
+            for (auto& e : p.rels) if (e.opinion > 200) { const Person* q = living_row(w, e.to); if (q && q->plot == s.id) ++friends; }
             if (!lr && !friends && !p.office) return;                  // office holders are reached by letter at court
             fx ol = FXR(lr ? lr->opinion : 0, 1000);
             fx u = fx_mul(-FX_ONE, o);
@@ -351,11 +355,12 @@ bool apply_people(World& w, const Command& c, const i64* ext) {
     case OP_SHARE_FACT: {
         EntityId to = c.target;
         EventId ev = (EventId)c.a[0];
-        if (!alive(w, to) || !ev || id_index(ev) >= w.events.size()) return true;
-        Person& o = w.person(to);
+        Person* op = w.find_person(to);
+        if (!op || !(op->flags & PF_ALIVE) || !ev || id_index(ev) >= w.events.size()) return true;
+        Person& o = *op;
         u8 hops = 1;
-        if (alive(w, c.issuer))
-            for (auto& f : w.person(c.issuer).facts) if (f.event == ev) { hops = (u8)std::min(250, f.hops + 1); break; }
+        if (const Person* from = living_row(w, c.issuer))
+            for (auto& f : from->facts) if (f.event == ev) { hops = (u8)std::min(250, f.hops + 1); break; }
         w.learn(o, w.event(ev), hops, (u8)std::clamp<i64>(c.a[1], 0, 255));
         return true;
     }

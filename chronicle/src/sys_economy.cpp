@@ -162,13 +162,13 @@ void intent_caravan(Ctx& c) {
             if (w.at_war(home.owner, d.owner)) continue;
             if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;          // 3 km: not worth the risk
             fxl v = 0, cargo[NUM_GOODS] = {};
-            for (int g = 0; g < NUM_GOODS; ++g) {
-                fxl surplus = home.stock[g] - home.demand[g] * 3 / 2;
-                if (surplus <= 0) continue;
-                fx margin = fx_sub(d.price_smoothed[g], fx_mul(home.price_smoothed[g], F(115, 100)));
-                if (margin <= 0) continue;
-                fxl amt = fxl_min(fxl_min(surplus / 4, d.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE));
-                cargo[g] = amt; v += fxl_mul(amt, margin);
+            for (int g = 0; g < NUM_GOODS; ++g) {           // branch-free (perf, S11): a good adds 0 unless both hold
+                const fxl surplus = home.stock[g] - home.demand[g] * 3 / 2;
+                const fx margin = fx_sub(d.price_smoothed[g], fx_mul(home.price_smoothed[g], F(115, 100)));
+                const fxl amt = fxl_min(fxl_min(surplus / 4, d.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE));
+                const bool take = surplus > 0 && margin > 0;
+                cargo[g] = take ? amt : 0;
+                v += take ? fxl_mul(amt, margin) : 0;
             }
             v -= fxl_from_int(w.route_dist[id_index(home.id)][ri] / 4000);          // a day's road costs
             if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
@@ -368,9 +368,13 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         return true;
     }
     case OP_FIRE_IGNITE: {
+        // The one fire op whose target comes from outside (journal: --ignite, Chronicle.debug_ignite, a save's
+        // journal): a stale or invalid settlement id is ignored, never dereferenced.
+        if (id_type(c.target) != T_SETTLEMENT || id_hashed(c.target) || id_serial(c.target) == 0 || id_index(c.target) >= w.settlements.size())
+            return true;
         Settlement& s = w.settlement(c.target);
         if (s.fire_active) return true;
-        s.fire_active = 1; s.fire_intensity = (u8)c.a[0]; s.fire_burned = 0; s.fire_flags = 0; s.fire_response = w.P.fire_response;
+        s.fire_active = 1; ++w.fires_burning; s.fire_intensity = (u8)c.a[0]; s.fire_burned = 0; s.fire_flags = 0; s.fire_response = w.P.fire_response;
         s.fire_started = w.tick; s.fire_delay = (u8)c.a[1];
         s.fire_event = w.emit(EK_FIRE_STARTED, s.id, {{s.id, AR_VICTIM}}, c.cause, 0, FXR(c.a[0], 255), fx_add(F(15, 100), FXR(s.tier, 20)),
                               c.a[0], 0, 0);
@@ -383,8 +387,9 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         if ((nf & FIRE_FOUGHT) && !(s.fire_flags & FIRE_FOUGHT))
             w.emit(EK_FIRE_FOUGHT, s.id, {{s.id, AR_AGENT}}, s.fire_event, 0, FX_ONE, F(15, 100), s.fire_response, 0);
         if ((nf & FIRE_BREAK) && !(s.fire_flags & FIRE_BREAK)) {
-            w.emit(EK_FIREBREAK_CUT, s.id, {{s.id, AR_AGENT}}, s.fire_event, 0, FX_ONE, F(2, 10));
+            EventId fb = w.emit(EK_FIREBREAK_CUT, s.id, {{s.id, AR_AGENT}}, s.fire_event, 0, FX_ONE, F(2, 10));
             s.ruined++;                                               // the cheapest neighbour is pulled down
+            w.buildings_firebreak(s.id, fb);                          // M3: which house (sites.cpp)
         }
         s.fire_intensity = (u8)c.a[0]; s.fire_burned = (fx)c.a[1]; s.fire_flags = nf;
         return true;
@@ -394,16 +399,24 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         if (!s0.fire_active) return true;
         EntityId sid = s0.id;
         fx burned = s0.fire_burned;
-        s0.fire_active = 0; s0.fire_intensity = 0;
+        s0.fire_active = 0; --w.fires_burning; s0.fire_intensity = 0;
         u32 hh = (u32)s0.households.size();
         u32 lost = (u32)fxl_round(fxl_mul(fxl_from_int(hh), burned));
+        const u16 ruined_before = s0.ruined;
         s0.ruined = (u16)std::min<u32>(65535, (u32)s0.ruined + lost);
         if (s0.ruined > hh) s0.ruined = (u16)hh;
         for (int g : {GOOD_STAPLE, GOOD_FARE, GOOD_FUEL, GOOD_BUILD, GOOD_CLOTH, GOOD_LUXURY}) s0.stock[g] -= fxl_mul(s0.stock[g], burned);
         fx imp = fx_min(FX_ONE, fx_add(fx_add(F(15, 100), fx_mul(burned, F(12, 10))), FXR(s0.tier, 20)));
         EventId ev = w.emit(EK_FIRE_CONTAINED, sid, {{sid, AR_VICTIM}}, s0.fire_event, 0, burned, imp, lost, s0.fire_response, 0);
+        EventId bb = 0;
         if (burned >= F(1, 2))
-            w.emit(EK_BUILDING_BURNED, sid, {{sid, AR_VICTIM}}, ev, s0.fire_event, burned, F(8, 10), lost, 0, EF_GORE);
+            bb = w.emit(EK_BUILDING_BURNED, sid, {{sid, AR_VICTIM}}, ev, s0.fire_event, burned, F(8, 10), lost, 0, EF_GORE);
+        {
+            const u16 now_ruined = w.settlement(sid).ruined;          // M3: the houses that burned (sites.cpp)
+            if (now_ruined > ruined_before) w.buildings_burned(sid, (u32)(now_ruined - ruined_before), bb ? bb : ev);
+            // The clamp to the households can lower the counter below the ruins already standing: those are cleared.
+            else if (now_ruined < ruined_before) w.buildings_cleared(sid, (u32)(ruined_before - now_ruined), ev);
+        }
         // Commoner casualties: one member per household in ascending order (never a promoted person).
         i64 dead = ext[0];
         Settlement& s = w.settlement(sid);
@@ -438,10 +451,13 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         if (!k || s.fire_active || s.stock[GOOD_BUILD] < fxl_from_int(3 * k) || s.stock[GOOD_FUEL] < fxl_from_int(2 * k)) return true;
         s.stock[GOOD_BUILD] -= fxl_from_int(3 * k); s.stock[GOOD_FUEL] -= fxl_from_int(2 * k);
         s.ruined = (u16)(s.ruined - k);
+        EventId rb = 0;
         if (s.ruined == 0) {
-            EventId ev = w.emit(EK_REBUILT, s.id, {{s.id, AR_BENEFICIARY}}, s.fire_event, 0, FX_ONE, F(3, 10));
-            w.witness(ev);
+            rb = w.emit(EK_REBUILT, s.id, {{s.id, AR_BENEFICIARY}}, s.fire_event, 0, FX_ONE, F(3, 10));
+            w.witness(rb);
         }
+        // M3: which houses (sites.cpp); a partial rebuild has no event of its own, so it answers the fire.
+        w.buildings_rebuilt(c.target, k, rb ? rb : w.settlement(c.target).fire_event);
         return true;
     }
     default: return false;

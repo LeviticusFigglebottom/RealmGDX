@@ -80,7 +80,10 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Household& h0 = w.household(c.target);
         if (!(h0.flags & HF_ALIVE)) return;
         u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
-        std::vector<Member> keep, moved;
+        // Scratch lists live in the World and keep their capacity: no allocation per household-year (perf, S11).
+        std::vector<Member>& keep = w.scratch_keep;
+        std::vector<Member>& moved = w.scratch_moved;
+        keep.clear(); moved.clear();
         for (u32 i = 0; i < h0.members.size(); ++i) {
             if (dmask & (1u << i)) continue;
             ((smask & (1u << i)) ? moved : keep).push_back(h0.members[i]);
@@ -507,7 +510,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if ((fx)c.a[1] < fx_mul(p, w.R.chance_scale[stream_slot(Stream::FIRE_Ignite)]) && !t.fire_active && t.population > 0) {
             EventId se = w.emit(EK_SACKED, sid, {{owner, AR_AGENT}, {loser, AR_VICTIM}, {b.leader, AR_AGENT}}, ev, 0, FX_ONE, F(7, 10), 0, 0, EF_GORE);
             w.witness(se);
-            t.fire_active = 1; t.fire_intensity = 140; t.fire_burned = 0; t.fire_flags = 0; t.fire_response = w.P.fire_response;
+            t.fire_active = 1; ++w.fires_burning; t.fire_intensity = 140; t.fire_burned = 0; t.fire_flags = 0; t.fire_response = w.P.fire_response;
             t.fire_started = w.tick;
             // The soldiers hold the streets while they loot: hours before the townsfolk may fight the
             // flames, longer under a cruel commander.
