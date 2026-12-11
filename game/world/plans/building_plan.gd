@@ -407,7 +407,10 @@ static func _household(rng_seed: int, p: BuildingPlan, culture_params: Dictionar
 	var role: StringName = ROLES[r.randi() % ROLES.size()]
 	var n := r.randi_range(1, 2) + (r.randi_range(0, 3) if p.storeys > 1.0 else r.randi_range(0, 1))
 	if p.storeys > 1.0 and p.bays_z <= 3 and p.bays_x <= 5:
-		n = mini(n, 3)        # a 5 x 3 bay house with a loft sleeps three (its stair takes a third of the loft)
+		# A 5 x 3 bay house sleeps three over a full upper storey, two under a loft: the quarter-turn stair
+		# takes a third of the loft and leaves room for one bed with its way to it, and one more goes below
+		# (verifier F6: 2024 and 2055, households of 3 and 2 under a loft, slept one each in 0.2).
+		n = mini(n, 3 if p.storeys >= 2.0 else 2)
 	return {wealth = culture_params.get("wealth", wealth), role = culture_params.get("role", role),
 			household = int(culture_params.get("household", n)), seed = r.randi()}
 

@@ -14,18 +14,34 @@ extends Node3D
 ##   - a safety net respawns the player at the last safe floor spot if it ever drops below the terrain
 ##     or the kill plane, and logs it (print + push_warning + user://fall_log.txt);
 ##   - RigActor clamps the fall speed and ray-checks each falling step.
+## The collision streaming (CollisionStream: near first, the rest nearest to EVERY player on worker threads, a fence
+## and a hold) and the safety net (FallNet: one ring of safe spots per body) are shared with the inn (scenes/inn).
+## No player singleton: `players` holds every body a PlayerSlot drives; `player`/`pc` are the window's own (slot 0).
+## `add_player(body)` adds another slot's body (tests, a network peer): it gets the spawn probe, fence and net too.
+##
+## Walkable world (docs/SCALE.md; owner: "you can walk between trees in a forest"), ported from spikes/rig 0.2: the
+## village builds the v2 region (trails, trunks a body apart: 60/60 forest routes against v1's 31/60; M2 verifier: 21
+## of 26 straight walks into game/'s densest v1 cells stopped within 3 m) and a generated v2 house (open 2.0 m doors,
+## a furnished hall, a stair to a loft). The yard, props and patrols follow the house's box. `v1` (user arg) or
+## `RigVillage.new()` with `v1 = true` set before it enters the tree gives the reference world.
+## The safety net also catches a body inside solid voxels (a trunk, a rock face: it only knew "1 m under the terrain
+## top"), and it respawns only at spots with a floor and room for the body (`spot_ok`).
 
 const S := 1.0 / 16.0
 const OFF := Vector3(-SliceBuilder.NX / 2.0, 0.0, -SliceBuilder.NZ / 2.0)   # slice.gd's offset
 const CHUNK := 64
-const NEAR_CHUNKS := 2              # chunks (Chebyshev) round the spawn built before the player appears
-const SHAPES_PER_FRAME := 6         # background chunks attached per physics frame
+const NEAR_CHUNKS := 1              # chunks (Chebyshev) round the spawn built before the player appears
 const KILL_BELOW := 4.0             # m below the region's lowest ground = certainly fallen out
 const UNDER_GROUND := 1.0           # m below the terrain top of the column = through the ground
-const UNDER_FRAMES := 6             # ... for this many frames in a row
 const WALL_T := 1.0                 # edge wall thickness (m)
 const SPAWN := Vector2(118, 214)
-## Patrols (voxel x, z): before the cottage's front, west of the camp, along the east gable.
+## The village house (docs/SCALE.md): a lowland 1.5-storey cottage, 5 x 3 bays, a gabled porch, an inglenook, a
+## quarter-turn stair to a loft with beds. Its front stays on the reference cottage's line (z 167).
+const HOUSE_SEED := 70
+const HOUSE_FRONT := Vector2i(140, 167)
+const CollisionStreamT := preload("res://actors/player/collision_stream.gd")
+const FallNetT := preload("res://actors/player/fall_net.gd")
+## Patrols (voxel x, z) of the reference world: before the cottage's front, west of the camp, along the east gable.
 const PATROLS := [
 	[Vector2(150, 190), Vector2(196, 190), Vector2(196, 214), Vector2(150, 214)],
 	[Vector2(96, 196), Vector2(96, 236), Vector2(80, 236)],
@@ -35,34 +51,41 @@ const PATROLS := [
 signal collision_complete
 
 var slice: Node3D
-var pc: PlayerController            # the local player's input source and cameras
-var player: RigActor                # the body it drives
+var pc: PlayerController            # the window's player: its input source and cameras
+var player: RigActor                # the body it drives (players[0])
+var players: Array[RigActor] = []   # every player slot's body
 var dummies: Array[NpcDummy] = []
 var sitter: NpcDummy
 var legacy := false
 var builder: RegionBuilder
-var respawns := 0                   # safety-net rescues (each one is a fall that the fix failed to stop)
-var holds := 0                      # frames the player was held because its chunks were not ready
+var stream: CollisionStreamT
+var net: FallNetT
+var respawns: int:                  # safety-net rescues (each one is a fall that the fix failed to stop)
+	get: return net.respawns if net else 0
+var holds := 0                      # frames a player was held because its chunk had no collision yet
+var fences := 0                     # frames the collision fence turned a player back
 var spawn_pos := Vector3.ZERO
-var spawned := false                # the safe-spawn probe has placed the player
+var spawned: bool:                  # the safe-spawn probe has placed every player
+	get: return _unplaced.is_empty()
 var kill_y := -INF
 
 var _col_root: Node3D
-var _chunks: Array[Vector2i] = []   # chunk origins (voxels) still to build in the background
-var _ready_chunks := {}             # Vector2i chunk index -> true
-var _faces: Array = []              # per background chunk: PackedVector3Array once built (null before)
-var _done_flags := PackedByteArray()
-var _attached := 0
-var _group := -1
-var _mutex := Mutex.new()
-var _safe_ring: Array[Vector3] = [] # last safe floor positions (oldest first)
-var _under := 0
-var _fall_log: FileAccess
+var _unplaced := {}                 # body -> true until the spawn probe stands it on the floor
+var _complete_sent := false
+var v1 := false                     # the reference world (v1 forest, reference cottage); set before _ready, or `v1`
+var _solid_tab := PackedByteArray() # palette id -> 1 if collision-solid (does not sway)
 
 
 func _ready() -> void:
+	process_physics_priority = 10      # after the players' moves: the fence corrects that move
 	slice = load("res://scenes/slice/slice.tscn").instantiate()
 	slice.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	v1 = v1 or "v1" in OS.get_cmdline_user_args()
+	if not v1:
+		var rb: RegionBuilder = slice.get("builder")
+		rb.v2 = true
+		rb.house_plan = BuildingPlan.generate(HOUSE_SEED, {}, rb.pal)
+		rb.house_lot = Vector2i(HOUSE_FRONT.x, HOUSE_FRONT.y - rb.house_plan.length_z())
 	add_child(slice)
 	builder = slice.get("builder")
 	var b := builder
@@ -70,29 +93,32 @@ func _ready() -> void:
 	_col_root.name = "Collision"
 	add_child(_col_root)
 	var t0 := Time.get_ticks_msec()
-	if true:
-		_collision_near_then_background(SPAWN)
-		_edge_walls()
-		var lo := 1 << 30
-		for g in b.ground:
-			lo = mini(lo, g)
-		kill_y = (lo + OFF.y) * S - KILL_BELOW
-		print("RigVillage: collision near the spawn (%d chunks) in %d ms; %d more in the background" % [_ready_chunks.size(), Time.get_ticks_msec() - t0, _chunks.size()])
-		_open_fall_log()
+	stream = CollisionStreamT.new().setup(b.volume, CHUNK, S, OFF, _col_root)
+	spawn_pos = at(SPAWN)
+	var n: int = stream.build_near([spawn_pos], NEAR_CHUNKS)
+	stream.start_background([spawn_pos])
+	_edge_walls()
+	var lo := 1 << 30
+	for g in b.ground:
+		lo = mini(lo, g)
+	kill_y = (lo + OFF.y) * S - KILL_BELOW
+	net = FallNetT.new("RigVillage")
+	net.kill_y = kill_y
+	net.bounds = AABB(OFF * S, Vector3(b.nx, 0, b.nz) * S)
+	net.probe = out_of_world
+	net.spot_ok = spot_ok
+	print("RigVillage: collision near the spawn (%d chunks) in %d ms; %d more in the background" % [n, Time.get_ticks_msec() - t0, stream.total() - n])
 	var mat: Material = slice.get("_mat_voxel")
 	var glow: Material = slice.get("_mat_glow")
 	var fire: Vector3i = b.anchors[&"fire"]
-	spawn_pos = at(SPAWN)
-	pc = RigWorld.spawn_player(self, spawn_pos, _yaw(SPAWN, Vector2(196, 214)), mat, glow)
-	player = pc.actor
+	var look_at := Vector2(196, 214) if v1 else Vector2(b.door_front())   # v2: facing the house's open door
+	pc = RigWorld.spawn_player(self, spawn_pos, _yaw(SPAWN, look_at), mat, glow)
+	add_player(pc.actor)
 	if pc.cam:
 		pc.cam.make_current()
-	if legacy:
-		spawned = true
-	else:
-		player.set_physics_process(false)          # held until the spawn probe finds the floor
-	for i in PATROLS.size():
-		var pts: Array = PATROLS[i]
+	var patrols: Array = PATROLS if v1 else patrols_for(b.house_box())
+	for i in patrols.size():
+		var pts: Array = patrols[i]
 		var fam: StringName = [&"", &"blade", &"heavy"][i]
 		var d := RigWorld.spawn_dummy(self, at(pts[0]), _yaw(pts[0], pts[1]), mat, glow, RigWorld.look(i + 1), 100 + i, fam,
 				&"brute" if i == 2 else &"default")
@@ -106,6 +132,88 @@ func _ready() -> void:
 	sitter = RigWorld.spawn_dummy(self, at(seat), _yaw(seat, Vector2(fire.x, fire.z)), mat, glow, RigWorld.look(4), 200, &"")
 	sitter.sitting = &"sit_ground"
 	sitter.anim.action = &"talk"
+
+
+## Another player slot's body (held until the spawn probe stands it on the floor; fenced and netted like slot 0).
+func add_player(a: RigActor) -> void:
+	if players.is_empty():
+		player = a
+	players.append(a)
+	a.set_physics_process(false)
+	_unplaced[a] = true
+	net.track(a, a.global_position)
+
+
+## Patrols round the house's box: before its front, west of the camp, along its east end. For the reference box
+## (140..205 x 118..167) these are PATROLS exactly.
+static func patrols_for(hb: Dictionary) -> Array:
+	var ex := mini(hb.x1 - 9, 196)                 # the yard fence starts at x 206 (SliceBuilder._fence)
+	return [
+		[Vector2(hb.x0 + 10, hb.z1 + 23), Vector2(ex, hb.z1 + 23), Vector2(ex, hb.z1 + 47), Vector2(hb.x0 + 10, hb.z1 + 47)],
+		[Vector2(96, 196), Vector2(96, 236), Vector2(80, 236)],
+		[Vector2(hb.x1 + 17, hb.z0 + 10), Vector2(hb.x1 + 17, hb.z1 + 9)],
+	]
+
+
+## A collision-solid voxel (it does not sway: leaves, grass and flowers are walk-through).
+func solid_v(x: int, y: int, z: int) -> bool:
+	if x < 0 or z < 0 or y < 0 or x >= builder.nx or z >= builder.nz or y >= builder.ny:
+		return false
+	var id := builder.volume.get_voxel(x, y, z)
+	if id == 0:
+		return false
+	if _solid_tab.is_empty():
+		_solid_tab.resize(256)
+		_solid_tab.fill(1)
+		var e: Array = builder.pal.get("_entries")
+		for i in range(1, mini(256, e.size())):
+			_solid_tab[i] = 1 if float(e[i][1]) <= 0.0 else 0
+	return _solid_tab[id] == 1
+
+
+## Why a body's feet are out of the world ("" = they are not): 1 m or more under the terrain top, or sunk into
+## solid voxels (the four voxels over the feet of its centre column, and the column a third of the way up its
+## body: a body pushed into a trunk or a rock face; M2 verifier: one stood 18 voxels into a trunk for 900 frames).
+func out_of_world(w: Vector3) -> String:
+	var g := ground_y(w)
+	if w.y < g - UNDER_GROUND:
+		return "%.2f m under the terrain top" % (g - w.y)
+	var v := vox(w)
+	var x := floori(v.x)
+	var z := floori(v.z)
+	var fy := floori(v.y + 0.05)
+	var feet := 0
+	for y in range(fy + 1, fy + 5):
+		feet += 1 if solid_v(x, y, z) else 0
+	if feet >= 4:
+		return "sunk 0.25 m into solid voxels"
+	var core := 0
+	for y in range(fy + 6, fy + 20):
+		core += 1 if solid_v(x, y, z) else 0
+	if core >= 8:
+		return "inside solid voxels (%d of 14 over the knees)" % core
+	return ""
+
+
+## A respawn spot is good if it is in the world, a floor is under it, and the body's centre column has room.
+func spot_ok(w: Vector3) -> bool:
+	if out_of_world(w) != "":
+		return false
+	var v := vox(w)
+	var x := floori(v.x)
+	var z := floori(v.z)
+	var fy := floori(v.y + 0.05)
+	var floor_under := false
+	for y in range(fy, fy - 4, -1):
+		if solid_v(x, y, z):
+			floor_under = true
+			break
+	if not floor_under:
+		return false
+	for y in range(fy + 1, fy + 26):
+		if solid_v(x, y, z):
+			return false
+	return true
 
 
 ## World position standing on the ground at a voxel column.
@@ -132,104 +240,17 @@ func ground_y(w: Vector3) -> float:
 
 
 func collision_done() -> bool:
-	return legacy or (_chunks.is_empty() or _attached == _chunks.size())
+	return stream.complete()
 
 
-# ---------- collision ----------
-
-func _chunk_of(w: Vector3) -> Vector2i:
-	var v := vox(w)
-	return Vector2i(floori(v.x / CHUNK), floori(v.z / CHUNK))
-
-
-## Every chunk within 1 of the actor's chunk (that lies in the region) has its collision.
+## Every chunk within 1 of the position's chunk has its collision.
 func collision_ready_at(w: Vector3) -> bool:
-	if legacy:
-		return true
-	var c := _chunk_of(w)
-	var ncx := ceili(float(builder.nx) / CHUNK)
-	var ncz := ceili(float(builder.nz) / CHUNK)
-	for dz in range(-1, 2):
-		for dx in range(-1, 2):
-			var k := c + Vector2i(dx, dz)
-			if k.x < 0 or k.y < 0 or k.x >= ncx or k.y >= ncz:
-				continue
-			if not _ready_chunks.has(k):
-				return false
-	return true
-
-
-func _collision_near_then_background(spawn: Vector2) -> void:
-	var b := builder
-	var sc := Vector2i(floori(spawn.x / CHUNK), floori(spawn.y / CHUNK))
-	var near: Array[Vector2i] = []
-	var far: Array[Vector2i] = []
-	for cz in range(0, b.nz, CHUNK):
-		for cx in range(0, b.nx, CHUNK):
-			var k := Vector2i(cx / CHUNK, cz / CHUNK)
-			if maxi(absi(k.x - sc.x), absi(k.y - sc.y)) <= NEAR_CHUNKS:
-				near.append(Vector2i(cx, cz))
-			else:
-				far.append(Vector2i(cx, cz))
-	# Nearest first, so the area the player can reach soonest is solid soonest.
-	far.sort_custom(func(a: Vector2i, c: Vector2i) -> bool:
-		return (a / CHUNK - sc).length_squared() < (c / CHUNK - sc).length_squared())
-	# Near ring: built in parallel and attached before the player exists.
-	var nf := []
-	nf.resize(near.size())
-	var vol := b.volume
-	var g := WorkerThreadPool.add_group_task(func(i: int) -> void:
-		nf[i] = vol.build_collision(near[i], near[i] + Vector2i(CHUNK, CHUNK), S, OFF), near.size(), -1, true, "near collision")
-	WorkerThreadPool.wait_for_group_task_completion(g)
-	for i in near.size():
-		RigWorld.add_collision(_col_root, nf[i])
-		_ready_chunks[near[i] / CHUNK] = true
-	# The rest: faces on worker threads, shapes attached on the main thread a few per frame.
-	_chunks = far
-	_faces.resize(far.size())
-	_done_flags.resize(far.size())
-	_done_flags.fill(0)
-	if far.is_empty():
-		return
-	_group = WorkerThreadPool.add_group_task(_build_far, far.size(), -1, false, "region collision")
-
-
-func _build_far(i: int) -> void:
-	var c := _chunks[i]
-	var f := builder.volume.build_collision(c, c + Vector2i(CHUNK, CHUNK), S, OFF)
-	_mutex.lock()
-	_faces[i] = f
-	_done_flags[i] = 1
-	_mutex.unlock()
-
-
-func _attach_ready_chunks() -> void:
-	if _group < 0 or _attached == _chunks.size():
-		return
-	var n := 0
-	_mutex.lock()
-	for i in _chunks.size():
-		if _done_flags[i] == 1:
-			_done_flags[i] = 2
-			RigWorld.add_collision(_col_root, _faces[i])
-			_faces[i] = null
-			_ready_chunks[_chunks[i] / CHUNK] = true
-			_attached += 1
-			n += 1
-			if n >= SHAPES_PER_FRAME:
-				break
-	_mutex.unlock()
-	if _attached == _chunks.size():
-		WorkerThreadPool.wait_for_group_task_completion(_group)
-		_group = -1
-		print("RigVillage: collision complete for the whole %d x %d voxel region (%d chunks)" % [builder.nx, builder.nz, _ready_chunks.size()])
-		collision_complete.emit()
+	return stream.ready_around(w)
 
 
 func _exit_tree() -> void:
-	if _group >= 0:
-		WorkerThreadPool.wait_for_group_task_completion(_group)
-		_group = -1
+	if stream:
+		stream.finish()
 
 
 ## Invisible walls just outside the four region edges, from below the kill plane to well above the sky.
@@ -263,114 +284,75 @@ func _edge_walls() -> void:
 	add_child(body)
 
 
-# ---------- spawn probe and safety net ----------
+# ---------- streaming, spawn probe, fence and safety net (every player) ----------
 
 func _physics_process(_dt: float) -> void:
-	if legacy:
-		return
-	_attach_ready_chunks()
-	if player == null:
-		return
-	if not spawned:
-		_spawn_probe()
-		return
-	var pos := player.global_position
-	# Hold the player still while the ground round it has no collision yet.
-	var ok := collision_ready_at(pos)
-	if player.is_physics_processing() != ok:
-		player.set_physics_process(ok)
-	if not ok:
-		holds += 1
-		player.velocity = Vector3.ZERO
-		return
-	_safety_net(pos)
+	var focus := []
+	for a: RigActor in players:
+		focus.append(a.global_position)
+	stream.pump(focus)
+	if stream.complete() and not _complete_sent:
+		_complete_sent = true
+		print("RigVillage: collision complete for the whole %d x %d voxel region (%d chunks)" % [builder.nx, builder.nz, stream.total()])
+		collision_complete.emit()
+	# Villagers are held (physics off) while the chunk under them has no collision yet.
+	for d: Node in dummies:
+		var on := stream.ready_at((d as Node3D).global_position)
+		if d.is_physics_processing() != on:
+			d.set_physics_process(on)
+	for a: RigActor in players:
+		if _unplaced.has(a):
+			if _spawn_probe(a):
+				_unplaced.erase(a)
+			continue
+		if stream.fence(a):
+			fences += 1
+		var ok := stream.ready_at(a.global_position)
+		if a.is_physics_processing() != ok:
+			a.set_physics_process(ok)    # held: its velocity is kept and carries on when the chunk is in
+		if not ok:
+			holds += 1
+			continue
+		net.check(a)
 
 
-## A downward ray at the spawn column (and a small spiral round it) finds the floor; the player is placed
-## on it and its physics switched on. Run on the first physics frame, when the near collision is in the space.
-func _spawn_probe() -> void:
+## A downward ray at the body's column (and a spiral round it) finds the floor; the body is lifted 0..8 voxels
+## until the standing capsule is clear, placed, and its physics switched on. False if no floor yet.
+func _spawn_probe(a: RigActor) -> bool:
 	var space := get_world_3d().direct_space_state
+	var c0 := Vector2(vox(a.global_position).x, vox(a.global_position).z)
 	for r in [0, 4, 8, 12, 16, 24, 32]:
 		for k in (1 if r == 0 else 8):
-			var c := SPAWN + Vector2(r, 0).rotated(k * TAU / 8.0)
+			var c := c0 + Vector2(r, 0).rotated(k * TAU / 8.0)
 			var top := (Vector3(c.x, builder.ny + 4, c.y) + OFF) * S
 			var bot := (Vector3(c.x, -8, c.y) + OFF) * S
-			var q := PhysicsRayQueryParameters3D.create(top, bot, 1)
-			var hit := space.intersect_ray(q)
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, bot, 1))
 			if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
 				continue
-			var feet: Vector3 = hit.position + Vector3(0, 0.02, 0)
-			# Headroom for the standing capsule.
 			var sq := PhysicsShapeQueryParameters3D.new()
 			var cap := CapsuleShape3D.new()
 			cap.radius = RigActor.RADIUS
 			cap.height = RigActor.HEIGHT
 			sq.shape = cap
-			sq.transform = Transform3D(Basis(), feet + Vector3(0, RigActor.HEIGHT * 0.5 + 0.01, 0))
 			sq.collision_mask = 1
-			if not space.intersect_shape(sq, 1).is_empty():
-				continue
-			player.global_position = feet
-			player.velocity = Vector3.ZERO
-			player.reset_physics_interpolation()
-			spawn_pos = feet
-			_safe_ring = [feet]
-			spawned = true
-			player.set_physics_process(true)
-			print("RigVillage: spawn probe placed the player on the floor at voxel %s" % vox(feet).round())
-			return
-	push_warning("RigVillage: spawn probe found no floor near %s; retrying next frame" % SPAWN)
+			for h in 9:
+				var feet: Vector3 = hit.position + Vector3(0, 0.02 + h * S, 0)
+				sq.transform = Transform3D(Basis(), feet + Vector3(0, RigActor.HEIGHT * 0.5 + 0.01, 0))
+				if not space.intersect_shape(sq, 1).is_empty():
+					continue
+				a.global_position = feet
+				a.velocity = Vector3.ZERO
+				a.reset_physics_interpolation()
+				if a == player:
+					spawn_pos = feet
+				net.track(a, feet)
+				a.set_physics_process(true)
+				print("RigVillage: spawn probe placed %s on the floor at voxel %s" % [a.name, vox(feet).round()])
+				return true
+	push_warning("RigVillage: spawn probe found no floor near %s; retrying next frame" % c0)
+	return false
 
 
-func _safety_net(pos: Vector3) -> void:
-	var g := ground_y(pos)
-	if player.is_on_floor() and pos.y >= g - 0.25:
-		if _safe_ring.is_empty() or _safe_ring[-1].distance_to(pos) > 0.5:
-			_safe_ring.append(pos)
-			if _safe_ring.size() > 8:
-				_safe_ring.pop_front()
-	var reason := ""
-	if pos.y < kill_y:
-		reason = "below the kill plane (y %.2f < %.2f)" % [pos.y, kill_y]
-	elif g == -INF:
-		reason = "outside the region"
-	elif pos.y < g - UNDER_GROUND:
-		_under += 1
-		if _under >= UNDER_FRAMES:
-			reason = "%.2f m under the terrain top" % (g - pos.y)
-	else:
-		_under = 0
-	if reason != "":
-		_respawn(reason)
-
-
-func _respawn(reason: String) -> void:
-	respawns += 1
-	_under = 0
-	# The oldest remembered safe spot (a step or two back from wherever things went wrong).
-	var to: Vector3 = _safe_ring[0] if not _safe_ring.is_empty() else spawn_pos
-	var msg := "FALL-THROUGH caught #%d: player at voxel %s %s; respawned at voxel %s" % [respawns, vox(player.global_position).round(), reason, vox(to).round()]
-	push_warning(msg)
-	print("RigVillage: " + msg)
-	if _fall_log:
-		_fall_log.store_line("%s %s" % [Time.get_datetime_string_from_system(), msg])
-		_fall_log.flush()
-	player.global_position = to + Vector3(0, 0.05, 0)
-	player.velocity = Vector3.ZERO
-	player.knock = Vector3.ZERO
-	player.reset_physics_interpolation()
-	_safe_ring = [to]
-
-
-## A script or test moved the player: forget the old safe spots.
-func teleported(w: Vector3) -> void:
-	_safe_ring = [w]
-	_under = 0
-
-
-func _open_fall_log() -> void:
-	_fall_log = FileAccess.open("user://fall_log.txt", FileAccess.READ_WRITE)
-	if _fall_log == null:
-		_fall_log = FileAccess.open("user://fall_log.txt", FileAccess.WRITE)
-	if _fall_log:
-		_fall_log.seek_end()
+## A script or test moved a player: forget its old safe spots.
+func teleported(w: Vector3, a: RigActor = null) -> void:
+	net.teleported(a if a != null else player, w)

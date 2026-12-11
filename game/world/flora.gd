@@ -126,7 +126,9 @@ func bush(x: int, y: int, z: int, s: int, size := 1.0) -> void:
 	vol.fill_blob(Vector3(x, y + r * 0.45, z), Vector3(r, r * 0.7, r), leaf, 0.35, s, true)
 	vol.fill_blob(Vector3(x + r * 0.6, y + r * 0.3, z + r * 0.3), Vector3(r * 0.7, r * 0.55, r * 0.7), leaf, 0.35, s + 1, true)
 	if rnd(s, 2) > 0.6:  # berries
-		var red: Array = pal.groups[&"capred"]
+		# v2: the berries sway with the bush (walk-through). As solid cap voxels they hung single solid
+		# voxels at head height over a thicket the body walks through (WALKABILITY.md: forest routes).
+		var red: Array = pal.groups[&"capred"] if not v2 else [pal.groups[&"flower"][0], pal.groups[&"flower"][0]]
 		for i in 8:
 			var bx := x + roundi((rnd(s, 10 + i) - 0.5) * r * 1.6)
 			var bz := z + roundi((rnd(s, 20 + i) - 0.5) * r * 1.6)
@@ -154,6 +156,8 @@ func mushrooms(x: int, y: int, z: int, s: int) -> void:
 		var mx := x + roundi((rnd(s, 10 + i) - 0.5) * 8.0)
 		var mz := z + roundi((rnd(s, 20 + i) - 0.5) * 8.0)
 		var my := _ground_near(mx, y, mz)
+		if v2 and my > y + 1:
+			continue          # v2: not perched on a root, a rock or a bank: a cap stays under the step (4)
 		var tall := 1 + int(rnd(s, 30 + i) * 2.0)
 		for k in tall:
 			_air(mx, my + 1 + k, mz, stem[k % 2])
@@ -203,12 +207,27 @@ func boulder(x: int, y: int, z: int, s: int, size := 1.0, mossy := true) -> void
 		vol.fill_blob(Vector3(x, y + r * 0.75, z), Vector3(r * 0.9, r * 0.4, r * 0.75), ids(&"moss"), 0.5, s + 1, true)
 
 
-## Highest solid voxel within a few voxels of y (ignores canopies far overhead).
+## Highest solid voxel within a few voxels of y (ignores canopies far overhead). v2: swaying voxels (fern
+## fronds, grass, leaves) are not ground: a toadstool perched on a frond floated 5-11 voxels up, in the
+## body's way (WALKABILITY.md: it closed sampled forest routes).
 func _ground_near(x: int, y: int, z: int) -> int:
 	for yy in range(y + 6, y - 8, -1):
-		if vol.get_voxel(x, yy, z) != 0:
+		var v := vol.get_voxel(x, yy, z)
+		if v != 0 and not (v2 and _sways(v)):
 			return yy
 	return y
+
+
+var _sway := PackedByteArray()
+
+
+func _sways(v: int) -> bool:
+	if _sway.is_empty():
+		var e: Array = pal.get("_entries")
+		_sway.resize(256)
+		for i in range(1, mini(256, e.size())):
+			_sway[i] = 1 if float(e[i][1]) > 0.0 else 0
+	return _sway[v] == 1
 
 
 func _air(x: int, y: int, z: int, id: int) -> void:

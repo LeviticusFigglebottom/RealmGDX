@@ -8,6 +8,8 @@ extends SceneTree
 const VOX := 1.0 / 16.0
 const EYE := 21.5
 const SEEDS := [2001, 2003, 2005, 2012, 2013, 2015]
+## Cutaway sheet of upper floors: six houses that have one (2015 is a single storey: its tile was black).
+const SEEDS_UP := [2001, 2003, 2005, 2012, 2013, 2010]
 const W := 1280
 const H := 720
 
@@ -174,19 +176,61 @@ func _build_house(seed: int) -> Dictionary:
 	return {vol = vol, c = c, plan = plan}
 
 
-func _interior_lights(c: CottageBuilder) -> void:
+## Natural light inside: daylight in through the windows (a soft cool light just inside every window
+## pane, at the pane's height), the fire in the hearth and the lanterns (warm). The old rig lit the hall
+## from two lamps under the ceiling and never found the hearth (its anchor is an array).
+func _interior_lights(c: CottageBuilder, vol: VoxelVolume = null) -> void:
 	var G := c.y0 + 7
-	var xm := (c.x0 + c.x1) / 2.0
-	var zm := (c.z0 + c.z1) / 2.0
-	var ax := (c.x1 - c.x0) / 4.0
-	for k in [-1.0, 1.0]:
-		_light(Vector3(xm + k * ax, G + 30, zm), 0.9, 6.0)
-	if c._up_h > 0:
+	if vol != null:
+		var glass := {}
+		for g: StringName in [c._m.pane]:
+			for id: int in c.pal.groups[g]:
+				glass[id] = true
+		var lit := {}
+		var x0 := c.x0 - c.plan.bay
+		var x1 := c.x1 + c.plan.bay
+		var z0 := mini(c.z0, c.rz0) - 2
+		var z1 := maxi(c.z1, c.rz1) + 2 * c.plan.bay
+		for y: int in [G + 18, (c._y_up + 12) if c._up_h > 0 else -1]:
+			if y < 0:
+				continue
+			for z in range(z0, z1):
+				for x in range(x0, x1):
+					if not glass.has(vol.get_voxel(x, y, z)):
+						continue
+					var key := Vector3i(x / 12, y, z / 12)
+					if lit.has(key):
+						continue
+					lit[key] = true
+					# step inside: the neighbour column that is air (the room side)
+					for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+						var q := Vector3i(x, y, z) + d * 3
+						if vol.get_voxel(q.x, q.y, q.z) == 0 and q.x > c.x0 and q.x < c.x1 and q.z > mini(c.z0, c.rz0) and q.z < maxi(c.z1, c.rz1):
+							var l := OmniLight3D.new()
+							l.position = Vector3(q) * VOX
+							l.light_color = Color(0.86, 0.92, 1.0)
+							l.light_energy = 0.55
+							l.omni_range = 4.5
+							l.omni_attenuation = 1.0
+							_scene.add_child(l)
+							break
+	else:
+		var xm := (c.x0 + c.x1) / 2.0
+		var zm := (c.z0 + c.z1) / 2.0
+		var ax := (c.x1 - c.x0) / 4.0
 		for k in [-1.0, 1.0]:
-			_light(Vector3(xm + k * ax, c._y_up + 22, zm), 1.0, 5.5)
+			_light(Vector3(xm + k * ax, G + 30, zm), 0.9, 6.0)
+		if c._up_h > 0:
+			for k in [-1.0, 1.0]:
+				_light(Vector3(xm + k * ax, c._y_up + 22, zm), 1.0, 5.5)
 	var h: Variant = c.anchors.get(&"hearth")
+	if h is Array and not (h as Array).is_empty():
+		h = h[0]
 	if h is Vector3i:
 		_light(Vector3(h) + Vector3(0, 6, 0), 1.6, 4.0)
+	for lp: Variant in c.anchors.get(&"lamps", []):
+		if lp is Vector3i:
+			_light(Vector3(lp) + Vector3(0, -2, 0), 0.7, 3.0)
 
 
 func _house_shots(seed: int) -> void:
@@ -194,17 +238,18 @@ func _house_shots(seed: int) -> void:
 	var c: CottageBuilder = b.c
 	await _reset()
 	_add_volume(b.vol)
-	_interior_lights(c)
+	_interior_lights(c, b.vol)
 	var G := c.y0 + 7
 	var d: Dictionary = c.anchors.doors[0]
 	var at := Vector3(d.at)
 	var n := Vector3(d.n)
 	# Ground floor: where a player stands just inside the front door (the free standing spot nearest a
 	# step in; proto2 put the eye a fixed 9 voxels in, which jammed it against a stair in 2012 and 2005),
-	# looking at the farthest open floor of the hall.
+	# looking at the furnished middle of the hall: the table and the hearth (the old aim, the farthest
+	# OPEN floor, picked the one bare corner: 2012 read as an empty hall).
 	var room := Rect2i(c.x0 + 1, c.z0 + 1, c.x1 - c.x0 - 1, c.z1 - c.z0 - 1)
 	var eye := _free_eye(b.vol, room, G, at - n * 14.0)
-	_look(eye, _far_floor(b.vol, room, G, eye))
+	_look(eye, _hall_aim(c, room, G, eye))
 	await _shot("house_%d_ground.png" % seed)
 	# Upper floor: from the stair head, looking down the length of the chamber.
 	var st: Array = c.anchors.get(&"stairs", [])
@@ -215,6 +260,29 @@ func _house_shots(seed: int) -> void:
 		var e2 := _free_eye(b.vol, up, U, Vector3(top.x, U, top.y))
 		_look(e2, _far_floor(b.vol, up, U, e2))
 		await _shot("house_%d_upper.png" % seed)
+
+
+## Where the hall's life is: between the table and the hearth (else the farthest open floor), at seat height.
+func _hall_aim(c: CottageBuilder, room: Rect2i, y: int, eye: Vector3) -> Vector3:
+	var pts: Array = []
+	for u: Dictionary in c.anchors.get(&"uses", []):
+		if u.floor == &"g" and String(u.kind) in ["table", "hearth"]:
+			var s := Vector2.ZERO
+			for p: Vector2i in u.at:
+				s += Vector2(p)
+			s /= maxf(1.0, (u.at as Array).size())
+			if room.has_point(Vector2i(s)):
+				pts.append(s)
+	var h: Variant = c.anchors.get(&"hearth")
+	if h is Array and not (h as Array).is_empty() and h[0] is Vector3i:
+		pts.append(Vector2(h[0].x, h[0].z))
+	if pts.is_empty():
+		return _far_floor(c.vol, room, y, eye)
+	var m := Vector2.ZERO
+	for p: Vector2 in pts:
+		m += p
+	m /= pts.size()
+	return Vector3(m.x, y + 10, m.y)
 
 
 ## The eye of a player standing on floor y nearest `near`: a capsule-sized column (radius 5, 30 high)
@@ -272,7 +340,7 @@ func _stair_shot(seed: int) -> void:
 	var c: CottageBuilder = b.c
 	await _reset()
 	_add_volume(b.vol)
-	_interior_lights(c)
+	_interior_lights(c, b.vol)
 	var st: Dictionary = c.anchors.stairs[0]
 	var G := c.y0 + 7
 	var foot: Vector2i = st.foot[0]
@@ -282,16 +350,21 @@ func _stair_shot(seed: int) -> void:
 	var eye := Vector3(foot.x, G + EYE, foot.y) - dir * 4.0
 	_look(eye, Vector3(top.x, G + (c._y_up - G) * 0.8, top.y))
 	await _shot("stair_look_up.png")
-	# And from the stair head, looking down the last flight (proto2 aimed at the foot, which on a
-	# quarter-turn stair is round the corner: the shot showed the balustrade and the floor).
+	# And from the stair head, looking down the last flight: the eye stands at the arrival, a pace back
+	# from the top nose, and looks down the flight to its bottom tread (the run of treads with the same
+	# direction as the last one). proto2 aimed at the foot round a quarter-turn's corner, and 0.2's first
+	# try stood on the deck beside the well: both showed floorboards and a rail, not the flight.
 	var path: Array = st.path
 	var last: Vector3i = path[-1]
-	var prev: Vector3i = path[maxi(0, path.size() - 4)]
-	var down := Vector3(prev.x - last.x, 0, prev.z - last.z).normalized()
-	var up := Rect2i(c.x0 + 1, c.rz0 + 1, c.x1 - c.x0 - 1, c.rz1 - c.rz0 - 1)
-	var head := Vector3(last.x, c._y_up + EYE, last.z) - down * 5.0
-	var low: Vector3i = path[maxi(0, path.size() - 6)]
-	_look(head, Vector3(low.x, low.y, low.z))
+	var k0 := path.size() - 1
+	var dl := Vector2i(signi(last.x - path[-2].x), signi(last.z - path[-2].z))
+	while k0 > 0 and Vector2i(signi(path[k0].x - path[k0 - 1].x), signi(path[k0].z - path[k0 - 1].z)) == dl:
+		k0 -= 1
+	var first: Vector3i = path[k0]
+	var down := Vector3(first.x - last.x, 0, first.z - last.z).normalized()
+	var topc: Vector2i = st.top
+	var head := Vector3(topc.x + 0.5, c._y_up + EYE, topc.y + 0.5) + down * 2.0
+	_look(head, Vector3(first.x + 0.5, first.y + 2, first.z + 0.5))
 	await _shot("stair_look_down.png")
 
 
@@ -323,7 +396,7 @@ func _sheet(f: StringName) -> void:
 	var chh := 480
 	var sheet := Image.create(cw * 3, chh * 2, false, Image.FORMAT_RGB8)
 	var i := 0
-	for s: int in SEEDS:
+	for s: int in (SEEDS if f == &"g" else SEEDS_UP):
 		var b := _build_house(s)
 		var c: CottageBuilder = b.c
 		var vol: VoxelVolume = b.vol

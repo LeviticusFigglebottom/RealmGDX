@@ -78,5 +78,32 @@ func _run() -> void:
 	var thigh := -(scene.sitter.rig.bones[&"upper_leg_r"] as Node3D).basis.y
 	check(thigh.z > 0.8, "villager sits by the fire (thigh %s)" % thigh)
 	check(scene.respawns == 0, "no fall-through rescues (%d), %d fall guards" % [scene.respawns, p.fall_guards])
+	# Every player slot gets the fall-through protection (no player singleton): a second slot's body joins, the
+	# spawn probe stands it on the floor, the whole region has collision (a ray every 16 voxels), and when it is
+	# put under the ground the safety net brings it back (before, only the window's player was netted).
+	var b2 := RigWorld.spawn_actor(scene, scene.spawn_pos + Vector3(1.0, 0.5, 0.0), 0.0, scene.slice.get("_mat_voxel"), scene.slice.get("_mat_glow"))
+	b2.slot = 1
+	scene.add_player(b2)
+	for i in 30:
+		await physics_frame
+	check(b2.is_on_floor() and scene.spawned, "slot 1's body is stood on the floor by the spawn probe (y %.2f)" % b2.global_position.y)
+	var space := scene.get_world_3d().direct_space_state
+	var miss := 0
+	var cols := 0
+	var bld: RegionBuilder = scene.builder
+	for z in range(4, bld.nz, 16):
+		for x in range(4, bld.nx, 16):
+			cols += 1
+			var top := (Vector3(x + 0.5, bld.ny + 4, z + 0.5) + scene.OFF) * scene.S
+			if space.intersect_ray(PhysicsRayQueryParameters3D.create(top, top - Vector3(0, bld.ny * scene.S + 8.0, 0), 1)).is_empty():
+				miss += 1
+	check(scene.collision_done() and miss == 0, "collision covers the whole region: %d of %d sampled columns missing" % [miss, cols])
+	var r0: int = scene.respawns
+	b2.global_position.y = scene.ground_y(b2.global_position) - 2.0
+	b2.velocity = Vector3.ZERO
+	for i in 12:
+		await physics_frame
+	check(scene.respawns == r0 + 1 and b2.global_position.y > scene.ground_y(b2.global_position) - 0.5,
+		"slot 1 under the ground is caught by its own safety net (%d respawn)" % (scene.respawns - r0))
 	print("VILLAGE TESTS: %d failed, %.1f s" % [fails, (Time.get_ticks_msec() - t0) / 1000.0])
 	quit(fails)

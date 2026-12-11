@@ -224,6 +224,11 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	var moved := Vector3(global_position.x - before.x, 0, global_position.z - before.z)
 	if moved.length() > flat.length() * dt * 0.8:
 		return                                    # we got where we wanted; nothing to climb
+	# Only a wall in the way is climbed: one behind the body (it was carried back into it, falling off a
+	# stair's foot walking backwards) is not a ledge to step onto. Without this a body landing against a
+	# wall behind it hopped 3 voxels toward where it wanted to go, counted as a mantle (test_houses, 2005).
+	if get_wall_normal().dot(flat.normalized()) > 0.3:
+		return
 	var reach := MAX_STEP if was_floor else AIR_STEP
 	var xf := Transform3D(global_transform.basis, before)
 	for h in range(1, reach + 1):

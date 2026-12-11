@@ -119,7 +119,7 @@ func shot_third_person() -> void:
 func shot_dialogue() -> void:
 	var marta: RigActor = b.npcs[b.store.person_by_key(&"marta")]
 	var to := marta.global_position
-	put(to + Vector3(-1.3, 0.1, -0.2), 0.0)
+	put(to + Vector3(-2.0, 0.1, -0.2), 0.0)     # in front of the bar counter (-1.3 stood in it)
 	await frames(4)
 	look_at_point(marta.global_position + Vector3(0, 1.3, 0))
 	await frames(10)

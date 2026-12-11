@@ -107,11 +107,15 @@ func open() -> void:
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	visible = true
+	if scene.hud != null:
+		scene.hud.world_prompts(false)
 	get_tree().paused = true
 
 
 func close() -> void:
 	visible = false
+	if scene.hud != null:
+		scene.hud.world_prompts(true)
 	get_tree().paused = false
 	if _was_captured and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

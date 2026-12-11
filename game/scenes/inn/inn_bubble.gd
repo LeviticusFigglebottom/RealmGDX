@@ -34,6 +34,8 @@ const Layout := preload("res://people/inn_layout.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const OpeningT := preload("res://people/opening.gd")
 const NpcT := preload("res://scenes/inn/inn_npc.gd")
+const FallNetT := preload("res://actors/player/fall_net.gd")
+const CollisionStreamT := preload("res://actors/player/collision_stream.gd")
 
 const S := 1.0 / 16.0
 const SHOCK_LOCK_S := 2.0              # a shocked regular convulses this long before they react
@@ -87,6 +89,35 @@ var game_min_real_s := 1.25            # time.day_length_min 30: 1 game minute =
 var rest_compression := 120.0          # time.rest_compression: a granted rest runs this much faster
 var resting := false                    # a granted rest is running (the clock is compressed)
 var _rest_target := -1
+## Fall-through protection (docs/BACKLOG.md "Fall-through"), per player slot: the region collision streams in
+## nearest-first (InnMatterView.stream), a body whose chunk has no collision yet is held (not ticked), a player that
+## outruns the build is fenced back, and the FallNet respawns a body that ends up out of the world anyway.
+var net: FallNetT
+var held := {}                          # slot -> physics frames held (its chunk had no collision yet)
+var fenced := {}                        # slot -> physics frames the collision fence turned it back
+var npc_rescues := 0                    # regulars put back at the door after dropping under the kill plane
+var _to_place := {}                     # actor id -> true: stand it on the floor on the next physics frame
+## Debris must fall (BACKLOG M2 follow-up, captures 10/12): MatterWatch drops unsupported bits round a watched door
+## only. Round every fire (and for a while where one went out) the Bubble drops whatever the fire left hanging: a
+## burnt deck's last strips, charred studs, a beam end. SETTLE_BOX cells either side of the fire, every SETTLE_TICKS.
+## One box per pass, a pass every 4 sim ticks (7.5 boxes a second; it was 4 boxes every 15 ticks, 8 a second, and a
+## pass stalled the frame for 75-128 ms: M2 verifier). A spot's passes alternate between the islands (settle_unsupported)
+## and the single cells left hanging (MatterRegion.hanging_stubs: a charred stud end glued to the wall by one face).
+## A spot's first pass notes the stubs that were there before its fire (a hat on a peg is content, not debris).
+const SETTLE_TICKS := 4
+const SETTLE_PER := 1                   # spots settled per pass (round robin: a big fire costs no more per tick)
+const SETTLE_BOX := Vector3i(16, 16, 16)
+const SETTLE_MERGE := 12                # a burning cell this near a known spot belongs to it (voxels)
+const SETTLE_STUBS := 256               # stubs a pass drops at most (the rest go on the spot's next pass)
+const SETTLE_ISLAND := 1024             # a component this big is held (a 4096 flood cost 86 ms in a full sweep)
+var burnt_spots: Array = []             # [cell, ticks left, passes, stubs there before the fire (cell -> true)]
+var settled := 0                        # cells dropped as debris round fires
+var stubs_dropped := 0                  # of those, single hanging cells
+var settle_ms := 0.0                    # worst pass (diagnostics)
+var settle_ms_kind := {}                # worst pass by kind: keep, islands, stubs (diagnostics)
+var settle_times := PackedFloat32Array() # every pass, ms (diagnostics: the sweep checks the 99th percentile)
+var settle_passes := 0
+var _settle_next := 0
 var stair_foot := Vector3.INF           # fire responders change floors by the stair (no navmesh yet)
 var stair_top := Vector3.INF
 var deck_y := INF                        # world y of the balcony floor
@@ -146,6 +177,13 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 			return {pos = Vector3.ZERO, dir = Vector3.FORWARD}
 		var d := Vector3(sin(a.face_yaw), 0, cos(a.face_yaw)) * cos(a.aim_pitch) + Vector3(0, -sin(a.aim_pitch), 0)
 		return {pos = a.global_position, dir = d.normalized()}
+	net = FallNetT.new("InnBubble")
+	if scene.has_method("out_of_world"):
+		net.probe = scene.out_of_world
+		net.spot_ok = scene.has_floor
+		net.kill_y = float(scene.get("kill_y"))
+		net.bounds = scene.world_box()
+	net.disabled = bool(scene.get("control_nonet")) if scene.get("control_nonet") != null else false
 	magic.cast_refused.connect(func(id: int, spell: String, why: String) -> void:
 		refusals.append([id, spell, why])
 		if store.is_player(id):
@@ -218,7 +256,7 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 	var pid: int = store.player_join(slot, display_name, {"location": store.venue, "look_phrase": look_phrase})
 	var op: Dictionary = OpeningT.apply(store, pid, "preset" if preset != "" else "", preset)
 	store.advance_ticks(0)
-	var pos := spawn_at if at == Vector3.INF else at
+	var pos := spawn_at + spawn_offset(slot) if at == Vector3.INF else at
 	var a := RigWorld.spawn_actor(self, pos, 0.0, mat, glow, RigParts.villager(RigWorld.look(0)), &"blade", pid)
 	a.name = "Player%d" % slot
 	var s := host.join_player(a, slot)
@@ -227,6 +265,10 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 	a.downed.connect(func(info: Dictionary) -> void: _on_player_downed(slot, info))
 	var src := host.source_for(s)
 	players[s] = {person = pid, actor = a, source = src, opening = op}
+	held[s] = 0
+	fenced[s] = 0
+	net.track(a, pos)
+	_to_place[a.actor_id] = true
 	store.extra[pid]["player_look"] = {"look_phrase": look_phrase, "armed": true}
 	a.executed.connect(func(cmd: GameCommand) -> void:
 		if cmd.op == &"prefs" and cmd.args.has("gore"):
@@ -235,6 +277,19 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 			barks.player_knobs[pid] = {"content.gore": String(cmd.args.gore)})
 	caption.emit(op.get("hook", ""), "opening")
 	return players[s]
+
+
+## Where slot N arrives: side by side in the tunnel before the inn door (two bodies never share a spot).
+static func spawn_offset(slot: int) -> Vector3:
+	if slot <= 0:
+		return Vector3.ZERO
+	var k := (slot + 1) / 2
+	return Vector3(0.75 * k * (1.0 if slot % 2 == 1 else -1.0), 0.0, 0.0)
+
+
+## A script or test moved a body: forget its old safe spots (the safety net would otherwise respawn it there).
+func teleported(a: RigActor) -> void:
+	net.teleported(a, a.global_position)
 
 
 func _bind_actor(a: RigActor) -> void:
@@ -258,7 +313,9 @@ func _physics_process(delta: float) -> void:
 	# Actors first (controllers -> bus -> actors in id order; the host's own _physics_process is paused so the
 	# Bubble owns the order), then matter (30 Hz), magic, fire minds, then the people clock.
 	var th := Time.get_ticks_usec()
+	_collision_step(delta)
 	_host_step(delta)
+	_guard_bodies()
 	perf.host = float(perf.get("host", 0.0)) * 0.9 + (Time.get_ticks_usec() - th) / 10000.0
 	_matter_acc += delta
 	while _matter_acc >= MATTER_DT:
@@ -278,14 +335,156 @@ func _host_step(dt: float) -> void:
 	for f in host.scripted:
 		f.call(host.frame, dt)
 	host.bus.step(host.frame)
+	var stream: CollisionStreamT = _stream()
 	for a in host.actors:
 		if is_instance_valid(a):
+			if _to_place.has(a.actor_id) or (stream != null and not stream.ready_at(a.global_position)):
+				# held: its chunk has no collision yet (or it waits to be stood on the floor); velocity is kept
+				var s := _slot_of(a)
+				if s >= 0:
+					held[s] = int(held.get(s, 0)) + 1
+				continue
 			var t0 := Time.get_ticks_usec()
 			a.tick(dt)
 			var us := Time.get_ticks_usec() - t0
 			if us > 20000:
 				slow_ticks.append([host.frame, a.name, us / 1000.0, String(a.get("mode")) if "mode" in a else "", a.get("move_ms"), a.global_position.snapped(Vector3.ONE * 0.1)])
 	_keep_players_off_seated()
+	_slide_off_heads()
+
+
+## Nobody stands on another body's head (M2 verifier: a player stood on seated Wendel's and Pip's heads, 1.4 m over
+## the floor, and slot 0 rode 26 voxels up on slot 1). A body whose floor this frame was another actor slides off
+## it, away from that actor's middle, and falls to the floor. Host side, in actor order (the same on every replay).
+const HEAD_SLIDE := 0.05                         # m per physics frame (3 m/s)
+var head_slides := 0
+
+
+func _slide_off_heads() -> void:
+	if bool(scene.get("control_noheadslide")):
+		return
+	for a in host.actors:
+		if not is_instance_valid(a):
+			continue
+		# resting on another body from above (on its head or the round of its shoulders, on the floor or perched
+		# on a contact too steep to count as floor: such a body was left wedged 1.4 m up beside the other's head)
+		var under: RigActor = null
+		for i in a.get_slide_collision_count():
+			var k := a.get_slide_collision(i)
+			var o = k.get_collider()
+			if k.get_normal().y > 0.2 and o is RigActor and o != a and a.global_position.y > (o as RigActor).global_position.y + 0.6:
+				under = o
+				break
+		if under == null:
+			continue
+		var d := Vector3(a.global_position.x - under.global_position.x, 0, a.global_position.z - under.global_position.z)
+		var dir := d.normalized() if d.length() > 0.01 else Vector3(sin(a.rotation.y), 0, cos(a.rotation.y))
+		a.add_collision_exception_with(under)        # the head it rests on is not in the way of sliding off it
+		for turn in [0.0, PI * 0.5, -PI * 0.5, PI, PI * 0.25, -PI * 0.25]:
+			var step: Vector3 = dir.rotated(Vector3.UP, turn) * HEAD_SLIDE
+			if not a.test_move(a.global_transform, step):
+				a.global_position += step
+				break
+		a.remove_collision_exception_with(under)
+		a.velocity.y = minf(a.velocity.y, -0.5)
+		head_slides += 1
+
+
+func _stream() -> CollisionStreamT:
+	var mv = scene.get("mview") if scene != null else null
+	return mv.stream if mv != null else null
+
+
+func _slot_of(a: RigActor) -> int:
+	for s: int in players:
+		if players[s].actor == a:
+			return s
+	return -1
+
+
+func player_positions() -> Array:
+	var out := []
+	var slots := players.keys()
+	slots.sort()
+	for s: int in slots:
+		out.append((players[s].actor as RigActor).global_position)
+	return out
+
+
+## Before the actors move: the region collision streams in nearest the players and dirty (burned) chunks are rebuilt;
+## new bodies are stood on the floor once the collision under them is in the physics space.
+func _collision_step(delta: float) -> void:
+	var mv = scene.get("mview") if scene != null else null
+	var focus := player_positions()
+	if mv != null:
+		mv.physics_step(delta, focus)
+	if scene.has_method("stair_ramp_step"):
+		scene.stair_ramp_step(delta)
+	if _to_place.is_empty():
+		return
+	var stream: CollisionStreamT = _stream()
+	for id: int in _to_place.keys():
+		var a: RigActor = actors_by_id.get(id)
+		if a == null or not is_instance_valid(a):
+			_to_place.erase(id)
+			continue
+		var control := stream != null and stream.disabled_fence     # control `nofence`: no waiting, no hold
+		if stream != null and not control and not stream.ready_around(a.global_position):
+			continue
+		if place_on_floor(a) or control:
+			_to_place.erase(id)
+
+
+## Stands a body on the floor under it (a downward ray, then lifted up to 8 voxels until the standing capsule is
+## clear: uneven voxel ground blocks a capsule placed exactly on the hit). False if no floor yet.
+func place_on_floor(a: RigActor) -> bool:
+	var space := get_world_3d().direct_space_state
+	var at := a.global_position
+	for r: Vector3 in [Vector3.ZERO, Vector3(0.25, 0, 0), Vector3(-0.25, 0, 0), Vector3(0, 0, 0.25), Vector3(0, 0, -0.25), Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0)]:
+		var top := at + r + Vector3(0, 1.5, 0)
+		var q := PhysicsRayQueryParameters3D.create(top, top + Vector3(0, -6.0, 0), 1)
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or (hit.normal as Vector3).y < 0.7:
+			continue
+		var sq := PhysicsShapeQueryParameters3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = RigActor.RADIUS
+		cap.height = RigActor.HEIGHT
+		sq.shape = cap
+		sq.collision_mask = 1
+		for h in 9:
+			var feet: Vector3 = hit.position + Vector3(0, 0.02 + h * S, 0)
+			sq.transform = Transform3D(Basis(), feet + Vector3(0, RigActor.HEIGHT * 0.5 + 0.01, 0))
+			if space.intersect_shape(sq, 1).is_empty():
+				a.global_position = feet
+				a.velocity = Vector3.ZERO
+				a.reset_physics_interpolation()
+				net.teleported(a, feet)
+				return true
+	return false
+
+
+## After the actors moved: the fence turns back a player that outran the collision build, and the safety net
+## catches any body out of the world (every player slot; regulars under the kill plane go back to the door).
+func _guard_bodies() -> void:
+	var stream: CollisionStreamT = _stream()
+	var slots := players.keys()
+	slots.sort()
+	for s: int in slots:
+		var a: RigActor = players[s].actor
+		if _to_place.has(a.actor_id):
+			continue
+		if stream != null and stream.fence(a):
+			fenced[s] = int(fenced.get(s, 0)) + 1
+		net.check(a)
+	for id: int in npcs:
+		var n = npcs[id]
+		if n.is_present() and n.global_position.y < net.kill_y:
+			npc_rescues += 1
+			push_warning("InnBubble: %s dropped under the kill plane at %s; back to the door" % [store.first_name(id), n.global_position])
+			n.global_position = door_at
+			n.velocity = Vector3.ZERO
+			n.reset_physics_interpolation()
 
 
 ## A seated regular is held on the bench and their legs and lap reach past their capsule: a player walking into
@@ -334,6 +533,8 @@ func matter_tick() -> void:
 	perf.watch += (t4 - t3) / 10000.0
 	perf.fire += (t5 - t4) / 10000.0
 	mdeeds.tick = region.tick
+	if region.tick % SETTLE_TICKS == 0:
+		_settle_round_fires()
 	for id: int in npcs:
 		var n = npcs[id]
 		var it: Dictionary = fire.intents.get(id, {})
@@ -345,6 +546,73 @@ func matter_tick() -> void:
 		elif kind in [&"fetch", &"throw"]:
 			it = _route(n, it)
 		n.fire_intent = it
+
+
+func _settle_round_fires() -> void:
+	# every burning brick, not the watch's merged fire centres: a fire spreads metres from its centre, and what
+	# it leaves hanging at the far end must fall too (the sweep found two charred stud ends 23 voxels out)
+	for sp: Dictionary in region.hot_spots(64):
+		var col: Color = sp.color
+		if sp.w < 0.3 or col.r < 0.8 or col.b > 0.6:   # one burning cell is enough to leave something hanging
+			continue
+		var c := region.cell_of(sp.pos)
+		var known := false
+		for e: Array in burnt_spots:
+			if (e[0] as Vector3i).distance_squared_to(c) < SETTLE_MERGE * SETTLE_MERGE:
+				e[1] = 900                   # 30 s (sim ticks, 30 Hz) more after its last sighting here
+				known = true
+		if not known:
+			# a new spot goes next in the round, so its first pass (which notes what hung there before) comes soon
+			var at := _settle_next % (burnt_spots.size() + 1) if not burnt_spots.is_empty() else 0
+			burnt_spots.insert(at, [c, 900, 0, {}])
+	var t0 := Time.get_ticks_usec()
+	for k in mini(SETTLE_PER, burnt_spots.size()):
+		_settle_next = _settle_next % burnt_spots.size()
+		var e: Array = burnt_spots[_settle_next]
+		var lo: Vector3i = e[0] - SETTLE_BOX
+		var hi: Vector3i = e[0] + SETTLE_BOX
+		var passes := int(e[2])
+		var tk := Time.get_ticks_usec()
+		var kind := "keep" if passes == 0 else ("islands" if passes % 2 == 1 else "stubs")
+		if passes == 0:
+			for s: Vector3i in region.hanging_stubs(lo, hi):
+				(e[3] as Dictionary)[s] = true
+		elif passes % 2 == 1:
+			settled += region.settle_unsupported(lo, hi, SETTLE_ISLAND, true)
+		else:
+			var drop := []
+			for s: Vector3i in region.hanging_stubs(lo, hi):
+				if not (e[3] as Dictionary).has(s):
+					drop.append(s)
+			# a dropped stub can leave the next one hanging (a charred lath two cells long): follow them, locally
+			var rounds := 0
+			var dropped := 0
+			while not drop.is_empty() and rounds < 16 and dropped < SETTLE_STUBS:
+				var n := region.drop_cells(drop)
+				settled += n
+				stubs_dropped += n
+				dropped += n
+				var next := {}
+				for c: Vector3i in drop:
+					for s: Vector3i in region.hanging_stubs(c - Vector3i.ONE, c + Vector3i.ONE):
+						if not (e[3] as Dictionary).has(s):
+							next[s] = true
+				drop = next.keys()
+				rounds += 1
+		e[2] = passes + 1
+		settle_ms_kind[kind] = maxf(float(settle_ms_kind.get(kind, 0.0)), (Time.get_ticks_usec() - tk) / 1000.0)
+		settle_passes += 1
+		_settle_next += 1
+	if not burnt_spots.is_empty():
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		settle_ms = maxf(settle_ms, ms)
+		if settle_times.size() < 100000:
+			settle_times.append(ms)
+	for i in range(burnt_spots.size() - 1, -1, -1):
+		var e: Array = burnt_spots[i]
+		e[1] = int(e[1]) - SETTLE_TICKS
+		if int(e[1]) <= 0:
+			burnt_spots.remove_at(i)
 
 
 ## Fire responders walk in straight lines; a fire on the balcony (or a bucket at the butt seen from it) is on the

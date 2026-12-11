@@ -1,9 +1,9 @@
 {
  "bodies": {
-  "max": 4.19,
-  "mean": 0.95,
-  "median": 0.74,
-  "p95": 2.35
+  "max": 2.25,
+  "mean": 0.7,
+  "median": 0.56,
+  "p95": 2.01
  },
  "burning_cells_end_est": 14589,
  "cells": 2293760,
@@ -13,12 +13,12 @@
   "mean": 58.09
  },
  "count_backlog": {
-  "max": 5,
-  "mean": 1.24
+  "max": 3,
+  "mean": 1.18
  },
  "count_dirty": {
   "max": 3,
-  "mean": 1.18
+  "mean": 1.24
  },
  "count_energized": {
   "max": 0,
@@ -26,55 +26,55 @@
  },
  "count_fluid": {
   "max": 7,
-  "mean": 5.06
+  "mean": 5.36
  },
  "count_fluid_backlog": {
-  "max": 8,
-  "mean": 0.85
+  "max": 4,
+  "mean": 0.54
  },
  "deeds": 1,
  "fluid_ms": 5.0,
  "magic": {
-  "max": 0.24,
+  "max": 0.1,
   "mean": 0.01,
   "median": 0.01,
-  "p95": 0.02
+  "p95": 0.01
  },
  "remesh_fluid": {
-  "max": 31.19,
-  "mean": 3.38,
-  "median": 3.27,
-  "p95": 5.32
+  "max": 5.17,
+  "mean": 2.89,
+  "median": 2.73,
+  "p95": 4.44
  },
  "remesh_ms": 8.0,
  "remesh_voxel": {
-  "max": 47.94,
-  "mean": 6.68,
-  "median": 6.71,
-  "p95": 11.14
+  "max": 10.38,
+  "mean": 5.47,
+  "median": 5.82,
+  "p95": 7.8
  },
  "scenario": "light",
  "serial": false,
  "sim": {
-  "max": 36.31,
-  "mean": 3.21,
-  "median": 2.32,
-  "p95": 6.61
+  "max": 6.75,
+  "mean": 1.99,
+  "median": 1.75,
+  "p95": 3.32
  },
  "size": "(128, 112, 160)",
  "threads": 24,
  "throws": 0,
  "ticks": 600,
  "total": {
-  "max": 81.62,
-  "mean": 14.53,
-  "median": 13.56,
-  "p95": 25.08
+  "max": 19.63,
+  "mean": 11.24,
+  "median": 11.31,
+  "p95": 15.61
  },
  "watch": {
-  "max": 25.69,
-  "mean": 0.31,
-  "median": 0.06,
-  "p95": 1.35
+  "max": 1.71,
+  "mean": 0.19,
+  "median": 0.05,
+  "p95": 0.99
  }
 }

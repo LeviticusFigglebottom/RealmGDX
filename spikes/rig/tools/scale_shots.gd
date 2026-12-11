@@ -138,11 +138,34 @@ func _shots() -> void:
 	# 3. Inside, a step in from the door, looking across the hall.
 	var anchors: Dictionary = b.anchors.get(&"house", {})
 	var stairs: Array = anchors.get(&"stairs", [])
-	var g_in := _floor(df.x, hb.z1 - 12, street + 40)
+	# The hall floor, read just inside the door (the keep-clear zone: no furniture). 0.1 cast its ray 12 in
+	# from street + 40 and landed on the table top, so the eye stood on the table.
+	var g_in := _floor(df.x, hb.z1 - 3, street + 14)
 	var room := Rect2i(b.house_lot.x + 1, b.house_lot.y + 1, b.house_plan.length_x() - 1, b.house_plan.length_z() - 1)
-	var eye := _free_eye(room, g_in, Vector2(df.x, hb.z1 - 26))
-	_look(eye, _far_floor(room, g_in, eye))
+	_house_lights(anchors, room, g_in)
+	# The eye: the free standing spot nearest the door that sees the table (else the hearth) 30-70 away;
+	# the doorway itself is boxed in by the open leaf and the stair's boarded side.
+	var eye := _free_eye(room, g_in, Vector2(df.x, hb.z1 - 7))
+	var aim := _hall_aim(anchors, room, g_in, eye)
+	var vbest := INF
+	for t: Vector3 in _hall_targets(anchors, g_in):
+		for z in range(room.position.y + 5, room.end.y - 5, 2):
+			for x in range(room.position.x + 5, room.end.x - 5, 2):
+				var d := Vector2(x - df.x, z - hb.z1).length()
+				var e := Vector3(x + 0.5, g_in + EYE, z + 0.5)
+				var dt := Vector2(t.x - e.x, t.z - e.z).length()
+				if d >= vbest or dt < 30.0 or dt > 70.0 or not _clear_col(x, roundi(g_in), z) or not _sight(e, t):
+					continue
+				vbest = d
+				eye = e
+				aim = t
+		if vbest < INF:
+			break
+	_look(eye, aim)
 	await _shot("village_interior.png")
+	if OS.get_cmdline_user_args().has("dbg"):
+		quit()
+		return
 	# 4. The stair, from a pace back from its foot.
 	if not stairs.is_empty():
 		var st: Dictionary = stairs[0]
@@ -207,6 +230,60 @@ func _forest_spot() -> Vector2i:
 	return best
 
 
+## Natural light in the house for the interior shots: daylight just inside the windows (cool), the hearth
+## and the lanterns (warm). The village's own sun stops at the walls, so 0.1's interior was near black.
+func _house_lights(anchors: Dictionary, room: Rect2i, g: float) -> void:
+	var pane: Array = b.pal.groups.get(&"pane", [])
+	var lit := {}
+	for y: int in [roundi(g) + 18]:
+		for z in range(room.position.y - 2, room.end.y + 2):
+			for x in range(room.position.x - 2, room.end.x + 2):
+				if not pane.has(b.volume.get_voxel(x, y, z)):
+					continue
+				var key := Vector2i(x / 12, z / 12)
+				if lit.has(key):
+					continue
+				lit[key] = true
+				var c := Vector2(x, z)
+				var inward := (Vector2(room.get_center()) - c).normalized() * 3.0
+				_omni(Vector3(x + inward.x, y, z + inward.y), Color(0.86, 0.92, 1.0), 0.6, 4.5)
+	var h: Array = anchors.get(&"hearth", [])
+	if not h.is_empty():
+		_omni(Vector3(h[0]) + Vector3(0, 6, 0), Color(1.0, 0.72, 0.45), 1.6, 4.0)
+	for lp: Variant in anchors.get(&"lamps", []):
+		_omni(Vector3(lp) + Vector3(0, -2, 0), Color(1.0, 0.82, 0.6), 0.7, 3.0)
+	_omni(Vector3(room.get_center().x, g + 30, room.get_center().y), Color(0.95, 0.93, 0.9), 0.5, 7.0)
+
+
+func _omni(v: Vector3, col: Color, e: float, r: float) -> void:
+	var l := OmniLight3D.new()
+	scene.add_child(l)
+	l.global_position = w(v)
+	l.light_color = col
+	l.light_energy = e
+	l.omni_range = r
+	l.omni_attenuation = 1.0
+
+
+## What a person coming in looks at: the table, else the hearth (their use points, at seat height), if
+## the eye sees it 30+ away; else the farthest open floor in sight. 0.2's first tries aimed at the middle of
+## the two, 3 from the eye (a look at the feet), then into the stair's boarded side.
+func _hall_aim(anchors: Dictionary, room: Rect2i, g: float, eye: Vector3) -> Vector3:
+	var cands: Array = []
+	for want: String in ["table", "hearth"]:
+		for u: Dictionary in anchors.get(&"uses", []):
+			if u.floor == &"g" and String(u.kind) == want:
+				var s := Vector2.ZERO
+				for q: Vector2i in u.at:
+					s += Vector2(q)
+				s /= maxf(1.0, (u.at as Array).size())
+				cands.append(Vector3(s.x, g + 12, s.y))
+	for t: Vector3 in cands:
+		if Vector2(t.x - eye.x, t.z - eye.z).length() >= 30.0 and _sight(eye, t):
+			return t
+	return _far_floor(room, g, eye)
+
+
 func _hide_overlays(n: Node) -> void:
 	for c in n.get_children():
 		if c is CanvasLayer:
@@ -245,6 +322,32 @@ func _free_eye(room: Rect2i, y: float, near: Vector2) -> Vector3:
 				bd = d
 				best = Vector3(x + 0.5, y + EYE, z + 0.5)
 	return best
+
+
+func _clear_col(x: int, yi: int, z: int) -> bool:
+	if not _solid_v(x, yi - 1, z):
+		return false
+	for dz in range(-5, 6):
+		for dx in range(-5, 6):
+			if dx * dx + dz * dz > 25:
+				continue
+			for k in range(0, 30, 3):
+				if _solid_v(x + dx, yi + k, z + dz):
+					return false
+	return true
+
+
+func _hall_targets(anchors: Dictionary, g: float) -> Array:
+	var out: Array = []
+	for want: String in ["table", "hearth"]:
+		for u: Dictionary in anchors.get(&"uses", []):
+			if u.floor == &"g" and String(u.kind) == want:
+				var s := Vector2.ZERO
+				for q: Vector2i in u.at:
+					s += Vector2(q)
+				s /= maxf(1.0, (u.at as Array).size())
+				out.append(Vector3(s.x, g + 12, s.y))
+	return out
 
 
 func _far_floor(room: Rect2i, y: float, eye: Vector3) -> Vector3:

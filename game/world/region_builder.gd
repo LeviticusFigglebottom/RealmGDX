@@ -43,6 +43,10 @@ const TREE_GAP := 17.0                             # v2: least distance between 
 ## stand at least r1 + r2 + PASS apart (PASS = the capsule's 9 and a voxel each side), never under TREE_GAP.
 const TRUNK_R := {oak = 7.0, birch = 3.0, pine = 3.5, dead = 4.0}
 const PASS := 11.0
+const WALL_STEP := 4                               # v2: a ground step taller than this is a wall (the rig's step-up)
+## v2: extra clearance from a terrain wall: by a drop or a rise of a storey or more the capsule cannot stand
+## within its radius of the edge (the harness's feasibility rule), so the walkable line starts ~5 out.
+const WALL_MARGIN := 5.0
 
 var water := PackedFloat32Array()                  # liquid surface height per column (voxels), -1 = none
 var farm_h := 0
@@ -55,6 +59,7 @@ var swidth := PackedFloat32Array()                 # per column: channel half-wi
 var flora: Flora
 var v2 := false                                    # docs/SCALE.md: walkable forest (the reference region is v1)
 var trails: Array = []                             # v2: each trail as a dense list of Vector2i points
+var _struct_boxes: Array[Rect2i] = []              # RegionStructures' footprints (v2 trees keep clear of what stands in them)
 
 
 func _init() -> void:
@@ -84,6 +89,7 @@ func build() -> void:
 	flora = Flora.new(volume, pal)
 	var st := RegionStructures.new(self)
 	st.build()
+	_struct_boxes = st.solid_boxes
 	_forest()
 	_shore()
 	_water_levels(st.dry_cells)
@@ -282,6 +288,41 @@ func _forest() -> void:
 	var trunks: Array[Vector2] = []
 	var trunk_r: Array[float] = []
 	flora.v2 = v2
+	# v2: terrain walls, columns with a neighbour more than a step higher or lower (the plateau's scarp,
+	# a stream bank, a ramp's sides). A trunk keeps PASS clear of them as it does of another trunk: a
+	# trunk standing by a scarp closed the only walkable line along it (WALKABILITY.md: two sampled
+	# routes failed with the trees in and passed with them removed).
+	var wall := PackedByteArray()
+	if v2:
+		wall.resize(nx * nz)
+		for z in range(0, nz - 1):
+			for x in range(0, nx - 1):
+				var i := z * nx + x
+				if absi(ground[i] - ground[i + 1]) > WALL_STEP or absi(ground[i] - ground[i + nx]) > WALL_STEP:
+					wall[i] = 1
+					wall[i + 1] = 1
+					wall[i + nx] = 1
+	# v2: what the structures put in a body's way (a column with something solid between a step and head
+	# height over the ground: the lumber camp's log pile, its chopping block and stumps, the signpost). A
+	# trunk keeps PASS clear of it as of another trunk (an oak stood 1.6 from the log pile and a birch 7.0:
+	# the two trunk pairs under the capsule in 0.2's region report, SCALE.md T1).
+	var obst := PackedByteArray()
+	if v2:
+		obst.resize(nx * nz)
+		var sol := PackedByteArray()
+		sol.resize(256)
+		var ent: Array = pal.get("_entries")
+		for i in range(1, mini(256, ent.size())):
+			sol[i] = 1 if float(ent[i][1]) <= 0.0 else 0
+		for bb: Rect2i in _struct_boxes:
+			var b := bb.intersection(Rect2i(0, 0, nx, nz))
+			for z in range(b.position.y, b.end.y):
+				for x in range(b.position.x, b.end.x):
+					var g := gh(x, z)
+					for y in range(g + 1 + WALL_STEP, g + 27):
+						if sol[volume.get_voxel(x, y, z)] == 1:
+							obst[z * nx + x] = 1
+							break
 	for cz in range(0, nz, cell):
 		for cx in range(0, nx, cell):
 			var s := cx * 92821 + cz * 68917
@@ -308,14 +349,15 @@ func _forest() -> void:
 					continue
 				var crowded := false
 				var rk: float = TRUNK_R[kind]
-				for ti in trunks.size():
+				crowded = _near_wall(wall, x, z, rk + PASS + WALL_MARGIN) or _near_wall(obst, x, z, rk + PASS)
+				for ti in (0 if crowded else trunks.size()):
 					var need := maxf(TREE_GAP, rk + trunk_r[ti] + PASS)
 					if trunks[ti].distance_squared_to(Vector2(x, z)) < need * need:
 						crowded = true
 						break
 				if crowded:
-					# Too close to a trunk for the player to pass: a leafy thicket instead (walk-through,
-					# so the wood stays dense to the eye).
+					# Too close to a trunk or a terrain wall for the player to pass: a leafy thicket
+					# instead (walk-through, so the wood stays dense to the eye).
 					flora.bush(x, y, z, s, 1.0 + Flora.rnd(s, 5) * 0.5)
 					continue
 				trunks.append(Vector2(x, z))
@@ -343,6 +385,15 @@ func _forest() -> void:
 				var fp := _footprint(k, x, z, s)
 				if _steep(x, z) or not _clear_of(fp, trunks, trunk_r, solids):
 					continue                             # a log or boulder hard by a trunk closes the gap between
+				var by_wall := false
+				var nseg := maxi(1, ceili((fp[0] as Vector2).distance_to(fp[1]) / 4.0))
+				for j in nseg + 1:
+					var q: Vector2 = (fp[0] as Vector2).lerp(fp[1], float(j) / nseg)
+					if _near_wall(wall, roundi(q.x), roundi(q.y), float(fp[2]) + PASS + WALL_MARGIN) or _near_wall(obst, roundi(q.x), roundi(q.y), float(fp[2]) + PASS):
+						by_wall = true
+						break
+				if by_wall:
+					continue                             # nor by a scarp or a bank (the same rule as a trunk)
 				solids.append(fp)
 			if k < 0.22:
 				flora.bush(x, y, z, s, 0.7 + Flora.rnd(s, 4) * 0.6)
@@ -368,6 +419,22 @@ func _forest() -> void:
 			if f > 0.15 and f < 0.42 and mat[z * nx + x] == 0 and Flora.rnd(s, 3) < 0.35:
 				flora.bush(x, gh(x, z), z, s, 0.6 + Flora.rnd(s, 4) * 0.5)
 	print("Region: %d trees" % count)
+
+
+## v2: a terrain wall column (see _forest) within `r` of (x, z).
+func _near_wall(wall: PackedByteArray, x: int, z: int, r: float) -> bool:
+	var ri := ceili(r)
+	for dz in range(-ri, ri + 1):
+		var zz := z + dz
+		if zz < 0 or zz >= nz:
+			continue
+		for dx in range(-ri, ri + 1):
+			var xx := x + dx
+			if xx < 0 or xx >= nx or dx * dx + dz * dz > r * r:
+				continue
+			if wall[zz * nx + xx] == 1:
+				return true
+	return false
 
 
 func _trail_d(x: float, z: float) -> float:

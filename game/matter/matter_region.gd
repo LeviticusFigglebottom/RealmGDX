@@ -26,6 +26,8 @@ var registry: MatterRegistry = null
 var blame: BlameTable = null
 var ids: Dictionary = {}               # material name -> id
 var phase_of := PackedByteArray()      # material id -> phase
+const GROUND := ["stone", "dirt"]       # settle_unsupported(ground_holds): these hold what touches them
+var _ground := PackedByteArray()        # material id -> 1 if GROUND
 var electric_of := PackedFloat32Array()
 var fuel_of := PackedFloat32Array()
 var size := Vector3i.ZERO
@@ -87,11 +89,13 @@ func create_from_local(vol: VoxelVolume, p_pal: VoxelPalette, p_registry: Matter
 	ids = registry.define_into(sim, pal, volume)
 	var n: int = sim.get_material_count()
 	phase_of.resize(n)
+	_ground.resize(n)
 	electric_of.resize(n)
 	fuel_of.resize(n)
 	for id in n:
 		var d: Dictionary = sim.get_material(id)
 		phase_of[id] = ["solid", "powder", "liquid", "gas"].find(String(d.get("phase", "solid")))
+		_ground[id] = 1 if sim.get_material_name(id) in GROUND else 0
 		electric_of[id] = float(d.get("electric", 0.0))
 		fuel_of[id] = float(d.get("fuel", 0.0))
 	sim.import_volume(volume, registry.palette_map(pal, ids))
@@ -409,7 +413,7 @@ func count_box(from_cell: Vector3i, to_cell: Vector3i, stride := 1) -> Dictionar
 ## touches no solid cell outside the box is converted to its debris powder (base_materials.json `debris`),
 ## keeping its blame. Generic for doors, shutters, beams and fittings whose holder burned or rotted away.
 ## Returns the number of cells converted.
-func settle_unsupported(from_cell: Vector3i, to_cell: Vector3i, max_island := 4096) -> int:
+func settle_unsupported(from_cell: Vector3i, to_cell: Vector3i, max_island := 4096, ground_holds := false) -> int:
 	var a := from_cell.min(to_cell).max(Vector3i.ZERO)
 	var b := from_cell.max(to_cell).min(size - Vector3i.ONE)
 	var dims := b - a + Vector3i.ONE
@@ -425,7 +429,7 @@ func settle_unsupported(from_cell: Vector3i, to_cell: Vector3i, max_island := 40
 					continue
 				var c := a + Vector3i(x, y, z)
 				var m: int = sim.get_cell(c)
-				if m == 0 or phase_of[m] != PHASE_SOLID:
+				if m == 0 or phase_of[m] != PHASE_SOLID or (ground_holds and _ground[m]):
 					continue
 				# flood the component
 				var comp: Array[Vector3i] = [c]
@@ -443,19 +447,32 @@ func settle_unsupported(from_cell: Vector3i, to_cell: Vector3i, max_island := 40
 						var qm: int = sim.get_cell(q)
 						if qm == 0 or phase_of[qm] != PHASE_SOLID:
 							continue
+						if ground_holds and _ground[qm]:
+							supported = true      # rock and earth hold whatever touches them (and are not flooded)
+							break
 						var lq := q - a
 						if lq.x < 0 or lq.y < 0 or lq.z < 0 or lq.x >= dims.x or lq.y >= dims.y or lq.z >= dims.z:
 							supported = true      # a solid outside the box holds it
 							continue
 						var lqi := (lq.y * dims.z + lq.z) * dims.x + lq.x
+						if seen[lqi] == 2:
+							supported = true      # joins a component already found held up
+							continue
 						if seen[lqi]:
 							continue
 						seen[lqi] = 1
 						comp.append(q)
 					if comp.size() > max_island:
 						supported = true
-						break
+					if supported:
+						break                     # held: the rest of it is marked held through the cells seen here
 				if supported:
+					# Mark it held. Before, a big component stopped at max_island left its unflooded rest unseen; a
+					# later start there met only "seen" cells, found no support and dropped a sound balcony deck as
+					# debris (the fall sweep's burnt door: the deck under the doorway vanished).
+					for p2: Vector3i in comp:
+						var l2 := p2 - a
+						seen[(l2.y * dims.z + l2.z) * dims.x + l2.x] = 2
 					continue
 				for p: Vector3i in comp:
 					var pm: int = sim.get_cell(p)
@@ -467,6 +484,125 @@ func settle_unsupported(from_cell: Vector3i, to_cell: Vector3i, max_island := 40
 					converted += 1
 				sim.set_op_blame(0)
 	return converted
+
+
+## Single cells left hanging inside a box: a solid cell (not rock or earth with `ground_holds`) with nothing solid
+## under it and at most one solid cell among its other five neighbours: a charred stud end or a lath glued to a wall
+## by one face. settle_unsupported keeps them (they touch something that holds), so a fire left them hanging in the
+## air by the burnt doorway (M2 verifier, captures 10/12). Returns the cells; `drop_cells` turns them to debris.
+func hanging_stubs(from_cell: Vector3i, to_cell: Vector3i, ground_holds := true) -> Array[Vector3i]:
+	var a := from_cell.min(to_cell).max(Vector3i.ZERO)
+	var b := from_cell.max(to_cell).min(size - Vector3i.ONE)
+	var out: Array[Vector3i] = []
+	var n5 := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0)]
+	for y in range(a.y, b.y + 1):
+		for z in range(a.z, b.z + 1):
+			for x in range(a.x, b.x + 1):
+				var c := Vector3i(x, y, z)
+				var m: int = sim.get_cell(c)
+				if m == 0 or phase_of[m] != PHASE_SOLID or (ground_holds and _ground[m]):
+					continue
+				var under := c + Vector3i(0, -1, 0)
+				if not inside_cell(under):
+					continue
+				var u: int = sim.get_cell(under)
+				if u != 0 and phase_of[u] == PHASE_SOLID:
+					continue
+				var held := 0
+				for d: Vector3i in n5:
+					var q := c + d
+					if not inside_cell(q):
+						held += 2
+						break
+					var qm: int = sim.get_cell(q)
+					if qm != 0 and phase_of[qm] == PHASE_SOLID:
+						held += 1
+						if held > 1:
+							break
+				if held <= 1:
+					out.append(c)
+	return out
+
+
+## Turns cells to their debris powder (keeping their blame). Returns how many changed.
+func drop_cells(cells: Array) -> int:
+	var n := 0
+	for c: Vector3i in cells:
+		var m: int = sim.get_cell(c)
+		if m == 0 or phase_of[m] != PHASE_SOLID:
+			continue
+		var into := _debris_for(m)
+		if into <= 0:
+			continue
+		sim.set_op_blame(sim.get_blame(c))
+		sim.set_cell(c, into, false)
+		n += 1
+	sim.set_op_blame(0)
+	return n
+
+
+## Dry run of settle_unsupported (tests, diagnostics): the solid islands inside a box that nothing holds up.
+## Returns {cells, islands, sample: [[cell, material, size], ...] (up to 6), list: {cell: true} (with collect)}.
+func unsupported_islands(from_cell: Vector3i, to_cell: Vector3i, max_island := 4096, collect := false) -> Dictionary:
+	var a := from_cell.min(to_cell).max(Vector3i.ZERO)
+	var b := from_cell.max(to_cell).min(size - Vector3i.ONE)
+	var dims := b - a + Vector3i.ONE
+	var seen := PackedByteArray()
+	seen.resize(dims.x * dims.y * dims.z)
+	var n6 := [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+	var out := {cells = 0, islands = 0, sample = [], list = {}}
+	for y in dims.y:
+		for z in dims.z:
+			for x in dims.x:
+				var li := (y * dims.z + z) * dims.x + x
+				if seen[li]:
+					continue
+				var c := a + Vector3i(x, y, z)
+				var m: int = sim.get_cell(c)
+				if m == 0 or phase_of[m] != PHASE_SOLID:
+					continue
+				var comp: Array[Vector3i] = [c]
+				seen[li] = 1
+				var head := 0
+				var supported := false
+				while head < comp.size() and not supported:
+					var p: Vector3i = comp[head]
+					head += 1
+					for d: Vector3i in n6:
+						var q: Vector3i = p + d
+						if not inside_cell(q):
+							supported = true
+							break
+						var qm: int = sim.get_cell(q)
+						if qm == 0 or phase_of[qm] != PHASE_SOLID:
+							continue
+						var lq := q - a
+						if lq.x < 0 or lq.y < 0 or lq.z < 0 or lq.x >= dims.x or lq.y >= dims.y or lq.z >= dims.z:
+							supported = true
+							break
+						var lqi := (lq.y * dims.z + lq.z) * dims.x + lq.x
+						if seen[lqi] == 2:
+							supported = true      # part of a component already found held up
+							break
+						if seen[lqi]:
+							continue
+						seen[lqi] = 1
+						comp.append(q)
+					if comp.size() > max_island:
+						supported = true
+				if supported:
+					for p2: Vector3i in comp:       # (stopped early: mark what it reached as held, for later starts)
+						var l2 := p2 - a
+						seen[(l2.y * dims.z + l2.z) * dims.x + l2.x] = 2
+					continue
+				out.islands += 1
+				out.cells += comp.size()
+				if collect:
+					for p3: Vector3i in comp:
+						out.list[p3] = true
+				if (out.sample as Array).size() < 6:
+					(out.sample as Array).append([comp[0], sim.get_material_name(sim.get_cell(comp[0])), comp.size()])
+	return out
 
 
 func _debris_for(m: int) -> int:

@@ -10,6 +10,9 @@ var r: RegionBuilder
 var vol: VoxelVolume
 var pal: VoxelPalette
 var dry_cells := {}          # column indices that must hold no water surface (inside the boat)
+var solid_boxes: Array[Rect2i] = []   # each structure's ground footprint (x, z), for v2 trees to keep clear of
+var _bb := Rect2i()
+var _bb_on := false
 
 
 func _init(region: RegionBuilder) -> void:
@@ -20,20 +23,29 @@ func _init(region: RegionBuilder) -> void:
 
 func build() -> void:
 	r.anchors[&"lamps"] = []
-	_dock()
-	_bridge()
-	_farm()
-	_well(Vector2i(296, 374))
-	_cart(Vector2i(300, 404))
-	_lumber_camp()
-	_signpost(Vector2i(352, 250))
-	_stones()
+	# Each structure's footprint is recorded (solid_boxes; it changes no voxel): a v2 tree keeps a body's
+	# passage clear of a structure as it does of another trunk (an oak stood 1.6 from the lumber camp's log
+	# pile, SCALE.md T1).
+	for f: Callable in [_dock, _bridge, _farm, _well.bind(Vector2i(296, 374)), _cart.bind(Vector2i(300, 404)),
+			_lumber_camp, _signpost.bind(Vector2i(352, 250)), _stones]:
+		_bb_on = false
+		f.call()
+		if _bb_on:
+			solid_boxes.append(_bb)
 
 
 # ---------- helpers ----------
 
 func _put(x: int, y: int, z: int, id: int) -> void:
 	vol.set_voxel(x, y, z, id)
+	_grow(x, z)
+
+
+## Widen the current structure's footprint to (x, z) +- rad (for pieces drawn without _put: logs, blobs).
+func _grow(x: float, z: float, rad := 0.0) -> void:
+	var b := Rect2i(floori(x - rad), floori(z - rad), ceili(2.0 * rad) + 1, ceili(2.0 * rad) + 1)
+	_bb = _bb.merge(b) if _bb_on else b
+	_bb_on = true
 
 
 func _oak(x: int, y: int, z: int, vertical := true) -> int:
@@ -347,6 +359,7 @@ func _cart(c: Vector2i) -> void:
 				for k in range(1, 4):
 					_put(x, y + 8 + k, z, pal.pick(&"plank", x, k, z))
 	vol.fill_blob(Vector3(c.x, y + 11, c.y), Vector3(6, 4, 9), PackedInt32Array(pal.groups[&"hay"]), 0.2, 9, true)
+	_grow(c.x, c.y, 10.0)
 	for side in [-8, 8]:  # wheels: rim, hub, spokes in the x-y plane
 		for oy in range(-7, 8):
 			for oz in range(-7, 8):
@@ -356,6 +369,7 @@ func _cart(c: Vector2i) -> void:
 					_put(c.x + side, y + 7 + oy, c.y + oz, pal.groups[&"iron"][0] if d > 6.4 else _oak(c.x + side, y + oy, c.y + oz))
 	for sx in [c.x - 4, c.x + 4]:  # shafts resting on the ground
 		vol.fill_taper(Vector3(sx, y + 8, c.y - 9), Vector3(sx + signi(sx - c.x), y + 1, c.y - 30), 0.8, 0.7, PackedInt32Array(pal.groups[&"oak"]))
+		_grow(sx, c.y - 30, 1.0)
 
 
 # ---------- lumber camp ----------
@@ -371,16 +385,21 @@ func _lumber_camp() -> void:
 			var lz := c.y + 14 + int(k * 9.0)
 			var ly := r.gh(c.x - 12, lz) + 4 + level * 8
 			vol.fill_taper(Vector3(c.x - 34, ly, lz), Vector3(c.x + 8, ly, lz), 4.2, 4.0, bark, lz)
+			_grow(c.x - 34, lz, 4.5)
+			_grow(c.x + 8, lz, 4.5)
 	for i in 6:
 		var a := i * TAU / 6.0 + 0.5
 		var sx := c.x + roundi(cos(a) * 26.0)
 		var sz := c.y + roundi(sin(a) * 22.0)
 		r.flora.stump(sx, r.gh(sx, sz), sz, 50 + i)
+		_grow(sx, sz, 6.0)
 	# Chopping block with an axe bitten into it.
 	var bx := c.x + 10
 	var bz := c.y - 4
 	var by := r.gh(bx, bz)
 	vol.fill_taper(Vector3(bx + 0.5, by - 1, bz + 0.5), Vector3(bx + 0.5, by + 7, bz + 0.5), 4.5, 4.2, bark)
+	_grow(bx, bz, 5.0)
+	_grow(bx + 10, bz + 3, 1.0)
 	vol.fill_taper(Vector3(bx, by + 8, bz), Vector3(bx + 10, by + 17, bz + 3), 0.6, 0.6, PackedInt32Array(pal.groups[&"plank"]))
 	for k in 3:
 		_put(bx - 1, by + 8 + k, bz, pal.groups[&"iron"][1])

@@ -14,9 +14,11 @@ extends SceneTree
 ## trails) and canopy over head height. Dungeon: door and stair dimensions from the reference anchors.
 ##
 ## Run: godot --headless --path game --script res://tools/walkability.gd -- [cottages] [reference] [region]
-##      [dungeon] [n=24] [v1] [v2] [out=<dir>]   (default: everything, v1 and v2, n=24)
-## Exit code = number of v2 cottage violations (the reference and v1 are reported, not failed).
+##      [dungeon] [n=24] [v1] [v2] [out=<dir>] [routes=60] [oldrule]   (default: everything, v1 and v2, n=24)
+## Exit code = number of v2 violations: cottages, plus the v2 region's trunk pairs under the capsule and
+## blocked trail points (the reference and v1 are reported, not failed).
 
+const WalkRule := preload("res://tools/walk_rule.gd")
 const CAP_H := 26
 const CAP_R := 4.5
 const STEP := 4
@@ -36,6 +38,11 @@ var _out := ""
 var _json := {}
 var _v2_fail := 0
 var _offs: Array[Vector2i] = []
+var _seed0 := 2000           # cottages: seeds seed0 .. seed0 + n - 1
+var _only: Array = []        # cottages: only these seeds (empty = all); a run with no house is a failure
+var _routes := 60            # region: sampled open-forest routes
+var _gname := {}             # palette id -> group name (region blame)
+var _notes := false          # cottages: print each house's interior log
 
 
 func _initialize() -> void:
@@ -48,6 +55,16 @@ func _initialize() -> void:
 			n = int(a.substr(2))
 		elif a.begins_with("out="):
 			_out = a.substr(4)
+		elif a.begins_with("seed="):
+			_seed0 = int(a.substr(5))
+		elif a.begins_with("only="):
+			_only = Array(a.substr(5).split(",")).map(func(x: String) -> int: return int(x))
+		elif a.begins_with("routes="):
+			_routes = int(a.substr(7))
+		elif a == "notes":
+			_notes = true
+		elif a == "oldrule":
+			WalkRule.LEGACY = true          # proto 0.2's region rule (it passed scarps the controller cannot climb)
 		elif a in ["v1", "v2"]:
 			gens.append(a)
 		else:
@@ -95,6 +112,8 @@ func _cottages(gen: String, n: int) -> void:
 	var agg := {}
 	var count := 1 if gen == "reference" else n
 	for i in count:
+		if gen != "reference" and not _only.is_empty() and not (_seed0 + i) in _only:
+			continue
 		var plan: BuildingPlan
 		var p: VoxelPalette = pal
 		if gen == "reference":
@@ -102,7 +121,7 @@ func _cottages(gen: String, n: int) -> void:
 			_solid_table(p)
 			plan = BuildingPlan.from_reference_cottage()
 		else:
-			plan = BuildingPlan.generate(2000 + i, {v2 = gen == "v2"}, pal)
+			plan = BuildingPlan.generate(_seed0 + i, {v2 = gen == "v2"}, pal)
 		var t := Time.get_ticks_msec()
 		var r := _house(plan, p)
 		r.gen = gen
@@ -120,10 +139,21 @@ func _cottages(gen: String, n: int) -> void:
 				r.g_reach, r.g_floor, (" | upper reach %.1f/%.1f m2" % [r.u_reach, r.u_floor]) if plan.storeys > 1.0 else "",
 				(" | stair %s" % r.stair) if r.stair != "" else "", r.uses_ok, r.uses_n,
 				"OK" if v.is_empty() else ", ".join(v), r.ms])
+		if _notes:
+			print("   household %d %s %s: %s" % [int(plan.interior.get("household", 0)), plan.interior.get("wealth", ""), plan.interior.get("role", ""), " | ".join(r.get("log", PackedStringArray()))])
 	var nv := 0
+	var nb := 0
 	for r: Dictionary in rows:
 		if not (r.violations as Array).is_empty():
 			nv += 1
+		if r.get("bounded", false):
+			nb += 1
+	if gen == "v2":
+		print("WALK_BOUNDED %s: %d households bounded by what the plan sleeps %s" % [gen, nb, str(rows.filter(func(r: Dictionary) -> bool: return r.get("bounded", false)).map(func(r: Dictionary) -> int: return r.seed))])
+	if rows.is_empty():
+		print("WALK FAIL %s: no house was run (seed=%d n=%d only=%s)" % [gen, _seed0, n, str(_only)])
+		if gen == "v2":
+			_v2_fail += 1
 	print("WALK_SUMMARY %s: %d houses, %d with violations; by kind %s" % [gen, rows.size(), nv, str(agg)])
 	_json[gen] = {houses = rows, summary = {houses = rows.size(), with_violations = nv, by_kind = agg}}
 
@@ -214,6 +244,40 @@ func _house(plan: BuildingPlan, pal: VoxelPalette) -> Dictionary:
 		elif k != "lean" and ra / S16 < maxf(ROOM_MIN_M2, ROOM_SHARE * fa / S16):
 			r.violations.append("V6 %s standing area:%.1f of %.1f m2" % [k, ra / S16, fa / S16])
 	r.rooms = per
+	# H1 at a stair's foot: every reached ground stand within 12 of a foot keeps the capsule plus a step
+	# (26 + 4) clear over its whole disc, so the controller's step-up can lift it onto the first tread
+	# (a wall shelf at +27 over 2010's stair foot stopped the release controller there: test_houses).
+	var feet: Array[Vector2i] = []
+	for st: Dictionary in c.anchors.get(&"stairs", []):
+		for q: Vector2i in st.get("foot", []):
+			feet.append(q)
+	var low := 0
+	var low_at := Vector3i(-1, -1, -1)
+	var ceil := {}
+	for p: Vector3i in reach:
+		if p.y != G:
+			continue
+		var near_foot := false
+		for q: Vector2i in feet:
+			if Vector2(p.x - q.x, p.z - q.y).length() <= 12.0:
+				near_foot = true
+		if not near_foot:
+			continue
+		var mh := 999
+		for o: Vector2i in _offs:
+			var col := Vector2i(p.x + o.x, p.z + o.y)
+			if not ceil.has(col):
+				var k := 0
+				while k < 80 and not W.s(col.x, G + k, col.y):
+					k += 1
+				ceil[col] = k
+			if int(ceil[col]) >= STEP:          # a tread or riser of the flight itself is not a ceiling
+				mh = mini(mh, int(ceil[col]))
+		if mh < CAP_H + STEP:
+			low += 1
+			low_at = Vector3i(p.x, mh, p.z)
+	if low > 0:
+		r.violations.append("H1 headroom at a stair foot:%d stands with less than %d over the disc (at %s: x, clear, z)" % [low, CAP_H + STEP, low_at])
 	r.g_reach = per.main[0]
 	r.g_floor = per.main[1]
 	if U > 0:
@@ -270,6 +334,11 @@ func _house(plan: BuildingPlan, pal: VoxelPalette) -> Dictionary:
 		elif s.contains("no place") or s.contains("no room") or s.contains("no layout"):
 			missing += 1
 	r.pieces = pieces
+	r.log = notes
+	# V13: a piece drawn wider than the floor it reserved (an overhang the planner never saw).
+	var over := Array(notes).filter(func(s: String) -> bool: return s.begins_with("overhang "))
+	if not over.is_empty():
+		r.violations.append("V13 overhang:%s" % ", ".join(over.map(func(s: String) -> String: return s.get_slice(" ", 1))))
 	r.missing = Array(notes).filter(func(s: String) -> bool: return s.contains("no "))
 	if not plan.v2:
 		r.violations.append("V11 unfurnished:hollow shell")
@@ -279,11 +348,20 @@ func _house(plan: BuildingPlan, pal: VoxelPalette) -> Dictionary:
 		# V12: every member of the household has a bed (a double sleeps two).
 		var sleeps := 0
 		for s: String in notes:
-			if s.begins_with("bed_double ") and s.contains(" at "):
+			if (s.begins_with("bed_double ") or s.begins_with("bed_bunk ") or s.begins_with("bed_box ")) and s.contains(" at "):
 				sleeps += 2
-			elif s.begins_with("bed ") and s.contains(" at "):
+			elif (s.begins_with("bed ") or s.begins_with("bed_pallet ")) and s.contains(" at "):
 				sleeps += 1
 		var hh := int(plan.interior.get("household", 2))
+		# The interior bounds a household by what the plan sleeps (SCALE.md R6) and says so, and lowers
+		# plan.interior.household to match. 0.2 compared the beds with that lowered number, so a bounded
+		# house passed V12 by construction (verifier F6: 2024 slept 1 of 3, 2055 1 of 2). The household is
+		# the one generated (the note's "of m"), and a bounded house fails.
+		var bn: Array = Array(notes).filter(func(s: String) -> bool: return s.begins_with("household bounded"))
+		r.bounded = bn.size() > 0
+		if r.bounded:
+			hh = maxi(hh, int((bn[0] as String).get_slice(" of ", 1).get_slice(" ", 0)))
+			r.violations.append("V12 household bounded:%s" % (bn[0] as String).get_slice(": ", 1).get_slice(" (", 0))
 		if sleeps < hh:
 			r.violations.append("V12 beds short:%d of %d" % [sleeps, hh])
 		if not notes.is_empty() and not Array(notes).any(func(s: String) -> bool: return s.begins_with("table ") and s.contains(" at ")):
@@ -331,6 +409,10 @@ func _region(v2: bool) -> void:
 	var tball := PackedByteArray()        # the same, counting terrain and buildings only (no tree voxels)
 	tball.resize(N)
 	var tree_ids := {}
+	_gname.clear()
+	for g: StringName in r.pal.groups:
+		for id: int in r.pal.groups[g]:
+			_gname[id] = String(g)
 	for g: StringName in [&"bark", &"birch", &"pinebark", &"deadwood", &"oakleaf", &"birchleaf", &"pine", &"bush", &"fern", &"moss", &"capred", &"capbrown", &"stem"]:
 		if r.pal.groups.has(g):
 			for id: int in r.pal.groups[g]:
@@ -370,9 +452,12 @@ func _region(v2: bool) -> void:
 						if leaf_ids.has(r.volume.get_voxel(x, g + 1 + k, z)):
 							lowleaf += 1
 							break
-	# Capsule-centre feasibility (disc of radius 4.5 clear, no wall of terrain over a step in it).
-	var feas := _feasible(ball, gh, nx, nz)
-	var tfeas := _feasible(tball, gh, nx, nz)
+	# Capsule-centre feasibility and steps: tools/walk_rule.gd (the capsule's rest height on its rounded
+	# bottom, a step-up then going; calibrated and checked against the release controller by spikes/rig
+	# tests/test_slopes.gd and tests/test_routes.gd). `oldrule` = proto 0.2's looser rule, for comparison.
+	var rest := WalkRule.rest_heights(gh, nx, nz)
+	var feas := WalkRule.feasible(ball, gh, rest, nx, nz)
+	var tfeas := WalkRule.feasible(tball, gh, rest, nx, nz)
 	# Trunk gaps at 0.6 m (10 voxels up), trees as connected trunk components.
 	var trunk_ids := {}
 	for g: StringName in [&"bark", &"birch", &"pinebark", &"deadwood"]:
@@ -434,7 +519,9 @@ func _region(v2: bool) -> void:
 	var tries := 0
 	var by_terrain := 0               # failed routes that fail with every tree removed too (cliffs, lakes, walls)
 	var fail_at: Array = []
-	while samples < 60 and tries < 4000 and pts.size() > 0:
+	var blame: Array = []             # tree-blocked routes: the trunks standing on the tree-free route
+	var passed60 := 0
+	while samples < _routes and tries < 40000 and pts.size() > 0:
 		tries += 1
 		var a: int = pts[rng.randi() % pts.size()]
 		var b: int = pts[rng.randi() % pts.size()]
@@ -444,12 +531,45 @@ func _region(v2: bool) -> void:
 		if dist < 60.0 or dist > 160.0:
 			continue
 		samples += 1
-		if _corridor(feas, inforest, gh, nx, nz, pa, pb, dist * 1.6):
+		if WalkRule.corridor(feas, rest, nx, nz, pa, pb, dist * 1.6):
 			passed += 1
+			if samples <= 60:
+				passed60 += 1
 		else:
 			fail_at.append("%s-%s" % [pa, pb])
-			if not _corridor(tfeas, inforest, gh, nx, nz, pa, pb, dist * 1.6):
+			var path: Array = []
+			if not WalkRule.corridor(tfeas, rest, nx, nz, pa, pb, dist * 1.6, path):
 				by_terrain += 1
+			else:
+				# Which trunks stand on the tree-free route: the blocked points' nearest trunk components.
+				var who := {}
+				var what := {}
+				for p: Vector2i in path:
+					if feas[p.y * nx + p.x] == 1:
+						continue
+					# what blocks: the solid voxels in the body band within the capsule's radius
+					for o: Vector2i in _offs:
+						var q := p + o
+						var qi := q.y * nx + q.x
+						if ball[qi] == 1 and tball[qi] == 0:
+							for y in range(gh[qi] + 1 + STEP, gh[qi] + 1 + CAP_H):
+								var v := r.volume.get_voxel(q.x, y, q.y)
+								if _solid[v] == 1:
+									var key: String = _gname.get(v, str(v))
+									if not what.has(key):
+										what[key] = "%s+%d" % [q, y - gh[qi]]
+									break
+					var bd := 1e9
+					var bc := Vector2.ZERO
+					for c: Dictionary in tr:
+						var dd: float = (c.c as Vector2).distance_to(Vector2(p))
+						if dd < bd:
+							bd = dd
+							bc = c.c
+					if bd < 16.0:
+						who[Vector2i(bc.round())] = true
+				blame.append("%s-%s: trunks %s %s" % [pa, pb, str(who.keys()), str(what)])
+				print("WALK region %s route %s-%s blocked by trunks %s, voxels %s (terrain-only route ok)" % [tag, pa, pb, str(who.keys()), str(what)])
 	# Trails (v2): every trail point's capsule centre feasible.
 	var trail_pts := 0
 	var trail_ok := 0
@@ -464,72 +584,21 @@ func _region(v2: bool) -> void:
 	var res := {forest_open_columns = forest_open, head_in_leaves = lowleaf, head_in_leaves_share = float(lowleaf) / maxf(1, forest_open),
 			trunks = tr.size(), pairs = gaps.size(), gap_min = gaps[0] if gaps.size() > 0 else -1.0,
 			gap_p5 = gaps[gaps.size() / 20] if gaps.size() > 0 else -1.0, pairs_under_capsule = tight, pairs_under_capsule_at = tight_at,
-			corridors = samples, corridors_passable = passed, corridors_failed_by_terrain = by_terrain, corridors_failed_at = fail_at, trail_points = trail_pts, trail_points_ok = trail_ok, trail_blocked_at = str(bad_trail),
+			corridors = samples, corridors_passable = passed, corridors_first60_passable = passed60, corridors_failed_by_terrain = by_terrain, corridors_failed_at = fail_at, corridors_tree_blame = blame, trail_points = trail_pts, trail_points_ok = trail_ok, trail_blocked_at = str(bad_trail),
 			build_ms = Time.get_ticks_msec() - t}
-	print("WALK region %s: trunks %d, pairs <= 60 vox %d, clear gap min %.1f p5 %.1f, pairs under the capsule (< 9) %d; sampled forest corridors passable %d / %d (of the failures, %d fail with every tree removed: terrain); trail points ok %d / %d; head height (< 26) inside leaves in %d of %d open forest columns (%.0f %%)" % [
-			tag, tr.size(), gaps.size(), res.gap_min, res.gap_p5, tight, passed, samples, by_terrain, trail_ok, trail_pts, lowleaf, forest_open, 100.0 * res.head_in_leaves_share])
+	print("WALK region %s: trunks %d, pairs <= 60 vox %d, clear gap min %.1f p5 %.1f, pairs under the capsule (< 9) %d; sampled forest corridors passable %d / %d (first 60: %d / %d; of the failures, %d fail with every tree removed: terrain); trail points ok %d / %d; head height (< 26) inside leaves in %d of %d open forest columns (%.0f %%)" % [
+			tag, tr.size(), gaps.size(), res.gap_min, res.gap_p5, tight, passed, samples, passed60, mini(60, samples), by_terrain, trail_ok, trail_pts, lowleaf, forest_open, 100.0 * res.head_in_leaves_share])
 	_json["region_" + tag] = res
-
-
-## Capsule-centre feasibility: a disc of radius 4.5 clear, no wall of terrain over a step in it.
-func _feasible(ball: PackedByteArray, gh: PackedInt32Array, nx: int, nz: int) -> PackedByteArray:
-	var feas := PackedByteArray()
-	feas.resize(nx * nz)
-	for z in range(5, nz - 5):
-		for x in range(5, nx - 5):
-			var i := z * nx + x
-			if ball[i] == 1:
-				continue
-			var ok := true
-			for o: Vector2i in _offs:
-				var j := (z + o.y) * nx + x + o.x
-				if ball[j] == 1 or gh[j] - gh[i] > STEP + 21:
-					ok = false
-					break
-			if ok:
-				feas[i] = 1
-	return feas
-
-
-const _NB8: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-		Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
-
-
-## A* over feasible capsule centres (8-connected, no corner cutting), step-limited, bounded length.
-## (Was 4-connected: a diagonal route cost up to 1.41x its length against a 1.6x budget, failing open woods.)
-func _corridor(feas: PackedByteArray, inforest: PackedByteArray, gh: PackedInt32Array, nx: int, nz: int, a: Vector2i, b: Vector2i, max_len: float) -> bool:
-	var open := {a: 0.0}
-	var g := {a: 0.0}
-	var closed := {}
-	var n := 0
-	while not open.is_empty() and n < 400000:
-		n += 1
-		var cur: Vector2i = open.keys()[0]
-		var bf: float = open[cur]
-		for k: Vector2i in open:
-			if open[k] < bf:
-				bf = open[k]
-				cur = k
-		if cur == b:
-			return true
-		open.erase(cur)
-		closed[cur] = true
-		for d: Vector2i in _NB8:
-			var q := cur + d
-			if q.x < 0 or q.y < 0 or q.x >= nx or q.y >= nz or closed.has(q):
-				continue
-			var j := q.y * nx + q.x
-			if feas[j] == 0 or absi(gh[j] - gh[cur.y * nx + cur.x]) > STEP:
-				continue
-			if d.x != 0 and d.y != 0 and (feas[cur.y * nx + q.x] == 0 or feas[q.y * nx + cur.x] == 0):
-				continue                        # no corner cutting
-			var ng: float = g[cur] + (1.41421 if d.x != 0 and d.y != 0 else 1.0)
-			if ng + Vector2(q).distance_to(Vector2(b)) > max_len:
-				continue
-			if not g.has(q) or ng < g[q]:
-				g[q] = ng
-				open[q] = ng + Vector2(q).distance_to(Vector2(b))
-	return false
+	# v2 gates (fail the run): no two trunk masses (trees, or a tree and a structure's bark) closer than the
+	# capsule (0.2 left an oak 1.6 and a birch 7.0 from the lumber camp's log pile: SCALE.md T1), and every
+	# trail point a capsule centre. Sampled routes are reported, not failed (the ones left fail on terrain).
+	if v2:
+		if tight > 0:
+			_v2_fail += tight
+			print("WALK FAIL region v2: %d trunk pairs under the capsule: %s" % [tight, str(tight_at)])
+		if trail_ok < trail_pts:
+			_v2_fail += trail_pts - trail_ok
+			print("WALK FAIL region v2: %d trail points are not capsule centres: %s" % [trail_pts - trail_ok, str(bad_trail)])
 
 
 # =================================================================== 3D walk grid

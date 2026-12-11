@@ -1,0 +1,124 @@
+extends SceneTree
+## M2 follow-ups from the recheck (docs/BACKLOG.md "M2 follow-ups"), each as a gate, in the real scene with the
+## window's own player (headless):
+##   F1 dialogue camera  a conversation is framed as a two-shot: the camera stands >= 1.9 m from the speaker's head
+##                       (the first-person view was ~1.3 m: the head filled the screen) with BOTH heads in frame
+##   F2 gibbet gore      the full-gore leavings lie where the inn-door view (capture 04) sees them: every one in the
+##                       frame and in clear sight, so off / low / full read differently from the door
+##   F3 paused prompts   the world prompt ("Lift Marta's purse") is hidden while the pause menu is up, and while a
+##                       conversation is open
+##   F4 arrival view     Tobble's back is not the centre of the first frame: he sits >= 10 degrees off the view axis
+##   godot --headless --fixed-fps 60 --path game --script res://scenes/inn/tests/test_followups.gd   (exit code = fails)
+
+const InnT := preload("res://scenes/inn/inn_evening.gd")
+var fails := 0
+var checks := 0
+var sc: Node
+
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+
+func ok(c: bool, what: String, detail: Variant = "") -> void:
+	checks += 1
+	if not c:
+		fails += 1
+	print("  [%s] %s %s" % ["PASS" if c else "FAIL", what, str(detail)])
+
+
+func frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _go() -> void:
+	AudioServer.set_bus_mute(0, true)
+	sc = load("res://scenes/inn/inn_evening.tscn").instantiate()
+	root.add_child(sc)
+	await frames(30)
+	var b = sc.bubble
+	var pc: PlayerController = sc.pc
+	var a: RigActor = pc.actor
+	var space: PhysicsDirectSpaceState3D = root.get_world_3d().direct_space_state
+
+	# F4: the arrival view (first frame) and Tobble
+	var tob: RigActor = b.npcs[b.store.person_by_key(&"tobble")]
+	var eye := pc.cam.global_position
+	var fwd := -pc.cam.global_basis.z
+	var to_t := tob.global_position + Vector3(0, 1.0, 0) - eye
+	var ang := rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(to_t.x, to_t.z)))
+	ok(absf(ang) >= 10.0, "F4 Tobble sits off the arrival view's axis (the room reads first)", "%.1f deg" % ang)
+
+	# F2: the gibbet leavings from the inn door (capture 04's camera: at the spawn, looking back down tunnel C)
+	var cam := Camera3D.new()
+	cam.fov = 75.0
+	root.add_child(cam)
+	var door_eye: Vector3 = sc.vpos(InnT.SPAWN_V) + Vector3(0, 1.4, 0)
+	cam.global_transform = Transform3D(Basis.from_euler(Vector3(0.1, 0.0, 0)), door_eye)    # yaw 0 looks -z
+	await frames(2)
+	var seen := 0
+	var pts: Array = InnT.leavings_points()
+	for v: Vector3 in pts:
+		var w: Vector3 = sc.vpos(v + Vector3(0, 0.5, 0))
+		var q := PhysicsRayQueryParameters3D.create(door_eye, w, 1)
+		var clear := space.intersect_ray(q).is_empty()
+		if clear and cam.is_position_in_frustum(w):
+			seen += 1
+		else:
+			print("    leaving at voxel %s: clear %s, in frame %s" % [v, clear, cam.is_position_in_frustum(w)])
+	var old: Vector3 = sc.vpos(Vector3(InnT.GIBBET.x + 22 * InnT.GIBBET_ARM, InnT.GIBBET.y + 0.6, InnT.GIBBET.z))
+	var old_seen := space.intersect_ray(PhysicsRayQueryParameters3D.create(door_eye, old, 1)).is_empty() and cam.is_position_in_frustum(old)
+	ok(seen == pts.size(), "F2 every full-gore leaving is in the door view and in clear sight", "%d/%d (the old pool under the cage: %s)" % [seen, pts.size(), "seen" if old_seen else "hidden"])
+	sc.set_gibbet_gore("full")
+	var full_on: bool = sc.gibbet_remains.get_node("full").visible
+	sc.set_gibbet_gore("off")
+	var off_shows_door: bool = sc.gibbet_remains.get_node("off").visible and not sc.gibbet_remains.get_node("bones").visible
+	sc.set_gibbet_gore(sc.prefs.gore)
+	ok(full_on and off_shows_door, "F2 the variants switch: full shows the leavings, off the empty cage and its fallen door")
+	cam.queue_free()
+
+	# F3: prompts while paused and in a conversation
+	var marta: RigActor = b.npcs[b.store.person_by_key(&"marta")]
+	a.global_position = marta.global_position + Vector3(-2.0, 0.1, -0.2)     # in front of the bar counter
+	a.velocity = Vector3.ZERO
+	b.teleported(a)
+	await frames(4)
+	var to_m := marta.global_position + Vector3(0, 1.3, 0) - (a.global_position + Vector3(0, 1.55, 0))
+	pc.cam_yaw = atan2(-to_m.x, -to_m.z)
+	pc.cam_pitch = atan2(to_m.y, Vector2(to_m.x, to_m.z).length())
+	await frames(6)
+	await process_frame
+	var prompt: Label = sc.hud.get("_prompt")
+	var before := prompt.text
+	sc.menu.open()
+	await process_frame
+	var paused_hidden := not prompt.visible or prompt.text == ""
+	sc.menu.close()
+	await frames(3)
+	await process_frame
+	ok(before.contains("Marta") and paused_hidden and prompt.visible, "F3 the world prompt hides while paused and comes back after", "'%s'" % before)
+
+	# F1: the dialogue two-shot
+	var fp_dist := pc.cam.global_position.distance_to(marta.global_position + Vector3(0, 1.45, 0))
+	sc.send(&"dialogue_choice", {"npc": marta.actor_id, "choice": "open"})
+	await frames(4)
+	await process_frame
+	await process_frame
+	var dc: Camera3D = sc.dialogue_cam
+	var cur := root.get_viewport().get_camera_3d()
+	var mh := marta.global_position + Vector3(0, 1.45, 0)
+	var ph := a.global_position + Vector3(0, 1.45, 0)
+	var d := dc.global_position.distance_to(mh) if dc != null else 0.0
+	ok(dc != null and cur == dc and d >= 1.9 and dc.is_position_in_frustum(mh) and dc.is_position_in_frustum(ph),
+		"F1 a conversation is a two-shot: both heads in frame, the camera back from the speaker", "%.2f m (first person was %.2f m)" % [d, fp_dist])
+	ok(prompt.text == "", "F3 no world prompt over a conversation", "'%s'" % prompt.text)
+	sc.send(&"dialogue_choice", {"npc": marta.actor_id, "choice": "farewell"})
+	await frames(3)
+	await process_frame
+	sc.panel.visible = false
+	await frames(3)
+	await process_frame
+	ok(root.get_viewport().get_camera_3d() == pc.cam, "F1 the player's own view comes back when the conversation closes", "%s panel %s" % [root.get_viewport().get_camera_3d(), sc.panel.visible])
+	print("FOLLOW-UPS %s %d/%d" % ["PASS" if fails == 0 else "FAIL", checks - fails, checks])
+	quit(fails)

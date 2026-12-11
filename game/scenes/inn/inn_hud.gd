@@ -127,6 +127,14 @@ func _label(t: String, size: int) -> Label:
 	return l
 
 
+## The pause menu opened or closed: the tree pauses, so update_from stops; hide the world prompt and crosshair now.
+func world_prompts(on: bool) -> void:
+	_prompt.visible = on
+	_cross.visible = on
+	if not on:
+		_prompt.text = ""
+
+
 func toggle_help() -> void:
 	_help.visible = not _help.visible
 
@@ -208,6 +216,9 @@ func update_from(a: RigActor, delta: float) -> void:
 			txt = "T  Take the takings from %s" % it.name
 	if a.is_down():
 		txt = "You are down."
+	# world prompts are for the world: not while a conversation or the pause menu is up (BACKLOG M2 follow-up)
+	if (scene.panel != null and scene.panel.visible) or (scene.menu != null and scene.menu.visible):
+		txt = ""
 	_prompt.text = txt
 	_cross.visible = not a.is_down()
 
