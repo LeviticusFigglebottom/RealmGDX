@@ -577,6 +577,45 @@ python3 -m pytest -q tools/doccounts/tests
 
 ---
 
+## Job 19: `deed-lines`, give every judged deed its own retelling
+**Goal.** When an NPC retells a deed the next day, the game builds the line from `deeds.what.<DeedKind>` in `data/themes/fantasy/dialogue/deeds.json` (`game/dialogue/dialogue_service.gd` `deed_line()`). 23 kinds have lines; **16 judged kinds don't**. A missing kind falls back through `game/people/deed_judge.gd` `FALLBACK`:
+- Poach, Pickpocket, Plant and LockPicked are retold as Theft; Dig as Vandalism; Poison as Assault;
+- **every other kind is retold as Assault**: Accuse, Recruit, Escort, Mediate, Inform, Betray, Bewitch, IllegalCasting, Defeat, Yield.
+
+So "you mediated the feud" comes out as "you attacked someone". Write `deeds.what.<Kind>` for all 16.
+
+**Lead decisions (2026-12-10):**
+1. Match the existing `deeds.what.*` entries exactly in shape:
+   - the same context variables (`{fact.*}` and similar, as the existing 23 use them);
+   - the same tense and person;
+   - lines that read correctly after the `deeds.when.*` and `deeds.source.*` pieces (they are lower-cased and joined: read `deed_line()`).
+   
+   Each kind needs ≥ 8 forms (the fragment floor).
+2. **Voice:** whimsical with dark undertones.
+   - Betray and Bewitch can be dark.
+   - Mediate, Escort and Recruit should sound like gossip about a good turn.
+   - Inform and Accuse depend on whether the accusation was true, if the context exposes it (check `deed_surfacing.json` flags such as `false_accusation`). Use the variable if it exists; otherwise write lines that stay neutral about it.
+   - Defeat and Yield are combat outcomes: who beat whom, and who begged off.
+3. The specific kinds now covered by the fallback (Poison, Pickpocket, Poach, Plant, LockPicked, Dig) get their own lines too, because "poisoned" must not read as "struck".
+4. Don't edit `game/**`. The game-side default (unknown kind → Assault) is in the lead's BACKLOG.
+
+**May touch only:** `data/themes/fantasy/dialogue/deeds.json`, and `docs/DIALOGUE.md` (only to update tagged counts, which doccounts will flag).
+
+**Verify:**
+- The textgen preview reports 0 errors, 0 warnings and 0 floor misses.
+- If `deeds` isn't a default preview topic, run it with `--topics deeds`, or report that the tool can't expand it, and give 3 sample lines per kind written by hand from the grammar.
+- `doccounts` shows 0 stale. datalint shows 0 errors. `config_lint` reports 0 errors.
+- **Say in the PR that the PC must run the game's dialogue tests** (`test_next_day`, `test_coverage`).
+
+**Build/test:**
+```
+python3 tools/textgen_preview/preview.py --data data --seed 1 --names 200 --lines 200 --out /tmp/tg.md
+python3 tools/doccounts/doccounts.py
+python3 -m pytest -q tools/textgen_preview/tests
+```
+
+---
+
 ## Job log
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
@@ -595,6 +634,7 @@ python3 -m pytest -q tools/doccounts/tests
 | attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
 | situation-id-lint | **merged** | PR #13 | R112; catches PR #10's prose and unknown ids (lead re-ran both controls); 122 tests |
 | greeting-floor | **merged** | PR #14 | greeting min 68.5% → 76.0% over seeds 1-20; game dialogue/people tests pass on the PC; "? lowercase" → BACKLOG grammar item 7 |
-| dialogue-doccounts | open | – | tag DIALOGUE.md counts for doccounts; fix the stale ones |
+| dialogue-doccounts | **merged** | PR #17 | 17 → 91 tagged counts, 20 stale numbers fixed; stale-count control fails CI (exit 1); deed-line gap → job 19 |
+| deed-lines | open | – | `deeds.what.*` lines for the 16 judged deed kinds that have none (10 are retold as Assault today) |
 | biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
 | poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
