@@ -16,7 +16,6 @@ static constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 
 // Hashed persons: hpersons stays sorted by id (canonical order); lookups go through an open-addressing
 // index (perf, M1 S11) instead of a binary search over the wide rows. The index is never iterated.
-static inline size_t hp_bucket(EntityId id) { return (size_t)((id ^ (id >> 29)) * 0x9E3779B97F4A7C15ull >> 20); }
 void World::rebuild_hp_index() {
     size_t n = 64;
     while (n < hpersons.size() * 2) n <<= 1;
@@ -39,17 +38,6 @@ void World::hp_index_insert(u32 k) {
     auto it = std::lower_bound(horder.begin(), horder.end(), hpersons[k].id, [&](u32 a, EntityId v) { return hpersons[a].id < v; });
     horder.insert(it, k);
 }
-const Person* World::hperson(EntityId id) const {
-    if (hp_index.empty()) return nullptr;
-    const size_t mask = hp_index.size() - 1;
-    for (size_t i = hp_bucket(id) & mask;; i = (i + 1) & mask) {
-        const HpSlot& e = hp_index[i];
-        if (e.id == id) return &hpersons[e.index];
-        if (!e.id) return nullptr;
-    }
-}
-Person* World::hperson(EntityId id) { return const_cast<Person*>(static_cast<const World*>(this)->hperson(id)); }
-
 void World::party_added(const Party& p) {
     if (!(p.flags & PTF_ALIVE)) return;
     std::vector<EntityId>& v = p.kind == PK_ARMY ? live_armies : live_caravans;
@@ -74,16 +62,6 @@ void World::living_erase(EntityId id) {
     living.erase(it);
 }
 
-bool World::at_war(EntityId a, EntityId b) const {
-    if (!a || !b) return false;
-    for (auto& w : faction(a).wars) if (w.other == b) return true;
-    return false;
-}
-bool World::pacted(EntityId a, EntityId b) const {
-    if (!a || !b) return false;
-    for (auto& t : faction(a).treaties) if (t.other == b) return true;
-    return false;
-}
 u32 World::realm_population(EntityId f) const {
     u32 n = 0;
     for (EntityId s : faction(f).settlements) n += settlement(s).population;
@@ -282,7 +260,9 @@ EntityId World::promote_from(EntityId sid, TagId role, EntityId liege, EventId c
     // The eldest unpromoted adult (18-55) of the town; ties: lowest household id, then member index.
     const Settlement& s = settlement(sid);
     EntityId bh = 0; u32 bm = 0; Tick bt = 0; bool found = false;
-    for (EntityId hid : s.households) {
+    for (size_t hi = 0; hi < s.households.size(); ++hi) {
+        prefetch_household_ahead(s.households, hi);
+        const EntityId hid = s.households[hi];
         const Household& h = household(hid);
         for (u32 i = 0; i < h.members.size(); ++i) {
             const Member& m = h.members[i];
@@ -315,8 +295,10 @@ void World::rebuild_settlement_cache(Settlement& s, bool with_workers) {
     for (auto& w : s.workers) w = 0;
     // 15 <= age < 60 with age = (tick - birth) / year  <=>  15 years <= tick - birth < 60 years.
     const Tick lo = 15 * TICKS_PER_YEAR, hi = 60 * TICKS_PER_YEAR;
-    for (EntityId hid : s.households) {
-        const Household& h = household(hid);
+    const std::vector<EntityId>& hs = s.households;
+    for (size_t i = 0; i < hs.size(); ++i) {
+        prefetch_household_ahead(hs, i);
+        const Household& h = household(hs[i]);
         s.population += (u32)h.members.size();
         u32 g = h.good <= (u32)NUM_GOODS ? (u32)h.good : (u32)NUM_GOODS;
         for (auto& m : h.members) {

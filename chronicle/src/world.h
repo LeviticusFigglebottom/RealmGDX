@@ -3,6 +3,7 @@
 // "extension" marker are appended to the contract table (reported in docs/M1_TRACK_S.md).
 // [derived] fields are rebuilt from the others and are neither saved nor hashed.
 #pragma once
+#include <cstddef>
 #include <map>
 #include <string>
 #include <vector>
@@ -21,29 +22,87 @@ struct Fact { EventId event; EntityId subject; i8 valence; u8 salience; u8 hops;
 constexpr u32 REL_CAP = 16;
 constexpr u32 FACT_CAP = 8;
 
-struct Person {
-    EntityId id = 0; u32 flags = 0; Tick created = 0;
-    EntityId origin_settlement = 0; u32 origin_household_slot = 0; Tick birth_tick = 0; u8 twin_index = 0;
+// A sorted side-table row list stored inside its Person row (perf, S11 round 2): RELN and INFO rows are
+// capped (set_opinion and learn evict before they insert), so they live next to the row instead of behind
+// a heap pointer, and a notable's opinions and memories come with its row: no dependent miss and no
+// separate page. The subset of the std::vector interface the library uses, with the same semantics
+// (insert/erase shift the tail; resize value-initialises). Capacity is never exceeded: the two inserting
+// call sites evict first, and save.cpp rejects a stored count above N.
+template <class T, u32 N> struct InlineVec {
+    u32 n = 0;
+    T v[N] = {};
+    static constexpr u32 capacity() { return N; }
+    size_t size() const { return n; }
+    bool empty() const { return n == 0; }
+    T* data() { return v; }
+    const T* data() const { return v; }
+    T* begin() { return v; }
+    T* end() { return v + n; }
+    const T* begin() const { return v; }
+    const T* end() const { return v + n; }
+    T& operator[](size_t i) { return v[i]; }
+    const T& operator[](size_t i) const { return v[i]; }
+    void clear() { n = 0; }
+    void push_back(const T& x) { insert(end(), x); }
+    void assign(const T* b, const T* e) {
+        if (e - b > (long)N) __builtin_trap();
+        n = 0;
+        for (const T* q = b; q != e; ++q) v[n++] = *q;
+    }
+    void resize(size_t c) {
+        if (c > N) __builtin_trap();
+        for (size_t i = n; i < c; ++i) v[i] = T{};
+        n = (u32)c;
+    }
+    T* insert(T* pos, const T& x) {
+        if (n >= N) __builtin_trap();
+        const size_t i = (size_t)(pos - v);
+        for (size_t k = n; k > i; --k) v[k] = v[k - 1];
+        v[i] = x; ++n;
+        return v + i;
+    }
+    T* erase(T* pos) {
+        const size_t i = (size_t)(pos - v);
+        for (size_t k = i + 1; k < n; ++k) v[k - 1] = v[k];
+        --n;
+        return v + i;
+    }
+};
+
+// Field order here is memory layout only: save.cpp (io_person, io_rels, io_facts) writes the contract
+// order field by field. Hot/cold split (perf, S11 round 2): the fields the person scans read sit in the
+// first two cache lines of a 64-byte-aligned row, followed by the inline relation and fact lists the weekly
+// notable intents read, then the cold tail.
+struct alignas(64) Person {
+    // --- hot line 0 ---
+    EntityId id = 0; u32 flags = 0;
+    TagId role = 0;
+    u8 sex = 0, health = 255;
+    Tick birth_tick = 0;
+    EntityId residence = 0, liege = 0;
+    EntityId office = 0;                 // ext: province governed (0 = none)
+    EntityId plot = 0;                   // ext: Situation (plot) this person belongs to
+    EntityId parent = 0;                 // ext: dynastic parent (the one who raises the child)
+    // --- hot line 1 ---
+    i8 traits[NUM_TRAITS] = {};
+    EntityId spouse = 0;                 // ext: mirrors the BOND_SPOUSE edge
+    InlineVec<Rel, REL_CAP> rels;        // ext: sorted by `to`; RELN chunk
+    InlineVec<Fact, FACT_CAP> facts;     // ext: sorted by event; INFO chunk
+    // --- cold ---
+    Tick created = 0;
+    EntityId origin_settlement = 0; u32 origin_household_slot = 0; u8 twin_index = 0;
     Tick death_tick = -1;
-    u8 sex = 0, body = 0;
+    u8 body = 0;
     CultureId culture = 0; u32 name_seed = 0;
     u32 lineage_seed = 0, parent_seed = 0;   // NameRef v0.3 (§6.1): lineage (paternal in M1) and the father's name_seed
-    EntityId household = 0, residence = 0, location = 0, party = 0;
-    TagId role = 0;
-    EntityId employer = 0, liege = 0;
-    i8 traits[NUM_TRAITS] = {};
+    EntityId household = 0, location = 0, party = 0;
+    EntityId employer = 0;
     u8 attributes[5] = {};               // Might, Grace, Wits, Presence, Vigor
-    u8 health = 255;
     fx fame = 0, infamy = 0;
     fxl wealth = 0;
-    // --- extension (appended to §6.2) ---
-    EntityId office = 0;                 // province governed (0 = none)
-    EntityId plot = 0;                   // Situation (plot) this person belongs to
-    EntityId spouse = 0;                 // mirrors the BOND_SPOUSE edge
-    EntityId parent = 0;                 // dynastic parent (the one who raises the child)
-    std::vector<Rel> rels;               // sorted by `to`; RELN chunk
-    std::vector<Fact> facts;             // sorted by event; INFO chunk
 };
+static_assert(offsetof(Person, traits) == 64 && offsetof(Person, rels) <= 128 - 8,
+              "Person hot fields must fill the first two cache lines");
 // §6.2 (bit values fixed in v0.3). PLAYER is set exactly when a PlayerSlot row points at the person.
 enum PersonFlag : u32 { PF_ALIVE = 1, PF_NOTABLE = 2, PF_HASHED = 4, PF_PLAYER = 8, PF_PERMANENT = 16, PF_IN_BUBBLE = 32,
                         PF_CAPTIVE = 64, PF_OUTLAW = 128, PF_COMPANION = 256, PF_HIDDEN_IDENTITY = 512 };
@@ -51,17 +110,26 @@ enum PersonFlag : u32 { PF_ALIVE = 1, PF_NOTABLE = 2, PF_HASHED = 4, PF_PLAYER =
 struct Member { Tick birth_tick; u8 twin_index; u8 sex; u8 age_band; TagId role; u8 flags; EntityId promoted_id; };
 constexpr u32 MAX_MEMBERS = 12;
 
-struct Household {
-    EntityId id = 0; u32 flags = 0; Tick created = 0;
-    EntityId settlement = 0; u32 household_slot = 0;
-    CultureId culture = 0; TagId faith = 0;
-    EntityId head = 0;
+// Memory layout only (save.cpp writes the contract order): the fields the settlement rebuild, the building
+// pass and demography read share the first cache line of a 64-byte-aligned row (perf, S11 round 2).
+// (Members stay on the heap: inline members measured +1 % speed for +40 % peak memory.)
+struct alignas(64) Household {
+    // --- hot line ---
+    EntityId id = 0; u32 flags = 0;
+    TagId role = 0;
+    u8 good = GOOD_NONE;                 // ext: what the household produces (keys the economy)
+    i8 mood = 0;
+    EntityId settlement = 0;
     std::vector<Member> members;         // <= MAX_MEMBERS
     EntityId dwelling = 0;
-    fxl wealth = 0; fx food = 0; i8 mood = 0; TagId role = 0;
-    // --- extension ---
-    u8 good = GOOD_NONE;                 // what the household produces (keys the economy)
+    EntityId head = 0;
+    // --- cold ---
+    Tick created = 0;
+    u32 household_slot = 0;
+    CultureId culture = 0; TagId faith = 0;
+    fxl wealth = 0; fx food = 0;
 };
+static_assert(offsetof(Household, head) + sizeof(EntityId) <= 64, "Household hot fields must fit one cache line");
 enum HouseholdFlag : u32 { HF_ALIVE = 1, HF_HOMELESS = 2 };
 
 struct Settlement {
@@ -104,23 +172,30 @@ enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
 // type; EXPANDED: the new storeys; ABANDONED/REOCCUPIED: the household serial).
 struct BuildingMark { EventId event = 0; Tick tick = 0; u8 change = 0; u32 detail = 0; };
 // §6.5 Building (BLDG chunk, M3). Rows are append-only (a ruin keeps its row and its plot).
-struct Building {
-    EntityId id = 0; u32 flags = 0; Tick created = 0;
-    EntityId settlement = 0, site = 0;
-    u16 slot = 0;                        // per-settlement serial (0 = the well on the green); picks the plot
+// Memory layout only (save.cpp writes the contract order): what the building pass reads per row sits in the
+// first cache line of a 64-byte-aligned row (perf, S11 round 2).
+struct alignas(64) Building {
+    // --- hot line ---
+    EntityId id = 0; u32 flags = 0;
     TagId type = BT_NONE;                // `bt.<id>`
-    i32 lot[4] = {};                     // VPos x0, z0, x1, z1 (voxels, world space)
+    u16 slot = 0;                        // per-settlement serial (0 = the well on the green); picks the plot
+    EntityId owner = 0;                  // Household (dwellings, barns), Person (player-built), 0 = the community / vacant
+    EntityId settlement = 0;
     u8 storeys = 1;
     u8 condition = 255;                  // Lvl
     u8 burn = 0;                         // Lvl
-    EntityId owner = 0;                  // Household (dwellings, barns), Person (player-built), 0 = the community / vacant
-    Tick built = 0;                      // when the current fabric went up (rebuilds reset it)
+    u8 district = 0;
     u16 plan_rev = 0;                    // bumped on every history change (plan cache key, §4.4, §15.4)
     u16 archetype_version = 1;
-    std::vector<BuildingMark> history;   // append-only
+    Tick built = 0;                      // when the current fabric went up (rebuilds reset it)
     CultureId style_culture = 0;         // the builder's culture at build time
-    u8 district = 0;
+    // --- cold ---
+    Tick created = 0;
+    EntityId site = 0;
+    i32 lot[4] = {};                     // VPos x0, z0, x1, z1 (voxels, world space)
+    std::vector<BuildingMark> history;   // append-only
 };
+static_assert(offsetof(Building, style_culture) + sizeof(CultureId) <= 64, "Building hot fields must fit one cache line");
 // §6.9 Site (SITE chunk, M3). M3 creates one per settlement (kind SR_SETTLEMENT).
 struct Site {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
@@ -327,8 +402,18 @@ struct World {
     // --- accessors (id -> row) ---
     Person& person(EntityId id) { return id_hashed(id) ? *hperson(id) : persons[id_index(id)]; }
     const Person& person(EntityId id) const { return id_hashed(id) ? *hperson(id) : persons[id_index(id)]; }
-    Person* hperson(EntityId id);
-    const Person* hperson(EntityId id) const;
+    // Hashed persons: lookups go through an open-addressing index (perf, M1 S11), inline (perf, S11 round 2).
+    static size_t hp_bucket(EntityId id) { return (size_t)((id ^ (id >> 29)) * 0x9E3779B97F4A7C15ull >> 20); }
+    const Person* hperson(EntityId id) const {
+        if (hp_index.empty()) return nullptr;
+        const size_t mask = hp_index.size() - 1;
+        for (size_t i = hp_bucket(id) & mask;; i = (i + 1) & mask) {
+            const HpSlot& e = hp_index[i];
+            if (e.id == id) return &hpersons[e.index];
+            if (!e.id) return nullptr;
+        }
+    }
+    Person* hperson(EntityId id) { return const_cast<Person*>(static_cast<const World*>(this)->hperson(id)); }
     bool person_exists(EntityId id) const { return find_person(id) != nullptr; }
     // One lookup: the row of a person id, or null if there is none (any id type).
     const Person* find_person(EntityId id) const {
@@ -377,9 +462,30 @@ struct World {
     }
     static constexpr size_t kScanAhead = 8;
     void prefetch_row(u32 r) const { prefetch_person(&row(r)); }
+    // The two hot lines of a row (see Person); the cold tail is fetched on demand.
     static void prefetch_person(const Person* p) {
         const char* b = reinterpret_cast<const char*>(p);
-        for (size_t o = 0; o < sizeof(Person); o += 64) __builtin_prefetch(b + o);
+        __builtin_prefetch(b); __builtin_prefetch(b + 64);
+    }
+    // Perf only (S11 round 2): start the fetch of what a lookup of `id` reads first (the hashed index slot,
+    // or the row of a serial person), and of a byte range. Prefetches never change a result.
+    void prefetch_id(EntityId id) const {
+        if (!id || id_type(id) != T_PERSON) return;
+        if (id_hashed(id)) { if (!hp_index.empty()) __builtin_prefetch(&hp_index[hp_bucket(id) & (hp_index.size() - 1)]); }
+        else if (id_index(id) < persons.size()) prefetch_person(&persons[id_index(id)]);
+    }
+    static void prefetch_range(const void* p, size_t bytes) {
+        const char* b = static_cast<const char*>(p);
+        for (size_t o = 0; o < bytes; o += 64) __builtin_prefetch(b + o);
+        if (bytes) __builtin_prefetch(b + bytes - 1);
+    }
+    // A walk over household ids (a settlement's list) calls this at each step i: it starts the fetch of
+    // the row kRowAhead steps ahead and of the members of the row kMemAhead steps ahead, whose row was
+    // requested earlier (perf only, S11 round 2).
+    static constexpr size_t kRowAhead = 12, kMemAhead = 6;
+    void prefetch_household_ahead(const std::vector<EntityId>& hs, size_t i) const {
+        if (i + kRowAhead < hs.size()) __builtin_prefetch(&households[id_index(hs[i + kRowAhead])]);
+        if (i + kMemAhead < hs.size()) __builtin_prefetch(households[id_index(hs[i + kMemAhead])].members.data());
     }
     static constexpr u32 ROW_HASHED = 0x80000000u;
     Person& row(u32 r) { return (r & ROW_HASHED) ? hpersons[r & ~ROW_HASHED] : persons[r]; }
@@ -389,8 +495,16 @@ struct World {
 
     // --- helpers shared by systems ---
     bool alive(const Person& p) const { return p.flags & PF_ALIVE; }
-    bool at_war(EntityId a, EntityId b) const;
-    bool pacted(EntityId a, EntityId b) const;
+    bool at_war(EntityId a, EntityId b) const {      // inline (perf, S11 round 2)
+        if (!a || !b) return false;
+        for (auto& x : faction(a).wars) if (x.other == b) return true;
+        return false;
+    }
+    bool pacted(EntityId a, EntityId b) const {
+        if (!a || !b) return false;
+        for (auto& t : faction(a).treaties) if (t.other == b) return true;
+        return false;
+    }
     u32 realm_population(EntityId f) const;
     u32 province_population(EntityId prov, EntityId owner) const;
     i64 age_years(Tick birth) const { return (tick - birth) / TICKS_PER_YEAR; }

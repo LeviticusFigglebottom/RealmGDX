@@ -43,6 +43,14 @@ template <class A, class T> void vec_size(A& a, std::vector<T>& v) {
     u32 c = (u32)v.size(); a.count(c);
     if (A::reading) v.resize(c);
 }
+// RELN and INFO lists live inline (world.h InlineVec): a stored count above the cap is a corrupt row.
+template <class A, class T, u32 N> void vec_size(A& a, InlineVec<T, N>& v) {
+    u32 c = (u32)v.size(); a.count(c);
+    if constexpr (A::reading) {
+        if (c > N) { a.ok = false; c = 0; }
+        v.resize(c);
+    }
+}
 template <class A, class T, size_t N> void arr(A& a, T (&x)[N]) { for (size_t i = 0; i < N; ++i) a.v(x[i]); }
 
 // Row I/O: one function per table row, shared by the chunk serialiser and the delta encoder.

@@ -156,21 +156,33 @@ void intent_caravan(Ctx& c) {
         i32 best = -1; fxl best_v = fxl_from_int(3);
         fxl best_cargo[NUM_GOODS] = {};
         const std::vector<u32>& rts = w.routes[id_index(home.id)];
+        const std::vector<i64>& rdist = w.route_dist[id_index(home.id)];
+        // The home's side of every route's sums, hoisted out of the route loop (perf, S11 round 2; the same
+        // expressions). With no war on, neither the at-war test nor the army scan can reject a route.
+        const bool home_at_war = home.owner && !w.faction(home.owner).wars.empty();
+        fxl surplus[NUM_GOODS], quarter[NUM_GOODS]; fx ask[NUM_GOODS];
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            surplus[g] = home.stock[g] - home.demand[g] * 3 / 2;
+            quarter[g] = surplus[g] / 4;
+            ask[g] = fx_mul(home.price_smoothed[g], F(115, 100));
+        }
+        const fxl capv = fxl_mul(cap, FX_ONE);
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
-            if (w.at_war(home.owner, d.owner)) continue;
-            if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;          // 3 km: not worth the risk
+            if (home_at_war) {
+                if (w.at_war(home.owner, d.owner)) continue;
+                if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;      // 3 km: not worth the risk
+            }
             fxl v = 0, cargo[NUM_GOODS] = {};
             for (int g = 0; g < NUM_GOODS; ++g) {           // branch-free (perf, S11): a good adds 0 unless both hold
-                const fxl surplus = home.stock[g] - home.demand[g] * 3 / 2;
-                const fx margin = fx_sub(d.price_smoothed[g], fx_mul(home.price_smoothed[g], F(115, 100)));
-                const fxl amt = fxl_min(fxl_min(surplus / 4, d.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE));
-                const bool take = surplus > 0 && margin > 0;
+                const fx margin = fx_sub(d.price_smoothed[g], ask[g]);
+                const fxl amt = fxl_min(fxl_min(quarter[g], d.demand[g] / 3 + FX_ONE), capv);
+                const bool take = surplus[g] > 0 && margin > 0;
                 cargo[g] = take ? amt : 0;
                 v += take ? fxl_mul(amt, margin) : 0;
             }
-            v -= fxl_from_int(w.route_dist[id_index(home.id)][ri] / 4000);          // a day's road costs
+            v -= fxl_from_int(rdist[ri] / 4000);                                     // a day's road costs
             if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
         }
         if (best < 0 || !r.chance(F(1, 2))) return;

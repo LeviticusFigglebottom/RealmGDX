@@ -121,6 +121,8 @@ squared-distance checks; cached per-issuer entity hash); the last is after it, o
 | 400 settlements, 100 y, **after** (gate runs and the verifier's A/B, 2026-12-10) | 15.4–17.8 s (**3.9–4.5× over S11**) | 13.0–16.9 s (**3.3–4.2× over S11**) |
 | 400 settlements, 100 y, S11 pass, Linux CLI (interleaved A/B, best of 3, 2026-12-11): before → after | 15.6 → **13.0 s** (1.20×; **3.2× over S11**) | 14.3 → **11.1 s** (1.28×; **2.8× over S11**) |
 | 400 settlements, 100 y, S11 pass, MinGW exe on Windows (same protocol) | 21.8 → **15.4 s** (1.42×) | 17.0 → **11.2 s** (1.51×) |
+| 400 settlements, 100 y, S11 round 2, Linux CLI (2026-12-11, PC under load; see below): before → after | 14.7 → **12.5 s**, **1.10–1.17×** (verifier, 4 methods; builder's 1.22× withdrawn) | 12.2 → **8.9 s**, **1.37–1.44×** (verifier; builder's 1.50× withdrawn) |
+| 400 settlements, 100 y, S11 round 2, MinGW exe on Windows (interleaved best of 3) | 22.6 → **21.0 s** (1.08×); paired A/B 1.14× | 21.6 → **12.9 s** (1.67×) |
 
 **S11 perf pass (2026-12-11).** This pass was bit-identical. It did not reach the 4 s target, which would need
 about a further 3×.
@@ -160,6 +162,81 @@ about a further 3×.
   - Serial apply and its sort are about 12 %.
 - Getting to 4 s needs contract-level changes, for example batched per-good noise, sharded apply, or coarser
   notable slicing. Those are outside a bit-identical pass.
+
+**S11 perf round 2 (2026-12-11).** This round is also bit-identical, and the 4 s target is **still missed**: the
+best final runs are 12.3 s at 1 thread (3.1× over) and 8.8 s at 6 threads (2.2× over).
+
+Protocol. The PC was heavily loaded by other work (the same base binary ran 13.8 s to 19.5 s for the same job), so
+sequential timings swing by ±20 %. Each change was measured as a *paired concurrent* A/B instead: both binaries
+run at the same time on the y70 save of the 400 world (y70→y100), 3–5 rounds, median ratio. The ratios repeat to
+about ±0.7 %.
+
+Changes, each kept only if it measured faster (paired gain over the previous stage):
+
+| # | change | gain |
+|---|---|---|
+| 1 | `warm_notable`: before an hourly notable slice, a staged bulk prefetch of each issuer's id slot, row, relation/fact lists, faction, the rumour partner (its RNG draw replayed read-only) and the liege, in chunks of 48 | T1 +5.5 % |
+| 2 | `Person` as a 64-byte-aligned row: the fields every intent reads in line 0, traits/relations/facts headers in line 1, cold fields after (save order unchanged) | T1 +2.6 % |
+| 3 | `Household` and `Building` hot/cold rows; row prefetch in the settlement rebuild, `settle_buildings`, `promote_from` and demography loops; demography's three cursors share one household prefix | T1 +0.4 % (noise; kept, harmless) |
+| 4 | notables get parallel weight 4; the faction prefetch covers 128 B | T1 +1.8 %; T6 +11.5 % |
+| 5 | caravan: the home's side of every route sum hoisted out of the route loop; `at_war`, `pacted`, `hperson` inline | T1 +2.4 % |
+| 6 | relations and facts stored inline in the `Person` row (`InlineVec<Rel, REL_CAP>`, `InlineVec<Fact, FACT_CAP>`); a save whose count is over the cap now fails to load instead of loading an over-cap list | T1 +6.5 % |
+| 7 | rumour choice: "has the partner heard it?" is asked only for a fact that would beat the best so far | T1 +0.5 % (noise; kept, simpler) |
+| 8 | prefetch of the shared event row at `SHARE_FACT` emit; the daily fire check needs 8× the issuers to go parallel | T1 +1.5 %; T6 +1.3 % |
+| 9 | notable passes are cut into one contiguous chunk per worker instead of per province (no main-thread read of every cold notable row before dispatch) | T6 +3.7 % |
+| 10 | notable parallel weight 8 (slots of 8+ notables dispatch) | T6 +5.3 % |
+| 11 | every parallel pass uses contiguous issuer chunks (4 per worker; 1 for notables) instead of province partitions | T6 +8.9 % |
+| 12 | the touched-settlement cache rebuild runs in parallel (per settlement, disjoint writes); buildings stay serial | T6 +2.9 % |
+| | **cumulative, paired, base vs final** (builder's figure, NOT reproduced; see the verifier row below) | ~~T1 1.22×, T6 1.50×~~ |
+| | **cumulative, independent verifier** (paired concurrent y70→100 ×5, paired full 0→100 ×3, sequential interleaved best of 3, seed 3 60 y; WSL load 4–6) | **T1 1.10–1.17× (median 1.147× on the builder's own protocol), T6 1.37–1.44× (median 1.438×)** |
+
+Memory cost of what was kept (not reported by the builder, found by the verifier): peak RSS of the 400 world over
+100 y rose about 5 %, 111–113 → 117–118 MB, mostly from the inline relation and fact lists in each `Person` row.
+
+Tried and dropped (measured slower or not worth it): household members inline in the row (+1.2 % speed but
++39 % peak memory, 121 → 168 MB); batched `units()` draws for the economy noise (−1.7 %); batched `bell` (−5 %);
+branch-free fact loops (−1.7 %); a pipelined per-intent warm ring (−2.7 % against the bulk warm).
+
+Per-pass time (`--profile`, 400 world, 100 y, ms, intent and apply together; base → final, same session):
+
+| pass | threads 1 | threads 6 |
+|---|---|---|
+| notable | 6013 → 4951 | 6737 → 4254 |
+| economy | 2856 → 2830 | 1737 → 1597 |
+| caravan | 2094 → 1900 | 1825 → 1137 |
+| demography | 1892 → 1905 | 1207 → 1052 |
+| fire_day | 206 → 200 | 361 → 236 |
+| army | 223 → 217 | 261 → 248 |
+| faction | 172 → 138 | 118 → 90 |
+| **sim** | 13777 → 12436 | 12608 → 8946 |
+
+Self-time hotspots (`perf`, software sampling, 1 thread; base over 100 y, final over y70→y100):
+`intent_notable` 17.2 % → 10.3 %, `intent_economy` 14.7 % → 12.4 %, `intent_caravan` 7.5 % → 7.3 %,
+`intent_demography` 7.3 % → 7.7 %, `hperson` 4.3 % → inline, `apply_economy` 3.3 % → 3.6 %; new: `warm_notable`
+3.2 %, `rebuild_settlement_cache` 3.4 %. At 6 threads the main thread is mostly serial apply.
+
+What still stands between this and 4 s:
+- Serial apply (sort, `apply_command`, the per-settlement building pass) is about 30 % at 1 thread and most of
+  the main thread at 6. A sharded apply is a contract change.
+- Notable intents are still bound by memory latency. A cold rerun of the same slice is 2.6–3.3× slower than a
+  warm one, and a reversed rerun is as fast as a warm one, so the cost is data and TLB misses, not branches.
+  Transparent huge pages (`GLIBC_TUNABLES=glibc.malloc.hugetlb=1`) gave a further 5–10 % on Linux, but it is
+  not enabled by the binary.
+- Economy intents are compute-bound on the 64 noise draws per settlement-day. They are fixed by the contract's
+  draw order.
+
+Gates for round 2:
+- `run_m1.sh`: ALL GATES PASS, with goldens unchanged.
+- A full-output A/B against the base binary is identical on every preset at seed 3 for 60 y, on Old Empire seed 1
+  at T1 and seed 2 at T6 with `--par-min 1`, and on the 400 world at T1 and T6 (`--par-min 1`). The A/B covers
+  logs, summaries and hashes.
+- The MinGW exe's hashes are identical to Linux at T1 and T6 (Old Empire, and the 400 world).
+- The MinGW DLL, run through Godot on a scratch copy of `chronicle_view`, matches all 36 golden decade hashes.
+  Its save/load round-trip and its two-player test both MATCH.
+- The M3 SiteDescriptor comparison (control and ignite) is identical between Linux and the DLL.
+- New gate in `tests/perf_m1.sh`: over 20 y at 6 threads with the default par_min, at least 150,000 of the
+  206,665 passes must run in parallel (round 1: 22,085, so it FAILS; round 2: 187,685). The hashes must also be
+  identical to the 1-thread run.
 
 Before and after do the same work: steps, passes and commands (52,571,142) are identical, both builds are `-O2`,
 and the full event logs and summaries are identical on all 6 presets × seeds 1–3 plus the 400 world (seeds 1–2).

@@ -263,7 +263,15 @@ void World::settle_buildings(EntityId sid) {
     std::vector<u32> vac[2], clr;                       // vac[0] cottages, vac[1] farmsteads; building indices
     size_t vf[2] = {0, 0}, cf = 0;
     u32 farms = 0;                                      // standing-or-ruined farmsteads (not cleared plots)
-    for (u32 bi : settlement_buildings[id_index(sid)]) {
+    const std::vector<u32>& list = settlement_buildings[id_index(sid)];
+    for (size_t li = 0; li < list.size(); ++li) {
+        // Perf only (S11 round 2): fetch the building row 12 ahead and its owner's household row 6 ahead.
+        if (li + 12 < list.size()) __builtin_prefetch(&buildings[list[li + 12]]);
+        if (li + 6 < list.size()) {
+            const Building& nb = buildings[list[li + 6]];
+            if (id_type(nb.owner) == T_HOUSEHOLD && id_index(nb.owner) < households.size()) __builtin_prefetch(&households[id_index(nb.owner)]);
+        }
+        const u32 bi = list[li];
         Building& b = buildings[bi];
         if (b.owner) {
             const Household* h = owner_household(*this, b);
@@ -291,7 +299,11 @@ void World::settle_buildings(EntityId sid) {
     //    (converted), else the first cleared plot (built on again), else a new house on the next free plot.
     bool grew = false;
     const std::vector<EntityId>& hh = settlement(sid).households;  // not changed below (add_building only appends buildings)
-    for (EntityId hid : hh) {
+    for (size_t hi = 0; hi < hh.size(); ++hi) {
+        // Perf only (S11 round 2): fetch the household row 12 ahead and its dwelling row 6 ahead.
+        if (hi + 12 < hh.size()) __builtin_prefetch(&households[id_index(hh[hi + 12])]);
+        if (hi + 6 < hh.size()) { const EntityId dw = households[id_index(hh[hi + 6])].dwelling; if (valid_building(*this, dw)) __builtin_prefetch(&buildings[id_index(dw)]); }
+        const EntityId hid = hh[hi];
         Household& h = household(hid);
         if (valid_building(*this, h.dwelling)) {
             const Building& d = building(h.dwelling);

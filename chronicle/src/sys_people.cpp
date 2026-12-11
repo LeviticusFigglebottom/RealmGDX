@@ -122,6 +122,51 @@ void yearly_life(Ctx& c, const Person& p) {
 } // namespace
 
 // ---------------------------------------------------------------- P6 weekly: notables
+// Perf only (S11 round 2). A notable's data was last touched a week ago, so one intent waits on a chain
+// of cache misses: its row, its relation and fact arrays, the rumour partner's row and facts, the ruler's
+// row. The intents of a run are independent, so the scheduler calls this first: it walks the run in
+// stages and starts every notable's fetch of the same stage at once, so the misses overlap. It only
+// reads, and the rumour partner comes from the same counter-based draw the intent makes (computing a
+// draw consumes nothing), so results cannot change.
+void warm_notable(const World& w, const EntityId* ids, size_t n, Tick tick) {
+    constexpr size_t B = 48;
+    const Person* row[B]; const Person* other[B]; EntityId to[B], lead[B];
+    for (size_t base = 0; base < n; base += B) {
+        const size_t m = n - base < B ? n - base : B;
+        const EntityId* id = ids + base;
+        for (size_t i = 0; i < m; ++i) w.prefetch_id(id[i]);
+        for (size_t i = 0; i < m; ++i) {
+            row[i] = w.find_person(id[i]);
+            if (row[i]) World::prefetch_person(row[i]);
+        }
+        for (size_t i = 0; i < m; ++i) {
+            const Person* p = row[i];
+            if (!p) continue;
+            World::prefetch_range(p->rels.data(), p->rels.size() * sizeof(Rel));
+            World::prefetch_range(p->facts.data(), p->facts.size() * sizeof(Fact));
+            if (p->liege && id_index(p->liege) < w.factions.size()) World::prefetch_range(&w.faction(p->liege), 128);
+        }
+        for (size_t i = 0; i < m; ++i) {
+            const Person* p = row[i];
+            to[i] = 0; lead[i] = 0;
+            if (!p || !(p->flags & PF_ALIVE)) continue;
+            if (p->role != ROLE_CHILD && !p->rels.empty()) {
+                RngCursor rr(w.R, id[i], Stream::PPL_Rumour, (u64)tick);
+                to[i] = p->rels[rr.below((u32)p->rels.size())].to;
+                w.prefetch_id(to[i]);
+            }
+            if (p->liege && id_index(p->liege) < w.factions.size()) { lead[i] = w.faction(p->liege).leader; w.prefetch_id(lead[i]); }
+        }
+        for (size_t i = 0; i < m; ++i) {
+            other[i] = to[i] ? w.find_person(to[i]) : nullptr;
+            if (other[i]) World::prefetch_person(other[i]);
+            if (const Person* l = lead[i] ? w.find_person(lead[i]) : nullptr) World::prefetch_person(l);
+        }
+        for (size_t i = 0; i < m; ++i)
+            if (other[i]) World::prefetch_range(other[i]->facts.data(), other[i]->facts.size() * sizeof(Fact));
+    }
+}
+
 void intent_notable(Ctx& c) {
     const World& w = c.w;
     const Person& p = w.person(c.issuer);
@@ -143,14 +188,22 @@ void intent_notable(Ctx& c) {
         if (const Person* op = living_row(w, r.to)) {
             const Person& o = *op;
             const Fact* best = nullptr; i32 bs = 0;
-            // Both fact lists are sorted by event: one merge walk answers "has o heard it?" for each.
-            size_t j = 0;
+            // "Has o heard it?" is asked only of a fact that would beat the best so far (perf, S11 round 2;
+            // it was a merge walk over both lists for every fact). Event ids are unique in a list, so the
+            // membership test is the one the merge made.
             for (auto& f : p.facts) {
-                while (j < o.facts.size() && o.facts[j].event < f.event) ++j;
-                i32 s = eff_salience(w, f);
-                if (s > bs && !(j < o.facts.size() && o.facts[j].event == f.event)) { bs = s; best = &f; }
+                const i32 s = eff_salience(w, f);
+                if (s <= bs) continue;
+                bool heard = false;
+                for (auto& g : o.facts) if (g.event == f.event) { heard = true; break; }
+                if (!heard) { bs = s; best = &f; }
             }
-            if (best && rr.chance(F(6, 10))) c.emit(OP_SHARE_FACT, o.id, (i64)best->event, bs * 3 / 4);
+            if (best && rr.chance(F(6, 10))) {
+                // The applier reads the event row (learn: valence and subject); events are old and cold, so
+                // start that fetch now (perf only, S11 round 2).
+                if (id_index(best->event) < w.events.size()) World::prefetch_range(&w.events[id_index(best->event)], sizeof(Event));
+                c.emit(OP_SHARE_FACT, o.id, (i64)best->event, bs * 3 / 4);
+            }
             if (!(r.bonds & BOND_LIEGE)) {                       // acquaintances drift by temperament
                 i32 tgt = compat(p, o) + ((p.plot && p.plot == o.plot) ? 200 : 0) + ((r.bonds & (BOND_KIN | BOND_SPOUSE)) ? 300 : 0);
                 i32 nop = r.opinion + (tgt - r.opinion) / 25 + fx_round(ro.bell(fx_from_int(10)));
@@ -251,9 +304,13 @@ void intent_demography(Ctx& c) {
         if (v > bestv) { bestv = v; need_good = g; }
     }
     fx ruin = s.households.empty() ? 0 : FXR(s.ruined, (i64)s.households.size());
-    for (EntityId hid : s.households) {
+    for (size_t hi = 0; hi < s.households.size(); ++hi) {
+        w.prefetch_household_ahead(s.households, hi);
+        const EntityId hid = s.households[hi];
         const Household& h = w.household(hid);
-        RngCursor d = c.rng(Stream::DEM_Death, hid), b = c.rng(Stream::DEM_Birth, hid), m = c.rng(Stream::DEM_Migration, hid);
+        const u64 heh = rng_entity(w.R, hid);           // the household's prefix, shared by its three cursors (same bits)
+        RngCursor d(w.R, hid, heh, Stream::DEM_Death, (u64)c.tick), b(w.R, hid, heh, Stream::DEM_Birth, (u64)c.tick),
+                  m(w.R, hid, heh, Stream::DEM_Migration, (u64)c.tick);
         u32 dmask = 0, survivors = 0; bool fem = false, male = false, promoted = false;
         for (u32 i = 0; i < h.members.size(); ++i) {
             i64 age = (c.tick - h.members[i].birth_tick) / TICKS_PER_YEAR;

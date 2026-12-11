@@ -6,7 +6,26 @@ namespace chr {
 // Parallel dispatch threshold weight per system: a pass runs its intents in parallel when
 // issuers x weight >= par_min. Heavy issuers (a settlement-year of demography, a realm-month)
 // are worth a dispatch even when there are few of them (perf only: results never depend on it).
-static const u32 kParWeight[SYS_COUNT] = {1, 1, 1, 1, 1, 1, 1, 16, 1, 16, 1, 1};
+// Notables weigh 8 (S11 round 2): an hourly slot of ~20 notables is a chain of cold cache misses, and
+// spreading it over the workers overlaps them (slots of 8+ notables go parallel at the default par_min).
+static const u32 kParWeight[SYS_COUNT] = {1, 1, 1, 1, 1, 1, 8, 16, 1, 16, 1, 1};
+// ... and some issuers are so cheap that a dispatch costs more than it saves: the daily fire check is a
+// few loads per town (measured slower in parallel at 6 threads), so it needs 8x the issuers. --par-min 1
+// still forces every pass parallel (the determinism gates).
+static const u32 kParDiv[SYS_COUNT] = {1, 1, 1, 1, 1, 8, 1, 1, 1, 1, 1, 1};
+// Small worlds run serial (S11 round 2 fix pass). Below kParColdWorld settlements (the 40-settlement Old
+// Empire) a whole day of sim is ~30 us, so the workers never go to sleep between dispatches (they spin for
+// 2 ms) and their spinning slows the main thread more than the few dispatched passes (caravans of 64+, the
+// demography slices, the daily cache rebuild of all 40 towns) gain: 6 threads ran 3-8 % slower than 1.
+// --par-min 1 still forces every pass parallel at any size (the determinism gates). Perf only: the
+// partition never changes a result.
+static const size_t kParColdWorld = 100;
+bool Chronicle::par_ok() const {
+    return runner_ && runner_->workers() > 1 && (par_min_ <= 1 || w_.settlements.size() >= kParColdWorld);
+}
+// Warm-up per system (perf only, S11 round 2): starts the cache misses of a run of intents together.
+static const WarmFn kWarm[SYS_COUNT] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
+                                        warm_notable, nullptr, nullptr, nullptr, nullptr, nullptr};
 const char* const kSystemNames[SYS_COUNT] = {"reaction", "army", "fire_hour", "economy", "caravan", "fire_day",
                                              "notable", "faction", "injector", "demography", "lair_month", "lair_stir"};
 
@@ -128,7 +147,21 @@ void Chronicle::apply_sinks(Sink* const* sinks, size_t nsinks) {
     // [derived] caches of settlements touched by this pass (deterministic: sorted ids).
     std::sort(w_.touched.begin(), w_.touched.end());
     w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
-    for (EntityId s : w_.touched) { w_.rebuild_settlement_cache(w_.settlement(s)); w_.settle_buildings(s); }   // M3 buildings follow the households
+    // A settlement's cache rebuild reads only its own households and writes only its own population and
+    // workers, and settle_buildings never reads those or writes what a rebuild reads, so the rebuilds of a
+    // big batch (a demography pass) run in parallel first (perf, S11 round 2); the buildings follow
+    // serially in id order (they append to the shared Building table).
+    const size_t nt = w_.touched.size();
+    if (par_ok() && nt >= 8) {
+        const int tasks = (int)std::min(nt, (size_t)runner_->workers() * 2);
+        runner_->run(tasks, [&](int k) {
+            for (size_t i = (size_t)k * nt / (size_t)tasks; i < (size_t)(k + 1) * nt / (size_t)tasks; ++i)
+                w_.rebuild_settlement_cache(w_.settlement(w_.touched[i]));
+        });
+    } else {
+        for (EntityId s : w_.touched) w_.rebuild_settlement_cache(w_.settlement(s));
+    }
+    for (EntityId s : w_.touched) w_.settle_buildings(s);   // M3 buildings follow the households
     w_.touched.clear();
 }
 
@@ -137,7 +170,9 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
     if (prof_) prof_->begin(system);
     const u32 pass = w_.pass_index++;
     ++stats.passes;
+    const WarmFn warm = kWarm[system];
     auto intents = [&](const std::vector<EntityId>& list, Sink& out) {
+        if (warm) warm(w_, list.data(), list.size(), w_.tick);
         for (EntityId id : list) {
             const u64 eh = rng_entity(w_.R, id);
             Ctx c{w_, w_.tick, id, out, RngCursor(w_.R, id, eh, Stream::SYS_ApplyOrder, (u64)w_.tick).at(pass)};
@@ -146,34 +181,26 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
         }
     };
     const u64 before = stats.commands;
-    if (!runner_ || runner_->workers() <= 1 || issuers.size() * kParWeight[system] < par_min_) {
+    if (!par_ok() || issuers.size() * kParWeight[system] < (size_t)par_min_ * kParDiv[system]) {
         all_.clear();
         intents(issuers, all_);
         Sink* one = &all_;
         apply_sinks(&one, 1);
     } else {
-        // INTENT in parallel: one partition per home province (partition 0 = homeless); tasks take
-        // contiguous runs of partitions, several per worker so uneven provinces balance out.
-        size_t np = w_.provinces.size() + 1;
-        parts_.resize(np); sinks_.resize(np);
-        nonempty_.clear();                       // only the partitions used are touched (cheap small passes)
-        for (EntityId id : issuers) {
-            const size_t i = (size_t)(w_.province_index_of(id) + 1);
-            if (parts_[i].empty()) nonempty_.push_back((int)i);
-            parts_[i].push_back(id);
-        }
-        std::sort(nonempty_.begin(), nonempty_.end());
-        int ne = (int)nonempty_.size();
-        int tasks = std::min(ne, runner_->workers() * 8);
-        runner_->run(tasks, [&](int k) {
-            for (int j = k * ne / tasks; j < (k + 1) * ne / tasks; ++j) {
-                size_t i = (size_t)nonempty_[(size_t)j];
-                sinks_[i].clear();
-                intents(parts_[i], sinks_[i]);
-            }
-        });
+        // INTENT in parallel (S11 round 2): the issuer list is cut into contiguous chunks, claimed by the
+        // workers and the caller. Notables get one chunk per worker (a chunk of several lets their warm-up
+        // overlap the misses); other systems four per worker, so uneven issuers balance out. Partitioning
+        // by home province (round 1) read every issuer's row on this thread before the dispatch (a cold
+        // notable row, a caravan's position on the map). The partition never changes a result: every
+        // command is applied in (key, issuer, seq) order.
+        const size_t n = issuers.size();
+        const size_t nc = std::min(n, (size_t)runner_->workers() * (system == SYS_NOTABLE ? 1 : 4));
+        if (parts_.size() < nc) parts_.resize(nc);
+        if (sinks_.size() < nc) sinks_.resize(nc);
+        for (size_t k = 0; k < nc; ++k) parts_[k].assign(issuers.begin() + (long)(k * n / nc), issuers.begin() + (long)((k + 1) * n / nc));
+        runner_->run((int)nc, [&](int k) { sinks_[(size_t)k].clear(); intents(parts_[(size_t)k], sinks_[(size_t)k]); });
         sink_ptrs_.clear();
-        for (int i : nonempty_) { sink_ptrs_.push_back(&sinks_[(size_t)i]); parts_[(size_t)i].clear(); }
+        for (size_t k = 0; k < nc; ++k) sink_ptrs_.push_back(&sinks_[k]);
         apply_sinks(sink_ptrs_.data(), sink_ptrs_.size());
         ++stats.parallel_passes;
     }

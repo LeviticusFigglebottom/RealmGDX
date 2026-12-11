@@ -39,6 +39,9 @@ struct Ctx {
     }
 };
 using IntentFn = void (*)(Ctx&);
+// Optional per-system warm-up, run before a run of intents (perf only: it reads, never draws for real).
+using WarmFn = void (*)(const World&, const EntityId* ids, size_t n, Tick tick);
+void warm_notable(const World&, const EntityId*, size_t, Tick);    // sys_people.cpp
 
 // Systems. Each is one pass in the scheduler (chronicle.cpp).
 void intent_army(Ctx&);         // P4 hourly   : armies move, besiege, fight           (sys_politics.cpp)

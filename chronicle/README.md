@@ -134,9 +134,26 @@ Outputs go to `tests/out/`.
 - **The Map is immutable in M1.** It regenerates from seed and knobs at load, and there is no MAP_ chunk.
 - **Frontier Colonies** starts with no realms; colonies are chartered by free notables (`politics.colony_founding`)
   and take in free holds by fealty. Free folk replace their dead headmen.
-- **Perf still misses the M1 S11 target** (400 settlements × 100 y in under 4 s). After the S11 pass of
-  2026-12-11 the sim takes 13.0 s (1 thread) and 11.1 s (6 threads) for the Linux CLI, and 15.4 s and 11.2 s for
-  the MinGW exe on Windows (best of 3 on a busy desktop; 1.20–1.28× faster on Linux, 1.42–1.51× on Windows).
+- **Perf still misses the M1 S11 target** (400 settlements × 100 y in under 4 s). After S11 round 2
+  (2026-12-11, bit-identical) the best runs are 12.3–12.5 s at 1 thread and 8.6–8.9 s at 6 threads for the
+  Linux CLI. Against round 1 that is **1.10–1.17× at 1 thread and 1.37–1.44× at 6** (independent verifier, four
+  methods: paired concurrent, full-run paired, sequential interleaved best of 3, a second seed). The builder's
+  first claim of 1.22× and 1.50× was not reproduced by any method and is withdrawn. Peak memory of the 400 world
+  rose about 5 % (max RSS 111–113 → 117–118 MB), mostly from the inline relation and fact lists in each `Person`
+  row. The MinGW exe takes 21.0 s and 12.9 s on a heavily loaded desktop (1.08–1.14× and 1.67×). Round 2:
+  - prefetches each hourly notable slice in bulk;
+  - lays out Person, Household and Building rows hot/cold, with relations and facts inline in the Person row;
+  - hoists the caravan route sums;
+  - partitions parallel passes by contiguous issuer chunks;
+  - lets more notable slots go parallel;
+  - rebuilds the touched-settlement caches in parallel.
+  `tests/perf_m1.sh` gates the parallel coverage.
+  The fix pass after round 2 makes worlds under 100 settlements run serial at the default `--par-min` (at 40
+  settlements 6 threads were 3–8 % slower than 1; `--par-min 1` still forces every pass parallel) and adds a
+  gate that a save with an over-cap relation or fact list fails to load (`tests/overcap.sh`).
+- After the S11 pass of 2026-12-11 (round 1) the sim took 13.0 s (1 thread) and 11.1 s (6 threads) for the
+  Linux CLI, and 15.4 s and 11.2 s for the MinGW exe on Windows (best of 3 on a busy desktop; 1.20–1.28× faster
+  on Linux, 1.42–1.51× on Windows).
   That pass made person lookups single-probe, sped up the 64-bit fixed-point and isqrt paths, replaced the
   command merge sort with a bucketed span sort, rewrote the thread pool, and removed apply-side allocations.
   `docs/M1_TRACK_S.md` §2 has the details. On 2026-12-10 the sim took 15.4–17.8 s on 1 thread and 14.3–16.9 s

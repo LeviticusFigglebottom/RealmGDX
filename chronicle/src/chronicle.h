@@ -68,6 +68,7 @@ public:
 private:
     void step(Tick t, const std::function<void(const Chronicle&)>& on_decade);
     void run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system);
+    bool par_ok() const;                                   // may this world dispatch at all (perf only)
     void apply_sinks(Sink* const* sinks, size_t nsinks);   // sort the sinks' commands and apply them
     World w_;
     TaskRunner* runner_;
@@ -75,7 +76,6 @@ private:
     u32 par_min_;
     std::vector<std::vector<EntityId>> parts_;
     std::vector<Sink> sinks_;
-    std::vector<int> nonempty_;
     struct SpanT { u64 key; EntityId issuer; u32 seq0, sink, begin, end; };   // one issuer's commands in a pass
     std::vector<SpanT> spans_;
     struct KeyIdx { u64 key; u32 idx; };
