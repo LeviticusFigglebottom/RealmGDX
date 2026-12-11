@@ -8,7 +8,7 @@
 
 A culture is **data**, read by worldgen, Chronicle and the content planners. It never draws voxels and never draws its own randomness. It decides:
 
-- **who people are**: mean personality (the 8 traits), quirk and role leanings;
+- **who people are**: mean personality (the <!-- count: cultures.traits -->8<!-- /count --> traits), quirk and role leanings;
 - **what they are called**: a naming scheme and a phonotactic grammar, plus epithets earned from deeds;
 - **what they build**: frame proportions, motifs, materials, colours and layout for `BuildingPlan` and `SettlementPlan`, adapted to the biome;
 - **what they wear**: curated palette groups by wealth tier for `NpcLook`;
@@ -62,8 +62,8 @@ Core files carry `dev_note` keys. They are documentation only: loaders ignore th
 | `forgefolk` | Forgefolk | M8 | ashlands, obsidian_fields, crystal_barrens | craft, stoicism, ancestry | hold_and_craftname | 16/40/3/20/0 (basalt) | licensed | Barrin Gemborn, Thun-Mund | night_of_embers, quenching_day |
 | `goblin_warren` | Goblins | M5 | underdeep, badlands, witchwood | cunning, vengeance, commerce | single_with_boast | 14/36/5/40/2 (crooked 1.0) | free | Krotgob the Very Tall, Snotwarren | loot_day |
 
-- **Ten human cultures plus one monster-tribe culture.** Goblins are `kind: monster_tribe` and `playable_origin: false`. They are seeded at lair and ruin Sites under `factions.monster_tribes`, as GAME_PLAN §4.10 asks: intelligent monsters have their own culture, architecture and politics. Non-human playable species stay postponed (GAME_PLAN §7.3).
-- **The v1 five** are the cultures whose homelands are the v1 biomes (meadow, mixed forest, pine upland, lakeland). Five matches the default `culture.count = 5`. In The Old Empire preset `imperial` is the ruling core (`seeding.preset_role`), with four peoples living under it.
+- **<!-- count: cultures.kind.people -->Ten<!-- /count --> human cultures plus <!-- count: cultures.kind.monster_tribe -->one<!-- /count --> monster-tribe culture.** Goblins are `kind: monster_tribe` and `playable_origin: false`. They are seeded at lair and ruin Sites under `factions.monster_tribes`, as GAME_PLAN §4.10 asks: intelligent monsters have their own culture, architecture and politics. Non-human playable species stay postponed (GAME_PLAN §7.3).
+- **The v1 <!-- count: cultures.rollout.v1 -->five<!-- /count -->** are the cultures whose homelands are the v1 biomes (meadow, mixed forest, pine upland, lakeland). <!-- count: cultures.rollout.v1 -->Five<!-- /count --> matches the default `culture.count = 5`. In The Old Empire preset `imperial` is the ruling core (`seeding.preset_role`), with four peoples living under it.
 - **Coverage.** Every biome family has at least one culture whose homeland is in it: temperate (hearth, imperial, hedge), wetland (fen), highland (clan, forge), cold (fjord), arid (steppe, well), hot (well), volcanic and arcane (forge), dark (hedge, goblin), coastal (fjord, fen), tropical (canopy), subterranean (forge, goblin).
 - **Trait means** (Bold, Kind, Honest, Greedy, Pious, Ambitious, Loyal, Hot), derived from values (§6):
 
@@ -158,7 +158,7 @@ Settlement names realise rule `settlement` with context `{found: <founding_reaso
 
 ### 5.4 Epithets
 
-`_shared.json → epithet_triggers` maps event kinds (Killed, Arson, FireFought, Rescue, Execution, Theft, Battle, Founded, Succession, PlotRevealed, AmbitionFulfilled, Deed + wound or trait conditions) to 16 epithet tags: slayer, burner, fire_tamer, rescuer, hangman, thief, victor, unlucky, founder, young, old, watchful, rich, maimed, good and cruel. When a trigger fires, Chronicle sets `NameRef.epithet` to that event. That is already a contract field, so it costs no new state. Each culture renders the tag its own way: the same arsonist is "Hall-Burner" to the Fjordfolk and "Firebrand" to the Hearthfolk. `epithet_bias` decides which epithets stick in that culture. **The player earns epithets the same way.**
+`_shared.json → epithet_triggers` maps event kinds (Killed, Arson, FireFought, Rescue, Execution, Theft, Battle, Founded, Succession, PlotRevealed, AmbitionFulfilled, Deed + wound or trait conditions) to <!-- count: cultures.epithet_tags -->16<!-- /count --> epithet tags: slayer, burner, fire_tamer, rescuer, hangman, thief, victor, unlucky, founder, young, old, watchful, rich, maimed, good and cruel. When a trigger fires, Chronicle sets `NameRef.epithet` to that event. That is already a contract field, so it costs no new state. Each culture renders the tag its own way: the same arsonist is "Hall-Burner" to the Fjordfolk and "Firebrand" to the Hearthfolk. `epithet_bias` decides which epithets stick in that culture. **The player earns epithets the same way.**
 
 ### 5.5 `people.name_style`
 
@@ -166,7 +166,7 @@ Settlement names realise rule `settlement` with context `{found: <founding_reaso
 
 ## 6. Values → traits
 
-`_shared.json → values` holds 22 value tokens. Each has trait deltas, perceivable surfaces and a motto, for example `hospitality: kind +20, greedy −20, loyal +5`. A culture lists values with weights from 0.3 to 1.2.
+`_shared.json → values` holds <!-- count: cultures.values -->22<!-- /count --> value tokens. Each has trait deltas, perceivable surfaces and a motto, for example `hospitality: kind +20, greedy −20, loyal +5`. A culture lists values with weights from 0.3 to 1.2.
 
 ```
 trait_means[t] = clamp(round(Σ_v weight_v × delta_v[t]), −60, 60)
@@ -242,7 +242,7 @@ Proposed algorithm for the worldgen owner (step 7 of GAME_PLAN §4.1):
 2. deity count from the structure range, widened by `lore_variety`;
 3. **anchor deities first** (2–3 per culture, fixed slots with domains, substance, temperament and symbol), so the Hearthfolk always have Old Mother Ember and the Forgefolk always fear the Cinder Wyrm;
 4. extra deities by domain, weighted by culture bias × the culture's actual seeded biomes × its values (a Fjordfolk region far inland gets fewer sea gods);
-5. temperament from the 8 trait axes;
+5. temperament from the <!-- count: cultures.traits -->8<!-- /count --> trait axes;
 6. rivalries from opposed domains;
 7. substances sanctified or abhorred;
 8. sects (Cult factions seeding `heresy` Situations) at `heresy_rate × people.faith_diversity`.
@@ -281,7 +281,7 @@ An M4 valley of 3–5 hamlets will share one culture and one biome, so culture-w
 ## 12. Law, policy, magic, fire and death
 
 - `government_bias` multiplies `politics.government_mix` for realms of that culture. `succession_bias` weights succession laws. Goblins add `strongest_claim`, which is currently `unavailable` in the schema, so goblin succession is a request. (`strongest_claim` is v2: SIM_CONTRACT §6.7 allows only Primogeniture and Elective in v1, so until then its weight folds into elective.)
-- `policy_bias` multiplies the selection weight of policy tags (`_shared.json → policy_tags`, 22 proposed tags, each with its visible surface: toll booth, tithe collector, licence badge, curfew bell, thing-moot…). These tags are **proposals for the politics/policies owner**. If they already exist under other names, map them there.
+- `policy_bias` multiplies the selection weight of policy tags (`_shared.json → policy_tags`, <!-- count: cultures.policy_tags -->26<!-- /count --> proposed tags, each with its visible surface: toll booth, tithe collector, licence badge, curfew bell, thing-moot…). These tags are **proposals for the politics/policies owner**. If they already exist under other names, map them there.
 - `crime_severity` (1–5) and `punishments{severity: {method: weight}}` feed `POL_Justice` × `politics.law_harshness`. Methods are tokens, and execution methods map onto `settlement.dark_places.execution` site variants (crossroads gallows, drowning cage at the sluice, cliff drop, exile stone…), so the town's dark POIs follow from its law. The steppe's bloodless executions and the Forgefolk's "name-striking" (chiselling ancestors off the name pillar) show that dark content is a place and event layer, as owner decision #3 asks.
 - `magic_law {default, substances{heat, cold, charge, water, earth, rot, sanctity, mind}}` is what `magic.legality = culture` resolves to, per substance. Rot is legal only among the Hedgefolk; Mind is banned almost everywhere. It is the regime axis of the single magic-law model in `data/magic/legality.json → resolution`: substance → regime here, then spell class → crime/fine/penalty there; an owner faction's `magic_ban`/`magic_license` policy overrides it.
 - `fire_customs {alarm, brigade_bias, bucket_source, firebreak_willingness, rebuild_upgrade}`:
@@ -312,7 +312,7 @@ An M4 valley of 3–5 hamlets will share one culture and one biome, so culture-w
 
 ## 14. World myth (`_myth.json`)
 
-**Seven beats:** before, maker, land, people, wound, sundering, promise. Each option has a tag plus optional `requires` (world facts), `after` (coherence with earlier beats), `hook` (a landmark that becomes a sacred Site) and `effect`.
+**<!-- count: cultures.myth.beats -->Seven<!-- /count --> beats:** before, maker, land, people, wound, sundering, promise. Each option has a tag plus optional `requires` (world facts), `after` (coherence with earlier beats), `hook` (a landmark that becomes a sacred Site) and `effect`.
 
 - **Shared world myth.** It is drawn once on the requested `WG_Myth`. Hooks turn real landmarks into myth places: the highest peak becomes "the Anvil", the necropolis is "the god's grave", the deepest dungeon is "the prison of the god" (an endgame quest hook). Pilgrim Parties route to these places.
 - **Effects.**
@@ -321,7 +321,7 @@ An M4 valley of 3–5 hamlets will share one culture and one biome, so culture-w
   - `debt_unpaid` raises local dark events.
   - `gods_walk_disguised` adds hospitality to everyone and a rumour topic ("that beggar might be a god").
 - **Culture retellings.** The maker, wound and promise beats are redrawn per culture through `value_slants`; fidelity falls as `lore_variety` rises. If culture A's retold wound blames a domain held by culture B's anchor deity, A starts out disliking B ("their god stole the fire"). That friction feeds opinion seeds and `heresy` Situations.
-- **Text.** The theme `_myth.json` has one sentence rule per option, in a whimsical-dark voice. Two sample myths are included. One reads: *"In the beginning nothing had a name, because nobody had thought to say one. Durnmar sang one long note, and the note would not stop. Where the note pooled it became the Long Mere… One day someone ordinary will be chosen, and everything will change. It might be you. It probably isn't."*
+- **Text.** The theme `_myth.json` has one sentence rule per option, in a whimsical-dark voice. <!-- count: cultures.myth.samples -->Two<!-- /count --> sample myths are included. One reads: *"In the beginning nothing had a name, because nobody had thought to say one. Durnmar sang one long note, and the note would not stop. Where the note pooled it became the Long Mere… One day someone ordinary will be chosen, and everything will change. It might be you. It probably isn't."*
 
 ## 15. Eras and reckoning (`_eras.json`)
 

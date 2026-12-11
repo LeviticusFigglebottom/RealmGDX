@@ -9,7 +9,7 @@
 Dialogue is the main way the simulation becomes perceivable. Every trait, quirk, memory, rumour, price and deed the Chronicle tracks should come out of somebody's mouth, onto a notice board or into a book within about 10 minutes of play (P3). Three rules:
 
 1. **Nothing is said that the world doesn't know.** Every line is built from live state: an Info row, a Relationship edge, a price, a Situation, an Event. Lies are FABRICATED Info rows, so the sim knows about them too. There are no flavour lines that contradict the world.
-2. **The same question gets a different answer from a different person** (P4). One menu everywhere, but the answer is coloured by the 8 traits, mood, opinion of you, role, quirks and place. The same arson reads as grief, fear, glee, piety or a business opportunity depending on who tells it.
+2. **The same question gets a different answer from a different person** (P4). One menu everywhere, but the answer is coloured by the <!-- count: cultures.traits -->8<!-- /count --> traits, mood, opinion of you, role, quirks and place. The same arson reads as grief, fear, glee, piety or a business opportunity depending on who tells it.
 3. **Words never change the sim.** Text is presentation. Attitude outcomes (bribe, threaten, lie, gift) leave the Bubble as journaled **Deeds** (SIM_CONTRACT §10), exactly as the contract already says dialogue acts do.
 
 Tone (owner decision 3): **whimsical voice with dark undertones.** People are funny, warm and specific, and they live next to gallows, plague pits and bad lords. The darkness is in *what* they talk about (a dark place, a dark event), not in a grim global register. STYLE_RULES C2 applies to words too: every dark subject keeps one warm or funny detail. The gravedigger is the most cheerful person in town.
@@ -25,7 +25,7 @@ data/dialogue/                      core: tokens, predicates and symbol ids only
   attitudes.json                    charm / threaten / bribe / lie / plead / gift checks + haggling model
   deed_surfacing.json               how deeds reach conversation: ladder, framing, hedges, distortion, judgement table
   barks.json                        67 ambient bark triggers with priorities and cooldowns
-  documents.json                    13 text generators (chronicles, proclamations, ballads, epitaphs, letters...)
+  documents.json                    14 text generators (chronicles, proclamations, ballads, epitaphs, letters...)
   quirk_hooks.json                  quirk effect tags -> tics, barks, self-descriptions, confessions
 
 data/themes/fantasy/dialogue/       theme: all fantasy words
@@ -35,23 +35,23 @@ data/themes/fantasy/dialogue/       theme: all fantasy words
   refusal.json  threat.json  attitudes.json  barks.json  quirks.json  documents.json
 ```
 
-**Size of the fantasy pack (v1):** 588 symbols, about 2,470 fragments.
+**Size of the fantasy pack (v1):** <!-- count: dialogue.symbols -->647<!-- /count --> symbols, about <!-- count: dialogue.fragments -->3,295<!-- /count --> fragments.
 
 | File | Symbols | Fragments | Covers |
 |---|---|---|---|
-| documents.json | 133 | 466 | chronicle entries for 29 event kinds, 13 author-bias frames, book titles, proclamations (5 governments x 11 decree kinds, penalties by law harshness), wanted notices, ballads (4 moods), epitaphs (10 causes), letters (6 kinds), diaries, ledgers, almanacs, sermons, digests, epithets |
-| barks.json | 89 | 374 | fire (alarm, bucket chain, chain leader, firebreak, belongings, panic, thanks, blame, contained, aftermath, rebuild), crime, combat, guards, crier, hawkers, dark events, morphology, situations, weather, tavern, temple, wild, children, 20 role idles, companions |
-| smalltalk.json | 27 | 251 | weather, seasons, festivals, biome ambience, **one true folk saying for every biome quirk in the registry (111)**, places and directions, dark-site warnings, self, faith |
-| rumour.json | 44 | 232 | rumour framing and bodies by event kind, 12 situation kinds, people talk by bond and opinion, **trait gossip for all 16 poles**, politics, news, "Why?" |
-| deeds.json | 66 | 222 | the deed line parts: 5 freshness rungs, 4 source framings, 4 certainty hedges, 23 deed kinds, 5 distortion operators, 15 reactions, morphology remarks |
-| greeting.json | 46 | 186 | menu labels, 16 forms of address, greetings by acquaintance, hostility, fire, dying words, farewells |
-| common.json | 25 | 178 | hedges, curses, pious and profane oaths, liar's tells, asides, similes |
-| quirks.json | 53 | 164 | tics, self-descriptions and confessions for every quirk effect tag |
-| request.json | 31 | 103 | hooks, 13 situation kinds, urgency ladder, rewards, the 6 beat templates, accept, decline, moot, thanks |
-| haggle.json | 23 | 98 | haggling by offer band, fencing, scarcity, item histories, price talk with causes |
-| attitudes.json | 25 | 87 | responses to charm, threaten, bribe, lie, plead and gift; the player's lie claims |
-| refusal.json | 14 | 65 | refusal by reason (12 reasons) |
-| threat.json | 12 | 45 | vows, guard warnings and arrests, hold-ups, mobs, rival notables, defeat |
+| documents.json | <!-- count: dialogue.file.documents.symbols -->133<!-- /count --> | <!-- count: dialogue.file.documents.fragments -->469<!-- /count --> | chronicle entries for <!-- count: dialogue.children.chron.entry -->29<!-- /count --> event kinds, <!-- count: dialogue.children.chron.frame -->13<!-- /count --> author-bias frames, book titles, proclamations (<!-- count: dialogue.children.procl.heading -->5<!-- /count --> governments x <!-- count: dialogue.children.procl.decree -->11<!-- /count --> decree kinds, penalties by law harshness), wanted notices, ballads (<!-- count: dialogue.children.ballad.couplet -->4<!-- /count --> moods), epitaphs (<!-- count: dialogue.children.epitaph.body -->10<!-- /count --> causes), letters (<!-- count: dialogue.children.letter.body -->6<!-- /count --> kinds), diaries, ledgers, almanacs, sermons, digests, epithets |
+| barks.json | <!-- count: dialogue.file.barks.symbols -->91<!-- /count --> | <!-- count: dialogue.file.barks.fragments -->512<!-- /count --> | fire (alarm, bucket chain, chain leader, firebreak, belongings, panic, thanks, blame, contained, aftermath, rebuild), crime, combat, guards, crier, hawkers, dark events, morphology, situations, weather, tavern, temple, wild, children, <!-- count: dialogue.children.bark.idle -->20<!-- /count --> role idles, companions |
+| smalltalk.json | <!-- count: dialogue.file.smalltalk.symbols -->27<!-- /count --> | <!-- count: dialogue.file.smalltalk.fragments -->251<!-- /count --> | weather, seasons, festivals, biome ambience, **one true folk saying for every biome quirk in the registry (<!-- count: dialogue.cases.lore.quirk -->111<!-- /count -->)**, places and directions, dark-site warnings, self, faith |
+| rumour.json | <!-- count: dialogue.file.rumour.symbols -->48<!-- /count --> | <!-- count: dialogue.file.rumour.fragments -->338<!-- /count --> | rumour framing and bodies by event kind, <!-- count: dialogue.cases.rumour.situation -->12<!-- /count --> situation kinds, people talk by bond and opinion, **trait gossip for all <!-- count: dialogue.cases.people.pole_phrase -->16<!-- /count --> poles**, politics, news, "Why?" |
+| deeds.json | <!-- count: dialogue.file.deeds.symbols -->66<!-- /count --> | <!-- count: dialogue.file.deeds.fragments -->222<!-- /count --> | the deed line parts: <!-- count: dialogue.children.deeds.when -->5<!-- /count --> freshness rungs, <!-- count: dialogue.children.deeds.source -->4<!-- /count --> source framings, <!-- count: dialogue.children.deeds.sure -->4<!-- /count --> certainty hedges, <!-- count: dialogue.children.deeds.what -->23<!-- /count --> deed kinds, <!-- count: dialogue.children.deeds.distort -->5<!-- /count --> distortion operators, <!-- count: dialogue.children.deeds.react -->15<!-- /count --> reactions, morphology remarks |
+| greeting.json | <!-- count: dialogue.file.greeting.symbols -->54<!-- /count --> | <!-- count: dialogue.file.greeting.fragments -->353<!-- /count --> | menu labels, <!-- count: dialogue.children.address -->16<!-- /count --> forms of address, greetings by acquaintance, hostility, fire, dying words, farewells |
+| common.json | <!-- count: dialogue.file.common.symbols -->25<!-- /count --> | <!-- count: dialogue.file.common.fragments -->185<!-- /count --> | hedges, curses, pious and profane oaths, liar's tells, asides, similes |
+| quirks.json | <!-- count: dialogue.file.quirks.symbols -->53<!-- /count --> | <!-- count: dialogue.file.quirks.fragments -->164<!-- /count --> | tics, self-descriptions and confessions for every quirk effect tag |
+| request.json | <!-- count: dialogue.file.request.symbols -->43<!-- /count --> | <!-- count: dialogue.file.request.fragments -->244<!-- /count --> | hooks, <!-- count: dialogue.children.request.kind -->13<!-- /count --> situation kinds, urgency ladder, rewards, the <!-- count: dialogue.children.request.beat -->16<!-- /count --> beat templates, accept, decline, moot, thanks |
+| haggle.json | <!-- count: dialogue.file.haggle.symbols -->23<!-- /count --> | <!-- count: dialogue.file.haggle.fragments -->98<!-- /count --> | haggling by offer band, fencing, scarcity, item histories, price talk with causes |
+| attitudes.json | <!-- count: dialogue.file.attitudes.symbols -->25<!-- /count --> | <!-- count: dialogue.file.attitudes.fragments -->87<!-- /count --> | responses to charm, threaten, bribe, lie, plead and gift; the player's lie claims |
+| refusal.json | <!-- count: dialogue.file.refusal.symbols -->29<!-- /count --> | <!-- count: dialogue.file.refusal.fragments -->193<!-- /count --> | refusal by reason (<!-- count: dialogue.refusal_reasons -->12<!-- /count --> reasons) |
+| threat.json | <!-- count: dialogue.file.threat.symbols -->30<!-- /count --> | <!-- count: dialogue.file.threat.fragments -->179<!-- /count --> | vows, guard warnings and arrests, hold-ups, mobs, rival notables, defeat |
 
 ## 3. The text grammar (`realm-grammar/1`)
 
@@ -85,7 +85,7 @@ Line choice is a weighted pick: `weight = w × Π(tag multipliers)`. The multipl
 
 | Source | Example |
 |---|---|
-| **8 trait poles** (|t| ≥ 20, scaled linearly by strength) | Timid: `nervous` ×2.2, `menacing` ×0.3. Cruel: `menacing` ×1.9, `dark` ×1.6. Greedy: `greedy` ×2.1. Pious: `pious` ×2.3, `profane` ×0.2. Hot: `curt` ×1.7. Calm: `formal` ×1.3, `chatty` ×1.2. |
+| **<!-- count: cultures.traits -->8<!-- /count --> trait poles** (|t| ≥ 20, scaled linearly by strength) | Timid: `nervous` ×2.2, `menacing` ×0.3. Cruel: `menacing` ×1.9, `dark` ×1.6. Greedy: `greedy` ×2.1. Pious: `pious` ×2.3, `profane` ×0.2. Hot: `curt` ×1.7. Calm: `formal` ×1.3, `chatty` ×1.2. |
 | **Mood bands** | mood ≥ 50 doubles `merry`; ≤ −50 doubles `gloomy` and `weary` |
 | **Opinion of you** | ≥ 70 `warm`, `flatter`, `romantic`; ≤ −70 `cold`, `menacing`, `sneer`, and most topics become refusals |
 | **Role** | gravedigger `merry` ×1.5 (C2); executioner `humble`, never gleeful; child `gore_*` ×0 (never, at any setting) |
@@ -115,7 +115,7 @@ Then **transforms** decorate the realised line, so personality shows even in sho
 
 **Prices explain themselves.** Price talk always tries to name the cause of the largest PriceShock ("bread's up 40% since the granary burned"). If the cause was the player, the speaker says so.
 
-**Refusals carry content.** Twelve refusal reasons. Under harsh law (`politics.law_harshness` ≥ 1.4), Timid people who dislike the ruler won't complain; they say *"I love the Duke. Please go away."* The law is heard in what people won't say.
+**Refusals carry content.** <!-- count: dialogue.refusal_reasons -->Twelve<!-- /count --> refusal reasons. Under harsh law (`politics.law_harshness` ≥ 1.4), Timid people who dislike the ruler won't complain; they say *"I love the Duke. Please go away."* The law is heard in what people won't say.
 
 ## 6. Deeds in conversation, the next day
 
@@ -133,9 +133,9 @@ This answers the question "how do my deeds come back to me?" (P1 → P3). The si
 - *when* comes from the freshness ladder ("Only yesterday" … "In the old stories");
 - *source* comes from hops: 0 "I saw you", 1 "**Nell told me**" (a real person you can go and find), 2–3 "word is", 4+ "travellers say";
 - *hedge* comes from confidence ("- I'd not swear to it");
-- *what* is the deed kind (23), with **distortion operators** applied as distortion rises: inflate numbers → dramatic instrument ("with dragon fire") → false motive ("for the Duke's gold") → monstrous agent ("they say you've smoke for breath") → merged with an older legend. Three or more hops away, strangers describe you **by your look** (soot-black hands, a faint glow, scars, clanking armour), because morphology is reputation.
+- *what* is the deed kind (<!-- count: dialogue.children.deeds.what -->23<!-- /count -->), with **distortion operators** applied as distortion rises: inflate numbers → dramatic instrument ("with dragon fire") → false motive ("for the Duke's gold") → monstrous agent ("they say you've smoke for breath") → merged with an older legend. Three or more hops away, strangers describe you **by your look** (soot-black hands, a faint glow, scars, clanking armour), because morphology is reputation.
 
-**Judgement.** `J = base + Σ pole weights + victim term + beneficiary term`, per deed kind (22 kinds). Killing someone the speaker hated is approved; harming a bandit, monster or rival flips the sign; harming the speaker's kin doubles it. Fifteen **reactions** are chosen by rules: grief, vengeful, thank, disbelief, complicit, greedy interest, pious outrage, blessing, amused, fear, admire, approve, condemn, gossip, lied-to. A grieving kinsman with Bold and Hot vows revenge on the spot, and the sim's own feud logic may follow.
+**Judgement.** `J = base + Σ pole weights + victim term + beneficiary term`, per deed kind (<!-- count: dialogue.core.judged_deeds -->38<!-- /count --> kinds). Killing someone the speaker hated is approved; harming a bandit, monster or rival flips the sign; harming the speaker's kin doubles it. <!-- count: dialogue.children.deeds.react -->Fifteen<!-- /count --> **reactions** are chosen by rules: grief, vengeful, thank, disbelief, complicit, greedy interest, pious outrage, blessing, amused, fear, admire, approve, condemn, gossip, lied-to. A grieving kinsman with Bold and Hot vows revenge on the spot, and the sim's own feud logic may follow.
 
 **Mention rules:** at most one deed hook per conversation. It is gated by `salience × confidence` scaled by `dialogue.deed_talk`, and it is always mentioned if the speaker is the victim, a beneficiary or kin of either. A `[local]` said-set stops the same person repeating it to you. Guards with a TRACED crime against you skip the gossip and go straight to arrest.
 
@@ -150,19 +150,19 @@ This answers the question "how do my deeds come back to me?" (P1 → P3). The si
 
 Every outcome is a Deed (`Bribe`, `Threaten`, `Lie`, `Gift`) with witnesses, so a threat in a crowded inn becomes tomorrow's rumour. Three failed attempts end the conversation and are remembered.
 
-**Haggling** is a short game of nerves. Markup comes from Greed, opinion, Trade skill, your infamy (they price in the risk), love of the good (appetite quirk) and scarcity. Patience comes from Calm and opinion, minus Hot. Offers fall into five bands (insult, lowball, counter, fair, overpay), and an Honest seller refunds an overpayment. Unique items are pitched by their Event history ("the blade that killed King Aldo"), which a Deceitful seller may invent.
+**Haggling** is a short game of nerves. Markup comes from Greed, opinion, Trade skill, your infamy (they price in the risk), love of the good (appetite quirk) and scarcity. Patience comes from Calm and opinion, minus Hot. Offers fall into <!-- count: dialogue.core.offer_bands -->five<!-- /count --> bands (insult, lowball, counter, fair, overpay), and an Honest seller refunds an overpayment. Unique items are pitched by their Event history ("the blade that killed King Aldo"), which a Deceitful seller may invent.
 
 ## 8. Barks
 
-There are 67 triggers with priorities (fire > crime > combat > dark events > crier > player-directed > situations > weather > idle), cooldowns per speaker and per symbol, a hearing radius and at most 2 audible at once.
+There are <!-- count: dialogue.core.bark_triggers -->67<!-- /count --> triggers with priorities (fire > crime > combat > dark events > crier > player-directed > situations > weather > idle), cooldowns per speaker and per symbol, a hearing radius and at most 2 audible at once.
 
 **Fire is loud on purpose** (owner decision 8): an alarm, the bucket chain ("Full ones forward, empties back!"), the Bold chain leader, firebreak crews ("Sorry, Martha! It's your shed or the street!"), the Timid saving belongings ("Where's the cat?"), panic, asking the player for help, thanking or blaming the player, containment, aftermath and rebuild. Fire roles come from SIM_CONTRACT §12, and the barks make them readable.
 
-Other groups: crime and witnesses, combat, guards, the market crier, hawkers, price shocks, dark events (execution crowds, plague carts, funerals, passing the gallows, crypt nerves, NPCs cleaning event gore), reactions to the player's morphology, fame and infamy, situation pressure, weather, night, festival, tavern, temple, eerie or fair wilderness, children, an idle for each of the 20 roles, quirk tics, and companion approval, disapproval and leaving.
+Other groups: crime and witnesses, combat, guards, the market crier, hawkers, price shocks, dark events (execution crowds, plague carts, funerals, passing the gallows, crypt nerves, NPCs cleaning event gore), reactions to the player's morphology, fame and infamy, situation pressure, weather, night, festival, tavern, temple, eerie or fair wilderness, children, an idle for each of the <!-- count: dialogue.core.idle_roles -->20<!-- /count --> roles, quirk tics, and companion approval, disapproval and leaving.
 
 ## 9. Documents
 
-All 13 generators draw from Events. They use a **planner-side** stream so a book reads the same every time it is opened. An author bias makes traits readable centuries later:
+All <!-- count: dialogue.core.document_generators -->14<!-- /count --> generators draw from Events. They use a **planner-side** stream so a book reads the same every time it is opened. An author bias makes traits readable centuries later:
 
 | Author pole | Frame |
 |---|---|
@@ -181,10 +181,10 @@ All 13 generators draw from Events. They use a **planner-side** stream so a book
 
 Two chronicles of the same war written by authors from opposite factions must read differently (proposed golden test).
 
-**Proclamations** cover 5 government headings and 11 decree kinds, with a penalty clause scaled by `politics.law_harshness` (fine → stocks → branding → rope → rope and burning). They are posted on boards and read by the crier, so policy has a surface (GAME_PLAN §4.5).
+**Proclamations** cover <!-- count: dialogue.children.procl.heading -->5<!-- /count --> government headings and <!-- count: dialogue.children.procl.decree -->11<!-- /count --> decree kinds, with a penalty clause scaled by `politics.law_harshness` (fine → stocks → branding → rope → rope and burning). They are posted on boards and read by the crier, so policy has a surface (GAME_PLAN §4.5).
 
 **Wanted notices** describe the subject as witnesses saw them, so soot-handed players are recognisable from the poster. The other generators:
-- ballads in four moods (heroic, tragic, murder, comic), with rhyming couplets and refrains that entertainers bark in taverns;
+- ballads in <!-- count: dialogue.children.ballad.couplet -->four<!-- /count --> moods (heroic, tragic, murder, comic), with rhyming couplets and refrains that entertainers bark in taverns;
 - epitaphs by cause of death and quirk ("Hummed to the end.");
 - letters (love, debt, plot, family, confession, warning), which name real people;
 - diaries, written from the owner's own memories, so a dead man's diary reveals his traits;
@@ -256,7 +256,7 @@ Two chronicles of the same war written by authors from opposite factions must re
 
 ## Reconciliation notes (2026-12-10)
 
-- **Text ownership.** `request.kind.*` (here) is the giver's spoken ask; `themes/fantasy/quests/text_kinds.json` owns per-kind rumours by stage, barks, notices and proclamations, and `rumour.situation` only frames those. `request.beat.<id>` uses the quest template ids exactly (`lying_giver`, `third_party_opposes`, `trap_reward`, `doesnt_want_found`, ...); templates without one fall back to the template's own first beat line in `text_templates.json`. The clock surfaces `request.deadline_named` and `request.giver_pleads` now exist (8 forms each).
+- **Text ownership.** `request.kind.*` (here) is the giver's spoken ask; `themes/fantasy/quests/text_kinds.json` owns per-kind rumours by stage, barks, notices and proclamations, and `rumour.situation` only frames those. `request.beat.<id>` uses the quest template ids exactly (`lying_giver`, `third_party_opposes`, `trap_reward`, `doesnt_want_found`, ...); templates without one fall back to the template's own first beat line in `text_templates.json`. The clock surfaces `request.deadline_named` and `request.giver_pleads` now exist (<!-- count: dialogue.symbol.request.deadline_named -->8<!-- /count --> forms each).
 - **Fragment floor.** Symbols heard more than once a session expand to at least 8 surface forms: every `bark.idle.<role>`, `bark.combat.taunt`, `bark.fire.lead`, `rumour.situation`, `request.offer` and every `request.kind.*` (with its helpers `request.reward`, `request.urgency` and `ballad.refrain`) reaches 8; guard patrol 16, hawker 12. Lint rule and the town said-set are in `voice.json → selection`.
 - **Policy tags** are the registry in `data/cultures/_shared.json` (see §9 item on policy tags).
 - **One chronicler knob**: `history.chronicler_bias`.
