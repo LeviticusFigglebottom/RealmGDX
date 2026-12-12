@@ -8,7 +8,7 @@ namespace chr {
 enum EntityType : u8 {
     T_NULL = 0, T_PERSON = 1, T_HOUSEHOLD = 2, T_SETTLEMENT = 3, T_PROVINCE = 4, T_FACTION = 5,
     T_PARTY = 6, T_SITE = 7, T_ITEM = 8, T_EVENT = 9, T_SITUATION = 10, T_BUILDING = 11,
-    T_QUEST = 12, T_ROUTE = 13, T_POLICY = 14, T_LAIR = 15, T_DEBUG = 127,
+    T_QUEST = 12, T_ROUTE = 13, T_POLICY = 14, T_LAIR = 15, T_ANIMAL = 16, T_DEBUG = 127,
 };
 constexpr u64 PAYLOAD_MASK_55 = (1ull << 55) - 1;
 constexpr EntityId make_id(EntityType t, u64 serial) { return ((u64)t << 56) | (serial & PAYLOAD_MASK_55); }

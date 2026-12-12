@@ -40,13 +40,29 @@ void World::hp_index_insert(u32 k) {
 }
 void World::party_added(const Party& p) {
     if (!(p.flags & PTF_ALIVE)) return;
-    std::vector<EntityId>& v = p.kind == PK_ARMY ? live_armies : live_caravans;
-    sorted_insert(v, p.id);
+    if (p.kind == PK_ARMY) sorted_insert(live_armies, p.id);
+    else if (p.kind == PK_CARAVAN) sorted_insert(live_caravans, p.id);
 }
 void World::party_died(Party& p) {
     if (!(p.flags & PTF_ALIVE)) return;
     p.flags &= ~PTF_ALIVE;
-    sorted_erase(p.kind == PK_ARMY ? live_armies : live_caravans, p.id);
+    if (p.kind == PK_ARMY) sorted_erase(live_armies, p.id);
+    else if (p.kind == PK_CARAVAN) sorted_erase(live_caravans, p.id);
+}
+void World::animal_added(const Animal& a) {
+    if (a.flags & AF_ALIVE) sorted_insert(live_animals, a.id);
+}
+void World::animal_died(Animal& a) {
+    if (!(a.flags & AF_ALIVE)) return;
+    a.flags &= ~AF_ALIVE;
+    a.death_tick = tick;
+    sorted_erase(live_animals, a.id);
+}
+void World::situation_opened(const Situation& s) {
+    if (s.state == SS_OPEN && s.kind != SK_PLOT) sorted_insert(open_situations, s.id);
+}
+void World::situation_closed(const Situation& s) {
+    sorted_erase(open_situations, s.id);
 }
 void World::living_insert(EntityId id) {
     auto it = std::lower_bound(living.begin(), living.end(), id);
@@ -103,6 +119,24 @@ i32 World::province_index_of(EntityId e) const {
     case T_PARTY: {                       // Map lookup under the party's position (M1: replaces the scan)
         i32 x, z; party_pos(party(e), tick, x, z);
         return (i32)map.province_at(x, z);
+    }
+    case T_ANIMAL: {
+        const Animal& a = animal(e);
+        if (id_type(a.location) == T_SETTLEMENT && id_index(a.location) < settlements.size())
+            return (i32)id_index(settlement(a.location).province);
+        if (id_type(a.location) == T_PROVINCE && id_index(a.location) < provinces.size())
+            return (i32)id_index(a.location);
+        if (id_type(a.home) == T_BUILDING && id_index(a.home) < buildings.size())
+            return (i32)id_index(settlement(building(a.home).settlement).province);
+        return -1;
+    }
+    case T_SITUATION: {
+        const Situation& s = situation(e);
+        if (id_type(s.place) == T_SETTLEMENT && id_index(s.place) < settlements.size())
+            return (i32)id_index(settlement(s.place).province);
+        if (id_type(s.place) == T_PROVINCE && id_index(s.place) < provinces.size())
+            return (i32)id_index(s.place);
+        return -1;
     }
     default: return -1;
     }
@@ -320,6 +354,10 @@ void World::rebuild_derived() {
     each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && (p.flags & PF_NOTABLE)) add_notable_slot(p.id); });
     live_armies.clear(); live_caravans.clear();
     for (auto& p : parties) party_added(p);
+    live_animals.clear();
+    for (auto& a : animals) animal_added(a);
+    open_situations.clear();
+    for (auto& s : situations) situation_opened(s);
     fires_burning = 0;
     for (auto& s : settlements) if (s.fire_active) ++fires_burning;
     settlement_buildings.assign(settlements.size(), {});      // M3: Settlement.buildings, ascending slot
@@ -532,6 +570,13 @@ static EntityId fact_subject(const World& w, const Person& p, const Event& e) {
     case EK_FAMINE: case EK_FIRE_CONTAINED: case EK_CARAVAN_LOST: case EK_REBUILT:
         return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     case EK_FELL_IN_BATTLE: return e.actors[0].id;
+    case EK_DEED: return e.actors[0].id;
+    case EK_SITUATION_OPENED: case EK_SITUATION_CLOSED:
+    case EK_SITE_CLEARED: case EK_THREAT_ESCALATED: case EK_CARAVAN_RECOVERED:
+    case EK_RECONCILED: case EK_FEUD_ESCALATED: case EK_DEBT_FORGIVEN:
+    case EK_DEBT_COLLECTED: case EK_MISSING_PRESUMED_DEAD:
+        if (e.actors[0].id && id_type(e.actors[0].id) == T_PERSON) return e.actors[0].id;
+        return e.place && id_type(e.place) == T_SETTLEMENT ? leader_of(w, w.settlement(e.place).owner) : 0;
     default: return 0;
     }
 }
@@ -564,6 +609,31 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
     case EK_CARAVAN_LOST: return home ? (i8)-12 : 0;
     case EK_MARRIAGE_PACT: return (p.liege == e.actors[0].id || p.liege == e.actors[1].id) ? (i8)cl(10 + t[T_KIND] / 5) : 0;
     case EK_FELL_IN_BATTLE: return (i8)cl(t[T_BOLD] / 3 + t[T_LOYAL] / 4);
+    case EK_DEED: {
+        const bool direct = (p.id == e.actors[1].id || p.id == e.actors[2].id);
+        switch (e.deed_kind) {
+        case DK_GIFT: case DK_TRADE: case DK_ESCORT: case DK_RESCUE: case DK_HEAL: case DK_EXTINGUISH: case DK_MEDIATE:
+            return (i8)cl((home || direct ? 35 : 15) + t[T_KIND] / 5);
+        case DK_KILL:
+            if (e.subkind == DS_KILL_BANDIT_CAPTAIN) return (i8)cl((home ? 45 : 20) + t[T_BOLD] / 5);
+            return (i8)cl(-(home || direct ? 55 : 25) - t[T_KIND] / 4);
+        case DK_ARSON: case DK_THEFT: case DK_ASSAULT: case DK_VANDALISM: case DK_POISON: case DK_DESECRATE:
+            return (i8)cl(-(home || direct ? 60 : 25) - t[T_HONEST] / 5);
+        default:
+            return (i8)(home || direct ? 10 : 5);
+        }
+    }
+    case EK_SITUATION_OPENED: return home ? (i8)-15 : 0;
+    case EK_SITUATION_CLOSED:
+        if (!home) return 0;
+        if (e.payload[0] == SO_RESOLVED || e.payload[0] == SO_MOOT) return (i8)20;
+        return (i8)-20;
+    case EK_SITE_CLEARED: case EK_CARAVAN_RECOVERED: case EK_RECONCILED: case EK_DEBT_FORGIVEN:
+        return home ? (i8)25 : 0;
+    case EK_THREAT_ESCALATED: case EK_FEUD_ESCALATED: case EK_MISSING_PRESUMED_DEAD:
+        return home ? (i8)-25 : 0;
+    case EK_DEBT_COLLECTED:
+        return home ? (i8)(t[T_KIND] > 0 ? -10 : 10) : 0;
     default: return 0;
     }
 }

@@ -7,6 +7,9 @@
 #include "rules.h"
 #include "theme.h"
 #include "sites.h"
+#include "animals.h"
+#include "situations.h"
+#include "m4_views.h"
 
 using namespace godot;
 
@@ -199,12 +202,391 @@ Array Chronicle::why(int64_t event_id) const {
     Array out;
     if (!ok()) return out;
     const chr::World& w = ch_->world();
-    const chr::Event* e = find_event(w, (chr::EventId)event_id);
-    for (int depth = 0; e && depth < 12; ++depth) {
-        out.push_back(S(theme::date(e->tick) + "  " + theme::describe(w, *e)));
-        e = e->causes[0] ? find_event(w, e->causes[0]) : nullptr;
+    for (chr::EventId eid : chr::event_why_ids(w, (chr::EventId)event_id, 12)) {
+        const chr::Event& e = w.event(eid);
+        out.push_back(S(theme::date(e.tick) + "  " + theme::describe(w, e)));
     }
     return out;
+}
+
+Array Chronicle::why_events(int64_t event_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (chr::EventId eid : chr::event_why_ids(w, (chr::EventId)event_id, 12)) {
+        const chr::Event& e = w.event(eid);
+        Dictionary d;
+        d["id"] = (int64_t)e.id;
+        d["tick"] = (int64_t)e.tick;
+        d["date"] = S(theme::date(e.tick));
+        d["kind"] = (int64_t)e.kind;
+        d["kind_token"] = StringName(chr::event_kind_token(e.kind));
+        d["deed_kind"] = (int64_t)e.deed_kind;
+        d["subkind"] = (int64_t)e.subkind;
+        d["place"] = (int64_t)e.place;
+        d["player_involved"] = (e.flags & chr::EF_PLAYER) != 0;
+        PackedInt64Array cs;
+        cs.push_back((int64_t)e.causes[0]);
+        cs.push_back((int64_t)e.causes[1]);
+        d["causes"] = cs;
+        d["text"] = S(theme::describe(w, e));
+        out.push_back(d);
+    }
+    return out;
+}
+
+bool Chronicle::worldline(int64_t event_id) const {
+    if (!ok()) return false;
+    return chr::event_worldline(ch_->world(), (chr::EventId)event_id, 12);
+}
+
+// ---- M4 Living Valley Views (SIM_CONTRACT v0.4 §6.4, §6.8, §6.11, §6.13, §11.4, §17.2) ----
+namespace {
+Dictionary party_to_dict(const chr::PartySnapshot& p) {
+    Dictionary d;
+    d["id"] = (int64_t)p.id;
+    d["kind"] = StringName(chr::party_kind_token(p.kind));
+    d["owner"] = (int64_t)p.owner;
+    d["leader"] = (int64_t)p.leader;
+    PackedInt64Array nots;
+    for (chr::EntityId n : p.notables) nots.push_back((int64_t)n);
+    d["notables"] = nots;
+    d["home"] = (int64_t)p.home;
+    d["origin"] = (int64_t)p.origin;
+    d["destination"] = (int64_t)p.goal;
+    d["goal"] = (int64_t)p.goal;
+    d["order"] = (int64_t)p.order;
+    d["order_token"] = StringName(chr::party_order_token(p.order));
+    d["status"] = StringName(chr::party_order_token(p.order));
+    d["progress"] = (int64_t)p.progress;
+    d["x"] = (int64_t)p.x;
+    d["z"] = (int64_t)p.z;
+    d["origin_x"] = (int64_t)p.origin_x;
+    d["origin_z"] = (int64_t)p.origin_z;
+    d["speed"] = (int64_t)p.speed;
+    d["troops"] = (int64_t)p.troops;
+    d["guard_strength"] = fxd(p.strength);
+    d["strength"] = fxd(p.strength);
+    d["morale"] = fxd(p.morale);
+    d["supplies"] = fxd(p.supplies);
+    d["depart"] = (int64_t)p.depart;
+    d["arrive"] = (int64_t)p.arrive;
+    PackedFloat32Array cargo;
+    Dictionary manifest;
+    for (int g = 0; g < chr::NUM_GOODS; ++g) {
+        double v = (double)p.cargo[g] / 65536.0;
+        cargo.push_back((float)v);
+        manifest[StringName(theme::good_theme_id(g))] = v;
+    }
+    d["cargo"] = cargo;
+    d["cargo_manifest"] = manifest;
+    return d;
+}
+
+Dictionary situation_to_dict(const chr::World& w, const chr::Situation& s) {
+    chr::SituationClockInfo ci = chr::situation_clock(w, s, w.tick);
+    Dictionary d;
+    d["id"] = (int64_t)s.id;
+    d["kind"] = (int64_t)s.kind;
+    d["kind_token"] = StringName(chr::situation_kind_token(s.kind));
+    d["state"] = (int64_t)s.state;
+    d["state_token"] = StringName(chr::situation_state_token(s.state));
+    d["place"] = (int64_t)s.place;
+    d["created"] = (int64_t)s.created;
+    d["clock_start"] = (int64_t)s.clock_start;
+    d["due"] = (int64_t)s.due;
+    d["ladder"] = (int64_t)s.ladder;
+    d["ladder_token"] = StringName(chr::clock_ladder_token(s.ladder));
+    d["clock_stage"] = (int64_t)ci.stage;
+    d["clock_stage_token"] = StringName(chr::clock_stage_token(ci.stage));
+    d["days_remaining"] = (int64_t)ci.days_remaining;
+    d["ticks_remaining"] = (int64_t)ci.ticks_remaining;
+    d["strikes"] = (int64_t)s.strikes;
+    d["stakes"] = fxd(s.stakes);
+    d["urgency"] = fxd(ci.urgency);
+    d["subkind"] = (int64_t)s.subkind;
+    PackedInt64Array want, subj;
+    for (int k = 0; k < 3; ++k) {
+        if (s.wanting[k]) want.push_back((int64_t)s.wanting[k]);
+        if (s.subjects[k]) subj.push_back((int64_t)s.subjects[k]);
+    }
+    d["wanting"] = want;
+    d["subjects"] = subj;
+    d["event"] = (int64_t)s.event;
+    d["close_event"] = (int64_t)s.close_event;
+    PackedInt64Array causes;
+    causes.push_back((int64_t)s.causes[0]);
+    causes.push_back((int64_t)s.causes[1]);
+    d["causes"] = causes;
+    chr::EventId head_ev = s.close_event ? s.close_event : s.event;
+    PackedInt64Array why_ids;
+    Array why_txt;
+    for (chr::EventId eid : chr::event_why_ids(w, head_ev, 12)) {
+        why_ids.push_back((int64_t)eid);
+        const chr::Event& e = w.event(eid);
+        why_txt.push_back(S(theme::date(e.tick) + "  " + theme::describe(w, e)));
+    }
+    d["why_ids"] = why_ids;
+    d["why"] = why_txt;
+    d["player_linked"] = chr::event_worldline(w, head_ev, 12);
+    return d;
+}
+} // namespace
+
+Ref<ChronicleView> Chronicle::view() {
+    Ref<ChronicleView> v;
+    v.instantiate();
+    v->bind_owner(Ref<Chronicle>(this));
+    return v;
+}
+
+Dictionary Chronicle::animal(int64_t animal_id) const {
+    Dictionary d;
+    if (!ok()) return d;
+    const chr::World& w = ch_->world();
+    chr::EntityId aid = (chr::EntityId)animal_id;
+    if (!w.animal_exists(aid)) return d;
+    const chr::Animal& a = w.animal(aid);
+    d["id"] = (int64_t)a.id;
+    d["species"] = StringName(chr::animal_species_token(a.species));
+    d["kind"] = (int64_t)a.kind;
+    d["kind_token"] = StringName(chr::animal_kind_token(a.kind));
+    d["owner"] = (int64_t)a.owner;
+    d["home"] = (int64_t)a.home;
+    d["location"] = (int64_t)a.location;
+    d["name_seed"] = (int64_t)a.name_seed;
+    std::string nm = theme::animal_name(a.name_seed);
+    d["name"] = S(nm);
+    d["birth_tick"] = (int64_t)a.birth_tick;
+    d["death_tick"] = (int64_t)a.death_tick;
+    d["bold"] = (int64_t)a.bold;
+    d["hot"] = (int64_t)a.hot;
+    d["health"] = (int64_t)a.health;
+    d["value"] = fxd(a.value);
+    d["count"] = (int64_t)a.count;
+    static const char* fl[6] = {"alive", "stolen", "in_bubble", "companion", "herd", "penned"};
+    Array flags;
+    for (int k = 0; k < 6; ++k) if (a.flags & (1u << k)) flags.push_back(StringName(fl[k]));
+    d["flags"] = flags;
+    d["plan_seed"] = (int64_t)chr::animal_plan_seed(w, a);
+    return d;
+}
+
+PackedInt64Array Chronicle::animals_at(int64_t place_id) const {
+    PackedInt64Array out;
+    if (!ok()) return out;
+    for (chr::EntityId aid : chr::animals_at(ch_->world(), (chr::EntityId)place_id)) out.push_back((int64_t)aid);
+    return out;
+}
+
+PackedInt64Array Chronicle::animals_in_settlement(int64_t settlement_id) const {
+    PackedInt64Array out;
+    if (!ok()) return out;
+    for (chr::EntityId aid : chr::animals_in_settlement(ch_->world(), (chr::EntityId)settlement_id)) out.push_back((int64_t)aid);
+    return out;
+}
+
+int64_t Chronicle::animal_head_seed(int64_t animal_id, int64_t head_index) const {
+    if (!ok() || head_index < 0 || head_index > 0xFFFFFFFFLL) return 0;
+    return (int64_t)chr::animal_head_seed(ch_->world(), (chr::EntityId)animal_id, (chr::u32)head_index);
+}
+
+Dictionary Chronicle::get_settlement_prices(int64_t settlement_id) const {
+    Dictionary out;
+    if (!ok()) return out;
+    chr::PriceBoard pb;
+    if (!chr::settlement_prices(ch_->world(), (chr::EntityId)settlement_id, pb)) return out;
+    out["settlement"] = (int64_t)pb.settlement;
+    out["tick"] = (int64_t)pb.tick;
+    out["goods_set"] = StringName("basic8");
+    out["price_band"] = fxd(pb.price_band);
+    Array goods;
+    for (chr::u8 g = 0; g < chr::NUM_GOODS; ++g) {
+        const chr::PriceGoodRow& r = pb.goods[g];
+        Dictionary gd;
+        gd["index"] = (int64_t)r.index;
+        gd["core_token"] = StringName(chr::good_core_token(r.index));
+        gd["theme_id"] = StringName(theme::good_theme_id(r.index));
+        Array tags;
+        for (const char* t : chr::good_tag_tokens(r.index)) tags.push_back(StringName(t));
+        gd["tags"] = tags;
+        gd["base"] = fxd(r.base);
+        gd["price"] = fxd(r.price);
+        gd["price_smoothed"] = fxd(r.price_smoothed);
+        gd["index_ratio"] = fxd(r.index_ratio);
+        gd["trend"] = fxd(r.trend);
+        gd["band"] = StringName(chr::price_band_token(r.band));
+        gd["stock"] = (double)r.stock / 65536.0;
+        gd["demand"] = (double)r.demand / 65536.0;
+        gd["last_shock_event"] = (int64_t)r.last_shock_event;
+        goods.push_back(gd);
+    }
+    out["goods"] = goods;
+    Array nbs;
+    for (const auto& np : pb.neighbours) {
+        Dictionary nd;
+        nd["settlement"] = (int64_t)np.settlement;
+        PackedFloat32Array ps;
+        for (chr::u8 g = 0; g < chr::NUM_GOODS; ++g) ps.push_back((float)fxd(np.prices_smoothed[g]));
+        nd["prices_smoothed"] = ps;
+        nbs.push_back(nd);
+    }
+    out["neighbours"] = nbs;
+    return out;
+}
+
+Dictionary Chronicle::prices(int64_t settlement_id) const { return get_settlement_prices(settlement_id); }
+
+Array Chronicle::get_active_caravans() const {
+    Array out;
+    if (!ok()) return out;
+    for (const auto& c : chr::active_caravans(ch_->world())) out.push_back(party_to_dict(c));
+    return out;
+}
+
+Dictionary Chronicle::party(int64_t party_id) const {
+    Dictionary out;
+    if (!ok()) return out;
+    chr::PartySnapshot ps;
+    if (!chr::party_snapshot(ch_->world(), (chr::EntityId)party_id, ps)) return out;
+    return party_to_dict(ps);
+}
+
+Array Chronicle::parties_near(Vector2i vpos, int64_t radius_vox) const {
+    Array out;
+    if (!ok()) return out;
+    for (const auto& c : chr::parties_near(ch_->world(), (chr::i32)vpos.x, (chr::i32)vpos.y, (chr::i64)radius_vox))
+        out.push_back(party_to_dict(c));
+    return out;
+}
+
+Array Chronicle::get_active_situations(int64_t settlement_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (chr::EntityId sid : chr::active_situations(w, (chr::EntityId)settlement_id, false))
+        out.push_back(situation_to_dict(w, w.situation(sid)));
+    return out;
+}
+
+Array Chronicle::get_all_situations(int64_t settlement_id) const {
+    Array out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    for (chr::EntityId sid : chr::active_situations(w, (chr::EntityId)settlement_id, true))
+        out.push_back(situation_to_dict(w, w.situation(sid)));
+    return out;
+}
+
+Dictionary Chronicle::situation(int64_t situation_id) const {
+    Dictionary out;
+    if (!ok()) return out;
+    const chr::World& w = ch_->world();
+    chr::EntityId sid = (chr::EntityId)situation_id;
+    if (!sid || chr::id_type(sid) != chr::T_SITUATION || chr::id_index(sid) >= w.situations.size()) return out;
+    return situation_to_dict(w, w.situation(sid));
+}
+
+Dictionary Chronicle::schedule_of(int64_t person_id, int64_t tick) const {
+    Dictionary out;
+    if (!ok()) return out;
+    chr::ScheduleAnchor sa;
+    if (!chr::schedule_of(ch_->world(), (chr::EntityId)person_id, (chr::Tick)tick, sa)) return out;
+    out["person"] = (int64_t)sa.person;
+    out["tick"] = (int64_t)sa.tick;
+    out["phase"] = (int64_t)sa.phase;
+    out["phase_token"] = StringName(chr::schedule_phase_token(sa.phase));
+    out["building"] = (int64_t)sa.building;
+    out["place"] = (int64_t)sa.place;
+    out["room_kind"] = StringName(sa.room_kind);
+    out["slot_kind"] = StringName(sa.slot_kind);
+    out["slot_index"] = (int64_t)sa.slot_index;
+    out["owner_scope"] = StringName(sa.owner_scope);
+    out["hours_template"] = StringName(sa.hours_template);
+    out["phase_start"] = (int64_t)sa.phase_start;
+    out["phase_end"] = (int64_t)sa.phase_end;
+    out["override"] = StringName(sa.override_token);
+    out["jitter_vox"] = Vector2i(sa.jitter_x, sa.jitter_z);
+    return out;
+}
+
+bool Chronicle::submit_deed(const Dictionary& deed) {
+    if (!ok()) return false;
+    chr::Deed d;
+    int64_t slot = deed.get("slot", 0);
+    if (slot < 0 || slot > 255) return false;
+    d.slot = (chr::u8)slot;
+    d.bubble_seq = (chr::u32)(int64_t)deed.get("bubble_seq", deed.get("seq", deed.get("client_seq", 0)));
+    d.agent = (chr::EntityId)(int64_t)deed.get("agent", deed.get("actor_id", 0));
+    d.place = (chr::EntityId)(int64_t)deed.get("place", 0);
+    double mag = deed.get("magnitude", 1.0);
+    d.magnitude = chr::sat32((chr::i64)(mag * 65536.0 + (mag >= 0 ? 0.5 : -0.5)));
+
+    // Resolve action string (DEED_DELIVER_GOODS, ...) or numeric kind + subkind.
+    Variant act = deed.get("action", Variant());
+    if (act.get_type() == Variant::STRING || act.get_type() == Variant::STRING_NAME) {
+        std::string nm = to_std(String(act));
+        if (nm == "DEED_DELIVER_GOODS" || nm == "deliver_goods") { d.kind = chr::DK_TRADE; d.subkind = chr::DS_DELIVER_GOODS; }
+        else if (nm == "DEED_ESCORT_CARAVAN" || nm == "escort_caravan") { d.kind = chr::DK_ESCORT; d.subkind = chr::DS_ESCORT_CARAVAN; }
+        else if (nm == "DEED_RAID_CARAVAN" || nm == "raid_caravan") { d.kind = chr::DK_THEFT; d.subkind = chr::DS_RAID_CARAVAN; }
+        else if (nm == "DEED_BURN_BUILDING" || nm == "burn_building") { d.kind = chr::DK_ARSON; d.subkind = chr::DS_BURN_BUILDING; }
+        else if (nm == "DEED_KILL_BANDIT_CAPTAIN" || nm == "kill_bandit_captain") { d.kind = chr::DK_KILL; d.subkind = chr::DS_KILL_BANDIT_CAPTAIN; }
+        else if (nm == "DEED_MEDIATE_FEUD" || nm == "mediate_feud") { d.kind = chr::DK_MEDIATE; d.subkind = chr::DS_MEDIATE_FEUD; }
+        else if (nm == "DEED_SETTLE_DEBT" || nm == "settle_debt") { d.kind = chr::DK_GIFT; d.subkind = chr::DS_SETTLE_DEBT; }
+        else if (nm == "DEED_RESCUE_MISSING" || nm == "rescue_missing") { d.kind = chr::DK_RESCUE; d.subkind = chr::DS_RESCUE_MISSING; }
+        else return false;
+    } else {
+        d.kind = (chr::u16)(int64_t)deed.get("kind", 0);
+        d.subkind = (chr::TagId)(int64_t)deed.get("subkind", 0);
+    }
+    if (d.kind == chr::DK_NONE || d.kind >= chr::DK_COUNT) return false;
+    Variant tgts = deed.get("targets", Variant());
+    if (tgts.get_type() == Variant::ARRAY) {
+        Array a = tgts;
+        for (int i = 0; i < 3 && i < a.size(); ++i) d.targets[i] = (chr::EntityId)(int64_t)a[i];
+    } else if (tgts.get_type() == Variant::PACKED_INT64_ARRAY) {
+        PackedInt64Array a = tgts;
+        for (int i = 0; i < 3 && i < a.size(); ++i) d.targets[i] = (chr::EntityId)a[i];
+    } else if (deed.has("target")) {
+        d.targets[0] = (chr::EntityId)(int64_t)deed["target"];
+    }
+    Variant pl = deed.get("payload", Variant());
+    if (pl.get_type() == Variant::ARRAY) {
+        Array a = pl;
+        for (int i = 0; i < 2 && i < a.size(); ++i) d.payload[i] = (chr::i64)(int64_t)a[i];
+    } else if (pl.get_type() == Variant::PACKED_INT64_ARRAY) {
+        PackedInt64Array a = pl;
+        for (int i = 0; i < 2 && i < a.size(); ++i) d.payload[i] = (chr::i64)a[i];
+    } else {
+        if (deed.has("good")) {
+            Variant gv = deed["good"];
+            if (gv.get_type() == Variant::STRING || gv.get_type() == Variant::STRING_NAME) {
+                std::string gs = to_std(String(gv));
+                int gi = 0;
+                for (int i = 0; i < chr::NUM_GOODS; ++i) {
+                    if (gs == theme::good_theme_id(i) || gs == chr::good_core_token(i)) { gi = i; break; }
+                }
+                d.payload[0] = gi;
+            } else {
+                d.payload[0] = (chr::i64)(int64_t)gv;
+            }
+        }
+        if (deed.has("amount")) d.payload[1] = (chr::i64)(int64_t)deed["amount"];
+    }
+    d.trace = (chr::u8)std::clamp<int64_t>((int64_t)deed.get("trace", 0), 0, 2);
+    d.attribution = (chr::u8)std::clamp<int64_t>((int64_t)deed.get("attribution", 0), 0, 255);
+    Variant wits = deed.get("witnesses", Variant());
+    if (wits.get_type() == Variant::ARRAY) {
+        Array a = wits;
+        d.witness_count = (chr::u8)std::min<int>(8, a.size());
+        for (chr::u8 i = 0; i < d.witness_count; ++i) d.witnesses[i] = (chr::EntityId)(int64_t)a[i];
+    } else if (wits.get_type() == Variant::PACKED_INT64_ARRAY) {
+        PackedInt64Array a = wits;
+        d.witness_count = (chr::u8)std::min<int>(8, a.size());
+        for (chr::u8 i = 0; i < d.witness_count; ++i) d.witnesses[i] = (chr::EntityId)a[i];
+    }
+    ch_->submit_deed(d, next_arrival());
+    return true;
 }
 
 Dictionary Chronicle::get_summary() const {
@@ -471,7 +853,24 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("event_count"), &Chronicle::event_count);
     ClassDB::bind_method(D_METHOD("events_since", "index", "min_importance", "major_only"), &Chronicle::events_since);
     ClassDB::bind_method(D_METHOD("why", "event_id"), &Chronicle::why);
+    ClassDB::bind_method(D_METHOD("why_events", "event_id"), &Chronicle::why_events);
+    ClassDB::bind_method(D_METHOD("worldline", "event_id"), &Chronicle::worldline);
     ClassDB::bind_method(D_METHOD("get_summary"), &Chronicle::get_summary);
+    ClassDB::bind_method(D_METHOD("view"), &Chronicle::view);
+    ClassDB::bind_method(D_METHOD("animal", "animal_id"), &Chronicle::animal);
+    ClassDB::bind_method(D_METHOD("animals_at", "place_id"), &Chronicle::animals_at);
+    ClassDB::bind_method(D_METHOD("animals_in_settlement", "settlement_id"), &Chronicle::animals_in_settlement);
+    ClassDB::bind_method(D_METHOD("animal_head_seed", "animal_id", "head_index"), &Chronicle::animal_head_seed);
+    ClassDB::bind_method(D_METHOD("get_settlement_prices", "settlement_id"), &Chronicle::get_settlement_prices);
+    ClassDB::bind_method(D_METHOD("prices", "settlement_id"), &Chronicle::prices);
+    ClassDB::bind_method(D_METHOD("get_active_caravans"), &Chronicle::get_active_caravans);
+    ClassDB::bind_method(D_METHOD("party", "party_id"), &Chronicle::party);
+    ClassDB::bind_method(D_METHOD("parties_near", "vpos", "radius_vox"), &Chronicle::parties_near);
+    ClassDB::bind_method(D_METHOD("get_active_situations", "settlement_id"), &Chronicle::get_active_situations);
+    ClassDB::bind_method(D_METHOD("get_all_situations", "settlement_id"), &Chronicle::get_all_situations);
+    ClassDB::bind_method(D_METHOD("situation", "situation_id"), &Chronicle::situation);
+    ClassDB::bind_method(D_METHOD("schedule_of", "person_id", "tick"), &Chronicle::schedule_of);
+    ClassDB::bind_method(D_METHOD("submit_deed", "deed"), &Chronicle::submit_deed);
     ClassDB::bind_method(D_METHOD("map_size"), &Chronicle::map_size);
     ClassDB::bind_method(D_METHOD("world_size_vox"), &Chronicle::world_size_vox);
     ClassDB::bind_method(D_METHOD("cell_vox"), &Chronicle::cell_vox);
@@ -490,4 +889,47 @@ void Chronicle::_bind_methods() {
     ClassDB::bind_method(D_METHOD("players"), &Chronicle::get_players);
     ClassDB::bind_method(D_METHOD("region_provinces"), &Chronicle::region_provinces);
     ClassDB::bind_method(D_METHOD("compression_factor"), &Chronicle::compression_factor);
+}
+
+// ---- ChronicleView read-only facade (SIM_CONTRACT v0.4 §17.2) ----
+Dictionary ChronicleView::animal(int64_t animal_id) const { return owner_.is_valid() ? owner_->animal(animal_id) : Dictionary(); }
+PackedInt64Array ChronicleView::animals_at(int64_t place_id) const { return owner_.is_valid() ? owner_->animals_at(place_id) : PackedInt64Array(); }
+PackedInt64Array ChronicleView::animals_in_settlement(int64_t settlement_id) const { return owner_.is_valid() ? owner_->animals_in_settlement(settlement_id) : PackedInt64Array(); }
+int64_t ChronicleView::animal_head_seed(int64_t animal_id, int64_t head_index) const { return owner_.is_valid() ? owner_->animal_head_seed(animal_id, head_index) : 0; }
+Dictionary ChronicleView::prices(int64_t settlement_id) const { return owner_.is_valid() ? owner_->prices(settlement_id) : Dictionary(); }
+Dictionary ChronicleView::get_settlement_prices(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_settlement_prices(settlement_id) : Dictionary(); }
+Array ChronicleView::get_active_caravans() const { return owner_.is_valid() ? owner_->get_active_caravans() : Array(); }
+Dictionary ChronicleView::party(int64_t party_id) const { return owner_.is_valid() ? owner_->party(party_id) : Dictionary(); }
+Array ChronicleView::parties_near(Vector2i vpos, int64_t radius_vox) const { return owner_.is_valid() ? owner_->parties_near(vpos, radius_vox) : Array(); }
+Array ChronicleView::get_active_situations(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_active_situations(settlement_id) : Array(); }
+Array ChronicleView::get_all_situations(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_all_situations(settlement_id) : Array(); }
+Dictionary ChronicleView::situation(int64_t situation_id) const { return owner_.is_valid() ? owner_->situation(situation_id) : Dictionary(); }
+Dictionary ChronicleView::schedule_of(int64_t person_id, int64_t tick) const { return owner_.is_valid() ? owner_->schedule_of(person_id, tick) : Dictionary(); }
+Array ChronicleView::why(int64_t event_id) const { return owner_.is_valid() ? owner_->why(event_id) : Array(); }
+Array ChronicleView::why_events(int64_t event_id) const { return owner_.is_valid() ? owner_->why_events(event_id) : Array(); }
+bool ChronicleView::worldline(int64_t event_id) const { return owner_.is_valid() ? owner_->worldline(event_id) : false; }
+Dictionary ChronicleView::site_descriptor(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor(settlement_id) : Dictionary(); }
+Dictionary ChronicleView::get_site_descriptor(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor(settlement_id) : Dictionary(); }
+String ChronicleView::get_site_descriptor_json(int64_t settlement_id) const { return owner_.is_valid() ? owner_->get_site_descriptor_json(settlement_id) : String(); }
+
+void ChronicleView::_bind_methods() {
+    ClassDB::bind_method(D_METHOD("animal", "animal_id"), &ChronicleView::animal);
+    ClassDB::bind_method(D_METHOD("animals_at", "place_id"), &ChronicleView::animals_at);
+    ClassDB::bind_method(D_METHOD("animals_in_settlement", "settlement_id"), &ChronicleView::animals_in_settlement);
+    ClassDB::bind_method(D_METHOD("animal_head_seed", "animal_id", "head_index"), &ChronicleView::animal_head_seed);
+    ClassDB::bind_method(D_METHOD("prices", "settlement_id"), &ChronicleView::prices);
+    ClassDB::bind_method(D_METHOD("get_settlement_prices", "settlement_id"), &ChronicleView::get_settlement_prices);
+    ClassDB::bind_method(D_METHOD("get_active_caravans"), &ChronicleView::get_active_caravans);
+    ClassDB::bind_method(D_METHOD("party", "party_id"), &ChronicleView::party);
+    ClassDB::bind_method(D_METHOD("parties_near", "vpos", "radius_vox"), &ChronicleView::parties_near);
+    ClassDB::bind_method(D_METHOD("get_active_situations", "settlement_id"), &ChronicleView::get_active_situations);
+    ClassDB::bind_method(D_METHOD("get_all_situations", "settlement_id"), &ChronicleView::get_all_situations);
+    ClassDB::bind_method(D_METHOD("situation", "situation_id"), &ChronicleView::situation);
+    ClassDB::bind_method(D_METHOD("schedule_of", "person_id", "tick"), &ChronicleView::schedule_of);
+    ClassDB::bind_method(D_METHOD("why", "event_id"), &ChronicleView::why);
+    ClassDB::bind_method(D_METHOD("why_events", "event_id"), &ChronicleView::why_events);
+    ClassDB::bind_method(D_METHOD("worldline", "event_id"), &ChronicleView::worldline);
+    ClassDB::bind_method(D_METHOD("site_descriptor", "settlement_id"), &ChronicleView::site_descriptor);
+    ClassDB::bind_method(D_METHOD("get_site_descriptor", "settlement_id"), &ChronicleView::get_site_descriptor);
+    ClassDB::bind_method(D_METHOD("get_site_descriptor_json", "settlement_id"), &ChronicleView::get_site_descriptor_json);
 }

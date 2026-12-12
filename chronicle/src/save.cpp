@@ -1,13 +1,14 @@
 // Canonical serialisation, snapshot save/load and the golden state hash (SIM_CONTRACT §15, §16).
 // ONE serialiser: every table is described once by a template over the archive direction, and the
 // hash is computed over the same bytes a save contains (plan risk 7).
-// Contract chunks, in this order: KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU PSLT SCHD
-// (BLDG and SITE since M3: the staged Building and Site tables, §6.1).
+// Contract chunks, in this order: KNOB PERS HOUS SETL BLDG PROV FCTN PRTY SITE EVNT INFO RELN SITU ANML PSLT SCHD
+// (BLDG and SITE since M3; ANML v1 since M4, SIM_CONTRACT v0.4 §6.13, §15.2).
 // Non-contract: JRNL (journal). MAP_ is omitted: the Map regenerates from seed + knobs and is
 // immutable in M1 (no roads or depletion yet).
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
+#include <utility>
 #include "chronicle.h"
 #include "contract.h"
 #include "knobs.h"
@@ -119,9 +120,18 @@ template <class A> void io_faction(A& a, Faction& f) {
     a.v(f.capital); a.v(f.army); a.v(f.plot); a.v(f.war_weariness); a.v(f.last_succession); a.v(f.origin);
     wars(a, f.treaties);
 }
-template <class A> void io_party(A& a, Party& p) {
+template <class A> void io_party_v1(A& a, Party& p) {
     a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.kind); a.v(p.owner); a.v(p.leader);
     a.v(p.troops); a.v(p.x); a.v(p.z); a.v(p.goal); a.v(p.order); a.v(p.speed);
+    a.v(p.morale); a.v(p.supplies); a.v(p.home); a.v(p.cause);
+    arr(a, p.cargo); a.v(p.depart); a.v(p.arrive);
+}
+// PRTY v2 (M4, §6.8): adds notables list and guard/combat strength.
+template <class A> void io_party(A& a, Party& p) {
+    a.v(p.id); a.v(p.flags); a.v(p.created); a.v(p.kind); a.v(p.owner); a.v(p.leader);
+    ids(a, p.notables);
+    a.v(p.troops); a.v(p.x); a.v(p.z); a.v(p.goal); a.v(p.order); a.v(p.speed);
+    a.v(p.strength);
     a.v(p.morale); a.v(p.supplies); a.v(p.home); a.v(p.cause);
     arr(a, p.cargo); a.v(p.depart); a.v(p.arrive);
 }
@@ -140,12 +150,29 @@ template <class A> void io_rels(A& a, Person& p) {
     vec_size(a, p.rels);
     for (auto& r : p.rels) { a.v(r.to); a.v(r.opinion); a.v(r.familiarity); a.v(r.bonds); }
 }
-template <class A> void io_situation(A& a, Situation& s) {
+template <class A> void io_situation_v2(A& a, Situation& s) {
     a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.kind);
     arr(a, s.wanting); arr(a, s.subjects);
     a.v(s.place); a.v(s.urgency); a.v(s.due); a.v(s.stakes); a.v(s.causes[0]); a.v(s.causes[1]);
     a.v(s.state); a.v(s.event);
     a.v(s.subkind); a.v(s.strikes); a.v(s.ladder);                                  // SITU v2
+}
+// SITU v3 (M4, §6.11): adds goal predicate, clock_start, and close_event.
+template <class A> void io_situation(A& a, Situation& s) {
+    a.v(s.id); a.v(s.flags); a.v(s.created); a.v(s.kind);
+    arr(a, s.wanting); arr(a, s.subjects);
+    a.v(s.place); a.v(s.urgency); a.v(s.due); a.v(s.stakes); a.v(s.causes[0]); a.v(s.causes[1]);
+    a.v(s.state); a.v(s.event);
+    a.v(s.predicate.op); a.v(s.predicate.target); a.v(s.predicate.field); a.v(s.predicate.cmp); a.v(s.predicate.value);
+    a.v(s.subkind); a.v(s.strikes); a.v(s.ladder);
+    a.v(s.clock_start); a.v(s.close_event);
+}
+// ANML v1 (M4, SIM_CONTRACT v0.4 §6.13): 76 bytes fixed width, 16 little-endian scalars, bare u32 name_seed.
+template <class A> void io_animal(A& a, Animal& n) {
+    a.v(n.id); a.v(n.flags); a.v(n.created);
+    a.v(n.species); a.v(n.kind); a.v(n.owner); a.v(n.home); a.v(n.location);
+    a.v(n.name_seed); a.v(n.birth_tick); a.v(n.death_tick);
+    a.v(n.bold); a.v(n.hot); a.v(n.health); a.v(n.value); a.v(n.count);
 }
 template <class A> void io_slot(A& a, PlayerSlot& s) {
     a.v(s.slot); a.v(s.person); a.v(s.joined); a.v(s.focus_province); a.v(s.last_client_seq); a.v(s.flags);
@@ -171,6 +198,7 @@ template <class A> void evnt(A& a, World& w) { vec_size(a, w.events); for (auto&
 template <class A> void info(A& a, World& w) { w.each_person([&](Person& p) { io_facts(a, p); }); }
 template <class A> void reln(A& a, World& w) { w.each_person([&](Person& p) { io_rels(a, p); }); }
 template <class A> void situ(A& a, World& w) { vec_size(a, w.situations); for (auto& s : w.situations) io_situation(a, s); }
+template <class A> void anml(A& a, World& w) { vec_size(a, w.animals); for (auto& n : w.animals) io_animal(a, n); }
 template <class A> void pslt(A& a, World& w) { vec_size(a, w.slots); for (auto& s : w.slots) io_slot(a, s); }
 template <class A> void schd(A& a, World& w) {
     a.v(w.tick); a.v(w.next_tick);
@@ -204,12 +232,13 @@ const ChunkDef kChunks[] = {
     {"BLDG", 1, bldg<Out>, bldg<In>, true},   // M3 (staged until now, §6.1): Building table
     {"PROV", 1, prov<Out>, prov<In>, true},
     {"FCTN", 2, fctn<Out>, fctn<In>, true},   // v2: lineage_seed, parent_seed
-    {"PRTY", 1, prty<Out>, prty<In>, true},
+    {"PRTY", 2, prty<Out>, prty<In>, true},   // v2 (M4): notables, strength
     {"SITE", 1, site<Out>, site<In>, true},   // M3 (staged until now, §6.1): Site table
     {"EVNT", 2, evnt<Out>, evnt<In>, true},   // v2: deed_kind
     {"INFO", 1, info<Out>, info<In>, true},
     {"RELN", 1, reln<Out>, reln<In>, true},
-    {"SITU", 2, situ<Out>, situ<In>, true},   // v2: subkind, strikes, ladder
+    {"SITU", 3, situ<Out>, situ<In>, true},   // v3 (M4): predicate, clock_start, close_event
+    {"ANML", 1, anml<Out>, anml<In>, true},   // v1 (M4, §6.13): 76-byte fixed width, 16 scalars
     {"PSLT", 1, pslt<Out>, pslt<In>, true},   // v0.3
     {"SCHD", 1, schd<Out>, schd<In>, true},
     {"JRNL", 2, jrnl<Out>, jrnl<In>, false},  // v2: slot, ext
@@ -246,11 +275,9 @@ bool get_str(In& in, std::string& s) {
     s.assign((const char*)in.p + in.pos, n); in.pos += n; return true;
 }
 const char kMagic[8] = {'R', 'L', 'M', 'S', 'A', 'V', 'E', 0};
-} // namespace
-
-u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
-    u64 H = mix64(((u64)CONTRACT_VERSION_MAJOR << 32 | CONTRACT_VERSION_MINOR) ^ w_.R.seed);
-    World& w = const_cast<World&>(w_);                      // Out never mutates
+u64 world_state_hash(const World& w_in, std::vector<ChunkHash>* chunks) {
+    u64 H = mix64(((u64)CONTRACT_VERSION_MAJOR << 32 | CONTRACT_VERSION_MINOR) ^ w_in.R.seed);
+    World& w = const_cast<World&>(w_in);                      // Out never mutates
     for (auto& d : kChunks) {
         if (!d.contract) continue;
         Out o;
@@ -261,6 +288,11 @@ u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
     }
     return H;
 }
+} // namespace
+
+u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
+    return world_state_hash(w_, chunks);
+}
 
 std::vector<u8> Chronicle::save_bytes() const {
     World& w = const_cast<World&>(w_);
@@ -269,7 +301,7 @@ std::vector<u8> Chronicle::save_bytes() const {
     o.v(SAVE_FORMAT); o.v((u16)CONTRACT_VERSION_MAJOR); o.v((u16)CONTRACT_VERSION_MINOR);
     // Header: seed, tick, theme, build, canonical knob table, journal cursor, state hash.
     o.v(w.R.seed); o.v(w.tick);
-    put_str(o, "fantasy"); put_str(o, "chronicle m1+v0.3");
+    put_str(o, "fantasy"); put_str(o, "chronicle m4+v0.4");
     put_str(o, w.knob_text);
     o.v((u64)w.journal_cursor); o.v(state_hash(nullptr));
     for (auto& d : kChunks) {
@@ -320,37 +352,55 @@ bool Chronicle::load_bytes(const std::vector<u8>& b, const std::string& schema_p
     World& w = w_;
     w.persons.clear(); w.hpersons.clear(); w.households.clear(); w.settlements.clear(); w.provinces.clear();
     w.factions.clear(); w.parties.clear(); w.situations.clear(); w.events.clear(); w.reactions.clear(); w.journal.clear();
-    w.slots.clear(); w.buildings.clear(); w.sites.clear();
-    bool staged_missing = false;
+    w.slots.clear(); w.buildings.clear(); w.sites.clear(); w.animals.clear();
+    bool staged_missing = false, sites_missing = false, anml_missing = false;
     for (auto& d : kChunks) {
         u32 cc = 0; u16 ver = 0, flags = 0; u64 len = 0; u32 crc = 0;
         const size_t at = in.pos;
         in.v(cc); in.v(ver); in.v(flags); in.v(len); in.v(crc);
-        // A save written before a staged table landed (§6.1) simply lacks its chunk: BLDG and SITE (M3)
-        // are then rebuilt from the loaded settlements below (migration), so the saved hash cannot match.
+        // A save written before a staged table landed (§6.1) simply lacks its chunk: BLDG/SITE (M3)
+        // and ANML (M4) are migrated deterministically from the loaded world below.
         if (cc != fourcc(d.tag) && (std::memcmp(d.tag, "BLDG", 4) == 0 || std::memcmp(d.tag, "SITE", 4) == 0)) {
-            in.pos = at; in.ok = true; staged_missing = true; continue;
+            in.pos = at; in.ok = true; staged_missing = true; sites_missing = true; continue;
+        }
+        if (cc != fourcc(d.tag) && std::memcmp(d.tag, "ANML", 4) == 0) {
+            in.pos = at; in.ok = true; staged_missing = true; anml_missing = true; continue;
         }
         if (!in.ok || in.pos + len > in.n) { err = std::string("truncated chunk ") + d.tag; return false; }
         if (cc != fourcc(d.tag)) { err = std::string("expected chunk ") + d.tag; return false; }
-        if (ver != d.version) { err = std::string("unsupported version of chunk ") + d.tag; return false; }
         if (crc32(in.p + in.pos, (size_t)len) != crc) { err = std::string("crc mismatch in ") + d.tag; return false; }
         In c; c.p = in.p + in.pos; c.n = (size_t)len;
-        d.in(c, w);
+        if (ver == d.version) {
+            d.in(c, w);
+        } else if (std::memcmp(d.tag, "PRTY", 4) == 0 && ver == 1) {
+            // Pre-M4 PRTY v1 -> v2 migration: populate default notables={} and strength=troops*morale.
+            vec_size(c, w.parties);
+            for (auto& p : w.parties) { io_party_v1(c, p); p.strength = fx_mul(fx_from_int(p.troops), p.morale); }
+            staged_missing = true;
+        } else if (std::memcmp(d.tag, "SITU", 4) == 0 && ver == 2) {
+            // Pre-M4 SITU v2 -> v3 migration: zero-init predicate/close_event, clock_start=created.
+            vec_size(c, w.situations);
+            for (auto& s : w.situations) { io_situation_v2(c, s); s.clock_start = s.created; }
+            staged_missing = true;
+        } else {
+            err = std::string("unsupported version of chunk ") + d.tag;
+            return false;
+        }
         if (!c.ok || c.pos != c.n) { err = std::string("malformed chunk ") + d.tag; return false; }
         in.pos += (size_t)len;
     }
-    if (staged_missing) {                                   // pre-M3 save: migrate (sites.cpp generate_sites)
-        // Settlement.households is [derived] (emptied by the load): rebuild it first, or every settlement gets
-        // only its well and shrine and the ruins at the save find no houses to stand in.
+    if (sites_missing) {                                    // pre-M3 save: migrate (sites.cpp generate_sites)
         w.rebuild_derived();
         for (auto& s : w.settlements) s.site = 0;
         generate_sites(w);
-        for (auto& s : w.settlements) if (s.ruined) w.buildings_burned(s.id, s.ruined, s.fire_event);   // ruins standing at the save
+        for (auto& s : w.settlements) if (s.ruined) w.buildings_burned(s.id, s.ruined, s.fire_event);
+    }
+    if (anml_missing) {                                     // pre-M4 save: migrate ANML (animals.cpp generate_animals)
         w.rebuild_derived();
-        return true;
+        generate_animals(w);
     }
     w.rebuild_derived();
+    if (staged_missing || mi < CONTRACT_VERSION_MINOR) return true;
     if (state_hash(nullptr) != hash) { err = "state hash after load differs from the saved hash"; return false; }
     return true;
 }
@@ -416,6 +466,7 @@ const RowTable kRowTables[] = {
              [](Rec& r, World& w, u64 key) { io_rels(r, w.person((EntityId)key)); },
              [](In& in, World& w, u64 key, bool) { if (!w.person_exists((EntityId)key)) return false; io_rels(in, w.person((EntityId)key)); return true; }},
     CHR_DENSE("SITU", situations, io_situation),
+    CHR_DENSE("ANML", animals, io_animal),
     RowTable{"PSLT", [](World& w, std::vector<u64>& k) { for (auto& s : w.slots) k.push_back(s.slot); },
              [](World& w, u64 key) { return w.slot_row((u8)key) != nullptr; },
              [](Rec& r, World& w, u64 key) { io_slot(r, *w.slot_row((u8)key)); },
@@ -491,12 +542,28 @@ std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st)
 }
 
 bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
-    World& w = w_;
     In in; in.p = d.data(); in.n = d.size();
     u32 magic = 0; Tick bt = 0, ct = 0; u64 bh = 0, ch = 0;
     in.v(magic); in.v(bt); in.v(ct); in.v(bh); in.v(ch);
     if (!in.ok || magic != kDeltaMagic) { err = "not a delta"; return false; }
-    if (bt != w.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
+    if (bt != w_.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
+    // Pre-validate every table header, chunk version, and framing before copying or mutating World (§20.5).
+    {
+        In scan = in;
+        for (auto& t : kRowTables) {
+            u32 cc = 0, nrows = 0, blen = 0; u16 ver = 0;
+            scan.v(cc); scan.v(ver); scan.v(nrows); scan.count(blen);
+            if (!scan.ok || cc != fourcc(t.tag)) { err = std::string("delta: bad table ") + t.tag; return false; }
+            if (ver != chunk_version(t.tag)) {
+                err = std::string("delta: table ") + t.tag + " is chunk version " + std::to_string(ver) + ", this build reads " + std::to_string(chunk_version(t.tag));
+                return false;
+            }
+            scan.pos += (size_t)blen;
+        }
+        if (!scan.ok || scan.pos != scan.n) { err = "delta: trailing bytes"; return false; }
+    }
+    // Stage into a scratch World copy so any mid-apply row error or target-hash mismatch leaves w_ untouched (§20.5).
+    World staged = w_;
     for (auto& t : kRowTables) {
         u32 cc = 0, nrows = 0; u16 ver = 0; in.v(cc); in.v(ver); in.v(nrows);
         std::vector<u8> body;
@@ -508,16 +575,17 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
         In bi; bi.p = body.data(); bi.n = body.size();
         for (u32 r = 0; r < nrows; ++r) {
             u64 key = 0; u8 mode = 0; bi.v(key); bi.v(mode);
+            if (!bi.ok) { err = std::string("delta: truncated row header in ") + t.tag; return false; }
             std::vector<u8> row;
-            bool ex = t.has(w, key);
+            bool ex = t.has(staged, key);
             if (mode == DM_FULL) {
-                if (!get_bytes(bi, row)) break;
-            } else {
+                if (!get_bytes(bi, row)) { err = std::string("delta: truncated full row in ") + t.tag; return false; }
+            } else if (mode == DM_PATCH) {
                 u32 F = 0; bi.v(F);
                 if (!ex || !bi.ok || bi.pos + (F + 7) / 8 > bi.n) { err = std::string("delta: patch of a missing row in ") + t.tag; return false; }
                 std::vector<u8> mask(bi.p + bi.pos, bi.p + bi.pos + (F + 7) / 8); bi.pos += (F + 7) / 8;
-                std::vector<u8> fields; if (!get_bytes(bi, fields)) break;
-                Rec br; t.put(br, w, key);
+                std::vector<u8> fields; if (!get_bytes(bi, fields)) { err = std::string("delta: truncated patch fields in ") + t.tag; return false; }
+                Rec br; t.put(br, staged, key);
                 if (br.marks.size() != F) { err = std::string("delta: row shape differs in ") + t.tag; return false; }
                 size_t fp = 0;
                 for (u32 i = 0; i < F; ++i) {
@@ -528,14 +596,18 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
                         row.insert(row.end(), fields.begin() + (long)fp, fields.begin() + (long)(fp + n)); fp += n;
                     } else row.insert(row.end(), br.b.begin() + br.marks[i], br.b.begin() + (long)field_end(br, i));
                 }
+            } else {
+                err = std::string("delta: unknown row mode in ") + t.tag;
+                return false;
             }
             In ri; ri.p = row.data(); ri.n = row.size();
-            if (!t.get(ri, w, key, ex) || !ri.ok || ri.pos != ri.n) { err = std::string("delta: malformed row in ") + t.tag; return false; }
+            if (!t.get(ri, staged, key, ex) || !ri.ok || ri.pos != ri.n) { err = std::string("delta: malformed row in ") + t.tag; return false; }
         }
         if (!bi.ok || bi.pos != bi.n) { err = std::string("delta: malformed table ") + t.tag; return false; }
     }
-    w.rebuild_derived();
-    if (state_hash(nullptr) != ch) { err = "state hash after delta differs from the target hash"; return false; }
+    staged.rebuild_derived();
+    if (world_state_hash(staged, nullptr) != ch) { err = "state hash after delta differs from the target hash"; return false; }
+    w_ = std::move(staged);
     return true;
 }
 

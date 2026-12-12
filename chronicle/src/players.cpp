@@ -3,7 +3,9 @@
 // player is an ordinary Person with flag PLAYER and a slot row; every player action arrives here as a
 // journaled entry and is applied serially in P0, like every other command (§8.2, §8.4).
 #include <algorithm>
+#include "animals.h"
 #include "pipeline.h"
+#include "situations.h"
 
 namespace chr {
 namespace {
@@ -24,6 +26,80 @@ PlayerSlot* checked_slot(World& w, const JournalEntry& e, bool need_active) {
     return s;
 }
 bool alive_person(const World& w, EntityId id) { return id && w.person_exists(id) && (w.person(id).flags & PF_ALIVE); }
+bool valid_settlement_id(const World& w, EntityId id) {
+    return id && id_type(id) == T_SETTLEMENT && id_serial(id) > 0 && id_index(id) < w.settlements.size();
+}
+bool valid_caravan_id(const World& w, EntityId id) {
+    return id && id_type(id) == T_PARTY && id_serial(id) > 0 && id_index(id) < w.parties.size() &&
+           w.party(id).kind == PK_CARAVAN && (w.party(id).flags & PTF_ALIVE);
+}
+bool in_transit_caravan(const World& w, EntityId id) {
+    if (!valid_caravan_id(w, id)) return false;
+    const Party& p = w.party(id);
+    return (p.order == PO_TRADE || p.order == PO_RETURN) && valid_settlement_id(w, p.goal);
+}
+bool valid_open_m4_situation(const World& w, EntityId id, u8 expected_kind, EntityId place) {
+    if (!id || id_type(id) != T_SITUATION || id_serial(id) == 0 || id_index(id) >= w.situations.size()) return false;
+    const Situation& s = w.situation(id);
+    return s.state == SS_OPEN && is_m4_situation_kind(s.kind) && s.kind == expected_kind && s.place == place;
+}
+i64 caravan_dist(i32 x0, i32 z0, i32 x1, i32 z1) {
+    i64 dx = (i64)x1 - x0, dz = (i64)z1 - z0;
+    return (i64)isqrt_u64((u64)(dx * dx + dz * dz));
+}
+
+// Recompute local price & food_security after a Deed/trade alters settlement stock; emits PriceShock if requested.
+void refresh_good_price(World& w, Settlement& s, u8 g, EventId cause, bool emit_shock) {
+    if (g >= NUM_GOODS) return;
+    if (g == GOOD_STAPLE || g == GOOD_FARE) {
+        fxl need = fxl_from_int(s.population);
+        s.food_security = s.population == 0 ? FX_ONE : fx_clamp(fx_ratio(s.stock[GOOD_STAPLE] + s.stock[GOOD_FARE], need * 30 + FX_ONE), 0, FX_ONE);
+    }
+    fxl dem = s.demand[g];
+    if (dem <= 0) {
+        static const fx kFallbackUse[NUM_GOODS] = {F(75, 100), F(25, 100), F(6, 100), F(1, 100), F(2, 1000), F(4, 1000), F(15, 1000), F(1, 1000)};
+        dem = fxl_mul(fxl_from_int(s.population), kFallbackUse[g]) * 30;
+    }
+    fx band = w.P.price_band > 0 ? w.P.price_band : fx_from_int(4);
+    fx band_lo = fx_div(FX_ONE, band);
+    fx ratio = fx_clamp(fx_ratio(dem + FX_ONE, s.stock[g] + FX_ONE), band_lo, band);
+    fx old_p = s.price[g] > 0 ? s.price[g] : kGoodBase[g];
+    fx new_p = fx_mul(kGoodBase[g], ratio);
+    s.price[g] = new_p;
+    fx old_s = s.price_smoothed[g] > 0 ? s.price_smoothed[g] : old_p;
+    s.price_smoothed[g] = fx_smooth(old_s, new_p, F(35, 100));
+    if (emit_shock && new_p > fx_mul(old_p, F(12, 10))) {
+        u16 fl = (cause && event_worldline(w, cause, 4)) ? EF_PLAYER : 0;
+        w.emit(EK_PRICE_SHOCK, s.id, {{s.id, AR_VICTIM}}, cause, 0, fx_div(new_p, old_p), F(25, 100), g, 0, fl);
+    }
+}
+
+void nudge_locals_for_deed(World& w, EntityId sid, EntityId agent, EventId ev, i32 op_delta, u8 salience) {
+    if (!valid_settlement_id(w, sid) || !ev || id_index(ev) >= w.events.size()) return;
+    const Event& e = w.event(ev);
+    w.each_living([&](Person& p) {
+        if (!(p.flags & PF_ALIVE) || p.residence != sid || p.role == ROLE_CHILD || p.id == agent) return;
+        w.learn(p, e, 0, salience);
+        if (op_delta != 0 && alive_person(w, agent)) {
+            i32 cur = w.opinion(p, agent);
+            w.set_opinion(p, agent, (i16)std::clamp(cur + op_delta, -1000, 1000));
+        }
+    });
+}
+
+void refresh_site_condition(World& w, EntityId sid) {
+    if (!valid_settlement_id(w, sid)) return;
+    const Settlement& s = w.settlement(sid);
+    if (!s.site || id_index(s.site) >= w.sites.size() || id_index(sid) >= w.settlement_buildings.size()) return;
+    u32 total = 0, down = 0;
+    for (u32 bi : w.settlement_buildings[id_index(sid)]) {
+        const Building& b = w.buildings[bi];
+        if ((b.type != BT_COTTAGE && b.type != BT_FARMSTEAD) || (b.flags & BF_CLEARED)) continue;
+        ++total;
+        if (b.flags & BF_RUINED) ++down;
+    }
+    w.site(s.site).condition = (u8)(total ? 255 - (255 * down) / total : 255);
+}
 } // namespace
 
 PlayerSlot* World::slot_row(u8 slot) {
@@ -189,27 +265,324 @@ bool apply_player(World& w, const Command& c, const i64* ext) {
         w.set_opinion(w.person(c.target), c.issuer, (i16)std::clamp(op, -1000, 1000));
         return true;
     }
+    case OP_P_SELL: {                                  // target settlement, a0 good, a1 whole units; adds stock & moves price
+        if (!alive_person(w, c.issuer) || !valid_settlement_id(w, c.target)) return true;
+        Person& p = w.person(c.issuer);
+        Settlement& s = w.settlement(c.target);
+        if (p.location != s.id || c.a[0] < 0 || c.a[0] >= NUM_GOODS || c.a[1] <= 0 || c.a[1] > 10000) return true;
+        u8 g = (u8)c.a[0];
+        fxl amount = fxl_from_int(c.a[1]);
+        fxl pay = fxl_mul(amount, (fxl)s.price[g]);
+        s.stock[g] += amount;
+        p.wealth += pay;
+        refresh_good_price(w, s, g, 0, false);
+        if ((g == GOOD_STAPLE || g == GOOD_FARE) && s.food_security > F(40, 100)) s.flags &= ~SF_FAMINE;
+        return true;
+    }
     case OP_P_REST: return true;                       // time passes; nothing to validate in M1
-    case OP_P_SELL: case OP_P_CRAFT: case OP_P_EAT: case OP_P_DIG: case OP_P_BUILD_PIECE:
-        return true;                                   // reserved: their systems land at M4/M5 (ledger, needs, building)
+    case OP_P_CRAFT: case OP_P_EAT: case OP_P_DIG: case OP_P_BUILD_PIECE:
+        return true;                                   // reserved: their systems land at M5+ (ledger, needs, building)
     case OP_DEED: {
-        // a0 = kind | subkind << 16, a1 = magnitude (fx); ext = {targets[3], witness_count, witnesses...}
+        // a0 = kind | subkind << 16, a1 = magnitude (fx);
+        // ext = {targets[3], witness_count, witnesses[0..nw-1], [payload0, payload1, trace|attr<<8]}
         u16 kind = (u16)(c.a[0] & 0xFFFF);
         TagId sub = (TagId)((c.a[0] >> 16) & 0xFFFF);
         if (kind == DK_NONE || kind >= DK_COUNT) return true;
         EntityId targets[3] = {};
         u32 nw = 0;
-        if (ext && c.n_ext >= 4) { for (int i = 0; i < 3; ++i) targets[i] = (EntityId)ext[i]; nw = (u32)std::min<i64>(8, ext[3]); }
+        i64 dp0 = 0, dp1 = 0;
+        if (ext && c.n_ext >= 4) {
+            for (int i = 0; i < 3; ++i) targets[i] = (EntityId)ext[i];
+            nw = (u32)std::min<i64>(8, ext[3]);
+        }
         if (ext && c.n_ext < 4 + nw) nw = 0;
-        EventId ev = w.emit(EK_DEED, c.target, {{c.issuer, AR_AGENT}, {targets[0], AR_TARGET}, {targets[1], AR_TARGET}, {targets[2], AR_TARGET}},
-                            0, 0, (fx)c.a[1], F(2, 10), 0, 0, (u16)(EF_DEED | (nw == 0 ? EF_SECRET : 0) | (w.is_player(c.issuer) ? EF_PLAYER : 0)), EO_DEED);
-        Event& e = w.events.back();
-        e.subkind = sub; e.deed_kind = kind;
-        u8 sal = 160;
+        if (ext && c.n_ext >= 4 + nw + 2) { dp0 = ext[4 + nw]; dp1 = ext[4 + nw + 1]; }
+
+        // Caravan raid/escort deeds require a live in-transit caravan (never an idle caravan parked at home, §6.8).
+        if ((sub == DS_RAID_CARAVAN || sub == DS_ESCORT_CARAVAN) && !in_transit_caravan(w, targets[0])) return true;
+
+        const bool is_plr = w.is_player(c.issuer);
+        EntityId place = c.target;
+        if (!place && alive_person(w, c.issuer)) place = w.person(c.issuer).location;
+        if (!valid_settlement_id(w, place) && valid_settlement_id(w, targets[0])) place = targets[0];
+        if (!valid_settlement_id(w, place) && targets[0] && id_type(targets[0]) == T_BUILDING && id_index(targets[0]) < w.buildings.size())
+            place = w.building(targets[0]).settlement;
+        if (!valid_settlement_id(w, place) && valid_caravan_id(w, targets[0])) {
+            const Party& cp = w.party(targets[0]);
+            place = valid_settlement_id(w, cp.goal) ? cp.goal : cp.home;
+        }
+
+        u16 ev_flags = (u16)(EF_DEED | (nw == 0 ? EF_SECRET : EF_WITNESSED) | (is_plr ? EF_PLAYER : 0));
+        if (kind == DK_KILL || kind == DK_ARSON || sub == DS_RAID_CARAVAN) ev_flags |= EF_GORE;
+        EventId ev = w.emit(EK_DEED, place, {{c.issuer, AR_AGENT}, {targets[0], AR_TARGET}, {targets[1], AR_TARGET}, {targets[2], AR_TARGET}},
+                            0, 0, (fx)c.a[1], F(35, 100), dp0, dp1, ev_flags, EO_DEED);
+        {
+            Event& e = w.events.back();
+            e.subkind = sub;
+            e.deed_kind = kind;
+        }
+        u8 sal = 180;
         auto remember = [&](EntityId pid) { if (alive_person(w, pid)) w.learn(w.person(pid), w.event(ev), 0, sal); };
         remember(c.issuer);
         for (EntityId t : targets) remember(t);
         for (u32 i = 0; i < nw; ++i) remember((EntityId)ext[4 + i]);
+
+        // ---- M4 systemic propagation hooks (prices, stockpiles, buildings, caravans, Situations, why()) ----
+        if (sub == DS_DELIVER_GOODS && valid_settlement_id(w, place)) {
+            Settlement& s = w.settlement(place);
+            u8 g = (dp0 >= 0 && dp0 < NUM_GOODS) ? (u8)dp0 : (u8)GOOD_STAPLE;
+            i64 units = dp1 > 0 ? std::min<i64>(dp1, 100000) : std::max<i64>(1, (i64)fx_round((fx)c.a[1]));
+            s.stock[g] += fxl_from_int(units);
+            refresh_good_price(w, s, g, ev, false);
+            if ((g == GOOD_STAPLE || g == GOOD_FARE) && s.food_security > F(40, 100)) s.flags &= ~SF_FAMINE;
+            if (alive_person(w, c.issuer)) w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(15, 100));
+            nudge_locals_for_deed(w, place, c.issuer, ev, 45, 195);
+            // Resolve any open shortage Situation at this settlement if stock/food security now satisfies predicate.
+            EntityId sit_id = find_open_situation(w, place, SK_SHORTAGE);
+            if (sit_id) {
+                const Settlement& sr = w.settlement(place);
+                bool ok_food = sr.food_security >= F(35, 100);
+                bool ok_good = sr.demand[g] > 0 ? (sr.stock[g] * 30 >= sr.demand[g] * 8) : (units >= 20);
+                if (ok_food || ok_good) close_m4_situation(w, sit_id, SS_RESOLVED, SO_RESOLVED, c.issuer, ev, is_plr);
+            }
+        } else if (sub == DS_BURN_BUILDING && valid_settlement_id(w, place)) {
+            u8 g = (dp0 >= 0 && dp0 < NUM_GOODS) ? (u8)dp0 : (u8)GOOD_STAPLE;
+            i64 pct = (dp1 >= 10 && dp1 <= 100) ? dp1 : 85;
+            // Pick target building: explicit building in `place`, else first standing barn (storehouse), else farmstead.
+            EntityId bid = 0;
+            if (targets[0] && id_type(targets[0]) == T_BUILDING && id_index(targets[0]) < w.buildings.size()) {
+                const Building& tb = w.building(targets[0]);
+                if (tb.settlement == place && !(tb.flags & (BF_RUINED | BF_CLEARED))) bid = tb.id;
+            }
+            if (!bid && id_index(place) < w.settlement_buildings.size()) {
+                for (u32 bi : w.settlement_buildings[id_index(place)]) {
+                    const Building& b = w.buildings[bi];
+                    if (b.type == BT_BARN && !(b.flags & (BF_RUINED | BF_CLEARED))) { bid = b.id; break; }
+                }
+                if (!bid) {
+                    for (u32 bi : w.settlement_buildings[id_index(place)]) {
+                        const Building& b = w.buildings[bi];
+                        if (b.type == BT_FARMSTEAD && !(b.flags & (BF_RUINED | BF_CLEARED))) { bid = b.id; break; }
+                    }
+                }
+            }
+            EventId bb_ev = w.emit(EK_BUILDING_BURNED, place, {{place, AR_VICTIM}, {c.issuer, AR_AGENT}, {bid, AR_TARGET}},
+                                   ev, 0, FXR(pct, 100), F(65, 100), 1, (i64)bid, (u16)(EF_GORE | (is_plr ? EF_PLAYER : 0)));
+            if (bid) {
+                Building& b = w.building(bid);
+                b.flags |= BF_RUINED; b.flags &= ~BF_BURNING;
+                b.condition = 0; b.burn = 255;
+                b.history.push_back(BuildingMark{bb_ev, w.tick, BH_BURNED, 0});
+                ++b.plan_rev;
+                if (b.type == BT_COTTAGE || b.type == BT_FARMSTEAD) {
+                    w.settlement(place).ruined = (u16)std::min<u32>(65535, (u32)w.settlement(place).ruined + 1);
+                    refresh_site_condition(w, place);
+                }
+            }
+            Settlement& s = w.settlement(place);
+            fxl loss = fxl_mul(s.stock[g], FXR(pct, 100));
+            s.stock[g] = fxl_max(0, s.stock[g] - loss);
+            // A major storehouse arson (>= 75%) leaves at most 2 days of local staple demand so prices visibly spike.
+            if (g == GOOD_STAPLE && pct >= 75) {
+                fxl cap_stock = s.demand[GOOD_STAPLE] > 0 ? (s.demand[GOOD_STAPLE] * 2 / 30) : fxl_from_int((i64)s.population * 2);
+                if (s.stock[GOOD_STAPLE] > cap_stock) s.stock[GOOD_STAPLE] = cap_stock;
+                s.stock[GOOD_FARE] = fxl_max(0, s.stock[GOOD_FARE] - fxl_mul(s.stock[GOOD_FARE], F(6, 10)));
+            }
+            s.unrest = fx_min(FX_ONE, fx_add(s.unrest, F(12, 100)));
+            refresh_good_price(w, s, g, bb_ev, true);
+            if (alive_person(w, c.issuer)) w.person(c.issuer).infamy = fx_add(w.person(c.issuer).infamy, F(35, 100));
+            nudge_locals_for_deed(w, place, c.issuer, ev, -120, 220);
+            nudge_locals_for_deed(w, place, c.issuer, bb_ev, 0, 210);
+            if ((g == GOOD_STAPLE || g == GOOD_FARE) && !has_open_situation(w, place, SK_SHORTAGE)) {
+                const Settlement& sr = w.settlement(place);
+                EntityId ruler = sr.owner && (w.faction(sr.owner).flags & FF_ALIVE) ? w.faction(sr.owner).leader : 0;
+                fx stakes = fx_clamp(fx_sub(FX_ONE, sr.food_security), F(45, 100), FX_ONE);
+                SituationPredicate pred{0, place, PF_SETTLEMENT_STOCK, CMP_GE, F(35, 100)};
+                open_m4_situation(w, SK_SHORTAGE, place, ruler, 0, 0, place, 0, c.issuer, bb_ev, ev, stakes, g, pred);
+            }
+        } else if (sub == DS_RAID_CARAVAN && in_transit_caravan(w, targets[0])) {
+            EntityId pid = targets[0];
+            Party& p = w.party(pid);
+            EntityId home = p.home;
+            EntityId dest = p.goal;
+            EntityId leader = p.leader;
+            fxl cargo_val = 0, best_amt = 0;
+            u8 main_good = GOOD_STAPLE;
+            for (u8 g = 0; g < NUM_GOODS; ++g) {
+                if (p.cargo[g] > best_amt) { best_amt = p.cargo[g]; main_good = g; }
+                cargo_val += fxl_mul(p.cargo[g], kGoodBase[g]);
+                p.cargo[g] = 0;
+            }
+            if (dp0 >= 0 && dp0 < NUM_GOODS && best_amt == 0) main_good = (u8)dp0;
+            if (cargo_val < fxl_from_int(25)) cargo_val = fxl_from_int(25);
+            if (alive_person(w, c.issuer)) {
+                w.person(c.issuer).wealth += cargo_val;
+                w.person(c.issuer).infamy = fx_add(w.person(c.issuer).infamy, F(30, 100));
+            }
+            p.x = w.settlement(home).x; p.z = w.settlement(home).z;
+            p.goal = 0; p.order = PO_IDLE; p.depart = w.tick; p.arrive = w.tick + 30 * TICKS_PER_DAY;
+            EventId lost_ev = w.emit(EK_CARAVAN_LOST, dest,
+                                     {{dest, AR_VICTIM}, {c.issuer, AR_AGENT}, {leader, AR_VICTIM}, {pid, AR_INSTRUMENT}},
+                                     ev, 0, fx_narrow(cargo_val / 16), F(55, 100), fxl_floor(cargo_val), main_good,
+                                     (u16)(EF_GORE | (is_plr ? EF_PLAYER : 0)));
+            if (valid_settlement_id(w, dest)) {
+                Settlement& ds = w.settlement(dest);
+                // Plundered supply shocks destination market for the raided good.
+                ds.stock[main_good] = fxl_max(0, ds.stock[main_good] - fxl_mul(ds.stock[main_good], F(55, 100)));
+                ds.safety = fx_max(F(15, 100), fx_sub(ds.safety, F(10, 100)));
+                refresh_good_price(w, ds, main_good, lost_ev, true);
+                // Ensure a noticeable market spike even if destination stock started high.
+                fx maxp = fx_mul(kGoodBase[main_good], w.P.price_band);
+                fx bumped = fx_min(maxp, fx_mul(ds.price[main_good], F(135, 100)));
+                if (bumped > ds.price[main_good]) {
+                    ds.price[main_good] = bumped;
+                    ds.price_smoothed[main_good] = fx_smooth(ds.price_smoothed[main_good], bumped, F(40, 100));
+                }
+                nudge_locals_for_deed(w, dest, c.issuer, ev, -100, 210);
+                nudge_locals_for_deed(w, dest, c.issuer, lost_ev, 0, 200);
+                if (!has_open_situation(w, dest, SK_CARAVAN_MISSING)) {
+                    EntityId howner = w.settlement(home).owner;
+                    EntityId ruler = howner && (w.faction(howner).flags & FF_ALIVE) ? w.faction(howner).leader : 0;
+                    SituationPredicate pred{0, pid, PF_PARTY_ARRIVED, CMP_EQ, FX_ONE};
+                    open_m4_situation(w, SK_CARAVAN_MISSING, dest, leader ? leader : ruler, ruler, 0,
+                                      pid, 0, c.issuer, lost_ev, ev, F(60, 100), main_good, pred);
+                }
+            }
+            if (home != dest && valid_settlement_id(w, home)) {
+                w.settlement(home).safety = fx_max(F(15, 100), fx_sub(w.settlement(home).safety, F(6, 100)));
+                nudge_locals_for_deed(w, home, c.issuer, ev, -80, 190);
+            }
+        } else if ((sub == DS_ESCORT_CARAVAN || kind == DK_ESCORT) && in_transit_caravan(w, targets[0])) {
+            EntityId pid = targets[0];
+            Party& p = w.party(pid);
+            if (c.issuer) {
+                auto it = std::lower_bound(p.notables.begin(), p.notables.end(), c.issuer);
+                if (it == p.notables.end() || *it != c.issuer) p.notables.insert(it, c.issuer);
+            }
+            p.strength = fx_add(p.strength > 0 ? p.strength : fx_from_int(p.troops), fx_from_int(10));
+            p.morale = fx_min(F(12, 10), fx_add(p.morale, F(15, 100)));
+            EntityId dest = p.goal;
+            EntityId home = p.home;
+            EntityId leader = p.leader;
+            u8 prev_order = p.order;
+            fxl revenue = 0;
+            u8 delivered_mask = 0;
+            {
+                Settlement& ds = w.settlement(dest);
+                for (u8 g = 0; g < NUM_GOODS; ++g) {
+                    if (p.cargo[g] > 0) {
+                        ds.stock[g] += p.cargo[g];
+                        revenue += fxl_mul(p.cargo[g], ds.price_smoothed[g]);
+                        p.cargo[g] = 0;
+                        delivered_mask |= (u8)(1u << g);
+                    }
+                }
+                // Follow SIM_CONTRACT §6.8 leg semantics (matching OP_CARAVAN_ARRIVE):
+                // outbound PO_TRADE loads return cargo and begins PO_RETURN from dest -> home;
+                // inbound PO_RETURN parks PO_IDLE at home.pos with goal = 0 and cargo = 0.
+                if (prev_order == PO_TRADE && valid_settlement_id(w, home) && home != dest) {
+                    Settlement& h = w.settlement(home);
+                    const fx cap = fx_from_int(40 + 30 * h.tier);
+                    for (u8 g = 0; g < NUM_GOODS; ++g) {
+                        fxl surplus = ds.stock[g] - ds.demand[g] * 3 / 2;
+                        if (surplus <= 0 || h.price_smoothed[g] <= fx_mul(ds.price_smoothed[g], F(115, 100))) continue;
+                        fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, h.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE)));
+                        ds.stock[g] -= amt;
+                        p.cargo[g] = amt;
+                    }
+                    i32 spd = p.speed > 0 ? p.speed : 400;
+                    p.x = ds.x; p.z = ds.z; p.goal = h.id; p.order = PO_RETURN; p.depart = w.tick;
+                    p.arrive = w.tick + TICKS_PER_DAY + caravan_dist(ds.x, ds.z, h.x, h.z) / spd;
+                    h.prosperity = fx_min(FX_ONE, fx_add(h.prosperity, fx_min(F(1, 100), fx_narrow(revenue / (fxl)(1 + h.population) / 64))));
+                } else {
+                    const Settlement& hs = valid_settlement_id(w, home) ? w.settlement(home) : ds;
+                    p.x = hs.x; p.z = hs.z; p.goal = 0; p.order = PO_IDLE;
+                    p.depart = w.tick; p.arrive = w.tick + 2 * TICKS_PER_DAY;
+                }
+                ds.safety = fx_min(FX_ONE, fx_add(ds.safety, F(8, 100)));
+            }
+            if (home != dest && valid_settlement_id(w, home))
+                w.settlement(home).safety = fx_min(FX_ONE, fx_add(w.settlement(home).safety, F(4, 100)));
+            fxl fee = fxl_max(fxl_from_int(15), revenue / 8);
+            if (alive_person(w, c.issuer)) {
+                w.person(c.issuer).wealth += fee;
+                w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(20, 100));
+            }
+            EventId rec_ev = w.emit(EK_CARAVAN_RECOVERED, dest,
+                                    {{c.issuer, AR_AGENT}, {pid, AR_TARGET}, {leader, AR_BENEFICIARY}},
+                                    ev, 0, FX_ONE, F(35, 100), fxl_floor(fee), 0, is_plr ? EF_PLAYER : 0);
+            if (valid_settlement_id(w, dest)) {
+                Settlement& ds = w.settlement(dest);
+                for (u8 g = 0; g < NUM_GOODS; ++g) if (delivered_mask & (1u << g)) refresh_good_price(w, ds, g, rec_ev, false);
+                nudge_locals_for_deed(w, dest, c.issuer, ev, 50, 190);
+                // Close any open caravan_missing Situation for this caravan or settlement.
+                std::vector<EntityId> to_close;
+                for (EntityId osid : w.open_situations) {
+                    const Situation& sit = w.situation(osid);
+                    if (sit.kind == SK_CARAVAN_MISSING && (sit.subjects[0] == pid || sit.place == dest)) to_close.push_back(osid);
+                }
+                for (EntityId osid : to_close) close_m4_situation(w, osid, SS_RESOLVED, SO_RESOLVED, c.issuer, rec_ev, is_plr);
+                EntityId sh_id = find_open_situation(w, dest, SK_SHORTAGE);
+                if (sh_id && w.settlement(dest).food_security >= F(35, 100))
+                    close_m4_situation(w, sh_id, SS_RESOLVED, SO_RESOLVED, c.issuer, rec_ev, is_plr);
+            }
+        } else if (sub == DS_KILL_BANDIT_CAPTAIN && valid_settlement_id(w, place)) {
+            if (targets[0] && id_type(targets[0]) == T_PERSON && alive_person(w, targets[0]) && !w.is_player(targets[0])) {
+                const Person& vp = w.person(targets[0]);
+                EventId dev = w.emit(EK_DEATH, place, {{targets[0], AR_VICTIM}, {c.issuer, AR_AGENT}},
+                                     ev, 0, FX_ONE, F(35, 100), w.age_years(vp.birth_tick), vp.role,
+                                     (u16)(EF_GORE | (is_plr ? EF_PLAYER : 0)));
+                w.kill_person(targets[0], dev);
+            } else if (targets[0] && id_type(targets[0]) == T_ANIMAL && w.animal_exists(targets[0])) {
+                animal_reduce_count(w, targets[0], w.animal(targets[0]).count);
+            }
+            Settlement& s = w.settlement(place);
+            s.safety = fx_min(FX_ONE, fx_add(s.safety, F(25, 100)));
+            Province& pv = w.province(s.province);
+            pv.danger = fx_max(0, fx_sub(pv.danger, F(15, 100)));
+            if (alive_person(w, c.issuer)) {
+                w.person(c.issuer).wealth += fxl_from_int(40);
+                w.person(c.issuer).fame = fx_add(w.person(c.issuer).fame, F(30, 100));
+            }
+            EventId clr_ev = w.emit(EK_SITE_CLEARED, place,
+                                    {{c.issuer, AR_AGENT}, {targets[0] ? targets[0] : place, AR_TARGET}, {place, AR_BENEFICIARY}},
+                                    ev, 0, FX_ONE, F(45, 100), 40, 0, is_plr ? EF_PLAYER : 0);
+            nudge_locals_for_deed(w, place, c.issuer, ev, 75, 200);
+            EntityId tid = find_open_situation(w, place, SK_THREAT);
+            if (!tid && valid_open_m4_situation(w, targets[0], SK_THREAT, place)) tid = targets[0];
+            if (tid) close_m4_situation(w, tid, SS_RESOLVED, SO_RESOLVED, c.issuer, clr_ev, is_plr);
+        } else if ((sub == DS_MEDIATE_FEUD || kind == DK_MEDIATE) && valid_settlement_id(w, place)) {
+            EntityId fid = find_open_situation(w, place, SK_FEUD);
+            if (!fid && valid_open_m4_situation(w, targets[0], SK_FEUD, place)) fid = targets[0];
+            if (fid && w.situation(fid).state == SS_OPEN) {
+                EntityId a = w.situation(fid).subjects[0], b = w.situation(fid).subjects[1];
+                if (alive_person(w, a) && alive_person(w, b)) {
+                    w.set_opinion(w.person(a), b, (i16)std::max<i32>(w.opinion(w.person(a), b), 30));
+                    w.set_opinion(w.person(b), a, (i16)std::max<i32>(w.opinion(w.person(b), a), 30));
+                }
+                EventId rev = w.emit(EK_RECONCILED, place, {{c.issuer, AR_AGENT}, {a, AR_BENEFICIARY}, {b, AR_BENEFICIARY}},
+                                     ev, 0, FX_ONE, F(30, 100), 0, 0, is_plr ? EF_PLAYER : 0);
+                close_m4_situation(w, fid, SS_RESOLVED, SO_RESOLVED, c.issuer, rev, is_plr);
+                nudge_locals_for_deed(w, place, c.issuer, ev, 40, 180);
+            }
+        } else if (sub == DS_SETTLE_DEBT && valid_settlement_id(w, place)) {
+            EntityId did = find_open_situation(w, place, SK_DEBT);
+            if (!did && valid_open_m4_situation(w, targets[0], SK_DEBT, place)) did = targets[0];
+            if (did && w.situation(did).state == SS_OPEN) {
+                EntityId debtor = w.situation(did).subjects[0], cred = w.situation(did).subjects[1];
+                EventId dev = w.emit(EK_DEBT_FORGIVEN, place, {{c.issuer, AR_AGENT}, {debtor, AR_BENEFICIARY}, {cred, AR_TARGET}},
+                                     ev, 0, FX_ONE, F(30, 100), 0, 0, is_plr ? EF_PLAYER : 0);
+                close_m4_situation(w, did, SS_RESOLVED, SO_RESOLVED, c.issuer, dev, is_plr);
+                nudge_locals_for_deed(w, place, c.issuer, ev, 35, 180);
+            }
+        } else if ((sub == DS_RESCUE_MISSING || kind == DK_RESCUE) && valid_settlement_id(w, place)) {
+            EntityId mid = find_open_situation(w, place, SK_MISSING);
+            if (!mid && valid_open_m4_situation(w, targets[0], SK_MISSING, place)) mid = targets[0];
+            if (mid && w.situation(mid).state == SS_OPEN) {
+                close_m4_situation(w, mid, SS_RESOLVED, SO_RESOLVED, c.issuer, ev, is_plr);
+                nudge_locals_for_deed(w, place, c.issuer, ev, 60, 195);
+            }
+        }
         return true;
     }
     default: return false;

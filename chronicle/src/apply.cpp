@@ -19,7 +19,7 @@ void close_plot(World& w, EntityId sid) {
 EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 kind) {
     Situation s;
     s.id = make_id(T_SITUATION, w.situations.size() + 1);
-    s.created = w.tick; s.kind = SK_PLOT; s.wanting[0] = leader; s.subjects[0] = fid;
+    s.created = w.tick; s.clock_start = w.tick; s.kind = SK_PLOT; s.wanting[0] = leader; s.subjects[0] = fid;
     s.place = w.person(leader).residence; s.causes[0] = cause; s.causes[1] = w.faction(fid).last_succession;
     s.event = w.emit(kind, s.place, {{leader, AR_AGENT}, {fid, AR_TARGET}}, cause, s.causes[1], FX_ONE,
                      kind == EK_SUCCESSION_CRISIS ? F(7, 10) : F(3, 10), 0, 0, kind == EK_PLOT_FORMED ? EF_SECRET : 0);
@@ -55,6 +55,7 @@ fx importance_of_death(const World& w, const Person& p) {
 } // namespace
 
 void apply_command(World& w, const Command& c, const i64* ext) {
+    if (c.op >= OP_ANIMAL_SEASON) { apply_m4(w, c, ext); return; }
     if (c.op >= OP_P_TRAVEL) { apply_player(w, c, ext); return; }
     if (c.op >= OP_ECO_DAY) { if (apply_economy(w, c, ext) || apply_people(w, c, ext)) return; }
     switch (c.op) {
@@ -268,7 +269,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Faction& f = w.faction(c.issuer);
         const Settlement& cap = w.settlement(f.capital);
         a.leader = commander(w, c.issuer); a.troops = troops; a.x = cap.x; a.z = cap.z; a.home = f.capital;
-        a.speed = 160; a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = c.cause;
+        a.speed = 160; a.strength = fx_from_int(troops); a.morale = FX_ONE; a.supplies = FX_ONE; a.cause = c.cause;
         f.army = a.id;
         f.treasury -= fxl_from_int(troops * 2);
         w.parties.push_back(a);
@@ -447,6 +448,8 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         win.troops -= lw; lose.troops -= ll;
         win.morale = fx_min(F(12, 10), fx_add(win.morale, F(5, 100)));
         lose.morale = fx_max(F(2, 10), fx_sub(lose.morale, F(3, 10)));
+        win.strength = fx_mul(fx_from_int(win.troops), win.morale);
+        lose.strength = fx_mul(fx_from_int(lose.troops), lose.morale);
         const Settlement& home = w.settlement(lose.home);
         i64 dx = home.x - lose.x, dz = home.z - lose.z, d = (i64)isqrt_u64((u64)(dx * dx + dz * dz));
         if (d > 0) { i64 st = d < 32000 ? d : 32000; lose.x += (i32)(dx * st / d); lose.z += (i32)(dz * st / d); }

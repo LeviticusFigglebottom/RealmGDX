@@ -18,6 +18,9 @@
 #include "theme.h"
 #include "pool.h"
 #include "sites.h"
+#include "animals.h"
+#include "situations.h"
+#include "m4_views.h"
 
 using namespace chr;
 
@@ -46,8 +49,10 @@ void usage() {
                          "[--nudge \"<entity>:<trait>:<delta>@<tick>\"] [--set key=value] [--schema path] [--par-min N] "
                          "[--min-importance X] [--quiet] [--summary] [--trace] [--profile] [--save-at Y:path] [--load path] "
                          "[--verify-replay keyframe snapshot] [--config record.json] [--rules] [--no-rules]\n"
-                         "  [--players script] [--players-reverse] [--delta-check base_year]\n"
+                         "  [--players script] [--players-reverse] [--delta-check base_year] [--days D]\n"
                          "  [--site <settlement> [--json] [--site-out path]] [--ignite <settlement>@<tick>[:intensity[:delay_h]]]\n"
+                         "  [--animals [all|wild|<settlement>|<animal_id>]] [--prices <settlement|all>] [--caravans]\n"
+                         "  [--situations [open|all|<settlement>]] [--situations-all] [--why <event_id>]\n"
                          "  [--stream-scale <stream id, e.g. 0x0903>]  print the stream's chance/spread scale after worldgen and exit\n"
                          "  settlement: numeric id | 0x hex id | s<N> (serial) | hamlet (lowest-id tier-0 settlement at the end) | all\n"
                          "  entity: numeric id | 0x hex id | ruler | rulerN (ruler of realm #N)\n"
@@ -103,6 +108,11 @@ bool parse_nudge(const std::string& s, JournalEntry& e) {
 struct PlayerLine { Tick when = 0; u32 line = 0; std::vector<std::string> tok; };
 Tick parse_when(const std::string& t) {
     if (t.empty()) return 0;
+    if (t[0] == 'd') {
+        size_t plus = t.find('+');
+        Tick w = (Tick)std::atoll(t.c_str() + 1) * TICKS_PER_DAY;
+        return plus == std::string::npos ? w : w + (Tick)std::atoll(t.c_str() + plus + 1);
+    }
     if (t[0] != 'y') return (Tick)std::atoll(t.c_str());
     size_t plus = t.find('+');
     Tick w = (Tick)std::atoll(t.c_str() + 1) * TICKS_PER_YEAR;
@@ -140,8 +150,19 @@ bool load_players(const std::string& path, std::vector<PlayerLine>& out) {
 i64 player_ref(const World& w, u8 slot, const std::string& t) {
     if (t == "self") { const PlayerSlot* s = w.slot_row(slot); return s ? (i64)s->person : 0; }
     if (t.rfind("slot", 0) == 0) { const PlayerSlot* s = w.slot_row((u8)std::atoi(t.c_str() + 4)); return s ? (i64)s->person : 0; }
+    if (t == "caravan_transit") {
+        for (EntityId pid : w.live_caravans) {
+            const Party& p = w.party(pid);
+            if (p.order == PO_TRADE || p.order == PO_RETURN) return (i64)pid;
+        }
+        return !w.live_caravans.empty() ? (i64)w.live_caravans[0] : 0;
+    }
+    if (t.rfind("sit", 0) == 0) return (i64)make_id(T_SITUATION, (u64)std::atoll(t.c_str() + 3));
     if (t[0] == 's') return (i64)make_id(T_SETTLEMENT, (u64)std::atoll(t.c_str() + 1));
     if (t[0] == 'p') return (i64)make_id(T_PROVINCE, (u64)std::atoll(t.c_str() + 1));
+    if (t[0] == 'c') return (i64)make_id(T_PARTY, (u64)std::atoll(t.c_str() + 1));
+    if (t[0] == 'b') return (i64)make_id(T_BUILDING, (u64)std::atoll(t.c_str() + 1));
+    if (t[0] == 'a') return (i64)make_id(T_ANIMAL, (u64)std::atoll(t.c_str() + 1));
     return (i64)std::strtoull(t.c_str(), nullptr, 0);
 }
 // Submits one script line (the client knows its own person once it has joined: refs resolve now).
@@ -161,6 +182,56 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
         d.place = w.person_exists(d.agent) ? w.person(d.agent).location : 0; d.magnitude = FX_ONE;
         ch.submit_deed(d, pl.when); return true;
     }
+    if (verb == "deed_deliver" || verb == "deed_escort" || verb == "deed_raid" ||
+        verb == "deed_burn" || verb == "deed_kill_bandit" || verb == "deed_mediate" ||
+        verb == "deed_debt" || verb == "deed_rescue") {
+        Deed d; d.slot = slot; d.bubble_seq = num(3);
+        d.agent = (EntityId)player_ref(w, slot, "self");
+        d.place = w.person_exists(d.agent) ? w.person(d.agent).location : 0;
+        d.magnitude = FX_ONE;
+        d.witness_count = 1;
+        d.witnesses[0] = d.agent;
+        if (verb == "deed_deliver") {
+            d.kind = DK_TRADE; d.subkind = DS_DELIVER_GOODS;
+            d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = d.place;
+            d.payload[0] = std::atoll(arg(5).c_str());
+            d.payload[1] = std::atoll(arg(6).c_str());
+            if (d.payload[1] <= 0) d.payload[1] = 200;
+        } else if (verb == "deed_escort") {
+            d.kind = DK_ESCORT; d.subkind = DS_ESCORT_CARAVAN;
+            d.targets[0] = (EntityId)player_ref(w, slot, arg(4));
+        } else if (verb == "deed_raid") {
+            d.kind = DK_THEFT; d.subkind = DS_RAID_CARAVAN;
+            d.targets[0] = (EntityId)player_ref(w, slot, arg(4));
+            if (pl.tok.size() > 5) d.payload[0] = std::atoll(arg(5).c_str());
+        } else if (verb == "deed_burn") {
+            d.kind = DK_ARSON; d.subkind = DS_BURN_BUILDING;
+            EntityId tgt = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = tgt;
+            if (id_type(tgt) == T_SETTLEMENT) d.place = tgt;
+            d.payload[0] = pl.tok.size() > 5 ? (i64)std::atoll(arg(5).c_str()) : (i64)GOOD_STAPLE;
+            d.payload[1] = pl.tok.size() > 6 ? std::atoll(arg(6).c_str()) : 85;
+        } else if (verb == "deed_kill_bandit") {
+            d.kind = DK_KILL; d.subkind = DS_KILL_BANDIT_CAPTAIN;
+            d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
+        } else if (verb == "deed_mediate") {
+            d.kind = DK_MEDIATE; d.subkind = DS_MEDIATE_FEUD;
+            d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
+        } else if (verb == "deed_debt") {
+            d.kind = DK_GIFT; d.subkind = DS_SETTLE_DEBT;
+            d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
+        } else if (verb == "deed_rescue") {
+            d.kind = DK_RESCUE; d.subkind = DS_RESCUE_MISSING;
+            d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
+        }
+        ch.submit_deed(d, pl.when);
+        return true;
+    }
     if (verb != "cmd") return false;
     PlayerCommand pc; pc.slot = slot; pc.client_seq = num(3); pc.actor_id = (EntityId)player_ref(w, slot, "self");
     size_t k = 4;
@@ -168,6 +239,7 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
     std::string op = arg(k);
     if (op == "travel") { pc.op = OP_P_TRAVEL; pc.args[0] = player_ref(w, slot, arg(k + 1)); }
     else if (op == "buy") { pc.op = OP_P_BUY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); pc.args[2] = std::atoll(arg(k + 3).c_str()); }
+    else if (op == "sell") { pc.op = OP_P_SELL; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); pc.args[2] = std::atoll(arg(k + 3).c_str()); }
     else if (op == "pay") { pc.op = OP_P_PAY; pc.args[0] = player_ref(w, slot, arg(k + 1)); pc.args[1] = std::atoll(arg(k + 2).c_str()); }
     else if (op == "rest") pc.op = OP_P_REST;
     else return false;
@@ -195,7 +267,7 @@ bool read_file(const std::string& p, std::vector<u8>& b) {
 
 int main(int argc, char** argv) {
     std::string preset, schema, load_path, vr_key, vr_snap;
-    u64 seed = 1; i64 years = 100; int threads = 8; u32 par_min = 64;
+    u64 seed = 1; i64 years = 100; i64 extra_days = 0; int threads = 8; u32 par_min = 64;
     bool hash = false, quiet = false, summary = false, trace = false, profile = false, rules_only = false, no_rules = false;
     fx min_imp = FXR(5, 10);
     std::vector<std::pair<std::string, std::string>> sets;
@@ -204,6 +276,9 @@ int main(int argc, char** argv) {
     std::string players_path; bool players_reverse = false; i64 delta_year = -1;
     std::vector<u8> delta_base;
     std::string site_ref, site_out; bool site_json = false;
+    std::string animals_ref, prices_ref, situations_ref;
+    bool show_animals = false, show_caravans = false, show_situations = false, situations_all = false;
+    u64 why_ev = 0;
     i64 stream_scale = -1;                                    // --stream-scale <stream id>: print its 13.3 scales and exit
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -214,6 +289,7 @@ int main(int argc, char** argv) {
         else if (a == "--schema") schema = next();
         else if (a == "--seed") seed = std::strtoull(next().c_str(), nullptr, 0);
         else if (a == "--years") years = std::atoll(next().c_str());
+        else if (a == "--days") extra_days = std::atoll(next().c_str());
         else if (a == "--threads") threads = std::atoi(next().c_str());
         else if (a == "--par-min") par_min = (u32)std::atoi(next().c_str());
         else if (a == "--hash") hash = true;
@@ -234,6 +310,24 @@ int main(int argc, char** argv) {
         else if (a == "--site") site_ref = next();
         else if (a == "--site-out") site_out = next();
         else if (a == "--json") site_json = true;
+        else if (a == "--animals") {
+            show_animals = true;
+            if (i + 1 < argc && argv[i + 1][0] != '-') animals_ref = argv[++i];
+            else animals_ref = "all";
+        }
+        else if (a == "--prices") prices_ref = next();
+        else if (a == "--caravans") show_caravans = true;
+        else if (a == "--situations") {
+            show_situations = true;
+            if (i + 1 < argc && argv[i + 1][0] != '-') situations_ref = argv[++i];
+            else situations_ref = "open";
+        }
+        else if (a == "--situations-all") { show_situations = true; situations_all = true; if (situations_ref.empty()) situations_ref = "all"; }
+        else if (a == "--why") {
+            std::string v = next();
+            if (!v.empty() && v[0] == 'e') why_ev = (u64)make_id(T_EVENT, (u64)std::atoll(v.c_str() + 1));
+            else why_ev = std::strtoull(v.c_str(), nullptr, 0);
+        }
         else if (a == "--stream-scale") stream_scale = (i64)std::strtoll(next().c_str(), nullptr, 0);
         else { usage(); return 2; }
     }
@@ -352,6 +446,10 @@ int main(int argc, char** argv) {
     if (load_path.empty()) {
         if (hash) std::printf("%s\n", hash_line(ch).c_str());
         print_trace(ch);
+        if (auto it = save_at.find(0); it != save_at.end()) {
+            bool ok = ch.save(it->second);
+            std::printf("saved %s at year 0: %s\n", it->second.c_str(), ok ? "ok" : "FAILED");
+        }
     }
     // Non-decade save points run to that year, save, then continue (up to tick `upto`).
     // A non-decade --delta-check base year is a snapshot point too.
@@ -369,6 +467,7 @@ int main(int argc, char** argv) {
             std::printf("saved %s at year %lld: %s\n", sa.second.c_str(), (long long)sa.first, ok ? "ok" : "FAILED");
         }
     };
+    const Tick end_tick = years * TICKS_PER_YEAR + extra_days * TICKS_PER_DAY;
     if (!players_path.empty()) {
         // Players are clients: each input is submitted when the world reaches the tick before its
         // arrival (so "self" can name the person a join created). Entries sharing an arrival tick are
@@ -381,7 +480,7 @@ int main(int argc, char** argv) {
             while (j < lines.size() && lines[j].when == lines[i].when) ++j;
             Tick when = lines[i].when;
             if (when < w.next_tick) { i = j; continue; }                     // already in the loaded journal
-            if (when > years * TICKS_PER_YEAR) break;
+            if (when > end_tick) break;
             if (when > 0) { save_points(when - 1); ch.run_until(when - 1, on_decade); flush_events(ch); }
             for (size_t k = 0; k < j - i; ++k) {
                 const PlayerLine& pl = lines[players_reverse ? j - 1 - k : i + k];
@@ -390,9 +489,11 @@ int main(int argc, char** argv) {
             i = j;
         }
     }
-    save_points(years * TICKS_PER_YEAR);
-    ch.run_until(years * TICKS_PER_YEAR, on_decade);
+    save_points(end_tick);
+    ch.run_until(end_tick, on_decade);
     flush_events(ch);
+    if (hash && (extra_days > 0 || (years > 0 && years % 10 != 0)))
+        std::printf("%s\n", hash_line(ch).c_str());
     if (!players_path.empty()) {
         std::printf("players: %zu slot(s), %zu rejected input(s), compression x%u, region %zu province(s)\n", w.slots.size(), w.diagnostics.size() / 4,
                     (unsigned)w.compression_factor(), w.region_provinces().size());
@@ -420,19 +521,33 @@ int main(int argc, char** argv) {
         std::vector<u8> d0 = ch.encode_delta(ch);                            // no change: header + empty tables
         Chronicle self(nullptr, par_min);
         bool ok0 = self.load_bytes(full, schema, err) && self.apply_delta(d0, err);
-        // Versioned encoders (§20.5): the same empty delta with its first table (KNOB) stamped one chunk
-        // version newer must be refused. Layout: magic u32, two ticks, two hashes, then fourcc u32, version u16.
-        std::vector<u8> dv = d0;
-        constexpr size_t kVerAt = 4 + 8 + 8 + 8 + 8 + 4;
-        bool stale_refused = false;
-        if (dv.size() > kVerAt + 1) {
-            ++dv[kVerAt];
-            Chronicle vchk(nullptr, par_min);
-            std::string verr;
-            stale_refused = vchk.load_bytes(full, schema, verr) && !vchk.apply_delta(dv, verr) && verr.find("chunk version") != std::string::npos;
-        }
+        // Versioned encoders (§20.5): bumping KNOB or ANML chunk_version on BOTH the empty delta d0 and
+        // the non-empty delta d must be refused with zero mutation to the target world (no partial apply).
+        auto check_bad_ver = [&](const std::vector<u8>& src_delta, const std::vector<u8>& base_snap, const char* tag) -> bool {
+            std::vector<u8> dv = src_delta;
+            size_t pos = 4 + 8 + 8 + 8 + 8;
+            while (pos + 14 <= dv.size()) {
+                u32 blen = (u32)dv[pos + 10] | ((u32)dv[pos + 11] << 8) | ((u32)dv[pos + 12] << 16) | ((u32)dv[pos + 13] << 24);
+                if (std::memcmp(dv.data() + pos, tag, 4) == 0) {
+                    ++dv[pos + 4];
+                    Chronicle vchk(nullptr, par_min);
+                    std::string verr;
+                    if (!vchk.load_bytes(base_snap, schema, verr)) return false;
+                    u64 h0 = vchk.state_hash(nullptr);
+                    size_t ev0 = vchk.world().events.size();
+                    return !vchk.apply_delta(dv, verr) &&
+                           verr.find("chunk version") != std::string::npos && verr.find(tag) != std::string::npos &&
+                           vchk.state_hash(nullptr) == h0 && vchk.world().events.size() == ev0 &&
+                           vchk.save_bytes() == base_snap;
+                }
+                pos += 14 + (size_t)blen;
+            }
+            return false;
+        };
+        bool stale_refused = check_bad_ver(d0, full, "KNOB") && check_bad_ver(d0, full, "ANML") &&
+                             check_bad_ver(d, delta_base, "KNOB") && check_bad_ver(d, delta_base, "ANML");
         std::printf("delta-check: year %lld -> %lld: delta %llu bytes (full save %zu), rows patched %u reshaped %u added %u; apply %s; "
-                    "other chunk version %s; empty delta %zu bytes %s\n",
+                    "other chunk version %s (KNOB+ANML); empty delta %zu bytes %s\n",
                     (long long)delta_year, (long long)year_of(w.tick), (unsigned long long)st.bytes, full.size(), st.patched, st.reshaped, st.added,
                     same ? "BYTE-IDENTICAL" : ("FAILED " + err).c_str(), stale_refused ? "refused" : "ACCEPTED (FAILED)", d0.size(), ok0 && stale_refused ? "ok" : "FAILED");
         if (!same || !ok0 || !stale_refused) return 3;
@@ -490,6 +605,122 @@ int main(int argc, char** argv) {
             FILE* f = std::fopen(site_out.c_str(), "wb");
             if (!f || std::fwrite(all_js.data(), 1, all_js.size(), f) != all_js.size()) { std::fprintf(stderr, "site: cannot write %s\n", site_out.c_str()); return 1; }
             std::fclose(f);
+        }
+    }
+
+    if (show_animals) {
+        std::vector<EntityId> aids;
+        if (animals_ref == "all") {
+            aids = w.live_animals;
+        } else if (animals_ref == "wild") {
+            for (EntityId aid : w.live_animals) if (w.animal(aid).owner == 0) aids.push_back(aid);
+        } else if (!animals_ref.empty() && animals_ref[0] == 'a') {
+            EntityId aid = make_id(T_ANIMAL, (u64)std::atoll(animals_ref.c_str() + 1));
+            if (w.animal_exists(aid)) aids.push_back(aid);
+        } else {
+            EntityId ref = (EntityId)settlement_ref(animals_ref);
+            if (id_type(ref) == T_SETTLEMENT) aids = animals_in_settlement(w, ref);
+            else if (id_type(ref) == T_ANIMAL && w.animal_exists(ref)) aids.push_back(ref);
+            else aids = animals_at(w, ref);
+        }
+        if (site_json) {
+            std::printf("%s\n", animals_json(w, aids).c_str());
+        } else {
+            u64 total_heads = 0; size_t wild_rows = 0, herd_rows = 0;
+            for (EntityId aid : aids) {
+                const Animal& a = w.animal(aid);
+                total_heads += a.count;
+                if (a.owner == 0) ++wild_rows;
+                if (a.flags & AF_HERD) ++herd_rows;
+                std::string nm = theme::animal_name(a.name_seed);
+                u32 hs0 = animal_head_seed(w, a, 0);
+                u32 hs1 = a.count > 1 ? animal_head_seed(w, a, 1) : 0;
+                std::printf("animal #%llu %s (%s) count=%u owner=0x%llx loc=0x%llx bold=%d hot=%d hp=%u val=%.2f plan_seed=%u head1=%u%s%s\n",
+                            (unsigned long long)id_serial(a.id), animal_species_token(a.species), animal_kind_token(a.kind),
+                            (unsigned)a.count, (unsigned long long)a.owner, (unsigned long long)a.location,
+                            (int)a.bold, (int)a.hot, (unsigned)a.health, fxd(a.value),
+                            (unsigned)hs0, (unsigned)hs1, nm.empty() ? "" : " name=", nm.c_str());
+            }
+            std::printf("animals summary: %zu rows (%zu herds, %zu wild packs), %llu total heads\n",
+                        aids.size(), herd_rows, wild_rows, (unsigned long long)total_heads);
+        }
+    }
+    if (!prices_ref.empty()) {
+        std::vector<EntityId> sids;
+        if (prices_ref == "all") for (auto& s : w.settlements) sids.push_back(s.id);
+        else sids.push_back((EntityId)settlement_ref(prices_ref));
+        for (EntityId sid : sids) {
+            PriceBoard pb;
+            if (!settlement_prices(w, sid, pb)) { std::fprintf(stderr, "prices: no settlement %s\n", prices_ref.c_str()); return 1; }
+            if (site_json) {
+                std::printf("%s\n", settlement_prices_json(pb).c_str());
+            } else {
+                std::printf("prices %s (#%llu) tick=%lld:\n", theme::town(w, sid).c_str(), (unsigned long long)id_serial(sid), (long long)pb.tick);
+                for (u8 g = 0; g < NUM_GOODS; ++g) {
+                    const PriceGoodRow& r = pb.goods[g];
+                    std::printf("  [%u] %-13s (%-6s) base=%.2f price=%.2f smooth=%.2f ratio=%.2fx trend=%+.2f %-6s stock=%.1f demand=%.1f shock=#%llu\n",
+                                (unsigned)g, theme::good_theme_id(g), good_core_token(g), fxd(r.base), fxd(r.price),
+                                fxd(r.price_smoothed), fxd(r.index_ratio), fxd(r.trend), price_band_token(r.band),
+                                r.stock / 65536.0, r.demand / 65536.0, (unsigned long long)id_serial(r.last_shock_event));
+                }
+            }
+        }
+    }
+    if (show_caravans) {
+        std::vector<PartySnapshot> cs = active_caravans(w);
+        if (site_json) {
+            std::printf("%s\n", caravans_json(cs).c_str());
+        } else {
+            size_t moving = 0;
+            for (const auto& c : cs) {
+                if (c.order != PO_IDLE) ++moving;
+                std::printf("caravan #%llu %s origin=#%llu dest=#%llu progress=%d/1000 pos=(%d,%d) guards=%u str=%.1f cargo=[",
+                            (unsigned long long)id_serial(c.id), party_order_token(c.order),
+                            (unsigned long long)id_serial(c.origin), (unsigned long long)id_serial(c.goal),
+                            (int)c.progress, (int)c.x, (int)c.z, (unsigned)c.troops, fxd(c.strength));
+                for (u8 g = 0; g < NUM_GOODS; ++g) std::printf("%s%.1f", g ? "," : "", c.cargo[g] / 65536.0);
+                std::printf("]\n");
+            }
+            std::printf("caravans summary: %zu active (%zu in transit)\n", cs.size(), moving);
+        }
+    }
+    if (show_situations) {
+        EntityId filter_s = 0;
+        bool inc_closed = situations_all;
+        if (situations_ref == "all") inc_closed = true;
+        else if (situations_ref != "open" && !situations_ref.empty()) filter_s = (EntityId)settlement_ref(situations_ref);
+        std::vector<EntityId> sits = active_situations(w, filter_s, inc_closed);
+        if (site_json) {
+            std::printf("%s\n", situations_json(w, sits).c_str());
+        } else {
+            std::map<u8, u32> by_kind, by_state;
+            for (EntityId sid : sits) {
+                const Situation& s = w.situation(sid);
+                SituationClockInfo ci = situation_clock(w, s, w.tick);
+                by_kind[s.kind]++; by_state[s.state]++;
+                std::vector<EventId> why = event_why_ids(w, s.close_event ? s.close_event : s.event, 6);
+                std::printf("situation #%llu %-15s %-8s place=%s (#%llu) ladder=%-8s stage=%-6s days_left=%lld strikes=%u urgency=%.2f player=%s why=[",
+                            (unsigned long long)id_serial(s.id), situation_kind_token(s.kind), situation_state_token(s.state),
+                            theme::town(w, s.place).c_str(), (unsigned long long)id_serial(s.place),
+                            clock_ladder_token(s.ladder), clock_stage_token(ci.stage), (long long)ci.days_remaining,
+                            (unsigned)s.strikes, fxd(ci.urgency),
+                            event_worldline(w, s.close_event ? s.close_event : s.event, 12) ? "yes" : "no");
+                for (size_t k = 0; k < why.size(); ++k) std::printf("%s#%llu", k ? "->" : "", (unsigned long long)id_serial(why[k]));
+                std::printf("]\n");
+            }
+            std::printf("situations summary: %zu rows (shortage=%u feud=%u threat=%u debt=%u missing=%u caravan_missing=%u; open=%u resolved=%u moot=%u failed=%u)\n",
+                        sits.size(), by_kind[SK_SHORTAGE], by_kind[SK_FEUD], by_kind[SK_THREAT], by_kind[SK_DEBT],
+                        by_kind[SK_MISSING], by_kind[SK_CARAVAN_MISSING],
+                        by_state[SS_OPEN], by_state[SS_RESOLVED], by_state[SS_MOOT], by_state[SS_FAILED]);
+        }
+    }
+    if (why_ev) {
+        std::vector<EventId> chain = event_why_ids(w, why_ev, 12);
+        std::printf("why #%llu (player_linked=%s, depth=%zu):\n",
+                    (unsigned long long)id_serial(why_ev), event_worldline(w, why_ev, 12) ? "true" : "false", chain.size());
+        for (EventId ev : chain) {
+            const Event& e = w.event(ev);
+            std::printf("  #%llu [%s] %s\n", (unsigned long long)id_serial(e.id), theme::date(e.tick).c_str(), theme::describe(w, e).c_str());
         }
     }
 

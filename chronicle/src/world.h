@@ -256,9 +256,11 @@ enum FactionFlag : u32 { FF_ALIVE = 1 };
 struct Party {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
     u8 kind = PK_ARMY; EntityId owner = 0, leader = 0;
+    std::vector<EntityId> notables;      // M4 (§6.8, PRTY v2): escorts / passengers, sorted ascending
     u32 troops = 0;                      // (contract: {type,u16}[6]; one troop type here)
     i32 x = 0, z = 0;                    // armies: position; caravans: start of the current leg
     EntityId goal = 0; u8 order = 0; i32 speed = 0;
+    fx strength = 0;                     // M4 (§6.8, PRTY v2): guard / combat strength
     fx morale = 0, supplies = 0;
     EntityId home = 0;
     EventId cause = 0;
@@ -268,16 +270,44 @@ struct Party {
 };
 enum PartyFlag : u32 { PTF_ALIVE = 1 };
 
+// §6.11 Situation goal predicate (M4, SITU v3).
+struct SituationPredicate {
+    u16 op = 0;
+    EntityId target = 0;
+    u16 field = PF_NONE;
+    u8 cmp = CMP_GE;
+    fx value = 0;
+};
+
 struct Situation {
     EntityId id = 0; u32 flags = 0; Tick created = 0;
     u8 kind = 0; EntityId wanting[3] = {}; EntityId subjects[3] = {};
     EntityId place = 0; fx urgency = 0; Tick due = -1; fx stakes = 0; EventId causes[2] = {}; u8 state = 0;
     // --- extension ---
-    EventId event = 0;                   // the event that opened it (e.g. PlotFormed)
-    // v0.3 (§6.11): predicate is staged [M4]; subkind, strikes, ladder are written (SITU v2).
+    EventId event = 0;                   // the event that opened it (e.g. PlotFormed, SituationOpened)
+    // v0.3/v0.4 (§6.11): predicate, clock_start, close_event landed in M4 (SITU v3).
+    SituationPredicate predicate;
     TagId subkind = 0; u8 strikes = 0, ladder = 0;
+    Tick clock_start = 0;                // start tick of current clock cycle (reset on recurring strikes)
+    EventId close_event = 0;             // SituationClosed event id (0 while open)
 };
-enum SituationState : u8 { SS_OPEN = 0, SS_CLOSED = 1 };
+enum SituationState : u8 { SS_OPEN = 0, SS_CLOSED = 1, SS_RESOLVED = 2, SS_MOOT = 3, SS_FAILED = 4 };
+enum SituationFlag : u32 { SITF_BOIL_APPLIED = 1, SITF_CRISIS_APPLIED = 2 };
+
+// §6.13 Animal (ANML v1, M4): 76 bytes fixed width (16 little-endian scalars, bare u32 name_seed).
+struct Animal {
+    EntityId id = 0; u32 flags = 0; Tick created = 0;
+    TagId species = AS_NONE;
+    u8 kind = AK_LIVESTOCK;
+    EntityId owner = 0;
+    EntityId home = 0, location = 0;
+    u32 name_seed = 0;
+    Tick birth_tick = 0, death_tick = -1;
+    i8 bold = 0, hot = 0;
+    u8 health = 255;
+    fx value = 0;
+    u16 count = 1;
+};
 
 struct Actor { EntityId id; u8 role; };
 struct Event {
@@ -340,6 +370,10 @@ struct Params {
     u8 fire_response = FRS_ORGANISED;
     i32 culture_count = 5;
     i32 notable_budget = 4000;
+    // M4 knobs (§13.1 world scope).
+    fx quests_density = FX_ONE, quests_clock_speed = FX_ONE, fauna_density = FX_ONE;
+    bool quests_moot_enabled = true;
+    i32 days_per_season = 90;
 };
 
 class Knobs;
@@ -359,6 +393,7 @@ struct World {
     std::vector<Faction> factions;
     std::vector<Party> parties;
     std::vector<Situation> situations;
+    std::vector<Animal> animals;         // ANML v1 (M4, §6.13)
     std::vector<Building> buildings;     // BLDG (M3)
     std::vector<Site> sites;             // SITE (M3)
     std::vector<Event> events;
@@ -385,6 +420,8 @@ struct World {
     std::vector<u32> living_row;                        // parallel to living: row ref (bit 31 = hpersons), so scans skip the id lookup
     std::vector<EntityId> live_armies;                  // alive army parties, ascending id
     std::vector<EntityId> live_caravans;                // alive caravan parties, ascending id
+    std::vector<EntityId> live_animals;                 // alive animals, ascending id (M4)
+    std::vector<EntityId> open_situations;              // open M4 situations (non-plot), ascending id (M4)
     u32 fires_burning = 0;                              // settlements with fire_active (the hourly fire scan is skipped at 0)
     std::vector<std::vector<u32>> settlement_buildings; // settlement index -> building indices, ascending slot (= Settlement.buildings)
     // M3 plot index (sites.cpp): building indices by the 256-voxel bucket of their lot centre (every settlement), and
@@ -435,6 +472,9 @@ struct World {
     const Party& party(EntityId id) const { return parties[id_index(id)]; }
     Situation& situation(EntityId id) { return situations[id_index(id)]; }
     const Situation& situation(EntityId id) const { return situations[id_index(id)]; }
+    Animal& animal(EntityId id) { return animals[id_index(id)]; }
+    const Animal& animal(EntityId id) const { return animals[id_index(id)]; }
+    bool animal_exists(EntityId id) const { return id && id_type(id) == T_ANIMAL && id_serial(id) > 0 && id_index(id) < animals.size(); }
     const Event& event(EventId id) const { return events[id_index(id)]; }
     Building& building(EntityId id) { return buildings[id_index(id)]; }
     const Building& building(EntityId id) const { return buildings[id_index(id)]; }
@@ -526,6 +566,10 @@ struct World {
     void hp_index_insert(u32 index);
     void party_died(Party& p);                       // clears PTF_ALIVE and the live_* index
     void party_added(const Party& p);                // after parties.push_back
+    void animal_added(const Animal& a);              // after animals.push_back (M4)
+    void animal_died(Animal& a);                     // clears AF_ALIVE and live_animals (M4)
+    void situation_opened(const Situation& s);       // after situations.push_back (M4)
+    void situation_closed(const Situation& s);       // removes from open_situations (M4)
     void set_settlement_owner(EntityId sid, EntityId new_owner, EventId cause);
     void refresh_province_owner(EntityId prov, EventId cause);
     void appoint_governor(EntityId prov, EventId cause);
@@ -562,6 +606,8 @@ struct World {
 void generate_world(World& w);
 // M3 (sites.cpp): one Site per settlement and the founding-to-year-0 building history; run at the end of worldgen.
 void generate_sites(World& w);
+// M4 (animals.cpp): settlement livestock herds/flocks + wild biome packs; run at the end of worldgen (and on pre-M4 migration).
+void generate_animals(World& w);
 // Resolve knobs into P and R (worldgen.cpp).
 void resolve_params(World& w, const Knobs& k, u64 seed);
 // Valence of an event for one person, from that person's traits and allegiance (world.cpp).

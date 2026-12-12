@@ -41,3 +41,11 @@ build/linux/rng_stream: tools/rng_stream.cpp $(HDR)
 	$(CXX) -std=$(STD) -O2 $(WARN) -Isrc tools/rng_stream.cpp -o $@
 rngstream: build/linux/rng_stream
 .PHONY: rngstream
+
+# M4 verifier regression gate (failing-before / passing-after negative controls)
+LIB_LOBJ = $(filter-out build/linux/cli/chronicle_cli.o,$(LOBJ))
+build/linux/m4_regressions: tests/m4_regressions.cpp $(LIB_LOBJ) $(HDR)
+	@mkdir -p build/linux
+	$(CXX) -std=$(STD) $(CXXFLAGS) $(WARN) -Isrc -Itheme tests/m4_regressions.cpp $(LIB_LOBJ) -o $@ -pthread
+m4_regressions: build/linux/m4_regressions
+.PHONY: m4_regressions

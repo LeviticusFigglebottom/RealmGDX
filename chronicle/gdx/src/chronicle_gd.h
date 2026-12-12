@@ -11,6 +11,8 @@
 
 namespace godot {
 
+class ChronicleView;
+
 class Chronicle : public RefCounted {
     GDCLASS(Chronicle, RefCounted)
 
@@ -58,7 +60,28 @@ public:
     int64_t event_count() const;
     Array events_since(int64_t index, double min_importance, bool major_only) const;
     Array why(int64_t event_id) const;              // cause chain as text, newest first
+    Array why_events(int64_t event_id) const;       // M4: structured cause chain
+    bool worldline(int64_t event_id) const;         // M4 (§9.2): player-linked within 12 hops
     Dictionary get_summary() const;
+
+    // M4 Living Valley views (SIM_CONTRACT v0.4 §6.4, §6.8, §6.11, §6.13, §11.4, §17.2)
+    Ref<ChronicleView> view();
+    Dictionary animal(int64_t animal_id) const;
+    PackedInt64Array animals_at(int64_t place_id) const;
+    PackedInt64Array animals_in_settlement(int64_t settlement_id) const;
+    int64_t animal_head_seed(int64_t animal_id, int64_t head_index) const;
+    Dictionary get_settlement_prices(int64_t settlement_id) const;
+    Dictionary prices(int64_t settlement_id) const;
+    Array get_active_caravans() const;
+    Dictionary party(int64_t party_id) const;
+    Array parties_near(Vector2i vpos, int64_t radius_vox) const;
+    Array get_active_situations(int64_t settlement_id) const;
+    Array get_all_situations(int64_t settlement_id) const;
+    Dictionary situation(int64_t situation_id) const;
+    Dictionary schedule_of(int64_t person_id, int64_t tick) const;
+
+    // M4 Player Deed submission (journaled through P0 two-phase queue, §10.1, §17.3)
+    bool submit_deed(const Dictionary& deed);
 
     // Map (cells of 16 m): biome/height raster, provinces, realm borders
     Vector2i map_size() const;
@@ -88,6 +111,42 @@ private:
     int threads_ = 4;
     bool ok() const { return ch_ && !ch_->world().settlements.empty(); }
     chr::Tick next_arrival() const;
+};
+
+// Read-only ChronicleView facade (SIM_CONTRACT v0.4 §17.2), returned by Chronicle.view().
+class ChronicleView : public RefCounted {
+    GDCLASS(ChronicleView, RefCounted)
+
+public:
+    ChronicleView() = default;
+    ~ChronicleView() override = default;
+    void bind_owner(const Ref<Chronicle>& owner) { owner_ = owner; }
+
+    Dictionary animal(int64_t animal_id) const;
+    PackedInt64Array animals_at(int64_t place_id) const;
+    PackedInt64Array animals_in_settlement(int64_t settlement_id) const;
+    int64_t animal_head_seed(int64_t animal_id, int64_t head_index) const;
+    Dictionary prices(int64_t settlement_id) const;
+    Dictionary get_settlement_prices(int64_t settlement_id) const;
+    Array get_active_caravans() const;
+    Dictionary party(int64_t party_id) const;
+    Array parties_near(Vector2i vpos, int64_t radius_vox) const;
+    Array get_active_situations(int64_t settlement_id) const;
+    Array get_all_situations(int64_t settlement_id) const;
+    Dictionary situation(int64_t situation_id) const;
+    Dictionary schedule_of(int64_t person_id, int64_t tick) const;
+    Array why(int64_t event_id) const;
+    Array why_events(int64_t event_id) const;
+    bool worldline(int64_t event_id) const;
+    Dictionary site_descriptor(int64_t settlement_id) const;
+    Dictionary get_site_descriptor(int64_t settlement_id) const;
+    String get_site_descriptor_json(int64_t settlement_id) const;
+
+protected:
+    static void _bind_methods();
+
+private:
+    Ref<Chronicle> owner_;
 };
 
 } // namespace godot
