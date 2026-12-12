@@ -152,19 +152,24 @@ func setup_default_valley() -> void:
 func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> Dictionary:
 	if chronicle == null or not chronicle.has_method("get_settlements"):
 		return {"ok": false, "error": "invalid Chronicle object"}
-	var live_setls: Array = chronicle.get_settlements()
-	if live_setls.is_empty():
+	if max_settlements <= 0:
+		return {"ok": false, "error": "max_settlements must be >= 1"}
+	var live_setls: Variant = chronicle.get_settlements()
+	if not (live_setls is Array) or (live_setls as Array).is_empty():
 		return {"ok": false, "error": "Chronicle returned 0 settlements"}
-	_settlements.clear()
-	_notables_by_id.clear()
-	_notables_by_setl.clear()
+	var live_arr: Array = live_setls
+	var new_settlements: Dictionary = {}
+	var new_notables_by_id: Dictionary = {}
+	var new_notables_by_setl: Dictionary = {}
 	var picked_ids: Array[int] = []
-	var count := mini(max_settlements, live_setls.size())
+	var count := mini(max_settlements, live_arr.size())
 	var famine_hits := 0
 	var siege_hits := 0
 	var unrest_sum := 0.0
 	for i in count:
-		var s: Dictionary = live_setls[i]
+		if not (live_arr[i] is Dictionary):
+			continue
+		var s: Dictionary = live_arr[i]
 		var sid := int(s.get("id", 1001 + i))
 		picked_ids.append(sid)
 		var is_fam := bool(s.get("famine", false))
@@ -175,7 +180,7 @@ func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> 
 		if is_bsg:
 			siege_hits += 1
 		unrest_sum += unr
-		_settlements[sid] = {
+		new_settlements[sid] = {
 			"id": sid,
 			"name": String(s.get("name", "Town %d" % i)),
 			"tier": int(s.get("tier", 1)),
@@ -184,7 +189,10 @@ func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> 
 			"famine": is_fam,
 			"besieged": is_bsg,
 		}
-		_notables_by_setl[sid] = []
+		new_notables_by_setl[sid] = []
+
+	if picked_ids.is_empty():
+		return {"ok": false, "error": "Chronicle returned no valid settlement records"}
 
 	# Link road graph ring + cross-links deterministically across the valley settlements
 	for i in picked_ids.size():
@@ -195,87 +203,142 @@ func sync_valley_from_chronicle(chronicle: Object, max_settlements: int = 5) -> 
 			var prev := picked_ids[(i + picked_ids.size() - 1) % picked_ids.size()]
 			if not (prev in nbs):
 				nbs.append(prev)
-		(_settlements[sid] as Dictionary)["neighbors"] = nbs
+		(new_settlements[sid] as Dictionary)["neighbors"] = nbs
 
 	if chronicle.has_method("get_notables"):
 		for n_v in chronicle.get_notables(200):
 			if n_v is Dictionary:
 				var nd: Dictionary = n_v
 				var res_id := int(nd.get("residence", 0))
-				if _notables_by_setl.has(res_id):
+				if new_notables_by_setl.has(res_id):
 					var nid := int(nd.get("id", 0))
 					var rec := {"id": nid, "name": String(nd.get("name", "")), "residence": res_id, "role": String(nd.get("role", "merchant"))}
-					_notables_by_id[nid] = rec
-					(_notables_by_setl[res_id] as Array).append(rec)
+					new_notables_by_id[nid] = rec
+					(new_notables_by_setl[res_id] as Array).append(rec)
 
+	_settlements = new_settlements
+	_notables_by_id = new_notables_by_id
+	_notables_by_setl = new_notables_by_setl
 	current_tick = int(chronicle.get_tick())
 	_start_day = current_tick / TICKS_PER_DAY
-	_world_stress["famine"] = clampf(float(famine_hits) / float(maxi(1, count)), 0.0, 1.0)
-	_world_stress["war"] = clampf(float(siege_hits) / float(maxi(1, count)), 0.0, 1.0)
-	_world_stress["unrest"] = clampf(unrest_sum / float(maxi(1, count)), 0.0, 1.0)
+	_world_stress["famine"] = clampf(float(famine_hits) / float(maxi(1, picked_ids.size())), 0.0, 1.0)
+	_world_stress["war"] = clampf(float(siege_hits) / float(maxi(1, picked_ids.size())), 0.0, 1.0)
+	_world_stress["unrest"] = clampf(unrest_sum / float(maxi(1, picked_ids.size())), 0.0, 1.0)
 	return {"ok": true, "settlements_loaded": picked_ids.size(), "settlement_ids": picked_ids}
+
+
+static func _is_finite_num(v: Variant) -> bool:
+	return _BeatEngine._is_finite_num(v)
+
+
+static func _is_valid_int(v: Variant) -> bool:
+	return _BeatEngine._is_valid_int(v)
 
 
 func configure(cfg: Dictionary) -> Dictionary:
 	if not (cfg is Dictionary):
 		return {"ok": false, "error": "config must be a Dictionary"}
+
+	# Validate every field into local candidates FIRST for strict atomicity!
+	var new_density := density_knob
+	var new_ds_name := director_strength_name
+	var new_ds := director_strength
+	var new_dark := dark_events_knob
+	var new_gore := gore_tier
+	var new_vcap := valley_concurrent_cap
+	var new_scap := per_settlement_cap
+	var new_kcd := kind_cooldown_days
+	var new_skcd := settlement_kind_cooldown_days
+	var new_moot := moot_enabled
+	var new_bypass := director_bypass
+	var new_shared := shared_party_credit
+
 	if cfg.has("density"):
-		var d := float(cfg["density"])
-		if is_nan(d) or is_inf(d) or d < 0.0 or d > 3.0:
+		var raw_d: Variant = cfg["density"]
+		if not _is_finite_num(raw_d):
 			return {"ok": false, "error": "invalid density knob"}
-		density_knob = d
+		var d := float(raw_d)
+		if d < 0.0 or d > 3.0:
+			return {"ok": false, "error": "invalid density knob"}
+		new_density = d
 	if cfg.has("director_strength"):
 		var ds_v: Variant = cfg["director_strength"]
 		if ds_v is String:
 			if not DIRECTOR_STRENGTH_SCALE.has(String(ds_v)):
 				return {"ok": false, "error": "unknown director_strength '%s'" % String(ds_v)}
-			director_strength_name = String(ds_v)
-			director_strength = float(DIRECTOR_STRENGTH_SCALE[director_strength_name])
-		else:
+			new_ds_name = String(ds_v)
+			new_ds = float(DIRECTOR_STRENGTH_SCALE[new_ds_name])
+		elif _is_finite_num(ds_v):
 			var dsf := float(ds_v)
-			if is_nan(dsf) or is_inf(dsf) or dsf < 0.0 or dsf > 3.0:
+			if dsf < 0.0 or dsf > 3.0:
 				return {"ok": false, "error": "invalid numeric director_strength"}
-			director_strength = dsf
+			new_ds = dsf
+		else:
+			return {"ok": false, "error": "invalid director_strength type"}
 	if cfg.has("dark_events"):
-		var dk := float(cfg["dark_events"])
-		if is_nan(dk) or is_inf(dk) or dk < 0.0 or dk > 3.0:
+		var raw_dk: Variant = cfg["dark_events"]
+		if not _is_finite_num(raw_dk):
 			return {"ok": false, "error": "invalid dark_events knob"}
-		dark_events_knob = dk
+		var dk := float(raw_dk)
+		if dk < 0.0 or dk > 3.0:
+			return {"ok": false, "error": "invalid dark_events knob"}
+		new_dark = dk
 	if cfg.has("gore_tier"):
-		var gt := String(cfg["gore_tier"])
+		var raw_gt: Variant = cfg["gore_tier"]
+		if not (raw_gt is String):
+			return {"ok": false, "error": "invalid gore_tier"}
+		var gt := String(raw_gt)
 		if not (gt in ["off", "low", "full"]):
 			return {"ok": false, "error": "invalid gore_tier"}
-		gore_tier = gt
+		new_gore = gt
 	if cfg.has("valley_concurrent_cap"):
-		var vc := int(cfg["valley_concurrent_cap"])
+		var raw_vc: Variant = cfg["valley_concurrent_cap"]
+		if not _is_valid_int(raw_vc):
+			return {"ok": false, "error": "invalid valley_concurrent_cap"}
+		var vc := int(raw_vc)
 		if vc < 1 or vc > 64:
 			return {"ok": false, "error": "invalid valley_concurrent_cap"}
-		valley_concurrent_cap = vc
+		new_vcap = vc
 	if cfg.has("per_settlement_cap"):
-		var sc := int(cfg["per_settlement_cap"])
+		var raw_sc: Variant = cfg["per_settlement_cap"]
+		if not _is_valid_int(raw_sc):
+			return {"ok": false, "error": "invalid per_settlement_cap"}
+		var sc := int(raw_sc)
 		if sc < 1 or sc > 16:
 			return {"ok": false, "error": "invalid per_settlement_cap"}
-		per_settlement_cap = sc
+		new_scap = sc
 	if cfg.has("kind_cooldown_days"):
-		var kc := int(cfg["kind_cooldown_days"])
+		var raw_kc: Variant = cfg["kind_cooldown_days"]
+		if not _is_valid_int(raw_kc):
+			return {"ok": false, "error": "invalid kind_cooldown_days"}
+		var kc := int(raw_kc)
 		if kc < 0 or kc > 60:
 			return {"ok": false, "error": "invalid kind_cooldown_days"}
-		kind_cooldown_days = kc
+		new_kcd = kc
 	if cfg.has("settlement_kind_cooldown_days"):
-		var skc := int(cfg["settlement_kind_cooldown_days"])
+		var raw_skc: Variant = cfg["settlement_kind_cooldown_days"]
+		if not _is_valid_int(raw_skc):
+			return {"ok": false, "error": "invalid settlement_kind_cooldown_days"}
+		var skc := int(raw_skc)
 		if skc < 0 or skc > 90:
 			return {"ok": false, "error": "invalid settlement_kind_cooldown_days"}
-		settlement_kind_cooldown_days = skc
+		new_skcd = skc
 	if cfg.has("moot_enabled"):
-		moot_enabled = bool(cfg["moot_enabled"])
+		if not (cfg["moot_enabled"] is bool):
+			return {"ok": false, "error": "invalid moot_enabled"}
+		new_moot = bool(cfg["moot_enabled"])
 	if cfg.has("director_bypass"):
-		director_bypass = bool(cfg["director_bypass"])
+		if not (cfg["director_bypass"] is bool):
+			return {"ok": false, "error": "invalid director_bypass"}
+		new_bypass = bool(cfg["director_bypass"])
 	if cfg.has("shared_party_credit"):
-		shared_party_credit = bool(cfg["shared_party_credit"])
+		if not (cfg["shared_party_credit"] is bool):
+			return {"ok": false, "error": "invalid shared_party_credit"}
+		new_shared = bool(cfg["shared_party_credit"])
 
 	var be_cfg := {
-		"dark_events": dark_events_knob,
-		"gore_tier": gore_tier,
+		"dark_events": new_dark,
+		"gore_tier": new_gore,
 	}
 	if cfg.has("clock_speed"):
 		be_cfg["clock_speed"] = cfg["clock_speed"]
@@ -283,6 +346,23 @@ func configure(cfg: Dictionary) -> Dictionary:
 		be_cfg["twist_rate"] = cfg["twist_rate"]
 	if cfg.has("complication_rate"):
 		be_cfg["complication_rate"] = cfg["complication_rate"]
+	var be_val := beat_engine.validate_knobs(be_cfg)
+	if not bool(be_val["ok"]):
+		return {"ok": false, "error": String(be_val["error"])}
+
+	# Commit atomically
+	density_knob = new_density
+	director_strength_name = new_ds_name
+	director_strength = new_ds
+	dark_events_knob = new_dark
+	gore_tier = new_gore
+	valley_concurrent_cap = new_vcap
+	per_settlement_cap = new_scap
+	kind_cooldown_days = new_kcd
+	settlement_kind_cooldown_days = new_skcd
+	moot_enabled = new_moot
+	director_bypass = new_bypass
+	shared_party_credit = new_shared
 	return beat_engine.configure_knobs(be_cfg)
 
 
@@ -291,8 +371,11 @@ func set_world_stress(stress: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "stress must be a Dictionary"}
 	for k: String in ["famine", "war", "lair_overflow", "unrest"]:
 		if stress.has(k):
-			var v := float(stress[k])
-			if is_nan(v) or is_inf(v) or v < 0.0 or v > 1.0:
+			var raw_v: Variant = stress[k]
+			if not _is_finite_num(raw_v):
+				return {"ok": false, "error": "invalid stress.%s (must be numeric in 0..1)" % k}
+			var v := float(raw_v)
+			if v < 0.0 or v > 1.0:
 				return {"ok": false, "error": "invalid stress.%s (must be in 0..1)" % k}
 	for k: String in ["famine", "war", "lair_overflow", "unrest"]:
 		if stress.has(k):
@@ -499,6 +582,16 @@ func slot_hash(player_slot: int) -> String:
 ## and cooldowns unless `director_bypass == true` (negative control!).
 func try_spawn_situation(forced_kind := "", forced_settlement_id: int = 0, forced_template_id := "", forced_twist_id := "") -> Dictionary:
 	var day := current_tick / TICKS_PER_DAY
+	if _settlements.is_empty():
+		return {"ok": false, "blocked_by": "no_settlements"}
+	if forced_settlement_id < 0:
+		return {"ok": false, "blocked_by": "unknown_settlement"}
+	if not forced_template_id.is_empty() and not catalog.all_templates.has(forced_template_id):
+		return {"ok": false, "blocked_by": "unknown_template"}
+	if not forced_twist_id.is_empty():
+		if not catalog.all_templates.has(forced_twist_id) or (not forced_template_id.is_empty() and forced_twist_id == forced_template_id):
+			return {"ok": false, "blocked_by": "unknown_twist"}
+
 	var active_qs := beat_engine.get_quests_by_state("active")
 	var active_count := active_qs.size()
 
@@ -538,13 +631,6 @@ func try_spawn_situation(forced_kind := "", forced_settlement_id: int = 0, force
 		if not director_bypass and _is_kind_on_cooldown(chosen_sid, chosen_kind, day):
 			return {"ok": false, "blocked_by": "kind_cooldown"}
 
-	# Record cap/cooldown violation telemetry if bypass is active!
-	if director_bypass:
-		if active_count >= valley_concurrent_cap or int(setl_counts.get(chosen_sid, 0)) >= per_settlement_cap:
-			_cap_violations += 1
-		if _is_kind_on_cooldown(chosen_sid, chosen_kind, day):
-			_cooldown_violations += 1
-
 	# Check dark-share ceiling (if dark_events > 0 and active dark share already >= max_dark_share, force non-dark)
 	var eff_forced_tpl := forced_template_id
 	var active_dark := 0
@@ -559,7 +645,6 @@ func try_spawn_situation(forced_kind := "", forced_settlement_id: int = 0, force
 				beat_engine.dark_events_knob = 0.0
 
 	var sid := next_situation_id
-	next_situation_id += 1
 	var recent_tpls := _recent_templates_for_settlement(chosen_sid, day)
 	var sit_stub := {
 		"id": sid,
@@ -580,6 +665,14 @@ func try_spawn_situation(forced_kind := "", forced_settlement_id: int = 0, force
 	beat_engine.dark_events_knob = saved_dark_knob
 	if q.is_empty():
 		return {"ok": false, "blocked_by": "materialize_failed"}
+
+	next_situation_id += 1
+	# Record cap/cooldown violation telemetry if bypass is active!
+	if director_bypass:
+		if active_count >= valley_concurrent_cap or int(setl_counts.get(chosen_sid, 0)) >= per_settlement_cap:
+			_cap_violations += 1
+		if _is_kind_on_cooldown(chosen_sid, chosen_kind, day):
+			_cooldown_violations += 1
 
 	# Track cooldowns & diversity history
 	_last_kind_spawn_day[chosen_kind] = day
@@ -724,8 +817,9 @@ func step_day() -> Dictionary:
 ## Runs a full multi-day valley pacing simulation (default 120 days: Days 1-60 calm, Days 61-120 crisis).
 func simulate_valley_days(total_days: int = 120, crisis_start_day: int = 61) -> Dictionary:
 	if _player_slots.is_empty():
-		var first_sid := _sorted_settlement_ids()[0]
-		join_player(0, first_sid, "Aldric the Wanderer")
+		var sids := _sorted_settlement_ids()
+		if not sids.is_empty():
+			join_player(0, sids[0], "Aldric the Wanderer")
 
 	var series: Array[Dictionary] = []
 	var max_concurrent := 0
@@ -873,7 +967,7 @@ func from_dict(data: Variant) -> Dictionary:
 	if not (data is Dictionary):
 		return {"ok": false, "error": "snapshot is not a Dictionary"}
 	var d: Dictionary = (data as Dictionary).duplicate(true)
-	if String(d.get("format", "")) != "realm-m5-density-director" or int(d.get("version", -1)) != 1:
+	if String(d.get("format", "")) != "realm-m5-density-director" or not _is_valid_int(d.get("version", -1)) or int(d.get("version", -1)) != 1:
 		return {"ok": false, "error": "unsupported format or version"}
 	var expected_hash := String(d.get("state_hash_hex", ""))
 	if expected_hash.length() != 16:
@@ -884,6 +978,83 @@ func from_dict(data: Variant) -> Dictionary:
 	if actual_hash != expected_hash:
 		return {"ok": false, "error": "checksum mismatch (expected %s, got %s)" % [expected_hash, actual_hash]}
 
+	# Parse 64-bit seed / counters losslessly from hex64 (or strict fallback int)
+	var parsed_seed := 1
+	if d.has("world_seed_hex"):
+		var wh := _Rng.from_hex64(String(d["world_seed_hex"]))
+		if not bool(wh["ok"]):
+			return {"ok": false, "error": "corrupt world_seed_hex"}
+		parsed_seed = int(wh["value"])
+	elif d.has("world_seed") and _is_valid_int(d["world_seed"]):
+		parsed_seed = int(d["world_seed"])
+	else:
+		return {"ok": false, "error": "missing or invalid world_seed"}
+
+	var parsed_tick := 0
+	if d.has("current_tick_hex"):
+		var th := _Rng.from_hex64(String(d["current_tick_hex"]))
+		if not bool(th["ok"]):
+			return {"ok": false, "error": "corrupt current_tick_hex"}
+		parsed_tick = int(th["value"])
+	elif _is_valid_int(d.get("current_tick", 0)):
+		parsed_tick = int(d.get("current_tick", 0))
+	else:
+		return {"ok": false, "error": "invalid current_tick"}
+
+	var parsed_next_sid := 500001
+	if d.has("next_situation_id_hex"):
+		var nh := _Rng.from_hex64(String(d["next_situation_id_hex"]))
+		if not bool(nh["ok"]):
+			return {"ok": false, "error": "corrupt next_situation_id_hex"}
+		parsed_next_sid = int(nh["value"])
+	elif _is_valid_int(d.get("next_situation_id", 500001)):
+		parsed_next_sid = int(d.get("next_situation_id", 500001))
+	else:
+		return {"ok": false, "error": "invalid next_situation_id"}
+	if parsed_next_sid <= 0:
+		return {"ok": false, "error": "invalid non-positive next_situation_id"}
+
+	# Validate scalar knobs, caps, and cooldowns BEFORE mutating live state (atomicity!)
+	var raw_dens: Variant = d.get("density_knob", 1.0)
+	var raw_dstr: Variant = d.get("director_strength", 1.0)
+	var raw_dname: Variant = d.get("director_strength_name", "normal")
+	var raw_dark: Variant = d.get("dark_events_knob", 1.0)
+	var raw_gore: Variant = d.get("gore_tier", "low")
+	var raw_vcap: Variant = d.get("valley_concurrent_cap", 6)
+	var raw_scap: Variant = d.get("per_settlement_cap", 2)
+	var raw_kcd: Variant = d.get("kind_cooldown_days", 3)
+	var raw_skcd: Variant = d.get("settlement_kind_cooldown_days", 10)
+	var raw_trw: Variant = d.get("template_repeat_window_days", 30)
+	var raw_mds: Variant = d.get("max_dark_share", 0.55)
+	var raw_add: Variant = d.get("arrival_director_days", 2)
+	if not _is_finite_num(raw_dens) or float(raw_dens) < 0.0 or float(raw_dens) > 3.0:
+		return {"ok": false, "error": "invalid density_knob in snapshot"}
+	if not _is_finite_num(raw_dstr) or float(raw_dstr) < 0.0 or float(raw_dstr) > 3.0:
+		return {"ok": false, "error": "invalid director_strength in snapshot"}
+	if not (raw_dname is String) or not DIRECTOR_STRENGTH_SCALE.has(String(raw_dname)):
+		return {"ok": false, "error": "invalid director_strength_name in snapshot"}
+	if not _is_finite_num(raw_dark) or float(raw_dark) < 0.0 or float(raw_dark) > 3.0:
+		return {"ok": false, "error": "invalid dark_events_knob in snapshot"}
+	if not (raw_gore is String) or not (String(raw_gore) in ["off", "low", "full"]):
+		return {"ok": false, "error": "invalid gore_tier in snapshot"}
+	if not _is_valid_int(raw_vcap) or int(raw_vcap) < 1 or int(raw_vcap) > 64:
+		return {"ok": false, "error": "invalid valley_concurrent_cap in snapshot"}
+	if not _is_valid_int(raw_scap) or int(raw_scap) < 1 or int(raw_scap) > 16:
+		return {"ok": false, "error": "invalid per_settlement_cap in snapshot"}
+	if not _is_valid_int(raw_kcd) or int(raw_kcd) < 0 or int(raw_kcd) > 60:
+		return {"ok": false, "error": "invalid kind_cooldown_days in snapshot"}
+	if not _is_valid_int(raw_skcd) or int(raw_skcd) < 0 or int(raw_skcd) > 90:
+		return {"ok": false, "error": "invalid settlement_kind_cooldown_days in snapshot"}
+	if not _is_valid_int(raw_trw) or int(raw_trw) < 0 or int(raw_trw) > 365:
+		return {"ok": false, "error": "invalid template_repeat_window_days in snapshot"}
+	if not _is_finite_num(raw_mds) or float(raw_mds) < 0.0 or float(raw_mds) > 1.0:
+		return {"ok": false, "error": "invalid max_dark_share in snapshot"}
+	if not _is_valid_int(raw_add) or int(raw_add) < 0 or int(raw_add) > 30:
+		return {"ok": false, "error": "invalid arrival_director_days in snapshot"}
+	for ik: String in ["start_day", "quiet_checks", "nudges_today", "last_nudge_day", "total_nudges", "cap_violations", "cooldown_violations"]:
+		if d.has(ik) and not _is_valid_int(d[ik]):
+			return {"ok": false, "error": "invalid integer field %s in snapshot" % ik}
+
 	# Validate all structural containers BEFORE mutating live state (atomicity!)
 	var raw_setls: Variant = d.get("settlements", null)
 	var raw_slots: Variant = d.get("player_slots", null)
@@ -891,10 +1062,15 @@ func from_dict(data: Variant) -> Dictionary:
 	var raw_stress: Variant = d.get("world_stress", null)
 	var raw_hist: Variant = d.get("recent_kind_history", null)
 	var raw_thist: Variant = d.get("recent_template_history", null)
+	var raw_lksd: Variant = d.get("last_kind_spawn_day", {})
+	var raw_lsksd: Variant = d.get("last_setl_kind_spawn_day", {})
+	var raw_nc: Variant = d.get("nudge_counts", {})
 	if not (raw_setls is Dictionary) or not (raw_slots is Dictionary) or not (raw_engine is Dictionary) or not (raw_stress is Dictionary):
 		return {"ok": false, "error": "corrupt snapshot container types"}
 	if not (raw_hist is Array) or not (raw_thist is Array):
 		return {"ok": false, "error": "corrupt history arrays in snapshot"}
+	if not (raw_lksd is Dictionary) or not (raw_lsksd is Dictionary) or not (raw_nc is Dictionary):
+		return {"ok": false, "error": "corrupt cooldown or nudge dictionaries in snapshot"}
 
 	var new_setls: Dictionary = {}
 	for k in (raw_setls as Dictionary).keys():
@@ -902,14 +1078,40 @@ func from_dict(data: Variant) -> Dictionary:
 		if not (sv is Dictionary):
 			return {"ok": false, "error": "non-Dictionary settlement entry"}
 		var sd: Dictionary = (sv as Dictionary).duplicate(true)
-		var sid := int(sd.get("id", -1))
-		if sid <= 0:
-			return {"ok": false, "error": "invalid settlement id"}
+		var sid := -1
+		if sd.has("id_hex"):
+			var sh := _Rng.from_hex64(String(sd["id_hex"]))
+			if not bool(sh["ok"]):
+				return {"ok": false, "error": "corrupt settlement id_hex"}
+			sid = int(sh["value"])
+			sd.erase("id_hex")
+		elif _is_valid_int(sd.get("id", -1)):
+			sid = int(sd.get("id", -1))
+		if sid <= 0 or str(sid) != String(k):
+			return {"ok": false, "error": "invalid or mismatched settlement id"}
+		if not _is_valid_int(sd.get("tier", 1)):
+			return {"ok": false, "error": "invalid settlement tier"}
+		if sd.has("stress") and (not _is_finite_num(sd["stress"]) or float(sd["stress"]) < 0.0 or float(sd["stress"]) > 1.0):
+			return {"ok": false, "error": "invalid settlement stress"}
+		var nbs: Array = []
+		if sd.has("neighbors_hex"):
+			if not (sd["neighbors_hex"] is Array):
+				return {"ok": false, "error": "corrupt settlement neighbors_hex"}
+			for nbh in sd["neighbors_hex"]:
+				var parsed_nb := _Rng.from_hex64(String(nbh))
+				if not bool(parsed_nb["ok"]):
+					return {"ok": false, "error": "corrupt neighbor hex64"}
+				nbs.append(int(parsed_nb["value"]))
+			sd.erase("neighbors_hex")
+		elif sd.has("neighbors"):
+			if not (sd["neighbors"] is Array):
+				return {"ok": false, "error": "corrupt settlement neighbors"}
+			for nb in sd["neighbors"]:
+				if not _is_valid_int(nb):
+					return {"ok": false, "error": "corrupt neighbor id"}
+				nbs.append(int(nb))
 		sd["id"] = sid
 		sd["tier"] = int(sd.get("tier", 1))
-		var nbs: Array = []
-		for nb in sd.get("neighbors", []):
-			nbs.append(int(nb))
 		sd["neighbors"] = nbs
 		new_setls[sid] = sd
 
@@ -919,9 +1121,37 @@ func from_dict(data: Variant) -> Dictionary:
 		if not (pv is Dictionary):
 			return {"ok": false, "error": "non-Dictionary player_slot entry"}
 		var pd: Dictionary = (pv as Dictionary).duplicate(true)
-		var slot_id := int(pd.get("player_slot", -1))
+		var slot_id := -1
+		if pd.has("player_slot_hex"):
+			var psh := _Rng.from_hex64(String(pd["player_slot_hex"]))
+			if not bool(psh["ok"]):
+				return {"ok": false, "error": "corrupt player_slot_hex"}
+			slot_id = int(psh["value"])
+			pd.erase("player_slot_hex")
+		elif _is_valid_int(pd.get("player_slot", -1)):
+			slot_id = int(pd.get("player_slot", -1))
 		if slot_id < 0 or str(slot_id) != String(sk):
 			return {"ok": false, "error": "invalid negative or mismatched player_slot '%s'" % String(sk)}
+
+		var focus_sid := 0
+		if pd.has("focus_settlement_id_hex"):
+			var fh := _Rng.from_hex64(String(pd["focus_settlement_id_hex"]))
+			if not bool(fh["ok"]):
+				return {"ok": false, "error": "corrupt focus_settlement_id_hex"}
+			focus_sid = int(fh["value"])
+			pd.erase("focus_settlement_id_hex")
+		elif _is_valid_int(pd.get("focus_settlement_id", 0)):
+			focus_sid = int(pd.get("focus_settlement_id", 0))
+		else:
+			return {"ok": false, "error": "corrupt focus_settlement_id for slot %d" % slot_id}
+
+		if not (pd.get("exposed_quests", []) is Array):
+			return {"ok": false, "error": "corrupt exposed_quests for slot %d" % slot_id}
+		var norm_exp: Array = []
+		for eq in pd.get("exposed_quests", []):
+			norm_exp.append(String(eq))
+		pd["exposed_quests"] = norm_exp
+
 		var raw_acc: Variant = pd.get("accepted_quests", null)
 		if not (raw_acc is Dictionary):
 			return {"ok": false, "error": "corrupt accepted_quests for slot %d" % slot_id}
@@ -931,49 +1161,145 @@ func from_dict(data: Variant) -> Dictionary:
 			if not (qev is Dictionary):
 				return {"ok": false, "error": "corrupt accepted quest entry '%s'" % String(qk)}
 			var qed: Dictionary = (qev as Dictionary).duplicate(true)
-			qed["settlement_id"] = int(qed.get("settlement_id", 0))
+			if qed.has("settlement_id_hex"):
+				var qsh := _Rng.from_hex64(String(qed["settlement_id_hex"]))
+				if not bool(qsh["ok"]):
+					return {"ok": false, "error": "corrupt accepted quest settlement_id_hex"}
+				qed["settlement_id"] = int(qsh["value"])
+				qed.erase("settlement_id_hex")
+			elif _is_valid_int(qed.get("settlement_id", 0)):
+				qed["settlement_id"] = int(qed.get("settlement_id", 0))
+			else:
+				return {"ok": false, "error": "corrupt accepted quest settlement_id"}
+			if qed.has("resolved_by_slot_hex"):
+				var qrh := _Rng.from_hex64(String(qed["resolved_by_slot_hex"]))
+				if not bool(qrh["ok"]):
+					return {"ok": false, "error": "corrupt accepted quest resolved_by_slot_hex"}
+				qed["resolved_by_slot"] = int(qrh["value"])
+				qed.erase("resolved_by_slot_hex")
+			elif _is_valid_int(qed.get("resolved_by_slot", -1)):
+				qed["resolved_by_slot"] = int(qed.get("resolved_by_slot", -1))
+			else:
+				return {"ok": false, "error": "corrupt accepted quest resolved_by_slot"}
+			if not _is_valid_int(qed.get("accepted_tick", 0)) or not _is_valid_int(qed.get("closed_tick", -1)):
+				return {"ok": false, "error": "corrupt accepted quest ticks"}
 			qed["accepted_tick"] = int(qed.get("accepted_tick", 0))
 			qed["closed_tick"] = int(qed.get("closed_tick", -1))
-			qed["resolved_by_slot"] = int(qed.get("resolved_by_slot", -1))
 			norm_acc[String(qk)] = qed
+
+		if not _is_valid_int(pd.get("reputation", 0)) or not _is_valid_int(pd.get("coin", 0)) or not _is_valid_int(pd.get("next_seq", 1)):
+			return {"ok": false, "error": "corrupt numeric ledger for slot %d" % slot_id}
+		if not _is_finite_num(pd.get("fame", 0.0)) or not _is_finite_num(pd.get("infamy", 0.0)):
+			return {"ok": false, "error": "corrupt fame/infamy for slot %d" % slot_id}
 		pd["player_slot"] = slot_id
-		pd["focus_settlement_id"] = int(pd.get("focus_settlement_id", 0))
+		pd["focus_settlement_id"] = focus_sid
 		pd["reputation"] = int(pd.get("reputation", 0))
 		pd["coin"] = int(pd.get("coin", 0))
 		pd["next_seq"] = int(pd.get("next_seq", 1))
 		pd["accepted_quests"] = norm_acc
 		new_slots[slot_id] = pd
 
-	var tmp_engine := _BeatEngine.new(catalog, int(d.get("world_seed", 1)))
-	if not tmp_engine.from_dict(raw_engine):
+	var tmp_engine := _BeatEngine.new(catalog, parsed_seed)
+	if not tmp_engine.from_dict(raw_engine) or tmp_engine.world_seed != parsed_seed:
 		return {"ok": false, "error": "corrupt beat_engine state in snapshot"}
 
 	# Validate stress before committing
 	for k: String in ["famine", "war", "lair_overflow", "unrest"]:
-		var sv := float((raw_stress as Dictionary).get(k, -1.0))
-		if is_nan(sv) or is_inf(sv) or sv < 0.0 or sv > 1.0:
+		var raw_sv: Variant = (raw_stress as Dictionary).get(k, null)
+		if not _is_finite_num(raw_sv):
+			return {"ok": false, "error": "corrupt world_stress.%s" % k}
+		var sv := float(raw_sv)
+		if sv < 0.0 or sv > 1.0:
 			return {"ok": false, "error": "corrupt world_stress.%s" % k}
 
+	var new_lksd: Dictionary = {}
+	for k in (raw_lksd as Dictionary).keys():
+		var v: Variant = (raw_lksd as Dictionary)[k]
+		if not _is_valid_int(v):
+			return {"ok": false, "error": "corrupt last_kind_spawn_day entry"}
+		new_lksd[String(k)] = int(v)
+
+	var new_lsksd: Dictionary = {}
+	for k in (raw_lsksd as Dictionary).keys():
+		var v: Variant = (raw_lsksd as Dictionary)[k]
+		if not _is_valid_int(v):
+			return {"ok": false, "error": "corrupt last_setl_kind_spawn_day entry"}
+		new_lsksd[String(k)] = int(v)
+
+	var new_nc: Dictionary = {}
+	for k in (raw_nc as Dictionary).keys():
+		var v: Variant = (raw_nc as Dictionary)[k]
+		if not _is_valid_int(v):
+			return {"ok": false, "error": "corrupt nudge_counts entry"}
+		new_nc[String(k)] = int(v)
+
+	var new_khist: Array[Dictionary] = []
+	for r in raw_hist:
+		if not (r is Dictionary):
+			return {"ok": false, "error": "non-Dictionary entry in recent_kind_history"}
+		var rd: Dictionary = r
+		if not _is_valid_int(rd.get("day", 0)):
+			return {"ok": false, "error": "corrupt day in recent_kind_history"}
+		var hsid := 0
+		if rd.has("settlement_id_hex"):
+			var hsh := _Rng.from_hex64(String(rd["settlement_id_hex"]))
+			if not bool(hsh["ok"]):
+				return {"ok": false, "error": "corrupt settlement_id_hex in recent_kind_history"}
+			hsid = int(hsh["value"])
+		elif _is_valid_int(rd.get("settlement_id", 0)):
+			hsid = int(rd.get("settlement_id", 0))
+		else:
+			return {"ok": false, "error": "corrupt settlement_id in recent_kind_history"}
+		new_khist.append({
+			"day": int(rd.get("day", 0)),
+			"kind": String(rd.get("kind", "")),
+			"settlement_id": hsid,
+			"is_dark": bool(rd.get("is_dark", false)),
+		})
+
+	var new_thist: Array[Dictionary] = []
+	for r in raw_thist:
+		if not (r is Dictionary):
+			return {"ok": false, "error": "non-Dictionary entry in recent_template_history"}
+		var rd: Dictionary = r
+		if not _is_valid_int(rd.get("day", 0)):
+			return {"ok": false, "error": "corrupt day in recent_template_history"}
+		var hsid := 0
+		if rd.has("settlement_id_hex"):
+			var hsh := _Rng.from_hex64(String(rd["settlement_id_hex"]))
+			if not bool(hsh["ok"]):
+				return {"ok": false, "error": "corrupt settlement_id_hex in recent_template_history"}
+			hsid = int(hsh["value"])
+		elif _is_valid_int(rd.get("settlement_id", 0)):
+			hsid = int(rd.get("settlement_id", 0))
+		else:
+			return {"ok": false, "error": "corrupt settlement_id in recent_template_history"}
+		new_thist.append({
+			"day": int(rd.get("day", 0)),
+			"settlement_id": hsid,
+			"template_id": String(rd.get("template_id", "")),
+		})
+
 	# Commit atomically
-	world_seed = int(d.get("world_seed", 1))
-	current_tick = int(d.get("current_tick", 0))
-	next_situation_id = int(d.get("next_situation_id", 500001))
+	world_seed = parsed_seed
+	current_tick = parsed_tick
+	next_situation_id = parsed_next_sid
 	_start_day = int(d.get("start_day", 0))
-	density_knob = float(d.get("density_knob", 1.0))
-	director_strength_name = String(d.get("director_strength_name", "normal"))
-	director_strength = float(d.get("director_strength", 1.0))
-	dark_events_knob = float(d.get("dark_events_knob", 1.0))
-	gore_tier = String(d.get("gore_tier", "low"))
+	density_knob = float(raw_dens)
+	director_strength_name = String(raw_dname)
+	director_strength = float(raw_dstr)
+	dark_events_knob = float(raw_dark)
+	gore_tier = String(raw_gore)
 	moot_enabled = bool(d.get("moot_enabled", true))
 	opening_hook = bool(d.get("opening_hook", true))
-	arrival_director_days = int(d.get("arrival_director_days", 2))
+	arrival_director_days = int(raw_add)
 	shared_party_credit = bool(d.get("shared_party_credit", false))
-	valley_concurrent_cap = int(d.get("valley_concurrent_cap", 6))
-	per_settlement_cap = int(d.get("per_settlement_cap", 2))
-	kind_cooldown_days = int(d.get("kind_cooldown_days", 3))
-	settlement_kind_cooldown_days = int(d.get("settlement_kind_cooldown_days", 10))
-	template_repeat_window_days = int(d.get("template_repeat_window_days", 30))
-	max_dark_share = float(d.get("max_dark_share", 0.55))
+	valley_concurrent_cap = int(raw_vcap)
+	per_settlement_cap = int(raw_scap)
+	kind_cooldown_days = int(raw_kcd)
+	settlement_kind_cooldown_days = int(raw_skcd)
+	template_repeat_window_days = int(raw_trw)
+	max_dark_share = float(raw_mds)
 	director_bypass = bool(d.get("director_bypass", false))
 	_settlements = new_setls
 	_player_slots = new_slots
@@ -984,38 +1310,17 @@ func from_dict(data: Variant) -> Dictionary:
 		"lair_overflow": float((raw_stress as Dictionary)["lair_overflow"]),
 		"unrest": float((raw_stress as Dictionary)["unrest"]),
 	}
-	_last_kind_spawn_day.clear()
-	for k in (d.get("last_kind_spawn_day", {}) as Dictionary).keys():
-		_last_kind_spawn_day[String(k)] = int(d["last_kind_spawn_day"][k])
-	_last_setl_kind_spawn_day.clear()
-	for k in (d.get("last_setl_kind_spawn_day", {}) as Dictionary).keys():
-		_last_setl_kind_spawn_day[String(k)] = int(d["last_setl_kind_spawn_day"][k])
-	_recent_kind_history.clear()
-	for r in raw_hist:
-		if r is Dictionary:
-			_recent_kind_history.append({
-				"day": int((r as Dictionary).get("day", 0)),
-				"kind": String((r as Dictionary).get("kind", "")),
-				"settlement_id": int((r as Dictionary).get("settlement_id", 0)),
-				"is_dark": bool((r as Dictionary).get("is_dark", false)),
-			})
-	_recent_template_history.clear()
-	for r in raw_thist:
-		if r is Dictionary:
-			_recent_template_history.append({
-				"day": int((r as Dictionary).get("day", 0)),
-				"settlement_id": int((r as Dictionary).get("settlement_id", 0)),
-				"template_id": String((r as Dictionary).get("template_id", "")),
-			})
+	_last_kind_spawn_day = new_lksd
+	_last_setl_kind_spawn_day = new_lsksd
+	_recent_kind_history = new_khist
+	_recent_template_history = new_thist
 	_quiet_checks = int(d.get("quiet_checks", 0))
 	_nudges_today = int(d.get("nudges_today", 0))
 	_last_nudge_day = int(d.get("last_nudge_day", -1))
 	_total_nudges = int(d.get("total_nudges", 0))
 	_cap_violations = int(d.get("cap_violations", 0))
 	_cooldown_violations = int(d.get("cooldown_violations", 0))
-	_nudge_counts.clear()
-	for k in (d.get("nudge_counts", {}) as Dictionary).keys():
-		_nudge_counts[String(k)] = int(d["nudge_counts"][k])
+	_nudge_counts = new_nc
 	return {"ok": true, "state_hash": state_hash()}
 
 
@@ -1023,16 +1328,55 @@ func from_dict(data: Variant) -> Dictionary:
 func _to_unsigned_dict() -> Dictionary:
 	var setl_out: Dictionary = {}
 	for sid in _sorted_settlement_ids():
-		setl_out[str(sid)] = (_settlements[sid] as Dictionary).duplicate(true)
+		var sd: Dictionary = (_settlements[sid] as Dictionary).duplicate(true)
+		sd["id_hex"] = _Rng.to_hex64(sid)
+		sd.erase("id")
+		var nb_hex: Array[String] = []
+		for nb in sd.get("neighbors", []):
+			nb_hex.append(_Rng.to_hex64(int(nb)))
+		sd["neighbors_hex"] = nb_hex
+		sd.erase("neighbors")
+		setl_out[str(sid)] = sd
+
 	var slots_out: Dictionary = {}
 	for ps in slot_ids():
-		slots_out[str(ps)] = (_player_slots[ps] as Dictionary).duplicate(true)
+		var pd: Dictionary = (_player_slots[ps] as Dictionary).duplicate(true)
+		pd["player_slot_hex"] = _Rng.to_hex64(ps)
+		pd["focus_settlement_id_hex"] = _Rng.to_hex64(int(pd.get("focus_settlement_id", 0)))
+		pd.erase("player_slot")
+		pd.erase("focus_settlement_id")
+		var acc_out: Dictionary = {}
+		var raw_acc: Dictionary = pd.get("accepted_quests", {})
+		for qk in raw_acc.keys():
+			var qed: Dictionary = (raw_acc[qk] as Dictionary).duplicate(true)
+			qed["settlement_id_hex"] = _Rng.to_hex64(int(qed.get("settlement_id", 0)))
+			qed["resolved_by_slot_hex"] = _Rng.to_hex64(int(qed.get("resolved_by_slot", -1)))
+			qed.erase("settlement_id")
+			qed.erase("resolved_by_slot")
+			acc_out[String(qk)] = qed
+		pd["accepted_quests"] = acc_out
+		slots_out[str(ps)] = pd
+
+	var khist_out: Array = []
+	for rec: Dictionary in _recent_kind_history:
+		var r := rec.duplicate(true)
+		r["settlement_id_hex"] = _Rng.to_hex64(int(r.get("settlement_id", 0)))
+		r.erase("settlement_id")
+		khist_out.append(r)
+
+	var thist_out: Array = []
+	for rec: Dictionary in _recent_template_history:
+		var r := rec.duplicate(true)
+		r["settlement_id_hex"] = _Rng.to_hex64(int(r.get("settlement_id", 0)))
+		r.erase("settlement_id")
+		thist_out.append(r)
+
 	return {
 		"format": "realm-m5-density-director",
 		"version": 1,
-		"world_seed": world_seed,
-		"current_tick": current_tick,
-		"next_situation_id": next_situation_id,
+		"world_seed_hex": _Rng.to_hex64(world_seed),
+		"current_tick_hex": _Rng.to_hex64(current_tick),
+		"next_situation_id_hex": _Rng.to_hex64(next_situation_id),
 		"start_day": _start_day,
 		"density_knob": density_knob,
 		"director_strength_name": director_strength_name,
@@ -1055,8 +1399,8 @@ func _to_unsigned_dict() -> Dictionary:
 		"player_slots": slots_out,
 		"last_kind_spawn_day": _last_kind_spawn_day.duplicate(true),
 		"last_setl_kind_spawn_day": _last_setl_kind_spawn_day.duplicate(true),
-		"recent_kind_history": _recent_kind_history.duplicate(true),
-		"recent_template_history": _recent_template_history.duplicate(true),
+		"recent_kind_history": khist_out,
+		"recent_template_history": thist_out,
 		"quiet_checks": _quiet_checks,
 		"nudges_today": _nudges_today,
 		"last_nudge_day": _last_nudge_day,

@@ -23,7 +23,7 @@
     },
     {
       "gate": "Q1",
-      "message": "Negative controls: caught 3 synthetic token leaks (#missing_good#, {bad_town}, $giver), 5 dev-doc leaks, unknown kind rejected, surface validator tripped",
+      "message": "Negative controls: caught 3 synthetic token leaks (#missing_good#, {bad_town}, $giver), 5 dev-doc leaks, 7 grammar leaks, unknown kind rejected, surface validator tripped",
       "passed": true
     },
     {
@@ -108,12 +108,27 @@
     },
     {
       "gate": "Q5",
-      "message": "Mid-run Save/Load round-trip bit-identical (H=b9fb7727b30184d4, s0=ba785d265065d144, s1=b2f76a7f62e6cdde) + 15-day forward parity exact (H+15d=f4f705338ee6b217)",
+      "message": "Mid-run Save/Load round-trip bit-identical (H=78b5b80a3200cf3a, s0=ba785d265065d144, s1=b2f76a7f62e6cdde) + 15-day forward parity exact (H+15d=7dd4695b48382a6c)",
       "passed": true
     },
     {
       "gate": "Q5",
-      "message": "Adversarial hardening (13 attack vectors): malformed JSON, tampered checksum, bad format, non-Dict/negative slot snapshots, negative/dup/unknown slot joins, NaN knob, negative stress & invalid choice all rejected cleanly (guard_pre=f4f705338ee6b217)",
+      "message": "Adversarial hardening (13 attack vectors): malformed JSON, tampered checksum, bad format, non-Dict/negative slot snapshots, negative/dup/unknown slot joins, NaN knob, negative stress & invalid choice all rejected cleanly (guard_pre=7dd4695b48382a6c)",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Lossless int64 (> 9e15 & negative) JSON round-trip: hex64 edge values, world_seed, next_situation_id & huge player_slot preserved bit-identically",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Edge-case hardening: atomic configure/stress, strict numeric typing, negative/unknown spawn IDs (0 ID leak), 0-settlements sim & NaN/Inf RNG safety all verified",
+      "passed": true
+    },
+    {
+      "gate": "Q5",
+      "message": "Deep checksummed from_dict() hardening: 11 crafted schema/range/type corruptions rejected cleanly with 0 crashes & 0 state mutation",
       "passed": true
     }
   ],
@@ -141,7 +156,7 @@
       "entropy_bits": 3.523,
       "max_concurrent": 6,
       "max_per_settlement": 2,
-      "norm_state_hash": "5fc9100775309413",
+      "norm_state_hash": "450d222a1d9661d1",
       "normalized_entropy": 0.983,
       "quiet_nudges": 6,
       "total_spawned": 53,
@@ -178,14 +193,14 @@
       }
     ],
     "save_load": {
-      "forward_15d_hash": "f4f705338ee6b217",
-      "mid_run_hash": "b9fb7727b30184d4",
+      "forward_15d_hash": "7dd4695b48382a6c",
+      "mid_run_hash": "78b5b80a3200cf3a",
       "slot0_hash": "ba785d265065d144",
       "slot1_hash": "b2f76a7f62e6cdde"
     }
   },
-  "passed": 23,
+  "passed": 26,
   "suite": "m5_quests_director",
-  "suite_hash": "60f4021751980e7c",
-  "total": 23
+  "suite_hash": "ef75ffad622e3dfc",
+  "total": 26
 }

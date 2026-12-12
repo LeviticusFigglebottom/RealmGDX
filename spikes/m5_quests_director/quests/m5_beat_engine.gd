@@ -15,8 +15,8 @@ const TICKS_PER_DAY := _TextFormat.TICKS_PER_DAY
 const TICKS_PER_YEAR := _TextFormat.TICKS_PER_YEAR
 
 const TAVERN_NAMES: Array[String] = [
-	"The Hearth & Barrel", "The Crooked Lantern", "The Millwheel Inn",
-	"The Sunken Flagon", "The Copper Kettle", "The Red Goose"
+	"Hearth & Barrel", "Crooked Lantern", "Millwheel Inn",
+	"Sunken Flagon", "Copper Kettle", "Red Goose"
 ]
 
 const RIVAL_NAMES: Array[String] = [
@@ -105,10 +105,10 @@ const KIND_RESOLUTION_BRANCHES := {
 		{"choice_id": "burn_siege_stores", "category": "lawful", "approach": "sabotage", "label": "Torch the Besiegers' Supply Wagons", "deed": "Arson", "consequence": "threat.cleared_force", "coin": 125, "fame": 0.65, "infamy": 0.1, "rep": 18, "hook": "With their camp stores in smoke, the besiegers break camp and withdraw from #place#."},
 	],
 	"lost_item": [
-		{"choice_id": "buy_or_persuade", "category": "diplomatic", "approach": "persuade", "label": "Persuade the Holder to Return #item#", "deed": "Trade", "consequence": "lost_item.returned_fair", "coin": 75, "fame": 0.45, "infamy": 0.0, "rep": 18, "hook": "You trace the #item# across #place# and bring it back to #giver# without a drop of blood."},
-		{"choice_id": "reclaim_by_steel", "category": "violent", "approach": "fight", "label": "Corner the Thieves and Reclaim #item#", "deed": "Kill", "consequence": "lost_item.reclaimed_force", "coin": 105, "fame": 0.6, "infamy": 0.05, "rep": 20, "hook": "You scatter the cutpurses behind #tavern# and return #giver#'s heirloom with a new history line."},
-		{"choice_id": "fence_heirloom_dark", "category": "dark", "approach": "steal", "label": "Fence #item# to a Private Collector", "deed": "Theft", "consequence": "lost_item.fenced_dark", "coin": 190, "fame": 0.0, "infamy": 0.5, "rep": -22, "hook": "You pocket a steep collector's purse in #other_town# while #giver# searches #place# in vain."},
-		{"choice_id": "watch_seizure", "category": "lawful", "approach": "expose", "label": "Turn the Fence's Ledger Over to the Watch", "deed": "Accuse", "consequence": "template.giver_exposed", "coin": 80, "fame": 0.5, "infamy": 0.0, "rep": 15, "hook": "The watch raids the backroom in #place# and restores #item# by lawful warrant."},
+		{"choice_id": "buy_or_persuade", "category": "diplomatic", "approach": "persuade", "label": "Persuade the Holder to Return the #item#", "deed": "Trade", "consequence": "lost_item.returned_fair", "coin": 75, "fame": 0.45, "infamy": 0.0, "rep": 18, "hook": "You trace the #item# across #place# and bring it back to #giver# without a drop of blood."},
+		{"choice_id": "reclaim_by_steel", "category": "violent", "approach": "fight", "label": "Corner the Thieves and Reclaim the #item#", "deed": "Kill", "consequence": "lost_item.reclaimed_force", "coin": 105, "fame": 0.6, "infamy": 0.05, "rep": 20, "hook": "You scatter the cutpurses behind the #tavern# and return #giver#'s heirloom with a new history line."},
+		{"choice_id": "fence_heirloom_dark", "category": "dark", "approach": "steal", "label": "Fence the #item# to a Private Collector", "deed": "Theft", "consequence": "lost_item.fenced_dark", "coin": 190, "fame": 0.0, "infamy": 0.5, "rep": -22, "hook": "You pocket a steep collector's purse in #other_town# while #giver# searches #place# in vain."},
+		{"choice_id": "watch_seizure", "category": "lawful", "approach": "expose", "label": "Turn the Fence's Ledger Over to the Watch", "deed": "Accuse", "consequence": "template.giver_exposed", "coin": 80, "fame": 0.5, "infamy": 0.0, "rep": 15, "hook": "The watch raids the backroom in #place# and restores the #item# by lawful warrant."},
 	],
 	"fire": [
 		{"choice_id": "bucket_line", "category": "diplomatic", "approach": "labour", "label": "Hold the Bucket Chain and Cut a Firebreak", "deed": "Extinguish", "consequence": "fire.doused_buckets", "coin": 60, "fame": 0.55, "infamy": 0.0, "rep": 22, "hook": "Your firebreak halts the blaze in #place#, saving the neighbouring cottages."},
@@ -118,7 +118,7 @@ const KIND_RESOLUTION_BRANCHES := {
 	"opportunity": [
 		{"choice_id": "win_fair_contest", "category": "diplomatic", "approach": "persuade", "label": "Compete Cleanly and Claim #prize#", "deed": "Gift", "consequence": "opportunity.won_fair", "coin": 85, "fame": 0.55, "infamy": 0.0, "rep": 16, "hook": "You outpace #rival# on the green of #place# and carry off #prize# to tavern cheers."},
 		{"choice_id": "clear_old_ruin", "category": "violent", "approach": "fight", "label": "Fight Through the Ruin for the Hoard", "deed": "Kill", "consequence": "opportunity.cleared_ruin", "coin": 120, "fame": 0.65, "infamy": 0.0, "rep": 14, "hook": "You clear the forgotten barrow near #place# and bring its ancient keepsake into the light."},
-		{"choice_id": "rig_wager_dark", "category": "dark", "approach": "deceive", "label": "Rig the Wager Pot Against #rival#", "deed": "Lie", "consequence": "opportunity.rigged_wager", "coin": 175, "fame": 0.05, "infamy": 0.45, "rep": -16, "hook": "Weighted odds at #tavern# fill your purse at #rival#'s expense in #place#."},
+		{"choice_id": "rig_wager_dark", "category": "dark", "approach": "deceive", "label": "Rig the Wager Pot Against #rival#", "deed": "Lie", "consequence": "opportunity.rigged_wager", "coin": 175, "fame": 0.05, "infamy": 0.45, "rep": -16, "hook": "Weighted odds at the #tavern# fill your purse at #rival#'s expense in #place#."},
 	],
 }
 
@@ -145,32 +145,84 @@ func _init(quest_catalog: _Catalog = null, seed_val: int = 1) -> void:
 	complication_rate = float(catalog.get_knob_default("quests.complication_rate", 1.0))
 
 
-func configure_knobs(cfg: Dictionary) -> Dictionary:
+static func _is_finite_num(v: Variant) -> bool:
+	if (v is int or v is float) and not (v is bool):
+		var fv := float(v)
+		return not is_nan(fv) and not is_inf(fv)
+	return false
+
+
+static func _is_valid_int(v: Variant) -> bool:
+	if v is int and not (v is bool):
+		return true
+	if v is float:
+		var fv := float(v)
+		return not is_nan(fv) and not is_inf(fv) and absf(fv) < 9e15 and absf(fv - round(fv)) < 1e-9
+	return false
+
+
+func validate_knobs(cfg: Dictionary) -> Dictionary:
+	var out := {
+		"ok": true,
+		"error": "",
+		"clock_speed": clock_speed,
+		"twist_rate": twist_rate,
+		"dark_events": dark_events_knob,
+		"gore_tier": gore_tier,
+		"complication_rate": complication_rate,
+	}
 	if cfg.has("clock_speed"):
-		var cs := float(cfg["clock_speed"])
-		if is_nan(cs) or is_inf(cs) or cs <= 0.0 or cs > 10.0:
+		var raw_cs: Variant = cfg["clock_speed"]
+		if not _is_finite_num(raw_cs):
 			return {"ok": false, "error": "invalid clock_speed"}
-		clock_speed = cs
+		var cs := float(raw_cs)
+		if cs <= 0.0 or cs > 10.0:
+			return {"ok": false, "error": "invalid clock_speed"}
+		out["clock_speed"] = cs
 	if cfg.has("twist_rate"):
-		var tr := float(cfg["twist_rate"])
-		if is_nan(tr) or is_inf(tr) or tr < 0.0 or tr > 1.0:
+		var raw_tr: Variant = cfg["twist_rate"]
+		if not _is_finite_num(raw_tr):
 			return {"ok": false, "error": "invalid twist_rate"}
-		twist_rate = tr
+		var tr := float(raw_tr)
+		if tr < 0.0 or tr > 1.0:
+			return {"ok": false, "error": "invalid twist_rate"}
+		out["twist_rate"] = tr
 	if cfg.has("dark_events"):
-		var dk := float(cfg["dark_events"])
-		if is_nan(dk) or is_inf(dk) or dk < 0.0 or dk > 3.0:
+		var raw_dk: Variant = cfg["dark_events"]
+		if not _is_finite_num(raw_dk):
 			return {"ok": false, "error": "invalid dark_events"}
-		dark_events_knob = dk
+		var dk := float(raw_dk)
+		if dk < 0.0 or dk > 3.0:
+			return {"ok": false, "error": "invalid dark_events"}
+		out["dark_events"] = dk
 	if cfg.has("gore_tier"):
-		var gt := String(cfg["gore_tier"])
+		var raw_gt: Variant = cfg["gore_tier"]
+		if not (raw_gt is String):
+			return {"ok": false, "error": "invalid gore_tier"}
+		var gt := String(raw_gt)
 		if not (gt in ["off", "low", "full"]):
 			return {"ok": false, "error": "invalid gore_tier: %s" % gt}
-		gore_tier = gt
+		out["gore_tier"] = gt
 	if cfg.has("complication_rate"):
-		var cr := float(cfg["complication_rate"])
-		if is_nan(cr) or is_inf(cr) or cr < 0.0 or cr > 2.0:
+		var raw_cr: Variant = cfg["complication_rate"]
+		if not _is_finite_num(raw_cr):
 			return {"ok": false, "error": "invalid complication_rate"}
-		complication_rate = cr
+		var cr := float(raw_cr)
+		if cr < 0.0 or cr > 2.0:
+			return {"ok": false, "error": "invalid complication_rate"}
+		out["complication_rate"] = cr
+	return out
+
+
+func configure_knobs(cfg: Dictionary) -> Dictionary:
+	var v := validate_knobs(cfg)
+	if not bool(v["ok"]):
+		return {"ok": false, "error": String(v["error"])}
+	clock_speed = float(v["clock_speed"])
+	twist_rate = float(v["twist_rate"])
+	dark_events_knob = float(v["dark_events"])
+	gore_tier = String(v["gore_tier"])
+	complication_rate = float(v["complication_rate"])
 	return {"ok": true, "error": ""}
 
 
@@ -192,23 +244,34 @@ func materialize_quest(sit: Dictionary, world_ctx: Dictionary, current_tick: int
 	if sk.is_empty() or bundle.is_empty():
 		return {}
 
-	var sid := int(sit.get("id", 0))
+	var raw_sid: Variant = sit.get("id", 0)
+	if not _is_valid_int(raw_sid):
+		return {}
+	var sid := int(raw_sid)
 	if sid <= 0:
 		return {}
 	var qid := "q_%d" % sid
 	var qkind_id := String(bundle["quest_kind"])
-	var place_id := int(sit.get("place", 0))
+	var raw_place: Variant = sit.get("place", 0)
+	var place_id := int(raw_place) if _is_valid_int(raw_place) else 0
 	var state_tok := String(sit.get("state_token", "open"))
+	if not (state_tok in ["open", "active", "resolved", "moot", "failed"]):
+		return {}
 	var quest_state := "active" if state_tok == "open" else state_tok
 
-	var setl_names: Dictionary = world_ctx.get("settlement_names", {})
-	var notable_by_id: Dictionary = world_ctx.get("notables_by_id", {})
-	var notables_by_setl: Dictionary = world_ctx.get("notables_by_settlement", {})
+	if sit.has("stakes"):
+		var raw_stakes: Variant = sit["stakes"]
+		if not _is_finite_num(raw_stakes) or float(raw_stakes) < 0.0:
+			return {}
+
+	var setl_names: Dictionary = world_ctx.get("settlement_names", {}) if world_ctx.get("settlement_names") is Dictionary else {}
+	var notable_by_id: Dictionary = world_ctx.get("notables_by_id", {}) if world_ctx.get("notables_by_id") is Dictionary else {}
+	var notables_by_setl: Dictionary = world_ctx.get("notables_by_settlement", {}) if world_ctx.get("notables_by_settlement") is Dictionary else {}
 	var place_name := String(setl_names.get(place_id, String(sit.get("place_name", "Oakhaven"))))
 	var other_town := _pick_other_settlement(setl_names, place_id, sid)
 
 	# 1. Select Frame Template (QST_Beat) + Optional Compatible Twist (QST_Twist)
-	var recent_templates: Array = options.get("recent_templates", [])
+	var recent_templates: Array = options.get("recent_templates", []) if options.get("recent_templates") is Array else []
 	var forced_tpl := String(options.get("forced_template_id", ""))
 	var frame_id := ""
 	var twist_id := String(options.get("forced_twist_id", ""))
@@ -228,7 +291,7 @@ func materialize_quest(sit: Dictionary, world_ctx: Dictionary, current_tick: int
 	if twist_id.is_empty():
 		twist_id = _select_twist_template(sit_kind, frame_id, sid, current_tick, recent_templates)
 	elif not catalog.all_templates.has(twist_id) or twist_id == frame_id:
-		twist_id = ""
+		return {}
 
 	if not twist_id.is_empty() and bool((catalog.all_templates[twist_id] as Dictionary).get("_is_dark", false)):
 		is_dark = true
@@ -493,8 +556,8 @@ func advance_beat(quest_id: String, player_slot: int, current_tick: int) -> Dict
 
 	var beats: Array = q.get("beats", [])
 	var idx := int(q.get("current_beat_idx", 0))
-	if idx >= beats.size():
-		return {"ok": false, "error": "all beats already completed for %s" % quest_id}
+	if idx < 0 or idx >= beats.size():
+		return {"ok": false, "error": "all beats already completed or invalid beat index for %s" % quest_id}
 
 	var cur_beat: Dictionary = beats[idx]
 	cur_beat["status"] = "completed"
@@ -667,6 +730,8 @@ func resolve_moot(quest_id: String, solver_label: String, cause_summary: String,
 ## Advances an active quest's visible clock ladder to `current_tick`, surfacing complications and
 ## expiring / organically mooting when the due tick is reached.
 func tick_quest(quest_id: String, current_tick: int, world_stress: float = 0.0, moot_enabled: bool = true) -> Dictionary:
+	if is_nan(world_stress) or is_inf(world_stress) or world_stress < 0.0:
+		return {"ok": false, "transition": "", "error": "invalid world_stress"}
 	if not _quests.has(quest_id):
 		return {"ok": false, "transition": ""}
 	var q: Dictionary = _quests[quest_id]
@@ -808,11 +873,20 @@ func to_dict() -> Dictionary:
 		var q: Dictionary = (_quests[qid] as Dictionary).duplicate(true)
 		q["situation_id_hex"] = _Rng.to_hex64(int(q.get("situation_id", 0)))
 		q["settlement_id_hex"] = _Rng.to_hex64(int(q.get("settlement_id", 0)))
+		q["resolved_by_slot_hex"] = _Rng.to_hex64(int(q.get("resolved_by_slot", -1)))
+		q.erase("situation_id")
+		q.erase("settlement_id")
+		q.erase("resolved_by_slot")
+		if q.get("resolution", {}) is Dictionary and not (q["resolution"] as Dictionary).is_empty():
+			var rd: Dictionary = (q["resolution"] as Dictionary).duplicate(true)
+			rd["resolved_by_slot_hex"] = _Rng.to_hex64(int(rd.get("resolved_by_slot", -1)))
+			rd.erase("resolved_by_slot")
+			q["resolution"] = rd
 		q_out[String(qid)] = q
 	return {
 		"format": "realm-m5-beat-engine",
 		"version": 1,
-		"world_seed": world_seed,
+		"world_seed_hex": _Rng.to_hex64(world_seed),
 		"clock_speed": clock_speed,
 		"twist_rate": twist_rate,
 		"dark_events_knob": dark_events_knob,
@@ -826,8 +900,32 @@ func from_dict(data: Variant) -> bool:
 	if not (data is Dictionary):
 		return false
 	var d: Dictionary = data
-	if String(d.get("format", "")) != "realm-m5-beat-engine" or int(d.get("version", -1)) != 1:
+	if String(d.get("format", "")) != "realm-m5-beat-engine" or not _is_valid_int(d.get("version", -1)) or int(d.get("version", -1)) != 1:
 		return false
+
+	var parsed_seed := 1
+	if d.has("world_seed_hex"):
+		var wh := _Rng.from_hex64(String(d["world_seed_hex"]))
+		if not bool(wh["ok"]):
+			return false
+		parsed_seed = int(wh["value"])
+	elif d.has("world_seed"):
+		if not _is_valid_int(d["world_seed"]):
+			return false
+		parsed_seed = int(d["world_seed"])
+	else:
+		return false
+
+	var knob_check := validate_knobs({
+		"clock_speed": d.get("clock_speed", 1.0),
+		"twist_rate": d.get("twist_rate", 0.3),
+		"dark_events": d.get("dark_events_knob", 1.0),
+		"gore_tier": d.get("gore_tier", "low"),
+		"complication_rate": d.get("complication_rate", 1.0),
+	})
+	if not bool(knob_check["ok"]):
+		return false
+
 	var raw_q: Variant = d.get("quests", null)
 	if not (raw_q is Dictionary):
 		return false
@@ -840,66 +938,135 @@ func from_dict(data: Variant) -> bool:
 		var qid := String(qd.get("quest_id", ""))
 		if qid.is_empty() or qid != String(k):
 			return false
+		var sk_tok := String(qd.get("situation_kind", ""))
+		if sk_tok.is_empty() or not catalog.has_situation_kind(sk_tok):
+			return false
 		if not (String(qd.get("state", "")) in ["active", "resolved", "moot", "failed"]):
 			return false
 		if not (qd.get("clock", null) is Dictionary) or not (qd.get("beats", null) is Array):
 			return false
+		if not (qd.get("complications", null) is Array) or not (qd.get("resolution_options", null) is Array):
+			return false
+		if not (qd.get("surfaces", null) is Dictionary) or not (qd.get("active_complication", {}) is Dictionary) or not (qd.get("resolution", {}) is Dictionary):
+			return false
+
 		if qd.has("situation_id_hex"):
 			var sh := _Rng.from_hex64(String(qd["situation_id_hex"]))
 			if not bool(sh["ok"]):
 				return false
 			qd["situation_id"] = int(sh["value"])
 			qd.erase("situation_id_hex")
-		else:
+		elif _is_valid_int(qd.get("situation_id", 0)):
 			qd["situation_id"] = int(qd.get("situation_id", 0))
+		else:
+			return false
+		if int(qd["situation_id"]) <= 0:
+			return false
+
 		if qd.has("settlement_id_hex"):
 			var lh := _Rng.from_hex64(String(qd["settlement_id_hex"]))
 			if not bool(lh["ok"]):
 				return false
 			qd["settlement_id"] = int(lh["value"])
 			qd.erase("settlement_id_hex")
-		else:
+		elif _is_valid_int(qd.get("settlement_id", 0)):
 			qd["settlement_id"] = int(qd.get("settlement_id", 0))
-		qd["current_beat_idx"] = int(qd.get("current_beat_idx", 0))
-		qd["beats_completed"] = int(qd.get("beats_completed", 0))
-		qd["resolved_by_slot"] = int(qd.get("resolved_by_slot", -1))
-		qd["materialized_tick"] = int(qd.get("materialized_tick", 0))
-		qd["closed_tick"] = int(qd.get("closed_tick", -1))
-		# Normalize integer fields inside clock & beats & resolution after JSON float round-trip
-		var cl: Dictionary = qd["clock"]
-		for ik: String in ["ticks_remaining", "days_remaining", "total_ticks", "elapsed_ticks", "created_tick", "due_tick", "strikes", "max_strikes"]:
-			if cl.has(ik):
-				cl[ik] = int(cl[ik])
-		qd["clock"] = cl
+		else:
+			return false
+
+		if qd.has("resolved_by_slot_hex"):
+			var rh := _Rng.from_hex64(String(qd["resolved_by_slot_hex"]))
+			if not bool(rh["ok"]):
+				return false
+			qd["resolved_by_slot"] = int(rh["value"])
+			qd.erase("resolved_by_slot_hex")
+		elif _is_valid_int(qd.get("resolved_by_slot", -1)):
+			qd["resolved_by_slot"] = int(qd.get("resolved_by_slot", -1))
+		else:
+			return false
+		if int(qd["resolved_by_slot"]) < -1:
+			return false
+
+		if not _is_valid_int(qd.get("current_beat_idx", 0)) or not _is_valid_int(qd.get("beats_completed", 0)):
+			return false
 		var norm_beats: Array = []
 		for bv in qd["beats"]:
 			if not (bv is Dictionary):
 				return false
 			var bd: Dictionary = (bv as Dictionary).duplicate(true)
+			if not _is_valid_int(bd.get("beat_idx", 0)) or not _is_valid_int(bd.get("surfaced_tick", -1)):
+				return false
 			bd["beat_idx"] = int(bd.get("beat_idx", 0))
 			bd["surfaced_tick"] = int(bd.get("surfaced_tick", -1))
 			norm_beats.append(bd)
 		qd["beats"] = norm_beats
-		if qd.get("active_complication", {}) is Dictionary and not (qd["active_complication"] as Dictionary).is_empty():
-			(qd["active_complication"] as Dictionary)["surfaced_tick"] = int((qd["active_complication"] as Dictionary).get("surfaced_tick", -1))
-		if qd.get("resolution", {}) is Dictionary and not (qd["resolution"] as Dictionary).is_empty():
+		var cbi := int(qd.get("current_beat_idx", 0))
+		var bcomp := int(qd.get("beats_completed", 0))
+		if cbi < 0 or cbi > norm_beats.size() or bcomp < 0:
+			return false
+		qd["current_beat_idx"] = cbi
+		qd["beats_completed"] = bcomp
+
+		if not _is_valid_int(qd.get("materialized_tick", 0)) or not _is_valid_int(qd.get("closed_tick", -1)):
+			return false
+		qd["materialized_tick"] = int(qd.get("materialized_tick", 0))
+		qd["closed_tick"] = int(qd.get("closed_tick", -1))
+
+		var cl: Dictionary = qd["clock"]
+		for ik: String in ["ticks_remaining", "days_remaining", "total_ticks", "elapsed_ticks", "created_tick", "due_tick", "strikes", "max_strikes"]:
+			if cl.has(ik):
+				if not _is_valid_int(cl[ik]):
+					return false
+				cl[ik] = int(cl[ik])
+		for fk: String in ["progress", "stakes", "urgency"]:
+			if cl.has(fk) and not _is_finite_num(cl[fk]):
+				return false
+		qd["clock"] = cl
+
+		var norm_comps: Array = []
+		for cv in qd["complications"]:
+			if not (cv is Dictionary):
+				return false
+			var cd: Dictionary = (cv as Dictionary).duplicate(true)
+			if not _is_valid_int(cd.get("surfaced_tick", -1)):
+				return false
+			cd["surfaced_tick"] = int(cd.get("surfaced_tick", -1))
+			norm_comps.append(cd)
+		qd["complications"] = norm_comps
+
+		for rov in qd["resolution_options"]:
+			if not (rov is Dictionary):
+				return false
+
+		if not (qd["active_complication"] as Dictionary).is_empty():
+			var acd: Dictionary = qd["active_complication"]
+			if not _is_valid_int(acd.get("surfaced_tick", -1)):
+				return false
+			acd["surfaced_tick"] = int(acd.get("surfaced_tick", -1))
+			qd["active_complication"] = acd
+
+		if not (qd["resolution"] as Dictionary).is_empty():
 			var rd: Dictionary = qd["resolution"]
+			if rd.has("resolved_by_slot_hex"):
+				var rsh := _Rng.from_hex64(String(rd["resolved_by_slot_hex"]))
+				if not bool(rsh["ok"]):
+					return false
+				rd["resolved_by_slot"] = int(rsh["value"])
+				rd.erase("resolved_by_slot_hex")
 			for rik: String in ["resolved_by_slot", "resolved_tick", "coin_reward", "reputation_delta", "callback_days"]:
 				if rd.has(rik):
+					if not _is_valid_int(rd[rik]):
+						return false
 					rd[rik] = int(rd[rik])
 			qd["resolution"] = rd
 		parsed_quests[qid] = qd
 
-	var cfg_check := configure_knobs({
-		"clock_speed": float(d.get("clock_speed", 1.0)),
-		"twist_rate": float(d.get("twist_rate", 0.3)),
-		"dark_events": float(d.get("dark_events_knob", 1.0)),
-		"gore_tier": String(d.get("gore_tier", "low")),
-		"complication_rate": float(d.get("complication_rate", 1.0)),
-	})
-	if not bool(cfg_check["ok"]):
-		return false
-	world_seed = int(d.get("world_seed", 1))
+	world_seed = parsed_seed
+	clock_speed = float(knob_check["clock_speed"])
+	twist_rate = float(knob_check["twist_rate"])
+	dark_events_knob = float(knob_check["dark_events"])
+	gore_tier = String(knob_check["gore_tier"])
+	complication_rate = float(knob_check["complication_rate"])
 	_quests = parsed_quests
 	return true
 
@@ -940,7 +1107,8 @@ func _select_twist_template(sit_kind: String, frame_id: String, sid: int, tick: 
 	var raw_cands := catalog.templates_for_situation(sit_kind, "twist", allow_dark)
 	var cands: Array[String] = []
 	for tid: String in raw_cands:
-		if tid != frame_id:
+		var tpl: Dictionary = catalog.all_templates[tid]
+		if tid != frame_id and String(tpl.get("opened_by", "")).is_empty():
 			cands.append(tid)
 	if cands.is_empty():
 		return ""
@@ -1057,7 +1225,14 @@ func _build_bindings(
 
 	var roles_nouns: Dictionary = catalog.nouns.get("roles", {}) if catalog.nouns.get("roles") is Dictionary else {}
 	var occ_nouns: Dictionary = catalog.nouns.get("threat_occupants", {}) if catalog.nouns.get("threat_occupants") is Dictionary else {}
-	var occ_pool: Array = occ_nouns.get("MonsterTribe", ["wolves"]) if (sit_kind == "threat" and subkind == 1) else occ_nouns.get("BanditCompany", ["bandits"])
+	var occ_raw_pool: Array = occ_nouns.get("MonsterTribe", ["wolves"]) if (sit_kind == "threat" and subkind == 1) else occ_nouns.get("BanditCompany", ["bandits"])
+	var occ_pool: Array = []
+	for ov in occ_raw_pool:
+		var os := String(ov)
+		if not os.begins_with("a ") and not os.begins_with("an "):
+			occ_pool.append(os)
+	if occ_pool.is_empty():
+		occ_pool = ["wolves"] if (sit_kind == "threat" and subkind == 1) else ["bandits"]
 	var occupant_name := String(_Rng.pick_from(occ_pool, world_seed, sid, _Rng.STREAM_QST_BEAT, 6, 0))
 	var official_name := String(_Rng.pick_from(roles_nouns.get("official", ["reeve"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 7, 0))
 	var tavern_name := String(_Rng.pick_from(TAVERN_NAMES, world_seed, sid, _Rng.STREAM_QST_BEAT, 8, 0))
@@ -1068,6 +1243,11 @@ func _build_bindings(
 	var cw_key := stage_tok if clock_words.has(stage_tok) else "simmer"
 	var days_word := String(_Rng.pick_from(clock_words.get(cw_key, ["in a few days"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 10, 0))
 	var item_token := String(_Rng.pick_from(catalog.nouns.get("tokens", ["a tin ring"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 22, 0))
+	var bare_item := item_token
+	if bare_item.begins_with("a "):
+		bare_item = bare_item.substr(2)
+	elif bare_item.begins_with("an "):
+		bare_item = bare_item.substr(3)
 	var med_name := String(_Rng.pick_from(goods_by_tag.get("medicine", ["feverfew"]), world_seed, sid, _Rng.STREAM_QST_BEAT, 23, 0))
 
 	var cult_doctrines: Dictionary = catalog.nouns.get("cult_doctrines", {}) if catalog.nouns.get("cult_doctrines") is Dictionary else {}
@@ -1106,10 +1286,10 @@ func _build_bindings(
 		"days_left": str(days_remaining),
 		"stage": stage_tok,
 		"wanting": giver_name,
-		"item": item_token,
+		"item": bare_item,
 		"token": item_token,
 		"building": "granary",
-		"third": "Factor Hal",
+		"third": "Hal",
 		"other_town": other_town,
 		"culprit": subj1,
 		"medicine": med_name,

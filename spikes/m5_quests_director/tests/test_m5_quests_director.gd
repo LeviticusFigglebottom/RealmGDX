@@ -218,18 +218,19 @@ func _gate_q1_catalog_and_templates(catalog: _Catalog) -> void:
 	_check("Q1", has_chronicle and live_setl_ok,
 		"Live Chronicle GDExtension DLL bridge verified (Chronicle + ChronicleView loaded, 5 live old_empire Y2 settlements synced, H=%s)" % live_hash)
 
-	# Negative controls: catch synthetic token leaks, dev-doc leaks, and unknown Situation kinds
+	# Negative controls: catch synthetic token leaks, dev-doc & grammar leaks, and unknown Situation kinds
 	var neg_tok := _Catalog.find_unresolved_tokens("Bring #missing_good# to {bad_town} for $giver.")
 	var neg_doc := _Catalog.find_dev_doc_leaks("MatterSim burns the Site during plot_forming (template lying_giver) via POL_Justice.")
+	var neg_gram := _Catalog.find_dev_doc_leaks("Master Factor Hal found the a tin ring near the the barn Before the Day 5  with a a map.")
 	var neg_eng := _BeatEngine.new(catalog, 1)
 	var neg_unknown := neg_eng.materialize_quest({"id": 999, "kind_token": "alien_invasion", "place": 1001}, world_ctx, 1440)
 	var neg_surf := _Catalog.validate_quest_surface({
 		"surfaces": {"title": "Broken #token#", "objective": "Inspect Site via MatterSim", "giver_stance": "x", "giver_offer": "x", "giver_thanks": "x", "giver_moot": "x", "ambient_rumour": "x", "ambient_bark": "x", "journal_full": "x", "journal_light": "x", "journal_none": "x"},
 		"beats": [], "complications": [], "resolution_options": [],
 	})
-	_check("Q1", neg_tok.size() == 3 and neg_doc.size() >= 4 and neg_unknown.is_empty() and not bool(neg_surf["ok"]),
-		"Negative controls: caught 3 synthetic token leaks (%s), %d dev-doc leaks, unknown kind rejected, surface validator tripped" % [
-			", ".join(neg_tok), neg_doc.size()
+	_check("Q1", neg_tok.size() == 3 and neg_doc.size() >= 4 and neg_gram.size() >= 6 and neg_unknown.is_empty() and not bool(neg_surf["ok"]),
+		"Negative controls: caught 3 synthetic token leaks (%s), %d dev-doc leaks, %d grammar leaks, unknown kind rejected, surface validator tripped" % [
+			", ".join(neg_tok), neg_doc.size(), neg_gram.size()
 		])
 
 	_metrics["catalog"] = {
@@ -644,6 +645,99 @@ func _gate_q5_save_load_and_adversarial(catalog: _Catalog) -> void:
 		and dir_b.slot_hash(0) == dir_a.slot_hash(0)
 	_check("Q5", adv_ok,
 		"Adversarial hardening (13 attack vectors): malformed JSON, tampered checksum, bad format, non-Dict/negative slot snapshots, negative/dup/unknown slot joins, NaN knob, negative stress & invalid choice all rejected cleanly (guard_pre=%s)" % guard_hash_before)
+
+	# Regression Q5.3: Lossless signed int64 (> 9e15 & negative int64) JSON round-trip fidelity
+	var hex_ok := true
+	for x: int in [0, 1, -1, 9007199254740993, 8152386140832988911, -7046029254386353131, 9223372036854775807, -9223372036854775807 - 1]:
+		var bk := _Rng.from_hex64(_Rng.to_hex64(x))
+		if not bool(bk["ok"]) or int(bk["value"]) != x:
+			hex_ok = false
+	var int64_rt_ok := hex_ok
+	for s64: int in [8152386140832988911, -7046029254386353131]:
+		var d64_a := _Director.new(catalog, s64)
+		d64_a.next_situation_id = 9007199254740997
+		var huge_slot := 9007199254741234
+		d64_a.join_player(huge_slot, 1001, "Highborn")
+		var sp64 := d64_a.try_spawn_situation("succession", 1001, "the_last_heir")
+		var q64_id := String((sp64["quest"] as Dictionary)["quest_id"])
+		d64_a.accept_quest(huge_slot, q64_id)
+		d64_a.resolve_quest_branch(huge_slot, q64_id, "broker_accord")
+		var h64_pre := d64_a.state_hash()
+		var sh64_pre := d64_a.slot_hash(huge_slot)
+		var d64_b := _Director.new(catalog, 1)
+		var lr64 := d64_b.load_json(d64_a.save_json())
+		if not bool(lr64["ok"]) or d64_b.world_seed != s64 or d64_b.beat_engine.world_seed != s64 or d64_b.next_situation_id != d64_a.next_situation_id or d64_b.state_hash() != h64_pre or d64_b.slot_hash(huge_slot) != sh64_pre:
+			int64_rt_ok = false
+	_check("Q5", int64_rt_ok,
+		"Lossless int64 (> 9e15 & negative) JSON round-trip: hex64 edge values, world_seed, next_situation_id & huge player_slot preserved bit-identically")
+
+	# Regression Q5.4: Config atomicity, strict numeric types, negative/unknown spawn IDs, 0-cap/0-settlements, RNG NaN/Inf safety
+	var atom_eng := _BeatEngine.new(catalog, 7)
+	var orig_cs := atom_eng.clock_speed
+	var r_eng_part := atom_eng.configure_knobs({"clock_speed": 2.5, "twist_rate": NAN})
+	var atom_dir := _Director.new(catalog, 7)
+	var atom_pre := atom_dir.state_hash()
+	var r_dir_part := atom_dir.configure({"valley_concurrent_cap": 12, "dark_events": 2.5, "clock_speed": NAN})
+	var r_str_dens := atom_dir.configure({"density": "abc"})
+	var r_cap0_cfg := atom_dir.configure({"valley_concurrent_cap": 0})
+	var r_str_stress := atom_dir.set_world_stress({"famine": "bad"})
+	var r_neg_setl_sp := atom_dir.try_spawn_situation("shortage", -5)
+	var nsid_pre := atom_dir.next_situation_id
+	var r_bad_tpl_sp := atom_dir.try_spawn_situation("feud", 1001, "nonexistent_tpl_xyz")
+	var r_bad_tw_sp := atom_dir.try_spawn_situation("debt", 1001, "old_debt_old_wound", "nonexistent_twist_xyz")
+	var nsid_unleaked := atom_dir.next_situation_id == nsid_pre
+	var r_bad_st_mat := atom_eng.materialize_quest({"id": 77, "kind_token": "shortage", "place": 1001, "state_token": "bogus"}, {"settlement_names": {1001: "Draidor"}}, 1440)
+	var r_nan_st_mat := atom_eng.materialize_quest({"id": 78, "kind_token": "shortage", "place": 1001, "stakes": NAN}, {"settlement_names": {1001: "Draidor"}}, 1440)
+	var q_ok_tick := atom_eng.materialize_quest({"id": 79, "kind_token": "shortage", "place": 1001}, {"settlement_names": {1001: "Draidor"}}, 1440)
+	var r_nan_tick := atom_eng.tick_quest(String(q_ok_tick["quest_id"]), 1440 * 2, NAN)
+	var dir_zero_setl := _Director.new(catalog, 55)
+	dir_zero_setl._settlements.clear()
+	var sp_zero_setl := dir_zero_setl.try_spawn_situation()
+	var rep_zero_setl := dir_zero_setl.simulate_valley_days(5, 3)
+	var rng_safe := _Rng.draw_bell(1, 1, _Rng.STREAM_QST_BEAT, 1, NAN, 0) == 0.0 and _Rng.draw_bell(1, 1, _Rng.STREAM_QST_BEAT, 1, INF, 0) == 0.0
+	for k in 25:
+		if _Rng.pick_weighted_index([NAN, 10.0, INF], 1, k, _Rng.STREAM_QST_BEAT, k, 0) != 1:
+			rng_safe = false
+	var edge_ok := (not bool(r_eng_part["ok"])) and atom_eng.clock_speed == orig_cs \
+		and (not bool(r_dir_part["ok"])) and atom_dir.state_hash() == atom_pre \
+		and (not bool(r_str_dens["ok"])) and (not bool(r_cap0_cfg["ok"])) and (not bool(r_str_stress["ok"])) \
+		and (not bool(r_neg_setl_sp["ok"])) and (not bool(r_bad_tpl_sp["ok"])) and (not bool(r_bad_tw_sp["ok"])) and nsid_unleaked \
+		and r_bad_st_mat.is_empty() and r_nan_st_mat.is_empty() and (not bool(r_nan_tick["ok"])) \
+		and (not bool(sp_zero_setl["ok"])) and String(sp_zero_setl.get("blocked_by", "")) == "no_settlements" and int(rep_zero_setl["total_spawned"]) == 0 \
+		and rng_safe
+	_check("Q5", edge_ok,
+		"Edge-case hardening: atomic configure/stress, strict numeric typing, negative/unknown spawn IDs (0 ID leak), 0-settlements sim & NaN/Inf RNG safety all verified")
+
+	# Regression Q5.5: Deep crafted valid-checksum from_dict() schema validation
+	var resign := func(d: Dictionary) -> Dictionary:
+		d.erase("state_hash_hex")
+		d["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(d))
+		return d
+	var deep_guard_pre := dir_b.state_hash()
+	var deep_ok := true
+	for mut in [
+		["valley_concurrent_cap", 0], ["gore_tier", "bogus"], ["dark_events_knob", -5.0],
+		["last_kind_spawn_day", "NOT_A_DICT"], ["nudge_counts", "NOT_A_DICT"], ["recent_kind_history", ["BAD"]],
+	]:
+		var dd: Dictionary = JSON.parse_string(saved_json)
+		dd[String(mut[0])] = mut[1]
+		if bool(dir_b.from_dict(resign.call(dd))["ok"]):
+			deep_ok = false
+	var d_bad_exp: Dictionary = JSON.parse_string(saved_json)
+	((d_bad_exp["player_slots"] as Dictionary)["0"] as Dictionary)["exposed_quests"] = "BAD"
+	if bool(dir_b.from_dict(resign.call(d_bad_exp))["ok"]):
+		deep_ok = false
+	var valid_ed := dir_b.beat_engine.to_dict()
+	var first_qid := String((valid_ed["quests"] as Dictionary).keys()[0])
+	var test_be := _BeatEngine.new(catalog, 1)
+	for bmut in [["current_beat_idx", -5], ["resolution_options", "BAD"], ["surfaces", "BAD"], ["situation_kind", "unknown_kind"]]:
+		var ed_copy := valid_ed.duplicate(true)
+		((ed_copy["quests"] as Dictionary)[first_qid] as Dictionary)[String(bmut[0])] = bmut[1]
+		if test_be.from_dict(ed_copy):
+			deep_ok = false
+	deep_ok = deep_ok and dir_b.state_hash() == deep_guard_pre
+	_check("Q5", deep_ok,
+		"Deep checksummed from_dict() hardening: 11 crafted schema/range/type corruptions rejected cleanly with 0 crashes & 0 state mutation")
 
 	_metrics["save_load"] = {
 		"mid_run_hash": pre_state_hash,

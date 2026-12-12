@@ -66,7 +66,7 @@ static func draw_int_range(world_seed: int, entity_id: int, stream: int, key: in
 
 ## Deterministic boolean draw against probability p in [0.0, 1.0].
 static func draw_chance(world_seed: int, entity_id: int, stream: int, key: int, n: int, p: float) -> bool:
-	if p <= 0.0:
+	if is_nan(p) or p <= 0.0:
 		return false
 	if p >= 1.0:
 		return true
@@ -75,7 +75,7 @@ static func draw_chance(world_seed: int, entity_id: int, stream: int, key: int, 
 
 ## Irwin-Hall bell distribution in [-2*spread, +2*spread] (SIM_CONTRACT §4.2).
 static func draw_bell(world_seed: int, entity_id: int, stream: int, key: int, spread: float, n: int = 0) -> float:
-	if spread <= 0.0:
+	if is_nan(spread) or is_inf(spread) or spread <= 0.0:
 		return 0.0
 	var s := 0.0
 	for i in 4:
@@ -83,23 +83,35 @@ static func draw_bell(world_seed: int, entity_id: int, stream: int, key: int, sp
 	return (s - 2.0) * spread
 
 
-## Deterministic weighted pick over an Array of positive floats; returns chosen index (or 0 if empty/zero).
+## Deterministic weighted pick over an Array of positive finite floats; returns chosen index (or -1 if empty, 0 if all non-positive/non-finite).
 static func pick_weighted_index(weights: Array, world_seed: int, entity_id: int, stream: int, key: int, n: int = 0) -> int:
 	if weights.is_empty():
 		return -1
+	var clean_weights: Array[float] = []
 	var total := 0.0
 	for w_v in weights:
-		var w := maxf(0.0, float(w_v))
+		var w := 0.0
+		if (w_v is float or w_v is int) and not (w_v is bool):
+			var wf := float(w_v)
+			if not is_nan(wf) and not is_inf(wf) and wf > 0.0:
+				w = wf
+		clean_weights.append(w)
 		total += w
-	if total <= 0.0:
+	if total <= 0.0 or is_nan(total) or is_inf(total):
 		return 0
 	var target := draw_float01(world_seed, entity_id, stream, key, n) * total
 	var acc := 0.0
-	for i in weights.size():
-		acc += maxf(0.0, float(weights[i]))
+	for i in clean_weights.size():
+		var w := clean_weights[i]
+		if w <= 0.0:
+			continue
+		acc += w
 		if target < acc:
 			return i
-	return weights.size() - 1
+	for i in range(clean_weights.size() - 1, -1, -1):
+		if clean_weights[i] > 0.0:
+			return i
+	return 0
 
 
 ## Picks one item deterministically from a non-empty Array.

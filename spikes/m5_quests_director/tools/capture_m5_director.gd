@@ -17,6 +17,8 @@ class _PacingChart extends Control:
 	var paced_series: Array = []
 	var bypass_series: Array = []
 	var valley_cap: int = 6
+	var paced_peak: int = 0
+	var paced_cap_viols: int = 0
 	var crisis_day: int = 61
 	var bypass_peak: int = 20
 	var bypass_cap_viols: int = 0
@@ -109,12 +111,12 @@ class _PacingChart extends Control:
 		draw_string(font, Vector2(cap_lbl_rect.position.x + 6.0, cap_lbl_rect.position.y + 12.0), "HARD VALLEY CAP = %d" % valley_cap, HORIZONTAL_ALIGNMENT_LEFT, 138.0, 10, Color("#fbd376"))
 
 		# Callout annotation box in upper-left calm region
-		var callout_rect := Rect2(pad_l + 8.0, pad_t + 22.0, 395.0, 24.0)
+		var callout_rect := Rect2(pad_l + 8.0, pad_t + 22.0, 405.0, 24.0)
 		draw_rect(callout_rect, Color(0.07, 0.10, 0.16, 0.90), true)
 		draw_rect(callout_rect, Color("#3b4d68"), false, 1.0)
 		draw_string(font, Vector2(callout_rect.position.x + 8.0, callout_rect.position.y + 16.0),
-			"Paced Peak: %d/%d (0 viol.)   |   Bypass Peak: %d (%d cap viol.)" % [valley_cap, valley_cap, bypass_peak, bypass_cap_viols],
-			HORIZONTAL_ALIGNMENT_LEFT, 382.0, 11, Color("#e6eef8"))
+			"Paced Peak: %d/%d (%d viol.)   |   Bypass Peak: %d (%d cap viol.)" % [paced_peak, valley_cap, paced_cap_viols, bypass_peak, bypass_cap_viols],
+			HORIZONTAL_ALIGNMENT_LEFT, 392.0, 11, Color("#e6eef8"))
 
 
 func _initialize() -> void:
@@ -154,6 +156,33 @@ func _run() -> void:
 	dir_bypass.join_player(1, 1004, "Maren")
 	var rep_bypass := dir_bypass.simulate_valley_days(120, 61)
 
+	# Live gore invariance proof (SIM_CONTRACT §14.4)
+	var dir_goff := _Director.new(catalog, 101)
+	dir_goff.configure({"valley_concurrent_cap": 6, "per_settlement_cap": 2, "dark_events": 1.5, "gore_tier": "off"})
+	dir_goff.join_player(0, 1001, "Aldric")
+	dir_goff.simulate_valley_days(60, 31)
+	var dir_gfull := _Director.new(catalog, 101)
+	dir_gfull.configure({"valley_concurrent_cap": 6, "per_settlement_cap": 2, "dark_events": 1.5, "gore_tier": "full"})
+	dir_gfull.join_player(0, 1001, "Aldric")
+	dir_gfull.simulate_valley_days(60, 31)
+	var gore_invariant := dir_goff.sim_pacing_hash() == dir_gfull.sim_pacing_hash()
+
+	# Live 2-player isolation & shared-world MOOT proof (MULTIPLAYER_READY.md)
+	var mp_dir := _Director.new(catalog, 202)
+	mp_dir.join_player(0, 1001, "Aldric")
+	mp_dir.join_player(1, 1004, "Maren")
+	var mp_qa := String((mp_dir.try_spawn_situation("shortage", 1001, "hidden_culprit")["quest"] as Dictionary)["quest_id"])
+	var mp_qc := String((mp_dir.try_spawn_situation("threat", 1002, "sympathetic_target")["quest"] as Dictionary)["quest_id"])
+	var mp_s1_pre := mp_dir.slot_hash(1)
+	mp_dir.accept_quest(0, mp_qa)
+	mp_dir.advance_quest_beat(0, mp_qa)
+	mp_dir.resolve_quest_branch(0, mp_qa, "deliver_relief")
+	var mp_isolated := mp_dir.slot_hash(1) == mp_s1_pre
+	mp_dir.accept_quest(0, mp_qc)
+	mp_dir.accept_quest(1, mp_qc)
+	mp_dir.resolve_quest_branch(0, mp_qc, "slay_captain")
+	var mp_shared_status := String(((mp_dir.get_slot_state(1)["accepted_quests"] as Dictionary)[mp_qc] as Dictionary).get("status", ""))
+
 	# 2. Run live 3+1 generated Quest Multi-Resolution Playthroughs
 	var pdir := _Director.new(catalog, 42)
 	pdir.configure({"dark_events": 1.5, "twist_rate": 1.0, "complication_rate": 1.0})
@@ -185,6 +214,11 @@ func _run() -> void:
 	pdir.advance_quest_beat(0, q4_id)
 	pdir.resolve_quest_moot(q4_id, "the Uliias watch", "The watch seized the stolen heirloom behind the tavern before you arrived.")
 	var q4 := pdir.beat_engine.get_quest(q4_id)
+
+	var surface_leaks := 0
+	for qx: Dictionary in [q1, q2, q3, q4]:
+		var sv := _Catalog.validate_quest_surface(qx)
+		surface_leaks += (sv["token_leaks"] as Array).size() + (sv["doc_leaks"] as Array).size() + (sv["missing"] as Array).size()
 
 	# 3. Render native 1600x900 SubViewport
 	var svp := SubViewport.new()
@@ -228,9 +262,15 @@ func _run() -> void:
 	var sp_hdr := Control.new()
 	sp_hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr_hb.add_child(sp_hdr)
-	hdr_hb.add_child(_badge("12/12 CORE KINDS (+2 EXT)", Color("#1f5a44"), Color("#e8fff5")))
-	hdr_hb.add_child(_badge("31 STORY + 9 DARK = 40 TPLS", Color("#3b2f63"), Color("#efe9ff")))
-	hdr_hb.add_child(_badge("0 LEAKS / 0 SINGLETONS", Color("#1e4668"), Color("#e3f3ff")))
+	var core_n := int(cat_val["core_12_count"])
+	var ext_n := int(cat_val["total_situation_kinds"]) - core_n
+	hdr_hb.add_child(_badge("%d/12 CORE KINDS (+%d EXT)" % [core_n, ext_n], Color("#1f5a44"), Color("#e8fff5")))
+	hdr_hb.add_child(_badge("%d STORY + %d DARK = %d TPLS" % [
+		int(cat_val["story_template_count"]),
+		int(cat_val["dark_template_count"]),
+		int(cat_val["total_template_count"]),
+	], Color("#3b2f63"), Color("#efe9ff")))
+	hdr_hb.add_child(_badge("%d LEAKS / %s" % [surface_leaks, "MP ISOLATED" if mp_isolated else "MP DRIFT"], Color("#1e4668"), Color("#e3f3ff")))
 	hdr_hb.add_child(_lbl("H=%s" % String(rep_norm["state_hash"]).substr(0, 12), 11, Color("#9bb0cc")))
 
 	# MAIN 2-COLUMN SPLIT
@@ -248,8 +288,8 @@ func _run() -> void:
 	left_col.add_theme_constant_override(&"separation", 9)
 	split.add_child(left_col)
 
-	left_col.add_child(_build_12_kind_matrix(cat_val, rep_norm))
-	left_col.add_child(_build_telemetry_panel(rep_norm, rep_zero, rep_high, rep_bypass))
+	left_col.add_child(_build_12_kind_matrix(catalog, cat_val, rep_norm))
+	left_col.add_child(_build_telemetry_panel(rep_norm, rep_zero, rep_high, rep_bypass, gore_invariant, mp_isolated, mp_shared_status))
 
 	# RIGHT COLUMN: 120-Day Pacing Chart + 3 Multi-Resolution Playthrough Cards + Organic MOOT Bar
 	var right_col := VBoxContainer.new()
@@ -274,7 +314,7 @@ func _run() -> void:
 	quit(0)
 
 
-func _build_12_kind_matrix(cat_val: Dictionary, rep_norm: Dictionary) -> PanelContainer:
+func _build_12_kind_matrix(catalog: _Catalog, cat_val: Dictionary, rep_norm: Dictionary) -> PanelContainer:
 	var panel := _panel(Color("#131b28"), Color("#334763"), 9)
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var vb := VBoxContainer.new()
@@ -346,7 +386,7 @@ func _build_12_kind_matrix(cat_val: Dictionary, rep_norm: Dictionary) -> PanelCo
 		bar_hb.add_child(track)
 
 		var fill := ColorRect.new()
-		fill.color = Color("#38bdf8") if is_m5_new else Color("#34d399")
+		fill.color = Color("#f5b841") if is_m5_new else Color("#34d399")
 		fill.position = Vector2(1, 1)
 		fill.size = Vector2(maxf(4.0, 102.0 * (float(sp_c) / float(max_kc))), 10.0)
 		track.add_child(fill)
@@ -355,38 +395,49 @@ func _build_12_kind_matrix(cat_val: Dictionary, rep_norm: Dictionary) -> PanelCo
 
 		hb.add_child(_badge("READY", Color("#1e5b42"), Color("#e8fff4")))
 
-	# Extended contract kinds footer (13. Fire + 14. Opportunity) + color legend
+	# Extended contract kinds footer (computed dynamically from catalog) + color legend
 	var ext_sep := HBoxContainer.new()
 	ext_sep.add_theme_constant_override(&"separation", 6)
 	vb.add_child(ext_sep)
-	ext_sep.add_child(_lbl("EXTENDED CONTRACT KINDS (situation_kinds.json #13-#14):", 10, Color("#7e94b3")))
+	ext_sep.add_child(_lbl("EXTENDED CONTRACT KINDS (situation_kinds.json #13-#%d):" % int(cat_val["total_situation_kinds"]), 10, Color("#7e94b3")))
 
-	for ext_row in [
-		{"idx": 13, "name": "Fire (Contract)", "lad": "HST", "lcol": Color("#7c2d12"), "tpls": "3S/1D", "note": "Hostage-ladder blaze", "tag": "LIVE"},
-		{"idx": 14, "name": "Opportunity (Ext)", "lad": "SLOW", "lcol": Color("#4a3668"), "tpls": "4S/0D", "note": "Contests & treasure lures", "tag": "LIVE"},
-	]:
+	var ext_notes := {
+		"fire": {"label": "Fire (Contract)", "note": "Hostage-ladder blaze"},
+		"opportunity": {"label": "Opportunity (Ext)", "note": "Contests & treasure lures"},
+	}
+	for ei in _Catalog.EXTENDED_SITUATION_KINDS.size():
+		var ek: String = _Catalog.EXTENDED_SITUATION_KINDS[ei]
+		var eladder := catalog.get_clock_ladder_id(ek)
+		var elad_short := "HST" if eladder == "hostage" else ("STD" if eladder == "standard" else ("REC" if eladder == "recurring" else "SLOW"))
+		var elad_col := Color("#7c2d12") if eladder == "hostage" else (Color("#2a4f6e") if eladder == "standard" else Color("#4a3668"))
+		var est_c := catalog.templates_for_situation(ek, "", false).size()
+		var edk_c := catalog.templates_for_situation(ek, "", true).size() - est_c
+		var meta: Dictionary = ext_notes.get(ek, {"label": ek.capitalize(), "note": "Extended kind"})
 		var er := _panel(Color("#141b27"), Color("#29384f"), 4)
 		vb.add_child(er)
 		var ehb := HBoxContainer.new()
 		ehb.add_theme_constant_override(&"separation", 6)
 		er.add_child(ehb)
-		ehb.add_child(_fixed_lbl("%02d. %s" % [int(ext_row["idx"]), String(ext_row["name"])], 132, 10, Color("#b9cce3")))
-		var elad := _badge(String(ext_row["lad"]), ext_row["lcol"], Color("#eef6ff"))
+		ehb.add_child(_fixed_lbl("%02d. %s" % [13 + ei, String(meta["label"])], 132, 10, Color("#b9cce3")))
+		var elad := _badge(elad_short, elad_col, Color("#eef6ff"))
 		elad.custom_minimum_size = Vector2(62, 0)
 		ehb.add_child(elad)
-		ehb.add_child(_fixed_lbl(String(ext_row["tpls"]), 56, 10, Color("#a5b8d0")))
-		ehb.add_child(_fixed_lbl(String(ext_row["note"]), 142, 10, Color("#8ea2bd")))
-		ehb.add_child(_badge(String(ext_row["tag"]), Color("#1d4f6e"), Color("#e3f3ff")))
+		ehb.add_child(_fixed_lbl("%dS/%dD" % [est_c, edk_c], 56, 10, Color("#a5b8d0")))
+		ehb.add_child(_fixed_lbl(String(meta["note"]), 142, 10, Color("#8ea2bd")))
+		ehb.add_child(_badge("LIVE", Color("#1d4f6e"), Color("#e3f3ff")))
 
 	var leg_sp := Control.new()
 	leg_sp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(leg_sp)
-	vb.add_child(_lbl("Gold = 6 New M5 Core Kinds  |  Green = 6 M4 Core Kinds  |  40 Beat Templates (126 beats)", 10, Color("#8ea2bd")))
+	vb.add_child(_lbl("Gold = 6 New M5 Core Kinds  |  Green = 6 M4 Core Kinds  |  %d Beat Templates (%d beats)" % [
+		int(cat_val["total_template_count"]),
+		int(cat_val["total_beats"]),
+	], 10, Color("#8ea2bd")))
 
 	return panel
 
 
-func _build_telemetry_panel(rep_norm: Dictionary, rep_zero: Dictionary, rep_high: Dictionary, rep_bypass: Dictionary) -> PanelContainer:
+func _build_telemetry_panel(rep_norm: Dictionary, rep_zero: Dictionary, rep_high: Dictionary, rep_bypass: Dictionary, gore_invariant: bool, mp_isolated: bool, mp_shared_status: String) -> PanelContainer:
 	var panel := _panel(Color("#131b28"), Color("#334763"), 9)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override(&"separation", 6)
@@ -400,14 +451,17 @@ func _build_telemetry_panel(rep_norm: Dictionary, rep_zero: Dictionary, rep_high
 	grid.add_theme_constant_override(&"v_separation", 6)
 	vb.add_child(grid)
 
-	grid.add_child(_stat_tile("HARD CONCURRENT CAP", "%d / %d  (0 viol.)" % [int(rep_norm["max_concurrent"]), int(rep_norm["valley_cap"])], "Per-settlement max: %d / %d  |  Cooldown viol: 0" % [int(rep_norm["max_per_settlement"]), int(rep_norm["settlement_cap"])], Color("#34d399")))
-	grid.add_child(_stat_tile("VARIETY ENTROPY", "%.2f bits  (%.1f%%)" % [float(rep_norm["entropy_bits"]), float(rep_norm["normalized_entropy"]) * 100.0], "12/12 core kinds active  |  Max share: %.1f%%" % [float(rep_norm["max_kind_share"]) * 100.0], Color("#38bdf8")))
+	grid.add_child(_stat_tile("HARD CONCURRENT CAP", "%d / %d  (%d viol.)" % [int(rep_norm["max_concurrent"]), int(rep_norm["valley_cap"]), int(rep_norm["cap_violations"])], "Per-settlement max: %d / %d  |  Cooldown viol: %d" % [int(rep_norm["max_per_settlement"]), int(rep_norm["settlement_cap"]), int(rep_norm["cooldown_violations"])], Color("#34d399")))
+	grid.add_child(_stat_tile("VARIETY ENTROPY", "%.2f bits  (%.1f%%)" % [float(rep_norm["entropy_bits"]), float(rep_norm["normalized_entropy"]) * 100.0], "%d/12 core kinds active  |  Max share: %.1f%%" % [int(rep_norm["distinct_core_kinds"]), float(rep_norm["max_kind_share"]) * 100.0], Color("#38bdf8")))
 	grid.add_child(_stat_tile("CALM -> CRISIS RESPONSE", "%.2f -> %.2f avg" % [float(rep_norm["calm_avg_active"]), float(rep_norm["crisis_avg_active"])], "Bypass negative control peaked at %d (%d viol.)" % [int(rep_bypass["max_concurrent"]), int(rep_bypass["cap_violations"])], Color("#f5b841")))
-	grid.add_child(_stat_tile("DARK TONE KNOB SCALING", "0.0->%d  |  1.0->%d  |  2.0->%d" % [int(rep_zero["dark_spawned"]), int(rep_norm["dark_spawned"]), int(rep_high["dark_spawned"])], "SIM_CONTRACT §14.4 gore off==full hash exact", Color("#c084fc")))
+	grid.add_child(_stat_tile("DARK TONE KNOB SCALING", "0.0->%d  |  1.0->%d  |  2.0->%d" % [int(rep_zero["dark_spawned"]), int(rep_norm["dark_spawned"]), int(rep_high["dark_spawned"])], "SIM_CONTRACT §14.4 gore off==full %s" % ("hash exact" if gore_invariant else "MISMATCH"), Color("#c084fc")))
 
 	var mp_bar := _panel(Color("#16232e"), Color("#2c506b"), 5)
 	vb.add_child(mp_bar)
-	mp_bar.add_child(_lbl("MULTIPLAYER_READY: Slot 0 <-> Slot 1 Bit-Isolated  |  Shared Sub -> MOOT  |  0 Singletons / 0 Raw RNG", 10, Color("#bae6fd")))
+	mp_bar.add_child(_lbl("MULTIPLAYER_READY: Slot 0 <-> Slot 1 %s  |  Shared Sub -> %s  |  SplitMix64 (0x0A01..0x0A08)" % [
+		"Bit-Isolated" if mp_isolated else "DRIFT",
+		mp_shared_status.to_upper(),
+	], 10, Color("#bae6fd")))
 
 	return panel
 
@@ -420,6 +474,7 @@ func _build_chart_panel(rep_norm: Dictionary, rep_bypass: Dictionary) -> PanelCo
 	vb.add_theme_constant_override(&"separation", 6)
 	panel.add_child(vb)
 
+	var vcap := int(rep_norm["valley_cap"])
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 8)
 	vb.add_child(top)
@@ -427,9 +482,9 @@ func _build_chart_panel(rep_norm: Dictionary, rep_bypass: Dictionary) -> PanelCo
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
-	top.add_child(_badge("— PACED ACTIVE (<=6)", Color("#164a39"), Color("#5ef0b8")))
+	top.add_child(_badge("— PACED ACTIVE (<=%d)" % vcap, Color("#164a39"), Color("#5ef0b8")))
 	top.add_child(_badge("— BYPASS CONTROL", Color("#591c22"), Color("#ff8d8a")))
-	top.add_child(_badge("-- HARD CAP (6)", Color("#574014"), Color("#ffd36e")))
+	top.add_child(_badge("-- HARD CAP (%d)" % vcap, Color("#574014"), Color("#ffd36e")))
 
 	var chart := _PacingChart.new()
 	chart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -437,7 +492,9 @@ func _build_chart_panel(rep_norm: Dictionary, rep_bypass: Dictionary) -> PanelCo
 	chart.custom_minimum_size = Vector2(0, 238)
 	chart.paced_series = rep_norm["daily_series"]
 	chart.bypass_series = rep_bypass["daily_series"]
-	chart.valley_cap = int(rep_norm["valley_cap"])
+	chart.valley_cap = vcap
+	chart.paced_peak = int(rep_norm["max_concurrent"])
+	chart.paced_cap_viols = int(rep_norm["cap_violations"])
 	chart.crisis_day = int(rep_norm["crisis_start_day"])
 	chart.bypass_peak = int(rep_bypass["max_concurrent"])
 	chart.bypass_cap_viols = int(rep_bypass["cap_violations"])
@@ -454,6 +511,10 @@ func _build_resolutions_panel(q1: Dictionary, q2: Dictionary, q3: Dictionary, q4
 	vb.add_theme_constant_override(&"separation", 7)
 	panel.add_child(vb)
 
+	var uniq_hashes: Dictionary = {}
+	for qx: Dictionary in [q1, q2, q3]:
+		uniq_hashes[String(qx.get("branch_hash", ""))] = true
+
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 8)
 	vb.add_child(top)
@@ -461,7 +522,7 @@ func _build_resolutions_panel(q1: Dictionary, q2: Dictionary, q3: Dictionary, q4
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
-	top.add_child(_badge("3 DISTINCT BRANCH HASHES", Color("#254569"), Color("#e2f1ff")))
+	top.add_child(_badge("%d DISTINCT BRANCH HASHES" % uniq_hashes.size(), Color("#254569"), Color("#e2f1ff")))
 
 	var cards_hb := HBoxContainer.new()
 	cards_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL

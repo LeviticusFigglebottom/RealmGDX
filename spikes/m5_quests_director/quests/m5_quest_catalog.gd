@@ -221,7 +221,7 @@ const M5_EXTRA_QUEST_SPECS := {
 			],
 			"duty": [
 				"A relic tied to #place# was taken in the night. Trace who holds it and return it before the feast.",
-				"Someone is auctioning #giver#'s #item# behind #tavern# tonight. Recover it before it disappears for good."
+				"Someone is auctioning #giver#'s #item# behind the #tavern# tonight. Recover it before it disappears for good."
 			]
 		},
 		"thanks": [
@@ -229,12 +229,12 @@ const M5_EXTRA_QUEST_SPECS := {
 			"#giver# clasped the #item# with shaking hands and counted out your silver on the spot."
 		],
 		"moot": [
-			"The town watch caught the fence near #tavern# and returned the #item# to #giver# before you arrived.",
+			"The town watch caught the fence near the #tavern# and returned the #item# to #giver# before you arrived.",
 			"The pedlar pawned the #item# back in #place#, and #giver# bought it straight off the shelf."
 		],
 		"approaches": {
 			"persuade": "Track the current holder in #place# and buy or talk the #item# back peacefully.",
-			"fight": "Corner the thieves behind #tavern# and take the #item# back by steel.",
+			"fight": "Corner the thieves behind the #tavern# and take the #item# back by steel.",
 			"steal": "Lift the #item# cleanly in the dark — or fence it to a rival bidder for triple coin.",
 			"expose": "Hand the pawnbroker's ledger to the watch so the #item# is seized lawfully."
 		}
@@ -270,8 +270,8 @@ const M5_EXTRA_QUEST_SPECS := {
 		"objective": "Follow the rumour spreading through #place# before a rival claims the prize.",
 		"offers": {
 			"worry": [
-				"Half a map and a tall tale are making the rounds at #tavern# in #place# — worth a look if you beat #rival# to it.",
-				"The fair in #place# puts up a fine #prize# this week, and #rival# boasts nobody can take it."
+				"Half a map and a tall tale are making the rounds at the #tavern# in #place# — worth a look if you beat #rival# to it.",
+				"The fair in #place# puts up #prize# this week, and #rival# boasts nobody can take it."
 			]
 		},
 		"thanks": [
@@ -285,7 +285,7 @@ const M5_EXTRA_QUEST_SPECS := {
 		"approaches": {
 			"persuade": "Win the fair contest cleanly and trade honestly for the missing half of the trail.",
 			"fight": "Drive off the beasts guarding the old ruin outside #place# and claim the hoard.",
-			"deceive": "Rig the wager at #tavern# or slip past #rival# with a false lead.",
+			"deceive": "Rig the wager at the #tavern# or slip past #rival# with a false lead.",
 			"expose": "Expose the rigged bout before the organiser and claim the honest winner's purse."
 		}
 	},
@@ -418,14 +418,14 @@ const FALLBACK_CONSEQUENCE_LINES := {
 	"siege.sally_victory": "In #year#, #agent# led a fierce dawn sally from #place# that shattered the besieging camp.",
 	"siege.postern_betrayal": "In #year#, the postern gate of #place# swung open in the dark, and silver changed hands in the smoke.",
 	"lost_item.returned_fair": "In #year#, #agent# traced the #item# through #place# and bought it safely home to #giver#.",
-	"lost_item.reclaimed_force": "In #year#, #agent# cornered the thieves behind #tavern# and took back #giver#'s #item# by steel.",
+	"lost_item.reclaimed_force": "In #year#, #agent# cornered the thieves behind the #tavern# and took back #giver#'s #item# by steel.",
 	"lost_item.fenced_dark": "In #year#, #giver#'s #item# vanished from #place# into a smuggler's pack, leaving #agent# with a heavy purse.",
 	"fire.doused_buckets": "In #year#, #agent# held the bucket line at #place# and saved the street from the flames.",
 	"fire.rescued_trapped": "In #year#, #agent# braved the burning #building# of #place# and carried folk out through the smoke.",
 	"fire.looted_ashes": "In #year#, while the #building# of #place# burned, unseen hands stripped the storeroom bare.",
 	"opportunity.won_fair": "In #year#, #agent# outpaced #rival# and claimed the prize of #place# fairly.",
 	"opportunity.cleared_ruin": "In #year#, #agent# fought through the old ruin near #place# and returned with its forgotten hoard.",
-	"opportunity.rigged_wager": "In #year#, #agent# emptied the wager pot at #tavern# in #place# with a sly hand.",
+	"opportunity.rigged_wager": "In #year#, #agent# emptied the wager pot at the #tavern# in #place# with a sly hand.",
 }
 
 var loaded := false
@@ -679,7 +679,7 @@ func get_situation_text(sit_kind: String) -> Dictionary:
 	if sit_kind == "opportunity":
 		return {
 			"rumour": {
-				"low": ["A pedlar at #tavern# swears there is forgotten silver outside #place#."],
+				"low": ["A pedlar at the #tavern# swears there is forgotten silver outside #place#."],
 				"mid": ["#rival# has been asking about the old ruin near #place#."],
 				"high": ["The fair bell rings in #place# tomorrow, and #prize# waits on the green."],
 			},
@@ -837,12 +837,26 @@ static func render_text(template: String, bindings: Dictionary) -> Dictionary:
 		if not changed:
 			break
 	var unresolved := find_unresolved_tokens(out)
-	var clean := _TextFormat.collapse_spaces(out)
+	var clean := _normalize_articles(_TextFormat.collapse_spaces(out))
 	return {
 		"ok": unresolved.is_empty() and not clean.is_empty(),
 		"text": clean,
 		"unresolved": unresolved,
 	}
+
+
+static func _normalize_articles(text: String) -> String:
+	var out := text
+	var re_the_the := RegEx.new()
+	re_the_the.compile(r'\b(The|the)\s+(?:The|the)\s+')
+	out = re_the_the.sub(out, "$1 ", true)
+	var re_the_a := RegEx.new()
+	re_the_a.compile(r'\b(The|the)\s+an?\s+')
+	out = re_the_a.sub(out, "$1 ", true)
+	var re_a_a := RegEx.new()
+	re_a_a.compile(r'\b(A|a)\s+a\s+')
+	out = re_a_a.sub(out, "$1 ", true)
+	return _TextFormat.collapse_spaces(out)
 
 
 static func find_unresolved_tokens(text: String) -> Array[String]:
@@ -886,6 +900,12 @@ static func find_dev_doc_leaks(text: String) -> Array[String]:
 		[r'^Standard threat\.?$', "placeholder_doc"],
 		[r'^The variant\.?$', "placeholder_doc"],
 		[r'\bthe Day \d+', "grammar_the_Day"],
+		[r'\bBefore the Day\b', "grammar_Before_the_Day"],
+		[r'\b[Tt]he\s+[Tt]he\b', "grammar_double_the"],
+		[r'\b[Tt]he\s+an?\s+', "grammar_the_a"],
+		[r'\b[Aa]\s+a\s+', "grammar_a_a"],
+		[r'\bMaster\s+Factor\b', "grammar_double_title"],
+		[r'  ', "grammar_double_space"],
 	]
 	for p: Array in patterns:
 		var re := RegEx.new()
