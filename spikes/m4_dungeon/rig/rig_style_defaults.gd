@@ -62,6 +62,10 @@ static func _default() -> RigStyle:
 	p[&"fall"] = {torso = _v(-6), head = _v(6), upper_leg_r = _v(-25, 0, -6), lower_leg_r = _v(30),
 		upper_leg_l = _v(-8, 0, 6), lower_leg_l = _v(18),
 		upper_arm_r = _v(-35, 0, -48), lower_arm_r = _v(-20), upper_arm_l = _v(-35, 0, 48), lower_arm_l = _v(-20)}
+	p[&"swim_tread"] = {hips_offset = _v(0, -0.5, 0), torso = _v(18), head = _v(-16),
+		upper_leg_r = _v(-18, 0, -8), lower_leg_r = _v(38), foot_r = _v(22),
+		upper_leg_l = _v(12, 0, 8), lower_leg_l = _v(28), foot_l = _v(18),
+		upper_arm_r = _v(-36, 26, -34), lower_arm_r = _v(-42), upper_arm_l = _v(-36, -26, 34), lower_arm_l = _v(-42)}
 	p[&"land"] = {hips_offset = _v(0, -2.6, -0.6), torso = _v(18), head = _v(-12),
 		upper_leg_r = _v(-62, 0, -5), lower_leg_r = _v(95), foot_r = _v(-33),
 		upper_leg_l = _v(-62, 0, 5), lower_leg_l = _v(95), foot_l = _v(-33),

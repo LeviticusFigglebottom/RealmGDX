@@ -2,12 +2,13 @@ class_name DungeonWalkability
 extends RefCounted
 ## Human-scale 3D capsule reachability & scale lint for procedural M4 dungeons
 ## (docs/SCALE.md, docs/WALKABILITY.md).
-## Mirrors game/tools/walkability.gd's `_Walk` capsule flood-fill:
+## Mirrors game/tools/walkability.gd's `_Walk` capsule flood-fill, with full voxel-level enforcement:
 ##   - Capsule height = 26 voxels, radius = 4.5 voxels, step-up = 4 voxels.
-##   - Headroom >= 32 voxels (2.0 m) over floors and stair treads (>= 26 strictly clear).
-##   - Stairs >= 16 voxels wide, rise <= 4, going >= 5.
-##   - Doors >= 12 x 32 clear opening, unblocked.
-##   - Also computes a shortest walkable capsule path (entrance -> rooms -> hero_room) for CharacterBody3D verification.
+##   - H1 Headroom >= 32 voxels (2.0 m) measured directly over every reached floor & stair tread.
+##   - S3 Stairs >= 16 voxels wide, rise <= 4, going >= 5, headroom >= 32 measured directly in voxels.
+##   - D1 Doors >= 12 x 32 full 2D clear opening rectangle across depth, unblocked at every height.
+##   - Supports arbitrary non-zero `built.origin` cleanly.
+##   - Clearance-aware Dijkstra pathfinding keeps CharacterBody3D centered in corridors, doors, and stairs.
 
 const CAP_H := 26
 const CAP_R := 4.5
@@ -21,17 +22,18 @@ const MIN_DOOR_H := 32
 static func lint(built: Dictionary) -> Dictionary:
 	var vol: VoxelVolume = built.volume
 	var pal: VoxelPalette = built.pal
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
 	var solid := _solid_table(pal)
 	var offs := _disc_offsets()
 	var sz := vol.get_size()
 
-	# Restrict Y scan to dungeon floor range [12 .. 60] for blazing fast flood-fill.
 	var y_lo := 12
 	var y_hi := mini(sz.y - CAP_H - 1, 56)
 	var grid := _WalkGrid.new(vol, solid, Vector3i(0, y_lo, 0), Vector3i(sz.x, y_hi, sz.z), offs)
 
-	var ent: Vector3i = built.entrance_pos
-	var reach := grid.flood(ent)
+	var ent_local: Vector3i = (built.entrance_pos as Vector3i) - origin
+	var hero_local: Vector3i = (built.hero_room_pos as Vector3i) - origin
+	var reach := grid.flood(ent_local)
 	var violations: Array[String] = []
 
 	# 1. Check entrance & every room + hero_room reachability.
@@ -41,21 +43,20 @@ static func lint(built: Dictionary) -> Dictionary:
 	rkeys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	for rid: StringName in rkeys:
 		var r: Dictionary = rooms[rid]
-		var lo: Vector3i = r.lo
-		var hi: Vector3i = r.hi
-		var fy: int = r.floor_y
+		var lo: Vector3i = (r.lo as Vector3i) - origin
+		var hi: Vector3i = (r.hi as Vector3i) - origin
+		var fy: int = int(r.floor_y) - origin.y
 		var rect := Rect2i(lo.x, lo.z, hi.x - lo.x, hi.z - lo.z)
 		var area := grid.reach_area(reach, rect, fy)
 		reached_rooms[rid] = area
 		if area == 0:
 			violations.append("UNREACHABLE_ROOM:%s" % rid)
 
-	var hero_pos: Vector3i = built.hero_room_pos
-	var hero_ok := grid.near(reach, Vector2i(hero_pos.x, hero_pos.z), hero_pos.y, 12)
+	var hero_ok := grid.near(reach, Vector2i(hero_local.x, hero_local.z), hero_local.y, 12)
 	if not hero_ok:
-		violations.append("UNREACHABLE_HERO_ROOM:%s" % hero_pos)
+		violations.append("UNREACHABLE_HERO_ROOM:%s" % built.hero_room_pos)
 
-	# 2. Check headroom over reached floors & stair treads.
+	# 2. Enforce SCALE.md H1 headroom >= 32 over every reached floor & stair tread.
 	var min_head_seen := 999
 	for p: Vector3i in reach:
 		var h := grid.headroom(p.x, p.y, p.z)
@@ -63,10 +64,10 @@ static func lint(built: Dictionary) -> Dictionary:
 			min_head_seen = h
 	if reach.is_empty():
 		violations.append("EMPTY_FLOOD")
-	elif min_head_seen < CAP_H:
-		violations.append("HEADROOM_CAP:%d<%d" % [min_head_seen, CAP_H])
+	elif min_head_seen < MIN_HEAD:
+		violations.append("HEADROOM_LOW:%d<%d" % [min_head_seen, MIN_HEAD])
 
-	# 3. Check all stair links (width >= 16, rise <= 4, going >= 5, headroom >= 32, both ends reached).
+	# 3. Check all stair links directly in voxels (width >= 16, headroom >= 32, rise <= 4, going >= 5, both ends reached).
 	for st: Dictionary in built.stair_links:
 		if int(st.width) < MIN_STAIR_W:
 			violations.append("STAIR_WIDTH:%s:%d<%d" % [st.id, int(st.width), MIN_STAIR_W])
@@ -76,16 +77,21 @@ static func lint(built: Dictionary) -> Dictionary:
 			violations.append("STAIR_GOING:%s:%d<5" % [st.id, int(st.going)])
 		if int(st.min_headroom) < MIN_HEAD:
 			violations.append("STAIR_HEADROOM:%s:%d<%d" % [st.id, int(st.min_headroom), MIN_HEAD])
-		var foot: Vector3i = st.foot
-		var top: Vector3i = st.top
+		var st_meas := _measure_stair_voxels(grid, st, origin)
+		if int(st_meas.min_width) < MIN_STAIR_W:
+			violations.append("STAIR_VOXEL_WIDTH:%s:%d<%d" % [st.id, int(st_meas.min_width), MIN_STAIR_W])
+		if int(st_meas.min_head) < MIN_HEAD:
+			violations.append("STAIR_VOXEL_HEADROOM:%s:%d<%d" % [st.id, int(st_meas.min_head), MIN_HEAD])
+		var foot: Vector3i = (st.foot as Vector3i) - origin
+		var top: Vector3i = (st.top as Vector3i) - origin
 		if not grid.near(reach, Vector2i(foot.x, foot.z), foot.y, 10):
 			violations.append("STAIR_FOOT_UNREACHABLE:%s" % st.id)
 		if not grid.near(reach, Vector2i(top.x, top.z), top.y, 10):
 			violations.append("STAIR_TOP_UNREACHABLE:%s" % st.id)
 
-	# 4. Check all doorways (clear opening >= 12 x 32, no blocking voxels inside opening).
+	# 4. Check all doorways across the FULL 2D rectangle (w x MIN_DOOR_H x depth, SCALE.md D1).
 	for d: Dictionary in built.doors:
-		var base: Vector3i = d.base
+		var base: Vector3i = (d.base as Vector3i) - origin
 		var n: Vector3i = d.n
 		var w: int = d.w
 		var h: int = d.h
@@ -93,36 +99,58 @@ static func lint(built: Dictionary) -> Dictionary:
 		var side := Vector3i(absi(n.z), 0, absi(n.x))
 		if n.x > 0 or n.z < 0:
 			side = -side
-		var clear_w := 0
+		# Longest contiguous run of columns `s` that are 100% clear across ALL y in [0..MIN_DOOR_H) and ALL depth k.
+		var best_clear_w := 0
+		var cur_run := 0
 		for s in range(-w / 2, w - w / 2):
-			var col_ok := true
-			for k in depth:
-				var p := base + side * s - n * k + Vector3i(0, 12, 0)
-				if grid.is_solid(p.x, p.y, p.z):
-					col_ok = false
+			var col_clear := true
+			for y in range(0, MIN_DOOR_H):
+				for k in depth:
+					var p := base + side * s - n * k + Vector3i(0, y, 0)
+					if grid.is_solid(p.x, p.y, p.z):
+						col_clear = false
+						break
+				if not col_clear:
 					break
-			if col_ok:
-				clear_w += 1
+			if col_clear:
+				cur_run += 1
+				if cur_run > best_clear_w:
+					best_clear_w = cur_run
+			else:
+				cur_run = 0
+		# Clear height across a contiguous MIN_DOOR_W span centered in the doorway.
 		var clear_h := 0
+		var h_span_lo := -MIN_DOOR_W / 2
+		var h_span_hi := MIN_DOOR_W - MIN_DOOR_W / 2
 		while clear_h < h + 8:
 			var row_ok := true
-			for k in depth:
-				var p := base - n * k + Vector3i(0, clear_h, 0)
-				if grid.is_solid(p.x, p.y, p.z):
-					row_ok = false
+			for s in range(h_span_lo, h_span_hi):
+				for k in depth:
+					var p := base + side * s - n * k + Vector3i(0, clear_h, 0)
+					if grid.is_solid(p.x, p.y, p.z):
+						row_ok = false
+						break
+				if not row_ok:
 					break
 			if not row_ok:
 				break
 			clear_h += 1
-		if clear_w < MIN_DOOR_W:
-			violations.append("DOOR_BLOCKED_W:%s:%d<%d" % [d.id, clear_w, MIN_DOOR_W])
+		if best_clear_w < MIN_DOOR_W:
+			violations.append("DOOR_BLOCKED_W:%s:%d<%d" % [d.id, best_clear_w, MIN_DOOR_W])
 		if clear_h < MIN_DOOR_H:
 			violations.append("DOOR_BLOCKED_H:%s:%d<%d" % [d.id, clear_h, MIN_DOOR_H])
 
-	# 5. Compute shortest walkable capsule path from entrance -> hero_room_pos for physics walker verification.
-	var path := grid.find_path(ent, hero_pos)
-	if path.is_empty():
+	# 5. Compute clearance-aware walkable capsule paths (forward & reverse) in world coordinates.
+	var path_fwd_local := grid.find_path(ent_local, hero_local)
+	var path_rev_local := grid.find_path(hero_local, ent_local)
+	if path_fwd_local.is_empty():
 		violations.append("NO_WALK_PATH_TO_HERO")
+	var path_fwd: Array[Vector3i] = []
+	for p: Vector3i in path_fwd_local:
+		path_fwd.append(p + origin)
+	var path_rev: Array[Vector3i] = []
+	for p: Vector3i in path_rev_local:
+		path_rev.append(p + origin)
 
 	return {
 		ok = violations.is_empty(),
@@ -130,8 +158,56 @@ static func lint(built: Dictionary) -> Dictionary:
 		reached_cells = reach.size(),
 		reached_rooms = reached_rooms,
 		min_headroom = min_head_seen,
-		path_to_hero = path,
+		path_to_hero = path_fwd,
+		path_from_hero = path_rev,
 	}
+
+
+## Directly measures stair clear width & headroom in the actual voxel volume along the full flight.
+static func _measure_stair_voxels(grid: _WalkGrid, st: Dictionary, origin: Vector3i) -> Dictionary:
+	var lo: Vector3i = (st.lo as Vector3i) - origin
+	var hi: Vector3i = (st.hi as Vector3i) - origin
+	var axis: int = int(st.axis)
+	var y_lo: int = lo.y
+	var y_hi: int = maxi(int((st.top as Vector3i).y - origin.y), lo.y)
+	var s_lo := lo.x if axis == 0 else lo.z
+	var s_hi := hi.x if axis == 0 else hi.z
+	var c_lo := lo.z if axis == 0 else lo.x
+	var c_hi := hi.z if axis == 0 else hi.x
+	var min_w := 999
+	var min_h := 999
+
+	for s in range(s_lo, s_hi):
+		var best_run := 0
+		var cur_run := 0
+		for c in range(c_lo, c_hi):
+			var vx := s if axis == 0 else c
+			var vz := c if axis == 0 else s
+			# Find the tread top surface in [y_lo .. y_hi + 2] (air at y_surf, solid at y_surf - 1).
+			var surf_y := -1
+			for y in range(y_hi + 2, y_lo - 1, -1):
+				if not grid.is_solid(vx, y, vz) and grid.is_solid(vx, y - 1, vz):
+					surf_y = y
+					break
+			if surf_y < 0:
+				cur_run = 0
+				continue
+			var h := grid.headroom(vx, surf_y, vz)
+			if h < min_h:
+				min_h = h
+			if h >= CAP_H:
+				cur_run += 1
+				if cur_run > best_run:
+					best_run = cur_run
+			else:
+				cur_run = 0
+		if best_run < min_w:
+			min_w = best_run
+	if min_w == 999:
+		min_w = 0
+	if min_h == 999:
+		min_h = 0
+	return {min_width = min_w, min_head = min_h}
 
 
 static func _solid_table(pal: VoxelPalette) -> PackedByteArray:
@@ -164,6 +240,7 @@ class _WalkGrid:
 	var ny := 0
 	var pre := PackedInt32Array()
 	var stands := {}
+	var clearance := {}
 	var offs: Array[Vector2i]
 
 	func _init(v: VoxelVolume, sol: PackedByteArray, a: Vector3i, b: Vector3i, o: Array[Vector2i]) -> void:
@@ -187,34 +264,14 @@ class _WalkGrid:
 					var y := lo.y + k
 					acc += solid[data[x + sx * (z + sz * y)]]
 					pre[base + k + 1] = acc
-		var tops := {}
-		for z in sz:
-			for x in sx:
+		# Require solid floor directly under (x, z) itself so standing cells never overhang water pools or pits!
+		for z in range(5, sz - 5):
+			for x in range(5, sx - 5):
 				var base := (z * sx + x) * (ny + 1)
 				var ys := PackedInt32Array()
 				for k in range(1, hi.y - lo.y):
-					if pre[base + k] - pre[base + k - 1] == 1 and pre[base + k + 1] - pre[base + k] == 0:
-						ys.append(k)
-				if not ys.is_empty():
-					tops[Vector2i(x, z)] = ys
-		var sup: Array[Vector2i] = []
-		for dz in range(-2, 3):
-			for dx in range(-2, 3):
-				if dx * dx + dz * dz <= 6:
-					sup.append(Vector2i(dx, dz))
-		for z in range(5, sz - 5):
-			for x in range(5, sx - 5):
-				var cand := {}
-				for so: Vector2i in sup:
-					var t: Variant = tops.get(Vector2i(x + so.x, z + so.y))
-					if t != null:
-						for k: int in t:
-							cand[k] = true
-				if cand.is_empty():
-					continue
-				var base := (z * sx + x) * (ny + 1)
-				var ys := PackedInt32Array()
-				for k: int in cand:
+					if pre[base + k] - pre[base + k - 1] != 1 or pre[base + k + 1] - pre[base + k] != 0:
+						continue
 					if pre[base + k + CAP_H] - pre[base + k] != 0:
 						continue
 					var ok := true
@@ -226,8 +283,21 @@ class _WalkGrid:
 					if ok:
 						ys.append(lo.y + k)
 				if not ys.is_empty():
-					ys.sort()
 					stands[Vector2i(x, z)] = ys
+		# Compute 2D edge clearance (0..4) for each standable column so pathfinding centers in corridors & stairs!
+		for col: Vector2i in stands:
+			var clear := 0
+			for r in range(1, 5):
+				var ring_ok := true
+				for d: Vector2i in [Vector2i(r, 0), Vector2i(-r, 0), Vector2i(0, r), Vector2i(0, -r)]:
+					if not stands.has(col + d):
+						ring_ok = false
+						break
+				if ring_ok:
+					clear = r
+				else:
+					break
+			clearance[col] = clear
 
 	func is_solid(x: int, y: int, z: int) -> bool:
 		if x < 0 or z < 0 or x >= sx or z >= sz or y < 0 or y >= vol.get_size().y:
@@ -278,20 +348,31 @@ class _WalkGrid:
 						q.append(n)
 		return seen
 
-	## BFS shortest walkable capsule path from a to b (subsampled every 6 voxels for crisp physics steering).
+	## Clearance-biased shortest walkable capsule path from a to b (Dial's bucketed Dijkstra: O(V), fast & centered!).
 	func find_path(a: Vector3i, b: Vector3i) -> Array[Vector3i]:
 		var start := nearest_stand(a)
 		var goal := nearest_stand(b)
 		var out: Array[Vector3i] = []
 		if start.x < 0 or goal.x < 0:
 			return out
+		var dist := {start: 0}
 		var par := {start: start}
-		var q: Array[Vector3i] = [start]
-		var h := 0
+		const MAX_W := 16
+		var buckets: Array = []
+		for _bi in MAX_W:
+			buckets.append([])
+		(buckets[0] as Array).append(start)
+		var cur_d := 0
+		var in_q := 1
 		var found := Vector3i(-1, -1, -1)
-		while h < q.size():
-			var p := q[h]
-			h += 1
+		while in_q > 0:
+			while (buckets[cur_d % MAX_W] as Array).is_empty():
+				cur_d += 1
+			var bkt: Array = buckets[cur_d % MAX_W]
+			var p: Vector3i = bkt.pop_back()
+			in_q -= 1
+			if int(dist[p]) < cur_d:
+				continue
 			if Vector2i(p.x - goal.x, p.z - goal.z).length_squared() <= 16 and absi(p.y - goal.y) <= 4:
 				found = p
 				break
@@ -299,13 +380,18 @@ class _WalkGrid:
 				var col := Vector2i(p.x + d.x, p.z + d.y)
 				if not stands.has(col):
 					continue
+				var cl: int = int(clearance.get(col, 0))
+				var step_cost := 1 + (4 - cl) * 3
 				for y: int in stands[col]:
 					if y - p.y > STEP or p.y - y > STEP + 2:
 						continue
 					var n := Vector3i(col.x, y, col.y)
-					if not par.has(n):
+					var nd := cur_d + step_cost
+					if not dist.has(n) or nd < int(dist[n]):
+						dist[n] = nd
 						par[n] = p
-						q.append(n)
+						(buckets[nd % MAX_W] as Array).append(n)
+						in_q += 1
 		if found.x < 0:
 			return out
 		var raw: Array[Vector3i] = []
@@ -315,7 +401,6 @@ class _WalkGrid:
 			cur = par[cur]
 		raw.append(start)
 		raw.reverse()
-		# Thin waypoints cleanly every 8 voxels while preserving all elevation transitions & corners.
 		out.append(raw[0])
 		for i in range(1, raw.size() - 1):
 			var prev := out[-1]

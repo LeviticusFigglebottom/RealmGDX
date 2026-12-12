@@ -33,6 +33,7 @@ var _light := LIGHT_DIR
 
 func _init(dungeon_plan: DungeonPlan = null) -> void:
 	plan = dungeon_plan if dungeon_plan != null else DungeonPlan.new()
+	pal.apply_biome_tint(plan.biome)
 	nx = plan.size.x
 	ny = plan.size.y
 	nz = plan.size.z
@@ -184,8 +185,24 @@ func _wall_voxel(p: Vector3i, inward: Vector3i, u: int, height: int, wall_style 
 			return
 		put(p.x, p.y, p.z, &"cstone", shade)
 		return
+	if wall_style == &"rock_cave":
+		# Rugged subterranean basalt & ochre flowstone veins (flush joints so torch brackets & stairs never snag).
+		var c_rk := cobble(u, p.y, 13.0)
+		if c_rk.x < 1.1:
+			put(p.x, p.y, p.z, &"dmortar", 0)
+			return
+		var streak := VoxelVolume.value_noise(u / 5.5, p.y / 14.0, 29)
+		if streak > 0.78:
+			put(p.x, p.y, p.z, &"dplaster", int(streak * 3.0) % 3)
+			return
+		var rsh := int(c_rk.y * 3.99)
+		put(p.x, p.y, p.z, &"drock" if c_rk.y < 0.55 else &"dcobble", rsh)
+		return
 	var c := cobble(u, p.y, 11.0)
 	if c.x < 1.0:
+		if wall_style == &"cobble_flush":
+			put(p.x, p.y, p.z, &"dmortar", 0)
+			return
 		volume.set_voxel(p.x, p.y, p.z, 0)
 		put(behind.x, behind.y, behind.z, &"dmortar")
 		return
@@ -350,6 +367,11 @@ func _frame_box(axis: int, s0: int, s1: int, c0: int, c1: int, y0: int, y1: int,
 
 func torch(at: Vector3i, n: Vector3i) -> void:
 	var side := Vector3i(n.z, 0, n.x)
+	# Ensure solid masonry backing behind the iron wall bracket so cobble mortar voids never leave torches floating!
+	var back := at - n
+	for by in range(-6, -4):
+		if inside(back.x, back.y + by, back.z) and not solid(back.x, back.y + by, back.z):
+			put(back.x, back.y + by, back.z, &"dcobble", 1)
 	for k in 3:
 		var p := at + n * k
 		put(p.x, p.y - 6, p.z, &"iron", 0)
@@ -464,9 +486,10 @@ func build_stair_flight(corr_lo: Vector3i, corr_hi: Vector3i, y_lo: int, y_hi: i
 	var box_hi := Vector3i(corr_hi.x, ceil_y, corr_hi.z)
 
 	# Carve full stairwell air volume & solid sub-floor foundation.
+	# Flush cobble_flush walls prevent capsule side-snagging/mantling on recessed cobble mortar pockets (SCALE.md S7).
 	carve(box_lo, box_hi)
 	box(Vector3i(box_lo.x, y_lo - 4, box_lo.z), Vector3i(box_hi.x, y_lo, box_hi.z), stone_group)
-	dress({lo = box_lo, hi = box_hi}, &"flag", &"rock", &"cobble", 0.2)
+	dress({lo = box_lo, hi = box_hi}, &"flag", &"rock", &"cobble_flush", 0.2)
 
 	# Helper to fill a solid flat slab from y_lo to top_y along [s0..s1) with flagstone top tread.
 	var fill_slab := func(s0: int, s1: int, top_y: int) -> void:

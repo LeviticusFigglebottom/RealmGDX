@@ -5,9 +5,11 @@ extends RefCounted
 ##   - 1 Entry Vestibule + 4..6 connected rooms/corridors/alcoves with tactical loops,
 ##     framed doorways (20x40), and compliant vertical stairs (>= 20 vox wide, rise=4, going=6, headroom >= 40)
 ##   - 1 oversized Hero Room (2x1 merged chamber):
-##       * &"reliquary"  - Flooded Reliquary (sunken VoxelLiquid pool, dry perimeter walkways + bridge dais, daylight crack)
-##       * &"crypt"      - Collapsed Vaulted Crypt (ashlar vault ribs, ossuary skull wall, sarcophagi, warm squatter camp)
-##       * &"strongroom" - Bandit Strongroom (half-timbered vault, iron portcullis arch, gold chests, war table, sleeping cat)
+##       * &"reliquary"  - Flooded Reliquary (wide sunken VoxelLiquid basins flanking dry causeway & central dais)
+##       * &"crypt"      - Collapsed Vaulted Crypt (ashlar vault ribs, intact 6x6 ossuary wall, sarcophagi, warm squatter camp)
+##       * &"strongroom" - Bandit Strongroom (half-timbered vault, iron portcullis bars, open gold chest, war table, sleeping cat)
+##   - Canonical M4/v1 biome IDs from data/biomes/_index.json (temperate_meadow, mixed_forest, pine_upland,
+##     lakeland, deepwood, underdeep) with legacy aliases (meadow, cave) and distinct biome palettes/dressing.
 ##   - Strict `content.gore` (off / low / full) isolation: only voxels strictly inside `dark_anchors` bounds change.
 ##
 ## Determinism contract: zero randf()/randi(); every choice uses a deterministic integer counter hash.
@@ -30,14 +32,24 @@ const DOOR_H := 40                 # dungeon door opening height (>= 32 vox per 
 const THEMES: Array[StringName] = [&"reliquary", &"crypt", &"strongroom"]
 const ROOM_ROLES: Array[StringName] = [&"guardroom", &"larder", &"barracks", &"study", &"cistern"]
 
-const BIOME_PROFILE := {
-	&"mixed_forest": {moss = 0.25, wall = &"cobble", root_chance = 0.018, hmoss_chance = 0.015, puddle = true},
-	&"lakeland":     {moss = 0.65, wall = &"cobble", root_chance = 0.015, hmoss_chance = 0.035, puddle = true},
-	&"pine_upland":  {moss = 0.10, wall = &"cobble", root_chance = 0.025, hmoss_chance = 0.008, puddle = false},
-	&"deepwood":     {moss = 0.55, wall = &"cobble", root_chance = 0.035, hmoss_chance = 0.030, puddle = true},
-	&"meadow":       {moss = 0.20, wall = &"ashlar", root_chance = 0.014, hmoss_chance = 0.012, puddle = false},
-	&"cave":         {moss = 0.40, wall = &"cobble", root_chance = 0.010, hmoss_chance = 0.028, puddle = true},
+const BIOME_ALIASES := {
+	&"meadow": &"temperate_meadow",
+	&"cave": &"underdeep",
 }
+
+const BIOME_PROFILE := {
+	&"mixed_forest":     {moss = 0.28, wall = &"cobble",    root_chance = 0.018, hmoss_chance = 0.016, puddle = false, fungus_extra = 0},
+	&"lakeland":         {moss = 0.68, wall = &"cobble",    root_chance = 0.014, hmoss_chance = 0.036, puddle = true,  fungus_extra = 1},
+	&"pine_upland":      {moss = 0.08, wall = &"cobble",    root_chance = 0.022, hmoss_chance = 0.006, puddle = false, fungus_extra = 0},
+	&"deepwood":         {moss = 0.72, wall = &"cobble",    root_chance = 0.042, hmoss_chance = 0.040, puddle = true,  fungus_extra = 1},
+	&"temperate_meadow": {moss = 0.14, wall = &"ashlar",    root_chance = 0.010, hmoss_chance = 0.008, puddle = false, fungus_extra = 0},
+	&"underdeep":        {moss = 0.32, wall = &"rock_cave", root_chance = 0.006, hmoss_chance = 0.024, puddle = true,  fungus_extra = 2},
+}
+
+
+static func resolve_biome(biome: StringName) -> StringName:
+	var b: StringName = BIOME_ALIASES.get(biome, biome)
+	return b if BIOME_PROFILE.has(b) else &"mixed_forest"
 
 
 # ---------- deterministic counter RNG (no randf/randi) ----------
@@ -69,7 +81,7 @@ static func _cell_center(g: Vector2i) -> Vector2i:
 static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_kind: StringName = &"auto", gore_level: StringName = &"low") -> DungeonPlan:
 	var plan := DungeonPlan.new()
 	plan.seed = seed_val
-	plan.biome = biome if BIOME_PROFILE.has(biome) else &"mixed_forest"
+	plan.biome = resolve_biome(biome)
 	plan.theme_kind = theme_kind if theme_kind in THEMES else THEMES[_rng_i(seed_val, 10, 0, 0, THEMES.size() - 1)]
 	plan.origin_story = plan.theme_kind
 	plan.gore_level = gore_level if gore_level in [&"off", &"low", &"full"] else &"low"
@@ -109,7 +121,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 	var vest_cell: Vector2i = vest_cands[_rng_i(seed_val, 12, 0, 0, vest_cands.size() - 1)]
 
 	# 3. Grow a connected room graph of 4..5 mid rooms (so 6..7 rooms + alcove) with guaranteed loop potential.
-	var target_mid_cells := _rng_i(seed_val, 13, 0, 4, 5)  # + vestibule + hero = 6..7 rooms (+ alcove)
+	var target_mid_cells := _rng_i(seed_val, 13, 0, 4, 5)
 	var active: Dictionary = {}  # Vector2i -> room_id
 	active[vest_cell] = &"vestibule"
 	active[h0] = &"hero_room"
@@ -140,7 +152,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 			active[cur] = StringName("room_%d" % mid_idx)
 
 	# Expand active cells until we reach target_mid_cells + 1 (vestibule) + 2 (hero) cells.
-	# Prioritize frontier cells adjacent to >= 2 distinct rooms so every dungeon has >= 1 real loop.
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	var expand_try := 0
 	while mid_idx < target_mid_cells and expand_try < 48:
@@ -167,8 +178,8 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 		mid_idx += 1
 		active[pick] = StringName("room_%d" % mid_idx)
 
-	# 4. Collect unique room ids and compute BFS distance from vestibule for elevation tiering.
-	var room_cells: Dictionary = {}  # room_id -> Array[Vector2i]
+	# 4. Collect unique room ids and build adjacency edges.
+	var room_cells: Dictionary = {}
 	for g: Vector2i in active:
 		var rid: StringName = active[g]
 		if not room_cells.has(rid):
@@ -177,8 +188,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 	var room_ids: Array = room_cells.keys()
 	room_ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 
-	# Build cell-level adjacency between distinct rooms.
-	var cell_edges: Array = []  # [{a_room, b_room, a_cell, b_cell, axis}]
+	var cell_edges: Array = []
 	var seen_cell_pair := {}
 	for gz in 3:
 		for gx in 3:
@@ -198,7 +208,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 					seen_cell_pair[k] = true
 					cell_edges.append({a_room = ra, b_room = rb, a_cell = a, b_cell = b, axis = 0 if d.x != 0 else 2})
 
-	# Spanning tree from vestibule + 1..2 loop edges between distinct rooms.
 	var visited := {&"vestibule": true}
 	var tree_edges: Array = []
 	var extra_edges: Array = []
@@ -221,7 +230,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 		visited[chosen.a_room] = true
 		visited[chosen.b_room] = true
 
-	# Add up to 2 loop corridors connecting adjacent rooms not yet linked.
 	var loop_cands: Array = []
 	for e: Dictionary in cell_edges:
 		var pk := _pair_key(e.a_room, e.b_room)
@@ -247,8 +255,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 	all_edges.append_array(extra_edges)
 
 	# 5. Compute graph depth from vestibule & assign elevation tiers (Upper=40, Lower=24).
-	# Reliquary & Crypt always place Hero Room on Y_LOWER (24) descending from Y_UPPER (40);
-	# Strongroom can ascend from Y_LOWER (24) to Y_UPPER (40) on odd seeds for variety!
 	var depth := {&"vestibule": 0}
 	var bfs_q: Array[StringName] = [&"vestibule"]
 	var bfs_h := 0
@@ -269,7 +275,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 	var vest_y := Y_LOWER if ascend_to_hero else Y_UPPER
 	var hero_y := Y_UPPER if ascend_to_hero else Y_LOWER
 	var hero_depth := int(depth.get(&"hero_room", 2))
-	var split_depth := maxi(1, hero_depth)  # rooms at depth < split_depth get vest_y; >= split_depth get hero_y
+	var split_depth := maxi(1, hero_depth)
 
 	var room_y := {}
 	for rid: StringName in room_ids:
@@ -294,6 +300,10 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 			var lo_z := mini(c0.y, c1.y) - (HERO_HALF_W if hero_axis == 0 else ROOM_HALF)
 			var hi_z := maxi(c0.y, c1.y) + (HERO_HALF_W if hero_axis == 0 else ROOM_HALF)
 			var hh := 68 if fy == Y_LOWER else 62
+			# Hero room wall style reflects BOTH theme & biome (e.g. underdeep rock_cave vs meadow ashlar).
+			var hero_wall: StringName = &"ashlar" if plan.theme_kind != &"strongroom" else (
+				&"rock_cave" if plan.biome == &"underdeep" else &"cobble"
+			)
 			plan.rooms[rid] = {
 				id = rid,
 				kind = &"hero_room",
@@ -306,12 +316,13 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 				ceiling_h = hh,
 				floor_style = &"cflag" if plan.theme_kind != &"strongroom" else &"flag",
 				ceiling_style = &"vault" if plan.theme_kind != &"strongroom" else &"plank",
-				wall_style = &"ashlar" if plan.theme_kind != &"strongroom" else &"cobble",
+				wall_style = hero_wall,
 				exits = [],
+				ossuary_end = 1,
+				hero_cam_end = 1,
 			}
 			plan.hero_room_id = rid
 			plan.hero_room_pos = Vector3i((lo_x + hi_x) / 2, fy, (lo_z + hi_z) / 2)
-			# For reliquary, keep hero_room_pos on the central dry dais/walkway (centre is dry dais at fy).
 		else:
 			var g: Vector2i = (room_cells[rid] as Array)[0]
 			var cc := _cell_center(g)
@@ -341,7 +352,7 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 				plan.entrance_room_id = rid
 				plan.entrance_pos = Vector3i(cc.x, fy, cc.y)
 
-	# 7. Add 1 recessed alcove room off a mid-room on a free perimeter wall so every seed has an alcove!
+	# 7. Add 1 recessed alcove room off a mid-room on a free perimeter wall.
 	_attach_alcove(plan, active, seed_val)
 
 	# 8. Build corridor, door, and stair_link records for every edge.
@@ -401,7 +412,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 		if is_stair:
 			var y_lo := mini(ya, yb)
 			var y_hi := maxi(ya, yb)
-			# Determine direction toward y_hi along axis (+1 or -1).
 			var dir_to_hi := 1
 			if axis == 0:
 				var x_a_mid: int = (int(ra.lo.x) + int(ra.hi.x)) / 2
@@ -431,7 +441,6 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 				min_headroom = c_hi.y - y_hi,
 			})
 		else:
-			# Framed dungeon doorway at the corridor midpoint (20x40 open leaf, never blocking).
 			var mid_x := (c_lo.x + c_hi.x) / 2
 			var mid_z := (c_lo.z + c_hi.z) / 2
 			var nrm := Vector3i(1, 0, 0) if axis == 0 else Vector3i(0, 0, 1)
@@ -451,9 +460,57 @@ static func generate(seed_val: int, biome: StringName = &"mixed_forest", theme_k
 				locked = false,
 			})
 
-	# 9. Declare loot anchors & explicit dark/gore anchors (strictly isolated bounding boxes).
+	# Guarantee Strongroom dungeons always feature at least one iron portcullis (&"bars") doorway.
+	if plan.theme_kind == &"strongroom" and not plan.doors.is_empty():
+		var has_bars := false
+		for dr: Dictionary in plan.doors:
+			if dr.style == &"bars":
+				has_bars = true
+				break
+		if not has_bars:
+			var hr_pos: Vector3i = plan.hero_room_pos
+			var best_idx := 0
+			var best_d := 1 << 30
+			for di in plan.doors.size():
+				var db: Vector3i = plan.doors[di].base
+				var d2 := (db.x - hr_pos.x) * (db.x - hr_pos.x) + (db.z - hr_pos.z) * (db.z - hr_pos.z)
+				if d2 < best_d:
+					best_d = d2
+					best_idx = di
+			plan.doors[best_idx].style = &"bars"
+
+	# Determine the 0-exit short end of Hero Room (always exists on a 2x1 room inside a 3x3 grid!).
+	var hr: Dictionary = plan.rooms[&"hero_room"]
+	hr.ossuary_end = _pick_intact_short_end(hr)
+	hr.hero_cam_end = 1
+
+	# 9. Declare loot anchors & wall-anchored, exit-clear dark/gore anchors.
 	_plan_anchors(plan, seed_val)
 	return plan
+
+
+static func _pick_intact_short_end(hr: Dictionary) -> int:
+	var lo: Vector3i = hr.lo
+	var hi: Vector3i = hr.hi
+	var along_x: bool = int(hr.hero_axis) == 0
+	var hi_blocked := 0
+	var lo_blocked := 0
+	for ex: Vector3i in hr.get("exits", []):
+		if along_x:
+			if absi(ex.x - hi.x) <= 4:
+				hi_blocked += 1
+			if absi(ex.x - lo.x) <= 4:
+				lo_blocked += 1
+		else:
+			if absi(ex.z - hi.z) <= 4:
+				hi_blocked += 1
+			if absi(ex.z - lo.z) <= 4:
+				lo_blocked += 1
+	if hi_blocked == 0:
+		return 1
+	if lo_blocked == 0:
+		return -1
+	return 1 if hi_blocked <= lo_blocked else -1
 
 
 static func _pair_key(a: StringName, b: StringName) -> String:
@@ -475,7 +532,6 @@ static func _attach_alcove(plan: DungeonPlan, active: Dictionary, seed_val: int)
 			var in_bounds := ng.x >= 0 and ng.x < 3 and ng.y >= 0 and ng.y < 3
 			if in_bounds and active.has(ng):
 				continue
-			# Check voxel margin inside volume (alcove sticks out 22 voxels from room wall).
 			var lo: Vector3i = r.lo
 			var hi: Vector3i = r.hi
 			var ok := true
@@ -533,8 +589,61 @@ static func _attach_alcove(plan: DungeonPlan, active: Dictionary, seed_val: int)
 	}
 
 
+## Picks a wall-anchored dark_anchor pad inside room `r` whose bounding box includes the solid wall plane
+## (`wall_coord`) and stays strictly clear of all room exits (and Reliquary basins / Crypt ossuary wall).
+static func _make_wall_dark_anchor(id: StringName, r: Dictionary, kind: StringName, prefer_end_landing := false) -> Dictionary:
+	var lo: Vector3i = r.lo
+	var hi: Vector3i = r.hi
+	var fy: int = r.floor_y
+	var cands: Array = []
+	# Candidate pads: [bounds_lo, bounds_hi, wall_axis, wall_coord, inward, pos]
+	# wall_axis == 2 -> wall at z = wall_coord; wall_axis == 0 -> wall at x = wall_coord.
+	var along_x: bool = int(r.get("hero_axis", 0)) == 0
+	var oss_end: int = int(r.get("ossuary_end", 0))
+	if prefer_end_landing:
+		if along_x:
+			# Dry end landings along lo.x / hi.x walls (stay outside sunken water basins!).
+			if oss_end != -1:
+				cands.append([Vector3i(lo.x - 1, fy - 1, lo.z + 4), Vector3i(lo.x + 11, fy + 22, lo.z + 18), 0, lo.x - 1, 1, Vector3i(lo.x + 4, fy, lo.z + 10)])
+				cands.append([Vector3i(lo.x - 1, fy - 1, hi.z - 18), Vector3i(lo.x + 11, fy + 22, hi.z - 4), 0, lo.x - 1, 1, Vector3i(lo.x + 4, fy, hi.z - 10)])
+			if oss_end != 1:
+				cands.append([Vector3i(hi.x - 11, fy - 1, lo.z + 4), Vector3i(hi.x + 1, fy + 22, lo.z + 18), 0, hi.x, -1, Vector3i(hi.x - 5, fy, lo.z + 10)])
+				cands.append([Vector3i(hi.x - 11, fy - 1, hi.z - 18), Vector3i(hi.x + 1, fy + 22, hi.z - 4), 0, hi.x, -1, Vector3i(hi.x - 5, fy, hi.z - 10)])
+		else:
+			if oss_end != -1:
+				cands.append([Vector3i(lo.x + 4, fy - 1, lo.z - 1), Vector3i(lo.x + 18, fy + 22, lo.z + 11), 2, lo.z - 1, 1, Vector3i(lo.x + 10, fy, lo.z + 4)])
+				cands.append([Vector3i(hi.x - 18, fy - 1, lo.z - 1), Vector3i(hi.x - 4, fy + 22, lo.z + 11), 2, lo.z - 1, 1, Vector3i(hi.x - 10, fy, lo.z + 4)])
+			if oss_end != 1:
+				cands.append([Vector3i(lo.x + 4, fy - 1, hi.z - 11), Vector3i(lo.x + 18, fy + 22, hi.z + 1), 2, hi.z, -1, Vector3i(lo.x + 10, fy, hi.z - 5)])
+				cands.append([Vector3i(hi.x - 18, fy - 1, hi.z - 11), Vector3i(hi.x - 4, fy + 22, hi.z + 1), 2, hi.z, -1, Vector3i(hi.x - 10, fy, hi.z - 5)])
+	# General wall-corner candidates (for standard rooms or fallback).
+	cands.append([Vector3i(lo.x + 3, fy - 1, lo.z - 1), Vector3i(lo.x + 17, fy + 20, lo.z + 11), 2, lo.z - 1, 1, Vector3i(lo.x + 9, fy, lo.z + 4)])
+	cands.append([Vector3i(hi.x - 17, fy - 1, hi.z - 11), Vector3i(hi.x - 3, fy + 20, hi.z + 1), 2, hi.z, -1, Vector3i(hi.x - 10, fy, hi.z - 5)])
+	cands.append([Vector3i(lo.x - 1, fy - 1, hi.z - 17), Vector3i(lo.x + 11, fy + 20, hi.z - 3), 0, lo.x - 1, 1, Vector3i(lo.x + 4, fy, hi.z - 10)])
+	cands.append([Vector3i(hi.x - 11, fy - 1, lo.z + 3), Vector3i(hi.x + 1, fy + 20, lo.z + 17), 0, hi.x, -1, Vector3i(hi.x - 5, fy, lo.z + 10)])
+
+	var chosen: Array = cands[0]
+	for cand: Array in cands:
+		if _clear_of_exits(r, cand[0], cand[1], 10):
+			chosen = cand
+			break
+	var wall_axis: int = int(chosen[2])
+	var inward: int = int(chosen[4])
+	return {
+		id = id,
+		room = r.id,
+		kind = kind,
+		pos = chosen[5],
+		bounds_lo = chosen[0],
+		bounds_hi = chosen[1],
+		wall_axis = wall_axis,
+		wall_coord = int(chosen[3]),
+		inward = inward,
+		facing = Vector3i(inward, 0, 0) if wall_axis == 0 else Vector3i(0, 0, inward),
+	}
+
+
 static func _plan_anchors(plan: DungeonPlan, seed_val: int) -> void:
-	# Hero Room main loot anchor + dark anchor.
 	var hr: Dictionary = plan.rooms[&"hero_room"]
 	var hlo: Vector3i = hr.lo
 	var hhi: Vector3i = hr.hi
@@ -548,19 +657,8 @@ static func _plan_anchors(plan: DungeonPlan, seed_val: int) -> void:
 		pos = Vector3i(hcx, hfy, hcz),
 		tier = 3,
 	})
-	# Hero dark anchor: placed along a non-blocking floor/wall corner pad inside the Hero Room.
-	var d_lo := Vector3i(hlo.x + 6, hfy - 1, hlo.z + 6)
-	var d_hi := Vector3i(hlo.x + 20, hfy + 22, hlo.z + 18)
-	plan.dark_anchors.append({
-		id = &"hero_dark_1",
-		room = &"hero_room",
-		kind = &"shackle_stain",
-		pos = Vector3i(hlo.x + 12, hfy, hlo.z + 10),
-		bounds_lo = d_lo,
-		bounds_hi = d_hi,
-		facing = Vector3i(0, 0, 1),
-	})
-	# Side room loot + dark anchor.
+	plan.dark_anchors.append(_make_wall_dark_anchor(&"hero_dark_1", hr, &"shackle_stain", true))
+
 	var side_idx := 0
 	var rkeys := plan.rooms.keys()
 	rkeys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
@@ -587,19 +685,86 @@ static func _plan_anchors(plan: DungeonPlan, seed_val: int) -> void:
 				pos = Vector3i(rhi.x - 10, rfy, rhi.z - 10),
 				tier = 1,
 			})
-			# Second dark anchor: floor stain + wall corner in first mid room (guaranteed clear of center cross).
-			plan.dark_anchors.append({
-				id = &"side_dark_1",
-				room = rid,
-				kind = &"stain_patch",
-				pos = Vector3i(rlo.x + 9, rfy, rhi.z - 9),
-				bounds_lo = Vector3i(rlo.x + 3, rfy - 1, rhi.z - 15),
-				bounds_hi = Vector3i(rlo.x + 16, rfy + 16, rhi.z - 2),
-				facing = Vector3i(1, 0, 0),
-			})
+			plan.dark_anchors.append(_make_wall_dark_anchor(&"side_dark_1", r, &"stain_patch", false))
 		side_idx += 1
-	# Also compute daylight shaft target inside Hero Room.
 	plan.shaft = Vector2i(hcx + _rng_i(seed_val, 40, 0, -6, 6), hcz + _rng_i(seed_val, 41, 0, -4, 4))
+
+
+static func _boxes_overlap(a_lo: Vector3i, a_hi: Vector3i, b_lo: Vector3i, b_hi: Vector3i, pad := 0) -> bool:
+	return not (
+		a_hi.x + pad <= b_lo.x or b_hi.x + pad <= a_lo.x or
+		a_hi.z + pad <= b_lo.z or b_hi.z + pad <= a_lo.z
+	)
+
+
+static func _clear_of_dark_anchors(plan: DungeonPlan, box_lo: Vector3i, box_hi: Vector3i, pad := 2) -> bool:
+	for da: Dictionary in plan.dark_anchors:
+		if _boxes_overlap(box_lo, box_hi, da.bounds_lo, da.bounds_hi, pad):
+			return false
+	return true
+
+
+static func _clear_of_boxes(placed: Array, box_lo: Vector3i, box_hi: Vector3i, pad := 2) -> bool:
+	for pb: Array in placed:
+		if _boxes_overlap(box_lo, box_hi, pb[0], pb[1], pad):
+			return false
+	return true
+
+
+# ---------- Shared Reliquary Water Field Helper (Single Source of Truth) ----------
+
+static func is_reliquary_dry(x: int, z: int, pool: Dictionary) -> bool:
+	var cx: int = int(pool.cx)
+	var cz: int = int(pool.cz)
+	var dais_half: int = int(pool.get("dais_half", 12))
+	var bridge_half: int = int(pool.get("bridge_half", 8))
+	var along_x: bool = bool(pool.get("along_x", true))
+	# Central dry dais platform (25x25).
+	if absi(x - cx) <= dais_half and absi(z - cz) <= dais_half:
+		return true
+	# Main central causeway running along the long axis (17 vox wide).
+	if along_x:
+		if absi(z - cz) <= bridge_half:
+			return true
+	else:
+		if absi(x - cx) <= bridge_half:
+			return true
+	# Dry exit landing pads + perpendicular cross-walkways from every room exit straight to the causeway!
+	for ex_v in pool.get("exits", []):
+		var ex: Vector3i = ex_v
+		if absi(x - ex.x) <= 13 and absi(z - ex.z) <= 13:
+			return true
+		if along_x:
+			if absi(x - ex.x) <= 9 and mini(ex.z, cz) <= z and z <= maxi(ex.z, cz):
+				return true
+		else:
+			if absi(z - ex.z) <= 9 and mini(ex.x, cx) <= x and x <= maxi(ex.x, cx):
+				return true
+	return false
+
+
+## Builds a VoxelLiquid-backed SwimController.WaterField matching every carved water pool in `built`.
+static func build_water_field(built: Dictionary, scale := 1.0 / 16.0) -> SwimController.WaterField:
+	var vol: VoxelVolume = built.volume
+	var sz := vol.get_size()
+	var origin: Vector3i = built.get("origin", Vector3i.ZERO)
+	var wf := SwimController.WaterField.new(Vector2i(sz.x, sz.z), scale, Vector3(origin))
+	for p: Dictionary in built.get("water_pools", []):
+		var plo: Vector3i = p.lo - origin
+		var phi: Vector3i = p.hi - origin
+		var sy: float = float(int(p.surface_y) - origin.y) + 0.8
+		var local_pool := p.duplicate(true)
+		local_pool.cx = int(p.cx) - origin.x
+		local_pool.cz = int(p.cz) - origin.z
+		var local_exits: Array = []
+		for ex_v in p.get("exits", []):
+			local_exits.append((ex_v as Vector3i) - origin)
+		local_pool.exits = local_exits
+		for z in range(maxi(0, plo.z), mini(sz.z, phi.z)):
+			for x in range(maxi(0, plo.x), mini(sz.x, phi.x)):
+				if not is_reliquary_dry(x, z, local_pool):
+					wf.levels[z * sz.x + x] = sy
+	return wf
 
 
 # ---------- realizer: DungeonPlan -> voxels (+ optional VoxelWorld stamp) ----------
@@ -608,7 +773,7 @@ static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZE
 	var b := DungeonBuilder.new(plan)
 	b.create_volume()
 	var k := BedroomKit.new(b)
-	var profile: Dictionary = BIOME_PROFILE.get(plan.biome, BIOME_PROFILE[&"mixed_forest"])
+	var profile: Dictionary = BIOME_PROFILE.get(resolve_biome(plan.biome), BIOME_PROFILE[&"mixed_forest"])
 
 	# Pass 1: Fill solid bedrock.
 	b.volume.fill_box(Vector3i.ZERO, plan.size - Vector3i.ONE, b.pal.groups[&"drock"][1])
@@ -653,25 +818,27 @@ static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZE
 		_build_doorway(b, k, d)
 		built_doors.append(d.duplicate(true))
 
-	# Pass 5: Furnish every room (with soul, lighting, and strict keep-clear circulation!).
+	# Pass 5: Furnish every room (with soul, lighting, keep-clear circulation, and zero dark_anchor overlap!).
 	var water_pools: Array = []
 	for rid: StringName in rkeys:
 		var r: Dictionary = plan.rooms[rid]
 		if rid == &"hero_room":
-			_furnish_hero_room(b, k, plan, r, water_pools)
+			_furnish_hero_room(b, k, plan, r, water_pools, profile)
 		else:
-			_furnish_standard_room(b, k, plan, r)
+			_furnish_standard_room(b, k, plan, r, profile)
 
-	# Pass 6: Life pass (hanging moss & roots, strictly above HEADROOM >= 34, never touching dark anchors).
+	# Pass 6: Life pass (hanging moss & roots, strictly above HEADROOM >= 34; skip finished plank ceilings!).
 	for rid: StringName in rkeys:
 		var r: Dictionary = plan.rooms[rid]
+		if r.get("ceiling_style", &"rock") == &"plank":
+			continue
 		b.drape_life(r.lo, r.hi, float(profile.hmoss_chance), &"hmoss", 8, plan.seed + String(rid).hash())
 		b.drape_life(r.lo, r.hi, float(profile.root_chance), &"root", 6, plan.seed + 97 + String(rid).hash())
 
 	# Pass 7: Dark / Gore pass (strictly confined to dark_anchors bounding boxes!).
 	_apply_dark_anchors(b, k, plan)
 
-	# Compute deterministic voxel hash (FNV-1a 64-bit over raw voxel bytes).
+	# Compute deterministic voxel hash over local voxel volume.
 	var vhash := _voxel_hash(b.volume.get_data())
 
 	# Optionally stamp into a VoxelWorld or destination VoxelVolume at `origin`.
@@ -682,6 +849,19 @@ static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZE
 			if (origin.x % 64 == 0) and (origin.y % 64 == 0) and (origin.z % 64 == 0):
 				vw.import_volume(b.volume, origin, id_map)
 			else:
+				# On an uninitialised VoxelWorld, expand bounded section extents before write_back_volume
+				# so unaligned origins write all voxels cleanly without touching C++ internals!
+				var stats: Dictionary = vw.get_stats()
+				if int(stats.get("sections", 0)) == 0:
+					var sz := b.volume.get_size()
+					var sec_lo := Vector3i(floori(float(origin.x) / 64.0) * 64, floori(float(origin.y) / 64.0) * 64, floori(float(origin.z) / 64.0) * 64)
+					var sec_hi := Vector3i(ceili(float(origin.x + sz.x) / 64.0) * 64, ceili(float(origin.y + sz.y) / 64.0) * 64, ceili(float(origin.z + sz.z) / 64.0) * 64)
+					var blank := VoxelVolume.new()
+					blank.create(Vector3i(64, 64, 64))
+					vw.import_volume(blank, sec_lo, id_map)
+					var far_sec := sec_hi - Vector3i(64, 64, 64)
+					if far_sec != sec_lo:
+						vw.import_volume(blank, far_sec, id_map)
 				vw.write_back_volume(b.volume, origin, id_map)
 		elif world is VoxelVolume:
 			var dst := world as VoxelVolume
@@ -692,22 +872,152 @@ static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZE
 					for x in mini(sz.x, dsz.x - origin.x):
 						dst.set_voxel(origin.x + x, origin.y + y, origin.z + z, b.volume.get_voxel(x, y, z))
 
-	return {
+	var out := {
+		origin = origin,
 		entrance_pos = plan.entrance_pos + origin,
 		hero_room_pos = plan.hero_room_pos + origin,
-		rooms = plan.rooms.duplicate(true),
-		corridors = plan.corridors.duplicate(true),
-		doors = built_doors,
-		stair_links = built_stairs,
-		loot_anchors = plan.loot_anchors.duplicate(true),
-		dark_anchors = plan.dark_anchors.duplicate(true),
-		water_pools = water_pools,
-		anchors = b.anchors.duplicate(true),
+		rooms = _shift_rooms(plan.rooms, origin),
+		corridors = _shift_corridors(plan.corridors, origin),
+		doors = _shift_doors(built_doors, origin),
+		stair_links = _shift_stairs(built_stairs, origin),
+		loot_anchors = _shift_loot(plan.loot_anchors, origin),
+		dark_anchors = _shift_dark(plan.dark_anchors, origin),
+		water_pools = _shift_pools(water_pools, origin),
+		anchors = _shift_anchors(b.anchors, origin),
 		hash = vhash,
 		volume = b.volume,
 		pal = b.pal,
 		plan = plan,
 	}
+	return out
+
+
+static func _shift_rooms(rooms: Dictionary, o: Vector3i) -> Dictionary:
+	var res := {}
+	for rid in rooms:
+		var r: Dictionary = (rooms[rid] as Dictionary).duplicate(true)
+		if o != Vector3i.ZERO:
+			r.lo = (r.lo as Vector3i) + o
+			r.hi = (r.hi as Vector3i) + o
+			r.floor_y = int(r.floor_y) + o.y
+			if r.has("squatter_camp"):
+				r.squatter_camp = (r.squatter_camp as Vector3i) + o
+			var exs: Array = []
+			for ex: Vector3i in r.get("exits", []):
+				exs.append(ex + o)
+			r.exits = exs
+		res[rid] = r
+	return res
+
+
+static func _shift_corridors(corrs: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for c_in: Dictionary in corrs:
+		var c := c_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			c.lo = (c.lo as Vector3i) + o
+			c.hi = (c.hi as Vector3i) + o
+			c.floor_y = int(c.floor_y) + o.y
+			c.from_y = int(c.from_y) + o.y
+			c.to_y = int(c.to_y) + o.y
+		res.append(c)
+	return res
+
+
+static func _shift_doors(doors: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for d_in: Dictionary in doors:
+		var d := d_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			d.base = (d.base as Vector3i) + o
+		res.append(d)
+	return res
+
+
+static func _shift_stairs(stairs: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for st_in: Dictionary in stairs:
+		var st := st_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			st.lo = (st.lo as Vector3i) + o
+			st.hi = (st.hi as Vector3i) + o
+			st.foot = (st.foot as Vector3i) + o
+			st.top = (st.top as Vector3i) + o
+		res.append(st)
+	return res
+
+
+static func _shift_loot(loots: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for l_in: Dictionary in loots:
+		var l := l_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			l.pos = (l.pos as Vector3i) + o
+		res.append(l)
+	return res
+
+
+static func _shift_dark(darks: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for d_in: Dictionary in darks:
+		var d := d_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			d.pos = (d.pos as Vector3i) + o
+			d.bounds_lo = (d.bounds_lo as Vector3i) + o
+			d.bounds_hi = (d.bounds_hi as Vector3i) + o
+			if d.has("wall_axis") and d.has("wall_coord"):
+				d.wall_coord = int(d.wall_coord) + (o.x if int(d.wall_axis) == 0 else o.z)
+		res.append(d)
+	return res
+
+
+static func _shift_pools(pools: Array, o: Vector3i) -> Array:
+	var res: Array = []
+	for p_in: Dictionary in pools:
+		var p := p_in.duplicate(true)
+		if o != Vector3i.ZERO:
+			p.lo = (p.lo as Vector3i) + o
+			p.hi = (p.hi as Vector3i) + o
+			p.surface_y = int(p.surface_y) + o.y
+			p.cx = int(p.cx) + o.x
+			p.cz = int(p.cz) + o.z
+			var exs: Array = []
+			for ex: Vector3i in p.get("exits", []):
+				exs.append(ex + o)
+			p.exits = exs
+		res.append(p)
+	return res
+
+
+static func _shift_anchors(anc: Dictionary, o: Vector3i) -> Dictionary:
+	var res := anc.duplicate(true)
+	if o == Vector3i.ZERO:
+		return res
+	var ov := Vector3(o)
+	for k: String in ["torches", "braziers", "fungus", "lamps", "candles", "hearth", "cold", "flies", "steam", "drips", "seeps"]:
+		if res.has(k):
+			var arr: Array = []
+			for v in res[k]:
+				arr.append((v as Vector3) + ov if v is Vector3 else (v as Vector3i) + o)
+			res[k] = arr
+	if res.has("water"):
+		var warr: Array = []
+		for wv: Vector3i in res.water:
+			warr.append(wv + o)
+		res.water = warr
+	if res.has("shaft") and (res.shaft as Vector3i) != Vector3i.ZERO:
+		res.shaft = (res.shaft as Vector3i) + o
+	if res.has("sky") and (res.sky as Vector3) != Vector3.ZERO:
+		res.sky = (res.sky as Vector3) + ov
+	if res.has("doors"):
+		for d: Dictionary in res.doors:
+			if d.has("hinge"):
+				d.hinge = (d.hinge as Vector3) + ov
+	if res.has("rats"):
+		for rt: Dictionary in res.rats:
+			if rt.has("pos"):
+				rt.pos = (rt.pos as Vector3) + ov
+	return res
 
 
 # ---------- doorway bulkhead + DungeonKit.door ----------
@@ -719,7 +1029,6 @@ static func _build_doorway(b: DungeonBuilder, k: DungeonKit, d: Dictionary) -> v
 	var h: int = d.h
 	var depth: int = d.depth
 	var side := Vector3i(absi(n.z), 0, absi(n.x))
-	# Build masonry bulkhead collar on sides & lintel above doorway (leaving full w x h clear!).
 	for s in range(-w / 2 - 4, w - w / 2 + 4):
 		for y in range(0, h + 6):
 			var inside_open := s >= -w / 2 and s < w - w / 2 and y < h
@@ -729,17 +1038,98 @@ static func _build_doorway(b: DungeonBuilder, k: DungeonKit, d: Dictionary) -> v
 				var p := base + side * s - n * dep + Vector3i(0, y, 0)
 				if b.inside(p.x, p.y, p.z):
 					b.put(p.x, p.y, p.z, &"dcobble", 1 + (posmod(s + y, 3)))
-	# Carve clean doorway & timber frame via reference DungeonKit.door.
 	k.door(base, n, w, h, depth, 0, d.style, bool(d.locked), bool(d.open))
-	# Flanking warm torch on the entry side of the doorway.
 	var torch_pos := base + n + side * (w / 2 + 2) + Vector3i(0, 30, 0)
 	if not b.solid(torch_pos.x, torch_pos.y, torch_pos.z):
 		b.torch(torch_pos, n)
 
 
+# ---------- flush floor inlays & biome puddles ----------
+
+static func _floor_rug_inlay(b: DungeonBuilder, cx: int, fy: int, cz: int, rx: int, rz: int) -> void:
+	# Flush 1-vox woven rug pattern in the floor plane (y = fy - 1) so circulation remains 100% flat & walkable!
+	for dz in range(-rz, rz + 1):
+		for dx in range(-rx, rx + 1):
+			var e := Vector2(dx / float(rx), dz / float(rz)).length()
+			if e > 1.0 or not b.solid(cx + dx, fy - 1, cz + dz) or b.solid(cx + dx, fy, cz + dz):
+				continue
+			var ring := int(e * 4.5)
+			var braid := posmod(int(atan2(dz, dx) * 6.0), 2)
+			var grp := &"rug" if ring != 2 else &"apron"
+			var sh := (1 + braid) if ring != 2 else 1
+			if ring == 4:
+				grp = &"gold"
+				sh = 1
+			b.put(cx + dx, fy - 1, cz + dz, grp, sh)
+
+
+static func _floor_mosaic_inlay(b: DungeonBuilder, cx: int, fy: int, cz: int, r: int) -> void:
+	for dz in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var dist := Vector2(dx, dz).length()
+			if dist > float(r) or not b.solid(cx + dx, fy - 1, cz + dz) or b.solid(cx + dx, fy, cz + dz):
+				continue
+			if absf(dist - float(r) + 0.5) < 1.1 or absi(dx) == 0 or absi(dz) == 0:
+				b.put(cx + dx, fy - 1, cz + dz, &"cstone", 4)
+			elif dist < 3.0:
+				b.put(cx + dx, fy - 1, cz + dz, &"brass", 0)
+			else:
+				b.put(cx + dx, fy - 1, cz + dz, &"cstone", 2)
+
+
+static func _biome_corner_puddle(b: DungeonBuilder, cx: int, fy: int, cz: int, rad: float) -> void:
+	for dz in range(-int(rad) - 1, int(rad) + 2):
+		for dx in range(-int(rad) - 1, int(rad) + 2):
+			var d := Vector2(dx, dz).length()
+			if d <= rad and b.solid(cx + dx, fy - 1, cz + dz) and not b.solid(cx + dx, fy, cz + dz):
+				b.put(cx + dx, fy - 1, cz + dz, &"seep" if d > rad * 0.55 else &"dwater", 0 if d > rad * 0.55 else 1)
+
+
+## Finds a solid wall segment of width `w` at height `[y0..y0+h)` free of doorways/exits,
+## returning {o, a, d} ready for BedroomKit.wall_map() (o sits IN the solid wall plane so parchment is flush!).
+static func _find_solid_wall_span(b: DungeonBuilder, r: Dictionary, y0: int, w: int, h: int, prefer_long := true) -> Dictionary:
+	var lo: Vector3i = r.lo
+	var hi: Vector3i = r.hi
+	var cx: int = (lo.x + hi.x) / 2
+	var cz: int = (lo.z + hi.z) / 2
+	var along_x: bool = (hi.x - lo.x) >= (hi.z - lo.z)
+	var wall_cands: Array = []
+	if along_x == prefer_long:
+		wall_cands = [
+			{o = Vector3i(cx - w / 2, y0, hi.z),     a = Vector3i(1, 0, 0),  d = Vector3i(0, 0, 1)},
+			{o = Vector3i(cx + w / 2, y0, lo.z - 1), a = Vector3i(-1, 0, 0), d = Vector3i(0, 0, -1)},
+			{o = Vector3i(hi.x, y0, cz - w / 2),     a = Vector3i(0, 0, 1),  d = Vector3i(1, 0, 0)},
+			{o = Vector3i(lo.x - 1, y0, cz + w / 2), a = Vector3i(0, 0, -1), d = Vector3i(-1, 0, 0)},
+		]
+	else:
+		wall_cands = [
+			{o = Vector3i(hi.x, y0, cz - w / 2),     a = Vector3i(0, 0, 1),  d = Vector3i(1, 0, 0)},
+			{o = Vector3i(lo.x - 1, y0, cz + w / 2), a = Vector3i(0, 0, -1), d = Vector3i(-1, 0, 0)},
+			{o = Vector3i(cx - w / 2, y0, hi.z),     a = Vector3i(1, 0, 0),  d = Vector3i(0, 0, 1)},
+			{o = Vector3i(cx + w / 2, y0, lo.z - 1), a = Vector3i(-1, 0, 0), d = Vector3i(0, 0, -1)},
+		]
+	for wc: Dictionary in wall_cands:
+		var o: Vector3i = wc.o
+		var a: Vector3i = wc.a
+		var d: Vector3i = wc.d
+		var ok := true
+		for i in w:
+			for ky in range(0, h, 3):
+				var wp := o + a * i + Vector3i(0, ky, 0)
+				var front := wp - d
+				if not b.solid(wp.x, wp.y, wp.z) or b.solid(front.x, front.y, front.z):
+					ok = false
+					break
+			if not ok:
+				break
+		if ok:
+			return wc
+	return {}
+
+
 # ---------- standard room furnishing (keep-clear circulation cross guaranteed) ----------
 
-static func _furnish_standard_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary) -> void:
+static func _furnish_standard_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, profile: Dictionary) -> void:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy: int = r.floor_y
@@ -747,88 +1137,160 @@ static func _furnish_standard_room(b: DungeonBuilder, k: BedroomKit, plan: Dunge
 	var cz: int = (lo.z + hi.z) / 2
 	var role: StringName = r.kind
 
-	# Ceiling beams + hung lantern well above headroom (bottom >= fy + 35).
+	var beam_xs: Array[int] = []
 	if hi.y - fy >= 46 and role != &"alcove":
-		k.beams(lo, hi, 22, 12)
+		beam_xs = k.beams(lo, hi, 22, 12)
 		k.lantern(Vector3i(cx, hi.y - 1, cz), 3)
 
-	# Wall torches in the 4 corners, high enough (fy + 30) to stay above the capsule.
 	if role != &"alcove":
 		b.torch(Vector3i(lo.x, fy + 30, lo.z + 8), Vector3i(1, 0, 0))
 		b.torch(Vector3i(hi.x - 1, fy + 30, hi.z - 9), Vector3i(-1, 0, 0))
 
-	# Furniture strictly inside the 4 corner quadrants (15x15 corners, leaving 24+ wide center cross clear!).
+	# Helper to guard corner props against dark_anchor bounding boxes.
+	var ok_box := func(blo: Vector3i, bhi: Vector3i) -> bool:
+		return _clear_of_dark_anchors(plan, blo, bhi, 2)
+
 	match role:
 		&"vestibule":
-			# Entrance door emblem / heavy crates, barrels, fallen boots ("someone just came through"), warm brazier.
-			k.crate(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(10, 10, 10))
-			k.barrel(Vector3i(lo.x + 7, fy, hi.z - 7), 4, 11)
-			k.sack(Vector3i(lo.x + 14, fy, hi.z - 6), 3)
-			k.armour(Vector3i(hi.x - 8, fy, lo.z + 8))
+			_floor_mosaic_inlay(b, cx, fy, cz, 10)
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 12, fy + 14, lo.z + 12)):
+				k.crate(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(10, 10, 10))
+				k.candle(Vector3i(lo.x + 6, fy + 10, lo.z + 6), 3)
+			if ok_box.call(Vector3i(lo.x + 2, fy, hi.z - 13), Vector3i(lo.x + 18, fy + 12, hi.z - 2)):
+				k.barrel(Vector3i(lo.x + 7, fy, hi.z - 7), 4, 11)
+				k.sack(Vector3i(lo.x + 14, fy, hi.z - 6), 3)
+			if ok_box.call(Vector3i(hi.x - 14, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 35, lo.z + 14)):
+				k.armour(Vector3i(hi.x - 8, fy, lo.z + 8))
 			k.boots(Vector3i(hi.x - 14, fy, hi.z - 12), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
-			k.candle(Vector3i(lo.x + 6, fy + 10, lo.z + 6), 3)
 			k.rat(Vector3i(hi.x - 6, fy, hi.z - 6), Vector3i(-1, 0, 0))
+			if bool(profile.puddle):
+				_biome_corner_puddle(b, cx - 10, fy, cz + 10, 4.0)
 		&"guardroom":
-			# Warm guardroom with corner trestle table, food, mugs, shields, cat curled up!
 			k.wainscot(lo, hi, fy + 18)
-			k.table(Vector3i(hi.x - 17, fy, lo.z + 3), 15, 10, 12)
-			k.plate(Vector3i(hi.x - 12, fy + 12, lo.z + 7), &"cheese", plan.seed)
-			k.mug(Vector3i(hi.x - 6, fy + 12, lo.z + 8), true)
-			k.candle(Vector3i(hi.x - 14, fy + 12, lo.z + 5), 3)
-			k.stool(Vector3i(hi.x - 10, fy, lo.z + 15))
-			k.armour(Vector3i(lo.x + 8, fy, lo.z + 8))
-			k.shield(Vector3i(lo.x + 9, fy + 24, lo.z), plan.seed + 3)
-			k.cat(Vector3i(hi.x - 10, fy, hi.z - 8), &"ginger")
+			_floor_rug_inlay(b, cx, fy, cz, 11, 8)
+			if ok_box.call(Vector3i(hi.x - 18, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 16, lo.z + 18)):
+				k.table(Vector3i(hi.x - 17, fy, lo.z + 3), 15, 10, 12)
+				k.plate(Vector3i(hi.x - 12, fy + 12, lo.z + 7), &"cheese", plan.seed)
+				k.mug(Vector3i(hi.x - 6, fy + 12, lo.z + 8), true)
+				k.candle(Vector3i(hi.x - 14, fy + 12, lo.z + 5), 3)
+				k.stool(Vector3i(hi.x - 10, fy, lo.z + 15))
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 15, fy + 35, lo.z + 15)):
+				k.armour(Vector3i(lo.x + 8, fy, lo.z + 8))
+			# Shield mounted facing +Z into the room (backing at lo.z against wall lo.z - 1, heraldic face at lo.z + 1!).
+			if b.solid(lo.x + 12, fy + 24, lo.z - 1):
+				k.shield(Vector3i(lo.x + 12, fy + 24, lo.z), plan.seed + 3, 1)
+			if ok_box.call(Vector3i(hi.x - 17, fy, hi.z - 14), Vector3i(hi.x - 2, fy + 8, hi.z - 2)):
+				k.cat(Vector3i(hi.x - 10, fy, hi.z - 8), &"ginger")
 		&"larder":
-			# Barrels, keg on rack, sacks, hanging garlic & herbs from beams.
-			k.keg(Vector3i(hi.x - 12, fy + 8, lo.z + 10))
-			k.barrel(Vector3i(lo.x + 7, fy, lo.z + 7), 4, 12)
-			k.barrel(Vector3i(hi.x - 7, fy, hi.z - 7), 4, 10)
-			k.sack(Vector3i(hi.x - 15, fy, hi.z - 6), 3)
-			k.crate(Vector3i(lo.x + 2, fy, lo.z + 13), Vector3i(8, 8, 8))
-			if hi.y - fy >= 48:
-				k.garlic(Vector3i(lo.x + 12, hi.y - 2, lo.z + 12))
-				k.herbs(Vector3i(hi.x - 12, hi.y - 2, hi.z - 12), plan.seed + 5)
+			if ok_box.call(Vector3i(hi.x - 23, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 16, lo.z + 18)):
+				k.keg(Vector3i(hi.x - 12, fy + 8, lo.z + 10))
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 13, fy + 13, lo.z + 22)):
+				k.barrel(Vector3i(lo.x + 7, fy, lo.z + 7), 4, 12)
+				k.crate(Vector3i(lo.x + 2, fy, lo.z + 13), Vector3i(8, 8, 8))
+			if ok_box.call(Vector3i(hi.x - 19, fy, hi.z - 13), Vector3i(hi.x - 2, fy + 12, hi.z - 2)):
+				k.barrel(Vector3i(hi.x - 7, fy, hi.z - 7), 4, 10)
+				k.sack(Vector3i(hi.x - 15, fy, hi.z - 6), 3)
+			# Hang garlic & herbs directly from actual beam undersides (never floating in mid-air!).
+			if hi.y - fy >= 48 and not beam_xs.is_empty():
+				var bx0: int = beam_xs[0] + 2
+				var bx1: int = beam_xs[beam_xs.size() - 1] + 2
+				k.garlic(Vector3i(bx0, hi.y - 8, lo.z + 12))
+				k.herbs(Vector3i(bx1, hi.y - 8, hi.z - 12), plan.seed + 5)
+			if bool(profile.puddle):
+				_biome_corner_puddle(b, lo.x + 12, fy, hi.z - 12, 3.8)
 		&"barracks":
-			# Camp bedrolls, backpacks, corner fire brazier, stools, boots.
-			k.bedroll(Vector3i(lo.x + 3, fy, lo.z + 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 1)
-			k.backpack(Vector3i(lo.x + 4, fy, lo.z + 12), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
-			b.brazier(hi.x - 9, lo.z + 9, fy)
-			k.crate(Vector3i(hi.x - 12, fy, hi.z - 12), Vector3i(10, 9, 10))
-			k.stool(Vector3i(hi.x - 15, fy, lo.z + 9))
-			k.boots(Vector3i(lo.x + 3, fy, hi.z - 10), Vector3i(1, 0, 0), Vector3i(0, 0, 1), false)
+			_floor_rug_inlay(b, cx, fy, cz, 10, 9)
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 18, fy + 16, lo.z + 18)):
+				k.bedroll(Vector3i(lo.x + 3, fy, lo.z + 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 1)
+				k.backpack(Vector3i(lo.x + 4, fy, lo.z + 12), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
+			if ok_box.call(Vector3i(hi.x - 18, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 16, lo.z + 16)):
+				b.brazier(hi.x - 9, lo.z + 9, fy)
+				k.stool(Vector3i(hi.x - 15, fy, lo.z + 9))
+			if ok_box.call(Vector3i(hi.x - 14, fy, hi.z - 14), Vector3i(hi.x - 2, fy + 10, hi.z - 2)):
+				k.crate(Vector3i(hi.x - 12, fy, hi.z - 12), Vector3i(10, 9, 10))
+			if ok_box.call(Vector3i(lo.x + 2, fy, hi.z - 14), Vector3i(lo.x + 15, fy + 8, hi.z - 2)):
+				k.boots(Vector3i(lo.x + 3, fy, hi.z - 10), Vector3i(1, 0, 0), Vector3i(0, 0, 1), false)
 		&"study":
-			# Corner desk with books/quill, open chest, candelabra, skull candle, wall map.
 			k.wainscot(lo, hi, fy + 16)
-			k.chest(Vector3i(hi.x - 16, fy, lo.z + 2), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
-			k.candelabra(Vector3i(lo.x + 6, fy, lo.z + 6))
-			k.item(&"books", Vector3i(hi.x - 14, fy, hi.z - 8), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 7)
-			k.item(&"skull_candle", Vector3i(lo.x + 4, fy, lo.z + 13), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 9)
-			k.cobweb(Vector3i(lo.x + 1, hi.y - 2, lo.z + 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 8)
+			_floor_rug_inlay(b, cx, fy, cz, 10, 8)
+			# Real corner writing desk with books/quill/letters/candle + side chest + candelabra + wall map!
+			var desk_placed := false
+			for dcand: Array in [
+				[Vector3i(lo.x + 3, fy, hi.z - 12), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(lo.x + 2, fy, hi.z - 21), Vector3i(lo.x + 28, fy + 22, hi.z - 1)],
+				[Vector3i(hi.x - 27, fy, hi.z - 12), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(hi.x - 28, fy, hi.z - 21), Vector3i(hi.x - 2, fy + 22, hi.z - 1)],
+				[Vector3i(hi.x - 3, fy, lo.z + 12), Vector3i(-1, 0, 0), Vector3i(0, 0, -1), Vector3i(hi.x - 28, fy, lo.z + 1), Vector3i(hi.x - 2, fy + 22, lo.z + 21)],
+			]:
+				if _clear_of_exits(r, dcand[3], dcand[4], 6) and ok_box.call(dcand[3], dcand[4]):
+					k.desk(dcand[0], dcand[1], dcand[2])
+					desk_placed = true
+					break
+			if ok_box.call(Vector3i(hi.x - 17, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 16, lo.z + 13)):
+				k.chest(Vector3i(hi.x - 16, fy, lo.z + 2), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 12, fy + 16, lo.z + 12)):
+				k.candelabra(Vector3i(lo.x + 6, fy, lo.z + 6))
+			if not desk_placed and ok_box.call(Vector3i(hi.x - 16, fy, hi.z - 12), Vector3i(hi.x - 4, fy + 18, hi.z - 2)):
+				k.crate(Vector3i(hi.x - 14, fy, hi.z - 10), Vector3i(10, 9, 8))
+				k.item(&"books", Vector3i(hi.x - 13, fy + 9, hi.z - 8), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 7)
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 11), Vector3i(lo.x + 12, fy + 16, lo.z + 20)):
+				k.crate(Vector3i(lo.x + 3, fy, lo.z + 12), Vector3i(7, 7, 7))
+				k.item(&"skull_candle", Vector3i(lo.x + 4, fy + 7, lo.z + 13), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 9)
+			var wm := _find_solid_wall_span(b, r, fy + 19, 16, 12, true)
+			if not wm.is_empty():
+				k.wall_map(wm.o, wm.a, wm.d, 16, 12, plan.seed + 19)
+			# Cobweb anchored directly in the ceiling-wall corner (lo.x, hi.y - 1, lo.z) touching ceiling & both walls!
+			k.cobweb(Vector3i(lo.x, hi.y - 1, lo.z), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 8)
 		&"cistern":
-			# Damp cellar room with bioluminescent fungus clusters, barrels, and a small shallow catch-pool in one corner.
-			b.fungus(lo.x + 9, lo.z + 9, fy, 5)
-			b.fungus(hi.x - 9, hi.z - 9, fy, 4)
-			k.barrel(Vector3i(hi.x - 7, fy, lo.z + 7), 4, 11)
-			k.sack(Vector3i(hi.x - 14, fy, lo.z + 6), 3)
-			# Shallow decorative puddle (1 voxel recessed, walkable across).
+			_floor_mosaic_inlay(b, cx, fy, cz, 8)
+			if ok_box.call(Vector3i(lo.x + 2, fy, lo.z + 2), Vector3i(lo.x + 16, fy + 10, lo.z + 16)):
+				b.fungus(lo.x + 9, lo.z + 9, fy, 5 + int(profile.fungus_extra))
+			if ok_box.call(Vector3i(hi.x - 16, fy, hi.z - 16), Vector3i(hi.x - 2, fy + 10, hi.z - 2)):
+				b.fungus(hi.x - 9, hi.z - 9, fy, 4 + int(profile.fungus_extra))
+			if ok_box.call(Vector3i(hi.x - 18, fy, lo.z + 2), Vector3i(hi.x - 2, fy + 12, lo.z + 14)):
+				k.barrel(Vector3i(hi.x - 7, fy, lo.z + 7), 4, 11)
+				k.sack(Vector3i(hi.x - 14, fy, lo.z + 6), 3)
 			for dz in range(lo.z + 4, lo.z + 13):
 				for dx in range(hi.x - 14, hi.x - 5):
 					if Vector2(dx - (hi.x - 9.5), dz - (lo.z + 8.5)).length() <= 4.0:
 						b.liquid(dx, fy - 1, dz)
 		&"alcove":
-			# Recessed shrine / loot alcove: stone plinth + chest + candles + cold/warm glow.
 			var d: Vector2i = r.get("dir", Vector2i(1, 0))
 			var back_x := hi.x - 7 if d.x > 0 else (lo.x + 7 if d.x < 0 else cx)
 			var back_z := hi.z - 7 if d.y > 0 else (lo.z + 7 if d.y < 0 else cz)
 			k.candelabra(Vector3i(back_x, fy, back_z))
 			k.crate(Vector3i(mini(back_x + 4, hi.x - 7), fy, mini(back_z + 4, hi.z - 7)), Vector3i(6, 6, 6))
-			b.fungus(lo.x + 5, lo.z + 5, fy, 3)
+			b.fungus(lo.x + 5, lo.z + 5, fy, 3 + int(profile.fungus_extra))
+
+	# Underdeep subterranean rooms get extra glowing cave fungus accents in safe corners.
+	if int(profile.fungus_extra) >= 2 and role != &"cistern" and role != &"alcove":
+		if ok_box.call(Vector3i(lo.x + 4, fy, hi.z - 14), Vector3i(lo.x + 14, fy + 8, hi.z - 4)):
+			b.fungus(lo.x + 8, hi.z - 9, fy, 4)
 
 
 # ---------- Hero Room furnishing (3 distinct dark-fantasy showpieces) ----------
 
-static func _furnish_hero_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, water_pools: Array) -> void:
+## Verifies that `hp` stands directly on solid (non-swaying) floor and its human standing capsule
+## (dy in 0..25, dx^2 + dz^2 <= 16) is 100% clear of solid (non-swaying) voxels.
+static func _is_hero_pos_clear(b: DungeonBuilder, hp: Vector3i) -> bool:
+	var vol: VoxelVolume = b.volume
+	var entries: Array = b.pal.get("_entries")
+	if not b.inside(hp.x, hp.y - 1, hp.z) or not b.inside(hp.x, hp.y + 25, hp.z):
+		return false
+	var fl := vol.get_voxel(hp.x, hp.y - 1, hp.z)
+	if fl == 0 or float(entries[fl][1]) > 0.0:
+		return false
+	for dy in range(0, 26):
+		for dz in range(-4, 5):
+			for dx in range(-4, 5):
+				if dx * dx + dz * dz <= 16:
+					if not b.inside(hp.x + dx, hp.y + dy, hp.z + dz):
+						return false
+					var vid := vol.get_voxel(hp.x + dx, hp.y + dy, hp.z + dz)
+					if vid != 0 and float(entries[vid][1]) <= 0.0:
+						return false
+	return true
+
+
+static func _furnish_hero_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, water_pools: Array, profile: Dictionary) -> void:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy: int = r.floor_y
@@ -836,7 +1298,6 @@ static func _furnish_hero_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPl
 	var cz: int = (lo.z + hi.z) / 2
 	var along_x: bool = int(r.hero_axis) == 0
 
-	# Vaulted ashlar ribs or heavy ceiling beams spanning the long axis.
 	if plan.theme_kind != &"strongroom":
 		if along_x:
 			for rx in range(lo.x + 24, hi.x - 16, 28):
@@ -859,61 +1320,94 @@ static func _furnish_hero_room(b: DungeonBuilder, k: BedroomKit, plan: DungeonPl
 
 	match plan.theme_kind:
 		&"reliquary":
-			_furnish_flooded_reliquary(b, k, plan, r, water_pools, along_x)
+			_furnish_flooded_reliquary(b, k, plan, r, water_pools, along_x, profile)
 		&"crypt":
-			_furnish_vaulted_crypt(b, k, plan, r, along_x)
+			_furnish_vaulted_crypt(b, k, plan, r, along_x, profile)
 		&"strongroom":
-			_furnish_bandit_strongroom(b, k, plan, r, along_x)
+			_furnish_bandit_strongroom(b, k, plan, r, along_x, profile)
 
 
-static func _furnish_flooded_reliquary(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, water_pools: Array, along_x: bool) -> void:
+static func _furnish_flooded_reliquary(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, water_pools: Array, along_x: bool, profile: Dictionary) -> void:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy: int = r.floor_y
 	var cx: int = (lo.x + hi.x) / 2
 	var cz: int = (lo.z + hi.z) / 2
 
-	# Sunken flooded basin flanking a wide central dry stone dais + cross-causeways (16+ vox wide walkways everywhere!).
-	var pool_lo := Vector3i(lo.x + 22, fy - 12, lo.z + 18) if along_x else Vector3i(lo.x + 18, fy - 12, lo.z + 22)
-	var pool_hi := Vector3i(hi.x - 22, fy, hi.z - 18) if along_x else Vector3i(hi.x - 18, fy, hi.z - 22)
+	# Wide flooded basins (19 vox = 1.19 m wide on each side of the 17-vox central causeway!)
+	# extending to 3 vox from narrow walls and 14 vox from end walls (~35-42% flooded floor area).
+	var pool_lo := Vector3i(lo.x + 14, fy - 12, lo.z + 3) if along_x else Vector3i(lo.x + 3, fy - 12, lo.z + 14)
+	var pool_hi := Vector3i(hi.x - 14, fy, hi.z - 3) if along_x else Vector3i(hi.x - 3, fy, hi.z - 14)
 	var water_surface_y := fy - 2
+	var pool_rec := {
+		room = &"hero_room",
+		lo = pool_lo,
+		hi = pool_hi,
+		surface_y = water_surface_y,
+		along_x = along_x,
+		cx = cx,
+		cz = cz,
+		dais_half = 19,
+		bridge_half = 8,
+		exits = (r.exits as Array).duplicate(),
+	}
 	for z in range(pool_lo.z, pool_hi.z):
 		for x in range(pool_lo.x, pool_hi.x):
-			# Keep central dry dais (28x28) AND 16-vox wide cross causeways dry & flush at fy!
-			var on_dais := absi(x - cx) <= 14 and absi(z - cz) <= 14
-			var on_bridge_x := absi(z - cz) <= 9
-			var on_bridge_z := absi(x - cx) <= 9
-			if on_dais or on_bridge_x or on_bridge_z:
+			if is_reliquary_dry(x, z, pool_rec):
 				continue
 			for y in range(pool_lo.y, fy):
 				b.volume.set_voxel(x, y, z, 0)
 			b.put(x, pool_lo.y - 1, z, &"silt")
 			b.liquid(x, water_surface_y, z)
-	water_pools.append({room = &"hero_room", lo = pool_lo, hi = pool_hi, surface_y = water_surface_y})
+	water_pools.append(pool_rec)
 
-	# Four chamfered corner pillars framing the reliquary dais.
-	var px_off := 28 if along_x else 18
-	var pz_off := 18 if along_x else 28
+	# Four chamfered corner pillars rising straight out of the flooded basins (grounded to basin bed!).
+	var px_off := 28 if along_x else 17
+	var pz_off := 17 if along_x else 28
 	for sx: int in [-1, 1]:
 		for sz: int in [-1, 1]:
 			var pc := Vector2i(cx + sx * px_off, cz + sz * pz_off)
-			if pc.x > lo.x + 8 and pc.x < hi.x - 8 and pc.y > lo.z + 8 and pc.y < hi.z - 8:
-				b.pillar(pc, fy, hi.y, 4, &"cstone", true)
+			if pc.x > lo.x + 6 and pc.x < hi.x - 6 and pc.y > lo.z + 6 and pc.y < hi.z - 6:
+				b.pillar(pc, pool_lo.y - 1, hi.y, 4, &"cstone", true)
 
-	# Central reliquary dais: gold-trimmed stone altar plinth + open loot chest + flanking candelabras.
-	b.box(Vector3i(cx - 8, fy, cz - 6), Vector3i(cx + 8, fy + 4, cz + 6), &"cstone")
-	k.chest(Vector3i(cx - 7, fy + 4, cz - 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
-	k.candelabra(Vector3i(cx - 11, fy, cz - 10))
-	k.candelabra(Vector3i(cx + 11, fy, cz + 10))
+	# Central reliquary dais + open gold chest facing the Hero camera along the long axis!
+	# dais_half=19 leaves 12+ vox dry walkway around BOTH sides of the 14x10 altar so the entire room circulates cleanly!
+	if along_x:
+		b.box(Vector3i(cx - 5, fy, cz - 7), Vector3i(cx + 6, fy + 4, cz + 8), &"cstone")
+		k.chest(Vector3i(cx - 4, fy + 4, cz + 7), Vector3i(0, 0, -1), Vector3i(1, 0, 0), true)
+		# Flanking candelabras tight on the rear corners of the altar so side walkways stay >= 12 vox clear!
+		k.candelabra(Vector3i(cx + 7, fy, cz - 7))
+		k.candelabra(Vector3i(cx + 7, fy, cz + 7))
+	else:
+		b.box(Vector3i(cx - 7, fy, cz - 5), Vector3i(cx + 8, fy + 4, cz + 6), &"cstone")
+		k.chest(Vector3i(cx - 7, fy + 4, cz - 4), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
+		k.candelabra(Vector3i(cx - 7, fy, cz + 7))
+		k.candelabra(Vector3i(cx + 7, fy, cz + 7))
+
 	k.cold_lantern(Vector3i(cx - (36 if along_x else 0), hi.y - 1, cz - (0 if along_x else 36)), 10)
 	k.lantern(Vector3i(cx + (36 if along_x else 0), hi.y - 1, cz + (0 if along_x else 36)), 8)
 
-	# Leaning daylight shaft straight onto the central reliquary + glowing cave fungus on damp banks!
+	# Leaning daylight shaft onto the central reliquary + biome-tuned moss/fungus along the banks.
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(11.0, 5.0, 11.0))
-	b.fungus(lo.x + 12, hi.z - 12, fy, 7)
-	b.fungus(hi.x - 12, lo.z + 12, fy, 6)
-	# Keep hero_room_pos strictly on clear floor beside the dais so a capsule stands cleanly there.
-	plan.hero_room_pos = Vector3i(cx - 14, fy, cz)
+	var fcount := 6 + int(profile.fungus_extra) * 2
+	b.fungus(lo.x + 8, hi.z - 8, fy, fcount)
+	b.fungus(hi.x - 8, lo.z + 8, fy, fcount)
+	if plan.biome == &"deepwood":
+		# Deepwood reliquary gets extra overgrown bank ferns & ancient mossy stone tufts.
+		b.fungus(lo.x + 8, lo.z + 8, fy, 5)
+		b.fungus(hi.x - 8, hi.z - 8, fy, 5)
+	# Place hero_room_pos cleanly on the wide dry dais flank beside the open chest (zero occlusion, zero clipping!).
+	var rexp_cands: Array[Vector3i] = [
+		Vector3i(cx - 4, fy, cz + 14) if along_x else Vector3i(cx + 14, fy, cz - 4),
+		Vector3i(cx - 4, fy, cz - 14) if along_x else Vector3i(cx - 14, fy, cz - 4),
+		Vector3i(cx + 4, fy, cz + 14) if along_x else Vector3i(cx + 14, fy, cz + 4),
+		Vector3i(cx + 4, fy, cz - 14) if along_x else Vector3i(cx - 14, fy, cz + 4),
+	]
+	plan.hero_room_pos = rexp_cands[0]
+	for ep: Vector3i in rexp_cands:
+		if _clear_of_dark_anchors(plan, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _is_hero_pos_clear(b, ep):
+			plan.hero_room_pos = ep
+			break
 
 
 static func _clear_of_exits(r: Dictionary, box_lo: Vector3i, box_hi: Vector3i, margin := 16) -> bool:
@@ -923,60 +1417,208 @@ static func _clear_of_exits(r: Dictionary, box_lo: Vector3i, box_hi: Vector3i, m
 	return true
 
 
-static func _furnish_vaulted_crypt(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, along_x: bool) -> void:
+static func _furnish_vaulted_crypt(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, along_x: bool, profile: Dictionary) -> void:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy: int = r.floor_y
 	var cx: int = (lo.x + hi.x) / 2
 	var cz: int = (lo.z + hi.z) / 2
+	var oss_end: int = int(r.get("ossuary_end", 1))
+	var placed: Array = []
 
-	# Iconic 6x6 ossuary skull-and-bone wall on the far end away from exits (STYLE_RULES C6).
+	# Iconic 6x6 ossuary skull-and-bone wall on the guaranteed 0-exit intact short end (STYLE_RULES C6)!
 	if along_x:
-		var ox := hi.x - 1
-		for z in range(lo.z + 8, hi.z - 8):
+		var ox := hi.x - 1 if oss_end > 0 else lo.x
+		var back_dx := 1 if oss_end > 0 else -1
+		for z in range(lo.z + 6, hi.z - 6):
 			for y in range(fy + 4, hi.y - 8):
-				if not b.solid(ox + 1, y, z):
-					continue  # never cover a corridor/exit opening!
+				if not b.solid(ox + back_dx, y, z):
+					continue
 				_ossuary_voxel(b, ox, y, z, z, y - fy)
 	else:
-		var oz := hi.z - 1
-		for x in range(lo.x + 8, hi.x - 8):
+		var oz := hi.z - 1 if oss_end > 0 else lo.z
+		var back_dz := 1 if oss_end > 0 else -1
+		for x in range(lo.x + 6, hi.x - 6):
 			for y in range(fy + 4, hi.y - 8):
-				if not b.solid(x, y, oz + 1):
+				if not b.solid(x, y, oz + back_dz):
 					continue
 				_ossuary_voxel(b, x, y, oz, x, y - fy)
 
-	# Stone sarcophagi along side bays (exit-aware, leaving wide walkable nave & exit clearances).
-	var sarcs: Array = []
+	# Warm human contrast in a dark place (STYLE_RULES C2): GUARANTEED squatter's campfire, bedroll, sacks!
+	# Prioritise bays in the intact ossuary half of the nave so it is visible in BOTH the Hero Room view & cutaway!
+	var camp_cands: Array[Vector2i] = []
 	if along_x:
-		sarcs = [[Vector3i(cx - 34, fy, lo.z + 4), true], [Vector3i(cx + 14, fy, lo.z + 4), false], [Vector3i(cx + 14, fy, hi.z - 14), true]]
+		var near_oss := hi.x - 24 if oss_end > 0 else lo.x + 24
+		var mid_oss := hi.x - 42 if oss_end > 0 else lo.x + 42
+		camp_cands = [
+			Vector2i(near_oss, hi.z - 12), Vector2i(near_oss, lo.z + 12),
+			Vector2i(mid_oss, hi.z - 12),  Vector2i(mid_oss, lo.z + 12),
+			Vector2i(cx + oss_end * 20, hi.z - 12), Vector2i(cx + oss_end * 20, lo.z + 12),
+			Vector2i(cx, hi.z - 12),       Vector2i(cx, lo.z + 12),
+		]
 	else:
-		sarcs = [[Vector3i(lo.x + 4, fy, cz - 34), true], [Vector3i(lo.x + 4, fy, cz + 14), false], [Vector3i(hi.x - 24, fy, cz + 14), true]]
-	for sc: Array in sarcs:
+		var near_oss := hi.z - 24 if oss_end > 0 else lo.z + 24
+		var mid_oss := hi.z - 42 if oss_end > 0 else lo.z + 42
+		camp_cands = [
+			Vector2i(lo.x + 12, near_oss), Vector2i(hi.x - 12, near_oss),
+			Vector2i(lo.x + 12, mid_oss),  Vector2i(hi.x - 12, mid_oss),
+			Vector2i(lo.x + 12, cz + oss_end * 20), Vector2i(hi.x - 12, cz + oss_end * 20),
+			Vector2i(lo.x + 12, cz),       Vector2i(hi.x - 12, cz),
+		]
+	var camp_pos := Vector3i.ZERO
+	for cc: Vector2i in camp_cands:
+		var clo := Vector3i(cc.x - 9, fy, cc.y - 7)
+		var chi := Vector3i(cc.x + 9, fy + 16, cc.y + 7)
+		if clo.x <= lo.x + 1 or chi.x >= hi.x - 1 or clo.z <= lo.z + 1 or chi.z >= hi.z - 1:
+			continue
+		if _clear_of_exits(r, clo, chi, 8) and _clear_of_dark_anchors(plan, clo, chi, 2):
+			camp_pos = Vector3i(cc.x, fy, cc.y)
+			placed.append([clo, chi])
+			break
+	if camp_pos == Vector3i.ZERO:
+		# Guaranteed fallback right in the intact ossuary bay.
+		var fx := (hi.x - 24 if oss_end > 0 else lo.x + 24) if along_x else (lo.x + 14)
+		var fz := (hi.z - 14) if along_x else (hi.z - 24 if oss_end > 0 else lo.z + 24)
+		camp_pos = Vector3i(fx, fy, fz)
+		placed.append([camp_pos - Vector3i(9, 0, 7), camp_pos + Vector3i(9, 16, 7)])
+
+	b.brazier(camp_pos.x, camp_pos.z, fy)
+	# Orient squatter bedroll, sack & backpack parallel to the camp's side wall (never poking into central nave!)
+	# and record each prop's exact footprint in `placed` so sarcophagi, rubble & hero_room_pos stay 100% clear.
+	if along_x:
+		var near_lo_z := camp_pos.z < cz
+		var bed_z := (lo.z + 3) if near_lo_z else (hi.z - 10)
+		var bed_x := camp_pos.x
+		var bed_placed := false
+		for bx: int in [camp_pos.x + 9, camp_pos.x - 22]:
+			var blo := Vector3i(bx - 1, fy, bed_z)
+			var bhi := Vector3i(bx + 14, fy + 6, bed_z + 7)
+			if blo.x > lo.x + 1 and bhi.x < hi.x - 1 and _clear_of_exits(r, blo, bhi, 6) and _clear_of_dark_anchors(plan, blo, bhi, 2) and _clear_of_boxes(placed, blo, bhi, 0):
+				k.bedroll(Vector3i(bx, fy, bed_z), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 2)
+				placed.append([blo, bhi])
+				bed_x = bx
+				bed_placed = true
+				break
+		var sack_z := (lo.z + 6) if near_lo_z else (hi.z - 7)
+		for sx: int in ([camp_pos.x - 12, camp_pos.x + 12] if bed_x >= camp_pos.x else [camp_pos.x + 12, camp_pos.x - 12]):
+			var slo := Vector3i(sx - 3, fy, sack_z - 3)
+			var shi := Vector3i(sx + 4, fy + 8, sack_z + 4)
+			if slo.x > lo.x + 1 and shi.x < hi.x - 1 and _clear_of_exits(r, slo, shi, 6) and _clear_of_dark_anchors(plan, slo, shi, 2) and _clear_of_boxes(placed, slo, shi, 0):
+				k.sack(Vector3i(sx, fy, sack_z), 3)
+				placed.append([slo, shi])
+				break
+		var bp_z := (lo.z + 11) if near_lo_z else (hi.z - 17)
+		var bp_xs: Array = [bed_x + 2, camp_pos.x - 15, camp_pos.x + 9] if bed_placed else [camp_pos.x - 15, camp_pos.x + 9]
+		for bpx: int in bp_xs:
+			var plo := Vector3i(bpx, fy, bp_z - 1)
+			var phi := Vector3i(bpx + 9, fy + 15, bp_z + 7)
+			if plo.x > lo.x + 1 and phi.x < hi.x - 1 and _clear_of_exits(r, plo, phi, 6) and _clear_of_dark_anchors(plan, plo, phi, 2) and _clear_of_boxes(placed, plo, phi, 0):
+				k.backpack(Vector3i(bpx, fy, bp_z), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
+				placed.append([plo, phi])
+				break
+	else:
+		var near_lo_x := camp_pos.x < cx
+		var bed_x := (lo.x + 3) if near_lo_x else (hi.x - 10)
+		var bed_z := camp_pos.z
+		var bed_placed := false
+		for bz: int in [camp_pos.z + 9, camp_pos.z - 22]:
+			var blo := Vector3i(bed_x, fy, bz - 1)
+			var bhi := Vector3i(bed_x + 7, fy + 6, bz + 14)
+			if blo.z > lo.z + 1 and bhi.z < hi.z - 1 and _clear_of_exits(r, blo, bhi, 6) and _clear_of_dark_anchors(plan, blo, bhi, 2) and _clear_of_boxes(placed, blo, bhi, 0):
+				k.bedroll(Vector3i(bed_x, fy, bz), Vector3i(0, 0, 1), Vector3i(1, 0, 0), plan.seed + 2)
+				placed.append([blo, bhi])
+				bed_z = bz
+				bed_placed = true
+				break
+		var sack_x := (lo.x + 6) if near_lo_x else (hi.x - 7)
+		for sz: int in ([camp_pos.z - 12, camp_pos.z + 12] if bed_z >= camp_pos.z else [camp_pos.z + 12, camp_pos.z - 12]):
+			var slo := Vector3i(sack_x - 3, fy, sz - 3)
+			var shi := Vector3i(sack_x + 4, fy + 8, sz + 4)
+			if slo.z > lo.z + 1 and shi.z < hi.z - 1 and _clear_of_exits(r, slo, shi, 6) and _clear_of_dark_anchors(plan, slo, shi, 2) and _clear_of_boxes(placed, slo, shi, 0):
+				k.sack(Vector3i(sack_x, fy, sz), 3)
+				placed.append([slo, shi])
+				break
+		var bp_x := (lo.x + 11) if near_lo_x else (hi.x - 17)
+		var bp_zs: Array = [bed_z + 2, camp_pos.z - 15, camp_pos.z + 9] if bed_placed else [camp_pos.z - 15, camp_pos.z + 9]
+		for bpz: int in bp_zs:
+			var plo := Vector3i(bp_x - 1, fy, bpz)
+			var phi := Vector3i(bp_x + 7, fy + 15, bpz + 9)
+			if plo.z > lo.z + 1 and phi.z < hi.z - 1 and _clear_of_exits(r, plo, phi, 6) and _clear_of_dark_anchors(plan, plo, phi, 2) and _clear_of_boxes(placed, plo, phi, 0):
+				k.backpack(Vector3i(bp_x, fy, bpz), Vector3i(0, 0, 1), Vector3i(1, 0, 0))
+				placed.append([plo, phi])
+				break
+	r.squatter_camp = camp_pos
+
+	# Exit-aware & camp-aware stone sarcophagi along side bays (multi-candidate so 3 spawn cleanly).
+	var sarc_cands: Array = []
+	if along_x:
+		var o_dir := oss_end
+		sarc_cands = [
+			[Vector3i(cx + o_dir * 18 - 10, fy, lo.z + 4), true],
+			[Vector3i(cx + o_dir * 18 - 10, fy, hi.z - 14), false],
+			[Vector3i(cx - o_dir * 26 - 10, fy, lo.z + 4), true],
+			[Vector3i(cx - o_dir * 26 - 10, fy, hi.z - 14), false],
+			[Vector3i(cx - 10, fy, lo.z + 4), true],
+			[Vector3i(cx - 10, fy, hi.z - 14), false],
+		]
+	else:
+		var o_dir := oss_end
+		sarc_cands = [
+			[Vector3i(lo.x + 4, fy, cz + o_dir * 18 - 5), true],
+			[Vector3i(hi.x - 24, fy, cz + o_dir * 18 - 5), false],
+			[Vector3i(lo.x + 4, fy, cz - o_dir * 26 - 5), true],
+			[Vector3i(hi.x - 24, fy, cz - o_dir * 26 - 5), false],
+			[Vector3i(lo.x + 4, fy, cz - 5), true],
+			[Vector3i(hi.x - 24, fy, cz - 5), false],
+		]
+	var sarcs_placed := 0
+	for sc: Array in sarc_cands:
+		if sarcs_placed >= 3:
+			break
 		var so: Vector3i = sc[0]
-		if _clear_of_exits(r, so, so + Vector3i(20, 9, 10), 14):
+		var s_hi := so + Vector3i(20, 9, 10)
+		if so.x <= lo.x + 2 or s_hi.x >= hi.x - 2 or so.z <= lo.z + 2 or s_hi.z >= hi.z - 2:
+			continue
+		if _clear_of_exits(r, so, s_hi, 12) and _clear_of_dark_anchors(plan, so, s_hi, 2) and _clear_of_boxes(placed, so, s_hi, 4):
 			_sarcophagus(b, so, bool(sc[1]))
+			placed.append([so, s_hi])
+			sarcs_placed += 1
 
-	# Warm human contrast in a dark place (STYLE_RULES C2): squatter's campfire, bedroll, sacks, pot!
-	var camp_x := hi.x - 24 if along_x else lo.x + 12
-	var camp_z := hi.z - 14 if along_x else hi.z - 22
-	if _clear_of_exits(r, Vector3i(camp_x - 12, fy, camp_z - 6), Vector3i(camp_x + 12, fy + 16, camp_z + 10), 12):
-		b.brazier(camp_x, camp_z, fy)
-		k.bedroll(Vector3i(camp_x - 12, fy, camp_z - 5), Vector3i(1, 0, 0), Vector3i(0, 0, 1), plan.seed + 2)
-		k.sack(Vector3i(camp_x + 9, fy, camp_z - 4), 3)
-		k.backpack(Vector3i(camp_x - 8, fy, camp_z + 5), Vector3i(1, 0, 0), Vector3i(0, 0, 1))
-
-	# Cold alchemical lanterns + collapsed rubble mound under daylight crack.
+	# Cold alchemical lanterns + collapsed rubble mound (multi-candidate) + daylight shaft.
 	k.cold_lantern(Vector3i(cx, hi.y - 1, cz), 12)
-	k.cold_lantern(Vector3i(cx - (32 if along_x else 0), hi.y - 1, cz - (0 if along_x else 32)), 10)
+	k.cold_lantern(Vector3i(cx + (oss_end * 34 if along_x else 0), hi.y - 1, cz + (0 if along_x else oss_end * 34)), 10)
 	b.daylight_shaft(Vector2i(cx, cz), fy, hi.y, Vector3(10.0, 5.0, 10.0))
-	var rub_c := Vector3i(hi.x - 10, fy + 2, lo.z + 10)
-	if _clear_of_exits(r, rub_c - Vector3i(8, 2, 8), rub_c + Vector3i(8, 8, 8), 12):
-		var ids := PackedInt32Array(b.pal.groups[&"cstone"])
-		b.volume.fill_blob(Vector3(rub_c), Vector3(8.0, 6.0, 7.0), ids, 0.55, plan.seed + 71, true)
-	b.fungus(lo.x + 14, hi.z - 10, fy, 5)
+
+	var rub_cands: Array[Vector3i] = [
+		Vector3i(hi.x - 10, fy + 2, lo.z + 10),
+		Vector3i(lo.x + 10, fy + 2, lo.z + 10),
+		Vector3i(hi.x - 10, fy + 2, hi.z - 10),
+		Vector3i(lo.x + 10, fy + 2, hi.z - 10),
+	]
+	for rub_c: Vector3i in rub_cands:
+		var rlo_b := rub_c - Vector3i(8, 2, 8)
+		var rhi_b := rub_c + Vector3i(8, 8, 8)
+		if _clear_of_exits(r, rlo_b, rhi_b, 10) and _clear_of_dark_anchors(plan, rlo_b, rhi_b, 2) and _clear_of_boxes(placed, rlo_b, rhi_b, 3):
+			var ids := PackedInt32Array(b.pal.groups[&"cstone"])
+			b.volume.fill_blob(Vector3(rub_c), Vector3(8.0, 6.0, 7.0), ids, 0.55, plan.seed + 71, true)
+			placed.append([rlo_b, rhi_b])
+			break
+
+	b.fungus(lo.x + 12, hi.z - 10, fy, 5 + int(profile.fungus_extra))
 	k.rat(Vector3i(cx + 8, fy, cz), Vector3i(-1, 0, 0))
-	plan.hero_room_pos = Vector3i(cx, fy, cz)
+	# Place explorer cleanly along the open central nave clear of sarcophagi, rubble, campfire, and daylight tufts!
+	var cexp_cands: Array[Vector3i] = [
+		Vector3i(cx + oss_end * 15, fy, cz) if along_x else Vector3i(cx, fy, cz + oss_end * 15),
+		Vector3i(cx - oss_end * 15, fy, cz) if along_x else Vector3i(cx, fy, cz - oss_end * 15),
+		Vector3i(cx, fy, cz),
+		Vector3i(cx + oss_end * 15, fy, cz + 6) if along_x else Vector3i(cx + 6, fy, cz + oss_end * 15),
+		Vector3i(cx + oss_end * 15, fy, cz - 6) if along_x else Vector3i(cx - 6, fy, cz + oss_end * 15),
+	]
+	plan.hero_room_pos = cexp_cands[0]
+	for ep: Vector3i in cexp_cands:
+		if _clear_of_boxes(placed, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _clear_of_dark_anchors(plan, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _is_hero_pos_clear(b, ep):
+			plan.hero_room_pos = ep
+			break
 
 
 static func _ossuary_voxel(b: DungeonBuilder, x: int, y: int, z: int, u_raw: int, v_raw: int) -> void:
@@ -1019,7 +1661,7 @@ static func _sarcophagus(b: DungeonBuilder, o: Vector3i, lid_off: bool) -> void:
 				b.put(x, o.y + 8, z, &"cstone", 3)
 
 
-static func _furnish_bandit_strongroom(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, along_x: bool) -> void:
+static func _furnish_bandit_strongroom(b: DungeonBuilder, k: BedroomKit, plan: DungeonPlan, r: Dictionary, along_x: bool, profile: Dictionary) -> void:
 	var lo: Vector3i = r.lo
 	var hi: Vector3i = r.hi
 	var fy: int = r.floor_y
@@ -1035,9 +1677,15 @@ static func _furnish_bandit_strongroom(b: DungeonBuilder, k: BedroomKit, plan: D
 	var dais_lo := Vector3i(cx - 12, fy, cz - 10)
 	var dais_hi := Vector3i(cx + 12, fy + 4, cz + 10)
 	b.box(dais_lo, dais_hi, &"dflag")
-	k.chest(Vector3i(cx - 7, fy + 4, cz - 5), Vector3i(1, 0, 0), Vector3i(0, 0, 1), true)
+	# Open gold chest oriented DIRECTLY toward the Hero camera (+X when along_x, +Z when not along_x)!
+	if along_x:
+		k.chest(Vector3i(cx + 4, fy + 4, cz - 7), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), true)
+	else:
+		k.chest(Vector3i(cx + 7, fy + 4, cz + 4), Vector3i(-1, 0, 0), Vector3i(0, 0, -1), true)
 
-	# Captain's war table in a clear bay away from every doorway/stair exit.
+	var placed: Array = [[dais_lo, dais_hi]]
+
+	# Captain's war table in a clear bay away from exits & dark anchors.
 	var tbl_candidates: Array = [
 		Vector3i(lo.x + 10, fy, hi.z - 16),
 		Vector3i(hi.x - 32, fy, lo.z + 5),
@@ -1045,53 +1693,152 @@ static func _furnish_bandit_strongroom(b: DungeonBuilder, k: BedroomKit, plan: D
 		Vector3i(hi.x - 32, fy, hi.z - 16),
 	]
 	for tpos: Vector3i in tbl_candidates:
-		if _clear_of_exits(r, tpos - Vector3i(0, 0, 5), tpos + Vector3i(22, 16, 11), 12):
+		var tlo := tpos - Vector3i(0, 0, 5)
+		var thi := tpos + Vector3i(22, 16, 16)
+		if _clear_of_exits(r, tlo, thi, 10) and _clear_of_dark_anchors(plan, tlo, thi, 2) and _clear_of_boxes(placed, tlo, thi, 3):
 			k.table(tpos, 22, 11, 12)
 			k.plate(tpos + Vector3i(5, 12, 5), &"meat", plan.seed)
 			k.plate(tpos + Vector3i(14, 12, 5), &"bread", plan.seed + 1)
 			k.mug(tpos + Vector3i(18, 12, 7), true)
 			k.candle(tpos + Vector3i(10, 12, 3), 3)
 			k.bench(tpos + Vector3i(2, 0, -5 if tpos.z > cz else 12), 18)
+			placed.append([tlo, thi])
 			break
 
-	# Exit-aware corner props: armour stand, keg, barrels, crates, warm brazier, sleeping ginger cat!
-	if _clear_of_exits(r, Vector3i(lo.x + 4, fy, lo.z + 4), Vector3i(lo.x + 16, fy + 34, lo.z + 16), 12):
-		k.armour(Vector3i(lo.x + 9, fy, lo.z + 9))
-	if _clear_of_exits(r, Vector3i(hi.x - 24, fy, lo.z + 4), Vector3i(hi.x - 4, fy + 16, lo.z + 18), 12):
-		k.keg(Vector3i(hi.x - 14, fy + 8, lo.z + 10))
-	if _clear_of_exits(r, Vector3i(hi.x - 26, fy, hi.z - 16), Vector3i(hi.x - 4, fy + 14, hi.z - 4), 12):
-		k.barrel(Vector3i(hi.x - 9, fy, hi.z - 9), 4, 12)
-		k.crate(Vector3i(hi.x - 23, fy, hi.z - 12), Vector3i(10, 10, 10))
-	if _clear_of_exits(r, Vector3i(lo.x + 18, fy, lo.z + 4), Vector3i(lo.x + 32, fy + 8, lo.z + 16), 12):
-		k.cat(Vector3i(lo.x + 24, fy, lo.z + 10), &"ginger")
-	var brz := Vector3i(cx - 24 if along_x else cx, fy, cz if along_x else cz - 24)
-	if _clear_of_exits(r, brz - Vector3i(7, 0, 7), brz + Vector3i(7, 16, 7), 12):
-		b.brazier(brz.x, brz.z, fy)
+	# Multi-candidate placement for armour stand, keg (with grounded cradle rack!), barrel+crate, cat, brazier!
+	# Guaranteed zero overlap with dark_anchors or exits, and zero silent drops on Seed 4006.
+	var armour_cands: Array[Vector3i] = [
+		Vector3i(lo.x + 9, fy, lo.z + 9),
+		Vector3i(hi.x - 9, fy, lo.z + 9),
+		Vector3i(lo.x + 9, fy, hi.z - 9),
+		Vector3i(hi.x - 9, fy, hi.z - 9),
+		Vector3i(lo.x + 9, fy, cz - 18),
+		Vector3i(hi.x - 9, fy, cz + 18),
+	]
+	for ap: Vector3i in armour_cands:
+		var alo := ap - Vector3i(6, 0, 6)
+		var ahi := ap + Vector3i(6, 35, 6)
+		if alo.x <= lo.x + 1 or ahi.x >= hi.x - 1 or alo.z <= lo.z + 1 or ahi.z >= hi.z - 1:
+			continue
+		if _clear_of_exits(r, alo, ahi, 10) and _clear_of_dark_anchors(plan, alo, ahi, 2) and _clear_of_boxes(placed, alo, ahi, 2):
+			k.armour(ap)
+			placed.append([alo, ahi])
+			break
+
+	var keg_cands: Array[Vector3i] = [
+		Vector3i(hi.x - 14, fy + 8, lo.z + 10),
+		Vector3i(lo.x + 14, fy + 8, lo.z + 10),
+		Vector3i(hi.x - 14, fy + 8, hi.z - 10),
+		Vector3i(lo.x + 14, fy + 8, hi.z - 10),
+		Vector3i(lo.x + 14, fy + 8, cz + 22),
+		Vector3i(hi.x - 14, fy + 8, cz - 22),
+	]
+	for kp: Vector3i in keg_cands:
+		var klo := Vector3i(kp.x - 12, fy, kp.z - 8)
+		var khi := Vector3i(kp.x + 11, fy + 16, kp.z + 8)
+		if klo.x <= lo.x + 1 or khi.x >= hi.x - 1 or klo.z <= lo.z + 1 or khi.z >= hi.z - 1:
+			continue
+		if _clear_of_exits(r, klo, khi, 10) and _clear_of_dark_anchors(plan, klo, khi, 2) and _clear_of_boxes(placed, klo, khi, 2):
+			k.keg(kp)
+			placed.append([klo, khi])
+			break
+
+	var stash_cands: Array[Vector3i] = [
+		Vector3i(hi.x - 9, fy, hi.z - 9),
+		Vector3i(lo.x + 9, fy, hi.z - 9),
+		Vector3i(hi.x - 9, fy, lo.z + 9),
+		Vector3i(lo.x + 9, fy, lo.z + 9),
+		Vector3i(cx - 24, fy, hi.z - 9),
+		Vector3i(hi.x - 9, fy, cz - 24),
+	]
+	for sp: Vector3i in stash_cands:
+		var c_dx := -14 if sp.x > cx else 8
+		var slo := Vector3i(mini(sp.x - 5, sp.x + c_dx), fy, sp.z - 5)
+		var shi := Vector3i(maxi(sp.x + 5, sp.x + c_dx + 10), fy + 14, sp.z + 5)
+		if slo.x <= lo.x + 1 or shi.x >= hi.x - 1 or slo.z <= lo.z + 1 or shi.z >= hi.z - 1:
+			continue
+		if _clear_of_exits(r, slo, shi, 10) and _clear_of_dark_anchors(plan, slo, shi, 2) and _clear_of_boxes(placed, slo, shi, 2):
+			k.barrel(sp, 4, 12)
+			k.crate(Vector3i(sp.x + c_dx, fy, sp.z - 4), Vector3i(10, 10, 10))
+			placed.append([slo, shi])
+			break
+
+	var cat_cands: Array[Vector3i] = [
+		Vector3i(lo.x + 24, fy, lo.z + 10),
+		Vector3i(hi.x - 24, fy, lo.z + 10),
+		Vector3i(lo.x + 24, fy, hi.z - 10),
+		Vector3i(hi.x - 24, fy, hi.z - 10),
+		Vector3i(cx + 16, fy, cz - 14),
+	]
+	for cp: Vector3i in cat_cands:
+		var clo := cp - Vector3i(8, 0, 6)
+		var chi := cp + Vector3i(8, 8, 6)
+		if clo.x <= lo.x + 1 or chi.x >= hi.x - 1 or clo.z <= lo.z + 1 or chi.z >= hi.z - 1:
+			continue
+		if _clear_of_exits(r, clo, chi, 10) and _clear_of_dark_anchors(plan, clo, chi, 2) and _clear_of_boxes(placed, clo, chi, 2):
+			k.cat(cp, &"ginger")
+			placed.append([clo, chi])
+			break
+
+	var brz_cands: Array[Vector3i] = [
+		Vector3i(cx - 24, fy, cz) if along_x else Vector3i(cx, fy, cz - 24),
+		Vector3i(cx + 24, fy, cz - 12) if along_x else Vector3i(cx - 12, fy, cz + 24),
+		Vector3i(cx - 24, fy, cz + 12) if along_x else Vector3i(cx + 12, fy, cz - 24),
+	]
+	for brz: Vector3i in brz_cands:
+		var blo := brz - Vector3i(7, 0, 7)
+		var bhi := brz + Vector3i(7, 16, 7)
+		if _clear_of_exits(r, blo, bhi, 10) and _clear_of_dark_anchors(plan, blo, bhi, 2) and _clear_of_boxes(placed, blo, bhi, 2):
+			b.brazier(brz.x, brz.z, fy)
+			placed.append([blo, bhi])
+			break
+
 	k.lantern(Vector3i(cx, hi.y - 1, cz), 8)
 	k.cold_lantern(Vector3i(cx + (28 if along_x else 0), hi.y - 1, cz + (0 if along_x else 28)), 10)
-	if along_x:
-		k.wall_map(Vector3i(cx - 10, fy + 20, hi.z - 1), Vector3i(1, 0, 0), Vector3i(0, 0, 1), 20, 14, plan.seed + 13)
-	else:
-		k.wall_map(Vector3i(hi.x - 1, fy + 20, cz - 10), Vector3i(0, 0, 1), Vector3i(1, 0, 0), 20, 14, plan.seed + 13)
-	# Keep hero_room_pos strictly on flat open floor beside the central dais.
-	plan.hero_room_pos = Vector3i(cx - 18 if along_x else cx, fy, cz if along_x else cz - 18)
+
+	# Flush wall map mounted strictly on a verified 100%-solid exit-free wall plane (ZERO air gap behind map!).
+	var wm := _find_solid_wall_span(b, r, fy + 20, 20, 14, true)
+	if not wm.is_empty():
+		k.wall_map(wm.o, wm.a, wm.d, 20, 14, plan.seed + 13)
+
+	# Underdeep Strongroom gets subtle bioluminescent cave fungus tucked in a safe corner.
+	if int(profile.fungus_extra) >= 2:
+		var fp := Vector3i(lo.x + 8, fy, cz) if along_x else Vector3i(cx, fy, lo.z + 8)
+		if _clear_of_exits(r, fp - Vector3i(6, 0, 6), fp + Vector3i(6, 8, 6), 8):
+			b.fungus(fp.x, fp.z, fy, 5)
+
+	# Explorer stands cleanly beside the dais in full view of the Hero camera (facing the open gold chest!).
+	var exp_cands: Array[Vector3i] = [
+		Vector3i(cx + 18, fy, cz - 8) if along_x else Vector3i(cx - 8, fy, cz + 18),
+		Vector3i(cx - 18, fy, cz - 8) if along_x else Vector3i(cx - 8, fy, cz - 18),
+		Vector3i(cx + 18, fy, cz + 8) if along_x else Vector3i(cx + 8, fy, cz + 18),
+		Vector3i(cx - 18, fy, cz + 8) if along_x else Vector3i(cx + 8, fy, cz - 18),
+	]
+	plan.hero_room_pos = exp_cands[0]
+	for ep: Vector3i in exp_cands:
+		if _clear_of_boxes(placed, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _clear_of_dark_anchors(plan, ep - Vector3i(5, 0, 5), ep + Vector3i(5, 26, 5), 1) and _is_hero_pos_clear(b, ep):
+			plan.hero_room_pos = ep
+			break
 
 
 # ---------- Pass 7: Strict content.gore (off / low / full) dark anchors ----------
 
-static func _apply_dark_anchors(b: DungeonBuilder, k: DungeonKit, plan: DungeonPlan) -> void:
+static func _apply_dark_anchors(b: DungeonBuilder, _k: DungeonKit, plan: DungeonPlan) -> void:
 	var gore := plan.gore_level
 	for da: Dictionary in plan.dark_anchors:
 		var blo: Vector3i = da.bounds_lo
 		var bhi: Vector3i = da.bounds_hi
 		var fy: int = blo.y + 1  # blo.y is the floor top voxel (fy - 1)
+		var wall_axis: int = int(da.get("wall_axis", 2))
+		var wall_coord: int = int(da.get("wall_coord", blo.z))
+		var inward: int = int(da.get("inward", 1))
 		var cx: int = (blo.x + bhi.x) / 2
 		var cz: int = (blo.z + bhi.z) / 2
 		var seed_a: int = plan.seed + String(da.id).hash()
 
-		# Floor stain / seep / crimson pool strictly within [blo.x..bhi.x-1, blo.y, blo.z..bhi.z-1].
-		for z in range(blo.z + 1, bhi.z - 1):
-			for x in range(blo.x + 1, bhi.x - 1):
+		# Floor stain / seep / crimson pool strictly within [blo, bhi).
+		for z in range(blo.z, bhi.z):
+			for x in range(blo.x, bhi.x):
 				if not b.solid(x, blo.y, z) or b.solid(x, fy, z):
 					continue
 				var n := VoxelVolume.value_noise(x / 2.8, z / 2.8, seed_a & 0xFFFF)
@@ -1099,63 +1846,88 @@ static func _apply_dark_anchors(b: DungeonBuilder, k: DungeonKit, plan: DungeonP
 				if rad > 5.2:
 					continue
 				if gore == &"off":
-					# Damp seep/dirt darkening only — zero blood/stain voxels (STYLE_RULES §7.2).
 					if n > 0.56:
 						b.put(x, blo.y, z, &"seep", 0)
 				elif gore == &"low":
-					# Reference dried floor staining (`stain` group, floors only).
 					if n > 0.52:
 						b.put(x, blo.y, z, &"stain", 0 if n < 0.72 else 1)
 				else:  # &"full"
-					# Dried stains + fresh deep desaturated crimson pool (never saturated red).
 					if n > 0.42:
 						if rad < 2.6 and n > 0.62:
-							b.put(x, blo.y, z, &"meat", 0)    # deepest crimson-brown pool
+							b.put(x, blo.y, z, &"meat", 0)
 						else:
 							b.put(x, blo.y, z, &"stain", 1 if n > 0.58 else 0)
 
-		# Corner prop / remains strictly inside [blo, bhi) (never obstructing walkable floor!).
-		var px := blo.x + 2
-		var pz := blo.z + 2
+		# Grounded remains / shroud strictly inside [blo, bhi) on clear floor next to the wall.
+		var px: int = (wall_coord + inward * 2) if wall_axis == 0 else clampi(cx - 2, blo.x + 1, bhi.x - 5)
+		var pz: int = (wall_coord + inward * 2) if wall_axis == 2 else clampi(cz - 2, blo.z + 1, bhi.z - 5)
+		if wall_axis == 0 and inward < 0:
+			px = wall_coord - 4
+		if wall_axis == 2 and inward < 0:
+			pz = wall_coord - 4
+
 		if gore == &"off":
-			# Shrouded clean linen/canvas mound (or empty chain on wall), zero gore.
 			for dx in 3:
 				for dz in 3:
-					if b.inside(px + dx, fy, pz + dz) and (px + dx) < bhi.x and (pz + dz) < bhi.z:
-						b.put(px + dx, fy, pz + dz, &"canvas", 1 if (dx + dz) % 2 == 0 else 2)
+					var qx := px + dx
+					var qz := pz + dz
+					if qx >= blo.x and qx < bhi.x and qz >= blo.z and qz < bhi.z and b.solid(qx, blo.y, qz):
+						b.put(qx, fy, qz, &"canvas", 1 if (dx + dz) % 2 == 0 else 2)
 		elif gore == &"low":
-			# Dry bones & rag shroud + hanging iron shackle chain + flies anchor.
+			# Dry bones & rag shroud on floor + WALL-ANCHORED iron shackle chain (0 floating voxels!).
 			for dx in 4:
 				for dz in 3:
-					if (px + dx) < bhi.x and (pz + dz) < bhi.z:
-						b.put(px + dx, fy, pz + dz, &"rag" if dz != 1 else &"bone", 1)
-			if px + 1 < bhi.x and fy + 10 < bhi.y and pz + 1 < bhi.z:
-				for dy in range(4, 10):
-					b.put(px + 1, fy + dy, pz + 1, &"iron", dy % 2)
+					var qx := px + dx
+					var qz := pz + dz
+					if qx >= blo.x and qx < bhi.x and qz >= blo.z and qz < bhi.z and b.solid(qx, blo.y, qz):
+						b.put(qx, fy, qz, &"rag" if dz != 1 else &"bone", 1)
+			# Iron shackle bolted directly into solid wall_coord at fy + 10 and hanging flush down the wall to floor fy!
+			var cx_w: int = clampi(cx, blo.x + 1, bhi.x - 2) if wall_axis == 2 else (wall_coord + inward)
+			var cz_w: int = clampi(cz, blo.z + 1, bhi.z - 2) if wall_axis == 0 else (wall_coord + inward)
+			var wall_x: int = cx_w if wall_axis == 2 else wall_coord
+			var wall_z: int = cz_w if wall_axis == 0 else wall_coord
+			if wall_x >= blo.x and wall_x < bhi.x and wall_z >= blo.z and wall_z < bhi.z and b.solid(wall_x, fy + 10, wall_z):
+				# Solid iron wall ring on wall_coord + flush chain links at wall_coord + inward down to floor shackle!
+				b.put(wall_x, fy + 10, wall_z, &"iron", 0)
+				for dy in range(0, 11):
+					if fy + dy < bhi.y and cx_w >= blo.x and cx_w < bhi.x and cz_w >= blo.z and cz_w < bhi.z:
+						b.put(cx_w, fy + dy, cz_w, &"iron", dy % 2)
 			b.anchors.flies.append(Vector3(px + 2.0, fy + 6.0, pz + 1.5))
 		else:  # &"full"
-			# Open remains with tattered clothing, skull, wall stain spatter, and extra flies.
 			for dx in 5:
 				for dz in 4:
-					if (px + dx) < bhi.x and (pz + dz) < bhi.z:
+					var qx := px + dx
+					var qz := pz + dz
+					if qx >= blo.x and qx < bhi.x and qz >= blo.z and qz < bhi.z and b.solid(qx, blo.y, qz):
 						var g := &"bone" if (dx == 1 and dz == 1) else (&"coat" if dx > 2 else &"rag")
-						b.put(px + dx, fy, pz + dz, g, 1)
+						b.put(qx, fy, qz, g, 1)
 						if dx == 1 and dz == 1 and fy + 1 < bhi.y:
-							b.put(px + dx, fy + 1, pz + dz, &"bone", 2)
-			# Wall spatter strictly inside [blo, bhi) on adjacent wall face if solid.
-			for dy in range(2, mini(12, bhi.y - fy)):
-				for dx in range(1, mini(7, bhi.x - blo.x - 1)):
-					if VoxelVolume.hash3(blo.x + dx, fy + dy, blo.z) > 0.62:
-						if b.solid(blo.x + dx, fy + dy, blo.z):
-							b.put(blo.x + dx, fy + dy, blo.z, &"stain", 1)
+							b.put(qx, fy + 1, qz, &"bone", 2)
+			# REAL wall spatter strictly on the solid wall plane `wall_coord` inside [blo, bhi)!
+			var spatter_placed := 0
+			if wall_axis == 2:
+				for dy in range(2, mini(14, bhi.y - fy)):
+					for x in range(blo.x + 1, bhi.x - 1):
+						if b.solid(x, fy + dy, wall_coord) and VoxelVolume.hash3(x, fy + dy, wall_coord) > 0.56:
+							b.put(x, fy + dy, wall_coord, &"stain", 1 if dy < 8 else 0)
+							spatter_placed += 1
+				if spatter_placed == 0 and b.solid(cx, fy + 5, wall_coord):
+					b.put(cx, fy + 5, wall_coord, &"stain", 1)
+			else:
+				for dy in range(2, mini(14, bhi.y - fy)):
+					for z in range(blo.z + 1, bhi.z - 1):
+						if b.solid(wall_coord, fy + dy, z) and VoxelVolume.hash3(wall_coord, fy + dy, z) > 0.56:
+							b.put(wall_coord, fy + dy, z, &"stain", 1 if dy < 8 else 0)
+							spatter_placed += 1
+				if spatter_placed == 0 and b.solid(wall_coord, fy + 5, cz):
+					b.put(wall_coord, fy + 5, cz, &"stain", 1)
 			b.anchors.flies.append(Vector3(px + 2.0, fy + 6.0, pz + 1.5))
 			b.anchors.flies.append(Vector3(cx + 0.5, fy + 4.0, cz + 0.5))
 
 
-# ---------- deterministic 64-bit FNV-1a voxel hash ----------
+# ---------- deterministic 64-bit SHA-256 voxel hash ----------
 
 static func _voxel_hash(bytes: PackedByteArray) -> int:
-	# Sample-complete fast deterministic hash in GDScript using chunks of 8 bytes via Godot's built-in SHA-256 -> first 8 bytes!
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(bytes)

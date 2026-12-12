@@ -27,6 +27,7 @@ const MAX_BREATH := 100.0
 const BREATH_DRAIN_RATE := 16.0        # /sec underwater (~6.25 s full breath for crisp test cadence)
 const BREATH_RECOVER_RATE := 45.0      # /sec when head is above surface
 const HEAVY_ARMOUR_KG := 15.0          # GAPS G-12: > 15 kg metal reduces buoyancy
+const HEAVY_SINK_PER_KG := 0.28        # m/s downward bias per kg over HEAVY_ARMOUR_KG (25 kg plate sinks even when surfacing)
 
 var enabled := true                    # false = negative control (no buoyancy, sinks to lakebed)
 var water_query: Callable              # func(world_pos: Vector3) -> float (surface Y in metres, or -INF if dry)
@@ -35,6 +36,12 @@ var _states: Dictionary = {}           # player_slot -> Dictionary
 
 func _init(query: Callable = Callable()) -> void:
 	water_query = query
+	CommandOps.register(&"swim", CommandOps.Route.BUBBLE, ["vertical"])
+
+
+## Disjoint key space for NPCs (< 0) vs player_slots (>= 0) so NPC actor_ids never collide with player slots.
+static func actor_key(player_slot: int, actor_id: int) -> int:
+	return player_slot if player_slot >= 0 else -(absi(actor_id) + 1)
 
 
 func ensure_slot(player_slot: int, armour_mass_kg := 0.0) -> Dictionary:
@@ -127,21 +134,21 @@ func step_actor(player_slot: int, actor: CharacterBody3D, want_xz: Vector3, vert
 	actor.velocity.x = lerpf(actor.velocity.x, swim_want.x, 1.0 - exp(-WATER_DRAG_XZ * dt))
 	actor.velocity.z = lerpf(actor.velocity.z, swim_want.z, 1.0 - exp(-WATER_DRAG_XZ * dt))
 
-	# Vertical buoyancy / dive / surface.
-	var heavy_sink := maxf(0.0, (float(st.armour_mass_kg) - HEAVY_ARMOUR_KG) * 0.12)
+	# Vertical buoyancy / dive / surface (heavy armour sink bias applies across ALL branches!).
+	var heavy_sink := maxf(0.0, (float(st.armour_mass_kg) - HEAVY_ARMOUR_KG) * HEAVY_SINK_PER_KG)
 	var target_vy := 0.0
 	if vertical_cmd < -0.05:
 		target_vy = vertical_cmd * DIVE_SPEED - heavy_sink
 	elif vertical_cmd > 0.05 or want_jump:
 		if st.near_surface and actor.is_on_wall() and want_xz.length() > 0.1:
-			# Shore climb assist: clean exit onto bank lip without getting stuck.
-			target_vy = EXIT_HOP_V
+			# Shore climb assist: clean exit onto bank lip without getting stuck (reduced by heavy armour).
+			target_vy = EXIT_HOP_V - heavy_sink
 		elif pos.y < surface_feet_y + 0.08:
-			target_vy = SURFACE_SPEED * maxf(vertical_cmd, 1.0 if want_jump else 0.0)
+			target_vy = SURFACE_SPEED * maxf(vertical_cmd, 1.0 if want_jump else 0.0) - heavy_sink
 		else:
-			target_vy = (surface_feet_y - pos.y) * BUOYANCY_K
+			target_vy = (surface_feet_y - pos.y) * BUOYANCY_K - heavy_sink
 	else:
-		# Neutral buoyancy treading at surface_feet_y (head cleanly above water!).
+		# Neutral buoyancy treading at surface_feet_y (head cleanly above water unless weighed down by heavy metal).
 		target_vy = clampf((surface_feet_y - pos.y) * BUOYANCY_K, -1.8, 2.4) - heavy_sink
 
 	actor.velocity.y = lerpf(actor.velocity.y, target_vy, 1.0 - exp(-WATER_DRAG_Y * dt))

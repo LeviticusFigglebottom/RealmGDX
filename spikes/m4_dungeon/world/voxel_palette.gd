@@ -282,6 +282,73 @@ func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 	groups[name] = ids
 
 
+## Replaces the sRGB hex ramp of an existing group in-place (preserving palette IDs, sway, glow & surface).
+func _tint_group(name: StringName, hexes: Array) -> void:
+	if not groups.has(name):
+		return
+	var ids: Array = groups[name]
+	for i in mini(ids.size(), hexes.size()):
+		var id: int = int(ids[i])
+		var e: Array = _entries[id]
+		_entries[id] = [Color.html(String(hexes[i])).srgb_to_linear(), e[1], e[2], e[3]]
+
+
+## Applies deterministic canonical-biome stone/moss/timber/fungus colour shifts for M4 dungeons
+## matching data/biomes/*.json (temperate_meadow, mixed_forest, pine_upland, lakeland, deepwood, underdeep).
+func apply_biome_tint(biome: StringName) -> void:
+	if _kit != &"dungeon":
+		return
+	match biome:
+		&"lakeland":
+			# Damp blue-slate lakeside masonry, rich teal-green lakegrass moss, deep teal water & bright cyan fungus.
+			_tint_group(&"dcobble", ["#344148", "#405058", "#4d6069", "#5c707a", "#6d828c"])
+			_tint_group(&"cstone",  ["#435156", "#4e5e64", "#5b6d74", "#687b82", "#344044"])
+			_tint_group(&"dflag",   ["#3a484e", "#46555c", "#52636b", "#60727b"])
+			_tint_group(&"dmoss",   ["#1f5442", "#286852", "#327c62", "#3d8e72"])
+			_tint_group(&"hmoss",   ["#1b4638", "#245846", "#14382c", "#2e6c56"])
+			_tint_group(&"dtimber", ["#483624", "#58442e", "#6a5238", "#7c6044"])
+		&"deepwood":
+			# Ancient cathedral-oak twilight: dark mossy olive-charcoal stone, emerald deepmoss, dark oldbark timber.
+			_tint_group(&"dcobble", ["#2d362d", "#374236", "#424f40", "#4f5d4c", "#5d6c58"])
+			_tint_group(&"cstone",  ["#3a4438", "#445042", "#505d4d", "#5c6a58", "#2c342a"])
+			_tint_group(&"dflag",   ["#323c32", "#3c483b", "#475546", "#536352"])
+			_tint_group(&"dmoss",   ["#164c32", "#1e6040", "#287650", "#348c60"])
+			_tint_group(&"hmoss",   ["#123c28", "#1a4e34", "#0e2e1e", "#226242"])
+			_tint_group(&"dtimber", ["#2c2f24", "#383b2e", "#464938", "#555844"])
+			_tint_group(&"dplank",  ["#343226", "#423f30", "#504c3a", "#5f5a44"])
+			_tint_group(&"root",    ["#4d402c", "#3e3322", "#5e4e36"])
+		&"temperate_meadow", &"meadow":
+			# Warm sunlit limestone ashlar & golden-ochre flagstones, crisp warm meadow moss, honey-oak beams.
+			_tint_group(&"dcobble", ["#595143", "#675e4e", "#766c5a", "#857a66", "#958974"])
+			_tint_group(&"cstone",  ["#685f4e", "#776d5a", "#867b66", "#968a74", "#544c3e"])
+			_tint_group(&"dflag",   ["#5e5648", "#6d6454", "#7c7260", "#8b806c"])
+			_tint_group(&"dmoss",   ["#3a6424", "#48762c", "#568836", "#669a42"])
+			_tint_group(&"dtimber", ["#684220", "#7c5028", "#905e30", "#a46e3a"])
+			_tint_group(&"dplank",  ["#6e4824", "#80562c", "#926436", "#a47442"])
+			_tint_group(&"dplaster",["#9e8e72", "#b4a284", "#c6b496", "#d8c6a8"])
+		&"pine_upland":
+			# Cool pale highland granite stonework, dark resinous pinebark timber, sparse cool lichen-moss.
+			_tint_group(&"dcobble", ["#50555c", "#5e646c", "#6d747e", "#7c848e", "#8d95a0"])
+			_tint_group(&"cstone",  ["#585d64", "#666c74", "#757c84", "#858c96", "#464a50"])
+			_tint_group(&"dflag",   ["#525860", "#606670", "#6f7680", "#7e8690"])
+			_tint_group(&"dmoss",   ["#244028", "#2d4e32", "#385e3c", "#446e48"])
+			_tint_group(&"dtimber", ["#3c2316", "#4c2d1c", "#5c3824", "#6e442c"])
+			_tint_group(&"dplank",  ["#462c1c", "#563724", "#66422c", "#784e34"])
+			_tint_group(&"dplaster",["#8c8a80", "#a2a096", "#b6b4aa", "#c8c6bc"])
+		&"underdeep", &"cave":
+			# Subterranean dark charcoal-basalt cavern rock, warm mineral flowstone plaster, glowing cyan-blue cave fungus.
+			_tint_group(&"dcobble", ["#25272d", "#2f3239", "#3a3e47", "#464b55", "#545a66"])
+			_tint_group(&"drock",   ["#1c1e24", "#24272e", "#2d3038", "#373b44"])
+			_tint_group(&"cstone",  ["#2e3138", "#383c44", "#434852", "#4f5560", "#22242a"])
+			_tint_group(&"dflag",   ["#282b32", "#32363e", "#3d424c", "#484e5a"])
+			_tint_group(&"dtimber", ["#3a2820", "#493328", "#583e32", "#684a3c"])
+			_tint_group(&"dplank",  ["#3e2c22", "#4d382c", "#5c4436", "#6c5040"])
+			_tint_group(&"dplaster",["#6a5b48", "#7e6d56", "#927f64", "#a49074"])
+			_tint_group(&"fungus",  ["#24c4d8", "#54e4f2", "#9cf8ff"])
+		_:
+			pass  # &"mixed_forest" keeps canonical warm brown-grey fieldstone dungeon ramp
+
+
 ## Writes every entry into a volume's palette.
 ## The colour of a palette id as authored (sRGB), for swatches and UI.
 func color_of(id: int) -> Color:

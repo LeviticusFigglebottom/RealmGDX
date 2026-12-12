@@ -400,7 +400,7 @@ func _move(dt: float) -> void:
 		knock = Vector3.ZERO
 	var swim_info := {}
 	if swim_controller != null and swim_controller.has_method(&"step_actor"):
-		var slot_key := slot if slot >= 0 else actor_id
+		var slot_key := SwimController.actor_key(slot, actor_id)
 		swim_info = swim_controller.call(&"step_actor", slot_key, self, want, swim_vertical, want_jump, dt)
 	is_swimming = bool(swim_info.get("swimming", false))
 	if is_swimming:
@@ -557,12 +557,13 @@ func _crouch(want: bool) -> void:
 
 func _animate(dt: float) -> void:
 	var hv := Vector3(velocity.x, 0, velocity.z)
-	anim.speed = hv.length() if is_on_floor() else 0.0
+	anim.speed = hv.length() if (is_on_floor() or is_swimming) else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
 	anim.on_floor = is_on_floor()
+	anim.swimming = is_swimming
 	anim.crouch = crouched
 	anim.sit = sitting
-	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
+	anim.yaw_rate = _yaw_rate if (is_on_floor() or is_swimming) else 0.0
 	anim.aim_pitch = aim_pitch
 	_pose(anim.evaluate(dt))
 

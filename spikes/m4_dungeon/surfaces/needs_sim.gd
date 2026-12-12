@@ -62,6 +62,7 @@ func _reset_slot(st: Dictionary) -> void:
 	st.shivering = false
 	st.hypothermia_downed = false
 	st.shiver_cooldown = 0.0
+	st.shiver_count = 0
 	st.last_bark = ""
 
 
@@ -89,30 +90,35 @@ func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
 
 	# 1. Wetness evolution.
 	var wet: float = float(st.wetness)
+	var hearth_active := near_hearth and hearth_strength > 0.01 and not in_water
 	if tide_wet > 0.0:
 		wet += tide_wet
 	if in_water:
 		wet += 42.0 * maxf(submersion, 0.35) * dt
-	elif rain > 0.01 and not near_hearth:
+	elif rain > 0.01 and not hearth_active:
 		wet += 14.0 * rain * dt
 	else:
-		var dry_rate := (26.0 * hearth_strength) if near_hearth else 2.5
+		var dry_rate := (26.0 * hearth_strength) if hearth_active else 2.5
 		wet -= dry_rate * dt
 	wet = clampf(wet, 0.0, 100.0)
 	st.wetness = wet
 
-	# 2. Cold evolution (wetness + ambient chill + wind vs hearth warmth).
+	# 2. Cold evolution (wetness chills proportional to ambient coolness; hearth warmth requires strength > 0).
 	var cold: float = float(st.cold)
-	if near_hearth and not in_water:
-		cold -= 28.0 * hearth_strength * dt
+	var cool_factor := clampf((22.0 - ambient_temp_c) / 14.0, 0.0, 1.5)
+	var wet_chill := (wet / 100.0) * 18.0 * cool_factor
+	var amb_chill := maxf(0.0, 15.0 - ambient_temp_c) * 1.15
+	var total_chill := (wet_chill + amb_chill + wind_chill * 4.0 * maxf(cool_factor, 0.25)) * (1.0 - insulation)
+	if hearth_active:
+		var net_warm := 28.0 * hearth_strength - total_chill * 0.35
+		cold -= net_warm * dt
+	elif ambient_temp_c >= 22.0 and not in_water:
+		# Warm air prevents hypothermia and gently warms the body even in warm summer rain.
+		cold -= (4.0 + (ambient_temp_c - 22.0) * 0.4) * dt
+	elif wet < 8.0 and ambient_temp_c >= 17.0:
+		cold -= 5.0 * dt
 	else:
-		var wet_chill := (wet / 100.0) * 18.0
-		var amb_chill := maxf(0.0, 15.0 - ambient_temp_c) * 1.15
-		var total_chill := (wet_chill + amb_chill + wind_chill * 4.0) * (1.0 - insulation)
-		if wet < 8.0 and ambient_temp_c >= 17.0:
-			cold -= 5.0 * dt
-		else:
-			cold += total_chill * dt
+		cold += total_chill * dt
 	cold = clampf(cold, 0.0, 100.0)
 	st.cold = cold
 

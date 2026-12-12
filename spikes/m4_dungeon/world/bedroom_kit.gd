@@ -537,6 +537,7 @@ func mouse_hole(o: Vector3i, a: Vector3i, d: Vector3i) -> void:
 
 ## Cobwebs strung across an upper corner: o is the corner air voxel, a and d run along the two walls.
 func cobweb(o: Vector3i, a: Vector3i, d: Vector3i, size: int) -> void:
+	vox(o, a, d, 0, 0, 0, &"linen", 0)
 	for s in range(1, size):
 		vox(o, a, d, s, 0, -s / 2, &"linen", 0)
 		vox(o, a, d, 0, s, -s / 2, &"linen", 0)

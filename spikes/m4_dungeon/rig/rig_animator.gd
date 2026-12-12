@@ -27,6 +27,7 @@ var speed := 0.0              # horizontal speed, m/s
 var local_vel := Vector3.ZERO # velocity in the figure's frame (+z forward): strafing turns the gait sideways
 var vy := 0.0
 var on_floor := true
+var swimming := false
 var crouch := false
 var sit := &""                # &"" | &"sit" | &"sit_ground"
 var action := &""             # seated hand action
@@ -47,6 +48,7 @@ var run_w := 0.0
 var crouch_w := 0.0
 var sit_w := 0.0
 var air_w := 0.0
+var swim_w := 0.0
 var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
@@ -132,7 +134,8 @@ func _base(dt: float) -> Dictionary:
 	run_w = lerpf(run_w, clampf((speed - g.g(&"walk_speed", 1.7)) / (g.g(&"run_speed", 4.6) - g.g(&"walk_speed", 1.7)), 0.0, 1.0), k)
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
 	sit_w = lerpf(sit_w, 1.0 if sit != &"" else 0.0, 1.0 - exp(-6.0 * dt))
-	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
+	swim_w = lerpf(swim_w, 1.0 if swimming else 0.0, 1.0 - exp(-10.0 * dt))
+	air_w = lerpf(air_w, 0.0 if (on_floor or swimming) else 1.0, 1.0 - exp(-(14.0 if (on_floor or swimming) else 9.0) * dt))
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):
 		land_t = style.t(&"land_time", 0.3)
 		land_k = clampf(-vy / 6.0, 0.3, 1.0)
@@ -197,6 +200,34 @@ func _base(dt: float) -> Dictionary:
 	if sit_w > 0.001:
 		var sp := style.pose(sit if sit != &"" else &"sit")
 		_blend_into(p, sp, sit_w, false)
+	# Swimming / treading water replaces the air-fall pose with breaststroke arm sweep & frog/flutter kick.
+	if swim_w > 0.001:
+		var stroke := sin(t * (4.6 if speed > 0.25 else 2.4))
+		var kick := cos(t * (5.2 if speed > 0.25 else 2.8))
+		var sp_base := style.pose(&"swim_tread")
+		if sp_base.is_empty():
+			sp_base = {
+				hips_offset = Vector3(0.0, -0.5, 0.0),
+				torso = Vector3(16.0, 0.0, 0.0),
+				head = Vector3(-14.0, 0.0, 0.0),
+				upper_arm_r = Vector3(-42.0, 28.0, -36.0),
+				lower_arm_r = Vector3(-38.0, 0.0, 0.0),
+				upper_arm_l = Vector3(-42.0, -28.0, 36.0),
+				lower_arm_l = Vector3(-38.0, 0.0, 0.0),
+				upper_leg_r = Vector3(-18.0, 0.0, -8.0),
+				lower_leg_r = Vector3(36.0, 0.0, 0.0),
+				upper_leg_l = Vector3(12.0, 0.0, 8.0),
+				lower_leg_l = Vector3(28.0, 0.0, 0.0),
+			}
+		var sw := sp_base.duplicate()
+		sw[&"upper_arm_r"] = (sw.get(&"upper_arm_r", Vector3.ZERO) as Vector3) + Vector3(stroke * 18.0, stroke * 22.0, -stroke * 14.0)
+		sw[&"upper_arm_l"] = (sw.get(&"upper_arm_l", Vector3.ZERO) as Vector3) + Vector3(stroke * 18.0, -stroke * 22.0, stroke * 14.0)
+		sw[&"lower_arm_r"] = (sw.get(&"lower_arm_r", Vector3.ZERO) as Vector3) + Vector3(-maxf(0.0, -stroke) * 20.0, 0.0, 0.0)
+		sw[&"lower_arm_l"] = (sw.get(&"lower_arm_l", Vector3.ZERO) as Vector3) + Vector3(-maxf(0.0, -stroke) * 20.0, 0.0, 0.0)
+		sw[&"upper_leg_r"] = (sw.get(&"upper_leg_r", Vector3.ZERO) as Vector3) + Vector3(kick * 22.0, 0.0, 0.0)
+		sw[&"upper_leg_l"] = (sw.get(&"upper_leg_l", Vector3.ZERO) as Vector3) + Vector3(-kick * 22.0, 0.0, 0.0)
+		sw[&"torso"] = (sw.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(8.0 * clampf(speed / 2.0, 0.0, 1.0), 0.0, stroke * 3.0)
+		_blend_into(p, sw, swim_w, false)
 	# In the air: tuck while rising, spread while falling.
 	if air_w > 0.001:
 		var fall_k := clampf(0.5 - vy / 4.0, 0.0, 1.0)

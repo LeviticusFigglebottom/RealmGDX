@@ -30,6 +30,13 @@ const VOICE_PROFILES := {
 
 var log: Array[Dictionary] = []
 var _seq := 0
+var _slot_seq: Dictionary = {}   # player_slot -> isolated per-slot counter (no cross-slot pitch/bark coupling)
+
+
+func _next_slot_seq(player_slot: int) -> int:
+	var n: int = int(_slot_seq.get(player_slot, 0)) + 1
+	_slot_seq[player_slot] = n
+	return n
 
 
 func surface_cue(surface: int, action := &"step") -> StringName:
@@ -43,9 +50,11 @@ func play_surface(player_slot: int, surface: int, action := &"step", at := Vecto
 
 func play_sfx(player_slot: int, cue: StringName, at := Vector3.ZERO, surface := -1) -> Dictionary:
 	_seq += 1
-	var pitch := 0.94 + float((_seq * 37 + player_slot * 13) % 13) * 0.01
+	var sseq := _next_slot_seq(player_slot)
+	var pitch := 0.94 + float((sseq * 37 + player_slot * 13) % 13) * 0.01
 	var ev := {
 		seq = _seq,
+		slot_seq = sseq,
 		kind = &"sfx",
 		player_slot = player_slot,
 		cue = cue,
@@ -61,15 +70,17 @@ func play_sfx(player_slot: int, cue: StringName, at := Vector3.ZERO, surface := 
 ## Generates a deterministic syllable pitch contour for a voiced bark line (zero recorded VO needed).
 func voice_bark(player_slot: int, speaker: StringName, voice_profile: StringName, text: String) -> Dictionary:
 	_seq += 1
+	var sseq := _next_slot_seq(player_slot)
 	var vp: Dictionary = VOICE_PROFILES.get(voice_profile, VOICE_PROFILES[&"hearthfolk"])
 	var syl_count: int = int(vp.syllables)
 	var notes: Array[float] = []
-	var seed_h: int = absi(text.hash() + player_slot * 31 + _seq)
+	var seed_h: int = absi(text.hash() + player_slot * 31 + sseq)
 	for i in syl_count:
 		var step: int = ((seed_h >> (i * 3)) & 7) - 3
 		notes.append(float(vp.base_hz) + float(step) * float(vp.step_hz))
 	var ev := {
 		seq = _seq,
+		slot_seq = sseq,
 		kind = &"bark",
 		player_slot = player_slot,
 		speaker = speaker,

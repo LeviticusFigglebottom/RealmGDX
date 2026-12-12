@@ -1,7 +1,11 @@
 {
   "checks": [
     {
-      "msg": "Slot 0 soaked & chilled (wet=100.0, cold=100.0)",
+      "msg": "Standalone &'swim' op available before ValleySurfaces.new() (builtin=true, send_err='')",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 soaked & chilled via command queue (wet=100.0, cold=100.0)",
       "ok": true
     },
     {
@@ -9,11 +13,11 @@
       "ok": true
     },
     {
-      "msg": "Slot 0 rented room + slept: hp=100 wet=0.0 cold=0.0 hour=8->16",
+      "msg": "MULTIPLAYER_READY Rule 8: 2-player sleep_rest holds world_hour=8 pending Slot 1 agreement",
       "ok": true
     },
     {
-      "msg": "Slot 0 day labour paid exact wages (+56 copper across smithy/sawmill/farmstead)",
+      "msg": "Slot 0 day labour paid exact wages (+56 cp) without unilateral 2-player clock jump (hour=8)",
       "ok": true
     },
     {
@@ -25,15 +29,27 @@
       "ok": true
     },
     {
-      "msg": "Slot 0 state populated (grain=3, map_tiles=2, pins=1, journal=12)",
+      "msg": "Slot 0 state populated & CommandBus advanced PlayerSlots seq (grain=3, tiles=2, seq=76)",
       "ok": true
     },
     {
-      "msg": "2-PLAYER ISOLATION: Slot 1 is 100% untouched (hash=308864137, coin=100, hp=80, tiles=0, journal=0, wanted=false)",
+      "msg": "2-PLAYER ISOLATION: Slot 1 is 100% untouched (hash=194273762, coin=100, hp=80, tiles=0, journal=0, wanted=false)",
+      "ok": true
+    },
+    {
+      "msg": "Rule 8 consensus: Slot 1 agreement resolves sleep (hour=8->16, Slot0 hp=100 dry/warm, Slot1 personal state untouched)",
       "ok": true
     },
     {
       "msg": "Reverse isolation: Slot 1 actions do not leak into Slot 0",
+      "ok": true
+    },
+    {
+      "msg": "PlayerSlots.leave(1) blocks further commands (err='slot 1 not active', shifts=0)",
+      "ok": true
+    },
+    {
+      "msg": "Rule 8 single-player auto-agree advances world_hour immediately (16->24)",
       "ok": true
     },
     {
@@ -45,7 +61,19 @@
       "ok": true
     },
     {
-      "msg": "Command replay reproduces bit-identical state_hash (2034632539)",
+      "msg": "Command replay reproduces bit-identical state_hash WITH tick_needs (2952843464)",
+      "ok": true
+    },
+    {
+      "msg": "Exploit guards: rent overflow, 5 negative/zero args & bad-type arg rejected cleanly; valid queued cmd still flushed",
+      "ok": true
+    },
+    {
+      "msg": "Resist-fine int64 overflow guard holds (capped amount=1000000, coin=100, wanted=true)",
+      "ok": true
+    },
+    {
+      "msg": "Cross-inn lease isolation holds (sunken_flagon=2, oak_hearth=1)",
       "ok": true
     },
     {
@@ -54,6 +82,18 @@
     },
     {
       "msg": "Standing by hearth dries & warms cleanly (wet=0.0 cold=0.0 stam_mult=1.00)",
+      "ok": true
+    },
+    {
+      "msg": "Warm rain (28C, 40s) wets cleanly without hypothermia (wet=100.0, cold=0.0, downed=false)",
+      "ok": true
+    },
+    {
+      "msg": "Zero-strength hearth at -20C does not block cold (cold=100.0)",
+      "ok": true
+    },
+    {
+      "msg": "set_mode(MODE_OFF) resets shiver_count cleanly to 0",
       "ok": true
     },
     {
@@ -81,11 +121,23 @@
       "ok": true
     },
     {
+      "msg": "Heavy armour (25 kg) sinks & resists surfacing (idle_y=0.26m, surf_try_y=0.26m, head_under=true)",
+      "ok": true
+    },
+    {
+      "msg": "NPC (slot=-1, actor_id=1) on shore never collides with Player Slot 1 swim state (p1_in_water=true, exits=0)",
+      "ok": true
+    },
+    {
       "msg": "Negative control (swim disabled): Slot 1 sinks to lakebed (feet=0.25m vs bed=0.25m, swimming=false)",
       "ok": true
     },
     {
-      "msg": "Material SFX table & deterministic bark voice contours active (23 slot-0 audio events, 10 voiced barks)",
+      "msg": "Material SFX table & deterministic bark voice contours active (26 slot-0 audio events, 11 voiced barks)",
+      "ok": true
+    },
+    {
+      "msg": "MaterialAudio per-slot isolation: Slot 0 events never alter Slot 1 pitch (1.050) or bark notes",
       "ok": true
     },
     {
@@ -93,7 +145,7 @@
       "ok": true
     }
   ],
-  "elapsed_ms": 197,
+  "elapsed_ms": 340,
   "failed": 0,
-  "total": 23
+  "total": 36
 }

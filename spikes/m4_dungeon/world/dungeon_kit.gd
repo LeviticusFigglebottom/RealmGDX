@@ -135,7 +135,11 @@ func axe(base: Vector3i) -> void:
 			b.put(base.x + i, base.y + k, base.z, &"iron", 1 if i < reach - 1 else 0)
 
 
-func shield(c: Vector3i, seed: int) -> void:
+func shield(c: Vector3i, seed: int, facing_z := -1) -> void:
+	# facing_z == -1: heraldic face at c.z (-Z into room), timber backing at c.z + 1 (against +Z wall).
+	# facing_z == +1: timber backing at c.z (against -Z wall), heraldic face at c.z + 1 (+Z into room).
+	var face_z := c.z if facing_z < 0 else c.z + 1
+	var back_z := c.z + 1 if facing_z < 0 else c.z
 	for dy in range(-7, 8):
 		for dx in range(-7, 8):
 			var r := Vector2(dx, dy).length()
@@ -147,8 +151,8 @@ func shield(c: Vector3i, seed: int) -> void:
 				s = 1 if (dx > 0) == (seed % 2 == 0) else 3
 				if absi(dx) < 1 or absi(dy) < 1:
 					s = 0
-			b.put(c.x + dx, c.y + dy, c.z, g, s)
-			b.put(c.x + dx, c.y + dy, c.z + 1, &"dtimber", 1)
+			b.put(c.x + dx, c.y + dy, face_z, g, s)
+			b.put(c.x + dx, c.y + dy, back_z, &"dtimber", 1)
 
 
 func crate(lo: Vector3i, size: Vector3i) -> void:
@@ -219,7 +223,18 @@ func armour(base: Vector3i) -> void:
 	b.put(base.x, base.y + 34, base.z, &"rug", 2)
 
 
+func _anchor_ceiling(top: Vector3i, group := &"iron") -> void:
+	# Walk upward at most 6 voxels to bridge any recessed rock-ceiling mortar void so hanging props never float!
+	var y := top.y + 1
+	var steps := 0
+	while y < b.ny and steps < 6 and not b.solid(top.x, y, top.z):
+		b.put(top.x, y, top.z, group, steps % 2)
+		y += 1
+		steps += 1
+
+
 func lantern(top: Vector3i, chain: int) -> void:
+	_anchor_ceiling(top, &"iron")
 	for k in chain:
 		b.put(top.x, top.y - k, top.z, &"iron", k % 2)
 	var y0 := top.y - chain - 7
@@ -239,6 +254,7 @@ func lantern(top: Vector3i, chain: int) -> void:
 
 
 func herbs(top: Vector3i, seed: int) -> void:
+	_anchor_ceiling(top, &"rope")
 	b.put(top.x, top.y, top.z, &"rope", 0)
 	b.put(top.x, top.y - 1, top.z, &"rope", 1)
 	var shade := int(rnd(seed, 2, 3) * 2.99)
@@ -251,6 +267,7 @@ func herbs(top: Vector3i, seed: int) -> void:
 
 
 func garlic(top: Vector3i) -> void:
+	_anchor_ceiling(top, &"rope")
 	for k in 10:
 		b.put(top.x, top.y - k, top.z, &"rope", 0)
 		if k > 1 and k % 2 == 0:
@@ -624,6 +641,7 @@ func chain(top: Vector3i, length: int, shackle := false) -> void:
 
 ## A lantern of pale alchemical light (the gaol's lamps), hung on a chain.
 func cold_lantern(top: Vector3i, chain_len: int) -> void:
+	_anchor_ceiling(top, &"iron")
 	chain(top, chain_len)
 	var y0 := top.y - chain_len - 7
 	for y in range(y0, y0 + 7):
@@ -637,6 +655,7 @@ func cold_lantern(top: Vector3i, chain_len: int) -> void:
 					b.put(top.x + dx, y, top.z + dz, &"iron", 1)
 				elif absi(dx) <= 1 and absi(dz) <= 1 and y > y0 + 1 and y < y0 + 6:
 					b.put(top.x + dx, y, top.z + dz, &"coldlamp")
+	b.put(top.x, y0 + 7, top.z, &"iron", 0)
 	b.put(top.x, y0 - 1, top.z, &"iron", 0)
 	b.anchors.cold.append(Vector3(top.x + 0.5, y0 + 3.5, top.z + 0.5))
 
@@ -646,8 +665,20 @@ func rat(p: Vector3i, facing: Vector3i) -> void:
 	b.anchors.rats.append({pos = Vector3(p) + Vector3(0.5, 0.0, 0.5), facing = Vector3(facing)})
 
 
-## A barrel on its side in a rack, iron hoops, a brass tap facing -x.
+## A barrel on its side in a timber cradle rack, iron hoops, a brass tap facing -x.
+## Cradle feet rest flush at c.y - 8 (caller passes c.y = fy + 8 so feet sit solidly on floor fy - 1).
 func keg(c: Vector3i) -> void:
+	# Sturdy timber cradle rack (two cross-chocks + longitudinal rails resting flush at dy = -8).
+	for rx: int in [-7, 5]:
+		for dx in range(rx, rx + 3):
+			for dz in range(-6, 7):
+				var saddle_top := -5 if absi(dz) <= 2 else (-4 if absi(dz) <= 4 else -3)
+				for dy in range(-8, saddle_top + 1):
+					b.put(c.x + dx, c.y + dy, c.z + dz, &"dtimber", 1 if dy == -8 else 2)
+	for rz: int in [-5, 4]:
+		for dx in range(-7, 8):
+			b.put(c.x + dx, c.y - 8, c.z + rz, &"dtimber", 1)
+			b.put(c.x + dx, c.y - 7, c.z + rz, &"dtimber", 2)
 	for x in range(-10, 11):
 		var bulge := 7.0 if absi(x) < 7 else 6.0
 		for dy in range(-7, 8):

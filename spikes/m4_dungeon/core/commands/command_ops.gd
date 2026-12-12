@@ -17,6 +17,7 @@ const BUILTIN := {
 	&"jump":        {"route": Route.BUBBLE, "req": []},
 	&"crouch":      {"route": Route.BUBBLE, "req": ["on"]},
 	&"sit":         {"route": Route.BUBBLE, "req": ["pose"]},                                   # pose: &"" stand, &"sit_ground", &"sit_bench"
+	&"swim":        {"route": Route.BUBBLE, "req": ["vertical"]},                               # vertical: -1 dive .. +1 surface (GAPS G-12)
 	# --- Bubble: combat (COMBAT.md; same FSM for players and NPCs) ---
 	&"attack_press":   {"route": Route.BUBBLE, "req": ["dir"]},     # dir: right/left/overhead/thrust; starts a charging windup
 	&"attack_release": {"route": Route.BUBBLE, "req": []},          # releases a held windup (light if < hold_t, else heavy)
