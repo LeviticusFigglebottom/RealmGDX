@@ -1,0 +1,204 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "gate": "M8-1",
+      "message": "Live Chronicle old_empire 4x4 km seeded deterministically: 4000x4000m, 40 settlements across 15 distinct data/biomes/*.json biomes (Chronicle=true, VoxelVolume=true, H=e3f02d64bf9258de)",
+      "passed": true
+    },
+    {
+      "gate": "M8-1",
+      "message": "Distant 3D town silhouettes distinct (city=42.0m vis=2856m, castle=44.0m vis=2992m, hamlet=13.0m); City->Castle pair Bramilholt->Bramaethas (1321m > 1 km); batched MultiMesh=234 instances (1 draw call)",
+      "passed": true
+    },
+    {
+      "gate": "M8-1",
+      "message": "Region-Tier Schedules evaluated 1280 actors across 40 settlements deterministically within < 5.0 ms budget (H=8a5c1fe0b44ef134)",
+      "passed": true
+    },
+    {
+      "gate": "M8-1",
+      "message": "Negative controls: invalid settlement, invalid silhouette, unknown biome ('lunar_crater_fake'), null & empty Chronicle all rejected atomically",
+      "passed": true
+    },
+    {
+      "gate": "M8-1",
+      "message": "Seed sensitivity control: Chronicle seed 2 world hash b9aca4c79720e4bf != seed 1 world hash 20028caaacbc1a7e (same-seed equality is non-degenerate)",
+      "passed": true
+    },
+    {
+      "gate": "M8-2",
+      "message": "Mount proven: foot=4.50m/s -> trot=11.39m/s (2.53x) -> gallop=14.06m/s; carry 40kg -> 75kg (+24kg loaded); gallop stamina=73.6",
+      "passed": true
+    },
+    {
+      "gate": "M8-2",
+      "message": "Ferry crossing (Crown Channel): blocked at night, storm & siege; open crossing moved 216172782113783809->216172782113783829 & charged exact 9g fare",
+      "passed": true
+    },
+    {
+      "gate": "M8-2",
+      "message": "Fast travel Bramilholt->Bramaethas advanced Chronicle +4320 ticks; ambush outcomes: Escort(escort_routed_bandits +18g) > Mounted(outran_on_mount +0g) > Foot(paid_bandit_toll -15g); News on Arrival delivered 3 items",
+      "passed": true
+    },
+    {
+      "gate": "M8-2",
+      "message": "Negative controls: unreachable town, invalid town, same town, unowned mount, cross-slot mount theft, saddlebag overload & negative/NaN ride all rejected",
+      "passed": true
+    },
+    {
+      "gate": "M8-3",
+      "message": "3-Order War Band proof vs 18 braced spears: FLANK(victory_rout, -0 ally, eMor=0.0) & HOLD(victory_rout, -2 ally, aMor=80.6) decisively beat blind CHARGE(defeat_rout, -5 ally, aMor=0.0); FALL_BACK withdrew",
+      "passed": true
+    },
+    {
+      "gate": "M8-3",
+      "message": "Negative controls: invalid order ('TELEPORT_BLITZ'), dead/empty warband, wrong slot command, unknown battle ID & 0-ally create all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "M8-3",
+      "message": "Genuineness: fresh-instance replay hash identical=true; 24-seed sweep FLANK<CHARGE casualties 24/24, HOLD<CHARGE 24/24; matchup control CHARGE vs unbraced raiders=victory_rout (aMor=18.9) vs braced defeat_rout (aMor=0.0)",
+      "passed": true
+    },
+    {
+      "gate": "M8-4",
+      "message": "Counting House proven: 300g->306.05g (+10d interest), Letter of Credit Fenothas->Wilowyn (200g - 6g fee = 194g), loan default posted 150g bounty & debt Situation",
+      "passed": true
+    },
+    {
+      "gate": "M8-4",
+      "message": "Siege & Wall Integrity proven on Ashilwyn: trebuchet breached south_wall (100%->0%, defense 1.00->0.55, silhouette updated); post-siege repair spent 140g -> 70% HP (breach cleared)",
+      "passed": true
+    },
+    {
+      "gate": "M8-4",
+      "message": "Market Day proven in Fenothas (day 20): stock x1.68 vs x1.00, spread 9.5% vs 18.0%, caravans 5 vs 2, suspended cleanly during siege",
+      "passed": true
+    },
+    {
+      "gate": "M8-4",
+      "message": "Negative controls: overdraft, negative deposit, double LOC redeem, hamlet bank, intact 100%% wall repair, non-walled hamlet breach, bad section & bad engine all rejected",
+      "passed": true
+    },
+    {
+      "gate": "M8-5",
+      "message": "Bidirectional 2-slot isolation exact: Slot0->Slot1 35aea57b0f639d7b==35aea57b0f639d7b, Slot1->Slot0 a9377646f52e9dbb==a9377646f52e9dbb; departed Slot 1 rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "M8-5",
+      "message": "Static lint across spikes/m8_scale_travel/**: 0 player-singleton hits, 0 unseeded global RNG hits; planted-violation control 8/8 detected; [autoload] absent=true; lint-ignore escapes=0",
+      "passed": true
+    },
+    {
+      "gate": "M8-6",
+      "message": "Full 5-subsystem Hex64 Save/Load exact (city=0x0300000000000014, huge_slot=9007199254741237, H=372036e7bb42309a) + forward continuation bit-identical (H_post=c365192b030aa10c)",
+      "passed": true
+    },
+    {
+      "gate": "M8-6",
+      "message": "Adversarial hardening (14 vectors): malformed JSON, tampered checksum, crafted neg-slot/bad-biome/bad-order/neg-deposit, NaN/Inf & neg coin/slot all rejected with 0 mutation",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "metrics": {
+    "m8_1_world_silhouettes": {
+      "batched_silhouette_instances": 234,
+      "city_castle_pair": {
+        "castle_biome": "witchwood",
+        "castle_id": 216172782113783833,
+        "castle_name": "Bramaethas",
+        "castle_visibility_m": 3128.0,
+        "city_biome": "mixed_forest",
+        "city_id": 216172782113783828,
+        "city_name": "Bramilholt",
+        "distance_m": 1320.6,
+        "ok": true,
+        "visible_from_city": true
+      },
+      "distinct_biomes": [
+        "alpine",
+        "birch_hills",
+        "blossom_vale",
+        "chalk_downs",
+        "coastal_cliffs",
+        "deepwood",
+        "fen",
+        "highland_moor",
+        "lakeland",
+        "mixed_forest",
+        "pine_upland",
+        "salt_marsh",
+        "taiga",
+        "temperate_meadow",
+        "witchwood"
+      ],
+      "distinct_biomes_count": 15,
+      "regional_schedule_actors": 1280,
+      "schedule_hash": "8a5c1fe0b44ef134",
+      "settlement_count": 40,
+      "world_size_m": 4000.0
+    },
+    "m8_2_travel": {
+      "encounter_outcomes": [
+        "escort_routed_bandits",
+        "outran_on_mount",
+        "paid_bandit_toll"
+      ],
+      "fast_travel_ticks": 4320,
+      "ferry_fare_coin": 9,
+      "foot_carry_kg": 40.0,
+      "foot_speed_mps": 4.5,
+      "gallop_speed_mps": 14.06,
+      "mounted_carry_kg": 75.0,
+      "news_items_count": 3,
+      "trot_speed_mps": 11.39
+    },
+    "m8_3_warband": {
+      "charge_ally_casualties": 5,
+      "charge_hash": "daa46abddc5631cf",
+      "charge_outcome": "defeat_rout",
+      "flank_ally_casualties": 0,
+      "flank_enemy_morale": 0.0,
+      "flank_hash": "37629f4129bc7ab2",
+      "flank_outcome": "victory_rout",
+      "hold_ally_casualties": 2,
+      "hold_hash": "67fcd7ded2d8774c",
+      "hold_outcome": "victory_rout"
+    },
+    "m8_4_civic": {
+      "breach_defense_after": 0.55,
+      "breach_defense_before": 1.0,
+      "deposit_after_10d": 306.05,
+      "loan_default_bounty": 150,
+      "loc_net_payout": 194,
+      "market_day_spread_pct": 9.5,
+      "market_day_stock_mult": 1.68,
+      "wall_repaired_hp": 70.0
+    },
+    "m8_5_mp_and_lint": {
+      "rng_lint_hits": 0,
+      "singleton_lint_hits": 0,
+      "slot0_hash": "a9377646f52e9dbb",
+      "slot1_post_hash": "bdd7aa5e100f6b6b",
+      "slot1_pre_hash": "35aea57b0f639d7b"
+    },
+    "m8_6_save_load": {
+      "adversarial_vectors_passed": 14,
+      "huge_slot_preserved": true,
+      "post_continuation_hash": "c365192b030aa10c",
+      "pre_restore_hash": "372036e7bb42309a"
+    }
+  },
+  "passed": 20,
+  "perf_timings": {
+    "region_schedules_avg_ms": 0.264,
+    "region_schedules_max_ms": 0.285,
+    "region_schedules_min_ms": 0.239
+  },
+  "suite": "m8_scale_travel",
+  "suite_hash": "d1a2131c17600967",
+  "total": 20
+}
