@@ -17,7 +17,7 @@ import pytest
 from conftest import FIXTURE_DATA
 from tgp.analysis import load_theme
 from tgp.grammar import (POLES, Domains, Expander, Profile, Scenario, Theme, Voice, apply_mods, apply_transform,
-                         end_punct, join_prefix, learn_domains, lower_first, sentence_case, tidy, time_ok)
+                         end_punct, join_prefix, known_names, learn_domains, lower_first, sentence_case, tidy, time_ok)
 from tgp.rng import SplitMix64
 
 # ---------------------------------------------------------------- join helpers
@@ -34,37 +34,64 @@ HELPER_CASES = [
     ("_end_punct", ["  Now  "], "Now."),
     ("_end_punct", ["Now,"], "Now,."),  # a trailing comma is not an ending; _tidy turns ",." into "."
     ("_end_punct", [""], "."),
-    # _sentence_case: skip leading spaces, *, ", ( and dots, upper-case the next character
+    # _sentence_case: skip leading spaces, *, ", ( and dots (pinned: standalone "...tell" -> "...Tell"),
+    # and upper-case the start of any sentence after non-ellipsis '.', '!' or '?' followed by space
     ("_sentence_case", ["hello"], "Hello"),
     ("_sentence_case", ["*spits* fine"], "*Spits* fine"),
     ("_sentence_case", ['"hush," she says'], '"Hush," she says'),
     ("_sentence_case", ["...and then"], "...And then"),
+    ("_sentence_case", ["...tell"], "...Tell"),  # pinned: leading dots skipped on standalone sentence
+    ("_sentence_case", ["... tell"], "... Tell"),
+    ("_sentence_case", ["...tell mother... tell them I..."], "...Tell mother... tell them I..."),  # mid-line ellipsis stays lower
+    ("_sentence_case", ["That's... kind."], "That's... kind."),
+    ("_sentence_case", ["Is that you? the crows are early."], "Is that you? The crows are early."),
+    ("_sentence_case", ["gods? pfah, go home."], "Gods? Pfah, go home."),
+    ("_sentence_case", ["One thing at a time. saints preserve us, well."], "One thing at a time. Saints preserve us, well."),
+    ("_sentence_case", ["Stop! run!"], "Stop! Run!"),
+    ("_sentence_case", ['"Go!" she said.'], '"Go!" she said.'),  # closing quote after !: attribution stays lower
     ("_sentence_case", ["(quietly) yes"], "(Quietly) yes"),
     ("_sentence_case", ["{listener.address}, hi"], "{listener.address}, hi"),  # "{" has no case
     ("_sentence_case", ["élan"], "Élan"),
     ("_sentence_case", ["***"], "***"),
     ("_sentence_case", [""], ""),
-    # _lower_first: lower-case the first character unless the line opens with "I " or "I'"
+    # _lower_first: lower-case first char unless "{...}", pronoun "I" at word boundary, or a known proper name
     ("_lower_first", ["Hello there"], "hello there"),
     ("_lower_first", ["It is"], "it is"),
     ("_lower_first", ["I think so"], "I think so"),
     ("_lower_first", ["I'm off"], "I'm off"),
-    ("_lower_first", ["Ivy said so"], "ivy said so"),  # names are lowered too (finding in the PR)
+    ("_lower_first", ["I..."], "I..."),
+    ("_lower_first", ["Ivy said so"], "ivy said so"),  # unknown token without names list is still lowered (negative control)
+    ("_lower_first", ["Ivy said so", ["Ivy"]], "Ivy said so"),
+    ("_lower_first", ["Ivy's purse", ["Ivy"]], "Ivy's purse"),
+    ("_lower_first", ["Aaron said so", ["Aaron Wayfarer"]], "Aaron said so"),
+    ("_lower_first", ["Edged blade", ["Ed"]], "edged blade"),  # word boundary: "Ed" does not protect "Edged"
+    ("_lower_first", ["The sky is grey", ["The Crown"]], "the sky is grey"),  # determiner alone is not protected
+    ("_lower_first", ["The Crown taxes us", ["The Crown"]], "The Crown taxes us"),
+    ("_lower_first", ["{listener.name} said so"], "{listener.name} said so"),
     ("_lower_first", [""], ""),
-    # _join_prefix: a prefix ending . ! ? ... - : * stands alone; "," joins with a space; else ", "
+    # _join_prefix: "..." keeps continuation; . ! ? starts a new sentence (never lowers); - : * joins with space;
+    # "," joins with space + lowers mid-sentence; anything else adds ", " + lowers mid-sentence
     ("_join_prefix", ["Well.", "Go home."], "Well. Go home."),
+    ("_join_prefix", ["Well.", "go home."], "Well. Go home."),
     ("_join_prefix", ["Well!", "Go home."], "Well! Go home."),
+    ("_join_prefix", ["Well!", "go home."], "Well! Go home."),
     ("_join_prefix", ["Well?", "Go home."], "Well? Go home."),
+    ("_join_prefix", ["Is that you?", "the crows are early."], "Is that you? The crows are early."),
+    ("_join_prefix", ["One thing at a time.", "saints preserve us, well."], "One thing at a time. Saints preserve us, well."),
+    ("_join_prefix", ["Let us be sensible.", "...tell me"], "Let us be sensible. ...tell me"),  # _tidy folds ". ..." -> "... "
     ("_join_prefix", ["Well...", "Go home."], "Well... Go home."),
+    ("_join_prefix", ["Well...", "the crows."], "Well... the crows."),
     ("_join_prefix", ["Hm -", "Go home."], "Hm - Go home."),
     ("_join_prefix", ["Listen:", "Go home."], "Listen: Go home."),
     ("_join_prefix", ["*coughs*", "Go home."], "*coughs* Go home."),
     ("_join_prefix", ["Well,", "Go home."], "Well, go home."),
+    ("_join_prefix", ["Well,", "Ivy said so.", ["Ivy"]], "Well, Ivy said so."),
     ("_join_prefix", ["Well", "Go home."], "Well, go home."),
+    ("_join_prefix", ["Well", "Ivy said so.", ["Ivy"]], "Well, Ivy said so."),
     ("_join_prefix", ["  Well  ", "I said no."], "Well, I said no."),
     ("_join_prefix", ['"Truly"', "Go home."], '"Truly", go home.'),  # a closing quote is not an ending here
     ("_join_prefix", ["Well", ""], "Well, "),
-    # _tidy: the final clean-up realise() runs twice
+    # _tidy: the final clean-up realise() runs before and after sentence casing
     ("_tidy", ["  Hello   there  "], "Hello there"),
     ("_tidy", ["Hello , there !"], "Hello, there!"),
     ("_tidy", ["Go home ."], "Go home."),
@@ -73,6 +100,11 @@ HELPER_CASES = [
     ("_tidy", ["Now........."], "Now..."),
     ("_tidy", ["Now...."], "Now...."),  # four dots are not touched
     ("_tidy", ["Go... ... now"], "Go... now"),
+    ("_tidy", ["Go home. ...or else"], "Go home... or else"),
+    ("_tidy", ["Go home. ... or else"], "Go home... or else"),
+    ("_tidy", ["Go home. ..."], "Go home..."),
+    ("_tidy", ["Go home. ......or else"], "Go home... or else"),
+    ("_tidy", ["Well. ...I have nothing."], "Well... I have nothing."),
     ("_tidy", ["Yes,, fine"], "Yes, fine"),
     ("_tidy", ["Yes,."], "Yes."),
     ("_tidy", ["Note:, this"], "Note: this"),
@@ -84,11 +116,13 @@ HELPER_CASES = [
 ]
 
 # ---------------------------------------------------------------- transform ops
-# (op, line, expanded symbol or None when the symbol is missing, listener.address, rng draw, expected)
+# (op, line, expanded symbol or None when the symbol is missing, listener.address, rng draw, expected[, ctx])
 OP_CASES = [
     # prefix and interject both go through _join_prefix
     ("prefix", "Go home.", "Well", "", 0.0, "Well, go home."),
     ("prefix", "Go home.", "Truly.", "", 0.0, "Truly. Go home."),
+    ("prefix", "saints preserve us, well.", "One thing at a time.", "", 0.0, "One thing at a time. Saints preserve us, well."),
+    ("prefix", "Ivy said so.", "Well", "", 0.0, "Well, Ivy said so.", {"fact": {"source": "Ivy"}}),
     ("prefix", "Go home.", "Look,", "", 0.0, "Look, go home."),
     ("prefix", "I said no.", "Look", "", 0.0, "Look, I said no."),
     ("prefix", "Go home.", "", "", 0.0, "Go home."),
@@ -100,6 +134,8 @@ OP_CASES = [
     ("suffix", "Go home.", "and stay there.", "", 0.0, "Go home. And stay there."),
     ("suffix", "Go home", "now", "", 0.0, "Go home. Now"),
     ("suffix", "Go home...", "or else", "", 0.0, "Go home... Or else"),
+    ("suffix", "Go home.", "...or else.", "", 0.0, "Go home. ...or else."),
+    ("suffix", "Go home...", "...or else.", "", 0.0, "Go home... or else."),
     ("suffix", "Go home!", "*spits*", "", 0.0, "Go home! *Spits*"),
     ("suffix", "*spits*", "fine.", "", 0.0, "*spits* Fine."),
     ("suffix", 'He said "go"', "so I went.", "", 0.0, 'He said "go" So I went.'),
@@ -125,19 +161,21 @@ OP_CASES = [
     ("end_ellipsis", "*spits*", None, "", 0.0, "*spits*..."),
     ("end_ellipsis", 'He said "go."', None, "", 0.0, 'He said "go."...'),
     ("end_ellipsis", "", None, "", 0.0, "..."),
-    # end_exclaim: only a final "." becomes "!"
+    # end_exclaim: only a single final "." becomes "!" (skipped on trailing "...")
     ("end_exclaim", "Now.", None, "", 0.0, "Now!"),
-    ("end_exclaim", "Now...", None, "", 0.0, "Now..!"),  # game oddity, listed in the PR
+    ("end_exclaim", "Now...", None, "", 0.0, "Now..."),
     ("end_exclaim", "Now?", None, "", 0.0, "Now?"),
     ("end_exclaim", "Now", None, "", 0.0, "Now"),
     ("end_exclaim", "*spits*", None, "", 0.0, "*spits*"),
-    # slur: "s " -> "sh ", "ss" -> "sh", then the hiccup before the first space at or after the middle
+    # slur: "ss" -> "sh" first, then "s " -> "sh " (no "Pashh" double-hit), then hiccup
     ("slur", "This is the best ale.", "*hic*", "", 0.0, "Thish ish the *hic* best ale."),
-    ("slur", "Pass the glass.", None, "", 0.0, "Pashh the glash."),
+    ("slur", "Pass the glass.", None, "", 0.0, "Pash the glash."),
+    ("slur", "Pass is a mess.", None, "", 0.0, "Pash ish a mesh."),
     ("slur", "No.", "*hic*", "", 0.0, "No."),
     ("slur", "Yes it is so.", "", "", 0.0, "Yesh it  ish so."),  # empty hiccup still adds a space; _tidy folds it
-    # address: skip if the address is already in the line; draw < 0.5 puts it in front
+    # address: skip if the address is already in the line; draw < 0.5 puts it in front (preserving known names)
     ("address", "Go home.", None, "friend", 0.2, "Friend, go home."),
+    ("address", "Ivy said so.", None, "friend", 0.2, "Friend, Ivy said so.", {"speaker": {"name": "Ivy Moss"}}),
     ("address", "Go home.", None, "friend", 0.7, "Go home, friend."),
     ("address", "Go home!", None, "friend", 0.7, "Go home, friend!"),
     ("address", "Go home?!", None, "friend", 0.7, "Go home, friend?!"),
@@ -149,10 +187,13 @@ OP_CASES = [
     ("address", "*spits* go.", None, "friend", 0.7, "*spits* go, friend."),
     ("address", "*spits*", None, "friend", 0.7, "*spits*, friend."),
     ("address", "Go home.", None, "my lord", 0.2, "My lord, go home."),
-    # quirk_interject: _end_punct(line) + " " + tic, with no sentence case on the tic
-    ("quirk_interject", "Go home.", "*hums*", "", 0.0, "Go home. *hums*"),
-    ("quirk_interject", "Go home", "*hums*", "", 0.0, "Go home. *hums*"),
-    ("quirk_interject", "Go home.", "hm", "", 0.0, "Go home. hm"),
+    # quirk_interject: _end_punct(line) + " " + _sentence_case(tic), keeping lowercase continuation on leading "..." after "."
+    ("quirk_interject", "Go home.", "*hums*", "", 0.0, "Go home. *Hums*"),
+    ("quirk_interject", "Go home", "*hums*", "", 0.0, "Go home. *Hums*"),
+    ("quirk_interject", "Go home.", "hm", "", 0.0, "Go home. Hm"),
+    ("quirk_interject", "Go home.", "...could murder a pint.", "", 0.0, "Go home. ...could murder a pint."),
+    ("quirk_interject", "Go home...", "...could murder a pint.", "", 0.0, "Go home... could murder a pint."),
+    ("quirk_interject", "Go home?", "...could murder a pint.", "", 0.0, "Go home? ...Could murder a pint."),
     ("quirk_interject", "Go home.", "", "", 0.0, "Go home."),
     ("quirk_interject", "Go home.", None, "", 0.0, "Go home."),
     # an op the game does not know leaves the line alone
@@ -203,9 +244,11 @@ def test_helper_parity(fn, args, expected):
     assert _HELPERS[fn](*args) == expected
 
 
-@pytest.mark.parametrize("op,line,sub,addr,unit,expected", OP_CASES, ids=[f"{c[0]}:{c[1]!r}:{c[2]!r}:{c[4]}" for c in OP_CASES])
-def test_op_parity(op, line, sub, addr, unit, expected):
-    assert apply_transform(op, line, sub, address=addr, unit=unit) == expected
+@pytest.mark.parametrize("case", OP_CASES, ids=[f"{c[0]}:{c[1]!r}:{c[2]!r}:{c[4]}" for c in OP_CASES])
+def test_op_parity(case):
+    op, line, sub, addr, unit, expected = case[:6]
+    ctx = case[6] if len(case) > 6 else {}
+    assert apply_transform(op, line, sub, address=addr, unit=unit, names=known_names(ctx)) == expected
 
 
 @pytest.mark.parametrize("s,mods,expected", MOD_CASES, ids=[f"{c[0]!r}.{'.'.join(c[1])}" for c in MOD_CASES])
@@ -425,13 +468,20 @@ def _line(exp, root="root", seed=1):
 
 
 def test_ops_run_in_list_order_like_the_game():
-    # timid_trail runs before hot_exclaim in voice.json, so a timid, hot speaker gets "..!" in the game too
+    # timid_trail runs before hot_exclaim in voice.json; end_exclaim now skips trailing "..." (no "..!")
     exp = _expander([{"id": "trail", "when": ALWAYS, "op": "end_ellipsis", "chance": 1.0},
                      {"id": "exclaim", "when": ALWAYS, "op": "end_exclaim", "chance": 1.0}],
                     {"root": ["Now."]})
     ln = _line(exp)
-    assert ln.text == "Now..!"
-    assert ln.transforms == ["trail", "exclaim"]
+    assert ln.text == "Now..."
+    assert ln.transforms == ["trail"]
+    # Prefix before stutter stutters the prefix's first word (list order still visible)
+    exp2 = _expander([{"id": "pre", "when": ALWAYS, "op": "prefix", "symbol": "h", "chance": 1.0},
+                      {"id": "stut", "when": ALWAYS, "op": "stutter_first_word", "chance": 1.0}],
+                     {"root": ["Go home."], "h": ["Well"]})
+    ln2 = _line(exp2)
+    assert ln2.text == "W-Well, go home."
+    assert ln2.transforms == ["pre", "stut"]
 
 
 def test_missing_chance_means_always_like_the_game():
@@ -444,6 +494,18 @@ def test_realise_sentence_cases_and_tidies_after_transforms():
     exp = _expander([{"id": "sfx", "when": ALWAYS, "op": "suffix", "symbol": "aside", "chance": 1.0}],
                     {"root": ["go ,"], "aside": ["later."]})
     assert _line(exp).text == "Go. Later."
+    # prefix ending "." before leading "...": ". ..." folds to "... " and keeps continuation casing
+    exp2 = _expander([{"id": "pre", "when": ALWAYS, "op": "prefix", "symbol": "p", "chance": 1.0}],
+                     {"root": ["...tell me."], "p": ["Let us be sensible."]})
+    assert _line(exp2).text == "Let us be sensible... tell me."
+    # quirk_interject with leading "..." after "." or end_ellipsis keeps lowercase continuation
+    exp3 = _expander([{"id": "tic", "when": ALWAYS, "op": "quirk_interject", "chance": 1.0}],
+                     {"root": ["Go home."], "quirk.tic": ["...could murder a pint."]}, state_transforms=True)
+    assert _line(exp3).text == "Go home... could murder a pint."
+    exp4 = _expander([{"id": "trail", "when": ALWAYS, "op": "end_ellipsis", "chance": 1.0},
+                      {"id": "tic", "when": ALWAYS, "op": "quirk_interject", "chance": 1.0}],
+                     {"root": ["Go home."], "quirk.tic": ["...could murder a pint."]}, state_transforms=True)
+    assert _line(exp4).text == "Go home... could murder a pint."
 
 
 def test_prefix_symbol_is_expanded_raw_then_stripped():
@@ -457,7 +519,7 @@ def test_scale_knob_uses_quirk_tics():
     tr = [{"id": "tic", "when": ALWAYS, "op": "quirk_interject", "chance": 1.0, "scale_knob": "dialogue.quirk_tics"}]
     syms = {"root": ["Go home."], "quirk.tic": ["*hums*"]}
     exp = _expander(tr, syms)
-    assert _line(exp).text == "Go home. *hums*"
+    assert _line(exp).text == "Go home. *Hums*"
     exp.voice.knobs["dialogue.quirk_tics"] = 0.0
     assert _line(exp).text == "Go home."
 
@@ -466,7 +528,7 @@ def test_slur_leaves_preview_placeholders_alone():
     # the game slurs rendered text, so a {path} the preview leaves unfilled must come through whole
     exp = _expander([{"id": "drunk", "when": ALWAYS, "op": "slur", "symbol": "hic", "chance": 1.0}],
                     {"root": ["Pass the glass, {listener.address}, it is mine."], "hic": ["*hic*"]})
-    assert _line(exp).text == "Pashh the glash, {listener.address}, *hic* it ish mine."
+    assert _line(exp).text == "Pash the glash, {listener.address}, *hic* it ish mine."
 
 
 def test_state_ops_stay_out_of_sampling_unless_asked():
@@ -475,7 +537,7 @@ def test_state_ops_stay_out_of_sampling_unless_asked():
           {"id": "trail", "when": ALWAYS, "op": "end_ellipsis", "chance": 1.0}]
     syms = {"root": ["This is it."], "hic": ["*hic*"], "quirk.tic": ["*hums*"]}
     assert _line(_expander(tr, syms, state_transforms=False)).text == "This is it..."
-    assert _line(_expander(tr, syms, state_transforms=True)).text == "Thish ish *hic* it. *hums*..."
+    assert _line(_expander(tr, syms, state_transforms=True)).text == "Thish ish *hic* it. *Hums*..."
 
 
 def test_unknown_transform_symbol_is_reported_and_skipped():
@@ -503,8 +565,9 @@ def test_fixture_lines_have_no_runaway_ellipsis():
 def export_cases() -> dict:
     """The tables as JSON for godot/parity_check.gd (None stays null: a missing symbol)."""
     return {"helpers": [{"fn": f, "args": a, "expected": e} for f, a, e in HELPER_CASES],
-            "ops": [{"op": o, "line": ln, "sub": s, "address": a, "unit": u, "expected": e}
-                    for o, ln, s, a, u, e in OP_CASES],
+            "ops": [{"op": c[0], "line": c[1], "sub": c[2], "address": c[3], "unit": c[4], "expected": c[5],
+                     "ctx": c[6] if len(c) > 6 else {}}
+                    for c in OP_CASES],
             "mods": [{"s": s, "mods": m, "expected": e} for s, m, e in MOD_CASES],
             "lexicon": LEXICON,
             "preds": [{"expr": x, "ctx": c, "expected": e} for x, c, e in PRED_CASES],

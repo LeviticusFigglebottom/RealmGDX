@@ -245,6 +245,17 @@
       {"t": "you folded like wet bread in front of {fact.target}#deeds.distortion#", "tags": ["crude"]},
       {"t": "you conceded to {fact.target}, which the wise call prudence and the bold call something else#deeds.distortion#", "tags": ["learned"]}
     ],
+    "deeds.what._generic": [
+      "you did something they're still talking about#deeds.distortion#",
+      {"t": "you made quite a stir over at {fact.place}#deeds.distortion#", "tags": ["gossip"]},
+      {"t": "you had a hand in that business at {fact.place}#deeds.distortion#", "tags": ["folksy"]},
+      {"t": "you were at the middle of whatever went on at {fact.place}#deeds.distortion#", "tags": ["honest"]},
+      {"t": "you left folk at {fact.place} with plenty to whisper over#deeds.distortion#", "tags": ["sly"]},
+      {"t": "you got yourself talked about all over {fact.place}, which is never quiet#deeds.distortion#", "tags": ["whimsy"]},
+      {"t": "you had something to do with the fuss at {fact.place}#deeds.distortion#", "tags": ["curt"]},
+      {"t": "you were seen mixed up in the doings at {fact.place}#deeds.distortion#", "tags": ["nervous"]},
+      {"t": "you left your mark on {fact.place}, one way or another#deeds.distortion#", "tags": ["learned"]}
+    ],
 
     "deeds.distortion": [
       {"t": "", "w": 10, "when": ["fact.distortion < 30"]},

@@ -21,6 +21,16 @@ const ENUM_ORDER := {"off": 0, "low": 1, "full": 2, "terse": 0, "normal": 1, "ch
 const LEX_CATS := ["roles", "deeds", "events", "goods_tags_fallback", "site_roles", "building_roles", "substances",
 	"weapon_families", "bonds", "situations", "weather", "seasons", "times", "wealth_tiers", "trait_poles",
 	"quirk_args", "dark_bits", "governments"]
+const NAME_PATHS := [
+	"speaker.name", "speaker.first", "speaker.kin_name", "speaker.secret_target",
+	"listener.name",
+	"subject.name", "subject.first",
+	"fact.agent", "fact.victim", "fact.target", "fact.source", "fact.place", "fact.far_place",
+	"place.settlement", "place.ruler", "place.faction", "place.landmark", "place.region",
+	"situation.subject", "situation.place", "situation.giver", "situation.rival", "situation.solver",
+	"price.dear_place", "politics.enemy", "politics.plotter", "route.landmark",
+]
+const _NON_NAME_FIRST := ["The", "A", "An", "My", "Our", "Your", "His", "Her", "Their", "Some"]
 const MAX_DEPTH := 14
 
 var symbols: Dictionary = {}      # name -> Array[Dictionary {t, w, tags, when, once}]
@@ -97,7 +107,7 @@ func realise(symbol: String, ctx: Dictionary, seed: int, opts: Dictionary = {}) 
 	line = _tidy(line)
 	if bool(opts.get("transforms", true)) and line != "":
 		line = _transforms(line, ctx, rng, opts)
-	return _tidy(_sentence_case(line))
+	return _tidy(_sentence_case(_tidy(line)))
 
 
 ## Expands a template string (may contain #sym# and {vars}) for `ctx`.
@@ -643,6 +653,8 @@ func get_path(ctx: Dictionary, path: String, fallback: Variant = null) -> Varian
 func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -> String:
 	var list: Array = voice.get("transforms", {}).get("list", [])
 	var tics := float(_path(ctx, "knob.dialogue.quirk_tics", 1.0))
+	var names: Array = []
+	var names_loaded := false
 	for tr: Dictionary in list:
 		var id := String(tr.id)
 		if id == "quirk_tic" and not bool(opts.get("quirk_tics", true)):
@@ -665,15 +677,21 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			"prefix":
 				var p: Variant = expand(sym, ctx, rng, {}, 1, {})
 				if p != null and String(p) != "":
-					line = _join_prefix(String(p), line)
+					if not names_loaded:
+						names = _known_names(ctx)
+						names_loaded = true
+					line = _join_prefix(String(p), line, names)
 			"suffix":
 				var sfx: Variant = expand(sym, ctx, rng, {}, 1, {})
 				if sfx != null and String(sfx) != "":
-					line = _end_punct(line) + " " + _sentence_case(String(sfx))
+					line = _append_clause(line, String(sfx))
 			"interject":
 				var it: Variant = expand(sym, ctx, rng, {}, 1, {})
 				if it != null and String(it) != "":
-					line = _join_prefix(String(it), line)
+					if not names_loaded:
+						names = _known_names(ctx)
+						names_loaded = true
+					line = _join_prefix(String(it), line, names)
 			"stutter_first_word":
 				var w := line.get_slice(" ", 0)
 				if w.length() > 1 and w[0].to_upper() != w[0].to_lower():
@@ -681,10 +699,10 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			"end_ellipsis":
 				line = line.rstrip(".!?") + "..."
 			"end_exclaim":
-				if line.ends_with("."):
+				if line.ends_with(".") and not line.ends_with("..."):
 					line = line.substr(0, line.length() - 1) + "!"
 			"slur":
-				line = line.replace("s ", "sh ").replace("ss", "sh")
+				line = line.replace("ss", "sh").replace("s ", "sh ")
 				var hic: Variant = expand(sym, ctx, rng, {}, 1, {})
 				if hic != null:
 					var sp := line.find(" ", line.length() / 2)
@@ -694,7 +712,10 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 				var addr := String(_path(ctx, "listener.address", ""))
 				if addr != "" and not (addr.to_lower() in line.to_lower()):
 					if rng.unit() < 0.5:
-						line = _sentence_case(addr) + ", " + _lower_first(line)
+						if not names_loaded:
+							names = _known_names(ctx)
+							names_loaded = true
+						line = _sentence_case(addr) + ", " + _lower_first(line, names)
 					else:
 						var core := line.rstrip(".!?")
 						var tail := line.substr(core.length())
@@ -702,25 +723,89 @@ func _transforms(line: String, ctx: Dictionary, rng: Object, opts: Dictionary) -
 			"quirk_interject":
 				var q: Variant = expand("quirk.tic", ctx, rng, {}, 1, {})
 				if q != null and String(q) != "":
-					line = _end_punct(line) + " " + String(q)
+					line = _append_clause(line, String(q))
 	return line
 
 
-func _join_prefix(p: String, line: String) -> String:
+static func _known_names(ctx: Dictionary) -> Array:
+	var out: Array = []
+	var seen: Dictionary = {}
+	var add_val := func(v: Variant) -> void:
+		if not (v is String or v is StringName):
+			return
+		var s := String(v).strip_edges()
+		if s.is_empty():
+			return
+		if s[0] != s[0].to_upper() or s[0] == s[0].to_lower():
+			return
+		if not seen.has(s):
+			seen[s] = true
+			out.append(s)
+		var sp := s.find(" ")
+		if sp > 0:
+			var first := s.substr(0, sp)
+			if not (first in _NON_NAME_FIRST) and not seen.has(first):
+				seen[first] = true
+				out.append(first)
+	for path: String in NAME_PATHS:
+		add_val.call(_path(ctx, path, null))
+	if ctx.has("names") and ctx["names"] is Array:
+		for nm in ctx["names"]:
+			add_val.call(nm)
+	for k in ctx:
+		var ks := String(k)
+		var val: Variant = ctx[k]
+		if ks == "name" or ks.ends_with(".name") or ks.ends_with("_name") or ks == "first" or ks.ends_with(".first"):
+			add_val.call(val)
+		elif val is Dictionary:
+			for subk in val:
+				var sk := String(subk)
+				if sk == "name" or sk.ends_with(".name") or sk.ends_with("_name") or sk == "first" or sk.ends_with(".first"):
+					add_val.call(val[subk])
+	return out
+
+
+static func _is_word_char(c: String) -> bool:
+	if c.is_empty():
+		return false
+	return c.to_upper() != c.to_lower() or (c >= "0" and c <= "9") or c == "_"
+
+
+func _join_prefix(p: String, line: String, names: Array = []) -> String:
 	p = p.strip_edges()
-	if p.ends_with(".") or p.ends_with("!") or p.ends_with("?") or p.ends_with("...") or p.ends_with("-") or p.ends_with(":") or p.ends_with("*"):
+	if p.ends_with("..."):
+		return p + " " + line
+	if p.ends_with(".") or p.ends_with("!") or p.ends_with("?"):
+		if p.ends_with(".") and line.begins_with("..."):
+			return p + " " + line
+		return p + " " + _sentence_case(line)
+	if p.ends_with("-") or p.ends_with(":") or p.ends_with("*"):
 		return p + " " + line
 	if p.ends_with(","):
-		return p + " " + _lower_first(line)
-	return p + ", " + _lower_first(line)
+		return p + " " + _lower_first(line, names)
+	return p + ", " + _lower_first(line, names)
 
 
-static func _lower_first(s: String) -> String:
+static func _lower_first(s: String, names: Array = []) -> String:
 	if s.length() == 0:
 		return s
-	# keep "I", "I'm", names (a crude test: second char lowercase and the word is in the lexicon of pronouns)
-	if s.begins_with("I ") or s.begins_with("I'"):
+	# Keep placeholders ({...name} / {path}) and the pronoun "I" untouched.
+	if s[0] == "{":
 		return s
+	if s[0] == "I" and (s.length() == 1 or not _is_word_char(s[1])):
+		return s
+	# Keep known proper names (case-sensitive word-boundary match).
+	for raw in names:
+		var nm := String(raw).strip_edges()
+		if nm.is_empty():
+			continue
+		if s.begins_with(nm) and (s.length() == nm.length() or not _is_word_char(s[nm.length()])):
+			return s
+		var sp := nm.find(" ")
+		if sp > 0:
+			var first := nm.substr(0, sp)
+			if not (first in _NON_NAME_FIRST) and s.begins_with(first) and (s.length() == first.length() or not _is_word_char(s[first.length()])):
+				return s
 	return s[0].to_lower() + s.substr(1)
 
 
@@ -731,12 +816,45 @@ static func _end_punct(s: String) -> String:
 	return s + "."
 
 
+## Appends a suffix or quirk tic after `_end_punct(line)`, preserving lowercase continuation when a
+## period or trailing ellipsis meets a leading `"..."` (e.g. quirks.json `"...could murder a pint."`).
+static func _append_clause(line: String, tail: String) -> String:
+	var base := _end_punct(line)
+	if base.ends_with(".") and tail.begins_with("..."):
+		if base.ends_with("..."):
+			var rest := tail.substr(3).strip_edges()
+			return base if rest == "" else base + " " + rest
+		return base + " " + tail
+	return base + " " + _sentence_case(tail)
+
+
+## Capitalises the first letter of the line (skipping leading spaces, *, ", ( and dots — pinned so
+## standalone leading-ellipsis lines like "...tell" become "...Tell") and the first letter after any
+## sentence-ending '.', '!' or '?' followed by a space (never after ellipses like "That's... kind.").
 static func _sentence_case(s: String) -> String:
+	var n := s.length()
+	if n == 0:
+		return s
 	var i := 0
-	while i < s.length() and (s[i] == " " or s[i] == "*" or s[i] == "\"" or s[i] == "(" or s[i] == "."):
+	while i < n and (s[i] == " " or s[i] == "*" or s[i] == "\"" or s[i] == "(" or s[i] == "."):
 		i += 1
-	if i < s.length():
-		return s.substr(0, i) + s[i].to_upper() + s.substr(i + 1)
+	if i < n:
+		s = s.substr(0, i) + s[i].to_upper() + s.substr(i + 1)
+	if not (". " in s or "! " in s or "? " in s):
+		return s
+	var j := 0
+	while j < n - 1:
+		var ch := s[j]
+		var is_end := ch == "!" or ch == "?" or (ch == "." and not (j > 0 and s[j - 1] == ".") and not (j + 1 < n and s[j + 1] == "."))
+		if is_end and s[j + 1] == " ":
+			var k := j + 1
+			while k < n and (s[k] == " " or s[k] == "*" or s[k] == "\"" or s[k] == "("):
+				k += 1
+			if k < n:
+				s = s.substr(0, k) + s[k].to_upper() + s.substr(k + 1)
+			j = k
+			continue
+		j += 1
 	return s
 
 
@@ -758,6 +876,11 @@ static func _tidy(s: String) -> String:
 		s = s.replace("... ...", "...")
 	while "......" in s:
 		s = s.replace("......", "...")
+	while ". ..." in s:
+		s = s.replace(". ...", "... ")
+	while "  " in s:
+		s = s.replace("  ", " ")
+	s = s.strip_edges()
 	for pair in [["!.", "!"], ["?.", "?"]]:
 		var i := s.find(String(pair[0]))
 		while i >= 0:

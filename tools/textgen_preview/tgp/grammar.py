@@ -290,9 +290,20 @@ def core_symbol_ids(core_docs: dict[str, dict]) -> dict[str, list[str]]:
 _RE_SP_PUNCT = re.compile(r"[ ]+([,!?:;])")
 _RE_SP_DOT = re.compile(r"[ ]+[.](?![.])")
 _SENTENCE_SKIP = (" ", "*", '"', "(", ".")
+_INNER_SENTENCE_SKIP = (" ", "*", '"', "(")
 _TERMINAL = (".", "!", "?", "*", "...", '"')
 _PREFIX_TERMINAL = (".", "!", "?", "...", "-", ":", "*")
 _DEFAULT_LEXICON: dict = {}
+NAME_PATHS = (
+    "speaker.name", "speaker.first", "speaker.kin_name", "speaker.secret_target",
+    "listener.name",
+    "subject.name", "subject.first",
+    "fact.agent", "fact.victim", "fact.target", "fact.source", "fact.place", "fact.far_place",
+    "place.settlement", "place.ruler", "place.faction", "place.landmark", "place.region",
+    "situation.subject", "situation.place", "situation.giver", "situation.rival", "situation.solver",
+    "price.dear_place", "politics.enemy", "politics.plotter", "route.landmark",
+)
+_NON_NAME_FIRST = ("The", "A", "An", "My", "Our", "Your", "His", "Her", "Their", "Some")
 
 
 def _upper1(c: str) -> str:
@@ -306,8 +317,73 @@ def _lower1(c: str) -> str:
     return lo if len(lo) == 1 else c
 
 
+def _is_word_char(c: str) -> bool:
+    if not c:
+        return False
+    return _upper1(c) != _lower1(c) or ("0" <= c <= "9") or c == "_"
+
+
+def known_names(ctx: dict) -> list[str]:
+    """text_grammar.gd `_known_names`: proper names in `ctx` that `_lower_first` preserves."""
+    out: list[str] = []
+    seen: set[str] = set()
+
+    def add_val(v):
+        if not isinstance(v, str):
+            return
+        s = v.strip()
+        if not s:
+            return
+        if s[0] != _upper1(s[0]) or _upper1(s[0]) == _lower1(s[0]):
+            return
+        if s not in seen:
+            seen.add(s)
+            out.append(s)
+        sp = s.find(" ")
+        if sp > 0:
+            first = s[:sp]
+            if first not in _NON_NAME_FIRST and first not in seen:
+                seen.add(first)
+                out.append(first)
+
+    def lookup(path: str):
+        cur = ctx
+        parts = path.split(".")
+        i = 0
+        while i < len(parts):
+            if not isinstance(cur, dict):
+                return None
+            found = False
+            for j in range(len(parts), i, -1):
+                key = ".".join(parts[i:j])
+                if key in cur:
+                    cur = cur[key]
+                    i = j
+                    found = True
+                    break
+            if not found:
+                return None
+        return cur
+
+    for path in NAME_PATHS:
+        add_val(lookup(path))
+    if isinstance(ctx.get("names"), list):
+        for nm in ctx["names"]:
+            add_val(nm)
+    for k, val in ctx.items():
+        ks = str(k)
+        if ks == "name" or ks.endswith(".name") or ks.endswith("_name") or ks == "first" or ks.endswith(".first"):
+            add_val(val)
+        elif isinstance(val, dict):
+            for subk, subv in val.items():
+                sk = str(subk)
+                if sk == "name" or sk.endswith(".name") or sk.endswith("_name") or sk == "first" or sk.endswith(".first"):
+                    add_val(subv)
+    return out
+
+
 def tidy(s: str) -> str:
-    """text_grammar.gd `_tidy`: spaces, space-before-punctuation, doubled commas, ellipsis runs, "!." / "?."."""
+    """text_grammar.gd `_tidy`: spaces, space-before-punctuation, doubled commas, ellipsis runs, '. ...', '!.' / '?.'."""
     s = s.strip()
     while "  " in s:
         s = s.replace("  ", " ")
@@ -318,6 +394,11 @@ def tidy(s: str) -> str:
         s = s.replace("... ...", "...")
     while "......" in s:
         s = s.replace("......", "...")
+    while ". ..." in s:
+        s = s.replace(". ...", "... ")
+    while "  " in s:
+        s = s.replace("  ", " ")
+    s = s.strip()
     for pair, repl in (("!.", "!"), ("?.", "?")):
         i = s.find(pair)
         while i >= 0:
@@ -330,21 +411,53 @@ def tidy(s: str) -> str:
 
 
 def sentence_case(s: str) -> str:
-    """text_grammar.gd `_sentence_case`: upper-case the first character after leading spaces, *, ", ( and dots."""
+    """text_grammar.gd `_sentence_case`: upper-case the first character (skipping leading spaces, *, ", ( and
+    dots — pinned so standalone "...tell" becomes "...Tell") and the first character after any sentence-ending
+    '.', '!' or '?' followed by a space (never after ellipses like "That's... kind.")."""
+    n = len(s)
+    if n == 0:
+        return s
     i = 0
-    while i < len(s) and s[i] in _SENTENCE_SKIP:
+    while i < n and s[i] in _SENTENCE_SKIP:
         i += 1
-    if i < len(s):
-        return s[:i] + _upper1(s[i]) + s[i + 1:]
+    if i < n:
+        s = s[:i] + _upper1(s[i]) + s[i + 1:]
+    j = 0
+    while j < n - 1:
+        ch = s[j]
+        is_end = ch in ("!", "?") or (ch == "." and not (j > 0 and s[j - 1] == ".") and not (j + 1 < n and s[j + 1] == "."))
+        if is_end and s[j + 1] == " ":
+            k = j + 1
+            while k < n and s[k] in _INNER_SENTENCE_SKIP:
+                k += 1
+            if k < n:
+                s = s[:k] + _upper1(s[k]) + s[k + 1:]
+            j = k
+            continue
+        j += 1
     return s
 
 
-def lower_first(s: str) -> str:
-    """text_grammar.gd `_lower_first`: lower-case the first character unless the line opens with "I " or "I'"."""
+def lower_first(s: str, names=()) -> str:
+    """text_grammar.gd `_lower_first`: lower-case the first character unless the line opens with `{...}`,
+    the pronoun "I" at a word boundary, or a known proper name."""
     if not s:
         return s
-    if s.startswith("I ") or s.startswith("I'"):
+    if s[0] == "{":
         return s
+    if s[0] == "I" and (len(s) == 1 or not _is_word_char(s[1])):
+        return s
+    for raw in names:
+        nm = str(raw).strip()
+        if not nm:
+            continue
+        if s.startswith(nm) and (len(s) == len(nm) or not _is_word_char(s[len(nm)])):
+            return s
+        sp = nm.find(" ")
+        if sp > 0:
+            first = nm[:sp]
+            if first not in _NON_NAME_FIRST and s.startswith(first) and (len(s) == len(first) or not _is_word_char(s[len(first)])):
+                return s
     return _lower1(s[0]) + s[1:]
 
 
@@ -356,19 +469,26 @@ def end_punct(s: str) -> str:
     return s + "."
 
 
-def join_prefix(p: str, line: str) -> str:
+def join_prefix(p: str, line: str, names=()) -> str:
     """text_grammar.gd `_join_prefix`: how a prefix or interjection meets the line.
 
-    A prefix ending in . ! ? ... - : * stands as its own sentence; one ending in "," joins
-    with a space; anything else gets ", ". The line is lower-cased at the join unless the
-    prefix ended a sentence.
+    A prefix ending in "..." keeps the line as a continuation; one ending in . ! ? starts a new
+    sentence (sentence-casing the line unless "." meets a leading "..." that `_tidy` folds into
+    "... "); one ending in - : * joins with a space; "," joins with a space and lowers mid-sentence;
+    anything else gets ", " and lowers mid-sentence (preserving "I", placeholders and known names).
     """
     p = p.strip()
-    if p.endswith(_PREFIX_TERMINAL):
+    if p.endswith("..."):
+        return p + " " + line
+    if p.endswith((".", "!", "?")):
+        if p.endswith(".") and line.startswith("..."):
+            return p + " " + line
+        return p + " " + sentence_case(line)
+    if p.endswith(("-", ":", "*")):
         return p + " " + line
     if p.endswith(","):
-        return p + " " + lower_first(line)
-    return p + ", " + lower_first(line)
+        return p + " " + lower_first(line, names)
+    return p + ", " + lower_first(line, names)
 
 
 def godot_capitalize(s: str) -> str:
@@ -826,11 +946,11 @@ class Expander:
     def expand_line(self, root: str, profile: Profile, rng: SplitMix64) -> Line:
         sc = Scenario(profile, self.voice, self.domains, rng)
         line = Line(root=root, text="")
-        # text_grammar.gd realise(): expand, tidy, transforms, then sentence case and a final tidy
+        # text_grammar.gd realise(): expand, tidy, transforms, then tidy + sentence case + final tidy
         text = tidy(self._expand_symbol(root, [], sc, line, profile, 0))
         if self.use_transforms and text != "":
             text = self._transform(text, sc, line, profile)
-        line.text = tidy(sentence_case(text))
+        line.text = tidy(sentence_case(tidy(text)))
         return line
 
     def _pick(self, name, sc, line, profile):
@@ -972,20 +1092,32 @@ def _unmask_vars(text: str, found: list[str]) -> str:
     return _MASK_RE.sub(lambda m: next(it), text)
 
 
-def apply_transform(op: str, line: str, sub: str | None = None, *, address: str = "", unit: float = 0.0) -> str:
+def append_clause(line: str, tail: str) -> str:
+    """text_grammar.gd `_append_clause`: append a suffix or quirk tic after `_end_punct(line)`,
+    preserving lowercase continuation when a period/ellipsis meets a leading `...`."""
+    base = end_punct(line)
+    if base.endswith(".") and tail.startswith("..."):
+        if base.endswith("..."):
+            rest = tail[3:].strip()
+            return base if rest == "" else base + " " + rest
+        return base + " " + tail
+    return base + " " + sentence_case(tail)
+
+
+def apply_transform(op: str, line: str, sub: str | None = None, *, address: str = "", unit: float = 0.0, names=()) -> str:
     """One transform op from text_grammar.gd `_transforms`, as pure text.
 
     `sub` is the op's symbol already expanded (None when the symbol does not exist, which
     makes prefix / suffix / interject / slur / quirk_interject do nothing, as in the game).
     `address` is `listener.address`; `unit` is the RNG draw the address op compares with 0.5
-    (below 0.5 puts the address in front).
+    (below 0.5 puts the address in front); `names` are known proper names preserved by `_lower_first`.
     """
     if op in ("prefix", "interject"):
         if sub is not None and sub != "":
-            line = join_prefix(sub, line)
+            line = join_prefix(sub, line, names)
     elif op == "suffix":
         if sub is not None and sub != "":
-            line = end_punct(line) + " " + sentence_case(sub)
+            line = append_clause(line, sub)
     elif op == "stutter_first_word":
         w = line.split(" ", 1)[0]
         if len(w) > 1 and w[0].upper() != w[0].lower():
@@ -993,10 +1125,10 @@ def apply_transform(op: str, line: str, sub: str | None = None, *, address: str 
     elif op == "end_ellipsis":
         line = line.rstrip(".!?") + "..."
     elif op == "end_exclaim":
-        if line.endswith("."):
+        if line.endswith(".") and not line.endswith("..."):
             line = line[:-1] + "!"
     elif op == "slur":
-        line = line.replace("s ", "sh ").replace("ss", "sh")
+        line = line.replace("ss", "sh").replace("s ", "sh ")
         if sub is not None:
             sp = line.find(" ", len(line) // 2)
             if sp > 0:
@@ -1004,14 +1136,14 @@ def apply_transform(op: str, line: str, sub: str | None = None, *, address: str 
     elif op == "address":
         if address != "" and address.lower() not in line.lower():
             if unit < 0.5:
-                line = sentence_case(address) + ", " + lower_first(line)
+                line = sentence_case(address) + ", " + lower_first(line, names)
             else:
                 core = line.rstrip(".!?")
                 tail = line[len(core):]
                 line = core + ", " + address + (tail if tail != "" else ".")
     elif op == "quirk_interject":
         if sub is not None and sub != "":
-            line = end_punct(line) + " " + sub
+            line = append_clause(line, sub)
     return line
 
 

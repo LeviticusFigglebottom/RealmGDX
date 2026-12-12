@@ -241,7 +241,7 @@ static func fact(store: Object, holder: int, row: Dictionary, viewer: int, gramm
 		"age_ago": days_ago_key(age_days), "season": season_word(store.day_of(int(ev.tick))),
 		"item": sub.replace("_", " ") if sub != "" else "purse", "good": sub if sub != "" else "drink",
 		"instrument_dramatic": "a cursed blade", "monstrous_trait": "smoke for breath", "far_place": "Mossby",
-		"victim_bond": "", "agent_id": agent, "victim_id": victim,
+		"victim_bond": "", "agent_id": agent, "victim_id": victim, "target_id": target,
 	}
 	if agent != 0:
 		f.agent = _who(store, holder, agent, viewer)

@@ -88,6 +88,8 @@ func _look(from: Vector3, at: Vector3) -> void:
 # ---------- shots ----------
 
 func shot_poses() -> void:
+	assert(arena.empty, "pose-sheet capture must run in an empty yard (arena.empty == true)")
+	await _clear()
 	var paths := []
 	var setups := [
 		["idle", {}], ["stance_guard", {stance = &"guard", ready = true}], ["stance_flow", {stance = &"flow", ready = true}],
@@ -101,6 +103,8 @@ func shot_poses() -> void:
 		var at := arena.ground(96, 96, 0.3)
 		var a := RigWorld.spawn_actor(arena, at, 0.0, arena.mat, arena.glow, RigParts.villager(), &"blade")
 		await _frames(10)
+		var live_actors := get_nodes_in_group(&"rig_actors").filter(func(n): return not n.is_queued_for_deletion())
+		assert(live_actors.size() == 1 and live_actors[0] == a, "pose capture must have only the posed subject in frame (no village NPCs)")
 		a.anim.ready = bool(o.get("ready", false))
 		if o.has("stance"):
 			a.command(&"stance", {"stance": o.stance})

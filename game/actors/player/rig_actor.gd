@@ -90,6 +90,7 @@ var air_steps := 0            # how many times it mantled from the air (AIR_STEP
 var _slid := false            # the last _step_over slid along a side wall or took a short step
 var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
 var fall_guards := 0          # how many times _fall_guard put the feet back on a floor they passed
+var substep_swing := true     # sub-step active swing arcs and freeze hitstop at actual contact pose (false = legacy 1-tick negative control)
 var substeps_log: Array = []  # per active tick: sub-steps used (tests)
 var rng := RandomNumberGenerator.new()   # combat.local: seeded from actor_id, never the global stream
 var _hurt_rids: Array[RID] = []
@@ -568,6 +569,8 @@ func _crouch(want: bool) -> void:
 # ---------- animation ----------
 
 func _animate(dt: float) -> void:
+	if fsm.hitstop > 0.0:
+		return
 	var hv := Vector3(velocity.x, 0, velocity.z)
 	anim.speed = hv.length() if is_on_floor() else 0.0
 	anim.local_vel = global_transform.basis.inverse() * hv
@@ -624,8 +627,11 @@ func _combat(_dt: float) -> void:
 		var t0 := fsm.clip_t_prev
 		var t1 := fsm.clip_t
 		if t1 > t0 and t1 > a0 and t0 < a1:
-			if not _sweep_substeps(space, maxf(t0, a0 - 0.0001), minf(t1, a1)):
-				_pose_at(t1)
+			if substep_swing:
+				if not _sweep_substeps(space, maxf(t0, a0 - 0.0001), minf(t1, a1), a1):
+					_pose_at(t1)
+			else:
+				_sweep_legacy_tick(space)
 	elif fsm.state == ActionFSM.State.SHOVE and fsm.is_active():
 		var sh := CombatData.shove()
 		var chest := global_transform * Vector3(0, 1.0, float(sh.get("reach", 0.55)))
@@ -634,18 +640,113 @@ func _combat(_dt: float) -> void:
 	_seg_prev = _segment()
 
 
+## Legacy single-tick sweep without sub-stepping or contact-pose rewind (negative control for tests).
+func _sweep_legacy_tick(space: PhysicsDirectSpaceState3D) -> void:
+	var fam := _fam_geom()
+	var radius := float(fam.radius)
+	var seg := _segment()
+	var prev: Array = _seg_prev if not _seg_prev.is_empty() else seg
+	substeps_log.append(1)
+	var by_actor := {}
+	for r: Dictionary in sweeper.sweep(space, prev[0], prev[1], seg[0], seg[1], radius, _hurt_rids):
+		var hb: Hurtbox = r.hurtbox
+		var tgt := hb.actor as RigActor
+		if tgt == null or tgt == self or tgt.is_down():
+			continue
+		if (_hit_ids.get(fsm.swing_id, {}) as Dictionary).has(tgt):
+			continue
+		if not by_actor.has(tgt):
+			by_actor[tgt] = []
+		(by_actor[tgt] as Array).append(hb)
+	for tgt in by_actor:
+		var cc := HitSweeper.contact(by_actor[tgt], prev[0], prev[1], seg[0], seg[1], radius)
+		if cc.is_empty():
+			var hb0: Hurtbox = by_actor[tgt][0]
+			cc = {hurtbox = hb0, point = Geometry3D.get_closest_point_to_segment(hb0.centre(), seg[0], seg[1]), t = 1.0}
+		_try_hit(cc, fam, seg, space, prev)
+
+
+## Closest point on a weapon segment [base, tip] to `hb`, returning [signed_distance, point].
+static func _seg_hb_dist(seg: Array, hb: Hurtbox) -> Array:
+	var a: Vector3 = seg[0]
+	var b: Vector3 = seg[1]
+	var best_d := 999.0
+	var best_p := b
+	for k in 17:
+		var p := a.lerp(b, float(k) / 16.0)
+		var d := hb.signed_distance(p)
+		if d < best_d:
+			best_d = d
+			best_p = p
+	return [best_d, best_p]
+
+
+## Refines an initial radius-shell contact time `t_init` to the actual hurtbox-surface contact pose so
+## hitstop freezes the blade right on the struck hurtbox (<= 0.05 m, typically ~0.000 m) instead of at
+## the outer sweep radius shell or past the body.
+func _refine_contact_pose(hb: Hurtbox, ct_prev: float, t_init: float, tb: float, a1: float) -> float:
+	_pose_at(t_init)
+	var d0 := float(_seg_hb_dist(_segment(), hb)[0])
+	if d0 < 0.0:
+		# Already inside the hurtbox: bisect back to the entry surface if ct_prev was outside.
+		_pose_at(ct_prev)
+		if float(_seg_hb_dist(_segment(), hb)[0]) > 0.0:
+			var lo := ct_prev
+			var hi := t_init
+			for _k in 8:
+				var mid := (lo + hi) * 0.5
+				_pose_at(mid)
+				if float(_seg_hb_dist(_segment(), hb)[0]) > 0.0:
+					lo = mid
+				else:
+					hi = mid
+			return hi
+		return t_init
+	if d0 <= 0.005:
+		return t_init
+	# Scan forward along the swing arc to find surface touch (d <= 0) or the closest grazing point.
+	var t_lim := minf(maxf(tb, minf(tb + 0.016, a1)), a1)
+	const STEPS := 24
+	var prev_t := t_init
+	var best_t := t_init
+	var best_d := d0
+	for j in range(1, STEPS + 1):
+		var tj := lerpf(t_init, t_lim, float(j) / STEPS)
+		_pose_at(tj)
+		var dj := float(_seg_hb_dist(_segment(), hb)[0])
+		if dj <= 0.0:
+			var lo := prev_t
+			var hi := tj
+			for _k in 8:
+				var mid := (lo + hi) * 0.5
+				_pose_at(mid)
+				if float(_seg_hb_dist(_segment(), hb)[0]) > 0.0:
+					lo = mid
+				else:
+					hi = mid
+			return hi
+		if dj < best_d:
+			best_d = dj
+			best_t = tj
+		elif dj > best_d + 0.005:
+			break
+		prev_t = tj
+	return best_t
+
+
 ## Sweeps the swing from clip time ta to tb in sub-steps small enough that the blade's tip moves at most
-## ~5 cm per step (a one-tick overhead can sweep 0.5 m), so the swept volume follows the real arc. On
-## contact the body is re-posed at the exact contact time and the hit-stop freezes it there.
-func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float) -> bool:
+## ~4 cm per step (a one-tick overhead can sweep > 1 m), so the swept volume follows the real arc. On
+## contact the body is refined and re-posed to the actual hurtbox contact time and hit-stop freezes it there.
+func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float, a1: float = -1.0) -> bool:
 	var fam := _fam_geom()
 	var radius := float(fam.radius)
 	var t_end := fsm.clip_t
+	var act_end := a1 if a1 > 0.0 else tb
 	_pose_at(ta)
 	var prev := _segment()
 	_pose_at(tb)
 	var tip_travel := (prev[1] as Vector3).distance_to(_segment()[1]) + (prev[0] as Vector3).distance_to(_segment()[0]) * 0.5
-	var n := clampi(int(ceil(tip_travel / 0.05)), 1, 16)
+	var n := clampi(int(ceil(tip_travel / 0.04)), 1, 32)
 	substeps_log.append(n)
 	var ct_prev := ta
 	for i in range(1, n + 1):
@@ -666,6 +767,7 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float) -> 
 		if not by_actor.is_empty():
 			# The earliest contact among the actors overlapped in this sub-step decides the freeze pose.
 			var best_t := 2.0
+			var primary_hb: Hurtbox = null
 			var hits := []
 			for tgt in by_actor:
 				var cc := HitSweeper.contact(by_actor[tgt], prev[0], prev[1], seg[0], seg[1], radius)
@@ -673,10 +775,17 @@ func _sweep_substeps(space: PhysicsDirectSpaceState3D, ta: float, tb: float) -> 
 					var hb0: Hurtbox = by_actor[tgt][0]
 					cc = {hurtbox = hb0, point = Geometry3D.get_closest_point_to_segment(hb0.centre(), seg[0], seg[1]), t = 1.0}
 				hits.append(cc)
-				best_t = minf(best_t, float(cc.t))
+				if float(cc.t) < best_t:
+					best_t = float(cc.t)
+					primary_hb = cc.hurtbox
 			var tc := lerpf(ct_prev, ct, clampf(best_t, 0.0, 1.0))
+			if primary_hb != null:
+				tc = _refine_contact_pose(primary_hb, ct_prev, tc, tb, act_end)
 			_pose_at(tc)
 			var cseg := _segment()
+			for cc: Dictionary in hits:
+				var dp := _seg_hb_dist(cseg, cc.hurtbox as Hurtbox)
+				cc.point = dp[1]
 			var landed := false
 			for cc: Dictionary in hits:
 				if _try_hit(cc, fam, cseg, get_world_3d().direct_space_state, prev):

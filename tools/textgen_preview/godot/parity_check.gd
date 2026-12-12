@@ -40,9 +40,9 @@ func _initialize() -> void:
 			"_sentence_case":
 				got = TG._sentence_case(a[0])
 			"_lower_first":
-				got = TG._lower_first(a[0])
+				got = TG._lower_first(a[0], a[1]) if a.size() >= 2 else TG._lower_first(a[0])
 			"_join_prefix":
-				got = g._join_prefix(a[0], a[1])
+				got = g._join_prefix(a[0], a[1], a[2]) if a.size() >= 3 else g._join_prefix(a[0], a[1])
 			"_tidy":
 				got = TG._tidy(a[0])
 		n += 1
@@ -59,6 +59,13 @@ func _initialize() -> void:
 		# draw 1: the chance roll (0.0 always passes); draw 2: the fragment pick, or the address side
 		rng.draws = [0.0, float(c.unit)] if String(c.op) == "address" else [0.0, 0.0]
 		var ctx := {"listener": {"address": String(c.address)}}
+		var extra_ctx: Variant = c.get("ctx", {})
+		if extra_ctx is Dictionary:
+			for k in (extra_ctx as Dictionary):
+				if k == "listener" and extra_ctx[k] is Dictionary:
+					(ctx["listener"] as Dictionary).merge(extra_ctx[k], true)
+				else:
+					ctx[k] = extra_ctx[k]
 		var got2: String = g._transforms(String(c.line), ctx, rng, {})
 		n += 1
 		if got2 != String(c.expected):

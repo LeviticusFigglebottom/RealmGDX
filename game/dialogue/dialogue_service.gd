@@ -208,7 +208,8 @@ func _deed_hook(player_id: int, npc: int, c: Dictionary) -> Dictionary:
 	var mag2 := float(ev2.magnitude) / 65536.0
 	var gossip: float = grammar.tag_mult("gossip", c)
 	var chance := clampf((0.35 + 0.3 * mag2 + (gossip - 1.0) * 0.2) * deed_talk, 0.0, 0.95)
-	if _close_to_victim(npc, ev2) or _actor(ev2, E.R_BENEFICIARY) == npc:
+	var dk_sn: StringName = E.DEED_KINDS[int(ev2.deed_kind)] if int(ev2.deed_kind) >= 0 and int(ev2.deed_kind) < E.DEED_KINDS.size() else &"None"
+	if _close_to_victim(npc, ev2) or _actor(ev2, E.R_BENEFICIARY) == npc or (_is_helpful_target(dk_sn) and _actor(ev2, E.R_TARGET) == npc):
 		chance = 1.0
 	var rng := R.Local.new(_seed(npc, "deed_hook", int(best.event), player_id))
 	if rng.unit() >= chance:
@@ -234,13 +235,20 @@ func _close_to_victim(npc: int, ev: Dictionary) -> bool:
 	return v == npc or (int(store.bonds(npc, v)) & (E.B_KIN | E.B_SPOUSE | E.B_LOVER)) != 0
 
 
+## Resolves the `deeds.what.*` symbol for a deed kind name, falling back to neutral `deeds.what._generic`.
+func deed_what_symbol(kind_name: String) -> String:
+	var sym := "deeds.what.%s" % kind_name
+	return sym if grammar.has_symbol(sym) else "deeds.what._generic"
+
+
 ## One spoken deed line (deed_surfacing.json line_template):
 ## [when] [source] what [hedge]. reaction
 func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> String:
 	var ev: Dictionary = store.events[int(row.event)]
 	c = c.duplicate(true)
 	c.fact = Ctx.fact(store, npc, row, player_id, grammar)
-	var dk := String(E.DEED_KINDS[int(ev.deed_kind)])
+	var dk_idx := int(ev.deed_kind)
+	var dk := String(E.DEED_KINDS[dk_idx]) if dk_idx >= 0 and dk_idx < E.DEED_KINDS.size() else ""
 	var seed := _seed(npc, "deed", int(row.event), player_id)
 	var rng := R.Local.new(seed)
 	var keep: float = grammar.verbosity_keep(c)
@@ -259,40 +267,73 @@ func deed_line(player_id: int, npc: int, row: Dictionary, c: Dictionary) -> Stri
 		if grammar.eval_pred(String(step.when), c):
 			hedge = String(step.symbol)
 			break
-	var what_sym := "deeds.what.%s" % dk
-	if not grammar.has_symbol(what_sym):
-		what_sym = "deeds.what.%s" % String(Judge.FALLBACK.get(StringName(dk), &"Assault"))
+	var what_sym := deed_what_symbol(dk)
+	var names: Array = Grammar._known_names(c)
 	var parts: Array = []
 	if rng.unit() < maxf(keep, 0.6):
 		parts.append(_say(c, "deeds.when.%s" % ladder, seed ^ 1, player_id, {"transforms": false}))
 	if framing == "told" or rng.unit() < maxf(keep, 0.5):
-		parts.append(_lower(_say(c, "deeds.source.%s" % framing, seed ^ 2, player_id, {"transforms": false})))
-	parts.append(_lower(_say(c, what_sym, seed ^ 3, player_id, {"transforms": false})))
+		var src_txt := _say(c, "deeds.source.%s" % framing, seed ^ 2, player_id, {"transforms": false})
+		parts.append(_join_deed_part(parts, src_txt, names))
+	var what_txt := _say(c, what_sym, seed ^ 3, player_id, {"transforms": false})
+	parts.append(_join_deed_part(parts, what_txt, names))
 	var body := " ".join(parts).strip_edges().rstrip(".")
 	if hedge != "" and int(c.fact.confidence) < 200:
-		body += " " + _lower(_say(c, hedge, seed ^ 4, player_id, {"transforms": false})).rstrip(".")
+		body += " " + Grammar._lower_first(_say(c, hedge, seed ^ 4, player_id, {"transforms": false}), names).rstrip(".")
 	var react := reaction(npc, ev, c)
 	var reaction_text := _say(c, "deeds.react.%s" % react, seed ^ 5, player_id, {"quirk_tics": false, "address": false})
-	var out: String = grammar._tidy(grammar._sentence_case(body + ". " + reaction_text))
-	if int(c.fact.get("victim_id", 0)) == npc:          # the speaker is the victim: first person
-		out = out.replace(" me's ", " my ").replace("- me found", "- I found").replace(" me was ", " I was ")
+	var out: String = Grammar._tidy(Grammar._sentence_case(Grammar._tidy(body + ". " + reaction_text)))
+	var kind_sn := StringName(dk)
+	var first_person := int(c.fact.get("victim_id", 0)) == npc or (not Judge.is_harmful(kind_sn) and int(c.fact.get("target_id", 0)) == npc)
+	if first_person:
+		out = _first_person_rewrite(out)
 	return out
 
 
-static func _lower(s: String) -> String:
-	if s.length() > 1 and s[0] == "I" and (s[1] == " " or s[1] == "'"):
-		return s
-	return s[0].to_lower() + s.substr(1) if s.length() > 0 else s
+static func _join_deed_part(parts: Array, piece: String, names: Array) -> String:
+	if parts.is_empty():
+		return piece
+	var prev := String(parts[-1]).strip_edges()
+	if prev.ends_with(".") or prev.ends_with("!") or prev.ends_with("?"):
+		if not prev.ends_with("..."):
+			return Grammar._sentence_case(piece)
+	return Grammar._lower_first(piece, names)
+
+
+static func _is_helpful_target(kind: StringName) -> bool:
+	return kind in Judge.HELPFUL or kind == &"Escort"
+
+
+static func _first_person_rewrite(out: String) -> String:
+	out = out.replace(" me's ", " my ").replace(" Me's ", " My ")
+	out = out.replace(" me's.", " mine.").replace(" me's,", " mine,").replace(" Me's.", " Mine.").replace(" Me's,", " Mine,")
+	if out.begins_with("Me's "):
+		out = "My " + out.substr(5)
+	out = out.replace("- me found", "- I found").replace(" me was ", " I was ").replace(", and me paid", ", and I paid")
+	out = out.replace(" and let them walk", " and let me walk")
+	out = out.replace(" shaking in their boots", " shaking in my boots")
+	out = out.replace(" a hiding they'll not forget", " a hiding I'll not forget")
+	out = out.replace(" knocked down me", " knocked me down")
+	out = out.replace(" cut down me", " cut me down")
+	out = out.replace(" pulled out me", " pulled me out")
+	out = out.replace(" brought back me", " brought me back")
+	out = out.replace(" patched up me", " patched me up")
+	out = out.replace(" let loose me", " let me loose")
+	out = out.replace(" let go me", " let me go")
+	out = out.replace("you was generous to me", "you were generous to me")
+	out = out.replace("You was generous to me", "You were generous to me")
+	return out
 
 
 ## First matching reaction rule (deed_surfacing.json reaction_rules), judged with the canonical table.
 func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
-	var kind: StringName = E.DEED_KINDS[int(ev.deed_kind)]
+	var dk_idx := int(ev.deed_kind)
+	var kind: StringName = E.DEED_KINDS[dk_idx] if dk_idx >= 0 and dk_idx < E.DEED_KINDS.size() else &"None"
 	var row := Judge.row(kind)
 	var j := Judge.judge(store, npc, ev)
 	var harmful := Judge.is_harmful(kind)
 	var close := _close_to_victim(npc, ev)
-	var benefited := _actor(ev, E.R_BENEFICIARY) == npc or (not harmful and _actor(ev, E.R_TARGET) == npc)
+	var benefited := _actor(ev, E.R_BENEFICIARY) == npc or (_is_helpful_target(kind) and _actor(ev, E.R_TARGET) == npc)
 	var sanct := bool(row.get("sanctity", kind in [&"Desecrate", &"Consecrate"]))
 	var coin := bool(row.get("coin", kind in [&"Theft", &"Bribe", &"Pickpocket"]))
 	var violent := bool(row.get("violent", false))
@@ -305,7 +346,7 @@ func reaction(npc: int, ev: Dictionary, c: Dictionary) -> String:
 		return "vengeful"
 	if benefited:
 		return "thank"
-	if int(c.fact.confidence) < 100 and p.call("honest") >= 30:
+	if int((c.get("fact", {}) as Dictionary).get("confidence", 255)) < 100 and p.call("honest") >= 30:
 		return "disbelief"
 	if String(c.speaker.role) == "role.criminal" and j > 0 and Judge.is_crime(kind):
 		return "complicit"

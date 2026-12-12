@@ -15,4 +15,5 @@ Ported from spikes/rig (RIG.md). Presentation only: nothing here mutates simulat
 ## Tools and tests
 - `rig/tools/rig_capture.gd` (windowed, `--fixed-fps 30`, empty yard): poses, contact frames, figures lineup, fp/tp views.
 - `rig/tests/test_figures.gd`: voxel integrity, authored-pose reproduction, neutral limbs hang, for 19 figures.
+- `rig/tests/test_swing_contact.gd`: swing-arc sub-stepping + contact-pose hitstop freeze (`<= 0.05 m`, negative control `>= 0.20 m`) and empty-yard pose-sheet capture guard.
 - `rig/tests/parse_all.gd`: every script in the four M2 folders compiles.
