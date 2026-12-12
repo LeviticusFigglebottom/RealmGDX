@@ -15,96 +15,101 @@
 
 ## Active Job Queue
 
-### JOB-020: `chronicle-perf-s11` — Chronicle S11 world-sim speed target (~4 s, bit-exact)
-- **ID:** `JOB-020`
-- **Status:** `in-review` (PR #23: https://github.com/LeviticusFigglebottom/RealmGDX/pull/23)
-- **Goal:** Bring Chronicle's 400-settlement × 100-year simulation down to the S11 target (~4 s on the lead's PC; currently ~12.5 s at 1 thread / ~8.9 s at 6 threads after round 2 `a3468d8`) via structural/algorithmic optimizations **without changing a single output bit**.
-- **Owned files/dirs:** `chronicle/src/**`, `chronicle/cli/**`, `chronicle/tests/perf*.sh`, `chronicle/tests/profile.sh`, `chronicle/README.md` (perf section only), `docs/M1_TRACK_S.md` (perf section only). Do **NOT** modify `chronicle/tests/goldens/**` or `data/**`.
+*(Note on `docs/OFFLOAD_JOBS.md` edits: to avoid adjacent-line merge conflicts across concurrent PRs, only edit the `- **Status:**` line inside your own `### JOB-###` block. The lead updates the summary table centrally after merging.)*
+
+### JOB-025: `m4-data-readiness-fixes` — Clear the M4 readiness error and actionable data warnings
+- **ID:** `JOB-025`
+- **Status:** `open`
+- **Goal:** Resolve the 1 error and all actionable warnings surfaced by `tools/m4_check/check_m4.py` (PR #22) so M4 ("The Living Valley") starts with clean, wired data across goods, quests, and structure work slots.
+- **Owned files/dirs:** `data/themes/fantasy/quests/nouns.json`, `data/themes/fantasy/quests/text_kinds.json`, `data/crafting/materials.json`, `data/structures/types/commerce.json`, `data/structures/types/religious.json`, `data/quests/**`, and (only if `doccounts` flags a changed count) tagged count markers in `docs/DIALOGUE.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`.
+- **Lead decisions (from PR #22 review):**
+  1. Add a `metal` noun pool to `data/themes/fantasy/quests/nouns.json` -> `goods_by_tag` (clears the iron error so `#good#` can name iron in price talk and quests).
+  2. Change `add.salt`'s good id in `data/crafting/materials.json` from `food` to `meat_fish` (salt preserves meat/fish; stays within the basic 8 goods).
+  3. Give `trading_post` (`data/structures/types/commerce.json`) buy/sell hooks for `luxury` so the price board's luxury row has an M4 shop trader. (Raw province output for cloth/stone/luxury producers stays as-is for M4.)
+  4. Fix the 4 recurring-ladder complications (`clear_threat` `plot_forming`, `end_feud` `debt`, `missing_person`, `threat`) so they fire on valid `recurring` stages (`simmer` / `strike`) instead of unreachable `boil` / `crisis`.
+  5. Resolve the 3 template `applies_to` mismatches (`witch_hunt` on `end_feud`/`find_missing`; `the_informant` on `relieve_shortage`) by aligning `applies_to` or removing the mismatched references per `docs/QUESTS.md`.
+  6. Add explicit player-facing surfaces to the 7 silent `choice` beats across templates (`sympathetic_target`, `old_debt_old_wound`, `doesnt_want_found`, `the_quiet_cult`, `cursed_item`, `hidden_culprit`, `gibbet_debt`).
+  7. Lift the 4 M4 quest kinds (`clear_threat`, `end_feud`, `find_missing`, `settle_debt`) from 5–6 quest-specific giver lines up to **>= 8 quest-specific giver lines each** in `data/themes/fantasy/quests/text_kinds.json` (whimsical with dark undertones, no filler).
+  8. Add a clergy work-slot room anchor to both `chapel` and `grove_sanctuary` (`data/structures/types/religious.json`) so G-24 NPC schedules have a valid work slot.
 - **Acceptance:**
   ```bash
-  cd chronicle && make -j"$(nproc)" && cd ..
-  bash chronicle/tests/run_m1.sh
-  bash tools/ci/chronicle_ci.sh
-  bash chronicle/tests/perf_m1.sh
-  git diff --exit-code chronicle/tests/goldens
-  ```
-  - All gates exit 0; threads 1 vs 6 identical; save/load, journal replay, overcap, divergence (≥10/20 with 0/20 control), and SiteDescriptor JSON hashes identical; `chronicle/tests/goldens/**` untouched.
-  - PR includes before/after profiler top-10 hotspot tables (`perf`/`gprof`) and best-of-3 timings at 1 thread and `nproc` threads on the same runner, with each optimization in its own commit (target ≥2.0× additional speedup so 8.9 s on PC drops to ~4 s).
-- **Context:** Supersedes legacy Job 14 (never started in the cloud). Round 1 (`959e2e2`) and Round 2 (`a3468d8`) already landed notable warm-up, hot/cold rows, and contiguous parallel chunks; read `docs/M1_TRACK_S.md` (§2, §10–§11) and `git show a3468d8` first. Remaining hotspots are notable characters' daily decision loops and economy inner loops — prioritize structural wins (dirty/skip-when-unchanged while preserving exact RNG draw semantics, dense indices, avoiding redundant scans/allocations) over micro-tuning. Keep `chronicle/cli/pool.h`'s yield backoff intact.
-- **Depends on:** none
-
----
-
-### JOB-021: `data-tools-ci` — Unified CI workflow for config, biome sheets, and textgen variety
-- **ID:** `JOB-021`
-- **Status:** `in-review` ([PR #19](https://github.com/LeviticusFigglebottom/RealmGDX/pull/19))
-- **Goal:** Add a dedicated GitHub Actions workflow and local wrapper script that runs all remaining Linux-verifiable Python data/tooling gates currently only executed by hand: `config_lint.py`, `config_docs.py --check`, `biome_sheets` tests + 0-flag/0-contradiction render audit, and `textgen_preview` tests + seed 1–20 uniqueness floor (≥70% neutral greeting/refusal/threat, 0 errors, 0 floor misses).
-- **Owned files/dirs:** `.github/workflows/data_tools.yml` (new), `tools/ci/data_tools_ci.sh` (new), `docs/DATALINT.md` (append a short CI section only). Do **NOT** edit `.github/workflows/datalint.yml`, `.github/workflows/chronicle.yml`, `data/**`, or `tools/{datalint,doccounts,biome_sheets,textgen_preview}/**`.
-- **Acceptance:**
-  ```bash
-  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+  python3 tools/m4_check/check_m4.py --data data --docs docs --out /tmp/m4.md --json /tmp/m4.json --strict
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  python3 tools/doccounts/doccounts.py
   bash tools/ci/data_tools_ci.sh
   ```
-  - Runs each tool's pytest suite **separately** (conftest isolation), checks `python3 tools/config_lint.py` (0 errors, ≤2 warnings), `python3 tools/config_docs.py --check`, `tools/biome_sheets/render.py` (0 look-alike/feature-twin pairs, 0 contradicted claims, 0 duplicate ramps, 0 unused groups), and `tools/textgen_preview/preview.py` (0 errors, 0 floor misses, seeds 1–20 neutral greet/refuse/threat ≥70%).
-  - Completes in <90 s on Ubuntu runners; GitHub Actions `data_tools` workflow runs green on the PR; PR shows a local negative-control run proving the script exits non-zero when a check is broken.
-- **Context:** Currently `.github/workflows/datalint.yml` only runs `datalint` + `doccounts`, and `.github/workflows/chronicle.yml` runs Chronicle. Keep `permissions: contents: read`, no secrets, timeout ≤15 min, and write any temp render outputs to `/tmp` (never dirty the repo).
+  - `m4_check --strict` exits 0 (**0 errors**, and only the 3 expected raw-province-output producer warnings for `cloth`/`stone`/`luxury` remain).
+  - `datalint` 0 errors, `doccounts` 0 stale, `data_tools_ci.sh` all gates PASS. Note in PR that PC will also run the game's headless dialogue/quest tests before merge.
+- **Context:** Read `docs/M4_READINESS.md`, PR #22's report, `docs/QUESTS.md`, `docs/STRUCTURES.md`, and `docs/DIALOGUE.md`. Do NOT touch `game/**` or `tools/**`.
 - **Depends on:** none
 
 ---
 
-### JOB-022: `textgen-selection-parity` — Close the 5 remaining `textgen_preview` fragment-selection gaps
-- **ID:** `JOB-022`
-- **Status:** `in-review` ([PR #21](https://github.com/LeviticusFigglebottom/RealmGDX/pull/21))
-- **Goal:** Port the 5 remaining fragment-selection rules listed as unported in `docs/TEXTGEN_PREVIEW.md` (line 76) from `game/dialogue/text_grammar.gd` into `tools/textgen_preview`: role/place weight multipliers, the `chatty` verbosity knob, the time-of-day opener check, applying `min_weight` *after* the variety exponent, and `true`/`false`/`and`/`or` in `when` predicates.
-- **Owned files/dirs:** `tools/textgen_preview/**`, `docs/TEXTGEN_PREVIEW.md`. Read `game/dialogue/text_grammar.gd` and `game/dialogue/dialogue_service.gd` as read-only reference — do **NOT** edit `game/**` or `data/**`.
+### JOB-026: `chronicle-knobs-validation` — Fix CLI knob validation & JSON exponent parsing (PR #20 findings)
+- **ID:** `JOB-026`
+- **Status:** `open`
+- **Goal:** Fix both real bugs in `chronicle/src/knobs.cpp` uncovered by `tools/config_fuzz` (PR #20): accept standard JSON exponent notation (`5e-1`, `1e2`) in the C++ fixed-point parser, and reject out-of-range, wrong-type, non-divisor, and invalid-enum knob values at load using metadata generated from `data/config/schema.json`.
+- **Owned files/dirs:** `chronicle/src/knobs.h`, `chronicle/src/knobs.cpp`, `chronicle/src/knob_ids.h`, `chronicle/tools/gen_knob_ids.py`, `chronicle/tests/rules.sh` (and/or new `chronicle/tests/knobs_validate.sh`), `docs/CONFIG_FUZZ.md` (Findings section only). Do **NOT** touch `chronicle/tests/goldens/**`, `data/**`, or `tools/config_fuzz/**`.
 - **Acceptance:**
   ```bash
-  python3 -m pytest -q tools/textgen_preview/tests
-  python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md --strict
-  for n in $(seq 1 20); do python3 tools/textgen_preview/preview.py --data data --seed "$n" --names 200 --lines 200 --only dialogue --out "/tmp/tg_$n.md" --strict; done
+  python3 chronicle/tools/gen_knob_ids.py --check
+  cd chronicle && make -j"$(nproc)" && cd ..
+  bash tools/ci/chronicle_ci.sh
+  python3 tools/config_fuzz/fuzz_configs.py --seed 1 --samples 100 --sim-samples 12 --sim-years 10 --cli chronicle/build/linux/chronicle_cli --out /tmp/fuzz.json
+  git diff --exit-code chronicle/tests/goldens
   ```
-  - New unit + parity tests cover all 5 ported rules (including negative controls and boolean `when` precedence/edge cases).
-  - Existing parity table rows remain 100% intact (`tools/textgen_preview/godot/export_parity.py` still emits valid JSON for PC verification).
-  - PR reports before/after seed 1–20 uniqueness numbers; report any dips or game-side quirks under `Questions for lead` without editing `data/**`.
-- **Context:** PR #11 (`9202cf9`) ported text shaping and joins to 139/139 GDScript parity; `docs/TEXTGEN_PREVIEW.md` line 76 explicitly tracks these 5 remaining selection differences. Note that `game/dialogue/**` is owned by the PC M2 workflow right now, so keep this strictly inside `tools/textgen_preview/**` and `docs/TEXTGEN_PREVIEW.md`.
+  - `chronicle_ci.sh` exits 0 with 0 golden changes and 1-vs-6-thread determinism intact.
+  - `fuzz_configs.py` reports **0** `cli accepts a value config_lint rejects` findings across all negative fixtures (ranges, types, `days_per_season` divisor of 360, invalid enum / unavailable options like `arcade`, pre-migration names, `requested_aliases`), AND **0** exponent twin disagreements (`5e-1` parsed identically to `0.5` by Python and C++).
+  - Keep `chronicle/src/` lint-clean (no float/double/cmath/random/unordered in `src/`; parse scientific notation with exact integer/fixed-point arithmetic!).
+- **Context:** Read `docs/CONFIG_FUZZ.md`, `tools/config_fuzz/fuzz_configs.py` (negative lane), `chronicle/src/knobs.cpp`, and `chronicle/tools/gen_knob_ids.py`. Preserve exact deterministic fixed-point rounding (`16.16` / `Fix`).
 - **Depends on:** none
 
 ---
 
-### JOB-023: `m4-readiness-checker` — Automated M4 ("The Living Valley") data & contract readiness validator
-- **ID:** `JOB-023`
-- **Status:** `in-review` (PR https://github.com/LeviticusFigglebottom/RealmGDX/pull/22, branch `claude/job-023-m4-readiness-checker`)
-- **Goal:** Build a self-contained CLI validator (`tools/m4_check/check_m4.py`) that audits `data/**` and `docs/SIM_CONTRACT.md` against every concrete M4 requirement in `docs/GAME_PLAN.md` §6 M4 and produces a structured Markdown + JSON readiness gap report for the PC team before M4 kickoff.
-- **Owned files/dirs:** `tools/m4_check/**` (new), `docs/M4_READINESS.md` (new). Read-only on `data/**`, `docs/GAME_PLAN.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`, `docs/BIOMES.md`, `docs/SIM_CONTRACT.md`, `docs/GAPS.md`.
+### JOB-027: `ci-wire-m4-fuzz-and-greet-root` — Wire `m4_check` & `config_fuzz` into CI, Windows fallback, and `greet.open` root
+- **ID:** `JOB-027`
+- **Status:** `open`
+- **Goal:** Wire the newly merged `tools/m4_check` and `tools/config_fuzz` suites into GitHub Actions CI, add a `<= 2` palette-twin guard in `data_tools_ci.sh`, add a non-symlink fallback for Windows in `tools/config_fuzz/fuzz_configs.py`, and add `greet.open` as a greeting root in `tools/textgen_preview` so `greet.generic` time openers are measured.
+- **Owned files/dirs:** `.github/workflows/data_tools.yml`, `.github/workflows/chronicle.yml`, `tools/ci/data_tools_ci.sh`, `tools/ci/chronicle_ci.sh`, `tools/config_fuzz/fuzz_configs.py`, `tools/config_fuzz/tests/test_config_fuzz.py`, `tools/textgen_preview/**`, `docs/DATALINT.md` (CI section), `docs/CHRONICLE_CI.md`, `docs/TEXTGEN_PREVIEW.md`. Do **NOT** touch `data/**`, `chronicle/**`, or `game/**`.
 - **Acceptance:**
   ```bash
+  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
   python3 -m pytest -q tools/m4_check/tests
-  python3 tools/m4_check/check_m4.py --data data --docs docs --out /tmp/m4_readiness.md --json /tmp/m4_readiness.json
+  python3 -m pytest -q tools/config_fuzz/tests
+  python3 -m pytest -q tools/textgen_preview/tests
+  bash tools/ci/data_tools_ci.sh
+  bash tools/ci/chronicle_ci.sh
   ```
-  - Checks: (1) all 13 M4 lite structure types (`granary`, `mill`, `smithy`, `market_cross`, `general_store`, `tavern`, `chapel`, `sacred_grove`, `charcoal_camp`, `sawmill`, `fishery`, `mine_head`, `bridge`) exist with valid footprints, room programs, role tags, and ≥2 signature types across ≥6 candidate M4 biomes; (2) all 6 M4 quest kinds (`data/quests/quest_kinds_m4.json`) have complete beat templates, visible clock ladders, complications, consequences, and ≥8 dialogue surface forms each; (3) the 8 starting economy goods have valid crafting/price/caravan hooks; (4) M4-tagged `SIM_CONTRACT.md` tables/fields (`ANML`, schedules, local prices, save deltas) are cross-checked against config knobs/data.
-  - Fixture tests verify both passing cases and failure detection under `--strict` (missing structure, missing biome signature, missing quest clock/beat, missing economy good).
-  - Runs in <5 s on the real repo; PR description embeds the full real-repo gap summary and highlights any data/contract gaps under `Questions for lead`.
-- **Context:** Read `docs/GAME_PLAN.md` §6 M4, `docs/STRUCTURES.md` §10, `data/quests/quest_kinds_m4.json`, and `docs/DESIGN_DATA_INDEX.md`. Python 3.11+ stdlib + pytest only.
+  - `data_tools_ci.sh` runs `m4_check` pytest + `check_m4.py` (non-strict for now so it passes before JOB-025 merges; prints error/warning summary and saves report to `$DATA_TOOLS_CI_OUT`) and enforces `palette_twins <= 2` in the biome audit.
+  - `chronicle_ci.sh` runs `tools/config_fuzz/tests` + a fast seed-1 `fuzz_configs.py --samples 50 --sim-samples 6 --sim-years 10` check (tolerating the known Finding 2/3 negative-lane notes until JOB-026 merges, while failing on any twin disagreement on valid lanes, crash, or sim invariant violation).
+  - `tools/config_fuzz/fuzz_configs.py` `make_scratch()` falls back cleanly to directory copy/junction (only copying lightweight dirs `tools/`, `docs/`, `chronicle/tools/` needed by `config_lint` + `rules_ref`) when `os.symlink` raises `OSError` (Windows without Developer Mode), tested with a monkeypatched `os.symlink` failure unit test!
+  - `tools/textgen_preview` includes `greet.open` in greeting roots (PR #21 Q5); `data_tools_ci.sh` stays green across seeds 1–20 (>=70% unique).
+- **Context:** Read PRs #19, #20, #21, #22. Keep all pytest suites in separate invocations (conftest isolation) and keep CI workflows read-only (`permissions: contents: read`, repo stays clean after run).
 - **Depends on:** none
 
 ---
 
-### JOB-024: `config-fuzz-matrix` — Headless config fuzzer and toggle-matrix verifier (Python + Chronicle CLI)
-- **ID:** `JOB-024`
-- **Status:** `in-review` (PR #20)
-- **Goal:** Build a deterministic config fuzzer and toggle-matrix harness (`tools/config_fuzz/fuzz_configs.py`) that exercises the 192-knob `data/config/schema.json`, all 6 presets, and extreme toggle combinations against both `tools/config_lint.py` and `chronicle_cli --rules --config` plus short headless sim runs to catch rule mismatches, crashes, or invariant violations.
-- **Owned files/dirs:** `tools/config_fuzz/**` (new), `docs/CONFIG_FUZZ.md` (new). Read-only on `data/**`, `tools/config_lint.py`, and `chronicle/**`.
+### JOB-028: `sim-contract-v04-reconcile` — Reconcile `SIM_CONTRACT.md` to v0.4 (M3 deviations + M4 wire formats)
+- **ID:** `JOB-028`
+- **Status:** `open`
+- **Goal:** Reconcile `docs/SIM_CONTRACT.md` cleanly to v0.4 by adopting all 5 Chronicle M3 proposed deviations from `docs/M1_TRACK_S.md` §9–§11 and pinning the M4 contract wire format for `ANML`, local settlement prices, caravan trade goods, and NPC room-slot schedules so PC M4 implementation has zero spec ambiguity.
+- **Owned files/dirs:** `docs/SIM_CONTRACT.md`, `docs/M1_TRACK_S.md` (status notes on §9–§11 deviations only). Do **NOT** touch `data/**`, `chronicle/**`, `tools/**`, or `game/**`.
+- **Lead decisions for v0.4:**
+  1. **§19.1 item 3 / §13.3 (`MON_Migrate`):** Confirm `MON_Migrate` scales by `monsters.migration_rate` (matching §13.3 and `chronicle/src/worldgen.cpp`).
+  2. **§19.1 item 17 / §20.5 (`DLT2`):** Codify per-table chunk versions in the `DLT2` delta header (rejecting mismatched chunk versions).
+  3. **Building `history` rows:** Adopt `{event, tick, change, detail}` row records (`event = 0` when no standalone event exists yet).
+  4. **`BF_CLEARED` (`= 64`) / `cleared`:** Adopt `BF_CLEARED` flag and `cleared` building history entry (when `OP_FIRE_END` clears ruined dwellings above household cap; cleared plots are reused before new plots).
+  5. **Cross-settlement lot invariant:** Adopt the rule that settlement `Site` lots may not overlap any existing lot of any settlement (`lot_overlaps() == 0`).
+  6. **M4 wire-format clarity:** Ensure `ANML` herd/flock table fields, local settlement price table / price-board feed, caravan `Party` cargo/route fields, and NPC room-slot schedule anchors are unambiguous and consistent with `tools/m4_check/check_m4.py` and `data/config/schema.json` (275 knobs).
 - **Acceptance:**
   ```bash
-  python3 -m pytest -q tools/config_fuzz/tests
-  cd chronicle && make -j"$(nproc)" build/linux/chronicle_cli && cd ..
-  python3 tools/config_fuzz/fuzz_configs.py --seed 1 --samples 100 --sim-samples 12 --sim-years 10 --cli chronicle/build/linux/chronicle_cli --out /tmp/fuzz_report.json
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  python3 tools/config_lint.py
+  python3 tools/m4_check/check_m4.py --data data --docs docs --out /tmp/m4.md --json /tmp/m4.json
+  python3 tools/doccounts/doccounts.py
   ```
-  - Determinism: same `--seed` generates identical configs and identical report JSON.
-  - Verifies 100% agreement between Python `config_lint` rule diagnostics and `chronicle_cli --rules --config` across all presets + fuzzed samples + boundary toggle matrix (`world.size`, `combat.style`, `content.gore`, `magic.fire_spread_in_towns`, `sim.fire_response`, `death.permadeath`, chaos/dynamism extremes).
-  - Runs `--sim-samples 12` short headless Chronicle runs (10 years) verifying 0 crashes, 0 site/building invariant violations, and deterministic repeat hash.
-  - Unit tests cover negative fixtures (out-of-range knob, rule mismatch detection, non-zero CLI exit detection). Completes in <60 s; report any genuine schema/rule/sim bugs found under `Questions for lead`.
-- **Context:** Directly builds the M6 toggle-matrix & fuzz CI foundation from `docs/GAME_PLAN.md` §6 M6 without waiting for Godot UI. Read `data/config/schema.json`, `tools/config_lint.py`, `chronicle/src/rules.cpp`, and `chronicle/README.md`.
+  - `datalint` 0 errors, `config_lint` 0 errors (<=2 warnings), `m4_check` reports `contract: 0 failed` across all checks, `doccounts` 0 stale!
+- **Context:** Read `docs/M1_TRACK_S.md` (§9, §10, §11), `docs/SIM_CONTRACT.md`, and `tools/m4_check/check_m4.py` (so regex/heading parsers in `datalint`, `config_lint`, and `m4_check` stay 100% happy with every edited table/heading!).
 - **Depends on:** none
 
 ---
@@ -731,11 +736,19 @@ python3 -m pytest -q tools/textgen_preview/tests
 ### Active queue (`JOB-###`)
 | ID | Job | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| JOB-020 | chronicle-perf-s11 | **in-review** (#23) | `claude/job-020-chronicle-perf-s11` | S11 4 s target (round 3 structural pass, bit-exact); supersedes legacy Job 14 |
-| JOB-021 | data-tools-ci | **open** | – | Unified Linux CI for config_lint, config_docs, biome_sheets, textgen_preview |
-| JOB-022 | textgen-selection-parity | **in-review** | `claude/job-022-textgen-selection-parity` / [#21](https://github.com/LeviticusFigglebottom/RealmGDX/pull/21) | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
-| JOB-023 | m4-readiness-checker | **open** | – | M4 ("The Living Valley") automated data & contract readiness validator |
-| JOB-024 | config-fuzz-matrix | **in-review** | PR #20 (`claude/job-024-config-fuzz-matrix`) | Headless 192-knob config fuzzer + Python/C++ rule twin & short sim matrix |
+| JOB-025 | m4-data-readiness-fixes | **open** | – | Fix 1 error + actionable warnings from `m4_check` (PR #22) |
+| JOB-026 | chronicle-knobs-validation | **open** | – | Fix CLI knob validation + JSON exponent parsing in `knobs.cpp` (PR #20 findings) |
+| JOB-027 | ci-wire-m4-fuzz-and-greet-root | **open** | – | Wire `m4_check` & `config_fuzz` into CI, Windows fallback, palette-twin guard, `greet.open` root |
+| JOB-028 | sim-contract-v04-reconcile | **open** | – | Reconcile `SIM_CONTRACT.md` to v0.4 (5 M3 deviations + M4 wire formats) |
+
+### Completed `JOB-###` queue
+| ID | Job | Status | Branch / PR | Notes |
+|---|---|---|---|---|
+| JOB-020 | chronicle-perf-s11 | **done** | PR #23 (`claude/job-020-chronicle-perf-s11`) | +7% bit-exact speedup (5 isolated commits, 0 golden changes); owner accepted ~8 s PC baseline without forcing arbitrary 4 s target |
+| JOB-021 | data-tools-ci | **done** | PR #19 (`claude/job-021-data-tools-ci`) | `.github/workflows/data_tools.yml` + `tools/ci/data_tools_ci.sh` (7 gates green in 24 s) |
+| JOB-022 | textgen-selection-parity | **done** | PR #21 (`claude/job-022-textgen-selection-parity`) | 5 selection rules ported; 281 pytest passing + **209/209** verified against real Godot 4.8-beta5 `parity_check.gd` |
+| JOB-023 | m4-readiness-checker | **done** | PR #22 (`claude/job-023-m4-readiness-checker`) | `tools/m4_check` (39 tests, 0.02 s audit); surfaced 1 error + actionable M4 gaps -> JOB-025 |
+| JOB-024 | config-fuzz-matrix | **done** | PR #20 (`claude/job-024-config-fuzz-matrix`) | `tools/config_fuzz` (994 cases, 980/980 twin agreement, all 24 rules fired); surfaced 2 CLI knob bugs -> JOB-026 |
 
 ### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |
