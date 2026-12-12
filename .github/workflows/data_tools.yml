@@ -1,7 +1,8 @@
 name: data_tools
 
 # config_lint, config_docs --check, biome_sheets tests + render audit, textgen_preview tests + seeds 1-20
-# variety floor. All gates live in tools/ci/data_tools_ci.sh so they run the same locally (docs/DATALINT.md).
+# variety floor, m4_check tests + --strict audit. All gates live in tools/ci/data_tools_ci.sh so they run
+# the same locally (docs/DATALINT.md).
 
 on:
   push:
@@ -23,8 +24,9 @@ jobs:
           cache-dependency-path: |
             tools/biome_sheets/requirements.txt
             tools/textgen_preview/requirements.txt
+            tools/m4_check/requirements.txt
       - name: Install requirements
-        run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+        run: python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
       - name: Data tool gates
         env:
           DATA_TOOLS_CI_OUT: ${{ runner.temp }}/data_tools

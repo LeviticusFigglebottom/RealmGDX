@@ -4,19 +4,22 @@
 #   (1) tools/config_lint.py            0 errors, <= 2 warnings
 #   (2) tools/config_docs.py --check    docs/CONFIG_SCHEMA.md sections 11-13 match data/config/schema.json
 #   (3) biome_sheets pytest suite
-#   (4) biome_sheets render audit       0 look-alike / feature-twin pairs, 0 contradicted distinct_from claims,
-#                                       0 cross-biome ramp duplicates, 0 unused biome-local groups
+#   (4) biome_sheets render audit       0 look-alike / feature-twin pairs, <= 2 palette-twin pairs,
+#                                       0 contradicted distinct_from claims, 0 cross-biome ramp duplicates,
+#                                       0 unused biome-local groups
 #   (5) textgen_preview pytest suite
 #   (6) textgen_preview full run        seed 1, names + dialogue: 0 errors, 0 fragment-floor misses
 #   (7) textgen_preview seeds 1-20      dialogue only: 0 errors, 0 floor misses, and the neutral speaker's
 #                                       greeting / refusal / threat lines >= 70% unique on every seed
+#   (8) m4_check pytest suite
+#   (9) m4_check readiness audit        --strict: 0 errors (Markdown + JSON saved to $DATA_TOOLS_CI_OUT)
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
 # Nothing is written into the repo: reports go to $DATA_TOOLS_CI_OUT (default: a fresh /tmp folder),
 # bytecode (-B; -I ignores PYTHONDONTWRITEBYTECODE) and the pytest cache are switched off.
 #
-# Usage:  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+# Usage:  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
 #         bash tools/ci/data_tools_ci.sh        (from anywhere)
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -26,7 +29,7 @@ mkdir -p "$OUT"
 export PYTHONDONTWRITEBYTECODE=1
 PY="${PYTHON:-python3}"
 TEXTGEN_SEEDS="${DATA_TOOLS_CI_SEEDS:-$(seq -s ' ' 1 20)}"
-JOBS="$(nproc 2>/dev/null || echo 2)"
+JOBS="${DATA_TOOLS_CI_JOBS:-$(nproc 2>/dev/null || echo 2)}"
 
 echo "== environment"
 echo "python:  $($PY --version 2>&1)"
@@ -78,7 +81,7 @@ config_docs() {
   $PY -I -B tools/config_docs.py --check
 }
 
-# ------------------------------------------------------------------------------------------------- (3)(5)
+# ------------------------------------------------------------------------------------------------- (3)(5)(8)
 pytest_suite() {  # $1 = tests folder
   $PY -B -m pytest -q -p no:cacheprovider "$1"
 }
@@ -94,6 +97,10 @@ bad = []
 pairs = [p for p in js["pairs"] if {"look-alike", "feature-twin"} & set(p["flags"])]
 for p in pairs:
     bad.append(f"pair {p['a']} / {p['b']}: {', '.join(p['flags'])}")
+palette_twins = [p for p in js["pairs"] if "palette-twin" in p["flags"]]
+if len(palette_twins) > 2:
+    bad.append(f"{len(palette_twins)} palette-twin pairs, want <= 2: "
+               + ", ".join(f"{p['a']} / {p['b']}" for p in palette_twins))
 failed = [(b, r) for b, rs in js["claims"].items() for r in rs if r["status"] == "fail"]
 for b, r in failed:
     bad.append(f"contradicted claim {b}: \"{r['phrase']}\": {r['detail']}")
@@ -102,13 +109,13 @@ for d in js["ramp_duplicates"]:
 for b, groups in js["unused_local_groups"].items():
     bad.append(f"unused groups in {b}: {', '.join(groups)}")
 other = [p for p in js["pairs"] if p["flags"] and p not in pairs]
-for p in other:  # palette-twin alone is reported, not gated (JOB-021 names look-alike and feature-twin)
-    print(f"note: pair {p['a']} / {p['b']}: {', '.join(p['flags'])} (not gated)")
+for p in other:
+    print(f"note: pair {p['a']} / {p['b']}: {', '.join(p['flags'])} (limit 2)")
 for b, groups in js["missing_groups"].items():
     print(f"note: unresolved palette groups in {b}: {', '.join(groups)} (not gated)")
-print(f"biome audit: {len(pairs)} look-alike/feature-twin pairs, {len(failed)} contradicted claims, "
-      f"{len(js['ramp_duplicates'])} ramp duplicates, {sum(len(v) for v in js['unused_local_groups'].values())} "
-      f"unused groups ({len(js['biomes'])} biomes)")
+print(f"biome audit: {len(pairs)} look-alike/feature-twin pairs, {len(palette_twins)} palette-twin pairs (limit 2), "
+      f"{len(failed)} contradicted claims, {len(js['ramp_duplicates'])} ramp duplicates, "
+      f"{sum(len(v) for v in js['unused_local_groups'].values())} unused groups ({len(js['biomes'])} biomes)")
 if bad:
     print("\n".join("  " + b for b in bad))
     sys.exit(1)
@@ -178,6 +185,24 @@ if bad:
 PY
 }
 
+# ------------------------------------------------------------------------------------------------- (9)
+m4_readiness() {
+  local md="$OUT/m4_readiness.md"
+  local js="$OUT/m4_readiness.json"
+  $PY -I -B tools/m4_check/check_m4.py --data data --docs docs --out "$md" --json "$js" --strict
+  local rc=$?
+  if [ -f "$js" ]; then
+    $PY -I -B - "$js" <<'PY'
+import json, sys
+doc = json.load(open(sys.argv[1], encoding="utf-8"))
+for f in doc["findings"]:
+    if f["severity"] == "error":
+        print(f"  ERROR {f['check']} {f['subject']}: {f['message']}")
+PY
+  fi
+  return $rc
+}
+
 gate "config_lint (0 errors, <= 2 warnings)"                     config_lint
 gate "config_docs --check"                                        config_docs
 gate "biome_sheets tests"                                         pytest_suite tools/biome_sheets/tests
@@ -185,6 +210,8 @@ gate "biome_sheets render audit"                                  biome_audit
 gate "textgen_preview tests"                                      pytest_suite tools/textgen_preview/tests
 gate "textgen_preview seed 1 (0 errors, 0 floor misses)"          textgen_full
 gate "textgen_preview seeds 1-20 (neutral greet/refuse/threat >= 70%)" textgen_seeds
+gate "m4_check tests"                                             pytest_suite tools/m4_check/tests
+gate "m4_check readiness (--strict, 0 errors)"                    m4_readiness
 
 echo
 echo "== summary ($((SECONDS - T0)) s, reports in $OUT)"

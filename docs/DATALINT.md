@@ -141,7 +141,7 @@ row to the table above.
 `tools/ci/data_tools_ci.sh`. Run the same thing locally (Python 3.11+, about 25 seconds):
 
 ```
-python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt -r tools/m4_check/requirements.txt
 bash tools/ci/data_tools_ci.sh
 ```
 
@@ -149,9 +149,10 @@ bash tools/ci/data_tools_ci.sh
 |---|---|
 | `tools/config_lint.py` | any error, or more than 2 warnings |
 | `tools/config_docs.py --check` | `docs/CONFIG_SCHEMA.md` §11 to §13 differ from `data/config/schema.json` |
-| `tools/biome_sheets` tests, then `render.py` audit | a test fails; any look-alike or feature-twin pair, contradicted `distinct_from` claim, cross-biome ramp duplicate or unused biome-local group (palette-twin pairs and unresolved groups are printed, not gated) |
+| `tools/biome_sheets` tests, then `render.py` audit | a test fails; any look-alike or feature-twin pair, more than 2 palette-twin pairs, any contradicted `distinct_from` claim, cross-biome ramp duplicate or unused biome-local group (unresolved groups are printed, not gated) |
 | `tools/textgen_preview` tests, then `preview.py` seed 1 | a test fails; any error-level finding or fragment-floor miss |
 | `preview.py --only dialogue`, seeds 1 to 20 | any error or floor miss, or the neutral speaker's greeting, refusal or threat lines below 70% unique on any seed |
+| `tools/m4_check` tests, then `check_m4.py --strict` | a test fails; any error-level M4 readiness finding (`m4_readiness.md` and `m4_readiness.json` are saved in `$DATA_TOOLS_CI_OUT`) |
 
 Each pytest suite runs in its own invocation, because the tools' `tests/conftest.py` files clash. Every gate
 runs even after a failure, and the script exits 1 if any failed. Reports go to `$DATA_TOOLS_CI_OUT` (default: a

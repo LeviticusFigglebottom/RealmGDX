@@ -457,29 +457,71 @@ def negative_cases(sc):
 
 
 # ------------------------------------------------------------------------------------------------ scratch root
+# Lightweight directories and individual source files read by config_lint + rules_ref when os.symlink is
+# unavailable (e.g. Windows without Developer Mode, WinError 1314). Avoids copying reference/, captures/, or builds.
+SCRATCH_COPY_DIRS = ("tools", "docs", os.path.join("chronicle", "tools"))
+SCRATCH_COPY_FILES = (
+    os.path.join("reference", "game", "world", "voxel_palette.gd"),
+    os.path.join("reference", "game", "world", "flora.gd"),
+    os.path.join("chronicle", "src", "streams.h"),
+    os.path.join("gdx", "src", "matter_sim.cpp"),
+)
+_COPY_IGNORE = shutil.ignore_patterns("__pycache__", ".pytest_cache", "out")
+
+
+def _populate_scratch_links(root, tmp):
+    linked = []
+    try:
+        for name in sorted(os.listdir(root)):
+            if name in ("data", ".git"):
+                continue
+            dst = os.path.join(tmp, name)
+            os.symlink(os.path.join(root, name), dst)
+            linked.append(dst)
+        return
+    except OSError:
+        for p in linked:
+            try:
+                os.unlink(p)
+            except OSError:
+                pass
+    for rel in SCRATCH_COPY_DIRS:
+        src = os.path.join(root, rel)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(tmp, rel), symlinks=False, ignore=_COPY_IGNORE)
+    for rel in SCRATCH_COPY_FILES:
+        src = os.path.join(root, rel)
+        if os.path.isfile(src):
+            dst = os.path.join(tmp, rel)
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
+
+
 def make_scratch(root, cases):
-    """A scratch repo root: data/ copied (config_lint walks it without following links), the rest symlinked.
+    """A scratch repo root: data/ copied (config_lint walks it without following links), the rest symlinked
+    (falling back to copying only lightweight config_lint/rules_ref inputs if os.symlink raises OSError).
     Records go to data/config/examples/zz_fuzz_<n>.json; returns (dir, {case id: record path})."""
     tmp = tempfile.mkdtemp(prefix="config_fuzz_")
-    for name in sorted(os.listdir(root)):
-        if name in ("data", ".git"):
-            continue
-        os.symlink(os.path.join(root, name), os.path.join(tmp, name))
-    shutil.copytree(os.path.join(root, "data"), os.path.join(tmp, "data"), symlinks=False)
-    ex = os.path.join(tmp, "data", "config", "examples")
-    paths = {}
-    n = 0
-    for c in cases:
-        if c["kind"] == "file":
-            paths[c["id"]] = os.path.join(tmp, "data", "config", c["rel"])
-            continue
-        fn = os.path.join(ex, f"zz_fuzz_{n:05d}.json")
-        n += 1
-        with open(fn, "w", encoding="utf-8", newline="") as f:
-            f.write(c["raw"] if c["kind"] == "raw" else json.dumps(c["record"], indent=1, sort_keys=True))
-        c["file"] = os.path.basename(fn)
-        paths[c["id"]] = fn
-    return tmp, paths
+    try:
+        _populate_scratch_links(root, tmp)
+        shutil.copytree(os.path.join(root, "data"), os.path.join(tmp, "data"), symlinks=False)
+        ex = os.path.join(tmp, "data", "config", "examples")
+        paths = {}
+        n = 0
+        for c in cases:
+            if c["kind"] == "file":
+                paths[c["id"]] = os.path.join(tmp, "data", "config", c["rel"])
+                continue
+            fn = os.path.join(ex, f"zz_fuzz_{n:05d}.json")
+            n += 1
+            with open(fn, "w", encoding="utf-8", newline="") as f:
+                f.write(c["raw"] if c["kind"] == "raw" else json.dumps(c["record"], indent=1, sort_keys=True))
+            c["file"] = os.path.basename(fn)
+            paths[c["id"]] = fn
+        return tmp, paths
+    except Exception:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
 
 
 LINT_LINE = re.compile(r"^(ERROR|WARN)\s+example (\S+?\.json): (.*)$")
@@ -488,7 +530,7 @@ LINT_LINE = re.compile(r"^(ERROR|WARN)\s+example (\S+?\.json): (.*)$")
 def run_lint(root, scratch):
     """Run tools/config_lint.py on the scratch root; per-example-file diagnostics plus the global ones."""
     lint = os.path.join(root, "tools", "config_lint.py")
-    p = subprocess.run([sys.executable, "-I", lint, scratch], capture_output=True, text=True, encoding="utf-8")
+    p = subprocess.run([sys.executable, "-I", "-B", lint, scratch], capture_output=True, text=True, encoding="utf-8")
     per, other = {}, []
     for line in p.stdout.splitlines():
         m = LINT_LINE.match(line)

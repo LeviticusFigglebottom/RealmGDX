@@ -8,19 +8,26 @@
 #   (3)  goldens (6 presets x seed 1 x 50 y) and goldens-long (6 presets x seeds 1-3 x 100 y)
 #   (4)  divergence with its +0 control
 #   (4b) two players and the big-world delta round trip
+#   (4c) M3 sites and buildings invariants / history / tokens
+#   (5a) tools/config_fuzz pytest suite
+#   (5b) tools/config_fuzz seed-1 fast pass (50 samples, 6 sims x 10 y -> /tmp/chronicle_fuzz.json)
 # Skipped: the MinGW cross-build (Windows half), fire outcome stats (informational, no gate) and perf (timing
 # gates are meaningless on shared runners).
 #
-# Sections (0) to (4b) are taken verbatim from run_m1.sh at run time, so this script runs the lead's own gate
+# Sections (0) to (4c) are taken verbatim from run_m1.sh at run time, so this script runs the lead's own gate
 # logic and follows it when run_m1.sh changes. Only the build line (it hard-codes -j8 and the MinGW step) and
 # the trailing fire/perf sections are left out.
 #
-# Usage: bash tools/ci/chronicle_ci.sh        (from anywhere; needs build-essential and python3)
+# Usage: bash tools/ci/chronicle_ci.sh        (from anywhere; needs build-essential, python3, python3-pytest)
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 CH="$ROOT/chronicle"
 RUN_M1="$CH/tests/run_m1.sh"
 OUT="$CH/tests/out"
+FUZZ_OUT="${CHRONICLE_FUZZ_OUT:-/tmp/chronicle_fuzz.json}"
+PY="${PYTHON:-python3}"
+JOBS="${CHRONICLE_CI_JOBS:-$(nproc)}"
+export PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$OUT"
 
 echo "== environment"
@@ -28,7 +35,8 @@ echo "host:     $(uname -srm)"
 [ -r /etc/os-release ] && echo "os:       $(. /etc/os-release; echo "$PRETTY_NAME")"
 echo "cpu:      $(grep -m1 'model name' /proc/cpuinfo 2>/dev/null | cut -d: -f2- | sed 's/^ *//') x $(nproc)"
 echo "compiler: $(${CXX:-g++} --version | head -1)"
-echo "python:   $(python3 --version 2>&1)"
+echo "python:   $($PY --version 2>&1)"
+echo "pytest:   $($PY -m pytest --version 2>&1 | head -1)"
 echo "commit:   $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 
 # --- Pull sections (0)..(4b) out of run_m1.sh ------------------------------------------------------------
@@ -63,8 +71,8 @@ MAX_GATE_THREADS=6
 YIELD=${CHRONICLE_CI_YIELD:-0}
 FLAGS="-O2"
 [ "$YIELD" = 1 ] && FLAGS="-O2 -include sched.h '-D__builtin_ia32_pause()=sched_yield()'"
-echo "== build (native Linux CLI, -j$(nproc), CXXFLAGS=$FLAGS) + lint + c++17   [MinGW cross-build skipped]"
-{ make -B -j"$(nproc)" CXXFLAGS="$FLAGS" >/dev/null && bash tests/lint.sh && make -s cxx17; } || { echo "FAILED: build"; exit 1; }
+echo "== build (native Linux CLI, -j$JOBS, CXXFLAGS=$FLAGS) + lint + c++17   [MinGW cross-build skipped]"
+{ make -B -j"$JOBS" CXXFLAGS="$FLAGS" >/dev/null && bash tests/lint.sh && make -s cxx17; } || { echo "FAILED: build"; exit 1; }
 
 GATE_SCRIPT="$OUT/ci_gates.sh"
 { echo '#!/bin/bash'
@@ -94,6 +102,13 @@ if [ $rc != 0 ]; then
   report_first_divergence tests/goldens tests/out/goldens golden
   report_first_divergence tests/goldens/long tests/out/goldens_long golden-long
 fi
+
+echo "== (5a) config_fuzz pytest suite"
+(cd "$ROOT" && $PY -B -m pytest -q -p no:cacheprovider tools/config_fuzz/tests) || { echo "FAILED: config_fuzz tests"; rc=1; }
+
+echo "== (5b) config_fuzz seed-1 matrix + short sims (report: $FUZZ_OUT)"
+(cd "$ROOT" && $PY -I -B tools/config_fuzz/fuzz_configs.py --seed 1 --samples 50 --sim-samples 6 --sim-years 10 \
+  --cli chronicle/build/linux/chronicle_cli --jobs "$JOBS" --out "$FUZZ_OUT") || { echo "FAILED: config_fuzz seed-1"; rc=1; }
 
 [ $rc = 0 ] && echo "CHRONICLE_CI: ALL PORTABLE GATES PASS" || echo "CHRONICLE_CI: FAILURES (see FAILED lines)"
 exit $rc

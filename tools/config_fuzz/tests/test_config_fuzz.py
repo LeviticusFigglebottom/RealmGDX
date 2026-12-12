@@ -110,6 +110,34 @@ def test_out_of_range_fixture_is_flagged(sc):
     assert any(s == "ERROR" and key in m for s, m in per.get(case["file"], []))
 
 
+def test_make_scratch_fallback_when_symlink_fails(sc, monkeypatch):
+    def fail_symlink(*args, **kwargs):
+        raise OSError(1314, "A required privilege is not held by the client")
+
+    monkeypatch.setattr(fz.os, "symlink", fail_symlink)
+    all_cases, _ = fz.build_cases(sc, 1, 3)
+    cases = [c for c in all_cases if c["lane"] == "fuzz"][:2] + [c for c in all_cases if c["lane"] == "negative"][:2]
+    scratch, paths = fz.make_scratch(ROOT, cases)
+    try:
+        assert os.path.isdir(os.path.join(scratch, "tools"))
+        assert os.path.isdir(os.path.join(scratch, "docs"))
+        assert os.path.isdir(os.path.join(scratch, "chronicle", "tools"))
+        assert not os.path.exists(os.path.join(scratch, "captures"))
+        assert not os.path.exists(os.path.join(scratch, "reference", "engine"))
+        per, other = fz.run_lint(ROOT, scratch)
+        twin = fz.load_twin(scratch)
+        assert isinstance(twin.hits_for(paths[cases[0]["id"]], []), list)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+    assert not [l for l in other if l.startswith("ERROR")], other[:5]
+    for c in cases:
+        errs = [m for s, m in per.get(c["file"], []) if s == "ERROR"]
+        if c["lane"] == "negative" and c["expect"] == "lint_error":
+            assert errs, f"{c['id']} must be flagged by config_lint"
+        else:
+            assert not errs, (c["id"], errs)
+
+
 # ------------------------------------------------------------------------------------------------ comparisons
 def test_twin_compare_agreement_and_mismatch():
     ok = {"rc": 0, "hits": ["R12_magic_off_but_configured:info"], "config_error": "", "notes": []}
@@ -169,8 +197,14 @@ print("sites world: 5 settlements, 9 buildings; history founded 1; ruined dwelli
 
 @pytest.fixture
 def fake_cli(tmp_path):
+    if os.name == "nt":
+        script = tmp_path / "fake_cli.py"
+        script.write_text(FAKE.replace("{py}", sys.executable), encoding="utf-8")
+        cmd = tmp_path / "fake_cli.cmd"
+        cmd.write_text(f'@echo off\r\n"{sys.executable}" "%~dp0fake_cli.py" %*\r\n', encoding="utf-8")
+        return str(cmd)
     p = tmp_path / "fake_cli"
-    p.write_text(FAKE.replace("{py}", sys.executable))
+    p.write_text(FAKE.replace("{py}", sys.executable), encoding="utf-8")
     p.chmod(p.stat().st_mode | stat.S_IXUSR)
     return str(p)
 
@@ -203,7 +237,11 @@ def test_nonzero_cli_exit_is_detected(fake_cli, tmp_path, monkeypatch):
 
 def test_cli_crash_is_detected(fake_cli, tmp_path, monkeypatch):
     rc, rep = run_fake(fake_cli, tmp_path, monkeypatch, "crash")
-    assert rc == 1 and rep["twin"]["mismatches"][0]["problems"][0].startswith("cli exit -")
+    prob = rep["twin"]["mismatches"][0]["problems"][0]
+    if os.name == "nt":
+        assert rc == 1 and prob.startswith("cli exit ") and prob not in ("cli exit 0", "cli exit 1")
+    else:
+        assert rc == 1 and prob.startswith("cli exit -")
 
 
 def test_sim_invariants_and_nondeterminism_are_detected(fake_cli, tmp_path, monkeypatch):
@@ -224,7 +262,8 @@ def test_report_is_deterministic(fake_cli, tmp_path, monkeypatch):
     assert outs[0] == outs[1]
 
 
-@pytest.mark.skipif(not os.path.isfile(REAL_CLI), reason="chronicle_cli not built (cd chronicle && make build/linux/chronicle_cli)")
+@pytest.mark.skipif(os.name == "nt" or not os.path.isfile(REAL_CLI),
+                    reason="Linux chronicle_cli not built or running on Windows (cd chronicle && make build/linux/chronicle_cli)")
 def test_real_cli_small_run(tmp_path):
     out = tmp_path / "real.json"
     rc = fz.main(["--seed", "9", "--samples", "10", "--sim-samples", "2", "--sim-years", "2", "--cli", REAL_CLI,
