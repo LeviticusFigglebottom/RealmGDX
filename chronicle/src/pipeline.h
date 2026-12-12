@@ -23,19 +23,30 @@ struct Ctx {
     const Reaction* reaction = nullptr;
     u32 seq = 0;
 
-    u64 issuer_h = 0;                    // rng_entity(w.R, issuer), filled by the scheduler (0 = not cached)
-    RngCursor rng(Stream s) const { return issuer_h ? RngCursor(w.R, issuer, issuer_h, s, (u64)tick) : RngCursor(w.R, issuer, s, (u64)tick); }
+    // Lazy prefix and sort key (perf, S11 round 3). The scheduler leaves both unset: the issuer's entity prefix
+    // rng_entity(w.R, issuer) is computed on the first cursor, and order_key = rng(seed, issuer, SYS_ApplyOrder,
+    // tick, key_pass) on the first emit. Most issuers of some passes never draw or never emit (a resting
+    // caravan, a town with no fire), and a draw that is never made changes nothing: same bits.
+    mutable u64 issuer_h = 0;            // rng_entity(w.R, issuer) once computed (0 = not yet)
+    u32 key_pass = 0;                    // pass index of the lazy order_key
+    bool key_lazy = false;               // order_key is not computed yet
+    u64 entity_h() const { if (!issuer_h) issuer_h = rng_entity(w.R, issuer); return issuer_h; }
+    RngCursor rng(Stream s) const { return RngCursor(w.R, issuer, entity_h(), s, (u64)tick); }
     RngCursor rng(Stream s, EntityId entity) const {
-        return (issuer_h && entity == issuer) ? RngCursor(w.R, entity, issuer_h, s, (u64)tick) : RngCursor(w.R, entity, s, (u64)tick);
+        return entity == issuer ? RngCursor(w.R, entity, entity_h(), s, (u64)tick) : RngCursor(w.R, entity, s, (u64)tick);
+    }
+    u64 key() {
+        if (key_lazy) { order_key = RngCursor(w.R, issuer, entity_h(), Stream::SYS_ApplyOrder, (u64)tick).at(key_pass); key_lazy = false; }
+        return order_key;
     }
     void emit(u16 op, EntityId target, i64 a0 = 0, i64 a1 = 0, i64 a2 = 0, i64 a3 = 0, EventId cause = 0, u16 flags = 0) {
-        out.cmds.push_back(Command{issuer, seq++, op, flags, target, {a0, a1, a2, a3}, cause, order_key, 0, 0});
+        out.cmds.push_back(Command{issuer, seq++, op, flags, target, {a0, a1, a2, a3}, cause, key(), 0, 0});
     }
     // Command with a variable payload (values copied into the sink's ext buffer).
     void emit_ext(u16 op, EntityId target, const i64* v, u32 n, i64 a0 = 0, i64 a1 = 0, EventId cause = 0) {
         u32 off = (u32)out.ext.size();
         out.ext.insert(out.ext.end(), v, v + n);
-        out.cmds.push_back(Command{issuer, seq++, op, 0, target, {a0, a1, 0, 0}, cause, order_key, off, n});
+        out.cmds.push_back(Command{issuer, seq++, op, 0, target, {a0, a1, 0, 0}, cause, key(), off, n});
     }
 };
 using IntentFn = void (*)(Ctx&);
