@@ -71,7 +71,7 @@ static func _sanitize_floor(m: String) -> String:
 
 
 func set_ambient_light(val: float) -> bool:
-	if not is_finite(val):
+	if not is_finite(val) or val < 0.0:
 		return false
 	ambient_light = clampf(val, 0.02, 1.0)
 	return true
@@ -91,6 +91,8 @@ func set_actor_slot(
 	if slot < 0 or not _vec3_finite(pos):
 		return false
 	if not is_finite(carried_light) or not is_finite(armour_noise) or not is_finite(clothing_contrast):
+		return false
+	if carried_light < 0.0 or armour_noise <= 0.0 or clothing_contrast <= 0.0:
 		return false
 	actors_by_slot[slot] = {
 		slot = slot,
@@ -171,6 +173,8 @@ func add_observer(
 		return false
 	if not is_finite(fov_deg) or not is_finite(base_sight_m) or not is_finite(base_hearing_m):
 		return false
+	if fov_deg <= 0.0 or fov_deg > 360.0 or base_sight_m <= 0.0 or base_hearing_m <= 0.0:
+		return false
 	if not is_finite(trait_timid) or not is_finite(trait_hot):
 		return false
 	var fdir := Vector3(facing.x, 0.0, facing.z)
@@ -234,9 +238,12 @@ func force_alert(observer_id: int, slot: int, known_pos: Vector3, reason: String
 	return true
 
 
-## Live 3D voxel line-of-sight raymarch against a C++ VoxelVolume.
+## Live exact 3D Amanatides-Woo DDA voxel line-of-sight against a C++ VoxelVolume.
+## Catches 1-voxel walls, short <0.35-voxel crossings, grazing pillar corners, and sealed diagonal corners.
 func has_voxel_los(volume: VoxelVolume, from_m: Vector3, to_m: Vector3) -> Dictionary:
-	if volume == null or not _vec3_finite(from_m) or not _vec3_finite(to_m):
+	if not _vec3_finite(from_m) or not _vec3_finite(to_m):
+		return {clear = false, solid_count = 0, hit_cell = Vector3i(-1, -1, -1), hit_vox = 0}
+	if volume == null:
 		return {clear = true, solid_count = 0, hit_cell = Vector3i(-1, -1, -1), hit_vox = 0}
 	var sz: Vector3i = volume.get_size()
 	if sz.x <= 0 or sz.y <= 0 or sz.z <= 0:
@@ -245,20 +252,118 @@ func has_voxel_los(volume: VoxelVolume, from_m: Vector3, to_m: Vector3) -> Dicti
 	var p0 := from_m * inv
 	var p1 := to_m * inv
 	var delta := p1 - p0
-	var dist_vox := delta.length()
-	if dist_vox < 0.01:
+	if delta.length_squared() < 1e-6:
 		return {clear = true, solid_count = 0, hit_cell = Vector3i(-1, -1, -1), hit_vox = 0}
-	var steps := maxi(1, int(ceil(dist_vox / 0.35)))
+
+	var vx := int(floor(p0.x))
+	var vy := int(floor(p0.y))
+	var vz := int(floor(p0.z))
+	var ex := int(floor(p1.x))
+	var ey := int(floor(p1.y))
+	var ez := int(floor(p1.z))
+
+	var step_x := 1 if delta.x > 1e-9 else (-1 if delta.x < -1e-9 else 0)
+	var step_y := 1 if delta.y > 1e-9 else (-1 if delta.y < -1e-9 else 0)
+	var step_z := 1 if delta.z > 1e-9 else (-1 if delta.z < -1e-9 else 0)
+
+	var t_delta_x := (1.0 / absf(delta.x)) if step_x != 0 else INF
+	var t_delta_y := (1.0 / absf(delta.y)) if step_y != 0 else INF
+	var t_delta_z := (1.0 / absf(delta.z)) if step_z != 0 else INF
+
+	var t_max_x := INF
+	if step_x > 0:
+		t_max_x = (float(vx + 1) - p0.x) / delta.x
+	elif step_x < 0:
+		t_max_x = (p0.x - float(vx)) / (-delta.x)
+
+	var t_max_y := INF
+	if step_y > 0:
+		t_max_y = (float(vy + 1) - p0.y) / delta.y
+	elif step_y < 0:
+		t_max_y = (p0.y - float(vy)) / (-delta.y)
+
+	var t_max_z := INF
+	if step_z > 0:
+		t_max_z = (float(vz + 1) - p0.z) / delta.z
+	elif step_z < 0:
+		t_max_z = (p0.z - float(vz)) / (-delta.z)
+
 	var visited: Dictionary = {}
 	var solid_count := 0
 	var first_hit := Vector3i(-1, -1, -1)
 	var first_vox := 0
-	for i in range(1, steps):
-		var t := float(i) / float(steps)
-		var pt := p0 + delta * t
-		var vx := int(floor(pt.x))
-		var vy := int(floor(pt.y))
-		var vz := int(floor(pt.z))
+
+	var max_iters := absi(ex - vx) + absi(ey - vy) + absi(ez - vz) + 4
+	for _iter in max_iters:
+		if vx == ex and vy == ey and vz == ez:
+			break
+		var cx_t := t_max_x if (step_x != 0 and vx != ex) else INF
+		var cy_t := t_max_y if (step_y != 0 and vy != ey) else INF
+		var cz_t := t_max_z if (step_z != 0 and vz != ez) else INF
+		var t_next := minf(cx_t, minf(cy_t, cz_t))
+		if not is_finite(t_next) or t_next > 1.0 + 1e-6:
+			break
+		var tie_x := is_finite(cx_t) and absf(cx_t - t_next) <= 1e-6
+		var tie_y := is_finite(cy_t) and absf(cy_t - t_next) <= 1e-6
+		var tie_z := is_finite(cz_t) and absf(cz_t - t_next) <= 1e-6
+
+		# Corner-sealed supercover checks: prevent diagonal peeking through two walls meeting at an edge.
+		if tie_x and tie_z:
+			var ax := vx + step_x
+			var bz := vz + step_z
+			var a_solid := (ax >= 0 and vy >= 0 and vz >= 0 and ax < sz.x and vy < sz.y and vz < sz.z and volume.get_voxel(ax, vy, vz) != 0)
+			var b_solid := (vx >= 0 and vy >= 0 and bz >= 0 and vx < sz.x and vy < sz.y and bz < sz.z and volume.get_voxel(vx, vy, bz) != 0)
+			if a_solid and b_solid:
+				for c: Vector3i in [Vector3i(ax, vy, vz), Vector3i(vx, vy, bz)]:
+					var ck := (c.y * sz.z + c.z) * sz.x + c.x
+					if not visited.has(ck):
+						visited[ck] = true
+						var cv := volume.get_voxel(c.x, c.y, c.z)
+						solid_count += 1
+						if first_vox == 0:
+							first_vox = cv
+							first_hit = c
+		if tie_x and tie_y:
+			var ax := vx + step_x
+			var by := vy + step_y
+			var a_solid := (ax >= 0 and vy >= 0 and vz >= 0 and ax < sz.x and vy < sz.y and vz < sz.z and volume.get_voxel(ax, vy, vz) != 0)
+			var b_solid := (vx >= 0 and by >= 0 and vz >= 0 and vx < sz.x and by < sz.y and vz < sz.z and volume.get_voxel(vx, by, vz) != 0)
+			if a_solid and b_solid:
+				for c: Vector3i in [Vector3i(ax, vy, vz), Vector3i(vx, by, vz)]:
+					var ck := (c.y * sz.z + c.z) * sz.x + c.x
+					if not visited.has(ck):
+						visited[ck] = true
+						var cv := volume.get_voxel(c.x, c.y, c.z)
+						solid_count += 1
+						if first_vox == 0:
+							first_vox = cv
+							first_hit = c
+		if tie_y and tie_z:
+			var ay := vy + step_y
+			var bz := vz + step_z
+			var a_solid := (vx >= 0 and ay >= 0 and vz >= 0 and vx < sz.x and ay < sz.y and vz < sz.z and volume.get_voxel(vx, ay, vz) != 0)
+			var b_solid := (vx >= 0 and vy >= 0 and bz >= 0 and vx < sz.x and vy < sz.y and bz < sz.z and volume.get_voxel(vx, vy, bz) != 0)
+			if a_solid and b_solid:
+				for c: Vector3i in [Vector3i(vx, ay, vz), Vector3i(vx, vy, bz)]:
+					var ck := (c.y * sz.z + c.z) * sz.x + c.x
+					if not visited.has(ck):
+						visited[ck] = true
+						var cv := volume.get_voxel(c.x, c.y, c.z)
+						solid_count += 1
+						if first_vox == 0:
+							first_vox = cv
+							first_hit = c
+
+		if tie_x:
+			vx += step_x
+			t_max_x += t_delta_x
+		if tie_y:
+			vy += step_y
+			t_max_y += t_delta_y
+		if tie_z:
+			vz += step_z
+			t_max_z += t_delta_z
+
 		if vx < 0 or vy < 0 or vz < 0 or vx >= sz.x or vy >= sz.y or vz >= sz.z:
 			continue
 		var key := (vy * sz.z + vz) * sz.x + vx
@@ -462,20 +567,27 @@ func evaluate_sight(observer_id: int, slot: int, volume: VoxelVolume = null) -> 
 	var light_info := compute_light_exposure(slot, volume)
 	var exposure := float(light_info.exposure)
 
+	var eye_pos := opos + Vector3(0.0, 1.45, 0.0)
+	var target_h := 0.80 if String(act.posture) == "crouch" else 1.35
+	var target_pos := apos + Vector3(0.0, target_h, 0.0)
+	var to_target := target_pos - eye_pos
+	var dist := to_target.length()
 	var flat := Vector3(apos.x - opos.x, 0.0, apos.z - opos.z)
-	var dist := flat.length()
+	var flat_dist := flat.length()
 	var fdir: Vector3 = obs.facing
 	var in_cone := false
 	if dist < 0.05:
 		in_cone = true
 	else:
+		var sin_pitch := absf(to_target.y) / dist
+		var vert_ok := (sin_pitch <= 0.866) or (dist < 1.25 and absf(to_target.y) <= 1.2)
 		var cos_half := cos(deg_to_rad(float(obs.fov_deg) * 0.5))
-		in_cone = fdir.dot(flat / dist) >= cos_half
+		var horiz_ok := false
+		if flat_dist >= 0.05:
+			horiz_ok = fdir.dot(flat / flat_dist) >= cos_half
+		in_cone = horiz_ok and vert_ok
 
 	var eff_sight_m := float(obs.base_sight_m) * (0.12 + 0.95 * exposure)
-	var eye_pos := opos + Vector3(0.0, 1.45, 0.0)
-	var target_h := 0.80 if String(act.posture) == "crouch" else 1.35
-	var target_pos := apos + Vector3(0.0, target_h, 0.0)
 	var los := has_voxel_los(volume, eye_pos, target_pos)
 	var has_los := bool(los.clear)
 	var visible := in_cone and has_los and dist <= eff_sight_m
@@ -752,17 +864,25 @@ static func from_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "stealth_not_dict", sim = null}
 	var src: Dictionary = d
-	var seed_v: Variant = src.get("world_seed", 1337)
-	var vs_v: Variant = src.get("voxel_scale", 0.25)
-	var amb_v: Variant = src.get("ambient_light", 0.14)
-	if not (vs_v is int or vs_v is float) or not is_finite(float(vs_v)) or float(vs_v) <= 0.01:
+	var seed_p := SgRng.as_int(src.get("world_seed", 1337))
+	if not bool(seed_p.ok):
+		return {ok = false, error = "invalid_world_seed", sim = null}
+	var vs_p := SgRng.as_float(src.get("voxel_scale", 0.25))
+	if not bool(vs_p.ok) or float(vs_p.value) <= 0.01:
 		return {ok = false, error = "invalid_voxel_scale", sim = null}
-	if not (amb_v is int or amb_v is float) or not is_finite(float(amb_v)):
+	var amb_p := SgRng.as_float(src.get("ambient_light", 0.14))
+	if not bool(amb_p.ok) or float(amb_p.value) < 0.0:
 		return {ok = false, error = "invalid_ambient_light", sim = null}
+	var tick_p := SgRng.as_int(src.get("tick_index", 0))
+	if not bool(tick_p.ok) or int(tick_p.value) < 0:
+		return {ok = false, error = "invalid_tick_index", sim = null}
+	var sseq_p := SgRng.as_int(src.get("sound_seq", 0))
+	if not bool(sseq_p.ok) or int(sseq_p.value) < 0:
+		return {ok = false, error = "invalid_sound_seq", sim = null}
 
-	var sim := StealthSim.new(int(seed_v) if (seed_v is int or seed_v is float) else 1337, float(vs_v), float(amb_v))
-	sim.tick_index = maxi(0, int(src.get("tick_index", 0)))
-	sim._sound_seq = maxi(0, int(src.get("sound_seq", 0)))
+	var sim := StealthSim.new(int(seed_p.value), float(vs_p.value), float(amb_p.value))
+	sim.tick_index = int(tick_p.value)
+	sim._sound_seq = int(sseq_p.value)
 
 	# Restore lights
 	var lmap: Variant = src.get("lights_by_id", {})
@@ -779,7 +899,13 @@ static func from_dict(d: Variant) -> Dictionary:
 		var pv := _parse_vec3(ld.get("pos", null))
 		if not bool(pv.ok):
 			return {ok = false, error = "invalid_light_pos", sim = null}
-		if not sim.add_light(lid, pv.value, float(ld.get("radius_m", 6.0)), float(ld.get("intensity", 0.8)), String(ld.get("kind", "torch")), bool(ld.get("enabled", true))):
+		var rad_p := SgRng.as_float(ld.get("radius_m", 6.0))
+		var int_p := SgRng.as_float(ld.get("intensity", 0.8))
+		var knd_p := SgRng.as_string(ld.get("kind", "torch"))
+		var en_p := SgRng.as_bool(ld.get("enabled", true))
+		if not (bool(rad_p.ok) and bool(int_p.ok) and bool(knd_p.ok) and bool(en_p.ok)):
+			return {ok = false, error = "invalid_light_types", sim = null}
+		if not sim.add_light(lid, pv.value, float(rad_p.value), float(int_p.value), String(knd_p.value), bool(en_p.value)):
 			return {ok = false, error = "invalid_light_params", sim = null}
 
 	# Restore actors
@@ -797,11 +923,20 @@ static func from_dict(d: Variant) -> Dictionary:
 		var pv := _parse_vec3(ad.get("pos", null))
 		if not bool(pv.ok):
 			return {ok = false, error = "invalid_actor_pos", sim = null}
+		var pos_p := SgRng.as_string(ad.get("posture", "stand"))
+		var mov_p := SgRng.as_bool(ad.get("moving", false))
+		var flr_p := SgRng.as_string(ad.get("floor_material", "stone"))
+		var cl_p := SgRng.as_float(ad.get("carried_light", 0.0))
+		var an_p := SgRng.as_float(ad.get("armour_noise", 1.0))
+		var cc_p := SgRng.as_float(ad.get("clothing_contrast", 1.0))
+		var sk_p := SgRng.as_int(ad.get("stealth_skill", 40))
+		if not (bool(pos_p.ok) and bool(mov_p.ok) and bool(flr_p.ok) and bool(cl_p.ok) and bool(an_p.ok) and bool(cc_p.ok) and bool(sk_p.ok)):
+			return {ok = false, error = "invalid_actor_types", sim = null}
 		if not sim.set_actor_slot(
-			slot, pv.value, String(ad.get("posture", "stand")), bool(ad.get("moving", false)),
-			String(ad.get("floor_material", "stone")), float(ad.get("carried_light", 0.0)),
-			float(ad.get("armour_noise", 1.0)), float(ad.get("clothing_contrast", 1.0)),
-			int(ad.get("stealth_skill", 40))
+			slot, pv.value, String(pos_p.value), bool(mov_p.value),
+			String(flr_p.value), float(cl_p.value),
+			float(an_p.value), float(cc_p.value),
+			int(sk_p.value)
 		):
 			return {ok = false, error = "invalid_actor_params", sim = null}
 
@@ -821,15 +956,27 @@ static func from_dict(d: Variant) -> Dictionary:
 		var fv := _parse_vec3(od.get("facing", [0.0, 0.0, 1.0]))
 		if not bool(pv.ok) or not bool(fv.ok):
 			return {ok = false, error = "invalid_observer_vec", sim = null}
+		var nm_p := SgRng.as_string(od.get("name", ""))
+		var rl_p := SgRng.as_string(od.get("role", "guard"))
+		var fov_p := SgRng.as_float(od.get("fov_deg", 95.0))
+		var bs_p := SgRng.as_float(od.get("base_sight_m", 16.0))
+		var bh_p := SgRng.as_float(od.get("base_hearing_m", 14.0))
+		var tt_p := SgRng.as_float(od.get("trait_timid", 0.0))
+		var th_p := SgRng.as_float(od.get("trait_hot", 0.0))
+		var ms_p := SgRng.as_float(od.get("move_speed_m", 0.85))
+		if not (bool(nm_p.ok) and bool(rl_p.ok) and bool(fov_p.ok) and bool(bs_p.ok) and bool(bh_p.ok) and bool(tt_p.ok) and bool(th_p.ok) and bool(ms_p.ok)):
+			return {ok = false, error = "invalid_observer_types", sim = null}
+		if float(ms_p.value) <= 0.0:
+			return {ok = false, error = "invalid_observer_speed", sim = null}
 		if not sim.add_observer(
-			oid, String(od.get("name", "")), String(od.get("role", "guard")),
-			pv.value, fv.value, float(od.get("fov_deg", 95.0)),
-			float(od.get("base_sight_m", 16.0)), float(od.get("base_hearing_m", 14.0)),
-			float(od.get("trait_timid", 0.0)), float(od.get("trait_hot", 0.0))
+			oid, String(nm_p.value), String(rl_p.value),
+			pv.value, fv.value, float(fov_p.value),
+			float(bs_p.value), float(bh_p.value),
+			float(tt_p.value), float(th_p.value)
 		):
 			return {ok = false, error = "invalid_observer_params", sim = null}
 		var obs: Dictionary = sim.observers_by_id[oid]
-		obs["move_speed_m"] = clampf(float(od.get("move_speed_m", 0.85)), 0.1, 4.0)
+		obs["move_speed_m"] = clampf(float(ms_p.value), 0.1, 4.0)
 		var al_src: Variant = od.get("alert_by_slot", {})
 		if not (al_src is Dictionary):
 			return {ok = false, error = "invalid_alert_map", sim = null}
@@ -844,43 +991,65 @@ static func from_dict(d: Variant) -> Dictionary:
 			var lkp := _parse_vec3(ald.get("last_known_pos", [0.0, 0.0, 0.0]))
 			if not bool(lkp.ok):
 				return {ok = false, error = "invalid_last_known_pos", sim = null}
-			var aw := float(ald.get("awareness", 0.0))
-			if not is_finite(aw):
-				return {ok = false, error = "nan_awareness", sim = null}
-			var st := String(ald.get("state", "unaware"))
+			var aw_p := SgRng.as_float(ald.get("awareness", 0.0))
+			var ll_p := SgRng.as_float(ald.get("last_light", 0.0))
+			var ls_p := SgRng.as_float(ald.get("last_sound", 0.0))
+			var st_p := SgRng.as_string(ald.get("state", "unaware"))
+			var lr_p := SgRng.as_string(ald.get("last_reason", "none"))
+			var hl_p := SgRng.as_bool(ald.get("has_los", false))
+			var ic_p := SgRng.as_bool(ald.get("in_cone", false))
+			var tss_p := SgRng.as_int(ald.get("ticks_since_stimulus", 99))
+			var srt_p := SgRng.as_int(ald.get("search_ticks", 0))
+			var td_p := SgRng.as_int(ald.get("total_detections", 0))
+			if not (bool(aw_p.ok) and bool(ll_p.ok) and bool(ls_p.ok) and bool(st_p.ok) and bool(lr_p.ok) and bool(hl_p.ok) and bool(ic_p.ok) and bool(tss_p.ok) and bool(srt_p.ok) and bool(td_p.ok)):
+				return {ok = false, error = "invalid_alert_types", sim = null}
+			if int(tss_p.value) < 0 or int(srt_p.value) < 0 or int(td_p.value) < 0:
+				return {ok = false, error = "invalid_alert_counts", sim = null}
+			var st := String(st_p.value)
 			if not VALID_STATES.has(st):
 				return {ok = false, error = "invalid_alert_state", sim = null}
 			(obs.alert_by_slot as Dictionary)[sl] = {
-				awareness = clampf(aw, 0.0, 1.0),
+				awareness = clampf(float(aw_p.value), 0.0, 1.0),
 				state = st,
 				last_known_pos = lkp.value,
-				has_los = bool(ald.get("has_los", false)),
-				in_cone = bool(ald.get("in_cone", false)),
-				last_light = clampf(float(ald.get("last_light", 0.0)), 0.0, 1.0),
-				last_sound = clampf(float(ald.get("last_sound", 0.0)), 0.0, 2.0),
-				ticks_since_stimulus = maxi(0, int(ald.get("ticks_since_stimulus", 99))),
-				search_ticks = maxi(0, int(ald.get("search_ticks", 0))),
-				total_detections = maxi(0, int(ald.get("total_detections", 0))),
-				last_reason = String(ald.get("last_reason", "none")),
+				has_los = bool(hl_p.value),
+				in_cone = bool(ic_p.value),
+				last_light = clampf(float(ll_p.value), 0.0, 1.0),
+				last_sound = clampf(float(ls_p.value), 0.0, 2.0),
+				ticks_since_stimulus = int(tss_p.value),
+				search_ticks = int(srt_p.value),
+				total_detections = int(td_p.value),
+				last_reason = String(lr_p.value),
 			}
 
 	var snds: Variant = src.get("recent_sounds", [])
-	if snds is Array:
-		for sv: Variant in (snds as Array):
-			if not (sv is Dictionary):
-				return {ok = false, error = "invalid_sound_entry", sim = null}
-			var sd: Dictionary = sv
-			var spv := _parse_vec3(sd.get("pos", null))
-			if not bool(spv.ok):
-				return {ok = false, error = "invalid_sound_pos", sim = null}
-			sim.recent_sounds.append({
-				seq = int(sd.get("seq", 0)),
-				tick = int(sd.get("tick", 0)),
-				slot = maxi(0, int(sd.get("slot", 0))),
-				pos = spv.value,
-				radius_m = maxf(0.1, float(sd.get("radius_m", 4.0))),
-				loudness = clampf(float(sd.get("loudness", 0.5)), 0.01, 2.0),
-				kind = String(sd.get("kind", "noise")),
-			})
+	if not (snds is Array):
+		return {ok = false, error = "invalid_recent_sounds", sim = null}
+	for sv: Variant in (snds as Array):
+		if not (sv is Dictionary):
+			return {ok = false, error = "invalid_sound_entry", sim = null}
+		var sd: Dictionary = sv
+		var spv := _parse_vec3(sd.get("pos", null))
+		if not bool(spv.ok):
+			return {ok = false, error = "invalid_sound_pos", sim = null}
+		var seq_p := SgRng.as_int(sd.get("seq", 0))
+		var stk_p := SgRng.as_int(sd.get("tick", 0))
+		var ssl_p := SgRng.as_int(sd.get("slot", 0))
+		var srad_p := SgRng.as_float(sd.get("radius_m", 4.0))
+		var sld_p := SgRng.as_float(sd.get("loudness", 0.5))
+		var skd_p := SgRng.as_string(sd.get("kind", "noise"))
+		if not (bool(seq_p.ok) and bool(stk_p.ok) and bool(ssl_p.ok) and bool(srad_p.ok) and bool(sld_p.ok) and bool(skd_p.ok)):
+			return {ok = false, error = "invalid_sound_types", sim = null}
+		if int(ssl_p.value) < 0 or float(srad_p.value) <= 0.0 or float(sld_p.value) <= 0.0:
+			return {ok = false, error = "invalid_sound_values", sim = null}
+		sim.recent_sounds.append({
+			seq = int(seq_p.value),
+			tick = int(stk_p.value),
+			slot = int(ssl_p.value),
+			pos = spv.value,
+			radius_m = float(srad_p.value),
+			loudness = clampf(float(sld_p.value), 0.01, 2.0),
+			kind = String(skd_p.value),
+		})
 
 	return {ok = true, error = "", sim = sim}

@@ -139,6 +139,56 @@ func cmd_pickpocket(slot: int, npc_id: int, item_id: String, skill_override: int
 	return res
 
 
+## Authoritative command: reverse-pickpocket (plant) an OWNED item from `slot`'s ledger into `npc_id`'s pocket.
+func cmd_plant(slot: int, npc_id: int, item_id: String, skill_override: int = -1) -> Dictionary:
+	if slot < 0 or not ledgers_by_slot.has(slot):
+		return {ok = false, error = "unregistered_slot"}
+	if item_id == "":
+		return {ok = false, error = "invalid_item_id"}
+	var ledger: Dictionary = ledgers_by_slot[slot]
+	var stolen_arr: Array = ledger.stolen_items
+	var items_map: Dictionary = ledger.items
+	var stolen_idx := -1
+	var plant_desc: Dictionary = {}
+	for i in stolen_arr.size():
+		var si: Dictionary = stolen_arr[i]
+		if String(si.get("item_id", "")) == item_id:
+			stolen_idx = i
+			plant_desc = {
+				item_id = item_id,
+				name = String(si.get("name", item_id)),
+				crafting_id = String(si.get("crafting_id", "")),
+				weight_kg = float(si.get("weight_kg", 0.2)),
+				value_cp = int(si.get("value_cp", 15)),
+				kind = String(si.get("kind", "planted")),
+			}
+			break
+	if stolen_idx < 0:
+		if int(items_map.get(item_id, 0)) <= 0:
+			return {ok = false, error = "item_not_owned:%s" % item_id}
+		plant_desc = {
+			item_id = item_id,
+			name = item_id,
+			crafting_id = item_id if (data != null and data.has_crafting_id(item_id)) else "",
+			weight_kg = 0.25,
+			value_cp = 15,
+			kind = "planted",
+		}
+	var res := pickpocket.attempt_plant(slot, npc_id, plant_desc, stealth, volume, current_tick, skill_override)
+	if bool(res.get("ok", false)):
+		if stolen_idx >= 0:
+			stolen_arr.remove_at(stolen_idx)
+		else:
+			var next_q := int(items_map.get(item_id, 0)) - 1
+			if next_q <= 0:
+				items_map.erase(item_id)
+			else:
+				items_map[item_id] = next_q
+	elif bool(res.get("caught", false)):
+		ledger["crimes_committed"] = int(ledger.crimes_committed) + 1
+	return res
+
+
 ## Advances all coupled subsystems forward by `steps` deterministic ticks.
 func step_ticks(steps: int = 1) -> void:
 	if steps <= 0:
@@ -223,26 +273,42 @@ static func load_json(raw_json: String, p_data: SgData) -> Dictionary:
 
 
 static func load_snapshot(snap: Variant, p_data: SgData) -> Dictionary:
+	if p_data == null:
+		return {ok = false, error = "null_data", session = null}
 	if not (snap is Dictionary):
 		return {ok = false, error = "snapshot_not_dict", session = null}
 	var src: Dictionary = snap
-	if int(src.get("schema_version", -1)) != SCHEMA_VERSION:
+	var sch_p := SgRng.as_int(src.get("schema_version", -1))
+	if not bool(sch_p.ok) or int(sch_p.value) != SCHEMA_VERSION:
 		return {ok = false, error = "unsupported_schema_version", session = null}
 
-	var saved_hash_hex := String(src.get("state_hash_hex", ""))
-	if not bool(SgRng.from_hex64(saved_hash_hex).ok):
+	var hash_p := SgRng.as_string(src.get("state_hash_hex", ""))
+	if not bool(hash_p.ok) or not bool(SgRng.from_hex64(String(hash_p.value)).ok):
 		return {ok = false, error = "invalid_state_hash_hex", session = null}
+	var saved_hash_hex := String(hash_p.value)
+
+	var seed_p := SgRng.as_int(src.get("world_seed", 1337))
+	if not bool(seed_p.ok):
+		return {ok = false, error = "invalid_world_seed", session = null}
+	var tick_p := SgRng.as_int(src.get("current_tick", 0))
+	if not bool(tick_p.ok) or int(tick_p.value) < 0:
+		return {ok = false, error = "invalid_current_tick", session = null}
 
 	var vsz_v: Variant = src.get("volume_size", null)
 	if not (vsz_v is Array) or (vsz_v as Array).size() != 3:
 		return {ok = false, error = "invalid_volume_size", session = null}
 	var vsz_a: Array = vsz_v
-	var vsz := Vector3i(int(vsz_a[0]), int(vsz_a[1]), int(vsz_a[2]))
+	var vx_p := SgRng.as_int(vsz_a[0])
+	var vy_p := SgRng.as_int(vsz_a[1])
+	var vz_p := SgRng.as_int(vsz_a[2])
+	if not (bool(vx_p.ok) and bool(vy_p.ok) and bool(vz_p.ok)):
+		return {ok = false, error = "invalid_volume_size", session = null}
+	var vsz := Vector3i(int(vx_p.value), int(vy_p.value), int(vz_p.value))
 	if vsz.x < 8 or vsz.y < 8 or vsz.z < 8 or vsz.x > 256 or vsz.y > 128 or vsz.z > 256:
 		return {ok = false, error = "volume_size_out_of_range", session = null}
 
-	var vscale_v: Variant = src.get("voxel_scale", 0.25)
-	if not (vscale_v is int or vscale_v is float) or not is_finite(float(vscale_v)) or float(vscale_v) <= 0.01:
+	var vscale_p := SgRng.as_float(src.get("voxel_scale", 0.25))
+	if not bool(vscale_p.ok) or float(vscale_p.value) <= 0.01:
 		return {ok = false, error = "invalid_voxel_scale", session = null}
 
 	var dm_res := DigMine.from_dict(src.get("dig_mine", null), p_data)
@@ -258,10 +324,13 @@ static func load_snapshot(snap: Variant, p_data: SgData) -> Dictionary:
 	if not bool(pp_res.ok):
 		return {ok = false, error = "pickpocket:" + String(pp_res.error), session = null}
 
-	# Validate & decode base voxel volume + replay VOXD deltas
-	var b64 := String(src.get("base_voxel_b64", ""))
-	if b64 == "":
+	# Validate & decode base voxel volume + replay VOXD deltas (validate base64 before Marshalls!)
+	var b64_p := SgRng.as_string(src.get("base_voxel_b64", ""))
+	if not bool(b64_p.ok) or String(b64_p.value) == "":
 		return {ok = false, error = "missing_base_voxel_data", session = null}
+	var b64 := String(b64_p.value)
+	if not SgRng.is_valid_base64(b64):
+		return {ok = false, error = "invalid_base64_voxel_data", session = null}
 	var raw_bytes := Marshalls.base64_to_raw(b64)
 	var expected_len := vsz.x * vsz.y * vsz.z
 	if raw_bytes.size() != expected_len:
@@ -284,26 +353,29 @@ static func load_snapshot(snap: Variant, p_data: SgData) -> Dictionary:
 			return {ok = false, error = "invalid_ledger_items", session = null}
 		var items_clean: Dictionary = {}
 		for ik: Variant in (items_in as Dictionary).keys():
-			var q := int((items_in as Dictionary)[ik])
-			if q < 0:
-				return {ok = false, error = "negative_item_qty", session = null}
-			items_clean[String(ik)] = q
+			var qp := SgRng.as_int((items_in as Dictionary)[ik])
+			if not bool(qp.ok) or int(qp.value) < 0:
+				return {ok = false, error = "negative_or_bad_item_qty", session = null}
+			items_clean[String(ik)] = int(qp.value)
 		var stolen_in: Variant = ld.get("stolen_items", [])
 		if not (stolen_in is Array):
 			return {ok = false, error = "invalid_stolen_items", session = null}
 		var stolen_clean: Array[Dictionary] = []
 		for si: Variant in (stolen_in as Array):
-			if not (si is Dictionary):
+			if not (si is Dictionary) or SgRng.has_non_finite(si):
 				return {ok = false, error = "invalid_stolen_item_row", session = null}
 			stolen_clean.append((si as Dictionary).duplicate(true))
+		var cr_p := SgRng.as_int(ld.get("crimes_committed", 0))
+		if not bool(cr_p.ok) or int(cr_p.value) < 0:
+			return {ok = false, error = "invalid_crimes_committed", session = null}
 		led_clean[String(lk).to_int()] = {
 			items = items_clean,
 			stolen_items = stolen_clean,
-			crimes_committed = maxi(0, int(ld.get("crimes_committed", 0))),
+			crimes_committed = int(cr_p.value),
 		}
 
-	var sess := SgSession.new(p_data, int(src.get("world_seed", 1337)), vsz, float(vscale_v))
-	sess.current_tick = maxi(0, int(src.get("current_tick", 0)))
+	var sess := SgSession.new(p_data, int(seed_p.value), vsz, float(vscale_p.value))
+	sess.current_tick = int(tick_p.value)
 	sess._base_voxel_data = raw_bytes
 	sess.volume.set_data(raw_bytes)
 	sess.dig_mine = dm_res.kernel

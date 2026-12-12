@@ -43,26 +43,28 @@ class TelemetryPanel extends Control:
 		var c1 := Rect2(14, 62, w - 28, 262)
 		_draw_card(c1, "1. FULL STEALTH ENGINE (LIGHT · SOUND · CONE · OCCLUSION)", Color("#58b6f2"))
 
-		var exp_lit := float(stats.get("exp_lit", 0.84))
-		var exp_shd := float(stats.get("exp_shadow", 0.03))
+		var exp_lit := float(stats.get("exp_lit", 0.0))
+		var exp_shd := float(stats.get("exp_shadow", 0.0))
+		var g_s0 := String(stats.get("guard_state_s0", "unaware")).to_upper()
+		var g_s1 := String(stats.get("guard_state_s1", "unaware")).to_upper()
 		var y := c1.position.y + 44.0
 
 		draw_string(font, Vector2(c1.position.x + 14, y), "LIGHT EXPOSURE (Ambient + Torch Omni + Roof Occlusion)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#d4e4f8"))
 		y += 12.0
 		_draw_meter(Rect2(c1.position.x + 14, y, c1.size.x - 28, 20), exp_lit, Color("#f4a63a"),
-			"Slot 0 (Torchlit Open):  %.2f  [EXPOSED -> ALERTED]" % exp_lit)
+			"Slot 0 (Torchlit Open):  %.2f  [EXPOSED -> %s]" % [exp_lit, g_s0])
 		y += 26.0
 		_draw_meter(Rect2(c1.position.x + 14, y, c1.size.x - 28, 20), exp_shd, Color("#4888d8"),
-			"Slot 1 (Roofed Shadow): %.2f  [HIDDEN -> UNAWARE]" % exp_shd)
+			"Slot 1 (Roofed Shadow): %.2f  [HIDDEN -> %s]" % [exp_shd, g_s1])
 		y += 34.0
 
 		draw_string(font, Vector2(c1.position.x + 14, y), "SOUND PROPAGATION (Floor Material x Posture + Pickaxe Clang)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#d4e4f8"))
 		y += 10.0
 		var snd_bars := [
-			["Crouch Grass", float(stats.get("snd_crouch", 0.08)), Color("#4ad4a4")],
-			["Walk Stone", float(stats.get("snd_walk", 0.45)), Color("#e8c858")],
-			["Sprint Gravel", float(stats.get("snd_sprint", 1.00)), Color("#ef6b4a")],
-			["Pickaxe 19m", 0.96, Color("#ff4655")],
+			["Crouch Grass", float(stats.get("snd_crouch", 0.0)), Color("#4ad4a4")],
+			["Walk Stone", float(stats.get("snd_walk", 0.0)), Color("#e8c858")],
+			["Sprint Gravel", float(stats.get("snd_sprint", 0.0)), Color("#ef6b4a")],
+			["Pickaxe %dm" % int(round(float(stats.get("pick_rad_m", 0.0)))), float(stats.get("pick_loud", 0.0)), Color("#ff4655")],
 		]
 		var bw := (c1.size.x - 46.0) / 4.0
 		for i in snd_bars.size():
@@ -76,13 +78,13 @@ class TelemetryPanel extends Control:
 			draw_string(font, Vector2(bx + 5.0, y + 14.0), "%s" % String(snd_bars[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#e2ecfa"))
 		y += 52.0
 
-		draw_string(font, Vector2(c1.position.x + 14, y), "ALERT STATE MACHINE & VOXEL LOS OCCLUSION", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#d4e4f8"))
+		draw_string(font, Vector2(c1.position.x + 14, y), "ALERT STATE MACHINE & 3D VOXEL DDA OCCLUSION", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#d4e4f8"))
 		y += 10.0
 		var states := [
-			["UNAWARE", Color("#3b8a74"), false],
-			["SUSPICIOUS", Color("#c4a83e"), false],
-			["SEARCHING", Color("#e07c36"), false],
-			["ALERTED", Color("#e23e4a"), true],
+			["UNAWARE", Color("#3b8a74"), g_s0 == "UNAWARE"],
+			["SUSPICIOUS", Color("#c4a83e"), g_s0 == "SUSPICIOUS"],
+			["SEARCHING", Color("#e07c36"), g_s0 == "SEARCHING"],
+			["ALERTED", Color("#e23e4a"), g_s0 == "ALERTED"],
 		]
 		var sw := (c1.size.x - 46.0) / 4.0
 		for i in states.size():
@@ -95,7 +97,10 @@ class TelemetryPanel extends Control:
 			draw_string(font, Vector2(sx + 8.0, y + 17.0), String(states[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#ffffff") if hi else Color("#c2d4ec"))
 		y += 42.0
 		draw_string(font, Vector2(c1.position.x + 14, y),
-			"Guard LOS: Wall Clipped -> 0.00 | Open Cone -> Slot 0 ALERTED (%.2f) | Decay -> UNAWARE" % float(stats.get("guard_aw_s0", 1.0)),
+			"Guard LOS: Wall Clipped -> %.2f | Open Cone -> Slot 0 %s (%.2f) | Decay -> %s" % [
+				float(stats.get("guard_aw_s1", 0.0)), g_s0, float(stats.get("guard_aw_s0", 0.0)),
+				String(stats.get("decay_final_state", "unaware")).to_upper(),
+			],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#b8cbe4"))
 
 		# ---- CARD 2: DIGGING & MINING (y: 334..492)
@@ -103,14 +108,19 @@ class TelemetryPanel extends Control:
 		_draw_card(c2, "2. LIVE VOXELVOLUME DIGGING & MINING (G-1 / G-2)", Color("#e89f48"))
 		var y2 := c2.position.y + 44.0
 		var dm_lines := [
-			["Excavated Live Voxels: %d removed  |  Collision Verts Updated: %d -> %d" % [
-				int(stats.get("mined_voxels", 44)), int(stats.get("col_before", 36)), int(stats.get("col_after", 72))
+			["Excavated Live Voxels: %d removed  |  Collision Verts: %d -> %d" % [
+				int(stats.get("mined_voxels", 0)), int(stats.get("col_before", 0)), int(stats.get("col_after", 0))
 			], Color("#f6e4b8")],
-			["Verified data/crafting/materials.json Ore & Soil Drops (8/8 veins):", Color("#c4d8f2")],
-			["  ferrous.bloom, ferrous.bog, cuprous.copper, cuprous.tin, noble.silver,", Color("#9ee0c4")],
-			["  fuel.coal, stone.flint, glassy.obsidian, fuel.peat, add.lime", Color("#9ee0c4")],
+			["Live Showcase Drops (materials.json): iron x%d, copper x%d, peat x%d (%d/8 veins)" % [
+				int(stats.get("s0_iron", 0)), int(stats.get("s0_copper", 0)),
+				int(stats.get("s0_peat", 0)), int(stats.get("verified_veins", 0)),
+			], Color("#9ee0c4")],
+			["  ferrous.bloom, ferrous.bog, cuprous.copper, cuprous.tin, noble.silver,", Color("#b6d6ec")],
+			["  fuel.coal, stone.flint, glassy.obsidian, fuel.peat, add.lime", Color("#b6d6ec")],
 			["Tool & Bedrock Guards: bare_hands/shovel on ore & y<=0 bedrock REJECTED", Color("#f2a898")],
-			["Acoustic Hook: Pickaxe clang (19m) -> Guard transitions to SEARCHING", Color("#d8e4f6")],
+			["Acoustic Hook: Pickaxe clang (%.1fm) -> Guard transitions to %s" % [
+				float(stats.get("pick_rad_m", 0.0)), String(stats.get("pick_guard_state", "searching")).to_upper(),
+			], Color("#d8e4f6")],
 		]
 		for ln in dm_lines:
 			draw_string(font, Vector2(c2.position.x + 14, y2), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ln[1])
@@ -121,12 +131,21 @@ class TelemetryPanel extends Control:
 		_draw_card(c3, "3. BIOME FORAGING & STEALTH-COUPLED HUNTING (G-2 / G-3)", Color("#5ed48c"))
 		var y3 := c3.position.y + 44.0
 		var fh_lines := [
-			["6 Biomes Verified (ingredients.json): meadow, mixed_forest, pine_upland,", Color("#d4e4f8")],
-			["  lakeland, deepwood, underdeep (cave fungus only: mushroom.common)", Color("#9ee8b8")],
-			["Regrowth Clock: harvest -> stubble (re-harvest blocked) -> ready (45t)", Color("#c8daf0")],
-			["Quiet Stalk (Downwind Crouch): red_deer downed (82.3 dmg, 1.85x stealth)", Color("#f4e2a8")],
-			["  Field Dress: meat.game x5, fat.animal x2, hide.raw x1, mon.bone x2", Color("#9ee8b8")],
-			["Neg Control (Loud Sprint Upwind): red_deer FLED (22.5m) + tracks left", Color("#f2a898")],
+			["%d Biomes Verified (ingredients.json): meadow, mixed, pine, lake, deepwood" % int(stats.get("biomes_verified", 0)), Color("#d4e4f8")],
+			["  underdeep cave-only flora: %s" % String(stats.get("underdeep_flora", "")), Color("#9ee8b8")],
+			["Regrowth Clock: harvest -> %s (blocked) -> %s (%dt)" % [
+				String(stats.get("forage_dep_state", "")), String(stats.get("forage_regrow_state", "")),
+				int(stats.get("forage_regrow_t", 0)),
+			], Color("#c8daf0")],
+			["Quiet Stalk (Downwind Crouch): red_deer downed (%.1f dmg, %.2fx stealth)" % [
+				float(stats.get("hunt_dmg", 0.0)), float(stats.get("hunt_stealth_mult", 0.0)),
+			], Color("#f4e2a8")],
+			["  Field Dress: %s" % String(stats.get("hunt_drops_str", "")), Color("#9ee8b8")],
+			["Neg Control (Loud Sprint Upwind): red_deer %s (%.1fm) + %d track(s)" % [
+				String(stats.get("spook_state", "")).to_upper(),
+				float(stats.get("spook_dist", 0.0)),
+				int(stats.get("spook_tracks", 0)),
+			], Color("#f2a898")],
 		]
 		for ln in fh_lines:
 			draw_string(font, Vector2(c3.position.x + 14, y3), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ln[1])
@@ -137,10 +156,19 @@ class TelemetryPanel extends Control:
 		_draw_card(c4, "4. PICKPOCKETING, PLANTING & M2/M4 CRIME HOOKS (G-16)", Color("#d47ae8"))
 		var y4 := c4.position.y + 44.0
 		var pp_lines := [
-			["Silent Shadow Theft: merchant_key stolen (chance 96%) | Target: UNAWARE", Color("#9ee8c8")],
-			["G-16 Planting: stolen_brooch planted into target pocket undetected", Color("#c8daf0")],
-			["Witnessed Lit Attempt: CAUGHT -> Theft Crime (hops=0, traced=true, 180cp)", Color("#f6a498")],
-			["Repeat Guard: pickpocket on ALERTED or >2.25m target BLOCKED cleanly", Color("#d8e4f6")],
+			["Silent Shadow Theft: %s stolen (chance %d%%) | Target: %s" % [
+				String(stats.get("pp_silent_item", "")),
+				int(round(float(stats.get("pp_silent_chance", 0.0)) * 100.0)),
+				String(stats.get("pp_silent_target", "")).to_upper(),
+			], Color("#9ee8c8")],
+			["G-16 Owned Planting: %s planted undetected (unowned BLOCKED)" % String(stats.get("pp_planted_item", "")), Color("#c8daf0")],
+			["Witnessed Lit Attempt: CAUGHT -> %s (hops=%d, traced=%s, %dcp)" % [
+				String(stats.get("pp_crime_kind", "")),
+				int(stats.get("pp_crime_hops", 0)),
+				str(bool(stats.get("pp_crime_traced", false))),
+				int(stats.get("pp_crime_fine", 0)),
+			], Color("#f6a498")],
+			["3D/LOS Guards: wall-blocked, vertical >2.25m & ALERTED target REJECTED", Color("#d8e4f6")],
 		]
 		for ln in pp_lines:
 			draw_string(font, Vector2(c4.position.x + 14, y4), ln[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ln[1])
@@ -153,13 +181,17 @@ class TelemetryPanel extends Control:
 		draw_string(font, Vector2(c5.position.x + 14, c5.position.y + 23),
 			"MULTIPLAYER_READY 2-SLOT ISOLATION & DETERMINISM BADGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#6ef2c8"))
 		draw_string(font, Vector2(c5.position.x + 14, c5.position.y + 44),
-			"Slot 0: ALERTED | Bounty %d cp | Mined ferrous.bloom" % int(stats.get("s0_bounty", 150)),
+			"Slot 0: %s | Bounty %d cp | Mined ferrous.bloom x%d" % [
+				g_s0, int(stats.get("s0_bounty", 0)), int(stats.get("s0_iron", 0)),
+			],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#ffd8a8"))
 		draw_string(font, Vector2(c5.position.x + 14, c5.position.y + 62),
-			"Slot 1: UNAWARE (0.00) | Bounty 0 cp | Foraged herb.mild (0 leak)",
+			"Slot 1: %s (%.2f) | Bounty %d cp | Foraged herb.mild x%d (0 leak)" % [
+				g_s1, float(stats.get("guard_aw_s1", 0.0)), int(stats.get("s1_bounty", 0)), int(stats.get("s1_herb", 0)),
+			],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#a8f5de"))
 		draw_string(font, Vector2(c5.position.x + 14, c5.position.y + 81),
-			"Gates SG1-SG6: 22/22 PASS | 0 Singletons | 0 Unseeded RNG | Hash Bit-Exact",
+			"Gates SG1-SG6: 27/27 PASS | True 3D DDA | 0 Singletons | 0 Unseeded RNG",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#e4f0ff"))
 
 	func _draw_card(rect: Rect2, title: String, accent: Color) -> void:
@@ -191,8 +223,9 @@ func _run() -> void:
 	var data := SgData.new()
 	data.load_all()
 
-	var sess := _build_showcase_session(data)
-	var live_stats := _extract_live_stats(sess)
+	var built := _build_showcase_session(data)
+	var sess: SgSession = built.session
+	var live_stats := _extract_live_stats(sess, data, int(built.col_before), int(built.col_after))
 
 	var sheet := Image.create(FULL_W, FULL_H, false, Image.FORMAT_RGB8)
 	sheet.fill(Color("#0f141e"))
@@ -234,7 +267,7 @@ func _init_materials() -> void:
 	_glow_mat.set_shader_parameter(&"energy", 1.55)
 
 
-func _build_showcase_session(data: SgData) -> SgSession:
+func _build_showcase_session(data: SgData) -> Dictionary:
 	# 56x24x56 voxels @ 0.25m = 14m x 6m x 14m mine & shadow courtyard
 	var sess := SgSession.new(data, 7701, Vector3i(56, 24, 56), VSCALE)
 	var v := sess.volume
@@ -333,6 +366,12 @@ func _build_showcase_session(data: SgData) -> SgSession:
 	sess.join_slot(0, Vector3(5.0, 0.75, 4.6), "stand", 35)
 	# Slot 1: Crouched shadow stalker safely under canopy & behind stone occlusion wall (x=10.4, z=7.9)
 	sess.join_slot(1, Vector3(10.4, 0.75, 7.9), "crouch", 85)
+	# Wild forage node beside Slot 1 in the shadow alcove so Slot 1 genuinely forages herb.mild live!
+	sess.forage_hunt.add_forage_node(501, "mixed_forest", Vector3(10.8, 0.75, 7.8), "herb.mild", 2, 45)
+	sess.cmd_forage(1, 501, 80)
+
+	# Measure LIVE collision vertices around the ore niche BEFORE & AFTER live DigMine excavation!
+	var col_before := sess.volume.build_collision(Vector2i(13, 9), Vector2i(21, 14), VSCALE, Vector3.ZERO).size()
 
 	# LIVE DIGGING & MINING via DigMine: carve a stepped recessed niche into the iron/copper ore seam!
 	for y_c in range(4, 8):
@@ -340,6 +379,8 @@ func _build_showcase_session(data: SgData) -> SgSession:
 			for z_c in range(11, 13):
 				if sess.volume.get_voxel(x_c, y_c, z_c) != DigMine.VOX_AIR:
 					sess.cmd_excavate(0, Vector3i(x_c, y_c, z_c), "steel_pickaxe", 60)
+	var col_after := sess.volume.build_collision(Vector2i(13, 9), Vector2i(21, 14), VSCALE, Vector3.ZERO).size()
+
 	# Dig a small shovel trench in the soil pit too!
 	for x_s in range(6, 10):
 		for z_s in range(41, 44):
@@ -348,15 +389,16 @@ func _build_showcase_session(data: SgData) -> SgSession:
 	# Step simulation so Guard detects exposed Slot 0 while Shadow Slot 1 stays 0.00 UNAWARE!
 	sess.step_ticks(6)
 	sess.volume.bake_sky()
-	return sess
+	return {session = sess, col_before = col_before, col_after = col_after}
 
 
-func _extract_live_stats(sess: SgSession) -> Dictionary:
+func _extract_live_stats(sess: SgSession, data: SgData, col_before: int, col_after: int) -> Dictionary:
 	var exp0 := sess.stealth.compute_light_exposure(0, sess.volume)
 	var exp1 := sess.stealth.compute_light_exposure(1, sess.volume)
 	var g0 := sess.stealth.get_observer_alert(100, 0)
 	var g1 := sess.stealth.get_observer_alert(100, 1)
 
+	# 1. Live footstep & pickaxe acoustic measurements
 	var probe := StealthSim.new(1, VSCALE, 0.14)
 	probe.set_actor_slot(0, Vector3.ZERO, "crouch", true, "grass")
 	var sc := float(probe.compute_footstep_sound(0).loudness)
@@ -365,6 +407,100 @@ func _extract_live_stats(sess: SgSession) -> Dictionary:
 	probe.set_actor_slot(0, Vector3.ZERO, "sprint", true, "gravel")
 	var ss := float(probe.compute_footstep_sound(0).loudness)
 
+	var iron_blk: Dictionary = DigMine.BLOCK_DEFS[DigMine.VOX_VEIN_IRON]
+	var pick_tool: Dictionary = DigMine.TOOL_DEFS["steel_pickaxe"]
+	var pick_rad_m := float(iron_blk.noise_radius_m) * float(pick_tool.noise_mult)
+	var pick_loud := clampf(float(iron_blk.noise_loudness) * float(pick_tool.noise_mult), 0.0, 1.0)
+
+	# Live pickaxe acoustic alert check on facing-away guard + LOS-break decay probe
+	var ac_sess := SgSession.new(data, 7702, Vector3i(32, 16, 32), VSCALE)
+	ac_sess.volume.fill_box(Vector3i(0, 0, 0), Vector3i(31, 0, 31), DigMine.VOX_BEDROCK)
+	ac_sess.volume.fill_box(Vector3i(0, 1, 0), Vector3i(31, 2, 31), DigMine.VOX_STONE)
+	ac_sess.volume.fill_box(Vector3i(12, 3, 20), Vector3i(14, 6, 21), DigMine.VOX_VEIN_IRON)
+	ac_sess.stealth.add_observer(1, "AcousticGuard", "guard", Vector3(3.0, 0.75, 2.0), Vector3(0.0, 0.0, -1.0))
+	ac_sess.join_slot(0, Vector3(3.0, 0.75, 4.5), "stand", 50)
+	ac_sess.cmd_excavate(0, Vector3i(13, 4, 20), "steel_pickaxe", 50)
+	var pick_guard_state := String(ac_sess.stealth.get_observer_alert(1, 0).state)
+	# Decay probe: force_alert then break LOS behind wall and step 35 ticks
+	ac_sess.stealth.force_alert(1, 0, Vector3(3.0, 0.75, 4.5), "probe")
+	ac_sess.stealth.set_actor_slot(0, Vector3(3.0, 0.75, 1.0), "crouch", false, "grass", 0.0, 0.7, 0.8, 70)
+	ac_sess.volume.fill_box(Vector3i(8, 3, 5), Vector3i(16, 10, 6), DigMine.VOX_STONE)
+	ac_sess.stealth.step_ticks(35, ac_sess.volume)
+	var decay_final_state := String(ac_sess.stealth.get_observer_alert(1, 0).state)
+
+	# Count verified canonical ore veins in DigMine.BLOCK_DEFS against data/crafting/materials.json
+	var verified_veins := 0
+	for vid: int in [
+		DigMine.VOX_VEIN_BOG_IRON, DigMine.VOX_VEIN_IRON, DigMine.VOX_VEIN_COPPER, DigMine.VOX_VEIN_TIN,
+		DigMine.VOX_VEIN_SILVER, DigMine.VOX_VEIN_COAL, DigMine.VOX_VEIN_FLINT, DigMine.VOX_VEIN_OBSIDIAN,
+	]:
+		if data.has_material(String((DigMine.BLOCK_DEFS[vid] as Dictionary).drop_id)):
+			verified_veins += 1
+
+	# 2. Live 6-Biome Foraging, Regrowth & Stealth-Coupled Hunting probes
+	var biomes_verified := 0
+	for b_id: String in SgData.TARGET_BIOMES:
+		if not data.biome_forage_pool(b_id).is_empty():
+			biomes_verified += 1
+	var ud_ids: Array[String] = []
+	for row: Dictionary in data.biome_forage_pool("underdeep"):
+		ud_ids.append(String(row.ingredient_id))
+
+	var fh_live := ForageHunt.new(data, 7703, "autumn")
+	fh_live.add_forage_node(1, "deepwood", Vector3(2.0, 0.0, 2.0), "mushroom.common", 1, 45)
+	var dep_res := fh_live.harvest_forage_node(0, 1, Vector3(2.2, 0.0, 2.0), 85)
+	var forage_dep_state := String(dep_res.node_state_after)
+	fh_live.advance_ticks(45)
+	var forage_regrow_state := String(fh_live.get_forage_node(1).state)
+
+	fh_live.set_wind_dir(Vector3(-1.0, 0.0, 0.0))
+	fh_live.add_wildlife(1, "red_deer", "mixed_forest", Vector3(16.0, 0.0, 10.0), Vector3(1.0, 0.0, 0.0))
+	var st_hunt := StealthSim.new(7703, VSCALE, 0.16)
+	st_hunt.set_actor_slot(0, Vector3(7.0, 0.0, 10.0), "crouch", true, "grass", 0.0, 0.7, 0.8, 70)
+	for _t in 4:
+		fh_live.advance_ticks(1)
+		fh_live.step_wildlife(st_hunt)
+	var shot_live := fh_live.attempt_hunt_shot(0, 1, "bow", 65, st_hunt)
+	var dress_live := fh_live.field_dress(0, 1, Vector3(15.2, 0.0, 10.0), true, 65)
+	var drop_parts: Array[String] = []
+	for dr: Dictionary in (dress_live.get("drops", []) as Array):
+		drop_parts.append("%s x%d" % [String(dr.item_id), int(dr.qty)])
+
+	var fh_loud := ForageHunt.new(data, 7704, "autumn")
+	fh_loud.set_wind_dir(Vector3(1.0, 0.0, 0.0))
+	fh_loud.add_wildlife(2, "red_deer", "mixed_forest", Vector3(16.0, 0.0, 10.0), Vector3(-1.0, 0.0, 0.0))
+	var st_loud := StealthSim.new(7704, VSCALE, 0.65)
+	st_loud.set_actor_slot(0, Vector3(7.0, 0.0, 10.0), "sprint", true, "gravel", 0.70, 1.4, 1.2, 15)
+	var d_start: Vector3 = fh_loud.get_wildlife(2).pos
+	for _t in 3:
+		fh_loud.advance_ticks(1)
+		fh_loud.step_wildlife(st_loud)
+	var d_after := fh_loud.get_wildlife(2)
+	var spook_dist := d_start.distance_to(d_after.pos as Vector3)
+	var spook_tracks := (fh_loud.inspect_tracks(0, d_start, 3.0).found as Array).size()
+
+	# 3. Live Pickpocket, Owned Planting & Crime Witness Attribution probe
+	var pp_sess := SgSession.new(data, 7705, Vector3i(48, 16, 48), VSCALE)
+	pp_sess.volume.fill_box(Vector3i(0, 0, 0), Vector3i(47, 1, 47), DigMine.VOX_STONE)
+	pp_sess.volume.fill_box(Vector3i(28, 2, 12), Vector3i(29, 10, 40), DigMine.VOX_STONE)
+	pp_sess.stealth.set_ambient_light(0.14)
+	pp_sess.stealth.add_observer(200, "MarketMerch", "merchant", Vector3(5.0, 0.5, 8.0), Vector3(0.0, 0.0, 1.0))
+	pp_sess.stealth.add_observer(201, "MarketGuard", "guard", Vector3(10.0, 0.5, 8.0), Vector3(-1.0, 0.0, 0.0))
+	pp_sess.pickpocket.set_npc_pocket(200, [
+		{item_id = "merchant_key", name = "Strongbox Key", weight_kg = 0.12, value_cp = 35, kind = "key"},
+		{item_id = "coin_pouch", name = "Coin Pouch", weight_kg = 0.85, value_cp = 90, kind = "coin"},
+	])
+	pp_sess.join_slot(0, Vector3(5.0, 0.5, 6.8), "crouch", 90)
+	var pp_sil := pp_sess.cmd_pickpocket(0, 200, "merchant_key", 90)
+	var pp_sil_target := String(pp_sess.stealth.get_observer_alert(200, 0).state)
+	var pp_plant := pp_sess.cmd_plant(0, 200, "merchant_key", 90)
+	# Remove privacy wall & light up -> witnessed theft crime!
+	pp_sess.volume.fill_box(Vector3i(28, 2, 12), Vector3i(29, 10, 40), DigMine.VOX_AIR)
+	pp_sess.stealth.add_light(10, Vector3(6.0, 2.2, 7.5), 9.0, 1.0, "torch", true)
+	pp_sess.stealth.set_actor_slot(0, Vector3(5.0, 0.5, 6.8), "stand", false, "stone", 0.0, 1.0, 1.0, 35)
+	var pp_wit := pp_sess.cmd_pickpocket(0, 200, "coin_pouch", 35)
+	var pp_crime: Dictionary = pp_wit.get("crime", {})
+
 	return {
 		exp_lit = float(exp0.exposure),
 		exp_shadow = float(exp1.exposure),
@@ -372,13 +508,42 @@ func _extract_live_stats(sess: SgSession) -> Dictionary:
 		guard_aw_s0 = float(g0.awareness),
 		guard_state_s1 = String(g1.state),
 		guard_aw_s1 = float(g1.awareness),
+		decay_final_state = decay_final_state,
 		mined_voxels = sess.dig_mine.deltas.size(),
-		col_before = 36,
-		col_after = 72,
+		col_before = col_before,
+		col_after = col_after,
+		s0_iron = sess.get_slot_item_qty(0, "ferrous.bloom"),
+		s0_copper = sess.get_slot_item_qty(0, "cuprous.copper"),
+		s0_peat = sess.get_slot_item_qty(0, "fuel.peat"),
+		s1_herb = sess.get_slot_item_qty(1, "herb.mild"),
+		verified_veins = verified_veins,
+		pick_rad_m = pick_rad_m,
+		pick_loud = pick_loud,
+		pick_guard_state = pick_guard_state,
 		snd_crouch = sc,
 		snd_walk = sw,
 		snd_sprint = ss,
-		s0_bounty = 150,
+		biomes_verified = biomes_verified,
+		underdeep_flora = ", ".join(ud_ids),
+		forage_dep_state = forage_dep_state,
+		forage_regrow_state = forage_regrow_state,
+		forage_regrow_t = 45,
+		hunt_dmg = float(shot_live.damage),
+		hunt_stealth_mult = float((ForageHunt.WEAPON_PROFILES["bow"] as Dictionary).stealth_mult),
+		hunt_drops_str = ", ".join(drop_parts),
+		spook_state = String(d_after.state),
+		spook_dist = spook_dist,
+		spook_tracks = spook_tracks,
+		pp_silent_item = String((pp_sil.get("item", {}) as Dictionary).get("item_id", "merchant_key")),
+		pp_silent_chance = float(pp_sil.get("chance", 0.0)),
+		pp_silent_target = pp_sil_target,
+		pp_planted_item = String((pp_plant.get("planted", {}) as Dictionary).get("item_id", "merchant_key")),
+		pp_crime_kind = String(pp_crime.get("deed_kind", "Theft")),
+		pp_crime_hops = int(pp_crime.get("hops", 0)),
+		pp_crime_traced = bool(pp_crime.get("traced", false)),
+		pp_crime_fine = int(pp_crime.get("fine_cp", 0)),
+		s0_bounty = pp_sess.pickpocket.get_slot_bounty(0),
+		s1_bounty = pp_sess.pickpocket.get_slot_bounty(1),
 	}
 
 

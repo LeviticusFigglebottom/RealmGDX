@@ -30,20 +30,40 @@ func set_npc_pocket(npc_id: int, items: Array[Dictionary]) -> bool:
 		return false
 	var clean: Array[Dictionary] = []
 	for it: Dictionary in items:
-		var iid := String(it.get("item_id", ""))
-		if iid == "":
-			continue
-		var w := float(it.get("weight_kg", 0.2))
-		if not is_finite(w) or w < 0.0:
+		var iid_p := SgRng.as_string(it.get("item_id", ""))
+		if not bool(iid_p.ok) or String(iid_p.value) == "":
 			return false
-		clean.append({
+		var iid := String(iid_p.value)
+		var wp := SgRng.as_float(it.get("weight_kg", 0.2))
+		if not bool(wp.ok) or float(wp.value) < 0.0:
+			return false
+		var vp := SgRng.as_int(it.get("value_cp", 10))
+		if not bool(vp.ok) or int(vp.value) <= 0:
+			return false
+		var nm_p := SgRng.as_string(it.get("name", iid))
+		var cid_p := SgRng.as_string(it.get("crafting_id", ""))
+		var kd_p := SgRng.as_string(it.get("kind", "trinket"))
+		if not (bool(nm_p.ok) and bool(cid_p.ok) and bool(kd_p.ok)):
+			return false
+		var rec := {
 			item_id = iid,
-			name = String(it.get("name", iid)),
-			crafting_id = String(it.get("crafting_id", "")),
-			weight_kg = clampf(w, 0.01, 25.0),
-			value_cp = maxi(1, int(it.get("value_cp", 10))),
-			kind = String(it.get("kind", "trinket")),
-		})
+			name = String(nm_p.value),
+			crafting_id = String(cid_p.value),
+			weight_kg = clampf(float(wp.value), 0.01, 25.0),
+			value_cp = int(vp.value),
+			kind = String(kd_p.value),
+		}
+		if it.has("planted_by_slot"):
+			var pb_p := SgRng.as_int(it.get("planted_by_slot", -1))
+			if not bool(pb_p.ok) or int(pb_p.value) < 0:
+				return false
+			rec["planted_by_slot"] = int(pb_p.value)
+		if it.has("planted_tick"):
+			var pt_p := SgRng.as_int(it.get("planted_tick", 0))
+			if not bool(pt_p.ok) or int(pt_p.value) < 0:
+				return false
+			rec["planted_tick"] = int(pt_p.value)
+		clean.append(rec)
 	pockets_by_npc_id[npc_id] = clean
 	return true
 
@@ -110,9 +130,13 @@ func evaluate_pickpocket(
 
 	var apos: Vector3 = act.pos
 	var npos: Vector3 = npc.pos
-	var dist := Vector2(apos.x - npos.x, apos.z - npos.z).length()
+	var dist := apos.distance_to(npos)
 	if dist > MAX_PICKPOCKET_DIST_M:
 		return {ok = false, error = "too_far", dist = dist, max_dist = MAX_PICKPOCKET_DIST_M}
+
+	var reach_los := stealth_sim.has_voxel_los(volume, apos + Vector3(0.0, 1.0, 0.0), npos + Vector3(0.0, 1.0, 0.0))
+	if not bool(reach_los.clear):
+		return {ok = false, error = "line_of_sight_blocked"}
 
 	var target_alert := stealth_sim.get_observer_alert(npc_id, slot)
 	if String(target_alert.state) == "alerted" or float(target_alert.awareness) >= 0.85:
@@ -254,7 +278,7 @@ func attempt_pickpocket(
 	}
 
 
-## Reverse pickpocket / planting (GAPS G-16 framing tool) using the same awareness/witness rules.
+## Reverse pickpocket / planting (GAPS G-16 framing tool) using the same awareness/witness/LOS rules.
 func attempt_plant(
 	slot: int,
 	npc_id: int,
@@ -264,48 +288,115 @@ func attempt_plant(
 	tick: int = 0,
 	skill_override: int = -1
 ) -> Dictionary:
-	if slot < 0 or npc_id < 0 or plant_item.is_empty():
+	if slot < 0 or npc_id < 0 or tick < 0 or plant_item.is_empty():
 		return {ok = false, error = "invalid_plant_params"}
+	var iid_p := SgRng.as_string(plant_item.get("item_id", ""))
+	if not bool(iid_p.ok) or String(iid_p.value) == "":
+		return {ok = false, error = "invalid_plant_item_id"}
+	var wp := SgRng.as_float(plant_item.get("weight_kg", 0.2))
+	if not bool(wp.ok) or float(wp.value) < 0.0:
+		return {ok = false, error = "invalid_plant_weight"}
+	var vp := SgRng.as_int(plant_item.get("value_cp", 10))
+	if not bool(vp.ok) or int(vp.value) <= 0:
+		return {ok = false, error = "invalid_plant_value"}
+	var iid := String(iid_p.value)
+	var nm_p := SgRng.as_string(plant_item.get("name", iid))
+	var cid_p := SgRng.as_string(plant_item.get("crafting_id", ""))
+	var kd_p := SgRng.as_string(plant_item.get("kind", "planted"))
+	if not (bool(nm_p.ok) and bool(cid_p.ok) and bool(kd_p.ok)):
+		return {ok = false, error = "invalid_plant_fields"}
+
 	if stealth_sim == null or stealth_sim.get_actor_slot(slot).is_empty():
 		return {ok = false, error = "unregistered_actor_slot"}
 	var npc := stealth_sim.get_observer(npc_id)
 	if npc.is_empty():
 		return {ok = false, error = "unknown_npc:%d" % npc_id}
-	var apos: Vector3 = stealth_sim.get_actor_slot(slot).pos
+	var act := stealth_sim.get_actor_slot(slot)
+	var apos: Vector3 = act.pos
 	var npos: Vector3 = npc.pos
-	if Vector2(apos.x - npos.x, apos.z - npos.z).length() > MAX_PICKPOCKET_DIST_M:
+	if apos.distance_to(npos) > MAX_PICKPOCKET_DIST_M:
 		return {ok = false, error = "too_far"}
+	var reach_los := stealth_sim.has_voxel_los(volume, apos + Vector3(0.0, 1.0, 0.0), npos + Vector3(0.0, 1.0, 0.0))
+	if not bool(reach_los.clear):
+		return {ok = false, error = "line_of_sight_blocked"}
 	var al := stealth_sim.get_observer_alert(npc_id, slot)
-	if String(al.state) == "alerted":
+	if String(al.state) == "alerted" or float(al.awareness) >= 0.85:
 		return {ok = false, error = "target_alerted"}
-	if not pockets_by_npc_id.has(npc_id):
-		pockets_by_npc_id[npc_id] = []
-	var iid := String(plant_item.get("item_id", "planted_item"))
+
 	var rec := {
 		item_id = iid,
-		name = String(plant_item.get("name", iid)),
-		crafting_id = String(plant_item.get("crafting_id", "")),
-		weight_kg = clampf(float(plant_item.get("weight_kg", 0.2)), 0.01, 25.0),
-		value_cp = maxi(1, int(plant_item.get("value_cp", 10))),
-		kind = String(plant_item.get("kind", "planted")),
+		name = String(nm_p.value),
+		crafting_id = String(cid_p.value),
+		weight_kg = clampf(float(wp.value), 0.01, 25.0),
+		value_cp = int(vp.value),
+		kind = String(kd_p.value),
 		planted_by_slot = slot,
 		planted_tick = tick,
 	}
-	# Check witnesses
+
+	var light_info := stealth_sim.compute_light_exposure(slot, volume)
+	var exposure := float(light_info.exposure)
+
+	# Check witnesses deterministically (sorted observer IDs)
 	var witness_ids: Array[int] = []
-	for oid_v: Variant in stealth_sim.observers_by_id.keys():
+	var oids: Array = stealth_sim.observers_by_id.keys()
+	oids.sort()
+	for oid_v: Variant in oids:
 		var oid := int(oid_v)
 		if oid != npc_id and bool(stealth_sim.evaluate_sight(oid, slot, volume).visible):
 			witness_ids.append(oid)
-	var skill := clampi(skill_override if skill_override >= 0 else int(stealth_sim.get_actor_slot(slot).stealth_skill), 0, 100)
-	var chance := clampf(0.35 + float(skill) * 0.007 - float(rec.weight_kg) * 0.2, 0.05, 0.95)
+
+	var target_sight := stealth_sim.evaluate_sight(npc_id, slot, volume)
+	var flat_to_actor := Vector3(apos.x - npos.x, 0.0, apos.z - npos.z)
+	var facing_dot := 0.0
+	if flat_to_actor.length_squared() > 1e-6:
+		facing_dot = (npc.facing as Vector3).dot(flat_to_actor.normalized())
+	var caught_in_front := bool(target_sight.visible) and facing_dot > 0.45 and exposure >= 0.35
+
+	var skill := clampi(skill_override if skill_override >= 0 else int(act.stealth_skill), 0, 100)
+	var chance := clampf(0.35 + float(skill) * 0.007 - float(rec.weight_kg) * 0.2 - exposure * 0.25, 0.05, 0.95)
 	var seq := _next_attempt(slot)
 	var roll := SgRng.draw_float01(world_seed, npc_id + 5000, SgRng.STREAM_PPL_WITNESS, tick, seq)
-	if not witness_ids.is_empty() or roll >= chance:
+	if not witness_ids.is_empty() or caught_in_front or roll >= chance:
+		var witnesses: Array[int] = []
+		witnesses.append(npc_id)
 		stealth_sim.force_alert(npc_id, slot, apos, "plant_caught")
-		return {ok = false, caught = true, error = "plant_failed_caught"}
+		for wid: int in witness_ids:
+			if not witnesses.has(wid):
+				witnesses.append(wid)
+			stealth_sim.force_alert(wid, slot, apos, "plant_witnessed")
+		stealth_sim.emit_sound(slot, apos, 10.5, 0.80, "pickpocket_fail", volume)
+		_crime_seq += 1
+		var fine_cp := maxi(15, int(rec.value_cp) * 2)
+		var crime := {
+			crime_id = _crime_seq,
+			deed_kind = "Theft",
+			subtype = "plant",
+			offender_slot = slot,
+			victim_id = npc_id,
+			witness_ids = witnesses,
+			hops = 0,
+			confidence = 240,
+			traced = true,
+			fine_cp = fine_cp,
+			bounty_delta = fine_cp,
+			item_id = iid,
+			pos = [apos.x, apos.y, apos.z],
+			tick = tick,
+		}
+		crime_log.append(crime)
+		bounty_by_slot[slot] = get_slot_bounty(slot) + fine_cp
+		return {
+			ok = false,
+			caught = true,
+			witnessed = not witness_ids.is_empty(),
+			error = "plant_witnessed" if not witness_ids.is_empty() else "plant_failed_caught",
+			crime = crime.duplicate(true),
+		}
+	if not pockets_by_npc_id.has(npc_id):
+		pockets_by_npc_id[npc_id] = []
 	(pockets_by_npc_id[npc_id] as Array).append(rec)
-	return {ok = true, caught = false, planted = rec}
+	return {ok = true, caught = false, witnessed = false, planted = rec}
 
 
 func to_dict() -> Dictionary:
@@ -345,8 +436,14 @@ static func from_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "pickpocket_not_dict", sim = null}
 	var src: Dictionary = d
-	var pp := PickpocketSim.new(int(src.get("world_seed", 1337)))
-	pp._crime_seq = maxi(0, int(src.get("crime_seq", 0)))
+	var seed_p := SgRng.as_int(src.get("world_seed", 1337))
+	if not bool(seed_p.ok):
+		return {ok = false, error = "invalid_world_seed", sim = null}
+	var cseq_p := SgRng.as_int(src.get("crime_seq", 0))
+	if not bool(cseq_p.ok) or int(cseq_p.value) < 0:
+		return {ok = false, error = "invalid_crime_seq", sim = null}
+	var pp := PickpocketSim.new(int(seed_p.value))
+	pp._crime_seq = int(cseq_p.value)
 
 	var pmap: Variant = src.get("pockets_by_npc_id", {})
 	if not (pmap is Dictionary):
@@ -372,22 +469,33 @@ static func from_dict(d: Variant) -> Dictionary:
 		if not (cv is Dictionary):
 			return {ok = false, error = "invalid_crime_row", sim = null}
 		var cd: Dictionary = cv
-		if int(cd.get("offender_slot", -1)) < 0:
+		var off_p := SgRng.as_int(cd.get("offender_slot", -1))
+		if not bool(off_p.ok) or int(off_p.value) < 0:
 			return {ok = false, error = "negative_crime_slot", sim = null}
+		if SgRng.has_non_finite(cd):
+			return {ok = false, error = "non_finite_crime_row", sim = null}
 		pp.crime_log.append(cd.duplicate(true))
 
 	var bmap: Variant = src.get("bounty_by_slot", {})
-	if bmap is Dictionary:
-		for bk: Variant in (bmap as Dictionary).keys():
-			if not String(bk).is_valid_int() or String(bk).to_int() < 0:
-				return {ok = false, error = "invalid_bounty_slot", sim = null}
-			pp.bounty_by_slot[String(bk).to_int()] = maxi(0, int((bmap as Dictionary)[bk]))
+	if not (bmap is Dictionary):
+		return {ok = false, error = "invalid_bounty_map", sim = null}
+	for bk: Variant in (bmap as Dictionary).keys():
+		if not String(bk).is_valid_int() or String(bk).to_int() < 0:
+			return {ok = false, error = "invalid_bounty_slot", sim = null}
+		var bv_p := SgRng.as_int((bmap as Dictionary)[bk])
+		if not bool(bv_p.ok) or int(bv_p.value) < 0:
+			return {ok = false, error = "invalid_bounty_value", sim = null}
+		pp.bounty_by_slot[String(bk).to_int()] = int(bv_p.value)
 
 	var amap: Variant = src.get("attempt_seq_by_slot", {})
-	if amap is Dictionary:
-		for ak: Variant in (amap as Dictionary).keys():
-			if not String(ak).is_valid_int() or String(ak).to_int() < 0:
-				return {ok = false, error = "invalid_attempt_slot", sim = null}
-			pp.attempt_seq_by_slot[String(ak).to_int()] = maxi(0, int((amap as Dictionary)[ak]))
+	if not (amap is Dictionary):
+		return {ok = false, error = "invalid_attempt_map", sim = null}
+	for ak: Variant in (amap as Dictionary).keys():
+		if not String(ak).is_valid_int() or String(ak).to_int() < 0:
+			return {ok = false, error = "invalid_attempt_slot", sim = null}
+		var av_p := SgRng.as_int((amap as Dictionary)[ak])
+		if not bool(av_p.ok) or int(av_p.value) < 0:
+			return {ok = false, error = "invalid_attempt_value", sim = null}
+		pp.attempt_seq_by_slot[String(ak).to_int()] = int(av_p.value)
 
 	return {ok = true, error = "", sim = pp}

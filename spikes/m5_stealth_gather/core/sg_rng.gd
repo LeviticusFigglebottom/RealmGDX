@@ -131,3 +131,83 @@ static func from_hex64(hex: String) -> Dictionary:
 	var hi := ("0x" + s.substr(0, 8)).hex_to_int()
 	var lo := ("0x" + s.substr(8, 8)).hex_to_int()
 	return {ok = true, value = (hi << 32) | (lo & MASK_32), error = ""}
+
+
+## Strict JSON-safe integer coercion (rejects Dict/Array/null/bool/String/NaN/Inf/huge floats with 0 script errors).
+static func as_int(v: Variant) -> Dictionary:
+	if v is int:
+		return {ok = true, value = int(v)}
+	if v is float:
+		var fv := float(v)
+		if is_finite(fv) and absf(fv) <= 9007199254740991.0 and absf(fv - round(fv)) < 1e-6:
+			return {ok = true, value = int(round(fv))}
+	return {ok = false, value = 0}
+
+
+## Strict finite float coercion (rejects Dict/Array/null/bool/String/NaN/Inf with 0 script errors).
+static func as_float(v: Variant) -> Dictionary:
+	if v is int:
+		return {ok = true, value = float(int(v))}
+	if v is float:
+		var fv := float(v)
+		if is_finite(fv):
+			return {ok = true, value = fv}
+	return {ok = false, value = 0.0}
+
+
+## Strict bool coercion.
+static func as_bool(v: Variant) -> Dictionary:
+	if v is bool:
+		return {ok = true, value = bool(v)}
+	return {ok = false, value = false}
+
+
+## Strict String coercion.
+static func as_string(v: Variant) -> Dictionary:
+	if v is String or v is StringName:
+		return {ok = true, value = String(v)}
+	return {ok = false, value = ""}
+
+
+## Validates strict RFC-4648 base64 syntax before calling Marshalls.base64_to_raw (prevents C++ engine error spam).
+static func is_valid_base64(s: String) -> bool:
+	var n := s.length()
+	if n == 0 or (n % 4) != 0:
+		return false
+	var pad := 0
+	for i in n:
+		var c := s.unicode_at(i)
+		if c == 61: # '='
+			if i < n - 2:
+				return false
+			pad += 1
+			continue
+		if pad > 0:
+			return false
+		var ok_char := (
+			(c >= 65 and c <= 90)      # A-Z
+			or (c >= 97 and c <= 122)  # a-z
+			or (c >= 48 and c <= 57)   # 0-9
+			or c == 43 or c == 47      # '+' or '/'
+		)
+		if not ok_char:
+			return false
+	return pad <= 2
+
+
+## Recursively detects any NaN or Inf float inside nested Dictionaries/Arrays/Vector3s.
+static func has_non_finite(v: Variant) -> bool:
+	if v is float:
+		return not is_finite(float(v))
+	if v is Vector3:
+		var v3: Vector3 = v
+		return not (is_finite(v3.x) and is_finite(v3.y) and is_finite(v3.z))
+	if v is Array:
+		for item: Variant in (v as Array):
+			if has_non_finite(item):
+				return true
+	elif v is Dictionary:
+		for k: Variant in (v as Dictionary).keys():
+			if has_non_finite((v as Dictionary)[k]):
+				return true
+	return false

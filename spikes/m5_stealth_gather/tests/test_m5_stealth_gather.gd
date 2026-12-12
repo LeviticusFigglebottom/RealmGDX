@@ -200,6 +200,34 @@ func _gate_sg1_dig_mine(data: SgData) -> void:
 			String(neg_bedrock.error), String(neg_clay_hands.error),
 		])
 
+	# 5. REGRESSION SG1-NEG: null/0x0x0 VoxelVolume, air/indestructible/unknown voxels, negative max_strikes & tick
+	var dm_reg := DigMine.new(data, 5109, 0.25)
+	DigMine.apply_palette(null)
+	var r_null_vol := dm_reg.strike_voxel(0, null, Vector3i(5, 5, 5), "steel_pickaxe", 50)
+	var r_zero_vol := dm_reg.strike_voxel(0, VoxelVolume.new(), Vector3i(5, 5, 5), "steel_pickaxe", 50)
+	var r_air := dm_reg.strike_voxel(0, sess.volume, Vector3i(7, 3, 7), "iron_shovel", 50)
+	sess.volume.set_voxel(3, 5, 3, DigMine.VOX_TORCH_GLOW)
+	sess.volume.set_voxel(4, 5, 3, 99)
+	var r_ind := dm_reg.strike_voxel(0, sess.volume, Vector3i(3, 5, 3), "deep_iron_pickaxe", 80)
+	var r_unk_vox := dm_reg.strike_voxel(0, sess.volume, Vector3i(4, 5, 3), "deep_iron_pickaxe", 80)
+	var r_neg_strikes := dm_reg.excavate_voxel(0, sess.volume, Vector3i(8, 3, 7), "iron_shovel", 50, null, 0, -5)
+	var r_zero_strikes := dm_reg.excavate_voxel(0, sess.volume, Vector3i(8, 3, 7), "iron_shovel", 50, null, 0, 0)
+	var r_neg_tick := dm_reg.strike_voxel(0, sess.volume, Vector3i(8, 3, 7), "iron_shovel", 50, null, -3)
+	_check("SG1-NEG", "Null/empty VoxelVolume, air/indestructible/unknown voxels, <=0 max_strikes & negative tick rejected",
+		(not bool(r_null_vol.ok)) and String(r_null_vol.error) == "null_volume"
+		and (not bool(r_zero_vol.ok)) and String(r_zero_vol.error) == "out_of_bounds"
+		and (not bool(r_air.ok)) and String(r_air.error) == "empty_voxel"
+		and (not bool(r_ind.ok)) and String(r_ind.error) == "indestructible_voxel"
+		and (not bool(r_unk_vox.ok)) and String(r_unk_vox.error).begins_with("unknown_voxel_id:")
+		and (not bool(r_neg_strikes.ok)) and String(r_neg_strikes.error) == "invalid_max_strikes"
+		and (not bool(r_zero_strikes.ok)) and String(r_zero_strikes.error) == "invalid_max_strikes"
+		and (not bool(r_neg_tick.ok)) and String(r_neg_tick.error) == "invalid_tick"
+		and sess.volume.get_voxel(8, 3, 7) == DigMine.VOX_TURF,
+		"errs=[%s, %s, %s, %s, %s]" % [
+			String(r_null_vol.error), String(r_air.error), String(r_ind.error),
+			String(r_neg_strikes.error), String(r_neg_tick.error),
+		])
+
 	_mix_hash(sess.state_hash())
 
 
@@ -317,8 +345,46 @@ func _gate_sg2_forage_hunt(data: SgData) -> void:
 			String(deer_loud_after.state), fled_dist, String(shot_fled.error), (track_insp.found as Array).size()
 		])
 
+	# 5. REGRESSION SG2-NEG: NaN/negative reach, wounded flee direction away from shooter, persistent fled state, dead/no-knife guards
+	var fh_reg := ForageHunt.new(data, 5209, "autumn")
+	fh_reg.add_forage_node(1, "deepwood", Vector3(10.0, 0.0, 10.0), "mushroom.common", 1, 30)
+	var r_nan_reach := fh_reg.harvest_forage_node(0, 1, Vector3(999.0, 0.0, 999.0), 50, NAN)
+	var r_neg_reach := fh_reg.harvest_forage_node(0, 1, Vector3(10.0, 0.0, 10.0), 50, -2.0)
+	var r_bad_node := fh_reg.add_forage_node(2, "deepwood", Vector3(2.0, 0.0, 2.0), "", 0, -5)
+	var st_reg := StealthSim.new(5209, 0.25, 0.14)
+	# Shooter at x=36 wounds aurochs at x=28 (hp=75) then hides -> aurochs must flee AWAY (-X, x < 28), NOT away from origin (0,0,0)!
+	fh_reg.add_wildlife(11, "aurochs", "deepwood", Vector3(28.0, 0.0, 20.0), Vector3(-1.0, 0.0, 0.0))
+	st_reg.set_actor_slot(0, Vector3(36.0, 0.0, 20.0), "stand", false, "grass", 0.0, 0.7, 0.7, 10)
+	var w_wound := fh_reg.attempt_hunt_shot(0, 11, "bow", 10, st_reg, null)
+	st_reg.set_actor_slot(0, Vector3(100.0, 0.0, 100.0), "crouch", false, "grass", 0.0, 0.7, 0.7, 80)
+	fh_reg.step_wildlife(st_reg, null)
+	var pos_flee_1: Vector3 = fh_reg.get_wildlife(11).pos
+	var st_flee_1 := String(fh_reg.get_wildlife(11).state)
+	for _t in 20:
+		fh_reg.advance_ticks(1)
+		fh_reg.step_wildlife(st_reg, null)
+	var st_flee_20 := String(fh_reg.get_wildlife(11).state)
+	var r_shoot_downed := hunt_clean.attempt_hunt_shot(0, 1, "bow", 65, st_clean)
+	fh_reg.add_wildlife(12, "fox", "mixed_forest", Vector3(5.0, 0.0, 5.0), Vector3(1.0, 0.0, 0.0))
+	st_reg.set_actor_slot(0, Vector3(2.0, 0.0, 5.0), "crouch", false, "grass", 0.0, 0.7, 0.7, 80)
+	var r_down_fox := fh_reg.attempt_hunt_shot(0, 12, "bow", 80, st_reg, null)
+	var r_no_knife := fh_reg.field_dress(0, 12, Vector3(5.0, 0.0, 5.0), false, 50)
+	_check("SG2-NEG", "NaN/<=0 reach rejected; wounded prey flees away from shooter & stays fled; dead shot & no-knife rejected",
+		(not bool(r_nan_reach.ok)) and String(r_nan_reach.error) == "invalid_reach"
+		and (not bool(r_neg_reach.ok)) and String(r_neg_reach.error) == "invalid_reach"
+		and (not bool(r_bad_node.ok))
+		and bool(w_wound.ok) and (not bool(w_wound.downed))
+		and pos_flee_1.x < 24.0 and st_flee_1 == "fled" and st_flee_20 == "fled"
+		and (not bool(r_shoot_downed.ok)) and String(r_shoot_downed.error) == "target_already_downed"
+		and bool(r_down_fox.downed) and (not bool(r_no_knife.ok)) and String(r_no_knife.error) == "knife_required",
+		"flee_x=28.0->%.1f state=%s->%s errs=[%s, %s, %s]" % [
+			pos_flee_1.x, st_flee_1, st_flee_20,
+			String(r_nan_reach.error), String(r_shoot_downed.error), String(r_no_knife.error),
+		])
+
 	_mix_hash(hunt_clean.state_hash())
 	_mix_hash(hunt_loud.state_hash())
+	_mix_hash(fh_reg.state_hash())
 
 
 # ------------------------------------------------------------------ GATE SG3: Full Stealth (Light, Occlusion, Sound, Decay)
@@ -456,9 +522,52 @@ func _gate_sg3_full_stealth() -> void:
 		and states_seen.has("suspicious") and states_seen.has("unaware"),
 		"ladder=%s final_aw=%.2f" % [" -> ".join(states_seen), float(al_decayed.awareness)])
 
+	# ---- SG3-NEG: True 3D DDA (1-vox wall, <0.35 short ray, 0.14-vox corner graze, diagonal seal), vertical FOV/range, <=0 observer params
+	var st_neg := StealthSim.new(5309, 0.25, 0.90)
+	var bad_fov0 := st_neg.add_observer(1, "F0", "guard", Vector3(2, 0, 2), Vector3(0, 0, 1), 0.0, 16.0, 14.0)
+	var bad_fov_neg := st_neg.add_observer(2, "FN", "guard", Vector3(2, 0, 2), Vector3(0, 0, 1), -30.0, 16.0, 14.0)
+	var bad_sight0 := st_neg.add_observer(3, "S0", "guard", Vector3(2, 0, 2), Vector3(0, 0, 1), 90.0, 0.0, 14.0)
+	var bad_hear_neg := st_neg.add_observer(4, "HN", "guard", Vector3(2, 0, 2), Vector3(0, 0, 1), 90.0, 16.0, -5.0)
+	var bad_actor_neg := st_neg.set_actor_slot(9, Vector3(1, 0, 1), "stand", false, "stone", -0.5, -1.0, -1.0, 40)
+
+	var vol_dda := VoxelVolume.new()
+	vol_dda.create(Vector3i(32, 16, 32))
+	# True 1-voxel-thick wall at x=20 (inclusive box 20..20!)
+	vol_dda.fill_box(Vector3i(20, 0, 0), Vector3i(20, 12, 31), DigMine.VOX_STONE)
+	var dda_thin := st_neg.has_voxel_los(vol_dda, Vector3(4.5, 1.5, 4.0), Vector3(5.8, 1.5, 4.0))
+	var dda_short := st_neg.has_voxel_los(vol_dda, Vector3(4.98, 1.5, 4.0), Vector3(5.05, 1.5, 4.0))
+	# Single 1-voxel pillar at (10, 0..12, 10) grazed by 0.14-vox chord
+	vol_dda.fill_box(Vector3i(10, 0, 10), Vector3i(10, 12, 10), DigMine.VOX_STONE)
+	var dda_graze := st_neg.has_voxel_los(vol_dda, Vector3(9.0 * 0.25, 1.5, 11.1 * 0.25), Vector3(11.1 * 0.25, 1.5, 9.0 * 0.25))
+	# Sealed diagonal corner: two 1-voxel walls touching only at corner (4,y,5) & (5,y,4)
+	vol_dda.fill_box(Vector3i(4, 0, 5), Vector3i(4, 12, 5), DigMine.VOX_STONE)
+	vol_dda.fill_box(Vector3i(5, 0, 4), Vector3i(5, 12, 4), DigMine.VOX_STONE)
+	var dda_diag_seal := st_neg.has_voxel_los(vol_dda, Vector3(4.5 * 0.25, 1.5, 4.5 * 0.25), Vector3(5.5 * 0.25, 1.5, 5.5 * 0.25))
+	# Vertical elevation: actor 25m and 8m straight above ground guard must NOT be visible!
+	st_neg.add_observer(50, "VertGuard", "guard", Vector3(4.0, 0.5, 4.0), Vector3(0.0, 0.0, 1.0), 90.0, 16.0, 14.0)
+	st_neg.set_actor_slot(0, Vector3(4.0, 25.5, 4.0), "stand", false, "stone", 0.0, 1.0, 1.0, 40)
+	st_neg.set_actor_slot(1, Vector3(4.0, 8.5, 4.0), "stand", false, "stone", 0.0, 1.0, 1.0, 40)
+	var sv_25m := st_neg.evaluate_sight(50, 0, null)
+	var sv_8m := st_neg.evaluate_sight(50, 1, null)
+
+	_check("SG3-NEG", "True 3D DDA blocks 1-vox wall/short/graze/diagonal corner; vertical elevation & <=0 observer params rejected",
+		(not bad_fov0) and (not bad_fov_neg) and (not bad_sight0) and (not bad_hear_neg) and (not bad_actor_neg)
+		and (not bool(dda_thin.clear)) and int(dda_thin.solid_count) == 1
+		and (not bool(dda_short.clear)) and int(dda_short.solid_count) == 1
+		and (not bool(dda_graze.clear)) and int(dda_graze.solid_count) == 1
+		and (not bool(dda_diag_seal.clear))
+		and (not bool(sv_25m.visible)) and float(sv_25m.dist) > 20.0
+		and (not bool(sv_8m.visible)) and (not bool(sv_8m.in_cone)),
+		"1vox=%d short=%d graze=%d diag_solid=%d overhead_vis=[%s,%s]" % [
+			int(dda_thin.solid_count), int(dda_short.solid_count),
+			int(dda_graze.solid_count), int(dda_diag_seal.solid_count),
+			str(sv_25m.visible), str(sv_8m.visible),
+		])
+
 	_mix_hash(st_a.state_hash())
 	_mix_hash(st_b.state_hash())
 	_mix_hash(st_sprint.state_hash())
+	_mix_hash(st_neg.state_hash())
 
 
 # ------------------------------------------------------------------ GATE SG4: Pickpocketing & Crime Attribution
@@ -549,7 +658,50 @@ func _gate_sg4_pickpocket(data: SgData) -> void:
 			String(neg_missing.error), String(neg_ghost_npc.error),
 		])
 
+	# 4. REGRESSION SG4-NEG: Wall/elevation pickpocket blocks, NaN/neg weight & value, front-lit plant caught, unowned vs owned cmd_plant!
+	var pps := SgSession.new(data, 5409, Vector3i(48, 24, 48), 0.25)
+	pps.volume.fill_box(Vector3i(0, 0, 0), Vector3i(48, 2, 48), DigMine.VOX_STONE)
+	pps.volume.fill_box(Vector3i(20, 2, 0), Vector3i(20, 14, 47), DigMine.VOX_STONE) # 1-vox stone wall at x=5.0..5.25
+	pps.stealth.set_ambient_light(0.14)
+	pps.stealth.add_observer(1, "WallMerch", "merchant", Vector3(5.6, 0.5, 6.0), Vector3(1.0, 0.0, 0.0))
+	pps.pickpocket.set_npc_pocket(1, [{item_id = "gold_key", name = "Gold Key", weight_kg = 0.1, value_cp = 50}])
+	pps.join_slot(0, Vector3(4.6, 0.5, 6.0), "crouch", 95) # opposite side of stone wall, 1.0m away
+	pps.join_slot(1, Vector3(5.6, 10.5, 6.0), "crouch", 95) # 10m directly above
+	var r_pp_wall := pps.cmd_pickpocket(0, 1, "gold_key", 95)
+	var r_pp_roof := pps.cmd_pickpocket(1, 1, "gold_key", 95)
+	var r_bad_w := pps.pickpocket.set_npc_pocket(2, [{item_id = "x", weight_kg = -1.0, value_cp = 10}])
+	var r_bad_v := pps.pickpocket.set_npc_pocket(2, [{item_id = "x", weight_kg = 0.2, value_cp = -5}])
+	# Test SgSession.cmd_plant ownership enforcement (unowned rejected; stolen item planted & deducted cleanly!)
+	pps.stealth.add_observer(3, "ShadowMerch", "merchant", Vector3(2.0, 0.5, 6.0), Vector3(0.0, 0.0, 1.0))
+	pps.pickpocket.set_npc_pocket(3, [{item_id = "guild_badge", name = "Guild Badge", weight_kg = 0.1, value_cp = 25}])
+	pps.join_slot(2, Vector3(2.0, 0.5, 5.0), "crouch", 95) # behind ShadowMerch in shadow
+	var r_plant_unowned := pps.cmd_plant(2, 3, "fake_unowned_ring", 95)
+	var r_steal_badge := pps.cmd_pickpocket(2, 3, "guild_badge", 95)
+	var r_plant_owned := pps.cmd_plant(2, 3, "guild_badge", 95)
+	var r_plant_nan := pps.pickpocket.attempt_plant(2, 3, {item_id = "nan_item", weight_kg = NAN, value_cp = 10}, pps.stealth, pps.volume, 0, 95)
+	# Front-lit plant must be caught & log Theft(plant) crime!
+	pps.stealth.set_ambient_light(0.90)
+	pps.stealth.add_observer(4, "FrontMerch", "merchant", Vector3(9.0, 0.5, 9.0), Vector3(0.0, 0.0, 1.0))
+	pps.join_slot(3, Vector3(9.0, 0.5, 10.2), "stand", 95)
+	var r_plant_front := pps.pickpocket.attempt_plant(3, 4, {item_id = "marked_coin", weight_kg = 0.1, value_cp = 20}, pps.stealth, pps.volume, 0, 95)
+
+	_check("SG4-NEG", "Wall/elevation pickpocket blocked; NaN/neg item rejected; cmd_plant enforces ownership; front-lit plant caught",
+		(not bool(r_pp_wall.ok)) and String(r_pp_wall.error) == "line_of_sight_blocked"
+		and (not bool(r_pp_roof.ok)) and String(r_pp_roof.error) == "too_far"
+		and (not r_bad_w) and (not r_bad_v)
+		and (not bool(r_plant_unowned.ok)) and String(r_plant_unowned.error) == "item_not_owned:fake_unowned_ring"
+		and bool(r_steal_badge.ok) and bool(r_plant_owned.ok)
+		and (pps.get_slot_ledger(2).stolen_items as Array).is_empty()
+		and (not bool(r_plant_nan.ok)) and String(r_plant_nan.error) == "invalid_plant_weight"
+		and (not bool(r_plant_front.ok)) and bool(r_plant_front.caught)
+		and String((r_plant_front.crime as Dictionary).get("subtype", "")) == "plant",
+		"wall=%s roof=%s unowned=%s owned_plant=%s front=%s" % [
+			String(r_pp_wall.error), String(r_pp_roof.error),
+			String(r_plant_unowned.error), str(r_plant_owned.ok), String(r_plant_front.error),
+		])
+
 	_mix_hash(sess.state_hash())
+	_mix_hash(pps.state_hash())
 
 
 # ------------------------------------------------------------------ GATE SG5: 2-Player Isolation & Static Lint
@@ -803,6 +955,57 @@ func _gate_sg6_save_load_and_adversarial(data: SgData) -> void:
 		"oob=%s bad_tool=%s bad_biome=%s bad_species=%s neg_pp=%s" % [
 			String(r_oob_mine.error), String(r_bad_tool.error),
 			String(r_bad_biome.error), String(r_bad_species.error), String(r_neg_pp.error),
+		])
+
+	# 4. REGRESSION SG6-NEG: Corrupt from_dict/load_snapshot (wrong types, NaN floats, huge 1e300, invalid base64, null data) with 0 errors!
+	var snap_ok := part.save_snapshot()
+	var c_schema := snap_ok.duplicate(true)
+	c_schema["schema_version"] = {"evil": 1}
+	var c_vsz := snap_ok.duplicate(true)
+	c_vsz["volume_size"] = [{"bad": 1}, 16, 16]
+	var c_b64 := snap_ok.duplicate(true)
+	c_b64["base_voxel_b64"] = "!!!NOT_VALID_BASE64!!!"
+	var c_huge := snap_ok.duplicate(true)
+	c_huge["world_seed"] = 1e300
+	var c_qty := snap_ok.duplicate(true)
+	(c_qty["ledgers_by_slot"]["0"] as Dictionary)["items"] = {"ferrous.bloom": {"bad": 1}}
+
+	var dm_corrupt := part.dig_mine.to_dict()
+	dm_corrupt["world_seed"] = {"dict_seed": 1}
+	var fh_corrupt_nan := part.forage_hunt.to_dict()
+	(fh_corrupt_nan["wildlife_by_id"]["50"] as Dictionary)["hp"] = NAN
+	var fh_corrupt_season := part.forage_hunt.to_dict()
+	fh_corrupt_season["season"] = "martian_winter"
+	var st_corrupt_nan := part.stealth.to_dict()
+	(st_corrupt_nan["observers_by_id"]["1"] as Dictionary)["move_speed_m"] = NAN
+	var st_corrupt_tick := part.stealth.to_dict()
+	st_corrupt_tick["tick_index"] = [1, 2, 3]
+	var pp_corrupt_bounty := part.pickpocket.to_dict()
+	pp_corrupt_bounty["bounty_by_slot"] = ["not_a_dict"]
+
+	var rc_schema := SgSession.load_snapshot(c_schema, data)
+	var rc_vsz := SgSession.load_snapshot(c_vsz, data)
+	var rc_b64 := SgSession.load_snapshot(c_b64, data)
+	var rc_huge := SgSession.load_snapshot(c_huge, data)
+	var rc_qty := SgSession.load_snapshot(c_qty, data)
+	var rc_null_data := SgSession.load_json(saved_json, null)
+	var rc_dm := DigMine.from_dict(dm_corrupt, data)
+	var rc_fh_nan := ForageHunt.from_dict(fh_corrupt_nan, data)
+	var rc_fh_sea := ForageHunt.from_dict(fh_corrupt_season, data)
+	var rc_st_nan := StealthSim.from_dict(st_corrupt_nan)
+	var rc_st_tk := StealthSim.from_dict(st_corrupt_tick)
+	var rc_pp := PickpocketSim.from_dict(pp_corrupt_bounty)
+
+	_check("SG6-NEG", "Corrupt from_dict/load_snapshot (wrong types, NaN floats, 1e300, invalid base64, null data) rejected with 0 errors",
+		(not bool(rc_schema.ok)) and (not bool(rc_vsz.ok))
+		and (not bool(rc_b64.ok)) and String(rc_b64.error) == "invalid_base64_voxel_data"
+		and (not bool(rc_huge.ok)) and (not bool(rc_qty.ok))
+		and (not bool(rc_null_data.ok)) and String(rc_null_data.error) == "null_data"
+		and (not bool(rc_dm.ok)) and (not bool(rc_fh_nan.ok)) and (not bool(rc_fh_sea.ok))
+		and (not bool(rc_st_nan.ok)) and (not bool(rc_st_tk.ok)) and (not bool(rc_pp.ok)),
+		"errs=[%s, %s, %s, %s, %s, %s]" % [
+			String(rc_b64.error), String(rc_huge.error), String(rc_dm.error),
+			String(rc_fh_nan.error), String(rc_st_nan.error), String(rc_pp.error),
 		])
 
 	_mix_hash(full_hash)

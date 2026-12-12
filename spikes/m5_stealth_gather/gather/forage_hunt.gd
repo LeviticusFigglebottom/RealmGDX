@@ -35,6 +35,9 @@ const WEAPON_PROFILES: Dictionary = {
 	"spear": {max_range_m = 10.5, base_dmg = 38.0, stealth_mult = 1.65, noise_radius_m = 7.0, noise_loudness = 0.42},
 }
 
+const VALID_FORAGE_STATES: PackedStringArray = ["ready", "stubble"]
+const VALID_WILDLIFE_STATES: PackedStringArray = ["grazing", "wary", "spooked", "fled", "downed", "dressed"]
+
 var data: SgData
 var world_seed: int = 1337
 var current_tick: int = 0
@@ -127,7 +130,7 @@ func add_forage_node(
 	max_charges: int = 2,
 	regrow_ticks: int = 120
 ) -> Dictionary:
-	if node_id < 0 or not _vec3_finite(pos):
+	if node_id < 0 or not _vec3_finite(pos) or max_charges <= 0 or regrow_ticks <= 0:
 		return {ok = false, error = "invalid_node_params"}
 	if data == null or not data.has_biome(biome_id):
 		return {ok = false, error = "unknown_biome:%s" % biome_id}
@@ -189,6 +192,8 @@ func harvest_forage_node(
 ) -> Dictionary:
 	if slot < 0 or not _vec3_finite(actor_pos):
 		return {ok = false, error = "invalid_actor"}
+	if not is_finite(max_reach_m) or max_reach_m <= 0.0:
+		return {ok = false, error = "invalid_reach"}
 	if not forage_nodes_by_id.has(node_id):
 		return {ok = false, error = "unknown_node:%d" % node_id}
 	var node: Dictionary = forage_nodes_by_id[node_id]
@@ -269,6 +274,8 @@ func add_wildlife(
 		spooked_by_slot = -1,
 		downed_by_slot = -1,
 		dressed_by_slot = -1,
+		last_threat_pos = Vector3.ZERO,
+		has_threat_pos = false,
 		tracks_persist_ticks = 480 if biome_id == "pine_upland" else 240,
 	}
 	return {ok = true, wildlife = (wildlife_by_id[entity_id] as Dictionary).duplicate(true)}
@@ -308,7 +315,7 @@ func step_wildlife(stealth_sim: StealthSim, volume: VoxelVolume = null) -> Array
 		var wid := int(wid_v)
 		var w: Dictionary = wildlife_by_id[wid]
 		var st := String(w.state)
-		if st == "downed" or st == "dressed":
+		if st == "downed" or st == "dressed" or st == "fled":
 			continue
 		var prof: Dictionary = GAME_PROFILES[String(w.species)]
 		var wpos: Vector3 = w.pos
@@ -323,13 +330,14 @@ func step_wildlife(stealth_sim: StealthSim, volume: VoxelVolume = null) -> Array
 			var act := stealth_sim.get_actor_slot(s)
 			var apos: Vector3 = act.pos
 			var to_prey := Vector3(wpos.x - apos.x, 0.0, wpos.z - apos.z)
-			var dist := to_prey.length()
+			var horiz_dist := to_prey.length()
+			var dist := apos.distance_to(wpos)
 			var prev_aw := float(aw_map.get(s, 0.0))
 
 			# 1. Scent (upwind vs downwind): wind blowing FROM hunter TOWARD prey carries scent!
 			var scent_gain := 0.0
-			if dist > 0.1 and dist <= float(prof.spook_dist) * 1.25:
-				var hunter_to_prey := to_prey / dist
+			if horiz_dist > 0.1 and dist <= float(prof.spook_dist) * 1.25:
+				var hunter_to_prey := to_prey / horiz_dist
 				var upwind_dot := wind_dir.dot(hunter_to_prey)
 				if upwind_dot > 0.35:
 					scent_gain = 0.55 * upwind_dot * clampf(1.0 - dist / (float(prof.spook_dist) * 1.25), 0.1, 1.0)
@@ -341,14 +349,14 @@ func step_wildlife(stealth_sim: StealthSim, volume: VoxelVolume = null) -> Array
 				var atten := clampf(1.0 - dist / maxf(1.0, float(fs.radius_m)), 0.0, 1.0)
 				sound_gain = float(fs.loudness) * atten * 1.35
 
-			# 3. Sight (light exposure + crouch + voxel occlusion)
+			# 3. Sight (light exposure + crouch + voxel occlusion + vertical angle)
 			var light_info := stealth_sim.compute_light_exposure(s, volume)
 			var exposure := float(light_info.exposure)
 			var sight_gain := 0.0
 			var eff_sight := float(prof.sight_m) * (0.18 + 0.90 * exposure)
-			if dist <= eff_sight:
-				var prey_to_hunter := -to_prey / maxf(0.05, dist)
-				var in_fov := wfac.dot(prey_to_hunter) >= -0.20 # deer have wide peripheral vision (~200 deg)
+			if dist <= eff_sight and (dist < 1.25 or absf(apos.y - wpos.y) / maxf(0.05, dist) <= 0.866):
+				var prey_to_hunter := -to_prey / maxf(0.05, horiz_dist)
+				var in_fov := horiz_dist < 0.05 or wfac.dot(prey_to_hunter) >= -0.20 # deer have wide peripheral vision (~200 deg)
 				var los := stealth_sim.has_voxel_los(volume, wpos + Vector3(0, 1.0, 0), apos + Vector3(0, 1.0, 0))
 				if in_fov and bool(los.clear):
 					var posture := String(act.posture)
@@ -367,8 +375,19 @@ func step_wildlife(stealth_sim: StealthSim, volume: VoxelVolume = null) -> Array
 				flee_away_from = apos
 
 		if spooking_slot >= 0 or st == "spooked":
-			var flee_dir := Vector3(wpos.x - flee_away_from.x, 0.0, wpos.z - flee_away_from.z)
-			flee_dir = flee_dir.normalized() if flee_dir.length_squared() > 1e-6 else wfac
+			if spooking_slot >= 0:
+				w["last_threat_pos"] = flee_away_from
+				w["has_threat_pos"] = true
+			var flee_dir := wfac
+			if spooking_slot >= 0:
+				var fd := Vector3(wpos.x - flee_away_from.x, 0.0, wpos.z - flee_away_from.z)
+				if fd.length_squared() > 1e-6:
+					flee_dir = fd.normalized()
+			elif bool(w.get("has_threat_pos", false)):
+				var tpos: Vector3 = w.last_threat_pos
+				var fd := Vector3(wpos.x - tpos.x, 0.0, wpos.z - tpos.z)
+				if fd.length_squared() > 1e-6:
+					flee_dir = fd.normalized()
 			_leave_track(w, flee_dir)
 			w["pos"] = wpos + flee_dir * 7.5
 			w["facing"] = flee_dir
@@ -461,6 +480,8 @@ func attempt_hunt_shot(
 	else:
 		w["state"] = "spooked"
 		w["spooked_by_slot"] = slot
+		w["last_threat_pos"] = apos
+		w["has_threat_pos"] = true
 	return {
 		ok = true,
 		entity_id = entity_id,
@@ -583,6 +604,7 @@ func to_dict() -> Dictionary:
 		akeys.sort()
 		for ak: Variant in akeys:
 			aw_out[str(ak)] = float((w.awareness_by_slot as Dictionary)[ak])
+		var ltp: Vector3 = w.get("last_threat_pos", Vector3.ZERO)
 		wl_out[str(k)] = {
 			entity_id = int(w.entity_id),
 			species = String(w.species),
@@ -596,6 +618,8 @@ func to_dict() -> Dictionary:
 			spooked_by_slot = int(w.spooked_by_slot),
 			downed_by_slot = int(w.downed_by_slot),
 			dressed_by_slot = int(w.dressed_by_slot),
+			last_threat_pos = [ltp.x, ltp.y, ltp.z],
+			has_threat_pos = bool(w.get("has_threat_pos", false)),
 			tracks_persist_ticks = int(w.tracks_persist_ticks),
 		}
 
@@ -657,9 +681,22 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "forage_hunt_not_dict", kernel = null}
 	var src: Dictionary = d
-	var fh := ForageHunt.new(p_data, int(src.get("world_seed", 1337)), String(src.get("season", "autumn")))
-	fh.current_tick = maxi(0, int(src.get("current_tick", 0)))
-	fh._track_seq = maxi(0, int(src.get("track_seq", 0)))
+	var seed_p := SgRng.as_int(src.get("world_seed", 1337))
+	if not bool(seed_p.ok):
+		return {ok = false, error = "invalid_world_seed", kernel = null}
+	var season_p := SgRng.as_string(src.get("season", "autumn"))
+	if not bool(season_p.ok) or not SEASON_FORAGE_MOD.has(String(season_p.value)):
+		return {ok = false, error = "invalid_season", kernel = null}
+	var tick_p := SgRng.as_int(src.get("current_tick", 0))
+	if not bool(tick_p.ok) or int(tick_p.value) < 0:
+		return {ok = false, error = "invalid_current_tick", kernel = null}
+	var tseq_p := SgRng.as_int(src.get("track_seq", 0))
+	if not bool(tseq_p.ok) or int(tseq_p.value) < 0:
+		return {ok = false, error = "invalid_track_seq", kernel = null}
+
+	var fh := ForageHunt.new(p_data, int(seed_p.value), String(season_p.value))
+	fh.current_tick = int(tick_p.value)
+	fh._track_seq = int(tseq_p.value)
 	var wv := _parse_vec3(src.get("wind_dir", [1.0, 0.0, 0.0]))
 	if not bool(wv.ok) or not fh.set_wind_dir(wv.value):
 		return {ok = false, error = "invalid_wind_dir", kernel = null}
@@ -677,22 +714,40 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 		var pv := _parse_vec3(nd.get("pos", null))
 		if not bool(pv.ok):
 			return {ok = false, error = "invalid_forage_node_pos", kernel = null}
-		var biome := String(nd.get("biome", ""))
-		var ing := String(nd.get("ingredient_id", ""))
+		var biome_p := SgRng.as_string(nd.get("biome", ""))
+		var ing_p := SgRng.as_string(nd.get("ingredient_id", ""))
+		var cat_p := SgRng.as_string(nd.get("category", "herb"))
+		var st_p := SgRng.as_string(nd.get("state", "ready"))
+		if not (bool(biome_p.ok) and bool(ing_p.ok) and bool(cat_p.ok) and bool(st_p.ok)):
+			return {ok = false, error = "invalid_forage_node_strings", kernel = null}
+		var biome := String(biome_p.value)
+		var ing := String(ing_p.value)
+		var nstate := String(st_p.value)
+		if not VALID_FORAGE_STATES.has(nstate):
+			return {ok = false, error = "invalid_forage_node_state", kernel = null}
 		if p_data != null and (not p_data.has_biome(biome) or not p_data.has_ingredient(ing)):
 			return {ok = false, error = "unknown_biome_or_ingredient", kernel = null}
+		var ch_p := SgRng.as_int(nd.get("charges", 0))
+		var mc_p := SgRng.as_int(nd.get("max_charges", 1))
+		var rt_p := SgRng.as_int(nd.get("regrow_ticks", 120))
+		var dep_p := SgRng.as_int(nd.get("depleted_at_tick", -1))
+		var reg_p := SgRng.as_int(nd.get("regrow_at_tick", -1))
+		if not (bool(ch_p.ok) and bool(mc_p.ok) and bool(rt_p.ok) and bool(dep_p.ok) and bool(reg_p.ok)):
+			return {ok = false, error = "invalid_forage_node_ints", kernel = null}
+		if int(ch_p.value) < 0 or int(mc_p.value) < 1 or int(rt_p.value) < 1:
+			return {ok = false, error = "invalid_forage_node_range", kernel = null}
 		fh.forage_nodes_by_id[String(nk).to_int()] = {
 			node_id = String(nk).to_int(),
 			biome = biome,
 			pos = pv.value,
 			ingredient_id = ing,
-			category = String(nd.get("category", "herb")),
-			charges = maxi(0, int(nd.get("charges", 0))),
-			max_charges = maxi(1, int(nd.get("max_charges", 1))),
-			regrow_ticks = maxi(1, int(nd.get("regrow_ticks", 120))),
-			depleted_at_tick = int(nd.get("depleted_at_tick", -1)),
-			regrow_at_tick = int(nd.get("regrow_at_tick", -1)),
-			state = String(nd.get("state", "ready")),
+			category = String(cat_p.value),
+			charges = int(ch_p.value),
+			max_charges = int(mc_p.value),
+			regrow_ticks = int(rt_p.value),
+			depleted_at_tick = int(dep_p.value),
+			regrow_at_tick = int(reg_p.value),
+			state = nstate,
 		}
 
 	var wl_map: Variant = src.get("wildlife_by_id", {})
@@ -707,74 +762,121 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 		var wd: Dictionary = wval
 		var pv := _parse_vec3(wd.get("pos", null))
 		var fv := _parse_vec3(wd.get("facing", [1.0, 0.0, 0.0]))
-		if not bool(pv.ok) or not bool(fv.ok):
+		var ltp := _parse_vec3(wd.get("last_threat_pos", [0.0, 0.0, 0.0]))
+		if not bool(pv.ok) or not bool(fv.ok) or not bool(ltp.ok):
 			return {ok = false, error = "invalid_wildlife_vec", kernel = null}
-		var sp := String(wd.get("species", ""))
+		var sp_p := SgRng.as_string(wd.get("species", ""))
+		var wb_p := SgRng.as_string(wd.get("biome", "mixed_forest"))
+		var wst_p := SgRng.as_string(wd.get("state", "grazing"))
+		var htp_p := SgRng.as_bool(wd.get("has_threat_pos", false))
+		if not (bool(sp_p.ok) and bool(wb_p.ok) and bool(wst_p.ok) and bool(htp_p.ok)):
+			return {ok = false, error = "invalid_wildlife_types", kernel = null}
+		var sp := String(sp_p.value)
+		var wbiome := String(wb_p.value)
+		var wstate := String(wst_p.value)
 		if not GAME_PROFILES.has(sp):
 			return {ok = false, error = "unknown_wildlife_species", kernel = null}
+		if not VALID_WILDLIFE_STATES.has(wstate):
+			return {ok = false, error = "invalid_wildlife_state", kernel = null}
+		if p_data != null and not p_data.has_biome(wbiome):
+			return {ok = false, error = "unknown_wildlife_biome", kernel = null}
+		var hp_p := SgRng.as_float(wd.get("hp", 30.0))
+		var mhp_p := SgRng.as_float(wd.get("max_hp", 30.0))
+		if not bool(hp_p.ok) or not bool(mhp_p.ok) or float(hp_p.value) < 0.0 or float(mhp_p.value) < 1.0:
+			return {ok = false, error = "invalid_wildlife_hp", kernel = null}
+		var spk_p := SgRng.as_int(wd.get("spooked_by_slot", -1))
+		var dwn_p := SgRng.as_int(wd.get("downed_by_slot", -1))
+		var drs_p := SgRng.as_int(wd.get("dressed_by_slot", -1))
+		var tpt_p := SgRng.as_int(wd.get("tracks_persist_ticks", 240))
+		if not (bool(spk_p.ok) and bool(dwn_p.ok) and bool(drs_p.ok) and bool(tpt_p.ok)):
+			return {ok = false, error = "invalid_wildlife_ints", kernel = null}
+		if int(spk_p.value) < -1 or int(dwn_p.value) < -1 or int(drs_p.value) < -1 or int(tpt_p.value) < 1:
+			return {ok = false, error = "invalid_wildlife_int_range", kernel = null}
 		var aw_in: Variant = wd.get("awareness_by_slot", {})
+		if not (aw_in is Dictionary):
+			return {ok = false, error = "invalid_wildlife_awareness_map", kernel = null}
 		var aw_out: Dictionary = {}
-		if aw_in is Dictionary:
-			for ak: Variant in (aw_in as Dictionary).keys():
-				if not String(ak).is_valid_int() or String(ak).to_int() < 0:
-					return {ok = false, error = "invalid_wildlife_slot", kernel = null}
-				var awv := float((aw_in as Dictionary)[ak])
-				if not is_finite(awv):
-					return {ok = false, error = "nan_wildlife_awareness", kernel = null}
-				aw_out[String(ak).to_int()] = clampf(awv, 0.0, 1.0)
+		for ak: Variant in (aw_in as Dictionary).keys():
+			if not String(ak).is_valid_int() or String(ak).to_int() < 0:
+				return {ok = false, error = "invalid_wildlife_slot", kernel = null}
+			var awp := SgRng.as_float((aw_in as Dictionary)[ak])
+			if not bool(awp.ok):
+				return {ok = false, error = "nan_wildlife_awareness", kernel = null}
+			aw_out[String(ak).to_int()] = clampf(float(awp.value), 0.0, 1.0)
 		fh.wildlife_by_id[String(wk).to_int()] = {
 			entity_id = String(wk).to_int(),
 			species = sp,
-			biome = String(wd.get("biome", "mixed_forest")),
+			biome = wbiome,
 			pos = pv.value,
 			facing = fv.value,
-			hp = maxf(0.0, float(wd.get("hp", 30.0))),
-			max_hp = maxf(1.0, float(wd.get("max_hp", 30.0))),
-			state = String(wd.get("state", "grazing")),
+			hp = float(hp_p.value),
+			max_hp = float(mhp_p.value),
+			state = wstate,
 			awareness_by_slot = aw_out,
-			spooked_by_slot = int(wd.get("spooked_by_slot", -1)),
-			downed_by_slot = int(wd.get("downed_by_slot", -1)),
-			dressed_by_slot = int(wd.get("dressed_by_slot", -1)),
-			tracks_persist_ticks = maxi(1, int(wd.get("tracks_persist_ticks", 240))),
+			spooked_by_slot = int(spk_p.value),
+			downed_by_slot = int(dwn_p.value),
+			dressed_by_slot = int(drs_p.value),
+			last_threat_pos = ltp.value,
+			has_threat_pos = bool(htp_p.value),
+			tracks_persist_ticks = int(tpt_p.value),
 		}
 
 	var tr_arr: Variant = src.get("tracks", [])
-	if tr_arr is Array:
-		for tv: Variant in (tr_arr as Array):
-			if not (tv is Dictionary):
-				return {ok = false, error = "invalid_track_row", kernel = null}
-			var td: Dictionary = tv
-			var tp := _parse_vec3(td.get("pos", null))
-			var tdir := _parse_vec3(td.get("dir", [1.0, 0.0, 0.0]))
-			if not bool(tp.ok) or not bool(tdir.ok):
-				return {ok = false, error = "invalid_track_vec", kernel = null}
-			fh.tracks.append({
-				track_id = int(td.get("track_id", 0)),
-				entity_id = int(td.get("entity_id", 0)),
-				species = String(td.get("species", "")),
-				pos = tp.value,
-				dir = tdir.value,
-				created_tick = maxi(0, int(td.get("created_tick", 0))),
-				expires_tick = maxi(0, int(td.get("expires_tick", 0))),
-			})
+	if not (tr_arr is Array):
+		return {ok = false, error = "invalid_tracks_list", kernel = null}
+	for tv: Variant in (tr_arr as Array):
+		if not (tv is Dictionary):
+			return {ok = false, error = "invalid_track_row", kernel = null}
+		var td: Dictionary = tv
+		var tp := _parse_vec3(td.get("pos", null))
+		var tdir := _parse_vec3(td.get("dir", [1.0, 0.0, 0.0]))
+		if not bool(tp.ok) or not bool(tdir.ok):
+			return {ok = false, error = "invalid_track_vec", kernel = null}
+		var tid_p := SgRng.as_int(td.get("track_id", 0))
+		var eid_p := SgRng.as_int(td.get("entity_id", 0))
+		var ct_p := SgRng.as_int(td.get("created_tick", 0))
+		var et_p := SgRng.as_int(td.get("expires_tick", 0))
+		var tsp_p := SgRng.as_string(td.get("species", ""))
+		if not (bool(tid_p.ok) and bool(eid_p.ok) and bool(ct_p.ok) and bool(et_p.ok) and bool(tsp_p.ok)):
+			return {ok = false, error = "invalid_track_fields", kernel = null}
+		if int(ct_p.value) < 0 or int(et_p.value) < 0:
+			return {ok = false, error = "invalid_track_ticks", kernel = null}
+		fh.tracks.append({
+			track_id = int(tid_p.value),
+			entity_id = int(eid_p.value),
+			species = String(tsp_p.value),
+			pos = tp.value,
+			dir = tdir.value,
+			created_tick = int(ct_p.value),
+			expires_tick = int(et_p.value),
+		})
 
 	var insp_map: Variant = src.get("inspected_tracks_by_slot", {})
-	if insp_map is Dictionary:
-		for ik: Variant in (insp_map as Dictionary).keys():
-			if not String(ik).is_valid_int() or String(ik).to_int() < 0:
-				return {ok = false, error = "invalid_inspected_slot", kernel = null}
-			var arr: Array = []
-			var raw_a: Variant = (insp_map as Dictionary)[ik]
-			if raw_a is Array:
-				for x: Variant in (raw_a as Array):
-					arr.append(int(x))
-			fh.inspected_tracks_by_slot[String(ik).to_int()] = arr
+	if not (insp_map is Dictionary):
+		return {ok = false, error = "invalid_inspected_map", kernel = null}
+	for ik: Variant in (insp_map as Dictionary).keys():
+		if not String(ik).is_valid_int() or String(ik).to_int() < 0:
+			return {ok = false, error = "invalid_inspected_slot", kernel = null}
+		var raw_a: Variant = (insp_map as Dictionary)[ik]
+		if not (raw_a is Array):
+			return {ok = false, error = "invalid_inspected_list", kernel = null}
+		var arr: Array = []
+		for x: Variant in (raw_a as Array):
+			var xp := SgRng.as_int(x)
+			if not bool(xp.ok):
+				return {ok = false, error = "invalid_inspected_id", kernel = null}
+			arr.append(int(xp.value))
+		fh.inspected_tracks_by_slot[String(ik).to_int()] = arr
 
 	var ser_map: Variant = src.get("op_serial_by_slot", {})
-	if ser_map is Dictionary:
-		for sk: Variant in (ser_map as Dictionary).keys():
-			if not String(sk).is_valid_int() or String(sk).to_int() < 0:
-				return {ok = false, error = "invalid_serial_slot", kernel = null}
-			fh.op_serial_by_slot[String(sk).to_int()] = maxi(0, int((ser_map as Dictionary)[sk]))
+	if not (ser_map is Dictionary):
+		return {ok = false, error = "invalid_serial_map", kernel = null}
+	for sk: Variant in (ser_map as Dictionary).keys():
+		if not String(sk).is_valid_int() or String(sk).to_int() < 0:
+			return {ok = false, error = "invalid_serial_slot", kernel = null}
+		var sv_p := SgRng.as_int((ser_map as Dictionary)[sk])
+		if not bool(sv_p.ok) or int(sv_p.value) < 0:
+			return {ok = false, error = "invalid_serial_value", kernel = null}
+		fh.op_serial_by_slot[String(sk).to_int()] = int(sv_p.value)
 
 	return {ok = true, error = "", kernel = fh}

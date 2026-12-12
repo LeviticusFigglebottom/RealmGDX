@@ -99,13 +99,13 @@ func load_all() -> Dictionary:
 	for req_mat: String in [
 		"ferrous.bog", "ferrous.bloom", "cuprous.copper", "cuprous.tin",
 		"noble.silver", "fuel.coal", "stone.flint", "glassy.obsidian",
-		"fuel.peat", "add.lime", "hide.raw", "fur.pelt", "mon.bone",
+		"fuel.peat", "add.lime", "wood.oak", "hide.raw", "fur.pelt", "mon.bone",
 	]:
 		if not materials_by_id.has(req_mat):
 			errors.append("missing_material:%s" % req_mat)
 
 	for req_ing: String in [
-		"meat.game", "meat.fowl", "fat.animal", "mushroom.common",
+		"meat.game", "meat.fowl", "fish.lean", "fat.animal", "mushroom.common",
 		"berry", "nut", "herb.mild", "herb.bitter", "root_veg",
 		"greens", "grain.fine", "grain.hardy", "grain.paddy",
 		"monster.fungal_flesh",
@@ -155,7 +155,7 @@ func get_biome(biome_id: String) -> Dictionary:
 
 
 ## Returns deterministic sorted forage pool for a biome from real `data/crafting/ingredients.json` weights.
-## Native biome entries receive full weight; wildcard `*` entries receive reduced fallback weight (0.25x)
+## Native biome entries receive full weight; wildcard `*` entries receive reduced fallback weight (0.20x)
 ## and are excluded from subterranean `underdeep` so underground caves only grow subterranean flora/fungi.
 func biome_forage_pool(biome_id: String) -> Array[Dictionary]:
 	var pool: Array[Dictionary] = []
@@ -186,13 +186,15 @@ func biome_forage_pool(biome_id: String) -> Array[Dictionary]:
 			weight = float(bm["*"]) * 0.20
 		if weight <= 0.0:
 			continue
+		var econ_v: Variant = row.get("economy", {})
+		var econ: Dictionary = econ_v if econ_v is Dictionary else {}
 		pool.append({
 			ingredient_id = iid,
 			category = cat,
 			weight = weight,
 			native = native,
-			good = String((row.get("economy", {}) as Dictionary).get("good", "food")),
-			value = float((row.get("economy", {}) as Dictionary).get("value", 0.2)),
+			good = String(econ.get("good", "food")),
+			value = float(econ.get("value", 0.2)),
 		})
 	return pool
 
@@ -220,8 +222,8 @@ func _read_json(abs_path: String, errors: Array[String]) -> Variant:
 	if f == null:
 		errors.append("unreadable_file:%s" % abs_path)
 		return null
-	var parsed: Variant = JSON.parse_string(f.get_as_text())
-	if parsed == null:
+	var parser := JSON.new()
+	if parser.parse(f.get_as_text()) != OK:
 		errors.append("invalid_json:%s" % abs_path)
 		return null
-	return parsed
+	return parser.data

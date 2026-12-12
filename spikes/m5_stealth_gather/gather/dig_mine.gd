@@ -176,6 +176,8 @@ func strike_voxel(
 ) -> Dictionary:
 	if slot < 0:
 		return {ok = false, error = "invalid_slot"}
+	if tick < 0:
+		return {ok = false, error = "invalid_tick"}
 	if volume == null:
 		return {ok = false, error = "null_volume"}
 	if not TOOL_DEFS.has(tool_id):
@@ -330,9 +332,11 @@ func excavate_voxel(
 	tick: int = 0,
 	max_strikes: int = 12
 ) -> Dictionary:
+	if max_strikes <= 0:
+		return {ok = false, error = "invalid_max_strikes", strikes_used = 0}
 	var strikes := 0
 	var last_res: Dictionary = {ok = false, error = "no_strikes"}
-	for _i in maxi(1, max_strikes):
+	for _i in max_strikes:
 		strikes += 1
 		last_res = strike_voxel(slot, volume, cell, tool_id, skill, stealth_sim, tick)
 		if not bool(last_res.get("ok", false)):
@@ -399,19 +403,25 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "dig_mine_not_dict", kernel = null}
 	var src: Dictionary = d
-	var vs: Variant = src.get("voxel_scale", 0.25)
-	if not (vs is int or vs is float) or not is_finite(float(vs)) or float(vs) <= 0.01:
+	var seed_p := SgRng.as_int(src.get("world_seed", 1337))
+	if not bool(seed_p.ok):
+		return {ok = false, error = "invalid_world_seed", kernel = null}
+	var vs_p := SgRng.as_float(src.get("voxel_scale", 0.25))
+	if not bool(vs_p.ok) or float(vs_p.value) <= 0.01:
 		return {ok = false, error = "invalid_voxel_scale", kernel = null}
-	var dm := DigMine.new(p_data, int(src.get("world_seed", 1337)), float(vs))
+	var dm := DigMine.new(p_data, int(seed_p.value), float(vs_p.value))
 
 	var dmg_map: Variant = src.get("damage_by_cell", {})
 	if not (dmg_map is Dictionary):
 		return {ok = false, error = "invalid_damage_map", kernel = null}
 	for k: Variant in (dmg_map as Dictionary).keys():
-		var v: Variant = (dmg_map as Dictionary)[k]
-		if not (v is int or v is float) or not is_finite(float(v)) or float(v) < 0.0:
+		var ks := SgRng.as_string(k)
+		if not bool(ks.ok):
+			return {ok = false, error = "invalid_damage_key", kernel = null}
+		var vp := SgRng.as_float((dmg_map as Dictionary)[k])
+		if not bool(vp.ok) or float(vp.value) < 0.0:
 			return {ok = false, error = "invalid_damage_value", kernel = null}
-		dm.damage_by_cell[String(k)] = float(v)
+		dm.damage_by_cell[String(ks.value)] = float(vp.value)
 
 	var dlist: Variant = src.get("deltas", [])
 	if not (dlist is Array):
@@ -420,39 +430,57 @@ static func from_dict(d: Variant, p_data: SgData) -> Dictionary:
 		if not (item is Dictionary):
 			return {ok = false, error = "invalid_delta_row", kernel = null}
 		var row: Dictionary = item
-		var sl := int(row.get("slot", -1))
-		var y := int(row.get("y", 0))
-		if sl < 0 or y <= 0:
+		var sl_p := SgRng.as_int(row.get("slot", -1))
+		var tk_p := SgRng.as_int(row.get("tick", 0))
+		var xp := SgRng.as_int(row.get("x", null))
+		var yp := SgRng.as_int(row.get("y", null))
+		var zp := SgRng.as_int(row.get("z", null))
+		var ov_p := SgRng.as_int(row.get("old_vox", 0))
+		var nv_p := SgRng.as_int(row.get("new_vox", 0))
+		if not (bool(sl_p.ok) and bool(tk_p.ok) and bool(xp.ok) and bool(yp.ok) and bool(zp.ok) and bool(ov_p.ok) and bool(nv_p.ok)):
+			return {ok = false, error = "invalid_delta_field_type", kernel = null}
+		if int(sl_p.value) < 0 or int(yp.value) <= 0 or int(tk_p.value) < 0 or int(ov_p.value) < 0 or int(nv_p.value) < 0:
 			return {ok = false, error = "invalid_delta_slot_or_bedrock", kernel = null}
 		dm.deltas.append({
-			tick = maxi(0, int(row.get("tick", 0))),
-			slot = sl,
-			x = int(row.get("x", 0)),
-			y = y,
-			z = int(row.get("z", 0)),
-			old_vox = int(row.get("old_vox", 0)),
-			new_vox = int(row.get("new_vox", 0)),
+			tick = int(tk_p.value),
+			slot = int(sl_p.value),
+			x = int(xp.value),
+			y = int(yp.value),
+			z = int(zp.value),
+			old_vox = int(ov_p.value),
+			new_vox = int(nv_p.value),
 		})
 
 	var ser_map: Variant = src.get("op_serial_by_slot", {})
-	if ser_map is Dictionary:
-		for sk: Variant in (ser_map as Dictionary).keys():
-			if not String(sk).is_valid_int() or String(sk).to_int() < 0:
-				return {ok = false, error = "invalid_serial_slot", kernel = null}
-			dm.op_serial_by_slot[String(sk).to_int()] = maxi(0, int((ser_map as Dictionary)[sk]))
+	if not (ser_map is Dictionary):
+		return {ok = false, error = "invalid_serial_map", kernel = null}
+	for sk: Variant in (ser_map as Dictionary).keys():
+		if not String(sk).is_valid_int() or String(sk).to_int() < 0:
+			return {ok = false, error = "invalid_serial_slot", kernel = null}
+		var sv_p := SgRng.as_int((ser_map as Dictionary)[sk])
+		if not bool(sv_p.ok) or int(sv_p.value) < 0:
+			return {ok = false, error = "invalid_serial_value", kernel = null}
+		dm.op_serial_by_slot[String(sk).to_int()] = int(sv_p.value)
 
 	var st_map: Variant = src.get("stats_by_slot", {})
-	if st_map is Dictionary:
-		for sk: Variant in (st_map as Dictionary).keys():
-			if not String(sk).is_valid_int() or String(sk).to_int() < 0:
-				return {ok = false, error = "invalid_stats_slot", kernel = null}
-			var sv: Variant = (st_map as Dictionary)[sk]
-			if not (sv is Dictionary):
-				return {ok = false, error = "invalid_stats_row", kernel = null}
-			dm.stats_by_slot[String(sk).to_int()] = {
-				dug = maxi(0, int((sv as Dictionary).get("dug", 0))),
-				mined = maxi(0, int((sv as Dictionary).get("mined", 0))),
-				strikes = maxi(0, int((sv as Dictionary).get("strikes", 0))),
-			}
+	if not (st_map is Dictionary):
+		return {ok = false, error = "invalid_stats_map", kernel = null}
+	for sk: Variant in (st_map as Dictionary).keys():
+		if not String(sk).is_valid_int() or String(sk).to_int() < 0:
+			return {ok = false, error = "invalid_stats_slot", kernel = null}
+		var sv: Variant = (st_map as Dictionary)[sk]
+		if not (sv is Dictionary):
+			return {ok = false, error = "invalid_stats_row", kernel = null}
+		var sd: Dictionary = sv
+		var dp := SgRng.as_int(sd.get("dug", 0))
+		var mp := SgRng.as_int(sd.get("mined", 0))
+		var sp := SgRng.as_int(sd.get("strikes", 0))
+		if not (bool(dp.ok) and bool(mp.ok) and bool(sp.ok)) or int(dp.value) < 0 or int(mp.value) < 0 or int(sp.value) < 0:
+			return {ok = false, error = "invalid_stats_value", kernel = null}
+		dm.stats_by_slot[String(sk).to_int()] = {
+			dug = int(dp.value),
+			mined = int(mp.value),
+			strikes = int(sp.value),
+		}
 
 	return {ok = true, error = "", kernel = dm}
