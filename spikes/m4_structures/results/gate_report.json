@@ -1,0 +1,617 @@
+{
+  "biomes": {
+    "deepwood": {
+      "culture": "hedgefolk",
+      "granary_hash": "b60747a798c4",
+      "material_sig": "plank|turf|oldbark|doak|turf",
+      "palette_entries": 235,
+      "roof_style": "turf",
+      "signatures": 2,
+      "wall_mode": "plank"
+    },
+    "lakeland": {
+      "culture": "fenfolk",
+      "granary_hash": "595131a64dad",
+      "material_sig": "plaster|thatch|goak|whitewash|reedthatch",
+      "palette_entries": 234,
+      "roof_style": "thatch",
+      "signatures": 2,
+      "wall_mode": "plaster"
+    },
+    "mixed_forest": {
+      "culture": "hearthfolk",
+      "granary_hash": "888957e863f4",
+      "material_sig": "plank|shingle|oak|plank|shingle",
+      "palette_entries": 240,
+      "roof_style": "shingle",
+      "signatures": 2,
+      "wall_mode": "plank"
+    },
+    "pine_upland": {
+      "culture": "fjordfolk",
+      "granary_hash": "be4c4461d391",
+      "material_sig": "log|shingle|pinebark|logwall|slate",
+      "palette_entries": 227,
+      "roof_style": "shingle",
+      "signatures": 2,
+      "wall_mode": "log"
+    },
+    "temperate_meadow": {
+      "culture": "hearthfolk",
+      "granary_hash": "3d9fe38748f3",
+      "material_sig": "plaster|thatch|oak|plast|straw",
+      "palette_entries": 233,
+      "roof_style": "thatch",
+      "signatures": 2,
+      "wall_mode": "plaster"
+    },
+    "underdeep": {
+      "culture": "goblin_warren",
+      "granary_hash": "11af75a100d8",
+      "material_sig": "stone|none|dtimber|dstone|drock",
+      "palette_entries": 229,
+      "roof_style": "none",
+      "signatures": 2,
+      "wall_mode": "stone"
+    }
+  },
+  "controls": {
+    "blocked_door": {
+      "detected": true,
+      "violations": [
+        "floor_ground_low_reach:0",
+        "slot_unreachable:work/smithy_anvil",
+        "slot_unreachable:work/smithy_forge",
+        "slot_unreachable:shop/smithy_repair_counter"
+      ]
+    },
+    "blocked_stair": {
+      "detected": true,
+      "violations": [
+        "floor_upper_low_reach:0",
+        "stair_top_unreachable",
+        "stair_headroom:0<32",
+        "slot_unreachable:sleep/guest_room_1",
+        "slot_unreachable:sleep/guest_room_2"
+      ]
+    },
+    "dropped_slots": {
+      "count": 3,
+      "detected": true
+    },
+    "duplicate_biome": {
+      "detected": true
+    },
+    "floating_voxel": {
+      "detected": true,
+      "floating": 1
+    },
+    "lot_overflow": {
+      "detected": true,
+      "outside": 1
+    },
+    "no_collision": {
+      "detected": true,
+      "falls": 8,
+      "missing_cols": 896
+    },
+    "seed_flip": {
+      "detected": true
+    }
+  },
+  "gates": {
+    "biome_distinctness": {
+      "ok": true,
+      "unique_hashes": 6,
+      "unique_mats": 6
+    },
+    "collision_and_0_fall": {
+      "ok": true,
+      "structures": {
+        "bridge": {
+          "cols_tested": 625,
+          "drops_tested": 3,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "chapel": {
+          "cols_tested": 725,
+          "drops_tested": 4,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "charcoal_camp": {
+          "cols_tested": 728,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "fishery": {
+          "cols_tested": 868,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "granary": {
+          "cols_tested": 702,
+          "drops_tested": 4,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "grove_sanctuary": {
+          "cols_tested": 784,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "market_cross": {
+          "cols_tested": 729,
+          "drops_tested": 7,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "mine_head": {
+          "cols_tested": 896,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "sawmill": {
+          "cols_tested": 972,
+          "drops_tested": 4,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "smithy": {
+          "cols_tested": 728,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "tavern": {
+          "cols_tested": 896,
+          "drops_tested": 7,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "trading_post": {
+          "cols_tested": 728,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        },
+        "watermill": {
+          "cols_tested": 910,
+          "drops_tested": 5,
+          "fall_notes": [],
+          "falls": 0,
+          "missing_cols": 0,
+          "walk_frames": 50
+        }
+      }
+    },
+    "determinism": {
+      "ok": true
+    },
+    "ops_12": {
+      "ok": true
+    },
+    "room_slots": {
+      "ok": true
+    },
+    "static_lint": {
+      "hits": [],
+      "ok": true
+    },
+    "walkability": {
+      "ok": true
+    },
+    "zero_floating_and_containment": {
+      "ok": true
+    }
+  },
+  "ops": {
+    "anvil": {
+      "bounds": "[P: (59.0, 15.0, 60.0), S: (14.0, 18.0, 9.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 1017
+    },
+    "carved_post": {
+      "bounds": "[P: (60.0, 14.0, 60.0), S: (9.0, 40.0, 9.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 838
+    },
+    "charcoal_clamp": {
+      "bounds": "[P: (48.0, 14.0, 48.0), S: (33.0, 22.0, 33.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 11479
+    },
+    "forge_hearth": {
+      "bounds": "[P: (53.0, 14.0, 58.0), S: (24.0, 43.0, 12.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 7139
+    },
+    "headframe": {
+      "bounds": "[P: (53.0, 12.0, 53.0), S: (25.0, 65.0, 23.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 5583
+    },
+    "market_cross": {
+      "bounds": "[P: (50.0, 14.0, 50.0), S: (29.0, 63.0, 29.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 6953
+    },
+    "millstones": {
+      "bounds": "[P: (55.0, 15.0, 55.0), S: (19.0, 26.0, 23.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 3794
+    },
+    "net_rack": {
+      "bounds": "[P: (52.0, 14.0, 59.0), S: (25.0, 27.0, 10.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 699
+    },
+    "price_board": {
+      "bounds": "[P: (51.0, 14.0, 60.0), S: (27.0, 33.0, 9.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 1867
+    },
+    "saw_frame": {
+      "bounds": "[P: (51.0, 14.0, 57.0), S: (27.0, 32.0, 15.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 2427
+    },
+    "stone_arch_bridge": {
+      "bounds": "[P: (36.0, 7.0, 26.0), S: (57.0, 39.0, 77.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 57069
+    },
+    "waterwheel": {
+      "bounds": "[P: (40.0, 11.0, 61.0), S: (49.0, 45.0, 16.0)]",
+      "floating_x": 0,
+      "floating_z": 0,
+      "voxels": 7900
+    }
+  },
+  "signatures": {
+    "deepwood/charcoal_camp:deepwood": {
+      "floating": 0,
+      "hash": "efb117b16a42",
+      "ok": true,
+      "walk": true
+    },
+    "deepwood/grove_sanctuary:druid_grove": {
+      "floating": 0,
+      "hash": "6c8ea88cef80",
+      "ok": true,
+      "walk": true
+    },
+    "lakeland/bridge:lakeland": {
+      "floating": 0,
+      "hash": "e10c1d23e4b4",
+      "ok": true,
+      "walk": true
+    },
+    "lakeland/fishery:boathouse": {
+      "floating": 0,
+      "hash": "78ddd9bd1433",
+      "ok": true,
+      "walk": true
+    },
+    "mixed_forest/charcoal_camp:": {
+      "floating": 0,
+      "hash": "cb921f15c61b",
+      "ok": true,
+      "walk": true
+    },
+    "mixed_forest/sawmill:sawpit": {
+      "floating": 0,
+      "hash": "19ee2be95d2d",
+      "ok": true,
+      "walk": true
+    },
+    "pine_upland/mine_head:": {
+      "floating": 0,
+      "hash": "6ff7abdd8e31",
+      "ok": true,
+      "walk": true
+    },
+    "pine_upland/sawmill:water_sawmill": {
+      "floating": 0,
+      "hash": "418cfa52886c",
+      "ok": true,
+      "walk": true
+    },
+    "temperate_meadow/granary:tithe": {
+      "floating": 0,
+      "hash": "186258eea1ba",
+      "ok": true,
+      "walk": true
+    },
+    "temperate_meadow/watermill:undershot": {
+      "floating": 0,
+      "hash": "4cf00e8bee3c",
+      "ok": true,
+      "walk": true
+    },
+    "underdeep/market_cross:loot_market": {
+      "floating": 0,
+      "hash": "71bda768c234",
+      "ok": true,
+      "walk": true
+    },
+    "underdeep/mine_head:mine_hall": {
+      "floating": 0,
+      "hash": "90b841513db8",
+      "ok": true,
+      "walk": true
+    }
+  },
+  "structures": {
+    "bridge": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 2028
+      },
+      "hash": "de799de5b16500ea",
+      "min_headroom": 64,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 0,
+      "slots_total": 0,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "chapel": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 1767
+      },
+      "hash": "4b1dc1bdfdbc6bc3",
+      "min_headroom": 30,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 2,
+      "slots_total": 2,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "charcoal_camp": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 133,
+        "yard": 1552
+      },
+      "hash": "54d99980cb7067a4",
+      "min_headroom": 36,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "fishery": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 771,
+        "pier": 988
+      },
+      "hash": "890e41b900beef82",
+      "min_headroom": 26,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "granary": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 1113,
+        "upper": 1714
+      },
+      "hash": "001c484decb228e7",
+      "min_headroom": 26,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 2,
+      "slots_total": 2,
+      "stair_widths": [
+        16
+      ],
+      "stairs": 1,
+      "walk_violations": []
+    },
+    "grove_sanctuary": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 5683
+      },
+      "hash": "a59aea85498936e3",
+      "min_headroom": 50,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "market_cross": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 6340
+      },
+      "hash": "fb26b97f24a10449",
+      "min_headroom": 28,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 5,
+      "slots_total": 5,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "mine_head": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 494,
+        "yard": 2174
+      },
+      "hash": "9f4ba9ebbf2f7d04",
+      "min_headroom": 26,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "sawmill": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 1994,
+        "yard": 2862
+      },
+      "hash": "e8d7db2bdf789b52",
+      "min_headroom": 28,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 2,
+      "slots_total": 2,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "smithy": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 1008
+      },
+      "hash": "6c77eea2bd23ce84",
+      "min_headroom": 40,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [],
+      "stairs": 0,
+      "walk_violations": []
+    },
+    "tavern": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 2459,
+        "upper": 1974
+      },
+      "hash": "cecf24a452613fd4",
+      "min_headroom": 28,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 5,
+      "slots_total": 5,
+      "stair_widths": [
+        16
+      ],
+      "stairs": 1,
+      "walk_violations": []
+    },
+    "trading_post": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 1355,
+        "upper": 1229
+      },
+      "hash": "5c941aaecf888be1",
+      "min_headroom": 26,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [
+        16
+      ],
+      "stairs": 1,
+      "walk_violations": []
+    },
+    "watermill": {
+      "floating": 0,
+      "floating_sample": [],
+      "floors": {
+        "ground": 940,
+        "upper": 947
+      },
+      "hash": "4b906815d6c5309b",
+      "min_headroom": 26,
+      "outside": 0,
+      "slot_errors": [],
+      "slots_ok": 3,
+      "slots_total": 3,
+      "stair_widths": [
+        16
+      ],
+      "stairs": 1,
+      "walk_violations": []
+    }
+  },
+  "summary": {
+    "elapsed_ms": 175879,
+    "failed": 0,
+    "passed": 82,
+    "status": "PASS"
+  }
+}
