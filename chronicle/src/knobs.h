@@ -45,7 +45,7 @@ public:
     std::string preset_id;
 private:
     bool load_schema(const std::string& schema_path, std::string& err);
-    bool assign(const std::string& key, const json::Value& v, std::string& err, bool from_preset = false);
+    bool assign(const std::string& key, const json::Value& v, std::string& err, bool from_preset = false, bool from_save = false);
     std::vector<json::Value> values_;                 // [kKnobCount]
     std::vector<json::Value> enum_values_;            // [kKnobCount] schema values{} (enums), else Null
     std::vector<std::pair<std::string, std::string>> aliases_;                 // requested_aliases (rejected with hint)

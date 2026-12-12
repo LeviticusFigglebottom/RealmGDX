@@ -112,60 +112,20 @@ std::string dec_fp(const Dec& d) {
     return (d.neg ? std::string("-") : std::string()) + d.digits + "e" + std::to_string(d.exp);
 }
 
-// Convert a validated in-range exponent-spelled decimal to plain decimal text (for rules.cpp and KNOB).
-std::string dec_to_plain_text(const Dec& d) {
-    if (d.digits.empty()) return "0";
-    i64 L = (i64)d.digits.size();
-    i64 mag = L - 1 + d.exp;
-    if (d.exp >= 0) {
-        std::string s = d.neg ? "-" : "";
-        s += d.digits;
-        if (d.exp > 0) s.append((size_t)d.exp, '0');
-        return s;
-    }
-    if (mag <= -19) return "0";
-    i64 int_digits = (mag >= 0) ? (mag + 1) : 0;
-    i64 max_frac = 18 - int_digits;
-    if (max_frac < 0) max_frac = 0;
-    if (mag >= 0) {
-        std::string ip = d.digits.substr(0, (size_t)int_digits);
-        std::string fp = d.digits.substr((size_t)int_digits);
-        if ((i64)fp.size() > max_frac) fp.resize((size_t)max_frac);
-        while (!fp.empty() && fp.back() == '0') fp.pop_back();
-        std::string s = d.neg ? "-" : "";
-        s += ip;
-        if (!fp.empty()) { s += '.'; s += fp; }
-        return s;
-    }
-    i64 lz = -mag - 1;
-    std::string fp;
-    if (lz < max_frac) {
-        fp.append((size_t)lz, '0');
-        i64 rem = max_frac - lz;
-        i64 take = std::min<i64>(L, rem);
-        fp.append(d.digits, 0, (size_t)take);
-        if (take < L && fp.size() == (size_t)max_frac && fp.back() == '0') fp.back() = '1';
-    }
-    while (!fp.empty() && fp.back() == '0') fp.pop_back();
-    if (fp.empty()) return "0";
-    return (d.neg ? std::string("-0.") : std::string("0.")) + fp;
-}
-
-// Exact Q16.16 conversion with round-half-to-even and saturation; 17 fractional digits + sticky bit
+// Exact Q47.16 conversion with round-half-to-even and saturation; 17 fractional digits + sticky bit
 // is mathematically exact for all decimals because 1/(2*65536) = 5^17 / 10^17 terminates at 17 digits.
-fx dec_to_fx(const Dec& d) {
+fxl dec_to_fxl(const Dec& d) {
     if (d.digits.empty()) return 0;
     i64 L = (i64)d.digits.size();
     i64 mag = L - 1 + d.exp;
-    if (mag >= 5) return d.neg ? FX_MIN : FX_MAX;
+    if (mag >= 15) return d.neg ? FXL_MIN : FXL_MAX;
     if (mag <= -7) return 0;
     if (d.exp >= 0) {
         i128 val = 0;
         for (char c : d.digits) val = val * 10 + (c - '0');
         for (i64 k = 0; k < d.exp; ++k) val *= 10;
         i128 q = val * 65536;
-        if (d.neg) q = -q;
-        return q > (i128)FX_MAX ? FX_MAX : (q < (i128)FX_MIN ? FX_MIN : (fx)q);
+        return sat64(d.neg ? -q : q);
     }
     i64 keep = std::min<i64>(L, mag + 18);
     bool sticky = keep < L;
@@ -177,8 +137,102 @@ fx dec_to_fx(const Dec& d) {
     for (i64 k = 0; k < kept_frac; ++k) den *= 10;
     i128 q = num / den, r = num % den;
     if (r * 2 > den || (r * 2 == den && (sticky || (q & 1)))) ++q;
-    if (d.neg) q = -q;
-    return q > (i128)FX_MAX ? FX_MAX : (q < (i128)FX_MIN ? FX_MIN : (fx)q);
+    return sat64(d.neg ? -q : q);
+}
+
+fx dec_to_fx(const Dec& d) {
+    return fx_narrow(dec_to_fxl(d));
+}
+
+// True iff rules.cpp::parse_fxl accepts `text` directly without rejecting or overflowing `r * 2`.
+bool fits_parse_fxl(const std::string& text) {
+    i128 digits = 0;
+    int frac = 0;
+    bool dot = false;
+    size_t i = 0;
+    if (i < text.size() && (text[i] == '-' || text[i] == '+')) ++i;
+    for (; i < text.size(); ++i) {
+        char c = text[i];
+        if (c == '.') { dot = true; continue; }
+        if (c < '0' || c > '9') return false;
+        if (digits > (i128)1000000000000000000ll) return false;
+        digits = digits * 10 + (c - '0');
+        if (dot) ++frac;
+    }
+    return frac <= 37;
+}
+
+std::string format_plain(bool neg, const std::string& digits, i64 int_digits) {
+    if (int_digits > 0) {
+        std::string ip = digits.substr(0, (size_t)int_digits);
+        std::string fp = digits.substr((size_t)int_digits);
+        while (!fp.empty() && fp.back() == '0') fp.pop_back();
+        std::string s = neg ? "-" : "";
+        s += ip;
+        if (!fp.empty()) { s += '.'; s += fp; }
+        return s;
+    }
+    std::string fp = digits;
+    while (!fp.empty() && fp.back() == '0') fp.pop_back();
+    if (fp.empty()) return "0";
+    return (neg ? std::string("-0.") : std::string("0.")) + fp;
+}
+
+// Convert a validated in-range decimal to plain decimal text accepted by rules.cpp::parse_fxl
+// while preserving exact Q47.16 / Q16.16 round-half-even value (and schema range bounds).
+std::string dec_to_plain_text(const Dec& d) {
+    if (d.digits.empty()) return "0";
+    i64 L = (i64)d.digits.size();
+    i64 mag = L - 1 + d.exp;
+    if (d.exp >= 0) {
+        std::string s = d.neg ? "-" : "";
+        s += d.digits;
+        if (d.exp > 0) s.append((size_t)d.exp, '0');
+        return s;
+    }
+    // rules.cpp::parse_fxl checks `digits > 10^18` before appending each digit, so any decimal
+    // with <= 19 total digits (and <= 19 fractional digits for |d| < 1) parses directly.
+    constexpr i64 kMaxDigits = 19;
+    if (mag < -kMaxDigits) return "0";
+    if (mag >= 0) {
+        i64 int_digits = mag + 1;
+        if (L <= kMaxDigits) return format_plain(d.neg, d.digits, int_digits);
+        i64 max_frac = kMaxDigits - int_digits;
+        if (max_frac < 0) max_frac = 0;
+        std::string floor_digits = d.digits.substr(0, (size_t)(int_digits + max_frac));
+        std::string s_floor = format_plain(d.neg, floor_digits, int_digits);
+        Dec df;
+        if (parse_dec(s_floor, true, df) && dec_to_fxl(df) == dec_to_fxl(d)) return s_floor;
+        // Truncating crossed a Q47.16 half-ULP boundary: step 1 ULP in the last emitted decimal place
+        // away from zero. For every int_digits <= 14 (10^-max_frac <= 1e-5 < 1/65536), this lands
+        // strictly inside the target Q47.16 bucket while remaining within any schema bound.
+        std::string ceil_digits = floor_digits;
+        i64 ceil_int_digits = int_digits;
+        size_t p = ceil_digits.size();
+        while (p > 0 && ceil_digits[p - 1] == '9') { ceil_digits[p - 1] = '0'; --p; }
+        if (p > 0) ++ceil_digits[p - 1];
+        else { ceil_digits.insert(ceil_digits.begin(), '1'); ++ceil_int_digits; }
+        return format_plain(d.neg, ceil_digits, ceil_int_digits);
+    }
+    i64 lz = -mag - 1;
+    if (lz + L <= kMaxDigits) {
+        std::string fp((size_t)lz, '0');
+        fp += d.digits;
+        return format_plain(d.neg, fp, 0);
+    }
+    std::string floor_fp((size_t)lz, '0');
+    floor_fp.append(d.digits, 0, (size_t)(kMaxDigits - lz));
+    std::string s_floor = format_plain(d.neg, floor_fp, 0);
+    Dec df;
+    if (parse_dec(s_floor, true, df) && dec_to_fxl(df) == dec_to_fxl(d)) return s_floor;
+    std::string ceil_fp = floor_fp;
+    size_t p = ceil_fp.size();
+    while (p > 0 && ceil_fp[p - 1] == '9') { ceil_fp[p - 1] = '0'; --p; }
+    if (p > 0) {
+        ++ceil_fp[p - 1];
+        return format_plain(d.neg, ceil_fp, 0);
+    }
+    return d.neg ? "-1" : "1";
 }
 
 bool parse_json_int(const std::string& text, i64& out) {
@@ -265,7 +319,7 @@ bool Knobs::find(const std::string& key, KnobId& out) {
     return false;
 }
 
-bool Knobs::assign(const std::string& key0, const json::Value& v0, std::string& err, bool from_preset) {
+bool Knobs::assign(const std::string& key0, const json::Value& v0, std::string& err, bool from_preset, bool from_save) {
     KnobId id;
     if (!find(key0, id)) {
         for (auto& a : aliases_) {
@@ -316,14 +370,16 @@ bool Knobs::assign(const std::string& key0, const json::Value& v0, std::string& 
         Dec d;
         if (!parse_dec(v.s, true, d)) { err = "invalid number '" + v.s + "' for '" + key0 + "'"; return false; }
         if (spec.flags & kKnobHasRange) {
-            Dec lo = dec_from_bound(spec.min_m, spec.min_e);
+            // R05_massive_settlements (rules.cpp) may auto-clamp settlement.density below its schema floor (0.1)
+            // down to >= 0 before writing the KNOB save header, so a resolved save table may carry [0, max].
+            Dec lo = (from_save && id == KnobId::settlement_density) ? Dec() : dec_from_bound(spec.min_m, spec.min_e);
             Dec hi = dec_from_bound(spec.max_m, spec.max_e);
             if (cmp_dec(d, lo) < 0 || cmp_dec(d, hi) > 0) {
                 err = "value " + v.s + " out of range for '" + key0 + "'";
                 return false;
             }
         }
-        if (d.has_exp) v.s = dec_to_plain_text(d);
+        if (d.has_exp || !fits_parse_fxl(v.s)) v.s = dec_to_plain_text(d);
         break;
     }
     case KnobType::Enum:
@@ -375,7 +431,7 @@ bool Knobs::assign(const std::string& key0, const json::Value& v0, std::string& 
                 err = "weight " + kv.second.s + " out of range for '" + key0 + "." + kv.first + "'";
                 return false;
             }
-            if (d.has_exp) kv.second.s = dec_to_plain_text(d);
+            if (d.has_exp || !fits_parse_fxl(kv.second.s)) kv.second.s = dec_to_plain_text(d);
         }
         break;
     }
@@ -414,7 +470,7 @@ bool Knobs::load_resolved(const std::string& schema_path, const std::string& tex
         if (eq == std::string::npos) continue;
         json::Value v; std::string e2;
         if (!json::parse(line.substr(eq + 1), v, e2)) { err = "bad knob line: " + line; return false; }
-        if (!assign(line.substr(0, eq), v, err)) return false;
+        if (!assign(line.substr(0, eq), v, err, false, true)) return false;
     }
     return true;
 }
