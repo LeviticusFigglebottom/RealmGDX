@@ -1,0 +1,12 @@
+; M6 Track 2 — Notables v2: Ambitions, 2 Succession Laws, Plots, and Policies With Surfaces
+config_version=5
+
+[application]
+
+config/name="REALM M6 Notables v2"
+config/features=PackedStringArray("4.8")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900

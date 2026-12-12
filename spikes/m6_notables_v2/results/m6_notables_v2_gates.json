@@ -1,0 +1,195 @@
+{
+  "all_passed": true,
+  "checks": [
+    {
+      "gate": "NV1",
+      "message": "Live Chronicle old_empire Y2 seeded deterministically: 2 realms, 40 settlements, 287 notables, 284 ambitions (6/6 kinds), live_H=0xab9e9813fb2f374d, sim_H=00c9dd6a6e306247",
+      "passed": true
+    },
+    {
+      "gate": "NV1",
+      "message": "All 6 ambition kinds assigned; stalled blockers opened 2 `ambition_blocked` Situations (core_index=8) for Baron Malrik & Abbess Maren",
+      "passed": true
+    },
+    {
+      "gate": "NV1",
+      "message": "Ambition lifecycle verified: 5/5 fulfilled (claim_seat, monopolize_trade, build_sanctuary, reform_law, raise_warband), 1 thwarted (crush_rival -> op=-100), Maren's ambition_blocked Situation closed (resolved), real fame/wealth/legitimacy deltas applied",
+      "passed": true
+    },
+    {
+      "gate": "NV1",
+      "message": "Negative controls: unknown notable, unknown ambition, self-blocker, duplicate ambition, >2 cap, and dead notable all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV1",
+      "message": "Audit regressions: Chronicle null/partial/empty seeding atomic (0 mutation); ambition self-target, unknown target, dead blocker, jailed boost & huge delta rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV2",
+      "message": "Same ruler death diverged cleanly: Primogeniture -> Prince Rowan Valen (weak=true, leg=-0.24, unr=+0.11) vs Elective -> Duke Corvin Thorne (6/9 votes, leg=+0.10, unr=-0.04)",
+      "passed": true
+    },
+    {
+      "gate": "NV2",
+      "message": "Player endorsement + bribe swung Elective council: Duke Corvin Thorne -> Lady Isolde Valen (9/10 votes, 8 electors swayed by Slot 0)",
+      "passed": true
+    },
+    {
+      "gate": "NV2",
+      "message": "Primogeniture chain & heirless crisis verified: sibling=Lady Isolde Valen, cadet=Lord Garren Westmarch, heirless -> interregnum (crisis=true, sit=7001, leg=-0.35)",
+      "passed": true
+    },
+    {
+      "gate": "NV2",
+      "message": "Negative controls: unknown law ('tanistry'), dead candidate endorsement, unknown realm, and interregnum double-death all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV2",
+      "message": "Audit regressions: elective 0-elector & 0-candidate interregnum crisis, post-succession endorsement clear & sitting-ruler bribe rejection, and 0-realm sim round-trip verified",
+      "passed": true
+    },
+    {
+      "gate": "NV3",
+      "message": "Same conspiracy diverged cleanly: Branch A unchecked -> EXECUTED (leader 100001 -> 100002) vs Branch B Slot 0 EXPOSED (3 jailed, 0 wanted, target alive)",
+      "passed": true
+    },
+    {
+      "gate": "NV3",
+      "message": "All 5/5 plot kinds & verbs verified: blackmail (+65 coin), warn_target (sec 0.76->0.28), join_plot, sabotage_granary (grain 1.00->1.45), embezzle_tithe, frame_rival, usurp_seat (exiled ruler) & lenient verdict (1 jailed, 3 wanted)",
+      "passed": true
+    },
+    {
+      "gate": "NV3",
+      "message": "Negative controls: inactive slot, unknown plot, re-exposing closed plot, unknown plot kind & self-target all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV3",
+      "message": "Audit regressions: ruler self-assassination, stale-target coup, usurper self-exile, repeat-warn spam, direct neg slot, dead-leader blackmail & ghost favor(0) all prevented",
+      "passed": true
+    },
+    {
+      "gate": "NV4",
+      "message": "All 6 policy tags validated 1:1 against data/cultures/_shared.json policy_tags",
+      "passed": true
+    },
+    {
+      "gate": "NV4",
+      "message": "Regime A (grain_tariff + curfew_watch): grain 1.00->1.28, tax 10%->19%, guard x1.50, fine x1.60, curfew=ON, unrest 0.14->0.35, approvals +1/-6, 0 proclamation leaks",
+      "passed": true
+    },
+    {
+      "gate": "NV4",
+      "message": "Regime B (free_charter) contrast verified: grain 0.85 vs 1.28, tax 5% vs 19%, fine x0.85 vs x1.60, unrest 0.02 vs 0.35; all 6 policies enact cleanly with 0 token leaks",
+      "passed": true
+    },
+    {
+      "gate": "NV4",
+      "message": "Negative controls: unauthorized non-ruler enact/repeal, unknown policy, duplicate policy, inactive repeal & unknown realm all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV4",
+      "message": "Audit regressions: conflicting policies (grain_tariff <-> free_charter + lobby), jailed ruler enact/repeal rejected, and compute_world_surfaces() verified read-only",
+      "passed": true
+    },
+    {
+      "gate": "NV5",
+      "message": "Bidirectional 2-player isolation exact: Slot0->Slot1 hash b305a68dad02a72d==b305a68dad02a72d, Slot1->Slot0 hash 5fe34668d5a4aeac==5fe34668d5a4aeac; departed Slot 1 rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV5",
+      "message": "Static lint across spikes/m6_notables_v2/**: 0 player-singleton hits, 0 unseeded global RNG hits",
+      "passed": true
+    },
+    {
+      "gate": "NV6",
+      "message": "Live Chronicle 64-bit EntityId mid-sim Save/Load exact (rid=0x0500000000000001, H=e334825fdb06b12d) + 15-day continuation exact (H+15d=0c61a16b2d706402)",
+      "passed": true
+    },
+    {
+      "gate": "NV6",
+      "message": "Lossless signed int64 (> 9e15, INT64_MAX, INT64_MIN, negative) JSON hex64 round-trip exact across world_seed, counters & huge player_slot",
+      "passed": true
+    },
+    {
+      "gate": "NV6",
+      "message": "Adversarial hardening (15 attack vectors): malformed JSON, tampered checksum, crafted schema/negative-slot/bad-law/bad-traits, NaN/Inf, negative slot/bribe & atomic rollback all rejected with 0 state mutation",
+      "passed": true
+    },
+    {
+      "gate": "NV6",
+      "message": "Extended snapshot & RNG audit regressions (11 vectors): non-dict from_dict, missing counters, OOB knobs, conflicting policies, corrupt settlement/notable/event/slot/lobby rows & full-int64 range draw all guarded with 0 mutation",
+      "passed": true
+    }
+  ],
+  "failed": 0,
+  "metrics": {
+    "nv1_live_and_ambitions": {
+      "ambition_blocked_situations": 2,
+      "ambitions_catalog_size": 6,
+      "fulfilled_count": 5,
+      "live_chronicle_hash": "0xab9e9813fb2f374d",
+      "live_notables": 287,
+      "live_realms": 2,
+      "live_settlements": 40,
+      "thwarted_count": 1
+    },
+    "nv2_succession": {
+      "elective_legitimacy_after": 0.82,
+      "elective_successor": "Duke Corvin Thorne",
+      "elective_unrest_delta": -0.04,
+      "elective_votes": "6/9",
+      "heirless_crisis_triggered": true,
+      "player_swayed_electors": 8,
+      "player_swung_successor": "Lady Isolde Valen",
+      "primogeniture_legitimacy_after": 0.48,
+      "primogeniture_successor": "Prince Rowan Valen",
+      "primogeniture_unrest_delta": 0.11
+    },
+    "nv3_plots": {
+      "blackmail_payout": 65,
+      "exposed_arrested": 3,
+      "exposed_state": "exposed",
+      "exposed_wanted": 0,
+      "plot_id": 5001,
+      "sabotage_grain_price_after": 1.45,
+      "sabotage_grain_price_before": 1.0,
+      "unchecked_new_leader": 100002,
+      "unchecked_state": "executed"
+    },
+    "nv4_policies": {
+      "proclamation_token_leaks": 0,
+      "proclamations_rendered": 8,
+      "regime_a_fine_mult": 1.6,
+      "regime_a_grain_price": 1.28,
+      "regime_a_guard_mult": 1.5,
+      "regime_a_unrest": 0.35,
+      "regime_b_fine_mult": 0.85,
+      "regime_b_grain_price": 0.85,
+      "regime_b_unrest": 0.02
+    },
+    "nv5_multiplayer_and_lint": {
+      "rng_lint_hits": 0,
+      "singleton_lint_hits": 0,
+      "slot0_hash": "5fe34668d5a4aeac",
+      "slot1_post_hash": "76597e3f2de62711",
+      "slot1_pre_hash": "b305a68dad02a72d"
+    },
+    "nv6_save_load": {
+      "forward_15d_hash": "0c61a16b2d706402",
+      "int64_lossless": true,
+      "live_bundle_hash": "e334825fdb06b12d",
+      "slot0_hash": "26204a4d00da4e18",
+      "slot1_hash": "efe12fe1e64c1bf1"
+    }
+  },
+  "passed": 25,
+  "suite": "m6_notables_v2",
+  "suite_hash": "f24020521a6b195e",
+  "total": 25
+}
