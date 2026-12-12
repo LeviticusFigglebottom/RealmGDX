@@ -436,13 +436,16 @@ Every item of §19.1 was checked against `chronicle/` at main `e114c69`. The lis
   lines and nothing worse. The PractRand script now uses doubling checkpoints, counts "unusual" lines and treats
   an RNG_test crash as a failure (README "PractRand").
 
-Open contract questions:
+Open contract questions **(resolved — adopted in SIM_CONTRACT v0.4)**:
 1. Item 3 says MON_Raid/Migrate keeps its first knob, so `MON_Migrate` is bound to `monsters.raid_rate`; the §13.3
    row note says MON_Migrate scales by the second knob (`monsters.migration_rate`). Chronicle kept the first knob
    until the S11 pass (§2), which bound `MON_Migrate` to `monsters.migration_rate` (the row note). Nothing draws
-   the stream yet, so `tests/streams_bind.sh` gates the binding directly (§11). The question for the contract owner
-   remains: which of the two texts is meant.
-2. Should §19.1 item 17 (or §20.5) name the per-chunk version in the delta header, as done here?
+   the stream yet, so `tests/streams_bind.sh` gates the binding directly (§11). **Adopted in SIM_CONTRACT v0.4 (§13.3,
+   §19.1 item 3):** `MON_Migrate` scales by `monsters.migration_rate` (`MON_Raid`/`MON_Hunt` scale by
+   `monsters.raid_rate`).
+2. Should §19.1 item 17 (or §20.5) name the per-chunk version in the delta header, as done here? **Adopted in
+   SIM_CONTRACT v0.4 (§15.3, §19.1 item 17, §20.5):** `DLT2` per-table `u16 chunk_version` headers and mismatch refusal
+   are codified.
 
 Outside §19.1 but seen during the audit (not changed, since each would move goldens or is later work):
 - Streams that draw but are not bound to a scale knob under §13.2: GEN_Name, GEN_Attributes, the WG_* worldgen
@@ -484,14 +487,15 @@ first by owner wealth, then slot; the farm's barn with it; rebuilt in the town's
 `reoccupied`. Plots: one Map cell (16 m) each, a square spiral round the green skipping the road corridors toward
 each route neighbour; roads in the descriptor run from the green to the footprint edge toward those neighbours.
 
-**Proposed deviations (for the contract owner):**
-1. Building `history` rows are `{event, tick, change, detail}`, not bare `EventId`s: moving in/out and partial
-   rebuilds have no Event of their own in the M1 log (`event` = the Event, or the one it answers, 0 = none).
-2. Conversions are recorded in the history but emit no `BuildingConverted` event, and per-building burn emits no
-   per-building `BuildingBurned`: new events would change the event log and the behaviour of every other system.
-   They belong with `build_queue` and per-building `FIRE_Spread` (below).
-3. Site `biome` holds the core biome class (the theme maps it to the registry biome); settlement Sites keep
-   `population`/`threat` 0 (the Settlement owns them).
+**Proposed deviations (adopted in SIM_CONTRACT v0.4):**
+1. **Adopted in v0.4 (§6.5):** Building `history` rows are `BuildingMark {event, tick, change, detail}`, not bare
+   `EventId`s: moving in/out and partial rebuilds have no Event of their own in the M1 log (`event` = the Event, or the
+   one it answers, `0` = none).
+2. **Adopted in v0.4 (§6.5, §12):** Conversions are recorded in the history (`converted`) without emitting a
+   `BuildingConverted` event, and per-building burns (`burned`) emit no per-building `BuildingBurned` while
+   `build_queue` (`BuildIntent{convert}`) and per-building `FIRE_Spread` remain staged.
+3. **Adopted in v0.4 (§6.9):** Site `biome` holds the core biome class (`BiomeClass`; the theme maps it to the registry
+   biome in `SiteDescriptor`); settlement Sites keep `population`/`threat` 0 (the Settlement owns them).
 
 **Still staged / not done:** `Settlement.build_queue` (BuildIntent, [M3]); per-building hourly fire spread
 (§12 "outside the Bubble once Buildings exist"); `Province.biome_share` and `Faction.heraldry_seed` ([M3], not
@@ -551,5 +555,6 @@ hashes, round trip and players MATCH); `tests/godot_site` CTL 10,435 / IGN 12,40
 
 **Still open:** S11 4 s target (400 x 100 y, two run_m1 runs on a loaded PC: 13.5-14.2 s at 1 thread, 11.6-12.7 s at 6; 2.8-3.5x over). Vacant houses still
 accumulate (Old Empire s1 y100: 14,275 buildings for 40 towns; Galormar 1,839 buildings for 723 households after
-its boom). With overlap now forbidden, a booming town grows round a close neighbour instead of into it. Neither
-`BF_CLEARED`/`cleared` nor the cross-settlement plot rule is in SIM_CONTRACT yet (proposed deviations 4 and 5).
+its boom). With overlap now forbidden, a booming town grows round a close neighbour instead of into it. Both proposed
+deviations 4 (`BF_CLEARED` = 64 / `cleared` history change and cleared-plot reuse, §6.5 & §12) and 5 (cross-settlement
+lot non-overlap invariant `lot_overlaps() == 0`, §6.5 & §6.9) are now **adopted in SIM_CONTRACT v0.4**.

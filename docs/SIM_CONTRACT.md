@@ -1,9 +1,10 @@
 # REALM: Simulation Contract (`SIM_CONTRACT.md`)
 
-*Contract version **0.3** (registry integration pass), 2026-12-10. Binding for every agent writing Chronicle, Bubble,
-content-planner, save or UI code. Parent documents: `docs/GAME_PLAN.md` (§3 architecture, §8 owner decisions, both
-binding), `docs/MULTIPLAYER_READY.md` (binding from M1, made concrete in §20 here) and `docs/SPEC.md` (the ported
-engine, bit-exact). What changed in 0.3 and what Chronicle code must change to conform: §19.1.*
+*Contract version **0.4** (M3 Chronicle deviations adopted + M4 wire formats pinned), 2026-12-12. Binding for every agent
+writing Chronicle, Bubble, content-planner, save or UI code. Parent documents: `docs/GAME_PLAN.md` (§3 architecture,
+§8 owner decisions, both binding), `docs/MULTIPLAYER_READY.md` (binding from M1, made concrete in §20 here) and
+`docs/SPEC.md` (the ported engine, bit-exact). What changed in 0.4 and what Chronicle code must change to conform:
+§19.2 (v0.3 conformance: §19.1).*
 
 **How to read this.** Every rule is binding unless it is tagged **[PROVISIONAL]**. A provisional rule is the answer to
 code against today; it may change at the milestone named next to it, and the change will bump the contract's minor
@@ -293,7 +294,7 @@ convention:
 | WG_Faiths 0x010E, WG_Myth 0x010F, WG_Calendar 0x0110 | `worldgen.lore` | sim | worldgen (entity 0); WG_Calendar observances key = settlement id |
 | WG_Ley 0x0111 | `worldgen.ley` | sim | worldgen |
 | GEN_EraName 0x020A | `history.eras` | sim | entity = faction, key = era start tick |
-| GEN_AnimalTraits 0x020B | `people.animals` | sim | entity = Animal id, key 0 (genesis, §6.13) |
+| GEN_AnimalTraits 0x020B | `people.animals` | sim | entity = Animal id; key `0` = row genesis (`bold`, `hot`), key = `head_index + 1` (`1..count`) = Chronicle-derived per-head Bubble seed (§6.13) |
 | POL_Verdict 0x060B | `crime.verdict` | sim | entity = accused, key = trial tick |
 | MON_Hunt 0x0906 | `monsters.raids` | sim | entity = party, key = tick |
 | MON_Response 0x0907 | `monsters.responses` | sim | entity = site or settlement, key = tick; the other system's stream stays as `handoff_stream` |
@@ -370,7 +371,8 @@ A player is **not** an entity type: players are Persons (type 1) with a `PlayerS
 
 Data IDs (materials, goods, biomes, cultures, quirks, roles, building types) are **not** entities. They are `u16`
 registry indices (`TagId`, `GoodId` = `u8`, `BiomeId` = `u8`, `CultureId` = `u16`) assigned at theme load in sorted
-token order, so they are stable for a given theme version (§14.3).
+token order, so they are stable for a given theme version (§14.3). (`SITE` v1 widens `Site.biome` to `u16` on the wire
+while `Province.biome` remains `u8`, §6.6, §6.9.)
 
 ### 5.3 Promotion IDs (decided)
 
@@ -450,7 +452,7 @@ EntityId promoted_id(EntityId settlement, u32 household_slot, Tick birth_tick, u
 | needs | `Lvl[6]` | **[region]** food, safety, rest, social, wealth, purpose |
 | mood | `i8` | World-tier persons use household/cohort mood |
 | ambitions | `Ambition[2]` | `{u16 template; EntityId target; fx progress; Tick since}` |
-| schedule_phase, last_local_tick | `u8, Tick` | **[region]**; catch-up anchor (§11.4) |
+| schedule_phase, last_local_tick | `u8, Tick` | **[region]**; `SchedulePhase` (`0..7`, §11.4) and catch-up anchor |
 | look_rev | `u16` | bumps `NpcLook` plan revision (wealth tier, wear, morphology) |
 | tier_state | `u8` | Cohort(0, not a row) / Transient / Permanent / Notable / Player |
 | office | `EntityId` | *ext*: province governed (0 = none) |
@@ -502,8 +504,8 @@ fields unchanged).
 | founded, founding_reason | `Tick, TagId` | `found.ford`, `found.crossroads`, `found.mine`, `found.shrine`, `found.harbour`, … |
 | tier | `u8` | hamlet 0 … metropolis 4 |
 | culture, faith, owner | `CultureId, TagId, EntityId` | owner = faction |
-| stock, demand | `fxl[G]` ×2 | G = goods in the resolved `economy.goods_set` (8 for basic8, ≤ `MAX_GOODS` = 32); fixed per world, so no count prefix |
-| price, price_smoothed | `fx[G]` ×2 | `p = base · clamp((demand+ε)/(stock+ε), 0.25, 4)` |
+| stock, demand | `fxl[G]` ×2 | G = goods in the resolved `economy.goods_set` (8 for `basic8`, ≤ `MAX_GOODS` = 32); fixed per world, so no count prefix. `demand[g]` is 30-day rolling demand (including craft-input demand for `METAL`). |
+| price, price_smoothed | `fx[G]` ×2 | daily spot `p = base · clamp((demand + ε) / (stock + ε), 1 / economy.price_band, economy.price_band) · (1 + ECO_Price noise)` (`ε = 1.0`, `price_band` default 4.0, noise scaled by `economy.volatility`); `price_smoothed` is EMA with α = 1/10 |
 | safety, prosperity, food_security, unrest | `fx ×4` | 0..1 |
 | garrison, walls | `u16, u8` | |
 | x, z | `VPos` | *ext*: position in voxels |
@@ -519,20 +521,70 @@ fields unchanged).
 | cohorts | `Cohort[≤16]` **[derived]** | `{TagId role; u32 count; i8 mood}`, rebuilt daily from households |
 | population, households | `u32`, `EntityId` list **[derived]** | |
 
+**Local settlement price table & basic-8 wire order (v0.4, M4).** Under `economy.goods_set = basic8` (`G = 8`),
+`stock[G]`, `demand[G]`, `price[G]`, `price_smoothed[G]`, `land[G]`, `yield[G]` and `Party.cargo[G]` are indexed in
+canonical `Good` order (`chronicle/src/core_tokens.h`, storage and hash order):
+
+| Index | Core token | Core tags (`kGoodTags`, §14.2) | Base price (`fx`) | Fantasy theme id (`STRUCTURES.md §9.1`) |
+|---|---|---|---|---|
+| 0 | `STAPLE` | `food` | 1.0 | `grain` |
+| 1 | `FARE` | `food` | 1.5 | `meat_fish` |
+| 2 | `FUEL` | `fuel`, `build` | 1.2 | `timber` |
+| 3 | `BUILD` | `build` | 2.0 | `stone` |
+| 4 | `METAL` | `metal` | 4.0 | `iron` |
+| 5 | `TOOL` | `tool`, `military` | 8.0 | `tools_weapons` |
+| 6 | `CLOTH` | `cloth` | 3.0 | `cloth` |
+| 7 | `LUXURY` | `luxury` | 20.0 | `luxury` |
+
+Daily P5 economy (`OP_ECO_DAY`) updates all four arrays atomically per settlement and emits `PriceShock` (`payload[0] =
+good_index`) on sharp spikes. The read-only `ChronicleView.prices(settlement)` feed (§17.2) is the single wire source
+for the M4 `market_cross` `price_board`, shop pricing (GAPS G-55) and `dialogue/topics.json → prices`; the Bubble never
+computes independent local prices.
+
 ### 6.5 Building
 
 `settlement, site: EntityId; slot: u16; type: TagId; lot: VPos[4] (x0,z0,x1,z1); storeys: u8; condition: Lvl;
-burn: Lvl; owner: EntityId; built: Tick; plan_rev: u16; archetype_version: u16; history: EventId list (append-only);
-style_culture: CultureId; district: u8` **[M3]**.
-Flags: `RUINED, BURNING, UNDER_CONSTRUCTION, ABANDONED, FIREBREAK, WELL` (well = water source for bucket chains).
+burn: Lvl; owner: EntityId; built: Tick; plan_rev: u16; archetype_version: u16; history: BuildingMark list (append-only);
+style_culture: CultureId; district: u8` **[M3]** (`BLDG` v1, canonical field order).
 
+- **Flags** (`u32` bitmask, fixed in v0.4): `RUINED 1, BURNING 2, UNDER_CONSTRUCTION 4, ABANDONED 8, FIREBREAK 16,
+  WELL 32` (water source for bucket chains), `CLEARED 64` (`BF_CLEARED`, adopted from M1_TRACK_S §11).
+- **`BuildingMark` (`history` rows, v0.4, adopted from M1_TRACK_S §10).** Each row is
+  `BuildingMark { EventId event; Tick tick; u8 change; u32 detail; }`, append-only; appending a mark increments
+  `plan_rev`. `event` is the `EventId` recorded for the change, or the proximate settlement Event it answers (e.g.
+  `FireStarted` for a partial rebuild, `FireContained`/`BuildingBurned` for fire damage), or `0` when no standalone
+  Event exists yet (founding, growth, abandonment, expansion, household reoccupation/conversion).
+  - `change` (`u8`, `BuildingChange`, append-only): `0 founded, 1 built, 2 expanded, 3 burned, 4 rebuilt, 5 abandoned,
+    6 converted, 7 reoccupied, 8 demolished, 9 cleared`.
+  - `detail` (`u32`, change-specific): `expanded` = new `storeys`; `converted` = previous `type` (`TagId`);
+    `abandoned`, `reoccupied`, `built` (on a reused cleared plot) and `cleared` = serial of the household `EntityId`
+    (`0` if none); all other changes = `0`.
+- **`BF_CLEARED` (`= 64`) and cleared-plot reuse (v0.4, adopted from M1_TRACK_S §11).** When `OP_FIRE_END` clamps
+  `Settlement.ruined` to the settlement's living household count, the dropped ruined dwellings are cleared away (empty
+  ruins outermost-slot first, then occupied ruins of the poorest households): `RUINED | FIREBREAK | BURNING |
+  ABANDONED` are cleared, `CLEARED` (`64`) is set, `owner = 0`, `condition = 0`, `burn = 0`, and a `cleared`
+  (`change = 9`) mark is appended referencing the `FireContained` event. The row keeps its `slot` and `lot`. When a
+  settlement houses a new household, it tries vacant standing dwellings first (same kind, then other kind converted),
+  then **reuses the first `CLEARED` plot** (clearing `CLEARED`, resetting `storeys = 1`, `condition = 255`, `burn = 0`,
+  `built = tick`, `style_culture = household.culture`, appending `built`), and allocates a new spiral plot only when no
+  vacant or cleared plot exists.
 - `type` is the TagId `bt.<id>` of a STRUCTURES type (content reads types); its **role** is a §14.2 building role (the
   sim counts roles). `seat` counts as `hall` for role counts.
 - `style_culture` (v0.3, STRUCTURES §12): the builder's culture at build time, for conquest layering; a conquered
   town keeps old buildings in the old style. `district` (v0.3): district index from the SettlementPlan.
 - `owner` may be a player's Person: a player-built structure registers as a Building row with that owner (GAPS G-1),
   so Chronicle can tax, raid or burn it.
-- `type` changes only through a `convert` BuildIntent (§6.11), which keeps the history and emits `BuildingConverted`.
+- **Conversions and burn events (v0.4, adopted from M1_TRACK_S §10).** Once `build_queue` (`BuildIntent{convert}`,
+  §6.11) and per-building `FIRE_Spread` (§12) land, `convert` intents emit `BuildingConverted` and per-building
+  `burn = 255` emits `BuildingBurned`. While `build_queue` is staged and fire runs at the settlement-abstract tier,
+  dwelling conversions on reoccupation (`cottage ↔ farmstead`) and abstract-fire building burns record `converted` /
+  `burned` `BuildingMark` rows without emitting standalone per-building events.
+- **Building & cross-settlement lot invariants (v0.4, adopted from M1_TRACK_S §11).** Every living household owns
+  exactly one non-`CLEARED` dwelling in its own settlement (`Household.dwelling` ↔ `Building.owner`); `slot` is
+  contiguous `0..n−1` per settlement; the count of standing `RUINED` dwellings equals `Settlement.ruined`; every
+  building's `lot` lies inside its `Site.footprint`; and **no two `Building.lot` rectangles anywhere in the world may
+  overlap (`a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1` is false for every pair across all settlements:
+  `lot_overlaps() == 0`)**.
 
 ### 6.6 Province
 
@@ -575,25 +627,59 @@ so the M0 `cells: CellRange list` field is dropped. Provinces are the **intent-p
 EntityId; leader: EntityId; notables: EntityId list` **[M4]**`; troops: {TagId type; u16 count}[≤6]; pos: VPos(x,z);
 route: Route EntityId list` **[M8]**`; route_ix: u16` **[M8]**`; goal: PlaceRef; order: u8; speed: i32 voxels/tick;
 strength: fx` **[M4]**`; morale, supplies: fx; home: PlaceRef;` *ext:* `cause: EventId; cargo: fxl[G]; depart, arrive:
-Tick` (caravans: the current leg; position is interpolated).
+Tick` (caravans: the current leg; position is interpolated). Flags (`u32`): `ALIVE 1`.
 
 - **Orders** (v0.3 numbering = the M1 code, then appended): Idle 0, Trade 1, Return 2, Travel 3, Siege 4, Raid 5,
   Patrol 6, Flee 7, Escort 8, Hunt 9.
 - **Troops** `type` is a TagId that accepts role tokens and **species tokens** (monster packs, v0.3). A party with one
-  troop type has one row.
+  troop type has one row (M1–M3 stores a single `u32` troop count until multi-type rows land).
+- **Caravan cargo & leg wire format (v0.4, M4).** A `Caravan` (`kind = 1`) is a persistent party homed at `home`
+  (up to `min(settlement.tier, 3)` per settlement, rate scaled by `economy.caravan_density` on `ECO_Caravan`; `leader`
+  is a promoted merchant master):
+  - `cargo[G]` (`fxl[G]`, no count prefix) uses the canonical `Good` index order of §6.4 (`0..7` for `basic8`). Every
+    unit in `cargo[g]` is deducted from the departing settlement's `stock[g]` on `OP_CARAVAN_DEPART` (outbound `order =
+    Trade`) or `OP_CARAVAN_ARRIVE` (return cargo when flipping to `order = Return`), and added to `goal.stock[g]` on
+    arrival; `cargo` is all zero while `order = Idle`.
+  - **Leg & position interpolation:** while `order ∈ {Trade, Return}`, `pos (x, z)` is the **leg origin** (anchor of
+    `home` on `Trade`, anchor of the remote settlement on `Return`), `goal` is the leg destination `Settlement`,
+    `depart` is leg start tick, and `arrive = depart + 1440 + dist(origin, goal) / speed` (1 day loading + travel at
+    default `speed = 400` voxels/tick ≈ 1.5 km/h). The canonical world position at tick `t` is deterministic integer
+    interpolation: `pos` if `t ≤ depart`, `settlement(goal).pos` if `t ≥ arrive`, else `pos + (goal_pos − pos) · (t −
+    depart) / (arrive − depart)` (64-bit integer arithmetic). When `order = Idle`, `pos = home.pos`, `goal = 0`, and
+    `arrive` is the earliest next departure tick (2-day refit after return; 30-day rebuild cooldown after
+    `CaravanLost`). (When multi-hop `route`/`route_ix` lands at M8, `pos` and `goal` step edge by edge along `route`.)
+  - **M4 encounter, escort & raid hooks:** the Bubble spawns an in-transit caravan at its interpolated position with
+    wagon load matching `cargo[]`, guards matching `troops`/`strength`, and escorts/passengers in `notables`. Plunder
+    or physical destruction reaches Chronicle as `Theft`/`Kill` Deeds or `OP_CARAVAN_LOST`, emitting `CaravanLost`
+    (`payload[0] = floor(cargo_value)`), zeroing `cargo`, and rolling master survival on `ECO_Caravan`; a successful
+    escort emits `Escort` Deed / `CaravanRecovered`.
 - A `PlayerParty` has the player as leader; with several players each slot leads its own PlayerParty, or one leads and
   the others are `notables` of it.
 
 ### 6.9 Site
 
-`kind: TagId (core site role, §14.2); biome: BiomeId; cell: VPos(x,z); footprint: VPos[4]; plan_seed: u32;
+`kind: TagId (core site role, §14.2); biome: u16 (widened BiomeId on the SITE v1 wire); cell: VPos(x,z); footprint: VPos[4]; plan_seed: u32;
 plan_rev: u16; archetype_version: u16; condition: Lvl; occupant: EntityId (faction); threat: fx; population: u16;
 dark: u8 (bitmask: execution, burial, mass_grave, battlefield, plague, torture, cult)`; `history: EventId list`;
 v0.3 appended: `hoard_value: fxl` (drake hoards, MONSTERS); `sanctity: fx` (abstract, −1..+1; QUESTS, MAGIC);
 `last_entered_tick: Tick` (−1 = never; `unexplored_ruin` opportunities); `stage: u8` **[derived]** (lair stage 0–4
-from population / capacity, MONSTERS). The whole table is **[M3]**.
+from population / capacity, MONSTERS). The whole table is **[M3]** (`SITE` v1, canonical field order).
 Settlements, dungeons, lairs, ruins, shrines, battlefields, gallows, crypts and POIs are all Sites. Dark places are
 first-class Sites (owner decision 3). How much gore they show is decided at surfacing, not in the sim (§14.4).
+
+- **Settlement Site conventions (v0.4, adopted from M1_TRACK_S §10–§11).**
+  - `biome`: `SITE` v1 widens `Site.biome` to `u16` (2 bytes) on the wire (whereas §5.2 `BiomeId` and `Province.biome`
+    in `PROV` are `u8`), storing the core `BiomeClass` (`water 0, meadow 1, forest 2, upland 3, mountain 4, wetland 5`)
+    while the Map is class-based; the theme maps it to a registry biome id in `SiteDescriptor` (which exposes both
+    `biome_class` and `biome`).
+  - For `kind = settlement` Sites, `Site.population` and `Site.threat` remain `0` because the owning `Settlement` row
+    holds authoritative population and security; non-settlement Sites (lairs, camps, dungeons) populate them.
+  - **Cross-settlement lot invariant (`lot_overlaps() == 0`):** settlement plots are placed on a 16 m (`256`-voxel)
+    square spiral around `Site.cell`, skipping road corridors toward route neighbours and skipping any plot whose lot
+    would overlap an existing lot of **any** settlement (maintained via a `[derived]` 256-voxel bucket index and
+    per-settlement cursor; serial, deterministic). `Site.footprint` is the tight bounding box of the settlement's own
+    lots, and `lot_overlaps() == 0` is a binding invariant across the entire `Building` table and every exported
+    `SiteDescriptor` (§6.5, §17.2).
 
 **Player-hamlet path (GAPS G-1, v0.3).** Outside any settlement, when 3 or more Buildings owned by players stand within
 one Map cell's 8-neighbourhood and one of them has the `hearth` flag, the next daily pass emits a `found` BuildIntent
@@ -719,26 +805,48 @@ inheritance G-21); 101 §14.4 dark events; 102–103 §20.
 Married (31); `NotableDeath` and `PlagueDeath` = Death (2) with a rank condition or with `causes[0]` = the Plague
 event; `Killed`, `Theft`, `Arson`, `Rescue`, `Desecration`, `BuildingDamaged` = `Deed` (47) with that `deed_kind`.
 
-### 6.13 Animal (v0.3, GAPS G-25 and G-7) **[M4]**
+### 6.13 Animal (v0.3; herd/flock wire format pinned in v0.4, GAPS G-25 and G-7) **[M4]**
 
-Owned animals that someone can see, steal, ride or mourn: town livestock as agents (M4), mounts (M8), pets (M11).
-Cohort-level animals stay numbers in a household; wild fauna and monsters are not Animals (they are Bubble agents and
-Parties).
+Owned animals that someone can see, steal, ride or mourn: town livestock herds/flocks and named beasts as agents (M4),
+mounts (M8), pets (M11). Unpromoted wild fauna and monsters are not Animals (they are Bubble agents governed by
+`monsters.fauna_density` / `bubble.fauna`, and monster `Party` rows).
 
 | Field | Type | Notes |
 |---|---|---|
 | species | `TagId` | content token (stable id; display name in the theme) |
 | kind | `u8` | livestock 0, working 1 (dog, cat, draught), mount 2, pet 3 |
 | owner | `EntityId` | Person, Household or Settlement; a player's Person for player animals |
-| home, location | `PlaceRef ×2` | stable, pen or property; coarse location (exact position is **[local]**) |
-| name | `NameRef` | named animals only (pets, mounts, the goose that guards the bridge); `name_seed` 0 = unnamed |
-| birth_tick, death_tick | `Tick ×2` | −1 = alive |
-| bold, hot | `Trait ×2` | the two temper axes reused from §7.1 (fear near fire and monsters, biting, bolting); genesis on `GEN_AnimalTraits` with `people.trait_spread` |
-| health | `Lvl` | |
-| value | `fx` | market value in coin (theft and sale) |
+| home, location | `PlaceRef ×2` | home = stable, byre, barn, pen or property Building/Site; location = coarse current place (exact position is **[local]**) |
+| name_seed | `u32` | named animals only (pets, mounts, the goose that guards the bridge); `0` = unnamed. Wire-pinned bare `u32 name_seed` in `ANML` v1 (matching `SETL`/`PROV` and `animal(id)`), not the 5-field `NameRef` tuple; theme grammar uses the `owner`/home settlement's culture |
+| birth_tick, death_tick | `Tick ×2` | `death_tick = −1` while alive (`count > 0`) |
+| bold, hot | `Trait ×2` | the two temper axes reused from §7.1 (fear near fire and monsters, biting, bolting); row genesis draws on `GEN_AnimalTraits` (`people.animals`, `entity = animal.id, key = 0`) with `people.trait_spread` |
+| health | `Lvl` | mean health for a herd/flock row (`255` = whole) |
+| value | `fx` | per-head market value in coin (theft and sale; total herd value = `fxl_mul(value, fxl_from_int(count))`) |
+| count | `u16` | v0.4: head count (`1` for individual mounts, pets, working or named animals; `1..255` for a `HERD` livestock herd/flock row; `0` when wiped out and `ALIVE` cleared) |
 
-Flags: `ALIVE 1, STOLEN 2, IN_BUBBLE 4, COMPANION 8`. Taking an animal without consent is a `Theft` Deed (a horse
-theft also opens `lost_item`); monsters carrying off livestock kill or remove Animal rows through Events. Chunk `ANML`.
+- **Flags (`u32`, fixed in v0.4):** `ALIVE 1, STOLEN 2, IN_BUBBLE 4, COMPANION 8, HERD 16` (grouped livestock
+  herd/flock row with `count ≥ 1`; individual animals have `HERD = 0` and `count = 1`), `PENNED 32` (sheltered in
+  byre/stable/pen vs grazing outside).
+- **Herd/flock & Bubble semantics (v0.4).** A farmstead or herder household's town livestock lives as one canonical
+  `ANML` row per `(owner, species)` with `kind = 0` and `HERD` set, so World/Region state stays compact while the Bubble
+  materialises up to `count` agents around `location` (capped by host `machine` budgets). Per-head visual/temper
+  variation (for `head_index ∈ 0..count−1`) is derived by Chronicle on the sim side as
+  `head_seed = (u32)(rng(world_seed, animal.id, GEN_AnimalTraits, head_index + 1, 0) >> 32)` — using
+  `key = head_index + 1` (`1..count`) so `key = 0` stays exclusively reserved for row genesis (`bold`, `hot`), with no
+  new stream. Per §4.4, the Bubble never reads `world_seed`; Chronicle exposes the derived `u32` seed via
+  `animal(id).plan_seed` (`head_index = 0`, i.e. `key = 1`, **[derived]** and not saved in `ANML` v1) and
+  `animal_head_seed(animal, head_index)` (§17.2), which the Bubble passes to `ChronicleRng.plan_rng(head_seed)`. Taking
+  one or more heads without consent submits a `Theft` Deed (`targets[0] = animal.id`, `payload[0] = species`,
+  `payload[1] = heads_taken`; a mount theft also opens `lost_item`); monster raids (`MonsterRaid`) or partial theft
+  decrement `count`, clearing `ALIVE` and setting `death_tick` only when `count` reaches `0`.
+- **Wire format (`ANML` v1).** Contract chunk (hashed), positioned in §15.2 table order (after `ROUT` and before `PSLT`,
+  i.e. immediately after `SITU`/`QUST` while `POLI`/`ROUT` are staged): `u32 row_count`, followed by rows in ascending
+  `EntityId` (entity type 16, serial, H = 0). Each row is **76 bytes fixed width (16 little-endian scalars)** — the
+  standard row prefix followed by the table fields in exact order:
+  `EntityId id (u64); u32 flags; Tick created (i64); TagId species (u16); u8 kind; EntityId owner (u64); PlaceRef home (u64); PlaceRef location (u64); u32 name_seed; Tick birth_tick (i64); Tick death_tick (i64); Trait bold (i8); Trait hot (i8); Lvl health (u8); fx value (i32); u16 count`.
+  Specifically, `ANML` v1 serialises bare `u32 name_seed` (4 bytes, matching `SETL`, `PROV`, and `animal(id).name_seed`,
+  omitting the other `NameRef` fields `culture`/`epithet`/`lineage_seed`/`parent_seed`). Delta-encoded in `DLT2`
+  (§20.5) as an append-only dense table keyed by `Animal.id` (`F = 16` scalars per row).
 
 ---
 
@@ -1053,8 +1161,36 @@ When a place re-enters Region or Bubble scope after `Δ = now − last_local_tic
   average satisfaction (a table per role, integer).
 - **Stocks** (household food, shop shelves): `stock −= daily_use · days(Δ)`, refilled from settlement stock at the
   settlement's last daily price.
-- **Positions**: the schedule's anchor building, plus `PPL_CatchUp` jitter keyed `(id, now)`.
+- **Positions**: the schedule's anchor building and room slot, plus `PPL_CatchUp` jitter keyed `(id, now)` (`people.schedule_jitter`).
 - Catch-up writes no Events. It is a pure function of `(state, now, id)`.
+
+**Room-slot schedule anchors (v0.4, M4; GAPS G-24).** `Person.schedule_phase` (`u8`, **[region]**) holds an append-only
+`SchedulePhase` value:
+
+| Code | Phase | Anchor room slot (`data/structures/_vocab.json → rooms[*].slots`) | Default place |
+|---|---|---|---|
+| 0 | `Sleep` | `sleep` | `Household.dwelling` (or assigned `bedchamber` / `dormitory` / `cell_monastic` / rented `guest_room`) |
+| 1 | `Work` | `work` | workplace `Building` matching person's `role` and `employer` (hours from `function.hours`) |
+| 2 | `Meal` | `sit` | `Household.dwelling` (`hearth_room` / `kitchen`) or `tavern` |
+| 3 | `Social` | `sit` | `tavern`, `market`, or `temple` (weighted by `Pious` trait and observances) |
+| 4 | `Errand` | none (transit / outdoor) | delivery/errand between dwelling/workplace and `market` or `well` |
+| 5 | `Worship` | `sit` (or shrine yard) | `temple` / `wayside_shrine` on holy days or by `Pious` trait |
+| 6 | `Shelter` | `sit` or `sleep` | `Household.dwelling` (curfew, storm or night override) |
+| 7 | `Emergency` | none (outdoor) | active fire (`well` / bucket chain by `Bold`/`Loyal`) or siege/raid shelter |
+
+- **Hours & modifiers:** `Work` windows come from the building's `function.hours` template in
+  `data/structures/_vocab.json → hours` (`dawn_dusk`, `shop`, `market`, `tavern`, `inn`, `temple`, `civic`, `always`,
+  `night`, `seasonal`, `private`), shifted by culture day-shape, holidays/market days, owner traits (`Greedy` +1 h,
+  `Content` −1 h), settlement overrides (`fire`, `curfew`, `siege`, `plague`, weather), and per-person `PPL_Schedule`
+  jitter scaled by `people.schedule_jitter`.
+- **Deterministic slot binding & `owner_scope`:** every room kind in `data/structures/_vocab.json → rooms` declares
+  `slots {work, sleep, sit, store, owner_scope}` where `owner_scope ∈ {household, business, renter, faith, faction,
+  public}`. A schedule selects only rooms whose `owner_scope` permits that person (household member, business staff,
+  active renter, clergy, faction member, or public). When multiple people target the same `(building, room_kind,
+  slot_kind)`, slot indices are assigned deterministically in ascending `Person.id` order (overflow spills to another
+  matching room in the building or the building yard, ties broken on `PPL_Schedule`). Accessing a `store` slot or
+  occupying a `sleep` slot outside one's permitted `owner_scope` submits a `Theft` or `Trespass` Deed (§10.1). The
+  Bubble reads resolved anchors exclusively via `ChronicleView.schedule_of(person, tick)` (§17.2).
 
 While a person is `IN_BUBBLE`, their World and Region intents still run but may only emit **proposal** commands
 (`ProposeGoal`) that the Bubble AI executes physically and reports back as Deeds. Decisions such as "murder rival" are
@@ -1074,7 +1210,9 @@ thereby carried out in front of the player instead of being teleported into the 
   strength comes from `sim.fire_response`, residents' Bold and Loyal traits and the tier; above intensity 100 the chains
   lose ground; a firebreak is cut when `sim.firebreak_demolition` is on. Streams `FIRE_Ignite/Spread/Response/Rebuild/
   Casualty` (0x0801–0x0805). A sack ignites on `FIRE_Ignite` keyed by the siege goal (§8.4). Events: FireStarted,
-  FireFought, FirebreakCut, FireContained, BuildingBurned, Rebuilt, Sacked.
+  FireFought, FirebreakCut, FireContained, BuildingBurned, Rebuilt, Sacked. When `OP_FIRE_END` clamps
+  `Settlement.ruined` down to the living household count, the excess ruined dwellings are cleared with `BF_CLEARED`
+  (`= 64`) and a `cleared` building history mark (§6.5) so standing ruined dwellings stay equal to `Settlement.ruined`.
 - **Outside the Bubble once Buildings exist** (World.Hourly, `FIRE_Spread`, M3+): each burning building raises `burn` by
   `fire.burn_rate × (1 − wetness)` and ignites lot-adjacent buildings with chance `fire.spread_rate ×
   adjacency × material_flammability` (theme tags), blocked by `FIREBREAK` buildings and stone. Buildings reaching
@@ -1129,7 +1267,7 @@ thereby carried out in front of the player instead of being teleported into the 
 
 ### 13.3 Stream → knob table (defaults = The Old Empire preset)
 
-v0.3 adds the rows of every constant appended in §4.3 and the knobs of the integration pass. v0.2 reconciled this table with `data/config/schema.json` (M0 review H1–H3): every name below is a real schema key, defaults and ranges are copied from the schema (whose defaults *are* the Old Empire preset), and each row names the registry entry that owns the constants. `chance()`/`bell()` apply the first listed knob as the bound scale; enum knobs scale through their `values` table.
+v0.4 confirms the `MON_Migrate` per-stream binding (`monsters.migration_rate`). v0.3 adds the rows of every constant appended in §4.3 and the knobs of the integration pass. v0.2 reconciled this table with `data/config/schema.json` (M0 review H1–H3): every name below is a real schema key, defaults and ranges are copied from the schema (whose defaults *are* the Old Empire preset), and each row names the registry entry that owns the constants. `chance()`/`bell()` apply the first listed knob as the bound scale unless a row notes a per-stream binding (`MON_Migrate` → `monsters.migration_rate`); enum knobs scale through their `values` table.
 
 | Stream(s) | Registry name | Scale / spread knob(s) | Default (Old Empire) | Range |
 |---|---|---|---|---|
@@ -1180,7 +1318,7 @@ v0.3 adds the rows of every constant appended in §4.3 and the knobs of the inte
 | FIRE_Rebuild | `fire.rebuild` | `sim.rebuild_rate` | 1.0 | 0.0–3.0 |
 | FIRE_Casualty | `fire.casualties` | `sim.fire_lethality` | 1.0 | 0.0–2.0 |
 | MON_LairGrowth, MON_Spawn, MON_Bestiary | `monsters.lairs` | `monsters.pressure`, `monsters.lair_growth`, `monsters.undead`, `monsters.named_rate`, `monsters.growth_cadence`, `monsters.brood_pulse`, `monsters.recolonize_years` | low, 1.0, normal, 1.0, monthly, true, 3 | none 0.0 / low 0.5 / medium 1.0 / high 1.6 / very_high 2.5; 0.0–3.0; off 0.0 / rare 0.4 / normal 1.0 / plentiful 2.0; 0.0–3.0; yearly / monthly / session; 0.0–20.0 years |
-| MON_Raid, MON_Migrate, MON_Hunt | `monsters.raids` | `monsters.raid_rate`, `monsters.migration_rate` | 1.0, 1.0 | 0.0–3.0; 0.0–3.0 (MON_Migrate scales by the second) |
+| MON_Raid, MON_Migrate, MON_Hunt | `monsters.raids` | `monsters.raid_rate`, `monsters.migration_rate` | 1.0, 1.0 | 0.0–3.0; 0.0–3.0 (v0.4 confirmed: `MON_Raid` and `MON_Hunt` scale by `monsters.raid_rate`; `MON_Migrate` scales by `monsters.migration_rate`) |
 | MON_Response | `monsters.responses` | `monsters.sim_coupling` | 1.0 | 0.0–2.0 |
 | QST_Detect, QST_Beat | `quests.templates` | `quests.density`, `quests.lure_rate` | 1.0, 1.0 | 0.0–3.0 (tested 0.3–2.0); 0.0–2.0 |
 | QST_Complication | `quests.complications` | `quests.complication_rate` | 1.0 | 0.0–2.0 |
@@ -1314,7 +1452,9 @@ flag bit), added once saves exceed 50 MB.
 | `PLYR` | UI-side data **per player slot** (journal notes, map marks, known recipes, experimentation journal, reputation views, `player`-scope knob values); each player's sim state is in `PERS`/`PSLT` | no |
 
 - **Chunk order** is the table order above; a staged chunk (not yet written by Chronicle) is simply absent, and the
-  hash skips it. Chronicle M1 writes `KNOB PERS HOUS SETL PROV FCTN PRTY EVNT INFO RELN SITU SCHD`, which is in order.
+  hash skips it. Chronicle M1 wrote 12 chunks; M3 writes 15 contract chunks in order (`KNOB PERS HOUS SETL BLDG PROV
+  FCTN PRTY SITE EVNT INFO RELN SITU PSLT SCHD`); M4 adds `QUST` (after `SITU`) and `ANML` (after `ROUT`, before
+  `PSLT`).
 - **Persons in two tables (Track S deviation 8 accepted).** `PERS` holds serial persons in ascending payload, then
   hashed (promoted) persons sorted by id. Because the hashed bit sits above the payload, that is ascending `EntityId`
   order. `INFO` and `RELN` serialise per person in the same order: for each person a `u32` count, then its rows
@@ -1333,11 +1473,12 @@ Unknown chunks with the OPTIONAL flag are skipped; unknown CONTRACT chunks refus
   `slot` is the issuing player slot (255 = host/system, e.g. debug nudges); `seq` is that slot's monotonic counter
   (`client_seq` for commands, `bubble_seq` for Deeds). P0 applies entries sorted by `(arrival, slot, seq)`, a total
   order independent of network arrival order.
-- **Delta encoders (§20.5).** Every chunk type has a versioned delta encoder: `encode_delta(prev, cur) → bytes` and
-  `apply_delta(prev, bytes) → cur`, keyed by `EntityId` with a per-row field mask. Saves (keyframe + deltas), network
-  replication and `KEYF` use the same encoders. Each delta table carries its chunk's version, and `apply_delta`
-  refuses a delta whose chunk version differs from the reader's (lead, 2026-12-10, from the §19.1 audit). Gate:
-  snapshot + replayed deltas reproduce the state hash.
+- **Delta encoders (`DLT2`, §20.5).** Every chunk type has a versioned delta encoder: `encode_delta(prev, cur) → bytes`
+  and `apply_delta(prev, bytes) → cur`, keyed by `EntityId` (or slot / `0` for single-row chunks) with a per-row field
+  mask. Saves (keyframe + deltas), network replication and `KEYF` use the same encoders. In v0.4 (`DLT2`, adopted from
+  M1_TRACK_S §9), every table header in a delta carries its chunk's `u16 chunk_version`, and `apply_delta` refuses any
+  delta whose table `chunk_version` differs from the reader's (§20.5). Gate: snapshot + replayed deltas reproduce the
+  state hash (`--delta-check`, including mismatched-version refusal).
 - **Voxels**: `VOXD` stores, per 64³ section, the edits relative to the generator's output: sorted runs of
   `(index u32, material u16)` plus the list of `(plan owner id, plan_rev, archetype_version)` that overlapped the
   section when the edits were made. If a plan's `archetype_version` changed since (new generator), deltas inside that
@@ -1422,17 +1563,47 @@ Re-blessing: `chronicle_cli … --bless` rewrites the golden file. The same chan
 | Class | Methods (all read-only) |
 |---|---|
 | `Chronicle` (RefCounted) | `create_world(config: Dictionary, theme_dir: String) -> Error`, `load(path)`, `save(path)`, `advance_real(delta: float)`, `advance_ticks(n: int)`, `get_tick()`, `get_calendar() -> Dictionary`, `promoted_id(settlement, household_slot, birth_tick, twin) -> int`, `knob(key) -> Variant`, `players() -> Array` (v0.3: one Dictionary per PlayerSlot `{slot, person, joined, focus_province, flags}`), `local_slot() -> int` (the slot this client controls; 0 single-player), signals `ticked(tick)`, `events_emitted(ids: PackedInt64Array)` (once per tick, batched), `player_joined(slot)`, `player_left(slot)` |
-| `ChronicleView` (from `Chronicle.view()`) | `person(id) -> Dictionary` (fields of §6.2, traits as `PackedInt32Array`), `household(id)`, `settlement(id)`, `building(id)`, `faction(id)`, `party(id)`, `site(id)`, `item(id)`, `event(id)`, `situation(id)` |
-| | bulk: `people_at(place) -> PackedInt64Array`, `residents(settlement)`, `parties_near(vpos, radius)`, `sites_near(vpos, radius, kind_tag)`, `prices(settlement) -> Dictionary`, `schedule_of(person, tick) -> Dictionary` |
+| `ChronicleView` (from `Chronicle.view()`) | `person(id) -> Dictionary` (fields of §6.2, traits as `PackedInt32Array`), `household(id)`, `settlement(id)`, `building(id)`, `faction(id)`, `party(id)`, `site(id)`, `item(id)`, `animal(id)` **[M4]**, `event(id)`, `situation(id)` |
+| | bulk: `people_at(place) -> PackedInt64Array`, `residents(settlement)`, `animals_at(place) -> PackedInt64Array` **[M4]**, `parties_near(vpos, radius)`, `sites_near(vpos, radius, kind_tag)`, `prices(settlement) -> Dictionary`, `schedule_of(person, tick) -> Dictionary` |
 | | information: `info_of(person, limit) -> Array`, `relationships(person) -> Array`, `opinion(from, to) -> int` |
 | | history: `events_since(event_id, filter: Dictionary, limit) -> PackedInt64Array`, `why(event_id, depth) -> Array` (cause chain), `worldline(event_id) -> bool`, `importance(event_id, viewer_pos) -> float` (adds proximity for the viewing player) |
 | | crafting (v0.3, CRAFTING §14): `craft_preview(spec: Dictionary) -> Dictionary`: **pure and read-only**, the same function the `craft` applier runs (craft key, stats band, look inputs, the quirk chance as a band, never the drawn result); `craft_profile(settlement) -> Dictionary` |
 | | multiplayer: `standing(faction, person) -> float`, `ledger(slot) -> Array` (item records, host-authoritative) |
-| | content: `site_descriptor(site) -> Dictionary`, `building_plan_input(building) -> Dictionary` (type, lot, culture, owner traits, wealth, history, `plan_seed`), `npc_look_input(person) -> Dictionary` |
+| | content: `site_descriptor(site) -> Dictionary`, `building_plan_input(building) -> Dictionary` (type, lot, culture, owner traits, wealth, history, `plan_seed`), `npc_look_input(person) -> Dictionary`, `animal_head_seed(animal, head_index) -> int` **[M4]** |
 | `ChronicleRng` (static) | `mix64(x)`, `rng(seed, entity, stream, key, n)`, `plan_rng(plan_seed) -> PlanRng` |
 | `PersonView`-style helpers | GDScript `Actor` wraps an ID and calls `ChronicleView.person(id)` lazily; a dead or folded ID returns `{}` and the Actor reports `is_valid() == false` |
 
 Dictionary keys are documented in `docs/API_CHRONICLE.md` (to be written with the M1 binding) and are append-only.
+
+**M4 view wire schemas (v0.4, append-only keys; fixed-point values converted to display `float` at this boundary per §3.3):**
+- **`prices(settlement) -> Dictionary`** (local settlement price table & `market_cross` `price_board` / G-55 shop feed):
+  `{settlement: int, tick: int, goods_set: StringName, price_band: float, goods: Array[Dictionary], neighbours: Array[Dictionary]}`.
+  Each element of `goods` (length `G`, in §6.4 canonical `Good` index order `0..G−1`) is
+  `{index: int, core_token: StringName, tags: Array[StringName], base: float, price: float, price_smoothed: float, index_ratio: float, trend: float, band: StringName, stock: float, demand: float, last_shock_event: int}`
+  where `index_ratio = price / base`, `trend = (price − price_smoothed) / price_smoothed`, `band ∈ {glut, cheap, fair, dear, scarce}`
+  (thresholds `≤ 0.60, ≤ 0.85, ≤ 1.20, < 1.80, ≥ 1.80` of `base`), and `last_shock_event` is the newest relevant
+  `PriceShock`/`Famine`/`Drought`/`FireContained`/`Sacked`/`CaravanLost` `EventId` within 90 days (`0` if none).
+  Each `neighbours` entry is `{settlement: int, prices_smoothed: PackedFloat32Array}` for route-adjacent towns (for
+  price-board trade hints and `dialogue/topics.json → prices`).
+- **`schedule_of(person, tick) -> Dictionary`** (NPC room-slot schedule anchor, §11.4):
+  `{person: int, tick: int, phase: int, phase_token: StringName, building: int, place: int, room_kind: StringName, slot_kind: StringName, slot_index: int, owner_scope: StringName, hours_template: StringName, phase_start: int, phase_end: int, override: StringName, jitter_vox: Vector2i}`
+  (`phase` = `SchedulePhase` `0..7`; `slot_kind ∈ {"work", "sleep", "sit", ""}`; `slot_index = −1` when outdoor/transit;
+  `owner_scope ∈ {"household", "business", "renter", "faith", "faction", "public"}`; `hours_template` from `_vocab.hours`
+  or `""`; `override ∈ {"", "fire", "curfew", "siege", "plague", "weather", "holiday"}`).
+- **`party(id) -> Dictionary`** (and each row of `parties_near(vpos, radius)`):
+  `{id: int, kind: StringName, owner: int, leader: int, notables: PackedInt64Array, home: int, goal: int, order: int, order_token: StringName, x: int, z: int, origin_x: int, origin_z: int, speed: int, troops: int, strength: float, morale: float, supplies: float, depart: int, arrive: int, cargo: PackedFloat32Array}`
+  where `(x, z)` is the evaluated `party_pos(p, tick)` (§6.8) and `cargo` has length `G` in §6.4 `Good` order.
+- **`animal(id) -> Dictionary`** and **`animal_head_seed(animal, head_index) -> int`** (M4 `ANML` views, §6.13):
+  `animal(id)` returns `{id: int, species: StringName, kind: int, kind_token: StringName, owner: int, home: int, location: int, name_seed: int, birth_tick: int, death_tick: int, bold: int, hot: int, health: int, value: float, count: int, flags: Array[StringName], plan_seed: int}`.
+  `plan_seed` is **[derived]** by Chronicle (not stored in `ANML` v1) as
+  `(u32)(rng(world_seed, animal.id, GEN_AnimalTraits, 1, 0) >> 32)` (head `0`, `key = 1`);
+  `animal_head_seed(animal, head_index)` returns `(u32)(rng(world_seed, animal.id, GEN_AnimalTraits, head_index + 1, 0) >> 32)`
+  for `head_index ∈ 0..count−1` (`0` if invalid or out of range; equal to `plan_seed` at `head_index = 0`), so the
+  Bubble never reads `world_seed` (§4.4).
+- **`site_descriptor(site) -> Dictionary`** (`realm-site-descriptor/1`, M3, §6.5 & §6.9): byte-identical to
+  `chronicle_cli --site <id> --json`; `buildings[*].flags` includes `"cleared"` (`BF_CLEARED = 64`),
+  `buildings[*].history[*]` carries `{tick, year, change, event, event_kind, detail}`, and all exported lots satisfy
+  `lot_overlaps() == 0`.
 
 ### 17.3 Writing: commands and deeds only
 
@@ -1506,11 +1677,21 @@ battle draws carried in commands: accepted (§8.4). 7 payload commands: accepted
 accepted (§15.2). 9 negative pre-epoch ticks: accepted (§2.1). §5 proposals (INFO/RELN layouts, promoted-id triggers,
 divergence gate): accepted (§15.2, §11, §16.3). No deviation is rejected; §19.1 lists where the code must still move.
 
+**Track S M3 deviations & audit questions (M1_TRACK_S §9–§11), v0.4 decisions.** All five M3 proposed deviations and
+both §9 open contract questions are **adopted**: (1) `MON_Migrate` binds `monsters.migration_rate` (§13.3, §19.1 item
+3, matching `chronicle/src/worldgen.cpp`); (2) `DLT2` per-table chunk versions and version-mismatch refusal codified in
+§15.3, §19.1 item 17 & §20.5; (3) `Building.history` uses `BuildingMark {event, tick, change, detail}` rows (`event = 0`
+when no standalone Event exists yet), plus M3 conversion/abstract-fire event staging (§6.5) and settlement `Site`
+`biome` class / zero `population`/`threat` conventions (§6.9); (4) `BF_CLEARED = 64` and `cleared` (`BH_CLEARED = 9`)
+building history change with cleared-plot reuse before new spiral plots (§6.5, §12); (5) cross-settlement lot
+non-overlap invariant `lot_overlaps() == 0` across all settlements (§6.5, §6.9).
+
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-10 | First draft (M0). Decisions: tick = 1 game minute; 360-day calendar with 6-day weeks; SplitMix64 counter RNG with per-domain salt; 7-bit type / hashed-flag ID layout; per-pass shuffle key in front of (issuer, seq); separate MatterSim `blame` array (the existing `cause` byte stays a process code); hash over the canonical save bytes. |
 | 0.2 | 2026-12-10 | M0 review. Stream registry names (schema `rng_streams[].enum`/`side`) mapped 1:1 onto §4.3 constants, lint L10/L11; §13.3 rewritten with real schema keys (40 phantom knob names removed, 30 knobs added to the schema incl. `rng.salt.*`, `sim.fire_lethality`, `politics.diplomacy_rate`, `politics.law_harshness`, `content.gore_decay_days`, `content.flora_density`); appended DEM_NotableDeath, POL_RevoltResponse, GEN_Background, PPL_Witness, POL_Colony, INJ_DarkEvent, CNT_BiomeQuirk, CNT_Flora, MAG_Surge; `time.scale` replaced by `time.day_length_min`; live flag defined; seasons must divide 360; daily economy stays unsliced (spike d); Party home province provisional. Goldens re-blessed (knob table and streams changed). |
 | 0.3 | 2026-12-10 | Registry integration pass (DESIGN_DATA_INDEX §5/§6a, STRUCTURES, CRAFTING, GAPS, MULTIPLAYER_READY, M1_TRACK_S). **Multiplayer made concrete (§20)**: PlayerSlot table + `PSLT` chunk, `PlayerCommand {actor_id, slot, client_seq}`, journal sorted by `(arrival, slot, seq)`, union focus set, per-slot bubbles, delta encoders, `Standing` replaces `standing_with_player`, knob `scope`. **Streams**: 28 constants appended (97 → 125) (WG 0x0E–0x11, GEN 0x0A–0x0B, POL 0x0B, MON 0x06–0x07, QST 0x07–0x08, CNT 0x0B–0x0F, MAG 0x04–0x07, new domains CRF 0x0E and PLR 0x0F) with §13.3 rows; `QST_Reward` split to `quests.rewards`. **Tables**: entity type 16 Animal (§6.13); staged-field rule; NameRef lineage/parent seeds; Person flag bits, accepted extensions, genesis `resource_nudge`/`hardship`; Settlement accepted extensions, `workers` as state, `CraftProfile`; Building `style_culture`, `district`, roles; Site `hoard_value`, `sanctity`, `last_entered_tick`, `stage`, player-hamlet path; Item craft fields + per-player ledger + promotion caps; Situation kinds enumerated (fire = 12, opportunity = 13), `subkind`/`strikes`/`ladder`; Quest `variant`/`credit`/predicates; BuildIntent `convert`; bonds companion/life_debt; Party orders aligned with M1 code. **Enums**: EventKind numbered (0–46 = M1 code, 47–103 appended) with aliases; Event `deed_kind`; DeedKind numbered 0–40. **Scheduler**: monthly-sliced lairs, weekly stir. **API**: `players()`, `submit(actor_id, …, client_seq)`, `craft_preview`, commands craft/eat/dig/build_piece/RequestCompression. **Tokens**: building roles, `reagent`, `air`, damage types, weapon families blunt/thrown, monster families, light kinds, 19 skills, content-token rule. **Gates**: divergence wording, two-player gate. All nine Track S deviations accepted. Goldens must be re-blessed when Chronicle conforms (§19.1). |
+| 0.4 | 2026-12-12 | M3 Chronicle deviation reconciliation (M1_TRACK_S §9–§11) + M4 wire formats pinned. **Adopted deviations:** `MON_Migrate` confirmed bound to `monsters.migration_rate` (§13.3, §19.1 item 3); `DLT2` delta wire header with per-table `u16 chunk_version` and version-mismatch refusal codified (§15.3, §19.1 item 17, §20.5); `Building.history` adopted as `BuildingMark {event, tick, change, detail}` with `BuildingChange` 0–9 and M3 conversion/burn event staging (§6.5); `BF_CLEARED = 64` / `cleared` history mark and cleared-plot reuse adopted (§6.5, §12); settlement `Site` `biome` (`u16` on `SITE` v1 wire, widening §5.2 `BiomeId = u8`) / zero `population`/`threat` conventions and global cross-settlement lot non-overlap invariant `lot_overlaps() == 0` adopted (§5.2, §6.5, §6.9). **M4 wire formats pinned:** `ANML` v1 76-byte fixed-width binary layout with bare `u32 name_seed`, herd/flock `count: u16`, `HERD 16` / `PENNED 32` flags, and Chronicle-derived per-head Bubble seeds (`GEN_AnimalTraits` `key = head_index + 1`, exposed via `plan_seed` / `animal_head_seed`; §4.3, §6.13, §15.2, §17.2); basic-8 `Good` wire order, `economy.price_band` formula, and `prices(settlement)` price-board feed (§6.4, §17.2); caravan `Party` `cargo[G]`, `depart`/`arrive` leg interpolation and encounter/escort/raid hooks (§6.8, §17.2); `SchedulePhase` (`0..7`), `_vocab.hours` + `_vocab.rooms` `slots {work, sleep, sit, store, owner_scope}` anchor resolution and `schedule_of(person, tick)` view schema (§6.2, §11.4, §17.2). Schema remains v2 (275 knobs, 125 streams). See §19.2. |
 
 ### 19.1 Conformance list for Chronicle (v0.3)
 
@@ -1521,9 +1702,9 @@ What `chronicle/src` must change to conform to v0.3 (none of it was edited by th
    changes). `KNOB` chunk writes only `scope: world` knobs.
 3. `streams.h`: append the v0.3 constants of §4.3 (domains 0x0E CRF and 0x0F PLR are new; `stream_slot` already sizes
    16 × 32). Bind each to the first knob of its §13.3 row; `QST_Reward` now binds `quests.reward_scale`; updated rows
-   (GEN_Name, GEN_Traits, MON_Raid, …) keep their first knob. **Exception (lead, 2026-12-10):** `MON_Migrate` binds
-   the second knob of its row, `monsters.migration_rate`, as the §13.3 row note says (both default 1.0, so results at
-   default knobs are unchanged).
+   (GEN_Name, GEN_Traits, MON_Raid, …) keep their first knob. **Confirmed in v0.4 (adopted from M1_TRACK_S §9, matching
+   §13.3 and `chronicle/src/worldgen.cpp`):** `MON_Migrate` binds the second knob of its row, `monsters.migration_rate`
+   (`MON_Raid` and `MON_Hunt` bind `monsters.raid_rate`; gated by `tests/streams_bind.sh`).
 4. Situation kinds: renumber `SK_FIRE` 7 → **12**; add `caravan_missing 7`, `ambition_blocked 8`, `heresy 9`,
    `siege 10`, `lost_item 11`, `opportunity 13`; append `event`, `subkind`, `strikes`, `ladder` to the Situation row.
 5. Events: append `deed_kind: u16` to the Event row (EVNT chunk version +1); append EventKinds 47–103 in §6.12 order.
@@ -1540,7 +1721,9 @@ What `chronicle/src` must change to conform to v0.3 (none of it was edited by th
 15. Journal entries `{arrival, slot, seq, kind, payload}` sorted by `(arrival, slot, seq)`; add kinds PlayerJoin,
     PlayerLeave, RequestCompression.
 16. `PlayerCommand` path in P0: `issuer = actor_id`, `seq = client_seq`, slot-owns-actor validation.
-17. Delta encoders for every contract chunk (§20.5) and the snapshot+delta round-trip gate.
+17. Delta encoders for every contract chunk (§20.5) and the snapshot+delta round-trip gate. **Codified in v0.4 (adopted
+    from M1_TRACK_S §9):** delta format `DLT2` embeds each table's `u16 chunk_version` in the table header and refuses
+    mismatched chunk versions (`--delta-check`).
 18. `ANML` chunk and Animal table at M4; Building/Site/Item fields at M3/M5 as tagged.
 19. Genesis: add the `resource_nudge` and `hardship` terms (no new draws) when their data lands.
 20. Lairs: monthly-sliced pass in P5, weekly stir in P6, yearly growth only for cadence `yearly` and epoch history.
@@ -1550,6 +1733,28 @@ What `chronicle/src` must change to conform to v0.3 (none of it was edited by th
 23. `rules.h` / `rules.py` twin: unchanged (24 rules); `magic.schools` option names changed (heat/cold/charge/…,
     migrations in schema `option_migrations`) and `time.start_season` defaults to `random`; any code that reads either
     must follow.
+
+### 19.2 Conformance list for Chronicle (v0.4)
+
+Status of v0.4 items against `chronicle/src` (none of `chronicle/` was edited by this contract pass):
+
+1. **Already implemented in Chronicle (M3 / §19.1 audit):** `MON_Migrate` → `monsters.migration_rate` (`worldgen.cpp`,
+   `tests/streams_bind.sh`), `DLT2` versioned delta headers and refusal (`save.cpp`, `--delta-check`), `BLDG` v1 with
+   `BuildingMark` rows and `BF_CLEARED = 64` / `cleared` reuse (`sites.cpp`, `core_tokens.h`), `SITE` v1 with
+   `lot_overlaps() == 0` (`sites.cpp`, `tests/sites.sh`).
+2. **Version bump (when Chronicle adopts v0.4):** set `CONTRACT_VERSION_MINOR = 4` in `chronicle/src/contract.h` and
+   re-bless goldens with a `tests/goldens/CHANGELOG.md` entry (because `CONTRACT_MINOR` enters the §16.1 state-hash
+   seed).
+3. **M4 wire formats (staged for M4 implementation):**
+   - `ANML` v1 chunk & `Animal` table (76 bytes/row fixed width with bare `u32 name_seed`, `count: u16`, `HERD 16` /
+     `PENNED 32` flags, §6.13), `DLT2` table entry, and `animal(id)` (with derived `plan_seed`) / `animals_at(place)` /
+     `animal_head_seed(animal, head_index)` views (§17.2).
+   - `prices(settlement)` read-only view (§6.4, §17.2) feeding the `market_cross` `price_board`, G-55 shops and
+     `dialogue/topics.json → prices`.
+   - `PRTY` M4 fields (`notables`, `strength`) and `party(id)` / `parties_near()` view exposing evaluated `party_pos`,
+     `cargo[G]`, `depart`, `arrive` (§6.8, §17.2).
+   - `Person.schedule_phase` (`SchedulePhase` 0–7) and `schedule_of(person, tick)` room-slot anchor view resolved
+     against `data/structures/_vocab.json` `hours` and `rooms[*].slots` (§6.2, §11.4, §17.2).
 
 ---
 
@@ -1590,8 +1795,33 @@ scope while any slot focuses it or a neighbour of it. `importance()` proximity i
 ### 20.5 Delta encoders
 
 Every runtime-mutable chunk (contract and non-contract, including `BUBL` and `LDGR`) has a versioned
-`encode_delta/apply_delta` pair keyed by `EntityId` with per-row field masks (§15.3). Saves (keyframe + deltas), the
-network and history scrubbing use the same encoders; a chunk version bump bumps its encoder.
+`encode_delta/apply_delta` pair keyed by `EntityId` (or player `slot` for `PSLT`, or `0` for single-row chunks `KNOB`,
+`SCHD`, `JRNL`) with per-row field masks (§15.3). Saves (keyframe + deltas), the network and history scrubbing use the
+same encoders; a chunk version bump bumps its encoder.
+
+**`DLT2` wire format (v0.4, adopted from M1_TRACK_S §9, replacing unversioned `DLT1`).** Little-endian throughout:
+
+```
+header:      u32 magic = 0x32544C44 ("DLT2")
+             Tick base_tick, Tick target_tick, u64 base_hash, u64 target_hash
+tables:      for each delta-encoded table in canonical chunk order (§15.2, followed by JRNL):
+                 u32 tag (FourCC)  u16 chunk_version  u32 row_count  u32 body_len  u8 body[body_len]
+row in body: u64 key  u8 mode (DM_PATCH = 0 | DM_FULL = 1)
+             if DM_FULL (new row or variable-length field count changed):
+                 u32 row_len  u8 row_bytes[row_len]              // identical to canonical save row I/O
+             if DM_PATCH (existing row, same scalar count F):
+                 u32 F  u8 bitmask[(F + 7) / 8]  u32 fields_len  u8 fields[fields_len]
+                 // each set bit i emits: u8 scalar_len (1..8) + u8 bytes[scalar_len]
+```
+
+**Refusal rules (`apply_delta`):**
+1. Refuse if `magic != "DLT2"`, or if `base_tick != world.tick`, or if `base_hash != state_hash()`.
+2. For each table, refuse if `tag` breaks canonical order or if **`chunk_version` differs from the reader's
+   `chunk_version`** for that chunk (error names the table, delta version, and reader version; no silent partial apply).
+3. Refuse if a `DM_PATCH` targets a missing key, if its scalar count `F` disagrees with the base row, or if any row or
+   table body is truncated or has trailing bytes.
+4. After applying all tables and rebuilding `[derived]` caches (`rebuild_derived()`), refuse if `state_hash() !=
+   target_hash`. The `--delta-check` gate tests both round-trip hash equality and chunk-version mismatch refusal.
 
 ### 20.6 Time
 
