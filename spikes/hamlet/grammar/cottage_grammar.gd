@@ -1358,22 +1358,25 @@ static func _world_anchors(a: Dictionary, L: Callable, facing: StringName) -> Di
 
 # =====================================================================================  data
 
+const _HamletData := preload("res://core/hamlet_data_root.gd")
+
+
+static func reset_cache() -> void:
+	_data_dir_cache = ""
+	_data_cache.clear()
+
+
 static func data_dir() -> String:
-	if _data_dir_cache != "":
+	if _HamletData.has_override():
+		return _HamletData.dir()
+	if _data_dir_cache != "" and DirAccess.dir_exists_absolute(_data_dir_cache.path_join("cultures")):
 		return _data_dir_cache
-	var cands: Array[String] = []
-	if OS.has_feature("template"):
-		cands.append(OS.get_executable_path().get_base_dir().path_join("data").simplify_path())
-	var res_abs := ProjectSettings.globalize_path("res://")
-	cands.append(res_abs.path_join("../data").simplify_path())
-	cands.append(res_abs.path_join("../../data").simplify_path())
-	for cand: String in cands:
-		if DirAccess.dir_exists_absolute(cand.path_join("cultures")):
-			_data_dir_cache = cand
-			return _data_dir_cache
-	push_error("CottageGrammar: data/ directory not found (searched: %s)" % ", ".join(cands))
-	_data_dir_cache = cands[-1]
-	return _data_dir_cache
+	var resolved := _HamletData.dir()
+	if DirAccess.dir_exists_absolute(resolved.path_join("cultures")) or FileAccess.file_exists(resolved.path_join("cultures/hearthfolk.json")):
+		_data_dir_cache = resolved
+		return _data_dir_cache
+	push_error("CottageGrammar: data/ directory not found at %s" % resolved)
+	return resolved
 
 
 static func _load(rel: String) -> Dictionary:

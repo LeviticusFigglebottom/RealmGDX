@@ -8,6 +8,7 @@ extends RefCounted
 
 const DEFAULT_DIR := "res://data/cultures/"
 const FALLBACK := &"hearthfolk"
+const _HamletData := preload("res://core/hamlet_data_root.gd")
 
 static var _dir_override := ""
 static var _resolved_dir := ""
@@ -25,26 +26,8 @@ static func set_dir(path: String) -> void:
 static func data_dir() -> String:
 	if _dir_override != "":
 		return _dir_override if _dir_override.ends_with("/") else _dir_override + "/"
-	if _resolved_dir != "":
-		return _resolved_dir
-	if FileAccess.file_exists(DEFAULT_DIR + "hearthfolk.json"):
-		_resolved_dir = DEFAULT_DIR
-		return _resolved_dir
-	if OS.has_feature("template"):
-		var beside := OS.get_executable_path().get_base_dir().path_join("data/cultures")
-		if DirAccess.dir_exists_absolute(beside):
-			_resolved_dir = beside + "/"
-			return _resolved_dir
-	var repo := ProjectSettings.globalize_path("res://").path_join("../data/cultures").simplify_path()
-	if DirAccess.dir_exists_absolute(repo):
-		_resolved_dir = repo + "/"
-		return _resolved_dir
-	var repo2 := ProjectSettings.globalize_path("res://").path_join("../../data/cultures").simplify_path()
-	if DirAccess.dir_exists_absolute(repo2):
-		_resolved_dir = repo2 + "/"
-		return _resolved_dir
-	_resolved_dir = DEFAULT_DIR
-	return _resolved_dir
+	var p := _HamletData.path("cultures")
+	return p if p.ends_with("/") else p + "/"
 
 
 static func _load_raw(id: StringName) -> Dictionary:

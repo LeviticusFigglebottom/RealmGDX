@@ -1,7 +1,9 @@
 extends SceneTree
 
+const HamletData := preload("res://core/hamlet_data_root.gd")
+
 func _init() -> void:
-	var data := ProjectSettings.globalize_path("res://").path_join("../../data/config").simplify_path()
+	var data := HamletData.path("config")
 	var t0 := Time.get_ticks_msec()
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	print("chronicle ", ch != null)
