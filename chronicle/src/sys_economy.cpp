@@ -167,6 +167,13 @@ void intent_caravan(Ctx& c) {
             ask[g] = fx_mul(home.price_smoothed[g], F(115, 100));
         }
         const fxl capv = fxl_mul(cap, FX_ONE);
+        // Only goods the home has a surplus of can add to a route's value (perf, S11 round 3). With none,
+        // every route's value is minus its road cost, never above best_v (3), so no route is picked and no
+        // draw is made: return now. Otherwise the inner loop runs over those goods alone (a good outside
+        // the list adds 0 to v and leaves its cargo at 0, as before).
+        int sg[NUM_GOODS], ns = 0;
+        for (int g = 0; g < NUM_GOODS; ++g) if (surplus[g] > 0) sg[ns++] = g;
+        if (ns == 0) return;
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
@@ -175,10 +182,11 @@ void intent_caravan(Ctx& c) {
                 if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;      // 3 km: not worth the risk
             }
             fxl v = 0, cargo[NUM_GOODS] = {};
-            for (int g = 0; g < NUM_GOODS; ++g) {           // branch-free (perf, S11): a good adds 0 unless both hold
+            for (int k = 0; k < ns; ++k) {                  // branch-free (perf, S11): a good adds 0 unless its margin holds
+                const int g = sg[k];
                 const fx margin = fx_sub(d.price_smoothed[g], ask[g]);
                 const fxl amt = fxl_min(fxl_min(quarter[g], d.demand[g] / 3 + FX_ONE), capv);
-                const bool take = surplus[g] > 0 && margin > 0;
+                const bool take = margin > 0;
                 cargo[g] = take ? amt : 0;
                 v += take ? fxl_mul(amt, margin) : 0;
             }
