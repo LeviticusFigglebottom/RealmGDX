@@ -4,8 +4,9 @@ extends RefCounted
 ## defaults (`data/config/schema.json`). Loaded once per process and cached; everything here is plain
 ## data, so the same numbers drive the player, NPCs, the rig's clip timings and the tests.
 ##
-## Data root: `res://../data` (the repo's data folder next to game/), or CombatData.root = <dir> before
+## Data root: core/data_root.gd (the repo's data/ next to game/; in an export, data/ beside the exe), or CombatData.root = <dir> before
 ## first use. Missing files fall back to the rig spike's numbers so the rig still runs without data.
+const DataRoot := preload("res://core/data_root.gd")
 
 static var root := ""
 static var _cache := {}
@@ -22,7 +23,7 @@ const WEAPON_OF := {&"blade": "wpn.blade.arming", &"heavy": "wpn.heavy.great_axe
 static func data_dir() -> String:
 	if root != "":
 		return root
-	return ProjectSettings.globalize_path("res://").path_join("../data").simplify_path()
+	return DataRoot.dir()
 
 
 static func file(rel: String) -> Dictionary:

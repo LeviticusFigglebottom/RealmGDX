@@ -8,6 +8,8 @@ extends Label3D
 var _t := 0.0
 var _dur := 3.5
 static var _by_speaker: Dictionary = {}   # speaker id -> the label currently over their head
+static var _active: Array = []            # live BarkLabels (so modals can hide floating 3D barks)
+static var _all_hidden := false
 
 
 ## One label per speaker: a new bark replaces the previous one (pass speaker 0 to skip that).
@@ -37,8 +39,21 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	else:
 		l.modulate = Color(1.0, 0.97, 0.9)
 	l.modulate.a = 0.0
+	l.visible = not _all_hidden
+	_active.append(l)
 	parent.add_child(l)
 	return l
+
+
+## Hides or restores every live floating 3D bark (e.g. while the pause menu is up so barks never clip behind it).
+static func set_all_visible(on: bool) -> void:
+	_all_hidden = not on
+	var keep := []
+	for l in _active:
+		if is_instance_valid(l):
+			(l as Label3D).visible = on
+			keep.append(l)
+	_active = keep
 
 
 ## A bark as plain text: a whole-line emote (*hums*) loses its asterisks; an emote inside a line

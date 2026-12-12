@@ -14,6 +14,7 @@ extends RefCounted
 ##
 ## The same rows are readable by combat/crafting (`props(name)`), so one table serves world and gear
 ## (GAME_PLAN §4.6 "armour is MatterSim material data").
+const DataRoot := preload("res://core/data_root.gd")
 
 const BASE_PATH := "res://matter/data/base_materials.json"
 ## Keys MatterSim.define_material reads (gdx/src/matter_sim.cpp RD list + links + look).
@@ -36,7 +37,7 @@ var custom_ids: Dictionary = {}        # custom shade key -> PackedInt32Array (a
 
 ## Absolute path of the repo's data/ folder (outside res://).
 static func data_root() -> String:
-	return ProjectSettings.globalize_path("res://").path_join("../data").simplify_path()
+	return DataRoot.dir()
 
 
 static func read_json(path: String) -> Variant:

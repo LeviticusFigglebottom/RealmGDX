@@ -87,6 +87,8 @@ var last_hit := {}            # the last hit this actor took
 var hits_log: Array = []      # every hit this actor dealt [{target, zone, dir, heavy, result, damage, ...}]
 var ground_steps := 0         # how many times _step_up climbed from the floor (MAX_STEP branch)
 var air_steps := 0            # how many times it mantled from the air (AIR_STEP branch)
+var _slid := false            # the last _step_over slid along a side wall or took a short step
+var step_over := false        # a player's body (set by PlayerController.attach; slot >= 0 counts too): _step_over
 var fall_guards := 0          # how many times _fall_guard put the feet back on a floor they passed
 var substeps_log: Array = []  # per active tick: sub-steps used (tests)
 var rng := RandomNumberGenerator.new()   # combat.local: seeded from actor_id, never the global stream
@@ -453,21 +455,49 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 	var moved := Vector3(global_position.x - before.x, 0, global_position.z - before.z)
 	if moved.length() > flat.length() * dt * 0.8:
 		return                                    # we got where we wanted; nothing to climb
+	# Only a wall in the way is climbed: one behind the body (it was carried back into it, falling off a
+	# stair's foot walking backwards) is not a ledge to step onto. Without this a body landing against a
+	# wall behind it hopped 3 voxels toward where it wanted to go, counted as a mantle (test_houses, 2005;
+	# game/: actors/player/tests/test_house_back.gd).
+	if get_wall_normal().dot(flat.normalized()) > 0.3:
+		return
 	var reach := MAX_STEP if was_floor else AIR_STEP
-	var step := flat.normalized() * maxf(flat.length() * dt, 3.0 * S)
 	var xf := Transform3D(global_transform.basis, before)
+	# The spike's step-over (slides along a side wall, short steps onto narrow treads, a step must land) is for
+	# player bodies (slot >= 0, or driven by a PlayerController). The inn's regulars keep the reference step: with the new one their straight-line
+	# walks to the fire wedged at the stair foot and the door (gate_run G3: 0 throws in 90 s; 1 throw in 10 s
+	# with the reference step).
+	var player := slot >= 0 or step_over
 	for h in range(1, reach + 1):
 		var up := Vector3(0, h * S, 0)
 		if test_move(xf, up):
 			return                                # head hits something: no room to step
-		if test_move(Transform3D(xf.basis, before + up), step):
-			continue
+		var step: Vector3
+		if player:
+			step = _step_over(Transform3D(xf.basis, before + up), flat, dt, was_floor)
+			if step == Vector3.INF:
+				continue
+		else:
+			_slid = false
+			step = flat.normalized() * maxf(flat.length() * dt, 3.0 * S)
+			if test_move(Transform3D(xf.basis, before + up), step):
+				continue
 		# Clear at this height: move there and settle down onto the tread.
+		var slid := _slid                     # a slide along a wall or a short (narrow-tread) step
+		var was := global_position
 		global_position = before + up + step
 		var kc := KinematicCollision3D.new()
-		if test_move(global_transform, Vector3(0, -h * S, 0), kc):
+		var landed := test_move(global_transform, Vector3(0, -h * S, 0), kc)
+		if landed:
 			global_position += kc.get_travel()
 		var rise := global_position.y - before.y
+		# A step must land: from the floor on something higher, from the air on anything. (proto-0.1 kept
+		# a lift that landed on nothing: a player grazing a wall at a stair head walked on air, a voxel up
+		# a frame.) A slide or a short step must also have floor under the body, or rubbing a wall (its
+		# braces, sills, rails) would climb it.
+		if player and (not landed or (was_floor and rise < 0.25 * S) or (slid and not _floor_under_centre())):
+			global_position = was
+			continue
 		if rise > 0.0:
 			step_smooth -= rise
 		if velocity.y < 0.0:
@@ -478,6 +508,48 @@ func _step_up(before: Vector3, want: Vector3, dt: float, was_floor: bool) -> voi
 		else:
 			air_steps += 1
 		return
+
+
+## The horizontal move onto a step from a raised transform, or Vector3.INF if none is clear. Tries the
+## usual reach (one tick's travel, at least 3 voxels) and then shorter ones, so a tread shallower than
+## the capsule's radius past the nose still takes the foot (scale fix: 2-deep reference door steps and
+## stair treads). Where the move grazes a side wall or balustrade (a hit whose normal is mostly across the
+## move, not against it), the move slides along that wall instead: a player climbing a stair while
+## rubbing its side wall used to stop dead on the flight. Slides only from the floor (slide_ok), and the
+## caller keeps a slid or short step only if it lands on something higher with floor under the body (a
+## short step that lands on nothing would let a body pressed to a wall levitate up it, a mantle a frame).
+func _step_over(from: Transform3D, flat: Vector3, dt: float, slide_ok: bool) -> Vector3:
+	var dir := flat.normalized()
+	var kc := KinematicCollision3D.new()
+	_slid = false
+	var first := true
+	for dist: float in [maxf(flat.length() * dt, 3.0 * S), 2.0 * S, 1.0 * S]:
+		var step := dir * dist
+		if not test_move(from, step, kc):
+			_slid = not first                     # a short step: kept only if it lands (see _step_up)
+			return step
+		first = false
+		var n := kc.get_normal()
+		n.y = 0.0
+		if not slide_ok or n.length() < 0.5:
+			continue
+		n = n.normalized()
+		if absf(n.dot(dir)) > 0.5:
+			continue                              # the riser itself (or a wall ahead): try shorter
+		var slide := step - n * minf(step.dot(n), 0.0) + n * 0.15 * S
+		if slide.length() > 0.5 * S and not test_move(from, slide):
+			_slid = true
+			return slide
+	return Vector3.INF
+
+
+## A walkable surface under the capsule's centre within a step and a bit below the feet (a stair tread
+## or the tread just below it), not only under the rim (a wall's proud brace or a balustrade rail).
+func _floor_under_centre() -> bool:
+	var from := global_position + Vector3(0, S, 0)
+	var to := global_position - Vector3(0, (MAX_STEP + 1.5) * S, 0)
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	return not hit.is_empty() and (hit.normal as Vector3).y > 0.7
 
 
 func _crouch(want: bool) -> void:

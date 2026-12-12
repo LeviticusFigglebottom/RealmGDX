@@ -2,6 +2,7 @@ class_name PeopleData
 extends RefCounted
 ## JSON loading for people/ and dialogue/. Data root = the repo's data/ folder next to game/ (same convention as
 ## combat/combat_data.gd); local data = res://people/data. Results are cached per path.
+const DataRoot := preload("res://core/data_root.gd")
 
 static var root_override := ""
 static var _cache: Dictionary = {}
@@ -10,7 +11,7 @@ static var _cache: Dictionary = {}
 static func root() -> String:
 	if root_override != "":
 		return root_override
-	return ProjectSettings.globalize_path("res://").path_join("../data").simplify_path()
+	return DataRoot.dir()
 
 
 ## Loads `<data root>/<rel>`.

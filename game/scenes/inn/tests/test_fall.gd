@@ -9,6 +9,8 @@ extends SceneTree
 ##                        built up front, each other chunk 1.5 s late)
 ##   norebuild            burned voxels keep their old collision (a phantom wall in the burnt doorway)
 ##   nonet                the safety net logs but does not move the body (falls still count)
+##   oldsettle            the old debris settle pass (a whole 33^3 box at once, every 4 ticks) instead of the queue:
+##                        fails the settle timing limits (p99 <= 15 ms, worst <= 30 ms) on a loaded CPU
 ## The default must PASS: 0 falls, 0 uncovered surfaces, 0 blocked door crossings, 0 floating debris cells.
 
 

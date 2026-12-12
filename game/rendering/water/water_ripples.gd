@@ -143,6 +143,8 @@ func _update_materials() -> void:
 
 func _init_gpu() -> void:
 	_rd = RenderingServer.get_rendering_device()
+	if _rd == null:
+		return                        # headless / no RenderingDevice (a dummy or GL renderer): no ripples, flat water
 	var file: RDShaderFile = load("res://rendering/water/ripple_step.glsl")
 	var spirv := file.get_spirv()
 	if spirv.compile_error_compute != "":

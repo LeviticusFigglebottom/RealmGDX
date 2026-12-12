@@ -6,14 +6,19 @@ extends SceneTree
 ##   stair    M1  walk up the inn stair and back down at every lateral offset -11..+11 of its 26-voxel width, and
 ##               sprinting / backwards at the edges (the newel caps stopped offsets +8, +-9, +-10: 36 of 55)
 ##   twoshot  M2  the dialogue camera round every regular (8 bearings at 1.6 m and 1.1 m): 0.9 m from both heads,
-##               both heads in frame, the speaker not hidden behind the player's head, no wall between (8 of 64 failed)
-##   heads    M3  nobody stays standing on another body's head (a standing slot, a seated regular)
+##               both heads in frame, the speaker not hidden behind the player's head, no wall between (8 of 64 failed);
+##               since the 12-11 recheck also the player's head box (hat and hair) under 20% of the frame and at most
+##               10% of the speaker's head box behind it (capture 06: the player's hair filled the right of the frame)
+##   heads    M3  nobody stays standing on another body's head: a slot dropped dead centre on a standing, a walking
+##               and a crouched slot, and a player dropped on a seated regular (the 12-10 slot-on-slot drop was 0.03 m
+##               off centre and slid off with `noheadslide` too; dead centre the control stays up 1.0-1.4 m)
 ##   doors    M4  the guest doors on the balcony, open, walked through at the middle and both edges of their CLEAR span
 ##               (the verifier's +6.4 edge of guest door 1 ran into a timber post standing 4 voxels into the 22-wide
 ##               opening: reference content, 18 clear; the gate used the nominal width). The Gilded Room's secret
 ##               wardrobe door is printed as KNOWN: a voxel bar inside the wardrobe blocks it (world/inn_rooms.gd)
 ##   files    M5  game/project.godot keeps the repository's CRLF line endings (a whole-file line-ending change)
-## Controls (each must FAIL its part): `noguides` (no newel guides: M1), `noheadslide` (bodies stay on heads: M3).
+## Controls (each must FAIL its part): `noguides` (no newel guides: M1), `oldshot` (the two-shot without the head-size
+## and face checks: M2), `noheadslide` (bodies stay on heads: M3).
 
 const S := 1.0 / 16.0
 var sc
@@ -187,6 +192,8 @@ func _twoshot() -> void:
 	var res := []
 	var n := 0
 	var worst := 99.0
+	var worst_head := 0.0
+	var worst_face := 0.0
 	var through_wall := 0
 	for id: int in b.npcs:
 		var npc: RigActor = b.npcs[id]
@@ -215,8 +222,11 @@ func _twoshot() -> void:
 				var q: Dictionary = sc.shot_quality(t.origin, ph, nh, a0, npc)
 				n += 1
 				worst = minf(worst, float(q.d_player))
-				if not q.ok and res.size() < 10:
-					res.append("%s@%s d %.2f/%.2f frame %s past %.2f wall %s" % [nm, vox(st), q.d_player, q.d_npc, q.in_frame, q.sees_past, q.wall])
+				worst_head = maxf(worst_head, float(q.head_frac))
+				worst_face = maxf(worst_face, float(q.face_hidden))
+				var good: bool = q.ok and float(q.head_frac) < 0.2 and float(q.face_hidden) <= 0.1
+				if not good and res.size() < 10:
+					res.append("%s@%s d %.2f/%.2f frame %s past %.2f wall %s head %.0f%% face hidden %.0f%%" % [nm, vox(st), q.d_player, q.d_npc, q.in_frame, q.sees_past, q.wall, 100.0 * float(q.head_frac), 100.0 * float(q.face_hidden)])
 					var why := {}
 					for c: Vector3 in sc._two_shot_places(ph, nh):
 						var r: Dictionary = sc.shot_quality(c, ph, nh, a0, npc)
@@ -232,9 +242,9 @@ func _twoshot() -> void:
 							var h: Dictionary = sp.intersect_ray(rq)
 							hits.append("%s:%s" % [d.snapped(Vector3.ONE * 0.1), "-" if h.is_empty() else "%.2f %s" % [from.distance_to(h.position), h.collider.name]])
 						print("        rays from %s: %s" % [vox(from), hits])
-				elif not q.ok:
+				elif not good:
 					res.append("+")
-	check(n >= 60 and res.is_empty(), "%d of %d spots round the regulars give a good two-shot (closest to the player's head %.2f m; %d spots behind a wall from the speaker left out); bad %s" % [n - res.size(), n, worst, through_wall, res])
+	check(n >= 60 and res.is_empty(), "%d of %d spots round the regulars give a good two-shot (closest to the player's head %.2f m; the player's head at most %.1f%% of the frame (limit 20%%), at most %.0f%% of the speaker's head behind it (limit 10%%); %d spots behind a wall from the speaker left out); bad %s" % [n - res.size(), n, worst, 100.0 * worst_head, 100.0 * worst_face, through_wall, res])
 	place(a0, stand_near(Vector3(200, 48, 366)), 0.0)
 	await frames(5)
 
@@ -244,14 +254,37 @@ func _twoshot() -> void:
 func _heads() -> void:
 	print("M3 heads: nobody stays standing on another body's head")
 	_park1()
-	# a standing slot in the open tunnel, the other dropped onto its head
+	# a slot in the open tunnel, the other dropped DEAD CENTRE onto its head: standing, walking on under it, and
+	# crouched. (The 2026-12-10 gate dropped it 0.03 m off centre onto a standing slot, and two round capsule tops
+	# roll apart by themselves: it passed with `noheadslide` too, so it gated nothing. Dead centre, the control
+	# leaves the top body on the other's head for the whole 150 frames, 1.0-1.6 m up.)
 	var st := stand_near(Vector3(200, 48, 372))
-	place(a1, st, 0.0)
-	await frames(30)
-	place(a0, a1.global_position + Vector3(0.03, 1.75, 0.0), 0.0)
-	await frames(150)
-	check(a0.is_on_floor() and not _on_actor(a0) and _over_floor(a0) <= 1, "a slot dropped on another's head slid off to the floor (feet %.2f m over the other's, %d voxels over the floor under it; head slides %d)" % [
-		a0.global_position.y - a1.global_position.y, _over_floor(a0), b.head_slides])
+	for how in ["standing", "walking on under it", "crouched"]:
+		_park1()
+		place(a1, st, 0.0)
+		await frames(30)
+		if how == "crouched":
+			b.source_of(1).send(&"crouch", {"on": true})
+			await frames(20)
+		place(a0, a1.global_position + Vector3(0.0, 1.75, 0.0), 0.0)
+		var on_body := 0
+		for f in 150:
+			if how == "walking on under it" and f > 20:
+				b.source_of(1).send(&"move", {"dir": Vector3(0, 0, 1), "sprint": false})
+			await physics_frame
+			if _on_actor(a0):
+				on_body += 1
+		b.source_of(1).send(&"move", {"dir": Vector3.ZERO, "sprint": false})
+		b.source_of(1).send(&"crouch", {"on": false})
+		var under := []
+		for i in a0.get_slide_collision_count():
+			var k := a0.get_slide_collision(i)
+			under.append("%s n%s" % [(k.get_collider() as Node).name if k.get_collider() is Node else str(k.get_collider()), k.get_normal().snapped(Vector3.ONE * 0.01)])
+		if not (a0.is_on_floor() and not _on_actor(a0) and _over_floor(a0) <= 1):
+			print("      top body at %s, on the floor %s, velocity %s, touching %s; the other at %s, held %s" % [vox(a0.global_position), a0.is_on_floor(), a0.velocity, under, vox(a1.global_position), b.held.get(0, "?")])
+		check(a0.is_on_floor() and not _on_actor(a0) and _over_floor(a0) <= 1, "a slot dropped dead centre on another's head (%s) slid off to the floor (feet %.2f m over the other's, %d voxels over the floor under it; %d of 150 frames on a body; head slides %d)" % [
+			how, a0.global_position.y - a1.global_position.y, _over_floor(a0), on_body, b.head_slides])
+		await frames(10)
 	# a seated regular
 	var sat: RigActor = null
 	for id: int in b.npcs:

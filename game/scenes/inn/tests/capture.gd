@@ -8,6 +8,10 @@ var sc: Node
 var b
 var pc: PlayerController
 var a: RigActor
+var _balcony_thrower: RigActor = null
+var _before_isl := {}
+var _before_stubs := {}
+var _checks_failed := 0
 
 
 func _initialize() -> void:
@@ -28,13 +32,18 @@ func _go() -> void:
 	b = sc.bubble
 	pc = sc.pc
 	a = pc.actor
+	b.fire.water_thrown.connect(func(id: int, _at: Vector3, _cells: int) -> void:
+		var n: RigActor = b.npcs.get(id)
+		if n != null and n.global_position.y >= b.deck_y - 0.5:
+			_balcony_thrower = n)
 	var order := ["01_arrival_fp", "02_overview", "03_bar", "04_gibbet_from_door", "05_third_person", "06_dialogue",
-		"07_pause_menu", "08_soak_shock", "09_door_burning", "10_door_open", "12_firefighting", "11_gibbet_close",
+		"07_pause_menu", "08_soak_shock", "09_door_burning", "12_firefighting", "10_door_open", "11_gibbet_close",
 		"13_gibbet_gore_full", "14_gibbet_gore_off"]
 	for n in order:
 		if want.is_empty() or n in want or n.substr(3) in want:
 			await call("shot_" + n.substr(3))
-	quit()
+	print("CAPTURE CHECKS: %s (%d failed)" % ["PASS" if _checks_failed == 0 else "FAIL", _checks_failed])
+	quit(_checks_failed)
 
 
 func frames(n: int) -> void:
@@ -134,6 +143,14 @@ func shot_dialogue() -> void:
 func shot_pause_menu() -> void:
 	sc.menu.open()
 	await frames(8)
+	var vis_barks := 0
+	for l in BarkLabel._active:
+		if is_instance_valid(l) and (l as Label3D).visible:
+			vis_barks += 1
+	if vis_barks > 0:
+		_checks_failed += 1
+		push_error("capture 07_pause_menu: %d floating 3D barks still visible behind pause menu" % vis_barks)
+	print("pause_menu: visible 3D barks while paused = %d" % vis_barks)
 	save("07_pause_menu")
 	sc.menu.close()
 
@@ -157,10 +174,51 @@ func shot_soak_shock() -> void:
 		k += 1
 	await frames(3)
 	save("08_soak_shock")
-	await frames(90)
+	await frames(30)
+	# Calm the room after the soak-shock brawl before the burning-door chapter (in playtest step 6 ends before step 7).
+	for id: int in b.npcs:
+		var n = b.npcs[id]
+		if n.is_present() and not n.dead:
+			n.foe = null
+			n._provoke_in = -1.0
+			n._provoke_by = null
+			n.place_at_seat(n.seat_pos, n.seat_yaw, n.seat_action, n.standing_post)
+
+
+func _fire_in(from: Vector3i, to: Vector3i) -> int:
+	var n := 0
+	for x in range(from.x, to.x + 1):
+		for y in range(from.y, to.y + 1, 2):
+			for z in range(from.z, to.z + 1):
+				var m: int = b.region.sim.get_cell(Vector3i(x, y, z))
+				if m != 0 and b.region.sim.get_material_name(m) == "fire":
+					n += 1
+	return n
+
+
+func _lowest_door_wood(o: Dictionary) -> Vector3:
+	var mx := int((o.from.x + o.to.x) / 2)
+	for y in range(o.from.y, o.to.y + 1):
+		for dx in [0, -3, 3, -6, 6, -9, 9]:
+			for z in range(o.from.z, o.to.z + 1):
+				var c := Vector3i(mx + dx, y, z)
+				var m: int = b.region.sim.get_cell(c)
+				if m != 0 and b.region.sim.get_material_name(m) == "wood":
+					return b.region.cell_to_world(Vector3(c) + Vector3(0.5, 0.5, -0.5))
+	return Vector3.INF
+
+
+func _record_door_baseline() -> void:
+	if not _before_isl.is_empty() or not _before_stubs.is_empty():
+		return
+	var o: Dictionary = b.watch.openings[&"strongroom_door"]
+	_before_isl = b.region.unsupported_islands(o.from - Vector3i(24, 2, 12), o.to + Vector3i(24, 30, 12), 4096, true).list
+	for c: Vector3i in b.region.hanging_stubs(o.from - Vector3i(30, 2, 16), o.to + Vector3i(30, 40, 16)):
+		_before_stubs[c] = true
 
 
 func shot_door_burning() -> void:
+	_record_door_baseline()
 	var lo: Vector3i = sc.strong_door.cells_lo
 	var hi: Vector3i = sc.strong_door.cells_hi
 	var mx := (lo.x + hi.x) * 0.5
@@ -175,34 +233,119 @@ func shot_door_burning() -> void:
 	await free_shot("09_door_burning", V(mx - 22, DungeonInn.DECK_Y + 30, lo.z - 34), V(mx, DungeonInn.DECK_Y + 16, lo.z), 4)
 
 
-func shot_door_open() -> void:
+## The regulars' bucket line at the burning strongroom door (owner decision 8): capture right as a firefighter
+## throws water from the balcony (so living firefighters, water splash, and the burning doorway are all in frame).
+func shot_firefighting() -> void:
 	var lo: Vector3i = sc.strong_door.cells_lo
 	var hi: Vector3i = sc.strong_door.cells_hi
 	var mx := (lo.x + hi.x) * 0.5
+	# Step downstairs so the player's body does not photobomb the balcony bucket-line shot.
+	put(V(200.5, DungeonBuilder.FY + 0.5, 420.0), PI)
 	var k := 0
-	while not b.watch.openings[&"strongroom_door"].open and k < 30 * 90:
-		await frames(30)
-		k += 30
-	print("door open: ", b.watch.openings[&"strongroom_door"].open, " after ", k / 30.0, " s more")
-	await frames(30 * 6)
+	var prev_throws: int = b.fire.throws
+	while k < 30 * 75:
+		if _balcony_thrower != null and _balcony_thrower.global_position.y >= b.deck_y - 0.5 and b.fire.throws > prev_throws:
+			break
+		if _balcony_thrower != null and _balcony_thrower.global_position.y >= b.deck_y - 0.5 and k >= 30 * 5:
+			break
+		await frames(1)
+		k += 1
+	var on_balcony: Array = []
+	for id: int in b.npcs:
+		var n: RigActor = b.npcs[id]
+		if n.is_present() and n.global_position.y >= b.deck_y - 0.5:
+			on_balcony.append(n)
+	var subject: RigActor = _balcony_thrower if (_balcony_thrower != null and _balcony_thrower.global_position.y >= b.deck_y - 0.5) else (on_balcony[0] if not on_balcony.is_empty() else null)
+	print("firefighting: throws %d after %.1f s; balcony NPCs %s; subject %s; intents %s" % [
+		b.fire.throws, k / 30.0,
+		on_balcony.map(func(n: RigActor) -> String: return "%s@%s" % [b.store.first_name(n.actor_id), n.global_position.snapped(Vector3.ONE * 0.1)]),
+		b.store.first_name(subject.actor_id) if subject != null else "NONE",
+		b.fire.intents.values().map(func(i): return String(i.kind))])
+	var door_mid := V(mx, DungeonInn.DECK_Y + 14, lo.z)
+	var at: Vector3 = subject.global_position if subject != null else V(mx, DungeonInn.DECK_Y, lo.z - 26)
+	var cam_from := V(mx - 64, DungeonInn.DECK_Y + 32, lo.z - 54)
+	var cam_to := at.lerp(door_mid, 0.35) + Vector3(0, 0.7, 0)
+	sc.hud.visible = false
+	pc.set_view(&"tp")
+	var cam := Camera3D.new()
+	cam.fov = 70
+	cam.near = 0.03
+	root.add_child(cam)
+	cam.global_position = cam_from
+	cam.look_at(cam_to)
+	cam.make_current()
+	await frames(2)
+	var in_frustum := subject != null and cam.is_position_in_frustum(subject.global_position + Vector3(0, 1.0, 0))
+	if b.fire.throws < 1 or subject == null or not in_frustum:
+		_checks_failed += 1
+		push_error("capture 12_firefighting: throws=%d subject=%s in_frustum=%s" % [b.fire.throws, subject != null, in_frustum])
+	save("12_firefighting")
+	cam.queue_free()
+	pc.cam.make_current()
+	pc.set_view(&"fp")
+	sc.hud.visible = true
+
+
+func shot_door_open() -> void:
+	_record_door_baseline()
+	var lo: Vector3i = sc.strong_door.cells_lo
+	var hi: Vector3i = sc.strong_door.cells_hi
+	var mx := (lo.x + hi.x) * 0.5
+	var o: Dictionary = b.watch.openings[&"strongroom_door"]
+	var k := 0
+	var stand := V(mx, DungeonInn.DECK_Y + 0.5, lo.z - 14)
+	var back := V(mx - 50, DungeonInn.DECK_Y + 0.5, lo.z - 20)
+	while not o.open and k < 30 * 120:
+		if k % (30 * 4) == 0 and _fire_in(o.from - Vector3i(2, 2, 2), o.to + Vector3i(2, 2, 2)) == 0:
+			var pt := _lowest_door_wood(o)
+			if pt != Vector3.INF:
+				put(stand, PI)
+				await frames(2)
+				b.magic.will_of(a.actor_id).cur = 74.0
+				sc.send(&"cast", {"spell": "kindle", "point": pt})
+				await frames(25)
+				put(back, PI)
+				k += 27
+				continue
+		await frames(15)
+		k += 15
+	print("door open: ", o.open, " after ", k / 30.0, " s more")
+	# Wait for doorway & upper-frame flames to die down (M2_PLAYTEST step 7) and debris settle queue to finish.
+	var m := Vector3i(12, 4, 6)
+	var m_hi := Vector3i(12, 16, 6)
+	var k2 := 0
+	while _fire_in(o.from - m, o.to + m_hi) > 0 and k2 < 30 * 120:
+		await frames(15)
+		k2 += 15
+	await frames(30 * 5)
+	var isl_then: Dictionary = b.region.unsupported_islands(o.from - Vector3i(24, 2, 12), o.to + Vector3i(24, 30, 12), 4096, true).list
+	var stubs_then := {}
+	for c: Vector3i in b.region.hanging_stubs(o.from - Vector3i(30, 2, 16), o.to + Vector3i(30, 40, 16)):
+		stubs_then[c] = true
+	await frames(30 * 10)
+	var isl_now: Dictionary = b.region.unsupported_islands(o.from - Vector3i(24, 2, 12), o.to + Vector3i(24, 30, 12), 4096, true).list
+	var new_isl := 0
+	for c: Vector3i in isl_then:
+		if not _before_isl.has(c) and isl_now.has(c):
+			new_isl += 1
+	var new_stubs := 0
+	for c: Vector3i in b.region.hanging_stubs(o.from - Vector3i(30, 2, 16), o.to + Vector3i(30, 40, 16)):
+		if not _before_stubs.has(c) and stubs_then.has(c) and not _by_fire(c):
+			new_stubs += 1
+	var fire_left := _fire_in(o.from - Vector3i(6, 4, 3), o.to + Vector3i(6, 4, 3))
+	print("door settled: flames_out_s=%.1f fire_left=%d new_floating=%d new_stubs=%d" % [k2 / 30.0, fire_left, new_isl, new_stubs])
+	if not o.open or fire_left > 0 or new_isl > 0 or new_stubs > 0:
+		_checks_failed += 1
+		push_error("capture 10_door_open: open=%s fire_left=%d new_floating=%d new_stubs=%d" % [o.open, fire_left, new_isl, new_stubs])
 	await free_shot("10_door_open", V(mx - 6, DungeonInn.DECK_Y + 26, lo.z - 30), V(mx, DungeonInn.DECK_Y + 14, hi.z + 20), 6)
 
 
-## The regulars' bucket line at the burning strongroom door (owner decision 8): wait for the first throws.
-func shot_firefighting() -> void:
-	var k := 0
-	while b.fire.throws < 2 and k < 30 * 60:
-		await frames(15)
-		k += 15
-	print("firefighting: throws ", b.fire.throws, " after ", k / 30.0, " s; intents ", b.fire.intents.values().map(func(i): return String(i.kind)))
-	var thrower := 0
-	for r: Dictionary in b.fire.throw_log:
-		thrower = int(r.actor)
-	var lo: Vector3i = sc.strong_door.cells_lo
-	var hi: Vector3i = sc.strong_door.cells_hi
-	var mx := (lo.x + hi.x) * 0.5
-	var at: Vector3 = (b.npcs[thrower] as RigActor).global_position if b.npcs.has(thrower) else V(mx, DungeonInn.DECK_Y, lo.z - 30)
-	await free_shot("12_firefighting", V(mx - 70, DungeonInn.DECK_Y + 40, lo.z - 60), at + Vector3(0, 0.8, 0), 4)
+func _by_fire(c: Vector3i) -> bool:
+	for d: Vector3i in [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(0, -1, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]:
+		var m: int = b.region.sim.get_cell(c + d)
+		if m != 0 and b.region.sim.get_material_name(m) == "fire":
+			return true
+	return false
 
 
 func shot_gibbet_close() -> void:

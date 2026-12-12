@@ -45,9 +45,13 @@ var floating := 0                     # floating debris cells near the burnt doo
 var uncovered := 0                    # drawn floor surfaces with no collision
 var unreached := 0                    # floors of the inn the sweep never stood on (flood) or dropped onto (drops)
 var stubs := 0                        # single cells the fire left hanging by the burnt door (new since before it)
-var slow_settle := 0                  # 1 when the debris settle passes' 99th percentile is over SETTLE_P99_MS
-const SETTLE_P99_MS := 30.0            # one pass in a hundred may be slower (the OS takes the CPU; another process)
-const SETTLE_BUDGET_MS := 40.0         # passes over this are counted and logged
+var slow_settle := 0                  # 1 when the debris settle's 99th percentile or worst call is over its limit
+## The settle queue (matter/settle_queue.gd) runs every sim tick under a 3 ms budget. Limits since 2026-12-11 (the M2
+## recheck): p99 <= 15 ms and the worst call <= 30 ms, also with another process loading the CPU. (Before: p99 <= 30
+## and no limit on the worst; the old pass measured p99 30-41 ms and 51-81 ms worst on a shared CPU, `oldsettle`.)
+const SETTLE_P99_MS := 15.0
+const SETTLE_WORST_MS := 30.0
+const SETTLE_BUDGET_MS := 15.0         # calls over this are counted and logged
 var settle_stats := {}
 var phase_falls := {}
 var lines: Array[String] = []
@@ -529,6 +533,18 @@ func _run() -> void:
 		result.random = {minutes = minutes, jumps = jumps, falls = int(phase_falls.get("random", 0)), step_ups = steps, mantles = mantles}
 
 	var respawns: int = b.net.respawns - _net0
+	# the settle limits over the WHOLE run (the door phase's numbers above stop at its end: a fire still burning
+	# after it, or a later phase's, settles on; the 12-11 recheck saw a 37 ms call after the door phase's check)
+	var all_ts: Array = Array(b.settle_times)
+	all_ts.sort()
+	if not all_ts.is_empty():
+		var p99_all := float(all_ts[mini(all_ts.size() - 1, int(all_ts.size() * 0.99))])
+		var worst_all := float(all_ts[-1])
+		settle_stats.run = {calls = all_ts.size(), p99 = snappedf(p99_all, 0.1), worst = snappedf(worst_all, 0.1)}
+		log_line("  settle over the whole run: %d calls, p99 %.1f ms, worst %.1f ms (limits %.0f / %.0f)" % [all_ts.size(), p99_all, worst_all, SETTLE_P99_MS, SETTLE_WORST_MS])
+		if slow_settle == 0 and (p99_all > SETTLE_P99_MS or worst_all > SETTLE_WORST_MS):
+			slow_settle += 1
+			log_line("    SLOW SETTLE (whole run)")
 	var fails := falls + uncovered + blocked + floating + unreached + stubs + slow_settle
 	result.falls = falls
 	result.respawns = respawns
@@ -686,7 +702,7 @@ func _door() -> void:
 			await _step()
 		_keep_up()
 		t2 += 0.5
-	await frames(300)                     # the Bubble drops what the fire left hanging (a few boxes every 0.5 s)
+	await frames(300)                     # the Bubble drops what the fire left hanging (its settle queue, every tick)
 	# floating debris: solid islands near the doorway that nothing holds up (they must have fallen)
 	# (embers still burning in mid-air come and go: a cell counts if it is still there, still hanging, 10 s later)
 	var isl: Dictionary = b.region.unsupported_islands(box_lo, box_hi, 4096, true)
@@ -715,9 +731,16 @@ func _door() -> void:
 		settle_stats = {median = snappedf(ts[ts.size() / 2], 0.1), p99 = snappedf(ts[mini(ts.size() - 1, int(ts.size() * 0.99))], 0.1),
 			worst = snappedf(ts[-1], 0.1), over_budget = ts.filter(func(v: float) -> bool: return v > SETTLE_BUDGET_MS).size(), passes = ts.size()}
 		log_line("    settle passes: %s ms (over %.0f ms: %d), worst by kind %s" % [settle_stats, SETTLE_BUDGET_MS, settle_stats.over_budget, b.settle_ms_kind])
-		if float(settle_stats.p99) > SETTLE_P99_MS:
+		var fire_s := float(b.settle_passes) / (30.0 if b.settle_q != null else 7.5)   # calls: every tick / every 4
+		settle_stats.ms_per_s = snappedf(b.settle_total_us / 1000.0 / maxf(fire_s, 0.001), 0.1) if "settle_total_us" in b else 0.0
+		if b.settle_q != null:
+			settle_stats.queue = {dropped = b.settle_q.settled, stubs = b.settle_q.stubs_dropped, events = b.settle_q.events, floods = b.settle_q.floods, scanned = b.settle_q.scanned}
+		log_line("    settle cost: %.1f ms of work per second of settling (%d calls); queue %s" % [settle_stats.ms_per_s, b.settle_passes, settle_stats.get("queue", "off (oldsettle)")])
+		if b.settle_q != null:
+			log_line("    settle queue backlog now %s; longest unit by kind (us) %s; calls over 10 ms: %d %s; slow layers %s" % [b.settle_q.backlog(), b.settle_q.unit_max, b.settle_slow.size(), b.settle_slow.slice(0, 6), b.settle_q.slow_layers])
+		if float(settle_stats.p99) > SETTLE_P99_MS or float(settle_stats.worst) > SETTLE_WORST_MS:
 			slow_settle += 1
-			log_line("    SLOW SETTLE: 99th percentile %.1f ms (budget %.0f)" % [settle_stats.p99, SETTLE_P99_MS])
+			log_line("    SLOW SETTLE: 99th percentile %.1f ms (limit %.0f), worst %.1f ms (limit %.0f)" % [settle_stats.p99, SETTLE_P99_MS, settle_stats.worst, SETTLE_WORST_MS])
 	# the collision under and through the doorway agrees with the voxels
 	# (a player is what the collision follows: a slot walks up to the doorway first. Ash still settles after the
 	# flames: a surface counts as uncovered only if it is still there, still a surface and still without collision

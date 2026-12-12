@@ -29,15 +29,22 @@ const ViewT := preload("res://scenes/inn/inn_matter_view.gd")
 const HudT := preload("res://scenes/inn/inn_hud.gd")
 const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
+const ProcessPriorityT := preload("res://core/process_priority.gd")
+const DataRootT := preload("res://core/data_root.gd")
 
 const REGION_LO := Vector3i(112, 40, 384)
 const REGION_HI := Vector3i(368, 176, 600)      # exclusive; includes the inn ceiling, so the region bakes enclosed
-const SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)       # tunnel C, a few steps outside the inn door, facing in
+const SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 344.5)       # tunnel C, a few steps outside the inn door, facing in
 const DOOR_IN_V := Vector3(200.5, DungeonBuilder.FY, 404.5)     # just inside the entrance (arrivals)
 ## The arrival view: into the inn, turned 20 degrees toward the bar and the room's middle. Straight ahead put Tobble's
 ## back (his seat is the world plan's "sleeper", at the near end of the long table) in the centre of the first frame
 ## (BACKLOG M2 follow-up, capture 01); now the room reads first and he sits to the left of it.
-const SPAWN_YAW := 0.35
+## M2 recheck 12-11: at 0.35 from z 360.5 his back still covered 36% of the frame's centre (the middle 30% x 30%) at
+## 3.5 m; from a metre further out (z 344.5) at 0.5 he covers 11% at 4.2 m, under 5% of the frame
+## (gate: test_followups F4, control `oldspawn`).
+const SPAWN_YAW := 0.5
+const OLD_SPAWN_V := Vector3(200.5, DungeonBuilder.FY, 360.5)   # control `oldspawn`
+const OLD_SPAWN_YAW := 0.35
 const STRONG_DOOR_NO := 3                        # guest room 3: Marta's strongroom, locked; burnable
 const BUTT := Vector3i(280, DungeonBuilder.FY, 512)             # water butt (lo corner), 12 x 12 x 11
 const BUTT_STAND_V := Vector3(285.5, DungeonBuilder.FY, 505.0)  # open floor on its north side: where a fetcher fills
@@ -85,7 +92,9 @@ var control_norebuild := false
 var control_nonet := false
 var control_slowbuild := false
 var control_noguides := false                    # test controls for the M2 fix gates (test_m2_fixes.gd): no newel
+var control_oldspawn := false                    # the 12-10 arrival spot and view (test_followups F4 must FAIL)
 var control_noheadslide := false                 # guides at the stair foot / bodies may stand on heads
+var control_oldsettle := false                   # the old debris settle pass (one 33^3 box at once) instead of the queue
 var sweep: Node                                  # tests/fall_sweep.gd in --test-sweep mode
 var _solid_tab := PackedByteArray()
 var _respawns_seen := 0
@@ -96,6 +105,22 @@ var _view_before_talk := &""              # palette id -> 1 if collision-solid (
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
+	if "nodata" in args:
+		DataRootT.reset(OS.get_executable_path().get_base_dir().path_join("__missing_data__"))
+	var data_err := DataRootT.missing_error()
+	if data_err != "" and not ("nofailfast" in args):
+		push_error(data_err)
+		printerr(data_err)
+		set_process(false)
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		if not headless_mode():
+			OS.alert(data_err, "REALM — Missing data folder")
+		if lights != null and not lights.is_inside_tree():
+			lights.free()
+		get_tree().quit(2)
+		return
+	ProcessPriorityT.raise(args)
 	control_nocover = "nocover" in args
 	control_nofence = "nofence" in args
 	control_norebuild = "norebuild" in args
@@ -103,6 +128,9 @@ func _ready() -> void:
 	control_slowbuild = "slowbuild" in args
 	control_noguides = "noguides" in args
 	control_noheadslide = "noheadslide" in args
+	two_shot_frame_checks = not "oldshot" in args
+	control_oldspawn = "oldspawn" in args
+	control_oldsettle = "oldsettle" in args
 	var test_sweep := "--test-sweep" in args or "test-sweep" in args
 	if test_sweep:
 		auto_local_player = false
@@ -130,6 +158,7 @@ func _ready() -> void:
 	_build_matter_view()
 	var t4 := Time.get_ticks_msec()
 	_build_bubble()
+	bubble.settle_legacy = control_oldsettle
 	_start_collision()
 	_edge_walls()
 	_build_stair_ramp()
@@ -674,7 +703,7 @@ func _build_bubble() -> void:
 	bubble = BubbleT.new()
 	bubble.name = "InnBubble"
 	add_child(bubble)
-	bubble.spawn_at = vpos(SPAWN_V) + Vector3(0, 0.05, 0)
+	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else SPAWN_V) + Vector3(0, 0.05, 0)
 	bubble.door_at = vpos(DOOR_IN_V) + Vector3(0, 0.05, 0)
 	bubble.setup(self, region, registry, knob_overrides)
 	bubble.doors = _doors
@@ -704,8 +733,8 @@ func _build_local_player() -> void:
 	prefs = PrefsT.load_prefs(0)
 	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
 	var a: RigActor = p.actor
-	a.rotation.y = SPAWN_YAW
-	a.face_yaw = SPAWN_YAW
+	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
+	a.face_yaw = a.rotation.y
 	pc = bubble.host.add_controller(a, local_slot, true, {"combat.style": prefs.combat_style})
 	bubble.players[local_slot].source = pc.source     # one CommandSource (one client_seq) per slot
 	pc.cam.make_current()
@@ -885,9 +914,54 @@ func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
 	return out
 
 
-## How good a two-shot camera place is: {ok, score, xf, d_player, d_npc, in_frame, sees_past, wall}. A place is ok when
-## nothing solid lies between the pair and it, it keeps TWO_SHOT_MIN from both heads, both heads are in frame and
-## the line to the speaker's head passes the player's head by 0.25 m or more.
+## How good a two-shot camera place is: {ok, score, xf, d_player, d_npc, in_frame, sees_past, wall, head_frac,
+## face_hidden}. A place is ok when nothing solid lies between the pair and it, it keeps TWO_SHOT_MIN from both heads,
+## both heads are in frame, the line to the speaker's head passes the player's head by 0.25 m or more, the player's
+## head (its voxel box, hat and hair included) covers under TWO_SHOT_HEAD_FRAC of the frame, and no more than
+## TWO_SHOT_FACE_HIDDEN of the speaker's head box is behind the player's (M2 recheck, capture 06: the player's hair
+## filled a third of the frame's width and half the speaker's face was behind it; every check above passed).
+const TWO_SHOT_HEAD_FRAC := 0.2
+const TWO_SHOT_FACE_HIDDEN := 0.1
+const TWO_SHOT_FOV := 60.0                       # the dialogue camera's (vertical) fov
+const TWO_SHOT_ASPECT := 16.0 / 9.0
+var two_shot_frame_checks := true                # control `oldshot` (test_m2_fixes M2 must FAIL): without the two above
+
+
+## A body's head (and hat) as its 8 world corners (the head hurtbox's box), or [] without a rig.
+static func head_corners(who: RigActor) -> Array:
+	if who == null or who.rig == null or not who.rig.bones.has(&"head"):
+		return []
+	var part: Dictionary = who.rig.desc.parts.get(&"head", {})
+	if part.is_empty():
+		return []
+	var v: VoxelVolume = part.volume
+	var box := AABB(((part.offset as Vector3) + Vector3(0, 1, 0)) * RigActor.S, (Vector3(v.get_size()) - Vector3(0, 1, 0)) * RigActor.S)
+	var xf: Transform3D = (who.rig.bones[&"head"] as Node3D).global_transform
+	var out := []
+	for i in 8:
+		out.append(xf * box.get_endpoint(i))
+	return out
+
+
+## The screen rectangle (normalised device coordinates, -1..1, clipped to the frame) of world points seen from a
+## camera transform with the dialogue camera's lens (or another vertical fov, 16:9); Rect2() when any point is behind the near plane (it fills the view).
+static func screen_box(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect2:
+	var ty := tan(deg_to_rad(fov) * 0.5)
+	var inv := xf.affine_inverse()
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p: Vector3 in pts:
+		var l: Vector3 = inv * p
+		if l.z > -0.05:
+			return Rect2(-1, -1, 2, 2)
+		var q := Vector2(l.x / -l.z / (ty * TWO_SHOT_ASPECT), l.y / -l.z / ty)
+		lo = lo.min(q)
+		hi = hi.max(q)
+	lo = lo.clamp(Vector2(-1, -1), Vector2(1, 1))
+	hi = hi.clamp(Vector2(-1, -1), Vector2(1, 1))
+	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
+
+
 func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor) -> Dictionary:
 	var look := nh.lerp(ph, 0.3)
 	var xf := Transform3D(Basis.looking_at(look - c, Vector3.UP), c)
@@ -910,9 +984,22 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 	var seg := nh - c
 	var t := clampf((ph - c).dot(seg) / maxf(seg.length_squared(), 1e-6), 0.0, 1.0)
 	var past := (c + seg * t).distance_to(ph)
-	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25
-	var score := (0.0 if wall else 10.0) + minf(minf(dp, dn), 2.0) + (1.0 if in_frame else 0.0) + minf(past, 0.5)
-	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past, wall = wall}
+	# the player's head on screen, and how much of the speaker's head is behind it (the nearer of the two)
+	var head_frac := 0.0
+	var face_hidden := 0.0
+	var pc_box := head_corners(a)
+	if not pc_box.is_empty():
+		var pr := screen_box(xf, pc_box)
+		head_frac = pr.get_area() / 4.0
+		var nc := head_corners(n)
+		if not nc.is_empty() and dp < dn:
+			var nr := screen_box(xf, nc)
+			if nr.get_area() > 0.0:
+				face_hidden = pr.intersection(nr).get_area() / nr.get_area()
+	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25 		and (not two_shot_frame_checks or head_frac < TWO_SHOT_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN)
+	var score := (0.0 if wall else 10.0) + minf(minf(dp, dn), 2.0) + (1.0 if in_frame else 0.0) + minf(past, 0.5) 		- (head_frac * 4.0 + face_hidden * 2.0 if two_shot_frame_checks else 0.0)
+	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past, wall = wall,
+		head_frac = head_frac, face_hidden = face_hidden}
 
 
 ## What E / T would do right now (the HUD prompt shows it).

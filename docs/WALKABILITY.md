@@ -52,7 +52,7 @@ With no arguments it runs everything. `seed=`/`only=` pick the houses (an `only=
 - A centre is feasible when no column in its disc (every column the radius reaches) has anything solid in the body band, and the body rests at most 8 above its own column.
 - A step to a neighbour changes the rest height by ≤ 4.5. Uphill, over the next k cells in that direction the rest height may rise at most 4.5 + 1.1 × (k − 1) × the cell length (k ≤ 6): a step-up, then going.
 - The constants are calibrated against the release controller by `spikes/rig/tests/test_slopes.gd`: 17 ramp profiles, along the grid and on the diagonal, walked and sprinted up and down. The rule may be stricter than the controller, never looser.
-- **0.2's rule was looser than its own documented method (verifier F1).** A centre was refused only if a column within its radius stood more than 25 higher. Neighbouring centres connected on a ground step ≤ 4 with no going rule. A scarp rising 4 voxels per voxel therefore counted as a ramp. The verifier's release-controller run stuck at (671, 95) and (528, 98) on routes that rule called passable. `test_routes oldrule` walks the old rule's 60 routes with the controller: 50 of 60 walked, and 10 got stuck at the plateau scarp (z 95–98).
+- **0.2's rule was looser than its own documented method (verifier F1).** A centre was refused only if a column within its radius stood more than 25 higher. Neighbouring centres connected on a ground step ≤ 4 with no going rule. A scarp rising 4 voxels per voxel therefore counted as a ramp. The verifier's release-controller run stuck at (671, 95) and (528, 98) on routes that rule called passable. `test_routes oldrule` walks the old rule's routes with the controller (seed 77, rerun 2026-12-11): of 60 sampled, the old rule calls 59 passable; 54 walked, 4 got stuck at the plateau scarp (z 95–97), and 1 starts on a centre with no room for the capsule (exit 5).
 
 **Route gate with the release controller:** `spikes/rig/tests/test_routes.gd` builds the release scene, samples routes exactly as the harness does (seed 77), and walks every path the rule passes with the release PlayerController, waypoint by waypoint, without jumping. A route the rule passes that the controller does not walk fails. It also fails if the two copies of `walk_rule.gd` differ.
 
@@ -95,7 +95,7 @@ godot --headless --fixed-fps 60 --path spikes/rig --script res://tests/test_hous
 | Sampled forest routes passable (0.2's loose rule) | 31 / 60 | 58 / 60; 292 / 300 | 60 / 60; 299 / 300. **These counted routes the controller cannot walk** (verifier F1; see "The route rule") |
 | Sampled forest routes passable (walk_rule, 2026-12-11) | 18 / 60; 121 / 300 | | **55 / 60; 265 / 300**. Every one of the 35 failures also fails with every tree removed, so all are terrain (the plateau scarp, banks). All 265 were walked by the release controller (`test_routes routes=300`) |
 | Trail points walkable | (no trails) | 479 / 479 | 479 / 479 |
-| Leaves below head height | 58 % of open forest | 2 % | 1 % (1844 of 210,555 columns) |
+| Leaves below head height | 58 % of open forest | 2 % | 1 % (1844 of 210,743 columns) |
 | Dungeon doors | 17 / 18 meet D1; cellar 14×30 under | reference | reference |
 | Dungeon stairs | inn and gallery risers 6 (> 4) | reference | reference |
 
@@ -112,7 +112,7 @@ Physics walk-through with the release controller (`test_houses.gd`, 2026-12-11: 
   - its centre line was half a voxel off the flight's middle, so "+4" pressed 1 voxel into the screen;
   - a sprinted approach started the climb up to 4.9 off-centre;
   - a sprinter flying over the foot point coming down counted as having arrived, and was then judged in the air;
-- one cause was the controller's: falling back off the foot walking backwards against a wall behind it, the step-up treated that wall as a ledge and hopped 3 voxels (a "mantle"). `_step_up` now climbs only a wall in the way (`spikes/rig/actors/rig_actor.gd`). With the corrected test and 0.2's controller, 2005 backwards ±4 fails with 1 mantle each; with the fix it passes;
+- one cause was the controller's: falling back off the foot walking backwards against a wall behind it, the step-up treated that wall as a ledge and hopped 3 voxels (a "mantle"). `_step_up` now climbs only a wall in the way (`spikes/rig/actors/rig_actor.gd`). With the corrected test and 0.2's controller, 2005 backwards +4 fails with 1 mantle; with the fix it passes; the fix is ported to the game's controller (`game/actors/player/rig_actor.gd`, 2026-12-11), gated by `game/actors/player/tests/test_house_back.gd`: a body backing off a step onto a wall behind it mantled 4 of 4 times with the old `_step_up` and 0 of 4 with the port; house 2005 backwards at 0, ±2, ±3, ±4 walks 7/7 up and down with 0 mantles, and 24 houses (seeds 2000–2023) 504/504 in all four modes;
 - with the modes and the mantle gate added but none of the corrections, the town run fails with 58 (20 steer-ins, 32 mantles, 6 failed runs); everything corrected, it passes;
 - outside ±4 a body is pressed into the screen: the verifier's house 70 at +5 and +6 still stall walking. That is past the 16-wide flight's ±3.5 of play, not a claim made here;
 - `only=` matching no house now FAILs ("no house was tested"); it used to PASS on zero houses.

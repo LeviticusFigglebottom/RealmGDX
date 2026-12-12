@@ -50,8 +50,9 @@ func ok(c: bool, what: String, detail: Variant = "") -> void:
 func _go() -> void:
 	AudioServer.set_bus_mute(0, true)
 	var t0 := Time.get_ticks_msec()
-	var only := OS.get_cmdline_user_args()
 	var gates := ["g0g1", "g2", "g3", "g4", "g5"]
+	# gate names pick gates; anything else (a scene control such as `oldsettle`) passes through to the scene
+	var only := Array(OS.get_cmdline_user_args()).filter(func(x: String) -> bool: return x in gates)
 	for g in gates:
 		if not only.is_empty() and not g in only:
 			continue

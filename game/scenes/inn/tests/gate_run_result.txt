@@ -1,7 +1,7 @@
   [PASS] G0 the arrival script ran: background, personal tie, hook Hedge-witch / kin
   [PASS] G0 every sim-side arrival guarantee holds (director.json start_picker.must) [&"loud_notable", &"boiling_situation", &"dark_poi_in_sight", &"physics_toy", &"personal_tie"]
   [PASS] G0 6+ living regulars present at dusk 8
-  [PASS] G0 dark POI (the gibbet) is in sight from the inn door 6.4 m
+  [PASS] G0 dark POI (the gibbet) is in sight from the inn door 5.4 m
   [PASS] G0 a physics toy within reach: water in the butt and burnable wood near the door water 632, wood 408 (every 2nd cell)
   [PASS] G1 >= 2 regulars each gave the player a different tell or line within 30 s 8
   [PASS] G1 at least two of them in clear sight of the player 8
@@ -14,13 +14,13 @@
   [PASS] G2 the harm became the caster's Wound deed in the store 1
   [PASS] G2 the regular a spell lands on turns on the caster (fight / flee) wet flee, dry flee
   [PASS] G3 the strongroom door blocks the way before the fire 
-  [PASS] G3 MatterWatch: the burning door opened a person-sized route 27 s
+  [PASS] G3 MatterWatch: the burning door opened a person-sized route 28 s
   [PASS] G3 the opening is blamed on the caster 72057594037927946
   [PASS] G3 the physics world agrees: a ray now passes through the doorway (region collision rebuilt) 
-  [PASS] G3 the store holds the caster's Arson/Vandalism deed ["Arson w[]", "Vandalism w[]"]
+  [PASS] G3 the store holds the caster's Arson/Vandalism deed ["Arson w[]", "Vandalism w[72057594037927939]"]
   [PASS] G3 the kindles the bus accepted actually landed (MagicSystem impacts) 3 sent, 3 landed
   [PASS] G3 the caster, stepping back between kindles, stays on their feet hp 100 -> lowest 100
-  [PASS] G3 the regulars fetch water from the butt and throw it on the fire 1 throws, 5 s after the door opened
+  [PASS] G3 the regulars fetch water from the butt and throw it on the fire 1 throws, 25 s after the door opened
   [PASS] G4 the lift became a Theft deed in the store [{ &"agent": 72057594037927946, &"targets": [72057594037927940], &"witnesses": [72057594037927937, 72057594037927938, 72057594037927941, 72057594037927943, 72057594037927944] }]
   [PASS] G4 someone in the room saw it (sight-line witnesses) 
   [PASS] G4 rest was granted: it is the next evening day 121 18:00 after 14.9 s at time.rest_compression
@@ -36,5 +36,5 @@
   [PASS] G5 rest waits for every slot, then the world jumps 120 -> 121
   [PASS] G5 a client fed snapshot + one delta has the host's store hash 
   [PASS] G5 the journal holds both slots' commands { 0: 94, 1: 93 }
-  [PASS] G5 the session replays to the same store+journal hash 256 cmds, 57d573b7
+  [PASS] G5 the session replays to the same store+journal hash 257 cmds, 4f6bae27
 GATE RUN PASS 39/39

@@ -7,7 +7,10 @@ extends SceneTree
 ##                       frame and in clear sight, so off / low / full read differently from the door
 ##   F3 paused prompts   the world prompt ("Lift Marta's purse") is hidden while the pause menu is up, and while a
 ##                       conversation is open
-##   F4 arrival view     Tobble's back is not the centre of the first frame: he sits >= 10 degrees off the view axis
+##   F4 arrival view     Tobble's back is not the centre of the first frame: he sits >= 10 degrees off the view axis,
+##                       and (M2 recheck 12-11: at 10.5 degrees his back still covered 36% of the frame's middle) no
+##                       body within 5 m of the eye covers more than 5% of the frame or 15% of its middle 30% x 30%
+##                       (each body's box: its head and hat, and its feet; the camera's own lens). Control `oldspawn`.
 ##   godot --headless --fixed-fps 60 --path game --script res://scenes/inn/tests/test_followups.gd   (exit code = fails)
 
 const InnT := preload("res://scenes/inn/inn_evening.gd")
@@ -49,6 +52,28 @@ func _go() -> void:
 	var to_t := tob.global_position + Vector3(0, 1.0, 0) - eye
 	var ang := rad_to_deg(Vector2(fwd.x, fwd.z).angle_to(Vector2(to_t.x, to_t.z)))
 	ok(absf(ang) >= 10.0, "F4 Tobble sits off the arrival view's axis (the room reads first)", "%.1f deg" % ang)
+	var xf: Transform3D = pc.cam.global_transform
+	var centre := Rect2(-0.3, -0.3, 0.6, 0.6)
+	var near := []
+	var bad := []
+	for id: int in b.npcs:
+		var n: RigActor = b.npcs[id]
+		if not n.is_present():
+			continue
+		var l: Vector3 = xf.affine_inverse() * n.global_position
+		if l.z > -0.05 or -l.z > 5.0:
+			continue
+		var pts: Array = InnT.head_corners(n)
+		for d: Vector3 in [Vector3(0.3, 0, 0.3), Vector3(-0.3, 0, 0.3), Vector3(0.3, 0, -0.3), Vector3(-0.3, 0, -0.3)]:
+			pts.append(n.global_position + d)
+		var r: Rect2 = InnT.screen_box(xf, pts, pc.cam.fov)
+		var area := r.get_area() / 4.0
+		var cov := r.intersection(centre).get_area() / centre.get_area()
+		var line := "%s %.1f m: %.1f%% of the frame, %.0f%% of its middle" % [b.store.first_name(id), -l.z, 100.0 * area, 100.0 * cov]
+		near.append(line)
+		if area > 0.05 or cov > 0.15:
+			bad.append(line)
+	ok(bad.is_empty(), "F4 no body near the arrival view fills it (within 5 m: <= 5% of the frame, <= 15% of its middle)", "near %s; too big %s" % [near, bad])
 
 	# F2: the gibbet leavings from the inn door (capture 04's camera: at the spawn, looking back down tunnel C)
 	var cam := Camera3D.new()
@@ -91,13 +116,21 @@ func _go() -> void:
 	await process_frame
 	var prompt: Label = sc.hud.get("_prompt")
 	var before := prompt.text
+	var bark: Label3D = BarkLabel.spawn(b, marta.global_position + Vector3(0, 1.7, 0), "Gods' teeth, *hums a little tune*", 8.0, 20, marta.actor_id)
+	await process_frame
+	var bark_before := bark.visible
 	sc.menu.open()
 	await process_frame
 	var paused_hidden := not prompt.visible or prompt.text == ""
+	var bark_paused_hidden := not bark.visible
 	sc.menu.close()
 	await frames(3)
 	await process_frame
+	var bark_after := bark.visible
+	if is_instance_valid(bark):
+		bark.queue_free()
 	ok(before.contains("Marta") and paused_hidden and prompt.visible, "F3 the world prompt hides while paused and comes back after", "'%s'" % before)
+	ok(bark_before and bark_paused_hidden and bark_after, "F3 floating 3D barks hide while paused and come back after", "before %s paused_hidden %s after %s" % [bark_before, bark_paused_hidden, bark_after])
 
 	# F1: the dialogue two-shot
 	var fp_dist := pc.cam.global_position.distance_to(marta.global_position + Vector3(0, 1.45, 0))

@@ -63,6 +63,7 @@ var _weapon_seen: Node3D
 func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> void:
 	actor = a
 	slot = p_slot
+	a.step_over = true                      # the player's step (RigActor._step_up)
 	_ensure_actions()
 	name = "PlayerController%d" % slot
 	process_physics_priority = -10          # input before the actors tick (standalone mode)

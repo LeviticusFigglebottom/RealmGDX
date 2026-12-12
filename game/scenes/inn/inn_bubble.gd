@@ -34,6 +34,7 @@ const Layout := preload("res://people/inn_layout.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const OpeningT := preload("res://people/opening.gd")
 const NpcT := preload("res://scenes/inn/inn_npc.gd")
+const SettleQueueT := preload("res://matter/settle_queue.gd")
 const FallNetT := preload("res://actors/player/fall_net.gd")
 const CollisionStreamT := preload("res://actors/player/collision_stream.gd")
 
@@ -104,6 +105,19 @@ var _to_place := {}                     # actor id -> true: stand it on the floo
 ## pass stalled the frame for 75-128 ms: M2 verifier). A spot's passes alternate between the islands (settle_unsupported)
 ## and the single cells left hanging (MatterRegion.hanging_stubs: a charred stud end glued to the wall by one face).
 ## A spot's first pass notes the stubs that were there before its fire (a hat on a peg is content, not debris).
+## Since 2026-12-11 the work runs in a time-budgeted queue (matter/settle_queue.gd): each sim tick it gets
+## SETTLE_BUDGET_WORK; a new spot's box is scanned a few rows at a time, and after that only the bricks the sim reports
+## busy or burning are rescanned and only the components and cells next to a change are looked at. The drained
+## result is the old full settle's (scenes/inn/tests/test_settle_drain.gd). The old pass below is the `oldsettle`
+## control (it stalled a frame for 9 ms median and 30-41 ms at the 99th percentile; the M2 recheck's NO-GO).
+const SETTLE_BUDGET_WORK := 14000       # work units a sim tick (settle_queue.gd: deterministic, ~3.5 ms here)
+var settle_q: SettleQueueT              # the queue (null with the `oldsettle` control)
+var settle_legacy := false
+var settle_no_fair_sched := false       # control `nofairsched` (test_settle_arson must FAIL)
+var settle_off := false                 # tests (test_settle_drain): no settle at all while a fire is scripted
+var settle_forced_evicts := 0           # busy spots evicted before finishing their own work (want 0)
+var settle_total_us := 0                # all settle work so far (diagnostics: cost per second of fire)
+var settle_slow: Array = []             # calls over 10 ms with their parts, ms (diagnostics)
 const SETTLE_TICKS := 4
 const SETTLE_PER := 1                   # spots settled per pass (round robin: a big fire costs no more per tick)
 const SETTLE_BOX := Vector3i(16, 16, 16)
@@ -308,7 +322,7 @@ func _bind_actor(a: RigActor) -> void:
 # ------------------------------------------------------------------ the clock and the schedule
 
 func _physics_process(delta: float) -> void:
-	if store == null:
+	if store == null or region == null:
 		return
 	# Actors first (controllers -> bus -> actors in id order; the host's own _physics_process is paused so the
 	# Bubble owns the order), then matter (30 Hz), magic, fire minds, then the people clock.
@@ -375,6 +389,14 @@ func _slide_off_heads() -> void:
 			if k.get_normal().y > 0.2 and o is RigActor and o != a and a.global_position.y > (o as RigActor).global_position.y + 0.6:
 				under = o
 				break
+		# wedged between a head and a low ceiling (the tunnel by the inn door: two bodies are 52 voxels, the tunnel
+		# 49) the frame's only reported contact is the ceiling: ask what is right under the feet
+		if under == null and a.is_on_floor() and a.get_slide_collision_count() > 0:
+			var kc := KinematicCollision3D.new()
+			if a.test_move(a.global_transform, Vector3(0, -0.05, 0), kc):
+				var o2 = kc.get_collider()
+				if o2 is RigActor and o2 != a and kc.get_normal().y > 0.2 and a.global_position.y > (o2 as RigActor).global_position.y + 0.6:
+					under = o2
 		if under == null:
 			continue
 		var d := Vector3(a.global_position.x - under.global_position.x, 0, a.global_position.z - under.global_position.z)
@@ -533,8 +555,13 @@ func matter_tick() -> void:
 	perf.watch += (t4 - t3) / 10000.0
 	perf.fire += (t5 - t4) / 10000.0
 	mdeeds.tick = region.tick
-	if region.tick % SETTLE_TICKS == 0:
-		_settle_round_fires()
+	if settle_off:
+		pass
+	elif settle_legacy:
+		if region.tick % SETTLE_TICKS == 0:
+			_settle_round_fires()
+	else:
+		_settle_tick()
 	for id: int in npcs:
 		var n = npcs[id]
 		var it: Dictionary = fire.intents.get(id, {})
@@ -546,6 +573,69 @@ func matter_tick() -> void:
 		elif kind in [&"fetch", &"throw"]:
 			it = _route(n, it)
 		n.fire_intent = it
+
+
+## One sim tick of the settle queue: new burning spots every SETTLE_TICKS (merged as before), the bricks that changed,
+## then queued work within SETTLE_BUDGET_WORK. A spot lives 30 s after its fire was last seen there (and until its
+## queue is empty).
+func _settle_tick() -> void:
+	if settle_q == null:
+		settle_q = SettleQueueT.new().setup(region)
+		settle_q.half = SETTLE_BOX
+		settle_q.max_island = SETTLE_ISLAND
+		settle_q.budget_work = SETTLE_BUDGET_WORK
+	settle_q.no_fair_sched = settle_no_fair_sched
+	var t0 := Time.get_ticks_usec()
+	var q := settle_q
+	var made := 0
+	if region.tick % SETTLE_TICKS == 0:
+		for sp: Dictionary in region.hot_spots(64):
+			var col: Color = sp.color
+			if sp.w < 0.3 or col.r < 0.8 or col.b > 0.6:
+				continue
+			var c := region.cell_of(sp.pos)
+			var known := false
+			for e in q.spots:
+				if (e.c as Vector3i).distance_squared_to(c) < SETTLE_MERGE * SETTLE_MERGE:
+					e.ticks_left = 900
+					known = true
+			if not known:
+				q.add_spot(c, 900)
+				made += 1
+	if q.spots.is_empty():
+		return
+	var t1 := Time.get_ticks_usec()
+	q.note_bricks(region.tick)
+	var t2 := Time.get_ticks_usec()
+	q.step()
+	var t3 := Time.get_ticks_usec()
+	for i in range(q.spots.size() - 1, -1, -1):
+		var e = q.spots[i]
+		e.ticks_left -= 1
+		if e.ticks_left <= 0:
+			var done_now: bool = q.spot_done(e)
+			var quiet_stale: bool = (not e.busy()) and e.ticks_left < -180
+			var force_evict: bool = e.ticks_left < (-300 if q.no_fair_sched else -1800)
+			if done_now or quiet_stale or force_evict:
+				if e.busy():
+					settle_forced_evicts += 1
+				q.remove_spot(i)
+	settled = q.settled
+	stubs_dropped = q.stubs_dropped
+	burnt_spots.clear()
+	for e in q.spots:
+		burnt_spots.append([e.c, e.ticks_left, e.stage, e.keep])
+	var us := Time.get_ticks_usec() - t0
+	if us > 10000 and settle_slow.size() < 40:
+		settle_slow.append({ms = us / 1000.0, spots = (t1 - t0) / 1000.0, made = made, bricks = (t2 - t1) / 1000.0,
+			step = (t3 - t2) / 1000.0, step_inner = q.last_us / 1000.0, units = q.units, n = q.spots.size()})
+	settle_total_us += us
+	var ms := us / 1000.0
+	settle_ms = maxf(settle_ms, ms)
+	settle_ms_kind["step"] = settle_ms
+	settle_passes += 1
+	if settle_times.size() < 100000:
+		settle_times.append(ms)
 
 
 func _settle_round_fires() -> void:
@@ -605,6 +695,7 @@ func _settle_round_fires() -> void:
 		_settle_next += 1
 	if not burnt_spots.is_empty():
 		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		settle_total_us += Time.get_ticks_usec() - t0
 		settle_ms = maxf(settle_ms, ms)
 		if settle_times.size() < 100000:
 			settle_times.append(ms)

@@ -11,9 +11,11 @@ var _gore: OptionButton
 var _sens: HSlider
 var _sens_label: Label
 var _was_captured := false
+var keep_barks := false            # control `keepbarks` (F3 must FAIL): leave 3D barks visible behind the modal
 
 
 func _ready() -> void:
+	keep_barks = "keepbarks" in OS.get_cmdline_user_args()
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
@@ -109,6 +111,8 @@ func open() -> void:
 	visible = true
 	if scene.hud != null:
 		scene.hud.world_prompts(false)
+	if not keep_barks:
+		BarkLabel.set_all_visible(false)
 	get_tree().paused = true
 
 
@@ -116,6 +120,7 @@ func close() -> void:
 	visible = false
 	if scene.hud != null:
 		scene.hud.world_prompts(true)
+	BarkLabel.set_all_visible(true)
 	get_tree().paused = false
 	if _was_captured and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

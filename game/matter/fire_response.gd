@@ -76,6 +76,25 @@ func nearest_fire(p: Vector3, radius_m := 1e9) -> Dictionary:
 	return watch.nearest_fire(p, radius_m)
 
 
+## Nearest fire within vertical throw reach (THROW_RISE_M), falling back to nearest_fire when none is at this level
+## (e.g. while still on the floor below a balcony fire, before climbing the stair). Prevents responders on the
+## balcony from stalling under an unreachable ceiling/rafter fire while a reachable fire burns nearby.
+func _throw_target(p: Vector3, radius_m := SEE_RADIUS_M) -> Dictionary:
+	var best := {}
+	var bd := radius_m
+	for id: int in watch.fires:
+		var cand: Dictionary = watch.fires[id]
+		if absf((cand.pos as Vector3).y - p.y) > THROW_RISE_M:
+			continue
+		var d := (cand.pos as Vector3).distance_to(p)
+		if d <= bd:
+			bd = d
+			best = cand
+	if not best.is_empty():
+		return best
+	return watch.nearest_fire(p, radius_m)
+
+
 ## Throws a bucket of water at a world point (a person's act: attributed, an Extinguish when it helps).
 func throw_water(actor_id: int, at: Vector3, litres := 10.0) -> int:
 	var r := BUCKET_CELLS_R * pow(maxf(litres, 1.0) / 10.0, 1.0 / 3.0)
@@ -152,12 +171,13 @@ func step(dt: float) -> void:
 				else:
 					r.t = 0.0
 			&"throw":
-				if f.is_empty():
+				var tf := _throw_target(p, SEE_RADIUS_M)
+				if tf.is_empty():
 					r.state = &"idle"
 					r.seen_t = -1.0
 					_intent(id, &"idle", p)
 					continue
-				var tgt: Vector3 = f.pos
+				var tgt: Vector3 = tf.pos
 				_intent(id, &"throw", tgt)
 				var stand := tgt + (p - tgt).normalized() * (THROW_RANGE_M * 0.8)
 				stand.y = p.y
