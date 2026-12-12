@@ -25,8 +25,8 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
   1. `id` (`u64`, 8 B)
   2. `flags` (`u32`, 4 B — `alive=1, stolen=2, in_bubble=4, companion=8, herd=16, penned=32`)
   3. `created` (`Tick/i64`, 8 B)
-  4. `species` (`TagId/u16`, 2 B — `cattle, sheep, pig, chicken, horse, ox, dog, cat, deer, boar, wolf, hare`)
-  5. `kind` (`u8`, 1 B — `0 livestock, 1 mount, 2 working, 3 pet`)
+  4. `species` (`TagId/u16`, 2 B — `1..12`: `sheep, cattle, pig, goat, poultry, dog, ox, horse, deer, boar, wolf, elk`; `0 = none`)
+  5. `kind` (`u8`, 1 B — `0 livestock, 1 working, 2 mount, 3 pet`)
   6. `owner` (`EntityId/u64`, 8 B — household/settlement for domestic, `0` for wild biome packs)
   7. `home` (`EntityId/u64`, 8 B — barn/dwelling/settlement or wild province)
   8. `location` (`EntityId/u64`, 8 B — settlement or province)
@@ -43,7 +43,8 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
   - Per-head Bubble seeds derive strictly from `animal_head_seed(animal_id, head_index) = (u32)(rng(world_seed, animal.id, GEN_AnimalTraits, head_index + 1, 0) >> 32)` for `head_index in 0..count-1` (`0` if invalid or out of range; `plan_seed == animal_head_seed(id, 0)`). The Bubble never reads `world_seed`.
 - **Worldgen & P7 seasonal ticks (`SYS_ANIMAL`):**
   - Worldgen spawns biome-matched livestock herds/flocks + working/mount individuals per settlement and wild prey + predator packs per province (scaled by `monsters.fauna_density`).
-  - Every season boundary, `intent_animal_season` / `apply_animal_season` evaluates grazing, drought/famine/shelter effects, wild predation (`MON_Hunt`), herd growth (`ECO_Growth`), and domestic meat/milk surplus into `Settlement.stock[GOOD_FARE]`.
+  - **Explicit v0.4 deviation (§6.13):** `SIM_CONTRACT.md` §6.13 states *"Unpromoted wild fauna and monsters are not Animals"*. In M4, wild biome prey/predator packs (`owner = 0, kind = AK_LIVESTOCK, AF_HERD`) are intentionally stored in `ANML` v1 (skipped when `monsters.fauna_density == 0`) so they participate deterministically in seasonal grazing/predation and `SK_THREAT` wolf-pack hooks until M5+ Bubble fauna promotion lands.
+  - Every season boundary, `intent_animal_season` / `apply_animal_season` evaluates grazing, drought/famine/shelter effects, wild predation (`MON_Hunt`), and herd growth (`ECO_Growth`), updating `flags` (`AF_PENNED`), `health`, and `count` (clearing `AF_ALIVE` and setting `death_tick` when `count` reaches `0`; `apply_animal_season` does not mutate `Settlement.stock`).
 
 ### 2.2 `PRTY` v2 (§6.8) & `SITU` v3 (§6.11)
 - **`PRTY` v1 -> v2:** appends `notables` (`u32` count + sorted `EntityId[]`) and `strength` (`fx`). Pre-M4 `PRTY` v1 saves migrate seamlessly (`strength` derived from `troops * morale`, `notables` empty).
@@ -51,7 +52,7 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
 - **Pre-M4 & Pre-M3 Save Migration:**
   - `chronicle/tests/saves/pre_m4_old_empire_y10.sav.gz` (`contract 0.3`, `PRTY v1`, `SITU v2`, no `ANML`) loads, populates `ANML` deterministically, and advances cleanly.
   - `chronicle/tests/saves/pre_m3_dark_age_y10.sav.gz` (`contract 0.3`, missing `BLDG`/`SITE`/`ANML`) continues to migrate cleanly.
-- **`DLT2` Version Refusal (§20.5):** `apply_delta` checks `u16 chunk_version` for every table including `ANML`; `--delta-check` explicitly mutates both `KNOB` and `ANML` delta headers and verifies refusal.
+- **`DLT2` Version Refusal & Atomicity (§20.5):** `apply_delta` pre-validates all 17 table headers/versions/framing and stages mutations into a scratch `World` copy before swapping on target-hash match (zero partial apply on late chunk-version mismatch, malformed row, or target-hash failure); `--delta-check` mutates both `KNOB` and `ANML` headers on both empty (`d0`) and non-empty (`d`) deltas and verifies refusal with byte-identical base state.
 
 ---
 
@@ -67,9 +68,9 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
 - Player Deeds enter through the P0 two-phase journal (`OP_DEED`) and propagate deterministically into stockpiles, local prices, building state, caravans, opinions/infamy/fame, `INFO` rumours, Situations, and `why()` / `worldline()` chains:
   - `DEED_DELIVER_GOODS` (`DK_TRADE` / `DS_DELIVER_GOODS`): adds stock, drops local price, clears famine if food security recovers, resolves open `SK_SHORTAGE` with `why() -> Deed`.
   - `DEED_BURN_BUILDING` (`DK_ARSON` / `DS_BURN_BUILDING`): burns target barn/granary/farmstead (`BH_BURNED`, `BF_RUINED`, preserving site invariants), destroys food stockpile, spikes local price (`EK_PRICE_SHOCK`), seeds local rumours, opens `SK_SHORTAGE` linked to the Deed.
-  - `DEED_RAID_CARAVAN` (`DK_THEFT` / `DS_RAID_CARAVAN`): plunders in-transit caravan cargo, emits `EK_CARAVAN_LOST`, spikes destination good price, drops destination safety, opens `SK_CARAVAN_MISSING` linked to the Deed.
-  - `DEED_ESCORT_CARAVAN` (`DK_ESCORT` / `DS_ESCORT_CARAVAN`): safely delivers caravan cargo to destination, raises safety & fame, resolves open `SK_CARAVAN_MISSING` with `why() -> Deed`.
-  - `DEED_KILL_BANDIT_CAPTAIN` (`DK_KILL` / `DS_KILL_BANDIT_CAPTAIN`): emits `EK_SITE_CLEARED`, raises settlement safety & fame, resolves open `SK_THREAT` with `why() -> Deed`.
+  - `DEED_RAID_CARAVAN` (`DK_THEFT` / `DS_RAID_CARAVAN`): requires an in-transit caravan (`PO_TRADE`/`PO_RETURN`; rejects `PO_IDLE`), plunders cargo, parks the caravan `PO_IDLE` at `home.pos` for a 30-day rebuild cooldown, emits `EK_CARAVAN_LOST`, spikes destination good price, drops destination/home safety, and opens `SK_CARAVAN_MISSING` linked to the Deed.
+  - `DEED_ESCORT_CARAVAN` (`DK_ESCORT` / `DS_ESCORT_CARAVAN`): requires an in-transit caravan (`PO_TRADE`/`PO_RETURN`; rejects `PO_IDLE`), safely delivers cargo to destination, follows §6.8 leg transitions (`PO_TRADE -> PO_RETURN` back to `home`, or `PO_RETURN -> PO_IDLE` at `home.pos`), raises destination/home safety & player fame, and resolves open `SK_CARAVAN_MISSING` with `why() -> Deed`.
+  - `DEED_KILL_BANDIT_CAPTAIN` (`DK_KILL` / `DS_KILL_BANDIT_CAPTAIN`): emits `EK_SITE_CLEARED`, raises settlement safety & fame, resolves matching open `SK_THREAT` at `place` with `why() -> Deed` (all Deed situation targets validate `is_m4_situation_kind()`, expected `Situation.kind`, and `place`, never touching `SK_PLOT` or cross-kind/cross-place Situations).
   - Additional M4 situation resolution deeds: `DEED_MEDIATE_FEUD`, `DEED_SETTLE_DEBT`, `DEED_RESCUE_MISSING`, plus `OP_P_SELL` player market sales.
 
 ### 3.3 M4 6 Quest-Kind Situations, Visible Clocks & Organic `moot`
@@ -81,6 +82,7 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
   5. `missing_person` (`SK_MISSING = 4`, `standard` clock 5–9 d)
   6. `caravan_missing` (`SK_CARAVAN_MISSING = 7`, `standard` clock 4–7 d)
 - Daily `SYS_SITUATION_TICK` (P5) advances visible clock stages (`simmer -> boil -> crisis -> due/strike`), updates `urgency` and `days_remaining`, emits escalation events (`EK_THREAT_ESCALATED`, `EK_FEUD_ESCALATED`, `EK_DEBT_COLLECTED`, `EK_MISSING_PRESUMED_DEAD`), and transitions organically resolved situations to `SS_MOOT` (`EK_SITUATION_CLOSED` with `SO_MOOT` + rumour seeding into residents' `INFO`) when `quests.moot_enabled == true`.
+- `Situation.wanting[]` and `Situation.subjects[]` store valid non-`T_NULL` `EntityId`s only; good indices for `SK_SHORTAGE` and `SK_CARAVAN_MISSING` live strictly in `Situation.subkind`.
 
 ---
 
@@ -93,7 +95,7 @@ Contract version bumped `0.3 -> 0.4` (`chronicle/src/contract.h`). `RLMSAVE` now
 | `animal(animal_id)` | `Dictionary` | §17.2 `ANML` snapshot `{id, species, kind, kind_token, owner, home, location, name_seed, name, birth_tick, death_tick, bold, hot, health, value, count, flags, plan_seed}` |
 | `animals_at(place_id)` | `PackedInt64Array` | Live animal IDs located at a settlement or province |
 | `animals_in_settlement(settlement_id)` | `PackedInt64Array` | Live animal IDs located in a settlement |
-| `animal_head_seed(animal_id, head_index)` | `int` | Deterministic Bubble per-head seed (`key = head_index + 1`); `0` if invalid/OOB; equals `plan_seed` at `0` |
+| `animal_head_seed(animal_id, head_index)` | `int` | Deterministic Bubble per-head seed (`key = head_index + 1`); `0` if invalid, negative, `> 0xFFFFFFFF`, or out of range; equals `plan_seed` at `0` |
 | `prices(settlement_id)` / `get_settlement_prices(settlement_id)` | `Dictionary` | §17.2 `{settlement, tick, goods_set:"basic8", price_band, goods[8], neighbours}` |
 | `get_active_caravans()` | `Array[Dictionary]` | Active caravan `Party` snapshots with `origin`, `destination`, `progress (0..1000)`, `cargo[8]`, `cargo_manifest`, `guard_strength`, `status` |
 | `party(party_id)` | `Dictionary` | Single live `Party` snapshot (§17.2) |
@@ -155,23 +157,23 @@ Measured on `old_empire` (seed 1 unless noted):
 | **Burn granary** (`DEED_BURN_BUILDING`, `s1`, y2+5d) | grain `0.25` (`glut`), 0 player-linked shortages | grain `3.76` (`scarce`, **15.0x spike**), shock `#310`, `SK_SHORTAGE` open | `why` depth `3`, `player_linked=true`, `site_invariant_violations=0`, hashes diverge |
 | **Deliver grain** (`DEED_DELIVER_GOODS`, 4000 grain at y2+2d, checked y2+5d) | burn-only: grain `3.76`, `SK_SHORTAGE` still open | grain `1.09` (`fair`, **-71% drop**), `SK_SHORTAGE` `resolved` | `why` depth `2` (`SituationClosed -> Deed delivers 4000 grain`), `player_linked=true` |
 | **Raid caravan** (`DEED_RAID_CARAVAN`, `caravan_transit`, y2+5d) | caravan intact, 0 player-linked `caravan_missing` | `SK_CARAVAN_MISSING` opened at `#1` | `why` depth `5`, `player_linked=true`, hashes diverge |
-| **Escort caravan** (`DEED_ESCORT_CARAVAN`, `caravan_transit`, y2+5d) | un-escorted `H=0xec3f0078478787c7` | escorted `H=0xd8025d151413b283` | cargo delivered & safety raised, hashes diverge |
-| **Kill bandit captain** (`DEED_KILL_BANDIT_CAPTAIN`, `s4`, y8+3d) | organic threat `#940` unresolved | threat `#940` `resolved` | `why` depth `3`, `player_linked=true`, hashes diverge |
-| **6 Situation kinds & clocks** (20y organic, no player) | `quests.moot_enabled=false`: `moot=0`, `failed=1731`, `open=1` | default: `shortage=1161, threat=260, feud=179, missing_person=144, caravan_missing=138, debt=30`; `standard=1473, recurring=439`; `moot=582, failed=1329` | clock sample `#64` `days_remaining 8 -> 4` (+4d, `simmer -> boil`) |
-| **`ANML` v1 wire & migration** (seed `987654321`) | 0 `world_seed` leaks across all 4 JSON views; malformed `ANML` delta `chunk_version` refused | `183` rows (`157` livestock, `26` wild), exact `76 B/row`; `138` herds evolve y0->y5; pre-M4 v0.3 save migrates `193` rows deterministically | threads `1 == 6 == save/load == DLT2 delta` |
-| **Godot MinGW DLL (`m4_check.gd`)** | `ChronicleView` has no `get_seed`/`world_seed`; control `price_ctl=0.25`, `ctl_plr=false` | `price_burn=3.79 -> price_deliv=1.08`, `burn_open=true (why=3)`, `deliv_res=true (why=2)` | DLL hashes **bit-identical** to Linux CLI at y0 (`0xf7f325546020968b`) & y5 (`0x6f89e2c81ac77940`) |
+| **Escort caravan** (`DEED_ESCORT_CARAVAN`, `caravan_transit`, y2+5d) | un-escorted `H=0x1725bf43cfc30dce` (outbound dest safety `0.8200`) | escorted `H=0x5f8b8bc7b1674c90` (outbound dest safety `0.8200 -> 0.9000`) | cargo delivered, §6.8 `PO_TRADE -> PO_RETURN` / `PO_RETURN -> PO_IDLE` at `home.pos`, idle caravans rejected |
+| **Kill bandit captain** (`DEED_KILL_BANDIT_CAPTAIN`, `s4`, y8+3d) | organic threat `#940` unresolved | threat `#940` `resolved` | `why` depth `3`, `player_linked=true`, `SK_PLOT`/cross-kind/cross-place targets rejected, hashes diverge |
+| **6 Situation kinds & clocks** (20y organic, no player) | `quests.moot_enabled=false`: `moot=0`, `failed=1731`, `open=1` | default: `shortage=1161, threat=260, feud=179, missing_person=144, caravan_missing=138, debt=30`; `standard=1473, recurring=439`; `moot=582, failed=1329`, **0 `T_NULL` subjects/actors** | clock sample `#64` `days_remaining 8 -> 4` (+4d, `simmer -> boil`) |
+| **`ANML` v1 wire & migration** (seed `987654321`) | 0 `world_seed` leaks across all 4 JSON views; malformed `KNOB`/`ANML` delta `chunk_version` refused atomically (0 mutation) | `183` rows (`157` livestock, `26` wild), exact `76 B/row`; `138` herds evolve y0->y5 (`H=0xee9e29cba6e7f63c`); pre-M4 v0.3 save migrates `193` rows deterministically | threads `1 == 6 == save/load == DLT2 delta` |
+| **Godot MinGW DLL (`m4_check.gd`)** | `ChronicleView` has no `get_seed`/`world_seed`; `animal_head_seed(a0, 1<<32) == 0`; control `price_ctl=0.25`, `ctl_plr=false` | `price_burn=3.79 -> price_deliv=1.08`, `burn_open=true (why=3)`, `deliv_res=true (why=2)` | DLL hashes **bit-identical** to Linux CLI at y0 (`0xf7f325546020968b`) & y5 (`0x36bee60d4948dc71`) |
 
 ---
 
 ## 7. Pre-M4 Chunk Audit & Golden Changelog
 
-Audited against HEAD (`v0.3 M3`) across all 6 presets (seed 1):
+Audited against `origin/main` (`v0.3 M3`) across all 6 presets (seed 1):
 - **Year 0 (worldgen):** **14 of 15** pre-M4 contract chunks (`KNOB PERS HOUS SETL BLDG PROV FCTN SITE EVNT INFO RELN SITU PSLT SCHD`) are **bit-for-bit identical** to pre-M4 v0.3 across all 6 presets! Only `PRTY` (v1 -> v2 schema) and new `ANML` (v1) change at year 0.
-- **Year 50 / 100:** `KNOB` and `PSLT` remain bit-identical while active `ANML` seasonal ticks and 6-kind `SITU` lifecycles legitimately evolve simulation state.
-- All 6 short goldens (`chronicle/tests/goldens/*.golden`) and 18 long goldens (`chronicle/tests/goldens/long/*.golden`) were re-blessed and documented in `chronicle/tests/goldens/CHANGELOG.md`:
+- **Year 50 / 100:** `KNOB` and `PSLT` remain bit-identical while active `ANML` seasonal ticks and 6-kind `SITU` lifecycles legitimately evolve simulation state. In the M4 verifier fix pass, removing bogus `T_NULL` good indices from `Situation.subjects[1]` / `EK_SITUATION_OPENED.actors[3]` kept **16/16** chunks identical at y0 and **14/16** chunks identical at y50/y100 (only `EVNT` and `SITU` moved).
+- All 6 short goldens (`chronicle/tests/goldens/*.golden`) and 18 long goldens (`chronicle/tests/goldens/long/*.golden`) were blessed and documented in `chronicle/tests/goldens/CHANGELOG.md`:
   - `old_empire` y0: `0xf7f325546020968b`
-  - `old_empire` y50: `0x867b18cc3456b115`
-  - `old_empire` long seed 1 y100: `0x1d4ab48a583f490d`
+  - `old_empire` y50: `0xe20646bd484606db`
+  - `old_empire` long seed 1 y100: `0xeb05d534e49da8bd`
 
 ---
 
@@ -179,11 +181,10 @@ Audited against HEAD (`v0.3 M3`) across all 6 presets (seed 1):
 
 | Gate | Command / Runner | Result |
 |---|---|---|
-| Lint + C++17 + Config Lint | `bash chronicle/tests/lint.sh`, `make cxx17`, `python3 tools/config_lint.py` | **PASS** (0 errors, 0 warnings, 0 CRLF) |
+| Lint + C++17 + Config Lint | `bash chronicle/tests/lint.sh`, `make cxx17`, `python3 tools/config_lint.py` | **PASS** (0 errors, 0 CRLF; 2 experimental-example warnings in `config_lint.py`) |
 | Linux + MinGW CLI + GDExtension DLL | `make -j4`, `make -j4 mingw`, `NO_SPIKE_COPY=1 JOBS=4 bash gdx/build.sh` | **PASS** (0 warnings) |
-| M4 Living Valley Proof Gate | `bash chronicle/tests/m4_valley.sh` | **PASS** (`M4_VALLEY: ALL PASS`) |
-| Full M1–M4 Suite (`run_m1.sh`) | `JOBS=4 bash chronicle/tests/run_m1.sh` | **PASS** (`RUN_M1: ALL GATES PASS`, 400-world 100y in 11.7 s @ 6t) |
-| Portable CI (`chronicle_ci.sh`) | `CHRONICLE_CI_JOBS=4 bash tools/ci/chronicle_ci.sh` | Sections `(0)..(4d)` & `(5b)` **PASS**; `(5a)` `pytest` unavailable in WSL `/usr/bin/python3`, verified directly on Windows Python: **15 passed, 1 skipped** |
-| Config Fuzz Matrix | `python3 tools/config_fuzz/fuzz_configs.py --seed 1 --samples 50 --sim-samples 6 --sim-years 10 --cli chronicle/build/linux/chronicle_cli --jobs 4 --out /tmp/m4_fuzz.json` | **PASS** (944 cases, 930/930 twin agree, 14/14 negative fixtures rejected, 6/6 sims clean) |
+| M4 Living Valley Proof Gate + Regressions | `bash chronicle/tests/m4_valley.sh` (includes `build/linux/m4_regressions`) | **PASS** (`M4_REGRESSIONS: ALL PASS` 18/18, `M4_VALLEY: ALL PASS`) |
+| Full M1–M4 Suite (`run_m1.sh`) | `JOBS=4 bash chronicle/tests/run_m1.sh` | **PASS** (`RUN_M1: ALL GATES PASS`, 400-world 100y in 11.4 s @ 6t) |
+| Config Fuzz + Pytest | `python -B -m pytest -q tools/config_fuzz/tests` + `fuzz_configs.py --seed 1 --samples 50 --sim-samples 6 --sim-years 10 --jobs 4` | **PASS** (`15 passed, 1 skipped`; 944 fuzz cases, 930/930 twin agree, 14/14 negative fixtures rejected, 6/6 sims clean) |
 | Windows MinGW `.exe` Parity | `chronicle_cli.exe` (`threads 1` & `threads 6 --par-min 1`, 100y `old_empire` s1) vs Linux | **PASS** (11/11 decade lines, 16 chunks each, **IDENTICAL**) |
-| Windows Godot MinGW DLL Parity | `site_check.gd` + `m4_check.gd` + `compare_sites.sh` + `compare_m4.sh` | **PASS** (`SiteDescriptor` byte-identical; y0/y5 hashes **IDENTICAL**; `M4_GODOT_DLL: ALL PASS`) |
+| Windows Godot MinGW DLL Parity | `site_check.gd` + `m4_check.gd` + `compare_sites.sh` + `compare_m4.sh` | **PASS** (`SiteDescriptor` byte-identical; y0/y5 hashes **IDENTICAL**; `hi32=0`; `M4_GODOT_DLL: ALL PASS`) |

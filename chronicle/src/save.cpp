@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <algorithm>
 #include <cstring>
+#include <utility>
 #include "chronicle.h"
 #include "contract.h"
 #include "knobs.h"
@@ -274,11 +275,9 @@ bool get_str(In& in, std::string& s) {
     s.assign((const char*)in.p + in.pos, n); in.pos += n; return true;
 }
 const char kMagic[8] = {'R', 'L', 'M', 'S', 'A', 'V', 'E', 0};
-} // namespace
-
-u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
-    u64 H = mix64(((u64)CONTRACT_VERSION_MAJOR << 32 | CONTRACT_VERSION_MINOR) ^ w_.R.seed);
-    World& w = const_cast<World&>(w_);                      // Out never mutates
+u64 world_state_hash(const World& w_in, std::vector<ChunkHash>* chunks) {
+    u64 H = mix64(((u64)CONTRACT_VERSION_MAJOR << 32 | CONTRACT_VERSION_MINOR) ^ w_in.R.seed);
+    World& w = const_cast<World&>(w_in);                      // Out never mutates
     for (auto& d : kChunks) {
         if (!d.contract) continue;
         Out o;
@@ -288,6 +287,11 @@ u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
         if (chunks) { ChunkHash c; for (int i = 0; i < 4; ++i) c.tag[i] = d.tag[i]; c.tag[4] = 0; c.hash = h; chunks->push_back(c); }
     }
     return H;
+}
+} // namespace
+
+u64 Chronicle::state_hash(std::vector<ChunkHash>* chunks) const {
+    return world_state_hash(w_, chunks);
 }
 
 std::vector<u8> Chronicle::save_bytes() const {
@@ -538,12 +542,28 @@ std::vector<u8> Chronicle::encode_delta(const Chronicle& base_c, DeltaStats* st)
 }
 
 bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
-    World& w = w_;
     In in; in.p = d.data(); in.n = d.size();
     u32 magic = 0; Tick bt = 0, ct = 0; u64 bh = 0, ch = 0;
     in.v(magic); in.v(bt); in.v(ct); in.v(bh); in.v(ch);
     if (!in.ok || magic != kDeltaMagic) { err = "not a delta"; return false; }
-    if (bt != w.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
+    if (bt != w_.tick || bh != state_hash(nullptr)) { err = "delta base does not match this world"; return false; }
+    // Pre-validate every table header, chunk version, and framing before copying or mutating World (§20.5).
+    {
+        In scan = in;
+        for (auto& t : kRowTables) {
+            u32 cc = 0, nrows = 0, blen = 0; u16 ver = 0;
+            scan.v(cc); scan.v(ver); scan.v(nrows); scan.count(blen);
+            if (!scan.ok || cc != fourcc(t.tag)) { err = std::string("delta: bad table ") + t.tag; return false; }
+            if (ver != chunk_version(t.tag)) {
+                err = std::string("delta: table ") + t.tag + " is chunk version " + std::to_string(ver) + ", this build reads " + std::to_string(chunk_version(t.tag));
+                return false;
+            }
+            scan.pos += (size_t)blen;
+        }
+        if (!scan.ok || scan.pos != scan.n) { err = "delta: trailing bytes"; return false; }
+    }
+    // Stage into a scratch World copy so any mid-apply row error or target-hash mismatch leaves w_ untouched (§20.5).
+    World staged = w_;
     for (auto& t : kRowTables) {
         u32 cc = 0, nrows = 0; u16 ver = 0; in.v(cc); in.v(ver); in.v(nrows);
         std::vector<u8> body;
@@ -555,16 +575,17 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
         In bi; bi.p = body.data(); bi.n = body.size();
         for (u32 r = 0; r < nrows; ++r) {
             u64 key = 0; u8 mode = 0; bi.v(key); bi.v(mode);
+            if (!bi.ok) { err = std::string("delta: truncated row header in ") + t.tag; return false; }
             std::vector<u8> row;
-            bool ex = t.has(w, key);
+            bool ex = t.has(staged, key);
             if (mode == DM_FULL) {
-                if (!get_bytes(bi, row)) break;
-            } else {
+                if (!get_bytes(bi, row)) { err = std::string("delta: truncated full row in ") + t.tag; return false; }
+            } else if (mode == DM_PATCH) {
                 u32 F = 0; bi.v(F);
                 if (!ex || !bi.ok || bi.pos + (F + 7) / 8 > bi.n) { err = std::string("delta: patch of a missing row in ") + t.tag; return false; }
                 std::vector<u8> mask(bi.p + bi.pos, bi.p + bi.pos + (F + 7) / 8); bi.pos += (F + 7) / 8;
-                std::vector<u8> fields; if (!get_bytes(bi, fields)) break;
-                Rec br; t.put(br, w, key);
+                std::vector<u8> fields; if (!get_bytes(bi, fields)) { err = std::string("delta: truncated patch fields in ") + t.tag; return false; }
+                Rec br; t.put(br, staged, key);
                 if (br.marks.size() != F) { err = std::string("delta: row shape differs in ") + t.tag; return false; }
                 size_t fp = 0;
                 for (u32 i = 0; i < F; ++i) {
@@ -575,14 +596,18 @@ bool Chronicle::apply_delta(const std::vector<u8>& d, std::string& err) {
                         row.insert(row.end(), fields.begin() + (long)fp, fields.begin() + (long)(fp + n)); fp += n;
                     } else row.insert(row.end(), br.b.begin() + br.marks[i], br.b.begin() + (long)field_end(br, i));
                 }
+            } else {
+                err = std::string("delta: unknown row mode in ") + t.tag;
+                return false;
             }
             In ri; ri.p = row.data(); ri.n = row.size();
-            if (!t.get(ri, w, key, ex) || !ri.ok || ri.pos != ri.n) { err = std::string("delta: malformed row in ") + t.tag; return false; }
+            if (!t.get(ri, staged, key, ex) || !ri.ok || ri.pos != ri.n) { err = std::string("delta: malformed row in ") + t.tag; return false; }
         }
         if (!bi.ok || bi.pos != bi.n) { err = std::string("delta: malformed table ") + t.tag; return false; }
     }
-    w.rebuild_derived();
-    if (state_hash(nullptr) != ch) { err = "state hash after delta differs from the target hash"; return false; }
+    staged.rebuild_derived();
+    if (world_state_hash(staged, nullptr) != ch) { err = "state hash after delta differs from the target hash"; return false; }
+    w_ = std::move(staged);
     return true;
 }
 

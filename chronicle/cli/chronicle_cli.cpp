@@ -219,12 +219,15 @@ bool submit_player_line(Chronicle& ch, const PlayerLine& pl) {
         } else if (verb == "deed_mediate") {
             d.kind = DK_MEDIATE; d.subkind = DS_MEDIATE_FEUD;
             d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
         } else if (verb == "deed_debt") {
             d.kind = DK_GIFT; d.subkind = DS_SETTLE_DEBT;
             d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
         } else if (verb == "deed_rescue") {
             d.kind = DK_RESCUE; d.subkind = DS_RESCUE_MISSING;
             d.place = (EntityId)player_ref(w, slot, arg(4));
+            d.targets[0] = pl.tok.size() > 5 ? (EntityId)player_ref(w, slot, arg(5)) : 0;
         }
         ch.submit_deed(d, pl.when);
         return true;
@@ -518,11 +521,10 @@ int main(int argc, char** argv) {
         std::vector<u8> d0 = ch.encode_delta(ch);                            // no change: header + empty tables
         Chronicle self(nullptr, par_min);
         bool ok0 = self.load_bytes(full, schema, err) && self.apply_delta(d0, err);
-        // Versioned encoders (§20.5): the same empty delta with KNOB or ANML stamped one chunk
-        // version newer must be refused. Layout: magic u32, two ticks, two hashes, then repeated
-        // {fourcc u32, version u16, nrows u32, body_len u32, body[body_len]}.
-        auto check_bad_ver = [&](const char* tag) -> bool {
-            std::vector<u8> dv = d0;
+        // Versioned encoders (§20.5): bumping KNOB or ANML chunk_version on BOTH the empty delta d0 and
+        // the non-empty delta d must be refused with zero mutation to the target world (no partial apply).
+        auto check_bad_ver = [&](const std::vector<u8>& src_delta, const std::vector<u8>& base_snap, const char* tag) -> bool {
+            std::vector<u8> dv = src_delta;
             size_t pos = 4 + 8 + 8 + 8 + 8;
             while (pos + 14 <= dv.size()) {
                 u32 blen = (u32)dv[pos + 10] | ((u32)dv[pos + 11] << 8) | ((u32)dv[pos + 12] << 16) | ((u32)dv[pos + 13] << 24);
@@ -530,14 +532,20 @@ int main(int argc, char** argv) {
                     ++dv[pos + 4];
                     Chronicle vchk(nullptr, par_min);
                     std::string verr;
-                    return vchk.load_bytes(full, schema, verr) && !vchk.apply_delta(dv, verr) &&
-                           verr.find("chunk version") != std::string::npos && verr.find(tag) != std::string::npos;
+                    if (!vchk.load_bytes(base_snap, schema, verr)) return false;
+                    u64 h0 = vchk.state_hash(nullptr);
+                    size_t ev0 = vchk.world().events.size();
+                    return !vchk.apply_delta(dv, verr) &&
+                           verr.find("chunk version") != std::string::npos && verr.find(tag) != std::string::npos &&
+                           vchk.state_hash(nullptr) == h0 && vchk.world().events.size() == ev0 &&
+                           vchk.save_bytes() == base_snap;
                 }
                 pos += 14 + (size_t)blen;
             }
             return false;
         };
-        bool stale_refused = check_bad_ver("KNOB") && check_bad_ver("ANML");
+        bool stale_refused = check_bad_ver(d0, full, "KNOB") && check_bad_ver(d0, full, "ANML") &&
+                             check_bad_ver(d, delta_base, "KNOB") && check_bad_ver(d, delta_base, "ANML");
         std::printf("delta-check: year %lld -> %lld: delta %llu bytes (full save %zu), rows patched %u reshaped %u added %u; apply %s; "
                     "other chunk version %s (KNOB+ANML); empty delta %zu bytes %s\n",
                     (long long)delta_year, (long long)year_of(w.tick), (unsigned long long)st.bytes, full.size(), st.patched, st.reshaped, st.added,

@@ -39,13 +39,15 @@ func _init() -> void:
 	var hs0: int = v.animal_head_seed(s1_anmls[0], 0) if s1_anmls.size() > 0 else 0
 	var hs1: int = v.animal_head_seed(s1_anmls[0], 1) if s1_anmls.size() > 0 else 0
 	var hs_oob: int = v.animal_head_seed(s1_anmls[0], 999) if s1_anmls.size() > 0 else -1
+	var hs_neg: int = v.animal_head_seed(s1_anmls[0], -1) if s1_anmls.size() > 0 else -1
+	var hs_hi32: int = v.animal_head_seed(s1_anmls[0], 4294967296) if s1_anmls.size() > 0 else -1
 	anml_ok = anml_ok and a0.has("species") and a0.has("plan_seed") and int(a0["plan_seed"]) == hs0 and hs0 > 0
 	if int(a0.get("count", 0)) >= 2:
 		anml_ok = anml_ok and hs1 > 0 and hs1 != hs0
-	anml_ok = anml_ok and hs_oob == 0 and (not a0.has("world_seed"))
-	lines.append("ANML ok=%s s1_count=%d id=%d species=%s count=%d plan_seed=%d head1=%d oob=%d" % [
+	anml_ok = anml_ok and hs_oob == 0 and hs_neg == 0 and hs_hi32 == 0 and (not a0.has("world_seed"))
+	lines.append("ANML ok=%s s1_count=%d id=%d species=%s count=%d plan_seed=%d head1=%d oob=%d neg=%d hi32=%d" % [
 		str(anml_ok), s1_anmls.size(), int(a0.get("id", 0)), str(a0.get("species", "")),
-		int(a0.get("count", 0)), hs0, hs1, hs_oob
+		int(a0.get("count", 0)), hs0, hs1, hs_oob, hs_neg, hs_hi32
 	])
 	ok = ok and anml_ok
 

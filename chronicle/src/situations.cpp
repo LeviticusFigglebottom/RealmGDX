@@ -238,6 +238,9 @@ EntityId open_m4_situation(World& w, u8 kind, EntityId place,
                            fx stakes, TagId subkind, const SituationPredicate& pred) {
     if (!is_m4_situation_kind(kind) || !valid_settlement(w, place)) return 0;
     if (has_open_situation(w, place, kind)) return 0;
+    auto clean_id = [](EntityId id) -> EntityId { return (id && id_type(id) != T_NULL) ? id : (EntityId)0; };
+    w0 = clean_id(w0); w1 = clean_id(w1); w2 = clean_id(w2);
+    s0 = clean_id(s0); s1 = clean_id(s1); s2 = clean_id(s2);
     Situation s;
     s.id = make_id(T_SITUATION, w.situations.size() + 1);
     s.flags = 0;
@@ -270,9 +273,9 @@ EntityId open_m4_situation(World& w, u8 kind, EntityId place,
 
 EventId close_m4_situation(World& w, EntityId sit_id, u8 new_state, u8 outcome,
                            EntityId agent, EventId cause0, bool player_involved) {
-    if (!sit_id || id_type(sit_id) != T_SITUATION || id_index(sit_id) >= w.situations.size()) return 0;
+    if (!sit_id || id_type(sit_id) != T_SITUATION || id_serial(sit_id) == 0 || id_index(sit_id) >= w.situations.size()) return 0;
     Situation& s = w.situation(sit_id);
-    if (s.state != SS_OPEN) return 0;
+    if (s.state != SS_OPEN || !is_m4_situation_kind(s.kind)) return 0;
     s.state = new_state;
     EntityId place = s.place;
     u8 kind = s.kind;
@@ -542,7 +545,7 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
             fx stakes = fx_mul(fx_min(FX_ONE, FXR(s.population, 200)), fx_sub(FX_ONE, s.food_security));
             SituationPredicate pred{0, sid, PF_SETTLEMENT_STOCK, CMP_GE, F(35, 100)};
             open_m4_situation(w, SK_SHORTAGE, sid, ruler ? ruler : merch, merch, 0,
-                              sid, (EntityId)c.a[1], 0, c.cause, 0, stakes, (TagId)c.a[1], pred);
+                              sid, 0, 0, c.cause, 0, stakes, (TagId)c.a[1], pred);
             return true;
         }
         case SK_THREAT: {
@@ -570,7 +573,7 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
             for (int g = 0; g < NUM_GOODS; ++g) if (p.cargo[g] > best_amt) { best_amt = p.cargo[g]; main_good = (u8)g; }
             SituationPredicate pred{0, pid, PF_PARTY_ARRIVED, CMP_EQ, FX_ONE};
             open_m4_situation(w, SK_CARAVAN_MISSING, sid, p.leader ? p.leader : ruler, ruler, 0,
-                              pid, (EntityId)main_good, 0, c.cause, 0, F(55, 100), main_good, pred);
+                              pid, 0, 0, c.cause, 0, F(55, 100), main_good, pred);
             return true;
         }
         case SK_FEUD: {
@@ -608,9 +611,9 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
 
     case OP_SITUATION_TICK: {
         EntityId sit_id = c.target;
-        if (!sit_id || id_type(sit_id) != T_SITUATION || id_index(sit_id) >= w.situations.size()) return true;
+        if (!sit_id || id_type(sit_id) != T_SITUATION || id_serial(sit_id) == 0 || id_index(sit_id) >= w.situations.size()) return true;
         Situation& s = w.situation(sit_id);
-        if (s.state != SS_OPEN || !valid_settlement(w, s.place)) return true;
+        if (s.state != SS_OPEN || !is_m4_situation_kind(s.kind) || !valid_settlement(w, s.place)) return true;
         s.urgency = (fx)c.a[0];
         u8 stage = (u8)c.a[1];
         bool due_hit = c.a[2] != 0;
@@ -697,9 +700,9 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
 
     case OP_SITUATION_CLOSE: {
         EntityId sit_id = c.target;
-        if (!sit_id || id_type(sit_id) != T_SITUATION || id_index(sit_id) >= w.situations.size()) return true;
+        if (!sit_id || id_type(sit_id) != T_SITUATION || id_serial(sit_id) == 0 || id_index(sit_id) >= w.situations.size()) return true;
         const Situation& s = w.situation(sit_id);
-        if (s.state != SS_OPEN) return true;
+        if (s.state != SS_OPEN || !is_m4_situation_kind(s.kind)) return true;
         u8 new_state = (u8)c.a[0];
         u8 outcome = (u8)c.a[1];
         i64 effect = c.a[2];

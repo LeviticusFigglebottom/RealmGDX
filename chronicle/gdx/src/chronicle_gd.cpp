@@ -387,7 +387,7 @@ PackedInt64Array Chronicle::animals_in_settlement(int64_t settlement_id) const {
 }
 
 int64_t Chronicle::animal_head_seed(int64_t animal_id, int64_t head_index) const {
-    if (!ok() || head_index < 0) return 0;
+    if (!ok() || head_index < 0 || head_index > 0xFFFFFFFFLL) return 0;
     return (int64_t)chr::animal_head_seed(ch_->world(), (chr::EntityId)animal_id, (chr::u32)head_index);
 }
 

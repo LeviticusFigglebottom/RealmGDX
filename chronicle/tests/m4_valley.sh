@@ -16,14 +16,18 @@
 #       DEED_KILL_BANDIT_CAPTAIN (resolves active SK_THREAT & raises safety vs un-deeded control).
 #   (e) All 6 M4 Situation kinds (shortage, feud, threat, debt, missing_person, caravan_missing),
 #       both standard & recurring visible clocks counting down, and organic moot transition without
-#       player; negative control: quests.moot_enabled=false yields 0 moot transitions.
+#       player; negative control: quests.moot_enabled=false yields 0 moot transitions; 0 T_NULL subjects.
+#   (f) M4 C++ regression suite (m4_regressions): SK_PLOT/cross-kind/cross-place Deed guards,
+#       DLT2 atomic apply_delta rollback, 0 T_NULL subjects/actors, §6.8 caravan escort/raid invariants & safety.
 set -e
 cd "$(dirname "$0")/.."
 CLI=./build/linux/chronicle_cli
+REG=./build/linux/m4_regressions
 P=../data/config/presets/old_empire.json
 S=../data/config/schema.json
 OUT=tests/out/m4_valley
 mkdir -p "$OUT"
+make -s -j4 m4_regressions >/dev/null
 
 python3 - "$CLI" "$P" "$S" "$OUT" <<'PY'
 import json, os, re, struct, subprocess, sys
@@ -293,10 +297,15 @@ sits20 = parse_json_tail(r_s20.stdout)
 kinds = {}
 states = {}
 ladders = {}
+tnull_subjects = 0
 for s in sits20:
     kinds[s["kind_token"]] = kinds.get(s["kind_token"], 0) + 1
     states[s["state_token"]] = states.get(s["state_token"], 0) + 1
     ladders[s["ladder_token"]] = ladders.get(s["ladder_token"], 0) + 1
+    for eid in s.get("subjects", []) + s.get("wanting", []):
+        if eid != 0 and ((eid >> 56) & 0x7f) == 0:
+            tnull_subjects += 1
+assert tnull_subjects == 0, f"found {tnull_subjects} T_NULL IDs in 20y situations"
 req_kinds = ("shortage", "feud", "threat", "debt", "missing_person", "caravan_missing")
 for rk in req_kinds:
     assert kinds.get(rk, 0) > 0, f"missing M4 situation kind '{rk}' in 20y run: {kinds}"
@@ -329,5 +338,7 @@ assert h_nomoot != h_s20, "negative control failed: moot_enabled=false hash == d
 print(f"  6/6 M4 kinds (20y): {kinds}")
 print(f"  clocks: ladders={ladders}, sample #{cs0['id'] & 0xffffffff} days_remaining {cs0['days_remaining']} -> {cs5['days_remaining']} (+4d, stage {cs0['clock_stage_token']} -> {cs5['clock_stage_token']})")
 print(f"  organic moot: default states={states} vs moot_enabled=false states={nomoot_states} (0 moot, hashes diverge)")
-print("M4_VALLEY: ALL PASS")
 PY
+echo "== (f) M4 C++ regression suite (SK_PLOT/cross-kind/place guards, DLT2 atomicity, 0 T_NULL, §6.8 caravan deeds)"
+"$REG"
+echo "M4_VALLEY: ALL PASS"

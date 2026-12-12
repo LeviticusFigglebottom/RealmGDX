@@ -331,7 +331,7 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
                 EntityId ruler = s.owner && (w.faction(s.owner).flags & FF_ALIVE) ? w.faction(s.owner).leader : 0;
                 fx stakes = fx_mul(fx_min(FX_ONE, FXR(s.population, 200)), fx_sub(FX_ONE, fs));
                 SituationPredicate pred{0, s.id, PF_SETTLEMENT_STOCK, CMP_GE, F(35, 100)};
-                open_m4_situation(w, SK_SHORTAGE, s.id, ruler, 0, 0, s.id, GOOD_STAPLE, 0, ev, cause, stakes, GOOD_STAPLE, pred);
+                open_m4_situation(w, SK_SHORTAGE, s.id, ruler, 0, 0, s.id, 0, 0, ev, cause, stakes, GOOD_STAPLE, pred);
             }
         } else if (fs > F(4, 10)) s.flags &= ~SF_FAMINE;
         s.food_security = fs; s.prosperity = (fx)ext[3 * NUM_GOODS + 1]; s.unrest = (fx)ext[3 * NUM_GOODS + 2];
@@ -402,7 +402,7 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
             EntityId ruler = howner && (w.faction(howner).flags & FF_ALIVE) ? w.faction(howner).leader : 0;
             SituationPredicate pred{0, c.issuer, PF_PARTY_ARRIVED, CMP_EQ, FX_ONE};
             open_m4_situation(w, SK_CARAVAN_MISSING, home, leader ? leader : ruler, ruler, 0,
-                              c.issuer, main_good, foe_owner, ev, c.cause, F(55, 100), main_good, pred);
+                              c.issuer, 0, foe_owner, ev, c.cause, F(55, 100), main_good, pred);
         }
         if (leader && w.person_exists(leader) && (w.person(leader).flags & PF_ALIVE) && (fx)c.a[0] < F(3, 10)) {
             const Person& l = w.person(leader);
