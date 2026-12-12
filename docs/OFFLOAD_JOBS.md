@@ -2,9 +2,116 @@
 
 **Repo:** `LeviticusFigglebottom/RealmGDX` (private, on GitHub)
 **Base branch:** `main`. Branch off the latest `main`.
-**Branch per job:** `offload/<job-id>`. Open **one PR per job** into `main`. The lead (the local PC session) reviews, tests and merges.
+**Branch per job:** `claude/job-###-short-name` (one PR per job into `main`; never push directly to `main`). The lead developer on the PC reviews, tests, and merges.
 
-## Rules for every job
+## Coordination protocol (active 2026-12-12)
+- **Status lifecycle:** `open` -> `claimed` (in your PR) -> `in-review` (with PR link when ready) -> `done` (set by lead after merge) | `blocked` (set with reason in PR and stop).
+- **Strict ownership:** Touch **only** the paths listed under `Owned files/dirs` for your job (plus your job's status line in `docs/OFFLOAD_JOBS.md` when claiming / marking `in-review` / `blocked`). Parallel PC workflows currently own `game/**`, `game_bin/**`, `spikes/**`, `gdx/**`, `Play_M2.bat`, `captures/**`, `docs/M2_PLAYTEST.md`, `docs/WALKABILITY.md`, `docs/COTTAGE_GRAMMAR.md`, `docs/VILLAGERS.md`, `docs/NAV.md`, and `docs/HAMLET.md` — **do NOT touch those paths**.
+- **PR description:** Include what changed, exact verify commands + abridged output, anything unfinished, and any open questions under **`Questions for lead`**.
+- **Python & data rules:** Python 3.11+, stdlib + pinned deps in `requirements.txt` (Pillow / pytest where needed). Plain UTF-8 JSON (`encoding="utf-8"`, write with `newline=''` / preserve line endings). Run each tool's pytest suite **separately** because their `tests/conftest.py` files clash in a single pytest invocation.
+- **Data bugs:** For read-only tools/audits, report real data findings in the PR description instead of editing `data/**`.
+
+---
+
+## Active Job Queue
+
+### JOB-020: `chronicle-perf-s11` — Chronicle S11 world-sim speed target (~4 s, bit-exact)
+- **ID:** `JOB-020`
+- **Status:** `open`
+- **Goal:** Bring Chronicle's 400-settlement × 100-year simulation down to the S11 target (~4 s on the lead's PC; currently ~12.5 s at 1 thread / ~8.9 s at 6 threads after round 2 `a3468d8`) via structural/algorithmic optimizations **without changing a single output bit**.
+- **Owned files/dirs:** `chronicle/src/**`, `chronicle/cli/**`, `chronicle/tests/perf*.sh`, `chronicle/tests/profile.sh`, `chronicle/README.md` (perf section only), `docs/M1_TRACK_S.md` (perf section only). Do **NOT** modify `chronicle/tests/goldens/**` or `data/**`.
+- **Acceptance:**
+  ```bash
+  cd chronicle && make -j"$(nproc)" && cd ..
+  bash chronicle/tests/run_m1.sh
+  bash tools/ci/chronicle_ci.sh
+  bash chronicle/tests/perf_m1.sh
+  git diff --exit-code chronicle/tests/goldens
+  ```
+  - All gates exit 0; threads 1 vs 6 identical; save/load, journal replay, overcap, divergence (≥10/20 with 0/20 control), and SiteDescriptor JSON hashes identical; `chronicle/tests/goldens/**` untouched.
+  - PR includes before/after profiler top-10 hotspot tables (`perf`/`gprof`) and best-of-3 timings at 1 thread and `nproc` threads on the same runner, with each optimization in its own commit (target ≥2.0× additional speedup so 8.9 s on PC drops to ~4 s).
+- **Context:** Supersedes legacy Job 14 (never started in the cloud). Round 1 (`959e2e2`) and Round 2 (`a3468d8`) already landed notable warm-up, hot/cold rows, and contiguous parallel chunks; read `docs/M1_TRACK_S.md` (§2, §10–§11) and `git show a3468d8` first. Remaining hotspots are notable characters' daily decision loops and economy inner loops — prioritize structural wins (dirty/skip-when-unchanged while preserving exact RNG draw semantics, dense indices, avoiding redundant scans/allocations) over micro-tuning. Keep `chronicle/cli/pool.h`'s yield backoff intact.
+- **Depends on:** none
+
+---
+
+### JOB-021: `data-tools-ci` — Unified CI workflow for config, biome sheets, and textgen variety
+- **ID:** `JOB-021`
+- **Status:** `open`
+- **Goal:** Add a dedicated GitHub Actions workflow and local wrapper script that runs all remaining Linux-verifiable Python data/tooling gates currently only executed by hand: `config_lint.py`, `config_docs.py --check`, `biome_sheets` tests + 0-flag/0-contradiction render audit, and `textgen_preview` tests + seed 1–20 uniqueness floor (≥70% neutral greeting/refusal/threat, 0 errors, 0 floor misses).
+- **Owned files/dirs:** `.github/workflows/data_tools.yml` (new), `tools/ci/data_tools_ci.sh` (new), `docs/DATALINT.md` (append a short CI section only). Do **NOT** edit `.github/workflows/datalint.yml`, `.github/workflows/chronicle.yml`, `data/**`, or `tools/{datalint,doccounts,biome_sheets,textgen_preview}/**`.
+- **Acceptance:**
+  ```bash
+  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+  bash tools/ci/data_tools_ci.sh
+  ```
+  - Runs each tool's pytest suite **separately** (conftest isolation), checks `python3 tools/config_lint.py` (0 errors, ≤2 warnings), `python3 tools/config_docs.py --check`, `tools/biome_sheets/render.py` (0 look-alike/feature-twin pairs, 0 contradicted claims, 0 duplicate ramps, 0 unused groups), and `tools/textgen_preview/preview.py` (0 errors, 0 floor misses, seeds 1–20 neutral greet/refuse/threat ≥70%).
+  - Completes in <90 s on Ubuntu runners; GitHub Actions `data_tools` workflow runs green on the PR; PR shows a local negative-control run proving the script exits non-zero when a check is broken.
+- **Context:** Currently `.github/workflows/datalint.yml` only runs `datalint` + `doccounts`, and `.github/workflows/chronicle.yml` runs Chronicle. Keep `permissions: contents: read`, no secrets, timeout ≤15 min, and write any temp render outputs to `/tmp` (never dirty the repo).
+- **Depends on:** none
+
+---
+
+### JOB-022: `textgen-selection-parity` — Close the 5 remaining `textgen_preview` fragment-selection gaps
+- **ID:** `JOB-022`
+- **Status:** `open`
+- **Goal:** Port the 5 remaining fragment-selection rules listed as unported in `docs/TEXTGEN_PREVIEW.md` (line 76) from `game/dialogue/text_grammar.gd` into `tools/textgen_preview`: role/place weight multipliers, the `chatty` verbosity knob, the time-of-day opener check, applying `min_weight` *after* the variety exponent, and `true`/`false`/`and`/`or` in `when` predicates.
+- **Owned files/dirs:** `tools/textgen_preview/**`, `docs/TEXTGEN_PREVIEW.md`. Read `game/dialogue/text_grammar.gd` and `game/dialogue/dialogue_service.gd` as read-only reference — do **NOT** edit `game/**` or `data/**`.
+- **Acceptance:**
+  ```bash
+  python3 -m pytest -q tools/textgen_preview/tests
+  python3 tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out /tmp/tg.md --strict
+  for n in $(seq 1 20); do python3 tools/textgen_preview/preview.py --data data --seed "$n" --names 200 --lines 200 --only dialogue --out "/tmp/tg_$n.md" --strict; done
+  ```
+  - New unit + parity tests cover all 5 ported rules (including negative controls and boolean `when` precedence/edge cases).
+  - Existing parity table rows remain 100% intact (`tools/textgen_preview/godot/export_parity.py` still emits valid JSON for PC verification).
+  - PR reports before/after seed 1–20 uniqueness numbers; report any dips or game-side quirks under `Questions for lead` without editing `data/**`.
+- **Context:** PR #11 (`9202cf9`) ported text shaping and joins to 139/139 GDScript parity; `docs/TEXTGEN_PREVIEW.md` line 76 explicitly tracks these 5 remaining selection differences. Note that `game/dialogue/**` is owned by the PC M2 workflow right now, so keep this strictly inside `tools/textgen_preview/**` and `docs/TEXTGEN_PREVIEW.md`.
+- **Depends on:** none
+
+---
+
+### JOB-023: `m4-readiness-checker` — Automated M4 ("The Living Valley") data & contract readiness validator
+- **ID:** `JOB-023`
+- **Status:** `open`
+- **Goal:** Build a self-contained CLI validator (`tools/m4_check/check_m4.py`) that audits `data/**` and `docs/SIM_CONTRACT.md` against every concrete M4 requirement in `docs/GAME_PLAN.md` §6 M4 and produces a structured Markdown + JSON readiness gap report for the PC team before M4 kickoff.
+- **Owned files/dirs:** `tools/m4_check/**` (new), `docs/M4_READINESS.md` (new). Read-only on `data/**`, `docs/GAME_PLAN.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`, `docs/BIOMES.md`, `docs/SIM_CONTRACT.md`, `docs/GAPS.md`.
+- **Acceptance:**
+  ```bash
+  python3 -m pytest -q tools/m4_check/tests
+  python3 tools/m4_check/check_m4.py --data data --docs docs --out /tmp/m4_readiness.md --json /tmp/m4_readiness.json
+  ```
+  - Checks: (1) all 13 M4 lite structure types (`granary`, `mill`, `smithy`, `market_cross`, `general_store`, `tavern`, `chapel`, `sacred_grove`, `charcoal_camp`, `sawmill`, `fishery`, `mine_head`, `bridge`) exist with valid footprints, room programs, role tags, and ≥2 signature types across ≥6 candidate M4 biomes; (2) all 6 M4 quest kinds (`data/quests/quest_kinds_m4.json`) have complete beat templates, visible clock ladders, complications, consequences, and ≥8 dialogue surface forms each; (3) the 8 starting economy goods have valid crafting/price/caravan hooks; (4) M4-tagged `SIM_CONTRACT.md` tables/fields (`ANML`, schedules, local prices, save deltas) are cross-checked against config knobs/data.
+  - Fixture tests verify both passing cases and failure detection under `--strict` (missing structure, missing biome signature, missing quest clock/beat, missing economy good).
+  - Runs in <5 s on the real repo; PR description embeds the full real-repo gap summary and highlights any data/contract gaps under `Questions for lead`.
+- **Context:** Read `docs/GAME_PLAN.md` §6 M4, `docs/STRUCTURES.md` §10, `data/quests/quest_kinds_m4.json`, and `docs/DESIGN_DATA_INDEX.md`. Python 3.11+ stdlib + pytest only.
+- **Depends on:** none
+
+---
+
+### JOB-024: `config-fuzz-matrix` — Headless config fuzzer and toggle-matrix verifier (Python + Chronicle CLI)
+- **ID:** `JOB-024`
+- **Status:** `open`
+- **Goal:** Build a deterministic config fuzzer and toggle-matrix harness (`tools/config_fuzz/fuzz_configs.py`) that exercises the 192-knob `data/config/schema.json`, all 6 presets, and extreme toggle combinations against both `tools/config_lint.py` and `chronicle_cli --rules --config` plus short headless sim runs to catch rule mismatches, crashes, or invariant violations.
+- **Owned files/dirs:** `tools/config_fuzz/**` (new), `docs/CONFIG_FUZZ.md` (new). Read-only on `data/**`, `tools/config_lint.py`, and `chronicle/**`.
+- **Acceptance:**
+  ```bash
+  python3 -m pytest -q tools/config_fuzz/tests
+  cd chronicle && make -j"$(nproc)" build/linux/chronicle_cli && cd ..
+  python3 tools/config_fuzz/fuzz_configs.py --seed 1 --samples 100 --sim-samples 12 --sim-years 10 --cli chronicle/build/linux/chronicle_cli --out /tmp/fuzz_report.json
+  ```
+  - Determinism: same `--seed` generates identical configs and identical report JSON.
+  - Verifies 100% agreement between Python `config_lint` rule diagnostics and `chronicle_cli --rules --config` across all presets + fuzzed samples + boundary toggle matrix (`world.size`, `combat.style`, `content.gore`, `magic.fire_spread_in_towns`, `sim.fire_response`, `death.permadeath`, chaos/dynamism extremes).
+  - Runs `--sim-samples 12` short headless Chronicle runs (10 years) verifying 0 crashes, 0 site/building invariant violations, and deterministic repeat hash.
+  - Unit tests cover negative fixtures (out-of-range knob, rule mismatch detection, non-zero CLI exit detection). Completes in <60 s; report any genuine schema/rule/sim bugs found under `Questions for lead`.
+- **Context:** Directly builds the M6 toggle-matrix & fuzz CI foundation from `docs/GAME_PLAN.md` §6 M6 without waiting for Godot UI. Read `data/config/schema.json`, `tools/config_lint.py`, `chronicle/src/rules.cpp`, and `chronicle/README.md`.
+- **Depends on:** none
+
+---
+
+## Legacy Jobs Archive (Jobs 1–19, completed 2026-12-10..11)
+
+## Rules for every job (legacy reference)
 - Touch **only** the paths listed for your job. Other folders are being edited by the PC's workflows, and a PR that touches them will be rejected.
 - Never edit `reference/`, `dumps/`, `gdx/`, `chronicle/`, `game/`, `spikes/`, `data/**` (read-only input for these jobs), `docs/` (except your own new doc), `tools/config_lint.py` or `tools/config_docs.py`.
 - Python 3.11+, standard library plus **Pillow** and **pytest** only, unless the job says otherwise. Pin extra deps in your job's `requirements.txt`.
@@ -619,25 +726,36 @@ python3 -m pytest -q tools/textgen_preview/tests
 
 ## Job log
 
-**Cloud offload is PAUSED (owner, 2026-12-11).** Do not start any job here until the owner resumes it.
+**Cloud offload RESUMED (2026-12-12, under new lead developer & `JOB-###` protocol).** Active queue is at the top of this file (`JOB-020`–`JOB-024`).
+
+### Active queue (`JOB-###`)
+| ID | Job | Status | Branch / PR | Notes |
+|---|---|---|---|---|
+| JOB-020 | chronicle-perf-s11 | **open** | – | S11 4 s target (round 3 structural pass, bit-exact); supersedes legacy Job 14 |
+| JOB-021 | data-tools-ci | **open** | – | Unified Linux CI for config_lint, config_docs, biome_sheets, textgen_preview |
+| JOB-022 | textgen-selection-parity | **open** | – | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
+| JOB-023 | m4-readiness-checker | **open** | – | M4 ("The Living Valley") automated data & contract readiness validator |
+| JOB-024 | config-fuzz-matrix | **open** | – | Headless 192-knob config fuzzer + Python/C++ rule twin & short sim matrix |
+
+### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |
 |---|---|---|---|
-| datalint | **merged** | PR #3 (offload/datalint) | 75 tests, CI; 29 errors baselined; fixes queued as job 6 |
-| textgen-preview | **merged** | PR #2 (offload/textgen-preview) | 33 tests; findings + spec decision queued as job 5 |
-| biome-sheets | **merged** | PR #1 (offload/biome-sheets) | 28 tests; findings queued as job 4 |
-| biome-distinctness | **merged** | PR #4 | 13 look-alike pairs → 0; claims/groups/dup ramps 0; missing POIs queued as job 7 |
-| text-variety | **merged** | PR #7 | preview 0/0; floor misses 28 → 0; greet/refuse/threat 76–86% unique; full names ≥ 95.9%; imperial max_len 12 → 14 accepted; game dialogue tests pass |
-| datalint-fixes | **merged** | PR #8 | errors 29 → 0, baseline empty; warnings 78 → 8 (7 R104 materials → BACKLOG, boulder → job 10); 16 game tests unchanged |
-| textgen-game-parity | **merged** | PR #11 | "Now......" 330 → 0; 191 tests; parity table 139/139 against the real GDScript on the PC (corrupted-row control fails); 6 game-side findings → BACKLOG |
-| data-loose-ends | **merged** | PR #9 | R110 policy-event tags; boulder → archetype attack; doccounts 17 counts in CI; datalint 0 errors / 7 R104 warnings |
-| chronicle-ci | **merged** | PR #15 | goldens/determinism match on EPYC + g++ 15.2; found the pool.h oversubscription stall, which affects the game DLL too; lead fixed it at the source (identical hashes, no slowdown), CI workaround off by default |
-| contract-data-debt | **merged** | PR #10 | config_lint 16 → 2 (both deliberate experimental values); Dig −15 kept (only on protected ground); lead split the prose out of `requires.situation` |
-| chronicle-conformance | **merged** | PR #16 | 23 items: 19 done, 2 fixed (delta versioning, lair slicing), 2 deferred to M3/M4; goldens unchanged; PractRand 8 GB x5 modes; lead answered the 3 contract questions |
-| chronicle-perf-s11 | **moved to the PC** | – | cloud offload paused by the owner 2026-12-11; job 14 never started in the cloud; the PC M3 workflow does it (with commit 0) |
-| attack-refs-lint | **merged** | PR #12 | R111; 0 findings in data; lead pointed the wyvern's poison `via` at `tail_sting` |
-| situation-id-lint | **merged** | PR #13 | R112; catches PR #10's prose and unknown ids (lead re-ran both controls); 122 tests |
-| greeting-floor | **merged** | PR #14 | greeting min 68.5% → 76.0% over seeds 1-20; game dialogue/people tests pass on the PC; "? lowercase" → BACKLOG grammar item 7 |
-| dialogue-doccounts | **merged** | PR #17 | 17 → 91 tagged counts, 20 stale numbers fixed; stale-count control fails CI (exit 1); deed-line gap → job 19 |
-| deed-lines | **merged** | PR #18 | 16 kinds × 9 retellings; game dialogue tests pass on the PC; lead switched Free/Gift/Heal/Rescue/Spared/Trade lines from {fact.victim} to {fact.target} (they printed "some poor soul") |
-| biome-pois | **merged** | PR #5 | 5 POIs added (buried_city already existed); builders → BACKLOG; quest wiring → job 8 |
-| poi-situation-sync | **merged** | PR #6 | 15 mismatches → 0; R109 two-way rule; both judgement calls accepted; lead added natural_arch → threat |
+| datalint (Job 1) | **done** | PR #3 (offload/datalint) | 75 tests, CI; 29 errors baselined; fixes completed in Job 6 |
+| textgen-preview (Job 2) | **done** | PR #2 (offload/textgen-preview) | 33 tests; findings completed in Job 5 |
+| biome-sheets (Job 3) | **done** | PR #1 (offload/biome-sheets) | 28 tests; findings completed in Job 4 |
+| biome-distinctness (Job 4) | **done** | PR #4 | 13 look-alike pairs -> 0; claims/groups/dup ramps 0; POIs completed in Job 7 |
+| text-variety (Job 5) | **done** | PR #7 | preview 0/0; floor misses 28 -> 0; greet/refuse/threat 76-86% unique; full names >= 95.9% |
+| datalint-fixes (Job 6) | **done** | PR #8 | errors 29 -> 0, baseline empty; warnings 78 -> 8 (7 R104 materials -> BACKLOG) |
+| biome-pois (Job 7) | **done** | PR #5 | 5 POIs added; builders -> BACKLOG; quest wiring completed in Job 8 |
+| poi-situation-sync (Job 8) | **done** | PR #6 | 15 mismatches -> 0; R109 two-way rule |
+| textgen-game-parity (Job 9) | **done** | PR #11 | "Now......" 330 -> 0; 191 tests; parity table 139/139 against real GDScript; 6 game findings -> BACKLOG |
+| data-loose-ends (Job 10) | **done** | PR #9 | R110 policy-event tags; boulder -> archetype attack; doccounts in CI; 0 errors / 7 R104 warnings |
+| chronicle-ci (Job 11) | **done** | PR #15 | goldens/determinism match on EPYC + g++ 15.2; pool.h oversubscription stall fixed at source |
+| contract-data-debt (Job 12) | **done** | PR #10 | config_lint 16 -> 2 deliberate warnings; prose split out of `requires.situation` |
+| chronicle-conformance (Job 13) | **done** | PR #16 | 23 items: 19 done, 2 fixed (DLT2 versioning, lair slicing), 2 deferred; goldens unchanged; PractRand 8 GB x5 |
+| chronicle-perf-s11 (Job 14) | **obsolete** | – | Superseded by **JOB-020** (after PC rounds 1 & 2 landed `959e2e2` and `a3468d8`) |
+| attack-refs-lint (Job 15) | **done** | PR #12 | R111; 0 findings in data; wyvern poison -> `tail_sting` |
+| situation-id-lint (Job 16) | **done** | PR #13 | R112; catches prose and unknown ids; 122 tests |
+| greeting-floor (Job 17) | **done** | PR #14 | greeting min 68.5% -> 76.0% over seeds 1-20; game dialogue tests pass |
+| dialogue-doccounts (Job 18) | **done** | PR #17 | 17 -> 91 tagged counts, 20 stale numbers fixed; CI gated |
+| deed-lines (Job 19) | **done** | PR #18 | 16 kinds x 9 retellings; game dialogue tests pass; helpful deeds switched to `{fact.target}` |
