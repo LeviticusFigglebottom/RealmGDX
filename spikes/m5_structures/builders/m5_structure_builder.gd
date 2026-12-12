@@ -51,7 +51,10 @@ const DUNGEON_ENTRANCE_TYPES: Array[StringName] = [
 ]
 
 const TYPE_ALIASES := {
+	&"watch_tower": &"watchtower",
 	&"lock_up": &"lockup",
+	&"gaol": &"lockup",
+	&"jail": &"lockup",
 	&"witch_hut": &"hex_hut",
 	&"witchs_hut": &"hex_hut",
 	&"bandit_camp": &"bandit_hideout",
@@ -82,6 +85,50 @@ const GROUND_PAD_DEPTH := 12
 const STAIR_WIDTH := 16
 const STAIR_RISER := 4
 const STAIR_GOING := 5
+
+
+static func _safe_int(v: Variant, fallback: int) -> int:
+	if v is int:
+		return v
+	if v is float:
+		return int(v) if is_finite(v) else fallback
+	if v is bool:
+		return 1 if v else 0
+	if v is String or v is StringName:
+		var s := String(v).strip_edges()
+		if s.is_valid_int():
+			return s.to_int()
+		if s.is_valid_float():
+			var fv := s.to_float()
+			return int(fv) if is_finite(fv) else fallback
+	return fallback
+
+
+static func _resolve_lot_size(raw: Variant, default_lot: Vector3i) -> Vector3i:
+	if raw is Vector3i:
+		var cl: Vector3i = raw
+		if cl.x > 0 and cl.y > 0 and cl.z > 0:
+			return cl
+	elif raw is Vector3:
+		var vf: Vector3 = raw
+		if is_finite(vf.x) and is_finite(vf.y) and is_finite(vf.z):
+			var vi := Vector3i(int(vf.x), int(vf.y), int(vf.z))
+			if vi.x > 0 and vi.y > 0 and vi.z > 0:
+				return vi
+	elif raw is Array:
+		var arr: Array = raw
+		if arr.size() == 2:
+			var wx := _safe_int(arr[0], 0)
+			var wz := _safe_int(arr[1], 0)
+			if wx > 0 and wz > 0:
+				return Vector3i(wx, default_lot.y, wz)
+		elif arr.size() >= 3:
+			var wx := _safe_int(arr[0], 0)
+			var wy := _safe_int(arr[1], 0)
+			var wz := _safe_int(arr[2], 0)
+			if wx > 0 and wy > 0 and wz > 0:
+				return Vector3i(wx, wy, wz)
+	return default_lot
 
 
 static func canonical_type(raw_type: Variant) -> StringName:
@@ -164,50 +211,50 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		biome = &"temperate_meadow"
 
 	var raw_culture: Variant = ctx.get("culture", b.get("culture", b.get("style_culture", null)))
-	var cmap: Dictionary = ctx.get("culture_map", {})
+	var raw_cmap: Variant = ctx.get("culture_map", {})
+	var cmap: Dictionary = raw_cmap if raw_cmap is Dictionary else {}
 	var culture_ovr := M4BiomeData.resolve_culture_id(raw_culture, biome, cmap)
-	var data_dir := str(ctx.get("data_dir", ""))
+	var data_dir := str(ctx.get("data_dir", "")) if ctx.get("data_dir", null) != null else ""
 	var prof := M4BiomeData.profile(biome, culture_ovr, data_dir)
 
-	var b_seed: int
-	if b.has("seed"):
-		b_seed = int(b["seed"])
-	elif b.has("plan_seed"):
-		b_seed = int(b["plan_seed"])
-	else:
-		var base_seed: int = int(ctx.get("seed", ctx.get("plan_seed", 101)))
-		b_seed = base_seed + int(b.get("id", 0)) * 7919
+	var base_seed: int = _safe_int(ctx.get("seed", ctx.get("plan_seed", 101)), 101)
+	var b_id: int = _safe_int(b.get("id", 0), 0)
+	var b_seed: int = base_seed + b_id * 7919
+	if b.has("seed") and b["seed"] != null:
+		b_seed = _safe_int(b["seed"], b_seed)
+	elif b.has("plan_seed") and b["plan_seed"] != null:
+		b_seed = _safe_int(b["plan_seed"], b_seed)
 
 	var raw_var: Variant = b.get("variant", ctx.get("variant", &""))
-	var variant := StringName(str(raw_var).strip_edges().to_lower())
+	var variant := StringName(str(raw_var).strip_edges().to_lower()) if raw_var != null else &""
 	if variant == &"":
 		variant = _default_variant(stype, biome)
 
 	var raw_wealth: Variant = b.get("wealth", ctx.get("wealth", &"common"))
-	var wealth := StringName(str(raw_wealth).strip_edges().to_lower())
+	var wealth := StringName(str(raw_wealth).strip_edges().to_lower()) if raw_wealth != null else &""
 	if wealth == &"" or not (wealth in [&"poor", &"common", &"wealthy"]):
-		var wtier: int = int(ctx.get("wealth_tier", 1))
+		var wtier: int = _safe_int(ctx.get("wealth_tier", 1), 1)
 		wealth = &"poor" if wtier <= 0 else (&"wealthy" if wtier >= 2 else &"common")
 
-	var condition: int = clampi(int(b.get("condition", ctx.get("condition", 100))), 0, 100)
+	var condition: int = clampi(_safe_int(b.get("condition", ctx.get("condition", 100)), 100), 0, 100)
 	var gore_level := _resolve_gore(b.get("gore_level", b.get("gore", ctx.get("gore_level", ctx.get("gore", &"low")))))
 	var facing := _quantize_facing(b.get("facing", ctx.get("facing", Vector3i(0, 0, 1))))
 
 	var canon_lot: Vector3i = LOT_SIZES.get(stype, Vector3i(116, 116, 112))
 	var rotated_default := Vector3i(canon_lot.z, canon_lot.y, canon_lot.x) if facing.x != 0 else canon_lot
-	var lot_sz: Vector3i = rotated_default
 	var custom_lot: Variant = b.get("lot_size", ctx.get("lot_size", null))
-	if custom_lot is Vector3i:
-		var cl: Vector3i = custom_lot
-		if cl.x > 0 and cl.y > 0 and cl.z > 0:
-			lot_sz = cl
+	var lot_sz: Vector3i = _resolve_lot_size(custom_lot, rotated_default)
+	var raw_role: Variant = b.get("role", _role_for(stype))
+	var role_sn := StringName(str(raw_role).strip_edges().to_lower()) if raw_role != null else _role_for(stype)
+	if role_sn == &"":
+		role_sn = _role_for(stype)
 
 	return {
 		version = 2,
-		id = int(b.get("id", 0)),
+		id = b_id,
 		type = stype,
 		requested_type = requested_type,
-		role = StringName(str(b.get("role", _role_for(stype))).strip_edges().to_lower()),
+		role = role_sn,
 		dark = stype in DARK_TYPES,
 		dungeon_entrance = stype in DUNGEON_ENTRANCE_TYPES,
 		biome = biome,
@@ -223,34 +270,44 @@ static func plan_for(b: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 		ground_pad_depth = GROUND_PAD_DEPTH,
 		data_dir = data_dir,
 		meta = {
-			chronicle_lot = b.get("lot", []),
-			storeys = int(b.get("storeys", 0)),
-			flags = b.get("flags", []),
+			chronicle_lot = b.get("lot", []) if (b.get("lot", null) is Array) else [],
+			storeys = _safe_int(b.get("storeys", 0), 0),
+			flags = b.get("flags", []) if (b.get("flags", null) is Array) else [],
 		},
 	}
 
 
 ## Builds the planned M5 structure into `world` anchored at `origin` (lot NW corner, origin.y = ground air level).
 static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dictionary:
-	var stype := canonical_type(plan.get("type", &"watchtower"))
-	var biome: StringName = plan.get("biome", &"temperate_meadow")
-	var culture: Variant = plan.get("culture", &"")
-	var data_dir: String = str(plan.get("data_dir", ""))
+	if world == null:
+		return {}
+	var vsz := world.get_size()
+	if vsz.x <= 0 or vsz.y <= 0 or vsz.z <= 0:
+		return {}
+	var norm_plan: Dictionary = plan
+	if not plan.has("version") or not plan.has("seed") or not plan.has("dark") or not plan.has("variant"):
+		norm_plan = plan_for(plan, {})
+	var stype := canonical_type(norm_plan.get("type", &"watchtower"))
+	var raw_biome: Variant = norm_plan.get("biome", &"temperate_meadow")
+	var biome := StringName(str(raw_biome).strip_edges().to_lower()) if raw_biome != null else &"temperate_meadow"
+	if not biome in M4BiomeData.M4_BIOMES:
+		biome = &"temperate_meadow"
+	var culture: Variant = norm_plan.get("culture", &"")
+	var data_dir: String = str(norm_plan.get("data_dir", "")) if norm_plan.get("data_dir", null) != null else ""
 	var prof := M4BiomeData.profile(biome, culture, data_dir)
 
 	var bound := M4BiomeData.bind_palette_to_volume(world, prof)
 	var pal: VoxelPalette = bound.palette
 	prof.palette = pal
 	prof.materials = bound.materials
-	_apply_wealth_adaptation(prof, plan)
+	_apply_wealth_adaptation(prof, norm_plan)
 
-	var facing := _quantize_facing(plan.get("facing", Vector3i(0, 0, 1)))
+	var facing := _quantize_facing(norm_plan.get("facing", Vector3i(0, 0, 1)))
 	var canon_lot: Vector3i = LOT_SIZES.get(stype, Vector3i(116, 116, 112))
 	var default_rot_lot := Vector3i(canon_lot.z, canon_lot.y, canon_lot.x) if facing.x != 0 else canon_lot
-	var dest_lot: Vector3i = plan.get("lot_size", default_rot_lot)
+	var dest_lot: Vector3i = _resolve_lot_size(norm_plan.get("lot_size", null), default_rot_lot)
 
 	# Clear pre-existing above-ground dirty terrain strictly inside the destination lot!
-	var vsz := world.get_size()
 	var cx0 := clampi(origin.x, 0, vsz.x - 1)
 	var cy0 := clampi(origin.y, 0, vsz.y - 1)
 	var cz0 := clampi(origin.z, 0, vsz.z - 1)
@@ -264,7 +321,7 @@ static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dic
 		or dest_lot.x < canon_lot.x or dest_lot.y < canon_lot.y or dest_lot.z < canon_lot.z
 
 	if not need_stage:
-		var st := _BuildState.new(world, pal, prof, plan, origin, canon_lot)
+		var st := _BuildState.new(world, pal, prof, norm_plan, origin, canon_lot)
 		_dispatch_build(stype, st)
 		_apply_condition_weathering(st)
 		_seed_approach_pebbles(st)
@@ -276,7 +333,7 @@ static func build(plan: Dictionary, world: VoxelVolume, origin: Vector3i) -> Dic
 	var stage_vol := VoxelVolume.new()
 	stage_vol.create(Vector3i(canon_lot.x + pad * 2, canon_lot.y + GROUND_PAD_DEPTH + 8, canon_lot.z + pad * 2))
 	pal.apply_to(stage_vol)
-	var st := _BuildState.new(stage_vol, pal, prof, plan, s_origin, canon_lot)
+	var st := _BuildState.new(stage_vol, pal, prof, norm_plan, s_origin, canon_lot)
 	_dispatch_build(stype, st)
 	_apply_condition_weathering(st)
 	_seed_approach_pebbles(st)
@@ -333,10 +390,10 @@ static func _apply_wealth_adaptation(prof: Dictionary, plan: Dictionary) -> void
 
 
 static func _apply_condition_weathering(st: _BuildState) -> void:
-	var cond: int = int(st.plan.get("condition", 100))
+	var cond: int = clampi(_safe_int(st.plan.get("condition", 100), 100), 0, 100)
 	if cond >= 60:
 		return
-	var s: int = int(st.plan.seed)
+	var s: int = _safe_int(st.plan.get("seed", 101), 101)
 	var severity := clampf(float(60 - cond) / 60.0, 0.15, 1.0)
 	var moss_g: StringName = st.mats.moss
 	var sub_g: StringName = st.mats.sub
@@ -351,7 +408,7 @@ static func _apply_condition_weathering(st: _BuildState) -> void:
 
 static func _seed_approach_pebbles(st: _BuildState) -> void:
 	# Deterministic ground-rim variation keyed by plan.seed (zero floaters, never touches dark_anchors!)
-	var s: int = int(st.plan.seed)
+	var s: int = _safe_int(st.plan.get("seed", 101), 101)
 	var pg: StringName = st.mats.cobble
 	for k in 14:
 		var lx := 3 + posmod(int(VoxelVolume.hash3(s, k * 17 + 3, 19) * 997.0), st.lot.x - 6)
@@ -367,8 +424,8 @@ static func _seed_approach_pebbles(st: _BuildState) -> void:
 static func _apply_gore_dressing(st: _BuildState) -> void:
 	if st.dark_anchors.is_empty():
 		return
-	var gore: StringName = st.plan.get("gore_level", &"low")
-	var seed_v: int = int(st.plan.seed)
+	var gore: StringName = _resolve_gore(st.plan.get("gore_level", &"low"))
+	var seed_v: int = _safe_int(st.plan.get("seed", 101), 101)
 	for da: Dictionary in st.dark_anchors:
 		var kind: StringName = da.kind
 		var mn: Vector3i = da.min_p

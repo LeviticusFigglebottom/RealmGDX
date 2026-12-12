@@ -70,13 +70,13 @@ static func build_gibbet(st: M5StructureBuilder._BuildState) -> void:
 		var r := 3 if y < 6 else 2
 		st.fill_box_g(Vector3i(16 - r, y, 22 - r), Vector3i(16 + r, y, 22 + r), &"bark", -1)
 	st.fill_stone_box(Vector3i(68, -1, 46), Vector3i(73, 14, 51), st_g)
-	# Roadside iron lantern post at SE crossroads (lamp bottom y=35 >= 32 H4!)
-	st.fill_timber_box(Vector3i(72, -1, 78), Vector3i(73, 40, 79), true, tim_g)
-	st.fill_box_g(Vector3i(68, 39, 78), Vector3i(73, 39, 79), &"iron", 0)
-	st.fill_box_g(Vector3i(67, 35, 77), Vector3i(69, 38, 79), &"iron", 0)
-	st.put_g(68, 36, 78, &"coldlamp", 0)
-	st.put_g(68, 37, 78, &"coldlamp", 0)
-	st.add_light(Vector3(st.wp(68, 36, 78)), &"COLD", 1.3, 6.0)
+	# Roadside iron lantern post at NE crossroads corner (cleanly frames gibbet mast & cage from both SE & SW views; lamp bottom y=35 >= 32 H4!)
+	st.fill_timber_box(Vector3i(78, -1, 26), Vector3i(79, 40, 27), true, tim_g)
+	st.fill_box_g(Vector3i(74, 39, 26), Vector3i(79, 39, 27), &"iron", 0)
+	st.fill_box_g(Vector3i(73, 35, 25), Vector3i(75, 38, 27), &"iron", 0)
+	st.put_g(74, 36, 26, &"coldlamp", 0)
+	st.put_g(74, 37, 26, &"coldlamp", 0)
+	st.add_light(Vector3(st.wp(74, 36, 26)), &"COLD", 1.3, 6.0)
 
 	# Strict dark_anchors: inside iron gibbet cage (y=21..36) & stone cairn surface directly beneath cage!
 	st.register_dark_anchor(&"gibbet_cage_remains", &"gibbet_cage", Vector3i(51, 21, 35), Vector3i(57, 36, 41), Vector3i(54, 21, 38))
@@ -101,8 +101,8 @@ static func build_plague_house(st: M5StructureBuilder._BuildState) -> void:
 	var bp := st.make_cottage_plan(5, 3, 1.0, {
 		south = ["window", "plain", "door", "window", "brace_r"],
 		north = ["brace_l", "window", "plain", "window", "brace_r"],
-		west = ["brace_l", "plain", "brace_r"],
-		east = ["brace_l", "window", "brace_r"],
+		west = ["brace_l", "window", "brace_r"],
+		east = ["brace_l", "plain", "brace_r"],
 	}, {
 		plate = 48,
 		chimney = {side = &"east"},
@@ -277,8 +277,8 @@ static func build_cult_lodge(st: M5StructureBuilder._BuildState) -> void:
 	var bp := st.make_cottage_plan(5, 5, 2.0, {
 		south = ["window", "window", "door", "window", "brace_r"],
 		north = ["brace_l", "plain", "plain", "plain", "brace_r"],
-		west = ["brace_l", "plain", "plain", "window", "brace_r"],
-		east = ["brace_l", "plain", "plain", "window", "brace_r"],
+		west = ["brace_l", "plain", "plain", "plain", "brace_r"],
+		east = ["brace_l", "plain", "plain", "plain", "brace_r"],
 	}, {
 		plate = 44,
 		upper_h = 40,
@@ -526,7 +526,7 @@ static func build_boss_hall(st: M5StructureBuilder._BuildState) -> void:
 			if rz0 > rz1:
 				break
 			for lx in range(x0 - 4, x1 + 5):
-				var pg: StringName = patch_mats[posmod((lx / 14) + (step / 6) + int(st.plan.seed), patch_mats.size())]
+				var pg: StringName = patch_mats[posmod((lx / 14) + (step / 6) + M5StructureBuilder._safe_int(st.plan.get("seed", 101), 101), patch_mats.size())]
 				st.put_g(lx, ry, rz0, pg, step % 2)
 				st.put_g(lx, ry, rz0 + 1, pg, step % 2)
 				st.put_g(lx, ry, rz1, pg, step % 2)

@@ -116,6 +116,8 @@ static func _clone_profile(src: Dictionary) -> Dictionary:
 static func bind_palette_to_volume(world: VoxelVolume, prof: Dictionary) -> Dictionary:
 	var mats: Dictionary = (prof.materials as Dictionary).duplicate(true)
 	var src_pal: VoxelPalette = prof.palette
+	if world == null:
+		return {palette = src_pal.clone_with_same_ids(), materials = mats}
 	if not world.has_meta(&"m4_palette"):
 		var bound := src_pal.clone_with_same_ids()
 		bound.apply_to(world)
@@ -457,11 +459,11 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		[&"stone", ["#6c6860", "#5c5854"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"dstone", ["#4c4844", "#3e3a36"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"cstone", ["#5e5a54", "#4e4a45", "#706b64"], 0.0, false, VoxelPalette.Surface.STONE],
-		[&"wood", ["#5a3c22", "#4a3018", "#6a4628"], 0.0, false, VoxelPalette.Surface.WOOD],
+		[&"wood", ["#5a3c22", "#4a3018"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"plank", ["#7a5534", "#6c4a2c", "#86603c"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"oak", ["#5e4630", "#4c3826", "#3c2c1e"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"doak", ["#3e2c1e", "#30221a", "#241a12"], 0.0, false, VoxelPalette.Surface.WOOD],
-		[&"goak", ["#7c6e5e", "#685c4e", "#564c40"], 0.0, false, VoxelPalette.Surface.WOOD],
+		[&"goak", ["#7c6e5e", "#564c40"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"iron", ["#3a3a3c", "#505256"], 0.0, false, VoxelPalette.Surface.METAL],
 		[&"glass", ["#ffd27a"], 0.0, true, VoxelPalette.Surface.GLASS],
 		[&"lamp", ["#ffe08a"], 0.0, true, VoxelPalette.Surface.GLASS],
@@ -475,16 +477,16 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		[&"plast", ["#d8c8a8", "#cdbb98", "#e2d4b6"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"whitewash", ["#ece4d2", "#e2d8c4"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"ochre", ["#d9b46e"], 0.0, false, VoxelPalette.Surface.STONE],
-		[&"brick", ["#8e4a30", "#7c3f28", "#9c5638", "#6c3622"], 0.0, false, VoxelPalette.Surface.STONE],
+		[&"brick", ["#8e4a30", "#7c3f28", "#6c3622"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"flint", ["#3a3a3c", "#4a4846"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"straw", ["#c4a256", "#b08e44", "#9c7c38", "#86682e"], 0.0, false, VoxelPalette.Surface.CLOTH],
 		[&"ridge", ["#8a7034", "#76602c"], 0.0, false, VoxelPalette.Surface.CLOTH],
 		[&"ligger", ["#cdb68a"], 0.0, false, VoxelPalette.Surface.WOOD],
-		[&"reedthatch", ["#8c7648", "#7c6840", "#9c8452", "#6a5838"], 0.0, false, VoxelPalette.Surface.CLOTH],
+		[&"reedthatch", ["#8c7648", "#7c6840", "#6a5838"], 0.0, false, VoxelPalette.Surface.CLOTH],
 		[&"shingle", ["#6e5034", "#5e442c", "#7c5c3c", "#4e3824"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"slate", ["#4e545c", "#434950", "#5a6068", "#383d44"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"sridge", ["#2c3036"], 0.0, false, VoxelPalette.Surface.STONE],
-		[&"tile", ["#a4523a", "#924631", "#b0603f", "#7e3c2a"], 0.0, false, VoxelPalette.Surface.STONE],
+		[&"tile", ["#a4523a", "#7e3c2a"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"pot", ["#a05c3a"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"dpaint", ["#3e5e5a", "#2e4a46"], 0.0, false, VoxelPalette.Surface.WOOD],
 		[&"rpaint", ["#6e2a22", "#58201a"], 0.0, false, VoxelPalette.Surface.WOOD],
@@ -510,7 +512,7 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		[&"mud", ["#4a4030"], 0.0, false, VoxelPalette.Surface.MUD],
 		[&"pebble", ["#7a7670"], 0.0, false, VoxelPalette.Surface.STONE],
 		[&"soil", ["#4a3420"], 0.0, false, VoxelPalette.Surface.SOIL],
-		[&"moss", ["#3c5a22", "#4a6a28", "#567a2e", "#2e481a"], 0.0, false, VoxelPalette.Surface.GRASS],
+		[&"moss", ["#3c5a22", "#4a6a28", "#2e481a"], 0.0, false, VoxelPalette.Surface.GRASS],
 		[&"hmoss", ["#243d1a", "#325224"], VoxelPalette.HANG_SWAY, false, VoxelPalette.Surface.HANG],
 		[&"fern", ["#2e5a1e"], 1.0, false, VoxelPalette.Surface.LEAF],
 		[&"leaf", ["#3f6a24"], 0.5, false, VoxelPalette.Surface.LEAF],
@@ -532,7 +534,7 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		[&"dwater", ["#1e4652", "#2a6070"], 0.0, false, VoxelPalette.Surface.GLASS],
 		[&"fungus", ["#2ec4a8", "#52e6c6"], 0.0, true, VoxelPalette.Surface.SKIN],
 		[&"coldlamp", ["#c8f0dc"], 0.0, true, VoxelPalette.Surface.GLASS],
-		[&"stained", ["#76242e", "#28447c", "#b0862e", "#2b623c"], 0.0, false, VoxelPalette.Surface.GLASS],
+		[&"stained", ["#76242e", "#28447c"], 0.0, false, VoxelPalette.Surface.GLASS],
 		[&"gold", ["#b08a22", "#e0b840"], 0.0, false, VoxelPalette.Surface.METAL],
 		[&"brass", ["#6a4c1e", "#c49c4a"], 0.0, false, VoxelPalette.Surface.METAL],
 		[&"book", ["#5a2420", "#22402e", "#2e2e5a"], 0.0, false, VoxelPalette.Surface.CLOTH],
@@ -554,7 +556,7 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 	for gname: String in bpal_groups:
 		var gdef: Dictionary = bpal_groups[gname]
 		var hexes: Array = gdef.get("hex", [])
-		var cap := 4 if gname in ["deepmoss"] else (3 if gname in ["oldbark", "lakegrass", "goldlitter", "willowbark", "beechbark"] else 2)
+		var cap := 3 if gname in ["deepmoss", "oldbark"] else 2
 		if hexes.size() > cap:
 			hexes = hexes.slice(0, cap)
 		p.register_group(StringName(gname), hexes, float(gdef.get("sway", 0.0)), bool(gdef.get("glow", false)),
@@ -564,7 +566,7 @@ static func _build_palette(bid: StringName, bjson: Dictionary, shared: Dictionar
 		if shared.has(sname) and not p.groups.has(StringName(sname)):
 			var sdef: Dictionary = shared[sname]
 			var hexes: Array = sdef.get("hex", [])
-			var cap := 4 if sname in ["turf", "granite"] else 3
+			var cap := 3
 			if hexes.size() > cap:
 				hexes = hexes.slice(0, cap)
 			p.register_group(StringName(sname), hexes, float(sdef.get("sway", 0.0)), bool(sdef.get("glow", false)),

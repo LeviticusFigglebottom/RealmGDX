@@ -38,7 +38,26 @@ const OP_NAMES: Array[StringName] = [
 ]
 
 
+static func _safe_int(v: Variant, fallback: int) -> int:
+	if v is int:
+		return v
+	if v is float:
+		return int(v) if is_finite(v) else fallback
+	if v is bool:
+		return 1 if v else 0
+	if v is String or v is StringName:
+		var s := String(v).strip_edges()
+		if s.is_valid_int():
+			return s.to_int()
+		if s.is_valid_float():
+			var fv := s.to_float()
+			return int(fv) if is_finite(fv) else fallback
+	return fallback
+
+
 static func place(op_name: StringName, vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
+	if vol == null or pal == null:
+		return {}
 	match op_name:
 		&"gallows": return gallows(vol, pal, origin, opts)
 		&"gibbet": return gibbet(vol, pal, origin, opts)
@@ -84,14 +103,24 @@ class _Ctx:
 		vol = v
 		pal = p
 		origin = o
-		sz = v.get_size()
-		var fac: Vector3i = opts.get("facing", Vector3i(0, 0, 1))
+		sz = v.get_size() if v != null else Vector3i.ZERO
+		var raw_fac: Variant = opts.get("facing", Vector3i(0, 0, 1))
+		var fac := Vector3i(0, 0, 1)
+		if raw_fac is Vector3i:
+			fac = raw_fac
+		elif raw_fac is Vector3:
+			var vf: Vector3 = raw_fac
+			if absf(vf.x) >= absf(vf.z) and absf(vf.x) > 0.01:
+				fac = Vector3i(1 if vf.x > 0.0 else -1, 0, 0)
+			elif absf(vf.z) > 0.01:
+				fac = Vector3i(0, 0, 1 if vf.z > 0.0 else -1)
 		if absi(fac.x) + absi(fac.z) != 1:
 			fac = Vector3i(0, 0, 1)
 		f = Vector3i(fac.x, 0, fac.z)
 		r = Vector3i(f.z, 0, -f.x)
-		mats = opts.get("materials", {})
-		seed_val = int(opts.get("seed", 1))
+		var raw_mats: Variant = opts.get("materials", {})
+		mats = raw_mats if raw_mats is Dictionary else {}
+		seed_val = M5Ops._safe_int(opts.get("seed", 1), 1)
 
 	func lp(lx: int, ly: int, lz: int) -> Vector3i:
 		return origin + r * lx + Vector3i(0, ly, 0) + f * lz
@@ -107,27 +136,37 @@ class _Ctx:
 		return &"stone"
 
 	func shade(group: StringName, idx: int) -> int:
+		if pal == null or not pal.groups.has(group):
+			return 1
 		var g: Array = pal.groups[group]
+		if g.is_empty():
+			return 1
 		return g[clampi(idx, 0, g.size() - 1)]
 
 	func pick(group: StringName, p: Vector3i) -> int:
+		if pal == null or not pal.groups.has(group):
+			return 1
 		return pal.pick(group, p.x, p.y, p.z)
 
 	func timber(p: Vector3i, vertical: bool, group := &"") -> int:
-		var gn: StringName = group if group != &"" else grp(&"timber", [&"oak", &"dtimber", &"wood"])
+		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"timber", [&"oak", &"dtimber", &"wood"])
+		if pal == null or not pal.groups.has(gn):
+			return 1
 		var g: Array = pal.groups[gn]
 		var n := VoxelVolume.hash3(p.x, p.y / 5 if vertical else p.y, p.z) if vertical else VoxelVolume.hash3(p.x / 5, p.y, p.z / 5)
 		var idx := 0 if n > 0.75 else (mini(2, g.size() - 1) if n < 0.12 else mini(1, g.size() - 1))
 		return g[idx]
 
 	func stone(p: Vector3i, group := &"") -> int:
-		var gn: StringName = group if group != &"" else grp(&"stone", [&"ashlar", &"cstone", &"dstone", &"stone"])
+		var gn: StringName = group if (group != &"" and pal != null and pal.groups.has(group)) else grp(&"stone", [&"ashlar", &"cstone", &"dstone", &"stone"])
+		if pal == null or not pal.groups.has(gn):
+			return 1
 		if pal.groups.has(&"mortar"):
 			return Masonry.ashlar(pal, p.x, p.y, p.z, gn)
 		return pal.pick(gn, p.x, p.y, p.z)
 
 	func put_w(p: Vector3i, id: int) -> void:
-		if p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
+		if vol == null or p.x < 0 or p.y < 0 or p.z < 0 or p.x >= sz.x or p.y >= sz.y or p.z >= sz.z:
 			return
 		vol.set_voxel(p.x, p.y, p.z, id)
 		if id != 0:
@@ -469,9 +508,9 @@ static func notice_board(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, 
 static func crenel(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
 	var c := _Ctx.new(vol, pal, origin, opts)
 	var st_g := c.grp(&"stone", [&"ashlar", &"cstone", &"dstone"])
-	var half_w: int = int(opts.get("half_w", 16))
-	var wall_h: int = int(opts.get("height", 14))
-	var merlon_h: int = int(opts.get("merlon_h", 8))
+	var half_w: int = maxi(2, _safe_int(opts.get("half_w", 16), 16))
+	var wall_h: int = maxi(4, _safe_int(opts.get("height", 14), 14))
+	var merlon_h: int = maxi(2, _safe_int(opts.get("merlon_h", 8), 8))
 
 	# Base wall with front corbel lip (+Z)
 	c.box_stone(Vector3i(-half_w, -1, -2), Vector3i(half_w, wall_h, 2), st_g)
@@ -552,8 +591,8 @@ static func palisade_wall(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i,
 	var bark_g := c.grp(&"bark", [&"pinebark", &"bark", &"oak"])
 	var tim_g := c.grp(&"timber", [&"oak", &"dtimber", &"wood"])
 	var rope_g := c.grp(&"rope", [&"rope", &"iron"])
-	var half_w: int = int(opts.get("half_w", 20))
-	var base_h: int = int(opts.get("height", 34))
+	var half_w: int = maxi(2, _safe_int(opts.get("half_w", 20), 20))
+	var base_h: int = maxi(12, _safe_int(opts.get("height", 34), 34))
 	var stake_mode: bool = bool(opts.get("stake_mode", false))
 
 	# Vertical log stakes (4-vox pitch, tapered pointed tips facing sky)
@@ -598,8 +637,8 @@ static func rampart(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts:
 	var top_g := c.grp(&"ground", [&"grass", &"moss", &"dirt"])
 	var sub_g := c.grp(&"sub", [&"dirt", &"ddirt"])
 	var tim_g := c.grp(&"timber", [&"oak", &"bark", &"dtimber"])
-	var half_w: int = int(opts.get("half_w", 22))
-	var bank_h: int = int(opts.get("height", 16))
+	var half_w: int = maxi(2, _safe_int(opts.get("half_w", 22), 22))
+	var bank_h: int = maxi(8, _safe_int(opts.get("height", 16), 16))
 
 	# Cross-section along Z:
 	#   lz = -24..-9 : gentle stepped rear ramp climbing 0 -> bank_h (rise <= 4 per 5 vox -> walkable!)
@@ -719,8 +758,8 @@ static func grave_rows(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, op
 	var st_g := c.grp(&"cstone", [&"cstone", &"ashlar", &"stone"])
 	var moss_g := c.grp(&"moss", [&"moss", &"grass"])
 	var dirt_g := c.grp(&"sub", [&"dirt", &"soil"])
-	var count: int = clampi(int(opts.get("count", 3)), 1, 5)
-	var spacing: int = int(opts.get("spacing", 14))
+	var count: int = clampi(_safe_int(opts.get("count", 3), 3), 1, 5)
+	var spacing: int = maxi(6, _safe_int(opts.get("spacing", 14), 14))
 	var start_x := -((count - 1) * spacing) / 2
 
 	for i in count:
@@ -812,8 +851,8 @@ static func skull_grid(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, op
 	var st_g := c.grp(&"cstone", [&"cstone", &"dstone", &"ashlar"])
 	var bone_g := c.grp(&"bone", [&"bone", &"linen"])
 	var dark_g := c.grp(&"dark", [&"dark"])
-	var half_w: int = int(opts.get("half_w", 15))
-	var height: int = int(opts.get("height", 30))
+	var half_w: int = maxi(4, _safe_int(opts.get("half_w", 15), 15))
+	var height: int = maxi(10, _safe_int(opts.get("height", 30), 30))
 
 	# Stone surround plinth, side piers, backing wall (lz=-2) & cornice lintel
 	c.box_stone(Vector3i(-half_w - 2, -1, -2), Vector3i(half_w + 2, 2, 1), st_g)
@@ -856,8 +895,8 @@ static func bone_fence(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, op
 	var bone_g := c.grp(&"bone", [&"bone", &"linen"])
 	var dark_g := c.grp(&"dark", [&"dark"])
 	var herb_g := c.grp(&"herb", [&"herb", &"moss"])
-	var half_w: int = int(opts.get("half_w", 18))
-	var fence_h: int = int(opts.get("height", 16))
+	var half_w: int = maxi(4, _safe_int(opts.get("half_w", 18), 18))
+	var fence_h: int = maxi(8, _safe_int(opts.get("height", 16), 16))
 
 	var prev_x := -half_w
 	var idx := 0
@@ -991,7 +1030,7 @@ static func junk_totem(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, op
 	var rug_g := c.grp(&"ribbon", [&"rug", &"rpaint"])  # strictly non-swaying matte cloth!
 	var st_g := c.grp(&"stone", [&"dcobble", &"cobble", &"stone"])
 	var dark_g := c.grp(&"dark", [&"dark"])
-	var height: int = int(opts.get("height", 44))
+	var height: int = maxi(20, _safe_int(opts.get("height", 44), 44))
 
 	# Stone-piled cairn base (y=-1..5)
 	for y in range(-1, 6):

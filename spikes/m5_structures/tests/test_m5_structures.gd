@@ -715,6 +715,34 @@ func _gate_s3_geometry_facings_and_ops() -> void:
 				cloth_bad += 1
 	_check(cloth_bad == 0, "S3: Matte non-swaying cloth groups (STYLE §3.4)", "bad=%d" % cloth_bad)
 
+	# 5. Architectural clearance regressions: plague_house east chimney wall & cult_lodge partition wall have 0 buried/bisected windows!
+	var b_ph := _build_isolated(&"plague_house", 3201)
+	var ph_vol: VoxelVolume = b_ph.vol
+	var ph_orig: Vector3i = b_ph.origin
+	var ph_pane: Array = b_ph.res.palette.groups.get(&"pane", [])
+	var ph_lead: Array = b_ph.res.palette.groups.get(&"lead", [])
+	var ph_buried := 0
+	for y in range(ph_orig.y + 7, ph_orig.y + 48):
+		for z in range(ph_orig.z + 18, ph_orig.z + 67):
+			for x in range(ph_orig.x + 91, ph_orig.x + 104):
+				var vid: int = ph_vol.get_voxel(x, y, z)
+				if vid in ph_pane or vid in ph_lead:
+					ph_buried += 1
+	var b_cl := _build_isolated(&"cult_lodge", 3202)
+	var cl_vol: VoxelVolume = b_cl.vol
+	var cl_orig: Vector3i = b_cl.origin
+	var cl_pane: Array = b_cl.res.palette.groups.get(&"pane", [])
+	var cl_lead: Array = b_cl.res.palette.groups.get(&"lead", [])
+	var cl_bisect := 0
+	for y in range(cl_orig.y + 7, cl_orig.y + 45):
+		for z in range(cl_orig.z + 68, cl_orig.z + 72):
+			for x: int in [cl_orig.x + 22, cl_orig.x + 23, cl_orig.x + 101, cl_orig.x + 102]:
+				var vid: int = cl_vol.get_voxel(x, y, z)
+				if vid in cl_pane or vid in cl_lead:
+					cl_bisect += 1
+	var arch_clear_ok := ph_buried == 0 and cl_bisect == 0
+	_check(arch_clear_ok, "S3: Zero buried chimney windows (plague_house) & bisected partition windows (cult_lodge)", "plague_buried=%d cult_bisected=%d" % [ph_buried, cl_bisect])
+
 	# Negative Control S3a: Synthetic floating voxel caught!
 	var vneg := VoxelVolume.new()
 	vneg.create(Vector3i(64, 64, 64))
@@ -733,7 +761,7 @@ func _gate_s3_geometry_facings_and_ops() -> void:
 	_check(c_neg.outside == 1, "S3 NegControl: lot overflow voxel caught", "outside=%d" % c_neg.outside)
 	_report.controls["lot_overflow"] = {detected = c_neg.outside == 1, outside = c_neg.outside}
 
-	_report.gates["S3_geometry_containment"] = {ok = ops_ok and structs_ok and small_out == 0 and dirty_ok and cloth_bad == 0, four_way_builds = total_builds}
+	_report.gates["S3_geometry_containment"] = {ok = ops_ok and structs_ok and small_out == 0 and dirty_ok and cloth_bad == 0 and arch_clear_ok, four_way_builds = total_builds}
 
 
 # ===================================================================== Gate S4: Gore Isolation (off vs low vs full)
@@ -852,6 +880,20 @@ func _gate_s4_gore_isolation() -> void:
 				gore_clean = false
 	_check(gore_clean, "S4: gore/stain groups never sway or glow (STYLE §7.2)", "ok=%s" % gore_clean)
 
+	# 4. 4-Way rotated gore isolation check (verifies dark_anchors transform accurately across all 4 cardinal facings!)
+	var rot_gore_out := 0
+	var rot_gore_cases := 0
+	for stype: StringName in [&"gallows", &"gibbet", &"cult_lodge"]:
+		for fac: Vector3i in [Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(1, 0, 0), Vector3i(-1, 0, 0)]:
+			rot_gore_cases += 1
+			var bo := _build_isolated(stype, 4600, &"temperate_meadow", &"", {facing = fac, gore_level = &"off"})
+			var bf := _build_isolated(stype, 4600, &"temperate_meadow", &"", {facing = fac, gore_level = &"full"})
+			var dr := _diff_volumes_against_anchors(bo.vol, bf.vol, bf.res.dark_anchors)
+			if dr.outside > 0 or dr.inside == 0:
+				rot_gore_out += maxi(1, dr.outside)
+	var rot_gore_ok := rot_gore_out == 0
+	_check(rot_gore_ok, "S4: 4-way rotated gore isolation across 3 dark types x 4 facings", "cases=%d/12 out=%d" % [rot_gore_cases, rot_gore_out])
+
 	# Negative Control S4: Inject 1 synthetic gore voxel OUTSIDE dark_anchors -> MUST FAIL isolation!
 	var b_nc_o := _build_isolated(&"gallows", 4999, &"temperate_meadow", &"", {gore_level = &"off"})
 	var b_nc_f := _build_isolated(&"gallows", 4999, &"temperate_meadow", &"", {gore_level = &"full"})
@@ -860,7 +902,7 @@ func _gate_s4_gore_isolation() -> void:
 	_check(d_neg.outside == 1, "S4 NegControl: leaked gore voxel outside dark_anchors caught", "outside=%d" % d_neg.outside)
 	_report.controls["gore_leak"] = {detected = d_neg.outside == 1, outside = d_neg.outside}
 
-	_report.gates["S4_gore_isolation"] = {ok = all_ok and nondark_ok and gore_clean}
+	_report.gates["S4_gore_isolation"] = {ok = all_ok and nondark_ok and gore_clean and rot_gore_ok}
 
 
 # ===================================================================== Gate S5: Live Physics Collision & Walkthrough
@@ -1174,31 +1216,89 @@ func _gate_s6_biomes_chronicle_and_lint() -> void:
 	_check(biome_hashes.size() == M4BiomeData.M4_BIOMES.size(), "S6: All 6/6 biomes produce pairwise distinct watchtower hashes", "unique=%d/6" % biome_hashes.size())
 	_check(biome_mats.size() == M4BiomeData.M4_BIOMES.size(), "S6: All 6/6 biomes have distinct material signatures", "unique=%d/6" % biome_mats.size())
 
-	# Multi-biome shared VoxelVolume safety across 4 core M4/M5 biomes (temperate_meadow, pine_upland, deepwood, underdeep)!
+	# Multi-biome shared VoxelVolume safety across ALL 6/6 biomes in both canonical & alternate orders (< 255, 0 dropped groups)!
 	var shared_vol := VoxelVolume.new()
-	shared_vol.create(Vector3i(520, 160, 140))
-	var b1 := M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"watchtower", seed = 71}, {biome = &"temperate_meadow"}), shared_vol, Vector3i(8, 16, 8))
-	var pal_before: VoxelPalette = shared_vol.get_meta(&"m4_palette")
-	var bc_id: int = pal_before.groups[&"buttercup"][0]
-	var bc_col_before: Color = pal_before.color_of(bc_id)
-	var _b2 := M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"barrow", seed = 72}, {biome = &"pine_upland"}), shared_vol, Vector3i(130, 16, 8))
-	var _b3 := M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"hex_hut", seed = 73}, {biome = &"deepwood"}), shared_vol, Vector3i(256, 16, 8))
-	var _b4 := M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"boss_hall", seed = 74}, {biome = &"underdeep"}), shared_vol, Vector3i(376, 16, 8))
+	shared_vol.create(Vector3i(760, 160, 140))
+	var bc_id := -1
+	var bc_col_before := Color.BLACK
+	var missing_6 := 0
+	for bi in M4BiomeData.M4_BIOMES.size():
+		var bm := M4BiomeData.M4_BIOMES[bi]
+		var _bm_res := M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"watchtower", seed = 71 + bi}, {biome = bm}), shared_vol, Vector3i(4 + bi * 122, 16, 8))
+		var act: VoxelPalette = shared_vol.get_meta(&"m4_palette")
+		if bi == 0:
+			bc_id = act.groups[&"buttercup"][0]
+			bc_col_before = act.color_of(bc_id)
+		var bprof := M4BiomeData.profile(bm)
+		for gn: StringName in bprof.palette.groups:
+			if gn == &"dwater":
+				if bi > 0 and not act.groups.has(StringName("dwater_" + String(bm))):
+					missing_6 += 1
+			elif not act.groups.has(gn):
+				missing_6 += 1
 	var pal_after: VoxelPalette = shared_vol.get_meta(&"m4_palette")
 	var bc_col_after: Color = pal_after.color_of(bc_id)
 	var fl_id: int = pal_after.groups[&"flowstone"][0]
 	var shared_n: int = (pal_after.get("_entries") as Array).size()
-	var multi_ok: bool = bc_col_before.is_equal_approx(bc_col_after) and fl_id != bc_id and shared_n < 255
-	_check(multi_ok, "S6: Multi-biome shared VoxelVolume (4 biomes) preserves palette IDs", "entries=%d/255 (<255) buttercup=%d flowstone=%d" % [shared_n, bc_id, fl_id])
-	var _u1 := b1
 
-	# Chronicle SiteDescriptor int-culture compatibility & cache immutability!
+	# Alternate order (mixed_forest first -> temperate_meadow last) must also stay < 255 with 0 dropped groups!
+	var shared_alt := VoxelVolume.new()
+	shared_alt.create(Vector3i(760, 160, 140))
+	var alt_order: Array[StringName] = [&"mixed_forest", &"lakeland", &"deepwood", &"pine_upland", &"underdeep", &"temperate_meadow"]
+	for bi in alt_order.size():
+		var bm: StringName = alt_order[bi]
+		M5StructureBuilder.build(M5StructureBuilder.plan_for({type = &"watchtower", seed = 81 + bi}, {biome = bm}), shared_alt, Vector3i(4 + bi * 122, 16, 8))
+		var act_a: VoxelPalette = shared_alt.get_meta(&"m4_palette")
+		var bprof_a := M4BiomeData.profile(bm)
+		for gn: StringName in bprof_a.palette.groups:
+			if gn == &"dwater":
+				if bi > 0 and not act_a.groups.has(StringName("dwater_" + String(bm))):
+					missing_6 += 1
+			elif not act_a.groups.has(gn):
+				missing_6 += 1
+	var alt_n: int = ((shared_alt.get_meta(&"m4_palette") as VoxelPalette).get("_entries") as Array).size()
+	var multi_ok: bool = bc_col_before.is_equal_approx(bc_col_after) and fl_id != bc_id and shared_n < 255 and alt_n < 255 and missing_6 == 0
+	_check(multi_ok, "S6: Multi-biome shared VoxelVolume (ALL 6/6 biomes, 2 orders) preserves palette IDs", "canon=%d/255 alt=%d/255 (<255) missing=%d buttercup=%d flowstone=%d" % [shared_n, alt_n, missing_6, bc_id, fl_id])
+
+	# Chronicle SiteDescriptor int-culture compatibility (0..10 + culture_map) & cache immutability!
 	var p_chr_a := M5StructureBuilder.plan_for({id = 11, type = &"crypt", plan_seed = 987654, lot = [0, 0, 8, 8], condition = 75, gore = &"full"},
 			{biome = &"temperate_meadow", culture = 0, facing = Vector3i(1, 0, 0)})
 	var p_chr_b := M5StructureBuilder.plan_for({id = 11, type = &"crypt", plan_seed = 123456, lot = [0, 0, 8, 8], condition = 75, gore = &"off"},
 			{biome = &"temperate_meadow", culture = 0, facing = Vector3i(1, 0, 0)})
-	var chr_ok: bool = p_chr_a.culture == &"hearthfolk" and p_chr_a.seed == 987654 and p_chr_b.seed == 123456 and p_chr_a.facing == Vector3i(1, 0, 0) and p_chr_a.gore_level == &"full" and p_chr_b.gore_level == &"off"
-	_check(chr_ok, "S6: Chronicle SiteDescriptor (int culture=0, plan_seed, gore_level)", "culture=%s seed=%d gore=%s" % [p_chr_a.culture, p_chr_a.seed, p_chr_a.gore_level])
+	var int_cul_ok := true
+	for cid in range(0, 11):
+		var pc := M5StructureBuilder.plan_for({type = &"crypt", seed = 77}, {biome = &"temperate_meadow", culture = cid})
+		if pc.culture != &"hearthfolk":
+			int_cul_ok = false
+	var p_cmap := M5StructureBuilder.plan_for({type = &"crypt", seed = 77}, {biome = &"temperate_meadow", culture = 3, culture_map = {3: &"fjordfolk"}})
+	var chr_ok: bool = p_chr_a.culture == &"hearthfolk" and p_chr_a.seed == 987654 and p_chr_b.seed == 123456 and p_chr_a.facing == Vector3i(1, 0, 0) and p_chr_a.gore_level == &"full" and p_chr_b.gore_level == &"off" and int_cul_ok and p_cmap.culture == &"fjordfolk"
+	_check(chr_ok, "S6: Chronicle SiteDescriptor (int culture 0..10, culture_map, plan_seed, gore_level)", "culture=%s mapped=%s seed=%d gore=%s" % [p_chr_a.culture, p_cmap.culture, p_chr_a.seed, p_chr_a.gore_level])
+
+	# Adversarial Edge-Case Resilience: null VoxelVolume, non-numeric JSON fields, extreme seeds, degenerate lot_size!
+	var adv_ok := true
+	var r_null_vol := M5StructureBuilder.build(p_chr_a, null, Vector3i.ZERO)
+	var r_null_op := M5Ops.place(&"gallows", null, M4BiomeData.profile(&"temperate_meadow").palette, Vector3i.ZERO)
+	var r_null_bind := M4BiomeData.bind_palette_to_volume(null, M4BiomeData.profile(&"temperate_meadow"))
+	if not r_null_vol.is_empty() or not r_null_op.is_empty() or not r_null_bind.has("palette"):
+		adv_ok = false
+	var p_bad := M5StructureBuilder.plan_for(
+		{type = &"nonexistent", seed = null, plan_seed = [1, 2], id = null, condition = "broken", storeys = "two",
+		 wealth = "kingly", gore_level = {}, facing = "north", lot_size = [0, 0]},
+		{biome = &"mars", culture = {}, culture_map = null, wealth_tier = null}
+	)
+	if p_bad.type != &"watchtower" or p_bad.biome != &"temperate_meadow" or p_bad.facing != Vector3i(0, 0, 1) or p_bad.gore_level != &"low":
+		adv_ok = false
+	var p_arr16 := M5StructureBuilder.plan_for({type = &"watchtower", seed = -999999999, lot_size = [16, 16]}, {biome = &"temperate_meadow"})
+	var v_adv := VoxelVolume.new()
+	v_adv.create(Vector3i(160, 180, 160))
+	var r_arr16 := M5StructureBuilder.build(p_arr16, v_adv, Vector3i(16, 16, 16))
+	var r_empty := M5StructureBuilder.build({}, v_adv, Vector3i(16, 16, 16))
+	var p_zero := M5StructureBuilder.plan_for({type = &"gallows", seed = 9223372036854775807, gore_level = &"full"}, {biome = &"temperate_meadow"})
+	p_zero.lot_size = Vector3i(0, 0, 0)
+	var r_zero := M5StructureBuilder.build(p_zero, v_adv, Vector3i(16, 16, 16))
+	if r_arr16.lot_size != Vector3i(16, 140, 16) or r_empty.is_empty() or r_zero.lot_size.x <= 0 or String(r_zero.hash).is_empty():
+		adv_ok = false
+	_check(adv_ok, "S6: Adversarial edge cases (null volume, bad JSON fields, extreme seeds, degenerate lot_size)", "ok=%s" % adv_ok)
 
 	var p_mut := M4BiomeData.profile(&"temperate_meadow")
 	p_mut.materials.timber = &"bogus_mutated"
@@ -1228,4 +1328,4 @@ func _gate_s6_biomes_chronicle_and_lint() -> void:
 				if ln.find(pat) >= 0:
 					hits.append("%s:%d matched '%s'" % [fp.get_file(), idx + 1, pat])
 	_check(hits.is_empty(), "S6 Static Lint: 0 singletons & 0 unseeded RNG across %d .gd files" % (files.size() - 1), "0 hits" if hits.is_empty() else "; ".join(hits))
-	_report.gates["S6_biomes_chronicle_lint"] = {ok = biomes_ok and biome_hashes.size() == 6 and multi_ok and chr_ok and hits.is_empty(), files_scanned = files.size() - 1, hits = hits}
+	_report.gates["S6_biomes_chronicle_lint"] = {ok = biomes_ok and biome_hashes.size() == 6 and multi_ok and chr_ok and adv_ok and hits.is_empty(), files_scanned = files.size() - 1, hits = hits}

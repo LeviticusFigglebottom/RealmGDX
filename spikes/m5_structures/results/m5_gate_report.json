@@ -2,44 +2,44 @@
   "biomes": {
     "deepwood": {
       "culture": "hedgefolk",
-      "hash": "1b74aef31aa2",
+      "hash": "d93564beaa2e",
       "mat_sig": "plank|turf|oldbark|doak|turf",
-      "palette_entries": 213,
+      "palette_entries": 201,
       "walk": true
     },
     "lakeland": {
       "culture": "fenfolk",
-      "hash": "990b070e8400",
+      "hash": "e2d857428ceb",
       "mat_sig": "plank|thatch|goak|plank|reedthatch",
-      "palette_entries": 212,
+      "palette_entries": 199,
       "walk": true
     },
     "mixed_forest": {
       "culture": "hearthfolk",
-      "hash": "016a16e34bcb",
+      "hash": "2cccdbe48d50",
       "mat_sig": "plank|shingle|oak|plank|shingle",
-      "palette_entries": 216,
+      "palette_entries": 203,
       "walk": true
     },
     "pine_upland": {
       "culture": "fjordfolk",
-      "hash": "be59fc315113",
+      "hash": "2021bda0b119",
       "mat_sig": "log|shingle|pinebark|logwall|shingle",
-      "palette_entries": 206,
+      "palette_entries": 195,
       "walk": true
     },
     "temperate_meadow": {
       "culture": "hearthfolk",
-      "hash": "ebeab690a219",
+      "hash": "8777038fc98d",
       "mat_sig": "plaster|thatch|oak|plast|straw",
-      "palette_entries": 210,
+      "palette_entries": 199,
       "walk": true
     },
     "underdeep": {
       "culture": "goblin_warren",
-      "hash": "d1243a0a7b5d",
+      "hash": "8df32aad8523",
       "mat_sig": "stone|none|dtimber|dstone|drock",
-      "palette_entries": 208,
+      "palette_entries": 197,
       "walk": true
     }
   },
@@ -528,7 +528,7 @@
       "floors": {
         "ground": 3299
       },
-      "hash": "d31ce82f1ece6f03",
+      "hash": "1ff27fd10bcd181a",
       "lot_size": [
         124,
         92,
@@ -546,7 +546,7 @@
       "floors": {
         "ground": 772
       },
-      "hash": "2687546b37508e8b",
+      "hash": "dcad33d5efbcdce6",
       "lot_size": [
         120,
         92,
@@ -564,7 +564,7 @@
       "floors": {
         "ground": 3294
       },
-      "hash": "8d8b2d3f4c325891",
+      "hash": "2cabe5158e6ecfd2",
       "lot_size": [
         132,
         124,
@@ -582,7 +582,7 @@
       "floors": {
         "ground": 4811
       },
-      "hash": "c328e47f5daf31f9",
+      "hash": "5c885ba90eead727",
       "lot_size": [
         120,
         112,
@@ -601,7 +601,7 @@
         "descent": 197,
         "ground": 1408
       },
-      "hash": "ac46b85e59b141b7",
+      "hash": "e8a3d38f34982890",
       "lot_size": [
         116,
         116,
@@ -620,7 +620,7 @@
         "ground": 2356,
         "upper": 3908
       },
-      "hash": "046f84c0207bb675",
+      "hash": "41393ae96fe30083",
       "lot_size": [
         124,
         160,
@@ -639,7 +639,7 @@
         "ground": 2275,
         "rampart": 306
       },
-      "hash": "dd3acd85693ec9d6",
+      "hash": "fbd0ab009cae033d",
       "lot_size": [
         124,
         84,
@@ -658,7 +658,7 @@
         "ground": 1128,
         "platform": 550
       },
-      "hash": "dbef1cf8762d938b",
+      "hash": "3f9d2f4ce941d4f9",
       "lot_size": [
         104,
         96,
@@ -674,15 +674,15 @@
     "gibbet": {
       "dark": true,
       "floors": {
-        "ground": 2310
+        "ground": 2398
       },
-      "hash": "c4813b0528e4274b",
+      "hash": "fa88c19a49aa4b54",
       "lot_size": [
         96,
         88,
         96
       ],
-      "min_headroom": 35,
+      "min_headroom": 64,
       "slots_ok": 2,
       "slots_total": 2,
       "stairs": 0,
@@ -694,7 +694,7 @@
       "floors": {
         "ground": 1672
       },
-      "hash": "6779734c0261adb4",
+      "hash": "24f574bd2f9d55c1",
       "lot_size": [
         112,
         128,
@@ -712,7 +712,7 @@
       "floors": {
         "ground": 1336
       },
-      "hash": "89164cba68ed24e9",
+      "hash": "f344328c7e517061",
       "lot_size": [
         112,
         116,
@@ -730,7 +730,7 @@
       "floors": {
         "ground": 1890
       },
-      "hash": "d002eaa984953f79",
+      "hash": "7a58a3002a26a84e",
       "lot_size": [
         116,
         116,
@@ -749,7 +749,7 @@
         "ground": 2842,
         "wall_walk": 647
       },
-      "hash": "8c70018996f1034c",
+      "hash": "012ec5ffeb3f3f9a",
       "lot_size": [
         124,
         112,
@@ -767,7 +767,7 @@
       "floors": {
         "ground": 2327
       },
-      "hash": "5c050c32915ad69e",
+      "hash": "243da383f8584bc5",
       "lot_size": [
         116,
         120,
@@ -786,7 +786,7 @@
         "ground": 1982,
         "upper": 2692
       },
-      "hash": "f7d32162a4297eb3",
+      "hash": "446a2f1a037be79e",
       "lot_size": [
         116,
         140,
@@ -801,9 +801,9 @@
     }
   },
   "summary": {
-    "elapsed_ms": 333865,
+    "elapsed_ms": 376169,
     "failed": 0,
-    "passed": 117,
+    "passed": 120,
     "status": "PASS"
   }
 }

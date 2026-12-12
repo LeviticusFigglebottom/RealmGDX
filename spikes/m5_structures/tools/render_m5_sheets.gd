@@ -312,8 +312,8 @@ func _exterior_camera(stype: StringName, o: Vector3i, lot: Vector3i) -> Dictiona
 			dist = base_dist * 1.62
 			eye = center + Vector3(dist * 0.66, dist * 0.36, dist * 0.84)
 		&"cult_lodge":
-			center = Vector3(o.x + lot.x * 0.50, o.y + 52.0, o.z + lot.z * 0.50)
-			dist = base_dist * 1.80
+			center = Vector3(o.x + lot.x * 0.50, o.y + 58.0, o.z + lot.z * 0.50)
+			dist = base_dist * 1.98
 			eye = center + Vector3(dist * 0.64, dist * 0.38, dist * 0.84)
 		&"lockup":
 			center = Vector3(o.x + lot.x * 0.50, o.y + 32.0, o.z + lot.z * 0.54)
@@ -508,7 +508,7 @@ func _render_sheet2() -> void:
 	# 12. Bandit Hideout Interior Overview (fire ring, tents, captive pen, loot hoard)
 	tiles.append(await _cutaway_tile(&"bandit_hideout", 2012, 0,
 			"12. Bandit Hideout Compound", "Fire ring, canvas tents, captive pen, loot hoard & lookout",
-			Vector3(48, 78, 94), Vector3(0, 8, 2), &"low", -1, 14, Color(0.84, 0.56, 0.24)))
+			Vector3(54, 86, 108), Vector3(0, 14, 0), &"low", -1, 14, Color(0.84, 0.56, 0.24)))
 
 	# 13. Boss Hall Cutaway (boss throne dais, firepit, treasury hoard, iron captive pen!)
 	tiles.append(await _cutaway_tile(&"boss_hall", 2013, 38,
@@ -531,13 +531,13 @@ func _render_sheet2() -> void:
 	_set_caption("15. Gore Contrast: Gallows (gore=full)", "Hooded figure & crimson pool strictly inside dark_anchors", c_gor)
 	tiles.append(await _capture_tile(gc + Vector3(46, 24, 76), gc))
 
-	# 16. Gore Contrast: Gibbet (gore=full) Close-Up (clear SW view showing cage remains + cairn drip)!
+	# 16. Gore Contrast: Gibbet (gore=full) Close-Up (clear SW view showing full mast/crossbeam, cage remains & cairn drip)!
 	var b_gib := _build_one(&"gibbet", 4122, &"temperate_meadow", &"", &"full")
 	await _reset_scene(Color(0.24, 0.28, 0.36), Color(0.95, 0.90, 0.84), false, false, true)
 	_add_volume_mesh(b_gib.vol, Vector2i(b_gib.origin.x, b_gib.origin.z), Vector2i(b_gib.origin.x + b_gib.res.lot_size.x, b_gib.origin.z + b_gib.res.lot_size.z))
 	_add_lights(b_gib.res.lights, 1.2)
 	_set_caption("16. Gore Contrast: Gibbet (gore=full)", "Clothed remains in iron cage + crimson cairn drip (0 outside)", c_gor)
-	var gbc := Vector3(b_gib.origin.x + 46, b_gib.origin.y + 26, b_gib.origin.z + 38)
-	tiles.append(await _capture_tile(gbc + Vector3(-22, 22, 76), gbc))
+	var gbc := Vector3(b_gib.origin.x + 46, b_gib.origin.y + 30, b_gib.origin.z + 38)
+	tiles.append(await _capture_tile(gbc + Vector3(-30, 26, 98), gbc))
 
 	_compose_sheet(tiles, 4, 4, "m5_sheet2_interiors_dark.png")
