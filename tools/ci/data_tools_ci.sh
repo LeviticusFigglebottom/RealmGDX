@@ -1,0 +1,195 @@
+#!/bin/bash
+# Data tools CI wrapper (OFFLOAD JOB-021, docs/DATALINT.md "Data tools CI").
+# Runs the Linux-verifiable Python data/tooling gates that used to be run by hand:
+#   (1) tools/config_lint.py            0 errors, <= 2 warnings
+#   (2) tools/config_docs.py --check    docs/CONFIG_SCHEMA.md sections 11-13 match data/config/schema.json
+#   (3) biome_sheets pytest suite
+#   (4) biome_sheets render audit       0 look-alike / feature-twin pairs, 0 contradicted distinct_from claims,
+#                                       0 cross-biome ramp duplicates, 0 unused biome-local groups
+#   (5) textgen_preview pytest suite
+#   (6) textgen_preview full run        seed 1, names + dialogue: 0 errors, 0 fragment-floor misses
+#   (7) textgen_preview seeds 1-20      dialogue only: 0 errors, 0 floor misses, and the neutral speaker's
+#                                       greeting / refusal / threat lines >= 70% unique on every seed
+# Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
+# Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
+#
+# Nothing is written into the repo: reports go to $DATA_TOOLS_CI_OUT (default: a fresh /tmp folder),
+# bytecode (-B; -I ignores PYTHONDONTWRITEBYTECODE) and the pytest cache are switched off.
+#
+# Usage:  python3 -m pip install -r tools/biome_sheets/requirements.txt -r tools/textgen_preview/requirements.txt
+#         bash tools/ci/data_tools_ci.sh        (from anywhere)
+set -u
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$ROOT"
+OUT="${DATA_TOOLS_CI_OUT:-$(mktemp -d /tmp/data_tools_ci.XXXXXX)}"
+mkdir -p "$OUT"
+export PYTHONDONTWRITEBYTECODE=1
+PY="${PYTHON:-python3}"
+TEXTGEN_SEEDS="${DATA_TOOLS_CI_SEEDS:-$(seq -s ' ' 1 20)}"
+JOBS="$(nproc 2>/dev/null || echo 2)"
+
+echo "== environment"
+echo "python:  $($PY --version 2>&1)"
+echo "pytest:  $($PY -m pytest --version 2>&1 | head -1)"
+echo "commit:  $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+echo "out:     $OUT"
+
+T0=$SECONDS
+FAILED=()
+gate() {  # gate "name" command...  runs the command, records PASS/FAIL, never stops the script
+  local name="$1"; shift
+  local t=$SECONDS
+  echo
+  echo "== $name"
+  if "$@"; then
+    echo "-- PASS: $name ($((SECONDS - t)) s)"
+  else
+    echo "-- FAIL: $name ($((SECONDS - t)) s)"
+    FAILED+=("$name")
+  fi
+}
+
+# ------------------------------------------------------------------------------------------------- (1)
+config_lint() {
+  local log="$OUT/config_lint.txt"
+  $PY -I -B tools/config_lint.py "$ROOT" | tee "$log"
+  local rc=${PIPESTATUS[0]}
+  $PY -I -B - "$log" "$rc" <<'PY'
+import re, sys
+log, rc = sys.argv[1], int(sys.argv[2])
+text = open(log, encoding="utf-8").read()
+m = re.search(r"^(\d+) errors, (\d+) warnings$", text, re.M)
+if not m:
+    sys.exit("config_lint: summary line '<n> errors, <n> warnings' not found")
+errors, warnings = int(m.group(1)), int(m.group(2))
+bad = []
+if rc != 0 or errors:
+    bad.append(f"{errors} errors (exit {rc}), want 0")
+if warnings > 2:
+    bad.append(f"{warnings} warnings, want <= 2")
+if bad:
+    sys.exit("config_lint: " + "; ".join(bad))
+print(f"config_lint: {errors} errors, {warnings} warnings (limit 2)")
+PY
+}
+
+# ------------------------------------------------------------------------------------------------- (2)
+config_docs() {
+  $PY -I -B tools/config_docs.py --check
+}
+
+# ------------------------------------------------------------------------------------------------- (3)(5)
+pytest_suite() {  # $1 = tests folder
+  $PY -B -m pytest -q -p no:cacheprovider "$1"
+}
+
+# ------------------------------------------------------------------------------------------------- (4)
+biome_audit() {
+  local dir="$OUT/biome_sheets"
+  $PY -I -B tools/biome_sheets/render.py --data data/biomes --out "$dir" || return 1
+  $PY -I -B - "$dir/report.json" <<'PY'
+import json, sys
+js = json.load(open(sys.argv[1], encoding="utf-8"))
+bad = []
+pairs = [p for p in js["pairs"] if {"look-alike", "feature-twin"} & set(p["flags"])]
+for p in pairs:
+    bad.append(f"pair {p['a']} / {p['b']}: {', '.join(p['flags'])}")
+failed = [(b, r) for b, rs in js["claims"].items() for r in rs if r["status"] == "fail"]
+for b, r in failed:
+    bad.append(f"contradicted claim {b}: \"{r['phrase']}\": {r['detail']}")
+for d in js["ramp_duplicates"]:
+    bad.append(f"ramp duplicate {d['a']} / {d['b']}")
+for b, groups in js["unused_local_groups"].items():
+    bad.append(f"unused groups in {b}: {', '.join(groups)}")
+other = [p for p in js["pairs"] if p["flags"] and p not in pairs]
+for p in other:  # palette-twin alone is reported, not gated (JOB-021 names look-alike and feature-twin)
+    print(f"note: pair {p['a']} / {p['b']}: {', '.join(p['flags'])} (not gated)")
+for b, groups in js["missing_groups"].items():
+    print(f"note: unresolved palette groups in {b}: {', '.join(groups)} (not gated)")
+print(f"biome audit: {len(pairs)} look-alike/feature-twin pairs, {len(failed)} contradicted claims, "
+      f"{len(js['ramp_duplicates'])} ramp duplicates, {sum(len(v) for v in js['unused_local_groups'].values())} "
+      f"unused groups ({len(js['biomes'])} biomes)")
+if bad:
+    print("\n".join("  " + b for b in bad))
+    sys.exit(1)
+PY
+}
+
+# ------------------------------------------------------------------------------------------------- (6)
+textgen_full() {
+  local dir="$OUT/textgen"
+  mkdir -p "$dir"
+  $PY -I -B tools/textgen_preview/preview.py --data data --seed 1 --names 1000 --lines 200 --out "$dir/full_seed1.md" \
+    || return 1
+  $PY -I -B - "$dir/full_seed1.json" <<'PY'
+import json, sys
+s = json.load(open(sys.argv[1], encoding="utf-8"))
+errors = s["meta"]["errors"]
+floor = s["dialogue"]["floor"]
+misses = [r["symbol"] for r in floor["rows"] if not r["ok"]]
+print(f"textgen seed 1 (names + dialogue): {errors} errors, {len(misses)} floor misses of {floor['checked']} checked")
+if errors or misses or floor["failing"]:
+    for r in floor["rows"]:
+        if not r["ok"]:
+            print(f"  floor miss {r['symbol']}: {r['forms']} forms, floor {r['floor']}")
+    sys.exit(1)
+PY
+}
+
+# ------------------------------------------------------------------------------------------------- (7)
+textgen_seeds() {
+  local dir="$OUT/textgen"
+  mkdir -p "$dir"
+  # Same command as legacy Job 17 (docs/OFFLOAD_JOBS.md), run in parallel; each seed is independent.
+  printf '%s\n' $TEXTGEN_SEEDS | xargs -P "$JOBS" -I{} \
+    $PY -I -B tools/textgen_preview/preview.py --data data --seed {} --names 200 --lines 200 --only dialogue \
+      --out "$dir/seed_{}.md" > "$dir/seeds.log" 2>&1
+  local rc=$?
+  if [ $rc -ne 0 ]; then cat "$dir/seeds.log"; return 1; fi
+  $PY -I -B - "$dir" $TEXTGEN_SEEDS <<'PY'
+import json, os, sys
+d, seeds = sys.argv[1], [int(x) for x in sys.argv[2:]]
+TOPICS, PROFILE, MIN = ("greeting", "refusal", "threat"), "neutral", 0.70
+bad, worst = [], {t: (2.0, None) for t in TOPICS}
+print(f"{'seed':>4}  {'errors':>6}  {'floor':>5}  " + "  ".join(f"{t:>8}" for t in TOPICS))
+for n in seeds:
+    s = json.load(open(os.path.join(d, f"seed_{n}.json"), encoding="utf-8"))
+    errors = s["meta"]["errors"]
+    misses = [r["symbol"] for r in s["dialogue"]["floor"]["rows"] if not r["ok"]]
+    ratios = []
+    for t in TOPICS:
+        prof = s["dialogue"]["topics"][t]["profiles"][PROFILE]
+        r = prof["unique"] / prof["n"]
+        ratios.append(r)
+        if r < worst[t][0]:
+            worst[t] = (r, n)
+        if r < MIN:
+            bad.append(f"seed {n}: {PROFILE} {t} {r:.1%} unique, want >= {MIN:.0%}")
+    if errors:
+        bad.append(f"seed {n}: {errors} errors")
+    if misses:
+        bad.append(f"seed {n}: floor misses {', '.join(misses)}")
+    print(f"{n:>4}  {errors:>6}  {len(misses):>5}  " + "  ".join(f"{r:>8.1%}" for r in ratios))
+print("min   " + " " * 15 + "  ".join(f"{worst[t][0]:>8.1%}" for t in TOPICS)
+      + "   (seeds " + ", ".join(str(worst[t][1]) for t in TOPICS) + ")")
+if bad:
+    print("\n".join("  " + b for b in bad))
+    sys.exit(1)
+PY
+}
+
+gate "config_lint (0 errors, <= 2 warnings)"                     config_lint
+gate "config_docs --check"                                        config_docs
+gate "biome_sheets tests"                                         pytest_suite tools/biome_sheets/tests
+gate "biome_sheets render audit"                                  biome_audit
+gate "textgen_preview tests"                                      pytest_suite tools/textgen_preview/tests
+gate "textgen_preview seed 1 (0 errors, 0 floor misses)"          textgen_full
+gate "textgen_preview seeds 1-20 (neutral greet/refuse/threat >= 70%)" textgen_seeds
+
+echo
+echo "== summary ($((SECONDS - T0)) s, reports in $OUT)"
+if [ ${#FAILED[@]} -gt 0 ]; then
+  for f in "${FAILED[@]}"; do echo "FAILED: $f"; done
+  exit 1
+fi
+echo "all data tool gates passed"
