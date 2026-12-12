@@ -37,7 +37,7 @@
 
 ### JOB-021: `data-tools-ci` — Unified CI workflow for config, biome sheets, and textgen variety
 - **ID:** `JOB-021`
-- **Status:** `claimed`
+- **Status:** `in-review` ([PR #19](https://github.com/LeviticusFigglebottom/RealmGDX/pull/19))
 - **Goal:** Add a dedicated GitHub Actions workflow and local wrapper script that runs all remaining Linux-verifiable Python data/tooling gates currently only executed by hand: `config_lint.py`, `config_docs.py --check`, `biome_sheets` tests + 0-flag/0-contradiction render audit, and `textgen_preview` tests + seed 1–20 uniqueness floor (≥70% neutral greeting/refusal/threat, 0 errors, 0 floor misses).
 - **Owned files/dirs:** `.github/workflows/data_tools.yml` (new), `tools/ci/data_tools_ci.sh` (new), `docs/DATALINT.md` (append a short CI section only). Do **NOT** edit `.github/workflows/datalint.yml`, `.github/workflows/chronicle.yml`, `data/**`, or `tools/{datalint,doccounts,biome_sheets,textgen_preview}/**`.
 - **Acceptance:**
