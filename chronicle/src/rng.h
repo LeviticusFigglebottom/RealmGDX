@@ -66,8 +66,11 @@ public:
         return unit() < q;
     }
     // Irwin-Hall: (u1+u2+u3+u4 - 2) * spread, spread multiplied by the stream's spread knob.
-    fx bell(fx spread) {
-        spread = fx_mul(spread, c_->spread_scale[stream_slot(s_)]);
+    fx bell(fx spread) { return bell_scaled(scaled_spread(spread)); }
+    // The two halves of bell(), for a caller that draws many bells of one spread (perf, S11 round 3):
+    // scale the spread once, then draw. bell_scaled(scaled_spread(x)) == bell(x).
+    fx scaled_spread(fx spread) const { return fx_mul(spread, c_->spread_scale[stream_slot(s_)]); }
+    fx bell_scaled(fx spread) {
         i64 sum = (i64)unit() + unit() + unit() + unit() - 2 * (i64)FX_ONE;
         return sat32((sum * spread + 0x8000) >> 16);
     }

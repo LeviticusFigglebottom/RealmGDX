@@ -65,6 +65,7 @@ void intent_economy(Ctx& c) {
     fx tool_ratio = fx_clamp(fx_ratio(s.stock[GOOD_TOOL], tool_need), 0, FX_ONE);
     fx tools = fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
     fx homeless = fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));          // burned-out households work less
+    const fx sp_prod = prod.scaled_spread(F(6, 100)), sp_price = pr.scaled_spread(F(3, 100));   // scaled once (perf, S11 round 3)
     // 1. Production. Raw goods first, then crafts limited by their inputs.
     for (int g = 0; g < NUM_GOODS; ++g) {
         u32 wk = s.workers[g], land = s.land[g];
@@ -73,7 +74,7 @@ void intent_economy(Ctx& c) {
         out = fxl_mul(out, s.yield[g]);
         out = fxl_mul(out, tools);
         out = fxl_mul(out, homeless);
-        out = fxl_mul(out, fx_add(FX_ONE, prod.bell(F(6, 100))));
+        out = fxl_mul(out, fx_add(FX_ONE, prod.bell_scaled(sp_prod)));
         if (drought && g == GOOD_STAPLE) out = fxl_mul(out, F(4, 10));
         if (drought && g == GOOD_FARE) out = fxl_mul(out, F(7, 10));
         if (siege) out = fxl_mul(out, F(1, 2));
@@ -110,7 +111,7 @@ void intent_economy(Ctx& c) {
         fxl demand = use[g] * 30;
         if (g == GOOD_METAL) demand += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * 30;
         fx ratio = fx_clamp(fx_ratio(demand + FX_ONE, st[g] + FX_ONE), band_lo, band);
-        fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, pr.bell(F(3, 100))));
+        fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, pr.bell_scaled(sp_price)));
         fx ps = fx_smooth(s.price_smoothed[g], price, F(1, 10));
         out[g] = st[g]; out[NUM_GOODS + g] = demand;
         out[2 * NUM_GOODS + g] = (i64)((u64)(u32)price | ((u64)(u32)ps << 32));
