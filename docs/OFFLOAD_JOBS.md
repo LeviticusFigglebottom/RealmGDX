@@ -73,7 +73,7 @@
 
 ### JOB-023: `m4-readiness-checker` — Automated M4 ("The Living Valley") data & contract readiness validator
 - **ID:** `JOB-023`
-- **Status:** `claimed` (branch `claude/job-023-m4-readiness-checker`)
+- **Status:** `in-review` (PR https://github.com/LeviticusFigglebottom/RealmGDX/pull/22, branch `claude/job-023-m4-readiness-checker`)
 - **Goal:** Build a self-contained CLI validator (`tools/m4_check/check_m4.py`) that audits `data/**` and `docs/SIM_CONTRACT.md` against every concrete M4 requirement in `docs/GAME_PLAN.md` §6 M4 and produces a structured Markdown + JSON readiness gap report for the PC team before M4 kickoff.
 - **Owned files/dirs:** `tools/m4_check/**` (new), `docs/M4_READINESS.md` (new). Read-only on `data/**`, `docs/GAME_PLAN.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`, `docs/BIOMES.md`, `docs/SIM_CONTRACT.md`, `docs/GAPS.md`.
 - **Acceptance:**
