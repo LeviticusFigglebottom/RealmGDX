@@ -105,6 +105,11 @@ enum Op : u16 {
     // has not landed yet (craft, eat, dig, build_piece) are reserved: their applier rejects them.
     OP_P_TRAVEL, OP_P_BUY, OP_P_SELL, OP_P_PAY, OP_P_REST, OP_P_CRAFT, OP_P_EAT, OP_P_DIG, OP_P_BUILD_PIECE,
     OP_DEED,
+    // M4 Living Valley ops (SIM_CONTRACT v0.4, append-only).
+    OP_ANIMAL_SEASON,
+    OP_SITUATION_OPEN,
+    OP_SITUATION_TICK,
+    OP_SITUATION_CLOSE,
 };
 // Reaction kinds (P1).
 enum ReactionKind : u16 { RK_SUCCESSION = 1, RK_RESPOND_REVOLT = 2 };
@@ -132,4 +137,55 @@ enum BuildingFlag : u32 { BF_RUINED = 1, BF_BURNING = 2, BF_UNDER_CONSTRUCTION =
 // Building history change kinds (the `change` of a history row; see world.h BuildingMark). APPEND-ONLY.
 enum BuildingChange : u8 { BH_FOUNDED = 0, BH_BUILT = 1, BH_EXPANDED = 2, BH_BURNED = 3, BH_REBUILT = 4, BH_ABANDONED = 5,
                            BH_CONVERTED = 6, BH_REOCCUPIED = 7, BH_DEMOLISHED = 8, BH_CLEARED = 9, BH_COUNT };
+
+// ---- M4 Living Valley tokens (SIM_CONTRACT v0.4 §6.11, §6.13, §10.1, §11.4, §14.2) ----
+// Animal kinds (§6.13, §14.2). APPEND-ONLY.
+enum AnimalKind : u8 { AK_LIVESTOCK = 0, AK_WORKING = 1, AK_MOUNT = 2, AK_PET = 3, AK_COUNT };
+// Animal flags (§6.13, fixed in v0.4).
+enum AnimalFlag : u32 { AF_ALIVE = 1, AF_STOLEN = 2, AF_IN_BUBBLE = 4, AF_COMPANION = 8, AF_HERD = 16, AF_PENNED = 32 };
+// Stable animal species content tokens (§14.2 content-token rule; display nouns live in theme). APPEND-ONLY.
+enum AnimalSpecies : TagId {
+    AS_NONE = 0, AS_SHEEP = 1, AS_CATTLE = 2, AS_PIG = 3, AS_GOAT = 4, AS_POULTRY = 5,
+    AS_DOG = 6, AS_OX = 7, AS_HORSE = 8, AS_DEER = 9, AS_BOAR = 10, AS_WOLF = 11, AS_ELK = 12,
+    AS_COUNT
+};
+// Situation clock ladders (data/quests/clocks.json order) and visible stages. APPEND-ONLY.
+enum ClockLadder : u8 { CL_STANDARD = 0, CL_HOSTAGE = 1, CL_SLOW_BURN = 2, CL_RECURRING = 3, CL_COUNT };
+enum ClockStage : u8 { CS_HIDDEN = 0, CS_SIMMER = 1, CS_BOIL = 2, CS_CRISIS = 3, CS_DUE = 4, CS_STRIKE = 5, CS_COUNT };
+enum SituationOutcome : u8 { SO_NONE = 0, SO_RESOLVED = 1, SO_MOOT = 2, SO_FAILED = 3, SO_ABANDONED = 4 };
+// Situation goal predicate fields and comparators (§6.11, data/quests/predicates.json). APPEND-ONLY.
+enum PredicateField : u16 {
+    PF_NONE = 0, PF_SETTLEMENT_STOCK = 1, PF_SETTLEMENT_SAFETY = 2, PF_PARTY_ARRIVED = 3,
+    PF_OPINION_PAIR = 4, PF_BOND_CLEARED = 5, PF_PERSON_HOME = 6,
+};
+enum PredicateCmp : u8 { CMP_LT = 0, CMP_LE = 1, CMP_EQ = 2, CMP_NE = 3, CMP_GE = 4, CMP_GT = 5 };
+// M4 Deed subkinds (carried in Deed.subkind / Event.subkind on EK_DEED). APPEND-ONLY.
+enum DeedSubkind : TagId {
+    DS_NONE = 0,
+    DS_DELIVER_GOODS = 1,
+    DS_ESCORT_CARAVAN = 2,
+    DS_RAID_CARAVAN = 3,
+    DS_BURN_BUILDING = 4,
+    DS_KILL_BANDIT_CAPTAIN = 5,
+    DS_MEDIATE_FEUD = 6,
+    DS_SETTLE_DEBT = 7,
+    DS_RESCUE_MISSING = 8,
+    DS_COUNT
+};
+// Named M4 Deed action identifiers for two-phase Deed submission helpers.
+enum M4DeedAction : u16 {
+    DEED_DELIVER_GOODS = DS_DELIVER_GOODS,
+    DEED_ESCORT_CARAVAN = DS_ESCORT_CARAVAN,
+    DEED_RAID_CARAVAN = DS_RAID_CARAVAN,
+    DEED_BURN_BUILDING = DS_BURN_BUILDING,
+    DEED_KILL_BANDIT_CAPTAIN = DS_KILL_BANDIT_CAPTAIN,
+    DEED_MEDIATE_FEUD = DS_MEDIATE_FEUD,
+    DEED_SETTLE_DEBT = DS_SETTLE_DEBT,
+    DEED_RESCUE_MISSING = DS_RESCUE_MISSING,
+};
+// SchedulePhase (§11.4, 0..7). APPEND-ONLY.
+enum SchedulePhase : u8 {
+    SP_SLEEP = 0, SP_WORK = 1, SP_MEAL = 2, SP_SOCIAL = 3,
+    SP_ERRAND = 4, SP_WORSHIP = 5, SP_SHELTER = 6, SP_EMERGENCY = 7, SP_COUNT
+};
 } // namespace chr

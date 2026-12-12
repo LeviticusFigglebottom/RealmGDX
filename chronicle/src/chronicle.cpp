@@ -8,11 +8,11 @@ namespace chr {
 // are worth a dispatch even when there are few of them (perf only: results never depend on it).
 // Notables weigh 8 (S11 round 2): an hourly slot of ~20 notables is a chain of cold cache misses, and
 // spreading it over the workers overlaps them (slots of 8+ notables go parallel at the default par_min).
-static const u32 kParWeight[SYS_COUNT] = {1, 1, 1, 1, 1, 1, 8, 16, 1, 16, 1, 1};
+static const u32 kParWeight[SYS_COUNT] = {1, 1, 1, 1, 1, 1, 8, 16, 1, 16, 1, 1, 1, 1, 1};
 // ... and some issuers are so cheap that a dispatch costs more than it saves: the daily fire check is a
 // few loads per town (measured slower in parallel at 6 threads), so it needs 8x the issuers. --par-min 1
 // still forces every pass parallel (the determinism gates).
-static const u32 kParDiv[SYS_COUNT] = {1, 1, 1, 1, 1, 8, 1, 1, 1, 1, 1, 1};
+static const u32 kParDiv[SYS_COUNT] = {1, 1, 1, 1, 1, 8, 1, 1, 1, 1, 1, 1, 4, 8, 4};
 // Small worlds run serial (S11 round 2 fix pass). Below kParColdWorld settlements (the 40-settlement Old
 // Empire) a whole day of sim is ~30 us, so the workers never go to sleep between dispatches (they spin for
 // 2 ms) and their spinning slows the main thread more than the few dispatched passes (caravans of 64+, the
@@ -25,9 +25,11 @@ bool Chronicle::par_ok() const {
 }
 // Warm-up per system (perf only, S11 round 2): starts the cache misses of a run of intents together.
 static const WarmFn kWarm[SYS_COUNT] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                                        warm_notable, nullptr, nullptr, nullptr, nullptr, nullptr};
+                                        warm_notable, nullptr, nullptr, nullptr, nullptr, nullptr,
+                                        nullptr, nullptr, nullptr};
 const char* const kSystemNames[SYS_COUNT] = {"reaction", "army", "fire_hour", "economy", "caravan", "fire_day",
-                                             "notable", "faction", "injector", "demography", "lair_month", "lair_stir"};
+                                             "notable", "faction", "injector", "demography", "lair_month", "lair_stir",
+                                             "animal", "situ_det", "situ_tick"};
 
 bool Chronicle::create(const Knobs& knobs, u64 seed) {
     w_ = World();
@@ -75,8 +77,13 @@ void Chronicle::request_compression(u8 slot, u16 factor, u32 client_seq, Tick ar
 void Chronicle::submit_deed(const Deed& d, Tick arrival) {
     JournalEntry e; e.arrival = arrival; e.slot = d.slot; e.seq = d.bubble_seq; e.kind = JK_DEED;
     e.payload[0] = (i64)d.kind | ((i64)d.subkind << 16); e.payload[1] = (i64)d.agent; e.payload[2] = (i64)d.place; e.payload[3] = d.magnitude;
-    e.ext = {(i64)d.targets[0], (i64)d.targets[1], (i64)d.targets[2], (i64)d.witness_count};
-    for (u8 i = 0; i < d.witness_count && i < 8; ++i) e.ext.push_back((i64)d.witnesses[i]);
+    const u8 nw = d.witness_count < 8 ? d.witness_count : 8;
+    e.ext = {(i64)d.targets[0], (i64)d.targets[1], (i64)d.targets[2], (i64)nw};
+    for (u8 i = 0; i < nw; ++i) e.ext.push_back((i64)d.witnesses[i]);
+    // M4: append Deed payload[0..1] and trace/attribution (backward-compatible with 4+nw readers).
+    e.ext.push_back(d.payload[0]);
+    e.ext.push_back(d.payload[1]);
+    e.ext.push_back((i64)d.trace | ((i64)d.attribution << 8));
     submit(e);
 }
 
@@ -263,6 +270,19 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         cv = w.live_caravans;
         run_pass(cv, intent_caravan, SYS_CARAVAN);
         run_pass(ids, intent_fire_day, SYS_FIRE_DAY);
+        // M4 Situations (§8.2 P5): advance open clocks/moot daily; detect new Situations on a 6-day slice.
+        if (!w.open_situations.empty()) {
+            std::vector<EntityId>& os = ids2_;
+            os = w.open_situations;
+            run_pass(os, intent_situation_tick, SYS_SITUATION_TICK);
+        }
+        if (w.P.quests_density > 0) {
+            std::vector<EntityId>& sd = ids2_;
+            sd.clear();
+            const i64 d_now = dow(t);
+            for (auto& s : w.settlements) if ((i64)(mix64(s.id) % 6) == d_now) sd.push_back(s.id);
+            run_pass(sd, intent_situation_detect, SYS_SITUATION_DETECT);
+        }
         // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
         // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
         // the list is empty and the pass costs nothing (no pass index is used).
@@ -299,6 +319,13 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         ids.clear();
         for (auto& s : w.settlements) if ((i64)(mix64(s.id) % 12) == month_of(t)) ids.push_back(s.id);
         run_pass(ids, intent_demography, SYS_DEMOGRAPHY);
+        // M4 Seasonal Animals (grazing, growth, predation): once per season.
+        const i64 sm = std::max<i64>(1, w.P.days_per_season / 30);
+        if (!w.live_animals.empty() && month_of(t) % sm == 0) {
+            std::vector<EntityId>& an = ids2_;
+            an = w.live_animals;
+            run_pass(an, intent_animal_season, SYS_ANIMAL);
+        }
     }
     // P9 Decade: golden hash point (event compaction is not implemented yet).
     if (t > 0 && t % TICKS_PER_YEAR == 0 && year_of(t) % 10 == 0) {

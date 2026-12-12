@@ -18,7 +18,8 @@ rsync -a --delete "$CH/theme/" $W/theme/
 sed "s#../src/##" "$CH/cli/pool.h" > $W/chronicle_src/pool.h
 cp "$GDX/SConstruct" $W/
 [ -f $W/extension_api.json ] || cp "$ROOT/gdx/extension_api.json" $W/
-cd $W && scons -j8 platform=windows use_mingw=yes target=$T custom_api_file=extension_api.json 2>&1 | grep -E 'error|warning: unused|Error|done|up to date' | tail -20
+JOBS=${JOBS:-4}
+cd $W && scons -j"$JOBS" platform=windows use_mingw=yes target=$T custom_api_file=extension_api.json 2>&1 | grep -E 'error|warning: unused|Error|done|up to date' | tail -20
 mkdir -p "$CH/build/gdx"
 cp -f $W/out/chronicle.windows.$T.x86_64.dll "$CH/build/gdx/"
 # NO_SPIKE_COPY=1: leave spikes/chronicle_view/bin alone (another workflow may own spikes/ while this runs).

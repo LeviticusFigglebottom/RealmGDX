@@ -65,6 +65,9 @@ void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, wa
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
 void intent_reaction(Ctx&);     // P1          : succession, response to revolt
+void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
+void intent_situation_detect(Ctx&);  // P5 daily-sl : detect M4 6-kind Situations from world conditions (situations.cpp)
+void intent_situation_tick(Ctx&);    // P5 daily    : advance visible clocks, strikes, organic moot transitions (situations.cpp)
 
 // Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
 // `ext` points at the command's payload (n_ext words) or is null.
@@ -76,6 +79,8 @@ inline void intent_lair_stir(Ctx&) {}   // P6 weekly stir
 bool apply_player(World& w, const Command& c, const i64* ext);   // player ops and deeds (players.cpp)
 bool apply_economy(World& w, const Command& c, const i64* ext);    // ops of sys_economy.cpp
 bool apply_people(World& w, const Command& c, const i64* ext);     // ops of sys_people.cpp
+bool apply_m4(World& w, const Command& c, const i64* ext);         // M4 ops: animals + situations (situations.cpp / animals.cpp)
+bool apply_animal_season(World& w, const Command& c);              // animals.cpp
 u32 settlement_tier_for_pop(u32 pop);
 TagId role_of_good(u8 good);                                       // sys_people.cpp
 void spawn_caravan(World& w, EntityId settlement);                 // worldgen.cpp (also on tier growth)

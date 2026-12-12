@@ -1,5 +1,7 @@
 #include "theme.h"
 #include <cstdio>
+#include "m4_views.h"
+#include "situations.h"
 
 using namespace chr;
 
@@ -14,6 +16,9 @@ const char* kGiven[] = {"Aldric", "Brana", "Cedric", "Dagna", "Edda", "Fulk", "G
                         "Corwin", "Delia", "Emeric", "Frey", "Godric", "Hilde", "Ivo", "Juta"};
 const char* kTrait[] = {"bold", "kind", "honest", "greedy", "pious", "ambitious", "loyal", "hot"};
 const char* kGood[] = {"grain", "meat and fish", "timber", "stone", "iron", "tools and arms", "cloth", "luxuries"};
+const char* kGoodThemeId[] = {"grain", "meat_fish", "timber", "stone", "iron", "tools_weapons", "cloth", "luxury"};
+const char* kBeastName[] = {"Bramble", "Copper", "Oatcake", "Marrow", "Pippin", "Thistle", "Cinder", "Barley",
+                            "Sorrel", "Clover", "Pebble", "Rowan", "Tansy", "Bram", "Fennel", "Soot"};
 } // namespace
 
 std::string place_name(u32 seed) {
@@ -46,6 +51,11 @@ std::string realm_name(const World& w, EntityId id) {
 std::string town(const World& w, EntityId id) { return id && id_type(id) == T_SETTLEMENT ? place_name(w.settlement(id).name_seed) : "the field"; }
 const char* trait_name(int t) { return t >= 0 && t < 8 ? kTrait[t] : "?"; }
 const char* good_name(int g) { return g >= 0 && g < 8 ? kGood[g] : "?"; }
+const char* good_theme_id(int g) { return g >= 0 && g < 8 ? kGoodThemeId[g] : "unknown"; }
+std::string animal_name(u32 seed) {
+    if (!seed) return "";
+    return kBeastName[mix64(seed) % 16];
+}
 const char* role_name(TagId r) {
     static const char* n[] = {"-", "ruler", "heir", "noble", "official", "priest", "guard", "soldier", "merchant", "artisan", "laborer",
                               "farmer", "herder", "fisher", "miner", "scholar", "healer", "entertainer", "criminal", "beggar", "child",
@@ -111,6 +121,81 @@ std::string describe(const World& w, const Event& e) {
     case EK_TIER_CHANGE: std::snprintf(b, sizeof b, "GROWTH    %s is now tier %lld", town(w, e.place).c_str(), (long long)e.payload[1]); break;
     case EK_ORE_STRIKE: std::snprintf(b, sizeof b, "ORE       a rich lode is struck at %s", town(w, e.place).c_str()); break;
     case EK_PRICE_SHOCK: std::snprintf(b, sizeof b, "PRICES    the price of %s jumps in %s", good_name((int)e.payload[0]), town(w, e.place).c_str()); break;
+    case EK_DEED:
+        switch (e.subkind) {
+        case DS_DELIVER_GOODS:
+            std::snprintf(b, sizeof b, "DEED      %s delivers %lld %s to %s", person_name(w, A(0)).c_str(),
+                          (long long)e.payload[1], good_name((int)e.payload[0]), town(w, e.place).c_str());
+            break;
+        case DS_ESCORT_CARAVAN:
+            std::snprintf(b, sizeof b, "DEED      %s escorts caravan #%llu to %s", person_name(w, A(0)).c_str(),
+                          (unsigned long long)id_serial(A(1)), town(w, e.place).c_str());
+            break;
+        case DS_RAID_CARAVAN:
+            std::snprintf(b, sizeof b, "DEED      %s raids caravan #%llu bound for %s", person_name(w, A(0)).c_str(),
+                          (unsigned long long)id_serial(A(1)), town(w, e.place).c_str());
+            break;
+        case DS_BURN_BUILDING:
+            std::snprintf(b, sizeof b, "DEED      %s sets fire to the granary in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+            break;
+        case DS_KILL_BANDIT_CAPTAIN:
+            std::snprintf(b, sizeof b, "DEED      %s slays the raiders threatening %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+            break;
+        case DS_MEDIATE_FEUD:
+            std::snprintf(b, sizeof b, "DEED      %s mediates the feud in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+            break;
+        case DS_SETTLE_DEBT:
+            std::snprintf(b, sizeof b, "DEED      %s settles the debt in %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+            break;
+        case DS_RESCUE_MISSING:
+            std::snprintf(b, sizeof b, "DEED      %s brings home the missing folk of %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+            break;
+        default:
+            std::snprintf(b, sizeof b, "DEED      %s commits %s at %s", person_name(w, A(0)).c_str(),
+                          deed_kind_token(e.deed_kind), town(w, e.place).c_str());
+            break;
+        }
+        break;
+    case EK_SITUATION_OPENED:
+        std::snprintf(b, sizeof b, "SITUATION %s opens in %s", situation_kind_token((u8)e.payload[0]), town(w, e.place).c_str());
+        break;
+    case EK_SITUATION_CLOSED:
+        std::snprintf(b, sizeof b, "SITUATION %s %s in %s", situation_kind_token((u8)e.payload[1]),
+                      situation_outcome_token((u8)e.payload[0]), town(w, e.place).c_str());
+        break;
+    case EK_SITE_CLEARED:
+        std::snprintf(b, sizeof b, "CLEARED   the threat to %s is ended", town(w, e.place).c_str());
+        break;
+    case EK_THREAT_ESCALATED:
+        std::snprintf(b, sizeof b, "THREAT    raiders strike %s (strike %lld)", town(w, e.place).c_str(), (long long)e.payload[0]);
+        break;
+    case EK_CARAVAN_RECOVERED:
+        std::snprintf(b, sizeof b, "CARAVAN   a missing caravan reaches %s", town(w, e.place).c_str());
+        break;
+    case EK_RECONCILED:
+        std::snprintf(b, sizeof b, "RECONCILE %s and %s make peace in %s", person_name(w, A(0)).c_str(),
+                      person_name(w, A(1)).c_str(), town(w, e.place).c_str());
+        break;
+    case EK_FEUD_ESCALATED:
+        std::snprintf(b, sizeof b, "FEUD      the feud in %s escalates (strike %lld)", town(w, e.place).c_str(), (long long)e.payload[0]);
+        break;
+    case EK_DEBT_FORGIVEN:
+        std::snprintf(b, sizeof b, "DEBT      a debt is forgiven in %s", town(w, e.place).c_str());
+        break;
+    case EK_DEBT_COLLECTED:
+        std::snprintf(b, sizeof b, "DEBT      a debt is collected in %s", town(w, e.place).c_str());
+        break;
+    case EK_MISSING_PRESUMED_DEAD:
+        std::snprintf(b, sizeof b, "MISSING   %s is presumed lost near %s", person_name(w, A(0)).c_str(), town(w, e.place).c_str());
+        break;
+    case EK_PLAYER_JOINED:
+        std::snprintf(b, sizeof b, "PLAYER    %s arrives at %s (slot %lld)", person_name(w, A(0)).c_str(),
+                      town(w, e.place).c_str(), (long long)e.payload[0]);
+        break;
+    case EK_PLAYER_LEFT:
+        std::snprintf(b, sizeof b, "PLAYER    %s departs from %s (slot %lld)", person_name(w, A(0)).c_str(),
+                      town(w, e.place).c_str(), (long long)e.payload[0]);
+        break;
     default: std::snprintf(b, sizeof b, "EVENT     kind %u", e.kind); break;
     }
     return b;

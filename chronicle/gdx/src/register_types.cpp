@@ -9,6 +9,7 @@ using namespace godot;
 static void initialize_chronicle(ModuleInitializationLevel p_level) {
     if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) return;
     GDREGISTER_CLASS(Chronicle);
+    GDREGISTER_CLASS(ChronicleView);
 }
 static void uninitialize_chronicle(ModuleInitializationLevel) {}
 

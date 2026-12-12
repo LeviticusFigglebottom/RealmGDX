@@ -4,6 +4,7 @@
 // order is part of the golden (§3.2).
 #include <algorithm>
 #include "pipeline.h"
+#include "situations.h"
 
 namespace chr {
 namespace {
@@ -326,6 +327,12 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
             fx imp = fx_min(FX_ONE, fx_add(F(2, 10), FXR(s.population, 6000)));
             EventId ev = w.emit(EK_FAMINE, s.id, {{s.id, AR_VICTIM}, {s.owner, AR_WITNESS}}, cause, 0, fx_sub(FX_ONE, fs), imp);
             w.witness(ev);
+            if (w.P.quests_density > 0 && !has_open_situation(w, s.id, SK_SHORTAGE)) {
+                EntityId ruler = s.owner && (w.faction(s.owner).flags & FF_ALIVE) ? w.faction(s.owner).leader : 0;
+                fx stakes = fx_mul(fx_min(FX_ONE, FXR(s.population, 200)), fx_sub(FX_ONE, fs));
+                SituationPredicate pred{0, s.id, PF_SETTLEMENT_STOCK, CMP_GE, F(35, 100)};
+                open_m4_situation(w, SK_SHORTAGE, s.id, ruler, 0, 0, s.id, GOOD_STAPLE, 0, ev, cause, stakes, GOOD_STAPLE, pred);
+            }
         } else if (fs > F(4, 10)) s.flags &= ~SF_FAMINE;
         s.food_security = fs; s.prosperity = (fx)ext[3 * NUM_GOODS + 1]; s.unrest = (fx)ext[3 * NUM_GOODS + 2];
         s.garrison = (u16)ext[3 * NUM_GOODS + 3];
@@ -379,13 +386,24 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         const Party& foe = w.party(c.target);
         EntityId home = p0.home, leader = p0.leader, foe_owner = foe.owner;
         fxl value = 0;
-        for (int g = 0; g < NUM_GOODS; ++g) value += fxl_mul(p0.cargo[g], kGoodBase[g]);
+        u8 main_good = GOOD_STAPLE; fxl best_amt = 0;
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            if (p0.cargo[g] > best_amt) { best_amt = p0.cargo[g]; main_good = (u8)g; }
+            value += fxl_mul(p0.cargo[g], kGoodBase[g]);
+        }
         EventId ev = w.emit(EK_CARAVAN_LOST, home, {{home, AR_VICTIM}, {foe_owner, AR_AGENT}, {leader, AR_VICTIM}, {c.target, AR_INSTRUMENT}},
-                            c.cause, 0, fx_narrow(value / 16), F(3, 10), fxl_floor(value), 0, EF_GORE);
+                            c.cause, 0, fx_narrow(value / 16), F(3, 10), fxl_floor(value), main_good, EF_GORE);
         for (int g = 0; g < NUM_GOODS; ++g) p0.cargo[g] = 0;
         p0.x = w.settlement(home).x; p0.z = w.settlement(home).z; p0.goal = 0; p0.order = PO_IDLE;
         p0.depart = w.tick; p0.arrive = w.tick + 30 * TICKS_PER_DAY;
         w.witness(ev);
+        if (w.P.quests_density > 0 && !has_open_situation(w, home, SK_CARAVAN_MISSING)) {
+            EntityId howner = w.settlement(home).owner;
+            EntityId ruler = howner && (w.faction(howner).flags & FF_ALIVE) ? w.faction(howner).leader : 0;
+            SituationPredicate pred{0, c.issuer, PF_PARTY_ARRIVED, CMP_EQ, FX_ONE};
+            open_m4_situation(w, SK_CARAVAN_MISSING, home, leader ? leader : ruler, ruler, 0,
+                              c.issuer, main_good, foe_owner, ev, c.cause, F(55, 100), main_good, pred);
+        }
         if (leader && w.person_exists(leader) && (w.person(leader).flags & PF_ALIVE) && (fx)c.a[0] < F(3, 10)) {
             const Person& l = w.person(leader);
             EventId d = w.emit(EK_DEATH, home, {{leader, AR_VICTIM}, {l.liege, AR_WITNESS}}, ev, 0, FX_ONE, F(15, 100), w.age_years(l.birth_tick), l.role);

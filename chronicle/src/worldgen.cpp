@@ -63,6 +63,12 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     P.culture_count = fx_floor(k.fixed(KnobId::culture_count, fx_from_int(5)));
     if (P.culture_count < 1) P.culture_count = 1;
     P.notable_budget = fx_floor(k.fixed(KnobId::perf_notable_budget, fx_from_int(4000)));
+    P.quests_density = k.fixed(KnobId::quests_density, FX_ONE);
+    P.quests_clock_speed = fx_clamp(k.fixed(KnobId::quests_clock_speed, FX_ONE), FXR(25, 100), fx_from_int(3));
+    P.quests_moot_enabled = k.fixed(KnobId::quests_moot_enabled, FX_ONE) != 0;
+    P.fauna_density = k.fixed(KnobId::monsters_fauna_density, FX_ONE);
+    P.days_per_season = fx_floor(k.fixed(KnobId::time_days_per_season, fx_from_int(90)));
+    if (P.days_per_season < 30) P.days_per_season = 30;
 
     // RNG: seed, per-domain salts (rng.salt.<domain>) and the stream intensity table of
     // SIM_CONTRACT §13.3 (chance() and bell() apply these automatically).
@@ -84,9 +90,12 @@ void resolve_params(World& w, const Knobs& k, u64 seed) {
     spread(Stream::ECO_Production, P.volatility);
     spread(Stream::ECO_Price, P.volatility);
     chance(Stream::ECO_Caravan, P.caravan_density);
+    chance(Stream::ECO_Growth, P.growth_rate);
     spread(Stream::PPL_Decision, P.dynamism);
     spread(Stream::PPL_Opinion, k.fixed(KnobId::people_opinion_volatility, FX_ONE));
     chance(Stream::PPL_Rumour, k.fixed(KnobId::people_rumor_speed, FX_ONE));
+    spread(Stream::PPL_Schedule, k.fixed(KnobId::people_schedule_jitter, FX_ONE));
+    spread(Stream::PPL_CatchUp, k.fixed(KnobId::people_schedule_jitter, FX_ONE));
     chance(Stream::POL_Plot, P.plot_rate);
     chance(Stream::POL_War, P.war_frequency);
     chance(Stream::POL_RevoltResponse, k.fixed(KnobId::politics_revolt_response, FX_ONE));
@@ -185,6 +194,7 @@ void spawn_caravan(World& w, EntityId sid) {
     p.flags = PTF_ALIVE; p.created = w.tick; p.kind = PK_CARAVAN; p.owner = s.owner; p.home = sid;
     p.x = s.x; p.z = s.z; p.order = PO_IDLE; p.speed = 400; p.morale = FX_ONE; p.supplies = FX_ONE;
     p.troops = 6 * (1 + s.tier);
+    p.strength = fx_from_int(p.troops);
     p.depart = w.tick; p.arrive = w.tick + (Tick)(1 + s.caravans * 3) * TICKS_PER_DAY;   // staggered first trip
     s.caravans++;
     w.parties.push_back(p);
@@ -533,5 +543,7 @@ void generate_world(World& w) {
         w.emit(EK_FOUNDED, f.capital, {{f.id, AR_AGENT}, {f.leader, AR_AGENT}}, 0, 0, FX_ONE, FXR(2, 10));
     // 9. M3: a Site per settlement and its buildings from the founding to year 0 (sites.cpp; no draws).
     generate_sites(w);
+    // 10. M4: settlement livestock herds/flocks + wild biome packs (animals.cpp; GEN_AnimalTraits only).
+    generate_animals(w);
 }
 } // namespace chr

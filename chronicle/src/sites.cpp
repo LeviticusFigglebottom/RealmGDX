@@ -551,6 +551,21 @@ const char* event_kind_token(u16 k) {
     case EK_SETTLEMENT_CAPTURED: return "settlement_captured";
     case EK_COLONY_FOUNDED: return "colony_founded";
     case EK_COLONY_JOINED: return "colony_joined";
+    case EK_DEED: return "deed";
+    case EK_PRICE_SHOCK: return "price_shock";
+    case EK_FAMINE: return "famine";
+    case EK_DROUGHT: return "drought";
+    case EK_CARAVAN_LOST: return "caravan_lost";
+    case EK_SITUATION_OPENED: return "situation_opened";
+    case EK_SITUATION_CLOSED: return "situation_closed";
+    case EK_SITE_CLEARED: return "site_cleared";
+    case EK_THREAT_ESCALATED: return "threat_escalated";
+    case EK_CARAVAN_RECOVERED: return "caravan_recovered";
+    case EK_RECONCILED: return "reconciled";
+    case EK_FEUD_ESCALATED: return "feud_escalated";
+    case EK_DEBT_FORGIVEN: return "debt_forgiven";
+    case EK_DEBT_COLLECTED: return "debt_collected";
+    case EK_MISSING_PRESUMED_DEAD: return "missing_presumed_dead";
     default: return "event";
     }
 }

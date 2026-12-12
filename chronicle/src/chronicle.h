@@ -21,7 +21,8 @@ struct ChunkHash { char tag[5]; u64 hash; };
 
 // Optional profiler (wall clock lives in the host, never in the library: SIM_CONTRACT §3.3).
 enum SystemId { SYS_REACTION = 0, SYS_ARMY, SYS_FIRE_HOUR, SYS_ECONOMY, SYS_CARAVAN, SYS_FIRE_DAY, SYS_NOTABLE,
-                SYS_FACTION, SYS_INJECTOR, SYS_DEMOGRAPHY, SYS_LAIR_MONTH, SYS_LAIR_STIR, SYS_COUNT };
+                SYS_FACTION, SYS_INJECTOR, SYS_DEMOGRAPHY, SYS_LAIR_MONTH, SYS_LAIR_STIR,
+                SYS_ANIMAL, SYS_SITUATION_DETECT, SYS_SITUATION_TICK, SYS_COUNT };
 extern const char* const kSystemNames[SYS_COUNT];
 struct Profiler {
     virtual ~Profiler() = default;

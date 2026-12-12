@@ -13,6 +13,8 @@ std::string town(const chr::World& w, chr::EntityId id);
 std::string date(chr::Tick t);
 const char* trait_name(int t);
 const char* good_name(int g);
+const char* good_theme_id(int g);             // §6.4 fantasy theme id: grain, meat_fish, timber, ...
+std::string animal_name(chr::u32 name_seed);  // named individual animals (empty when name_seed == 0)
 const char* role_name(chr::TagId r);
 const char* biome_name(int b);              // registry biome id (data/biomes) for a core biome class
 // One line per event (theme grammar stand-in). Empty for kinds without text.

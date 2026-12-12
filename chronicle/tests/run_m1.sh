@@ -13,7 +13,8 @@ rc=0
 fail() { echo "FAILED: $1"; rc=1; }
 
 echo "== build + lint + c++17 + mingw"
-{ make -j8 >/dev/null && make -j8 mingw >/dev/null && bash tests/lint.sh && make -s cxx17; } || fail build
+JOBS=${JOBS:-4}
+{ make -j"$JOBS" >/dev/null && make -j"$JOBS" mingw >/dev/null && bash tests/lint.sh && make -s cxx17; } || fail build
 
 echo "== (0) S14 knob ids + rule evaluator (C++ vs Python twin)"
 bash tests/rules.sh || fail rules
@@ -23,7 +24,7 @@ echo "== (1) determinism: threads 1 vs 6 (forced parallel, --par-min 1), Old Emp
 $CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 1             > $OUT/m1_t1.txt 2>/dev/null
 $CLI --preset $P --seed 1 --years 100 --hash --quiet --threads 6 --par-min 1 > $OUT/m1_t6.txt 2>/dev/null
 if [ "$(yr $OUT/m1_t1.txt | wc -l)" = 11 ] && cmp -s <(yr $OUT/m1_t1.txt) <(yr $OUT/m1_t6.txt); then
-  echo "threads 1 vs 6: IDENTICAL ($(yr $OUT/m1_t1.txt | wc -l) decade hashes, 15 chunk hashes each)"; else fail "threads 1 vs 6"; fi
+  echo "threads 1 vs 6: IDENTICAL ($(yr $OUT/m1_t1.txt | wc -l) decade hashes, 16 chunk hashes each)"; else fail "threads 1 vs 6"; fi
 yr $OUT/m1_t1.txt | cut -c1-50 | sed -n '1p;6p;11p'
 
 echo "== (2) save/load round-trip"
@@ -77,6 +78,11 @@ echo "== (4c) M3 sites and buildings (tests/sites.sh): invariants, byte-identica
 bash tests/sites.sh > $OUT/m1_sites.txt; src=$?
 cat $OUT/m1_sites.txt
 (( src == 0 )) || fail "sites"
+
+echo "== (4d) M4 Living Valley (tests/m4_valley.sh): ANML v1, local prices, caravans, Deeds, 6 Situations, clocks, organic moot, negative controls"
+bash tests/m4_valley.sh > $OUT/m1_m4_valley.txt; m4rc=$?
+cat $OUT/m1_m4_valley.txt
+(( m4rc == 0 )) || fail "m4_valley"
 
 echo "== (5) fire outcomes at default settings (3 presets x 3 seeds x 100 y)"
 bash tests/fire_stats.sh 100
