@@ -1,0 +1,2 @@
+# m4_check uses the standard library only; pytest runs its tests.
+pytest>=7
