@@ -2461,7 +2461,7 @@
     "ramp": "dust.salt"
    },
    "economy": {
-    "good": "food",
+    "good": "meat_fish",
     "tags": [
      "food"
     ],

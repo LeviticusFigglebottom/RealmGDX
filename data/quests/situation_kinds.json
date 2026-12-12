@@ -210,17 +210,17 @@
       "complications": [
         {
           "kind": "debt",
-          "when": "boil",
+          "when": "simmer",
           "doc": "one side borrows to hire muscle"
         },
         {
           "kind": "threat",
-          "when": "crisis",
+          "when": "strike",
           "doc": "the hired muscle stays on as bandits"
         },
         {
           "kind": "missing_person",
-          "when": "crisis",
+          "when": "strike",
           "doc": "a child of one house runs off with a child of the other"
         }
       ],
@@ -311,7 +311,7 @@
         },
         {
           "kind": "plot_forming",
-          "when": "boil",
+          "when": "simmer",
           "doc": "the bandits are paid by a noble (template the_bigger_fish)"
         },
         {

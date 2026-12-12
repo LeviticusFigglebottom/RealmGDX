@@ -8,6 +8,7 @@
     "fuel": ["firewood", "peat", "charcoal"],
     "medicine": ["feverfew", "willow-bark tincture", "poultices", "the physician's salts"],
     "tool": ["ploughshares", "sickles", "nails"],
+    "metal": ["iron", "iron ore", "pig iron", "bar iron"],
     "military": ["spears", "arrows", "mail"],
     "cloth": ["wool", "linen bolts", "dyed cloth"],
     "luxury": ["wine", "spice", "silver plate"],

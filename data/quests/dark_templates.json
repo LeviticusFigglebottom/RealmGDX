@@ -420,7 +420,11 @@
           "id": "choice",
           "trigger": "rite_reveal",
           "doc": "Stop the rite, expose the members (some of them friends), turn the cult (lead it toward its harmless form), or join.",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "set piece"
+          ]
         }
       ],
       "approaches": [
@@ -515,7 +519,10 @@
           "id": "choice",
           "trigger": "case",
           "doc": "Return the body and expose him, return the body and keep his secret, or arrange lawful bodies (the gallows' unclaimed dead, via the official).",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update"
+          ]
         }
       ],
       "approaches": [
@@ -676,7 +683,11 @@
           "id": "choice",
           "trigger": "talk",
           "doc": "Pay, steal the body at night (Theft of a corpse: a crime with a kind heart), shame the creditor, or ask the lord for mercy.",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel"
+          ]
         }
       ],
       "approaches": [

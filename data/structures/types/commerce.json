@@ -546,7 +546,11 @@
     "sells": [
      "tool",
      "cloth",
-     "food"
+     "food",
+     "luxury"
+    ],
+    "buys": [
+     "luxury"
     ]
    },
    "dev_note": "The reference shop vignette as a type: the general store.",

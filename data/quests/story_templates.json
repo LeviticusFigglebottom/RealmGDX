@@ -155,7 +155,11 @@
           "id": "choice",
           "trigger": "plea",
           "doc": "Kill them (fast pay, sad aftermath), relocate them, recruit them, persuade the town to hire them, or find who drove them here.",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel: camp packs up or falls silent"
+          ]
         }
       ],
       "changes": {
@@ -294,7 +298,11 @@
           "id": "choice",
           "trigger": "lore",
           "doc": "Deliver it anyway (the giver suffers: a Situation for them later), cleanse it (sanctify at a shrine: a mini-quest), keep it (the curse is also a power), or bury it.",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "item tooltip"
+          ]
         }
       ],
       "changes": {
@@ -455,7 +463,10 @@
           "id": "choice",
           "trigger": "why",
           "doc": "Drag them back (returned_unwilling), tell the family the truth (let_go), lie to the family (covered_for), or broker a reconciliation (mediate).",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update"
+          ]
         }
       ],
       "changes": {
@@ -570,7 +581,11 @@
           "id": "choice",
           "trigger": "proof",
           "doc": "Expose to the lord, open the barn to the crowd (a riot!), blackmail him for a cut, or burn it (the P1 granary moment: it makes the famine worse).",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "crowd"
+          ]
         }
       ],
       "changes": {
@@ -958,7 +973,11 @@
           "id": "choice",
           "trigger": "relic",
           "doc": "Returning the relic or a public apology at the grave ends both Situations at once.",
-          "surfaces": []
+          "surfaces": [
+            "dialogue options",
+            "journal.update",
+            "voxel grave"
+          ]
         }
       ],
       "changes": {
