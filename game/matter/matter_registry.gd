@@ -156,11 +156,14 @@ func _finish() -> void:
 		var cs: Dictionary = base.get("custom_shade_for", {})
 		if cs.has(n) and meta[n].shade_custom == "":
 			meta[n].shade_custom = cs[n]
-		var cols: Dictionary = base.get("colors", {})
-		var ph := String(r.get("phase", "solid"))
-		var hexc: String = cols.get(n, cols.get("*" + ph, "")) if ph in ["liquid", "gas"] else cols.get(n, "")
-		if hexc != "" and n != "air":
-			r.color = Color.html(hexc)
+		if r.has("color") and typeof(r.color) == TYPE_STRING:
+			r.color = Color.html(String(r.color))
+		else:
+			var cols: Dictionary = base.get("colors", {})
+			var ph := String(r.get("phase", "solid"))
+			var hexc: String = cols.get(n, cols.get("*" + ph, "")) if ph in ["liquid", "gas"] else cols.get(n, "")
+			if hexc != "" and n != "air":
+				r.color = Color.html(hexc)
 
 
 ## magic.fire_spread_rate (CONFIG_SCHEMA, owner decision 8) for a sim built from this registry: how readily built
