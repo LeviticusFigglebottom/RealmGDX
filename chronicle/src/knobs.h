@@ -13,7 +13,8 @@
 #include "knob_ids.h"
 
 namespace chr {
-// round-half-even(digits * 65536 / 10^k), saturating; ok=false on malformed text.
+// round-half-even(decimal * 65536), saturating; accepts standard JSON exponents (e.g. 5e-1, 1E+2);
+// exact integer/fixed-point arithmetic only. ok=false on malformed text.
 fx parse_decimal_fx(const std::string& text, bool& ok);
 
 class Knobs {
@@ -44,11 +45,11 @@ public:
     std::string preset_id;
 private:
     bool load_schema(const std::string& schema_path, std::string& err);
-    bool assign(const std::string& key, const json::Value& v, std::string& err);   // aliases + option migrations
+    bool assign(const std::string& key, const json::Value& v, std::string& err, bool from_preset = false);
     std::vector<json::Value> values_;                 // [kKnobCount]
     std::vector<json::Value> enum_values_;            // [kKnobCount] schema values{} (enums), else Null
-    std::vector<std::pair<std::string, std::string>> aliases_;                 // requested_aliases (old -> key)
-    std::vector<std::pair<std::string, json::Value>> migrations_;             // option_migrations (key -> map)
+    std::vector<std::pair<std::string, std::string>> aliases_;                 // requested_aliases (rejected with hint)
+    std::vector<std::string> biome_ids_;              // sorted biome registry ids (for biome_set / biome_registry weights)
     mutable std::vector<std::string> missing_;
     void note_missing(const std::string& k) const;
 };

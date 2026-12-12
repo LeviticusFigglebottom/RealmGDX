@@ -6,6 +6,19 @@
 namespace chr {
 enum class KnobType : u8 { Bool = 0, Int = 1, Float = 2, Enum = 3, Set = 4, IntRange = 5, Weights = 6, BiomeSet = 7, Seed = 8, Macro = 9 };
 enum class KnobScope : u8 { World = 0, Player = 1, Machine = 2 };   // only World knobs enter KNOB and the hash
+constexpr u8 kKnobHasRange = 1u << 0;
+constexpr u8 kKnobDomainBiomes = 1u << 1;
+struct KnobValidation {
+    i64 min_m;        // exact lower bound = min_m * 10^min_e (0 if !kKnobHasRange)
+    i64 max_m;        // exact upper bound = max_m * 10^max_e (0 if !kKnobHasRange)
+    i8  min_e;        // base-10 exponent of min_m (0 for Int / IntRange)
+    i8  max_e;        // base-10 exponent of max_m (0 for Int / IntRange)
+    u8  flags;        // kKnobHasRange | kKnobDomainBiomes
+    u16 opt_offset;   // offset into kKnobAllowedOptions[]
+    u16 opt_count;    // number of allowed options / domain keys
+    i32 divides;      // >0: integer value must divide this number
+    i32 multiple_of;  // >0: integer value must be a multiple of this number
+};
 enum class KnobId : u16 {
     world_seed = 0,
     world_size = 1,
@@ -285,7 +298,7 @@ enum class KnobId : u16 {
 };
 constexpr u32 kKnobCount = 275;
 constexpr u32 kKnobSchemaVersion = 2;
-constexpr u64 kKnobSchemaFingerprint = 0x8b112387f248404dull;   // FNV-1a over 'key:type:scope' lines
+constexpr u64 kKnobSchemaFingerprint = 0x8f8d7e72c278314cull;   // FNV-1a over schema key/type/scope/validation lines
 constexpr const char* kKnobKey[kKnobCount] = {
     "world.seed",
     "world.size",
@@ -1117,6 +1130,530 @@ constexpr KnobScope kKnobScope[kKnobCount] = {
     KnobScope::World,
     KnobScope::World,
 };
+constexpr u32 kKnobAllowedOptionCount = 244;
+constexpr const char* kKnobAllowedOptions[kKnobAllowedOptionCount ? kKnobAllowedOptionCount : 1] = {
+    "tiny",
+    "small",
+    "medium",
+    "large",
+    "huge",
+    "custom",
+    "square",
+    "wide",
+    "tall",
+    "continent",
+    "coastline",
+    "inland",
+    "island",
+    "archipelago",
+    "frozen",
+    "cold",
+    "temperate",
+    "warm",
+    "hot",
+    "north_south",
+    "radial",
+    "noise",
+    "many_small",
+    "balanced",
+    "few_large",
+    "one_metropolis",
+    "hamlet",
+    "village",
+    "town",
+    "city",
+    "metropolis",
+    "culture",
+    "anglo",
+    "norse",
+    "latin",
+    "fey",
+    "mixed",
+    "basic8",
+    "extended",
+    "low",
+    "medium",
+    "high",
+    "wild",
+    "none",
+    "low",
+    "medium",
+    "high",
+    "rampant",
+    "none",
+    "low",
+    "medium",
+    "high",
+    "constant",
+    "flat",
+    "rising",
+    "falling",
+    "cyclic",
+    "primogeniture",
+    "elective",
+    "monarchy",
+    "council",
+    "theocracy",
+    "free_city",
+    "chiefdom",
+    "colonies",
+    "city_states",
+    "free_holds",
+    "off",
+    "few",
+    "normal",
+    "many",
+    "off",
+    "few",
+    "normal",
+    "many",
+    "off",
+    "few",
+    "normal",
+    "many",
+    "off",
+    "few",
+    "normal",
+    "many",
+    "off",
+    "few",
+    "normal",
+    "many",
+    "immerse",
+    "watch",
+    "calm",
+    "low",
+    "medium",
+    "high",
+    "chaotic",
+    "plague",
+    "drought",
+    "monster_migration",
+    "omen",
+    "prophet",
+    "ore_strike",
+    "flood",
+    "blight_spread",
+    "none",
+    "basic",
+    "organised",
+    "spring",
+    "summer",
+    "autumn",
+    "winter",
+    "random",
+    "none",
+    "low",
+    "medium",
+    "high",
+    "very_high",
+    "beast",
+    "undead",
+    "goblinoid",
+    "spirit",
+    "fey",
+    "aberration",
+    "giant",
+    "dragon",
+    "elemental",
+    "construct",
+    "humanoid",
+    "off",
+    "rare",
+    "normal",
+    "plentiful",
+    "none",
+    "rare",
+    "common",
+    "everywhere",
+    "none",
+    "law_abiding",
+    "personality",
+    "anyone",
+    "heat",
+    "cold",
+    "charge",
+    "water",
+    "earth",
+    "rot",
+    "sanctity",
+    "mind",
+    "air",
+    "culture",
+    "free",
+    "licensed",
+    "feared",
+    "banned",
+    "simple",
+    "directional",
+    "story",
+    "easy",
+    "normal",
+    "hard",
+    "brutal",
+    "off",
+    "reduced",
+    "full",
+    "robbed",
+    "debt",
+    "captured",
+    "rescued",
+    "off",
+    "light",
+    "full",
+    "off",
+    "low",
+    "full",
+    "off",
+    "gentle",
+    "normal",
+    "insistent",
+    "full",
+    "light",
+    "none",
+    "first_person",
+    "third_person",
+    "off",
+    "tint",
+    "off",
+    "wet_cold",
+    "full",
+    "lenient",
+    "realistic",
+    "omniscient",
+    "generated",
+    "preset",
+    "custom",
+    "off",
+    "roads",
+    "anywhere",
+    "terse",
+    "normal",
+    "chatty",
+    "canopy_kin",
+    "clanfolk",
+    "fenfolk",
+    "fjordfolk",
+    "forgefolk",
+    "hearthfolk",
+    "hedgefolk",
+    "imperial",
+    "steppe_riders",
+    "wellfolk",
+    "canopy_kin",
+    "clanfolk",
+    "fenfolk",
+    "fjordfolk",
+    "forgefolk",
+    "hearthfolk",
+    "hedgefolk",
+    "imperial",
+    "steppe_riders",
+    "wellfolk",
+    "free",
+    "tutor_only",
+    "off",
+    "off",
+    "rare",
+    "normal",
+    "harsh",
+    "off",
+    "light",
+    "full",
+    "auto",
+    "inventory_only",
+    "yearly",
+    "monthly",
+    "session",
+    "simple",
+    "standard",
+    "deep",
+    "open",
+    "journal",
+    "hidden",
+    "low",
+    "medium",
+    "high",
+    "ultra",
+    "custom",
+};
+constexpr KnobValidation kKnobValidation[kKnobCount] = {
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // world.seed
+    {0ll, 0ll, 0, 0, 0, 0, 6, 0, 0}, // world.size
+    {1ll, 64ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.size_km
+    {0ll, 0ll, 0, 0, 0, 6, 3, 0, 0}, // world.aspect
+    {0ll, 0ll, 0, 0, 0, 9, 5, 0, 0}, // world.landmass
+    {0ll, 8ll, 0, -1, kKnobHasRange, 0, 0, 0, 0}, // world.sea_level
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.mountainousness
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.river_density
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.lake_density
+    {0ll, 0ll, 0, 0, 0, 14, 5, 0, 0}, // world.climate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.climate_spread
+    {0ll, 0ll, 0, 0, 0, 19, 3, 0, 0}, // world.climate_axis
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.rainfall
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // world.resource_richness
+    {0ll, 95ll, 0, -2, kKnobHasRange, 0, 0, 0, 0}, // world.wilderness_share
+    {0ll, 4ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.dungeon_density
+    {0ll, 4ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // world.poi_density
+    {25ll, 4ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // world.province_scale
+    {0ll, 0ll, 0, 0, kKnobDomainBiomes, 0, 0, 0, 0}, // biomes.enabled
+    {0ll, 10ll, 0, 0, kKnobHasRange | kKnobDomainBiomes, 0, 0, 0, 0}, // biomes.weights
+    {0ll, 64ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.target_count
+    {25ll, 8ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.patch_scale_km
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.climate_fidelity
+    {8ll, 256ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.edge_blend_m
+    {0ll, 4ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.overlay_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // biomes.quirk_intensity
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // biomes.dynamic_overlays
+    {1ll, 3ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.density
+    {0ll, 0ll, 0, 0, 0, 22, 4, 0, 0}, // settlement.size_distribution
+    {0ll, 0ll, 0, 0, 0, 26, 5, 0, 0}, // settlement.max_tier
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.growth_rate
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.walls_threshold
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.firebreak_density
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // people.notable_density
+    {25ll, 2ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // people.trait_spread
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.talent_spread
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.faith_diversity
+    {0ll, 5ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.quirk_count
+    {1ll, 4ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // people.rumor_speed
+    {8ll, 64ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.memory_cap
+    {0ll, 0ll, 0, 0, 0, 31, 6, 0, 0}, // people.name_style
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // people.demography_rate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.migration_rate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.opinion_volatility
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.deceit_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.schedule_jitter
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.uniqueness_strictness
+    {1ll, 16ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.count
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.style_spread
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.biome_adaptation
+    {0ll, 0ll, 0, 0, 0, 37, 2, 0, 0}, // economy.goods_set
+    {0ll, 0ll, 0, 0, 0, 39, 4, 0, 0}, // economy.volatility
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // economy.caravan_density
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // economy.road_decay
+    {2ll, 8ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // economy.price_band
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // economy.starting_wealth
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.realm_structure
+    {0ll, 64ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.realm_count
+    {0ll, 32ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.minor_realms
+    {1ll, 1ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.max_realm_share
+    {2ll, 3ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.admin_capacity_mult
+    {0ll, 0ll, 0, 0, 0, 43, 5, 0, 0}, // politics.plot_rate
+    {0ll, 0ll, 0, 0, 0, 48, 5, 0, 0}, // politics.war_frequency
+    {0ll, 0ll, 0, 0, 0, 53, 4, 0, 0}, // politics.war_curve
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.diplomacy_rate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.revolt_response
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.policy_churn
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.succession_crisis_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.law_harshness
+    {0ll, 0ll, 0, 0, 0, 57, 2, 0, 0}, // politics.succession_laws
+    {0ll, 10ll, 0, 0, kKnobHasRange, 59, 5, 0, 0}, // politics.government_mix
+    {0ll, 0ll, 0, 0, 0, 64, 3, 0, 0}, // politics.independents
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.colony_founding
+    {0ll, 0ll, 0, 0, 0, 67, 4, 0, 0}, // factions.guilds
+    {0ll, 0ll, 0, 0, 0, 71, 4, 0, 0}, // factions.cults
+    {0ll, 0ll, 0, 0, 0, 75, 4, 0, 0}, // factions.bandits
+    {0ll, 0ll, 0, 0, 0, 79, 4, 0, 0}, // factions.orders
+    {0ll, 0ll, 0, 0, 0, 83, 4, 0, 0}, // factions.monster_tribes
+    {0ll, 300ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // history.epoch_years
+    {0ll, 0ll, 0, 0, 0, 87, 2, 0, 0}, // history.start_mode
+    {10ll, 50ll, 0, 0, kKnobHasRange, 0, 0, 0, 10}, // history.snapshot_interval_years
+    {0ll, 0ll, 0, 0, 0, 89, 5, 0, 0}, // sim.dynamism
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // sim.injector_rate
+    {0ll, 0ll, 0, 0, 0, 94, 8, 0, 0}, // sim.injector_set
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // sim.stagnation_guard
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // chronicle.importance_threshold
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // magic.fire_spread_in_towns
+    {25ll, 2ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.fire_spread_rate
+    {0ll, 0ll, 0, 0, 0, 102, 3, 0, 0}, // sim.fire_response
+    {0ll, 120ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // sim.fire_response_delay_s
+    {0ll, 6ll, 0, -1, kKnobHasRange, 0, 0, 0, 0}, // sim.fire_brigade_share
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // sim.firebreak_demolition
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // sim.town_fire_rate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // sim.rebuild_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // sim.fire_lethality
+    {10ll, 120ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // time.day_length_min
+    {1ll, 1000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // time.travel_compression
+    {1ll, 1000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // time.rest_compression
+    {30ll, 180ll, 0, 0, kKnobHasRange, 0, 0, 360, 0}, // time.days_per_season
+    {0ll, 0ll, 0, 0, 0, 105, 5, 0, 0}, // time.start_season
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // weather.variability
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // weather.severity
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // weather.biome_specials
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // weather.seasons
+    {0ll, 0ll, 0, 0, 0, 110, 5, 0, 0}, // monsters.pressure
+    {0ll, 0ll, 0, 0, 0, 115, 11, 0, 0}, // monsters.species_set
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.lair_growth
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.raid_rate
+    {0ll, 0ll, 0, 0, 0, 126, 4, 0, 0}, // monsters.undead
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.night_bonus
+    {0ll, 0ll, 0, 0, 0, 130, 4, 0, 0}, // magic.prevalence
+    {0ll, 0ll, 0, 0, 0, 134, 4, 0, 0}, // magic.npc_casters
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.backlash
+    {0ll, 0ll, 0, 0, 0, 138, 9, 0, 0}, // magic.schools
+    {0ll, 0ll, 0, 0, 0, 147, 5, 0, 0}, // magic.legality
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.wild_surges
+    {1000ll, 200000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.cell_cap
+    {0ll, 0ll, 0, 0, 0, 152, 2, 0, 0}, // combat.style
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.directional_assist
+    {0ll, 0ll, 0, 0, 0, 154, 5, 0, 0}, // combat.difficulty
+    {0ll, 0ll, 0, 0, 0, 159, 3, 0, 0}, // combat.friendly_fire
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // combat.permadeath
+    {0ll, 0ll, 0, 0, 0, 162, 4, 0, 0}, // combat.defeat_outcomes
+    {0ll, 0ll, 0, 0, 0, 166, 3, 0, 0}, // combat.destruction
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.hit_stop
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.autoresolve_variance
+    {0ll, 0ll, 0, 0, 0, 169, 3, 0, 0}, // content.gore
+    {5ll, 30ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // content.gore_decay_days
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.dark_places
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.dark_events
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.whimsy
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.variety
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.flora_density
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.clutter
+    {-1ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.age_bias
+    {1ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.storeys_max
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.ruin_frequency
+    {1ll, 6ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.depth
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.loop_ratio
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.set_pieces
+    {1ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.era_layers
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.trap_rate
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dungeon.loot_richness
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.density
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // quests.moot_enabled
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.clock_speed
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.twist_rate
+    {0ll, 0ll, 0, 0, 0, 172, 4, 0, 0}, // quests.director_strength
+    {0ll, 0ll, 0, 0, 0, 176, 3, 0, 0}, // quests.journal_hints
+    {0ll, 0ll, 0, 0, 0, 179, 2, 0, 0}, // camera.default
+    {25ll, 4ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // player.skill_rate
+    {5ll, 2ll, -1, 0, kKnobHasRange, 0, 0, 0, 0}, // player.perk_pace
+    {0ll, 0ll, 0, 0, 0, 181, 2, 0, 0}, // player.morphology
+    {0ll, 4ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // player.companion_cap
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // player.companion_death
+    {0ll, 0ll, 0, 0, 0, 183, 3, 0, 0}, // player.needs
+    {0ll, 0ll, 0, 0, 0, 186, 3, 0, 0}, // player.crime_witnesses
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // player.property_upkeep
+    {0ll, 0ll, 0, 0, 0, 189, 3, 0, 0}, // player.background_mode
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // travel.encounter_rate
+    {0ll, 0ll, 0, 0, 0, 192, 3, 0, 0}, // travel.fast_travel
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // travel.mounts
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.magic
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.religion
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.plague
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.monsters
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.migration
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.plots
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.succession_crises
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.dynamic_roads
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.rumor_delay
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.weather
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.fire_spread
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // systems.naval
+    {32ll, 150ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.bubble_radius_m
+    {500ll, 20000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.notable_budget
+    {10ll, 5000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.max_settlements
+    {8ll, 64ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.matter_radius_m
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.sys
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.wg
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.gen
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.dem
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.eco
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.ppl
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.pol
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.inj
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.fire
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.mon
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.qst
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.cnt
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.trv
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.mag
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.reward_scale
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.complication_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.callback_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.lure_rate
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // quests.opening_hook
+    {0ll, 5ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // quests.arrival_director_days
+    {0ll, 0ll, 0, 0, 0, 195, 3, 0, 0}, // dialogue.verbosity
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dialogue.variety
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dialogue.quirk_tics
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dialogue.deed_talk
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // dialogue.bark_rate
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // dialogue.persuasion_difficulty
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // history.chronicler_bias
+    {1ll, 30ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // history.era_min_years
+    {0ll, 0ll, 0, 0, 0, 198, 10, 0, 0}, // culture.enabled
+    {0ll, 8ll, 0, 0, kKnobHasRange, 208, 10, 0, 0}, // culture.weights
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.lore_variety
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.holiday_density
+    {0ll, 1ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.border_blend
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // culture.minor_observances
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.identity_strength
+    {0ll, 10ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // start.near_holiday_days
+    {25ll, 3ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.cost_scale
+    {25ll, 4ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.will_regen
+    {25ll, 4ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.learning_speed
+    {0ll, 0ll, 0, 0, 0, 218, 3, 0, 0}, // magic.spellmaking
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // magic.mind_spells
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // magic.profane
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.lore_density
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.guild_politics
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.witch_hunts
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.ley_density
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.cast_variance
+    {10000ll, 400000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.cells_per_second
+    {0ll, 16ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.npc_cast_budget
+    {1000ll, 40000ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // magic.burning_cells_cap
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.arms_level
+    {0ll, 0ll, 0, 0, 0, 221, 4, 0, 0}, // combat.wounds
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.npc_mercy
+    {0ll, 8ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // combat.max_attackers
+    {0ll, 0ll, 0, 0, 0, 225, 3, 0, 0}, // combat.durability
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // combat.helmet_vision
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.migration_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.sim_coupling
+    {0ll, 20ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.recolonize_years
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.named_rate
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // monsters.brood_pulse
+    {0ll, 0ll, 0, 0, 0, 228, 2, 0, 0}, // monsters.harvest_display
+    {0ll, 0ll, 0, 0, 0, 230, 3, 0, 0}, // monsters.growth_cadence
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.district_contrast
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.seat_grandeur
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // settlement.rural_spread
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.history_marks
+    {0ll, 0ll, 0, 0, 0, 233, 3, 0, 0}, // crafting.complexity
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.variance
+    {0ll, 0ll, 0, 0, 0, 236, 3, 0, 0}, // crafting.discovery
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.spoilage
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.buff_strength
+    {7ll, 13ll, -1, -1, kKnobHasRange, 0, 0, 0, 0}, // crafting.power_cap
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.max_quirks
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.regional_spread
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.resource_personality
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.lore_density
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.feast_impact
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // crafting.station_required
+    {16ll, 256ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.promoted_cap
+    {0ll, 32ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // crafting.settlement_item_cap
+    {0ll, 0ll, 0, 0, 0, 0, 0, 0, 0}, // crafting.cold_short
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // player.gather_yield
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // monsters.fauna_density
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // player.farm_variance
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // content.lock_rate
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.hardship_imprint
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // politics.election_volatility
+    {0ll, 3ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // people.disease_virulence
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // tone.audio_variety
+    {0ll, 2ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // player.gamble_luck
+    {0ll, 0ll, 0, 0, 0, 239, 5, 0, 0}, // perf.quality
+    {64ll, 512ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.lod_ring_m
+    {4ll, 128ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.light_pool
+    {25ll, 1ll, -2, 0, kKnobHasRange, 0, 0, 0, 0}, // perf.flora_draw_scale
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.crf
+    {0ll, 4294967295ll, 0, 0, kKnobHasRange, 0, 0, 0, 0}, // rng.salt.plr
+};
 // Ids sorted bytewise by key: the canonical KNOB text order and the text -> id search table.
 constexpr u16 kKnobByKey[kKnobCount] = {
     22, 26, 23, 18, 24, 21, 25, 20, 19, 149, 85, 228, 125, 122, 123, 119,
@@ -1140,6 +1677,7 @@ constexpr u16 kKnobByKey[kKnobCount] = {
 };
 inline const char* knob_key(KnobId id) { return kKnobKey[(u16)id]; }
 inline KnobScope knob_scope(KnobId id) { return kKnobScope[(u16)id]; }
+inline const KnobValidation& knob_validation(KnobId id) { return kKnobValidation[(u16)id]; }
 constexpr u32 kRuleCount = 24;
 constexpr const char* kRuleId[kRuleCount] = {
     "R01_stagnant_empire",
