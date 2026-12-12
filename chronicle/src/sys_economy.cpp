@@ -149,7 +149,8 @@ void intent_caravan(Ctx& c) {
     const Party& p = w.party(c.issuer);
     if (!(p.flags & PTF_ALIVE)) return;
     const Settlement& home = w.settlement(p.home);
-    RngCursor r = c.rng(Stream::ECO_Caravan);
+    // The ECO_Caravan cursor is made where its one draw is taken (perf, S11 round 3): most calls end before
+    // any draw, and a cursor made later draws the same values.
     if (p.order == PO_IDLE) {
         if (c.tick < p.arrive) return;                               // resting / refitting
         const fx cap = fx_from_int(40 + 30 * home.tier);
@@ -193,13 +194,19 @@ void intent_caravan(Ctx& c) {
             v -= fxl_from_int(rdist[ri] / 4000);                                     // a day's road costs
             if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
         }
-        if (best < 0 || !r.chance(F(1, 2))) return;
+        if (best < 0) return;
+        RngCursor r = c.rng(Stream::ECO_Caravan);
+        if (!r.chance(F(1, 2))) return;
         c.emit_ext(OP_CARAVAN_DEPART, w.settlements[(size_t)best].id, best_cargo, NUM_GOODS);
         return;
     }
-    i32 x, z; w.party_pos(p, c.tick, x, z);
     if (c.tick >= p.arrive) { c.emit(OP_CARAVAN_ARRIVE, p.goal); return; }
+    // With the owner at peace hostile_army_near finds no foe and no draw is made, so the position (a read of
+    // the goal's row and two divisions) is computed only when a war is on (perf, S11 round 3).
+    if (!p.owner || w.faction(p.owner).wars.empty()) return;
+    i32 x, z; w.party_pos(p, c.tick, x, z);
     EntityId foe = hostile_army_near(w, p.owner, x, z, 32000);       // 2 km
+    RngCursor r = c.rng(Stream::ECO_Caravan);
     if (foe && r.chance(F(1, 2))) {
         RngCursor rc = c.rng(Stream::ECO_Caravan, p.leader ? p.leader : p.id);
         c.emit(OP_CARAVAN_LOST, foe, rc.unit(), 0, 0, 0, war_cause(w, p.owner, w.party(foe).owner));
