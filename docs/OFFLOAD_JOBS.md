@@ -91,7 +91,7 @@
 
 ### JOB-024: `config-fuzz-matrix` — Headless config fuzzer and toggle-matrix verifier (Python + Chronicle CLI)
 - **ID:** `JOB-024`
-- **Status:** `open`
+- **Status:** `claimed`
 - **Goal:** Build a deterministic config fuzzer and toggle-matrix harness (`tools/config_fuzz/fuzz_configs.py`) that exercises the 192-knob `data/config/schema.json`, all 6 presets, and extreme toggle combinations against both `tools/config_lint.py` and `chronicle_cli --rules --config` plus short headless sim runs to catch rule mismatches, crashes, or invariant violations.
 - **Owned files/dirs:** `tools/config_fuzz/**` (new), `docs/CONFIG_FUZZ.md` (new). Read-only on `data/**`, `tools/config_lint.py`, and `chronicle/**`.
 - **Acceptance:**
@@ -735,7 +735,7 @@ python3 -m pytest -q tools/textgen_preview/tests
 | JOB-021 | data-tools-ci | **open** | – | Unified Linux CI for config_lint, config_docs, biome_sheets, textgen_preview |
 | JOB-022 | textgen-selection-parity | **open** | – | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
 | JOB-023 | m4-readiness-checker | **open** | – | M4 ("The Living Valley") automated data & contract readiness validator |
-| JOB-024 | config-fuzz-matrix | **open** | – | Headless 192-knob config fuzzer + Python/C++ rule twin & short sim matrix |
+| JOB-024 | config-fuzz-matrix | **claimed** | `claude/job-024-config-fuzz-matrix` | Headless 192-knob config fuzzer + Python/C++ rule twin & short sim matrix |
 
 ### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |
