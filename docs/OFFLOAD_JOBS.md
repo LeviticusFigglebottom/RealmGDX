@@ -19,7 +19,7 @@
 
 ### JOB-025: `m4-data-readiness-fixes` — Clear the M4 readiness error and actionable data warnings
 - **ID:** `JOB-025`
-- **Status:** `in-review` (PR #24: https://github.com/LeviticusFigglebottom/RealmGDX/pull/24)
+- **Status:** `done` (PR #24 merged) (PR #24: https://github.com/LeviticusFigglebottom/RealmGDX/pull/24)
 - **Goal:** Resolve the 1 error and all actionable warnings surfaced by `tools/m4_check/check_m4.py` (PR #22) so M4 ("The Living Valley") starts with clean, wired data across goods, quests, and structure work slots.
 - **Owned files/dirs:** `data/themes/fantasy/quests/nouns.json`, `data/themes/fantasy/quests/text_kinds.json`, `data/crafting/materials.json`, `data/structures/types/commerce.json`, `data/structures/types/religious.json`, `data/quests/**`, and (only if `doccounts` flags a changed count) tagged count markers in `docs/DIALOGUE.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`.
 - **Lead decisions (from PR #22 review):**
@@ -47,7 +47,7 @@
 
 ### JOB-026: `chronicle-knobs-validation` — Fix CLI knob validation & JSON exponent parsing (PR #20 findings)
 - **ID:** `JOB-026`
-- **Status:** `open`
+- **Status:** `claimed` *(reclaimed by PC lead — cloud usage exhausted)* *(reclaimed by PC lead — cloud usage exhausted)*
 - **Goal:** Fix both real bugs in `chronicle/src/knobs.cpp` uncovered by `tools/config_fuzz` (PR #20): accept standard JSON exponent notation (`5e-1`, `1e2`) in the C++ fixed-point parser, and reject out-of-range, wrong-type, non-divisor, and invalid-enum knob values at load using metadata generated from `data/config/schema.json`.
 - **Owned files/dirs:** `chronicle/src/knobs.h`, `chronicle/src/knobs.cpp`, `chronicle/src/knob_ids.h`, `chronicle/tools/gen_knob_ids.py`, `chronicle/tests/rules.sh` (and/or new `chronicle/tests/knobs_validate.sh`), `docs/CONFIG_FUZZ.md` (Findings section only). Do **NOT** touch `chronicle/tests/goldens/**`, `data/**`, or `tools/config_fuzz/**`.
 - **Acceptance:**
@@ -68,7 +68,7 @@
 
 ### JOB-027: `ci-wire-m4-fuzz-and-greet-root` — Wire `m4_check` & `config_fuzz` into CI, Windows fallback, and `greet.open` root
 - **ID:** `JOB-027`
-- **Status:** `open`
+- **Status:** `claimed` *(reclaimed by PC lead — cloud usage exhausted)* *(reclaimed by PC lead — cloud usage exhausted)*
 - **Goal:** Wire the newly merged `tools/m4_check` and `tools/config_fuzz` suites into GitHub Actions CI, add a `<= 2` palette-twin guard in `data_tools_ci.sh`, add a non-symlink fallback for Windows in `tools/config_fuzz/fuzz_configs.py`, and add `greet.open` as a greeting root in `tools/textgen_preview` so `greet.generic` time openers are measured.
 - **Owned files/dirs:** `.github/workflows/data_tools.yml`, `.github/workflows/chronicle.yml`, `tools/ci/data_tools_ci.sh`, `tools/ci/chronicle_ci.sh`, `tools/config_fuzz/fuzz_configs.py`, `tools/config_fuzz/tests/test_config_fuzz.py`, `tools/textgen_preview/**`, `docs/DATALINT.md` (CI section), `docs/CHRONICLE_CI.md`, `docs/TEXTGEN_PREVIEW.md`. Do **NOT** touch `data/**`, `chronicle/**`, or `game/**`.
 - **Acceptance:**
@@ -91,7 +91,7 @@
 
 ### JOB-028: `sim-contract-v04-reconcile` — Reconcile `SIM_CONTRACT.md` to v0.4 (M3 deviations + M4 wire formats)
 - **ID:** `JOB-028`
-- **Status:** `open`
+- **Status:** `claimed` *(reclaimed by PC lead — cloud usage exhausted)* *(reclaimed by PC lead — cloud usage exhausted)*
 - **Goal:** Reconcile `docs/SIM_CONTRACT.md` cleanly to v0.4 by adopting all 5 Chronicle M3 proposed deviations from `docs/M1_TRACK_S.md` §9–§11 and pinning the M4 contract wire format for `ANML`, local settlement prices, caravan trade goods, and NPC room-slot schedules so PC M4 implementation has zero spec ambiguity.
 - **Owned files/dirs:** `docs/SIM_CONTRACT.md`, `docs/M1_TRACK_S.md` (status notes on §9–§11 deviations only). Do **NOT** touch `data/**`, `chronicle/**`, `tools/**`, or `game/**`.
 - **Lead decisions for v0.4:**
@@ -731,15 +731,14 @@ python3 -m pytest -q tools/textgen_preview/tests
 
 ## Job log
 
-**Cloud offload RESUMED (2026-12-12, under new lead developer & `JOB-###` protocol).** Active queue is at the top of this file (`JOB-020`–`JOB-024`).
+**Cloud offload PAUSED (2026-12-12, cloud usage exhausted until resumed by owner).** `JOB-025` merged (PR #24); `JOB-026`–`JOB-028` reclaimed by PC lead.
 
 ### Active queue (`JOB-###`)
 | ID | Job | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| JOB-025 | m4-data-readiness-fixes | **open** | – | Fix 1 error + actionable warnings from `m4_check` (PR #22) |
-| JOB-026 | chronicle-knobs-validation | **open** | – | Fix CLI knob validation + JSON exponent parsing in `knobs.cpp` (PR #20 findings) |
-| JOB-027 | ci-wire-m4-fuzz-and-greet-root | **open** | – | Wire `m4_check` & `config_fuzz` into CI, Windows fallback, palette-twin guard, `greet.open` root |
-| JOB-028 | sim-contract-v04-reconcile | **open** | – | Reconcile `SIM_CONTRACT.md` to v0.4 (5 M3 deviations + M4 wire formats) |
+| JOB-026 | chronicle-knobs-validation | **claimed (PC)** | `reclaimed/job-026-*` | Reclaimed by PC lead after cloud usage cap; fixing `knobs.cpp` validation + exponent parsing |
+| JOB-027 | ci-wire-m4-fuzz-and-greet-root | **claimed (PC)** | `reclaimed/job-027-*` | Reclaimed by PC lead; wiring `m4_check` (`--strict`) & `config_fuzz` into CI, Windows fallback, `greet.open` |
+| JOB-028 | sim-contract-v04-reconcile | **claimed (PC)** | `reclaimed/job-028-*` | Reclaimed by PC lead; reconciling `SIM_CONTRACT.md` v0.4 (5 M3 deviations + M4 wire formats) |
 
 ### Completed `JOB-###` queue
 | ID | Job | Status | Branch / PR | Notes |
@@ -749,6 +748,7 @@ python3 -m pytest -q tools/textgen_preview/tests
 | JOB-022 | textgen-selection-parity | **done** | PR #21 (`claude/job-022-textgen-selection-parity`) | 5 selection rules ported; 281 pytest passing + **209/209** verified against real Godot 4.8-beta5 `parity_check.gd` |
 | JOB-023 | m4-readiness-checker | **done** | PR #22 (`claude/job-023-m4-readiness-checker`) | `tools/m4_check` (39 tests, 0.02 s audit); surfaced 1 error + actionable M4 gaps -> JOB-025 |
 | JOB-024 | config-fuzz-matrix | **done** | PR #20 (`claude/job-024-config-fuzz-matrix`) | `tools/config_fuzz` (994 cases, 980/980 twin agreement, all 24 rules fired); surfaced 2 CLI knob bugs -> JOB-026 |
+| JOB-025 | m4-data-readiness-fixes | **done** | PR #24 (`claude/job-025-m4-content-gaps`) | `m4_check --strict` 1 error / 27 warnings -> **0 errors / 3 expected warnings**; all PC Godot dialogue/people tests pass |
 
 ### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |
