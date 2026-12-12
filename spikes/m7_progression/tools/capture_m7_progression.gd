@@ -403,8 +403,8 @@ func _run() -> void:
 	vh.add_child(vsp)
 	vh.add_child(_pill("PASSED · SWUNG BY PLAYER" if bool(vr["swung_by_player"]) else "RESOLVED", Color("#173d2c"), Color("#4ade80")))
 
-	vv.add_child(_lbl("Baseline NPC Vote: %d AYE - %d NAY (FAIL)  ->  Final Tally: %d AYE - %d NAY (PASS)" % [
-		int(vr["baseline_npc_ayes"]), int(vr["baseline_npc_nays"]), int(vr["ayes"]), int(vr["nays"])
+	vv.add_child(_lbl("Baseline NPC: %d-%d (FAIL) | Sponsor Cred %+.1f  ->  Final: %d AYE - %d NAY (PASS)" % [
+		int(vr["baseline_npc_ayes"]), int(vr["baseline_npc_nays"]), float(vr["standing_sway"]), int(vr["ayes"]), int(vr["nays"])
 	], 10, Color("#d1e4f8")))
 
 	# Individual councillor ballots
@@ -426,9 +426,9 @@ func _run() -> void:
 		if String(b["voter_kind"]) == "player":
 			extra = "Weight x%d" % int(b["weight"])
 		elif int(b["lobby_sway"]) != 0:
-			extra = "Base %.1f | Lobby %+d -> %.1f" % [float(b["baseline_score"]), int(b["lobby_sway"]), float(b["score"])]
+			extra = "Base %.1f %+.1f + Lobby %+d -> %.1f" % [float(b["baseline_score"]), float(b["standing_sway"]), int(b["lobby_sway"]), float(b["score"])]
 		else:
-			extra = "Score %.1f" % float(b["score"])
+			extra = "Base %.1f %+.1f -> %.1f" % [float(b["baseline_score"]), float(b["standing_sway"]), float(b["score"])]
 		bhb.add_child(_lbl(extra, 9, Color("#9bb3cf")))
 		bhb.add_child(_pill(vstr, Color("#122620") if vstr == "AYE" else Color("#2d161b"), vcol))
 

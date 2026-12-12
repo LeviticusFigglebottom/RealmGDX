@@ -140,7 +140,7 @@ func _gate_p1_weapon_skills_and_perks() -> void:
 			if not bool(r_th["ok"]) or String(r_th["family"]) != "ranged":
 				monotonic_ok = false
 
-		var sk := ws.get_skill(0, fam)
+		var sk := ws.get_skill(0, wpn)
 		var final_mod: Dictionary = sk["combat_modifiers"]
 		var ck := String(entry["check_mod"])
 		var improved := float(final_mod[ck]) > float(base_mod[ck]) \
@@ -195,22 +195,29 @@ func _gate_p1_weapon_skills_and_perks() -> void:
 			first_gain, later_gain, int(dummy_sk["dummy_xp_gained"]), _WeaponSkills.DUMMY_XP_CAP, int(dummy_sk["level"])
 		])
 
-	# Negative controls: unknown family, negative/zero/NaN XP, invalid action, locked perk, unregistered slot
+	# Negative controls: unknown family, negative/zero/NaN/huge XP, non-bool dummy, invalid action, locked perk, unregistered/departed/negative slot
 	var guard_h := ws.slot_hash(0)
 	var n_unk_fam := ws.record_combat_use(0, "plasma_rifle", "light_hit")
 	var n_neg_xp := ws.record_combat_use(0, "blade", "light_hit", {"xp_override": -50})
 	var n_nan_xp := ws.record_combat_use(0, "blade", "light_hit", {"xp_override": NAN})
+	var n_huge_xp := ws.record_combat_use(0, "blade", "light_hit", {"xp_override": 1e30})
+	var n_str_dum := ws.record_combat_use(0, "blade", "light_hit", {"is_training_dummy": "false"})
 	var n_bad_act := ws.record_combat_use(0, "blade", "teleport_strike")
 	var n_locked := ws.invoke_perk_verb(0, "blade_100") # level is < 100
 	var n_unk_perk := ws.invoke_perk_verb(0, "blade_999")
 	var n_unreg := ws.record_combat_use(99, "blade", "light_hit")
 	var n_neg_slot := ws.register_slot(-1)
+	ws.register_slot(5)
+	ws.unregister_slot(5)
+	var n_dep_slot := ws.record_combat_use(5, "blade", "light_hit")
 	var neg_ok := (not bool(n_unk_fam["ok"])) and (not bool(n_neg_xp["ok"])) and (not bool(n_nan_xp["ok"])) \
+		and (not bool(n_huge_xp["ok"])) and (not bool(n_str_dum["ok"])) \
 		and (not bool(n_bad_act["ok"])) and (not bool(n_locked["ok"])) and String(n_locked.get("error", "")) == "perk_locked" \
 		and (not bool(n_unk_perk["ok"])) and (not bool(n_unreg["ok"])) and (not bool(n_neg_slot["ok"])) \
+		and (not bool(n_dep_slot["ok"])) \
 		and ws.slot_hash(0) == guard_h
 	_check("P1", neg_ok,
-		"Negative controls (8/8): unknown family, negative/NaN XP, bad action, locked perk (blade_100), unknown perk, unregistered & negative slot rejected with 0 mutation")
+		"Negative controls (11/11): unknown family, negative/NaN/overflow XP, non-bool dummy, bad action, locked/unknown perk, unregistered/departed/negative slot rejected with 0 mutation")
 
 	_metrics["weapon_skills"] = {
 		"families": family_metrics,
@@ -278,9 +285,14 @@ func _gate_p2_reputation_ranks_and_council() -> void:
 		"Unlocked Faction Rank Verbs executed cleanly: requisition_supplies, call_escort, inspect_vault")
 
 	# Council Vote: propose contested motion 'lower_tariff' (baseline NPCs tie 2-2 -> FAIL),
-	# lobby Prior Ossian (500005), cast Slot 0 Councillor AYE vote, verify Player SWINGS vote to PASS!
+	# verify duplicate open motion rejected, lobby Prior Ossian (500005), cast Slot 0 Councillor AYE vote,
+	# verify Player SWINGS vote to PASS, verify already-enacted motion & malformed verb args rejected,
+	# and verify ballot standing_sway arithmetic transparency!
 	var pm := fl.propose_motion(0, "iron_crown", "lower_tariff")
 	var mid := String(pm.get("motion_id", ""))
+	var neg_dup_open := fl.propose_motion(0, "iron_crown", "lower_tariff")
+	var neg_bad_cid := fl.invoke_rank_verb(0, "iron_crown", "petition_council", {"motion_id": mid, "councillor_id": {}, "method": "persuade"})
+	var neg_bad_fac := fl.register_faction({"id": "bad_fac", "councillors": ["not_a_dict"]})
 	# Unauthorized vote negative control: outsider Slot 1 tries to vote on open motion -> REJECTED!
 	var neg_vote_s1 := fl.cast_player_vote(1, "iron_crown", mid, "nay")
 	var lb := fl.lobby_councillor(0, "iron_crown", mid, 500005, "persuade")
@@ -288,17 +300,28 @@ func _gate_p2_reputation_ranks_and_council() -> void:
 	var neg_dup_vote := fl.cast_player_vote(0, "iron_crown", mid, "aye")
 	var res := fl.resolve_council_vote("iron_crown", mid)
 	var vr: Dictionary = res.get("result", {})
+	var neg_dup_enacted := fl.propose_motion(0, "iron_crown", "lower_tariff")
+	var sway_math_ok := vr.has("standing_sway")
+	for bv: Variant in vr.get("ballots", []):
+		var bd: Dictionary = bv
+		if String(bd.get("voter_kind", "")) == "npc":
+			var expected_sc := float(bd["baseline_score"]) + float(bd["standing_sway"]) + float(int(bd["lobby_sway"]))
+			if absf(expected_sc - float(bd["score"])) > 0.02:
+				sway_math_ok = false
 
-	var vote_ok := bool(pm["ok"]) and (not bool(neg_vote_s1["ok"])) \
-		and String(neg_vote_s1.get("error", "")).find("unauthorized") != -1 \
+	var vote_ok := bool(pm["ok"]) and (not bool(neg_dup_open["ok"])) and String(neg_dup_open.get("error", "")) == "duplicate_open_motion" \
+		and (not bool(neg_bad_cid["ok"])) and (not bool(neg_bad_fac["ok"])) \
+		and (not bool(neg_vote_s1["ok"])) and String(neg_vote_s1.get("error", "")).find("unauthorized") != -1 \
 		and bool(lb["ok"]) and int(lb["sway_delta"]) > 0 \
 		and bool(cv["ok"]) and (not bool(neg_dup_vote["ok"])) \
 		and bool(res["ok"]) and (not bool(vr["baseline_passed"])) and bool(vr["passed"]) and bool(vr["swung_by_player"]) \
-		and fl.get_enacted_policies("iron_crown").size() == 1
+		and (not bool(neg_dup_enacted["ok"])) and String(neg_dup_enacted.get("error", "")) == "policy_already_enacted" \
+		and sway_math_ok and fl.get_enacted_policies("iron_crown").size() == 1
 	_check("P2", vote_ok,
-		"Council Vote swung by player: 'lower_tariff' baseline NPC %d-%d (FAIL) -> final %d-%d (PASS, swung=%s, policy enacted; Slot 1 outsider & dup vote rejected)" % [
+		"Council Vote swung by player: 'lower_tariff' baseline NPC %d-%d (FAIL) -> final %d-%d (PASS, swung=%s, standing_sway=%+.2f, policy enacted; dup open/enacted motions, bad verb args, outsider & dup votes rejected)" % [
 			int(vr.get("baseline_npc_ayes", 0)), int(vr.get("baseline_npc_nays", 0)),
-			int(vr.get("ayes", 0)), int(vr.get("nays", 0)), str(vr.get("swung_by_player", false))
+			int(vr.get("ayes", 0)), int(vr.get("nays", 0)), str(vr.get("swung_by_player", false)),
+			float(vr.get("standing_sway", 0.0))
 		])
 
 	# Verify separate fame vs infamy on a separate deed (slot 1 does arson -> infamy spikes while fame stays 0)
@@ -384,10 +407,22 @@ func _gate_p3_companions_party_and_approval() -> void:
 	var neg_ord_dis := cp.issue_order(0, "follow", "comp_bram")
 	# Now that party slots freed up, 5th candidate 'comp_torin' CAN join cleanly!
 	var r_join_after := cp.recruit_companion(0, "comp_torin")
+	# Regression: dismiss-then-re-recruit preserves exact approval without any free bump when strained!
+	var cp_rerec := _CompanionParty.new(33)
+	cp_rerec.register_slot(0)
+	cp_rerec.recruit_companion(0, "comp_alden")
+	cp_rerec.apply_deed(0, "raid_caravan", 1.0)
+	cp_rerec.apply_deed(0, "raid_caravan", 1.0)
+	cp_rerec.apply_deed(0, "steal", 0.7)
+	var pre_dis_app := int(cp_rerec.get_companion(0, "comp_alden")["approval"])
+	cp_rerec.dismiss_companion(0, "comp_alden")
+	var re_rec := cp_rerec.recruit_companion(0, "comp_alden")
+	var post_rec_app := int(cp_rerec.get_companion(0, "comp_alden")["approval"])
+	var rerec_exact := bool(re_rec["ok"]) and pre_dis_app < -50 and post_rec_app == pre_dis_app
 	_check("P3", bool(ord_ok["ok"]) and bool(banter_ok["ok"]) \
 		and (not bool(neg_ord_walked["ok"])) and (not bool(r_rejoin_walked["ok"])) \
-		and bool(r_dis["ok"]) and (not bool(neg_ord_dis["ok"])) and bool(r_join_after["ok"]),
-		"Orders/banter & departed controls verified: walked-out & dismissed companion orders rejected, freed slot admits 'comp_torin'")
+		and bool(r_dis["ok"]) and (not bool(neg_ord_dis["ok"])) and bool(r_join_after["ok"]) and rerec_exact,
+		"Orders/banter, departed controls & exact dismiss/re-recruit (%d==%d) verified: walked-out & dismissed companion orders rejected, freed slot admits 'comp_torin'" % [pre_dis_app, post_rec_app])
 
 	# Honorable playthrough check: 'help_poor' + 'spare_foe' raises Alden & Maren to LOYAL while lowering Vespera!
 	var cp_good := _CompanionParty.new(33)
@@ -471,8 +506,9 @@ func _gate_p4_property_buy_and_inherit() -> void:
 	# Inheritance proof for generated townhouse #19 (Patron Edric Vale, npc_owner_id=72057594037929019, will_heir_slot=0):
 	# 1. Negative control: claiming while patron is still alive -> REJECTED!
 	var neg_alive := pd.claim_inheritance(0, 19)
-	# 2. Record patron notable's death -> opens probate on #19!
+	# 2. Record patron notable's death -> opens probate on #19! Second death on same patron rejected!
 	var death := pd.record_notable_death(72057594037929019, 1440 * 42)
+	var neg_double_death := pd.record_notable_death(72057594037929019, 1440 * 45)
 	# 3. Negative control: non-heir Slot 1 attempts to claim inheritance -> REJECTED!
 	var neg_non_heir := pd.claim_inheritance(1, 19)
 	# 4. Designated heir Slot 0 claims inheritance -> 10% tax (72 cp deducted: 150 -> 78 cp), deed transferred, hearth bound to #19!
@@ -481,25 +517,33 @@ func _gate_p4_property_buy_and_inherit() -> void:
 	var neg_dup_inh := pd.claim_inheritance(0, 19)
 	var deed19 := pd.get_property(19)
 	var deed12_after := pd.get_property(12)
-	var inh_ok := (not bool(neg_alive["ok"])) and bool(death["ok"]) \
+	var inh_ok := (not bool(neg_alive["ok"])) and bool(death["ok"]) and (not bool(neg_double_death["ok"])) \
 		and (not bool(neg_non_heir["ok"])) and String(neg_non_heir.get("error", "")) == "not_designated_heir" \
 		and bool(inh19["ok"]) and pd.get_coin(0) == 78 \
 		and int(deed19["owner_slot"]) == 0 and String(deed19["acquisition"]) == "inherited" \
 		and bool(deed19["hearth_home"]) and (not bool(deed12_after["hearth_home"])) \
 		and (not bool(neg_dup_inh["ok"]))
 	_check("P4", inh_ok,
-		"Slot 0 inherited townhouse #19 upon Patron Edric's death (10%% tax=72 cp, coin 150->%d cp, hearth shifted #12->#19); alive & non-heir Slot 1 claims rejected" % pd.get_coin(0))
+		"Slot 0 inherited townhouse #19 upon Patron Edric's death (10%% tax=72 cp, coin 150->%d cp, hearth shifted #12->#19); alive, double-death & non-heir Slot 1 claims rejected" % pd.get_coin(0))
 
-	# Upkeep cycle: Slot 0 pays monthly upkeep (18 + 28 = 46 cp: 78 -> 32 cp, tax_status=current);
-	# a second month exceeds remaining 32 cp -> marks delinquency cleanly!
+	# Upkeep cycle + overflow & unregister owner release regression checks
 	var up1 := pd.run_upkeep_cycle(0, 1)
 	var up2 := pd.run_upkeep_cycle(0, 1)
 	var neg_hearth_s1 := pd.set_hearth_home(1, 19)
+	var neg_coin_ov := pd.adjust_coin(0, 9223372036854775807)
+	var neg_stash_ov := pd.stash_deposit(0, 12, "wpn.blade.arming", 9223372036854775807)
+	var pd_unreg := _PropertyDeeds.new()
+	pd_unreg.register_slot(0, 600)
+	pd_unreg.purchase_property(0, 12, 200)
+	pd_unreg.unregister_slot(0)
+	var pd_reload := _PropertyDeeds.new()
+	var unreg_rt := pd_reload.from_dict(pd_unreg.to_dict(true), true)
 	_check("P4", bool(up1["ok"]) and int(up1["total_paid_cp"]) == 46 and int(up1["remaining_coin_cp"]) == 32 \
 		and (up1["delinquent_buildings"] as Array).is_empty() \
 		and bool(up2["ok"]) and not (up2["delinquent_buildings"] as Array).is_empty() \
-		and (not bool(neg_hearth_s1["ok"])),
-		"Upkeep & tax lifecycle verified: month 1 paid 46 cp (current, rem=32 cp); month 2 flagged delinquent cleanly; non-owner hearth bind rejected")
+		and (not bool(neg_hearth_s1["ok"])) and (not bool(neg_coin_ov["ok"])) and (not bool(neg_stash_ov["ok"])) \
+		and bool(unreg_rt["ok"]) and int(pd_reload.get_property(12)["owner_slot"]) == -1,
+		"Upkeep, overflow & owner-release lifecycle verified: month 1 paid 46 cp (current, rem=32 cp); month 2 delinquent; int64 coin/stash overflows rejected; unregister releases deed for clean round-trip")
 
 	_metrics["property_deeds"] = {
 		"lot_overlaps": pd.lot_overlaps(),
@@ -568,15 +612,19 @@ func _gate_p5_multiplayer_isolation_and_lint() -> void:
 	var s0_pre_world := w.slot_hash(0)
 	for _j in 25:
 		w.weapon_skills.record_combat_use(1, "wpn.ranged.shortbow", "headshot", {"target_kind": "live_foe"})
-	w.dispatch_deed(1, "free_guild", "escort_caravan", 1002, 1.0)
-	w.dispatch_deed(1, "free_guild", "civic_service", 1002, 1.0)
+	var d_esc := w.dispatch_deed(1, "free_guild", "escort_caravan", 1002, 1.0)
+	var d_civ := w.dispatch_deed(1, "free_guild", "civic_service", 1002, 1.0)
+	# Atomicity regression: magnitude=6.0 rejected BEFORE mutating faction_ledger or companion_party!
+	var h_pre_fail_deed := w.state_hash()
+	var d_fail_mag := w.dispatch_deed(1, "free_guild", "defend_town", 1002, 6.0)
+	var deed_atomic_ok := bool(d_esc["ok"]) and bool(d_civ["ok"]) and (not bool(d_fail_mag["ok"])) and w.state_hash() == h_pre_fail_deed
 	w.faction_ledger.promote_rank(1, "free_guild", true)
 	w.companion_party.recruit_companion(1, "comp_torin")
 	w.companion_party.recruit_companion(1, "comp_hilda")
 	var b24 := w.buy_property(1, 24)
-	var rev_iso := w.slot_hash(0) == s0_pre_world and bool(b24["ok"])
+	var rev_iso := w.slot_hash(0) == s0_pre_world and bool(b24["ok"]) and deed_atomic_ok
 	_check("P5", rev_iso,
-		"Reverse 2-slot isolation: Slot 1 progression & purchase of #24 leaves Slot 0 hash 100%% unchanged (%s)" % s0_pre_world)
+		"Reverse 2-slot isolation & atomic dispatch_deed: Slot 1 progression (escort/civic parity + 0 mutation on mag=6.0 reject) & purchase of #24 leaves Slot 0 hash 100%% unchanged (%s)" % s0_pre_world)
 
 	# Static regex lint across ALL .gd scripts in spikes/m7_progression/
 	var spike_root := ProjectSettings.globalize_path("res://")
@@ -645,8 +693,16 @@ func _gate_p6_save_load_and_adversarial() -> void:
 	wa.companion_party.recruit_companion(0, "comp_bram")
 	wa.companion_party.recruit_companion(0, "comp_maren")
 	wa.companion_party.apply_deed(0, "raid_caravan", 1.0)
-	wa.companion_party.trigger_camp_banter(0, 1440 * 15)
+	wa.companion_party.trigger_camp_banter(0, 9007199254741007) # > 2^53 camp_tick hex64 round-trip!
 
+	wa.property_deeds.register_property({
+		"building_id": 89,
+		"settlement_id": 1001,
+		"building_type": "cottage",
+		"lot": [1000, 1000, 1224, 1224],
+		"deed_value": 300,
+		"plan_seed": 9007199254741009, # > 2^53 plan_seed hex64 round-trip!
+	})
 	wa.buy_property(0, 12)
 	wa.property_deeds.stash_deposit(0, 12, "wpn.blade.arming", 1)
 	wa.property_deeds.record_notable_death(72057594037929019, 1440 * 30)
@@ -662,6 +718,7 @@ func _gate_p6_save_load_and_adversarial() -> void:
 	var lr := wb.load_json(raw_json)
 	var rt_ok := hex_edges_ok and bool(lr["ok"]) \
 		and wb.world_seed == wa.world_seed and wb.current_tick == wa.current_tick \
+		and int(wb.property_deeds.get_property(89)["plan_seed"]) == 9007199254741009 \
 		and wb.state_hash() == pre_state and wb.slot_hash(0) == pre_s0 and wb.slot_hash(1) == pre_s1
 
 	# Post-load forward determinism parity: apply identical commands to BOTH original and restored worlds!
@@ -672,15 +729,23 @@ func _gate_p6_save_load_and_adversarial() -> void:
 	wa.property_deeds.run_upkeep_cycle(0, 1)
 	wb.property_deeds.run_upkeep_cycle(0, 1)
 	var fwd_parity := wa.state_hash() == wb.state_hash() and wa.slot_hash(0) == wb.slot_hash(0)
-	_check("P6", rt_ok and fwd_parity,
-		"Lossless hex64 int64 JSON save/load bit-identical (H=%s, s0=%s, s1=%s) + post-load forward parity exact (H2=%s)" % [
+	# Also verify leave_player with owned deeds cleanly releases property & round-trips!
+	var wc := _ProgressionWorld.new(1)
+	wc.load_json(raw_json)
+	var lv_res := wc.leave_player(0)
+	var wd := _ProgressionWorld.new(1)
+	var lv_rt := wd.load_json(wc.save_json())
+	_check("P6", rt_ok and fwd_parity and bool(lv_res["ok"]) and bool(lv_rt["ok"]),
+		"Lossless hex64 int64 JSON save/load bit-identical (H=%s, s0=%s, s1=%s; camp_tick & plan_seed > 2^53) + post-load forward parity exact (H2=%s) + leave_player deed release RT exact" % [
 			pre_state, pre_s0, pre_s1, wa.state_hash()
 		])
 
 	# Adversarial hardening suite (must reject cleanly with 0 script errors & 0 state mutation!)
 	var guard_h := wb.state_hash()
 	var adv_failures: Array[String] = []
+	var adv_counts: Array[int] = [0]
 	var expect_fail := func(label: String, res: Dictionary) -> void:
+		adv_counts[0] = adv_counts[0] + 1
 		if bool(res.get("ok", false)):
 			adv_failures.append(label)
 
@@ -688,52 +753,116 @@ func _gate_p6_save_load_and_adversarial() -> void:
 	expect_fail.call("empty_json", wb.load_json(""))
 	expect_fail.call("tampered_checksum", wb.load_json(raw_json.replace(pre_state, "0000000000000000")))
 	expect_fail.call("wrong_format", wb.load_snapshot({"format": "bogus", "version": 99, "state_hash_hex": "0000000000000000"}))
+	expect_fail.call("non_string_format", wb.load_snapshot({"format": {}, "version": 1, "state_hash_hex": []}))
+	expect_fail.call("slot_key_overflow", _Rng.parse_slot_key("999999999999999999999999"))
+	expect_fail.call("slot_key_leading_zero", _Rng.parse_slot_key("00"))
 
-	# Deep checksum-resigned structural attacks
-	var resign := func(d: Dictionary) -> Dictionary:
+	# Deep checksum-resigned structural & type-safety attacks
+	var resign_sub := func(d: Dictionary) -> void:
 		d.erase("state_hash_hex")
 		d["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(d))
+	var resign_world := func(d: Dictionary) -> Dictionary:
+		for sk: String in ["weapon_skills", "faction_ledger", "companion_party", "property_deeds"]:
+			if d.get(sk) is Dictionary:
+				resign_sub.call(d[sk] as Dictionary)
+		resign_sub.call(d)
 		return d
+	var try_resigned := func(label: String, mutator: Callable) -> void:
+		var s: Dictionary = JSON.parse_string(raw_json)
+		mutator.call(s)
+		expect_fail.call(label, wb.load_snapshot(resign_world.call(s)))
 
-	# Attack 1: negative slot key inside weapon_skills
-	var s_neg_slot: Dictionary = JSON.parse_string(raw_json)
-	var ws_sub: Dictionary = s_neg_slot["weapon_skills"]
-	ws_sub.erase("state_hash_hex")
-	(ws_sub["slots"] as Dictionary)["-2"] = {"skills": {}}
-	ws_sub["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(ws_sub))
-	expect_fail.call("neg_slot_snap", wb.load_snapshot(resign.call(s_neg_slot)))
+	try_resigned.call("neg_slot_snap", func(s: Dictionary) -> void:
+		(s["weapon_skills"]["slots"] as Dictionary)["-2"] = {"skills": {}}
+	)
+	try_resigned.call("unknown_family_snap", func(s: Dictionary) -> void:
+		(((s["weapon_skills"]["slots"] as Dictionary)["0"] as Dictionary)["skills"] as Dictionary)["laser"] = {"level": 50, "xp": 500, "unlocked_perks": [], "uses_by_action": {}}
+	)
+	try_resigned.call("locked_perk_lvl0_snap", func(s: Dictionary) -> void:
+		var bl: Dictionary = s["weapon_skills"]["slots"]["1"]["skills"]["blade"]
+		bl["unlocked_perks"] = ["blade_100"]
+	)
+	try_resigned.call("dup_perk_snap", func(s: Dictionary) -> void:
+		var bl: Dictionary = s["weapon_skills"]["slots"]["0"]["skills"]["blade"]
+		bl["unlocked_perks"] = ["blade_25", "blade_25"]
+	)
+	try_resigned.call("xp_lvl_mismatch_snap", func(s: Dictionary) -> void:
+		var bl: Dictionary = s["weapon_skills"]["slots"]["1"]["skills"]["blade"]
+		bl["level"] = 0
+		bl["xp"] = 5000
+	)
+	try_resigned.call("bad_xp_in_lvl_type_snap", func(s: Dictionary) -> void:
+		s["weapon_skills"]["slots"]["0"]["skills"]["blade"]["xp_in_level"] = {"bad": 1}
+	)
+	try_resigned.call("slot_hex_mismatch_snap", func(s: Dictionary) -> void:
+		s["weapon_skills"]["slots"]["0"]["player_slot_hex"] = _Rng.to_hex64(1)
+	)
+	try_resigned.call("fl_bad_vote_entry_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["factions"]["iron_crown"]["motions"][mid]["player_votes"]["0"] = 12345
+	)
+	try_resigned.call("fl_bad_ballot_entry_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["factions"]["iron_crown"]["motions"][mid]["result"]["ballots"] = ["not_a_dict"]
+	)
+	try_resigned.call("fl_bad_setl_entry_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["slots"]["0"]["settlements"]["1001"] = "corrupt"
+	)
+	try_resigned.call("fl_bad_deed_log_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["slots"]["0"]["deed_log"] = [42]
+	)
+	try_resigned.call("fl_bad_verb_log_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["slots"]["0"]["verb_log"] = [42]
+	)
+	try_resigned.call("fl_unknown_motion_kind_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["factions"]["iron_crown"]["motions"][mid]["motion_kind"] = "ban_gravity"
+	)
+	try_resigned.call("fl_out_of_range_fame_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["slots"]["0"]["factions"]["iron_crown"]["fame"] = -500
+	)
+	try_resigned.call("party_over_4_snap", func(s: Dictionary) -> void:
+		var r0: Array = s["companion_party"]["slots"]["0"]["roster"]
+		r0.append(r0[0].duplicate(true))
+	)
+	try_resigned.call("cp_bad_react_hist_snap", func(s: Dictionary) -> void:
+		s["companion_party"]["slots"]["0"]["roster"][0]["reaction_history"] = [999]
+	)
+	try_resigned.call("cp_bad_banter_entry_snap", func(s: Dictionary) -> void:
+		s["companion_party"]["slots"]["0"]["banter_log"] = [999]
+	)
+	try_resigned.call("cp_active_and_departed_snap", func(s: Dictionary) -> void:
+		s["companion_party"]["slots"]["0"]["departed"]["comp_alden"] = {"status": "walked_out", "final_approval": -80}
+	)
+	try_resigned.call("cp_bad_roster_order_snap", func(s: Dictionary) -> void:
+		s["companion_party"]["slots"]["0"]["roster"][0]["current_order"] = "self_destruct"
+	)
+	try_resigned.call("dup_property_owner_snap", func(s: Dictionary) -> void:
+		(s["property_deeds"]["slots"]["1"]["deed_ids"] as Array).append(12)
+	)
+	try_resigned.call("pd_bad_history_snap", func(s: Dictionary) -> void:
+		s["property_deeds"]["slots"]["0"]["history"] = ["not_a_dict"]
+	)
+	try_resigned.call("pd_inverted_lot_snap", func(s: Dictionary) -> void:
+		s["property_deeds"]["properties"]["12"]["lot"] = [288, 288, 64, 64]
+	)
+	try_resigned.call("pd_neg_deed_val_snap", func(s: Dictionary) -> void:
+		s["property_deeds"]["properties"]["12"]["deed_value"] = -500
+	)
+	try_resigned.call("pd_hearth_mismatch_snap", func(s: Dictionary) -> void:
+		s["property_deeds"]["properties"]["19"]["hearth_home"] = false
+	)
+	try_resigned.call("world_seed_mismatch_snap", func(s: Dictionary) -> void:
+		s["faction_ledger"]["world_seed_hex"] = _Rng.to_hex64(999999)
+	)
+	try_resigned.call("world_bad_home_setl_snap", func(s: Dictionary) -> void:
+		s["slots"]["0"]["home_settlement_id"] = 999999
+	)
 
-	# Attack 2: unknown weapon family injected into snapshot
-	var s_bad_fam: Dictionary = JSON.parse_string(raw_json)
-	var ws_sub2: Dictionary = s_bad_fam["weapon_skills"]
-	ws_sub2.erase("state_hash_hex")
-	(((ws_sub2["slots"] as Dictionary)["0"] as Dictionary)["skills"] as Dictionary)["laser"] = {"level": 50, "xp": 500, "unlocked_perks": [], "uses_by_action": {}}
-	ws_sub2["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(ws_sub2))
-	expect_fail.call("unknown_family_snap", wb.load_snapshot(resign.call(s_bad_fam)))
-
-	# Attack 3: party roster exceeding MAX_PARTY_SIZE = 4 in snapshot
-	var s_over_party: Dictionary = JSON.parse_string(raw_json)
-	var cp_sub: Dictionary = s_over_party["companion_party"]
-	cp_sub.erase("state_hash_hex")
-	var r0: Array = ((cp_sub["slots"] as Dictionary)["0"] as Dictionary)["roster"]
-	r0.append(r0[0].duplicate(true)) # 5 entries!
-	cp_sub["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(cp_sub))
-	expect_fail.call("party_over_4_snap", wb.load_snapshot(resign.call(s_over_party)))
-
-	# Attack 4: duplicate property ownership across Slot 0 & Slot 1 in snapshot
-	var s_dup_deed: Dictionary = JSON.parse_string(raw_json)
-	var pd_sub: Dictionary = s_dup_deed["property_deeds"]
-	pd_sub.erase("state_hash_hex")
-	(((pd_sub["slots"] as Dictionary)["1"] as Dictionary)["deed_ids"] as Array).append(12)
-	pd_sub["state_hash_hex"] = _Rng.to_hex64(_Rng.hash_variant(pd_sub))
-	expect_fail.call("dup_property_owner_snap", wb.load_snapshot(resign.call(s_dup_deed)))
-
-	# Attack 5: NaN / Inf / negative slots / invalid IDs / bool-as-int runtime attacks
+	# Runtime adversarial attacks: NaN / Inf / overflow / negative slots / invalid IDs
 	expect_fail.call("nan_skill_rate", wb.weapon_skills.configure({"skill_rate": NAN}))
 	expect_fail.call("inf_perk_pace", wb.weapon_skills.configure({"perk_pace": INF}))
 	expect_fail.call("nan_deed_mag", wb.faction_ledger.record_deed(0, "iron_crown", "help_poor", 1001, NAN))
 	expect_fail.call("inf_comp_mag", wb.companion_party.apply_deed(0, "help_poor", INF))
 	expect_fail.call("nan_upkeep", wb.property_deeds.configure_upkeep(NAN))
+	expect_fail.call("tick_overflow", wb.advance_ticks(9223372036854775807))
 	expect_fail.call("neg_slot_join", wb.join_player(-5, "Hacker", 100, 1001))
 	expect_fail.call("neg_coin_join", wb.join_player(4, "Broke", -50, 1001))
 	expect_fail.call("bad_setl_join", wb.join_player(4, "Nowhere", 100, 999999))
@@ -742,15 +871,18 @@ func _gate_p6_save_load_and_adversarial() -> void:
 	expect_fail.call("bad_motion", wb.faction_ledger.propose_motion(0, "iron_crown", "ban_gravity"))
 	expect_fail.call("bad_order", wb.companion_party.issue_order(0, "self_destruct"))
 
+	var adv_total: int = adv_counts[0]
 	var state_intact := wb.state_hash() == guard_h
-	_check("P6", adv_failures.is_empty() and state_intact,
-		"Adversarial hardening (20/20 vectors): malformed JSON, tampered checksum, deep resigned corruptions, NaN/Inf, negative slots & invalid IDs rejected with 0 state mutation (failures=%s)" % str(adv_failures))
+	_check("P6", adv_total >= 45 and adv_failures.is_empty() and state_intact,
+		"Adversarial hardening (%d/%d vectors): malformed JSON, tampered checksum, deep resigned type/invariant corruptions, int64 overflows, NaN/Inf, negative slots & invalid IDs rejected with 0 script errors & 0 state mutation (failures=%s)" % [
+			adv_total - adv_failures.size(), adv_total, str(adv_failures)
+		])
 
 	_metrics["save_load"] = {
 		"world_seed_hex": _Rng.to_hex64(wa.world_seed),
 		"pre_load_hash": pre_state,
 		"post_load_forward_hash": wa.state_hash(),
-		"adversarial_vectors_passed": 20 - adv_failures.size(),
+		"adversarial_vectors_passed": adv_total - adv_failures.size(),
 	}
 
 

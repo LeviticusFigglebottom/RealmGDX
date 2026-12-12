@@ -379,8 +379,8 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 	var base_xp_f := float(ACTION_BASE_XP[action])
 	if opts.has("xp_override"):
 		var ov: Variant = opts["xp_override"]
-		if not _Rng.is_valid_finite_number(ov) or float(ov) <= 0.0:
-			return {"ok": false, "error": "xp_override must be a positive finite number"}
+		if not _Rng.is_valid_finite_number(ov) or float(ov) <= 0.0 or float(ov) > 100000.0:
+			return {"ok": false, "error": "xp_override must be a finite number in (0, 100000]"}
 		base_xp_f = float(ov)
 
 	var threat_mult := 1.0
@@ -390,9 +390,17 @@ func record_combat_use(player_slot: int, weapon_or_family: String, action: Strin
 			return {"ok": false, "error": "threat_mult must be finite in (0, 5]"}
 		threat_mult = float(tm)
 
-	var target_kind := String(opts.get("target_kind", "live_foe"))
-	if opts.has("is_training_dummy") and bool(opts["is_training_dummy"]):
-		target_kind = "training_dummy"
+	var target_kind := "live_foe"
+	if opts.has("target_kind"):
+		if not (opts["target_kind"] is String):
+			return {"ok": false, "error": "target_kind must be a String"}
+		target_kind = String(opts["target_kind"])
+	if opts.has("is_training_dummy"):
+		var itd: Variant = opts["is_training_dummy"]
+		if not (itd is bool):
+			return {"ok": false, "error": "is_training_dummy must be a bool"}
+		if bool(itd):
+			target_kind = "training_dummy"
 	if opts.has("risk_factor"):
 		var rf: Variant = opts["risk_factor"]
 		if not _Rng.is_valid_finite_number(rf) or float(rf) < 0.0:
@@ -675,11 +683,13 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "snapshot must be a Dictionary"}
 	var d: Dictionary = snap
-	if String(d.get("format", "")) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
 		return {"ok": false, "error": "incompatible weapon_skills snapshot format/version"}
 
 	if require_checksum or d.has("state_hash_hex"):
-		var claimed := String(d.get("state_hash_hex", ""))
+		if not (d.get("state_hash_hex") is String):
+			return {"ok": false, "error": "weapon_skills state_hash_hex must be String"}
+		var claimed := String(d["state_hash_hex"])
 		var check_copy := d.duplicate(true)
 		check_copy.erase("state_hash_hex")
 		var expected := _Rng.to_hex64(_Rng.hash_variant(check_copy))
@@ -693,6 +703,8 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	if not (d.get("slots") is Dictionary):
 		return {"ok": false, "error": "slots must be a Dictionary"}
 
+	var next_pp := float(d["perk_pace"])
+	var max_total_xp := total_xp_for_level(MAX_SKILL_LEVEL)
 	var parsed_slots: Dictionary = {}
 	var raw_slots: Dictionary = d["slots"]
 	for k: Variant in raw_slots.keys():
@@ -706,9 +718,10 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 		var sd: Dictionary = sv
 		if sd.has("player_slot_hex"):
 			var hx := _Rng.from_hex64(sd["player_slot_hex"])
-			if not bool(hx["ok"]) or int(hx["value"]) < 0:
-				return {"ok": false, "error": "invalid player_slot_hex"}
-			slot_id = int(hx["value"])
+			if not bool(hx["ok"]) or int(hx["value"]) < 0 or int(hx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in weapon_skills" % slot_id}
 		if not (sd.get("skills") is Dictionary):
 			return {"ok": false, "error": "slot skills missing"}
 		var raw_sk: Dictionary = sd["skills"]
@@ -721,18 +734,45 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 				return {"ok": false, "error": "invalid level/xp in %s" % fam}
 			var lvl := int(fs["level"])
 			var xp := int(fs["xp"])
-			if lvl < 0 or lvl > MAX_SKILL_LEVEL or xp < 0 or xp < total_xp_for_level(lvl):
-				return {"ok": false, "error": "out-of-range or inconsistent level/xp in %s" % fam}
+			if lvl < 0 or lvl > MAX_SKILL_LEVEL or xp < 0 or xp > max_total_xp:
+				return {"ok": false, "error": "out-of-range level/xp in %s" % fam}
+			# Verify exact XP <-> level & xp_in_level mathematical consistency
+			var exp_lvl := 0
+			var exp_rem := xp
+			while exp_lvl < MAX_SKILL_LEVEL:
+				var stp := xp_for_level_step(exp_lvl)
+				if exp_rem >= stp:
+					exp_rem -= stp
+					exp_lvl += 1
+				else:
+					break
+			if lvl != exp_lvl:
+				return {"ok": false, "error": "inconsistent level/xp in %s (got lvl %d for xp %d, expected %d)" % [fam, lvl, xp, exp_lvl]}
+			if fs.has("xp_in_level"):
+				if not _Rng.is_valid_int(fs["xp_in_level"]) or int(fs["xp_in_level"]) != exp_rem:
+					return {"ok": false, "error": "invalid or inconsistent xp_in_level in %s" % fam}
 			if not (fs.get("unlocked_perks") is Array) or not (fs.get("uses_by_action") is Dictionary):
 				return {"ok": false, "error": "malformed perks/uses in %s" % fam}
+			var seen_perks: Dictionary = {}
 			var clean_perks: Array[String] = []
 			for pv: Variant in fs["unlocked_perks"]:
+				if not (pv is String):
+					return {"ok": false, "error": "perk entry must be String in %s" % fam}
 				var pid := String(pv)
 				if not perks_by_id.has(pid) or String((perks_by_id[pid] as Dictionary)["family"]) != fam:
 					return {"ok": false, "error": "invalid perk %s for family %s" % [pid, fam]}
+				if seen_perks.has(pid):
+					return {"ok": false, "error": "duplicate perk %s in %s" % [pid, fam]}
+				var base_at := int((perks_by_id[pid] as Dictionary)["base_threshold"])
+				var req_lvl := clampi(int(round(float(base_at) * next_pp)), 10, MAX_SKILL_LEVEL)
+				if lvl < req_lvl:
+					return {"ok": false, "error": "unearned perk %s unlocked below level %d in %s" % [pid, req_lvl, fam]}
+				seen_perks[pid] = true
 				clean_perks.append(pid)
 			var clean_uba: Dictionary = {}
 			for ak: Variant in (fs["uses_by_action"] as Dictionary).keys():
+				if not (ak is String) or not ACTION_BASE_XP.has(String(ak)):
+					return {"ok": false, "error": "unknown action in uses_by_action: %s" % str(ak)}
 				var av: Variant = (fs["uses_by_action"] as Dictionary)[ak]
 				if not _Rng.is_valid_int(av) or int(av) < 0:
 					return {"ok": false, "error": "invalid action use count"}
@@ -741,23 +781,26 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 				or not _Rng.is_valid_int(fs.get("dummy_uses", 0)) or int(fs.get("dummy_uses", 0)) < 0 \
 				or not _Rng.is_valid_int(fs.get("dummy_xp_gained", 0)) or int(fs.get("dummy_xp_gained", 0)) < 0:
 				return {"ok": false, "error": "invalid telemetry counters"}
+			var dummy_xp := int(fs.get("dummy_xp_gained", 0))
+			if dummy_xp > DUMMY_XP_CAP or dummy_xp > xp:
+				return {"ok": false, "error": "invalid dummy_xp_gained exceeding cap or total xp"}
 			clean_sk[fam] = {
 				"family": fam,
 				"level": lvl,
 				"xp": xp,
-				"xp_in_level": int(fs.get("xp_in_level", 0)),
+				"xp_in_level": exp_rem,
 				"xp_to_next": xp_for_level_step(lvl),
 				"rank_tier": rank_tier_for_level(lvl),
 				"unlocked_perks": clean_perks,
 				"live_uses": int(fs.get("live_uses", 0)),
 				"dummy_uses": int(fs.get("dummy_uses", 0)),
-				"dummy_xp_gained": int(fs.get("dummy_xp_gained", 0)),
+				"dummy_xp_gained": dummy_xp,
 				"uses_by_action": clean_uba,
 			}
 		# Reject unknown extra families
 		for ek: Variant in raw_sk.keys():
-			if not CANONICAL_FAMILIES.has(String(ek)):
-				return {"ok": false, "error": "unknown weapon family in snapshot: %s" % String(ek)}
+			if not (ek is String) or not CANONICAL_FAMILIES.has(String(ek)):
+				return {"ok": false, "error": "unknown weapon family in snapshot: %s" % str(ek)}
 		if not _Rng.is_valid_int(sd.get("total_combat_uses", 0)) or int(sd.get("total_combat_uses", 0)) < 0:
 			return {"ok": false, "error": "invalid total_combat_uses"}
 		parsed_slots[slot_id] = {
@@ -768,6 +811,6 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 
 	# Atomic swap
 	skill_rate = float(d["skill_rate"])
-	perk_pace = float(d["perk_pace"])
+	perk_pace = next_pp
 	_slots = parsed_slots
 	return {"ok": true}

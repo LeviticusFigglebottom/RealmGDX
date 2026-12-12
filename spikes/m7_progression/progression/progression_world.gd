@@ -95,15 +95,28 @@ func active_slots() -> Array[int]:
 func advance_ticks(delta_ticks: int) -> Dictionary:
 	if not _Rng.is_valid_int(delta_ticks) or delta_ticks < 0:
 		return {"ok": false, "error": "delta_ticks must be non-negative int"}
-	current_tick += delta_ticks
+	var nxt := _Rng.add_int_safe(current_tick, delta_ticks)
+	if not bool(nxt["ok"]):
+		return {"ok": false, "error": "current_tick overflow"}
+	current_tick = int(nxt["value"])
 	return {"ok": true, "current_tick": current_tick}
 
 
-## Route a live player deed simultaneously through FactionLedger (reputation + spillover)
+## Route a live player deed atomically through FactionLedger (reputation + spillover)
 ## and CompanionParty (8-axis approval reactions + loyalty/warning/walkout thresholds).
 func dispatch_deed(player_slot: int, faction_id: String, deed_kind: String, settlement_id: int = 1001, magnitude: float = 1.0, opts: Dictionary = {}) -> Dictionary:
 	if not has_slot(player_slot):
 		return {"ok": false, "error": "unregistered player_slot"}
+	# Pre-validate BOTH subsystems BEFORE mutating either (100% atomic on error!)
+	if not faction_ledger.factions.has(faction_id):
+		return {"ok": false, "error": "unknown faction_id: %s" % faction_id}
+	if not _Rng.is_valid_finite_number(magnitude) or magnitude <= 0.0 or magnitude > 5.0:
+		return {"ok": false, "error": "magnitude must be finite in (0, 5]"}
+	if settlement_id < 0 or (settlement_id > 0 and not faction_ledger.settlements.has(settlement_id)):
+		return {"ok": false, "error": "invalid or unknown settlement_id: %d" % settlement_id}
+	if faction_ledger.resolve_canonical_deed(deed_kind).is_empty() or companion_party.resolve_canonical_deed(deed_kind).is_empty():
+		return {"ok": false, "error": "unknown deed_kind: %s" % deed_kind}
+
 	var fac_res := faction_ledger.record_deed(player_slot, faction_id, deed_kind, settlement_id, magnitude, opts)
 	if not bool(fac_res["ok"]):
 		return fac_res
@@ -183,11 +196,13 @@ func load_snapshot(snap: Variant) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "snapshot must be a Dictionary"}
 	var d: Dictionary = snap
-	if String(d.get("format", "")) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
 		return {"ok": false, "error": "incompatible world snapshot format/version"}
 
 	# Verify outer checksum strictly
-	var claimed := String(d.get("state_hash_hex", ""))
+	if not (d.get("state_hash_hex") is String):
+		return {"ok": false, "error": "missing or invalid outer checksum"}
+	var claimed := String(d["state_hash_hex"])
 	if claimed.length() != 16:
 		return {"ok": false, "error": "missing or invalid outer checksum"}
 	var cp := d.duplicate(true)
@@ -216,37 +231,48 @@ func load_snapshot(snap: Variant) -> Dictionary:
 		var sd: Dictionary = sv
 		if sd.has("player_slot_hex"):
 			var shx := _Rng.from_hex64(sd["player_slot_hex"])
-			if not bool(shx["ok"]) or int(shx["value"]) < 0:
-				return {"ok": false, "error": "invalid player_slot_hex"}
-			slot_id = int(shx["value"])
-		var jt := int(sd.get("joined_tick", 0))
+			if not bool(shx["ok"]) or int(shx["value"]) < 0 or int(shx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in world snapshot" % slot_id}
+		var jt := 0
 		if sd.has("joined_tick_hex"):
 			var jhx := _Rng.from_hex64(sd["joined_tick_hex"])
 			if not bool(jhx["ok"]) or int(jhx["value"]) < 0:
 				return {"ok": false, "error": "invalid joined_tick_hex"}
 			jt = int(jhx["value"])
-		var dname := String(sd.get("display_name", "")).strip_edges()
+		elif sd.has("joined_tick"):
+			if not _Rng.is_valid_int(sd["joined_tick"]) or int(sd["joined_tick"]) < 0:
+				return {"ok": false, "error": "invalid joined_tick"}
+			jt = int(sd["joined_tick"])
+		if not (sd.get("display_name") is String):
+			return {"ok": false, "error": "display_name must be String in snapshot"}
+		var dname := String(sd["display_name"]).strip_edges()
 		if dname.is_empty():
 			return {"ok": false, "error": "empty display_name in snapshot"}
+		if not _Rng.is_valid_int(sd.get("home_settlement_id", 1001)):
+			return {"ok": false, "error": "invalid home_settlement_id in snapshot"}
+		var home_sid := int(sd.get("home_settlement_id", 1001))
 		parsed_slots[slot_id] = {
 			"player_slot": slot_id,
 			"display_name": dname,
-			"home_settlement_id": int(sd.get("home_settlement_id", 1001)),
+			"home_settlement_id": home_sid,
 			"joined_tick": jt,
 		}
 
 	# Validate all 4 subsystems into fresh staging instances BEFORE mutating live state (100% atomic!)
+	var seed_val := int(ws_hx["value"])
 	var next_ws := _WeaponSkills.new()
 	var r1 := next_ws.from_dict(d.get("weapon_skills"), true)
 	if not bool(r1["ok"]):
 		return {"ok": false, "error": "weapon_skills: " + String(r1["error"])}
 
-	var next_fl := _FactionLedger.new(int(ws_hx["value"]))
+	var next_fl := _FactionLedger.new(seed_val)
 	var r2 := next_fl.from_dict(d.get("faction_ledger"), true)
 	if not bool(r2["ok"]):
 		return {"ok": false, "error": "faction_ledger: " + String(r2["error"])}
 
-	var next_cp := _CompanionParty.new(int(ws_hx["value"]))
+	var next_cp := _CompanionParty.new(seed_val)
 	var r3 := next_cp.from_dict(d.get("companion_party"), true)
 	if not bool(r3["ok"]):
 		return {"ok": false, "error": "companion_party: " + String(r3["error"])}
@@ -256,7 +282,14 @@ func load_snapshot(snap: Variant) -> Dictionary:
 	if not bool(r4["ok"]):
 		return {"ok": false, "error": "property_deeds: " + String(r4["error"])}
 
-	# Cross-module slot consistency check
+	# Cross-module seed, settlement, and slot consistency checks
+	if next_fl.world_seed != seed_val or next_cp.world_seed != seed_val:
+		return {"ok": false, "error": "cross-module world_seed mismatch"}
+	for sid_v: Variant in parsed_slots.keys():
+		var hs := int((parsed_slots[sid_v] as Dictionary)["home_settlement_id"])
+		if not next_fl.settlements.has(hs):
+			return {"ok": false, "error": "unknown home_settlement_id %d in snapshot" % hs}
+
 	var expected_slots: Array[int] = []
 	for sid_v: Variant in parsed_slots.keys():
 		expected_slots.append(int(sid_v))
@@ -268,7 +301,7 @@ func load_snapshot(snap: Variant) -> Dictionary:
 		return {"ok": false, "error": "cross-module player_slot table mismatch"}
 
 	# Atomic swap
-	world_seed = int(ws_hx["value"])
+	world_seed = seed_val
 	current_tick = int(tk_hx["value"])
 	_slots = parsed_slots
 	weapon_skills = next_ws

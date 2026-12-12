@@ -180,16 +180,38 @@ static func is_valid_slot(v: Variant) -> bool:
 	return int(v) >= 0
 
 
-## Parse a JSON dictionary key as a non-negative integer slot (rejects negative/alpha keys).
+const INT64_MAX := 9223372036854775807
+const INT64_MIN := -9223372036854775807 - 1
+const INT64_MAX_STR := "9223372036854775807"
+
+
+## Checked signed 64-bit integer addition (rejects overflow/underflow without wrap).
+static func add_int_safe(a: int, b: int) -> Dictionary:
+	if b > 0 and a > INT64_MAX - b:
+		return {"ok": false, "value": 0, "error": "int64 overflow"}
+	if b < 0 and a < INT64_MIN - b:
+		return {"ok": false, "value": 0, "error": "int64 underflow"}
+	return {"ok": true, "value": a + b, "error": ""}
+
+
+## Parse a JSON dictionary key as a non-negative integer slot (rejects negative, leading zeros, alpha, or int64 overflow without engine errors).
 static func parse_slot_key(k: Variant) -> Dictionary:
+	if not (k is String or k is int):
+		return {"ok": false, "slot": -1, "error": "slot key must be String or int"}
 	var s := str(k).strip_edges()
 	if s.is_empty():
 		return {"ok": false, "slot": -1, "error": "empty slot key"}
+	if s.length() > 1 and s.unicode_at(0) == 48:
+		return {"ok": false, "slot": -1, "error": "non-canonical leading zero in slot key: %s" % s}
+	if s.length() > 19:
+		return {"ok": false, "slot": -1, "error": "slot key int64 overflow: %s" % s}
 	for i in s.length():
 		var c := s.unicode_at(i)
 		if c < 48 or c > 57:
 			return {"ok": false, "slot": -1, "error": "non-digit slot key: %s" % s}
+	if s.length() == 19 and s > INT64_MAX_STR:
+		return {"ok": false, "slot": -1, "error": "slot key int64 overflow: %s" % s}
 	var val := s.to_int()
-	if val < 0:
-		return {"ok": false, "slot": -1, "error": "negative slot key: %s" % s}
+	if val < 0 or str(val) != s:
+		return {"ok": false, "slot": -1, "error": "invalid slot key: %s" % s}
 	return {"ok": true, "slot": val, "error": ""}

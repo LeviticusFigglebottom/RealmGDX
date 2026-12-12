@@ -115,6 +115,7 @@ const DEED_ALIASES: Dictionary = {
 	"smuggle_cargo": "deed.Theft",
 	"desecrate_shrine": "deed.Desecrate",
 	"consecrate_shrine": "deed.Consecrate",
+	"heal_wounded": "deed.Heal",
 }
 
 const RIVALRY_SPILLOVER_RATIO := 0.45
@@ -226,13 +227,50 @@ func _init_default_world() -> void:
 
 
 func register_faction(spec: Dictionary) -> Dictionary:
-	var fid := String(spec.get("id", "")).strip_edges()
+	if not (spec.get("id") is String):
+		return {"ok": false, "error": "faction id required"}
+	var fid := String(spec["id"]).strip_edges()
 	if fid.is_empty():
 		return {"ok": false, "error": "faction id required"}
+	if spec.has("lawful") and not (spec["lawful"] is bool):
+		return {"ok": false, "error": "lawful must be bool"}
+	if spec.has("max_infamy_for_rank") and (not _Rng.is_valid_int(spec["max_infamy_for_rank"]) or int(spec["max_infamy_for_rank"]) < 0):
+		return {"ok": false, "error": "max_infamy_for_rank must be non-negative int"}
+	if spec.has("rivals"):
+		if not (spec["rivals"] is Array):
+			return {"ok": false, "error": "rivals must be Array"}
+		for rv: Variant in spec["rivals"]:
+			if not (rv is String) or String(rv).strip_edges().is_empty():
+				return {"ok": false, "error": "rivals entries must be non-empty Strings"}
+	if spec.has("allies"):
+		if not (spec["allies"] is Array):
+			return {"ok": false, "error": "allies must be Array"}
+		for av: Variant in spec["allies"]:
+			if not (av is String) or String(av).strip_edges().is_empty():
+				return {"ok": false, "error": "allies entries must be non-empty Strings"}
+	if spec.has("ethos"):
+		if not (spec["ethos"] is Dictionary):
+			return {"ok": false, "error": "ethos must be Dictionary"}
+		for ek: Variant in (spec["ethos"] as Dictionary).keys():
+			if not (ek is String) or not _Rng.is_valid_int((spec["ethos"] as Dictionary)[ek]):
+				return {"ok": false, "error": "ethos values must be ints"}
+	if spec.has("councillors"):
+		if not (spec["councillors"] is Array):
+			return {"ok": false, "error": "councillors must be Array"}
+		for cv: Variant in spec["councillors"]:
+			if not (cv is Dictionary) or not _Rng.is_valid_int((cv as Dictionary).get("id")):
+				return {"ok": false, "error": "councillor entries must be Dictionaries with int id"}
+			var cd: Dictionary = cv
+			if cd.has("traits"):
+				if not (cd["traits"] is Dictionary):
+					return {"ok": false, "error": "councillor traits must be Dictionary"}
+				for tk: Variant in (cd["traits"] as Dictionary).keys():
+					if not (tk is String) or not _Rng.is_valid_int((cd["traits"] as Dictionary)[tk]):
+						return {"ok": false, "error": "councillor trait values must be ints"}
 	var entry := {
 		"id": fid,
-		"name": String(spec.get("name", fid)),
-		"kind": String(spec.get("kind", "realm")),
+		"name": String(spec["name"]) if (spec.get("name") is String) else fid,
+		"kind": String(spec["kind"]) if (spec.get("kind") is String) else "realm",
 		"lawful": bool(spec.get("lawful", true)),
 		"max_infamy_for_rank": int(spec.get("max_infamy_for_rank", 350)),
 		"rivals": (spec.get("rivals", []) as Array).duplicate(),
@@ -586,15 +624,27 @@ func invoke_rank_verb(player_slot: int, faction_id: String, verb_id: String, arg
 
 	# Verbs that delegate to council actions run their full validation cleanly
 	if verb_id == "sponsor_decree":
+		if not (args.get("motion_kind", "") is String):
+			return {"ok": false, "error": "motion_kind must be String"}
+		if args.has("title") and not (args["title"] is String):
+			return {"ok": false, "error": "title must be String"}
 		return propose_motion(player_slot, faction_id, String(args.get("motion_kind", "")), String(args.get("title", "")))
 	if verb_id == "petition_council":
+		if not (args.get("motion_id", "") is String):
+			return {"ok": false, "error": "motion_id must be String"}
+		if not _Rng.is_valid_int(args.get("councillor_id")):
+			return {"ok": false, "error": "councillor_id must be an int"}
+		if args.has("method") and not (args["method"] is String):
+			return {"ok": false, "error": "method must be String"}
 		return lobby_councillor(
 			player_slot, faction_id,
 			String(args.get("motion_id", "")),
-			int(args.get("councillor_id", 0)),
+			int(args["councillor_id"]),
 			String(args.get("method", "persuade"))
 		)
 	if verb_id == "cast_council_vote":
+		if not (args.get("motion_id", "") is String) or not (args.get("vote", "") is String):
+			return {"ok": false, "error": "motion_id and vote must be String"}
 		return cast_player_vote(
 			player_slot, faction_id,
 			String(args.get("motion_id", "")),
@@ -646,6 +696,17 @@ func propose_motion(player_slot: int, faction_id: String, motion_kind: String, t
 		return {"ok": false, "error": "rank_too_low", "required_rank": req_rank, "current_rank": int(frep["rank_index"])}
 	if int(frep["standing"]) < req_stand:
 		return {"ok": false, "error": "standing_too_low", "required_standing": req_stand, "current_standing": int(frep["standing"])}
+
+	var fac: Dictionary = factions[faction_id]
+	var motions: Dictionary = fac["motions"]
+	for ex_mid: Variant in motions.keys():
+		var ex_m: Dictionary = motions[ex_mid]
+		if String(ex_m.get("motion_kind", "")) == motion_kind and String(ex_m.get("status", "")) == "open":
+			return {"ok": false, "error": "duplicate_open_motion", "existing_motion_id": String(ex_mid), "motion_kind": motion_kind}
+	for ep_v: Variant in fac["enacted_policies"]:
+		var ep: Dictionary = ep_v
+		if String(ep.get("motion_kind", "")) == motion_kind:
+			return {"ok": false, "error": "policy_already_enacted", "motion_kind": motion_kind}
 
 	var mdef: Dictionary = MOTION_CATALOG[motion_kind]
 	var mid := "mot_%s_%03d" % [faction_id, _next_motion_seq]
@@ -840,6 +901,7 @@ func resolve_council_vote(faction_id: String, motion_id: String) -> Dictionary:
 			"weight": 1,
 			"score": snappedf(final_score, 0.01),
 			"baseline_score": snappedf(baseline_score, 0.01),
+			"standing_sway": snappedf(standing_sway, 0.01),
 			"lobby_sway": int(lobby),
 		})
 
@@ -884,6 +946,7 @@ func resolve_council_vote(faction_id: String, motion_id: String) -> Dictionary:
 		"baseline_npc_ayes": npc_ayes_baseline,
 		"baseline_npc_nays": npc_nays_baseline,
 		"baseline_passed": baseline_passed,
+		"standing_sway": snappedf(standing_sway, 0.01),
 		"swung_by_player": swung_by_player,
 		"policy_enacted": String(mot["motion_kind"]) if passed else "",
 		"policy_summary": String(mdef["policy_summary"]) if passed else "Motion defeated in council.",
@@ -980,11 +1043,13 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "faction snapshot must be a Dictionary"}
 	var d: Dictionary = snap
-	if String(d.get("format", "")) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
 		return {"ok": false, "error": "incompatible faction_ledger snapshot format/version"}
 
 	if require_checksum or d.has("state_hash_hex"):
-		var claimed := String(d.get("state_hash_hex", ""))
+		if not (d.get("state_hash_hex") is String):
+			return {"ok": false, "error": "faction_ledger state_hash_hex must be String"}
+		var claimed := String(d["state_hash_hex"])
 		var cp := d.duplicate(true)
 		cp.erase("state_hash_hex")
 		if claimed != _Rng.to_hex64(_Rng.hash_variant(cp)):
@@ -1001,6 +1066,8 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	var parsed_factions: Dictionary = {}
 	var raw_f: Dictionary = d["factions"]
 	for fk: Variant in raw_f.keys():
+		if not (fk is String):
+			return {"ok": false, "error": "faction key must be String"}
 		var fid := String(fk)
 		var fv: Variant = raw_f[fk]
 		if fid.is_empty() or not (fv is Dictionary):
@@ -1008,62 +1075,117 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 		var fd: Dictionary = (fv as Dictionary).duplicate(true)
 		if not (fd.get("rivals") is Array) or not (fd.get("allies") is Array) or not (fd.get("councillors") is Array) or not (fd.get("motions") is Dictionary) or not (fd.get("enacted_policies") is Array):
 			return {"ok": false, "error": "incomplete faction fields for %s" % fid}
+		if fd.has("lawful") and not (fd["lawful"] is bool):
+			return {"ok": false, "error": "invalid lawful flag for %s" % fid}
+		if fd.has("max_infamy_for_rank") and (not _Rng.is_valid_int(fd["max_infamy_for_rank"]) or int(fd["max_infamy_for_rank"]) < 0):
+			return {"ok": false, "error": "invalid max_infamy_for_rank for %s" % fid}
 		# Normalize ethos and councillor numeric ids/traits cleanly to int
-		if fd.get("ethos") is Dictionary:
+		if fd.has("ethos"):
+			if not (fd["ethos"] is Dictionary):
+				return {"ok": false, "error": "invalid ethos in %s" % fid}
 			var ce: Dictionary = {}
 			for ek: Variant in (fd["ethos"] as Dictionary).keys():
-				ce[String(ek)] = int((fd["ethos"] as Dictionary)[ek])
+				var ev: Variant = (fd["ethos"] as Dictionary)[ek]
+				if not (ek is String) or not _Rng.is_valid_int(ev):
+					return {"ok": false, "error": "invalid ethos entry in %s" % fid}
+				ce[String(ek)] = int(ev)
 			fd["ethos"] = ce
+		else:
+			fd["ethos"] = {}
 		var clean_c: Array = []
 		for cv: Variant in fd["councillors"]:
 			if not (cv is Dictionary) or not _Rng.is_valid_int((cv as Dictionary).get("id")):
 				return {"ok": false, "error": "invalid councillor entry"}
 			var cc: Dictionary = (cv as Dictionary).duplicate(true)
 			cc["id"] = int(cc["id"])
-			if cc.get("traits") is Dictionary:
+			if cc.has("traits"):
+				if not (cc["traits"] is Dictionary):
+					return {"ok": false, "error": "invalid councillor traits"}
 				var ct: Dictionary = {}
 				for tk: Variant in (cc["traits"] as Dictionary).keys():
-					ct[String(tk)] = int((cc["traits"] as Dictionary)[tk])
+					var tv: Variant = (cc["traits"] as Dictionary)[tk]
+					if not (tk is String) or not _Rng.is_valid_int(tv):
+						return {"ok": false, "error": "invalid councillor trait value"}
+					ct[String(tk)] = int(tv)
 				cc["traits"] = ct
+			else:
+				cc["traits"] = {}
 			clean_c.append(cc)
 		fd["councillors"] = clean_c
 		fd["max_infamy_for_rank"] = int(fd.get("max_infamy_for_rank", 350))
-		# Normalize motions integer fields
+		# Normalize and validate motions strictly
 		var clean_m: Dictionary = {}
 		for mk: Variant in (fd["motions"] as Dictionary).keys():
+			if not (mk is String):
+				return {"ok": false, "error": "motion key must be String"}
 			var mv: Variant = (fd["motions"] as Dictionary)[mk]
 			if not (mv is Dictionary):
 				return {"ok": false, "error": "malformed motion entry"}
 			var mm: Dictionary = (mv as Dictionary).duplicate(true)
+			if not (mm.get("motion_kind") is String) or not MOTION_CATALOG.has(String(mm["motion_kind"])):
+				return {"ok": false, "error": "unknown motion_kind in snapshot: %s" % str(mm.get("motion_kind", ""))}
+			if not (mm.get("status") is String) or not (String(mm["status"]) in ["open", "passed", "failed"]):
+				return {"ok": false, "error": "invalid motion status in snapshot"}
+			if not _Rng.is_valid_int(mm.get("sponsor_slot", 0)) or int(mm.get("sponsor_slot", 0)) < 0:
+				return {"ok": false, "error": "invalid sponsor_slot in motion"}
 			mm["sponsor_slot"] = int(mm.get("sponsor_slot", 0))
-			if mm.get("lobby_sway") is Dictionary:
-				var cl: Dictionary = {}
-				for lk: Variant in (mm["lobby_sway"] as Dictionary).keys():
-					cl[String(lk)] = int((mm["lobby_sway"] as Dictionary)[lk])
-				mm["lobby_sway"] = cl
-			if mm.get("player_votes") is Dictionary:
-				var cpv: Dictionary = {}
-				for pvk: Variant in (mm["player_votes"] as Dictionary).keys():
-					var pvd: Dictionary = ((mm["player_votes"] as Dictionary)[pvk] as Dictionary).duplicate(true)
-					pvd["player_slot"] = int(pvd.get("player_slot", 0))
-					pvd["weight"] = int(pvd.get("weight", 1))
-					cpv[String(pvk)] = pvd
-				mm["player_votes"] = cpv
-			if mm.get("result") is Dictionary and not (mm["result"] as Dictionary).is_empty():
-				var res: Dictionary = (mm["result"] as Dictionary).duplicate(true)
-				for ik: String in ["ayes", "nays", "abstains", "baseline_npc_ayes", "baseline_npc_nays"]:
-					if res.has(ik):
-						res[ik] = int(res[ik])
-				if res.get("ballots") is Array:
-					var cb: Array = []
-					for bv: Variant in res["ballots"]:
-						var bd: Dictionary = (bv as Dictionary).duplicate(true)
-						bd["id"] = int(bd.get("id", 0))
-						bd["weight"] = int(bd.get("weight", 1))
-						bd["lobby_sway"] = int(bd.get("lobby_sway", 0))
-						cb.append(bd)
-					res["ballots"] = cb
-				mm["result"] = res
+			if not (mm.get("lobby_sway") is Dictionary):
+				return {"ok": false, "error": "motion lobby_sway must be Dictionary"}
+			var cl: Dictionary = {}
+			for lk: Variant in (mm["lobby_sway"] as Dictionary).keys():
+				var lv: Variant = (mm["lobby_sway"] as Dictionary)[lk]
+				if not (lk is String) or not _Rng.is_valid_int(lv) or int(lv) < -60 or int(lv) > 60:
+					return {"ok": false, "error": "invalid lobby_sway entry"}
+				cl[String(lk)] = int(lv)
+			mm["lobby_sway"] = cl
+			if not (mm.get("player_votes") is Dictionary):
+				return {"ok": false, "error": "motion player_votes must be Dictionary"}
+			var cpv: Dictionary = {}
+			for pvk: Variant in (mm["player_votes"] as Dictionary).keys():
+				var pvv: Variant = (mm["player_votes"] as Dictionary)[pvk]
+				if not (pvv is Dictionary):
+					return {"ok": false, "error": "malformed player_vote entry"}
+				var pvd: Dictionary = (pvv as Dictionary).duplicate(true)
+				if not _Rng.is_valid_int(pvd.get("player_slot")) or int(pvd["player_slot"]) < 0:
+					return {"ok": false, "error": "invalid player_slot in player_votes"}
+				if not (pvd.get("vote") is String) or not (String(pvd["vote"]) in ["aye", "nay", "abstain"]):
+					return {"ok": false, "error": "invalid vote choice in player_votes"}
+				if not _Rng.is_valid_int(pvd.get("weight")) or int(pvd["weight"]) <= 0:
+					return {"ok": false, "error": "invalid vote weight in player_votes"}
+				pvd["player_slot"] = int(pvd["player_slot"])
+				pvd["weight"] = int(pvd["weight"])
+				cpv[String(pvk)] = pvd
+			mm["player_votes"] = cpv
+			if mm.has("result"):
+				if not (mm["result"] is Dictionary):
+					return {"ok": false, "error": "motion result must be Dictionary"}
+				if not (mm["result"] as Dictionary).is_empty():
+					var res: Dictionary = (mm["result"] as Dictionary).duplicate(true)
+					for ik: String in ["ayes", "nays", "abstains", "baseline_npc_ayes", "baseline_npc_nays"]:
+						if res.has(ik):
+							if not _Rng.is_valid_int(res[ik]) or int(res[ik]) < 0:
+								return {"ok": false, "error": "invalid tally field %s in motion result" % ik}
+							res[ik] = int(res[ik])
+					if res.has("standing_sway"):
+						if not _Rng.is_valid_finite_number(res["standing_sway"]):
+							return {"ok": false, "error": "invalid standing_sway in motion result"}
+						res["standing_sway"] = float(res["standing_sway"])
+					if res.has("ballots"):
+						if not (res["ballots"] is Array):
+							return {"ok": false, "error": "motion result ballots must be Array"}
+						var cb: Array = []
+						for bv: Variant in res["ballots"]:
+							if not (bv is Dictionary):
+								return {"ok": false, "error": "malformed ballot entry in motion result"}
+							var bd: Dictionary = (bv as Dictionary).duplicate(true)
+							if not _Rng.is_valid_int(bd.get("id", 0)) or not _Rng.is_valid_int(bd.get("weight", 1)) or not _Rng.is_valid_int(bd.get("lobby_sway", 0)):
+								return {"ok": false, "error": "invalid integer field in ballot entry"}
+							bd["id"] = int(bd.get("id", 0))
+							bd["weight"] = int(bd.get("weight", 1))
+							bd["lobby_sway"] = int(bd.get("lobby_sway", 0))
+							cb.append(bd)
+						res["ballots"] = cb
+					mm["result"] = res
 			clean_m[String(mk)] = mm
 		fd["motions"] = clean_m
 		var clean_ep: Array = []
@@ -1071,6 +1193,8 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 			if not (epv is Dictionary):
 				return {"ok": false, "error": "malformed enacted policy"}
 			var epd: Dictionary = (epv as Dictionary).duplicate(true)
+			if not _Rng.is_valid_int(epd.get("sponsor_slot", 0)) or not _Rng.is_valid_int(epd.get("ayes", 0)) or not _Rng.is_valid_int(epd.get("nays", 0)):
+				return {"ok": false, "error": "invalid integer field in enacted policy"}
 			epd["sponsor_slot"] = int(epd.get("sponsor_slot", 0))
 			epd["ayes"] = int(epd.get("ayes", 0))
 			epd["nays"] = int(epd.get("nays", 0))
@@ -1091,62 +1215,111 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 		var sd: Dictionary = sv
 		if sd.has("player_slot_hex"):
 			var hx := _Rng.from_hex64(sd["player_slot_hex"])
-			if not bool(hx["ok"]) or int(hx["value"]) < 0:
-				return {"ok": false, "error": "invalid player_slot_hex"}
-			slot_id = int(hx["value"])
+			if not bool(hx["ok"]) or int(hx["value"]) < 0 or int(hx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in faction_ledger" % slot_id}
 		if not (sd.get("factions") is Dictionary) or not (sd.get("settlements") is Dictionary):
 			return {"ok": false, "error": "slot missing factions/settlements"}
+		var raw_sf: Dictionary = sd["factions"]
+		for efk: Variant in raw_sf.keys():
+			if not (efk is String) or not parsed_factions.has(String(efk)):
+				return {"ok": false, "error": "unknown faction %s in slot %d" % [str(efk), slot_id]}
 		var clean_sf: Dictionary = {}
 		for fid: String in parsed_factions.keys():
-			if not ((sd["factions"] as Dictionary).get(fid) is Dictionary):
+			if not (raw_sf.get(fid) is Dictionary):
 				return {"ok": false, "error": "slot %d missing faction %s" % [slot_id, fid]}
-			var fr: Dictionary = (sd["factions"] as Dictionary)[fid]
+			var fr: Dictionary = raw_sf[fid]
 			if not _Rng.is_valid_int(fr.get("rank_index")) or int(fr["rank_index"]) < 0 or int(fr["rank_index"]) >= RANK_LADDER.size():
 				return {"ok": false, "error": "invalid rank_index in faction %s" % fid}
 			var ridx := int(fr["rank_index"])
-			if String(fr.get("rank_id", "")) != String((RANK_LADDER[ridx] as Dictionary)["id"]):
+			if not (fr.get("rank_id") is String) or String(fr["rank_id"]) != String((RANK_LADDER[ridx] as Dictionary)["id"]):
 				return {"ok": false, "error": "mismatched rank_id in faction %s" % fid}
+			if not _Rng.is_valid_int(fr.get("fame", 0)) or not _Rng.is_valid_int(fr.get("infamy", 0)) \
+				or not _Rng.is_valid_int(fr.get("trust", 0)) or not _Rng.is_valid_int(fr.get("standing", 0)) \
+				or not _Rng.is_valid_int(fr.get("positive_deeds", 0)) or not _Rng.is_valid_int(fr.get("negative_deeds", 0)):
+				return {"ok": false, "error": "invalid numeric reputation field in faction %s" % fid}
+			var f_fame := int(fr.get("fame", 0))
+			var f_infamy := int(fr.get("infamy", 0))
+			var f_trust := int(fr.get("trust", 0))
+			var f_standing := int(fr.get("standing", 0))
+			var f_pos := int(fr.get("positive_deeds", 0))
+			var f_neg := int(fr.get("negative_deeds", 0))
+			if f_fame < 0 or f_fame > 1000 or f_infamy < 0 or f_infamy > 1000 \
+				or f_trust < -1000 or f_trust > 1000 or f_standing < -1000 or f_standing > 1000 \
+				or f_pos < 0 or f_neg < 0:
+				return {"ok": false, "error": "out-of-range reputation value in faction %s" % fid}
 			var clean_vu: Dictionary = {}
-			if fr.get("verbs_used") is Dictionary:
+			if fr.has("verbs_used"):
+				if not (fr["verbs_used"] is Dictionary):
+					return {"ok": false, "error": "verbs_used must be Dictionary"}
 				for vk: Variant in (fr["verbs_used"] as Dictionary).keys():
-					clean_vu[String(vk)] = int((fr["verbs_used"] as Dictionary)[vk])
+					var vv: Variant = (fr["verbs_used"] as Dictionary)[vk]
+					if not (vk is String) or not _Rng.is_valid_int(vv) or int(vv) < 0:
+						return {"ok": false, "error": "invalid verbs_used entry"}
+					clean_vu[String(vk)] = int(vv)
 			clean_sf[fid] = {
 				"faction_id": fid,
-				"fame": clampi(int(fr.get("fame", 0)), 0, 1000),
-				"infamy": clampi(int(fr.get("infamy", 0)), 0, 1000),
-				"trust": clampi(int(fr.get("trust", 0)), -1000, 1000),
-				"standing": clampi(int(fr.get("standing", 0)), -1000, 1000),
+				"fame": f_fame,
+				"infamy": f_infamy,
+				"trust": f_trust,
+				"standing": f_standing,
 				"rank_index": ridx,
 				"rank_id": String((RANK_LADDER[ridx] as Dictionary)["id"]),
-				"positive_deeds": maxi(0, int(fr.get("positive_deeds", 0))),
-				"negative_deeds": maxi(0, int(fr.get("negative_deeds", 0))),
+				"positive_deeds": f_pos,
+				"negative_deeds": f_neg,
 				"verbs_used": clean_vu,
 			}
 		var clean_st: Dictionary = {}
 		for stk: Variant in (sd["settlements"] as Dictionary).keys():
 			var stpk := _Rng.parse_slot_key(stk)
 			if not bool(stpk["ok"]):
-				return {"ok": false, "error": "invalid settlement key: %s" % String(stk)}
+				return {"ok": false, "error": "invalid settlement key: %s" % str(stk)}
 			var st_id := int(stpk["slot"])
-			var sr: Dictionary = (sd["settlements"] as Dictionary)[stk]
+			if not settlements.has(st_id):
+				return {"ok": false, "error": "unknown settlement_id %d in snapshot" % st_id}
+			var srv: Variant = (sd["settlements"] as Dictionary)[stk]
+			if not (srv is Dictionary):
+				return {"ok": false, "error": "malformed settlement entry for %d" % st_id}
+			var sr: Dictionary = srv
+			if not _Rng.is_valid_int(sr.get("fame", 0)) or not _Rng.is_valid_int(sr.get("infamy", 0)) \
+				or not _Rng.is_valid_int(sr.get("trust", 0)) or not _Rng.is_valid_int(sr.get("standing", 0)):
+				return {"ok": false, "error": "invalid settlement reputation numbers for %d" % st_id}
+			var s_fame := int(sr.get("fame", 0))
+			var s_infamy := int(sr.get("infamy", 0))
+			var s_trust := int(sr.get("trust", 0))
+			var s_standing := int(sr.get("standing", 0))
+			if s_fame < 0 or s_fame > 1000 or s_infamy < 0 or s_infamy > 1000 \
+				or s_trust < -1000 or s_trust > 1000 or s_standing < -1000 or s_standing > 1000:
+				return {"ok": false, "error": "out-of-range settlement reputation for %d" % st_id}
 			clean_st[st_id] = {
 				"settlement_id": st_id,
-				"fame": clampi(int(sr.get("fame", 0)), 0, 1000),
-				"infamy": clampi(int(sr.get("infamy", 0)), 0, 1000),
-				"trust": clampi(int(sr.get("trust", 0)), -1000, 1000),
-				"standing": clampi(int(sr.get("standing", 0)), -1000, 1000),
+				"fame": s_fame,
+				"infamy": s_infamy,
+				"trust": s_trust,
+				"standing": s_standing,
 			}
 		var clean_dl: Array = []
-		if sd.get("deed_log") is Array:
+		if sd.has("deed_log"):
+			if not (sd["deed_log"] is Array):
+				return {"ok": false, "error": "deed_log must be Array"}
 			for dlv: Variant in sd["deed_log"]:
+				if not (dlv is Dictionary):
+					return {"ok": false, "error": "malformed deed_log entry"}
 				var dld: Dictionary = (dlv as Dictionary).duplicate(true)
 				for ik: String in ["settlement_id", "standing_delta", "trust_delta", "fame_delta", "infamy_delta"]:
 					if dld.has(ik):
+						if not _Rng.is_valid_int(dld[ik]):
+							return {"ok": false, "error": "invalid int field %s in deed_log" % ik}
 						dld[ik] = int(dld[ik])
 				clean_dl.append(dld)
 		var clean_vl: Array = []
-		if sd.get("verb_log") is Array:
+		if sd.has("verb_log"):
+			if not (sd["verb_log"] is Array):
+				return {"ok": false, "error": "verb_log must be Array"}
 			for vlv: Variant in sd["verb_log"]:
+				if not (vlv is Dictionary):
+					return {"ok": false, "error": "malformed verb_log entry"}
 				clean_vl.append((vlv as Dictionary).duplicate(true))
 		parsed_slots[slot_id] = {
 			"player_slot": slot_id,

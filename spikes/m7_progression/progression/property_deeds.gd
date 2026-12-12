@@ -199,6 +199,8 @@ func register_property(spec: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "duplicate building_id: %d" % bid}
 	if not _Rng.is_valid_int(spec.get("settlement_id")) or int(spec["settlement_id"]) <= 0:
 		return {"ok": false, "error": "settlement_id must be a positive int"}
+	if not (spec.get("building_type", "cottage") is String):
+		return {"ok": false, "error": "building_type must be a String"}
 	var btype := String(spec.get("building_type", "cottage"))
 	if not DWELLING_TYPES.has(btype):
 		return {"ok": false, "error": "non-dwelling building_type refused: %s" % btype}
@@ -220,6 +222,20 @@ func register_property(spec: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "deed_value must be positive int"}
 	if not _Rng.is_valid_int(spec.get("upkeep_cp", 10)) or int(spec.get("upkeep_cp", 10)) < 0:
 		return {"ok": false, "error": "upkeep_cp must be non-negative int"}
+	if spec.has("storeys") and (not _Rng.is_valid_int(spec["storeys"]) or int(spec["storeys"]) < 1 or int(spec["storeys"]) > 2):
+		return {"ok": false, "error": "storeys must be int in 1..2"}
+	if spec.has("plan_seed") and not _Rng.is_valid_int(spec["plan_seed"]):
+		return {"ok": false, "error": "plan_seed must be int"}
+	if spec.has("min_standing") and not _Rng.is_valid_int(spec["min_standing"]):
+		return {"ok": false, "error": "min_standing must be int"}
+	if spec.has("available_for_sale") and not (spec["available_for_sale"] is bool):
+		return {"ok": false, "error": "available_for_sale must be bool"}
+	if spec.has("npc_owner_id") and (not _Rng.is_valid_int(spec["npc_owner_id"]) or int(spec["npc_owner_id"]) < 0):
+		return {"ok": false, "error": "npc_owner_id must be non-negative int"}
+	if spec.has("npc_alive") and not (spec["npc_alive"] is bool):
+		return {"ok": false, "error": "npc_alive must be bool"}
+	if spec.has("will_heir_slot") and (not _Rng.is_valid_int(spec["will_heir_slot"]) or int(spec["will_heir_slot"]) < -1):
+		return {"ok": false, "error": "will_heir_slot must be int >= -1"}
 
 	var sid := int(spec["settlement_id"])
 	var chest_id := String(spec.get("storage_chest_id", "chest_s%d_b%d" % [sid, bid]))
@@ -278,6 +294,20 @@ func register_slot(player_slot: int, starting_coin_cp: int = 1000) -> Dictionary
 func unregister_slot(player_slot: int) -> Dictionary:
 	if not _Rng.is_valid_slot(player_slot) or not _slots.has(player_slot):
 		return {"ok": false, "error": "unknown player_slot"}
+	# Cleanly release any properties owned by this departing slot so no dangling owner_slot remains
+	var deed_ids: Array = (_slots[player_slot]["deed_ids"] as Array).duplicate()
+	for bid_v: Variant in deed_ids:
+		var bid := int(bid_v)
+		if properties.has(bid):
+			var prop: Dictionary = properties[bid]
+			if int(prop["owner_slot"]) == player_slot:
+				prop["owner_slot"] = -1
+				prop["acquisition"] = ""
+				prop["hearth_home"] = false
+				prop["tax_status"] = "exempt"
+				prop["tax_arrears_cp"] = 0
+				(prop["stash"] as Dictionary).clear()
+				prop["available_for_sale"] = (int(prop["npc_owner_id"]) == 0 and String(prop["condition"]) != "ruined")
 	_slots.erase(player_slot)
 	return {"ok": true, "player_slot": player_slot}
 
@@ -306,10 +336,14 @@ func adjust_coin(player_slot: int, delta_cp: int) -> Dictionary:
 	if not _Rng.is_valid_int(delta_cp):
 		return {"ok": false, "error": "delta_cp must be an int"}
 	var cur := int(_slots[player_slot]["coin_cp"])
-	if cur + delta_cp < 0:
+	var added := _Rng.add_int_safe(cur, delta_cp)
+	if not bool(added["ok"]):
+		return {"ok": false, "error": "coin_overflow"}
+	var next_val := int(added["value"])
+	if next_val < 0:
 		return {"ok": false, "error": "insufficient_coin"}
-	_slots[player_slot]["coin_cp"] = cur + delta_cp
-	return {"ok": true, "coin_cp": cur + delta_cp}
+	_slots[player_slot]["coin_cp"] = next_val
+	return {"ok": true, "coin_cp": next_val}
 
 
 func configure_upkeep(mult: float) -> Dictionary:
@@ -391,7 +425,7 @@ func record_notable_death(npc_owner_id: int, death_tick: int) -> Dictionary:
 	ids.sort()
 	for bid_v: Variant in ids:
 		var prop: Dictionary = properties[bid_v]
-		if int(prop["npc_owner_id"]) == npc_owner_id and int(prop["owner_slot"]) < 0:
+		if int(prop["npc_owner_id"]) == npc_owner_id and int(prop["owner_slot"]) < 0 and bool(prop["npc_alive"]):
 			prop["npc_alive"] = false
 			prop["probate_open"] = true
 			prop["death_tick"] = death_tick
@@ -504,7 +538,8 @@ func run_upkeep_cycle(player_slot: int, months: int = 1) -> Dictionary:
 			total_paid += cost
 			prop["tax_status"] = "current" if int(prop["tax_arrears_cp"]) == 0 else "due"
 		else:
-			prop["tax_arrears_cp"] = int(prop["tax_arrears_cp"]) + cost
+			var next_arr := _Rng.add_int_safe(int(prop["tax_arrears_cp"]), cost)
+			prop["tax_arrears_cp"] = int(next_arr["value"]) if bool(next_arr["ok"]) else _Rng.INT64_MAX
 			prop["tax_status"] = "delinquent"
 			delinquent_ids.append(bid)
 
@@ -531,7 +566,11 @@ func stash_deposit(player_slot: int, building_id: int, item_id: String, qty: int
 	if int(prop["owner_slot"]) != player_slot:
 		return {"ok": false, "error": "stash_access_denied_not_owner"}
 	var stash: Dictionary = prop["stash"]
-	stash[item_id] = int(stash.get(item_id, 0)) + qty
+	var cur_qty := int(stash.get(item_id, 0))
+	var next_qty := _Rng.add_int_safe(cur_qty, qty)
+	if not bool(next_qty["ok"]):
+		return {"ok": false, "error": "stash_quantity_overflow"}
+	stash[item_id] = int(next_qty["value"])
 	return {
 		"ok": true,
 		"building_id": building_id,
@@ -611,8 +650,10 @@ func to_dict(include_checksum: bool = true) -> Dictionary:
 		var pd: Dictionary = (properties[bid] as Dictionary).duplicate(true)
 		pd["npc_owner_id_hex"] = _Rng.to_hex64(int(pd["npc_owner_id"]))
 		pd["death_tick_hex"] = _Rng.to_hex64(int(pd["death_tick"]))
+		pd["plan_seed_hex"] = _Rng.to_hex64(int(pd["plan_seed"]))
 		pd.erase("npc_owner_id")
 		pd.erase("death_tick")
+		pd.erase("plan_seed")
 		props_out[str(bid)] = pd
 
 	var slots_out: Dictionary = {}
@@ -638,11 +679,13 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "property snapshot must be a Dictionary"}
 	var d: Dictionary = snap
-	if String(d.get("format", "")) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
 		return {"ok": false, "error": "incompatible property_deeds snapshot format/version"}
 
 	if require_checksum or d.has("state_hash_hex"):
-		var claimed := String(d.get("state_hash_hex", ""))
+		if not (d.get("state_hash_hex") is String):
+			return {"ok": false, "error": "property_deeds state_hash_hex must be String"}
+		var claimed := String(d["state_hash_hex"])
 		var cp := d.duplicate(true)
 		cp.erase("state_hash_hex")
 		if claimed != _Rng.to_hex64(_Rng.hash_variant(cp)):
@@ -658,15 +701,15 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	for pk: Variant in raw_p.keys():
 		var ppk := _Rng.parse_slot_key(pk)
 		if not bool(ppk["ok"]) or int(ppk["slot"]) <= 0:
-			return {"ok": false, "error": "invalid building_id key: %s" % String(pk)}
+			return {"ok": false, "error": "invalid building_id key: %s" % str(pk)}
 		var bid := int(ppk["slot"])
 		var pv: Variant = raw_p[pk]
 		if not (pv is Dictionary):
 			return {"ok": false, "error": "malformed property entry"}
 		var p: Dictionary = (pv as Dictionary).duplicate(true)
-		if not DWELLING_TYPES.has(String(p.get("building_type", ""))):
+		if not (p.get("building_type") is String) or not DWELLING_TYPES.has(String(p["building_type"])):
 			return {"ok": false, "error": "invalid building_type in snapshot"}
-		if not VALID_TAX_STATUSES.has(String(p.get("tax_status", ""))):
+		if not (p.get("tax_status") is String) or not VALID_TAX_STATUSES.has(String(p["tax_status"])):
 			return {"ok": false, "error": "invalid tax_status in snapshot"}
 		if not (p.get("lot") is Array) or (p["lot"] as Array).size() != 4:
 			return {"ok": false, "error": "invalid lot in snapshot"}
@@ -675,40 +718,100 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 			if not _Rng.is_valid_int(lv):
 				return {"ok": false, "error": "non-int lot coord"}
 			clean_lot.append(int(lv))
-		var npc_id := int(p.get("npc_owner_id", 0))
+		if clean_lot[2] - clean_lot[0] < 96 or clean_lot[3] - clean_lot[1] < 96:
+			return {"ok": false, "error": "invalid or inverted lot dimensions in snapshot"}
+		var npc_id := 0
 		if p.has("npc_owner_id_hex"):
 			var nhx := _Rng.from_hex64(p["npc_owner_id_hex"])
-			if not bool(nhx["ok"]):
+			if not bool(nhx["ok"]) or int(nhx["value"]) < 0:
 				return {"ok": false, "error": "invalid npc_owner_id_hex"}
 			npc_id = int(nhx["value"])
-		var dt_val := int(p.get("death_tick", -1))
+		elif p.has("npc_owner_id"):
+			if not _Rng.is_valid_int(p["npc_owner_id"]) or int(p["npc_owner_id"]) < 0:
+				return {"ok": false, "error": "invalid npc_owner_id"}
+			npc_id = int(p["npc_owner_id"])
+		var dt_val := -1
 		if p.has("death_tick_hex"):
 			var dhx := _Rng.from_hex64(p["death_tick_hex"])
-			if not bool(dhx["ok"]):
+			if not bool(dhx["ok"]) or int(dhx["value"]) < -1:
 				return {"ok": false, "error": "invalid death_tick_hex"}
 			dt_val = int(dhx["value"])
+		elif p.has("death_tick"):
+			if not _Rng.is_valid_int(p["death_tick"]) or int(p["death_tick"]) < -1:
+				return {"ok": false, "error": "invalid death_tick"}
+			dt_val = int(p["death_tick"])
+		var pseed := 1
+		if p.has("plan_seed_hex"):
+			var pshx := _Rng.from_hex64(p["plan_seed_hex"])
+			if not bool(pshx["ok"]):
+				return {"ok": false, "error": "invalid plan_seed_hex"}
+			pseed = int(pshx["value"])
+		elif p.has("plan_seed"):
+			if not _Rng.is_valid_int(p["plan_seed"]):
+				return {"ok": false, "error": "invalid plan_seed"}
+			pseed = int(p["plan_seed"])
+		if not _Rng.is_valid_int(p.get("owner_slot", -1)):
+			return {"ok": false, "error": "invalid owner_slot"}
 		var owner_s := int(p.get("owner_slot", -1))
 		if owner_s < -1:
 			return {"ok": false, "error": "invalid owner_slot < -1"}
+		if not _Rng.is_valid_int(p.get("settlement_id", 1001)) or int(p.get("settlement_id", 1001)) <= 0:
+			return {"ok": false, "error": "invalid settlement_id in property"}
+		if not _Rng.is_valid_int(p.get("storeys", 1)) or int(p.get("storeys", 1)) < 1 or int(p.get("storeys", 1)) > 2:
+			return {"ok": false, "error": "invalid storeys in property"}
+		if not _Rng.is_valid_int(p.get("deed_value")) or int(p["deed_value"]) <= 0:
+			return {"ok": false, "error": "invalid deed_value in property"}
+		if not _Rng.is_valid_int(p.get("upkeep_cp", 10)) or int(p.get("upkeep_cp", 10)) < 0:
+			return {"ok": false, "error": "invalid upkeep_cp in property"}
+		if not _Rng.is_valid_int(p.get("min_standing", 0)):
+			return {"ok": false, "error": "invalid min_standing in property"}
+		if not _Rng.is_valid_int(p.get("tax_arrears_cp", 0)) or int(p.get("tax_arrears_cp", 0)) < 0:
+			return {"ok": false, "error": "invalid tax_arrears_cp in property"}
+		if not _Rng.is_valid_int(p.get("will_heir_slot", -1)) or int(p.get("will_heir_slot", -1)) < -1:
+			return {"ok": false, "error": "invalid will_heir_slot in property"}
+		if p.has("hearth_home") and not (p["hearth_home"] is bool):
+			return {"ok": false, "error": "hearth_home must be bool"}
+		if p.has("available_for_sale") and not (p["available_for_sale"] is bool):
+			return {"ok": false, "error": "available_for_sale must be bool"}
+		if p.has("npc_alive") and not (p["npc_alive"] is bool):
+			return {"ok": false, "error": "npc_alive must be bool"}
+		if p.has("probate_open") and not (p["probate_open"] is bool):
+			return {"ok": false, "error": "probate_open must be bool"}
+		if not (p.get("acquisition", "") is String):
+			return {"ok": false, "error": "acquisition must be String"}
+		var acq := String(p.get("acquisition", ""))
+		if not (acq in ["", "purchased", "inherited"]):
+			return {"ok": false, "error": "invalid acquisition value: %s" % acq}
+		if (owner_s >= 0 and acq.is_empty()) or (owner_s < 0 and not acq.is_empty()):
+			return {"ok": false, "error": "inconsistent owner_slot/acquisition on building #%d" % bid}
+		if owner_s < 0 and bool(p.get("hearth_home", false)):
+			return {"ok": false, "error": "unowned building #%d cannot be hearth_home" % bid}
 		var clean_stash: Dictionary = {}
-		if p.get("stash") is Dictionary:
+		if p.has("stash"):
+			if not (p["stash"] is Dictionary):
+				return {"ok": false, "error": "property stash must be Dictionary"}
 			for stk: Variant in (p["stash"] as Dictionary).keys():
+				if not (stk is String) or String(stk).strip_edges().is_empty():
+					return {"ok": false, "error": "invalid stash item key"}
 				var stv: Variant = (p["stash"] as Dictionary)[stk]
 				if not _Rng.is_valid_int(stv) or int(stv) <= 0:
 					return {"ok": false, "error": "invalid stash item qty"}
 				clean_stash[String(stk)] = int(stv)
 		p.erase("npc_owner_id_hex")
 		p.erase("death_tick_hex")
+		p.erase("plan_seed_hex")
 		p["building_id"] = bid
 		p["settlement_id"] = int(p.get("settlement_id", 1001))
 		p["lot"] = clean_lot
-		p["storeys"] = clampi(int(p.get("storeys", 1)), 1, 2)
-		p["plan_seed"] = int(p.get("plan_seed", 1))
-		p["deed_value"] = int(p.get("deed_value", 100))
+		p["storeys"] = int(p.get("storeys", 1))
+		p["plan_seed"] = pseed
+		p["deed_value"] = int(p["deed_value"])
 		p["upkeep_cp"] = int(p.get("upkeep_cp", 10))
 		p["min_standing"] = int(p.get("min_standing", 0))
 		p["owner_slot"] = owner_s
-		p["tax_arrears_cp"] = maxi(0, int(p.get("tax_arrears_cp", 0)))
+		p["acquisition"] = acq
+		p["hearth_home"] = bool(p.get("hearth_home", false))
+		p["tax_arrears_cp"] = int(p.get("tax_arrears_cp", 0))
 		p["npc_owner_id"] = npc_id
 		p["death_tick"] = dt_val
 		p["will_heir_slot"] = int(p.get("will_heir_slot", -1))
@@ -737,9 +840,10 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 		var sd: Dictionary = sv
 		if sd.has("player_slot_hex"):
 			var hx := _Rng.from_hex64(sd["player_slot_hex"])
-			if not bool(hx["ok"]) or int(hx["value"]) < 0:
-				return {"ok": false, "error": "invalid player_slot_hex"}
-			slot_id = int(hx["value"])
+			if not bool(hx["ok"]) or int(hx["value"]) < 0 or int(hx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in property_deeds" % slot_id}
 		if not _Rng.is_valid_int(sd.get("coin_cp")) or int(sd["coin_cp"]) < 0:
 			return {"ok": false, "error": "invalid negative or non-int coin_cp"}
 		if not (sd.get("deed_ids") is Array):
@@ -756,15 +860,28 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 			claimed_buildings[bid] = slot_id
 			clean_deeds.append(bid)
 		clean_deeds.sort()
+		if not _Rng.is_valid_int(sd.get("hearth_building_id", -1)) or int(sd.get("hearth_building_id", -1)) < -1:
+			return {"ok": false, "error": "invalid hearth_building_id"}
 		var hearth_id := int(sd.get("hearth_building_id", -1))
 		if hearth_id >= 0 and not clean_deeds.has(hearth_id):
 			return {"ok": false, "error": "hearth_building_id not owned by slot"}
+		# Verify exact 1-to-1 consistency between slot hearth_building_id and deed hearth_home flags
+		for bid: int in clean_deeds:
+			var expected_hearth := (bid == hearth_id)
+			if bool((parsed_props[bid] as Dictionary)["hearth_home"]) != expected_hearth:
+				return {"ok": false, "error": "hearth_home flag mismatch on building #%d" % bid}
 		var clean_hist: Array = []
-		if sd.get("history") is Array:
+		if sd.has("history"):
+			if not (sd["history"] is Array):
+				return {"ok": false, "error": "property slot history must be Array"}
 			for hv: Variant in sd["history"]:
+				if not (hv is Dictionary):
+					return {"ok": false, "error": "malformed property history entry"}
 				var hd: Dictionary = (hv as Dictionary).duplicate(true)
 				for ik: String in ["building_id", "settlement_id", "paid_cp", "remaining_coin_cp", "inheritance_tax_cp"]:
 					if hd.has(ik):
+						if not _Rng.is_valid_int(hd[ik]):
+							return {"ok": false, "error": "invalid int field %s in property history" % ik}
 						hd[ik] = int(hd[ik])
 				clean_hist.append(hd)
 		parsed_slots[slot_id] = {

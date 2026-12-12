@@ -50,10 +50,15 @@ const DEED_ALIASES: Dictionary = {
 	"steal": "deed.Theft",
 	"bribe": "deed.Bribe",
 	"defend_town": "deed.Rescue",
+	"escort_caravan": "deed.Escort",
 	"extinguish_fire": "deed.Extinguish",
+	"civic_service": "deed.Build",
+	"mediate_feud": "deed.Mediate",
 	"heal_wounded": "deed.Heal",
 	"betray_ally": "deed.Betray",
+	"smuggle_cargo": "deed.Theft",
 	"desecrate_shrine": "deed.Desecrate",
+	"consecrate_shrine": "deed.Consecrate",
 }
 
 var world_seed: int = 1
@@ -274,8 +279,8 @@ func recruit_companion(player_slot: int, companion_id: String) -> Dictionary:
 	var tpl: Dictionary = catalog[companion_id]
 	var init_app := int(tpl.get("initial_approval", 20))
 	if dep.has(companion_id):
-		# Re-recruiting a previously dismissed companion restores their remembered approval
-		init_app = clampi(int((dep[companion_id] as Dictionary).get("final_approval", init_app)), BROKEN_THRESHOLD + 10, APPROVAL_MAX)
+		# Re-recruiting a previously dismissed companion restores their exact remembered approval (no free bump!)
+		init_app = clampi(int((dep[companion_id] as Dictionary).get("final_approval", init_app)), BROKEN_THRESHOLD + 1, APPROVAL_MAX)
 		dep.erase(companion_id)
 
 	var member := {
@@ -353,14 +358,18 @@ static func _pole_strength(traits: Dictionary, pole: String) -> float:
 		_:           return 0.0
 
 
-func _compute_approval_delta(deed_kind: String, traits: Dictionary, magnitude: float) -> Dictionary:
-	var canon := ""
+func resolve_canonical_deed(deed_kind: String) -> String:
 	if _judgement_deeds.has(deed_kind):
-		canon = deed_kind
-	elif DEED_ALIASES.has(deed_kind):
-		canon = String(DEED_ALIASES[deed_kind])
-	elif _judgement_deeds.has("deed." + deed_kind):
-		canon = "deed." + deed_kind
+		return deed_kind
+	if DEED_ALIASES.has(deed_kind):
+		return String(DEED_ALIASES[deed_kind])
+	if _judgement_deeds.has("deed." + deed_kind):
+		return "deed." + deed_kind
+	return ""
+
+
+func _compute_approval_delta(deed_kind: String, traits: Dictionary, magnitude: float) -> Dictionary:
+	var canon := resolve_canonical_deed(deed_kind)
 	if canon.is_empty():
 		return {"ok": false, "error": "unknown deed_kind: %s" % deed_kind}
 
@@ -618,8 +627,13 @@ func trigger_camp_banter(player_slot: int, camp_tick: int) -> Dictionary:
 	var tone := "friction" if (kind_gap + honest_gap >= 140.0) else "camaraderie"
 	var exchange := ""
 	if tone == "friction":
+		# Ensure the more honourable companion reproaches the more ruthless one
+		var score_a := int(ta.get("kind", 0)) + int(ta.get("honest", 0))
+		var score_b := int(tb.get("kind", 0)) + int(tb.get("honest", 0))
+		var saint: Dictionary = a if score_a >= score_b else b
+		var rogue: Dictionary = b if score_a >= score_b else a
 		exchange = "%s eyes %s over the fire: 'Keep your fingers off the camp silver.' — %s smirks: 'Relax, saint, I only lift from folk who can afford it.'" % [
-			String(a["name"]), String(b["name"]), String(b["name"])
+			String(saint["name"]), String(rogue["name"]), String(rogue["name"])
 		]
 	else:
 		exchange = "%s shares hot broth with %s: 'Good roads ahead if the captain keeps a steady helm.' — %s nods: 'Aye, I'll take the first watch.'" % [
@@ -705,6 +719,14 @@ func to_dict(include_checksum: bool = true) -> Dictionary:
 			md.erase("person_id")
 			enc_roster.append(md)
 		sd["roster"] = enc_roster
+		var enc_banter: Array = []
+		for b_v: Variant in sd["banter_log"]:
+			var bd: Dictionary = (b_v as Dictionary).duplicate(true)
+			if bd.has("camp_tick"):
+				bd["camp_tick_hex"] = _Rng.to_hex64(int(bd["camp_tick"]))
+				bd.erase("camp_tick")
+			enc_banter.append(bd)
+		sd["banter_log"] = enc_banter
 		slots_out[str(sid)] = sd
 	var snap := {
 		"format": FORMAT_TAG,
@@ -722,11 +744,13 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 	if not (snap is Dictionary):
 		return {"ok": false, "error": "companion snapshot must be a Dictionary"}
 	var d: Dictionary = snap
-	if String(d.get("format", "")) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
+	if not (d.get("format") is String) or String(d["format"]) != FORMAT_TAG or not _Rng.is_valid_int(d.get("version")) or int(d["version"]) != FORMAT_VERSION:
 		return {"ok": false, "error": "incompatible companion_party snapshot format/version"}
 
 	if require_checksum or d.has("state_hash_hex"):
-		var claimed := String(d.get("state_hash_hex", ""))
+		if not (d.get("state_hash_hex") is String):
+			return {"ok": false, "error": "companion_party state_hash_hex must be String"}
+		var claimed := String(d["state_hash_hex"])
 		var cp := d.duplicate(true)
 		cp.erase("state_hash_hex")
 		if claimed != _Rng.to_hex64(_Rng.hash_variant(cp)):
@@ -754,9 +778,10 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 		var sd: Dictionary = sv
 		if sd.has("player_slot_hex"):
 			var hx := _Rng.from_hex64(sd["player_slot_hex"])
-			if not bool(hx["ok"]) or int(hx["value"]) < 0:
-				return {"ok": false, "error": "invalid player_slot_hex"}
-			slot_id = int(hx["value"])
+			if not bool(hx["ok"]) or int(hx["value"]) < 0 or int(hx["value"]) != slot_id:
+				return {"ok": false, "error": "invalid or mismatched player_slot_hex"}
+		if parsed_slots.has(slot_id):
+			return {"ok": false, "error": "duplicate slot_id %d in companion_party" % slot_id}
 		if not (sd.get("roster") is Array) or not (sd.get("departed") is Dictionary) or not (sd.get("banter_log") is Array):
 			return {"ok": false, "error": "malformed slot companion arrays"}
 		var raw_roster: Array = sd["roster"]
@@ -768,7 +793,9 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 			if not (mv is Dictionary):
 				return {"ok": false, "error": "malformed companion entry"}
 			var m: Dictionary = (mv as Dictionary).duplicate(true)
-			var cid := String(m.get("companion_id", ""))
+			if not (m.get("companion_id") is String):
+				return {"ok": false, "error": "companion_id must be String"}
+			var cid := String(m["companion_id"])
 			if cid.is_empty() or not catalog.has(cid) or seen_ids.has(cid):
 				return {"ok": false, "error": "invalid or duplicate companion_id: %s" % cid}
 			seen_ids[cid] = true
@@ -777,53 +804,98 @@ func from_dict(snap: Variant, require_checksum: bool = false) -> Dictionary:
 			var app := int(m["approval"])
 			if app < APPROVAL_MIN or app > APPROVAL_MAX or app <= BROKEN_THRESHOLD:
 				return {"ok": false, "error": "invalid active companion approval: %d" % app}
-			var pid_val := int(m.get("person_id", 0))
+			if not (m.get("current_order") is String) or not VALID_ORDERS.has(String(m["current_order"])):
+				return {"ok": false, "error": "invalid companion current_order: %s" % str(m.get("current_order", ""))}
+			var pid_val := 0
 			if m.has("person_id_hex"):
 				var phx := _Rng.from_hex64(m["person_id_hex"])
 				if not bool(phx["ok"]):
 					return {"ok": false, "error": "invalid person_id_hex"}
 				pid_val = int(phx["value"])
+			elif m.has("person_id"):
+				if not _Rng.is_valid_int(m["person_id"]):
+					return {"ok": false, "error": "invalid person_id"}
+				pid_val = int(m["person_id"])
 			m.erase("person_id_hex")
 			m["person_id"] = pid_val
 			m["approval"] = app
 			m["tier"] = approval_tier(app)
 			m["loyalty_perk_active"] = (app >= LOYAL_THRESHOLD)
-			if m.get("traits") is Dictionary:
-				var ct: Dictionary = {}
-				for ax: String in TRAIT_AXES:
-					ct[ax] = clampi(int((m["traits"] as Dictionary).get(ax, 0)), -100, 100)
-				m["traits"] = ct
-			if m.get("reaction_history") is Array:
+			if not (m.get("traits") is Dictionary) or not (m.get("loyalty_perk") is Dictionary):
+				return {"ok": false, "error": "companion missing traits or loyalty_perk"}
+			var ct: Dictionary = {}
+			for ax: String in TRAIT_AXES:
+				var tv: Variant = (m["traits"] as Dictionary).get(ax, 0)
+				if not _Rng.is_valid_int(tv) or int(tv) < -100 or int(tv) > 100:
+					return {"ok": false, "error": "invalid companion trait %s" % ax}
+				ct[ax] = int(tv)
+			m["traits"] = ct
+			if m.has("reaction_history"):
+				if not (m["reaction_history"] is Array):
+					return {"ok": false, "error": "reaction_history must be Array"}
 				var crh: Array = []
 				for rv: Variant in m["reaction_history"]:
+					if not (rv is Dictionary):
+						return {"ok": false, "error": "malformed reaction_history entry"}
 					var rd: Dictionary = (rv as Dictionary).duplicate(true)
 					for ik: String in ["delta", "prev_approval", "approval"]:
 						if rd.has(ik):
+							if not _Rng.is_valid_int(rd[ik]):
+								return {"ok": false, "error": "invalid int field %s in reaction_history" % ik}
 							rd[ik] = int(rd[ik])
 					crh.append(rd)
 				m["reaction_history"] = crh
+			else:
+				m["reaction_history"] = []
 			clean_roster.append(m)
 
 		var clean_dep: Dictionary = {}
 		for dk: Variant in (sd["departed"] as Dictionary).keys():
+			if not (dk is String):
+				return {"ok": false, "error": "departed key must be String"}
+			var dcid := String(dk)
+			if not catalog.has(dcid):
+				return {"ok": false, "error": "unknown departed companion_id: %s" % dcid}
+			if seen_ids.has(dcid):
+				return {"ok": false, "error": "companion %s cannot be both active and departed" % dcid}
 			var dv: Variant = (sd["departed"] as Dictionary)[dk]
 			if not (dv is Dictionary):
 				return {"ok": false, "error": "malformed departed entry"}
 			var dd: Dictionary = (dv as Dictionary).duplicate(true)
-			dd["final_approval"] = int(dd.get("final_approval", 0))
-			clean_dep[String(dk)] = dd
+			if not (dd.get("status") is String) or not (String(dd["status"]) in ["dismissed", "walked_out"]):
+				return {"ok": false, "error": "invalid departed status for %s" % dcid}
+			if not _Rng.is_valid_int(dd.get("final_approval", 0)):
+				return {"ok": false, "error": "invalid departed final_approval"}
+			var fa := int(dd.get("final_approval", 0))
+			if fa < APPROVAL_MIN or fa > APPROVAL_MAX:
+				return {"ok": false, "error": "out-of-range departed final_approval"}
+			dd["final_approval"] = fa
+			clean_dep[dcid] = dd
 
 		var clean_bl: Array = []
 		for bv: Variant in sd["banter_log"]:
+			if not (bv is Dictionary):
+				return {"ok": false, "error": "malformed banter_log entry"}
 			var bd: Dictionary = (bv as Dictionary).duplicate(true)
-			for ik: String in ["delta", "camp_tick"]:
-				if bd.has(ik):
-					bd[ik] = int(bd[ik])
+			if bd.has("camp_tick_hex"):
+				var cthx := _Rng.from_hex64(bd["camp_tick_hex"])
+				if not bool(cthx["ok"]) or int(cthx["value"]) < 0:
+					return {"ok": false, "error": "invalid camp_tick_hex in banter_log"}
+				bd.erase("camp_tick_hex")
+				bd["camp_tick"] = int(cthx["value"])
+			elif bd.has("camp_tick"):
+				if not _Rng.is_valid_int(bd["camp_tick"]) or int(bd["camp_tick"]) < 0:
+					return {"ok": false, "error": "invalid camp_tick in banter_log"}
+				bd["camp_tick"] = int(bd["camp_tick"])
+			if bd.has("delta"):
+				if not _Rng.is_valid_int(bd["delta"]):
+					return {"ok": false, "error": "invalid delta in banter_log"}
+				bd["delta"] = int(bd["delta"])
 			clean_bl.append(bd)
 
+		if not (sd.get("last_order", "follow") is String) or not VALID_ORDERS.has(String(sd.get("last_order", "follow"))):
+			return {"ok": false, "error": "invalid last_order: %s" % str(sd.get("last_order", ""))}
 		var lo := String(sd.get("last_order", "follow"))
-		if not VALID_ORDERS.has(lo):
-			return {"ok": false, "error": "invalid last_order: %s" % lo}
 
 		parsed_slots[slot_id] = {
 			"player_slot": slot_id,

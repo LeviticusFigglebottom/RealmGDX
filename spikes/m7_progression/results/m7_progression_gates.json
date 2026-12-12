@@ -23,7 +23,7 @@
     },
     {
       "gate": "P1",
-      "message": "Negative controls (8/8): unknown family, negative/NaN XP, bad action, locked perk (blade_100), unknown perk, unregistered & negative slot rejected with 0 mutation",
+      "message": "Negative controls (11/11): unknown family, negative/NaN/overflow XP, non-bool dummy, bad action, locked/unknown perk, unregistered/departed/negative slot rejected with 0 mutation",
       "passed": true
     },
     {
@@ -48,7 +48,7 @@
     },
     {
       "gate": "P2",
-      "message": "Council Vote swung by player: 'lower_tariff' baseline NPC 2-2 (FAIL) -> final 5-2 (PASS, swung=true, policy enacted; Slot 1 outsider & dup vote rejected)",
+      "message": "Council Vote swung by player: 'lower_tariff' baseline NPC 2-2 (FAIL) -> final 5-2 (PASS, swung=true, standing_sway=+11.06, policy enacted; dup open/enacted motions, bad verb args, outsider & dup votes rejected)",
       "passed": true
     },
     {
@@ -73,7 +73,7 @@
     },
     {
       "gate": "P3",
-      "message": "Orders/banter & departed controls verified: walked-out & dismissed companion orders rejected, freed slot admits 'comp_torin'",
+      "message": "Orders/banter, departed controls & exact dismiss/re-recruit (-52==-52) verified: walked-out & dismissed companion orders rejected, freed slot admits 'comp_torin'",
       "passed": true
     },
     {
@@ -98,12 +98,12 @@
     },
     {
       "gate": "P4",
-      "message": "Slot 0 inherited townhouse #19 upon Patron Edric's death (10% tax=72 cp, coin 150->78 cp, hearth shifted #12->#19); alive & non-heir Slot 1 claims rejected",
+      "message": "Slot 0 inherited townhouse #19 upon Patron Edric's death (10% tax=72 cp, coin 150->78 cp, hearth shifted #12->#19); alive, double-death & non-heir Slot 1 claims rejected",
       "passed": true
     },
     {
       "gate": "P4",
-      "message": "Upkeep & tax lifecycle verified: month 1 paid 46 cp (current, rem=32 cp); month 2 flagged delinquent cleanly; non-owner hearth bind rejected",
+      "message": "Upkeep, overflow & owner-release lifecycle verified: month 1 paid 46 cp (current, rem=32 cp); month 2 delinquent; int64 coin/stash overflows rejected; unregister releases deed for clean round-trip",
       "passed": true
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "gate": "P5",
-      "message": "Reverse 2-slot isolation: Slot 1 progression & purchase of #24 leaves Slot 0 hash 100% unchanged (ca0c75dd7aa3ba9f)",
+      "message": "Reverse 2-slot isolation & atomic dispatch_deed: Slot 1 progression (escort/civic parity + 0 mutation on mag=6.0 reject) & purchase of #24 leaves Slot 0 hash 100% unchanged (ca0c75dd7aa3ba9f)",
       "passed": true
     },
     {
@@ -133,12 +133,12 @@
     },
     {
       "gate": "P6",
-      "message": "Lossless hex64 int64 JSON save/load bit-identical (H=3a58d020f756b8f9, s0=54772bf01bd12ba8, s1=fdeabe9976246e78) + post-load forward parity exact (H2=ead0c53388b604f9)",
+      "message": "Lossless hex64 int64 JSON save/load bit-identical (H=a28d8790855b9f25, s0=aec0d04fffe1028b, s1=fdeabe9976246e78; camp_tick & plan_seed > 2^53) + post-load forward parity exact (H2=9b76d4720210931a) + leave_player deed release RT exact",
       "passed": true
     },
     {
       "gate": "P6",
-      "message": "Adversarial hardening (20/20 vectors): malformed JSON, tampered checksum, deep resigned corruptions, NaN/Inf, negative slots & invalid IDs rejected with 0 state mutation (failures=[])",
+      "message": "Adversarial hardening (46/46 vectors): malformed JSON, tampered checksum, deep resigned type/invariant corruptions, int64 overflows, NaN/Inf, negative slots & invalid IDs rejected with 0 script errors & 0 state mutation (failures=[])",
       "passed": true
     }
   ],
@@ -178,9 +178,9 @@
       "townhouse_19_acquisition": "inherited"
     },
     "save_load": {
-      "adversarial_vectors_passed": 20,
-      "post_load_forward_hash": "ead0c53388b604f9",
-      "pre_load_hash": "3a58d020f756b8f9",
+      "adversarial_vectors_passed": 46,
+      "post_load_forward_hash": "9b76d4720210931a",
+      "pre_load_hash": "a28d8790855b9f25",
       "world_seed_hex": "712318007c2afeef"
     },
     "weapon_skills": {
@@ -205,14 +205,14 @@
           "xp": 7840
         },
         "heavy": {
-          "armour_pierce": 0.2632,
+          "armour_pierce": 0.5132,
           "draw_speed_mult": 1.1185,
           "level": 79,
-          "poise_break_mult": 2.3212,
+          "poise_break_mult": 2.437,
           "rank_tier": "master",
-          "reach_m": 1.05,
+          "reach_m": 1.0,
           "riposte_window_s": 0.4548,
-          "stamina_cost_mult": 0.9447,
+          "stamina_cost_mult": 0.9037,
           "unlocked_perks": [
             "heavy_25",
             "heavy_50",
@@ -243,7 +243,7 @@
           "level": 61,
           "poise_break_mult": 1.2098,
           "rank_tier": "journeyman",
-          "reach_m": 40.0,
+          "reach_m": 70.0,
           "riposte_window_s": 0.3732,
           "stamina_cost_mult": 0.8285,
           "unlocked_perks": [
@@ -290,6 +290,6 @@
   },
   "passed": 28,
   "suite": "m7_progression",
-  "suite_hash": "d60acf34aaa676a8",
+  "suite_hash": "66fbbfc604f7470a",
   "total": 28
 }
