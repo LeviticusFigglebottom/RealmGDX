@@ -1,0 +1,187 @@
+{
+  "checks": [
+    {
+      "msg": "Seed 4001 (lakeland/reliquary): rooms=8 loops=2 stairs=2 doors=6 hash=5027825714966308",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (mixed_forest/crypt): rooms=8 loops=2 stairs=3 doors=5 hash=3072652022846262727",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (pine_upland/strongroom): rooms=7 loops=2 stairs=2 doors=5 hash=6814741680664801447",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (deepwood/reliquary): rooms=8 loops=2 stairs=3 doors=5 hash=5060029861535992693",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (temperate_meadow/crypt): rooms=8 loops=2 stairs=3 doors=5 hash=-4230148659999264160",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (underdeep/strongroom): rooms=7 loops=2 stairs=3 doors=4 hash=8382809249700209544",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds reproduce byte-exact volumes, hashes, and serialized DungeonPlans",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds produce distinct voxel hashes (6/6)",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds produce distinct dungeon topologies (6/6)",
+      "ok": true
+    },
+    {
+      "msg": "Canonical biome IDs resolved cleanly (meadow->temperate_meadow, cave->underdeep)",
+      "ok": true
+    },
+    {
+      "msg": "DungeonPlan JSON stringify/parse round-trip rebuilds exact hash (5027825714966308 == 5027825714966308)",
+      "ok": true
+    },
+    {
+      "msg": "VoxelWorld aligned origin (64, 0, 64): floor=218 air=0 & DungeonWalkability.lint passes (reached=18179)",
+      "ok": true
+    },
+    {
+      "msg": "VoxelWorld unaligned origin (10, 0, 10) into empty VoxelWorld: floor=218 air=0 & lint passes",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary): reachable=18179 cells, rooms=8/8, min_head=35, path=74 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt): reachable=19316 cells, rooms=8/8, min_head=35, path=71 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom): reachable=17561 cells, rooms=7/7, min_head=32, path=78 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (reliquary): reachable=18046 cells, rooms=8/8, min_head=34, path=79 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (crypt): reachable=19012 cells, rooms=8/8, min_head=36, path=59 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (strongroom): reachable=16715 cells, rooms=7/7, min_head=35, path=95 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Neg control 1 (walled-off hero room): lint FAILS (UNREACHABLE_ROOM:alcove_1, UNREACHABLE_ROOM:hero_room, UNREACHABLE_ROOM:room_4, UNREACHABLE_HERO_ROOM:(82, 24, 202), STAIR_VOXEL_WIDTH:stair_1:0<16, STAIR_VOXEL_HEADROOM:stair_1:0<32, STAIR_FOOT_UNREACHABLE:stair_1, STAIR_VOXEL_WIDTH:stair_2:0<16, STAIR_VOXEL_HEADROOM:stair_2:0<32, STAIR_FOOT_UNREACHABLE:stair_2, DOOR_BLOCKED_W:door_5:0<12, DOOR_BLOCKED_H:door_5:0<32, NO_WALK_PATH_TO_HERO)",
+      "ok": true
+    },
+    {
+      "msg": "Neg control 2 (H1 ceiling lowered to +27): lint FAILS (HEADROOM_LOW:26<32)",
+      "ok": true
+    },
+    {
+      "msg": "Neg control 3 (S3 stair narrowed to 10 vox): lint FAILS (STAIR_VOXEL_WIDTH:stair_1:10<16)",
+      "ok": true
+    },
+    {
+      "msg": "Neg control 4 (D1 mid-height barred door leaving s=0 open): lint FAILS (DOOR_BLOCKED_W:door_1:1<12, DOOR_BLOCKED_H:door_1:18<32)",
+      "ok": true
+    },
+    {
+      "msg": "Gore variants produce 3 distinct voxel hashes (off=-7317722990906862488, low=3072652022846262727, full=-8935619526055412398)",
+      "ok": true
+    },
+    {
+      "msg": "Gore off vs low: 61 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Gore low vs full: 117 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Gore off vs full: 142 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Gore quality: off_stains=0, low_floating_iron=0, full_wall_spatter=68",
+      "ok": true
+    },
+    {
+      "msg": "20-seed Crypt sweep (4000..4019): warm squatter camp=20/20, min ossuary intact=100.0%",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 Reliquary water basin coverage: 2738/8880 cells (30.8% >= 25%)",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 Reliquary water basin coverage: 2738/8880 cells (30.8% >= 25%)",
+      "ok": true
+    },
+    {
+      "msg": "6-seed architectural audit: float_torches=0 float_lanterns=0 plank_roots=0 hero_pos_blocked=0 strongroom_bars=true",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=8",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=11",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom) collision coverage: 0/7 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=9",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (reliquary) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (reliquary) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=8",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (crypt) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (crypt) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=8",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (strongroom) collision coverage: 0/7 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (strongroom) RigActor Fwd+Rev walkthrough: hero=true rev_ent=true falls=0 fall_guards=0 stair_mantles=0 steps=8",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (no collision): FAILS as intended (falls=1, missing_probes=8)",
+      "ok": true
+    }
+  ],
+  "elapsed_ms": 123743,
+  "failed": 0,
+  "total": 45
+}
