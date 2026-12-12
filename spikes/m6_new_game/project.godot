@@ -1,0 +1,12 @@
+; M6 Track 1: Schema-Generated New Game UI, 6 Presets, Live Forecast Validation, Watch Mode & Jump-In Spawn Picker
+config_version=5
+
+[application]
+
+config/name="REALM M6 New Game & Watch Mode"
+config/features=PackedStringArray("4.8")
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900

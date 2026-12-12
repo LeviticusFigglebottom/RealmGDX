@@ -1,0 +1,1128 @@
+class_name M6WatchMode
+extends RefCounted
+## M6 Track 1 — Live Watch Mode Engine, Map Modes (Political/Terrain/Provinces), Event Cards with
+## `why()` Causal Trees & Procedural Voxel Postcards, and 3-Preset Story Differentiation Analyzer.
+
+const _DataRoot = preload("res://core/data_root.gd")
+const _Fmt = preload("res://core/chronicle_format.gd")
+
+const MAP_MODE_POLITICAL := 0
+const MAP_MODE_TERRAIN := 1
+const MAP_MODE_PROVINCES := 2
+const MAP_MODE_LABELS := {
+	0: "Political",
+	1: "Terrain",
+	2: "Provinces",
+}
+const MAX_STEP_YEARS := 500
+const MAX_STEP_DAYS := 180000
+const MAX_SAFE_TICK := 4000000000000000000  # Safe margin below INT64_MAX to prevent C++ tick overflow
+
+var ch: Object = null
+var active_preset_id: String = "old_empire"
+var active_seed: int = 1
+var map_mode: int = MAP_MODE_POLITICAL
+var paused: bool = true
+var speed_days: int = 10
+
+var _schema_path: String = ""
+var _preset_path: String = ""
+var _overrides_sets: Dictionary = {}
+var _last_error: String = ""
+
+
+static func _is_valid_preset_id(preset_id: String) -> bool:
+	if preset_id.is_empty():
+		return false
+	var re := RegEx.new()
+	re.compile("^[A-Za-z0-9_-]+$")
+	return re.search(preset_id) != null
+
+
+static func _is_live_chronicle(obj: Object) -> bool:
+	if obj == null or not is_instance_valid(obj):
+		return false
+	if not ClassDB.class_exists("Chronicle") or not obj.is_class("Chronicle"):
+		return false
+	return not String(obj.state_hash()).is_empty()
+
+
+func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_schema_path := "", custom_preset_path := "") -> Dictionary:
+	if not ClassDB.class_exists("Chronicle"):
+		_last_error = "Chronicle GDExtension class not registered"
+		return {"ok": false, "error": _last_error}
+	if seed < 0:
+		_last_error = "seed must be non-negative"
+		return {"ok": false, "error": _last_error}
+	if custom_preset_path.is_empty() and not _is_valid_preset_id(preset_id):
+		_last_error = "invalid preset_id '%s'" % preset_id
+		return {"ok": false, "error": _last_error}
+
+	var sp := custom_schema_path if not custom_schema_path.is_empty() else _DataRoot.schema_path()
+	var pp := custom_preset_path if not custom_preset_path.is_empty() else _DataRoot.preset_path(preset_id)
+	if not FileAccess.file_exists(sp):
+		_last_error = "schema file not found: %s" % sp
+		return {"ok": false, "error": _last_error}
+	if not FileAccess.file_exists(pp):
+		_last_error = "preset file not found: %s" % pp
+		return {"ok": false, "error": _last_error}
+
+	var inst: Object = ClassDB.instantiate("Chronicle")
+	inst.set_threads(4)
+	var ok: bool = bool(inst.create_with(pp, seed, sp, overrides_sets))
+	if not ok:
+		_last_error = String(inst.get_error())
+		return {"ok": false, "error": _last_error, "rule_report": String(inst.get_rule_report())}
+
+	ch = inst
+	active_preset_id = preset_id
+	active_seed = seed
+	_schema_path = sp
+	_preset_path = pp
+	_overrides_sets = overrides_sets.duplicate(true)
+	_last_error = ""
+	return {
+		"ok": true,
+		"error": "",
+		"preset": preset_id,
+		"seed": seed,
+		"state_hash": String(ch.state_hash()),
+		"rule_report": String(ch.get_rule_report()),
+	}
+
+
+func attach_chronicle(existing_ch: Object, preset_id := "custom", seed := 1) -> Dictionary:
+	if existing_ch == null or not is_instance_valid(existing_ch):
+		return {"ok": false, "error": "cannot attach null or invalid Chronicle"}
+	if not ClassDB.class_exists("Chronicle") or not existing_ch.is_class("Chronicle"):
+		return {"ok": false, "error": "object is not a Chronicle instance"}
+	if String(existing_ch.state_hash()).is_empty():
+		return {"ok": false, "error": "cannot attach uninitialized Chronicle world"}
+	ch = existing_ch
+	active_preset_id = preset_id
+	active_seed = seed
+	return {"ok": true, "error": ""}
+
+
+func set_map_mode(mode: int) -> Dictionary:
+	if mode != MAP_MODE_POLITICAL and mode != MAP_MODE_TERRAIN and mode != MAP_MODE_PROVINCES:
+		return {"ok": false, "error": "invalid map mode %d (expected 0=Political, 1=Terrain, 2=Provinces)" % mode}
+	map_mode = mode
+	return {"ok": true, "error": "", "mode": map_mode, "label": String(MAP_MODE_LABELS[map_mode])}
+
+
+func set_paused(p: bool) -> void:
+	paused = p
+
+
+func step_years(years: int) -> Dictionary:
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "no active Chronicle world"}
+	if years <= 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [1, %d]" % [years, MAX_STEP_YEARS]}
+	if int(ch.get_tick()) > MAX_SAFE_TICK - years * _Fmt.TICKS_PER_YEAR:
+		return {"ok": false, "error": "step_years would overflow simulation tick"}
+	ch.run_years(years)
+	return {"ok": true, "error": "", "year": int(ch.get_year()), "tick": int(ch.get_tick()), "state_hash": String(ch.state_hash())}
+
+
+func step_days(days: int) -> Dictionary:
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "no active Chronicle world"}
+	if days <= 0 or days > MAX_STEP_DAYS:
+		return {"ok": false, "error": "days %d out of range [1, %d]" % [days, MAX_STEP_DAYS]}
+	if int(ch.get_tick()) > MAX_SAFE_TICK - days * _Fmt.TICKS_PER_DAY:
+		return {"ok": false, "error": "step_days would overflow simulation tick"}
+	ch.advance_days(days)
+	return {"ok": true, "error": "", "year": int(ch.get_year()), "tick": int(ch.get_tick()), "state_hash": String(ch.state_hash())}
+
+
+func render_map_snapshot(override_mode := -1) -> Dictionary:
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "no active Chronicle world"}
+	var use_mode := map_mode if override_mode == -1 else override_mode
+	if use_mode != MAP_MODE_POLITICAL and use_mode != MAP_MODE_TERRAIN and use_mode != MAP_MODE_PROVINCES:
+		return {"ok": false, "error": "invalid map mode %d" % use_mode}
+	var img: Image = ch.render_map(use_mode)
+	if img == null or img.is_empty():
+		return {"ok": false, "error": "Chronicle.render_map(%d) returned empty image" % use_mode}
+	var data := img.get_data()
+	var fp := _hash_bytes(data)
+	return {
+		"ok": true,
+		"error": "",
+		"mode": use_mode,
+		"label": String(MAP_MODE_LABELS[use_mode]),
+		"width": img.get_width(),
+		"height": img.get_height(),
+		"image": img,
+		"texture": ImageTexture.create_from_image(img),
+		"bytes": data,
+		"fingerprint": fp,
+	}
+
+
+## Pulls live major Chronicle events with formatted dates, `why()` causal trees, and stylized biome/settlement postcards.
+func collect_event_cards(min_importance := 0.45, major_only := true, max_cards := 24) -> Array[Dictionary]:
+	if not _is_live_chronicle(ch) or max_cards <= 0:
+		return []
+	var settlements_by_id := {}
+	var provinces_by_id := {}
+	var realms_by_id := {}
+	for p: Dictionary in ch.get_provinces():
+		provinces_by_id[int(p["id"])] = p
+	for r: Dictionary in ch.get_realms():
+		realms_by_id[int(r["id"])] = r
+	for s: Dictionary in ch.get_settlements():
+		settlements_by_id[int(s["id"])] = s
+
+	var raw_events: Array = ch.events_since(0, min_importance, major_only)
+	if raw_events.is_empty() and major_only:
+		raw_events = ch.events_since(0, 0.25, false)
+
+	var cards: Array[Dictionary] = []
+	var start_idx := maxi(0, raw_events.size() - max_cards)
+	# Newest major events first for Watch Mode feed
+	for i in range(raw_events.size() - 1, start_idx - 1, -1):
+		var ev: Dictionary = raw_events[i]
+		var eid := int(ev.get("id", 0))
+		var tick := int(ev.get("tick", 0))
+		var raw_text := String(ev.get("text", ""))
+		var parsed := _Fmt.parse_event_line(raw_text, tick)
+		var tag := String(parsed["tag"])
+		var place_id := int(ev.get("place", 0))
+		var place_name := ""
+		var biome := "temperate_meadow"
+		var tier := 1
+		var realm_name := ""
+		var realm_color := Color("#5f84b0")
+		var on_fire := (tag == "FIRE" or tag == "BURNED" or tag == "SACK")
+
+		if settlements_by_id.has(place_id):
+			var st: Dictionary = settlements_by_id[place_id]
+			place_name = String(st.get("name", ""))
+			tier = int(st.get("tier", 1))
+			on_fire = on_fire or bool(st.get("fire", false))
+			var pid := int(st.get("province", 0))
+			if provinces_by_id.has(pid):
+				biome = String((provinces_by_id[pid] as Dictionary).get("biome", biome))
+			var rid := int(st.get("owner", 0))
+			if realms_by_id.has(rid):
+				var rd: Dictionary = realms_by_id[rid]
+				realm_name = String(rd.get("name", ""))
+				realm_color = Color(rd.get("color", realm_color))
+		elif provinces_by_id.has(place_id):
+			var pr: Dictionary = provinces_by_id[place_id]
+			place_name = String(pr.get("name", ""))
+			biome = String(pr.get("biome", biome))
+			var rid := int(pr.get("owner", 0))
+			if realms_by_id.has(rid):
+				var rd: Dictionary = realms_by_id[rid]
+				realm_name = String(rd.get("name", ""))
+				realm_color = Color(rd.get("color", realm_color))
+		elif realms_by_id.has(place_id):
+			var rd: Dictionary = realms_by_id[place_id]
+			realm_name = String(rd.get("name", ""))
+			place_name = realm_name
+			realm_color = Color(rd.get("color", realm_color))
+
+		var why_raw: Array = ch.why(eid)
+		var why_lines: Array[String] = []
+		for wl in why_raw:
+			var formatted := _Fmt.format_why_line(String(wl))
+			if not formatted.is_empty():
+				why_lines.append(formatted)
+
+		var why_struct: Array = ch.why_events(eid)
+		var postcard_key := "%d:%s:%s:%d:%s" % [eid, biome, tag, tier, place_name]
+		var postcard_img := render_voxel_postcard(biome, realm_color, tag, tier, on_fire, postcard_key)
+
+		cards.append({
+			"id": eid,
+			"tick": tick,
+			"date": _Fmt.format_date_short(String(ev.get("date", "")), tick),
+			"tag": tag,
+			"tag_label": String(parsed["tag_label"]),
+			"category": _Fmt.event_category(tag),
+			"headline": String(parsed["body"]),
+			"raw_text": raw_text,
+			"importance": float(ev.get("importance", 0.0)),
+			"place_id": place_id,
+			"place_name": place_name,
+			"biome": biome,
+			"realm_name": realm_name,
+			"realm_color": realm_color,
+			"tier": tier,
+			"why_lines": why_lines,
+			"why_events": why_struct,
+			"postcard_image": postcard_img,
+			"postcard_texture": ImageTexture.create_from_image(postcard_img),
+		})
+	return cards
+
+
+## Deterministically renders a stylized 96x64 voxel-style biome/settlement heraldic postcard `Image`.
+## Pure integer math (zero unseeded RNG) so postcards are bit-identical across runs.
+static func render_voxel_postcard(biome_name: String, realm_color: Color, tag: String, tier: int, on_fire: bool, seed_key: String) -> Image:
+	const W := 96
+	const H := 64
+	var img := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
+	var b_low := biome_name.to_lower()
+
+	# Sky and ground palettes by biome + event mood
+	var sky_top := Color("#29476b")
+	var sky_bot := Color("#6b92b5")
+	var hill_col := Color("#3d5c48")
+	var ground_col := Color("#537d46")
+	var roof_col := Color("#8a5832")
+	var wall_col := Color("#d8c8a8")
+
+	if b_low.find("pine") != -1 or b_low.find("upland") != -1 or b_low.find("taiga") != -1 or b_low.find("alpine") != -1 or b_low.find("cold") != -1:
+		sky_top = Color("#283c57")
+		sky_bot = Color("#7d9bb5")
+		hill_col = Color("#3b4f5e")
+		ground_col = Color("#466957")
+		roof_col = Color("#5a4a42")
+	elif b_low.find("forest") != -1 or b_low.find("wood") != -1:
+		sky_top = Color("#224056")
+		sky_bot = Color("#618b7e")
+		hill_col = Color("#274736")
+		ground_col = Color("#39633c")
+		roof_col = Color("#734c2c")
+	elif b_low.find("wet") != -1 or b_low.find("fen") != -1 or b_low.find("lake") != -1 or b_low.find("marsh") != -1 or b_low.find("river") != -1:
+		sky_top = Color("#2e4b59")
+		sky_bot = Color("#7fa2a8")
+		hill_col = Color("#3d5c5c")
+		ground_col = Color("#497062")
+		roof_col = Color("#695b3d")
+	elif b_low.find("desert") != -1 or b_low.find("arid") != -1 or b_low.find("steppe") != -1 or b_low.find("dry") != -1 or b_low.find("badland") != -1:
+		sky_top = Color("#385880")
+		sky_bot = Color("#d9ad73")
+		hill_col = Color("#9c6f44")
+		ground_col = Color("#bf925a")
+		roof_col = Color("#a86239")
+		wall_col = Color("#e8d5b3")
+	elif b_low.find("dark") != -1 or b_low.find("blight") != -1 or b_low.find("necro") != -1 or b_low.find("ash") != -1 or b_low.find("war") != -1:
+		sky_top = Color("#231c2e")
+		sky_bot = Color("#594054")
+		hill_col = Color("#362b38")
+		ground_col = Color("#473d40")
+		roof_col = Color("#42363c")
+		wall_col = Color("#9c928c")
+
+	# Mood tint from Chronicle event tag
+	if on_fire or tag == "FIRE" or tag == "BURNED" or tag == "SACK":
+		sky_top = sky_top.lerp(Color("#4d1d14"), 0.55)
+		sky_bot = sky_bot.lerp(Color("#d96b27"), 0.55)
+	elif tag == "WAR" or tag == "BATTLE" or tag == "CAPTURE" or tag == "RAID":
+		sky_top = sky_top.lerp(Color("#402124"), 0.45)
+		sky_bot = sky_bot.lerp(Color("#b55745"), 0.40)
+	elif tag == "MUTINY" or tag == "PLOT" or tag == "CRISIS" or tag == "GALLOWS":
+		sky_top = sky_top.lerp(Color("#2d1f47"), 0.45)
+		sky_bot = sky_bot.lerp(Color("#7a5599"), 0.35)
+	elif tag == "PLAGUE" or tag == "FAMINE" or tag == "DROUGHT":
+		sky_top = sky_top.lerp(Color("#3b3e29"), 0.45)
+		sky_bot = sky_bot.lerp(Color("#8c8754"), 0.40)
+	elif tag == "PEACE" or tag == "CROWN" or tag == "GROWTH" or tag == "CHARTER":
+		sky_bot = sky_bot.lerp(Color("#e8c87d"), 0.30)
+
+	# 1. Sky gradient (stepped 4px voxel bands)
+	for y in range(0, 42):
+		var band_t := float((y / 4) * 4) / 40.0
+		var col := sky_top.lerp(sky_bot, clampf(band_t, 0.0, 1.0))
+		for x in range(W):
+			img.set_pixel(x, y, col)
+
+	# 2. Stepped voxel hill ridge
+	var phase := _Fmt.pick_index(seed_key + ":hill", 24)
+	for bx in range(0, W, 4):
+		var h_var := ((bx / 4 + phase) * 7) % 11
+		var ridge_y := 32 + absi(h_var - 5) * 2
+		for dx in range(4):
+			for y in range(ridge_y, 46):
+				img.set_pixel(bx + dx, y, hill_col if y > ridge_y else hill_col.lightened(0.14))
+
+	# 3. Foreground voxel ground terrace
+	for y in range(44, H):
+		var shade := ground_col if (y % 4 != 0) else ground_col.darkened(0.08)
+		for x in range(W):
+			var tex_bump := ((x / 4 + y / 4) % 3 == 0)
+			img.set_pixel(x, y, shade.lightened(0.05) if tex_bump else shade)
+
+	# 4. Voxel cottages / keep scaled by settlement tier
+	var n_blds := clampi(2 + tier, 2, 5)
+	for bi in range(n_blds):
+		var bw := 12 + (_Fmt.pick_index("%s:bw:%d" % [seed_key, bi], 3) * 2)
+		var bh := 10 + (tier * 2 if bi == n_blds / 2 else _Fmt.pick_index("%s:bh:%d" % [seed_key, bi], 6))
+		var bx := 14 + bi * (68 / maxi(1, n_blds))
+		bx = clampi(bx, 10, W - bw - 6)
+		var by := 48 - bh
+		# Wall block + timber frame
+		_fill_rect(img, bx, by, bw, bh, wall_col)
+		_fill_rect(img, bx, by, 2, bh, Color("#4f3824"))
+		_fill_rect(img, bx + bw - 2, by, 2, bh, Color("#4f3824"))
+		_fill_rect(img, bx, by + bh - 2, bw, 2, Color("#5c554c"))
+		# Pitched stepped voxel roof
+		var roof_h := maxi(5, bw / 2)
+		for ry in range(roof_h):
+			var inset := ry
+			var rx0 := bx - 1 + inset
+			var rw := bw + 2 - inset * 2
+			if rw <= 0:
+				break
+			_fill_rect(img, rx0, by - 1 - ry, rw, 1, roof_col.lightened(0.10 if ry == roof_h - 1 else 0.0))
+		# Warm lit window
+		if bw >= 10 and bh >= 8:
+			_fill_rect(img, bx + bw / 2 - 2, by + 3, 3, 3, Color("#ffcf6e"))
+		# Fire embers on burning/sacked events
+		if on_fire and (bi % 2 == 0):
+			_fill_rect(img, bx + 2, by - 4, 4, 5, Color("#ff6d24"))
+			_fill_rect(img, bx + 3, by - 7, 2, 4, Color("#ffe066"))
+
+	# 5. Realm banner pole on central building
+	var flag_x := 48
+	_fill_rect(img, flag_x, 16, 2, 26, Color("#3a2c20"))
+	_fill_rect(img, flag_x + 2, 16, 11, 7, realm_color.lightened(0.15))
+	_fill_rect(img, flag_x + 4, 18, 7, 3, Color("#f7ebd0"))
+
+	# 6. Top-left miniature heraldic shield badge
+	_fill_rect(img, 4, 4, 14, 15, Color("#151921"))
+	_fill_rect(img, 5, 5, 12, 13, realm_color)
+	_fill_rect(img, 5, 11, 12, 2, Color("#f3dfb4"))
+	_fill_rect(img, 10, 5, 2, 13, Color("#f3dfb4"))
+
+	# 7. Crisp 1px postcard frame
+	var frame := Color("#2a3240")
+	for x in range(W):
+		img.set_pixel(x, 0, frame)
+		img.set_pixel(x, H - 1, frame)
+	for y in range(H):
+		img.set_pixel(0, y, frame)
+		img.set_pixel(W - 1, y, frame)
+	return img
+
+
+static func _fill_rect(img: Image, x0: int, y0: int, w: int, h: int, col: Color) -> void:
+	var iw := img.get_width()
+	var ih := img.get_height()
+	for y in range(maxi(0, y0), mini(ih, y0 + h)):
+		for x in range(maxi(0, x0), mini(iw, x0 + w)):
+			img.set_pixel(x, y, col)
+
+
+# ------------------------------------------------------------------ M6 3-Preset Story Differentiation Analyzer
+## Simulates multiple presets (default: `old_empire`, `dark_age`, `free_cities`) with the same seed & duration
+## via live Chronicle DLL and computes hashes, map pixel diffs, event profiles, and story differentiation proof.
+static func compare_presets(preset_ids: Array = ["old_empire", "dark_age", "free_cities"], seed := 1, years := 40, custom_schema_path := "") -> Dictionary:
+	if preset_ids.is_empty():
+		return {"ok": false, "error": "preset_ids cannot be empty"}
+	if seed < 0:
+		return {"ok": false, "error": "seed must be non-negative"}
+	if years < 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [0, %d]" % [years, MAX_STEP_YEARS]}
+	var worlds: Array[Dictionary] = []
+	for pid_raw in preset_ids:
+		var pid := String(pid_raw)
+		var snap := simulate_preset_story(pid, seed, years, custom_schema_path)
+		if not bool(snap["ok"]):
+			return {"ok": false, "error": String(snap["error"]), "failed_preset": pid}
+		worlds.append(snap)
+
+	var pairwise: Array[Dictionary] = []
+	var all_distinct := worlds.size() >= 2
+	for i in range(worlds.size()):
+		for j in range(i + 1, worlds.size()):
+			var cmp := compare_two_stories(worlds[i], worlds[j])
+			pairwise.append(cmp)
+			if not bool(cmp["distinct_story"]):
+				all_distinct = false
+
+	return {
+		"ok": true,
+		"error": "",
+		"seed": seed,
+		"years": years,
+		"worlds": worlds,
+		"pairwise": pairwise,
+		"all_distinct": all_distinct,
+	}
+
+
+static func simulate_preset_story(preset_id: String, seed := 1, years := 40, custom_schema_path := "") -> Dictionary:
+	if years < 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [0, %d]" % [years, MAX_STEP_YEARS]}
+	var wm := new()
+	var start := wm.start_world(preset_id, seed, {}, custom_schema_path)
+	if not bool(start["ok"]):
+		return start
+
+	var init_hash := String(wm.ch.state_hash())
+	var init_summary: Dictionary = wm.ch.get_summary()
+	var realms_initial := int(init_summary.get("realms", 0))
+
+	if years > 0:
+		wm.ch.run_years(years)
+
+	var final_hash := String(wm.ch.state_hash())
+	var summ: Dictionary = wm.ch.get_summary()
+	var realms: Array = wm.ch.get_realms()
+	var settlements: Array = wm.ch.get_settlements()
+	var parties: Array = wm.ch.get_parties()
+
+	var alive_realms: Array[Dictionary] = []
+	var realm_names: Array[String] = []
+	var largest_realm_name := "None"
+	var largest_realm_st := 0
+	for r in realms:
+		var rd: Dictionary = r
+		if bool(rd.get("alive", false)):
+			alive_realms.append(rd)
+			realm_names.append(String(rd.get("name", "")))
+			var sc := int(rd.get("settlements", 0))
+			if sc > largest_realm_st:
+				largest_realm_st = sc
+				largest_realm_name = String(rd.get("name", ""))
+
+	var total_pop := 0
+	var max_pop := 0
+	var ruined_total := 0
+	var famine_count := 0
+	for s in settlements:
+		var sd: Dictionary = s
+		var pop := int(sd.get("population", 0))
+		total_pop += pop
+		max_pop = maxi(max_pop, pop)
+		ruined_total += int(sd.get("ruined", 0))
+		if bool(sd.get("famine", false)):
+			famine_count += 1
+	var avg_pop := float(total_pop) / float(maxi(1, settlements.size()))
+	var largest_share := float(largest_realm_st) / float(maxi(1, settlements.size()))
+
+	var armies := 0
+	var caravans := 0
+	for p in parties:
+		var kind := String((p as Dictionary).get("kind", ""))
+		if kind == "army":
+			armies += 1
+		elif kind == "caravan":
+			caravans += 1
+
+	# Tally event profile across ALL events in the 40-year Chronicle log
+	var all_events: Array = wm.ch.events_since(0, 0.0, false)
+	var major_events: Array = wm.ch.events_since(0, 0.45, true)
+	var cats := {
+		"war_battle": 0,
+		"mutiny_plot": 0,
+		"fire_disaster": 0,
+		"famine_plague": 0,
+		"diplomacy_peace": 0,
+		"succession_crown": 0,
+		"trade_growth": 0,
+		"other": 0,
+		"total_events": all_events.size(),
+		"major_events": major_events.size(),
+	}
+	for ev in all_events:
+		var parsed := _Fmt.parse_event_line(String((ev as Dictionary).get("text", "")), int((ev as Dictionary).get("tick", 0)))
+		var cat := _Fmt.event_category(String(parsed["tag"]))
+		cats[cat] = int(cats.get(cat, 0)) + 1
+
+	var map_snap := wm.render_map_snapshot(MAP_MODE_POLITICAL)
+	var top_cards := wm.collect_event_cards(0.45, true, 6)
+
+	var preset_label := preset_id.replace("_", " ").capitalize()
+	var pfile := _DataRoot.preset_path(preset_id)
+	if FileAccess.file_exists(pfile):
+		var fa := FileAccess.open(pfile, FileAccess.READ)
+		if fa != null:
+			var jp := JSON.new()
+			if jp.parse(fa.get_as_text()) == OK and jp.data is Dictionary:
+				preset_label = String((jp.data as Dictionary).get("label", preset_label))
+			fa.close()
+
+	var arc := "%s: %d->%d realms (%s holds %d%%), %d towns (avg pop %d), %d war/battle, %d mutiny/plot, %d fire, %d famine/plague, %d trade/growth" % [
+		preset_label,
+		realms_initial,
+		alive_realms.size(),
+		largest_realm_name,
+		int(round(largest_share * 100.0)),
+		settlements.size(),
+		int(round(avg_pop)),
+		int(cats["war_battle"]),
+		int(cats["mutiny_plot"]),
+		int(cats["fire_disaster"]),
+		int(cats["famine_plague"]),
+		int(cats["trade_growth"]),
+	]
+
+	return {
+		"ok": true,
+		"error": "",
+		"preset_id": preset_id,
+		"preset_label": preset_label,
+		"seed": seed,
+		"years": years,
+		"initial_hash": init_hash,
+		"state_hash": final_hash,
+		"map_width": int(map_snap.get("width", 0)),
+		"map_height": int(map_snap.get("height", 0)),
+		"map_bytes": map_snap.get("bytes", PackedByteArray()),
+		"map_fingerprint": String(map_snap.get("fingerprint", "")),
+		"map_image": map_snap.get("image"),
+		"map_texture": map_snap.get("texture"),
+		"realms_initial": realms_initial,
+		"realms_final": alive_realms.size(),
+		"realms_total_ever": realms.size(),
+		"largest_realm_name": largest_realm_name,
+		"largest_realm_share": largest_share,
+		"realm_names": realm_names,
+		"settlement_count": settlements.size(),
+		"total_population": total_pop,
+		"avg_settlement_pop": avg_pop,
+		"max_settlement_pop": max_pop,
+		"ruined_buildings": ruined_total,
+		"famine_settlements": famine_count,
+		"active_armies": armies,
+		"active_caravans": caravans,
+		"event_profile": cats,
+		"headline_arc": arc,
+		"top_cards": top_cards,
+	}
+
+
+static func compare_two_stories(a: Dictionary, b: Dictionary) -> Dictionary:
+	var hash_distinct := String(a.get("state_hash", "")) != String(b.get("state_hash", ""))
+	var ba: PackedByteArray = a.get("map_bytes", PackedByteArray())
+	var bb: PackedByteArray = b.get("map_bytes", PackedByteArray())
+	var wa := int(a.get("map_width", 0))
+	var ha := int(a.get("map_height", 0))
+	var wb := int(b.get("map_width", 0))
+	var hb := int(b.get("map_height", 0))
+
+	var px_diff := 0
+	var min_w := mini(wa, wb)
+	var min_h := mini(ha, hb)
+	var overlap_px := maxi(0, min_w) * maxi(0, min_h)
+	var union_px := maxi(0, wa * ha + wb * hb - overlap_px)
+	var total_px := maxi(1, union_px)
+	var valid_a := wa > 0 and ha > 0 and ba.size() >= wa * ha * 4
+	var valid_b := wb > 0 and hb > 0 and bb.size() >= wb * hb * 4
+	if not valid_a or not valid_b:
+		px_diff = total_px if (valid_a != valid_b) else 0
+	elif wa != wb or ha != hb or ba.size() != bb.size():
+		# Different map dimensions — count non-overlapping union pixels + differing overlap pixels.
+		px_diff = union_px - overlap_px
+		for y in range(min_h):
+			for x in range(min_w):
+				var ia := (y * wa + x) * 4
+				var ib := (y * wb + x) * 4
+				if ba[ia] != bb[ib] or ba[ia + 1] != bb[ib + 1] or ba[ia + 2] != bb[ib + 2]:
+					px_diff += 1
+	else:
+		for i in range(0, wa * ha * 4, 4):
+			if ba[i] != bb[i] or ba[i + 1] != bb[i + 1] or ba[i + 2] != bb[i + 2]:
+				px_diff += 1
+
+	var px_ratio := float(px_diff) / float(maxi(1, total_px))
+	var ea: Dictionary = a.get("event_profile", {})
+	var eb: Dictionary = b.get("event_profile", {})
+
+	var realm_delta := absi(int(a.get("realms_final", 0)) - int(b.get("realms_final", 0)))
+	var st_delta := absi(int(a.get("settlement_count", 0)) - int(b.get("settlement_count", 0)))
+	var pop_delta := absi(int(a.get("total_population", 0)) - int(b.get("total_population", 0)))
+	var share_delta := absf(float(a.get("largest_realm_share", 0.0)) - float(b.get("largest_realm_share", 0.0)))
+
+	var ev_l1 := 0
+	for k: String in ["war_battle", "mutiny_plot", "fire_disaster", "famine_plague", "diplomacy_peace", "succession_crown", "trade_growth"]:
+		ev_l1 += absi(int(ea.get(k, 0)) - int(eb.get(k, 0)))
+
+	var denom_pop := float(maxi(1, maxi(int(a.get("total_population", 1)), int(b.get("total_population", 1)))))
+	var denom_st := float(maxi(1, maxi(int(a.get("settlement_count", 1)), int(b.get("settlement_count", 1)))))
+	var denom_ev := float(maxi(1, maxi(int(ea.get("total_events", 1)), int(eb.get("total_events", 1)))))
+	var profile_dist := (float(realm_delta) * 0.25) + share_delta + (float(st_delta) / denom_st) + (float(pop_delta) / denom_pop) + (float(ev_l1) / denom_ev)
+
+	var distinct := hash_distinct and (px_diff > 0) and (profile_dist > 0.05)
+	return {
+		"a": String(a.get("preset_id", "")),
+		"b": String(b.get("preset_id", "")),
+		"hash_distinct": hash_distinct,
+		"map_pixel_diff_count": px_diff,
+		"map_pixel_diff_ratio": px_ratio,
+		"realm_delta": realm_delta,
+		"settlement_delta": st_delta,
+		"pop_delta": pop_delta,
+		"event_l1_delta": ev_l1,
+		"profile_distance": profile_dist,
+		"distinct_story": distinct,
+	}
+
+
+# ------------------------------------------------------------------ Watch Mode Interactive UI Builder
+func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary:
+	var map_px := int(opts.get("map_size_px", 360))
+	var max_cards := int(opts.get("max_cards", 4))
+
+	var root_vb := VBoxContainer.new()
+	root_vb.name = "WatchModePanel"
+	root_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_vb.add_theme_constant_override(&"separation", 7)
+	parent.add_child(root_vb)
+
+	# 1. Watch Header + Timeline Controls + Map Mode Switcher
+	var top_panel := _styled_panel(Color("#1f2530"), Color("#4b5f7a"), 7)
+	root_vb.add_child(top_panel)
+	var top_vb := VBoxContainer.new()
+	top_vb.add_theme_constant_override(&"separation", 4)
+	top_panel.add_child(top_vb)
+
+	var hdr_row := HBoxContainer.new()
+	hdr_row.add_theme_constant_override(&"separation", 8)
+	top_vb.add_child(hdr_row)
+	var year_lbl := _make_label("WATCH MODE — Year 0", 15, Color("#f7e5be"))
+	hdr_row.add_child(year_lbl)
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr_row.add_child(sp)
+
+	# Map mode buttons
+	var mode_btns := {}
+	for m: int in [0, 1, 2]:
+		var mb := Button.new()
+		mb.text = String(MAP_MODE_LABELS[m])
+		mb.toggle_mode = true
+		mb.button_pressed = (m == map_mode)
+		mb.add_theme_font_size_override(&"font_size", 11)
+		hdr_row.add_child(mb)
+		mode_btns[m] = mb
+
+	# Step controls
+	var ctrl_row := HBoxContainer.new()
+	ctrl_row.add_theme_constant_override(&"separation", 6)
+	top_vb.add_child(ctrl_row)
+	var summary_lbl := _make_label("", 11, Color("#b6c6da"))
+	summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ctrl_row.add_child(summary_lbl)
+
+	var pause_btn := Button.new()
+	pause_btn.text = "Paused" if paused else "Playing"
+	pause_btn.toggle_mode = true
+	pause_btn.button_pressed = not paused
+	pause_btn.add_theme_font_size_override(&"font_size", 10)
+	ctrl_row.add_child(pause_btn)
+
+	var step_btns := {}
+	for yr_step: int in [1, 5, 10]:
+		var sb := Button.new()
+		sb.text = "+%dy" % yr_step
+		sb.add_theme_font_size_override(&"font_size", 10)
+		ctrl_row.add_child(sb)
+		step_btns[yr_step] = sb
+
+	# 2. Middle Split: Live Rendered Map (+ Overlay + Realm Legend) | Live Major Event Cards with Voxel Postcards!
+	var mid := HBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override(&"separation", 10)
+	root_vb.add_child(mid)
+
+	# Left: Map Frame + Realm Legend
+	var map_col := VBoxContainer.new()
+	map_col.add_theme_constant_override(&"separation", 6)
+	map_col.custom_minimum_size = Vector2(map_px + 12, 0)
+	mid.add_child(map_col)
+
+	var map_frame := _styled_panel(Color("#12161d"), Color("#566d8c"), 5)
+	map_col.add_child(map_frame)
+	var map_holder := Control.new()
+	map_holder.custom_minimum_size = Vector2(map_px, map_px)
+	map_holder.clip_contents = true
+	map_frame.add_child(map_holder)
+
+	var map_rect := TextureRect.new()
+	map_rect.position = Vector2.ZERO
+	map_rect.size = Vector2(map_px, map_px)
+	map_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	map_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	map_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	map_holder.add_child(map_rect)
+
+	var overlay := Control.new()
+	overlay.position = Vector2.ZERO
+	overlay.size = Vector2(map_px, map_px)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.clip_contents = true
+	map_holder.add_child(overlay)
+
+	var legend_panel := _styled_panel(Color("#1a202a"), Color("#3e4f66"), 6)
+	legend_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_col.add_child(legend_panel)
+	var legend_vb := VBoxContainer.new()
+	legend_vb.add_theme_constant_override(&"separation", 3)
+	legend_panel.add_child(legend_vb)
+	legend_vb.add_child(_make_label("LIVING REALMS & BORDERS", 11, Color("#f2d492")))
+	var legend_list := VBoxContainer.new()
+	legend_list.add_theme_constant_override(&"separation", 2)
+	legend_vb.add_child(legend_list)
+
+	# Right: Event Cards Column
+	var cards_panel := _styled_panel(Color("#1a202a"), Color("#3e4f66"), 7)
+	cards_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid.add_child(cards_panel)
+	var cards_outer := VBoxContainer.new()
+	cards_outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards_outer.add_theme_constant_override(&"separation", 5)
+	cards_panel.add_child(cards_outer)
+	cards_outer.add_child(_make_label("CHRONICLE EVENT CARDS (LIVE why() CAUSES & VOXEL POSTCARDS)", 11, Color("#f2d492")))
+	var cards_vb := VBoxContainer.new()
+	cards_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards_vb.add_theme_constant_override(&"separation", 6)
+	cards_outer.add_child(cards_vb)
+
+	# 3. Optional Bottom Bar: 3-Preset Story Comparison Strip
+	var cmp_box: Control = null
+	if not comparison.is_empty() and bool(comparison.get("ok", false)):
+		cmp_box = _build_comparison_strip(comparison)
+		root_vb.add_child(cmp_box)
+
+	var draw_cache := {
+		"settlements": [],
+		"parties": [],
+		"realm_color": {},
+		"world_vox": 1,
+		"map_px": map_px,
+	}
+	overlay.draw.connect(func() -> void:
+		_draw_map_overlay(overlay, draw_cache)
+	)
+
+	var handle := {
+		"root": root_vb,
+		"year_label": year_lbl,
+		"summary_label": summary_lbl,
+		"map_rect": map_rect,
+		"overlay": overlay,
+		"legend_list": legend_list,
+		"cards_vb": cards_vb,
+		"mode_btns": mode_btns,
+		"draw_cache": draw_cache,
+		"max_cards": max_cards,
+	}
+
+	for m: int in [0, 1, 2]:
+		(mode_btns[m] as Button).pressed.connect(func() -> void:
+			set_map_mode(m)
+			refresh_watch_ui(handle)
+		)
+	pause_btn.toggled.connect(func(playing: bool) -> void:
+		paused = not playing
+		pause_btn.text = "Playing" if playing else "Paused"
+	)
+	for yr_step: int in [1, 5, 10]:
+		(step_btns[yr_step] as Button).pressed.connect(func() -> void:
+			step_years(yr_step)
+			refresh_watch_ui(handle)
+		)
+
+	refresh_watch_ui(handle)
+	return handle
+
+
+func refresh_watch_ui(handle: Dictionary) -> void:
+	if not _is_live_chronicle(ch):
+		return
+	var snap := render_map_snapshot(map_mode)
+	if bool(snap["ok"]):
+		(handle["map_rect"] as TextureRect).texture = snap["texture"]
+
+	var mode_btns: Dictionary = handle["mode_btns"]
+	for m in mode_btns.keys():
+		(mode_btns[m] as Button).button_pressed = (int(m) == map_mode)
+
+	var summ: Dictionary = ch.get_summary()
+	(handle["year_label"] as Label).text = "WATCH MODE — Year %d (%s)  [%s]" % [
+		int(ch.get_year()),
+		_Fmt.format_date_short(String(ch.get_date()), int(ch.get_tick())),
+		String(MAP_MODE_LABELS[map_mode]),
+	]
+	(handle["summary_label"] as Label).text = "%s  |  Seed %d  |  Pop %s  |  %d Realms  |  %d Settlements  |  %d Events  |  %s" % [
+		active_preset_id,
+		int(ch.get_seed()),
+		_Fmt.format_int_commas(int(summ.get("population", 0))),
+		int(summ.get("realms", 0)),
+		int(summ.get("settlements", 0)),
+		int(summ.get("events", 0)),
+		String(ch.state_hash()),
+	]
+
+	var realms: Array = ch.get_realms()
+	var realm_color := {}
+	var alive: Array[Dictionary] = []
+	for r in realms:
+		var rd: Dictionary = r
+		realm_color[int(rd["id"])] = Color(rd["color"])
+		if bool(rd.get("alive", false)):
+			alive.append(rd)
+	alive.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["population"]) > int(b["population"]))
+
+	var legend_list: VBoxContainer = handle["legend_list"]
+	for c in legend_list.get_children():
+		c.queue_free()
+	var max_leg := mini(alive.size(), 5)
+	for i in range(max_leg):
+		var rd: Dictionary = alive[i]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 6)
+		var sw := ColorRect.new()
+		sw.color = Color(rd["color"])
+		sw.custom_minimum_size = Vector2(11, 11)
+		row.add_child(sw)
+		var txt := "%s — %d towns, pop %s, coh %.2f (%s)" % [
+			_Fmt.capitalize_first(String(rd["name"])),
+			int(rd["settlements"]),
+			_Fmt.format_int_commas(int(rd["population"])),
+			float(rd["cohesion"]),
+			String(rd["leader_name"]),
+		]
+		row.add_child(_make_label(txt, 10, Color("#dce4f0")))
+		legend_list.add_child(row)
+
+	var draw_cache: Dictionary = handle["draw_cache"]
+	draw_cache["settlements"] = ch.get_settlements()
+	draw_cache["parties"] = ch.get_parties()
+	draw_cache["realm_color"] = realm_color
+	draw_cache["world_vox"] = maxi(1, int(ch.world_size_vox()))
+	(handle["overlay"] as Control).queue_redraw()
+
+	var cards_vb: VBoxContainer = handle["cards_vb"]
+	for c in cards_vb.get_children():
+		c.queue_free()
+	var cards := collect_event_cards(0.45, true, int(handle.get("max_cards", 4)))
+	for card: Dictionary in cards:
+		cards_vb.add_child(_build_event_card_widget(card))
+
+
+func _build_event_card_widget(card: Dictionary) -> PanelContainer:
+	var tag := String(card.get("tag", ""))
+	var accent := _tag_accent(tag)
+	var pnl := _styled_panel(Color("#222936"), accent.darkened(0.25), 6)
+	pnl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override(&"separation", 8)
+	pnl.add_child(hb)
+
+	# Stylized Voxel Postcard Thumbnail
+	var tr := TextureRect.new()
+	tr.texture = card.get("postcard_texture")
+	tr.custom_minimum_size = Vector2(96, 64)
+	tr.size = Vector2(96, 64)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hb.add_child(tr)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 2)
+	hb.add_child(vb)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override(&"separation", 6)
+	vb.add_child(top)
+	top.add_child(_make_pill(String(card.get("tag_label", "Event")).to_upper(), accent.darkened(0.45), Color("#fff5e6")))
+	top.add_child(_make_label(String(card.get("date", "")), 10, Color("#a2b6ce")))
+	var place_s := String(card.get("place_name", ""))
+	var biome_s := String(card.get("biome", "")).replace("_", " ").capitalize()
+	if not place_s.is_empty():
+		top.add_child(_make_label("@ %s (%s)" % [place_s, biome_s], 10, Color("#d4c39c")))
+
+	vb.add_child(_make_label(String(card.get("headline", "")), 12, Color("#f2f6fc"), true))
+
+	var why_lines: Array = card.get("why_lines", [])
+	if why_lines.size() >= 2:
+		vb.add_child(_make_label("↳ Why: " + String(why_lines[1]), 10, Color("#9bc4a8"), true))
+	elif why_lines.size() == 1:
+		vb.add_child(_make_label("↳ Root Chronicle event (no prior causal parent)", 10, Color("#98b2cc"), true))
+
+	return pnl
+
+
+static func _build_comparison_strip(comparison: Dictionary) -> PanelContainer:
+	var pnl := _styled_panel(Color("#192029"), Color("#5c7494"), 7)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 5)
+	pnl.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 8)
+	vb.add_child(hdr)
+	hdr.add_child(_make_label("M6 3-PRESET STORY COMPARISON (SAME SEED %d, %d SIMULATED YEARS)" % [int(comparison["seed"]), int(comparison["years"])], 12, Color("#f2d492")))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(sp)
+	var ok_all := bool(comparison.get("all_distinct", false))
+	hdr.add_child(_make_pill("3 DISTINCT STORIES" if ok_all else "OVERLAP DETECTED", Color("#22663f") if ok_all else Color("#942828"), Color("#f2fff6")))
+
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override(&"separation", 8)
+	vb.add_child(row)
+
+	for w in comparison.get("worlds", []):
+		var wd: Dictionary = w
+		var ep: Dictionary = wd.get("event_profile", {})
+		var card := _styled_panel(Color("#222a36"), Color("#445770"), 5)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(card)
+
+		var chb := HBoxContainer.new()
+		chb.add_theme_constant_override(&"separation", 6)
+		card.add_child(chb)
+
+		var thumb := TextureRect.new()
+		thumb.texture = wd.get("map_texture")
+		thumb.custom_minimum_size = Vector2(58, 58)
+		thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		thumb.stretch_mode = TextureRect.STRETCH_SCALE
+		thumb.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		chb.add_child(thumb)
+
+		var cvb := VBoxContainer.new()
+		cvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cvb.add_theme_constant_override(&"separation", 1)
+		chb.add_child(cvb)
+		cvb.add_child(_make_label("%s  [%s]" % [String(wd["preset_label"]), String(wd["state_hash"]).substr(0, 10)], 11, Color("#f7e7c4")))
+		cvb.add_child(_make_label("Realms: %d->%d  |  Towns: %d  |  Pop: %s" % [
+			int(wd["realms_initial"]), int(wd["realms_final"]), int(wd["settlement_count"]), _Fmt.format_int_commas(int(wd["total_population"]))
+		], 10, Color("#cfe0f5")))
+		cvb.add_child(_make_label("War:%d  Mutiny/Plot:%d  Fire:%d  Famine:%d  Trade:%d" % [
+			int(ep.get("war_battle", 0)), int(ep.get("mutiny_plot", 0)), int(ep.get("fire_disaster", 0)),
+			int(ep.get("famine_plague", 0)), int(ep.get("trade_growth", 0)),
+		], 10, Color("#9dc4b2")))
+		cvb.add_child(_make_label("Lead: %s (%d%% share)" % [_Fmt.capitalize_first(String(wd["largest_realm_name"])), int(round(float(wd["largest_realm_share"]) * 100.0))], 10, Color("#d6bf96")))
+
+	return pnl
+
+
+static func _draw_map_overlay(overlay: Control, cache: Dictionary) -> void:
+	var map_px: float = float(cache.get("map_px", 360))
+	var world_vox: float = float(maxi(1, int(cache.get("world_vox", 1))))
+	var realm_color: Dictionary = cache.get("realm_color", {})
+	var font := ThemeDB.fallback_font
+
+	# Draw parties (armies & caravans)
+	for p in cache.get("parties", []):
+		var pd: Dictionary = p
+		var pos := Vector2(float(pd["x"]) / world_vox * map_px, float(pd["z"]) / world_vox * map_px)
+		var c: Color = realm_color.get(int(pd["owner"]), Color.GRAY)
+		if String(pd.get("kind", "")) == "army":
+			var r := 3.5 + sqrt(float(pd.get("troops", 1))) * 0.18
+			overlay.draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -r), pos + Vector2(r, r), pos + Vector2(-r, r)]), Color(0.08, 0.08, 0.1))
+			overlay.draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -r + 1.5), pos + Vector2(r - 1.5, r - 1), pos + Vector2(-r + 1.5, r - 1)]), c.lightened(0.25))
+		elif bool(pd.get("moving", false)):
+			overlay.draw_circle(pos, 1.8, Color(0.98, 0.90, 0.62, 0.9))
+
+	# Draw settlements & crisp non-overlapping town labels
+	var placed_labels: Array[Rect2] = []
+	var settlements: Array = cache.get("settlements", []).duplicate()
+	settlements.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["population"]) > int(b["population"]))
+
+	for s in settlements:
+		var sd: Dictionary = s
+		var pos := Vector2(float(sd["x"]) / world_vox * map_px, float(sd["z"]) / world_vox * map_px)
+		var r := 2.2 + sqrt(float(sd.get("population", 1))) * 0.12
+		var c: Color = realm_color.get(int(sd["owner"]), Color(0.65, 0.65, 0.7))
+		overlay.draw_circle(pos, r + 1.4, Color(0.05, 0.05, 0.08))
+		overlay.draw_circle(pos, r, c.lightened(0.35))
+		if bool(sd.get("fire", false)):
+			overlay.draw_circle(pos, r * 0.6, Color(1.0, 0.45, 0.12))
+		elif bool(sd.get("famine", false)):
+			overlay.draw_arc(pos, r + 2.5, 0.0, TAU, 18, Color(0.95, 0.85, 0.25), 1.4)
+		if bool(sd.get("besieged", false)):
+			overlay.draw_arc(pos, r + 4.2, 0.0, TAU, 18, Color(1.0, 0.25, 0.25), 1.8)
+
+		if int(sd.get("tier", 0)) >= 2 or placed_labels.size() < 6:
+			var sname := String(sd.get("name", ""))
+			var sz := font.get_string_size(sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+			var at := pos + Vector2(r + 3.0, 3.5)
+			if at.x + sz.x > map_px - 4.0:
+				at.x = pos.x - r - 3.0 - sz.x
+			at.x = clampf(at.x, 4.0, maxf(4.0, map_px - sz.x - 4.0))
+			at.y = clampf(at.y, 15.0, map_px - 5.0)
+			var rect := Rect2(at.x - 2.0, at.y - 10.0, sz.x + 4.0, 13.0)
+			var overlaps := false
+			for prev: Rect2 in placed_labels:
+				if prev.intersects(rect):
+					overlaps = true
+					break
+			if not overlaps:
+				placed_labels.append(rect)
+				overlay.draw_string(font, at + Vector2(1, 1), sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0, 0, 0, 0.85))
+				overlay.draw_string(font, at, sname, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 1, 1, 0.96))
+
+
+static func _tag_accent(tag: String) -> Color:
+	match _Fmt.event_category(tag):
+		"war_battle": return Color("#e86f5c")
+		"mutiny_plot": return Color("#c48cff")
+		"fire_disaster": return Color("#ff9e42")
+		"famine_plague": return Color("#d9be52")
+		"diplomacy_peace": return Color("#6bd692")
+		"succession_crown": return Color("#f5d76e")
+		"trade_growth": return Color("#6ec2f7")
+		_: return Color("#8fa7c2")
+
+
+static func _hash_bytes(bytes: PackedByteArray) -> String:
+	var h: int = -3750763034362895579
+	for b in bytes:
+		h = h ^ int(b)
+		h = h * 1099511628211
+	var hi: int = (h >> 32) & 0xFFFFFFFF
+	var lo: int = h & 0xFFFFFFFF
+	return "%08x%08x" % [hi, lo]
+
+
+static func _styled_panel(bg: Color, bdr: Color, pad: int) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = bdr
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(pad)
+	p.add_theme_stylebox_override(&"panel", sb)
+	return p
+
+
+static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	p.add_theme_stylebox_override(&"panel", sb)
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override(&"font_size", 10)
+	l.add_theme_color_override(&"font_color", fg)
+	p.add_child(l)
+	return p
+
+
+static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override(&"font_size", sz)
+	l.add_theme_color_override(&"font_color", col)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l

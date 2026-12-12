@@ -1,0 +1,5 @@
+.godot/
+*.png.import
+*.uid
+~*.dll
+results/tmp_*

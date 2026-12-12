@@ -1,0 +1,1056 @@
+class_name M6SpawnPicker
+extends RefCounted
+## M6 Track 1 — Multiplayer-Ready Jump-In Spawn Picker with Deterministic Generated Backgrounds.
+## Strictly obeys `docs/MULTIPLAYER_READY.md`:
+##   - Zero player singletons; all selection, background, and join state is keyed by `player_slot` (0..254).
+##   - Zero unseeded global RNG; all background generation is a pure deterministic function of
+##     (world state hash, tick, settlement_id, player_slot, live Chronicle settlement/event/price data).
+
+const _DataRoot = preload("res://core/data_root.gd")
+const _Fmt = preload("res://core/chronicle_format.gd")
+
+const CULTURE_NAMES_BY_STYLE := {
+	"anglo": {
+		"given": ["Aldwin", "Bram", "Cuthbert", "Edith", "Gareth", "Hilda", "Maren", "Osric", "Rowan", "Wulfric"],
+		"bynames": ["of the Ford", "Miller", "Cooper", "Thatcher", "Ashford", "Redbrook", "Tanner", "Wainwright"],
+	},
+	"norse": {
+		"given": ["Astrid", "Bjorn", "Eirik", "Freya", "Gunnar", "Halvard", "Ingrid", "Leif", "Sigrid", "Torsten"],
+		"bynames": ["Frostmane", "Ironhand", "Fellwalker", "Stoneshield", "Skald", "Oakhaven", "Redoar", "Stormborn"],
+	},
+	"latin": {
+		"given": ["Aurelia", "Cassian", "Decimus", "Flavia", "Julius", "Livia", "Marcus", "Octavia", "Sabina", "Valerius"],
+		"bynames": ["Verrus", "Corvus", "Marcellus", "Severin", "Aurelian", "Lucan", "Cato", "Vesper"],
+	},
+	"fey": {
+		"given": ["Bramble", "Clover", "Elowen", "Fennel", "Glimmer", "Lark", "Moss", "Rowan", "Sorrel", "Thistle"],
+		"bynames": ["Dewstep", "Boughward", "Greenmantle", "Hollowreed", "Nightbloom", "Fernbrook", "Briar", "Mothwing"],
+	},
+	"mixed": {
+		"given": ["Arden", "Corin", "Dara", "Kestrel", "Lyra", "Orin", "Sable", "Tamsin", "Vane", "Yarrow"],
+		"bynames": ["Wayfarer", "Longstride", "Cinder", "Saltwind", "Duskwatch", "Ironwood", "Highroad", "Flint"],
+	},
+}
+
+var _cultures_ordered: Array[Dictionary] = []
+var _biomes_by_id: Dictionary = {}
+
+# Strictly per-slot state maps (MULTIPLAYER_READY.md: never a single global player!)
+var _slot_settlement: Dictionary = {}
+var _slot_backgrounds: Dictionary = {}
+var _slot_selected_bg: Dictionary = {}
+var _slot_joined: Dictionary = {}
+var _slot_joined_world: Dictionary = {}
+
+
+func _init() -> void:
+	_load_catalogs()
+
+
+func _load_catalogs() -> void:
+	_cultures_ordered.clear()
+	_biomes_by_id.clear()
+
+	var cpath := _DataRoot.cultures_index_path()
+	if FileAccess.file_exists(cpath):
+		var fa := FileAccess.open(cpath, FileAccess.READ)
+		if fa != null:
+			var jp := JSON.new()
+			if jp.parse(fa.get_as_text()) == OK and jp.data is Dictionary:
+				for c in (jp.data as Dictionary).get("cultures", []):
+					if c is Dictionary and bool(c.get("playable_origin", true)):
+						_cultures_ordered.append((c as Dictionary).duplicate(true))
+			fa.close()
+	if _cultures_ordered.is_empty():
+		_cultures_ordered = [
+			{"id": "hearthfolk", "style_family": "anglo"},
+			{"id": "fjordfolk", "style_family": "norse"},
+			{"id": "imperial", "style_family": "latin"},
+			{"id": "clanfolk", "style_family": "anglo"},
+			{"id": "fenfolk", "style_family": "anglo"},
+		]
+
+	var bpath := _DataRoot.biomes_index_path()
+	if FileAccess.file_exists(bpath):
+		var fa := FileAccess.open(bpath, FileAccess.READ)
+		if fa != null:
+			var jp := JSON.new()
+			if jp.parse(fa.get_as_text()) == OK and jp.data is Dictionary:
+				for b in (jp.data as Dictionary).get("biomes", []):
+					if b is Dictionary and b.has("id"):
+						_biomes_by_id[String(b["id"])] = (b as Dictionary).duplicate(true)
+			fa.close()
+
+
+func reset_slots() -> void:
+	_slot_settlement.clear()
+	_slot_backgrounds.clear()
+	_slot_selected_bg.clear()
+	_slot_joined.clear()
+	_slot_joined_world.clear()
+
+
+static func _is_live_chronicle(ch: Object) -> bool:
+	if ch == null or not is_instance_valid(ch):
+		return false
+	if not ClassDB.class_exists("Chronicle") or not ch.is_class("Chronicle"):
+		return false
+	return not String(ch.state_hash()).is_empty()
+
+
+func get_slot_state(player_slot: int) -> Dictionary:
+	return {
+		"slot": player_slot,
+		"settlement_id": int(_slot_settlement.get(player_slot, 0)),
+		"selected_bg_id": String(_slot_selected_bg.get(player_slot, "")),
+		"backgrounds": (_slot_backgrounds.get(player_slot, []) as Array).duplicate(true),
+		"joined": (_slot_joined.get(player_slot, {}) as Dictionary).duplicate(true),
+	}
+
+
+func slot_digest(player_slot: int) -> String:
+	return _Fmt.hex_digest(JSON.stringify(get_slot_state(player_slot), "", true))
+
+
+## Queries live Chronicle state and builds a rich settlement roster with biome, culture, realm,
+## food security, unrest, active situations, local 8-good prices, resident notables, and recent history.
+func inspect_settlements(ch: Object) -> Array[Dictionary]:
+	if not _is_live_chronicle(ch):
+		return []
+	var view_obj: Object = ch.view()
+	var provinces_by_id := {}
+	for p in ch.get_provinces():
+		provinces_by_id[int((p as Dictionary)["id"])] = p
+
+	var realms_by_id := {}
+	for r in ch.get_realms():
+		realms_by_id[int((r as Dictionary)["id"])] = r
+
+	var notables_by_st := {}
+	for n in ch.get_notables(0):
+		var nd: Dictionary = n
+		var res_id := int(nd.get("residence", 0))
+		if not notables_by_st.has(res_id):
+			notables_by_st[res_id] = []
+		(notables_by_st[res_id] as Array).append(nd)
+
+	var events_by_place := {}
+	var events_by_realm := {}
+	var recent_raw: Array = ch.events_since(0, 0.35, false)
+	var start_ev := maxi(0, recent_raw.size() - 250)
+	for i in range(recent_raw.size() - 1, start_ev - 1, -1):
+		var ev: Dictionary = recent_raw[i]
+		var pid := int(ev.get("place", 0))
+		var parsed := _Fmt.parse_event_line(String(ev.get("text", "")), int(ev.get("tick", 0)))
+		var rec := {
+			"id": int(ev.get("id", 0)),
+			"tick": int(ev.get("tick", 0)),
+			"date": String(parsed["date"]),
+			"tag": String(parsed["tag"]),
+			"tag_label": String(parsed["tag_label"]),
+			"body": String(parsed["body"]),
+			"display": String(parsed["display"]),
+		}
+		if not events_by_place.has(pid):
+			events_by_place[pid] = []
+		if (events_by_place[pid] as Array).size() < 5:
+			(events_by_place[pid] as Array).append(rec)
+		if realms_by_id.has(pid):
+			if not events_by_realm.has(pid):
+				events_by_realm[pid] = []
+			if (events_by_realm[pid] as Array).size() < 5:
+				(events_by_realm[pid] as Array).append(rec)
+
+	var roster: Array[Dictionary] = []
+	for s in ch.get_settlements():
+		var sd: Dictionary = s
+		var sid := int(sd["id"])
+		var prov_id := int(sd.get("province", 0))
+		var prov: Dictionary = provinces_by_id.get(prov_id, {})
+		var biome_raw := String(prov.get("biome", "temperate_meadow"))
+		var biome_id := _normalize_biome_id(biome_raw)
+		var biome_label := _biome_display_name(biome_id, biome_raw)
+
+		var site_desc: Dictionary = ch.get_site_descriptor(sid)
+		var culture_idx := int(site_desc.get("culture", 0))
+		var culture_meta := _culture_meta_for(culture_idx, sid)
+		var culture_id := String(culture_meta["id"])
+		var culture_name := culture_id.replace("_", " ").capitalize()
+		var culture_style := String(culture_meta.get("style_family", "anglo"))
+
+		var owner_id := int(sd.get("owner", 0))
+		var realm: Dictionary = realms_by_id.get(owner_id, {})
+		var realm_name := String(realm.get("name", "Independent"))
+		var realm_color := Color(realm.get("color", Color("#6b7f99")))
+		var ruler_name := String(realm.get("leader_name", "the local council"))
+
+		# Live 8-good prices from read-only ChronicleView
+		var price_board: Dictionary = view_obj.prices(sid) if view_obj != null else ch.prices(sid)
+		var goods_list: Array[Dictionary] = []
+		var dearest := {"label": "Grain", "price": 1.0, "ratio": 1.0, "band": "fair"}
+		var cheapest := {"label": "Timber", "price": 1.0, "ratio": 99.0, "band": "fair"}
+		for g in price_board.get("goods", []):
+			var gd: Dictionary = g
+			var tid := String(gd.get("theme_id", "grain"))
+			var glbl := String(_Fmt.GOOD_LABELS.get(tid, tid.capitalize()))
+			var ratio := float(gd.get("index_ratio", 1.0))
+			var row := {
+				"theme_id": tid,
+				"label": glbl,
+				"price": float(gd.get("price", 1.0)),
+				"ratio": ratio,
+				"band": String(gd.get("band", "fair")),
+				"stock": float(gd.get("stock", 0.0)),
+			}
+			goods_list.append(row)
+			if ratio > float(dearest["ratio"]):
+				dearest = row
+			if ratio < float(cheapest["ratio"]):
+				cheapest = row
+
+		# Live active situations from read-only ChronicleView
+		var raw_sits: Array = view_obj.get_active_situations(sid) if view_obj != null else ch.get_active_situations(sid)
+		var situations: Array[Dictionary] = []
+		for sit in raw_sits:
+			var sitd: Dictionary = sit
+			situations.append({
+				"id": int(sitd.get("id", 0)),
+				"kind": String(sitd.get("kind_token", "shortage")),
+				"stage": String(sitd.get("clock_stage_token", "simmer")),
+				"days_remaining": maxi(0, int(sitd.get("days_remaining", 0))),
+				"urgency": float(sitd.get("urgency", 0.5)),
+			})
+
+		var st_events: Array = (events_by_place.get(sid, []) as Array).duplicate(true)
+		if st_events.is_empty() and events_by_realm.has(owner_id):
+			st_events = (events_by_realm[owner_id] as Array).duplicate(true)
+
+		roster.append({
+			"id": sid,
+			"name": String(sd.get("name", "Settlement")),
+			"tier": int(sd.get("tier", 0)),
+			"tier_label": _Fmt.tier_label(int(sd.get("tier", 0))),
+			"population": int(sd.get("population", 0)),
+			"province_id": prov_id,
+			"province_name": String(prov.get("name", "Province")),
+			"biome": biome_id,
+			"biome_label": biome_label,
+			"culture_id": culture_id,
+			"culture_name": culture_name,
+			"culture_style": culture_style,
+			"realm_id": owner_id,
+			"realm_name": realm_name,
+			"realm_color": realm_color,
+			"ruler_name": ruler_name,
+			"food_security": float(sd.get("food_security", 1.0)),
+			"prosperity": float(sd.get("prosperity", 0.5)),
+			"unrest": float(sd.get("unrest", 0.0)),
+			"famine": bool(sd.get("famine", false)),
+			"fire": bool(sd.get("fire", false)),
+			"besieged": bool(sd.get("besieged", false)),
+			"ruined": int(sd.get("ruined", 0)),
+			"caravans": int(sd.get("caravans", 0)),
+			"founding_reason": int(sd.get("founding_reason", 0)),
+			"founding_label": _Fmt.founding_label(int(sd.get("founding_reason", 0))),
+			"active_situations": situations,
+			"prices": goods_list,
+			"dearest_good": dearest,
+			"cheapest_good": cheapest,
+			"notables": (notables_by_st.get(sid, []) as Array).duplicate(true),
+			"recent_events": st_events,
+		})
+
+	roster.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var pa := int(a["population"])
+		var pb := int(b["population"])
+		if pa != pb:
+			return pa > pb
+		return int(a["id"]) < int(b["id"])
+	)
+	return roster
+
+
+func find_settlement_dossier(ch: Object, settlement_id: int) -> Dictionary:
+	for d: Dictionary in inspect_settlements(ch):
+		if int(d["id"]) == settlement_id:
+			return d
+	return {}
+
+
+## Deterministically generates 4+ rich character backgrounds for `(player_slot, settlement_id)` from live
+## Chronicle world state (settlement name, culture, biome, recent history, active situations, local prices, notables).
+func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> Dictionary:
+	if ch == null or not is_instance_valid(ch):
+		return {"ok": false, "error": "Chronicle instance is null"}
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "invalid or uninitialized Chronicle instance"}
+	if player_slot < 0 or player_slot > 254:
+		return {"ok": false, "error": "invalid player_slot %d (expected 0..254)" % player_slot}
+	if settlement_id <= 0:
+		return {"ok": false, "error": "invalid settlement_id %d" % settlement_id}
+
+	var dossier := find_settlement_dossier(ch, settlement_id)
+	if dossier.is_empty():
+		return {"ok": false, "error": "settlement_id %d does not exist in active Chronicle world" % settlement_id}
+
+	var world_hash := String(ch.state_hash())
+	var tick := int(ch.get_tick())
+	var seed_base := "%s:%d:%d:%d" % [world_hash, settlement_id, player_slot, tick]
+
+	var sname := String(dossier["name"])
+	var biome_lbl := String(dossier["biome_label"])
+	var culture_name := String(dossier["culture_name"])
+	var culture_style := String(dossier["culture_style"])
+	var realm_name := String(dossier["realm_name"])
+	var ruler_name := String(dossier["ruler_name"])
+	var founding_lbl := String(dossier["founding_label"])
+	var dear: Dictionary = dossier["dearest_good"]
+	var cheap: Dictionary = dossier["cheapest_good"]
+	var sits: Array = dossier["active_situations"]
+	var recent_evs: Array = dossier["recent_events"]
+	var notables: Array = dossier["notables"]
+	var unrest := float(dossier["unrest"])
+	var prosp := float(dossier["prosperity"])
+	var food_sec := float(dossier["food_security"])
+
+	var primary_notable_name := ruler_name
+	var primary_notable_role := "ruler"
+	if not notables.is_empty():
+		var n0: Dictionary = notables[0]
+		primary_notable_name = String(n0.get("name", ruler_name))
+		primary_notable_role = String(n0.get("role", "elder"))
+
+	var second_notable_name := ruler_name
+	if notables.size() >= 2:
+		second_notable_name = String((notables[1] as Dictionary).get("name", ruler_name))
+
+	var hook_event := "Founded as a %s in %s under %s." % [founding_lbl, biome_lbl, realm_name]
+	if not recent_evs.is_empty():
+		hook_event = String((recent_evs[0] as Dictionary).get("display", hook_event))
+
+	var backgrounds: Array[Dictionary] = []
+
+	# ---- Background 1: History-Forged Origin (reacts to live fire / famine / siege / situation / Chronicle event)
+	var bg1_title := "Chronicler's Ward of %s" % sname
+	var bg1_summary := ""
+	var bg1_gear: Array[String] = []
+	var bg1_coin := 28 + int(round(prosp * 22.0))
+	var bg1_skills := {"Lore": 18, "Speech": 14, "Athletics": 10}
+	var bg1_tie_rel := "mentor"
+	var bg1_tie_op := 25
+	var bg1_hook := hook_event
+
+	if bool(dossier["fire"]) or int(dossier["ruined"]) > 0:
+		bg1_title = "Survivor of the Burned Quarter"
+		bg1_summary = "You pulled ledger-boxes from the ash when fire swept %s, leaving %d ruined plot%s along the %s. Every mason and hearth-guard in %s knows your charred coat." % [
+			sname, maxi(1, int(dossier["ruined"])), ("" if int(dossier["ruined"]) == 1 else "s"), founding_lbl.to_lower(), realm_name
+		]
+		bg1_gear = ["Charred Wool Coat", "Iron Pry-Bar", "Water Bucket", "Salvaged Ledger"]
+		bg1_coin = 22
+		bg1_skills = {"Athletics": 20, "Craft": 16, "Vigor": 14}
+		bg1_tie_rel = "neighbour"
+		bg1_tie_op = 35
+	elif bool(dossier["famine"]) or food_sec < 0.60:
+		bg1_title = "Granary Watcher in Lean Times"
+		bg1_summary = "With food stores strained at %d%% in %s and %s fetching %.2f coin, you tallied every sack brought across the %s. You know which barns hoard grain and which families starve." % [
+			int(round(food_sec * 100.0)), sname, String(dear["label"]), float(dear["price"]), founding_lbl.to_lower()
+		]
+		bg1_gear = ["Stout Cudgel", "Tally Stick", "Lantern", "Salted Provisions"]
+		bg1_coin = 19
+		bg1_skills = {"Trade": 16, "Polearms": 14, "Speech": 15}
+		bg1_tie_rel = "patron"
+		bg1_tie_op = 20
+	elif bool(dossier["besieged"]):
+		bg1_title = "Defender of the %s Palisade" % sname
+		bg1_summary = "You kept watch through the siege of %s while banners of %s held the approaches. A notched spear and a soldier's calm remain when the gates open." % [
+			sname, realm_name
+		]
+		bg1_gear = ["Notched Spear", "Boiled Leather Jerkin", "Signal Horn", "Whetstone"]
+		bg1_coin = 32
+		bg1_skills = {"Polearms": 22, "Blades": 14, "Athletics": 14}
+		bg1_tie_rel = "comrade"
+		bg1_tie_op = 40
+	elif not sits.is_empty():
+		var top_sit: Dictionary = sits[0]
+		var sk := String(top_sit["kind"]).replace("_", " ")
+		bg1_title = "Witness to %s's %s" % [sname, sk.capitalize()]
+		bg1_hook = "Active %s in %s (%s stage, %dd clock)" % [sk, sname, String(top_sit["stage"]), int(top_sit["days_remaining"])]
+		bg1_summary = "You arrived in %s just as a %s gripped the %s streets under %s. Locals turn to anyone sharp enough to act before the town's clock runs out." % [
+			sname, sk, biome_lbl.to_lower(), realm_name
+		]
+		bg1_gear = ["Traveller's Cloak", "Short Blade", "Waxed Satchel", "Road Chalk"]
+		bg1_coin = 30
+		bg1_skills = {"Speech": 18, "Stealth": 15, "Blades": 12}
+		bg1_tie_rel = "acquaintance"
+		bg1_tie_op = 15
+	else:
+		bg1_summary = "Raised among %s hearth-tales in %s, you grew up listening to heralds recite the annals of %s. Recent years shaped your trade along the %s." % [
+			culture_name, sname, realm_name, founding_lbl.to_lower()
+		]
+		bg1_gear = ["Ashwood Staff", "Inkhorn & Quill", "Wool Cloak", "Road Map"]
+
+	var used_given := {}
+	backgrounds.append(_make_bg_record(
+		"bg_history_%d_%d" % [player_slot, settlement_id],
+		player_slot, dossier, bg1_title, "history_forged", 0,
+		_pick_unique_character_name(culture_style, seed_base + ":bg1", used_given),
+		bg1_summary, bg1_hook, bg1_coin, bg1_gear, bg1_skills,
+		[{"person_name": primary_notable_name, "relation": bg1_tie_rel, "opinion": bg1_tie_op, "note": "Local %s in %s" % [primary_notable_role, sname]}],
+		seed_base + ":bg1"
+	))
+
+	# ---- Background 2: Market & Caravan Origin (anchored to live 8-good prices!)
+	var dear_lbl := String(dear["label"])
+	var cheap_lbl := String(cheap["label"])
+	var bg2_title := "%s Factor of %s" % [dear_lbl, sname]
+	var bg2_hook := "Market board: %s %.2f (%s), %s %.2f (%s); %d caravan%s homed" % [
+		dear_lbl, float(dear["price"]), String(dear["band"]),
+		cheap_lbl, float(cheap["price"]), String(cheap["band"]),
+		int(dossier["caravans"]), ("" if int(dossier["caravans"]) == 1 else "s")
+	]
+	var bg2_summary := "You cut your teeth hauling %s out of %s and bargaining over dear %s at %.2f coin a measure. Every toll-keeper between the %s and %s's roads owes you a favour or a grudge." % [
+		cheap_lbl.to_lower(), sname, dear_lbl.to_lower(), float(dear["price"]), founding_lbl.to_lower(), realm_name
+	]
+	var bg2_coin := 48 + int(round(prosp * 35.0))
+	var bg2_gear: Array[String] = ["Merchant's Balance", "Short Dirk", "Oilcloth Pack", "Sample of %s" % cheap_lbl]
+	var bg2_skills := {"Trade": 24, "Speech": 16, "Riding": 12}
+	backgrounds.append(_make_bg_record(
+		"bg_market_%d_%d" % [player_slot, settlement_id],
+		player_slot, dossier, bg2_title, "market_craft", 0,
+		_pick_unique_character_name(culture_style, seed_base + ":bg2", used_given),
+		bg2_summary, bg2_hook, bg2_coin, bg2_gear, bg2_skills,
+		[{"person_name": second_notable_name, "relation": "creditor", "opinion": 10, "note": "Backed your last venture in %s" % sname}],
+		seed_base + ":bg2"
+	))
+
+	# ---- Background 3: Culture & Biome Kin Origin (anchored to real culture, biome & notable!)
+	var bg3_title := "%s Scout of %s" % [culture_name, biome_lbl]
+	var bg3_hook := "%s traditions in %s (%s, pop %s)" % [
+		culture_name, biome_lbl, String(dossier["tier_label"]), _Fmt.format_int_commas(int(dossier["population"]))
+	]
+	var bg3_summary := "Born to %s kin on the edge of %s, you know every trail, water-hole, and ruin surrounding %s. Your distant tie to %s still opens doors inside the settlement." % [
+		culture_name, biome_lbl, sname, primary_notable_name
+	]
+	var bg3_coin := 26 + _Fmt.pick_index(seed_base + ":bg3coin", 18)
+	var bg3_gear: Array[String] = ["Hunting Bow", "Flint & Tinder", "Weathered Boots", "%s Cloak" % culture_name]
+	var bg3_skills := {"Ranged": 20, "Athletics": 18, "Stealth": 15}
+	backgrounds.append(_make_bg_record(
+		"bg_kin_%d_%d" % [player_slot, settlement_id],
+		player_slot, dossier, bg3_title, "culture_kin", 0,
+		_pick_unique_character_name(culture_style, seed_base + ":bg3", used_given),
+		bg3_summary, bg3_hook, bg3_coin, bg3_gear, bg3_skills,
+		[{"person_name": primary_notable_name, "relation": "kin", "opinion": 30, "note": "Shared %s lineage in %s" % [culture_name, sname]}],
+		seed_base + ":bg3"
+	))
+
+	# ---- Background 4: Local Undercurrent / Calling Origin (anchored to unrest, prosperity & tier)
+	var bg4_title := ""
+	var bg4_summary := ""
+	var bg4_gear: Array[String] = []
+	var bg4_skills := {}
+	var bg4_coin := 30
+	var bg4_hook := "Unrest %d%%, Prosperity %d%% in %s (%s)" % [
+		int(round(unrest * 100.0)), int(round(prosp * 100.0)), sname, realm_name
+	]
+	if unrest >= 0.30:
+		bg4_title = "Sellsword of the %s Watch" % sname
+		bg4_summary = "Rising unrest in %s kept your sword-arm busy breaking tavern brawls and escorting nervous couriers for %s. You trust steel first and noble promises second." % [
+			sname, realm_name
+		]
+		bg4_gear = ["Iron Arming Sword", "Round Buckler", "Chain Coif", "Mercenary Writ"]
+		bg4_skills = {"Blades": 24, "Heavy": 16, "Athletics": 14}
+		bg4_coin = 38
+	elif prosp >= 0.60:
+		bg4_title = "Hedge-Acolyte of %s" % sname
+		bg4_summary = "Prosperous %s drew wandering scholars and hearth-mages across %s, and you traded chores for half a primer of elemental craft. You carry dry tinder, chalk, and stubborn curiosity." % [
+			sname, biome_lbl
+		]
+		bg4_gear = ["Runed Ash Staff", "Reagent Pouch", "Copper Chime", "Linen Robe"]
+		bg4_skills = {"Pyre": 18, "Rime": 14, "Lore": 20}
+		bg4_coin = 34
+	else:
+		bg4_title = "Wayfarer of the %s" % founding_lbl
+		bg4_summary = "With little coin and fewer ties, you drifted into %s along the %s beneath the banner of %s. Nobody expects much of a newcomer, which suits you well." % [
+			sname, founding_lbl.to_lower(), realm_name
+		]
+		bg4_gear = ["Hand Axe", "Patchwork Cloak", "Waterskin", "Hemp Rope"]
+		bg4_skills = {"Heavy": 18, "Stealth": 16, "Craft": 14}
+		bg4_coin = 24
+
+	backgrounds.append(_make_bg_record(
+		"bg_calling_%d_%d" % [player_slot, settlement_id],
+		player_slot, dossier, bg4_title, "local_calling", 0,
+		_pick_unique_character_name(culture_style, seed_base + ":bg4", used_given),
+		bg4_summary, bg4_hook, bg4_coin, bg4_gear, bg4_skills,
+		[{"person_name": ruler_name, "relation": "oath", "opinion": 5, "note": "Sworn to keep the peace of %s" % realm_name}],
+		seed_base + ":bg4"
+	))
+
+	# ---- Background 5 (Optional): Adopt Existing Resident Notable (exclude already player-owned notables)
+	var taken_persons := {}
+	for pl in ch.players():
+		var pld: Dictionary = pl
+		var p_id := int(pld.get("person", 0))
+		if p_id > 0:
+			taken_persons[p_id] = true
+	var adoptable_notables: Array = []
+	for nt in notables:
+		var ntd: Dictionary = nt
+		if not taken_persons.has(int(ntd.get("id", 0))):
+			adoptable_notables.append(ntd)
+	if not adoptable_notables.is_empty():
+		var pick_idx := _Fmt.pick_index(seed_base + ":adopt", adoptable_notables.size())
+		var n_adopt: Dictionary = adoptable_notables[pick_idx]
+		var nid := int(n_adopt["id"])
+		var nname := String(n_adopt.get("name", "Resident Notable"))
+		var nrole := String(n_adopt.get("role", "burgher")).replace("_", " ")
+		var nage := int(n_adopt.get("age", 30))
+		var bg5_title := "Adopt Notable: %s (%s)" % [nname, nrole.capitalize()]
+		var bg5_hook := "Existing Chronicle notable (age %d, %s of %s)" % [nage, nrole, sname]
+		var bg5_summary := "Step directly into the boots of %s, a living %s of %s aged %d years. You inherit their exact household standing, reputation, and Chronicle history inside %s." % [
+			nname, nrole, sname, nage, realm_name
+		]
+		backgrounds.append(_make_bg_record(
+			"bg_adopt_%d_%d" % [player_slot, nid],
+			player_slot, dossier, bg5_title, "adopt_notable", nid,
+			nname, bg5_summary, bg5_hook, 45,
+			["Signet Ring", "Tailored Tunic", "Steel Dagger", "House Ledger"],
+			{"Speech": 22, "Lore": 18, "Trade": 16},
+			[{"person_name": ruler_name, "relation": "liege", "opinion": 20, "note": "Recognised %s in %s" % [nrole, realm_name]}],
+			seed_base + ":bg5"
+		))
+
+	# Strictly verify ZERO unresolved template tokens across every generated background!
+	for bg: Dictionary in backgrounds:
+		var check_str := "%s %s %s %s" % [String(bg["title"]), String(bg["character_name"]), String(bg["summary"]), String(bg["history_hook"])]
+		var leaks := _Fmt.find_unresolved_tokens(check_str)
+		if not leaks.is_empty():
+			return {"ok": false, "error": "unresolved tokens in generated background: %s" % str(leaks)}
+
+	# Save strictly under `player_slot` (never touching any other slot!)
+	_slot_settlement[player_slot] = settlement_id
+	_slot_backgrounds[player_slot] = backgrounds
+	if not _slot_selected_bg.has(player_slot) or not _has_bg_id(backgrounds, String(_slot_selected_bg[player_slot])):
+		_slot_selected_bg[player_slot] = String(backgrounds[0]["id"])
+
+	return {
+		"ok": true,
+		"error": "",
+		"slot": player_slot,
+		"settlement_id": settlement_id,
+		"settlement_name": sname,
+		"backgrounds": backgrounds.duplicate(true),
+		"dossier": dossier,
+	}
+
+
+func select_background(player_slot: int, background_id: String) -> Dictionary:
+	if player_slot < 0 or player_slot > 254:
+		return {"ok": false, "error": "invalid player_slot %d" % player_slot}
+	var bgs: Array = _slot_backgrounds.get(player_slot, [])
+	if bgs.is_empty():
+		return {"ok": false, "error": "no backgrounds generated yet for slot %d" % player_slot}
+	if not _has_bg_id(bgs, background_id):
+		return {"ok": false, "error": "background '%s' not found for slot %d" % [background_id, player_slot]}
+	_slot_selected_bg[player_slot] = background_id
+	return {"ok": true, "error": "", "slot": player_slot, "background_id": background_id}
+
+
+## Executes `Chronicle.player_join(player_slot, settlement_id, adopt_person)` cleanly with strict validation.
+## Optional `adopt_person_override` lets callers explicitly specify an `adopt_person` ID (0 = new person, >0 = living unowned notable).
+func join_world(ch: Object, player_slot: int, settlement_id: int, background_id := "", advance_sim := true, adopt_person_override: Variant = null) -> Dictionary:
+	if ch == null or not is_instance_valid(ch):
+		return {"ok": false, "error": "Chronicle instance is null"}
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "invalid or uninitialized Chronicle instance"}
+	if player_slot < 0 or player_slot > 254:
+		return {"ok": false, "error": "invalid player_slot %d (expected 0..254)" % player_slot}
+	if settlement_id <= 0:
+		return {"ok": false, "error": "invalid settlement_id %d" % settlement_id}
+
+	# Verify settlement exists in live Chronicle world
+	var valid_st := false
+	var st_name := ""
+	for s in ch.get_settlements():
+		var sd: Dictionary = s
+		if int(sd["id"]) == settlement_id:
+			valid_st = true
+			st_name = String(sd.get("name", ""))
+			break
+	if not valid_st:
+		return {"ok": false, "error": "settlement_id %d not found in Chronicle world" % settlement_id}
+
+	# Ensure this slot is not already active or pending join in this Chronicle world
+	var ch_inst_id := ch.get_instance_id()
+	if _slot_joined.has(player_slot) and int(_slot_joined_world.get(player_slot, -1)) == ch_inst_id:
+		return {"ok": false, "error": "player_slot %d already has a committed or pending join in this Chronicle world" % player_slot}
+	var owned_persons := {}
+	for p in ch.players():
+		var pd: Dictionary = p
+		if int(pd.get("slot", -1)) == player_slot and bool(pd.get("active", false)):
+			return {"ok": false, "error": "player_slot %d is already active in Chronicle" % player_slot}
+		var ppid := int(pd.get("person", 0))
+		if ppid > 0:
+			owned_persons[ppid] = true
+	for sl_k in _slot_joined.keys():
+		if int(_slot_joined_world.get(sl_k, -1)) == ch_inst_id:
+			var rec_prev: Dictionary = _slot_joined[sl_k]
+			var prev_ad := int(rec_prev.get("adopt_person", 0))
+			if prev_ad > 0:
+				owned_persons[prev_ad] = true
+
+	# Validate explicit adopt_person_override type/range before mutating slot state
+	if adopt_person_override != null:
+		if typeof(adopt_person_override) != TYPE_INT:
+			return {"ok": false, "error": "invalid adopt_person type (expected int)"}
+		if int(adopt_person_override) < 0:
+			return {"ok": false, "error": "invalid negative adopt_person %d" % int(adopt_person_override)}
+
+	# Generate backgrounds for this slot+settlement if needed
+	if int(_slot_settlement.get(player_slot, 0)) != settlement_id or (_slot_backgrounds.get(player_slot, []) as Array).is_empty():
+		var gen := generate_backgrounds(ch, settlement_id, player_slot)
+		if not bool(gen["ok"]):
+			return gen
+
+	var bgs: Array = _slot_backgrounds.get(player_slot, [])
+	var chosen_bg := {}
+	if background_id.is_empty():
+		var cur_id := String(_slot_selected_bg.get(player_slot, ""))
+		for bg in bgs:
+			if String((bg as Dictionary)["id"]) == cur_id:
+				chosen_bg = (bg as Dictionary).duplicate(true)
+				break
+		if chosen_bg.is_empty() and not bgs.is_empty():
+			chosen_bg = (bgs[0] as Dictionary).duplicate(true)
+	else:
+		for bg in bgs:
+			if String((bg as Dictionary)["id"]) == background_id:
+				chosen_bg = (bg as Dictionary).duplicate(true)
+				break
+		if chosen_bg.is_empty():
+			return {"ok": false, "error": "unknown background_id '%s' for slot %d" % [background_id, player_slot]}
+
+	var adopt_person := int(adopt_person_override) if adopt_person_override != null else int(chosen_bg.get("adopt_person", 0))
+	if adopt_person < 0:
+		return {"ok": false, "error": "invalid negative adopt_person %d" % adopt_person}
+	if adopt_person > 0:
+		if owned_persons.has(adopt_person):
+			return {"ok": false, "error": "adopt_person %d is already controlled by another player slot" % adopt_person}
+		var alive_found := false
+		for nt in ch.get_notables(0):
+			if int((nt as Dictionary).get("id", 0)) == adopt_person:
+				alive_found = true
+				break
+		if not alive_found:
+			return {"ok": false, "error": "adopt_person %d is not a living notable in active Chronicle world" % adopt_person}
+
+	_slot_selected_bg[player_slot] = String(chosen_bg["id"])
+	var joined_ok: bool = bool(ch.player_join(player_slot, settlement_id, adopt_person))
+	if not joined_ok:
+		return {"ok": false, "error": "Chronicle.player_join(%d, %d, %d) refused" % [player_slot, settlement_id, adopt_person]}
+
+	if advance_sim:
+		ch.run_to_tick(int(ch.get_tick()) + 60)
+
+	var player_row := {}
+	for p in ch.players():
+		var pd: Dictionary = p
+		if int(pd.get("slot", -1)) == player_slot:
+			player_row = pd.duplicate(true)
+			break
+
+	if advance_sim and (player_row.is_empty() or not bool(player_row.get("active", false))):
+		return {"ok": false, "error": "player_slot %d did not commit to Chronicle.players() after P0 tick" % player_slot}
+	if advance_sim and adopt_person > 0 and int(player_row.get("person", 0)) != adopt_person:
+		return {"ok": false, "error": "Chronicle did not adopt requested notable %d (got %d)" % [adopt_person, int(player_row.get("person", 0))]}
+
+	var receipt := {
+		"ok": true,
+		"error": "",
+		"slot": player_slot,
+		"settlement_id": settlement_id,
+		"settlement_name": st_name,
+		"adopt_person": adopt_person,
+		"person_id": int(player_row.get("person", 0)),
+		"focus_province": int(player_row.get("focus_province", 0)),
+		"location": int(player_row.get("location", 0)),
+		"active": bool(player_row.get("active", false)),
+		"host": bool(player_row.get("host", false)),
+		"background": chosen_bg,
+		"player_row": player_row,
+	}
+	_slot_joined[player_slot] = receipt.duplicate(true)
+	_slot_joined_world[player_slot] = ch_inst_id
+	return receipt
+
+
+# ------------------------------------------------------------------ Jump-In Spawn Picker UI Builder
+## Renders the complete Jump-In Spawn Picker UI (Settlement Roster + Independent Multi-Slot Background Pickers).
+func build_picker_ui(parent: Control, ch: Object, slots: Array = [0, 1], opts := {}) -> Dictionary:
+	var max_roster := int(opts.get("max_roster", 6))
+	var max_bgs_per_slot := int(opts.get("max_bgs_per_slot", 4))
+	var roster := inspect_settlements(ch)
+
+	var root_hb := HBoxContainer.new()
+	root_hb.name = "SpawnPickerRoot"
+	root_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_hb.add_theme_constant_override(&"separation", 12)
+	parent.add_child(root_hb)
+
+	# LEFT COLUMN: Live Settlement Roster (biome, pop, food security, unrest, active situations, local prices!)
+	var left_panel := _styled_panel(Color("#1b212b"), Color("#4d6280"), 9)
+	left_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_panel.size_flags_stretch_ratio = 0.92
+	root_hb.add_child(left_panel)
+
+	var left_vb := VBoxContainer.new()
+	left_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_vb.add_theme_constant_override(&"separation", 6)
+	left_panel.add_child(left_vb)
+
+	var left_hdr := HBoxContainer.new()
+	left_hdr.add_theme_constant_override(&"separation", 8)
+	left_vb.add_child(left_hdr)
+	left_hdr.add_child(_make_label("LIVE SETTLEMENT ROSTER (%d SETTLEMENTS)" % roster.size(), 14, Color("#f4e2bd")))
+	var sp_l := Control.new()
+	sp_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_hdr.add_child(sp_l)
+	left_hdr.add_child(_make_pill("CHRONICLE LIVE VIEW", Color("#2a4a6e"), Color("#e2f0ff")))
+
+	# Map settlement_id -> which slots picked it (for visual badges on the roster!)
+	var slot_marks := {}
+	for sl_raw in slots:
+		var sl := int(sl_raw)
+		var sid := int(_slot_settlement.get(sl, 0))
+		if sid > 0:
+			if not slot_marks.has(sid):
+				slot_marks[sid] = []
+			(slot_marks[sid] as Array).append(sl)
+
+	# Ensure selected settlements appear at the top of the displayed roster slice
+	var display_roster: Array[Dictionary] = []
+	var used_ids := {}
+	for sl_raw in slots:
+		var sid := int(_slot_settlement.get(int(sl_raw), 0))
+		if sid > 0 and not used_ids.has(sid):
+			for d: Dictionary in roster:
+				if int(d["id"]) == sid:
+					display_roster.append(d)
+					used_ids[sid] = true
+					break
+	for d: Dictionary in roster:
+		if display_roster.size() >= max_roster:
+			break
+		if not used_ids.has(int(d["id"])):
+			display_roster.append(d)
+			used_ids[int(d["id"])] = true
+
+	for d: Dictionary in display_roster:
+		left_vb.add_child(_build_settlement_roster_card(d, slot_marks.get(int(d["id"]), [])))
+
+	# RIGHT COLUMN: Independent Slot 0 & Slot 1 Jump-In Background Pickers (MULTIPLAYER_READY!)
+	var right_hb := HBoxContainer.new()
+	right_hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_hb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right_hb.size_flags_stretch_ratio = 1.48
+	right_hb.add_theme_constant_override(&"separation", 10)
+	root_hb.add_child(right_hb)
+
+	var slot_panels := {}
+	for sl_raw in slots:
+		var sl := int(sl_raw)
+		var spnl := _build_slot_column(sl, max_bgs_per_slot)
+		right_hb.add_child(spnl)
+		slot_panels[sl] = spnl
+
+	return {
+		"root": root_hb,
+		"roster_count": roster.size(),
+		"slot_panels": slot_panels,
+	}
+
+
+func _build_settlement_roster_card(d: Dictionary, assigned_slots: Array) -> PanelContainer:
+	var has_slot := not assigned_slots.is_empty()
+	var bdr := Color("#6fa5d9") if has_slot else Color("#3b4a5e")
+	var bg := Color("#232d3b") if has_slot else Color("#202631")
+	var card := _styled_panel(bg, bdr, 6)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 3)
+	card.add_child(vb)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override(&"separation", 6)
+	vb.add_child(top)
+	var sw := ColorRect.new()
+	sw.color = Color(d["realm_color"])
+	sw.custom_minimum_size = Vector2(10, 14)
+	top.add_child(sw)
+	top.add_child(_make_label("%s (%s)" % [String(d["name"]), String(d["tier_label"])], 13, Color("#f7ecd3")))
+	top.add_child(_make_pill(String(d["biome_label"]), Color("#2e453b"), Color("#d6f5e3")))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	for sl in assigned_slots:
+		var sl_col := Color("#276644") if int(sl) == 0 else Color("#2e5185")
+		top.add_child(_make_pill("SLOT %d SPAWN" % int(sl), sl_col, Color("#f2f9ff")))
+
+	var meta := "%s  |  Culture: %s  |  Pop %s  |  Food %d%%  |  Unrest %d%%" % [
+		_Fmt.capitalize_first(String(d["realm_name"])),
+		String(d["culture_name"]),
+		_Fmt.format_int_commas(int(d["population"])),
+		int(round(float(d["food_security"]) * 100.0)),
+		int(round(float(d["unrest"]) * 100.0)),
+	]
+	vb.add_child(_make_label(meta, 10, Color("#b6c8de")))
+
+	# Prices + Situations compact row
+	var dear: Dictionary = d["dearest_good"]
+	var cheap: Dictionary = d["cheapest_good"]
+	var sits: Array = d["active_situations"]
+	var sit_parts: Array[String] = []
+	for s in sits:
+		if sit_parts.size() >= 2:
+			break
+		sit_parts.append("%s (%dd)" % [String((s as Dictionary)["kind"]).replace("_", " "), int((s as Dictionary)["days_remaining"])])
+	if bool(d["famine"]):
+		sit_parts.append("FAMINE")
+	if bool(d["fire"]):
+		sit_parts.append("FIRE")
+	var sit_txt := "Situations: " + (", ".join(sit_parts) if not sit_parts.is_empty() else "Calm")
+	var price_txt := "Prices: %s %.2f [%s], %s %.2f [%s]  |  %s" % [
+		String(dear["label"]), float(dear["price"]), String(dear["band"]).to_upper(),
+		String(cheap["label"]), float(cheap["price"]), String(cheap["band"]).to_upper(),
+		sit_txt,
+	]
+	vb.add_child(_make_label(price_txt, 10, Color("#d9c293"), true))
+
+	return card
+
+
+func _build_slot_column(player_slot: int, max_bgs: int) -> PanelContainer:
+	var accent := Color("#3a7a56") if player_slot == 0 else Color("#3c649c")
+	var pnl := _styled_panel(Color("#1a202a"), accent, 9)
+	pnl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pnl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 6)
+	pnl.add_child(vb)
+
+	var bgs: Array = _slot_backgrounds.get(player_slot, [])
+	var sel_id := String(_slot_selected_bg.get(player_slot, ""))
+	var receipt: Dictionary = _slot_joined.get(player_slot, {})
+	var st_name := String(receipt.get("settlement_name", ""))
+	if st_name.is_empty() and not bgs.is_empty():
+		st_name = String((bgs[0] as Dictionary).get("settlement_name", ""))
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 6)
+	vb.add_child(hdr)
+	hdr.add_child(_make_pill("PLAYER SLOT %d%s" % [player_slot, " (HOST)" if player_slot == 0 else " (CO-OP)"], accent, Color("#f2fff8")))
+	hdr.add_child(_make_label("@ %s" % st_name, 14, Color("#f7e7c4")))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(sp)
+	if bool(receipt.get("active", false)):
+		var pid_serial := int(receipt.get("person_id", 0)) & 0x007FFFFFFFFFFFFF
+		hdr.add_child(_make_pill("JOINED (PERSON #%d)" % pid_serial, Color("#245e3d"), Color("#e8fff0")))
+	else:
+		hdr.add_child(_make_pill("SELECT ORIGIN", Color("#4a4f5e"), Color("#e2e8f0")))
+
+	if bool(receipt.get("active", false)):
+		var prov_serial := int(receipt.get("focus_province", 0)) & 0x007FFFFFFFFFFFFF
+		var r_txt := "Chronicle.player_join(slot=%d) committed  |  Focus Province #%d  |  Origin: %s" % [
+			player_slot,
+			prov_serial,
+			String((receipt.get("background", {}) as Dictionary).get("title", "")),
+		]
+		vb.add_child(_make_label(r_txt, 10, Color("#8ce0a8"), true))
+
+	var shown := 0
+	for bg_raw in bgs:
+		if shown >= max_bgs:
+			break
+		var bg: Dictionary = bg_raw
+		var is_sel := (String(bg["id"]) == sel_id)
+		vb.add_child(_build_background_card(bg, is_sel, accent))
+		shown += 1
+
+	return pnl
+
+
+func _build_background_card(bg: Dictionary, selected: bool, accent: Color) -> PanelContainer:
+	var card_bg := Color("#23302b") if (selected and accent.g > accent.b) else (Color("#212b3a") if selected else Color("#1f2530"))
+	var card_bdr := accent.lightened(0.25) if selected else Color("#364354")
+	var card := _styled_panel(card_bg, card_bdr, 7)
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 3)
+	card.add_child(vb)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override(&"separation", 6)
+	vb.add_child(top)
+	if selected:
+		top.add_child(_make_pill("CHOSEN", accent.lightened(0.05), Color("#ffffff")))
+	top.add_child(_make_label(String(bg["title"]), 12, Color("#fff0cf")))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+	top.add_child(_make_pill("%d COIN" % int(bg["starting_coin"]), Color("#6e5324"), Color("#fff3d4")))
+
+	vb.add_child(_make_label("%s  (%s, %s)" % [String(bg["character_name"]), String(bg["culture"]), String(bg["biome"])], 11, Color("#b8d2ec")))
+	vb.add_child(_make_label(String(bg["summary"]), 10, Color("#dce4f0"), true))
+	vb.add_child(_make_label("History: %s" % String(bg["history_hook"]), 10, Color("#e3be7d"), true))
+
+	var gear_arr: Array = bg.get("starting_gear", [])
+	var gear_strs: Array[String] = []
+	for g in gear_arr:
+		gear_strs.append(String(g))
+	var ties: Array = bg.get("social_ties", [])
+	var tie_txt := ""
+	if not ties.is_empty():
+		var t0: Dictionary = ties[0]
+		tie_txt = "  |  Tie: %s (%s, %+d)" % [String(t0["person_name"]), String(t0["relation"]), int(t0["opinion"])]
+	vb.add_child(_make_label("Gear: %s%s" % [", ".join(gear_strs), tie_txt], 10, Color("#9bb8a8"), true))
+
+	return card
+
+
+# ------------------------------------------------------------------ Internal Helpers
+func _make_bg_record(
+	bg_id: String,
+	player_slot: int,
+	dossier: Dictionary,
+	title: String,
+	archetype: String,
+	adopt_person: int,
+	char_name: String,
+	summary: String,
+	history_hook: String,
+	coin: int,
+	gear: Array[String],
+	skills: Dictionary,
+	social_ties: Array[Dictionary],
+	seed_key: String
+) -> Dictionary:
+	return {
+		"id": bg_id,
+		"slot": player_slot,
+		"settlement_id": int(dossier["id"]),
+		"settlement_name": String(dossier["name"]),
+		"title": title,
+		"archetype": archetype,
+		"adopt_person": adopt_person,
+		"character_name": char_name,
+		"culture": String(dossier["culture_name"]),
+		"biome": String(dossier["biome_label"]),
+		"realm_name": String(dossier["realm_name"]),
+		"summary": summary,
+		"history_hook": history_hook,
+		"starting_coin": coin,
+		"starting_gear": gear,
+		"skills": skills,
+		"social_ties": social_ties,
+		"signature": _Fmt.hex_digest(seed_key),
+	}
+
+
+func _pick_unique_character_name(style: String, seed_key: String, used_given: Dictionary) -> String:
+	var table: Dictionary = CULTURE_NAMES_BY_STYLE.get(style, CULTURE_NAMES_BY_STYLE["anglo"])
+	var given: Array = table["given"]
+	var bynames: Array = table["bynames"]
+	var start_idx := _Fmt.pick_index(seed_key + ":g", given.size())
+	var g := String(given[start_idx])
+	for off in range(given.size()):
+		var cand := String(given[(start_idx + off) % given.size()])
+		if not used_given.has(cand):
+			g = cand
+			break
+	used_given[g] = true
+	var b := String(bynames[_Fmt.pick_index(seed_key + ":b", bynames.size())])
+	return "%s %s" % [g, b]
+
+
+func _culture_meta_for(culture_idx: int, settlement_id: int) -> Dictionary:
+	var n := _cultures_ordered.size()
+	if n == 0:
+		return {"id": "hearthfolk", "style_family": "anglo"}
+	var idx := posmod(culture_idx if culture_idx >= 0 else settlement_id, n)
+	return _cultures_ordered[idx]
+
+
+func _normalize_biome_id(raw: String) -> String:
+	var low := raw.strip_edges().to_lower().replace(" ", "_")
+	if _biomes_by_id.has(low):
+		return low
+	for bid in _biomes_by_id.keys():
+		var nm := String((_biomes_by_id[bid] as Dictionary).get("name", "")).to_lower()
+		if nm == raw.strip_edges().to_lower() or nm.find(low) != -1:
+			return String(bid)
+	return low if not low.is_empty() else "temperate_meadow"
+
+
+func _biome_display_name(biome_id: String, fallback_raw: String) -> String:
+	if _biomes_by_id.has(biome_id):
+		return String((_biomes_by_id[biome_id] as Dictionary).get("name", biome_id.replace("_", " ").capitalize()))
+	if not fallback_raw.strip_edges().is_empty():
+		return fallback_raw.strip_edges().replace("_", " ").capitalize()
+	return "Temperate Meadow"
+
+
+static func _has_bg_id(bgs: Array, target_id: String) -> bool:
+	for bg in bgs:
+		if bg is Dictionary and String((bg as Dictionary).get("id", "")) == target_id:
+			return true
+	return false
+
+
+static func _styled_panel(bg: Color, bdr: Color, pad: int) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = bdr
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.set_content_margin_all(pad)
+	p.add_theme_stylebox_override(&"panel", sb)
+	return p
+
+
+static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	p.add_theme_stylebox_override(&"panel", sb)
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override(&"font_size", 10)
+	l.add_theme_color_override(&"font_color", fg)
+	p.add_child(l)
+	return p
+
+
+static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override(&"font_size", sz)
+	l.add_theme_color_override(&"font_color", col)
+	if wrap:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
