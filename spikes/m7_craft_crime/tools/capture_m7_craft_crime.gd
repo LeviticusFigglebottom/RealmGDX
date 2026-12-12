@@ -300,8 +300,18 @@ func _run() -> void:
 	var sale_fence := usim.sell_to_fence(0, "thieves_guild", "chalice", 110)
 	var q_signet_direct := usim.quote_fence(0, "thieves_guild", "signet")
 	var l_start := usim.start_launder_item(0, "thieves_guild", "signet", 120)
+	var l_early := usim.collect_laundered_item(0, "thieves_guild", "signet", 140)
 	var l_done := usim.collect_laundered_item(0, "thieves_guild", "signet", 190)
 	var sale_legal := usim.sell_to_legal_merchant(0, "signet", "merchant_alric", 200)
+	# Live negative controls (lockdown & cross-slot ownership) verified on a scratch item
+	var usim_neg := UnderworldSim.new(7704)
+	usim_neg.ensure_slot(0, 250)
+	usim_neg.ensure_slot(1, 250)
+	usim_neg.register_item(0, {item_id = "hot_gem", name = "Hot Ruby", base_value_cp = 150, stolen = true})
+	usim_neg.set_syndicate_heat("thieves_guild", 0.90)
+	var neg_lock := usim_neg.sell_to_fence(0, "thieves_guild", "hot_gem", 210)
+	usim_neg.set_syndicate_heat("thieves_guild", 0.20)
+	var neg_owner := usim_neg.sell_to_fence(1, "thieves_guild", "hot_gem", 215)
 	var syn_tg := usim.get_syndicate("thieves_guild")
 	var syn_sm := usim.get_syndicate("smugglers_ring")
 
@@ -337,7 +347,7 @@ func _run() -> void:
 	_build_col_craft(canvas, craft, warm_item, cold_item, q_hard, dish_under, dish_done, dish_burnt)
 	_build_col_trials_disguise(canvas, honest_j, greedy_j, dock_convict, dock_patron, dock_hon_bribe, dock_grd_bribe,
 		chk_naked, chk_town, chk_guard, chk_eye, chk_torn)
-	_build_col_underworld_mp(canvas, syn_tg, syn_sm, rej_legal, q_lo, q_hi, q_hot, sale_fence, q_signet_direct, l_start, l_done, sale_legal,
+	_build_col_underworld_mp(canvas, syn_tg, syn_sm, rej_legal, q_lo, q_hi, q_hot, sale_fence, q_signet_direct, l_start, l_early, l_done, sale_legal, neg_lock, neg_owner,
 		sess, s1_pre, s1_post, s1_isolated, roundtrip_ok)
 
 	for _i in 6:
@@ -578,8 +588,11 @@ func _build_col_underworld_mp(
 	sale_fence: Dictionary,
 	q_signet_direct: Dictionary,
 	l_start: Dictionary,
+	l_early: Dictionary,
 	l_done: Dictionary,
 	sale_legal: Dictionary,
+	neg_lock: Dictionary,
+	neg_owner: Dictionary,
 	sess: CcSession,
 	s1_pre: int,
 	s1_post: int,
@@ -613,8 +626,8 @@ func _build_col_underworld_mp(
 	_add_label(fbox, Vector2(10, 89), "4. Fence Quote (Standing 70, Heat 0.65)  ->  %d cp  (-heat crackdown)" % int(q_hot.buy_payout_cp), 11, COL_ORANGE)
 	_add_label(fbox, Vector2(10, 113), "5. SOLD TO FENCE: +%d cp  |  Rank %d (%s, stand %d)" % [
 		int(sale_fence.payout_cp), int(sale_fence.rank), UnderworldSim.RANK_TITLES[int(sale_fence.rank)], int(sale_fence.standing)], 11, COL_GOLD)
-	_add_label(fbox, Vector2(10, 140), "Lockdown Guard: Heat 0.90 >= 0.85 blocks Fence sales & laundering", 10, COL_MUTED)
-	_add_label(fbox, Vector2(10, 155), "Ownership Guard: Slot 1 cannot fence Slot 0's item (item_not_owned)", 10, COL_MUTED)
+	_add_label(fbox, Vector2(10, 140), "Lockdown Guard: Heat 0.90 >= 0.85 -> %s" % String(neg_lock.error), 10, COL_MUTED)
+	_add_label(fbox, Vector2(10, 155), "Ownership Guard: Slot 1 on Slot 0 item -> %s" % String(neg_owner.error), 10, COL_MUTED)
 
 	# Laundering / Stamp Removal Pipeline Box
 	var lbox := _add_panel(c5, Rect2(14, 312, 476, 174), COL_SUB, COL_TEAL)
@@ -622,7 +635,7 @@ func _build_col_underworld_mp(
 	var ph: Dictionary = lit.provenance_hidden
 	_add_label(lbox, Vector2(10, 6), "LAUNDERING / STAMP REMOVAL: Gilded Signet Ring (base 180 cp)", 11, COL_TEAL)
 	_add_label(lbox, Vector2(10, 28), "Step 1 [HOT]     stolen=true (from Countess Mora) -> Legal shop REJECTS", 10, COL_RED)
-	_add_label(lbox, Vector2(10, 49), "Step 2 [FENCE]   Launder fee=%d cp · Cooldown=60t (early collect blocked)" % int(l_start.fee_cp), 10, COL_ORANGE)
+	_add_label(lbox, Vector2(10, 49), "Step 2 [FENCE]   Launder fee=%d cp · Cooldown=60t (early: %s)" % [int(l_start.fee_cp), String(l_early.error)], 10, COL_ORANGE)
 	_add_label(lbox, Vector2(10, 70), "Step 3 [CLEARED] stolen=%s · laundered=%s · stamp_removed=%s" % [
 		str(lit.stolen), str(lit.laundered), str(ph.stamp_removed)], 10, COL_GREEN)
 	_add_label(lbox, Vector2(10, 91), "Hidden Provenance Retained: origin=%s · by=%s" % [

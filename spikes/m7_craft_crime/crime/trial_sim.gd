@@ -54,7 +54,7 @@ func _init(p_data: CcData, p_seed: int = 20261212) -> void:
 
 
 func ensure_slot(slot: int, initial_coin: int = 300, initial_rep: int = 10) -> bool:
-	if slot < 0 or initial_coin < 0:
+	if slot < 0 or initial_coin < 0 or initial_coin > CcRng.MAX_SAFE_JSON_INT:
 		return false
 	if not crimes_by_slot.has(slot):
 		crimes_by_slot[slot] = []
@@ -108,27 +108,43 @@ func record_crime(slot: int, crime_spec: Dictionary) -> Dictionary:
 		return {ok = false, error = "invalid_crime_spec"}
 	if CcRng.has_non_finite(crime_spec):
 		return {ok = false, error = "non_finite_crime_spec"}
-	ensure_slot(slot)
 
 	var dk_p := CcRng.as_string(crime_spec.get("deed_kind", "Theft"))
+	var sub_p := CcRng.as_string(crime_spec.get("subtype", ""))
 	var fac_p := CcRng.as_string(crime_spec.get("faction_id", "crown_watch"))
 	var hops_p := CcRng.as_int(crime_spec.get("hops", 0))
 	var conf_p := CcRng.as_int(crime_spec.get("confidence", 220))
 	var bd_p := CcRng.as_int(crime_spec.get("bounty_delta", crime_spec.get("fine_cp", 60)))
 	var tick_p := CcRng.as_int(crime_spec.get("tick", 0))
 	var tr_p := CcRng.as_bool(crime_spec.get("traced", true))
-	if not (bool(dk_p.ok) and bool(fac_p.ok) and bool(hops_p.ok) and bool(conf_p.ok)
+	if not (bool(dk_p.ok) and bool(sub_p.ok) and bool(fac_p.ok) and bool(hops_p.ok) and bool(conf_p.ok)
 			and bool(bd_p.ok) and bool(tick_p.ok) and bool(tr_p.ok)):
 		return {ok = false, error = "invalid_crime_field_types"}
-	if int(hops_p.value) < 0 or int(conf_p.value) < 0 or int(conf_p.value) > 255 or int(bd_p.value) < 0 or int(tick_p.value) < 0:
+	if String(dk_p.value).strip_edges() == "" or String(fac_p.value).strip_edges() == "":
+		return {ok = false, error = "empty_deed_or_faction"}
+	if int(hops_p.value) < 0 or int(conf_p.value) < 0 or int(conf_p.value) > 255 or int(bd_p.value) < 0 or int(tick_p.value) < 0 or int(tick_p.value) > CcRng.MAX_SAFE_JSON_INT:
 		return {ok = false, error = "crime_values_out_of_range"}
+	var wids_v: Variant = crime_spec.get("witness_ids", [])
+	if not (wids_v is Array):
+		return {ok = false, error = "invalid_witness_ids"}
+	var clean_wids: Array[int] = []
+	for wv: Variant in (wids_v as Array):
+		var wp := CcRng.as_int(wv)
+		if not bool(wp.ok) or int(wp.value) < 0:
+			return {ok = false, error = "invalid_witness_id_entry"}
+		clean_wids.append(int(wp.value))
 
-	_crime_seq += 1
 	var bounty_delta := int(bd_p.value)
+	var cur_bounty := int(bounty_by_slot.get(slot, 0))
+	if bounty_delta > CcRng.MAX_SAFE_JSON_INT or (bool(tr_p.value) and bounty_delta > CcRng.MAX_SAFE_JSON_INT - cur_bounty):
+		return {ok = false, error = "bounty_overflow"}
+
+	ensure_slot(slot)
+	_crime_seq += 1
 	var rec := {
 		crime_id = _crime_seq,
 		deed_kind = String(dk_p.value),
-		subtype = String(crime_spec.get("subtype", "")),
+		subtype = String(sub_p.value),
 		offender_slot = slot,
 		faction_id = String(fac_p.value),
 		hops = int(hops_p.value),
@@ -136,18 +152,18 @@ func record_crime(slot: int, crime_spec: Dictionary) -> Dictionary:
 		traced = bool(tr_p.value),
 		bounty_delta = bounty_delta,
 		fine_cp = bounty_delta,
-		witness_ids = (crime_spec.get("witness_ids", []) as Array).duplicate(),
+		witness_ids = clean_wids,
 		tick = int(tick_p.value),
 		resolved = false,
 	}
 	(crimes_by_slot[slot] as Array).append(rec)
 	if bool(rec.traced) and bounty_delta > 0:
-		bounty_by_slot[slot] = int(bounty_by_slot.get(slot, 0)) + bounty_delta
+		bounty_by_slot[slot] = cur_bounty + bounty_delta
 		wanted_by_slot[slot] = true
 	return {ok = true, error = "", crime = rec.duplicate(true), bounty_cp = int(bounty_by_slot[slot])}
 
 
-static func _validate_judge(judge: Variant) -> Dictionary:
+static func _validate_judge(judge: Variant, p_data: CcData = null) -> Dictionary:
 	if not (judge is Dictionary):
 		return {ok = false, error = "judge_not_dict"}
 	var j: Dictionary = judge
@@ -156,8 +172,11 @@ static func _validate_judge(judge: Variant) -> Dictionary:
 	var jid_p := CcRng.as_int(j.get("judge_id", 1))
 	var nm_p := CcRng.as_string(j.get("name", "Magistrate"))
 	var cul_p := CcRng.as_string(j.get("culture_id", "hearthfolk"))
-	if not (bool(jid_p.ok) and bool(nm_p.ok) and bool(cul_p.ok)) or int(jid_p.value) < 0:
+	if not (bool(jid_p.ok) and bool(nm_p.ok) and bool(cul_p.ok)) or int(jid_p.value) < 0 or String(nm_p.value).strip_edges() == "":
 		return {ok = false, error = "invalid_judge_identity"}
+	var cul_id := String(cul_p.value)
+	if p_data != null and p_data.loaded and not p_data.culture_laws.has(cul_id):
+		return {ok = false, error = "unknown_judge_culture:%s" % cul_id}
 	var axes := {}
 	for ax: String in ["honest", "cruel", "greedy", "lawful"]:
 		var ap := CcRng.as_int(j.get(ax, 0))
@@ -169,7 +188,7 @@ static func _validate_judge(judge: Variant) -> Dictionary:
 		judge = {
 			judge_id = int(jid_p.value),
 			name = String(nm_p.value),
-			culture_id = String(cul_p.value),
+			culture_id = cul_id,
 			honest = int(axes["honest"]),
 			cruel = int(axes["cruel"]),
 			greedy = int(axes["greedy"]),
@@ -204,7 +223,7 @@ func begin_trial(
 	arrest_mode: String = "arrested",
 	tick: int = 0
 ) -> Dictionary:
-	if slot < 0 or tick < 0 or jurisdiction.strip_edges() == "":
+	if slot < 0 or tick < 0 or tick > CcRng.MAX_SAFE_JSON_INT or jurisdiction.strip_edges() == "":
 		return {ok = false, error = "invalid_trial_params"}
 	if not (arrest_mode in ["surrender", "arrested"]):
 		return {ok = false, error = "invalid_arrest_mode"}
@@ -213,37 +232,52 @@ func begin_trial(
 	if CcRng.has_non_finite(witnesses) or CcRng.has_non_finite(evidence_items):
 		return {ok = false, error = "non_finite_trial_inputs"}
 
-	var jv := _validate_judge(judge_spec)
+	var jv := _validate_judge(judge_spec, data)
 	if not bool(jv.ok):
 		return {ok = false, error = String(jv.error)}
 	var judge: Dictionary = jv.judge
 
 	var active := _active_crimes(slot, jurisdiction)
-	var bounty := int(bounty_by_slot.get(slot, 0))
-	if active.is_empty() and bounty <= 0:
+	if active.is_empty():
 		return {ok = false, error = "no_active_charges"}
+	var juris_bounty := 0
+	for c: Dictionary in active:
+		if bool(c.get("traced", true)):
+			juris_bounty = mini(CcRng.MAX_SAFE_JSON_INT, juris_bounty + int(c.get("bounty_delta", 0)))
+	var bounty := mini(int(bounty_by_slot.get(slot, 0)), juris_bounty) if juris_bounty > 0 else int(bounty_by_slot.get(slot, 0))
 
 	# Sanitize witnesses & evidence
 	var clean_w: Array[Dictionary] = []
+	var seen_wids: Dictionary = {}
 	for w_v: Variant in witnesses:
 		if not (w_v is Dictionary):
 			return {ok = false, error = "invalid_witness_entry"}
 		var wd: Dictionary = w_v
-		var wid_p := CcRng.as_int(wd.get("witness_id", 0))
+		var wid_p := CcRng.as_int(wd.get("witness_id", -1))
+		var wn_p := CcRng.as_string(wd.get("name", "Witness #%d" % int(wid_p.value)))
 		var hops_p := CcRng.as_int(wd.get("hops", 0))
 		var conf_p := CcRng.as_int(wd.get("confidence", 200))
 		var dist_p := CcRng.as_int(wd.get("distortion", 0))
 		var cred_p := CcRng.as_float(wd.get("credibility", 1.0))
-		if not (bool(wid_p.ok) and bool(hops_p.ok) and bool(conf_p.ok) and bool(dist_p.ok) and bool(cred_p.ok)):
+		if not (bool(wid_p.ok) and bool(wn_p.ok) and bool(hops_p.ok) and bool(conf_p.ok) and bool(dist_p.ok) and bool(cred_p.ok)):
 			return {ok = false, error = "invalid_witness_fields"}
+		var wid_i := int(wid_p.value)
+		if wid_i < 0 or seen_wids.has(wid_i):
+			return {ok = false, error = "invalid_or_duplicate_witness_id"}
+		if int(hops_p.value) < 0 or int(conf_p.value) < 0 or int(conf_p.value) > 255 or int(dist_p.value) < 0 or int(dist_p.value) > 255:
+			return {ok = false, error = "witness_values_out_of_range"}
+		if float(cred_p.value) < 0.1 or float(cred_p.value) > 1.5:
+			return {ok = false, error = "witness_credibility_out_of_range"}
+		seen_wids[wid_i] = true
 		var entry := {
-			witness_id = int(wid_p.value),
-			name = String(wd.get("name", "Witness #%d" % int(wid_p.value))),
-			hops = maxi(0, int(hops_p.value)),
-			confidence = clampi(int(conf_p.value), 0, 255),
-			distortion = clampi(int(dist_p.value), 0, 255),
-			credibility = clampf(float(cred_p.value), 0.1, 1.5),
+			witness_id = wid_i,
+			name = String(wn_p.value),
+			hops = int(hops_p.value),
+			confidence = int(conf_p.value),
+			distortion = int(dist_p.value),
+			credibility = SimpleCraftSim._round_n(float(cred_p.value), 4),
 			discredited = false,
+			challenged = false,
 		}
 		entry["weight"] = SimpleCraftSim._round_n(_witness_weight(entry), 2)
 		clean_w.append(entry)
@@ -254,13 +288,14 @@ func begin_trial(
 			return {ok = false, error = "invalid_evidence_entry"}
 		var ed: Dictionary = e_v
 		var eid_p := CcRng.as_string(ed.get("item_id", ""))
+		var elb_p := CcRng.as_string(ed.get("label", String(eid_p.value)))
 		var ew_p := CcRng.as_float(ed.get("weight", 12.0))
-		if not (bool(eid_p.ok) and bool(ew_p.ok)) or String(eid_p.value) == "" or float(ew_p.value) < 0.0:
+		if not (bool(eid_p.ok) and bool(elb_p.ok) and bool(ew_p.ok)) or String(eid_p.value).strip_edges() == "" or float(ew_p.value) < 0.0 or float(ew_p.value) > 40.0:
 			return {ok = false, error = "invalid_evidence_fields"}
 		clean_e.append({
 			item_id = String(eid_p.value),
-			label = String(ed.get("label", String(eid_p.value))),
-			weight = SimpleCraftSim._round_n(clampf(float(ew_p.value), 0.0, 40.0), 2),
+			label = String(elb_p.value),
+			weight = SimpleCraftSim._round_n(float(ew_p.value), 2),
 		})
 
 	# Compute base charge weight from real culture crime_severity + bounty
@@ -350,6 +385,8 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 		return {ok = false, error = "non_finite_defense_args"}
 
 	var trial: Dictionary = active_trials_by_slot[slot]
+	if verb != "challenge_witness" and (trial.actions_taken as Array).has(verb):
+		return {ok = false, error = "defense_verb_already_used:%s" % verb}
 	var j: Dictionary = trial.judge
 	var outcome_note := ""
 	var succeeded := true
@@ -366,6 +403,8 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			var cr_p := CcRng.as_bool(args.get("corroborated", false))
 			if not (bool(sp_p.ok) and bool(wt_p.ok) and bool(cr_p.ok)):
 				return {ok = false, error = "invalid_alibi_args"}
+			if float(sp_p.value) < 0.0 or float(sp_p.value) > 100.0 or float(wt_p.value) < 0.0 or float(wt_p.value) > 100.0:
+				return {ok = false, error = "alibi_stats_out_of_range"}
 			var scores := _compute_case_scores(trial)
 			var base_red := clampf((float(sp_p.value) * 0.16 + float(wt_p.value) * 0.14), 4.0, 26.0)
 			if bool(cr_p.value):
@@ -381,6 +420,8 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			var ce_p := CcRng.as_bool(args.get("has_counter_evidence", false))
 			if not (bool(wid_p.ok) and bool(sp_p.ok) and bool(ce_p.ok)):
 				return {ok = false, error = "invalid_challenge_args"}
+			if int(wid_p.value) < 0 or float(sp_p.value) < 0.0 or float(sp_p.value) > 100.0:
+				return {ok = false, error = "challenge_args_out_of_range"}
 			var target_id := int(wid_p.value)
 			var found_idx := -1
 			var wlist: Array = trial.witnesses
@@ -393,6 +434,9 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			var w: Dictionary = wlist[found_idx]
 			if bool(w.discredited):
 				return {ok = false, error = "witness_already_discredited"}
+			if bool(w.get("challenged", false)):
+				return {ok = false, error = "witness_already_challenged"}
+			w["challenged"] = true
 			var old_w := _witness_weight(w)
 			var is_hearsay := int(w.hops) > 0
 			var weak_conf := int(w.confidence) < 160 or int(w.distortion) >= 40
@@ -428,6 +472,7 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 				trial.bribery_charge = true
 				trial.prosecution_bonus = SimpleCraftSim._round_n(float(trial.prosecution_bonus) + 28.0, 2)
 				reputation_by_slot[slot] = clampi(int(reputation_by_slot.get(slot, 0)) - 20, -100, 100)
+				var b_add := mini(120, CcRng.MAX_SAFE_JSON_INT - int(bounty_by_slot.get(slot, 0)))
 				record_crime(slot, {
 					deed_kind = "Bribe",
 					subtype = "bribe_magistrate",
@@ -435,7 +480,7 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 					hops = 0,
 					confidence = 255,
 					traced = true,
-					bounty_delta = 120,
+					bounty_delta = b_add,
 					tick = int(trial.tick),
 				})
 				outcome_note = "Honest judge %s rejected bribe and added BRIBERY CHARGE (+120 cp, +28 prosecution)." % String(j.name)
@@ -462,7 +507,17 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 					succeeded = false
 					trial.bribery_charge = true
 					trial.prosecution_bonus = SimpleCraftSim._round_n(float(trial.prosecution_bonus) + 22.0, 2)
-					bounty_by_slot[slot] = int(bounty_by_slot.get(slot, 0)) + 100
+					var b_add2 := mini(100, CcRng.MAX_SAFE_JSON_INT - int(bounty_by_slot.get(slot, 0)))
+					record_crime(slot, {
+						deed_kind = "Bribe",
+						subtype = "bribe_magistrate",
+						faction_id = String(trial.jurisdiction),
+						hops = 0,
+						confidence = 255,
+						traced = true,
+						bounty_delta = b_add2,
+						tick = int(trial.tick),
+					})
 					outcome_note = "Judge %s refused bribe and logged bribery charge (+100 cp)." % String(j.name)
 
 		"invoke_faction_patron":
@@ -474,7 +529,9 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 				return {ok = false, error = "invalid_patron_args"}
 			var standing := int(st_p.value)
 			var rank := int(rk_p.value)
-			var influence := clampf(float(inf_p.value), 0.0, 1.0)
+			var influence := float(inf_p.value)
+			if standing < 0 or standing > 100 or rank < 0 or rank > 5 or influence < 0.0 or influence > 1.0 or String(pf_p.value).strip_edges() == "":
+				return {ok = false, error = "patron_args_out_of_range"}
 			if standing < 40 or rank < 1:
 				succeeded = false
 				outcome_note = "Patron %s declined to intervene (standing %d, rank %d too low)." % [String(pf_p.value), standing, rank]
@@ -490,6 +547,8 @@ func submit_defense(slot: int, verb: String, args: Dictionary = {}) -> Dictionar
 			var pi_p := CcRng.as_int(args.get("pious", 20))
 			if not (bool(mg_p.ok) and bool(vg_p.ok) and bool(pi_p.ok)):
 				return {ok = false, error = "invalid_ordeal_args"}
+			if int(mg_p.value) < 0 or int(mg_p.value) > 100 or int(vg_p.value) < 0 or int(vg_p.value) > 100 or int(pi_p.value) < 0 or int(pi_p.value) > 100:
+				return {ok = false, error = "ordeal_args_out_of_range"}
 			var strength := clampf((float(int(mg_p.value)) * 0.45 + float(int(vg_p.value)) * 0.40 + float(int(pi_p.value)) * 0.15) / 100.0, 0.10, 0.95)
 			var roll := CcRng.draw_float01(world_seed, slot + 700, CcRng.STREAM_POL_VERDICT, int(trial.tick), int(trial.trial_id))
 			if roll < strength:
@@ -559,35 +618,51 @@ func resolve_trial(slot: int) -> Dictionary:
 	var rep_delta := 0
 	var juris := String(trial.jurisdiction)
 
+	# Mark jurisdiction crimes resolved unless exiled_outlaw, then compute remaining cross-jurisdiction bounty
+	var juris_bounty_sum := 0
+	var rem_bounty := 0
+	for c_v: Variant in (crimes_by_slot.get(slot, []) as Array):
+		var c: Dictionary = c_v
+		if bool(c.get("resolved", false)):
+			continue
+		if String(c.get("faction_id", "")) == juris:
+			if bool(c.get("traced", true)):
+				juris_bounty_sum = mini(CcRng.MAX_SAFE_JSON_INT, juris_bounty_sum + int(c.get("bounty_delta", 0)))
+			if verdict != "exiled_outlaw":
+				c["resolved"] = true
+		elif bool(c.get("traced", true)):
+			rem_bounty = mini(CcRng.MAX_SAFE_JSON_INT, rem_bounty + int(c.get("bounty_delta", 0)))
+
+	var juris_fine_base := juris_bounty_sum if juris_bounty_sum > 0 else int(bounty_by_slot.get(slot, 0))
 	match verdict:
 		"acquitted":
-			bounty_by_slot[slot] = 0
-			wanted_by_slot[slot] = false
+			bounty_by_slot[slot] = rem_bounty
+			wanted_by_slot[slot] = rem_bounty > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
 			rep_delta = 5
 		"fined":
-			fine_due = maxi(25, int(bounty_by_slot.get(slot, 0)) + (50 if bool(trial.bribery_charge) else 0))
+			fine_due = maxi(25, juris_fine_base + (50 if bool(trial.bribery_charge) else 0))
 			var have := int(coin_by_slot.get(slot, 0))
 			fine_paid = mini(have, fine_due)
 			coin_by_slot[slot] = have - fine_paid
-			bounty_by_slot[slot] = 0
-			wanted_by_slot[slot] = false
+			bounty_by_slot[slot] = rem_bounty
+			wanted_by_slot[slot] = rem_bounty > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
 			rep_delta = -8
 		"stocks_pillory":
-			fine_due = maxi(15, int(bounty_by_slot.get(slot, 0)) / 2)
+			fine_due = maxi(15, juris_fine_base / 2)
 			var have := int(coin_by_slot.get(slot, 0))
 			fine_paid = mini(have, fine_due)
 			coin_by_slot[slot] = have - fine_paid
-			bounty_by_slot[slot] = 0
-			wanted_by_slot[slot] = false
+			bounty_by_slot[slot] = rem_bounty
+			wanted_by_slot[slot] = rem_bounty > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
 			rep_delta = -18
 		"gaol_sentence":
 			gaol_days = maxi(3, int(round((final_score - 60.0) * 0.4)))
-			gaol_days_by_slot[slot] = int(gaol_days_by_slot.get(slot, 0)) + gaol_days
-			bounty_by_slot[slot] = 0
-			wanted_by_slot[slot] = false
+			gaol_days_by_slot[slot] = mini(CcRng.MAX_SAFE_JSON_INT, int(gaol_days_by_slot.get(slot, 0)) + gaol_days)
+			bounty_by_slot[slot] = rem_bounty
+			wanted_by_slot[slot] = rem_bounty > 0 or not (exiled_factions_by_slot.get(slot, []) as Array).is_empty()
 			rep_delta = -25
 		"exiled_outlaw":
-			bounty_by_slot[slot] = int(bounty_by_slot.get(slot, 0)) + 150
+			bounty_by_slot[slot] = mini(CcRng.MAX_SAFE_JSON_INT, int(bounty_by_slot.get(slot, 0)) + 150)
 			wanted_by_slot[slot] = true
 			var ex_arr: Array = exiled_factions_by_slot.get(slot, [])
 			if not ex_arr.has(juris):
@@ -596,13 +671,6 @@ func resolve_trial(slot: int) -> Dictionary:
 			rep_delta = -45
 
 	reputation_by_slot[slot] = clampi(int(reputation_by_slot.get(slot, 0)) + rep_delta, -100, 100)
-
-	# Mark jurisdiction crimes resolved unless exiled_outlaw
-	if verdict != "exiled_outlaw":
-		for c_v: Variant in (crimes_by_slot.get(slot, []) as Array):
-			var c: Dictionary = c_v
-			if String(c.get("faction_id", "")) == juris:
-				c["resolved"] = true
 
 	var docket := {
 		trial_id = int(trial.trial_id),
@@ -693,7 +761,99 @@ func state_hash() -> int:
 	return CcRng.hash_variant(to_dict())
 
 
+static func _validate_crime_dict(c: Dictionary) -> bool:
+	var cid_p := CcRng.as_int(c.get("crime_id", 0))
+	var dk_p := CcRng.as_string(c.get("deed_kind", ""))
+	var fac_p := CcRng.as_string(c.get("faction_id", ""))
+	var hops_p := CcRng.as_int(c.get("hops", -1))
+	var conf_p := CcRng.as_int(c.get("confidence", -1))
+	var bd_p := CcRng.as_int(c.get("bounty_delta", -1))
+	var tr_p := CcRng.as_bool(c.get("traced", null))
+	var res_p := CcRng.as_bool(c.get("resolved", null))
+	var tk_p := CcRng.as_int(c.get("tick", -1))
+	if not (bool(cid_p.ok) and bool(dk_p.ok) and bool(fac_p.ok) and bool(hops_p.ok) and bool(conf_p.ok)
+			and bool(bd_p.ok) and bool(tr_p.ok) and bool(res_p.ok) and bool(tk_p.ok)):
+		return false
+	if int(cid_p.value) < 1 or String(dk_p.value).strip_edges() == "" or String(fac_p.value).strip_edges() == "":
+		return false
+	if int(hops_p.value) < 0 or int(conf_p.value) < 0 or int(conf_p.value) > 255 or int(bd_p.value) < 0 or int(tk_p.value) < 0:
+		return false
+	var wids_v: Variant = c.get("witness_ids", null)
+	if not (wids_v is Array):
+		return false
+	for wv: Variant in (wids_v as Array):
+		var wp := CcRng.as_int(wv)
+		if not bool(wp.ok) or int(wp.value) < 0:
+			return false
+	return true
+
+
+static func _validate_active_trial_dict(p_data: CcData, expected_slot: int, t: Dictionary) -> bool:
+	var tid_p := CcRng.as_int(t.get("trial_id", 0))
+	var sl_p := CcRng.as_int(t.get("slot", -1))
+	var jur_p := CcRng.as_string(t.get("jurisdiction", ""))
+	var am_p := CcRng.as_string(t.get("arrest_mode", ""))
+	var tk_p := CcRng.as_int(t.get("tick", -1))
+	var bc_p := CcRng.as_float(t.get("base_charge_score", -1.0))
+	var bs_p := CcRng.as_int(t.get("bounty_at_start", -1))
+	var dm_p := CcRng.as_float(t.get("defense_mitigation", -1.0))
+	var pb_p := CcRng.as_float(t.get("prosecution_bonus", -1.0))
+	var gp_p := CcRng.as_bool(t.get("guilty_plea", null))
+	var br_p := CcRng.as_bool(t.get("bribery_charge", null))
+	var ba_p := CcRng.as_bool(t.get("bribe_accepted", null))
+	var bp_p := CcRng.as_int(t.get("bribe_paid_cp", -1))
+	var or_p := CcRng.as_string(t.get("ordeal_result", null))
+	if not (bool(tid_p.ok) and bool(sl_p.ok) and bool(jur_p.ok) and bool(am_p.ok) and bool(tk_p.ok)
+			and bool(bc_p.ok) and bool(bs_p.ok) and bool(dm_p.ok) and bool(pb_p.ok) and bool(gp_p.ok)
+			and bool(br_p.ok) and bool(ba_p.ok) and bool(bp_p.ok) and bool(or_p.ok)):
+		return false
+	if int(tid_p.value) < 1 or int(sl_p.value) != expected_slot or String(jur_p.value).strip_edges() == "":
+		return false
+	if not (String(am_p.value) in ["surrender", "arrested"]) or int(tk_p.value) < 0 or float(bc_p.value) < 0.0 or int(bs_p.value) < 0 or float(dm_p.value) < 0.0 or float(pb_p.value) < 0.0 or int(bp_p.value) < 0:
+		return false
+	if not bool(_validate_judge(t.get("judge", null), p_data).ok):
+		return false
+	var w_v: Variant = t.get("witnesses", null)
+	var e_v: Variant = t.get("evidence", null)
+	var a_v: Variant = t.get("actions_taken", null)
+	var d_v: Variant = t.get("defense_log", null)
+	if not (w_v is Array and e_v is Array and a_v is Array and d_v is Array):
+		return false
+	for wv: Variant in (w_v as Array):
+		if not (wv is Dictionary):
+			return false
+		var wd: Dictionary = wv
+		var wid_p := CcRng.as_int(wd.get("witness_id", -1))
+		var hp_p := CcRng.as_int(wd.get("hops", -1))
+		var cf_p := CcRng.as_int(wd.get("confidence", -1))
+		var ds_p := CcRng.as_int(wd.get("distortion", -1))
+		var cr_p := CcRng.as_float(wd.get("credibility", -1.0))
+		var dc_p := CcRng.as_bool(wd.get("discredited", null))
+		if not (bool(wid_p.ok) and bool(hp_p.ok) and bool(cf_p.ok) and bool(ds_p.ok) and bool(cr_p.ok) and bool(dc_p.ok)):
+			return false
+		if int(wid_p.value) < 0 or int(hp_p.value) < 0 or int(cf_p.value) < 0 or int(cf_p.value) > 255 or int(ds_p.value) < 0 or int(ds_p.value) > 255 or float(cr_p.value) < 0.1 or float(cr_p.value) > 1.5:
+			return false
+	for ev: Variant in (e_v as Array):
+		if not (ev is Dictionary):
+			return false
+		var ed: Dictionary = ev
+		var ei_p := CcRng.as_string(ed.get("item_id", ""))
+		var ew_p := CcRng.as_float(ed.get("weight", -1.0))
+		if not (bool(ei_p.ok) and bool(ew_p.ok)) or String(ei_p.value).strip_edges() == "" or float(ew_p.value) < 0.0 or float(ew_p.value) > 40.0:
+			return false
+	for av: Variant in (a_v as Array):
+		var ap := CcRng.as_string(av)
+		if not bool(ap.ok) or not (String(ap.value) in VALID_DEFENSE_VERBS):
+			return false
+	for dv: Variant in (d_v as Array):
+		if not (dv is Dictionary):
+			return false
+	return true
+
+
 static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
+	if p_data == null or not p_data.loaded:
+		return {ok = false, error = "data_not_loaded", sim = null}
 	if not (d is Dictionary):
 		return {ok = false, error = "trial_not_dict", sim = null}
 	var src: Dictionary = d
@@ -712,61 +872,94 @@ static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
 	sim._trial_seq = int(tseq_p.value)
 
 	for int_map: Array in [
-		["bounty_by_slot", sim.bounty_by_slot, true],
-		["coin_by_slot", sim.coin_by_slot, true],
-		["gaol_days_by_slot", sim.gaol_days_by_slot, true],
-		["reputation_by_slot", sim.reputation_by_slot, false],
+		["bounty_by_slot", sim.bounty_by_slot, true, false],
+		["coin_by_slot", sim.coin_by_slot, true, false],
+		["gaol_days_by_slot", sim.gaol_days_by_slot, true, false],
+		["reputation_by_slot", sim.reputation_by_slot, false, true],
 	]:
 		var m_v: Variant = src.get(String(int_map[0]), {})
 		if not (m_v is Dictionary):
 			return {ok = false, error = "invalid_%s" % String(int_map[0]), sim = null}
 		var dst: Dictionary = int_map[1]
 		var non_neg := bool(int_map[2])
+		var is_rep := bool(int_map[3])
 		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
+			if not CcRng.is_canonical_slot_key(k):
 				return {ok = false, error = "negative_slot_%s" % String(int_map[0]), sim = null}
 			var vp := CcRng.as_int((m_v as Dictionary)[k])
 			if not bool(vp.ok) or (non_neg and int(vp.value) < 0):
 				return {ok = false, error = "invalid_value_%s" % String(int_map[0]), sim = null}
+			if is_rep and (int(vp.value) < -100 or int(vp.value) > 100):
+				return {ok = false, error = "reputation_out_of_range", sim = null}
 			dst[String(k).to_int()] = int(vp.value)
 
 	var wm_v: Variant = src.get("wanted_by_slot", {})
 	if not (wm_v is Dictionary):
 		return {ok = false, error = "invalid_wanted_by_slot", sim = null}
 	for k: Variant in (wm_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_wanted", sim = null}
 		var bp := CcRng.as_bool((wm_v as Dictionary)[k])
 		if not bool(bp.ok):
 			return {ok = false, error = "invalid_wanted_bool", sim = null}
 		sim.wanted_by_slot[String(k).to_int()] = bool(bp.value)
 
-	for arr_map: Array in [
-		["crimes_by_slot", sim.crimes_by_slot],
-		["exiled_factions_by_slot", sim.exiled_factions_by_slot],
-		["trial_history_by_slot", sim.trial_history_by_slot],
-	]:
-		var m_v: Variant = src.get(String(arr_map[0]), {})
-		if not (m_v is Dictionary):
-			return {ok = false, error = "invalid_%s" % String(arr_map[0]), sim = null}
-		var dst: Dictionary = arr_map[1]
-		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
-				return {ok = false, error = "negative_slot_%s" % String(arr_map[0]), sim = null}
-			var av: Variant = (m_v as Dictionary)[k]
-			if not (av is Array):
-				return {ok = false, error = "invalid_array_%s" % String(arr_map[0]), sim = null}
-			dst[String(k).to_int()] = (av as Array).duplicate(true)
+	var cr_v: Variant = src.get("crimes_by_slot", {})
+	if not (cr_v is Dictionary):
+		return {ok = false, error = "invalid_crimes_by_slot", sim = null}
+	for k: Variant in (cr_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_crimes_by_slot", sim = null}
+		var av: Variant = (cr_v as Dictionary)[k]
+		if not (av is Array):
+			return {ok = false, error = "invalid_array_crimes_by_slot", sim = null}
+		for cv: Variant in (av as Array):
+			if not (cv is Dictionary) or not _validate_crime_dict(cv as Dictionary):
+				return {ok = false, error = "invalid_crime_entry", sim = null}
+		sim.crimes_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
+
+	var ex_v: Variant = src.get("exiled_factions_by_slot", {})
+	if not (ex_v is Dictionary):
+		return {ok = false, error = "invalid_exiled_factions_by_slot", sim = null}
+	for k: Variant in (ex_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_exiled_factions_by_slot", sim = null}
+		var av: Variant = (ex_v as Dictionary)[k]
+		if not (av is Array):
+			return {ok = false, error = "invalid_array_exiled_factions_by_slot", sim = null}
+		for ev: Variant in (av as Array):
+			var sp := CcRng.as_string(ev)
+			if not bool(sp.ok) or String(sp.value).strip_edges() == "":
+				return {ok = false, error = "invalid_exiled_faction_entry", sim = null}
+		sim.exiled_factions_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
+
+	var th_v: Variant = src.get("trial_history_by_slot", {})
+	if not (th_v is Dictionary):
+		return {ok = false, error = "invalid_trial_history_by_slot", sim = null}
+	for k: Variant in (th_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_trial_history_by_slot", sim = null}
+		var av: Variant = (th_v as Dictionary)[k]
+		if not (av is Array):
+			return {ok = false, error = "invalid_array_trial_history_by_slot", sim = null}
+		for hv: Variant in (av as Array):
+			if not (hv is Dictionary):
+				return {ok = false, error = "invalid_trial_history_entry", sim = null}
+			var vp := CcRng.as_string((hv as Dictionary).get("verdict", ""))
+			if not bool(vp.ok) or not (String(vp.value) in VALID_VERDICTS):
+				return {ok = false, error = "invalid_trial_history_verdict", sim = null}
+		sim.trial_history_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
 
 	var at_v: Variant = src.get("active_trials_by_slot", {})
 	if not (at_v is Dictionary):
 		return {ok = false, error = "invalid_active_trials", sim = null}
 	for k: Variant in (at_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_active_trials", sim = null}
+		var sl := String(k).to_int()
 		var tv: Variant = (at_v as Dictionary)[k]
-		if not (tv is Dictionary):
+		if not (tv is Dictionary) or not _validate_active_trial_dict(p_data, sl, tv as Dictionary):
 			return {ok = false, error = "invalid_active_trial_dict", sim = null}
-		sim.active_trials_by_slot[String(k).to_int()] = (tv as Dictionary).duplicate(true)
+		sim.active_trials_by_slot[sl] = (tv as Dictionary).duplicate(true)
 
 	return {ok = true, error = "", sim = sim}

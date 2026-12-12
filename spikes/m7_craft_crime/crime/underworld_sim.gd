@@ -62,7 +62,7 @@ func _seed_default_syndicates() -> void:
 
 
 func ensure_slot(slot: int, initial_coin: int = 200) -> bool:
-	if slot < 0 or initial_coin < 0:
+	if slot < 0 or initial_coin < 0 or initial_coin > CcRng.MAX_SAFE_JSON_INT:
 		return false
 	if not standing_by_slot.has(slot):
 		standing_by_slot[slot] = {"thieves_guild": 0, "smugglers_ring": 0}
@@ -123,6 +123,8 @@ func set_syndicate_heat(syndicate_id: String, heat: float) -> Dictionary:
 func advance_ticks(delta_ticks: int) -> Dictionary:
 	if delta_ticks < 0:
 		return {ok = false, error = "negative_delta_ticks"}
+	if delta_ticks > CcRng.INT64_MAX - current_tick:
+		return {ok = false, error = "tick_overflow"}
 	current_tick += delta_ticks
 	return {ok = true, error = "", current_tick = current_tick}
 
@@ -132,34 +134,44 @@ func register_item(slot: int, item_spec: Dictionary) -> Dictionary:
 		return {ok = false, error = "invalid_item_spec"}
 	if CcRng.has_non_finite(item_spec):
 		return {ok = false, error = "non_finite_item_spec"}
-	ensure_slot(slot)
 
 	var id_p := CcRng.as_string(item_spec.get("item_id", ""))
 	var nm_p := CcRng.as_string(item_spec.get("name", ""))
 	var bv_p := CcRng.as_int(item_spec.get("base_value_cp", 0))
 	var st_p := CcRng.as_bool(item_spec.get("stolen", false))
 	var nt_p := CcRng.as_float(item_spec.get("notoriety", 0.35 if bool(st_p.value) else 0.0))
-	if not (bool(id_p.ok) and bool(nm_p.ok) and bool(bv_p.ok) and bool(st_p.ok) and bool(nt_p.ok)):
+	var sf_p := CcRng.as_string(item_spec.get("stolen_from", "Unknown" if bool(st_p.value) else ""))
+	var tk_p := CcRng.as_int(item_spec.get("stolen_tick", current_tick if bool(st_p.value) else 0))
+	if not (bool(id_p.ok) and bool(nm_p.ok) and bool(bv_p.ok) and bool(st_p.ok) and bool(nt_p.ok) and bool(sf_p.ok) and bool(tk_p.ok)):
 		return {ok = false, error = "invalid_item_field_types"}
 	var iid := String(id_p.value)
-	if iid == "" or int(bv_p.value) <= 0 or float(nt_p.value) < 0.0 or float(nt_p.value) > 1.0:
+	if iid.strip_edges() == "" or int(bv_p.value) <= 0 or int(bv_p.value) > CcRng.MAX_SAFE_JSON_INT or float(nt_p.value) < 0.0 or float(nt_p.value) > 1.0 or int(tk_p.value) < 0:
 		return {ok = false, error = "item_values_out_of_range"}
 
-	var inv: Dictionary = items_by_slot[slot]
-	if inv.has(iid):
+	var h_v: Variant = item_spec.get("history", [])
+	if not (h_v is Array):
+		return {ok = false, error = "invalid_item_history"}
+	var hist: Array = []
+	for hv: Variant in (h_v as Array):
+		var hp := CcRng.as_string(hv)
+		if not bool(hp.ok):
+			return {ok = false, error = "invalid_item_history_entry"}
+		hist.append(String(hp.value))
+
+	var existing_inv: Dictionary = items_by_slot.get(slot, {})
+	var existing_jobs: Dictionary = launder_jobs_by_slot.get(slot, {})
+	if existing_inv.has(iid) or existing_jobs.has(iid):
 		return {ok = false, error = "duplicate_item_id:%s" % iid}
 
-	var hist: Array = []
-	var h_v: Variant = item_spec.get("history", [])
-	if h_v is Array:
-		hist = (h_v as Array).duplicate(true)
+	ensure_slot(slot)
+	var inv: Dictionary = items_by_slot[slot]
 	var rec := {
 		item_id = iid,
-		name = String(nm_p.value) if String(nm_p.value) != "" else iid,
+		name = String(nm_p.value) if String(nm_p.value).strip_edges() != "" else iid,
 		base_value_cp = int(bv_p.value),
 		stolen = bool(st_p.value),
-		stolen_from = String(item_spec.get("stolen_from", "Unknown" if bool(st_p.value) else "")),
-		stolen_tick = int(item_spec.get("stolen_tick", current_tick if bool(st_p.value) else 0)),
+		stolen_from = String(sf_p.value),
+		stolen_tick = int(tk_p.value),
 		notoriety = SimpleCraftSim._round_n(float(nt_p.value), 4),
 		laundered = false,
 		provenance_hidden = {},
@@ -213,12 +225,14 @@ func quote_fence(slot: int, syndicate_id: String, item_id: String) -> Dictionary
 
 ## Legitimate Shopkeeper sale: STRICTLY rejects `item.stolen == true`, accepts clean or laundered goods.
 func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "merchant_general", tick: int = -1) -> Dictionary:
-	if slot < 0 or item_id == "" or merchant_id == "":
+	if slot < 0 or item_id.strip_edges() == "" or merchant_id.strip_edges() == "":
 		return {ok = false, error = "invalid_sale_params"}
+	if tick < -1:
+		return {ok = false, error = "negative_tick"}
 	var inv: Dictionary = items_by_slot.get(slot, {})
 	if not inv.has(item_id):
 		return {ok = false, error = "item_not_owned"}
-	var t := current_tick if tick < 0 else tick
+	var t := current_tick if tick == -1 else tick
 	if t < 0:
 		return {ok = false, error = "negative_tick"}
 
@@ -239,7 +253,10 @@ func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "m
 		return {ok = false, error = "stolen_goods_rejected", merchant_id = merchant_id, item_id = item_id}
 
 	var payout := maxi(1, int(round(float(int(it.base_value_cp)) * LEGAL_MERCHANT_RATE)))
-	coin_by_slot[slot] = int(coin_by_slot.get(slot, 0)) + payout
+	var cur_coin := int(coin_by_slot.get(slot, 0))
+	if payout > CcRng.MAX_SAFE_JSON_INT - cur_coin:
+		return {ok = false, error = "coin_overflow"}
+	coin_by_slot[slot] = cur_coin + payout
 	inv.erase(item_id)
 	_tx_seq += 1
 	var tx := {
@@ -259,9 +276,11 @@ func sell_to_legal_merchant(slot: int, item_id: String, merchant_id: String = "m
 ## The Fence buys hot/stolen goods (scaled by standing, heat, notoriety).
 ## Negative controls: refuses if town heat >= lockdown_cap or item not owned!
 func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int = -1) -> Dictionary:
-	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id == "":
+	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id.strip_edges() == "":
 		return {ok = false, error = "invalid_fence_sale_params"}
-	var t := current_tick if tick < 0 else tick
+	if tick < -1:
+		return {ok = false, error = "negative_tick"}
+	var t := current_tick if tick == -1 else tick
 	if t < 0:
 		return {ok = false, error = "negative_tick"}
 	var syn: Dictionary = syndicates_by_id[syndicate_id]
@@ -275,12 +294,15 @@ func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int =
 	if not bool(q.ok):
 		return q
 	var payout := int(q.buy_payout_cp)
+	var cur_coin := int(coin_by_slot.get(slot, 0))
+	if payout > CcRng.MAX_SAFE_JSON_INT - cur_coin:
+		return {ok = false, error = "coin_overflow"}
 	var it: Dictionary = (inv[item_id] as Dictionary).duplicate(true)
 	(it.history as Array).append("fenced:%s@t%d" % [syndicate_id, t])
 	inv.erase(item_id)
 	fence_vault.append(it)
 
-	coin_by_slot[slot] = int(coin_by_slot.get(slot, 0)) + payout
+	coin_by_slot[slot] = cur_coin + payout
 	var new_standing := mini(100, get_standing(slot, syndicate_id) + 4)
 	(standing_by_slot[slot] as Dictionary)[syndicate_id] = new_standing
 	syn.heat = SimpleCraftSim._round_n(clampf(float(syn.heat) + 0.04, 0.0, 1.0), 4)
@@ -312,9 +334,11 @@ func sell_to_fence(slot: int, syndicate_id: String, item_id: String, tick: int =
 
 ## Starts Laundering / Reforging Stamp Removal at The Fence (fee + cooldown ticks).
 func start_launder_item(slot: int, syndicate_id: String, item_id: String, tick: int = -1) -> Dictionary:
-	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id == "":
+	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id.strip_edges() == "":
 		return {ok = false, error = "invalid_launder_params"}
-	var t := current_tick if tick < 0 else tick
+	if tick < -1:
+		return {ok = false, error = "negative_tick"}
+	var t := current_tick if tick == -1 else tick
 	if t < 0:
 		return {ok = false, error = "negative_tick"}
 	var syn: Dictionary = syndicates_by_id[syndicate_id]
@@ -330,6 +354,10 @@ func start_launder_item(slot: int, syndicate_id: String, item_id: String, tick: 
 	if jobs.has(item_id):
 		return {ok = false, error = "already_laundering"}
 
+	var cooldown := int(syn.launder_cooldown_ticks)
+	if cooldown > CcRng.MAX_SAFE_JSON_INT - t:
+		return {ok = false, error = "tick_overflow"}
+
 	var q := quote_fence(slot, syndicate_id, item_id)
 	var fee := int(q.launder_fee_cp)
 	var coin := int(coin_by_slot.get(slot, 0))
@@ -337,7 +365,7 @@ func start_launder_item(slot: int, syndicate_id: String, item_id: String, tick: 
 		return {ok = false, error = "insufficient_coin_for_launder", fee_cp = fee, coin_cp = coin}
 
 	coin_by_slot[slot] = coin - fee
-	var ready_tick := t + int(syn.launder_cooldown_ticks)
+	var ready_tick := t + cooldown
 	var held_item := it.duplicate(true)
 	inv.erase(item_id)
 	var job := {
@@ -355,9 +383,11 @@ func start_launder_item(slot: int, syndicate_id: String, item_id: String, tick: 
 
 ## Collects a laundered item after cooldown: clears `stolen = false` while preserving hidden provenance!
 func collect_laundered_item(slot: int, syndicate_id: String, item_id: String, tick: int = -1) -> Dictionary:
-	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id == "":
+	if slot < 0 or not syndicates_by_id.has(syndicate_id) or item_id.strip_edges() == "":
 		return {ok = false, error = "invalid_collect_params"}
-	var t := current_tick if tick < 0 else tick
+	if tick < -1:
+		return {ok = false, error = "negative_tick"}
+	var t := current_tick if tick == -1 else tick
 	if t < 0:
 		return {ok = false, error = "negative_tick"}
 	var jobs: Dictionary = launder_jobs_by_slot.get(slot, {})
@@ -405,7 +435,7 @@ func collect_laundered_item(slot: int, syndicate_id: String, item_id: String, ti
 
 ## Syndicate underworld contracts (raises guild standing & pays out coin).
 func accept_contract(slot: int, syndicate_id: String, title: String, reward_cp: int, standing_gain: int = 12) -> Dictionary:
-	if slot < 0 or not syndicates_by_id.has(syndicate_id) or title.strip_edges() == "" or reward_cp <= 0 or standing_gain <= 0:
+	if slot < 0 or not syndicates_by_id.has(syndicate_id) or title.strip_edges() == "" or reward_cp <= 0 or reward_cp > CcRng.MAX_SAFE_JSON_INT or standing_gain <= 0 or standing_gain > 100:
 		return {ok = false, error = "invalid_contract_params"}
 	ensure_slot(slot)
 	_contract_seq += 1
@@ -430,9 +460,13 @@ func complete_contract(slot: int, contract_id: int) -> Dictionary:
 		if int(c.contract_id) == contract_id:
 			if String(c.status) != "active":
 				return {ok = false, error = "contract_already_completed"}
+			var reward := int(c.reward_cp)
+			var cur_coin := int(coin_by_slot.get(slot, 0))
+			if reward > CcRng.MAX_SAFE_JSON_INT - cur_coin:
+				return {ok = false, error = "coin_overflow"}
 			c.status = "completed"
 			var sid := String(c.syndicate_id)
-			coin_by_slot[slot] = int(coin_by_slot.get(slot, 0)) + int(c.reward_cp)
+			coin_by_slot[slot] = cur_coin + reward
 			var st := mini(100, get_standing(slot, sid) + int(c.standing_gain))
 			(standing_by_slot[slot] as Dictionary)[sid] = st
 			var syn: Dictionary = syndicates_by_id[sid]
@@ -481,7 +515,7 @@ func _str_map(m: Dictionary) -> Dictionary:
 func to_dict() -> Dictionary:
 	return {
 		world_seed_hex = CcRng.to_hex64(world_seed),
-		current_tick = current_tick,
+		current_tick_hex = CcRng.to_hex64(current_tick),
 		tx_seq = _tx_seq,
 		contract_seq = _contract_seq,
 		syndicates_by_id = syndicates_by_id.duplicate(true),
@@ -499,6 +533,50 @@ func state_hash() -> int:
 	return CcRng.hash_variant(to_dict())
 
 
+static func _validate_syndicate_dict(expected_id: String, sd: Dictionary) -> bool:
+	var id_p := CcRng.as_string(sd.get("id", ""))
+	var nm_p := CcRng.as_string(sd.get("name", ""))
+	var tw_p := CcRng.as_string(sd.get("town_id", ""))
+	var ht_p := CcRng.as_float(sd.get("heat", -1.0))
+	var lc_p := CcRng.as_float(sd.get("lockdown_cap", -1.0))
+	var bf_p := CcRng.as_float(sd.get("base_fence_rate", -1.0))
+	var lf_p := CcRng.as_float(sd.get("launder_fee_rate", -1.0))
+	var cd_p := CcRng.as_int(sd.get("launder_cooldown_ticks", -1))
+	if not (bool(id_p.ok) and bool(nm_p.ok) and bool(tw_p.ok) and bool(ht_p.ok)
+			and bool(lc_p.ok) and bool(bf_p.ok) and bool(lf_p.ok) and bool(cd_p.ok)):
+		return false
+	if String(id_p.value) != expected_id or String(nm_p.value).strip_edges() == "" or String(tw_p.value).strip_edges() == "":
+		return false
+	if float(ht_p.value) < 0.0 or float(ht_p.value) > 1.0 or float(lc_p.value) <= 0.0 or float(lc_p.value) > 1.0:
+		return false
+	if float(bf_p.value) <= 0.0 or float(bf_p.value) > 1.0 or float(lf_p.value) <= 0.0 or float(lf_p.value) > 1.0 or int(cd_p.value) < 0:
+		return false
+	return true
+
+
+static func _validate_item_dict(expected_id: String, it: Dictionary) -> bool:
+	var id_p := CcRng.as_string(it.get("item_id", ""))
+	var nm_p := CcRng.as_string(it.get("name", ""))
+	var bv_p := CcRng.as_int(it.get("base_value_cp", 0))
+	var st_p := CcRng.as_bool(it.get("stolen", null))
+	var ln_p := CcRng.as_bool(it.get("laundered", null))
+	var nt_p := CcRng.as_float(it.get("notoriety", -1.0))
+	var sf_p := CcRng.as_string(it.get("stolen_from", null))
+	var tk_p := CcRng.as_int(it.get("stolen_tick", -1))
+	if not (bool(id_p.ok) and bool(nm_p.ok) and bool(bv_p.ok) and bool(st_p.ok)
+			and bool(ln_p.ok) and bool(nt_p.ok) and bool(sf_p.ok) and bool(tk_p.ok)):
+		return false
+	if expected_id != "" and String(id_p.value) != expected_id:
+		return false
+	if String(id_p.value).strip_edges() == "" or String(nm_p.value).strip_edges() == "":
+		return false
+	if int(bv_p.value) <= 0 or float(nt_p.value) < 0.0 or float(nt_p.value) > 1.0 or int(tk_p.value) < 0:
+		return false
+	if not (it.get("provenance_hidden", null) is Dictionary) or not (it.get("history", null) is Array):
+		return false
+	return true
+
+
 static func from_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "underworld_not_dict", sim = null}
@@ -508,14 +586,14 @@ static func from_dict(d: Variant) -> Dictionary:
 	var seed_r := CcRng.from_hex64(src.get("world_seed_hex", ""))
 	if not bool(seed_r.ok):
 		return {ok = false, error = "invalid_underworld_seed", sim = null}
-	var tk_p := CcRng.as_int(src.get("current_tick", 0))
+	var tk_r := CcRng.from_hex64(src.get("current_tick_hex", ""))
 	var tx_p := CcRng.as_int(src.get("tx_seq", 0))
 	var cs_p := CcRng.as_int(src.get("contract_seq", 0))
-	if not (bool(tk_p.ok) and bool(tx_p.ok) and bool(cs_p.ok)) or int(tk_p.value) < 0 or int(tx_p.value) < 0 or int(cs_p.value) < 0:
+	if not (bool(tk_r.ok) and bool(tx_p.ok) and bool(cs_p.ok)) or int(tk_r.value) < 0 or int(tx_p.value) < 0 or int(cs_p.value) < 0:
 		return {ok = false, error = "invalid_underworld_counters", sim = null}
 
 	var sim := UnderworldSim.new(int(seed_r.value))
-	sim.current_tick = int(tk_p.value)
+	sim.current_tick = int(tk_r.value)
 	sim._tx_seq = int(tx_p.value)
 	sim._contract_seq = int(cs_p.value)
 
@@ -524,64 +602,145 @@ static func from_dict(d: Variant) -> Dictionary:
 		return {ok = false, error = "invalid_syndicates", sim = null}
 	sim.syndicates_by_id.clear()
 	for sk: Variant in (syn_v as Dictionary).keys():
+		var sk_s := String(sk)
 		var sv: Variant = (syn_v as Dictionary)[sk]
-		if not (sv is Dictionary):
+		if not (sv is Dictionary) or not _validate_syndicate_dict(sk_s, sv as Dictionary):
 			return {ok = false, error = "invalid_syndicate_entry", sim = null}
-		var hp := CcRng.as_float((sv as Dictionary).get("heat", -1.0))
-		if not bool(hp.ok) or float(hp.value) < 0.0 or float(hp.value) > 1.0:
-			return {ok = false, error = "invalid_syndicate_heat", sim = null}
-		sim.syndicates_by_id[String(sk)] = (sv as Dictionary).duplicate(true)
+		sim.syndicates_by_id[sk_s] = (sv as Dictionary).duplicate(true)
 
 	var cm_v: Variant = src.get("coin_by_slot", {})
 	if not (cm_v is Dictionary):
 		return {ok = false, error = "invalid_coin_by_slot", sim = null}
 	for k: Variant in (cm_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_coin", sim = null}
 		var cp := CcRng.as_int((cm_v as Dictionary)[k])
 		if not bool(cp.ok) or int(cp.value) < 0:
 			return {ok = false, error = "negative_coin_value", sim = null}
 		sim.coin_by_slot[String(k).to_int()] = int(cp.value)
 
-	for dmap: Array in [
-		["standing_by_slot", sim.standing_by_slot],
-		["items_by_slot", sim.items_by_slot],
-		["launder_jobs_by_slot", sim.launder_jobs_by_slot],
-	]:
-		var m_v: Variant = src.get(String(dmap[0]), {})
-		if not (m_v is Dictionary):
-			return {ok = false, error = "invalid_%s" % String(dmap[0]), sim = null}
-		var dst: Dictionary = dmap[1]
-		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
-				return {ok = false, error = "negative_slot_%s" % String(dmap[0]), sim = null}
-			var val: Variant = (m_v as Dictionary)[k]
-			if not (val is Dictionary):
-				return {ok = false, error = "invalid_dict_%s" % String(dmap[0]), sim = null}
-			dst[String(k).to_int()] = (val as Dictionary).duplicate(true)
+	var st_v: Variant = src.get("standing_by_slot", {})
+	if not (st_v is Dictionary):
+		return {ok = false, error = "invalid_standing_by_slot", sim = null}
+	for k: Variant in (st_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_standing_by_slot", sim = null}
+		var sm: Variant = (st_v as Dictionary)[k]
+		if not (sm is Dictionary):
+			return {ok = false, error = "invalid_dict_standing_by_slot", sim = null}
+		var clean_sm := {}
+		for sid: Variant in (sm as Dictionary).keys():
+			var sids := String(sid)
+			if not sim.syndicates_by_id.has(sids):
+				return {ok = false, error = "unknown_standing_syndicate", sim = null}
+			var sp := CcRng.as_int((sm as Dictionary)[sid])
+			if not bool(sp.ok) or int(sp.value) < 0 or int(sp.value) > 100:
+				return {ok = false, error = "invalid_standing_value", sim = null}
+			clean_sm[sids] = int(sp.value)
+		sim.standing_by_slot[String(k).to_int()] = clean_sm
 
-	for amap: Array in [
-		["contracts_by_slot", sim.contracts_by_slot],
-		["ledger_by_slot", sim.ledger_by_slot],
-	]:
-		var m_v: Variant = src.get(String(amap[0]), {})
-		if not (m_v is Dictionary):
-			return {ok = false, error = "invalid_%s" % String(amap[0]), sim = null}
-		var dst: Dictionary = amap[1]
-		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
-				return {ok = false, error = "negative_slot_%s" % String(amap[0]), sim = null}
-			var av: Variant = (m_v as Dictionary)[k]
-			if not (av is Array):
-				return {ok = false, error = "invalid_array_%s" % String(amap[0]), sim = null}
-			dst[String(k).to_int()] = (av as Array).duplicate(true)
+	var it_v: Variant = src.get("items_by_slot", {})
+	if not (it_v is Dictionary):
+		return {ok = false, error = "invalid_items_by_slot", sim = null}
+	for k: Variant in (it_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_items_by_slot", sim = null}
+		var im: Variant = (it_v as Dictionary)[k]
+		if not (im is Dictionary):
+			return {ok = false, error = "invalid_dict_items_by_slot", sim = null}
+		var clean_im := {}
+		for ik: Variant in (im as Dictionary).keys():
+			var iks := String(ik)
+			var iv: Variant = (im as Dictionary)[ik]
+			if not (iv is Dictionary) or not _validate_item_dict(iks, iv as Dictionary):
+				return {ok = false, error = "invalid_item_entry", sim = null}
+			clean_im[iks] = (iv as Dictionary).duplicate(true)
+		sim.items_by_slot[String(k).to_int()] = clean_im
+
+	var lj_v: Variant = src.get("launder_jobs_by_slot", {})
+	if not (lj_v is Dictionary):
+		return {ok = false, error = "invalid_launder_jobs_by_slot", sim = null}
+	for k: Variant in (lj_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_launder_jobs_by_slot", sim = null}
+		var jm: Variant = (lj_v as Dictionary)[k]
+		if not (jm is Dictionary):
+			return {ok = false, error = "invalid_dict_launder_jobs_by_slot", sim = null}
+		var clean_jm := {}
+		for jk: Variant in (jm as Dictionary).keys():
+			var jks := String(jk)
+			var jv: Variant = (jm as Dictionary)[jk]
+			if not (jv is Dictionary):
+				return {ok = false, error = "invalid_launder_job_entry", sim = null}
+			var jd: Dictionary = jv
+			var jid_p := CcRng.as_string(jd.get("item_id", ""))
+			var jsy_p := CcRng.as_string(jd.get("syndicate_id", ""))
+			var jst_p := CcRng.as_int(jd.get("started_tick", -1))
+			var jrd_p := CcRng.as_int(jd.get("ready_tick", -1))
+			var jfe_p := CcRng.as_int(jd.get("fee_cp", -1))
+			var jit_v: Variant = jd.get("item", null)
+			if not (bool(jid_p.ok) and bool(jsy_p.ok) and bool(jst_p.ok) and bool(jrd_p.ok) and bool(jfe_p.ok) and (jit_v is Dictionary)):
+				return {ok = false, error = "invalid_launder_job_fields", sim = null}
+			if String(jid_p.value) != jks or not sim.syndicates_by_id.has(String(jsy_p.value)) or int(jst_p.value) < 0 or int(jrd_p.value) < int(jst_p.value) or int(jfe_p.value) < 0:
+				return {ok = false, error = "invalid_launder_job_values", sim = null}
+			if not _validate_item_dict(jks, jit_v as Dictionary):
+				return {ok = false, error = "invalid_launder_job_item", sim = null}
+			clean_jm[jks] = jd.duplicate(true)
+		sim.launder_jobs_by_slot[String(k).to_int()] = clean_jm
+
+	var ct_v: Variant = src.get("contracts_by_slot", {})
+	if not (ct_v is Dictionary):
+		return {ok = false, error = "invalid_contracts_by_slot", sim = null}
+	for k: Variant in (ct_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_contracts_by_slot", sim = null}
+		var av: Variant = (ct_v as Dictionary)[k]
+		if not (av is Array):
+			return {ok = false, error = "invalid_array_contracts_by_slot", sim = null}
+		for cv: Variant in (av as Array):
+			if not (cv is Dictionary):
+				return {ok = false, error = "invalid_contract_entry", sim = null}
+			var cd: Dictionary = cv
+			var cid_p := CcRng.as_int(cd.get("contract_id", 0))
+			var csy_p := CcRng.as_string(cd.get("syndicate_id", ""))
+			var ctl_p := CcRng.as_string(cd.get("title", ""))
+			var crw_p := CcRng.as_int(cd.get("reward_cp", 0))
+			var csg_p := CcRng.as_int(cd.get("standing_gain", 0))
+			var cst_p := CcRng.as_string(cd.get("status", ""))
+			if not (bool(cid_p.ok) and bool(csy_p.ok) and bool(ctl_p.ok) and bool(crw_p.ok) and bool(csg_p.ok) and bool(cst_p.ok)):
+				return {ok = false, error = "invalid_contract_fields", sim = null}
+			if int(cid_p.value) < 1 or not sim.syndicates_by_id.has(String(csy_p.value)) or String(ctl_p.value).strip_edges() == "" or int(crw_p.value) <= 0 or int(csg_p.value) <= 0 or int(csg_p.value) > 100 or not (String(cst_p.value) in ["active", "completed"]):
+				return {ok = false, error = "invalid_contract_values", sim = null}
+		sim.contracts_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
+
+	var ld_v: Variant = src.get("ledger_by_slot", {})
+	if not (ld_v is Dictionary):
+		return {ok = false, error = "invalid_ledger_by_slot", sim = null}
+	for k: Variant in (ld_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_ledger_by_slot", sim = null}
+		var av: Variant = (ld_v as Dictionary)[k]
+		if not (av is Array):
+			return {ok = false, error = "invalid_array_ledger_by_slot", sim = null}
+		for lv: Variant in (av as Array):
+			if not (lv is Dictionary):
+				return {ok = false, error = "invalid_ledger_entry", sim = null}
+		sim.ledger_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
+
+	# Verify slot map completeness so post-load mutations can never hit missing companion maps
+	for sl_k: Variant in sim.items_by_slot.keys():
+		if not (sim.ledger_by_slot.has(sl_k) and sim.standing_by_slot.has(sl_k) and sim.coin_by_slot.has(sl_k)):
+			return {ok = false, error = "incomplete_slot_maps", sim = null}
+	for sl_k: Variant in sim.launder_jobs_by_slot.keys():
+		if not (sim.items_by_slot.has(sl_k) and sim.ledger_by_slot.has(sl_k) and sim.standing_by_slot.has(sl_k)):
+			return {ok = false, error = "incomplete_slot_maps", sim = null}
 
 	var fv: Variant = src.get("fence_vault", [])
 	if not (fv is Array):
 		return {ok = false, error = "invalid_fence_vault", sim = null}
 	sim.fence_vault.clear()
 	for fit_v: Variant in (fv as Array):
-		if not (fit_v is Dictionary):
+		if not (fit_v is Dictionary) or not _validate_item_dict("", fit_v as Dictionary):
 			return {ok = false, error = "invalid_fence_vault_entry", sim = null}
 		sim.fence_vault.append((fit_v as Dictionary).duplicate(true))
 

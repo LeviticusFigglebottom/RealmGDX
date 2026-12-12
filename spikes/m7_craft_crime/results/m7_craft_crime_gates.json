@@ -31,6 +31,11 @@
       "ok": true
     },
     {
+      "gate": "CC1",
+      "msg": "Crafting hardening regressions passed (NaN gauge/spoilage, neg override, bellows=false, double-quench/pull, tiny-share NaN guard, non-inverted cook window)",
+      "ok": true
+    },
+    {
       "gate": "CC2",
       "msg": "Strong hops=0 eyewitnesses + evidence convict cleanly to gaol_sentence (score=94.5, gaol=14 d, post_bounty=0, rep=-15)",
       "ok": true
@@ -53,6 +58,11 @@
     {
       "gate": "CC2",
       "msg": "Negative controls: clean zero-bounty slot rejected (no_active_charges), inactive defense & invalid judge trait rejected",
+      "ok": true
+    },
+    {
+      "gate": "CC2",
+      "msg": "Trial hardening regressions passed (zero-crash bad witness_ids, zero mutate-on-fail, overflow/spam/double-verdict guards, cross-jurisdiction bounty preserved)",
       "ok": true
     },
     {
@@ -81,6 +91,11 @@
       "ok": true
     },
     {
+      "gate": "CC3",
+      "msg": "Disguise hardening regressions passed (zero mutate-on-fail on unjoined slot, notoriety/garb/damage bounds enforced)",
+      "ok": true
+    },
+    {
       "gate": "CC4",
       "msg": "Legal merchant rejected stolen heirloom cleanly (error=stolen_goods_rejected, item retained by Slot 0)",
       "ok": true
@@ -101,8 +116,18 @@
       "ok": true
     },
     {
+      "gate": "CC4",
+      "msg": "Underworld hardening regressions passed (zero-crash bad stolen_tick, neg-tick bypass, launder-queue collision, lifecycle & int64 overflow guards)",
+      "ok": true
+    },
+    {
       "gate": "CC5",
       "msg": "Bidirectional 2-player isolation: Slot 1 untouched during Slot 0 ops (811e077a36cdd011), Slot 0 untouched during Slot 1 ops (2b93f1915f323183)",
+      "ok": true
+    },
+    {
+      "gate": "CC5",
+      "msg": "Departed slot & culture validation: Slot 1 departed cleanly (double-leave rejected), unknown culture rejected, Slot 0 untouched",
       "ok": true
     },
     {
@@ -112,23 +137,28 @@
     },
     {
       "gate": "CC6",
-      "msg": "JSON save/load bit-identical: master=5775c7e3d11a623f, slot0=01be9534e4aa895c, slot1=918b5d7dfb1279a6",
+      "msg": "JSON save/load bit-identical: master=a0c6d7de691e448b, slot0=6fdad838b1318b57, slot1=918b5d7dfb1279a6",
       "ok": true
     },
     {
       "gate": "CC6",
-      "msg": "Post-load continuation bit-identical (59b4fd010b466593 == 59b4fd010b466593)",
+      "msg": "Post-load continuation bit-identical (5a0b810a0d5b337a == 5a0b810a0d5b337a)",
       "ok": true
     },
     {
       "gate": "CC6",
       "msg": "Adversarial hardening passed (10/10 rejected cleanly with 0 script errors: malformed JSON, tampered checksum, bad schema, NaN/Inf, negative coin/heat/slot)",
       "ok": true
+    },
+    {
+      "gate": "CC6",
+      "msg": "Deep hardening passed: CcRng int64/NaN/2e15 parity, large int64 (>9e15) seed+tick round-trip (7fedcba987654321), 15/15 resigned corrupt snapshots rejected",
+      "ok": true
     }
   ],
-  "elapsed_ms": 68,
+  "elapsed_ms": 82,
   "failed": 0,
-  "master_hash_hex": "59b4fd010b466593",
+  "master_hash_hex": "5a0b810a0d5b337a",
   "metrics": {
     "cook_burnt_q": 61,
     "cook_done_q": 208,
@@ -150,6 +180,6 @@
     "trial_honest_bribe_verdict": "gaol_sentence",
     "trial_patron_verdict": "acquitted"
   },
-  "passed": 25,
-  "total": 25
+  "passed": 31,
+  "total": 31
 }

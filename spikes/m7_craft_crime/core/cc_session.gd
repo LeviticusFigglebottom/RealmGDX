@@ -29,8 +29,12 @@ func _init(p_data: CcData, p_seed: int = 20261212) -> void:
 
 
 func join_slot(slot: int, display_name: String, initial_coin: int = 300, culture: String = "hearthfolk") -> Dictionary:
-	if slot < 0 or initial_coin < 0 or display_name.strip_edges() == "":
+	if data == null or not data.loaded:
+		return {ok = false, error = "data_not_loaded"}
+	if slot < 0 or initial_coin < 0 or initial_coin > CcRng.MAX_SAFE_JSON_INT or display_name.strip_edges() == "":
 		return {ok = false, error = "invalid_join_params"}
+	if not data.culture_laws.has(culture) and not data.cuisines.has(culture):
+		return {ok = false, error = "unknown_culture:%s" % culture}
 	if slots_by_id.has(slot):
 		return {ok = false, error = "slot_already_active:%d" % slot}
 	slots_by_id[slot] = {
@@ -42,6 +46,20 @@ func join_slot(slot: int, display_name: String, initial_coin: int = 300, culture
 	disguise.ensure_slot(slot)
 	underworld.ensure_slot(slot, initial_coin)
 	craft._ensure_slot_lists(slot)
+	return {ok = true, error = "", slot = slot}
+
+
+func is_slot_active(slot: int) -> bool:
+	return slots_by_id.has(slot)
+
+
+func leave_slot(slot: int) -> Dictionary:
+	if slot < 0 or not slots_by_id.has(slot):
+		return {ok = false, error = "slot_not_active:%d" % slot}
+	slots_by_id.erase(slot)
+	craft.forge_sessions_by_slot.erase(slot)
+	craft.cook_sessions_by_slot.erase(slot)
+	trials.active_trials_by_slot.erase(slot)
 	return {ok = true, error = "", slot = slot}
 
 
@@ -72,7 +90,7 @@ func _core_payload() -> Dictionary:
 	return {
 		schema_version = SCHEMA_VERSION,
 		world_seed_hex = CcRng.to_hex64(world_seed),
-		current_tick = current_tick,
+		current_tick_hex = CcRng.to_hex64(current_tick),
 		slots_by_id = s_out,
 		craft = craft.to_dict(),
 		trials = trials.to_dict(),
@@ -120,8 +138,8 @@ static func load_snapshot(p_data: CcData, snap: Variant) -> Dictionary:
 	if not bool(seed_r.ok):
 		return {ok = false, error = "invalid_world_seed_hex", session = null}
 
-	var tk_p := CcRng.as_int(src.get("current_tick", -1))
-	if not bool(tk_p.ok) or int(tk_p.value) < 0:
+	var tk_r := CcRng.from_hex64(src.get("current_tick_hex", ""))
+	if not bool(tk_r.ok) or int(tk_r.value) < 0:
 		return {ok = false, error = "invalid_current_tick", session = null}
 
 	# Verify exact embedded 64-bit checksum BEFORE hydrating subsystems
@@ -148,20 +166,43 @@ static func load_snapshot(p_data: CcData, snap: Variant) -> Dictionary:
 	if not bool(uw_r.ok):
 		return {ok = false, error = "underworld_load_failed:%s" % String(uw_r.error), session = null}
 
-	var sess := CcSession.new(p_data, int(seed_r.value))
-	sess.current_tick = int(tk_p.value)
-	sess.craft = cr_r.sim
-	sess.trials = tr_r.sim
-	sess.disguise = dg_r.sim
-	sess.underworld = uw_r.sim
+	var root_seed := int(seed_r.value)
+	var cr_sim: SimpleCraftSim = cr_r.sim
+	var tr_sim: TrialSim = tr_r.sim
+	var dg_sim: DisguiseSim = dg_r.sim
+	var uw_sim: UnderworldSim = uw_r.sim
+	if cr_sim.world_seed != root_seed or tr_sim.world_seed != root_seed or dg_sim.world_seed != root_seed or uw_sim.world_seed != root_seed:
+		return {ok = false, error = "subsystem_seed_mismatch", session = null}
+
+	var sess := CcSession.new(p_data, root_seed)
+	sess.current_tick = int(tk_r.value)
+	sess.craft = cr_sim
+	sess.trials = tr_sim
+	sess.disguise = dg_sim
+	sess.underworld = uw_sim
 
 	for sk: Variant in (sm_v as Dictionary).keys():
-		if not String(sk).is_valid_int() or String(sk).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(sk):
 			return {ok = false, error = "negative_slot_meta", session = null}
+		var slot_idx := String(sk).to_int()
 		var sval: Variant = (sm_v as Dictionary)[sk]
 		if not (sval is Dictionary):
 			return {ok = false, error = "invalid_slot_meta_entry", session = null}
-		sess.slots_by_id[String(sk).to_int()] = (sval as Dictionary).duplicate(true)
+		var smd: Dictionary = sval
+		var m_sl := CcRng.as_int(smd.get("slot", -1))
+		var m_nm := CcRng.as_string(smd.get("name", ""))
+		var m_cu := CcRng.as_string(smd.get("culture", ""))
+		if not (bool(m_sl.ok) and bool(m_nm.ok) and bool(m_cu.ok)):
+			return {ok = false, error = "invalid_slot_meta_fields", session = null}
+		if int(m_sl.value) != slot_idx or String(m_nm.value).strip_edges() == "":
+			return {ok = false, error = "invalid_slot_meta_values", session = null}
+		if not p_data.culture_laws.has(String(m_cu.value)) and not p_data.cuisines.has(String(m_cu.value)):
+			return {ok = false, error = "invalid_slot_meta_culture", session = null}
+		sess.slots_by_id[slot_idx] = {
+			slot = slot_idx,
+			name = String(m_nm.value),
+			culture = String(m_cu.value),
+		}
 
 	# Final invariant check: reconstructed state_hash() must match checksum bit-for-bit!
 	if CcRng.to_hex64(sess.state_hash()) != String(hash_hex_p.value).strip_edges().to_lower():

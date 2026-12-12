@@ -73,12 +73,21 @@ static func _round_n(v: float, decimals: int) -> float:
 
 ## Evaluates deterministic triangle ping-pong hammer gauge position in [0.0, 1.0].
 static func gauge_pos_at(phase_acc: float) -> float:
+	if not is_finite(phase_acc):
+		return 0.0
 	var cycle := fposmod(phase_acc, 2.0)
 	return cycle if cycle <= 1.0 else (2.0 - cycle)
 
 
 ## Grades a hammer timing strike position (0.0..1.0, sweet spot centered at 0.50).
 static func evaluate_timing_gauge(pos: float) -> Dictionary:
+	if not is_finite(pos):
+		return {
+			gauge_pos = 0.0,
+			timing_offset = 0.5,
+			grade = "miss",
+			timing_score = 0.0,
+		}
 	var p := clampf(pos, 0.0, 1.0)
 	var offset := absf(p - SWEET_SPOT_CENTER)
 	var grade := "miss"
@@ -113,7 +122,7 @@ static func evaluate_timing_gauge(pos: float) -> Dictionary:
 func start_forge_session(slot: int, spec: Dictionary, tick: int = 0) -> Dictionary:
 	if data == null or not data.loaded:
 		return {ok = false, error = "data_not_loaded"}
-	if slot < 0 or tick < 0:
+	if slot < 0 or tick < 0 or tick > CcRng.MAX_SAFE_JSON_INT:
 		return {ok = false, error = "invalid_slot_or_tick"}
 	if not (spec is Dictionary) or spec.is_empty():
 		return {ok = false, error = "empty_forge_spec"}
@@ -249,7 +258,14 @@ func step_forge(slot: int, dt_s: float, action: String = "") -> Dictionary:
 			sess.reheat_count = int(sess.reheat_count) + 1
 		cur_phase = "reheating"
 	elif act == "bellows":
-		cur_phase = "reheating" if not (sess.strikes as Array).is_empty() else "heating"
+		if not bool(sess.bellows):
+			return {ok = false, error = "bellows_not_available"}
+		if not (sess.strikes as Array).is_empty():
+			if cur_phase != "reheating":
+				sess.reheat_count = int(sess.reheat_count) + 1
+			cur_phase = "reheating"
+		else:
+			cur_phase = "heating"
 	elif act == "anvil" or act == "cool":
 		cur_phase = "forging"
 	sess.phase = cur_phase
@@ -299,7 +315,7 @@ func step_forge(slot: int, dt_s: float, action: String = "") -> Dictionary:
 func hammer_strike(slot: int, gauge_pos_override: float = -1.0) -> Dictionary:
 	if not forge_sessions_by_slot.has(slot):
 		return {ok = false, error = "no_active_forge_session"}
-	if not is_finite(gauge_pos_override) or gauge_pos_override > 1.0:
+	if not is_finite(gauge_pos_override) or gauge_pos_override > 1.0 or (gauge_pos_override < 0.0 and gauge_pos_override != -1.0):
 		return {ok = false, error = "invalid_gauge_pos"}
 
 	var sess: Dictionary = forge_sessions_by_slot[slot]
@@ -571,7 +587,7 @@ func quench_and_finish(slot: int, quench_override: String = "", temper_override:
 func start_cook_session(slot: int, spec: Dictionary, tick: int = 0) -> Dictionary:
 	if data == null or not data.loaded:
 		return {ok = false, error = "data_not_loaded"}
-	if slot < 0 or tick < 0:
+	if slot < 0 or tick < 0 or tick > CcRng.MAX_SAFE_JSON_INT:
 		return {ok = false, error = "invalid_slot_or_tick"}
 	if not (spec is Dictionary) or spec.is_empty():
 		return {ok = false, error = "empty_cook_spec"}
@@ -679,6 +695,9 @@ func add_cook_ingredient(slot: int, ingredient_id: String, share: float = 0.25) 
 		return {ok = false, error = "no_active_cook_session"}
 	if not is_finite(share) or share <= 0.0 or share > 1.0:
 		return {ok = false, error = "invalid_ingredient_share"}
+	var rounded_share := _round_n(share, 4)
+	if rounded_share <= 0.0:
+		return {ok = false, error = "invalid_ingredient_share"}
 	if not data.ingredients.has(ingredient_id):
 		return {ok = false, error = "unknown_ingredient:%s" % ingredient_id}
 	var sess: Dictionary = cook_sessions_by_slot[slot]
@@ -688,12 +707,13 @@ func add_cook_ingredient(slot: int, ingredient_id: String, share: float = 0.25) 
 	for existing: Variant in ings:
 		if String((existing as Dictionary).id) == ingredient_id:
 			return {ok = false, error = "duplicate_ingredient:%s" % ingredient_id}
-	ings.append({id = ingredient_id, share = _round_n(share, 4)})
-	# Update ingredient-aware cook window bounds
+	ings.append({id = ingredient_id, share = rounded_share})
+	# Update ingredient-aware cook window bounds (guaranteeing cook_lo_c <= cook_hi_c)
 	var irow: Dictionary = data.ingredients[ingredient_id]
 	var cw: Variant = irow.get("cook_window_c", null)
 	if cw is Array and (cw as Array).size() == 2:
 		sess.cook_lo_c = maxf(float(sess.cook_lo_c), float((cw as Array)[0]) * 0.90)
+		sess.cook_hi_c = maxf(float(sess.cook_hi_c), float(sess.cook_lo_c) + 10.0)
 	return {ok = true, error = "", count = ings.size()}
 
 
@@ -791,6 +811,14 @@ func stir_pot(slot: int) -> Dictionary:
 
 ## Computes closed-form spoilage freshness (cooking.json) without per-tick updates.
 func compute_spoilage(spoil_days: float, elapsed_days: float, ambient_c: float = 20.0, container_id: String = "open") -> Dictionary:
+	if data == null or not data.loaded:
+		return {ok = false, error = "data_not_loaded"}
+	if not is_finite(spoil_days) or spoil_days <= 0.0:
+		return {ok = false, error = "invalid_spoil_days"}
+	if not is_finite(elapsed_days) or elapsed_days < 0.0:
+		return {ok = false, error = "invalid_elapsed_days"}
+	if not is_finite(ambient_c) or ambient_c < -100.0 or ambient_c > 200.0:
+		return {ok = false, error = "invalid_ambient_c"}
 	var cm_map: Dictionary = data.spoilage_cfg.get("container_mult", {})
 	if not cm_map.has(container_id):
 		return {ok = false, error = "unknown_container:%s" % container_id}
@@ -817,7 +845,7 @@ func compute_spoilage(spoil_days: float, elapsed_days: float, ambient_c: float =
 func pull_dish(slot: int, ambient_c: float = 20.0, container_id: String = "open") -> Dictionary:
 	if not cook_sessions_by_slot.has(slot):
 		return {ok = false, error = "no_active_cook_session"}
-	if not is_finite(ambient_c):
+	if not is_finite(ambient_c) or ambient_c < -100.0 or ambient_c > 200.0:
 		return {ok = false, error = "invalid_ambient_c"}
 	var cm_map: Dictionary = data.spoilage_cfg.get("container_mult", {})
 	if not cm_map.has(container_id):
@@ -836,6 +864,8 @@ func pull_dish(slot: int, ambient_c: float = 20.0, container_id: String = "open"
 	var total_share := 0.0
 	for it: Variant in ings:
 		total_share += float((it as Dictionary).share)
+	if total_share <= 0.0:
+		return {ok = false, error = "invalid_ingredient_shares"}
 
 	var flavours := {}
 	for ax: String in FLAVOUR_AXES:
@@ -1103,6 +1133,133 @@ func state_hash() -> int:
 	return CcRng.hash_variant(to_dict())
 
 
+static func _validate_forge_session_dict(p_data: CcData, expected_slot: int, d: Dictionary) -> bool:
+	var sl_p := CcRng.as_int(d.get("slot", -1))
+	var mat_p := CcRng.as_string(d.get("material_id", ""))
+	var base_p := CcRng.as_string(d.get("base_id", ""))
+	var st_p := CcRng.as_string(d.get("station_id", ""))
+	var hs_p := CcRng.as_string(d.get("heat_source_id", ""))
+	var q_p := CcRng.as_string(d.get("quench_id", ""))
+	var t_p := CcRng.as_string(d.get("temper_id", ""))
+	var bel_p := CcRng.as_bool(d.get("bellows", null))
+	var sk_p := CcRng.as_float(d.get("skill", -1.0))
+	var tq_p := CcRng.as_float(d.get("tool_q", -1.0))
+	var vk_p := CcRng.as_float(d.get("variance_knob", -1.0))
+	var ts_p := CcRng.as_int(d.get("target_strikes", 0))
+	var wlo_p := CcRng.as_float(d.get("work_c_lo", -1.0))
+	var whi_p := CcRng.as_float(d.get("work_c_hi", -1.0))
+	var opt_p := CcRng.as_float(d.get("optimal_c", -1.0))
+	var smax_p := CcRng.as_float(d.get("source_max_c", -1.0))
+	var bt_p := CcRng.as_float(d.get("billet_temp_c", -1.0))
+	var pt_p := CcRng.as_float(d.get("peak_temp_c", -1.0))
+	var tm_p := CcRng.as_float(d.get("time_s", -1.0))
+	var gph_p := CcRng.as_float(d.get("gauge_phase", -1.0))
+	var gpo_p := CcRng.as_float(d.get("gauge_pos", -1.0))
+	var gsp_p := CcRng.as_float(d.get("gauge_speed", 0.0))
+	var ph_p := CcRng.as_string(d.get("phase", ""))
+	var rh_p := CcRng.as_int(d.get("reheat_count", -1))
+	if not (bool(sl_p.ok) and bool(mat_p.ok) and bool(base_p.ok) and bool(st_p.ok) and bool(hs_p.ok)
+			and bool(q_p.ok) and bool(t_p.ok) and bool(bel_p.ok) and bool(sk_p.ok) and bool(tq_p.ok)
+			and bool(vk_p.ok) and bool(ts_p.ok) and bool(wlo_p.ok) and bool(whi_p.ok) and bool(opt_p.ok)
+			and bool(smax_p.ok) and bool(bt_p.ok) and bool(pt_p.ok) and bool(tm_p.ok) and bool(gph_p.ok)
+			and bool(gpo_p.ok) and bool(gsp_p.ok) and bool(ph_p.ok) and bool(rh_p.ok)):
+		return false
+	if int(sl_p.value) != expected_slot:
+		return false
+	var mat_id := String(mat_p.value)
+	if not p_data.materials.has(mat_id) or String((p_data.materials[mat_id] as Dictionary).get("kind", "")) != "metal":
+		return false
+	if not p_data.weapons.has(String(base_p.value)):
+		return false
+	if not p_data.is_station_heat_legal(String(st_p.value), String(hs_p.value)):
+		return false
+	if not p_data.quench_media.has(String(q_p.value)) or not p_data.tempers.has(String(t_p.value)):
+		return false
+	if float(sk_p.value) < 0.0 or float(sk_p.value) > 100.0 or float(tq_p.value) < 0.0 or float(tq_p.value) > 1.0:
+		return false
+	if float(vk_p.value) < 0.0 or float(vk_p.value) > 2.0 or int(ts_p.value) < 1 or int(ts_p.value) > 12:
+		return false
+	if float(wlo_p.value) <= 0.0 or float(whi_p.value) < float(wlo_p.value) or float(smax_p.value) <= 0.0:
+		return false
+	if float(bt_p.value) < 0.0 or float(pt_p.value) < 0.0 or float(tm_p.value) < 0.0:
+		return false
+	if float(gpo_p.value) < 0.0 or float(gpo_p.value) > 1.0 or float(gsp_p.value) <= 0.0 or int(rh_p.value) < 0:
+		return false
+	if not (String(ph_p.value) in ["heating", "reheating", "forging", "quenched"]):
+		return false
+	var st_arr: Variant = d.get("strikes", null)
+	var tc_arr: Variant = d.get("temp_curve", null)
+	if not (st_arr is Array) or not (tc_arr is Array):
+		return false
+	for sv: Variant in (st_arr as Array):
+		if not (sv is Dictionary):
+			return false
+		var sd: Dictionary = sv
+		var sp_p := CcRng.as_float(sd.get("strike_precision", -1.0))
+		var st_ts := CcRng.as_float(sd.get("timing_score", -1.0))
+		var st_hs := CcRng.as_float(sd.get("heat_score", -1.0))
+		var st_cp := CcRng.as_float(sd.get("cold_work_penalty", -1.0))
+		var st_bp := CcRng.as_float(sd.get("burn_penalty", -1.0))
+		var st_gr := CcRng.as_string(sd.get("grade", ""))
+		var st_iw := CcRng.as_bool(sd.get("in_heat_window", null))
+		if not (bool(sp_p.ok) and bool(st_ts.ok) and bool(st_hs.ok) and bool(st_cp.ok) and bool(st_bp.ok) and bool(st_gr.ok) and bool(st_iw.ok)):
+			return false
+	for tv: Variant in (tc_arr as Array):
+		if not (tv is Dictionary):
+			return false
+	return true
+
+
+static func _validate_cook_session_dict(p_data: CcData, expected_slot: int, d: Dictionary) -> bool:
+	var sl_p := CcRng.as_int(d.get("slot", -1))
+	var tpl_p := CcRng.as_string(d.get("template_id", ""))
+	var mth_p := CcRng.as_string(d.get("method_id", ""))
+	var st_p := CcRng.as_string(d.get("station_id", ""))
+	var hs_p := CcRng.as_string(d.get("heat_source_id", ""))
+	var cul_p := CcRng.as_string(d.get("eater_culture", ""))
+	var sk_p := CcRng.as_float(d.get("skill", -1.0))
+	var clo_p := CcRng.as_float(d.get("cook_lo_c", -1.0))
+	var chi_p := CcRng.as_float(d.get("cook_hi_c", -1.0))
+	var pt_p := CcRng.as_float(d.get("pot_temp_c", -1.0))
+	var pk_p := CcRng.as_float(d.get("peak_pot_c", -1.0))
+	var tm_p := CcRng.as_float(d.get("time_s", -1.0))
+	var dp_p := CcRng.as_float(d.get("doneness_progress", -1.0))
+	var sc_p := CcRng.as_float(d.get("scorch_accum", -1.0))
+	var sr_p := CcRng.as_int(d.get("stir_count", -1))
+	var ls_p := CcRng.as_float(d.get("last_stir_time_s", -1.0))
+	if not (bool(sl_p.ok) and bool(tpl_p.ok) and bool(mth_p.ok) and bool(st_p.ok) and bool(hs_p.ok)
+			and bool(cul_p.ok) and bool(sk_p.ok) and bool(clo_p.ok) and bool(chi_p.ok) and bool(pt_p.ok)
+			and bool(pk_p.ok) and bool(tm_p.ok) and bool(dp_p.ok) and bool(sc_p.ok) and bool(sr_p.ok) and bool(ls_p.ok)):
+		return false
+	if int(sl_p.value) != expected_slot:
+		return false
+	if not p_data.dish_templates.has(String(tpl_p.value)) or not p_data.cook_methods.has(String(mth_p.value)):
+		return false
+	if not p_data.is_station_heat_legal(String(st_p.value), String(hs_p.value)):
+		return false
+	if not p_data.cuisines.has(String(cul_p.value)):
+		return false
+	if float(sk_p.value) < 0.0 or float(sk_p.value) > 100.0 or float(clo_p.value) < 0.0 or float(chi_p.value) < float(clo_p.value):
+		return false
+	if float(pt_p.value) < 0.0 or float(pk_p.value) < 0.0 or float(tm_p.value) < 0.0 or float(dp_p.value) < 0.0 or float(sc_p.value) < 0.0 or int(sr_p.value) < 0 or float(ls_p.value) < 0.0:
+		return false
+	var ings_v: Variant = d.get("ingredients", null)
+	var tc_v: Variant = d.get("temp_curve", null)
+	if not (ings_v is Array) or not (tc_v is Array):
+		return false
+	for iv: Variant in (ings_v as Array):
+		if not (iv is Dictionary):
+			return false
+		var id_p := CcRng.as_string((iv as Dictionary).get("id", ""))
+		var sh_p := CcRng.as_float((iv as Dictionary).get("share", 0.0))
+		if not (bool(id_p.ok) and bool(sh_p.ok)) or not p_data.ingredients.has(String(id_p.value)) or float(sh_p.value) <= 0.0 or float(sh_p.value) > 1.0:
+			return false
+	for tv: Variant in (tc_v as Array):
+		if not (tv is Dictionary):
+			return false
+	return true
+
+
 static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
 	if p_data == null or not p_data.loaded:
 		return {ok = false, error = "data_not_loaded", sim = null}
@@ -1121,28 +1278,37 @@ static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
 	var sim := SimpleCraftSim.new(p_data, int(seed_r.value))
 	sim._next_item_seq = int(seq_p.value)
 
-	for map_info: Array in [
-		["forge_sessions_by_slot", sim.forge_sessions_by_slot],
-		["cook_sessions_by_slot", sim.cook_sessions_by_slot],
-	]:
-		var m_v: Variant = src.get(String(map_info[0]), {})
-		if not (m_v is Dictionary):
-			return {ok = false, error = "invalid_%s" % String(map_info[0]), sim = null}
-		var dst: Dictionary = map_info[1]
-		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
-				return {ok = false, error = "negative_slot_in_%s" % String(map_info[0]), sim = null}
-			var val: Variant = (m_v as Dictionary)[k]
-			if not (val is Dictionary):
-				return {ok = false, error = "invalid_session_dict", sim = null}
-			dst[String(k).to_int()] = (val as Dictionary).duplicate(true)
+	var fs_v: Variant = src.get("forge_sessions_by_slot", {})
+	if not (fs_v is Dictionary):
+		return {ok = false, error = "invalid_forge_sessions_by_slot", sim = null}
+	for k: Variant in (fs_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_in_forge_sessions_by_slot", sim = null}
+		var sl := String(k).to_int()
+		var val: Variant = (fs_v as Dictionary)[k]
+		if not (val is Dictionary) or not _validate_forge_session_dict(p_data, sl, val as Dictionary):
+			return {ok = false, error = "invalid_forge_session_dict", sim = null}
+		sim.forge_sessions_by_slot[sl] = (val as Dictionary).duplicate(true)
+
+	var cs_v: Variant = src.get("cook_sessions_by_slot", {})
+	if not (cs_v is Dictionary):
+		return {ok = false, error = "invalid_cook_sessions_by_slot", sim = null}
+	for k: Variant in (cs_v as Dictionary).keys():
+		if not CcRng.is_canonical_slot_key(k):
+			return {ok = false, error = "negative_slot_in_cook_sessions_by_slot", sim = null}
+		var sl := String(k).to_int()
+		var val: Variant = (cs_v as Dictionary)[k]
+		if not (val is Dictionary) or not _validate_cook_session_dict(p_data, sl, val as Dictionary):
+			return {ok = false, error = "invalid_cook_session_dict", sim = null}
+		sim.cook_sessions_by_slot[sl] = (val as Dictionary).duplicate(true)
 
 	var cf_v: Variant = src.get("completed_forges_by_slot", {})
 	if not (cf_v is Dictionary):
 		return {ok = false, error = "invalid_completed_forges", sim = null}
 	for k: Variant in (cf_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_completed_forges", sim = null}
+		var sl := String(k).to_int()
 		var arr_v: Variant = (cf_v as Dictionary)[k]
 		if not (arr_v is Array):
 			return {ok = false, error = "invalid_completed_forges_array", sim = null}
@@ -1153,19 +1319,25 @@ static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
 			var item_d: Dictionary = (it_v as Dictionary).duplicate(true)
 			var id_r := CcRng.from_hex64(item_d.get("item_id_hex", ""))
 			var ck_r := CcRng.from_hex64(item_d.get("craft_key_hex", ""))
-			if not (bool(id_r.ok) and bool(ck_r.ok)):
-				return {ok = false, error = "invalid_forged_item_hex64", sim = null}
+			var ow_p := CcRng.as_int(item_d.get("owner_slot", -1))
+			var qu_p := CcRng.as_int(item_d.get("quality_u8", -1))
+			var mt_p := CcRng.as_string(item_d.get("material_id", ""))
+			if not (bool(id_r.ok) and bool(ck_r.ok) and bool(ow_p.ok) and bool(qu_p.ok) and bool(mt_p.ok)):
+				return {ok = false, error = "invalid_forged_item_fields", sim = null}
+			if int(ow_p.value) != sl or int(qu_p.value) < 0 or int(qu_p.value) > 255 or not p_data.materials.has(String(mt_p.value)):
+				return {ok = false, error = "invalid_forged_item_values", sim = null}
 			item_d["item_id"] = int(id_r.value)
 			item_d["craft_key"] = int(ck_r.value)
 			out_arr.append(item_d)
-		sim.completed_forges_by_slot[String(k).to_int()] = out_arr
+		sim.completed_forges_by_slot[sl] = out_arr
 
 	var cc_v: Variant = src.get("completed_cooks_by_slot", {})
 	if not (cc_v is Dictionary):
 		return {ok = false, error = "invalid_completed_cooks", sim = null}
 	for k: Variant in (cc_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_completed_cooks", sim = null}
+		var sl := String(k).to_int()
 		var arr_v: Variant = (cc_v as Dictionary)[k]
 		if not (arr_v is Array):
 			return {ok = false, error = "invalid_completed_cooks_array", sim = null}
@@ -1175,17 +1347,22 @@ static func from_dict(p_data: CcData, d: Variant) -> Dictionary:
 				return {ok = false, error = "invalid_cooked_dish", sim = null}
 			var dish_d: Dictionary = (it_v as Dictionary).duplicate(true)
 			var id_r := CcRng.from_hex64(dish_d.get("item_id_hex", ""))
-			if not bool(id_r.ok):
-				return {ok = false, error = "invalid_cooked_dish_hex64", sim = null}
+			var ow_p := CcRng.as_int(dish_d.get("owner_slot", -1))
+			var qu_p := CcRng.as_int(dish_d.get("quality_u8", -1))
+			var tp_p := CcRng.as_string(dish_d.get("template_id", ""))
+			if not (bool(id_r.ok) and bool(ow_p.ok) and bool(qu_p.ok) and bool(tp_p.ok)):
+				return {ok = false, error = "invalid_cooked_dish_fields", sim = null}
+			if int(ow_p.value) != sl or int(qu_p.value) < 0 or int(qu_p.value) > 255 or not p_data.dish_templates.has(String(tp_p.value)):
+				return {ok = false, error = "invalid_cooked_dish_values", sim = null}
 			dish_d["item_id"] = int(id_r.value)
 			out_arr.append(dish_d)
-		sim.completed_cooks_by_slot[String(k).to_int()] = out_arr
+		sim.completed_cooks_by_slot[sl] = out_arr
 
 	var ser_v: Variant = src.get("craft_serial_by_slot", {})
 	if not (ser_v is Dictionary):
 		return {ok = false, error = "invalid_craft_serials", sim = null}
 	for k: Variant in (ser_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_serial", sim = null}
 		var sv_p := CcRng.as_int((ser_v as Dictionary)[k])
 		if not bool(sv_p.ok) or int(sv_p.value) < 0:

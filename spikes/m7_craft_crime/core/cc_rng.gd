@@ -17,6 +17,8 @@ const FNV_OFFSET := 1469598103934665603
 const FNV_PRIME := 1099511628211
 const MASK_53 := 0x1fffffffffffff
 const MASK_32 := 0xffffffff
+const MAX_SAFE_JSON_INT := 9007199254740991
+const INT64_MAX := 9223372036854775807
 
 
 ## Logical (unsigned) right shift for GDScript signed 64-bit int.
@@ -53,19 +55,28 @@ static func draw_float01(world_seed: int, entity_id: int, stream: int, key: int,
 	return float(top53) / float(MASK_53 + 1)
 
 
-## Deterministic integer in [lo, hi] inclusive.
+## Deterministic integer in [lo, hi] inclusive (overflow-safe across full int64 range).
 static func draw_int_range(world_seed: int, entity_id: int, stream: int, key: int, n: int, lo: int, hi: int) -> int:
 	if hi <= lo:
 		return lo
-	var span: int = hi - lo + 1
-	var u := draw_u64(world_seed, entity_id, stream, key, n)
-	var pos := u & 0x7fffffffffffffff
-	return lo + (pos % span)
+	var diff: int = hi - lo
+	if diff >= 0 and diff < INT64_MAX:
+		var span: int = diff + 1
+		var u := draw_u64(world_seed, entity_id, stream, key, n)
+		var pos := u & 0x7fffffffffffffff
+		return lo + (pos % span)
+	# Huge range >= 2^63 spanning across 0: exact uniform rejection sampling over int64 (>= 50% hit rate per draw).
+	for attempt in 64:
+		var u := draw_u64(world_seed, entity_id, stream, key, n + attempt)
+		if u >= lo and u <= hi:
+			return u
+	var fallback := draw_u64(world_seed, entity_id, stream, key, n + 64)
+	return lo if (fallback & 1) == 0 else hi
 
 
 ## Deterministic triangular/bell distribution in [-2*spread, +2*spread], mean 0.
 static func draw_bell(world_seed: int, entity_id: int, stream: int, key: int, spread: float, n: int = 0) -> float:
-	if spread <= 0.0:
+	if not is_finite(spread) or spread <= 0.0:
 		return 0.0
 	var a := draw_float01(world_seed, entity_id, stream, key, n * 2)
 	var b := draw_float01(world_seed, entity_id, stream, key, n * 2 + 1)
@@ -96,7 +107,7 @@ static func hash_variant(v: Variant, init_hash: int = FNV_OFFSET) -> int:
 			return hash_string("f:nan", h)
 		if is_inf(fv):
 			return hash_string("f:+inf" if fv > 0.0 else "f:-inf", h)
-		if absf(fv) < 1e15 and absf(fv - round(fv)) < 1e-9:
+		if absf(fv) <= float(MAX_SAFE_JSON_INT) and absf(fv - round(fv)) < 1e-9:
 			return splitmix64(h ^ (int(round(fv)) + 0x517cc1b7))
 		if absf(fv) >= 9e12:
 			return hash_string("f:%s" % str(fv), h)
@@ -181,6 +192,17 @@ static func as_string(v: Variant) -> Dictionary:
 	if v is String or v is StringName:
 		return {ok = true, value = String(v)}
 	return {ok = false, value = ""}
+
+
+## Strict canonical non-negative integer dictionary key check (rejects "-1", "+0", "01", " 0 ").
+static func is_canonical_slot_key(k: Variant) -> bool:
+	if not (k is String or k is StringName):
+		return false
+	var s := String(k)
+	if not s.is_valid_int():
+		return false
+	var iv := s.to_int()
+	return iv >= 0 and str(iv) == s
 
 
 ## Recursively detects any NaN or Inf float inside nested Dictionaries/Arrays.

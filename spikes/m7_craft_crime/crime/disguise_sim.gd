@@ -84,11 +84,12 @@ func set_wanted_profile(
 	contraband_count: int = 0,
 	eyewitness_ids: Array = []
 ) -> Dictionary:
-	if slot < 0 or bounty_cp < 0 or contraband_count < 0:
+	if slot < 0 or bounty_cp < 0 or bounty_cp > CcRng.MAX_SAFE_JSON_INT or contraband_count < 0:
 		return {ok = false, error = "invalid_wanted_params"}
 	if not is_finite(notoriety):
 		return {ok = false, error = "non_finite_notoriety"}
-	ensure_slot(slot)
+	if notoriety != -1.0 and (notoriety < 0.0 or notoriety > 1.0):
+		return {ok = false, error = "invalid_notoriety"}
 	var clean_ew: Array[int] = []
 	for wid_v: Variant in eyewitness_ids:
 		var wp := CcRng.as_int(wid_v)
@@ -97,7 +98,8 @@ func set_wanted_profile(
 		if not clean_ew.has(int(wp.value)):
 			clean_ew.append(int(wp.value))
 	clean_ew.sort()
-	var eff_notoriety := clampf(float(bounty_cp) / 300.0, 0.0, 1.0) if notoriety < 0.0 else clampf(notoriety, 0.0, 1.0)
+	ensure_slot(slot)
+	var eff_notoriety := clampf(float(bounty_cp) / 300.0, 0.0, 1.0) if notoriety == -1.0 else notoriety
 	wanted_by_slot[slot] = {
 		wanted = is_wanted,
 		bounty_cp = bounty_cp,
@@ -113,7 +115,6 @@ func equip_disguise(slot: int, spec: Dictionary) -> Dictionary:
 		return {ok = false, error = "invalid_disguise_spec"}
 	if CcRng.has_non_finite(spec):
 		return {ok = false, error = "non_finite_disguise_spec"}
-	ensure_slot(slot)
 
 	var gf_p := CcRng.as_string(spec.get("garb_faction", "town_watch"))
 	var gc_p := CcRng.as_string(spec.get("garb_culture", "hearthfolk"))
@@ -128,6 +129,8 @@ func equip_disguise(slot: int, spec: Dictionary) -> Dictionary:
 	if not (bool(gf_p.ok) and bool(gc_p.ok) and bool(gr_p.ok) and bool(hm_p.ok)
 			and bool(bk_p.ok) and bool(bq_p.ok) and bool(in_p.ok) and bool(va_p.ok) and bool(sm_p.ok)):
 		return {ok = false, error = "invalid_disguise_field_types"}
+	if String(gf_p.value).strip_edges() == "" or String(gc_p.value).strip_edges() == "" or String(gr_p.value).strip_edges() == "":
+		return {ok = false, error = "empty_disguise_garb_field"}
 	if not (String(bk_p.value) in VALID_BADGE_KINDS):
 		return {ok = false, error = "invalid_badge_kind:%s" % String(bk_p.value)}
 	if float(in_p.value) < 0.0 or float(in_p.value) > 1.0 or float(hm_p.value) < 0.0 or float(hm_p.value) > 1.0:
@@ -135,6 +138,7 @@ func equip_disguise(slot: int, spec: Dictionary) -> Dictionary:
 	if float(bq_p.value) < 0.0 or float(bq_p.value) > 1.0 or float(va_p.value) < 0.0 or float(va_p.value) > 1.0 or float(sm_p.value) < 0.0 or float(sm_p.value) > 1.0:
 		return {ok = false, error = "disguise_param_out_of_range"}
 
+	ensure_slot(slot)
 	disguise_by_slot[slot] = {
 		active = true,
 		garb_faction = String(gf_p.value),
@@ -154,15 +158,17 @@ func equip_disguise(slot: int, spec: Dictionary) -> Dictionary:
 func clear_disguise(slot: int) -> Dictionary:
 	if slot < 0:
 		return {ok = false, error = "invalid_slot"}
-	ensure_slot(slot)
+	if not disguise_by_slot.has(slot):
+		return {ok = false, error = "unknown_slot"}
 	disguise_by_slot[slot] = _empty_disguise()
 	return {ok = true, error = ""}
 
 
 func damage_disguise(slot: int, amount: float) -> Dictionary:
-	if slot < 0 or not is_finite(amount) or amount < 0.0:
+	if slot < 0 or not is_finite(amount) or amount <= 0.0 or amount > 1.0:
 		return {ok = false, error = "invalid_damage_amount"}
-	ensure_slot(slot)
+	if not disguise_by_slot.has(slot):
+		return {ok = false, error = "no_active_disguise"}
 	var d: Dictionary = disguise_by_slot[slot]
 	if not bool(d.active):
 		return {ok = false, error = "no_active_disguise"}
@@ -173,11 +179,10 @@ func damage_disguise(slot: int, amount: float) -> Dictionary:
 ## Performs a deterministic NPC recognition check on `slot`.
 ## Updates `disguise.blown = true` and restores `wanted = true` whenever the disguise is pierced.
 func evaluate_recognition(slot: int, observer: Dictionary, tick: int = 0) -> Dictionary:
-	if slot < 0 or tick < 0 or not (observer is Dictionary) or observer.is_empty():
+	if slot < 0 or tick < 0 or tick > CcRng.MAX_SAFE_JSON_INT or not (observer is Dictionary) or observer.is_empty():
 		return {ok = false, error = "invalid_recognition_params"}
 	if CcRng.has_non_finite(observer):
 		return {ok = false, error = "non_finite_observer"}
-	ensure_slot(slot)
 
 	var nid_p := CcRng.as_int(observer.get("npc_id", 1))
 	var role_p := CcRng.as_string(observer.get("role", "guard"))
@@ -192,8 +197,12 @@ func evaluate_recognition(slot: int, observer: Dictionary, tick: int = 0) -> Dic
 	if not (bool(nid_p.ok) and bool(role_p.ok) and bool(fac_p.ok) and bool(rk_p.ok)
 			and bool(dist_p.ok) and bool(fam_p.ok) and bool(ew_p.ok) and bool(spk_p.ok) and bool(lit_p.ok)):
 		return {ok = false, error = "invalid_observer_field_types"}
-	if int(nid_p.value) < 0 or int(rk_p.value) < 0 or float(dist_p.value) < 0.0 or float(fam_p.value) < 0.0 or float(fam_p.value) > 1.0 or float(lit_p.value) < 0.0 or float(lit_p.value) > 1.0:
+	if String(role_p.value).strip_edges() == "" or String(fac_p.value).strip_edges() == "":
+		return {ok = false, error = "empty_observer_role_or_faction"}
+	if int(nid_p.value) < 0 or int(rk_p.value) < 0 or int(rk_p.value) > 5 or float(dist_p.value) < 0.0 or float(dist_p.value) > 10000.0 or float(fam_p.value) < 0.0 or float(fam_p.value) > 1.0 or float(lit_p.value) < 0.0 or float(lit_p.value) > 1.0:
 		return {ok = false, error = "observer_values_out_of_range"}
+
+	ensure_slot(slot)
 
 	var npc_id := int(nid_p.value)
 	var obs_role := String(role_p.value)
@@ -354,6 +363,50 @@ func state_hash() -> int:
 	return CcRng.hash_variant(to_dict())
 
 
+static func _validate_disguise_dict(vd: Dictionary) -> bool:
+	var act_p := CcRng.as_bool(vd.get("active", null))
+	var blw_p := CcRng.as_bool(vd.get("blown", null))
+	var gf_p := CcRng.as_string(vd.get("garb_faction", ""))
+	var gc_p := CcRng.as_string(vd.get("garb_culture", ""))
+	var gr_p := CcRng.as_string(vd.get("garb_role", ""))
+	var bk_p := CcRng.as_string(vd.get("badge_kind", ""))
+	var hm_p := CcRng.as_float(vd.get("hood_mask_cover", -1.0))
+	var bq_p := CcRng.as_float(vd.get("badge_quality", -1.0))
+	var in_p := CcRng.as_float(vd.get("integrity", -1.0))
+	var va_p := CcRng.as_float(vd.get("voice_accent_match", -1.0))
+	var sm_p := CcRng.as_float(vd.get("soot_or_marks", -1.0))
+	if not (bool(act_p.ok) and bool(blw_p.ok) and bool(gf_p.ok) and bool(gc_p.ok) and bool(gr_p.ok)
+			and bool(bk_p.ok) and bool(hm_p.ok) and bool(bq_p.ok) and bool(in_p.ok) and bool(va_p.ok) and bool(sm_p.ok)):
+		return false
+	if String(gf_p.value).strip_edges() == "" or String(gc_p.value).strip_edges() == "" or String(gr_p.value).strip_edges() == "":
+		return false
+	if not (String(bk_p.value) in VALID_BADGE_KINDS):
+		return false
+	for fv: float in [float(hm_p.value), float(bq_p.value), float(in_p.value), float(va_p.value), float(sm_p.value)]:
+		if fv < 0.0 or fv > 1.0:
+			return false
+	return true
+
+
+static func _validate_wanted_dict(vd: Dictionary) -> bool:
+	var wt_p := CcRng.as_bool(vd.get("wanted", null))
+	var bp_p := CcRng.as_int(vd.get("bounty_cp", -1))
+	var nt_p := CcRng.as_float(vd.get("notoriety", -1.0))
+	var cb_p := CcRng.as_int(vd.get("contraband_count", -1))
+	if not (bool(wt_p.ok) and bool(bp_p.ok) and bool(nt_p.ok) and bool(cb_p.ok)):
+		return false
+	if int(bp_p.value) < 0 or float(nt_p.value) < 0.0 or float(nt_p.value) > 1.0 or int(cb_p.value) < 0:
+		return false
+	var ew_v: Variant = vd.get("eyewitness_ids", null)
+	if not (ew_v is Array):
+		return false
+	for wv: Variant in (ew_v as Array):
+		var wp := CcRng.as_int(wv)
+		if not bool(wp.ok) or int(wp.value) < 0:
+			return false
+	return true
+
+
 static func from_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {ok = false, error = "disguise_not_dict", sim = null}
@@ -374,27 +427,25 @@ static func from_dict(d: Variant) -> Dictionary:
 			return {ok = false, error = "invalid_%s" % String(dict_map[0]), sim = null}
 		var dst: Dictionary = dict_map[1]
 		for k: Variant in (m_v as Dictionary).keys():
-			if not String(k).is_valid_int() or String(k).to_int() < 0:
+			if not CcRng.is_canonical_slot_key(k):
 				return {ok = false, error = "negative_slot_%s" % String(dict_map[0]), sim = null}
 			var val: Variant = (m_v as Dictionary)[k]
 			if not (val is Dictionary):
 				return {ok = false, error = "invalid_entry_%s" % String(dict_map[0]), sim = null}
 			var vd: Dictionary = val
 			if String(dict_map[0]) == "disguise_by_slot":
-				var ip := CcRng.as_float(vd.get("integrity", 0.0))
-				if not bool(ip.ok) or float(ip.value) < 0.0 or float(ip.value) > 1.0:
-					return {ok = false, error = "invalid_disguise_integrity", sim = null}
+				if not _validate_disguise_dict(vd):
+					return {ok = false, error = "invalid_disguise_entry", sim = null}
 			elif String(dict_map[0]) == "wanted_by_slot":
-				var bp := CcRng.as_int(vd.get("bounty_cp", 0))
-				if not bool(bp.ok) or int(bp.value) < 0:
-					return {ok = false, error = "negative_wanted_bounty", sim = null}
+				if not _validate_wanted_dict(vd):
+					return {ok = false, error = "invalid_wanted_entry", sim = null}
 			dst[String(k).to_int()] = vd.duplicate(true)
 
 	var seq_v: Variant = src.get("check_seq_by_slot", {})
 	if not (seq_v is Dictionary):
 		return {ok = false, error = "invalid_check_seq", sim = null}
 	for k: Variant in (seq_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_check_seq", sim = null}
 		var sp := CcRng.as_int((seq_v as Dictionary)[k])
 		if not bool(sp.ok) or int(sp.value) < 0:
@@ -405,11 +456,14 @@ static func from_dict(d: Variant) -> Dictionary:
 	if not (log_v is Dictionary):
 		return {ok = false, error = "invalid_recognition_log", sim = null}
 	for k: Variant in (log_v as Dictionary).keys():
-		if not String(k).is_valid_int() or String(k).to_int() < 0:
+		if not CcRng.is_canonical_slot_key(k):
 			return {ok = false, error = "negative_slot_recog_log", sim = null}
 		var av: Variant = (log_v as Dictionary)[k]
 		if not (av is Array):
 			return {ok = false, error = "invalid_recog_log_array", sim = null}
+		for lv: Variant in (av as Array):
+			if not (lv is Dictionary):
+				return {ok = false, error = "invalid_recog_log_entry", sim = null}
 		sim.recognition_log_by_slot[String(k).to_int()] = (av as Array).duplicate(true)
 
 	return {ok = true, error = "", sim = sim}

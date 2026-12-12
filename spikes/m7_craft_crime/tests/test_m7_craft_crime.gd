@@ -73,7 +73,7 @@ func _run() -> void:
 			master_hash_hex = master_hash_hex,
 			metrics = metrics,
 			checks = checks,
-		}, "  "))
+		}, "  ") + "\n")
 	print("M7_CRAFT_CRIME_HASH=%s" % master_hash_hex)
 	print("M7 CRAFT & CRIME GATES: %s (%d/%d passed, %d ms)" % [
 		"PASS" if fails == 0 else "FAIL", checks.size() - fails, checks.size(), elapsed])
@@ -258,6 +258,39 @@ func _gate_cc1_simple_forging_and_cooking(data: CcData) -> void:
 	)
 	check("CC1", neg_ok, "Negative controls rejected cleanly (bad slot/material/non-metal/illegal st.forge+hs.peat/strike without session/bad ingredient)")
 
+	# 1G. Skeptical regression checks: NaN gauge/spoilage, negative override (-0.5), double-quench/pull, bellows=false guard, tiny share NaN guard, cook window inversion
+	var g_nan := SimpleCraftSim.evaluate_timing_gauge(NAN)
+	var gp_nan := SimpleCraftSim.gauge_pos_at(NAN)
+	var sp_bad := (
+		bool(sim.compute_spoilage(NAN, 1.0).ok) or bool(sim.compute_spoilage(0.0, 1.0).ok)
+		or bool(sim.compute_spoilage(2.0, -1.0).ok) or bool(sim.compute_spoilage(2.0, 1.0, 500.0).ok)
+	)
+	sim.start_forge_session(9, {material_id = "ferrous.steel", bellows = false}, 150)
+	sim.step_forge(9, 7.0, "heat")
+	var neg_bel := sim.step_forge(9, 2.0, "bellows")
+	var neg_ov := sim.hammer_strike(9, -0.5)
+	var ok_st := sim.hammer_strike(9, 0.50)
+	var ok_q := sim.quench_and_finish(9)
+	var dbl_q := sim.quench_and_finish(9)
+	var after_st := sim.hammer_strike(9, 0.50)
+
+	sim.start_cook_session(9, {template_id = "dish.stew", method_id = "cook.ferment", station_id = "st.kitchen", heat_source_id = "hs.wood_fire"}, 160)
+	var tiny_sh := sim.add_cook_ingredient(9, "root_veg", 0.00001)
+	var ferm_add := sim.add_cook_ingredient(9, "meat.game", 1.0)
+	var ferm_sess := sim.get_cook_session(9)
+	var bad_amb := sim.pull_dish(9, 500.0, "open")
+	var ok_pull := sim.pull_dish(9, 20.0, "open")
+	var dbl_pull := sim.pull_dish(9, 20.0, "open")
+	var cc1_reg := (
+		not is_nan(float(g_nan.timing_score)) and not is_nan(gp_nan) and not sp_bad
+		and not bool(neg_bel.ok) and not bool(neg_ov.ok) and bool(ok_st.ok) and bool(ok_q.ok)
+		and not bool(dbl_q.ok) and not bool(after_st.ok)
+		and not bool(tiny_sh.ok) and bool(ferm_add.ok)
+		and float(ferm_sess.cook_lo_c) <= float(ferm_sess.cook_hi_c)
+		and not bool(bad_amb.ok) and bool(ok_pull.ok) and not bool(dbl_pull.ok)
+	)
+	check("CC1", cc1_reg, "Crafting hardening regressions passed (NaN gauge/spoilage, neg override, bellows=false, double-quench/pull, tiny-share NaN guard, non-inverted cook window)")
+
 	metrics["forge_warm_q"] = int(gi.quality_u8)
 	metrics["forge_cold_q"] = int(ci.quality_u8)
 	metrics["forge_warm_dur"] = int(gi.durability_hits)
@@ -374,6 +407,39 @@ func _gate_cc2_court_trials(data: CcData) -> void:
 	check("CC2", not bool(neg_clean.ok) and String(neg_clean.error) == "no_active_charges" and not bool(neg_verb.ok) and not bool(neg_bad_judge.ok),
 		"Negative controls: clean zero-bounty slot rejected (%s), inactive defense & invalid judge trait rejected" % String(neg_clean.error))
 
+	# 2E. Skeptical regression checks: wrong-typed witness_ids, zero mutate-on-fail, bounty overflow, verb spam, double-verdict, cross-jurisdiction preservation
+	var t_reg := TrialSim.new(data, 7799)
+	var th_pre := t_reg.state_hash()
+	var bad_wids := t_reg.record_crime(77, {deed_kind = "Theft", witness_ids = "not_array"})
+	var bad_empty := t_reg.record_crime(77, {deed_kind = "", faction_id = "", bounty_delta = 50})
+	var bad_ov := t_reg.record_crime(77, {deed_kind = "Theft", faction_id = "town_A", bounty_delta = CcRng.INT64_MAX})
+	var zero_mut := (t_reg.state_hash() == th_pre)
+
+	t_reg.ensure_slot(0, 500, 10)
+	t_reg.record_crime(0, {deed_kind = "Theft", faction_id = "town_A", hops = 0, confidence = 220, bounty_delta = 100, tick = 1})
+	t_reg.record_crime(0, {deed_kind = "Theft", faction_id = "town_B", hops = 0, confidence = 220, bounty_delta = 120, tick = 2})
+	var bad_cul := t_reg.begin_trial(0, "town_A", {judge_id = 1, name = "J", culture_id = "mars_fake"}, [], [], "arrested", 3)
+	var bad_wit := t_reg.begin_trial(0, "town_A", honest_judge, [{witness_id = -2, hops = -1, confidence = 999, credibility = -1.0}], [], "arrested", 3)
+	var bad_cross := t_reg.begin_trial(0, "town_C", honest_judge, [], [], "surrender", 3)
+	var ok_a := t_reg.begin_trial(0, "town_A", honest_judge, [{witness_id = 10, hops = 0, confidence = 220}], [], "surrender", 4)
+	var al1 := t_reg.submit_defense(0, "argue_alibi", {speech = 70.0, wits = 70.0, corroborated = true})
+	var al2 := t_reg.submit_defense(0, "argue_alibi", {speech = 70.0, wits = 70.0, corroborated = true})
+	var ch_w1 := t_reg.submit_defense(0, "challenge_witness", {witness_id = 10, speech = 70.0})
+	var ch_w2 := t_reg.submit_defense(0, "challenge_witness", {witness_id = 10, speech = 70.0})
+	var pat_oob := t_reg.submit_defense(0, "invoke_faction_patron", {patron_standing = 9999, patron_rank = 99, influence = 5.0})
+	var rv_a := t_reg.resolve_trial(0)
+	var rv_a2 := t_reg.resolve_trial(0)
+	var st_a := t_reg.get_slot_status(0)
+	var cc2_reg := (
+		not bool(bad_wids.ok) and not bool(bad_empty.ok) and not bool(bad_ov.ok) and zero_mut
+		and not bool(bad_cul.ok) and not bool(bad_wit.ok) and not bool(bad_cross.ok)
+		and bool(ok_a.ok) and bool(al1.ok) and not bool(al2.ok)
+		and bool(ch_w1.ok) and not bool(ch_w2.ok) and not bool(pat_oob.ok)
+		and bool(rv_a.ok) and not bool(rv_a2.ok)
+		and int(st_a.bounty_cp) == 120 and bool(st_a.wanted)
+	)
+	check("CC2", cc2_reg, "Trial hardening regressions passed (zero-crash bad witness_ids, zero mutate-on-fail, overflow/spam/double-verdict guards, cross-jurisdiction bounty preserved)")
+
 	metrics["trial_convict_verdict"] = String(d0.verdict)
 	metrics["trial_patron_verdict"] = String(d1.verdict)
 	metrics["trial_honest_bribe_verdict"] = String(dh.verdict)
@@ -451,6 +517,24 @@ func _gate_cc3_disguise_and_recognition() -> void:
 	var neg_s := dsim.evaluate_recognition(-1, ordinary_guard, 130)
 	check("CC3", not bool(neg_b.ok) and not bool(neg_nan.ok) and not bool(neg_s.ok),
 		"Disguise negative controls rejected cleanly (bad badge, NaN integrity, negative slot)")
+
+	# 3F. Skeptical regression checks: zero mutate-on-fail across unjoined slots, notoriety bounds, empty garb strings, damage bounds
+	var d_reg := DisguiseSim.new(7798)
+	var dh_pre := d_reg.state_hash()
+	var df1 := d_reg.damage_disguise(55, 0.2)
+	var df2 := d_reg.clear_disguise(55)
+	var df3 := d_reg.set_wanted_profile(55, true, 100, -0.5)
+	var df4 := d_reg.set_wanted_profile(55, true, 100, 5.0)
+	var df5 := d_reg.equip_disguise(55, {garb_faction = "", garb_role = "", integrity = 0.8})
+	var df6 := d_reg.evaluate_recognition(55, {npc_id = 1, distance_m = -2.0}, 10)
+	var d_zero_mut := (d_reg.state_hash() == dh_pre)
+	d_reg.equip_disguise(0, {garb_faction = "town_watch", garb_role = "guard", integrity = 0.9})
+	var df7 := d_reg.damage_disguise(0, 0.0)
+	var df8 := d_reg.damage_disguise(0, 1.5)
+	check("CC3",
+		not bool(df1.ok) and not bool(df2.ok) and not bool(df3.ok) and not bool(df4.ok)
+		and not bool(df5.ok) and not bool(df6.ok) and d_zero_mut and not bool(df7.ok) and not bool(df8.ok),
+		"Disguise hardening regressions passed (zero mutate-on-fail on unjoined slot, notoriety/garb/damage bounds enforced)")
 
 	metrics["disguise_naked_score"] = float(cn.recognition_score)
 	metrics["disguise_clean_score"] = float(cc.recognition_score)
@@ -534,6 +618,33 @@ func _gate_cc4_crime_organisations_and_fence() -> void:
 		and not bool(neg_unowned.ok) and String(neg_unowned.error) == "item_not_owned",
 		"Underworld negative controls: lockdown heat (0.90 >= 0.85) blocks fence & launder; unowned Slot 1 item rejected")
 
+	# 4E. Skeptical regression checks: wrong-typed stolen_tick, zero mutate-on-fail, negative tick=-500 bypass, launder-queue ID collision, double-collect/fence, int64 overflow
+	var u_reg := UnderworldSim.new(7797)
+	var uh_pre := u_reg.state_hash()
+	var u_bad_tk := u_reg.register_item(88, {item_id = "x", base_value_cp = 100, stolen_tick = {}})
+	var u_bad_ov := u_reg.register_item(88, {item_id = "y", base_value_cp = CcRng.INT64_MAX})
+	var u_zero_mut := (u_reg.state_hash() == uh_pre)
+	u_reg.ensure_slot(0, 500)
+	u_reg.ensure_slot(1, 500)
+	u_reg.advance_ticks(100)
+	var u_tk_ov := u_reg.advance_ticks(CcRng.INT64_MAX - 50)
+	u_reg.register_item(0, {item_id = "ring_x", name = "Ring X", base_value_cp = 100, stolen = true})
+	var u_neg_t := u_reg.start_launder_item(0, "thieves_guild", "ring_x", -500)
+	var u_l_ok := u_reg.start_launder_item(0, "thieves_guild", "ring_x", 10)
+	var u_dup_q := u_reg.register_item(0, {item_id = "ring_x", name = "Dup", base_value_cp = 50, stolen = false})
+	var u_col_s1 := u_reg.collect_laundered_item(1, "thieves_guild", "ring_x", 100)
+	var u_col_ok := u_reg.collect_laundered_item(0, "thieves_guild", "ring_x", 100)
+	var u_col_dup := u_reg.collect_laundered_item(0, "thieves_guild", "ring_x", 110)
+	var u_relaund := u_reg.start_launder_item(0, "thieves_guild", "ring_x", 120)
+	var u_f_ok := u_reg.sell_to_fence(0, "thieves_guild", "ring_x", 130)
+	var u_f_dup := u_reg.sell_to_fence(0, "thieves_guild", "ring_x", 140)
+	check("CC4",
+		not bool(u_bad_tk.ok) and not bool(u_bad_ov.ok) and u_zero_mut and not bool(u_tk_ov.ok) and u_reg.current_tick == 100
+		and not bool(u_neg_t.ok) and bool(u_l_ok.ok) and not bool(u_dup_q.ok)
+		and not bool(u_col_s1.ok) and bool(u_col_ok.ok) and not bool(u_col_dup.ok)
+		and not bool(u_relaund.ok) and bool(u_f_ok.ok) and not bool(u_f_dup.ok),
+		"Underworld hardening regressions passed (zero-crash bad stolen_tick, neg-tick bypass, launder-queue collision, lifecycle & int64 overflow guards)")
+
 	metrics["fence_payout_low_stand"] = int(q_low_st.buy_payout_cp)
 	metrics["fence_payout_high_stand"] = int(q_high_st.buy_payout_cp)
 	metrics["fence_payout_high_heat"] = int(q_high_heat.buy_payout_cp)
@@ -594,6 +705,17 @@ func _gate_cc5_multiplayer_isolation_and_lint(data: CcData) -> void:
 	check("CC5", s1_hash_before == s1_hash_after and s0_hash_mid == s0_hash_after and not bool(dup_join.ok),
 		"Bidirectional 2-player isolation: Slot 1 untouched during Slot 0 ops (%s), Slot 0 untouched during Slot 1 ops (%s)" % [
 			CcRng.to_hex64(s1_hash_after), CcRng.to_hex64(s0_hash_after)])
+
+	# Departed slot & unknown culture isolation regression
+	var bad_cul_join := sess.join_slot(2, "Invalid", 100, "martian_invalid")
+	var s0_pre_leave := sess.slot_hash(0)
+	var lv1 := sess.leave_slot(1)
+	var lv1_dup := sess.leave_slot(1)
+	var s0_post_leave := sess.slot_hash(0)
+	check("CC5",
+		not bool(bad_cul_join.ok) and bool(lv1.ok) and not bool(lv1_dup.ok)
+		and not sess.is_slot_active(1) and sess.is_slot_active(0) and s0_pre_leave == s0_post_leave,
+		"Departed slot & culture validation: Slot 1 departed cleanly (double-leave rejected), unknown culture rejected, Slot 0 untouched")
 
 	# Static regex lint across core/, craft/, crime/, tools/ (0 singletons & 0 unseeded RNG calls!)
 	var scan_dirs := ["core", "craft", "crime", "tools"]
@@ -746,5 +868,93 @@ func _gate_cc6_save_load_and_hardening(data: CcData) -> String:
 	)
 	check("CC6", adv_ok,
 		"Adversarial hardening passed (10/10 rejected cleanly with 0 script errors: malformed JSON, tampered checksum, bad schema, NaN/Inf, negative coin/heat/slot)")
+
+	# Deep skeptical regression: CcRng overflow/NaN/2e15 parity, large int64 (> 9e15) round-trip, & 15 resigned corrupt from_dict variants!
+	var r_full := CcRng.draw_int_range(1, 1, CcRng.STREAM_CRF_VARIANCE, 1, 0, -9223372036854775808, 9223372036854775807)
+	var r_huge := CcRng.draw_int_range(1, 1, CcRng.STREAM_CRF_VARIANCE, 1, 0, -100, 9223372036854775800)
+	var bell_ok := CcRng.draw_bell(1, 1, CcRng.STREAM_CRF_VARIANCE, 1, NAN, 0) == 0.0 and CcRng.draw_bell(1, 1, CcRng.STREAM_CRF_VARIANCE, 1, INF, 0) == 0.0
+	var h_2e15 := CcRng.hash_variant({x = 2000000000000000})
+	var jp2 := JSON.new()
+	jp2.parse(JSON.stringify({x = 2000000000000000}))
+	var parity_2e15 := (h_2e15 == CcRng.hash_variant(jp2.data))
+
+	var big_seed := 0x7fedcba987654321
+	var big_tick := 0x70123456789abcde
+	var big_sess := CcSession.new(data, big_seed)
+	big_sess.join_slot(0, "BigHero", 300, "hearthfolk")
+	big_sess.current_tick = big_tick
+	big_sess.underworld.current_tick = big_tick
+	var big_rel := CcSession.load_json(data, big_sess.save_json())
+	var big_s: CcSession = big_rel.get("session", null)
+	var big_rt_ok := (
+		bool(big_rel.ok) and big_s != null
+		and big_s.world_seed == big_seed and big_s.current_tick == big_tick
+		and big_s.underworld.current_tick == big_tick and big_s.state_hash() == big_sess.state_hash()
+	)
+
+	var resign_fn := func(snap_d: Dictionary) -> Dictionary:
+		var cp := snap_d.duplicate(true)
+		cp.erase("state_hash_hex")
+		cp["state_hash_hex"] = CcRng.to_hex64(CcRng.hash_variant(cp))
+		return cp
+
+	var b_snap := big_sess.save_snapshot()
+	var corrupt_cases: Array[Dictionary] = []
+	var c_f := b_snap.duplicate(true)
+	(c_f["craft"] as Dictionary)["forge_sessions_by_slot"]["0"] = {material_id = "fake.mat", target_strikes = 0, strikes = "bad"}
+	corrupt_cases.append(c_f)
+	var c_ck := b_snap.duplicate(true)
+	(c_ck["craft"] as Dictionary)["cook_sessions_by_slot"]["0"] = {slot = 0, template_id = "fake.dish"}
+	corrupt_cases.append(c_ck)
+	var c_cf := b_snap.duplicate(true)
+	(c_cf["craft"] as Dictionary)["completed_forges_by_slot"]["0"] = [{item_id_hex = "0123456789abcdef", craft_key_hex = "0123456789abcdef", owner_slot = 9, quality_u8 = 100, material_id = "ferrous.steel"}]
+	corrupt_cases.append(c_cf)
+	var c_tr := b_snap.duplicate(true)
+	(c_tr["trials"] as Dictionary)["active_trials_by_slot"]["0"] = {}
+	corrupt_cases.append(c_tr)
+	var c_cr := b_snap.duplicate(true)
+	(c_cr["trials"] as Dictionary)["crimes_by_slot"]["0"] = ["not_a_dict"]
+	corrupt_cases.append(c_cr)
+	var c_th := b_snap.duplicate(true)
+	(c_th["trials"] as Dictionary)["trial_history_by_slot"]["0"] = [{verdict = "beheaded"}]
+	corrupt_cases.append(c_th)
+	var c_rp := b_snap.duplicate(true)
+	(c_rp["trials"] as Dictionary)["reputation_by_slot"]["0"] = 99999
+	corrupt_cases.append(c_rp)
+	var c_dg := b_snap.duplicate(true)
+	(c_dg["disguise"] as Dictionary)["disguise_by_slot"]["0"] = {integrity = 0.5, badge_kind = "magic_pass"}
+	corrupt_cases.append(c_dg)
+	var c_wt := b_snap.duplicate(true)
+	(c_wt["disguise"] as Dictionary)["wanted_by_slot"]["0"] = {bounty_cp = 100, eyewitness_ids = "bad"}
+	corrupt_cases.append(c_wt)
+	var c_ui := b_snap.duplicate(true)
+	(c_ui["underworld"] as Dictionary)["items_by_slot"]["0"] = {"x": "not_a_dict"}
+	corrupt_cases.append(c_ui)
+	var c_us := b_snap.duplicate(true)
+	(c_us["underworld"] as Dictionary)["standing_by_slot"]["0"] = {"thieves_guild": -999}
+	corrupt_cases.append(c_us)
+	var c_uy := b_snap.duplicate(true)
+	(c_uy["underworld"] as Dictionary)["syndicates_by_id"]["thieves_guild"] = {heat = 0.2}
+	corrupt_cases.append(c_uy)
+	var c_ul := b_snap.duplicate(true)
+	(c_ul["underworld"] as Dictionary)["ledger_by_slot"].erase("0")
+	corrupt_cases.append(c_ul)
+	var c_mt := b_snap.duplicate(true)
+	(c_mt["slots_by_id"] as Dictionary)["0"] = {slot = "bad", name = 123, culture = []}
+	corrupt_cases.append(c_mt)
+	var c_sd := b_snap.duplicate(true)
+	(c_sd["craft"] as Dictionary)["world_seed_hex"] = CcRng.to_hex64(12345)
+	corrupt_cases.append(c_sd)
+
+	var resigned_rejected := 0
+	for cc_case: Dictionary in corrupt_cases:
+		var r_cc := CcSession.load_snapshot(data, resign_fn.call(cc_case))
+		if not bool(r_cc.ok):
+			resigned_rejected += 1
+	check("CC6",
+		(r_full >= -9223372036854775808) and r_huge >= -100 and r_huge <= 9223372036854775800
+		and bell_ok and parity_2e15 and big_rt_ok and resigned_rejected == corrupt_cases.size(),
+		"Deep hardening passed: CcRng int64/NaN/2e15 parity, large int64 (>9e15) seed+tick round-trip (%s), %d/%d resigned corrupt snapshots rejected" % [
+			CcRng.to_hex64(big_seed), resigned_rejected, corrupt_cases.size()])
 
 	return CcRng.to_hex64(sess.state_hash())
