@@ -1,0 +1,119 @@
+{
+  "checks": [
+    {
+      "msg": "Seed 4001 (lakeland/reliquary): rooms=8 loops=2 stairs=2 doors=6 hash=3485918753551030824",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (mixed_forest/crypt): rooms=8 loops=2 stairs=3 doors=5 hash=4518217911923977976",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (pine_upland/strongroom): rooms=7 loops=2 stairs=2 doors=5 hash=257082670048287167",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (deepwood/reliquary): rooms=8 loops=2 stairs=3 doors=5 hash=-2027851066624780128",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (meadow/crypt): rooms=8 loops=2 stairs=3 doors=5 hash=-707231807709648870",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (cave/strongroom): rooms=7 loops=2 stairs=3 doors=4 hash=3951093660344534657",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds reproduce byte-exact volumes, hashes, and serialized DungeonPlans",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds produce distinct voxel hashes (6/6)",
+      "ok": true
+    },
+    {
+      "msg": "All 6 seeds produce distinct dungeon topologies (6/6)",
+      "ok": true
+    },
+    {
+      "msg": "DungeonGrammar.build stamps cleanly into C++ VoxelWorld at origin (64, 0, 64) (floor=68 air=0)",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary): reachable=21389 cells, rooms=8/8, min_head=35, path=86 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt): reachable=21587 cells, rooms=8/8, min_head=36, path=60 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom): reachable=19149 cells, rooms=7/7, min_head=37, path=82 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4004 (reliquary): reachable=21852 cells, rooms=8/8, min_head=33, path=76 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4005 (crypt): reachable=21320 cells, rooms=8/8, min_head=37, path=59 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4006 (strongroom): reachable=18661 cells, rooms=7/7, min_head=38, path=83 pts | OK",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (walled-off hero room): lint FAILS as intended (UNREACHABLE_ROOM:alcove_1, UNREACHABLE_ROOM:hero_room, UNREACHABLE_ROOM:room_4, UNREACHABLE_HERO_ROOM:(54, 24, 206), STAIR_FOOT_UNREACHABLE:stair_1, STAIR_FOOT_UNREACHABLE:stair_2, DOOR_BLOCKED_W:door_5:0<12, DOOR_BLOCKED_H:door_5:0<32, NO_WALK_PATH_TO_HERO)",
+      "ok": true
+    },
+    {
+      "msg": "Gore variants produce 3 distinct voxel hashes (off=-2685794050817527738, low=4518217911923977976, full=-7864656421299876935)",
+      "ok": true
+    },
+    {
+      "msg": "Gore off vs low: 64 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Gore low vs full: 72 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Gore off vs full: 89 voxel diffs inside dark_anchors, 0 outside",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4001 (reliquary) RigActor walkthrough: hero=true falls=0 fall_guards=0 stair_mantles=0 steps=2",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt) collision coverage: 0/8 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4002 (crypt) RigActor walkthrough: hero=true falls=0 fall_guards=0 stair_mantles=0 steps=0",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom) collision coverage: 0/7 room floor probes missing",
+      "ok": true
+    },
+    {
+      "msg": "Seed 4003 (strongroom) RigActor walkthrough: hero=true falls=0 fall_guards=0 stair_mantles=0 steps=12",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (no collision): FAILS as intended (falls=1, missing_probes=8)",
+      "ok": true
+    }
+  ],
+  "elapsed_ms": 73166,
+  "failed": 0,
+  "total": 28
+}

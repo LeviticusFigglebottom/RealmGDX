@@ -1,0 +1,99 @@
+{
+  "checks": [
+    {
+      "msg": "Slot 0 soaked & chilled (wet=100.0, cold=100.0)",
+      "ok": true
+    },
+    {
+      "msg": "Sleep without rented room lease is rejected (hp stays 45)",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 rented room + slept: hp=100 wet=0.0 cold=0.0 hour=8->16",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 day labour paid exact wages (+56 copper across smithy/sawmill/farmstead)",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 paid fine #1 cleanly (bounty=0, wanted=false)",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 resisted fine #2 -> wanted=true, bounty escalated 20->30",
+      "ok": true
+    },
+    {
+      "msg": "Slot 0 state populated (grain=3, map_tiles=2, pins=1, journal=12)",
+      "ok": true
+    },
+    {
+      "msg": "2-PLAYER ISOLATION: Slot 1 is 100% untouched (hash=308864137, coin=100, hp=80, tiles=0, journal=0, wanted=false)",
+      "ok": true
+    },
+    {
+      "msg": "Reverse isolation: Slot 1 actions do not leak into Slot 0",
+      "ok": true
+    },
+    {
+      "msg": "2x famine multiplier doubles grain prices cleanly (buy 12->24, sell 9->18)",
+      "ok": true
+    },
+    {
+      "msg": "Famine buy (-120) and sell (+54) coin transfers exact",
+      "ok": true
+    },
+    {
+      "msg": "Command replay reproduces bit-identical state_hash (2034632539)",
+      "ok": true
+    },
+    {
+      "msg": "wet_cold exposure: wet=100.0 cold=100.0 stam_mult=0.45 shiver_barks=2",
+      "ok": true
+    },
+    {
+      "msg": "Standing by hearth dries & warms cleanly (wet=0.0 cold=0.0 stam_mult=1.00)",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (needs=off): stays 0 (wet=0.0 cold=0.0 barks=0)",
+      "ok": true
+    },
+    {
+      "msg": "VoxelLiquid.build_mesh produces non-empty water surface mesh (2 surfaces)",
+      "ok": true
+    },
+    {
+      "msg": "Buoyancy floats Slot 0 near surface (feet=1.04m vs bed=0.25m, water=2.13m, swimming=true)",
+      "ok": true
+    },
+    {
+      "msg": "Diving submerges head & drains breath (dive_y=0.25m, breath 100->76)",
+      "ok": true
+    },
+    {
+      "msg": "Surfacing raises head & recovers breath (surf_y=1.13m, breath->100)",
+      "ok": true
+    },
+    {
+      "msg": "Clean water->shore exit with 0 falls/stuck (exit_y=2.26m, dry=true, on_floor=true, falls=0)",
+      "ok": true
+    },
+    {
+      "msg": "Negative control (swim disabled): Slot 1 sinks to lakebed (feet=0.25m vs bed=0.25m, swimming=false)",
+      "ok": true
+    },
+    {
+      "msg": "Material SFX table & deterministic bark voice contours active (23 slot-0 audio events, 10 voiced barks)",
+      "ok": true
+    },
+    {
+      "msg": "MULTIPLAYER_READY player-singleton lint: 0 hits across dungeon/ & surfaces/ (CLEAN)",
+      "ok": true
+    }
+  ],
+  "elapsed_ms": 197,
+  "failed": 0,
+  "total": 23
+}
