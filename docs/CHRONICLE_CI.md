@@ -1,29 +1,32 @@
 # Chronicle CI
 
 `.github/workflows/chronicle.yml` runs Chronicle's portable Linux gates on GitHub's Ubuntu runners on every
-push and pull request that touches `chronicle/**`, `data/config/**`, `tools/ci/**` or the workflow itself (and
-by hand from the Actions tab). The goldens were blessed on the lead's PC (WSL), so a green run on a different
-CPU, compiler build and OS image is an independent cross-machine determinism check, which multiplayer lockstep
-depends on.
+push and pull request that touches `chronicle/**`, `data/config/**`, `tools/ci/**`, `tools/config_fuzz/**` or the
+workflow itself (and by hand from the Actions tab). The goldens were blessed on the lead's PC (WSL), so a green
+run on a different CPU, compiler build and OS image is an independent cross-machine determinism check, which
+multiplayer lockstep depends on.
 
 The job is read-only (`permissions: contents: read`), uses no secrets, times out after 30 minutes and uploads
-`chronicle/tests/out` as the `chronicle-tests-out` artifact, pass or fail.
+`chronicle/tests/out` plus `/tmp/chronicle_fuzz.json` as the `chronicle-tests-out` artifact, pass or fail.
 
 ## What runs
 
-`tools/ci/chronicle_ci.sh` builds the native Linux CLI with `chronicle/Makefile`, then runs sections (0) to
-(4b) of `chronicle/tests/run_m1.sh`, taken from that file at run time so the gates stay the lead's own and
-follow it when it changes:
+`tools/ci/chronicle_ci.sh` builds the native Linux CLI with `chronicle/Makefile`, runs sections (0) to (4c) of
+`chronicle/tests/run_m1.sh` (taken from that file at run time so the gates stay the lead's own and follow it when
+it changes), and then runs the `tools/config_fuzz` unit tests and a fast seed-1 config-fuzz pass:
 
 | gate | source |
 |---|---|
 | build, determinism lint, C++17 syntax check | `make`, `tests/lint.sh`, `make cxx17` |
-| (0) knob ids + rule evaluator, C++ vs Python twin | `tests/rules.sh` |
+| (0) knob ids + rule evaluator, C++ vs Python twin | `tests/rules.sh`, `tests/streams_bind.sh` |
 | (1) determinism, threads 1 vs 6 (`--par-min 1`), Old Empire seed 1, 100 y | run_m1.sh inline |
 | (2) save/load round trip, journal replay, pending journal entry | run_m1.sh inline |
 | (3) goldens (6 presets x seed 1 x 50 y) and goldens-long (6 presets x seeds 1-3 x 100 y) | `tests/goldens.sh`, `tests/goldens_long.sh` |
 | (4) divergence (>= 10/20) with its +0 control (0/20) | `tests/divergence.sh` + run_m1.sh thresholds |
 | (4b) two players, big-world delta round trip | `tests/two_players.sh` + run_m1.sh inline |
+| (4c) M3 sites and buildings invariants, history, tokens, pre-M3 save | `tests/sites.sh` |
+| (5a) `tools/config_fuzz/tests` pytest suite (including real-CLI small run) | `python3 -B -m pytest -q -p no:cacheprovider tools/config_fuzz/tests` |
+| (5b) `tools/config_fuzz/fuzz_configs.py` seed-1 fast pass (`--samples 50 --sim-samples 6 --sim-years 10`, report at `/tmp/chronicle_fuzz.json`) | fails on any valid-lane rule-twin disagreement, `config_lint` failure, crash, or sim invariant/determinism violation; existing negative-lane CLI findings are reported without failing until JOB-026 merges |
 
 If `run_m1.sh` is reorganised so a section marker (`== (0)` ... `== (4b)`, `== (5)`) or its preamble
 (`OUT=tests/out`, `fail()`) is gone, the wrapper stops with exit code 2 and says so, rather than silently
@@ -62,10 +65,12 @@ CI now builds plainly (`CHRONICLE_CI_YIELD` defaults to 0), so a 2-4 vCPU runner
 On Ubuntu 22.04 or 24.04:
 
 ```
-sudo apt-get install -y build-essential python3
+sudo apt-get install -y build-essential python3 python3-pytest
 bash tools/ci/chronicle_ci.sh
 ```
 
-It rebuilds `chronicle/build/linux` from scratch (`make -B`) and writes to `chronicle/tests/out`, both
-gitignored. The script it actually ran is kept as `chronicle/tests/out/ci_gates.sh`. A full run takes about
-2 minutes on 4 cores; the first GitHub run (2 vCPUs) took about 11 minutes.
+It rebuilds `chronicle/build/linux` from scratch (`make -B`), writes test logs to `chronicle/tests/out` (both
+gitignored), and writes the config-fuzz JSON report to `$CHRONICLE_FUZZ_OUT` (default `/tmp/chronicle_fuzz.json`).
+Python bytecode and the pytest cache are disabled so `tools/config_fuzz` leaves no files in the repo. `CHRONICLE_CI_JOBS=4`
+caps build and fuzzer concurrency locally. The script it actually ran is kept as `chronicle/tests/out/ci_gates.sh`.
+A full run takes about 2 minutes on 4 cores; the first GitHub run (2 vCPUs) took about 11 minutes.

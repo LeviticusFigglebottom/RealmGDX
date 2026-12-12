@@ -70,3 +70,29 @@ def test_report_independent_of_hash_seed(tmp_path):
                         "--lines", "30", "--out", str(out)], check=True, env=env, capture_output=True)
         outs.append(out.read_text(encoding="utf-8"))
     assert outs[0] == outs[1]
+
+
+def test_greeting_includes_greet_open_root_even_when_not_in_topics(tmp_path):
+    (tmp_path / "dialogue").mkdir(parents=True)
+    (tmp_path / "themes" / "fantasy" / "dialogue").mkdir(parents=True)
+    (tmp_path / "dialogue" / "topics.json").write_text(
+        json.dumps({"conversation_flow": {"open": ["greet"], "busy_states": [{"symbol": "greet.busy_fire"}]},
+                    "topics": [{"id": "farewell", "symbols": {"line": "farewell.line"}}]}),
+        encoding="utf-8",
+    )
+    (tmp_path / "dialogue" / "voice.json").write_text(json.dumps({}), encoding="utf-8")
+    (tmp_path / "themes" / "fantasy" / "dialogue" / "greeting.json").write_text(
+        json.dumps({"symbols": {
+            "greet.open": [{"t": "#greet.busy_fire#", "w": 1, "when": ["settlement.fire.active"]}, "#greet.generic#"],
+            "greet.generic": ["Morning.", "Afternoon.", "Evening.", "Hello."],
+            "greet.busy_fire": ["Fire!"],
+            "farewell.line": ["Goodbye."],
+        }}),
+        encoding="utf-8",
+    )
+    s = preview.build_summary(str(tmp_path), seed=1, names=10, lines=40, topics=["greeting"], do_names=False)
+    roots = s["dialogue"]["topics"]["greeting"]["roots"]
+    assert roots == ["greet.open", "greet.busy_fire", "farewell.line"]
+    # Existing fixture already names greet.open in topics.json: must not duplicate it
+    sf = run(1)
+    assert sf["dialogue"]["topics"]["greeting"]["roots"].count("greet.open") == 1

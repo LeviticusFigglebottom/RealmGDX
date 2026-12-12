@@ -14,6 +14,7 @@ from .rng import SplitMix64
 
 DEFAULT_TOPICS = ["greeting", "haggle", "rumour", "request", "refusal", "threat", "barks"]
 ROOT_EXCLUDE = ("menu.", "address.")  # menu labels and forms of address are not lines
+EXTRA_ROOTS = {"greeting": ("greet.open",)}  # dispatcher called by conversation_flow.open ("greet"), not named in topics.json symbols
 # docs/DIALOGUE.md reconciliation notes + voice.json selection.fragment_floor
 FLOOR_PATTERNS = ["bark.idle.*", "rumour.situation", "request.kind.*", "request.offer",
                   "request.deadline_named", "request.giver_pleads"]
@@ -390,7 +391,8 @@ def run_dialogue(data_root: str, seed: int, lines: int, theme_name: str, profile
         if not names:
             out["issues"].append({"severity": "warning", "area": "dialogue", "msg": f"topic `{topic}`: no grammar file {topic}.json"})
             continue
-        roots = [s for s in names if s in core_ids and not s.startswith(ROOT_EXCLUDE)]
+        extra = set(EXTRA_ROOTS.get(topic, ()))
+        roots = [s for s in names if (s in core_ids or s in extra) and not s.startswith(ROOT_EXCLUDE)]
         if not roots:
             referenced = set()
             for s in theme.symbols:
