@@ -41,3 +41,21 @@ static func voussoir(pal: VoxelPalette, angle: float, ring: float) -> int:
 		return pal.groups[&"mortar"][0]
 	var g: Array = pal.groups[&"ashlar"]
 	return g[(int(angle * 14.0 / PI) + int(ring)) % g.size()]
+
+
+## Mismatched rough-coursed rubble stonework (goblin warrens / subterranean dug-in halls).
+static func rubble(pal: VoxelPalette, x: int, y: int, z: int, group := &"dcobble") -> int:
+	var course := floori(y / 3.0)
+	var jitter := int(VoxelVolume.hash3(x / 3, course, z / 3) * 3.0)
+	var along := x + z + course * 3 + jitter
+	if (posmod(y + jitter, 4) == 0 and VoxelVolume.hash3(x, y, z) < 0.55) or posmod(along, 5) == 0:
+		return pal.groups[&"dark"][0] if pal.groups.has(&"dark") else pal.groups[&"mortar"][0]
+	var n := VoxelVolume.hash3(floori(along / 5.0), course, 29)
+	if n < 0.25 and pal.groups.has(&"drock"):
+		var dr: Array = pal.groups[&"drock"]
+		return dr[int(VoxelVolume.hash3(x, y, z) * dr.size())]
+	if n > 0.78 and pal.groups.has(&"dstone"):
+		var ds: Array = pal.groups[&"dstone"]
+		return ds[int(VoxelVolume.hash3(x, y, z) * ds.size())]
+	var g: Array = pal.groups[group] if pal.groups.has(group) else pal.groups[&"stone"]
+	return g[int(VoxelVolume.hash3(floori(along / 5.0), y / 2, 17) * g.size())]

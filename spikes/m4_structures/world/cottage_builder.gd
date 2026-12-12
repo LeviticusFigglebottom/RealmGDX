@@ -68,7 +68,9 @@ var _dy := 0                  # how far the door dressing (lamp, porch) rises wi
 var _knee := false            # v2: a 1.5-storey upper wall is a knee wall whatever its height
 var auto_interior := true     # M4: callers may suppress generic CottageInterior to furnish a specialized structure
 var wall_infill_mode := &"plaster"  # &"plaster" | &"log" | &"stone" | &"plank"
-var no_roof := false          # underdeep dug-in structures: flat timber-and-stone cavern deck instead of pitched roof
+var no_roof := false          # underdeep dug-in structures: rugged flat cavern roof instead of pitched roof
+var stilt_foundation := false # lakeland / fishery boathouses: timber pier stilts over open water instead of stone block
+var window_slit_mode := false # goblin_warren / underdeep: narrow iron-barred slits instead of leaded cottage glass
 
 
 ## `origin` = (x0, floor_y, z0): the footprint's north-west corner and the floor line.
@@ -123,8 +125,20 @@ func build() -> void:
 	# Interior first (floor + hollow), so walls can recess glass and the door into it.
 	var floor_g: StringName = _m.floor
 	var found: int = pal.groups[_m.found][1]
-	_fill(Vector3i(x0 + 1, y0 - 8, z0 + 1), Vector3i(x1 - 1, y0 + 6, z1 - 1), func(x: int, y: int, z: int) -> int:
-		return pal.pick(floor_g, x, 0, z / 3) if y == y0 + 6 else found)
+	if stilt_foundation:
+		# Open stilt-pier boathouse foundation: floor deck + cross-joists on timber pilings over visible water!
+		_fill(Vector3i(x0 + 1, y0 + 6, z0 + 1), Vector3i(x1 - 1, y0 + 6, z1 - 1), func(x: int, _y: int, z: int) -> int:
+			return pal.pick(floor_g, x, 0, z / 3))
+		for z in range(z0, z1 + 1):
+			for x in range(x0, x1 + 1):
+				if posmod(x - x0, _bay) <= 1:
+					vol.set_voxel(x, y0 + 5, z, _timber(x, y0 + 5, z, false))
+				if posmod(x - x0, _bay) <= 1 and posmod(z - z0, _bay) <= 1:
+					for y in range(y0 - 6, y0 + 6):
+						vol.set_voxel(x, y, z, _timber(x, y, z, true))
+	else:
+		_fill(Vector3i(x0 + 1, y0 - 8, z0 + 1), Vector3i(x1 - 1, y0 + 6, z1 - 1), func(x: int, y: int, z: int) -> int:
+			return pal.pick(floor_g, x, 0, z / 3) if y == y0 + 6 else found)
 	var clear := maxi(30, _roof_top(rz0 + (rz1 - rz0) / 2) - wall_top + 2)
 	_fill(Vector3i(x0 + 1, y0 + 7, z0 + 1), Vector3i(x1 - 1, wall_top + clear, z1 - 1), func(_x: int, _y: int, _z: int) -> int: return 0)
 	if _up_h > 0 and (rz0 < z0 or rz1 > z1):   # the jettied upper storey's room over the oversail
@@ -136,8 +150,9 @@ func build() -> void:
 	_wall(Vector3i(x0, y0, z0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), z1 - z0, f.west)
 	_wall(Vector3i(x1, y0, z0), Vector3i(0, 0, 1), Vector3i(1, 0, 0), z1 - z0, f.east)
 	for c: Vector2i in [Vector2i(x0 - 1, z0 - 1), Vector2i(x1 + 1, z0 - 1), Vector2i(x0 - 1, z1 + 1), Vector2i(x1 + 1, z1 + 1)]:
-		for h in range(-6, _plate + 1):  # outer corner of the proud corner posts / plinth
-			vol.set_voxel(c.x, y0 + h, c.y, _ashlar(c.x, y0 + h, c.y) if h <= _plinth else _timber(c.x, y0 + h, c.y, true))
+		for h in range(-6, _plate + 1):  # outer corner of the proud corner posts / plinth (or timber stilt piling)
+			var use_stone := h <= _plinth and not stilt_foundation
+			vol.set_voxel(c.x, y0 + h, c.y, _ashlar(c.x, y0 + h, c.y) if use_stone else _timber(c.x, y0 + h, c.y, true))
 	if _up_h > 0:
 		_upper_storey()
 
@@ -185,18 +200,19 @@ func _fill(a: Vector3i, b: Vector3i, f: Callable) -> void:
 func _timber(x: int, y: int, z: int, vertical: bool) -> int:
 	var g: Array = pal.groups[_m.timber]
 	var n := VoxelVolume.hash3(x, (y / 5) if vertical else y, z) if vertical else VoxelVolume.hash3(x / 5, y, z / 5)
-	return g[0 if n > 0.75 else (2 if n < 0.12 else 1)]
+	return g[mini(g.size() - 1, 0 if n > 0.75 else (2 if n < 0.12 else 1))]
 
 
 func _ashlar(x: int, y: int, z: int) -> int:
 	return _stone(x, y, z, _m.plinth, plan.masonry)
 
 
-## Masonry in a bond: ashlar (the reference), brick or flint (Masonry ops).
+## Masonry in a bond: ashlar (the reference), brick, flint, or rubble (Masonry ops).
 func _stone(x: int, y: int, z: int, group: StringName, bond: StringName) -> int:
 	match bond:
 		&"brick": return Masonry.brick(pal, x, y, z, group)
 		&"flint": return Masonry.flint(pal, x, y, z, group)
+		&"rubble": return Masonry.rubble(pal, x, y, z, group)
 	return Masonry.ashlar(pal, x, y, z, group)
 
 
@@ -229,19 +245,25 @@ func _plaster(x: int, y: int, z: int) -> int:
 
 
 func _flat_cavern_deck() -> void:
-	# Underdeep / subterranean flat timber-and-stone roof deck with heavy rafters and low parapet.
+	# Underdeep / goblin_warren dug-in roof: rugged mismatched rubble-rock slab, heavy rough cross-timbers,
+	# low uneven rubble lip, and crude timber corner spikes (no tidy medieval castle battlements!).
 	for z in range(rz0 - 2, rz1 + 3):
 		for x in range(x0 - 2, x1 + 3):
 			var edge := x <= x0 - 1 or x >= x1 + 1 or z <= rz0 - 1 or z >= rz1 + 1
 			var beam := posmod(x - x0, _bay / 2) <= 1 or posmod(z - rz0, _bay) <= 1
 			vol.set_voxel(x, wall_top + 1, z, _timber(x, wall_top + 1, z, false) if beam else _ashlar(x, wall_top + 1, z))
 			vol.set_voxel(x, wall_top + 2, z, _ashlar(x, wall_top + 2, z))
+			if not edge and VoxelVolume.hash3(x / 2, 13, z / 2) > 0.62:
+				vol.set_voxel(x, wall_top + 3, z, _ashlar(x, wall_top + 3, z))  # uneven cavern stone cap
 			if edge:
-				for ky in range(3, 7):
-					var merlon := posmod(x + z, 8) < 5 or ky < 5
-					if merlon:
-						vol.set_voxel(x, wall_top + ky, z, _ashlar(x, wall_top + ky, z))
-	anchors[&"apex"] = wall_top + 6
+				var h_lip := 3 + int(VoxelVolume.hash3(x / 3, 7, z / 3) * 2.4)
+				for ky in range(3, h_lip + 1):
+					vol.set_voxel(x, wall_top + ky, z, _ashlar(x, wall_top + ky, z))
+	# Crude goblin timber corner horn-spikes & iron strapping on the 4 roof corners
+	for c: Vector2i in [Vector2i(x0 - 1, rz0 - 1), Vector2i(x1 + 1, rz0 - 1), Vector2i(x0 - 1, rz1 + 1), Vector2i(x1 + 1, rz1 + 1)]:
+		for ky in range(3, 9):
+			vol.set_voxel(c.x, wall_top + ky, c.y, _timber(c.x, wall_top + ky, c.y, true) if ky < 8 else pal.groups[_m.iron][0])
+	anchors[&"apex"] = wall_top + 8
 
 
 func _roof_top(z: int) -> int:
@@ -266,6 +288,18 @@ func _wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: 
 			var p: Vector3i = at.call(u, h, 0)
 			var q: Vector3i = at.call(u, h, 1)
 			if h <= _plinth:
+				if stilt_foundation:
+					if h <= 4:
+						if _post_at(u, length):
+							var t := _timber(p.x, p.y, p.z, true)
+							vol.set_voxel(p.x, p.y, p.z, t)
+							vol.set_voxel(q.x, q.y, q.z, t)
+					elif h <= 6:
+						if not (_v2 and kind in ["door", "loading_door", "open_bay"] and h >= 7 and u >= a and u <= b):
+							var t := _timber(p.x, p.y, p.z, false)
+							vol.set_voxel(p.x, p.y, p.z, t)
+							vol.set_voxel(q.x, q.y, q.z, t)
+					continue
 				if _v2 and kind in ["door", "loading_door", "open_bay"] and h >= 7 and u >= a and u <= b:
 					continue
 				if _v2 or not (kind == "door" and h >= 5 and u >= a and u <= b):
@@ -295,13 +329,19 @@ func _wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: 
 					vol.set_voxel(r.x, r.y, r.z, 0 if (_v2 or cell == "open") else _door_plank(u - a, h))
 				"louver":
 					vol.set_voxel(p.x, p.y, p.z, pal.groups[&"dark"][0] if posmod(h, 3) == 0 else _timber(p.x, p.y, p.z, false))
+				"slit_bar":
+					vol.set_voxel(p.x, p.y, p.z, pal.groups[_m.iron][0] if posmod(u - a, 3) == 1 else pal.groups[&"dark"][0])
+				"arch_ring":
+					var st_id := _ashlar(p.x, p.y, p.z)
+					vol.set_voxel(p.x, p.y, p.z, st_id)
+					vol.set_voxel(q.x, q.y, q.z, st_id)
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(p.x, p.y, p.z))
 		if kind == "window" and u == (a + b) / 2:  # lit-window light source, just outside the glass
 			if not anchors.has(&"windows"):
 				anchors[&"windows"] = []
 			anchors[&"windows"].append([at.call(u, 16 + _win_lo - 12, 6), out])
-		if plan.flower_boxes and kind == "window" and u >= a - 1 and u <= b + 1:  # projecting sill + flower box
+		if plan.flower_boxes and not window_slit_mode and kind == "window" and u >= a - 1 and u <= b + 1:  # projecting sill + flower box
 			for d: int in [1, 2]:
 				var s: Vector3i = at.call(u, _win_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
@@ -318,7 +358,7 @@ func _wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, bays: 
 				if hv > 0.8:
 					var t2: Vector3i = at.call(u, _win_lo + 3, 2)
 					vol.set_voxel(t2.x, t2.y, t2.z, pal.pick(_m.leaf, t2.x, 2, t2.z))
-		elif not plan.flower_boxes and kind == "window" and u >= a - 1 and u <= b + 1:  # sill only
+		elif (not plan.flower_boxes or window_slit_mode) and kind == "window" and not window_slit_mode and u >= a - 1 and u <= b + 1:  # sill only
 			for d: int in [1, 2]:
 				var s: Vector3i = at.call(u, _win_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
@@ -354,23 +394,32 @@ func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> St
 					return "timber"
 				return "open"
 		"shopfront":
-			if h >= _win_lo - 2 and h <= _win_hi + 2:
+			if window_slit_mode:
+				if h >= _win_lo + 1 and h <= _win_hi - 1 and u >= a + 3 and u <= b - 3:
+					return "slit_bar"
+			elif h >= _win_lo - 2 and h <= _win_hi + 2:
 				var m := (b - a - 1) / 2
 				return "timber_v" if u == a + m else "glass"
 		"arched":
 			var mid := (a + b) * 0.5
 			var rad := (b - a) * 0.42
-			if h >= _win_lo - 2 and h <= _plate - 6:
-				var top_arch := _plate - 11
-				var in_opening := h <= top_arch or Vector2(u - mid, (h - top_arch) * 1.1).length() <= rad
-				if in_opening and absi(u - int(mid)) <= int(rad):
+			var top_arch := _plate - 17
+			if h >= _win_lo - 2 and h <= top_arch + int(ceilf(rad)) + 2:
+				var dist_a := Vector2(u - mid, (h - top_arch) * 1.05).length()
+				var in_opening := (h <= top_arch and absi(u - int(mid)) <= int(rad)) or (h > top_arch and dist_a <= rad)
+				if in_opening:
 					return "timber_v" if u == int(mid) else "stained"
+				if h > top_arch - 1 and dist_a > rad and dist_a <= rad + 1.5:
+					return "arch_ring"
 			return "plaster"
 		"vent_slit":
 			if h >= _win_lo and h <= _win_hi and u >= a + 3 and u <= b - 3:
 				return "louver"
 		"window":
-			if h >= _win_lo and h <= _win_hi:
+			if window_slit_mode:
+				if h >= _win_lo + 2 and h <= _win_hi - 2 and u >= a + 4 and u <= b - 4:
+					return "slit_bar"
+			elif h >= _win_lo and h <= _win_hi:
 				var m := (b - a - 1) / 3                 # 4 at BAY 16: mullions at bay-local u 4 and 9
 				return "timber_v" if (u == a + m or u == b - m) else "glass"  # three lights, two mullions
 	if h == _rail or h == _rail + 1:
@@ -386,11 +435,15 @@ func _wall_cell(u: int, h: int, a: int, b: int, length: int, kind: String) -> St
 
 
 func _stained_pane(lu: int, h: int) -> int:
-	if posmod(lu, 4) == 0 or posmod(h, 5) == 0:
+	# Lancet diamond-quarry leadwork with restrained jewel medallions (non-glow shaded glass!).
+	if posmod(lu + h, 5) == 0 or posmod(lu - h, 5) == 0:
 		return pal.groups[_m.lead][0]
 	if pal.groups.has(&"stained"):
 		var st: Array = pal.groups[&"stained"]
-		return st[posmod(lu / 4 + h / 5, st.size())]
+		# Subtle amber border quarries around rich central jewel medallions
+		if lu <= 1 or lu >= 11 or posmod(h, 9) == 0:
+			return st[mini(2, st.size() - 1)]
+		return st[posmod((lu / 3) + (h / 6), st.size())]
 	return _pane(lu, h)
 
 
@@ -447,9 +500,12 @@ func _gable(gx: int, out: int, window: bool) -> void:
 					vol.set_voxel(p.x, p.y, p.z, t)
 					vol.set_voxel(q.x, q.y, q.z, t)
 				"glass":
-					vol.set_voxel(p.x, p.y, p.z, _pane(u - wlo, hg) if _v2 else 0)
-					if not _v2:
-						vol.set_voxel(gx - out, y, z, _pane(u - wlo, hg))
+					if window_slit_mode:
+						vol.set_voxel(p.x, p.y, p.z, pal.groups[_m.iron][0] if posmod(u - wlo, 3) == 1 else pal.groups[&"dark"][0])
+					else:
+						vol.set_voxel(p.x, p.y, p.z, _pane(u - wlo, hg) if _v2 else 0)
+						if not _v2:
+							vol.set_voxel(gx - out, y, z, _pane(u - wlo, hg))
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(gx, y, z))
 		if window and u >= wlo - 1 and u <= whi + 1:  # gable window sill
@@ -602,6 +658,7 @@ func _door_dressing() -> void:
 	var ox := 1 if right else -1                       # the lamp hangs outward from the post
 	var iron: Array = pal.groups[_m.iron]
 	var ly := y0 + _dy
+	vol.set_voxel(lx, ly + 31, z1 + 1, iron[0])
 	vol.set_voxel(lx, ly + 31, z1 + 2, iron[0])
 	vol.set_voxel(lx, ly + 31, z1 + 3, iron[0])
 	for y in range(ly + 25, ly + 31):
@@ -669,11 +726,26 @@ func _upper_wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, 
 		for h in range(0, _up_h + 1):
 			var p: Vector3i = at.call(u, h, 0)
 			var q: Vector3i = at.call(u, h, 1)
-			match _upper_cell(u, h, a, b, length, kind, off, n):
+			var ucell := _upper_cell(u, h, a, b, length, kind, off, n)
+			match ucell:
 				"timber", "timber_v":
-					var t := _timber(p.x, p.y, p.z, _upper_cell(u, h, a, b, length, kind, off, n) == "timber_v")
+					var t := _timber(p.x, p.y, p.z, ucell == "timber_v")
 					vol.set_voxel(p.x, p.y, p.z, t)
 					vol.set_voxel(q.x, q.y, q.z, t)
+				"jamb":
+					vol.set_voxel(p.x, p.y, p.z, _timber(p.x, p.y, p.z, true))
+				"louver":
+					vol.set_voxel(p.x, p.y, p.z, pal.groups[&"dark"][0] if posmod(h, 3) == 0 else _timber(p.x, p.y, p.z, false))
+				"slit_bar":
+					vol.set_voxel(p.x, p.y, p.z, pal.groups[_m.iron][0] if posmod(u - a, 3) == 1 else pal.groups[&"dark"][0])
+				"loft_door":
+					var ld := u - a
+					var seam := ld == (b - a) / 2
+					var hinge := (h == 7 or h == 8 or h == 22 or h == 23) and (ld <= 4 or ld >= (b - a) - 4)
+					if hinge or seam:
+						vol.set_voxel(p.x, p.y, p.z, pal.groups[_m.iron][0] if hinge else pal.groups[&"dark"][0])
+					else:
+						vol.set_voxel(p.x, p.y, p.z, _door_plank(ld, h + 6))
 				"glass":
 					if _v2:   # v2: glazed in the wall plane, so the room's first column stays clear
 						vol.set_voxel(p.x, p.y, p.z, _pane(u - a, h))
@@ -683,11 +755,16 @@ func _upper_wall(origin: Vector3i, along: Vector3i, out: Vector3i, length: int, 
 						vol.set_voxel(r.x, r.y, r.z, _pane(u - a, h))
 				_:
 					vol.set_voxel(p.x, p.y, p.z, _plaster(p.x, p.y, p.z))
-		if full and kind == "window" and u == (a + b) / 2:
+		if full and kind == "loading_door" and u >= a - 1 and u <= b + 1:
+			# Projecting timber loading-bay threshold sill & open shutter cleats on 2F!
+			for d: int in [1, 2]:
+				var s: Vector3i = at.call(u, 2, d)
+				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
+		if full and kind == "window" and not window_slit_mode and u == (a + b) / 2:
 			if not anchors.has(&"windows"):
 				anchors[&"windows"] = []
 			anchors[&"windows"].append([at.call(u, 9 + _uwin_lo - 4, 6), out])
-		if full and kind == "window" and u >= a - 1 and u <= b + 1:   # projecting sill under the lights
+		if full and kind == "window" and not window_slit_mode and u >= a - 1 and u <= b + 1:   # projecting sill under the lights
 			for d: int in [1, 2]:
 				var s: Vector3i = at.call(u, _uwin_lo - 1, d)
 				vol.set_voxel(s.x, s.y, s.z, _timber(s.x, s.y, s.z, false))
@@ -716,8 +793,20 @@ func _upper_cell(u: int, h: int, a: int, b: int, length: int, kind: String, off:
 	if h == _urail or h == _urail + 1:
 		return "timber"                                  # mid rail (window heads)
 	match kind:
+		"loading_door":
+			if h == _urail + 4 or h == _urail + 5:
+				return "timber"                          # loft loading-door lintel
+			if h >= 3 and h <= _urail + 3:
+				return "jamb" if (u == a or u == b) else "loft_door"
+			return "timber_v" if (u == c or u == c + 1) else "plaster"
+		"vent_slit":
+			if h >= _uwin_lo and h <= _uwin_hi and u >= a + 3 and u <= b - 3:
+				return "louver"
 		"window":
-			if h >= _uwin_lo and h <= _uwin_hi:
+			if window_slit_mode:
+				if h >= _uwin_lo + 1 and h <= _uwin_hi - 1 and u >= a + 4 and u <= b - 4:
+					return "slit_bar"
+			elif h >= _uwin_lo and h <= _uwin_hi:
 				var m := (b - a - 1) / 3
 				return "timber_v" if (u == a + m or u == b - m) else "glass"
 		"close":

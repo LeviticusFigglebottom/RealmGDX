@@ -190,60 +190,59 @@ class _Ctx:
 
 # ===================================================================== 1. anvil
 
-## Blacksmith's anvil on a heavy iron-hooped timber block (~14 x 16 x 9 vox, top at y+15).
+## Blacksmith's anvil on a heavy iron-hooped timber block (~14 x 13 x 9 vox, working face at y+11 = 12 vox = 0.75 m).
 static func anvil(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opts: Dictionary = {}) -> Dictionary:
 	var c := _Ctx.new(vol, pal, origin, opts)
 	var wood_g := c.grp(&"bark", [&"bark", &"oak", &"wood"])
 	var core_g := c.grp(&"plank", [&"plank", &"wood"])
 	var iron_g := c.grp(&"iron", [&"iron", &"dstone"])
 	var hot_g := c.grp(&"ember", [&"hot", &"ember", &"lamp"])
-	# Grounded octagonal oak stump block (y = -1..8), bound with twin iron hoops.
-	for y in range(-1, 9):
+	# Grounded octagonal oak stump block (y = -1..5), bound with twin iron hoops (human waist/knuckle height per SCALE.md §6).
+	for y in range(-1, 6):
 		for lz in range(-4, 5):
 			for lx in range(-4, 5):
 				if absi(lx) + absi(lz) > 6:
 					continue
 				var edge := absi(lx) == 4 or absi(lz) == 4 or absi(lx) + absi(lz) == 6
-				if edge and (y == 2 or y == 6):
+				if edge and (y == 1 or y == 4):
 					c.put_g(lx, y, lz, iron_g, 0)
-				elif y == 8 and not edge:
+				elif y == 5 and not edge:
 					c.put_g(lx, y, lz, core_g, 0 if (lx + lz) % 2 == 0 else 1)  # cut end-grain
 				else:
 					c.put_g(lx, y, lz, wood_g, 1 if edge else 0)
-	# Anvil foot plate (y = 9..10)
-	for y in range(9, 11):
+	# Anvil foot plate (y = 6..7)
+	for y in range(6, 8):
 		for lz in range(-2, 3):
 			for lx in range(-4, 5):
 				c.put_g(lx, y, lz, iron_g, 0)
-	# Narrowed waist (y = 11..12)
-	for y in range(11, 13):
-		for lz in range(-1, 2):
-			for lx in range(-3, 4):
-				c.put_g(lx, y, lz, iron_g, 0)
-	# Broad flat working face (y = 13..15, lx = -5..4)
-	for y in range(13, 16):
+	# Narrowed waist (y = 8)
+	for lz in range(-1, 2):
+		for lx in range(-3, 4):
+			c.put_g(lx, 8, lz, iron_g, 0)
+	# Broad flat working face (y = 9..11, lx = -5..4 -> top surface at y+11 = 12 vox above floor!)
+	for y in range(9, 12):
 		for lz in range(-2, 3):
 			for lx in range(-5, 5):
-				var top_lit := y == 15 and absi(lz) <= 1
+				var top_lit := y == 11 and absi(lz) <= 1
 				c.put_g(lx, y, lz, iron_g, 1 if top_lit else 0)
-	# Hardy hole dark indent on heel (lx = -4, lz = 0, y = 15)
-	c.put_g(-4, 15, 0, c.grp(&"dark", [&"dark", &"iron"]), 0)
+	# Hardy hole dark indent on heel (lx = -4, lz = 0, y = 11)
+	c.put_g(-4, 11, 0, c.grp(&"dark", [&"dark", &"iron"]), 0)
 	# Tapering conical bick / horn projecting +right (lx = 5..8)
 	for lx in range(5, 9):
 		var hw := 2 if lx == 5 else (1 if lx <= 7 else 0)
-		var ylo := 13 if lx <= 6 else 14
-		for y in range(ylo, 16):
+		var ylo := 9 if lx <= 6 else 10
+		for y in range(ylo, 12):
 			for lz in range(-hw, hw + 1):
-				c.put_g(lx, y, lz, iron_g, 1 if y == 15 else 0)
-	# Subtle craft detail: smith's hammer resting on the front-left corner of the stump (y = 9)
+				c.put_g(lx, y, lz, iron_g, 1 if y == 11 else 0)
+	# Subtle craft detail: smith's hammer resting on the front-left corner of the stump (y = 6)
 	for lx in range(-3, 2):
-		c.put_g(lx, 9, 3, core_g, 2)
+		c.put_g(lx, 6, 3, core_g, 2)
 	for lz in range(2, 5):
-		c.put_g(2, 9, lz, iron_g, 1)
+		c.put_g(2, 6, lz, iron_g, 1)
 	# Glowing hot billet being worked on the face if opts.hot (default true)
 	if bool(opts.get("hot", true)):
 		for lx in range(-1, 3):
-			c.put_g(lx, 16, 0, hot_g if lx >= 0 else iron_g, 0)
+			c.put_g(lx, 12, 0, hot_g if lx >= 0 else iron_g, 0)
 	c.use_points.append(c.lp(0, 0, 7))
 	return c.result(&"anvil")
 
@@ -344,7 +343,8 @@ static func carved_post(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	var timber_g := c.grp(&"timber", [&"oldbark", &"oak", &"pinebark", &"dtimber"])
 	var stone_g := c.grp(&"stone", [&"ashlar", &"cobble", &"stone", &"dstone"])
 	var moss_g := c.grp(&"moss", [&"deepmoss", &"moss", &"dmoss"])
-	var accent_g := c.grp(&"accent", [&"rug", &"paint", &"fungus", &"flower"])
+	# Non-swaying, non-glowing cloth ribbon material (STYLE_RULES §3.4: cloth/props NEVER sway or glow!).
+	var ribbon_g := c.grp(&"ribbon", [&"rug", &"rpaint", &"dpaint", &"canvas"])
 	var dark_g := c.grp(&"dark", [&"dark", &"iron"])
 	var glow_g := c.grp(&"glow", [&"fungus", &"lamp", &"ember"])
 
@@ -377,11 +377,11 @@ static func carved_post(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	c.put_g(-1, 14, 3, c.grp(&"wax", [&"linen", &"canvas"]), 0)
 	c.put_g(-1, 15, 3, glow_g, 0)
 	c.put_g(0, 14, 3, moss_g, 0)
-	# Draped ritual cloth ribbons clinging solidly to left/right sides (y = 18..25)
+	# Draped ritual cloth ribbons clinging solidly to left/right sides (y = 18..25, non-swaying cloth!)
 	for y in range(18, 26):
-		c.put_g(-3, y, 0, accent_g, 0 if y % 2 == 0 else -1)
+		c.put_g(-3, y, 0, ribbon_g, 0 if y % 2 == 0 else 1)
 		if y >= 20:
-			c.put_g(2, y, 0, accent_g, 0)
+			c.put_g(2, y, 0, ribbon_g, 0)
 	# Carved spirit mask & horned / crescent finial at top (y = hgt-6..hgt)
 	var fy := hgt - 6
 	for y in range(fy, fy + 5):
@@ -487,14 +487,15 @@ static func headframe(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 	var rope_g := c.grp(&"rope", [&"rope", &"canvas"])
 	var dark_g := c.grp(&"dark", [&"dark", &"drock"])
 
-	# Grounded stone & cribbed timber shaft collar (lx = -11..11, lz = -11..11, y = -4..1)
-	for y in range(-4, 2):
+	# Grounded stone & cribbed timber shaft collar (lx = -11..11, lz = -11..11, y = -3..1)
+	# Shallow recessed sump floor at y = -3 (<= 3 vox step-up from deck y = 0 so nobody gets pit-trapped!).
+	for y in range(-3, 2):
 		for lz in range(-11, 12):
 			for lx in range(-11, 12):
 				var in_shaft := absi(lx) <= 6 and absi(lz) <= 6
 				if in_shaft:
-					if y == -4:
-						c.put_g(lx, y, lz, dark_g, 0)  # dark shaft floor bottom (solid collision, no fall-through!)
+					if y == -3:
+						c.put_g(lx, y, lz, dark_g, 0)  # dark shaft deck bottom (solid collision, walkable escape!)
 					else:
 						c.clear(lx, y, lz)
 				elif absi(lx) <= 8 and absi(lz) <= 8:
@@ -503,7 +504,7 @@ static func headframe(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 				elif y <= 0:
 					var p := c.lp(lx, y, lz)
 					c.put_w(p, c.stone(p, stone_g))
-	# Safety guard rails around left, right, and back of shaft collar (y = 2..13); front open for loading
+	# Safety guard rails around left, right, back, AND low front safety stop-curb (y = 2) on loading side!
 	for sx: int in [-9, 9]:
 		for sz: int in [-9, 9]:
 			c.box_t(Vector3i(sx, 1, sz), Vector3i(sx + (1 if sx < 0 else -1), 13, sz + (1 if sz < 0 else -1)), true, timber_g)
@@ -511,6 +512,10 @@ static func headframe(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 		c.box_t(Vector3i(-9, ry, -9), Vector3i(9, ry, -9), false, plank_g)
 		c.box_t(Vector3i(-9, ry, -9), Vector3i(-9, ry, 9), false, plank_g)
 		c.box_t(Vector3i(9, ry, -9), Vector3i(9, ry, 9), false, plank_g)
+	# Front safety bumper rail along shaft collar edge (lx = -8..-4 and +4..+8 at lz = 8, y = 2..7)
+	c.box_t(Vector3i(-8, 2, 8), Vector3i(-4, 7, 8), false, timber_g)
+	c.box_t(Vector3i(4, 2, 8), Vector3i(8, 7, 8), false, timber_g)
+	c.box_t(Vector3i(-8, 2, 8), Vector3i(8, 2, 8), false, timber_g)
 	# Four battered heavy timber A-frame legs (from corners +-10 at y=0 tapering smoothly to +-5 at y=hgt-8)
 	# Using 6-connected line6 with thick=1 so legs are sturdy 3x3 timbers with ZERO floating gaps!
 	var top_y := hgt - 8
@@ -548,14 +553,14 @@ static func headframe(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 			elif d < float(wr) - 1.4 and (absi(dy) <= 1 or absi(dz) <= 1 or absi(absi(dy) - absi(dz)) <= 1):
 				c.put_g(0, wy + dy, dz, timber_g, 1)
 	# Vertical hoist rope descending straight from wheel rim down into shaft & ore bucket (6-connected)
-	for y in range(-3, wy + 1):
+	for y in range(-2, wy + 1):
 		c.put_g(0, y, 0, rope_g, y % 2)
-	# Suspended iron-banded ore bucket resting near shaft bottom (y = -3..4)
-	for y in range(-3, 5):
+	# Suspended iron-banded ore bucket resting near shaft bottom (y = -2..4)
+	for y in range(-2, 5):
 		for lz in range(-2, 3):
 			for lx in range(-2, 3):
 				var rim := absi(lx) == 2 or absi(lz) == 2
-				if y == -3 or rim:
+				if y == -2 or rim:
 					c.put_g(lx, y, lz, iron_g if (y == 0 or y == 4) else plank_g, 0)
 	# Front hand-cranked windlass drum mounted on front posts (lz = 9..10, y = 13..15)
 	c.box_t(Vector3i(-9, 13, 9), Vector3i(9, 15, 10), false, plank_g)
@@ -680,25 +685,25 @@ static func price_board(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	var iron_g := c.grp(&"iron", [&"iron", &"dstone"])
 	var lamp_g := c.grp(&"lamp", [&"lamp", &"fungus"])
 
-	# Grounded stone footings & twin heavy posts (lx = -11..-10 and 10..11, y = -2..27)
+	# Grounded stone footings & twin heavy posts (lx = -11..-10 and 10..11, y = -2..36 for H4 >= 32 hood clearance!)
 	for sx: int in [-11, 10]:
 		for y in range(-2, 3):
 			for lz in range(-2, 3):
 				for lx in range(sx - 1, sx + 3):
 					var p := c.lp(lx, y, lz)
 					c.put_w(p, c.stone(p, stone_g))
-		c.box_t(Vector3i(sx, 2, -1), Vector3i(sx + 1, 27, 1), true, timber_g)
+		c.box_t(Vector3i(sx, 2, -1), Vector3i(sx + 1, 39, 1), true, timber_g)
 		# Front/back stabilizing foot-braces (grounded to footing!)
 		c.line6(Vector3i(sx, 2, 3), Vector3i(sx, 7, 1), timber_g, -1, 0)
 		c.line6(Vector3i(sx, 2, -3), Vector3i(sx, 7, -1), timber_g, -1, 0)
-	# Framed backboard (lx = -10..10, y = 11..25, lz = -1..0)
-	c.box_t(Vector3i(-10, 10, -1), Vector3i(10, 11, 1), false, timber_g)   # bottom sill
-	c.box_t(Vector3i(-10, 25, -1), Vector3i(10, 26, 1), false, timber_g)   # top rail
-	for y in range(12, 25):
+	# Framed backboard at human eye level (lx = -10..10, y = 13..28, lz = -1..0)
+	c.box_t(Vector3i(-10, 12, -1), Vector3i(10, 13, 1), false, timber_g)   # bottom sill
+	c.box_t(Vector3i(-10, 28, -1), Vector3i(10, 29, 1), false, timber_g)   # top rail
+	for y in range(14, 28):
 		for lx in range(-9, 10):
 			c.put_g(lx, y, -1, plank_g, 1)
 			c.put_g(lx, y, 0, dark_g, 0)  # dark chalk slate face
-	# 4 rows of goods icon pips + deterministic chalk price bars on face (lz = 1 proud chalk/parchment)
+	# 4 rows of goods icon pips + deterministic chalk price bars on face
 	var goods_colors := [
 		c.grp(&"grain_col", [&"straw", &"ochre", &"hay"]),
 		c.grp(&"food_col", [&"rpaint", &"brick", &"paint"]),
@@ -708,36 +713,36 @@ static func price_board(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, o
 	var prices: Dictionary = opts.get("prices", {})
 	var keys := ["grain", "meat_fish", "timber", "iron"]
 	for row in 4:
-		var ry := 23 - row * 3
+		var ry := 25 - row * 3
 		var gc: StringName = goods_colors[row]
 		# Goods icon (2x2 pip on left)
 		c.put_g(-8, ry, 0, gc, 0)
 		c.put_g(-7, ry, 0, gc, 0)
 		c.put_g(-8, ry - 1, 0, gc, 0)
 		c.put_g(-7, ry - 1, 0, gc, 0)
-		# Chalk bar length reflects price ratio (3..8 vox)
+		# Chalk bar length reflects price ratio (2..8 vox)
 		var pr: float = float(prices.get(keys[row], 0.6 + VoxelVolume.hash3(c.seed_val, row, 71) * 1.4))
 		var bar_len := clampi(roundi(pr * 4.5), 2, 8)
 		for bx in range(-5, -5 + bar_len):
 			c.put_g(bx, ry, 0, chalk_g, 0)
-	# Pinned parchment notice on right side of board (lx = 4..8, y = 14..22) + red wax seal!
-	for y in range(14, 23):
+	# Pinned parchment notice on right side of board (lx = 4..8, y = 16..24) + red wax seal!
+	for y in range(16, 25):
 		for lx in range(4, 9):
 			c.put_g(lx, y, 1, chalk_g, 0 if y % 2 == 0 else 1)
-	c.put_g(6, 21, 1, c.grp(&"seal", [&"rpaint", &"paint", &"brick"]), 0)
-	# Pitched weather hood roof (y = 26..30, lz = -4..4)
+	c.put_g(6, 23, 1, c.grp(&"seal", [&"rpaint", &"paint", &"brick"]), 0)
+	# Pitched weather hood roof (y = 35..40, lz = -4..4) cleanly above H4 = 32!
 	for lz in range(-4, 5):
 		var lift := 3 - absi(lz)
 		for lx in range(-13, 14):
 			for t in 2:
-				c.put_g(lx, 27 + lift - t, lz, roof_g, 0 if t == 0 else 1)
-	# Little hanging lantern from front hood center (lz = 3, y = 24..27)
-	c.put_g(0, 27, 3, iron_g, 0)
-	c.put_g(0, 26, 3, iron_g, 0)
-	c.put_g(0, 25, 3, lamp_g, 0)
-	c.put_g(0, 24, 3, iron_g, 1)
-	c.anchors[&"price_board"] = c.lp(0, 16, 1)
-	c.anchors[&"lamp"] = c.lp(0, 25, 3)
+				c.put_g(lx, 37 + lift - t, lz, roof_g, 0 if t == 0 else 1)
+	# Hanging lantern mounted strictly to roof UNDERSIDE (y = 35 touches roof y = 36, never penetrates top y = 37; bottom y = 32 >= H4!)
+	c.put_g(0, 35, 3, iron_g, 1)
+	c.put_g(0, 34, 3, lamp_g, 0)
+	c.put_g(0, 33, 3, lamp_g, 0)
+	c.put_g(0, 32, 3, iron_g, 1)
+	c.anchors[&"price_board"] = c.lp(0, 19, 1)
+	c.anchors[&"lamp"] = c.lp(0, 34, 3)
 	c.use_points.append(c.lp(0, 0, 8))
 	return c.result(&"price_board")
 
@@ -836,16 +841,18 @@ static func waterwheel(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, op
 	var water_g := c.grp(&"water", [&"dwater", &"bluewash", &"tunic"])
 
 	var cy := rad - 2  # axle height above floor/waterline (lower paddles dip cleanly to y = -2)
-	# Shallow stone-lined mill-race trough beneath the wheel (grounded y = -5..-1)
+	# Recessed open stone-lined mill-race trough beneath the wheel: stone bed y=-5..-4, open water y=-3..-2, AIR y=-1..+1!
 	for lz in range(0, wdt + 5):
 		for lx in range(-rad - 4, rad + 5):
 			var wall := lz == 0 or lz == wdt + 4 or absi(lx) == rad + 4
-			for y in range(-5, -1 if not wall else 2):
+			for y in range(-5, 2):
 				var p := c.lp(lx, y, lz)
 				if wall or y <= -4:
 					c.put_w(p, c.stone(p, stone_g))
 				elif y <= -2:
 					c.put_g(lx, y, lz, water_g)
+				else:
+					c.clear(lx, y, lz)  # clear ground surface y=-1..+1 so water mill-race is genuinely open!
 	# Grounded outer stone pillow-block bearing pier at lz = wdt + 2..wdt + 5 (y = -5..cy+1)
 	for y in range(-5, cy + 2):
 		var hw := 4 if y < 6 else 3
@@ -984,13 +991,19 @@ static func saw_frame(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 	c.box_t(Vector3i(-13, 10, 5), Vector3i(13, 11, 6), false, timber_g)
 	for sx: int in [-12, -4, 4, 11]:
 		c.box_t(Vector3i(sx, 9, -5), Vector3i(sx + 1, 10, 5), false, plank_g)
-	# Tall vertical sash-saw gantry frame straddling mid-span (lx = -1..1, lz = -7..7, y = 0..29)
-	c.box_t(Vector3i(-1, -2, -7), Vector3i(1, 29, -6), true, timber_g)
-	c.box_t(Vector3i(-1, -2, 6), Vector3i(1, 29, 7), true, timber_g)
-	c.box_t(Vector3i(-1, 28, -7), Vector3i(1, 29, 7), false, timber_g)
-	# Knee braces on gantry top
-	c.line6(Vector3i(0, 23, -5), Vector3i(0, 27, -2), timber_g, -1, 0)
-	c.line6(Vector3i(0, 23, 5), Vector3i(0, 27, 2), timber_g, -1, 0)
+	# Open-front twin-portal sash-saw gantry straddling in X (lx = -5..-4 and +4..+5) so the central iron
+	# rip-saw blade and split log kerf at lx = 0 are 100% unobstructed from front and 3/4 views!
+	for sx: int in [-5, 4]:
+		c.box_t(Vector3i(sx, -2, -7), Vector3i(sx + 1, 29, -6), true, timber_g)
+		c.box_t(Vector3i(sx, -2, 6), Vector3i(sx + 1, 29, 7), true, timber_g)
+		c.box_t(Vector3i(sx, 28, -7), Vector3i(sx + 1, 29, 7), false, timber_g)
+		# Overhead knee braces (strictly grounded into posts)
+		c.line6(Vector3i(sx, 23, -5), Vector3i(sx, 27, -2), timber_g, -1, 0)
+		c.line6(Vector3i(sx, 23, 5), Vector3i(sx, 27, 2), timber_g, -1, 0)
+	# Overhead longitudinal tie beams & central saw-head carrier beam (y = 28..29)
+	c.box_t(Vector3i(-5, 28, -7), Vector3i(5, 29, -6), false, timber_g)
+	c.box_t(Vector3i(-5, 28, 6), Vector3i(5, 29, 7), false, timber_g)
+	c.box_t(Vector3i(-5, 28, -1), Vector3i(5, 29, 1), false, timber_g)
 	# Timber log resting on trestle (lx = -12..12, radius 3.5 centered at y=14, lz=0), split cleanly on right side!
 	for lx in range(-12, 13):
 		for dy in range(-3, 4):
@@ -998,8 +1011,8 @@ static func saw_frame(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 				var d := Vector2(dy, dz).length()
 				if d > 3.5:
 					continue
-				# Visible saw kerf split on the sawn half (lx > 0, dz == 0)
-				if lx > 0 and dz == 0:
+				# Visible saw kerf split on the sawn half (lx >= 0, dz == 0)
+				if lx >= 0 and dz == 0:
 					continue
 				var outer := d > 2.4
 				var cut_face := lx > 0 and absi(dz) == 1
@@ -1008,17 +1021,25 @@ static func saw_frame(vol: VoxelVolume, pal: VoxelPalette, origin: Vector3i, opt
 					c.put_g(lx, 14 + dy, dz, plank_g, 0 if (dy + lx) % 2 == 0 else 1)
 				else:
 					c.put_g(lx, 14 + dy, dz, bark_g if outer else plank_g)
-	# Vertical sash frame & gleaming iron rip-saw blade biting directly into the log kerf at lx = 0!
-	c.box_t(Vector3i(0, 24, -4), Vector3i(0, 25, 4), false, plank_g)  # upper sash bar
-	c.box_t(Vector3i(0, 5, -4), Vector3i(0, 6, 4), false, plank_g)    # lower sash bar
-	c.box_t(Vector3i(0, 6, -4), Vector3i(0, 24, -4), true, plank_g)   # sash side stile
-	c.box_t(Vector3i(0, 6, 4), Vector3i(0, 24, 4), true, plank_g)
-	# Connect sash bar cleanly to gantry top via iron suspension rod
+	# Back-guided reciprocating saw sash (vertical guide stiles on BACK at lz = -5 so ZERO front occlusion!)
+	c.box_t(Vector3i(-3, 24, -5), Vector3i(3, 25, -4), false, plank_g)  # upper rear cross-bar
+	c.box_t(Vector3i(-3, 5, -5), Vector3i(3, 6, -4), false, plank_g)    # lower rear cross-bar
+	c.box_t(Vector3i(-3, 6, -5), Vector3i(-3, 24, -5), true, plank_g)   # rear left stile
+	c.box_t(Vector3i(3, 6, -5), Vector3i(3, 24, -5), true, plank_g)     # rear right stile
+	# Cantilevered blade arms reaching from rear sash to blade plane lz = 0 (strictly 6-connected!)
+	c.box_t(Vector3i(-1, 24, -5), Vector3i(1, 25, 1), false, plank_g)   # upper blade clamp arm
+	c.box_t(Vector3i(-1, 5, -5), Vector3i(1, 6, 1), false, plank_g)     # lower blade clamp arm
+	# Iron suspension rods connecting upper blade arm up to overhead gantry crossbeam
 	c.box_g(Vector3i(0, 26, 0), Vector3i(0, 27, 0), iron_g, 0)
+	c.box_g(Vector3i(-3, 26, -5), Vector3i(-3, 27, -5), iron_g, 0)
+	c.box_g(Vector3i(3, 26, -5), Vector3i(3, 27, -5), iron_g, 0)
+	c.box_t(Vector3i(-3, 28, -5), Vector3i(3, 28, -5), false, timber_g)
+	# Broad gleaming 2-vox iron rip-saw blade biting visibly into the open log kerf at lx = 0..1, lz = 0!
 	for y in range(7, 24):
-		c.put_g(0, y, 0, iron_g, 1 if y % 2 == 0 else 0)
+		c.put_g(0, y, 0, iron_g, 1)
+		c.put_g(1, y, 0, iron_g, 0 if y % 2 == 0 else 1)
 		if y % 2 == 0 and y >= 9 and y <= 21:
-			c.put_g(-1, y, 0, iron_g, 1)  # saw teeth facing uncut log
+			c.put_g(-1, y, 0, iron_g, 1)  # gleaming saw teeth biting into uncut log!
 	# Mounded sawdust pile on floor directly under the cut (y = 0..4)
 	for y in range(0, 5):
 		var rr := 5.0 - float(y) * 1.1
@@ -1103,29 +1124,31 @@ static func stone_arch_bridge(vol: VoxelVolume, pal: VoxelPalette, origin: Vecto
 				else:
 					id = c.stone(p, stone_g)
 				c.put_w(p, id)
-	# Optional Lakeland timber pile fender posts flanking the bridge abutments
+	# Optional Lakeland timber pile fender posts & horizontal walings flanking the bridge abutments
 	if timber_piles:
 		for sz: int in [-int(arch_r) - 2, int(arch_r) + 2]:
-			for sx: int in [-half_w - 2, half_w + 1]:
-				c.box_t(Vector3i(sx, bed_y, sz), Vector3i(sx + 1, 6, sz + 1), true, timber_g)
-	# Warm bridgehead iron lantern post on the south-east end pier (lx = half_w - 1, lz = half_span - 1)
+			for sx: int in [-half_w - 3, -half_w - 8, half_w + 2, half_w + 7]:
+				c.box_t(Vector3i(sx, bed_y, sz), Vector3i(sx + 1, 5 + (1 if absi(sx) < half_w + 5 else 0), sz + 1), true, timber_g)
+			c.box_t(Vector3i(-half_w - 8, 2, sz), Vector3i(-half_w - 2, 3, sz + 1), false, timber_g)
+			c.box_t(Vector3i(half_w + 2, 2, sz), Vector3i(half_w + 8, 3, sz + 1), false, timber_g)
+	# Warm bridgehead iron lantern post on the south-east end pier (H4 >= 32 vox clear over stand_y = 1!)
 	var lp_x := half_w - 1
 	var lp_z := half_span - 1
 	var lp_u := clampf(float(absi(lp_z)) / float(half_span), 0.0, 1.0)
 	var pier_top := roundi(float(crown_h) * 0.5 * (1.0 + cos(lp_u * PI))) + 13
-	c.box_t(Vector3i(lp_x, pier_top + 1, lp_z), Vector3i(lp_x, pier_top + 16, lp_z), true, timber_g)
-	for lx in range(lp_x - 4, lp_x + 1):
-		c.put_g(lx, pier_top + 16, lp_z, iron_g, 0)
-	for y in range(pier_top + 11, pier_top + 16):
+	c.box_t(Vector3i(lp_x, pier_top + 1, lp_z), Vector3i(lp_x, pier_top + 25, lp_z), true, timber_g)
+	for lx in range(lp_x - 2, lp_x + 1):
+		c.put_g(lx, pier_top + 25, lp_z, iron_g, 0)
+	for y in range(pier_top + 20, pier_top + 25):
 		for dz in range(-1, 2):
 			for dx in range(-1, 2):
-				var cap := y == pier_top + 11 or y == pier_top + 15
+				var cap := y == pier_top + 20 or y == pier_top + 24
 				var corner := absi(dx) == 1 and absi(dz) == 1
 				if cap or corner:
-					c.put_g(lp_x - 4 + dx, y, lp_z + dz, iron_g, 1 if cap else 0)
+					c.put_g(lp_x - 2 + dx, y, lp_z + dz, iron_g, 1 if cap else 0)
 				elif dx == 0 and dz == 0:
-					c.put_g(lp_x - 4, y, lp_z, lamp_g, 0)
-	c.anchors[&"lamp"] = c.lp(lp_x - 4, pier_top + 13, lp_z)
+					c.put_g(lp_x - 2, y, lp_z, lamp_g, 0)
+	c.anchors[&"lamp"] = c.lp(lp_x - 2, pier_top + 22, lp_z)
 	c.anchors[&"bridge_north"] = c.lp(0, 1, -half_span - 3)
 	c.anchors[&"bridge_south"] = c.lp(0, 1, half_span + 3)
 	c.use_points.append(c.lp(0, 1, half_span + 4))
