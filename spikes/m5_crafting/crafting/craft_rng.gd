@@ -96,11 +96,17 @@ static func hash_variant(v: Variant, init_hash: int = FNV_OFFSET) -> int:
 		return hash_string("b:1" if v else "b:0", h)
 	if v is int or v is float:
 		# JSON parses numbers as float; treat integral floats identically to ints for bit-exact save/load hashing.
-		var fv := float(v)
 		if v is int:
 			return splitmix64(h ^ (int(v) + 0x517cc1b7))
+		var fv := float(v)
+		if is_nan(fv):
+			return hash_string("f:nan", h)
+		if is_inf(fv):
+			return hash_string("f:+inf" if fv > 0.0 else "f:-inf", h)
 		if absf(fv) < 1e15 and absf(fv - round(fv)) < 1e-9:
 			return splitmix64(h ^ (int(round(fv)) + 0x517cc1b7))
+		if absf(fv) >= 9e12:
+			return hash_string("f:%s" % str(fv), h)
 		var q := int(round(fv * 1000000.0))
 		return splitmix64(h ^ (q + 0x243f6a88))
 	if v is String or v is StringName:

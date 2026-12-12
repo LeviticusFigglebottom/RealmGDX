@@ -147,18 +147,53 @@
     },
     {
       "gate": "C6",
-      "msg": "Save/load JSON round-trip bit-identical: state_hash=5e4ef1f7cff812ac, slot0=d1c0ebd0e8a4377e, slot1=c7dc3e4b0af57fed, all item_hashes & histories exact",
+      "msg": "Save/load JSON round-trip bit-identical: state_hash=9b3f5a775b5a647b, slot0=d1c0ebd0e8a4377e, slot1=d43817f85172a919, all item_hashes & histories exact",
       "ok": true
     },
     {
       "gate": "C6",
       "msg": "Negative controls: malformed JSON, tampered checksum, tampered payload coin, bad schema_version & corrupt item all rejected cleanly",
       "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Non-example formulas verified: electrum, crucible (+0.10 pur), differential, inlay, etch, work_hammer gating, ranged bow (draw=1.14x, supple), thrown javelin, polearm fit & disjoint work_c",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Forge adversarial hardening: all 14 malformed/exploit specs (shares!=16, duplicates, NaN/Inf, neg heat, cold-station bypass, fuel blade, bad IDs) rejected",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Cook/Alchemy hardening: -20C stew=underdone, 11 malformed/non-Dict/illegal-station inputs rejected cleanly, NaN freshness guarded, calcine@forge ok",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Ledger atomicity & slot guards: failed cmds keep state_hash/tick unchanged; neg slot/coin, unjoined slot & duplicate-join wipe rejected; slot 999999 supported",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Transfer/container guards: neg price, ghost/self transfer, ghost/uncontained removal & self-nesting rejected; equipped transfer cleanly clears main_hand",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "Snapshot structural validation: circular containers, neg coin & wrong-typed Variant payloads rejected cleanly with 0 script errors",
+      "ok": true
+    },
+    {
+      "gate": "C7",
+      "msg": "LootRoller ('none' hoard clean 0 rolls; bad id/richness/tier rejected) & CraftRng NaN/Inf hashes deterministic & distinct",
+      "ok": true
     }
   ],
-  "elapsed_ms": 226,
+  "elapsed_ms": 158,
   "failed": 0,
-  "final_ledger_hash_hex": "5e4ef1f7cff812ac",
-  "passed": 31,
-  "total": 31
+  "final_ledger_hash_hex": "9b3f5a775b5a647b",
+  "passed": 38,
+  "total": 38
 }

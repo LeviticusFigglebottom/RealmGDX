@@ -69,6 +69,10 @@ func join_player(
 ) -> Dictionary:
 	if player_slot < 0:
 		return {"ok": false, "error": "player_slot must be >= 0"}
+	if start_coin < 0:
+		return {"ok": false, "error": "start_coin must be >= 0"}
+	if is_slot_active(player_slot):
+		return {"ok": false, "error": "player_slot %d is already active" % player_slot}
 	var default_containers: Dictionary = {}
 	for cid: String in ["ct.belt_pouch", "ct.pack", "ct.salt_box"]:
 		var cdef: Dictionary = data.containers.get(cid, {"volume_l": 8.0, "max_kg": 10.0, "flags": []})
@@ -166,6 +170,7 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 		return {"ok": false, "error": "player_slot %d is not active" % player_slot}
 	var st: Dictionary = _slots[player_slot]
 	var next_seq := int(st["client_seq"]) + 1
+	var prev_tick := current_tick
 	current_tick += 1
 
 	var res: Dictionary
@@ -209,6 +214,7 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 		"set_discovery_mode":
 			res = _cmd_set_discovery_mode(st, args)
 		_:
+			current_tick = prev_tick
 			return {"ok": false, "error": "unknown ledger command '%s'" % kind}
 
 	if res.get("ok", false):
@@ -220,6 +226,8 @@ func submit_command(player_slot: int, kind: String, args: Dictionary = {}) -> Di
 			"tick": current_tick,
 			"kind": kind,
 		})
+	else:
+		current_tick = prev_tick
 	return res
 
 
@@ -311,13 +319,17 @@ func _cmd_add_loot_hoard(player_slot: int, st: Dictionary, args: Dictionary) -> 
 	var hoard_id := String(args.get("hoard_id", "goblin_hoard"))
 	var lair_id := int(args.get("lair_id", 101))
 	var biome := String(args.get("biome", "fen"))
+	var rich_v: Variant = args.get("loot_richness", 1.0)
+	if not CraftingData.is_finite_number(rich_v) or float(rich_v) <= 0.0:
+		return {"ok": false, "error": "invalid loot_richness %s" % str(rich_v)}
+	var preview_id_base := (CraftRng.draw_u64(world_seed, player_slot + 1, 0x0E10, _next_item_seq, lair_id) & 0x0000ffffffffffff)
 	var rolled := LootRoller.roll_hoard(data, hoard_id, world_seed, lair_id, biome,
 			String(args.get("origin_settlement", st["settlement"])), current_year, current_tick, {
-				"loot_richness": float(args.get("loot_richness", 1.0)),
+				"loot_richness": float(rich_v),
 				"looter_id": int(st["person_id"]),
 				"looter_name": String(st["name"]),
 				"found_place": String(args.get("found_place", hoard_id.replace("_", " "))),
-				"item_id_base": _alloc_item_id(player_slot) & 0x0000ffffffffffff,
+				"item_id_base": preview_id_base,
 			})
 	if not rolled.ok:
 		return rolled
@@ -453,17 +465,23 @@ func _cmd_store_in_container(st: Dictionary, args: Dictionary) -> Dictionary:
 
 func _cmd_remove_from_container(st: Dictionary, args: Dictionary) -> Dictionary:
 	var iid := int(args.get("item_id", 0))
-	_remove_item_from_all_containers(st, iid)
+	if not (st["items"] as Dictionary).has(iid):
+		return {"ok": false, "error": "item %d not found in slot" % iid}
+	if not _remove_item_from_all_containers(st, iid):
+		return {"ok": false, "error": "item %d is not stored in any container" % iid}
 	return {"ok": true, "item_id": iid}
 
 
-func _remove_item_from_all_containers(st: Dictionary, iid: int) -> void:
+func _remove_item_from_all_containers(st: Dictionary, iid: int) -> bool:
+	var removed := false
 	var containers: Dictionary = st["containers"]
 	for cid: String in containers:
 		var arr: Array = (containers[cid] as Dictionary)["item_ids"]
 		var idx := arr.find(iid)
 		if idx >= 0:
 			arr.remove_at(idx)
+			removed = true
+	return removed
 
 
 func _cmd_wear_item(st: Dictionary, args: Dictionary) -> Dictionary:
@@ -526,13 +544,18 @@ func _cmd_record_slay(st: Dictionary, args: Dictionary) -> Dictionary:
 func _cmd_transfer_item(from_slot: int, from_st: Dictionary, args: Dictionary) -> Dictionary:
 	var to_slot := int(args.get("to_slot", -1))
 	var iid := int(args.get("item_id", 0))
-	var price_cp := maxi(0, int(args.get("price_cp", 0)))
+	var price_v: Variant = args.get("price_cp", 0)
+	if not CraftingData.is_finite_number(price_v) or int(price_v) < 0:
+		return {"ok": false, "error": "price_cp must be a non-negative integer"}
+	var price_cp := int(price_v)
 	if to_slot == from_slot or not is_slot_active(to_slot):
 		return {"ok": false, "error": "invalid target player_slot %d" % to_slot}
 	var from_items: Dictionary = from_st["items"]
 	if not from_items.has(iid):
 		return {"ok": false, "error": "item %d not in slot %d" % [iid, from_slot]}
 	var to_st: Dictionary = _slots[to_slot]
+	if (to_st["items"] as Dictionary).has(iid):
+		return {"ok": false, "error": "duplicate item_id %d already exists in slot %d" % [iid, to_slot]}
 	if price_cp > int(to_st["coin"]):
 		return {"ok": false, "error": "target slot %d cannot afford %d cp" % [to_slot, price_cp]}
 
@@ -569,12 +592,13 @@ func _cmd_transfer_item(from_slot: int, from_st: Dictionary, args: Dictionary) -
 
 
 func _track_promotion(st: Dictionary, iid: int) -> void:
+	var cap := maxi(0, promoted_cap)
 	var plist: Array = st["promoted_item_ids"]
 	var idx := plist.find(iid)
 	if idx >= 0:
 		plist.remove_at(idx)
 	plist.append(iid)
-	while plist.size() > promoted_cap:
+	while plist.size() > cap:
 		var demote_id := int(plist.pop_front())
 		var old_it: ItemModel = (st["items"] as Dictionary).get(demote_id, null)
 		if old_it != null:
@@ -801,10 +825,11 @@ func save_json() -> String:
 	return JSON.stringify(save_snapshot(), "  ", true)
 
 
-## Reload and verify checksum + schema + every item record from a snapshot Dictionary.
-static func load_snapshot(p_data: CraftingData, snap: Dictionary) -> Dictionary:
-	if not (snap is Dictionary):
+## Reload and verify checksum + schema + structural invariants + every item record from a snapshot.
+static func load_snapshot(p_data: CraftingData, snap_v: Variant) -> Dictionary:
+	if not (snap_v is Dictionary):
 		return {"ok": false, "ledger": null, "error": "snapshot is not a Dictionary"}
+	var snap: Dictionary = snap_v
 	if String(snap.get("format", "")) != SCHEMA_FORMAT or int(snap.get("schema_version", 0)) != SCHEMA_VERSION:
 		return {"ok": false, "ledger": null, "error": "unsupported snapshot format/version"}
 	if not snap.has("state_hash_hex") or not snap.has("slots"):
@@ -815,24 +840,33 @@ static func load_snapshot(p_data: CraftingData, snap: Dictionary) -> Dictionary:
 	if not p_exp.ok:
 		return {"ok": false, "ledger": null, "error": "malformed state_hash_hex"}
 
+	var cap_v: Variant = snap.get("promoted_cap", 64)
+	var seq_v: Variant = snap.get("next_item_seq", 1)
+	if not CraftingData.is_finite_number(cap_v) or int(cap_v) < 0 or not CraftingData.is_finite_number(seq_v) or int(seq_v) < 1:
+		return {"ok": false, "ledger": null, "error": "invalid promoted_cap or next_item_seq in snapshot"}
+
 	var ledger := ItemLedger.new(
 		p_data,
 		int(snap.get("world_seed", 1)),
 		int(snap.get("current_year", 100)),
 		int(snap.get("current_tick", 0))
 	)
-	ledger.promoted_cap = int(snap.get("promoted_cap", 64))
-	ledger._next_item_seq = int(snap.get("next_item_seq", 1))
+	ledger.promoted_cap = int(cap_v)
+	ledger._next_item_seq = int(seq_v)
 	ledger.command_log.clear()
-	for cl: Variant in snap.get("command_log", []):
-		if cl is Dictionary:
-			var cld: Dictionary = cl
-			ledger.command_log.append({
-				"player_slot": int(cld.get("player_slot", 0)),
-				"client_seq": int(cld.get("client_seq", 0)),
-				"tick": int(cld.get("tick", 0)),
-				"kind": String(cld.get("kind", "")),
-			})
+	var clog_v: Variant = snap.get("command_log", [])
+	if not (clog_v is Array):
+		return {"ok": false, "ledger": null, "error": "command_log must be an Array"}
+	for cl: Variant in (clog_v as Array):
+		if not (cl is Dictionary):
+			return {"ok": false, "ledger": null, "error": "command_log entry must be a Dictionary"}
+		var cld: Dictionary = cl
+		ledger.command_log.append({
+			"player_slot": int(cld.get("player_slot", 0)),
+			"client_seq": int(cld.get("client_seq", 0)),
+			"tick": int(cld.get("tick", 0)),
+			"kind": String(cld.get("kind", "")),
+		})
 
 	var slots_in: Variant = snap["slots"]
 	if not (slots_in is Dictionary):
@@ -842,6 +876,15 @@ static func load_snapshot(p_data: CraftingData, snap: Dictionary) -> Dictionary:
 		if not (sraw is Dictionary):
 			return {"ok": false, "ledger": null, "error": "corrupted slot entry '%s'" % String(sk)}
 		var sd: Dictionary = sraw
+		var sl_num_v: Variant = sd.get("player_slot", int(String(sk)))
+		if not CraftingData.is_finite_number(sl_num_v) or int(sl_num_v) < 0:
+			return {"ok": false, "ledger": null, "error": "invalid player_slot '%s'" % String(sk)}
+		var sl_num := int(sl_num_v)
+		if String(sk) != str(sl_num):
+			return {"ok": false, "ledger": null, "error": "slot key '%s' mismatches player_slot %d" % [String(sk), sl_num]}
+		var coin_v: Variant = sd.get("coin", 0)
+		if not CraftingData.is_finite_number(coin_v) or int(coin_v) < 0:
+			return {"ok": false, "ledger": null, "error": "negative or invalid coin in slot %d" % sl_num}
 		var p_pid := CraftRng.from_hex64(String(sd.get("person_id_hex", "")))
 		if not p_pid.ok:
 			return {"ok": false, "ledger": null, "error": "corrupted person_id_hex in slot '%s'" % String(sk)}
@@ -855,73 +898,153 @@ static func load_snapshot(p_data: CraftingData, snap: Dictionary) -> Dictionary:
 			if not parsed_it.ok:
 				return {"ok": false, "ledger": null, "error": "corrupted item '%s': %s" % [String(ik), parsed_it.error]}
 			var it_obj: ItemModel = parsed_it.item
+			if String(ik) != CraftRng.to_hex64(it_obj.item_id):
+				return {"ok": false, "ledger": null, "error": "item key '%s' mismatches item_id_hex '%s'" % [String(ik), CraftRng.to_hex64(it_obj.item_id)]}
+			if items_out.has(it_obj.item_id):
+				return {"ok": false, "ledger": null, "error": "duplicate item_id '%s' in slot %d" % [String(ik), sl_num]}
 			items_out[it_obj.item_id] = it_obj
 
 		var eq_out: Dictionary = {}
-		var eq_in: Dictionary = sd.get("equipment", {})
+		var eq_in_v: Variant = sd.get("equipment", {})
+		if not (eq_in_v is Dictionary):
+			return {"ok": false, "ledger": null, "error": "equipment field must be Dictionary"}
+		var eq_in: Dictionary = eq_in_v
+		var equipped_ids: Dictionary = {}
 		for es: String in EQUIP_SLOTS:
 			var p_eq := CraftRng.from_hex64(String(eq_in.get(es, "0000000000000000")))
 			if not p_eq.ok:
 				return {"ok": false, "ledger": null, "error": "corrupted equipment hex64 on '%s'" % es}
-			eq_out[es] = int(p_eq.value)
+			var eq_iid := int(p_eq.value)
+			if eq_iid != 0:
+				if not items_out.has(eq_iid):
+					return {"ok": false, "ledger": null, "error": "equipment slot '%s' references missing item" % es}
+				if equipped_ids.has(eq_iid):
+					return {"ok": false, "ledger": null, "error": "duplicate item equipped across multiple slots"}
+				equipped_ids[eq_iid] = true
+			eq_out[es] = eq_iid
 
 		var cont_out: Dictionary = {}
-		var cont_in: Dictionary = sd.get("containers", {})
+		var cont_in_v: Variant = sd.get("containers", {})
+		if not (cont_in_v is Dictionary):
+			return {"ok": false, "ledger": null, "error": "containers field must be Dictionary"}
+		var cont_in: Dictionary = cont_in_v
+		var contained_ids: Dictionary = {}
 		for cid: Variant in cont_in:
-			var c: Dictionary = cont_in[cid]
+			var c_v: Variant = cont_in[cid]
+			if not (c_v is Dictionary):
+				return {"ok": false, "ledger": null, "error": "container '%s' must be Dictionary" % String(cid)}
+			var c: Dictionary = c_v
+			var flags_v: Variant = c.get("flags", [])
+			var iids_v: Variant = c.get("item_ids_hex", [])
+			if not (flags_v is Array) or not (iids_v is Array):
+				return {"ok": false, "ledger": null, "error": "malformed container fields on '%s'" % String(cid)}
+			var vol_v: Variant = c.get("volume_l", 8.0)
+			var mkg_v: Variant = c.get("max_kg", 10.0)
+			if not CraftingData.is_finite_number(vol_v) or float(vol_v) <= 0.0 or not CraftingData.is_finite_number(mkg_v) or float(mkg_v) <= 0.0:
+				return {"ok": false, "ledger": null, "error": "invalid container capacity on '%s'" % String(cid)}
 			var c_ids: Array = []
-			for h_id: Variant in c.get("item_ids_hex", []):
+			for h_id: Variant in (iids_v as Array):
 				var p_cid := CraftRng.from_hex64(String(h_id))
 				if not p_cid.ok:
 					return {"ok": false, "ledger": null, "error": "corrupted container item_id"}
-				c_ids.append(int(p_cid.value))
+				var ciid := int(p_cid.value)
+				if not items_out.has(ciid):
+					return {"ok": false, "ledger": null, "error": "container '%s' references missing item" % String(cid)}
+				if contained_ids.has(ciid) or equipped_ids.has(ciid):
+					return {"ok": false, "ledger": null, "error": "item duplicated across containers/equipment in slot %d" % sl_num}
+				contained_ids[ciid] = true
+				c_ids.append(ciid)
 			cont_out[String(cid)] = {
 				"id": String(c.get("id", cid)),
 				"type_id": String(c.get("type_id", cid)),
-				"volume_l": float(c.get("volume_l", 8.0)),
-				"max_kg": float(c.get("max_kg", 10.0)),
-				"flags": (c.get("flags", []) as Array).duplicate(),
+				"volume_l": float(vol_v),
+				"max_kg": float(mkg_v),
+				"flags": (flags_v as Array).duplicate(),
 				"depth": int(c.get("depth", 0)),
 				"parent_id": String(c.get("parent_id", "")),
 				"item_ids": c_ids,
 			}
 
+		# Validate container parent graph: no missing parents, no cycles, and depth < MAX_CONTAINER_DEPTH
+		for cid: String in cont_out:
+			var cur_id := cid
+			var visited: Dictionary = {cur_id: true}
+			var chain_depth := 0
+			while true:
+				var p_id_s := String((cont_out[cur_id] as Dictionary)["parent_id"])
+				if p_id_s == "":
+					break
+				if not cont_out.has(p_id_s):
+					return {"ok": false, "ledger": null, "error": "container '%s' references missing parent '%s'" % [cid, p_id_s]}
+				if visited.has(p_id_s):
+					return {"ok": false, "ledger": null, "error": "circular container parent chain involving '%s'" % cid}
+				visited[p_id_s] = true
+				chain_depth += 1
+				if chain_depth >= MAX_CONTAINER_DEPTH:
+					return {"ok": false, "ledger": null, "error": "container '%s' nesting depth exceeds max (%d)" % [cid, MAX_CONTAINER_DEPTH]}
+				cur_id = p_id_s
+			if chain_depth != int((cont_out[cid] as Dictionary)["depth"]):
+				return {"ok": false, "ledger": null, "error": "container '%s' stored depth mismatch" % cid}
+
 		var prom_out: Array = []
-		for h_p: Variant in sd.get("promoted_item_ids_hex", []):
+		var prom_v: Variant = sd.get("promoted_item_ids_hex", [])
+		if not (prom_v is Array):
+			return {"ok": false, "ledger": null, "error": "promoted_item_ids_hex must be Array"}
+		for h_p: Variant in (prom_v as Array):
 			var p_pr := CraftRng.from_hex64(String(h_p))
 			if not p_pr.ok:
 				return {"ok": false, "ledger": null, "error": "corrupted promoted_item_ids_hex"}
 			prom_out.append(int(p_pr.value))
 
 		var comms_out: Dictionary = {}
-		var comms_in: Dictionary = sd.get("commodities", {})
+		var comms_in_v: Variant = sd.get("commodities", {})
+		if not (comms_in_v is Dictionary):
+			return {"ok": false, "ledger": null, "error": "commodities field must be Dictionary"}
+		var comms_in: Dictionary = comms_in_v
 		for ck: Variant in comms_in:
-			var cm: Dictionary = comms_in[ck]
+			var cm_v: Variant = comms_in[ck]
+			if not (cm_v is Dictionary):
+				return {"ok": false, "ledger": null, "error": "commodity '%s' must be Dictionary" % String(ck)}
+			var cm: Dictionary = cm_v
+			var cnt_v: Variant = cm.get("count", 0)
+			var ukg_v: Variant = cm.get("unit_kg", 0.25)
+			if not CraftingData.is_finite_number(cnt_v) or int(cnt_v) < 0 or not CraftingData.is_finite_number(ukg_v) or float(ukg_v) < 0.0:
+				return {"ok": false, "ledger": null, "error": "negative commodity count or unit_kg on '%s'" % String(ck)}
 			comms_out[String(ck)] = {
 				"id": String(cm.get("id", "")),
-				"count": int(cm.get("count", 0)),
+				"count": int(cnt_v),
 				"freshness_state": String(cm.get("freshness_state", "fresh")),
 				"quality_band": String(cm.get("quality_band", "common")),
-				"unit_kg": float(cm.get("unit_kg", 0.25)),
+				"unit_kg": float(ukg_v),
 			}
 
-		var kn_in: Dictionary = (sd.get("knowledge", {}) as Dictionary).duplicate(true)
+		var kn_raw: Variant = sd.get("knowledge", {})
+		if not (kn_raw is Dictionary):
+			return {"ok": false, "ledger": null, "error": "knowledge field must be Dictionary"}
+		var kn_in: Dictionary = (kn_raw as Dictionary).duplicate(true)
 		# Normalise int counts inside knowledge after JSON float parse
-		var cc: Dictionary = kn_in.get("craft_counts", {})
-		for m_k: Variant in cc:
-			cc[m_k] = int(cc[m_k])
-		var obs: Dictionary = kn_in.get("npc_observations", {})
-		for o_k: Variant in obs:
-			obs[o_k] = int(obs[o_k])
-		for je: Variant in kn_in.get("journal", []):
-			if je is Dictionary:
-				(je as Dictionary)["tick"] = int((je as Dictionary).get("tick", 0))
-				(je as Dictionary)["year"] = int((je as Dictionary).get("year", 0))
-		for kp: Variant in kn_in.get("known_patterns", []):
-			if kp is Dictionary:
-				(kp as Dictionary)["tick"] = int((kp as Dictionary).get("tick", 0))
+		var cc_v: Variant = kn_in.get("craft_counts", {})
+		if cc_v is Dictionary:
+			var cc: Dictionary = cc_v
+			for m_k: Variant in cc:
+				cc[m_k] = int(cc[m_k])
+		var obs_v: Variant = kn_in.get("npc_observations", {})
+		if obs_v is Dictionary:
+			var obs: Dictionary = obs_v
+			for o_k: Variant in obs:
+				obs[o_k] = int(obs[o_k])
+		var j_v: Variant = kn_in.get("journal", [])
+		if j_v is Array:
+			for je: Variant in (j_v as Array):
+				if je is Dictionary:
+					(je as Dictionary)["tick"] = int((je as Dictionary).get("tick", 0))
+					(je as Dictionary)["year"] = int((je as Dictionary).get("year", 0))
+		var kp_v: Variant = kn_in.get("known_patterns", [])
+		if kp_v is Array:
+			for kp: Variant in (kp_v as Array):
+				if kp is Dictionary:
+					(kp as Dictionary)["tick"] = int((kp as Dictionary).get("tick", 0))
 
-		var sl_num := int(sd.get("player_slot", int(String(sk))))
 		ledger._slots[sl_num] = {
 			"player_slot": sl_num,
 			"active": bool(sd.get("active", true)),
@@ -929,7 +1052,7 @@ static func load_snapshot(p_data: CraftingData, snap: Dictionary) -> Dictionary:
 			"name": String(sd.get("name", "")),
 			"settlement": String(sd.get("settlement", "")),
 			"culture": String(sd.get("culture", "hearthfolk")),
-			"coin": int(sd.get("coin", 0)),
+			"coin": int(coin_v),
 			"client_seq": int(sd.get("client_seq", 0)),
 			"craft_serial": int(sd.get("craft_serial", 0)),
 			"meal_serial": int(sd.get("meal_serial", 0)),

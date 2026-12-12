@@ -373,27 +373,33 @@ static func derive_forge(data: CraftingData, spec: Dictionary) -> Dictionary:
 			if not found_w:
 				lo = 850.0
 				hi = 1200.0
-		work_c = [int(round(lo)), int(round(hi))]
+		var disjoint_window := lo > hi
+		work_c = null if disjoint_window else [int(round(lo)), int(round(hi))]
+		if disjoint_window:
+			notes.append("disjoint metal work windows (max_lo %.0f > min_hi %.0f C)" % [lo, hi])
 
 		if measured is Dictionary:
 			var md: Dictionary = measured
-			peak_c = float(md.get("peak_c", lo + 0.6 * (hi - lo)))
-			evenness = clampf(float(md.get("evenness", evenness)), 0.0, 1.0)
-			if md.has("soak_ratio"):
+			var def_target := 0.5 * (lo + hi) if disjoint_window else (lo + 0.6 * (hi - lo))
+			peak_c = float(md.get("peak_c", def_target)) if md.get("peak_c") != null else def_target
+			evenness = clampf(float(md.get("evenness", evenness)) if md.get("evenness") != null else evenness, 0.0, 1.0)
+			if md.has("soak_ratio") and md["soak_ratio"] != null:
 				soak_ratio = clampf(float(md["soak_ratio"]), 0.0, 4.0)
 		else:
-			var target := lo + 0.6 * (hi - lo)
+			var target := 0.5 * (lo + hi) if disjoint_window else (lo + 0.6 * (hi - lo))
 			var ctrl := float(hs_row.get("control", 0.9))
 			peak_c = minf(src_max_c, target + maxf(0.0, src_max_c - target) * (1.0 - ctrl * (0.5 + 0.5 * skill / 100.0)))
 
 		var p_val := float(peak_c)
 		var h := 1.0
 		if p_val < lo:
-			h = clampf(1.0 - (lo - p_val) / 200.0, 0.0, 1.0)
-			tbl["brittle"] = float(tbl["brittle"]) + 0.1 * (1.0 - h)
+			var h_lo := clampf(1.0 - (lo - p_val) / 200.0, 0.0, 1.0)
+			h = minf(h, h_lo)
+			tbl["brittle"] = float(tbl["brittle"]) + 0.1 * (1.0 - h_lo)
 			notes.append("below work window (%.0f < %.0f C): cold-worked brittle penalty" % [p_val, lo])
-		elif p_val > hi:
-			h = clampf(1.0 - (p_val - hi) / 300.0, 0.2, 1.0)
+		if p_val > hi:
+			var h_hi := clampf(1.0 - (p_val - hi) / 300.0, 0.2, 1.0)
+			h = minf(h, h_hi)
 			tbl["purity"] = float(tbl["purity"]) - (p_val - hi) / 1000.0
 			notes.append("above work window (%.0f > %.0f C): overheated purity loss" % [p_val, hi])
 
@@ -427,11 +433,14 @@ static func derive_forge(data: CraftingData, spec: Dictionary) -> Dictionary:
 				tbl[ks] = float(tbl.get(ks, 0.0)) + float(hs_tr[k]) * uptake
 
 		# ------------------------------------------------------------------
-		# Step 7: folds (or cold work_hammer for non-hardenable copper/noble)
+		# Step 7: folds (or cold work_hammer for non-hardenable copper/bronze/noble)
 		# ------------------------------------------------------------------
+		var can_work_hammer := (technique == "work_hammer" and float(tbl["hardenability"]) <= 0.15 + 1e-9)
+		if technique == "work_hammer" and not can_work_hammer:
+			notes.append("work_hammer skipped: requires non-hardenable metal (bronze/copper/noble)")
 		if folds > 0:
 			var f_flt := float(folds)
-			if technique == "work_hammer":
+			if can_work_hammer:
 				tbl["hardness"] = float(tbl["hardness"]) + 0.15 * f_flt / (f_flt + 3.0)
 			else:
 				tbl["purity"] = float(tbl["purity"]) + (1.0 - float(tbl["purity"])) * 0.35 * f_flt / (f_flt + 3.0)
@@ -511,7 +520,8 @@ static func derive_forge(data: CraftingData, spec: Dictionary) -> Dictionary:
 		tech_val_mult *= 1.2
 		tech_applied = "etch"
 	elif technique == "work_hammer":
-		tech_applied = "work_hammer"
+		if float(tbl["hardenability"]) <= 0.15 + 1e-9:
+			tech_applied = "work_hammer"
 
 	# ------------------------------------------------------------------
 	# Step 11: precision
@@ -722,7 +732,7 @@ static func derive_forge(data: CraftingData, spec: Dictionary) -> Dictionary:
 
 static func _compute_fit(family: String, tbl: Dictionary, hn: float, dn: float) -> float:
 	match family:
-		"blade":
+		"blade", "polearm":
 			return clampf(0.5 * float(tbl["edge"]) + 0.3 * float(tbl["toughness"]) + 0.2 * (1.0 - float(tbl["brittle"])), 0.0, 1.0)
 		"short":
 			return clampf(0.7 * float(tbl["edge"]) + 0.3 * float(tbl["toughness"]), 0.0, 1.0)
@@ -750,7 +760,20 @@ static func _weapon_base_light(wpn_row: Dictionary) -> float:
 		best_th = maxf(best_th, float(th[k]))
 	if fam == "polearm" and best_th > 0.0:
 		return best_th
-	return best_sw if best_sw > 0.0 else (best_th if best_th > 0.0 else 14.0)
+	if best_sw > 0.0:
+		return best_sw
+	if best_th > 0.0:
+		return best_th
+	var dmg_blk: Variant = wpn_row.get("dmg", {})
+	if dmg_blk is Dictionary:
+		var best_d := 0.0
+		for k: Variant in (dmg_blk as Dictionary):
+			best_d = maxf(best_d, float((dmg_blk as Dictionary)[k]))
+		if best_d > 0.0:
+			return best_d
+	if fam == "ranged":
+		return 14.0 * float(wpn_row.get("dmg_mult", 1.0))
+	return 14.0
 
 
 static func _evaluate_quirks(
@@ -968,6 +991,13 @@ static func _build_item_look(
 		part_variants["head"] = _pick_variant(head_cands, axis_ctx, shape_w.get("head", {}),
 				precision, mass_mult, craft_method, world_seed, look_seed, 2)
 		part_variants["haft"] = "grain_line"
+	elif family == "ranged":
+		part_variants["limb_lower"] = "stave"
+		part_variants["limb_upper"] = "stave"
+		part_variants["grip"] = _pick_weighted_variant(
+			(data.part_templates.get("grip", {}) as Dictionary).get("variants", []),
+			shape_w.get("grip", {}), "wrap_leather")
+		part_variants["string"] = "cord"
 
 	var patterns: Array[String] = []
 	for p: String in additive_patterns:
@@ -1218,28 +1248,64 @@ static func derive_cook(data: CraftingData, spec: Dictionary) -> Dictionary:
 	var station_id := String(spec.get("station", "st.kitchen"))
 	if not data.stations.has(station_id):
 		errs.append("unknown cooking station '%s'" % station_id)
+	elif data.cook_methods.has(method_id) and not data.is_station_method_legal(station_id, method_id):
+		errs.append("cooking method '%s' not allowed at station '%s'" % [method_id, station_id])
+	var hs_id := String(spec.get("hs", "hs.wood_fire"))
+	if not data.heat_sources.has(hs_id):
+		errs.append("unknown cooking heat source '%s'" % hs_id)
+	var culture := String(spec.get("eater_culture", "hearthfolk"))
+	if not data.cuisines.has(culture):
+		errs.append("unknown eater_culture '%s'" % culture)
+	var skill_v: Variant = spec.get("skill", 45.0)
+	if not CraftingData.is_finite_number(skill_v) or float(skill_v) < 0.0 or float(skill_v) > 100.0:
+		errs.append("cooking skill %s out of range [0, 100]" % str(skill_v))
+	var buff_v: Variant = spec.get("buff_strength", 1.0)
+	if not CraftingData.is_finite_number(buff_v) or float(buff_v) < 0.0 or float(buff_v) > 2.0:
+		errs.append("cooking buff_strength %s out of range [0, 2]" % str(buff_v))
+	var has_core_temp := spec.has("core_temp_c") and spec["core_temp_c"] != null
+	if has_core_temp:
+		var ct_v: Variant = spec["core_temp_c"]
+		if not CraftingData.is_finite_number(ct_v) or float(ct_v) < -273.15 or float(ct_v) > 3000.0:
+			errs.append("invalid core_temp_c %s (must be in [-273.15, 3000])" % str(ct_v))
 	var inputs_v: Variant = spec.get("inputs", [])
 	if not (inputs_v is Array) or (inputs_v as Array).is_empty():
 		errs.append("cooking inputs must be non-empty")
 	else:
+		var seen_ings: Dictionary = {}
+		var raw_sum := 0.0
+		var shares_ok := true
 		for entry: Variant in (inputs_v as Array):
+			if not (entry is Dictionary):
+				errs.append("cooking input entry must be Dictionary")
+				shares_ok = false
+				continue
 			var ed: Dictionary = entry
 			var iid := String(ed.get("ingredient", ""))
-			var sh := float(ed.get("share", 0.0))
+			var sh_v: Variant = ed.get("share", 0.0)
+			if seen_ings.has(iid):
+				errs.append("duplicate ingredient '%s'" % iid)
+			seen_ings[iid] = true
 			if not data.ingredients.has(iid):
 				errs.append("unknown ingredient '%s'" % iid)
-			if sh <= 0.0 or is_nan(sh) or is_inf(sh):
-				errs.append("invalid ingredient share %.4f for '%s'" % [sh, iid])
+			if not CraftingData.is_finite_number(sh_v) or float(sh_v) <= 0.0 or float(sh_v) > 1.0 + 1e-6:
+				errs.append("invalid ingredient share %s for '%s' (must be in (0, 1])" % [str(sh_v), iid])
+				shares_ok = false
+			else:
+				raw_sum += float(sh_v)
+			if ed.has("freshness"):
+				var fr_v: Variant = ed["freshness"]
+				if not CraftingData.is_finite_number(fr_v) or float(fr_v) < 0.0 or float(fr_v) > 1.0:
+					errs.append("invalid freshness %s for '%s' (must be in [0, 1])" % [str(fr_v), iid])
+		if shares_ok and absf(raw_sum - 1.0) > 0.02:
+			errs.append("cooking ingredient shares must sum to 1.0, got %.4f" % raw_sum)
 	if not errs.is_empty():
 		return {"ok": false, "errors": errs}
 
 	var method_row: Dictionary = data.cook_methods[method_id]
 	var effects: Dictionary = method_row.get("effects", {})
-	var hs_id := String(spec.get("hs", "hs.wood_fire"))
-	var culture := String(spec.get("eater_culture", "hearthfolk"))
 	var biome := String(spec.get("biome", "temperate_meadow"))
-	var skill := clampf(float(spec.get("skill", 45.0)), 0.0, 100.0)
-	var buff_strength := clampf(float(spec.get("buff_strength", 1.0)), 0.0, 2.0)
+	var skill := clampf(float(skill_v), 0.0, 100.0)
+	var buff_strength := clampf(float(buff_v), 0.0, 2.0)
 
 	# Normalise shares to 1/16
 	var inps: Array = []
@@ -1332,14 +1398,13 @@ static func derive_cook(data: CraftingData, spec: Dictionary) -> Dictionary:
 
 	# Doneness evaluation
 	var heat_band: Variant = method_row.get("heat_c", null)
-	var core_temp_c: float = float(spec.get("core_temp_c", -1.0))
-	if core_temp_c < 0.0:
-		if heat_band is Array and (heat_band as Array).size() == 2:
-			core_temp_c = 0.5 * (float((heat_band as Array)[0]) + float((heat_band as Array)[1]))
-		elif has_win:
-			core_temp_c = 0.5 * (win_lo + win_hi)
-		else:
-			core_temp_c = 20.0
+	var core_temp_c: float = 20.0
+	if has_core_temp:
+		core_temp_c = float(spec["core_temp_c"])
+	elif heat_band is Array and (heat_band as Array).size() == 2:
+		core_temp_c = 0.5 * (float((heat_band as Array)[0]) + float((heat_band as Array)[1]))
+	elif has_win:
+		core_temp_c = 0.5 * (win_lo + win_hi)
 
 	var doneness := "done"
 	var doneness_score := 1.0
@@ -1493,6 +1558,8 @@ static func compute_freshness(
 	container_key: String = "open",
 	spoilage_knob: float = 1.0
 ) -> Dictionary:
+	if is_nan(spoil_days) or is_inf(spoil_days) or spoil_days <= 0.0 or is_nan(elapsed_days) or is_inf(elapsed_days) or is_nan(ambient_c) or is_inf(ambient_c) or is_nan(spoilage_knob) or is_inf(spoilage_knob) or spoilage_knob < 0.0:
+		return {"ok": false, "error": "invalid non-finite or non-positive spoilage parameters", "freshness_u8": 0, "freshness": 0.0, "state": "spoiled", "temp_mult": 1.0, "container_mult": 1.0}
 	var sp_doc: Dictionary = (data.raw_crafting.get("cooking", {}) as Dictionary).get("spoilage", {})
 	var cm_map: Dictionary = sp_doc.get("container_mult", {})
 	var c_mult := float(cm_map.get(container_key, 1.0))
@@ -1502,7 +1569,7 @@ static func compute_freshness(
 	var fresh_u8 := clampi(int(round(255.0 - rate * maxf(0.0, elapsed_days))), 0, 255)
 	var frac := float(fresh_u8) / 255.0
 	var state := "fresh" if frac >= 0.75 else ("stale" if frac >= 0.50 else ("turning" if frac >= 0.25 else "spoiled"))
-	return {"freshness_u8": fresh_u8, "freshness": _round_n(frac, 3), "state": state, "temp_mult": _round_n(temp_mult, 3), "container_mult": c_mult}
+	return {"ok": true, "freshness_u8": fresh_u8, "freshness": _round_n(frac, 3), "state": state, "temp_mult": _round_n(temp_mult, 3), "container_mult": c_mult}
 
 
 # ==============================================================================
@@ -1523,20 +1590,43 @@ static func derive_alchemy(data: CraftingData, spec: Dictionary) -> Dictionary:
 	var station_id := String(spec.get("station", "st.alembic"))
 	if not data.stations.has(station_id):
 		errs.append("unknown alchemy station '%s'" % station_id)
+	elif data.alchemy_processes.has(proc_id):
+		var calcine_forge := (proc_id == "alch.calcine" and station_id in ["st.forge", "st.guild_forge"])
+		if not calcine_forge and not data.is_station_method_legal(station_id, proc_id):
+			errs.append("alchemy process '%s' not allowed at station '%s'" % [proc_id, station_id])
+	if spec.has("skill"):
+		var sk_v: Variant = spec["skill"]
+		if not CraftingData.is_finite_number(sk_v) or float(sk_v) < 0.0 or float(sk_v) > 100.0:
+			errs.append("alchemy skill %s out of range [0, 100]" % str(sk_v))
 	var inputs_v: Variant = spec.get("inputs", [])
 	if not (inputs_v is Array) or (inputs_v as Array).is_empty():
 		errs.append("alchemy requires 1..4 reagent/ingredient inputs")
 	elif (inputs_v as Array).size() > 4:
 		errs.append("alchemy max_inputs is 4 (got %d)" % (inputs_v as Array).size())
 	else:
+		var seen_ings: Dictionary = {}
+		var raw_sum := 0.0
+		var shares_ok := true
 		for entry: Variant in (inputs_v as Array):
+			if not (entry is Dictionary):
+				errs.append("alchemy input entry must be Dictionary")
+				shares_ok = false
+				continue
 			var ed: Dictionary = entry
 			var iid := String(ed.get("ingredient", ""))
-			var sh := float(ed.get("share", 0.0))
+			var sh_v: Variant = ed.get("share", 0.0)
+			if seen_ings.has(iid):
+				errs.append("duplicate alchemy ingredient '%s'" % iid)
+			seen_ings[iid] = true
 			if not data.ingredients.has(iid):
 				errs.append("unknown alchemy ingredient '%s'" % iid)
-			if sh <= 0.0 or is_nan(sh) or is_inf(sh):
-				errs.append("invalid alchemy share %.4f for '%s'" % [sh, iid])
+			if not CraftingData.is_finite_number(sh_v) or float(sh_v) <= 0.0 or float(sh_v) > 1.0 + 1e-6:
+				errs.append("invalid alchemy share %s for '%s' (must be in (0, 1])" % [str(sh_v), iid])
+				shares_ok = false
+			else:
+				raw_sum += float(sh_v)
+		if shares_ok and absf(raw_sum - 1.0) > 0.02:
+			errs.append("alchemy ingredient shares must sum to 1.0, got %.4f" % raw_sum)
 	if not errs.is_empty():
 		return {"ok": false, "errors": errs}
 

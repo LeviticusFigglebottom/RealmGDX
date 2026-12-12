@@ -321,7 +321,10 @@ func _build_indexes() -> void:
 	for grp: String in ["melee", "ranged", "thrown"]:
 		for row: Variant in raw_weapons.get(grp, []):
 			if row is Dictionary and row.has("id"):
-				weapons[String(row["id"])] = row
+				var wcopy: Dictionary = (row as Dictionary).duplicate(true)
+				if not wcopy.has("family") or wcopy["family"] == null or String(wcopy["family"]) == "":
+					wcopy["family"] = grp
+				weapons[String(wcopy["id"])] = wcopy
 	for row: Variant in raw_armour.get("constructions", []):
 		if row is Dictionary and row.has("id"):
 			armour_constructions[String(row["id"])] = row
@@ -729,12 +732,28 @@ func validate_integrity() -> Dictionary:
 	}
 
 
+## Helper: check finite numeric Variant (rejects NaN, Inf, non-numeric).
+static func is_finite_number(v: Variant) -> bool:
+	if not (v is int or v is float):
+		return false
+	var f := float(v)
+	return not is_nan(f) and not is_inf(f)
+
+
 ## Validate a single forging recipe specification before derivation (negative-control gate).
 func validate_forge_spec(spec: Dictionary) -> Dictionary:
 	var errs: Array[String] = []
 	var base_id := String(spec.get("base", ""))
 	if base_id == "" or (not weapons.has(base_id) and not armour_pieces.has(base_id)):
 		errs.append("unknown base item id '%s'" % base_id)
+	var is_armour := armour_pieces.has(base_id)
+	if is_armour and spec.has("construction") and spec["construction"] != null and String(spec["construction"]) != "":
+		var con_id := String(spec["construction"])
+		if not armour_constructions.has(con_id):
+			errs.append("unknown armour construction '%s'" % con_id)
+
+	var dom_base_id := ""
+	var dom_base_share := -1.0
 	var inputs_v: Variant = spec.get("inputs", [])
 	if not (inputs_v is Array) or (inputs_v as Array).is_empty():
 		errs.append("inputs must be a non-empty array")
@@ -743,21 +762,48 @@ func validate_forge_spec(spec: Dictionary) -> Dictionary:
 		if inp_arr.size() > 5:
 			errs.append("too many inputs (%d > 5 max)" % inp_arr.size())
 		var has_base := false
+		var seen_mats: Dictionary = {}
+		var raw_sum := 0.0
+		var quant_sum := 0
+		var shares_ok := true
 		for entry: Variant in inp_arr:
 			if not (entry is Dictionary):
 				errs.append("input entry must be Dictionary")
+				shares_ok = false
 				continue
 			var ed: Dictionary = entry
 			var mid := String(ed.get("material", ""))
-			var sh := float(ed.get("share", 0.0))
+			var sh_v: Variant = ed.get("share", 0.0)
+			if not is_finite_number(sh_v):
+				errs.append("non-finite share for material '%s'" % mid)
+				shares_ok = false
+				continue
+			var sh := float(sh_v)
+			if seen_mats.has(mid):
+				errs.append("duplicate material id '%s' in inputs" % mid)
+			seen_mats[mid] = true
 			if not materials.has(mid):
 				errs.append("unknown material id '%s'" % mid)
-			elif String((materials[mid] as Dictionary).get("kind", "")) != "additive":
-				has_base = true
-			if sh <= 0.0 or sh > 1.0 + 1e-6 or is_nan(sh) or is_inf(sh):
+			else:
+				var mkind := String((materials[mid] as Dictionary).get("kind", ""))
+				if mkind in ["fuel", "liquid"]:
+					errs.append("material '%s' (kind=%s) cannot be used as a forge input" % [mid, mkind])
+				elif mkind != "additive":
+					has_base = true
+					if sh > dom_base_share:
+						dom_base_share = sh
+						dom_base_id = mid
+			if sh <= 0.0 or sh > 1.0 + 1e-6:
 				errs.append("invalid share %.4f for material '%s' (must be in (0, 1])" % [sh, mid])
+				shares_ok = false
+			else:
+				raw_sum += sh
+				quant_sum += maxi(1, int(round(sh * 16.0)))
+		if shares_ok and (absf(raw_sum - 1.0) > 1e-3 or quant_sum != 16):
+			errs.append("input shares must sum to 1.0 (16/16), got %.4f (%d/16)" % [raw_sum, quant_sum])
 		if not has_base and errs.is_empty():
 			errs.append("at least one non-additive base material is required")
+
 	var proc: Variant = spec.get("process", {})
 	if not (proc is Dictionary):
 		errs.append("process must be a Dictionary")
@@ -767,9 +813,10 @@ func validate_forge_spec(spec: Dictionary) -> Dictionary:
 		var q_id := String(pd.get("quench", "q.air"))
 		var t_id := String(pd.get("temper", "t.none"))
 		var st_id := String(pd.get("station", "st.forge"))
-		var folds := int(pd.get("folds", 0))
-		var skill := float(pd.get("skill", 40.0))
-		var tool_q := float(pd.get("tool_q", 0.5))
+		var folds_v: Variant = pd.get("folds", 0)
+		var skill_v: Variant = pd.get("skill", 40.0)
+		var tool_q_v: Variant = pd.get("tool_q", 0.5)
+		var soak_v: Variant = pd.get("soak_ratio", 1.0)
 		if not heat_sources.has(hs_id):
 			errs.append("unknown heat source '%s'" % hs_id)
 		if not quench_media.has(q_id):
@@ -778,25 +825,88 @@ func validate_forge_spec(spec: Dictionary) -> Dictionary:
 			errs.append("unknown temper '%s'" % t_id)
 		if not stations.has(st_id):
 			errs.append("unknown station '%s'" % st_id)
-		if folds < 0 or folds > 12:
-			errs.append("folds %d out of range [0, 12]" % folds)
-		if skill < 0.0 or skill > 100.0:
-			errs.append("skill %.1f out of range [0, 100]" % skill)
-		if tool_q < 0.0 or tool_q > 1.0:
-			errs.append("tool_q %.2f out of range [0, 1]" % tool_q)
+		if not is_finite_number(folds_v):
+			errs.append("folds must be a finite number")
+		else:
+			var folds := int(folds_v)
+			if folds < 0 or folds > 12:
+				errs.append("folds %d out of range [0, 12]" % folds)
+		if not is_finite_number(skill_v) or float(skill_v) < 0.0 or float(skill_v) > 100.0:
+			errs.append("skill %s out of range [0, 100]" % str(skill_v))
+		if not is_finite_number(tool_q_v) or float(tool_q_v) < 0.0 or float(tool_q_v) > 1.0:
+			errs.append("tool_q %s out of range [0, 1]" % str(tool_q_v))
+		if not is_finite_number(soak_v) or float(soak_v) < 0.0 or float(soak_v) > 4.0:
+			errs.append("soak_ratio %s out of range [0, 4]" % str(soak_v))
 		var enforce_station: bool = bool(spec.get("enforce_station_heat", true))
+		var dom_method := ""
+		if dom_base_id != "" and materials.has(dom_base_id):
+			dom_method = String(((materials[dom_base_id] as Dictionary).get("process", {}) as Dictionary).get("method", "forge"))
+		var is_cold_mat := dom_method in ["knap", "grind", "carve", "lace", "sew", "tan"]
 		var cold_station := (st_id in ["st.knapping_stone", "st.tannery", "st.workbench", "st.loom"])
-		if enforce_station and not cold_station and stations.has(st_id) and heat_sources.has(hs_id):
-			if not is_station_heat_legal(st_id, hs_id):
-				errs.append("illegal (station='%s', hs='%s') pair per processes.json" % [st_id, hs_id])
+		if enforce_station and stations.has(st_id):
+			if cold_station and not is_cold_mat and dom_base_id != "":
+				errs.append("hot material '%s' cannot be worked at cold station '%s'" % [dom_base_id, st_id])
+			elif not is_cold_mat and heat_sources.has(hs_id):
+				if not is_station_heat_legal(st_id, hs_id):
+					errs.append("illegal (station='%s', hs='%s') pair per processes.json" % [st_id, hs_id])
+
+	# Validate optional technique, culture, measured telemetry, and numeric knobs
+	var tech_v: Variant = spec.get("technique", null)
+	if tech_v != null and String(tech_v) != "":
+		var tech_s := String(tech_v)
+		if not techniques.has(tech_s):
+			errs.append("unknown crafting technique '%s'" % tech_s)
+		elif tech_s == "inlay":
+			var inlay_mat := String(spec.get("inlay_material", "noble.gold"))
+			if not materials.has(inlay_mat):
+				errs.append("unknown inlay_material '%s'" % inlay_mat)
+			if spec.has("inlay_share"):
+				var ish_v: Variant = spec["inlay_share"]
+				if not is_finite_number(ish_v) or float(ish_v) <= 0.0 or float(ish_v) > 0.125 + 1e-6:
+					errs.append("invalid inlay_share %s (must be in (0, 0.125])" % str(ish_v))
+
+	if spec.has("culture") and spec["culture"] != null and String(spec["culture"]) != "":
+		var cult_s := String(spec["culture"])
+		if not cuisines.has(cult_s):
+			errs.append("unknown culture '%s'" % cult_s)
+
+	var meas_v: Variant = spec.get("measured", null)
+	if meas_v != null:
+		if not (meas_v is Dictionary):
+			errs.append("measured must be a Dictionary or null")
+		else:
+			var md: Dictionary = meas_v
+			if md.has("peak_c") and md["peak_c"] != null:
+				if not is_finite_number(md["peak_c"]) or float(md["peak_c"]) < 0.0 or float(md["peak_c"]) > 5000.0:
+					errs.append("measured.peak_c %s out of range [0, 5000]" % str(md["peak_c"]))
+			if md.has("evenness") and md["evenness"] != null:
+				if not is_finite_number(md["evenness"]) or float(md["evenness"]) < 0.0 or float(md["evenness"]) > 1.0:
+					errs.append("measured.evenness %s out of range [0, 1]" % str(md["evenness"]))
+			if md.has("soak_ratio") and md["soak_ratio"] != null:
+				if not is_finite_number(md["soak_ratio"]) or float(md["soak_ratio"]) < 0.0 or float(md["soak_ratio"]) > 4.0:
+					errs.append("measured.soak_ratio %s out of range [0, 4]" % str(md["soak_ratio"]))
+
+	for knob_k: String in ["power_cap", "variance_knob", "secondary_mass_mult"]:
+		if spec.has(knob_k):
+			var kv: Variant = spec[knob_k]
+			if not is_finite_number(kv):
+				errs.append("non-finite %s: %s" % [knob_k, str(kv)])
+			elif knob_k == "secondary_mass_mult" and float(kv) <= 0.0:
+				errs.append("secondary_mass_mult must be > 0")
+			elif knob_k == "variance_knob" and float(kv) < 0.0:
+				errs.append("variance_knob must be >= 0")
+
 	# Validate optional explicit parts map
-	var parts_v: Variant = spec.get("parts", {})
-	if parts_v is Dictionary:
-		for pk: Variant in (parts_v as Dictionary):
-			var pmat := String((parts_v as Dictionary)[pk])
-			if pmat == "mix" or pmat == "mix above" or pmat == "":
-				continue
-			var clean_mat := pmat.split(" ")[0]
-			if not materials.has(clean_mat):
-				errs.append("unknown part material '%s' on part '%s'" % [clean_mat, String(pk)])
+	if spec.has("parts") and spec["parts"] != null:
+		var parts_v: Variant = spec["parts"]
+		if not (parts_v is Dictionary):
+			errs.append("parts must be a Dictionary")
+		else:
+			for pk: Variant in (parts_v as Dictionary):
+				var pmat := String((parts_v as Dictionary)[pk])
+				if pmat == "mix" or pmat == "mix above" or pmat == "":
+					continue
+				var clean_mat := pmat.split(" ")[0]
+				if not materials.has(clean_mat):
+					errs.append("unknown part material '%s' on part '%s'" % [clean_mat, String(pk)])
 	return {"ok": errs.is_empty(), "errors": errs}

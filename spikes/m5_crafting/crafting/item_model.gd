@@ -385,9 +385,10 @@ func repair(smith_id: int, smith_name: String, settlement: String, tick: int, ye
 
 func effective_weight_kg() -> float:
 	var mp: Dictionary = craft_profile.get("matter_props", {})
-	var por := float(mp.get("porosity", 0.0))
-	var soak_frac := float(condition.get("soak", 0)) / 255.0
-	return round((weight_kg + por * weight_kg * 0.8 * soak_frac) * 100.0) / 100.0
+	var por := clampf(float(mp.get("porosity", 0.0)), 0.0, 1.0)
+	var soak_frac := clampf(float(condition.get("soak", 0)), 0.0, 255.0) / 255.0
+	var base_w := maxf(0.0, weight_kg)
+	return round((base_w + por * base_w * 0.8 * soak_frac) * 100.0) / 100.0
 
 
 func is_stolen() -> bool:
@@ -483,12 +484,21 @@ static func _strip_raw_u64(d: Dictionary) -> Dictionary:
 	return out
 
 
-static func from_dict(d: Dictionary) -> Dictionary:
-	if not (d is Dictionary):
+static func from_dict(d_v: Variant) -> Dictionary:
+	if not (d_v is Dictionary):
 		return {"ok": false, "item": null, "error": "item payload is not a Dictionary"}
+	var d: Dictionary = d_v
 	for req: String in ["item_id_hex", "craft_key_hex", "template_kind", "condition", "history"]:
 		if not d.has(req):
 			return {"ok": false, "item": null, "error": "missing required item field '%s'" % req}
+	if not (d["condition"] is Dictionary):
+		return {"ok": false, "item": null, "error": "item condition must be a Dictionary"}
+	var parts_v: Variant = d.get("parts", {})
+	var prof_v: Variant = d.get("craft_profile", {})
+	var spec_v: Variant = d.get("craft_spec", {})
+	var quirks_v: Variant = d.get("quirks", [])
+	if not (parts_v is Dictionary) or not (prof_v is Dictionary) or not (spec_v is Dictionary) or not (quirks_v is Array):
+		return {"ok": false, "item": null, "error": "corrupted typed sub-field in item record"}
 	var p_id := CraftRng.from_hex64(String(d["item_id_hex"]))
 	var p_ck := CraftRng.from_hex64(String(d["craft_key_hex"]))
 	var p_mk := CraftRng.from_hex64(String(d.get("maker_id_hex", "0000000000000000")))
@@ -496,6 +506,10 @@ static func from_dict(d: Dictionary) -> Dictionary:
 	var p_hl := CraftRng.from_hex64(String(d.get("holder_id_hex", "0000000000000000")))
 	if not (p_id.ok and p_ck.ok and p_mk.ok and p_ow.ok and p_hl.ok):
 		return {"ok": false, "item": null, "error": "corrupted hex64 id in item record"}
+	var w_v: Variant = d.get("weight_kg", 1.0)
+	var v_v: Variant = d.get("volume_l", 1.0)
+	if not CraftingData.is_finite_number(w_v) or float(w_v) < 0.0 or not CraftingData.is_finite_number(v_v) or float(v_v) < 0.0:
+		return {"ok": false, "item": null, "error": "negative or non-finite weight/volume in item record"}
 	var it := ItemModel.new()
 	it.item_id = int(p_id.value)
 	it.craft_key = int(p_ck.value)
@@ -504,10 +518,10 @@ static func from_dict(d: Dictionary) -> Dictionary:
 	it.base_id = String(d.get("base_id", ""))
 	it.display_name = String(d.get("display_name", ""))
 	it.custom_name = String(d.get("custom_name", ""))
-	it.parts = (d.get("parts", {}) as Dictionary).duplicate(true)
-	it.craft_profile = (d.get("craft_profile", {}) as Dictionary).duplicate(true)
+	it.parts = (parts_v as Dictionary).duplicate(true)
+	it.craft_profile = (prof_v as Dictionary).duplicate(true)
 	it.craft_profile["craft_key"] = it.craft_key
-	it.craft_spec = (d.get("craft_spec", {}) as Dictionary).duplicate(true)
+	it.craft_spec = (spec_v as Dictionary).duplicate(true)
 	it.maker_id = int(p_mk.value)
 	it.maker_name = String(d.get("maker_name", ""))
 	it.origin_settlement = String(d.get("origin_settlement", ""))
@@ -521,15 +535,17 @@ static func from_dict(d: Dictionary) -> Dictionary:
 	it.last_referenced_tick = int(d.get("last_referenced_tick", 0))
 	it.process_summary = String(d.get("process_summary", ""))
 	it.quirks.clear()
-	for q: Variant in d.get("quirks", []):
+	for q: Variant in (quirks_v as Array):
 		it.quirks.append(String(q))
 	it.condition = (d["condition"] as Dictionary).duplicate(true)
-	# Ensure integer condition fields stay int after JSON float parse
+	# Ensure integer condition fields stay int after JSON float parse and are non-negative
 	for ik: String in ["durability_hits", "max_durability_hits", "corrosion_steps", "dents", "soak", "freshness"]:
 		if it.condition.has(ik):
+			if not CraftingData.is_finite_number(it.condition[ik]) or int(it.condition[ik]) < 0:
+				return {"ok": false, "item": null, "error": "negative or non-finite condition.%s" % ik}
 			it.condition[ik] = int(it.condition[ik])
-	it.weight_kg = float(d.get("weight_kg", 1.0))
-	it.volume_l = float(d.get("volume_l", 1.0))
+	it.weight_kg = float(w_v)
+	it.volume_l = float(v_v)
 	it.bulky = bool(d.get("bulky", false))
 	it.history.clear()
 	var h_arr: Variant = d["history"]

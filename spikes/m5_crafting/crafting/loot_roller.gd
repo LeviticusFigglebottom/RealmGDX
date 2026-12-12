@@ -47,20 +47,45 @@ static func roll_hoard(
 	if not data.loot_hoards.has(hoard_id):
 		return {"ok": false, "error": "unknown loot hoard '%s'" % hoard_id}
 
+	var rich_v: Variant = options.get("loot_richness", 1.0)
+	if not CraftingData.is_finite_number(rich_v) or float(rich_v) <= 0.0:
+		return {"ok": false, "error": "invalid loot_richness %s (must be finite and > 0)" % str(rich_v)}
+
 	var hoard: Dictionary = data.loot_hoards[hoard_id]
-	var rolls_range: Array = hoard.get("rolls", [1, 1])
-	var table: Array = hoard.get("table", [])
+	var rolls_v: Variant = hoard.get("rolls", [1, 1])
+	if not (rolls_v is Array) or (rolls_v as Array).size() < 2:
+		return {"ok": false, "error": "malformed rolls range for hoard '%s'" % hoard_id}
+	var rolls_range: Array = rolls_v
+	var r_lo := int(rolls_range[0])
+	var r_hi := int(rolls_range[1])
+	if r_lo < 0 or r_hi < r_lo:
+		return {"ok": false, "error": "invalid rolls range [%d, %d] for hoard '%s'" % [r_lo, r_hi, hoard_id]}
+	var table_v: Variant = hoard.get("table", [])
+	if not (table_v is Array):
+		return {"ok": false, "error": "malformed loot table for hoard '%s'" % hoard_id}
+	var table: Array = table_v
+	if r_hi == 0:
+		# Valid empty hoard (e.g. loot.json "none": rolls [0, 0], table [])
+		return {
+			"ok": true,
+			"hoard_id": hoard_id,
+			"biome": biome,
+			"roll_count": 0,
+			"coin_cp": 0,
+			"items": [] as Array[ItemModel],
+			"commodities": [] as Array[Dictionary],
+		}
 	if table.is_empty():
 		return {"ok": false, "error": "empty loot table for hoard '%s'" % hoard_id}
 
-	var richness := clampf(float(options.get("loot_richness", 1.0)), 0.25, 3.0)
+	var richness := clampf(float(rich_v), 0.25, 3.0)
 	var looter_id := int(options.get("looter_id", 0))
 	var looter_name := String(options.get("looter_name", "adventurer"))
 	var found_place := String(options.get("found_place", "%s lair" % hoard_id.replace("_", " ")))
 	var id_base := int(options.get("item_id_base", (lair_id << 16) ^ 0x5000))
 	var victim_ids: Array = options.get("victim_ids", [0x8001, 0x8002, 0x8003])
 
-	var roll_count := CraftRng.draw_int_range(world_seed, lair_id, CraftRng.STREAM_CNT_LOOT, 0, 0, int(rolls_range[0]), int(rolls_range[1]))
+	var roll_count := CraftRng.draw_int_range(world_seed, lair_id, CraftRng.STREAM_CNT_LOOT, 0, 0, r_lo, r_hi)
 	var total_weight := 0
 	for entry: Dictionary in table:
 		total_weight += maxi(1, int(entry.get("weight", 1)))
@@ -157,6 +182,8 @@ static func roll_npc_weapon(
 ) -> Dictionary:
 	if not data.biome_profiles.has(biome):
 		return {"ok": false, "error": "unknown biome '%s' in npc_profiles.json" % biome}
+	if not WEALTH_QUALITY_OFFSET.has(wealth_tier):
+		return {"ok": false, "error": "unknown wealth_tier '%s' (expected poor/middling/rich/noble)" % wealth_tier}
 	var brow: Dictionary = data.biome_profiles[biome]
 	var cult := String(brow.get("culture", "hearthfolk"))
 	var inputs: Array = []

@@ -50,6 +50,7 @@ func _run() -> void:
 	_gate_c4_history_and_loot(data)
 	_gate_c5_multiplayer_and_lint(data)
 	var final_hash_hex := _gate_c6_save_load_determinism(data)
+	_gate_c7_adversarial_and_formula_regressions(data)
 
 	var fails := 0
 	for c: Dictionary in checks:
@@ -730,6 +731,229 @@ func _gate_c6_save_load_determinism(data: CraftingData) -> String:
 		"Negative controls: malformed JSON, tampered checksum, tampered payload coin, bad schema_version & corrupt item all rejected cleanly")
 
 	return orig_h_hex
+
+
+# ------------------------------------------------------------------------------
+# Gate C7: Brand-New Non-Example Formulas & Adversarial Edge-Case Regressions
+# ------------------------------------------------------------------------------
+func _gate_c7_adversarial_and_formula_regressions(data: CraftingData) -> void:
+	print("-- Gate C7: Non-Example Formula Verification & Adversarial Edge-Case Regressions --")
+	var base_proc := {"hs": "hs.charcoal", "bellows": true, "quench": "q.oil", "temper": "t.straw", "folds": 3, "skill": 50.0, "tool_q": 0.5, "station": "st.forge"}
+
+	# 1. Brand-new alloys, techniques, ranged bows, thrown weapons, polearm fit & disjoint metal windows
+	var elec := CraftProfile.derive_forge(data, {
+		"base": "wpn.short.dagger",
+		"inputs": [{"material": "noble.gold", "share": 0.5}, {"material": "noble.silver", "share": 0.5}],
+		"process": {"hs": "hs.charcoal", "bellows": false, "quench": "q.air", "temper": "t.none", "folds": 0, "skill": 50, "tool_q": 0.5, "station": "st.forge"},
+	})
+	var cruc := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.arming",
+		"inputs": [{"material": "ferrous.bog", "share": 0.875}, {"material": "add.carbon", "share": 0.125}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.oil", "temper": "t.straw", "folds": 0, "skill": 80, "tool_q": 0.8, "station": "st.guild_forge"},
+		"recipe": "crucible",
+	})
+	var nocruc := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.arming",
+		"inputs": [{"material": "ferrous.bog", "share": 0.875}, {"material": "add.carbon", "share": 0.125}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.oil", "temper": "t.straw", "folds": 0, "skill": 80, "tool_q": 0.8, "station": "st.guild_forge"},
+	})
+	var steel_plain := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.long",
+		"inputs": [{"material": "ferrous.steel", "share": 1.0}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.water", "temper": "t.straw", "folds": 4, "skill": 70, "tool_q": 0.7, "station": "st.forge"},
+	})
+	var steel_diff := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.long",
+		"inputs": [{"material": "ferrous.steel", "share": 1.0}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.water", "temper": "t.straw", "folds": 4, "skill": 70, "tool_q": 0.7, "station": "st.forge"},
+		"technique": "differential",
+	})
+	var steel_inlay := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.long",
+		"inputs": [{"material": "ferrous.steel", "share": 1.0}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.water", "temper": "t.straw", "folds": 4, "skill": 70, "tool_q": 0.7, "station": "st.forge"},
+		"technique": "inlay", "inlay_material": "noble.silver", "inlay_share": 0.125,
+	})
+	var steel_etch := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.long",
+		"inputs": [{"material": "ferrous.steel", "share": 1.0}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.water", "temper": "t.straw", "folds": 4, "skill": 70, "tool_q": 0.7, "station": "st.forge"},
+		"technique": "etch",
+	})
+	var steel_wh := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.long",
+		"inputs": [{"material": "ferrous.steel", "share": 1.0}],
+		"process": {"hs": "hs.charcoal", "bellows": true, "quench": "q.water", "temper": "t.straw", "folds": 4, "skill": 70, "tool_q": 0.7, "station": "st.forge"},
+		"technique": "work_hammer",
+	})
+	var bronze_wh := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.arming",
+		"inputs": [{"material": "cuprous.bronze", "share": 1.0}],
+		"process": {"hs": "hs.wood_fire", "bellows": true, "quench": "q.air", "temper": "t.none", "folds": 4, "skill": 60, "tool_q": 0.6, "station": "st.forge"},
+		"technique": "work_hammer",
+	})
+	var bronze_nowh := CraftProfile.derive_forge(data, {
+		"base": "wpn.blade.arming",
+		"inputs": [{"material": "cuprous.bronze", "share": 1.0}],
+		"process": {"hs": "hs.wood_fire", "bellows": true, "quench": "q.air", "temper": "t.none", "folds": 4, "skill": 60, "tool_q": 0.6, "station": "st.forge"},
+	})
+	var lbow := CraftProfile.derive_forge(data, {
+		"base": "wpn.ranged.longbow",
+		"inputs": [{"material": "wood.yew", "share": 1.0}],
+		"process": {"hs": "hs.wood_fire", "bellows": false, "quench": "q.air", "temper": "t.none", "folds": 0, "skill": 60, "tool_q": 0.6, "station": "st.workbench"},
+	})
+	var javelin := CraftProfile.derive_forge(data, {
+		"base": "wpn.thrown.javelin",
+		"inputs": [{"material": "ferrous.bloom", "share": 1.0}],
+		"process": base_proc,
+	})
+	var pole_fit := CraftProfile.derive_forge(data, {
+		"base": "wpn.polearm.spear",
+		"inputs": [{"material": "cuprous.copper", "share": 1.0}],
+		"process": {"hs": "hs.wood_fire", "bellows": true, "quench": "q.air", "temper": "t.none", "folds": 0, "skill": 40, "tool_q": 0.5, "station": "st.forge"},
+		"compute_fit": true,
+	})
+	var pole_nofit := CraftProfile.derive_forge(data, {
+		"base": "wpn.polearm.spear",
+		"inputs": [{"material": "cuprous.copper", "share": 1.0}],
+		"process": {"hs": "hs.wood_fire", "bellows": true, "quench": "q.air", "temper": "t.none", "folds": 0, "skill": 40, "tool_q": 0.5, "station": "st.forge"},
+		"compute_fit": false,
+	})
+	var disjoint_br := CraftProfile.derive_forge(data, {
+		"base": "wpn.polearm.spear",
+		"inputs": [{"material": "cuprous.copper", "share": 0.75}, {"material": "cuprous.tin", "share": 0.25}],
+		"process": {"hs": "hs.wood_fire", "bellows": false, "quench": "q.air", "temper": "t.none", "folds": 0, "skill": 50, "tool_q": 0.5, "station": "st.forge"},
+	})
+	var formulas_ok: bool = (
+		bool(elec.ok) and String(elec.snapped_alloy) == "electrum" and absf(float(elec.property_table.hardness) - 0.475) <= 0.002 and absf(float(elec.stats.value_mult) - 6.6) <= 0.01
+		and bool(cruc.ok) and absf(float(cruc.property_table.purity) - float(nocruc.property_table.purity) - 0.10) <= 0.002
+		and absf(float(steel_diff.property_table.toughness) - float(steel_plain.property_table.toughness) - 0.08) <= 0.002
+		and absf(float(steel_inlay.property_table.sanctity) - 0.125) <= 0.002
+		and absf(float(steel_etch.stats.value_mult) - float(steel_plain.stats.value_mult) * 1.2) <= 0.005
+		and absf(float(steel_wh.property_table.hardness) - float(steel_plain.property_table.hardness)) <= 0.001
+		and float(bronze_wh.property_table.hardness) > float(bronze_nowh.property_table.hardness) + 0.05
+		and bool(lbow.ok) and String(lbow.family) == "ranged" and absf(float(lbow.stats.get("bow_draw_mult", 0.0)) - 1.14) <= 0.002 and "supple" in lbow.quirks
+		and bool(javelin.ok) and String(javelin.family) == "thrown" and float(javelin.stats.light_damage) > 25.0
+		and int(pole_fit.stats.quality) < int(pole_nofit.stats.quality)
+		and bool(disjoint_br.ok) and disjoint_br.heat.work_c == null
+	)
+	check("C7", formulas_ok,
+		"Non-example formulas verified: electrum, crucible (+0.10 pur), differential, inlay, etch, work_hammer gating, ranged bow (draw=%.2fx, supple), thrown javelin, polearm fit & disjoint work_c" % [
+			float(lbow.stats.get("bow_draw_mult", 0.0))])
+
+	# 2. Forge input hardening: empty, share sum != 16, duplicates, NaN/Inf, negative heat, cold-station bypass, fuel as blade, unknown IDs
+	var f_attacks := [
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [], "process": base_proc}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 0.25}, {"material": "ferrous.bloom", "share": 0.25}], "process": base_proc}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 0.875}, {"material": "ferrous.bloom", "share": 0.875}], "process": base_proc}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.bog", "share": 0.75}, {"material": "add.silver_dust", "share": 0.125}, {"material": "add.silver_dust", "share": 0.125}], "process": base_proc}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.bog", "share": 0.5}, {"material": "ferrous.bog", "share": 0.5}], "process": {"hs": "hs.charcoal", "quench": "q.oil", "temper": "t.straw", "folds": 6, "skill": 50, "tool_q": 0.5, "station": "st.forge"}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": {"hs": "hs.charcoal", "quench": "q.oil", "temper": "t.straw", "folds": 2, "skill": NAN, "tool_q": 0.5, "station": "st.forge"}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": {"hs": "hs.charcoal", "quench": "q.oil", "temper": "t.straw", "folds": 2, "skill": -10, "tool_q": NAN, "station": "st.forge"}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": base_proc, "measured": {"peak_c": -500.0, "evenness": 0.5}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": base_proc, "measured": {"peak_c": NAN, "evenness": NAN, "soak_ratio": INF}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": base_proc, "technique": "fake_tech"}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": base_proc, "culture": "fake_culture"}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": {"hs": "hs.peat", "quench": "q.oil", "temper": "t.straw", "folds": 2, "skill": 50, "tool_q": 0.5, "station": "st.workbench"}}),
+		CraftProfile.derive_forge(data, {"base": "wpn.blade.arming", "inputs": [{"material": "fuel.charcoal", "share": 1.0}], "process": base_proc}),
+		CraftProfile.derive_forge(data, {"base": "arm.cuirass", "inputs": [{"material": "ferrous.steel", "share": 1.0}], "process": base_proc, "construction": "con.fake"}),
+	]
+	var f_all_rej := true
+	for r: Dictionary in f_attacks:
+		if bool(r.get("ok", false)):
+			f_all_rej = false
+	check("C7", f_all_rej,
+		"Forge adversarial hardening: all %d malformed/exploit specs (shares!=16, duplicates, NaN/Inf, neg heat, cold-station bypass, fuel blade, bad IDs) rejected" % f_attacks.size())
+
+	# 3. Cooking & Alchemy hardening (negative temp, NaN/Inf, non-Dict entries, unknown IDs, station legality)
+	var c_cold := CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.kitchen", "core_temp_c": -20.0})
+	var c_attacks := [
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": ["not_a_dict"], "station": "st.kitchen"}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 0.5}, {"ingredient": "meat.game", "share": 0.5}], "station": "st.kitchen"}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.kitchen", "skill": NAN}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.kitchen", "core_temp_c": NAN}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.kitchen", "hs": "hs.fake"}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.kitchen", "eater_culture": "fake_cuisine"}),
+		CraftProfile.derive_cook(data, {"template": "dish.stew", "method": "cook.boil", "inputs": [{"ingredient": "meat.game", "share": 1.0}], "station": "st.loom"}),
+		CraftProfile.derive_alchemy(data, {"base": "base.water", "process": "alch.steep", "inputs": ["not_a_dict"], "delivery": "drink", "station": "st.alembic"}),
+		CraftProfile.derive_alchemy(data, {"base": "base.water", "process": "alch.steep", "inputs": [{"ingredient": "herb.bitter", "share": 0.5}, {"ingredient": "herb.bitter", "share": 0.5}], "delivery": "drink", "station": "st.alembic"}),
+		CraftProfile.derive_alchemy(data, {"base": "base.water", "process": "alch.steep", "inputs": [{"ingredient": "herb.bitter", "share": 5.0}], "delivery": "drink", "station": "st.alembic"}),
+		CraftProfile.derive_alchemy(data, {"base": "base.water", "process": "alch.steep", "inputs": [{"ingredient": "herb.bitter", "share": 1.0}], "delivery": "drink", "station": "st.knapping_stone"}),
+	]
+	var ca_all_rej := true
+	for r: Dictionary in c_attacks:
+		if bool(r.get("ok", false)):
+			ca_all_rej = false
+	var f_nan := CraftProfile.compute_freshness(data, NAN, 5.0, 20.0, "open")
+	var calc_forge := CraftProfile.derive_alchemy(data, {"base": "base.water", "process": "alch.calcine", "inputs": [{"ingredient": "reagent.grave", "share": 1.0}], "delivery": "throw", "station": "st.forge"})
+	check("C7", bool(c_cold.ok) and String(c_cold.doneness) == "underdone" and ca_all_rej and not bool(f_nan.get("ok", true)) and bool(calc_forge.ok) and "rot_fumes" in calc_forge.hazards,
+		"Cook/Alchemy hardening: -20C stew=underdone, %d malformed/non-Dict/illegal-station inputs rejected cleanly, NaN freshness guarded, calcine@forge ok" % c_attacks.size())
+
+	# 4. Ledger command atomicity, slot boundaries & coin/duplicate-join guards
+	var ldg := ItemLedger.new(data, 7070, 210, 100)
+	var j_neg_s := ldg.join_player(-1, 1, "Neg", "S", "fenfolk", 100)
+	var j_neg_c := ldg.join_player(0, 1, "NegCoin", "S", "fenfolk", -100)
+	var j_ok0 := ldg.join_player(0, 10, "Aric", "Wilgsluis", "fenfolk", 100)
+	var j_ok_big := ldg.join_player(999999, 20, "FarSlot", "Frosthold", "clanfolk", 100)
+	var sw0 := ldg.submit_command(0, "forge_item", {"base": "wpn.blade.arming", "inputs": [{"material": "ferrous.bloom", "share": 1.0}], "process": base_proc})
+	var j_dup0 := ldg.join_player(0, 99, "Wiper", "Nowhere", "fenfolk", 50)
+	var h_pre := ldg.state_hash()
+	var t_pre := ldg.current_tick
+	var bad_c1 := ldg.submit_command(0, "does_not_exist", {})
+	var bad_c2 := ldg.submit_command(0, "add_loot_hoard", {"hoard_id": "nonexistent_hoard"})
+	var bad_c3 := ldg.submit_command(42, "assay_material", {"material": "ferrous.steel", "tool": "handle"})
+	var bad_c4 := ldg.submit_command(-1, "assay_material", {"material": "ferrous.steel", "tool": "handle"})
+	check("C7", not j_neg_s.ok and not j_neg_c.ok and bool(j_ok0.ok) and bool(j_ok_big.ok) and not j_dup0.ok and ldg.get_item(0, int(sw0.item_id)) != null and not bad_c1.ok and not bad_c2.ok and not bad_c3.ok and not bad_c4.ok and ldg.state_hash() == h_pre and ldg.current_tick == t_pre,
+		"Ledger atomicity & slot guards: failed cmds keep state_hash/tick unchanged; neg slot/coin, unjoined slot & duplicate-join wipe rejected; slot 999999 supported")
+
+	# 5. Transfer & container integrity (equipped transfer clears slot, neg price, ghost item, self-nest)
+	var sw0_id := int(sw0.item_id)
+	ldg.submit_command(0, "equip_item", {"item_id": sw0_id, "equip_slot": "main_hand"})
+	var neg_tr := ldg.submit_command(0, "transfer_item", {"item_id": sw0_id, "to_slot": 999999, "price_cp": -25})
+	var ghost_tr := ldg.submit_command(0, "transfer_item", {"item_id": 8888888, "to_slot": 999999, "price_cp": 5})
+	var self_tr := ldg.submit_command(0, "transfer_item", {"item_id": sw0_id, "to_slot": 0, "price_cp": 0})
+	var rem_ghost := ldg.submit_command(0, "remove_from_container", {"item_id": 8888888})
+	var rem_uncont := ldg.submit_command(0, "remove_from_container", {"item_id": sw0_id})
+	var self_cont := ldg.submit_command(0, "add_container", {"container_id": "ct.pack", "type_id": "ct.pack", "parent_id": "ct.pack"})
+	var good_tr := ldg.submit_command(0, "transfer_item", {"item_id": sw0_id, "to_slot": 999999, "price_cp": 15})
+	var eq_cleared := int((ldg.slot_state(0).equipment as Dictionary)["main_hand"]) == 0
+	check("C7", not neg_tr.ok and not ghost_tr.ok and not self_tr.ok and not rem_ghost.ok and not rem_uncont.ok and not self_cont.ok and bool(good_tr.ok) and eq_cleared and ldg.get_item(999999, sw0_id) != null,
+		"Transfer/container guards: neg price, ghost/self transfer, ghost/uncontained removal & self-nesting rejected; equipped transfer cleanly clears main_hand")
+
+	# 6. Snapshot structural integrity (even with recomputed valid checksum!) + malformed Variant safety
+	var snap_circ: Dictionary = ldg.save_snapshot()
+	var sc0: Dictionary = ((snap_circ["slots"] as Dictionary)["0"] as Dictionary)["containers"]
+	(sc0["ct.pack"] as Dictionary)["parent_id"] = "ct.belt_pouch"
+	(sc0["ct.belt_pouch"] as Dictionary)["parent_id"] = "ct.pack"
+	snap_circ.erase("state_hash_hex")
+	snap_circ["state_hash_hex"] = CraftRng.to_hex64(CraftRng.hash_variant(snap_circ))
+	var res_circ := ItemLedger.load_snapshot(data, snap_circ)
+
+	var snap_negc: Dictionary = ldg.save_snapshot()
+	((snap_negc["slots"] as Dictionary)["0"] as Dictionary)["coin"] = -10
+	snap_negc.erase("state_hash_hex")
+	snap_negc["state_hash_hex"] = CraftRng.to_hex64(CraftRng.hash_variant(snap_negc))
+	var res_negc := ItemLedger.load_snapshot(data, snap_negc)
+
+	var snap_badtype: Dictionary = ldg.save_snapshot()
+	((snap_badtype["slots"] as Dictionary)["0"] as Dictionary)["equipment"] = "corrupt_string"
+	var res_badtype := ItemLedger.load_snapshot(data, snap_badtype)
+	var res_non_dict := ItemLedger.load_snapshot(data, "not_a_dict")
+	var res_item_nondict := ItemModel.from_dict(12345)
+	check("C7", not res_circ.ok and not res_negc.ok and not res_badtype.ok and not res_non_dict.ok and not res_item_nondict.ok,
+		"Snapshot structural validation: circular containers, neg coin & wrong-typed Variant payloads rejected cleanly with 0 script errors")
+
+	# 7. LootRoller empty 'none' hoard, invalid richness/tier & CraftRng NaN/Inf hash stability
+	var none_h := LootRoller.roll_hoard(data, "none", 1, 1, "fen", "Wilgsluis", 200, 100)
+	var empty_id := LootRoller.roll_hoard(data, "", 1, 1, "fen", "Wilgsluis", 200, 100)
+	var nan_rich := LootRoller.roll_hoard(data, "goblin_hoard", 1, 1, "fen", "Wilgsluis", 200, 100, {"loot_richness": NAN})
+	var neg_rich := LootRoller.roll_hoard(data, "goblin_hoard", 1, 1, "fen", "Wilgsluis", 200, 100, {"loot_richness": -1.0})
+	var bad_tier := LootRoller.roll_npc_weapon(data, "alpine", "Frosthold", 1, "Guard", "mythic_fake", 1, 200, 100)
+	var h_nan := CraftRng.hash_variant(NAN)
+	var h_inf := CraftRng.hash_variant(INF)
+	var h_ninf := CraftRng.hash_variant(-INF)
+	check("C7", bool(none_h.ok) and int(none_h.roll_count) == 0 and (none_h.items as Array).is_empty() and not empty_id.ok and not nan_rich.ok and not neg_rich.ok and not bad_tier.ok and h_nan == CraftRng.hash_variant(NAN) and h_nan != h_inf and h_inf != h_ninf,
+		"LootRoller ('none' hoard clean 0 rolls; bad id/richness/tier rejected) & CraftRng NaN/Inf hashes deterministic & distinct")
 
 
 func _run_static_lint(dirs: Array) -> Dictionary:

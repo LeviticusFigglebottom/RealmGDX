@@ -163,7 +163,8 @@ func _run() -> void:
 	var s1_isolated_pre := (s1_hash_pre_trade == s1_hash_baseline)
 
 	# 7. Trade Hero Blade from Slot 0 -> Slot 1 (adds 'traded' event & preserves full history; Slot 2 stays untouched!)
-	ledger.submit_command(0, "transfer_item", {"item_id": hero_id, "to_slot": 1, "price_cp": 40})
+	var trade_price_cp := 40
+	ledger.submit_command(0, "transfer_item", {"item_id": hero_id, "to_slot": 1, "price_cp": trade_price_cp})
 	var hero_item := ledger.get_item(1, hero_id)
 	var s2_hash_post := ledger.slot_hash(2)
 	var s2_isolated_post := (s2_hash_post == s2_hash_baseline)
@@ -172,10 +173,39 @@ func _run() -> void:
 	var dragon_roll := LootRoller.roll_hoard(data, "dragon_hoard", 777, 42, "alpine", "Frosthold", 212, 900, {"looter_id": 0x1001, "looter_name": "Aric"})
 	var goblin_roll := LootRoller.roll_hoard(data, "goblin_hoard", 777, 88, "fen", "Wilgsluis", 212, 900, {"looter_id": 0x1001, "looter_name": "Aric"})
 
-	# 9. Verify live JSON save/load checksum parity
+	# 9. Verify live JSON save/load checksum parity & live example/biome counts
 	var snap_json := ledger.save_json()
 	var rel_res := ItemLedger.load_json(data, snap_json)
 	var roundtrip_ok := bool(rel_res.ok) and (rel_res.ledger as ItemLedger).state_hash() == ledger.state_hash()
+	var live_ex_ok := 0
+	for ex_v: Variant in data.examples:
+		var ex: Dictionary = ex_v
+		var ex_spec := {
+			"base": ex["base"], "inputs": ex["inputs"], "process": ex["process"],
+			"technique": ex.get("technique", null), "measured": ex.get("measured", null), "culture": "fenfolk",
+		}
+		if String(ex.get("name", "")).contains("drake"):
+			ex_spec["creature_essence"] = {"heat": 0.4}
+		var ex_r := CraftProfile.derive_forge(data, ex_spec)
+		if bool(ex_r.ok) and int(ex_r.stats.quality) == int(ex.stats.quality) and ex_r.quirks == ex.quirks:
+			live_ex_ok += 1
+	var live_bio_ok := 0
+	for bid: String in data.biome_profiles:
+		var brow: Dictionary = data.biome_profiles[bid]
+		var binps: Array = []
+		for ip: Variant in brow["inputs"]:
+			binps.append({"material": String((ip as Array)[0]), "share": float((ip as Array)[1])})
+		var br := CraftProfile.derive_forge(data, {
+			"base": "wpn.blade.arming", "inputs": binps,
+			"process": {
+				"hs": String(brow["heat_source"]), "bellows": true, "quench": String(brow["quench"]),
+				"temper": String(brow["temper"]), "folds": int(brow["folds"]),
+				"skill": float(brow["typical_smith_skill"]), "tool_q": 0.5, "station": String(brow["station"]),
+			},
+			"culture": String(brow["culture"]),
+		})
+		if bool(br.ok) and int(br.stats.quality) == int((brow["ref_blade"] as Dictionary)["quality"]) and br.quirks == (brow["ref_blade"] as Dictionary)["quirks"]:
+			live_bio_ok += 1
 
 	# 10. Regional CraftProfiles comparison (4 iconic biomes)
 	var reg_cards: Array[Dictionary] = []
@@ -204,9 +234,9 @@ func _run() -> void:
 
 	_add_rect(canvas, Rect2(0, 0, OUT_W, OUT_H), COL_BG)
 	_build_header(canvas, integ, ledger, roundtrip_ok)
-	_build_left_column(canvas, data, hero_item, reg_cards)
+	_build_left_column(canvas, data, hero_item, reg_cards, live_bio_ok)
 	_build_middle_column(canvas, data, eel_res.profile, eel_well_harmony, stew_res.profile, milk_res.profile, flask_res.profile, dragon_roll, goblin_roll)
-	_build_right_column(canvas, data, ledger, s1_isolated_pre, s1_hash_baseline, s2_isolated_post, s2_hash_post, roundtrip_ok)
+	_build_right_column(canvas, data, ledger, hero_item, trade_price_cp, s1_isolated_pre, s1_hash_baseline, s2_isolated_post, s2_hash_post, roundtrip_ok, live_ex_ok, live_bio_ok)
 
 	for _i in 6:
 		await process_frame
@@ -228,15 +258,21 @@ func _build_header(parent: Control, integ: Dictionary, ledger: ItemLedger, round
 	_add_rect(parent, Rect2(0, 55, OUT_W, 1), COL_BORDER)
 	_add_label(parent, Vector2(18, 6), "REALM M5 CRAFTING — CRAFTPROFILES, ITEM PROVENANCE & PER-PLAYER LEDGER", 21, COL_GOLD)
 	var cnt: Dictionary = integ.counts
-	_add_label(parent, Vector2(18, 33), "Live data/crafting (%d/16 JSON, %d mats, %d ings) + loot.json (%d items, %d hoards)  |  R104: verdigris, tarnish, milk, tallow, char" % [
-		int(cnt.crafting_files), int(cnt.materials), int(cnt.ingredients), int(cnt.loot_items), int(cnt.loot_hoards)], 12, COL_MUTED)
+	var r104_map: Dictionary = integ.r104_resolved
+	var r104_names: Array[String] = []
+	for rmat: String in CraftingData.R104_MATERIALS:
+		if bool(r104_map.get(rmat, false)):
+			r104_names.append(rmat)
+	_add_label(parent, Vector2(18, 33), "Live data/crafting (%d/%d JSON, %d mats, %d ings) + loot.json (%d items, %d hoards)  |  R104: %s" % [
+		int(cnt.crafting_files), CraftingData.CRAFTING_FILES.size(), int(cnt.materials), int(cnt.ingredients),
+		int(cnt.loot_items), int(cnt.loot_hoards), ", ".join(r104_names)], 12, COL_MUTED)
 
 	var badge := _add_panel(parent, Rect2(1176, 9, 408, 38), Color("#1c2434"), COL_GOLD)
 	_add_label(badge, Vector2(12, 9), "LEDGER HASH: %s   |   %s" % [
 		CraftRng.to_hex64(ledger.state_hash()), "ROUND-TRIP OK" if roundtrip_ok else "ERR"], 13, COL_GREEN)
 
 
-func _build_left_column(parent: Control, data: CraftingData, hero: ItemModel, reg_cards: Array[Dictionary]) -> void:
+func _build_left_column(parent: Control, data: CraftingData, hero: ItemModel, reg_cards: Array[Dictionary], live_bio_ok: int) -> void:
 	var prof: Dictionary = hero.craft_profile
 	var pt: Dictionary = prof.property_table
 	var st: Dictionary = prof.stats
@@ -245,8 +281,13 @@ func _build_left_column(parent: Control, data: CraftingData, hero: ItemModel, re
 
 	# Card L1: Forged Weapon CraftProfile Breakdown
 	var c1 := _add_panel(parent, Rect2(16, 68, 528, 356), COL_PANEL, COL_BORDER)
-	_add_label(c1, Vector2(14, 8), "FORGED WEAPON CRAFTPROFILE  [FENFOLK · EXAMPLE B]", 14, COL_GOLD)
-	_add_label(c1, Vector2(14, 29), "%s — Hallowed Bog-Iron Arming Sword" % hero.display_name, 17, COL_CREAM)
+	var hero_cult := String(hero.craft_spec.get("culture", "hearthfolk")).to_upper()
+	_add_label(c1, Vector2(14, 8), "FORGED WEAPON CRAFTPROFILE  [%s · LIVE DERIVATION]" % hero_cult, 14, COL_GOLD)
+	var lead_q := String(data.quirk_info(hero.quirks[0]).get("name", hero.quirks[0])) if not hero.quirks.is_empty() else ""
+	var mat_n := data.material_noun(String(prof.get("dominant_material", "")), String(hero.craft_spec.get("culture", "")))
+	var base_n := data.weapon_noun(hero.base_id)
+	var subtitle := ("%s %s %s" % [lead_q, mat_n, base_n]).strip_edges().capitalize()
+	_add_label(c1, Vector2(14, 29), "%s — %s" % [hero.display_name, subtitle], 17, COL_CREAM)
 	_add_label(c1, Vector2(14, 52), "%s  |  key %s" % [hero.process_summary, CraftRng.to_hex64(hero.craft_key).substr(0, 12)], 12, COL_MUTED)
 
 	# Curated Palette Swatches from palettes.json
@@ -302,7 +343,7 @@ func _build_left_column(parent: Control, data: CraftingData, hero: ItemModel, re
 
 	# Card L2: Regional CraftProfiles (4 Biomes from npc_profiles.json)
 	var c2 := _add_panel(parent, Rect2(16, 436, 528, 152), COL_PANEL, COL_BORDER)
-	_add_label(c2, Vector2(14, 8), "REGIONAL CRAFTPROFILES  (npc_profiles.json · 37 BIOMES VERIFIED)", 13, COL_GOLD)
+	_add_label(c2, Vector2(14, 8), "REGIONAL CRAFTPROFILES  (npc_profiles.json · %d/%d BIOMES VERIFIED)" % [live_bio_ok, data.biome_profiles.size()], 13, COL_GOLD)
 	for ri in reg_cards.size():
 		var rc: Dictionary = reg_cards[ri]
 		var ry := 32 + ri * 28
@@ -310,17 +351,17 @@ func _build_left_column(parent: Control, data: CraftingData, hero: ItemModel, re
 		var rl: Dictionary = rp.look
 		var sws: Array = rl.get("swatch_hex", [])
 		for si in mini(4, sws.size()):
-			_add_rect(c2, Rect2(14 + si * 11, ry + 3, 10, 14), Color(String(sws[si])))
+			_add_rect(c2, Rect2(14 + si * 10, ry + 3, 9, 14), Color(String(sws[si])))
 		var q_str := ", ".join(rp.quirks) if not (rp.quirks as Array).is_empty() else "none"
-		_add_label(c2, Vector2(66, ry + 1), String(rc.biome), 11, COL_TEAL)
-		_add_label(c2, Vector2(158, ry + 1), String(rc.row.heat_source).replace("hs.", ""), 11, COL_ORANGE)
-		_add_label(c2, Vector2(242, ry + 1), "q=%d %s" % [int(rp.stats.quality), String(rp.stats.band)], 11, COL_GOLD)
-		_add_label(c2, Vector2(342, ry + 1), "dmg x%.3f" % float(rp.stats.dmg_mult), 11, COL_CREAM)
-		_add_label(c2, Vector2(414, ry + 1), q_str, 11, COL_MUTED)
+		_add_label(c2, Vector2(60, ry + 1), String(rc.biome), 11, COL_TEAL)
+		_add_label(c2, Vector2(150, ry + 1), String(rc.row.heat_source).replace("hs.", ""), 11, COL_ORANGE)
+		_add_label(c2, Vector2(232, ry + 1), "q=%d %s" % [int(rp.stats.quality), String(rp.stats.band)], 11, COL_GOLD)
+		_add_label(c2, Vector2(318, ry + 1), "dmg x%.3f" % float(rp.stats.dmg_mult), 11, COL_CREAM)
+		_add_label(c2, Vector2(388, ry + 1), q_str, 11, COL_MUTED)
 
 	# Card L3: Live Item Provenance & History Timeline
 	var c3 := _add_panel(parent, Rect2(16, 600, 528, 284), COL_PANEL, COL_BORDER)
-	_add_label(c3, Vector2(14, 8), "LIVE ITEM PROVENANCE & HISTORY TIMELINE  [PROMOTED]", 13, COL_GOLD)
+	_add_label(c3, Vector2(14, 8), "LIVE ITEM PROVENANCE & HISTORY TIMELINE  [%s]" % ("PROMOTED" if hero.promoted else "LEDGER"), 13, COL_GOLD)
 	_add_label(c3, Vector2(14, 28), "Maker: %s · Origin: %s (Yr %d) · Item Hash: %s" % [
 		hero.maker_name, hero.origin_settlement, hero.crafted_year, CraftRng.to_hex64(hero.item_hash())], 11, COL_TEAL)
 
@@ -356,7 +397,7 @@ func _build_middle_column(
 
 	# Dish 1: Fenfolk Smoked Eel
 	var d1 := _add_panel(m1, Rect2(12, 32, 484, 118), COL_SUB, Color("#343e52"))
-	_add_label(d1, Vector2(10, 6), "1. %s  (fenfolk · peat smokehouse)" % String(eel.display_name).capitalize(), 14, COL_CREAM)
+	_add_label(d1, Vector2(10, 6), "1. %s  (%s · %s)" % [String(eel.display_name).capitalize(), String(eel.eater_culture), String(eel.process_summary)], 13, COL_CREAM)
 	_add_label(d1, Vector2(10, 27), "Quality: %d (%s)  |  Harmony: fenfolk %.3f vs wellfolk %.3f  |  Keeps: %.0f d" % [
 		int(eel.quality), String(eel.band), float(eel.harmony), eel_well_harm, float(eel.spoil_days)], 11, COL_TEAL)
 	_add_label(d1, Vector2(10, 45), "Nutrition: %.2f  |  Fat: %.2f  |  Quirks: %s" % [
@@ -372,7 +413,7 @@ func _build_middle_column(
 
 	# Dish 2: Clanfolk Pepper Stew + Spoilage comparison
 	var d2 := _add_panel(m1, Rect2(12, 160, 484, 122), COL_SUB, Color("#343e52"))
-	_add_label(d2, Vector2(10, 6), "2. %s  (clanfolk · game + root + hot spice)" % String(stew.display_name).capitalize(), 14, COL_CREAM)
+	_add_label(d2, Vector2(10, 6), "2. %s  (%s · %s)" % [String(stew.display_name).capitalize(), String(stew.eater_culture), String(stew.process_summary)], 13, COL_CREAM)
 	_add_label(d2, Vector2(10, 27), "Doneness: %s (%.0f C)  |  Quality: %d (%s)  |  Harmony: %.3f" % [
 		String(stew.doneness).to_upper(), float(stew.core_temp_c), int(stew.quality), String(stew.band), float(stew.harmony)], 11, COL_GREEN)
 	var b_strs: Array[String] = []
@@ -405,11 +446,12 @@ func _build_middle_column(
 	if m_op.length() > 64:
 		m_op = m_op.substr(0, 61) + "..."
 	_add_label(a1, Vector2(10, 47), "Drink Op: %s" % m_op, 11, COL_GREEN)
-	_add_label(a1, Vector2(10, 67), "Side Notes: %s  |  Milk MatterSim: liquid, d=%.2f" % [
-		", ".join(milk_rem.side_effects), float((milk_rem.base_matter_props as Dictionary).get("density", 1.03))], 10, COL_MUTED)
+	var milk_mp: Dictionary = milk_rem.base_matter_props
+	_add_label(a1, Vector2(10, 67), "Side Notes: %s  |  Milk MatterSim: %s, d=%.2f" % [
+		", ".join(milk_rem.side_effects), String(milk_mp.get("phase", "?")), float(milk_mp.get("density", 0.0))], 10, COL_MUTED)
 
 	var a2 := _add_panel(m2, Rect2(12, 136, 484, 90), COL_SUB, Color("#343e52"))
-	_add_label(a2, Vector2(10, 6), "2. %s  [base.oil + reagent.ember · distil]" % String(fire_flask.display_name), 13, COL_ORANGE)
+	_add_label(a2, Vector2(10, 6), "2. %s  [%s · %s]" % [String(fire_flask.display_name), String(fire_flask.base), String(fire_flask.process)], 13, COL_ORANGE)
 	_add_label(a2, Vector2(10, 27), "Dominant: %s  |  Potency: %.3f  |  Volatility: %.2f  |  Burst: %.1fx" % [
 		String(fire_flask.dominant_substance), float(fire_flask.potency), float(fire_flask.volatility), float(fire_flask.burst_radius_mult)], 11, COL_CREAM)
 	var f_eff: Dictionary = fire_flask.effects[0] if not (fire_flask.effects as Array).is_empty() else {}
@@ -443,8 +485,9 @@ func _build_middle_column(
 		if gy > 195:
 			break
 		var git: ItemModel = git_v
-		_add_label(m3, Vector2(16, gy), "• [UNIQUE] %s  (owner_of_record=%d, %d history events)" % [
-			git.display_name, git.owner_of_record, git.history.size()], 11, COL_CREAM)
+		var ev_word := "event" if git.history.size() == 1 else "events"
+		_add_label(m3, Vector2(16, gy), "• [UNIQUE] %s  (owner_of_record=%d, %d history %s)" % [
+			git.display_name, git.owner_of_record, git.history.size(), ev_word], 11, COL_CREAM)
 		gy += 20
 	for comm_v: Variant in goblin_roll.commodities:
 		if gy > 195:
@@ -459,11 +502,15 @@ func _build_right_column(
 	parent: Control,
 	data: CraftingData,
 	ledger: ItemLedger,
+	hero_item: ItemModel,
+	trade_price_cp: int,
 	s1_isolated_pre: bool,
 	s1_hash_baseline: int,
 	s2_isolated_post: bool,
 	s2_hash_post: int,
-	roundtrip_ok: bool
+	roundtrip_ok: bool,
+	live_ex_ok: int,
+	live_bio_ok: int
 ) -> void:
 	var s0 := ledger.slot_state(0)
 	var s1 := ledger.slot_state(1)
@@ -472,24 +519,24 @@ func _build_right_column(
 
 	# Card R1: Slot 0 Per-Player Inventory Ledger
 	var r1 := _add_panel(parent, Rect2(1080, 68, 504, 512), COL_PANEL, COL_BORDER)
-	_add_label(r1, Vector2(14, 8), "PER-PLAYER ITEM LEDGER  [PLAYER SLOT 0 — ARIC]", 13, COL_GOLD)
+	_add_label(r1, Vector2(14, 8), "PER-PLAYER ITEM LEDGER  [PLAYER SLOT 0 — %s]" % String(s0.name).to_upper(), 13, COL_GOLD)
 	_add_label(r1, Vector2(14, 29), "Coin: %d cp  |  Items: %d  |  Cmd Seq: %d  |  Load: %.2f / %.0f kg" % [
 		int(s0.coin), s0_items.size(), int(s0.client_seq), float(s0.encumbrance_kg), ItemLedger.CARRY_CAPACITY_KG], 12, COL_TEAL)
 
 	# Encumbrance Meter
-	_add_rect(r1, Rect2(14, 52, 476, 12), Color("#0d1119"))
+	_add_rect(r1, Rect2(14, 50, 476, 10), Color("#0d1119"))
 	var enc_w := clampf(float(s0.load_frac), 0.0, 1.0) * 474.0
-	_add_rect(r1, Rect2(15, 53, enc_w, 10), COL_GREEN if float(s0.load_frac) < 0.6 else COL_ORANGE)
+	_add_rect(r1, Rect2(15, 51, enc_w, 8), COL_GREEN if float(s0.load_frac) < 0.6 else COL_ORANGE)
 
 	# Equipment Slots Box
-	var eq_box := _add_panel(r1, Rect2(14, 74, 476, 92), COL_SUB, Color("#343e52"))
-	_add_label(eq_box, Vector2(10, 5), "EQUIPPED SLOTS (inventory.json)", 11, COL_GOLD)
+	var eq_box := _add_panel(r1, Rect2(14, 67, 476, 78), COL_SUB, Color("#343e52"))
+	_add_label(eq_box, Vector2(10, 4), "EQUIPPED SLOTS (inventory.json)", 11, COL_GOLD)
 	var eq_map: Dictionary = s0.equipment
 	var eq_show := [
-		["Main Hand", "main_hand", 10, 27, 74],
-		["Back 0", "back_0", 252, 27, 304],
-		["Torso:Over", "torso:over", 10, 55, 74],
-		["Promoted", "_cap", 252, 55, 314],
+		["Main Hand", "main_hand", 10, 23, 74],
+		["Back 0", "back_0", 252, 23, 304],
+		["Torso:Over", "torso:over", 10, 48, 74],
+		["Promoted", "_cap", 252, 48, 314],
 	]
 	for es: Array in eq_show:
 		var lbl := String(es[0])
@@ -507,8 +554,8 @@ func _build_right_column(
 		_add_label(eq_box, Vector2(float(es[4]), float(es[3])), val_s, 11, COL_CREAM)
 
 	# Containers Usage Bars
-	var cont_box := _add_panel(r1, Rect2(14, 174, 476, 98), COL_SUB, Color("#343e52"))
-	_add_label(cont_box, Vector2(10, 5), "CONTAINERS  (volume, max_kg & preservation flags)", 11, COL_GOLD)
+	var cont_box := _add_panel(r1, Rect2(14, 152, 476, 88), COL_SUB, Color("#343e52"))
+	_add_label(cont_box, Vector2(10, 4), "CONTAINERS  (volume, max_kg & preservation flags)", 11, COL_GOLD)
 	var conts: Dictionary = s0.containers
 	var c_order: Array[String] = ["ct.belt_pouch", "ct.pack", "ct.salt_box"]
 	for ci in c_order.size():
@@ -521,35 +568,37 @@ func _build_right_column(
 			if it_c != null:
 				used_l += it_c.volume_l
 				used_kg += it_c.effective_weight_kg()
-		var cy := 25 + ci * 23
+		var cy := 22 + ci * 21
 		var flg := ", ".join(c.flags) if not (c.flags as Array).is_empty() else "standard"
-		if flg.length() > 24:
-			flg = flg.substr(0, 21) + "..."
+		var paren_idx := flg.find(" (")
+		if paren_idx > 0:
+			flg = flg.substr(0, paren_idx)
 		_add_label(cont_box, Vector2(10, cy), cid, 11, COL_TEAL)
-		_add_label(cont_box, Vector2(104, cy), "%d itm" % (c.item_ids as Array).size(), 11, COL_CREAM)
-		_add_label(cont_box, Vector2(148, cy), "%.2f/%.1f l" % [used_l, float(c.volume_l)], 11, COL_BLUE)
+		_add_label(cont_box, Vector2(102, cy), "%d itm" % (c.item_ids as Array).size(), 11, COL_CREAM)
+		_add_label(cont_box, Vector2(146, cy), "%.2f/%.1f l" % [used_l, float(c.volume_l)], 11, COL_BLUE)
 		_add_label(cont_box, Vector2(226, cy), "%.2f/%.0f kg" % [used_kg, float(c.max_kg)], 11, COL_CREAM)
-		_add_label(cont_box, Vector2(308, cy), "[%s]" % flg, 10, COL_MUTED)
+		_add_label(cont_box, Vector2(314, cy), "[%s]" % flg, 10, COL_MUTED)
 
-	# Inventory Items List
-	var inv_box := _add_panel(r1, Rect2(14, 280, 476, 134), COL_SUB, Color("#343e52"))
+	# Inventory Items List (shows all 7 Slot 0 records cleanly)
+	var inv_box := _add_panel(r1, Rect2(14, 247, 476, 174), COL_SUB, Color("#343e52"))
 	_add_label(inv_box, Vector2(10, 5), "SLOT 0 LEDGER ITEMS (%d records · ~40B core record)" % s0_items.size(), 11, COL_GOLD)
-	for ii in mini(5, s0_items.size()):
+	var show_n := mini(8, s0_items.size())
+	for ii in show_n:
 		var it := s0_items[ii]
-		var iy := 25 + ii * 21
+		var iy := 24 + ii * 20
 		var nm := it.display_name
-		if nm.length() > 32:
-			nm = nm.substr(0, 29) + "..."
+		if nm.length() > 34:
+			nm = nm.substr(0, 31) + "..."
 		_add_label(inv_box, Vector2(10, iy), "[%s]" % it.template_kind.to_upper(), 10, COL_GOLD)
 		_add_label(inv_box, Vector2(76, iy), nm, 11, COL_CREAM)
-		_add_label(inv_box, Vector2(344, iy), "%.2f kg" % it.effective_weight_kg(), 11, COL_TEAL)
-		_add_label(inv_box, Vector2(414, iy), String(it.condition.state), 11, COL_GREEN)
+		_add_label(inv_box, Vector2(348, iy), "%.2f kg" % it.effective_weight_kg(), 11, COL_TEAL)
+		_add_label(inv_box, Vector2(416, iy), String(it.condition.state), 11, COL_GREEN)
 
 	# Experimentation Journal & Knowledge
 	var kn: Dictionary = s0.knowledge
-	var kn_box := _add_panel(r1, Rect2(14, 422, 476, 80), COL_SUB, Color("#343e52"))
-	_add_label(kn_box, Vector2(10, 5), "EXPERIMENTATION JOURNAL & KNOWLEDGE [SLOT 0]", 11, COL_GOLD)
-	var nm_txt := "The silver almost took; a harsher quench or more dust."
+	var kn_box := _add_panel(r1, Rect2(14, 428, 476, 76), COL_SUB, Color("#343e52"))
+	_add_label(kn_box, Vector2(10, 4), "EXPERIMENTATION JOURNAL & KNOWLEDGE [SLOT 0]", 11, COL_GOLD)
+	var nm_txt := "(none)"
 	for je: Dictionary in kn.journal:
 		var nms: Array = je.get("near_misses", [])
 		if not nms.is_empty():
@@ -560,32 +609,38 @@ func _build_right_column(
 	for qi in mini(4, q_disc.size()):
 		q_shown.append(String(q_disc[qi]))
 	var q_line := ", ".join(q_shown) + (" (+%d more)" % (q_disc.size() - 4) if q_disc.size() > 4 else "")
-	_add_label(kn_box, Vector2(10, 24), "Skills: craft=%.0f  cooking=%.0f  alchemy=%.0f  |  Patterns: %d (3/3 obs)" % [
-		float(kn.skills.craft), float(kn.skills.cooking), float(kn.skills.alchemy), (kn.known_patterns as Array).size()], 11, COL_GREEN)
-	_add_label(kn_box, Vector2(10, 42), "Discovered Quirks: %s" % q_line, 11, COL_TEAL)
-	_add_label(kn_box, Vector2(10, 60), "Near-Miss Hint: \"%s\"" % nm_txt, 10, COL_GOLD)
+	var obs_map: Dictionary = kn.npc_observations
+	var max_obs := 0
+	for ok_k: Variant in obs_map:
+		max_obs = maxi(max_obs, int(obs_map[ok_k]))
+	_add_label(kn_box, Vector2(10, 22), "Skills: craft=%.0f  cooking=%.0f  alchemy=%.0f  |  Patterns: %d (%d/3 obs)" % [
+		float(kn.skills.craft), float(kn.skills.cooking), float(kn.skills.alchemy), (kn.known_patterns as Array).size(), max_obs], 11, COL_GREEN)
+	_add_label(kn_box, Vector2(10, 39), "Discovered Quirks: %s" % q_line, 11, COL_TEAL)
+	_add_label(kn_box, Vector2(10, 56), "Near-Miss Hint: \"%s\"" % nm_txt, 10, COL_GOLD)
 
 	# Card R2: Slot 1 & Slot 2 Multiplayer Isolation Indicator
 	var r2 := _add_panel(parent, Rect2(1080, 592, 504, 292), COL_PANEL, COL_BORDER)
 	_add_label(r2, Vector2(14, 8), "MULTIPLAYER_READY ISOLATION  [SLOT 1 & SLOT 2]", 13, COL_GOLD)
 
 	var p1_box := _add_panel(r2, Rect2(14, 32, 476, 104), COL_SUB, COL_GREEN if s1_isolated_pre else COL_RED)
-	_add_label(p1_box, Vector2(10, 6), "PLAYER SLOT 1 — BERA IRONHAND  (%s)" % ("ISOLATED PRE-TRADE" if s1_isolated_pre else "LEAK"), 12, COL_GREEN)
+	_add_label(p1_box, Vector2(10, 6), "PLAYER SLOT 1 — %s  (%s)" % [String(s1.name).to_upper(), "ISOLATED PRE-TRADE" if s1_isolated_pre else "LEAK"], 12, COL_GREEN if s1_isolated_pre else COL_RED)
 	_add_label(p1_box, Vector2(10, 26), "Pre-trade hash == baseline: %s  (0 leak during Slot 0 ops)" % CraftRng.to_hex64(s1_hash_baseline), 11, COL_CREAM)
-	_add_label(p1_box, Vector2(10, 46), "Trade Transfer: received 'Fen-Light' from Slot 0 for 40 cp", 11, COL_GOLD)
-	_add_label(p1_box, Vector2(10, 66), "Post-trade: %d item (PROMOTED, 9 events)  |  Coin: %d cp" % [
-		ledger.list_items(1).size(), int(s1.coin)], 11, COL_TEAL)
+	_add_label(p1_box, Vector2(10, 46), "Trade Transfer: received '%s' from Slot 0 for %d cp" % [hero_item.display_name, trade_price_cp], 11, COL_GOLD)
+	var s1_cnt := ledger.list_items(1).size()
+	_add_label(p1_box, Vector2(10, 66), "Post-trade: %d %s (%s, %d events)  |  Coin: %d cp" % [
+		s1_cnt, "item" if s1_cnt == 1 else "items", "PROMOTED" if hero_item.promoted else "ledger", hero_item.history.size(), int(s1.coin)], 11, COL_TEAL)
 	_add_label(p1_box, Vector2(10, 84), "Post-trade Slot 1 Hash: %s" % CraftRng.to_hex64(ledger.slot_hash(1)), 10, COL_MUTED)
 
 	var p2_box := _add_panel(r2, Rect2(14, 146, 476, 66), COL_SUB, COL_TEAL if s2_isolated_post else COL_RED)
-	_add_label(p2_box, Vector2(10, 6), "PLAYER SLOT 2 — CORIN (WITNESS SLOT · 100% UNTOUCHED)", 12, COL_TEAL)
+	_add_label(p2_box, Vector2(10, 6), "PLAYER SLOT 2 — %s (WITNESS SLOT · %s)" % [String(s2.name).to_upper(), "100% UNTOUCHED" if s2_isolated_post else "MUTATED"], 12, COL_TEAL if s2_isolated_post else COL_RED)
 	_add_label(p2_box, Vector2(10, 26), "Items: %d  |  Coin: %d cp  |  Journal: %d entries" % [
 		ledger.list_items(2).size(), int(s2.coin), (s2.knowledge.journal as Array).size()], 11, COL_CREAM)
-	_add_label(p2_box, Vector2(10, 45), "Hash Before == Hash After: %s  (MATCH)" % CraftRng.to_hex64(s2_hash_post), 10, COL_GREEN)
+	_add_label(p2_box, Vector2(10, 45), "Hash Before == Hash After: %s  (%s)" % [CraftRng.to_hex64(s2_hash_post), "MATCH" if s2_isolated_post else "MISMATCH"], 10, COL_GREEN if s2_isolated_post else COL_RED)
 
-	var foot := _add_panel(r2, Rect2(14, 222, 476, 58), Color("#14241c"), COL_GREEN)
-	_add_label(foot, Vector2(10, 7), "VERIFICATION: JSON Save/Load Round-Trip = %s" % ("BIT-IDENTICAL" if roundtrip_ok else "FAIL"), 12, COL_GREEN)
-	_add_label(foot, Vector2(10, 27), "Static Lint: 0 Player Singletons · 0 Unseeded RNG · 7/7 Examples · 37/37 Biomes", 11, COL_CREAM)
+	var foot := _add_panel(r2, Rect2(14, 222, 476, 58), Color("#14241c"), COL_GREEN if roundtrip_ok else COL_RED)
+	_add_label(foot, Vector2(10, 7), "VERIFICATION: JSON Save/Load Round-Trip = %s" % ("BIT-IDENTICAL" if roundtrip_ok else "FAIL"), 12, COL_GREEN if roundtrip_ok else COL_RED)
+	_add_label(foot, Vector2(10, 27), "Live Parity: %d/%d Examples · %d/%d Biomes · Slots Active: %d" % [
+		live_ex_ok, data.examples.size(), live_bio_ok, data.biome_profiles.size(), ledger.active_slots().size()], 11, COL_CREAM)
 
 
 func _event_color(kind: String) -> Color:
