@@ -1,0 +1,712 @@
+{
+ "schema": "realm-culture/1",
+ "id": "goblin_warren",
+ "kind": "monster_tribe",
+ "rollout": "M5",
+ "playable_origin": false,
+ "style_family": "mixed",
+ "language_family": "goblin",
+ "theme_text": "data/themes/fantasy/cultures/goblin_warren.json",
+ "seeding": {
+  "default_weight": 1.0,
+  "placement": "lair_sites_and_ruins",
+  "controlled_by": "factions.monster_tribes",
+  "homeland_biomes": {
+   "underdeep": 3.0,
+   "badlands": 1.5,
+   "witchwood": 1.0,
+   "deepwood": 1.0,
+   "karst": 1.0,
+   "warscar": 1.0,
+   "necropolis_plain": 0.8
+  },
+  "tolerated_families": {
+   "subterranean": 1.0,
+   "dark": 1.0,
+   "arid": 0.6,
+   "temperate": 0.5,
+   "highland": 0.6
+  },
+  "avoid_families": [],
+  "spread": "lairs",
+  "coast_bias": 0.0,
+  "river_bias": 0.0
+ },
+ "values": {
+  "cunning": 1.2,
+  "revelry": 0.5,
+  "vengeance": 0.8,
+  "commerce": 0.8,
+  "glory": 0.4
+ },
+ "trait_means": [
+  0,
+  -11,
+  -34,
+  16,
+  -2,
+  29,
+  8,
+  24
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "collector": 2.0,
+  "vanity": 1.6,
+  "vice:gambling": 1.5,
+  "fear:sunlight": 1.6,
+  "hate": 1.3,
+  "habit:cackle": 2.0
+ },
+ "role_bias": {
+  "soldier": 1.5,
+  "criminal": 2.0,
+  "artisan": 1.2,
+  "priest": 0.8,
+  "farmer": 0.3
+ },
+ "names": {
+  "scheme": "single_with_boast",
+  "lineage_inherit": "none",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} {family}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} {family}"
+  }
+ },
+ "epithet_bias": {
+  "thief": 2.0,
+  "cruel": 1.4,
+  "unlucky": 1.4
+ },
+ "architecture": {
+  "plan_shape": {
+   "ramshackle": 4,
+   "dug_in": 3
+  },
+  "proportions": {
+   "bay": 14,
+   "plate": 36,
+   "eave": 5,
+   "verge": 4,
+   "roof_pitch_deg": 40,
+   "plinth_h": 0,
+   "roof_thickness": 3,
+   "jetty": 2
+  },
+  "jitter": {
+   "bay": 2,
+   "plate": 3,
+   "crooked": 1.0
+  },
+  "masonry": {
+   "course": 4,
+   "block": 5,
+   "bond": 1,
+   "style": "rubble_mismatch"
+  },
+  "motifs": {
+   "brace": {
+    "cross": 2,
+    "straight": 2,
+    "none": 1
+   },
+   "gable": {
+    "spiked": 4,
+    "crooked": 2
+   },
+   "arch": {
+    "none": 3,
+    "round": 1
+   },
+   "window": {
+    "none": 2,
+    "slit": 2,
+    "round_porthole": 1
+   },
+   "door": {
+    "patched": 4,
+    "hide_flap": 2
+   },
+   "finial": {
+    "spike": 3,
+    "horns": 2
+   },
+   "chimney": {
+    "leaning": 3,
+    "smoke_hole": 2
+   }
+  },
+  "ornament_rates": {
+   "trophy_skulls": 0.6,
+   "bunting": 0.3,
+   "painted_strake": 0.2
+  },
+  "materials_default": {
+   "walls": [
+    "plank",
+    "canvas"
+   ],
+   "frame": "deadwood",
+   "roof": "shingle",
+   "foundation_type": "dug_in",
+   "roof_styles": [
+    {
+     "style": "canvas_patch",
+     "weight": 4
+    },
+    {
+     "style": "shingle_warped",
+     "weight": 2
+    },
+    {
+     "style": "thatch_ragged",
+     "weight": 2
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "canvas_patch",
+    "shingle_warped",
+    "stolen_slate"
+   ],
+   "infill": [
+    "canvas",
+    "plank",
+    "stolen_ashlar"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "stolen_door",
+     "flag_pole"
+    ],
+    "noble": [
+     "throne_of_junk",
+     "stolen_stained_glass"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "paint",
+    "rust"
+   ],
+   "shutters": [],
+   "limewash": []
+  },
+  "role_variants": {
+   "temple": "junk_chapel",
+   "hall": "boss_hall",
+   "tavern": "grog_pit",
+   "well": "drip_pool",
+   "market": "loot_heap",
+   "gallows": "hanging_cage",
+   "crypt": "bone_pile",
+   "mill": "squirrel_wheel",
+   "granary": "stash_hole",
+   "jail": "pit_with_grate"
+  },
+  "special_buildings": [
+   "loot_heap",
+   "fungus_farm",
+   "lookout_pole",
+   "rat_pen"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "tunnel_warren": 4,
+   "huddled": 2
+  },
+  "walls_bias": 1.0,
+  "firebreak_bias": 0.0,
+  "green_space": "loot_heap",
+  "dark_places": {
+   "burial": {
+    "midden_pit": 3,
+    "ossuary": 1
+   },
+   "execution": {
+    "hanging_cage": 2,
+    "arena": 2
+   },
+   "plague_pit": {
+    "midden_pit": 2
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "goblin": 5
+  },
+  "hair_groups": {
+   "black": 3,
+   "grey": 2,
+   "": 3
+  },
+  "hair_styles": {
+   "bald": 4,
+   "long": 2,
+   "tied": 1
+  },
+  "beards": {
+   "": 6,
+   "stubble": 1
+  },
+  "headwear": {
+   "": 3,
+   "hood": 2,
+   "brim": 2,
+   "cap": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "rag": 4.0
+    },
+    "trous": {
+     "rag": 2.0
+    },
+    "boot": {
+     "": 3.0,
+     "boot": 1.0
+    },
+    "belt": {
+     "rope": 1.0
+    },
+    "over": {
+     "": 4.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "rag": 2.0,
+     "leather": 2.0
+    },
+    "trous": {
+     "rag": 1.0,
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "": 3.0,
+     "fur": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "leather": 2.0,
+     "stolen_finery": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "fur": 2.0,
+     "coat": 1.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "damask": 2.0,
+     "plum": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "gold": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "rust",
+   "common": "rust",
+   "wealthy": "brass",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "one_stolen_fine_item_worn_wrong",
+   "tiers": [
+    "common",
+    "wealthy",
+    "noble"
+   ],
+   "rate": 0.7,
+   "dev_note": "e.g. a noble's damask doublet as a cape, a lady's hat on a warrior; drawn from looted items in the tribe's history (raids on named settlements show up as their clothes)."
+  },
+  "props": {
+   "shiv": 1.5,
+   "sack_of_loot": 1.4,
+   "pet_rat": 1.0,
+   "bone_necklace": 1.2
+  },
+  "body": {
+   "girth": [
+    0.85,
+    1.3
+   ],
+   "head_jitter": 2,
+   "scale": 0.8
+  },
+  "role_dress": {
+   "priest": {
+    "tunic": [
+     "damask"
+    ],
+    "props": [
+     "book_held_upside_down"
+    ]
+   }
+  }
+ },
+ "faith": {
+  "rollout": "M5",
+  "v1_fallback": {
+   "faith_tag": "faith.big_boss_god",
+   "temple_variant": "junk_chapel"
+  },
+  "structure": {
+   "monolatry": 3,
+   "mystery": 1
+  },
+  "deity_count": [
+   1,
+   3
+  ],
+  "anchors": [
+   {
+    "slot": "big_boss",
+    "domains": [
+     "war",
+     "loot"
+    ],
+    "substance": "heat",
+    "temperament": {
+     "hot": 70,
+     "greedy": 70
+    },
+    "symbol": "crown_of_spoons"
+   },
+   {
+    "slot": "the_shiny",
+    "domains": [
+     "trickery",
+     "luck"
+    ],
+    "substance": null,
+    "temperament": {
+     "honest": -70
+    },
+    "symbol": "polished_coin"
+   }
+  ],
+  "domain_bias": {
+   "war": 1.6,
+   "trickery": 2.0,
+   "fortune": 1.6
+  },
+  "temple": {
+   "form": "junk_chapel",
+   "placement": "deepest_room"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 3,
+   "loud_sermon": 2,
+   "procession": 1
+  },
+  "sanctified": [
+   "heat"
+  ],
+  "abhorred": [
+   "sanctity"
+  ],
+  "tolerance": 0.2,
+  "taboos": [
+   "fear:sunlight",
+   "collector:shiny"
+  ],
+  "dev_note": "Reference vignette: the goblin priest reading to empty pews (dungeon_chapel.gd) is this culture's temple at rest."
+ },
+ "holidays": [
+  {
+   "id": "loot_day",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.5,
+    "year_frac": 0.625
+   },
+   "duration_days": 1,
+   "activities": [
+    "feast",
+    "fair",
+    "contest"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 10,
+    "demand": {
+     "luxury": 0.5,
+     "drink": 2.0
+    },
+    "crime_mult": 2.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "The season's loot is heaped and squabbled over; raids on nearby settlements are more likely in the days before (raid_rate bump)."
+  },
+  {
+   "id": "moon_howl",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.5,
+    "year_frac": 0.375
+   },
+   "duration_days": 1,
+   "activities": [
+    "dance",
+    "bonfire"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 6,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 2.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Full-moon bonfire on the warren roof; howling heard for miles (barks in nearby settlements: 'Goblins are howling again')."
+  },
+  {
+   "id": "boss_birthday",
+   "anchor": {
+    "type": "chosen",
+    "by": "faction_leader",
+    "dev_note": "The boss declares it whenever they feel like it, sometimes twice a season."
+   },
+   "duration_days": 1,
+   "activities": [
+    "feast",
+    "inversion"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 8,
+    "demand": {},
+    "crime_mult": 1.5,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Everyone must bring the boss a present; the worst present-giver is thrown in the pit."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 0.5,
+   "council": 0.2,
+   "theocracy": 0.5,
+   "free_city": 0.0,
+   "chiefdom": 3.0
+  },
+  "succession_bias": {
+   "primogeniture": 0.3,
+   "elective": 0.5,
+   "strongest_claim": 3.0,
+   "_rollout": "strongest_claim is v2 (SIM_CONTRACT 6.7 allows Primogeniture and Elective in v1); until then its weight is added to elective (a chief chosen by the warband's acclaim)."
+  },
+  "policy_bias": {
+   "conscription": 2.0,
+   "tolls": 1.5,
+   "public_execution": 1.8
+  },
+  "punishments": {
+   "1": {
+    "pit": 3
+   },
+   "2": {
+    "pit": 3
+   },
+   "3": {
+    "pit": 2,
+    "hanging_cage": 1
+   },
+   "4": {
+    "hanging_cage": 2,
+    "arena": 1
+   },
+   "5": {
+    "arena": 2,
+    "eaten_threat": 1
+   }
+  },
+  "crime_severity": {
+   "theft_from_boss": 5,
+   "theft": 0,
+   "cowardice": 4,
+   "mockery_of_boss": 3,
+   "murder": 1
+  },
+  "trial": {
+   "boss_decides": 5
+  },
+  "blood_price": false,
+  "guest_right_days": 0,
+  "magic_law": {
+   "default": "free",
+   "substances": {
+    "heat": "free",
+    "cold": "free",
+    "charge": "free",
+    "water": "free",
+    "earth": "free",
+    "rot": "free",
+    "sanctity": "banned",
+    "mind": "free"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "voice",
+  "brigade_bias": 0.3,
+  "bucket_source": "drip_pool",
+  "firebreak_willingness": 0.0,
+  "rebuild_upgrade": 0.0,
+  "dev_note": "Goblins flee fires carrying as much loot as they can (Timid role everywhere). Warrens burn spectacularly; survivors rebuild bigger and worse."
+ },
+ "death_customs": {
+  "burial": {
+   "midden_pit": 3,
+   "ossuary": 1
+  },
+  "mourning_group": "rag",
+  "plague_response": {
+   "midden_pit": 2
+  },
+  "undead_attitude": "use",
+  "grave_goods": "none",
+  "wake": true
+ },
+ "reckoning": {
+  "mode": "regnal",
+  "fallback": "none",
+  "chronicler_slant": "boastful",
+  "count_unit": "bosses ago"
+ },
+ "heraldry": {
+  "tinctures": [
+   "rag",
+   "rust",
+   "paint",
+   "gold"
+  ],
+  "divisions": {
+   "plain": 2,
+   "splattered": 2
+  },
+  "charge_families": {
+   "beast": 2,
+   "weapon": 2,
+   "skull": 3
+  }
+ },
+ "biome_variants": {
+  "underdeep": {
+   "foundation_type": "dug_in",
+   "special_buildings": [
+    "goblin_market",
+    "fungus_farm"
+   ],
+   "dev_note": "The reference goblin den."
+  },
+  "badlands": {
+   "walls": [
+    "adobe",
+    "plank"
+   ],
+   "special_buildings": [
+    "lookout_pole"
+   ],
+   "dev_note": "Hoodoo-top lookouts and caves."
+  },
+  "warscar": {
+   "walls": [
+    "plank",
+    "char"
+   ],
+   "special_buildings": [
+    "salvage_heap"
+   ],
+   "dev_note": "Battlefield scavenger camps built of broken shields."
+  }
+ },
+ "p3_surfaces": [
+  "goblins wear loot from named raids: the reeve's hat from the village they burned",
+  "the priest reading to empty pews",
+  "boss's birthday declared on a whim; the worst present-giver goes in the pit",
+  "loot day: raids spike in the days before, warning rumours in nearby villages",
+  "a warren on fire empties as goblins run with sacks of loot"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

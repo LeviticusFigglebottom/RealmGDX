@@ -1,0 +1,830 @@
+{
+ "schema": "realm-culture/1",
+ "id": "forgefolk",
+ "kind": "people",
+ "rollout": "M8",
+ "playable_origin": true,
+ "style_family": "norse",
+ "language_family": "mountain",
+ "theme_text": "data/themes/fantasy/cultures/forgefolk.json",
+ "seeding": {
+  "default_weight": 0.8,
+  "homeland_biomes": {
+   "ashlands": 3.0,
+   "obsidian_fields": 2.0,
+   "crystal_barrens": 2.0,
+   "alpine": 1.5,
+   "underdeep": 1.5,
+   "redrock_canyon": 0.6
+  },
+  "tolerated_families": {
+   "volcanic": 1.0,
+   "arcane": 0.8,
+   "highland": 1.0,
+   "subterranean": 1.0,
+   "cold": 0.4
+  },
+  "avoid_families": [
+   "tropical",
+   "wetland"
+  ],
+  "spread": "mountain_holds",
+  "coast_bias": -0.3,
+  "river_bias": 0.2
+ },
+ "values": {
+  "craft": 1.2,
+  "stoicism": 0.8,
+  "ancestry": 0.7,
+  "honour": 0.6,
+  "thrift": 0.5
+ },
+ "trait_means": [
+  10,
+  -4,
+  27,
+  8,
+  10,
+  -12,
+  20,
+  -28
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "habit:whittle": 0.6,
+  "habit:polish_tools": 1.8,
+  "collector": 1.4,
+  "oath": 1.4,
+  "appetite:ale": 1.4,
+  "fear:open_water": 1.5,
+  "vanity": 1.1
+ },
+ "role_bias": {
+  "artisan": 2.2,
+  "miner": 2.5,
+  "farmer": 0.4,
+  "soldier": 1.1,
+  "merchant": 1.0,
+  "fisher": 0.2
+ },
+ "names": {
+  "scheme": "hold_and_craftname",
+  "lineage_inherit": "hold",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} {family}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{given} {family} ~of {hold}"
+  },
+  "craftname": {
+   "source": "best_skill",
+   "dev_note": "Adults gain a craft-name surname from their highest craft skill at 30 (Anvilhand, Gemcutter), replacing the birth surname: visible progression."
+  }
+ },
+ "epithet_bias": {
+  "rich": 1.3,
+  "founder": 1.3,
+  "maimed": 1.2
+ },
+ "architecture": {
+  "plan_shape": {
+   "dug_in": 3,
+   "rect": 3,
+   "long": 1
+  },
+  "proportions": {
+   "bay": 16,
+   "plate": 40,
+   "eave": 3,
+   "verge": 3,
+   "roof_pitch_deg": 20,
+   "plinth_h": 10,
+   "roof_thickness": 6,
+   "jetty": 0
+  },
+  "jitter": {
+   "bay": 0,
+   "plate": 0,
+   "crooked": 0.0
+  },
+  "masonry": {
+   "course": 5,
+   "block": 12,
+   "bond": 6,
+   "style": "basalt_ashlar"
+  },
+  "motifs": {
+   "brace": {
+    "none": 4
+   },
+   "gable": {
+    "plain": 2,
+    "hipped_end": 2
+   },
+   "arch": {
+    "rune_lintel": 4,
+    "corbelled": 2
+   },
+   "window": {
+    "slit": 3,
+    "small_square": 2
+   },
+   "door": {
+    "carved_portal": 3,
+    "low_stone": 2
+   },
+   "finial": {
+    "none": 3,
+    "spike": 1
+   },
+   "chimney": {
+    "vent_tower": 4,
+    "central_stack": 1
+   }
+  },
+  "ornament_rates": {
+   "rune_band": 0.7,
+   "flower_box": 0.05,
+   "tile_band": 0.2
+  },
+  "materials_default": {
+   "walls": [
+    "basalt",
+    "found"
+   ],
+   "frame": "iron",
+   "roof": "slab",
+   "foundation_type": "plinth",
+   "roof_styles": [
+    {
+     "style": "stone_slab_low",
+     "weight": 5
+    },
+    {
+     "style": "dome",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "stone_slab_low",
+    "stone_slab_low",
+    "copper_sheet"
+   ],
+   "infill": [
+    "found",
+    "basalt",
+    "basalt"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "bronze_door",
+     "carved_lintel"
+    ],
+    "noble": [
+     "statue_niche",
+     "hall_of_ancestors",
+     "copper_roof"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "copper",
+    "brass",
+    "rust"
+   ],
+   "shutters": [],
+   "limewash": []
+  },
+  "role_variants": {
+   "temple": "forge_temple",
+   "hall": "hold_hall",
+   "tavern": "alehall_cellar",
+   "well": "steam_cistern",
+   "market": "smithing_court",
+   "gallows": "slag_pit",
+   "crypt": "ancestor_hall",
+   "mill": "bellows_house",
+   "granary": "rock_cut_store",
+   "jail": "mine_cell",
+   "smithy": "vent_forge"
+  },
+  "special_buildings": [
+   "vent_forge",
+   "bathhouse",
+   "assay_house",
+   "ash_wall",
+   "name_pillars"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "terraced": 3,
+   "radial": 2,
+   "tunnel_warren": 1
+  },
+  "walls_bias": 1.4,
+  "firebreak_bias": 0.3,
+  "green_space": "smithing_court",
+  "dark_places": {
+   "burial": {
+    "ash_urn_wall": 3,
+    "ossuary": 2
+   },
+   "execution": {
+    "slag_pit": 1,
+    "block_and_axe": 2,
+    "exile_stone": 2
+   },
+   "plague_pit": {
+    "pyre": 3,
+    "sealed_quarter": 1
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin": 3,
+   "skin_olive": 2,
+   "skin_brown": 2,
+   "skin_fair": 1
+  },
+  "hair_groups": {
+   "black": 3,
+   "hair": 2,
+   "ginger": 1.5,
+   "grey": 1.5
+  },
+  "hair_styles": {
+   "tied": 4,
+   "bald": 2,
+   "short": 2
+  },
+  "beards": {
+   "long": 4,
+   "full": 3,
+   "": 0.5
+  },
+  "headwear": {
+   "cap": 3,
+   "": 3,
+   "hood": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "grey": 3.0,
+     "rag": 1.0
+    },
+    "trous": {
+     "trous": 2.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "apron": 3.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "grey": 2.0,
+     "wool": 1.0,
+     "madder": 1.0
+    },
+    "trous": {
+     "trous": 2.0,
+     "leather": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "apron": 3.0,
+     "coat": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "wool": 2.0,
+     "madder": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "apron": 1.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "damask": 2.0,
+     "madder": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "gold": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "iron",
+   "common": "copper",
+   "wealthy": "brass",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "leather_apron_with_tool_loops",
+   "tiers": [
+    "poor",
+    "common",
+    "wealthy"
+   ],
+   "rate": 0.8
+  },
+  "props": {
+   "hammer_on_belt": 1.6,
+   "tongs": 1.0,
+   "goggles": 0.8,
+   "beard_rings": 1.6
+  },
+  "body": {
+   "girth": [
+    1.05,
+    1.3
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "over": [
+     "apron"
+    ],
+    "props": [
+     "ritual_hammer"
+    ]
+   },
+   "guard": {
+    "props": [
+     "warhammer"
+    ]
+   },
+   "miner": {
+    "headwear": "cap",
+    "props": [
+     "pick",
+     "lamp"
+    ]
+   }
+  },
+  "dev_note": "Soot tint on hands and face for artisans (same path as the player's fire-casting morphology)."
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.under_forge",
+   "temple_variant": "forge_temple"
+  },
+  "structure": {
+   "ancestor_veneration": 3,
+   "pantheon": 2
+  },
+  "deity_count": [
+   3,
+   6
+  ],
+  "anchors": [
+   {
+    "slot": "smith_below",
+    "domains": [
+     "craft",
+     "fire",
+     "earth"
+    ],
+    "substance": "heat",
+    "temperament": {
+     "honest": 60,
+     "hot": -20
+    },
+    "symbol": "anvil"
+   },
+   {
+    "slot": "stone_mother",
+    "domains": [
+     "earth",
+     "ancestors"
+    ],
+    "substance": "earth",
+    "temperament": {
+     "loyal": 60,
+     "kind": 20
+    },
+    "symbol": "geode"
+   },
+   {
+    "slot": "cinder_wyrm",
+    "domains": [
+     "destruction",
+     "renewal"
+    ],
+    "substance": "heat",
+    "temperament": {
+     "hot": 80,
+     "kind": -40
+    },
+    "symbol": "coiled_serpent",
+    "feared": true
+   }
+  ],
+  "domain_bias": {
+   "craft": 2.5,
+   "earth": 2.0,
+   "fire": 1.8,
+   "ancestors": 1.8,
+   "sea": 0.1,
+   "growth": 0.5
+  },
+  "temple": {
+   "form": "forge_hall",
+   "placement": "over_vent"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 2,
+   "quenching": 3,
+   "name_carving": 2,
+   "silence": 1
+  },
+  "sanctified": [
+   "heat",
+   "earth"
+  ],
+  "abhorred": [
+   "water",
+   "rot"
+  ],
+  "tolerance": 0.6,
+  "taboos": [
+   "oath:makers_mark",
+   "fear:unquenched_blade"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "night_of_embers",
+   "anchor": {
+    "type": "season",
+    "season": "winter",
+    "at": 0.5,
+    "year_frac": 0.875
+   },
+   "duration_days": 1,
+   "activities": [
+    "silence",
+    "procession",
+    "vigil"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 5,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday",
+    "visible": "every fire and lamp in the settlement goes dark, then a procession carries flame from the temple forge house to house"
+   },
+   "dark": false,
+   "dev_note": "All fires are put out at dusk; the town sits in the dark until the priest relights each hearth from the temple forge. A household refused the flame (outlaws, oathbreakers) stays dark and cold."
+  },
+  {
+   "id": "quenching_day",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.3,
+    "year_frac": 0.075
+   },
+   "duration_days": 1,
+   "activities": [
+    "blessing",
+    "fair",
+    "contest"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 7,
+    "demand": {
+     "tool": 0.7,
+     "military": 0.8
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "New blades quenched in the temple trough and blessed; the master's contest picks the year's best piece (quality items appear in the market)."
+  },
+  {
+   "id": "ancestor_hammer",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.6,
+    "year_frac": 0.65
+   },
+   "duration_days": 2,
+   "activities": [
+    "visiting_dead",
+    "feast"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 4,
+    "demand": {
+     "drink": 1.8
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "The year's dead have their names carved into the name pillars; the chronicle's notable deaths are read aloud (a free book of local history for the player)."
+  },
+  {
+   "id": "wyrm_remembrance",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.7,
+    "year_frac": 0.425
+   },
+   "duration_days": 1,
+   "activities": [
+    "vigil",
+    "fast"
+   ],
+   "core": false,
+   "effects": {
+    "mood": -3,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": true,
+   "dev_note": "Remembering the eruption in the creation myth: no forges lit for a day. If the world myth's 'final_fire' promise is active, omen events are read as the Wyrm stirring."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 1.2,
+   "council": 1.6,
+   "theocracy": 0.6,
+   "free_city": 0.6,
+   "chiefdom": 0.8
+  },
+  "succession_bias": {
+   "primogeniture": 1.6,
+   "elective": 1.0
+  },
+  "policy_bias": {
+   "guild_charter": 2.2,
+   "tolls": 1.2,
+   "ancestor_rites": 1.6,
+   "conscription": 1.0,
+   "magic_license": 1.3,
+   "fire_watch": 0.6,
+   "open_market": 0.7
+  },
+  "punishments": {
+   "1": {
+    "fine": 4
+   },
+   "2": {
+    "fine": 2,
+    "debt_bondage": 2
+   },
+   "3": {
+    "debt_bondage": 2,
+    "exile": 2,
+    "name_striking": 1
+   },
+   "4": {
+    "name_striking": 2,
+    "exile": 2
+   },
+   "5": {
+    "beheading": 2,
+    "name_striking": 2
+   }
+  },
+  "crime_severity": {
+   "theft": 3,
+   "forgery": 4,
+   "poaching": 0,
+   "smuggling": 2,
+   "brawling": 1,
+   "arson": 2,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 4,
+   "blasphemy": 2,
+   "oathbreaking": 5,
+   "mark_forgery": 5
+  },
+  "trial": {
+   "guild_masters": 3,
+   "lord_judges": 1,
+   "oath": 1
+  },
+  "blood_price": false,
+  "guest_right_days": 1,
+  "dev_note": "'Name-striking' chisels a criminal's ancestors off the name pillars: visible on the pillar, and the person loses their lineage name in dialogue.",
+  "magic_law": {
+   "default": "licensed",
+   "substances": {
+    "heat": "free",
+    "cold": "feared",
+    "charge": "licensed",
+    "water": "feared",
+    "earth": "free",
+    "rot": "banned",
+    "sanctity": "licensed",
+    "mind": "banned"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "anvil",
+  "brigade_bias": 1.0,
+  "bucket_source": "steam_cistern",
+  "firebreak_willingness": 0.4,
+  "rebuild_upgrade": 0.0,
+  "dev_note": "Stone holds barely burn; the danger is the timber stores and the people inside. Smoke is the killer (fire.casualties weighting). Sand buckets, not water, at every forge."
+ },
+ "death_customs": {
+  "burial": {
+   "ash_urn_wall": 3,
+   "ossuary": 2
+  },
+  "mourning_group": "grey",
+  "plague_response": {
+   "pyre": 3,
+   "sealed_quarter": 1
+  },
+  "undead_attitude": "ward",
+  "grave_goods": "high",
+  "wake": true,
+  "name_pillars": true
+ },
+ "reckoning": {
+  "mode": "founding",
+  "fallback": "regnal",
+  "chronicler_slant": "ledger",
+  "count_unit": "years since the hold's first fire"
+ },
+ "heraldry": {
+  "tinctures": [
+   "madder",
+   "black",
+   "copper",
+   "gold",
+   "grey"
+  ],
+  "divisions": {
+   "plain": 2,
+   "per_chevron": 2,
+   "quarterly": 1
+  },
+  "charge_families": {
+   "tool": 4,
+   "geometric": 2,
+   "beast": 1
+  }
+ },
+ "biome_variants": {
+  "ashlands": {
+   "special_buildings": [
+    "vent_forge",
+    "bathhouse",
+    "ash_wall"
+   ],
+   "layout": "radial_away_from_cone",
+   "dev_note": "The reference hold: radial streets running away from the cone."
+  },
+  "obsidian_fields": {
+   "walls": [
+    "basalt",
+    "obsidian"
+   ],
+   "special_buildings": [
+    "knapping_yard",
+    "mirror_shrine"
+   ],
+   "dev_note": "Glass-faced halls; a knapping yard."
+  },
+  "crystal_barrens": {
+   "walls": [
+    "found",
+    "quartz"
+   ],
+   "special_buildings": [
+    "cutter_guild",
+    "lens_works"
+   ],
+   "dev_note": "Gem-cutter halls with lens towers."
+  },
+  "alpine": {
+   "walls": [
+    "found",
+    "slab"
+   ],
+   "foundation_type": "stone_footing",
+   "special_buildings": [
+    "pass_hospice"
+   ],
+   "dev_note": "Pass forts and mule stations."
+  },
+  "underdeep": {
+   "walls": [
+    "dstone",
+    "dtimber"
+   ],
+   "foundation_type": "dug_in",
+   "layout": "tunnel_warren",
+   "special_buildings": [
+    "mine_hall"
+   ],
+   "dev_note": "Deep holds lit by fungus and forge glow."
+  }
+ },
+ "p3_surfaces": [
+  "craft-names: adults take a surname from their best skill (Anvilhand), so you can tell who makes what",
+  "the Night of Embers: the town goes dark and fire is carried house to house",
+  "name pillars in the square list the dead; criminals' ancestors are chiselled off",
+  "maker's marks on every item from a forge town; forgery is a capital crime",
+  "squat basalt halls with vent-tower chimneys and rune lintels",
+  "soot-tinted hands and faces on artisans"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

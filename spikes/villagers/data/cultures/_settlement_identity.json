@@ -1,0 +1,94 @@
+{
+  "format": "realm-settlement-identity",
+  "schema_version": 1,
+  "status": "v1 2026-12-10 (fun review S2: 'two villages will feel the same in M4')",
+  "doc": "Every settlement gets a one-sentence identity DERIVED FROM ITS CHRONICLE AND MAP, not rolled from thin air: a 'known for', a local oddity/landmark, a local custom and a showcase notable. Planner stream CNT_SettlementIdentity (requested, 0x0B0E, registry content.settlement_identity, side planner, key = settlement id) breaks ties only. Knob settlement.identity_strength (requested, float 0-2, default 1): 0 = off, 2 = every slot filled and exaggerated in dressing. Culture and biome are culture-wide; this is what makes Ashby not Brookend inside one M4 valley.",
+  "slots": {
+    "known_for": {
+      "pick": "highest-scoring source below (score = importance x recency_weight x 1/how many nearby settlements share it); ties on CNT_SettlementIdentity",
+      "sources": [
+        {
+          "id": "good",
+          "from": "the settlement's top surplus goods tag (economy stock / production)",
+          "dressing": "the good is stacked outside half the houses; a carved sign of it over the inn",
+          "line": "identity.known_for.good"
+        },
+        {
+          "id": "disaster",
+          "from": "largest BuildingBurned/Flood/PlagueDeath/MonsterRaid cluster in its history",
+          "dressing": "a scorched beam kept as a memorial; stone rebuilt half of the street (fire remediation visible)",
+          "line": "identity.known_for.disaster"
+        },
+        {
+          "id": "famous_deed",
+          "from": "highest-importance Deed whose place is here (incl. NPC heroes and named monsters slain)",
+          "dressing": "a trophy (skull, banner) over the hall door; children play the story",
+          "line": "identity.known_for.deed"
+        },
+        {
+          "id": "founding",
+          "from": "Founded event gloss (the founding reason: ford, mine, shrine, refuge)",
+          "dressing": "the founding feature is the centre of the layout and has a plaque",
+          "line": "identity.known_for.founding"
+        },
+        {
+          "id": "notorious",
+          "from": "a dark event (Execution, Massacre, Desecration) and content.dark_places > 0",
+          "dressing": "the place is avoided; flowers left there anyway (C2 warm detail)",
+          "line": "identity.known_for.notorious"
+        }
+      ]
+    },
+    "oddity": {
+      "pick": "one of the kinds below whose condition holds, weighted by biome quirk and culture motif fit",
+      "kinds": [
+        {
+          "id": "odd_landmark",
+          "when": "a POI or unusual terrain cell within 300 m",
+          "dressing": "the landmark is incorporated (a house built against a giant's thighbone, a tree growing through the inn)"
+        },
+        {
+          "id": "animal_mascot",
+          "when": "livestock or a beast species common nearby",
+          "dressing": "one named animal everyone knows (a goose that guards the bridge); it is a real critter with a name and a bark line"
+        },
+        {
+          "id": "rivalry",
+          "when": "another settlement within 4 km of the same culture",
+          "dressing": "a painted insult on the boundary stone; prices 10% worse for the rivals"
+        },
+        {
+          "id": "obsession",
+          "when": "a resident notable with a strong quirk (love/fear/vice)",
+          "dressing": "the whole place has caught it: scarecrows everywhere, or every door painted blue"
+        },
+        {
+          "id": "monster_scar",
+          "when": "a lair within 3 km at stage >= 2, or a named monster in its history",
+          "dressing": "spiked fences on one side only; a wolf-pelt on the gate; the named beast's epithet is a local curse word"
+        }
+      ]
+    },
+    "custom": {
+      "pick": "one minor observance (_observances.json) promoted to 'what they are known for doing', plus one greeting/taboo line from culture law",
+      "dressing": "the observance runs twice as often here"
+    },
+    "showcase_notable": {
+      "pick": "the resident Person with the most extreme single quirk or trait pole (|pole| max), preferring roles the player meets (innkeeper, smith, priest, reeve)",
+      "surfaces": "named in the identity sentence; greets the player first; guaranteed first-meeting quirk tic (dialogue.quirk_hooks)"
+    }
+  },
+  "sentence": {
+    "symbol": "identity.sentence",
+    "form": "{settlement} - known for {known_for}; {oddity}; {showcase_notable} {quirk_clause}.",
+    "surfaces": [
+      "first sight of the settlement (journal line + a traveller bark)",
+      "inn smalltalk",
+      "maps and road signs ('Brookend, 2 mi - mind the goose')"
+    ]
+  },
+  "contact_sheet_gate": {
+    "doc": "Design gate for M4 (and lint for any generated valley): print each settlement's identity sentence; no two may share known_for source+value AND oddity kind; fail if they do and re-pick the second with the next-best source.",
+    "owner": "lead / M4 gate list"
+  }
+}

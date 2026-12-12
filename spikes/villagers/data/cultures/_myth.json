@@ -1,0 +1,509 @@
+{
+ "schema": "realm-myth/1",
+ "rollout": "M5 (sacred-site hooks at worldgen, pilgrim POIs); M7 (books, murals, temple dialogue, culture retellings and friction)",
+ "stream": "worldgen.lore (WG_Myth)",
+ "knobs": [
+  "culture.lore_variety [requested]",
+  "content.dark_events (read for debt_unpaid)",
+  "sim.injector_set (omen/prophet links are inert when off)"
+ ],
+ "beats": [
+  {
+   "id": "before",
+   "options": [
+    {
+     "tag": "grey_sea",
+     "w": 3
+    },
+    {
+     "tag": "great_silence",
+     "w": 2
+    },
+    {
+     "tag": "endless_night",
+     "w": 2
+    },
+    {
+     "tag": "the_egg",
+     "w": 2
+    },
+    {
+     "tag": "the_dreamer",
+     "w": 1,
+     "domains": [
+      "dreams"
+     ]
+    },
+    {
+     "tag": "the_long_frost",
+     "w": 1,
+     "requires": {
+      "biome_family_share": {
+       "cold": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "maker",
+   "options": [
+    {
+     "tag": "smith",
+     "w": 3,
+     "substance": "heat",
+     "domains": [
+      "craft",
+      "fire"
+     ]
+    },
+    {
+     "tag": "weaver",
+     "w": 2,
+     "substance": "mind",
+     "domains": [
+      "fate"
+     ]
+    },
+    {
+     "tag": "singer",
+     "w": 2,
+     "domains": [
+      "poetry"
+     ]
+    },
+    {
+     "tag": "twins",
+     "w": 2,
+     "domains": [
+      "sun",
+      "moon"
+     ],
+     "structure_bias": "dualist"
+    },
+    {
+     "tag": "great_beast",
+     "w": 2,
+     "domains": [
+      "beasts"
+     ]
+    },
+    {
+     "tag": "mother_tree",
+     "w": 2,
+     "substance": "earth",
+     "domains": [
+      "growth"
+     ]
+    },
+    {
+     "tag": "drowned_giant",
+     "w": 1,
+     "substance": "water",
+     "domains": [
+      "sea",
+      "death"
+     ]
+    },
+    {
+     "tag": "fire_wyrm",
+     "w": 1,
+     "substance": "heat",
+     "domains": [
+      "destruction"
+     ],
+     "requires": {
+      "biome_present": [
+       "ashlands",
+       "obsidian_fields"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "options": [
+    {
+     "tag": "hammered",
+     "w": 2,
+     "hook": "highest_peak"
+    },
+    {
+     "tag": "giant_body",
+     "w": 2,
+     "hook": "longest_ridge",
+     "after": {
+      "maker": [
+       "drowned_giant",
+       "great_beast"
+      ]
+     }
+    },
+    {
+     "tag": "sung",
+     "w": 2,
+     "hook": "largest_lake",
+     "after": {
+      "maker": [
+       "singer"
+      ]
+     }
+    },
+    {
+     "tag": "fished_up",
+     "w": 1,
+     "hook": "largest_island",
+     "requires": {
+      "biome_present": [
+       "archipelago"
+      ]
+     }
+    },
+    {
+     "tag": "spilled",
+     "w": 1,
+     "hook": "largest_lake"
+    },
+    {
+     "tag": "fallen_sky",
+     "w": 2,
+     "hook": "skyshard_or_crystal",
+     "requires": {
+      "biome_present": [
+       "skyshard_reach",
+       "crystal_barrens"
+      ]
+     }
+    },
+    {
+     "tag": "grown",
+     "w": 1,
+     "hook": "oldest_forest",
+     "requires": {
+      "biome_present": [
+       "deepwood",
+       "jungle"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "options": [
+    {
+     "tag": "clay",
+     "w": 3
+    },
+    {
+     "tag": "carved_wood",
+     "w": 2
+    },
+    {
+     "tag": "tears",
+     "w": 1
+    },
+    {
+     "tag": "sparks",
+     "w": 2,
+     "after": {
+      "maker": [
+       "smith",
+       "fire_wyrm"
+      ]
+     }
+    },
+    {
+     "tag": "from_beasts",
+     "w": 1
+    },
+    {
+     "tag": "dreamed",
+     "w": 1,
+     "after": {
+      "before": [
+       "the_dreamer"
+      ]
+     }
+    },
+    {
+     "tag": "washed_ashore",
+     "w": 1,
+     "requires": {
+      "coast": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "wound",
+   "options": [
+    {
+     "tag": "theft_of_fire",
+     "w": 3,
+     "culprit_domain": "trickery"
+    },
+    {
+     "tag": "kinslaying",
+     "w": 2,
+     "culprit_domain": "war"
+    },
+    {
+     "tag": "broken_oath",
+     "w": 2,
+     "culprit_domain": "justice"
+    },
+    {
+     "tag": "great_hunger",
+     "w": 2,
+     "culprit_domain": "harvest"
+    },
+    {
+     "tag": "sleeper_woke",
+     "w": 1,
+     "culprit_domain": "destruction"
+    },
+    {
+     "tag": "sky_cracked",
+     "w": 1,
+     "culprit_domain": "sky",
+     "requires": {
+      "biome_present": [
+       "skyshard_reach"
+      ]
+     }
+    },
+    {
+     "tag": "first_lie",
+     "w": 2,
+     "culprit_domain": "trickery"
+    }
+   ]
+  },
+  {
+   "id": "sundering",
+   "options": [
+    {
+     "tag": "gods_withdrew",
+     "w": 3
+    },
+    {
+     "tag": "gods_died",
+     "w": 2,
+     "hook": "largest_barrow_or_necropolis"
+    },
+    {
+     "tag": "gods_sleep_beneath",
+     "w": 2,
+     "hook": "deepest_cave_or_volcano"
+    },
+    {
+     "tag": "gods_walk_disguised",
+     "w": 2,
+     "effect": {
+      "value_bias_all": {
+       "hospitality": 0.2
+      },
+      "rumour_topic": "stranger_may_be_a_god"
+     }
+    },
+    {
+     "tag": "gods_imprisoned",
+     "w": 1,
+     "hook": "deepest_dungeon",
+     "effect": {
+      "quest_hook": "the_prison_of_the_god"
+     }
+    }
+   ]
+  },
+  {
+   "id": "promise",
+   "options": [
+    {
+     "tag": "return_at_omen",
+     "w": 3,
+     "effect": {
+      "injector": "omen",
+      "reinterpret": true
+     }
+    },
+    {
+     "tag": "chosen_one",
+     "w": 2,
+     "effect": {
+      "injector": "prophet",
+      "weight_mult": 1.5,
+      "player_can_be_proclaimed": true
+     }
+    },
+    {
+     "tag": "endless_cycle",
+     "w": 2,
+     "effect": {
+      "era_numbering": true
+     }
+    },
+    {
+     "tag": "final_fire",
+     "w": 1,
+     "effect": {
+      "cult_bias": "apocalypse",
+      "fire_events_read_as_signs": true
+     }
+    },
+    {
+     "tag": "debt_unpaid",
+     "w": 1,
+     "effect": {
+      "dark_events_mult": 1.2,
+      "rite": "periodic_offering"
+     }
+    },
+    {
+     "tag": "none",
+     "w": 1
+    }
+   ]
+  }
+ ],
+ "hooks": {
+  "highest_peak": {
+   "site_role": "shrine",
+   "selector": "max elevation cell on land",
+   "dev_note": "the maker's anvil / first mountain; pilgrim route"
+  },
+  "longest_ridge": {
+   "site_role": "landmark",
+   "selector": "longest connected ridge line",
+   "dev_note": "the giant's spine; standing stones along it"
+  },
+  "largest_lake": {
+   "site_role": "shrine",
+   "selector": "largest lake by area",
+   "dev_note": "the first note pooled / spilled cup"
+  },
+  "largest_island": {
+   "site_role": "shrine",
+   "selector": "largest island",
+   "dev_note": "the first fish caught"
+  },
+  "skyshard_or_crystal": {
+   "site_role": "landmark",
+   "selector": "centroid of skyshard_reach else crystal_barrens",
+   "dev_note": "where the sky fell"
+  },
+  "oldest_forest": {
+   "site_role": "shrine",
+   "selector": "largest deepwood/jungle patch",
+   "dev_note": "the first tree"
+  },
+  "largest_barrow_or_necropolis": {
+   "site_role": "burial",
+   "selector": "necropolis_plain centroid else largest barrow POI",
+   "dev_note": "the god's grave (undead weight up nearby)"
+  },
+  "deepest_cave_or_volcano": {
+   "site_role": "dungeon",
+   "selector": "deepest underdeep entrance else ashlands cone",
+   "dev_note": "the god sleeps below; tremor omens"
+  },
+  "deepest_dungeon": {
+   "site_role": "dungeon",
+   "selector": "deepest dungeon by dungeon.depth",
+   "dev_note": "the prison of the god; endgame quest hook"
+  }
+ },
+ "value_slants": {
+  "craft": {
+   "maker.smith": 3.0,
+   "land.hammered": 2.0,
+   "people.sparks": 2.0
+  },
+  "land_bond": {
+   "maker.mother_tree": 3.0,
+   "land.grown": 2.0,
+   "people.carved_wood": 2.0
+  },
+  "wanderlust": {
+   "people.washed_ashore": 2.5,
+   "maker.great_beast": 1.5
+  },
+  "vengeance": {
+   "wound.kinslaying": 2.5,
+   "promise.debt_unpaid": 2.0
+  },
+  "honour": {
+   "wound.broken_oath": 2.5
+  },
+  "cunning": {
+   "wound.theft_of_fire": 0.5,
+   "wound.first_lie": 0.4,
+   "maker.weaver": 1.5
+  },
+  "piety": {
+   "promise.return_at_omen": 2.0,
+   "sundering.gods_withdrew": 1.5
+  },
+  "glory": {
+   "promise.chosen_one": 2.5
+  },
+  "ancestry": {
+   "sundering.gods_died": 2.0,
+   "people.clay": 1.5
+  },
+  "stoicism": {
+   "promise.endless_cycle": 2.0
+  },
+  "secrecy": {
+   "sundering.gods_walk_disguised": 2.0,
+   "before.the_dreamer": 2.0
+  },
+  "hospitality": {
+   "sundering.gods_walk_disguised": 2.0
+  },
+  "learning": {
+   "maker.singer": 1.5,
+   "before.the_egg": 1.5
+  },
+  "order": {
+   "maker.twins": 1.5,
+   "promise.endless_cycle": 1.5
+  },
+  "revelry": {
+   "maker.singer": 2.0
+  },
+  "commerce": {
+   "wound.great_hunger": 1.5
+  },
+  "kinship": {
+   "wound.kinslaying": 1.5,
+   "maker.twins": 1.5
+  },
+  "valour": {
+   "promise.final_fire": 1.5,
+   "wound.sleeper_woke": 1.5
+  },
+  "mercy": {
+   "wound.great_hunger": 1.5,
+   "people.tears": 2.0
+  }
+ },
+ "algorithm": [
+  "World myth: for each beat b in order, drop options whose 'after' names an earlier beat whose chosen tag is not listed, and options whose 'requires' fail against world facts (biome_present = any cell of that biome; biome_family_share = fraction of land; coast = world has sea), then pick_weighted(w) on WG_Myth, entity 0, key = beat index, n = 0.",
+  "Hooks: when the chosen option names a hook, worldgen places a Site with that site_role at the selector's cell (or upgrades the POI already there) and tags it myth:<beat>.<tag>. These are the world's sacred places: pilgrims (Party kind Pilgrims) route to them.",
+  "Retellings: for each seeded culture c and each beat in ['maker', 'wound', 'promise'], keep the world choice with chance fidelity = clamp(1 - 0.35 x lore_variety, 0.2, 1); otherwise redraw with w' = w x product over c.values of (slant[v][beat.tag] ^ value_weight). Draws: WG_Myth, entity = culture index + 1, key = beat index.",
+  "Friction: if culture A's retold wound names a culprit_domain that is held by an anchor deity of culture B, A's people start with opinion -10 toward B's people (PPL opinion seed), and A's chronicles call B's patron the villain. Surfaced as dialogue ('their god stole the fire') and as heresy Situations where both live together.",
+  "Effects are applied once at worldgen: injector weights, value biases (added to every culture's values before trait means are computed), quest hooks, cult biases.",
+  "Text: theme _myth.json realises each beat from rule myth_<beat>_<tag> with ctx {maker, peak, lake, people, culture}; culture grammars may override any rule. Books and murals concatenate the 7 beats."
+ ],
+ "surfaces": [
+  "sacred Sites at real landmarks (the highest peak is 'the Anvil')",
+  "creation-myth books in temples, retold differently by each culture",
+  "temple murals (paintings as bay tokens on temple walls, one per beat)",
+  "NPC dialogue topic 'the old stories', coloured by culture",
+  "omens and prophets read through the myth's promise ('the return is at hand')",
+  "cross-culture friction about who caused the wound"
+ ]
+}

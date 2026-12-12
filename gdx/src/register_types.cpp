@@ -13,6 +13,7 @@
 #include "voxel_mover.h"
 #include "voxel_jobs.h"
 #include "terrain_streamer.h"
+#include "nav/voxel_nav.h"
 
 using namespace godot;
 
@@ -30,6 +31,7 @@ static void initialize_realm(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(VoxelCollisionJob);
 	GDREGISTER_CLASS(TerrainStreamer);
 	GDREGISTER_CLASS(PrefabCache);
+	GDREGISTER_CLASS(VoxelNav);
 }
 static void uninitialize_realm(ModuleInitializationLevel p_level) {}
 

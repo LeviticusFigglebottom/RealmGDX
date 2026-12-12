@@ -1,0 +1,811 @@
+{
+ "schema": "realm-culture/1",
+ "id": "wellfolk",
+ "kind": "people",
+ "rollout": "M8",
+ "playable_origin": true,
+ "style_family": "mixed",
+ "language_family": "desert",
+ "theme_text": "data/themes/fantasy/cultures/wellfolk.json",
+ "seeding": {
+  "default_weight": 0.8,
+  "homeland_biomes": {
+   "desert_dunes": 2.0,
+   "oasis": 3.0,
+   "redrock_canyon": 1.5,
+   "badlands": 1.0,
+   "savanna": 0.8,
+   "river_delta": 0.8
+  },
+  "tolerated_families": {
+   "hot": 1.0,
+   "arid": 1.0,
+   "wetland": 0.4,
+   "coastal": 0.6
+  },
+  "avoid_families": [
+   "cold",
+   "tropical"
+  ],
+  "spread": "oasis_nodes",
+  "coast_bias": 0.0,
+  "river_bias": 0.6
+ },
+ "values": {
+  "hospitality": 1.2,
+  "commerce": 0.8,
+  "piety": 0.6,
+  "learning": 0.5,
+  "honour": 0.5,
+  "thrift": 0.4
+ },
+ "trait_means": [
+  5,
+  24,
+  12,
+  -2,
+  16,
+  12,
+  14,
+  -6
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "curious": 1.4,
+  "collector": 1.4,
+  "habit:recite": 1.6,
+  "vice:gambling": 0.7,
+  "appetite:sweets": 1.6,
+  "love:stars": 1.5
+ },
+ "role_bias": {
+  "merchant": 2.0,
+  "scholar": 1.5,
+  "artisan": 1.3,
+  "farmer": 0.7,
+  "herder": 1.0
+ },
+ "names": {
+  "scheme": "nisba",
+  "lineage_inherit": "father_name",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} ~sa {parent} {nisba}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} ~sa {parent} {nisba}"
+  },
+  "nisba_from": "origin_settlement"
+ },
+ "epithet_bias": {
+  "rich": 1.4,
+  "watchful": 1.3,
+  "good": 1.3
+ },
+ "architecture": {
+  "plan_shape": {
+   "courtyard": 5,
+   "rect": 2
+  },
+  "proportions": {
+   "bay": 14,
+   "plate": 46,
+   "eave": 1,
+   "verge": 1,
+   "roof_pitch_deg": 0,
+   "plinth_h": 4,
+   "roof_thickness": 3,
+   "jetty": 0,
+   "parapet": 4
+  },
+  "jitter": {
+   "bay": 0,
+   "plate": 1,
+   "crooked": 0.0
+  },
+  "masonry": {
+   "course": 4,
+   "block": 8,
+   "bond": 4,
+   "style": "plastered_block"
+  },
+  "motifs": {
+   "brace": {
+    "none": 5
+   },
+   "gable": {
+    "dome_end": 3,
+    "plain": 2
+   },
+   "arch": {
+    "pointed": 3,
+    "horseshoe": 2
+   },
+   "window": {
+    "lattice": 4,
+    "arched": 2,
+    "slit": 1
+   },
+   "door": {
+    "double_arched": 3,
+    "carved_portal": 2
+   },
+   "finial": {
+    "orb": 2,
+    "none": 2
+   },
+   "chimney": {
+    "none": 3,
+    "vent_tower": 1
+   }
+  },
+  "ornament_rates": {
+   "tile_band": 0.6,
+   "windcatcher": 0.4,
+   "flower_box": 0.1
+  },
+  "materials_default": {
+   "walls": [
+    "sandstone",
+    "adobe"
+   ],
+   "frame": "palmtrunk",
+   "roof": "adobe",
+   "foundation_type": "stone_footing",
+   "roof_styles": [
+    {
+     "style": "flat_mud",
+     "weight": 4
+    },
+    {
+     "style": "dome",
+     "weight": 3
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "flat_mud",
+    "dome",
+    "dome"
+   ],
+   "infill": [
+    "adobe",
+    "sandstone",
+    "tilework"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "windcatcher",
+     "tile_band",
+     "fountain_court"
+    ],
+    "noble": [
+     "tilework_facade",
+     "garden_court",
+     "minaret_tower"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "woad",
+    "indigo",
+    "moss_dye"
+   ],
+   "shutters": [
+    "woad"
+   ],
+   "limewash": [
+    "whitewash",
+    "limewash_ochre"
+   ]
+  },
+  "role_variants": {
+   "temple": "domed_spring_house",
+   "hall": "courtyard_palace",
+   "tavern": "caravanserai",
+   "well": "covered_well",
+   "market": "covered_bazaar",
+   "gallows": "gate_post",
+   "crypt": "domed_tomb",
+   "mill": "water_wheel_noria",
+   "granary": "tower_granary",
+   "jail": "well_prison"
+  },
+  "special_buildings": [
+   "water_court",
+   "caravanserai",
+   "qanat_head",
+   "windcatcher",
+   "star_tower",
+   "hammam"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "compact_walled": 4,
+   "radial": 2
+  },
+  "walls_bias": 1.4,
+  "firebreak_bias": 0.6,
+  "green_space": "water_court",
+  "dark_places": {
+   "burial": {
+    "domed_tomb": 2,
+    "churchyard": 2,
+    "sky_platform": 0.3
+   },
+   "execution": {
+    "gate_post": 2,
+    "block_and_axe": 1,
+    "exile_stone": 2
+   },
+   "plague_pit": {
+    "sealed_quarter": 2,
+    "pit": 1
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin_brown": 4,
+   "skin_olive": 3,
+   "skin_deep": 2,
+   "skin": 0.5
+  },
+  "hair_groups": {
+   "black": 5,
+   "hair": 2,
+   "grey": 0.5
+  },
+  "hair_styles": {
+   "long": 2,
+   "tied": 2,
+   "short": 3
+  },
+  "beards": {
+   "full": 3,
+   "": 2,
+   "long": 2
+  },
+  "headwear": {
+   "hood": 5,
+   "": 1,
+   "cap": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "undyed": 3.0,
+     "linen": 1.0
+    },
+    "trous": {
+     "": 2.0,
+     "undyed": 1.0
+    },
+    "boot": {
+     "": 1.0,
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "undyed": 2.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "linen": 3.0,
+     "undyed": 1.0,
+     "indigo": 1.0
+    },
+    "trous": {
+     "": 2.0,
+     "linen": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "saffron": 1.0,
+     "madder": 1.0
+    },
+    "over": {
+     "linen": 2.0,
+     "indigo": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "linen": 2.0,
+     "indigo": 2.0,
+     "saffron": 1.0
+    },
+    "trous": {
+     "": 2.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "saffron": 2.0
+    },
+    "over": {
+     "indigo": 2.0,
+     "linen": 1.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "indigo": 2.0,
+     "damask": 2.0
+    },
+    "trous": {
+     "": 2.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "gold": 1.0
+    },
+    "over": {
+     "damask": 1.0,
+     "saffron": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "copper",
+   "common": "copper",
+   "wealthy": "brass",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "head_wrap_and_veil",
+   "tiers": [
+    "poor",
+    "common",
+    "wealthy",
+    "noble"
+   ],
+   "rate": 0.9
+  },
+  "props": {
+   "prayer_beads": 1.2,
+   "water_skin": 1.6,
+   "brass_coffee_pot": 1.0,
+   "astrolabe": 0.3
+  },
+  "body": {
+   "girth": [
+    0.85,
+    1.15
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "tunic": [
+     "linen"
+    ],
+    "over": [
+     "linen"
+    ]
+   },
+   "guard": {
+    "tunic": [
+     "indigo"
+    ],
+    "props": [
+     "curved_blade"
+    ]
+   },
+   "scholar": {
+    "props": [
+     "astrolabe"
+    ]
+   }
+  }
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.one_spring",
+   "temple_variant": "domed_spring_house"
+  },
+  "structure": {
+   "monolatry": 4,
+   "pantheon": 1
+  },
+  "deity_count": [
+   1,
+   3
+  ],
+  "anchors": [
+   {
+    "slot": "the_spring",
+    "domains": [
+     "water",
+     "mercy",
+     "justice"
+    ],
+    "substance": "water",
+    "temperament": {
+     "kind": 60,
+     "honest": 60
+    },
+    "symbol": "eight_pointed_star_over_wave"
+   },
+   {
+    "slot": "star_saints",
+    "domains": [
+     "knowledge",
+     "roads"
+    ],
+    "substance": "sanctity",
+    "temperament": {
+     "honest": 40,
+     "hot": -40
+    },
+    "symbol": "star_chart",
+    "kind": "intercessors"
+   }
+  ],
+  "domain_bias": {
+   "water": 2.5,
+   "knowledge": 1.6,
+   "trade": 1.4,
+   "roads": 1.4,
+   "war": 0.5,
+   "storm": 0.3
+  },
+  "temple": {
+   "form": "dome_court",
+   "placement": "over_spring"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "ablution": 3,
+   "fast": 2,
+   "recitation": 2,
+   "procession": 1
+  },
+  "sanctified": [
+   "water",
+   "sanctity"
+  ],
+  "abhorred": [
+   "rot"
+  ],
+  "tolerance": 0.8,
+  "taboos": [
+   "oath:guest_bread_and_salt",
+   "fear:wasting_water"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "night_of_wells",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.5,
+    "year_frac": 0.375
+   },
+   "duration_days": 1,
+   "activities": [
+    "blessing",
+    "lantern_float",
+    "feast"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 8,
+    "demand": {
+     "food": 1.3
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Every well is blessed and hung with lamps; water is given free to anyone who asks, including enemies."
+  },
+  {
+   "id": "dry_month_fast",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.1,
+    "year_frac": 0.275
+   },
+   "duration_days": 20,
+   "activities": [
+    "fast"
+   ],
+   "core": true,
+   "effects": {
+    "mood": -1,
+    "demand": {
+     "food": 0.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "nocturnal_market",
+    "visible": "markets open after dusk, streets empty at noon"
+   },
+   "dark": false,
+   "dev_note": "For twenty days nobody eats in daylight; the town sleeps through noon and the market moves to the night. Breaking the fast publicly costs opinion."
+  },
+  {
+   "id": "caravan_return",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.4,
+    "year_frac": 0.6
+   },
+   "duration_days": 3,
+   "activities": [
+    "fair",
+    "feast",
+    "dance"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 9,
+    "demand": {
+     "luxury": 0.6,
+     "drink": 1.4
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "When the great caravan comes home: luxury prices drop, foreign merchants and musicians fill the bazaar."
+  },
+  {
+   "id": "star_festival",
+   "anchor": {
+    "type": "season",
+    "season": "winter",
+    "at": 0.6,
+    "year_frac": 0.9
+   },
+   "duration_days": 1,
+   "activities": [
+    "vigil",
+    "procession"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 4,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "The town climbs to the roofs and star tower to watch a predicted meteor shower; scholars gain fame if the prediction holds (omen injector tie)."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 1.2,
+   "council": 1.4,
+   "theocracy": 1.2,
+   "free_city": 1.4,
+   "chiefdom": 0.5
+  },
+  "succession_bias": {
+   "primogeniture": 1.0,
+   "elective": 1.3
+  },
+  "policy_bias": {
+   "water_rights": 2.5,
+   "guest_right": 2.2,
+   "open_market": 1.6,
+   "tolls": 1.3,
+   "temple_sanctuary": 1.5,
+   "magic_license": 1.2,
+   "forest_law": 0.1
+  },
+  "punishments": {
+   "1": {
+    "fine": 4
+   },
+   "2": {
+    "fine": 2,
+    "flogging": 2
+   },
+   "3": {
+    "branding": 2,
+    "exile": 2
+   },
+   "4": {
+    "exile": 2,
+    "beheading": 1
+   },
+   "5": {
+    "beheading": 2
+   }
+  },
+  "crime_severity": {
+   "theft": 3,
+   "water_theft": 5,
+   "poaching": 0,
+   "smuggling": 2,
+   "brawling": 1,
+   "arson": 4,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 4,
+   "blasphemy": 3,
+   "guest_harm": 5,
+   "oathbreaking": 3
+  },
+  "trial": {
+   "judge": 3,
+   "elders": 2,
+   "oath": 1
+  },
+  "blood_price": true,
+  "guest_right_days": 3,
+  "magic_law": {
+   "default": "licensed",
+   "substances": {
+    "heat": "licensed",
+    "cold": "free",
+    "charge": "feared",
+    "water": "licensed",
+    "earth": "licensed",
+    "rot": "banned",
+    "sanctity": "free",
+    "mind": "feared"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "voice",
+  "brigade_bias": 0.8,
+  "bucket_source": "covered_well",
+  "firebreak_willingness": 0.5,
+  "rebuild_upgrade": 0.4,
+  "dev_note": "Stone and mud barely burn, but palm-beam roofs and bazaar awnings do; water for fires is rationed by the well warden, so arguing about it is part of the scene."
+ },
+ "death_customs": {
+  "burial": {
+   "domed_tomb": 2,
+   "churchyard": 2
+  },
+  "mourning_group": "linen",
+  "plague_response": {
+   "sealed_quarter": 2,
+   "pit": 1
+  },
+  "undead_attitude": "ward",
+  "grave_goods": "low",
+  "wake": false,
+  "burial_within_day": true
+ },
+ "reckoning": {
+  "mode": "myth_epoch",
+  "fallback": "regnal",
+  "chronicler_slant": "scholarly",
+  "count_unit": "years since the First Spring"
+ },
+ "heraldry": {
+  "tinctures": [
+   "indigo",
+   "saffron",
+   "linen",
+   "moss_dye",
+   "gold"
+  ],
+  "divisions": {
+   "plain": 2,
+   "geometric_star": 2,
+   "bordure": 1
+  },
+  "charge_families": {
+   "geometric": 4,
+   "celestial": 3,
+   "plant": 1
+  }
+ },
+ "biome_variants": {
+  "oasis": {
+   "special_buildings": [
+    "water_court",
+    "qanat_head",
+    "caravanserai"
+   ],
+   "dev_note": "The reference water-court town."
+  },
+  "redrock_canyon": {
+   "walls": [
+    "redrock",
+    "adobe"
+   ],
+   "foundation_type": "cliff_cut",
+   "layout": "terraced",
+   "dev_note": "Cliff dwellings with carved fronts."
+  },
+  "river_delta": {
+   "walls": [
+    "mudbrick"
+   ],
+   "special_buildings": [
+    "water_wheel_noria",
+    "canal_bridge"
+   ],
+   "dev_note": "River towns of mudbrick with norias."
+  },
+  "savanna": {
+   "walls": [
+    "daub",
+    "adobe"
+   ],
+   "roof": "thatch",
+   "dev_note": "Mud courtyard compounds with thatched rooms."
+  },
+  "desert_dunes": {
+   "walls": [
+    "sandstone"
+   ],
+   "special_buildings": [
+    "windcatcher",
+    "cistern"
+   ],
+   "dev_note": "Walled dune towns built around a deep cistern."
+  }
+ },
+ "p3_surfaces": [
+  "names give father and home town (Daramir sa Kasir Sefzirai): you can tell where people come from",
+  "domes and windcatchers on the skyline; courtyards around a fountain",
+  "the Dry Month: twenty days when the town sleeps at noon and trades at night",
+  "free water for anyone on the Night of Wells, even an enemy",
+  "water theft is a capital crime; well wardens ration it during fires",
+  "guests are untouchable for three days after sharing bread and salt"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

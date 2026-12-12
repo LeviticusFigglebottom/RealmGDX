@@ -1,0 +1,811 @@
+{
+ "schema": "realm-culture/1",
+ "id": "fenfolk",
+ "kind": "people",
+ "rollout": "v1",
+ "playable_origin": true,
+ "style_family": "anglo",
+ "language_family": "lowland",
+ "theme_text": "data/themes/fantasy/cultures/fenfolk.json",
+ "seeding": {
+  "default_weight": 0.9,
+  "homeland_biomes": {
+   "fen": 3.0,
+   "lakeland": 2.5,
+   "salt_marsh": 2.5,
+   "river_delta": 1.5,
+   "mangrove": 0.4
+  },
+  "tolerated_families": {
+   "wetland": 1.0,
+   "coastal": 0.9,
+   "temperate": 0.6
+  },
+  "avoid_families": [
+   "arid",
+   "volcanic",
+   "highland"
+  ],
+  "spread": "waterways",
+  "coast_bias": 0.3,
+  "river_bias": 0.9
+ },
+ "values": {
+  "thrift": 0.8,
+  "land_bond": 0.7,
+  "secrecy": 0.6,
+  "craft": 0.6,
+  "kinship": 0.5,
+  "stoicism": 0.4
+ },
+ "trait_means": [
+  -4,
+  10,
+  -3,
+  5,
+  7,
+  -14,
+  18,
+  -21
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "habit:whittle": 1.2,
+  "habit:pipe_smoking": 1.6,
+  "secret": 1.5,
+  "fear:water": 0.1,
+  "collector": 1.3,
+  "appetite:fish": 1.8
+ },
+ "role_bias": {
+  "fisher": 2.0,
+  "farmer": 1.0,
+  "artisan": 1.2,
+  "herder": 0.7,
+  "merchant": 1.1
+ },
+ "names": {
+  "scheme": "toponymic",
+  "lineage_inherit": "paternal",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} {family}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} {family}"
+  }
+ },
+ "epithet_bias": {
+  "fire_tamer": 1.6,
+  "rich": 1.3
+ },
+ "architecture": {
+  "plan_shape": {
+   "stilted_rect": 3,
+   "rect": 2,
+   "long": 1
+  },
+  "proportions": {
+   "bay": 15,
+   "plate": 40,
+   "eave": 6,
+   "verge": 4,
+   "roof_pitch_deg": 60,
+   "plinth_h": 2,
+   "roof_thickness": 5,
+   "jetty": 0
+  },
+  "jitter": {
+   "bay": 1,
+   "plate": 1,
+   "crooked": 0.2
+  },
+  "masonry": {
+   "course": 3,
+   "block": 6,
+   "bond": 3,
+   "style": "brick"
+  },
+  "motifs": {
+   "brace": {
+    "straight": 3,
+    "cross": 1
+   },
+   "gable": {
+    "stepped": 3,
+    "plain": 3
+   },
+   "arch": {
+    "none": 3,
+    "round": 1
+   },
+   "window": {
+    "shuttered": 3,
+    "leaded_diamond": 1,
+    "small_square": 1
+   },
+   "door": {
+    "plank_strap": 3
+   },
+   "finial": {
+    "none": 2,
+    "lantern": 1
+   },
+   "chimney": {
+    "gable_end": 3,
+    "leaning": 1
+   }
+  },
+  "ornament_rates": {
+   "painted_strake": 0.4,
+   "flower_box": 0.3
+  },
+  "materials_default": {
+   "walls": [
+    "plank",
+    "plast"
+   ],
+   "frame": "oak",
+   "roof": "reed",
+   "foundation_type": "stilts",
+   "roof_styles": [
+    {
+     "style": "reed_thatch",
+     "weight": 6
+    },
+    {
+     "style": "slate",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "reed_thatch",
+    "reed_thatch",
+    "slate"
+   ],
+   "infill": [
+    "plank",
+    "plast",
+    "brick"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "stepped_gable",
+     "brick_ground_floor"
+    ],
+    "noble": [
+     "stepped_gable",
+     "canal_frontage",
+     "carved_bay"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "paint",
+    "moss_dye"
+   ],
+   "shutters": [
+    "paint",
+    "tunic"
+   ],
+   "limewash": [],
+   "tarred_walls": [
+    "tar"
+   ]
+  },
+  "role_variants": {
+   "temple": "dike_chapel",
+   "hall": "polder_hall",
+   "tavern": "eel_house",
+   "well": "rain_cistern",
+   "market": "boat_market",
+   "gallows": "sluice_gibbet",
+   "crypt": "bog_ground",
+   "mill": "windmill",
+   "granary": "raised_loft",
+   "jail": "drowning_cell",
+   "dock": "jetty"
+  },
+  "special_buildings": [
+   "windmill",
+   "eel_trap",
+   "peat_stack",
+   "causeway_gate",
+   "dike_watch"
+  ]
+ },
+ "settlement": {
+  "layout": {
+   "linear": 4,
+   "organic": 1
+  },
+  "walls_bias": 0.4,
+  "firebreak_bias": 1.2,
+  "green_space": "boat_market",
+  "dark_places": {
+   "burial": {
+    "bog": 3,
+    "churchyard": 1
+   },
+   "execution": {
+    "drowning_cage": 3,
+    "gibbet_road": 1
+   },
+   "plague_pit": {
+    "bog_sinking": 2,
+    "quarantine_isle": 2
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin_fair": 3,
+   "skin": 3,
+   "skin_olive": 1
+  },
+  "hair_groups": {
+   "blond": 3,
+   "hair": 3,
+   "ginger": 1
+  },
+  "hair_styles": {
+   "short": 3,
+   "tied": 3,
+   "long": 1
+  },
+  "beards": {
+   "": 3,
+   "full": 2,
+   "stubble": 2
+  },
+  "headwear": {
+   "brim": 4,
+   "cap": 2,
+   "": 2
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "undyed": 3.0,
+     "canvas": 2.0
+    },
+    "trous": {
+     "canvas": 2.0,
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "": 2.0,
+     "apron": 2.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "undyed": 2.0,
+     "wool": 2.0,
+     "mustard": 1.0
+    },
+    "trous": {
+     "trous": 2.0,
+     "black": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "belt": 1.0
+    },
+    "over": {
+     "apron": 2.0,
+     "coat": 2.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "black": 3.0,
+     "linen": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 3.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "black": 3.0,
+     "damask": 1.0
+    },
+    "trous": {
+     "black": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "leather": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "iron",
+   "common": "iron",
+   "wealthy": "brass",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "starched_collar",
+   "tiers": [
+    "wealthy",
+    "noble"
+   ],
+   "rate": 0.7
+  },
+  "props": {
+   "clay_pipe": 1.8,
+   "eel_spear": 1.2,
+   "pole": 1.0,
+   "wooden_clogs": 2.0
+  },
+  "body": {
+   "girth": [
+    0.9,
+    1.2
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "tunic": [
+     "black"
+    ],
+    "headwear": "brim"
+   },
+   "guard": {
+    "tunic": [
+     "woad"
+    ]
+   },
+   "executioner": {
+    "headwear": "hood"
+   }
+  },
+  "dev_note": "Clogs use the boot slot with the 'plank' group; the rich dress in black with white collars: wealth shows as severity, not colour."
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.drowned_mother",
+   "temple_variant": "dike_chapel"
+  },
+  "structure": {
+   "dualist": 3,
+   "monolatry": 1
+  },
+  "deity_count": [
+   2,
+   4
+  ],
+  "anchors": [
+   {
+    "slot": "drowned_mother",
+    "domains": [
+     "water",
+     "fertility",
+     "death"
+    ],
+    "substance": "water",
+    "temperament": {
+     "kind": 20,
+     "honest": -30
+    },
+    "symbol": "reed_crown"
+   },
+   {
+    "slot": "dike_father",
+    "domains": [
+     "order",
+     "craft"
+    ],
+    "substance": "earth",
+    "temperament": {
+     "loyal": 60,
+     "hot": -40
+    },
+    "symbol": "spade_and_sluice"
+   }
+  ],
+  "domain_bias": {
+   "water": 2.0,
+   "craft": 1.4,
+   "fortune": 1.2,
+   "war": 0.4,
+   "sun": 0.6
+  },
+  "temple": {
+   "form": "brick_chapel",
+   "placement": "dike_crest"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 2,
+   "drowning_offering": 2,
+   "vigil": 2,
+   "blessing": 1
+  },
+  "sanctified": [
+   "water",
+   "earth"
+  ],
+  "abhorred": [
+   "heat"
+  ],
+  "tolerance": 0.6,
+  "taboos": [
+   "secret:bog_offerings",
+   "fear:fire_on_water"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "eel_fair",
+   "anchor": {
+    "type": "season",
+    "season": "autumn",
+    "at": 0.3,
+    "year_frac": 0.575
+   },
+   "duration_days": 2,
+   "activities": [
+    "fair",
+    "feast",
+    "contest"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 7,
+    "demand": {
+     "meat_fish": 0.6,
+     "drink": 1.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Eel-catching contests and smoked-eel stalls; fish prices fall visibly for the week."
+  },
+  {
+   "id": "flood_vigil",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.15,
+    "year_frac": 0.0375
+   },
+   "duration_days": 2,
+   "activities": [
+    "vigil",
+    "blessing"
+   ],
+   "core": true,
+   "effects": {
+    "mood": -2,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "When the spring rains run high, everyone watches the dikes all night with lanterns; a breached dike floods lots (visible) and the chronicle remembers who held it.",
+   "gate": {
+    "metric": "weather.rain_week",
+    "min": 0.5,
+    "else": "skip"
+   }
+  },
+  {
+   "id": "lantern_float",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.9,
+    "year_frac": 0.475
+   },
+   "duration_days": 1,
+   "activities": [
+    "lantern_float",
+    "visiting_dead",
+    "dance"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 5,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Paper lanterns float down the channels for the year's dead; glow accents along every waterway."
+  },
+  {
+   "id": "ice_fair",
+   "anchor": {
+    "type": "season",
+    "season": "winter",
+    "at": 0.4,
+    "year_frac": 0.85
+   },
+   "duration_days": 3,
+   "activities": [
+    "fair",
+    "games",
+    "feast"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 9,
+    "demand": {
+     "drink": 1.8
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "When the meres freeze, the market moves onto the ice; skating races, stalls on the ice. A thaw mid-fair is a minor disaster.",
+   "requires": {
+    "biome_water_freezes": true
+   }
+  },
+  {
+   "id": "drowning_the_winter",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.02,
+    "year_frac": 0.005
+   },
+   "duration_days": 1,
+   "activities": [
+    "effigy_burn",
+    "procession"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 4,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "A straw winter-hag is carried to the sluice and drowned, not burned (fire on water is taboo)."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 0.6,
+   "council": 2.0,
+   "theocracy": 0.5,
+   "free_city": 1.6,
+   "chiefdom": 0.3
+  },
+  "succession_bias": {
+   "primogeniture": 1.0,
+   "elective": 1.5
+  },
+  "policy_bias": {
+   "guild_charter": 1.5,
+   "tolls": 1.4,
+   "fire_watch": 1.5,
+   "water_rights": 1.4,
+   "open_market": 1.3,
+   "public_execution": 0.6,
+   "conscription": 0.6
+  },
+  "punishments": {
+   "1": {
+    "fine": 4
+   },
+   "2": {
+    "fine": 2,
+    "pillory": 2
+   },
+   "3": {
+    "exile": 2,
+    "debt_bondage": 2
+   },
+   "4": {
+    "drowning_cage": 2,
+    "exile": 2
+   },
+   "5": {
+    "drowning_cage": 3
+   }
+  },
+  "crime_severity": {
+   "theft": 2,
+   "poaching": 1,
+   "smuggling": 1,
+   "brawling": 1,
+   "arson": 5,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 3,
+   "blasphemy": 2,
+   "dike_damage": 5,
+   "oathbreaking": 2
+  },
+  "trial": {
+   "council_judges": 3,
+   "jury": 1,
+   "ordeal_water": 1
+  },
+  "blood_price": false,
+  "guest_right_days": 1,
+  "magic_law": {
+   "default": "licensed",
+   "substances": {
+    "heat": "feared",
+    "cold": "licensed",
+    "charge": "feared",
+    "water": "free",
+    "earth": "licensed",
+    "rot": "banned",
+    "sanctity": "free",
+    "mind": "banned"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "visual_signal",
+  "brigade_bias": 1.6,
+  "bucket_source": "any_channel",
+  "firebreak_willingness": 1.2,
+  "rebuild_upgrade": 0.5,
+  "dev_note": "Water everywhere: the fastest bucket chains in the world. Mills cross their sails as a fire alarm visible for miles. Rebuilds go up in brick with stepped gables."
+ },
+ "death_customs": {
+  "burial": {
+   "bog": 3,
+   "churchyard": 1
+  },
+  "mourning_group": "black",
+  "plague_response": {
+   "bog_sinking": 2,
+   "quarantine_isle": 2
+  },
+  "undead_attitude": "commune",
+  "grave_goods": "medium",
+  "wake": false,
+  "bog_bodies": true
+ },
+ "reckoning": {
+  "mode": "flood_count",
+  "fallback": "founding",
+  "chronicler_slant": "dry",
+  "count_unit": "floods since the dike was raised"
+ },
+ "heraldry": {
+  "tinctures": [
+   "woad",
+   "mustard",
+   "black",
+   "linen"
+  ],
+  "divisions": {
+   "barry_wavy": 3,
+   "plain": 1,
+   "per_fess": 1
+  },
+  "charge_families": {
+   "fish": 3,
+   "bird": 2,
+   "tool": 2
+  }
+ },
+ "biome_variants": {
+  "lakeland": {
+   "foundation_type": "stilts_shore",
+   "special_buildings": [
+    "boathouse",
+    "fish_smokehouse"
+   ],
+   "dev_note": "Lakeshore piles and boathouses."
+  },
+  "salt_marsh": {
+   "foundation_type": "raised_mound",
+   "special_buildings": [
+    "salt_house",
+    "tide_mill",
+    "sea_wall"
+   ],
+   "dev_note": "Terp villages on mounds behind sea walls."
+  },
+  "river_delta": {
+   "walls": [
+    "mudbrick",
+    "plank"
+   ],
+   "roof": "reed",
+   "special_buildings": [
+    "canal_bridge",
+    "granary_great"
+   ],
+   "dev_note": "Canal towns with drawbridges."
+  },
+  "fen": {
+   "special_buildings": [
+    "peat_stack",
+    "eel_trap",
+    "causeway_gate"
+   ],
+   "dev_note": "Causeway villages on piles."
+  }
+ },
+ "p3_surfaces": [
+  "tall narrow stilt houses, black tar and stepped gables on the rich",
+  "windmills cross their sails when there is a fire: you see the alarm from miles off",
+  "the Flood Vigil: in wet springs the dike is watched all night and can breach",
+  "the Ice Fair moves the market onto the frozen mere",
+  "convicts drowned in cages at the sluice; bog bodies preserved (fen bog_preservation quirk)",
+  "surnames name the home water (van Reedmere), so you can guess where someone grew up"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

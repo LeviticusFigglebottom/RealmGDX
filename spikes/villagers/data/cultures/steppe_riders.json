@@ -1,0 +1,815 @@
+{
+ "schema": "realm-culture/1",
+ "id": "steppe_riders",
+ "kind": "people",
+ "rollout": "M8",
+ "playable_origin": true,
+ "style_family": "mixed",
+ "language_family": "steppe",
+ "theme_text": "data/themes/fantasy/cultures/steppe_riders.json",
+ "seeding": {
+  "default_weight": 0.8,
+  "homeland_biomes": {
+   "steppe": 3.0,
+   "savanna": 1.0,
+   "tundra": 1.0,
+   "badlands": 0.8,
+   "desert_dunes": 0.4,
+   "highland_moor": 0.3
+  },
+  "tolerated_families": {
+   "arid": 1.0,
+   "cold": 0.7,
+   "hot": 0.6,
+   "highland": 0.5,
+   "temperate": 0.4
+  },
+  "avoid_families": [
+   "tropical",
+   "wetland"
+  ],
+  "spread": "nomadic",
+  "coast_bias": -0.5,
+  "river_bias": 0.5
+ },
+ "values": {
+  "wanderlust": 1.0,
+  "freedom": 0.8,
+  "valour": 0.8,
+  "hospitality": 0.7,
+  "kinship": 0.5
+ },
+ "trait_means": [
+  42,
+  15,
+  0,
+  -14,
+  0,
+  18,
+  -6,
+  8
+ ],
+ "trait_means_doc": "Derived: clamp(round(sum over values of weight x VALUES[v].traits), -60, 60), order bold,kind,honest,greedy,pious,ambitious,loyal,hot. Genesis: t = clamp(trait_means[t] + bell(people.trait_spread x 25), -100, 100) (SIM_CONTRACT 7.1).",
+ "quirk_bias": {
+  "habit:sing": 1.3,
+  "love:horses": 2.0,
+  "vice:gambling": 1.3,
+  "fear:walls": 1.4,
+  "appetite:dairy": 1.6,
+  "vanity": 1.1
+ },
+ "role_bias": {
+  "herder": 2.5,
+  "soldier": 1.3,
+  "farmer": 0.3,
+  "artisan": 0.8,
+  "merchant": 1.1,
+  "entertainer": 1.2
+ },
+ "names": {
+  "scheme": "lineage_epithet",
+  "lineage_inherit": "lineage",
+  "female_takes_spouse_lineage": false,
+  "formats": {
+   "full": "{given} ~of ~the {family}",
+   "short": "{given}",
+   "epithet": "{given} {epithet}",
+   "formal": "{title} {given} {epithet} ~of ~the {family}"
+  },
+  "epithet_priority": "replaces_family_in_speech"
+ },
+ "epithet_bias": {
+  "victor": 1.5,
+  "slayer": 1.3,
+  "rich": 1.3,
+  "founder": 1.2
+ },
+ "architecture": {
+  "plan_shape": {
+   "round": 5,
+   "rect": 1
+  },
+  "proportions": {
+   "bay": 16,
+   "plate": 36,
+   "eave": 2,
+   "verge": 2,
+   "roof_pitch_deg": 30,
+   "plinth_h": 0,
+   "roof_thickness": 3,
+   "jetty": 0
+  },
+  "jitter": {
+   "bay": 0,
+   "plate": 1,
+   "crooked": 0.0
+  },
+  "masonry": {
+   "course": 4,
+   "block": 6,
+   "bond": 2,
+   "style": "adobe_block"
+  },
+  "motifs": {
+   "brace": {
+    "cross": 3,
+    "none": 1
+   },
+   "gable": {
+    "dome_end": 5
+   },
+   "arch": {
+    "none": 3,
+    "lintel": 1
+   },
+   "window": {
+    "none": 3,
+    "round_porthole": 1
+   },
+   "door": {
+    "carved_portal": 2,
+    "hide_flap": 2
+   },
+   "finial": {
+    "orb": 2,
+    "none": 2
+   },
+   "chimney": {
+    "smoke_hole": 5
+   }
+  },
+  "ornament_rates": {
+   "prayer_flags": 0.6,
+   "painted_strake": 0.5,
+   "bunting": 0.2
+  },
+  "materials_default": {
+   "walls": [
+    "felt",
+    "adobe"
+   ],
+   "frame": "wood",
+   "roof": "felt",
+   "foundation_type": "none",
+   "roof_styles": [
+    {
+     "style": "felt_yurt",
+     "weight": 6
+    },
+    {
+     "style": "flat_mud",
+     "weight": 1
+    }
+   ]
+  },
+  "wealth_ladder": {
+   "roof": [
+    "felt_yurt",
+    "felt_yurt",
+    "felt_yurt"
+   ],
+   "infill": [
+    "felt",
+    "felt",
+    "felt"
+   ],
+   "unlocks": {
+    "wealthy": [
+     "painted_door",
+     "double_felt",
+     "carpet_floor"
+    ],
+    "noble": [
+     "great_tent",
+     "gold_finial",
+     "horse_lines"
+    ]
+   }
+  },
+  "colours": {
+   "door": [
+    "madder",
+    "woad",
+    "saffron"
+   ],
+   "shutters": [],
+   "limewash": [],
+   "felt_bands": [
+    "madder",
+    "woad"
+   ]
+  },
+  "role_variants": {
+   "temple": "rag_cairn",
+   "hall": "khan_tent",
+   "tavern": "kumis_tent",
+   "well": "well_sweep",
+   "market": "horse_fair",
+   "gallows": "exile_stone",
+   "crypt": "kurgan",
+   "mill": "hand_mill_tent",
+   "granary": "cart_store",
+   "jail": "cangue_post",
+   "barracks": "horse_lines"
+  },
+  "special_buildings": [
+   "horse_lines",
+   "kurgan_shrine",
+   "rag_cairn",
+   "wrestling_ring",
+   "winter_quarters"
+  ],
+  "mobile": {
+   "moves_per_year": 2,
+   "anchor": "winter_quarters",
+   "visible": "carts loaded, rings of pale grass where tents stood"
+  }
+ },
+ "settlement": {
+  "layout": {
+   "camp_ring": 5
+  },
+  "walls_bias": 0.1,
+  "firebreak_bias": 1.5,
+  "green_space": "horse_fair",
+  "dark_places": {
+   "burial": {
+    "kurgan": 3,
+    "sky_platform": 2
+   },
+   "execution": {
+    "exile_stone": 2,
+    "trampling_field": 1
+   },
+   "plague_pit": {
+    "pyre": 2,
+    "abandonment": 2
+   }
+  }
+ },
+ "dress": {
+  "skin_ramps": {
+   "skin_olive": 3,
+   "skin": 2,
+   "skin_brown": 2,
+   "skin_fair": 0.5
+  },
+  "hair_groups": {
+   "black": 5,
+   "hair": 2
+  },
+  "hair_styles": {
+   "tied": 4,
+   "long": 2,
+   "bald": 1,
+   "short": 1
+  },
+  "beards": {
+   "": 3,
+   "stubble": 2,
+   "long": 1
+  },
+  "headwear": {
+   "brim": 2,
+   "cap": 4,
+   "": 1
+  },
+  "tiers": {
+   "poor": {
+    "tunic": {
+     "undyed": 2.0,
+     "felt": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "madder": 1.0
+    },
+    "over": {
+     "coat": 3.0
+    }
+   },
+   "common": {
+    "tunic": {
+     "felt": 2.0,
+     "woad": 1.0,
+     "madder": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "boot": 1.0
+    },
+    "belt": {
+     "madder": 2.0,
+     "saffron": 1.0
+    },
+    "over": {
+     "coat": 3.0,
+     "fur": 1.0
+    }
+   },
+   "wealthy": {
+    "tunic": {
+     "woad": 2.0,
+     "saffron": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "saffron": 2.0,
+     "madder": 1.0
+    },
+    "over": {
+     "coat": 2.0,
+     "fur": 2.0
+    }
+   },
+   "noble": {
+    "tunic": {
+     "damask": 2.0,
+     "saffron": 1.0
+    },
+    "trous": {
+     "trous": 1.0
+    },
+    "boot": {
+     "leather": 1.0
+    },
+    "belt": {
+     "gold": 1.0
+    },
+    "over": {
+     "fur": 3.0,
+     "damask": 1.0
+    }
+   }
+  },
+  "accent_metal": {
+   "poor": "iron",
+   "common": "brass",
+   "wealthy": "copper",
+   "noble": "gold"
+  },
+  "signature_garment": {
+   "token": "wrap_coat_with_sash",
+   "tiers": [
+    "poor",
+    "common",
+    "wealthy",
+    "noble"
+   ],
+   "rate": 0.9
+  },
+  "props": {
+   "horse_whip": 1.5,
+   "bow_case": 1.3,
+   "milk_skin": 1.2,
+   "prayer_beads": 0.6
+  },
+  "body": {
+   "girth": [
+    0.95,
+    1.2
+   ],
+   "head_jitter": 1
+  },
+  "role_dress": {
+   "priest": {
+    "props": [
+     "drum",
+     "fringed_headdress"
+    ]
+   },
+   "guard": {
+    "props": [
+     "bow_case"
+    ]
+   }
+  }
+ },
+ "faith": {
+  "rollout": "M7",
+  "v1_fallback": {
+   "faith_tag": "faith.eternal_sky",
+   "temple_variant": "rag_cairn"
+  },
+  "structure": {
+   "dualist": 3,
+   "animist": 2
+  },
+  "deity_count": [
+   2,
+   5
+  ],
+  "anchors": [
+   {
+    "slot": "eternal_sky",
+    "domains": [
+     "sky",
+     "justice",
+     "storm"
+    ],
+    "substance": "charge",
+    "temperament": {
+     "honest": 70,
+     "hot": 10
+    },
+    "symbol": "blue_cloth"
+   },
+   {
+    "slot": "earth_mother",
+    "domains": [
+     "earth",
+     "fertility",
+     "beasts"
+    ],
+    "substance": "earth",
+    "temperament": {
+     "kind": 50
+    },
+    "symbol": "felt_doll"
+   }
+  ],
+  "domain_bias": {
+   "sky": 2.0,
+   "beasts": 2.0,
+   "storm": 1.4,
+   "ancestors": 1.4,
+   "sea": 0.1,
+   "craft": 0.5
+  },
+  "temple": {
+   "form": "cairn",
+   "placement": "hilltop"
+  },
+  "clergy_role": "priest",
+  "rites": {
+   "offering": 3,
+   "drumming_trance": 2,
+   "milk_sprinkling": 2,
+   "procession": 1
+  },
+  "sanctified": [
+   "charge",
+   "earth"
+  ],
+  "abhorred": [
+   "rot",
+   "water_pollution"
+  ],
+  "tolerance": 0.9,
+  "taboos": [
+   "fear:polluting_water",
+   "oath:never_step_on_threshold"
+  ]
+ },
+ "holidays": [
+  {
+   "id": "horse_games",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.5,
+    "year_frac": 0.375
+   },
+   "duration_days": 3,
+   "activities": [
+    "games",
+    "contest",
+    "fair",
+    "feast"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 10,
+    "demand": {
+     "food": 1.5,
+     "drink": 1.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Wrestling, long-distance horse races ridden by children, archery; winners gain fame and an epithet, losers' clans grumble. The player can race."
+  },
+  {
+   "id": "first_milk",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.2,
+    "year_frac": 0.05
+   },
+   "duration_days": 1,
+   "activities": [
+    "blessing",
+    "feast"
+   ],
+   "core": true,
+   "effects": {
+    "mood": 6,
+    "demand": {
+     "food": 1.2
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Milk sprinkled to the sky from the first spring milking; herds blessed before moving to summer pasture."
+  },
+  {
+   "id": "migration_day",
+   "anchor": {
+    "type": "season",
+    "season": "spring",
+    "at": 0.3,
+    "year_frac": 0.075
+   },
+   "duration_days": 1,
+   "activities": [
+    "migration",
+    "procession"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 2,
+    "demand": {},
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "The camp packs up and moves: tents come down in an hour and the settlement relocates along its route (steppe mobile_towns quirk)."
+  },
+  {
+   "id": "sky_feast",
+   "anchor": {
+    "type": "season",
+    "season": "summer",
+    "at": 0.0,
+    "year_frac": 0.25
+   },
+   "duration_days": 1,
+   "activities": [
+    "feast",
+    "blessing",
+    "vigil"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 6,
+    "demand": {
+     "meat": 1.5
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "Midsummer offerings at the hilltop cairn; a blue rag is tied by every visitor (the cairn visibly grows)."
+  },
+  {
+   "id": "white_month",
+   "anchor": {
+    "type": "season",
+    "season": "winter",
+    "at": 0.9,
+    "year_frac": 0.975
+   },
+   "duration_days": 3,
+   "activities": [
+    "feast",
+    "visiting_dead"
+   ],
+   "core": false,
+   "effects": {
+    "mood": 8,
+    "demand": {
+     "food": 1.6
+    },
+    "crime_mult": 1.0,
+    "fire_ignite_mult": 1.0,
+    "schedule": "holiday"
+   },
+   "dark": false,
+   "dev_note": "New year: everyone visits elders in order of age; skipping an elder is a public insult."
+  }
+ ],
+ "law": {
+  "government_bias": {
+   "monarchy": 0.8,
+   "council": 0.8,
+   "theocracy": 0.3,
+   "free_city": 0.1,
+   "chiefdom": 2.5
+  },
+  "succession_bias": {
+   "primogeniture": 0.5,
+   "elective": 2.5
+  },
+  "policy_bias": {
+   "open_roads": 1.8,
+   "guest_right": 1.6,
+   "conscription": 1.5,
+   "tolls": 0.4,
+   "guild_charter": 0.2,
+   "forest_law": 0.1,
+   "water_rights": 1.5
+  },
+  "punishments": {
+   "1": {
+    "fine_in_livestock": 4
+   },
+   "2": {
+    "fine_in_livestock": 3,
+    "flogging": 1
+   },
+   "3": {
+    "exile": 3
+   },
+   "4": {
+    "exile": 2,
+    "death_bloodless": 1
+   },
+   "5": {
+    "death_bloodless": 3
+   }
+  },
+  "crime_severity": {
+   "theft": 2,
+   "horse_theft": 5,
+   "poaching": 0,
+   "smuggling": 0,
+   "brawling": 0,
+   "arson": 3,
+   "murder": 4,
+   "kinslaying": 5,
+   "necromancy": 3,
+   "blasphemy": 2,
+   "water_pollution": 4,
+   "oathbreaking": 4
+  },
+  "trial": {
+   "khan_judges": 3,
+   "elders": 2,
+   "wrestling": 1
+  },
+  "blood_price": true,
+  "guest_right_days": 3,
+  "dev_note": "Nobles are executed without spilling blood (rolled in a carpet, strangled with a bowstring): the gore surfacing uses the 'bloodless' variant at every level.",
+  "magic_law": {
+   "default": "free",
+   "substances": {
+    "heat": "free",
+    "cold": "free",
+    "charge": "free",
+    "water": "feared",
+    "earth": "free",
+    "rot": "banned",
+    "sanctity": "free",
+    "mind": "free"
+   }
+  }
+ },
+ "fire_customs": {
+  "alarm": "drum",
+  "brigade_bias": 0.6,
+  "bucket_source": "water_carts",
+  "firebreak_willingness": 1.8,
+  "rebuild_upgrade": 0.0,
+  "dev_note": "Felt burns fast but tents stand far apart; the answer to fire is to pull tents down and drag them away (firebreak by removal). Grass fire fronts (steppe quirk) are fought with counter-fires."
+ },
+ "death_customs": {
+  "burial": {
+   "kurgan": 3,
+   "sky_platform": 2
+  },
+  "mourning_group": "undyed",
+  "plague_response": {
+   "pyre": 2,
+   "abandonment": 2
+  },
+  "undead_attitude": "commune",
+  "grave_goods": "high",
+  "wake": false,
+  "horse_sacrifice": "noble_only"
+ },
+ "reckoning": {
+  "mode": "cycle",
+  "cycle": 12,
+  "fallback": "regnal",
+  "chronicler_slant": "heroic",
+  "count_unit": "the Year of the <cycle_animal>"
+ },
+ "heraldry": {
+  "tinctures": [
+   "woad",
+   "madder",
+   "saffron",
+   "undyed",
+   "gold"
+  ],
+  "divisions": {
+   "plain": 3,
+   "bordure": 1
+  },
+  "charge_families": {
+   "beast": 4,
+   "celestial": 2,
+   "geometric": 2
+  }
+ },
+ "biome_variants": {
+  "tundra": {
+   "walls": [
+    "hide",
+    "felt"
+   ],
+   "roof": "hide",
+   "dev_note": "Hide-covered tents on reindeer sleds."
+  },
+  "savanna": {
+   "walls": [
+    "felt",
+    "daub"
+   ],
+   "special_buildings": [
+    "kraal"
+   ],
+   "dev_note": "Thorn kraals around the camp."
+  },
+  "badlands": {
+   "walls": [
+    "adobe"
+   ],
+   "roof": "flat_mud",
+   "special_buildings": [
+    "cistern"
+   ],
+   "dev_note": "Winter quarters of adobe in a canyon mouth."
+  },
+  "steppe": {
+   "special_buildings": [
+    "horse_lines",
+    "kurgan_shrine"
+   ],
+   "dev_note": "The reference camp ring."
+  }
+ },
+ "p3_surfaces": [
+  "the whole settlement moves twice a year: you can watch it pack and find it gone",
+  "names are a given name plus an earned epithet ('Temur the Bowstring'); fame changes how people address you",
+  "years named for animals in a 12-year cycle: dates read 'the Year of the Hare'",
+  "blue rags pile up on hilltop cairns as travellers pass",
+  "horse theft is the worst crime; horses are fines",
+  "the Horse Games: children race horses across the plain and the player can enter"
+ ],
+ "rng": {
+  "streams": {
+   "seeding": "worldgen.culture (WG_Cultures)",
+   "names": "people.names (GEN_Name)",
+   "traits": "people.traits (GEN_Traits)",
+   "quirks": "people.quirks (GEN_Quirks)",
+   "looks": "people.looks (GEN_Look, CNT_NpcLook)",
+   "faith": "people.faith (GEN_Faith); worldgen.lore (WG_Faiths)",
+   "buildings": "content.building (CNT_BuildingPlan)",
+   "settlement_layout": "content.settlement_layout (CNT_SettlementPlan)",
+   "holidays": "none at runtime (calendar-fixed); worldgen.lore (WG_Calendar) picks non-core holidays per world",
+   "policies": "politics.policy (POL_Policy) reads law.policy_bias",
+   "justice": "politics.justice (POL_Justice) reads law.punishments",
+   "fire": "fire.response (FIRE_Response) reads fire_customs"
+  },
+  "knobs": [
+   "culture.count",
+   "culture.style_spread",
+   "culture.biome_adaptation",
+   "people.name_style",
+   "people.trait_spread",
+   "content.variety",
+   "content.whimsy",
+   "content.dark_places",
+   "content.dark_events",
+   "content.gore",
+   "magic.legality",
+   "politics.government_mix",
+   "sim.fire_response",
+   "culture.enabled [requested]",
+   "culture.weights [requested]",
+   "culture.lore_variety [requested]",
+   "culture.holiday_density [requested]",
+   "culture.border_blend [requested]"
+  ]
+ }
+}

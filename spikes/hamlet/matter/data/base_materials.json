@@ -1,0 +1,68 @@
+{
+ "format": "realm-matter/1",
+ "schema_version": 1,
+ "theme_boundary": "core: neutral material ids and numbers only",
+ "doc": "The BASE MatterSim material table (owner: game/matter). MAGIC.md and CRAFTING.md assume these names (data/magic/materials.json base_materials_assumed). Values are the M0_PERF (c) calibration (perf_c.gd, light scenario), so fire, flood and shock behave as measured. Load order in MatterRegistry: this file -> data/magic/materials.json requested_base_links (append-only key patches) -> data/crafting/materials.json (new names; an entry whose name equals a base name and has no 'base' patches that base) -> data/monsters/materials.json (refs) -> data/magic/materials.json materials. Keys are define_material keys; '_'-prefixed keys are registry metadata. Requested move: data/matter/base_materials.json once the data owner accepts it.",
+ "rules": {
+  "fuel_implies_flame": "a material with fuel > 0 and no flame/smoke gets flame='fire', smoke='smoke' (crafting and monster rows omit them)",
+  "unknown_links_dropped": "a *_into/flame/smoke/fumes name that is not defined is dropped with a warning (define_material would error and link to air)",
+  "string_shades": "string 'shades' (palette ramp tokens) are resolved through _shade_groups / shade_fallback, never passed to define_material",
+  "air_is_zero": "air must be material id 0 (the rules treat id 0 as empty)"
+ },
+ "materials": [
+  {"name": "air", "phase": "gas", "density": 0.0012, "heat_capacity": 1.0, "conductivity": 0.05, "oxidizer": 1.0},
+  {"name": "stone", "phase": "solid", "density": 2.6, "heat_capacity": 0.8, "conductivity": 2.5, "melt": 1100.0, "melt_into": "lava", "hardness": 0.9, "resist": 0.9, "_shade_groups": ["stone", "dstone", "cstone"]},
+  {"name": "dirt", "phase": "solid", "density": 1.5, "heat_capacity": 1.0, "conductivity": 0.4, "porosity": 0.4, "hardness": 0.5, "_shade_groups": ["dirt", "ddirt"]},
+  {"name": "plaster", "phase": "solid", "density": 1.4, "conductivity": 0.3, "porosity": 0.3, "brittle": 0.4, "shatter_into": "sand", "hardness": 0.4, "_shade_groups": ["plast", "dplaster"]},
+  {"name": "wood", "phase": "solid", "density": 0.6, "heat_capacity": 1.7, "conductivity": 0.15, "ignite": 250.0, "fuel": 5.0, "burn_temp": 800.0, "burn_into": "ash", "flame": "fire", "smoke": "smoke", "smoke_rate": 0.5, "porosity": 0.6, "hardness": 0.4, "_shade_groups": ["plank", "dplank", "wood"]},
+  {"name": "thatch", "phase": "solid", "density": 0.2, "heat_capacity": 1.3, "conductivity": 0.08, "ignite": 200.0, "fuel": 3.0, "burn_temp": 750.0, "burn_into": "ash", "flame": "fire", "smoke": "smoke", "smoke_rate": 0.7, "porosity": 0.8, "hardness": 0.2, "_shade_groups": ["thatch", "straw"]},
+  {"name": "foliage", "phase": "solid", "density": 0.3, "heat_capacity": 2.0, "conductivity": 0.1, "ignite": 230.0, "fuel": 1.5, "burn_temp": 650.0, "burn_into": "ash", "flame": "fire", "smoke": "smoke", "smoke_rate": 0.6, "porosity": 0.5, "hardness": 0.1, "_shade_groups": ["leaf", "grass"]},
+  {"name": "iron", "phase": "solid", "density": 7.8, "heat_capacity": 0.45, "conductivity": 8.0, "electric": 1.0, "melt": 1500.0, "melt_into": "lava", "glow_temp": 500.0, "_shade_groups": ["iron"]},
+  {"name": "glass", "phase": "solid", "density": 2.5, "brittle": 0.8, "shatter_into": "sand", "_shade_groups": ["glass", "pane"]},
+  {"name": "water", "phase": "liquid", "density": 1.0, "viscosity": 0.1, "heat_capacity": 4.2, "conductivity": 0.6, "freeze": 0.0, "freeze_into": "ice", "boil": 100.0, "boil_into": "steam", "electric": 0.3, "style": 3},
+  {"name": "ice", "phase": "solid", "density": 0.92, "melt": 0.0, "melt_into": "water", "_shade_custom": "ice"},
+  {"name": "steam", "phase": "gas", "density": 0.0006, "condense": 90.0, "condense_into": "water", "lifetime": 3.0, "decay_into": "air"},
+  {"name": "lava", "phase": "liquid", "density": 3.0, "viscosity": 0.9, "spawn_temp": 1200.0, "emit_temp": 1200.0, "freeze": 900.0, "freeze_into": "stone", "glow_temp": 600.0, "emission": 2.0},
+  {"name": "ash", "phase": "powder", "density": 0.5, "slide": 0.7, "_shade_custom": "ash"},
+  {"name": "sand", "phase": "powder", "density": 1.6, "slide": 0.4, "_shade_groups": ["sand"]},
+  {"name": "fire", "phase": "gas", "density": 0.0003, "spawn_temp": 900.0, "emit_temp": 900.0, "lifetime": 0.5, "decay_into": "smoke", "glow_temp": 500.0, "emission": 3.0, "style": 1, "oxidizer": 0.3, "_doc": "M2 calibration: flames and smoke carry air (oxidizer > 0); with 0 (perf_c) a fire choked by its own smoke is smothered and re-ignited with a fresh life every few ticks and never burns through"},
+  {"name": "smoke", "phase": "gas", "density": 0.0008, "lifetime": 2.0, "decay_into": "air", "oxidizer": 0.5},
+  {"name": "char", "phase": "solid", "density": 0.4, "heat_capacity": 1.0, "conductivity": 0.2, "ignite": 350.0, "fuel": 1.0, "burn_temp": 700.0, "burn_into": "ash", "flame": "fire", "smoke": "smoke", "smoke_rate": 0.3, "porosity": 0.5, "hardness": 0.2, "_shade_custom": "char", "_doc": "burned-through timber; monster hides burn into it"},
+  {"name": "scrap", "phase": "powder", "density": 7.0, "slide": 0.2, "conductivity": 6.0, "electric": 1.0, "heat_capacity": 0.45, "_shade_groups": ["iron"], "_doc": "unsupported metal fittings (door straps, nails) after what held them burned away (MatterRegion.settle_unsupported)"},
+  {"name": "rubble", "phase": "powder", "density": 2.0, "slide": 0.3, "conductivity": 1.5, "hardness": 0.6, "_shade_groups": ["stone"], "_doc": "unsupported non-metal solids that lost their support"}
+ ],
+ "debris": {"doc": "settle_unsupported: what an unsupported solid island becomes (phase powder so it falls). By material name, else by electric >= 0.5 -> scrap, else rubble; fuels stay as themselves if they are burning (they fall as they burn out).", "iron": "scrap", "*metal": "scrap", "*": "rubble"},
+ "colors": {
+  "doc": "Vertex colours for fluids (build_liquid_mesh / build_gas_mesh read Mat.color). sRGB hex; alpha optional (#rrggbbaa). Rows without one: liquids -> '*liquid', gases -> '*gas'.",
+  "water": "#3d6f8ecc", "spring_water": "#4a82a0cc", "brine": "#5f7f72cc", "sanctified_water": "#8fb8d0cc", "profane_water": "#4a3a5acc",
+  "lava": "#ff5a10", "lamp_oil": "#b08a30cc", "rot_ooze": "#7a9a2a", "blood": "#7a1010",
+  "fire": "#ff9a30", "ember_motes": "#ffb040", "profane_fire": "#7aff5a", "smoke": "#4a4642b0", "steam": "#eef2f4a0",
+  "frost_mist": "#e8f4ffa0", "rot_fumes": "#a8b84a90", "profane_mist": "#5a3a6a90", "sanctity_motes": "#ffe9a0", "petal_motes": "#ffb0c8",
+  "*liquid": "#3d6f8ecc", "*gas": "#80808080"
+ },
+ "custom_shades": {
+  "doc": "Palette entries appended to the target volume after the kit's own (ids above the VoxelPalette's count), for products the overworld kit has no group for. sRGB hex like voxel_palette.gd; surface = VoxelPalette.Surface index. glow entries take the voxel_glow surface.",
+  "ash": {"hex": ["#57524c", "#6a645d", "#4a4540"], "surface": 6},
+  "char": {"hex": ["#2a2420", "#1f1a17", "#352c26"], "surface": 3},
+  "ice": {"hex": ["#cfe6f2", "#b6d6ea", "#e4f2f8"], "surface": 5},
+  "rust": {"hex": ["#8a4a26", "#7a3f1f", "#9c5a30"], "surface": 4},
+  "frost": {"hex": ["#eef6fb", "#dbeaf3"], "surface": 5},
+  "hot": {"hex": ["#ff6a18", "#ff9a30", "#ffd060", "#fff0a0"], "surface": 0, "glow": true}
+ },
+ "custom_shade_for": {"rust": "rust", "rime_ice": "ice", "frost_shards": "frost", "mulch": "ash"},
+ "shade_fallback": {"doc": "materials with neither shades nor a group: by phase/kind", "metal": ["iron"], "wood": ["plank"], "stone": ["stone"], "powder": ["sand"], "cloth": ["straw"], "*": ["stone"]},
+ "palette_to_material": {
+  "doc": "VoxelPalette group -> base material for import_volume. Unlisted groups -> 'stone' (inert, solid).",
+  "wood": ["wood", "plank", "oak", "trunk", "bark", "pinebark", "birch", "deadwood", "ligger", "paint", "belt", "boot", "dplank", "dtimber", "doak", "goak", "shingle", "dpaint", "rpaint", "apron", "leather", "book", "box", "dark"],
+  "thatch": ["thatch", "straw", "ridge", "hay", "wheat", "canvas", "rope", "reedthatch", "rug", "rag", "dcloth", "linen", "quilt", "damask", "tunic", "trous", "paper", "wool", "coat", "hat", "grey", "black", "plum", "mustard"],
+  "foliage": ["leaf", "autumn", "oakleaf", "birchleaf", "pine", "bush", "reed", "flower", "lily", "grass", "tuft", "crop", "fern", "moss", "litter", "dmoss", "hmoss", "herb", "root", "stem", "capred", "capbrown", "fungus", "fstem"],
+  "dirt": ["dirt", "path", "soil", "mud", "silt", "ddirt", "clay"],
+  "sand": ["sand"],
+  "plaster": ["plast", "dplaster", "whitewash", "ochre", "rosewash", "bluewash", "chalk"],
+  "iron": ["iron", "lead", "rust", "brass", "gold", "copper"],
+  "glass": ["glass", "pane", "lamp", "lens", "potion", "elixir", "stained", "coldlamp"],
+  "char": ["char"],
+  "ash": ["ash"],
+  "ice": ["ice"]
+ }
+}

@@ -1,0 +1,820 @@
+{
+  "format": "realm-culture-shared",
+  "schema_version": 1,
+  "trait_order": [
+    "bold",
+    "kind",
+    "honest",
+    "greedy",
+    "pious",
+    "ambitious",
+    "loyal",
+    "hot"
+  ],
+  "values": {
+    "hospitality": {
+      "traits": {
+        "kind": 20,
+        "greedy": -20,
+        "loyal": 5
+      },
+      "surfaces": [
+        "inn keepers waive the first night's bed for strangers",
+        "refusing offered food costs opinion",
+        "guest-right law (no arrest under a host's roof)"
+      ],
+      "motto": "The stranger at the door is fed first."
+    },
+    "honour": {
+      "traits": {
+        "honest": 25,
+        "loyal": 15,
+        "bold": 10,
+        "hot": 5
+      },
+      "surfaces": [
+        "duels offered instead of brawls",
+        "oath bonds form more often",
+        "liars are named in rumours with an epithet"
+      ],
+      "motto": "A word given is a debt owed."
+    },
+    "thrift": {
+      "traits": {
+        "greedy": 15,
+        "hot": -10,
+        "ambitious": -5
+      },
+      "surfaces": [
+        "patched clothes even on the well-off",
+        "rebuilds after fire use stone when they can",
+        "luxury demand lower, prices for tools higher"
+      ],
+      "motto": "Waste nothing, mend everything."
+    },
+    "piety": {
+      "traits": {
+        "pious": 35,
+        "honest": 5
+      },
+      "surfaces": [
+        "temple sits on the best ground",
+        "tithe collectors",
+        "more shrines per settlement",
+        "blasphemy is a crime"
+      ],
+      "motto": "The gods are watching; behave accordingly."
+    },
+    "freedom": {
+      "traits": {
+        "loyal": -15,
+        "ambitious": 10,
+        "bold": 10
+      },
+      "surfaces": [
+        "tax increases cause unrest faster",
+        "councils and free towns preferred",
+        "outlaws get sympathy in rumours"
+      ],
+      "motto": "No one owns another."
+    },
+    "order": {
+      "traits": {
+        "loyal": 20,
+        "hot": -15,
+        "honest": 5,
+        "bold": -5
+      },
+      "surfaces": [
+        "grid streets",
+        "curfews and night watch",
+        "proclamations posted on boards",
+        "crime witnesses report more"
+      ],
+      "motto": "A place for everything."
+    },
+    "kinship": {
+      "traits": {
+        "loyal": 25,
+        "kind": 10
+      },
+      "surfaces": [
+        "feuds follow family lines",
+        "blood-price law",
+        "kin rescue each other in fires before belongings"
+      ],
+      "motto": "Blood before gold."
+    },
+    "craft": {
+      "traits": {
+        "honest": 10,
+        "ambitious": -5,
+        "hot": -5
+      },
+      "surfaces": [
+        "carved and painted bays on ordinary houses",
+        "guild halls",
+        "quality items in markets",
+        "makers' marks on loot"
+      ],
+      "motto": "Make it once, make it right."
+    },
+    "learning": {
+      "traits": {
+        "hot": -10,
+        "ambitious": 5,
+        "pious": -10
+      },
+      "surfaces": [
+        "more books and chronicles to find",
+        "magic licensed rather than banned",
+        "scholars among notables"
+      ],
+      "motto": "Ask, read, then argue."
+    },
+    "valour": {
+      "traits": {
+        "bold": 30,
+        "hot": 10,
+        "kind": -5
+      },
+      "surfaces": [
+        "NPCs choose Press stance more",
+        "bold firefighters enter burning houses",
+        "contests and champions at holidays"
+      ],
+      "motto": "Fear is for after."
+    },
+    "cunning": {
+      "traits": {
+        "honest": -25,
+        "ambitious": 10,
+        "bold": -5
+      },
+      "surfaces": [
+        "quest givers lie more often",
+        "smuggling and false bottoms",
+        "riddle contests"
+      ],
+      "motto": "The clever fox eats twice."
+    },
+    "land_bond": {
+      "traits": {
+        "kind": 10,
+        "greedy": -10,
+        "pious": 10,
+        "ambitious": -10
+      },
+      "surfaces": [
+        "sacred groves left uncut",
+        "game hunted with rites",
+        "deforestation angers locals"
+      ],
+      "motto": "The land remembers who took from it."
+    },
+    "commerce": {
+      "traits": {
+        "greedy": 20,
+        "ambitious": 15,
+        "honest": -5
+      },
+      "surfaces": [
+        "bigger markets and more caravans",
+        "merchant councils",
+        "tolls on every bridge"
+      ],
+      "motto": "Everything has a price, and a better price."
+    },
+    "ancestry": {
+      "traits": {
+        "pious": 15,
+        "loyal": 15,
+        "ambitious": -5
+      },
+      "surfaces": [
+        "crypts, barrows and ancestor shrines in every settlement",
+        "grudges inherited",
+        "names repeat grandparents'"
+      ],
+      "motto": "We stand on the dead."
+    },
+    "revelry": {
+      "traits": {
+        "hot": 15,
+        "kind": 10,
+        "ambitious": -10,
+        "pious": -5
+      },
+      "surfaces": [
+        "more holidays and longer ones",
+        "taverns larger and louder",
+        "brawls on feast nights"
+      ],
+      "motto": "Tomorrow is for regrets."
+    },
+    "stoicism": {
+      "traits": {
+        "hot": -25,
+        "kind": -5,
+        "bold": 5
+      },
+      "surfaces": [
+        "calm under fire: fewer panics in town fires",
+        "short dialogue, few barks",
+        "pain shown rarely"
+      ],
+      "motto": "Endure."
+    },
+    "vengeance": {
+      "traits": {
+        "hot": 20,
+        "kind": -20,
+        "loyal": 10
+      },
+      "surfaces": [
+        "feud Situations more common",
+        "grudges remembered for generations",
+        "public executions"
+      ],
+      "motto": "Every debt is paid, in coin or blood."
+    },
+    "mercy": {
+      "traits": {
+        "kind": 30,
+        "hot": -10
+      },
+      "surfaces": [
+        "captives freed, debts forgiven at holidays",
+        "gallows rarely used",
+        "healers honoured"
+      ],
+      "motto": "Spare them; they may spare you."
+    },
+    "wanderlust": {
+      "traits": {
+        "loyal": -10,
+        "ambitious": 10,
+        "bold": 10
+      },
+      "surfaces": [
+        "migration rate higher",
+        "pilgrims and travelling folk on the roads",
+        "mobile settlements"
+      ],
+      "motto": "Home is the road."
+    },
+    "secrecy": {
+      "traits": {
+        "honest": -15,
+        "bold": -10,
+        "loyal": 10
+      },
+      "surfaces": [
+        "secret quirks more common",
+        "hidden shrines and cellars",
+        "rumours travel slower to outsiders"
+      ],
+      "motto": "Say less."
+    },
+    "glory": {
+      "traits": {
+        "ambitious": 25,
+        "bold": 15
+      },
+      "surfaces": [
+        "monuments and triumphs after victories",
+        "notables seek office",
+        "epithets earned faster"
+      ],
+      "motto": "Be remembered."
+    },
+    "austerity": {
+      "traits": {
+        "greedy": -15,
+        "pious": 10,
+        "hot": -5
+      },
+      "surfaces": [
+        "plain dress at every wealth tier",
+        "fasts on holy days",
+        "little whimsy clutter indoors"
+      ],
+      "motto": "Want less."
+    }
+  },
+  "architecture": {
+    "reference": {
+      "bay": 16,
+      "plate": 42,
+      "eave": 7,
+      "verge": 5,
+      "roof_pitch_deg": 45,
+      "plinth_h": 6,
+      "roof_thickness": 4,
+      "jetty": 0
+    },
+    "legal_ranges": {
+      "bay": [
+        14,
+        20
+      ],
+      "plate": [
+        36,
+        50
+      ],
+      "eave": [
+        0,
+        12
+      ],
+      "verge": [
+        0,
+        8
+      ],
+      "roof_pitch_deg": [
+        0,
+        65
+      ],
+      "plinth_h": [
+        0,
+        10
+      ],
+      "roof_thickness": [
+        2,
+        6
+      ],
+      "jetty": [
+        0,
+        3
+      ]
+    },
+    "style_spread_rule": "effective = REF + round((culture - REF) x culture.style_spread), clamped to legal_ranges. style_spread 0 reproduces the reference cottage for every culture (STYLE_RULES 13). Jitter amplitudes scale with content.variety.",
+    "motifs": {
+      "brace": [
+        "curved",
+        "straight",
+        "cross",
+        "herringbone",
+        "none"
+      ],
+      "gable": [
+        "plain",
+        "jettied",
+        "stepped",
+        "crow_finials",
+        "hipped_end",
+        "half_hip",
+        "saddle_upswept",
+        "dome_end",
+        "crooked",
+        "spiked"
+      ],
+      "arch": [
+        "none",
+        "round",
+        "pointed",
+        "lintel",
+        "horseshoe",
+        "corbelled",
+        "rune_lintel"
+      ],
+      "window": [
+        "leaded_diamond",
+        "small_square",
+        "slit",
+        "lattice",
+        "arched",
+        "round_porthole",
+        "shuttered",
+        "screen_open",
+        "none"
+      ],
+      "door": [
+        "plank_strap",
+        "round_top",
+        "double_arched",
+        "hide_flap",
+        "low_stone",
+        "carved_portal",
+        "sliding_screen",
+        "patched"
+      ],
+      "finial": [
+        "none",
+        "cross_ridge",
+        "beast_head",
+        "orb",
+        "spike",
+        "horns",
+        "bundle",
+        "lantern"
+      ],
+      "chimney": [
+        "gable_end",
+        "central_stack",
+        "smoke_hole",
+        "vent_tower",
+        "leaning",
+        "none"
+      ],
+      "ornament": [
+        "flower_box",
+        "carved_bargeboard",
+        "painted_strake",
+        "rope_weights",
+        "tile_band",
+        "hex_marks",
+        "rune_band",
+        "shell_inlay",
+        "trophy_skulls",
+        "bunting",
+        "windcatcher",
+        "prayer_flags"
+      ]
+    },
+    "plan_shapes": [
+      "rect",
+      "long",
+      "courtyard",
+      "round",
+      "stilted_rect",
+      "dug_in",
+      "ramshackle"
+    ],
+    "layouts": [
+      "organic",
+      "grid",
+      "radial",
+      "linear",
+      "camp_ring",
+      "clearing_ring",
+      "scattered",
+      "compact_walled",
+      "huddled",
+      "terraced",
+      "tunnel_warren"
+    ],
+    "biome_blend_rule": "materials/roof/foundation/layout: with chance culture.biome_adaptation (drawn on content.building per building) take the biome's settlement block, else the culture's materials_default; a culture biome_variants entry for that biome overrides both. Proportions, motifs, ornaments and colours always come from the culture (a culture is recognisable in any biome)."
+  },
+  "policy_tags": {
+    "tolls": "toll booth on bridges and gates; caravans reroute",
+    "tithes": "tithe collector at your door; temple wealth visible",
+    "conscription": "recruiting sergeant in the square; fewer young men in fields",
+    "curfew": "bell at dusk; watch patrols question you at night",
+    "magic_license": "licence badge worn by casters; unlicensed casting is a crime",
+    "open_market": "lower prices, more caravans, foreign merchants",
+    "guild_charter": "guild halls control trades; blacklegs beaten",
+    "blood_price": "killings settled by payment to kin; feuds end in coin",
+    "guest_right": "harming a guest is the worst crime; inns are sanctuaries",
+    "water_rights": "well wardens ration water; theft of water is a hanging matter",
+    "public_execution": "gallows in use; crowds at executions",
+    "exile": "outlaws driven into the wild; outlaw camps grow",
+    "sumptuary": "only nobles may wear noble colours; dress shows rank sharply",
+    "debt_bondage": "debtors work off debts in visible labour gangs",
+    "temple_sanctuary": "fugitives safe in temples; guards wait outside",
+    "festival_tax": "holiday fairs taxed; fewer stalls, grumbling barks",
+    "border_watch": "beacon towers and patrols; strangers questioned",
+    "free_assembly": "moot or thing meetings in the open; votes held in public",
+    "forest_law": "hunting reserved; poachers hanged or branded",
+    "fire_watch": "fire wardens, buckets on every house, faster bucket chains",
+    "ancestor_rites": "crypt upkeep tax; desecration punished harshly",
+    "open_roads": "no tolls, roads maintained by levy; faster travel",
+    "magic_ban": "any casting is a crime (magic.legality regime 'banned'); witch-finder posters, tome burnings, hedge witches only in the wilds",
+    "alms": "bread or coin given to the poor at the temple door on holy days; beggars gather, fewer thefts in lean months",
+    "lawful_anatomy": "the hanged go to the surgeon's table, not the grave; dissection days posted, kin grieve over empty plots, medicine stocks rise",
+    "census": "census takers with ledgers at every door; heads counted for tax and levy, the dead stay on the rolls until someone pays to strike them off"
+  },
+  "holiday_activities": {
+    "feast": "tables in the square, food demand up, mood up",
+    "bonfire": "bonfires: town fire ignition chance raised for the night; bucket chains staged",
+    "procession": "NPCs walk a route between temple and landmark",
+    "fast": "food demand down by day; markets shift to night",
+    "fair": "extra stalls and foreign merchants; prices fall for luxury",
+    "masquerade": "masked NPCs; crime and lies easier; witnesses weaker",
+    "vigil": "lights in windows, quiet streets, temple full at night",
+    "contest": "games and champions; a bold NPC may challenge the player",
+    "effigy_burn": "an effigy is built during the week and burned on the night",
+    "lantern_float": "lanterns on water or in the sky; glow accents at night",
+    "mourning": "dark cloth on doors, bells, closed taverns",
+    "games": "races, archery, wrestling; wagers",
+    "blessing": "priests bless fields, boats, tools or herds",
+    "visiting_dead": "families sit at crypts and barrows; the dead are fed",
+    "inversion": "roles flip: servants feast, a fool is crowned for a day",
+    "assembly": "notables gather for a law moot; policies may change",
+    "hunt": "a ritual hunt; game prices fall, lair threat drops nearby",
+    "migration": "the settlement moves camp or herds change pasture",
+    "dance": "music and dancing; social needs met; lovers' bonds form",
+    "silence": "no work, no fires lit until a temple fire is carried round"
+  },
+  "site_variants": {
+    "burial": [
+      "churchyard",
+      "crypt",
+      "barrow",
+      "pyre_field",
+      "sky_platform",
+      "bog",
+      "ossuary",
+      "sea_burial",
+      "tree_burial",
+      "cairn",
+      "ash_urn_wall",
+      "midden_pit"
+    ],
+    "execution": [
+      "crossroads_gallows",
+      "market_gallows",
+      "block_and_axe",
+      "drowning_cage",
+      "cliff_drop",
+      "exile_stone",
+      "arena",
+      "stake",
+      "gibbet_road"
+    ],
+    "plague_pit": [
+      "pit",
+      "pyre",
+      "quarantine_isle",
+      "sealed_quarter",
+      "bog_sinking"
+    ]
+  },
+  "epithet_triggers": [
+    {
+      "event": "Killed",
+      "role": "agent",
+      "condition": "victim is notable or a monster leader",
+      "tag": "slayer"
+    },
+    {
+      "event": "Arson",
+      "role": "agent",
+      "condition": "traced or witnessed",
+      "tag": "burner"
+    },
+    {
+      "event": "FireFought",
+      "role": "agent",
+      "condition": ">= 3 in a life",
+      "tag": "fire_tamer"
+    },
+    {
+      "event": "Rescue",
+      "role": "agent",
+      "condition": "any",
+      "tag": "rescuer"
+    },
+    {
+      "event": "Execution",
+      "role": "agent",
+      "condition": ">= 3 in a life",
+      "tag": "hangman"
+    },
+    {
+      "event": "Theft",
+      "role": "agent",
+      "condition": "traced",
+      "tag": "thief"
+    },
+    {
+      "event": "Battle",
+      "role": "agent",
+      "condition": "leader of the winning side",
+      "tag": "victor"
+    },
+    {
+      "event": "Battle",
+      "role": "agent",
+      "condition": "leader of the losing side, survived",
+      "tag": "unlucky"
+    },
+    {
+      "event": "Founded",
+      "role": "agent",
+      "condition": "settlement or realm founder",
+      "tag": "founder"
+    },
+    {
+      "event": "Succession",
+      "role": "beneficiary",
+      "condition": "age < 16 at accession",
+      "tag": "young"
+    },
+    {
+      "event": "Succession",
+      "role": "beneficiary",
+      "condition": "reign >= 30 years (rendered at death)",
+      "tag": "old"
+    },
+    {
+      "event": "PlotRevealed",
+      "role": "agent",
+      "condition": "exposed a plot",
+      "tag": "watchful"
+    },
+    {
+      "event": "AmbitionFulfilled",
+      "role": "agent",
+      "condition": "ambition was wealth",
+      "tag": "rich"
+    },
+    {
+      "event": "Deed",
+      "role": "agent",
+      "condition": "wound flag gained (lost hand, eye, leg)",
+      "tag": "maimed"
+    },
+    {
+      "event": "Deed",
+      "role": "agent",
+      "condition": "trait Kind >= 70 and fame high",
+      "tag": "good"
+    },
+    {
+      "event": "Deed",
+      "role": "agent",
+      "condition": "trait Cruel <= -70 and infamy high",
+      "tag": "cruel"
+    }
+  ],
+  "name_placeholders": {
+    "{given}": "realise given_<sex> with NameRef.name_seed",
+    "{family}": "realise 'family' with NameRef.lineage_seed [requested field]",
+    "{family_f}": "realise 'family_f' with lineage_seed (gens cultures; rule weights align with 'family' so Vellius -> Vellia)",
+    "{parent}": "realise given_m with NameRef.parent_seed [requested field] (father's name_seed at birth)",
+    "{cognomen}": "realise cognomen_<tag> with name_seed; tag from names.cognomen_from (look, wounds, traits) else 'random'",
+    "{ordinal_f}": "birth order among sisters: Maior, Minor, Tertia, Quarta, Quinta",
+    "{nisba}": "realise 'nisba' with the origin settlement's name_seed",
+    "{hold}": "realise 'hold' with lineage_seed",
+    "{child}": "given name of the eldest living child (teknonymy), resolved at view time through kin bonds",
+    "{epithet}": "theme epithets[tag] for NameRef.epithet's event, index = name_seed mod len",
+    "{title}": "theme titles[role or ruler/government]"
+  },
+  "requested_palette": {
+    "doc": "Ramps the culture dress/architecture tables reference that are not in reference voxel_palette.gd or _shared_palette.json. Proposals for the materials owner (themes/fantasy/materials); cultures fall back to the listed existing group until they land.",
+    "groups": {
+      "skin_fair": {
+        "hex": [
+          "#f6d8c0",
+          "#e4bc9e",
+          "#c89a7c",
+          "#a07a60"
+        ],
+        "order": "lit_to_dark",
+        "surface": "SKIN",
+        "fallback": "skin"
+      },
+      "skin_olive": {
+        "hex": [
+          "#dcb088",
+          "#c4946c",
+          "#a47652",
+          "#7e5a3e"
+        ],
+        "order": "lit_to_dark",
+        "surface": "SKIN",
+        "fallback": "skin"
+      },
+      "skin_brown": {
+        "hex": [
+          "#b88460",
+          "#9a6a48",
+          "#7c5236",
+          "#5c3c28"
+        ],
+        "order": "lit_to_dark",
+        "surface": "SKIN",
+        "fallback": "skin"
+      },
+      "skin_deep": {
+        "hex": [
+          "#8a5c40",
+          "#6e4630",
+          "#543424",
+          "#3c2418"
+        ],
+        "order": "lit_to_dark",
+        "surface": "SKIN",
+        "fallback": "skin"
+      },
+      "madder": {
+        "hex": [
+          "#a8402e",
+          "#8a3224",
+          "#6c261c",
+          "#4e1c14"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "paint"
+      },
+      "woad": {
+        "hex": [
+          "#4a6a9a",
+          "#3a5680",
+          "#2c4466",
+          "#1e324c"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "wool"
+      },
+      "saffron": {
+        "hex": [
+          "#e8b440",
+          "#cc9830",
+          "#a87a24",
+          "#7e5a1a"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "mustard"
+      },
+      "indigo": {
+        "hex": [
+          "#34407a",
+          "#283262",
+          "#1e264c",
+          "#141a36"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "wool"
+      },
+      "moss_dye": {
+        "hex": [
+          "#6a7a3e",
+          "#566432",
+          "#424e26",
+          "#30381c"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "tunic"
+      },
+      "undyed": {
+        "hex": [
+          "#cfc2a4",
+          "#b5a78a",
+          "#978a70",
+          "#766b56"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "linen"
+      },
+      "hibiscus": {
+        "hex": [
+          "#e0606a",
+          "#c44a56",
+          "#a03844",
+          "#7a2a34"
+        ],
+        "order": "lit_to_dark",
+        "surface": "CLOTH",
+        "fallback": "paint"
+      },
+      "tar": {
+        "hex": [
+          "#2a2622",
+          "#221e1a",
+          "#1a1714",
+          "#34302a"
+        ],
+        "order": "unordered",
+        "surface": "WOOD",
+        "fallback": "dark"
+      },
+      "tattoo": {
+        "hex": [
+          "#2a3a4e",
+          "#22303e"
+        ],
+        "order": "lit_to_dark",
+        "surface": "SKIN",
+        "fallback": "dark"
+      },
+      "limewash_ochre": {
+        "hex": [
+          "#e0c080",
+          "#d4b070",
+          "#e8cc90"
+        ],
+        "order": "unordered",
+        "surface": "STONE",
+        "fallback": "plast"
+      },
+      "limewash_pink": {
+        "hex": [
+          "#e8c4b8",
+          "#dcb4a6",
+          "#f0d2c8"
+        ],
+        "order": "unordered",
+        "surface": "STONE",
+        "fallback": "plast"
+      }
+    }
+  },
+  "policy_tags_doc": "Canonical policy tag registry for every area (dialogue grammars, quests, monsters sim_responses, magic legality). magic_license = regime 'licensed', magic_ban = regime 'banned'; 'feared' is a culture attitude, not a policy."
+}

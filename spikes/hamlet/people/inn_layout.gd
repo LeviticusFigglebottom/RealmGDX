@@ -1,0 +1,54 @@
+class_name InnLayout
+extends RefCounted
+## Where the inn regulars sit, in dungeon voxel coordinates (the same anchors DungeonInn._patrons() makes from
+## DungeonPlan.inn_patrons_reference()), plus the innkeeper's spot and the guard's post. The presenter converts with
+## the scene's own `vpos()`; tests use VOXEL_M (1/16 m) directly. Read-only reuse of world/ data; nothing is edited.
+
+const DungeonPlanT := preload("res://world/plans/dungeon_plan.gd")
+
+const FY := 48
+const VOXEL_M := 1.0 / 16.0
+const EYE_M := 1.1
+## Extra spots that are not patron seats.
+const EXTRA := {
+	&"innkeeper": {"seat": Vector2(318.5, 450.5), "yaw": -PI / 2.0},
+	&"door": {"seat": Vector2(300.5, 480.5), "yaw": PI},
+}
+
+
+## seat name -> {pos: Vector3 (voxels, floor level), yaw, facing: Vector3}
+static func seats() -> Dictionary:
+	var out := {}
+	for e: Dictionary in DungeonPlanT.inn_patrons_reference():
+		var seat: Vector2 = e.seat
+		var yaw: float = atan2(e.face.x - seat.x, e.face.y - seat.y) if e.has("face") else float(e.yaw)
+		out[StringName(e.name)] = _spot(seat, yaw, 60 if e.get("deck", false) else 0)
+	for k: StringName in EXTRA:
+		out[k] = _spot(EXTRA[k].seat, EXTRA[k].yaw, 0)
+	return out
+
+
+static func _spot(seat: Vector2, yaw: float, dy: int) -> Dictionary:
+	return {"pos": Vector3(seat.x, FY + dy, seat.y), "yaw": yaw, "facing": Vector3(sin(yaw), 0.0, cos(yaw))}
+
+
+## Eye position in metres (tests and the default witness pass).
+static func eye_m(spot: Dictionary) -> Vector3:
+	var p: Vector3 = spot.pos
+	return Vector3(p.x * VOXEL_M, p.y * VOXEL_M + EYE_M, p.z * VOXEL_M)
+
+
+## Observer list for CrimeWitness from the store's current schedules (who is at the venue, awake, facing where).
+static func observers(store: Object) -> Array:
+	var s := seats()
+	var out: Array = []
+	for id in store.people_at(store.venue):
+		if store.is_player(id):
+			continue
+		var seat: StringName = store.extra.get(id, {}).get("seat", &"")
+		if not s.has(seat):
+			continue
+		var sc: Dictionary = store.schedule.get(id, {})
+		out.append({"id": id, "pos": eye_m(s[seat]), "facing": s[seat].facing,
+			"awake": StringName(sc.get("activity", "")) != &"sleep"})
+	return out
