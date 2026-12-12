@@ -70,5 +70,28 @@ func _initialize() -> void:
 		if got3 != String(c.expected):
 			bad += 1
 			print("MISMATCH mods %s.%s: game %s, table %s" % [JSON.stringify(c.s), ".".join(c.mods), JSON.stringify(got3), JSON.stringify(c.expected)])
+	# fragment selection: contexts are flat dicts of dotted paths, which _path reads as they are
+	for c: Dictionary in cases.get("preds", []):
+		var got4: bool = g.eval_pred(String(c.expr), c.ctx)
+		n += 1
+		if got4 != bool(c.expected):
+			bad += 1
+			print("MISMATCH eval_pred(%s, %s): game %s, table %s" % [JSON.stringify(c.expr), JSON.stringify(c.ctx), got4, c.expected])
+	for c: Dictionary in cases.get("time_ok", []):
+		var tf := {"t": String(c.t), "w": 1.0, "tags": [], "when": c.when, "once": false}
+		var got5: bool = g._time_ok(tf, {"place.time": String(c.now)})
+		n += 1
+		if got5 != bool(c.expected):
+			bad += 1
+			print("MISMATCH _time_ok(%s, %s): game %s, table %s" % [JSON.stringify(c.t), JSON.stringify(c.now), got5, c.expected])
+	for c: Dictionary in cases.get("weights", []):
+		g.voice = c.voice
+		var wf: Dictionary = c.frag
+		var fr := {"t": String(wf.t), "w": float(wf.w), "tags": wf.tags, "when": wf.when, "once": false}
+		var got6: float = g.fragment_weight(fr, c.ctx)
+		n += 1
+		if absf(got6 - float(c.expected)) > 1e-9:
+			bad += 1
+			print("MISMATCH fragment_weight %s: game %.12f, table %.12f" % [c.id, got6, float(c.expected)])
 	print("parity: %d of %d rows match the game" % [n - bad, n])
 	quit(1 if bad > 0 else 0)

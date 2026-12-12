@@ -53,7 +53,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="textgen_report.md", help="Markdown report path")
     ap.add_argument("--json", default=None, help="JSON summary path (default: --out with .json)")
     ap.add_argument("--theme", default=None, help="theme folder under data/themes (default: fantasy)")
-    ap.add_argument("--profiles", default=None, help="JSON list of {id, traits[8], mood, opinion, doc} (default: 6 built-in)")
+    ap.add_argument("--profiles", default=None, help="JSON list of {id, traits[8], mood, opinion, doc, role?} (default: 6 built-in)")
     ap.add_argument("--topics", default=None, help="comma list of dialogue topic files (default: " + ",".join(DEFAULT_TOPICS) + ")")
     ap.add_argument("--context", default=None,
                     help="JSON {key: [[value, weight], ...]} of stub values for sim-supplied name context variables "

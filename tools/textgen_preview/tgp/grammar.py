@@ -5,11 +5,17 @@ What it implements:
   `[key:#sym#]` bindings, `(?text?)` optional clauses, `##` literal hash;
 - fragments `{t, w, tags, when, once}` with weight `w x product(voice multipliers)`
   (trait poles with the s/100 scaling, first matching mood band, first matching
-  opinion band, knob multipliers), `min_weight`, and the `dialogue.variety` flattening;
-- `when` predicates (`lhs op rhs`, `flag`, `!flag`, `has:set:value`) evaluated against
-  the trait profile for trait / mood / opinion, and against a per-line *scenario
-  sampler* for everything else (see Scenario);
-- the empty-symbol fallback from voice.json; and every voice transform op.
+  opinion band in the game's hostile/adoring/wary/friendly order, role and place
+  multipliers, knob multipliers including `chatty`), then the `dialogue.variety`
+  flattening, then the `min_weight` floor; and the time-of-day opener check;
+- `when` predicates (`lhs op rhs`, `flag`, `!flag`, `has:set:value`, `true`, `false`,
+  `a and b`, `a or b`) evaluated against the trait profile for trait / mood / opinion,
+  and against a per-line *scenario sampler* for everything else (see Scenario);
+- the game's empty-symbol fallback; and every voice transform op.
+
+Fragment selection (`expand`, `fragment_weight`, `tag_mult`, `_time_ok`, `eval_pred`) follows
+the game's realiser as well; `tests/test_game_parity.py` pins it with predicate, time-of-day
+and weight rows next to the text-shaping rows.
 
 The text-shaping half is a port of the game's realiser, `game/dialogue/text_grammar.gd`
 (the reference): the modifiers (`_apply_mods`, `_article`, `_plural`), the transform ops
@@ -445,6 +451,7 @@ class Profile:
     mood: int = 0
     opinion: int = 0
     doc: str = ""
+    role: str = ""  # speaker.role ("role.guard"); "" = sampled per line like any other context path
 
     def pole(self, name: str) -> int:
         idx, sign = POLES[name]
@@ -457,6 +464,69 @@ class Profile:
             if v >= threshold:
                 out[p] = v
         return out
+
+
+def eval_bool(expr: str, atom) -> bool:
+    """text_grammar.gd `eval_pred`'s boolean layer, in the game's order.
+
+    The expression is stripped; "" and "true" hold, "false" does not. Then it is split on
+    " or " (any part holds) before " and " (every part holds), so `and` binds tighter:
+    "a and b or c" is (a and b) or c. Parts run left to right and stop at the first part
+    that decides, like the GDScript loops. As with Godot's `split`, empty parts are kept
+    and an empty part holds ("a or " is always true, "a and " is just a). Anything else
+    goes to `atom` (comparisons, flags, `!flag`, `has:`).
+    """
+    p = expr.strip()
+    if p == "" or p == "true":
+        return True
+    if p == "false":
+        return False
+    if " or " in p:
+        for part in p.split(" or "):
+            if eval_bool(part, atom):
+                return True
+        return False
+    if " and " in p:
+        for part in p.split(" and "):
+            if not eval_bool(part, atom):
+                return False
+        return True
+    return atom(p)
+
+
+_TIME_OPENERS = {"morning": ("dawn", "morning"), "good morning": ("dawn", "morning"),
+                 "afternoon": ("noon", "afternoon"), "good afternoon": ("noon", "afternoon"),
+                 "evening": ("dusk", "evening", "night"), "good evening": ("dusk", "evening", "night")}
+
+
+def time_ok(frag: dict, now) -> bool:
+    """text_grammar.gd `_time_ok`: a fragment with no `when` that opens with a time-of-day
+    greeting ("Morning.", "Good evening, friend.") is only said at that time of day.
+
+    `now` is the place's time ("dawn" .. "small_hours"), "" when unknown (always true), or a
+    zero-argument callable that returns it, called only when the fragment opens with a greeting.
+    """
+    if frag.get("when"):
+        return True
+    t = frag["t"].lower()
+    for k, times in _TIME_OPENERS.items():
+        if t.startswith(k) and len(t) > len(k) and t[len(k)] in (".", "!", ",", " "):
+            if k == "evening" and t.startswith("evening star"):
+                continue
+            cur = now() if callable(now) else now
+            if cur == "":
+                return True
+            return cur in times
+    return True
+
+
+_OPINION_ORDER = {"hostile": 0, "adoring": 1, "wary": 2, "friendly": 3}
+
+
+def ordered_opinion_bands(bands) -> list:
+    """text_grammar.gd `_ordered_opinion_bands`: hostile before wary, adoring before friendly
+    (first match wins, so opinion -80 is hostile, not wary)."""
+    return sorted(bands, key=lambda b: _OPINION_ORDER.get(b.get("id", ""), 9))
 
 
 def parse_threshold(expr: str):
@@ -478,8 +548,11 @@ class Voice:
         self.min_weight = float(sel.get("min_weight", 0.02))
         verb = self.voice.get("knob_multipliers", {}).get("dialogue.verbosity", {})
         self.verbosity_keep = float(verb.get(self.knobs["dialogue.verbosity"], {}).get("verbosity_keep", 0.5))
+        self.role_multipliers = self.voice.get("role_multipliers", {})
+        self.place_multipliers = self.voice.get("place_multipliers", [])
 
     def tag_multipliers(self, profile: Profile) -> dict[str, float]:
+        """The tag_mult factors that depend only on the profile and the knobs (cached per profile)."""
         mult: dict[str, float] = {}
 
         def mul(table):
@@ -494,7 +567,7 @@ class Voice:
             if _band_holds(band.get("when", ""), {"mood": profile.mood}):
                 mul(band.get("mult", {}))
                 break
-        for band in self.voice.get("opinion_bands", []):
+        for band in ordered_opinion_bands(self.voice.get("opinion_bands", [])):
             if _band_holds(band.get("when", ""), {"opinion": profile.opinion}):
                 mul(band.get("mult", {}))
                 break
@@ -504,17 +577,46 @@ class Voice:
         gore = knob.get("content.gore", {}).get(self.knobs["content.gore"])
         if isinstance(gore, dict):
             mul(gore)
+        # tag_mult: `chatty` x knob_multipliers["dialogue.verbosity"][verbosity]["chatty"] (terse 0.4, chatty 1.6)
+        verb = knob.get("dialogue.verbosity", {}).get(self.knobs["dialogue.verbosity"], {})
+        if isinstance(verb, dict) and isinstance(verb.get("chatty"), (int, float)):
+            mul({"chatty": float(verb["chatty"])})
         return mult
 
-    def weight(self, frag: dict, mult: dict[str, float]) -> float:
+    def line_multipliers(self, base: dict[str, float], role, holds) -> dict[str, float]:
+        """`base` (tag_multipliers) times tag_mult's per-line factors: the speaker's role
+        (`role_multipliers[speaker.role]`) and every `place_multipliers` entry whose `when`
+        holds (all that hold apply, not only the first)."""
+        mult = dict(base)
+
+        def mul(table):
+            for tag, m in table.items():
+                if isinstance(m, (int, float)):
+                    mult[tag] = mult.get(tag, 1.0) * float(m)
+
+        table = self.role_multipliers.get(role, {}) if isinstance(role, str) else {}
+        if isinstance(table, dict):
+            mul(table)
+        for pm in self.place_multipliers:
+            if holds(str(pm.get("when", ""))):
+                mul(pm.get("mult", {}))
+        return mult
+
+    def weight(self, frag: dict, mult: dict[str, float], now="") -> float:
+        """text_grammar.gd `fragment_weight`: 0 when the time-of-day check drops the fragment or a
+        tag multiplier takes it to 0; otherwise w x tags, flattened by `dialogue.variety`, and only
+        then floored at `min_weight`. So the floor is not itself flattened, and a fragment with no
+        tags and w 0 still gets the floor, as in the game."""
+        if not time_ok(frag, now):
+            return 0.0
         w = frag["w"]
         for t in frag["tags"]:
             w *= mult.get(t, 1.0)
-        if w <= 0:
-            return 0.0
-        w = max(w, self.min_weight)
+            if w <= 0:
+                return 0.0
         v = float(self.knobs.get("dialogue.variety", 1.0))
-        return w ** (1.0 / (0.5 + v))
+        w = max(w, 0.0) ** (1.0 / (0.5 + v))  # Godot: pow(negative, x) is NaN, and maxf(NaN, floor) is the floor
+        return max(w, self.min_weight)
 
 
 def _band_holds(expr: str, values: dict) -> bool:
@@ -578,6 +680,13 @@ class Domains:
 
     def learn(self, expr: str):
         e = expr.strip()
+        if e in ("", "true", "false"):
+            return
+        for sep in (" or ", " and "):  # the same split eval_bool makes
+            if sep in e:
+                for part in e.split(sep):
+                    self.learn(part)
+                return
         if e.startswith("has:"):
             self.has.add(e)
             return
@@ -623,6 +732,8 @@ class Scenario:
             return self.profile.mood
         if path in ("opinion", "rel.opinion"):
             return self.profile.opinion
+        if path == "speaker.role" and self.profile.role:
+            return self.profile.role
         if path in self.voice.knobs:
             return self.voice.knobs[path]
         if path in self.cache:
@@ -643,13 +754,29 @@ class Scenario:
         return v
 
     def holds(self, expr: str) -> bool:
-        e = expr.strip()
+        """A `when` predicate: the game's boolean layer (eval_bool) over this scenario's atoms."""
+        return eval_bool(expr, self._atom)
+
+    def time_of_day(self) -> str:
+        """place.time for the time-of-day opener check. "" (unknown, so the line is kept, as the
+        game does with no place.time) when the data never tests place.time or the sampler drew
+        its catch-all "other", which the game never has."""
+        if not self.domains.strings.get("place.time"):
+            return ""
+        v = self.value("place.time")
+        return v if isinstance(v, str) and v != "other" else ""
+
+    def _atom(self, e: str) -> bool:
+        e = e.strip()
         if e.startswith("has:"):
             if e not in self.cache:
                 self.cache[e] = self.rng.chance(self.p_flag)
             return self.cache[e]
         if e.startswith("!"):
-            return not self.holds(e[1:])
+            rest = e[1:]
+            if rest.strip() in ("true", "false"):
+                return True  # the game reads "!true" as "not <the context path named true>", which is unset
+            return not self._atom(rest)
         p = parse_threshold(e)
         if not p:
             v = self.value(e)
@@ -688,6 +815,14 @@ class Expander:
             self._mult_cache[profile.id] = self.voice.tag_multipliers(profile)
         return self._mult_cache[profile.id]
 
+    def line_mult(self, sc: "Scenario", profile: Profile) -> dict:
+        """The profile's multipliers times this line's role and place multipliers, worked out once
+        per line, the first time a tagged fragment is weighed."""
+        key = "\x00line_mult"
+        if key not in sc.cache:
+            sc.cache[key] = self.voice.line_multipliers(self.mult(profile), sc.value("speaker.role"), sc.holds)
+        return sc.cache[key]
+
     def expand_line(self, root: str, profile: Profile, rng: SplitMix64) -> Line:
         sc = Scenario(profile, self.voice, self.domains, rng)
         line = Line(root=root, text="")
@@ -699,15 +834,20 @@ class Expander:
         return line
 
     def _pick(self, name, sc, line, profile):
+        """text_grammar.gd `expand`: the candidates are the fragments whose `when` holds and whose
+        fragment_weight is above 0; with none, the first fragment that has no `when`."""
         frags = self.theme.symbols[name]
-        mult = self.mult(profile)
         ok = [i for i, f in enumerate(frags) if all(sc.holds(p) for p in f["when"])]
-        weights = [self.voice.weight(frags[i], mult) for i in ok]
-        if ok and sum(weights) > 0:
-            return ok[sc.rng.pick_weighted(weights)]
-        if ok:  # retry ignoring tags
-            return ok[sc.rng.pick_weighted([max(frags[i]["w"], 1e-9) for i in ok])]
-        for i, f in enumerate(frags):  # first fragment with no `when`
+        mult = self.line_mult(sc, profile) if any(frags[i]["tags"] for i in ok) else self.mult(profile)
+        cands, weights = [], []
+        for i in ok:
+            w = self.voice.weight(frags[i], mult, sc.time_of_day)
+            if w > 0:
+                cands.append(i)
+                weights.append(w)
+        if cands:
+            return cands[sc.rng.pick_weighted(weights)]
+        for i, f in enumerate(frags):  # the game's fallback: the first fragment with no `when`
             if not f["when"]:
                 return i
         return None
