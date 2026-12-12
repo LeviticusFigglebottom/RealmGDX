@@ -65,6 +65,7 @@ void intent_economy(Ctx& c) {
     fx tool_ratio = fx_clamp(fx_ratio(s.stock[GOOD_TOOL], tool_need), 0, FX_ONE);
     fx tools = fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
     fx homeless = fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));          // burned-out households work less
+    const fx sp_prod = prod.scaled_spread(F(6, 100)), sp_price = pr.scaled_spread(F(3, 100));   // scaled once (perf, S11 round 3)
     // 1. Production. Raw goods first, then crafts limited by their inputs.
     for (int g = 0; g < NUM_GOODS; ++g) {
         u32 wk = s.workers[g], land = s.land[g];
@@ -73,7 +74,7 @@ void intent_economy(Ctx& c) {
         out = fxl_mul(out, s.yield[g]);
         out = fxl_mul(out, tools);
         out = fxl_mul(out, homeless);
-        out = fxl_mul(out, fx_add(FX_ONE, prod.bell(F(6, 100))));
+        out = fxl_mul(out, fx_add(FX_ONE, prod.bell_scaled(sp_prod)));
         if (drought && g == GOOD_STAPLE) out = fxl_mul(out, F(4, 10));
         if (drought && g == GOOD_FARE) out = fxl_mul(out, F(7, 10));
         if (siege) out = fxl_mul(out, F(1, 2));
@@ -110,7 +111,7 @@ void intent_economy(Ctx& c) {
         fxl demand = use[g] * 30;
         if (g == GOOD_METAL) demand += fxl_mul(fxl_from_int(s.workers[GOOD_TOOL]), kRate[GOOD_TOOL]) * 30;
         fx ratio = fx_clamp(fx_ratio(demand + FX_ONE, st[g] + FX_ONE), band_lo, band);
-        fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, pr.bell(F(3, 100))));
+        fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, pr.bell_scaled(sp_price)));
         fx ps = fx_smooth(s.price_smoothed[g], price, F(1, 10));
         out[g] = st[g]; out[NUM_GOODS + g] = demand;
         out[2 * NUM_GOODS + g] = (i64)((u64)(u32)price | ((u64)(u32)ps << 32));
@@ -149,7 +150,8 @@ void intent_caravan(Ctx& c) {
     const Party& p = w.party(c.issuer);
     if (!(p.flags & PTF_ALIVE)) return;
     const Settlement& home = w.settlement(p.home);
-    RngCursor r = c.rng(Stream::ECO_Caravan);
+    // The ECO_Caravan cursor is made where its one draw is taken (perf, S11 round 3): most calls end before
+    // any draw, and a cursor made later draws the same values.
     if (p.order == PO_IDLE) {
         if (c.tick < p.arrive) return;                               // resting / refitting
         const fx cap = fx_from_int(40 + 30 * home.tier);
@@ -167,6 +169,13 @@ void intent_caravan(Ctx& c) {
             ask[g] = fx_mul(home.price_smoothed[g], F(115, 100));
         }
         const fxl capv = fxl_mul(cap, FX_ONE);
+        // Only goods the home has a surplus of can add to a route's value (perf, S11 round 3). With none,
+        // every route's value is minus its road cost, never above best_v (3), so no route is picked and no
+        // draw is made: return now. Otherwise the inner loop runs over those goods alone (a good outside
+        // the list adds 0 to v and leaves its cargo at 0, as before).
+        int sg[NUM_GOODS], ns = 0;
+        for (int g = 0; g < NUM_GOODS; ++g) if (surplus[g] > 0) sg[ns++] = g;
+        if (ns == 0) return;
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
@@ -175,23 +184,30 @@ void intent_caravan(Ctx& c) {
                 if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;      // 3 km: not worth the risk
             }
             fxl v = 0, cargo[NUM_GOODS] = {};
-            for (int g = 0; g < NUM_GOODS; ++g) {           // branch-free (perf, S11): a good adds 0 unless both hold
+            for (int k = 0; k < ns; ++k) {                  // branch-free (perf, S11): a good adds 0 unless its margin holds
+                const int g = sg[k];
                 const fx margin = fx_sub(d.price_smoothed[g], ask[g]);
                 const fxl amt = fxl_min(fxl_min(quarter[g], d.demand[g] / 3 + FX_ONE), capv);
-                const bool take = surplus[g] > 0 && margin > 0;
+                const bool take = margin > 0;
                 cargo[g] = take ? amt : 0;
                 v += take ? fxl_mul(amt, margin) : 0;
             }
             v -= fxl_from_int(rdist[ri] / 4000);                                     // a day's road costs
             if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
         }
-        if (best < 0 || !r.chance(F(1, 2))) return;
+        if (best < 0) return;
+        RngCursor r = c.rng(Stream::ECO_Caravan);
+        if (!r.chance(F(1, 2))) return;
         c.emit_ext(OP_CARAVAN_DEPART, w.settlements[(size_t)best].id, best_cargo, NUM_GOODS);
         return;
     }
-    i32 x, z; w.party_pos(p, c.tick, x, z);
     if (c.tick >= p.arrive) { c.emit(OP_CARAVAN_ARRIVE, p.goal); return; }
+    // With the owner at peace hostile_army_near finds no foe and no draw is made, so the position (a read of
+    // the goal's row and two divisions) is computed only when a war is on (perf, S11 round 3).
+    if (!p.owner || w.faction(p.owner).wars.empty()) return;
+    i32 x, z; w.party_pos(p, c.tick, x, z);
     EntityId foe = hostile_army_near(w, p.owner, x, z, 32000);       // 2 km
+    RngCursor r = c.rng(Stream::ECO_Caravan);
     if (foe && r.chance(F(1, 2))) {
         RngCursor rc = c.rng(Stream::ECO_Caravan, p.leader ? p.leader : p.id);
         c.emit(OP_CARAVAN_LOST, foe, rc.unit(), 0, 0, 0, war_cause(w, p.owner, w.party(foe).owner));

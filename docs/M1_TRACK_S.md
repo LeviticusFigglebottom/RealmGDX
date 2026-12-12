@@ -247,6 +247,53 @@ caravans lost; 52.6 M commands (S11's "measure command volume": M0 had ~83 M wit
 Per-pass volume (`--profile`, 400 settlements, 20 y, 1 thread): economy 400 cmds/pass (one payload command per
 settlement-day), caravans 146, notables 36 (hourly slots), demography 905 (monthly slices).
 
+**S11 perf round 3 (JOB-020, 2026-12-12, cloud runner).** Bit-identical, and the 4 s target is **still missed**.
+The job asked for at least 2.0× more; this round gives about **1.06× at 1 thread** and 1.03–1.07× at 4.
+
+Runner: a 4-vCPU Linux VM (Intel Xeon 2.3 GHz, g++ 13.3, `-O2`), not the lead's PC. Wall time on it swings about
+±4 % between identical runs (an A-vs-A check gave 0.967), so each change was judged by instruction count
+(callgrind, deterministic) and kept only if it did no more work than before and kept every hash.
+
+| # | change | why it is exact |
+|---|---|---|
+| 1 | an idle caravan's route search loops only over goods the home has a surplus of, and returns at once when there are none | a good without surplus added 0; with no surplus no route can beat the threshold, so no draw was made |
+| 2 | `Ctx` computes the issuer's RNG entity prefix on the first cursor and the `SYS_ApplyOrder` key on the first emit, not for every issuer up front | the same values when used; an issuer that never emits never needed its key |
+| 3 | a notable's `PPL_Decision` noise is drawn only in the plot branch that adds it | that stream has no other draw in the intent; draws are counter-based |
+| 4 | a travelling caravan computes its position only when its owner is at war; the `ECO_Caravan` cursor is made where its one draw is taken | the position only feeds the army scan, which finds nothing at peace |
+| 5 | `RngCursor::bell` split into `scaled_spread` and `bell_scaled`; the economy scales its two spreads once per settlement instead of sixteen times | `bell(x) == bell_scaled(scaled_spread(x))` |
+
+Results (400 world, Old Empire seed 1, base `9940aec` vs this round, same runner):
+
+| measure | base | round 3 |
+|---|---|---|
+| 100 y, threads 1, best of 3 (interleaved) | 17.30 s | **16.25 s** (1.065×) |
+| 100 y, threads 4 (= nproc), best of 3 (interleaved) | 17.90 s | **16.72 s** (1.070×) |
+| instructions, sim only, 10 y (callgrind) | 12.27 G | **11.51 G** (−6.2 %) |
+| gprof samples, 100 y, threads 1 | 15.79 s | 14.69 s (−7.0 %) |
+
+Per pass (`--profile`, 100 y, ms, one run each): threads 1 economy 4121 → 3761, caravan 2801 → 2316, notable
+7489 → 6624, demography 3164 → 2924, fire_day 302 → 224; threads 4 caravan 2781 → 2660, notable 8508 → 8197, the
+rest within noise.
+
+gprof self time, 100 y, threads 1 (base → round 3): `intent_economy` 3.20 → 3.18 s, `intent_notable` 2.02 → 2.20 s
+(it now holds the inlined emit and key work that `run_pass` held), `intent_demography` 1.75 → 1.51 s,
+`intent_caravan` 1.06 → 1.19 s (same: the hoisted key work moved in), `warm_notable` 0.75 → 0.64 s, the
+`run_pass` intent lambda 0.53 s → gone from the top ten.
+
+On this runner 4 threads are no faster than 1 (base too: 17.9 s vs 17.3 s). A plain 4-thread CPU loop scales
+4×, so the loss is in Chronicle's passes: the economy pass gains nothing at 4 threads and notable passes get
+slower, because the spinning workers (`cli/pool.h` backoff, kept as the job asked) share the cores with the serial
+apply. On the lead's PC 6 threads were 1.4× faster than 1, so the 4-thread numbers here say little about it.
+
+Tried and dropped: prefetching the next spans' commands, payload and issuer row in `apply_sinks` (no gain at
+1 or 4 threads); skipping the four production draws of a good with no output (12 % of goods; slower, the branch
+mispredicts); a four-draw bulk path in `bell` (more instructions, as in round 2); a double-precision exact
+division (this CPU's 64-bit divide is already about 6 cycles).
+
+What still stands between this and 4 s is unchanged from round 2: serial apply, memory latency in notable
+intents and the economy's 64 noise draws per settlement-day. None of those can shrink much without a contract
+change.
+
 **S8 re-profile at 2,000 settlements** (`tests/perf_2000.sh`, 20 y, 6 threads): 14.4 s for 20 years (≈ 72 s per
 century), 2,002 settlements, 989k people, 14.5k notables, 53.4 M commands. Notables are 48% (6.8 s; hourly
 slices of ~104 notables, each scanning all persons for some decisions), caravans 19%, economy 18%,

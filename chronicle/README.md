@@ -148,6 +148,10 @@ Outputs go to `tests/out/`.
   - lets more notable slots go parallel;
   - rebuilds the touched-settlement caches in parallel.
   `tests/perf_m1.sh` gates the parallel coverage.
+  Round 3 (JOB-020, 2026-12-12, bit-identical, measured on a 4-vCPU cloud runner) does less work per issuer:
+  lazy RNG prefixes and sort keys, caravans that skip goods without surplus and skip the army scan at peace, the
+  plot noise drawn only where used, and the economy's bell spreads scaled once. It is 1.065× at 1 thread
+  (17.3 → 16.3 s on that runner) and 6.2 % fewer instructions; `docs/M1_TRACK_S.md` §2 has the details.
   The fix pass after round 2 makes worlds under 100 settlements run serial at the default `--par-min` (at 40
   settlements 6 threads were 3–8 % slower than 1; `--par-min 1` still forces every pass parallel) and adds a
   gate that a save with an over-cap relation or fact list fails to load (`tests/overcap.sh`).

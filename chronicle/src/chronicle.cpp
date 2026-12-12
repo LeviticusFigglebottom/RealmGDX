@@ -174,9 +174,8 @@ void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int 
     auto intents = [&](const std::vector<EntityId>& list, Sink& out) {
         if (warm) warm(w_, list.data(), list.size(), w_.tick);
         for (EntityId id : list) {
-            const u64 eh = rng_entity(w_.R, id);
-            Ctx c{w_, w_.tick, id, out, RngCursor(w_.R, id, eh, Stream::SYS_ApplyOrder, (u64)w_.tick).at(pass)};
-            c.issuer_h = eh;
+            Ctx c{w_, w_.tick, id, out, 0};
+            c.key_pass = pass; c.key_lazy = true;        // prefix and key on first use (pipeline.h, same bits)
             fn(c);
         }
     };
