@@ -22,7 +22,7 @@
     },
     {
       "gate": "N1",
-      "msg": "Zero-hardcode dynamism verified: synthetic 276th schema knob automatically rendered widget (276 widgets)",
+      "msg": "Zero-hardcode dynamism verified: synthetic 276th schema knob automatically rendered widget (276 widgets, tier='Basic (30)')",
       "ok": true
     },
     {
@@ -37,7 +37,7 @@
     },
     {
       "gate": "N1",
-      "msg": "Negative controls: 14/14 invalid knob/type/range/option/preset mutations rejected cleanly with 0 state corruption",
+      "msg": "Negative controls: 28/28 invalid knob/type/NaN/Inf/range/option/preset mutations + malformed schema/biomes rejected cleanly with 0 state corruption",
       "ok": true
     },
     {
@@ -62,7 +62,7 @@
     },
     {
       "gate": "N2",
-      "msg": "Blocking Chronicle error rules reject invalid worlds cleanly (R06_too_few_biomes & R11_no_factions_ever)",
+      "msg": "Blocking Chronicle error rules (R06_too_few_biomes incl. empty biome_set, R11_no_factions_ever), empty set handling, & forecast seed/year guards verified",
       "ok": true
     },
     {
@@ -86,8 +86,13 @@
       "ok": true
     },
     {
+      "gate": "N3",
+      "msg": "Watch Mode adversarial guards: 20/20 traversal/overflow/huge-step/uninit/mode attacks rejected & non-square map diff exact",
+      "ok": true
+    },
+    {
       "gate": "N4",
-      "msg": "Live settlement roster inspected (40 settlements; top=Galormar, biome=Mixed Forest, pop=4986, 8-good prices populated)",
+      "msg": "Live settlement roster inspected (40 settlements, 296/296 living notables; top=Galormar, biome=Mixed Forest, pop=4986, 8-good prices populated)",
       "ok": true
     },
     {
@@ -102,12 +107,12 @@
     },
     {
       "gate": "N4",
-      "msg": "Deterministic background generation verified bit-identically across 2 independent runs (digest=69e7f66358d8e34d)",
+      "msg": "Deterministic background generation verified bit-identically across 2 independent runs (digest=865046977e55a2d3)",
       "ok": true
     },
     {
       "gate": "N4",
-      "msg": "Adopt-notable jump-in verified cleanly (adopted Cedric of Gwynunfell, person_id=133252129417043083)",
+      "msg": "Adopt-notable jump-in & join hardening verified (adopted Odo of Caeliven, person_id=118622009727903658; 9/9 invalid/duplicate/nonexistent adopt & double-join attacks rejected)",
       "ok": true
     },
     {
@@ -122,19 +127,19 @@
     },
     {
       "gate": "N5",
-      "msg": "Adversarial hardening: 24/24 malformed/out-of-bounds/invalid inputs rejected cleanly with 0 state corruption",
+      "msg": "Adversarial hardening: 31/31 malformed/out-of-bounds/invalid inputs rejected cleanly with 0 state corruption",
       "ok": true
     }
   ],
-  "deterministic_digest": "e8fc5acd59211f6b",
-  "elapsed_ms": 4673,
+  "deterministic_digest": "c6bae03445aa6fa5",
+  "elapsed_ms": 5062,
   "failed": 0,
-  "passed": 25,
+  "passed": 26,
   "summary": {
     "n1": {
       "group_count": 25,
       "knob_count": 275,
-      "negative_controls_rejected": 14,
+      "negative_controls_rejected": 28,
       "preset_count": 6,
       "ui_widgets": 275
     },
@@ -283,10 +288,10 @@
       "slot1_settlement": "Selomar"
     },
     "n5": {
-      "adversarial_cases_rejected": 24,
-      "adversarial_total": 24,
+      "adversarial_cases_rejected": 31,
+      "adversarial_total": 31,
       "roundtrip_hash": "0xe395d6d7c79515d9"
     }
   },
-  "total": 25
+  "total": 26
 }

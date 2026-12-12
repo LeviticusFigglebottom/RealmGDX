@@ -14,6 +14,9 @@ const MAP_MODE_LABELS := {
 	1: "Terrain",
 	2: "Provinces",
 }
+const MAX_STEP_YEARS := 500
+const MAX_STEP_DAYS := 180000
+const MAX_SAFE_TICK := 4000000000000000000  # Safe margin below INT64_MAX to prevent C++ tick overflow
 
 var ch: Object = null
 var active_preset_id: String = "old_empire"
@@ -28,6 +31,22 @@ var _overrides_sets: Dictionary = {}
 var _last_error: String = ""
 
 
+static func _is_valid_preset_id(preset_id: String) -> bool:
+	if preset_id.is_empty():
+		return false
+	var re := RegEx.new()
+	re.compile("^[A-Za-z0-9_-]+$")
+	return re.search(preset_id) != null
+
+
+static func _is_live_chronicle(obj: Object) -> bool:
+	if obj == null or not is_instance_valid(obj):
+		return false
+	if not ClassDB.class_exists("Chronicle") or not obj.is_class("Chronicle"):
+		return false
+	return not String(obj.state_hash()).is_empty()
+
+
 func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_schema_path := "", custom_preset_path := "") -> Dictionary:
 	if not ClassDB.class_exists("Chronicle"):
 		_last_error = "Chronicle GDExtension class not registered"
@@ -35,9 +54,15 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 	if seed < 0:
 		_last_error = "seed must be non-negative"
 		return {"ok": false, "error": _last_error}
+	if custom_preset_path.is_empty() and not _is_valid_preset_id(preset_id):
+		_last_error = "invalid preset_id '%s'" % preset_id
+		return {"ok": false, "error": _last_error}
 
 	var sp := custom_schema_path if not custom_schema_path.is_empty() else _DataRoot.schema_path()
 	var pp := custom_preset_path if not custom_preset_path.is_empty() else _DataRoot.preset_path(preset_id)
+	if not FileAccess.file_exists(sp):
+		_last_error = "schema file not found: %s" % sp
+		return {"ok": false, "error": _last_error}
 	if not FileAccess.file_exists(pp):
 		_last_error = "preset file not found: %s" % pp
 		return {"ok": false, "error": _last_error}
@@ -67,8 +92,12 @@ func start_world(preset_id: String, seed: int, overrides_sets := {}, custom_sche
 
 
 func attach_chronicle(existing_ch: Object, preset_id := "custom", seed := 1) -> Dictionary:
-	if existing_ch == null:
-		return {"ok": false, "error": "cannot attach null Chronicle"}
+	if existing_ch == null or not is_instance_valid(existing_ch):
+		return {"ok": false, "error": "cannot attach null or invalid Chronicle"}
+	if not ClassDB.class_exists("Chronicle") or not existing_ch.is_class("Chronicle"):
+		return {"ok": false, "error": "object is not a Chronicle instance"}
+	if String(existing_ch.state_hash()).is_empty():
+		return {"ok": false, "error": "cannot attach uninitialized Chronicle world"}
 	ch = existing_ch
 	active_preset_id = preset_id
 	active_seed = seed
@@ -87,25 +116,29 @@ func set_paused(p: bool) -> void:
 
 
 func step_years(years: int) -> Dictionary:
-	if ch == null:
+	if not _is_live_chronicle(ch):
 		return {"ok": false, "error": "no active Chronicle world"}
-	if years <= 0:
-		return {"ok": false, "error": "years must be positive"}
+	if years <= 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [1, %d]" % [years, MAX_STEP_YEARS]}
+	if int(ch.get_tick()) > MAX_SAFE_TICK - years * _Fmt.TICKS_PER_YEAR:
+		return {"ok": false, "error": "step_years would overflow simulation tick"}
 	ch.run_years(years)
 	return {"ok": true, "error": "", "year": int(ch.get_year()), "tick": int(ch.get_tick()), "state_hash": String(ch.state_hash())}
 
 
 func step_days(days: int) -> Dictionary:
-	if ch == null:
+	if not _is_live_chronicle(ch):
 		return {"ok": false, "error": "no active Chronicle world"}
-	if days <= 0:
-		return {"ok": false, "error": "days must be positive"}
+	if days <= 0 or days > MAX_STEP_DAYS:
+		return {"ok": false, "error": "days %d out of range [1, %d]" % [days, MAX_STEP_DAYS]}
+	if int(ch.get_tick()) > MAX_SAFE_TICK - days * _Fmt.TICKS_PER_DAY:
+		return {"ok": false, "error": "step_days would overflow simulation tick"}
 	ch.advance_days(days)
 	return {"ok": true, "error": "", "year": int(ch.get_year()), "tick": int(ch.get_tick()), "state_hash": String(ch.state_hash())}
 
 
 func render_map_snapshot(override_mode := -1) -> Dictionary:
-	if ch == null:
+	if not _is_live_chronicle(ch):
 		return {"ok": false, "error": "no active Chronicle world"}
 	var use_mode := map_mode if override_mode == -1 else override_mode
 	if use_mode != MAP_MODE_POLITICAL and use_mode != MAP_MODE_TERRAIN and use_mode != MAP_MODE_PROVINCES:
@@ -131,7 +164,7 @@ func render_map_snapshot(override_mode := -1) -> Dictionary:
 
 ## Pulls live major Chronicle events with formatted dates, `why()` causal trees, and stylized biome/settlement postcards.
 func collect_event_cards(min_importance := 0.45, major_only := true, max_cards := 24) -> Array[Dictionary]:
-	if ch == null:
+	if not _is_live_chronicle(ch) or max_cards <= 0:
 		return []
 	var settlements_by_id := {}
 	var provinces_by_id := {}
@@ -381,6 +414,12 @@ static func _fill_rect(img: Image, x0: int, y0: int, w: int, h: int, col: Color)
 ## Simulates multiple presets (default: `old_empire`, `dark_age`, `free_cities`) with the same seed & duration
 ## via live Chronicle DLL and computes hashes, map pixel diffs, event profiles, and story differentiation proof.
 static func compare_presets(preset_ids: Array = ["old_empire", "dark_age", "free_cities"], seed := 1, years := 40, custom_schema_path := "") -> Dictionary:
+	if preset_ids.is_empty():
+		return {"ok": false, "error": "preset_ids cannot be empty"}
+	if seed < 0:
+		return {"ok": false, "error": "seed must be non-negative"}
+	if years < 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [0, %d]" % [years, MAX_STEP_YEARS]}
 	var worlds: Array[Dictionary] = []
 	for pid_raw in preset_ids:
 		var pid := String(pid_raw)
@@ -410,7 +449,9 @@ static func compare_presets(preset_ids: Array = ["old_empire", "dark_age", "free
 
 
 static func simulate_preset_story(preset_id: String, seed := 1, years := 40, custom_schema_path := "") -> Dictionary:
-	var wm := M6WatchMode.new()
+	if years < 0 or years > MAX_STEP_YEARS:
+		return {"ok": false, "error": "years %d out of range [0, %d]" % [years, MAX_STEP_YEARS]}
+	var wm := new()
 	var start := wm.start_world(preset_id, seed, {}, custom_schema_path)
 	if not bool(start["ok"]):
 		return start
@@ -559,12 +600,18 @@ static func compare_two_stories(a: Dictionary, b: Dictionary) -> Dictionary:
 	var hb := int(b.get("map_height", 0))
 
 	var px_diff := 0
-	var total_px := maxi(wa * ha, wb * hb)
-	if wa != wb or ha != hb or ba.size() != bb.size():
-		# Different map dimensions — compare overlapping region + count non-overlapping area as differing.
-		var min_w := mini(wa, wb)
-		var min_h := mini(ha, hb)
-		px_diff = absi(wa * ha - wb * hb)
+	var min_w := mini(wa, wb)
+	var min_h := mini(ha, hb)
+	var overlap_px := maxi(0, min_w) * maxi(0, min_h)
+	var union_px := maxi(0, wa * ha + wb * hb - overlap_px)
+	var total_px := maxi(1, union_px)
+	var valid_a := wa > 0 and ha > 0 and ba.size() >= wa * ha * 4
+	var valid_b := wb > 0 and hb > 0 and bb.size() >= wb * hb * 4
+	if not valid_a or not valid_b:
+		px_diff = total_px if (valid_a != valid_b) else 0
+	elif wa != wb or ha != hb or ba.size() != bb.size():
+		# Different map dimensions — count non-overlapping union pixels + differing overlap pixels.
+		px_diff = union_px - overlap_px
 		for y in range(min_h):
 			for x in range(min_w):
 				var ia := (y * wa + x) * 4
@@ -572,7 +619,7 @@ static func compare_two_stories(a: Dictionary, b: Dictionary) -> Dictionary:
 				if ba[ia] != bb[ib] or ba[ia + 1] != bb[ib + 1] or ba[ia + 2] != bb[ib + 2]:
 					px_diff += 1
 	else:
-		for i in range(0, ba.size(), 4):
+		for i in range(0, wa * ha * 4, 4):
 			if ba[i] != bb[i] or ba[i + 1] != bb[i + 1] or ba[i + 2] != bb[i + 2]:
 				px_diff += 1
 
@@ -785,7 +832,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 
 
 func refresh_watch_ui(handle: Dictionary) -> void:
-	if ch == null:
+	if not _is_live_chronicle(ch):
 		return
 	var snap := render_map_snapshot(map_mode)
 	if bool(snap["ok"]):
@@ -899,7 +946,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	if why_lines.size() >= 2:
 		vb.add_child(_make_label("↳ Why: " + String(why_lines[1]), 10, Color("#9bc4a8"), true))
 	elif why_lines.size() == 1:
-		vb.add_child(_make_label("↳ Chronicle: " + String(why_lines[0]), 10, Color("#98b2cc"), true))
+		vb.add_child(_make_label("↳ Root Chronicle event (no prior causal parent)", 10, Color("#98b2cc"), true))
 
 	return pnl
 

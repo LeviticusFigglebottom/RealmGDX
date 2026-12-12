@@ -40,6 +40,7 @@ var _slot_settlement: Dictionary = {}
 var _slot_backgrounds: Dictionary = {}
 var _slot_selected_bg: Dictionary = {}
 var _slot_joined: Dictionary = {}
+var _slot_joined_world: Dictionary = {}
 
 
 func _init() -> void:
@@ -86,6 +87,15 @@ func reset_slots() -> void:
 	_slot_backgrounds.clear()
 	_slot_selected_bg.clear()
 	_slot_joined.clear()
+	_slot_joined_world.clear()
+
+
+static func _is_live_chronicle(ch: Object) -> bool:
+	if ch == null or not is_instance_valid(ch):
+		return false
+	if not ClassDB.class_exists("Chronicle") or not ch.is_class("Chronicle"):
+		return false
+	return not String(ch.state_hash()).is_empty()
 
 
 func get_slot_state(player_slot: int) -> Dictionary:
@@ -105,7 +115,7 @@ func slot_digest(player_slot: int) -> String:
 ## Queries live Chronicle state and builds a rich settlement roster with biome, culture, realm,
 ## food security, unrest, active situations, local 8-good prices, resident notables, and recent history.
 func inspect_settlements(ch: Object) -> Array[Dictionary]:
-	if ch == null:
+	if not _is_live_chronicle(ch):
 		return []
 	var view_obj: Object = ch.view()
 	var provinces_by_id := {}
@@ -117,7 +127,7 @@ func inspect_settlements(ch: Object) -> Array[Dictionary]:
 		realms_by_id[int((r as Dictionary)["id"])] = r
 
 	var notables_by_st := {}
-	for n in ch.get_notables(240):
+	for n in ch.get_notables(0):
 		var nd: Dictionary = n
 		var res_id := int(nd.get("residence", 0))
 		if not notables_by_st.has(res_id):
@@ -270,8 +280,10 @@ func find_settlement_dossier(ch: Object, settlement_id: int) -> Dictionary:
 ## Deterministically generates 4+ rich character backgrounds for `(player_slot, settlement_id)` from live
 ## Chronicle world state (settlement name, culture, biome, recent history, active situations, local prices, notables).
 func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> Dictionary:
-	if ch == null:
+	if ch == null or not is_instance_valid(ch):
 		return {"ok": false, "error": "Chronicle instance is null"}
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "invalid or uninitialized Chronicle instance"}
 	if player_slot < 0 or player_slot > 254:
 		return {"ok": false, "error": "invalid player_slot %d (expected 0..254)" % player_slot}
 	if settlement_id <= 0:
@@ -474,10 +486,21 @@ func generate_backgrounds(ch: Object, settlement_id: int, player_slot: int) -> D
 		seed_base + ":bg4"
 	))
 
-	# ---- Background 5 (Optional): Adopt Existing Resident Notable
-	if not notables.is_empty():
-		var pick_idx := _Fmt.pick_index(seed_base + ":adopt", notables.size())
-		var n_adopt: Dictionary = notables[pick_idx]
+	# ---- Background 5 (Optional): Adopt Existing Resident Notable (exclude already player-owned notables)
+	var taken_persons := {}
+	for pl in ch.players():
+		var pld: Dictionary = pl
+		var p_id := int(pld.get("person", 0))
+		if p_id > 0:
+			taken_persons[p_id] = true
+	var adoptable_notables: Array = []
+	for nt in notables:
+		var ntd: Dictionary = nt
+		if not taken_persons.has(int(ntd.get("id", 0))):
+			adoptable_notables.append(ntd)
+	if not adoptable_notables.is_empty():
+		var pick_idx := _Fmt.pick_index(seed_base + ":adopt", adoptable_notables.size())
+		var n_adopt: Dictionary = adoptable_notables[pick_idx]
 		var nid := int(n_adopt["id"])
 		var nname := String(n_adopt.get("name", "Resident Notable"))
 		var nrole := String(n_adopt.get("role", "burgher")).replace("_", " ")
@@ -534,9 +557,12 @@ func select_background(player_slot: int, background_id: String) -> Dictionary:
 
 
 ## Executes `Chronicle.player_join(player_slot, settlement_id, adopt_person)` cleanly with strict validation.
-func join_world(ch: Object, player_slot: int, settlement_id: int, background_id := "", advance_sim := true) -> Dictionary:
-	if ch == null:
+## Optional `adopt_person_override` lets callers explicitly specify an `adopt_person` ID (0 = new person, >0 = living unowned notable).
+func join_world(ch: Object, player_slot: int, settlement_id: int, background_id := "", advance_sim := true, adopt_person_override: Variant = null) -> Dictionary:
+	if ch == null or not is_instance_valid(ch):
 		return {"ok": false, "error": "Chronicle instance is null"}
+	if not _is_live_chronicle(ch):
+		return {"ok": false, "error": "invalid or uninitialized Chronicle instance"}
 	if player_slot < 0 or player_slot > 254:
 		return {"ok": false, "error": "invalid player_slot %d (expected 0..254)" % player_slot}
 	if settlement_id <= 0:
@@ -554,11 +580,31 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 	if not valid_st:
 		return {"ok": false, "error": "settlement_id %d not found in Chronicle world" % settlement_id}
 
-	# Ensure this slot is not already active in Chronicle
+	# Ensure this slot is not already active or pending join in this Chronicle world
+	var ch_inst_id := ch.get_instance_id()
+	if _slot_joined.has(player_slot) and int(_slot_joined_world.get(player_slot, -1)) == ch_inst_id:
+		return {"ok": false, "error": "player_slot %d already has a committed or pending join in this Chronicle world" % player_slot}
+	var owned_persons := {}
 	for p in ch.players():
 		var pd: Dictionary = p
 		if int(pd.get("slot", -1)) == player_slot and bool(pd.get("active", false)):
 			return {"ok": false, "error": "player_slot %d is already active in Chronicle" % player_slot}
+		var ppid := int(pd.get("person", 0))
+		if ppid > 0:
+			owned_persons[ppid] = true
+	for sl_k in _slot_joined.keys():
+		if int(_slot_joined_world.get(sl_k, -1)) == ch_inst_id:
+			var rec_prev: Dictionary = _slot_joined[sl_k]
+			var prev_ad := int(rec_prev.get("adopt_person", 0))
+			if prev_ad > 0:
+				owned_persons[prev_ad] = true
+
+	# Validate explicit adopt_person_override type/range before mutating slot state
+	if adopt_person_override != null:
+		if typeof(adopt_person_override) != TYPE_INT:
+			return {"ok": false, "error": "invalid adopt_person type (expected int)"}
+		if int(adopt_person_override) < 0:
+			return {"ok": false, "error": "invalid negative adopt_person %d" % int(adopt_person_override)}
 
 	# Generate backgrounds for this slot+settlement if needed
 	if int(_slot_settlement.get(player_slot, 0)) != settlement_id or (_slot_backgrounds.get(player_slot, []) as Array).is_empty():
@@ -584,8 +630,21 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 		if chosen_bg.is_empty():
 			return {"ok": false, "error": "unknown background_id '%s' for slot %d" % [background_id, player_slot]}
 
+	var adopt_person := int(adopt_person_override) if adopt_person_override != null else int(chosen_bg.get("adopt_person", 0))
+	if adopt_person < 0:
+		return {"ok": false, "error": "invalid negative adopt_person %d" % adopt_person}
+	if adopt_person > 0:
+		if owned_persons.has(adopt_person):
+			return {"ok": false, "error": "adopt_person %d is already controlled by another player slot" % adopt_person}
+		var alive_found := false
+		for nt in ch.get_notables(0):
+			if int((nt as Dictionary).get("id", 0)) == adopt_person:
+				alive_found = true
+				break
+		if not alive_found:
+			return {"ok": false, "error": "adopt_person %d is not a living notable in active Chronicle world" % adopt_person}
+
 	_slot_selected_bg[player_slot] = String(chosen_bg["id"])
-	var adopt_person := int(chosen_bg.get("adopt_person", 0))
 	var joined_ok: bool = bool(ch.player_join(player_slot, settlement_id, adopt_person))
 	if not joined_ok:
 		return {"ok": false, "error": "Chronicle.player_join(%d, %d, %d) refused" % [player_slot, settlement_id, adopt_person]}
@@ -602,6 +661,8 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 
 	if advance_sim and (player_row.is_empty() or not bool(player_row.get("active", false))):
 		return {"ok": false, "error": "player_slot %d did not commit to Chronicle.players() after P0 tick" % player_slot}
+	if advance_sim and adopt_person > 0 and int(player_row.get("person", 0)) != adopt_person:
+		return {"ok": false, "error": "Chronicle did not adopt requested notable %d (got %d)" % [adopt_person, int(player_row.get("person", 0))]}
 
 	var receipt := {
 		"ok": true,
@@ -619,6 +680,7 @@ func join_world(ch: Object, player_slot: int, settlement_id: int, background_id 
 		"player_row": player_row,
 	}
 	_slot_joined[player_slot] = receipt.duplicate(true)
+	_slot_joined_world[player_slot] = ch_inst_id
 	return receipt
 
 

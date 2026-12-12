@@ -100,7 +100,9 @@ func _capture_new_game_and_watch() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_hb.add_child(sp)
-	top_hb.add_child(_lbl("275 Schema Knobs  |  6 Presets  |  Live Chronicle DLL  |  3-Preset Story Proof", 12, Color("#b8cbe0")))
+	top_hb.add_child(_lbl("%d Schema Knobs  |  %d Presets  |  Live Chronicle DLL  |  %d-Preset Story Proof" % [
+		cfg.knobs_ordered.size(), cfg.preset_order.size(), (cmp.get("worlds", []) as Array).size(),
+	], 12, Color("#b8cbe0")))
 
 	# Main Split: Left = Schema New Game + Forecast | Right = Watch Mode (Map + Event Cards)
 	var split := HBoxContainer.new()
@@ -230,8 +232,13 @@ func _capture_spawn_picker() -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_hb.add_child(sp)
 	var summ: Dictionary = ch.get_summary()
-	top_hb.add_child(_lbl("The Old Empire (Seed 1)  |  Year %d  |  %d Settlements  |  2 Active Slots (MULTIPLAYER_READY)  |  %s" % [
-		int(ch.get_year()), int(summ.get("settlements", 0)), String(ch.state_hash()),
+	var active_slots := 0
+	for pl in ch.players():
+		if bool((pl as Dictionary).get("active", false)):
+			active_slots += 1
+	var pres_label := String(wm.active_preset_id).replace("_", " ").capitalize()
+	top_hb.add_child(_lbl("%s (Seed %d)  |  Year %d  |  %d Settlements  |  %d Active Slots (MULTIPLAYER_READY)  |  %s" % [
+		pres_label, int(ch.get_seed()), int(ch.get_year()), int(summ.get("settlements", 0)), active_slots, String(ch.state_hash()),
 	], 11, Color("#b8cbe0")))
 
 	# Main Spawn Picker UI (Roster + Slot 0 + Slot 1)

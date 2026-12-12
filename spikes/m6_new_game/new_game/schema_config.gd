@@ -16,6 +16,12 @@ const CANONICAL_PRESET_ORDER: Array[String] = [
 	"dark_age",
 ]
 
+const SUPPORTED_KNOB_TYPES: Array[String] = [
+	"bool", "int", "float", "enum", "set", "int_range", "weights", "biome_set", "seed", "macro",
+]
+const MAX_PREVIEW_YEARS := 200
+const MAX_SAFE_INT_FLOAT := 9007199254740991.0  # 2^53 - 1 exact integer range in IEEE-754 double
+
 var schema_version: int = 0
 var theme_id: String = "fantasy"
 var schema_path: String = ""
@@ -94,13 +100,29 @@ func _load_schema(path: String) -> Dictionary:
 
 	schema_version = int(root.get("schema_version", 0))
 	theme_id = String(root.get("theme", "fantasy"))
-	tiers_meta = (root.get("tiers", {}) as Dictionary).duplicate(true)
-	derived_docs = (root.get("derived", {}) as Dictionary).duplicate(true)
-	requested_aliases = (root.get("requested_aliases", {}) as Dictionary).duplicate(true)
+	var raw_tiers: Variant = root.get("tiers", {})
+	if not (raw_tiers is Dictionary):
+		return {"ok": false, "error": "schema tiers must be JSON object"}
+	var raw_derived: Variant = root.get("derived", {})
+	if not (raw_derived is Dictionary):
+		return {"ok": false, "error": "schema derived must be JSON object"}
+	var raw_aliases: Variant = root.get("requested_aliases", {})
+	if not (raw_aliases is Dictionary):
+		return {"ok": false, "error": "schema requested_aliases must be JSON object"}
+	var raw_groups: Variant = root.get("groups", [])
+	if not (raw_groups is Array):
+		return {"ok": false, "error": "schema groups must be JSON array"}
+	var raw_rules: Variant = root.get("rules", [])
+	if not (raw_rules is Array):
+		return {"ok": false, "error": "schema rules must be JSON array"}
+
+	tiers_meta = (raw_tiers as Dictionary).duplicate(true)
+	derived_docs = (raw_derived as Dictionary).duplicate(true)
+	requested_aliases = (raw_aliases as Dictionary).duplicate(true)
 
 	groups_ordered.clear()
 	groups_by_id.clear()
-	for g in root.get("groups", []):
+	for g in (raw_groups as Array):
 		if g is Dictionary and g.has("id"):
 			var gd: Dictionary = g.duplicate(true)
 			groups_ordered.append(gd)
@@ -118,7 +140,7 @@ func _load_schema(path: String) -> Dictionary:
 			_values[key] = _deep_copy_typed(kd, kd.get("default"))
 
 	rules.clear()
-	for r in root.get("rules", []):
+	for r in (raw_rules as Array):
 		if r is Dictionary:
 			rules.append(r.duplicate(true))
 
@@ -133,8 +155,13 @@ func _load_biomes(path: String) -> Dictionary:
 	var parsed := _parse_json_file(path)
 	if not bool(parsed["ok"]):
 		return parsed
+	if not (parsed["data"] is Dictionary):
+		return {"ok": false, "error": "biomes index root must be JSON object"}
 	var data: Dictionary = parsed["data"]
-	for b in data.get("biomes", []):
+	var raw_biomes: Variant = data.get("biomes", [])
+	if not (raw_biomes is Array):
+		return {"ok": false, "error": "biomes index missing biomes[] array"}
+	for b in (raw_biomes as Array):
 		if b is Dictionary and b.has("id"):
 			var bid := String(b["id"])
 			biome_ids.append(bid)
@@ -180,20 +207,32 @@ func _load_presets(dir_path: String) -> Dictionary:
 func register_dynamic_knob(raw_def: Dictionary) -> Dictionary:
 	if not raw_def.has("key") or not raw_def.has("type") or not raw_def.has("default"):
 		return {"ok": false, "error": "dynamic knob requires key, type, and default"}
-	var key := String(raw_def["key"])
+	if typeof(raw_def["key"]) != TYPE_STRING and typeof(raw_def["key"]) != TYPE_STRING_NAME:
+		return {"ok": false, "error": "dynamic knob key must be a non-empty string"}
+	var key := String(raw_def["key"]).strip_edges()
+	if key.is_empty():
+		return {"ok": false, "error": "dynamic knob key cannot be empty"}
+	var ktype := String(raw_def["type"])
+	if not SUPPORTED_KNOB_TYPES.has(ktype):
+		return {"ok": false, "error": "unsupported dynamic knob type '%s'" % ktype}
 	if knobs_by_key.has(key):
 		return {"ok": false, "error": "knob already exists: %s" % key}
 	var kd := _normalize_knob_def(raw_def)
-	knobs_ordered.append(kd)
+	kd["key"] = key
 	knobs_by_key[key] = kd
-	var def_val: Variant = _deep_copy_typed(kd, kd.get("default"))
-	_values[key] = def_val
+	var def_check := validate_value(key, kd.get("default"), true, false)
+	if not bool(def_check["ok"]):
+		knobs_by_key.erase(key)
+		return {"ok": false, "error": "invalid default for dynamic knob '%s': %s" % [key, String(def_check["error"])]}
+	knobs_ordered.append(kd)
+	var def_val: Variant = def_check["normalized"]
+	_values[key] = _deep_copy(def_val)
 	_preset_baseline[key] = _deep_copy(def_val)
 	return {"ok": true, "error": ""}
 
 
 func clone_model() -> M6SchemaConfig:
-	var copy := M6SchemaConfig.new()
+	var copy: M6SchemaConfig = (get_script() as Script).new()
 	copy.schema_version = schema_version
 	copy.theme_id = theme_id
 	copy.schema_path = schema_path
@@ -362,7 +401,7 @@ func validate_value(key: String, raw_value: Variant, from_json := false, from_pr
 			if not bool(mv_res["ok"]):
 				return {"ok": false, "error": "invalid value for '%s' (expected number)" % key}
 			var fv: float = float(mv_res["value"])
-			if rng.size() == 2 and (fv < float(rng[0]) - 1e-9 or fv > float(rng[1]) + 1e-9):
+			if rng.size() == 2 and (fv < float(rng[0]) or fv > float(rng[1])):
 				return {"ok": false, "error": "value %s out of range for '%s' [%s, %s]" % [str(fv), key, str(rng[0]), str(rng[1])]}
 			return {"ok": true, "error": "", "normalized": fv}
 
@@ -373,7 +412,7 @@ func validate_value(key: String, raw_value: Variant, from_json := false, from_pr
 			var fv: float = float(fv_res["value"])
 			if is_nan(fv) or is_inf(fv):
 				return {"ok": false, "error": "non-finite float for '%s'" % key}
-			if rng.size() == 2 and (fv < float(rng[0]) - 1e-9 or fv > float(rng[1]) + 1e-9):
+			if rng.size() == 2 and (fv < float(rng[0]) or fv > float(rng[1])):
 				return {"ok": false, "error": "value %s out of range for '%s' [%s, %s]" % [str(fv), key, str(rng[0]), str(rng[1])]}
 			return {"ok": true, "error": "", "normalized": fv}
 
@@ -437,7 +476,7 @@ func validate_value(key: String, raw_value: Variant, from_json := false, from_pr
 				if not bool(wv_res["ok"]):
 					return {"ok": false, "error": "invalid weight value for '%s.%s'" % [key, wk]}
 				var wv := float(wv_res["value"])
-				if rng.size() == 2 and (wv < float(rng[0]) - 1e-9 or wv > float(rng[1]) + 1e-9):
+				if rng.size() == 2 and (wv < float(rng[0]) or wv > float(rng[1])):
 					return {"ok": false, "error": "weight %s out of range for '%s.%s'" % [str(wv), key, wk]}
 				norm_w[wk] = wv
 			return {"ok": true, "error": "", "normalized": norm_w}
@@ -586,6 +625,28 @@ func build_chronicle_sets(extra_sets := {}) -> Dictionary:
 func run_forecast(seed := -1, preview_years := 0, extra_sets := {}) -> Dictionary:
 	var use_seed := seed if seed >= 0 else active_seed
 	var exp_knobs := get_experimental_knobs()
+	if use_seed < 0:
+		return {
+			"ok": false,
+			"status": "invalid_input",
+			"error": "seed must be non-negative (got %d)" % use_seed,
+			"hits": [],
+			"derived": {},
+			"counts": {"error": 1, "warn": 0, "adjust": 0, "info": 0},
+			"experimental": exp_knobs,
+			"raw_report": "",
+		}
+	if preview_years < 0 or preview_years > MAX_PREVIEW_YEARS:
+		return {
+			"ok": false,
+			"status": "invalid_input",
+			"error": "preview_years %d out of range [0, %d]" % [preview_years, MAX_PREVIEW_YEARS],
+			"hits": [],
+			"derived": {},
+			"counts": {"error": 1, "warn": 0, "adjust": 0, "info": 0},
+			"experimental": exp_knobs,
+			"raw_report": "",
+		}
 	if not ClassDB.class_exists("Chronicle"):
 		return {
 			"ok": false,
@@ -743,6 +804,10 @@ func import_custom_config(json_text: String) -> Dictionary:
 	var root: Dictionary = data
 	if String(root.get("format", "")) != "realm-config":
 		return {"ok": false, "error": "unexpected config format '%s' (expected 'realm-config')" % String(root.get("format", ""))}
+	if root.has("schema_version"):
+		var sv_check := _coerce_int(root["schema_version"], true)
+		if not bool(sv_check["ok"]) or (schema_version > 0 and int(sv_check["value"]) != schema_version):
+			return {"ok": false, "error": "incompatible schema_version '%s' (expected %d)" % [str(root["schema_version"]), schema_version]}
 	var pid := String(root.get("preset", ""))
 	if not presets_by_id.has(pid):
 		return {"ok": false, "error": "unknown preset '%s'" % pid}
@@ -847,9 +912,13 @@ func build_ui(parent: Control, opts := {}) -> Dictionary:
 	filter_row.add_theme_constant_override(&"separation", 6)
 	root_box.add_child(filter_row)
 
+	var basic_count := 0
+	for kd_b: Dictionary in knobs_ordered:
+		if String(kd_b.get("tier", "")) == "basic":
+			basic_count += 1
 	var tier_opt := OptionButton.new()
 	tier_opt.name = "TierFilter"
-	for t_lbl: String in ["Basic (29)", "Advanced", "All Knobs", "Modified", "Experimental"]:
+	for t_lbl: String in ["Basic (%d)" % basic_count, "Advanced", "All Knobs", "Modified", "Experimental"]:
 		tier_opt.add_item(t_lbl)
 	tier_opt.add_theme_font_size_override(&"font_size", 11)
 	filter_row.add_child(tier_opt)
@@ -1345,7 +1414,7 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 	var hits: Array = fc.get("hits", [])
 	var exp_list: Array = fc.get("experimental", [])
 	if hits.is_empty() and exp_list.is_empty():
-		hits_vb.add_child(_make_label("All 24 Chronicle validation rules passed (0 errors, 0 warnings).", 11, Color("#8ee3a8"), true))
+		hits_vb.add_child(_make_label("All %d Chronicle validation rules passed (0 errors, 0 warnings)." % rules.size(), 11, Color("#8ee3a8"), true))
 		return
 
 	var shown := 0
@@ -1437,7 +1506,7 @@ static func _coerce_int(v: Variant, allow_whole_float: bool) -> Dictionary:
 		return {"ok": true, "value": int(v)}
 	if allow_whole_float and t == TYPE_FLOAT:
 		var fv := float(v)
-		if is_nan(fv) or is_inf(fv):
+		if is_nan(fv) or is_inf(fv) or absf(fv) > MAX_SAFE_INT_FLOAT:
 			return {"ok": false}
 		if absf(fv - roundf(fv)) <= 1e-9:
 			return {"ok": true, "value": int(round(fv))}
@@ -1466,7 +1535,7 @@ static func _values_equal(a: Variant, b: Variant) -> bool:
 	if typeof(a) == TYPE_FLOAT or typeof(b) == TYPE_FLOAT:
 		if (typeof(a) == TYPE_INT or typeof(a) == TYPE_FLOAT) and (typeof(b) == TYPE_INT or typeof(b) == TYPE_FLOAT):
 			return absf(float(a) - float(b)) <= 1e-9
-	return JSON.stringify(a) == JSON.stringify(b)
+	return JSON.stringify(a, "", true) == JSON.stringify(b, "", true)
 
 
 static func _deep_copy(v: Variant) -> Variant:

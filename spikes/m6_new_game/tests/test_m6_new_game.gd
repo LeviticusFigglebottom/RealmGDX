@@ -164,8 +164,9 @@ func _gate_n1_schema_and_presets(cfg: _SchemaConfig) -> void:
 	root.add_child(dyn_host)
 	var dyn_ui := dyn_cfg.build_ui(dyn_host, {"default_tier": "all", "run_initial_forecast": false})
 	var dyn_reg: Dictionary = dyn_ui["widget_registry"]
-	check("N1", bool(add_res["ok"]) and dyn_reg.size() == 276 and dyn_reg.has("world.test_dynamic_probe"),
-		"Zero-hardcode dynamism verified: synthetic 276th schema knob automatically rendered widget (%d widgets)" % dyn_reg.size())
+	var dyn_tier_lbl := (dyn_ui["tier_opt"] as OptionButton).get_item_text(0)
+	check("N1", bool(add_res["ok"]) and dyn_reg.size() == 276 and dyn_reg.has("world.test_dynamic_probe") and dyn_tier_lbl == "Basic (30)",
+		"Zero-hardcode dynamism verified: synthetic 276th schema knob automatically rendered widget (%d widgets, tier='%s')" % [dyn_reg.size(), dyn_tier_lbl])
 	dyn_host.queue_free()
 
 	# Verify [EXPERIMENTAL] badge triggers automatically when outside supported_range and clears inside!
@@ -192,29 +193,60 @@ func _gate_n1_schema_and_presets(cfg: _SchemaConfig) -> void:
 		"UI macro slider expands to 3 concrete knobs without leaking macro key into Chronicle sets")
 	cfg.reset_overrides()
 
-	# Negative controls: unknown knob, alias, wrong types, unavailable option, out-of-bounds, bad int_range, bad divides, bad biome!
+	# Negative controls: unknown knob, alias, wrong types, NaN/Inf, boundary epsilons, unavailable option, out-of-bounds, bad int_range, bad divides, bad biome, bad dynamic knob!
 	var neg_cases := [
 		["unknown_knob", cfg.set_knob("does.not_exist", 1.0)],
 		["alias_knob", cfg.set_knob("time.scale", 48.0)],
 		["string_for_float", cfg.set_knob("world.size_km", "huge")],
+		["nan_for_float", cfg.set_knob("world.size_km", NAN)],
+		["inf_for_float", cfg.set_knob("world.size_km", INF)],
+		["neg_inf_for_float", cfg.set_knob("world.size_km", -INF)],
+		["eps_below_min", cfg.set_knob("world.size_km", 0.9999999995)],
+		["eps_above_max", cfg.set_knob("world.size_km", 64.0000000005)],
 		["float_for_int", cfg.set_knob("history.epoch_years", 40.5)],
+		["nan_for_int", cfg.set_knob("history.epoch_years", NAN)],
 		["bool_for_int", cfg.set_knob("history.epoch_years", true)],
 		["int_for_bool", cfg.set_knob("magic.fire_spread_in_towns", 1)],
 		["out_of_bounds_high", cfg.set_knob("world.size_km", 999.0)],
 		["out_of_bounds_low", cfg.set_knob("settlement.density", -1.0)],
 		["bad_enum_option", cfg.set_knob("world.size", "galactic")],
 		["unavailable_set_opt", cfg.set_knob("politics.succession_laws", ["theocratic"])],
+		["dup_set_opt", cfg.set_knob("politics.succession_laws", ["elective", "elective"])],
 		["bad_int_range_order", cfg.set_knob("politics.realm_count", [12, 4])],
+		["bad_int_range_nan", cfg.set_knob("politics.realm_count", [NAN, 4])],
+		["bad_weights_nan", cfg.set_knob("politics.government_mix", {"monarchy": NAN})],
+		["bad_weights_inf", cfg.set_knob("politics.government_mix", {"monarchy": INF})],
+		["bad_macro_nan", cfg.set_knob("politics.realm_structure", NAN)],
 		["bad_divides", cfg.set_knob("time.days_per_season", 7)],
 		["bad_biome_id", cfg.set_knob("biomes.enabled", ["mars_crater"])],
+		["bad_seed_str", cfg.set_knob("world.seed", "0xZZZZ")],
 		["bad_preset", cfg.apply_preset("atlantis_nonexistent")],
+		["bad_dyn_empty_key", cfg.clone_model().register_dynamic_knob({"key": "", "type": "int", "default": 1})],
+		["bad_dyn_type", cfg.clone_model().register_dynamic_knob({"key": "world.bad_type", "type": "banana", "default": 1})],
 	]
 	var neg_rejected := 0
 	for nc in neg_cases:
 		if not bool((nc[1] as Dictionary)["ok"]) and not String((nc[1] as Dictionary).get("error", "")).is_empty():
 			neg_rejected += 1
-	check("N1", neg_rejected == neg_cases.size() and cfg.override_count() == 0,
-		"Negative controls: %d/%d invalid knob/type/range/option/preset mutations rejected cleanly with 0 state corruption" % [neg_rejected, neg_cases.size()])
+	# Also verify reordered identical weights dict produces 0 false overrides, and malformed JSON schema/biomes fail cleanly without script errors!
+	cfg.set_knob("politics.government_mix", {"chiefdom": 0.05, "free_city": 0.05, "theocracy": 0.1, "council": 0.1, "monarchy": 0.7})
+	var weights_order_clean := (cfg.override_count() == 0)
+	var tmp_bad_b := OS.get_temp_dir().path_join("m6_test_bad_biomes.json")
+	var fb := FileAccess.open(tmp_bad_b, FileAccess.WRITE)
+	fb.store_string("[1, 2, 3]")
+	fb.close()
+	var tmp_bad_s := OS.get_temp_dir().path_join("m6_test_bad_schema.json")
+	var fs := FileAccess.open(tmp_bad_s, FileAccess.WRITE)
+	fs.store_string('{"schema_version":2,"knobs":[],"tiers":[],"derived":123,"requested_aliases":"bad","groups":"bad","rules":"bad"}')
+	fs.close()
+	var bad_loader := _SchemaConfig.new()
+	var bad_b_res := bad_loader._load_biomes(tmp_bad_b)
+	var bad_s_res := bad_loader._load_schema(tmp_bad_s)
+	DirAccess.remove_absolute(tmp_bad_b)
+	DirAccess.remove_absolute(tmp_bad_s)
+	var bad_json_safe := (not bool(bad_b_res["ok"])) and (not bool(bad_s_res["ok"]))
+	check("N1", neg_rejected == neg_cases.size() and weights_order_clean and bad_json_safe and cfg.override_count() == 0,
+		"Negative controls: %d/%d invalid knob/type/NaN/Inf/range/option/preset mutations + malformed schema/biomes rejected cleanly with 0 state corruption" % [neg_rejected, neg_cases.size()])
 
 	host.queue_free()
 	summary_data["n1"] = {
@@ -275,11 +307,20 @@ func _gate_n2_live_forecast_validation(cfg: _SchemaConfig) -> void:
 	check("N2", bool(fc_adj["ok"]) and hit_ids_adj.has("R04_massive_world") and hit_ids_adj.has("R05_massive_settlements") and adj_action_found and not (fc_adj["experimental"] as Array).is_empty(),
 		"Live Chronicle fires R04_massive_world + R05_massive_settlements auto-clamp & experimental warnings")
 
-	# Blocking ERROR rules (Negative controls): R06_too_few_biomes and R11_no_factions_ever MUST fail create_with()!
+	# Blocking ERROR rules (Negative controls): R06_too_few_biomes (including empty biome_set []) and R11_no_factions_ever MUST fail create_with()!
 	cfg.apply_preset("old_empire")
 	cfg.set_knob("biomes.enabled", ["temperate_meadow"])
 	var fc_err1 := cfg.run_forecast(1, 0)
 	var ids_err1 := _collect_hit_ids(fc_err1)
+
+	cfg.apply_preset("old_empire")
+	cfg.set_knob("biomes.enabled", [])
+	var fc_err_empty_b := cfg.run_forecast(1, 0)
+	var ids_err_empty_b := _collect_hit_ids(fc_err_empty_b)
+
+	cfg.apply_preset("old_empire")
+	cfg.set_knob("politics.succession_laws", [])
+	var fc_empty_set := cfg.run_forecast(1, 0)
 
 	cfg.apply_preset("old_empire")
 	cfg.set_knob("politics.realm_count", [0, 0])
@@ -287,8 +328,20 @@ func _gate_n2_live_forecast_validation(cfg: _SchemaConfig) -> void:
 	cfg.set_knob("politics.colony_founding", 0.0)
 	var fc_err2 := cfg.run_forecast(1, 0)
 	var ids_err2 := _collect_hit_ids(fc_err2)
-	check("N2", (not bool(fc_err1["ok"])) and ids_err1.has("R06_too_few_biomes") and (not bool(fc_err2["ok"])) and ids_err2.has("R11_no_factions_ever"),
-		"Blocking Chronicle error rules reject invalid worlds cleanly (R06_too_few_biomes & R11_no_factions_ever)")
+
+	cfg.apply_preset("old_empire")
+	cfg.active_seed = -7
+	var fc_neg_seed := cfg.run_forecast(-1, 0)
+	cfg.active_seed = 1
+	var fc_neg_yr := cfg.run_forecast(1, -5)
+	var fc_huge_yr := cfg.run_forecast(1, 99999)
+
+	check("N2", (not bool(fc_err1["ok"])) and ids_err1.has("R06_too_few_biomes")
+		and (not bool(fc_err_empty_b["ok"])) and ids_err_empty_b.has("R06_too_few_biomes")
+		and bool(fc_empty_set["ok"])
+		and (not bool(fc_err2["ok"])) and ids_err2.has("R11_no_factions_ever")
+		and (not bool(fc_neg_seed["ok"])) and (not bool(fc_neg_yr["ok"])) and (not bool(fc_huge_yr["ok"])),
+		"Blocking Chronicle error rules (R06_too_few_biomes incl. empty biome_set, R11_no_factions_ever), empty set handling, & forecast seed/year guards verified")
 
 	cfg.apply_preset("old_empire")
 	summary_data["n2"] = {
@@ -395,6 +448,46 @@ func _gate_n3_three_preset_distinct_stories() -> void:
 	check("N3", (not bool(self_cmp["hash_distinct"])) and int(self_cmp["map_pixel_diff_count"]) == 0 and float(self_cmp["profile_distance"]) == 0.0 and (not bool(self_cmp["distinct_story"])),
 		"Negative control: identical preset vs itself has 0 pixel diff, 0.0 profile distance, and fails distinctness assertion (bit-exact match)")
 
+	# Regression check: Watch Mode adversarial bounds (path traversal, uninit/non-Chronicle attach, negative/zero/huge/overflow years & days, invalid render_map modes, non-square geometry diff)
+	var wm_guard := _WatchMode.new()
+	var uninit_ch: Object = ClassDB.instantiate("Chronicle")
+	var wm_neg_cases: Array[Dictionary] = [
+		wm_guard.start_world("../schema", 1),
+		wm_guard.start_world("", 1),
+		wm_guard.attach_chronicle(null),
+		wm_guard.attach_chronicle(RefCounted.new()),
+		wm_guard.attach_chronicle(uninit_ch),
+		_WatchMode.simulate_preset_story("old_empire", 1, -10),
+		_WatchMode.simulate_preset_story("old_empire", 1, 100000),
+		_WatchMode.compare_presets([], 1, 10),
+		_WatchMode.compare_presets(["old_empire", "dark_age"], 1, -5),
+		_WatchMode.compare_presets(["old_empire", "dark_age"], 1, 100000),
+		wm.step_years(0),
+		wm.step_years(-5),
+		wm.step_years(100000),
+		wm.step_years(9223372036854775807),
+		wm.step_days(0),
+		wm.step_days(-3),
+		wm.step_days(10000000),
+		wm.step_days(9223372036854775807),
+		wm.render_map_snapshot(-2),
+		wm.render_map_snapshot(3),
+	]
+	var wm_neg_ok := 0
+	for res: Dictionary in wm_neg_cases:
+		if not bool(res["ok"]) and not String(res.get("error", "")).is_empty():
+			wm_neg_ok += 1
+	var bytes_a := PackedByteArray()
+	bytes_a.resize(4 * 2 * 4)
+	var bytes_b := PackedByteArray()
+	bytes_b.resize(2 * 4 * 4)
+	var rect_a := {"preset_id": "a", "state_hash": "0x1", "map_width": 4, "map_height": 2, "map_bytes": bytes_a}
+	var rect_b := {"preset_id": "b", "state_hash": "0x2", "map_width": 2, "map_height": 4, "map_bytes": bytes_b}
+	var rect_cmp := _WatchMode.compare_two_stories(rect_a, rect_b)
+	var empty_bytes_cmp := _WatchMode.compare_two_stories({"preset_id": "a", "state_hash": "0x1", "map_width": 4, "map_height": 4, "map_bytes": PackedByteArray()}, rect_b)
+	check("N3", wm_neg_ok == wm_neg_cases.size() and int(rect_cmp["map_pixel_diff_count"]) == 8 and int(empty_bytes_cmp["map_pixel_diff_count"]) > 0,
+		"Watch Mode adversarial guards: %d/%d traversal/overflow/huge-step/uninit/mode attacks rejected & non-square map diff exact" % [wm_neg_ok, wm_neg_cases.size()])
+
 	summary_data["n3"] = {
 		"worlds": world_table,
 		"pairwise": pair_summary,
@@ -417,14 +510,20 @@ func _gate_n4_spawn_picker_and_multiplayer_isolation() -> void:
 
 	var picker := _SpawnPicker.new()
 	var roster := picker.inspect_settlements(ch)
-	var roster_rich := roster.size() >= 2
+	var roster_notables := 0
+	for rd_n: Dictionary in roster:
+		roster_notables += (rd_n["notables"] as Array).size()
+	var all_living_notables: int = (ch.get_notables(0) as Array).size()
+	var roster_rich := roster.size() >= 2 and roster_notables == all_living_notables
 	if roster_rich:
 		var r0: Dictionary = roster[0]
 		roster_rich = (not String(r0["name"]).is_empty()) and (not String(r0["biome_label"]).is_empty()) \
 			and int(r0["population"]) > 0 and (r0["prices"] as Array).size() == 8
 	check("N4", roster_rich,
-		"Live settlement roster inspected (%d settlements; top=%s, biome=%s, pop=%d, 8-good prices populated)" % [
+		"Live settlement roster inspected (%d settlements, %d/%d living notables; top=%s, biome=%s, pop=%d, 8-good prices populated)" % [
 			roster.size(),
+			roster_notables,
+			all_living_notables,
 			String((roster[0] as Dictionary).get("name", "")) if not roster.is_empty() else "none",
 			String((roster[0] as Dictionary).get("biome_label", "")) if not roster.is_empty() else "none",
 			int((roster[0] as Dictionary).get("population", 0)) if not roster.is_empty() else 0,
@@ -503,16 +602,36 @@ func _gate_n4_spawn_picker_and_multiplayer_isolation() -> void:
 	check("N4", det_bg_ok,
 		"Deterministic background generation verified bit-identically across 2 independent runs (digest=%s)" % _Fmt.hex_digest(JSON.stringify(bgs0, "", true)))
 
-	# Also verify adopting an existing resident notable (`adopt_person != 0`) works cleanly in Chronicle!
+	# Also verify adopting an existing resident notable (`adopt_person != 0`) works cleanly AND rejects invalid/already-adopted notables & pending double-joins!
 	var adopt_bg := {}
 	for bg in (gen0_b.get("backgrounds", []) as Array):
 		if int((bg as Dictionary).get("adopt_person", 0)) != 0:
 			adopt_bg = bg
 			break
 	if not adopt_bg.is_empty():
+		var adopt_nid := int(adopt_bg["adopt_person"])
 		var adopt_join := picker2.join_world(wm2.ch, 0, sid_a, String(adopt_bg["id"]), true)
-		check("N4", bool(adopt_join["ok"]) and int(adopt_join["person_id"]) == int(adopt_bg["adopt_person"]),
-			"Adopt-notable jump-in verified cleanly (adopted %s, person_id=%d)" % [String(adopt_bg["character_name"]), int(adopt_join["person_id"])])
+		var adopt_bad_cases: Array[Dictionary] = [
+			picker2.join_world(wm2.ch, 1, sid_a, "", true, adopt_nid),                    # already adopted by slot 0!
+			picker2.join_world(wm2.ch, 1, sid_a, "", true, (1 << 56) | 999999),           # nonexistent notable ID!
+			picker2.join_world(wm2.ch, 1, sid_a, "", true, -5),                           # negative adopt_person!
+			picker2.join_world(wm2.ch, 1, sid_a, "", true, "not_an_id"),                  # wrong type adopt_person!
+			picker2.join_world(wm2.ch, 1, sid_a, "", true, sid_a),                        # settlement ID as adopt_person!
+			picker2.generate_backgrounds(RefCounted.new(), sid_a, 2),                     # non-Chronicle object!
+			picker2.join_world(RefCounted.new(), 2, sid_a, "", true),                     # non-Chronicle object!
+			picker2.join_world(ClassDB.instantiate("Chronicle"), 2, sid_a, "", true),     # uninitialized Chronicle!
+		]
+		# Pending double-join (advance_sim=false) must also be rejected cleanly!
+		var pending_first := picker2.join_world(wm2.ch, 3, sid_b, "", false)
+		adopt_bad_cases.append(picker2.join_world(wm2.ch, 3, sid_b, "", false))
+		var adopt_bad_rejected := 0
+		for ab: Dictionary in adopt_bad_cases:
+			if not bool(ab["ok"]) and not String(ab.get("error", "")).is_empty():
+				adopt_bad_rejected += 1
+		check("N4", bool(adopt_join["ok"]) and int(adopt_join["person_id"]) == adopt_nid and bool(pending_first["ok"]) and adopt_bad_rejected == adopt_bad_cases.size(),
+			"Adopt-notable jump-in & join hardening verified (adopted %s, person_id=%d; %d/%d invalid/duplicate/nonexistent adopt & double-join attacks rejected)" % [
+				String(adopt_bg["character_name"]), int(adopt_join["person_id"]), adopt_bad_rejected, adopt_bad_cases.size()
+			])
 
 	# Static lint across ALL spikes/m6_new_game/**/*.gd: 0 player singletons & 0 unseeded global RNG!
 	var lint := _run_static_lint()
@@ -568,10 +687,17 @@ func _gate_n5_config_export_and_adversarial(cfg: _SchemaConfig) -> void:
 		cfg_b.import_custom_config("{\"format\": \"wrong\", \"preset\": \"old_empire\", \"overrides\": {}}"),
 		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"unknown_realm\", \"overrides\": {}}"),
 		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"seed\": -5, \"overrides\": {}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"seed\": 1e30, \"overrides\": {}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"seed\": 1.5, \"overrides\": {}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"seed\": true, \"overrides\": {}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"schema_version\": 999, \"preset\": \"old_empire\", \"seed\": 1, \"overrides\": {}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"schema_version\": \"bogus\", \"preset\": \"old_empire\", \"seed\": 1, \"overrides\": {}}"),
 		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"overrides\": {\"bogus.knob\": 1}}"),
 		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"overrides\": {\"world.size_km\": 9999.0}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"overrides\": {\"politics.realm_structure\": 0.25}}"),
+		cfg_b.import_custom_config("{\"format\": \"realm-config\", \"preset\": \"old_empire\", \"overrides\": {\"politics.realm_count\": [8, 2]}}"),
 	]
-	var state_unchanged := (cfg_b.export_custom_config("Free League Custom", 42) == baseline_json)
+	var state_unchanged := (cfg_b.export_custom_config("Free League Custom", 42) == baseline_json) and String(_Fmt.parse_event_line("", -1)["display"]).is_empty()
 
 	var wm_adv := _WatchMode.new()
 	adv_results.append(wm_adv.step_years(1))              # null Chronicle

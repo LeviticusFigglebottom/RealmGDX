@@ -215,12 +215,12 @@ static func parse_event_line(raw: String, fallback_tick: int = -1) -> Dictionary
 		body = body.replace("missing_person", "missing person").replace("caravan_missing", "missing caravan")
 		body = body.replace("plot_forming", "forming plot").replace("ambition_blocked", "blocked ambition").replace("lost_item", "lost heirloom")
 	body = capitalize_first(body)
-	var tag_label := String(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else "Chronicle"
+	var tag_label := String(TAG_LABELS.get(tag, tag.capitalize())) if not tag.is_empty() else ("Chronicle" if not body.is_empty() else "")
 	var display := body
 	if not tag_label.is_empty() and tag != "SITUATION":
-		display = "[%s] %s" % [tag_label, body]
+		display = ("[%s] %s" % [tag_label, body]) if not body.is_empty() else ("[%s]" % tag_label)
 	if not date_str.is_empty():
-		display = "%s — %s" % [date_str, display]
+		display = ("%s — %s" % [date_str, display]) if not display.is_empty() else date_str
 	return {
 		"date": date_str,
 		"tag": tag,
