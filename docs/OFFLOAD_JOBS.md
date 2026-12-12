@@ -47,7 +47,7 @@
 
 ### JOB-026: `chronicle-knobs-validation` — Fix CLI knob validation & JSON exponent parsing (PR #20 findings)
 - **ID:** `JOB-026`
-- **Status:** `open`
+- **Status:** `claimed` (branch `claude/job-026-config-validation-gaps`)
 - **Goal:** Fix both real bugs in `chronicle/src/knobs.cpp` uncovered by `tools/config_fuzz` (PR #20): accept standard JSON exponent notation (`5e-1`, `1e2`) in the C++ fixed-point parser, and reject out-of-range, wrong-type, non-divisor, and invalid-enum knob values at load using metadata generated from `data/config/schema.json`.
 - **Owned files/dirs:** `chronicle/src/knobs.h`, `chronicle/src/knobs.cpp`, `chronicle/src/knob_ids.h`, `chronicle/tools/gen_knob_ids.py`, `chronicle/tests/rules.sh` (and/or new `chronicle/tests/knobs_validate.sh`), `docs/CONFIG_FUZZ.md` (Findings section only). Do **NOT** touch `chronicle/tests/goldens/**`, `data/**`, or `tools/config_fuzz/**`.
 - **Acceptance:**
