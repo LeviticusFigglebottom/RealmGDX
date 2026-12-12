@@ -1,7 +1,8 @@
 extends SceneTree
 ## Automated Headless Gate Suite for M5 Track 2 — Bestiary v1 (`spikes/m5_bestiary/`).
-## Covers Gates B1-B6 with paired negative controls, live C++ MatterSim proofs,
-## MULTIPLAYER_READY.md 2-player isolation + static lint, and Save/Load hash parity.
+## Covers Gates B1-B7 with paired negative controls, live C++ MatterSim proofs (all 5 canonical
+## monster materials), MULTIPLAYER_READY.md 2-player isolation + static lint, Save/Load hash parity,
+## and adversarial / corrupt-save hardening regressions.
 ##
 ## Run headless:
 ##   Godot_v4.8-beta5_win64_console.exe --headless --fixed-fps 60 --path spikes/m5_bestiary --script res://tests/test_m5_bestiary.gd
@@ -42,6 +43,7 @@ func _run() -> void:
 	_gate_b4_lairs(md)
 	_gate_b5_multiplayer_and_lint(md, pal)
 	_gate_b6_save_load(md)
+	_gate_b7_adversarial_regressions(md, pal)
 
 	var dt_ms := Time.get_ticks_msec() - t0
 	print("==========================================")
@@ -412,6 +414,53 @@ func _gate_b3_mattersim(md: MonsterData, pal: MonsterPalette) -> void:
 			char_from_hide, String(gob_res.state), gob_web_init, gob_web_left, states_seen.size()
 		])
 
+	# ---- B3f: Live MatterSim `mon_ember_core` (900 C ignition) & `mon_ectoplasm` (consecrated dissolution) vs controls
+	var r_ec := SimReactor.new(pal)
+	r_ec.create_arena(Vector3i(32, 16, 32))
+	r_ec.sim.paint_box(Vector3i(15, 2, 15), Vector3i(16, 3, 16), r_ec.mid("mon_ember_core"), true)
+	r_ec.sim.paint_box(Vector3i(15, 4, 15), Vector3i(16, 5, 16), r_ec.mid("thatch"), true)
+	r_ec.step_ticks(120)
+	var ec_core_probe := r_ec.probe_cell(Vector3i(15, 2, 15))
+	var ec_thatch_probe := r_ec.probe_cell(Vector3i(15, 4, 15))
+	var ec_temp := float(ec_core_probe.get("temperature", 20.0))
+
+	var r_ec_stone := SimReactor.new(pal)
+	r_ec_stone.create_arena(Vector3i(32, 16, 32))
+	r_ec_stone.sim.paint_box(Vector3i(15, 2, 15), Vector3i(16, 3, 16), r_ec_stone.mid("mon_ember_core"), true)
+	r_ec_stone.sim.paint_box(Vector3i(15, 4, 15), Vector3i(16, 5, 16), r_ec_stone.mid("stone"), true)
+	r_ec_stone.step_ticks(120)
+
+	var r_ecto_h := SimReactor.new(pal)
+	r_ecto_h.create_arena(Vector3i(24, 12, 24))
+	r_ecto_h.sim.paint_box(Vector3i(9, 2, 9), Vector3i(15, 6, 15), r_ecto_h.mid("stone"), true)
+	r_ecto_h.sim.paint_box(Vector3i(10, 3, 10), Vector3i(14, 5, 14), r_ecto_h.mid("air"), false)
+	r_ecto_h.sim.paint_box(Vector3i(10, 3, 10), Vector3i(14, 3, 14), r_ecto_h.mid("sanctified_water"), false)
+	r_ecto_h.sim.paint_box(Vector3i(10, 4, 10), Vector3i(14, 5, 14), r_ecto_h.mid("mon_ectoplasm"), false)
+	r_ecto_h.step_ticks(40)
+	var ecto_h_probe := r_ecto_h.probe_cell(Vector3i(12, 4, 12))
+	var ecto_h_integ := int(ecto_h_probe.get("integrity", 255))
+
+	var r_ecto_w := SimReactor.new(pal)
+	r_ecto_w.create_arena(Vector3i(24, 12, 24))
+	r_ecto_w.sim.paint_box(Vector3i(9, 2, 9), Vector3i(15, 6, 15), r_ecto_w.mid("stone"), true)
+	r_ecto_w.sim.paint_box(Vector3i(10, 3, 10), Vector3i(14, 5, 14), r_ecto_w.mid("air"), false)
+	r_ecto_w.sim.paint_box(Vector3i(10, 3, 10), Vector3i(14, 3, 14), r_ecto_w.mid("water"), false)
+	r_ecto_w.sim.paint_box(Vector3i(10, 4, 10), Vector3i(14, 5, 14), r_ecto_w.mid("mon_ectoplasm"), false)
+	var ecto_w_env0 := r_ecto_w.sense_environment(Vector3(12, 4, 12), 2.0)
+	r_ecto_w.step_ticks(40)
+	var ecto_w_probe := r_ecto_w.probe_cell(Vector3i(12, 4, 12))
+	var ecto_w_integ := int(ecto_w_probe.get("integrity", 0))
+
+	_check("B3f", "Live MatterSim mon_ember_core (900C ignites thatch vs 0-fire stone) & mon_ectoplasm (sanctity corrosion vs plain water)",
+		ec_temp >= 800.0 and bool(ec_thatch_probe.get("burning", false)) and r_ec.peak_fire_cells > 0
+		and r_ec_stone.peak_fire_cells == 0
+		and float(ecto_w_env0.get("sanctity", 0.0)) < 0.0
+		and ecto_h_integ < 255 and ecto_w_integ == 255,
+		"ember_core=%.1fC fire=%d(stone=%d) ecto_sanc=%.2f holy_integ=%d water_integ=%d" % [
+			ec_temp, r_ec.peak_fire_cells, r_ec_stone.peak_fire_cells,
+			float(ecto_w_env0.get("sanctity", 0.0)), ecto_h_integ, ecto_w_integ
+		])
+
 	_mix_hash(drake_fuel.state_hash())
 	_mix_hash(spider_f.state_hash())
 
@@ -678,3 +727,121 @@ func _gate_b6_save_load(md: MonsterData) -> void:
 
 	_mix_hash(full_lair_hash)
 	_mix_hash(ai_full.state_hash())
+
+
+# ------------------------------------------------------------------ GATE B7: Adversarial & Corrupt-Save Regressions
+
+func _gate_b7_adversarial_regressions(md: MonsterData, pal: MonsterPalette) -> void:
+	# B7a: MonsterPalette & MonsterRigBuilder defensive regressions
+	var p_bad := MonsterPalette.new({"wolfgrey": {"hex": []}, "silk": "not_a_dict"})
+	var fallback_id := p_bad.voxel_id(&"nonexistent_group", 0)
+	var wolfgrey_id := p_bad.voxel_id(&"wolfgrey", 0)
+	var b := MonsterRigBuilder.new(pal)
+	var bad_rig := b.build("nonexistent_species_999", -1, &"none")
+	var spawned_bad := MonsterRigBuilder.spawn_rig(bad_rig, null, null, null)
+	var null_aud := MonsterRigBuilder.audit_floating_voxels(null)
+	var extreme_ok := true
+	for s_val: int in [0, -1, -2147483648, 2147483647, -9223372036854775807, 9223372036854775807]:
+		var er := b.build("wolf", s_val, &"none")
+		if not bool(er.get("ok", false)) or int(er.get("floating_voxels", 99)) != 0:
+			extreme_ok = false
+	_check("B7a", "Palette unknown/malformed groups, failed rig spawn, null audit, and INT64 extreme seeds handled safely",
+		fallback_id > 0 and wolfgrey_id > 0 and not bool(bad_rig.get("ok", true))
+		and spawned_bad == null and int(null_aud.get("total_voxels", -1)) == 0 and extreme_ok,
+		"fallback_id=%d wolfgrey_id=%d extreme_seeds_ok=%s" % [fallback_id, wolfgrey_id, str(extreme_ok)])
+
+	# B7b: SimReactor null-safety, invalid arena params, OOB/NaN/negative radius sanitization
+	var r_null := SimReactor.new(pal)
+	r_null.step_ticks(2)
+	var e_null := r_null.sense_environment(Vector3.ZERO, 4.0)
+	var bad_arena := r_null.create_arena(Vector3i(0, -4, 0), -1.0, NAN)
+	var r_ok := SimReactor.new(pal)
+	r_ok.create_arena(Vector3i(16, 8, 16))
+	r_ok.set_focus_slots({-1: "bad", 0: Vector3(NAN, INF, 0.0)}, -5.0)
+	var e_nan := r_ok.sense_environment(Vector3(NAN, INF, -INF), 8.0)
+	var e_neg := r_ok.sense_environment(Vector3(8, 2, 8), -4.0)
+	var e_oob := r_ok.sense_environment(Vector3(-500, -500, -500), 8.0)
+	r_ok.step_ticks(0)
+	r_ok.step_ticks(-5)
+	_check("B7b", "SimReactor null guards, invalid arena rejection, bad focus filtering, and NaN/OOB ambient sanitization",
+		not bool(bad_arena.get("ok", true)) and r_null.count_material("stone") == 0
+		and is_equal_approx(float(e_null.get("hottest", 0.0)), 20.0)
+		and is_equal_approx(float(e_nan.get("hottest", 0.0)), 20.0)
+		and is_equal_approx(float(e_neg.get("hottest", 0.0)), 20.0)
+		and is_equal_approx(float(e_oob.get("hottest", 0.0)), 20.0)
+		and r_ok.ticks_run == 0,
+		"bad_arena_err=%s nan_hot=%.1f neg_hot=%.1f oob_hot=%.1f" % [
+			String(bad_arena.get("error", "")), float(e_nan.hottest), float(e_neg.hottest), float(e_oob.hottest)
+		])
+
+	# B7c: MonsterAI adversarial inputs & corrupt/partial/tampered from_dict sanitization
+	var ai_bad_sp := MonsterAI.new(1, 1, md.resolve_species("nonexistent_xyz"))
+	var ai_guard := MonsterAI.new(1, 1, md.resolve_species("wolf"))
+	var hp_init := ai_guard.hp
+	var neg_slot_ok := ai_guard.set_actor_slot(-1, Vector3(24, 2, 26), 100.0)
+	var nan_pos_ok := ai_guard.set_actor_slot(0, Vector3(NAN, INF, -INF), 100.0)
+	var dead_slot_ok := ai_guard.set_actor_slot(2, Vector3(24, 2, 26), 0.0, false, false)
+	ai_guard.set_actor_slot(0, Vector3(24, 2, 26), 100.0)
+	var neg_dmg := ai_guard.apply_damage_from_slot(0, -50.0, "cut")
+	var nan_dmg := ai_guard.apply_damage_from_slot(0, NAN, "cut")
+	var dead_dmg := ai_guard.apply_damage_from_slot(2, 20.0, "cut")
+	var unjoined_dmg := ai_guard.apply_damage_from_slot(999999, 20.0, "cut")
+	var ai_corrupt := MonsterAI.from_dict({
+		"species_id": "wolf",
+		"cell_pos": "bad_pos",
+		"hp": 99999.0,
+		"max_hp": -10.0,
+		"state": "hacked_state",
+		"tick_index": -50,
+		"actors_by_slot": {"0": {"pos": [24.0, 2.0, 26.0], "hp": 100.0}, "-5": {"pos": [1, 2, 3]}, "abc": "bad"},
+		"debuffs_by_slot": "not_a_dict",
+		"damage_dealt_by_slot": null,
+	}, md)
+	var ai_null_md := MonsterAI.from_dict({"species_id": "wolf", "cell_pos": [1.0]}, null)
+	ai_corrupt.step_tick(null)
+	ai_null_md.step_tick(null)
+	_check("B7c", "MonsterAI rejects invalid slots/NaN/negative damage/dead attackers and recovers cleanly from corrupt JSON saves",
+		ai_bad_sp.species_id == "" and not neg_slot_ok and not nan_pos_ok and dead_slot_ok
+		and is_zero_approx(neg_dmg) and is_zero_approx(nan_dmg) and is_zero_approx(dead_dmg)
+		and is_zero_approx(unjoined_dmg) and is_equal_approx(ai_guard.hp, hp_init)
+		and ai_corrupt.cell_pos.is_finite() and ai_corrupt.max_hp >= 1.0 and ai_corrupt.hp <= ai_corrupt.max_hp
+		and not ai_corrupt.actors_by_slot.has(-5) and ai_corrupt.debuffs_by_slot.has(0)
+		and ai_null_md.cell_pos.is_finite(),
+		"hp_unchanged=%.1f corrupt_state=%s null_md_pos_ok=%s" % [
+			ai_guard.hp, String(ai_corrupt.state), str(ai_null_md.cell_pos.is_finite())
+		])
+
+	# B7d: LairSim adversarial inputs & corrupt/partial/tampered from_dict sanitization
+	var ls_null := LairSim.new(null, 42)
+	var ls_null_add := ls_null.add_lair(1, "wolf", "wolf_den", Vector2.ZERO)
+	var ls := LairSim.new(md, -9223372036854775807)
+	var bad_st := ls.add_settlement(1, "Bad", Vector2(NAN, INF), -5.0, -2.0, -10, -20, -5.0)
+	var neg_st := ls.add_settlement(2, "Safe", Vector2(1.0, 1.0), -5.0, -2.0, -10, -20, -5.0)
+	var bad_lr := ls.add_lair(10, "wolf", "wolf_den", Vector2(NAN, -INF), 999, -2.0)
+	var clamped_lr := ls.add_lair(11, "wolf", "wolf_den", Vector2(2.0, 2.0), 999, -2.0)
+	var neg_reg := ls.register_player_slot(-1)
+	var ghost_disc := ls.mark_lair_discovered(0, 999999)
+	var ls_corrupt := LairSim.from_dict({
+		"world_seed": "not_int",
+		"day": -10,
+		"lairs": {"10": {"lair_id": 10, "species": "wolf", "tier": 999, "capacity": 0, "population": 50}, "11": "bad"},
+		"settlements": {"1": {"settlement_id": 1}, "2": 42},
+		"parties": {"1": {"party_id": 1, "status": "bogus", "travel_days": 0}, "2": "bad"},
+		"situations": [{"situation_id": 1}, "bad_sit", null],
+		"discovered_lairs_by_slot": {"-1": [10], "0": "not_arr"},
+	}, md)
+	ls_corrupt.step_days(3)
+	var l10: Dictionary = ls_corrupt.lairs_by_id.get(10, {})
+	_check("B7d", "LairSim rejects null data/NaN coords/negative slots/ghost lairs and recovers cleanly from corrupt JSON saves",
+		not bool(ls_null_add.get("ok", true)) and not bool(bad_st.get("ok", true))
+		and not bool(bad_lr.get("ok", true)) and not neg_reg and not ghost_disc
+		and float(neg_st.garrison) >= 0.0 and float(neg_st.walls) >= 0.0 and int(neg_st.livestock) == 0
+		and int(clamped_lr.population) <= int(clamped_lr.capacity) and float(clamped_lr.food_supply) >= 0.0
+		and ls_corrupt.day == 3 and int(l10.get("tier", 99)) <= 4 and int(l10.get("capacity", 0)) >= 1
+		and not ls_corrupt.discovered_lairs_by_slot.has(-1),
+		"clamped_pop=%d/%d corrupt_day=%d corrupt_tier=%d" % [
+			int(clamped_lr.population), int(clamped_lr.capacity), ls_corrupt.day, int(l10.get("tier", -1))
+		])
+
+	_mix_hash(ai_corrupt.state_hash())
+	_mix_hash(ls_corrupt.state_hash())

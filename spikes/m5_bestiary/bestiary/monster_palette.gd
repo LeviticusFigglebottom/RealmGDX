@@ -100,9 +100,18 @@ func _init(data_palette_groups: Dictionary = {}) -> void:
 
 	# 2. Load data-driven monster groups directly from `data/monsters/palette.json`.
 	for gname: String in MONSTER_DATA_GROUPS:
-		if data_palette_groups.has(gname):
+		if data_palette_groups.has(gname) and typeof(data_palette_groups[gname]) == TYPE_DICTIONARY:
 			var row: Dictionary = data_palette_groups[gname]
-			var hexes: Array = row.get("hex", [])
+			var raw_hexes = row.get("hex", [])
+			if typeof(raw_hexes) != TYPE_ARRAY or (raw_hexes as Array).is_empty():
+				continue
+			var valid_hexes: Array = []
+			for h in raw_hexes:
+				var hs := String(h)
+				if Color.html_is_valid(hs):
+					valid_hexes.append(hs)
+			if valid_hexes.is_empty():
+				continue
 			var sw := float(row.get("sway", 0.0))
 			var gl := bool(row.get("glow", false))
 			var surf_str := String(row.get("surface", "MATTE"))
@@ -110,7 +119,7 @@ func _init(data_palette_groups: Dictionary = {}) -> void:
 			# Note: Monster bodies use sway = 0 on rig limbs (STYLE_RULES §3.4: only plants/strands sway).
 			if gname == "silk":
 				sw = 0.0
-			_add(StringName(gname), hexes, sw, gl, surf)
+			_add(StringName(gname), valid_hexes, sw, gl, surf)
 
 	# Fallback defaults if constructed without data_palette_groups (e.g., unit helpers).
 	if not groups.has(&"wolfgrey"):
@@ -140,16 +149,20 @@ func _init(data_palette_groups: Dictionary = {}) -> void:
 
 
 func _add(gname: StringName, hexes: Array, sway := 0.0, glow := false, surf := Surface.MATTE) -> void:
-	if groups.has(gname):
+	if groups.has(gname) or hexes.is_empty():
 		return
 	var ids: Array[int] = []
 	for h in hexes:
 		if _entries.size() >= 256:
 			push_error("MonsterPalette: 255-entry cap reached while adding %s" % String(gname))
 			break
-		_entries.append([Color.html(String(h)).srgb_to_linear(), sway, glow, surf])
+		var hs := String(h)
+		if not Color.html_is_valid(hs):
+			continue
+		_entries.append([Color.html(hs).srgb_to_linear(), sway, glow, surf])
 		ids.append(_entries.size() - 1)
-	groups[gname] = ids
+	if not ids.is_empty():
+		groups[gname] = ids
 
 
 func entry_count() -> int:
@@ -169,25 +182,37 @@ func ids_of(gname: StringName) -> PackedInt32Array:
 
 
 func apply_to(vol: VoxelVolume) -> void:
+	if vol == null:
+		return
 	for i in range(1, _entries.size()):
 		var e: Array = _entries[i]
 		vol.set_palette_entry(i, e[0], e[1], e[2])
 		vol.set_palette_surface(i, e[3])
 
 
+func _group_or_fallback(gname: StringName) -> Array:
+	if groups.has(gname):
+		var g: Array = groups[gname]
+		if not g.is_empty():
+			return g
+	if groups.has(&"stone"):
+		return groups[&"stone"]
+	return [1]
+
+
 func shade_index(n: Vector3, gname: StringName) -> int:
-	var g: Array = groups[gname]
-	var d := n.normalized().dot(LIGHT.normalized())
+	var g := _group_or_fallback(gname)
+	var d := n.normalized().dot(LIGHT.normalized()) if n.is_finite() else 0.0
 	var s := 0 if d > 0.5 else (1 if d > 0.1 else (2 if d > -0.3 else 3))
 	return mini(s, g.size() - 1)
 
 
 func voxel_id(gname: StringName, shade: int) -> int:
-	var g: Array = groups[gname]
+	var g := _group_or_fallback(gname)
 	return int(g[clampi(shade, 0, g.size() - 1)])
 
 
 func pick(gname: StringName, x: int, y: int, z: int) -> int:
-	var g: Array = groups[gname]
+	var g := _group_or_fallback(gname)
 	var idx := int(VoxelVolume.hash3(x * 7 + 3, y * 13 + 1, z * 5 + 9) * g.size())
 	return int(g[clampi(idx, 0, g.size() - 1)])

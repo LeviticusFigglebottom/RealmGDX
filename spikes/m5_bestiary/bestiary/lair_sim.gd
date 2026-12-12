@@ -49,32 +49,43 @@ func _init(p_monster_data: MonsterData, p_world_seed: int = 42) -> void:
 
 # ------------------------------------------------------------------ Setup Helpers
 
-func register_player_slot(player_slot: int) -> void:
+func register_player_slot(player_slot: int) -> bool:
+	if player_slot < 0:
+		return false
 	if not discovered_lairs_by_slot.has(player_slot):
 		discovered_lairs_by_slot[player_slot] = []
 	if not cleared_lairs_by_slot.has(player_slot):
 		cleared_lairs_by_slot[player_slot] = []
+	return true
 
 
-func mark_lair_discovered(player_slot: int, lair_id: int) -> void:
+func mark_lair_discovered(player_slot: int, lair_id: int) -> bool:
+	if player_slot < 0 or not lairs_by_id.has(lair_id):
+		return false
 	register_player_slot(player_slot)
 	var arr: Array = discovered_lairs_by_slot[player_slot]
 	if lair_id not in arr:
 		arr.append(lair_id)
 		arr.sort()
+	return true
 
 
 func add_settlement(settlement_id: int, sname: String, pos_km: Vector2, garrison: float = 4.0, walls: float = 1.0, livestock: int = 40, food_stock: int = 120, food_security: float = 0.85) -> Dictionary:
+	if not pos_km.is_finite():
+		return {"ok": false, "error": "invalid_position"}
+	var safe_garrison := maxf(0.0, garrison) if is_finite(garrison) else 0.0
+	var safe_walls := maxf(0.0, walls) if is_finite(walls) else 0.0
+	var safe_fsec := clampf(food_security, 0.0, 1.0) if is_finite(food_security) else 0.5
 	var s := {
 		"settlement_id": settlement_id,
 		"name": sname,
 		"pos_x": snappedf(pos_km.x, 0.001),
 		"pos_y": snappedf(pos_km.y, 0.001),
-		"garrison": snappedf(garrison, 0.01),
-		"walls": snappedf(walls, 0.01),
-		"livestock": livestock,
-		"food_stock": food_stock,
-		"food_security": snappedf(food_security, 0.001),
+		"garrison": snappedf(safe_garrison, 0.01),
+		"walls": snappedf(safe_walls, 0.01),
+		"livestock": maxi(0, livestock),
+		"food_stock": maxi(0, food_stock),
+		"food_security": snappedf(safe_fsec, 0.001),
 		"threat_pressure": 0.0,
 		"raids_suffered": 0,
 		"raids_repelled": 0,
@@ -85,6 +96,10 @@ func add_settlement(settlement_id: int, sname: String, pos_km: Vector2, garrison
 
 
 func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vector2, initial_pop: int = -1, food_supply: float = 1.15) -> Dictionary:
+	if monster_data == null or not monster_data.loaded:
+		return {"ok": false, "error": "monster_data_not_loaded"}
+	if not pos_km.is_finite():
+		return {"ok": false, "error": "invalid_position"}
 	var sp := monster_data.resolve_species(species_id)
 	if not bool(sp.get("ok", false)):
 		return {"ok": false, "error": "invalid_species:" + species_id}
@@ -96,7 +111,8 @@ func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vecto
 	var base_cap := int(ldef.get("capacity", 10))
 	var cap_mult := float(world_p.get("capacity_mult", 1.0))
 	var cap := maxi(2, int(round(float(base_cap) * cap_mult)))
-	var pop := initial_pop if initial_pop >= 0 else maxi(2, int(round(float(cap) * 0.25)))
+	var pop := clampi(initial_pop, 0, cap) if initial_pop >= 0 else maxi(2, int(round(float(cap) * 0.25)))
+	var safe_food := maxf(0.0, food_supply) if is_finite(food_supply) else 1.0
 	var base_radius := float(ldef.get("raid_radius_km", float(world_p.get("territory_km", 8.0))))
 	var tier := _compute_stage(pop, cap)
 	var raid_prop := maxf(float(world_p.get("raid_propensity", 0.35)), 0.05)
@@ -116,13 +132,13 @@ func add_lair(lair_id: int, species_id: String, lair_kind: String, pos_km: Vecto
 		"pressure": snappedf(_compute_pressure(pop, cap, tier, 0), 0.001),
 		"base_radius_km": snappedf(base_radius, 0.01),
 		"territory_radius": snappedf(_compute_radius(base_radius, tier), 0.01),
-		"food_supply": snappedf(food_supply, 0.001),
+		"food_supply": snappedf(safe_food, 0.001),
 		"growth_r": snappedf(float(world_p.get("growth_r", 0.35)), 0.001),
 		"raid_propensity": snappedf(raid_prop, 0.001),
 		"party_strength_per_head": snappedf(float(world_p.get("party_strength_per_head", 0.6)), 0.001),
 		"species_tier": int(sp.get("tier", 1)),
 		"growth_accum": 0.0,
-		"days_until_raid": _draw_raid_interval(lair_id, raid_prop, food_supply, 1.0, tier),
+		"days_until_raid": _draw_raid_interval(lair_id, raid_prop, safe_food, 1.0, tier),
 		"notable_promoted": tier >= 3,
 		"notable_name": _notable_name(lair_id, species_id) if tier >= 3 else "",
 		"cleared": false,
@@ -182,6 +198,8 @@ func clear_lair(lair_id: int, by_player_slot: int = 0) -> bool:
 
 func step_days(num_days: int) -> Array[Dictionary]:
 	var trace: Array[Dictionary] = []
+	if num_days <= 0:
+		return trace
 	for _i in num_days:
 		trace.append(step_day())
 	return trace
@@ -414,12 +432,14 @@ func _pick_raid_target(lair: Dictionary) -> int:
 
 
 func _famine_raid_mult(settlement_id: int, species_id: String) -> float:
+	if monster_data == null or not monster_data.loaded:
+		return 1.0
 	if settlement_id < 0 or not settlements_by_id.has(settlement_id):
 		return 1.0
 	var st: Dictionary = settlements_by_id[settlement_id]
 	if float(st.food_security) < 0.40 and monster_data.sim_responses.has("famine_bold"):
 		var sp := monster_data.resolve_species(species_id)
-		if "famine_bold" in (sp.get("sim_response_ids", []) as Array):
+		if bool(sp.get("ok", false)) and "famine_bold" in (sp.get("sim_response_ids", []) as Array):
 			var eff: Dictionary = (monster_data.sim_responses["famine_bold"] as Dictionary).get("effect", {})
 			return 1.0 + (float(eff.get("raid_mult", 1.8)) - 1.0) * knob_sim_coupling
 	return 1.0
@@ -595,75 +615,181 @@ func to_dict() -> Dictionary:
 	}
 
 
+static func _safe_float(raw_val, fallback: float) -> float:
+	if typeof(raw_val) == TYPE_INT or typeof(raw_val) == TYPE_FLOAT:
+		var f := float(raw_val)
+		if is_finite(f):
+			return f
+	return fallback
+
+
+static func _safe_int(raw_val, fallback: int) -> int:
+	if typeof(raw_val) == TYPE_INT:
+		return int(raw_val)
+	if typeof(raw_val) == TYPE_FLOAT:
+		var f := float(raw_val)
+		if is_finite(f):
+			return int(f)
+	elif typeof(raw_val) == TYPE_STRING and (raw_val as String).is_valid_int():
+		return int(raw_val)
+	return fallback
+
+
 static func from_dict(d: Dictionary, p_monster_data: MonsterData) -> LairSim:
-	var sim := LairSim.new(p_monster_data, int(d.get("world_seed", 42)))
-	sim.day = int(d.get("day", 0))
-	sim.next_party_id = int(d.get("next_party_id", 1))
-	sim.next_situation_id = int(d.get("next_situation_id", 1))
-	sim.knob_pressure = float(d.get("knob_pressure", 1.2))
-	sim.knob_lair_growth = float(d.get("knob_lair_growth", 1.25))
-	sim.knob_raid_rate = float(d.get("knob_raid_rate", 1.25))
-	sim.knob_sim_coupling = float(d.get("knob_sim_coupling", 1.0))
-	sim.knob_recolonize_days = int(d.get("knob_recolonize_days", 1095))
+	const VALID_PARTY_STATUS := ["marching", "raiding", "returning", "returned", "dispersed"]
+	var sim := LairSim.new(p_monster_data, _safe_int(d.get("world_seed", 42), 42))
+	sim.day = maxi(0, _safe_int(d.get("day", 0), 0))
+	sim.next_party_id = maxi(1, _safe_int(d.get("next_party_id", 1), 1))
+	sim.next_situation_id = maxi(1, _safe_int(d.get("next_situation_id", 1), 1))
+	sim.knob_pressure = maxf(0.0, _safe_float(d.get("knob_pressure", 1.2), 1.2))
+	sim.knob_lair_growth = maxf(0.0, _safe_float(d.get("knob_lair_growth", 1.25), 1.25))
+	sim.knob_raid_rate = maxf(0.0, _safe_float(d.get("knob_raid_rate", 1.25), 1.25))
+	sim.knob_sim_coupling = maxf(0.0, _safe_float(d.get("knob_sim_coupling", 1.0), 1.0))
+	sim.knob_recolonize_days = maxi(1, _safe_int(d.get("knob_recolonize_days", 1095), 1095))
 
-	for k: String in d.get("lairs", {}):
-		var raw: Dictionary = (d.lairs as Dictionary)[k].duplicate(true)
-		raw["lair_id"] = int(raw.get("lair_id", int(k)))
-		raw["population"] = int(raw.get("population", 0))
-		raw["capacity"] = int(raw.get("capacity", 10))
-		raw["tier"] = int(raw.get("tier", 0))
-		raw["species_tier"] = int(raw.get("species_tier", 1))
-		raw["days_until_raid"] = int(raw.get("days_until_raid", -1))
-		raw["cleared_by_slot"] = int(raw.get("cleared_by_slot", -1))
-		raw["days_since_cleared"] = int(raw.get("days_since_cleared", 0))
-		raw["total_raids_dispatched"] = int(raw.get("total_raids_dispatched", 0))
-		var sp_arr: Array = []
-		for pv in raw.get("spawned_raid_parties", []):
-			sp_arr.append(int(pv))
-		raw["spawned_raid_parties"] = sp_arr
-		sim.lairs_by_id[int(k)] = raw
+	var lairs_raw = d.get("lairs", {})
+	if typeof(lairs_raw) == TYPE_DICTIONARY:
+		for k_var in lairs_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or typeof((lairs_raw as Dictionary)[k_var]) != TYPE_DICTIONARY:
+				continue
+			var lid := int(ks)
+			var raw: Dictionary = ((lairs_raw as Dictionary)[k_var] as Dictionary).duplicate(true)
+			var cap := maxi(1, _safe_int(raw.get("capacity", 10), 10))
+			var pop := clampi(_safe_int(raw.get("population", 0), 0), 0, cap)
+			var tier := clampi(_safe_int(raw.get("tier", _compute_stage(pop, cap)), _compute_stage(pop, cap)), 0, STAGE_NAMES.size() - 1)
+			var cleared := bool(raw.get("cleared", false))
+			var base_rad := maxf(0.5, _safe_float(raw.get("base_radius_km", 8.0), 8.0))
+			var sp_arr: Array = []
+			var raw_sp_arr = raw.get("spawned_raid_parties", [])
+			if typeof(raw_sp_arr) == TYPE_ARRAY:
+				for pv in raw_sp_arr:
+					sp_arr.append(_safe_int(pv, 0))
+			raw["lair_id"] = _safe_int(raw.get("lair_id", lid), lid)
+			raw["kind"] = String(raw.get("kind", "wolf_den"))
+			raw["lair_class"] = String(raw.get("lair_class", "den"))
+			raw["species"] = String(raw.get("species", ""))
+			raw["tribe_id"] = String(raw.get("tribe_id", ""))
+			raw["pos_x"] = _safe_float(raw.get("pos_x", 0.0), 0.0)
+			raw["pos_y"] = _safe_float(raw.get("pos_y", 0.0), 0.0)
+			raw["population"] = 0 if cleared else pop
+			raw["capacity"] = cap
+			raw["tier"] = 0 if cleared else tier
+			raw["stage_name"] = STAGE_NAMES[int(raw["tier"])]
+			raw["pressure"] = maxf(0.0, _safe_float(raw.get("pressure", 0.0), 0.0))
+			raw["base_radius_km"] = base_rad
+			raw["territory_radius"] = maxf(0.0, _safe_float(raw.get("territory_radius", _compute_radius(base_rad, int(raw["tier"]))), _compute_radius(base_rad, int(raw["tier"]))))
+			raw["food_supply"] = maxf(0.0, _safe_float(raw.get("food_supply", 1.0), 1.0))
+			raw["growth_r"] = maxf(0.0, _safe_float(raw.get("growth_r", 0.35), 0.35))
+			raw["raid_propensity"] = maxf(0.0, _safe_float(raw.get("raid_propensity", 0.35), 0.35))
+			raw["party_strength_per_head"] = maxf(0.0, _safe_float(raw.get("party_strength_per_head", 0.6), 0.6))
+			raw["species_tier"] = maxi(1, _safe_int(raw.get("species_tier", 1), 1))
+			raw["growth_accum"] = maxf(0.0, _safe_float(raw.get("growth_accum", 0.0), 0.0))
+			raw["days_until_raid"] = maxi(-1, _safe_int(raw.get("days_until_raid", -1), -1))
+			raw["notable_promoted"] = bool(raw.get("notable_promoted", false))
+			raw["notable_name"] = String(raw.get("notable_name", ""))
+			raw["cleared"] = cleared
+			raw["cleared_by_slot"] = maxi(-1, _safe_int(raw.get("cleared_by_slot", -1), -1))
+			raw["days_since_cleared"] = maxi(0, _safe_int(raw.get("days_since_cleared", 0), 0))
+			raw["spawned_raid_parties"] = sp_arr
+			raw["total_raids_dispatched"] = maxi(0, _safe_int(raw.get("total_raids_dispatched", 0), 0))
+			sim.lairs_by_id[lid] = raw
 
-	for k: String in d.get("settlements", {}):
-		var raw: Dictionary = (d.settlements as Dictionary)[k].duplicate(true)
-		raw["settlement_id"] = int(raw.get("settlement_id", int(k)))
-		raw["livestock"] = int(raw.get("livestock", 0))
-		raw["food_stock"] = int(raw.get("food_stock", 0))
-		raw["raids_suffered"] = int(raw.get("raids_suffered", 0))
-		raw["raids_repelled"] = int(raw.get("raids_repelled", 0))
-		sim.settlements_by_id[int(k)] = raw
+	var settles_raw = d.get("settlements", {})
+	if typeof(settles_raw) == TYPE_DICTIONARY:
+		for k_var in settles_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or typeof((settles_raw as Dictionary)[k_var]) != TYPE_DICTIONARY:
+				continue
+			var sid := int(ks)
+			var raw: Dictionary = ((settles_raw as Dictionary)[k_var] as Dictionary).duplicate(true)
+			raw["settlement_id"] = _safe_int(raw.get("settlement_id", sid), sid)
+			raw["name"] = String(raw.get("name", "Settlement_%d" % sid))
+			raw["pos_x"] = _safe_float(raw.get("pos_x", 0.0), 0.0)
+			raw["pos_y"] = _safe_float(raw.get("pos_y", 0.0), 0.0)
+			raw["garrison"] = maxf(0.0, _safe_float(raw.get("garrison", 1.0), 1.0))
+			raw["walls"] = maxf(0.0, _safe_float(raw.get("walls", 0.0), 0.0))
+			raw["livestock"] = maxi(0, _safe_int(raw.get("livestock", 0), 0))
+			raw["food_stock"] = maxi(0, _safe_int(raw.get("food_stock", 0), 0))
+			raw["food_security"] = clampf(_safe_float(raw.get("food_security", 0.8), 0.8), 0.0, 1.0)
+			raw["threat_pressure"] = maxf(0.0, _safe_float(raw.get("threat_pressure", 0.0), 0.0))
+			raw["raids_suffered"] = maxi(0, _safe_int(raw.get("raids_suffered", 0), 0))
+			raw["raids_repelled"] = maxi(0, _safe_int(raw.get("raids_repelled", 0), 0))
+			raw["palisade_requested"] = bool(raw.get("palisade_requested", false))
+			sim.settlements_by_id[sid] = raw
 
-	for k: String in d.get("parties", {}):
-		var raw: Dictionary = (d.parties as Dictionary)[k].duplicate(true)
-		raw["party_id"] = int(raw.get("party_id", int(k)))
-		raw["lair_id"] = int(raw.get("lair_id", 0))
-		raw["count"] = int(raw.get("count", 0))
-		raw["target_settlement_id"] = int(raw.get("target_settlement_id", -1))
-		raw["travel_days"] = int(raw.get("travel_days", 1))
-		raw["elapsed_days"] = int(raw.get("elapsed_days", 0))
-		raw["spawn_day"] = int(raw.get("spawn_day", 0))
-		raw["loot_taken"] = int(raw.get("loot_taken", 0))
-		sim.parties_by_id[int(k)] = raw
+	var parties_raw = d.get("parties", {})
+	if typeof(parties_raw) == TYPE_DICTIONARY:
+		for k_var in parties_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or typeof((parties_raw as Dictionary)[k_var]) != TYPE_DICTIONARY:
+				continue
+			var pid := int(ks)
+			var raw: Dictionary = ((parties_raw as Dictionary)[k_var] as Dictionary).duplicate(true)
+			var st_str := String(raw.get("status", "dispersed"))
+			if st_str not in VALID_PARTY_STATUS:
+				st_str = "dispersed"
+			raw["party_id"] = _safe_int(raw.get("party_id", pid), pid)
+			raw["lair_id"] = _safe_int(raw.get("lair_id", 0), 0)
+			raw["species"] = String(raw.get("species", ""))
+			raw["tribe_id"] = String(raw.get("tribe_id", ""))
+			raw["order"] = String(raw.get("order", "Raid"))
+			raw["count"] = maxi(0, _safe_int(raw.get("count", 0), 0))
+			raw["strength"] = maxf(0.0, _safe_float(raw.get("strength", 0.0), 0.0))
+			raw["morale"] = clampf(_safe_float(raw.get("morale", 50.0), 50.0), 0.0, 100.0)
+			raw["hunger"] = clampf(_safe_float(raw.get("hunger", 1.0), 1.0), 0.0, 1.0)
+			raw["target_settlement_id"] = _safe_int(raw.get("target_settlement_id", -1), -1)
+			raw["origin_x"] = _safe_float(raw.get("origin_x", 0.0), 0.0)
+			raw["origin_y"] = _safe_float(raw.get("origin_y", 0.0), 0.0)
+			raw["pos_x"] = _safe_float(raw.get("pos_x", float(raw["origin_x"])), float(raw["origin_x"]))
+			raw["pos_y"] = _safe_float(raw.get("pos_y", float(raw["origin_y"])), float(raw["origin_y"]))
+			raw["target_x"] = _safe_float(raw.get("target_x", 0.0), 0.0)
+			raw["target_y"] = _safe_float(raw.get("target_y", 0.0), 0.0)
+			raw["travel_days"] = maxi(1, _safe_int(raw.get("travel_days", 1), 1))
+			raw["elapsed_days"] = maxi(0, _safe_int(raw.get("elapsed_days", 0), 0))
+			raw["spawn_day"] = maxi(0, _safe_int(raw.get("spawn_day", 0), 0))
+			raw["status"] = st_str
+			raw["outcome"] = String(raw.get("outcome", ""))
+			raw["loot_taken"] = maxi(0, _safe_int(raw.get("loot_taken", 0), 0))
+			sim.parties_by_id[pid] = raw
 
 	sim.situations.clear()
-	for sit_var in d.get("situations", []):
-		var sit: Dictionary = (sit_var as Dictionary).duplicate(true)
-		sit["situation_id"] = int(sit.get("situation_id", 0))
-		sit["lair_id"] = int(sit.get("lair_id", 0))
-		sit["settlement_id"] = int(sit.get("settlement_id", 0))
-		sit["created_day"] = int(sit.get("created_day", 0))
-		sim.situations.append(sit)
+	var sits_raw = d.get("situations", [])
+	if typeof(sits_raw) == TYPE_ARRAY:
+		for sit_var in sits_raw:
+			if typeof(sit_var) != TYPE_DICTIONARY:
+				continue
+			var sit: Dictionary = (sit_var as Dictionary).duplicate(true)
+			sit["situation_id"] = maxi(0, _safe_int(sit.get("situation_id", 0), 0))
+			sit["kind"] = String(sit.get("kind", "threat"))
+			sit["lair_id"] = _safe_int(sit.get("lair_id", 0), 0)
+			sit["settlement_id"] = _safe_int(sit.get("settlement_id", 0), 0)
+			sit["created_day"] = maxi(0, _safe_int(sit.get("created_day", 0), 0))
+			sit["urgency"] = maxf(0.0, _safe_float(sit.get("urgency", 0.0), 0.0))
+			sit["status"] = String(sit.get("status", "active"))
+			sim.situations.append(sit)
 
-	for k: String in d.get("discovered_lairs_by_slot", {}):
-		var arr: Array = []
-		for v in (d.discovered_lairs_by_slot as Dictionary)[k]:
-			arr.append(int(v))
-		sim.discovered_lairs_by_slot[int(k)] = arr
+	var disc_raw = d.get("discovered_lairs_by_slot", {})
+	if typeof(disc_raw) == TYPE_DICTIONARY:
+		for k_var in disc_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or int(ks) < 0 or typeof((disc_raw as Dictionary)[k_var]) != TYPE_ARRAY:
+				continue
+			var arr: Array = []
+			for v in (disc_raw as Dictionary)[k_var]:
+				arr.append(_safe_int(v, 0))
+			sim.discovered_lairs_by_slot[int(ks)] = arr
 
-	for k: String in d.get("cleared_lairs_by_slot", {}):
-		var arr: Array = []
-		for v in (d.cleared_lairs_by_slot as Dictionary)[k]:
-			arr.append(int(v))
-		sim.cleared_lairs_by_slot[int(k)] = arr
+	var clr_raw = d.get("cleared_lairs_by_slot", {})
+	if typeof(clr_raw) == TYPE_DICTIONARY:
+		for k_var in clr_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or int(ks) < 0 or typeof((clr_raw as Dictionary)[k_var]) != TYPE_ARRAY:
+				continue
+			var arr: Array = []
+			for v in (clr_raw as Dictionary)[k_var]:
+				arr.append(_safe_int(v, 0))
+			sim.cleared_lairs_by_slot[int(ks)] = arr
 
 	return sim
 

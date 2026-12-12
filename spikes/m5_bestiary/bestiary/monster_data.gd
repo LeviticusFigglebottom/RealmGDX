@@ -154,7 +154,10 @@ func has_species(species_id: String) -> bool:
 
 
 func find_tribe_for_species(species_id: String) -> String:
-	for tid: String in tribes:
+	var tids := tribes.keys()
+	tids.sort()
+	for tid_var in tids:
+		var tid := String(tid_var)
 		var t: Dictionary = tribes[tid]
 		var s_list: Array = t.get("species", [])
 		if species_id in s_list:
@@ -257,10 +260,12 @@ func resolve_species(species_id: String) -> Dictionary:
 	# Merge hooks + repelled_by
 	var hooks: Array = []
 	for h in sp.get("hooks", []):
-		hooks.append((h as Dictionary).duplicate(true))
+		if typeof(h) == TYPE_DICTIONARY:
+			hooks.append((h as Dictionary).duplicate(true))
 	var repelled_by: Array = []
 	for rb in arch_matter.get("repelled_by", []):
-		repelled_by.append((rb as Dictionary).duplicate(true))
+		if typeof(rb) == TYPE_DICTIONARY:
+			repelled_by.append((rb as Dictionary).duplicate(true))
 	for h: Dictionary in hooks:
 		if String(h.get("kind", "")) == "repelled_by":
 			var dup := false

@@ -4,7 +4,7 @@ extends SceneTree
 ##   Godot_v4.8-beta5_win64_console.exe --fixed-fps 30 --path spikes/m5_bestiary --script res://tools/capture_bestiary.gd
 ##
 ## Produces two crisp PNGs under `spikes/m5_bestiary/results/`:
-##   1. bestiary_6_species.png         (2100 x 1260: 3x2 grid of all 6 M5 species, Front-3/4 + Side/Back-3/4 + 1.63m/1.75m human scale ref)
+##   1. bestiary_6_species.png         (2100 x 1264: 3x2 grid of all 6 M5 species, Front-3/4 + Side/Back-3/4 + 1.63m/1.75m human scale ref)
 ##   2. bestiary_mattersim_and_lair.png (1920 x 1080: Live MatterSim Hearth Drake + Giant Spider 3D arenas + Lair/Raid map & growth charts)
 
 const OUT_DIR := "res://results"
@@ -64,7 +64,7 @@ class TacticalMapCanvas extends Control:
 			var l: Dictionary = lairs[lk]
 			var lp: Vector2 = to_map.call(Vector2(float(l.pos_x), float(l.pos_y)))
 			var col: Color = lair_cols.get(String(l.species), Color("#d96b52"))
-			var max_fit := minf(minf(lp.x - map_rect.position.x - 10.0, map_rect.end.x - lp.x - 10.0), minf(lp.y - map_rect.position.y - 10.0, map_rect.end.y - lp.y - 26.0))
+			var max_fit := minf(minf(lp.x - map_rect.position.x - 10.0, map_rect.end.x - lp.x - 10.0), minf(lp.y - map_rect.position.y - 10.0, map_rect.end.y - lp.y - 38.0))
 			var rad_px := clampf(float(l.territory_radius) * px_per_km * 0.36, 24.0, maxf(24.0, max_fit))
 			draw_circle(lp, rad_px, Color(col.r, col.g, col.b, 0.10))
 			draw_arc(lp, rad_px, 0.0, TAU, 48, Color(col.r, col.g, col.b, 0.55), 1.8)
@@ -306,8 +306,8 @@ func _render_species_tile(tw: int, th: int, sp: Dictionary, rig: Dictionary, hum
 	# Front-3/4 hero monster (center-left) & Side/Rear-3/4 monster (right) with generous non-overlapping spacing!
 	var is_wide := sid == "giant_spider"
 	var is_small := float(rig.height_m) < 0.85
-	var front_x := -0.26 if is_wide else -0.14
-	var back_x := 1.26 if is_wide else 1.08
+	var front_x := -0.34 if is_wide else -0.14
+	var back_x := 1.28 if is_wide else 1.08
 	var m_front := MonsterRigBuilder.spawn_rig(rig, stage, _mat, _glow, true)
 	m_front.position = Vector3(front_x, 0.0, 0.18 if is_small else 0.06)
 	m_front.rotation.y = 0.36 if not is_wide else 0.45
@@ -344,8 +344,8 @@ func _render_species_tile(tw: int, th: int, sp: Dictionary, rig: Dictionary, hum
 	cam.fov = 38.0
 	cam.near = 0.05
 	cam.far = 40.0
-	var cam_target := Vector3(-0.08, 0.78 if is_small else 0.88, 0.0)
-	var cam_pos := Vector3(-0.08, 1.38 if is_small else 1.48, 4.95 if is_wide else (4.55 if is_small else 4.65))
+	var cam_target := Vector3(-0.10 if is_wide else -0.08, 0.78 if is_small else 0.88, 0.0)
+	var cam_pos := Vector3(-0.10 if is_wide else -0.08, 1.40 if is_small else 1.48, 5.40 if is_wide else (4.55 if is_small else 4.65))
 	cam.look_at_from_position(cam_pos, cam_target)
 	stage.add_child(cam)
 	cam.make_current()
@@ -361,9 +361,9 @@ func _render_species_tile(tw: int, th: int, sp: Dictionary, rig: Dictionary, hum
 
 	var tone: Dictionary = sp.tone
 	var top_lbl := Label.new()
-	top_lbl.text = "%s  (%s)   |   %s   |   H: %.2fm   |   Tone W:%.1f / D:%.1f" % [
+	top_lbl.text = "%s  (%s)   |   %s   |   H: %.2fm   |   Tone W:%s / D:%s" % [
 		String(sp.display_name).to_upper(), sid, String(sp.archetype_id),
-		float(rig.height_m), float(tone.get("whimsy", 0.5)), float(tone.get("dread", 0.5))
+		float(rig.height_m), _fmt_tone(float(tone.get("whimsy", 0.5))), _fmt_tone(float(tone.get("dread", 0.5)))
 	]
 	top_lbl.position = Vector2(14, 14)
 	top_lbl.add_theme_font_size_override(&"font_size", 16)
@@ -518,9 +518,9 @@ func _render_spider_mattersim_arena(w: int, h: int) -> Image:
 	spider_ai.set_actor_slot(0, Vector3(24.0, 2.0, 24.0), 100.0)
 	spider_ai.step_tick(reactor) # spins live mon_web curtain!
 	var web_spun := reactor.count_material("mon_web")
-	# Ignite right wing of web curtain so BOTH intact white mon_web AND burning fire/smoke show live!
+	# Ignite right wing of web curtain so BOTH intact white mon_web AND visibly consumed gaps + burning fire show live!
 	reactor.apply_fire_to_zone(Vector3(28.0, 4.0, 24.0), 5.5, 1)
-	reactor.step_ticks(26)
+	reactor.step_ticks(62)
 	var web_now := reactor.count_material("mon_web")
 	var fire_now := reactor.count_material("fire")
 
@@ -606,6 +606,13 @@ func _render_lair_telemetry_panel(w: int, h: int) -> Image:
 
 
 # ------------------------------------------------------------------ Shared Rendering Helpers
+
+static func _fmt_tone(v: float) -> String:
+	var s := "%.2f" % v
+	if s.ends_with("0"):
+		s = s.substr(0, s.length() - 1)
+	return s
+
 
 func _make_studio_stage(bg_hex: String, dark_mood: bool) -> Node3D:
 	var stage := Node3D.new()

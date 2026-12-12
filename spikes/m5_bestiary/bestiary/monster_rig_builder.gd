@@ -120,29 +120,41 @@ func build_scale_villager() -> Dictionary:
 
 
 ## Spawns a built rig into a 3D scene as an articulated Node3D pivot hierarchy.
+## Returns null cleanly if given a failed or malformed rig dictionary.
 static func spawn_rig(rig: Dictionary, parent: Node3D, mat: Material, glow_mat: Material, apply_idle_pose := true) -> Node3D:
+	if not bool(rig.get("ok", false)) or not rig.has("parts") or typeof(rig.get("parts")) != TYPE_ARRAY:
+		return null
 	var root := Node3D.new()
-	root.name = "Rig_%s_%d" % [String(rig.species_id), int(rig.variant_seed)]
+	root.name = "Rig_%s_%d" % [String(rig.get("species_id", "unknown")), int(rig.get("variant_seed", 0))]
 	if parent != null:
 		parent.add_child(root)
 
-	var vox_s: float = float(rig.voxel_size)
+	var vox_s: float = float(rig.get("voxel_size", S_WORLD))
+	if not is_finite(vox_s) or vox_s <= 0.0:
+		vox_s = S_WORLD
 	var hover_y: float = float(rig.get("hover_y", 0.0))
+	if not is_finite(hover_y):
+		hover_y = 0.0
 	var nodes: Dictionary = {}
 	var pivots: Dictionary = {}
 
 	# Compute ground offset so min solid y sits cleanly at y = 0 (+ hover_y).
-	var bbox: AABB = rig.bbox_m
+	var bbox: AABB = rig.get("bbox_m", compute_world_bbox(rig))
 	var min_y_m: float = bbox.position.y
 	var cx_m: float = bbox.position.x + bbox.size.x * 0.5
 	var cz_m: float = bbox.position.z + bbox.size.z * 0.5
 
-	for p: Dictionary in rig.parts:
-		var pname: StringName = p.name
-		var parent_name: StringName = p.parent
-		var piv: Vector3 = p.pivot
-		var lo: Vector3i = p.lo
-		var vol: VoxelVolume = p.vol
+	for p_var in rig.parts:
+		if typeof(p_var) != TYPE_DICTIONARY:
+			continue
+		var p: Dictionary = p_var
+		var vol: VoxelVolume = p.get("vol", null)
+		if vol == null:
+			continue
+		var pname: StringName = p.get("name", &"part")
+		var parent_name: StringName = p.get("parent", &"")
+		var piv: Vector3 = p.get("pivot", Vector3.ZERO)
+		var lo: Vector3i = p.get("lo", Vector3i.ZERO)
 
 		var node := Node3D.new()
 		node.name = String(pname)
@@ -221,12 +233,18 @@ static func _apply_showcase_pose(species_id: String, nodes: Dictionary) -> void:
 ## Strict 6-connected BFS floating-voxel detector on a single part's VoxelVolume.
 ## Any solid voxel disconnected from the primary 6-connected component counts as a floating voxel.
 static func audit_floating_voxels(vol: VoxelVolume) -> Dictionary:
+	if vol == null:
+		return {"total_voxels": 0, "component_count": 0, "largest_component": 0, "floating_voxels": 0}
 	var sz := vol.get_size()
-	var data := vol.get_data()
 	var w := sz.x
 	var h := sz.y
 	var d := sz.z
 	var total := w * h * d
+	if w <= 0 or h <= 0 or d <= 0 or total <= 0:
+		return {"total_voxels": 0, "component_count": 0, "largest_component": 0, "floating_voxels": 0}
+	var data := vol.get_data()
+	if data.size() < total:
+		return {"total_voxels": 0, "component_count": 0, "largest_component": 0, "floating_voxels": 0}
 	var visited := PackedByteArray()
 	visited.resize(total)
 	visited.fill(0)
@@ -297,14 +315,23 @@ static func audit_floating_voxels(vol: VoxelVolume) -> Dictionary:
 
 
 static func compute_world_bbox(rig: Dictionary) -> AABB:
-	var vox_s: float = float(rig.voxel_size)
+	if not rig.has("parts") or typeof(rig.get("parts")) != TYPE_ARRAY:
+		return AABB()
+	var vox_s: float = float(rig.get("voxel_size", S_WORLD))
+	if not is_finite(vox_s) or vox_s <= 0.0:
+		vox_s = S_WORLD
 	var has_any := false
 	var lo_v := Vector3(1e9, 1e9, 1e9)
 	var hi_v := Vector3(-1e9, -1e9, -1e9)
-	for p: Dictionary in rig.parts:
-		var vol: VoxelVolume = p.vol
+	for p_var in rig.parts:
+		if typeof(p_var) != TYPE_DICTIONARY:
+			continue
+		var p: Dictionary = p_var
+		var vol: VoxelVolume = p.get("vol", null)
+		if vol == null:
+			continue
 		var sz := vol.get_size()
-		var off := Vector3(p.lo as Vector3i)
+		var off := Vector3(p.get("lo", Vector3i.ZERO) as Vector3i)
 		var data := vol.get_data()
 		var w := sz.x
 		var d := sz.z
@@ -336,20 +363,28 @@ static func compute_world_bbox(rig: Dictionary) -> AABB:
 
 static func compute_rig_hash(rig: Dictionary) -> int:
 	var h: int = -3750763034362895579 # FNV-1a 64-bit offset basis (0xcbf29ce484222325 signed)
-	h = _fnv_str(h, String(rig.species_id))
-	h = _fnv_int(h, int(round(float(rig.voxel_size) * 1000000.0)))
-	for p: Dictionary in rig.parts:
-		h = _fnv_str(h, String(p.name))
-		h = _fnv_str(h, String(p.parent))
-		var lo: Vector3i = p.lo
-		var sz: Vector3i = p.size
+	h = _fnv_str(h, String(rig.get("species_id", "")))
+	h = _fnv_int(h, int(round(float(rig.get("voxel_size", S_WORLD)) * 1000000.0)))
+	if not rig.has("parts") or typeof(rig.get("parts")) != TYPE_ARRAY:
+		return h
+	for p_var in rig.parts:
+		if typeof(p_var) != TYPE_DICTIONARY:
+			continue
+		var p: Dictionary = p_var
+		var vol: VoxelVolume = p.get("vol", null)
+		if vol == null:
+			continue
+		h = _fnv_str(h, String(p.get("name", "")))
+		h = _fnv_str(h, String(p.get("parent", "")))
+		var lo: Vector3i = p.get("lo", Vector3i.ZERO)
+		var sz: Vector3i = p.get("size", vol.get_size())
 		h = _fnv_int(h, lo.x)
 		h = _fnv_int(h, lo.y)
 		h = _fnv_int(h, lo.z)
 		h = _fnv_int(h, sz.x)
 		h = _fnv_int(h, sz.y)
 		h = _fnv_int(h, sz.z)
-		var data := (p.vol as VoxelVolume).get_data()
+		var data := vol.get_data()
 		for b: int in data:
 			h = (h ^ b) * 1099511628211
 	return h

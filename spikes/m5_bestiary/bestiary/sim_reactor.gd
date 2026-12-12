@@ -26,6 +26,7 @@ var vol: VoxelVolume
 var sim: MatterSim
 var arena_size := Vector3i(48, 24, 48)
 var voxel_size := 1.0 / 16.0
+var ambient_temp_c := 20.0
 
 var mat_ids: Dictionary = {}        # material name -> MatterSim id
 var mat_defs: Dictionary = {}       # material name -> clean define dict
@@ -51,8 +52,15 @@ static func _read_json_abs(path: String) -> Dictionary:
 
 ## Creates a live MatterSim + VoxelVolume arena with all base, monster, and magic materials registered.
 func create_arena(size := Vector3i(48, 24, 48), vox_s := 1.0 / 16.0, ambient_c := 20.0) -> Dictionary:
+	if size.x <= 0 or size.y <= 0 or size.z <= 0 or not is_finite(vox_s) or vox_s <= 0.0 or not is_finite(ambient_c):
+		vol = null
+		sim = null
+		mat_ids.clear()
+		mat_defs.clear()
+		return {"ok": false, "error": "invalid_arena_params", "material_count": 0}
 	arena_size = size
 	voxel_size = vox_s
+	ambient_temp_c = ambient_c
 	ticks_run = 0
 	peak_temp_c = ambient_c
 	peak_fire_cells = 0
@@ -215,26 +223,39 @@ func mid(name: String) -> int:
 
 ## MULTIPLAYER_READY.md Rule 5: accepts a dictionary of active player_slot -> cell Vector3 focus points.
 func set_focus_slots(slot_cells: Dictionary, radius: float = 48.0) -> void:
-	var slots := slot_cells.keys()
-	slots.sort()
+	if sim == null:
+		return
+	var safe_radius := radius if (is_finite(radius) and radius > 0.0) else 48.0
+	var valid_slots: Array[int] = []
+	for s_var in slot_cells:
+		if typeof(s_var) == TYPE_INT and int(s_var) >= 0:
+			valid_slots.append(int(s_var))
+	valid_slots.sort()
 	var pts := PackedVector3Array()
-	for s in slots:
-		pts.append(slot_cells[s] as Vector3)
+	for s: int in valid_slots:
+		var v = slot_cells[s]
+		if typeof(v) == TYPE_VECTOR3 and (v as Vector3).is_finite():
+			pts.append(v as Vector3)
 	if pts.is_empty():
-		sim.set_focus(Vector3(arena_size) * 0.5, radius)
+		sim.set_focus(Vector3(arena_size) * 0.5, safe_radius)
 	else:
-		sim.set_focus_points(pts, radius)
+		sim.set_focus_points(pts, safe_radius)
 
 
 # ------------------------------------------------------------------ Arena Setups & Monster MatterSim Ops
 
 func build_stone_floor(thickness := 2) -> void:
+	if sim == null or thickness <= 0:
+		return
+	var th := mini(thickness, arena_size.y)
 	sim.set_op_blame(0)
-	sim.paint_box(Vector3i(0, 0, 0), Vector3i(arena_size.x - 1, thickness - 1, arena_size.z - 1), mid("stone"), true)
+	sim.paint_box(Vector3i(0, 0, 0), Vector3i(arena_size.x - 1, th - 1, arena_size.z - 1), mid("stone"), true)
 
 
 ## Builds a realistic thatched timber stall + lamp_oil spill in the arena (positive control for hearth_drake).
 func place_thatch_and_oil(center: Vector3i) -> Dictionary:
+	if sim == null:
+		return {"thatch_cells": 0, "wood_cells": 0, "oil_cells": 0}
 	sim.set_op_blame(0)
 	var cx := center.x
 	var cy := center.y
@@ -258,6 +279,8 @@ func place_thatch_and_oil(center: Vector3i) -> Dictionary:
 
 ## Builds an inert stone block in the exact same footprint (negative control for hearth_drake).
 func place_stone_block(center: Vector3i) -> Dictionary:
+	if sim == null:
+		return {"stone_cells": 0}
 	sim.set_op_blame(0)
 	var cx := center.x
 	var cy := center.y
@@ -268,8 +291,12 @@ func place_stone_block(center: Vector3i) -> Dictionary:
 
 ## Giant Spider MatterSim exploit (`web_trap` / `builds: mon_web`): strings live flammable `mon_web` cells across a lane.
 func spin_spider_web(center: Vector3i, half_span_x := 6, height := 5, blame_slot := 4) -> int:
-	sim.set_op_blame(blame_slot)
+	if sim == null or half_span_x < 0 or height <= 0:
+		return 0
 	var web_id := mid("mon_web")
+	if web_id <= 0:
+		return 0
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	var placed := 0
 	for dx in range(-half_span_x, half_span_x + 1):
 		for dy in range(0, height):
@@ -292,7 +319,9 @@ func spin_spider_web(center: Vector3i, half_span_x := 6, height := 5, blame_slot
 ## Deliberately emits heat + ember_motes (not raw fuel-free fire), so sustained `fire` + `ash` ONLY occur
 ## when real flammable MatterSim materials (thatch, lamp_oil, wood, mon_web) ignite!
 func drake_fire_breath(target_cell: Vector3, radius := 6.0, heat_deg := 780.0, blame_slot := 5) -> void:
-	sim.set_op_blame(blame_slot)
+	if sim == null or not target_cell.is_finite() or not is_finite(radius) or radius <= 0.0 or not is_finite(heat_deg):
+		return
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	sim.add_heat(target_cell, radius, heat_deg)
 	var em := mid("ember_motes")
 	if em > 0:
@@ -302,7 +331,9 @@ func drake_fire_breath(target_cell: Vector3, radius := 6.0, heat_deg := 780.0, b
 
 ## Goblin Tribe MatterSim op (`torch_throw`): applies heat + embers to ignite webs or thatch.
 func goblin_throw_torch(target_cell: Vector3, blame_slot := 2) -> void:
-	sim.set_op_blame(blame_slot)
+	if sim == null or not target_cell.is_finite():
+		return
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	sim.add_heat(target_cell, 5.0, 560.0)
 	var em := mid("ember_motes")
 	if em > 0:
@@ -312,7 +343,9 @@ func goblin_throw_torch(target_cell: Vector3, blame_slot := 2) -> void:
 
 ## Places a wood campfire (lit or unlit negative control) for Wolf `repelled_by: heat > 200 C`.
 func place_campfire(center: Vector3i, lit: bool, blame_slot := 1) -> void:
-	sim.set_op_blame(blame_slot)
+	if sim == null:
+		return
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	sim.paint_box(Vector3i(center.x - 2, center.y, center.z - 2), Vector3i(center.x + 2, center.y + 1, center.z + 2), mid("wood"), true)
 	if lit:
 		sim.add_heat(Vector3(center) + Vector3(0.5, 1.5, 0.5), 4.5, 760.0)
@@ -323,8 +356,10 @@ func place_campfire(center: Vector3i, lit: bool, blame_slot := 1) -> void:
 ## Places a sanctity zone (`sanctified_water` + `sanctity_motes`, OR plain `water` negative control) plus a
 ## `mon_gravebone` sample block so live MatterSim sanctity corrosion is directly observable!
 func place_sanctity_zone(center: Vector3i, consecrated: bool, blame_slot := 1) -> Vector3i:
-	sim.set_op_blame(blame_slot)
 	var bone_cell := Vector3i(center.x, center.y + 1, center.z)
+	if sim == null:
+		return bone_cell
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	# Shallow stone basin containing water or sanctified_water around a mon_gravebone column.
 	sim.paint_box(Vector3i(center.x - 3, center.y, center.z - 3), Vector3i(center.x + 3, center.y, center.z + 3), mid("stone"), true)
 	var liq := mid("sanctified_water") if consecrated else mid("water")
@@ -332,15 +367,19 @@ func place_sanctity_zone(center: Vector3i, consecrated: bool, blame_slot := 1) -
 	if consecrated and mid("sanctity_motes") > 0:
 		sim.paint_box(Vector3i(center.x - 2, center.y + 2, center.z - 2), Vector3i(center.x + 2, center.y + 3, center.z + 2), mid("sanctity_motes"), false)
 	# Place mon_gravebone (sanctity = -0.4) right inside the zone to prove live MatterSim sanctity corrosion!
-	sim.set_cell(bone_cell, mid("mon_gravebone"), true)
-	sim.set_cell(bone_cell + Vector3i(0, 1, 0), mid("mon_gravebone"), true)
+	if _inside(bone_cell):
+		sim.set_cell(bone_cell, mid("mon_gravebone"), true)
+	if _inside(bone_cell + Vector3i(0, 1, 0)):
+		sim.set_cell(bone_cell + Vector3i(0, 1, 0), mid("mon_gravebone"), true)
 	sim.set_op_blame(0)
 	return bone_cell
 
 
 ## Applies live Flame heat to a zone (e.g., player torch/Flame bolt clearing a giant spider's `mon_web`).
 func apply_fire_to_zone(center: Vector3, radius := 6.5, blame_slot := 1) -> void:
-	sim.set_op_blame(blame_slot)
+	if sim == null or not center.is_finite() or not is_finite(radius) or radius <= 0.0:
+		return
+	sim.set_op_blame(clampi(blame_slot, 0, 255))
 	sim.add_heat(center, radius, 680.0)
 	sim.paint(center + Vector3(0, 1.0, 0), 2.4, mid("fire"), false, false)
 	sim.set_op_blame(0)
@@ -349,6 +388,8 @@ func apply_fire_to_zone(center: Vector3, radius := 6.5, blame_slot := 1) -> void
 # ------------------------------------------------------------------ Stepping & Sensing
 
 func step_ticks(n: int) -> void:
+	if sim == null or n <= 0:
+		return
 	for _i in n:
 		sim.step_once()
 		ticks_run += 1
@@ -358,13 +399,31 @@ func step_ticks(n: int) -> void:
 		if fire_n > peak_fire_cells:
 			peak_fire_cells = fire_n
 		var s := sim.sample(Vector3(arena_size) * 0.5, float(maxi(arena_size.x, arena_size.z)) * 0.5)
-		var hot := float(s.get("hottest", 20.0))
-		if hot > peak_temp_c:
+		var hot := float(s.get("hottest", ambient_temp_c))
+		if is_finite(hot) and hot > -1e6 and hot < 1e6 and hot > peak_temp_c:
 			peak_temp_c = hot
 
 
 func sense_environment(center: Vector3, radius: float = 8.0) -> Dictionary:
-	var s := sim.sample(center, radius)
+	var counts := {
+		"mon_web": 0, "thatch": 0, "wood": 0, "lamp_oil": 0,
+		"fire": 0, "smoke": 0, "ash": 0, "char": 0,
+		"sanctified_water": 0, "sanctity_motes": 0, "mon_gravebone": 0, "mon_ectoplasm": 0,
+	}
+	if sim == null or not center.is_finite() or not is_finite(radius) or radius <= 0.0:
+		return {
+			"hottest": ambient_temp_c,
+			"coldest": ambient_temp_c,
+			"fire_frac": 0.0,
+			"sanctity": 0.0,
+			"corrosive": 0.0,
+			"liquid_frac": 0.0,
+			"burning_solids": 0,
+			"fuel_cells": 0,
+			"counts": counts,
+			"blame_histogram": PackedInt32Array(),
+		}
+
 	var lo := Vector3i(
 		maxi(0, floori(center.x - radius)),
 		maxi(0, floori(center.y - radius)),
@@ -375,11 +434,28 @@ func sense_environment(center: Vector3, radius: float = 8.0) -> Dictionary:
 		mini(arena_size.y - 1, ceili(center.y + radius)),
 		mini(arena_size.z - 1, ceili(center.z + radius))
 	)
-	var counts := {
-		"mon_web": 0, "thatch": 0, "wood": 0, "lamp_oil": 0,
-		"fire": 0, "smoke": 0, "ash": 0, "char": 0,
-		"sanctified_water": 0, "sanctity_motes": 0, "mon_gravebone": 0, "mon_ectoplasm": 0,
-	}
+	if lo.x > hi.x or lo.y > hi.y or lo.z > hi.z:
+		return {
+			"hottest": ambient_temp_c,
+			"coldest": ambient_temp_c,
+			"fire_frac": 0.0,
+			"sanctity": 0.0,
+			"corrosive": 0.0,
+			"liquid_frac": 0.0,
+			"burning_solids": 0,
+			"fuel_cells": 0,
+			"counts": counts,
+			"blame_histogram": PackedInt32Array(),
+		}
+
+	var s := sim.sample(center, radius)
+	var hottest := float(s.get("hottest", ambient_temp_c))
+	if not is_finite(hottest) or hottest < -1e6 or hottest > 1e6:
+		hottest = ambient_temp_c
+	var coldest := float(s.get("coldest", ambient_temp_c))
+	if not is_finite(coldest) or coldest < -1e6 or coldest > 1e6:
+		coldest = ambient_temp_c
+
 	var id_to_key := {}
 	for k: String in counts:
 		var m := mid(k)
@@ -403,8 +479,8 @@ func sense_environment(center: Vector3, radius: float = 8.0) -> Dictionary:
 	var hist := sim.blame_histogram(lo, hi)
 	var fuel_cells := int(counts["thatch"]) + int(counts["wood"]) + int(counts["lamp_oil"]) + int(counts["mon_web"])
 	return {
-		"hottest": float(s.get("hottest", 20.0)),
-		"coldest": float(s.get("coldest", 20.0)),
+		"hottest": hottest,
+		"coldest": coldest,
 		"fire_frac": float(s.get("fire", 0.0)),
 		"sanctity": float(s.get("sanctity", 0.0)),
 		"corrosive": float(s.get("corrosive", 0.0)),
@@ -417,6 +493,8 @@ func sense_environment(center: Vector3, radius: float = 8.0) -> Dictionary:
 
 
 func count_material(mat_name: String) -> int:
+	if sim == null:
+		return 0
 	var target_id := mid(mat_name)
 	if target_id < 0:
 		return 0
@@ -430,13 +508,17 @@ func count_material(mat_name: String) -> int:
 
 
 func blame_cells_for(blame_slot: int) -> int:
+	if sim == null or blame_slot < 0:
+		return 0
 	var hist := sim.blame_histogram(Vector3i.ZERO, arena_size - Vector3i.ONE)
-	if blame_slot < 0 or blame_slot >= hist.size():
+	if blame_slot >= hist.size():
 		return 0
 	return int(hist[blame_slot])
 
 
 func probe_cell(c: Vector3i) -> Dictionary:
+	if sim == null or not _inside(c):
+		return {}
 	return sim.probe(c)
 
 

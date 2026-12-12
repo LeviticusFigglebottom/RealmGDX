@@ -56,31 +56,56 @@ func _init(p_world_seed: int = 1, p_monster_id: int = 1, p_resolved_species: Dic
 		setup_from_species(p_resolved_species)
 
 
-func setup_from_species(resolved: Dictionary) -> void:
+func setup_from_species(resolved: Dictionary) -> bool:
+	if resolved.is_empty() or not bool(resolved.get("ok", true)):
+		species_data = {}
+		species_id = ""
+		return false
+	var sid := String(resolved.get("id", ""))
+	if sid == "":
+		species_data = {}
+		species_id = ""
+		return false
 	species_data = resolved.duplicate(true)
-	species_id = String(resolved.get("id", ""))
+	species_id = sid
 	var stats: Dictionary = resolved.get("stats", {})
-	max_hp = float(stats.get("health", 80.0))
+	var raw_hp := float(stats.get("health", 80.0))
+	max_hp = maxf(1.0, raw_hp) if is_finite(raw_hp) else 80.0
 	hp = max_hp
-	morale = float(stats.get("morale", 50.0))
+	var raw_morale := float(stats.get("morale", 50.0))
+	morale = clampf(raw_morale, 0.0, 100.0) if is_finite(raw_morale) else 50.0
 	blame_slot = 10 + posmod(monster_id, 200)
+	return true
 
 
 ## Registers or updates an actor slot (player_slot >= 0). Strictly isolated per slot.
-func set_actor_slot(player_slot: int, pos: Vector3, actor_hp: float = 100.0, holding_torch: bool = false, active: bool = true) -> void:
+## Rejects negative slots or non-finite positions/HP cleanly.
+func set_actor_slot(player_slot: int, pos: Vector3, actor_hp: float = 100.0, holding_torch: bool = false, active: bool = true) -> bool:
+	if player_slot < 0 or not pos.is_finite() or not is_finite(actor_hp):
+		return false
+	var safe_hp := maxf(0.0, actor_hp)
 	actors_by_slot[player_slot] = {
 		"slot": player_slot,
 		"pos": pos,
-		"hp": actor_hp,
-		"max_hp": actor_hp,
-		"alive": actor_hp > 0.0,
+		"hp": safe_hp,
+		"max_hp": safe_hp,
+		"alive": safe_hp > 0.0,
 		"holding_torch": holding_torch,
 		"active": active,
 	}
+	_ensure_slot_tables(player_slot)
+	return true
+
+
+func _ensure_slot_tables(player_slot: int) -> void:
 	if not aggro_by_slot.has(player_slot):
 		aggro_by_slot[player_slot] = 0.0
-	if not debuffs_by_slot.has(player_slot):
+	if not debuffs_by_slot.has(player_slot) or typeof(debuffs_by_slot[player_slot]) != TYPE_DICTIONARY:
 		debuffs_by_slot[player_slot] = {"snared": 0, "burning": 0, "venom": 0, "fear": 0, "chilled": 0}
+	else:
+		var deb: Dictionary = debuffs_by_slot[player_slot]
+		for dk: String in ["snared", "burning", "venom", "fear", "chilled"]:
+			deb[dk] = maxi(0, int(deb.get(dk, 0)))
 	if not damage_dealt_by_slot.has(player_slot):
 		damage_dealt_by_slot[player_slot] = 0.0
 	if not damage_taken_from_slot.has(player_slot):
@@ -88,6 +113,8 @@ func set_actor_slot(player_slot: int, pos: Vector3, actor_hp: float = 100.0, hol
 
 
 func get_slot_state(player_slot: int) -> Dictionary:
+	if player_slot < 0:
+		return {"actor": {}, "aggro": 0.0, "debuffs": {}, "damage_dealt": 0.0, "damage_taken_from": 0.0}
 	return {
 		"actor": (actors_by_slot.get(player_slot, {}) as Dictionary).duplicate(true),
 		"aggro": float(aggro_by_slot.get(player_slot, 0.0)),
@@ -97,12 +124,20 @@ func get_slot_state(player_slot: int) -> Dictionary:
 	}
 
 
-## Applies incoming damage from a specific player_slot using data-driven weak/resist multipliers.
+## Applies incoming damage from a specific active, living player_slot using data-driven weak/resist multipliers.
 func apply_damage_from_slot(player_slot: int, base_damage: float, damage_type: String) -> float:
-	if not actors_by_slot.has(player_slot) or hp <= 0.0:
+	if player_slot < 0 or not actors_by_slot.has(player_slot) or hp <= 0.0:
 		return 0.0
-	var mult := damage_multiplier(damage_type)
+	if not is_finite(base_damage) or base_damage <= 0.0:
+		return 0.0
+	var actor: Dictionary = actors_by_slot[player_slot]
+	if not bool(actor.get("active", true)) or not bool(actor.get("alive", true)):
+		return 0.0
+	_ensure_slot_tables(player_slot)
+	var mult := maxf(0.0, damage_multiplier(damage_type))
 	var final_dmg := base_damage * mult
+	if not is_finite(final_dmg):
+		return 0.0
 	hp = maxf(0.0, hp - final_dmg)
 	aggro_by_slot[player_slot] = float(aggro_by_slot.get(player_slot, 0.0)) + maxf(final_dmg, 5.0)
 	damage_taken_from_slot[player_slot] = float(damage_taken_from_slot.get(player_slot, 0.0)) + final_dmg
@@ -128,6 +163,8 @@ func damage_multiplier(damage_type: String) -> float:
 
 ## Deterministic per-tick AI update reacting to live MatterSim (`reactor`) and active `sim_responses`.
 func step_tick(reactor: SimReactor = null, active_sim_responses: Array[String] = []) -> Dictionary:
+	if not cell_pos.is_finite():
+		cell_pos = Vector3(24.0, 2.0, 24.0)
 	tick_index += 1
 	state_ticks += 1
 	if exploit_cooldown > 0:
@@ -143,9 +180,12 @@ func step_tick(reactor: SimReactor = null, active_sim_responses: Array[String] =
 	sorted_slots.sort()
 	for s_var in sorted_slots:
 		var slot := int(s_var)
+		if slot < 0:
+			continue
 		var actor: Dictionary = actors_by_slot[slot]
 		if not bool(actor.get("active", true)) or not bool(actor.get("alive", true)):
 			continue
+		_ensure_slot_tables(slot)
 		var deb: Dictionary = debuffs_by_slot[slot]
 		for dk: String in ["snared", "burning", "venom", "fear", "chilled"]:
 			if int(deb.get(dk, 0)) > 0:
@@ -409,6 +449,8 @@ func _execute_attack(slot: int, rng: RandomNumberGenerator) -> void:
 
 
 func _step_toward_target(t_pos: Vector3, step_len: float, flank_rad: float) -> void:
+	if not t_pos.is_finite() or not cell_pos.is_finite() or not is_finite(step_len) or step_len <= 0.0:
+		return
 	var delta := Vector3(t_pos.x - cell_pos.x, 0.0, t_pos.z - cell_pos.z)
 	if delta.length() < 0.01:
 		return
@@ -417,9 +459,13 @@ func _step_toward_target(t_pos: Vector3, step_len: float, flank_rad: float) -> v
 
 
 func _step_away_from_target(step_len: float) -> void:
+	if not cell_pos.is_finite() or not is_finite(step_len) or step_len <= 0.0:
+		return
 	var ref := Vector3(24.0, cell_pos.y, 24.0)
 	if target_slot >= 0 and actors_by_slot.has(target_slot):
-		ref = (actors_by_slot[target_slot] as Dictionary).pos
+		var cand: Vector3 = (actors_by_slot[target_slot] as Dictionary).get("pos", ref)
+		if cand.is_finite():
+			ref = cand
 	var delta := Vector3(cell_pos.x - ref.x, 0.0, cell_pos.z - ref.z)
 	var dir := delta.normalized() if delta.length() > 0.05 else Vector3(1.0, 0.0, 0.0)
 	cell_pos += dir * step_len
@@ -506,51 +552,122 @@ func to_dict() -> Dictionary:
 	}
 
 
+static func _safe_vec3(raw_val, fallback: Vector3) -> Vector3:
+	if typeof(raw_val) == TYPE_ARRAY:
+		var arr: Array = raw_val
+		if arr.size() >= 3:
+			var v := Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+			if v.is_finite():
+				return v
+	return fallback
+
+
+static func _safe_float(raw_val, fallback: float) -> float:
+	if typeof(raw_val) == TYPE_INT or typeof(raw_val) == TYPE_FLOAT:
+		var f := float(raw_val)
+		if is_finite(f):
+			return f
+	return fallback
+
+
+static func _safe_int(raw_val, fallback: int) -> int:
+	if typeof(raw_val) == TYPE_INT:
+		return int(raw_val)
+	if typeof(raw_val) == TYPE_FLOAT:
+		var f := float(raw_val)
+		if is_finite(f):
+			return int(f)
+	elif typeof(raw_val) == TYPE_STRING and (raw_val as String).is_valid_int():
+		return int(raw_val)
+	return fallback
+
+
 static func from_dict(d: Dictionary, monster_data: MonsterData) -> MonsterAI:
-	var resolved := monster_data.resolve_species(String(d.get("species_id", "")))
-	var ai := MonsterAI.new(int(d.get("world_seed", 1)), int(d.get("monster_id", 1)), resolved)
-	var cp: Array = d.get("cell_pos", [24.0, 2.0, 24.0])
-	ai.cell_pos = Vector3(float(cp[0]), float(cp[1]), float(cp[2]))
-	ai.hp = float(d.get("hp", ai.max_hp))
-	ai.max_hp = float(d.get("max_hp", ai.max_hp))
-	ai.morale = float(d.get("morale", 50.0))
-	ai.state = StringName(String(d.get("state", "idle")))
-	ai.state_ticks = int(d.get("state_ticks", 0))
-	ai.tick_index = int(d.get("tick_index", 0))
-	ai.target_slot = int(d.get("target_slot", -1))
-	ai.telegraph_ticks_left = int(d.get("telegraph_ticks_left", 0))
-	ai.exploit_cooldown = int(d.get("exploit_cooldown", 0))
-	ai.exploit_uses = int(d.get("exploit_uses", 0))
-	ai.blame_slot = int(d.get("blame_slot", 10))
-	ai.provoked_by_slot = int(d.get("provoked_by_slot", -1))
+	var sid := String(d.get("species_id", ""))
+	var resolved: Dictionary = {}
+	if monster_data != null and monster_data.loaded and sid != "":
+		var r := monster_data.resolve_species(sid)
+		if bool(r.get("ok", false)):
+			resolved = r
+	var ai := MonsterAI.new(_safe_int(d.get("world_seed", 1), 1), _safe_int(d.get("monster_id", 1), 1), resolved)
+	ai.cell_pos = _safe_vec3(d.get("cell_pos", null), Vector3(24.0, 2.0, 24.0))
+	ai.max_hp = maxf(1.0, _safe_float(d.get("max_hp", ai.max_hp), ai.max_hp))
+	ai.hp = clampf(_safe_float(d.get("hp", ai.max_hp), ai.max_hp), 0.0, ai.max_hp)
+	ai.morale = clampf(_safe_float(d.get("morale", 50.0), 50.0), 0.0, 100.0)
+	var st_sn := StringName(String(d.get("state", "idle")))
+	ai.state = st_sn if st_sn in STATES else &"idle"
+	ai.state_ticks = maxi(0, _safe_int(d.get("state_ticks", 0), 0))
+	ai.tick_index = maxi(0, _safe_int(d.get("tick_index", 0), 0))
+	ai.target_slot = maxi(-1, _safe_int(d.get("target_slot", -1), -1))
+	ai.telegraph_ticks_left = maxi(0, _safe_int(d.get("telegraph_ticks_left", 0), 0))
+	ai.exploit_cooldown = maxi(0, _safe_int(d.get("exploit_cooldown", 0), 0))
+	ai.exploit_uses = maxi(0, _safe_int(d.get("exploit_uses", 0), 0))
+	ai.blame_slot = clampi(_safe_int(d.get("blame_slot", 10), 10), 0, 255)
+	ai.provoked_by_slot = maxi(-1, _safe_int(d.get("provoked_by_slot", -1), -1))
 	ai.town_fire_triggered = bool(d.get("town_fire_triggered", false))
 
-	var actors_in: Dictionary = d.get("actors_by_slot", {})
-	for k: String in actors_in:
-		var slot := int(k)
-		var a: Dictionary = actors_in[k]
-		var pa: Array = a.get("pos", [0, 0, 0])
-		ai.actors_by_slot[slot] = {
-			"slot": slot,
-			"pos": Vector3(float(pa[0]), float(pa[1]), float(pa[2])),
-			"hp": float(a.get("hp", 100.0)),
-			"max_hp": float(a.get("max_hp", 100.0)),
-			"alive": bool(a.get("alive", true)),
-			"holding_torch": bool(a.get("holding_torch", false)),
-			"active": bool(a.get("active", true)),
-		}
-	for k: String in d.get("aggro_by_slot", {}):
-		ai.aggro_by_slot[int(k)] = float((d.aggro_by_slot as Dictionary)[k])
-	for k: String in d.get("debuffs_by_slot", {}):
-		var raw_deb: Dictionary = (d.debuffs_by_slot as Dictionary)[k]
-		var clean_deb := {}
-		for dk: String in raw_deb:
-			clean_deb[dk] = int(raw_deb[dk])
-		ai.debuffs_by_slot[int(k)] = clean_deb
-	for k: String in d.get("damage_dealt_by_slot", {}):
-		ai.damage_dealt_by_slot[int(k)] = float((d.damage_dealt_by_slot as Dictionary)[k])
-	for k: String in d.get("damage_taken_from_slot", {}):
-		ai.damage_taken_from_slot[int(k)] = float((d.damage_taken_from_slot as Dictionary)[k])
+	var actors_raw = d.get("actors_by_slot", {})
+	if typeof(actors_raw) == TYPE_DICTIONARY:
+		var actors_in: Dictionary = actors_raw
+		for k_var in actors_in:
+			var ks := String(k_var)
+			if not ks.is_valid_int():
+				continue
+			var slot := int(ks)
+			if slot < 0 or typeof(actors_in[k_var]) != TYPE_DICTIONARY:
+				continue
+			var a: Dictionary = actors_in[k_var]
+			var a_max_hp := maxf(0.0, _safe_float(a.get("max_hp", 100.0), 100.0))
+			var a_hp := clampf(_safe_float(a.get("hp", a_max_hp), a_max_hp), 0.0, maxf(a_max_hp, 0.0))
+			ai.actors_by_slot[slot] = {
+				"slot": slot,
+				"pos": _safe_vec3(a.get("pos", null), Vector3.ZERO),
+				"hp": a_hp,
+				"max_hp": a_max_hp,
+				"alive": bool(a.get("alive", a_hp > 0.0)) and a_hp > 0.0,
+				"holding_torch": bool(a.get("holding_torch", false)),
+				"active": bool(a.get("active", true)),
+			}
+			ai._ensure_slot_tables(slot)
+
+	var aggro_raw = d.get("aggro_by_slot", {})
+	if typeof(aggro_raw) == TYPE_DICTIONARY:
+		for k_var in aggro_raw:
+			var ks := String(k_var)
+			if ks.is_valid_int() and int(ks) >= 0:
+				ai.aggro_by_slot[int(ks)] = maxf(0.0, _safe_float((aggro_raw as Dictionary)[k_var], 0.0))
+
+	var deb_raw = d.get("debuffs_by_slot", {})
+	if typeof(deb_raw) == TYPE_DICTIONARY:
+		for k_var in deb_raw:
+			var ks := String(k_var)
+			if not ks.is_valid_int() or int(ks) < 0 or typeof((deb_raw as Dictionary)[k_var]) != TYPE_DICTIONARY:
+				continue
+			var raw_deb: Dictionary = (deb_raw as Dictionary)[k_var]
+			var clean_deb := {"snared": 0, "burning": 0, "venom": 0, "fear": 0, "chilled": 0}
+			for dk_var in raw_deb:
+				var dk := String(dk_var)
+				clean_deb[dk] = maxi(0, _safe_int(raw_deb[dk_var], 0))
+			ai.debuffs_by_slot[int(ks)] = clean_deb
+
+	var dealt_raw = d.get("damage_dealt_by_slot", {})
+	if typeof(dealt_raw) == TYPE_DICTIONARY:
+		for k_var in dealt_raw:
+			var ks := String(k_var)
+			if ks.is_valid_int() and int(ks) >= 0:
+				ai.damage_dealt_by_slot[int(ks)] = maxf(0.0, _safe_float((dealt_raw as Dictionary)[k_var], 0.0))
+
+	var taken_raw = d.get("damage_taken_from_slot", {})
+	if typeof(taken_raw) == TYPE_DICTIONARY:
+		for k_var in taken_raw:
+			var ks := String(k_var)
+			if ks.is_valid_int() and int(ks) >= 0:
+				ai.damage_taken_from_slot[int(ks)] = maxf(0.0, _safe_float((taken_raw as Dictionary)[k_var], 0.0))
+
+	for slot_key in ai.actors_by_slot:
+		ai._ensure_slot_tables(int(slot_key))
+	if ai.target_slot >= 0 and not ai.actors_by_slot.has(ai.target_slot):
+		ai.target_slot = -1
 	return ai
 
 
