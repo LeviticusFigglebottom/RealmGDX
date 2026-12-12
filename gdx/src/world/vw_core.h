@@ -361,12 +361,13 @@ private:
 	// gen_claim / gen_prio: a queued generation can be re-pushed at a higher priority (the collision pass); the first
 	// copy to start claims it and the others return at once.
 	struct ColState {
-		uint8_t state = 0; bool sky_q = false, sky_ok = false, has_sst = false; uint32_t occ_serial = 0, sky_job = 0;
+		uint8_t state = 0; bool sky_q = false, sky_ok = false, has_sst = false, mesh_all_done = false, any_coll = false; uint32_t occ_serial = 0, sky_job = 0;
 		int64_t gen_prio = 0; std::shared_ptr<std::atomic<bool>> gen_claim;
 	};
 	uint32_t occ_ctr = 0;
 	std::vector<std::array<int, 3>> ring;  // (dx, dz, d2) sorted, per World (was a function static)
 	int ring_r = -1;
+	std::unordered_set<int64_t> visited_cols;  // reused per update() to avoid heap churn / rehashes
 	std::unordered_map<int64_t, ColState> cols;
 	struct SecState { uint8_t mesh = 0; uint8_t coll = 0; bool has_coll = false; uint32_t serial = 0; };  // mesh/coll: 0 needed, 1 queued, 2 done; has_coll: engine holds a shape
 	std::unordered_map<int64_t, SecState> sst;

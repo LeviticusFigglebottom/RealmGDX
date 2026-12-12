@@ -46,6 +46,7 @@ var max_depth := 0.0         # deepest feet-under-ground seen (m)
 var safe: Array[Vector3] = []
 var under := 0
 var events: Array = []
+var accum_phys_us := 0
 
 
 func _init() -> void:
@@ -102,15 +103,19 @@ func _vox() -> Vector3:
 func _physics_process(dt: float) -> void:
 	if streamer == null:
 		return
+	var _t0 := Time.get_ticks_usec()
 	streamer.set_actor(actor_id, _vox(), Vector3(wish.x, 0, wish.z) / S)
 	if not live:
 		if fence and not streamer.collision_ready(_vox(), 1):
 			spawn_holds += 1
+			accum_phys_us += Time.get_ticks_usec() - _t0
 			return
 		_spawn()
+		accum_phys_us += Time.get_ticks_usec() - _t0
 		return
 	if fence and not streamer.collision_ready(_vox(), 1):
 		holds += 1
+		accum_phys_us += Time.get_ticks_usec() - _t0
 		return
 	var spd := Vector2(wish.x, wish.z).length()
 	var scale := 1.0
@@ -142,6 +147,7 @@ func _physics_process(dt: float) -> void:
 	_check_fall()
 	if net:
 		_safety_net()
+	accum_phys_us += Time.get_ticks_usec() - _t0
 
 
 ## Safe spawn: probe down from above for an upward face, then lift until the standing capsule is clear.
