@@ -228,7 +228,9 @@ void intent_notable(Ctx& c) {
     c.emit(OP_SET_OPINION, r.id, nop);
 
     fx o = FXR(nop, 1000), coh = f.cohesion;
-    fx noise = fx_mul(rd.bell(F(15, 100)), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT))));
+    // The decision noise is drawn only where a branch below uses it (perf, S11 round 3). PPL_Decision has no
+    // other draw in this intent and draws are counter-based, so skipping an unused draw changes nothing.
+    auto noise = [&]() { return fx_mul(rd.bell(F(15, 100)), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT)))); };
     if (!p.plot) {
         if (!f.plot) {
             if (p.office && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id) {
@@ -237,7 +239,7 @@ void intent_notable(Ctx& c) {
                 u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
                 u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
                 u = fx_sub(u, fx_mul(F(8, 10), coh));
-                u = fx_sub(fx_add(u, noise), F(25, 100));
+                u = fx_sub(fx_add(u, noise()), F(25, 100));
                 if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, f.id);
             }
         } else {
@@ -254,7 +256,7 @@ void intent_notable(Ctx& c) {
             u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
             u = fx_sub(u, fx_mul(F(6, 10), coh));
             u = fx_add(u, fx_mul(F(1, 10), fx_from_int(friends > 3 ? 3 : friends)));
-            u = fx_sub(fx_add(u, noise), F(15, 100));
+            u = fx_sub(fx_add(u, noise()), F(15, 100));
             if (p.office) u = fx_add(u, F(1, 10));
             if (p.spouse == r.id || p.parent == r.id) u = fx_sub(u, FX_ONE);
             if (u > 0 && rp.chance(F(1, 2))) c.emit(OP_JOIN_PLOT, f.plot);
@@ -269,13 +271,13 @@ void intent_notable(Ctx& c) {
         fx u = fx_mul(F(-12, 10), o);
         u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
         u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
-        u = fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), noise);
+        u = fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), noise());
         if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
     } else {
         fx u = fx_mul(-FX_ONE, o);
         u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
         u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
-        u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise);
+        u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());
         if (u < F(-4, 10)) c.emit(OP_LEAVE_PLOT, s.id);
     }
 }
