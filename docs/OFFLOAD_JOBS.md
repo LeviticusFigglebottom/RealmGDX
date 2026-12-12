@@ -17,7 +17,7 @@
 
 ### JOB-020: `chronicle-perf-s11` — Chronicle S11 world-sim speed target (~4 s, bit-exact)
 - **ID:** `JOB-020`
-- **Status:** `open`
+- **Status:** `claimed`
 - **Goal:** Bring Chronicle's 400-settlement × 100-year simulation down to the S11 target (~4 s on the lead's PC; currently ~12.5 s at 1 thread / ~8.9 s at 6 threads after round 2 `a3468d8`) via structural/algorithmic optimizations **without changing a single output bit**.
 - **Owned files/dirs:** `chronicle/src/**`, `chronicle/cli/**`, `chronicle/tests/perf*.sh`, `chronicle/tests/profile.sh`, `chronicle/README.md` (perf section only), `docs/M1_TRACK_S.md` (perf section only). Do **NOT** modify `chronicle/tests/goldens/**` or `data/**`.
 - **Acceptance:**
@@ -731,7 +731,7 @@ python3 -m pytest -q tools/textgen_preview/tests
 ### Active queue (`JOB-###`)
 | ID | Job | Status | Branch / PR | Notes |
 |---|---|---|---|---|
-| JOB-020 | chronicle-perf-s11 | **open** | – | S11 4 s target (round 3 structural pass, bit-exact); supersedes legacy Job 14 |
+| JOB-020 | chronicle-perf-s11 | **claimed** | `claude/job-020-chronicle-perf-s11` | S11 4 s target (round 3 structural pass, bit-exact); supersedes legacy Job 14 |
 | JOB-021 | data-tools-ci | **open** | – | Unified Linux CI for config_lint, config_docs, biome_sheets, textgen_preview |
 | JOB-022 | textgen-selection-parity | **open** | – | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
 | JOB-023 | m4-readiness-checker | **open** | – | M4 ("The Living Valley") automated data & contract readiness validator |
