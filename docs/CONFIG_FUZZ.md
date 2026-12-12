@@ -61,15 +61,21 @@ the two sides treated it), `rules_fired` / `rules_never_fired`, `sims`, `negativ
 
 - Rule twin: 100% agreement on every twin-lane case, and every one of the 24 rules fires at least once.
 - Sims: all clean (0 crashes, 0 site invariant violations, 0 lot overlaps, hashes equal at 1 and 4 threads).
-- The CLI does not check knob values. `Knobs::assign` rejects only unknown knob names; out-of-range numbers,
-  wrong types (`"yes"` for a bool, `0.5` for an int), unknown or `unavailable` enum options (`combat.style:
-  "arcade"`), non-divisors (`time.days_per_season: 7`) and option names from `requested_aliases` /
-  `option_migrations` all load and run. `config_lint` rejects every one of them. The sim survives all of them
-  (it clamps internally), so this is a gate gap, not a crash. The only negative fixture both sides reject is the
-  unknown knob (and a reversed `politics.realm_count`, which the CLI rejects through rule R10).
-- Exponent spelling splits the twins. `combat.directional_assist: 5e-1` is read as 0.5 by `config_lint` and
-  `rules_ref.py` (R23 does not fire) but as "no value" by the C++ fixed-point parser (R23 fires; a knob the sim
-  reads through `Knobs::fixed` would fall back to its default with a "note: ... unparsable" line). `chronicle/src/knobs.cpp` says exponents are not used in config files; nothing
-  enforces that on the writing side.
+- **Fixed in JOB-026 (`chronicle/tools/gen_knob_ids.py`, `chronicle/src/knob_ids.h`, `chronicle/src/knobs.cpp`):**
+  The CLI previously did not check knob values (`Knobs::assign` rejected only unknown knob names, allowing
+  out-of-range numbers, wrong types, unknown or `unavailable` enum options like `combat.style: "arcade"`,
+  non-divisors like `time.days_per_season: 7`, `requested_aliases`, and pre-migration `option_migrations`
+  names to load and run). `gen_knob_ids.py` now emits deterministic `KnobValidation` metadata into
+  `knob_ids.h` and `Knobs::assign` enforces schema types, exact decimal bounds, `divides`/`multiple_of`,
+  allowed options (excluding `unavailable` and pre-migration names), biome/static weight domains, valid
+  seeds, ordered `int_range` endpoints, and rejection of `requested_aliases`. Re-running seed 1 reports
+  **0** `cli accepts a value config_lint rejects` findings across all negative fixtures.
+- **Fixed in JOB-026 (`chronicle/src/knobs.cpp`):** Exponent spelling (`5e-1`, `1E+2`, `-2.5e-2`, etc.)
+  previously split the twins (`combat.directional_assist: 5e-1` caused R23 to fire in C++ while Python read
+  `0.5`). `parse_decimal_fx` now parses standard JSON scientific notation using exact integer/fixed-point
+  arithmetic (no `float`, `double`, or `<cmath>`), and `Knobs::assign` normalizes exponent-spelled numeric
+  knobs to plain decimal text for rule evaluation and canonical `KNOB` storage while leaving non-exponent
+  configs byte-identical. Re-running seed 1 reports **0** twin disagreements on the exponent fixture (and
+  0 golden changes).
 - The job text names `death.permadeath`; the schema's knob is `combat.permadeath`, which the matrix uses. The
   schema has 275 knobs (274 fuzzed; the one `macro` knob is a UI slider, never stored), not 192.
