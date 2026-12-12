@@ -16,7 +16,7 @@ The spike lives self-contained inside `spikes/m5_crafting/` (zero edits outside 
   - **`validate_forge_spec(spec) -> Dictionary`**: Rejects unknown materials/bases/parts/techniques/cultures/constructions, fuel/liquid inputs, duplicate material IDs, shares not summing to `1.0` (`16/16`), zero/negative/NaN/Inf numbers, `>5` inputs, out-of-range folds/skill/tool quality/soak/measured telemetry, hot metals at cold stations, and illegal `(station, heat_source)` pairs cleanly before derivation.
 
 ### 1.2 Deterministic Counter-Based RNG & Canonical Hasher (`crafting/craft_rng.gd`)
-- **`CraftRng`**: SplitMix64 counter-based RNG (`draw_u64`, `draw_float01`, `draw_int_range`, `draw_bell`, `draw_u32`) keyed on `(world_seed, entity_id, stream, key, n)` with stream constants from `data/crafting/_index.json` (`CRF_Variance 0x0E01`, `CRF_Profile 0x0E02`, `CRF_Repertoire 0x0E03`, `CRF_Feast 0x0E04`, `CNT_Loot 0x0B09`, `CNT_ItemLook 0x0B0F`).
+- **`CraftRng`**: SplitMix64 counter-based RNG (`draw_u64`, `draw_float01`, `draw_int_range`, `draw_bell`, `draw_u32`) keyed on `(world_seed, entity_id, stream, key, n)` with stream constants from `data/crafting/_index.json` (`CRF_Variance 0x0E01`, `CRF_Profile 0x0E02`, `CRF_Repertoire 0x0E03`, `CRF_Feast 0x0E04`, `CNT_Loot 0x0B06`, `CNT_ItemLook 0x0B0F`).
 - Canonical 64-bit sorted-key Variant hasher (`hash_variant`) with JSON-lossless `to_hex64` / `from_hex64` encoding so all 64-bit IDs (`item_id`, `craft_key`, `person_id`, `state_hash`) survive JSON round-trips bit-for-bit (avoiding IEEE-754 53-bit float truncation).
 - Zero global RNG state; zero `randf()` / `randi()` / `RandomNumberGenerator` calls anywhere in the spike.
 

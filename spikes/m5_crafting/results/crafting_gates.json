@@ -107,7 +107,7 @@
     },
     {
       "gate": "C4",
-      "msg": "LootRoller deterministic parity: dragon_hoard (3 heirlooms, 444 cp) bit-identical across runs; goblin_hoard ok; bad hoard rejected",
+      "msg": "LootRoller deterministic parity: dragon_hoard (3 heirlooms, 535 cp) bit-identical across runs; goblin_hoard ok; bad hoard rejected",
       "ok": true
     },
     {
@@ -147,7 +147,7 @@
     },
     {
       "gate": "C6",
-      "msg": "Save/load JSON round-trip bit-identical: state_hash=9b3f5a775b5a647b, slot0=d1c0ebd0e8a4377e, slot1=d43817f85172a919, all item_hashes & histories exact",
+      "msg": "Save/load JSON round-trip bit-identical: state_hash=bf00833d693b981b, slot0=d1c0ebd0e8a4377e, slot1=eea88b5e2db35720, all item_hashes & histories exact",
       "ok": true
     },
     {
@@ -191,9 +191,9 @@
       "ok": true
     }
   ],
-  "elapsed_ms": 158,
+  "elapsed_ms": 174,
   "failed": 0,
-  "final_ledger_hash_hex": "9b3f5a775b5a647b",
+  "final_ledger_hash_hex": "bf00833d693b981b",
   "passed": 38,
   "total": 38
 }
