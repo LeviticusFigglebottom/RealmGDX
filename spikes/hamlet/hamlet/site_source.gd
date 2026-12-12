@@ -10,17 +10,63 @@ extends RefCounted
 ## that only one path produces.
 
 const SETTLEMENT_TYPE := 3     # EntityId type tag of a Settlement (SIM_CONTRACT §5): (3 << 56) | serial
+const HamletData := preload("res://core/hamlet_data_root.gd")
+const AUTO_HAMLET_MAX_VOX := 1100000000
+const AUTO_HAMLET_PREF_VOX := 950000000
 
 
-## Locate `data/config` dynamically: explicit `opts.config_dir`, `REALM_CONFIG_DIR` env var, or walking
-## upward from `res://` until `data/config/schema.json` is found (up to 5 parent levels).
+static func _estimate_volume_voxels(d: Dictionary) -> int:
+	var fp: Variant = d.get("footprint", null)
+	if not (typeof(fp) in [TYPE_ARRAY, TYPE_PACKED_INT32_ARRAY, TYPE_PACKED_INT64_ARRAY]) or fp.size() < 4:
+		return 1 << 60
+	var nx := ceili(float(int(fp[2]) - int(fp[0]) + 128) / 64.0) * 64
+	var nz := ceili(float(int(fp[3]) - int(fp[1]) + 128) / 64.0) * 64
+	if nx <= 0 or nz <= 0:
+		return 1 << 60
+	return nx * 224 * nz
+
+
+static func _pick_auto_hamlet_serial(ch: Object, preferred_serial: int) -> int:
+	var d0: Dictionary = ch.get_site_descriptor((SETTLEMENT_TYPE << 56) | preferred_serial)
+	if not d0.is_empty():
+		var v0 := _estimate_volume_voxels(d0)
+		var b0 := (d0.get("buildings", []) as Array).size()
+		if v0 <= AUTO_HAMLET_MAX_VOX and b0 >= 3 and int(d0.get("population", 0)) > 0:
+			return preferred_serial
+	var best_s := -1
+	var best_vox := 1 << 60
+	var best_is_hamlet := false
+	for s in range(1, 65):
+		var d: Dictionary = ch.get_site_descriptor((SETTLEMENT_TYPE << 56) | s)
+		if d.is_empty():
+			continue
+		var vox := _estimate_volume_voxels(d)
+		var bcnt := (d.get("buildings", []) as Array).size()
+		var pop := int(d.get("population", 0))
+		if vox > AUTO_HAMLET_MAX_VOX or bcnt < 6 or pop <= 0:
+			continue
+		var is_h := String(d.get("settlement_kind", "")) == "hamlet"
+		var pref_ok := vox <= AUTO_HAMLET_PREF_VOX
+		var best_pref_ok := best_vox <= AUTO_HAMLET_PREF_VOX
+		if best_s < 0 or (is_h and not best_is_hamlet) or (is_h == best_is_hamlet and pref_ok and not best_pref_ok) or (is_h == best_is_hamlet and pref_ok == best_pref_ok and vox < best_vox):
+			best_s = s
+			best_vox = vox
+			best_is_hamlet = is_h
+	return best_s if best_s > 0 else preferred_serial
+
+
+## Locate `data/config`: explicit `opts.config_dir`, `REALM_CONFIG_DIR` env var, or portable `HamletDataRoot`
+## (`REALM_DATA_DIR` -> `<exe>/data` -> `../../data` -> `res://data`), with editor upward fallback.
 static func data_dir(opts := {}) -> String:
 	var explicit := String(opts.get("config_dir", ""))
 	if explicit != "":
 		return explicit.simplify_path()
-	var env_dir := OS.get_environment("REALM_CONFIG_DIR")
+	var env_dir := OS.get_environment("REALM_CONFIG_DIR").strip_edges()
 	if env_dir != "":
 		return env_dir.simplify_path()
+	var resolved := HamletData.path("config")
+	if HamletData.has_override() or OS.has_feature("template") or FileAccess.file_exists(resolved.path_join("schema.json")):
+		return resolved
 	var cur := ProjectSettings.globalize_path("res://").simplify_path()
 	for _i in 6:
 		var cand := cur.path_join("data/config").simplify_path()
@@ -30,7 +76,7 @@ static func data_dir(opts := {}) -> String:
 		if parent == cur or parent == "":
 			break
 		cur = parent
-	return ProjectSettings.globalize_path("res://").path_join("../../data/config").simplify_path()
+	return resolved
 
 
 ## opts: {preset = "old_empire", seed = 1, settlement = 4, years = 40, ignite_year = 20 (-1 = no fire),
@@ -45,16 +91,28 @@ static func from_chronicle(opts: Dictionary) -> Dictionary:
 	if not ch.create(dir.path_join("presets/%s.json" % opts.get("preset", "old_empire")), int(opts.get("seed", 1)), dir.path_join("schema.json")):
 		push_error("SiteSource: Chronicle.create failed: " + str(ch.get_error()))
 		return {}
-	var sid: int = (SETTLEMENT_TYPE << 56) | int(opts.get("settlement", 4))
+	var serial := int(opts.get("settlement", 4))
+	var sid: int = (SETTLEMENT_TYPE << 56) | serial
 	var years := int(opts.get("years", 40))
 	var iy := int(opts.get("ignite_year", -1))
+	var auto_h := bool(opts.get("auto_hamlet", false))
 	if iy >= 0 and iy < years:
 		ch.run_years(iy)
+		if auto_h:
+			var picked := _pick_auto_hamlet_serial(ch, serial)
+			if picked != serial:
+				serial = picked
+				sid = (SETTLEMENT_TYPE << 56) | serial
 		if not ch.debug_ignite(sid, int(opts.get("intensity", 200)), int(opts.get("delay_h", 6))):
 			push_error("SiteSource: debug_ignite refused")
 		ch.run_years(years - iy)
 	else:
 		ch.run_years(years)
+		if auto_h:
+			var picked := _pick_auto_hamlet_serial(ch, serial)
+			if picked != serial:
+				serial = picked
+				sid = (SETTLEMENT_TYPE << 56) | serial
 	var d: Dictionary = ch.get_site_descriptor(sid)
 	var out: Dictionary = normalise(d)
 	var local_notables: Array = []
@@ -63,9 +121,10 @@ static func from_chronicle(opts: Dictionary) -> Dictionary:
 			local_notables.append(normalise(p))
 	local_notables.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("id", 0)) < int(b.get("id", 0)))
 	out["notables"] = local_notables
+	out["settlement_serial"] = serial
 	out["json"] = ch.get_site_descriptor_json(sid)
 	out["source"] = "chronicle %s seed %d s%d y%d%s" % [opts.get("preset", "old_empire"), int(opts.get("seed", 1)),
-			int(opts.get("settlement", 4)), years, (" ignite@y%d:%d:%d" % [iy, int(opts.get("intensity", 200)), int(opts.get("delay_h", 6))]) if iy >= 0 else ""]
+			serial, years, (" ignite@y%d:%d:%d" % [iy, int(opts.get("intensity", 200)), int(opts.get("delay_h", 6))]) if iy >= 0 else ""]
 	return out
 
 

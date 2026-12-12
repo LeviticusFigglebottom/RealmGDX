@@ -1,5 +1,5 @@
 {
-  "elapsed_s": 854.294,
+  "elapsed_s": 755.432,
   "failed": 0,
   "gates": [
     {
@@ -51,7 +51,7 @@
       "ok": true
     },
     {
-      "detail": "scanned=120 runtime scripts recursively across spikes/hamlet, hits=0 []",
+      "detail": "scanned=122 runtime scripts recursively across spikes/hamlet, hits=0 []",
       "gate_ok": true,
       "id": "I7_recursive_mp_det_lint",
       "neg_detail": "synthetic bad file -> 4 violations caught",
