@@ -73,6 +73,10 @@
       "ok": true
     },
     {
+      "msg": "D1 Adversarial eras/seeds (0, -1, INT64_MAX, INT64_MIN, empty/unknown): normalized & 4/4 MissionLint PASS",
+      "ok": true
+    },
+    {
       "msg": "D2 Contrast 1 (imperial_vault: goblin_warren vs cult_sanctum): shell_match=99.8% interior_diffs=9376 traps=tripwire_dart vs scorch_plate lint_ok=true",
       "ok": true
     },
@@ -121,7 +125,7 @@
       "ok": true
     },
     {
-      "msg": "D4 Strict 2-slot isolation: Slot 1 hash bit-identical (0000000084d6a7b1 == 0000000084d6a7b1) through all Slot 0 actions",
+      "msg": "D4 Strict 2-slot isolation: Slot 1 hash bit-identical (00000000315c261e == 00000000315c261e) through all Slot 0 actions",
       "ok": true
     },
     {
@@ -129,7 +133,11 @@
       "ok": true
     },
     {
-      "msg": "D4 Static lint (dungeons/*.gd): singleton_hits=0 rng_hits=0 (4 files scanned)",
+      "msg": "D4 Static lint (all *.gd): singleton_hits=0 rng_hits=0 (31 files scanned)",
+      "ok": true
+    },
+    {
+      "msg": "D4 Adversarial edges & null guards: bad slots/IDs, 0-pick reject, double-unlock idempotent, consumed disarm reject, null guards PASS",
       "ok": true
     },
     {
@@ -137,17 +145,25 @@
       "ok": true
     },
     {
-      "msg": "D5 DungeonMechanics JSON round-trip reproduces exact state_hash (000000006726d63a), slot0 (00000000c526f4cd), slot1 (0000000001aec79a)",
+      "msg": "D5 DungeonMechanics JSON round-trip reproduces exact state_hash (0000000092f1515f), slot0 (00000000124ebf55), slot1 (00000000e2f834d2)",
       "ok": true
     },
     {
-      "msg": "D5 Save/Load & lifecycle neg controls: bad JSON, tampered checksum (checksum_mismatch), and post-leave command rejected",
+      "msg": "D5 Large int64 (> 9e15) exact JSON round-trip: 4/4 seeds (2^53+1, INT64_MAX, -INT64_MAX, INT64_MIN) bit-exact in Plan & Mechanics",
+      "ok": true
+    },
+    {
+      "msg": "D5 Save/Load & lifecycle neg controls: bad JSON, tampered (checksum_mismatch), stripped (missing_checksum), empty checksum, and post-leave rejected",
+      "ok": true
+    },
+    {
+      "msg": "D5 Malformed/wrong-type JSON hardening: Plan.from_json (7/7), Plan.from_dict, and forged/null Mechanics snapshots rejected cleanly",
       "ok": true
     }
   ],
-  "elapsed_ms": 85488,
+  "elapsed_ms": 104958,
   "failed": 0,
-  "master_hash": "00000000e23fa826",
+  "master_hash": "000000009be128ba",
   "matrix_12": [
     {
       "archetype": "diamond",
@@ -378,7 +394,7 @@
       "voxel_hash": 1448552506
     }
   ],
-  "mechanics_state_hash": "000000006726d63a",
-  "passed": 36,
-  "total": 36
+  "mechanics_state_hash": "0000000092f1515f",
+  "passed": 40,
+  "total": 40
 }

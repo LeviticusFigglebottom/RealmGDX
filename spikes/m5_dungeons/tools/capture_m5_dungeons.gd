@@ -180,9 +180,9 @@ func _run() -> void:
 	showcase.blit_rect(p20, Rect2i(0, 0, SHOW_TILE_W, SHOW_TILE_H), Vector2i(SHOW_TILE_W * 2, 0))
 
 	# Panel [0,1]: 2-Layer Era Contrast A — SAME Builder Shell (Seed 5001 imperial_vault) + GOBLIN WARREN
-	var contrast_rid := &"trap_corridor" if (b5001.rooms as Dictionary).has(&"trap_corridor") else &"anteroom"
+	var contrast_rid := &"key_chamber" if (b5001.rooms as Dictionary).has(&"key_chamber") else (&"trap_corridor" if (b5001.rooms as Dictionary).has(&"trap_corridor") else &"anteroom")
 	var cr_a: Dictionary = b5001.rooms[contrast_rid]
-	var cut_5001a := _make_cutaway_volume(b5001, int(cr_a.floor_y) + 26)
+	var cut_5001a := _make_cutaway_volume(b5001, int(cr_a.floor_y) + 31)
 	await _setup_scene(true)
 	_add_volume(cut_5001a)
 	_add_doors(b5001)
@@ -192,14 +192,14 @@ func _run() -> void:
 		"2-LAYER ERA A: IMPERIAL VAULT -> GOBLIN WARREN",
 		"ERA A",
 		Color(0.72, 0.38, 0.14, 0.96),
-		"Same Builder Ashlar Shell (%.1f%% Match) | Barricades, Campfire & Tripwire Trap" % ov_5001.shell_match_pct
+		"Same Builder Ashlar Shell (%.1f%% Match) | Campfire, Crates, Key Pedestal & Tripwire" % ov_5001.shell_match_pct
 	)
 	var p01 := await _grab(SHOW_TILE_W, SHOW_TILE_H)
 	showcase.blit_rect(p01, Rect2i(0, 0, SHOW_TILE_W, SHOW_TILE_H), Vector2i(0, SHOW_TILE_H))
 
 	# Panel [1,1]: 2-Layer Era Contrast B — SAME Builder Shell (Seed 5001 imperial_vault) + CULT SANCTUM
 	var cr_b: Dictionary = b5001_cult.rooms[contrast_rid]
-	var cut_5001b := _make_cutaway_volume(b5001_cult, int(cr_b.floor_y) + 26)
+	var cut_5001b := _make_cutaway_volume(b5001_cult, int(cr_b.floor_y) + 31)
 	await _setup_scene(true)
 	_add_volume(cut_5001b)
 	_add_doors(b5001_cult)
@@ -209,7 +209,7 @@ func _run() -> void:
 		"2-LAYER ERA B: IMPERIAL VAULT -> CULT SANCTUM",
 		"ERA B",
 		Color(0.54, 0.18, 0.42, 0.96),
-		"Same Shell + %d Occupant Diffs | Crimson Banner, Candle Ring, Iron Cage & Scorch Plate" % ov_5001.interior_diffs
+		"Same Shell + %d Occupant Diffs | Crimson Banner, Iron Cage, Lectern & Scorch Plate" % ov_5001.interior_diffs
 	)
 	var p11 := await _grab(SHOW_TILE_W, SHOW_TILE_H)
 	showcase.blit_rect(p11, Rect2i(0, 0, SHOW_TILE_W, SHOW_TILE_H), Vector2i(SHOW_TILE_W, SHOW_TILE_H))
@@ -227,7 +227,7 @@ func _run() -> void:
 		"PUZZLES & LOCKS: DUAL SWITCHES + RUNE GATE",
 		"MECH",
 		Color(0.20, 0.44, 0.62, 0.96),
-		"Wall Lever + Weighted Plate + Brass Conduit | Linked Iron Portcullis & Key Pedestal"
+		"Wall Lever + Weighted Plate + Brass Conduit | Linked Iron Portcullis & Rune Pylons"
 	)
 	var p21 := await _grab(SHOW_TILE_W, SHOW_TILE_H)
 	showcase.blit_rect(p21, Rect2i(0, 0, SHOW_TILE_W, SHOW_TILE_H), Vector2i(SHOW_TILE_W * 2, SHOW_TILE_H))

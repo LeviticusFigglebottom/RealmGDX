@@ -19,6 +19,30 @@ const S := 1.0 / 16.0
 
 
 static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZERO) -> Dictionary:
+	if plan == null or not (plan.rooms is Dictionary) or not plan.rooms.has(plan.entrance_room_id) or not plan.rooms.has(plan.hero_room_id) or plan.size.x <= 0 or plan.size.y <= 0 or plan.size.z <= 0:
+		return {
+			ok = false,
+			error = "invalid_plan",
+			origin = origin,
+			entrance_pos = Vector3i.ZERO,
+			hero_room_pos = Vector3i.ZERO,
+			rooms = {},
+			corridors = [],
+			doors = [],
+			stair_links = [],
+			ladder_links = [],
+			keys = [],
+			puzzles = [],
+			traps = [],
+			loot_anchors = [],
+			dark_anchors = [],
+			water_pools = [],
+			anchors = {},
+			hash = 0,
+			volume = null,
+			pal = null,
+			plan = plan,
+		}
 	var b := DungeonBuilder.new(plan)
 	b.create_volume()
 	var k := BedroomKit.new(b)
@@ -176,6 +200,8 @@ static func build(plan: DungeonPlan, world: Object = null, origin := Vector3i.ZE
 # ---------- voxel hashing & shell similarity helper ----------
 
 static func _hash_volume(vol: VoxelVolume) -> int:
+	if vol == null:
+		return 0
 	var data := vol.get_data()
 	var sz := vol.get_size()
 	var h: int = 1469598103934665603
@@ -192,8 +218,12 @@ static func _hash_volume(vol: VoxelVolume) -> int:
 
 ## Computes shared Builder Era masonry shell overlap between two volumes built on the same (seed, builder_era, hero_template).
 static func measure_shell_overlap(built_a: Dictionary, built_b: Dictionary) -> Dictionary:
+	if not (built_a.get("volume") is VoxelVolume) or not (built_b.get("volume") is VoxelVolume) or not (built_a.get("rooms") is Dictionary):
+		return {shell_total = 0, shell_same = 0, shell_match_pct = 0.0, total_diffs = 0, interior_diffs = 0}
 	var va: VoxelVolume = built_a.volume
 	var vb: VoxelVolume = built_b.volume
+	if va.get_size() != vb.get_size():
+		return {shell_total = 0, shell_same = 0, shell_match_pct = 0.0, total_diffs = 0, interior_diffs = 0}
 	var da := va.get_data()
 	var db := vb.get_data()
 	var sz := va.get_size()
@@ -294,7 +324,7 @@ static func is_sanctum_dry(x: int, z: int, pool: Dictionary) -> bool:
 
 static func build_water_mesh(built: Dictionary, scale := S) -> ArrayMesh:
 	var pools: Array = built.get("water_pools", [])
-	if pools.is_empty():
+	if pools.is_empty() or not (built.get("volume") is VoxelVolume):
 		return null
 	var vol: VoxelVolume = built.volume
 	var sz := vol.get_size()

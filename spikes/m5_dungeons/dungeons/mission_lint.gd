@@ -30,6 +30,20 @@ const MIN_DOOR_H := 32
 
 ## Runs FULL M5 lint: physical 3D walkability + ladder shafts + floaters + mission progression BFS.
 static func lint(built: Dictionary) -> Dictionary:
+	if not (built.get("volume") is VoxelVolume) or not (built.get("pal") is VoxelPalette) or not (built.get("plan") is DungeonPlan) or not (built.get("rooms") is Dictionary):
+		return {
+			ok = false,
+			violations = ["INVALID_BUILT_INPUT"],
+			reached_cells = 0,
+			reached_rooms = {},
+			min_headroom = 0,
+			ladders_checked = 0,
+			floating_voxels = 0,
+			mission_solvable = false,
+			mission_steps = 0,
+			mission_unlocked_gates = [],
+			mission_collected_keys = [],
+		}
 	var vol: VoxelVolume = built.volume
 	var pal: VoxelPalette = built.pal
 	var plan: DungeonPlan = built.plan
@@ -263,6 +277,8 @@ static func lint(built: Dictionary) -> Dictionary:
 ## Pure Mission-Graph Progression BFS: proves a player starting at `entrance` with 0 keys & 0 switches
 ## MUST solve gates to reach `hero_vault` AND can unlock every required gate to reach all rooms!
 static func lint_mission_graph(plan: DungeonPlan) -> Dictionary:
+	if plan == null or not (plan.rooms is Dictionary):
+		return {ok = false, violations = ["MISSION_NULL_PLAN"], steps = 0, unlocked_gates = [], collected_keys = []}
 	var violations: Array[String] = []
 	var start_rid: StringName = plan.entrance_room_id
 	var hero_rid: StringName = plan.hero_room_id

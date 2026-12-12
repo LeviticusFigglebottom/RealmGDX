@@ -228,7 +228,9 @@ const OCCUPANT_PROFILE := {
 # ---------- deterministic counter RNG (no randf/randi) ----------
 
 static func _mix(a: int, b: int, c: int) -> int:
-	var h: int = ((a * 0x9E3779B1) ^ (b * 0x85EBCA77) ^ (c * 0xC2B2AE3D) ^ 0x27D4EB2F) & 0xFFFFFFFF
+	var a_hi: int = (a >> 32) & 0xFFFFFFFF
+	var af: int = a ^ ((a_hi * 0x9E3779B9) & 0xFFFFFFFF)
+	var h: int = ((af * 0x9E3779B1) ^ (b * 0x85EBCA77) ^ (c * 0xC2B2AE3D) ^ 0x27D4EB2F) & 0xFFFFFFFF
 	h = ((h ^ (h >> 15)) * 0x85EBCA6B) & 0xFFFFFFFF
 	h = ((h ^ (h >> 13)) * 0xC2B2AE35) & 0xFFFFFFFF
 	h = (h ^ (h >> 16)) & 0x7FFFFFFF
@@ -1588,6 +1590,8 @@ static func _plan_loot_and_dark_anchors(plan: DungeonPlan, shell_seed: int) -> v
 
 ## Returns a canonical structural topology signature string for verifying distinct mission topologies.
 static func topology_signature(plan: DungeonPlan) -> String:
+	if plan == null or not (plan.rooms is Dictionary):
+		return ""
 	var r_parts: Array[String] = []
 	var rkeys := plan.rooms.keys()
 	rkeys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))

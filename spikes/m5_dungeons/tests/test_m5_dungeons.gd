@@ -150,6 +150,33 @@ func _run() -> void:
 	check(vw_fl != 0 and vw_air == 0 and lr_vw.ok,
 		"D1 VoxelWorld non-zero origin %s stamp & lint PASS (floor=%d air=%d reached=%d)" % [vw_org, vw_fl, vw_air, lr_vw.reached_cells])
 
+	# D1 Adversarial unknown/empty eras + extreme int64 seeds (0, -1, INT64_MAX, INT64_MIN)
+	const INT64_MAX_V := 9223372036854775807
+	const INT64_MIN_V := -9223372036854775807 - 1
+	var p_unk0 := MissionGraph.generate(0, &"", &"", &"", &"")
+	var p_unk1 := MissionGraph.generate(-1, &"bogus_builder", &"bogus_occ", &"bogus_hero", &"extreme_gore")
+	var p_imax := MissionGraph.generate(INT64_MAX_V, &"imperial_vault", &"goblin_warren", &"sunken_sanctum", &"full")
+	var p_imin := MissionGraph.generate(INT64_MIN_V, &"clan_crypt", &"spider_nest", &"vault_rotunda", &"off")
+	var b_unk0 := MissionDungeonBuilder.build(p_unk0)
+	var b_unk1 := MissionDungeonBuilder.build(p_unk1)
+	var b_imax := MissionDungeonBuilder.build(p_imax)
+	var b_imin := MissionDungeonBuilder.build(p_imin)
+	var lr_u0 := MissionLint.lint(b_unk0)
+	var lr_u1 := MissionLint.lint(b_unk1)
+	var lr_imax := MissionLint.lint(b_imax)
+	var lr_imin := MissionLint.lint(b_imin)
+	var enums_ok := (
+		p_unk0.builder_era in MissionGraph.BUILDER_ERAS and p_unk0.occupant_era in MissionGraph.OCCUPANT_ERAS
+		and p_unk0.hero_template in MissionGraph.HERO_TEMPLATES and p_unk0.gore_level == &"low"
+		and p_unk1.builder_era in MissionGraph.BUILDER_ERAS and p_unk1.occupant_era in MissionGraph.OCCUPANT_ERAS
+		and p_unk1.hero_template in MissionGraph.HERO_TEMPLATES and p_unk1.gore_level == &"low"
+		and MissionGraph.generate(INT64_MAX_V, &"auto", &"auto", &"auto").seed == INT64_MAX_V
+		and MissionGraph.topology_signature(MissionGraph.generate(INT64_MAX_V, &"imperial_vault", &"goblin_warren", &"sunken_sanctum"))
+			!= MissionGraph.topology_signature(MissionGraph.generate(-1, &"imperial_vault", &"goblin_warren", &"sunken_sanctum"))
+	)
+	check(enums_ok and lr_u0.ok and lr_u1.ok and lr_imax.ok and lr_imin.ok,
+		"D1 Adversarial eras/seeds (0, -1, INT64_MAX, INT64_MIN, empty/unknown): normalized & 4/4 MissionLint PASS")
+
 	# ==================================================================
 	# Gate D2: 2-Layer Era Contrast Proof (Same Builder Shell, Different Occupant Eras)
 	# ==================================================================
@@ -302,45 +329,131 @@ func _run() -> void:
 	check(sw1.ok and still_locked and sw2.ok and sw2.solved and sw2.gate_unlocked and now_unlocked,
 		"D4 Dual-switch puzzle (co-op): sw_1a keeps gate locked, sw_1b solves puzzle_1 & unlocks shared puzzle_gate_1")
 
-	# 4g. Static code lint: 0 player singletons & 0 unseeded RNG calls across dungeons/
+	# 4g. Static code lint: 0 player singletons & 0 unseeded global RNG calls across ALL spikes/m5_dungeons/**/*.gd
 	var lint_static := _static_code_lint()
 	check(lint_static.singleton_hits.is_empty() and lint_static.rng_hits.is_empty(),
-		"D4 Static lint (dungeons/*.gd): singleton_hits=%d rng_hits=%d (%d files scanned)" % [
+		"D4 Static lint (all *.gd): singleton_hits=%d rng_hits=%d (%d files scanned)" % [
 			lint_static.singleton_hits.size(), lint_static.rng_hits.size(), lint_static.files_scanned])
+
+	# 4h. Adversarial mechanics edge cases & null-input guards
+	var m_adv := DungeonMechanics.new(p_mech, b_mech.volume)
+	var adv_bad_slot: bool = not bool(m_adv.join_player(-1).ok) and not bool(m_adv.pickup_key(99, &"key_vault").ok) and not bool(m_adv.climb_ladder(-1, &"ladder_1", &"up").ok)
+	var adv_clamp_ok: bool = bool(m_adv.join_player(0, {hp = -50, max_hp = -10, lockpicks = -3, ropes = -2, pos = "bad"}).ok)
+	var adv_s0 := m_adv.slot_state(0)
+	var adv_stats_clamped: bool = int(adv_s0.hp) == 0 and int(adv_s0.max_hp) == 1 and int(adv_s0.lockpicks) == 0 and int(adv_s0.ropes) == 0
+	var adv_zero_res := m_adv.attempt_lockpick(0, &"locked_gate_1", 20)
+	var adv_zero_picks: bool = not bool(adv_zero_res.ok) and str(adv_zero_res.get("error", "")) == "no_lockpicks"
+	var adv_bad_ids: bool = (
+		not bool(m_adv.pickup_key(0, &"no_key").ok) and not bool(m_adv.unlock_with_key(0, &"no_gate").ok)
+		and not bool(m_adv.detect_trap(0, &"no_trap").ok) and not bool(m_adv.disarm_trap(0, &"no_trap").ok)
+		and not bool(m_adv.toggle_switch(0, &"no_puz", &"sw_1a").ok) and not bool(m_adv.toggle_switch(0, &"puzzle_1", &"no_sw").ok)
+		and not bool(m_adv.climb_ladder(0, &"no_lad", &"up").ok) and not bool(m_adv.climb_ladder(0, &"ladder_1", &"sideways").ok)
+	)
+	m_adv.pickup_key(0, &"key_vault")
+	var adv_u1 := m_adv.unlock_with_key(0, &"locked_gate_1")
+	var adv_t1 := m_adv.tick
+	var adv_u2 := m_adv.unlock_with_key(0, &"locked_gate_1")
+	var adv_double_unlock: bool = bool(adv_u1.ok) and bool(adv_u2.ok) and bool(adv_u2.get("already_unlocked", false)) and m_adv.tick == adv_t1 and int(m_adv.slot_state(0).gates_unlocked) == 1
+	m_adv.trigger_trap(0, tr2_id)
+	var adv_dis_consumed: bool = not bool(m_adv.disarm_trap(0, tr2_id, 20).ok)
+	var adv_null_guards: bool = (
+		not bool(MissionDungeonBuilder.build(null).get("ok", true))
+		and not bool(MissionLint.lint({}).ok)
+		and not bool(MissionLint.lint_mission_graph(null).ok)
+		and not bool(DungeonMechanics.validate_ladder_clearance(null, {}).ok)
+		and MissionGraph.topology_signature(null) == ""
+	)
+	check(adv_bad_slot and adv_clamp_ok and adv_stats_clamped and adv_zero_picks and adv_bad_ids and adv_double_unlock and adv_dis_consumed and adv_null_guards,
+		"D4 Adversarial edges & null guards: bad slots/IDs, 0-pick reject, double-unlock idempotent, consumed disarm reject, null guards PASS")
 
 	# ==================================================================
 	# Gate D5: Save/Load Determinism (Mid-Run Mechanics + DungeonPlan JSON Round-Trip)
 	# ==================================================================
-	print("-- Gate D5: Save/Load Determinism & Tamper Rejection --")
+	print("-- Gate D5: Save/Load Determinism, Int64 Round-Trip & Tamper Rejection --")
 	var pre_voxel_hash: int = b_mech.hash
 	var pre_mech_hash: String = mech.state_hash()
 	var pre_s0_hash: String = mech.slot_hash(0)
 	var pre_s1_hash: String = mech.slot_hash(1)
 
-	var plan_json := JSON.stringify(p_mech.to_dict())
+	var plan_json := p_mech.to_json()
 	var mech_json := mech.save_json()
 
-	var plan_rt := DungeonPlan.from_dict(JSON.parse_string(plan_json))
+	var plan_rt_res := DungeonPlan.from_json(plan_json)
+	var plan_rt: DungeonPlan = plan_rt_res.get("plan")
 	var built_rt := MissionDungeonBuilder.build(plan_rt)
 	var same_bytes := (built_rt.volume as VoxelVolume).get_data() == (b_mech.volume as VoxelVolume).get_data()
 	var loaded := DungeonMechanics.load_json(plan_rt, mech_json, built_rt.volume)
 	var mech_rt: DungeonMechanics = loaded.get("mechanics")
 
-	check(built_rt.hash == pre_voxel_hash and same_bytes,
+	check(plan_rt_res.ok and built_rt.hash == pre_voxel_hash and same_bytes,
 		"D5 DungeonPlan JSON round-trip reproduces bit-identical voxel hash (%d == %d) & exact bytes" % [built_rt.hash, pre_voxel_hash])
 	check(loaded.ok and mech_rt != null and mech_rt.state_hash() == pre_mech_hash and mech_rt.slot_hash(0) == pre_s0_hash and mech_rt.slot_hash(1) == pre_s1_hash,
 		"D5 DungeonMechanics JSON round-trip reproduces exact state_hash (%s), slot0 (%s), slot1 (%s)" % [
 			pre_mech_hash, pre_s0_hash, pre_s1_hash])
 
-	# Tamper & leave_player negative controls
+	# D5 Large int64 (> 9e15) exact JSON round-trip for BOTH DungeonPlan & DungeonMechanics
+	var big_seeds: Array[int] = [9007199254740993, INT64_MAX_V, -INT64_MAX_V, INT64_MIN_V]
+	var all_i64_ok := true
+	for bsd: int in big_seeds:
+		var pb := MissionGraph.generate(bsd, &"imperial_vault", &"goblin_warren", &"sunken_sanctum", &"low")
+		var pb_rt := DungeonPlan.from_json(pb.to_json())
+		if not pb_rt.ok or (pb_rt.plan as DungeonPlan).seed != bsd:
+			all_i64_ok = false
+			break
+		var mb := DungeonMechanics.new(pb)
+		mb.join_player(0, {hp = 100, lockpicking = 6, lockpicks = 3})
+		mb.pickup_key(0, &"key_vault")
+		var mb_h := mb.state_hash()
+		var mb_ld := DungeonMechanics.load_json(pb_rt.plan, mb.save_json())
+		if not mb_ld.ok or (mb_ld.mechanics as DungeonMechanics).world_seed != bsd or (mb_ld.mechanics as DungeonMechanics).state_hash() != mb_h:
+			all_i64_ok = false
+			break
+	check(all_i64_ok,
+		"D5 Large int64 (> 9e15) exact JSON round-trip: 4/4 seeds (2^53+1, INT64_MAX, -INT64_MAX, INT64_MIN) bit-exact in Plan & Mechanics")
+
+	# Tamper, stripped-checksum, malformed JSON & leave_player negative controls
 	var bad_json := DungeonMechanics.load_json(plan_rt, "{not valid json", built_rt.volume)
 	var tampered_snap: Dictionary = JSON.parse_string(mech_json)
 	tampered_snap["tick"] = 99999
 	var bad_chk := DungeonMechanics.load_snapshot(plan_rt, tampered_snap, built_rt.volume)
+	var stripped_snap: Dictionary = JSON.parse_string(mech_json)
+	stripped_snap["tick"] = 77777
+	stripped_snap.erase("state_hash")
+	var bad_strip := DungeonMechanics.load_snapshot(plan_rt, stripped_snap, built_rt.volume)
+	var empty_chk_snap: Dictionary = JSON.parse_string(mech_json)
+	empty_chk_snap["state_hash"] = ""
+	var bad_empty_chk := DungeonMechanics.load_snapshot(plan_rt, empty_chk_snap, built_rt.volume)
 	var lv1: Dictionary = mech_rt.leave_player(1) if mech_rt != null else {ok = false}
 	var post_leave: Dictionary = mech_rt.detect_trap(1, tr1_id, 18) if mech_rt != null else {ok = true}
-	check(not bad_json.ok and not bad_chk.ok and bad_chk.error == "checksum_mismatch" and lv1.ok and not post_leave.ok,
-		"D5 Save/Load & lifecycle neg controls: bad JSON, tampered checksum (%s), and post-leave command rejected" % bad_chk.get("error", ""))
+	check(not bad_json.ok and not bad_chk.ok and bad_chk.error == "checksum_mismatch" and not bad_strip.ok and bad_strip.error == "missing_checksum" and not bad_empty_chk.ok and lv1.ok and not post_leave.ok,
+		"D5 Save/Load & lifecycle neg controls: bad JSON, tampered (%s), stripped (%s), empty checksum, and post-leave rejected" % [
+			bad_chk.get("error", ""), bad_strip.get("error", "")])
+
+	# D5 Malformed / wrong-type JSON hardening (DungeonPlan.from_json/from_dict & DungeonMechanics.load_snapshot)
+	var p_bad_cases := [
+		DungeonPlan.from_json(""),
+		DungeonPlan.from_json("[]"),
+		DungeonPlan.from_json("{bad"),
+		DungeonPlan.from_json("{}"),
+		DungeonPlan.from_json('{"version":5,"seed":1,"rooms":[]}'),
+		DungeonPlan.from_json('{"version":5,"seed":1,"rooms":{"entrance":{"lo":[0,0,0],"hi":[1,1,1],"floor_y":0},"hero_vault":{"lo":[0,0,0],"hi":[1,1,1],"floor_y":0}},"corridors":"bad"}'),
+		DungeonPlan.from_json('{"version":5,"seed":1,"rooms":{"entrance":{"lo":[0,0,0],"hi":[1,1,1],"floor_y":0},"hero_vault":{"lo":[0,0,0],"hi":[1,1,1],"floor_y":0}},"puzzles":[{"switches":123}]}'),
+	]
+	var plan_malformed_ok := true
+	for pr: Dictionary in p_bad_cases:
+		if bool(pr.ok):
+			plan_malformed_ok = false
+	var fd_safe := DungeonPlan.from_dict({rooms = [], corridors = "bad", ops = null, era_layers = 42})
+	if not fd_safe.rooms.is_empty():
+		plan_malformed_ok = false
+	# Craft a snapshot with a valid checksum over malformed container types to prove structural validation!
+	var forged_bad := {schema_version = 1, world_seed = "5002", tick = 0, action_seq = 0, players = [], gates = {}, keys = {}, puzzles = {}, traps = {}, ladders = {}, events = []}
+	forged_bad["state_hash"] = DungeonMechanics._to_hex64(DungeonMechanics._canonical_hash_variant(forged_bad))
+	var m_bad_forged := DungeonMechanics.load_snapshot(plan_rt, forged_bad)
+	var m_bad_null_plan := DungeonMechanics.load_snapshot(null, JSON.parse_string(mech_json))
+	var m_bad_non_dict := DungeonMechanics.load_json(plan_rt, "[1,2,3]")
+	check(plan_malformed_ok and not m_bad_forged.ok and not m_bad_null_plan.ok and not m_bad_non_dict.ok,
+		"D5 Malformed/wrong-type JSON hardening: Plan.from_json (7/7), Plan.from_dict, and forged/null Mechanics snapshots rejected cleanly")
 
 	master_hash_acc = hash([master_hash_acc, pre_mech_hash, pre_s0_hash, pre_s1_hash])
 	var master_hex := DungeonMechanics._to_hex64(master_hash_acc)
@@ -464,28 +577,52 @@ func _diff_outside_anchors(va: VoxelVolume, vb: VoxelVolume, anchors: Array) -> 
 	return {inside = inside_c, outside = outside_c}
 
 
+func _collect_gd_files(dir_path: String, out: Array[String]) -> void:
+	var d := DirAccess.open(dir_path)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var nm := d.get_next()
+	while nm != "":
+		if not nm.begins_with("."):
+			var full := dir_path.path_join(nm)
+			if d.current_is_dir():
+				_collect_gd_files(full, out)
+			elif nm.ends_with(".gd"):
+				out.append(full)
+		nm = d.get_next()
+	d.list_dir_end()
+
+
 func _static_code_lint() -> Dictionary:
-	var files := [
-		"res://dungeons/mission_graph.gd",
-		"res://dungeons/mission_dungeon_builder.gd",
-		"res://dungeons/dungeon_mechanics.gd",
-		"res://dungeons/mission_lint.gd",
-	]
+	var files: Array[String] = []
+	_collect_gd_files("res://", files)
+	files.sort()
 	var singleton_re := RegEx.new()
 	singleton_re.compile("\\b(GlobalPlayer|PlayerSingleton|current_player|get_player\\s*\\(|/root/Player)\\b")
-	var rng_re := RegEx.new()
-	rng_re.compile("\\b(randf|randf_range|randi|randi_range|randfn|randomize|RandomNumberGenerator)\\b")
+	var global_rng_re := RegEx.new()
+	global_rng_re.compile("(?<![.\\w])(randf|randf_range|randi|randi_range|randfn|randomize)\\s*\\(")
+	var strict_rng_re := RegEx.new()
+	strict_rng_re.compile("\\b(randf|randf_range|randi|randi_range|randfn|randomize|RandomNumberGenerator)\\b")
 
 	var s_hits: Array[String] = []
 	var r_hits: Array[String] = []
 	for path: String in files:
+		var is_strict := path.begins_with("res://dungeons/") or path == "res://world/plans/dungeon_plan.gd"
+		var is_self := path == "res://tests/test_m5_dungeons.gd"
 		var txt := FileAccess.get_file_as_string(path)
 		var lines := txt.split("\n")
 		for li in lines.size():
 			var ln := lines[li]
 			var code_part := ln.split("#")[0]
+			if is_self and code_part.contains(".compile("):
+				continue
 			if singleton_re.search(code_part) != null:
 				s_hits.append("%s:%d" % [path, li + 1])
-			if rng_re.search(code_part) != null:
-				r_hits.append("%s:%d" % [path, li + 1])
+			if is_strict:
+				if strict_rng_re.search(code_part) != null:
+					r_hits.append("%s:%d" % [path, li + 1])
+			else:
+				if global_rng_re.search(code_part) != null:
+					r_hits.append("%s:%d" % [path, li + 1])
 	return {files_scanned = files.size(), singleton_hits = s_hits, rng_hits = r_hits}

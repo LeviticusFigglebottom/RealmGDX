@@ -48,7 +48,11 @@ var ops: Array = []
 
 
 func room(name: StringName) -> Dictionary:
-	return rooms[name]
+	return rooms.get(name, {})
+
+
+func to_json() -> String:
+	return JSON.stringify(to_dict())
 
 
 func ops_of(kind: StringName) -> Array:
@@ -86,6 +90,7 @@ func to_dict() -> Dictionary:
 	return {
 		version = VERSION,
 		seed = seed,
+		seed_i64 = str(seed),
 		biome = String(biome),
 		builder_era = String(builder_era),
 		occupant_era = String(occupant_era),
@@ -122,18 +127,45 @@ func to_dict() -> Dictionary:
 	}
 
 
+static func _dec_int(v: Variant, fallback := 0) -> int:
+	match typeof(v):
+		TYPE_INT:
+			return int(v)
+		TYPE_FLOAT:
+			var fv: float = v
+			return int(fv) if is_finite(fv) else fallback
+		TYPE_BOOL:
+			return 1 if bool(v) else 0
+		TYPE_STRING, TYPE_STRING_NAME:
+			var s := String(v).strip_edges()
+			return s.to_int() if s.is_valid_int() else fallback
+	return fallback
+
+
+static func _dec_float(v: Variant, fallback := 0.0) -> float:
+	match typeof(v):
+		TYPE_FLOAT, TYPE_INT:
+			var fv := float(v)
+			return fv if is_finite(fv) else fallback
+		TYPE_STRING, TYPE_STRING_NAME:
+			var s := String(v).strip_edges()
+			return s.to_float() if s.is_valid_float() else fallback
+	return fallback
+
+
 static func _dec_v3i(v: Variant) -> Vector3i:
 	if v is Vector3i:
 		return v
 	if v is Vector3:
 		return Vector3i(int(round(v.x)), int(round(v.y)), int(round(v.z)))
 	if v is Array and (v as Array).size() >= 3:
-		return Vector3i(int(v[0]), int(v[1]), int(v[2]))
+		var a: Array = v
+		return Vector3i(_dec_int(a[0]), _dec_int(a[1]), _dec_int(a[2]))
 	if v is String:
 		var s := (v as String).strip_edges().trim_prefix("(").trim_suffix(")")
 		var parts := s.split(",")
 		if parts.size() >= 3:
-			return Vector3i(int(parts[0].strip_edges()), int(parts[1].strip_edges()), int(parts[2].strip_edges()))
+			return Vector3i(_dec_int(parts[0]), _dec_int(parts[1]), _dec_int(parts[2]))
 	return Vector3i.ZERO
 
 
@@ -143,12 +175,13 @@ static func _dec_v2i(v: Variant) -> Vector2i:
 	if v is Vector2:
 		return Vector2i(int(round(v.x)), int(round(v.y)))
 	if v is Array and (v as Array).size() >= 2:
-		return Vector2i(int(v[0]), int(v[1]))
+		var a: Array = v
+		return Vector2i(_dec_int(a[0]), _dec_int(a[1]))
 	if v is String:
 		var s := (v as String).strip_edges().trim_prefix("(").trim_suffix(")")
 		var parts := s.split(",")
 		if parts.size() >= 2:
-			return Vector2i(int(parts[0].strip_edges()), int(parts[1].strip_edges()))
+			return Vector2i(_dec_int(parts[0]), _dec_int(parts[1]))
 	return Vector2i.ZERO
 
 
@@ -158,23 +191,26 @@ static func _dec_v3(v: Variant) -> Vector3:
 	if v is Vector3i:
 		return Vector3(v)
 	if v is Array and (v as Array).size() >= 3:
-		return Vector3(float(v[0]), float(v[1]), float(v[2]))
+		var a: Array = v
+		return Vector3(_dec_float(a[0]), _dec_float(a[1]), _dec_float(a[2]))
 	if v is String:
 		var s := (v as String).strip_edges().trim_prefix("(").trim_suffix(")")
 		var parts := s.split(",")
 		if parts.size() >= 3:
-			return Vector3(float(parts[0].strip_edges()), float(parts[1].strip_edges()), float(parts[2].strip_edges()))
+			return Vector3(_dec_float(parts[0]), _dec_float(parts[1]), _dec_float(parts[2]))
 	return Vector3.ZERO
 
 
-static func _dec_record(raw: Dictionary, sn_keys: Array, int_keys: Array, v3i_keys: Array, bool_keys: Array = [], float_keys: Array = []) -> Dictionary:
-	var out := raw.duplicate(true)
+static func _dec_record(raw: Variant, sn_keys: Array, int_keys: Array, v3i_keys: Array, bool_keys: Array = [], float_keys: Array = []) -> Dictionary:
+	if not (raw is Dictionary):
+		return {}
+	var out := (raw as Dictionary).duplicate(true)
 	for sk: String in sn_keys:
 		if out.has(sk):
 			out[sk] = StringName(str(out[sk]))
 	for ik: String in int_keys:
 		if out.has(ik):
-			out[ik] = int(out[ik])
+			out[ik] = _dec_int(out[ik])
 	for vk: String in v3i_keys:
 		if out.has(vk):
 			out[vk] = _dec_v3i(out[vk])
@@ -183,11 +219,13 @@ static func _dec_record(raw: Dictionary, sn_keys: Array, int_keys: Array, v3i_ke
 			out[bk] = bool(out[bk])
 	for fk: String in float_keys:
 		if out.has(fk):
-			out[fk] = float(out[fk])
+			out[fk] = _dec_float(out[fk])
 	return out
 
 
-static func _dec_room(raw: Dictionary) -> Dictionary:
+static func _dec_room(raw: Variant) -> Dictionary:
+	if not (raw is Dictionary):
+		return {}
 	var out := _dec_record(
 		raw,
 		["id", "kind", "role", "theme_kind", "hero_template", "host", "floor_style", "ceiling_style", "wall_style", "builder_era", "occupant_era"],
@@ -197,23 +235,36 @@ static func _dec_room(raw: Dictionary) -> Dictionary:
 	)
 	if out.has("dir"):
 		out["dir"] = _dec_v2i(out["dir"])
-	if out.has("grid"):
+	if out.has("grid") and out["grid"] is Array:
 		var g_arr: Array[Vector2i] = []
 		for g in out["grid"]:
 			g_arr.append(_dec_v2i(g))
 		out["grid"] = g_arr
-	if out.has("exits"):
+	elif out.has("grid"):
+		out["grid"] = [] as Array[Vector2i]
+	if out.has("exits") and out["exits"] is Array:
 		var ex_arr: Array[Vector3i] = []
 		for ex in out["exits"]:
 			ex_arr.append(_dec_v3i(ex))
 		out["exits"] = ex_arr
+	elif out.has("exits"):
+		out["exits"] = [] as Array[Vector3i]
 	return out
 
 
-static func from_dict(d: Dictionary) -> DungeonPlan:
+static func from_dict(d_v: Variant) -> DungeonPlan:
 	var p := DungeonPlan.new()
-	if d.has("seed"):
-		p.seed = int(d["seed"])
+	if not (d_v is Dictionary):
+		return p
+	var d: Dictionary = d_v
+	if d.has("seed_i64") and (d["seed_i64"] is String or d["seed_i64"] is StringName):
+		var s64 := String(d["seed_i64"]).strip_edges()
+		if s64.is_valid_int():
+			p.seed = s64.to_int()
+		elif d.has("seed"):
+			p.seed = _dec_int(d["seed"])
+	elif d.has("seed"):
+		p.seed = _dec_int(d["seed"])
 	if d.has("biome"):
 		p.biome = StringName(str(d["biome"]))
 	if d.has("builder_era"):
@@ -226,9 +277,9 @@ static func from_dict(d: Dictionary) -> DungeonPlan:
 		p.theme_kind = StringName(str(d["theme_kind"]))
 	if d.has("origin_story"):
 		p.origin_story = StringName(str(d["origin_story"]))
-	if d.has("era_layers"):
+	if d.has("era_layers") and d["era_layers"] is Array:
 		p.era_layers = []
-		for el in d["era_layers"]:
+		for el in (d["era_layers"] as Array):
 			p.era_layers.append(StringName(str(el)))
 	if d.has("mission_archetype"):
 		p.mission_archetype = StringName(str(d["mission_archetype"]))
@@ -237,11 +288,11 @@ static func from_dict(d: Dictionary) -> DungeonPlan:
 	if d.has("size"):
 		p.size = _dec_v3i(d["size"])
 	if d.has("floor_y"):
-		p.floor_y = int(d["floor_y"])
+		p.floor_y = _dec_int(d["floor_y"], p.floor_y)
 	if d.has("upper_floor_y"):
-		p.upper_floor_y = int(d["upper_floor_y"])
+		p.upper_floor_y = _dec_int(d["upper_floor_y"], p.upper_floor_y)
 	if d.has("bay"):
-		p.bay = int(d["bay"])
+		p.bay = _dec_int(d["bay"], p.bay)
 	if d.has("shaft"):
 		p.shaft = _dec_v2i(d["shaft"])
 	if d.has("light_dir"):
@@ -254,106 +305,179 @@ static func from_dict(d: Dictionary) -> DungeonPlan:
 		p.entrance_pos = _dec_v3i(d["entrance_pos"])
 	if d.has("hero_room_pos"):
 		p.hero_room_pos = _dec_v3i(d["hero_room_pos"])
-	if d.has("rooms"):
+	if d.has("rooms") and d["rooms"] is Dictionary:
 		p.rooms = {}
 		var raw_rooms: Dictionary = d["rooms"]
 		for rk in raw_rooms:
-			p.rooms[StringName(str(rk))] = _dec_room(raw_rooms[rk])
-	if d.has("corridors"):
+			if raw_rooms[rk] is Dictionary:
+				p.rooms[StringName(str(rk))] = _dec_room(raw_rooms[rk])
+	if d.has("corridors") and d["corridors"] is Array:
 		p.corridors = []
-		for c: Dictionary in d["corridors"]:
-			p.corridors.append(_dec_record(
-				c,
-				["id", "from", "to", "gate_id", "traversal"],
-				["axis", "floor_y", "from_y", "to_y"],
-				["lo", "hi"],
-				["is_loop", "is_stair", "is_ladder"]
-			))
-	if d.has("doors"):
+		for c in (d["corridors"] as Array):
+			if c is Dictionary:
+				p.corridors.append(_dec_record(
+					c,
+					["id", "from", "to", "gate_id", "traversal"],
+					["axis", "floor_y", "from_y", "to_y"],
+					["lo", "hi"],
+					["is_loop", "is_stair", "is_ladder"]
+				))
+	if d.has("doors") and d["doors"] is Array:
 		p.doors = []
-		for dr: Dictionary in d["doors"]:
-			p.doors.append(_dec_record(
-				dr,
-				["id", "corridor_id", "room_a", "room_b", "style", "gate_kind", "required_key", "required_puzzle"],
-				["w", "h", "depth", "lock_tier"],
-				["base", "n"],
-				["open", "locked"]
-			))
-	if d.has("stair_links"):
+		for dr in (d["doors"] as Array):
+			if dr is Dictionary:
+				p.doors.append(_dec_record(
+					dr,
+					["id", "corridor_id", "room_a", "room_b", "style", "gate_kind", "required_key", "required_puzzle"],
+					["w", "h", "depth", "lock_tier"],
+					["base", "n"],
+					["open", "locked"]
+				))
+	if d.has("stair_links") and d["stair_links"] is Array:
 		p.stair_links = []
-		for st: Dictionary in d["stair_links"]:
-			p.stair_links.append(_dec_record(
-				st,
-				["id", "corridor_id", "from_room", "to_room"],
-				["y_lo", "y_hi", "axis", "dir", "width", "risers", "going", "ceiling_y", "min_headroom"],
-				["corr_lo", "corr_hi", "lo", "hi", "foot", "top"],
-				[],
-				["rise"]
-			))
-	if d.has("ladder_links"):
+		for st in (d["stair_links"] as Array):
+			if st is Dictionary:
+				p.stair_links.append(_dec_record(
+					st,
+					["id", "corridor_id", "from_room", "to_room"],
+					["y_lo", "y_hi", "axis", "dir", "width", "risers", "going", "ceiling_y", "min_headroom"],
+					["corr_lo", "corr_hi", "lo", "hi", "foot", "top"],
+					[],
+					["rise"]
+				))
+	if d.has("ladder_links") and d["ladder_links"] is Array:
 		p.ladder_links = []
-		for ld: Dictionary in d["ladder_links"]:
-			p.ladder_links.append(_dec_record(
-				ld,
-				["id", "corridor_id", "kind", "room_a", "room_b"],
-				["axis", "dir", "height", "width", "y_lo", "y_hi", "ceiling_y"],
-				["corr_lo", "corr_hi", "bottom_pos", "top_pos", "rail_pos", "facing", "climb_lo", "climb_hi"],
-				["has_rope", "is_mezzanine"]
-			))
-	if d.has("mission_nodes"):
+		for ld in (d["ladder_links"] as Array):
+			if ld is Dictionary:
+				p.ladder_links.append(_dec_record(
+					ld,
+					["id", "corridor_id", "kind", "room_a", "room_b"],
+					["axis", "dir", "height", "width", "y_lo", "y_hi", "ceiling_y"],
+					["corr_lo", "corr_hi", "bottom_pos", "top_pos", "rail_pos", "facing", "climb_lo", "climb_hi"],
+					["has_rope", "is_mezzanine"]
+				))
+	if d.has("mission_nodes") and d["mission_nodes"] is Array:
 		p.mission_nodes = []
-		for mn: Dictionary in d["mission_nodes"]:
-			p.mission_nodes.append(_dec_record(mn, ["id", "role"], ["zone", "depth", "floor_y"], []))
-	if d.has("mission_edges"):
+		for mn in (d["mission_nodes"] as Array):
+			if mn is Dictionary:
+				p.mission_nodes.append(_dec_record(mn, ["id", "role"], ["zone", "depth", "floor_y"], []))
+	if d.has("mission_edges") and d["mission_edges"] is Array:
 		p.mission_edges = []
-		for me: Dictionary in d["mission_edges"]:
-			p.mission_edges.append(_dec_record(
-				me,
-				["id", "from", "to", "kind", "gate_id", "required_key", "required_puzzle", "traversal"],
-				[],
-				[],
-				["is_loop"]
-			))
-	if d.has("keys"):
+		for me in (d["mission_edges"] as Array):
+			if me is Dictionary:
+				p.mission_edges.append(_dec_record(
+					me,
+					["id", "from", "to", "kind", "gate_id", "required_key", "required_puzzle", "traversal"],
+					[],
+					[],
+					["is_loop"]
+				))
+	if d.has("keys") and d["keys"] is Array:
 		p.keys = []
-		for ky: Dictionary in d["keys"]:
-			p.keys.append(_dec_record(ky, ["id", "room", "unlocks_gate", "kind"], [], ["pos"]))
-	if d.has("puzzles"):
+		for ky in (d["keys"] as Array):
+			if ky is Dictionary:
+				p.keys.append(_dec_record(ky, ["id", "room", "unlocks_gate", "kind"], [], ["pos"]))
+	if d.has("puzzles") and d["puzzles"] is Array:
 		p.puzzles = []
-		for pz: Dictionary in d["puzzles"]:
-			var pcopy := _dec_record(pz, ["id", "room", "unlocks_gate", "kind"], ["required_count"], ["gate_pos"])
+		for pz in (d["puzzles"] as Array):
+			if not (pz is Dictionary):
+				continue
+			var pzd: Dictionary = pz
+			var pcopy := _dec_record(pzd, ["id", "room", "unlocks_gate", "kind"], ["required_count"], ["gate_pos"])
 			var sws: Array = []
-			for sw: Dictionary in pz.get("switches", []):
-				sws.append(_dec_record(sw, ["id", "kind", "room"], [], ["pos", "facing"]))
+			var raw_sws: Variant = pzd.get("switches", [])
+			if raw_sws is Array:
+				for sw in (raw_sws as Array):
+					if sw is Dictionary:
+						sws.append(_dec_record(sw, ["id", "kind", "room"], [], ["pos", "facing"]))
 			pcopy["switches"] = sws
 			p.puzzles.append(pcopy)
-	if d.has("traps"):
+	if d.has("traps") and d["traps"] is Array:
 		p.traps = []
-		for tr: Dictionary in d["traps"]:
-			p.traps.append(_dec_record(
-				tr,
-				["id", "kind", "room", "status", "matter_effect", "era_flavor"],
-				["detect_dc", "disarm_dc", "damage"],
-				["pos", "trigger_lo", "trigger_hi", "facing"],
-				["repeatable"]
-			))
-	if d.has("loot_anchors"):
+		for tr in (d["traps"] as Array):
+			if tr is Dictionary:
+				p.traps.append(_dec_record(
+					tr,
+					["id", "kind", "room", "status", "matter_effect", "era_flavor"],
+					["detect_dc", "disarm_dc", "damage"],
+					["pos", "trigger_lo", "trigger_hi", "facing"],
+					["repeatable"]
+				))
+	if d.has("loot_anchors") and d["loot_anchors"] is Array:
 		p.loot_anchors = []
-		for la: Dictionary in d["loot_anchors"]:
-			p.loot_anchors.append(_dec_record(la, ["id", "room", "kind"], ["tier"], ["pos"]))
-	if d.has("dark_anchors"):
+		for la in (d["loot_anchors"] as Array):
+			if la is Dictionary:
+				p.loot_anchors.append(_dec_record(la, ["id", "room", "kind"], ["tier"], ["pos"]))
+	if d.has("dark_anchors") and d["dark_anchors"] is Array:
 		p.dark_anchors = []
-		for da: Dictionary in d["dark_anchors"]:
-			p.dark_anchors.append(_dec_record(da, ["id", "room", "kind"], ["wall_axis", "wall_coord", "inward"], ["pos", "bounds_lo", "bounds_hi", "facing"]))
-	if d.has("water_pools"):
+		for da in (d["dark_anchors"] as Array):
+			if da is Dictionary:
+				p.dark_anchors.append(_dec_record(da, ["id", "room", "kind"], ["wall_axis", "wall_coord", "inward"], ["pos", "bounds_lo", "bounds_hi", "facing"]))
+	if d.has("water_pools") and d["water_pools"] is Array:
 		p.water_pools = []
-		for wp: Dictionary in d["water_pools"]:
-			var wcopy := _dec_record(wp, ["room"], ["surface_y", "cx", "cz", "dais_half", "bridge_half"], ["lo", "hi"], ["along_x"])
+		for wp in (d["water_pools"] as Array):
+			if not (wp is Dictionary):
+				continue
+			var wpd: Dictionary = wp
+			var wcopy := _dec_record(wpd, ["room"], ["surface_y", "cx", "cz", "dais_half", "bridge_half"], ["lo", "hi"], ["along_x"])
 			var exs: Array = []
-			for ex in wp.get("exits", []):
-				exs.append(_dec_v3i(ex))
+			var raw_exs: Variant = wpd.get("exits", [])
+			if raw_exs is Array:
+				for ex in (raw_exs as Array):
+					exs.append(_dec_v3i(ex))
 			wcopy["exits"] = exs
 			p.water_pools.append(wcopy)
-	if d.has("ops"):
+	if d.has("ops") and d["ops"] is Array:
 		p.ops = (d["ops"] as Array).duplicate(true)
 	return p
+
+
+static func from_json(raw_json: String) -> Dictionary:
+	var j := JSON.new()
+	if j.parse(raw_json) != OK:
+		return {ok = false, plan = null, error = "invalid_json"}
+	var parsed: Variant = j.data
+	if not (parsed is Dictionary):
+		return {ok = false, plan = null, error = "invalid_json"}
+	var d: Dictionary = parsed
+	var ver_v: Variant = d.get("version", null)
+	if not (ver_v is int or (ver_v is float and is_finite(ver_v))) or int(ver_v) != VERSION:
+		return {ok = false, plan = null, error = "bad_version"}
+	if d.has("seed_i64"):
+		if not (d["seed_i64"] is String) or not String(d["seed_i64"]).strip_edges().is_valid_int():
+			return {ok = false, plan = null, error = "invalid_seed"}
+	elif not d.has("seed") or not (d["seed"] is int or (d["seed"] is float and is_finite(d["seed"]))):
+		return {ok = false, plan = null, error = "missing_seed"}
+	if not d.has("rooms") or not (d["rooms"] is Dictionary) or (d["rooms"] as Dictionary).is_empty():
+		return {ok = false, plan = null, error = "missing_rooms"}
+	var raw_rooms: Dictionary = d["rooms"]
+	for rk in raw_rooms:
+		if not (raw_rooms[rk] is Dictionary):
+			return {ok = false, plan = null, error = "malformed_room"}
+		var rr: Dictionary = raw_rooms[rk]
+		if not rr.has("lo") or not rr.has("hi") or not rr.has("floor_y"):
+			return {ok = false, plan = null, error = "incomplete_room"}
+	var ent_id := str(d.get("entrance_room_id", "entrance"))
+	var hero_id := str(d.get("hero_room_id", "hero_vault"))
+	if not raw_rooms.has(ent_id) or not raw_rooms.has(hero_id):
+		return {ok = false, plan = null, error = "missing_required_rooms"}
+	if d.has("era_layers") and not (d["era_layers"] is Array):
+		return {ok = false, plan = null, error = "malformed_field:era_layers"}
+	for arr_k: String in ["corridors", "doors", "stair_links", "ladder_links", "mission_nodes", "mission_edges", "keys", "puzzles", "traps", "loot_anchors", "dark_anchors", "water_pools", "ops"]:
+		if d.has(arr_k):
+			if not (d[arr_k] is Array):
+				return {ok = false, plan = null, error = "malformed_field:%s" % arr_k}
+			for elem in (d[arr_k] as Array):
+				if not (elem is Dictionary):
+					return {ok = false, plan = null, error = "malformed_entry:%s" % arr_k}
+				if arr_k == "puzzles":
+					var sws_v: Variant = (elem as Dictionary).get("switches", [])
+					if not (sws_v is Array):
+						return {ok = false, plan = null, error = "malformed_field:switches"}
+					for sw_e in (sws_v as Array):
+						if not (sw_e is Dictionary):
+							return {ok = false, plan = null, error = "malformed_entry:switches"}
+	var plan := from_dict(d)
+	if plan.size.x <= 0 or plan.size.y <= 0 or plan.size.z <= 0:
+		return {ok = false, plan = null, error = "invalid_size"}
+	return {ok = true, plan = plan, error = ""}

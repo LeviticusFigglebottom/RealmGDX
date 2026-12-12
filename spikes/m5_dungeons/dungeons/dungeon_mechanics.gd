@@ -35,7 +35,6 @@ func _init(plan: DungeonPlan = null, vol: VoxelVolume = null, origin := Vector3i
 
 
 func bind_plan(plan: DungeonPlan, vol: VoxelVolume = null, origin := Vector3i.ZERO) -> void:
-	world_seed = plan.seed
 	_volume = vol
 	_origin = origin
 	tick = 0
@@ -47,6 +46,10 @@ func bind_plan(plan: DungeonPlan, vol: VoxelVolume = null, origin := Vector3i.ZE
 	_traps.clear()
 	_ladders.clear()
 	_events.clear()
+	if plan == null:
+		world_seed = 0
+		return
+	world_seed = plan.seed
 
 	for d: Dictionary in plan.doors:
 		var gid: StringName = d.id
@@ -141,7 +144,9 @@ func bind_plan(plan: DungeonPlan, vol: VoxelVolume = null, origin := Vector3i.ZE
 # ---------- deterministic counter RNG (ZERO randf/randi) ----------
 
 static func _mix64(a: int, b: int, c: int) -> int:
-	var x: int = ((a * 0x9E3779B1) ^ (b * 0x85EBCA77) ^ (c * 0xC2B2AE3D) ^ 0x27D4EB2F) & 0xFFFFFFFF
+	var a_hi: int = (a >> 32) & 0xFFFFFFFF
+	var af: int = a ^ ((a_hi * 0x9E3779B9) & 0xFFFFFFFF)
+	var x: int = ((af * 0x9E3779B1) ^ (b * 0x85EBCA77) ^ (c * 0xC2B2AE3D) ^ 0x27D4EB2F) & 0xFFFFFFFF
 	x = ((x ^ (x >> 15)) * 0x85EBCA6B) & 0xFFFFFFFF
 	x = ((x ^ (x >> 13)) * 0xC2B2AE35) & 0xFFFFFFFF
 	return (x ^ (x >> 16)) & 0x7FFFFFFF
@@ -169,17 +174,19 @@ func join_player(player_slot: int, opts: Dictionary = {}) -> Dictionary:
 		return {ok = false, error = "invalid_slot"}
 	if _players.has(player_slot):
 		return {ok = false, error = "slot_already_active"}
-	var start_pos: Vector3i = opts.get("pos", Vector3i.ZERO)
+	var start_pos := DungeonPlan._dec_v3i(opts.get("pos", Vector3i.ZERO))
+	var max_hp_v := maxi(1, DungeonPlan._dec_int(opts.get("max_hp", 100), 100))
+	var hp_v := clampi(DungeonPlan._dec_int(opts.get("hp", max_hp_v), max_hp_v), 0, max_hp_v)
 	_players[player_slot] = {
 		player_slot = player_slot,
-		hp = int(opts.get("hp", 100)),
-		max_hp = int(opts.get("max_hp", 100)),
-		lockpicking = int(opts.get("lockpicking", 6)),
-		perception = int(opts.get("perception", 6)),
-		disarm = int(opts.get("disarm", 6)),
-		lockpicks = int(opts.get("lockpicks", 3)),
+		hp = hp_v,
+		max_hp = max_hp_v,
+		lockpicking = DungeonPlan._dec_int(opts.get("lockpicking", 6), 6),
+		perception = DungeonPlan._dec_int(opts.get("perception", 6), 6),
+		disarm = DungeonPlan._dec_int(opts.get("disarm", 6), 6),
+		lockpicks = maxi(0, DungeonPlan._dec_int(opts.get("lockpicks", 3), 3)),
 		broken_picks = 0,
-		ropes = int(opts.get("ropes", 1)),
+		ropes = maxi(0, DungeonPlan._dec_int(opts.get("ropes", 1), 1)),
 		keys = [],                  # Array[StringName] owned strictly by this slot
 		statuses = [],              # Array[StringName] active statuses on this slot
 		detected_traps = {},        # trap_id -> true (per-player perception knowledge)
@@ -503,9 +510,15 @@ func place_rope(player_slot: int, ladder_id: StringName) -> Dictionary:
 
 
 static func validate_ladder_clearance(vol: VoxelVolume, ld: Dictionary, origin := Vector3i.ZERO) -> Dictionary:
+	if vol == null:
+		return {ok = false, reason = "null_volume"}
+	if not (ld is Dictionary) or not (ld.get("bottom_pos") is Vector3i) or not (ld.get("top_pos") is Vector3i):
+		return {ok = false, reason = "invalid_ladder"}
 	var sz := vol.get_size()
 	var bot: Vector3i = (ld.bottom_pos as Vector3i) - origin
 	var top: Vector3i = (ld.top_pos as Vector3i) - origin
+	if top.y < bot.y:
+		return {ok = false, reason = "inverted_ladder"}
 	if bot.x < 4 or bot.z < 4 or bot.x >= sz.x - 4 or bot.z >= sz.z - 4:
 		return {ok = false, reason = "bottom_out_of_bounds"}
 	if top.x < 4 or top.z < 4 or top.x >= sz.x - 4 or top.z >= sz.z - 4:
@@ -534,8 +547,16 @@ static func _canonical_hash_variant(v: Variant, seed_h := 1469598103934665603) -
 			h = hash([h, 0])
 		TYPE_BOOL:
 			h = hash([h, 1, 1 if bool(v) else 0])
-		TYPE_INT, TYPE_FLOAT:
-			h = hash([h, 2, int(round(float(v) * 10000.0))])
+		TYPE_INT:
+			h = hash([h, 2, int(v)])
+		TYPE_FLOAT:
+			var fv: float = v
+			if is_finite(fv) and fv == floor(fv) and absf(fv) < 9007199254740992.0:
+				h = hash([h, 2, int(fv)])
+			elif is_finite(fv):
+				h = hash([h, 3, int(round(fv * 10000.0))])
+			else:
+				h = hash([h, 3, 0])
 		TYPE_STRING, TYPE_STRING_NAME:
 			h = hash([h, 4, String(v)])
 		TYPE_VECTOR3I:
@@ -578,7 +599,7 @@ func state_hash() -> String:
 func save_snapshot(include_hash := true) -> Dictionary:
 	var snap := {
 		schema_version = SCHEMA_VERSION,
-		world_seed = world_seed,
+		world_seed = str(world_seed),
 		tick = tick,
 		action_seq = _action_seq,
 		players = DungeonPlan._enc_v(_players),
@@ -598,60 +619,107 @@ func save_json() -> String:
 	return JSON.stringify(save_snapshot(true))
 
 
-static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume = null, origin := Vector3i.ZERO) -> Dictionary:
-	if int(snap.get("schema_version", -1)) != SCHEMA_VERSION:
+static func load_snapshot(plan: DungeonPlan, snap_v: Variant, vol: VoxelVolume = null, origin := Vector3i.ZERO) -> Dictionary:
+	if plan == null:
+		return {ok = false, error = "null_plan"}
+	if not (snap_v is Dictionary):
+		return {ok = false, error = "invalid_snapshot"}
+	var snap: Dictionary = snap_v
+	var ver_v: Variant = snap.get("schema_version", null)
+	if not (ver_v is int or (ver_v is float and is_finite(ver_v))) or int(ver_v) != SCHEMA_VERSION:
 		return {ok = false, error = "bad_schema_version"}
-	var expected_hash: String = str(snap.get("state_hash", ""))
+	var sh_v: Variant = snap.get("state_hash", null)
+	if not (sh_v is String) or (sh_v as String).strip_edges().is_empty():
+		return {ok = false, error = "missing_checksum"}
+	var expected_hash: String = sh_v
 	var verify_copy := snap.duplicate(true)
 	verify_copy.erase("state_hash")
-	if expected_hash != "":
-		var actual_hash := _to_hex64(_canonical_hash_variant(verify_copy))
-		if actual_hash != expected_hash:
-			return {ok = false, error = "checksum_mismatch", expected = expected_hash, actual = actual_hash}
+	var actual_hash := _to_hex64(_canonical_hash_variant(verify_copy))
+	if actual_hash != expected_hash:
+		return {ok = false, error = "checksum_mismatch", expected = expected_hash, actual = actual_hash}
+
+	# Validate world_seed (lossless int64 decimal string or finite integer number).
+	var parsed_seed := plan.seed
+	if snap.has("world_seed"):
+		var ws_v: Variant = snap["world_seed"]
+		if ws_v is String or ws_v is StringName:
+			var ws_s := String(ws_v).strip_edges()
+			if not ws_s.is_valid_int():
+				return {ok = false, error = "invalid_world_seed"}
+			parsed_seed = ws_s.to_int()
+		elif ws_v is int:
+			parsed_seed = int(ws_v)
+		elif ws_v is float and is_finite(ws_v) and ws_v == floor(ws_v):
+			parsed_seed = int(ws_v)
+		else:
+			return {ok = false, error = "invalid_world_seed"}
+
+	# Validate required structural container types before hydrating state.
+	for req_d: String in ["players", "gates", "keys", "puzzles", "traps", "ladders"]:
+		if not snap.has(req_d) or not (snap[req_d] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:%s" % req_d}
+	if not snap.has("events") or not (snap["events"] is Array):
+		return {ok = false, error = "malformed_snapshot:events"}
 
 	var m := DungeonMechanics.new(plan, vol, origin)
-	m.world_seed = int(snap.get("world_seed", plan.seed))
-	m.tick = int(snap.get("tick", 0))
-	m._action_seq = int(snap.get("action_seq", 0))
+	m.world_seed = parsed_seed
+	m.tick = maxi(0, DungeonPlan._dec_int(snap.get("tick", 0), 0))
+	m._action_seq = maxi(0, DungeonPlan._dec_int(snap.get("action_seq", 0), 0))
 
 	m._players = {}
-	var raw_p: Dictionary = snap.get("players", {})
+	var raw_p: Dictionary = snap["players"]
 	for pk in raw_p:
-		var slot_i := int(str(pk))
+		var pk_s := str(pk).strip_edges()
+		if not pk_s.is_valid_int():
+			return {ok = false, error = "malformed_snapshot:player_slot"}
+		var slot_i := pk_s.to_int()
+		if slot_i < 0:
+			return {ok = false, error = "malformed_snapshot:negative_slot"}
+		if not (raw_p[pk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:player_entry"}
 		var rp: Dictionary = raw_p[pk]
+		var raw_keys: Variant = rp.get("keys", [])
+		var raw_statuses: Variant = rp.get("statuses", [])
+		var raw_det: Variant = rp.get("detected_traps", {})
+		if not (raw_keys is Array) or not (raw_statuses is Array) or not (raw_det is Dictionary):
+			return {ok = false, error = "malformed_snapshot:player_fields"}
 		var keys_arr: Array = []
-		for ky in rp.get("keys", []):
+		for ky in (raw_keys as Array):
 			keys_arr.append(StringName(str(ky)))
 		var st_arr: Array = []
-		for st in rp.get("statuses", []):
+		for st in (raw_statuses as Array):
 			st_arr.append(StringName(str(st)))
 		var det_map := {}
-		for dk in rp.get("detected_traps", {}):
-			det_map[StringName(str(dk))] = bool(rp["detected_traps"][dk])
+		var det_d: Dictionary = raw_det
+		for dk in det_d:
+			det_map[StringName(str(dk))] = bool(det_d[dk])
 		m._players[slot_i] = {
 			player_slot = slot_i,
-			hp = int(rp.get("hp", 100)),
-			max_hp = int(rp.get("max_hp", 100)),
-			lockpicking = int(rp.get("lockpicking", 6)),
-			perception = int(rp.get("perception", 6)),
-			disarm = int(rp.get("disarm", 6)),
-			lockpicks = int(rp.get("lockpicks", 3)),
-			broken_picks = int(rp.get("broken_picks", 0)),
-			ropes = int(rp.get("ropes", 1)),
+			hp = DungeonPlan._dec_int(rp.get("hp", 100), 100),
+			max_hp = maxi(1, DungeonPlan._dec_int(rp.get("max_hp", 100), 100)),
+			lockpicking = DungeonPlan._dec_int(rp.get("lockpicking", 6), 6),
+			perception = DungeonPlan._dec_int(rp.get("perception", 6), 6),
+			disarm = DungeonPlan._dec_int(rp.get("disarm", 6), 6),
+			lockpicks = maxi(0, DungeonPlan._dec_int(rp.get("lockpicks", 3), 3)),
+			broken_picks = maxi(0, DungeonPlan._dec_int(rp.get("broken_picks", 0), 0)),
+			ropes = maxi(0, DungeonPlan._dec_int(rp.get("ropes", 1), 1)),
 			keys = keys_arr,
 			statuses = st_arr,
 			detected_traps = det_map,
 			pos = DungeonPlan._dec_v3i(rp.get("pos", [0, 0, 0])),
-			climbs = int(rp.get("climbs", 0)),
-			noise_emitted = int(rp.get("noise_emitted", 0)),
-			traps_triggered = int(rp.get("traps_triggered", 0)),
-			traps_disarmed = int(rp.get("traps_disarmed", 0)),
-			gates_unlocked = int(rp.get("gates_unlocked", 0)),
+			climbs = maxi(0, DungeonPlan._dec_int(rp.get("climbs", 0), 0)),
+			noise_emitted = maxi(0, DungeonPlan._dec_int(rp.get("noise_emitted", 0), 0)),
+			traps_triggered = maxi(0, DungeonPlan._dec_int(rp.get("traps_triggered", 0), 0)),
+			traps_disarmed = maxi(0, DungeonPlan._dec_int(rp.get("traps_disarmed", 0), 0)),
+			gates_unlocked = maxi(0, DungeonPlan._dec_int(rp.get("gates_unlocked", 0), 0)),
 		}
 
 	m._gates = {}
-	for gk in snap.get("gates", {}):
-		var g: Dictionary = snap["gates"][gk]
+	var raw_gates: Dictionary = snap["gates"]
+	for gk in raw_gates:
+		if not (raw_gates[gk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:gate_entry"}
+		var g: Dictionary = raw_gates[gk]
 		var gsn := StringName(str(gk))
 		m._gates[gsn] = DungeonPlan._dec_record(
 			g,
@@ -662,8 +730,11 @@ static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume 
 		)
 
 	m._keys = {}
-	for kk in snap.get("keys", {}):
-		var ky: Dictionary = snap["keys"][kk]
+	var raw_keys_map: Dictionary = snap["keys"]
+	for kk in raw_keys_map:
+		if not (raw_keys_map[kk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:key_entry"}
+		var ky: Dictionary = raw_keys_map[kk]
 		var ksn := StringName(str(kk))
 		m._keys[ksn] = DungeonPlan._dec_record(
 			ky,
@@ -675,14 +746,23 @@ static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume 
 		m._keys[ksn]["name"] = str(ky.get("name", String(ksn)))
 
 	m._puzzles = {}
-	for pzk in snap.get("puzzles", {}):
-		var pz: Dictionary = snap["puzzles"][pzk]
+	var raw_puzzles: Dictionary = snap["puzzles"]
+	for pzk in raw_puzzles:
+		if not (raw_puzzles[pzk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:puzzle_entry"}
+		var pz: Dictionary = raw_puzzles[pzk]
 		var pzsn := StringName(str(pzk))
+		var raw_sws: Variant = pz.get("switches", {})
+		if not (raw_sws is Dictionary):
+			return {ok = false, error = "malformed_snapshot:puzzle_switches"}
 		var sw_dec := {}
-		for swk in pz.get("switches", {}):
+		var sw_d: Dictionary = raw_sws
+		for swk in sw_d:
+			if not (sw_d[swk] is Dictionary):
+				return {ok = false, error = "malformed_snapshot:switch_entry"}
 			var swsn := StringName(str(swk))
 			sw_dec[swsn] = DungeonPlan._dec_record(
-				pz["switches"][swk],
+				sw_d[swk],
 				["id", "kind", "room"],
 				["toggled_by"],
 				["pos"],
@@ -699,8 +779,11 @@ static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume 
 		m._puzzles[pzsn] = p_out
 
 	m._traps = {}
-	for trk in snap.get("traps", {}):
-		var tr: Dictionary = snap["traps"][trk]
+	var raw_traps: Dictionary = snap["traps"]
+	for trk in raw_traps:
+		if not (raw_traps[trk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:trap_entry"}
+		var tr: Dictionary = raw_traps[trk]
 		var trsn := StringName(str(trk))
 		m._traps[trsn] = DungeonPlan._dec_record(
 			tr,
@@ -711,8 +794,11 @@ static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume 
 		)
 
 	m._ladders = {}
-	for ldk in snap.get("ladders", {}):
-		var ld: Dictionary = snap["ladders"][ldk]
+	var raw_ladders: Dictionary = snap["ladders"]
+	for ldk in raw_ladders:
+		if not (raw_ladders[ldk] is Dictionary):
+			return {ok = false, error = "malformed_snapshot:ladder_entry"}
+		var ld: Dictionary = raw_ladders[ldk]
 		var ldsn := StringName(str(ldk))
 		m._ladders[ldsn] = DungeonPlan._dec_record(
 			ld,
@@ -723,14 +809,15 @@ static func load_snapshot(plan: DungeonPlan, snap: Dictionary, vol: VoxelVolume 
 		)
 
 	m._events = []
-	for ev in snap.get("events", []):
-		if ev is Dictionary:
-			var evc := (ev as Dictionary).duplicate(true)
-			evc["tick"] = int(evc.get("tick", 0))
-			evc["player_slot"] = int(evc.get("player_slot", -1))
-			evc["kind"] = StringName(str(evc.get("kind", "")))
-			evc["target_id"] = StringName(str(evc.get("target_id", "")))
-			m._events.append(evc)
+	for ev in (snap["events"] as Array):
+		if not (ev is Dictionary):
+			return {ok = false, error = "malformed_snapshot:event_entry"}
+		var evc := (ev as Dictionary).duplicate(true)
+		evc["tick"] = DungeonPlan._dec_int(evc.get("tick", 0), 0)
+		evc["player_slot"] = DungeonPlan._dec_int(evc.get("player_slot", -1), -1)
+		evc["kind"] = StringName(str(evc.get("kind", "")))
+		evc["target_id"] = StringName(str(evc.get("target_id", "")))
+		m._events.append(evc)
 
 	return {ok = true, mechanics = m, state_hash = m.state_hash()}
 
