@@ -9,6 +9,8 @@ var _slots: Dictionary = {}  # player_slot: int -> Dictionary
 
 func ensure_slot(player_slot: int) -> Dictionary:
 	var slot_key := int(player_slot)
+	if slot_key < 0:
+		return {}
 	if not _slots.has(slot_key):
 		_slots[slot_key] = {
 			"player_slot": slot_key,
@@ -22,7 +24,8 @@ func ensure_slot(player_slot: int) -> Dictionary:
 
 
 func has_slot(player_slot: int) -> bool:
-	return _slots.has(int(player_slot))
+	var slot_key := int(player_slot)
+	return slot_key >= 0 and _slots.has(slot_key)
 
 
 func slot_ids() -> Array[int]:
@@ -34,6 +37,8 @@ func slot_ids() -> Array[int]:
 
 
 func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
+	if int(player_slot) < 0:
+		return -1
 	var st := ensure_slot(player_slot)
 	var cur := int(st.get("next_seq", 1))
 	if floor_seq >= cur:
@@ -43,15 +48,22 @@ func allocate_seq(player_slot: int, floor_seq: int = 0) -> int:
 
 
 func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
+	if int(player_slot) < 0:
+		return false
 	var qid := String(quest.get("quest_id", ""))
 	if qid.is_empty():
+		return false
+	var q_state := String(quest.get("state", "active"))
+	var q_state_tok := String(quest.get("state_token", "open"))
+	if q_state != "active" or q_state_tok != "open":
 		return false
 	var st := ensure_slot(player_slot)
 	var accepted: Dictionary = st["accepted"]
 	if accepted.has(qid):
 		return false
-	var surfaces: Dictionary = quest.get("surfaces", {})
-	var clock: Dictionary = quest.get("clock", {})
+	var surfaces: Dictionary = quest.get("surfaces", {}) if quest.get("surfaces") is Dictionary else {}
+	var clock: Dictionary = quest.get("clock", {}) if quest.get("clock") is Dictionary else {}
+	var active_comp: Dictionary = quest.get("active_complication", {}) if quest.get("active_complication") is Dictionary else {}
 	accepted[qid] = {
 		"quest_id": qid,
 		"situation_id": int(quest.get("situation_id", 0)),
@@ -67,14 +79,15 @@ func accept_quest(player_slot: int, quest: Dictionary, tick: int) -> bool:
 		"accepted_tick": int(tick),
 		"closed_tick": -1,
 		"clock_kind": String(clock.get("clock_kind", "standard")),
-		"days_remaining": int(clock.get("days_remaining", 0)),
+		"days_remaining": maxi(0, int(clock.get("days_remaining", 0))),
 		"urgency_tier": String(clock.get("urgency_tier", "calm")),
-		"complication_note": String((quest.get("active_complication", {}) as Dictionary).get("summary", "")),
+		"complication_note": String(active_comp.get("summary", "")),
 		"moot_cause": "",
 		"moot_line": "",
 		"outcome_note": "",
 		"why": [],
 		"player_linked": bool(quest.get("player_linked", false)),
+		"resolved_by_slot": -1,
 		"notes": [String(surfaces.get("journal_full", surfaces.get("objective", "")))],
 	}
 	if String(st.get("pinned_quest_id", "")) == "":
@@ -107,19 +120,25 @@ func update_active_quest_snapshot(player_slot: int, quest: Dictionary) -> void:
 				notes.append(tagged)
 
 
-func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note: String, why: Array = [], player_linked: bool = true) -> bool:
-	if not _slots.has(int(player_slot)):
+func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note: String, why: Array = [], player_linked: bool = true, resolved_by_slot: int = -1) -> bool:
+	var slot_key := int(player_slot)
+	if slot_key < 0 or not _slots.has(slot_key):
 		return false
-	var st: Dictionary = _slots[int(player_slot)]
+	var st: Dictionary = _slots[slot_key]
 	var accepted: Dictionary = st["accepted"]
 	if not accepted.has(quest_id):
 		return false
 	var entry: Dictionary = accepted[quest_id]
+	if String(entry.get("status", "")) != "active":
+		return false
 	entry["status"] = "completed"
 	entry["closed_tick"] = int(tick)
+	entry["days_remaining"] = 0
+	entry["urgency_tier"] = "expired"
 	entry["outcome_note"] = outcome_note
 	entry["why"] = _copy_str_array(why)
 	entry["player_linked"] = player_linked
+	entry["resolved_by_slot"] = int(resolved_by_slot)
 	if not outcome_note.is_empty():
 		var notes: Array = entry["notes"]
 		notes.append("[Resolved] " + outcome_note)
@@ -129,15 +148,20 @@ func complete_quest(player_slot: int, quest_id: String, tick: int, outcome_note:
 
 
 func fail_quest(player_slot: int, quest_id: String, tick: int, reason: String, why: Array = []) -> bool:
-	if not _slots.has(int(player_slot)):
+	var slot_key := int(player_slot)
+	if slot_key < 0 or not _slots.has(slot_key):
 		return false
-	var st: Dictionary = _slots[int(player_slot)]
+	var st: Dictionary = _slots[slot_key]
 	var accepted: Dictionary = st["accepted"]
 	if not accepted.has(quest_id):
 		return false
 	var entry: Dictionary = accepted[quest_id]
+	if String(entry.get("status", "")) != "active":
+		return false
 	entry["status"] = "failed"
 	entry["closed_tick"] = int(tick)
+	entry["days_remaining"] = 0
+	entry["urgency_tier"] = "expired"
 	entry["outcome_note"] = reason
 	entry["why"] = _copy_str_array(why)
 	if not reason.is_empty():
@@ -148,19 +172,24 @@ func fail_quest(player_slot: int, quest_id: String, tick: int, reason: String, w
 	return true
 
 
-func mark_moot(player_slot: int, quest_id: String, tick: int, moot_cause: String, moot_line: String, why: Array = []) -> bool:
-	if not _slots.has(int(player_slot)):
+func mark_moot(player_slot: int, quest_id: String, tick: int, moot_cause: String, moot_line: String, why: Array = [], resolved_by_slot: int = -1) -> bool:
+	var slot_key := int(player_slot)
+	if slot_key < 0 or not _slots.has(slot_key):
 		return false
-	var st: Dictionary = _slots[int(player_slot)]
+	var st: Dictionary = _slots[slot_key]
 	var accepted: Dictionary = st["accepted"]
 	if not accepted.has(quest_id):
 		return false
 	var entry: Dictionary = accepted[quest_id]
+	if String(entry.get("status", "")) != "active":
+		return false
 	entry["status"] = "moot"
 	entry["closed_tick"] = int(tick)
 	entry["moot_cause"] = moot_cause
 	entry["moot_line"] = moot_line
 	entry["why"] = _copy_str_array(why)
+	entry["player_linked"] = false
+	entry["resolved_by_slot"] = int(resolved_by_slot)
 	entry["days_remaining"] = 0
 	entry["urgency_tier"] = "expired"
 	var notes: Array = entry["notes"]
@@ -173,7 +202,22 @@ func mark_moot(player_slot: int, quest_id: String, tick: int, moot_cause: String
 
 
 ## Updates ONLY player slots that actually subscribed to `quest_id`. Never touches unsubscribed slots!
-func record_transition_for_subscribers(quest_id: String, new_state: String, tick: int, cause: String, surface_line: String, why: Array, player_linked: bool) -> Array[int]:
+## When a player deed resolves a quest and `resolver_slot >= 0` (with `shared_party_credit == false`),
+## only the acting slot receives `completed` (`player_linked=true`); other subscribed slots transition
+## to `moot` (resolved by another traveller).
+func record_transition_for_subscribers(
+	quest_id: String,
+	new_state: String,
+	tick: int,
+	cause: String,
+	surface_line: String,
+	why: Array,
+	player_linked: bool,
+	resolver_slot: int = -1,
+	resolver_name: String = "",
+	shared_party_credit: bool = false,
+	moot_line: String = ""
+) -> Array[int]:
 	var affected: Array[int] = []
 	for slot_key: int in slot_ids():
 		var st: Dictionary = _slots[slot_key]
@@ -184,11 +228,18 @@ func record_transition_for_subscribers(quest_id: String, new_state: String, tick
 		if String(entry.get("status", "")) != "active":
 			continue
 		if new_state == "moot":
-			if mark_moot(slot_key, quest_id, tick, cause, surface_line, why):
+			if mark_moot(slot_key, quest_id, tick, cause, surface_line, why, -1):
 				affected.append(slot_key)
 		elif new_state == "resolved":
-			if complete_quest(slot_key, quest_id, tick, surface_line if not surface_line.is_empty() else cause, why, player_linked):
-				affected.append(slot_key)
+			if player_linked and resolver_slot >= 0 and not shared_party_credit and slot_key != resolver_slot:
+				var actor_label := resolver_name if not resolver_name.is_empty() else "another traveller"
+				var rival_cause := "Resolved by %s (Slot %d)" % [actor_label, resolver_slot]
+				var m_line := moot_line if not moot_line.is_empty() else "Someone else handled it before you."
+				if mark_moot(slot_key, quest_id, tick, rival_cause, m_line, why, resolver_slot):
+					affected.append(slot_key)
+			else:
+				if complete_quest(slot_key, quest_id, tick, surface_line if not surface_line.is_empty() else cause, why, player_linked, resolver_slot):
+					affected.append(slot_key)
 		elif new_state == "failed" or new_state == "closed":
 			if fail_quest(slot_key, quest_id, tick, cause if not cause.is_empty() else surface_line, why):
 				affected.append(slot_key)
@@ -196,10 +247,16 @@ func record_transition_for_subscribers(quest_id: String, new_state: String, tick
 
 
 func pin_quest(player_slot: int, quest_id: String) -> bool:
+	if int(player_slot) < 0:
+		return false
 	var st := ensure_slot(player_slot)
 	var accepted: Dictionary = st["accepted"]
-	if quest_id != "" and not accepted.has(quest_id):
-		return false
+	if quest_id != "":
+		if not accepted.has(quest_id):
+			return false
+		var entry: Dictionary = accepted[quest_id]
+		if String(entry.get("status", "")) != "active":
+			return false
 	st["pinned_quest_id"] = quest_id
 	return true
 
@@ -211,6 +268,8 @@ func get_pinned_quest_id(player_slot: int) -> String:
 
 
 func record_rumor(player_slot: int, rumor: Dictionary) -> bool:
+	if int(player_slot) < 0:
+		return false
 	var st := ensure_slot(player_slot)
 	var rid := String(rumor.get("rumor_id", ""))
 	var list: Array = st["discovered_rumors"]
@@ -239,6 +298,8 @@ func get_rumors(player_slot: int) -> Array[Dictionary]:
 
 
 func set_chronicle_bookmark(player_slot: int, settlement_id: int, chapter: int, page: int) -> void:
+	if int(player_slot) < 0:
+		return
 	var st := ensure_slot(player_slot)
 	var bm: Dictionary = st["chronicle_bookmarks"]
 	bm[str(settlement_id)] = {
@@ -336,40 +397,74 @@ func from_dict(data: Dictionary) -> bool:
 	var raw_slots: Variant = data.get("slots", {})
 	if not (raw_slots is Dictionary):
 		return false
-	_slots.clear()
+	var parsed_slots: Dictionary = {}
 	for k in (raw_slots as Dictionary).keys():
-		var slot_key := int(k)
-		var st: Dictionary = (raw_slots[k] as Dictionary).duplicate(true)
+		var ks := String(k)
+		if not ks.is_valid_int():
+			return false
+		var slot_key := ks.to_int()
+		if slot_key < 0:
+			return false
+		var raw_slot_v: Variant = raw_slots[k]
+		if not (raw_slot_v is Dictionary):
+			return false
+		var st: Dictionary = (raw_slot_v as Dictionary).duplicate(true)
 		st["player_slot"] = slot_key
 		st["next_seq"] = int(st.get("next_seq", 1))
-		if not (st.get("accepted") is Dictionary):
-			st["accepted"] = {}
-		else:
-			for qid in (st["accepted"] as Dictionary).keys():
-				var e: Dictionary = st["accepted"][qid]
-				e["situation_id"] = String(e.get("situation_id", "0")).to_int()
-				e["settlement_id"] = String(e.get("settlement_id", "0")).to_int()
-				e["accepted_tick"] = int(e.get("accepted_tick", 0))
-				e["closed_tick"] = int(e.get("closed_tick", -1))
-				e["days_remaining"] = int(e.get("days_remaining", 0))
-				e["player_linked"] = bool(e.get("player_linked", false))
-		if not (st.get("discovered_rumors") is Array):
-			st["discovered_rumors"] = []
-		else:
-			for r in st["discovered_rumors"]:
-				if r is Dictionary:
-					r["situation_id"] = String(r.get("situation_id", "0")).to_int()
-					r["settlement_id"] = String(r.get("settlement_id", "0")).to_int()
-					r["tick"] = int(r.get("tick", 0))
-		if not (st.get("chronicle_bookmarks") is Dictionary):
-			st["chronicle_bookmarks"] = {}
-		else:
-			for bk in (st["chronicle_bookmarks"] as Dictionary).keys():
-				var b: Dictionary = st["chronicle_bookmarks"][bk]
-				b["settlement_id"] = String(b.get("settlement_id", str(bk))).to_int()
-				b["chapter"] = int(b.get("chapter", 0))
-				b["page"] = int(b.get("page", 0))
-		_slots[slot_key] = st
+		var raw_acc: Variant = st.get("accepted", {})
+		if not (raw_acc is Dictionary):
+			return false
+		var clean_acc := {}
+		for qid in (raw_acc as Dictionary).keys():
+			var ev: Variant = raw_acc[qid]
+			if not (ev is Dictionary):
+				return false
+			var e: Dictionary = (ev as Dictionary).duplicate(true)
+			e["situation_id"] = String(e.get("situation_id", "0")).to_int()
+			e["settlement_id"] = String(e.get("settlement_id", "0")).to_int()
+			e["accepted_tick"] = int(e.get("accepted_tick", 0))
+			e["closed_tick"] = int(e.get("closed_tick", -1))
+			e["days_remaining"] = maxi(0, int(e.get("days_remaining", 0)))
+			e["player_linked"] = bool(e.get("player_linked", false))
+			e["resolved_by_slot"] = int(e.get("resolved_by_slot", -1))
+			clean_acc[String(qid)] = e
+		st["accepted"] = clean_acc
+
+		var raw_rums: Variant = st.get("discovered_rumors", [])
+		if not (raw_rums is Array):
+			return false
+		var clean_rums := []
+		for r in raw_rums:
+			if not (r is Dictionary):
+				return false
+			var rd: Dictionary = (r as Dictionary).duplicate(true)
+			rd["situation_id"] = String(rd.get("situation_id", "0")).to_int()
+			rd["settlement_id"] = String(rd.get("settlement_id", "0")).to_int()
+			rd["tick"] = int(rd.get("tick", 0))
+			clean_rums.append(rd)
+		st["discovered_rumors"] = clean_rums
+
+		var raw_bm: Variant = st.get("chronicle_bookmarks", {})
+		if not (raw_bm is Dictionary):
+			return false
+		var clean_bm := {}
+		for bk in (raw_bm as Dictionary).keys():
+			var bv: Variant = raw_bm[bk]
+			if not (bv is Dictionary):
+				return false
+			var b: Dictionary = (bv as Dictionary).duplicate(true)
+			b["settlement_id"] = String(b.get("settlement_id", str(bk))).to_int()
+			b["chapter"] = int(b.get("chapter", 0))
+			b["page"] = int(b.get("page", 0))
+			clean_bm[String(bk)] = b
+		st["chronicle_bookmarks"] = clean_bm
+
+		var pin_id := String(st.get("pinned_quest_id", ""))
+		if not pin_id.is_empty():
+			if not clean_acc.has(pin_id) or String((clean_acc[pin_id] as Dictionary).get("status", "")) != "active":
+				st["pinned_quest_id"] = _first_active_quest_id(clean_acc)
+		parsed_slots[slot_key] = st
+	_slots = parsed_slots
 	return true
 
 

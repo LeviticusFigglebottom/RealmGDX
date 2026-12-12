@@ -369,10 +369,36 @@ static func find_unresolved_tokens(text: String) -> Array[String]:
 	return found
 
 
+static func find_dev_doc_leaks(text: String) -> Array[String]:
+	var found: Array[String] = []
+	var patterns := [
+		[r'\(template\s+[A-Za-z0-9_]+\)', "raw_template_id"],
+		[r'\bMatterSim\b', "MatterSim"],
+		[r'\b(POL|PPL|ECO|MON|DEM|QST|INJ|MAG|CNT)_[A-Za-z0-9_]+\b', "internal_stream_id"],
+		[r'\bP1 granary\b', "P1_granary_note"],
+		[r'\b(moot_rival|missing_person|returned_unwilling|let_go|covered_for|plot_forming|caravan_missing)\b', "raw_schema_token"],
+		[r'\bSite\b', "capitalized_Site"],
+		[r'\bSituations?\b', "capitalized_Situation"],
+		[r'\bSide [AB]\b', "dev_Side_AB"],
+		[r'^Standard threat\.?$', "placeholder_doc"],
+		[r'^The variant\.?$', "placeholder_doc"],
+		[r'\bthe Day \d+', "grammar_the_Day"],
+	]
+	for p: Array in patterns:
+		var re := RegEx.new()
+		re.compile(String(p[0]))
+		var m := re.search(text)
+		if m != null:
+			var tag := "%s(%s)" % [String(p[1]), m.get_string(0)]
+			if not (tag in found):
+				found.append(tag)
+	return found
+
+
 static func validate_quest_surface(quest: Dictionary) -> Dictionary:
 	var leaks: Array[String] = []
 	var missing: Array[String] = []
-	var surfaces: Dictionary = quest.get("surfaces", {})
+	var surfaces: Dictionary = quest.get("surfaces", {}) if quest.get("surfaces") is Dictionary else {}
 	var required_fields: Array[String] = [
 		"title", "objective", "giver_stance", "giver_offer",
 		"giver_thanks", "giver_moot", "ambient_rumour", "ambient_bark",
@@ -385,8 +411,17 @@ static func validate_quest_surface(quest: Dictionary) -> Dictionary:
 		else:
 			for tok: String in find_unresolved_tokens(val):
 				leaks.append("%s:%s" % [f, tok])
+			for dl: String in find_dev_doc_leaks(val):
+				leaks.append("%s:%s" % [f, dl])
 
-	var approaches_list: Array = surfaces.get("approaches", [])
+	var notice_val := String(surfaces.get("notice", "")).strip_edges()
+	if not notice_val.is_empty():
+		for tok: String in find_unresolved_tokens(notice_val):
+			leaks.append("notice:%s" % tok)
+		for dl: String in find_dev_doc_leaks(notice_val):
+			leaks.append("notice:%s" % dl)
+
+	var approaches_list: Array = surfaces.get("approaches", []) if surfaces.get("approaches") is Array else []
 	if approaches_list.is_empty():
 		missing.append("approaches")
 	for a in approaches_list:
@@ -394,12 +429,41 @@ static func validate_quest_surface(quest: Dictionary) -> Dictionary:
 			var pitch := String(a.get("pitch", ""))
 			for tok: String in find_unresolved_tokens(pitch):
 				leaks.append("approach:%s" % tok)
+			for dl: String in find_dev_doc_leaks(pitch):
+				leaks.append("approach:%s" % dl)
 
 	for bl in surfaces.get("beat_lines", []):
 		if bl is Dictionary:
 			var txt := String(bl.get("text", ""))
 			for tok: String in find_unresolved_tokens(txt):
 				leaks.append("beat:%s" % tok)
+			for dl: String in find_dev_doc_leaks(txt):
+				leaks.append("beat:%s" % dl)
+
+	for comp in quest.get("complications", []):
+		if comp is Dictionary:
+			for cf: String in ["title", "summary"]:
+				var ctxt := String(comp.get(cf, ""))
+				for tok: String in find_unresolved_tokens(ctxt):
+					leaks.append("complication.%s:%s" % [cf, tok])
+				for dl: String in find_dev_doc_leaks(ctxt):
+					leaks.append("complication.%s:%s" % [cf, dl])
+
+	var active_comp: Variant = quest.get("active_complication", {})
+	if active_comp is Dictionary and not (active_comp as Dictionary).is_empty():
+		for cf: String in ["title", "summary"]:
+			var ctxt := String((active_comp as Dictionary).get(cf, ""))
+			for tok: String in find_unresolved_tokens(ctxt):
+				leaks.append("active_complication.%s:%s" % [cf, tok])
+			for dl: String in find_dev_doc_leaks(ctxt):
+				leaks.append("active_complication.%s:%s" % [cf, dl])
+
+	var mc := String(quest.get("moot_cause", "")).strip_edges()
+	if not mc.is_empty():
+		for tok: String in find_unresolved_tokens(mc):
+			leaks.append("moot_cause:%s" % tok)
+		for dl: String in find_dev_doc_leaks(mc):
+			leaks.append("moot_cause:%s" % dl)
 
 	return {
 		"ok": leaks.is_empty() and missing.is_empty(),

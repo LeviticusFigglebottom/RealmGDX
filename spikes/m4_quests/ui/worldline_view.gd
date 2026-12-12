@@ -14,6 +14,7 @@ extends Control
 const _DataRoot = preload("res://core/data_root.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const GOOD_LABELS := {
 	"grain": "Grain",
@@ -68,6 +69,8 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 	var schema_p := _DataRoot.schema_path()
 	var preset_p := _DataRoot.preset_path(preset)
 
+	if not ClassDB.class_exists("Chronicle"):
+		return {"ok": false, "error": "Chronicle GDExtension class is not loaded (run --headless --import first)"}
 	# 1. Build baseline Chronicle world to jump_in_year
 	var ch_base: Object = ClassDB.instantiate("Chronicle")
 	ch_base.set_threads(4)
@@ -150,9 +153,12 @@ static func run_scenario(params: Dictionary) -> Dictionary:
 	var baseline_hash: String = String(ch_base.state_hash())
 	var baseline_ev_count: int = int(ch_base.event_count())
 
-	# 2. Save exact binary baseline snapshot & load TWO parallel independent Chronicle instances!
-	var tmp_path := ProjectSettings.globalize_path("res://results").path_join("tmp_wl_%s_%d_%d.rlmsav" % [deed_name, seed_val, baseline_tick])
-	DirAccess.make_dir_recursive_absolute(tmp_path.get_base_dir())
+	# 2. Save exact binary baseline snapshot in OS temp dir (never touching res://results/) & load TWO parallel instances!
+	var tmp_dir := OS.get_temp_dir()
+	if tmp_dir.is_empty():
+		tmp_dir = ProjectSettings.globalize_path("user://")
+	DirAccess.make_dir_recursive_absolute(tmp_dir)
+	var tmp_path := tmp_dir.path_join("realm_m4_tmp_wl_%s_%d_%d_%d.rlmsav" % [deed_name, seed_val, baseline_tick, OS.get_process_id()])
 	if not ch_base.save_snapshot(tmp_path):
 		return {"ok": false, "error": "Failed to save baseline snapshot: " + tmp_path}
 
@@ -390,8 +396,8 @@ static func _diff_situations(sits_ctl: Array, sits_plr: Array, setl_names: Dicti
 		var sp: Dictionary = plr_by_key.get(skey, {})
 		var c_state := String(sc.get("state_token", "none")) if has_c else "none"
 		var p_state := String(sp.get("state_token", "none")) if has_p else "none"
-		var c_days := int(sc.get("days_remaining", 0)) if has_c else -1
-		var p_days := int(sp.get("days_remaining", 0)) if has_p else -1
+		var c_days := maxi(0, int(sc.get("days_remaining", 0))) if (has_c and c_state == "open") else -1
+		var p_days := maxi(0, int(sp.get("days_remaining", 0))) if (has_p and p_state == "open") else -1
 		var p_wl := bool(sp.get("player_linked", false)) if has_p else false
 		if c_state == p_state and c_days == p_days and has_c == has_p and not p_wl:
 			continue
@@ -436,14 +442,15 @@ static func _collect_worldline_events(ch_plr: Object, v_plr: Object, baseline_ev
 		var why_txt: Array = v_plr.why(eid)
 		var why_ev: Array = v_plr.why_events(eid)
 		var place := int(ev.get("place", 0))
+		var parsed_ev := _ChronicleFormat.parse_event_line(String(ev.get("text", "")), int(ev.get("tick", -1)))
 		out.append({
 			"id": eid,
 			"tick": int(ev.get("tick", 0)),
-			"date": String(ev.get("date", "")).strip_edges(),
-			"text": String(ev.get("text", "")).strip_edges(),
+			"date": _ChronicleFormat.format_date_short(String(ev.get("date", "")), int(ev.get("tick", -1))),
+			"text": String(parsed_ev["display"]),
 			"place": place,
 			"place_name": String(setl_names.get(place, "")),
-			"why": _str_array(why_txt),
+			"why": _formatted_why_array(why_txt),
 			"why_events": why_ev,
 		})
 	return out
@@ -484,6 +491,18 @@ static func _diff_caravans(cars_ctl: Array, cars_plr: Array, setl_names: Diction
 				"cargo_delta": p_cargo_sum - c_cargo_sum,
 				"cooldown_delta_days": int((p_arrive - c_arrive) / 1440),
 			})
+	# Prioritize visible route/status/cargo shifts before cooldown-only diffs!
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var sa := (4 if (String(a["control_status"]) != String(a["player_status"]) or int(a["control_dest"]) != int(a["player_dest"])) else 0) \
+			+ (2 if absf(float(a["cargo_delta"])) >= 0.5 else 0) \
+			+ (1 if int(a["cooldown_delta_days"]) != 0 else 0)
+		var sb := (4 if (String(b["control_status"]) != String(b["player_status"]) or int(b["control_dest"]) != int(b["player_dest"])) else 0) \
+			+ (2 if absf(float(b["cargo_delta"])) >= 0.5 else 0) \
+			+ (1 if int(b["cooldown_delta_days"]) != 0 else 0)
+		if sa != sb:
+			return sa > sb
+		return int(a["id"]) < int(b["id"])
+	)
 	return out
 
 
@@ -548,7 +567,23 @@ static func _annals_excerpt(book_data: Dictionary, limit: int) -> Array[String]:
 	for i in mini(limit, annals.size()):
 		var e: Dictionary = annals[i]
 		var tag := "[WORLDLINE] " if bool(e.get("worldline", false)) else ""
-		out.append("%s  %s%s" % [String(e.get("date", "")), tag, String(e.get("text", ""))])
+		var date_s := _ChronicleFormat.format_date_short(String(e.get("date", "")), int(e.get("tick", -1)))
+		var ev_tag_lbl := String(e.get("tag_label", ""))
+		var body_s := String(e.get("body", ""))
+		if body_s.is_empty():
+			var p := _ChronicleFormat.parse_event_line(String(e.get("text", "")), int(e.get("tick", -1)))
+			ev_tag_lbl = String(p["tag_label"])
+			body_s = String(p["body"])
+		var kind_prefix := "[%s] " % ev_tag_lbl if (not ev_tag_lbl.is_empty() and String(e.get("tag", "")) != "SITUATION") else ""
+		out.append("%s — %s%s%s" % [date_s, tag, kind_prefix, body_s])
+	return out
+
+
+static func _formatted_why_array(arr: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if arr is Array:
+		for x in arr:
+			out.append(_ChronicleFormat.format_why_line(String(x)))
 	return out
 
 
@@ -613,11 +648,13 @@ func _render_ui() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_row.add_child(spacer)
+	var base_date_lbl := _ChronicleFormat.format_date_short(String(sc.get("baseline_date", "")), int(sc.get("baseline_tick", -1)))
+	var end_date_lbl := _ChronicleFormat.format_date_short(String(plr.get("date", "")), int(plr.get("tick", -1)))
 	top_row.add_child(_lbl("%s  |  Seed %d  |  %s → %s (+%dd)" % [
 		String(sc.get("preset", "")),
 		int(sc.get("seed", 1)),
-		String(sc.get("baseline_date", "")),
-		String(plr.get("date", "")),
+		base_date_lbl,
+		end_date_lbl,
 		int(sc.get("forward_days", 0)),
 	], 14, Color("#9eb4d6")))
 
@@ -632,10 +669,12 @@ func _render_ui() -> void:
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sub_row.add_child(sp2)
-	sub_row.add_child(_lbl("Control H=%s   ≠   Player H=%s" % [
+	var hash_cmp := "≠" if diverged else "="
+	sub_row.add_child(_lbl("Control H=%s   %s   Player H=%s" % [
 		String(ctl.get("state_hash", "")),
+		hash_cmp,
 		String(plr.get("state_hash", "")),
-	], 13, Color("#7dd3fc")))
+	], 13, Color("#7dd3fc") if diverged else Color("#6ee787")))
 
 	# 2. Middle Row: Left = 8-Good Price Delta Table, Right = Situation & Settlement Impact
 	var mid_row := HBoxContainer.new()
@@ -675,8 +714,12 @@ func _render_ui() -> void:
 		grid.add_child(_lbl("%.2f" % float(pd["player_price"]), 13, d_col if (is_up or is_dn) else Color("#e8edf5")))
 		grid.add_child(_lbl("%+.2f" % delta, 13, d_col))
 		grid.add_child(_lbl("%+.1f%%" % pct, 13, d_col))
-		var b_shift := "%s → %s" % [String(pd["control_band"]).to_upper(), String(pd["player_band"]).to_upper()]
-		grid.add_child(_badge(b_shift, Color("#7c241d") if is_up else (Color("#1d5c38") if is_dn else Color("#242d3f")), Color("#f7f2e8")))
+		var c_band := String(pd["control_band"]).to_upper()
+		var p_band := String(pd["player_band"]).to_upper()
+		var band_changed := (c_band != p_band)
+		var b_shift := "%s → %s" % [c_band, p_band]
+		var band_bg := (Color("#7c241d") if is_up else Color("#1d5c38")) if band_changed else Color("#242d3f")
+		grid.add_child(_badge(b_shift, band_bg, Color("#f7f2e8")))
 
 	# Highlight bar for top price mover
 	var top_pd := {}
@@ -692,16 +735,20 @@ func _render_ui() -> void:
 		var bvb := VBoxContainer.new()
 		bvb.add_theme_constant_override(&"separation", 4)
 		bar_box.add_child(bvb)
-		bvb.add_child(_lbl("Peak Price Shock: %s  (Control %.2f → Player %.2f, Stock %.0f → %.0f)" % [
+		var c_stk := _ChronicleFormat.format_int_commas(int(round(float(top_pd["control_stock"]))))
+		var p_stk := _ChronicleFormat.format_int_commas(int(round(float(top_pd["player_stock"]))))
+		bvb.add_child(_lbl("Peak Price Shock: %s  (Control %.2f → Player %.2f, Stock %s → %s)" % [
 			String(top_pd["label"]),
 			float(top_pd["control_price"]),
 			float(top_pd["player_price"]),
-			float(top_pd["control_stock"]),
-			float(top_pd["player_stock"]),
+			c_stk,
+			p_stk,
 		], 13, Color("#ffdf9e")))
 		var max_p := maxf(0.1, maxf(float(top_pd["control_price"]), float(top_pd["player_price"])))
+		var top_delta := float(top_pd["delta"])
+		var plr_col := Color("#ff7b72") if top_delta > 0.005 else (Color("#6ee787") if top_delta < -0.005 else Color("#58b8ff"))
 		bvb.add_child(_bar_row("Control", float(top_pd["control_price"]) / max_p, Color("#58b8ff"), "%.2f" % float(top_pd["control_price"])))
-		bvb.add_child(_bar_row("Player ", float(top_pd["player_price"]) / max_p, Color("#ff7b72") if float(top_pd["delta"]) >= 0.0 else Color("#6ee787"), "%.2f" % float(top_pd["player_price"])))
+		bvb.add_child(_bar_row("Player ", float(top_pd["player_price"]) / max_p, plr_col, "%.2f" % float(top_pd["player_price"])))
 
 	# Right card: Situations, Settlement & Caravan Divergence
 	var impact_card := _dev_card(Color("#151b27"), Color("#2a354b"))
@@ -713,12 +760,12 @@ func _render_ui() -> void:
 	impact_card.add_child(i_vb)
 	i_vb.add_child(_lbl("SITUATION, SETTLEMENT & CARAVAN IMPACT", 16, Color("#ffd782")))
 
-	i_vb.add_child(_lbl("Summary: %d Worldline Events (max why depth %d)  |  %d Situation Diffs  |  %d Settlement Diffs  |  %d Caravan Diffs" % [
-		int(metrics.get("worldline_event_count", 0)),
+	i_vb.add_child(_lbl("Summary: %s (max why depth %d)  |  %s  |  %s  |  %s" % [
+		_ChronicleFormat.plural(int(metrics.get("worldline_event_count", 0)), "Worldline Event"),
 		int(metrics.get("max_why_depth", 0)),
-		int(metrics.get("situation_diff_count", 0)),
-		int(metrics.get("settlement_diff_count", 0)),
-		int(metrics.get("caravan_diff_count", 0)),
+		_ChronicleFormat.plural(int(metrics.get("situation_diff_count", 0)), "Situation Diff"),
+		_ChronicleFormat.plural(int(metrics.get("settlement_diff_count", 0)), "Settlement Diff"),
+		_ChronicleFormat.plural(int(metrics.get("caravan_diff_count", 0)), "Caravan Diff"),
 	], 12, Color("#9eb4d6"), true))
 
 	var sdiffs: Array = report.get("situation_diffs", [])
@@ -738,38 +785,44 @@ func _render_ui() -> void:
 				hdr_s.add_child(_badge("WORLDLINE", Color("#9a2c20"), Color("#fff7e8")))
 			hdr_s.add_child(_badge(String(sd["diff_kind"]).to_upper(), Color("#2e4466"), Color("#d6e6ff")))
 			hdr_s.add_child(_lbl("%s @ %s" % [String(sd["kind"]).replace("_", " ").capitalize(), String(sd["settlement_name"])], 13, Color("#f2ead8")))
-			var c_days_s := "—" if int(sd["control_days"]) < 0 else "%dd" % int(sd["control_days"])
-			var p_days_s := "—" if int(sd["player_days"]) < 0 else "%dd" % int(sd["player_days"])
-			rvb.add_child(_lbl("State: %s → %s   |   Clock Remaining: %s → %s" % [
-				String(sd["control_state"]).to_upper(),
-				String(sd["player_state"]).to_upper(),
-				c_days_s,
-				p_days_s,
-			], 12, Color("#c6d2e6")))
+			var c_st := String(sd["control_state"]).to_upper()
+			var p_st := String(sd["player_state"]).to_upper()
+			var c_days_i := int(sd["control_days"])
+			var p_days_i := int(sd["player_days"])
+			var c_days_s := "%dd" % c_days_i if (c_st == "OPEN" and c_days_i >= 0) else "—"
+			var p_days_s := "%dd" % p_days_i if (p_st == "OPEN" and p_days_i >= 0) else "—"
+			var detail_txt := "State: %s → %s" % [c_st, p_st]
+			if c_days_s != "—" or p_days_s != "—":
+				detail_txt += "   |   Clock Remaining: %s → %s" % [c_days_s, p_days_s]
+			rvb.add_child(_lbl(detail_txt, 12, Color("#c6d2e6")))
 			i_vb.add_child(row_card)
 
-	for st_d in (report.get("settlement_diffs", []) as Array).slice(0, 2):
-		var scard := _dev_card(Color("#192130"), Color("#33415c"))
-		scard.add_child(_lbl("Settlement %s: FoodSec %.0f%% → %.0f%%  |  Unrest %.0f%% → %.0f%%  |  Ruined %+d" % [
-			String(st_d["name"]),
+	var st_diffs: Array = report.get("settlement_diffs", [])
+	for st_d in st_diffs.slice(0, 2):
+		var scard := _dev_card(Color("#192130"), Color("#8c3b24") if (bool(st_d.get("famine_player", false)) and not bool(st_d.get("famine_control", false))) else Color("#33415c"))
+		var s_parts: Array[String] = []
+		s_parts.append("FoodSec %.0f%% → %.0f%%" % [
 			float(st_d["food_security_control"]) * 100.0,
 			float(st_d["food_security_player"]) * 100.0,
+		])
+		s_parts.append("Unrest %.0f%% → %.0f%%" % [
 			float(st_d["unrest_control"]) * 100.0,
 			float(st_d["unrest_player"]) * 100.0,
-			int(st_d["ruined_delta"]),
-		], 12, Color("#d4deee"), true))
+		])
+		var fam_c := bool(st_d.get("famine_control", false))
+		var fam_p := bool(st_d.get("famine_player", false))
+		if fam_c != fam_p:
+			s_parts.append("Famine: %s → %s" % ["YES" if fam_c else "NO", "YES" if fam_p else "NO"])
+		var r_delta := int(st_d.get("ruined_delta", 0))
+		if r_delta != 0:
+			s_parts.append("Ruined %+d" % r_delta)
+		scard.add_child(_lbl("Settlement %s: %s" % [String(st_d["name"]), "  |  ".join(s_parts)], 12, Color("#d4deee"), true))
 		i_vb.add_child(scard)
 
-	for cd in (report.get("caravan_diffs", []) as Array).slice(0, 1):
+	var car_limit := 2 if st_diffs.is_empty() else 1
+	for cd in (report.get("caravan_diffs", []) as Array).slice(0, car_limit):
 		var ccard := _dev_card(Color("#192130"), Color("#33415c"))
-		ccard.add_child(_lbl("Caravan #%d: %s (%s) → %s (%s)  |  Cargo Delta %+.1f" % [
-			int(cd["id"]) & 0xFFFFFFFF,
-			String(cd["control_status"]).to_upper(),
-			String(cd["control_dest_name"]),
-			String(cd["player_status"]).to_upper(),
-			String(cd["player_dest_name"]),
-			float(cd["cargo_delta"]),
-		], 12, Color("#b8d4f0"), true))
+		ccard.add_child(_lbl(_format_caravan_diff_line(cd), 12, Color("#b8d4f0"), true))
 		i_vb.add_child(ccard)
 
 	# 3. Bottom Row: Left = Worldline Causal Graph (why()), Right = Chronicle Book Side-by-Side Diff
@@ -813,7 +866,7 @@ func _render_ui() -> void:
 			for hi in mini(4, wchain.size()):
 				var prefix := "● " if hi == 0 else ("   ".repeat(hi) + "↳ caused by: ")
 				var hcol := Color("#fff0d4") if hi == 0 else (Color("#ff9e78") if hi == wchain.size() - 1 else Color("#c9d4e6"))
-				wcv.add_child(_lbl(prefix + String(wchain[hi]), 12, hcol, true))
+				wcv.add_child(_lbl(prefix + _ChronicleFormat.format_why_line(String(wchain[hi])), 12, hcol, true))
 			w_vb.add_child(wc)
 
 	var book_card := _dev_card(Color("#151b27"), Color("#2a354b"))
@@ -836,22 +889,52 @@ func _render_ui() -> void:
 	c_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(c_box)
 	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override(&"separation", 4)
+	cv.add_theme_constant_override(&"separation", 5)
 	c_box.add_child(cv)
 	cv.add_child(_lbl("CONTROL ANNALS (No Deed)", 12, Color("#7dd3fc")))
 	for ln in (bdiff.get("control_annals_excerpt", []) as Array).slice(0, 4):
-		cv.add_child(_lbl("• " + String(ln), 11, Color("#b8c4d8"), true))
+		cv.add_child(_bullet_row(String(ln), 11, Color("#b8c4d8")))
 
 	var p_box := _dev_card(Color("#241d1c"), Color("#8c3b24"))
 	p_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cols.add_child(p_box)
 	var pv := VBoxContainer.new()
-	pv.add_theme_constant_override(&"separation", 4)
+	pv.add_theme_constant_override(&"separation", 5)
 	p_box.add_child(pv)
 	pv.add_child(_lbl("PLAYER WORLDLINE ANNALS", 12, Color("#ffb370")))
 	for ln in (bdiff.get("player_annals_excerpt", []) as Array).slice(0, 4):
 		var s := String(ln)
-		pv.add_child(_lbl("• " + s, 11, Color("#ffe39e") if s.find("[WORLDLINE]") != -1 else Color("#d2c8be"), true))
+		pv.add_child(_bullet_row(s, 11, Color("#ffe39e") if s.find("[WORLDLINE]") != -1 else Color("#d2c8be")))
+
+
+static func _format_caravan_diff_line(cd: Dictionary) -> String:
+	var parts: Array[String] = []
+	parts.append("Caravan #%d: %s (%s) → %s (%s)" % [
+		int(cd["id"]) & 0xFFFFFFFF,
+		String(cd["control_status"]).to_upper(),
+		String(cd["control_dest_name"]),
+		String(cd["player_status"]).to_upper(),
+		String(cd["player_dest_name"]),
+	])
+	var cdelta := float(cd.get("cargo_delta", 0.0))
+	var cd_days := int(cd.get("cooldown_delta_days", 0))
+	if absf(cdelta) >= 0.05 or cd_days == 0:
+		parts.append("Cargo Delta %+.1f" % cdelta)
+	if cd_days != 0:
+		var cd_lbl := "Rebuild Cooldown" if (String(cd["player_status"]) == "idle" and cd_days > 0) else "Schedule"
+		parts.append("%s %+dd" % [cd_lbl, cd_days])
+	return "  |  ".join(parts)
+
+
+static func _bullet_row(txt: String, sz: int, col: Color) -> HBoxContainer:
+	var hb := HBoxContainer.new()
+	hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hb.add_theme_constant_override(&"separation", 5)
+	var b := _lbl("•", sz, col)
+	b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	hb.add_child(b)
+	hb.add_child(_lbl(txt, sz, col, true))
+	return hb
 
 
 static func _dev_card(bg: Color, bdr: Color) -> PanelContainer:

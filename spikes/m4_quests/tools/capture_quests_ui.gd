@@ -12,6 +12,7 @@ const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 const _QuestDirector = preload("res://quests/quest_director.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const CAP_W := 1600
 const CAP_H := 900
@@ -22,6 +23,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if not ClassDB.class_exists("Chronicle"):
+		push_error("Chronicle GDExtension not loaded; run --headless --import first.")
+		quit(1)
+		return
 	DisplayServer.window_set_size(Vector2i(960, 540))
 	root.unfocusable = true
 	AudioServer.set_bus_mute(0, true)
@@ -64,35 +69,55 @@ func _capture_book_and_quests() -> void:
 	if not threat_q.is_empty():
 		dir.deed_kill_bandit_captain(ch, 0, s4, int(threat_q["situation_id"]), log)
 
-	# Advance day-by-day until we have:
-	#   - a real active quest past midpoint (pressing/critical visible clock bar + complication), AND
-	#   - a real organically MOOT quest with its Chronicle why() cause!
+	# Advance day-by-day until Slot 0's OWN journal genuinely contains:
+	#   - a real active tracked quest past midpoint (pressing/critical visible clock bar + complication),
+	#   - a real resolved Worldline quest tracked by Slot 0 (Belorgard's cleared threat), AND
+	#   - a real organically MOOT quest that Slot 0 ACCEPTED and that resolved without player intervention!
 	var active_with_comp := {}
 	var resolved_wl_q := {}
 	var moot_q := {}
-	for _day in range(1, 20):
+	for _day in range(1, 26):
 		ch.advance_days(1)
 		dir.sync(ch, log, 0)
-		var best_prog := -1.0
 		for q: Dictionary in dir.get_quests_by_state("active"):
 			log.accept_quest(0, q, int(ch.get_tick()))
+
+		var best_prog := -1.0
+		active_with_comp = {}
+		for entry: Dictionary in log.get_entries(0, "active"):
+			var q := dir.get_quest(String(entry["quest_id"]))
+			if q.is_empty():
+				continue
 			var prog := float((q.get("clock", {}) as Dictionary).get("progress", 0.0))
 			if not (q.get("active_complication", {}) as Dictionary).is_empty() and prog > best_prog:
 				best_prog = prog
 				active_with_comp = q
-		for q: Dictionary in dir.get_quests_by_state("resolved"):
-			if bool(q.get("player_linked", false)):
+		for entry: Dictionary in log.get_entries(0, "completed"):
+			var q := dir.get_quest(String(entry["quest_id"]))
+			if not q.is_empty() and bool(q.get("player_linked", false)):
 				resolved_wl_q = q
-		for q: Dictionary in dir.get_quests_by_state("moot"):
-			if not String(q.get("moot_cause", "")).is_empty():
+		for entry: Dictionary in log.get_entries(0, "moot"):
+			var q := dir.get_quest(String(entry["quest_id"]))
+			if not q.is_empty() and not String(q.get("moot_cause", "")).is_empty():
 				moot_q = q
 		if best_prog >= 0.40 and not resolved_wl_q.is_empty() and not moot_q.is_empty():
 			break
 
 	if active_with_comp.is_empty():
-		var act_list := dir.get_quests_by_state("active")
-		if not act_list.is_empty():
-			active_with_comp = act_list[0]
+		for entry: Dictionary in log.get_entries(0, "active"):
+			var q := dir.get_quest(String(entry["quest_id"]))
+			if not q.is_empty():
+				active_with_comp = q
+				break
+
+	if not active_with_comp.is_empty():
+		log.record_rumor(0, {
+			"rumor_id": "rumor_" + String(active_with_comp["quest_id"]),
+			"situation_id": int(active_with_comp.get("situation_id", 0)),
+			"settlement_id": int(active_with_comp.get("settlement_id", s4)),
+			"tick": int(ch.get_tick()),
+			"text": String((active_with_comp.get("surfaces", {}) as Dictionary).get("ambient_rumour", "")),
+		})
 
 	# Render into a dedicated native 1600x900 SubViewport (immune to OS DPI / taskbar clamping!)
 	var svp := SubViewport.new()
@@ -137,7 +162,8 @@ func _capture_book_and_quests() -> void:
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top_hb.add_child(sp)
 	top_hb.add_child(_lbl("Old Empire (Seed 1)  |  %s  |  Belorgard  |  H=%s" % [
-		String(ch.get_date()), String(ch.state_hash())
+		_ChronicleFormat.format_date_short(String(ch.get_date()), int(ch.get_tick())),
+		String(ch.state_hash()),
 	], 13, Color("#d4bc94")))
 
 	# Main Split Row
@@ -322,7 +348,8 @@ func _build_active_quest_card(q: Dictionary) -> PanelContainer:
 	for a in surf.get("approaches", []):
 		if a is Dictionary:
 			app_names.append(String(a["approach"]).capitalize())
-	vb.add_child(_lbl("Template: %s  |  Approaches: %s" % [String(q.get("template_id", "")), ", ".join(app_names)], 11, Color("#b8a58a")))
+	var twist_lbl := String(q.get("template_id", "")).replace("_", " ").capitalize()
+	vb.add_child(_lbl("Story Twist: %s  |  Approaches: %s" % [twist_lbl, ", ".join(app_names)], 11, Color("#b8a58a")))
 	return card
 
 
@@ -338,14 +365,14 @@ func _build_resolved_quest_card(q: Dictionary) -> PanelContainer:
 	vb.add_child(top)
 	top.add_child(_badge("RESOLVED", Color("#226b3f"), Color("#f2fff6")))
 	top.add_child(_badge("WORLDLINE", Color("#8c2318"), Color("#fff4dc")))
-	top.add_child(_lbl("%s — %s" % [String(surf.get("title", "")), String(q.get("settlement_name", ""))], 14, Color("#e4f7ea")))
+	top.add_child(_lbl(_format_card_title(String(surf.get("title", "")), String(q.get("settlement_name", ""))), 14, Color("#e4f7ea")))
 
 	vb.add_child(_lbl("Thanks: \"%s\"" % String(surf.get("giver_thanks", "")), 12, Color("#bfe2cb"), true))
 	var why_arr: Array = q.get("why", [])
 	if not why_arr.is_empty():
-		vb.add_child(_lbl("Chronicle Cause: " + String(why_arr[0]), 11, Color("#98caa8"), true))
+		vb.add_child(_lbl("Chronicle Cause: " + _ChronicleFormat.format_why_line(String(why_arr[0])), 11, Color("#98caa8"), true))
 		if why_arr.size() >= 2:
-			vb.add_child(_lbl("   ↳ " + String(why_arr[1]), 11, Color("#88b898"), true))
+			vb.add_child(_lbl("   ↳ " + _ChronicleFormat.format_why_line(String(why_arr[1])), 11, Color("#88b898"), true))
 	return card
 
 
@@ -360,14 +387,20 @@ func _build_moot_quest_card(q: Dictionary) -> PanelContainer:
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
 	top.add_child(_badge("MOOT (RESOLVED WITHOUT PLAYER)", Color("#6b5848"), Color("#f7efe4")))
-	top.add_child(_lbl("%s — %s" % [String(surf.get("title", "")), String(q.get("settlement_name", ""))], 14, Color("#e8dfd2")))
+	top.add_child(_lbl(_format_card_title(String(surf.get("title", "")), String(q.get("settlement_name", ""))), 14, Color("#e8dfd2")))
 
 	vb.add_child(_lbl("Rumor: \"%s\"" % String(surf.get("giver_moot", "")), 12, Color("#d4c7b4"), true))
 	vb.add_child(_lbl("Chronicle Cause (view.why): %s" % String(q.get("moot_cause", "")), 12, Color("#f2be7e"), true))
 	var why_arr: Array = q.get("why", [])
 	if not why_arr.is_empty():
-		vb.add_child(_lbl("   ↳ Event: " + String(why_arr[0]), 11, Color("#b8ab9a"), true))
+		vb.add_child(_lbl("   ↳ Event: " + _ChronicleFormat.format_why_line(String(why_arr[0])), 11, Color("#b8ab9a"), true))
 	return card
+
+
+static func _format_card_title(title: String, settlement_name: String) -> String:
+	if settlement_name.is_empty() or title.findn(settlement_name) != -1:
+		return title
+	return "%s — %s" % [title, settlement_name]
 
 
 # ------------------------------------------------------------------ Helpers

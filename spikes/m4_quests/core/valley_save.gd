@@ -16,6 +16,8 @@ const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
 
 const BUNDLE_FORMAT := "realm-m4-valley-save"
 const BUNDLE_VERSION := 1
+const MAX_SAFE_JSON_INT := 9007199254740991
+const I64_TAG_KEY := "__i64__"
 
 
 static func save_bundle(base_path: String, chronicle: Object, director: _QuestDirector, quest_log: _PlayerQuestLog, delta_context := {}) -> Dictionary:
@@ -48,14 +50,15 @@ static func save_bundle(base_path: String, chronicle: Object, director: _QuestDi
 		"player_quest_log": quest_log.to_dict(),
 		"quest_director": director.to_dict(),
 	}
-	var canonical := JSON.stringify(_canonicalize(payload), "", true)
+	var safe_payload: Dictionary = _encode_json_safe(payload)
+	var canonical := JSON.stringify(_canonicalize(safe_payload), "", true)
 	var bundle_sha := canonical.sha256_text()
 
 	var envelope := {
 		"format": BUNDLE_FORMAT,
 		"version": BUNDLE_VERSION,
 		"bundle_sha256": bundle_sha,
-		"payload": payload,
+		"payload": safe_payload,
 	}
 	var fa := FileAccess.open(meta_path, FileAccess.WRITE)
 	if fa == null:
@@ -96,6 +99,7 @@ static func load_bundle(base_path: String, schema_path: String, chronicle: Objec
 	var actual_bundle_sha := JSON.stringify(_canonicalize(payload), "", true).sha256_text()
 	if expected_bundle_sha.is_empty() or actual_bundle_sha != expected_bundle_sha:
 		return {"ok": false, "error": "Save bundle checksum mismatch (metadata corrupted or tampered)"}
+	payload = _decode_json_safe(payload)
 
 	var sav_file := String(payload.get("chronicle_file", ""))
 	var sav_path := abs_base.get_base_dir().path_join(sav_file)
@@ -120,9 +124,11 @@ static func load_bundle(base_path: String, schema_path: String, chronicle: Objec
 	if loaded_hash != expected_hash:
 		return {"ok": false, "error": "Loaded Chronicle state_hash mismatch (%s != %s)" % [loaded_hash, expected_hash]}
 
-	if not quest_log.from_dict(payload.get("player_quest_log", {})):
+	var log_payload: Variant = payload.get("player_quest_log", {})
+	if not (log_payload is Dictionary) or not quest_log.from_dict(log_payload):
 		return {"ok": false, "error": "Failed to restore PlayerQuestLog from save bundle"}
-	if not director.from_dict(payload.get("quest_director", {})):
+	var dir_payload: Variant = payload.get("quest_director", {})
+	if not (dir_payload is Dictionary) or not director.from_dict(dir_payload):
 		return {"ok": false, "error": "Failed to restore QuestDirector from save bundle"}
 
 	return {
@@ -153,14 +159,14 @@ static func inspect_rlmsave_header(sav_path: String) -> Dictionary:
 
 	# Skip 3 length-prefixed strings: theme, build, knob_text
 	for _s in 3:
-		if pos + 4 > bytes.size():
+		if pos > bytes.size() - 4:
 			return {"ok": false, "error": "Truncated header string length"}
 		var slen := _u32(bytes, pos); pos += 4
-		if pos + slen > bytes.size():
+		if slen < 0 or slen > bytes.size() - pos:
 			return {"ok": false, "error": "Truncated header string body"}
 		pos += slen
 
-	if pos + 16 > bytes.size():
+	if pos > bytes.size() - 16:
 		return {"ok": false, "error": "Truncated header cursor/hash"}
 	pos += 16  # journal_cursor + state_hash
 
@@ -169,14 +175,14 @@ static func inspect_rlmsave_header(sav_path: String) -> Dictionary:
 	var anml_rows := 0
 	var anml_bytes_per_row := 0
 
-	while pos + 20 <= bytes.size():
+	while pos <= bytes.size() - 20:
 		var tag := bytes.slice(pos, pos + 4).get_string_from_ascii(); pos += 4
 		var ver := _u16(bytes, pos); pos += 2
 		var _flags := _u16(bytes, pos); pos += 2
 		var clen := _i64(bytes, pos); pos += 8
 		var _crc := _u32(bytes, pos); pos += 4
-		if clen < 0 or pos + clen > bytes.size():
-			return {"ok": false, "error": "Truncated chunk " + tag}
+		if clen < 0 or clen > bytes.size() - pos:
+			return {"ok": false, "error": "Truncated or invalid chunk length for " + tag}
 		chunks.append(tag)
 		chunk_versions[tag] = ver
 		if tag == "ANML" and clen >= 4:
@@ -185,8 +191,15 @@ static func inspect_rlmsave_header(sav_path: String) -> Dictionary:
 				anml_bytes_per_row = int((clen - 4) / anml_rows)
 		pos += clen
 
+	var ok := (pos == bytes.size() and chunks.size() >= 16)
+	var err := ""
+	if pos != bytes.size():
+		err = "Trailing bytes after RLMSAVE chunks (%d byte(s) remaining)" % (bytes.size() - pos)
+	elif chunks.size() < 16:
+		err = "Too few RLMSAVE chunks (%d < 16)" % chunks.size()
 	return {
-		"ok": pos == bytes.size() and chunks.size() >= 16,
+		"ok": ok,
+		"error": err,
 		"format_version": fmt_ver,
 		"contract_major": c_maj,
 		"contract_minor": c_min,
@@ -199,10 +212,50 @@ static func inspect_rlmsave_header(sav_path: String) -> Dictionary:
 
 
 static func _sha256_bytes(bytes: PackedByteArray) -> String:
+	if bytes.is_empty():
+		return "".sha256_text()
 	var hc := HashingContext.new()
 	hc.start(HashingContext.HASH_SHA256)
 	hc.update(bytes)
 	return hc.finish().hex_encode()
+
+
+static func _encode_json_safe(v: Variant) -> Variant:
+	if v is Dictionary:
+		var out := {}
+		for k in (v as Dictionary).keys():
+			out[k] = _encode_json_safe(v[k])
+		return out
+	if v is Array:
+		var out := []
+		for item in v:
+			out.append(_encode_json_safe(item))
+		return out
+	if v is int:
+		var iv := int(v)
+		if iv > MAX_SAFE_JSON_INT or iv < -MAX_SAFE_JSON_INT:
+			return {I64_TAG_KEY: str(iv)}
+		return iv
+	return v
+
+
+static func _decode_json_safe(v: Variant) -> Variant:
+	if v is Dictionary:
+		var d: Dictionary = v
+		if d.size() == 1 and d.has(I64_TAG_KEY):
+			var raw_s := String(d[I64_TAG_KEY])
+			if raw_s.is_valid_int():
+				return raw_s.to_int()
+		var out := {}
+		for k in d.keys():
+			out[k] = _decode_json_safe(d[k])
+		return out
+	if v is Array:
+		var out := []
+		for item in v:
+			out.append(_decode_json_safe(item))
+		return out
+	return v
 
 
 static func _u16(b: PackedByteArray, off: int) -> int:
@@ -237,7 +290,7 @@ static func _canonicalize(v: Variant) -> Variant:
 		return str(v)
 	if v is float:
 		var f := float(v)
-		if is_finite(f) and absf(f - roundf(f)) < 1e-9 and absf(f) < 9e15:
+		if is_finite(f) and absf(f - round(f)) < 1e-9 and absf(f) <= float(MAX_SAFE_JSON_INT):
 			return str(int(round(f)))
 		return "%.6f" % f
 	return v

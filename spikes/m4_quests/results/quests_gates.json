@@ -17,7 +17,17 @@
     },
     {
       "gate": "Q1",
-      "msg": "Negative control: corrupt template/tokens (3 leaked) and missing kind caught cleanly",
+      "msg": "Negative control: corrupt tokens (3 leaked), dev-doc leaks (4 caught), and missing kind rejected cleanly",
+      "ok": true
+    },
+    {
+      "gate": "Q1",
+      "msg": "Zero dev-doc/token/grammar/pronoun leaks across 28/28 M4 templates + 805 live quests (seeds 1..5); wolf subkind=1 consistent (leaks=0)",
+      "ok": true
+    },
+    {
+      "gate": "Q1",
+      "msg": "Edge-case safety: missing settlement ('Unknown Settlement'/'a neighbouring town') avoids hardcoded names & negative clocks clamp to 0",
       "ok": true
     },
     {
@@ -42,7 +52,17 @@
     },
     {
       "gate": "Q2",
-      "msg": "Organic MOOT transition recorded cleanly with why() cause & Slot 1 untouched (q_720575940379280302 (find_missing @ Uliias, y8+4d): cause='y  8 m01  SITUATION missing_person opens in Uliias')",
+      "msg": "Organic MOOT transition recorded cleanly with non-self-referential why() cause & Slot 1 untouched (q_720575940379280302 (find_missing @ Uliias, y8+4d): cause='Resolved organically in Uliias — the missing person was found or returned home without player intervention')",
+      "ok": true
+    },
+    {
+      "gate": "Q2",
+      "msg": "Tick stability: closed_tick (4152960) & active_complication.surfaced_tick (4147200) do not drift across subsequent sync() calls",
+      "ok": true
+    },
+    {
+      "gate": "Q2",
+      "msg": "PlayerQuestLog guards: reject accept(moot), reject terminal overwrites, reject pin(closed), reject negative slot IDs",
       "ok": true
     },
     {
@@ -76,6 +96,11 @@
       "ok": true
     },
     {
+      "gate": "Q3",
+      "msg": "WorldlineView UI regressions: closed clocks hidden, Famine NO->YES shown, Ruined +0 hidden, '=' on IDENTICAL, raid_caravan diff prioritized, no tmp_wl in res://results",
+      "ok": true
+    },
+    {
       "gate": "Q4",
       "msg": "Chronicle joined 2 distinct PlayerSlots (slot0=72057594037928218, slot1=72057594037928219)",
       "ok": true
@@ -88,6 +113,21 @@
     {
       "gate": "Q4",
       "msg": "Reverse isolation: Slot 1 quest acceptance & bookmarking never mutate Slot 0",
+      "ok": true
+    },
+    {
+      "gate": "Q4",
+      "msg": "Inactive/departed slot rejection: player_leave(1) blocks deeds & commands cleanly (grain 0.25 -> 0.25, shortages=0)",
+      "ok": true
+    },
+    {
+      "gate": "Q4",
+      "msg": "Shared-quest multiplayer attribution: acting Slot 0 -> completed (player_linked=true), non-acting Slot 1 -> moot ('Resolved by Brana of Lorarwyn (Slot 0)')",
+      "ok": true
+    },
+    {
+      "gate": "Q4",
+      "msg": "ChronicleBook regressions: valley Worldline deed surfaced=true, rumor idx=1 (Folio 1), no closed clocks=true, realm='The Empire of Zanilstead', CLI spacing normalized",
       "ok": true
     },
     {
@@ -107,7 +147,7 @@
     },
     {
       "gate": "Q5",
-      "msg": "Reload reproduces bit-identical state_hash (0x23ab2aada9fa6cd0), 8-good prices, situations, worldline() flags, 2-slot logs & Chronicle Book",
+      "msg": "Reload reproduces bit-identical state_hash (0x23ab2aada9fa6cd0), 8-good prices, situations, worldline() flags, 2-slot logs, Chronicle Book, raw int64 (>9e15), & exact QuestDirector round-trip",
       "ok": true
     },
     {
@@ -121,16 +161,21 @@
       "ok": true
     },
     {
+      "gate": "Q5",
+      "msg": "Adversarial save/load hardening: clen=0x7FFFFFFFFFFFFFFF failed in <200ms, trailing +10B error='Trailing bytes after RLMSAVE chunks (10 byte(s) remaining)', 0-byte SHA clean, malformed from_dict rejected",
+      "ok": true
+    },
+    {
       "gate": "Q6",
-      "msg": "Two independent runs produce 100% identical quest IDs/templates/text, Chronicle Book (7501 chars), Worldline JSON & state_hash (0xb0bdb5d0a10dd2da)",
+      "msg": "Two independent runs produce 100% identical quest IDs/templates/text, Chronicle Book (7084 chars), Worldline JSON & state_hash (0xb0bdb5d0a10dd2da)",
       "ok": true
     }
   ],
-  "elapsed_ms": 21865,
+  "elapsed_ms": 62062,
   "failed": 0,
-  "passed": 25,
+  "passed": 34,
   "summary": {
-    "q2_moot_sample": "q_720575940379280302 (find_missing @ Uliias, y8+4d): cause='y  8 m01  SITUATION missing_person opens in Uliias'",
+    "q2_moot_sample": "q_720575940379280302 (find_missing @ Uliias, y8+4d): cause='Resolved organically in Uliias — the missing person was found or returned home without player intervention'",
     "worldline_proofs": {
       "burn_granary": {
         "control_grain": 0.249603271484375,
@@ -171,5 +216,5 @@
       }
     }
   },
-  "total": 25
+  "total": 34
 }

@@ -8,15 +8,13 @@ extends RefCounted
 
 const _QuestData = preload("res://quests/quest_data.gd")
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const TICKS_PER_DAY := 1440
 const TICKS_PER_MONTH := 43200
 const TICKS_PER_YEAR := 518400
 
-const MONTH_NAMES: Array[String] = [
-	"Firstthaw", "Seedmoon", "Blossom", "Highsun", "Haytide", "Reapmoon",
-	"Ciderfall", "Leafshed", "Frostcome", "Darkmoon", "Midwinter", "Snowend"
-]
+const MONTH_NAMES: Array[String] = _ChronicleFormat.MONTH_NAMES
 
 const TAVERN_NAMES: Array[String] = [
 	"The Hearth & Barrel", "The Crooked Lantern", "The Millwheel Inn",
@@ -28,13 +26,95 @@ const RIVAL_NAMES: Array[String] = [
 	"Hilda Greycloak", "Tovin Redspear", "Sera Thornhill"
 ]
 
+const MALE_GIVEN_NAMES: Array[String] = [
+	"Aldric", "Cedric", "Fulk", "Hamon", "Jory", "Leofric", "Njal", "Odo",
+	"Sigurd", "Ulf", "Yvain", "Ansel", "Corwin", "Emeric", "Frey", "Godric",
+	"Ivo", "Osric", "Aldwin", "Bram", "Alden", "Tovin", "Hal"
+]
+
+const FEMALE_GIVEN_NAMES: Array[String] = [
+	"Brana", "Dagna", "Edda", "Gisla", "Isolde", "Katla", "Maud", "Petra",
+	"Ragna", "Thora", "Bertha", "Delia", "Hilde", "Juta", "Maren", "Hilda", "Sera"
+]
+
+const COMPLICATION_TITLES := {
+	"shortage:feud": "Accusations of Hoarding",
+	"shortage:heresy": "Doomsday Preacher",
+	"shortage:threat": "Desperate Brigands",
+	"feud:debt": "Hired Muscle on Credit",
+	"feud:threat": "Sellswords Gone Rogue",
+	"feud:missing_person": "Runaway Heirs",
+	"threat:missing_person": "Taken in the Raid",
+	"threat:plot_forming": "Hidden Patron",
+	"threat:shortage": "Raided Stores",
+	"debt:feud": "Bitter Seizure",
+	"debt:missing_person": "Debtor in Flight",
+	"debt:lost_item": "Heirloom Sold On",
+	"missing_person:threat": "Tracks to a Lair",
+	"missing_person:feud": "Elopement & Bad Blood",
+	"missing_person:heresy": "Chalk on the Lintel",
+	"caravan_missing:threat": "Raiders Holding the Road",
+	"caravan_missing:shortage": "Empty Market Stalls",
+	"caravan_missing:debt": "Creditors at the Gate",
+}
+
+const COMPLICATION_PROSE := {
+	"shortage:feud": "Hungry households in #place# accuse the local merchants of hoarding #good#, and tempers are flaring in the market.",
+	"shortage:heresy": "A wandering preacher in #place# declares the empty stores are heaven's judgment, drawing a restless crowd.",
+	"shortage:threat": "Desperate folk driven out by the shortage have set up a brigand camp along the road outside #place#.",
+	"feud:debt": "One of the feuding houses in #place# has fallen deep into debt to hire armed kinsmen.",
+	"feud:threat": "The hired blades brought into #place# for the feud have begun preying on travellers along the road.",
+	"feud:missing_person": "A child of one feuding house has vanished from #place# — folk whisper they slipped away with kin from the rival hearth.",
+	"threat:missing_person": "During the latest raid near #place#, the attackers carried off a local townsfolk into the hills.",
+	"threat:plot_forming": "Captured supplies bear a lordly wax seal — someone of high rank is secretly funding the raiders troubling #place#.",
+	"threat:shortage": "Raiders struck the outlying barns and herds of #place#, leaving the town's stores dangerously thin.",
+	"debt:feud": "Bailiffs moving to seize collateral in #place# have turned a ledger dispute into open hostility between two households.",
+	"debt:missing_person": "Pressed past endurance by creditors, #debtor# has slipped out of #place# under cover of night.",
+	"debt:lost_item": "The pawned heirloom pledged in #place# has already been sold on to a passing pedlar.",
+	"missing_person:threat": "Lantern searchers outside #place# found fresh tracks leading straight toward a hostile camp beyond the ridge.",
+	"missing_person:feud": "Rumour spreads through #place# that #subject# fled willingly with a rival's kin, sparking bitter accusations between both families.",
+	"missing_person:heresy": "Strange chalk marks left near #subject#'s threshold point toward a secretive gathering outside #place#.",
+	"caravan_missing:threat": "The highwaymen who took #giver#'s wagons have entrenched themselves along the #origin# road, threatening all traffic to #goal#.",
+	"caravan_missing:shortage": "With #giver#'s cargo of #good# overdue from #origin#, market stalls in #goal# are beginning to run dry.",
+	"caravan_missing:debt": "With the wagons still unaccounted for, #giver#'s creditors in #goal# are pressing hard for repayment.",
+}
+
+const FALLBACK_BEAT_PROSE := {
+	"sympathetic_target.hook": "Smoke rises above the trees near #place#, and the watch warns that raiders are watching the road.",
+	"cursed_item.choice": "You weigh what to do with the blighted keepsake: hand it over as promised, seek a shrine to lift the hex, keep its strange power, or bury it deep.",
+	"doesnt_want_found.choice": "Now that you have found #subject#, the choice is yours: bring them home against their will, carry back the plain truth, tell a kind lie, or mend the rift.",
+	"double_hire.hire_A": "#subject0# draws you aside in #place# and presses silver into your palm to tip the quarrel their way.",
+	"hidden_culprit.choice": "With the hoarded stores uncovered in #place#, you must decide whether to expose the culprit to the #official#, throw the barn open to the crowd, demand hush money, or put the storehouse to the torch.",
+	"ticking_hostage.exchange": "At the appointed meeting ground outside #place#, you can pay the ransom, draw steel, or gamble on a clever ruse.",
+	"rival_adventurer.outcome": "Either #rival# beats you to the prize and boasts of it in every tavern of #place#, or you finish first and settle the score between you.",
+	"too_late_already.salvage": "The first blow has already fallen near #place#, yet what remains can still be saved if you act before dusk.",
+	"old_debt_old_wound.choice": "Returning the lost keepsake or speaking an honest apology at the old graveside could lay both grievances to rest at once.",
+	"love_across_lines.wedding_or_flight": "Bless their match and both families in #place# may yet share a feast table; force them to flee and both hearths will search the roads in grief.",
+	"the_price_of_mercy.return": "The soul you spared remembers your face on the roads around #place#, whether in gratitude, relapse, or bitter reckoning.",
+	"weather_turns.matter_answer": "The turning weather blocks the easy road to #place# — you must cross the flooded ford, cut through snowdrifts, douse the smouldering peat, or wait out the gale under cover.",
+	"ambition_ladder.return_favour": "Once raised to higher standing in #place#, your patron will either remember your service with favour or conveniently forget who opened the door.",
+	"the_informant.deal": "The informant asks a small favour in return for what they know — though whether their word holds true depends on how much honesty sits behind their smile.",
+	"the_last_heir.choice": "With the hidden claimant found near #place#, you can proclaim their birthright, guard their quiet life in secret, or sell the truth to their rivals.",
+	"siege_supply.ask": "Slip food, medicine, or urgent word past the cordon before the defenders of #place# break.",
+	"siege_supply.inside": "Inside the walls of #place#, lean rations show on every face; every sack brought through buys the town another week.",
+	"relic_chain.second_holder": "The next owner prizes the heirloom too dearly to part with it lightly — unless it was already pawned or laid to rest in the churchyard.",
+	"contest_champion.result": "Win cleanly on the green at #place# and the crowd cheers your name; fall short and the champion buys the next round; get caught cheating and the stocks await.",
+	"contest.result": "When the final bout ends at #place#, the judge awards the prize before the crowd — unless a rigged bout sends the culprit to the pillory.",
+	"dawn_execution.cell_visit": "In the cold lock-up of #place#, #condemned# speaks with bitter defiance, quiet remorse, or a secret worth hearing before dawn.",
+	"the_quiet_cult.choice": "By the standing stones outside #place#, you must decide whether to break up the rite, name the participants in town, steer them toward harmless ways, or step into the circle.",
+	"body_snatcher.choice": "In the cellar at #place#, you can expose the physician, return the dead in silence, or broker a lawful arrangement through the #official#.",
+	"gibbet_debt.choice": "At the crossroads outside #place#, you can settle the balance, cut down the dead under cover of dark, shame the creditor publicly, or petition the lord for mercy.",
+}
+
 var data: _QuestData
 var world_seed: int = 1
 var moot_sync_enabled: bool = true      # Set false ONLY for Gate Q2 negative control!
+var shared_party_credit: bool = false   # Default false: actor-attributed resolution (non-acting subscribers become moot).
 
 var _quests: Dictionary = {}            # quest_id: String -> materialized Quest Dictionary
 var _situation_index: Dictionary = {}   # situation_id: int -> quest_id: String
 var _slot_pending_seq: Dictionary = {}  # player_slot: int -> last submitted seq: int
+var _slot_actor_names: Dictionary = {}  # player_slot: int -> last known actor name: String
 
 
 func _init(quest_data: _QuestData = null, seed_val: int = 1) -> void:
@@ -68,14 +148,7 @@ static func _mix32(x: int) -> int:
 
 
 static func format_calendar_tick(tick: int) -> String:
-	if tick < 0:
-		return "unknown day"
-	var yr := tick / TICKS_PER_YEAR
-	var rem := tick % TICKS_PER_YEAR
-	var mo := rem / TICKS_PER_MONTH
-	var day := (rem % TICKS_PER_MONTH) / TICKS_PER_DAY + 1
-	var mname := MONTH_NAMES[clampi(mo, 0, MONTH_NAMES.size() - 1)]
-	return "Day %d of %s, Year %d" % [day, mname, yr]
+	return _ChronicleFormat.format_calendar_tick(tick)
 
 
 static func compute_urgency_tier(state: String, stage: String, ticks_remaining: int, days_remaining: int, progress: float, urgency: float) -> String:
@@ -119,10 +192,13 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 			continue
 		var sid := int(sit.get("id", 0))
 		var qid := "q_%d" % sid
-		var is_new := not _quests.has(qid)
+		var existing_q: Dictionary = _quests.get(qid, {})
+		var is_new := existing_q.is_empty()
 		var q := materialize_situation(sit, ctx, tick)
 		if q.is_empty():
 			continue
+		if not is_new:
+			_preserve_stable_ticks(q, existing_q)
 		_quests[qid] = q
 		_situation_index[sid] = qid
 		if is_new:
@@ -145,10 +221,13 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 				continue
 			var sid := int(sit.get("id", 0))
 			var qid := "q_%d" % sid
-			var prev_state := String((_quests[qid] as Dictionary).get("state", "")) if _quests.has(qid) else ""
+			var existing_q: Dictionary = _quests.get(qid, {})
+			var prev_state := String(existing_q.get("state", "")) if not existing_q.is_empty() else ""
 			var q := materialize_situation(sit, ctx, tick)
 			if q.is_empty():
 				continue
+			if not existing_q.is_empty():
+				_preserve_stable_ticks(q, existing_q)
 			var close_ev := int(sit.get("close_event", 0))
 			var head_ev := close_ev if close_ev != 0 else int(sit.get("event", 0))
 			var why_chain: Array = view.why(head_ev) if head_ev != 0 else sit.get("why", [])
@@ -157,10 +236,26 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 			q["why"] = _copy_str_array(why_chain)
 			q["why_events"] = why_events
 			q["player_linked"] = is_worldline
-			var cause_summary := _extract_cause_summary(why_chain, state_tok)
+			var cause_summary := _extract_cause_summary(why_chain, state_tok, sit_kind, String(q.get("settlement_name", "")))
 			q["moot_cause"] = cause_summary if state_tok == "moot" else ""
 			q["close_cause"] = cause_summary
-			q["closed_tick"] = tick
+
+			# Authoritative invariant closed_tick: never drift forward across subsequent sync() calls!
+			var closed_tick := tick
+			if prev_state != "" and prev_state != "active" and int(existing_q.get("closed_tick", -1)) >= 0:
+				closed_tick = int(existing_q["closed_tick"])
+			elif close_ev != 0 and not why_events.is_empty() and why_events[0] is Dictionary:
+				closed_tick = int((why_events[0] as Dictionary).get("tick", tick))
+			q["closed_tick"] = closed_tick
+
+			var resolver_slot := -1
+			var resolver_name := ""
+			if is_worldline and state_tok == "resolved":
+				var rinfo := _resolve_deed_actor_slot(chronicle, ctx, why_events)
+				resolver_slot = int(rinfo.get("slot", -1))
+				resolver_name = String(rinfo.get("name", ""))
+			q["resolved_by_slot"] = resolver_slot
+
 			_quests[qid] = q
 			_situation_index[sid] = qid
 
@@ -175,7 +270,8 @@ func sync(chronicle: Object, quest_log: _PlayerQuestLog = null, settlement_id: i
 					newly_failed.append(qid)
 				if quest_log != null:
 					quest_log.record_transition_for_subscribers(
-						qid, state_tok, tick, cause_summary, surface_line, why_chain, is_worldline
+						qid, state_tok, closed_tick, cause_summary, surface_line, why_chain, is_worldline,
+						resolver_slot, resolver_name, shared_party_credit, String(surfaces.get("giver_moot", ""))
 					)
 
 	return {
@@ -242,7 +338,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var notables_by_setl: Dictionary = ctx.get("notables_by_settlement", {})
 	var caravans_by_id: Dictionary = ctx.get("caravans_by_id", {})
 
-	var place_name := String(setl_names.get(place_id, "Belorgard"))
+	var place_name := String(setl_names.get(place_id, "Unknown Settlement"))
 	var other_town := _pick_other_settlement(setl_names, place_id, rng_main)
 
 	var wanting: Array[int] = _to_int_array(sit.get("wanting", []))
@@ -302,8 +398,11 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		clock_start = created_tick
 	var due_tick := int(sit.get("due", clock_start + 7 * TICKS_PER_DAY))
 	var total_ticks := maxi(TICKS_PER_DAY, due_tick - clock_start)
-	var ticks_remaining := int(sit.get("ticks_remaining", maxi(0, due_tick - current_tick)))
-	var days_remaining := int(sit.get("days_remaining", (ticks_remaining + TICKS_PER_DAY - 1) / TICKS_PER_DAY if ticks_remaining > 0 else 0))
+	var ticks_remaining := maxi(0, int(sit.get("ticks_remaining", maxi(0, due_tick - current_tick))))
+	var default_days := (ticks_remaining + TICKS_PER_DAY - 1) / TICKS_PER_DAY if ticks_remaining > 0 else 0
+	var days_remaining := maxi(0, int(sit.get("days_remaining", default_days)))
+	if ticks_remaining == 0:
+		days_remaining = 0
 	var elapsed_ticks := clampi(current_tick - clock_start, 0, total_ticks)
 	var progress := clampf(float(elapsed_ticks) / float(total_ticks), 0.0, 1.0)
 	if quest_state != "active":
@@ -339,8 +438,14 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	# Build complete token bindings (guarantees 0 unresolved #token# or {token} leaks)
 	var roles_nouns: Dictionary = data.nouns.get("roles", {})
 	var occ_nouns: Dictionary = data.nouns.get("threat_occupants", {})
-	var occ_pool: Array = occ_nouns.get("MonsterTribe" if (sit_kind == "threat" and subkind == 1) else "BanditCompany", ["bandits"])
-	var occupant_name := _pick_from(occ_pool, rng_text)
+	var occupant_name := ""
+	if sit_kind == "threat" and subkind == 1:
+		# Chronicle SK_THREAT subkind == 1 is specifically an AS_WOLF pack (situations.cpp:558).
+		var mon_pool: Array = occ_nouns.get("MonsterTribe", ["wolves"])
+		occupant_name = "wolves" if ("wolves" in mon_pool) else "a wolf pack"
+	else:
+		var occ_pool: Array = occ_nouns.get("BanditCompany", ["bandits"])
+		occupant_name = _pick_from(occ_pool, rng_text)
 	var official_name := _pick_from(roles_nouns.get("official", ["reeve"]), rng_text)
 	var tavern_name := _pick_from(TAVERN_NAMES, rng_text)
 	var rival_name := _pick_from(RIVAL_NAMES, rng_text)
@@ -375,7 +480,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"origin": origin_name,
 		"goal": goal_name,
 		"rival": rival_name,
-		"due_day": format_calendar_tick(due_tick),
+		"due_day": _ChronicleFormat.format_due_day(due_tick),
 		"days": days_word,
 		"days_left": str(days_remaining),
 		"stage": stage_tok,
@@ -413,26 +518,33 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	# Render localized surface forms (giver + ambient + approaches + template beats + journal hints)
 	var title_raw := _pick_from(tq.get("title", [qkind_id]), rng_text)
 	var title_res := _QuestData.render_text(title_raw, bindings)
-	var title_txt := String(title_res["text"])
-	if title_txt.length() > 0:
-		title_txt = title_txt.substr(0, 1).to_upper() + title_txt.substr(1)
+	var title_txt := _ChronicleFormat.capitalize_sentences(String(title_res["text"]))
 	title_res["text"] = title_txt
 
 	var obj_raw := ""
+	var chosen_ov := ""
 	if tq.has("objective"):
 		obj_raw = String(tq["objective"])
 	elif tq.has("objective_variants"):
 		var ov: Dictionary = tq["objective_variants"]
 		var okeys := ov.keys()
 		okeys.sort()
-		var chosen_ov := String(okeys[rng_text.randi_range(0, okeys.size() - 1)]) if not okeys.is_empty() else ""
+		chosen_ov = String(okeys[rng_text.randi_range(0, okeys.size() - 1)]) if not okeys.is_empty() else ""
 		obj_raw = String(ov.get(chosen_ov, ""))
 	var obj_res := _QuestData.render_text(obj_raw, bindings)
-	bindings["objective"] = obj_res["text"]
+	var obj_txt := _ChronicleFormat.capitalize_sentences(String(obj_res["text"]))
+	if qkind_id == "end_feud":
+		if chosen_ov == "win_for_A":
+			obj_txt = _match_possessive_pronoun(obj_txt, subj0)
+		elif chosen_ov == "win_for_B":
+			obj_txt = _match_possessive_pronoun(obj_txt, subj1)
+	obj_res["text"] = obj_txt
+	bindings["objective"] = obj_txt
 
 	var stances_map: Dictionary = data.text_kinds.get("stances", {})
 	var stance_key := _stance_for_stage(stage_tok, quest_state)
 	var stance_res := _QuestData.render_text(_pick_from(stances_map.get(stance_key, ["If you've a moment, there's a thing that wants doing."]), rng_text), bindings)
+	stance_res["text"] = _ChronicleFormat.capitalize_sentences(String(stance_res["text"]))
 
 	var offer_map: Dictionary = tq.get("offer", {})
 	var offer_pool: Array = offer_map.get(giver_voice, [])
@@ -442,10 +554,13 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		if not okeys.is_empty():
 			offer_pool = offer_map[okeys[0]]
 	var offer_res := _QuestData.render_text(_pick_from(offer_pool, rng_text), bindings)
+	offer_res["text"] = _ChronicleFormat.capitalize_sentences(String(offer_res["text"]))
 	bindings["giver_quote"] = offer_res["text"]
 
 	var thanks_res := _QuestData.render_text(_pick_from(tq.get("thanks", ["You have our thanks."]), rng_text), bindings)
+	thanks_res["text"] = _ChronicleFormat.capitalize_sentences(String(thanks_res["text"]))
 	var moot_res := _QuestData.render_text(_pick_from(tq.get("moot", ["Someone else handled it."]), rng_text), bindings)
+	moot_res["text"] = _ChronicleFormat.capitalize_sentences(String(moot_res["text"]))
 	bindings["outcome_line"] = thanks_res["text"]
 	bindings["moot_line"] = moot_res["text"]
 	bindings["fail_line"] = "The deadline passed in %s." % place_name
@@ -455,13 +570,15 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 	var rumour_tier := "high" if urgency_tier in ["critical", "expired"] else ("mid" if urgency_tier == "pressing" else "low")
 	var rumour_pool: Array = rumour_map.get(rumour_tier, rumour_map.get("low", []))
 	var rumour_res := _QuestData.render_text(_pick_from(rumour_pool, rng_text), bindings)
+	rumour_res["text"] = _ChronicleFormat.capitalize_sentences(String(rumour_res["text"]))
 	var bark_res := _QuestData.render_text(_pick_from(ts.get("bark", ["Times are hard."]), rng_text), bindings)
+	bark_res["text"] = _ChronicleFormat.capitalize_sentences(String(bark_res["text"]))
 
 	var notice_txt := ""
 	if ts.has("notice"):
-		notice_txt = String(_QuestData.render_text(_pick_from(ts["notice"], rng_text), bindings)["text"])
+		notice_txt = _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(_pick_from(ts["notice"], rng_text), bindings)["text"]))
 	elif ts.has("proclamation"):
-		notice_txt = String(_QuestData.render_text(_pick_from(ts["proclamation"], rng_text), bindings)["text"])
+		notice_txt = _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(_pick_from(ts["proclamation"], rng_text), bindings)["text"]))
 
 	# Suggested approaches
 	var rendered_approaches: Array[Dictionary] = []
@@ -474,13 +591,12 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		var pitch_res := _QuestData.render_text(raw_pitch, bindings)
 		rendered_approaches.append({
 			"approach": aid,
-			"pitch": pitch_res["text"],
+			"pitch": _ChronicleFormat.capitalize_sentences(String(pitch_res["text"])),
 			"stake": sugg.get("stake", {}),
 		})
 
-	# Render template beats & evaluate Complications deterministically!
+	# Render template beats strictly with diegetic prose (NEVER leak raw schema `doc` notes!).
 	var beat_lines: Array[Dictionary] = []
-	var diegetic_beats: Array[String] = []
 	var tpl_text := data.get_template_text(template_id)
 	var tpl_beats: Array = tpl.get("beats", [])
 	for bi in tpl_beats.size():
@@ -501,11 +617,11 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 					raw_bline = _pick_from(gpool, rng_beat)
 					is_diegetic = not raw_bline.is_empty()
 		if raw_bline.is_empty():
-			raw_bline = String(b.get("doc", ""))
+			var fb_key := "%s.%s" % [template_id, bid]
+			raw_bline = String(FALLBACK_BEAT_PROSE.get(fb_key, "Word spreads through #place# as events unfold."))
+			is_diegetic = true
 		var b_res := _QuestData.render_text(raw_bline, bindings)
-		var b_txt := String(b_res["text"])
-		if is_diegetic:
-			diegetic_beats.append(b_txt)
+		var b_txt := _ChronicleFormat.capitalize_sentences(String(b_res["text"]))
 		beat_lines.append({
 			"beat_idx": bi,
 			"id": bid,
@@ -515,6 +631,7 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		})
 
 	# Complications: activate deterministically when clock crosses midpoint / boil / crisis / strike or settlement unrest shifts!
+	# Uses dedicated diegetic complication prose (never raw schema `doc`, never spliced with unrelated story-template dialogue).
 	var setl_row: Dictionary = setl_by_id.get(place_id, {})
 	var setl_stressed := bool(setl_row.get("famine", false)) or float(setl_row.get("unrest", 0.0)) >= 0.25 or int(setl_row.get("ruined", 0)) > 0
 	var midpoint_crossed := (progress >= 0.40) or (stage_tok in ["boil", "crisis", "due", "strike"]) or (strikes >= 1) or setl_stressed
@@ -528,18 +645,20 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 			var comp_def: Dictionary = sk_comps[ci]
 			var comp_kind := String(comp_def.get("kind", ""))
 			var comp_when := String(comp_def.get("when", "boil"))
-			var comp_doc := String(comp_def.get("doc", ""))
+			var comp_key := "%s:%s" % [sit_kind, comp_kind]
+			var comp_title := String(COMPLICATION_TITLES.get(comp_key, comp_kind.replace("_", " ").capitalize()))
+			var comp_raw := String(COMPLICATION_PROSE.get(comp_key, "Fresh trouble stirs in #place# as conditions worsen."))
+			var comp_rendered := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(comp_raw, bindings)["text"]))
 			var comp_active := midpoint_crossed and (ci == chosen_idx)
-			var beat_line_str := diegetic_beats[mini(1, diegetic_beats.size() - 1)] if not diegetic_beats.is_empty() else String(rumour_res["text"])
 			var comp_entry := {
-				"id": "%s_%s_%d" % [template_id, comp_kind, ci],
+				"id": "%s_%s_%d" % [sit_kind, comp_kind, ci],
 				"kind": comp_kind,
 				"trigger_stage": comp_when,
 				"beat_idx": ci + 1,
 				"active": comp_active,
-				"title": "%s (%s)" % [template_id.replace("_", " ").capitalize(), comp_kind.replace("_", " ").capitalize()],
-				"summary": "%s — \"%s\"" % [comp_doc.substr(0, 1).to_upper() + comp_doc.substr(1), beat_line_str],
-				"beat_line": beat_line_str,
+				"title": "%s (%s)" % [comp_title, comp_kind.replace("_", " ").capitalize()],
+				"summary": comp_rendered,
+				"beat_line": comp_rendered,
 				"surfaced_tick": current_tick if comp_active else -1,
 			}
 			complications.append(comp_entry)
@@ -548,8 +667,8 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 
 	# Journal hint forms
 	var jmap: Dictionary = data.text_kinds.get("journal", {})
-	var j_full := String(_QuestData.render_text(String(jmap.get("hint_full", "#objective# (#place#)")), bindings)["text"])
-	var j_light := String(_QuestData.render_text(String(jmap.get("hint_light", "#objective# (#place#)")), bindings)["text"])
+	var j_full := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(String(jmap.get("hint_full", "#objective# (#place#)")), bindings)["text"]))
+	var j_light := _ChronicleFormat.capitalize_sentences(String(_QuestData.render_text(String(jmap.get("hint_light", "#objective# (#place#)")), bindings)["text"]))
 	var j_none := String(_QuestData.render_text(String(jmap.get("hint_none", "\"#giver_quote#\"")), bindings)["text"])
 
 	var why_arr := _copy_str_array(sit.get("why", []))
@@ -598,10 +717,13 @@ func materialize_situation(sit: Dictionary, ctx: Dictionary, current_tick: int) 
 		"event": int(sit.get("event", 0)),
 		"close_event": int(sit.get("close_event", 0)),
 		"player_linked": bool(sit.get("player_linked", false)),
+		"resolved_by_slot": -1,
 		"why": why_arr,
-		"moot_cause": _extract_cause_summary(why_arr, state_tok) if quest_state == "moot" else "",
-		"close_cause": _extract_cause_summary(why_arr, state_tok) if quest_state != "active" else "",
+		"why_events": [],
+		"moot_cause": _extract_cause_summary(why_arr, state_tok, sit_kind, place_name) if quest_state == "moot" else "",
+		"close_cause": _extract_cause_summary(why_arr, state_tok, sit_kind, place_name) if quest_state != "active" else "",
 		"materialized_tick": current_tick,
+		"closed_tick": -1,
 	}
 	return quest
 
@@ -643,6 +765,8 @@ func _sorted_quest_ids() -> Array[String]:
 
 # ------------------------------------------------------------------ Deed Resolution Bridge (Per-Slot!)
 func ensure_player_joined(chronicle: Object, player_slot: int, settlement_id: int, adopt_person: int = 0) -> Dictionary:
+	if player_slot < 0:
+		return {}
 	var existing := _find_player_slot_row(chronicle, player_slot)
 	if not existing.is_empty() and bool(existing.get("active", false)):
 		return existing
@@ -670,9 +794,11 @@ func _next_seq_for_slot(chronicle: Object, player_slot: int, quest_log: _PlayerQ
 
 
 func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, params: Dictionary, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	if player_slot < 0:
+		return {"ok": false, "error": "Invalid negative player slot %d" % player_slot}
 	var row := _find_player_slot_row(chronicle, player_slot)
-	if row.is_empty():
-		return {"ok": false, "error": "Player slot %d is not joined in Chronicle" % player_slot}
+	if row.is_empty() or not bool(row.get("active", false)):
+		return {"ok": false, "error": "Player slot %d is not active in Chronicle" % player_slot}
 	var actor_id := int(row.get("person", 0))
 	var seq := _next_seq_for_slot(chronicle, player_slot, quest_log)
 	var deed := params.duplicate(true)
@@ -683,6 +809,11 @@ func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, p
 	if not deed.has("witnesses"):
 		deed["witnesses"] = [actor_id]
 	var ok: bool = bool(chronicle.submit_deed(deed))
+	if ok:
+		for n in chronicle.get_notables(0):
+			if n is Dictionary and int(n.get("id", 0)) == actor_id:
+				_slot_actor_names[player_slot] = String(n.get("name", ""))
+				break
 	return {
 		"ok": ok,
 		"slot": player_slot,
@@ -694,9 +825,11 @@ func submit_deed_for_slot(chronicle: Object, player_slot: int, action: String, p
 
 
 func submit_command_for_slot(chronicle: Object, player_slot: int, op: int, args: PackedInt64Array, quest_log: _PlayerQuestLog = null) -> Dictionary:
+	if player_slot < 0:
+		return {"ok": false, "error": "Invalid negative player slot %d" % player_slot}
 	var row := _find_player_slot_row(chronicle, player_slot)
-	if row.is_empty():
-		return {"ok": false, "error": "Player slot %d is not joined in Chronicle" % player_slot}
+	if row.is_empty() or not bool(row.get("active", false)):
+		return {"ok": false, "error": "Player slot %d is not active in Chronicle" % player_slot}
 	var actor_id := int(row.get("person", 0))
 	var seq := _next_seq_for_slot(chronicle, player_slot, quest_log)
 	var ok: bool = bool(chronicle.submit(actor_id, player_slot, op, args, seq))
@@ -777,19 +910,40 @@ func to_dict() -> Dictionary:
 		for sid_v in q.get("subject_ids", []):
 			sub_strs.append(str(int(sid_v)))
 		q["subject_ids"] = sub_strs
-		q.erase("why_events")  # Reconstructable read-only view; avoid raw int64 IDs in JSON
+		var we_out: Array = []
+		for wev in q.get("why_events", []):
+			if wev is Dictionary:
+				var wd: Dictionary = (wev as Dictionary).duplicate(true)
+				wd["id"] = str(int(wd.get("id", 0)))
+				wd["place"] = str(int(wd.get("place", 0)))
+				wd["kind_token"] = String(wd.get("kind_token", ""))
+				var c_strs: Array[String] = []
+				for cv in wd.get("causes", []):
+					c_strs.append(str(int(cv)))
+				wd["causes"] = c_strs
+				we_out.append(wd)
+		q["why_events"] = we_out
+		q["closed_tick"] = int(q.get("closed_tick", -1))
+		q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
 		q_out[qid] = q
 	var seq_out := {}
 	var skeys := _slot_pending_seq.keys()
 	skeys.sort()
 	for s in skeys:
 		seq_out[str(s)] = int(_slot_pending_seq[s])
+	var names_out := {}
+	var nkeys := _slot_actor_names.keys()
+	nkeys.sort()
+	for s in nkeys:
+		names_out[str(s)] = String(_slot_actor_names[s])
 	return {
 		"format": "realm-m4-quest-director",
 		"version": 1,
-		"world_seed": world_seed,
+		"world_seed": str(world_seed),
 		"moot_sync_enabled": moot_sync_enabled,
+		"shared_party_credit": shared_party_credit,
 		"slot_pending_seq": seq_out,
+		"slot_actor_names": names_out,
 		"quests": q_out,
 	}
 
@@ -797,40 +951,129 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> bool:
 	if String(d.get("format", "")) != "realm-m4-quest-director":
 		return false
-	world_seed = int(d.get("world_seed", 1))
-	moot_sync_enabled = bool(d.get("moot_sync_enabled", true))
-	_slot_pending_seq.clear()
 	var seq_raw: Variant = d.get("slot_pending_seq", {})
-	if seq_raw is Dictionary:
-		for k in (seq_raw as Dictionary).keys():
-			_slot_pending_seq[int(k)] = int(seq_raw[k])
-	_quests.clear()
-	_situation_index.clear()
+	if not (seq_raw is Dictionary):
+		return false
 	var q_raw: Variant = d.get("quests", {})
-	if q_raw is Dictionary:
-		for qid in (q_raw as Dictionary).keys():
-			var q: Dictionary = (q_raw[qid] as Dictionary).duplicate(true)
-			q["situation_id"] = String(q.get("situation_id", "0")).to_int()
-			q["settlement_id"] = String(q.get("settlement_id", "0")).to_int()
-			q["giver_id"] = String(q.get("giver_id", "0")).to_int()
-			q["good_index"] = int(q.get("good_index", 0))
-			q["event"] = String(q.get("event", "0")).to_int()
-			q["close_event"] = String(q.get("close_event", "0")).to_int()
-			var sub_ids: Array[int] = []
-			for sv in q.get("subject_ids", []):
+	if not (q_raw is Dictionary):
+		return false
+	var names_raw: Variant = d.get("slot_actor_names", {})
+	if not (names_raw is Dictionary):
+		return false
+
+	var parsed_seq := {}
+	for k in (seq_raw as Dictionary).keys():
+		if not String(k).is_valid_int():
+			return false
+		parsed_seq[String(k).to_int()] = int(seq_raw[k])
+
+	var parsed_names := {}
+	for k in (names_raw as Dictionary).keys():
+		if not String(k).is_valid_int():
+			return false
+		parsed_names[String(k).to_int()] = String(names_raw[k])
+
+	var parsed_quests := {}
+	var parsed_index := {}
+	for qid in (q_raw as Dictionary).keys():
+		var qv: Variant = q_raw[qid]
+		if not (qv is Dictionary):
+			return false
+		var q: Dictionary = (qv as Dictionary).duplicate(true)
+		q["situation_id"] = String(q.get("situation_id", "0")).to_int()
+		q["settlement_id"] = String(q.get("settlement_id", "0")).to_int()
+		q["giver_id"] = String(q.get("giver_id", "0")).to_int()
+		q["good_index"] = int(q.get("good_index", 0))
+		q["event"] = String(q.get("event", "0")).to_int()
+		q["close_event"] = String(q.get("close_event", "0")).to_int()
+		q["player_linked"] = bool(q.get("player_linked", false))
+		q["is_dark"] = bool(q.get("is_dark", false))
+		q["resolved_by_slot"] = int(q.get("resolved_by_slot", -1))
+		q["materialized_tick"] = int(q.get("materialized_tick", 0))
+		q["closed_tick"] = int(q.get("closed_tick", -1))
+
+		var sub_ids: Array[int] = []
+		if q.get("subject_ids") is Array:
+			for sv in q["subject_ids"]:
 				sub_ids.append(String(sv).to_int())
-			q["subject_ids"] = sub_ids
-			q["materialized_tick"] = int(q.get("materialized_tick", 0))
-			if q.get("clock") is Dictionary:
-				var cl: Dictionary = q["clock"]
-				cl["ticks_remaining"] = int(cl.get("ticks_remaining", 0))
-				cl["days_remaining"] = int(cl.get("days_remaining", 0))
-				cl["total_ticks"] = int(cl.get("total_ticks", TICKS_PER_DAY))
-				cl["elapsed_ticks"] = int(cl.get("elapsed_ticks", 0))
-				cl["strikes"] = int(cl.get("strikes", 0))
-				cl["due_tick"] = int(cl.get("due_tick", 0))
-			_quests[String(qid)] = q
-			_situation_index[int(q["situation_id"])] = String(qid)
+		q["subject_ids"] = sub_ids
+		q["subject_names"] = _copy_str_array(q.get("subject_names", []))
+		q["why"] = _copy_str_array(q.get("why", []))
+
+		var we_in: Array = []
+		if q.get("why_events") is Array:
+			for wev in q["why_events"]:
+				if not (wev is Dictionary):
+					return false
+				var wd: Dictionary = (wev as Dictionary).duplicate(true)
+				wd["id"] = String(wd.get("id", "0")).to_int()
+				wd["tick"] = int(wd.get("tick", 0))
+				wd["kind"] = int(wd.get("kind", 0))
+				wd["kind_token"] = StringName(String(wd.get("kind_token", "")))
+				wd["deed_kind"] = int(wd.get("deed_kind", 0))
+				wd["subkind"] = int(wd.get("subkind", 0))
+				wd["place"] = String(wd.get("place", "0")).to_int()
+				wd["player_involved"] = bool(wd.get("player_involved", false))
+				var causes := PackedInt64Array()
+				if wd.get("causes") is Array or wd.get("causes") is PackedInt64Array:
+					for cv in wd["causes"]:
+						causes.append(String(cv).to_int())
+				wd["causes"] = causes
+				we_in.append(wd)
+		q["why_events"] = we_in
+
+		if q.get("clock") is Dictionary:
+			var cl: Dictionary = q["clock"]
+			cl["ticks_remaining"] = maxi(0, int(cl.get("ticks_remaining", 0)))
+			cl["days_remaining"] = maxi(0, int(cl.get("days_remaining", 0)))
+			cl["total_ticks"] = int(cl.get("total_ticks", TICKS_PER_DAY))
+			cl["elapsed_ticks"] = int(cl.get("elapsed_ticks", 0))
+			cl["strikes"] = int(cl.get("strikes", 0))
+			cl["due_tick"] = int(cl.get("due_tick", 0))
+			cl["progress"] = float(cl.get("progress", 0.0))
+			cl["urgency"] = float(cl.get("urgency", 0.0))
+
+		if q.get("complications") is Array:
+			var comps_clean: Array[Dictionary] = []
+			for cv in q["complications"]:
+				if not (cv is Dictionary):
+					return false
+				var cd: Dictionary = (cv as Dictionary).duplicate(true)
+				cd["beat_idx"] = int(cd.get("beat_idx", 0))
+				cd["surfaced_tick"] = int(cd.get("surfaced_tick", -1))
+				cd["active"] = bool(cd.get("active", false))
+				comps_clean.append(cd)
+			q["complications"] = comps_clean
+
+		if q.get("active_complication") is Dictionary and not (q["active_complication"] as Dictionary).is_empty():
+			var ac: Dictionary = q["active_complication"]
+			ac["beat_idx"] = int(ac.get("beat_idx", 0))
+			ac["surfaced_tick"] = int(ac.get("surfaced_tick", -1))
+			ac["active"] = bool(ac.get("active", false))
+
+		if q.get("surfaces") is Dictionary:
+			var surf: Dictionary = q["surfaces"]
+			if surf.get("beat_lines") is Array:
+				var bl_clean: Array[Dictionary] = []
+				for bv in surf["beat_lines"]:
+					if not (bv is Dictionary):
+						return false
+					var bd: Dictionary = (bv as Dictionary).duplicate(true)
+					bd["beat_idx"] = int(bd.get("beat_idx", 0))
+					bd["diegetic"] = bool(bd.get("diegetic", true))
+					bl_clean.append(bd)
+				surf["beat_lines"] = bl_clean
+
+		parsed_quests[String(qid)] = q
+		parsed_index[int(q["situation_id"])] = String(qid)
+
+	world_seed = String(d.get("world_seed", "1")).to_int()
+	moot_sync_enabled = bool(d.get("moot_sync_enabled", true))
+	shared_party_credit = bool(d.get("shared_party_credit", false))
+	_slot_pending_seq = parsed_seq
+	_slot_actor_names = parsed_names
+	_quests = parsed_quests
+	_situation_index = parsed_index
 	return true
 
 
@@ -846,7 +1089,7 @@ func _build_world_context(chronicle: Object, view: Object) -> Dictionary:
 
 	var notable_by_id := {}
 	var notables_by_setl := {}
-	for n in chronicle.get_notables(500):
+	for n in chronicle.get_notables(0):
 		if n is Dictionary:
 			var nid := int(n["id"])
 			var res_id := int(n.get("residence", 0))
@@ -869,6 +1112,70 @@ func _build_world_context(chronicle: Object, view: Object) -> Dictionary:
 	}
 
 
+func _resolve_deed_actor_slot(chronicle: Object, ctx: Dictionary, why_events: Array) -> Dictionary:
+	var deed_text := ""
+	for ev in why_events:
+		if not (ev is Dictionary):
+			continue
+		var txt := String(ev.get("text", "")).strip_edges()
+		if String(ev.get("kind_token", "")) == "deed" or txt.begins_with("DEED "):
+			deed_text = txt
+			break
+	if deed_text.is_empty():
+		return {"slot": -1, "name": ""}
+	var parsed := _ChronicleFormat.parse_event_line(deed_text)
+	var body := String(parsed.get("body", ""))
+	var notable_by_id: Dictionary = ctx.get("notables_by_id", {})
+	for row in chronicle.players():
+		if not (row is Dictionary):
+			continue
+		var slot_id := int(row.get("slot", -1))
+		var pid := int(row.get("person", 0))
+		var pname := ""
+		if notable_by_id.has(pid):
+			pname = String((notable_by_id[pid] as Dictionary).get("name", ""))
+		elif _slot_actor_names.has(slot_id):
+			pname = String(_slot_actor_names[slot_id])
+		if not pname.is_empty() and body.begins_with(pname + " "):
+			return {"slot": slot_id, "name": pname}
+	for sk in _slot_actor_names.keys():
+		var nm := String(_slot_actor_names[sk])
+		if not nm.is_empty() and body.begins_with(nm + " "):
+			return {"slot": int(sk), "name": nm}
+	return {"slot": -1, "name": ""}
+
+
+static func _preserve_stable_ticks(q: Dictionary, existing_q: Dictionary) -> void:
+	if existing_q.has("materialized_tick"):
+		q["materialized_tick"] = int(existing_q["materialized_tick"])
+	var prev_comp_ticks := {}
+	for pc in existing_q.get("complications", []):
+		if pc is Dictionary and int(pc.get("surfaced_tick", -1)) >= 0:
+			prev_comp_ticks[String(pc.get("id", ""))] = int(pc["surfaced_tick"])
+	var active_comp_ref: Dictionary = q.get("active_complication", {}) if q.get("active_complication") is Dictionary else {}
+	for nc in q.get("complications", []):
+		if nc is Dictionary:
+			var cid := String(nc.get("id", ""))
+			if bool(nc.get("active", false)) and prev_comp_ticks.has(cid):
+				nc["surfaced_tick"] = int(prev_comp_ticks[cid])
+				if not active_comp_ref.is_empty() and String(active_comp_ref.get("id", "")) == cid:
+					active_comp_ref["surfaced_tick"] = int(prev_comp_ticks[cid])
+
+
+static func _match_possessive_pronoun(text: String, person_name: String) -> String:
+	var parts := person_name.strip_edges().split(" ")
+	var first := String(parts[0]) if not parts.is_empty() else ""
+	var pron := "theirs"
+	if first in MALE_GIVEN_NAMES:
+		pron = "his"
+	elif first in FEMALE_GIVEN_NAMES:
+		pron = "hers"
+	var out := text
+	out = out.replace("what is his.", "what is %s." % pron)
+	out = out.replace("what is hers.", "what is %s." % pron)
+	return out
+
+
 static func _pick_from(arr: Variant, rng: RandomNumberGenerator) -> String:
 	if arr is Array and not (arr as Array).is_empty():
 		return String((arr as Array)[rng.randi_range(0, (arr as Array).size() - 1)])
@@ -882,7 +1189,7 @@ static func _pick_other_settlement(setl_names: Dictionary, exclude_id: int, rng:
 			ids.append(int(k))
 	ids.sort()
 	if ids.is_empty():
-		return "Ashilwyn"
+		return "a neighbouring town"
 	return String(setl_names[ids[rng.randi_range(0, ids.size() - 1)]])
 
 
@@ -928,11 +1235,36 @@ static func _stance_for_stage(stage: String, quest_state: String) -> String:
 			return "calm_ask"
 
 
-static func _extract_cause_summary(why_chain: Array, state_tok: String) -> String:
-	if why_chain.size() >= 2:
-		return String(why_chain[1]).strip_edges()
-	if why_chain.size() == 1:
-		return String(why_chain[0]).strip_edges()
+static func _extract_cause_summary(why_chain: Array, state_tok: String, sit_kind: String = "", place_name: String = "") -> String:
+	# Skip index 0 (the situation's own close event) and skip self-referential "SITUATION ... opens" links!
+	for i in range(1, why_chain.size()):
+		var raw := String(why_chain[i]).strip_edges()
+		if raw.is_empty():
+			continue
+		if raw.find("SITUATION ") != -1 and raw.find(" opens ") != -1:
+			continue
+		return _ChronicleFormat.format_why_line(raw)
+	if state_tok == "moot":
+		var where := " in %s" % place_name if not place_name.is_empty() else ""
+		match sit_kind:
+			"missing_person":
+				return "Resolved organically%s — the missing person was found or returned home without player intervention" % where
+			"shortage":
+				return "Resolved organically%s — local trade or stores eased the shortage without player intervention" % where
+			"threat":
+				return "Resolved organically%s — the local watch or shifting conditions ended the threat without player intervention" % where
+			"feud":
+				return "Resolved organically%s — the feuding households settled or parted ways without player intervention" % where
+			"debt":
+				return "Resolved organically%s — the debt was cleared or forgiven without player intervention" % where
+			"caravan_missing":
+				return "Resolved organically%s — the overdue wagons reached safety without player intervention" % where
+			_:
+				return "Resolved organically%s without player intervention" % where
+	if not why_chain.is_empty():
+		var first := String(why_chain[0]).strip_edges()
+		if not first.is_empty() and not (first.find("SITUATION ") != -1 and first.find(" opens ") != -1):
+			return _ChronicleFormat.format_why_line(first)
 	return "Closed organically (%s)" % state_tok
 
 

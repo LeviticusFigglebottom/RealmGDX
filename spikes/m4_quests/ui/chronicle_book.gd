@@ -7,6 +7,7 @@ extends Control
 ## - Parchment-styled Godot UI Control + deterministic plain-text export for headless verification.
 
 const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const CHAPTER_KEYS: Array[String] = ["annals", "ledger", "deeds_rumors", "notables"]
 const CHAPTER_TITLES: Array[String] = [
@@ -31,10 +32,10 @@ const GOOD_LABELS := {
 }
 
 const ITEMS_PER_PAGE := {
-	"annals": 5,
+	"annals": 6,
 	"ledger": 8,
-	"deeds_rumors": 5,
-	"notables": 7,
+	"deeds_rumors": 6,
+	"notables": 9,
 }
 
 var book_data: Dictionary = {}
@@ -83,29 +84,62 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 	var ruler_name := ""
 	for r in realms:
 		if r is Dictionary and int(r.get("id", 0)) == owner_id:
-			realm_name = String(r.get("name", "Realm"))
+			realm_name = _ChronicleFormat.capitalize_first(String(r.get("name", "Realm")))
 			ruler_name = String(r.get("leader_name", ""))
 			break
 
-	# Chapter 1: Valley Annals (local events + local/major worldline deeds + major valley events, with why() causal chains)
+	# Chapter 1: Valley Annals (local events + valley-wide worldline deeds + major valley events, deduplicated)
 	var all_events: Array = chronicle.events_since(0, 0.0, false)
 	var local_annals: Array[Dictionary] = []
+	var wl_valley_annals: Array[Dictionary] = []
 	var valley_annals: Array[Dictionary] = []
+	var seen_dedup := {}
+	var resolved_threat_ticks := {}
+
+	# Pre-index resolved/moot threat ticks so standalone intermediate CLEARED glue isn't duplicated next to it.
+	for ev_v in all_events:
+		if ev_v is Dictionary:
+			var t_raw := String(ev_v.get("text", "")).strip_edges()
+			if t_raw.begins_with("SITUATION threat resolved ") or t_raw.begins_with("SITUATION threat moot "):
+				resolved_threat_ticks["%d|%d" % [int(ev_v.get("place", 0)), int(ev_v.get("tick", 0))]] = true
+
 	for idx in range(all_events.size() - 1, -1, -1):
 		var ev: Dictionary = all_events[idx]
 		var eid := int(ev.get("id", 0))
 		var place := int(ev.get("place", 0))
+		var ev_tick := int(ev.get("tick", 0))
 		var imp := float(ev.get("importance", 0.0))
 		var txt := String(ev.get("text", "")).strip_edges()
 		var is_wl: bool = bool(view.worldline(eid))
 		var is_arrival := txt.begins_with("PLAYER ")
-		if (place == settlement_id and not is_arrival) or (is_wl and place == settlement_id and not is_arrival):
+		if is_arrival:
+			continue
+		var is_deed_ev := txt.begins_with("DEED ")
+		var is_cleared_glue := txt.begins_with("CLEARED ") and resolved_threat_ticks.has("%d|%d" % [place, ev_tick])
+		if is_cleared_glue:
+			continue
+
+		# Deduplicate repeated identical-month non-worldline situation bursts (e.g. 8x shortage opens/failed in one month).
+		var month_bucket := ev_tick / _ChronicleFormat.TICKS_PER_MONTH
+		var dedup_key := "%d|%d|%s" % [month_bucket, place, _ChronicleFormat.collapse_spaces(txt)]
+		if not is_wl and seen_dedup.has(dedup_key):
+			continue
+		seen_dedup[dedup_key] = true
+
+		if place == settlement_id:
 			if local_annals.size() < 20:
 				local_annals.append(_decorate_event(ev, view, setl_names, is_wl))
+		elif is_wl and (is_deed_ev or imp >= 0.30):
+			if wl_valley_annals.size() < 10:
+				wl_valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
 		elif imp >= 0.45 and valley_annals.size() < 18:
 			valley_annals.append(_decorate_event(ev, view, setl_names, is_wl))
 	var annals: Array[Dictionary] = []
 	for e in local_annals:
+		annals.append(e)
+	for e in wl_valley_annals:
+		if annals.size() >= 30:
+			break
 		annals.append(e)
 	for e in valley_annals:
 		if annals.size() >= 30:
@@ -176,38 +210,51 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 				head_ev = int(s.get("event", 0))
 			var why_list: Array = view.why(head_ev) if head_ev != 0 else s.get("why", [])
 			var wl: bool = bool(view.worldline(head_ev)) if head_ev != 0 else bool(s.get("player_linked", false))
+			var s_state := String(s.get("state_token", ""))
+			var s_days := maxi(0, int(s.get("days_remaining", 0))) if s_state == "open" else 0
 			deeds_rumors.append({
 				"entry_kind": "situation",
 				"situation_id": sid,
 				"kind": String(s.get("kind_token", "")),
-				"state": String(s.get("state_token", "")),
+				"state": s_state,
 				"place": int(s.get("place", 0)),
 				"place_name": String(setl_names.get(int(s.get("place", 0)), "Valley")),
-				"days_remaining": int(s.get("days_remaining", 0)),
+				"days_remaining": s_days,
 				"clock_stage": String(s.get("clock_stage_token", "")),
 				"ladder": String(s.get("ladder_token", "standard")),
 				"player_linked": wl,
-				"why": _to_str_array(why_list),
+				"why": _formatted_why_array(why_list),
 			})
-	# Put worldline entries first, then local settlement, then newest situation ID
-	deeds_rumors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var aw := 1 if bool(a["player_linked"]) else 0
-		var bw := 1 if bool(b["player_linked"]) else 0
-		if aw != bw:
-			return aw > bw
+	# Order Chapter III cleanly: Worldline deeds -> fresh Slot rumors -> open situations -> recent closed situations!
+	var wl_sits: Array[Dictionary] = []
+	var other_sits: Array[Dictionary] = []
+	for dr: Dictionary in deeds_rumors:
+		if bool(dr["player_linked"]):
+			wl_sits.append(dr)
+		else:
+			other_sits.append(dr)
+	var sit_sorter := func(a: Dictionary, b: Dictionary) -> bool:
+		var ao := 1 if String(a["state"]) == "open" else 0
+		var bo := 1 if String(b["state"]) == "open" else 0
+		if ao != bo:
+			return ao > bo
 		var al := 1 if int(a["place"]) == settlement_id else 0
 		var bl := 1 if int(b["place"]) == settlement_id else 0
 		if al != bl:
 			return al > bl
 		return int(a["situation_id"]) > int(b["situation_id"])
-	)
+	wl_sits.sort_custom(sit_sorter)
+	other_sits.sort_custom(sit_sorter)
+
+	var rumor_entries: Array[Dictionary] = []
 	if quest_log != null:
 		for r: Dictionary in quest_log.get_rumors(player_slot):
-			deeds_rumors.append({
+			rumor_entries.append({
 				"entry_kind": "rumor",
 				"situation_id": int(r.get("situation_id", 0)),
 				"kind": "rumor",
 				"state": "heard",
+				"tick": int(r.get("tick", 0)),
 				"place": int(r.get("settlement_id", settlement_id)),
 				"place_name": String(setl_names.get(int(r.get("settlement_id", settlement_id)), setl_name)),
 				"days_remaining": 0,
@@ -217,6 +264,15 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 				"text": String(r.get("text", "")),
 				"why": [],
 			})
+	rumor_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("tick", 0)) > int(b.get("tick", 0)))
+
+	deeds_rumors.clear()
+	for dr in wl_sits:
+		deeds_rumors.append(dr)
+	for r in rumor_entries:
+		deeds_rumors.append(r)
+	for dr in other_sits:
+		deeds_rumors.append(dr)
 
 	# Chapter 4: Notable Fates
 	var all_notables: Array = chronicle.get_notables(250)
@@ -245,8 +301,8 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 			return al > bl
 		return int(a["id"]) < int(b["id"])
 	)
-	if notables.size() > 21:
-		notables = notables.slice(0, 21)
+	if notables.size() > 27:
+		notables = notables.slice(0, 27)
 
 	return {
 		"settlement_id": settlement_id,
@@ -263,7 +319,7 @@ static func build_book_data(chronicle: Object, settlement_id: int, player_slot: 
 		"unrest": float(focus_setl.get("unrest", 0.0)),
 		"tick": int(chronicle.get_tick()),
 		"year": int(chronicle.get_year()),
-		"date": String(chronicle.get_date()),
+		"date": _ChronicleFormat.format_date_short(String(chronicle.get_date()), int(chronicle.get_tick())),
 		"state_hash": String(chronicle.state_hash()),
 		"player_slot": player_slot,
 		"chapters": {
@@ -366,7 +422,10 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 	lines.append("-- I. VALLEY ANNALS --")
 	for e in chapters.get("annals", []):
 		var tag := "[WORLDLINE] " if bool(e["worldline"]) else ""
-		lines.append("  %s %s%s" % [String(e["date"]), tag, String(e["text"])])
+		var body := String(e.get("body", e.get("text", "")))
+		var tlbl := String(e.get("tag_label", ""))
+		var tpref := "[%s] " % tlbl if (not tlbl.is_empty() and String(e.get("tag", "")) != "SITUATION") else ""
+		lines.append("  %s %s%s%s" % [String(e["date"]), tag, tpref, body])
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
 			lines.append("    <- %s" % String(why_arr[wi]))
@@ -392,13 +451,15 @@ static func export_plain_text_from_data(data: Dictionary) -> String:
 			var wl_tag := "[WORLDLINE] " if bool(dr["player_linked"]) else ""
 			var why_arr: Array = dr.get("why", [])
 			var cause := String(why_arr[0]) if not why_arr.is_empty() else ""
-			lines.append("  %s[%s/%s] %s in %s (%dd left) — %s" % [
+			var st_s := String(dr["state"])
+			var clk_suffix := " (%dd left)" % int(dr["days_remaining"]) if st_s == "open" else ""
+			lines.append("  %s[%s/%s] %s in %s%s — %s" % [
 				wl_tag,
-				String(dr["state"]).to_upper(),
+				st_s.to_upper(),
 				String(dr["ladder"]),
 				String(dr["kind"]),
 				String(dr["place_name"]),
-				int(dr["days_remaining"]),
+				clk_suffix,
 				cause,
 			])
 
@@ -514,6 +575,7 @@ func _ensure_ui() -> void:
 	_prev_btn = Button.new()
 	_prev_btn.text = "< Prev Page"
 	_prev_btn.add_theme_font_size_override(&"font_size", 12)
+	_style_parchment_button(_prev_btn)
 	_prev_btn.pressed.connect(prev_page)
 	foot.add_child(_prev_btn)
 
@@ -527,6 +589,7 @@ func _ensure_ui() -> void:
 	_next_btn = Button.new()
 	_next_btn.text = "Next Page >"
 	_next_btn.add_theme_font_size_override(&"font_size", 12)
+	_style_parchment_button(_next_btn)
 	_next_btn.pressed.connect(next_page)
 	foot.add_child(_next_btn)
 
@@ -598,16 +661,22 @@ func _render_annals(items: Array) -> void:
 		card.add_child(vb)
 
 		var top := HBoxContainer.new()
-		top.add_theme_constant_override(&"separation", 8)
+		top.add_theme_constant_override(&"separation", 7)
 		vb.add_child(top)
 		top.add_child(_ink_label(String(e.get("date", "")), 12, Color("#735334")))
+		var tlbl := String(e.get("tag_label", ""))
+		if not tlbl.is_empty():
+			var ev_tag := String(e.get("tag", ""))
+			var tbg := Color("#5c3d22") if ev_tag in ["DEED", "CLEARED", "RECONCILE"] else (Color("#7f2a1f") if ev_tag in ["BURNED", "FAMINE", "WAR", "RAID", "FIRE"] else Color("#6e5b43"))
+			top.add_child(_pill_badge(tlbl.to_upper(), tbg, Color("#fff7e8")))
 		if is_wl:
 			top.add_child(_pill_badge("WORLDLINE DEED", Color("#8c2318"), Color("#fff4dc")))
 		var place_nm := String(e.get("place_name", ""))
 		if not place_nm.is_empty():
 			top.add_child(_ink_label("• " + place_nm, 12, Color("#6e563d")))
 
-		vb.add_child(_ink_label(String(e.get("text", "")), 14, Color("#24150a"), true))
+		var body_txt := String(e.get("body", e.get("text", "")))
+		vb.add_child(_ink_label(body_txt, 14, Color("#24150a"), true))
 		var why_arr: Array = e.get("why", [])
 		for wi in range(1, mini(3, why_arr.size())):
 			vb.add_child(_ink_label("   ↳ Cause: " + String(why_arr[wi]), 12, Color("#6b4c2e"), true))
@@ -644,7 +713,10 @@ func _render_ledger(ledger: Dictionary) -> void:
 		grid.add_child(_ink_label("%.2f" % float(g.get("price", 1.0)), 13, band_col))
 		grid.add_child(_ink_label("%.2fx" % float(g.get("index_ratio", 1.0)), 13, band_col))
 		grid.add_child(_pill_badge(band.to_upper(), band_col, Color("#fff8ea")))
-		grid.add_child(_ink_label("%.0f / %.0f" % [float(g.get("stock", 0.0)), float(g.get("demand", 0.0))], 12, Color("#4b3826")))
+		grid.add_child(_ink_label("%s / %s" % [
+			_ChronicleFormat.format_int_commas(int(round(float(g.get("stock", 0.0))))),
+			_ChronicleFormat.format_int_commas(int(round(float(g.get("demand", 0.0))))),
+		], 12, Color("#4b3826")))
 
 	_body_box.add_child(_ink_label("Active Valley Caravans", 15, Color("#3a2210")))
 	var caravans: Array = ledger.get("caravans", [])
@@ -726,17 +798,64 @@ func _render_notables(items: Array) -> void:
 static func _decorate_event(ev: Dictionary, view: Object, setl_names: Dictionary, is_wl: bool) -> Dictionary:
 	var eid := int(ev.get("id", 0))
 	var place := int(ev.get("place", 0))
+	var ev_tick := int(ev.get("tick", -1))
+	var raw_text := String(ev.get("text", "")).strip_edges()
+	var parsed := _ChronicleFormat.parse_event_line(raw_text, ev_tick)
 	return {
 		"id": eid,
-		"tick": int(ev.get("tick", 0)),
-		"date": String(ev.get("date", "")).strip_edges(),
-		"text": String(ev.get("text", "")).strip_edges(),
+		"tick": ev_tick,
+		"date": _ChronicleFormat.format_date_short(String(ev.get("date", "")), ev_tick),
+		"tag": String(parsed["tag"]),
+		"tag_label": String(parsed["tag_label"]),
+		"body": String(parsed["body"]),
+		"text": String(parsed["body"]),
 		"importance": float(ev.get("importance", 0.0)),
 		"place": place,
 		"place_name": String(setl_names.get(place, "")),
 		"worldline": is_wl,
-		"why": _to_str_array(view.why(eid)),
+		"why": _formatted_why_array(view.why(eid)),
 	}
+
+
+static func _style_parchment_button(btn: Button) -> void:
+	var sb_norm := StyleBoxFlat.new()
+	sb_norm.bg_color = Color("#dcc9a2")
+	sb_norm.border_color = Color("#8f6f42")
+	sb_norm.set_border_width_all(1)
+	sb_norm.set_corner_radius_all(4)
+	sb_norm.content_margin_left = 10
+	sb_norm.content_margin_right = 10
+	sb_norm.content_margin_top = 4
+	sb_norm.content_margin_bottom = 4
+
+	var sb_hover := sb_norm.duplicate() as StyleBoxFlat
+	sb_hover.bg_color = Color("#e8d8b6")
+	sb_hover.border_color = Color("#7d271c")
+
+	var sb_press := sb_norm.duplicate() as StyleBoxFlat
+	sb_press.bg_color = Color("#ccb384")
+	sb_press.border_color = Color("#541911")
+
+	var sb_dis := sb_norm.duplicate() as StyleBoxFlat
+	sb_dis.bg_color = Color("#eadec0")
+	sb_dis.border_color = Color("#bfa882")
+
+	btn.add_theme_stylebox_override(&"normal", sb_norm)
+	btn.add_theme_stylebox_override(&"hover", sb_hover)
+	btn.add_theme_stylebox_override(&"pressed", sb_press)
+	btn.add_theme_stylebox_override(&"disabled", sb_dis)
+	btn.add_theme_color_override(&"font_color", Color("#2a190d"))
+	btn.add_theme_color_override(&"font_hover_color", Color("#2a190d"))
+	btn.add_theme_color_override(&"font_pressed_color", Color("#2a190d"))
+	btn.add_theme_color_override(&"font_disabled_color", Color("#6b553b"))
+
+
+static func _formatted_why_array(arr: Variant) -> Array[String]:
+	var out: Array[String] = []
+	if arr is Array:
+		for x in arr:
+			out.append(_ChronicleFormat.format_why_line(String(x)))
+	return out
 
 
 static func _format_top_traits(traits: PackedInt32Array) -> String:

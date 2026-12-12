@@ -1,5 +1,7 @@
 extends SceneTree
 ## M4 Quests, Chronicle Book, Dev Worldline Viewer & Save/Load Automated Gate Suite (Q1-Q6 + Negative Controls).
+## Prerequisite on a fresh checkout without `.godot/`:
+##   godot --headless --path spikes/m4_quests --import
 ## Run:
 ##   godot --headless --path spikes/m4_quests --script res://tests/test_m4_quests.gd
 ## Exit code = number of failed checks (0 = PASS).
@@ -11,6 +13,7 @@ const _QuestDirector = preload("res://quests/quest_director.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
 const _ValleySave = preload("res://core/valley_save.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
 
 const SINGLETON_PATTERNS := [
 	[r'static var (the_)?player\b', "static player variable"], # lint-ignore
@@ -148,12 +151,81 @@ func _gate_q1_data_and_surfaces(qdata: _QuestData) -> void:
 	var bad_render := _QuestData.render_text("Bring {missing_good} to #unknown_place# for $ghost_giver", {"place": "Belorgard"})
 	var bad_quest := {"surfaces": {"title": "Broken {token}", "objective": "Find #ghost#", "giver_stance": "hi", "giver_offer": "ok", "giver_thanks": "thx", "giver_moot": "moot", "ambient_rumour": "r", "ambient_bark": "b", "journal_full": "j", "journal_light": "jl", "journal_none": "jn", "approaches": [{"approach": "pay", "pitch": "Pay {bad}"}]}}
 	var bad_sv := _QuestData.validate_quest_surface(bad_quest)
+	var bad_doc_quest := {
+		"surfaces": {"title": "Fine", "objective": "Fine", "giver_stance": "hi", "giver_offer": "ok", "giver_thanks": "thx", "giver_moot": "moot", "ambient_rumour": "r", "ambient_bark": "b", "journal_full": "j", "journal_light": "jl", "journal_none": "jn", "approaches": [{"approach": "pay", "pitch": "Pay"}], "beat_lines": [{"beat_idx": 0, "text": "MatterSim enters POL_Succession"}]},
+		"active_complication": {"title": "Comp", "summary": "New bandit camp Site (template the_bigger_fish)"},
+	}
+	var bad_doc_sv := _QuestData.validate_quest_surface(bad_doc_quest)
 	var bad_data := _QuestData.new()
 	bad_data.load_all()
 	bad_data.quest_kinds.erase("recover_caravan")
 	var bad_val := bad_data.validate_all()
-	check("Q1", (not bool(bad_render["ok"])) and (bad_render["unresolved"] as Array).size() == 3 and (not bool(bad_sv["ok"])) and (not bool(bad_val["ok"])),
-		"Negative control: corrupt template/tokens (%d leaked) and missing kind caught cleanly" % (bad_render["unresolved"] as Array).size())
+	check("Q1", (not bool(bad_render["ok"])) and (bad_render["unresolved"] as Array).size() == 3 and (not bool(bad_sv["ok"])) and (not bool(bad_doc_sv["ok"])) and (not bool(bad_val["ok"])),
+		"Negative control: corrupt tokens (%d leaked), dev-doc leaks (%d caught), and missing kind rejected cleanly" % [
+			(bad_render["unresolved"] as Array).size(), (bad_doc_sv["leaks"] as Array).size()
+		])
+
+	# Regression (L1 #4, #9; L2 C1, C4, C9, P3): sweep ALL 28 M4 templates, wolf-pack subkind=1, pronouns, grammar, and empty-ctx/negative-clock edge cases!
+	var seen_templates := {}
+	var sweep_leaks: Array[String] = []
+	var wolf_ok := true
+	var grammar_ok := true
+	var pronoun_ok := true
+	for sit_idx in sit_fixtures.size():
+		var base_sf: Dictionary = sit_fixtures[sit_idx]
+		for offset in 150:
+			var sf := base_sf.duplicate(true)
+			sf["id"] = 20000 + sit_idx * 200 + offset
+			if String(sf["kind_token"]) == "threat" and offset % 2 == 1:
+				sf["subkind"] = 1
+			var q := dir.materialize_situation(sf, sample_ctx, 1005760)
+			seen_templates[String(q.get("template_id", ""))] = true
+			var sv := _QuestData.validate_quest_surface(q)
+			if not bool(sv["ok"]):
+				for lk: String in sv["leaks"]:
+					sweep_leaks.append("%s/%s:%s" % [String(q["quest_kind"]), String(q["template_id"]), lk])
+			if String(sf["kind_token"]) == "threat" and int(sf["subkind"]) == 1:
+				var title_s := String((q.get("surfaces", {}) as Dictionary).get("title", ""))
+				if title_s.findn("barrow-dead") != -1 or title_s.findn("goblin") != -1 or title_s.findn("troll") != -1:
+					wolf_ok = false
+			var notice_s := String((q.get("surfaces", {}) as Dictionary).get("notice", ""))
+			if notice_s.find("the Day ") != -1 or notice_s.find(". bandits ") != -1 or notice_s.find(". wolves ") != -1 or notice_s.find(". outlaws ") != -1 or notice_s.find(". brigands ") != -1:
+				grammar_ok = false
+			if String(q.get("quest_kind", "")) == "end_feud":
+				var obj_s := String((q.get("surfaces", {}) as Dictionary).get("objective", ""))
+				if obj_s.find("Osric Cooper keeps what is hers") != -1 or obj_s.find("Maren Miller keeps what is his") != -1:
+					pronoun_ok = false
+	# Also sweep live Chronicle seeds 1..5 when DLL is available!
+	var live_sweep_count := 0
+	if ClassDB.class_exists("Chronicle"):
+		for s_seed in range(1, 6):
+			var ch_sw: Object = ClassDB.instantiate("Chronicle")
+			ch_sw.set_threads(4)
+			if ch_sw.create(_DataRoot.preset_path("old_empire"), s_seed, _DataRoot.schema_path()):
+				ch_sw.run_years(3)
+				var d_sw := _QuestDirector.new(qdata, s_seed)
+				d_sw.sync(ch_sw, null, 0)
+				for q: Dictionary in d_sw.get_all_quests():
+					live_sweep_count += 1
+					var sv := _QuestData.validate_quest_surface(q)
+					if not bool(sv["ok"]):
+						for lk: String in sv["leaks"]:
+							sweep_leaks.append("seed%d/%s:%s" % [s_seed, String(q["quest_id"]), lk])
+	check("Q1", sweep_leaks.is_empty() and seen_templates.size() >= 28 and wolf_ok and grammar_ok and pronoun_ok,
+		"Zero dev-doc/token/grammar/pronoun leaks across %d/28 M4 templates + %d live quests (seeds 1..5); wolf subkind=1 consistent (leaks=%d)" % [
+			seen_templates.size(), live_sweep_count, sweep_leaks.size()
+		])
+
+	# Regression (L1 #9): unknown settlement never fabricates Belorgard/Ashilwyn & negative clocks clamp to 0
+	var edge_sit := {"id": 99901, "kind_token": "shortage", "state_token": "open", "place": 999999, "created": 1000, "clock_start": 1000, "due": 5000, "ticks_remaining": -50, "days_remaining": -3, "ladder_token": "standard", "clock_stage_token": "due", "urgency": 0.9, "subkind": 0, "wanting": [], "subjects": []}
+	var edge_q := dir.materialize_situation(edge_sit, {}, 5000)
+	var edge_cl: Dictionary = edge_q.get("clock", {})
+	var no_hardcoded := String(edge_q.get("settlement_name", "")) != "Belorgard" and String(edge_q.get("origin_name", "")) != "Ashilwyn"
+	var clamped_ok := int(edge_cl.get("ticks_remaining", -1)) == 0 and int(edge_cl.get("days_remaining", -1)) == 0
+	check("Q1", no_hardcoded and clamped_ok,
+		"Edge-case safety: missing settlement ('%s'/'%s') avoids hardcoded names & negative clocks clamp to 0" % [
+			String(edge_q.get("settlement_name", "")), String(edge_q.get("origin_name", ""))
+		])
 
 
 # ------------------------------------------------------------------ GATE Q2
@@ -244,18 +316,63 @@ func _gate_q2_live_chronicle_and_moot(qdata: _QuestData) -> void:
 
 	var moot_ok := false
 	var moot_sample_desc := "none"
+	var first_moot_id := ""
+	var first_moot_closed_tick := -1
 	if not moot_quests.is_empty():
 		var mq: Dictionary = moot_quests[0]
 		var qid := String(mq["quest_id"])
+		first_moot_id = qid
+		first_moot_closed_tick = int(mq.get("closed_tick", -1))
 		var s0_entry := log.get_entry(0, qid)
 		var cause_txt := String(mq.get("moot_cause", ""))
 		var why_arr: Array = mq.get("why", [])
-		moot_ok = (String(mq["state"]) == "moot") and (not cause_txt.is_empty()) and (why_arr.size() >= 2) \
+		var not_self_ref := (cause_txt.find("SITUATION") == -1) and (cause_txt.find(" opens ") == -1)
+		moot_ok = (String(mq["state"]) == "moot") and (not cause_txt.is_empty()) and not_self_ref and (why_arr.size() >= 2) \
 			and (String(s0_entry.get("status", "")) == "moot") and (not String(s0_entry.get("moot_cause", "")).is_empty()) \
 			and (log.slot_hash(1) == slot1_hash_before)
 		moot_sample_desc = "%s (%s @ %s, y8+%dd): cause='%s'" % [qid, String(mq["quest_kind"]), String(mq["settlement_name"]), moot_day, cause_txt]
 	check("Q2", moot_ok,
-		"Organic MOOT transition recorded cleanly with why() cause & Slot 1 untouched (%s)" % moot_sample_desc)
+		"Organic MOOT transition recorded cleanly with non-self-referential why() cause & Slot 1 untouched (%s)" % moot_sample_desc)
+
+	# Regression (L1 #6): closed_tick and active_complication.surfaced_tick must NOT drift across subsequent sync() calls!
+	var tracked_comp_qid := ""
+	var tracked_comp_tick := -1
+	for aq: Dictionary in dir.get_quests_by_state("active"):
+		var ac: Dictionary = aq.get("active_complication", {})
+		if not ac.is_empty() and int(ac.get("surfaced_tick", -1)) >= 0:
+			tracked_comp_qid = String(aq["quest_id"])
+			tracked_comp_tick = int(ac["surfaced_tick"])
+			break
+	ch.advance_days(1)
+	dir.sync(ch, log, 0)
+	ch.advance_days(1)
+	dir.sync(ch, log, 0)
+	var moot_after := dir.get_quest(first_moot_id) if not first_moot_id.is_empty() else {}
+	var closed_tick_stable := first_moot_closed_tick >= 0 and int(moot_after.get("closed_tick", -2)) == first_moot_closed_tick
+	var comp_tick_stable := true
+	if not tracked_comp_qid.is_empty():
+		var aq_after := dir.get_quest(tracked_comp_qid)
+		var ac_after: Dictionary = aq_after.get("active_complication", {})
+		if not ac_after.is_empty():
+			comp_tick_stable = int(ac_after.get("surfaced_tick", -2)) == tracked_comp_tick
+	check("Q2", closed_tick_stable and comp_tick_stable,
+		"Tick stability: closed_tick (%d) & active_complication.surfaced_tick (%d) do not drift across subsequent sync() calls" % [
+			first_moot_closed_tick, tracked_comp_tick
+		])
+
+	# Regression (L1 #3): PlayerQuestLog rejects accepting closed/moot quests, rejects terminal overwrites, rejects pinning closed quests, and rejects negative slots!
+	var adv_log := _PlayerQuestLog.new()
+	var accept_moot_rejected := not adv_log.accept_quest(1, moot_after, int(ch.get_tick()))
+	var neg_slot_rejected := adv_log.ensure_slot(-1).is_empty() and (not adv_log.has_slot(-1)) and (not (-1 in adv_log.slot_ids())) and (adv_log.allocate_seq(-1) == -1)
+	var synth_active := {"quest_id": "q_adv_test", "situation_id": 77, "state": "active", "surfaces": {"title": "Test", "objective": "Obj", "journal_full": "J"}, "clock": {"days_remaining": 3}}
+	var ok_acc := adv_log.accept_quest(0, synth_active, 100)
+	var ok_moot := adv_log.mark_moot(0, "q_adv_test", 200, "Expired", "Handled elsewhere", [])
+	var overwrite_complete_rejected := not adv_log.complete_quest(0, "q_adv_test", 300, "Should fail", [], true)
+	var overwrite_fail_rejected := not adv_log.fail_quest(0, "q_adv_test", 300, "Should fail", [])
+	var pin_closed_rejected := not adv_log.pin_quest(0, "q_adv_test")
+	var status_preserved := String(adv_log.get_entry(0, "q_adv_test").get("status", "")) == "moot"
+	check("Q2", accept_moot_rejected and neg_slot_rejected and ok_acc and ok_moot and overwrite_complete_rejected and overwrite_fail_rejected and pin_closed_rejected and status_preserved,
+		"PlayerQuestLog guards: reject accept(moot), reject terminal overwrites, reject pin(closed), reject negative slot IDs")
 
 	# Negative control: dir_stale (moot_sync_enabled=false) MUST leave stale active quests caught by find_stale_active_quests!
 	var stale_clean := dir.find_stale_active_quests(ch)
@@ -270,6 +387,9 @@ func _gate_q2_live_chronicle_and_moot(qdata: _QuestData) -> void:
 # ------------------------------------------------------------------ GATE Q3
 func _gate_q3_worldline_divergence() -> void:
 	print("-- Gate Q3: M4 Premise Proof — Worldline Divergence (All Signature Deeds + Negative Control) --")
+	if not ClassDB.class_exists("Chronicle"):
+		check("Q3", false, "Chronicle GDExtension not registered (run --headless --path spikes/m4_quests --import first)")
+		return
 	var s1: int = (3 << 56) | 1
 
 	# 1. Burn Granary (old_empire seed 1, y2, s1 Draidor, +5d)
@@ -376,6 +496,60 @@ func _gate_q3_worldline_divergence() -> void:
 	check("Q3", noop_ok,
 		"Negative control (Control vs Control): 0 divergence, identical hash=%s, 0 price/situation/worldline diffs" % String(r_noop["control"]["state_hash"]))
 
+	# Regression (L2 C2, C3, C5, C6, P2, P3): WorldlineView UI semantics, closed-situation clocks, raid_caravan diff priority, & temp-file cleanliness!
+	var closed_clocks_clean := true
+	for rep: Dictionary in [r_burn, r_deliv, r_raid, r_kill]:
+		for sd: Dictionary in rep.get("situation_diffs", []):
+			if String(sd["control_state"]) != "open" and int(sd["control_days"]) >= 0:
+				closed_clocks_clean = false
+			if String(sd["player_state"]) != "open" and int(sd["player_days"]) >= 0:
+				closed_clocks_clean = false
+	var burn_view := _WorldlineView.new()
+	burn_view._ensure_ui()
+	burn_view.report = r_burn
+	burn_view._render_ui()
+	var burn_texts := _collect_label_texts(burn_view)
+	burn_view.free()
+	var burn_joined := "\n".join(burn_texts)
+	var burn_ui_ok := (burn_joined.find("Ruined +0") == -1) \
+		and (burn_joined.find("Famine: NO → YES") != -1) \
+		and (burn_joined.find("1 Settlement Diff") != -1) and (burn_joined.find("1 Settlement Diffs") == -1) \
+		and (burn_joined.find("78,326") != -1) and (burn_joined.find("y  2") == -1)
+
+	var noop_view := _WorldlineView.new()
+	noop_view._ensure_ui()
+	noop_view.report = r_noop
+	noop_view._render_ui()
+	var noop_joined := "\n".join(_collect_label_texts(noop_view))
+	noop_view.free()
+	var noop_ui_ok := (noop_joined.find(" = ") != -1) and (noop_joined.find("≠") == -1)
+
+	var raid_cars: Array = r_raid.get("caravan_diffs", [])
+	var raid_car_ok := not raid_cars.is_empty()
+	if raid_car_ok:
+		var top_car: Dictionary = raid_cars[0]
+		var top_line := _WorldlineView._format_caravan_diff_line(top_car)
+		var has_visible_shift := (String(top_car["control_status"]) != String(top_car["player_status"])) \
+			or (int(top_car["control_dest"]) != int(top_car["player_dest"])) \
+			or absf(float(top_car["cargo_delta"])) >= 0.5 \
+			or int(top_car["cooldown_delta_days"]) != 0
+		var cd_test_line := _WorldlineView._format_caravan_diff_line({"id": 18, "control_status": "idle", "player_status": "idle", "control_dest_name": "Home", "player_dest_name": "Home", "cargo_delta": 0.0, "cooldown_delta_days": 25})
+		raid_car_ok = has_visible_shift and (not top_line.is_empty()) and (cd_test_line.find("Rebuild Cooldown +25d") != -1)
+
+	var res_dir := DirAccess.open("res://results")
+	var no_tmp_in_results := true
+	if res_dir != null:
+		res_dir.list_dir_begin()
+		var fn := res_dir.get_next()
+		while fn != "":
+			if fn.begins_with("tmp_wl_") and fn.ends_with(".rlmsav"):
+				no_tmp_in_results = false
+			fn = res_dir.get_next()
+		res_dir.list_dir_end()
+
+	check("Q3", closed_clocks_clean and burn_ui_ok and noop_ui_ok and raid_car_ok and no_tmp_in_results,
+		"WorldlineView UI regressions: closed clocks hidden, Famine NO->YES shown, Ruined +0 hidden, '=' on IDENTICAL, raid_caravan diff prioritized, no tmp_wl in res://results")
+
 	summary_data["worldline_proofs"] = {
 		"burn_granary": {
 			"settlement": r_burn["scenario"]["settlement_name"],
@@ -420,6 +594,9 @@ func _gate_q3_worldline_divergence() -> void:
 # ------------------------------------------------------------------ GATE Q4
 func _gate_q4_two_player_isolation_and_lint(qdata: _QuestData) -> void:
 	print("-- Gate Q4: 2-Player Slot Isolation (MULTIPLAYER_READY.md) & Static Lint --")
+	if not ClassDB.class_exists("Chronicle"):
+		check("Q4", false, "Chronicle GDExtension not registered (run --headless --path spikes/m4_quests --import first)")
+		return
 	var ch: Object = ClassDB.instantiate("Chronicle")
 	ch.set_threads(4)
 	ch.create(_DataRoot.preset_path("old_empire"), 1, _DataRoot.schema_path())
@@ -482,6 +659,96 @@ func _gate_q4_two_player_isolation_and_lint(qdata: _QuestData) -> void:
 	check("Q4", log.slot_hash(0) == slot0_hash_mid and log.slot_hash(1) != slot1_hash_before,
 		"Reverse isolation: Slot 1 quest acceptance & bookmarking never mutate Slot 0")
 
+	# Regression (L1 #1): departed/inactive (`active == false`) player slots MUST be rejected by submit_deed_for_slot & submit_command_for_slot!
+	var ch_leave: Object = ClassDB.instantiate("Chronicle")
+	ch_leave.set_threads(4)
+	ch_leave.create(_DataRoot.preset_path("old_empire"), 1, _DataRoot.schema_path())
+	ch_leave.run_years(2)
+	var dir_leave := _QuestDirector.new(qdata, 1)
+	var log_leave := _PlayerQuestLog.new()
+	dir_leave.ensure_player_joined(ch_leave, 0, s1)
+	dir_leave.ensure_player_joined(ch_leave, 1, s1)
+	ch_leave.player_leave(1, 1)
+	ch_leave.run_to_tick(int(ch_leave.get_tick()) + 2)
+	var grain_before_leave: float = float((ch_leave.view().prices(s1)["goods"] as Array)[0]["price"])
+	var burn_rej := dir_leave.deed_burn_building(ch_leave, 1, s1, "grain", 90, 0, log_leave)
+	var cmd_rej := dir_leave.submit_command_for_slot(ch_leave, 1, 4, PackedInt64Array(), log_leave)
+	ch_leave.advance_days(2)
+	var grain_after_leave: float = float((ch_leave.view().prices(s1)["goods"] as Array)[0]["price"])
+	var leave_sits_open := 0
+	for s_row: Dictionary in ch_leave.view().get_active_situations(s1):
+		if String(s_row.get("kind_token", "")) == "shortage":
+			leave_sits_open += 1
+	check("Q4", (not bool(burn_rej["ok"])) and (not bool(cmd_rej["ok"])) and leave_sits_open == 0 and grain_after_leave < grain_before_leave * 2.0,
+		"Inactive/departed slot rejection: player_leave(1) blocks deeds & commands cleanly (grain %.2f -> %.2f, shortages=%d)" % [
+			grain_before_leave, grain_after_leave, leave_sits_open
+		])
+
+	# Regression (L1 P1): shared-quest actor attribution — when both Slot 0 & Slot 1 accept Belorgard's threat and only Slot 0 clears it,
+	# Slot 0 gets completed (player_linked=true, resolved_by_slot=0) while Slot 1 becomes moot (player_linked=false, resolved_by_slot=0)!
+	var ch_shared: Object = ClassDB.instantiate("Chronicle")
+	ch_shared.set_threads(4)
+	ch_shared.create(_DataRoot.preset_path("old_empire"), 1, _DataRoot.schema_path())
+	ch_shared.run_years(8)
+	var dir_shared := _QuestDirector.new(qdata, 1)
+	var log_shared := _PlayerQuestLog.new()
+	dir_shared.ensure_player_joined(ch_shared, 0, s4)
+	dir_shared.ensure_player_joined(ch_shared, 1, s4)
+	dir_shared.sync(ch_shared, log_shared, 0)
+	var sh_threat := {}
+	for q: Dictionary in dir_shared.get_quests_by_state("active"):
+		if String(q["quest_kind"]) == "clear_threat" and int(q["settlement_id"]) == s4:
+			sh_threat = q
+			break
+	var sh_qid := String(sh_threat.get("quest_id", ""))
+	log_shared.accept_quest(0, sh_threat, int(ch_shared.get_tick()))
+	log_shared.accept_quest(1, sh_threat, int(ch_shared.get_tick()))
+	dir_shared.deed_kill_bandit_captain(ch_shared, 0, s4, int(sh_threat.get("situation_id", 0)), log_shared)
+	ch_shared.advance_days(2)
+	dir_shared.sync(ch_shared, log_shared, 0)
+	var sh_e0 := log_shared.get_entry(0, sh_qid)
+	var sh_e1 := log_shared.get_entry(1, sh_qid)
+	var attr_ok := String(sh_e0.get("status", "")) == "completed" and bool(sh_e0.get("player_linked", false)) and int(sh_e0.get("resolved_by_slot", -1)) == 0 \
+		and String(sh_e1.get("status", "")) == "moot" and (not bool(sh_e1.get("player_linked", true))) and int(sh_e1.get("resolved_by_slot", -1)) == 0 \
+		and not String(sh_e1.get("moot_cause", "")).is_empty()
+	check("Q4", attr_ok,
+		"Shared-quest multiplayer attribution: acting Slot 0 -> completed (player_linked=true), non-acting Slot 1 -> moot ('%s')" % String(sh_e1.get("moot_cause", "")))
+
+	# Regression (L2 C3, C5, C7): ChronicleBook valley-wide Worldline deed filter, Folio 1 rumors, closed-situation plain text, & clean formatting!
+	var ch_bk: Object = ClassDB.instantiate("Chronicle")
+	ch_bk.set_threads(4)
+	ch_bk.create(_DataRoot.preset_path("old_empire"), 1, _DataRoot.schema_path())
+	ch_bk.run_years(8)
+	var dir_bk := _QuestDirector.new(qdata, 1)
+	var log_bk := _PlayerQuestLog.new()
+	dir_bk.ensure_player_joined(ch_bk, 0, s1)
+	dir_bk.deed_burn_building(ch_bk, 0, s1, "grain", 90, 0, log_bk)
+	ch_bk.advance_days(2)
+	log_bk.record_rumor(0, {"rumor_id": "fresh_r1", "situation_id": 0, "settlement_id": s4, "tick": int(ch_bk.get_tick()), "text": "Fresh smoke spotted on the Draidor road."})
+	var bk_s4 := _ChronicleBook.build_book_data(ch_bk, s4, 0, log_bk)
+	var bk_txt := _ChronicleBook.export_plain_text_from_data(bk_s4)
+	var has_valley_deed := false
+	for an: Dictionary in (bk_s4["chapters"]["annals"] as Array):
+		if bool(an.get("worldline", false)) and int(an.get("place", 0)) == s1:
+			has_valley_deed = true
+			break
+	var rumor_idx := -1
+	var dr_list: Array = bk_s4["chapters"]["deeds_rumors"]
+	for ri in dr_list.size():
+		if String((dr_list[ri] as Dictionary).get("entry_kind", "")) == "rumor":
+			rumor_idx = ri
+			break
+	var rumor_on_folio1 := rumor_idx >= 0 and rumor_idx < int(_ChronicleBook.ITEMS_PER_PAGE["deeds_rumors"])
+	var re_closed_clk := RegEx.new()
+	re_closed_clk.compile("\\[(RESOLVED|MOOT|FAILED|CLOSED)/[^\\]]+\\][^\\n]*\\(\\d+d left\\)")
+	var no_closed_clocks := re_closed_clk.search(bk_txt) == null
+	var realm_cap_ok := String(bk_s4.get("realm_name", "")).begins_with("The ")
+	var no_cli_gaps := (bk_txt.find("y  8") == -1) and (bk_txt.find("CLEARED   ") == -1) and (bk_txt.find("DEED      ") == -1)
+	check("Q4", has_valley_deed and rumor_on_folio1 and no_closed_clocks and realm_cap_ok and no_cli_gaps,
+		"ChronicleBook regressions: valley Worldline deed surfaced=%s, rumor idx=%d (Folio 1), no closed clocks=%s, realm='%s', CLI spacing normalized" % [
+			str(has_valley_deed), rumor_idx, str(no_closed_clocks), String(bk_s4.get("realm_name", ""))
+		])
+
 	# Static player-singleton & unseeded-RNG lint across ALL .gd files in spikes/m4_quests/
 	var singleton_hits := _lint_tree("res://", SINGLETON_PATTERNS)
 	var rng_hits := _lint_tree("res://", UNSEEDED_RNG_PATTERNS)
@@ -498,6 +765,9 @@ func _gate_q4_two_player_isolation_and_lint(qdata: _QuestData) -> void:
 # ------------------------------------------------------------------ GATE Q5
 func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 	print("-- Gate Q5: Save/Load Round-Trip with Deltas (+ Corruption Negative Controls) --")
+	if not ClassDB.class_exists("Chronicle"):
+		check("Q5", false, "Chronicle GDExtension not registered (run --headless --path spikes/m4_quests --import first)")
+		return
 	var s1: int = (3 << 56) | 1
 	var s4: int = (3 << 56) | 4
 	var ch_orig: Object = ClassDB.instantiate("Chronicle")
@@ -535,9 +805,13 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 		var ev_id := int(s["close_event"]) if int(s["close_event"]) != 0 else int(s["event"])
 		wl_flags_orig[int(s["id"])] = bool(ch_orig.view().worldline(ev_id))
 
-	var save_base := "res://results/tmp_q5_valley_save"
+	var tmp_dir := OS.get_temp_dir()
+	if tmp_dir.is_empty():
+		tmp_dir = ProjectSettings.globalize_path("user://")
+	var save_base := tmp_dir.path_join("realm_m4_tmp_q5_valley_save_%d" % OS.get_process_id())
 	var sv_res := _ValleySave.save_bundle(save_base, ch_orig, dir_orig, log_orig, {
 		"focus_settlement": str(s1),
+		"settlement_id_raw": s1,  # Regression (L1 #5): raw 64-bit int > 9e15 MUST round-trip without checksum self-rejection!
 		"grain_price": float(orig_prices["goods"][0]["price"]),
 		"slot0_hash": orig_s0_hash,
 		"slot1_hash": orig_s1_hash,
@@ -569,15 +843,20 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 		wl_flags_load[int(s["id"])] = bool(ch_load.view().worldline(ev_id))
 	var load_book_txt := _ChronicleBook.export_plain_text_from_data(_ChronicleBook.build_book_data(ch_load, s1, 0, log_load))
 
+	var loaded_delta: Dictionary = ld_res.get("delta_table", {})
+	var raw_i64_ok := (loaded_delta.get("settlement_id_raw") is int) and (int(loaded_delta.get("settlement_id_raw", 0)) == s1)
+	var dir_dict_exact := (JSON.stringify(dir_orig.to_dict()) == JSON.stringify(dir_load.to_dict()))
+	var quests_exact := _verify_quest_arrays_exact(dir_orig.get_all_quests(), dir_load.get_all_quests())
 	var rt_ok := bool(ld_res["ok"]) and (load_hash == orig_hash) \
 		and (JSON.stringify(load_prices) == JSON.stringify(orig_prices)) \
 		and (JSON.stringify(load_sits) == JSON.stringify(orig_sits)) \
 		and (wl_flags_load == wl_flags_orig) \
 		and (log_load.slot_hash(0) == orig_s0_hash) \
 		and (log_load.slot_hash(1) == orig_s1_hash) \
-		and (load_book_txt == orig_book_txt)
+		and (load_book_txt == orig_book_txt) \
+		and raw_i64_ok and dir_dict_exact and quests_exact
 	check("Q5", rt_ok,
-		"Reload reproduces bit-identical state_hash (%s), 8-good prices, situations, worldline() flags, 2-slot logs & Chronicle Book" % load_hash)
+		"Reload reproduces bit-identical state_hash (%s), 8-good prices, situations, worldline() flags, 2-slot logs, Chronicle Book, raw int64 (>9e15), & exact QuestDirector round-trip" % load_hash)
 
 	# Post-reload forward parity (+3d)
 	ch_orig.advance_days(3)
@@ -585,10 +864,11 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 	check("Q5", String(ch_orig.state_hash()) == String(ch_load.state_hash()),
 		"Post-reload +3d forward parity remains bit-identical (%s)" % String(ch_load.state_hash()))
 
-	# Negative controls: corrupt meta checksum, corrupt binary byte, missing path!
-	var abs_meta := ProjectSettings.globalize_path(save_base + ".meta.json")
-	var abs_sav := ProjectSettings.globalize_path(save_base + ".rlmsav")
+	# Negative controls: corrupt meta checksum, corrupt binary byte, missing path, crafted int64 overflow clen, trailing garbage, 0-byte hash, malformed from_dict!
+	var abs_meta := save_base + ".meta.json"
+	var abs_sav := save_base + ".rlmsav"
 	var orig_meta_txt := FileAccess.get_file_as_string(abs_meta)
+	var orig_sav_bytes := FileAccess.get_file_as_bytes(abs_sav)
 
 	# 1. Tamper meta JSON
 	var fm := FileAccess.open(abs_meta, FileAccess.WRITE)
@@ -601,7 +881,7 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 	fm = FileAccess.open(abs_meta, FileAccess.WRITE)
 	fm.store_string(orig_meta_txt)
 	fm.close()
-	var sav_b := FileAccess.get_file_as_bytes(abs_sav)
+	var sav_b := orig_sav_bytes.duplicate()
 	sav_b[sav_b.size() - 10] = sav_b[sav_b.size() - 10] ^ 0xFF
 	var fs := FileAccess.open(abs_sav, FileAccess.WRITE)
 	fs.store_buffer(sav_b)
@@ -611,7 +891,53 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 
 	# Missing path
 	var ch_bad3: Object = ClassDB.instantiate("Chronicle")
-	var bad_miss_res := _ValleySave.load_bundle("res://results/tmp_does_not_exist", _DataRoot.schema_path(), ch_bad3, _QuestDirector.new(qdata, 1), _PlayerQuestLog.new())
+	var bad_miss_res := _ValleySave.load_bundle(tmp_dir.path_join("realm_m4_does_not_exist"), _DataRoot.schema_path(), ch_bad3, _QuestDirector.new(qdata, 1), _PlayerQuestLog.new())
+
+	# Regression (L1 #2): crafted 80-byte RLMSAVE with clen = 0x7FFFFFFFFFFFFFFF MUST fail cleanly in <200ms with 0 overflow/hang!
+	var ovf_path := tmp_dir.path_join("realm_m4_tmp_ovf_%d.rlmsav" % OS.get_process_id())
+	var ovf_b := PackedByteArray()
+	ovf_b.resize(80)
+	var magic_b := PackedByteArray([82, 76, 77, 83, 65, 86, 69, 0])
+	for i in 8:
+		ovf_b[i] = magic_b[i]
+	# Header fixed fields (8..32 = 24B), 3 empty length-prefixed strings (32..44 = 12B), cursor+hash (44..60 = 16B) -> chunk 0 starts at offset 60!
+	ovf_b[60] = 65; ovf_b[61] = 78; ovf_b[62] = 77; ovf_b[63] = 76  # "ANML"
+	# clen = 0x7FFFFFFFFFFFFFFF at offset 68..75 (little endian)
+	for i in 7:
+		ovf_b[68 + i] = 0xFF
+	ovf_b[75] = 0x7F
+	var fovf := FileAccess.open(ovf_path, FileAccess.WRITE)
+	fovf.store_buffer(ovf_b)
+	fovf.close()
+	var t_ovf0 := Time.get_ticks_msec()
+	var ovf_hdr := _ValleySave.inspect_rlmsave_header(ovf_path)
+	var ovf_ms := Time.get_ticks_msec() - t_ovf0
+	DirAccess.remove_absolute(ovf_path)
+	var ovf_ok := (not bool(ovf_hdr.get("ok", true))) and (not String(ovf_hdr.get("error", "")).is_empty()) and (ovf_ms < 200)
+
+	# Regression (L1 #2): trailing garbage (+10B) on valid RLMSAVE returns ok=false with non-empty error string!
+	var trl_path := tmp_dir.path_join("realm_m4_tmp_trail_%d.rlmsav" % OS.get_process_id())
+	var trl_b := orig_sav_bytes.duplicate()
+	for _ti in 10:
+		trl_b.append(0x55)
+	var ftrl := FileAccess.open(trl_path, FileAccess.WRITE)
+	ftrl.store_buffer(trl_b)
+	ftrl.close()
+	var trl_hdr := _ValleySave.inspect_rlmsave_header(trl_path)
+	DirAccess.remove_absolute(trl_path)
+	var trail_ok := (not bool(trl_hdr.get("ok", true))) and (not String(trl_hdr.get("error", "")).is_empty())
+
+	# Regression (L1 #5): 0-byte SHA-256 produces empty-string SHA-256 cleanly with 0 engine errors!
+	var zero_sha := _ValleySave._sha256_bytes(PackedByteArray())
+	var zero_sha_ok := (zero_sha == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+
+	# Regression (L1 #8): malformed from_dict() rejects non-Dictionary entries cleanly with 0 script errors!
+	var mal_log := _PlayerQuestLog.new()
+	var mal_log_ok := (not mal_log.from_dict({"format": "realm-m4-player-quest-log", "version": 1, "slots": {"0": "NOT_A_DICT"}})) \
+		and (not mal_log.from_dict({"format": "realm-m4-player-quest-log", "version": 1, "slots": {"-1": {}}})) \
+		and (not mal_log.from_dict({"format": "realm-m4-player-quest-log", "version": 1, "slots": {"0": {"accepted": {"q_1": "BAD"}}}}))
+	var mal_dir := _QuestDirector.new(qdata, 1)
+	var mal_dir_ok := (not mal_dir.from_dict({"format": "realm-m4-quest-director", "version": 1, "quests": {"q_1": "NOT_A_DICT"}}))
 
 	DirAccess.remove_absolute(abs_meta)
 	DirAccess.remove_absolute(abs_sav)
@@ -624,11 +950,18 @@ func _gate_q5_save_load_roundtrip(qdata: _QuestData) -> void:
 		"Negative controls: corrupt meta ('%s'), corrupt binary ('%s') & missing path rejected cleanly" % [
 			meta_err, bin_err
 		])
+	check("Q5", ovf_ok and trail_ok and zero_sha_ok and mal_log_ok and mal_dir_ok,
+		"Adversarial save/load hardening: clen=0x7FFFFFFFFFFFFFFF failed in <200ms, trailing +10B error='%s', 0-byte SHA clean, malformed from_dict rejected" % [
+			String(trl_hdr.get("error", ""))
+		])
 
 
 # ------------------------------------------------------------------ GATE Q6
 func _gate_q6_determinism(qdata: _QuestData) -> void:
 	print("-- Gate Q6: End-to-End Determinism (Quests, Templates, Book Text & Worldline Diff JSON) --")
+	if not ClassDB.class_exists("Chronicle"):
+		check("Q6", false, "Chronicle GDExtension not registered (run --headless --path spikes/m4_quests --import first)")
+		return
 	var run_a := _run_determinism_snapshot(qdata)
 	var run_b := _run_determinism_snapshot(qdata)
 	var same_quests := (String(run_a["quests_json"]) == String(run_b["quests_json"]))
@@ -661,6 +994,51 @@ func _run_determinism_snapshot(qdata: _QuestData) -> Dictionary:
 		"book_text": book_txt,
 		"worldline_json": JSON.stringify(wl),
 	}
+
+
+static func _collect_label_texts(node: Node) -> Array[String]:
+	var out: Array[String] = []
+	if node is Label:
+		out.append((node as Label).text)
+	for child in node.get_children():
+		out.append_array(_collect_label_texts(child))
+	return out
+
+
+static func _verify_quest_arrays_exact(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for i in a.size():
+		if not _deep_exact_equal(a[i], b[i]):
+			return false
+	return true
+
+
+static func _deep_exact_equal(a: Variant, b: Variant) -> bool:
+	if typeof(a) != typeof(b):
+		# PackedInt64Array / Array[int] vs generic Array match only when both are same exact Variant type
+		return false
+	if a is Dictionary:
+		var da: Dictionary = a
+		var db: Dictionary = b
+		if da.size() != db.size():
+			return false
+		for k in da.keys():
+			if not db.has(k) or not _deep_exact_equal(da[k], db[k]):
+				return false
+		return true
+	if a is Array:
+		var aa: Array = a
+		var ab: Array = b
+		if aa.size() != ab.size():
+			return false
+		for i in aa.size():
+			if not _deep_exact_equal(aa[i], ab[i]):
+				return false
+		return true
+	if a is float:
+		return absf(float(a) - float(b)) <= 1e-12
+	return a == b
 
 
 # ------------------------------------------------------------------ Static Lint Helper
