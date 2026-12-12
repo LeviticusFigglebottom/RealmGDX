@@ -1056,7 +1056,14 @@ int MatterSim::define_material(const Dictionary &d) {
 	RD("emission", emission)
 #undef RD
 	if (d.has("shades")) m.shades = d["shades"];
-	if (d.has("color")) m.color = d["color"];
+	if (d.has("color")) {
+		Variant cv = d["color"];
+		if (cv.get_type() == Variant::STRING || cv.get_type() == Variant::STRING_NAME) {
+			m.color = Color::html(String(cv));
+		} else {
+			m.color = cv;
+		}
+	}
 	if (d.has("style")) m.style = (int)d["style"];
 	if ((int)defs.size() < mat_count) defs.resize(mat_count);
 	defs[id] = d;

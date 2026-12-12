@@ -20,7 +20,8 @@
   "ash",
   "sand",
   "fire",
-  "smoke"
+  "smoke",
+  "char"
  ],
  "materials": [
   {
@@ -310,6 +311,94 @@
    "_school": "water",
    "_rollout": "M9",
    "_look": "identical to water; exists so Tide water can be told apart in probes (cause + material) for attribution and soak tests"
+  },
+  {
+   "name": "verdigris",
+   "phase": "powder",
+   "density": 3.8,
+   "slide": 0.45,
+   "heat_capacity": 0.7,
+   "conductivity": 0.6,
+   "electric": 0.0,
+   "resist": 0.75,
+   "hardness": 0.35,
+   "porosity": 0.2,
+   "_shade_groups": [
+    "tunic",
+    "moss"
+   ],
+   "_school": "rot (product)",
+   "_rollout": "M9",
+   "_look": "blue-green powdery patina flaking off corroded copper and bronze",
+   "_requires_base_link": "copper.corrode_into = verdigris, bronze.corrode_into = verdigris"
+  },
+  {
+   "name": "tarnish",
+   "phase": "powder",
+   "density": 7.2,
+   "slide": 0.35,
+   "heat_capacity": 0.3,
+   "conductivity": 1.5,
+   "electric": 0.2,
+   "melt": 825.0,
+   "melt_into": "lava",
+   "resist": 0.9,
+   "hardness": 0.3,
+   "sanctity": 0.0,
+   "_shade_groups": [
+    "dstone",
+    "iron"
+   ],
+   "_school": "rot (product)",
+   "_rollout": "M9",
+   "_look": "dull black-violet sulfide film flaking from corroded or blighted silver",
+   "_requires_base_link": "silver.corrode_into = tarnish"
+  },
+  {
+   "name": "milk",
+   "phase": "liquid",
+   "density": 1.03,
+   "viscosity": 0.2,
+   "heat_capacity": 3.9,
+   "conductivity": 0.55,
+   "freeze": -0.5,
+   "freeze_into": "ice",
+   "boil": 100.5,
+   "boil_into": "steam",
+   "electric": 0.35,
+   "resist": 0.2,
+   "hardness": 0.1,
+   "corrode_into": "mulch",
+   "color": "#f2efe4dd",
+   "style": 3,
+   "_school": "alchemy (base)",
+   "_rollout": "M9",
+   "_look": "warm white dairy liquid; soothing alchemy base that boils to steam, freezes to ice, curdles under rot, and conducts slightly better than fresh water"
+  },
+  {
+   "name": "tallow",
+   "phase": "solid",
+   "density": 0.9,
+   "heat_capacity": 2.0,
+   "conductivity": 0.14,
+   "melt": 45.0,
+   "melt_into": "lamp_oil",
+   "ignite": 200.0,
+   "fuel": 3.0,
+   "burn_temp": 850.0,
+   "burn_into": "air",
+   "flame": "fire",
+   "smoke": "smoke",
+   "smoke_rate": 0.8,
+   "hardness": 0.2,
+   "resist": 0.4,
+   "_shade_groups": [
+    "wax",
+    "canvas"
+   ],
+   "_school": "crafting (quench)",
+   "_rollout": "M9",
+   "_look": "pale waxy rendered animal fat; melts at 45 C into lamp_oil, ignites above 200 C with thick smoke"
   }
  ],
  "requested_base_links": {
