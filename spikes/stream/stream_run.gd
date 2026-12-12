@@ -22,9 +22,9 @@ const S := 1.0 / 16.0
 const BIOMES := ["temperate_meadow", "mixed_forest", "pine_upland"]
 
 var opt := {mode = "walk", out = "", km = 2.0, speed = 10.0, fly_speed = 10.0, seed = 7, mesh = 10, coll = 2, near = 4,
-		lod = 8, far = 8, threads = 6, lod_threads = 4, budget = 3000, shot = "", skirts = 1, lodon = 1, faron = 1,
-		flora = 1.0, legacy = 0, minutes = 1.0, players = 2, shots = 3, lodshadows = 1, sunshadows = 1, fps = 60, collbudget = 1500, trace = 0, spikes = 0, fx = 40, fz = 9,
-		look = 1000, slow = 1, upv = 0, flushms = 1.6, covercoll = 0}
+		lod = 8, far = 8, threads = 6, lod_threads = 4, budget = 2400, shot = "", skirts = 1, lodon = 1, faron = 1,
+		flora = 1.0, legacy = 0, minutes = 1.0, players = 2, shots = 3, lodshadows = 1, sunshadows = 1, fps = 60, collbudget = 1000, trace = 0, spikes = 0, fx = 40, fz = 9,
+		look = 1000, slow = 1, upv = 0, flushms = 1.6, covercoll = 0, unbudgeted = 0, gate = 0, upv_cap = 260000, rid_budget = 450}
 var world := VoxelWorld.new()
 var ts := TerrainStreamer.new()
 var loader: BiomeLoader
@@ -36,6 +36,17 @@ var flyer := Vector3.ZERO
 var focus_extra: Array[Vector3] = []   # metres; extra focus points (flyer)
 var _t_last := 0
 var frame_ms: Array[float] = []
+var _prof_walk := false
+var _walk_dist_m := 0.0
+var _walk_biome := ""
+var _walk_step_us := 0
+var _seam_audit_us := 0
+var _state_us := 0
+var _prev_ts_us := 0
+var _prev_focus_us := 0
+var _prev_ts_prof: Dictionary = {}
+var _frame_spikes: Array = []
+var _has_ts_frame_prof := false
 var _ready_done := false
 var spike_on := false               # adv: injected 120-250 ms main-thread stalls on 5% of frames
 var spikes_done := 0
@@ -59,13 +70,21 @@ func _ready() -> void:
 		if int(_arg("look", -1)) < 0:
 			opt.look = 0
 		print("stream: LEGACY (fence, safety net, fall guard, collision lookahead off)")
+	if opt.unbudgeted:
+		if int(_arg("budget", -1)) < 0:
+			opt.budget = 3000
+		if int(_arg("collbudget", -1)) < 0:
+			opt.collbudget = 1500
+		print("stream: UNBUDGETED negative control (worker RS upload, sync check_seams, unbudgeted eviction/free, no prewarm)")
+	if String(opt.mode) == "hitch_gate":
+		opt.gate = 1
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = int(opt.fps)
 	_setup_scene()
 	_setup_streamer()
 	print("stream: map hash ", ts.map_hash(), " opts ", opt)
 	match String(opt.mode):
-		"walk": _run_walk()
+		"walk", "hitch_gate": _run_walk()
 		"seam": _run_seam()
 		"fall": _run_fall()
 		"static": _run_static()
@@ -145,6 +164,12 @@ func _setup_streamer() -> void:
 	if opt.upv > 0:
 		ts.set_option("upload_vertices", opt.upv)
 	sun.shadow_enabled = opt.sunshadows != 0
+	_has_ts_frame_prof = ts.has_method("get_last_frame_profile")
+	if _has_ts_frame_prof:
+		ts.set_option("upload_max_verts", opt.upv_cap)
+		ts.set_option("rid_free_budget_usec", opt.rid_budget)
+		if opt.unbudgeted != 0:
+			ts.set_option("unbudgeted", true)
 
 
 func _exit_tree() -> void:
@@ -153,9 +178,22 @@ func _exit_tree() -> void:
 
 func _process(_dt: float) -> void:
 	var now := Time.get_ticks_usec()
+	var fms := 0.0
 	if _t_last > 0:
-		frame_ms.append((now - _t_last) / 1000.0)
+		fms = (now - _t_last) / 1000.0
+		frame_ms.append(fms)
 	_t_last = now
+	var w_phys_us := 0
+	for w in walkers:
+		w_phys_us += w.accum_phys_us
+		w.accum_phys_us = 0
+	var walk_step_us := _walk_step_us
+	var seam_audit_us := _seam_audit_us
+	var state_us := _state_us
+	_walk_step_us = 0
+	_seam_audit_us = 0
+	_state_us = 0
+	var tf0 := Time.get_ticks_usec()
 	var pts := PackedVector3Array()
 	for w in walkers:
 		pts.append(w.global_position / S)
@@ -164,7 +202,33 @@ func _process(_dt: float) -> void:
 	if pts.is_empty():
 		pts.append(cam.global_position / S)
 	ts.set_focus_points(pts)
+	var tf1 := Time.get_ticks_usec()
 	ts.update(opt.budget)
+	var tf2 := Time.get_ticks_usec()
+	if _prof_walk and fms > 0.0 and (fms > 30.0 or seam_audit_us > 0):
+		# Notice: fms is the elapsed time from the PREVIOUS _process start to THIS _process start,
+		# so it encompasses the previous frame's focus + ts.update + render/present + THIS frame's physics/walk/audit!
+		var accounted_ms := (_prev_focus_us + _prev_ts_us + w_phys_us + walk_step_us + seam_audit_us + state_us) / 1000.0
+		var rec := {
+			frame = frame_ms.size() - 1,
+			frame_ms = snappedf(fms, 0.01),
+			prev_focus_ms = snappedf(_prev_focus_us / 1000.0, 0.01),
+			prev_ts_update_ms = snappedf(_prev_ts_us / 1000.0, 0.01),
+			walker_phys_ms = snappedf(w_phys_us / 1000.0, 0.01),
+			walk_step_ms = snappedf(walk_step_us / 1000.0, 0.01),
+			seam_audit_ms = snappedf(seam_audit_us / 1000.0, 0.01),
+			state_ms = snappedf(state_us / 1000.0, 0.01),
+			render_other_ms = snappedf(fms - accounted_ms, 0.01),
+			dist_m = snappedf(_walk_dist_m, 0.1),
+			biome = _walk_biome,
+		}
+		if _has_ts_frame_prof:
+			rec["prev_ts_prof"] = _prev_ts_prof
+		_frame_spikes.append(rec)
+	_prev_focus_us = tf1 - tf0
+	_prev_ts_us = tf2 - tf1
+	if _has_ts_frame_prof:
+		_prev_ts_prof = ts.call("get_last_frame_profile")
 	if spike_on and spike_rng.randf() < 0.05:
 		spikes_done += 1
 		OS.delay_msec(120 + spike_rng.randi() % 130)
@@ -272,6 +336,11 @@ func _run_walk() -> void:
 		await get_tree().physics_frame
 	ts.get_metrics(true)
 	frame_ms.clear()
+	_frame_spikes.clear()
+	_walk_step_us = 0
+	_seam_audit_us = 0
+	_state_us = 0
+	_prof_walk = true
 	var dist := 0.0
 	var fdist := 0.0
 	var biomes_hit: Array = []
@@ -288,11 +357,16 @@ func _run_walk() -> void:
 	var path_err := 0.0
 	var states: Array = []
 	var shot_at: Array = []
+	var audit_inflight := false
+	var audit_at_m := 0.0
+	var use_async_audit: bool = ts.has_method("start_seam_audit") and int(opt.unbudgeted) == 0
 	while dist < opt.km * 1000.0:
 		await get_tree().physics_frame
+		var _ws0 := Time.get_ticks_usec()
 		var dt := 1.0 / 60.0
 		var p := w.global_position
 		dist = maxf(dist, (p - start).dot(dir))
+		_walk_dist_m = dist
 		# steer to the path point 6 m ahead (with a sidestep when blocked)
 		var lateral := (p - start) - dir * (p - start).dot(dir)
 		path_err = maxf(path_err, lateral.length())
@@ -330,48 +404,127 @@ func _run_walk() -> void:
 			ts.set_actor(1, flyer / S, dir2 * opt.fly_speed / S)
 		_place_cam(w, dir)
 		var b := ts.biome_at(int(p.x / S), int(p.z / S))
+		_walk_biome = b
 		if b != last_b:
 			biomes_hit.append({biome = b, at_m = snappedf(dist, 1.0)})
 			last_b = b
+		_walk_step_us += Time.get_ticks_usec() - _ws0
+		if audit_inflight:
+			var sa_p: Dictionary = ts.call("poll_seam_audit")
+			if bool(sa_p.get("done", false)):
+				sa_p.at_m = audit_at_m
+				seams.append(sa_p)
+				audit_inflight = false
 		# live seam audits and shots at fixed fractions of the walk
-		if shots_done < opt.shots and dist >= opt.km * 1000.0 * (shots_done + 0.5) / opt.shots:
-			var sa := ts.check_seams()
-			sa.at_m = dist
-			seams.append(sa)
+		if shots_done < opt.shots and not audit_inflight and dist >= opt.km * 1000.0 * (shots_done + 0.5) / opt.shots:
+			if use_async_audit:
+				var _sa0 := Time.get_ticks_usec()
+				if bool(ts.call("start_seam_audit")):
+					audit_inflight = true
+					audit_at_m = dist
+				_seam_audit_us += Time.get_ticks_usec() - _sa0
+			else:
+				var _sa0 := Time.get_ticks_usec()
+				var sa := ts.check_seams()
+				var _sa1 := Time.get_ticks_usec()
+				_seam_audit_us += _sa1 - _sa0
+				sa.at_m = dist
+				sa.audit_ms = snappedf((_sa1 - _sa0) / 1000.0, 0.01)
+				seams.append(sa)
+			var _st0 := Time.get_ticks_usec()
 			states.append(ts.get_state())
+			_state_us += Time.get_ticks_usec() - _st0
 			if opt.shot != "":
-				shot_at.append(frame_ms.size())
+				var sf0 := frame_ms.size()
 				await _shot("%s_%d.png" % [opt.shot, shots_done])
+				shot_at.append([sf0, frame_ms.size() + 2])
 			shots_done += 1
+	_prof_walk = false
 	var secs := (Time.get_ticks_msec() - t_walk) / 1000.0
 	var m := ts.get_metrics(false)
+	while audit_inflight:
+		var sa_p: Dictionary = ts.call("poll_seam_audit")
+		if bool(sa_p.get("done", false)):
+			sa_p.at_m = audit_at_m
+			seams.append(sa_p)
+			audit_inflight = false
+		else:
+			await get_tree().process_frame
 	# frames that carry a save_png are reported separately (as in M1 Track V), not counted as hitches
 	var fm: Array = []
 	var shot_ms: Array = []
 	for i in frame_ms.size():
 		var near_shot := false
 		for a in shot_at:
-			if i >= a and i <= a + 2:
+			if i >= int(a[0]) and i <= int(a[1]):
 				near_shot = true
 		if near_shot:
 			shot_ms.append(frame_ms[i])
 		else:
 			fm.append(frame_ms[i])
 	var hitches := 0
+	var stalls_50 := 0
+	var stalls_100 := 0
 	for f in fm:
 		if f > 33.3:
 			hitches += 1
+		if f > 50.0:
+			stalls_50 += 1
+		if f > 100.0:
+			stalls_100 += 1
+	var worst_spikes := _frame_spikes.duplicate()
+	worst_spikes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.frame_ms) > float(b.frame_ms))
 	var r := {
-		mode = "walk", options = opt, map_hash = ts.map_hash(), route_heading_deg = r1.angle, route_biome_samples = r1.biomes,
+		mode = String(opt.mode), options = opt, map_hash = ts.map_hash(), route_heading_deg = r1.angle, route_biome_samples = r1.biomes,
 		initial_ring_ms = ring_ms, walked_m = dist, flown_m = fdist, seconds = secs, frames = fm.size(),
-		frame_ms = _summ(fm), frames_over_33ms = hitches, shot_frames_ms = shot_ms, metrics = m, walker = w.counters(), unstuck_hops = unstuck,
+		frame_ms = _summ(fm), frames_over_33ms = hitches, frames_over_50ms = stalls_50, frames_over_100ms = stalls_100,
+		pct_over_33ms = (100.0 * hitches / fm.size()) if fm.size() > 0 else 0.0,
+		shot_frames_ms = shot_ms, worst_frames = worst_spikes.slice(0, 40),
+		metrics = m, walker = w.counters(), unstuck_hops = unstuck,
 		walker_max_path_error_m = path_err, biomes_crossed = biomes_hit, seam_audits = seams, states = states,
 		gpu = RenderingServer.get_video_adapter_name(), rendering_driver = RenderingServer.get_current_rendering_driver_name(),
 	}
-	_write(r, "walk")
-	print("stream walk done: frame p95 %.2f, over33 %d, upload p95 %.2f max %.2f, gen p95 %.2f, falls %d" % [
-			r.frame_ms.p95, hitches, m.upload_ms.get("p95", 0.0), m.upload_ms.get("max", 0.0), m.section_gen_ms.get("p95", 0.0), w.falls])
-	get_tree().quit()
+	var hg := hitch_gate(r)
+	r.hitch_gate = hg
+	r.pass = bool(hg.pass)
+	_write(r, "hitch_gate" if String(opt.mode) == "hitch_gate" else "walk")
+	print("stream walk done: frame p95 %.2f p99 %.2f max %.2f, over33 %d (%.2f%%), over50 %d, over100 %d, upload p95 %.2f p99 %.2f max %.2f, evict max %.2f, ts_upd p99 %.2f, gen p95 %.2f, falls %d, hitch_gate %s" % [
+			r.frame_ms.p95, r.frame_ms.p99, r.frame_ms.max, hitches, r.pct_over_33ms, stalls_50, stalls_100,
+			m.upload_ms.get("p95", 0.0), m.upload_ms.get("p99", 0.0), m.upload_ms.get("max", 0.0),
+			m.evict_ms.get("max", 0.0), m.update_ms.get("p99", 0.0), m.section_gen_ms.get("p95", 0.0), w.falls,
+			"PASS" if bool(hg.pass) else "FAIL"])
+	get_tree().quit(0 if (opt.gate == 0 or bool(hg.pass)) else 1)
+
+
+static func hitch_gate(r: Dictionary) -> Dictionary:
+	var m: Dictionary = r.get("metrics", {})
+	var up: Dictionary = m.get("upload_ms", {})
+	var ev: Dictionary = m.get("evict_ms", {})
+	var es: Dictionary = m.get("evict_scan_ms", {})
+	var tu: Dictionary = m.get("update_ms", {})
+	var wk: Dictionary = r.get("walker", {})
+	var seams_bad := 0
+	for s: Dictionary in r.get("seam_audits", []):
+		seams_bad += int(s.get("uncovered_rows", 0))
+	var checks := {
+		upload_p99_lt_4ms = float(up.get("p99", 999.0)) < 4.0,
+		upload_p95_lt_2_5ms = float(up.get("p95", 999.0)) < 2.5,
+		over33_lt_0_5pct = float(r.get("pct_over_33ms", 100.0)) < 0.5,
+		stalls_over_100ms_eq_0 = int(r.get("frames_over_100ms", r.get("frames_over_50ms", 999))) == 0,
+		ts_update_p99_lt_8ms = float(tu.get("p99", 999.0)) < 8.0,
+		evict_p99_lt_2_5ms = float(ev.get("p99", 999.0)) < 2.5,
+		evict_scan_p99_lt_1ms = float(es.get("p99", 0.0)) < 1.0,
+		zero_falls = int(wk.get("falls", 1)) == 0 and int(wk.get("respawns", 1)) == 0,
+		zero_fence_holds = int(wk.get("fence_holds", 1)) == 0,
+		zero_holes = int(m.get("hole_frames", 1)) == 0 and int(m.get("overlap_column_frames", 1)) == 0,
+		zero_seam_cracks = seams_bad == 0,
+	}
+	var ok := true
+	for k in checks:
+		if not bool(checks[k]):
+			ok = false
+	checks["pass"] = ok
+	return checks
 
 
 func _place_cam(w: StreamWalker, dir: Vector3) -> void:
@@ -743,6 +896,8 @@ func _run_adv() -> void:
 	f0a = _fl(w)
 	f0b = _fl(w2)
 	var tp := 0
+	var tp_rid_max := 0
+	var tp_ps_max := 0
 	t = 0.0
 	while t < 20.0:
 		if fmod(t, 3.0) < 1.0 / 60.0:
@@ -757,8 +912,12 @@ func _run_adv() -> void:
 		if w2.is_on_wall():
 			w2.jump = true
 		await get_tree().physics_frame
+		var st_tp := ts.get_state()
+		tp_rid_max = maxi(tp_rid_max, int(st_tp.get("rid_free_queue", 0)))
+		tp_ps_max = maxi(tp_ps_max, int(st_tp.get("ps_free_queue", 0)))
 		t += 1.0 / 60.0
-	rep.teleport_other = {teleports = tp, a_falls = _fl(w) - f0a, b_falls = _fl(w2) - f0b, spikes = spikes_done}
+	rep.teleport_other = {teleports = tp, a_falls = _fl(w) - f0a, b_falls = _fl(w2) - f0b, spikes = spikes_done,
+			rid_free_queue_max = tp_rid_max, ps_free_queue_max = tp_ps_max}
 	print("adv: teleport_other ", rep.teleport_other)
 	# T3: sprint along a section border line (x held on the plane) and along a section-corner diagonal
 	for line in 2:
@@ -800,6 +959,12 @@ func _run_adv() -> void:
 	rep.edge = {reached_x = w.global_position.x, seconds = te, falls = _fl(w) - fe}
 	print("adv: edge ", rep.edge)
 	spike_on = false
+	# Drain any remaining rid_free_q/ps_free_q briefly so we verify bounded drain after repeated far teleports
+	await _frames(30)
+	var adv_m := ts.get_metrics(false)
+	var adv_st := ts.get_state()
+	rep.metrics = adv_m
+	rep.state_end = adv_st
 	rep.walker_a = w.counters()
 	rep.walker_b = w2.counters()
 	rep.events_a = w.events.slice(0, 30)
@@ -810,10 +975,11 @@ func _run_adv() -> void:
 	rep.pass = tot == 0 and rep.real_drops.airborne == rep.real_drops.drops
 	rep.movement_pass = movement_gate(rep.apart)
 	_write(rep, "adv_legacy" if opt.legacy else "adv")
-	print("stream adv done: %s total falls %d, drops airborne %d/%d; movement %s (apart frozen %.1f%% of frames, covered A %.0f B %.0f of %.0f m, slowed A %d B %d)" % [
+	print("stream adv done: %s total falls %d, drops airborne %d/%d; movement %s (apart frozen %.1f%% of frames, covered A %.0f B %.0f of %.0f m, slowed A %d B %d); rid_backlog_max %d (end %d), ps_backlog_max %d" % [
 			"PASS" if rep.pass else "FAIL", tot, rep.real_drops.airborne, rep.real_drops.drops,
 			"PASS" if rep.movement_pass else "FAIL", rep.apart.frozen_pct, rep.apart.a_m, rep.apart.b_m, rep.apart.planned_m,
-			rep.apart.a_slowed, rep.apart.b_slowed])
+			rep.apart.a_slowed, rep.apart.b_slowed,
+			int(adv_m.get("rid_free_backlog_max", 0)), int(adv_st.get("rid_free_queue", 0)), int(adv_m.get("ps_free_backlog_max", 0))])
 	get_tree().quit(0 if rep.pass and rep.movement_pass else 1)
 
 
@@ -871,6 +1037,28 @@ func _run_selftest() -> void:
 	print("selftest: cover_collides after configure: %s -> set %s -> %s (%s)" % [before, not bool(opt.covercoll != 0), after, "PASS" if cc_ok else "FAIL"])
 	if not cc_ok:
 		bad += 1
+	# 3. hitch_gate self-test on recorded baseline vs clean walk cases
+	var hg_cases := [
+		{name = "fix-pass-2 baseline (439 ms stall + upload p99 5.2)", want = false,
+			rep = {pct_over_33ms = 0.80, frames_over_50ms = 3, frames_over_100ms = 3, walker = {falls = 0, respawns = 0, fence_holds = 0},
+				seam_audits = [{uncovered_rows = 0}],
+				metrics = {upload_ms = {p95 = 2.11, p99 = 5.20}, update_ms = {p99 = 11.4}, evict_ms = {p99 = 3.11, max = 23.3}, hole_frames = 0, overlap_column_frames = 0}}},
+		{name = "upload p99 breach only (4.1 ms)", want = false,
+			rep = {pct_over_33ms = 0.10, frames_over_50ms = 0, frames_over_100ms = 0, walker = {falls = 0, respawns = 0, fence_holds = 0},
+				seam_audits = [{uncovered_rows = 0}],
+				metrics = {upload_ms = {p95 = 2.0, p99 = 4.10}, update_ms = {p99 = 4.8}, evict_ms = {p99 = 0.8, max = 1.2}, hole_frames = 0, overlap_column_frames = 0}}},
+		{name = "clean hitch-free walk", want = true,
+			rep = {pct_over_33ms = 0.15, frames_over_50ms = 0, frames_over_100ms = 0, walker = {falls = 0, respawns = 0, fence_holds = 0},
+				seam_audits = [{uncovered_rows = 0}],
+				metrics = {upload_ms = {p95 = 1.8, p99 = 2.9}, update_ms = {p99 = 4.6}, evict_ms = {p99 = 0.9, max = 1.5}, hole_frames = 0, overlap_column_frames = 0}}},
+	]
+	rep.hitch_gate_cases = []
+	for hc: Dictionary in hg_cases:
+		var got := bool(hitch_gate(hc.rep).pass)
+		rep.hitch_gate_cases.append({name = hc.name, want = hc.want, got = got})
+		print("selftest: hitch_gate %s -> %s (want %s)" % [hc.name, got, hc.want])
+		if got != hc.want:
+			bad += 1
 	rep.failures = bad
 	rep.pass = bad == 0
 	_write(rep, "selftest")

@@ -13,9 +13,9 @@
   "legacy": 0,
   "mode": "fall",
   "options": {
-    "budget": 3000,
+    "budget": 2400,
     "coll": 2,
-    "collbudget": 1500,
+    "collbudget": 1000,
     "covercoll": 0,
     "far": 8,
     "faron": 1,
@@ -25,6 +25,7 @@
     "fps": 60,
     "fx": 40,
     "fz": 9,
+    "gate": 0,
     "km": 2.0,
     "legacy": 0,
     "lod": 8,
@@ -36,8 +37,9 @@
     "minutes": 2.0,
     "mode": "fall",
     "near": 4,
-    "out": "C:/Users/Aaron/AppData/Local/Temp/claude/s/494693102228/scratchpad/sfix3/out/fall_f.json",
+    "out": "C:\\Users\\Aaron\\AppData\\Local\\Temp\\realm_ag\\wave_m4_stream\\m3_streaming\\spikes\\stream\\results/fall.json",
     "players": 2,
+    "rid_budget": 450,
     "seed": 7,
     "shot": "",
     "shots": 3,
@@ -48,7 +50,9 @@
     "sunshadows": 1,
     "threads": 6,
     "trace": 0,
-    "upv": 0
+    "unbudgeted": 0,
+    "upv": 0,
+    "upv_cap": 260000
   },
   "pass": true,
   "random_walk": {
@@ -58,23 +62,23 @@
   "sprint": {
     "falls": 0,
     "fence_hold_frames": 0,
-    "frames": 991,
-    "metres": 400.399536132813,
-    "seconds": 16.516666666667,
-    "slowed_frames": 28,
-    "stopped_frames": 7
+    "frames": 1074,
+    "metres": 400.411987304688,
+    "seconds": 17.9000000000003,
+    "slowed_frames": 339,
+    "stopped_frames": 25
   },
   "teleports": {
     "falls": 0,
     "spawn_hold_frames": [
-      36,
-      14,
-      20,
-      9,
-      7,
-      45,
-      22,
-      22
+      19,
+      19,
+      27,
+      26,
+      13,
+      46,
+      24,
+      28
     ],
     "teleports": 8
   },
@@ -83,10 +87,10 @@
     "falls": 0,
     "fence_holds": 0,
     "max_depth_m": 0.00148200988769531,
-    "mean_speed_scale": 0.979673907058694,
+    "mean_speed_scale": 0.968708042197561,
     "respawns": 0,
-    "slowed_frames": 287,
-    "spawn_holds": 745,
-    "stopped_frames": 73
+    "slowed_frames": 602,
+    "spawn_holds": 876,
+    "stopped_frames": 109
   }
 }

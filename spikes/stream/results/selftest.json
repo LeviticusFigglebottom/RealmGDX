@@ -5,6 +5,23 @@
     "configured": false
   },
   "failures": 0,
+  "hitch_gate_cases": [
+    {
+      "got": false,
+      "name": "fix-pass-2 baseline (439 ms stall + upload p99 5.2)",
+      "want": false
+    },
+    {
+      "got": false,
+      "name": "upload p99 breach only (4.1 ms)",
+      "want": false
+    },
+    {
+      "got": true,
+      "name": "clean hitch-free walk",
+      "want": true
+    }
+  ],
   "mode": "selftest",
   "movement": [
     {

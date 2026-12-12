@@ -993,6 +993,8 @@ void World::mark_dirty(int sx, int sy, int sz) {
 	it->second.serial++;
 	it->second.mesh = 0;
 	it->second.coll = 0;
+	auto cit = cols.find(ckey(sx, sz));
+	if (cit != cols.end()) cit->second.mesh_all_done = false;
 }
 
 // Every (dx, dy, dz) a sky ray can sample from its origin cell, widened by one where float rounding of
@@ -1384,6 +1386,8 @@ void World::update() {
 		if (d > Rm + evict_margin && protect && coll_gen.count(kv.first)) {
 			if (!coll_keep.count(kv.first) && kv.second.has_sst) {  // a generated neighbour only: no section states
 				kv.second.has_sst = false;
+				kv.second.mesh_all_done = false;
+				kv.second.any_coll = false;
 				for (int sy = 0; sy < height_sections; sy++) {
 					auto it = sst.find(skey(sx, sy, sz));
 					if (it == sst.end()) continue;
@@ -1396,6 +1400,8 @@ void World::update() {
 		if (d > Rg + evict_margin) far_cols.push_back({ sx, sz });
 		else if (d > Rm + evict_margin && kv.second.has_sst) {
 			kv.second.has_sst = false;
+			kv.second.mesh_all_done = false;
+			kv.second.any_coll = false;
 			for (int sy = 0; sy < height_sections; sy++) {
 				auto it = sst.find(skey(sx, sy, sz));
 				if (it == sst.end()) continue;
@@ -1434,7 +1440,9 @@ void World::update() {
 					nb &= c.state == 2;
 				}
 			if (!nb) continue;
-			cols[ckey(sx, sz)].has_sst = true;
+			ColState &ccs = cols[ckey(sx, sz)];
+			ccs.has_sst = true;
+			ccs.any_coll = true;
 			for (int sy = 0; sy < height_sections; sy++) {
 				SecState &st = sst[skey(sx, sy, sz)];
 				if (st.coll != 0) continue;
@@ -1453,7 +1461,8 @@ void World::update() {
 		std::stable_sort(ring.begin(), ring.end(), [](auto &a, auto &b) { return a[2] < b[2]; });
 		ring_r = Rg;
 	}
-	std::unordered_set<int64_t> visited;  // with several focus points a column can come up in more than one ring
+	visited_cols.clear();
+	if (F.size() > 1 && visited_cols.bucket_count() < ring.size() * F.size()) visited_cols.reserve(ring.size() * F.size());
 	for (size_t oi = 0, fi = 0; oi < ring.size();) {
 		if (inflight.load() >= max_inflight) break;
 		const auto &o = ring[oi];
@@ -1462,7 +1471,7 @@ void World::update() {
 		int cheb = std::max(std::abs(o[0]), std::abs(o[1]));
 		int64_t prio = o[2];
 		if (F.size() > 1) {
-			if (!visited.insert(ckey(sx, sz)).second) continue;
+			if (!visited_cols.insert(ckey(sx, sz)).second) continue;
 			cheb = cheb_to(sx, sz);
 			prio = d2_to(sx, sz);
 		}
@@ -1507,12 +1516,14 @@ void World::update() {
 			continue;
 		}
 		if (cheb > Rm || !cs.sky_ok) continue;
+		bool wc = want_collision(sx, sz), kc = keep_collision(sx, sz);
+		if (cs.mesh_all_done && !wc && !cs.any_coll) continue;
 		bool nb_ok = true;
 		for (int dz = -1; dz <= 1 && nb_ok; dz++)
 			for (int dx = -1; dx <= 1 && nb_ok; dx++) nb_ok = sky_ok(sx + dx, sz + dz);
 		if (!nb_ok) continue;
-		bool wc = want_collision(sx, sz), kc = keep_collision(sx, sz);
 		cs.has_sst = true;
+		bool all_m2 = true, any_c = false;
 		for (int sy = 0; sy < height_sections; sy++) {
 			int64_t key = skey(sx, sy, sz);
 			SecState &st = sst[key];
@@ -1523,7 +1534,11 @@ void World::update() {
 				st.has_coll = false;
 			}
 			if (!kc) st.coll = 0;
-			if (!do_mesh && !do_coll) continue;
+			if (!do_mesh && !do_coll) {
+				all_m2 &= (st.mesh == 2);
+				any_c |= (st.has_coll || st.coll != 0);
+				continue;
+			}
 			Section *s = find(sx, sy, sz);
 			if (s && s->all_air()) {  // nothing to mesh or collide; neighbours never draw into it
 				if (do_mesh) {
@@ -1531,12 +1546,18 @@ void World::update() {
 					st.mesh = 2;
 				}
 				if (do_coll) st.coll = 2;
+				all_m2 &= (st.mesh == 2);
+				any_c |= (st.has_coll || st.coll != 0);
 				continue;
 			}
 			if (do_mesh) st.mesh = 1;
 			if (do_coll) st.coll = 1;
+			all_m2 &= (st.mesh == 2);
+			any_c |= (st.has_coll || st.coll != 0);
 			push_sec(sx, sy, sz, prio * 4 + (do_mesh ? 0 : 3), do_mesh, do_coll);
 		}
+		cs.mesh_all_done = all_m2;
+		cs.any_coll = any_c;
 	}
 }
 
