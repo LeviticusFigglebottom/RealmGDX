@@ -62,7 +62,8 @@ def load_profiles(path: str | None) -> list[Profile]:
     if not path:
         return list(DEFAULT_PROFILES)
     raw = load_json(path)
-    return [Profile(p["id"], list(p["traits"]), int(p.get("mood", 0)), int(p.get("opinion", 0)), p.get("doc", "")) for p in raw]
+    return [Profile(p["id"], list(p["traits"]), int(p.get("mood", 0)), int(p.get("opinion", 0)), p.get("doc", ""),
+                    str(p.get("role", "") or "")) for p in raw]
 
 
 # =========================================================================== names
@@ -317,11 +318,15 @@ def run_dialogue(data_root: str, seed: int, lines: int, theme_name: str, profile
     exprs = []
     for t in voice.voice.get("transforms", {}).get("list", []):
         exprs += [t[k] for k in ("when", "unless") if t.get(k)]
+    # role and place multipliers read speaker.role and place/settlement paths: let the sampler draw those too
+    exprs += [f"speaker.role == {r}" for r in sorted(voice.role_multipliers)]
+    exprs += [str(pm.get("when", "")) for pm in voice.place_multipliers if pm.get("when")]
     domains: Domains = learn_domains(theme, exprs)
     exp = Expander(theme, voice, domains, transforms=transforms, state_transforms=state_transforms)
 
     out = {"symbols": len(theme.symbols), "fragments": sum(len(v) for v in theme.symbols.values()),
-           "profiles": [{"id": p.id, "traits": p.traits, "mood": p.mood, "opinion": p.opinion, "doc": p.doc} for p in profiles],
+           "profiles": [{"id": p.id, "traits": p.traits, "mood": p.mood, "opinion": p.opinion, "doc": p.doc,
+                         **({"role": p.role} if p.role else {})} for p in profiles],
            "topics": {}, "issues": [], "floor": {}}
 
     # ---- static checks

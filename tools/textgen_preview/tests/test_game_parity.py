@@ -16,8 +16,8 @@ import pytest
 
 from conftest import FIXTURE_DATA
 from tgp.analysis import load_theme
-from tgp.grammar import (Expander, Profile, Theme, Voice, apply_mods, apply_transform, end_punct, join_prefix,
-                         learn_domains, lower_first, sentence_case, tidy)
+from tgp.grammar import (POLES, Domains, Expander, Profile, Scenario, Theme, Voice, apply_mods, apply_transform,
+                         end_punct, join_prefix, learn_domains, lower_first, sentence_case, tidy, time_ok)
 from tgp.rng import SplitMix64
 
 # ---------------------------------------------------------------- join helpers
@@ -219,6 +219,195 @@ def test_modifiers_without_lexicon_use_gdscript_defaults():
     assert apply_mods("owl", ["a"]) == "an owl"
 
 
+# ---------------------------------------------------------------- fragment selection
+# Contexts are flat dicts of dotted paths. The game's `_path` reads those as they are (it tries the
+# longest dotted key first), so parity_check.gd passes the same dict to the GDScript as its ctx.
+
+# eval_pred: (expression, ctx, expected)
+PRED_CASES = [
+    ("true", {}, True),
+    ("false", {}, False),
+    ("", {}, True),  # empty holds
+    ("  true  ", {}, True),  # stripped first
+    ("true and false", {}, False),
+    ("false or true", {}, True),
+    ("true or undefined.path", {}, True),
+    ("false and undefined.path", {}, False),
+    ("mood >= 10 and opinion >= 10", {"speaker.mood": 20, "rel.opinion": 5}, False),
+    ("mood >= 10 and opinion >= 10", {"speaker.mood": 20, "rel.opinion": 20}, True),
+    ("mood >= 50 or opinion >= 50", {"speaker.mood": 60, "rel.opinion": 0}, True),
+    ("mood >= 50 or opinion >= 50", {"speaker.mood": 0, "rel.opinion": 0}, False),
+    # precedence: split on " or " first, so "and" binds tighter: (a and b) or c
+    ("mood >= 50 and opinion >= 50 or settlement.fire.active",
+     {"speaker.mood": 0, "rel.opinion": 0, "settlement.fire.active": True}, True),
+    ("mood >= 50 and opinion >= 50 or settlement.fire.active",
+     {"speaker.mood": 60, "rel.opinion": 0, "settlement.fire.active": False}, False),
+    ("settlement.fire.active or mood >= 50 and opinion >= 50",
+     {"speaker.mood": 60, "rel.opinion": 60, "settlement.fire.active": False}, True),
+    ("settlement.fire.active or mood >= 50 and opinion >= 50",
+     {"speaker.mood": 60, "rel.opinion": 0, "settlement.fire.active": False}, False),
+    # Godot's split keeps empty parts, and an empty part holds
+    ("false or  or false", {}, True),
+    ("mood >= 50 and  and true", {"speaker.mood": 0}, False),
+    ("mood >= 50 and  and true", {"speaker.mood": 60}, True),
+    # ...but the strip comes first, so a trailing " or" is no separator: "true or" is one unknown path
+    ("true or ", {}, False),
+    ("!settlement.fire.active and mood >= 0", {"speaker.mood": 0, "settlement.fire.active": False}, True),
+    ("!settlement.fire.active and mood >= 0", {"speaker.mood": 0, "settlement.fire.active": True}, False),
+    ("!true", {}, True),  # "!" reads the context path named "true", which is unset, so "!true" holds
+    ("!false", {}, True),
+    ("speaker.role in [role.guard, role.soldier] or place.building_role == tavern",
+     {"speaker.role": "role.guard", "place.building_role": "temple"}, True),
+    ("speaker.role in [role.guard, role.soldier] or place.building_role == tavern",
+     {"speaker.role": "role.farmer", "place.building_role": "temple"}, False),
+    ("place.time in [night, small_hours] and has:place.ambience:eerie",
+     {"place.time": "night", "place.ambience": ["eerie"]}, True),
+    ("place.time in [night, small_hours] and has:place.ambience:eerie",
+     {"place.time": "night", "place.ambience": ["fair"]}, False),
+    ("island.ready", {"island.ready": True}, True),  # "and" inside a word is not a separator
+    ("candor.high or false", {"candor.high": False}, False),
+]
+
+# _time_ok: (fragment text, when, place.time, expected)
+TIME_CASES = [
+    ("Morning.", [], "morning", True),
+    ("Morning.", [], "dawn", True),
+    ("Morning.", [], "evening", False),
+    ("Morning.", [], "", True),  # no time known: keep it
+    ("Afternoon, {listener.address}!", [], "afternoon", True),
+    ("Afternoon, {listener.address}!", [], "night", False),
+    ("AFTERNOON!", [], "noon", True),  # case-insensitive, "!" ends the word
+    ("Evening.", [], "night", True),
+    ("Evening.", [], "noon", False),
+    ("Good evening, friend.", [], "dusk", True),
+    ("Good evening, friend.", [], "morning", False),
+    ("Good morning to you.", [], "afternoon", False),
+    ("Evening star's up.", [], "noon", True),  # the "evening star" exception
+    ("Mornings are cold here.", [], "evening", True),  # "Mornings" is not the greeting
+    ("Morning", [], "evening", True),  # nothing after the word: not an opener
+    ("Morning.", ["place.time in [dawn, morning]"], "evening", True),  # a `when` already decides
+    ("A fine morning.", [], "night", True),  # only openers count
+]
+
+_VERBOSITY = {"terse": {"verbosity_keep": 0.15, "chatty": 0.4}, "normal": {"verbosity_keep": 0.5},
+              "chatty": {"verbosity_keep": 0.9, "chatty": 1.6}}
+_VOICE_RP = {  # the shipped voice.json's shapes, cut down
+    "selection": {"min_weight": 0.02},
+    "role_multipliers": {"role.merchant": {"greedy": 1.3, "chatty": 1.4}, "role.child": {"gore_full": 0.0, "chatty": 1.5}},
+    "place_multipliers": [
+        {"when": "place.building_role == tavern", "mult": {"chatty": 1.5, "gossip": 1.6}},
+        {"when": "place.time in [night, small_hours]", "mult": {"gossip": 1.2}},
+        {"when": "settlement.fire.active", "mult": {"chatty": 0.2}},
+    ],
+    "knob_multipliers": {"dialogue.verbosity": _VERBOSITY},
+    "opinion_bands": [  # data order; the game sorts hostile before wary
+        {"id": "adoring", "when": "opinion >= 70", "mult": {"warm": 1.8}},
+        {"id": "friendly", "when": "opinion >= 30", "mult": {"warm": 1.4}},
+        {"id": "wary", "when": "opinion <= -30", "mult": {"cold": 1.6}},
+        {"id": "hostile", "when": "opinion <= -70", "mult": {"cold": 2.0}},
+    ],
+}
+_E = 1.0 / 1.5  # the variety exponent 1 / (0.5 + v) at v = 1
+
+
+def _frag(t="x", w=1.0, tags=(), when=()):
+    return {"t": t, "w": w, "tags": list(tags), "when": list(when), "once": False}
+
+
+def _ctx(knob=None, **paths):
+    """Keyword names use "__" for "." (place__time -> "place.time")."""
+    ctx = {k.replace("__", "."): v for k, v in paths.items()}
+    ctx["knob"] = {"dialogue.variety": 1.0, "dialogue.verbosity": "normal", **(knob or {})}
+    return ctx
+
+
+# fragment_weight: (id, fragment, voice, ctx, expected)
+WEIGHT_CASES = [
+    # role multipliers
+    ("role_hit", _frag(tags=["greedy"]), _VOICE_RP, _ctx(speaker__role="role.merchant"), 1.3 ** _E),
+    ("role_other", _frag(tags=["greedy"]), _VOICE_RP, _ctx(speaker__role="role.guard"), 1.0),
+    ("role_unset", _frag(tags=["greedy"]), _VOICE_RP, _ctx(), 1.0),
+    ("role_zero", _frag(tags=["gore_full"]), _VOICE_RP, _ctx(speaker__role="role.child"), 0.0),
+    # place multipliers: every entry that holds applies
+    ("place_two", _frag(tags=["gossip"]), _VOICE_RP, _ctx(place__building_role="tavern", place__time="night"),
+     (1.6 * 1.2) ** _E),
+    ("place_none", _frag(tags=["gossip"]), _VOICE_RP, _ctx(place__building_role="temple", place__time="noon"), 1.0),
+    ("place_fire", _frag(tags=["chatty"]), _VOICE_RP, _ctx(place__building_role="tavern", settlement__fire__active=True),
+     (1.5 * 0.2) ** _E),
+    ("role_and_place", _frag(tags=["chatty"]), _VOICE_RP,
+     _ctx(speaker__role="role.merchant", place__building_role="tavern"), (1.4 * 1.5) ** _E),
+    # the chatty verbosity knob
+    ("chatty_terse", _frag(tags=["chatty"]), _VOICE_RP, _ctx(knob={"dialogue.verbosity": "terse"}), 0.4 ** _E),
+    ("chatty_normal", _frag(tags=["chatty"]), _VOICE_RP, _ctx(knob={"dialogue.verbosity": "normal"}), 1.0),
+    ("chatty_chatty", _frag(tags=["chatty"]), _VOICE_RP, _ctx(knob={"dialogue.verbosity": "chatty"}), 1.6 ** _E),
+    ("chatty_other_tag", _frag(tags=["warm"]), _VOICE_RP, _ctx(knob={"dialogue.verbosity": "chatty"}), 1.0),
+    ("chatty_with_role", _frag(tags=["chatty"]), _VOICE_RP,
+     _ctx(speaker__role="role.merchant", knob={"dialogue.verbosity": "chatty"}), (1.4 * 1.6) ** _E),
+    # min_weight is applied after the variety exponent
+    ("floor_after_exp", _frag(w=0.001), _VOICE_RP, _ctx(), 0.02),  # 0.001^(2/3) = 0.01, floored to 0.02
+    ("floor_not_needed", _frag(w=0.01, tags=["chatty"]), _VOICE_RP, _ctx(knob={"dialogue.verbosity": "terse"}),
+     0.004 ** _E),  # 0.0252: above the floor once flattened (the old order gave 0.02^(2/3) = 0.0737)
+    ("floor_custom_v0", _frag(w=0.04), {"selection": {"min_weight": 0.05}}, _ctx(knob={"dialogue.variety": 0.0}), 0.05),
+    ("floor_w_zero_untagged", _frag(w=0.0), _VOICE_RP, _ctx(), 0.02),  # the game floors an untagged w 0
+    ("variety_2", _frag(tags=["greedy"]), _VOICE_RP,
+     _ctx(speaker__role="role.merchant", knob={"dialogue.variety": 2.0}), 1.3 ** (1.0 / 2.5)),
+    # time-of-day opener check
+    ("time_drop", _frag(t="Morning."), _VOICE_RP, _ctx(place__time="evening"), 0.0),
+    ("time_keep", _frag(t="Morning."), _VOICE_RP, _ctx(place__time="morning"), 1.0),
+    # opinion bands in the game's order: -80 is hostile (2.0), not wary (1.6)
+    ("opinion_hostile", _frag(tags=["cold"]), _VOICE_RP, _ctx(rel__opinion=-80), 2.0 ** _E),
+    ("opinion_wary", _frag(tags=["cold"]), _VOICE_RP, _ctx(rel__opinion=-40), 1.6 ** _E),
+    ("opinion_adoring", _frag(tags=["warm"]), _VOICE_RP, _ctx(rel__opinion=80), 1.8 ** _E),
+]
+
+
+class CtxScenario(Scenario):
+    """A Scenario that reads a fixed game-shaped ctx instead of sampling (unknown paths are unset)."""
+
+    def __init__(self, ctx: dict, voice: Voice):
+        prof = Profile("ctx", list(ctx.get("speaker.traits", [0] * 8)), int(ctx.get("speaker.mood", 0)),
+                       int(ctx.get("rel.opinion", 0)), role=str(ctx.get("speaker.role", "")))
+        super().__init__(prof, voice, Domains(), SplitMix64(0))
+        self.ctx = ctx
+
+    def value(self, path):
+        if path in POLES or path in ("mood", "speaker.mood", "opinion", "rel.opinion"):
+            return super().value(path)
+        return self.ctx.get(path)
+
+    def _atom(self, e):
+        e = e.strip()
+        if e.startswith("has:"):  # the game's has:<set>:<value> against a ctx list
+            rest = e[4:]
+            c = rest.find(":")
+            return c >= 0 and rest[c + 1:] in [str(x) for x in (self.ctx.get(rest[:c]) or [])]
+        return super()._atom(e)
+
+
+def selection_weight(frag, voice_doc, ctx):
+    """The preview's fragment_weight for a fixed ctx: profile and knob multipliers, this line's role
+    and place multipliers, then Voice.weight with the ctx's place.time."""
+    voice = Voice(voice_doc, knobs=ctx.get("knob"))
+    sc = CtxScenario(ctx, voice)
+    mult = voice.line_multipliers(voice.tag_multipliers(sc.profile), sc.value("speaker.role"), sc.holds)
+    return voice.weight(frag, mult, ctx.get("place.time", ""))
+
+
+@pytest.mark.parametrize("expr,ctx,expected", PRED_CASES, ids=[f"{c[0]!r}:{c[2]}" for c in PRED_CASES])
+def test_pred_parity(expr, ctx, expected):
+    assert CtxScenario(ctx, Voice({})).holds(expr) is expected
+
+
+@pytest.mark.parametrize("t,when,now,expected", TIME_CASES, ids=[f"{c[0]!r}@{c[2]}" for c in TIME_CASES])
+def test_time_ok_parity(t, when, now, expected):
+    assert time_ok(_frag(t=t, when=when), now) is expected
+
+
+@pytest.mark.parametrize("cid,frag,voice,ctx,expected", WEIGHT_CASES, ids=[c[0] for c in WEIGHT_CASES])
+def test_fragment_weight_parity(cid, frag, voice, ctx, expected):
+    assert selection_weight(frag, voice, ctx) == pytest.approx(expected, rel=1e-12, abs=1e-15)
+
+
 # ---------------------------------------------------------------- the pipeline around the ops
 
 ALWAYS = "bold >= 0"  # true for the neutral profile
@@ -317,4 +506,7 @@ def export_cases() -> dict:
             "ops": [{"op": o, "line": ln, "sub": s, "address": a, "unit": u, "expected": e}
                     for o, ln, s, a, u, e in OP_CASES],
             "mods": [{"s": s, "mods": m, "expected": e} for s, m, e in MOD_CASES],
-            "lexicon": LEXICON}
+            "lexicon": LEXICON,
+            "preds": [{"expr": x, "ctx": c, "expected": e} for x, c, e in PRED_CASES],
+            "time_ok": [{"t": t, "when": w, "now": n, "expected": e} for t, w, n, e in TIME_CASES],
+            "weights": [{"id": i, "frag": f, "voice": v, "ctx": c, "expected": e} for i, f, v, c, e in WEIGHT_CASES]}

@@ -54,7 +54,7 @@
 
 ### JOB-022: `textgen-selection-parity` — Close the 5 remaining `textgen_preview` fragment-selection gaps
 - **ID:** `JOB-022`
-- **Status:** `open`
+- **Status:** `in-review` ([PR #21](https://github.com/LeviticusFigglebottom/RealmGDX/pull/21))
 - **Goal:** Port the 5 remaining fragment-selection rules listed as unported in `docs/TEXTGEN_PREVIEW.md` (line 76) from `game/dialogue/text_grammar.gd` into `tools/textgen_preview`: role/place weight multipliers, the `chatty` verbosity knob, the time-of-day opener check, applying `min_weight` *after* the variety exponent, and `true`/`false`/`and`/`or` in `when` predicates.
 - **Owned files/dirs:** `tools/textgen_preview/**`, `docs/TEXTGEN_PREVIEW.md`. Read `game/dialogue/text_grammar.gd` and `game/dialogue/dialogue_service.gd` as read-only reference — do **NOT** edit `game/**` or `data/**`.
 - **Acceptance:**
@@ -733,7 +733,7 @@ python3 -m pytest -q tools/textgen_preview/tests
 |---|---|---|---|---|
 | JOB-020 | chronicle-perf-s11 | **open** | – | S11 4 s target (round 3 structural pass, bit-exact); supersedes legacy Job 14 |
 | JOB-021 | data-tools-ci | **open** | – | Unified Linux CI for config_lint, config_docs, biome_sheets, textgen_preview |
-| JOB-022 | textgen-selection-parity | **open** | – | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
+| JOB-022 | textgen-selection-parity | **in-review** | `claude/job-022-textgen-selection-parity` / [#21](https://github.com/LeviticusFigglebottom/RealmGDX/pull/21) | Port the 5 unported fragment-selection rules from `text_grammar.gd` |
 | JOB-023 | m4-readiness-checker | **open** | – | M4 ("The Living Valley") automated data & contract readiness validator |
 | JOB-024 | config-fuzz-matrix | **open** | – | Headless 192-knob config fuzzer + Python/C++ rule twin & short sim matrix |
 
