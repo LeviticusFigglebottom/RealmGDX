@@ -11,6 +11,26 @@ const _Rng = preload("res://core/notables_rng.gd")
 const _Sim = preload("res://notables/notables_v2_sim.gd")
 const _Actions = preload("res://notables/political_actions.gd")
 
+class _PartialChronicleMock extends RefCounted:
+	func get_realms() -> Array:
+		return []
+	func get_notables(_limit: int = 0) -> Array:
+		return []
+
+class _EmptyChronicleMock extends RefCounted:
+	func get_seed() -> int:
+		return 1
+	func state_hash() -> String:
+		return "0x0"
+	func get_tick() -> int:
+		return 1440
+	func get_realms() -> Array:
+		return []
+	func get_settlements() -> Array:
+		return []
+	func get_notables(_limit: int = 0) -> Array:
+		return []
+
 var _passed := 0
 var _failed := 0
 var _gate_results: Array[Dictionary] = []
@@ -214,6 +234,35 @@ func _gate_nv1_live_chronicle_and_ambitions() -> void:
 	_check("NV1", neg_ok,
 		"Negative controls: unknown notable, unknown ambition, self-blocker, duplicate ambition, >2 cap, and dead notable all rejected cleanly")
 
+	# Audit regressions: atomic Chronicle guard + ambition target/blocker/status/bounds validation
+	var sim_reg1 := _Sim.new(12)
+	sim_reg1.seed_synthetic_fixture("imperial_succession")
+	var h_reg1_pre := sim_reg1.state_hash()
+	var r_ch_null := sim_reg1.seed_from_chronicle(null, 10)
+	var r_ch_partial := sim_reg1.seed_from_chronicle(_PartialChronicleMock.new(), 10)
+	var r_ch_empty := sim_reg1.seed_from_chronicle(_EmptyChronicleMock.new(), 10)
+	var r_ch_atomic := sim_reg1.state_hash() == h_reg1_pre
+	var r_self_rival := sim_reg1.assign_ambition(100005, "crush_rival", 100005, 0)
+	var r_bad_tgt := sim_reg1.assign_ambition(100005, "claim_seat", 999999, 0)
+	sim_reg1.notables[100004]["alive"] = false
+	sim_reg1.notables[100004]["status"] = "dead"
+	var r_dead_blk := sim_reg1.assign_ambition(100005, "claim_seat", 0, 100004)
+	sim_reg1.assign_ambition(100007, "build_sanctuary")
+	sim_reg1.notables[100007]["alive"] = false
+	sim_reg1.notables[100007]["status"] = "dead"
+	var r_blk_dead := sim_reg1.block_ambition(100007, "build_sanctuary", 100006)
+	sim_reg1.assign_ambition(100008, "monopolize_trade")
+	sim_reg1.notables[100008]["status"] = "jailed"
+	var r_boost_jail := sim_reg1.boost_ambition(100008, "monopolize_trade", 0.5)
+	sim_reg1.assign_ambition(100009, "raise_warband")
+	var r_boost_huge := sim_reg1.boost_ambition(100009, "raise_warband", 1e300)
+	var reg1_ok := _Sim.has_chronicle_extension() \
+		and (not bool(r_ch_null["ok"])) and (not bool(r_ch_partial["ok"])) and (not bool(r_ch_empty["ok"])) and r_ch_atomic \
+		and (not bool(r_self_rival["ok"])) and (not bool(r_bad_tgt["ok"])) and (not bool(r_dead_blk["ok"])) \
+		and (not bool(r_blk_dead["ok"])) and (not bool(r_boost_jail["ok"])) and (not bool(r_boost_huge["ok"]))
+	_check("NV1", reg1_ok,
+		"Audit regressions: Chronicle null/partial/empty seeding atomic (0 mutation); ambition self-target, unknown target, dead blocker, jailed boost & huge delta rejected cleanly")
+
 	_metrics["nv1_live_and_ambitions"] = {
 		"live_chronicle_hash": String(seed_a.get("live_chronicle_hash", "")),
 		"live_realms": int(seed_a.get("realms_loaded", 0)),
@@ -325,6 +374,38 @@ func _gate_nv2_two_succession_laws() -> void:
 	var neg_ok := (not bool(n_law["ok"])) and (not bool(n_dead_cand["ok"])) and (not bool(n_bad_realm["ok"])) and (not bool(n_double_death["ok"]))
 	_check("NV2", neg_ok,
 		"Negative controls: unknown law ('tanistry'), dead candidate endorsement, unknown realm, and interregnum double-death all rejected cleanly")
+
+	# Audit regressions: 0 electors, 0 candidates, stale endorsement clear, bribe-after-succession, 0-realm empty sim
+	var sim_0e := _Sim.new(42)
+	sim_0e.load_json(snap)
+	sim_0e.set_succession_law(rid, "elective")
+	for nid: int in sim_0e.notables.keys():
+		if nid != 100001 and nid != 100002:
+			sim_0e.notables[nid]["alive"] = false
+			sim_0e.notables[nid]["status"] = "dead"
+	var res_0e := sim_0e.trigger_ruler_death(rid, "illness")
+
+	var sim_0c := _Sim.new(42)
+	sim_0c.load_json(snap)
+	sim_0c.set_succession_law(rid, "elective")
+	for nid: int in sim_0c.notables.keys():
+		if nid != 100001:
+			sim_0c.notables[nid]["alive"] = false
+			sim_0c.notables[nid]["status"] = "dead"
+	var res_0c := sim_0c.trigger_ruler_death(rid, "illness")
+
+	var stale_cleared := not sim_swing.player_endorsements.has(rid)
+	var r_bribe_post := act_swing.endorse_candidate(0, rid, int(res_swing["successor_id"]), 50)
+	var sim_empty := _Sim.new(7)
+	var empty_step := sim_empty.step_day()
+	var sim_empty2 := _Sim.new(9)
+	var empty_rt := sim_empty2.load_json(sim_empty.save_json())
+	var reg2_ok := bool(res_0e["ok"]) and bool(res_0e["heirless_crisis"]) and int(res_0e["successor_id"]) == 0 and String(res_0e["line_tier"]) == "no_electors" \
+		and bool(res_0c["ok"]) and bool(res_0c["heirless_crisis"]) and int(sim_0c.realms[rid]["heir"]) == 0 and sim_0c.succession_records.size() == 1 \
+		and stale_cleared and (not bool(r_bribe_post["ok"])) \
+		and bool(empty_step["ok"]) and bool(empty_rt["ok"]) and sim_empty2.state_hash() == sim_empty.state_hash()
+	_check("NV2", reg2_ok,
+		"Audit regressions: elective 0-elector & 0-candidate interregnum crisis, post-succession endorsement clear & sitting-ruler bribe rejection, and 0-realm sim round-trip verified")
 
 	_metrics["nv2_succession"] = {
 		"primogeniture_successor": String(res_primo["successor_name"]),
@@ -450,6 +531,48 @@ func _gate_nv3_plots_lifecycle_and_intervention() -> void:
 	_check("NV3", neg_ok,
 		"Negative controls: inactive slot, unknown plot, re-exposing closed plot, unknown plot kind & self-target all rejected cleanly")
 
+	# Audit regressions: ruler self-assassination, stale dead target, usurper self-exile, warn spam, direct neg slot, dead-leader blackmail, ghost favor 0
+	var sim_pr := _Sim.new(88)
+	sim_pr.seed_synthetic_fixture("imperial_succession")
+	var r_self_ass := sim_pr.create_plot("assassinate_ruler", 100001, 100005, rid, cap_id, [])
+	var r_nonruler_ass := sim_pr.create_plot("assassinate_ruler", 100006, 100005, rid, cap_id, [])
+	var r_tgt_consp := sim_pr.create_plot("assassinate_ruler", 100006, 100001, rid, cap_id, [100001])
+
+	var p_stale_id := int((sim_pr.create_plot("assassinate_ruler", 100006, 100001, rid, cap_id, [100011, 100008])["plot"] as Dictionary)["id"])
+	sim_pr.trigger_ruler_death(rid, "natural")
+	sim_pr.step_days(12)
+	var stale_safe := String(sim_pr.plots[p_stale_id]["state"]) == "abandoned" and bool(sim_pr.notables[100002]["alive"])
+
+	var sim_us2 := _Sim.new(88)
+	sim_us2.seed_synthetic_fixture("imperial_succession")
+	sim_us2.set_succession_law(rid, "elective")
+	var p_u2_id := int((sim_us2.create_plot("usurp_seat", 100005, 100001, rid, cap_id, [])["plot"] as Dictionary)["id"])
+	sim_us2.trigger_ruler_death(rid, "natural")
+	sim_us2.step_days(15)
+	var usurp_safe := String(sim_us2.plots[p_u2_id]["state"]) == "abandoned" and String(sim_us2.notables[100005]["status"]) == "free"
+
+	var sim_w := _Sim.new(88)
+	sim_w.seed_synthetic_fixture("imperial_succession")
+	var pw_id := int((sim_w.create_plot("assassinate_ruler", 100006, 100001, rid, cap_id, [100011])["plot"] as Dictionary)["id"])
+	var act_w := _Actions.new(sim_w)
+	act_w.join_slot(0, "Guard", rid, cap_id, 100, 20.0)
+	var w1 := act_w.warn_plot_target(0, pw_id)
+	var w2 := act_w.warn_plot_target(0, pw_id)
+	var r_neg_j := sim_w.apply_plot_join(pw_id, -1)
+	var r_neg_e := sim_w.resolve_plot_exposed(pw_id, 0, -5)
+	sim_w.notables[100006]["alive"] = false
+	sim_w.notables[100006]["status"] = "dead"
+	var r_bm_dead := act_w.blackmail_plotter(0, pw_id)
+	var psg_id := int((sim_w.create_plot("sabotage_granary", 100008, 0, rid, cap_id, [])["plot"] as Dictionary)["id"])
+	act_w.expose_plot(0, psg_id)
+	var no_ghost_fav := not (act_w.get_slot_state(0)["favors"] as Dictionary).has(_Rng.to_hex64(0))
+
+	var reg3_ok := (not bool(r_self_ass["ok"])) and (not bool(r_nonruler_ass["ok"])) and (not bool(r_tgt_consp["ok"])) \
+		and stale_safe and usurp_safe and bool(w1["ok"]) and (not bool(w2["ok"])) \
+		and (not bool(r_neg_j["ok"])) and (not bool(r_neg_e["ok"])) and (not bool(r_bm_dead["ok"])) and no_ghost_fav
+	_check("NV3", reg3_ok,
+		"Audit regressions: ruler self-assassination, stale-target coup, usurper self-exile, repeat-warn spam, direct neg slot, dead-leader blackmail & ghost favor(0) all prevented")
+
 	_metrics["nv3_plots"] = {
 		"plot_id": pid,
 		"unchecked_state": String(plot_a["state"]),
@@ -564,6 +687,33 @@ func _gate_nv4_policies_and_world_surfaces() -> void:
 	_check("NV4", neg_ok,
 		"Negative controls: unauthorized non-ruler enact/repeal, unknown policy, duplicate policy, inactive repeal & unknown realm all rejected cleanly")
 
+	# Audit regressions: conflicting policies (grain_tariff vs free_charter + lobby), jailed ruler, read-only surfaces
+	var sim_p4 := _Sim.new(101)
+	sim_p4.seed_synthetic_fixture("imperial_succession")
+	var act_p4 := _Actions.new(sim_p4)
+	act_p4.join_slot(0, "Lobbyist", rid, cap_id, 100, 20.0)
+	sim_p4.enact_policy(rid, "grain_tariff", ruler_id)
+	var r_conf_a := sim_p4.enact_policy(rid, "free_charter", ruler_id)
+	var coin_pre_lob := int(act_p4.get_slot_state(0)["coin"])
+	var r_conf_lob := act_p4.lobby_policy(0, rid, "free_charter", true, 30)
+	var coin_kept := int(act_p4.get_slot_state(0)["coin"]) == coin_pre_lob
+	sim_p4.repeal_policy(rid, "grain_tariff", ruler_id)
+	sim_p4.enact_policy(rid, "free_charter", ruler_id)
+	var r_conf_b := sim_p4.enact_policy(rid, "grain_tariff", ruler_id)
+	sim_p4.notables[ruler_id]["status"] = "jailed"
+	var r_jail_en := sim_p4.enact_policy(rid, "curfew_watch", ruler_id)
+	var r_jail_rp := sim_p4.repeal_policy(rid, "free_charter", ruler_id)
+	var sim_ro := _Sim.new(101)
+	sim_ro.seed_synthetic_fixture("imperial_succession")
+	(sim_ro.realms[rid]["active_policies"] as Array).append("grain_tariff")
+	var h_ro_pre := sim_ro.state_hash()
+	sim_ro.compute_world_surfaces(cap_id)
+	var surf_ro := sim_ro.state_hash() == h_ro_pre
+	var reg4_ok := (not bool(r_conf_a["ok"])) and (not bool(r_conf_lob["ok"])) and coin_kept \
+		and (not bool(r_conf_b["ok"])) and (not bool(r_jail_en["ok"])) and (not bool(r_jail_rp["ok"])) and surf_ro
+	_check("NV4", reg4_ok,
+		"Audit regressions: conflicting policies (grain_tariff <-> free_charter + lobby), jailed ruler enact/repeal rejected, and compute_world_surfaces() verified read-only")
+
 	_metrics["nv4_policies"] = {
 		"regime_a_grain_price": a_grain,
 		"regime_b_grain_price": b2_grain,
@@ -645,9 +795,12 @@ func _gate_nv5_multiplayer_isolation_and_lint() -> void:
 	var rng_patterns := [
 		["\\brandf\\s*\\(", "raw randf()"],
 		["\\brandi\\s*\\(", "raw randi()"],
+		["\\brandfn\\s*\\(", "raw randfn()"],
 		["\\brandf_range\\s*\\(", "raw randf_range()"],
 		["\\brandi_range\\s*\\(", "raw randi_range()"],
 		["\\brandomize\\s*\\(", "raw randomize()"],
+		["\\.pick_random\\s*\\(", "Array.pick_random()"],
+		["\\.shuffle\\s*\\(", "Array.shuffle()"],
 		["\\bRandomNumberGenerator\\b", "stateful RandomNumberGenerator"],
 	]
 	var s_hits := _lint_tree(spike_root, singleton_patterns)
@@ -809,6 +962,59 @@ func _gate_nv6_save_load_and_adversarial() -> void:
 	_check("NV6", adv_ok,
 		"Adversarial hardening (15 attack vectors): malformed JSON, tampered checksum, crafted schema/negative-slot/bad-law/bad-traits, NaN/Inf, negative slot/bribe & atomic rollback all rejected with 0 state mutation")
 
+	# 4. Extended audit regressions: non-dict from_dict(), crafted valid-checksum missing counters, OOB knobs, conflicting policies, corrupt rows & int64 draw_int_range overflow
+	var guard_ext := act_b.state_hash()
+	var nd_str: Variant = "not_a_dict"
+	var nd_arr: Variant = [1, 2]
+	var r_nd_sim: Dictionary = sim_b.call("from_dict", nd_str)
+	var r_nd_act: Dictionary = act_b.call("from_dict", nd_arr)
+
+	var c_no_ct: Dictionary = JSON.parse_string(saved_json)
+	(c_no_ct["sim"] as Dictionary)["counters"] = {}
+	var r_no_ct := act_b.from_dict(resign.call(c_no_ct))
+
+	var c_oob_k: Dictionary = JSON.parse_string(saved_json)
+	(c_oob_k["sim"]["knobs"] as Dictionary)["law_harshness"] = 999.0
+	var r_oob_k := act_b.from_dict(resign.call(c_oob_k))
+
+	var c_conf_p: Dictionary = JSON.parse_string(saved_json)
+	((c_conf_p["sim"]["realms"] as Dictionary)[first_rk] as Dictionary)["active_policies"] = ["grain_tariff", "free_charter"]
+	var r_conf_p := act_b.from_dict(resign.call(c_conf_p))
+
+	var c_bad_set: Dictionary = JSON.parse_string(saved_json)
+	var first_sk := String((c_bad_set["sim"]["settlements"] as Dictionary).keys()[0])
+	(c_bad_set["sim"]["settlements"] as Dictionary)[first_sk] = {}
+	var r_bad_set := act_b.from_dict(resign.call(c_bad_set))
+
+	var c_bad_not: Dictionary = JSON.parse_string(saved_json)
+	((c_bad_not["sim"]["notables"] as Dictionary)[first_nk] as Dictionary)["attributes"] = []
+	((c_bad_not["sim"]["notables"] as Dictionary)[first_nk] as Dictionary)["traits"] = ["x", "x", "x", "x", "x", "x", "x", "x"]
+	var r_bad_not := act_b.from_dict(resign.call(c_bad_not))
+
+	var c_bad_ev: Dictionary = JSON.parse_string(saved_json)
+	(c_bad_ev["sim"]["events"] as Array).append("BAD_EVENT")
+	var r_bad_ev := act_b.from_dict(resign.call(c_bad_ev))
+
+	var c_bad_ps: Dictionary = JSON.parse_string(saved_json)
+	var first_psk := String((c_bad_ps["player_slots"] as Dictionary).keys()[0])
+	((c_bad_ps["player_slots"] as Dictionary)[first_psk] as Dictionary).erase("plot_actions")
+	var r_bad_ps := act_b.from_dict(resign.call(c_bad_ps))
+
+	var c_neg_lt: Dictionary = JSON.parse_string(saved_json)
+	(c_neg_lt["lobby_tallies"] as Dictionary)["k"] = {"support": -10.0, "oppose": 0.0}
+	var r_neg_lt := act_b.from_dict(resign.call(c_neg_lt))
+
+	var rng_huge := _Rng.draw_int_range(1, 1, _Rng.STREAM_POL_SUCCESSION, 1, 0, -9223372036854775807 - 1, 9223372036854775807)
+	var rng_huge2 := _Rng.draw_int_range(1, 1, _Rng.STREAM_POL_SUCCESSION, 1, 0, -9223372036854775807 - 1, 9223372036854775807)
+	var ext_ok := (not bool(r_nd_sim["ok"])) and (not bool(r_nd_act["ok"])) \
+		and (not bool(r_no_ct["ok"])) and (not bool(r_oob_k["ok"])) and (not bool(r_conf_p["ok"])) \
+		and (not bool(r_bad_set["ok"])) and (not bool(r_bad_not["ok"])) and (not bool(r_bad_ev["ok"])) \
+		and (not bool(r_bad_ps["ok"])) and (not bool(r_neg_lt["ok"])) \
+		and rng_huge == rng_huge2 \
+		and act_b.state_hash() == guard_ext
+	_check("NV6", ext_ok,
+		"Extended snapshot & RNG audit regressions (11 vectors): non-dict from_dict, missing counters, OOB knobs, conflicting policies, corrupt settlement/notable/event/slot/lobby rows & full-int64 range draw all guarded with 0 mutation")
+
 	_metrics["nv6_save_load"] = {
 		"live_bundle_hash": pre_bundle_hash,
 		"forward_15d_hash": act_a.state_hash(),
@@ -848,7 +1054,7 @@ func _lint_dir_recursive(dir_path: String, regs: Array, hits: Array[String]) -> 
 					if ln.strip_edges().begins_with("#") or ln.find("# lint-ignore") != -1:
 						continue
 					# Skip regex pattern string literals inside the test file itself
-					if fname == "test_m6_notables_v2.gd" and (ln.find("\\\\b") != -1 or ln.find("singleton_patterns") != -1 or ln.find("rng_patterns") != -1):
+					if fname == "test_m6_notables_v2.gd" and (ln.find("\\\\b") != -1 or ln.find("\\\\.") != -1 or ln.find("singleton_patterns") != -1 or ln.find("rng_patterns") != -1):
 						continue
 					for rp: Array in regs:
 						if (rp[0] as RegEx).search(ln):

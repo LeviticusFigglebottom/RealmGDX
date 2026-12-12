@@ -58,13 +58,31 @@ static func draw_float01(world_seed: int, entity_id: int, stream: int, key: int,
 	return float(top53) / float(MASK_53 + 1)
 
 
-## Deterministic integer in [lo, hi] inclusive.
+## Deterministic integer in [lo, hi] inclusive (overflow-safe across full signed int64).
 static func draw_int_range(world_seed: int, entity_id: int, stream: int, key: int, n: int, lo: int, hi: int) -> int:
 	if hi <= lo:
 		return lo
-	var span: int = hi - lo + 1
 	var u := draw_u64(world_seed, entity_id, stream, key, n)
 	var pos := u & 0x7fffffffffffffff
+	var diff: int = hi - lo
+	# Guard against signed int64 overflow when hi - lo >= INT64_MAX or hi - lo + 1 wraps <= 0.
+	if diff <= 0 or diff == 0x7fffffffffffffff:
+		var half_lo := lo >> 1
+		var half_hi := hi >> 1
+		var half_span: int = half_hi - half_lo + 1
+		if half_span <= 0:
+			if u >= lo and u <= hi:
+				return u
+			return lo if (u & 1) == 0 else hi
+		var pick := (half_lo + (pos % half_span)) << 1
+		var lsb := u & 1
+		var candidate := pick | lsb
+		if candidate < lo:
+			return lo
+		if candidate > hi:
+			return hi
+		return candidate
+	var span: int = diff + 1
 	return lo + (pos % span)
 
 

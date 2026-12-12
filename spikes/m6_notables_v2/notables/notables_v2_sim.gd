@@ -60,6 +60,7 @@ const EV_PLOT_REVEALED := 11
 const EV_EXILE := 13
 const EV_REVOLT := 14
 const EV_PRICE_SHOCK := 18
+const EV_PLOT_ABANDONED := 29
 const EV_SUCCESSION_CRISIS := 30
 const EV_AMBITION_FULFILLED := 48
 const EV_AMBITION_THWARTED := 49
@@ -75,6 +76,11 @@ const EV_ELECTION := 99
 const SIT_SUCCESSION := 5
 const SIT_PLOT_FORMING := 6
 const SIT_AMBITION_BLOCKED := 8
+
+const NOTABLE_STATUSES := ["free", "dead", "jailed", "wanted", "exiled"]
+const AMBITION_STATES := ["active", "blocked", "fulfilled", "thwarted"]
+const PLOT_STATES := ["forming", "executed", "exposed", "abandoned"]
+const SITUATION_STATES := ["open", "resolved", "expired", "moot"]
 
 # 6+ trait-driven personal Ambitions
 const AMBITION_CATALOG := {
@@ -200,6 +206,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"greedy": 0.90, "ambitious": 0.35, "kind": -0.85, "honest": -0.35},
 		"rumour_tags": ["policy:grain_tariff", "surface:toll_booth", "rumour:dear_bread", "caravan:reroute"],
 		"surface_prop": "Toll booths & chalk tariff slates on bridges and market gates",
+		"conflicts_with": ["free_charter"],
 	},
 	"curfew_watch": {
 		"id": "curfew_watch",
@@ -220,6 +227,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"loyal": 0.70, "hot": -0.55, "bold": -0.80},
 		"rumour_tags": ["policy:curfew_watch", "surface:dusk_bell", "surface:lantern_patrols", "rumour:watch_stops"],
 		"surface_prop": "Dusk curfew bell, shuttered taverns, and lantern watch patrols",
+		"conflicts_with": [],
 	},
 	"sanctuary_tithe": {
 		"id": "sanctuary_tithe",
@@ -240,6 +248,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"pious": 1.00, "honest": 0.35, "greedy": -0.75},
 		"rumour_tags": ["policy:sanctuary_tithe", "surface:tithe_collector", "rumour:temple_coffers"],
 		"surface_prop": "Tithe collectors at household doors and gilded temple banners",
+		"conflicts_with": [],
 	},
 	"conscription_levy": {
 		"id": "conscription_levy",
@@ -260,6 +269,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"bold": 0.90, "loyal": 0.60, "kind": -0.75},
 		"rumour_tags": ["policy:conscription_levy", "surface:recruiting_sergeant", "rumour:empty_fields"],
 		"surface_prop": "Recruiting sergeant & pike racks in the square; thin harvest crews",
+		"conflicts_with": [],
 	},
 	"free_charter": {
 		"id": "free_charter",
@@ -280,6 +290,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"kind": 0.65, "honest": 0.50, "greedy": -0.60},
 		"rumour_tags": ["policy:free_charter", "surface:open_stalls", "rumour:cheap_loaf", "caravan:boom"],
 		"surface_prop": "Unbarred market gates, overflowing stalls, and foreign caravan banners",
+		"conflicts_with": ["grain_tariff"],
 	},
 	"hearth_fire_code": {
 		"id": "hearth_fire_code",
@@ -300,6 +311,7 @@ const POLICY_CATALOG := {
 		"trait_affinity": {"hot": -0.65, "kind": 0.55, "honest": 0.45, "greedy": -0.55},
 		"rumour_tags": ["policy:hearth_fire_code", "surface:bucket_racks", "rumour:fire_wardens"],
 		"surface_prop": "Painted bucket racks under every eave and chimney wardens on patrol",
+		"conflicts_with": [],
 	},
 }
 
@@ -463,30 +475,66 @@ func validate_policy_tags() -> Dictionary:
 # 1. SEEDING FROM LIVE CHRONICLE GDEXTENSION DLL + SYNTHETIC FIXTURES
 # ==============================================================================
 
+## Returns true when the live Chronicle GDExtension is registered in ClassDB.
+static func has_chronicle_extension() -> bool:
+	return ClassDB.class_exists("Chronicle") and ClassDB.class_exists("ChronicleView")
+
+
+## Returns true if two policy IDs are mutually exclusive (e.g. grain_tariff vs free_charter).
+static func policies_conflict(policy_a: String, policy_b: String) -> bool:
+	if not POLICY_CATALOG.has(policy_a) or not POLICY_CATALOG.has(policy_b):
+		return false
+	var ca: Array = (POLICY_CATALOG[policy_a] as Dictionary).get("conflicts_with", [])
+	var cb: Array = (POLICY_CATALOG[policy_b] as Dictionary).get("conflicts_with", [])
+	return (policy_b in ca) or (policy_a in cb)
+
+
 ## Seeds live realms, settlements (with live prices), and notables directly from a Chronicle instance.
+## Atomic: validates methods and non-empty world tables BEFORE resetting existing state.
 func seed_from_chronicle(ch: Object, notable_limit: int = 48) -> Dictionary:
-	if ch == null or not ch.has_method("get_realms") or not ch.has_method("get_notables"):
-		return {"ok": false, "error": "invalid Chronicle object"}
+	if ch == null:
+		return {"ok": false, "error": "Chronicle object is null (missing GDExtension?)"}
+	for req_m: String in ["get_seed", "state_hash", "get_tick", "get_realms", "get_settlements", "get_notables"]:
+		if not ch.has_method(req_m):
+			return {"ok": false, "error": "invalid Chronicle object: missing method %s" % req_m}
 	if notable_limit < 0:
 		return {"ok": false, "error": "notable_limit must be >= 0"}
 
-	var ch_seed := int(ch.call("get_seed"))
-	reset_state(ch_seed)
-	source_label = "chronicle_live"
-	live_chronicle_hash = String(ch.call("state_hash"))
-	sim_tick = maxi(1440, int(ch.call("get_tick")))
-	sim_day = maxi(1, int(sim_tick / 1440))
-
-	var ch_realms: Array = ch.call("get_realms")
-	var ch_setts: Array = ch.call("get_settlements")
-	var ch_nots: Array = ch.call("get_notables", notable_limit)
+	var ch_realms_v: Variant = ch.call("get_realms")
+	var ch_setts_v: Variant = ch.call("get_settlements")
+	var ch_nots_v: Variant = ch.call("get_notables", notable_limit)
+	if not (ch_realms_v is Array) or not (ch_setts_v is Array) or not (ch_nots_v is Array):
+		return {"ok": false, "error": "Chronicle returned non-Array world tables"}
+	var ch_realms: Array = ch_realms_v
+	var ch_setts: Array = ch_setts_v
+	var ch_nots: Array = ch_nots_v
 	if ch_realms.is_empty() or ch_setts.is_empty() or ch_nots.is_empty():
 		return {"ok": false, "error": "Chronicle returned empty world tables"}
 
+	var has_living_realm := false
+	for r_v in ch_realms:
+		if r_v is Dictionary and bool((r_v as Dictionary).get("alive", true)) and (r_v as Dictionary).has("id"):
+			has_living_realm = true
+			break
+	if not has_living_realm:
+		return {"ok": false, "error": "Chronicle returned no living realms"}
+
+	var ch_seed := int(ch.call("get_seed"))
+	var ch_hash := String(ch.call("state_hash"))
+	var ch_tick := maxi(1440, int(ch.call("get_tick")))
+
+	reset_state(ch_seed)
+	source_label = "chronicle_live"
+	live_chronicle_hash = ch_hash
+	sim_tick = ch_tick
+	sim_day = maxi(1, int(sim_tick / 1440))
+
 	# 1. Load Realms
 	for r_v in ch_realms:
+		if not (r_v is Dictionary):
+			continue
 		var rd: Dictionary = r_v
-		if not bool(rd.get("alive", true)):
+		if not rd.has("id") or not bool(rd.get("alive", true)):
 			continue
 		var rid := int(rd["id"])
 		var gov_idx := _Rng.draw_int_range(world_seed, rid, _Rng.STREAM_POL_SUCCESSION, 1, 0, 0, 1)
@@ -864,10 +912,11 @@ func assign_ambition(notable_id: int, ambition_id: String, target_id: int = 0, b
 	if not AMBITION_CATALOG.has(ambition_id):
 		return {"ok": false, "error": "unknown ambition_id: %s" % ambition_id}
 	var n: Dictionary = notables[notable_id]
-	if not bool(n["alive"]) or String(n["status"]) == "dead":
-		return {"ok": false, "error": "cannot assign ambition to dead notable"}
-	if blocker_id != 0 and (not notables.has(blocker_id) or blocker_id == notable_id):
-		return {"ok": false, "error": "invalid blocker_id: %d" % blocker_id}
+	if not bool(n["alive"]) or String(n["status"]) != "free":
+		return {"ok": false, "error": "cannot assign ambition to dead or incapacitated notable"}
+	if blocker_id != 0:
+		if not notables.has(blocker_id) or blocker_id == notable_id or not bool(notables[blocker_id]["alive"]) or String(notables[blocker_id]["status"]) != "free":
+			return {"ok": false, "error": "invalid or inactive blocker_id: %d" % blocker_id}
 	var ambs: Array = n["ambitions"]
 	for existing_v in ambs:
 		var ex: Dictionary = existing_v
@@ -876,15 +925,25 @@ func assign_ambition(notable_id: int, ambition_id: String, target_id: int = 0, b
 	if ambs.size() >= 2:
 		return {"ok": false, "error": "notable already holds max 2 ambitions (SIM_CONTRACT §6.2)"}
 
+	var tk := String((AMBITION_CATALOG[ambition_id] as Dictionary)["target_kind"])
 	var resolved_target := target_id
 	if resolved_target == 0:
-		var tk := String((AMBITION_CATALOG[ambition_id] as Dictionary)["target_kind"])
 		if tk == "realm":
 			resolved_target = int(n["liege"])
 		elif tk == "settlement":
 			resolved_target = int(n["residence"])
 		elif tk == "person":
 			resolved_target = _pick_rival_for(notable_id)
+	else:
+		if tk == "realm":
+			if not realms.has(resolved_target) or not bool(realms[resolved_target]["alive"]):
+				return {"ok": false, "error": "invalid target realm_id: %d" % resolved_target}
+		elif tk == "settlement":
+			if not settlements.has(resolved_target):
+				return {"ok": false, "error": "invalid target settlement_id: %d" % resolved_target}
+		elif tk == "person":
+			if not notables.has(resolved_target) or resolved_target == notable_id or not bool(notables[resolved_target]["alive"]):
+				return {"ok": false, "error": "invalid target person_id: %d" % resolved_target}
 
 	var score_res := score_ambition_for_notable(notable_id, ambition_id)
 	var amb := {
@@ -941,9 +1000,12 @@ func assign_trait_ambitions(limit: int = 0) -> Dictionary:
 func block_ambition(notable_id: int, ambition_id: String, blocker_id: int, reason: String = "Rival blocks progress") -> Dictionary:
 	if not notables.has(notable_id):
 		return {"ok": false, "error": "unknown notable_id"}
-	if blocker_id != 0 and (not notables.has(blocker_id) or blocker_id == notable_id):
-		return {"ok": false, "error": "invalid blocker_id"}
 	var n: Dictionary = notables[notable_id]
+	if not bool(n["alive"]) or String(n["status"]) != "free":
+		return {"ok": false, "error": "cannot block ambition on dead or incapacitated notable"}
+	if blocker_id != 0:
+		if not notables.has(blocker_id) or blocker_id == notable_id or not bool(notables[blocker_id]["alive"]) or String(notables[blocker_id]["status"]) != "free":
+			return {"ok": false, "error": "invalid or inactive blocker_id"}
 	for amb_v in (n["ambitions"] as Array):
 		var amb: Dictionary = amb_v
 		if String(amb["id"]) == ambition_id and String(amb["state"]) in ["active", "blocked"]:
@@ -956,15 +1018,15 @@ func block_ambition(notable_id: int, ambition_id: String, blocker_id: int, reaso
 func boost_ambition(notable_id: int, ambition_id: String, progress_delta: float, clear_blocker: bool = false) -> Dictionary:
 	if not notables.has(notable_id):
 		return {"ok": false, "error": "unknown notable_id"}
-	if not _Rng.is_finite_number(progress_delta) or progress_delta < 0.0:
-		return {"ok": false, "error": "progress_delta must be finite >= 0"}
+	if not _Rng.is_finite_number(progress_delta) or progress_delta < 0.0 or progress_delta > 10.0:
+		return {"ok": false, "error": "progress_delta must be finite in [0.0, 10.0]"}
 	var n: Dictionary = notables[notable_id]
-	if not bool(n["alive"]):
-		return {"ok": false, "error": "notable is dead"}
+	if not bool(n["alive"]) or String(n["status"]) != "free":
+		return {"ok": false, "error": "notable is dead or incapacitated"}
 	for amb_v in (n["ambitions"] as Array):
 		var amb: Dictionary = amb_v
 		if String(amb["id"]) == ambition_id and String(amb["state"]) in ["active", "blocked"]:
-			amb["player_backing"] = snappedf(float(amb["player_backing"]) + progress_delta, 0.000001)
+			amb["player_backing"] = snappedf(clampf(float(amb["player_backing"]) + progress_delta, 0.0, 100.0), 0.000001)
 			amb["progress"] = snappedf(clampf(float(amb["progress"]) + progress_delta, 0.0, 1.0), 0.000001)
 			if clear_blocker:
 				amb["blocker_id"] = 0
@@ -1146,6 +1208,9 @@ func register_player_endorsement(slot: int, realm_id: int, candidate_id: int, in
 		return {"ok": false, "error": "player_slot must be >= 0"}
 	if not realms.has(realm_id):
 		return {"ok": false, "error": "unknown realm_id"}
+	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
 	if not notables.has(candidate_id):
 		return {"ok": false, "error": "unknown candidate_id"}
 	var cand: Dictionary = notables[candidate_id]
@@ -1153,7 +1218,11 @@ func register_player_endorsement(slot: int, realm_id: int, candidate_id: int, in
 		return {"ok": false, "error": "candidate is dead or ineligible"}
 	if int(cand["liege"]) != realm_id:
 		return {"ok": false, "error": "candidate does not belong to realm"}
-	if not _Rng.is_finite_number(influence_weight) or influence_weight < 0.0:
+	if candidate_id == int(r["leader"]):
+		return {"ok": false, "error": "cannot endorse or bribe for the sitting ruler"}
+	if int(cand["age"]) < 16 and String(cand["role"]) != "heir":
+		return {"ok": false, "error": "candidate is underage and ineligible"}
+	if not _Rng.is_finite_number(influence_weight) or influence_weight < 0.0 or influence_weight > 10000.0:
 		return {"ok": false, "error": "invalid influence_weight"}
 	if bribe_coin < 0:
 		return {"ok": false, "error": "bribe_coin must be >= 0"}
@@ -1176,6 +1245,8 @@ func trigger_ruler_death(realm_id: int, cause: String = "natural", cause_event_i
 	if not realms.has(realm_id):
 		return {"ok": false, "error": "unknown realm_id: %d" % realm_id}
 	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
 	var late_id := int(r["leader"])
 	if late_id == 0 or not notables.has(late_id) or not bool(notables[late_id]["alive"]):
 		return {"ok": false, "error": "realm has no living ruler"}
@@ -1256,49 +1327,7 @@ func _resolve_primogeniture(r: Dictionary, late: Dictionary, death_ev_id: int) -
 
 	# Heirless Succession Crisis!
 	if chosen_id == 0:
-		r["leader"] = 0
-		r["heir"] = 0
-		r["interregnum"] = true
-		r["legitimacy"] = snappedf(clampf(leg_before - 0.35, 0.0, 1.0), 0.000001)
-		r["cohesion"] = snappedf(clampf(coh_before - 0.25, 0.0, 1.0), 0.000001)
-		if settlements.has(cap_id):
-			settlements[cap_id]["unrest"] = snappedf(clampf(unr_before + 0.22, 0.0, 1.0), 0.000001)
-		r["succession_count"] = int(r["succession_count"]) + 1
-
-		var claimants: Array[int] = _top_rival_claimants(rid, late_id, 0, 2)
-		var ev_crisis := _emit_event(EV_SUCCESSION_CRISIS, "SuccessionCrisis", cap_id, late_id, rid,
-			"%s fell into an heirless Succession Crisis after the death of %s." % [String(r["name"]), String(late["name"])],
-			{"law": "primogeniture", "heirless": true, "claimants": claimants})
-		var sit_id := 0
-		if systems_succession_crises:
-			var sit := _open_situation(SIT_SUCCESSION, "succession", claimants, [rid], cap_id, 0.90,
-				{"law": "primogeniture", "crisis": true, "heirless": true, "cause_event": int(ev_crisis["id"])})
-			sit_id = int(sit["id"])
-		var rec := {
-			"ok": true,
-			"law": "primogeniture",
-			"realm_id": rid,
-			"late_ruler_id": late_id,
-			"late_ruler_name": String(late["name"]),
-			"successor_id": 0,
-			"successor_name": "Vacant Seat (Interregnum)",
-			"line_tier": "heirless",
-			"weak_heir": false,
-			"contested": true,
-			"heirless_crisis": true,
-			"claimants": claimants,
-			"situation_id": sit_id,
-			"legitimacy_before": leg_before,
-			"legitimacy_after": float(r["legitimacy"]),
-			"legitimacy_delta": snappedf(float(r["legitimacy"]) - leg_before, 0.000001),
-			"cohesion_delta": snappedf(float(r["cohesion"]) - coh_before, 0.000001),
-			"unrest_delta": snappedf((float(settlements[cap_id]["unrest"]) if settlements.has(cap_id) else 0.0) - unr_before, 0.000001),
-			"elector_ballots": [],
-			"vote_tally": {},
-			"day": sim_day,
-		}
-		succession_records.append(rec)
-		return rec
+		return _resolve_interregnum_crisis(r, late, "primogeniture", "heirless", death_ev_id)
 
 	# Hereditary successor found -> evaluate strength & contestation
 	var succ: Dictionary = notables[chosen_id]
@@ -1330,6 +1359,7 @@ func _resolve_primogeniture(r: Dictionary, late: Dictionary, death_ev_id: int) -
 		settlements[cap_id]["unrest"] = snappedf(clampf(unr_before + d_unr, 0.0, 1.0), 0.000001)
 	r["succession_count"] = int(r["succession_count"]) + 1
 	succ["role"] = "ruler"
+	player_endorsements.erase(rid)
 
 	var sit_id := 0
 	if contested and systems_succession_crises:
@@ -1381,9 +1411,7 @@ func _resolve_elective(r: Dictionary, late: Dictionary, death_ev_id: int) -> Dic
 	var candidates := get_eligible_candidates(rid, late_id)
 	var electors := get_realm_electors(rid, late_id)
 	if candidates.is_empty():
-		r["leader"] = 0
-		r["interregnum"] = true
-		return {"ok": false, "error": "no eligible elective candidates"}
+		return _resolve_interregnum_crisis(r, late, "elective", "no_candidates", death_ev_id)
 
 	var r_endorse: Dictionary = player_endorsements.get(rid, {})
 	var vote_tally: Dictionary = {}      # str(cid) -> int votes
@@ -1486,6 +1514,10 @@ func _resolve_elective(r: Dictionary, late: Dictionary, death_ev_id: int) -> Dic
 				"is_player_ballot": true,
 			})
 
+	# If zero electors and zero player ballots exist, an Elective council cannot seat a ruler -> Interregnum Crisis!
+	if ballots.is_empty():
+		return _resolve_interregnum_crisis(r, late, "elective", "no_electors", death_ev_id)
+
 	# Rank candidates deterministically: votes desc -> score_total desc -> fame desc -> id asc
 	var ranked := candidates.duplicate()
 	ranked.sort_custom(func(a: int, b: int) -> bool:
@@ -1526,6 +1558,7 @@ func _resolve_elective(r: Dictionary, late: Dictionary, death_ev_id: int) -> Dic
 		settlements[cap_id]["unrest"] = snappedf(clampf(unr_before + d_unr, 0.0, 1.0), 0.000001)
 	r["succession_count"] = int(r["succession_count"]) + 1
 	winner["role"] = "ruler"
+	player_endorsements.erase(rid)
 
 	var contested := margin <= 1 and runner_up_id != 0
 	var sit_id := 0
@@ -1588,6 +1621,63 @@ func _resolve_elective(r: Dictionary, late: Dictionary, death_ev_id: int) -> Dic
 	return rec
 
 
+## Unified interregnum / succession crisis handler (heirless primogeniture, 0 elective candidates, or 0 electors).
+func _resolve_interregnum_crisis(r: Dictionary, late: Dictionary, law: String, reason_tag: String, death_ev_id: int) -> Dictionary:
+	var rid := int(r["id"])
+	var late_id := int(late["id"])
+	var cap_id := int(r["capital"])
+	var leg_before := float(r["legitimacy"])
+	var coh_before := float(r["cohesion"])
+	var unr_before := float(settlements[cap_id]["unrest"]) if settlements.has(cap_id) else 0.0
+
+	r["leader"] = 0
+	r["heir"] = 0
+	r["interregnum"] = true
+	r["legitimacy"] = snappedf(clampf(leg_before - 0.35, 0.0, 1.0), 0.000001)
+	r["cohesion"] = snappedf(clampf(coh_before - 0.25, 0.0, 1.0), 0.000001)
+	if settlements.has(cap_id):
+		settlements[cap_id]["unrest"] = snappedf(clampf(unr_before + 0.22, 0.0, 1.0), 0.000001)
+	r["succession_count"] = int(r["succession_count"]) + 1
+	player_endorsements.erase(rid)
+
+	var claimants: Array[int] = _top_rival_claimants(rid, late_id, 0, 2)
+	var ev_crisis := _emit_event(EV_SUCCESSION_CRISIS, "SuccessionCrisis", cap_id, late_id, rid,
+		"%s fell into a Succession Crisis (%s) after the death of %s." % [String(r["name"]), reason_tag, String(late["name"])],
+		{"law": law, "heirless": true, "reason": reason_tag, "claimants": claimants, "death_event": death_ev_id})
+	var sit_id := 0
+	if systems_succession_crises:
+		var sit := _open_situation(SIT_SUCCESSION, "succession", claimants, [rid], cap_id, 0.90,
+			{"law": law, "crisis": true, "heirless": true, "reason": reason_tag, "cause_event": int(ev_crisis["id"])})
+		sit_id = int(sit["id"])
+	var rec := {
+		"ok": true,
+		"law": law,
+		"realm_id": rid,
+		"late_ruler_id": late_id,
+		"late_ruler_name": String(late["name"]),
+		"successor_id": 0,
+		"successor_name": "Vacant Seat (Interregnum)",
+		"line_tier": reason_tag,
+		"weak_heir": false,
+		"contested": true,
+		"heirless_crisis": true,
+		"claimants": claimants,
+		"situation_id": sit_id,
+		"legitimacy_before": leg_before,
+		"legitimacy_after": float(r["legitimacy"]),
+		"legitimacy_delta": snappedf(float(r["legitimacy"]) - leg_before, 0.000001),
+		"cohesion_delta": snappedf(float(r["cohesion"]) - coh_before, 0.000001),
+		"unrest_delta": snappedf((float(settlements[cap_id]["unrest"]) if settlements.has(cap_id) else 0.0) - unr_before, 0.000001),
+		"winner_votes": 0,
+		"total_votes": 0,
+		"elector_ballots": [],
+		"vote_tally": {},
+		"day": sim_day,
+	}
+	succession_records.append(rec)
+	return rec
+
+
 # ==============================================================================
 # 4. PLOTS (CONSPIRACIES: SECRECY, LEAKS, INTERVENTIONS, EXECUTION)
 # ==============================================================================
@@ -1602,27 +1692,42 @@ func create_plot(
 		return {"ok": false, "error": "unknown plot kind: %s" % kind}
 	if not realms.has(realm_id):
 		return {"ok": false, "error": "unknown realm_id: %d" % realm_id}
+	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
 	if not notables.has(leader_id) or not bool(notables[leader_id]["alive"]) or String(notables[leader_id]["status"]) != "free":
 		return {"ok": false, "error": "leader must be a living free notable"}
 
 	var spec: Dictionary = PLOT_CATALOG[kind]
 	var resolved_setl := settlement_id
 	if resolved_setl == 0:
-		resolved_setl = int(realms[realm_id]["capital"])
+		resolved_setl = int(r["capital"])
 	if not settlements.has(resolved_setl):
 		return {"ok": false, "error": "unknown settlement_id: %d" % resolved_setl}
+	if int(settlements[resolved_setl]["owner"]) != realm_id:
+		return {"ok": false, "error": "settlement %d does not belong to realm %d" % [resolved_setl, realm_id]}
 
 	var resolved_target := target_id
-	if kind in ["assassinate_ruler", "usurp_seat"] and resolved_target == 0:
-		resolved_target = int(realms[realm_id]["leader"])
-	if kind in ["assassinate_ruler", "usurp_seat", "frame_rival"]:
+	if kind in ["assassinate_ruler", "usurp_seat"]:
+		var ruler_id := int(r["leader"])
+		if resolved_target == 0:
+			resolved_target = ruler_id
+		if ruler_id == 0 or resolved_target != ruler_id:
+			return {"ok": false, "error": "target for %s must be the realm's living ruler" % kind}
 		if not notables.has(resolved_target) or not bool(notables[resolved_target]["alive"]) or resolved_target == leader_id:
-			return {"ok": false, "error": "target must be a distinct living notable"}
+			return {"ok": false, "error": "target must be a distinct living ruler"}
+	elif kind == "frame_rival":
+		if not notables.has(resolved_target) or not bool(notables[resolved_target]["alive"]) or String(notables[resolved_target]["status"]) != "free" or resolved_target == leader_id:
+			return {"ok": false, "error": "target must be a distinct living free notable"}
 
 	var conspirators: Array[int] = [leader_id]
 	for cid_v in conspirator_ids:
+		if not (cid_v is int) or (cid_v is bool):
+			return {"ok": false, "error": "conspirator_id must be int"}
 		var cid := int(cid_v)
-		if cid == leader_id or cid == resolved_target or cid in conspirators:
+		if cid == resolved_target and resolved_target != 0:
+			return {"ok": false, "error": "target cannot be recruited as conspirator"}
+		if cid == leader_id or cid in conspirators:
 			continue
 		if not notables.has(cid) or not bool(notables[cid]["alive"]) or String(notables[cid]["status"]) != "free":
 			return {"ok": false, "error": "invalid conspirator_id: %d" % cid}
@@ -1647,6 +1752,7 @@ func create_plot(
 		"progress": 0.12,
 		"secrecy": init_secrecy,
 		"target_warned": false,
+		"warned_slots": [],
 		"blackmailed_slots": [],
 		"joined_slots": [],
 		"exposed_by_slot": -1,
@@ -1685,11 +1791,15 @@ func recruit_conspirator(plot_id: int, candidate_id: int) -> Dictionary:
 
 ## Player intervention: join conspiracy.
 func apply_plot_join(plot_id: int, slot: int) -> Dictionary:
+	if slot < 0:
+		return {"ok": false, "error": "player_slot must be >= 0"}
 	if not plots.has(plot_id):
 		return {"ok": false, "error": "unknown plot_id"}
 	var plot: Dictionary = plots[plot_id]
 	if String(plot["state"]) != "forming":
 		return {"ok": false, "error": "plot is already closed (%s)" % String(plot["state"])}
+	if not _is_plot_viable(plot):
+		return {"ok": false, "error": "plot is no longer viable (leader or target incapacitated)"}
 	var js: Array = plot["joined_slots"]
 	if slot in js:
 		return {"ok": false, "error": "slot already joined plot"}
@@ -1701,6 +1811,8 @@ func apply_plot_join(plot_id: int, slot: int) -> Dictionary:
 
 ## Player or guard intervention: expose & dismantle conspiracy!
 func resolve_plot_exposed(plot_id: int, exposer_actor_id: int, exposer_slot: int = -1) -> Dictionary:
+	if exposer_slot < -1:
+		return {"ok": false, "error": "exposer_slot must be >= -1"}
 	if not plots.has(plot_id):
 		return {"ok": false, "error": "unknown plot_id: %d" % plot_id}
 	var plot: Dictionary = plots[plot_id]
@@ -1754,11 +1866,19 @@ func resolve_plot_exposed(plot_id: int, exposer_actor_id: int, exposer_slot: int
 
 ## Player intervention: warn target (slashes secrecy & progress, puts guard on alert).
 func apply_plot_warning(plot_id: int, slot: int) -> Dictionary:
+	if slot < 0:
+		return {"ok": false, "error": "player_slot must be >= 0"}
 	if not plots.has(plot_id):
 		return {"ok": false, "error": "unknown plot_id"}
 	var plot: Dictionary = plots[plot_id]
 	if String(plot["state"]) != "forming":
 		return {"ok": false, "error": "plot is already closed"}
+	if not _is_plot_viable(plot):
+		return {"ok": false, "error": "plot is no longer viable (leader or target incapacitated)"}
+	var wslots: Array = plot["warned_slots"]
+	if slot in wslots:
+		return {"ok": false, "error": "slot already warned target about this plot"}
+	wslots.append(slot)
 	plot["target_warned"] = true
 	plot["secrecy"] = snappedf(clampf(float(plot["secrecy"]) - 0.36, 0.05, 1.0), 0.000001)
 	plot["progress"] = snappedf(clampf(float(plot["progress"]) - 0.25, 0.0, 1.0), 0.000001)
@@ -1772,6 +1892,8 @@ func apply_plot_warning(plot_id: int, slot: int) -> Dictionary:
 
 ## Player intervention: blackmail plotter for hush coin.
 func apply_plot_blackmail(plot_id: int, slot: int) -> Dictionary:
+	if slot < 0:
+		return {"ok": false, "error": "player_slot must be >= 0"}
 	if not plots.has(plot_id):
 		return {"ok": false, "error": "unknown plot_id"}
 	var plot: Dictionary = plots[plot_id]
@@ -1781,12 +1903,46 @@ func apply_plot_blackmail(plot_id: int, slot: int) -> Dictionary:
 	if slot in bslots:
 		return {"ok": false, "error": "slot already blackmailed this plot"}
 	var leader_id := int(plot["leader_id"])
+	if not notables.has(leader_id) or not bool(notables[leader_id]["alive"]) or String(notables[leader_id]["status"]) != "free":
+		return {"ok": false, "error": "plot leader is dead or incapacitated"}
 	var leader: Dictionary = notables[leader_id]
 	var payout := mini(65, maxi(15, int(float(leader["wealth"]) * 0.22)))
 	leader["wealth"] = snappedf(maxf(0.0, float(leader["wealth"]) - float(payout)), 0.000001)
 	bslots.append(slot)
 	plot["secrecy"] = snappedf(clampf(float(plot["secrecy"]) - 0.12, 0.05, 1.0), 0.000001)
 	return {"ok": true, "payout": payout, "plot": plot.duplicate(true)}
+
+
+func _is_plot_viable(plot: Dictionary) -> bool:
+	var leader_id := int(plot["leader_id"])
+	if not notables.has(leader_id) or not bool(notables[leader_id]["alive"]) or String(notables[leader_id]["status"]) != "free":
+		return false
+	var rid := int(plot["realm_id"])
+	if not realms.has(rid) or not bool(realms[rid]["alive"]):
+		return false
+	var kind := String(plot["kind"])
+	var target_id := int(plot["target_id"])
+	if kind in ["assassinate_ruler", "usurp_seat"]:
+		var cur_leader := int(realms[rid]["leader"])
+		if cur_leader == 0 or cur_leader != target_id or cur_leader == leader_id:
+			return false
+		if not notables.has(target_id) or not bool(notables[target_id]["alive"]):
+			return false
+	elif kind == "frame_rival":
+		if not notables.has(target_id) or not bool(notables[target_id]["alive"]) or String(notables[target_id]["status"]) != "free":
+			return false
+	return true
+
+
+func _abandon_plot(plot: Dictionary, reason: String) -> void:
+	var pid := int(plot["id"])
+	plot["state"] = "abandoned"
+	plot["resolved_day"] = sim_day
+	plot["outcome_summary"] = reason
+	var ev := _emit_event(EV_PLOT_ABANDONED, "PlotAbandoned", int(plot["settlement_id"]), int(plot["leader_id"]), int(plot["target_id"]),
+		"Conspiracy '%s' abandoned: %s" % [String(plot["label"]), reason],
+		{"plot_id": pid, "kind": String(plot["kind"])})
+	_close_situation(int(plot["situation_id"]), "moot", int(ev["id"]))
 
 
 func _step_plots() -> void:
@@ -1798,10 +1954,10 @@ func _step_plots() -> void:
 			continue
 		var leader_id := int(plot["leader_id"])
 		if not notables.has(leader_id) or not bool(notables[leader_id]["alive"]) or String(notables[leader_id]["status"]) != "free":
-			plot["state"] = "abandoned"
-			plot["resolved_day"] = sim_day
-			plot["outcome_summary"] = "Plot collapsed after its leader became incapacitated."
-			_close_situation(int(plot["situation_id"]), "moot", 0)
+			_abandon_plot(plot, "Plot collapsed after its leader became incapacitated.")
+			continue
+		if not _is_plot_viable(plot):
+			_abandon_plot(plot, "Plot became moot after its target or realm seat changed.")
 			continue
 
 		var kind := String(plot["kind"])
@@ -1851,6 +2007,11 @@ func _step_plots() -> void:
 
 
 func _execute_plot(plot: Dictionary) -> void:
+	if String(plot["state"]) != "forming":
+		return
+	if not _is_plot_viable(plot):
+		_abandon_plot(plot, "Plot became moot immediately prior to execution.")
+		return
 	var pid := int(plot["id"])
 	var kind := String(plot["kind"])
 	var rid := int(plot["realm_id"])
@@ -1875,13 +2036,14 @@ func _execute_plot(plot: Dictionary) -> void:
 		"usurp_seat":
 			var r: Dictionary = realms[rid]
 			var old_leader := int(r["leader"])
-			if notables.has(old_leader):
+			if old_leader != leader_id and notables.has(old_leader):
 				notables[old_leader]["status"] = "exiled"
 				notables[old_leader]["office"] = 0
 			r["leader"] = leader_id
 			r["interregnum"] = false
 			r["legitimacy"] = snappedf(clampf(float(r["legitimacy"]) - 0.25, 0.0, 1.0), 0.000001)
 			r["cohesion"] = snappedf(clampf(float(r["cohesion"]) - 0.18, 0.0, 1.0), 0.000001)
+			player_endorsements.erase(rid)
 			if settlements.has(sid):
 				settlements[sid]["unrest"] = snappedf(clampf(float(settlements[sid]["unrest"]) + 0.18, 0.0, 1.0), 0.000001)
 			leader["role"] = "ruler"
@@ -1909,22 +2071,26 @@ func _execute_plot(plot: Dictionary) -> void:
 				{"plot_id": pid, "amount": stolen})
 			plot["outcome_summary"] = "Executed: %.1f coin drained from treasury." % stolen
 		"frame_rival":
+			var target_name := "target %d" % target_id
 			if notables.has(target_id):
+				target_name = String(notables[target_id]["name"])
 				notables[target_id]["status"] = "jailed"
 				notables[target_id]["office"] = 0
 				notables[target_id]["fame"] = snappedf(clampf(float(notables[target_id]["fame"]) - 0.30, 0.0, 1.0), 0.000001)
 			_emit_event(EV_VERDICT, "Verdict", sid, leader_id, target_id,
-				"%s was framed and jailed on fabricated treason." % String(notables[target_id]["name"]),
+				"%s was framed and jailed on fabricated treason." % target_name,
 				{"plot_id": pid})
-			plot["outcome_summary"] = "Executed: %s framed, jailed, and stripped of office." % String(notables[target_id]["name"])
+			plot["outcome_summary"] = "Executed: %s framed, jailed, and stripped of office." % target_name
 		"sabotage_granary":
+			var setl_name := "settlement %d" % sid
 			if settlements.has(sid):
 				var s: Dictionary = settlements[sid]
+				setl_name = String(s["name"])
 				var sb: Dictionary = s["sabotage_price_bonus"]
 				sb["grain"] = snappedf(float(sb.get("grain", 0.0)) + 0.45, 0.000001)
 				s["sabotage_unrest_bonus"] = snappedf(float(s["sabotage_unrest_bonus"]) + 0.20, 0.000001)
 			_emit_event(EV_PRICE_SHOCK, "PriceShock", sid, leader_id, sid,
-				"Sabotaged granary at %s sent grain prices soaring." % String(settlements[sid]["name"]),
+				"Sabotaged granary at %s sent grain prices soaring." % setl_name,
 				{"plot_id": pid, "good": "grain", "delta": 0.45})
 			plot["outcome_summary"] = "Executed: granary sabotaged (+45%% grain price, +20%% unrest)."
 
@@ -1941,14 +2107,20 @@ func enact_policy(realm_id: int, policy_id: String, actor_id: int, via_council_v
 	if not POLICY_CATALOG.has(policy_id):
 		return {"ok": false, "error": "unknown policy_id: %s" % policy_id}
 	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
+	# Strict authorization check FIRST (living free ruler OR verified council vote)
+	if not via_council_vote:
+		if actor_id == 0 or actor_id != int(r["leader"]) or not notables.has(actor_id) or not bool(notables[actor_id]["alive"]) or String(notables[actor_id]["status"]) != "free":
+			return {"ok": false, "error": "unauthorized_actor: only living free ruler or council vote may enact policy"}
+
 	var active: Array = r["active_policies"]
 	if policy_id in active:
 		return {"ok": false, "error": "policy already active: %s" % policy_id}
-
-	# Strict authorization check (ruler OR verified council vote)
-	if not via_council_vote:
-		if actor_id == 0 or actor_id != int(r["leader"]) or not notables.has(actor_id) or not bool(notables[actor_id]["alive"]):
-			return {"ok": false, "error": "unauthorized_actor: only living ruler or council vote may enact policy"}
+	for existing_v in active:
+		var existing_id := String(existing_v)
+		if policies_conflict(policy_id, existing_id):
+			return {"ok": false, "error": "conflicting_policy: %s conflicts with active %s" % [policy_id, existing_id]}
 
 	active.append(policy_id)
 	var spec: Dictionary = POLICY_CATALOG[policy_id]
@@ -1956,7 +2128,7 @@ func enact_policy(realm_id: int, policy_id: String, actor_id: int, via_council_v
 	r["treasury"] = snappedf(maxf(0.0, float(r["treasury"]) + float(spec["treasury_bonus"])), 0.000001)
 
 	# Compute notable approval shifts across the realm
-	var shifts := _recompute_realm_policy_approvals(realm_id)
+	var shifts := _recompute_realm_policy_approvals(realm_id, true)
 	var procl := _render_proclamation(realm_id, policy_id, true)
 	proclamations.append(procl)
 	_emit_event(EV_POLICY_ENACTED, "PolicyEnacted", int(r["capital"]), actor_id, realm_id,
@@ -1977,15 +2149,17 @@ func repeal_policy(realm_id: int, policy_id: String, actor_id: int, via_council_
 	if not POLICY_CATALOG.has(policy_id):
 		return {"ok": false, "error": "unknown policy_id: %s" % policy_id}
 	var r: Dictionary = realms[realm_id]
+	if not bool(r["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
 	var active: Array = r["active_policies"]
 	if not (policy_id in active):
 		return {"ok": false, "error": "policy is not active: %s" % policy_id}
 	if not via_council_vote:
-		if actor_id == 0 or actor_id != int(r["leader"]) or not notables.has(actor_id) or not bool(notables[actor_id]["alive"]):
-			return {"ok": false, "error": "unauthorized_actor: only living ruler or council vote may repeal policy"}
+		if actor_id == 0 or actor_id != int(r["leader"]) or not notables.has(actor_id) or not bool(notables[actor_id]["alive"]) or String(notables[actor_id]["status"]) != "free":
+			return {"ok": false, "error": "unauthorized_actor: only living free ruler or council vote may repeal policy"}
 
 	active.erase(policy_id)
-	var shifts := _recompute_realm_policy_approvals(realm_id)
+	var shifts := _recompute_realm_policy_approvals(realm_id, true)
 	var procl := _render_proclamation(realm_id, policy_id, false)
 	proclamations.append(procl)
 	_emit_event(EV_POLICY_REPEALED, "PolicyRepealed", int(r["capital"]), actor_id, realm_id,
@@ -2058,7 +2232,7 @@ func compute_world_surfaces(settlement_id: int) -> Dictionary:
 		if int(p_d["realm_id"]) == rid:
 			realm_procls.append(p_d)
 
-	var approval_summary := _recompute_realm_policy_approvals(rid)
+	var approval_summary := _recompute_realm_policy_approvals(rid, false)
 	var base_unrest := float(s["unrest"])
 	var eff_unrest := snappedf(clampf(base_unrest + unrest_delta, 0.0, 1.0), 0.000001)
 
@@ -2089,7 +2263,7 @@ func compute_world_surfaces(settlement_id: int) -> Dictionary:
 	}
 
 
-func _recompute_realm_policy_approvals(realm_id: int) -> Dictionary:
+func _recompute_realm_policy_approvals(realm_id: int, write_back: bool = true) -> Dictionary:
 	var rows: Array[Dictionary] = []
 	if not realms.has(realm_id):
 		return {"supporters": 0, "opponents": 0, "neutral": 0, "mean_delta": 0.0, "notables": rows}
@@ -2110,7 +2284,8 @@ func _recompute_realm_policy_approvals(realm_id: int) -> Dictionary:
 			for tn: String in aff.keys():
 				delta += (float(_trait_val(n, tn)) / 100.0) * float(aff[tn]) * 28.0
 		delta = snappedf(clampf(delta, -100.0, 100.0), 0.000001)
-		n["policy_approval"] = delta
+		if write_back:
+			n["policy_approval"] = delta
 		total_delta += delta
 		var stance := "neutral"
 		if delta >= 6.0:
@@ -2386,17 +2561,47 @@ func _top_rival_claimants(realm_id: int, exclude_a: int, exclude_b: int, max_n: 
 
 
 func _find_next_hereditary_heir(realm_id: int, ruler_id: int) -> int:
+	if not notables.has(ruler_id):
+		return 0
 	var ruler: Dictionary = notables[ruler_id]
+	var children: Array[int] = []
 	for nid: int in _sorted_int_keys(notables):
 		if nid == ruler_id:
 			continue
 		var p: Dictionary = notables[nid]
-		if bool(p["alive"]) and int(p["liege"]) == realm_id and int(p["parent_id"]) == ruler_id:
-			return nid
+		if bool(p["alive"]) and String(p["status"]) == "free" and int(p["liege"]) == realm_id and int(p["parent_id"]) == ruler_id:
+			children.append(nid)
+	if not children.is_empty():
+		children.sort_custom(func(a: int, b: int) -> bool:
+			var ba := int(notables[a]["birth_tick"])
+			var bb := int(notables[b]["birth_tick"])
+			return ba < bb if ba != bb else a < b
+		)
+		return children[0]
+	var sibs: Array[int] = []
 	for sid_v in (ruler["sibling_ids"] as Array):
 		var sid := int(sid_v)
-		if notables.has(sid) and bool(notables[sid]["alive"]) and int(notables[sid]["liege"]) == realm_id:
-			return sid
+		if sid != ruler_id and notables.has(sid) and bool(notables[sid]["alive"]) and String(notables[sid]["status"]) == "free" and int(notables[sid]["liege"]) == realm_id:
+			sibs.append(sid)
+	if not sibs.is_empty():
+		sibs.sort_custom(func(a: int, b: int) -> bool:
+			var ba := int(notables[a]["birth_tick"])
+			var bb := int(notables[b]["birth_tick"])
+			return ba < bb if ba != bb else a < b
+		)
+		return sibs[0]
+	var cadets: Array[int] = []
+	for cid_v in (ruler["cadet_kin_ids"] as Array):
+		var cid := int(cid_v)
+		if cid != ruler_id and notables.has(cid) and bool(notables[cid]["alive"]) and String(notables[cid]["status"]) == "free" and int(notables[cid]["liege"]) == realm_id:
+			cadets.append(cid)
+	if not cadets.is_empty():
+		cadets.sort_custom(func(a: int, b: int) -> bool:
+			var ba := int(notables[a]["birth_tick"])
+			var bb := int(notables[b]["birth_tick"])
+			return ba < bb if ba != bb else a < b
+		)
+		return cadets[0]
 	return 0
 
 
@@ -2486,18 +2691,19 @@ func save_json() -> String:
 
 
 ## Atomic validated load from encoded snapshot Dictionary (verifies schema, types, ranges & checksum BEFORE mutating).
-func from_dict(d: Dictionary) -> Dictionary:
+func from_dict(d: Variant) -> Dictionary:
 	if not (d is Dictionary):
 		return {"ok": false, "error": "snapshot root must be Dictionary"}
-	if String(d.get("format", "")) != FORMAT_ID:
-		return {"ok": false, "error": "unsupported format: %s" % String(d.get("format", ""))}
-	if not d.has("state_hash_hex") or not (d["state_hash_hex"] is String):
+	var dd: Dictionary = d
+	if String(dd.get("format", "")) != FORMAT_ID:
+		return {"ok": false, "error": "unsupported format: %s" % String(dd.get("format", ""))}
+	if not dd.has("state_hash_hex") or not (dd["state_hash_hex"] is String):
 		return {"ok": false, "error": "missing state_hash_hex checksum"}
-	var claimed_hash := String(d["state_hash_hex"])
+	var claimed_hash := String(dd["state_hash_hex"])
 	if not bool(_Rng.from_hex64(claimed_hash)["ok"]):
 		return {"ok": false, "error": "malformed state_hash_hex checksum"}
 
-	var body := d.duplicate(true)
+	var body := dd.duplicate(true)
 	body.erase("state_hash_hex")
 	var dec := _Rng.decode_json_lossless(body)
 	if not bool(dec["ok"]) or not (dec["value"] is Dictionary):
@@ -2509,18 +2715,39 @@ func from_dict(d: Dictionary) -> Dictionary:
 	for req_key: String in ["world_seed", "sim_day", "sim_tick", "knobs", "counters", "realms", "settlements", "notables", "plots", "situations", "events", "proclamations", "succession_records", "player_endorsements"]:
 		if not raw.has(req_key):
 			return {"ok": false, "error": "missing required field: %s" % req_key}
-	if not (raw["world_seed"] is int) or not (raw["sim_day"] is int) or int(raw["sim_day"]) < 1 or not (raw["sim_tick"] is int):
+	if not (raw["world_seed"] is int) or not (raw["sim_day"] is int) or int(raw["sim_day"]) < 1 or not (raw["sim_tick"] is int) or int(raw["sim_tick"]) < 0:
 		return {"ok": false, "error": "invalid seed/time header"}
+	if raw.has("source_label") and not (raw["source_label"] is String):
+		return {"ok": false, "error": "source_label must be String"}
+	if raw.has("live_chronicle_hash") and not (raw["live_chronicle_hash"] is String):
+		return {"ok": false, "error": "live_chronicle_hash must be String"}
 	if not (raw["knobs"] is Dictionary) or not (raw["counters"] is Dictionary):
 		return {"ok": false, "error": "knobs and counters must be Dictionaries"}
 
-	# Validate knobs atomically
+	# Validate knobs atomically (exact same bounds & types as configure())
 	var kb: Dictionary = raw["knobs"]
-	for fn: String in ["law_harshness", "election_volatility", "plot_rate_scale", "succession_crisis_rate"]:
-		if not _Rng.is_finite_number(kb.get(fn, NAN)) or float(kb[fn]) < 0.0:
+	var knob_bounds := {
+		"law_harshness": 2.0,
+		"election_volatility": 2.0,
+		"plot_rate_scale": 3.0,
+		"succession_crisis_rate": 3.0,
+	}
+	for fn: String in knob_bounds.keys():
+		if not _Rng.is_finite_number(kb.get(fn, NAN)):
 			return {"ok": false, "error": "invalid knob: %s" % fn}
-	if not (kb.get("ambition_stall_days") is int) or int(kb["ambition_stall_days"]) < 1:
+		var fv := float(kb[fn])
+		if fv < 0.0 or fv > float(knob_bounds[fn]):
+			return {"ok": false, "error": "knob out of range: %s" % fn}
+	if not (kb.get("ambition_stall_days") is int) or int(kb["ambition_stall_days"]) < 1 or int(kb["ambition_stall_days"]) > 60:
 		return {"ok": false, "error": "invalid ambition_stall_days"}
+	if not (kb.get("systems_plots") is bool) or not (kb.get("systems_succession_crises") is bool):
+		return {"ok": false, "error": "invalid boolean system knobs"}
+
+	# Validate all counters exist and are ints BEFORE committing anything!
+	var ct: Dictionary = raw["counters"]
+	for ck: String in ["next_event_id", "next_plot_id", "next_situation_id", "next_proclamation_id"]:
+		if not ct.has(ck) or not (ct[ck] is int):
+			return {"ok": false, "error": "missing or invalid counter: %s" % ck}
 
 	# Validate entity maps & hex64 keys
 	var new_realms := _decode_entity_map(raw["realms"], "realms")
@@ -2539,30 +2766,24 @@ func from_dict(d: Dictionary) -> Dictionary:
 	if not bool(new_sits["ok"]):
 		return new_sits
 
-	# Deep row-level schema checks for realms, notables, and plots
-	for rk: int in (new_realms["map"] as Dictionary).keys():
-		var rr: Dictionary = (new_realms["map"] as Dictionary)[rk]
-		if not (String(rr.get("succession_law", "")) in SUCCESSION_LAWS):
-			return {"ok": false, "error": "invalid succession_law in realm row"}
-		if not (rr.get("active_policies") is Array):
-			return {"ok": false, "error": "active_policies must be Array"}
-		for pol_v in (rr["active_policies"] as Array):
-			if not POLICY_CATALOG.has(String(pol_v)):
-				return {"ok": false, "error": "unknown policy in realm active_policies"}
-	for nk: int in (new_nots["map"] as Dictionary).keys():
-		var nr: Dictionary = (new_nots["map"] as Dictionary)[nk]
-		if not (nr.get("traits") is Array) or (nr["traits"] as Array).size() != 8:
-			return {"ok": false, "error": "notable traits must be Array of length 8"}
-		if not (nr.get("ambitions") is Array):
-			return {"ok": false, "error": "notable ambitions must be Array"}
-	for pk: int in (new_plots["map"] as Dictionary).keys():
-		var pr: Dictionary = (new_plots["map"] as Dictionary)[pk]
-		if not PLOT_CATALOG.has(String(pr.get("kind", ""))):
-			return {"ok": false, "error": "unknown plot kind in snapshot"}
-		if not (pr.get("conspirators") is Array):
-			return {"ok": false, "error": "plot conspirators must be Array"}
+	# Deep row-level schema checks across ALL 5 entity tables
+	var chk_r := _validate_realm_rows(new_realms["map"])
+	if not bool(chk_r["ok"]):
+		return chk_r
+	var chk_s := _validate_settlement_rows(new_setts["map"])
+	if not bool(chk_s["ok"]):
+		return chk_s
+	var chk_n := _validate_notable_rows(new_nots["map"])
+	if not bool(chk_n["ok"]):
+		return chk_n
+	var chk_p := _validate_plot_rows(new_plots["map"])
+	if not bool(chk_p["ok"]):
+		return chk_p
+	var chk_sit := _validate_situation_rows(new_sits["map"])
+	if not bool(chk_sit["ok"]):
+		return chk_sit
 
-	# Validate player endorsements (slot >= 0)
+	# Validate player endorsements (slot >= 0 & complete row schema)
 	if not (raw["player_endorsements"] is Dictionary):
 		return {"ok": false, "error": "player_endorsements must be Dictionary"}
 	var new_end: Dictionary = {}
@@ -2581,11 +2802,23 @@ func from_dict(d: Dictionary) -> Dictionary:
 			var ev_v: Variant = (rmap_v as Dictionary)[sk_str]
 			if not (ev_v is Dictionary):
 				return {"ok": false, "error": "endorsement row must be Dictionary"}
-			smap[int(sk_p["value"])] = (ev_v as Dictionary).duplicate(true)
+			var erow: Dictionary = ev_v
+			var slot_i := int(sk_p["value"])
+			if not (erow.get("slot") is int) or int(erow["slot"]) != slot_i:
+				return {"ok": false, "error": "endorsement slot mismatch"}
+			if not (erow.get("candidate_id") is int) or not (erow.get("bribe_coin") is int) or int(erow["bribe_coin"]) < 0 or not (erow.get("day") is int):
+				return {"ok": false, "error": "invalid endorsement fields"}
+			if not _Rng.is_finite_number(erow.get("influence_weight", NAN)) or float(erow["influence_weight"]) < 0.0 or float(erow["influence_weight"]) > 10000.0:
+				return {"ok": false, "error": "invalid endorsement influence_weight"}
+			smap[slot_i] = erow.duplicate(true)
 		new_end[int(rk_p["value"])] = smap
 
 	if not (raw["events"] is Array) or not (raw["proclamations"] is Array) or not (raw["succession_records"] is Array):
 		return {"ok": false, "error": "events/proclamations/succession_records must be Arrays"}
+	for arr_name: String in ["events", "proclamations", "succession_records"]:
+		for item_v in (raw[arr_name] as Array):
+			if not (item_v is Dictionary):
+				return {"ok": false, "error": "non-Dictionary element in %s" % arr_name}
 
 	# Verify exact state checksum BEFORE mutating live state!
 	var computed_hash := _Rng.to_hex64(_Rng.hash_variant(raw))
@@ -2603,9 +2836,8 @@ func from_dict(d: Dictionary) -> Dictionary:
 	plot_rate_scale = float(kb["plot_rate_scale"])
 	succession_crisis_rate = float(kb["succession_crisis_rate"])
 	ambition_stall_days = int(kb["ambition_stall_days"])
-	systems_plots = bool(kb.get("systems_plots", true))
-	systems_succession_crises = bool(kb.get("systems_succession_crises", true))
-	var ct: Dictionary = raw["counters"]
+	systems_plots = bool(kb["systems_plots"])
+	systems_succession_crises = bool(kb["systems_succession_crises"])
 	next_event_id = int(ct["next_event_id"])
 	next_plot_id = int(ct["next_plot_id"])
 	next_situation_id = int(ct["next_situation_id"])
@@ -2620,18 +2852,203 @@ func from_dict(d: Dictionary) -> Dictionary:
 
 	events.clear()
 	for e_v in (raw["events"] as Array):
-		if e_v is Dictionary:
-			events.append((e_v as Dictionary).duplicate(true))
+		events.append((e_v as Dictionary).duplicate(true))
 	proclamations.clear()
 	for p_v in (raw["proclamations"] as Array):
-		if p_v is Dictionary:
-			proclamations.append((p_v as Dictionary).duplicate(true))
+		proclamations.append((p_v as Dictionary).duplicate(true))
 	succession_records.clear()
 	for sr_v in (raw["succession_records"] as Array):
-		if sr_v is Dictionary:
-			succession_records.append((sr_v as Dictionary).duplicate(true))
+		succession_records.append((sr_v as Dictionary).duplicate(true))
 
 	return {"ok": true, "state_hash": state_hash()}
+
+
+static func _validate_realm_rows(rmap: Dictionary) -> Dictionary:
+	for rk: int in rmap.keys():
+		var rr: Dictionary = rmap[rk]
+		if not (rr.get("id") is int) or int(rr["id"]) != rk:
+			return {"ok": false, "error": "realm row id mismatch"}
+		if not (rr.get("name") is String) or not (rr.get("alive") is bool) or not (rr.get("interregnum") is bool) or not (rr.get("government") is String):
+			return {"ok": false, "error": "invalid realm core fields"}
+		for ik: String in ["leader", "heir", "capital", "succession_count"]:
+			if not (rr.get(ik) is int):
+				return {"ok": false, "error": "invalid realm int field: %s" % ik}
+		if int(rr["succession_count"]) < 0:
+			return {"ok": false, "error": "negative succession_count in realm"}
+		if not (String(rr.get("succession_law", "")) in SUCCESSION_LAWS):
+			return {"ok": false, "error": "invalid succession_law in realm row"}
+		for fk: String in ["legitimacy", "cohesion"]:
+			if not _Rng.is_finite_number(rr.get(fk, NAN)) or float(rr[fk]) < 0.0 or float(rr[fk]) > 1.0:
+				return {"ok": false, "error": "realm %s out of [0,1]" % fk}
+		if not _Rng.is_finite_number(rr.get("treasury", NAN)) or float(rr["treasury"]) < 0.0:
+			return {"ok": false, "error": "invalid realm treasury"}
+		if not (rr.get("settlement_ids") is Array):
+			return {"ok": false, "error": "realm settlement_ids must be Array"}
+		for sid_v in (rr["settlement_ids"] as Array):
+			if not (sid_v is int):
+				return {"ok": false, "error": "realm settlement_ids must contain ints"}
+		if not (rr.get("active_policies") is Array):
+			return {"ok": false, "error": "active_policies must be Array"}
+		var seen_pols: Dictionary = {}
+		for pol_v in (rr["active_policies"] as Array):
+			if not (pol_v is String):
+				return {"ok": false, "error": "policy id must be String"}
+			var pid := String(pol_v)
+			if not POLICY_CATALOG.has(pid):
+				return {"ok": false, "error": "unknown policy in realm active_policies"}
+			if seen_pols.has(pid):
+				return {"ok": false, "error": "duplicate policy in realm active_policies: %s" % pid}
+			for prev_pid: String in seen_pols.keys():
+				if policies_conflict(pid, prev_pid):
+					return {"ok": false, "error": "conflicting policies in realm snapshot: %s vs %s" % [pid, prev_pid]}
+			seen_pols[pid] = true
+	return {"ok": true}
+
+
+static func _validate_settlement_rows(smap: Dictionary) -> Dictionary:
+	for sk: int in smap.keys():
+		var sr: Dictionary = smap[sk]
+		if not (sr.get("id") is int) or int(sr["id"]) != sk:
+			return {"ok": false, "error": "settlement row id mismatch"}
+		if not (sr.get("name") is String):
+			return {"ok": false, "error": "settlement name must be String"}
+		for ik: String in ["owner", "province", "population", "tier"]:
+			if not (sr.get(ik) is int):
+				return {"ok": false, "error": "invalid settlement int field: %s" % ik}
+		if int(sr["population"]) < 0 or int(sr["tier"]) < 0:
+			return {"ok": false, "error": "negative settlement population/tier"}
+		for fk: String in ["unrest", "prosperity", "food_security"]:
+			if not _Rng.is_finite_number(sr.get(fk, NAN)) or float(sr[fk]) < 0.0 or float(sr[fk]) > 1.0:
+				return {"ok": false, "error": "settlement %s out of [0,1]" % fk}
+		if not _Rng.is_finite_number(sr.get("sabotage_unrest_bonus", NAN)):
+			return {"ok": false, "error": "invalid sabotage_unrest_bonus"}
+		if not (sr.get("base_prices") is Dictionary) or not (sr.get("sabotage_price_bonus") is Dictionary):
+			return {"ok": false, "error": "settlement price maps must be Dictionaries"}
+		for pv in (sr["base_prices"] as Dictionary).values():
+			if not _Rng.is_finite_number(pv) or float(pv) <= 0.0:
+				return {"ok": false, "error": "invalid settlement base price"}
+		for sv in (sr["sabotage_price_bonus"] as Dictionary).values():
+			if not _Rng.is_finite_number(sv):
+				return {"ok": false, "error": "invalid sabotage price bonus"}
+	return {"ok": true}
+
+
+static func _validate_notable_rows(nmap: Dictionary) -> Dictionary:
+	for nk: int in nmap.keys():
+		var nr: Dictionary = nmap[nk]
+		if not (nr.get("id") is int) or int(nr["id"]) != nk:
+			return {"ok": false, "error": "notable row id mismatch"}
+		if not (nr.get("name") is String) or not (nr.get("role") is String) or not (nr.get("alive") is bool):
+			return {"ok": false, "error": "invalid notable core fields"}
+		if not (nr.get("status") is String) or not (String(nr["status"]) in NOTABLE_STATUSES):
+			return {"ok": false, "error": "invalid notable status"}
+		for ik: String in ["liege", "residence", "age", "birth_tick", "office", "spouse", "parent_id"]:
+			if not (nr.get(ik) is int):
+				return {"ok": false, "error": "invalid notable int field: %s" % ik}
+		if int(nr["age"]) < 0:
+			return {"ok": false, "error": "negative notable age"}
+		if not (nr.get("traits") is Array) or (nr["traits"] as Array).size() != 8:
+			return {"ok": false, "error": "notable traits must be Array of length 8"}
+		for tv in (nr["traits"] as Array):
+			if not (tv is int) or int(tv) < -100 or int(tv) > 100:
+				return {"ok": false, "error": "notable trait must be int in [-100, 100]"}
+		if not (nr.get("attributes") is Array) or (nr["attributes"] as Array).size() != 5:
+			return {"ok": false, "error": "notable attributes must be Array of length 5"}
+		for av in (nr["attributes"] as Array):
+			if not (av is int):
+				return {"ok": false, "error": "notable attribute must be int"}
+		for fk: String in ["fame", "infamy"]:
+			if not _Rng.is_finite_number(nr.get(fk, NAN)) or float(nr[fk]) < 0.0 or float(nr[fk]) > 1.0:
+				return {"ok": false, "error": "notable %s out of [0,1]" % fk}
+		if not _Rng.is_finite_number(nr.get("wealth", NAN)) or float(nr["wealth"]) < 0.0:
+			return {"ok": false, "error": "invalid notable wealth"}
+		if not _Rng.is_finite_number(nr.get("policy_approval", NAN)):
+			return {"ok": false, "error": "invalid notable policy_approval"}
+		for ak: String in ["sibling_ids", "cadet_kin_ids"]:
+			if not (nr.get(ak) is Array):
+				return {"ok": false, "error": "notable %s must be Array" % ak}
+			for id_v in (nr[ak] as Array):
+				if not (id_v is int):
+					return {"ok": false, "error": "notable %s must contain ints" % ak}
+		if not (nr.get("opinion_of") is Dictionary):
+			return {"ok": false, "error": "notable opinion_of must be Dictionary"}
+		for ov in (nr["opinion_of"] as Dictionary).values():
+			if not (ov is int):
+				return {"ok": false, "error": "notable opinion_of values must be int"}
+		if not (nr.get("ambitions") is Array):
+			return {"ok": false, "error": "notable ambitions must be Array"}
+		for amb_v in (nr["ambitions"] as Array):
+			if not (amb_v is Dictionary):
+				return {"ok": false, "error": "notable ambition entry must be Dictionary"}
+			var amb: Dictionary = amb_v
+			if not (amb.get("id") is String) or not AMBITION_CATALOG.has(String(amb["id"])):
+				return {"ok": false, "error": "unknown ambition id in notable row"}
+			if not (amb.get("state") is String) or not (String(amb["state"]) in AMBITION_STATES):
+				return {"ok": false, "error": "invalid ambition state in notable row"}
+			for aik: String in ["target_id", "blocker_id", "stalled_days", "situation_id", "started_day", "resolved_day"]:
+				if not (amb.get(aik) is int):
+					return {"ok": false, "error": "invalid ambition int field: %s" % aik}
+			if int(amb["stalled_days"]) < 0:
+				return {"ok": false, "error": "negative ambition stalled_days"}
+			for afk: String in ["progress", "frustration"]:
+				if not _Rng.is_finite_number(amb.get(afk, NAN)) or float(amb[afk]) < 0.0 or float(amb[afk]) > 1.0:
+					return {"ok": false, "error": "ambition %s out of [0,1]" % afk}
+			if not _Rng.is_finite_number(amb.get("trait_fit", NAN)) or not _Rng.is_finite_number(amb.get("player_backing", NAN)):
+				return {"ok": false, "error": "non-finite ambition float field"}
+	return {"ok": true}
+
+
+static func _validate_plot_rows(pmap: Dictionary) -> Dictionary:
+	for pk: int in pmap.keys():
+		var pr: Dictionary = pmap[pk]
+		if not (pr.get("id") is int) or int(pr["id"]) != pk:
+			return {"ok": false, "error": "plot row id mismatch"}
+		if not (pr.get("kind") is String) or not PLOT_CATALOG.has(String(pr["kind"])):
+			return {"ok": false, "error": "unknown plot kind in snapshot"}
+		if not (pr.get("label") is String) or not (pr.get("target_warned") is bool):
+			return {"ok": false, "error": "invalid plot core fields"}
+		if not (pr.get("state") is String) or not (String(pr["state"]) in PLOT_STATES):
+			return {"ok": false, "error": "invalid plot state in snapshot"}
+		for ik: String in ["realm_id", "settlement_id", "leader_id", "target_id", "exposed_by_slot", "situation_id", "created_day", "resolved_day"]:
+			if not (pr.get(ik) is int):
+				return {"ok": false, "error": "invalid plot int field: %s" % ik}
+		if int(pr["exposed_by_slot"]) < -1:
+			return {"ok": false, "error": "invalid plot exposed_by_slot"}
+		for fk: String in ["progress", "secrecy"]:
+			if not _Rng.is_finite_number(pr.get(fk, NAN)) or float(pr[fk]) < 0.0 or float(pr[fk]) > 1.0:
+				return {"ok": false, "error": "plot %s out of [0,1]" % fk}
+		for ak: String in ["conspirators", "arrested_ids", "wanted_ids"]:
+			if not (pr.get(ak) is Array):
+				return {"ok": false, "error": "plot %s must be Array" % ak}
+			for id_v in (pr[ak] as Array):
+				if not (id_v is int):
+					return {"ok": false, "error": "plot %s must contain ints" % ak}
+		for sak: String in ["warned_slots", "blackmailed_slots", "joined_slots"]:
+			if not (pr.get(sak) is Array):
+				return {"ok": false, "error": "plot %s must be Array" % sak}
+			for sv in (pr[sak] as Array):
+				if not (sv is int) or int(sv) < 0:
+					return {"ok": false, "error": "plot %s must contain non-negative slot ints" % sak}
+		if not (pr.get("leak_events") is Array):
+			return {"ok": false, "error": "plot leak_events must be Array"}
+	return {"ok": true}
+
+
+static func _validate_situation_rows(sitmap: Dictionary) -> Dictionary:
+	for sitk: int in sitmap.keys():
+		var sr: Dictionary = sitmap[sitk]
+		if not (sr.get("id") is int) or int(sr["id"]) != sitk:
+			return {"ok": false, "error": "situation row id mismatch"}
+		if not (sr.get("kind_token") is String) or not (sr.get("state") is String) or not (String(sr["state"]) in SITUATION_STATES):
+			return {"ok": false, "error": "invalid situation state/token"}
+		for ik: String in ["kind", "place", "opened_day", "closed_day", "close_event_id"]:
+			if not (sr.get(ik) is int):
+				return {"ok": false, "error": "invalid situation int field: %s" % ik}
+		if not _Rng.is_finite_number(sr.get("stakes", NAN)) or float(sr["stakes"]) < 0.0 or float(sr["stakes"]) > 1.0:
+			return {"ok": false, "error": "situation stakes out of [0,1]"}
+		if not (sr.get("wanting") is Array) or not (sr.get("subjects") is Array) or not (sr.get("meta") is Dictionary):
+			return {"ok": false, "error": "invalid situation container fields"}
+	return {"ok": true}
 
 
 func load_json(json_text: String) -> Dictionary:
@@ -2643,7 +3060,7 @@ func load_json(json_text: String) -> Dictionary:
 	var parsed: Variant = jp.data
 	if not (parsed is Dictionary):
 		return {"ok": false, "error": "malformed json: root must be object"}
-	return from_dict(parsed as Dictionary)
+	return from_dict(parsed)
 
 
 static func _decode_entity_map(raw_v: Variant, label: String) -> Dictionary:

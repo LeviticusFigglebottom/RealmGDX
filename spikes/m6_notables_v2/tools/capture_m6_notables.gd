@@ -6,6 +6,7 @@ extends SceneTree
 ##   spikes/m6_notables_v2/results/m6_notables_v2_dashboard.png (1600x900 RGB8)
 
 const _DataRoot = preload("res://core/data_root.gd")
+const _Rng = preload("res://core/notables_rng.gd")
 const _Sim = preload("res://notables/notables_v2_sim.gd")
 const _Actions = preload("res://notables/political_actions.gd")
 
@@ -17,9 +18,11 @@ class _PlotWebCanvas extends Control:
 	var leader_name: String = ""
 	var conspirator_names: Array[String] = []
 	var target_name: String = ""
+	var action_verb: String = ""
+	var slot_label: String = ""
 	var plot_label: String = ""
-	var secrecy_pct: float = 0.76
-	var progress_pct: float = 0.43
+	var secrecy_pct: float = 0.0
+	var progress_pct: float = 0.0
 	var leaks_count: int = 0
 
 	func _draw() -> void:
@@ -55,7 +58,7 @@ class _PlotWebCanvas extends Control:
 		draw_line(p_leader + Vector2(75, 0), p_target - Vector2(75, 0), Color("#ef4444"), 2.5)
 		var tip := p_target - Vector2(75, 0)
 		draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-10, -6), tip + Vector2(-10, 6)]), Color("#ef4444"))
-		draw_string(font, Vector2((p_leader.x + p_target.x) * 0.5 - 40.0, p_leader.y - 10.0), "ASSASSINATE", HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, Color("#fca5a5"))
+		draw_string(font, Vector2((p_leader.x + p_target.x) * 0.5 - 40.0, p_leader.y - 10.0), action_verb, HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, Color("#fca5a5"))
 
 		# Slot 0 intercept edge (slot 0 -> strike midpoint)
 		var mid_strike := Vector2((p_leader.x + p_target.x) * 0.5, p_leader.y)
@@ -67,7 +70,7 @@ class _PlotWebCanvas extends Control:
 		_draw_node(p_c2, Vector2(146, 30), Color("#3b2814"), Color("#f59e0b"), conspirator_names[1] if conspirator_names.size() > 1 else "Co-Conspirator", "CO-PLOTTER", Color("#fde68a"))
 		_draw_node(p_leader, Vector2(150, 36), Color("#45171c"), Color("#ef4444"), leader_name, "PLOT LEADER", Color("#fecaca"))
 		_draw_node(p_target, Vector2(150, 36), Color("#3b2e10"), Color("#eab308"), target_name, "TARGET (RULER)", Color("#fef08a"))
-		_draw_node(p_slot0, Vector2(154, 30), Color("#102c42"), Color("#38bdf8"), "Slot 0 Envoy", "INTERVENTION", Color("#bae6fd"))
+		_draw_node(p_slot0, Vector2(154, 30), Color("#102c42"), Color("#38bdf8"), slot_label, "INTERVENTION", Color("#bae6fd"))
 
 		# Bottom secrecy & progress meter strip
 		var bar_y := h - 22.0
@@ -122,7 +125,7 @@ func _run() -> void:
 	var live_amb_counts: Dictionary = {}
 	for k: String in _Sim.AMBITION_CATALOG.keys():
 		live_amb_counts[k] = 0
-	if ClassDB.class_exists("Chronicle"):
+	if _Sim.has_chronicle_extension():
 		var ch: Object = ClassDB.instantiate("Chronicle")
 		ch.call("set_threads", 4)
 		if bool(ch.call("create", _DataRoot.preset_path("old_empire"), 1, _DataRoot.schema_path())):
@@ -153,20 +156,12 @@ func _run() -> void:
 	amb_sim.step_days(7)
 	# Keep Abbess Maren visibly in BLOCKED->SITUATION state while Duke Corvin & Factor Bramwell show high/fulfilled progress
 	var amb_rows: Array[Dictionary] = []
-	for row_spec in [
-		[100005, "Ambitious +82, Bold +60"],
-		[100008, "Greedy +84, Ambitious +62"],
-		[100007, "Pious +88, Kind +68"],
-		[100006, "Hot +48, Cruel -55"],
-		[100010, "Honest +82, Loyal +74"],
-		[100009, "Bold +78, Loyal +82"],
-	]:
-		var nid := int(row_spec[0])
+	for nid: int in [100005, 100008, 100007, 100006, 100010, 100009]:
 		var n: Dictionary = amb_sim.notables[nid]
 		var a: Dictionary = (n["ambitions"] as Array)[0]
 		amb_rows.append({
 			"name": String(n["name"]),
-			"drivers": String(row_spec[1]),
+			"drivers": _format_trait_drivers(n, String(a["id"])),
 			"label": String(a["label"]),
 			"progress": float(a["progress"]),
 			"state": String(a["state"]),
@@ -184,6 +179,7 @@ func _run() -> void:
 	s_primo.load_json(snap_succ)
 	s_primo.set_succession_law(rid, "primogeniture")
 	var res_primo := s_primo.trigger_ruler_death(rid, "illness")
+	var primo_succ_notable: Dictionary = s_primo.notables[int(res_primo["successor_id"])]
 
 	var s_elec := _Sim.new(1)
 	s_elec.load_json(snap_succ)
@@ -195,11 +191,13 @@ func _run() -> void:
 	s_swing.set_succession_law(rid, "elective")
 	var act_swing := _Actions.new(s_swing)
 	act_swing.join_slot(0, "Kingmaker", rid, cap_id, 300, 42.0)
-	act_swing.endorse_candidate(0, rid, 100003, 140)
+	var swing_end := act_swing.endorse_candidate(0, rid, 100003, 140)
+	var swing_bribe := int(swing_end.get("bribe_coin", 0))
 	var res_swing := s_swing.trigger_ruler_death(rid, "illness")
 
 	var s_hl := _Sim.new(42)
 	s_hl.seed_synthetic_fixture("heirless_realm")
+	var hl_realm_name := String(s_hl.settlements[300099]["name"])
 	var res_hl := s_hl.trigger_ruler_death(500099, "old_age")
 
 	# 4. Plot Web & Branch Divergence (Unchecked -> Executed vs Slot 0 -> Exposed)
@@ -210,28 +208,51 @@ func _run() -> void:
 	p_base.step_days(2)
 	var pre_plot: Dictionary = (p_base.plots[pid] as Dictionary).duplicate(true)
 	var p_snap := p_base.save_json()
+	var base_cohesion := float(p_base.realms[rid]["cohesion"])
+
+	var plot_leader_name := String(p_base.notables[int(pre_plot["leader_id"])]["name"])
+	var plot_target_name := String(p_base.notables[int(pre_plot["target_id"])]["name"])
+	var plot_co_names: Array[String] = []
+	for cid_v in (pre_plot["conspirators"] as Array):
+		var cid := int(cid_v)
+		if cid != int(pre_plot["leader_id"]) and p_base.notables.has(cid):
+			plot_co_names.append(String(p_base.notables[cid]["name"]))
 
 	var p_exec := _Sim.new(1)
 	p_exec.load_json(p_snap)
 	p_exec.step_days(10)
 	var plot_exec: Dictionary = p_exec.plots[pid]
 	var exec_new_ruler := String(p_exec.notables[int(p_exec.realms[rid]["leader"])]["name"])
+	var exec_succ: Dictionary = p_exec.succession_records[p_exec.succession_records.size() - 1] if not p_exec.succession_records.is_empty() else {}
 
 	var p_exp := _Sim.new(1)
 	p_exp.load_json(p_snap)
 	var p_exp_act := _Actions.new(p_exp)
 	p_exp_act.join_slot(0, "Envoy Aldric", rid, cap_id, 180, 25.0)
 	p_exp_act.join_slot(1, "Envoy Maren", rid, cap_id, 180, 25.0)
+	var slot0_pre := p_exp_act.get_slot_state(0)
 	var mp_s1_pre := p_exp_act.slot_hash(1)
 	p_exp_act.discover_plot_secret(0, pid, "tavern_informant")
 	var exp_res := p_exp_act.expose_plot(0, pid)
 	var plot_exp: Dictionary = p_exp.plots[pid]
 	var mp_isolated := p_exp_act.slot_hash(1) == mp_s1_pre
 	var slot0_st := p_exp_act.get_slot_state(0)
+	var exp_coh_delta := float(p_exp.realms[rid]["cohesion"]) - base_cohesion
+	var exp_ruler_name := String(p_exp.notables[int(p_exp.realms[rid]["leader"])]["name"])
+
+	# Live sabotage_granary grain-price shock measurement for Plot footer
+	var p_sab := _Sim.new(88)
+	p_sab.seed_synthetic_fixture("imperial_succession")
+	var sab_grain_pre := float((p_sab.compute_world_surfaces(cap_id)["effective_prices"] as Dictionary)["grain"])
+	p_sab.create_plot("sabotage_granary", 100011, 0, rid, cap_id, [100008])
+	p_sab.step_days(12)
+	var sab_grain_post := float((p_sab.compute_world_surfaces(cap_id)["effective_prices"] as Dictionary)["grain"])
+	var sab_grain_pct := int(round(((sab_grain_post / maxf(0.01, sab_grain_pre)) - 1.0) * 100.0))
 
 	# 5. Policies With Visible World Surfaces (Tariff + Curfew vs Free Charter)
 	var pol_sim := _Sim.new(101)
 	pol_sim.seed_synthetic_fixture("imperial_succession")
+	var tag_chk := pol_sim.validate_policy_tags()
 	var surf_base := pol_sim.compute_world_surfaces(cap_id)
 	pol_sim.enact_policy(rid, "grain_tariff", 100001)
 	pol_sim.enact_policy(rid, "curfew_watch", 100001)
@@ -286,10 +307,10 @@ func _run() -> void:
 	sp0.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hhb.add_child(sp0)
 	hhb.add_child(_badge("OLD EMPIRE: %d LIVE NOTABLES" % live_count, Color("#1a523e"), Color("#e8fff5")))
-	hhb.add_child(_badge("6 AMBITIONS / 2 LAWS", Color("#3b2f63"), Color("#efe9ff")))
-	hhb.add_child(_badge("5 PLOTS / 6 POLICIES", Color("#663b17"), Color("#ffedd5")))
+	hhb.add_child(_badge("%d AMBITIONS / %d LAWS" % [_Sim.AMBITION_CATALOG.size(), _Sim.SUCCESSION_LAWS.size()], Color("#3b2f63"), Color("#efe9ff")))
+	hhb.add_child(_badge("%d PLOTS / %d POLICIES" % [_Sim.PLOT_CATALOG.size(), _Sim.POLICY_CATALOG.size()], Color("#663b17"), Color("#ffedd5")))
 	hhb.add_child(_badge("2-SLOT MP %s" % ("ISOLATED" if mp_isolated else "DRIFT"), Color("#1b4965"), Color("#e0f2fe")))
-	hhb.add_child(_lbl("H=%s" % live_hash.substr(0, 12), 10, Color("#9bb0cc")))
+	hhb.add_child(_lbl("H=%s" % (live_hash.substr(0, 12) if not live_hash.is_empty() else "NO_DLL"), 10, Color("#9bb0cc")))
 
 	# MAIN 2x2 GRID (Top Row + Bottom Row)
 	var top_row := HBoxContainer.new()
@@ -300,7 +321,7 @@ func _run() -> void:
 	root_vb.add_child(top_row)
 
 	top_row.add_child(_build_ambitions_panel(amb_rows, live_count, live_amb_counts))
-	top_row.add_child(_build_succession_panel(res_primo, res_elec, res_swing, res_hl))
+	top_row.add_child(_build_succession_panel(res_primo, primo_succ_notable, res_elec, res_swing, swing_bribe, res_hl, hl_realm_name))
 
 	var bot_row := HBoxContainer.new()
 	bot_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -309,8 +330,19 @@ func _run() -> void:
 	bot_row.add_theme_constant_override(&"separation", 10)
 	root_vb.add_child(bot_row)
 
-	bot_row.add_child(_build_plot_panel(pre_plot, plot_exec, exec_new_ruler, plot_exp, exp_res))
-	bot_row.add_child(_build_policies_panel(surf_base, surf_a, surf_b, procl_a_txt, mp_isolated, mp_s1_pre, slot0_st))
+	var plot_meta := {
+		"leader_name": plot_leader_name,
+		"co_names": plot_co_names,
+		"target_name": plot_target_name,
+		"exec_succ": exec_succ,
+		"exp_coh_delta": exp_coh_delta,
+		"exp_ruler_name": exp_ruler_name,
+		"slot0_pre": slot0_pre,
+		"slot0_post": slot0_st,
+		"sab_grain_pct": sab_grain_pct,
+	}
+	bot_row.add_child(_build_plot_panel(pre_plot, plot_exec, exec_new_ruler, plot_exp, exp_res, plot_meta))
+	bot_row.add_child(_build_policies_panel(surf_base, surf_a, surf_b, procl_a_txt, tag_chk, mp_isolated, mp_s1_pre, slot0_st))
 
 	var img := await _grab_frame(svp)
 	var out_path := "res://results/m6_notables_v2_dashboard.png"
@@ -421,7 +453,10 @@ func _build_ambitions_panel(rows: Array[Dictionary], live_count: int, live_amb_c
 	return panel
 
 
-func _build_succession_panel(res_primo: Dictionary, res_elec: Dictionary, res_swing: Dictionary, res_hl: Dictionary) -> PanelContainer:
+func _build_succession_panel(
+	res_primo: Dictionary, primo_succ: Dictionary, res_elec: Dictionary,
+	res_swing: Dictionary, swing_bribe: int, res_hl: Dictionary, hl_realm_name: String
+) -> PanelContainer:
 	var panel := _panel(Color("#121a27"), Color("#334763"), 9)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -458,10 +493,16 @@ func _build_succession_panel(res_primo: Dictionary, res_elec: Dictionary, res_sw
 	var psp := Control.new()
 	psp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p_hdr.add_child(psp)
-	p_hdr.add_child(_badge("WEAK / CONTESTED", Color("#78350f"), Color("#fde68a")))
+	var p_status_lbl := "WEAK / CONTESTED" if (bool(res_primo["weak_heir"]) and bool(res_primo["contested"])) else ("WEAK HEIR" if bool(res_primo["weak_heir"]) else "STABLE")
+	p_hdr.add_child(_badge(p_status_lbl, Color("#78350f"), Color("#fde68a")))
 
 	pvb.add_child(_lbl("Successor: %s" % String(res_primo["successor_name"]), 14, Color("#fff1d6")))
-	pvb.add_child(_lbl("Line: Eldest Legitimate Child (Age 15, Timid -65, Fame 0.18)", 10, Color("#e2b8be"), true))
+	var tier_map := {"eldest_child": "Eldest Legitimate Child", "sibling": "Living Sibling", "cadet_kin": "Cadet Kin"}
+	var tier_label := String(tier_map.get(String(res_primo["line_tier"]), String(res_primo["line_tier"])))
+	var p_bold := int((primo_succ["traits"] as Array)[_Sim.T_BOLD])
+	pvb.add_child(_lbl("Line: %s (Age %d, Bold %+d, Fame %.2f)" % [
+		tier_label, int(primo_succ["age"]), p_bold, float(primo_succ["fame"])
+	], 10, Color("#e2b8be"), true))
 	pvb.add_child(_lbl("Stability Outcome:", 10, Color("#fca5a5")))
 	pvb.add_child(_lbl("• Legitimacy: %.2f -> %.2f (%+.2f penalty)" % [
 		float(res_primo["legitimacy_before"]), float(res_primo["legitimacy_after"]), float(res_primo["legitimacy_delta"])
@@ -469,7 +510,9 @@ func _build_succession_panel(res_primo: Dictionary, res_elec: Dictionary, res_sw
 	pvb.add_child(_lbl("• Realm Cohesion: %+.2f   |   Capital Unrest: %+.2f" % [
 		float(res_primo["cohesion_delta"]), float(res_primo["unrest_delta"])
 	], 11, Color("#fecaca")))
-	pvb.add_child(_lbl("• Succession Crisis Situation #%d opened (rival claimant active)" % int(res_primo["situation_id"]), 10, Color("#fde68a"), true))
+	pvb.add_child(_lbl("• Succession Crisis Situation #%d opened (%d rival claimants)" % [
+		int(res_primo["situation_id"]), (res_primo.get("claimants", []) as Array).size()
+	], 10, Color("#fde68a"), true))
 	var p_vsp := Control.new()
 	p_vsp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pvb.add_child(p_vsp)
@@ -537,8 +580,8 @@ func _build_succession_panel(res_primo: Dictionary, res_elec: Dictionary, res_sw
 	# Player endorsement swing callout
 	var sw_box := _panel(Color("#0f2433"), Color("#38bdf8"), 5)
 	evb.add_child(sw_box)
-	sw_box.add_child(_lbl("PLAYER SWING: Slot 0 Endorse + 140g Bribe swayed %d electors -> %s (%d/%d votes)" % [
-		int(res_swing["player_swayed_electors"]), String(res_swing["successor_name"]),
+	sw_box.add_child(_lbl("PLAYER SWING: Slot 0 Endorse + %dg Bribe swayed %d electors -> %s (%d/%d votes)" % [
+		swing_bribe, int(res_swing["player_swayed_electors"]), String(res_swing["successor_name"]),
 		int(res_swing["winner_votes"]), int(res_swing["total_votes"])
 	], 10, Color("#bae6fd"), true))
 
@@ -549,14 +592,18 @@ func _build_succession_panel(res_primo: Dictionary, res_elec: Dictionary, res_sw
 	hhb.add_theme_constant_override(&"separation", 6)
 	hl_bar.add_child(hhb)
 	hhb.add_child(_badge("HEIRLESS CRISIS", Color("#7c2d12"), Color("#ffedd5")))
-	hhb.add_child(_lbl("Greykeep (0 kin): Interregnum (Leader=0) | SuccessionCrisis Sit#%d | Leg %+.2f | Unrest %+.2f" % [
-		int(res_hl["situation_id"]), float(res_hl["legitimacy_delta"]), float(res_hl["unrest_delta"])
+	hhb.add_child(_lbl("%s (0 kin): Interregnum (Leader=%d) | SuccessionCrisis Sit#%d | Leg %+.2f | Unrest %+.2f" % [
+		hl_realm_name, int(res_hl["successor_id"]), int(res_hl["situation_id"]),
+		float(res_hl["legitimacy_delta"]), float(res_hl["unrest_delta"])
 	], 10, Color("#fde68a")))
 
 	return panel
 
 
-func _build_plot_panel(pre_plot: Dictionary, plot_exec: Dictionary, exec_new_ruler: String, plot_exp: Dictionary, exp_res: Dictionary) -> PanelContainer:
+func _build_plot_panel(
+	pre_plot: Dictionary, plot_exec: Dictionary, exec_new_ruler: String,
+	plot_exp: Dictionary, exp_res: Dictionary, meta: Dictionary
+) -> PanelContainer:
 	var panel := _panel(Color("#121a27"), Color("#334763"), 9)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -573,12 +620,16 @@ func _build_plot_panel(pre_plot: Dictionary, plot_exec: Dictionary, exec_new_rul
 	top.add_child(sp)
 	top.add_child(_badge("POL_Plot 0x0603 / POL_Justice 0x0608", Color("#3b2338"), Color("#f5d0fe")))
 
+	var slot0_pre: Dictionary = meta["slot0_pre"]
+	var slot0_post: Dictionary = meta["slot0_post"]
 	var web := _PlotWebCanvas.new()
 	web.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	web.custom_minimum_size = Vector2(0, 174)
-	web.leader_name = "Baron Malrik Vane"
-	web.conspirator_names = ["Guildlord Veyra Crag", "Factor Bramwell Oakes"]
-	web.target_name = "King Aldric Valen"
+	web.leader_name = String(meta["leader_name"])
+	web.conspirator_names = meta["co_names"]
+	web.target_name = String(meta["target_name"])
+	web.action_verb = String(pre_plot["kind"]).split("_")[0].to_upper()
+	web.slot_label = "Slot %d: %s" % [int(slot0_post["player_slot"]), String(slot0_post["name"])]
 	web.plot_label = String(pre_plot["label"])
 	web.secrecy_pct = float(pre_plot["secrecy"])
 	web.progress_pct = float(pre_plot["progress"])
@@ -599,11 +650,14 @@ func _build_plot_panel(pre_plot: Dictionary, plot_exec: Dictionary, exec_new_rul
 	var bvb := VBoxContainer.new()
 	bvb.add_theme_constant_override(&"separation", 4)
 	ba.add_child(bvb)
-	bvb.add_child(_badge("BRANCH A: UNCHECKED -> EXECUTED", Color("#7f1d1d"), Color("#fee2e2")))
+	bvb.add_child(_badge("BRANCH A: UNCHECKED -> %s" % String(plot_exec["state"]).to_upper(), Color("#7f1d1d"), Color("#fee2e2")))
 	bvb.add_child(_lbl("Ruler Assassinated (Day %d)" % int(plot_exec["resolved_day"]), 12, Color("#fecaca")))
 	bvb.add_child(_lbl("Realm seat passed to %s; Death + Succession + PlotRevealed logged." % exec_new_ruler, 10, Color("#e8d5d9"), true))
-	bvb.add_child(_lbl("• Crown Legitimacy -0.24  |  Capital Unrest +0.11", 10, Color("#fca5a5")))
-	bvb.add_child(_lbl("• Conspiracy closed (executed); realm leadership altered.", 10, Color("#cbd5e1")))
+	var exec_succ: Dictionary = meta["exec_succ"]
+	bvb.add_child(_lbl("• Crown Legitimacy %+.2f  |  Capital Unrest %+.2f" % [
+		float(exec_succ.get("legitimacy_delta", 0.0)), float(exec_succ.get("unrest_delta", 0.0))
+	], 10, Color("#fca5a5")))
+	bvb.add_child(_lbl("• Conspiracy closed (%s); realm leadership altered." % String(plot_exec["state"]), 10, Color("#cbd5e1")))
 
 	# Branch B: Slot 0 Exposed -> Dismantled
 	var bb := _panel(Color("#122620"), Color("#10b981"), 7)
@@ -613,21 +667,34 @@ func _build_plot_panel(pre_plot: Dictionary, plot_exec: Dictionary, exec_new_rul
 	var bvb2 := VBoxContainer.new()
 	bvb2.add_theme_constant_override(&"separation", 4)
 	bb.add_child(bvb2)
-	bvb2.add_child(_badge("BRANCH B: SLOT 0 EXPOSED -> DISMANTLED", Color("#14533e"), Color("#d1fae5")))
+	bvb2.add_child(_badge("BRANCH B: SLOT 0 %s -> DISMANTLED" % String(plot_exp["state"]).to_upper(), Color("#14533e"), Color("#d1fae5")))
 	var arr_n := (exp_res.get("arrested", []) as Array).size()
 	var wnt_n := (exp_res.get("wanted", []) as Array).size()
 	bvb2.add_child(_lbl("Target Saved (%d Jailed, %d Wanted)" % [arr_n, wnt_n], 12, Color("#a7f3d0")))
 	bvb2.add_child(_lbl("%s" % String(plot_exp["outcome_summary"]), 10, Color("#d1fae5"), true))
-	bvb2.add_child(_lbl("• Realm Cohesion +0.05  |  King Aldric remains sovereign", 10, Color("#86efac")))
-	bvb2.add_child(_lbl("• Slot 0 awarded +28 Rep, +8 Influence, +35 Target Favor", 10, Color("#cbd5e1")))
+	bvb2.add_child(_lbl("• Realm Cohesion %+.2f  |  %s remains sovereign" % [
+		float(meta["exp_coh_delta"]), String(meta["exp_ruler_name"])
+	], 10, Color("#86efac")))
+	var rep_d := float(slot0_post["reputation"]) - float(slot0_pre["reputation"])
+	var inf_d := float(slot0_post["influence"]) - float(slot0_pre["influence"])
+	var tgt_key := _Rng.to_hex64(int(pre_plot["target_id"]))
+	var fav_d := int((slot0_post["favors"] as Dictionary).get(tgt_key, 0)) - int((slot0_pre["favors"] as Dictionary).get(tgt_key, 0))
+	bvb2.add_child(_lbl("• Slot 0 awarded %+.0f Rep, %+.0f Influence, %+d Target Favor" % [rep_d, inf_d, fav_d], 10, Color("#cbd5e1")))
 
-	vb.add_child(_lbl("All 5 Plot Kinds Proven: Assassinate | Usurp Seat | Embezzle Tithe | Frame Rival | Sabotage Granary (+45% Grain)", 10, Color("#8ea2bd")))
+	var kind_names: Array[String] = []
+	for pk: String in ["assassinate_ruler", "usurp_seat", "embezzle_tithe", "frame_rival", "sabotage_granary"]:
+		if _Sim.PLOT_CATALOG.has(pk):
+			var short_lbl := pk.replace("_", " ").capitalize()
+			if pk == "sabotage_granary":
+				short_lbl += " (%+d%% Grain)" % int(meta["sab_grain_pct"])
+			kind_names.append(short_lbl)
+	vb.add_child(_lbl("All %d Plot Kinds Proven: %s" % [_Sim.PLOT_CATALOG.size(), " | ".join(kind_names)], 10, Color("#8ea2bd")))
 	return panel
 
 
 func _build_policies_panel(
 	surf_base: Dictionary, surf_a: Dictionary, surf_b: Dictionary,
-	procl_text: String, mp_isolated: bool, mp_s1_pre: String, slot0_st: Dictionary
+	procl_text: String, tag_chk: Dictionary, mp_isolated: bool, mp_s1_pre: String, slot0_st: Dictionary
 ) -> PanelContainer:
 	var panel := _panel(Color("#121a27"), Color("#334763"), 9)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -639,13 +706,15 @@ func _build_policies_panel(
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
-	top.add_child(_lbl("4. POLICIES & VISIBLE WORLD SURFACES (VALENFORD)", 13, Color("#f2cf84")))
+	top.add_child(_lbl("4. POLICIES & VISIBLE WORLD SURFACES (%s)" % String(surf_base["settlement_name"]).to_upper(), 13, Color("#f2cf84")))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(sp)
-	top.add_child(_badge("6/6 POLICY TAGS MATCH DATA", Color("#1f4d3b"), Color("#d1fae5")))
+	var tag_total := int(tag_chk["checked"])
+	var tag_ok_n := tag_total - (tag_chk["missing"] as Array).size()
+	top.add_child(_badge("%d/%d POLICY TAGS MATCH DATA" % [tag_ok_n, tag_total], Color("#1f4d3b"), Color("#d1fae5")))
 
-	# Surface comparison table
+	# Surface comparison table (100% live-computed deltas)
 	var th := HBoxContainer.new()
 	th.add_theme_constant_override(&"separation", 6)
 	vb.add_child(th)
@@ -655,25 +724,45 @@ func _build_policies_panel(
 	th.add_child(_fixed_lbl("FREE CHARTER", 160, 10, Color("#86efac")))
 	th.add_child(_fixed_lbl("SURFACE EFFECT", 162, 10, Color("#7e94b3")))
 
+	var g_base := float((surf_base["effective_prices"] as Dictionary)["grain"])
+	var g_a := float((surf_a["effective_prices"] as Dictionary)["grain"])
+	var g_b := float((surf_b["effective_prices"] as Dictionary)["grain"])
+	var g_a_pct := int(round(((g_a / maxf(0.01, g_base)) - 1.0) * 100.0))
+	var g_b_pct := int(round(((g_b / maxf(0.01, g_base)) - 1.0) * 100.0))
+
+	var t_base := float(surf_base["tax_rate"])
+	var t_a := float(surf_a["tax_rate"])
+	var t_b := float(surf_b["tax_rate"])
+	var t_a_d := int(round((t_a - t_base) * 100.0))
+	var t_b_d := int(round((t_b - t_base) * 100.0))
+
+	var f_base := float(surf_base["fine_mult"])
+	var f_a := float(surf_a["fine_mult"])
+	var f_b := float(surf_b["fine_mult"])
+	var f_a_pct := int(round(((f_a / maxf(0.01, f_base)) - 1.0) * 100.0))
+	var f_b_pct := int(round(((f_b / maxf(0.01, f_base)) - 1.0) * 100.0))
+
+	var ap_base: Dictionary = surf_base["approval_summary"]
 	var ap_a: Dictionary = surf_a["approval_summary"]
 	var ap_b: Dictionary = surf_b["approval_summary"]
+	var base_ap_lbl := "Neutral" if (int(ap_base["supporters"]) == 0 and int(ap_base["opponents"]) == 0) else "+%d / -%d" % [int(ap_base["supporters"]), int(ap_base["opponents"])]
 	var rows := [
-		["Grain Price", "%.2fg" % float((surf_base["effective_prices"] as Dictionary)["grain"]),
-			"%.2fg (+28%%)" % float((surf_a["effective_prices"] as Dictionary)["grain"]),
-			"%.2fg (-15%%)" % float((surf_b["effective_prices"] as Dictionary)["grain"]), "Market Price Board"],
-		["Tax Rate", "%d%%" % int(round(float(surf_base["tax_rate"]) * 100.0)),
-			"%d%% (+9%%)" % int(round(float(surf_a["tax_rate"]) * 100.0)),
-			"%d%% (-5%%)" % int(round(float(surf_b["tax_rate"]) * 100.0)), "Gate Toll Booth"],
-		["Guard / Curfew", "x%.2f (Off)" % float(surf_base["guard_patrol_mult"]),
-			"x%.2f (CURFEW ON)" % float(surf_a["guard_patrol_mult"]),
-			"x%.2f (Open Gate)" % float(surf_b["guard_patrol_mult"]), "Dusk Bell & Patrols"],
-		["Fine Multiplier", "x%.2f" % float(surf_base["fine_mult"]),
-			"x%.2f (+60%%)" % float(surf_a["fine_mult"]),
-			"x%.2f (-15%%)" % float(surf_b["fine_mult"]), "Watch Warrants"],
+		["Grain Price", "%.2fg" % g_base,
+			"%.2fg (%+d%%)" % [g_a, g_a_pct],
+			"%.2fg (%+d%%)" % [g_b, g_b_pct], "Market Price Board"],
+		["Tax Rate", "%d%%" % int(round(t_base * 100.0)),
+			"%d%% (%+d%%)" % [int(round(t_a * 100.0)), t_a_d],
+			"%d%% (%+d%%)" % [int(round(t_b * 100.0)), t_b_d], "Gate Toll Booth"],
+		["Guard / Curfew", "x%.2f (%s)" % [float(surf_base["guard_patrol_mult"]), "ON" if bool(surf_base["curfew_active"]) else "Off"],
+			"x%.2f (%s)" % [float(surf_a["guard_patrol_mult"]), "CURFEW ON" if bool(surf_a["curfew_active"]) else "Off"],
+			"x%.2f (%s)" % [float(surf_b["guard_patrol_mult"]), "CURFEW ON" if bool(surf_b["curfew_active"]) else "Open Gate"], "Dusk Bell & Patrols"],
+		["Fine Multiplier", "x%.2f" % f_base,
+			"x%.2f (%+d%%)" % [f_a, f_a_pct],
+			"x%.2f (%+d%%)" % [f_b, f_b_pct], "Watch Warrants"],
 		["Town Unrest", "%.2f" % float(surf_base["effective_unrest"]),
-			"%.2f (+%.2f)" % [float(surf_a["effective_unrest"]), float(surf_a["unrest_delta"])],
+			"%.2f (%+.2f)" % [float(surf_a["effective_unrest"]), float(surf_a["unrest_delta"])],
 			"%.2f (%+.2f)" % [float(surf_b["effective_unrest"]), float(surf_b["unrest_delta"])], "Tavern Grumbling"],
-		["Court Approvals", "Neutral",
+		["Court Approvals", base_ap_lbl,
 			"+%d Supp / -%d Opp" % [int(ap_a["supporters"]), int(ap_a["opponents"])],
 			"+%d Supp / -%d Opp" % [int(ap_b["supporters"]), int(ap_b["opponents"])], "Faction Alignment"],
 	]
@@ -711,8 +800,8 @@ func _build_policies_panel(
 	vb.add_child(prop_box)
 	var props_a: Array = surf_a.get("visible_props", [])
 	var props_b: Array = surf_b.get("visible_props", [])
-	prop_box.add_child(_lbl("VISIBLE WORLD PROPS (P3): Tariff+Curfew -> %s  |  Free Charter -> %s" % [
-		" ; ".join(props_a), " ; ".join(props_b)
+	prop_box.add_child(_lbl("VISIBLE WORLD PROPS (P3): Tariff+Curfew -> %s | Free Charter -> %s" % [
+		"; ".join(props_a), "; ".join(props_b)
 	], 9, Color("#cbd5e1"), true))
 
 	var vsp := Control.new()
@@ -730,6 +819,34 @@ func _build_policies_panel(
 	], 10, Color("#bae6fd")))
 
 	return panel
+
+
+static func _format_trait_drivers(n: Dictionary, ambition_id: String) -> String:
+	if not _Sim.AMBITION_CATALOG.has(ambition_id):
+		return ""
+	var weights: Dictionary = (_Sim.AMBITION_CATALOG[ambition_id] as Dictionary)["trait_weights"]
+	var traits: Array = n["traits"]
+	var scored: Array[Dictionary] = []
+	for t_name: String in weights.keys():
+		var idx := _Sim.TRAIT_NAMES.find(t_name)
+		if idx < 0 or idx >= traits.size():
+			continue
+		var tv := int(traits[idx])
+		scored.append({
+			"name": t_name,
+			"val": tv,
+			"contrib": float(tv) * float(weights[t_name]),
+		})
+	scored.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var ca := float(a["contrib"])
+		var cb := float(b["contrib"])
+		return ca > cb if absf(ca - cb) > 0.0001 else String(a["name"]) < String(b["name"])
+	)
+	var parts: Array[String] = []
+	for i in mini(2, scored.size()):
+		var item: Dictionary = scored[i]
+		parts.append("%s %+d" % [String(item["name"]).capitalize(), int(item["val"])])
+	return ", ".join(parts)
 
 
 func _grab_frame(svp: SubViewport) -> Image:

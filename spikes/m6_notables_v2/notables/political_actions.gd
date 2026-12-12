@@ -27,6 +27,8 @@ func join_slot(
 	slot: int, display_name: String, realm_id: int, settlement_id: int,
 	starting_coin: int = 150, starting_influence: float = 20.0
 ) -> Dictionary:
+	if sim == null:
+		return {"ok": false, "error": "sim reference is null"}
 	if slot < 0:
 		return {"ok": false, "error": "player_slot must be >= 0"}
 	if player_slots.has(slot):
@@ -37,8 +39,8 @@ func join_slot(
 		return {"ok": false, "error": "unknown settlement_id: %d" % settlement_id}
 	if starting_coin < 0:
 		return {"ok": false, "error": "starting_coin must be >= 0"}
-	if not _Rng.is_finite_number(starting_influence) or starting_influence < 0.0:
-		return {"ok": false, "error": "starting_influence must be finite >= 0"}
+	if not _Rng.is_finite_number(starting_influence) or starting_influence < 0.0 or starting_influence > 10000.0:
+		return {"ok": false, "error": "starting_influence must be finite in [0.0, 10000.0]"}
 
 	var clean_name := display_name.strip_edges()
 	if clean_name.is_empty():
@@ -90,6 +92,8 @@ func slot_hash(slot: int) -> String:
 
 
 func _require_active_slot(slot: int) -> Dictionary:
+	if sim == null:
+		return {"ok": false, "error": "sim reference is null"}
 	if slot < 0 or not player_slots.has(slot):
 		return {"ok": false, "error": "unknown or negative player_slot: %d" % slot}
 	var st: Dictionary = player_slots[slot]
@@ -187,7 +191,9 @@ func expose_plot(slot: int, plot_id: int) -> Dictionary:
 	st["client_seq"] = int(st["client_seq"]) + 1
 	st["reputation"] = snappedf(float(st["reputation"]) + 28.0, 0.000001)
 	st["influence"] = snappedf(float(st["influence"]) + 8.0, 0.000001)
-	_add_favor(st, int(plot["target_id"]), 35)
+	var tgt_id := int(plot["target_id"])
+	if tgt_id != 0 and sim.notables.has(tgt_id):
+		_add_favor(st, tgt_id, 35)
 	_add_favor(st, int(plot["leader_id"]), -50)
 	(st["plot_actions"] as Array).append({"action": "expose", "plot_id": plot_id, "day": sim.sim_day})
 	return res
@@ -205,7 +211,9 @@ func warn_plot_target(slot: int, plot_id: int) -> Dictionary:
 	var plot: Dictionary = res["plot"]
 	st["client_seq"] = int(st["client_seq"]) + 1
 	st["reputation"] = snappedf(float(st["reputation"]) + 14.0, 0.000001)
-	_add_favor(st, int(plot["target_id"]), 22)
+	var tgt_id := int(plot["target_id"])
+	if tgt_id != 0 and sim.notables.has(tgt_id):
+		_add_favor(st, tgt_id, 22)
 	(st["plot_actions"] as Array).append({"action": "warn", "plot_id": plot_id, "day": sim.sim_day})
 	return res
 
@@ -237,10 +245,19 @@ func lobby_policy(slot: int, realm_id: int, policy_id: String, support: bool = t
 		return chk
 	if not sim.realms.has(realm_id):
 		return {"ok": false, "error": "unknown realm_id: %d" % realm_id}
+	if not bool(sim.realms[realm_id]["alive"]):
+		return {"ok": false, "error": "realm is not alive"}
 	if not _Sim.POLICY_CATALOG.has(policy_id):
 		return {"ok": false, "error": "unknown policy_id: %s" % policy_id}
 	if coin_spent < 0:
 		return {"ok": false, "error": "coin_spent must be >= 0"}
+	var active_pre: Array = sim.realms[realm_id]["active_policies"]
+	if support:
+		if policy_id in active_pre:
+			return {"ok": false, "error": "policy already active: %s" % policy_id}
+		for ex_v in active_pre:
+			if _Sim.policies_conflict(policy_id, String(ex_v)):
+				return {"ok": false, "error": "conflicting_policy: %s conflicts with active %s" % [policy_id, String(ex_v)]}
 	var st: Dictionary = chk["slot_state"]
 	if coin_spent > int(st["coin"]):
 		return {"ok": false, "error": "insufficient coin for policy lobby"}
@@ -303,7 +320,7 @@ func back_ambition(
 	if coin_gift > int(st["coin"]):
 		return {"ok": false, "error": "insufficient coin for ambition backing"}
 
-	var progress_delta := snappedf(0.18 + float(coin_gift) * 0.005, 0.000001)
+	var progress_delta := snappedf(clampf(0.18 + float(coin_gift) * 0.005, 0.0, 10.0), 0.000001)
 	var res := sim.boost_ambition(notable_id, ambition_id, progress_delta, clear_blocker)
 	if not bool(res["ok"]):
 		return res
@@ -351,7 +368,7 @@ func to_raw_dict() -> Dictionary:
 	return {
 		"format": SNAPSHOT_FORMAT,
 		"version": SNAPSHOT_VERSION,
-		"sim": sim.to_raw_dict(),
+		"sim": sim.to_raw_dict() if sim != null else {},
 		"player_slots": slots_out,
 		"lobby_tallies": lob_out,
 	}
@@ -374,18 +391,21 @@ func save_json() -> String:
 
 
 ## Atomic validated restore of BOTH sim and all player slot ledgers.
-func from_dict(d: Dictionary) -> Dictionary:
+func from_dict(d: Variant) -> Dictionary:
+	if sim == null:
+		return {"ok": false, "error": "sim reference is null"}
 	if not (d is Dictionary):
 		return {"ok": false, "error": "snapshot root must be Dictionary"}
-	if String(d.get("format", "")) != SNAPSHOT_FORMAT:
-		return {"ok": false, "error": "unsupported bundle format: %s" % String(d.get("format", ""))}
-	if not d.has("state_hash_hex") or not (d["state_hash_hex"] is String):
+	var dd: Dictionary = d
+	if String(dd.get("format", "")) != SNAPSHOT_FORMAT:
+		return {"ok": false, "error": "unsupported bundle format: %s" % String(dd.get("format", ""))}
+	if not dd.has("state_hash_hex") or not (dd["state_hash_hex"] is String):
 		return {"ok": false, "error": "missing state_hash_hex checksum"}
-	var claimed_hash := String(d["state_hash_hex"])
+	var claimed_hash := String(dd["state_hash_hex"])
 	if not bool(_Rng.from_hex64(claimed_hash)["ok"]):
 		return {"ok": false, "error": "malformed state_hash_hex checksum"}
 
-	var body := d.duplicate(true)
+	var body := dd.duplicate(true)
 	body.erase("state_hash_hex")
 	var dec := _Rng.decode_json_lossless(body)
 	if not bool(dec["ok"]) or not (dec["value"] is Dictionary):
@@ -421,12 +441,22 @@ func from_dict(d: Dictionary) -> Dictionary:
 		var row: Dictionary = row_v
 		if not (row.get("player_slot") is int) or int(row["player_slot"]) != slot_int:
 			return {"ok": false, "error": "player_slot mismatch in row"}
-		if not (row.get("active") is bool) or not (row.get("coin") is int) or int(row["coin"]) < 0:
-			return {"ok": false, "error": "invalid active/coin in player_slot row"}
-		if not _Rng.is_finite_number(row.get("influence", NAN)) or float(row["influence"]) < 0.0:
+		if not (row.get("name") is String) or not (row.get("active") is bool):
+			return {"ok": false, "error": "invalid name/active in player_slot row"}
+		for ik: String in ["actor_id", "realm_id", "settlement_id", "client_seq", "coin"]:
+			if not (row.get(ik) is int):
+				return {"ok": false, "error": "invalid int field '%s' in player_slot row" % ik}
+		if int(row["coin"]) < 0 or int(row["client_seq"]) < 0:
+			return {"ok": false, "error": "negative coin or client_seq in player_slot row"}
+		if not _Rng.is_finite_number(row.get("influence", NAN)) or float(row["influence"]) < 0.0 or float(row["influence"]) > 10000.0:
 			return {"ok": false, "error": "invalid influence in player_slot row"}
-		if not (row.get("favors") is Dictionary) or not (row.get("known_secrets") is Array) or not (row.get("endorsements") is Dictionary):
-			return {"ok": false, "error": "invalid ledger container types in player_slot row"}
+		if not _Rng.is_finite_number(row.get("reputation", NAN)) or not _Rng.is_finite_number(row.get("infamy", NAN)):
+			return {"ok": false, "error": "non-finite reputation/infamy in player_slot row"}
+		if not (row.get("favors") is Dictionary) or not (row.get("endorsements") is Dictionary):
+			return {"ok": false, "error": "invalid dict ledger types in player_slot row"}
+		for ak: String in ["known_secrets", "backed_ambitions", "policy_lobbies", "plot_actions"]:
+			if not (row.get(ak) is Array):
+				return {"ok": false, "error": "missing or invalid '%s' array in player_slot row" % ak}
 		new_slots[slot_int] = row.duplicate(true)
 
 	# Deep-validate lobby_tallies BEFORE mutating
@@ -438,6 +468,8 @@ func from_dict(d: Dictionary) -> Dictionary:
 		var ld: Dictionary = lv
 		if not _Rng.is_finite_number(ld.get("support", NAN)) or not _Rng.is_finite_number(ld.get("oppose", NAN)):
 			return {"ok": false, "error": "non-finite lobby tally"}
+		if float(ld["support"]) < 0.0 or float(ld["oppose"]) < 0.0:
+			return {"ok": false, "error": "negative lobby tally"}
 		new_lobbies[String(lk_v)] = ld.duplicate(true)
 
 	# Validate inner sim on a fresh clone first so live sim is never half-mutated!
@@ -466,4 +498,4 @@ func load_json(json_text: String) -> Dictionary:
 	var parsed: Variant = jp.data
 	if not (parsed is Dictionary):
 		return {"ok": false, "error": "malformed json: root must be object"}
-	return from_dict(parsed as Dictionary)
+	return from_dict(parsed)

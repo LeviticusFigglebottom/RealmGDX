@@ -22,6 +22,11 @@
       "passed": true
     },
     {
+      "gate": "NV1",
+      "message": "Audit regressions: Chronicle null/partial/empty seeding atomic (0 mutation); ambition self-target, unknown target, dead blocker, jailed boost & huge delta rejected cleanly",
+      "passed": true
+    },
+    {
       "gate": "NV2",
       "message": "Same ruler death diverged cleanly: Primogeniture -> Prince Rowan Valen (weak=true, leg=-0.24, unr=+0.11) vs Elective -> Duke Corvin Thorne (6/9 votes, leg=+0.10, unr=-0.04)",
       "passed": true
@@ -42,6 +47,11 @@
       "passed": true
     },
     {
+      "gate": "NV2",
+      "message": "Audit regressions: elective 0-elector & 0-candidate interregnum crisis, post-succession endorsement clear & sitting-ruler bribe rejection, and 0-realm sim round-trip verified",
+      "passed": true
+    },
+    {
       "gate": "NV3",
       "message": "Same conspiracy diverged cleanly: Branch A unchecked -> EXECUTED (leader 100001 -> 100002) vs Branch B Slot 0 EXPOSED (3 jailed, 0 wanted, target alive)",
       "passed": true
@@ -54,6 +64,11 @@
     {
       "gate": "NV3",
       "message": "Negative controls: inactive slot, unknown plot, re-exposing closed plot, unknown plot kind & self-target all rejected cleanly",
+      "passed": true
+    },
+    {
+      "gate": "NV3",
+      "message": "Audit regressions: ruler self-assassination, stale-target coup, usurper self-exile, repeat-warn spam, direct neg slot, dead-leader blackmail & ghost favor(0) all prevented",
       "passed": true
     },
     {
@@ -77,6 +92,11 @@
       "passed": true
     },
     {
+      "gate": "NV4",
+      "message": "Audit regressions: conflicting policies (grain_tariff <-> free_charter + lobby), jailed ruler enact/repeal rejected, and compute_world_surfaces() verified read-only",
+      "passed": true
+    },
+    {
       "gate": "NV5",
       "message": "Bidirectional 2-player isolation exact: Slot0->Slot1 hash b305a68dad02a72d==b305a68dad02a72d, Slot1->Slot0 hash 5fe34668d5a4aeac==5fe34668d5a4aeac; departed Slot 1 rejected cleanly",
       "passed": true
@@ -88,7 +108,7 @@
     },
     {
       "gate": "NV6",
-      "message": "Live Chronicle 64-bit EntityId mid-sim Save/Load exact (rid=0x0500000000000001, H=3131da5306f1efe3) + 15-day continuation exact (H+15d=0c4ab296f037dc8b)",
+      "message": "Live Chronicle 64-bit EntityId mid-sim Save/Load exact (rid=0x0500000000000001, H=e334825fdb06b12d) + 15-day continuation exact (H+15d=0c61a16b2d706402)",
       "passed": true
     },
     {
@@ -99,6 +119,11 @@
     {
       "gate": "NV6",
       "message": "Adversarial hardening (15 attack vectors): malformed JSON, tampered checksum, crafted schema/negative-slot/bad-law/bad-traits, NaN/Inf, negative slot/bribe & atomic rollback all rejected with 0 state mutation",
+      "passed": true
+    },
+    {
+      "gate": "NV6",
+      "message": "Extended snapshot & RNG audit regressions (11 vectors): non-dict from_dict, missing counters, OOB knobs, conflicting policies, corrupt settlement/notable/event/slot/lobby rows & full-int64 range draw all guarded with 0 mutation",
       "passed": true
     }
   ],
@@ -152,19 +177,19 @@
       "rng_lint_hits": 0,
       "singleton_lint_hits": 0,
       "slot0_hash": "5fe34668d5a4aeac",
-      "slot1_post_hash": "4734700dbd593b0e",
+      "slot1_post_hash": "76597e3f2de62711",
       "slot1_pre_hash": "b305a68dad02a72d"
     },
     "nv6_save_load": {
-      "forward_15d_hash": "0c4ab296f037dc8b",
+      "forward_15d_hash": "0c61a16b2d706402",
       "int64_lossless": true,
-      "live_bundle_hash": "3131da5306f1efe3",
+      "live_bundle_hash": "e334825fdb06b12d",
       "slot0_hash": "26204a4d00da4e18",
       "slot1_hash": "efe12fe1e64c1bf1"
     }
   },
-  "passed": 20,
+  "passed": 25,
   "suite": "m6_notables_v2",
-  "suite_hash": "ef1cd1492c5628fd",
-  "total": 20
+  "suite_hash": "f24020521a6b195e",
+  "total": 25
 }
