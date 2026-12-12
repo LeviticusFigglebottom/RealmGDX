@@ -465,13 +465,16 @@
       "objective": "End the danger from #site#.",
       "offer": {
         "duty": [
-          "My men are too few. Whoever deals with #site# has the #official#'s thanks and silver."
+          "My men are too few. Whoever deals with #site# has the #official#'s thanks and silver.",
+          "The #official# wants #site# quiet by harvest, and wants it cheap. You may have to pick one."
         ],
         "anger": [
-          "They took my cows and laughed at me. I want them gone."
+          "They took my cows and laughed at me. I want them gone.",
+          "#occupant# slept in my barn, ate my ham and left the bones in a neat little pile. Neat! I want them gone."
         ],
         "worry": [
-          "Every wagon I send that way comes back light or not at all."
+          "Every wagon I send that way comes back light or not at all.",
+          "The children play raiders in the lane now. The ones who play the farmers always lose."
         ]
       },
       "approaches": {
@@ -481,11 +484,13 @@
         "expose": "Find out who feeds them, and tell the lord."
       },
       "thanks": [
-        "We left the shutters open last night. First time in a month."
+        "We left the shutters open last night. First time in a month.",
+        "The baker iced a little sword on your bun. First thing he's iced since the raids."
       ],
       "moot": [
         "The watch rode out at dawn and came back with prisoners.",
-        "The pack's moved on. Something bigger chased them off, maybe."
+        "The pack's moved on. Something bigger chased them off, maybe.",
+        "Someone else went up to #site# before you. Came back limping, with a story they'll tell until they die."
       ]
     },
     "recover_caravan": {
@@ -539,13 +544,16 @@
       },
       "offer": {
         "grievance": [
-          "That field was my grandfather's. Ask anyone. Well, ask anyone but THEM."
+          "That field was my grandfather's. Ask anyone. Well, ask anyone but THEM.",
+          "Their goat ate my washing, and then their boy laughed. There's no coming back from the laughing."
         ],
         "peace": [
-          "They were friends once. Children together. Can you remind them?"
+          "They were friends once. Children together. Can you remind them?",
+          "Our grandmother made them share a cradle. Now they won't share a road. Talk to them before it's a graveyard."
         ],
         "plea": [
-          "My father and my uncle will kill each other. Help me stop it."
+          "My father and my uncle will kill each other. Help me stop it.",
+          "Last week it was words. This week someone cut the well rope. Next week it'll be a throat."
         ]
       },
       "approaches": {
@@ -555,11 +563,13 @@
         "sabotage": "Teach them a lesson they'll see from the road."
       },
       "thanks": [
-        "Saw them drinking together last night. Never thought I'd live to see it."
+        "Saw them drinking together last night. Never thought I'd live to see it.",
+        "They've put the boundary stone back exactly halfway. Measured it with string, twice, glaring the whole time."
       ],
       "moot": [
         "The parson sat them both down after the service. It's over, God be thanked.",
-        "Old #subject1# died in his sleep. His son doesn't care about the field."
+        "Old #subject1# died in his sleep. His son doesn't care about the field.",
+        "The flood took the fence and the field with it. Hard to fight over mud at the bottom of the river."
       ]
     },
     "settle_debt": {
@@ -574,10 +584,13 @@
       },
       "offer": {
         "collect": [
-          "He owes me eighty silver and he drinks it at the inn every night. Bring it, or bring me the loom."
+          "He owes me eighty silver and he drinks it at the inn every night. Bring it, or bring me the loom.",
+          "Paid in eggs for a year, then in excuses, then in nothing at all. I'll take silver now. Or the cow.",
+          "Every week #subject# swears the money's coming. Every week it's coming from further away."
         ],
         "plea": [
-          "If they take the loom, we've no living. Is there anything you can do?"
+          "If they take the loom, we've no living. Is there anything you can do?",
+          "The bailiff chalked a number on our door. The little ones think it's a game. I let them."
         ]
       },
       "approaches": {
@@ -587,11 +600,13 @@
         "labour": "Work the debt off at the creditor's."
       },
       "thanks": [
-        "The cow stays. The children cried when I told them."
+        "The cow stays. The children cried when I told them.",
+        "We burned the ledger page in the hearth. It smelled like freedom. And a bit like ink."
       ],
       "moot": [
         "He won it back at dice, can you believe it.",
-        "The old usurer died. His daughter tore up the ledger at the funeral."
+        "The old usurer died. His daughter tore up the ledger at the funeral.",
+        "#subject# took holy orders. The temple says a monk's debts belong to the gods now, and the gods don't pay."
       ]
     },
     "find_missing": {
@@ -603,13 +618,16 @@
       "objective": "Find #subject#, or learn the truth and bring it home.",
       "offer": {
         "plea": [
-          "#subject# went to the far pasture three days ago and never came back."
+          "#subject# went to the far pasture three days ago and never came back.",
+          "I keep the lamp lit in the window. Three nights now. The oil's nearly gone, and so am I."
         ],
         "worry": [
-          "My best hand, gone. That's not like #subject#."
+          "My best hand, gone. That's not like #subject#.",
+          "#subject#'s dog came home alone, muddy to the ears. Now the dog won't eat either."
         ],
         "duty": [
-          "The young master is missing. Discretion, please."
+          "The young master is missing. Discretion, please.",
+          "The family will pay for news, good or bad. They'd prefer good. Bring it quietly either way."
         ]
       },
       "approaches": {
@@ -619,11 +637,13 @@
         "persuade": "If they left on their own, talk to them."
       },
       "thanks": [
-        "Set another place at the table. Just one more."
+        "Set another place at the table. Just one more.",
+        "We'd already dug the grave. We're planting beans in it now."
       ],
       "moot": [
         "The search party found #subject# in the old quarry, leg broken but alive.",
-        "#subject# walked in at supper like nothing had happened."
+        "#subject# walked in at supper like nothing had happened.",
+        "#subject# wandered home with mushrooms in their hair and a week they can't remember. Nobody's asking."
       ]
     }
   },

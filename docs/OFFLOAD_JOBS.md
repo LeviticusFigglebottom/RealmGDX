@@ -19,7 +19,7 @@
 
 ### JOB-025: `m4-data-readiness-fixes` — Clear the M4 readiness error and actionable data warnings
 - **ID:** `JOB-025`
-- **Status:** `open`
+- **Status:** `in-review` (PR #24: https://github.com/LeviticusFigglebottom/RealmGDX/pull/24)
 - **Goal:** Resolve the 1 error and all actionable warnings surfaced by `tools/m4_check/check_m4.py` (PR #22) so M4 ("The Living Valley") starts with clean, wired data across goods, quests, and structure work slots.
 - **Owned files/dirs:** `data/themes/fantasy/quests/nouns.json`, `data/themes/fantasy/quests/text_kinds.json`, `data/crafting/materials.json`, `data/structures/types/commerce.json`, `data/structures/types/religious.json`, `data/quests/**`, and (only if `doccounts` flags a changed count) tagged count markers in `docs/DIALOGUE.md`, `docs/STRUCTURES.md`, `docs/QUESTS.md`.
 - **Lead decisions (from PR #22 review):**

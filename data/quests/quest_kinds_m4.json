@@ -47,7 +47,7 @@
         {"id": "moot", "when": "predicate true, no player Deed in chain", "consequence": "generic.moot"},
         {"id": "failed", "when": "due reached", "consequence": "shortage.famine"}
       ],
-      "templates": ["hidden_culprit", "the_proud_refuse", "third_party_opposes", "lying_giver", "too_late_already", "ambition_ladder", "the_informant", "weather_turns", "plague_house"],
+      "templates": ["hidden_culprit", "the_proud_refuse", "third_party_opposes", "lying_giver", "too_late_already", "ambition_ladder", "weather_turns", "plague_house"],
       "clock": {"ladder": "standard", "base_days": [6, 10]},
       "rewards": {"pay": true, "favour_bond": "official gives a debt bond in the player's favour (a future 'ask' verb)", "titles": "at fame >= 2 in this settlement: a toast in the inn names you"}
     },
@@ -177,7 +177,7 @@
         {"id": "moot", "when": "priest, marriage, death of age", "consequence": "generic.moot"},
         {"id": "failed", "when": "3 strikes", "consequence": "feud.escalated"}
       ],
-      "templates": ["double_hire", "old_debt_old_wound", "love_across_lines", "false_accusation", "lying_giver", "third_party_opposes", "ambition_ladder", "witch_hunt"],
+      "templates": ["double_hire", "old_debt_old_wound", "love_across_lines", "false_accusation", "lying_giver", "third_party_opposes", "ambition_ladder"],
       "clock": {"ladder": "recurring", "base_days": [4, 7]},
       "rewards": {"pay": "from the winning side, or both sides at half for peace", "land": "win variants: the winner may offer the player grazing or a stall (property-lite: a stash chest in their barn)"}
     },
@@ -252,7 +252,7 @@
         {"id": "moot", "when": "search party or walked home", "consequence": "generic.moot"},
         {"id": "failed", "when": "due", "consequence": "missing.lost"}
       ],
-      "templates": ["doesnt_want_found", "ticking_hostage", "love_across_lines", "lying_giver", "the_informant", "the_last_heir", "the_quiet_cult", "witch_hunt", "plague_house"],
+      "templates": ["doesnt_want_found", "ticking_hostage", "love_across_lines", "lying_giver", "the_informant", "the_last_heir", "the_quiet_cult", "plague_house"],
       "clock": {"ladder": "standard", "base_days": [5, 9]},
       "rewards": {"pay": true, "gift": "an heirloom from the family with history 'given in thanks for <subject>'", "companion": "the rescued person may offer to join if opinion >= 60 and traits fit (Bold >= 0)"}
     }
