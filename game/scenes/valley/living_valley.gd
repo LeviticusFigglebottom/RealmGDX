@@ -26,6 +26,8 @@ const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
+const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
+const _ConfigValidator = preload("res://core/config_override_validator.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 
 ## Valley-specific shortcut actions registered lazily via OS.find_keycode_from_string()
@@ -64,8 +66,12 @@ var theme_registry: ThemeRegistry = null
 
 var prefs_store: ClientPrefsStore
 var input_binder: InputBinder
+var config_validator: ConfigOverrideValidator = null
+var last_config_validation: Dictionary = {}
 var session: ValleySession
 var world: ValleyWorld
+var pillar_hub: ValleyPillarHub = null
+var last_waystone_receipt: Dictionary = {}
 var player_actor: RigActor
 var player_ctrl: PlayerController
 
@@ -250,6 +256,57 @@ func _init_input_and_prefs() -> void:
 
 	_ensure_valley_actions()
 
+	if config_validator == null:
+		config_validator = _ConfigValidator.new(true)
+	if prefs_store != null and config_validator != null:
+		var slot_prefs_raw := prefs_store.get_slot_prefs(local_slot)
+		config_validator.apply_client_prefs(local_slot, slot_prefs_raw, true)
+
+
+## Authoritatively validates world & client config overrides via Gap #10 ConfigOverrideValidator.
+## Clamps out-of-range numbers, restores schema defaults on invalid types/enums, and logs diagnostics.
+func validate_runtime_overrides(
+	world_overrides: Dictionary = {},
+	client_overrides: Dictionary = {},
+	slot: int = -1
+) -> Dictionary:
+	if config_validator == null:
+		config_validator = _ConfigValidator.new(true)
+	var eff_slot := slot if slot >= 0 else local_slot
+	var w_res := config_validator.apply_world_overrides(world_overrides, eff_slot, true)
+	var c_res: Dictionary = {}
+	if not client_overrides.is_empty():
+		c_res = config_validator.apply_client_prefs(eff_slot, client_overrides, true)
+	var diag_list: Array = []
+	for d_v: Variant in (w_res.get("diagnostics", []) as Array):
+		diag_list.append(d_v)
+	for d_v2: Variant in (c_res.get("diagnostics", []) as Array):
+		diag_list.append(d_v2)
+	if not diag_list.is_empty():
+		for dg_v: Variant in diag_list:
+			if dg_v is Dictionary:
+				var dg := dg_v as Dictionary
+				var sev := String(dg.get("severity", "info"))
+				if sev == "warning" or sev == "error":
+					push_warning("REALM ConfigOverrideValidator [%s]: %s (%s)" % [
+						String(dg.get("code", "")),
+						String(dg.get("key", "")),
+						String(dg.get("reason", "")),
+					])
+	if hud_orchestrator != null and hud_orchestrator.calendar_season_hud != null and is_instance_valid(hud_orchestrator.calendar_season_hud):
+		hud_orchestrator.calendar_season_hud.apply_client_prefs(config_validator, eff_slot)
+	last_config_validation = {
+		"ok": bool(w_res.get("ok", true)) and (c_res.is_empty() or bool(c_res.get("ok", true))),
+		"slot": eff_slot,
+		"world_result": w_res,
+		"client_result": c_res,
+		"validated_world_overrides": (w_res.get("validated_overrides", {}) as Dictionary).duplicate(true),
+		"diagnostics": diag_list,
+		"world_fingerprint": config_validator.compute_world_fingerprint(),
+		"slot_fingerprint": config_validator.compute_slot_prefs_fingerprint(eff_slot),
+	}
+	return last_config_validation
+
 
 func _effective_saves_root() -> String:
 	var s := autosave_root.strip_edges()
@@ -276,13 +333,18 @@ func _ready() -> void:
 	_ProcessPriority.raise(args)
 	_init_input_and_prefs()
 
+	var raw_world_ov: Dictionary = session_config.get("overrides", {}) as Dictionary if session_config.get("overrides") is Dictionary else {}
+	var raw_client_ov: Dictionary = session_config.get("client_prefs", {}) as Dictionary if session_config.get("client_prefs") is Dictionary else {}
+	var cfg_val := validate_runtime_overrides(raw_world_ov, raw_client_ov, local_slot)
+	var safe_world_ov: Dictionary = cfg_val.get("validated_world_overrides", {}) as Dictionary
+
 	session = ValleySession.new()
 	var boot_res := session.boot({
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
 		jump_in_year = jump_in_year,
 		theme_id = active_theme_id,
-		config_overrides = session_config.get("overrides", {}) if session_config.get("overrides") is Dictionary else {},
+		config_overrides = safe_world_ov,
 		player_slots = [local_slot],
 	})
 	if not bool(boot_res.get("ok", false)):
@@ -311,6 +373,11 @@ func _ready() -> void:
 		legacy_no_collision = _control_legacy,
 		build_dungeon = true,
 	})
+
+	pillar_hub = _ValleyPillarHub.new()
+	pillar_hub.name = "ValleyPillarHub"
+	add_child(pillar_hub)
+	pillar_hub.build_waystones(world, DisplayServer.get_name() != "headless")
 
 	_mount_atmosphere_rig()
 	_mount_audio_stack()
@@ -378,6 +445,16 @@ func prepare_for_teardown() -> void:
 		atmosphere_rig.free()
 	atmosphere_rig = null
 	weather_sim = null
+
+	if pillar_hub != null and is_instance_valid(pillar_hub):
+		pillar_hub.teardown()
+		if pillar_hub.get_parent() != null:
+			pillar_hub.get_parent().remove_child(pillar_hub)
+		pillar_hub.free()
+	pillar_hub = null
+	config_validator = null
+	last_config_validation.clear()
+	last_waystone_receipt.clear()
 
 	if world != null and is_instance_valid(world):
 		if world.terrain_streamer != null:
@@ -720,7 +797,9 @@ func _bind_hud_orchestrator() -> void:
 		"command_bus": session.game_session.bus if session.game_session != null else null,
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
+		"config_validator": config_validator,
 		"sound_bank": sound_bank,
+		"audio_bridge": audio_bridge,
 		"caption_strip": caption_strip,
 		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
 		"has_hearth": _last_near_hearth,
@@ -740,6 +819,7 @@ func _bind_hud_orchestrator() -> void:
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
 		"route_open_map_to_atlas": true,
 		"show_atlas_pill": true,
+		"show_season_calendar_hud": true,
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
@@ -1319,6 +1399,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		build_dungeon = true,
 	})
 	_spawn_local_player()
+	if pillar_hub != null and is_instance_valid(pillar_hub):
+		pillar_hub.build_waystones(world, DisplayServer.get_name() != "headless")
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
@@ -1351,10 +1433,34 @@ func action_rest_tavern() -> Dictionary:
 	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
 
 
+func action_interact_waystone(ws_id: String, open_codex_overlay: bool = true) -> Dictionary:
+	if pillar_hub == null or not is_instance_valid(pillar_hub):
+		return {"ok": false, "error": "ValleyPillarHub unavailable"}
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	var res := pillar_hub.interact_waystone(ws_id, local_slot, hud_orchestrator, session, audio_bridge, open_codex_overlay)
+	last_waystone_receipt = res.duplicate(true)
+	if bool(res.get("ok", false)) and hud != null:
+		hud.show_toast(String(res.get("status_line", "Inspected Waystone")))
+	sync_modal_input_state(true)
+	return res
+
+
+func action_toggle_season_almanac(force_state: Variant = null) -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	return hud_orchestrator.toggle_season_almanac(force_state)
+
+
 func action_context_interact() -> void:
 	if player_actor == null or world == null:
 		return
 	var pos := player_actor.global_position
+	if (not _in_dungeon) and pillar_hub != null and is_instance_valid(pillar_hub):
+		var near_ws := pillar_hub.find_nearest_waystone(pos)
+		if not near_ws.is_empty():
+			action_interact_waystone(String(near_ws["id"]), true)
+			return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
@@ -1365,11 +1471,15 @@ func action_context_interact() -> void:
 	elif pos.distance_to(smithy_w) < 8.0:
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
+		if hud_orchestrator != null:
+			hud_orchestrator.play_ui_foley(&"coin_clink")
 		if hud != null:
 			hud.show_toast("Worked a Smithy Shift (+24 cp, tools_weapons supplied to market)")
 	else:
 		session.surfaces.submit(local_slot, &"buy", {source = &"market", good = &"grain", qty = 1})
 		session.surfaces.flush()
+		if hud_orchestrator != null:
+			hud_orchestrator.play_ui_foley(&"coin_clink")
 		if hud != null:
 			hud.show_toast("Bought 1 Grain at live Chronicle price (%d cp)" % session.surfaces.buy_price(&"grain"))
 
@@ -1411,6 +1521,9 @@ func action_quick_load(quiet := false) -> Dictionary:
 		session.slot_locations[local_slot] = session.active_settlement_id
 		active_theme_id = session.theme_id
 		weather_sim = session.weather_sim
+		var reload_ov: Dictionary = session.game_session.config_overrides if (session.game_session != null and session.game_session.config_overrides is Dictionary) else {}
+		var reload_prefs: Dictionary = prefs_store.get_slot_prefs(local_slot) if prefs_store != null else {}
+		validate_runtime_overrides(reload_ov, reload_prefs, local_slot)
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
 		_rebuild_world_for_hamlet(idx)
