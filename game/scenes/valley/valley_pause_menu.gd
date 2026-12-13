@@ -10,18 +10,26 @@ var text_scale: float = 1.0
 var _panel: PanelContainer
 var _title: Label
 var _status: Label
+var _btn_main_menu: Button
 var _was_captured := false
 
 
 func _ready() -> void:
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	PlayerController._ensure_actions()
 	_build()
 	_apply_theme()
 	var vp := get_viewport()
-	if vp != null:
+	if vp != null and not vp.size_changed.is_connected(_apply_theme):
 		vp.size_changed.connect(_apply_theme)
 	visible = false
+
+
+func _exit_tree() -> void:
+	var vp := get_viewport()
+	if vp != null and vp.size_changed.is_connected(_apply_theme):
+		vp.size_changed.disconnect(_apply_theme)
 
 
 static func _make_button(txt: String, cb: Callable) -> Button:
@@ -73,13 +81,17 @@ func _build() -> void:
 
 	v.add_child(HSeparator.new())
 	v.add_child(_make_button("Resume", func() -> void: close(true)))
+	v.add_child(_make_button("Open 10-Screen Realm Hub [J / I / M / K / L]", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"action_open_realm_hub"):
+			scene.call(&"action_open_realm_hub", &"journal")))
 	v.add_child(_make_button("Open In-Inn Chronicle Book [B]", func() -> void:
 		close(false)
 		if scene != null: scene.action_toggle_book()))
 	v.add_child(_make_button("Open Dev Worldline Divergence [F8 / Shift+W]", func() -> void:
 		close(false)
 		if scene != null: scene.action_toggle_worldline()))
-	v.add_child(_make_button("Open Valley Map, Quests & Journal [M]", func() -> void:
+	v.add_child(_make_button("Open Valley Map, Quests & Journal", func() -> void:
 		close(false)
 		if scene != null: scene.action_toggle_map()))
 	v.add_child(_make_button("Travel to Next Valley Hamlet [F5]", func() -> void:
@@ -94,6 +106,12 @@ func _build() -> void:
 	v.add_child(_make_button("Toggle 1st / 3rd Person Camera [V]", func() -> void:
 		if scene != null: scene.toggle_camera_view()
 		refresh()))
+	_btn_main_menu = _make_button("Return to Main Menu", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"request_return_to_menu"):
+			scene.call(&"request_return_to_menu"))
+	_btn_main_menu.name = "MainMenuButton"
+	v.add_child(_btn_main_menu)
 	v.add_child(_make_button("Quit to Desktop", func() -> void:
 		get_tree().paused = false
 		get_tree().quit(0)))
@@ -102,7 +120,7 @@ func _build() -> void:
 	var help := Label.new()
 	help.text = (
 		"WASD Move · Shift Sprint · Space Jump · V 1st/3rd Camera · E Tavern Rest / Day Labour / Buy Grain\n"
-		+ "F1 Burn Granary · F2 Deliver Grain · F3 Clear Raiders · F4 Enter/Exit Dungeon · H Hints"
+		+ "J/I/M/K/L 10-Screen Hub · ` Dev Console · B Book · F8 Worldline · F1-F3 Deeds · F4 Dungeon · F5 Travel · F6/F9 Save/Load · H Hints"
 	)
 	help.theme_type_variation = "SubtitleLabel"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -120,6 +138,8 @@ func _apply_theme() -> void:
 
 
 func refresh() -> void:
+	if _btn_main_menu != null and scene != null and scene.has_method(&"can_return_to_menu"):
+		_btn_main_menu.visible = bool(scene.call(&"can_return_to_menu"))
 	if scene == null or scene.session == null or scene.session.chronicle == null:
 		return
 	var sname: String = scene.session.settlement_name()
@@ -136,6 +156,8 @@ func open() -> void:
 		return
 	refresh()
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if scene.hud != null and scene.hud.is_any_overlay_open():
+		scene.hud.close_all_overlays()
 	if scene.player_ctrl != null:
 		scene.player_ctrl.input_enabled = false
 	if scene.hud != null:
@@ -151,28 +173,42 @@ func close(recapture := true) -> void:
 		return
 	visible = false
 	get_tree().paused = false
-	if scene != null and scene.player_ctrl != null:
-		scene.player_ctrl.input_enabled = true
-	if scene != null and scene.hud != null:
-		scene.hud.set_suppressed(false)
-	if recapture and DisplayServer.get_name() != "headless" and (scene == null or not scene.is_automated_mode()):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if scene != null and scene.has_method(&"sync_modal_input_state"):
+		scene.call(&"sync_modal_input_state", recapture)
+	else:
+		if scene != null and scene.player_ctrl != null:
+			scene.player_ctrl.input_enabled = true
+		if scene != null and scene.hud != null:
+			scene.hud.set_suppressed(false)
+		if recapture and DisplayServer.get_name() != "headless" and (scene == null or not scene.is_automated_mode()):
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if scene == null or not (event is InputEventKey):
+	if scene == null:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo or ke.keycode != KEY_ESCAPE:
+	var want_toggle := false
+	if visible:
+		want_toggle = (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+			or (InputMap.has_action(&"pause") and event.is_action_pressed(&"pause"))
+	else:
+		want_toggle = InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")
+	if not want_toggle:
 		return
 	if scene.is_automated_mode():
 		return
+	var orch: Variant = scene.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator and ((orch as WorldHudOrchestrator).is_screens_open() or (orch as WorldHudOrchestrator).is_dev_console_open()):
+		(orch as WorldHudOrchestrator).close_screens()
+		(orch as WorldHudOrchestrator).set_dev_console_open(false)
+		if scene.has_method(&"sync_modal_input_state"):
+			scene.call(&"sync_modal_input_state", true)
+		get_viewport().set_input_as_handled()
+		return
 	if scene.hud != null and scene.hud.is_any_overlay_open():
 		scene.hud.close_all_overlays()
-		if scene.player_ctrl != null:
-			scene.player_ctrl.input_enabled = true
-		if DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if scene.has_method(&"sync_modal_input_state"):
+			scene.call(&"sync_modal_input_state", true)
 		get_viewport().set_input_as_handled()
 		return
 	if visible:
