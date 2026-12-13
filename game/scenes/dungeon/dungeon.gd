@@ -63,6 +63,7 @@ var dungeon_collision_shape_count := 0
 var dungeon_backface_shape_count := 0
 var local_slot: int = 0
 var reliquary_bridge: DungeonReliquaryBridge = null
+var hazards_warden: DungeonHazardsWarden = null
 
 var _mat_voxel: ShaderMaterial
 var _mat_glow: ShaderMaterial
@@ -90,6 +91,7 @@ var _dungeon_tracked_bodies: Dictionary = {}
 var _dungeon_view_order: Array[StringName] = []
 var _dungeon_view_idx := 0
 var _reliquary_paused_walk := false
+var _hazards_paused_walk := false
 var _teardown_done := false
 
 
@@ -131,6 +133,7 @@ func _ready() -> void:
 	_build_patrons()
 	_build_sound_sources()
 	_build_reliquary_bridge()
+	_hazards_build_warden()
 
 
 func _exit_tree() -> void:
@@ -143,6 +146,16 @@ func prepare_for_teardown() -> void:
 		return
 	_teardown_done = true
 	_reliquary_paused_walk = false
+	_hazards_paused_walk = false
+	if is_instance_valid(hazards_warden):
+		var hcb := Callable(self, &"_hazards_on_panel_closed")
+		if hazards_warden.panel_closed.is_connected(hcb):
+			hazards_warden.panel_closed.disconnect(hcb)
+		hazards_warden.prepare_for_teardown()
+		if hazards_warden.get_parent() == self:
+			remove_child(hazards_warden)
+		hazards_warden.free()
+	hazards_warden = null
 	if is_instance_valid(reliquary_bridge):
 		var cb := Callable(self, &"_on_reliquary_panel_closed")
 		if reliquary_bridge.panel_closed.is_connected(cb):
@@ -239,7 +252,129 @@ func _try_interact_reliquary() -> bool:
 		return false
 	var probe_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
 	if reliquary_bridge.is_position_near_altar(probe_pos):
+		if is_instance_valid(hazards_warden):
+			var h_hit := hazards_warden.find_nearest_interactable(probe_pos)
+			if String(h_hit.get("kind", "none")) != "none" and float(h_hit.get("dist_m", 999.0)) < reliquary_bridge.distance_to_altar(probe_pos):
+				return false
 		action_open_reliquary(local_slot)
+		return true
+	return false
+
+
+func _hazards_build_warden() -> void:
+	var cfg := _ensure_scene_config()
+	var braziers_w := {}
+	var braziers_v := {}
+	for bid: String in DungeonHazardsWarden.BRAZIER_ORDER:
+		var xz: Vector2i = (DungeonHazardsWarden.DEFAULT_BRAZIER_SPECS[bid] as Dictionary)["voxel_xz"] as Vector2i
+		var fy_top := _ground_altar_voxel_y(xz)
+		braziers_w[bid] = vpos(Vector3(float(xz.x) + 0.5, fy_top, float(xz.y) + 0.5))
+		braziers_v[bid] = xz
+	var traps_w := {}
+	var traps_v := {}
+	for tid: String in DungeonHazardsWarden.TRAP_ORDER:
+		var xz: Vector2i = (DungeonHazardsWarden.DEFAULT_TRAP_SPECS[tid] as Dictionary)["voxel_xz"] as Vector2i
+		var fy_top := _ground_altar_voxel_y(xz)
+		traps_w[tid] = vpos(Vector3(float(xz.x) + 0.5, fy_top, float(xz.y) + 0.5))
+		traps_v[tid] = xz
+	var w_xz := DungeonHazardsWarden.DEFAULT_WARDEN_VOXEL_XZ
+	var w_fy_top := _ground_altar_voxel_y(w_xz)
+	var w_pos := vpos(Vector3(float(w_xz.x) + 0.5, w_fy_top, float(w_xz.y) + 0.5))
+
+	hazards_warden = DungeonHazardsWarden.new()
+	hazards_warden.name = "DungeonHazardsWarden"
+	add_child(hazards_warden)
+	hazards_warden.setup({
+		"braziers": braziers_w,
+		"brazier_voxels": braziers_v,
+		"traps": traps_w,
+		"trap_voxels": traps_v,
+		"warden": w_pos,
+		"warden_voxel": w_xz,
+	}, DungeonHazardsWarden.DEFAULT_SEED, null, _audio, cfg.collision_enabled)
+	hazards_warden.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	hazards_warden.panel_closed.connect(_hazards_on_panel_closed)
+
+
+func is_hazards_panel_open() -> bool:
+	return is_instance_valid(hazards_warden) and hazards_warden.is_panel_open
+
+
+func get_hazards_warden_summary() -> Dictionary:
+	if not is_instance_valid(hazards_warden):
+		return {}
+	return hazards_warden.get_summary()
+
+
+func action_ignite_brazier(brazier_id: String, slot_id: int = -1) -> Dictionary:
+	if not is_instance_valid(hazards_warden):
+		return {"ok": false, "error": "hazards_not_mounted"}
+	var sid := slot_id if slot_id >= 0 else local_slot
+	return hazards_warden.ignite_brazier(brazier_id, sid)
+
+
+func _hazards_pause_walk_for_panel() -> void:
+	if is_reliquary_open():
+		action_close_reliquary()
+	if _walking:
+		_hazards_paused_walk = true
+		_walking = false
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+	elif not is_hazards_panel_open():
+		_hazards_paused_walk = false
+	_look = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func action_open_trap_disarm(trap_id: String, slot_id: int = -1) -> Dictionary:
+	if not is_instance_valid(hazards_warden):
+		return {"ok": false, "error": "hazards_not_mounted"}
+	var sid := slot_id if slot_id >= 0 else local_slot
+	_hazards_pause_walk_for_panel()
+	return hazards_warden.open_trap_disarm_panel(trap_id, sid)
+
+
+func action_open_warden_duel(slot_id: int = -1) -> Dictionary:
+	if not is_instance_valid(hazards_warden):
+		return {"ok": false, "error": "hazards_not_mounted"}
+	var sid := slot_id if slot_id >= 0 else local_slot
+	_hazards_pause_walk_for_panel()
+	return hazards_warden.open_warden_duel_panel(sid)
+
+
+func action_close_hazards_panel() -> Dictionary:
+	if not is_instance_valid(hazards_warden):
+		return {"ok": true, "open": false}
+	return hazards_warden.close_panel()
+
+
+func _hazards_on_panel_closed(_slot_id: int) -> void:
+	if _hazards_paused_walk:
+		_hazards_paused_walk = false
+		_walking = true
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+			_cam_y = _walker.global_position.y + _eye
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _hazards_try_interact() -> bool:
+	if not is_instance_valid(hazards_warden):
+		return false
+	var probe_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	var hit := hazards_warden.find_nearest_interactable(probe_pos)
+	var kind := String(hit.get("kind", "none"))
+	if kind == "brazier":
+		action_ignite_brazier(String(hit["id"]), local_slot)
+		return true
+	if kind == "trap":
+		action_open_trap_disarm(String(hit["id"]), local_slot)
+		return true
+	if kind == "warden":
+		action_open_warden_duel(local_slot)
 		return true
 	return false
 
@@ -1364,6 +1499,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 		return
+	if is_hazards_panel_open():
+		if (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+				or (InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) \
+				or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel")):
+			action_close_hazards_panel()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion and (_look or _walking):
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
@@ -1378,10 +1521,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		if not _try_interact_reliquary():
-			_use_door()
+			if not _hazards_try_interact():
+				_use_door()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
 		if not _try_interact_reliquary():
-			_use_door()
+			if not _hazards_try_interact():
+				_use_door()
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
 	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
@@ -1405,13 +1550,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if is_reliquary_open():
+	if is_reliquary_open() or is_hazards_panel_open():
 		return
+	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	var reliquary_prompt := false
 	if is_instance_valid(reliquary_bridge):
-		var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
-		reliquary_bridge.update_proximity_prompt(prompt_pos, _walking)
+		reliquary_prompt = reliquary_bridge.update_proximity_prompt(prompt_pos, _walking)
+	if is_instance_valid(hazards_warden):
+		hazards_warden.update_proximity_prompt(prompt_pos, _walking, reliquary_prompt)
 	if _walking:
 		_walk(delta)
+		if is_instance_valid(hazards_warden) and is_instance_valid(_walker):
+			hazards_warden.check_step_hazards(_walker.global_position, local_slot)
 		return
 	var move := Vector3(
 		Input.get_axis(&"move_left", &"move_right"),
