@@ -72,23 +72,32 @@ Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): 
 ## Rebuild the Chronicle DLL into game/ (after the close-out workflow)
 `chronicle/cli/pool.h` gained a yield backoff (2026-12-10). It fixes a stall when Chronicle's pool has more threads than free cores, which affects the game's DLL too (chronicle_gd.cpp uses this pool). Rebuild `chronicle.windows.template_debug.x86_64.dll` (MinGW in hymn), copy it into `game/bin`, and run `chronicle/tests/run_tests.ps1` (CLI vs DLL hashes identical) and the M2 gate run. Don't swap the DLL while a workflow is running Godot against `game/bin`.
 
-## Integration & platform gaps (slated 2026-12-13, before any new feature work)
-Tracked from the PR #25–#29 audit and ranked in priority order. Feature milestones (M7 structures, M8 structures, M9, M10+) stay paused until `game/` integrates M3–M8 cleanly per `docs/INTEGRATION_PLAN.md`.
+## Integration & platform gaps (slated 2026-12-13 — COMPLETED in `game/` 2026-12-13)
+Tracked from the PR #25–#29 audit and completed across Integration Steps 0–6 inside `game/` (all 25 CI gates green, `0` player singletons, `0` raw-key hits across all 279 production scripts in `game/`, `324/324` save entry points mapped, and `game/project.godot` switched to `res://scenes/launcher.tscn`):
 
-1. **No integrated game (PC — Integration Steps 0–6):** Fold M3 hamlet and M4–M8 systems into `game/` before new features; each step ends with a playable check, 2-player isolation test, and singleton lint.
-2. **Copied scripts drifting apart (PC — Step 0+, tracked by `docs/FORK_DRIFT.md`):** 66 truly diverged shared scripts across 24 projects; consolidate one canonical copy per script into `game/` and eliminate the `RigArena` `class_name` collision.
-3. **Player screens, culture skins & main menu (`JOB-036` cloud spec/skins + PC UI build):** Implement `UiSkin` + 13 bundled OFL fonts (logged in `CREDITS.md`, G-42), reskin `dialogue_panel.gd`, `pause_menu.gd`, and `inn_hud.gd` per `docs/UI_STYLE.md` §9, then build main menu → New Game, journal (G-31), inventory (G-30), map/travel (G-10, G-29), market/trade (G-55), crafting, progression, banking, council, companions, property, Chronicle viewer, and magic/dark variants.
-4. **Unified world-event notice feed (`JOB-037` cloud data gaps + PC `NoticeFeed` in Step 0/2):** Build one per-slot notice feed driven by `data/surfacing/channels.json` (`docs/SURFACING.md`).
-5. **One `RLMSAVE` save system in `game/` (PC — Integration Step 0, `docs/SAVES.md`):** Consolidate 223 entry points into one `.rlmsav` envelope (format-2 trailing-chunk bridge immediately, upgrading to format 3 + TLV header + header CRC + `END_`), atomic writes, keep-last-good, rotating autosaves, and ironman.
-6. **Combat, magic & biome audio coverage (`JOB-034` cloud audit/requests + PC asset generation):** Fill the 58-file audio gap (combat swings/impacts/blocks, magic casts/impacts, hurt/death, fire, biome ambience, UI cues).
-7. **Unified `InputMap` actions & gamepad bindings (`JOB-031` cloud schema/lint + PC rewiring, G-34):** Replace raw `KEY_*` / `MOUSE_BUTTON_*` checks with remappable actions.
-8. **Per-player client preferences & accessibility settings (`JOB-032` cloud schema/lint + PC settings screen, G-33):** Volume sliders, invert Y, FOV, head bob / motion reduction, text size / UI scale, subtitles & speaker captions, colour-blind cues, hold-vs-toggle, render distance, window mode, and host/autosave prefs (`save.autosave_*`).
-9. **In-game dev console (PC — G-39, Integration Step 1/2):** Teleport, time skip, spawn item/person, live knob inspect/override, awareness/blame/MatterSim overlays, entity inspector, and Deed/Event "Why?" viewer.
-10. **Runtime config-override validation (PC — Step 0/4):** Ensure `game/` validates and applies world config overrides (not just schema defaults, closing the M2 `inn_evening.gd` `knob_defaults()` bug and wiring `Chronicle` rule validation).
-11. **Calendar & seasons on screen (PC — G-48, Step 2/6):** HUD/calendar display with holidays/observances, seasonal visuals, and seasonal price shifts.
-12. **Carry-forward open items & M2 UX bugs:**
-    - **M2 UX bug (fix in Step 1):** Dialogue camera sits too close to Marta (`Capture 06`); pull back to two-shot framing.
-    - **M2 UX bug (fix in Step 1):** World interaction prompts ("Lift Marta's purse") show faintly behind the pause menu; hide world prompts while paused.
-    - **Onboarding (G-32, `docs/OPENING.md`):** Integrate opening playable guidance during Step 4 (New Game flow).
-    - **Localisation string tables (G-35):** Decision deferred until post-integration / M14 ship-quality pass (keep player-facing UI strings isolated in tables/data where practical so G-35 stays low-cost).
+1. **Integrated game (Integration Steps 0–6 — DONE):**
+   - Step 0 (`d42a602`): Shared core (`DataRoot`, `RealmRng`, Format-3 `SaveGame`, `NoticeFeed`, `GameSession`, live v0.4 `Chronicle` DLL in `game/bin/`).
+   - Step 0b/0c (`99fd08a`, `df93a1d`): `UiSkin` + `UiMaterials` + 19 SIL OFL 1.1 fonts (`CREDITS.md`, G-42) + 13 live `JOB-036` skins + reskinned `DialoguePanel`, `PauseMenu`, `InnHUD`, and `NoticeToastBar`.
+   - Step 1 (`aef4838`, `ede699a`, `52c357e`): M2 UX & runtime config overrides, `SwimController` + `NeedsSim` (`wet_cold`), and Belorgard M3 Hamlet (`game/scenes/hamlet/hamlet_demo.tscn`, 0 falls).
+   - Step 2 (`7eb5990`, `c50a248`, `c721deb`): M4 13 structures, `DungeonGrammar`/`Walkability`, `ValleySurfaces` (canonical `CommandOps`), `MaterialAudio`, M4/M5 Quests/Beats/Density (`PLYR`/`QDIR`), `ChronicleBook`, `WorldlineView`, and the 2×2 km playable Living Valley (`game/scenes/valley/living_valley.tscn`, single-file Format-3 `.rlmsav`).
+   - Step 3 (`9c42694`, `232be7f`): M5 Crafting (`LDGR`), Bestiary (`LAIR`/`BUBL`), Stealth & Gathering (`GATH`/`VOXD`/`BUBL`), Mission Dungeons (`DUNG`), and 15 M5 dark/defence structures + 18 ops.
+   - Step 4 (`c299a4d`, `6412445`, `23b9c3f`, `24e01d0`, `6d5c85b`, `4ff3d22`, `c8fa39c`, `c439cf8`): Playable `MainMenu` (`New Game` → Theme/Preset/275 Knobs/Watch/Spawn, `Continue`, `Load`, `Settings`, `Credits`, `Quit`), `RealmLauncher` (`game/scenes/launcher.tscn`), Notables v2 (`NOTB`), all 10 Player Screens (`PlayerScreensHost`), `WorldHudOrchestrator`, `OnboardingOverlay` (G-32), `InputBinder` (79 actions), `ClientPrefsStore` (35 prefs), and `SoundBank` + `ProceduralFoley` + `WorldAudioBridge` + `CaptionStrip`.
+   - Step 5 (`c97f2c5`, `d215f2a`): M7 Progression (`PROG`), Craft Sessions & Crime (`CRIM`/`LDGR`), plus Character, Companions/Property, Banking/Council, and Crime screens.
+   - Step 6 (`d22578c`, `2b91a68`, `a1c391d`, `1c28449`, `167398b`, `b99b8d7`): M8 Scale/Travel/Economy/Siege/Warband (`TRVL`/`ECON`/`WARB`/`RSCH`), `TerrainStreamer` + 37-biome `BiomeLoader`, `CalendarHud` (G-48), `DevConsole` (G-39), `AutosaveManager` + 32-chunk Format-3 E2E verified against `envelope.py`, `UiStrings` (G-35, 542 keys), and full-stack wiring across Inn, Hamlet, and Living Valley.
+2. **Copied scripts drifting apart (`docs/FORK_DRIFT.md` — DONE inside `game/`):** Zero forked core helpers or kit copies inside `game/`. Archiving or removing obsolete `spikes/` directories remains a deliberate post-integration owner step.
+3. **Player screens, culture skins & main menu (`JOB-036` + `UI_STYLE.md` §9 — DONE):** All 13 live skins, 19 OFL fonts, `MainMenu`, and all 10 player screens built and visually audited on Vulkan Forward+.
+4. **Unified world-event notice feed (`JOB-037` + `NoticeFeed` + `NoticeToastBar` — DONE):** `surfacing_lint --strict` 0 errors/0 warnings; live per-slot toasts and arrival digests mounted in Inn, Hamlet, and Living Valley.
+5. **One `RLMSAVE` save system (`docs/SAVES.md` — DONE):** Format-3 TLV envelope + `AutosaveManager` (rotating ring, `.bak` keep-last-good, ironman permadeath), verified across all 32 chunks (`16` chunk groups + `END_`), `324/324` entry points mapped.
+6. **Combat, magic & biome audio (`JOB-034`, G-26 — DONE runtime / studio assets optional):** `SoundBank` + `ProceduralFoley` synthesize all 75 Batch-1 cues deterministically at runtime alongside 71 existing assets, bridged live via `WorldAudioBridge` + `CaptionStrip` and auto-upgrading whenever ElevenLabs studio `.ogg`/`.wav` assets drop on disk (`data/audio/sound_requests.json` kept intact for studio generation).
+7. **Unified `InputMap` actions & gamepad bindings (`JOB-031`, G-34 — DONE):** `InputBinder` registers all 79 actions; `input_lint --scan game --strict-raw` passes at **`0` raw-key matches** across all 279 production scripts in `game/`.
+8. **Per-player client preferences & accessibility (`JOB-032`, G-33 — DONE):** `ClientPrefsStore` (35 prefs: 29 `per_player` + 6 `host`) wired live into `PlayerController`, `PauseMenu`, `HamletPauseMenu`, `MainMenu`, 5-bus `AudioServer`, and `CaptionStrip`.
+9. **In-game dev console (G-39 — DONE):** `DevConsole` mounted in `WorldHudOrchestrator` across Inn, Hamlet, and Living Valley.
+10. **Runtime config-override validation — DONE:** `GameSession.validate_config_overrides` + `--knob k=v` applied before `_make_region()` plus 275-knob `M6SchemaConfig`.
+11. **Calendar & seasons on screen (G-48 — DONE):** `CalendarHud` mounted in `WorldHudOrchestrator` across Inn, Hamlet, and Living Valley.
+12. **Carry-forward open items & M2 UX bugs — DONE:**
+    - Marta two-shot dialogue camera (`aef4838`): **DONE**
+    - Pause menu hiding world prompts/crosshair/barks (`aef4838`): **DONE**
+    - Onboarding (G-32, `docs/OPENING.md`, `23b9c3f`): **DONE** (`OnboardingOverlay`)
+    - Localisation string tables (G-35, `1c28449`): **Scaffold ready for M14** (`game/ui/strings/en_ui.json` 542 keys + `UiStrings` + pseudo-localization QA)
+    - **Still open post-integration:** ElevenLabs studio asset upgrades for `data/audio/sound_requests.json`, Chronicle S11 4 s perf target, archiving retired `spikes/` after owner sign-off, and resuming paused feature milestones (M7/M8 structure packs, M9 Combat/Magic expansion, M10 Prehistoric) directly inside `game/`.
 

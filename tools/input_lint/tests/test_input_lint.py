@@ -406,14 +406,11 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     # Hold-toggle actions exposed for JOB-032
     assert set(js["summary"]["hold_toggle_actions"]) == {"sprint", "crouch", "attack", "block", "yield", "spell_radial"}
 
-    # Scanner skipped player_controller.gd, catches remaining raw-key sites, and guards wired game/ scenes at 0 raw keys
+    # Scanner skipped player_controller.gd, catches frozen spikes/hamlet raw-key sites, and guards ALL of game/ at 0 raw keys
     assert "game/actors/player/player_controller.gd" in js["skipped_input_layer"]
     hit_files = {h["file"] for h in js["raw_hits"]}
-    assert "game/scenes/inn/inn_evening.gd" not in hit_files
-    assert "game/scenes/inn/pause_menu.gd" not in hit_files
-    assert "game/scenes/hamlet/hamlet_demo.gd" not in hit_files
-    assert "game/scenes/hamlet/hamlet_pause_menu.gd" not in hit_files
-    assert "game/dialogue/ui/dialogue_panel.gd" not in hit_files
+    game_raw_files = sorted(f for f in hit_files if f.startswith("game/"))
+    assert game_raw_files == [], f"Unexpected raw-key sites inside game/: {game_raw_files}"
     assert "spikes/hamlet/scenes/hamlet_demo.gd" in hit_files
     assert "spikes/hamlet/scenes/hamlet_pause_menu.gd" in hit_files
     assert not any("/tests/" in f for f in hit_files)
