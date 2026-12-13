@@ -28,6 +28,7 @@ const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
 const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
 const _ValleyActivityStations = preload("res://scenes/valley/valley_activity_stations.gd")
+const _ValleyRoadEncounters = preload("res://scenes/valley/valley_road_encounters.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 
@@ -75,6 +76,8 @@ var pillar_hub: ValleyPillarHub = null
 var last_waystone_receipt: Dictionary = {}
 var activity_stations: ValleyActivityStations = null
 var last_station_receipt: Dictionary = {}
+var road_encounters: ValleyRoadEncounters = null
+var last_encounter_receipt: Dictionary = {}
 var player_actor: RigActor
 var player_ctrl: PlayerController
 
@@ -387,12 +390,22 @@ func _ready() -> void:
 	add_child(activity_stations)
 	activity_stations.build_stations(world, DisplayServer.get_name() != "headless")
 
+	road_encounters = _ValleyRoadEncounters.new(valley_seed)
+	road_encounters.name = "ValleyRoadEncounters"
+	add_child(road_encounters)
+	road_encounters.build_encounters(world, DisplayServer.get_name() != "headless")
+
 	_mount_atmosphere_rig()
 	_mount_audio_stack()
 	_spawn_local_player()
 	_mount_autosave()
 	_mount_hud_and_pause()
 	_bind_activity_stations()
+	_bind_road_encounters()
+	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
+		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
+		if not init_enc_st.is_empty():
+			road_encounters.import_state_dict(init_enc_st)
 	apply_live_weather_to_scene()
 
 	if _sweep_mode:
@@ -457,6 +470,20 @@ func prepare_for_teardown() -> void:
 
 	if pause_menu != null and is_instance_valid(pause_menu) and pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.disconnect(_on_pause_menu_visibility_changed)
+
+	if road_encounters != null and is_instance_valid(road_encounters):
+		if road_encounters.encounter_opened.is_connected(_on_road_encounter_opened):
+			road_encounters.encounter_opened.disconnect(_on_road_encounter_opened)
+		if road_encounters.encounter_closed.is_connected(_on_road_encounter_closed):
+			road_encounters.encounter_closed.disconnect(_on_road_encounter_closed)
+		if road_encounters.encounter_action_executed.is_connected(_on_road_encounter_action):
+			road_encounters.encounter_action_executed.disconnect(_on_road_encounter_action)
+		road_encounters.prepare_for_teardown()
+		if road_encounters.get_parent() != null:
+			road_encounters.get_parent().remove_child(road_encounters)
+		road_encounters.free()
+	road_encounters = null
+	last_encounter_receipt.clear()
 
 	if activity_stations != null and is_instance_valid(activity_stations):
 		if activity_stations.station_opened.is_connected(_on_activity_station_opened):
@@ -691,6 +718,30 @@ func _bind_activity_stations() -> void:
 	if not activity_stations.station_action_executed.is_connected(_on_activity_station_action):
 		activity_stations.station_action_executed.connect(_on_activity_station_action)
 	move_child(activity_stations, -1)
+
+
+func _bind_road_encounters() -> void:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return
+	road_encounters.bind_context({
+		"world_seed": valley_seed,
+		"local_slot": local_slot,
+		"world": world,
+		"session": session,
+		"item_ledger": session.m9_world.item_ledger if (session != null and session.m9_world != null) else null,
+		"sound_bank": sound_bank,
+		"audio_bridge": audio_bridge,
+		"caption_strip": caption_strip,
+		"hud_orchestrator": hud_orchestrator,
+		"skin_id": session.settlement_culture(session.active_settlement_id) if session != null else "hearthfolk",
+	})
+	if not road_encounters.encounter_opened.is_connected(_on_road_encounter_opened):
+		road_encounters.encounter_opened.connect(_on_road_encounter_opened)
+	if not road_encounters.encounter_closed.is_connected(_on_road_encounter_closed):
+		road_encounters.encounter_closed.connect(_on_road_encounter_closed)
+	if not road_encounters.encounter_action_executed.is_connected(_on_road_encounter_action):
+		road_encounters.encounter_action_executed.connect(_on_road_encounter_action)
+	move_child(road_encounters, -1)
 
 
 func _build_orchestrator_sites() -> Array:
@@ -1034,6 +1085,8 @@ func _spawn_local_player() -> void:
 		move_child(pause_menu, -1)
 	if activity_stations != null and is_instance_valid(activity_stations):
 		move_child(activity_stations, -1)
+	if road_encounters != null and is_instance_valid(road_encounters):
+		move_child(road_encounters, -1)
 
 
 func _process(dt: float) -> void:
@@ -1072,6 +1125,8 @@ func _process(dt: float) -> void:
 					true
 				)
 	world.pump_streamer(1, 2000)
+	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
+		road_encounters.tick_encounters(dt)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
@@ -1116,14 +1171,16 @@ func _is_any_modal_open() -> bool:
 	var p_open := pause_menu != null and pause_menu.visible
 	var h_open := hud != null and hud.is_any_overlay_open()
 	var s_open := activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()
+	var e_open := is_road_encounter_open()
 	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
-	return p_open or h_open or s_open or o_open
+	return p_open or h_open or s_open or e_open or o_open
 
 
 func sync_modal_input_state(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
 	var station_open := activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open()
+	var encounter_open := is_road_encounter_open()
 	var photo_open := hud_orchestrator != null and hud_orchestrator.is_photo_mode_open()
 	var codex_open := hud_orchestrator != null and hud_orchestrator.is_codex_open()
 	var notice_open := hud_orchestrator != null and hud_orchestrator.is_notice_board_open()
@@ -1132,25 +1189,25 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()
 		or photo_open or codex_open or notice_open or atlas_open
 	)
-	var any_modal := pause_open or valley_overlay_open or station_open or orch_modal_open
+	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or orch_modal_open
 
 	if hud != null:
-		hud.set_suppressed(pause_open or orch_modal_open or station_open)
+		hud.set_suppressed(pause_open or orch_modal_open or station_open or encounter_open)
 
 	if hud_orchestrator != null:
 		if hud_orchestrator.onboarding_overlay != null:
-			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open)
+			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open or station_open or encounter_open)
 		if hud_orchestrator.notice_toast_bar != null:
 			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
 		if hud_orchestrator.screens_host != null:
 			hud_orchestrator.screens_host.input_enabled = (
-				(not pause_open) and (not valley_overlay_open) and (not station_open)
+				(not pause_open) and (not valley_overlay_open) and (not station_open) and (not encounter_open)
 				and (not hud_orchestrator.is_dev_console_open())
 				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open)
 			)
 
 	if caption_strip != null:
-		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open or station_open)
+		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open or station_open or encounter_open)
 
 	if player_ctrl != null:
 		player_ctrl.input_enabled = not any_modal
@@ -1167,15 +1224,22 @@ func _close_activity_station_if_open() -> void:
 		activity_stations.close_station(false)
 
 
+func _close_road_encounter_if_open() -> void:
+	if road_encounters != null and is_instance_valid(road_encounters) and road_encounters.is_modal_open():
+		road_encounters.close_encounter(false)
+
+
 func _on_pause_menu_visibility_changed() -> void:
 	if pause_menu != null and pause_menu.visible:
 		_close_activity_station_if_open()
+		_close_road_encounter_if_open()
 		sync_modal_input_state(false)
 
 
 func _on_activity_station_opened(slot_id: int, _station_id: String) -> void:
 	if slot_id != local_slot:
 		return
+	_close_road_encounter_if_open()
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
@@ -1201,6 +1265,35 @@ func _on_activity_station_action(_slot_id: int, _station_id: String, _action_id:
 		hud.show_toast(String(receipt.get("notice_line", "Activity Station Updated")))
 
 
+func _on_road_encounter_opened(slot_id: int, _encounter_id: String) -> void:
+	if slot_id != local_slot:
+		return
+	_close_activity_station_if_open()
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
+		if hud_orchestrator.is_photo_mode_open():
+			hud_orchestrator.exit_photo_mode()
+	sync_modal_input_state(true)
+
+
+func _on_road_encounter_closed(slot_id: int, _encounter_id: String) -> void:
+	if slot_id != local_slot:
+		return
+	sync_modal_input_state(true)
+
+
+func _on_road_encounter_action(_slot_id: int, _encounter_id: String, _action_id: String, receipt: Dictionary) -> void:
+	last_encounter_receipt = receipt.duplicate(true)
+	if hud != null and bool(receipt.get("ok", false)):
+		hud.show_toast(String(receipt.get("notice_line", "Road Encounter Updated")))
+
+
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot:
 		return
@@ -1212,6 +1305,7 @@ func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
 		if hud != null and hud.is_any_overlay_open():
 			hud.close_all_overlays()
 		_close_activity_station_if_open()
+		_close_road_encounter_if_open()
 	sync_modal_input_state(true)
 
 
@@ -1222,6 +1316,7 @@ func _on_orchestrator_photo_mode_toggled(sl: int, active_now: bool) -> void:
 		if hud != null and hud.is_any_overlay_open():
 			hud.close_all_overlays()
 		_close_activity_station_if_open()
+		_close_road_encounter_if_open()
 	sync_modal_input_state(true)
 
 
@@ -1231,6 +1326,7 @@ func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	var res: Dictionary
 	if force_open is bool:
 		res = hud_orchestrator.enter_photo_mode() if bool(force_open) else hud_orchestrator.exit_photo_mode()
@@ -1250,6 +1346,7 @@ func action_open_realm_hub(screen_id: StringName = &"journal") -> bool:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator == null:
 		return false
 	var ok := hud_orchestrator.open_screen(screen_id)
@@ -1261,6 +1358,7 @@ func action_open_codex(chapter_id: String = "", skin_id: String = "") -> Diction
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.open_codex(chapter_id, skin_id)
@@ -1280,6 +1378,7 @@ func action_open_notice_board(contract_id: int = 0) -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.open_notice_board(contract_id)
@@ -1299,6 +1398,7 @@ func action_open_atlas() -> Dictionary:
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
 	var res := hud_orchestrator.open_atlas()
@@ -1332,6 +1432,7 @@ func action_toggle_book() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
@@ -1346,6 +1447,7 @@ func action_toggle_worldline() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
@@ -1360,6 +1462,7 @@ func action_toggle_map() -> void:
 	if hud == null:
 		return
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
@@ -1443,6 +1546,7 @@ func action_toggle_dungeon() -> void:
 	if player_actor == null or world == null:
 		return
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	_in_dungeon = not _in_dungeon
 	if _in_dungeon:
 		world.teleport_player(player_actor, world.dungeon_entrance_world())
@@ -1510,6 +1614,10 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		activity_stations.close_station(false)
 		activity_stations.build_stations(world, DisplayServer.get_name() != "headless")
 		_bind_activity_stations()
+	if road_encounters != null and is_instance_valid(road_encounters):
+		road_encounters.close_encounter(false)
+		road_encounters.build_encounters(world, DisplayServer.get_name() != "headless")
+		_bind_road_encounters()
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
@@ -1548,6 +1656,7 @@ func action_interact_waystone(ws_id: String, open_codex_overlay: bool = true) ->
 	if hud != null and hud.is_any_overlay_open():
 		hud.close_all_overlays()
 	_close_activity_station_if_open()
+	_close_road_encounter_if_open()
 	var res := pillar_hub.interact_waystone(ws_id, local_slot, hud_orchestrator, session, audio_bridge, open_codex_overlay)
 	last_waystone_receipt = res.duplicate(true)
 	if bool(res.get("ok", false)) and hud != null:
@@ -1573,6 +1682,45 @@ func action_close_activity_station(play_foley: bool = false) -> Dictionary:
 	return res
 
 
+func action_open_road_encounter(encounter_id: String, slot_id: int = -1) -> Dictionary:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return {"ok": false, "error": "ValleyRoadEncounters unavailable"}
+	var eff_slot := local_slot if slot_id < 0 else slot_id
+	var res := road_encounters.open_encounter(encounter_id, eff_slot)
+	sync_modal_input_state(true)
+	return res
+
+
+func action_close_road_encounter(play_foley: bool = false) -> Dictionary:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return {"ok": true, "was_open": false}
+	var res := road_encounters.close_encounter(play_foley)
+	sync_modal_input_state(true)
+	return res
+
+
+func is_road_encounter_open() -> bool:
+	return road_encounters != null and is_instance_valid(road_encounters) and road_encounters.is_modal_open()
+
+
+func get_road_encounter_positions() -> Dictionary:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return {}
+	return road_encounters.get_encounter_positions()
+
+
+func export_road_encounters_state() -> Dictionary:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return {}
+	return road_encounters.export_state_dict()
+
+
+func import_road_encounters_state(state: Dictionary) -> bool:
+	if road_encounters == null or not is_instance_valid(road_encounters):
+		return false
+	return road_encounters.import_state_dict(state)
+
+
 func action_toggle_season_almanac(force_state: Variant = null) -> Dictionary:
 	if hud_orchestrator == null:
 		return {"ok": false, "error": "hud_orchestrator unavailable"}
@@ -1586,17 +1734,36 @@ func action_context_interact() -> void:
 	if not _in_dungeon:
 		var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
 		var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
-		if not near_ws.is_empty() and not near_st.is_empty():
-			if float(near_st.get("distance_m", 999.0)) <= float(near_ws.get("distance_m", 999.0)):
-				action_open_activity_station(String(near_st["id"]))
-			else:
-				action_interact_waystone(String(near_ws["id"]), true)
-			return
+		var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
+		var best_kind := ""
+		var best_id := ""
+		var best_dist := 9999.0
 		if not near_st.is_empty():
-			action_open_activity_station(String(near_st["id"]))
-			return
+			var d_st := float(near_st.get("distance_m", 999.0))
+			if d_st < best_dist:
+				best_dist = d_st
+				best_kind = "station"
+				best_id = String(near_st["id"])
 		if not near_ws.is_empty():
-			action_interact_waystone(String(near_ws["id"]), true)
+			var d_ws := float(near_ws.get("distance_m", 999.0))
+			if d_ws < best_dist:
+				best_dist = d_ws
+				best_kind = "waystone"
+				best_id = String(near_ws["id"])
+		if not near_enc.is_empty():
+			var d_enc := float(near_enc.get("distance_m", 999.0))
+			if d_enc < best_dist:
+				best_dist = d_enc
+				best_kind = "road_encounter"
+				best_id = String(near_enc["id"])
+		if best_kind == "station":
+			action_open_activity_station(best_id)
+			return
+		if best_kind == "waystone":
+			action_interact_waystone(best_id, true)
+			return
+		if best_kind == "road_encounter":
+			action_open_road_encounter(best_id)
 			return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
@@ -1637,7 +1804,10 @@ func action_quick_save(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.show_toast("Quick Save disabled in Ironman mode")
 		return err_res
-	var res := session.save_valley(quick_save_path(), session.last_voxel_state_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
+	var save_summary := session.last_voxel_state_summary.duplicate(true)
+	if road_encounters != null and is_instance_valid(road_encounters):
+		save_summary["road_encounters_state"] = road_encounters.export_state_dict()
+	var res := session.save_valley(quick_save_path(), save_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
 	if hud != null:
@@ -1663,7 +1833,10 @@ func action_quick_load(quiet := false) -> Dictionary:
 		validate_runtime_overrides(reload_ov, reload_prefs, local_slot)
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
+		var loaded_enc_state: Variant = session.last_voxel_state_summary.get("road_encounters_state", null)
 		_rebuild_world_for_hamlet(idx)
+		if loaded_enc_state is Dictionary and not (loaded_enc_state as Dictionary).is_empty() and road_encounters != null and is_instance_valid(road_encounters):
+			road_encounters.import_state_dict(loaded_enc_state as Dictionary)
 		_bind_hud_orchestrator()
 		apply_live_weather_to_scene()
 		if hud != null:
@@ -1689,6 +1862,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pause_menu != null and pause_menu.visible:
 		return
 	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
+		return
+	if is_road_encounter_open():
+		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause") or _action_pressed(event, &"ui_cancel"):
+			action_close_road_encounter(true)
+			get_viewport().set_input_as_handled()
 		return
 	if activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open():
 		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause"):
