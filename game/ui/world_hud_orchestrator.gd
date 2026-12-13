@@ -31,8 +31,12 @@ signal codex_toggled(player_slot: int, is_open: bool)
 signal notice_board_toggled(player_slot: int, is_open: bool)
 signal atlas_toggled(player_slot: int, is_open: bool)
 signal soundscape_changed(player_slot: int, state: Dictionary)
+signal season_almanac_toggled(player_slot: int, expanded: bool)
+signal ui_audio_played(player_slot: int, action: StringName, receipt: Dictionary)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
+const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
+const ConfigOverrideValidatorT := preload("res://core/config_override_validator.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
 const OnboardingOverlayT := preload("res://ui/screens/onboarding_overlay.gd")
 const PlayerScreensHostT := preload("res://ui/screens/player_screens_host.gd")
@@ -62,11 +66,15 @@ var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
 var route_open_map_to_atlas: bool = false
 var show_atlas_pill: bool = false
+var show_season_calendar_hud: bool = false
 var text_scale: float = 1.0
 var viewport_h_override: int = 0
 
 var hud_root: Control
 var calendar_hud: CalendarHud
+var calendar_season_hud: CalendarSeasonHud = null
+var config_validator: ConfigOverrideValidator = null
+var audio_bridge: WorldAudioBridge = null
 var notice_toast_bar: NoticeToastBar
 var onboarding_overlay: OnboardingOverlay
 var screens_host: PlayerScreensHost
@@ -157,6 +165,11 @@ var _chronicle_ref: Object = null
 var _settlement_id_ref: int = 1
 var _post_m14_seeded: bool = false
 var _post_m14_epoch_captured: bool = false
+var _pillar_sims: Dictionary = {}
+var _last_ui_audio_receipt: Dictionary = {}
+var _ui_audio_play_count: int = 0
+var _season_hud_culture_override: String = ""
+var _season_hud_host: VBoxContainer = null
 
 var _prompt_nodes: Array[Control] = []
 var _prompt_saved_visible: Dictionary = {}    # instance_id (int) -> bool
@@ -202,6 +215,17 @@ func prepare_for_teardown() -> void:
 	_teardown_codex_overlay()
 	_teardown_notice_board_overlay()
 	_teardown_atlas_overlay()
+	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		calendar_season_hud.teardown()
+	_season_hud_host = null
+	if dev_console != null and is_instance_valid(dev_console):
+		dev_console.clear_subsystems()
+	_pillar_sims.clear()
+	_last_ui_audio_receipt.clear()
+	_ui_audio_play_count = 0
+	_season_hud_culture_override = ""
+	audio_bridge = null
+	config_validator = null
 	codex_model = null
 	rumour_engine = null
 	festival_sim = null
@@ -327,6 +351,23 @@ func _ensure_built() -> void:
 	_atlas_pill_btn.pressed.connect(func() -> void: toggle_atlas())
 	atlas_status_pill.add_child(_atlas_pill_btn)
 
+	# 5B2. Live G-48 Culture-Skinned Seasonal Calendar, Lunar & Holiday HUD Ribbon (mounted inside a VBoxContainer host)
+	_season_hud_host = VBoxContainer.new()
+	_season_hud_host.name = "CalendarSeasonHudHost"
+	_season_hud_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_season_hud_host.rotation = 0.0
+	_season_hud_host.visible = false
+	hud_root.add_child(_season_hud_host)
+
+	calendar_season_hud = CalendarSeasonHudT.new(player_slot, "hearthfolk", "hearthfolk", 4242, 1)
+	calendar_season_hud.name = "CalendarSeasonHud"
+	calendar_season_hud.ui_scale = 0.85
+	calendar_season_hud.text_scale = 0.85
+	calendar_season_hud.rotation = 0.0
+	calendar_season_hud.visible = false
+	calendar_season_hud.almanac_toggled.connect(_on_season_almanac_toggled)
+	_season_hud_host.add_child(calendar_season_hud)
+
 	# 5C. Canonical InputMap action catcher mounted after PlayerScreensHost so `open_map` routes
 	# cleanly to AtlasCompassOverlay when `route_open_map_to_atlas == true` (ZERO raw keys!).
 	_atlas_action_catcher = _AtlasActionCatcher.new(self)
@@ -376,10 +417,11 @@ func _ensure_built() -> void:
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
 
-	# 9. Register interactive M9-M14, Wave 3 & Wave 4 DevConsole commands
+	# 9. Register interactive M9-M14, Wave 3, Wave 4 & Wave 5 DevConsole commands & 70 live subsystems
 	_register_m9_m14_console_commands()
 	_register_wave3_console_commands()
 	_register_wave4_console_commands()
+	_register_wave5_console_commands()
 
 
 # ------------------------------------------------------------------------------
@@ -402,6 +444,16 @@ func bind_world(ctx: Dictionary) -> void:
 		show_atlas_pill = bool(ctx["show_atlas_pill"])
 	elif route_open_map_to_atlas:
 		show_atlas_pill = true
+	if ctx.has("show_season_calendar_hud"):
+		show_season_calendar_hud = bool(ctx["show_season_calendar_hud"])
+	if ctx.get("config_validator") is ConfigOverrideValidator:
+		config_validator = ctx["config_validator"] as ConfigOverrideValidator
+	elif config_validator == null and get_parent() != null and get_parent().get("config_validator") is ConfigOverrideValidator:
+		config_validator = get_parent().get("config_validator") as ConfigOverrideValidator
+	if ctx.get("audio_bridge") is WorldAudioBridge:
+		audio_bridge = ctx["audio_bridge"] as WorldAudioBridge
+	elif audio_bridge == null and get_parent() != null and get_parent().get("audio_bridge") is WorldAudioBridge:
+		audio_bridge = get_parent().get("audio_bridge") as WorldAudioBridge
 	if ctx.get("player_grid_provider") is Callable:
 		_player_grid_provider = ctx["player_grid_provider"] as Callable
 		screens_host.manage_mouse_mode = manage_mouse_mode
@@ -602,6 +654,9 @@ func bind_world(ctx: Dictionary) -> void:
 	# 11. Wave 4 Cartography & Astronomy HUD Pill sync
 	if show_atlas_pill or route_open_map_to_atlas:
 		sync_atlas_and_astronomy(false)
+
+	# 12. Wave 5 Live G-48 CalendarSeasonHud binding & refresh
+	sync_season_calendar_hud(true)
 
 	_layout_hud()
 	_sync_suppression()
@@ -920,6 +975,13 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 		astronomy_sim.register_slot(p_slot, "Slot_%d" % p_slot, _codex_skin_id if _codex_skin_id != "dark" else "hearthfolk")
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
 		atlas_overlay.set_viewer_slot(p_slot)
+	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		calendar_season_hud.player_slot = p_slot
+		if config_validator != null:
+			calendar_season_hud.apply_client_prefs(config_validator, p_slot)
+		elif _prefs_store != null:
+			calendar_season_hud.apply_client_prefs(_prefs_store, p_slot)
+		sync_season_calendar_hud(false)
 	if show_atlas_pill:
 		refresh_atlas_pill()
 	_sync_suppression()
@@ -948,6 +1010,12 @@ func set_culture_context(
 		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
 		atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		_season_hud_culture_override = ""
+		var csh_cult := p_settlement_culture if p_settlement_culture.strip_edges() != "" else p_origin_culture
+		var csh_skin := "dark" if p_dark_place else (csh_cult if csh_cult.strip_edges() != "" else "hearthfolk")
+		calendar_season_hud.set_culture(csh_cult if csh_cult.strip_edges() != "" else "hearthfolk", false)
+		calendar_season_hud.apply_skin(csh_skin, clampf(text_scale * 0.85, 0.85, 1.45), clampf(calendar_season_hud.ui_scale, 0.75, 1.5), int(_effective_viewport_size().y), rot_eff)
 	_layout_hud()
 
 
@@ -969,6 +1037,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 				screens_host.is_rot_site,
 				text_scale
 			)
+			if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+				calendar_season_hud.apply_client_prefs(prefs_store, player_slot)
 			_layout_hud()
 	if _built and music_director != null and is_instance_valid(music_director):
 		var was_muted := AudioServer.is_bus_mute(0)
@@ -989,6 +1059,8 @@ func update_calendar_from_tick(tick: int, place_name: String = "", extra: Dictio
 	var snap: Dictionary = calendar_hud.update_from_tick(tick, place_name, extra)
 	if show_atlas_pill:
 		_sync_atlas_pill_if_changed()
+	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		sync_season_calendar_hud(false, tick)
 	_layout_hud()
 	return snap
 
@@ -1000,6 +1072,9 @@ func update_calendar_from_chronicle(chronicle: Object, place_name: String = "", 
 	var snap: Dictionary = calendar_hud.update_from_chronicle(chronicle, place_name, extra)
 	if show_atlas_pill:
 		_sync_atlas_pill_if_changed()
+	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		var ctick := int(chronicle.call(&"get_tick")) if (chronicle != null and chronicle.has_method(&"get_tick")) else _current_tick_for_sims()
+		sync_season_calendar_hud(false, ctick)
 	_layout_hud()
 	return snap
 
@@ -1127,6 +1202,7 @@ func set_dev_console_open(open_now: bool) -> bool:
 		_syncing_modals = false
 	_dev_console_open = open_now
 	dev_console.set_open(open_now)
+	play_ui_foley(&"click" if open_now else &"panel_close")
 	_layout_hud()
 	_sync_console_mouse_mode(open_now)
 	_sync_suppression()
@@ -1256,11 +1332,11 @@ func _current_tick_for_sims() -> int:
 	return 1440
 
 
-## Lazily builds and caches the live 7-chapter WorldCodexModel (545+ entries incl. Institutions & Realms).
+## Lazily builds and caches the live 10-chapter WorldCodexModel (817+ entries incl. Institutions, Craftworks, Civic & Almanac).
 func ensure_codex_model() -> WorldCodexModel:
 	_ensure_built()
 	if codex_model == null:
-		codex_model = WorldCodexModelT.new(_world_seed_for_sims(), _chronicle_ref, true, "", true)
+		codex_model = WorldCodexModelT.new(_world_seed_for_sims(), _chronicle_ref, true, "", true, true)
 		codex_model.attach_notice_feed(_notice_feed)
 	codex_model.register_slot(player_slot)
 	# Auto-discover the player's local biome & starter world architecture for living field-note discovery.
@@ -1319,7 +1395,9 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 
 	var neutral_th := UiSkin.build_theme("neutral", text_scale, int(_effective_viewport_size().y))
 	var top_lbl := Label.new()
-	top_lbl.text = "IN-WORLD ILLUSTRATED CODEX · SLOT %d · %d LIVE ENTRIES" % [player_slot, model.total_entry_count()]
+	top_lbl.text = "IN-WORLD ILLUSTRATED CODEX · SLOT %d · %d LIVE ENTRIES · %d CHAPTERS" % [
+		player_slot, model.total_entry_count(), model.get_chapter_order().size(),
+	]
 	top_lbl.theme = neutral_th
 	top_lbl.theme_type_variation = &"SectionLabel"
 	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1402,6 +1480,7 @@ func open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
 	if norm_ch in valid_chapters:
 		scr.select_chapter(norm_ch)
 	_set_codex_visible_internal(true)
+	play_ui_foley(&"parchment_turn")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()
 	codex_toggled.emit(player_slot, true)
@@ -1420,6 +1499,7 @@ func close_codex() -> Dictionary:
 	if not _codex_open:
 		return {"ok": true, "open": false}
 	_set_codex_visible_internal(false)
+	play_ui_foley(&"panel_close")
 	_sync_console_mouse_mode(false)
 	_sync_suppression()
 	codex_toggled.emit(player_slot, false)
@@ -1593,6 +1673,7 @@ func open_notice_board(contract_id: int = 0) -> Dictionary:
 	if contract_id != 0:
 		nb.select_contract(contract_id)
 	_set_notice_board_visible_internal(true)
+	play_ui_foley(&"panel_open")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()
 	notice_board_toggled.emit(player_slot, true)
@@ -1611,6 +1692,7 @@ func close_notice_board() -> Dictionary:
 	if not _notice_board_open:
 		return {"ok": true, "open": false}
 	_set_notice_board_visible_internal(false)
+	play_ui_foley(&"panel_close")
 	_sync_console_mouse_mode(false)
 	_sync_suppression()
 	notice_board_toggled.emit(player_slot, false)
@@ -1826,6 +1908,7 @@ func _on_screens_host_opened(sl: int, sid: StringName) -> void:
 		if _atlas_open:
 			_set_atlas_visible_internal(false)
 	_sync_suppression()
+	play_ui_foley(&"panel_open")
 	screen_opened.emit(sl, sid)
 
 
@@ -1833,6 +1916,7 @@ func _on_screens_host_closed(sl: int, prev: StringName) -> void:
 	if sl != player_slot:
 		return
 	_sync_suppression()
+	play_ui_foley(&"panel_close")
 	screen_closed.emit(sl, prev)
 
 
@@ -1887,11 +1971,18 @@ func _sync_suppression() -> void:
 	if notice_toast_bar != null:
 		notice_toast_bar.set_suppressed(_hud_suppressed)
 
-	# 3. Optional CalendarHud hide during modals + Astronomy/Cartography HUD Pill
+	# 3. Optional CalendarHud hide during modals + Astronomy/Cartography HUD Pill + G-48 CalendarSeasonHud
 	if calendar_hud != null and hide_calendar_in_modals:
 		calendar_hud.visible = not _hud_suppressed
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
 		atlas_status_pill.visible = show_atlas_pill and (not _hud_suppressed) and (not _photo_mode_open) and (not _atlas_open)
+	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		calendar_season_hud.set_paused_hidden(_pause_open)
+		calendar_season_hud.set_photo_mode_hidden(_photo_mode_open)
+		var modal_hide_csh := (not show_season_calendar_hud) or _dialogue_open or scr_open or _dev_console_open or _codex_open or _notice_board_open or _atlas_open
+		calendar_season_hud.set_modal_hidden(modal_hide_csh)
+		if _season_hud_host != null and is_instance_valid(_season_hud_host):
+			_season_hud_host.visible = calendar_season_hud.visible
 
 	# 4. Registered world HUD prompts
 	if _hud_suppressed != prev_suppressed:
@@ -2163,12 +2254,28 @@ func _layout_hud() -> void:
 		dev_console.rotation = 0.0
 
 	# 4. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (ZERO overlap!)
+	var pill_bottom: float = 16.0
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
 		var pill_w: float = clampf(vs.x * 0.30, 340.0, 470.0)
 		var pill_h: float = 34.0
 		atlas_status_pill.position = Vector2((vs.x - pill_w) * 0.5, 16.0)
 		atlas_status_pill.size = Vector2(pill_w, pill_h)
 		atlas_status_pill.rotation = 0.0
+		pill_bottom = atlas_status_pill.position.y + pill_h
+
+	# 5. Live G-48 CalendarSeasonHud Ribbon tucked cleanly in the center gap below Atlas Pill (ZERO overlap!)
+	if _season_hud_host != null and is_instance_valid(_season_hud_host) and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		var left_clear: float = clampf(vs.x * 0.30, 380.0, 520.0) + 28.0
+		var right_limit: float = (calendar_hud.position.x - 14.0) if calendar_hud != null else (vs.x - 20.0)
+		var avail_w: float = maxf(460.0, right_limit - left_clear)
+		var csh_w: float = minf(avail_w, clampf(vs.x * 0.43, 648.0, 700.0))
+		var csh_x: float = left_clear + maxf(0.0, (avail_w - csh_w) * 0.5)
+		var csh_y: float = (pill_bottom + 6.0) if show_atlas_pill else 16.0
+		_season_hud_host.position = Vector2(csh_x, csh_y)
+		_season_hud_host.custom_minimum_size = Vector2(csh_w, 0.0)
+		_season_hud_host.size = Vector2(csh_w, 0.0)
+		_season_hud_host.rotation = 0.0
+		calendar_season_hud.rotation = 0.0
 
 
 func is_all_upright() -> bool:
@@ -4490,6 +4597,7 @@ func open_atlas() -> Dictionary:
 	ov.set_place_name(_last_place_name)
 	ov.refresh()
 	_set_atlas_visible_internal(true)
+	play_ui_foley(&"panel_open")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()
 	atlas_toggled.emit(player_slot, true)
@@ -4506,6 +4614,7 @@ func close_atlas() -> Dictionary:
 	if not _atlas_open:
 		return {"ok": true, "open": false}
 	_set_atlas_visible_internal(false)
+	play_ui_foley(&"panel_close")
 	_sync_console_mouse_mode(false)
 	_sync_suppression()
 	if show_atlas_pill:
@@ -4546,6 +4655,8 @@ func survey_area_for_slot(gx_override: int = -1, gz_override: int = -1) -> Dicti
 		atlas_overlay.refresh()
 	if show_atlas_pill:
 		refresh_atlas_pill()
+	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		sync_season_calendar_hud(false, _astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims())
 	return {
 		"ok": bool(res.get("ok", false)),
 		"player_slot": player_slot,
@@ -4811,6 +4922,8 @@ func _cmd_sky(args: Array[String], _c: DevConsole) -> Dictionary:
 		atlas_overlay.refresh()
 	if show_atlas_pill:
 		refresh_atlas_pill()
+	if show_season_calendar_hud and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
+		sync_season_calendar_hud(false, _astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims())
 
 	var eph := asim.get_current_ephemeris()
 	var ev: Dictionary = eph.get("events", {}) as Dictionary
@@ -5306,5 +5419,671 @@ func _cmd_roads(args: Array[String], _c: DevConsole) -> Dictionary:
 			"biome_id": String(wt.get("biome_id", biome_arg)),
 			"weights": weights,
 			"state_hash": sh,
+		},
+	}
+
+
+# ------------------------------------------------------------------------------
+# Wave 5 Live Integration: CalendarSeasonHud (G-48), ConfigOverrideValidator
+# (Gap #10), 146/146 SoundBank/WorldAudioBridge UI Foley & 70 Live Subsystems
+# ------------------------------------------------------------------------------
+
+const _WAVE5_PILLAR_DEFS: Array[Dictionary] = [
+	# Craftworks & Arts (14)
+	{"id": "horology", "title": "Horology & Bellfounding", "domain": "craftworks", "chapter": "craftworks", "sim_class": "HorologyBellSim", "script": "res://crafting/horology/horology_bell_sim.gd"},
+	{"id": "armoury", "title": "Royal Armoury & Plate", "domain": "craftworks", "chapter": "craftworks", "sim_class": "RoyalArmourySim", "script": "res://crafting/armoury/royal_armoury_sim.gd"},
+	{"id": "ceramics", "title": "Ceramics & Majolica", "domain": "craftworks", "chapter": "craftworks", "sim_class": "CeramicsMajolicaSim", "script": "res://crafting/ceramics/ceramics_majolica_sim.gd"},
+	{"id": "papermill", "title": "Papermills & Vellum", "domain": "craftworks", "chapter": "craftworks", "sim_class": "PapermillVellumSim", "script": "res://crafting/papermills/papermill_vellum_sim.gd"},
+	{"id": "luthiers", "title": "Luthiers & Pipe Organs", "domain": "craftworks", "chapter": "craftworks", "sim_class": "LuthierOrganSim", "script": "res://crafting/luthiers/luthier_organ_sim.gd"},
+	{"id": "optics", "title": "Optics & Lighthouses", "domain": "craftworks", "chapter": "craftworks", "sim_class": "OpticsLensSim", "script": "res://crafting/optics/optics_sim.gd"},
+	{"id": "tannery", "title": "Tannery & Saddlery", "domain": "craftworks", "chapter": "craftworks", "sim_class": "TannerySaddlerySim", "script": "res://crafting/tannery/tannery_saddlery_sim.gd"},
+	{"id": "wheelwright", "title": "Wheelwrights & Coaches", "domain": "craftworks", "chapter": "craftworks", "sim_class": "WheelwrightCarriageSim", "script": "res://crafting/wheelwrights/wheelwright_sim.gd"},
+	{"id": "chandlers", "title": "Wax Chandlers & Perfumery", "domain": "craftworks", "chapter": "craftworks", "sim_class": "ChandlersPerfumerySim", "script": "res://crafting/chandlers/chandlers_perfumery_sim.gd"},
+	{"id": "goldsmiths", "title": "Goldsmiths & Lapidary", "domain": "craftworks", "chapter": "craftworks", "sim_class": "GoldsmithLapidarySim", "script": "res://crafting/goldsmiths/goldsmith_lapidary_sim.gd"},
+	{"id": "sculptors", "title": "Marble Sculptors & Bronze", "domain": "craftworks", "chapter": "craftworks", "sim_class": "SculptorFoundrySim", "script": "res://crafting/sculptors/sculptor_foundry_sim.gd"},
+	{"id": "fresco", "title": "Buon Fresco & Illumination", "domain": "craftworks", "chapter": "craftworks", "sim_class": "BuonFrescoSim", "script": "res://crafting/frescoes/buon_fresco_sim.gd"},
+	{"id": "glassworks", "title": "Forestry & Crown Glassworks", "domain": "craftworks", "chapter": "craftworks", "sim_class": "ForestryGlassworksSim", "script": "res://livelihoods/forestry/forestry_glassworks_sim.gd"},
+	{"id": "textiles", "title": "Textiles & Sericulture", "domain": "craftworks", "chapter": "craftworks", "sim_class": "TextileSumptuarySim", "script": "res://livelihoods/textiles/textile_sumptuary_sim.gd"},
+	# Civic, Governance, Medicine, Faith & Agrarian Livelihoods (22)
+	{"id": "monasteries", "title": "Monastic Abbeys & Cloisters", "domain": "civic", "chapter": "livelihoods", "sim_class": "MonasticAbbeySim", "script": "res://world/monasteries/monastic_abbey_sim.gd"},
+	{"id": "medicine", "title": "Plague Medicine & Physick", "domain": "civic", "chapter": "livelihoods", "sim_class": "PlagueMedicineSim", "script": "res://people/medicine/plague_medicine_sim.gd"},
+	{"id": "mills", "title": "Hydropower Mills & Weirs", "domain": "civic", "chapter": "livelihoods", "sim_class": "HydropowerMillsSim", "script": "res://livelihoods/mills/hydropower_mills_sim.gd"},
+	{"id": "mint", "title": "Royal Mint & Coinage", "domain": "civic", "chapter": "livelihoods", "sim_class": "RoyalMintSim", "script": "res://economy/mint/royal_mint_sim.gd"},
+	{"id": "saltworks", "title": "Saltworks & Coastal Fisheries", "domain": "civic", "chapter": "livelihoods", "sim_class": "SaltworksFisherySim", "script": "res://livelihoods/saltworks/saltworks_fishery_sim.gd"},
+	{"id": "universities", "title": "Scholastic Universities", "domain": "civic", "chapter": "livelihoods", "sim_class": "UniversityScholasticSim", "script": "res://world/universities/university_scholastic_sim.gd"},
+	{"id": "cathedrals", "title": "Cathedral Megaprojects", "domain": "civic", "chapter": "livelihoods", "sim_class": "CathedralMegaprojectSim", "script": "res://world/cathedrals/cathedral_megaproject_sim.gd"},
+	{"id": "judiciary", "title": "Royal Assize Judiciary", "domain": "civic", "chapter": "livelihoods", "sim_class": "RoyalAssizeSim", "script": "res://politics/judiciary/royal_assize_sim.gd"},
+	{"id": "viticulture", "title": "Viticulture & Estates", "domain": "civic", "chapter": "livelihoods", "sim_class": "ViticultureSim", "script": "res://livelihoods/viticulture/viticulture_sim.gd"},
+	{"id": "archery", "title": "Shire Archery Militia", "domain": "civic", "chapter": "livelihoods", "sim_class": "ArcheryMilitiaSim", "script": "res://combat/archery/archery_militia_sim.gd"},
+	{"id": "chivalric", "title": "Chivalric Orders", "domain": "civic", "chapter": "livelihoods", "sim_class": "ChivalricOrderSim", "script": "res://combat/chivalry/chivalric_order_sim.gd"},
+	{"id": "tournaments", "title": "Grand Tournaments & Jousts", "domain": "civic", "chapter": "livelihoods", "sim_class": "GrandTournamentSim", "script": "res://combat/tournaments/grand_tournament_sim.gd"},
+	{"id": "cadastral", "title": "Cadastral Domesday Rolls", "domain": "civic", "chapter": "livelihoods", "sim_class": "CadastralDomesdaySim", "script": "res://politics/cadastral/cadastral_domesday_sim.gd"},
+	{"id": "siege", "title": "Siege Fortifications", "domain": "civic", "chapter": "livelihoods", "sim_class": "SiegeFortificationSim", "script": "res://combat/fortifications/siege_fortification_sim.gd"},
+	{"id": "banquets", "title": "Royal Banquets & Courts", "domain": "civic", "chapter": "livelihoods", "sim_class": "RoyalBanquetSim", "script": "res://livelihoods/banquets/royal_banquet_sim.gd"},
+	{"id": "apiaries", "title": "Royal Apiaries & Mead", "domain": "civic", "chapter": "livelihoods", "sim_class": "RoyalApiarySim", "script": "res://livelihoods/apiaries/royal_apiary_sim.gd"},
+	{"id": "icehouses", "title": "Royal Icehouses & Cellars", "domain": "civic", "chapter": "livelihoods", "sim_class": "RoyalIcehouseSim", "script": "res://livelihoods/icehouses/royal_icehouse_sim.gd"},
+	{"id": "distilleries", "title": "Highland Distilleries", "domain": "civic", "chapter": "livelihoods", "sim_class": "DistilleryAquavitaeSim", "script": "res://livelihoods/distilleries/distillery_aquavitae_sim.gd"},
+	{"id": "orangeries", "title": "Botanical Orangeries", "domain": "civic", "chapter": "livelihoods", "sim_class": "BotanicalOrangerySim", "script": "res://livelihoods/orangeries/botanical_orangery_sim.gd"},
+	{"id": "polders", "title": "Coastal Polders & Dykes", "domain": "civic", "chapter": "livelihoods", "sim_class": "PolderDykeSim", "script": "res://livelihoods/polders/polder_dyke_sim.gd"},
+	{"id": "bathhouses", "title": "Thermal Bathhouses", "domain": "civic", "chapter": "livelihoods", "sim_class": "ThermalBathhouseSim", "script": "res://world/baths/thermal_bathhouse_sim.gd"},
+	{"id": "amber", "title": "Baltic Amber & Red Coral", "domain": "civic", "chapter": "livelihoods", "sim_class": "AmberCoralSim", "script": "res://livelihoods/amber/amber_coral_sim.gd"},
+	# Wayfaring, Seas, Trade & Spectacle (12)
+	{"id": "shipyards", "title": "Shipyards & Armadas", "domain": "wayfaring", "chapter": "almanac", "sim_class": "ShipyardArmadaSim", "script": "res://world/shipyards/shipyard_armada_sim.gd"},
+	{"id": "salvage", "title": "Shipwreck Salvage & Bells", "domain": "wayfaring", "chapter": "almanac", "sim_class": "ShipwreckSalvageSim", "script": "res://world/salvage/shipwreck_salvage_sim.gd"},
+	{"id": "troupes", "title": "Travelling Troupes & Players", "domain": "wayfaring", "chapter": "almanac", "sim_class": "TravellingTroupeSim", "script": "res://world/troupes/travelling_troupe_sim.gd"},
+	{"id": "postroads", "title": "Royal Post-Roads & Relays", "domain": "wayfaring", "chapter": "almanac", "sim_class": "PostRoadsSim", "script": "res://travel/postroads/post_roads_sim.gd"},
+	{"id": "expeditions", "title": "Wilderness Expeditions", "domain": "wayfaring", "chapter": "almanac", "sim_class": "WildernessExpeditionSim", "script": "res://travel/expeditions/wilderness_expedition_sim.gd"},
+	{"id": "menageries", "title": "Royal Menageries", "domain": "wayfaring", "chapter": "almanac", "sim_class": "RoyalMenagerieSim", "script": "res://world/menagerie/royal_menagerie_sim.gd"},
+	{"id": "beacons", "title": "Signal Beacons & Semaphores", "domain": "wayfaring", "chapter": "almanac", "sim_class": "SignalRelaySim", "script": "res://travel/signals/signal_relay_sim.gd"},
+	{"id": "caravanserais", "title": "Caravanserais & Waystations", "domain": "wayfaring", "chapter": "almanac", "sim_class": "CaravanseraiSim", "script": "res://travel/caravanserai/caravanserai_sim.gd"},
+	{"id": "canals", "title": "Pound-Lock Canals & Barges", "domain": "wayfaring", "chapter": "almanac", "sim_class": "CanalLocksSim", "script": "res://travel/canals/canal_locks_sim.gd"},
+	{"id": "pageants", "title": "Royal Pageants & Pyrotechnics", "domain": "wayfaring", "chapter": "almanac", "sim_class": "PageantFireworksSim", "script": "res://world/pageants/pageant_fireworks_sim.gd"},
+	{"id": "bridges", "title": "Stone Bridges & Tolls", "domain": "wayfaring", "chapter": "almanac", "sim_class": "StoneBridgeSim", "script": "res://world/bridges/stone_bridge_sim.gd"},
+	{"id": "hospices", "title": "Alpine Hospices & Mountain Passes", "domain": "wayfaring", "chapter": "almanac", "sim_class": "AlpineHospiceSim", "script": "res://travel/alpine/alpine_hospice_sim.gd"},
+]
+
+
+func bind_audio_bridge(p_bridge: WorldAudioBridge) -> void:
+	_ensure_built()
+	audio_bridge = p_bridge
+	if p_bridge != null and _sound_bank == null and p_bridge.sound_bank != null:
+		_sound_bank = p_bridge.sound_bank
+
+
+func bind_config_validator(p_validator: ConfigOverrideValidator) -> void:
+	_ensure_built()
+	config_validator = p_validator
+	if calendar_season_hud != null and is_instance_valid(calendar_season_hud) and config_validator != null:
+		calendar_season_hud.apply_client_prefs(config_validator, player_slot)
+
+
+func ensure_config_validator() -> ConfigOverrideValidator:
+	if config_validator == null:
+		config_validator = ConfigOverrideValidatorT.new(true)
+	return config_validator
+
+
+## Dispatches real on-disk .mp3 UI foley via WorldAudioBridge / SoundBank while preserving headless mute.
+func play_ui_foley(action: StringName, volume_db: float = 0.0) -> Dictionary:
+	var was_muted := AudioServer.is_bus_mute(0)
+	var receipt: Dictionary = {"ok": false, "action": String(action), "source": "none"}
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		receipt = audio_bridge.on_ui_event(action, player_slot, volume_db)
+	elif _sound_bank != null and is_instance_valid(_sound_bank):
+		receipt = _sound_bank.play_ui(action, _world_seed_for_sims(), player_slot, SoundBank.BUS_SFX, volume_db, 1.0)
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	if bool(receipt.get("ok", false)) or receipt.has("resolved_name"):
+		_ui_audio_play_count += 1
+		_last_ui_audio_receipt = receipt.duplicate(true)
+		ui_audio_played.emit(player_slot, action, _last_ui_audio_receipt)
+	return receipt
+
+
+func get_ui_audio_stats() -> Dictionary:
+	return {
+		"play_count": _ui_audio_play_count,
+		"last_receipt": _last_ui_audio_receipt.duplicate(true),
+		"has_audio_bridge": audio_bridge != null and is_instance_valid(audio_bridge),
+		"has_sound_bank": _sound_bank != null and is_instance_valid(_sound_bank),
+	}
+
+
+## Audits all 146/146 canonical cues in SoundBank to confirm every .mp3 loads cleanly from disk.
+func audit_sound_bank_pack() -> Dictionary:
+	var was_muted := AudioServer.is_bus_mute(0)
+	var bank: SoundBank = _sound_bank
+	if bank == null and audio_bridge != null and is_instance_valid(audio_bridge):
+		bank = audio_bridge.sound_bank
+	if bank == null or not is_instance_valid(bank):
+		if was_muted or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+		return {"ok": false, "error": "SoundBank not bound", "total_cues": 0, "disk_cues": 0, "missing_cues": []}
+	var cues := bank.existing_cues()
+	var disk_count := 0
+	var proc_count := 0
+	var missing_cues: Array[String] = []
+	var by_kind: Dictionary = {}
+	for cue: StringName in cues:
+		var info := bank.resolve_stream_info(cue, _world_seed_for_sims(), player_slot, 0)
+		var src := String(info.get("source", ""))
+		var st: Variant = info.get("stream", null)
+		var kd := String(info.get("kind", "sfx"))
+		by_kind[kd] = int(by_kind.get(kd, 0)) + 1
+		if src == "disk" and st != null:
+			disk_count += 1
+		elif st != null:
+			proc_count += 1
+			missing_cues.append(String(cue))
+		else:
+			missing_cues.append(String(cue))
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	return {
+		"ok": cues.size() >= 146 and disk_count == cues.size() and missing_cues.is_empty(),
+		"total_cues": cues.size(),
+		"disk_cues": disk_count,
+		"procedural_fallbacks": proc_count,
+		"missing_cues": missing_cues,
+		"by_kind": by_kind,
+		"ui_foley_plays": _ui_audio_play_count,
+		"bus_status": bank.bus_status(),
+	}
+
+
+func _on_season_almanac_toggled(expanded: bool) -> void:
+	play_ui_foley(&"parchment_turn")
+	_layout_hud()
+	season_almanac_toggled.emit(player_slot, expanded)
+
+
+## Synchronizes the mounted G-48 CalendarSeasonHud ribbon & 4-season almanac with live world sims.
+func sync_season_calendar_hud(rebind_skin: bool = false, tick_override: int = -1) -> Dictionary:
+	_ensure_built()
+	if calendar_season_hud == null or not is_instance_valid(calendar_season_hud):
+		return {"ok": false, "error": "CalendarSeasonHud unavailable"}
+	var asim := ensure_astronomy_sim()
+	var cult := _season_hud_culture_override if _season_hud_culture_override != "" else _current_culture_for_sims()
+	var pname := _last_place_name if _last_place_name != "" else "Alderbrook"
+	var eff_tick := tick_override if tick_override >= 0 else (_astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims())
+	if tick_override >= 0 and _astro_preview_tick < 0:
+		asim.set_time(eff_tick, _current_weather_state_for_sims())
+	var saved_w_tick := -1
+	if weather_sim != null and _astro_preview_tick >= 0 and weather_sim.current_tick != eff_tick:
+		saved_w_tick = weather_sim.current_tick
+		weather_sim.current_tick = eff_tick
+	calendar_season_hud.bind_systems(
+		weather_sim,
+		asim,
+		cult,
+		pname,
+		_settlement_id_ref,
+		_world_seed_for_sims(),
+		player_slot
+	)
+	calendar_season_hud.current_tick = maxi(0, eff_tick)
+	if rebind_skin:
+		var dark_on := screens_host != null and screens_host.is_dark_place
+		var rot_on := screens_host != null and screens_host.is_rot_site
+		var skin_id := "dark" if dark_on else (cult if cult != "" else "hearthfolk")
+		if config_validator != null:
+			calendar_season_hud.apply_client_prefs(config_validator, player_slot)
+		elif _prefs_store != null:
+			calendar_season_hud.apply_client_prefs(_prefs_store, player_slot)
+		calendar_season_hud.apply_skin(skin_id, clampf(text_scale * 0.85, 0.85, 1.45), 0.85, int(_effective_viewport_size().y), rot_on)
+	var st := calendar_season_hud.refresh()
+	if saved_w_tick >= 0 and weather_sim != null:
+		weather_sim.current_tick = saved_w_tick
+	_layout_hud()
+	return st
+
+
+func toggle_season_almanac(force_state: Variant = null) -> Dictionary:
+	_ensure_built()
+	if calendar_season_hud == null or not is_instance_valid(calendar_season_hud):
+		return {"ok": false, "error": "CalendarSeasonHud unavailable"}
+	if force_state is bool:
+		calendar_season_hud.set_almanac_expanded(bool(force_state))
+	else:
+		calendar_season_hud.toggle_almanac()
+	var st := calendar_season_hud.refresh()
+	_layout_hud()
+	return {"ok": true, "expanded": calendar_season_hud.almanac_expanded, "state": st}
+
+
+func _find_wave5_pillar_def(pillar_id: String) -> Dictionary:
+	var key := pillar_id.strip_edges().to_lower()
+	for d: Dictionary in _WAVE5_PILLAR_DEFS:
+		if String(d["id"]) == key:
+			return d
+	return {}
+
+
+## Lazily instantiates and binds any of the 48 post-Wave-4 living-world pillar simulators.
+func ensure_pillar_sim(pillar_id: String) -> Object:
+	var key := pillar_id.strip_edges().to_lower()
+	if _pillar_sims.has(key) and _pillar_sims[key] != null:
+		return _pillar_sims[key] as Object
+	var pdef := _find_wave5_pillar_def(key)
+	if pdef.is_empty():
+		return null
+	var spath := String(pdef["script"])
+	if not ResourceLoader.exists(spath):
+		return null
+	var scr: Variant = ResourceLoader.load(spath)
+	if not (scr is Script):
+		return null
+	var sim_yr := int(_chronicle_ref.call(&"get_year")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_year")) else 118
+	var sim_obj: Object = (scr as Script).call(&"new", _world_seed_for_sims(), _current_tick_for_sims(), maxi(1, sim_yr))
+	if sim_obj == null:
+		return null
+	if _notice_feed != null and sim_obj.has_method(&"attach_notice_feed"):
+		sim_obj.call(&"attach_notice_feed", _notice_feed)
+	if _chronicle_ref != null:
+		if sim_obj.has_method(&"sync_from_chronicle"):
+			sim_obj.call(&"sync_from_chronicle", _chronicle_ref)
+		elif sim_obj.has_method(&"bind_chronicle"):
+			sim_obj.call(&"bind_chronicle", _chronicle_ref)
+	_pillar_sims[key] = sim_obj
+	return sim_obj
+
+
+func _summarize_pillar_sim(pillar_id: String, pdef: Dictionary, sim_obj: Object) -> Dictionary:
+	var sh := String(sim_obj.call(&"state_hash")) if sim_obj.has_method(&"state_hash") else ""
+	var metrics: Array[String] = []
+	if sim_obj.has_method(&"export_state_dict"):
+		var raw_s: Variant = sim_obj.call(&"export_state_dict")
+		if raw_s is Dictionary:
+			var sd: Dictionary = raw_s as Dictionary
+			var skeys: Array[String] = []
+			for k_v: Variant in sd.keys():
+				skeys.append(String(k_v))
+			skeys.sort()
+			for sk: String in skeys:
+				if sk in ["format", "version", "world_seed", "seed", "tick", "current_tick", "year", "current_year", "checksum", "state_hash"]:
+					continue
+				var v: Variant = sd[sk]
+				if v is Dictionary and not (v as Dictionary).is_empty():
+					metrics.append("%s=%d" % [sk, (v as Dictionary).size()])
+				elif v is Array and not (v as Array).is_empty():
+					metrics.append("%s=%d" % [sk, (v as Array).size()])
+				if metrics.size() >= 4:
+					break
+	var metric_str := " | ".join(metrics) if not metrics.is_empty() else "chronicle_bound=true"
+	var title := String(pdef.get("title", pillar_id))
+	var cls := String(pdef.get("sim_class", ""))
+	var chapter := String(pdef.get("chapter", "craftworks"))
+	return {
+		"ok": true,
+		"lines": [
+			"%s (%s) [slot %d]: %s | hash=%s" % [
+				title, cls, player_slot, metric_str, sh.substr(0, 12),
+			],
+		],
+		"data": {
+			"id": pillar_id,
+			"title": title,
+			"domain": String(pdef.get("domain", "world")),
+			"chapter": chapter,
+			"sim_class": cls,
+			"player_slot": player_slot,
+			"metrics": metrics,
+			"state_hash": sh,
+		},
+	}
+
+
+func _inspect_wave5_pillar(pillar_id: String, _args: Array[String], _c: DevConsole) -> Dictionary:
+	var pdef := _find_wave5_pillar_def(pillar_id)
+	if pdef.is_empty():
+		return {"ok": false, "error": "unknown living-world pillar '%s'" % pillar_id}
+	var sim_obj := ensure_pillar_sim(pillar_id)
+	if sim_obj == null:
+		return {"ok": false, "error": "failed to instantiate pillar '%s' (%s)" % [pillar_id, String(pdef.get("sim_class", ""))]}
+	return _summarize_pillar_sim(pillar_id, pdef, sim_obj)
+
+
+func _register_wave5_console_commands() -> void:
+	if dev_console == null:
+		return
+
+	dev_console.register_command(
+		"pillars",
+		"pillars [domain|query]",
+		"List all 70 live registered world subsystems grouped by domain.",
+		_cmd_pillars
+	)
+	dev_console.register_command(
+		"pillar",
+		"pillar <id> [args...]",
+		"Inspect or trigger any live registered subsystem (70+ pillars).",
+		_cmd_pillar
+	)
+	dev_console.register_command(
+		"calendar",
+		"calendar [status|almanac|open|close|spring|summer|autumn|winter|culture <id>]",
+		"Inspect & drive the live G-48 CalendarSeasonHud ribbon & 4-Season Almanac.",
+		_cmd_calendar
+	)
+	dev_console.register_command(
+		"config_audit",
+		"config_audit [status|test_clamp]",
+		"Inspect live Gap #10 ConfigOverrideValidator schemas, overrides & clamping diagnostics.",
+		_cmd_config_audit
+	)
+	dev_console.register_command(
+		"audio_audit",
+		"audio_audit [status|verify]",
+		"Audit all 146/146 on-disk MP3 SoundBank cues & WorldAudioBridge UI foley telemetry.",
+		_cmd_audio_audit
+	)
+	dev_console.register_command(
+		"codex_stats",
+		"codex_stats",
+		"Show complete 10-chapter (750+ entries) Illustrated World Codex breakdown.",
+		_cmd_codex_stats
+	)
+
+	# 1. Core Wave 5 Subsystems (4)
+	dev_console.register_subsystem("calendar_hud", {
+		"title": "Seasonal Calendar & Lunar Almanac (G-48)", "domain": "core", "chapter": "almanac",
+		"sim_class": "CalendarSeasonHud", "command": "calendar",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_calendar(a, c),
+	})
+	dev_console.register_subsystem("config_validator", {
+		"title": "Runtime Config Override Validator (Gap #10)", "domain": "core", "chapter": "almanac",
+		"sim_class": "ConfigOverrideValidator", "command": "config_audit",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_config_audit(a, c),
+	})
+	dev_console.register_subsystem("audio_bank", {
+		"title": "Unified SoundBank & WorldAudioBridge (146/146)", "domain": "core", "chapter": "almanac",
+		"sim_class": "SoundBank", "command": "audio_audit",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_audio_audit(a, c),
+	})
+	dev_console.register_subsystem("world_codex", {
+		"title": "Illustrated World Codex (10 Chapters / 750+)", "domain": "core", "chapter": "architecture",
+		"sim_class": "WorldCodexModel", "command": "codex_stats",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_codex_stats(a, c),
+	})
+
+	# 2. Wave 3 & Spatial Acoustics Subsystems (5)
+	dev_console.register_subsystem("acoustics", {
+		"title": "37-Biome Spatial Acoustics Director", "domain": "world", "chapter": "biomes",
+		"sim_class": "SpatialAcousticsDirector", "command": "soundscape",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_soundscape(a, c),
+	})
+	dev_console.register_subsystem("festivals", {
+		"title": "Festivals, Tourneys & Bardic Ballads", "domain": "world", "chapter": "almanac",
+		"sim_class": "FestivalTourneySim", "command": "festivals",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_festivals(a, c),
+	})
+	dev_console.register_subsystem("fauna", {
+		"title": "37-Biome Wildlife & Fauna Ecology", "domain": "world", "chapter": "wildlife",
+		"sim_class": "FaunaEcologySim", "command": "fauna",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_fauna(a, c),
+	})
+	dev_console.register_subsystem("botany", {
+		"title": "37-Biome Botany & Herbalism", "domain": "world", "chapter": "arcana",
+		"sim_class": "HerbalismSim", "command": "botany",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_botany(a, c),
+	})
+	dev_console.register_subsystem("caravans", {
+		"title": "Chronicle Trade Caravans & Toll Roads", "domain": "world", "chapter": "landmarks",
+		"sim_class": "CaravanRouteSim", "command": "caravans",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_caravans(a, c),
+	})
+
+	# 3. Wave 4 Institutions & Realms Subsystems (13)
+	var w4_specs: Array[Dictionary] = [
+		{"id": "cartography", "title": "Fog-of-War Cartography & Surveying", "cls": "CartographySim", "cmd": "atlas status", "fn": Callable(self, &"_cmd_atlas_inspect_only")},
+		{"id": "astronomy", "title": "Astronomy, Lunar Tides & Celestial Omens", "cls": "AstronomyOmensSim", "cmd": "sky", "fn": Callable(self, &"_cmd_sky")},
+		{"id": "guilds", "title": "Craft Guilds & Hallmarks", "cls": "CraftGuildSim", "cmd": "guilds", "fn": Callable(self, &"_cmd_guilds")},
+		{"id": "mercs", "title": "Mercenary Companies & War Contracts", "cls": "MercenaryCompanySim", "cmd": "mercs", "fn": Callable(self, &"_cmd_mercs")},
+		{"id": "library", "title": "Libraries, Printing Press & Forbidden Index", "cls": "LibraryPressSim", "cmd": "library", "fn": Callable(self, &"_cmd_library")},
+		{"id": "auctions", "title": "Market Auctions, Cartels & Futures", "cls": "MarketAuctionSim", "cmd": "auctions", "fn": Callable(self, &"_cmd_auctions")},
+		{"id": "estate", "title": "Manor Estates & Hearths", "cls": "ManorEstateSim", "cmd": "estate", "fn": Callable(self, &"_cmd_estate")},
+		{"id": "stables", "title": "Stables, Steeds & Falconry", "cls": "StablesFalconrySim", "cmd": "stables", "fn": Callable(self, &"_cmd_stables")},
+		{"id": "underworld", "title": "Underworld Syndicates & Vault Heists", "cls": "UnderworldHeistSim", "cmd": "underworld", "fn": Callable(self, &"_cmd_underworld")},
+		{"id": "academy", "title": "Arcane Academies & Ley Nodes", "cls": "ArcaneAcademySim", "cmd": "academy", "fn": Callable(self, &"_cmd_academy")},
+		{"id": "mining", "title": "Mining, Geological Strata & Foundries", "cls": "MiningFoundrySim", "cmd": "mining", "fn": Callable(self, &"_cmd_mining")},
+		{"id": "dynasties", "title": "Noble Dynasties & Succession Laws", "cls": "NobleDynastySim", "cmd": "dynasties", "fn": Callable(self, &"_cmd_dynasties")},
+		{"id": "roads", "title": "Road Encounter Director (37 Biomes)", "cls": "RoadEncounterDirector", "cmd": "roads", "fn": Callable(self, &"_cmd_roads")},
+	]
+	for sp: Dictionary in w4_specs:
+		var fn_cb: Callable = sp["fn"] as Callable
+		dev_console.register_subsystem(String(sp["id"]), {
+			"title": String(sp["title"]),
+			"domain": "institutions",
+			"chapter": "institutions",
+			"sim_class": String(sp["cls"]),
+			"command": String(sp["cmd"]),
+			"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return fn_cb.call(a, c) as Dictionary,
+		})
+
+	# 4. All 48 Post-Wave-4 Living-World Pillars (Craftworks 14 + Civic 22 + Wayfaring 12)
+	for pdef: Dictionary in _WAVE5_PILLAR_DEFS:
+		var pid := String(pdef["id"])
+		dev_console.register_subsystem(pid, {
+			"title": String(pdef["title"]),
+			"domain": String(pdef["domain"]),
+			"chapter": String(pdef["chapter"]),
+			"sim_class": String(pdef["sim_class"]),
+			"command": "pillar " + pid,
+			"inspector": Callable(self, &"_inspect_wave5_pillar"),
+		})
+
+
+func _cmd_atlas_inspect_only(args: Array[String], c: DevConsole) -> Dictionary:
+	var eff_args: Array[String] = args if not args.is_empty() else (["status"] as Array[String])
+	return _cmd_atlas(eff_args, c)
+
+
+func get_season_calendar_screen_rect() -> Rect2:
+	if calendar_season_hud == null or not is_instance_valid(calendar_season_hud):
+		return Rect2()
+	return calendar_season_hud.get_global_rect()
+
+
+func _cmd_pillars(args: Array[String], c: DevConsole) -> Dictionary:
+	var filt := args[0].strip_edges().to_lower() if not args.is_empty() else ""
+	var ids := c.list_subsystem_ids(filt)
+	var by_domain: Dictionary = {}
+	for sid: String in ids:
+		var meta := c.get_subsystem_meta(sid)
+		var dom := String(meta.get("domain", "world"))
+		if not by_domain.has(dom):
+			by_domain[dom] = [] as Array[String]
+		(by_domain[dom] as Array).append(sid)
+	var dkeys: Array[String] = []
+	for dk: Variant in by_domain.keys():
+		dkeys.append(String(dk))
+	dkeys.sort()
+	var lines: Array[String] = [
+		"Live World Subsystems [slot %d]: %d matching (%d total registered across %d domains)" % [
+			player_slot, ids.size(), c.subsystem_count(), c.list_subsystem_domains().size(),
+		],
+	]
+	for dk: String in dkeys:
+		var arr: Array = by_domain[dk] as Array
+		lines.append("  [%s] (%d): %s" % [dk.to_upper(), arr.size(), ", ".join(arr)])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"total_subsystems": c.subsystem_count(),
+			"matched_count": ids.size(),
+			"domains": dkeys,
+			"subsystem_ids": ids,
+			"by_domain": by_domain,
+		},
+	}
+
+
+func _cmd_pillar(args: Array[String], c: DevConsole) -> Dictionary:
+	if args.is_empty():
+		return _cmd_pillars([], c)
+	var pid := args[0].strip_edges().to_lower()
+	var rest: Array[String] = []
+	for i in range(1, args.size()):
+		rest.append(args[i])
+	return c.inspect_subsystem(pid, rest)
+
+
+func _cmd_calendar(args: Array[String], _c: DevConsole) -> Dictionary:
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if calendar_season_hud == null or not is_instance_valid(calendar_season_hud):
+		return {"ok": false, "error": "CalendarSeasonHud not mounted"}
+	if sub == "almanac":
+		toggle_season_almanac()
+	elif sub == "open":
+		toggle_season_almanac(true)
+	elif sub == "close":
+		toggle_season_almanac(false)
+	elif sub in ["spring", "summer", "autumn", "winter"]:
+		var season_day_map := {"spring": 14, "summer": 104, "autumn": 194, "winter": 284}
+		var base_year := maxi(0, _current_tick_for_sims() / (CalendarSeasonHud.DAYS_PER_YEAR * CalendarSeasonHud.TICKS_PER_DAY))
+		var target_tick := (base_year * CalendarSeasonHud.DAYS_PER_YEAR + int(season_day_map[sub])) * CalendarSeasonHud.TICKS_PER_DAY + 12 * CalendarSeasonHud.TICKS_PER_HOUR
+		if weather_sim != null:
+			weather_sim.advance_to_tick(target_tick)
+		_astro_preview_tick = target_tick
+		sync_season_calendar_hud(false, target_tick)
+	elif sub == "culture" and args.size() >= 2:
+		var cid := args[1].strip_edges().to_lower()
+		_season_hud_culture_override = cid
+		calendar_season_hud.set_culture(cid, true)
+	elif sub != "status":
+		return {"ok": false, "error": "usage: calendar [status|almanac|open|close|spring|summer|autumn|winter|culture <id>]"}
+
+	var st := sync_season_calendar_hud(false)
+	var hol: Dictionary = st.get("holiday_tracker", {}) as Dictionary
+	var next_hol := String(hol.get("primary_banner", "No Holiday"))
+	var omen_lbl := String(st.get("primary_omen", ""))
+	if omen_lbl == "":
+		omen_lbl = "Clear Heavens"
+	var lines: Array[String] = [
+		"CalendarSeasonHud (G-48) [slot %d]: %s %d %s Y%d · %s (%s) | Culture=%s | Almanac=%s" % [
+			player_slot,
+			String(st.get("season", "Spring")),
+			int(st.get("day", 1)),
+			String(st.get("month_name", "Firstthaw")),
+			int(st.get("year", 1)),
+			String(st.get("time_24h", "12:00")),
+			String(st.get("day_phase", "Noon")),
+			String(st.get("culture_id", calendar_season_hud.culture_id)),
+			"OPEN" if calendar_season_hud.almanac_expanded else "compact",
+		],
+		"  Weather=%s (%s) | Moon=%s (%d%%) | Omen=%s | Holiday=%s" % [
+			String(st.get("weather_label", st.get("weather_state", "Clear"))),
+			String(st.get("temp_str", "12.0°C")),
+			String(st.get("lunar_phase", "")).replace("_", " ").capitalize(),
+			int(st.get("lunar_illumination_pct", 0)),
+			omen_lbl,
+			next_hol,
+		],
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"visible": calendar_season_hud.visible,
+			"almanac_expanded": calendar_season_hud.almanac_expanded,
+			"season": String(st.get("season", "")),
+			"culture_id": String(st.get("culture_id", calendar_season_hud.culture_id)),
+			"weather_state": String(st.get("weather_state", "")),
+			"lunar_phase": String(st.get("lunar_phase", "")),
+			"primary_omen": omen_lbl,
+			"state": st,
+			"state_hash": RealmRng.hash_variant(st),
+		},
+	}
+
+
+func _cmd_config_audit(args: Array[String], _c: DevConsole) -> Dictionary:
+	var val := ensure_config_validator()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	var clamp_probe: Dictionary = {}
+	if sub == "test_clamp":
+		clamp_probe = val.validate_client_prefs(player_slot, {
+			"display.ui_scale": 9.9,
+			"accessibility.text_size": 0.1,
+			"unknown_probe_knob": 123,
+		}, true)
+	elif sub != "status":
+		return {"ok": false, "error": "usage: config_audit [status|test_clamp]"}
+	var summary := val.get_audit_summary()
+	var diags := val.get_last_diagnostics()
+	var lines: Array[String] = [
+		"ConfigOverrideValidator (Gap #10) [slot %d]: %d world knobs | %d client prefs (%d per-player, %d host) | collisions=%d" % [
+			player_slot,
+			int(summary.get("world_knob_count", 0)),
+			int(summary.get("client_pref_count", 0)),
+			int(summary.get("per_player_pref_count", 0)),
+			int(summary.get("host_pref_count", 0)),
+			int(summary.get("schema_collisions", 0)),
+		],
+		"  Active overrides=%d | Last diagnostics=%d | WorldFP=%s" % [
+			int(summary.get("active_world_overrides", 0)),
+			diags.size(),
+			String(summary.get("world_fingerprint", "")).substr(0, 12),
+		],
+	]
+	if not clamp_probe.is_empty():
+		lines.append("  Clamp probe: clamped=%s | unknown=%s" % [
+			str(clamp_probe.get("clamped_keys", [])),
+			str(clamp_probe.get("unknown_keys", [])),
+		])
+	return {
+		"ok": val.is_ready(),
+		"lines": lines,
+		"data": {
+			"ready": val.is_ready(),
+			"summary": summary,
+			"diagnostics_count": diags.size(),
+			"clamp_probe": clamp_probe,
+			"state_hash": String(summary.get("config_fingerprint", "")),
+		},
+	}
+
+
+func _cmd_audio_audit(args: Array[String], _c: DevConsole) -> Dictionary:
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "verify"]):
+		return {"ok": false, "error": "usage: audio_audit [status|verify]"}
+	var audit := audit_sound_bank_pack()
+	var foley_test := {}
+	if sub == "verify":
+		foley_test = play_ui_foley(&"notice")
+		audit["ui_foley_plays"] = _ui_audio_play_count
+	var lines: Array[String] = [
+		"Audio Pack Audit (JOB-034) [slot %d]: %d/%d on-disk MP3 cues | missing=%d | UI foley dispatches=%d" % [
+			player_slot,
+			int(audit.get("disk_cues", 0)),
+			int(audit.get("total_cues", 0)),
+			(audit.get("missing_cues", []) as Array).size(),
+			int(audit.get("ui_foley_plays", 0)),
+		],
+		"  By kind: %s" % str(audit.get("by_kind", {})),
+	]
+	audit["foley_test"] = foley_test
+	audit["state_hash"] = RealmRng.hash_variant({
+		"total_cues": int(audit.get("total_cues", 0)),
+		"disk_cues": int(audit.get("disk_cues", 0)),
+		"missing": audit.get("missing_cues", []),
+		"by_kind": audit.get("by_kind", {}),
+	})
+	return {
+		"ok": bool(audit.get("ok", false)),
+		"lines": lines,
+		"data": audit,
+	}
+
+
+func _cmd_codex_stats(args: Array[String], _c: DevConsole) -> Dictionary:
+	if not args.is_empty():
+		return {"ok": false, "error": "usage: codex_stats"}
+	var model := ensure_codex_model()
+	var counts := model.chapter_counts()
+	var order := model.get_chapter_order()
+	var stats := model.get_stats()
+	var parts: Array[String] = []
+	for cid: String in order:
+		parts.append("%s=%d" % [cid, int(counts.get(cid, 0))])
+	return {
+		"ok": true,
+		"lines": [
+			"Illustrated World Codex [slot %d]: %d live entries across %d chapters (SoundBank=%d cues)" % [
+				player_slot, model.total_entry_count(), order.size(), int(stats.get("soundbank_indexed_cues", 0)),
+			],
+			"  Breakdown: %s" % " | ".join(parts),
+		],
+		"data": {
+			"player_slot": player_slot,
+			"total_entries": model.total_entry_count(),
+			"chapter_count": order.size(),
+			"chapters": counts,
+			"stats": stats,
+			"state_hash": model.state_hash(),
 		},
 	}

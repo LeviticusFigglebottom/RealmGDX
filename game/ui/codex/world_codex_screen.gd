@@ -752,15 +752,17 @@ func _refresh_header_and_tabs() -> void:
 		]
 		_overall_bar.value = float(comp["completion_pct"])
 
+	var use_compact_tabs := active_order.size() >= 8
 	for cid: String in active_order:
 		if not _tab_buttons.has(cid):
 			continue
 		var tb: Button = _tab_buttons[cid]
 		var cm: Dictionary = WorldCodexModel.CHAPTER_META[cid]
 		var cc: Dictionary = by_ch.get(cid, {"discovered": 0, "total": 0})
-		tb.text = "%s (%d)" % [String(cm["short_title"]), int(cc["total"])]
-		tb.clip_text = false
-		_style_chrome_button(tb, cid == active_chapter, 9, 4, 4)
+		var lbl_title := String(cm.get("compact_title", cm["short_title"])) if use_compact_tabs else String(cm["short_title"])
+		tb.text = "%s (%d)" % [lbl_title, int(cc["total"])]
+		tb.clip_text = use_compact_tabs
+		_style_chrome_button(tb, cid == active_chapter, 9, 3 if use_compact_tabs else 4, 4)
 
 	_chapter_sub_lbl.text = "%s — %s" % [String(cur_meta["title"]), String(cur_meta["subtitle"])]
 	_chapter_pct_lbl.text = "%d / %d (%.1f%%)" % [
@@ -924,6 +926,62 @@ func _refresh_sub_pills() -> void:
 			_style_chrome_button(b, sub_filter == ik, 9, 6, 3)
 			b.pressed.connect(func() -> void: set_sub_filter(ik))
 			_sub_pills_box.add_child(b)
+	elif active_chapter == WorldCodexModel.CHAPTER_CRAFTWORKS:
+		lbl.text = "CRAFT GUILD:"
+		for pair: Array in [
+			["", "ALL"],
+			["horology", "HOROLOGY"],
+			["armoury", "ARMOURY"],
+			["ceramics", "MAJOLICA"],
+			["scriptorium", "VELLUM"],
+			["music_craft", "LUTHIERS"],
+			["optics", "OPTICS"],
+			["leathercraft", "TANNERY"],
+			["coachcraft", "COACHES"],
+			["perfumery", "CHANDLERS"],
+			["goldsmith", "GOLDSMITHS"],
+			["fine_arts", "ARTS/FRESCO"],
+			["textiles", "TEXTILES"],
+		]:
+			var ck := String(pair[0])
+			var b := Button.new()
+			b.text = String(pair[1])
+			_style_chrome_button(b, sub_filter == ck, 9, 5, 3)
+			b.pressed.connect(func() -> void: set_sub_filter(ck))
+			_sub_pills_box.add_child(b)
+	elif active_chapter == WorldCodexModel.CHAPTER_LIVELIHOODS:
+		lbl.text = "CIVIC ORDER:"
+		for pair: Array in [
+			["", "ALL"],
+			["civic_faith", "ABBEY/UNIV/CATHEDRAL"],
+			["medicine", "PHYSICK/BATHS"],
+			["governance", "ASSIZE/MINT/DOMESDAY"],
+			["martial", "CHIVALRY/SIEGE/TOURNEY"],
+			["agrarian", "MILLS/VINE/POLDER"],
+			["provisions", "APIARY/ICE/BANQUET"],
+		]:
+			var lk := String(pair[0])
+			var b := Button.new()
+			b.text = String(pair[1])
+			_style_chrome_button(b, sub_filter == lk, 9, 5, 3)
+			b.pressed.connect(func() -> void: set_sub_filter(lk))
+			_sub_pills_box.add_child(b)
+	elif active_chapter == WorldCodexModel.CHAPTER_ALMANAC:
+		lbl.text = "ALMANAC:"
+		for pair: Array in [
+			["", "ALL"],
+			["maritime", "ARMADA/SALVAGE/CANALS"],
+			["wayfaring", "ROADS/BEACONS/PASSES"],
+			["spectacle", "TROUPES/MENAGERIE/PAGEANTS"],
+			["calendar", "CALENDAR G-48"],
+			["audio", "SOUNDBANK 146/146"],
+		]:
+			var alk := String(pair[0])
+			var b := Button.new()
+			b.text = String(pair[1])
+			_style_chrome_button(b, sub_filter == alk, 9, 5, 3)
+			b.pressed.connect(func() -> void: set_sub_filter(alk))
+			_sub_pills_box.add_child(b)
 	else:
 		lbl.text = "CHRONICLE ARMORIAL:"
 		var info := Label.new()
@@ -946,6 +1004,9 @@ func _refresh_entries_and_detail() -> void:
 		WorldCodexModel.CHAPTER_ARCANA,
 		WorldCodexModel.CHAPTER_LANDMARKS,
 		WorldCodexModel.CHAPTER_INSTITUTIONS,
+		WorldCodexModel.CHAPTER_CRAFTWORKS,
+		WorldCodexModel.CHAPTER_LIVELIHOODS,
+		WorldCodexModel.CHAPTER_ALMANAC,
 	]) and sub_filter != "":
 		extra["kind"] = sub_filter
 
@@ -1325,6 +1386,22 @@ func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:
 			["COURAGE & TEMPER", "Courage %d%% · Temper %d%%" % [int(meta.get("courage_pct", 70)), int(meta.get("temperament_pct", 70))]],
 			["REGISTRY", "Noble Stud & Falconry Pedigree"],
 		]
+	if chap in [WorldCodexModel.CHAPTER_CRAFTWORKS, WorldCodexModel.CHAPTER_LIVELIHOODS, WorldCodexModel.CHAPTER_ALMANAC]:
+		var extra_facts: Array = [
+			["LIVING PILLAR", String(meta.get("pillar_title", entry.get("badge_secondary", "")))],
+			["CANONICAL SYSTEM", String(meta.get("sim_class", "WorldSim"))],
+			["CLASSIFICATION", "%s · %s" % [String(entry.get("badge_primary", "")), String(entry.get("rollout", "W5"))]],
+		]
+		var extra_keys := meta.keys()
+		extra_keys.sort()
+		for mk in extra_keys:
+			var mks := String(mk)
+			if mks in ["pillar_id", "pillar_title", "sim_class", "entry_key"]:
+				continue
+			if extra_facts.size() >= 6:
+				break
+			extra_facts.append([WorldCodexModel._titleize_slug(mks).to_upper(), str(meta[mk])])
+		return extra_facts
 	var b_arr: Array = meta.get("biomes", [])
 	return [
 		["SITE CLASSIFICATION", "Backlog Voxel POI" if bool(meta.get("is_backlog_poi", false)) else "World Catalog Landmark"],

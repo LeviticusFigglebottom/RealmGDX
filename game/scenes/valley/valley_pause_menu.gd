@@ -36,7 +36,8 @@ func _exit_tree() -> void:
 static func _make_button(txt: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(400, 38)
+	b.custom_minimum_size = Vector2(400, 34)
+	b.rotation = 0.0
 	b.pressed.connect(cb)
 	return b
 
@@ -86,6 +87,18 @@ func _build() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"action_open_realm_hub"):
 			scene.call(&"action_open_realm_hub", &"journal")))
+	var codex_btn := _make_button("Open Illustrated World Codex (750+ Entries)", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"action_open_codex"):
+			scene.call(&"action_open_codex"))
+	codex_btn.name = "CodexMenuButton"
+	v.add_child(codex_btn)
+	var almanac_btn := _make_button("Toggle 4-Season Lunar Almanac (G-48)", func() -> void:
+		close(true)
+		if scene != null and scene.has_method(&"action_toggle_season_almanac"):
+			scene.call(&"action_toggle_season_almanac"))
+	almanac_btn.name = "AlmanacMenuButton"
+	v.add_child(almanac_btn)
 	v.add_child(_make_button("Open In-Inn Chronicle Book [B]", func() -> void:
 		close(false)
 		if scene != null: scene.action_toggle_book()))
@@ -179,6 +192,7 @@ func open() -> void:
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	visible = true
+	_play_pause_foley(&"panel_open")
 	get_tree().paused = true
 
 
@@ -186,6 +200,7 @@ func close(recapture := true) -> void:
 	if not visible:
 		return
 	visible = false
+	_play_pause_foley(&"panel_close")
 	get_tree().paused = false
 	if scene != null and scene.has_method(&"sync_modal_input_state"):
 		scene.call(&"sync_modal_input_state", recapture)
@@ -249,3 +264,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		open()
 	get_viewport().set_input_as_handled()
+
+
+func _play_pause_foley(action: StringName) -> void:
+	if scene == null:
+		return
+	var orch: Variant = scene.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator:
+		(orch as WorldHudOrchestrator).play_ui_foley(action)
+		return
+	var ab: Variant = scene.get("audio_bridge")
+	if ab is WorldAudioBridge and is_instance_valid(ab):
+		var was_muted := AudioServer.is_bus_mute(0)
+		var sl := int(scene.get("local_slot")) if scene.get("local_slot") is int else 0
+		(ab as WorldAudioBridge).on_ui_event(action, sl)
+		if was_muted or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)

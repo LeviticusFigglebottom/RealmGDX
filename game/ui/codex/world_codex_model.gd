@@ -29,6 +29,9 @@ const CHAPTER_HERALDRY := "heraldry"
 const CHAPTER_ARCANA := "arcana"
 const CHAPTER_LANDMARKS := "landmarks"
 const CHAPTER_INSTITUTIONS := "institutions"
+const CHAPTER_CRAFTWORKS := "craftworks"
+const CHAPTER_LIVELIHOODS := "livelihoods"
+const CHAPTER_ALMANAC := "almanac"
 
 const CHAPTER_ORDER: Array[String] = [
 	CHAPTER_ARCHITECTURE,
@@ -39,7 +42,7 @@ const CHAPTER_ORDER: Array[String] = [
 	CHAPTER_LANDMARKS,
 ]
 
-const CHAPTER_ORDER_ALL: Array[String] = [
+const CHAPTER_ORDER_WAVE4: Array[String] = [
 	CHAPTER_ARCHITECTURE,
 	CHAPTER_BIOMES,
 	CHAPTER_WILDLIFE,
@@ -49,12 +52,26 @@ const CHAPTER_ORDER_ALL: Array[String] = [
 	CHAPTER_INSTITUTIONS,
 ]
 
+const CHAPTER_ORDER_ALL: Array[String] = [
+	CHAPTER_ARCHITECTURE,
+	CHAPTER_BIOMES,
+	CHAPTER_WILDLIFE,
+	CHAPTER_HERALDRY,
+	CHAPTER_ARCANA,
+	CHAPTER_LANDMARKS,
+	CHAPTER_INSTITUTIONS,
+	CHAPTER_CRAFTWORKS,
+	CHAPTER_LIVELIHOODS,
+	CHAPTER_ALMANAC,
+]
+
 const CHAPTER_META := {
 	CHAPTER_ARCHITECTURE: {
 		"id": CHAPTER_ARCHITECTURE,
 		"roman": "I",
 		"title": "Architecture",
 		"short_title": "I. Architecture",
+		"compact_title": "I. Arch",
 		"subtitle": "132 Canonical Edifices Across M3–M12 Rollouts & 9 Builders",
 		"accent_hex": "#9b5e2e",
 	},
@@ -63,6 +80,7 @@ const CHAPTER_META := {
 		"roman": "II",
 		"title": "Biomes & Climate",
 		"short_title": "II. Biomes",
+		"compact_title": "II. Biomes",
 		"subtitle": "37 Living Biomes, 5 Climate Bands & 8 Acoustic Soundscape Beds",
 		"accent_hex": "#2f6b48",
 	},
@@ -71,6 +89,7 @@ const CHAPTER_META := {
 		"roman": "III",
 		"title": "Wildlife & Bestiary",
 		"short_title": "III. Bestiary",
+		"compact_title": "III. Beasts",
 		"subtitle": "Regional Fauna Herds, Bestiary Species & Monster Lairs",
 		"accent_hex": "#7b3a2e",
 	},
@@ -79,6 +98,7 @@ const CHAPTER_META := {
 		"roman": "IV",
 		"title": "Sovereign Heraldry",
 		"short_title": "IV. Heraldry",
+		"compact_title": "IV. Arms",
 		"subtitle": "Live Chronicle Realms, Rule-of-Tincture Arms & Blazons",
 		"accent_hex": "#7f2424",
 	},
@@ -87,6 +107,7 @@ const CHAPTER_META := {
 		"roman": "V",
 		"title": "Arcana & Alchemy",
 		"short_title": "V. Arcana",
+		"compact_title": "V. Arcana",
 		"subtitle": "7 M9 Schools, 7 Spell Forms, Reagents & Exotic Forges",
 		"accent_hex": "#4a3b82",
 	},
@@ -95,6 +116,7 @@ const CHAPTER_META := {
 		"roman": "VI",
 		"title": "Landmarks & POIs",
 		"short_title": "VI. Landmarks",
+		"compact_title": "VI. POIs",
 		"subtitle": "88 World Points of Interest & Backlog Voxel Sites",
 		"accent_hex": "#8a6827",
 	},
@@ -103,8 +125,36 @@ const CHAPTER_META := {
 		"roman": "VII",
 		"title": "Institutions & Realms",
 		"short_title": "VII. Institutions",
+		"compact_title": "VII. Inst",
 		"subtitle": "Guilds, Colleges, Syndicates, Ore Strata, Inheritance Laws, Roads & Breeds",
 		"accent_hex": "#5f3e78",
+	},
+	CHAPTER_CRAFTWORKS: {
+		"id": CHAPTER_CRAFTWORKS,
+		"roman": "VIII",
+		"title": "Craftworks & Arts",
+		"short_title": "VIII. Crafts",
+		"compact_title": "VIII. Crafts",
+		"subtitle": "Horology, Royal Armoury, Majolica, Vellum, Luthiers, Optics, Goldsmiths, Marble & Fresco",
+		"accent_hex": "#8c4a27",
+	},
+	CHAPTER_LIVELIHOODS: {
+		"id": CHAPTER_LIVELIHOODS,
+		"roman": "IX",
+		"title": "Civic & Livelihoods",
+		"short_title": "IX. Civic",
+		"compact_title": "IX. Civic",
+		"subtitle": "Abbeys, Plague Physick, Mills, Mint, Universities, Cathedrals, Assize, Chivalry & Estates",
+		"accent_hex": "#346050",
+	},
+	CHAPTER_ALMANAC: {
+		"id": CHAPTER_ALMANAC,
+		"roman": "X",
+		"title": "Wayfaring & Almanac",
+		"short_title": "X. Almanac",
+		"compact_title": "X. Almanac",
+		"subtitle": "Shipyards, Salvage, Post Roads, Canals, Beacons, Pageants, 4-Season Calendar & 146 Audio Cues",
+		"accent_hex": "#35537a",
 	},
 }
 
@@ -118,6 +168,7 @@ var world_seed: int = 1
 var codex_epoch_id: int = 0
 var current_tick: int = 0
 var include_institutions: bool = false
+var include_living_pillars: bool = false
 var _slots: Dictionary = {}              # int slot -> per-slot discovery & bookmark state
 var command_history: Array[Dictionary] = []
 
@@ -140,24 +191,41 @@ func _init(
 	chronicle: Object = null,
 	auto_index: bool = true,
 	data_dir: String = "",
-	p_include_institutions: bool = false
+	p_include_institutions: bool = false,
+	p_include_living_pillars: bool = false
 ) -> void:
 	world_seed = p_world_seed
 	codex_epoch_id = _derive_epoch_id(p_world_seed)
 	include_institutions = p_include_institutions
+	include_living_pillars = p_include_living_pillars
 	ensure_commands_registered()
 	if auto_index:
 		rebuild_index(chronicle, data_dir)
 
 
 func get_chapter_order() -> Array[String]:
-	if include_institutions:
+	if include_institutions and include_living_pillars:
 		return CHAPTER_ORDER_ALL.duplicate()
+	if include_institutions:
+		return CHAPTER_ORDER_WAVE4.duplicate()
+	if include_living_pillars:
+		var out: Array[String] = CHAPTER_ORDER.duplicate()
+		out.append(CHAPTER_CRAFTWORKS)
+		out.append(CHAPTER_LIVELIHOODS)
+		out.append(CHAPTER_ALMANAC)
+		return out
 	return CHAPTER_ORDER.duplicate()
 
 
 func enable_institutions(enabled: bool = true, chronicle: Object = null, data_dir: String = "") -> Dictionary:
 	include_institutions = enabled
+	return rebuild_index(chronicle, data_dir)
+
+
+func enable_living_pillars(enabled: bool = true, chronicle: Object = null, data_dir: String = "") -> Dictionary:
+	include_living_pillars = enabled
+	if enabled:
+		include_institutions = true
 	return rebuild_index(chronicle, data_dir)
 
 
@@ -262,6 +330,10 @@ func rebuild_index(chronicle: Object = null, data_dir: String = "", atlas: Facti
 	_index_landmarks_and_pois(biome_poi_map, data_dir)
 	if include_institutions:
 		_index_institutions()
+	if include_living_pillars:
+		_index_craftworks_and_arts()
+		_index_civic_and_livelihoods()
+		_index_wayfaring_and_almanac(data_dir)
 
 	var counts := chapter_counts()
 	_chapter_stats["total_entries"] = _entries.size()
@@ -1916,6 +1988,447 @@ func _index_institutions() -> void:
 
 
 # ==============================================================================
+# Wave 5 Helpers & Chapters VIII–X: All Post-Wave-4 Living-World Pillars + Almanac
+# ==============================================================================
+
+func _register_pillar_dict_catalog(
+	chapter_id: String,
+	id_prefix: String,
+	pillar_id: String,
+	pillar_title: String,
+	sim_class: String,
+	kind_id: String,
+	badge_primary: String,
+	accent_hex: String,
+	catalog: Dictionary,
+	order_keys: Array = [],
+	is_dark: bool = false
+) -> int:
+	var keys: Array[String] = []
+	if not order_keys.is_empty():
+		for kv in order_keys:
+			var ks := String(kv)
+			if catalog.has(kv) or catalog.has(ks):
+				keys.append(ks)
+	if keys.is_empty():
+		keys = _sorted_str_keys(catalog)
+	var added := 0
+	for k: String in keys:
+		var raw_v: Variant = catalog.get(k, catalog.get(StringName(k), null))
+		var row: Dictionary = raw_v as Dictionary if (raw_v is Dictionary) else {"id": k, "label": _titleize_slug(k)}
+		var slug := _slugify("%s_%s" % [id_prefix, k])
+		var eid := "%s:%s" % [chapter_id.left(5), slug]
+		if _entries.has(eid):
+			continue
+		var title := str(row.get("title", row.get("label", row.get("display_name", row.get("name", row.get("coin_name", _titleize_slug(k)))))))
+		var spec_facts: Array[String] = []
+		var meta_out: Dictionary = {
+			"pillar_id": pillar_id,
+			"pillar_title": pillar_title,
+			"sim_class": sim_class,
+			"entry_key": k,
+		}
+		var rkeys := _sorted_str_keys(row)
+		for rk: String in rkeys:
+			if rk in ["id", "title", "label", "display_name", "name", "coin_name", "diorama_id", "assembly_id", "ledger_kind"]:
+				continue
+			var rv: Variant = row[rk]
+			if rv is bool or rv is int or rv is float or rv is String or rv is StringName:
+				var rs := str(rv)
+				if rs.length() > 0 and rs.length() <= 44:
+					if spec_facts.size() < 5:
+						spec_facts.append("%s: %s" % [_titleize_slug(rk), rs])
+					if meta_out.size() < 10:
+						meta_out[rk] = rv
+		var sub_detail := spec_facts[0] if not spec_facts.is_empty() else sim_class
+		var summary := "%s canonical entry from %s (%s)." % [pillar_title, sim_class, sub_detail]
+		var notes := "%s — Live Pillar Registry (%s).\nSpecification: %s." % [
+			pillar_title,
+			sim_class,
+			(" · ".join(spec_facts) if not spec_facts.is_empty() else title),
+		]
+		var tags: Array[String] = [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), "W5"]
+		_register_entry({
+			"id": eid,
+			"slug": slug,
+			"aliases": [title.to_lower(), "%s_%s" % [pillar_id, _slugify(k)]],
+			"chapter": chapter_id,
+			"kind": kind_id,
+			"title": title,
+			"subtitle": "%s · %s" % [pillar_title, sub_detail],
+			"rollout": "W5",
+			"group": pillar_id,
+			"dark": is_dark or bool(row.get("dark", false)) or bool(row.get("forbidden", false)),
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Living-world %s entry (%s). Inspect regional guild halls or Chronicle notices to log full craft & civic notes." % [pillar_title, sim_class],
+			"tags": tags,
+			"badge_primary": badge_primary,
+			"badge_secondary": pillar_title,
+			"accent_hex": accent_hex,
+			"meta": meta_out,
+		})
+		added += 1
+	return added
+
+
+func _register_pillar_array_catalog(
+	chapter_id: String,
+	id_prefix: String,
+	pillar_id: String,
+	pillar_title: String,
+	sim_class: String,
+	kind_id: String,
+	badge_primary: String,
+	accent_hex: String,
+	items: Array,
+	is_dark: bool = false
+) -> int:
+	var added := 0
+	for idx in items.size():
+		var item_v: Variant = items[idx]
+		var k := ""
+		var title := ""
+		var row: Dictionary = {}
+		if item_v is Dictionary:
+			row = item_v as Dictionary
+			k = str(row.get("slug", row.get("code", row.get("id", "item_%d" % idx))))
+			title = str(row.get("title", row.get("coin_name", row.get("label", row.get("name", _titleize_slug(k))))))
+		else:
+			k = str(item_v)
+			title = _titleize_slug(k)
+		var slug := _slugify("%s_%s" % [id_prefix, k])
+		var eid := "%s:%s" % [chapter_id.left(5), slug]
+		if _entries.has(eid):
+			continue
+		var spec_facts: Array[String] = []
+		var meta_out: Dictionary = {
+			"pillar_id": pillar_id,
+			"pillar_title": pillar_title,
+			"sim_class": sim_class,
+			"entry_key": k,
+		}
+		if not row.is_empty():
+			for rk: String in _sorted_str_keys(row):
+				if rk in ["slug", "code", "id", "title", "coin_name", "label", "name"]:
+					continue
+				var rv: Variant = row[rk]
+				if rv is bool or rv is int or rv is float or rv is String or rv is StringName:
+					var rs := str(rv)
+					if rs.length() > 0 and rs.length() <= 44:
+						if spec_facts.size() < 5:
+							spec_facts.append("%s: %s" % [_titleize_slug(rk), rs])
+						if meta_out.size() < 10:
+							meta_out[rk] = rv
+		var sub_detail := spec_facts[0] if not spec_facts.is_empty() else sim_class
+		var summary := "%s canonical entry registered live in %s (%s)." % [pillar_title, sim_class, sub_detail]
+		var notes := "%s — Live Pillar Registry (%s).\nSpecification: %s." % [
+			pillar_title, sim_class, (" · ".join(spec_facts) if not spec_facts.is_empty() else title),
+		]
+		_register_entry({
+			"id": eid,
+			"slug": slug,
+			"aliases": [title.to_lower(), "%s_%s" % [pillar_id, _slugify(k)]],
+			"chapter": chapter_id,
+			"kind": kind_id,
+			"title": title,
+			"subtitle": "%s · %s" % [pillar_title, sub_detail],
+			"rollout": "W5",
+			"group": pillar_id,
+			"dark": is_dark,
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Living-world %s tradition (%s). Visit the local workshop or waystone to unlock full notes." % [pillar_title, sim_class],
+			"tags": [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), "W5"],
+			"badge_primary": badge_primary,
+			"badge_secondary": pillar_title,
+			"accent_hex": accent_hex,
+			"meta": meta_out,
+		})
+		added += 1
+	return added
+
+
+# ---- Chapter VIII: Craftworks & Arts (14 Merged Craft & Artistic Guild Pillars) ----
+
+func _index_craftworks_and_arts() -> void:
+	var by_kind: Dictionary = {}
+	var total := 0
+	var c := CHAPTER_CRAFTWORKS
+
+	var n_hor := _register_pillar_dict_catalog(c, "horology_train", "horology", "Horology & Bells", "HorologyBellSim", "horology", "Clockwork", "#8c6227", HorologyBellSim.TRAIN_SPECS, HorologyBellSim.TRAIN_ORDER)
+	n_hor += _register_pillar_dict_catalog(c, "horology_inst", "horology", "Horology & Bells", "HorologyBellSim", "horology", "Timepiece", "#8c6227", HorologyBellSim.INSTRUMENT_SPECS)
+	by_kind["horology"] = n_hor
+	total += n_hor
+
+	var n_arm := _register_pillar_dict_catalog(c, "armoury_tier", "armoury", "Royal Armoury", "RoyalArmourySim", "armoury", "Armour", "#5a6470", RoyalArmourySim.ARMOUR_TIER_SPECS, RoyalArmourySim.ARMOUR_TIER_ORDER)
+	n_arm += _register_pillar_dict_catalog(c, "armoury_billet", "armoury", "Royal Armoury", "RoyalArmourySim", "armoury", "Steel Billet", "#5a6470", RoyalArmourySim.BILLET_SPECS)
+	by_kind["armoury"] = n_arm
+	total += n_arm
+
+	var n_cer := _register_pillar_dict_catalog(c, "ceramics_clay", "ceramics", "Ceramics & Majolica", "CeramicsMajolicaSim", "ceramics", "Clay Body", "#a35432", CeramicsMajolicaSim.CLAY_SPECS, CeramicsMajolicaSim.CLAY_ORDER)
+	n_cer += _register_pillar_dict_catalog(c, "ceramics_glaze", "ceramics", "Ceramics & Majolica", "CeramicsMajolicaSim", "ceramics", "Tin Glaze", "#a35432", CeramicsMajolicaSim.GLAZE_CATALOG, CeramicsMajolicaSim.GLAZE_ORDER)
+	by_kind["ceramics"] = n_cer
+	total += n_cer
+
+	var n_pap := _register_pillar_dict_catalog(c, "papermill_ink", "papermills", "Papermills & Vellum", "PapermillVellumSim", "scriptorium", "Archival Ink", "#6e5638", PapermillVellumSim.INK_SPECS)
+	n_pap += _register_pillar_array_catalog(c, "papermill_prod", "papermills", "Papermills & Vellum", "PapermillVellumSim", "scriptorium", "Folio Stock", "#6e5638", PapermillVellumSim.VALID_PRODUCT_KINDS)
+	by_kind["scriptorium"] = n_pap
+	total += n_pap
+
+	var n_lut := _register_pillar_dict_catalog(c, "luthier_inst", "luthiers", "Luthiers & Pipe Organs", "LuthierOrganSim", "music_craft", "Instrument", "#8b4e2b", LuthierOrganSim.INSTRUMENT_SPECS, LuthierOrganSim.INSTRUMENT_ORDER)
+	n_lut += _register_pillar_dict_catalog(c, "luthier_wood", "luthiers", "Luthiers & Pipe Organs", "LuthierOrganSim", "music_craft", "Tonewood", "#8b4e2b", LuthierOrganSim.WOOD_SPECS, LuthierOrganSim.WOOD_ORDER)
+	by_kind["music_craft"] = n_lut
+	total += n_lut
+
+	var n_opt := _register_pillar_dict_catalog(c, "optics_inst", "optics", "Optics & Lighthouses", "OpticsLensSim", "optics", "Optics", "#376582", OpticsLensSim.INSTRUMENT_SPECS, OpticsLensSim.INSTRUMENT_ORDER)
+	n_opt += _register_pillar_dict_catalog(c, "optics_glass", "optics", "Optics & Lighthouses", "OpticsLensSim", "optics", "Crown Glass", "#376582", OpticsLensSim.GLASS_SPECS, OpticsLensSim.GLASS_ORDER)
+	by_kind["optics"] = n_opt
+	total += n_opt
+
+	var n_tan := _register_pillar_dict_catalog(c, "tannery_hide", "tannery", "Tannery & Saddlery", "TannerySaddlerySim", "leathercraft", "Hide", "#754829", TannerySaddlerySim.HIDE_SPECS)
+	n_tan += _register_pillar_dict_catalog(c, "tannery_arm", "tannery", "Tannery & Saddlery", "TannerySaddlerySim", "leathercraft", "Leatherwork", "#754829", TannerySaddlerySim.ARMOUR_FORM_SPECS)
+	by_kind["leathercraft"] = n_tan
+	total += n_tan
+
+	var n_whl := _register_pillar_dict_catalog(c, "wheel_cls", "wheelwrights", "Wheelwrights & Coaches", "WheelwrightCarriageSim", "coachcraft", "Wheel", "#7a5b32", WheelwrightCarriageSim.WHEEL_CLASS_SPECS, WheelwrightCarriageSim.WHEEL_CLASS_ORDER)
+	n_whl += _register_pillar_dict_catalog(c, "carriage_cls", "wheelwrights", "Wheelwrights & Coaches", "WheelwrightCarriageSim", "coachcraft", "Coach", "#7a5b32", WheelwrightCarriageSim.CARRIAGE_CLASS_SPECS, WheelwrightCarriageSim.CARRIAGE_CLASS_ORDER)
+	by_kind["coachcraft"] = n_whl
+	total += n_whl
+
+	var n_ch := _register_pillar_dict_catalog(c, "chandler_bot", "chandlers", "Wax Chandlers & Perfumery", "ChandlersPerfumerySim", "perfumery", "Botanical", "#945a78", ChandlersPerfumerySim.BOTANICAL_SPECS, ChandlersPerfumerySim.BOTANICAL_ORDER)
+	by_kind["perfumery"] = n_ch
+	total += n_ch
+
+	var n_gld := _register_pillar_dict_catalog(c, "goldsmith_alloy", "goldsmiths", "Goldsmiths & Lapidaries", "GoldsmithLapidarySim", "goldsmith", "Precious Alloy", "#a37b24", GoldsmithLapidarySim.ALLOY_SPECS, GoldsmithLapidarySim.ALLOY_ORDER)
+	n_gld += _register_pillar_dict_catalog(c, "goldsmith_gem", "goldsmiths", "Goldsmiths & Lapidaries", "GoldsmithLapidarySim", "goldsmith", "Gemstone", "#a37b24", GoldsmithLapidarySim.GEM_SPECS, GoldsmithLapidarySim.GEM_ORDER)
+	by_kind["goldsmith"] = n_gld
+	total += n_gld
+
+	var n_scu := _register_pillar_dict_catalog(c, "sculptor_marble", "sculptors", "Marble Sculptors & Bronze", "SculptorFoundrySim", "fine_arts", "Statuary Marble", "#6f6860", SculptorFoundrySim.MARBLE_SPECS, SculptorFoundrySim.MARBLE_VARIETIES)
+	n_scu += _register_pillar_dict_catalog(c, "sculptor_statue", "sculptors", "Marble Sculptors & Bronze", "SculptorFoundrySim", "fine_arts", "Monument", "#6f6860", SculptorFoundrySim.STATUE_SPECS)
+	n_scu += _register_pillar_dict_catalog(c, "fresco_pigment", "frescoes", "Buon Fresco & Pigments", "BuonFrescoSim", "fine_arts", "Fresco Pigment", "#345c8a", BuonFrescoSim.PIGMENT_SPECS, BuonFrescoSim.PIGMENT_ORDER)
+	n_scu += _register_pillar_dict_catalog(c, "glassworks_col", "forestry", "Forestry & Glassworks", "ForestryGlassworksSim", "fine_arts", "Stained Glass", "#8c3535", ForestryGlassworksSim.GLASS_COLOR_SPECS, ForestryGlassworksSim.GLASS_COLOR_ORDER)
+	by_kind["fine_arts"] = n_scu
+	total += n_scu
+
+	var n_tex := _register_pillar_dict_catalog(c, "textile_dye", "textiles", "Textiles & Sericulture", "TextileSumptuarySim", "textiles", "Guild Dye", "#753864", TextileSumptuarySim.DYE_CATALOG, TextileSumptuarySim.DYE_ORDER)
+	n_tex += _register_pillar_dict_catalog(c, "textile_attire", "textiles", "Textiles & Sericulture", "TextileSumptuarySim", "textiles", "Sumptuary Robe", "#753864", TextileSumptuarySim.ATTIRE_CATALOG)
+	by_kind["textiles"] = n_tex
+	total += n_tex
+
+	_chapter_stats["craftworks_total"] = total
+	_chapter_stats["craftworks_by_kind"] = by_kind
+
+
+# ---- Chapter IX: Civic & Livelihoods (22 Merged Agrarian, Civic, Medical, Judiciary & Martial Pillars) ----
+
+func _index_civic_and_livelihoods() -> void:
+	var by_kind: Dictionary = {}
+	var total := 0
+	var c := CHAPTER_LIVELIHOODS
+
+	var n_faith := _register_pillar_dict_catalog(c, "monastery_ord", "monasteries", "Monastic Abbeys", "MonasticAbbeySim", "civic_faith", "Monastic Order", "#584673", MonasticAbbeySim.MONASTIC_ORDERS, MonasticAbbeySim.ORDER_SEQUENCE)
+	n_faith += _register_pillar_dict_catalog(c, "university_fac", "universities", "Scholastic Universities", "UniversityScholasticSim", "civic_faith", "Faculty", "#43537a", UniversityScholasticSim.FACULTY_SPECS, UniversityScholasticSim.FACULTY_ORDER)
+	n_faith += _register_pillar_dict_catalog(c, "cathedral_stg", "cathedrals", "Cathedral Megaprojects", "CathedralMegaprojectSim", "civic_faith", "Cathedral Stage", "#7d623b", CathedralMegaprojectSim.STAGE_SPECS, CathedralMegaprojectSim.STAGE_ORDER)
+	by_kind["civic_faith"] = n_faith
+	total += n_faith
+
+	var n_med := _register_pillar_dict_catalog(c, "plague_malady", "medicine", "Plague & Physick", "PlagueMedicineSim", "medicine", "Malady", "#7a3030", PlagueMedicineSim.MALADY_SPECS, PlagueMedicineSim.MALADY_ORDER, true)
+	n_med += _register_pillar_dict_catalog(c, "bathhouse_arch", "baths", "Thermal Bathhouses", "ThermalBathhouseSim", "medicine", "Bathhouse", "#2d6f6e", ThermalBathhouseSim.ARCHETYPE_SPECS, ThermalBathhouseSim.ARCHETYPE_ORDER)
+	by_kind["medicine"] = n_med
+	total += n_med
+
+	var n_law := _register_pillar_dict_catalog(c, "assize_case", "judiciary", "Royal Assize Judiciary", "RoyalAssizeSim", "governance", "Assize Writ", "#6b2e2e", RoyalAssizeSim.CASE_CLASSES)
+	n_law += _register_pillar_dict_catalog(c, "cadastral_parcel", "cadastral", "Cadastral Domesday Survey", "CadastralDomesdaySim", "governance", "Land Parcel", "#6a5c34", CadastralDomesdaySim.PARCEL_CLASSES, CadastralDomesdaySim.PARCEL_CLASS_ORDER)
+	n_law += _register_pillar_array_catalog(c, "mint_currency", "mint", "Royal Mint & Bullion", "RoyalMintSim", "governance", "Coinage", "#9c7c28", RoyalMintSim.SOVEREIGN_CURRENCY_TEMPLATES)
+	by_kind["governance"] = n_law
+	total += n_law
+
+	var n_mar := _register_pillar_dict_catalog(c, "chivalry_ord", "chivalry", "Chivalric Orders", "ChivalricOrderSim", "martial", "Chivalric Order", "#7f2828", ChivalricOrderSim.CHIVALRIC_ORDERS, ChivalricOrderSim.ORDER_SEQUENCE)
+	n_mar += _register_pillar_dict_catalog(c, "archery_wpn", "archery", "Shire Archery Militia", "ArcheryMilitiaSim", "martial", "Warbow", "#5f4c2c", ArcheryMilitiaSim.WEAPON_SPECS)
+	n_mar += _register_pillar_dict_catalog(c, "tourney_season", "tournaments", "Grand Tournaments", "GrandTournamentSim", "martial", "Tilt Circuit", "#8a4822", GrandTournamentSim.SEASON_SPECS, GrandTournamentSim.SEASON_CIRCUIT_ORDER)
+	n_mar += _register_pillar_dict_catalog(c, "siege_fort", "fortifications", "Siege Fortifications", "SiegeFortificationSim", "martial", "Fortification", "#4e545c", SiegeFortificationSim.GRADE_SPECS, SiegeFortificationSim.GRADE_ORDER)
+	by_kind["martial"] = n_mar
+	total += n_mar
+
+	var n_agr := _register_pillar_dict_catalog(c, "mills_fac", "mills", "Hydropower Mills", "HydropowerMillsSim", "agrarian", "Watermill", "#3d6952", HydropowerMillsSim.FACILITY_SPECS, HydropowerMillsSim.FACILITY_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "saltworks_fish", "saltworks", "Saltworks & Fisheries", "SaltworksFisherySim", "agrarian", "Fishery Catch", "#336278", SaltworksFisherySim.FISH_SPECIES_SPECS)
+	n_agr += _register_pillar_dict_catalog(c, "viticulture_terr", "viticulture", "Viticulture & Estates", "ViticultureSim", "agrarian", "Vineyard Terroir", "#6e2e46", ViticultureSim.TERROIR_SPECS, ViticultureSim.TERROIR_ORDER)
+	n_agr += _register_pillar_dict_catalog(c, "polder_crop", "polders", "Coastal Polders", "PolderDykeSim", "agrarian", "Polder Crop", "#3a6e4c", PolderDykeSim.CROP_SPECS)
+	n_agr += _register_pillar_dict_catalog(c, "orangery_cult", "orangeries", "Botanical Orangeries", "BotanicalOrangerySim", "agrarian", "Citrus Cultivar", "#b56a24", BotanicalOrangerySim.CULTIVAR_SPECS, BotanicalOrangerySim.CULTIVAR_ORDER)
+	n_agr += _register_pillar_array_catalog(c, "amber_site", "amber", "Baltic Amber & Coral", "AmberCoralSim", "agrarian", "Amber Strand", "#a86b1e", AmberCoralSim.SITE_ARCHETYPES)
+	by_kind["agrarian"] = n_agr
+	total += n_agr
+
+	var n_pro := _register_pillar_dict_catalog(c, "apiary_honey", "apiaries", "Royal Apiaries", "RoyalApiarySim", "provisions", "Apiary Honey", "#b58624", RoyalApiarySim.HONEY_FLORA_SPECS, RoyalApiarySim.HONEY_FLORA_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "apiary_spice", "apiaries", "Royal Apiaries", "RoyalApiarySim", "provisions", "Metheglin Spice", "#b58624", RoyalApiarySim.METHEGLIN_SPICE_SPECS, RoyalApiarySim.METHEGLIN_SPICE_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "icehouse_sorb", "icehouses", "Royal Icehouses", "RoyalIcehouseSim", "provisions", "Sorbetto", "#467594", RoyalIcehouseSim.SORBETTO_FLAVOR_SPECS)
+	n_pro += _register_pillar_dict_catalog(c, "distillery_kiln", "distilleries", "Highland Distilleries", "DistilleryAquavitaeSim", "provisions", "Aquavitae", "#874e26", DistilleryAquavitaeSim.DISTILLERY_SPECS, DistilleryAquavitaeSim.DISTILLERY_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "distillery_bot", "distilleries", "Highland Distilleries", "DistilleryAquavitaeSim", "provisions", "Distillate Herb", "#874e26", DistilleryAquavitaeSim.BOTANICAL_SPECS, DistilleryAquavitaeSim.BOTANICAL_ORDER)
+	n_pro += _register_pillar_dict_catalog(c, "banquet_toxin", "banquets", "Royal Banquets & Tasters", "RoyalBanquetSim", "provisions", "Court Toxin", "#692842", RoyalBanquetSim.TOXIN_PROFILES, [], true)
+	by_kind["provisions"] = n_pro
+	total += n_pro
+
+	_chapter_stats["livelihoods_total"] = total
+	_chapter_stats["livelihoods_by_kind"] = by_kind
+
+
+# ---- Chapter X: Wayfaring, Seas & Almanac (12 Travel/Maritime/Spectacle Pillars + Calendar + 146 Audio) ----
+
+func _index_wayfaring_and_almanac(data_dir: String) -> void:
+	var by_kind: Dictionary = {}
+	var total := 0
+	var c := CHAPTER_ALMANAC
+
+	var n_sea := _register_pillar_dict_catalog(c, "shipyard_hull", "shipyards", "Shipyards & Armadas", "ShipyardArmadaSim", "maritime", "Warship Class", "#295473", ShipyardArmadaSim.VESSEL_SPECS, ShipyardArmadaSim.VESSEL_CLASS_ORDER)
+	n_sea += _register_pillar_dict_catalog(c, "salvage_wreck", "salvage", "Shipwreck Salvage", "ShipwreckSalvageSim", "maritime", "Sunken Wreck", "#2e4c63", ShipwreckSalvageSim.WRECK_ARCHETYPES, ShipwreckSalvageSim.WRECK_ARCHETYPE_ORDER)
+	n_sea += _register_pillar_array_catalog(c, "canal_corridor", "canals", "Pound-Lock Canals", "CanalLocksSim", "maritime", "Canal Reach", "#35667a", CanalLocksSim.CORRIDOR_ARCHETYPES)
+	by_kind["maritime"] = n_sea
+	total += n_sea
+
+	var n_way := _register_pillar_array_catalog(c, "postroad_disp", "postroads", "Post Roads & Couriers", "PostRoadsSim", "wayfaring", "Post Dispatch", "#755832", PostRoadsSim.VALID_DISPATCH_KINDS)
+	n_way += _register_pillar_dict_catalog(c, "expedition_th", "expeditions", "Wilderness Expeditions", "WildernessExpeditionSim", "wayfaring", "Expedition Theatre", "#4a633b", WildernessExpeditionSim.THEATRE_SPECS, WildernessExpeditionSim.VALID_THEATRES)
+	n_way += _register_pillar_dict_catalog(c, "signal_fuel", "signals", "Signal Beacons & Relays", "SignalRelaySim", "wayfaring", "Beacon Fuel", "#a65522", SignalRelaySim.FUEL_SPECS, SignalRelaySim.VALID_FUEL_KINDS)
+	n_way += _register_pillar_dict_catalog(c, "caravanserai_st", "caravanserai", "Caravanserais & Silk", "CaravanseraiSim", "wayfaring", "Caravanserai", "#94682b", CaravanseraiSim.STATION_ARCHETYPES, CaravanseraiSim.STATION_ARCHETYPE_ORDER)
+	n_way += _register_pillar_dict_catalog(c, "caravanserai_lux", "caravanserai", "Caravanserais & Silk", "CaravanseraiSim", "wayfaring", "Silk-Road Good", "#94682b", CaravanseraiSim.LUXURY_GOODS, CaravanseraiSim.LUXURY_GOOD_ORDER)
+	n_way += _register_pillar_array_catalog(c, "bridge_mortar", "bridges", "Stone Bridges & Pontage", "StoneBridgeSim", "wayfaring", "Bridge Masonry", "#6b6257", StoneBridgeSim.VALID_MORTAR_KINDS)
+	n_way += _register_pillar_array_catalog(c, "alpine_pass", "alpine", "Alpine Hospices", "AlpineHospiceSim", "wayfaring", "Alpine Pass", "#486882", AlpineHospiceSim.PASS_ARCHETYPES)
+	by_kind["wayfaring"] = n_way
+	total += n_way
+
+	var n_spec := _register_pillar_dict_catalog(c, "troupe_arch", "troupes", "Travelling Troupes", "TravellingTroupeSim", "spectacle", "Troupe Role", "#8c3b5b", TravellingTroupeSim.ARCHETYPE_SPECS, TravellingTroupeSim.VALID_ARCHETYPES)
+	n_spec += _register_pillar_dict_catalog(c, "troupe_genre", "troupes", "Travelling Troupes", "TravellingTroupeSim", "spectacle", "Stage Genre", "#8c3b5b", TravellingTroupeSim.GENRE_SPECS, TravellingTroupeSim.VALID_GENRES)
+	n_spec += _register_pillar_dict_catalog(c, "menagerie_sp", "menagerie", "Royal Menageries", "RoyalMenagerieSim", "spectacle", "Exotic Beast", "#7a5324", RoyalMenagerieSim.EXOTIC_SPECIES, RoyalMenagerieSim.ALL_SPECIES_IDS)
+	n_spec += _register_pillar_dict_catalog(c, "pageant_carn", "pageants", "Royal Pageants & Fireworks", "PageantFireworksSim", "spectacle", "Pageant", "#9c4034", PageantFireworksSim.CARNIVAL_SPECS, PageantFireworksSim.CARNIVAL_ORDER)
+	n_spec += _register_pillar_dict_catalog(c, "pageant_pyro", "pageants", "Royal Pageants & Fireworks", "PageantFireworksSim", "spectacle", "Pyrotechnic", "#9c4034", PageantFireworksSim.PYRO_SPECS, PageantFireworksSim.PYRO_ORDER)
+	by_kind["spectacle"] = n_spec
+	total += n_spec
+
+	# Calendar & Festival Almanac entries (live from CalendarSeasonHud + data/cultures/_observances.json)
+	var n_cal := 0
+	for s_idx in CalendarSeasonHud.SEASONS.size():
+		var sname := CalendarSeasonHud.SEASONS[s_idx]
+		var months: Array = CalendarSeasonHud.SEASON_MONTHS.get(sname, []) as Array
+		var m_str := ", ".join(months)
+		var eid := "alman:season_%s" % sname.to_lower()
+		if not _entries.has(eid):
+			_register_entry({
+				"id": eid,
+				"slug": "season_%s" % sname.to_lower(),
+				"aliases": [sname.to_lower(), "almanac_" + sname.to_lower()],
+				"chapter": c,
+				"kind": "calendar",
+				"title": "%s Quarter (%s)" % [sname, m_str],
+				"subtitle": "Calendar Almanac (G-48) · 90 Days · 3 Canonical Months",
+				"rollout": "W5",
+				"group": "calendar_almanac",
+				"dark": false,
+				"summary": "Canonical 90-day Realm season (%s) driving WeatherClimateSim temperatures, crop yields, road travel, and cultural holidays." % m_str,
+				"field_notes": "Season Index: %d/4 · Months: %s (30 days each, 1440 ticks/day).\nBound live to CalendarSeasonHud (G-48), WeatherClimateSim seasonal climate tables, and AstronomyOmensSim lunar tides." % [s_idx + 1, m_str],
+				"fog_hint": "Canonical Realm seasonal almanac entry. Observe the passing of %s in the Living Valley." % sname,
+				"tags": [c, "calendar", "season", sname.to_lower(), "g48", "W5"],
+				"badge_primary": "Season Almanac",
+				"badge_secondary": sname,
+				"accent_hex": String(CalendarSeasonHud.SEASON_ACCENT_HEX.get(sname, "#6fa868")),
+				"meta": {"pillar_id": "calendar_almanac", "pillar_title": "Calendar Almanac (G-48)", "sim_class": "CalendarSeasonHud", "season": sname, "months": m_str, "days": 90},
+			})
+			n_cal += 1
+
+	var obs_raw: Variant = _read_json_abs(data_dir, "cultures/_observances.json")
+	if obs_raw is Dictionary and (obs_raw as Dictionary).get("kinds") is Dictionary:
+		var okinds: Dictionary = (obs_raw as Dictionary)["kinds"] as Dictionary
+		var ocyc: Dictionary = (obs_raw as Dictionary).get("cycle_days", {}) as Dictionary
+		for ok: String in _sorted_str_keys(okinds):
+			var orow: Dictionary = okinds[ok] as Dictionary
+			var cyc := int(ocyc.get(ok, 7))
+			var dur_h := int(orow.get("duration_h", 6))
+			var vis := String(orow.get("visible", "Settlement civic gathering"))
+			var eid := "alman:observance_%s" % _slugify(ok)
+			if not _entries.has(eid):
+				_register_entry({
+					"id": eid,
+					"slug": "observance_%s" % _slugify(ok),
+					"aliases": [ok.to_lower()],
+					"chapter": c,
+					"kind": "calendar",
+					"title": "%s Observance" % _titleize_slug(ok),
+					"subtitle": "Settlement Observance · Every %d Days (%dh)" % [cyc, dur_h],
+					"rollout": "W5",
+					"group": "calendar_almanac",
+					"dark": false,
+					"summary": "Recurring %d-day cultural observance tracked live in CalendarSeasonHud: %s." % [cyc, vis],
+					"field_notes": "Cycle: Every %d days · Duration: %d hours.\nVisible Sign: %s." % [cyc, dur_h, vis],
+					"fog_hint": "Local civic observance from data/cultures/_observances.json.",
+					"tags": [c, "calendar", "observance", ok, "W5"],
+					"badge_primary": "Observance",
+					"badge_secondary": "Every %dd" % cyc,
+					"accent_hex": "#8c6d36",
+					"meta": {"pillar_id": "calendar_almanac", "pillar_title": "Calendar Almanac (G-48)", "sim_class": "CalendarSeasonHud", "cycle_days": cyc, "duration_h": dur_h},
+				})
+				n_cal += 1
+	by_kind["calendar"] = n_cal
+	total += n_cal
+
+	# Audio SoundBank Atlas (live indexed from game/audio/sounds.json -> 146/146 on-disk MP3s)
+	var n_aud := 0
+	var aud_total_cues := 0
+	var sjson_path := SoundBank.DEFAULT_SOUNDS_JSON
+	if FileAccess.file_exists(sjson_path):
+		var parsed_s: Variant = JSON.parse_string(FileAccess.get_file_as_string(sjson_path))
+		if parsed_s is Dictionary and (parsed_s as Dictionary).get("sounds") is Array:
+			var by_cat: Dictionary = {}
+			for item_v in ((parsed_s as Dictionary)["sounds"] as Array):
+				if not (item_v is Dictionary):
+					continue
+				var sd: Dictionary = item_v as Dictionary
+				var cname := String(sd.get("name", ""))
+				if cname == "":
+					continue
+				aud_total_cues += 1
+				var cat := String(sd.get("category", "")).strip_edges().to_lower()
+				if cat == "":
+					var kd := String(sd.get("kind", "sfx")).strip_edges().to_lower()
+					cat = "music_themes" if kd == "music" else ("studio_ambience" if kd == "amb" else "studio_foley")
+				if not by_cat.has(cat):
+					by_cat[cat] = []
+				(by_cat[cat] as Array).append(cname)
+			for cat_k: String in _sorted_str_keys(by_cat):
+				var clist: Array = by_cat[cat_k] as Array
+				clist.sort()
+				var eid := "alman:audio_%s" % _slugify(cat_k)
+				if not _entries.has(eid):
+					var sample_s := ", ".join(clist.slice(0, 6))
+					_register_entry({
+						"id": eid,
+						"slug": "audio_%s" % _slugify(cat_k),
+						"aliases": ["soundbank_" + cat_k, cat_k + "_audio"],
+						"chapter": c,
+						"kind": "audio",
+						"title": "SoundBank: %s (%d Cues)" % [_titleize_slug(cat_k), clist.size()],
+						"subtitle": "JOB-034 Live MP3 Pack · %d On-Disk Cues · 5-Bus Mixer" % clist.size(),
+						"rollout": "W5",
+						"group": "audio_pack",
+						"dark": false,
+						"summary": "Live %s acoustic cue bank (%d on-disk .mp3 files) dispatched through SoundBank & WorldAudioBridge." % [_titleize_slug(cat_k), clist.size()],
+						"field_notes": "Category: %s · Registered On-Disk MP3s: %d (of %d total SoundBank cues).\nSample Cues: %s." % [_titleize_slug(cat_k), clist.size(), aud_total_cues, sample_s],
+						"fog_hint": "Audio cue bank registered in game/audio/sounds.json.",
+						"tags": [c, "audio", "soundbank", cat_k, "job034", "W5"],
+						"badge_primary": "Audio Bank",
+						"badge_secondary": "%d MP3s" % clist.size(),
+						"accent_hex": "#3d5e7a",
+						"meta": {"pillar_id": "audio_pack", "pillar_title": "SoundBank 146/146 (JOB-034)", "sim_class": "SoundBank", "category": cat_k, "cue_count": clist.size(), "total_bank_cues": aud_total_cues},
+					})
+					n_aud += 1
+	by_kind["audio"] = n_aud
+	total += n_aud
+
+	_chapter_stats["almanac_total"] = total
+	_chapter_stats["almanac_by_kind"] = by_kind
+	_chapter_stats["soundbank_indexed_cues"] = aud_total_cues
+
+
+# ==============================================================================
 # Catalog Queries, Search & Filtering
 # ==============================================================================
 
@@ -2426,6 +2939,8 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 	}
 	if include_institutions:
 		body["include_institutions"] = true
+	if include_living_pillars:
+		body["include_living_pillars"] = true
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -2485,6 +3000,8 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	current_tick = int(d.get("current_tick", 0))
 	if d.has("include_institutions"):
 		include_institutions = bool(d.get("include_institutions", false))
+	if d.has("include_living_pillars"):
+		include_living_pillars = bool(d.get("include_living_pillars", false))
 	_slots = parsed_slots
 	command_history = parsed_hist
 	return {"ok": true, "state_hash": state_hash()}
@@ -2560,7 +3077,8 @@ static func unpack_format3_envelope(bytes: PackedByteArray, chronicle: Object = 
 	var shared_dict: Variant = decoded[shared_key]
 	var wseed := int((shared_dict as Dictionary).get("world_seed", 1)) if (shared_dict is Dictionary) else 1
 	var inc_inst := bool((shared_dict as Dictionary).get("include_institutions", false)) if (shared_dict is Dictionary) else false
-	var model := WorldCodexModel.new(wseed, chronicle, true, data_dir, inc_inst)
+	var inc_pillars := bool((shared_dict as Dictionary).get("include_living_pillars", false)) if (shared_dict is Dictionary) else false
+	var model := WorldCodexModel.new(wseed, chronicle, true, data_dir, inc_inst, inc_pillars)
 	var imp := model.import_state_dict(shared_dict, true)
 	if not bool(imp.get("ok", false)):
 		return {"ok": false, "error": String(imp.get("error", "import_failed"))}

@@ -44,6 +44,7 @@ var _built: bool = false
 var _feed_tracks_session: bool = false
 var _callbacks: Dictionary = {}        # hook_name (String) -> Callable
 var _commands: Dictionary = {}         # cmd_name (String) -> {name, usage, help, handler, builtin}
+var _subsystems: Dictionary = {}       # subsystem_id (String) -> {id, title, domain, class_name, chapter, command, inspector}
 var _log_lines: Array[String] = []
 var _history: Array[String] = []
 var _history_cursor: int = 0           # 0.._history.size() (_history.size() == draft)
@@ -323,6 +324,107 @@ func registered_command_names() -> Array[String]:
 	return out
 
 
+## Registers a live inspectable/triggerable world subsystem in this console instance (per-slot safe).
+func register_subsystem(subsystem_id: String, meta: Dictionary) -> bool:
+	var key := subsystem_id.strip_edges().to_lower()
+	if key == "" or key.find(" ") >= 0:
+		return false
+	var rec: Dictionary = meta.duplicate(false)
+	rec["id"] = key
+	if not rec.has("title") or String(rec["title"]).strip_edges() == "":
+		rec["title"] = key.replace("_", " ").capitalize()
+	if not rec.has("domain") or String(rec["domain"]).strip_edges() == "":
+		rec["domain"] = "world"
+	if not rec.has("sim_class"):
+		rec["sim_class"] = String(rec.get("class_name", ""))
+	_subsystems[key] = rec
+	return true
+
+
+func unregister_subsystem(subsystem_id: String) -> bool:
+	var key := subsystem_id.strip_edges().to_lower()
+	if not _subsystems.has(key):
+		return false
+	_subsystems.erase(key)
+	return true
+
+
+func clear_subsystems() -> void:
+	_subsystems.clear()
+
+
+func has_subsystem(subsystem_id: String) -> bool:
+	return _subsystems.has(subsystem_id.strip_edges().to_lower())
+
+
+func subsystem_count() -> int:
+	return _subsystems.size()
+
+
+func list_subsystem_ids(domain_filter: String = "") -> Array[String]:
+	var f := domain_filter.strip_edges().to_lower()
+	var out: Array[String] = []
+	for k_v: Variant in _subsystems.keys():
+		var k := String(k_v)
+		if f == "":
+			out.append(k)
+		else:
+			var rec: Dictionary = _subsystems[k] as Dictionary
+			var dom := String(rec.get("domain", "")).to_lower()
+			var title := String(rec.get("title", "")).to_lower()
+			var cls := String(rec.get("sim_class", "")).to_lower()
+			if dom == f or dom.begins_with(f) or k.contains(f) or title.contains(f) or cls.contains(f):
+				out.append(k)
+	out.sort()
+	return out
+
+
+func list_subsystem_domains() -> Array[String]:
+	var seen: Dictionary = {}
+	for rec_v: Variant in _subsystems.values():
+		var dom := String((rec_v as Dictionary).get("domain", "")).strip_edges().to_lower()
+		if dom != "":
+			seen[dom] = true
+	var out: Array[String] = []
+	for k: Variant in seen.keys():
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+func get_subsystem_meta(subsystem_id: String) -> Dictionary:
+	var key := subsystem_id.strip_edges().to_lower()
+	if not _subsystems.has(key):
+		return {}
+	var rec: Dictionary = (_subsystems[key] as Dictionary).duplicate(false)
+	rec.erase("inspector")
+	return rec
+
+
+func get_subsystem_registry() -> Dictionary:
+	var out: Dictionary = {}
+	for k: String in list_subsystem_ids():
+		out[k] = get_subsystem_meta(k)
+	return out
+
+
+func inspect_subsystem(subsystem_id: String, args: Array[String] = []) -> Dictionary:
+	var key := subsystem_id.strip_edges().to_lower()
+	if not _subsystems.has(key):
+		return {"ok": false, "error": "unknown subsystem '%s' (run 'pillars' to list all %d subsystems)" % [subsystem_id, _subsystems.size()]}
+	var rec: Dictionary = _subsystems[key] as Dictionary
+	var insp_v: Variant = rec.get("inspector", Callable())
+	if insp_v is Callable and (insp_v as Callable).is_valid():
+		var res_v: Variant = (insp_v as Callable).call(key, args, self)
+		if res_v is Dictionary:
+			return res_v as Dictionary
+	return {
+		"ok": true,
+		"lines": ["Subsystem '%s' (%s | %s)" % [key, String(rec.get("title", key)), String(rec.get("sim_class", ""))]],
+		"data": get_subsystem_meta(key),
+	}
+
+
 func _active_feed() -> NoticeFeed:
 	if _feed_tracks_session and session != null:
 		notice_feed = session.notice_feed
@@ -502,6 +604,16 @@ func _arg_vocabulary_for_command(cmd_tok: String) -> Array[String]:
 				out.append(String(rec.get("key", "")))
 			out.sort()
 			return out
+		"pillar":
+			return list_subsystem_ids()
+		"pillars":
+			return list_subsystem_domains()
+		"calendar":
+			return ["almanac", "autumn", "close", "open", "spring", "status", "summer", "winter"]
+		"config_audit":
+			return ["status", "test_clamp"]
+		"audio_audit":
+			return ["status", "verify"]
 	return out
 
 
@@ -774,6 +886,10 @@ func _cmd_status(args: Array[String], _c: DevConsole) -> Dictionary:
 		lines.append("NoticeFeed[slot %d]: toasts=%d, pending=%d, journal=%d" % [player_slot, t_cnt, p_cnt, j_cnt])
 	elif nf != null:
 		lines.append("NoticeFeed[slot %d]: unregistered" % player_slot)
+
+	if not _subsystems.is_empty():
+		data["live_subsystems"] = _subsystems.size()
+		lines.append("Live Subsystems: %d registered (run 'pillars' or 'pillar <id>')" % _subsystems.size())
 
 	if _callbacks.has("on_status"):
 		var extra_v: Variant = (_callbacks["on_status"] as Callable).call(player_slot)
