@@ -64,6 +64,7 @@ var dungeon_backface_shape_count := 0
 var local_slot: int = 0
 var reliquary_bridge: DungeonReliquaryBridge = null
 var hazards_warden: DungeonHazardsWarden = null
+var alcove_sanctuary: DungeonAlchemyAlcove = null
 
 var _mat_voxel: ShaderMaterial
 var _mat_glow: ShaderMaterial
@@ -92,6 +93,7 @@ var _dungeon_view_order: Array[StringName] = []
 var _dungeon_view_idx := 0
 var _reliquary_paused_walk := false
 var _hazards_paused_walk := false
+var _alcove_paused_walk := false
 var _teardown_done := false
 
 
@@ -134,6 +136,7 @@ func _ready() -> void:
 	_build_sound_sources()
 	_build_reliquary_bridge()
 	_hazards_build_warden()
+	_alcove_build_sanctuary()
 
 
 func _exit_tree() -> void:
@@ -147,6 +150,16 @@ func prepare_for_teardown() -> void:
 	_teardown_done = true
 	_reliquary_paused_walk = false
 	_hazards_paused_walk = false
+	_alcove_paused_walk = false
+	if is_instance_valid(alcove_sanctuary):
+		var acb := Callable(self, &"_alcove_on_panel_closed")
+		if alcove_sanctuary.panel_closed.is_connected(acb):
+			alcove_sanctuary.panel_closed.disconnect(acb)
+		alcove_sanctuary.prepare_for_teardown()
+		if alcove_sanctuary.get_parent() == self:
+			remove_child(alcove_sanctuary)
+		alcove_sanctuary.free()
+	alcove_sanctuary = null
 	if is_instance_valid(hazards_warden):
 		var hcb := Callable(self, &"_hazards_on_panel_closed")
 		if hazards_warden.panel_closed.is_connected(hcb):
@@ -377,6 +390,108 @@ func _hazards_try_interact() -> bool:
 		action_open_warden_duel(local_slot)
 		return true
 	return false
+
+
+func _alcove_build_sanctuary() -> void:
+	var cfg := _ensure_scene_config()
+	var stations_w := {}
+	var stations_v := {}
+	for st_id: String in DungeonAlchemyAlcove.STATION_ORDER:
+		var xz: Vector2i = (DungeonAlchemyAlcove.DEFAULT_STATION_SPECS[st_id] as Dictionary)["voxel_xz"] as Vector2i
+		var fy_top := _ground_altar_voxel_y(xz)
+		stations_w[st_id] = vpos(Vector3(float(xz.x) + 0.5, fy_top, float(xz.y) + 0.5))
+		stations_v[st_id] = xz
+
+	alcove_sanctuary = DungeonAlchemyAlcove.new()
+	alcove_sanctuary.name = "DungeonAlchemyAlcove"
+	add_child(alcove_sanctuary)
+	alcove_sanctuary.setup({
+		"stations": stations_w,
+		"station_voxels": stations_v,
+	}, DungeonAlchemyAlcove.DEFAULT_SEED, null, _audio, hazards_warden, cfg.collision_enabled)
+	alcove_sanctuary.register_slot(local_slot, {"actor_name": "Delver Slot %d" % local_slot})
+	alcove_sanctuary.panel_closed.connect(_alcove_on_panel_closed)
+
+
+func is_alchemy_alcove_open() -> bool:
+	return is_instance_valid(alcove_sanctuary) and alcove_sanctuary.is_panel_open
+
+
+func get_alchemy_alcove_summary() -> Dictionary:
+	if not is_instance_valid(alcove_sanctuary):
+		return {}
+	return alcove_sanctuary.get_summary()
+
+
+func _alcove_pause_walk_for_panel() -> void:
+	if is_reliquary_open():
+		action_close_reliquary()
+	if is_hazards_panel_open():
+		action_close_hazards_panel()
+	if _walking:
+		_alcove_paused_walk = true
+		_walking = false
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+	elif not is_alchemy_alcove_open():
+		_alcove_paused_walk = false
+	_look = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func action_open_alchemy_alcove(station_id: String = "alchemy_bench", slot_id: int = -1) -> Dictionary:
+	if not is_instance_valid(alcove_sanctuary):
+		return {"ok": false, "error": "alchemy_alcove_not_mounted"}
+	var sid := slot_id if slot_id >= 0 else local_slot
+	_alcove_pause_walk_for_panel()
+	return alcove_sanctuary.open_station_panel(station_id, sid)
+
+
+func action_close_alchemy_alcove() -> Dictionary:
+	if not is_instance_valid(alcove_sanctuary):
+		return {"ok": true, "open": false}
+	return alcove_sanctuary.close_panel()
+
+
+func _alcove_on_panel_closed(_slot_id: int) -> void:
+	if _alcove_paused_walk:
+		_alcove_paused_walk = false
+		_walking = true
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+			_cam_y = _walker.global_position.y + _eye
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _alcove_try_interact() -> bool:
+	if not is_instance_valid(alcove_sanctuary):
+		return false
+	var probe_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	var hit := alcove_sanctuary.find_nearest_station(probe_pos)
+	var st_id := String(hit.get("station_id", "none"))
+	if st_id != "none":
+		action_open_alchemy_alcove(st_id, local_slot)
+		return true
+	return false
+
+
+func _alcove_is_closest_interactable(probe_pos: Vector3) -> bool:
+	if not is_instance_valid(alcove_sanctuary):
+		return false
+	var a_hit := alcove_sanctuary.find_nearest_station(probe_pos)
+	if String(a_hit.get("station_id", "none")) == "none":
+		return false
+	var a_dist := float(a_hit.get("dist_m", 999.0))
+	if is_instance_valid(reliquary_bridge) and reliquary_bridge.is_position_near_altar(probe_pos):
+		if reliquary_bridge.distance_to_altar(probe_pos) <= a_dist:
+			return false
+	if is_instance_valid(hazards_warden):
+		var h_hit := hazards_warden.find_nearest_interactable(probe_pos)
+		if String(h_hit.get("kind", "none")) != "none" and float(h_hit.get("dist_m", 999.0)) <= a_dist:
+			return false
+	return true
 
 
 ## The generated dungeon is cached on disk under a deterministic JSON header (ZERO var_to_bytes/store_var)
@@ -1507,6 +1622,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 		return
+	if is_alchemy_alcove_open():
+		if (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+				or (InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) \
+				or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel")):
+			action_close_alchemy_alcove()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion and (_look or _walking):
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
@@ -1520,13 +1643,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look = false
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
-		if not _try_interact_reliquary():
+		var probe_i := _walker.global_position if is_instance_valid(_walker) else Vector3.ZERO
+		if _alcove_is_closest_interactable(probe_i) and _alcove_try_interact():
+			pass
+		elif not _try_interact_reliquary():
 			if not _hazards_try_interact():
-				_use_door()
+				if not _alcove_try_interact():
+					_use_door()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
-		if not _try_interact_reliquary():
+		var probe_s := _cam.global_position if is_instance_valid(_cam) else Vector3.ZERO
+		if _alcove_is_closest_interactable(probe_s) and _alcove_try_interact():
+			pass
+		elif not _try_interact_reliquary():
 			if not _hazards_try_interact():
-				_use_door()
+				if not _alcove_try_interact():
+					_use_door()
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
 	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
@@ -1550,14 +1681,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if is_reliquary_open() or is_hazards_panel_open():
+	if is_reliquary_open() or is_hazards_panel_open() or is_alchemy_alcove_open():
 		return
 	var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	var alcove_priority := _alcove_is_closest_interactable(prompt_pos)
 	var reliquary_prompt := false
 	if is_instance_valid(reliquary_bridge):
 		reliquary_prompt = reliquary_bridge.update_proximity_prompt(prompt_pos, _walking)
+	var hazards_prompt := false
 	if is_instance_valid(hazards_warden):
-		hazards_warden.update_proximity_prompt(prompt_pos, _walking, reliquary_prompt)
+		hazards_prompt = hazards_warden.update_proximity_prompt(prompt_pos, _walking, reliquary_prompt or alcove_priority)
+	if is_instance_valid(alcove_sanctuary):
+		alcove_sanctuary.update_proximity_prompt(prompt_pos, _walking, (reliquary_prompt or hazards_prompt) and not alcove_priority)
 	if _walking:
 		_walk(delta)
 		if is_instance_valid(hazards_warden) and is_instance_valid(_walker):
