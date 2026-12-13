@@ -259,6 +259,13 @@ func _run() -> void:
 		quit(1)
 		return
 
+	# Freeze variable wall-clock _process(dt) ticks so explicit deterministic tick_events(0.05)
+	# drives exact _sim_time_ms even when invoked without --fixed-fps 60.
+	hamlet_node.set_process(false)
+	var init_state := events.export_state_dict()
+	init_state["sim_time_ms"] = 0
+	events.import_state_dict(init_state)
+
 	var ev_list := events.list_events()
 	var ev_ids: Array[String] = []
 	for e: Dictionary in ev_list:
