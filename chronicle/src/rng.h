@@ -28,6 +28,23 @@ struct RngCtx {
 inline void RngCtx::set_seed(u64 s) { seed = s; seed_h = mix64(s ^ 0x52454C4D5F524E47ull); }   // "RELM_RNG"
 // Entity part of the prefix: mix64(seed_h ^ entity). Ctx caches it for its issuer (perf; same bits).
 inline u64 rng_entity(const RngCtx& c, EntityId entity) { return mix64(c.seed_h ^ entity); }
+// Stream-bound prefix for n < 65536 (bit-identical to RngCursor's first two mix64 steps).
+inline u64 rng_stream_h(const RngCtx& c, EntityId entity, Stream s) {
+    const u64 salt = c.salt[stream_domain(s) & 15];
+    return mix64(rng_entity(c, entity) ^ (((u64)(u16)s << 48) | ((salt & 0xFFFFFFFFull) << 16)));
+}
+inline u64 rng_stream_h_eh(const RngCtx& c, u64 eh, Stream s) {
+    const u64 salt = c.salt[stream_domain(s) & 15];
+    return mix64(eh ^ (((u64)(u16)s << 48) | ((salt & 0xFFFFFFFFull) << 16)));
+}
+inline fx bell_scaled_pre4(u64 pre, u32 b, fx spread) {
+    const u64 u0 = mix64(pre ^ (u64)b) >> 48;
+    const u64 u1 = mix64(pre ^ (u64)(b + 1)) >> 48;
+    const u64 u2 = mix64(pre ^ (u64)(b + 2)) >> 48;
+    const u64 u3 = mix64(pre ^ (u64)(b + 3)) >> 48;
+    const i64 sum = (i64)(u0 + u1 + u2 + u3) - 2 * (i64)FX_ONE;
+    return sat32((sum * spread + 0x8000) >> 16);
+}
 
 inline u64 rng(const RngCtx& c, EntityId entity, Stream stream, u64 key, u32 n) {
     u64 salt = c.salt[stream_domain(stream) & 15];
@@ -45,6 +62,16 @@ public:
     RngCursor(const RngCtx& c, EntityId e, u64 eh, Stream s, u64 key) : c_(&c), e_(e), s_(s), key_(key), eh_(eh), eh_ok_(true) {}
     // Bit-identical to rng(c, e, s, key, n): the prefix (seed, entity, stream, salt, n>>16, key) is
     // cached per 65536 draws, so a draw costs one mix64 instead of five.
+    void ensure_pre() {
+        const u32 hi = n_ >> 16;
+        if (!pre_ok_ || hi != pre_hi_) {
+            u64 salt = c_->salt[stream_domain(s_) & 15];
+            if (!eh_ok_) { eh_ = rng_entity(*c_, e_); eh_ok_ = true; }
+            u64 h = eh_;
+            h = mix64(h ^ (((u64)(u16)s_ << 48) | ((salt & 0xFFFFFFFFull) << 16) | hi));
+            pre_ = mix64(h ^ key_); pre_hi_ = hi; pre_ok_ = true;
+        }
+    }
     u64 next_u64() {
         u32 n = n_++;
         if (!pre_ok_ || (n >> 16) != pre_hi_) {
@@ -59,7 +86,7 @@ public:
     u32 next_u32() { return (u32)(next_u64() >> 32); }
     u32 below(u32 bound) { return (u32)(((u64)next_u32() * bound) >> 32); }
     i32 range(i32 lo, i32 hi) { return lo + (i32)below((u32)(hi - lo + 1)); }
-    fx unit() { return (fx)(next_u32() >> 16); }
+    fx unit() { return (fx)(next_u64() >> 48); }
     // p is multiplied by the stream's bound scale knob, then clamped to [0,1]. Always one draw.
     bool chance(fx p) {
         fx q = fx_clamp(fx_mul(p, c_->chance_scale[stream_slot(s_)]), 0, FX_ONE);

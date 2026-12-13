@@ -217,6 +217,7 @@ void generate_world(World& w) {
     const i32 edge = P.world_edge_vox;
     w.tick = 0;
     w.notable_slots.assign(144, {});
+    w.notable_slot_meta.assign(144, {});
 
     // 0. Map terrain (height, moisture, biome classes).
     generate_map_terrain(w);

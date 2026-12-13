@@ -9,12 +9,18 @@ namespace {
 constexpr fx F(i64 n, i64 d) { return FXR(n, d); }
 bool faction_alive(const World& w, EntityId id) { return id && (w.faction(id).flags & FF_ALIVE); }
 bool party_alive(const World& w, EntityId id) { return id && (w.party(id).flags & PTF_ALIVE); }
-void touch(World& w, EntityId sid) { w.touched.push_back(sid); }
+void touch(World& w, EntityId sid, bool bld = true) {
+    Settlement& s = w.settlement(sid);
+    s.eldest_ok = false;
+    s.next_worker_tick = 0;
+    if (bld) s.buildings_dirty = true;
+    if (w.touched.empty() || w.touched.back() != sid) w.touched.push_back(sid);
+}
 void close_plot(World& w, EntityId sid) {
     Situation& s = w.situation(sid);
     s.state = SS_CLOSED;
-    w.each_living([&](Person& p) { if (p.plot == sid) p.plot = 0; });   // the dead hold no plot (kill_person)
-    if (faction_alive(w, s.subjects[0]) && w.faction(s.subjects[0]).plot == sid) w.faction(s.subjects[0]).plot = 0;
+    w.each_faction_living(s.subjects[0], [&](Person& p) { if (p.plot == sid) p.plot = 0; });   // the dead hold no plot (kill_person)
+    if (faction_alive(w, s.subjects[0]) && w.faction(s.subjects[0]).plot == sid) { w.faction(s.subjects[0]).plot = 0; ++w.faction_gen; }
 }
 EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 kind) {
     Situation s;
@@ -26,6 +32,7 @@ EntityId open_plot(World& w, EntityId leader, EntityId fid, EventId cause, u16 k
     w.situations.push_back(s);
     w.person(leader).plot = s.id;
     w.faction(fid).plot = s.id;
+    ++w.faction_gen;
     return s.id;
 }
 // The realm's commander: a Bold adult ruler leads in person, else the boldest office holder.
@@ -37,7 +44,7 @@ EntityId commander(const World& w, EntityId fid) {
         if (r.traits[T_BOLD] > 0 && age >= 18 && age <= 65) return r.id;
     }
     EntityId best = 0; i32 bb = -1000;
-    w.each_living([&](const Person& p) {
+    w.each_faction_living(fid, [&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == fid && p.office && p.id != f.leader && p.traits[T_BOLD] > bb) { best = p.id; bb = p.traits[T_BOLD]; }
     });
     return best ? best : f.leader;
@@ -80,19 +87,24 @@ void apply_command(World& w, const Command& c, const i64* ext) {
     case OP_HOUSEHOLD_YEAR: {
         Household& h0 = w.household(c.target);
         if (!(h0.flags & HF_ALIVE)) return;
-        u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
-        // Scratch lists live in the World and keep their capacity: no allocation per household-year (perf, S11).
-        std::vector<Member>& keep = w.scratch_keep;
+        const u32 dmask = (u32)c.a[0], births = (u32)c.a[1] & 0xFF, sexbits = (u32)c.a[1] >> 8, smask = (u32)c.a[2];
+        const EntityId hid = h0.id, sid = h0.settlement;
+        const TagId hrole = h0.role;
         std::vector<Member>& moved = w.scratch_moved;
-        keep.clear(); moved.clear();
-        for (u32 i = 0; i < h0.members.size(); ++i) {
-            if (dmask & (1u << i)) continue;
-            ((smask & (1u << i)) ? moved : keep).push_back(h0.members[i]);
+        moved.clear();
+        if (dmask || smask) {
+            u32 wr = 0;
+            const u32 nm = (u32)h0.members.size();
+            for (u32 i = 0; i < nm; ++i) {
+                if (dmask & (1u << i)) continue;
+                if (smask & (1u << i)) moved.push_back(h0.members[i]);
+                else { if (wr != i) h0.members[wr] = h0.members[i]; ++wr; }
+            }
+            h0.members.resize(wr);
         }
-        for (u32 b = 0; b < births && keep.size() < MAX_MEMBERS; ++b)
-            keep.push_back(Member{w.tick, (u8)b, (u8)((sexbits >> b) & 1), 0, h0.role, 0, 0});
-        EntityId hid = h0.id, sid = h0.settlement;
-        w.household(hid).members = keep;
+        for (u32 b = 0; b < births && h0.members.size() < MAX_MEMBERS; ++b)
+            h0.members.push_back(Member{w.tick, (u8)b, (u8)((sexbits >> b) & 1), 0, hrole, 0, 0});
+        const bool empty_now = h0.members.empty();
         if (!moved.empty()) {
             u8 good = (u8)c.a[3];
             EntityId nh = w.spawn_household(sid, role_of_good(good), good);          // invalidates h0
@@ -101,12 +113,13 @@ void apply_command(World& w, const Command& c, const i64* ext) {
             for (auto& m : n.members) m.role = n.role;
             n.food = fx_from_int(10);
         }
-        if (w.household(hid).members.empty()) {
+        if (empty_now) {
             w.household(hid).flags &= ~HF_ALIVE;
             auto& v = w.settlement(sid).households;
-            v.erase(std::remove(v.begin(), v.end(), hid), v.end());
+            auto it = std::lower_bound(v.begin(), v.end(), hid);
+            if (it != v.end() && *it == hid) v.erase(it);
         }
-        touch(w, sid);
+        touch(w, sid, (births > 0 && w.household(hid).members.size() >= 6) || !moved.empty() || empty_now);
         return;
     }
     case OP_MIGRATE: {
@@ -115,9 +128,11 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         if (!(h.flags & HF_ALIVE) || h.settlement != c.issuer || h.members.empty()) return;
         for (auto& m : h.members) if (m.promoted_id) return;          // promoted members stay (M1 rule)
         auto& v = w.settlement(h.settlement).households;
-        v.erase(std::remove(v.begin(), v.end(), h.id), v.end());
+        auto it = std::lower_bound(v.begin(), v.end(), h.id);
+        if (it != v.end() && *it == h.id) v.erase(it);
         Settlement& d = w.settlement(dest);
         h.settlement = dest; h.household_slot = d.next_household_slot++;
+        w.on_household_migrated(h.id, c.issuer, dest);
         d.households.insert(std::lower_bound(d.households.begin(), d.households.end(), h.id), h.id);
         touch(w, c.issuer); touch(w, dest);
         return;
@@ -171,7 +186,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         // Lands of the conspirators: whole provinces for governors, the home town otherwise.
         std::vector<EntityId> members, lands;
         EntityId plot_id = s.id;
-        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        w.each_faction_living(old, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
         for (EntityId m : members) {
             const Person& p = w.person(m);
             if (p.office) { for (EntityId st : w.province(p.office).settlements) if (w.settlement(st).owner == old) lands.push_back(st); }
@@ -196,16 +211,17 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         nf.legitimacy = F(45, 100); nf.cohesion = F(75, 100);
         nf.capital = capital; nf.origin = old;
         w.factions.push_back(nf);                                   // invalidates Faction refs
+        ++w.faction_gen;
         EventId ev = w.emit(EK_REVOLT, capital, {{nf.id, AR_AGENT}, {old, AR_VICTIM}, {lid, AR_AGENT}}, w.situation(plot_id).event,
                             w.faction(old).last_succession, FXR(pop_lands, pop_before ? pop_before : 1), FX_ONE,
                             (i64)lands.size(), (i64)members.size());
         for (EntityId m : members) {                                 // conspirators follow the new crown
             Person& p = w.person(m);
-            p.liege = nf.id; p.plot = 0;
-            if (!std::binary_search(lands.begin(), lands.end(), p.residence)) { p.residence = capital; p.location = capital; }
+            w.set_person_liege(p, nf.id); p.plot = 0;
+            if (!std::binary_search(lands.begin(), lands.end(), p.residence)) { w.set_person_residence(p, capital); p.location = capital; }
         }
         Person& lead = w.person(lid);
-        lead.role = ROLE_RULER; lead.residence = capital; lead.location = capital;
+        lead.role = ROLE_RULER; w.set_person_residence(lead, capital); lead.location = capital;
         for (EntityId st : lands) w.set_settlement_owner(st, nf.id, ev);
         Faction& o = w.faction(old);
         fxl share = o.treasury > 0 ? fxl_mul(o.treasury, FXR(pop_lands, pop_before ? pop_before : 1)) : 0;
@@ -220,7 +236,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         {
             EntityId kid = 0; Tick bt = 0;                          // the rebel's eldest child, else a new heir
             w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
-            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; k.residence = capital; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
+            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); w.set_person_liege(k, nf.id); w.set_person_residence(k, capital); if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
             else w.faction(nf.id).heir = w.spawn_person(capital, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
         }
         for (size_t i = 0; i < w.provinces.size(); ++i) if (w.provinces[i].owner == nf.id) w.appoint_governor(w.provinces[i].id, ev);
@@ -235,6 +251,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         f.cohesion = (fx)c.a[0]; f.legitimacy = (fx)c.a[1];
         f.admin_capacity = (fx)(u32)(u64)c.a[2]; f.admin_load = (fx)(u32)((u64)c.a[2] >> 32);
         f.war_weariness = (fx)c.a[3];
+        ++w.faction_gen;
         return;
     }
     case OP_DECLARE_WAR: {
@@ -295,7 +312,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         EventId ev = w.emit(EK_PLOT_REVEALED, w.person(lid).residence, {{f, AR_AGENT}, {lid, AR_VICTIM}}, s.event, 0, FX_ONE, F(6, 10));
         std::vector<EntityId> members;
         EntityId plot_id = s.id;
-        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
+        w.each_faction_living(f, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == plot_id) members.push_back(p.id); });
         close_plot(w, plot_id);
         w.witness(ev);
         EntityId ruler = w.faction(f).leader;
@@ -311,7 +328,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         } else {
             Person& p = w.person(lid);
             EntityId office = p.office;
-            p.liege = 0; p.office = 0; p.flags |= PF_OUTLAW;
+            w.set_person_liege(p, 0); p.office = 0; p.flags |= PF_OUTLAW;
             w.emit(EK_EXILE, p.residence, {{lid, AR_VICTIM}, {ruler, AR_AGENT}}, ev, 0, FX_ONE, F(4, 10));
             if (office) w.appoint_governor(office, ev);
         }
@@ -330,13 +347,14 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         Person& r = w.person(pick);
         r.role = ROLE_RULER; r.plot = 0;
         f.legitimacy = fx_max(0, fx_sub(f.legitimacy, by_heir ? F(3, 100) : F(10, 100)));
+        ++w.faction_gen;
         EventId ev = w.emit(EK_SUCCESSION, f.capital, {{fid, AR_TARGET}, {pick, AR_BENEFICIARY}, {old, AR_VICTIM}}, c.cause, 0,
                             FX_ONE, F(6, 10), by_heir ? 0 : 1);
         w.faction(fid).last_succession = ev;
         {
             // Primogeniture: the new ruler's eldest living child; otherwise a younger kinsman.
             EntityId kid = 0; Tick bt = 0;
-            w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
+            w.each_faction_living(fid, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == pick && p.liege == fid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
             EntityId h0 = w.faction(fid).heir;
             if (kid && kid != h0) {
                 if (h0 && w.person_exists(h0) && w.person(h0).role == ROLE_HEIR) w.person(h0).role = ROLE_NOBLE;
@@ -378,6 +396,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         nf.capital = sid;
         nf.treasury = fxl_mul(fxl_from_int(pop_lands), w.P.starting_wealth);
         w.factions.push_back(nf);                                   // invalidates Faction refs
+        ++w.faction_gen;
         EventId ev = w.emit(EK_COLONY_FOUNDED, sid, {{nf.id, AR_AGENT}, {lid, AR_AGENT}}, 0, 0, FX_ONE, F(8, 10),
                             (i64)lands.size(), (i64)pop_lands);
         Person& lead = w.person(lid);
@@ -386,7 +405,7 @@ void apply_command(World& w, const Command& c, const i64* ext) {
         {
             EntityId kid = 0; Tick bt = 0;                          // the founder's eldest child, else a kinsman
             w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.parent == lid && (!kid || p.birth_tick < bt)) { kid = p.id; bt = p.birth_tick; } });
-            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); k.liege = nf.id; if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
+            if (kid) { w.faction(nf.id).heir = kid; Person& k = w.person(kid); w.set_person_liege(k, nf.id); if (k.role != ROLE_CHILD) k.role = ROLE_HEIR; }
             else w.faction(nf.id).heir = w.spawn_person(sid, nf.id, ROLE_HEIR, lid, w.tick - 10 * TICKS_PER_YEAR, w.person(lid).spouse);
         }
         w.witness(ev);

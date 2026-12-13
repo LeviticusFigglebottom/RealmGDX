@@ -67,15 +67,50 @@ public:
 
     struct Stats { u64 ticks = 0, passes = 0, parallel_passes = 0, commands = 0; } stats;
 private:
-    void step(Tick t, const std::function<void(const Chronicle&)>& on_decade);
-    void run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system);
+    void step(Tick t, const std::function<void(const Chronicle&)>& on_decade,
+              Tick batch_end = -1, Tick* out_last_t = nullptr);
+    void run_pass(const EntityId* issuers, size_t n, IntentFn fn, int system);
+    void run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system) { run_pass(issuers.data(), issuers.size(), fn, system); }
+    void run_economy_pass();
+    void run_caravan_pass();
+    void run_fire_day_pass();
+    void run_situ_tick_pass();
+    void run_notable_pass(size_t slot_idx);
+    Tick run_notable_hours_batch(Tick t0, Tick end, bool first_in_progress = false, u32 first_pass = 0);
+    void commit_notable_hour(Sink& cmds, NotableSink& nout, Tick tick, u32 pass);
+    void ensure_sett_slices();
     bool par_ok() const;                                   // may this world dispatch at all (perf only)
     void apply_sinks(Sink* const* sinks, size_t nsinks);   // sort the sinks' commands and apply them
     World w_;
     TaskRunner* runner_;
     Profiler* prof_ = nullptr;
     u32 par_min_;
-    std::vector<std::vector<EntityId>> parts_;
+    EcoPassCache eco_cache_;
+    CaravanSink all_caravan_;
+    std::vector<CaravanSink> caravan_sinks_;
+    struct CarKey { u64 key; u32 sink; u32 idx; };
+    std::vector<CarKey> car_order_;
+    std::vector<u32> car_sett_stamp_, car_wave0_, car_tail_;
+    u32 car_sett_gen_ = 0;
+    NotablePassCache notable_cache_;
+    std::vector<World::NotableSlotEntry> notable_buf_;
+    NotableSink all_notable_;
+    std::vector<NotableSink> notable_sinks_;
+    // Speculative multi-hour notable batch buffers (23 hours max within a single day).
+    struct alignas(64) HourBuf {
+        Sink cmds;
+        NotableSink nout;
+        std::vector<World::NotableSlotEntry> entries;
+    };
+    HourBuf hour_bufs_[24];
+    Sink refresh_sink_;
+    NotableSink refresh_nout_;
+    std::vector<Command> merged_notable_cmds_;
+    std::vector<u32> dirty_p_, dirty_hp_;
+    u32 dirty_gen_ = 0;
+    std::vector<World::BuildingLocalOut> bld_outs_;
+    struct alignas(64) BldScratch { std::vector<u32> vac0, vac1, clr; };
+    std::vector<BldScratch> bld_scratch_;
     std::vector<Sink> sinks_;
     struct SpanT { u64 key; EntityId issuer; u32 seq0, sink, begin, end; };   // one issuer's commands in a pass
     std::vector<SpanT> spans_;
@@ -86,5 +121,10 @@ private:
     std::vector<Sink*> sink_ptrs_;
     Sink all_;
     std::vector<EntityId> ids_, ids2_;           // issuer lists, reused between passes (no per-hour allocation)
+    // Cached immutable settlement lists/slices (rebuilt lazily when settlement count changes; never saved).
+    size_t cached_sett_n_ = 0;
+    std::vector<EntityId> all_sett_ids_;
+    std::vector<EntityId> sett_day_slice_[6];
+    std::vector<EntityId> sett_month_slice_[12];
 };
 } // namespace chr

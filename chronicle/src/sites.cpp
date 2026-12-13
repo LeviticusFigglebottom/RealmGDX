@@ -27,25 +27,41 @@ TagId dwelling_type_of(const Household& h) { return h.good == GOOD_STAPLE ? BT_F
 // Square spiral over plot cells (i, j) around the green, skipping cells a road passes through. The roads
 // run from the green toward each route neighbour (the Map routes are immutable).
 struct PlotGeo {
+    struct Dir { i64 dx, dz; i128 lim2_d2; };
     i32 sx, sz;
-    std::vector<std::pair<i64, i64>> dirs;
+    Dir dirs_buf[16];
+    u32 ndirs = 0;
+    std::vector<Dir> dirs_extra;
     PlotGeo(const World& w, const Settlement& s) : sx(s.x), sz(s.z) {
-        size_t si = id_index(s.id);
-        if (si < w.routes.size())
+        constexpr i128 lim = (i128)(PLOT_VOX * 55 / 100);
+        constexpr i128 lim2 = lim * lim;
+        const size_t si = id_index(s.id);
+        if (si < w.routes.size()) {
             for (u32 n : w.routes[si]) {
                 const Settlement& o = w.settlements[n];
-                i64 dx = (i64)o.x - s.x, dz = (i64)o.z - s.z;
-                if (dx || dz) dirs.push_back({dx, dz});
+                const i64 dx = (i64)o.x - s.x, dz = (i64)o.z - s.z;
+                if (dx || dz) {
+                    const Dir d{dx, dz, lim2 * ((i128)dx * dx + (i128)dz * dz)};
+                    if (ndirs < 16) dirs_buf[ndirs++] = d;
+                    else dirs_extra.push_back(d);
+                }
             }
+        }
     }
     bool road(i32 i, i32 j) const {
-        i64 cx = (i64)i * PLOT_VOX, cz = (i64)j * PLOT_VOX;
-        for (auto& d : dirs) {
-            i128 dot = (i128)cx * d.first + (i128)cz * d.second;
+        const i64 cx = (i64)i * PLOT_VOX, cz = (i64)j * PLOT_VOX;
+        for (u32 k = 0; k < ndirs; ++k) {
+            const Dir& d = dirs_buf[k];
+            const i128 dot = (i128)cx * d.dx + (i128)cz * d.dz;
             if (dot <= 0) continue;
-            i128 cr = (i128)cx * d.second - (i128)cz * d.first;
-            i128 lim = (i128)(PLOT_VOX * 55 / 100);
-            if (cr * cr < lim * lim * ((i128)d.first * d.first + (i128)d.second * d.second)) return true;
+            const i128 cr = (i128)cx * d.dz - (i128)cz * d.dx;
+            if (cr * cr < d.lim2_d2) return true;
+        }
+        for (const Dir& d : dirs_extra) {
+            const i128 dot = (i128)cx * d.dx + (i128)cz * d.dz;
+            if (dot <= 0) continue;
+            const i128 cr = (i128)cx * d.dz - (i128)cz * d.dx;
+            if (cr * cr < d.lim2_d2) return true;
         }
         return false;
     }
@@ -66,14 +82,47 @@ struct PlotGeo {
 };
 constexpr i32 MAX_PLOT_RING = 4096;      // 8192 plots across (131 km): never reached
 
-// ---- the plot index (World::lot_index): every lot of every settlement by the bucket of its centre ----
+// ---- the plot index (World::lot_buckets / lot_next): flat open-addressing table by lot-centre bucket ----
+constexpr u32 LOT_EMPTY = 0xFFFFFFFFu;
 i64 floor_div(i64 a, i64 b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 u64 bucket_key(i64 bx, i64 bz) { return ((u64)(u32)(i32)bx << 32) | (u64)(u32)(i32)bz; }
 u64 lot_bucket(const i32 l[4]) { return bucket_key(floor_div(((i64)l[0] + l[2]) / 2, PLOT_VOX), floor_div(((i64)l[1] + l[3]) / 2, PLOT_VOX)); }
-void index_lot(World& w, u32 bi) { w.lot_index[lot_bucket(w.buildings[bi].lot)].push_back(bi); }
+inline size_t lot_hash(u64 k) { return (size_t)((k ^ (k >> 33)) * 0xFF51AFD7ED558CCDull >> 32); }
+void lot_table_grow(World& w, size_t new_cap) {
+    std::vector<World::LotBucket> nb(new_cap, World::LotBucket{0, LOT_EMPTY});
+    const size_t mask = new_cap - 1;
+    for (const auto& e : w.lot_buckets) {
+        if (e.head == LOT_EMPTY) continue;
+        size_t i = lot_hash(e.key) & mask;
+        while (nb[i].head != LOT_EMPTY) i = (i + 1) & mask;
+        nb[i] = e;
+    }
+    w.lot_buckets.swap(nb);
+}
+void index_lot(World& w, u32 bi) {
+    if (w.lot_buckets.empty()) w.lot_buckets.assign(1024, World::LotBucket{0, LOT_EMPTY});
+    else if ((size_t)(w.lot_bucket_used + 1) * 2 > w.lot_buckets.size()) lot_table_grow(w, w.lot_buckets.size() * 2);
+    if (bi >= w.lot_next.size()) w.lot_next.resize((size_t)bi + 1, LOT_EMPTY);
+    const u64 k = lot_bucket(w.buildings[bi].lot);
+    const size_t mask = w.lot_buckets.size() - 1;
+    size_t i = lot_hash(k) & mask;
+    while (w.lot_buckets[i].head != LOT_EMPTY && w.lot_buckets[i].key != k) i = (i + 1) & mask;
+    if (w.lot_buckets[i].head == LOT_EMPTY) {
+        w.lot_buckets[i] = World::LotBucket{k, bi};
+        w.lot_next[bi] = LOT_EMPTY;
+        ++w.lot_bucket_used;
+    } else {
+        w.lot_next[bi] = w.lot_buckets[i].head;
+        w.lot_buckets[i].head = bi;
+    }
+}
 void ensure_lot_index(World& w) {
     if (w.lot_index_ok && w.plot_cursor.size() == w.settlements.size()) return;
-    w.lot_index.clear();
+    size_t cap = 1024;
+    while (cap < w.buildings.size() * 2) cap <<= 1;
+    w.lot_buckets.assign(cap, World::LotBucket{0, LOT_EMPTY});
+    w.lot_bucket_used = 0;
+    w.lot_next.assign(w.buildings.size(), LOT_EMPTY);
     for (u32 i = 0; i < (u32)w.buildings.size(); ++i) index_lot(w, i);
     w.plot_cursor.assign(w.settlements.size(), World::PlotCursor{});
     w.lot_index_ok = true;
@@ -81,12 +130,23 @@ void ensure_lot_index(World& w) {
 bool lots_overlap(const i32 a[4], const i32 b[4]) { return a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]; }
 // Lots are at most 2 * LOT_HALF < PLOT_VOX wide, so two overlapping lots have centres in adjacent buckets.
 bool lot_covered(const World& w, const i32 l[4]) {
-    i64 bx = floor_div(((i64)l[0] + l[2]) / 2, PLOT_VOX), bz = floor_div(((i64)l[1] + l[3]) / 2, PLOT_VOX);
+    if (w.lot_buckets.empty()) return false;
+    const size_t mask = w.lot_buckets.size() - 1;
+    const i64 bx = floor_div(((i64)l[0] + l[2]) / 2, PLOT_VOX), bz = floor_div(((i64)l[1] + l[3]) / 2, PLOT_VOX);
     for (i64 dx = -1; dx <= 1; ++dx)
         for (i64 dz = -1; dz <= 1; ++dz) {
-            auto it = w.lot_index.find(bucket_key(bx + dx, bz + dz));
-            if (it == w.lot_index.end()) continue;
-            for (u32 bi : it->second) if (lots_overlap(l, w.buildings[bi].lot)) return true;
+            const u64 k = bucket_key(bx + dx, bz + dz);
+            size_t i = lot_hash(k) & mask;
+            for (;;) {
+                const auto& e = w.lot_buckets[i];
+                if (e.head == LOT_EMPTY) break;
+                if (e.key == k) {
+                    for (u32 bi = e.head; bi != LOT_EMPTY; bi = w.lot_next[bi])
+                        if (lots_overlap(l, w.buildings[bi].lot)) return true;
+                    break;
+                }
+                i = (i + 1) & mask;
+            }
         }
     return false;
 }
@@ -216,7 +276,7 @@ u32 building_plan_seed(const World& w, const Building& b) { return (u32)(rng(w.R
 void generate_sites(World& w) {
     w.sites.clear(); w.buildings.clear();
     w.settlement_buildings.assign(w.settlements.size(), {});
-    w.lot_index.clear(); w.plot_cursor.assign(w.settlements.size(), World::PlotCursor{}); w.lot_index_ok = true;
+    w.lot_buckets.clear(); w.lot_bucket_used = 0; w.lot_next.clear(); w.plot_cursor.assign(w.settlements.size(), World::PlotCursor{}); w.lot_index_ok = true;
     for (auto& s0 : w.settlements) {
         EntityId sid = s0.id;
         Site st;
@@ -256,16 +316,22 @@ void generate_sites(World& w) {
 // standing house (its own kind first, else the other kind, converted), else builds on the first cleared
 // plot (BF_CLEARED, see buildings_cleared), else on the next free plot;
 // a household of 6 or more gains a storey. Serial, in ascending building slot and household id.
-void World::settle_buildings(EntityId sid) {
+// Parallel-safe per-settlement part of settle_buildings: vacates abandoned buildings, houses households into
+// existing vacant/cleared plots, expands 6+ member houses, and queues any households needing add_building().
+// Writes only to buildings in settlement_buildings[sid] and households in settlement(sid).households (disjoint per sid).
+void World::settle_buildings_local(EntityId sid, std::vector<u32>& vac0, std::vector<u32>& vac1, std::vector<u32>& clr, BuildingLocalOut& out) {
+    out.need_build.clear();
+    out.farms = 0;
+    out.grew = false;
+    out.has_ruined_dwelling = false;
     if (id_index(sid) >= settlement_buildings.size() || !settlement(sid).site) return;
-    // 1. Vacate, and in the same slot-order scan queue the vacant standing houses by kind and the cleared plots
-    //    (step 2 only takes from the fronts and frees nothing, so the queues stay exact) and count the farms.
-    std::vector<u32> vac[2], clr;                       // vac[0] cottages, vac[1] farmsteads; building indices
+    vac0.clear(); vac1.clear(); clr.clear();
+    std::vector<u32>* vac[2] = {&vac0, &vac1};
     size_t vf[2] = {0, 0}, cf = 0;
-    u32 farms = 0;                                      // standing-or-ruined farmsteads (not cleared plots)
+    u32 farms = 0;
+    bool has_ruined = false;
     const std::vector<u32>& list = settlement_buildings[id_index(sid)];
     for (size_t li = 0; li < list.size(); ++li) {
-        // Perf only (S11 round 2): fetch the building row 12 ahead and its owner's household row 6 ahead.
         if (li + 12 < list.size()) __builtin_prefetch(&buildings[list[li + 12]]);
         if (li + 6 < list.size()) {
             const Building& nb = buildings[list[li + 6]];
@@ -279,7 +345,7 @@ void World::settle_buildings(EntityId sid) {
                 bool gone = !(h->flags & HF_ALIVE) || h->settlement != sid || (is_dwelling(b.type) && h->dwelling != b.id);
                 if (b.type == BT_BARN && !gone && valid_building(*this, h->dwelling)) {
                     const Building& home = building(h->dwelling);
-                    gone = home.settlement != sid || home.type != BT_FARMSTEAD;     // the barn goes with the farm
+                    gone = home.settlement != sid || home.type != BT_FARMSTEAD;
                 }
                 if (gone) {
                     u32 serial = (u32)id_serial(b.owner);
@@ -293,69 +359,109 @@ void World::settle_buildings(EntityId sid) {
         if (!is_dwelling(b.type)) continue;
         if (b.flags & BF_CLEARED) { if (!b.owner) clr.push_back(bi); continue; }
         if (b.type == BT_FARMSTEAD) ++farms;
-        if (!b.owner && !(b.flags & BF_RUINED)) vac[b.type == BT_FARMSTEAD].push_back(bi);
+        if (b.flags & BF_RUINED) has_ruined = true;
+        else if (!b.owner) vac[b.type == BT_FARMSTEAD]->push_back(bi);
     }
-    // 2. House every household: the first vacant standing house of its own kind, else the first of the other kind
-    //    (converted), else the first cleared plot (built on again), else a new house on the next free plot.
     bool grew = false;
-    const std::vector<EntityId>& hh = settlement(sid).households;  // not changed below (add_building only appends buildings)
+    const std::vector<EntityId>& hh = settlement(sid).households;
     for (size_t hi = 0; hi < hh.size(); ++hi) {
-        // Perf only (S11 round 2): fetch the household row 12 ahead and its dwelling row 6 ahead.
         if (hi + 12 < hh.size()) __builtin_prefetch(&households[id_index(hh[hi + 12])]);
         if (hi + 6 < hh.size()) { const EntityId dw = households[id_index(hh[hi + 6])].dwelling; if (valid_building(*this, dw)) __builtin_prefetch(&buildings[id_index(dw)]); }
         const EntityId hid = hh[hi];
         Household& h = household(hid);
+        bool housed = false;
         if (valid_building(*this, h.dwelling)) {
             const Building& d = building(h.dwelling);
-            if (d.settlement == sid && d.owner == hid) continue;
+            if (d.settlement == sid && d.owner == hid) housed = true;
         }
-        const TagId want = dwelling_type_of(h);
-        const int k = want == BT_FARMSTEAD;
-        EntityId bid;
-        bool built = false;
-        if (vf[k] < vac[k].size() || vf[1 - k] < vac[1 - k].size()) {
-            const int q = vf[k] < vac[k].size() ? k : 1 - k;
-            Building& pick = buildings[vac[q][vf[q]++]];
-            pick.owner = hid;
-            pick.flags &= ~BF_ABANDONED;
-            pick.condition = 255;
-            mark(pick, tick, BH_REOCCUPIED, 0, (u32)id_serial(hid));
-            if (pick.type != want) {
-                TagId old = pick.type;
-                pick.type = want;
-                pick.style_culture = h.culture;
-                mark(pick, tick, BH_CONVERTED, 0, old);
-                if (want == BT_FARMSTEAD) ++farms; else --farms;
+        if (!housed) {
+            const TagId want = dwelling_type_of(h);
+            const int k = want == BT_FARMSTEAD;
+            if (vf[k] < vac[k]->size() || vf[1 - k] < vac[1 - k]->size()) {
+                const int q = vf[k] < vac[k]->size() ? k : 1 - k;
+                Building& pick = buildings[(*vac[q])[vf[q]++]];
+                pick.owner = hid;
+                pick.flags &= ~BF_ABANDONED;
+                pick.condition = 255;
+                mark(pick, tick, BH_REOCCUPIED, 0, (u32)id_serial(hid));
+                if (pick.type != want) {
+                    TagId old = pick.type;
+                    pick.type = want;
+                    pick.style_culture = h.culture;
+                    mark(pick, tick, BH_CONVERTED, 0, old);
+                    if (want == BT_FARMSTEAD) ++farms; else --farms;
+                }
+                h.dwelling = pick.id;
+            } else if (cf < clr.size()) {
+                Building& c = buildings[clr[cf++]];
+                c.flags &= ~(BF_CLEARED | BF_ABANDONED);
+                c.type = want; c.owner = hid; c.storeys = 1;
+                c.condition = 255; c.burn = 0; c.built = tick; c.style_culture = h.culture;
+                mark(c, tick, BH_BUILT, 0, (u32)id_serial(hid));
+                h.dwelling = c.id;
+                grew = true;
+                if (want == BT_FARMSTEAD) {
+                    ++farms;
+                    if (farms % 2 == 1) out.need_build.push_back(hid); // needs barn only (already has dwelling)
+                }
+            } else {
+                out.need_build.push_back(hid);
+                continue;
             }
-            bid = pick.id;
-        } else if (cf < clr.size()) {
-            Building& c = buildings[clr[cf++]];
-            c.flags &= ~(BF_CLEARED | BF_ABANDONED);
-            c.type = want; c.owner = hid; c.storeys = 1;
-            c.condition = 255; c.burn = 0; c.built = tick; c.style_culture = h.culture;
-            mark(c, tick, BH_BUILT, 0, (u32)id_serial(hid));
-            bid = c.id; built = true;
-            if (want == BT_FARMSTEAD) ++farms;
-        } else {
-            bid = add_building(*this, sid, want, hid, tick, BH_BUILT, 0);
-            if (!bid) continue;
-            built = true;
-            if (want == BT_FARMSTEAD) ++farms;
         }
-        grew |= built;
-        if (built && want == BT_FARMSTEAD && farms % 2 == 1) add_building(*this, sid, BT_BARN, hid, tick, BH_BUILT, 0);   // every other farm builds a barn
+        // Step 3 (Expansion) merged with Step 2 while h and h.dwelling are hot in cache.
+        if (h.members.size() >= 6 && valid_building(*this, h.dwelling)) {
+            Building& b = building(h.dwelling);
+            if (b.storeys < 2 && !(b.flags & (BF_RUINED | BF_CLEARED)) && b.owner == hid) {
+                b.storeys = 2;
+                mark(b, tick, BH_EXPANDED, 0, 2);
+            }
+        }
+    }
+    out.farms = farms;
+    out.grew = grew;
+    out.has_ruined_dwelling = has_ruined;
+}
+
+void World::settle_buildings_finish(EntityId sid, BuildingLocalOut& out) {
+    if (id_index(sid) >= settlement_buildings.size() || !settlement(sid).site) return;
+    u32 farms = out.farms;
+    bool grew = out.grew;
+    for (EntityId hid : out.need_build) {
+        Household& h = household(hid);
+        const TagId want = dwelling_type_of(h);
+        // Check if this entry was a cleared-plot farmstead needing only its barn.
+        if (valid_building(*this, h.dwelling) && building(h.dwelling).settlement == sid && building(h.dwelling).owner == hid) {
+            add_building(*this, sid, BT_BARN, hid, tick, BH_BUILT, 0);
+            continue;
+        }
+        EntityId bid = add_building(*this, sid, want, hid, tick, BH_BUILT, 0);
+        if (!bid) continue;
+        grew = true;
+        if (want == BT_FARMSTEAD) {
+            ++farms;
+            if (farms % 2 == 1) add_building(*this, sid, BT_BARN, hid, tick, BH_BUILT, 0);
+        }
         household(hid).dwelling = bid;
+        if (household(hid).members.size() >= 6) {
+            Building& b = building(bid);
+            if (b.storeys < 2 && !(b.flags & (BF_RUINED | BF_CLEARED)) && b.owner == hid) {
+                b.storeys = 2;
+                mark(b, tick, BH_EXPANDED, 0, 2);
+            }
+        }
     }
-    // 3. Expansion.
-    for (EntityId hid : settlement(sid).households) {
-        const Household& h = household(hid);
-        if (h.members.size() < 6 || !valid_building(*this, h.dwelling)) continue;
-        Building& b = building(h.dwelling);
-        if (b.storeys >= 2 || (b.flags & (BF_RUINED | BF_CLEARED)) || b.owner != hid) continue;
-        b.storeys = 2;
-        mark(b, tick, BH_EXPANDED, 0, 2);
+    if (grew) {
+        if (out.has_ruined_dwelling) site_condition(*this, sid);
+        else site(settlement(sid).site).condition = 255;
     }
-    if (grew) site_condition(*this, sid);              // only a new or rebuilt-on plot changes the dwelling count
+}
+
+void World::settle_buildings(EntityId sid) {
+    if (id_index(sid) >= settlement_buildings.size() || !settlement(sid).site) return;
+    BuildingLocalOut out;
+    settle_buildings_local(sid, scratch_vac[0], scratch_vac[1], scratch_clr, out);
+    settle_buildings_finish(sid, out);
 }
 
 // FirebreakCut: the cheapest standing house is pulled down (lowest household wealth, fewest storeys, the
@@ -444,6 +550,7 @@ void World::buildings_rebuilt(EntityId sid, u32 n, EventId ev) {
             mark(barn, tick, BH_REBUILT, ev);
         }
     }
+    settlement(sid).buildings_dirty = true;
     site_condition(*this, sid);
 }
 
@@ -475,6 +582,7 @@ void World::buildings_cleared(EntityId sid, u32 n, EventId ev) {
         b.owner = 0; b.condition = 0; b.burn = 0;
         mark(b, tick, BH_CLEARED, ev, serial);
     }
+    settlement(sid).buildings_dirty = true;
     site_condition(*this, sid);
 }
 

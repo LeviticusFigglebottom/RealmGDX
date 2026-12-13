@@ -56,7 +56,7 @@ void seed_place_rumour(World& w, EntityId place, EventId ev, u8 salience) {
     if (!place || id_type(place) != T_SETTLEMENT || id_index(place) >= w.settlements.size()) return;
     if (!ev || id_index(ev) >= w.events.size()) return;
     const Event& e = w.event(ev);
-    w.each_living([&](Person& p) {
+    w.each_settlement_living(place, [&](Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != place || p.role == ROLE_CHILD) return;
         w.learn(p, e, 0, salience);
     });
@@ -87,8 +87,10 @@ void append_escaped(std::string& out, const std::string& s) {
 
 EntityId find_local_notable(const World& w, EntityId sid, TagId prefer_role, EntityId exclude = 0) {
     EntityId fallback = 0;
-    for (size_t i = 0; i < w.living_row.size(); ++i) {
-        const Person& p = w.row(w.living_row[i]);
+    if (!sid || id_type(sid) != T_SETTLEMENT || id_index(sid) >= w.settlement_living.size()) return 0;
+    const auto& v = w.settlement_living[id_index(sid)];
+    for (size_t i = 0; i < v.size(); ++i) {
+        const Person& p = w.row(v[i]);
         if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != sid || p.role == ROLE_CHILD || p.id == exclude) continue;
         if (p.role == prefer_role) return p.id;
         if (!fallback) fallback = p.id;
@@ -190,6 +192,13 @@ bool has_open_situation(const World& w, EntityId place, u8 kind) {
 }
 
 EntityId find_open_situation(const World& w, EntityId place, u8 kind) {
+    if (place && id_type(place) == T_SETTLEMENT && id_index(place) < w.settlement_open_sits.size()) {
+        for (EntityId sid : w.settlement_open_sits[id_index(place)]) {
+            const Situation& s = w.situation(sid);
+            if (s.state == SS_OPEN && s.place == place && s.kind == kind) return sid;
+        }
+        return 0;
+    }
     for (EntityId sid : w.open_situations) {
         const Situation& s = w.situation(sid);
         if (s.state == SS_OPEN && s.place == place && s.kind == kind) return sid;
@@ -317,23 +326,38 @@ void intent_situation_detect(Ctx& c) {
     // Soft cap: at most 2 open M4 situations per settlement via organic detector.
     u32 open_here = 0;
     u32 mask_here = 0;
-    for (EntityId sid : w.open_situations) {
-        const Situation& sit = w.situation(sid);
-        if (sit.state == SS_OPEN && sit.place == s.id) {
-            ++open_here;
-            if (sit.kind < 16) mask_here |= (1u << sit.kind);
+    const size_t si = id_index(s.id);
+    if (si < w.settlement_open_sits.size()) {
+        for (EntityId sid : w.settlement_open_sits[si]) {
+            const Situation& sit = w.situation(sid);
+            if (sit.state == SS_OPEN && sit.place == s.id) {
+                ++open_here;
+                if (sit.kind < 16) mask_here |= (1u << sit.kind);
+            }
         }
     }
     if (open_here >= 2) return;
 
     const Province& pv = w.province(s.province);
-    RngCursor rd = c.rng(Stream::QST_Detect);
+    const fx qst_scale = w.R.chance_scale[stream_slot(Stream::QST_Detect)];
+    u64 pre_qd;
+    if (si < w.sett_rng.size()) {
+        c.issuer_h = w.sett_rng[si].eh;
+        pre_qd = mix64(w.sett_rng[si].h_qst_det ^ (u64)c.tick);
+    } else {
+        pre_qd = mix64(rng_stream_h(w.R, s.id, Stream::QST_Detect) ^ (u64)c.tick);
+    }
+    u32 qd_n = 0;
+    auto qchance = [&](fx p) -> bool {
+        const fx q = fx_clamp(fx_mul(p, qst_scale), 0, FX_ONE);
+        return (fx)(mix64(pre_qd ^ (u64)(qd_n++)) >> 48) < q;
+    };
 
     // 1. shortage (0): low food security or low staple reserve.
     if (!(mask_here & (1u << SK_SHORTAGE))) {
         bool hungry = (s.flags & SF_FAMINE) != 0 || s.food_security < F(28, 100) ||
                       (s.demand[GOOD_STAPLE] > 0 && s.stock[GOOD_STAPLE] * 30 < s.demand[GOOD_STAPLE] * 4);
-        if (hungry && rd.chance(F(35, 100))) {
+        if (hungry && qchance(F(35, 100))) {
             c.emit(OP_SITUATION_OPEN, s.id, SK_SHORTAGE, GOOD_STAPLE, 0, 0,
                    pv.drought_until > c.tick ? pv.drought_event : 0);
             return;
@@ -342,7 +366,7 @@ void intent_situation_detect(Ctx& c) {
 
     // 2. threat (2): low safety, province danger, or wolf pack in province.
     if (!(mask_here & (1u << SK_THREAT))) {
-        if ((s.safety < F(78, 100) || pv.danger >= F(10, 100)) && rd.chance(F(5, 1000))) {
+        if ((s.safety < F(78, 100) || pv.danger >= F(10, 100)) && qchance(F(5, 1000))) {
             c.emit(OP_SITUATION_OPEN, s.id, SK_THREAT, 0, 0, 0);
             return;
         }
@@ -350,15 +374,8 @@ void intent_situation_detect(Ctx& c) {
 
     // 3. caravan_missing (7): an in-transit caravan bound for or from this settlement encounters trouble.
     if (!(mask_here & (1u << SK_CARAVAN_MISSING))) {
-        EntityId cand = 0;
-        for (EntityId pid : w.live_caravans) {
-            const Party& p = w.party(pid);
-            if ((p.order == PO_TRADE || p.order == PO_RETURN) && (p.goal == s.id || p.home == s.id)) {
-                cand = pid;
-                break;
-            }
-        }
-        if (cand && rd.chance(F(6, 1000))) {
+        EntityId cand = (si < w.transit_caravan_for_sett.size()) ? w.transit_caravan_for_sett[si] : 0;
+        if (cand && qchance(F(6, 1000))) {
             c.emit(OP_SITUATION_OPEN, s.id, SK_CARAVAN_MISSING, (i64)cand, 0, 0);
             return;
         }
@@ -366,16 +383,19 @@ void intent_situation_detect(Ctx& c) {
 
     // 4. feud (1): two living adult notables in this settlement with poor mutual opinion / rival bond.
     if (!(mask_here & (1u << SK_FEUD))) {
-        if (rd.chance(F(6, 1000))) {
+        if (qchance(F(6, 1000))) {
             EntityId a = 0, b = 0;
-            for (size_t i = 0; i < w.living_row.size() && !a; ++i) {
-                const Person& p = w.row(w.living_row[i]);
-                if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id || p.role == ROLE_CHILD) continue;
-                for (const auto& r : p.rels) {
-                    if (r.opinion > -35 && !(r.bonds & BOND_RIVAL)) continue;
-                    const Person* q = w.find_person(r.to);
-                    if (q && (q->flags & PF_ALIVE) && (q->flags & PF_NOTABLE) && q->residence == s.id && q->role != ROLE_CHILD) {
-                        a = p.id; b = q->id; break;
+            if (si < w.settlement_living.size()) {
+                const auto& lv = w.settlement_living[si];
+                for (size_t i = 0; i < lv.size() && !a; ++i) {
+                    const Person& p = w.row(lv[i]);
+                    if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id || p.role == ROLE_CHILD) continue;
+                    for (const auto& r : p.rels) {
+                        if (r.opinion > -35 && !(r.bonds & BOND_RIVAL)) continue;
+                        const Person* q = w.find_person(r.to);
+                        if (q && (q->flags & PF_ALIVE) && (q->flags & PF_NOTABLE) && q->residence == s.id && q->role != ROLE_CHILD) {
+                            a = p.id; b = q->id; break;
+                        }
                     }
                 }
             }
@@ -389,13 +409,16 @@ void intent_situation_detect(Ctx& c) {
     // 5. debt (3): financial pressure between two notables in a stressed or bustling town.
     if (!(mask_here & (1u << SK_DEBT))) {
         bool stress = s.prosperity < F(75, 100) || s.unrest > F(15, 100) || s.ruined > 0 || (s.flags & SF_FAMINE);
-        if (stress && rd.chance(F(5, 1000))) {
+        if (stress && qchance(F(5, 1000))) {
             EntityId cred = 0, debt = 0;
-            for (size_t i = 0; i < w.living_row.size(); ++i) {
-                const Person& p = w.row(w.living_row[i]);
-                if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id || p.role == ROLE_CHILD) continue;
-                if (!cred) cred = p.id;
-                else if (!debt && p.id != cred) { debt = p.id; break; }
+            if (si < w.settlement_living.size()) {
+                const auto& lv = w.settlement_living[si];
+                for (size_t i = 0; i < lv.size(); ++i) {
+                    const Person& p = w.row(lv[i]);
+                    if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id || p.role == ROLE_CHILD) continue;
+                    if (!cred) cred = p.id;
+                    else if (!debt && p.id != cred) { debt = p.id; break; }
+                }
             }
             if (cred && debt) {
                 c.emit(OP_SITUATION_OPEN, s.id, SK_DEBT, (i64)debt, (i64)cred, 0);
@@ -406,14 +429,17 @@ void intent_situation_detect(Ctx& c) {
 
     // 6. missing_person (4): a local non-ruler notable goes missing under danger/unrest.
     if (!(mask_here & (1u << SK_MISSING))) {
-        if ((s.safety < F(82, 100) || s.unrest > F(15, 100) || s.fire_active) && rd.chance(F(4, 1000))) {
+        if ((s.safety < F(82, 100) || s.unrest > F(15, 100) || s.fire_active) && qchance(F(4, 1000))) {
             EntityId miss = 0, kin = 0;
-            for (size_t i = 0; i < w.living_row.size(); ++i) {
-                const Person& p = w.row(w.living_row[i]);
-                if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id) continue;
-                if (p.role == ROLE_CHILD || p.role == ROLE_RULER || p.role == ROLE_HEIR || (p.flags & (PF_PLAYER | PF_CAPTIVE))) continue;
-                if (!miss) miss = p.id;
-                else if (!kin && p.id != miss) { kin = p.id; break; }
+            if (si < w.settlement_living.size()) {
+                const auto& lv = w.settlement_living[si];
+                for (size_t i = 0; i < lv.size(); ++i) {
+                    const Person& p = w.row(lv[i]);
+                    if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.residence != s.id) continue;
+                    if (p.role == ROLE_CHILD || p.role == ROLE_RULER || p.role == ROLE_HEIR || (p.flags & (PF_PLAYER | PF_CAPTIVE))) continue;
+                    if (!miss) miss = p.id;
+                    else if (!kin && p.id != miss) { kin = p.id; break; }
+                }
             }
             if (miss) {
                 c.emit(OP_SITUATION_OPEN, s.id, SK_MISSING, (i64)miss, (i64)kin, 0);
@@ -526,6 +552,108 @@ void intent_situation_tick(Ctx& c) {
     }
 }
 
+void situation_tick_serial_pass(World& w, Tick tick, u32 pass, Sink& out, u64& inline_cmds) {
+    // Fast serial path for open M4 situations: ~95% of ticks only update s.urgency in-place with zero
+    // cross-situation interactions; moot/boil/crisis/due emit into `out` and apply in exact sorted order.
+    const size_t n = w.open_situations.size();
+    for (size_t i = 0; i < n; ++i) {
+        const EntityId sid = w.open_situations[i];
+        Situation& s = w.situation(sid);
+        if (s.state != SS_OPEN || !is_m4_situation_kind(s.kind)) continue;
+        if (!valid_settlement(w, s.place)) {
+            Ctx c{w, tick, sid, out, 0};
+            c.key_pass = pass; c.key_lazy = true;
+            c.emit(OP_SITUATION_CLOSE, s.id, SS_CLOSED, SO_ABANDONED, 0, 0);
+            continue;
+        }
+        const Settlement& st = w.settlement(s.place);
+        const SituationClockInfo ci = situation_clock(w, s, tick);
+        if (w.P.quests_moot_enabled) {
+            bool moot = false;
+            i64 effect = 0;
+            auto moot_chance = [&](fx p) {
+                RngCursor rm(w.R, sid, Stream::QST_Moot, (u64)tick);
+                return rm.chance(p);
+            };
+            switch (s.kind) {
+            case SK_SHORTAGE: {
+                u8 g = s.subkind < NUM_GOODS ? (u8)s.subkind : (u8)GOOD_STAPLE;
+                bool plenty = st.demand[g] > 0
+                                  ? (st.stock[g] * 30 >= st.demand[g] * 8 && st.food_security >= F(35, 100))
+                                  : (st.food_security >= F(35, 100));
+                if (plenty) { moot = true; effect = 0; }
+                break;
+            }
+            case SK_CARAVAN_MISSING: {
+                EntityId pid = s.subjects[0];
+                bool arrived = false;
+                if (pid && id_type(pid) == T_PARTY && id_index(pid) < w.parties.size()) {
+                    const Party& p = w.party(pid);
+                    if ((p.flags & PTF_ALIVE) && p.order == PO_IDLE && p.arrive <= tick + 2 * TICKS_PER_DAY) arrived = true;
+                }
+                if (arrived || (ci.stage >= CS_CRISIS && moot_chance(F(35, 100)))) { moot = true; effect = 1; }
+                break;
+            }
+            case SK_THREAT: {
+                bool target_gone = (s.subjects[1] && id_type(s.subjects[1]) == T_PERSON && !w.person_alive(s.subjects[1])) ||
+                                   (s.subjects[1] && id_type(s.subjects[1]) == T_ANIMAL && w.animal_exists(s.subjects[1]) &&
+                                    !(w.animal(s.subjects[1]).flags & AF_ALIVE));
+                if (target_gone || (st.garrison >= 3 && moot_chance(F(10, 100)))) { moot = true; effect = 2; }
+                break;
+            }
+            case SK_FEUD: {
+                EntityId a = s.subjects[0], b = s.subjects[1];
+                bool ended = !w.person_alive(a) || !w.person_alive(b) ||
+                             w.person(a).residence != s.place || w.person(b).residence != s.place ||
+                             (w.opinion(w.person(a), b) >= 0 && w.opinion(w.person(b), a) >= 0);
+                if (ended || moot_chance(F(10, 100))) { moot = true; effect = 3; }
+                break;
+            }
+            case SK_DEBT: {
+                EntityId debtor = s.subjects[0], cred = s.subjects[1];
+                bool ended = !w.person_alive(debtor) || !w.person_alive(cred);
+                if (!ended) {
+                    const Rel* r = w.rel(w.person(cred), debtor);
+                    if (r && !(r->bonds & BOND_DEBT)) ended = true;
+                }
+                if (ended || moot_chance(F(10, 100))) { moot = true; effect = 4; }
+                break;
+            }
+            case SK_MISSING: {
+                EntityId mp = s.subjects[0];
+                bool returned = !w.person_alive(mp) ||
+                                (!(w.person(mp).flags & PF_CAPTIVE) && w.person(mp).location == w.person(mp).residence);
+                if (returned || moot_chance(F(12, 100))) { moot = true; effect = 0; }
+                break;
+            }
+            default: break;
+            }
+            if (moot) {
+                Ctx c{w, tick, sid, out, 0};
+                c.key_pass = pass; c.key_lazy = true;
+                c.emit(OP_SITUATION_CLOSE, s.id, SS_MOOT, SO_MOOT, effect, 0);
+                continue;
+            }
+        }
+        if (s.due >= 0 && tick >= s.due) {
+            Ctx c{w, tick, sid, out, 0};
+            c.key_pass = pass; c.key_lazy = true;
+            c.emit(OP_SITUATION_TICK, s.id, ci.urgency, ci.stage, 1, 0);
+            continue;
+        }
+        const bool need_boil = (ci.stage >= CS_BOIL) && !(s.flags & SITF_BOIL_APPLIED);
+        const bool need_crisis = (ci.stage >= CS_CRISIS) && !(s.flags & SITF_CRISIS_APPLIED);
+        if (need_boil || need_crisis) {
+            Ctx c{w, tick, sid, out, 0};
+            c.key_pass = pass; c.key_lazy = true;
+            c.emit(OP_SITUATION_TICK, s.id, ci.urgency, ci.stage, 0, 0);
+        } else if (ci.urgency != s.urgency) {
+            s.urgency = ci.urgency;
+            ++inline_cmds;
+        }
+    }
+}
+
 // ---------------------------------------------------------------- APPLY phase (serial)
 bool apply_m4(World& w, const Command& c, const i64* ext) {
     (void)ext;
@@ -553,9 +681,9 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
             // Attach a local wolf pack or outlaw notable if present.
             EntityId threat_ent = 0;
             TagId sub = 0;
-            for (EntityId aid : w.live_animals) {
-                const Animal& a = w.animal(aid);
-                if (a.species == AS_WOLF && a.location == s.province) { threat_ent = aid; sub = 1; break; }
+            if (s.province && id_index(s.province) < w.province_wolves.size() && !w.province_wolves[id_index(s.province)].empty()) {
+                threat_ent = w.province_wolves[id_index(s.province)][0];
+                sub = 1;
             }
             fx stakes = fx_clamp(fx_add(F(4, 10), fx_sub(FX_ONE, s.safety)), F(3, 10), FX_ONE);
             SituationPredicate pred{0, sid, PF_SETTLEMENT_SAFETY, CMP_GE, F(80, 100)};
@@ -645,8 +773,8 @@ bool apply_m4(World& w, const Command& c, const i64* ext) {
                 sev = w.emit(EK_THREAT_ESCALATED, s.place, {{s.place, AR_VICTIM}, {s.subjects[1], AR_AGENT}},
                              s.event, 0, s.stakes, F(25, 100), (i64)s.strikes, 0);
                 // First strike may raid an unpenned settlement herd by 1 head.
-                if (s.strikes == 1) {
-                    std::vector<EntityId> herds = animals_in_settlement(w, s.place);
+                if (s.strikes == 1 && id_index(s.place) < w.settlement_animals.size()) {
+                    const auto& herds = w.settlement_animals[id_index(s.place)];
                     for (EntityId aid : herds) {
                         const Animal& a = w.animal(aid);
                         if ((a.flags & AF_HERD) && !(a.flags & AF_PENNED) && a.count > 1) {

@@ -28,23 +28,31 @@ fx death_p(i64 age) {
          : age < 65 ? F(40, 1000) : age < 75 ? F(90, 1000) : age < 85 ? F(200, 1000) : F(400, 1000);
 }
 // Effective salience of a fact now: fades to nothing over 20 years.
-i32 eff_salience(const World& w, const Fact& f) {
-    i64 yrs = (w.tick - f.learned) / TICKS_PER_YEAR;
-    if (yrs >= 20) return 0;
+inline i32 eff_salience(Tick tick, const Fact& f) {
+    const Tick diff = tick - f.learned;
+    if (diff >= 20 * TICKS_PER_YEAR) return 0;
+    if (diff >= 0) {
+        const u32 yrs = (u32)((u64)diff / (u64)TICKS_PER_YEAR);
+        return (i32)(((u32)f.salience * (20u - yrs)) / 20u);
+    }
+    const i64 yrs = diff / TICKS_PER_YEAR;
     return (i32)(f.salience * (20 - yrs) / 20);
 }
+i32 eff_salience(const World& w, const Fact& f) { return eff_salience(w.tick, f); }
 // What a person's Facts say about `subject` (permille opinion contribution).
-i32 facts_about(const World& w, const Person& p, EntityId subject) {
+inline i32 facts_about(Tick tick, const Person& p, EntityId subject) {
+    if (p.facts.empty()) return 0;
     i64 sum = 0;
-    for (auto& f : p.facts) {
+    for (const auto& f : p.facts) {
         if (f.subject != subject) continue;
-        i64 v = (i64)f.valence * eff_salience(w, f) / 255;
+        i64 v = (i64)f.valence * eff_salience(tick, f) / 255;
         if (f.hops) v = v * 3 / 4;
         sum += v;
     }
     sum *= 3;
     return (i32)(sum < -450 ? -450 : (sum > 450 ? 450 : sum));
 }
+i32 facts_about(const World& w, const Person& p, EntityId subject) { return facts_about(w.tick, p, subject); }
 bool kin(const World& w, const Person& a, const Person& b) {
     if (a.parent == b.id || b.parent == a.id || (a.parent && a.parent == b.parent)) return true;
     const Rel* r = w.rel(a, b.id);
@@ -64,7 +72,7 @@ fx plot_share(const World& w, const Situation& s) {
     u32 total = w.realm_population(f), held = 0;
     if (!total) return 0;
     std::vector<EntityId> provs, setts;
-    w.each_living([&](const Person& p) {
+    w.each_faction_living(f, [&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.plot != s.id) return;
         if (p.office) provs.push_back(p.office); else setts.push_back(p.residence);
     });
@@ -81,7 +89,7 @@ fx plot_share(const World& w, const Situation& s) {
 // Yearly slot of a notable: marriage, births, upbringing, coming of age.
 void yearly_life(Ctx& c, const Person& p) {
     const World& w = c.w;
-    i64 age = w.age_years(p.birth_tick);
+    const i64 age = (c.tick - p.birth_tick) / TICKS_PER_YEAR;
     if (p.role == ROLE_CHILD && age >= 16) c.emit(OP_UPBRING, p.id, 1);
     if (age < 18 && alive(w, p.parent)) c.emit(OP_UPBRING, p.id, 0);             // raised at the parent's side
     if (p.role == ROLE_CHILD || age < 18) return;
@@ -101,7 +109,7 @@ void yearly_life(Ctx& c, const Person& p) {
             if (!alive(w, q)) continue;
             const Person& o = w.person(q);
             if (o.spouse || o.sex == p.sex || o.role == ROLE_CHILD || !(o.flags & PF_NOTABLE)) continue;
-            i64 oa = w.age_years(o.birth_tick);
+            i64 oa = (c.tick - o.birth_tick) / TICKS_PER_YEAR;
             if (oa < 18 || oa > 50 || (oa > age ? oa - age : age - oa) > 15 || kin(w, p, o)) continue;
             i32 s = w.opinion(p, q) + compat(p, o) + rank(w, o) * 120;
             if (o.liege != p.liege && my_rank >= 2 && rank(w, o) >= 2) s += 150 + p.traits[T_AMBITIOUS];   // alliance
@@ -165,6 +173,338 @@ void warm_notable(const World& w, const EntityId* ids, size_t n, Tick tick) {
         for (size_t i = 0; i < m; ++i)
             if (other[i]) World::prefetch_range(other[i]->facts.data(), other[i]->facts.size() * sizeof(Fact));
     }
+}
+
+void prepare_notable_pass(const World& w, Tick tick, NotablePassCache& nc) {
+    nc.cur_week = (u8)((tick % TICKS_PER_YEAR) / TICKS_PER_WEEK);
+    if (nc.fac_gen == w.faction_gen && nc.fac_seed == w.R.seed && nc.fac.size() == w.factions.size() + 1) return;
+    nc.rumour_q = fx_clamp(fx_mul(F(6, 10), w.R.chance_scale[stream_slot(Stream::PPL_Rumour)]), 0, FX_ONE);
+    nc.op_spread_10 = fx_mul(fx_from_int(10), w.R.spread_scale[stream_slot(Stream::PPL_Opinion)]);
+    nc.op_spread_15 = fx_mul(fx_from_int(15), w.R.spread_scale[stream_slot(Stream::PPL_Opinion)]);
+    nc.fac.resize(w.factions.size() + 1);
+    nc.fac[0] = {0, 0, 0, 0, 0, 0, 0};
+    for (size_t i = 0; i < w.factions.size(); ++i) {
+        const Faction& f = w.factions[i];
+        const bool al = (f.flags & FF_ALIVE) != 0;
+        u32 lrow = 0;
+        const Person* ldr = (al && f.leader) ? w.find_person_row(f.leader, lrow) : nullptr;
+        const i32 lco = al ? (fx_round(fx_mul(fx_sub(f.legitimacy, F(1, 2)), fx_from_int(600))) +
+                              fx_round(fx_mul(fx_sub(f.cohesion, F(1, 2)), fx_from_int(500))))
+                           : 0;
+        nc.fac[i + 1] = {lrow, f.leader, f.plot, f.cohesion, lco, (u8)(al ? 1 : 0), (u8)(ldr ? 1 : 0)};
+    }
+    nc.fac_gen = w.faction_gen;
+    nc.fac_seed = w.R.seed;
+}
+
+void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t n, Tick tick, u32 pass,
+                       const NotablePassCache& nc, Sink& out, NotableSink& nout,
+                       bool record_meta, bool allow_valence_skip, bool allow_inplace_op) {
+    constexpr size_t B = 32;
+    Person* prow[B];
+    const Person* other[B];
+    u32 other_row[B];
+    u32 rel_idx[B];
+    EntityId to_id[B];
+    bool want_rumour[B];
+    if (record_meta) nout.meta.resize(n);
+    for (size_t base = 0; base < n; base += B) {
+        const size_t m = n - base < B ? n - base : B;
+        const World::NotableSlotEntry* es = entries + base;
+        // Stage 1: resolve issuer rows directly via row_ref (zero hp_index probe) and prefetch hot lines.
+        for (size_t i = 0; i < m; ++i) {
+            prow[i] = &w.row(es[i].row_ref);
+            World::prefetch_person(prow[i]);
+        }
+        // Stage 2a: prefetch rels/facts and compute PPL_Rumour draws (no read of p->rels[ri] yet so prefetches overlap).
+        for (size_t i = 0; i < m; ++i) {
+            const Person* p = prow[i];
+            to_id[i] = 0; rel_idx[i] = 0; want_rumour[i] = false;
+            if (!(p->flags & PF_ALIVE) || p->role == ROLE_CHILD) continue;
+            World::prefetch_range(p->rels.data(), p->rels.size() * sizeof(Rel));
+            World::prefetch_range(p->facts.data(), p->facts.size() * sizeof(Fact));
+            if (!p->rels.empty()) {
+                const u64 pr = mix64(es[i].h_rumour ^ (u64)tick);
+                const u32 r0 = (u32)(mix64(pr) >> 32);
+                rel_idx[i] = (u32)(((u64)r0 * (u32)p->rels.size()) >> 32);
+                // PPL_Rumour draw 1 (F(6, 10) coin flip) is independent of `best`: check early to skip 40% of o.facts fetches & scans.
+                want_rumour[i] = !p->facts.empty() && ((fx)(mix64(pr ^ 1ull) >> 48) < nc.rumour_q);
+            }
+        }
+        // Stage 2b: read p->rels[ri] (now prefetched) and prefetch rumour partner's hp_index slot.
+        for (size_t i = 0; i < m; ++i) {
+            const Person* p = prow[i];
+            if (!(p->flags & PF_ALIVE) || p->role == ROLE_CHILD || p->rels.empty()) continue;
+            const Rel& r = p->rels[rel_idx[i]];
+            if (want_rumour[i] || !(r.bonds & BOND_LIEGE)) {
+                to_id[i] = r.to;
+                w.prefetch_id(to_id[i]);
+            }
+        }
+        // Stage 3: resolve rumour partner ONCE (with row_ref) and prefetch their row (+ facts ONLY if want_rumour).
+        for (size_t i = 0; i < m; ++i) {
+            other[i] = nullptr; other_row[i] = 0;
+            if (!to_id[i]) continue;
+            u32 orow = 0;
+            const Person* op = w.find_person_row(to_id[i], orow);
+            if (op && (op->flags & PF_ALIVE)) {
+                other[i] = op; other_row[i] = orow;
+                World::prefetch_person(op);
+            }
+        }
+        for (size_t i = 0; i < m; ++i) {
+            if (other[i] && want_rumour[i]) World::prefetch_range(other[i]->facts.data(), other[i]->facts.size() * sizeof(Fact));
+        }
+        // Stage 4: execute exact notable logic with zero redundant lookups or RNG prefixes.
+        for (size_t i = 0; i < m; ++i) {
+            const u16 cmd_b = (u16)out.cmds.size();
+            const u16 op_b = (u16)nout.opinions.size();
+            const u16 undo_b = (u16)nout.undos.size();
+            u8 item_noop = 0;
+            u8 item_inplace = 0;
+            bool item_complex = false;
+            bool has_op1 = false, has_op2 = false;
+            EntityId op1_tgt = 0, op2_tgt = 0;
+            u32 op1_seq = 0, op2_seq = 0;
+            i16 op1_val = 0, op2_val = 0;
+            u16 op1_bonds = 0;
+            u8 op1_hint = 0xFF, op2_hint = 0xFF;
+            const World::NotableSlotEntry& e = es[i];
+            Person& p = *prow[i];
+            auto finish_item = [&]() {
+                if (has_op1 || has_op2) {
+                    if (allow_inplace_op && !item_complex) {
+                        if (has_op1) {
+                            Rel& rl = p.rels[op1_hint];
+                            if (rl.opinion != op1_val || (rl.bonds & op1_bonds) != op1_bonds || rl.familiarity < 250) {
+                                nout.undos.push_back(NotableSink::RelUndo{e.row_ref, op1_hint, rl.familiarity, rl.opinion, rl.bonds});
+                                rl.opinion = op1_val; rl.bonds |= op1_bonds;
+                                if (rl.familiarity < 250) rl.familiarity += 2;
+                            }
+                            ++item_inplace;
+                        }
+                        if (has_op2) {
+                            if (op2_hint != 0xFF) {
+                                Rel& rl = p.rels[op2_hint];
+                                if (rl.opinion != op2_val || (rl.bonds & BOND_LIEGE) != BOND_LIEGE || rl.familiarity < 250) {
+                                    nout.undos.push_back(NotableSink::RelUndo{e.row_ref, op2_hint, rl.familiarity, rl.opinion, rl.bonds});
+                                    rl.opinion = op2_val; rl.bonds |= BOND_LIEGE;
+                                    if (rl.familiarity < 250) rl.familiarity += 2;
+                                }
+                                ++item_inplace;
+                            } else {
+                                nout.opinions.push_back(OpinionOp{e.row_ref, p.id, op2_tgt, op2_seq, op2_val, BOND_LIEGE, 0xFF, e.h_apply});
+                            }
+                        }
+                    } else {
+                        if (has_op1) nout.opinions.push_back(OpinionOp{e.row_ref, p.id, op1_tgt, op1_seq, op1_val, op1_bonds, op1_hint, e.h_apply});
+                        if (has_op2) nout.opinions.push_back(OpinionOp{e.row_ref, p.id, op2_tgt, op2_seq, op2_val, BOND_LIEGE, op2_hint, e.h_apply});
+                    }
+                }
+                if (record_meta)
+                    nout.meta[base + i] = NotableSink::ItemMeta{other_row[i], cmd_b, (u16)out.cmds.size(), op_b, (u16)nout.opinions.size(),
+                                                                undo_b, (u16)nout.undos.size(),
+                                                                (u8)((other[i] && want_rumour[i]) ? 1 : 0), item_noop, item_inplace};
+                nout.noop_cmds += item_noop;
+                nout.inplace_op_cmds += item_inplace;
+            };
+            if (!(p.flags & PF_ALIVE)) { finish_item(); continue; }
+            u32 seq = 0;
+            bool key_ok = false; u64 ok = 0;
+            auto get_key = [&]() -> u64 {
+                if (!key_ok) { ok = mix64(mix64(e.h_apply ^ (u64)tick) ^ (u64)pass); key_ok = true; }
+                return ok;
+            };
+            if (e.yearly_week == nc.cur_week) {
+                Ctx c{w, tick, p.id, out, 0};
+                c.issuer_h = e.eh; c.key_pass = pass; c.key_lazy = true; c.seq = seq;
+                const Province& pv = w.province(w.settlement(p.residence).province);
+                bool plague = pv.plague_until > tick;
+                RngCursor d = c.rng(Stream::DEM_NotableDeath);
+                fx pd = fx_mul(death_p((tick - p.birth_tick) / TICKS_PER_YEAR), F(8, 10));
+                if (plague) pd = fx_mul(pd, fx_from_int(3));
+                if (d.chance(pd)) {
+                    c.emit(OP_PERSON_DIES, p.id, 0, 0, 0, 0, plague ? pv.plague_event : 0);
+                    item_complex = true;
+                    nout.has_complex = true;
+                    finish_item();
+                    continue;
+                }
+                const size_t before_yl = out.cmds.size();
+                yearly_life(c, p);
+                seq = c.seq;
+                if (!c.key_lazy) { ok = c.order_key; key_ok = true; }
+                if (out.cmds.size() > before_yl) {
+                    item_complex = true;
+                    nout.has_complex = true;
+                    nout.has_non_death_complex = true;
+                    for (size_t ci = before_yl; ci < out.cmds.size(); ++ci) {
+                        const u16 cop = out.cmds[ci].op;
+                        if (cop == OP_MARRY || cop == OP_UPBRING) nout.has_trait_or_move = true;
+                    }
+                }
+            }
+            if (p.role == ROLE_CHILD) { finish_item(); continue; }
+            const size_t fi = p.liege ? (size_t)id_serial(p.liege) : 0;
+            const NotablePassCache::Fac& fc = (fi < nc.fac.size()) ? nc.fac[fi] : nc.fac[0];
+            bool pre_op_ok = false; u64 pre_op = 0; u32 ro_n = 0;
+            if (other[i]) {
+                const Rel& r = p.rels[rel_idx[i]];
+                const Person& o = *other[i];
+                if (want_rumour[i]) {
+                    const Fact* best = nullptr; i32 bs = 0;
+                    const bool o_full = o.facts.size() >= FACT_CAP;
+                    u8 o_min_sal = 255;
+                    if (o_full) for (const auto& g : o.facts) if (g.salience < o_min_sal) o_min_sal = g.salience;
+                    for (const auto& f : p.facts) {
+                        if ((i32)f.salience <= bs) continue;
+                        const i32 s = eff_salience(tick, f);
+                        if (s <= bs) continue;
+                        bool heard = false;
+                        for (const auto& g : o.facts) if (g.event == f.event) { heard = true; break; }
+                        if (!heard) { bs = s; best = &f; }
+                    }
+                    if (best) {
+                        const u8 sal = (u8)std::clamp<i32>(bs * 3 / 4, 0, 255);
+                        if (sal == 0 || (o_full && o_min_sal > sal)) {
+                            ++seq; ++item_noop;
+                        } else if (allow_valence_skip && id_index(best->event) < w.events.size() &&
+                                   fact_valence(w, o, w.events[id_index(best->event)]) == 0) {
+                            ++seq; ++item_noop; nout.had_valence_skip = true;
+                        } else {
+                            if (id_index(best->event) < w.events.size()) World::prefetch_range(&w.events[id_index(best->event)], sizeof(Event));
+                            const u8 hops = (u8)std::min(250, (int)best->hops + 1);
+                            out.cmds.push_back(Command{p.id, seq++, OP_SHARE_FACT, 0, o.id,
+                                                       {(i64)best->event, bs * 3 / 4,
+                                                        (i64)e.row_ref | (1ll << 32) | ((i64)hops << 40),
+                                                        (i64)other_row[i] | (1ll << 32)},
+                                                       0, get_key(), 0, 0});
+                        }
+                    }
+                }
+                if (!(r.bonds & BOND_LIEGE)) {
+                    pre_op = mix64(e.h_opinion ^ (u64)tick); pre_op_ok = true;
+                    i32 tgt = compat(p, o) + ((p.plot && p.plot == o.plot) ? 200 : 0) + ((r.bonds & (BOND_KIN | BOND_SPOUSE)) ? 300 : 0);
+                    i32 nop = r.opinion + (tgt - r.opinion) / 25 + fx_round(bell_scaled_pre4(pre_op, 0, nc.op_spread_10));
+                    ro_n = 4;
+                    has_op1 = true;
+                    op1_tgt = o.id; op1_seq = seq++;
+                    op1_val = (i16)std::clamp(nop, -1000, 1000);
+                    op1_bonds = (fc.alive && fc.leader_id == o.id) ? BOND_LIEGE : 0;
+                    op1_hint = (u8)rel_idx[i];
+                }
+            }
+            if (!fc.alive || !fc.has_leader || fc.leader_id == p.id) { finish_item(); continue; }
+            const Person& r = w.row(fc.leader_row);
+            i32 op = 0; u8 r_hint = 0xFF;
+            {
+                auto it = std::lower_bound(p.rels.begin(), p.rels.end(), r.id, [](const Rel& x, EntityId v) { return x.to < v; });
+                if (it != p.rels.end() && it->to == r.id) { op = it->opinion; r_hint = (u8)(it - p.rels.begin()); }
+            }
+            i32 target = compat(p, r) + fc.leg_coh_op + p.traits[T_LOYAL] * 2 - (p.plot ? 100 : 0)
+                       + facts_about(tick, p, r.id) + (p.office ? 60 : 0);
+            if (p.spouse == r.id || p.parent == r.id || r.parent == p.id) target += 400;
+            target = std::clamp(target, -1000, 1000);
+            const fx rate = fx_mul(F(8, 100), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT))));
+            if (!pre_op_ok) { pre_op = mix64(e.h_opinion ^ (u64)tick); pre_op_ok = true; }
+            i32 nop = op + fx_round(fx_mul(fx_from_int(target - op), rate)) + fx_round(bell_scaled_pre4(pre_op, ro_n, nc.op_spread_15));
+            nop = std::clamp(nop, -1000, 1000);
+            has_op2 = true;
+            op2_tgt = r.id; op2_seq = seq++; op2_val = (i16)nop; op2_hint = r_hint;
+
+            // Fast exit when no plot branch can possibly trigger (most notables).
+            if (!p.plot && !fc.plot && !(p.office && p.role != ROLE_HEIR && p.spouse != r.id && p.parent != r.id)) { finish_item(); continue; }
+
+            Ctx c{w, tick, p.id, out, key_ok ? ok : 0};
+            c.issuer_h = e.eh; c.key_pass = pass; c.key_lazy = !key_ok; c.seq = seq;
+            RngCursor rd = c.rng(Stream::PPL_Decision), rp = c.rng(Stream::POL_Plot);
+            const fx o_fx = FXR(nop, 1000), coh = fc.coh;
+            auto noise = [&]() { return fx_mul(rd.bell(F(15, 100)), fx_add(FX_ONE, fx_max(0, tr(p, T_HOT)))); };
+            const size_t before_plot = out.cmds.size();
+            if (!p.plot) {
+                if (!fc.plot) {
+                    fx u = fx_mul(F(-12, 10), o_fx);
+                    u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
+                    u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
+                    u = fx_add(u, fx_mul(F(3, 10), tr(p, T_BOLD)));
+                    u = fx_sub(u, fx_mul(F(8, 10), coh));
+                    u = fx_sub(fx_add(u, noise()), F(25, 100));
+                    if (u > 0 && rp.chance(F(3, 10))) c.emit(OP_FORM_PLOT, p.liege);
+                } else {
+                    const Situation& s = w.situation(fc.plot);
+                    const Rel* lr = w.rel(p, s.wanting[0]);
+                    i32 friends = 0;
+                    for (auto& re : p.rels) if (re.opinion > 200) { const Person* q = living_row(w, re.to); if (q && q->plot == s.id) ++friends; }
+                    if (lr || friends || p.office) {
+                        fx ol = FXR(lr ? lr->opinion : 0, 1000);
+                        fx u = fx_mul(-FX_ONE, o_fx);
+                        u = fx_add(u, fx_mul(F(1, 2), ol));
+                        u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
+                        u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
+                        u = fx_sub(u, fx_mul(F(6, 10), coh));
+                        u = fx_add(u, fx_mul(F(1, 10), fx_from_int(friends > 3 ? 3 : friends)));
+                        u = fx_sub(fx_add(u, noise()), F(15, 100));
+                        if (p.office) u = fx_add(u, F(1, 10));
+                        if (p.spouse == r.id || p.parent == r.id) u = fx_sub(u, FX_ONE);
+                        if (u > 0 && rp.chance(F(1, 2))) c.emit(OP_JOIN_PLOT, fc.plot);
+                    }
+                }
+            } else {
+                const Situation& s = w.situation(p.plot);
+                if (s.wanting[0] == p.id) {
+                    fx share = plot_share(w, s);
+                    fx need = fx_sub(fx_add(F(10, 100), fx_mul(F(45, 100), coh)), fx_mul(F(5, 100), tr(p, T_BOLD)));
+                    if (share >= need) { c.emit(OP_DECLARE_REVOLT, s.id); }
+                    else {
+                        fx u = fx_mul(F(-12, 10), o_fx);
+                        u = fx_add(u, fx_mul(F(6, 10), tr(p, T_AMBITIOUS)));
+                        u = fx_sub(u, fx_mul(F(5, 10), tr(p, T_LOYAL)));
+                        u = fx_add(fx_sub(u, fx_mul(F(8, 10), coh)), noise());
+                        if (u < F(-45, 100)) c.emit(OP_LEAVE_PLOT, s.id);
+                    }
+                } else {
+                    fx u = fx_mul(-FX_ONE, o_fx);
+                    u = fx_sub(u, fx_mul(F(1, 2), tr(p, T_LOYAL)));
+                    u = fx_add(u, fx_mul(F(3, 10), tr(p, T_AMBITIOUS)));
+                    u = fx_add(fx_sub(u, fx_mul(F(6, 10), coh)), noise());
+                    if (u < F(-4, 10)) c.emit(OP_LEAVE_PLOT, s.id);
+                }
+            }
+            if (out.cmds.size() > before_plot) { item_complex = true; nout.has_complex = true; nout.has_non_death_complex = true; }
+            finish_item();
+        }
+    }
+}
+
+void refresh_notable_rumour_only(const World& w, const World::NotableSlotEntry& e, u32 other_row, Tick tick, u32 pass,
+                                 std::vector<Command>& out_cmds, u32& out_noop) {
+    const Person& p = w.row(e.row_ref);
+    const Person& o = w.row(other_row);
+    const Fact* best = nullptr; i32 bs = 0;
+    const bool o_full = o.facts.size() >= FACT_CAP;
+    u8 o_min_sal = 255;
+    if (o_full) for (const auto& g : o.facts) if (g.salience < o_min_sal) o_min_sal = g.salience;
+    for (const auto& f : p.facts) {
+        if ((i32)f.salience <= bs) continue;
+        const i32 s = eff_salience(tick, f);
+        if (s <= bs) continue;
+        bool heard = false;
+        for (const auto& g : o.facts) if (g.event == f.event) { heard = true; break; }
+        if (!heard) { bs = s; best = &f; }
+    }
+    if (!best) return;
+    const u8 sal = (u8)std::clamp<i32>(bs * 3 / 4, 0, 255);
+    if (sal == 0 || (o_full && o_min_sal > sal)) { ++out_noop; return; }
+    if (id_index(best->event) < w.events.size() && fact_valence(w, o, w.events[id_index(best->event)]) == 0) {
+        ++out_noop; return;
+    }
+    const u8 hops = (u8)std::min(250, (int)best->hops + 1);
+    const u64 ok = mix64(mix64(e.h_apply ^ (u64)tick) ^ (u64)pass);
+    out_cmds.push_back(Command{p.id, 0, OP_SHARE_FACT, 0, o.id,
+                               {(i64)best->event, bs * 3 / 4,
+                                (i64)e.row_ref | (1ll << 32) | ((i64)hops << 40),
+                                (i64)other_row | (1ll << 32)},
+                               0, ok, 0, 0});
 }
 
 void intent_notable(Ctx& c) {
@@ -306,46 +646,81 @@ void intent_demography(Ctx& c) {
         if (v > bestv) { bestv = v; need_good = g; }
     }
     fx ruin = s.households.empty() ? 0 : FXR(s.ruined, (i64)s.households.size());
+    // Precompute settlement-constant death/birth/migration thresholds and migration destination once (exact same bits).
+    static constexpr fx kDeathP[8] = {F(45, 1000), F(6, 1000), F(9, 1000), F(18, 1000), F(40, 1000), F(90, 1000), F(200, 1000), F(400, 1000)};
+    const fx dscale = w.R.chance_scale[stream_slot(Stream::DEM_Death)];
+    fx dp_q[8];
+    for (int k = 0; k < 8; ++k) dp_q[k] = fx_clamp(fx_mul(fx_mul(kDeathP[k], mort), dscale), 0, FX_ONE);
+    const fx birth_q = fx_clamp(fx_mul(birth_p, w.R.chance_scale[stream_slot(Stream::DEM_Birth)]), 0, FX_ONE);
+    const fx mig_q = fx_clamp(fx_mul(F(15, 100), w.R.chance_scale[stream_slot(Stream::DEM_Migration)]), 0, FX_ONE);
+    const bool push = fs < F(35, 100) || ruin > F(3, 10);
+    EntityId mig_dest = 0;
+    if (push) {
+        i32 best = -1;
+        for (u32 j : w.routes[id_index(s.id)]) {
+            const Settlement& t = w.settlements[j];
+            if (t.food_security <= fx_add(fs, F(2, 10)) && ruin <= F(3, 10)) continue;
+            if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)j;
+        }
+        if (best >= 0) mig_dest = w.settlements[(size_t)best].id;
+    }
+    const u64 dsalt_tag = ((u64)(u16)Stream::DEM_Death << 48) | ((u64)(w.R.salt[stream_domain(Stream::DEM_Death) & 15] & 0xFFFFFFFFull) << 16);
+    const u64 bsalt_tag = ((u64)(u16)Stream::DEM_Birth << 48) | ((u64)(w.R.salt[stream_domain(Stream::DEM_Birth) & 15] & 0xFFFFFFFFull) << 16);
+    const u64 msalt_tag = ((u64)(u16)Stream::DEM_Migration << 48) | ((u64)(w.R.salt[stream_domain(Stream::DEM_Migration) & 15] & 0xFFFFFFFFull) << 16);
+    constexpr Tick Y5 = 5 * TICKS_PER_YEAR, Y15 = 15 * TICKS_PER_YEAR, Y16 = 16 * TICKS_PER_YEAR, Y31 = 31 * TICKS_PER_YEAR;
+    constexpr Tick Y40 = 40 * TICKS_PER_YEAR, Y46 = 46 * TICKS_PER_YEAR, Y55 = 55 * TICKS_PER_YEAR, Y65 = 65 * TICKS_PER_YEAR;
+    constexpr Tick Y66 = 66 * TICKS_PER_YEAR, Y75 = 75 * TICKS_PER_YEAR, Y85 = 85 * TICKS_PER_YEAR;
+    const Tick tick = c.tick;
+    const Tick bt5 = tick - Y5, bt15 = tick - Y15, bt16 = tick - Y16, bt31 = tick - Y31;
+    const Tick bt40 = tick - Y40, bt46 = tick - Y46, bt55 = tick - Y55, bt65 = tick - Y65;
+    const Tick bt66 = tick - Y66, bt75 = tick - Y75, bt85 = tick - Y85;
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         w.prefetch_household_ahead(s.households, hi);
         const EntityId hid = s.households[hi];
         const Household& h = w.household(hid);
-        const u64 heh = rng_entity(w.R, hid);           // the household's prefix, shared by its three cursors (same bits)
-        RngCursor d(w.R, hid, heh, Stream::DEM_Death, (u64)c.tick), b(w.R, hid, heh, Stream::DEM_Birth, (u64)c.tick),
-                  m(w.R, hid, heh, Stream::DEM_Migration, (u64)c.tick);
-        u32 dmask = 0, survivors = 0; bool fem = false, male = false, promoted = false;
-        for (u32 i = 0; i < h.members.size(); ++i) {
-            i64 age = (c.tick - h.members[i].birth_tick) / TICKS_PER_YEAR;
-            if (h.members[i].promoted_id) { promoted = true; ++survivors; continue; }   // lives as a Person row
-            if (d.chance(fx_mul(death_p(age), mort))) { dmask |= 1u << i; continue; }
+        const u64 heh = rng_entity(w.R, hid);
+        const u64 dpre = mix64(mix64(heh ^ dsalt_tag) ^ (u64)tick);
+        u32 dmask = 0, survivors = 0, dn = 0; bool fem = false, male = false, promoted = false;
+        const u32 nm = (u32)h.members.size();
+        const Member* ms = h.members.data();
+        for (u32 i = 0; i < nm; ++i) {
+            const Member& mem = ms[i];
+            if (mem.promoted_id) { promoted = true; ++survivors; continue; }
+            const Tick bt = mem.birth_tick;
+            const int br = bt > bt40 ? (bt > bt15 ? (bt > bt5 ? 0 : 1) : 2)
+                         : (bt > bt65 ? (bt > bt55 ? 3 : 4) : (bt > bt75 ? 5 : (bt > bt85 ? 6 : 7)));
+            if ((fx)(mix64(dpre ^ (u64)(dn++)) >> 48) < dp_q[br]) { dmask |= 1u << i; continue; }
             ++survivors;
-            if (h.members[i].sex == 1 && age >= 16 && age <= 45) fem = true;
-            if (h.members[i].sex == 0 && age >= 16 && age <= 65) male = true;
+            if (bt <= bt16) {
+                if (mem.sex == 1) { if (bt > bt46) fem = true; }
+                else { if (bt > bt66) male = true; }
+            }
         }
         u32 births = 0, sexbits = 0;
-        if (fem && male && survivors < MAX_MEMBERS && b.chance(birth_p)) {
-            births = 1; sexbits = b.below(2);
-            if (b.unit() < F(2, 100) && survivors + 2 <= MAX_MEMBERS) { births = 2; sexbits |= b.below(2) << 1; }
+        if (fem && male && survivors < MAX_MEMBERS) {
+            const u64 bpre = mix64(mix64(heh ^ bsalt_tag) ^ (u64)tick);
+            if ((fx)(mix64(bpre) >> 48) < birth_q) {
+                births = 1;
+                sexbits = (u32)((((u64)(u32)(mix64(bpre ^ 1ull) >> 32)) * 2u) >> 32);
+                if ((fx)(mix64(bpre ^ 2ull) >> 48) < F(2, 100) && survivors + 2 <= MAX_MEMBERS) {
+                    births = 2;
+                    sexbits |= ((u32)((((u64)(u32)(mix64(bpre ^ 3ull) >> 32)) * 2u) >> 32)) << 1;
+                }
+            }
         }
         u32 smask = 0;
         if (survivors + births >= 8) {
             u32 moved = 0;
-            for (u32 i = 1; i < h.members.size() && moved < 3; ++i) {
-                if ((dmask & (1u << i)) || h.members[i].promoted_id) continue;
-                i64 age = (c.tick - h.members[i].birth_tick) / TICKS_PER_YEAR;
-                if (age >= 16 && age <= 30) { smask |= 1u << i; ++moved; }
+            for (u32 i = 1; i < nm && moved < 3; ++i) {
+                if ((dmask & (1u << i)) || ms[i].promoted_id) continue;
+                const Tick bt = ms[i].birth_tick;
+                if (bt <= bt16 && bt > bt31) { smask |= 1u << i; ++moved; }
             }
         }
         if (dmask || births || smask) c.emit(OP_HOUSEHOLD_YEAR, hid, dmask, births | (sexbits << 8), smask, need_good);
-        bool push = fs < F(35, 100) || ruin > F(3, 10);
-        if (push && !promoted && survivors > 0 && m.chance(F(15, 100))) {
-            i32 best = -1;
-            for (u32 j : w.routes[id_index(s.id)]) {
-                const Settlement& t = w.settlements[j];
-                if (t.food_security <= fx_add(fs, F(2, 10)) && ruin <= F(3, 10)) continue;
-                if (best < 0 || t.food_security > w.settlements[(size_t)best].food_security) best = (i32)j;
-            }
-            if (best >= 0) c.emit(OP_MIGRATE, hid, (i64)w.settlements[(size_t)best].id);
+        if (push && mig_dest && !promoted && survivors > 0) {
+            const u64 mpre = mix64(mix64(heh ^ msalt_tag) ^ (u64)tick);
+            if ((fx)(mix64(mpre) >> 48) < mig_q) c.emit(OP_MIGRATE, hid, (i64)mig_dest);
         }
     }
     u32 t = settlement_tier_for_pop(s.population), mt = (u32)fx_floor(w.P.max_tier);
@@ -375,8 +750,8 @@ bool apply_people(World& w, const Command& c, const i64* ext) {
             Person& m = w.person(mover);
             const Person& h = w.person(host);
             EntityId office = m.office;
-            m.residence = h.residence; m.location = h.residence; m.plot = 0;
-            if (m.liege != h.liege) { m.liege = h.liege; m.office = 0; if (office) w.appoint_governor(office, 0); }
+            w.set_person_residence(m, h.residence); m.location = h.residence; m.plot = 0;
+            if (m.liege != h.liege) { w.set_person_liege(m, h.liege); m.office = 0; if (office) w.appoint_governor(office, 0); }
         }
         fx imp = (ra >= 2 || rb >= 2) ? F(35, 100) : F(1, 10);
         EventId ev = w.emit(EK_MARRIED, w.person(host ? host : a).residence, {{a, AR_AGENT}, {b, AR_TARGET}}, 0, 0, FX_ONE, imp);
@@ -414,11 +789,12 @@ bool apply_people(World& w, const Command& c, const i64* ext) {
     case OP_SHARE_FACT: {
         EntityId to = c.target;
         EventId ev = (EventId)c.a[0];
-        Person* op = w.find_person(to);
+        Person* op = (c.a[3] & (1ll << 32)) ? &w.row((u32)c.a[3]) : w.find_person(to);
         if (!op || !(op->flags & PF_ALIVE) || !ev || id_index(ev) >= w.events.size()) return true;
         Person& o = *op;
         u8 hops = 1;
-        if (const Person* from = living_row(w, c.issuer))
+        const Person* from = (c.a[2] & (1ll << 32)) ? &w.row((u32)c.a[2]) : w.find_person(c.issuer);
+        if (from && (from->flags & PF_ALIVE))
             for (auto& f : from->facts) if (f.event == ev) { hops = (u8)std::min(250, f.hops + 1); break; }
         w.learn(o, w.event(ev), hops, (u8)std::clamp<i64>(c.a[1], 0, 255));
         return true;
