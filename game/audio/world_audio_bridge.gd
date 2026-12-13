@@ -190,6 +190,28 @@ const FIRE_EVENT_CUES := {
 	&"hallow": &"matter_sanctity_ward",
 }
 
+## UI foley action / alias -> canonical on-disk UI cue (mirrors game/audio/sounds.json).
+const UI_FOLEY_CUES := {
+	&"click": &"ui_click",
+	&"hover_click": &"ui_click",
+	&"ui_click": &"ui_click",
+	&"panel_open": &"ui_panel_open",
+	&"ui_panel_open": &"ui_panel_open",
+	&"panel_close": &"ui_panel_close",
+	&"ui_panel_close": &"ui_panel_close",
+	&"coin": &"ui_coin_clink",
+	&"coin_clink": &"ui_coin_clink",
+	&"ui_coin_clink": &"ui_coin_clink",
+	&"notice": &"ui_notice_chime",
+	&"toast_notice": &"ui_notice_chime",
+	&"ui_notice_chime": &"ui_notice_chime",
+	&"level_unlock": &"ui_level_unlock",
+	&"ui_level_unlock": &"ui_level_unlock",
+	&"parchment": &"page_turn",
+	&"parchment_turn": &"page_turn",
+	&"page_turn": &"page_turn",
+}
+
 ## Common biome aliases (supplements dynamic data/biomes/_index.json family lookup).
 const BIOME_FAMILY_ALIASES := {
 	"meadow": "temperate",
@@ -753,6 +775,79 @@ func on_combat_hit(
 		var rh := bank.play_3d(hcue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, _next_pitch("hurt:" + body_type, eff_slot), -0.5)
 		_record_bridge_event(&"hurt", rh, {"body_type": body_type})
 	return out
+
+
+## Direct trigger for steel-on-steel weapon parry deflections.
+func on_combat_parry(
+	family: StringName = &"blade",
+	pos: Vector3 = Vector3.ZERO,
+	slot: int = -1,
+	actor_id: int = 0
+) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var cue := weapon_parry_cue(family)
+	var p := _next_pitch("parry:" + String(family), eff_slot, 1.0, 0.04)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 1.0)
+	return _record_bridge_event(&"parry", r, {"family": family, "actor_id": actor_id, "pitch": p})
+
+
+## Direct trigger for shield / weapon block & guard-break clashes (metal vs timber).
+func on_combat_block(
+	shield_material: String = "metal",
+	pos: Vector3 = Vector3.ZERO,
+	guard_break: bool = false,
+	slot: int = -1,
+	actor_id: int = 0
+) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var mat := _norm_token(shield_material, "metal")
+	var cue := &"impact_wood" if (mat in ["gear.timber", "timber", "wood", "oak"]) else &"clang_metal"
+	var base_p := 0.80 if guard_break else 1.0
+	var p := _next_pitch("block:" + mat, eff_slot, base_p, 0.04)
+	var vol_db := 2.0 if guard_break else 0.0
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, vol_db)
+	var cat := &"guard_break" if guard_break else &"block"
+	return _record_bridge_event(cat, r, {"shield_material": mat, "actor_id": actor_id, "pitch": p})
+
+
+## Direct trigger for actor hurt or death vocalization by body plan (`humanoid`, `beast`, `spirit`, etc.).
+func on_actor_vocal(
+	body_type: String,
+	phase: String = "hurt",
+	pos: Vector3 = Vector3.ZERO,
+	slot: int = -1,
+	actor_id: int = 0
+) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var norm_body := _norm_token(body_type, "humanoid")
+	var norm_phase := "death" if phase.strip_edges().to_lower() == "death" else "hurt"
+	var cue := body_cue(norm_body, norm_phase)
+	var p := _next_pitch("%s:%s" % [norm_phase, norm_body], eff_slot, 1.0, 0.04)
+	var r := bank.play_3d(cue, pos, SoundBank.BUS_SFX, bridge_seed, eff_slot, p, 0.0)
+	var cat := &"death" if norm_phase == "death" else &"hurt"
+	return _record_bridge_event(cat, r, {"body_type": norm_body, "phase": norm_phase, "actor_id": actor_id, "pitch": p})
+
+
+## Direct trigger for medieval UI panel, ledger click, silver coin, notice bell, unlock & parchment foley.
+func on_ui_event(
+	action: StringName,
+	slot: int = -1,
+	volume_db: float = 0.0
+) -> Dictionary:
+	var bank := _ensure_sound_bank()
+	var eff_slot := _active_slot if slot < 0 else slot
+	var cue := ui_foley_cue(action)
+	var p := _next_pitch("ui:" + String(cue), eff_slot, 1.0, 0.025)
+	var r := bank.play_ui(cue, bridge_seed, eff_slot, SoundBank.BUS_SFX, volume_db, p)
+	return _record_bridge_event(&"ui_foley", r, {"action": action, "pitch": p})
+
+
+## Direct trigger for MatterSim elemental reactions (`ignition`, `fire_spread`, `quench_steam`, `freeze`, `electric_arc`, `corrosion`, `sanctity_ward`).
+func on_matter_reaction(reaction: StringName, pos: Vector3, slot: int = -1) -> Dictionary:
+	return on_fire_event(reaction, pos, slot)
 
 
 ## Direct trigger for actor footstep / landing foley on a given VoxelPalette.Surface.
@@ -1644,6 +1739,19 @@ func body_cue(body_type: String, phase: String = "hurt") -> StringName:
 	if cov != &"":
 		return cov
 	return &"actor_humanoid_death" if is_death else &"actor_humanoid_hurt"
+
+
+func ui_foley_cue(action: StringName) -> StringName:
+	var key := StringName(_norm_token(String(action), "click"))
+	if UI_FOLEY_CUES.has(key):
+		return UI_FOLEY_CUES[key]
+	var bank := _ensure_sound_bank()
+	var cov := bank.resolve_cover("ui:" + String(key), bridge_seed, _active_slot, 0)
+	if cov != &"":
+		return cov
+	if bank.has_cue(key):
+		return bank.resolve_cue_name(key, bridge_seed, _active_slot, 0)
+	return &"ui_click"
 
 
 static func _surface_cue(surface: int, action: StringName) -> StringName:
