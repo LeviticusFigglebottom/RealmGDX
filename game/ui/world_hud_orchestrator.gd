@@ -220,6 +220,9 @@ func prepare_for_teardown() -> void:
 	_season_hud_host = null
 	if dev_console != null and is_instance_valid(dev_console):
 		dev_console.clear_subsystems()
+	for psim_v: Variant in _pillar_sims.values():
+		if psim_v is Object and (psim_v as Object).has_method(&"detach_audio"):
+			(psim_v as Object).call(&"detach_audio")
 	_pillar_sims.clear()
 	_last_ui_audio_receipt.clear()
 	_ui_audio_play_count = 0
@@ -417,11 +420,12 @@ func _ensure_built() -> void:
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
 
-	# 9. Register interactive M9-M14, Wave 3, Wave 4 & Wave 5 DevConsole commands & 70 live subsystems
+	# 9. Register interactive M9-M14, Wave 3, Wave 4, Wave 5 & Wave 6 DevConsole commands & 76+ live subsystems
 	_register_m9_m14_console_commands()
 	_register_wave3_console_commands()
 	_register_wave4_console_commands()
 	_register_wave5_console_commands()
+	_register_wave6_console_commands()
 
 
 # ------------------------------------------------------------------------------
@@ -1332,7 +1336,7 @@ func _current_tick_for_sims() -> int:
 	return 1440
 
 
-## Lazily builds and caches the live 10-chapter WorldCodexModel (817+ entries incl. Institutions, Craftworks, Civic & Almanac).
+## Lazily builds and caches the live 10-chapter WorldCodexModel (850+ entries incl. Institutions, Craftworks, Civic, Almanac & Wave 6 Pillars).
 func ensure_codex_model() -> WorldCodexModel:
 	_ensure_built()
 	if codex_model == null:
@@ -5639,12 +5643,45 @@ func _find_wave5_pillar_def(pillar_id: String) -> Dictionary:
 	return {}
 
 
-## Lazily instantiates and binds any of the 48 post-Wave-4 living-world pillar simulators.
+const _WAVE6_HORSEMANSHIP_SCRIPT := "res://travel/horsemanship/horsemanship_stables_sim.gd"
+
+const _WAVE6_PILLAR_DEFS: Array[Dictionary] = [
+	{"id": "combat_feel", "title": "Tactile Combat Feel & Telegraphed Duels", "domain": "gameplay", "chapter": "livelihoods", "sim_class": "CombatFeelDirector", "script": "res://combat/feel/combat_feel_director.gd"},
+	{"id": "wildlife_ecology", "title": "Living Wildlife Ecology & G-33 Spoor", "domain": "gameplay", "chapter": "almanac", "sim_class": "WildlifeEcologySim", "script": "res://monsters/ecology/wildlife_ecology_sim.gd"},
+	{"id": "campcraft", "title": "Wilderness Campcraft, Hearth & Nightwatch", "domain": "gameplay", "chapter": "livelihoods", "sim_class": "CampcraftHearthSim", "script": "res://travel/campcraft/campcraft_hearth_sim.gd"},
+	{"id": "companion_retinue", "title": "Sworn Companion Retinue & Formations", "domain": "gameplay", "chapter": "livelihoods", "sim_class": "CompanionRetinueSim", "script": "res://people/retinue/companion_retinue_sim.gd"},
+	{"id": "stealth_heists", "title": "Lockpicking, Trap Disarming & Heist Stealth", "domain": "gameplay", "chapter": "craftworks", "sim_class": "LockpickTrapStealthSim", "script": "res://stealth/heists/lockpick_trap_stealth_sim.gd"},
+	{"id": "dungeon_puzzles", "title": "Dungeon Environmental Puzzles & Reliquary Vaults", "domain": "gameplay", "chapter": "craftworks", "sim_class": "DungeonPuzzleEngine", "script": "res://scenes/dungeon/puzzles/dungeon_puzzle_engine.gd"},
+]
+
+
+func _find_wave6_pillar_def(pillar_id: String) -> Dictionary:
+	var key := pillar_id.strip_edges().to_lower()
+	for d: Dictionary in _WAVE6_PILLAR_DEFS:
+		if String(d["id"]) == key:
+			return d
+	if key == "horsemanship" and ResourceLoader.exists(_WAVE6_HORSEMANSHIP_SCRIPT):
+		return {
+			"id": "horsemanship",
+			"title": "Horsemanship, Riding & Stables",
+			"domain": "gameplay",
+			"chapter": "almanac",
+			"sim_class": "HorsemanshipStablesSim",
+			"script": _WAVE6_HORSEMANSHIP_SCRIPT,
+		}
+	return {}
+
+
+## Lazily instantiates and binds any of the Wave 5 living-world or Wave 6 interactive gameplay pillar simulators.
 func ensure_pillar_sim(pillar_id: String) -> Object:
 	var key := pillar_id.strip_edges().to_lower()
 	if _pillar_sims.has(key) and _pillar_sims[key] != null:
 		return _pillar_sims[key] as Object
+	var is_wave6 := false
 	var pdef := _find_wave5_pillar_def(key)
+	if pdef.is_empty():
+		pdef = _find_wave6_pillar_def(key)
+		is_wave6 = not pdef.is_empty()
 	if pdef.is_empty():
 		return null
 	var spath := String(pdef["script"])
@@ -5653,10 +5690,19 @@ func ensure_pillar_sim(pillar_id: String) -> Object:
 	var scr: Variant = ResourceLoader.load(spath)
 	if not (scr is Script):
 		return null
-	var sim_yr := int(_chronicle_ref.call(&"get_year")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_year")) else 118
-	var sim_obj: Object = (scr as Script).call(&"new", _world_seed_for_sims(), _current_tick_for_sims(), maxi(1, sim_yr))
+	var sim_obj: Object = null
+	if is_wave6:
+		sim_obj = (scr as Script).call(&"new", _world_seed_for_sims())
+	else:
+		var sim_yr := int(_chronicle_ref.call(&"get_year")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_year")) else 118
+		sim_obj = (scr as Script).call(&"new", _world_seed_for_sims(), _current_tick_for_sims(), maxi(1, sim_yr))
 	if sim_obj == null:
 		return null
+	if is_wave6:
+		if sim_obj.has_method(&"register_slot"):
+			sim_obj.call(&"register_slot", player_slot)
+		if _sound_bank != null and is_instance_valid(_sound_bank) and sim_obj.has_method(&"attach_sound_bank"):
+			sim_obj.call(&"attach_sound_bank", _sound_bank)
 	if _notice_feed != null and sim_obj.has_method(&"attach_notice_feed"):
 		sim_obj.call(&"attach_notice_feed", _notice_feed)
 	if _chronicle_ref != null:
@@ -5669,9 +5715,38 @@ func ensure_pillar_sim(pillar_id: String) -> Object:
 
 
 func _summarize_pillar_sim(pillar_id: String, pdef: Dictionary, sim_obj: Object) -> Dictionary:
-	var sh := String(sim_obj.call(&"state_hash")) if sim_obj.has_method(&"state_hash") else ""
+	var sh := ""
+	if sim_obj.has_method(&"state_hash"):
+		sh = String(sim_obj.call(&"state_hash"))
+	elif sim_obj.has_method(&"state_digest"):
+		sh = String(sim_obj.call(&"state_digest"))
 	var metrics: Array[String] = []
-	if sim_obj.has_method(&"export_state_dict"):
+	match pillar_id:
+		"combat_feel":
+			metrics.append("telegraphs=%d" % CombatFeelDirector.TELEGRAPH_ARCS.size())
+			metrics.append("weapons=%d" % CombatFeelDirector.WEAPON_FAMILIES.size())
+			metrics.append("armours=%d" % CombatFeelDirector.ARMOUR_MATERIALS.size())
+		"wildlife_ecology":
+			metrics.append("biome_foodwebs=%d" % WildlifeEcologySim.BIOME_ORDER.size())
+			metrics.append("spoor_glyphs=%d" % WildlifeEcologySim.SPOOR_GLYPHS.size())
+			metrics.append("species=%d" % WildlifeEcologySim.SPECIES_DEFS.size())
+		"campcraft":
+			metrics.append("recipes=%d" % CampcraftHearthSim.RECIPES.size())
+			metrics.append("shelters=%d" % CampcraftHearthSim.SHELTER_TIERS.size())
+			metrics.append("watches=%d" % CampcraftHearthSim.WATCH_SLOTS.size())
+		"companion_retinue":
+			metrics.append("archetypes=%d" % CompanionRetinueSim.ARCHETYPE_ORDER.size())
+			metrics.append("formations=%d" % CompanionRetinueSim.FORMATION_ORDER.size())
+			metrics.append("loyalty_tiers=%d" % CompanionRetinueSim.LOYALTY_TIERS.size())
+		"stealth_heists":
+			metrics.append("lock_tiers=%d" % LockpickTrapStealthSim.LOCK_TIER_ORDER.size())
+			metrics.append("traps=%d" % LockpickTrapStealthSim.TRAP_TYPE_ORDER.size())
+			metrics.append("surfaces=%d" % LockpickTrapStealthSim.SURFACE_ORDER.size())
+		"dungeon_puzzles":
+			metrics.append("mechanisms=%d" % DungeonPuzzleEngine.MECHANISM_IDS.size())
+			metrics.append("runes=%d" % DungeonPuzzleEngine.RUNE_SYMBOLS.size())
+			metrics.append("treasures=%d" % DungeonPuzzleEngine.VAULT_TREASURE_TABLE.size())
+	if metrics.is_empty() and sim_obj.has_method(&"export_state_dict"):
 		var raw_s: Variant = sim_obj.call(&"export_state_dict")
 		if raw_s is Dictionary:
 			var sd: Dictionary = raw_s as Dictionary
@@ -5723,6 +5798,40 @@ func _inspect_wave5_pillar(pillar_id: String, _args: Array[String], _c: DevConso
 	return _summarize_pillar_sim(pillar_id, pdef, sim_obj)
 
 
+func _inspect_wave6_pillar(pillar_id: String, _args: Array[String], _c: DevConsole) -> Dictionary:
+	var pdef := _find_wave6_pillar_def(pillar_id)
+	if pdef.is_empty():
+		return {"ok": false, "error": "unknown interactive gameplay pillar '%s'" % pillar_id}
+	var sim_obj := ensure_pillar_sim(pillar_id)
+	if sim_obj == null:
+		return {"ok": false, "error": "failed to instantiate pillar '%s' (%s)" % [pillar_id, String(pdef.get("sim_class", ""))]}
+	return _summarize_pillar_sim(pillar_id, pdef, sim_obj)
+
+
+func _register_wave6_console_commands() -> void:
+	if dev_console == null:
+		return
+	for pdef: Dictionary in _WAVE6_PILLAR_DEFS:
+		var pid := String(pdef["id"])
+		dev_console.register_subsystem(pid, {
+			"title": String(pdef["title"]),
+			"domain": String(pdef["domain"]),
+			"chapter": String(pdef["chapter"]),
+			"sim_class": String(pdef["sim_class"]),
+			"command": "pillar " + pid,
+			"inspector": Callable(self, &"_inspect_wave6_pillar"),
+		})
+	if ResourceLoader.exists(_WAVE6_HORSEMANSHIP_SCRIPT):
+		dev_console.register_subsystem("horsemanship", {
+			"title": "Horsemanship, Riding & Stables",
+			"domain": "gameplay",
+			"chapter": "almanac",
+			"sim_class": "HorsemanshipStablesSim",
+			"command": "pillar horsemanship",
+			"inspector": Callable(self, &"_inspect_wave6_pillar"),
+		})
+
+
 func _register_wave5_console_commands() -> void:
 	if dev_console == null:
 		return
@@ -5730,13 +5839,13 @@ func _register_wave5_console_commands() -> void:
 	dev_console.register_command(
 		"pillars",
 		"pillars [domain|query]",
-		"List all 70 live registered world subsystems grouped by domain.",
+		"List all 76+ live registered world & interactive gameplay subsystems grouped by domain.",
 		_cmd_pillars
 	)
 	dev_console.register_command(
 		"pillar",
 		"pillar <id> [args...]",
-		"Inspect or trigger any live registered subsystem (70+ pillars).",
+		"Inspect or trigger any live registered subsystem (76+ pillars).",
 		_cmd_pillar
 	)
 	dev_console.register_command(
@@ -5760,7 +5869,7 @@ func _register_wave5_console_commands() -> void:
 	dev_console.register_command(
 		"codex_stats",
 		"codex_stats",
-		"Show complete 10-chapter (750+ entries) Illustrated World Codex breakdown.",
+		"Show complete 10-chapter (850+ entries) Illustrated World Codex breakdown.",
 		_cmd_codex_stats
 	)
 
@@ -5781,7 +5890,7 @@ func _register_wave5_console_commands() -> void:
 		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_audio_audit(a, c),
 	})
 	dev_console.register_subsystem("world_codex", {
-		"title": "Illustrated World Codex (10 Chapters / 750+)", "domain": "core", "chapter": "architecture",
+		"title": "Illustrated World Codex (10 Chapters / 850+)", "domain": "core", "chapter": "architecture",
 		"sim_class": "WorldCodexModel", "command": "codex_stats",
 		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_codex_stats(a, c),
 	})

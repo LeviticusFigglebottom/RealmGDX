@@ -889,29 +889,78 @@ func _mount_dungeon_return_overlay(world_inst: Node) -> void:
 
 	var panel := PanelContainer.new()
 	panel.name = "DungeonReturnPanel"
-	panel.theme = UiSkin.build_theme("dark", 0.90, 900)
+	panel.theme = UiSkin.build_theme("dark", 0.96, 900)
 	panel.rotation = 0.0
 	margin.add_child(panel)
 
+	var vb := VBoxContainer.new()
+	vb.name = "DungeonHudColumn"
+	vb.add_theme_constant_override(&"separation", 6)
+	vb.rotation = 0.0
+	panel.add_child(vb)
+
 	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override(&"separation", 12)
+	hb.name = "DungeonHudTopRow"
+	hb.add_theme_constant_override(&"separation", 10)
 	hb.rotation = 0.0
-	panel.add_child(hb)
+	vb.add_child(hb)
 
 	var lbl := Label.new()
+	lbl.name = "DungeonTitleLabel"
 	lbl.text = "SUNKEN VAULT · DUNGEON"
 	lbl.theme_type_variation = &"SectionLabel"
 	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	lbl.rotation = 0.0
 	hb.add_child(lbl)
 
+	var walk_btn: Button = null
+	if world_inst.has_method(&"_toggle_walk"):
+		walk_btn = Button.new()
+		walk_btn.name = "WalkModeButton"
+		walk_btn.focus_mode = Control.FOCUS_NONE
+		walk_btn.tooltip_text = "Switch between First-Person Walk Mode and Free-Fly Camera [F12]"
+		walk_btn.rotation = 0.0
+		var sync_walk_btn := func() -> void:
+			if not is_instance_valid(world_inst) or not is_instance_valid(walk_btn):
+				return
+			var is_walk := bool(world_inst.get("_walking"))
+			walk_btn.text = "FLY MODE" if is_walk else "WALK MODE"
+		sync_walk_btn.call()
+		walk_btn.pressed.connect(func() -> void:
+			if is_instance_valid(world_inst) and world_inst.has_method(&"_toggle_walk"):
+				world_inst.call(&"_toggle_walk")
+				sync_walk_btn.call()
+		)
+		hb.add_child(walk_btn)
+		var sync_node := _DungeonHudSync.new()
+		sync_node.name = "DungeonWalkHudSync"
+		sync_node.world_ref = world_inst
+		sync_node.walk_btn = walk_btn
+		cl.add_child(sync_node)
+
 	var btn := Button.new()
 	btn.name = "MainMenuButton"
 	btn.text = "MAIN MENU"
 	btn.theme_type_variation = &"PrimaryButton"
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.tooltip_text = "Return to the Realm Main Menu"
 	btn.rotation = 0.0
 	btn.pressed.connect(func() -> void: return_to_menu())
 	hb.add_child(btn)
+
+	var hint_sep := HSeparator.new()
+	hint_sep.rotation = 0.0
+	vb.add_child(hint_sep)
+
+	var hint := Label.new()
+	hint.name = "DungeonControlsHint"
+	hint.text = "WASD Move · RMB Look · E Doors · F12 Walk/Fly · Esc Free Cursor"
+	hint.theme_type_variation = &"SubtitleLabel"
+	hint.add_theme_font_size_override(&"font_size", 13)
+	hint.add_theme_color_override(&"font_color", Color.html("#e4dac6"))
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.rotation = 0.0
+	vb.add_child(hint)
 
 
 func _inject_menu_return_button(pause_layer: Node, action_row_name: String) -> void:
@@ -1001,3 +1050,18 @@ func _teardown_active_world() -> void:
 			(ch as CanvasLayer).visible = false
 
 	w.queue_free()
+
+
+class _DungeonHudSync extends Node:
+	var world_ref: Node = null
+	var walk_btn: Button = null
+	var _last_state: int = -1
+
+	func _process(_delta: float) -> void:
+		if world_ref == null or not is_instance_valid(world_ref) or walk_btn == null or not is_instance_valid(walk_btn):
+			set_process(false)
+			return
+		var st := 1 if bool(world_ref.get("_walking")) else 0
+		if st != _last_state:
+			_last_state = st
+			walk_btn.text = "FLY MODE" if st == 1 else "WALK MODE"
