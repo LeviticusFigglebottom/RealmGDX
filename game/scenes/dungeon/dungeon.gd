@@ -30,6 +30,7 @@ const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
 	&"shove",
 	&"swap_weapon",
 	&"pause",
+	&"menu_back",
 	&"debug_freecam_toggle",
 	&"debug_time_step_back",
 	&"debug_time_step_forward",
@@ -60,6 +61,8 @@ var chapel_sun: SpotLight3D
 var dungeon_fall_net: RefCounted = null
 var dungeon_collision_shape_count := 0
 var dungeon_backface_shape_count := 0
+var local_slot: int = 0
+var reliquary_bridge: DungeonReliquaryBridge = null
 
 var _mat_voxel: ShaderMaterial
 var _mat_glow: ShaderMaterial
@@ -86,6 +89,8 @@ var _dungeon_edge_walls: StaticBody3D = null
 var _dungeon_tracked_bodies: Dictionary = {}
 var _dungeon_view_order: Array[StringName] = []
 var _dungeon_view_idx := 0
+var _reliquary_paused_walk := false
+var _teardown_done := false
 
 
 func apply_scene_config(cfg: DungeonSceneConfig) -> void:
@@ -125,6 +130,118 @@ func _ready() -> void:
 	_build_life()
 	_build_patrons()
 	_build_sound_sources()
+	_build_reliquary_bridge()
+
+
+func _exit_tree() -> void:
+	if not _teardown_done:
+		prepare_for_teardown()
+
+
+func prepare_for_teardown() -> void:
+	if _teardown_done:
+		return
+	_teardown_done = true
+	_reliquary_paused_walk = false
+	if is_instance_valid(reliquary_bridge):
+		var cb := Callable(self, &"_on_reliquary_panel_closed")
+		if reliquary_bridge.panel_closed.is_connected(cb):
+			reliquary_bridge.panel_closed.disconnect(cb)
+		reliquary_bridge.prepare_for_teardown()
+		if reliquary_bridge.get_parent() == self:
+			remove_child(reliquary_bridge)
+		reliquary_bridge.free()
+	reliquary_bridge = null
+	if is_instance_valid(_audio):
+		_audio.set_process(false)
+		for ach: Node in _audio.get_children():
+			if ach is AudioStreamPlayer:
+				(ach as AudioStreamPlayer).stop()
+				(ach as AudioStreamPlayer).stream = null
+			elif ach is AudioStreamPlayer3D:
+				(ach as AudioStreamPlayer3D).stop()
+				(ach as AudioStreamPlayer3D).stream = null
+	_dungeon_tracked_bodies.clear()
+	dungeon_fall_net = null
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _ground_altar_voxel_y(xz: Vector2i) -> float:
+	var cfg := _ensure_scene_config()
+	for y in range(cfg.floor_y + 2, maxi(0, cfg.floor_y - 6) - 1, -1):
+		if dungeon_solid_v(Vector3i(xz.x, y, xz.y)):
+			return float(y + 1)
+	return float(cfg.floor_y)
+
+
+func _build_reliquary_bridge() -> void:
+	var altar_xz := Vector2i(283, 196)
+	var floor_top_y := _ground_altar_voxel_y(altar_xz)
+	var altar_pos := vpos(Vector3(float(altar_xz.x) + 0.5, floor_top_y, float(altar_xz.y) + 0.5))
+	reliquary_bridge = DungeonReliquaryBridge.new()
+	reliquary_bridge.name = "DungeonReliquaryBridge"
+	add_child(reliquary_bridge)
+	reliquary_bridge.setup(altar_pos, DungeonReliquaryBridge.DEFAULT_SEED, DungeonReliquaryBridge.DEFAULT_VAULT_NAME, null, _audio)
+	reliquary_bridge.register_slot(local_slot, 5001 + local_slot, {
+		"actor_name": "Delver Slot %d" % local_slot,
+		"weight_milli_kg": DungeonPuzzleEngine.DEFAULT_ACTOR_WEIGHT_MILLI_KG,
+	})
+	reliquary_bridge.panel_closed.connect(_on_reliquary_panel_closed)
+
+
+func is_reliquary_open() -> bool:
+	return is_instance_valid(reliquary_bridge) and reliquary_bridge.is_panel_opened()
+
+
+func get_reliquary_altar_position() -> Vector3:
+	if is_instance_valid(reliquary_bridge):
+		return reliquary_bridge.altar_world_position
+	return Vector3.ZERO
+
+
+func action_open_reliquary(slot_id: int = -1) -> Dictionary:
+	if not is_instance_valid(reliquary_bridge):
+		return {"ok": false, "error": "reliquary_not_mounted"}
+	var sid := slot_id if slot_id >= 0 else local_slot
+	if _walking:
+		_reliquary_paused_walk = true
+		_walking = false
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+	else:
+		_reliquary_paused_walk = false
+	_look = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return reliquary_bridge.open_puzzle_panel(sid)
+
+
+func action_close_reliquary() -> Dictionary:
+	if not is_instance_valid(reliquary_bridge):
+		return {"ok": true, "open": false}
+	return reliquary_bridge.close_puzzle_panel()
+
+
+func _on_reliquary_panel_closed(_slot_id: int) -> void:
+	if _reliquary_paused_walk:
+		_reliquary_paused_walk = false
+		_walking = true
+		if is_instance_valid(_walker):
+			_walker.velocity = Vector3.ZERO
+			_cam_y = _walker.global_position.y + _eye
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _try_interact_reliquary() -> bool:
+	if not is_instance_valid(reliquary_bridge):
+		return false
+	var probe_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+	if reliquary_bridge.is_position_near_altar(probe_pos):
+		action_open_reliquary(local_slot)
+		return true
+	return false
 
 
 ## The generated dungeon is cached on disk under a deterministic JSON header (ZERO var_to_bytes/store_var)
@@ -1108,6 +1225,7 @@ func _build_camera() -> void:
 		sh = Vector3i(cfg.shaft_target.x, fy, cfg.shaft_target.y)
 	_views = {
 		&"hall": [Vector3(392, fy + 56, 292), Vector3(250, fy + 30, 160)],
+		&"reliquary": [Vector3(334, fy + 34, 248), Vector3(286, fy + 16, 188)],
 		&"entrance": [Vector3(24, fy + 30, 264), Vector3(160, fy + 26, 264)],
 		&"shaft": [Vector3(278, fy + 18, 290), Vector3(sh.x, fy + 110, sh.z)],
 		&"gallery": [Vector3(388, gy + 26, 112), Vector3(260, fy + 12, 240)],
@@ -1238,6 +1356,14 @@ static func _ensure_dungeon_actions() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event == null:
 		return
+	if is_reliquary_open():
+		if (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+				or (InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) \
+				or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel")):
+			action_close_reliquary()
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion and (_look or _walking):
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
@@ -1251,9 +1377,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_look = false
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
-		_use_door()
+		if not _try_interact_reliquary():
+			_use_door()
 	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
-		_use_door()
+		if not _try_interact_reliquary():
+			_use_door()
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
 	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
@@ -1277,6 +1405,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if is_reliquary_open():
+		return
+	if is_instance_valid(reliquary_bridge):
+		var prompt_pos := _walker.global_position if (_walking and is_instance_valid(_walker)) else (_cam.global_position if is_instance_valid(_cam) else Vector3.ZERO)
+		reliquary_bridge.update_proximity_prompt(prompt_pos, _walking)
 	if _walking:
 		_walk(delta)
 		return
