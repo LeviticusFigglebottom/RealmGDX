@@ -467,6 +467,7 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		)
 		var ac_res := hud_orchestrator.sync_soundscape_from_weather(target_biome, ac_preset, near_h, _ready_done)
 		ac_state = ac_res.get("state", {}) as Dictionary
+		hud_orchestrator.sync_atlas_and_astronomy(hud_orchestrator.is_atlas_open())
 	return {
 		"ok": true,
 		"snapshot": snap,
@@ -657,6 +658,17 @@ func _photo_mode_anchor() -> Dictionary:
 	return {"anchor": Vector3(0.0, 1.8, 0.0), "floor_y": 0.0}
 
 
+func _player_atlas_grid_coords() -> Vector2i:
+	var base_gx := clampi(28 + _hamlet_idx * 4, 4, CartographySim.GRID_W - 5)
+	var base_gz := clampi(30 + (_hamlet_idx % 2) * 4, 4, CartographySim.GRID_H - 5)
+	if player_actor != null and is_instance_valid(player_actor) and world != null:
+		var vp := world.vox(player_actor.global_position)
+		var dx := clampi(int(round((vp.x - float(ValleyWorld.NX) * 0.5) / 64.0)), -8, 8)
+		var dz := clampi(int(round((vp.z - float(ValleyWorld.NZ) * 0.5) / 64.0)), -8, 8)
+		return Vector2i(clampi(base_gx + dx, 1, CartographySim.GRID_W - 2), clampi(base_gz + dz, 1, CartographySim.GRID_H - 2))
+	return Vector2i(base_gx, base_gz)
+
+
 func _build_valley_music_context() -> Dictionary:
 	var in_combat := player_actor != null and is_instance_valid(player_actor) \
 		and player_actor.fsm != null and player_actor.fsm.is_attack()
@@ -725,6 +737,9 @@ func _bind_hud_orchestrator() -> void:
 		"in_dungeon": _in_dungeon,
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
+		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
+		"route_open_map_to_atlas": true,
+		"show_atlas_pill": true,
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
@@ -978,9 +993,10 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var photo_open := hud_orchestrator != null and hud_orchestrator.is_photo_mode_open()
 	var codex_open := hud_orchestrator != null and hud_orchestrator.is_codex_open()
 	var notice_open := hud_orchestrator != null and hud_orchestrator.is_notice_board_open()
+	var atlas_open := hud_orchestrator != null and hud_orchestrator.is_atlas_open()
 	var orch_modal_open := hud_orchestrator != null and (
 		hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()
-		or photo_open or codex_open or notice_open
+		or photo_open or codex_open or notice_open or atlas_open
 	)
 	var any_modal := pause_open or valley_overlay_open or orch_modal_open
 
@@ -996,11 +1012,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 			hud_orchestrator.screens_host.input_enabled = (
 				(not pause_open) and (not valley_overlay_open)
 				and (not hud_orchestrator.is_dev_console_open())
-				and (not photo_open) and (not codex_open) and (not notice_open)
+				and (not photo_open) and (not codex_open) and (not notice_open) and (not atlas_open)
 			)
 
 	if caption_strip != null:
-		caption_strip.set_suppressed(pause_open or photo_open)
+		caption_strip.set_suppressed(pause_open or photo_open or atlas_open or codex_open or notice_open)
 
 	if player_ctrl != null:
 		player_ctrl.input_enabled = not any_modal
@@ -1099,6 +1115,38 @@ func action_close_notice_board() -> Dictionary:
 	return res
 
 
+func action_open_atlas() -> Dictionary:
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.open_atlas()
+	sync_modal_input_state(true)
+	return res
+
+
+func action_close_atlas() -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.close_atlas()
+	sync_modal_input_state(true)
+	return res
+
+
+func action_toggle_atlas() -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	if hud_orchestrator.is_atlas_open():
+		return action_close_atlas()
+	return action_open_atlas()
+
+
+func action_survey_here(gx: int = -1, gz: int = -1) -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	return hud_orchestrator.survey_area_for_slot(gx, gz)
+
+
 func action_toggle_book() -> void:
 	if hud == null:
 		return
@@ -1107,6 +1155,7 @@ func action_toggle_book() -> void:
 		hud_orchestrator.set_dev_console_open(false)
 		hud_orchestrator.close_codex()
 		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
 	hud.toggle_chronicle_book(session)
 	sync_modal_input_state(true)
 
@@ -1119,6 +1168,7 @@ func action_toggle_worldline() -> void:
 		hud_orchestrator.set_dev_console_open(false)
 		hud_orchestrator.close_codex()
 		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
 	hud.toggle_worldline(session, _last_deed)
 	sync_modal_input_state(true)
 
@@ -1131,6 +1181,7 @@ func action_toggle_map() -> void:
 		hud_orchestrator.set_dev_console_open(false)
 		hud_orchestrator.close_codex()
 		hud_orchestrator.close_notice_board()
+		hud_orchestrator.close_atlas()
 	hud.toggle_local_map(session)
 	sync_modal_input_state(true)
 

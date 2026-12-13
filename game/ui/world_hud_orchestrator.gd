@@ -29,6 +29,7 @@ signal theme_changed(player_slot: int, theme_id: String, pack: Dictionary)
 signal weather_changed(player_slot: int, weather_state: String, snapshot: Dictionary)
 signal codex_toggled(player_slot: int, is_open: bool)
 signal notice_board_toggled(player_slot: int, is_open: bool)
+signal atlas_toggled(player_slot: int, is_open: bool)
 signal soundscape_changed(player_slot: int, state: Dictionary)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
@@ -45,10 +46,12 @@ const WorldCodexModelT := preload("res://ui/codex/world_codex_model.gd")
 const WorldCodexScreenT := preload("res://ui/codex/world_codex_screen.gd")
 const RumourContractEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
 const NoticeBoardViewT := preload("res://quests/emergent/notice_board_view.gd")
+const AtlasCompassOverlayT := preload("res://ui/hud/atlas_compass_overlay.gd")
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const DEV_CONSOLE_ACTION := &"dev_console"
 const PHOTO_MODE_ACTION := &"debug_freecam_toggle"
+const ATLAS_MAP_ACTION := &"open_map"
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
 
 var player_slot: int = 0
@@ -57,6 +60,8 @@ var allow_photo_mode: bool = true
 var exclusive_modals: bool = true
 var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
+var route_open_map_to_atlas: bool = false
+var show_atlas_pill: bool = false
 var text_scale: float = 1.0
 var viewport_h_override: int = 0
 
@@ -73,10 +78,27 @@ var codex_model: WorldCodexModel = null
 var codex_screen: WorldCodexScreen = null
 var rumour_engine: RumourContractEngine = null
 var notice_board_view: NoticeBoardView = null
+var atlas_overlay: AtlasCompassOverlay = null
+var atlas_status_pill: PanelContainer = null
 var festival_sim: FestivalTourneySim = null
 var fauna_sim: FaunaEcologySim = null
 var herbalism_sim: HerbalismSim = null
 var caravan_sim: CaravanRouteSim = null
+
+# Wave 4 live living-world subsystems (lazily instantiated per world, freed cleanly on teardown)
+var cartography_sim: CartographySim = null
+var astronomy_sim: AstronomyOmensSim = null
+var craft_guild_sim: CraftGuildSim = null
+var mercenary_sim: MercenaryCompanySim = null
+var library_sim: LibraryPressSim = null
+var auction_sim: MarketAuctionSim = null
+var estate_sim: ManorEstateSim = null
+var stables_sim: StablesFalconrySim = null
+var underworld_sim: UnderworldHeistSim = null
+var academy_sim: ArcaneAcademySim = null
+var mining_sim: MiningFoundrySim = null
+var dynasty_sim: NobleDynastySim = null
+var road_director: RoadEncounterDirector = null
 
 var theme_registry: ThemeRegistry = null
 var active_theme_id: String = "fantasy"
@@ -94,6 +116,7 @@ var _dev_console_open: bool = false
 var _photo_mode_open: bool = false
 var _codex_open: bool = false
 var _notice_board_open: bool = false
+var _atlas_open: bool = false
 var _hud_suppressed: bool = false
 var _syncing_modals: bool = false
 var _prev_console_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -111,6 +134,12 @@ var _caption_strip: CaptionStrip = null
 var _codex_overlay: Control = null
 var _codex_skin_id: String = "hearthfolk"
 var _notice_board_overlay: Control = null
+var _atlas_pill_btn: Button = null
+var _atlas_action_catcher: Node = null
+var _atlas_scout_step: int = 0
+var _astro_preview_tick: int = -1
+var _last_atlas_pill_sig: String = ""
+var _player_grid_provider: Callable = Callable()
 var _active_biome_id: String = "temperate_meadow"
 var _soundscape_biome_override: String = ""
 var _soundscape_preset_override: StringName = &""
@@ -172,12 +201,30 @@ func prepare_for_teardown() -> void:
 		acoustics_director.teardown(false)
 	_teardown_codex_overlay()
 	_teardown_notice_board_overlay()
+	_teardown_atlas_overlay()
 	codex_model = null
 	rumour_engine = null
 	festival_sim = null
 	fauna_sim = null
 	herbalism_sim = null
 	caravan_sim = null
+	cartography_sim = null
+	astronomy_sim = null
+	craft_guild_sim = null
+	mercenary_sim = null
+	library_sim = null
+	auction_sim = null
+	estate_sim = null
+	stables_sim = null
+	underworld_sim = null
+	academy_sim = null
+	mining_sim = null
+	dynasty_sim = null
+	road_director = null
+	_player_grid_provider = Callable()
+	_astro_preview_tick = -1
+	_atlas_scout_step = 0
+	_last_atlas_pill_sig = ""
 	_sound_bank = null
 	_caption_strip = null
 	_connected_dialogue = null
@@ -251,6 +298,41 @@ func _ensure_built() -> void:
 	dev_console.rotation = 0.0
 	hud_root.add_child(dev_console)
 
+	# 5B. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (hidden unless enabled)
+	atlas_status_pill = PanelContainer.new()
+	atlas_status_pill.name = "AstronomyCartographyPill"
+	atlas_status_pill.visible = false
+	atlas_status_pill.rotation = 0.0
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color(0.10, 0.12, 0.19, 0.84)
+	pill_sb.border_color = Color(0.75, 0.59, 0.30, 0.88)
+	pill_sb.set_border_width_all(1)
+	pill_sb.set_corner_radius_all(14)
+	pill_sb.content_margin_left = 12
+	pill_sb.content_margin_right = 12
+	pill_sb.content_margin_top = 4
+	pill_sb.content_margin_bottom = 4
+	atlas_status_pill.add_theme_stylebox_override(&"panel", pill_sb)
+	hud_root.add_child(atlas_status_pill)
+
+	_atlas_pill_btn = Button.new()
+	_atlas_pill_btn.name = "AtlasPillButton"
+	_atlas_pill_btn.flat = true
+	_atlas_pill_btn.focus_mode = Control.FOCUS_NONE
+	_atlas_pill_btn.text = "Moon · Clear · (32, 32) · [M] Atlas"
+	_atlas_pill_btn.add_theme_font_size_override(&"font_size", 13)
+	_atlas_pill_btn.add_theme_color_override(&"font_color", Color(0.96, 0.93, 0.84))
+	_atlas_pill_btn.add_theme_color_override(&"font_hover_color", Color(1.0, 0.88, 0.58))
+	_atlas_pill_btn.rotation = 0.0
+	_atlas_pill_btn.pressed.connect(func() -> void: toggle_atlas())
+	atlas_status_pill.add_child(_atlas_pill_btn)
+
+	# 5C. Canonical InputMap action catcher mounted after PlayerScreensHost so `open_map` routes
+	# cleanly to AtlasCompassOverlay when `route_open_map_to_atlas == true` (ZERO raw keys!).
+	_atlas_action_catcher = _AtlasActionCatcher.new(self)
+	_atlas_action_catcher.name = "AtlasActionCatcher"
+	hud_root.add_child(_atlas_action_catcher)
+
 	# Wire internal cross-widget coordination
 	screens_host.screen_opened.connect(_on_screens_host_opened)
 	screens_host.screen_closed.connect(_on_screens_host_closed)
@@ -294,9 +376,10 @@ func _ensure_built() -> void:
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
 
-	# 9. Register interactive M9-M14 & Wave 3 DevConsole commands
+	# 9. Register interactive M9-M14, Wave 3 & Wave 4 DevConsole commands
 	_register_m9_m14_console_commands()
 	_register_wave3_console_commands()
+	_register_wave4_console_commands()
 
 
 # ------------------------------------------------------------------------------
@@ -313,6 +396,14 @@ func bind_world(ctx: Dictionary) -> void:
 		allow_photo_mode = bool(ctx["allow_photo_mode"])
 	if ctx.has("manage_mouse_mode"):
 		manage_mouse_mode = bool(ctx["manage_mouse_mode"])
+	if ctx.has("route_open_map_to_atlas"):
+		route_open_map_to_atlas = bool(ctx["route_open_map_to_atlas"])
+	if ctx.has("show_atlas_pill"):
+		show_atlas_pill = bool(ctx["show_atlas_pill"])
+	elif route_open_map_to_atlas:
+		show_atlas_pill = true
+	if ctx.get("player_grid_provider") is Callable:
+		_player_grid_provider = ctx["player_grid_provider"] as Callable
 		screens_host.manage_mouse_mode = manage_mouse_mode
 	if ctx.has("hide_calendar_in_modals"):
 		hide_calendar_in_modals = bool(ctx["hide_calendar_in_modals"])
@@ -507,6 +598,10 @@ func bind_world(ctx: Dictionary) -> void:
 		photo_mode.player_slot = player_slot
 		if _input_binder != null:
 			photo_mode.bind_input_binder(_input_binder, player_slot)
+
+	# 11. Wave 4 Cartography & Astronomy HUD Pill sync
+	if show_atlas_pill or route_open_map_to_atlas:
+		sync_atlas_and_astronomy(false)
 
 	_layout_hud()
 	_sync_suppression()
@@ -819,6 +914,14 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 			photo_mode.bind_input_binder(_input_binder, p_slot)
 	if post_m14 != null and not (p_slot in post_m14.active_slots()):
 		post_m14.join_player(p_slot, "Slot_%d" % p_slot, {"person_id": p_actor_id if p_actor_id > 0 else ((0x14 << 56) | (p_slot + 1))})
+	if cartography_sim != null and not cartography_sim.is_slot_active(p_slot):
+		cartography_sim.join_slot(p_slot, p_actor_id if p_actor_id > 0 else (4000 + p_slot), "Slot_%d" % p_slot)
+	if astronomy_sim != null and not astronomy_sim.has_slot(p_slot):
+		astronomy_sim.register_slot(p_slot, "Slot_%d" % p_slot, _codex_skin_id if _codex_skin_id != "dark" else "hearthfolk")
+	if atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.set_viewer_slot(p_slot)
+	if show_atlas_pill:
+		refresh_atlas_pill()
 	_sync_suppression()
 
 
@@ -843,6 +946,8 @@ func set_culture_context(
 	_codex_skin_id = _resolve_codex_skin(p_origin_culture, p_dark_place)
 	if codex_screen != null and is_instance_valid(codex_screen):
 		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+	if atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
 	_layout_hud()
 
 
@@ -882,6 +987,8 @@ func update_calendar_from_tick(tick: int, place_name: String = "", extra: Dictio
 	_last_place_name = place_name
 	_last_calendar_extra = extra.duplicate(true)
 	var snap: Dictionary = calendar_hud.update_from_tick(tick, place_name, extra)
+	if show_atlas_pill:
+		_sync_atlas_pill_if_changed()
 	_layout_hud()
 	return snap
 
@@ -891,6 +998,8 @@ func update_calendar_from_chronicle(chronicle: Object, place_name: String = "", 
 	_last_place_name = place_name
 	_last_calendar_extra = extra.duplicate(true)
 	var snap: Dictionary = calendar_hud.update_from_chronicle(chronicle, place_name, extra)
+	if show_atlas_pill:
+		_sync_atlas_pill_if_changed()
 	_layout_hud()
 	return snap
 
@@ -1056,8 +1165,12 @@ func is_notice_board_open() -> bool:
 	return _notice_board_open
 
 
+func is_atlas_open() -> bool:
+	return _atlas_open
+
+
 func is_any_modal_open() -> bool:
-	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open
+	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open
 
 
 func is_hud_suppressed() -> bool:
@@ -1080,6 +1193,8 @@ func get_active_suppression_reasons() -> Array[StringName]:
 		out.append(&"codex")
 	if _notice_board_open:
 		out.append(&"notice_board")
+	if _atlas_open:
+		out.append(&"atlas")
 	return out
 
 
@@ -1094,6 +1209,7 @@ func get_suppression_state() -> Dictionary:
 		"photo_mode_open": _photo_mode_open,
 		"codex_open": _codex_open,
 		"notice_board_open": _notice_board_open,
+		"atlas_open": _atlas_open,
 		"hud_suppressed": _hud_suppressed,
 		"reasons": get_active_suppression_reasons(),
 		"onboarding_visible": onboarding_overlay.is_effectively_visible(player_slot) if onboarding_overlay != null else false,
@@ -1113,6 +1229,8 @@ func _close_screens_and_console() -> void:
 		_set_codex_visible_internal(false)
 	if _notice_board_open:
 		_set_notice_board_visible_internal(false)
+	if _atlas_open:
+		_set_atlas_visible_internal(false)
 	if _photo_mode_open and photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active:
 		photo_mode.deactivate()
 	_syncing_modals = false
@@ -1138,17 +1256,17 @@ func _current_tick_for_sims() -> int:
 	return 1440
 
 
-## Lazily builds and caches the live 6-chapter WorldCodexModel bound to live Chronicle & canonical registries.
+## Lazily builds and caches the live 7-chapter WorldCodexModel (545+ entries incl. Institutions & Realms).
 func ensure_codex_model() -> WorldCodexModel:
 	_ensure_built()
 	if codex_model == null:
-		codex_model = WorldCodexModelT.new(_world_seed_for_sims(), _chronicle_ref, true)
+		codex_model = WorldCodexModelT.new(_world_seed_for_sims(), _chronicle_ref, true, "", true)
 		codex_model.attach_notice_feed(_notice_feed)
 	codex_model.register_slot(player_slot)
 	# Auto-discover the player's local biome & starter world architecture for living field-note discovery.
 	if codex_model.get_slot_discovered_ids(player_slot).is_empty():
 		var starter_ids: Array[String] = [_active_biome_id, "tavern", "smithy", "granary", "mill"]
-		for cid: String in WorldCodexModel.CHAPTER_ORDER:
+		for cid: String in codex_model.get_chapter_order():
 			var cids := codex_model.get_chapter_entry_ids(cid)
 			if not cids.is_empty():
 				starter_ids.append(cids[0])
@@ -1270,6 +1388,8 @@ func open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
 				dev_console.set_open(false)
 		if _notice_board_open:
 			_set_notice_board_visible_internal(false)
+		if _atlas_open:
+			_set_atlas_visible_internal(false)
 		_syncing_modals = false
 
 	var scr := _ensure_codex_overlay()
@@ -1278,7 +1398,8 @@ func open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
 		_codex_skin_id = norm_skin
 		scr.apply_skin(norm_skin, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
 	var norm_ch := chapter_id.strip_edges().to_lower()
-	if norm_ch in WorldCodexModel.CHAPTER_ORDER:
+	var valid_chapters: Array[String] = codex_model.get_chapter_order() if codex_model != null else WorldCodexModel.CHAPTER_ORDER_ALL
+	if norm_ch in valid_chapters:
 		scr.select_chapter(norm_ch)
 	_set_codex_visible_internal(true)
 	_sync_console_mouse_mode(true)
@@ -1464,6 +1585,8 @@ func open_notice_board(contract_id: int = 0) -> Dictionary:
 				dev_console.set_open(false)
 		if _codex_open:
 			_set_codex_visible_internal(false)
+		if _atlas_open:
+			_set_atlas_visible_internal(false)
 		_syncing_modals = false
 
 	var nb := _ensure_notice_board_overlay()
@@ -1599,12 +1722,14 @@ func enter_photo_mode(anchor_override: Variant = null, opts: Dictionary = {}) ->
 		if dev_console != null:
 			dev_console.set_open(false)
 		_syncing_modals = false
-	if _codex_open or _notice_board_open:
+	if _codex_open or _notice_board_open or _atlas_open:
 		_syncing_modals = true
 		if _codex_open:
 			_set_codex_visible_internal(false)
 		if _notice_board_open:
 			_set_notice_board_visible_internal(false)
+		if _atlas_open:
+			_set_atlas_visible_internal(false)
 		_syncing_modals = false
 
 	var resolved := _resolve_photo_anchor_and_floor(anchor_override)
@@ -1698,6 +1823,8 @@ func _on_screens_host_opened(sl: int, sid: StringName) -> void:
 			_set_codex_visible_internal(false)
 		if _notice_board_open:
 			_set_notice_board_visible_internal(false)
+		if _atlas_open:
+			_set_atlas_visible_internal(false)
 	_sync_suppression()
 	screen_opened.emit(sl, sid)
 
@@ -1720,6 +1847,8 @@ func _on_dev_console_toggled(open_now: bool) -> void:
 				_set_codex_visible_internal(false)
 			if _notice_board_open:
 				_set_notice_board_visible_internal(false)
+			if _atlas_open:
+				_set_atlas_visible_internal(false)
 			_syncing_modals = false
 		_sync_suppression()
 	dev_console_toggled.emit(player_slot, open_now)
@@ -1741,7 +1870,7 @@ func _sync_suppression() -> void:
 		return
 	var scr_open: bool = screens_host != null and screens_host.is_open()
 	var prev_suppressed: bool = _hud_suppressed
-	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open
+	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open
 
 	# 1. OnboardingOverlay suppression reasons
 	if onboarding_overlay != null:
@@ -1752,14 +1881,17 @@ func _sync_suppression() -> void:
 		onboarding_overlay.set_suppressed_reason(&"photo_mode", _photo_mode_open)
 		onboarding_overlay.set_suppressed_reason(&"codex", _codex_open)
 		onboarding_overlay.set_suppressed_reason(&"notice_board", _notice_board_open)
+		onboarding_overlay.set_suppressed_reason(&"atlas", _atlas_open)
 
 	# 2. NoticeToastBar suppression
 	if notice_toast_bar != null:
 		notice_toast_bar.set_suppressed(_hud_suppressed)
 
-	# 3. Optional CalendarHud hide during modals
+	# 3. Optional CalendarHud hide during modals + Astronomy/Cartography HUD Pill
 	if calendar_hud != null and hide_calendar_in_modals:
 		calendar_hud.visible = not _hud_suppressed
+	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
+		atlas_status_pill.visible = show_atlas_pill and (not _hud_suppressed) and (not _photo_mode_open) and (not _atlas_open)
 
 	# 4. Registered world HUD prompts
 	if _hud_suppressed != prev_suppressed:
@@ -1769,9 +1901,9 @@ func _sync_suppression() -> void:
 			if is_instance_valid(p):
 				p.visible = false
 
-	# 5. Disable PlayerScreensHost hotkeys while Dialogue, PauseMenu, DevConsole, Codex, Notice-Board, or Photo Mode owns input
+	# 5. Disable PlayerScreensHost hotkeys while Dialogue, PauseMenu, DevConsole, Codex, Notice-Board, Atlas, or Photo Mode owns input
 	if screens_host != null:
-		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open) and (not _codex_open) and (not _notice_board_open)
+		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open) and (not _codex_open) and (not _notice_board_open) and (not _atlas_open)
 
 	var reasons: Array[StringName] = get_active_suppression_reasons()
 	if _hud_suppressed != prev_suppressed:
@@ -1833,8 +1965,17 @@ func handle_input_action(action_id: StringName) -> bool:
 			close_notice_board()
 			return true
 		return false
+	if _atlas_open:
+		if action_id == ATLAS_MAP_ACTION or action_id in CLOSE_ACTIONS:
+			close_atlas()
+			return true
+		return false
 	if _dialogue_open or _pause_open:
 		return false
+	if route_open_map_to_atlas and action_id == ATLAS_MAP_ACTION:
+		if not is_screens_open():
+			toggle_atlas()
+			return true
 	return screens_host.handle_hotkey(action_id)
 
 
@@ -1879,8 +2020,21 @@ func dispatch_input_event(event: InputEvent) -> bool:
 				close_notice_board()
 				return true
 		return false
+	if _atlas_open:
+		if InputMap.has_action(ATLAS_MAP_ACTION) and event.is_action_pressed(ATLAS_MAP_ACTION):
+			close_atlas()
+			return true
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_atlas()
+				return true
+		return false
 	if _dialogue_open or _pause_open:
 		return false
+	if route_open_map_to_atlas and InputMap.has_action(ATLAS_MAP_ACTION) and event.is_action_pressed(ATLAS_MAP_ACTION):
+		if not is_screens_open():
+			toggle_atlas()
+			return true
 	return screens_host.dispatch_input_event(event)
 
 
@@ -1940,6 +2094,20 @@ func _unhandled_input(event: InputEvent) -> void:
 				if vp4 != null:
 					vp4.set_input_as_handled()
 				return
+	if _atlas_open:
+		if InputMap.has_action(ATLAS_MAP_ACTION) and event.is_action_pressed(ATLAS_MAP_ACTION):
+			close_atlas()
+			var vp5 := get_viewport()
+			if vp5 != null:
+				vp5.set_input_as_handled()
+			return
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_atlas()
+				var vp6 := get_viewport()
+				if vp6 != null:
+					vp6.set_input_as_handled()
+				return
 
 
 # ------------------------------------------------------------------------------
@@ -1952,7 +2120,7 @@ func _effective_viewport_size() -> Vector2:
 	var vp := get_viewport()
 	if vp != null:
 		var sz := vp.get_visible_rect().size
-		if sz.x > 0.0 and sz.y > 0.0:
+		if sz.x >= 320.0 and sz.y >= 240.0:
 			return sz
 	return Vector2(1600.0, 900.0)
 
@@ -1979,7 +2147,8 @@ func _layout_hud() -> void:
 
 	# 2. NoticeToastBar tucked cleanly underneath CalendarHud (ZERO overlap!)
 	if notice_toast_bar != null:
-		var default_toast_top: float = clampf(vs.y * 0.11, 78.0, 128.0)
+		var toast_stack := notice_toast_bar.get_node_or_null("ToastStack") as Control
+		var default_toast_top: float = toast_stack.position.y if toast_stack != null else clampf(vs.y * 0.11, 78.0, 128.0)
 		var desired_top: float = cal_bottom + 12.0
 		var y_offset: float = maxf(0.0, desired_top - default_toast_top)
 		notice_toast_bar.position = Vector2(0.0, y_offset)
@@ -1992,6 +2161,14 @@ func _layout_hud() -> void:
 		dev_console.position = Vector2((vs.x - con_w) * 0.5, 16.0)
 		dev_console.size = Vector2(con_w, con_h)
 		dev_console.rotation = 0.0
+
+	# 4. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (ZERO overlap!)
+	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
+		var pill_w: float = clampf(vs.x * 0.30, 340.0, 470.0)
+		var pill_h: float = 34.0
+		atlas_status_pill.position = Vector2((vs.x - pill_w) * 0.5, 16.0)
+		atlas_status_pill.size = Vector2(pill_w, pill_h)
+		atlas_status_pill.rotation = 0.0
 
 
 func is_all_upright() -> bool:
@@ -2070,8 +2247,8 @@ func _register_m9_m14_console_commands() -> void:
 	)
 	dev_console.register_command(
 		"atlas",
-		"atlas [status]",
-		"Inspect unified Post-M14 Chronicle Atlas (Religion, Mind Magic, 300y Epoch, 3-Tier Vassalage).",
+		"atlas [toggle|open|close|status|survey [gx gz]|pin <type> <label>]",
+		"Toggle Fog-of-War Cartography & Astronomy Atlas overlay + inspect Post-M14 Chronicle Atlas.",
 		_cmd_atlas
 	)
 	dev_console.register_command(
@@ -2855,12 +3032,51 @@ func _find_feudal_crown_and_reeve(cf: CultureDriftVassalage) -> Dictionary:
 	return {"crown_id": crown_id, "reeve_id": reeve_id}
 
 
-func _cmd_atlas(_args: Array[String], _c: DevConsole) -> Dictionary:
+func _cmd_atlas(args: Array[String], _c: DevConsole) -> Dictionary:
 	var pm := _ensure_post_m14_for_console(true)
 	var rel := pm.religion
 	var mm := pm.mind_magic
 	var ep := pm.epoch
 	var cf := pm.culture_feudal
+
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "toggle"
+	if sub == "survey":
+		return _cmd_survey(args.slice(1), _c)
+	if sub == "pin":
+		if args.size() < 3:
+			return {"ok": false, "error": "usage: atlas pin <%s> <label>" % "|".join(CartographySim.PIN_TYPES)}
+		var pt := args[1].strip_edges().to_lower()
+		var plbl := " ".join(args.slice(2)).strip_edges()
+		var pres := place_atlas_pin(pt, plbl)
+		if not bool(pres.get("ok", false)):
+			return pres
+		var pd: Dictionary = pres.get("pin", {}) as Dictionary
+		return {
+			"ok": true,
+			"lines": [
+				"Cartography Pin [slot %d]: PLACED [%s] '%s' at (%d, %d)" % [
+					player_slot, pt.to_upper(), plbl, int(pd.get("x", 0)), int(pd.get("z", 0)),
+				],
+			],
+			"data": pres,
+		}
+	if sub == "open":
+		var ro := open_atlas()
+		if not bool(ro.get("ok", false)):
+			return ro
+	elif sub == "close":
+		close_atlas()
+	elif sub == "toggle":
+		toggle_atlas()
+	elif sub != "status":
+		return {"ok": false, "error": "usage: atlas [toggle|open|close|status|survey [gx gz]|pin <type> <label>]"}
+
+	var csim := ensure_cartography_sim()
+	var asim := ensure_astronomy_sim()
+	var csl := csim.get_slot_state(player_slot)
+	var eph := asim.get_current_ephemeris()
+	var aev: Dictionary = eph.get("events", {}) as Dictionary
+	var sight := csim.compute_sight_radius_tenths(int(csl.get("pos_x", 32)), int(csl.get("pos_z", 32)))
 
 	var fkeys := rel.faiths.keys()
 	fkeys.sort()
@@ -2878,9 +3094,25 @@ func _cmd_atlas(_args: Array[String], _c: DevConsole) -> Dictionary:
 	var split := cf.compute_effective_tier_split_bp(int(cr["reeve_id"])) if int(cr["reeve_id"]) != 0 else {}
 	var sh := pm.state_hash()
 	var slh := pm.slot_hash(player_slot)
+	var csh := csim.state_hash()
+	var ash := asim.state_hash()
+	var omen_s := String(aev.get("primary_omen", ""))
+	if omen_s == "":
+		omen_s = "clear_heavens"
 	return {
 		"ok": true,
 		"lines": [
+			"Cartographer's Fog-of-War Atlas [slot %d]: %s | Grid (%d,%d) | Charted=%d/%d (%.1f%%) | Sight=%.1f tiles" % [
+				player_slot, "OPEN" if _atlas_open else "CLOSED",
+				int(csl.get("pos_x", 32)), int(csl.get("pos_z", 32)),
+				int(csl.get("charted_cells", 0)), CartographySim.TOTAL_CELLS, float(csl.get("coverage_pct", 0.0)),
+				float(int(sight.get("sight_radius_tenths", 50))) / 10.0,
+			],
+			"  Celestial Compass: Moon=%s (%d%%) | Tide=%s (%.2fm) | Omen=%s" % [
+				String(eph.get("lunar_phase", "full_moon")), int(eph.get("lunar_illumination_bps", 0)) / 100,
+				String(eph.get("tide_regime", "moderate_tide")), float(int(eph.get("tide_level_mm", 1500))) / 1000.0,
+				omen_s,
+			],
 			"Post-M14 Chronicle Atlas [slot %d]: seed=%d | state=%s | slot=%s" % [
 				player_slot, pm.world_seed, sh.substr(0, 12), slh.substr(0, 12),
 			],
@@ -2908,6 +3140,20 @@ func _cmd_atlas(_args: Array[String], _c: DevConsole) -> Dictionary:
 			"epoch_keyframes": kf_count,
 			"vassal_count": cf.vassals.size(),
 			"leaf_split_bp": int(split.get("sum_bp", 0)),
+			"atlas_open": _atlas_open,
+			"pos_x": int(csl.get("pos_x", 32)),
+			"pos_z": int(csl.get("pos_z", 32)),
+			"revealed_cells": int(csl.get("charted_cells", 0)),
+			"rumored_cells": int(csl.get("rumored_cells", 0)),
+			"total_cells": CartographySim.TOTAL_CELLS,
+			"coverage_bps": int(csl.get("coverage_bps", 0)),
+			"sight_radius_tenths": int(sight.get("sight_radius_tenths", 50)),
+			"pin_count": csim.list_pins(player_slot).size(),
+			"moon_phase": String(eph.get("lunar_phase", "")),
+			"tide_regime": String(eph.get("tide_regime", "")),
+			"primary_omen": omen_s,
+			"cartography_state_hash": csh,
+			"astronomy_state_hash": ash,
 		},
 	}
 
@@ -3352,11 +3598,12 @@ func _cmd_codex(args: Array[String], _c: DevConsole) -> Dictionary:
 				"data": {"player_slot": player_slot, "skin": _codex_skin_id},
 			}
 		"chapter":
+			var valid_ch: Array[String] = model.get_chapter_order()
 			if args.size() < 2:
-				return {"ok": false, "error": "usage: codex chapter <%s>" % "|".join(WorldCodexModel.CHAPTER_ORDER)}
+				return {"ok": false, "error": "usage: codex chapter <%s>" % "|".join(valid_ch)}
 			var cid := args[1].strip_edges().to_lower()
-			if not (cid in WorldCodexModel.CHAPTER_ORDER):
-				return {"ok": false, "error": "unknown codex chapter '%s' (valid: %s)" % [cid, ", ".join(WorldCodexModel.CHAPTER_ORDER)]}
+			if not (cid in valid_ch):
+				return {"ok": false, "error": "unknown codex chapter '%s' (valid: %s)" % [cid, ", ".join(valid_ch)]}
 			if codex_screen != null and is_instance_valid(codex_screen):
 				codex_screen.select_chapter(cid)
 			var cids := model.get_chapter_entry_ids(cid)
@@ -3398,14 +3645,15 @@ func _cmd_codex(args: Array[String], _c: DevConsole) -> Dictionary:
 		"status":
 			var counts := model.chapter_counts()
 			var disc := model.get_slot_discovered_ids(player_slot)
+			var ch_order := model.get_chapter_order()
 			var parts: Array[String] = []
-			for cid: String in WorldCodexModel.CHAPTER_ORDER:
+			for cid: String in ch_order:
 				parts.append("%s=%d" % [cid, int(counts.get(cid, 0))])
 			return {
 				"ok": true,
 				"lines": [
 					"World Codex [slot %d]: %d live entries across %d chapters | discovered=%d | skin=%s | open=%s" % [
-						player_slot, model.total_entry_count(), WorldCodexModel.CHAPTER_ORDER.size(),
+						player_slot, model.total_entry_count(), ch_order.size(),
 						disc.size(), _codex_skin_id, "yes" if _codex_open else "no",
 					],
 					"  Chapters: %s" % " | ".join(parts),
@@ -3413,6 +3661,7 @@ func _cmd_codex(args: Array[String], _c: DevConsole) -> Dictionary:
 				"data": {
 					"player_slot": player_slot,
 					"total_entries": model.total_entry_count(),
+					"chapter_count": ch_order.size(),
 					"chapters": counts,
 					"discovered_count": disc.size(),
 					"skin": _codex_skin_id,
@@ -4001,3 +4250,1061 @@ func _cmd_caravans(args: Array[String], _c: DevConsole) -> Dictionary:
 			}
 		_:
 			return {"ok": false, "error": "usage: caravans [status|routes|dispatch]"}
+
+
+# ==============================================================================
+# Wave 4: Live Fog-of-War Atlas Overlay, Astronomy Pill & 13 Living-World Subsystems
+# ==============================================================================
+
+class _AtlasActionCatcher:
+	extends Node
+	var _orch: WorldHudOrchestrator = null
+
+	func _init(p_orch: WorldHudOrchestrator) -> void:
+		_orch = p_orch
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if _orch == null or not is_instance_valid(_orch) or not _orch.visible:
+			return
+		if _orch.is_atlas_open():
+			if InputMap.has_action(WorldHudOrchestrator.ATLAS_MAP_ACTION) and event.is_action_pressed(WorldHudOrchestrator.ATLAS_MAP_ACTION):
+				_orch.close_atlas()
+				var vp_c := get_viewport()
+				if vp_c != null:
+					vp_c.set_input_as_handled()
+				return
+			for c_act: StringName in WorldHudOrchestrator.CLOSE_ACTIONS:
+				if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+					_orch.close_atlas()
+					var vp_e := get_viewport()
+					if vp_e != null:
+						vp_e.set_input_as_handled()
+					return
+			return
+		if not _orch.route_open_map_to_atlas:
+			return
+		if InputMap.has_action(WorldHudOrchestrator.ATLAS_MAP_ACTION) and event.is_action_pressed(WorldHudOrchestrator.ATLAS_MAP_ACTION):
+			if _orch.is_any_modal_open():
+				return
+			_orch.open_atlas()
+			var vp_o := get_viewport()
+			if vp_o != null:
+				vp_o.set_input_as_handled()
+
+
+func _resolve_player_grid_coords() -> Vector2i:
+	if _player_grid_provider.is_valid():
+		var v: Variant = _player_grid_provider.call()
+		if v is Vector2i:
+			var g := v as Vector2i
+			return Vector2i(clampi(g.x, 0, CartographySim.GRID_W - 1), clampi(g.y, 0, CartographySim.GRID_H - 1))
+	return Vector2i(CartographySim.GRID_W / 2, CartographySim.GRID_H / 2)
+
+
+func _current_weather_state_for_sims() -> String:
+	if weather_sim != null and weather_sim.weather_state != "":
+		return weather_sim.weather_state
+	return "clear"
+
+
+func _current_culture_for_sims() -> String:
+	if screens_host != null and screens_host.settlement_culture != "":
+		return screens_host.settlement_culture
+	return "hearthfolk"
+
+
+func ensure_cartography_sim() -> CartographySim:
+	_ensure_built()
+	var cult := _current_culture_for_sims()
+	if cartography_sim == null:
+		var yr := int(_chronicle_ref.call(&"get_year")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_year")) else 310
+		cartography_sim = CartographySim.new(_world_seed_for_sims(), _current_tick_for_sims(), maxi(1, yr))
+		cartography_sim.attach_notice_feed(_notice_feed)
+		if codex_model != null:
+			cartography_sim.attach_codex(codex_model)
+		cartography_sim.sync_from_chronicle(_chronicle_ref)
+	if weather_sim != null:
+		cartography_sim.sync_from_weather(weather_sim)
+	if not cartography_sim.is_slot_active(player_slot):
+		var pid := (0x41 << 56) | (player_slot + 1)
+		cartography_sim.join_slot(player_slot, pid, "Surveyor_%d" % player_slot, 180, cult)
+		var start_g := _resolve_player_grid_coords()
+		cartography_sim.explore_step(player_slot, start_g.x, start_g.y, {"vantage": "valley"})
+		var p_name := _last_place_name if _last_place_name != "" else "Valley Hamlet"
+		cartography_sim.place_pin(player_slot, start_g.x, start_g.y, "shelter", "%s Camp" % p_name, "Arrival beacon")
+		var watch_x := clampi(start_g.x + 4, 2, CartographySim.GRID_W - 3)
+		var watch_z := clampi(start_g.y - 3, 2, CartographySim.GRID_H - 3)
+		cartography_sim.place_pin(player_slot, watch_x, watch_z, "quest", "Hilltop Watchtower", "High vantage survey point")
+	return cartography_sim
+
+
+func ensure_astronomy_sim() -> AstronomyOmensSim:
+	_ensure_built()
+	var cult := _current_culture_for_sims()
+	var eff_tick := _astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims()
+	var eff_weather := _current_weather_state_for_sims()
+	if astronomy_sim == null:
+		astronomy_sim = AstronomyOmensSim.new(_world_seed_for_sims(), eff_tick, eff_weather)
+		astronomy_sim.attach_notice_feed(_notice_feed)
+	else:
+		astronomy_sim.set_time(eff_tick, eff_weather)
+	if not astronomy_sim.has_slot(player_slot):
+		astronomy_sim.register_slot(player_slot, "Astronomer_%d" % player_slot, cult)
+	return astronomy_sim
+
+
+func _sync_atlas_pill_if_changed() -> void:
+	var eff_tick := _astro_preview_tick if _astro_preview_tick >= 0 else _current_tick_for_sims()
+	var w_st := _current_weather_state_for_sims()
+	var g := _resolve_player_grid_coords()
+	var sig := "%d|%d|%s|%d,%d" % [player_slot, eff_tick / 60, w_st, g.x, g.y]
+	if sig == _last_atlas_pill_sig:
+		return
+	_last_atlas_pill_sig = sig
+	sync_atlas_and_astronomy(false)
+
+
+func sync_atlas_and_astronomy(refresh_overlay: bool = true) -> void:
+	var csim := ensure_cartography_sim()
+	ensure_astronomy_sim()
+	if weather_sim != null:
+		csim.sync_from_weather(weather_sim)
+	if _atlas_open and refresh_overlay and atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.set_place_name(_last_place_name)
+		atlas_overlay.refresh()
+	if show_atlas_pill:
+		refresh_atlas_pill()
+
+
+func refresh_atlas_pill() -> void:
+	if atlas_status_pill == null or not is_instance_valid(atlas_status_pill) or _atlas_pill_btn == null:
+		return
+	var csim := ensure_cartography_sim()
+	var asim := ensure_astronomy_sim()
+	var sl := csim.get_slot_state(player_slot)
+	var eph := asim.get_current_ephemeris()
+	var ev: Dictionary = eph.get("events", {}) as Dictionary
+	var gx := int(sl.get("pos_x", 32))
+	var gz := int(sl.get("pos_z", 32))
+	var phase_lbl := String(eph.get("lunar_phase", "full_moon")).replace("_", " ").capitalize()
+	var illum_pct := int(eph.get("lunar_illumination_bps", 5000)) / 100
+	var weather_lbl := String(eph.get("weather", "clear")).capitalize()
+	var is_blood := bool(ev.get("is_blood_moon", false))
+	var is_eclipse := bool(ev.get("is_solar_eclipse", false))
+	var is_comet := bool(ev.get("is_comet_passage", false))
+
+	var sky_tag := "%s %d%%" % [phase_lbl, illum_pct]
+	var border_col := Color(0.75, 0.59, 0.30, 0.90)
+	var bg_col := Color(0.10, 0.12, 0.19, 0.86)
+	if is_blood:
+		sky_tag = "BLOOD MOON"
+		border_col = Color(0.92, 0.36, 0.32, 0.98)
+		bg_col = Color(0.28, 0.08, 0.09, 0.90)
+	elif is_eclipse:
+		sky_tag = "SOLAR ECLIPSE"
+		border_col = Color(0.90, 0.68, 0.28, 0.98)
+		bg_col = Color(0.20, 0.10, 0.26, 0.90)
+	elif is_comet:
+		sky_tag = "COMET OMEN"
+		border_col = Color(0.55, 0.82, 0.98, 0.98)
+		bg_col = Color(0.10, 0.18, 0.30, 0.90)
+
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg_col
+	sb.border_color = border_col
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 4
+	atlas_status_pill.add_theme_stylebox_override(&"panel", sb)
+	_atlas_pill_btn.text = "%s · %s · (%d, %d) · [M] Atlas" % [sky_tag, weather_lbl, gx, gz]
+
+
+func _ensure_atlas_overlay() -> AtlasCompassOverlay:
+	_ensure_built()
+	var csim := ensure_cartography_sim()
+	var asim := ensure_astronomy_sim()
+	if atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.cartography_sim = csim
+		atlas_overlay.astronomy_sim = asim
+		atlas_overlay.viewer_slot = player_slot
+		atlas_overlay.place_name = _last_place_name
+		atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+		return atlas_overlay
+
+	atlas_overlay = AtlasCompassOverlayT.new(null, null, player_slot, _codex_skin_id)
+	atlas_overlay.name = "AtlasCompassOverlay"
+	atlas_overlay.visible = false
+	atlas_overlay.rotation = 0.0
+	atlas_overlay.close_requested.connect(func() -> void: close_atlas())
+	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
+	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
+	hud_root.add_child(atlas_overlay)
+	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
+	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
+		hud_root.move_child(_atlas_action_catcher, hud_root.get_child_count() - 1)
+	atlas_overlay.cartography_sim = csim
+	atlas_overlay.astronomy_sim = asim
+	atlas_overlay.place_name = _last_place_name
+	atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+	return atlas_overlay
+
+
+func _set_atlas_visible_internal(open_now: bool) -> void:
+	_atlas_open = open_now
+	if atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.visible = open_now
+
+
+func _teardown_atlas_overlay() -> void:
+	_atlas_open = false
+	if atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.teardown()
+		if atlas_overlay.get_parent() != null:
+			atlas_overlay.get_parent().remove_child(atlas_overlay)
+		atlas_overlay.free()
+	atlas_overlay = null
+
+
+func open_atlas() -> Dictionary:
+	_ensure_built()
+	if exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
+		return {"ok": false, "error": "blocked by active dialogue, pause menu, or photo mode"}
+	if exclusive_modals:
+		_syncing_modals = true
+		if screens_host != null and screens_host.is_open():
+			screens_host.close()
+		if _dev_console_open:
+			_dev_console_open = false
+			if dev_console != null:
+				dev_console.set_open(false)
+		if _codex_open:
+			_set_codex_visible_internal(false)
+		if _notice_board_open:
+			_set_notice_board_visible_internal(false)
+		_syncing_modals = false
+
+	var ov := _ensure_atlas_overlay()
+	ov.set_place_name(_last_place_name)
+	ov.refresh()
+	_set_atlas_visible_internal(true)
+	_sync_console_mouse_mode(true)
+	_sync_suppression()
+	atlas_toggled.emit(player_slot, true)
+	return {
+		"ok": true,
+		"open": true,
+		"survey": ov.get_survey_summary(),
+		"celestial": ov.get_celestial_summary(),
+	}
+
+
+func close_atlas() -> Dictionary:
+	_ensure_built()
+	if not _atlas_open:
+		return {"ok": true, "open": false}
+	_set_atlas_visible_internal(false)
+	_sync_console_mouse_mode(false)
+	_sync_suppression()
+	if show_atlas_pill:
+		refresh_atlas_pill()
+	atlas_toggled.emit(player_slot, false)
+	return {"ok": true, "open": false}
+
+
+func toggle_atlas() -> Dictionary:
+	if _atlas_open:
+		return close_atlas()
+	return open_atlas()
+
+
+func survey_area_for_slot(gx_override: int = -1, gz_override: int = -1) -> Dictionary:
+	var csim := ensure_cartography_sim()
+	var sl_before := csim.get_slot_state(player_slot)
+	var before_cells := int(sl_before.get("charted_cells", 0))
+	var tx := gx_override if gx_override >= 0 else int(sl_before.get("pos_x", _resolve_player_grid_coords().x))
+	var tz := gz_override if gz_override >= 0 else int(sl_before.get("pos_z", _resolve_player_grid_coords().y))
+	tx = clampi(tx, 0, CartographySim.GRID_W - 1)
+	tz = clampi(tz, 0, CartographySim.GRID_H - 1)
+
+	var res := csim.explore_step(player_slot, tx, tz, {"vantage": "watchtower"})
+	if gx_override < 0 and gz_override < 0 and int(res.get("newly_charted", 0)) == 0:
+		const SCOUT_DIRS := [
+			Vector2i(5, 0), Vector2i(0, -5), Vector2i(-5, 0), Vector2i(0, 5),
+			Vector2i(6, -4), Vector2i(-6, -4), Vector2i(-6, 4), Vector2i(6, 4),
+		]
+		var step_v: Vector2i = SCOUT_DIRS[_atlas_scout_step % SCOUT_DIRS.size()]
+		_atlas_scout_step += 1
+		tx = clampi(tx + step_v.x, 1, CartographySim.GRID_W - 2)
+		tz = clampi(tz + step_v.y, 1, CartographySim.GRID_H - 2)
+		res = csim.explore_step(player_slot, tx, tz, {"vantage": "watchtower"})
+
+	var sl_after := csim.get_slot_state(player_slot)
+	if _atlas_open and atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.refresh()
+	if show_atlas_pill:
+		refresh_atlas_pill()
+	return {
+		"ok": bool(res.get("ok", false)),
+		"player_slot": player_slot,
+		"gx": tx,
+		"gz": tz,
+		"revealed_before": before_cells,
+		"revealed_after": int(sl_after.get("charted_cells", 0)),
+		"newly_charted": int(res.get("newly_charted", 0)),
+		"coverage_bps": int(sl_after.get("coverage_bps", 0)),
+		"sight_radius_tenths": int(sl_after.get("last_sight_radius_tenths", 50)),
+		"state_hash": csim.state_hash(),
+	}
+
+
+func place_atlas_pin(pin_type: String, label: String, gx_override: int = -1, gz_override: int = -1) -> Dictionary:
+	var csim := ensure_cartography_sim()
+	var sl := csim.get_slot_state(player_slot)
+	var px := gx_override if gx_override >= 0 else int(sl.get("pos_x", 32))
+	var pz := gz_override if gz_override >= 0 else int(sl.get("pos_z", 32))
+	var res := csim.place_pin(player_slot, clampi(px, 0, CartographySim.GRID_W - 1), clampi(pz, 0, CartographySim.GRID_H - 1), pin_type, label)
+	if bool(res.get("ok", false)) and atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.refresh()
+	return res
+
+
+func _register_wave4_console_commands() -> void:
+	if dev_console == null:
+		return
+	dev_console.register_command("survey", "survey [gx gz]", "Survey Fog-of-War cells around player position from vantage.", _cmd_survey)
+	dev_console.register_command("sky", "sky [status|blood_moon|eclipse|comet|clear|tides|scan]", "Inspect live AstronomyOmensSim moon, tides, constellations & omens.", _cmd_sky)
+	dev_console.register_command("omen", "omen [status|blood_moon|eclipse|comet|clear]", "Inspect or preview celestial omens (alias for `sky`).", _cmd_sky)
+	dev_console.register_command("guilds", "guilds [status|charters|enroll <slug>]", "Inspect live CraftGuildSim Chronicle guild charters, hallmarks & tariffs.", _cmd_guilds)
+	dev_console.register_command("mercs", "mercs [status|contracts|charter]", "Inspect live MercenaryCompanySim war contracts, morale & payroll.", _cmd_mercs)
+	dev_console.register_command("library", "library [status|books|index|print]", "Inspect live LibraryPressSim printed treatises & Index of Forbidden Books.", _cmd_library)
+	dev_console.register_command("auctions", "auctions [status|spot|lots|cartels|shock <bps>]", "Inspect live MarketAuctionSim futures spot prices, cartels & estate lots.", _cmd_auctions)
+	dev_console.register_command("estate", "estate [status|hearth|weekly]", "Inspect live ManorEstateSim deed, hearth thermal & weekly rent surplus.", _cmd_estate)
+	dev_console.register_command("stables", "stables [status|breeds|perks]", "Inspect live StablesFalconrySim champion bloodlines & hawking/charge perks.", _cmd_stables)
+	dev_console.register_command("underworld", "underworld [status|syndicates|vaults]", "Inspect live UnderworldHeistSim syndicate heat, coves & vault casing intel.", _cmd_underworld)
+	dev_console.register_command("academy", "academy [status|colleges|leys]", "Inspect live ArcaneAcademySim collegium ley-line flux & dead-zone status.", _cmd_academy)
+	dev_console.register_command("mining", "mining [status|strata|prospect [ore]]", "Inspect live MiningFoundrySim geological strata, ores & Silver Rush status.", _cmd_mining)
+	dev_console.register_command("dynasties", "dynasties [status|houses|laws|succession]", "Inspect live NobleDynastySim royal houses, arms & succession laws.", _cmd_dynasties)
+	dev_console.register_command("roads", "roads [status|weights [biome]|corridors]", "Inspect live RoadEncounterDirector biome/weather encounter table weights.", _cmd_roads)
+
+
+func _ensure_guilds_for_console() -> CraftGuildSim:
+	if craft_guild_sim == null:
+		craft_guild_sim = CraftGuildSim.new(_world_seed_for_sims(), _current_tick_for_sims(), 310)
+		craft_guild_sim.attach_notice_feed(_notice_feed)
+		craft_guild_sim.anchor_guilds_to_chronicle(_chronicle_ref)
+	if not craft_guild_sim.is_slot_active(player_slot):
+		craft_guild_sim.join_slot(player_slot, (0x42 << 56) | (player_slot + 1), "Craftsman_%d" % player_slot, 600, _current_culture_for_sims())
+	return craft_guild_sim
+
+
+func _ensure_mercs_for_console() -> MercenaryCompanySim:
+	if mercenary_sim == null:
+		mercenary_sim = MercenaryCompanySim.new(_world_seed_for_sims(), _current_tick_for_sims())
+		mercenary_sim.attach_subsystems(_notice_feed, weather_sim)
+		mercenary_sim.sync_from_chronicle(_chronicle_ref)
+	if not mercenary_sim.is_slot_active(player_slot):
+		mercenary_sim.join_slot(player_slot, (0x43 << 56) | (player_slot + 1), "Captain_%d" % player_slot, 3600)
+	if mercenary_sim.list_companies_for_slot(player_slot).is_empty():
+		mercenary_sim.charter_company(player_slot, {
+			"company_name": "Iron Vale Free Company",
+			"culture_id": _current_culture_for_sims(),
+			"pikemen": 12,
+			"crossbowmen": 8,
+			"heavy_lancers": 4,
+			"sappers": 4,
+		})
+	return mercenary_sim
+
+
+func _ensure_library_for_console() -> LibraryPressSim:
+	if library_sim == null:
+		library_sim = LibraryPressSim.new(_world_seed_for_sims(), _current_tick_for_sims(), 310)
+		library_sim.attach_notice_feed(_notice_feed)
+		if codex_model != null:
+			library_sim.attach_codex_model(codex_model)
+		var rel_ref: ReligionMythsSim = post_m14.religion if post_m14 != null else null
+		library_sim.sync_from_chronicle(_chronicle_ref, rel_ref)
+	if not library_sim.has_slot(player_slot):
+		var sids := library_sim.settlements.keys()
+		sids.sort()
+		var hsid := int(sids[0]) if not sids.is_empty() else 1
+		library_sim.register_slot(player_slot, "Scholar_%d" % player_slot, "Chronicler", _current_culture_for_sims(), 5000, (0x44 << 56) | (player_slot + 1), hsid)
+	if library_sim.list_books().is_empty():
+		var comp := library_sim.compose_treatise(player_slot, "chronicle_history", "Annals of the Living Valley")
+		if bool(comp.get("ok", false)):
+			library_sim.print_edition(player_slot, int(comp.get("book_id", 0)), 120)
+		var pam := library_sim.compose_treatise(player_slot, "satirical_pamphlet", "Broadsheet of the Unlicensed Millers")
+		if bool(pam.get("ok", false)):
+			library_sim.ban_pamphlet(player_slot, int(pam.get("book_id", 0)), "Seditious guild lampoon")
+	return library_sim
+
+
+func _ensure_auctions_for_console() -> MarketAuctionSim:
+	if auction_sim == null:
+		auction_sim = MarketAuctionSim.new(_world_seed_for_sims(), _current_tick_for_sims(), 314)
+		auction_sim.attach_notice_feed(_notice_feed)
+		if weather_sim != null:
+			auction_sim.attach_weather_sim(weather_sim)
+		if caravan_sim != null:
+			auction_sim.attach_caravan_sim(caravan_sim)
+		auction_sim.sync_from_chronicle(_chronicle_ref)
+	if not auction_sim.is_slot_active(player_slot):
+		var sids := auction_sim.list_settlement_ids()
+		var hsid := sids[0] if not sids.is_empty() else 1
+		auction_sim.join_slot(player_slot, (0x45 << 56) | (player_slot + 1), "Factor_%d" % player_slot, hsid, 1800, _current_culture_for_sims())
+	if auction_sim.list_lot_ids().is_empty():
+		var sids := auction_sim.list_settlement_ids()
+		var hsid := sids[0] if not sids.is_empty() else 1
+		var auc := auction_sim.open_estate_auction(hsid, "Valley Autumn Estate Sale", 3)
+		if bool(auc.get("ok", false)):
+			auction_sim.list_estate_curated_lot(int(auc.get("auction_id", 0)), {
+				"title": "Gilded Chronicle Astrolabe",
+				"item_kind": "heirloom",
+				"reserve_cp": 240,
+				"appraisal_cp": 380,
+				"mode": "english",
+			})
+	return auction_sim
+
+
+func _ensure_estate_for_console() -> ManorEstateSim:
+	if estate_sim == null:
+		estate_sim = ManorEstateSim.new(_world_seed_for_sims(), _current_tick_for_sims(), 312)
+		estate_sim.attach_notice_feed(_notice_feed)
+		estate_sim.bind_chronicle(_chronicle_ref)
+	if not estate_sim.is_slot_active(player_slot):
+		estate_sim.join_slot(player_slot, (0x46 << 56) | (player_slot + 1), "Freeholder_%d" % player_slot, 2400, _current_culture_for_sims())
+	var my_estates: Array = (estate_sim.get_slot_state(player_slot).get("owned_estate_ids", []) as Array)
+	if my_estates.is_empty():
+		var p_name := _last_place_name if _last_place_name != "" else "Draidor"
+		var deed := estate_sim.purchase_deed(player_slot, "rustic_cottage", 0, "%s Hearthstead" % p_name)
+		if bool(deed.get("ok", false)):
+			var eid := int(deed.get("estate_id", 0))
+			estate_sim.stoke_hearth(player_slot, eid, 6)
+			estate_sim.set_hearth_lit(player_slot, eid, true)
+	return estate_sim
+
+
+func _ensure_stables_for_console() -> StablesFalconrySim:
+	if stables_sim == null:
+		stables_sim = StablesFalconrySim.new(_world_seed_for_sims(), _current_tick_for_sims(), 310)
+		stables_sim.attach_subsystems(_notice_feed, null, null, fauna_sim, weather_sim)
+		stables_sim.sync_from_chronicle(_chronicle_ref)
+	if not stables_sim.has_slot(player_slot):
+		stables_sim.register_slot(player_slot, "Master_%d" % player_slot, "Valley Stud", _current_culture_for_sims(), 4200, (0x47 << 56) | (player_slot + 1))
+	if stables_sim.list_companions_for_slot(player_slot).is_empty():
+		stables_sim.acquire_foundation_companion(player_slot, "destrier", "male", "Vanguard Grey")
+		stables_sim.acquire_foundation_companion(player_slot, "gyrfalcon", "female", "Frostwing")
+	return stables_sim
+
+
+func _ensure_underworld_for_console() -> UnderworldHeistSim:
+	var asim := ensure_astronomy_sim()
+	if underworld_sim == null:
+		underworld_sim = UnderworldHeistSim.new(_world_seed_for_sims(), asim.current_tick, 310)
+		underworld_sim.attach_notice_feed(_notice_feed)
+		underworld_sim.attach_astronomy_sim(asim)
+		if weather_sim != null:
+			underworld_sim.attach_weather_sim(weather_sim)
+		underworld_sim.sync_from_chronicle(_chronicle_ref)
+	else:
+		underworld_sim.set_tick(asim.current_tick)
+	if not underworld_sim.has_slot(player_slot):
+		underworld_sim.join_slot(player_slot, (0x48 << 56) | (player_slot + 1), "Shadow_%d" % player_slot, 1200, 62, 60)
+	return underworld_sim
+
+
+func _ensure_academy_for_console() -> ArcaneAcademySim:
+	var asim := ensure_astronomy_sim()
+	if academy_sim == null:
+		academy_sim = ArcaneAcademySim.new(_world_seed_for_sims(), asim.current_tick, 310)
+		academy_sim.attach_notice_feed(_notice_feed)
+		academy_sim.attach_astronomy_sim(asim)
+		if weather_sim != null:
+			academy_sim.attach_weather_sim(weather_sim)
+		var rel_ref: ReligionMythsSim = post_m14.religion if post_m14 != null else null
+		academy_sim.sync_from_chronicle(_chronicle_ref, rel_ref)
+	if not academy_sim.has_slot(player_slot):
+		academy_sim.register_slot(player_slot, "Magister_%d" % player_slot, "order_brass_orrery", 2400, (0x49 << 56) | (player_slot + 1))
+	return academy_sim
+
+
+func _ensure_mining_for_console() -> MiningFoundrySim:
+	if mining_sim == null:
+		mining_sim = MiningFoundrySim.new(_world_seed_for_sims(), _current_tick_for_sims(), 314)
+		mining_sim.attach_notice_feed(_notice_feed)
+		mining_sim.bind_chronicle(_chronicle_ref)
+	if not mining_sim.is_slot_active(player_slot):
+		mining_sim.join_slot(player_slot, (0x4A << 56) | (player_slot + 1), "Assayer_%d" % player_slot, 2500, "forgefolk")
+	return mining_sim
+
+
+func _ensure_dynasties_for_console() -> NobleDynastySim:
+	if dynasty_sim == null:
+		dynasty_sim = NobleDynastySim.new(_world_seed_for_sims(), _current_tick_for_sims(), 312)
+		dynasty_sim.attach_notice_feed(_notice_feed)
+		dynasty_sim.sync_from_chronicle(_chronicle_ref)
+	if not dynasty_sim.is_slot_active(player_slot):
+		dynasty_sim.join_slot(player_slot, (0x4B << 56) | (player_slot + 1), "Herald_%d" % player_slot, 5000, "imperial")
+	return dynasty_sim
+
+
+func _ensure_roads_for_console() -> RoadEncounterDirector:
+	var asim := ensure_astronomy_sim()
+	var csim := ensure_cartography_sim()
+	if road_director == null:
+		road_director = RoadEncounterDirector.new(_world_seed_for_sims(), asim.current_tick, 310, true)
+		road_director.attach_subsystems(weather_sim, asim, mercenary_sim, caravan_sim, fauna_sim, null, csim)
+		road_director.sync_from_chronicle(_chronicle_ref)
+	if not road_director.is_slot_active(player_slot):
+		road_director.join_slot(player_slot, (0x4C << 56) | (player_slot + 1), "Wayfarer_%d" % player_slot, 600)
+	return road_director
+
+
+func _cmd_survey(args: Array[String], _c: DevConsole) -> Dictionary:
+	var gx := -1
+	var gz := -1
+	if args.size() >= 2 and args[0].is_valid_int() and args[1].is_valid_int():
+		gx = args[0].to_int()
+		gz = args[1].to_int()
+	var res := survey_area_for_slot(gx, gz)
+	if not bool(res.get("ok", false)):
+		return res
+	return {
+		"ok": true,
+		"lines": [
+			"Cartography Survey [slot %d]: Grid (%d, %d) | +%d newly charted -> %d / %d (%.1f%%) | Sight=%.1f tiles" % [
+				player_slot, int(res["gx"]), int(res["gz"]), int(res["newly_charted"]),
+				int(res["revealed_after"]), CartographySim.TOTAL_CELLS, float(int(res["coverage_bps"])) / 100.0,
+				float(int(res["sight_radius_tenths"])) / 10.0,
+			],
+		],
+		"data": res,
+	}
+
+
+func _cmd_sky(args: Array[String], _c: DevConsole) -> Dictionary:
+	var asim := ensure_astronomy_sim()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "clear":
+		_astro_preview_tick = -1
+		asim.set_time(_current_tick_for_sims(), _current_weather_state_for_sims())
+	elif sub in ["blood_moon", "eclipse", "comet"]:
+		var start_d := maxi(0, _current_tick_for_sims() / AstronomyOmensSim.TICKS_PER_DAY)
+		var scan := asim.scan_celestial_events(start_d, 1440)
+		var bucket_key := "blood_moons" if sub == "blood_moon" else ("solar_eclipses" if sub == "eclipse" else "comets")
+		var arr: Array = scan.get(bucket_key, []) as Array
+		if arr.is_empty():
+			return {"ok": false, "error": "no %s found in 4-year ephemeris scan" % sub}
+		var first_ev: Dictionary = arr[0] as Dictionary
+		var target_day := int(first_ev.get("total_days", start_d))
+		var hour_of_day := 12 if sub == "eclipse" else 22
+		_astro_preview_tick = target_day * AstronomyOmensSim.TICKS_PER_DAY + hour_of_day * AstronomyOmensSim.TICKS_PER_HOUR
+		asim.set_time(_astro_preview_tick, _current_weather_state_for_sims())
+	elif not (sub in ["status", "tides", "scan"]):
+		return {"ok": false, "error": "usage: sky [status|blood_moon|eclipse|comet|clear|tides|scan]"}
+
+	if _atlas_open and atlas_overlay != null and is_instance_valid(atlas_overlay):
+		atlas_overlay.refresh()
+	if show_atlas_pill:
+		refresh_atlas_pill()
+
+	var eph := asim.get_current_ephemeris()
+	var ev: Dictionary = eph.get("events", {}) as Dictionary
+	var tide: Dictionary = eph.get("tide", {}) as Dictionary
+	var z_ids: Array = eph.get("zenith_constellations", []) as Array
+	var cult := _current_culture_for_sims()
+	var z_names: Array[String] = []
+	for zid_v in z_ids:
+		z_names.append(asim.get_constellation_cultural_name(String(zid_v), cult))
+	var primary_omen := String(ev.get("primary_omen", ""))
+	if primary_omen == "":
+		primary_omen = "clear_heavens"
+	var sh := asim.state_hash()
+	var lines: Array[String] = [
+		"Astronomy & Celestial Omens [slot %d]: Moon=%s (%d%%, Day %d/28) | Omen=%s | Sky=%s" % [
+			player_slot, String(eph.get("lunar_phase", "")), int(eph.get("lunar_illumination_bps", 0)) / 100,
+			int(eph.get("lunar_day", 0)) + 1, primary_omen, String(eph.get("weather", "clear")),
+		],
+		"  Tide: %s (%.2fm, range %.2f..%.2fm) | Sea Cave=%s | Shoal Bar=%s | Zenith: %s" % [
+			String(eph.get("tide_regime", "")), float(int(eph.get("tide_level_mm", 1500))) / 1000.0,
+			float(int(tide.get("daily_low_mm", 900))) / 1000.0, float(int(tide.get("daily_high_mm", 2100))) / 1000.0,
+			"OPEN" if bool(tide.get("sea_cave_accessible", false)) else "flooded",
+			"PASSABLE" if bool(tide.get("shallow_bar_passable", false)) else "low",
+			", ".join(z_names) if not z_names.is_empty() else "Circumpolar Crown",
+		],
+	]
+	if sub == "scan":
+		var sc := asim.scan_celestial_events(int(eph.get("total_days", 0)), 720)
+		lines.append("  2-Year Forecast: %d Blood Moons | %d Solar Eclipses | %d Comet Passages" % [
+			(sc.get("blood_moons", []) as Array).size(),
+			(sc.get("solar_eclipses", []) as Array).size(),
+			(sc.get("comets", []) as Array).size(),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"ephemeris": eph,
+			"lunar_phase": String(eph.get("lunar_phase", "")),
+			"tide_regime": String(eph.get("tide_regime", "")),
+			"primary_omen": primary_omen,
+			"zenith_constellations": z_names,
+			"is_blood_moon": bool(ev.get("is_blood_moon", false)),
+			"is_solar_eclipse": bool(ev.get("is_solar_eclipse", false)),
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_guilds(args: Array[String], _c: DevConsole) -> Dictionary:
+	var gsim := _ensure_guilds_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "enroll" and args.size() >= 2:
+		var slug := args[1].strip_edges().to_lower()
+		var gid := gsim.get_guild_id_by_slug(slug)
+		if gid == 0:
+			return {"ok": false, "error": "unknown guild slug '%s'" % slug}
+		var er := gsim.enroll_apprentice(player_slot, gid)
+		if not bool(er.get("ok", false)):
+			return er
+		return {
+			"ok": true,
+			"lines": ["Craft Guilds [slot %d]: Enrolled as Apprentice in '%s'" % [player_slot, slug]],
+			"data": er,
+		}
+	if not (sub in ["status", "charters"]):
+		return {"ok": false, "error": "usage: guilds [status|charters|enroll <slug>]"}
+
+	var gids := gsim.list_guild_ids()
+	var sh := gsim.state_hash()
+	var lines: Array[String] = [
+		"Craft Guilds [slot %d]: %d Chronicle guilds | %d hallmarks | %d charters | hash=%s" % [
+			player_slot, gids.size(), gsim.hallmarked_works.size(), gsim.charters.size(), sh.substr(0, 12),
+		],
+	]
+	var summaries: Array[Dictionary] = []
+	for gid: int in gids:
+		var g := gsim.get_guild(gid)
+		summaries.append({
+			"slug": String(g.get("slug", "")),
+			"name": String(g.get("name", "")),
+			"hallmark_prefix": String(g.get("hallmark_prefix", "")),
+			"tariff_fine_cp": int(g.get("tariff_fine_cp", 0)),
+			"settlement_name": String(g.get("settlement_name", "")),
+		})
+		lines.append("  [%s] %s @ %s | good=%s | dues=%d cp | tariff=%d cp" % [
+			String(g.get("hallmark_prefix", "")), String(g.get("name", "")),
+			String(g.get("settlement_name", "Hamlet")), String(g.get("base_good_label", "")),
+			int(g.get("weekly_dues_cp", 0)), int(g.get("tariff_fine_cp", 0)),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"guild_count": gids.size(),
+			"charter_count": gsim.charters.size(),
+			"guilds": summaries,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_mercs(args: Array[String], _c: DevConsole) -> Dictionary:
+	var msim := _ensure_mercs_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "contracts", "charter"]):
+		return {"ok": false, "error": "usage: mercs [status|contracts|charter]"}
+	var comps := msim.list_companies_for_slot(player_slot)
+	var contracts := msim.list_contracts()
+	var sh := msim.state_hash()
+	var lines: Array[String] = [
+		"Mercenary Companies [slot %d]: %d chartered companies | %d Chronicle war contracts | hash=%s" % [
+			player_slot, comps.size(), contracts.size(), sh.substr(0, 12),
+		],
+	]
+	for c: Dictionary in comps.slice(0, 2):
+		lines.append("  Company '%s': headcount=%d | morale=%d%% | rations=%d | daily_wage=%d cp" % [
+			String(c.get("company_name", "")), int(c.get("headcount", 0)),
+			int(c.get("morale_bp", 0)) / 100, int(c.get("rations", 0)), int(c.get("daily_wage_cp", 0)),
+		])
+	for ct: Dictionary in contracts.slice(0, 3):
+		lines.append("  Contract [%s]: %s | pay=%d cp/wk | status=%s" % [
+			String(ct.get("contract_type", "")), String(ct.get("title", "")),
+			int(ct.get("weekly_pay_cp", 0)), String(ct.get("status", "")),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"company_count": comps.size(),
+			"contract_count": contracts.size(),
+			"companies": comps,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_library(args: Array[String], _c: DevConsole) -> Dictionary:
+	var lsim := _ensure_library_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "print":
+		var books_p := lsim.list_books()
+		if books_p.is_empty():
+			return {"ok": false, "error": "no manuscript available to print"}
+		var bid := int((books_p[0] as Dictionary).get("book_id", 0))
+		var pr := lsim.print_edition(player_slot, bid, 100)
+		return {"ok": bool(pr.get("ok", false)), "lines": ["Library Press: Printed 100 copies of treatise #%d" % bid], "data": pr}
+	if not (sub in ["status", "books", "index"]):
+		return {"ok": false, "error": "usage: library [status|books|index|print]"}
+	var books := lsim.list_books()
+	var eds := lsim.list_editions()
+	var forb := lsim.list_forbidden_books()
+	var sh := lsim.state_hash()
+	var lines: Array[String] = [
+		"Libraries & Printing Press [slot %d]: %d treatises | %d print editions | %d Index of Forbidden Books | hash=%s" % [
+			player_slot, books.size(), eds.size(), forb.size(), sh.substr(0, 12),
+		],
+	]
+	for b: Dictionary in books.slice(0, 3):
+		lines.append("  Treatise: \"%s\" (%s) | forbidden=%s" % [
+			String(b.get("title", "")), String(b.get("genre", "")),
+			"BANNED" if bool(b.get("forbidden", false)) else "licensed",
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"book_count": books.size(),
+			"edition_count": eds.size(),
+			"forbidden_count": forb.size(),
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_auctions(args: Array[String], _c: DevConsole) -> Dictionary:
+	var asim := _ensure_auctions_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	var sids := asim.list_settlement_ids()
+	var hsid := sids[0] if not sids.is_empty() else 1
+	if sub == "shock" and args.size() >= 2 and args[1].is_valid_int():
+		var sr := asim.apply_harvest_or_supply_shock(hsid, args[1].to_int(), "grain")
+		return {"ok": bool(sr.get("ok", false)), "lines": ["Market Auctions: Applied supply shock %d bps on grain" % args[1].to_int()], "data": sr}
+	if not (sub in ["status", "spot", "lots", "cartels"]):
+		return {"ok": false, "error": "usage: auctions [status|spot|lots|cartels|shock <delta_bps>]"}
+
+	var spot_parts: Array[String] = []
+	var spot_map: Dictionary = {}
+	for comm: String in MarketAuctionSim.COMMODITY_ORDER:
+		var q := asim.get_spot_quote(hsid, comm)
+		var cp := int(q.get("spot_cp", 0))
+		spot_map[comm] = cp
+		spot_parts.append("%s=%dcp" % [comm, cp])
+	var lot_ids := asim.list_lot_ids()
+	var cartel_ids := asim.list_cartel_ids()
+	var sh := asim.state_hash()
+	var lines: Array[String] = [
+		"Market Auctions & Futures [slot %d]: %d lots | %d cartels | %d settlements | hash=%s" % [
+			player_slot, lot_ids.size(), cartel_ids.size(), sids.size(), sh.substr(0, 12),
+		],
+		"  Spot Futures Quotes: %s" % " | ".join(spot_parts),
+	]
+	if not lot_ids.is_empty():
+		var lot := asim.get_lot(lot_ids[0])
+		lines.append("  Active Lot: '%s' (%s) | reserve=%d cp | status=%s" % [
+			String(lot.get("title", "")), String(lot.get("mode", "english")),
+			int(lot.get("reserve_cp", 0)), String(lot.get("status", "")),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"lot_count": lot_ids.size(),
+			"cartel_count": cartel_ids.size(),
+			"spot_quotes": spot_map,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_estate(args: Array[String], _c: DevConsole) -> Dictionary:
+	var esim := _ensure_estate_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "hearth", "weekly"]):
+		return {"ok": false, "error": "usage: estate [status|hearth|weekly]"}
+	var eids := esim.list_estate_ids()
+	var sh := esim.state_hash()
+	if eids.is_empty():
+		return {"ok": false, "error": "no manor estates registered"}
+	var est := esim.get_estate(eids[0])
+	var amb_dc := int(weather_sim.get_snapshot().get("temperature_dc", 120)) if weather_sim != null else 120
+	var w_st := _current_weather_state_for_sims()
+	var indoor_dc := esim.compute_indoor_temp_dc(est, amb_dc, w_st)
+	var weekly_res := {}
+	if sub == "weekly":
+		weekly_res = esim.tick_weekly(eids[0], weather_sim)
+		est = esim.get_estate(eids[0])
+		sh = esim.state_hash()
+	var net_cp := int(weekly_res.get("net_surplus_cp", int(est.get("weekly_rent_base_cp", 40)) - int(est.get("weekly_upkeep_cp", 18))))
+	var lines: Array[String] = [
+		"Manor Estates [slot %d]: '%s' (%s) | Deeds=%d | Hearth=%s (%.1f°C indoors vs %.1f°C %s)" % [
+			player_slot, String(est.get("name", "Estate")), String(est.get("tier_id", "rustic_cottage")),
+			eids.size(), "LIT" if bool(est.get("hearth_lit", false)) else "cold",
+			float(indoor_dc) / 10.0, float(amb_dc) / 10.0, w_st,
+		],
+		"  Weekly Net Surplus=%+d cp | Fuel=%d | Integrity=%d%% | hash=%s" % [
+			net_cp, int(est.get("firewood_stock", 0)), int(est.get("structural_integrity_bp", 10000)) / 100,
+			sh.substr(0, 12),
+		],
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"estate_count": eids.size(),
+			"estate_name": String(est.get("name", "")),
+			"tier_id": String(est.get("tier_id", "")),
+			"indoor_temp_dc": indoor_dc,
+			"ambient_temp_dc": amb_dc,
+			"net_surplus_cp": net_cp,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_stables(args: Array[String], _c: DevConsole) -> Dictionary:
+	var ssim := _ensure_stables_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "breeds", "perks"]):
+		return {"ok": false, "error": "usage: stables [status|breeds|perks]"}
+	var comps := ssim.list_companions_for_slot(player_slot)
+	var sh := ssim.state_hash()
+	var lines: Array[String] = [
+		"Stables & Falconry [slot %d]: %d bloodline species | %d active companions | %d stud estates | hash=%s" % [
+			player_slot, StablesFalconrySim.VALID_SPECIES.size(), comps.size(),
+			ssim.stud_estates.size(), sh.substr(0, 12),
+		],
+	]
+	var perks_out: Array[Dictionary] = []
+	for c: Dictionary in comps.slice(0, 3):
+		var pk := StablesFalconrySim.compute_companion_perks(c)
+		perks_out.append(pk)
+		lines.append("  %s (%s, %s): mean_trait=%d%% | bond=%d%% | charge_bonus=%d bp | hawk_spot=%d bp" % [
+			String(c.get("name", "")), String(c.get("species", "")), String(c.get("coat_phenotype", "")),
+			StablesFalconrySim.companion_mean_trait_bp(c) / 100, int(c.get("bond_bp", 0)) / 100,
+			int(pk.get("lance_charge_bonus_bp", 0)), int(pk.get("hawking_scout_bonus_bp", 0)),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"species_count": StablesFalconrySim.VALID_SPECIES.size(),
+			"companion_count": comps.size(),
+			"perks": perks_out,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_underworld(args: Array[String], _c: DevConsole) -> Dictionary:
+	var usim := _ensure_underworld_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "syndicates", "vaults"]):
+		return {"ok": false, "error": "usage: underworld [status|syndicates|vaults]"}
+	var syns := usim.list_syndicates()
+	var vids := usim.list_vault_ids()
+	var cids := usim.list_cove_ids()
+	var sl := usim.get_slot_state(player_slot)
+	var env_eval := usim.evaluate_heist_environment(player_slot, vids[0]) if not vids.is_empty() else {}
+	var sh := usim.state_hash()
+	var lines: Array[String] = [
+		"Underworld & Heists [slot %d]: %d syndicates | %d vaults | %d smuggler coves | heat=%d%% | hash=%s" % [
+			player_slot, syns.size(), vids.size(), cids.size(), int(sl.get("watch_heat_bp", 0)) / 100, sh.substr(0, 12),
+		],
+	]
+	if not vids.is_empty():
+		var v0 := usim.get_vault(vids[0])
+		lines.append("  Casing Target: '%s' (Lock Grade %d) | Sky=%s | Stealth Shadow Bonus=+%d bp" % [
+			String(v0.get("name", "Vault")), int(v0.get("lock_grade", 2)),
+			String(env_eval.get("lunar_phase", "night")), int(env_eval.get("stealth_shadow_bonus_bps", 0)),
+		])
+	for s: Dictionary in syns:
+		lines.append("  Syndicate: %s | cant='%s' | fence_cut=%d%%" % [
+			String(s.get("name", "")), String(s.get("cant_mark", "")), int(s.get("base_fence_cut_bp", 0)) / 100,
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"syndicate_count": syns.size(),
+			"vault_count": vids.size(),
+			"cove_count": cids.size(),
+			"watch_heat_bp": int(sl.get("watch_heat_bp", 0)),
+			"casing_intel": env_eval,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_academy(args: Array[String], _c: DevConsole) -> Dictionary:
+	var acsim := _ensure_academy_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "colleges", "leys"]):
+		return {"ok": false, "error": "usage: academy [status|colleges|leys]"}
+	var cols := acsim.list_colleges()
+	var leys := acsim.list_ley_nodes()
+	var res := acsim.compute_celestial_resonance()
+	var dead_cnt := 0
+	for l: Dictionary in leys:
+		if bool(l.get("dead_zone", false)):
+			dead_cnt += 1
+	var sh := acsim.state_hash()
+	var lines: Array[String] = [
+		"Arcane Academy [slot %d]: %d collegium colleges | %d ley-line nodes (%d dead-zones) | hash=%s" % [
+			player_slot, cols.size(), leys.size(), dead_cnt, sh.substr(0, 12),
+		],
+		"  Celestial Resonance: potency=+%d bp | backlash=+%d bp | moon=%s" % [
+			int(res.get("potency_bonus_bps", 0)), int(res.get("backlash_bonus_bps", 0)),
+			String(res.get("lunar_phase", "clear")),
+		],
+	]
+	for l: Dictionary in leys.slice(0, 3):
+		lines.append("  Ley Node @ %s: flux=%d%% | state=%s" % [
+			String(l.get("settlement_name", "Seat")), int(l.get("flux_bps", 0)) / 100,
+			"DEAD-ZONE" if bool(l.get("dead_zone", false)) else "flowing",
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"college_count": cols.size(),
+			"ley_node_count": leys.size(),
+			"dead_zone_count": dead_cnt,
+			"resonance": res,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_mining(args: Array[String], _c: DevConsole) -> Dictionary:
+	var msim := _ensure_mining_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "strata", "prospect"]):
+		return {"ok": false, "error": "usage: mining [status|strata|prospect [ore]]"}
+	var ore_id := args[1].strip_edges().to_lower() if (sub == "prospect" and args.size() >= 2) else "silver_galena"
+	if not (ore_id in MiningFoundrySim.ORE_ORDER):
+		ore_id = "silver_galena"
+	var prospect := msim.survey_ore_prospect(0, "deep_seam", ore_id)
+	var silver_rush_ready := int(prospect.get("purity_bp", 0)) >= MiningFoundrySim.SILVER_RUSH_MIN_PURITY_BP and ore_id == "silver_galena"
+	var sh := msim.state_hash()
+	var lines: Array[String] = [
+		"Mining & Foundry [slot %d]: %d geological strata x %d ore seams | claims=%d | bullion=%d | hash=%s" % [
+			player_slot, MiningFoundrySim.STRATA_ORDER.size(), MiningFoundrySim.ORE_ORDER.size(),
+			msim.list_claim_ids().size(), msim.bullion_ledger.size(), sh.substr(0, 12),
+		],
+		"  Assay Survey (%s @ Deep Seam 160m): purity=%d%% | reserve=%d tons | Silver Rush=%s" % [
+			ore_id, int(prospect.get("purity_bp", 0)) / 100, int(prospect.get("reserve_tons", 0)),
+			"ELIGIBLE (+65%% boom)" if silver_rush_ready else "dormant",
+		],
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"strata_count": MiningFoundrySim.STRATA_ORDER.size(),
+			"ore_count": MiningFoundrySim.ORE_ORDER.size(),
+			"prospect": prospect,
+			"silver_rush_eligible": silver_rush_ready,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_dynasties(args: Array[String], _c: DevConsole) -> Dictionary:
+	var dsim := _ensure_dynasties_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "houses", "laws", "succession"]):
+		return {"ok": false, "error": "usage: dynasties [status|houses|laws|succession]"}
+	var rids := dsim.list_realm_ids()
+	var hids := dsim.list_house_ids()
+	var nids := dsim.list_noble_ids()
+	var succ := dsim.evaluate_succession(rids[0]) if not rids.is_empty() else {}
+	var sh := dsim.state_hash()
+	var lines: Array[String] = [
+		"Noble Dynasties [slot %d]: %d realms | %d royal houses | %d nobles | %d succession laws | hash=%s" % [
+			player_slot, rids.size(), hids.size(), nids.size(), NobleDynastySim.VALID_SUCCESSION_LAWS.size(), sh.substr(0, 12),
+		],
+	]
+	if not rids.is_empty():
+		var r0 := dsim.get_realm(rids[0])
+		lines.append("  Realm '%s': law=%s | heir_id=%d | contested=%s" % [
+			String(r0.get("name", "Realm")), String(r0.get("succession_law", "agnatic_primogeniture")),
+			int(succ.get("heir_id", 0)), "YES" if bool(succ.get("contested", false)) else "secure",
+		])
+	for hid: int in hids.slice(0, 3):
+		var h := dsim.get_house(hid)
+		var arms: Dictionary = h.get("arms", {}) as Dictionary
+		lines.append("  House %s: \"%s\"" % [String(h.get("name", "")), String(arms.get("blazon", "Quarterly arms"))])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"realm_count": rids.size(),
+			"house_count": hids.size(),
+			"noble_count": nids.size(),
+			"law_count": NobleDynastySim.VALID_SUCCESSION_LAWS.size(),
+			"succession": succ,
+			"state_hash": sh,
+		},
+	}
+
+
+func _cmd_roads(args: Array[String], _c: DevConsole) -> Dictionary:
+	var rdir := _ensure_roads_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "weights", "corridors"]):
+		return {"ok": false, "error": "usage: roads [status|weights [biome]|corridors]"}
+	var corrs := rdir.list_corridors()
+	var ckey := String((corrs[0] as Dictionary).get("corridor_key", "")) if not corrs.is_empty() else ""
+	var biome_arg := args[1].strip_edges().to_lower() if (sub == "weights" and args.size() >= 2) else _active_biome_id
+	var wt := rdir.compute_encounter_weights(ckey, biome_arg)
+	var weights: Dictionary = wt.get("weights_bp", wt.get("raw_weights", {})) as Dictionary
+	var sh := rdir.state_hash()
+	var w_parts: Array[String] = []
+	for aid: String in RoadEncounterDirector.ARCHETYPE_ORDER:
+		w_parts.append("%s=%d" % [aid.get_slice("_", 0), int(weights.get(aid, 0))])
+	var lines: Array[String] = [
+		"Road Encounter Director [slot %d]: %d archetypes | %d biomes | %d corridors | biome=%s weather=%s" % [
+			player_slot, RoadEncounterDirector.ARCHETYPE_ORDER.size(), rdir.biome_order.size(),
+			corrs.size(), String(wt.get("biome_id", biome_arg)), String(wt.get("weather_state", _current_weather_state_for_sims())),
+		],
+		"  Weights: %s | hash=%s" % [" ".join(w_parts), sh.substr(0, 12)],
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"archetype_count": RoadEncounterDirector.ARCHETYPE_ORDER.size(),
+			"biome_count": rdir.biome_order.size(),
+			"corridor_count": corrs.size(),
+			"biome_id": String(wt.get("biome_id", biome_arg)),
+			"weights": weights,
+			"state_hash": sh,
+		},
+	}

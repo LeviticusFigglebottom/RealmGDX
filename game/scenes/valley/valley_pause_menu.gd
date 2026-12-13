@@ -222,9 +222,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if scene.is_automated_mode():
 		return
 	var orch: Variant = scene.get("hud_orchestrator")
-	if orch is WorldHudOrchestrator and ((orch as WorldHudOrchestrator).is_screens_open() or (orch as WorldHudOrchestrator).is_dev_console_open()):
+	if orch is WorldHudOrchestrator and (
+		(orch as WorldHudOrchestrator).is_screens_open()
+		or (orch as WorldHudOrchestrator).is_dev_console_open()
+		or (orch as WorldHudOrchestrator).is_atlas_open()
+		or (orch as WorldHudOrchestrator).is_codex_open()
+		or (orch as WorldHudOrchestrator).is_notice_board_open()
+	):
 		(orch as WorldHudOrchestrator).close_screens()
 		(orch as WorldHudOrchestrator).set_dev_console_open(false)
+		(orch as WorldHudOrchestrator).close_atlas()
+		(orch as WorldHudOrchestrator).close_codex()
+		(orch as WorldHudOrchestrator).close_notice_board()
 		if scene.has_method(&"sync_modal_input_state"):
 			scene.call(&"sync_modal_input_state", true)
 		get_viewport().set_input_as_handled()
