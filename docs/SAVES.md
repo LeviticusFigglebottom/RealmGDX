@@ -336,6 +336,9 @@ folders) to a chunk.
 | `game/travel/region_schedules.gd` | `RSCH` | world | sparse `actor_override` and `last_tick` only |
 | `game/travel/travel_sim.gd` | `TRVL` | mixed | shared world travel state + per-slot mounts/ferries/encounters |
 | `game/travel/warband_battle.gd` | `WARB` | world | active warband battle state |
+| `game/crime/cc_session.gd` | `ENVELOPE` | - | composite: `CRIM` (`TrialSim`, `DisguiseSim`, `UnderworldSim`) + `LDGR` (`SimpleCraftSim`) |
+| `game/crime/simple_craft_sim.gd` | `LDGR` | slot | per-slot craft sessions and finished item ledger records |
+| `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |

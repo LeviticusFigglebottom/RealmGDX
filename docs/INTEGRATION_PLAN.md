@@ -21,9 +21,9 @@
 | `spikes/m5_structures` | M5 | 3 | world (19) | realm_voxel@2719b496aca7 | none | 13 (see clashes table) | none; 2 to_dict/from_dict | 0 |
 | `spikes/m6_new_game` | M6 | 2 | scenes (3) | chronicle@157772d4c41b | none | `M6DataRoot`, `M6SchemaConfig`, `M6SpawnPicker`, `M6WatchMode` | tag:realm-config (M6SchemaConfig) | 2 |
 | `spikes/m6_notables_v2` | M6 | 2 | people (2) | chronicle@157772d4c41b | none | `M6DataRoot`, `NotablesV2Sim`, `PoliticalActions` | json-snapshot (NotablesV2Sim), json-snapshot (PoliticalActions); 2 to_dict/from_dict | 11 |
-| `spikes/m7_craft_crime` | M7 | 8 | none | none (pure GDScript) | none | `M7DataRoot` | json-snapshot (CcSession); 4 to_dict/from_dict | 32 |
+| `spikes/m7_craft_crime` | M7 | 2 | crime (6) | none (pure GDScript) | none | `CcData`, `CcSession`, `DisguiseSim`, `M7DataRoot`, `SimpleCraftSim`, `TrialSim`, `UnderworldSim` | json-snapshot (CcSession); 4 to_dict/from_dict | 32 |
 | `spikes/m7_progression` | M7 | 7 | none | none (pure GDScript) | none | `M7DataRoot` | json-snapshot (M7ProgressionWorld); 4 to_dict/from_dict | 30 |
-| `spikes/m8_scale_travel` | M8 | 8 | none | chronicle@157772d4c41b, realm_voxel@56a521c5ed90 | none | none | json-snapshot (M8Session); 6 to_dict/from_dict | 24 |
+| `spikes/m8_scale_travel` | M8 | 2 | travel (6) | chronicle@157772d4c41b, realm_voxel@56a521c5ed90 | none | `M8EconomySiege`, `M8Session`, `RegionSchedules`, `TravelSim`, `WarbandBattle`, `WorldSilhouettes` | json-snapshot (M8Session); 6 to_dict/from_dict | 24 |
 <!-- integration-map:milestone-facts:end -->
 
 <!-- integration-map:clashes:begin -->
@@ -51,7 +51,10 @@
 | `transfer_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `unequip_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `wear_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `cast_council_vote` | overlaps cast: 'cast_council_vote' (game) looks like 'cast' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
+| `disguise_equip` | overlaps equip: 'disguise_equip' (game) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
 | `equip_item` | overlaps equip: 'equip_item' (game, spikes/m5_crafting) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `fence_sell` | overlaps sell: 'fence_sell' (game) looks like 'sell' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
 | `market_buy` | overlaps buy: 'market_buy' (spikes/m4_dungeon) looks like 'buy' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `market_sell` | overlaps sell: 'market_sell' (spikes/m4_dungeon) looks like 'sell' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `observe_npc_craft` | overlaps craft: 'observe_npc_craft' (game, spikes/m5_crafting) looks like 'craft' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
@@ -67,6 +70,8 @@
 | `ActionFSM` | 2 | game, hamlet, m4_dungeon, rig*, villagers |
 | `BedroomKit` | 4 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav, perf, rig, world |
 | `BuildingPlan` | 4 | cottages*, game, hamlet*, m4_structures*, m5_structures*, nav, rig |
+| `CcData` | 2 | game, m7_craft_crime* |
+| `CcSession` | 2 | game, m7_craft_crime* |
 | `CharacterKit` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `ChronicleBook` | 2 | game, m4_quests* |
 | `ChronicleFormat` | 2 | game, m4_quests* |
@@ -84,6 +89,7 @@
 | `CultureDress` | 3 | game, hamlet*, villagers* |
 | `DataRoot` | 2 | game, m4_quests* |
 | `DigMine` | 2 | game, m5_stealth_gather* |
+| `DisguiseSim` | 2 | game, m7_craft_crime* |
 | `DungeonBuilder` | 4 | game, hamlet, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav, perf*, rig, world* |
 | `DungeonGrammar` | 2 | game, m4_dungeon* |
 | `DungeonInn` | 3 | game, hamlet, m4_structures*, m5_structures*, nav, perf*, rig, world* |
@@ -120,6 +126,8 @@
 | `M6SpawnPicker` | 2 | game, m6_new_game* |
 | `M6WatchMode` | 2 | game, m6_new_game* |
 | `M7DataRoot` | 2 | m7_craft_crime, m7_progression |
+| `M8EconomySiege` | 2 | game, m8_scale_travel* |
+| `M8Session` | 2 | game, m8_scale_travel* |
 | `Masonry` | 3 | cottages*, game, hamlet*, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav*, perf*, rig*, world* |
 | `MaterialAudio` | 2 | game, m4_dungeon* |
 | `MatterRegistry` | 2 | game, hamlet* |
@@ -143,6 +151,7 @@
 | `QuestDirector` | 2 | game, m4_quests* |
 | `RatPack` | 2 | game, hamlet*, perf, rig, world |
 | `RegionBuilder` | 2 | game, hamlet, nav, perf*, rig, world* |
+| `RegionSchedules` | 2 | game, m8_scale_travel* |
 | `RegionStructures` | 2 | game, hamlet, nav, perf*, rig, world* |
 | `RigActor` | 4 | game, hamlet*, m4_dungeon*, rig* |
 | `RigAnimator` | 3 | game, hamlet, m4_dungeon*, rig*, villagers |
@@ -153,6 +162,7 @@
 | `SgData` | 2 | game, m5_stealth_gather* |
 | `SgSession` | 2 | game, m5_stealth_gather* |
 | `SimReactor` | 2 | game, m5_bestiary* |
+| `SimpleCraftSim` | 2 | game, m7_craft_crime* |
 | `SiteSource` | 2 | game, hamlet* |
 | `SituationDensityDirector` | 2 | game, m5_quests_director* |
 | `SkeletonBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
@@ -161,6 +171,9 @@
 | `StealthSim` | 2 | game, m5_stealth_gather* |
 | `SwimController` | 2 | game, m4_dungeon* |
 | `TraderBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
+| `TravelSim` | 2 | game, m8_scale_travel* |
+| `TrialSim` | 2 | game, m7_craft_crime* |
+| `UnderworldSim` | 2 | game, m7_craft_crime* |
 | `ValleySurfaces` | 2 | game, m4_dungeon* |
 | `VillagerBodyBuilder` | 2 | game, hamlet, villagers* |
 | `VillagerBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
@@ -168,10 +181,12 @@
 | `VoxelNpc` | 2 | game, hamlet*, perf, rig, villagers, world |
 | `VoxelPalette` | 8 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav*, perf*, rig*, stream*, villagers*, world* |
 | `VoxelRig` | 2 | game, hamlet, m4_dungeon, m5_dungeons, rig*, villagers |
+| `WarbandBattle` | 2 | game, m8_scale_travel* |
 | `WaterRipples` | 2 | game, perf*, rig*, world* |
 | `WaterStyle` | 2 | game, m4_dungeon*, m5_dungeons*, perf, rig, world |
 | `WeaponKit` | 2 | game, hamlet, m4_dungeon, rig* |
 | `Weather` | 2 | game, hamlet*, nav, perf, rig, world |
+| `WorldSilhouettes` | 2 | game, m8_scale_travel* |
 | `WorldlineView` | 2 | game, m4_quests* |
 
 Identical copies (no conflict, just delete the spare copies): 63 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `FeatureOverlay`, `HamletNpcActor`, `HamletPalette`, `HamletPauseMenu`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
@@ -231,9 +246,9 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `BlameTable` | `game/matter/blame_table.gd` | `spikes/hamlet/matter/blame_table.gd` | - | in game; spike copies identical |
 | `BuildingPlan` | `game/world/plans/building_plan.gd` | `spikes/m5_structures/world/plans/building_plan.gd` | cottages, hamlet, m4_structures, nav, rig | in game; 4 drifted spike copies |
 | `BuildingState` | `game/world/hamlet/building_state.gd` | `spikes/hamlet/hamlet/building_state.gd` | - | in game; spike copies identical |
-| `CcData` | `game/crime/crime_data.gd` | `spikes/m7_craft_crime/core/cc_data.gd` | - | new |
+| `CcData` | `game/crime/cc_data.gd` | `spikes/m7_craft_crime/core/cc_data.gd` | - | in game; 1 drifted spike copy |
 | `CcRng` | `game/core/rng.gd` | `spikes/m7_craft_crime/core/cc_rng.gd` | - | new |
-| `CcSession` | `game/core/game_session.gd` | `spikes/m7_craft_crime/core/cc_session.gd` | - | new |
+| `CcSession` | `game/crime/cc_session.gd` | `spikes/m7_craft_crime/core/cc_session.gd` | - | in game; 1 drifted spike copy |
 | `CharacterKit` | `game/world/character_kit.gd` | `spikes/m5_dungeons/world/character_kit.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
 | `ChronicleBook` | `game/ui/chronicle_book.gd` | `spikes/m4_quests/ui/chronicle_book.gd` | - | in game; 1 drifted spike copy |
 | `ChronicleFormat` | `game/core/chronicle_format.gd` | `spikes/m4_quests/core/chronicle_format.gd` | - | in game; 1 drifted spike copy |
@@ -264,7 +279,7 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `DeedJudge` | `game/people/deed_judge.gd` | `spikes/hamlet/people/deed_judge.gd` | - | in game; spike copies identical |
 | `DefeatRules` | `game/combat/defeat_rules.gd` | `spikes/m4_dungeon/combat/defeat_rules.gd` | hamlet | in game; spike copies identical |
 | `DigMine` | `game/gather/dig_mine.gd` | `spikes/m5_stealth_gather/gather/dig_mine.gd` | - | in game; 1 drifted spike copy |
-| `DisguiseSim` | `game/crime/disguise_sim.gd` | `spikes/m7_craft_crime/crime/disguise_sim.gd` | - | new |
+| `DisguiseSim` | `game/crime/disguise_sim.gd` | `spikes/m7_craft_crime/crime/disguise_sim.gd` | - | in game; 1 drifted spike copy |
 | `DoorBuilder` | `game/world/door_builder.gd` | `spikes/m5_dungeons/world/door_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, world | in game; spike copies identical |
 | `Drips` | `game/rendering/drips.gd` | `spikes/rig/rendering/drips.gd` | perf, world | in game; spike copies identical |
 | `DungeonAudio` | `game/audio/dungeon_audio.gd` | `spikes/rig/audio/dungeon_audio.gd` | perf, world | in game; spike copies identical |
@@ -341,9 +356,9 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `M7Rng` | `game/core/rng.gd` | `spikes/m7_progression/core/progression_rng.gd` | - | new |
 | `M7WeaponSkills` | `game/progression/weapon_skills.gd` | `spikes/m7_progression/progression/weapon_skills.gd` | - | new |
 | `M8DataRoot` | `game/core/data_root.gd` | `spikes/m8_scale_travel/core/data_root.gd` | - | new |
-| `M8EconomySiege` | `game/economy/m8_economy_siege.gd` | `spikes/m8_scale_travel/civic/m8_economy_siege.gd` | - | new |
+| `M8EconomySiege` | `game/travel/m8_economy_siege.gd` | `spikes/m8_scale_travel/civic/m8_economy_siege.gd` | - | in game; 1 drifted spike copy |
 | `M8Rng` | `game/core/rng.gd` | `spikes/m8_scale_travel/core/m8_rng.gd` | - | new |
-| `M8Session` | `game/core/game_session.gd` | `spikes/m8_scale_travel/core/m8_session.gd` | - | new |
+| `M8Session` | `game/travel/m8_session.gd` | `spikes/m8_scale_travel/core/m8_session.gd` | - | in game; 1 drifted spike copy |
 | `Masonry` | `game/world/masonry.gd` | `spikes/m5_dungeons/world/masonry.gd` | cottages, hamlet, m4_dungeon, m4_structures, m5_structures, nav, perf, rig, world | in game; 8 drifted spike copies |
 | `MaterialAudio` | `game/surfaces/material_audio.gd` | `spikes/m4_dungeon/surfaces/material_audio.gd` | - | in game; 1 drifted spike copy |
 | `MatterActors` | `game/matter/matter_actors.gd` | `spikes/hamlet/matter/matter_actors.gd` | - | in game; spike copies identical |
@@ -384,7 +399,7 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `RainFX` | `game/rendering/weather/rain_fx.gd` | `spikes/rig/rendering/weather/rain_fx.gd` | perf, world | in game; spike copies identical |
 | `RatPack` | `game/actors/critters/rat_pack.gd` | `spikes/hamlet/actors/critters/rat_pack.gd` | perf, rig, world | in game; 1 drifted spike copy |
 | `RegionBuilder` | `game/world/region_builder.gd` | `spikes/hamlet/world/region_builder.gd` | nav, perf, rig, world | in game; 2 drifted spike copies |
-| `RegionSchedules` | `game/world/scale/region_schedules.gd` | `spikes/m8_scale_travel/scale/region_schedules.gd` | - | new |
+| `RegionSchedules` | `game/travel/region_schedules.gd` | `spikes/m8_scale_travel/scale/region_schedules.gd` | - | in game; 1 drifted spike copy |
 | `RegionStructures` | `game/world/region_structures.gd` | `spikes/hamlet/world/region_structures.gd` | nav, perf, rig, world | in game; 2 drifted spike copies |
 | `RenderFeatures` | `game/rendering/render_features.gd` | `spikes/rig/rendering/render_features.gd` | perf, world | in game; spike copies identical |
 | `RigActor` | `game/actors/player/rig_actor.gd` | `spikes/m4_dungeon/actors/rig_actor.gd` | hamlet, rig | in game; 3 drifted spike copies |
@@ -399,7 +414,7 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `SgRng` | `game/core/rng.gd` | `spikes/m5_stealth_gather/core/sg_rng.gd` | - | new |
 | `SgSession` | `game/gather/sg_session.gd` | `spikes/m5_stealth_gather/core/sg_session.gd` | - | in game; 1 drifted spike copy |
 | `SimReactor` | `game/monsters/sim_reactor.gd` | `spikes/m5_bestiary/bestiary/sim_reactor.gd` | - | in game; 1 drifted spike copy |
-| `SimpleCraftSim` | `game/crafting/simple_craft_sim.gd` | `spikes/m7_craft_crime/craft/simple_craft_sim.gd` | - | new |
+| `SimpleCraftSim` | `game/crime/simple_craft_sim.gd` | `spikes/m7_craft_crime/craft/simple_craft_sim.gd` | - | in game; 1 drifted spike copy |
 | `SiteSource` | `game/world/hamlet/site_source.gd` | `spikes/hamlet/hamlet/site_source.gd` | - | in game; 1 drifted spike copy |
 | `SituationDensityDirector` | `game/quests/density_director.gd` | `spikes/m5_quests_director/quests/density_director.gd` | - | in game; 1 drifted spike copy |
 | `SkeletonBuilder` | `game/world/skeleton_builder.gd` | `spikes/m5_dungeons/world/skeleton_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
@@ -410,10 +425,10 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `SurfaceConditions` | `game/world/surface_conditions.gd` | `spikes/hamlet/world/surface_conditions.gd` | nav, perf, rig, world | in game; spike copies identical |
 | `SwimController` | `game/surfaces/swim_controller.gd` | `spikes/m4_dungeon/surfaces/swim_controller.gd` | - | in game; 1 drifted spike copy |
 | `TraderBuilder` | `game/world/trader_builder.gd` | `spikes/m5_dungeons/world/trader_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
-| `TravelSim` | `game/travel/travel_sim.gd` | `spikes/m8_scale_travel/travel/travel_sim.gd` | - | new |
-| `TrialSim` | `game/crime/trial_sim.gd` | `spikes/m7_craft_crime/crime/trial_sim.gd` | - | new |
+| `TravelSim` | `game/travel/travel_sim.gd` | `spikes/m8_scale_travel/travel/travel_sim.gd` | - | in game; 1 drifted spike copy |
+| `TrialSim` | `game/crime/trial_sim.gd` | `spikes/m7_craft_crime/crime/trial_sim.gd` | - | in game; 1 drifted spike copy |
 | `Underwater` | `game/rendering/water/underwater.gd` | `spikes/rig/rendering/water/underwater.gd` | perf, world | in game; spike copies identical |
-| `UnderworldSim` | `game/crime/underworld_sim.gd` | `spikes/m7_craft_crime/crime/underworld_sim.gd` | - | new |
+| `UnderworldSim` | `game/crime/underworld_sim.gd` | `spikes/m7_craft_crime/crime/underworld_sim.gd` | - | in game; 1 drifted spike copy |
 | `ValleySave` | `game/core/save_game.gd` | `spikes/m4_quests/core/valley_save.gd` | - | new |
 | `ValleySurfaces` | `game/surfaces/valley_surfaces.gd` | `spikes/m4_dungeon/surfaces/valley_surfaces.gd` | - | in game; 1 drifted spike copy |
 | `ViewModel` | `game/rig/view_model.gd` | `spikes/hamlet/rig/view_model.gd` | rig | in game; spike copies identical |
@@ -427,12 +442,12 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `VoxelNpc` | `game/actors/voxel_npc.gd` | `spikes/hamlet/actors/voxel_npc.gd` | perf, rig, villagers, world | in game; 1 drifted spike copy |
 | `VoxelPalette` | `game/world/voxel_palette.gd` | `spikes/m5_dungeons/world/voxel_palette.gd` | cottages, hamlet, m4_dungeon, m4_structures, m5_structures, nav, perf, rig, stream, villagers, world | in game; 12 drifted spike copies |
 | `VoxelRig` | `game/rig/voxel_rig.gd` | `spikes/m5_dungeons/rig/voxel_rig.gd` | hamlet, m4_dungeon, rig, villagers | in game; 1 drifted spike copy |
-| `WarbandBattle` | `game/combat/battle/warband_battle.gd` | `spikes/m8_scale_travel/battle/warband_battle.gd` | - | new |
+| `WarbandBattle` | `game/travel/warband_battle.gd` | `spikes/m8_scale_travel/battle/warband_battle.gd` | - | in game; 1 drifted spike copy |
 | `WaterBodies` | `game/rendering/water/water_bodies.gd` | `spikes/rig/rendering/water/water_bodies.gd` | perf, world | in game; spike copies identical |
 | `WaterRipples` | `game/rendering/water/water_ripples.gd` | `spikes/rig/rendering/water/water_ripples.gd` | perf, world | in game; 3 drifted spike copies |
 | `WaterStyle` | `game/rendering/water_style.gd` | `spikes/m5_dungeons/rendering/water_style.gd` | m4_dungeon, perf, rig, world | in game; 2 drifted spike copies |
 | `WeaponKit` | `game/combat/weapon_kit.gd` | `spikes/m4_dungeon/combat/weapon_kit.gd` | hamlet, rig | in game; 1 drifted spike copy |
 | `Weather` | `game/world/weather.gd` | `spikes/hamlet/world/weather.gd` | nav, perf, rig, world | in game; 1 drifted spike copy |
-| `WorldSilhouettes` | `game/world/scale/world_silhouettes.gd` | `spikes/m8_scale_travel/scale/world_silhouettes.gd` | - | new |
+| `WorldSilhouettes` | `game/travel/world_silhouettes.gd` | `spikes/m8_scale_travel/scale/world_silhouettes.gd` | - | in game; 1 drifted spike copy |
 | `WorldlineView` | `game/ui/worldline_view.gd` | `spikes/m4_quests/ui/worldline_view.gd` | - | in game; 1 drifted spike copy |
 <!-- integration-map:class-map:end -->
