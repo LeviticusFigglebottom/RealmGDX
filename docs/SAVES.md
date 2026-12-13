@@ -336,6 +336,10 @@ folders) to a chunk.
 | `game/monsters/monster_ai.gd` | `BUBL/MNST` | world | active bubble monster state |
 | `game/stealth/pickpocket.gd` | `BUBL/STLH` | world | stealth pickpocket state; crime records leave as Deeds |
 | `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
+| `game/quests/player_quest_log.gd` | `PLYR` | slot | per-slot quest journal, bookmarks, and rumours |
+| `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
+| `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
+| `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |
 | `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
 | `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
 | `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`) |
