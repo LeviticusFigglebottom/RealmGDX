@@ -178,9 +178,9 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 	fire.alarm_raised.connect(func(id: int, _f: Dictionary) -> void:
 		if npcs.has(id):
 			barks.say(id, "bark.fire.alarm", 80, 0, "fire"))
-	fire.response_delay_s = float(store.knob("sim.fire_response_delay_s", 20.0))
+	fire.response_delay_s = maxf(0.0, float(store.knob("sim.fire_response_delay_s", 20.0)))
 	fire.mode = StringName(store.knob("sim.fire_response", "organised"))
-	game_min_real_s = float(store.knob("time.day_length_min", 30.0)) * 60.0 / 1440.0
+	game_min_real_s = maxf(0.05, float(store.knob("time.day_length_min", 30.0)) * 60.0 / 1440.0)
 	rest_compression = maxf(1.0, float(store.knob("time.rest_compression", 120.0)))
 	magic = MagicSystem.new(MagicData.new().load_all(), region, mactors, mdeeds)
 	magic.apply_knobs(store.knobs)

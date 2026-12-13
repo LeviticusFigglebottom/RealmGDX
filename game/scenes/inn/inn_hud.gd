@@ -25,6 +25,8 @@ var bars_top := 0.0             # screen y of the top of the bars (the dialogue 
 var _lines: Array = []          # [{t, text, kind}]
 var _time := 0.0
 var _fs := 18
+var _paused_ui := false
+var _help_before_pause := false
 
 
 func _ready() -> void:
@@ -127,12 +129,37 @@ func _label(t: String, size: int) -> Label:
 	return l
 
 
-## The pause menu opened or closed: the tree pauses, so update_from stops; hide the world prompt and crosshair now.
+func _prompts_suppressed() -> bool:
+	if scene == null:
+		return false
+	if scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts")):
+		return true
+	if scene.panel != null and scene.panel.visible:
+		return true
+	return false
+
+
+## The pause menu opened or closed: hide ALL world prompts, crosshair and help overlay while paused, and restore
+## normal prompt updates cleanly on resume (respecting dialogue / downed state).
 func world_prompts(on: bool) -> void:
-	_prompt.visible = on
-	_cross.visible = on
-	if not on:
+	var pause_active: bool = scene != null and scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts"))
+	var show_world: bool = on and not _prompts_suppressed()
+	_prompt.visible = show_world
+	var actor: RigActor = scene.local_actor() if scene != null and scene.has_method("local_actor") else null
+	_cross.visible = show_world and (actor == null or not actor.is_down())
+	if not show_world:
 		_prompt.text = ""
+	if pause_active:
+		if not _paused_ui:
+			_help_before_pause = _help.visible
+			_paused_ui = true
+		_help.visible = false
+	elif _paused_ui:
+		_paused_ui = false
+		_help.visible = _help_before_pause and not (scene != null and scene.panel != null and scene.panel.visible)
+		_help_before_pause = false
+	if show_world and actor != null:
+		update_from(actor, 0.0)
 
 
 func toggle_help() -> void:
@@ -156,10 +183,15 @@ func _place_log() -> void:
 	_log.position.y = 14.0 + (_pin.get_content_height() + 10.0 if _pin.visible and _pin.text != "" else 0.0)
 
 
-## The dialogue panel opened or closed: the controls help would sit on top of it.
+## The dialogue panel opened or closed: hide the controls help, world prompt and crosshair during dialogue.
 func dialogue_open(on: bool) -> void:
 	if on:
 		_help.visible = false
+		_prompt.visible = false
+		_prompt.text = ""
+		_cross.visible = false
+	else:
+		world_prompts(true)
 
 
 func add_caption(text: String, kind: String) -> void:
@@ -185,15 +217,16 @@ func _render_log() -> void:
 
 
 func update_from(a: RigActor, delta: float) -> void:
-	_time += delta
-	if int(_time * 4.0) != int((_time - delta) * 4.0):
-		_render_log()
-		if _pin_t >= 0.0 and _pin.visible:
-			var age := _time - _pin_t
-			_pin.modulate.a = clampf(1.0 - (age - (PIN_S - 3.0)) / 3.0, 0.0, 1.0)
-			if age >= PIN_S:
-				_pin.visible = false
-				_place_log()
+	if delta > 0.0:
+		_time += delta
+		if int(_time * 4.0) != int((_time - delta) * 4.0):
+			_render_log()
+			if _pin_t >= 0.0 and _pin.visible:
+				var age := _time - _pin_t
+				_pin.modulate.a = clampf(1.0 - (age - (PIN_S - 3.0)) / 3.0, 0.0, 1.0)
+				if age >= PIN_S:
+					_pin.visible = false
+					_place_log()
 	var b = scene.bubble
 	var w: Dictionary = b.magic.will_of(a.actor_id)
 	_set_bar("hp", a.vitals.hp / maxf(1.0, a.vitals.max_hp))
@@ -216,11 +249,17 @@ func update_from(a: RigActor, delta: float) -> void:
 			txt = "T  Take the takings from %s" % it.name
 	if a.is_down():
 		txt = "You are down."
-	# world prompts are for the world: not while a conversation or the pause menu is up (BACKLOG M2 follow-up)
-	if (scene.panel != null and scene.panel.visible) or (scene.menu != null and scene.menu.visible):
-		txt = ""
-	_prompt.text = txt
-	_cross.visible = not a.is_down()
+	# world prompts and reticle are for the world: never while a conversation or the pause menu is up
+	if _prompts_suppressed():
+		_prompt.text = ""
+		_prompt.visible = false
+		_cross.visible = false
+		if scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts")):
+			_help.visible = false
+	else:
+		_prompt.text = txt
+		_prompt.visible = true
+		_cross.visible = not a.is_down()
 
 
 func _set_bar(k: String, f: float) -> void:

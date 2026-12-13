@@ -12,14 +12,18 @@ var _sens: HSlider
 var _sens_label: Label
 var _was_captured := false
 var keep_barks := false            # control `keepbarks` (F3 must FAIL): leave 3D barks visible behind the modal
+var keep_prompts := false          # control `keepprompts`: negative control leaving world prompts visible while paused
 
 
 func _ready() -> void:
-	keep_barks = "keepbarks" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	keep_barks = "keepbarks" in args
+	keep_prompts = "keepprompts" in args
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	visible = false
+	visibility_changed.connect(_on_visibility_changed)
 
 
 func _label(t: String, size := 20, col := Color(0.93, 0.9, 0.84)) -> Label:
@@ -99,6 +103,16 @@ func _build() -> void:
 	v.add_child(_label("Esc resumes. F1 in game lists the controls.", 15, Color(0.7, 0.66, 0.58)))
 
 
+func _on_visibility_changed() -> void:
+	if scene != null and scene.hud != null and not keep_prompts:
+		scene.hud.world_prompts(not visible)
+	if visible:
+		if not keep_barks:
+			BarkLabel.set_all_visible(false)
+	else:
+		BarkLabel.set_all_visible(true)
+
+
 func open() -> void:
 	var p = scene.prefs
 	_style.select(["simple", "directional"].find(p.combat_style))
@@ -109,7 +123,7 @@ func open() -> void:
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	visible = true
-	if scene.hud != null:
+	if scene.hud != null and not keep_prompts:
 		scene.hud.world_prompts(false)
 	if not keep_barks:
 		BarkLabel.set_all_visible(false)
@@ -118,10 +132,10 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	get_tree().paused = false
 	if scene.hud != null:
 		scene.hud.world_prompts(true)
 	BarkLabel.set_all_visible(true)
-	get_tree().paused = false
 	if _was_captured and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

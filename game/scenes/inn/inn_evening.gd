@@ -64,10 +64,19 @@ const SPELLS := [
 
 var auto_local_player := true                    # tests set false and join scripted players
 ## World config (host-owned, MULTIPLAYER_READY rule 10): knob overrides over the schema defaults. Set before the scene
-## enters the tree; ONE resolution (resolved_knobs) feeds both the matter registry (built first, in _make_region) and
-## the Bubble's store, so a world override reaches magic.fire_spread_rate too (BACKLOG M2 follow-up).
+## enters the tree (via `config_overrides`, `knob_overrides`, or CLI `--knob key=val`); ONE validated resolution
+## (resolved_knobs) feeds both the matter registry (built first, in _make_region) and the Bubble's store, so every
+## world override reaches magic.fire_spread_rate, sim.fire_response, magic.will_regen and time.day_length_min.
+@export var config_overrides: Dictionary = {}
 var knob_overrides := {}
+var _cli_knob_overrides := {}
+var _validated_overrides := {}
+var _resolved_knobs := {}
+var config_warnings: Array[String] = []
 var fire_spread_applied := 1.0                   # the magic.fire_spread_rate the region was built with (tests)
+static var _knob_schema_cache: Dictionary = {}
+static var _knob_aliases_cache: Dictionary = {}
+static var _head_aabb_cache: Dictionary = {}     # VoxelVolume instance_id -> tight occupied AABB (in part-local metres)
 var local_name := "Wayfarer"
 var local_preset := ""
 var region: MatterRegion
@@ -93,6 +102,7 @@ var control_nonet := false
 var control_slowbuild := false
 var control_noguides := false                    # test controls for the M2 fix gates (test_m2_fixes.gd): no newel
 var control_oldspawn := false                    # the 12-10 arrival spot and view (test_followups F4 must FAIL)
+var control_oldclose := false                    # negative control `oldclose`: old close-up dialogue camera on speaker
 var control_noheadslide := false                 # guides at the stair foot / bodies may stand on heads
 var control_oldsettle := false                   # the old debris settle pass (one 33^3 box at once) instead of the queue
 var sweep: Node                                  # tests/fall_sweep.gd in --test-sweep mode
@@ -101,6 +111,7 @@ var _respawns_seen := 0
 var talk_npc := 0                                # who the open conversation is with (presentation)
 var dialogue_cam: Camera3D                       # the two-shot camera while a conversation is open
 var _view_before_talk := &""              # palette id -> 1 if collision-solid (does not sway)
+var _cam_clear_sphere: SphereShape3D             # reused by shot_quality for camera wall-clearance checks
 
 
 func _ready() -> void:
@@ -130,7 +141,12 @@ func _ready() -> void:
 	control_noheadslide = "noheadslide" in args
 	two_shot_frame_checks = not "oldshot" in args
 	control_oldspawn = "oldspawn" in args
+	control_oldclose = "oldclose" in args
 	control_oldsettle = "oldsettle" in args
+	_cli_knob_overrides = parse_knob_args(args)
+	_resolve_world_knobs()
+	for w: String in config_warnings:
+		push_warning("InnEvening config: %s" % w)
 	var test_sweep := "--test-sweep" in args or "test-sweep" in args
 	if test_sweep:
 		auto_local_player = false
@@ -399,12 +415,179 @@ func _make_region() -> void:
 	_region_ms = Time.get_ticks_msec() - t0
 
 
-## The world's knobs as the Bubble's store will hold them: schema defaults + this world's overrides.
-func resolved_knobs() -> Dictionary:
-	var k: Dictionary = PeopleData.knob_defaults()
+## Parses `--knob key=val` or `--knob=key=val` CLI user args into a raw overrides Dictionary.
+static func parse_knob_args(args: PackedStringArray) -> Dictionary:
+	var out := {}
+	var i := 0
+	while i < args.size():
+		var a := String(args[i])
+		var spec := ""
+		if a == "--knob" and i + 1 < args.size():
+			spec = String(args[i + 1])
+			i += 2
+		elif a.begins_with("--knob="):
+			spec = a.substr(7)
+			i += 1
+		else:
+			i += 1
+			continue
+		var eq := spec.find("=")
+		if eq > 0:
+			out[spec.substr(0, eq).strip_edges()] = spec.substr(eq + 1).strip_edges()
+	return out
+
+
+static func _ensure_knob_schema() -> void:
+	if not _knob_schema_cache.is_empty():
+		return
+	var s: Variant = PeopleData.data("config/schema.json")
+	if not (s is Dictionary):
+		return
+	for k: Dictionary in (s as Dictionary).get("knobs", []):
+		_knob_schema_cache[String(k["key"])] = k
+	var aliases: Variant = (s as Dictionary).get("requested_aliases", {})
+	if aliases is Dictionary:
+		for ak in aliases:
+			_knob_aliases_cache[String(ak)] = String(aliases[ak])
+
+
+## Validates and coerces knob overrides against data/config/schema.json (unknown keys and bad enums are skipped with
+## warnings; numeric values are clamped to schema hard bounds).
+static func validate_knob_overrides(raw: Dictionary, warnings_out: Array = []) -> Dictionary:
+	_ensure_knob_schema()
+	var out := {}
+	for raw_key in raw:
+		var key := String(raw_key)
+		if _knob_aliases_cache.has(key):
+			key = String(_knob_aliases_cache[key])
+		if not _knob_schema_cache.has(key):
+			warnings_out.append("unknown knob '%s' ignored" % key)
+			continue
+		var def: Dictionary = _knob_schema_cache[key]
+		var typ := String(def.get("type", ""))
+		var val: Variant = raw[raw_key]
+		match typ:
+			"bool":
+				if val is bool:
+					out[key] = val
+				elif val is String:
+					var ls := (val as String).to_lower()
+					if ls in ["true", "1", "yes", "on"]:
+						out[key] = true
+					elif ls in ["false", "0", "no", "off"]:
+						out[key] = false
+					else:
+						warnings_out.append("invalid bool for '%s': %s" % [key, str(val)])
+				else:
+					warnings_out.append("invalid bool for '%s': %s" % [key, str(val)])
+			"float":
+				var ok_f := false
+				var fv := 0.0
+				if val is float or val is int:
+					fv = float(val)
+					ok_f = true
+				elif val is String and (val as String).is_valid_float():
+					fv = float(val)
+					ok_f = true
+				if not ok_f or is_nan(fv) or is_inf(fv):
+					warnings_out.append("invalid float for '%s': %s" % [key, str(val)])
+					continue
+				var rng: Variant = def.get("range", null)
+				if rng is Array and (rng as Array).size() == 2:
+					var lo := float(rng[0])
+					var hi := float(rng[1])
+					if fv < lo or fv > hi:
+						warnings_out.append("clamped '%s' from %s to [%s, %s]" % [key, str(fv), str(lo), str(hi)])
+						fv = clampf(fv, lo, hi)
+				out[key] = fv
+			"int":
+				var ok_i := false
+				var iv := 0
+				if val is int:
+					iv = int(val)
+					ok_i = true
+				elif val is float and is_equal_approx(val, roundf(val)):
+					iv = int(roundf(val))
+					ok_i = true
+				elif val is String and (val as String).is_valid_int():
+					iv = int(val)
+					ok_i = true
+				if not ok_i:
+					warnings_out.append("invalid int for '%s': %s" % [key, str(val)])
+					continue
+				var rng_i: Variant = def.get("range", null)
+				if rng_i is Array and (rng_i as Array).size() == 2:
+					var lo_i := int(rng_i[0])
+					var hi_i := int(rng_i[1])
+					if iv < lo_i or iv > hi_i:
+						warnings_out.append("clamped '%s' from %d to [%d, %d]" % [key, iv, lo_i, hi_i])
+						iv = clampi(iv, lo_i, hi_i)
+				out[key] = iv
+			"enum":
+				var sv := String(val)
+				var opts: Array = def.get("options", [])
+				var unavail: Array = def.get("unavailable", [])
+				if sv in opts and not (sv in unavail):
+					out[key] = sv
+				else:
+					warnings_out.append("invalid enum for '%s': '%s' (options %s)" % [key, sv, opts])
+			"set":
+				var items: Array = []
+				if val is Array:
+					items = val
+				elif val is String:
+					for tok in (val as String).split(",", false):
+						items.append(tok.strip_edges())
+				else:
+					warnings_out.append("invalid set for '%s': %s" % [key, str(val)])
+					continue
+				var opts_s: Array = def.get("options", [])
+				var unavail_s: Array = def.get("unavailable", [])
+				var clean: Array = []
+				var bad := false
+				for it in items:
+					var s_it := String(it)
+					if not (s_it in opts_s) or (s_it in unavail_s):
+						warnings_out.append("invalid set item for '%s': '%s'" % [key, s_it])
+						bad = true
+						break
+					if not (s_it in clean):
+						clean.append(s_it)
+				if not bad:
+					out[key] = clean
+			_:
+				out[key] = val
+	return out
+
+
+## Programmatic hook to merge world config overrides before the scene enters the tree.
+func apply_config_overrides(overrides: Dictionary) -> void:
+	for key in overrides:
+		config_overrides[key] = overrides[key]
+	_resolved_knobs.clear()
+	_validated_overrides.clear()
+
+
+func _resolve_world_knobs() -> void:
+	config_warnings.clear()
+	var merged := {}
 	for key in knob_overrides:
-		k[key] = knob_overrides[key]
-	return k
+		merged[key] = knob_overrides[key]
+	for key in config_overrides:
+		merged[key] = config_overrides[key]
+	for key in _cli_knob_overrides:
+		merged[key] = _cli_knob_overrides[key]
+	_validated_overrides = validate_knob_overrides(merged, config_warnings)
+	_resolved_knobs = PeopleData.knob_defaults()
+	for key in _validated_overrides:
+		_resolved_knobs[key] = _validated_overrides[key]
+
+
+## The world's knobs as the Bubble's store will hold them: schema defaults + validated overrides.
+func resolved_knobs() -> Dictionary:
+	if _resolved_knobs.is_empty():
+		_resolve_world_knobs()
+	return _resolved_knobs.duplicate(true)
 
 
 func _build_matter_view() -> void:
@@ -705,7 +888,9 @@ func _build_bubble() -> void:
 	add_child(bubble)
 	bubble.spawn_at = vpos(OLD_SPAWN_V if control_oldspawn else SPAWN_V) + Vector3(0, 0.05, 0)
 	bubble.door_at = vpos(DOOR_IN_V) + Vector3(0, 0.05, 0)
-	bubble.setup(self, region, registry, knob_overrides)
+	if _resolved_knobs.is_empty():
+		_resolve_world_knobs()
+	bubble.setup(self, region, registry, _validated_overrides)
 	bubble.doors = _doors
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
@@ -757,7 +942,9 @@ func _build_local_player() -> void:
 	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
 		hud.add_caption("%s: %s" % [bubble.store.first_name(sid), BarkLabel.plain(t)], "bark"))
-	panel.visibility_changed.connect(func() -> void: hud.dialogue_open(panel.visible))
+	panel.visibility_changed.connect(func() -> void:
+		hud.dialogue_open(panel.visible)
+		_dialogue_camera(panel.visible))
 	menu = MenuT.new()
 	menu.scene = self
 	add_child(menu)
@@ -851,26 +1038,44 @@ func _dialogue_camera(talking: bool) -> void:
 ## to 0.85 of the wall's distance, which put it in the back of the player's own head (M2 verifier: 8 of 64 spots
 ## round the regulars closer than 0.9 m, capture 06).
 const TWO_SHOT_MIN := 0.9                        # m: the camera keeps at least this far from both heads
+const TWO_SHOT_CLEARANCE := 0.18                 # m: sphere clearance around camera from solid world geometry
+const TWO_SHOT_SPEAKER_HEAD_FRAC := 0.25         # speaker's tight head+hat box must stay under 25% of frame
+const TWO_SHOT_BYSTANDER_FRAC := 0.10            # no third-party NPC head fills more than 10% of the frame
+const TWO_SHOT_BYSTANDER_MIN := 0.90             # m: keep camera clear of bystander heads
+const TWO_SHOT_CLOSE_CONTROL := 0.55             # negative control `oldclose`: pre-fix close-up right in speaker's face
 
 
 func two_shot(a: RigActor, n: RigActor) -> Transform3D:
 	var ph := a.global_position + Vector3(0, 1.45, 0)
 	var nh := n.global_position + Vector3(0, 1.45 if n.sitting == &"" else 1.0, 0)
-	var best: Dictionary = {}
+	if control_oldclose:
+		# Negative control reproducing the old close-up framing right in front of the speaker's face.
+		var nh_c := head_center(n)
+		var to_p := Vector3(ph.x - nh_c.x, 0.0, ph.z - nh_c.z)
+		var dir := to_p.normalized() if to_p.length() > 0.05 else Vector3(0, 0, -1)
+		var close_c := nh_c + dir * TWO_SHOT_CLOSE_CONTROL
+		return Transform3D(Basis.looking_at(nh_c - close_c, Vector3.UP), close_c)
+	var best_clean: Dictionary = {}
+	var best_ok: Dictionary = {}
+	var best_any: Dictionary = {}
 	var places := _two_shot_places(ph, nh)
 	for c: Vector3 in places:
 		var r := shot_quality(c, ph, nh, a, n)
+		if r.ok and bool(r.bystander_ok):
+			if best_clean.is_empty() or float(r.score) > float(best_clean.score):
+				best_clean = r
 		if r.ok:
-			return r.xf
-		if best.is_empty() or float(r.score) > float(best.score):
-			best = r
-	# a tight spot (the bar, a corner bench): the same places pulled in from the walls, toward the pair's middle,
-	# the speaker's head or the player's head (the old camera's only fallback, which ended in the player's head)
+			if best_ok.is_empty() or float(r.score) > float(best_ok.score):
+				best_ok = r
+		if best_any.is_empty() or float(r.score) > float(best_any.score):
+			best_any = r
+	if not best_clean.is_empty():
+		return best_clean.xf
+	# a tight spot (the bar, a corner bench): try pulled-in / overhead places to find a clean, bystander-free view
 	var mid := (ph + nh) * 0.5 + Vector3(0, 0.2, 0)
 	var space := get_world_3d().direct_space_state
 	var flat := Vector3(ph.x - nh.x, 0, ph.z - nh.z)
 	var side := (flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, -1)).cross(Vector3.UP).normalized()
-	# and straight over the pair (a wall at the back and both sides: looking down past the player's shoulder)
 	var over := places.duplicate()
 	for k in [1.0, -1.0, 0.0]:
 		for up in [1.3, 1.0, 0.8]:
@@ -882,13 +1087,28 @@ func two_shot(a: RigActor, n: RigActor) -> Transform3D:
 				var q := PhysicsRayQueryParameters3D.create(from, c, 1)
 				q.exclude = [a.get_rid(), n.get_rid()]
 				var hit := space.intersect_ray(q)
-				var at: Vector3 = c if hit.is_empty() else from + (hit.position - from) * frac
+				var at: Vector3 = c
+				if not hit.is_empty():
+					var hp: Vector3 = hit.position
+					var seg_len := from.distance_to(hp)
+					var back_off := minf(TWO_SHOT_CLEARANCE + 0.06, seg_len * 0.35)
+					at = from + (hp - from) * frac
+					if at.distance_to(hp) < back_off and seg_len > 0.01:
+						at = hp - (hp - from).normalized() * back_off
 				var r := shot_quality(at, ph, nh, a, n)
+				if r.ok and bool(r.bystander_ok):
+					if best_clean.is_empty() or float(r.score) > float(best_clean.score):
+						best_clean = r
 				if r.ok:
-					return r.xf
-				if float(r.score) > float(best.score):
-					best = r
-	return best.xf
+					if best_ok.is_empty() or float(r.score) > float(best_ok.score):
+						best_ok = r
+				if float(r.score) > float(best_any.score):
+					best_any = r
+	if not best_clean.is_empty():
+		return best_clean.xf
+	if not best_ok.is_empty():
+		return best_ok.xf
+	return best_any.xf
 
 
 func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
@@ -896,17 +1116,25 @@ func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
 	var away := flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, -1)
 	var side := away.cross(Vector3.UP).normalized()
 	var out := []
-	for s: Array in [[TWO_SHOT_BACK, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.8, -TWO_SHOT_SIDE, TWO_SHOT_UP],
-			[1.4, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.2, 1.0, 0.6], [1.2, -1.0, 0.6], [1.0, 0.9, 0.9], [1.0, -0.9, 0.9]]:
+	# Over-the-player's-shoulder two-shots and 3/4 angles (speaker's face & torso comfortably framed with breathing room)
+	for s: Array in [
+			[TWO_SHOT_BACK, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, TWO_SHOT_SIDE, TWO_SHOT_UP],
+			[1.8, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, -TWO_SHOT_SIDE, TWO_SHOT_UP],
+			[1.2, 1.0, 0.6], [1.2, -1.0, 0.6], [1.0, 0.9, 0.9], [1.0, -0.9, 0.9],
+			[1.0, 1.45, 0.35], [1.0, -1.45, 0.35], [0.7, 1.75, 0.35], [0.7, -1.75, 0.35]]:
 		out.append(ph + away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
-	# reverse shots (over the speaker's shoulder, the player's face to the camera) and side views of the pair
-	for s: Array in [[1.6, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.6, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.2, 0.9, 0.7], [1.2, -0.9, 0.7]]:
-		out.append(nh - away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
+	# Side two-shots of the pair (great around bars/tables when bystanders sit behind the player)
 	var mid := (ph + nh) * 0.5
 	for k in [1.0, -1.0]:
-		for d in [1.6, 1.2, 0.95]:
-			out.append(mid + side * k * d + Vector3(0, 0.5, 0))
-	# high over the player's shoulder, looking down on the pair (a bar, a corner), and close over either shoulder
+		for d in [2.6, 2.2, 1.8, 1.5, 1.2, 0.95]:
+			out.append(mid + side * k * d + Vector3(0, 0.35, 0))
+		out.append(mid + away * 0.65 + side * k * 2.0 + Vector3(0, 0.35, 0))
+		out.append(mid + away * 0.5 + side * k * 1.65 + Vector3(0, 0.55, 0))
+	# Reverse shots (over the speaker's shoulder) for tight corners where nothing on the player's side is clear
+	for s: Array in [[0.85, 1.8, 0.35], [0.85, -1.8, 0.35],
+			[1.6, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.6, -TWO_SHOT_SIDE, TWO_SHOT_UP], [1.2, 0.9, 0.7], [1.2, -0.9, 0.7]]:
+		out.append(nh - away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
+	# High over the player's shoulder, looking down on the pair (a bar, a corner), and close over either shoulder
 	for k in [1.0, -1.0]:
 		out.append(ph + away * 0.8 + side * k * 0.5 + Vector3(0, 0.9, 0))
 		out.append(ph + away * 0.85 + side * k * 0.45 + Vector3(0, 0.3, 0))
@@ -914,28 +1142,63 @@ func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
 	return out
 
 
-## How good a two-shot camera place is: {ok, score, xf, d_player, d_npc, in_frame, sees_past, wall, head_frac,
-## face_hidden}. A place is ok when nothing solid lies between the pair and it, it keeps TWO_SHOT_MIN from both heads,
-## both heads are in frame, the line to the speaker's head passes the player's head by 0.25 m or more, the player's
-## head (its voxel box, hat and hair included) covers under TWO_SHOT_HEAD_FRAC of the frame, and no more than
-## TWO_SHOT_FACE_HIDDEN of the speaker's head box is behind the player's (M2 recheck, capture 06: the player's hair
-## filled a third of the frame's width and half the speaker's face was behind it; every check above passed).
+## How good a two-shot camera place is: {ok, score, xf, d_player, d_npc, in_frame, sees_past, wall, wall_clear,
+## head_frac, npc_head_frac, face_hidden, bystander_frac, bystander_near, bystander_occludes}.
+## A place is ok when nothing solid lies between the pair and it, the camera has sphere clearance from walls/counters,
+## it keeps TWO_SHOT_MIN from both heads, both heads are in frame, the line to the speaker's head passes the player's
+## head by 0.25 m or more, neither head fills the frame, the speaker's face is not hidden behind the player or a
+## bystander NPC, and no bystander NPC photobombs close in front of the lens.
 const TWO_SHOT_HEAD_FRAC := 0.2
 const TWO_SHOT_FACE_HIDDEN := 0.1
 const TWO_SHOT_FOV := 60.0                       # the dialogue camera's (vertical) fov
 const TWO_SHOT_ASPECT := 16.0 / 9.0
-var two_shot_frame_checks := true                # control `oldshot` (test_m2_fixes M2 must FAIL): without the two above
+var two_shot_frame_checks := true                # control `oldshot` (test_m2_fixes M2 must FAIL): without the frame checks
 
 
-## A body's head (and hat) as its 8 world corners (the head hurtbox's box), or [] without a rig.
+## Actual world centre of an actor's head box (or the default standing/seated eye estimate).
+static func head_center(who: RigActor) -> Vector3:
+	var pts := head_corners(who)
+	if pts.is_empty():
+		return who.global_position + Vector3(0, 1.45 if who != null and who.sitting == &"" else 1.0, 0)
+	var sum := Vector3.ZERO
+	for p: Vector3 in pts:
+		sum += p
+	return sum / float(pts.size())
+
+
+## Tight occupied voxel bounds of a head part (excludes empty air padding in patron VoxelVolumes).
+static func _tight_head_aabb(part: Dictionary) -> AABB:
+	var v: VoxelVolume = part.volume
+	var vid := v.get_instance_id()
+	if _head_aabb_cache.has(vid):
+		return _head_aabb_cache[vid]
+	var sz := v.get_size()
+	var lo := Vector3i(sz.x, sz.y, sz.z)
+	var hi := Vector3i(-1, -1, -1)
+	for y in sz.y:
+		for z in sz.z:
+			for x in sz.x:
+				if v.get_voxel(x, y, z) != 0:
+					lo = lo.min(Vector3i(x, y, z))
+					hi = hi.max(Vector3i(x, y, z))
+	var off: Vector3 = part.offset
+	var box: AABB
+	if hi.x < lo.x:
+		box = AABB((off + Vector3(0, 1, 0)) * RigActor.S, (Vector3(sz) - Vector3(0, 1, 0)) * RigActor.S)
+	else:
+		box = AABB((off + Vector3(lo)) * RigActor.S, Vector3(hi - lo + Vector3i.ONE) * RigActor.S)
+	_head_aabb_cache[vid] = box
+	return box
+
+
+## A body's head (and hat) as its 8 world corners (tight occupied voxels), or [] without a rig.
 static func head_corners(who: RigActor) -> Array:
 	if who == null or who.rig == null or not who.rig.bones.has(&"head"):
 		return []
 	var part: Dictionary = who.rig.desc.parts.get(&"head", {})
 	if part.is_empty():
 		return []
-	var v: VoxelVolume = part.volume
-	var box := AABB(((part.offset as Vector3) + Vector3(0, 1, 0)) * RigActor.S, (Vector3(v.get_size()) - Vector3(0, 1, 0)) * RigActor.S)
+	var box := _tight_head_aabb(part)
 	var xf: Transform3D = (who.rig.bones[&"head"] as Node3D).global_transform
 	var out := []
 	for i in 8:
@@ -944,7 +1207,8 @@ static func head_corners(who: RigActor) -> Array:
 
 
 ## The screen rectangle (normalised device coordinates, -1..1, clipped to the frame) of world points seen from a
-## camera transform with the dialogue camera's lens (or another vertical fov, 16:9); Rect2() when any point is behind the near plane (it fills the view).
+## camera transform with the dialogue camera's lens (or another vertical fov, 16:9); Rect2(-1,-1,2,2) when any point is
+## behind the near plane (it fills the view).
 static func screen_box(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect2:
 	var ty := tan(deg_to_rad(fov) * 0.5)
 	var inv := xf.affine_inverse()
@@ -962,17 +1226,64 @@ static func screen_box(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect
 	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
 
 
+## Like screen_box, but returns an empty Rect2 when every point lies behind the camera (invisible bystanders).
+static func screen_box_in_front(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect2:
+	if pts.is_empty():
+		return Rect2()
+	var ty := tan(deg_to_rad(fov) * 0.5)
+	var inv := xf.affine_inverse()
+	var any_front := false
+	var any_behind := false
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p: Vector3 in pts:
+		var l: Vector3 = inv * p
+		if l.z < -0.05:
+			any_front = true
+			var q := Vector2(l.x / -l.z / (ty * TWO_SHOT_ASPECT), l.y / -l.z / ty)
+			lo = lo.min(q)
+			hi = hi.max(q)
+		else:
+			any_behind = true
+	if not any_front:
+		return Rect2()
+	if any_behind:
+		return Rect2(-1, -1, 2, 2)
+	lo = lo.clamp(Vector2(-1, -1), Vector2(1, 1))
+	hi = hi.clamp(Vector2(-1, -1), Vector2(1, 1))
+	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
+
+
 func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor) -> Dictionary:
-	var look := nh.lerp(ph, 0.3)
+	# Aim slightly below the real head height (upper chest / shoulders) so both speakers' faces and shoulders sit
+	# comfortably ABOVE the bottom DialoguePanel instead of dipping behind its top border.
+	var ph_aim := head_center(a)
+	var nh_aim := head_center(n)
+	var look := nh_aim.lerp(ph_aim, 0.35) - Vector3(0, 0.22, 0)
+	if (look - c).length_squared() < 1e-4:
+		look = nh
 	var xf := Transform3D(Basis.looking_at(look - c, Vector3.UP), c)
 	var space := get_world_3d().direct_space_state
 	var wall := false                            # a wall between the camera and either head
+	var bystander_ray := false                   # a third-party NPC body on the line of sight to either head
 	for from: Vector3 in [ph, nh]:
 		var q := PhysicsRayQueryParameters3D.create(from, c, 1)
 		q.exclude = [a.get_rid(), n.get_rid()]
 		if not space.intersect_ray(q).is_empty():
 			wall = true
 			break
+		var qa := PhysicsRayQueryParameters3D.create(from, c, RigActor.ACTOR_LAYER)
+		qa.exclude = [a.get_rid(), n.get_rid()]
+		if not space.intersect_ray(qa).is_empty():
+			bystander_ray = true
+	if _cam_clear_sphere == null:
+		_cam_clear_sphere = SphereShape3D.new()
+		_cam_clear_sphere.radius = TWO_SHOT_CLEARANCE
+	var sq := PhysicsShapeQueryParameters3D.new()
+	sq.shape = _cam_clear_sphere
+	sq.collision_mask = 1
+	sq.transform = Transform3D(Basis(), c)
+	var wall_clear := space.intersect_shape(sq, 1).is_empty()
 	var dp := c.distance_to(ph)
 	var dn := c.distance_to(nh)
 	var in_frame := true
@@ -984,22 +1295,57 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 	var seg := nh - c
 	var t := clampf((ph - c).dot(seg) / maxf(seg.length_squared(), 1e-6), 0.0, 1.0)
 	var past := (c + seg * t).distance_to(ph)
-	# the player's head on screen, and how much of the speaker's head is behind it (the nearer of the two)
+	# player and speaker heads on screen, plus bystander occlusion / foreground photobomb checks
 	var head_frac := 0.0
+	var npc_head_frac := 0.0
 	var face_hidden := 0.0
+	var bystander_frac := 0.0
+	var bystander_occludes := 0.0
+	var bystander_near := INF
 	var pc_box := head_corners(a)
+	var nc_box := head_corners(n)
+	var nr := screen_box(xf, nc_box) if not nc_box.is_empty() else Rect2()
+	if not nc_box.is_empty():
+		npc_head_frac = nr.get_area() / 4.0
 	if not pc_box.is_empty():
 		var pr := screen_box(xf, pc_box)
 		head_frac = pr.get_area() / 4.0
-		var nc := head_corners(n)
-		if not nc.is_empty() and dp < dn:
-			var nr := screen_box(xf, nc)
-			if nr.get_area() > 0.0:
-				face_hidden = pr.intersection(nr).get_area() / nr.get_area()
-	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25 		and (not two_shot_frame_checks or head_frac < TWO_SHOT_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN)
-	var score := (0.0 if wall else 10.0) + minf(minf(dp, dn), 2.0) + (1.0 if in_frame else 0.0) + minf(past, 0.5) 		- (head_frac * 4.0 + face_hidden * 2.0 if two_shot_frame_checks else 0.0)
-	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past, wall = wall,
-		head_frac = head_frac, face_hidden = face_hidden}
+		if not nc_box.is_empty() and dp < dn and nr.get_area() > 0.0:
+			face_hidden = pr.intersection(nr).get_area() / nr.get_area()
+	if bubble != null:
+		for id: int in bubble.npcs:
+			var o: RigActor = bubble.npcs[id]
+			if o == a or o == n or not o.is_present() or o.is_down():
+				continue
+			var oh := head_center(o)
+			var d_o := c.distance_to(oh)
+			bystander_near = minf(bystander_near, d_o)
+			if d_o > 5.0:
+				continue
+			var oc := head_corners(o)
+			var br := screen_box_in_front(xf, oc)
+			if br.get_area() > 0.0:
+				bystander_frac = maxf(bystander_frac, br.get_area() / 4.0)
+				if d_o < dn and nr.get_area() > 0.0:
+					bystander_occludes = maxf(bystander_occludes, br.intersection(nr).get_area() / nr.get_area())
+	var bystander_ok := not bystander_ray and bystander_near >= TWO_SHOT_BYSTANDER_MIN \
+		and bystander_frac <= TWO_SHOT_BYSTANDER_FRAC and bystander_occludes <= TWO_SHOT_FACE_HIDDEN
+	var frame_ok := (not two_shot_frame_checks) or (head_frac < TWO_SHOT_HEAD_FRAC \
+		and npc_head_frac < TWO_SHOT_SPEAKER_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN \
+		and wall_clear)
+	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25 and frame_ok
+	var score := (0.0 if wall else 10.0) + (3.0 if wall_clear else 0.0) \
+		+ (1.0 if in_frame else 0.0) + minf(past, 0.5) \
+		+ (1.5 if dp <= dn + 0.5 else 0.0) \
+		- absf(dn - 2.6) * 0.7 - absf(dp - 2.0) * 0.4
+	if two_shot_frame_checks:
+		score += (4.0 if bystander_ok else -6.0) \
+			- head_frac * 4.0 - npc_head_frac * 4.0 - face_hidden * 3.0 \
+			- bystander_frac * 8.0 - bystander_occludes * 6.0
+	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past,
+		wall = wall, wall_clear = wall_clear, head_frac = head_frac, npc_head_frac = npc_head_frac,
+		face_hidden = face_hidden, bystander_ok = bystander_ok, bystander_frac = bystander_frac,
+		bystander_near = bystander_near, bystander_occludes = bystander_occludes, bystander_ray = bystander_ray}
 
 
 ## What E / T would do right now (the HUD prompt shows it).
