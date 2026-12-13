@@ -322,6 +322,9 @@ folders) to a chunk.
 | `**/combat/action_fsm.gd` | `BUBL/ACTR` | world | game, hamlet, m4_dungeon, villagers |
 | `**/combat/vitals.gd` | `BUBL/ACTR` | world | |
 | `**/core/commands/game_command.gd` | `JRNL` | world | commands are journal entries (§15.3) |
+| `game/core/data_root.gd` | `none:data-loader` | - | unified portable data root (`load_json`) |
+| `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
+| `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
 | `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
 | `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`) |

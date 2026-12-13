@@ -1,0 +1,662 @@
+class_name GameSession
+extends RefCounted
+## Unified multiplayer-ready session container (docs/INTEGRATION_PLAN.md §2 Step 0, docs/MULTIPLAYER_READY.md).
+##
+## Owns:
+##   - world_seed, world_id, theme_id, preset_name, ironman flag
+##   - chronicle (real native GDExtension Chronicle object)
+##   - slots (PlayerSlots)
+##   - bus (CommandBus)
+##   - save_game (SaveGame)
+##   - notice_feed (NoticeFeed)
+##   - runtime config override validation against data/config/schema.json
+##   - registered subsystems (join_slot / leave_slot fan-out + chunk save/load)
+##
+## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO static mutable player state.
+
+const GAME_BUILD := "realmgdx-step0"
+
+var world_seed: int = 0
+var world_id: String = ""
+var theme_id: String = "fantasy"
+var preset_name: String = "old_empire"
+var ironman: bool = false
+var config_overrides: Dictionary = {}
+
+var chronicle: Object = null
+var slots: PlayerSlots
+var bus: CommandBus
+var save_game: SaveGame
+var notice_feed: NoticeFeed
+
+var _subsystems: Dictionary = {}       # name (String) -> subsystem Object
+var _subsystem_order: Array[String] = []
+var _chronicle_ready: bool = false
+var _schema_cache: Dictionary = {}
+var _schema_cache_path: String = ""
+var _biome_ids_cache: Array[String] = []
+
+
+func _init(p_seed: int = 0, p_world_id: String = "", auto_load_feed: bool = true) -> void:
+	world_seed = p_seed
+	world_id = p_world_id if p_world_id != "" else ("world-%s" % RealmRng.to_hex64(p_seed))
+	if ClassDB.class_exists(&"Chronicle"):
+		chronicle = ClassDB.instantiate(&"Chronicle")
+	slots = PlayerSlots.new()
+	bus = CommandBus.new(slots)
+	bus.chronicle = chronicle
+	save_game = SaveGame.new()
+	notice_feed = NoticeFeed.new(auto_load_feed)
+
+
+func is_chronicle_ready() -> bool:
+	return _chronicle_ready and chronicle != null
+
+
+## Initializes the live native Chronicle world after validating all config overrides against schema.json.
+func create_world(
+	seed_val: int,
+	preset: String = "old_empire",
+	overrides: Dictionary = {},
+	schema_path_override: String = ""
+) -> Dictionary:
+	if chronicle == null:
+		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
+	var sp := schema_path_override if schema_path_override != "" else DataRoot.schema_path()
+	var pp := DataRoot.preset_path(preset)
+	if not FileAccess.file_exists(sp):
+		return {"ok": false, "error": "schema not found: %s" % sp}
+	if not FileAccess.file_exists(pp):
+		return {"ok": false, "error": "preset not found: %s" % pp}
+
+	var val := validate_config_overrides(overrides, sp)
+	if not bool(val["ok"]):
+		return {"ok": false, "error": "; ".join(val["errors"]), "errors": val["errors"], "warnings": val["warnings"]}
+
+	# Convert validated overrides to String values for Chronicle.create_with()
+	var sets := {}
+	for k in overrides.keys():
+		var v: Variant = overrides[k]
+		if v is bool:
+			sets[String(k)] = "true" if v else "false"
+		elif v is Array or v is Dictionary:
+			sets[String(k)] = RealmRng.canonical_json(v)
+		else:
+			sets[String(k)] = str(v)
+
+	var ok := bool(chronicle.call(&"create_with", pp, seed_val, sp, sets))
+	if not ok:
+		var cerr := String(chronicle.call(&"get_error")) if chronicle.has_method(&"get_error") else "Chronicle.create_with failed"
+		return {"ok": false, "error": cerr, "errors": [cerr], "warnings": val["warnings"]}
+
+	world_seed = int(chronicle.call(&"get_seed")) if chronicle.has_method(&"get_seed") else seed_val
+	preset_name = preset
+	config_overrides = overrides.duplicate(true)
+	ironman = bool(overrides.get("combat.permadeath", false))
+	_chronicle_ready = true
+	if world_id == "" or world_id.begins_with("world-0000000000000000"):
+		world_id = "world-%s" % RealmRng.to_hex64(world_seed)
+
+	return {
+		"ok": true,
+		"error": "",
+		"seed": world_seed,
+		"warnings": val["warnings"],
+		"rule_report": String(chronicle.call(&"get_rule_report")) if chronicle.has_method(&"get_rule_report") else "",
+	}
+
+
+# ---- Runtime Config Override Validator (data/config/schema.json, docs/CONFIG_SCHEMA.md §7) ----
+func _load_schema_for_validation(schema_path_override: String = "") -> Dictionary:
+	var sp := schema_path_override if schema_path_override != "" else DataRoot.schema_path()
+	if _schema_cache_path == sp and not _schema_cache.is_empty():
+		return {"ok": true, "schema": _schema_cache, "biomes": _biome_ids_cache}
+	var parsed: Variant = DataRoot.load_json(sp)
+	if not (parsed is Dictionary):
+		return {"ok": false, "error": "cannot read schema at %s" % sp}
+	var root: Dictionary = parsed
+	if not (root.get("knobs") is Array):
+		return {"ok": false, "error": "schema missing knobs[]"}
+	var by_key: Dictionary = {}
+	for k_v in (root["knobs"] as Array):
+		if k_v is Dictionary and k_v.has("key"):
+			by_key[String(k_v["key"])] = k_v
+	var biomes: Array[String] = []
+	var bdir := DataRoot.biomes_dir()
+	if DirAccess.dir_exists_absolute(bdir):
+		for fn: String in DirAccess.get_files_at(bdir):
+			if fn.ends_with(".json") and not fn.begins_with("_"):
+				biomes.append(fn.trim_suffix(".json"))
+	biomes.sort()
+	_schema_cache = {"root": root, "knobs": by_key, "aliases": root.get("requested_aliases", {})}
+	_schema_cache_path = sp
+	_biome_ids_cache = biomes
+	return {"ok": true, "schema": _schema_cache, "biomes": _biome_ids_cache}
+
+
+## Validates runtime config overrides against data/config/schema.json:
+## checks unknown knobs, types, numeric range, enum/set options & unavailable options,
+## int_range bounds, weights domain, biome_set ids, seed format, `divides` (e.g. days_per_season | 360),
+## `multiple_of` (e.g. snapshot_interval_years), and `supported_range` warnings.
+func validate_config_overrides(overrides: Dictionary, schema_path_override: String = "") -> Dictionary:
+	var loaded := _load_schema_for_validation(schema_path_override)
+	if not bool(loaded["ok"]):
+		return {"ok": false, "errors": [String(loaded["error"])], "warnings": []}
+
+	var sc: Dictionary = loaded["schema"]
+	var knobs: Dictionary = sc["knobs"]
+	var aliases: Dictionary = sc["aliases"]
+	var biomes: Array[String] = loaded["biomes"]
+	var errors: Array[String] = []
+	var warnings: Array[String] = []
+
+	var keys: Array[String] = []
+	for k in overrides.keys():
+		keys.append(String(k))
+	keys.sort()
+
+	for key: String in keys:
+		var v: Variant = overrides[key] if overrides.has(key) else overrides[StringName(key)]
+		if not knobs.has(key):
+			if aliases.has(key):
+				errors.append("unknown knob '%s' (did you mean '%s'?)" % [key, String(aliases[key])])
+			else:
+				errors.append("unknown knob '%s'" % key)
+			continue
+
+		var kdef: Dictionary = knobs[key]
+		var t := String(kdef.get("type", ""))
+		var rng: Array = kdef.get("range", []) if kdef.get("range") is Array else []
+		var ok := true
+
+		match t:
+			"bool":
+				ok = v is bool
+			"int":
+				if v is bool or not (v is int or v is float):
+					ok = false
+				elif v is float:
+					var fv := float(v)
+					if not is_finite(fv) or absf(fv - round(fv)) > 1e-9:
+						ok = false
+					else:
+						v = int(round(fv))
+				if ok:
+					var iv := int(v)
+					if rng.size() == 2 and (iv < int(rng[0]) or iv > int(rng[1])):
+						ok = false
+					if ok and kdef.has("divides"):
+						var div_target := int(kdef["divides"])
+						if iv <= 0 or (div_target % iv) != 0:
+							errors.append("%s=%d must divide %d evenly" % [key, iv, div_target])
+							continue
+					if ok and kdef.has("multiple_of"):
+						var mult := int(kdef["multiple_of"])
+						if mult > 0 and (iv % mult) != 0:
+							errors.append("%s=%d must be a multiple of %d" % [key, iv, mult])
+							continue
+			"float", "macro":
+				if v is bool or not (v is int or v is float):
+					ok = false
+				else:
+					var fv := float(v)
+					if not is_finite(fv):
+						ok = false
+					elif rng.size() == 2 and (fv < float(rng[0]) or fv > float(rng[1])):
+						ok = false
+			"enum":
+				var opts: Array = kdef.get("options", [])
+				var unavail: Array = kdef.get("unavailable", [])
+				if not (v is String or v is StringName):
+					ok = false
+				else:
+					var sv := String(v)
+					ok = (sv in opts) and not (sv in unavail)
+			"set":
+				var opts: Array = kdef.get("options", [])
+				var unavail: Array = kdef.get("unavailable", [])
+				if not (v is Array):
+					ok = false
+				else:
+					var seen_s: Dictionary = {}
+					for item in (v as Array):
+						if not (item is String or item is StringName):
+							ok = false
+							break
+						var s := String(item)
+						if seen_s.has(s) or not (s in opts) or (s in unavail):
+							ok = false
+							break
+						seen_s[s] = true
+			"int_range":
+				if not (v is Array) or (v as Array).size() != 2:
+					ok = false
+				else:
+					var arr: Array = v
+					if (arr[0] is bool) or (arr[1] is bool) or not (arr[0] is int) or not (arr[1] is int):
+						ok = false
+					else:
+						var a := int(arr[0])
+						var b := int(arr[1])
+						ok = a <= b
+						if ok and rng.size() == 2:
+							ok = a >= int(rng[0]) and b <= int(rng[1])
+			"weights":
+				if not (v is Dictionary):
+					ok = false
+				else:
+					var dom_v: Variant = kdef.get("domain", [])
+					var valid_names: Array = biomes if (dom_v is String and String(dom_v) == "biome_registry") else (dom_v if dom_v is Array else [])
+					var wd: Dictionary = v
+					for wk in wd.keys():
+						var wks := String(wk)
+						var wv: Variant = wd[wk]
+						if not (wks in valid_names) or (wv is bool) or not (wv is int or wv is float):
+							ok = false
+							break
+						var wf := float(wv)
+						if not is_finite(wf):
+							ok = false
+							break
+						if rng.size() == 2 and (wf < float(rng[0]) or wf > float(rng[1])):
+							ok = false
+							break
+			"biome_set":
+				if v is String and String(v) == "all":
+					ok = true
+				elif v is Array:
+					for item in (v as Array):
+						if not (item is String or item is StringName) or not (String(item) in biomes):
+							ok = false
+							break
+				else:
+					ok = false
+			"seed":
+				if v is int and not (v is bool):
+					ok = true
+				elif v is String:
+					var sv := String(v)
+					if sv == "random":
+						ok = true
+					else:
+						ok = _valid_seed_string(sv)
+				else:
+					ok = false
+			_:
+				errors.append("schema knob '%s' has unknown type '%s'" % [key, t])
+				continue
+
+		if not ok:
+			errors.append("invalid value for %s (%s): %s" % [key, t, str(v)])
+		elif kdef.has("supported_range") and (v is int or v is float) and not (v is bool):
+			var sr: Array = kdef["supported_range"]
+			var fv := float(v)
+			if sr.size() == 2 and (fv < float(sr[0]) or fv > float(sr[1])):
+				warnings.append("%s=%s outside supported_range [%s, %s]" % [key, str(v), str(sr[0]), str(sr[1])])
+
+	return {"ok": errors.is_empty(), "errors": errors, "warnings": warnings}
+
+
+static func _valid_seed_string(s: String) -> bool:
+	if s.begins_with("0x") or s.begins_with("0X"):
+		var h := s.substr(2)
+		if h.length() < 1 or h.length() > 16:
+			return false
+		for i in h.length():
+			var c := h.unicode_at(i)
+			if not ((c >= 48 and c <= 57) or (c >= 65 and c <= 70) or (c >= 97 and c <= 102)):
+				return false
+		return true
+	if s.length() < 1 or s.length() > 20:
+		return false
+	for i in s.length():
+		var c := s.unicode_at(i)
+		if c < 48 or c > 57:
+			return false
+	return true
+
+
+# ---- Subsystem registry & slot fan-out ----
+## Registers a subsystem for join_slot / leave_slot fan-out and optional chunk persistence.
+## Supported optional methods on `sub`:
+##   - on_join_slot(slot: int, person_id: int, tick: int)
+##   - on_leave_slot(slot: int)
+##   - save_chunk_tag() -> String        (e.g. "QDIR", "LDGR", "DUNG", "BUBL", "WARB")
+##   - save_chunk_scope() -> String      ("world" | "slot" | "mixed" | "bubl")
+##   - to_dict(slot: int) / to_dict()    and from_dict(slot: int, d: Dictionary) / from_dict(d: Dictionary)
+##   - save_shared_dict() / load_shared_dict(d: Dictionary)  (for "mixed" scope section 255)
+func register_subsystem(sub_name: String, sub: Object) -> void:
+	if sub_name == "" or sub == null:
+		return
+	if not _subsystems.has(sub_name):
+		_subsystem_order.append(sub_name)
+	_subsystems[sub_name] = sub
+
+
+func unregister_subsystem(sub_name: String) -> void:
+	_subsystems.erase(sub_name)
+	_subsystem_order.erase(sub_name)
+
+
+func get_subsystem(sub_name: String) -> Object:
+	return _subsystems.get(sub_name, null)
+
+
+## Joins a player slot, registers with PlayerSlots, NoticeFeed, Chronicle (if ready), and all subsystems.
+func join_slot(person_id: int, settlement_id: int = 0, want_slot: int = -1, adopt_person: int = 0) -> int:
+	var tick := int(chronicle.call(&"get_tick")) if is_chronicle_ready() else 0
+	var s := slots.join(person_id, tick, want_slot)
+	notice_feed.register_slot(s)
+	if is_chronicle_ready() and chronicle.has_method(&"player_join"):
+		chronicle.call(&"player_join", s, settlement_id, adopt_person)
+	for sub_name: String in _subsystem_order:
+		var sub: Object = _subsystems[sub_name]
+		if sub != null and sub.has_method(&"on_join_slot"):
+			sub.call(&"on_join_slot", s, person_id, tick)
+	return s
+
+
+## Leaves a player slot and fans out to PlayerSlots, Chronicle (if ready), and all subsystems.
+func leave_slot(slot: int, client_seq: int = 0) -> void:
+	slots.leave(slot)
+	if is_chronicle_ready() and chronicle.has_method(&"player_leave"):
+		chronicle.call(&"player_leave", slot, client_seq)
+	for sub_name: String in _subsystem_order:
+		var sub: Object = _subsystems[sub_name]
+		if sub != null and sub.has_method(&"on_leave_slot"):
+			sub.call(&"on_leave_slot", slot)
+
+
+func active_slot_ids() -> Array[int]:
+	var out: Array[int] = []
+	for row_v in slots.players():
+		if row_v is Dictionary:
+			out.append(int((row_v as Dictionary).get("slot", 0)))
+	out.sort()
+	return out
+
+
+func _slot_count_for_save() -> int:
+	var max_s := -1
+	for s: int in active_slot_ids():
+		if s > max_s:
+			max_s = s
+	for s: int in notice_feed.slot_ids():
+		if s > max_s:
+			max_s = s
+	if is_chronicle_ready() and chronicle.has_method(&"players"):
+		for row_v in (chronicle.call(&"players") as Array):
+			if row_v is Dictionary:
+				var cs := int((row_v as Dictionary).get("slot", 0))
+				if cs > max_s:
+					max_s = cs
+	return maxi(1, max_s + 1)
+
+
+# ---- Unified Save / Load through SaveGame ----
+func _collect_game_chunks() -> Array:
+	var chunks: Array = []
+	var slot_list: Array[int] = []
+	var seen_slots: Dictionary = {}
+	for s: int in active_slot_ids():
+		seen_slots[s] = true
+	for s: int in notice_feed.slot_ids():
+		seen_slots[s] = true
+	for k in seen_slots.keys():
+		slot_list.append(int(k))
+	slot_list.sort()
+
+	# 1. PLYR chunk (per-slot UI/journal/notice_feed + any PLYR subsystem data)
+	var plyr_sections: Array = []
+	for s: int in slot_list:
+		var slot_obj := {
+			"notice_feed": notice_feed.to_dict(s),
+		}
+		for sub_name: String in _subsystem_order:
+			var sub: Object = _subsystems[sub_name]
+			if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
+				if sub.has_method(&"to_dict"):
+					slot_obj[sub_name] = sub.call(&"to_dict", s)
+		plyr_sections.append(SaveGame.slot_section(s, slot_obj))
+	if not plyr_sections.is_empty():
+		chunks.append(SaveGame.make_sectioned_chunk("PLYR", plyr_sections))
+
+	# 2. Additional registered subsystems grouped by chunk tag
+	var by_tag: Dictionary = {}
+	for sub_name: String in _subsystem_order:
+		var sub: Object = _subsystems[sub_name]
+		if sub == null or not sub.has_method(&"save_chunk_tag"):
+			continue
+		var tag := String(sub.call(&"save_chunk_tag"))
+		if tag == "" or tag == "PLYR":
+			continue
+		if not by_tag.has(tag):
+			by_tag[tag] = []
+		(by_tag[tag] as Array).append({"name": sub_name, "sub": sub})
+
+	for tag: String in by_tag.keys():
+		var spec := SaveGame.spec_of(tag)
+		if spec.is_empty():
+			continue
+		var subs: Array = by_tag[tag]
+		var scope := String(spec["scope"])
+		var spec_secs: Array = spec["sections"]
+		if not spec_secs.is_empty():
+			var bsecs: Array = []
+			for entry: Dictionary in subs:
+				var sub: Object = entry["sub"]
+				var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else String(entry["name"]).to_upper().substr(0, 4)
+				if sub.has_method(&"to_dict"):
+					bsecs.append(SaveGame.tag_section(stag, sub.call(&"to_dict")))
+			if not bsecs.is_empty():
+				chunks.append(SaveGame.make_sectioned_chunk(tag, bsecs))
+		elif scope == "slot" or scope == "mixed":
+			var secs: Array = []
+			if scope == "mixed":
+				var shared_obj: Dictionary = {}
+				for entry: Dictionary in subs:
+					var sub: Object = entry["sub"]
+					if sub.has_method(&"save_shared_dict"):
+						shared_obj[String(entry["name"])] = sub.call(&"save_shared_dict")
+				if not shared_obj.is_empty():
+					secs.append(SaveGame.slot_section(SaveGame.SHARED_SECTION, shared_obj))
+			for s: int in slot_list:
+				var sobj: Dictionary = {}
+				for entry: Dictionary in subs:
+					var sub: Object = entry["sub"]
+					if sub.has_method(&"to_dict"):
+						sobj[String(entry["name"])] = sub.call(&"to_dict", s)
+				if not sobj.is_empty():
+					secs.append(SaveGame.slot_section(s, sobj))
+			if not secs.is_empty():
+				chunks.append(SaveGame.make_sectioned_chunk(tag, secs))
+		else:
+			var wobj: Dictionary = {}
+			for entry: Dictionary in subs:
+				var sub: Object = entry["sub"]
+				if sub.has_method(&"to_dict"):
+					wobj[String(entry["name"])] = sub.call(&"to_dict")
+			if not wobj.is_empty():
+				chunks.append(SaveGame.make_json_chunk(tag, wobj))
+
+	chunks.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return SaveGame.chunk_order(String(a["tag"])) < SaveGame.chunk_order(String(b["tag"]))
+	)
+	return chunks
+
+
+func _apply_game_chunks(env: Dictionary) -> Dictionary:
+	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
+	if chunks_by_tag.has("PLYR"):
+		var plyr: Dictionary = chunks_by_tag["PLYR"]
+		var dsecs: Dictionary = plyr.get("decoded_sections", {})
+		for sk in dsecs.keys():
+			var slot := String(sk).to_int()
+			var sobj: Dictionary = dsecs[sk]
+			if sobj.has("notice_feed") and sobj["notice_feed"] is Dictionary:
+				var nres := notice_feed.from_dict(slot, sobj["notice_feed"])
+				if not bool(nres["ok"]):
+					return nres
+			for sub_name: String in _subsystem_order:
+				var sub: Object = _subsystems[sub_name]
+				if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
+					if sobj.has(sub_name) and sub.has_method(&"from_dict"):
+						sub.call(&"from_dict", slot, sobj[sub_name])
+
+	for sub_name: String in _subsystem_order:
+		var sub: Object = _subsystems[sub_name]
+		if sub == null or not sub.has_method(&"save_chunk_tag"):
+			continue
+		var tag := String(sub.call(&"save_chunk_tag"))
+		if tag == "" or tag == "PLYR" or not chunks_by_tag.has(tag):
+			continue
+		var chunk: Dictionary = chunks_by_tag[tag]
+		var spec := SaveGame.spec_of(tag)
+		var scope := String(spec.get("scope", "world"))
+		var spec_secs: Array = spec.get("sections", [])
+		if not spec_secs.is_empty():
+			var dsecs: Dictionary = chunk.get("decoded_sections", {})
+			var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else sub_name.to_upper().substr(0, 4)
+			if dsecs.has(stag) and sub.has_method(&"from_dict"):
+				sub.call(&"from_dict", dsecs[stag])
+		elif scope == "slot" or scope == "mixed":
+			var dsecs: Dictionary = chunk.get("decoded_sections", {})
+			var shared_k := str(SaveGame.SHARED_SECTION)
+			if scope == "mixed" and dsecs.has(shared_k):
+				var sh: Dictionary = dsecs[shared_k]
+				if sh.has(sub_name) and sub.has_method(&"load_shared_dict"):
+					sub.call(&"load_shared_dict", sh[sub_name])
+			for sk in dsecs.keys():
+				if String(sk) == shared_k:
+					continue
+				var slot := String(sk).to_int()
+				var sobj: Dictionary = dsecs[sk]
+				if sobj.has(sub_name) and sub.has_method(&"from_dict"):
+					sub.call(&"from_dict", slot, sobj[sub_name])
+		else:
+			var wobj: Variant = chunk.get("json", null)
+			if wobj is Dictionary and (wobj as Dictionary).has(sub_name) and sub.has_method(&"from_dict"):
+				sub.call(&"from_dict", (wobj as Dictionary)[sub_name])
+
+	return {"ok": true, "error": ""}
+
+
+## Saves the complete session (Chronicle + game-layer chunks) to `path` via SaveGame.
+## `format`: 3 = native Format-3 TLV envelope (default); 2 = Format-2 Chronicle bridge.
+func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	var fmt := int(opts.get("format", SaveGame.FORMAT_VERSION))
+	var game_chunks := _collect_game_chunks()
+	var slot_count := _slot_count_for_save()
+
+	if is_chronicle_ready():
+		if fmt == SaveGame.LEGACY_FORMAT_V2:
+			return SaveGame.save_chronicle_bridge(path, chronicle, game_chunks, bool(opts.get("keep_backup", true)))
+		var extra_hdr := {
+			"game_build": GAME_BUILD,
+			"player_slot_count": slot_count,
+			"save_kind": int(opts.get("save_kind", SaveGame.SAVE_KIND_IRONMAN if ironman else SaveGame.SAVE_KIND_MANUAL)),
+			"ironman": 1 if ironman else 0,
+			"label": String(opts.get("label", preset_name)),
+			"world_id": world_id,
+		}
+		if opts.has("save_serial"):
+			extra_hdr["save_serial"] = int(opts["save_serial"])
+		if opts.has("wallclock_unix"):
+			extra_hdr["wallclock_unix"] = int(opts["wallclock_unix"])
+		return SaveGame.save_chronicle_v3(path, chronicle, game_chunks, extra_hdr, bool(opts.get("keep_backup", true)), String(opts.get("backup_path", "")))
+
+	# Non-Chronicle (pure GDScript test / lightweight session) Format-3 envelope
+	var header := {
+		"world_seed": world_seed,
+		"tick": int(opts.get("tick", 0)),
+		"theme_id": theme_id,
+		"registry_hash": 0,
+		"game_build": GAME_BUILD,
+		"schema_version": 2,
+		"knob_table": "",
+		"journal_cursor": 0,
+		"player_slot_count": slot_count,
+		"save_kind": int(opts.get("save_kind", SaveGame.SAVE_KIND_IRONMAN if ironman else SaveGame.SAVE_KIND_MANUAL)),
+		"ironman": 1 if ironman else 0,
+		"label": String(opts.get("label", preset_name)),
+		"world_id": world_id,
+	}
+	if opts.has("save_serial"):
+		header["save_serial"] = int(opts["save_serial"])
+	var all_chunks: Array = [
+		SaveGame.make_chunk("KNOB", PackedByteArray([0, 0, 0, 0])),
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload(active_slot_ids())),
+	]
+	all_chunks.append_array(game_chunks)
+	var built := SaveGame.build_envelope(header, all_chunks)
+	if not bool(built["ok"]):
+		return built
+	return SaveGame.atomic_write(path, built["bytes"], bool(opts.get("keep_backup", true)), String(opts.get("backup_path", "")))
+
+
+## Loads a complete session from `path` (supports Format-3 TLV and Format-2 bridge, with .bak recovery).
+func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
+	var sp := String(opts.get("schema_path", DataRoot.schema_path()))
+	var bak := String(opts.get("backup_path", ""))
+	var res: Dictionary
+	var use_chronicle := bool(opts.get("load_chronicle", chronicle != null))
+
+	# Peek envelope first to detect whether Chronicle contract chunks (PERS/SETL/SCHD) are present
+	var rec := SaveGame.load_file_with_recovery(path, bak)
+	if not bool(rec["ok"]):
+		return rec
+	var env: Dictionary = rec["envelope"]
+	var ctags: Dictionary = env.get("chunks_by_tag", {})
+	var has_full_chronicle := ctags.has("PERS") and ctags.has("SETL") and ctags.has("SCHD") and ctags.has("JRNL")
+
+	if use_chronicle and has_full_chronicle:
+		res = SaveGame.load_chronicle_envelope(path, chronicle, sp, bak)
+		if not bool(res["ok"]):
+			return res
+		_chronicle_ready = true
+		env = res["envelope"]
+	else:
+		res = rec
+
+	var hdr: Dictionary = env.get("header", {})
+	world_seed = int(hdr.get("world_seed", world_seed))
+	theme_id = String(hdr.get("theme_id", theme_id))
+	if hdr.has("world_id") and String(hdr["world_id"]) != "":
+		world_id = String(hdr["world_id"])
+	ironman = int(hdr.get("ironman", 0)) != 0
+
+	# Rebuild PlayerSlots from Chronicle or PSLT chunk
+	slots = PlayerSlots.new()
+	bus.slots = slots
+	if _chronicle_ready and chronicle.has_method(&"players"):
+		for row_v in (chronicle.call(&"players") as Array):
+			if row_v is Dictionary:
+				var row: Dictionary = row_v
+				var s := int(row.get("slot", 0))
+				var pid := int(row.get("person", 0))
+				var joined := int(row.get("joined", 0))
+				slots.join(pid, joined, s)
+				notice_feed.register_slot(s)
+				if not bool(row.get("active", true)):
+					slots.leave(s)
+	elif ctags.has("PSLT"):
+		var pslt_bytes: PackedByteArray = (ctags["PSLT"] as Dictionary)["payload"]
+		if pslt_bytes.size() >= 4:
+			var n := SaveGame._read_u32(pslt_bytes, 0)
+			for i in n:
+				var off := 4 + i * SaveGame.PSLT_ROW_BYTES
+				if off + SaveGame.PSLT_ROW_BYTES > pslt_bytes.size():
+					break
+				var s := int(pslt_bytes[off])
+				var pid := SaveGame._read_u64(pslt_bytes, off + 1)
+				var joined := SaveGame._read_u64(pslt_bytes, off + 9)
+				var fl := int(pslt_bytes[off + 29])
+				slots.join(pid, joined, s)
+				notice_feed.register_slot(s)
+				if (fl & 2) == 0:
+					slots.leave(s)
+
+	var apply_res := _apply_game_chunks(env)
+	if not bool(apply_res["ok"]):
+		return apply_res
+	return res
