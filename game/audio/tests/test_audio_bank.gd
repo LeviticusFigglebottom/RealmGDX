@@ -77,8 +77,8 @@ func _clear_dir(abs_dir: String) -> void:
 func _test_manifests_and_covers(bank: SoundBank, prefs: ClientPrefsStore) -> void:
 	var res := bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, prefs, 0)
 	_check(bool(res["ok"]), "manifest.ok")
-	_check(int(res["existing_count"]) == 71, "manifest.existing_71", "got %d" % int(res["existing_count"]))
-	_check(int(res["requests_count"]) == 75, "manifest.requests_75", "got %d" % int(res["requests_count"]))
+	_check(int(res["existing_count"]) == 146, "manifest.existing_146", "got %d" % int(res["existing_count"]))
+	_check(int(res["requests_count"]) == 0, "manifest.requests_0", "got %d" % int(res["requests_count"]))
 	_check(bank.entry_count() == 146, "manifest.total_146", "got %d" % bank.entry_count())
 
 	# Variant base cues from sounds.json
@@ -127,10 +127,10 @@ func _test_manifests_and_covers(bank: SoundBank, prefs: ClientPrefsStore) -> voi
 	_check(sub_amb in [&"amb_hall", &"amb_tunnel", &"amb_crypt", &"amb_drains"], "cover.biome_subterranean", str(sub_amb))
 
 
-# ---- 2. Existing 71 On-Disk Studio Assets ----
+# ---- 2. All 146 On-Disk MP3 Assets (71 Legacy Studio + 75 Synthesized Batch-1 Pack) ----
 func _test_existing_71_disk_assets(bank: SoundBank) -> void:
 	var existing := bank.existing_cues()
-	_check(existing.size() == 71, "existing.count_71")
+	_check(existing.size() == 146, "existing.count_146", "got %d" % existing.size())
 	var disk_ok := 0
 	var loop_ok := 0
 	for cue: StringName in existing:
@@ -142,35 +142,37 @@ func _test_existing_71_disk_assets(bank: SoundBank) -> void:
 			disk_ok += 1
 		if st is AudioStreamMP3 and (st as AudioStreamMP3).loop == want_loop:
 			loop_ok += 1
-	_check(disk_ok == 71, "existing.all_71_loaded_from_disk", "loaded %d/71" % disk_ok)
-	_check(loop_ok == 71, "existing.all_71_loop_flags_exact", "ok %d/71" % loop_ok)
+	_check(disk_ok == 146, "existing.all_146_loaded_from_disk", "loaded %d/146" % disk_ok)
+	_check(loop_ok == 146, "existing.all_146_loop_flags_exact", "ok %d/146" % loop_ok)
 
 	# Second lookup hits cache
 	var cached_info := bank.resolve_stream_info(&"page_turn", 0, 0, 0)
 	_check(bool(cached_info["cached"]) and String(cached_info["source"]) == "disk", "existing.cache_hit")
 
 
-# ---- 3. ALL 75 Batch-1 Synthesized Streams: Hygiene, Uniqueness & Determinism ----
+# ---- 3. ALL 75 Batch-1 Cues: On-Disk MP3 + ProceduralFoley Fallback Hygiene & Determinism ----
 func _test_all_75_batch1_procedural_and_hygiene(bank: SoundBank) -> void:
-	var reqs := bank.request_cues()
-	_check(reqs.size() == 75, "batch1.count_75", "got %d" % reqs.size())
 	_check(ProceduralFoley.BATCH1_CUES.size() == 75, "batch1.foley_const_75")
 
 	var seen_digests: Dictionary = {}
 	var bad_hygiene := 0
 	var bad_loop := 0
 	var bad_oneshot_env := 0
+	var disk_count := 0
 	var proc_count := 0
 
-	for cue: StringName in reqs:
+	for cue_str: String in ProceduralFoley.BATCH1_CUES:
+		var cue := StringName(cue_str)
 		var info := bank.resolve_stream_info(cue, 0, 0, 0)
-		var st: AudioStream = info["stream"]
-		if String(info["source"]) == "procedural" and st is AudioStreamWAV:
+		if String(info["source"]) == "disk" and info["stream"] is AudioStreamMP3:
+			disk_count += 1
+		var entry := bank.get_entry(cue)
+		var wav := ProceduralFoley.synthesize_with_spec(entry, 0)
+		if wav != null:
 			proc_count += 1
 		else:
-			printerr("Batch-1 cue %s did not synthesize AudioStreamWAV (source=%s)" % [cue, info["source"]])
+			printerr("Batch-1 cue %s failed ProceduralFoley fallback synthesis" % cue)
 			continue
-		var wav := st as AudioStreamWAV
 		var stats := ProceduralFoley.inspect_pcm(wav)
 		var n := int(stats["samples"])
 		var peak := float(stats["peak_abs"])
@@ -211,6 +213,7 @@ func _test_all_75_batch1_procedural_and_hygiene(bank: SoundBank) -> void:
 		seen_digests[sha] = String(cue)
 		_batch1_digests.append("%s:%s" % [String(cue), sha])
 
+	_check(disk_count == 75, "batch1.all_75_loaded_from_disk_mp3", "got %d/75" % disk_count)
 	_check(proc_count == 75, "batch1.all_75_synthesized_wav", "got %d/75" % proc_count)
 	_check(bad_hygiene == 0, "batch1.zero_nan_clip_dc_hygiene", "bad=%d" % bad_hygiene)
 	_check(bad_loop == 0, "batch1.all_13_loops_seamless", "bad=%d" % bad_loop)
@@ -219,20 +222,20 @@ func _test_all_75_batch1_procedural_and_hygiene(bank: SoundBank) -> void:
 
 	# Cache hit check
 	var hit := bank.resolve_stream_info(&"wpn_swing_blade", 0, 0, 0)
-	_check(bool(hit["cached"]), "batch1.cache_hit")
+	_check(bool(hit["cached"]) and String(hit["source"]) == "disk", "batch1.cache_hit")
 
-	# Clear cache & re-synthesize sample across every category -> exact bit-identical SHA-256
+	# Re-synthesize sample across every category via ProceduralFoley -> exact bit-identical SHA-256
 	var probe_cues: Array[StringName] = [
 		&"step_grass", &"ui_level_unlock", &"wpn_swing_heavy", &"combat_parry",
 		&"spell_charge_impact", &"matter_fire_spread", &"actor_spirit_death", &"amb_temperate",
 	]
 	var before: Dictionary = {}
 	for pc: StringName in probe_cues:
-		before[pc] = ProceduralFoley.pcm_sha256(bank.get_stream(pc, 0, 0) as AudioStreamWAV)
+		before[pc] = ProceduralFoley.pcm_sha256(ProceduralFoley.synthesize_with_spec(bank.get_entry(pc), 0))
 	bank.clear_cache()
 	var rerun_match := 0
 	for pc: StringName in probe_cues:
-		var sha2 := ProceduralFoley.pcm_sha256(bank.get_stream(pc, 0, 0) as AudioStreamWAV)
+		var sha2 := ProceduralFoley.pcm_sha256(ProceduralFoley.synthesize_with_spec(bank.get_entry(pc), 0))
 		if sha2 == String(before[pc]):
 			rerun_match += 1
 	_check(rerun_match == probe_cues.size(), "batch1.clear_cache_bit_identical", "%d/%d" % [rerun_match, probe_cues.size()])
@@ -277,28 +280,30 @@ func _test_disk_drop_auto_upgrade(bank: SoundBank, scratch_dir: String) -> void:
 	# Synthesize a known distinct WAV and write it as a real RIFF PCM .wav file on disk
 	var custom_wav := ProceduralFoley.synthesize(&"ui_notice_chime", 12345, 0.25)
 	var custom_sha := ProceduralFoley.pcm_sha256(custom_wav)
-	var wav_path := sfx_dir.path_join("ui_click.wav")
+	var wav_path := sfx_dir.path_join("step_mud.wav")
 	_write_riff_wav(wav_path, custom_wav)
 
-	# Before override: ui_click resolves procedurally
+	# Before override: deferred extra cue step_mud resolves procedurally
 	bank.override_asset_dir = ""
 	bank.clear_cache()
-	var before := bank.resolve_stream_info(&"ui_click", 0, 0, 0)
+	var before := bank.resolve_stream_info(&"step_mud", 0, 0, 0)
 	_check(String(before["source"]) == "procedural", "upgrade.before_procedural")
 
-	# After dropping .wav into override dir: ui_click upgrades to disk automatically!
+	# After dropping .wav into override dir: step_mud upgrades to disk automatically!
 	bank.override_asset_dir = scratch_dir
 	bank.clear_cache()
-	var after := bank.resolve_stream_info(&"ui_click", 0, 0, 0)
+	var after := bank.resolve_stream_info(&"step_mud", 0, 0, 0)
 	_check(String(after["source"]) == "disk", "upgrade.after_disk", str(after["source"]))
 	var loaded_wav := after["stream"] as AudioStreamWAV
 	_check(loaded_wav != null and ProceduralFoley.pcm_sha256(loaded_wav) == custom_sha, "upgrade.loaded_exact_wav_bytes")
 
-	# Other Batch-1 cues remain procedural and existing sounds.json assets remain disk!
-	var other_b1 := bank.resolve_stream_info(&"ui_panel_open", 0, 0, 0)
+	# Other deferred extra cues remain procedural and promoted/legacy sounds.json assets remain disk!
+	var other_extra := bank.resolve_stream_info(&"clink_glass", 0, 0, 0)
 	var legacy_mp3 := bank.resolve_stream_info(&"page_turn", 0, 0, 0)
-	_check(String(other_b1["source"]) == "procedural", "upgrade.other_batch1_still_procedural")
+	var synth_mp3 := bank.resolve_stream_info(&"ui_panel_open", 0, 0, 0)
+	_check(String(other_extra["source"]) == "procedural", "upgrade.other_extra_still_procedural")
 	_check(String(legacy_mp3["source"]) == "disk", "upgrade.legacy_mp3_still_disk")
+	_check(String(synth_mp3["source"]) == "disk", "upgrade.batch1_mp3_on_disk")
 
 	bank.override_asset_dir = ""
 	bank.clear_cache()

@@ -348,13 +348,14 @@ def test_real_repo_passes_strict(tmp_path):
     payload = json.loads(out_js.read_text(encoding="utf-8"))
     assert payload["summary"]["errors"] == 0
     assert payload["summary"]["warnings"] == 0
-    assert payload["summary"]["existing_sounds"] == 71
-    assert payload["summary"]["existing_on_disk"] == 71
+    assert payload["summary"]["existing_sounds"] == 146
+    assert payload["summary"]["existing_on_disk"] == 146
     assert payload["summary"]["missing_assets"] == 0
     assert payload["summary"]["orphan_assets"] == 0
-    assert 60 <= payload["summary"]["requested_sounds"] <= 75
+    assert payload["summary"]["requested_sounds"] == 0
     for key in ("weapon_phases", "armour_materials", "spell_schools", "matter_reactions", "body_types", "biome_families", "ui_cues"):
         assert payload["coverage"][key]["uncovered"] == 0, f"uncovered items in {key}"
+        assert payload["coverage"][key]["existing"] == payload["coverage"][key]["total"], f"not on disk in {key}"
 
 
 def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
@@ -365,15 +366,22 @@ def test_real_repo_without_requests_reports_existing_gaps(tmp_path):
         "--assets", os.path.join(REPO, "game", "audio"),
         "--json", str(out_js),
     ])
-    assert rc == 0  # non-strict writes gap report and exits 0
+    assert rc == 0  # all 146 assets on disk satisfy every required domain even without --requests
     payload = json.loads(out_js.read_text(encoding="utf-8"))
+    assert payload["summary"]["errors"] == 0
+    assert payload["summary"]["warnings"] == 0
+    assert payload["summary"]["existing_sounds"] == 146
+    assert payload["summary"]["existing_on_disk"] == 146
     assert payload["summary"]["requested_sounds"] == 0
-    assert payload["coverage"]["weapon_phases"]["uncovered"] == 32
-    assert payload["coverage"]["spell_schools"]["uncovered"] == 18
-    assert payload["coverage"]["biome_families"]["existing"] == 1  # subterranean
-    assert payload["coverage"]["biome_families"]["uncovered"] == 11  # all 11 surface biome families
-    assert payload["coverage"]["ui_cues"]["existing"] == 1  # page_turn
-    assert payload["coverage"]["surfaces"]["existing"] == 7
+    assert payload["coverage"]["weapon_phases"]["uncovered"] == 0
+    assert payload["coverage"]["armour_materials"]["uncovered"] == 0
+    assert payload["coverage"]["spell_schools"]["uncovered"] == 0
+    assert payload["coverage"]["matter_reactions"]["uncovered"] == 0
+    assert payload["coverage"]["body_types"]["uncovered"] == 0
+    assert payload["coverage"]["biome_families"]["existing"] == 12
+    assert payload["coverage"]["biome_families"]["uncovered"] == 0
+    assert payload["coverage"]["ui_cues"]["existing"] == 7
+    assert payload["coverage"]["surfaces"]["existing"] == 11
 
 
 # --------------------------------------------------------------------------- negative tests

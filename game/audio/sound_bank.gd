@@ -5,9 +5,10 @@ extends Node
 ## caption dispatcher for RealmGDX (JOB-034, GAPS G-26 & G-33).
 ##
 ## Architecture:
-##   - Loads both game/audio/sounds.json (71 studio assets) and data/audio/sound_requests.json
-##     (75 Batch-1 cues via DataRoot) into a single lookup table with variant folding and
-##     semantic cover-tag indexing.
+##   - Loads both game/audio/sounds.json (146 on-disk MP3 assets: 71 studio dungeon + 75
+##     Batch-1 combat/magic/MatterSim/actor/surface/biome/UI cues) and optional pending cues
+##     from data/audio/sound_requests.json (via DataRoot) into a single lookup table with
+##     variant folding and semantic cover-tag indexing.
 ##   - Asset-first resolution: checks disk (.ogg, .wav, .mp3) under override/asset dirs first;
 ##     falls back seamlessly to cached deterministic ProceduralFoley AudioStreamWAV synthesis
 ##     so combat, magic, MatterSim, actors, biomes, and UI are never silent today and upgrade
@@ -391,6 +392,44 @@ func all_registered_cues() -> Array[StringName]:
 	out.append_array(_existing_order)
 	out.append_array(_request_order)
 	return out
+
+
+## Returns all registered cues matching `kind` ("sfx", "amb", "loop", "music") in deterministic order.
+func cues_by_kind(kind: String) -> Array[StringName]:
+	var want := kind.strip_edges().to_lower()
+	var out: Array[StringName] = []
+	for sname: StringName in all_registered_cues():
+		var entry: Dictionary = _entries.get(sname, {})
+		if String(entry.get("kind", "")) == want:
+			out.append(sname)
+	return out
+
+
+## Returns all registered cues matching audit `category` ("combat", "magic", "matter", "surface", "actor", "biome", "ui").
+func cues_by_category(category: String) -> Array[StringName]:
+	var want := category.strip_edges().to_lower()
+	var out: Array[StringName] = []
+	for sname: StringName in all_registered_cues():
+		var entry: Dictionary = _entries.get(sname, {})
+		if String(entry.get("category", "")).strip_edges().to_lower() == want:
+			out.append(sname)
+	return out
+
+
+## Returns the canonical on-disk MP3 path under `asset_base_dir` for `cue`.
+func asset_path_for(cue: StringName) -> String:
+	var norm := _apply_alias(cue)
+	var entry: Dictionary = _entries.get(norm, {})
+	if entry.is_empty() and _variants.has(norm):
+		var vlist: Array = _variants[norm]
+		if not vlist.is_empty():
+			norm = vlist[0]
+			entry = _entries.get(norm, {})
+	var kind := String(entry.get("kind", ""))
+	if kind == "":
+		kind = _infer_kind(String(norm))
+	var folder := String(KIND_FOLDER.get(kind, "sfx"))
+	return asset_base_dir.path_join(folder).path_join(String(norm) + ".mp3")
 
 
 func has_cue(cue: StringName) -> bool:
