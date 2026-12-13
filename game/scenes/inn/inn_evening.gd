@@ -88,6 +88,7 @@ var local_slot := 0
 var hud
 var menu
 var prefs
+var input_binder: InputBinder
 var panel: DialoguePanel
 var spell := 0
 var strong_door := {}
@@ -915,12 +916,20 @@ func _build_bubble() -> void:
 
 
 func _build_local_player() -> void:
-	prefs = PrefsT.load_prefs(0)
+	prefs = PrefsT.load_prefs(local_slot)
+	input_binder = InputBinder.new(true)
+	input_binder.load_slot(local_slot)
+	input_binder.sync_from_client_prefs(local_slot, prefs.store)
+	input_binder.apply_slot_to_input_map(local_slot)
 	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
 	a.face_yaw = a.rotation.y
-	pc = bubble.host.add_controller(a, local_slot, true, {"combat.style": prefs.combat_style})
+	pc = bubble.host.add_controller(a, local_slot, true, {
+		"combat.style": prefs.combat_style,
+		"prefs_store": prefs.store,
+		"input_binder": input_binder,
+	})
 	bubble.players[local_slot].source = pc.source     # one CommandSource (one client_seq) per slot
 	pc.cam.make_current()
 	if prefs.camera == "third_person":
@@ -947,6 +956,7 @@ func _build_local_player() -> void:
 		_dialogue_camera(panel.visible))
 	menu = MenuT.new()
 	menu.scene = self
+	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
 	add_child(menu)
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
@@ -967,13 +977,19 @@ func local_actor() -> RigActor:
 
 
 func _apply_prefs() -> void:
-	if pc == null:
+	if pc == null or prefs == null:
 		return
 	pc.combat.style = StringName(prefs.combat_style)
 	# content.gore is this player's pref, not world config: it reaches the host's dialogue for this player only
 	# through the slot's own prefs command, and the gibbet / hit particles here read it locally
 	pc._send(&"prefs", {"style": pc.combat.style, "gore": prefs.gore})
 	pc.set_view(&"tp" if prefs.camera == "third_person" else &"fp")
+	pc.bind_prefs(prefs.store, input_binder, false)
+	if input_binder != null:
+		input_binder.sync_from_client_prefs(local_slot, prefs.store)
+	PrefsT.apply_audio_buses(prefs.store, local_slot)
+	if menu != null:
+		menu.text_scale = float(prefs.get_pref("accessibility.text_size"))
 	set_gibbet_gore(prefs.gore)
 	prefs.save()
 
@@ -1393,49 +1409,64 @@ func interaction() -> Dictionary:
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
-	if event is InputEventMouseMotion and pc.input_enabled and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		# Mouse sensitivity (client pref): PlayerController applies its base rate; scale on top of it.
-		var k := float(prefs.mouse_sensitivity) - 1.0
-		if absf(k) > 0.001:
-			var rel: Vector2 = event.relative
-			pc.cam_yaw -= rel.x * PlayerController.SENS * k
-			pc.cam_pitch = clampf(pc.cam_pitch - rel.y * PlayerController.SENS * k, -1.45, 1.45)
-		return
-	if not (event is InputEventKey) or not event.pressed or event.echo:
-		return
-	var key: int = (event as InputEventKey).keycode
-	if key == KEY_ESCAPE:
-		if panel.visible:
+	if event.is_action_pressed(&"pause"):
+		if panel != null and panel.visible:
 			return
-		menu.open()
-		get_viewport().set_input_as_handled()
+		if menu != null:
+			menu.open()
+			get_viewport().set_input_as_handled()
 		return
-	if key == KEY_F1:
-		hud.toggle_help()
+	if event.is_action_pressed(&"toggle_help"):
+		if hud != null:
+			hud.toggle_help()
+			get_viewport().set_input_as_handled()
 		return
 	if not pc.input_enabled:
 		return
-	match key:
-		KEY_E:
-			var it := interaction()
-			match String(it.get("kind", "")):
-				"npc":
-					send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
-				"door":
-					send(&"use", {"target": "door:%d" % int(it.index)})
-		KEY_T:
-			var it := interaction()
-			if String(it.get("kind", "")) == "npc":
-				send(&"take_item", {"from": int(it.id), "item": "purse"})
-			elif String(it.get("kind", "")) == "strongbox":
-				send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})
-		KEY_G, KEY_H:
-			cast(key == KEY_H)
-		KEY_4, KEY_5, KEY_6:
-			spell = key - KEY_4
+	if event.is_action_pressed(&"interact"):
+		var it := interaction()
+		match String(it.get("kind", "")):
+			"npc":
+				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
+			"door":
+				send(&"use", {"target": "door:%d" % int(it.index)})
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"steal"):
+		var it := interaction()
+		if String(it.get("kind", "")) == "npc":
+			send(&"take_item", {"from": int(it.id), "item": "purse"})
+		elif String(it.get("kind", "")) == "strongbox":
+			send(&"take_item", {"from": int(bubble.props.takings.owner), "item": "takings"})
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"cast_bolt"):
+		cast(false)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"cast_touch"):
+		cast(true)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"spell_slot_1"):
+		spell = 0
+		if hud != null:
 			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
-		KEY_N:
-			send(&"request_compression", {"factor": 60.0, "until": "evening"})
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"spell_slot_2"):
+		spell = 1
+		if hud != null:
+			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"spell_slot_3"):
+		spell = 2
+		if hud != null:
+			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"spell_radial"):
+		spell = (spell + 1) % SPELLS.size()
+		if hud != null:
+			hud.add_caption("Spell: %s" % SPELLS[spell].name, "ui")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"rest_wait"):
+		send(&"request_compression", {"factor": 60.0, "until": "evening"})
+		get_viewport().set_input_as_handled()
 
 
 ## Casts the selected substance: the bolt at whatever the crosshair is on (a world point), or a touch.
