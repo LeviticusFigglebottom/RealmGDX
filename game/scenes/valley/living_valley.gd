@@ -1,9 +1,14 @@
 class_name LivingValley
 extends Node3D
-## Playable Entry Scene for Step 2 Integration — "The Living Valley" ("The Village Remembers").
-## 100% canonical game/ modules: DataRoot, GameSession, SaveGame Format-3 (.rlmsav), CommandOps,
-## ValleySurfaces, SwimController, NeedsSim, DungeonGrammar, M4StructureBuilder, QuestDirector,
-## PlayerQuestLog, ChronicleBook, WorldlineView, NoticeFeed, NoticeToastBar, UiSkin.
+## Playable Entry Scene for Step 2 & Step 6g — "The Living Valley" ("The Village Remembers").
+## 100% canonical game/ modules: DataRoot, GameSession, SaveGame Format-3 (.rlmsav), AutosaveManager,
+## CommandOps, ClientPrefsStore, InputBinder, SoundBank, WorldAudioBridge, CaptionStrip,
+## WorldHudOrchestrator (10-screen PlayerScreensHost + CalendarHud + NoticeToastBar + OnboardingOverlay
+## + DevConsole), ValleySurfaces, SwimController, NeedsSim, DungeonGrammar, M4StructureBuilder,
+## QuestDirector, PlayerQuestLog, ChronicleBook, WorldlineView, NoticeFeed, UiSkin.
+##
+## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO raw input key checks, ZERO raw RNG,
+## ZERO var_to_bytes/store_var, and 0-orphan clean teardown on return_to_menu().
 ##
 ## CLI automation flags (passed after `--`):
 ##   --check-boot               Verify Chronicle, ChronicleView, VoxelWorld, MatterSim, TerrainStreamer, VoxelNav (exit 0/1).
@@ -15,30 +20,71 @@ extends Node3D
 ##   deed=<name>                Optional deed before sweep: none | burn_granary | deliver_grain | kill_bandit_captain.
 ##   legacy=1                   Negative control: omit collision in sweep (must fail!).
 
+signal return_to_menu_requested
+
 const _DataRoot = preload("res://core/data_root.gd")
 const _ProcessPriority = preload("res://core/process_priority.gd")
 const _ValleyHUD = preload("res://scenes/valley/valley_hud.gd")
 const _ValleyPauseMenu = preload("res://scenes/valley/valley_pause_menu.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
 
+## Valley-specific shortcut actions registered lazily via OS.find_keycode_from_string()
+## whenever not already defined in Godot's InputMap (zero hardcoded key enums).
+const _VALLEY_SHORTCUT_SPECS: Array[Dictionary] = [
+	{"action": &"valley_chronicle_book", "keys": [{"name": "B"}]},
+	{"action": &"valley_worldline", "keys": [
+		{"name": "F8"},
+		{"name": "W", "shift": true},
+		{"name": "W", "ctrl": true},
+	]},
+	{"action": &"valley_deed_burn", "keys": [{"name": "F1"}]},
+	{"action": &"valley_deed_grain", "keys": [{"name": "F2"}]},
+	{"action": &"valley_deed_raiders", "keys": [{"name": "F3"}]},
+	{"action": &"valley_toggle_dungeon", "keys": [{"name": "F4"}]},
+	{"action": &"valley_cycle_hamlet", "keys": [{"name": "F5"}]},
+	{"action": &"valley_quick_save", "keys": [{"name": "F6"}]},
+]
+
 @export var valley_seed := 1
 @export var jump_in_year := 2
 @export var local_slot := 0
-## Optional quick-save path override (tests / tools); empty = user://realm_valley_quicksave.rlmsav.
+## Optional quick-save path override (tests / tools); empty = AutosaveManager quick.rlmsav slot.
 @export var quick_save_base := ""
+## Optional saves root override for AutosaveManager; empty = launcher saves_root or user://saves.
+@export var autosave_root := ""
+## Optional prefs/keybind storage directory override; empty = launcher prefs_dir or user://.
+@export var prefs_dir := ""
+## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
+@export var enable_autosave := true
 
+var return_to_menu_callback: Callable = Callable()
+var session_config: Dictionary = {}
+
+var prefs_store: ClientPrefsStore
+var input_binder: InputBinder
 var session: ValleySession
 var world: ValleyWorld
 var player_actor: RigActor
 var player_ctrl: PlayerController
+
+var sound_bank: SoundBank
+var audio_bridge: WorldAudioBridge
+var caption_layer: CanvasLayer
+var caption_strip: CaptionStrip
+
 var hud: _ValleyHUD
+var hud_orchestrator: WorldHudOrchestrator
 var pause_menu: _ValleyPauseMenu
+var autosave_manager: AutosaveManager
+var last_autosave_result: Dictionary = {}
 
 var _hamlet_idx := 0
 var _in_dungeon := false
 var _last_deed := "burn_granary"
 var _ready_done := false
+var _torn_down := false
 var _hud_accum := 0.0
+var _initial_load_path := ""
 
 var _check_boot := false
 var _sweep_mode := false
@@ -50,6 +96,38 @@ var _control_legacy := false
 
 func is_automated_mode() -> bool:
 	return _check_boot or _sweep_mode
+
+
+func can_return_to_menu() -> bool:
+	return return_to_menu_callback.is_valid() or not get_signal_connection_list(&"return_to_menu_requested").is_empty()
+
+
+func request_return_to_menu() -> void:
+	if return_to_menu_callback.is_valid():
+		return_to_menu_callback.call()
+	else:
+		return_to_menu_requested.emit()
+
+
+func apply_session_config(cfg: Dictionary) -> void:
+	session_config = cfg.duplicate(true)
+	if cfg.has("seed") and int(cfg["seed"]) > 0:
+		valley_seed = int(cfg["seed"])
+	if cfg.has("jump_in_year"):
+		jump_in_year = maxi(0, int(cfg["jump_in_year"]))
+	if cfg.has("slot") and InputBinder.is_valid_slot(int(cfg["slot"])):
+		local_slot = int(cfg["slot"])
+	var cfg_saves := String(cfg.get("saves_root", "")).strip_edges()
+	if cfg_saves != "":
+		autosave_root = cfg_saves
+	var cfg_prefs := String(cfg.get("prefs_dir", "")).strip_edges()
+	if cfg_prefs != "":
+		prefs_dir = cfg_prefs
+	var cfg_load := String(cfg.get("save_path", "")).strip_edges()
+	if cfg_load != "":
+		_initial_load_path = cfg_load
+	if cfg.has("enable_autosave"):
+		enable_autosave = bool(cfg["enable_autosave"])
 
 
 func current_camera_label() -> String:
@@ -99,9 +177,81 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 	get_tree().quit(exit_code)
 
 
+func _ensure_valley_actions() -> void:
+	for spec: Dictionary in _VALLEY_SHORTCUT_SPECS:
+		var action_id: StringName = spec["action"]
+		if InputMap.has_action(action_id):
+			continue
+		InputMap.add_action(action_id, InputBinder.DEFAULT_DEADZONE)
+		var keys: Array = spec.get("keys", [])
+		for kd_v: Variant in keys:
+			if not (kd_v is Dictionary):
+				continue
+			var kd: Dictionary = kd_v
+			var kc: Key = OS.find_keycode_from_string(String(kd.get("name", "")))
+			if kc == 0:
+				continue
+			var ev := InputEventKey.new()
+			ev.keycode = kc
+			ev.physical_keycode = kc
+			ev.shift_pressed = bool(kd.get("shift", false))
+			ev.ctrl_pressed = bool(kd.get("ctrl", false))
+			ev.alt_pressed = bool(kd.get("alt", false))
+			InputMap.action_add_event(action_id, ev)
+
+
+func _init_input_and_prefs() -> void:
+	if return_to_menu_callback.is_valid():
+		var host_obj: Object = return_to_menu_callback.get_object()
+		if host_obj != null:
+			if autosave_root == "" and host_obj.get("saves_root") is String:
+				var hs := String(host_obj.get("saves_root")).strip_edges()
+				if hs != "":
+					autosave_root = hs
+			if prefs_dir == "" and host_obj.get("prefs_dir") is String:
+				var hp := String(host_obj.get("prefs_dir")).strip_edges()
+				if hp != "":
+					prefs_dir = hp
+			if prefs_store == null and host_obj.get("prefs_store") is ClientPrefsStore:
+				prefs_store = host_obj.get("prefs_store") as ClientPrefsStore
+			if input_binder == null and host_obj.get("input_binder") is InputBinder:
+				input_binder = host_obj.get("input_binder") as InputBinder
+
+	if not InputBinder.is_valid_slot(local_slot):
+		local_slot = 0
+
+	if prefs_store == null:
+		prefs_store = ClientPrefsStore.new(true, "", prefs_dir)
+		if not is_automated_mode():
+			prefs_store.load_slot(local_slot)
+			prefs_store.load_host()
+
+	if input_binder == null:
+		input_binder = InputBinder.new(true, "", prefs_dir)
+		if is_automated_mode():
+			input_binder.register_defaults_to_input_map()
+		else:
+			input_binder.load_slot(local_slot)
+			input_binder.sync_from_client_prefs(local_slot, prefs_store)
+			input_binder.apply_slot_to_input_map(local_slot)
+	else:
+		PlayerController._ensure_actions(input_binder, local_slot, false)
+
+	_ensure_valley_actions()
+
+
+func _effective_saves_root() -> String:
+	var s := autosave_root.strip_edges()
+	if s != "":
+		return s
+	return AutosaveManager.DEFAULT_SAVES_ROOT
+
+
 func _ready() -> void:
+	var launched_from_menu := return_to_menu_callback.is_valid() or not session_config.is_empty()
 	var args := OS.get_cmdline_user_args()
-	_parse_cli_args(args)
+	if not launched_from_menu:
+		_parse_cli_args(args)
 
 	var prereq_err := _check_startup_prereqs()
 	if prereq_err != "":
@@ -113,12 +263,11 @@ func _ready() -> void:
 		return
 
 	_ProcessPriority.raise(args)
-	if _sweep_mode:
-		AudioServer.set_bus_mute(0, true)
+	_init_input_and_prefs()
 
 	session = ValleySession.new()
 	var boot_res := session.boot({
-		preset = "old_empire",
+		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
 		jump_in_year = jump_in_year,
 		player_slots = [local_slot],
@@ -126,6 +275,14 @@ func _ready() -> void:
 	if not bool(boot_res.get("ok", false)):
 		_fail_fast("REALM Living Valley: session boot failed: " + String(boot_res.get("error", "")), 1)
 		return
+
+	if _initial_load_path != "" and FileAccess.file_exists(_initial_load_path):
+		var init_ld := session.load_valley(_initial_load_path)
+		if bool(init_ld.get("ok", false)):
+			var loaded_idx := hamlet_index_for(session.active_settlement_id)
+			if loaded_idx >= 0:
+				_hamlet_idx = loaded_idx
+			session.slot_locations[local_slot] = session.active_settlement_id
 
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
@@ -139,23 +296,304 @@ func _ready() -> void:
 		build_dungeon = true,
 	})
 
+	_mount_audio_stack()
 	_spawn_local_player()
+	_mount_autosave()
+	_mount_hud_and_pause()
 
-	if DisplayServer.get_name() != "headless":
-		hud = _ValleyHUD.new()
-		hud.active_slot = local_slot
-		add_child(hud)
-		hud.bind_notice_feed(session.notice_feed, local_slot)
-		pause_menu = _ValleyPauseMenu.new()
-		pause_menu.scene = self
-		add_child(pause_menu)
-		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	if _sweep_mode:
+		AudioServer.set_bus_mute(0, true)
 
 	_ready_done = true
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _exit_tree() -> void:
+	prepare_for_teardown()
+
+
+## Clean idempotent teardown hook called both by RealmLauncher.return_to_menu() and _exit_tree().
+## Disconnects all audio/HUD/autosave hooks and drains background workers -> 0 orphan nodes / 0 leaks.
+func prepare_for_teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	_ready_done = false
+	set_process(false)
+	set_physics_process(false)
+	set_process_unhandled_input(false)
+
+	if is_inside_tree() and get_tree() != null and get_tree().paused:
+		get_tree().paused = false
+
+	if autosave_manager != null and autosave_manager.autosave_completed.is_connected(_on_autosave_completed):
+		autosave_manager.autosave_completed.disconnect(_on_autosave_completed)
+
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.detach_all()
+	if caption_strip != null and is_instance_valid(caption_strip):
+		caption_strip.unbind()
+		caption_strip.clear_captions()
+	if sound_bank != null and is_instance_valid(sound_bank):
+		sound_bank.unbridge_all_material_audio()
+
+	if hud_orchestrator != null and is_instance_valid(hud_orchestrator):
+		if hud_orchestrator.modal_state_changed.is_connected(_on_orchestrator_modal_state_changed):
+			hud_orchestrator.modal_state_changed.disconnect(_on_orchestrator_modal_state_changed)
+		if hud_orchestrator.suppression_changed.is_connected(_on_orchestrator_suppression_changed):
+			hud_orchestrator.suppression_changed.disconnect(_on_orchestrator_suppression_changed)
+		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.map_screen != null:
+			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
+
+	if world != null and is_instance_valid(world):
+		if world.terrain_streamer != null:
+			world.terrain_streamer.clear()
+		if world.stream_col != null:
+			world.stream_col.finish()
+		world.session = null
+
+	if session != null and session.swim != null:
+		session.swim.water_query = Callable()
+
+
+func _mount_audio_stack() -> void:
+	sound_bank = SoundBank.new()
+	sound_bank.name = "SoundBank"
+	add_child(sound_bank)
+	sound_bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, prefs_store, local_slot)
+
+	audio_bridge = WorldAudioBridge.new()
+	audio_bridge.name = "WorldAudioBridge"
+	add_child(audio_bridge)
+	audio_bridge.setup(sound_bank, prefs_store, local_slot, valley_seed)
+
+	caption_layer = CanvasLayer.new()
+	caption_layer.name = "CaptionLayer"
+	caption_layer.layer = 25
+	add_child(caption_layer)
+
+	caption_strip = CaptionStrip.new()
+	caption_strip.name = "CaptionStrip"
+	caption_strip.player_slot = local_slot
+	caption_strip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caption_layer.add_child(caption_strip)
+
+	audio_bridge.attach_caption_strip(caption_strip, local_slot)
+	if session != null and session.audio != null:
+		audio_bridge.attach_material_audio(session.audio)
+
+	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
+	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5)
+
+
+func _mount_autosave() -> void:
+	autosave_manager = AutosaveManager.new(prefs_store, _effective_saves_root(), true)
+	autosave_manager.autosave_completed.connect(_on_autosave_completed)
+
+
+func _mount_hud_and_pause() -> void:
+	hud = _ValleyHUD.new()
+	hud.name = "ValleyHUD"
+	hud.active_slot = local_slot
+	add_child(hud)
+
+	hud_orchestrator = WorldHudOrchestrator.new()
+	hud_orchestrator.name = "WorldHudOrchestrator"
+	hud_orchestrator.player_slot = local_slot
+	hud_orchestrator.manage_mouse_mode = false
+	add_child(hud_orchestrator)
+
+	# WorldHudOrchestrator owns the single NoticeToastBar (strictly below CalendarHud)
+	# while ValleyHUD stacks its Draidor Market Slate cleanly below the top-left Status Card.
+	hud.set_external_orchestrator_active(true)
+
+	pause_menu = _ValleyPauseMenu.new()
+	pause_menu.name = "ValleyPauseMenu"
+	pause_menu.scene = self
+	add_child(pause_menu)
+
+	_bind_hud_orchestrator()
+	hud_orchestrator.connect_pause_menu(pause_menu)
+	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
+	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
+
+	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+
+
+func _build_orchestrator_sites() -> Array:
+	var out: Array = []
+	if session == null or session.valley_map == null:
+		return out
+	var all_hids: Array[int] = []
+	for h: Dictionary in session.valley_map.hamlets:
+		all_hids.append(int(h["settlement_id"]))
+	for h: Dictionary in session.valley_map.hamlets:
+		var sid := int(h["settlement_id"])
+		var pos_m: Vector2 = h.get("pos_m", Vector2.ZERO)
+		var norm_p := Vector2(
+			clampf((pos_m.x + 1000.0) / 2000.0, 0.08, 0.92),
+			clampf((pos_m.y + 1000.0) / 2000.0, 0.08, 0.92)
+		)
+		var neighbors: Array[int] = []
+		for other_id: int in all_hids:
+			if other_id != sid:
+				neighbors.append(other_id)
+		out.append({
+			"id": sid,
+			"name": String(h.get("name", "Hamlet")),
+			"kind": "settlement",
+			"biome": String(h.get("biome", "temperate_meadow")).replace("_", " ").capitalize(),
+			"culture": String(h.get("culture", "hearthfolk")),
+			"pos": norm_p,
+			"roads": neighbors,
+			"population": int(h.get("population", 180)),
+			"is_current": (not _in_dungeon) and (sid == session.active_settlement_id),
+			"reachable": true,
+		})
+	for z: Dictionary in session.valley_map.zones:
+		var zpos: Vector2 = z.get("pos_m", Vector2.ZERO)
+		var znorm := Vector2(
+			clampf((zpos.x + 1000.0) / 2000.0, 0.08, 0.92),
+			clampf((zpos.y + 1000.0) / 2000.0, 0.08, 0.92)
+		)
+		var is_dung := String(z.get("kind", "")) == "dungeon"
+		out.append({
+			"id": 9900 + out.size(),
+			"name": String(z.get("name", "Zone")),
+			"kind": "dungeon" if is_dung else "landmark",
+			"biome": String(z.get("biome", "lakeland")).replace("_", " ").capitalize(),
+			"culture": "dark" if is_dung else "hearthfolk",
+			"pos": znorm,
+			"roads": [session.active_settlement_id],
+			"population": 0,
+			"is_current": is_dung and _in_dungeon,
+			"reachable": true,
+			"status": "Flooded Reliquary" if is_dung else "Wild",
+		})
+	return out
+
+
+func _build_orchestrator_market_state() -> Dictionary:
+	if session == null:
+		return {}
+	var sid := session.active_settlement_id
+	var pb := session.price_board(sid)
+	var goods: Array = []
+	for r: Dictionary in pb.get("goods", []):
+		var gsn := StringName(String(r.get("theme_id", "grain")))
+		goods.append({
+			"id": String(r.get("theme_id", "grain")),
+			"label": String(r.get("label", "Grain")),
+			"base_cp": int(ValleySurfaces.BASE_PRICES.get(gsn, 12)),
+			"price_cp": int(r.get("shop_buy_cp", 12)),
+			"index_ratio": float(r.get("index_ratio", 1.0)),
+			"stock": maxi(1, int(round(float(r.get("stock", 20.0)) / 50.0))),
+			"cause": String(r.get("band", "fair")),
+		})
+	return {
+		"settlement_id": sid,
+		"merchant_id": 3001 + _hamlet_idx,
+		"market_name": "%s Market Slate" % session.settlement_name(sid),
+		"merchant_name": "%s Factor" % session.settlement_name(sid),
+		"culture": session.settlement_culture(sid),
+		"licence": "Valley Charter · %s" % session.settlement_name(sid),
+		"is_market_day": true,
+		"is_fence": false,
+		"closed": false,
+		"merchant_coin": 420,
+		"goods": goods,
+	}
+
+
+func _bind_hud_orchestrator() -> void:
+	if hud_orchestrator == null or session == null:
+		return
+	var sid := session.active_settlement_id
+	var sname := session.settlement_name(sid)
+	var cult := session.settlement_culture(sid)
+	var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
+	var ctx := {
+		"player_slot": local_slot,
+		"actor_id": actor_id,
+		"game_session": session.game_session,
+		"chronicle": session.chronicle,
+		"notice_feed": session.notice_feed,
+		"quest_log": session.quest_log,
+		"command_bus": session.game_session.bus if session.game_session != null else null,
+		"prefs_store": prefs_store,
+		"input_binder": input_binder,
+		"settlement_id": sid,
+		"place_name": "Hollowbone Barrow" if _in_dungeon else sname,
+		"origin_culture": cult,
+		"settlement_culture": cult,
+		"is_dark_place": _in_dungeon,
+		"is_rot_site": false,
+		"sites": _build_orchestrator_sites(),
+		"market_state": _build_orchestrator_market_state(),
+		"travel_callback": Callable(self, &"_on_map_travel_requested"),
+		"opening_hook": "Every deed in %s ripples across prices, rumours, the Chronicle, and the square." % sname,
+		"storage_dir": prefs_dir,
+		"save_dir": _effective_saves_root(),
+		"manage_mouse_mode": false,
+	}
+	hud_orchestrator.bind_world(ctx)
+	if hud_orchestrator.dev_console != null:
+		hud_orchestrator.dev_console.register_callback("on_tick", func(_delta: int, new_tick: int) -> void:
+			if hud_orchestrator != null:
+				hud_orchestrator.update_calendar_from_tick(new_tick, "Hollowbone Barrow" if _in_dungeon else session.settlement_name(), {})
+			if hud != null:
+				hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		)
+		hud_orchestrator.dev_console.register_callback("on_deed", func(sl: int, dk: String, _dctx: Dictionary) -> void:
+			if sl == local_slot and hud_orchestrator != null and hud_orchestrator.notice_toast_bar != null:
+				hud_orchestrator.notice_toast_bar.poll()
+			if world != null and dk != "":
+				world.apply_deed_voxel_update(dk)
+			if hud != null:
+				hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		)
+
+
+func _refresh_orchestrator_context() -> void:
+	if hud_orchestrator == null or session == null:
+		return
+	var sid := session.active_settlement_id
+	var sname := "Hollowbone Barrow" if _in_dungeon else session.settlement_name(sid)
+	var cult := session.settlement_culture(sid)
+	hud_orchestrator.set_culture_context(cult, cult, _in_dungeon, false)
+	if session.chronicle != null:
+		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, {})
+	if hud_orchestrator.screens_host != null:
+		if hud_orchestrator.screens_host.map_screen != null:
+			hud_orchestrator.screens_host.map_screen.set_sites(_build_orchestrator_sites())
+		if hud_orchestrator.screens_host.chronicle_screen != null:
+			hud_orchestrator.screens_host.chronicle_screen.set_settlement(sid)
+		if hud_orchestrator.screens_host.market_screen != null:
+			var actor_id := int(session.game_session.slots.person_of(local_slot)) if session.game_session != null else (1001 + local_slot)
+			hud_orchestrator.screens_host.market_screen.bind(
+				local_slot, null, _build_orchestrator_market_state(),
+				session.chronicle, session.notice_feed,
+				session.game_session.bus if session.game_session != null else null,
+				actor_id, cult, _in_dungeon, false
+			)
+
+
+func _on_map_travel_requested(target_site_id: int) -> void:
+	if session == null:
+		return
+	var idx := hamlet_index_for(target_site_id)
+	if idx >= 0 and idx != _hamlet_idx:
+		if hud_orchestrator != null:
+			hud_orchestrator.close_screens()
+		_travel_to_hamlet(idx)
+	elif target_site_id >= 9900:
+		if hud_orchestrator != null:
+			hud_orchestrator.close_screens()
+		if not _in_dungeon:
+			action_toggle_dungeon()
 
 
 func _run_boot_check() -> void:
@@ -180,13 +618,39 @@ func _run_boot_check() -> void:
 	get_tree().quit(0 if ok else 1)
 
 
+func _resolve_valley_surface(actor: RigActor, at: Vector3) -> int:
+	if actor != null and actor.in_water:
+		return VoxelPalette.Surface.SEEP
+	if _in_dungeon:
+		return VoxelPalette.Surface.STONE
+	if world == null or world.volume == null or world.pal == null:
+		return VoxelPalette.Surface.SOIL
+	var vp := world.vox(at)
+	var vx := clampi(floori(vp.x), 0, ValleyWorld.NX - 1)
+	var vz := clampi(floori(vp.z), 0, ValleyWorld.NZ - 1)
+	var vy := clampi(floori(vp.y) - 1, 0, ValleyWorld.NY - 1)
+	var vid := world.volume.get_voxel(vx, vy, vz)
+	if vid == 0 and vy > 0:
+		vid = world.volume.get_voxel(vx, vy - 1, vz)
+	if vid > 0 and vid < world.pal._entries.size():
+		var entry: Array = world.pal._entries[vid]
+		if entry.size() > 3:
+			return int(entry[3])
+	return VoxelPalette.Surface.SOIL
+
+
 func _spawn_local_player() -> void:
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.queue_free()
 	if player_actor != null and is_instance_valid(player_actor):
+		if audio_bridge != null and is_instance_valid(audio_bridge):
+			audio_bridge.detach_actor(player_actor)
+			if session != null and session.swim != null:
+				audio_bridge.detach_swim(session.swim)
 		if world != null:
 			world.remove_player_body(player_actor)
 		player_actor.queue_free()
+
 	var sp: Vector3i = world.anchors.spawn_road
 	var spawn_w := world.world_pos(Vector3(float(sp.x) + 0.5, float(sp.y) + 0.35, float(sp.z) + 0.5))
 	var mat := StandardMaterial3D.new()
@@ -202,7 +666,21 @@ func _spawn_local_player() -> void:
 	player_ctrl = PlayerController.new()
 	player_ctrl.cameras = DisplayServer.get_name() != "headless"
 	add_child(player_ctrl)
-	player_ctrl.attach(player_actor, null, local_slot)
+	player_ctrl.attach(player_actor, null, local_slot, {
+		"prefs_store": prefs_store,
+		"input_binder": input_binder,
+	})
+
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.attach_actor(player_actor, "humanoid", "flesh", Callable(self, &"_resolve_valley_surface"))
+		if session != null and session.swim != null:
+			audio_bridge.attach_swim(session.swim, player_actor)
+
+	# Keep HUD orchestrator and pause menu at the end of the tree so modal _unhandled_input runs first.
+	if hud_orchestrator != null and is_instance_valid(hud_orchestrator):
+		move_child(hud_orchestrator, -1)
+	if pause_menu != null and is_instance_valid(pause_menu):
+		move_child(pause_menu, -1)
 
 
 func _process(dt: float) -> void:
@@ -220,10 +698,29 @@ func _process(dt: float) -> void:
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
 	world.pump_streamer(1, 2000)
+
+	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
+	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
+		var combat_busy := player_actor != null and is_instance_valid(player_actor) \
+			and player_actor.fsm != null and player_actor.fsm.is_attack()
+		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
+		autosave_manager.tick_timer(dt, session.game_session)
+		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
+			autosave_manager.flush_pending(session.game_session, {
+				"label": "%s (Autosave)" % session.settlement_name(),
+			})
+
 	_hud_accum += dt
-	if _hud_accum >= 0.25 and hud != null:
+	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
-		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		if hud != null:
+			hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		if hud_orchestrator != null and session.chronicle != null:
+			hud_orchestrator.update_calendar_from_chronicle(
+				session.chronicle,
+				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
+				{}
+			)
 
 
 func toggle_camera_view() -> void:
@@ -233,26 +730,146 @@ func toggle_camera_view() -> void:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
 
-func _set_overlay_mouse(open_state: bool) -> void:
+# ================================================================== Modal & Mutual Suppression Sync
+
+func _is_any_modal_open() -> bool:
+	var p_open := pause_menu != null and pause_menu.visible
+	var h_open := hud != null and hud.is_any_overlay_open()
+	var o_open := hud_orchestrator != null and hud_orchestrator.is_any_modal_open()
+	return p_open or h_open or o_open
+
+
+func sync_modal_input_state(recapture_mouse := true) -> void:
+	var pause_open := pause_menu != null and pause_menu.visible
+	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
+	var orch_modal_open := hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open())
+	var any_modal := pause_open or valley_overlay_open or orch_modal_open
+
+	if hud != null:
+		hud.set_suppressed(pause_open or orch_modal_open)
+
+	if hud_orchestrator != null:
+		if hud_orchestrator.onboarding_overlay != null:
+			hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"valley_overlay", valley_overlay_open)
+		if hud_orchestrator.notice_toast_bar != null:
+			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
+		if hud_orchestrator.screens_host != null:
+			hud_orchestrator.screens_host.input_enabled = (not pause_open) and (not valley_overlay_open) and (not hud_orchestrator.is_dev_console_open())
+
+	if caption_strip != null:
+		caption_strip.set_suppressed(pause_open)
+
 	if player_ctrl != null:
-		player_ctrl.input_enabled = not open_state
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if open_state else Input.MOUSE_MODE_CAPTURED
+		player_ctrl.input_enabled = not any_modal
+
+	if DisplayServer.get_name() != "headless" and not is_automated_mode():
+		if any_modal:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif recapture_mouse:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	if sl != local_slot:
+		return
+	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+		if hud != null and hud.is_any_overlay_open():
+			hud.close_all_overlays()
+	sync_modal_input_state(true)
+
+
+func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
+	if sl != local_slot:
+		return
+	sync_modal_input_state(true)
+
+
+func action_open_realm_hub(screen_id: StringName = &"journal") -> bool:
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator == null:
+		return false
+	var ok := hud_orchestrator.open_screen(screen_id)
+	sync_modal_input_state(true)
+	return ok
 
 
 func action_toggle_book() -> void:
-	if hud != null:
-		_set_overlay_mouse(hud.toggle_chronicle_book(session))
+	if hud == null:
+		return
+	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+	hud.toggle_chronicle_book(session)
+	sync_modal_input_state(true)
 
 
 func action_toggle_worldline() -> void:
-	if hud != null:
-		_set_overlay_mouse(hud.toggle_worldline(session, _last_deed))
+	if hud == null:
+		return
+	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+	hud.toggle_worldline(session, _last_deed)
+	sync_modal_input_state(true)
 
 
 func action_toggle_map() -> void:
+	if hud == null:
+		return
+	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+		hud_orchestrator.close_screens()
+		hud_orchestrator.set_dev_console_open(false)
+	hud.toggle_local_map(session)
+	sync_modal_input_state(true)
+
+
+# ================================================================== Gameplay Actions & Autosave
+
+func _on_autosave_completed(result: Dictionary) -> void:
+	last_autosave_result = result.duplicate(false)
+
+
+func request_valley_autosave(trigger: String, label: String = "", flush_now: bool = true, opts: Dictionary = {}) -> Dictionary:
+	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
+		return {"ok": false, "saved": false, "reason": "disabled"}
+	var eff_label := label if label != "" else "%s (%s)" % [session.settlement_name(), trigger]
+	var req_opts := {
+		"session": session.game_session,
+		"label": eff_label,
+	}
+	if opts.has("force"):
+		req_opts["force"] = bool(opts["force"])
+	if opts.has("now_s"):
+		req_opts["now_s"] = float(opts["now_s"])
+	var req := autosave_manager.request_autosave(trigger, req_opts)
+	if not flush_now or not bool(req.get("queued", false)):
+		return req
+	return flush_valley_autosave(eff_label, opts)
+
+
+func flush_valley_autosave(label: String = "", opts: Dictionary = {}) -> Dictionary:
+	if autosave_manager == null or session == null or session.game_session == null or not enable_autosave or is_automated_mode():
+		return {"ok": false, "saved": false, "reason": "disabled"}
+	var fl_opts := opts.duplicate(true)
+	if label != "":
+		fl_opts["label"] = label
+	return autosave_manager.flush_pending(session.game_session, fl_opts)
+
+
+func _poll_active_notice_bar(now_ms: int = -1) -> int:
+	if hud_orchestrator != null and hud_orchestrator.notice_toast_bar != null:
+		return hud_orchestrator.notice_toast_bar.poll(now_ms)
 	if hud != null:
-		_set_overlay_mouse(hud.toggle_local_map(session))
+		return hud.poll_notices(now_ms)
+	return 0
+
+
+func _show_active_arrival_digest(items: Array, settlement_name: String, settlement_culture: String) -> void:
+	if hud_orchestrator != null and hud_orchestrator.notice_toast_bar != null:
+		hud_orchestrator.notice_toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
+	elif hud != null:
+		hud.show_arrival_digest(items, settlement_name, settlement_culture)
 
 
 func action_perform_deed(deed_kind: String) -> void:
@@ -260,10 +877,18 @@ func action_perform_deed(deed_kind: String) -> void:
 	var res := session.perform_deed(local_slot, deed_kind, {advance_days = 3})
 	if bool(res.get("ok", false)):
 		world.apply_deed_voxel_update(deed_kind)
+		if deed_kind == "burn_granary" and audio_bridge != null and is_instance_valid(audio_bridge):
+			var g_pos := world.world_pos(Vector3(world.anchors.get("granary_yard", Vector3i(576, ValleyWorld.GROUND_Y + 1, 294))))
+			audio_bridge.on_fire_event(&"ignite", g_pos, local_slot)
+		_poll_active_notice_bar(int(session.chronicle.call(&"get_tick")) * 1000)
+		_refresh_orchestrator_context()
+		if hud_orchestrator != null and hud_orchestrator.onboarding_overlay != null:
+			hud_orchestrator.onboarding_overlay.record_action(local_slot, "submit_deed")
 		if hud != null:
-			hud.poll_notices(int(session.chronicle.call(&"get_tick")) * 1000)
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			hud.show_toast("Deed Applied: %s — Prices, Chronicle, Map & Voxels updated!" % deed_kind.replace("_", " ").capitalize())
+		if deed_kind != "none":
+			request_valley_autosave(AutosaveManager.TRIGGER_DEED_MAJOR, "Deed: %s @ %s" % [deed_kind, session.settlement_name()], false)
 	elif hud != null:
 		hud.show_toast("Deed skipped: " + String(res.get("error", "")))
 
@@ -274,28 +899,45 @@ func action_toggle_dungeon() -> void:
 	_in_dungeon = not _in_dungeon
 	if _in_dungeon:
 		world.teleport_player(player_actor, world.dungeon_entrance_world())
+		if audio_bridge != null and is_instance_valid(audio_bridge):
+			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0)
+		if caption_strip != null and is_instance_valid(caption_strip):
+			caption_strip.set_dark_override(true, false)
+		_refresh_orchestrator_context()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
+		request_valley_autosave(AutosaveManager.TRIGGER_DUNGEON_ENTRY, "Entered Hollowbone Barrow", true)
 	else:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
+		if audio_bridge != null and is_instance_valid(audio_bridge):
+			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0)
+		if caption_strip != null and is_instance_valid(caption_strip):
+			caption_strip.set_dark_override(false, false)
+		_refresh_orchestrator_context()
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
 
 
-func action_cycle_hamlet() -> void:
-	_hamlet_idx = (_hamlet_idx + 1) % session.valley_map.hamlets.size()
+func _travel_to_hamlet(next_idx: int) -> void:
+	_hamlet_idx = clampi(next_idx, 0, session.valley_map.hamlets.size() - 1)
 	var h: Dictionary = session.valley_map.hamlets[_hamlet_idx]
 	session.active_settlement_id = int(h["settlement_id"])
 	var arrival_items := session.arrive_at_settlement(local_slot, session.active_settlement_id)
 	session.sync_all()
 	_rebuild_world_for_hamlet(_hamlet_idx)
+	if not arrival_items.is_empty():
+		_show_active_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 	if hud != null:
-		if not arrival_items.is_empty():
-			hud.show_arrival_digest(arrival_items, String(h["name"]), String(h.get("culture", "hearthfolk")))
 		hud.show_toast("Travelled to %s (%s)" % [String(h["name"]), String(h["biome"])])
+	request_valley_autosave(AutosaveManager.TRIGGER_TRAVEL, "Travelled to %s" % String(h["name"]), true)
+
+
+func action_cycle_hamlet() -> void:
+	var next_idx := (_hamlet_idx + 1) % session.valley_map.hamlets.size()
+	_travel_to_hamlet(next_idx)
 
 
 func _rebuild_world_for_hamlet(idx: int) -> void:
@@ -307,6 +949,11 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		build_dungeon = true,
 	})
 	_spawn_local_player()
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.2)
+	if caption_strip != null and is_instance_valid(caption_strip):
+		caption_strip.set_dark_override(false, false)
+	_refresh_orchestrator_context()
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
@@ -316,6 +963,18 @@ func hamlet_index_for(settlement_id: int) -> int:
 		if int(session.valley_map.hamlets[i]["settlement_id"]) == settlement_id:
 			return i
 	return -1
+
+
+func action_rest_tavern() -> Dictionary:
+	if session == null:
+		return {"ok": false}
+	session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
+	session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
+	session.surfaces.flush()
+	if hud != null:
+		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")
+	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
 
 
 func action_context_interact() -> void:
@@ -328,11 +987,7 @@ func action_context_interact() -> void:
 	if pos.distance_to(portal_w) < 6.0 or _in_dungeon:
 		action_toggle_dungeon()
 	elif pos.distance_to(tavern_w) < 8.0:
-		session.surfaces.submit(local_slot, &"rent_room", {inn_id = &"sunken_flagon", nights = 1})
-		session.surfaces.submit(local_slot, &"rest", {kind = &"sleep", hours = 8})
-		session.surfaces.flush()
-		if hud != null:
-			hud.show_toast("Rented Tavern Room & Rested 8h — Warm, Dry & Restored!")
+		action_rest_tavern()
 	elif pos.distance_to(smithy_w) < 8.0:
 		session.surfaces.submit(local_slot, &"day_labour", {workplace = &"smithy"})
 		session.surfaces.flush()
@@ -348,10 +1003,19 @@ func action_context_interact() -> void:
 func quick_save_path() -> String:
 	if quick_save_base != "":
 		return ValleySession.normalize_save_path(quick_save_base)
+	if autosave_manager != null and session != null and session.game_session != null:
+		var qm := autosave_manager.quicksave_slot_path(session.game_session.world_id)
+		if bool(qm.get("ok", false)):
+			return String(qm["path"])
 	return ProjectSettings.globalize_path("user://realm_valley_quicksave.rlmsav")
 
 
 func action_quick_save(quiet := false) -> Dictionary:
+	if session != null and session.game_session != null and AutosaveManager.is_ironman_session(session.game_session):
+		var err_res := {"ok": false, "code": "ironman", "error": "quicksave is disabled in ironman mode"}
+		if hud != null:
+			hud.show_toast("Quick Save disabled in Ironman mode")
+		return err_res
 	var res := session.save_valley(quick_save_path(), session.last_voxel_state_summary, {save_kind = SaveGame.SAVE_KIND_QUICK})
 	if not bool(res.get("ok", false)) and not quiet:
 		push_warning("REALM Living Valley: quick save failed: " + String(res.get("error", "")))
@@ -374,6 +1038,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
 		_rebuild_world_for_hamlet(idx)
+		_bind_hud_orchestrator()
 		if hud != null:
 			hud.show_toast("Loaded (.rlmsav v%d, hash %s)" % [
 				int(res.get("format_version", 3)),
@@ -387,39 +1052,57 @@ func action_quick_load(quiet := false) -> Dictionary:
 	return res
 
 
+static func _action_pressed(event: InputEvent, action_id: StringName, exact_match := false) -> bool:
+	return InputMap.has_action(action_id) and event.is_action_pressed(action_id, false, exact_match)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or is_automated_mode() or not (event is InputEventKey):
+	if not _ready_done or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		return
-	match ke.keycode:
-		KEY_B: action_toggle_book()
-		KEY_W:
-			if hud != null and hud.is_any_overlay_open():
-				return
-			if ke.ctrl_pressed or ke.shift_pressed:
-				action_toggle_worldline()
-			else:
-				return
-		KEY_F8: action_toggle_worldline()
-		KEY_M: action_toggle_map()
-		KEY_E: action_context_interact()
-		KEY_F1: action_perform_deed("burn_granary")
-		KEY_F2: action_perform_deed("deliver_grain")
-		KEY_F3: action_perform_deed("kill_bandit_captain")
-		KEY_F4: action_toggle_dungeon()
-		KEY_F5: action_cycle_hamlet()
-		KEY_F6: action_quick_save()
-		KEY_F9: action_quick_load()
-		KEY_H:
-			if hud != null:
-				hud.show_hints = not hud.show_hints
-				hud.refresh(session, world, current_camera_label(), _in_dungeon)
-		_:
-			return
+
+	if _action_pressed(event, &"valley_chronicle_book"):
+		action_toggle_book()
+		get_viewport().set_input_as_handled()
+		return
+	if _action_pressed(event, &"valley_worldline", true):
+		action_toggle_worldline()
+		get_viewport().set_input_as_handled()
+		return
+
+	if hud != null and hud.is_any_overlay_open():
+		if hud_orchestrator == null and _action_pressed(event, &"open_map"):
+			action_toggle_map()
+			get_viewport().set_input_as_handled()
+		return
+
+	if hud_orchestrator == null and _action_pressed(event, &"open_map"):
+		action_toggle_map()
+	elif _action_pressed(event, &"interact"):
+		action_context_interact()
+	elif _action_pressed(event, &"valley_deed_burn"):
+		action_perform_deed("burn_granary")
+	elif _action_pressed(event, &"valley_deed_grain"):
+		action_perform_deed("deliver_grain")
+	elif _action_pressed(event, &"valley_deed_raiders"):
+		action_perform_deed("kill_bandit_captain")
+	elif _action_pressed(event, &"valley_toggle_dungeon"):
+		action_toggle_dungeon()
+	elif _action_pressed(event, &"valley_cycle_hamlet"):
+		action_cycle_hamlet()
+	elif _action_pressed(event, &"valley_quick_save") or _action_pressed(event, &"quick_save"):
+		action_quick_save()
+	elif _action_pressed(event, &"quick_load"):
+		action_quick_load()
+	elif _action_pressed(event, &"debug_toggle_hints"):
+		if hud != null:
+			hud.show_hints = not hud.show_hints
+			hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	else:
+		return
 	get_viewport().set_input_as_handled()
 
 

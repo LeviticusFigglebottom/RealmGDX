@@ -13,6 +13,7 @@ const _WorldlineView = preload("res://ui/worldline_view.gd")
 var active_slot: int = 0
 var show_hints: bool = true
 var text_scale: float = 1.0
+var external_orchestrator_active: bool = false
 
 var toast_bar: _NoticeToastBar
 
@@ -20,6 +21,7 @@ var _hud_skin_id: String = "neutral"
 var _market_skin_id: String = "hearthfolk"
 var _in_dungeon: bool = false
 var _culture_id: String = "hearthfolk"
+var _external_suppressed: bool = false
 
 var _tl_panel: PanelContainer
 var _eyebrow_lbl: Label
@@ -55,16 +57,23 @@ func _ready() -> void:
 	_build_hud()
 	_apply_skins()
 	var vp := get_viewport()
-	if vp != null:
+	if vp != null and not vp.size_changed.is_connected(_on_viewport_resized):
 		vp.size_changed.connect(_on_viewport_resized)
 	_layout()
+	_sync_ambient_visibility()
+
+
+func _exit_tree() -> void:
+	var vp := get_viewport()
+	if vp != null and vp.size_changed.is_connected(_on_viewport_resized):
+		vp.size_changed.disconnect(_on_viewport_resized)
 
 
 func _viewport_size() -> Vector2:
 	var vp := get_viewport()
 	if vp != null:
 		var sz := vp.get_visible_rect().size
-		if sz.x > 0.0 and sz.y > 0.0:
+		if sz.x >= 320.0 and sz.y >= 240.0:
 			return sz
 	return Vector2(1600.0, 900.0)
 
@@ -87,29 +96,68 @@ func close_all_overlays() -> void:
 		_wl_modal.visible = false
 	if _map_modal != null:
 		_map_modal.visible = false
+	_sync_ambient_visibility()
+
+
+func set_external_orchestrator_active(active: bool) -> void:
+	external_orchestrator_active = active
 	if toast_bar != null:
-		toast_bar.set_suppressed(false)
+		toast_bar.auto_poll = not active
+		if active:
+			toast_bar.clear_toasts()
+			toast_bar.set_suppressed(true)
+	_layout()
+	_sync_ambient_visibility()
 
 
 func set_suppressed(on: bool) -> void:
+	_external_suppressed = on
+	_sync_ambient_visibility()
+
+
+func is_ambient_suppressed() -> bool:
+	return _external_suppressed or is_any_overlay_open()
+
+
+func _sync_ambient_visibility() -> void:
+	var hide_ambient := _external_suppressed or is_any_overlay_open()
+	if _tl_panel != null:
+		_tl_panel.visible = not hide_ambient
+	if _market_panel != null:
+		_market_panel.visible = not hide_ambient
+	if _hints_panel != null:
+		_hints_panel.visible = show_hints and (not hide_ambient)
+	if _status_toast_panel != null:
+		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
 	if toast_bar != null:
-		toast_bar.set_suppressed(on or is_any_overlay_open())
+		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
+
+
+func ambient_panel_rects() -> Dictionary:
+	var out: Dictionary = {}
+	if _tl_panel != null and _tl_panel.visible:
+		out["status_card"] = Rect2(_tl_panel.position, _tl_panel.size)
+	if _market_panel != null and _market_panel.visible:
+		out["market_board"] = Rect2(_market_panel.position, _market_panel.size)
+	if _hints_panel != null and _hints_panel.visible:
+		out["hotkey_strip"] = Rect2(_hints_panel.position, _hints_panel.size)
+	return out
 
 
 func bind_notice_feed(feed: NoticeFeed, slot: int) -> void:
 	active_slot = slot
-	if toast_bar != null and feed != null:
+	if toast_bar != null and feed != null and not external_orchestrator_active:
 		toast_bar.bind_feed(feed, slot)
 
 
 func poll_notices(now_ms: int = -1) -> int:
-	if toast_bar != null:
+	if toast_bar != null and not external_orchestrator_active:
 		return toast_bar.poll(now_ms)
 	return 0
 
 
 func show_arrival_digest(items: Array, settlement_name: String, settlement_culture: String) -> void:
-	if toast_bar != null:
+	if toast_bar != null and not external_orchestrator_active:
 		toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
 
 
@@ -117,9 +165,9 @@ func show_toast(msg: String, duration := 3.8) -> void:
 	if _status_toast_panel == null:
 		return
 	_status_toast_lbl.text = msg
-	_status_toast_panel.visible = true
 	_status_toast_timer = duration
 	_layout()
+	_sync_ambient_visibility()
 
 
 func _process(dt: float) -> void:
@@ -357,7 +405,12 @@ func _layout() -> void:
 		_market_panel.custom_minimum_size = Vector2(mw, 0.0)
 		_market_panel.reset_size()
 		var mh_actual := maxf(180.0, _market_panel.size.y)
-		_market_panel.position = Vector2(18.0, hint_top - mh_actual - 12.0)
+		if external_orchestrator_active and _tl_panel != null:
+			# Stack cleanly beneath the top-left Status Card so bottom-left OnboardingOverlay has ZERO overlap.
+			var tl_h := maxf(116.0, maxf(_tl_panel.get_combined_minimum_size().y, _tl_panel.size.y))
+			_market_panel.position = Vector2(18.0, _tl_panel.position.y + tl_h + 12.0)
+		else:
+			_market_panel.position = Vector2(18.0, hint_top - mh_actual - 12.0)
 
 	if _status_toast_panel != null:
 		var sw := clampf(vs.x * 0.40, 420.0, 680.0)
@@ -421,9 +474,9 @@ func refresh(session: ValleySession, world: ValleyWorld, cam_label: String, in_d
 		water_tag,
 	]
 
-	_hints_panel.visible = show_hints
 	if show_hints:
-		_hints_lbl.text = "WASD Move · V Cam · E Interact · B Chronicle · F8 Worldline · M Map/Quests · F1 Burn · F2 Grain · F3 Raiders · F4 Dungeon · F5 Travel · F6/F9 Save/Load · Esc Menu"
+		_hints_lbl.text = "WASD Move · V Cam · E Interact · J/I/M/K/L Hub · B Book · F8 Worldline · ` Console · F1-F3 Deeds · F4 Dungeon · F5 Travel · F6/F9 Save/Load · Esc Menu"
+	_sync_ambient_visibility()
 
 	# Update Culture-Skinned Bottom-Left Market Price Board
 	var pb := session.price_board(sid)
@@ -476,12 +529,10 @@ func toggle_chronicle_book(session: ValleySession) -> bool:
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
-		var data := session.build_chronicle_book(active_slot, session.active_settlement_id)
-		_book_ctrl.open_book(data, active_slot, session.quest_log)
+		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
 		_book_modal.visible = true
-		if toast_bar != null:
-			toast_bar.set_suppressed(true)
 		_layout()
+		_sync_ambient_visibility()
 	return _book_modal.visible
 
 
@@ -502,9 +553,8 @@ func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bo
 		})
 		_wl_ctrl.display_report(rep)
 		_wl_modal.visible = true
-		if toast_bar != null:
-			toast_bar.set_suppressed(true)
 		_layout()
+		_sync_ambient_visibility()
 	return _wl_modal.visible
 
 
@@ -517,9 +567,8 @@ func toggle_local_map(session: ValleySession) -> bool:
 		_cached_session = session
 		_refresh_map_modal(session)
 		_map_modal.visible = true
-		if toast_bar != null:
-			toast_bar.set_suppressed(true)
 		_layout()
+		_sync_ambient_visibility()
 		_map_canvas.queue_redraw()
 	return _map_modal.visible
 
