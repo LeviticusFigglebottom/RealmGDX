@@ -33,6 +33,8 @@ const char* const kSystemNames[SYS_COUNT] = {"reaction", "army", "fire_hour", "e
 
 bool Chronicle::create(const Knobs& knobs, u64 seed) {
     w_ = World();
+    cached_sett_n_ = 0;
+    notable_cache_.fac_gen = 0;
     resolve_params(w_, knobs, seed);
     generate_world(w_);
     w_.next_tick = 0;
@@ -140,91 +142,944 @@ void Chronicle::apply_sinks(Sink* const* sinks, size_t nsinks) {
             spans_.push_back({cmds[i].order_key, cmds[i].issuer, cmds[i].seq, k, i, i + 1});
         }
     }
+    if (ncmd == 0) return;
     sort_spans();
     w_.touched.clear();
     for (const KeyIdx& o : order_) {
         const SpanT& sp = spans_[o.idx];
         const Sink& sk = *sinks[sp.sink];
         for (u32 i = sp.begin; i < sp.end; ++i) {
+            if (i + 6 < sp.end && sk.cmds[i + 6].op == OP_HOUSEHOLD_YEAR)
+                __builtin_prefetch(&w_.households[id_index(sk.cmds[i + 6].target)]);
+            if (i + 3 < sp.end && sk.cmds[i + 3].op == OP_HOUSEHOLD_YEAR)
+                __builtin_prefetch(w_.households[id_index(sk.cmds[i + 3].target)].members.data());
             const Command& c = sk.cmds[i];
             apply_command(w_, c, c.n_ext ? &sk.ext[c.ext] : nullptr);
         }
     }
     stats.commands += ncmd;
+    if (w_.touched.empty()) return;
     // [derived] caches of settlements touched by this pass (deterministic: sorted ids).
     std::sort(w_.touched.begin(), w_.touched.end());
     w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
-    // A settlement's cache rebuild reads only its own households and writes only its own population and
-    // workers, and settle_buildings never reads those or writes what a rebuild reads, so the rebuilds of a
-    // big batch (a demography pass) run in parallel first (perf, S11 round 2); the buildings follow
-    // serially in id order (they append to the shared Building table).
     const size_t nt = w_.touched.size();
     if (par_ok() && nt >= 8) {
-        const int tasks = (int)std::min(nt, (size_t)runner_->workers() * 2);
+        if (bld_outs_.size() < nt) bld_outs_.resize(nt);
+        const int tasks = (int)nt;
+        if (bld_scratch_.size() < (size_t)tasks) bld_scratch_.resize((size_t)tasks);
         runner_->run(tasks, [&](int k) {
-            for (size_t i = (size_t)k * nt / (size_t)tasks; i < (size_t)(k + 1) * nt / (size_t)tasks; ++i)
-                w_.rebuild_settlement_cache(w_.settlement(w_.touched[i]));
+            auto& sc = bld_scratch_[(size_t)k];
+            const size_t i = (size_t)k;
+            const EntityId sid = w_.touched[i];
+            Settlement& s = w_.settlement(sid);
+            w_.rebuild_settlement_cache(s);
+            if (s.buildings_dirty) w_.settle_buildings_local(sid, sc.vac0, sc.vac1, sc.clr, bld_outs_[i]);
         });
+        for (size_t i = 0; i < nt; ++i) {
+            Settlement& s = w_.settlement(w_.touched[i]);
+            if (s.buildings_dirty) { w_.settle_buildings_finish(w_.touched[i], bld_outs_[i]); s.buildings_dirty = false; }
+        }
     } else {
-        for (EntityId s : w_.touched) w_.rebuild_settlement_cache(w_.settlement(s));
+        for (EntityId sid : w_.touched) {
+            Settlement& s = w_.settlement(sid);
+            w_.rebuild_settlement_cache(s);
+            if (s.buildings_dirty) { w_.settle_buildings(sid); s.buildings_dirty = false; }
+        }
     }
-    for (EntityId s : w_.touched) w_.settle_buildings(s);   // M3 buildings follow the households
     w_.touched.clear();
 }
 
-void Chronicle::run_pass(const std::vector<EntityId>& issuers, IntentFn fn, int system) {
-    if (issuers.empty()) return;
+void Chronicle::ensure_sett_slices() {
+    const size_t n = w_.settlements.size();
+    if (cached_sett_n_ == n && (n == 0 || all_sett_ids_[0] == w_.settlements[0].id)) return;
+    cached_sett_n_ = n;
+    all_sett_ids_.clear(); all_sett_ids_.reserve(n);
+    for (int d = 0; d < 6; ++d) sett_day_slice_[d].clear();
+    for (int m = 0; m < 12; ++m) sett_month_slice_[m].clear();
+    for (const auto& s : w_.settlements) {
+        all_sett_ids_.push_back(s.id);
+        const u64 mh = mix64(s.id);
+        sett_day_slice_[mh % 6].push_back(s.id);
+        sett_month_slice_[mh % 12].push_back(s.id);
+    }
+}
+
+void Chronicle::run_economy_pass() {
+    const size_t n = w_.settlements.size();
+    if (n == 0) return;
+    if (prof_) prof_->begin(SYS_ECONOMY);
+    const u32 pass = w_.pass_index++;
+    ++stats.passes;
+    w_.ensure_sett_rng();
+    prepare_economy_pass(w_, eco_cache_);
+    eco_cache_.sett.resize(n);
+    EcoPassCache::SettSnap* snaps = eco_cache_.sett.data();
+    const Tick tick = w_.tick;
+    size_t deferred = 0;
+    if (!par_ok() || n * kParWeight[SYS_ECONOMY] < (size_t)par_min_ * kParDiv[SYS_ECONOMY]) {
+        all_.clear();
+        for (u32 si = 0; si < (u32)n; ++si) {
+            if (si + 2 < (u32)n) __builtin_prefetch(&w_.settlements[si + 2]);
+            economy_day_settlement(w_, si, tick, pass, all_, eco_cache_, &snaps[si]);
+        }
+        deferred = all_.cmds.size();
+        if (deferred) {
+            Sink* one = &all_;
+            apply_sinks(&one, 1);
+        }
+    } else {
+        const size_t nc = std::min(n, (size_t)runner_->workers() * 4);
+        if (sinks_.size() < nc) sinks_.resize(nc);
+        runner_->run((int)nc, [&](int k) {
+            const size_t lo = (size_t)k * n / nc;
+            const size_t hi = (size_t)(k + 1) * n / nc;
+            Sink& sk = sinks_[(size_t)k];
+            sk.clear();
+            for (size_t si = lo; si < hi; ++si) {
+                if (si + 2 < hi) __builtin_prefetch(&w_.settlements[si + 2]);
+                economy_day_settlement(w_, (u32)si, tick, pass, sk, eco_cache_, &snaps[si]);
+            }
+        });
+        sink_ptrs_.clear();
+        for (size_t k = 0; k < nc; ++k) {
+            if (!sinks_[k].cmds.empty()) {
+                deferred += sinks_[k].cmds.size();
+                sink_ptrs_.push_back(&sinks_[k]);
+            }
+        }
+        if (!sink_ptrs_.empty()) apply_sinks(sink_ptrs_.data(), sink_ptrs_.size());
+        ++stats.parallel_passes;
+    }
+    stats.commands += (n - deferred);
+    if (prof_) prof_->end(SYS_ECONOMY, n, n);
+}
+
+void Chronicle::run_caravan_pass() {
+    const size_t n = w_.live_caravans.size();
+    if (n == 0) return;
+    if (prof_) prof_->begin(SYS_CARAVAN);
+    const u32 pass = w_.pass_index++;
+    ++stats.passes;
+    w_.ensure_party_rng();
+    bool any_hostile = false;
+    if (!w_.live_armies.empty()) {
+        w_.faction_has_hostile_army.assign(w_.factions.size() + 1, 0);
+        for (EntityId aid : w_.live_armies) {
+            const EntityId ao = w_.party(aid).owner;
+            if (ao && id_index(ao) < w_.factions.size()) {
+                for (const auto& war : w_.faction(ao).wars) {
+                    const size_t wi = (size_t)id_serial(war.other);
+                    if (wi < w_.faction_has_hostile_army.size()) { w_.faction_has_hostile_army[wi] = 1; any_hostile = true; }
+                }
+            }
+        }
+    }
+    const fx caravan_q = fx_clamp(fx_mul(FXR(1, 2), w_.R.chance_scale[stream_slot(Stream::ECO_Caravan)]), 0, FX_ONE);
+    const EcoPassCache::SettSnap* snaps = eco_cache_.sett.data();
+    const Tick tick = w_.tick;
+    const EntityId* cids = w_.live_caravans.data();
+    CaravanSink* active_sinks[64];
+    std::vector<CaravanSink*> active_vec;
+    CaravanSink** sk_ptrs = active_sinks;
+    size_t n_sk = 0;
+    if (!par_ok() || n * kParWeight[SYS_CARAVAN] < (size_t)par_min_ * kParDiv[SYS_CARAVAN]) {
+        all_caravan_.clear();
+        run_caravan_chunk(w_, snaps, cids, n, tick, pass, caravan_q, any_hostile, all_caravan_);
+        active_sinks[0] = &all_caravan_;
+        n_sk = 1;
+    } else {
+        const size_t nc = std::min(n, (size_t)runner_->workers() * 3);
+        if (caravan_sinks_.size() < nc) caravan_sinks_.resize(nc);
+        runner_->run((int)nc, [&](int k) {
+            const size_t lo = (size_t)k * n / nc;
+            const size_t hi = (size_t)(k + 1) * n / nc;
+            CaravanSink& sk = caravan_sinks_[(size_t)k];
+            sk.clear();
+            run_caravan_chunk(w_, snaps, cids + lo, hi - lo, tick, pass, caravan_q, any_hostile, sk);
+        });
+        if (nc <= 64) {
+            for (size_t k = 0; k < nc; ++k) active_sinks[k] = &caravan_sinks_[k];
+        } else {
+            active_vec.resize(nc);
+            for (size_t k = 0; k < nc; ++k) active_vec[k] = &caravan_sinks_[k];
+            sk_ptrs = active_vec.data();
+        }
+        n_sk = nc;
+        ++stats.parallel_passes;
+    }
+    size_t total = 0, inline_tot = 0;
+    for (size_t k = 0; k < n_sk; ++k) { total += sk_ptrs[k]->ops.size(); inline_tot += sk_ptrs[k]->inline_cmds; }
+    stats.commands += inline_tot;
+    if (total == 0) {
+        if (prof_) prof_->end(SYS_CARAVAN, n, inline_tot);
+        return;
+    }
+    // Radix bucket + insertion sort on (order_key, issuer): each caravan emits at most 1 command (seq == 0).
+    car_order_.resize(total);
+    if (total >= 32) {
+        u32 bits = 1;
+        while ((1u << bits) < total) ++bits;
+        bucket_.assign((size_t)(1u << bits) + 1, 0);
+        const u32 shift = 64 - bits;
+        for (size_t k = 0; k < n_sk; ++k)
+            for (const CaravanOp& op : sk_ptrs[k]->ops) ++bucket_[(op.order_key >> shift) + 1];
+        for (size_t b = 1; b < bucket_.size(); ++b) bucket_[b] += bucket_[b - 1];
+        for (u32 k = 0; k < (u32)n_sk; ++k) {
+            const auto& ops = sk_ptrs[k]->ops;
+            for (u32 i = 0; i < (u32)ops.size(); ++i)
+                car_order_[bucket_[ops[i].order_key >> shift]++] = CarKey{ops[i].order_key, k, i};
+        }
+    } else {
+        size_t pos = 0;
+        for (u32 k = 0; k < (u32)n_sk; ++k) {
+            const auto& ops = sk_ptrs[k]->ops;
+            for (u32 i = 0; i < (u32)ops.size(); ++i)
+                car_order_[pos++] = CarKey{ops[i].order_key, k, i};
+        }
+    }
+    auto less = [&](const CarKey& a, const CarKey& b) {
+        if (a.key != b.key) return a.key < b.key;
+        return sk_ptrs[a.sink]->ops[a.idx].issuer < sk_ptrs[b.sink]->ops[b.idx].issuer;
+    };
+    for (size_t i = 1; i < total; ++i) {
+        const CarKey x = car_order_[i];
+        size_t j = i;
+        for (; j > 0 && less(x, car_order_[j - 1]); --j) car_order_[j] = car_order_[j - 1];
+        car_order_[j] = x;
+    }
+    w_.touched.clear();
+    bool has_lost = false;
+    for (size_t k = 0; k < n_sk && !has_lost; ++k)
+        for (const CaravanOp& op : sk_ptrs[k]->ops) if (op.kind == 2) { has_lost = true; break; }
+    auto apply_indexed = [&](const u32* idxs, size_t cnt) {
+        for (size_t ii = 0; ii < cnt; ++ii) {
+            if (ii + 6 < cnt) {
+                const CarKey& pk = car_order_[idxs[ii + 6]];
+                const CaravanOp& pop = sk_ptrs[pk.sink]->ops[pk.idx];
+                const Party& pp = w_.parties[pop.party_idx];
+                __builtin_prefetch(&pp);
+                __builtin_prefetch(&pp.cargo[0]);
+                __builtin_prefetch(&pp.cargo[4]);
+                if (pop.home_idx < w_.settlements.size()) __builtin_prefetch(&w_.settlements[pop.home_idx].stock[0]);
+                if (pop.kind == 0 && pop.target_idx < w_.settlements.size()) __builtin_prefetch(&w_.settlements[pop.target_idx].stock[0]);
+                if (pop.has_leader_row) __builtin_prefetch(&w_.row(pop.leader_row).wealth);
+            }
+            const CarKey& ck = car_order_[idxs[ii]];
+            const CaravanSink& sk = *sk_ptrs[ck.sink];
+            const CaravanOp& op = sk.ops[ck.idx];
+            apply_caravan_op(w_, snaps, op, op.kind == 1 ? &sk.cargos[op.cargo_idx] : nullptr);
+        }
+    };
+    if (!has_lost && par_ok() && total >= 32) {
+        // Conflict-serializable Wave 0 extraction: every op in Wave 0 touches pairwise-disjoint settlements & leaders
+        // AND has zero earlier conflicting ops in sorted order, so running Wave 0 in parallel then Tail in sorted
+        // order is 100% bit-identical to serial sorted apply.
+        if (++car_sett_gen_ == 0) { car_sett_stamp_.assign(w_.settlements.size(), 0); car_sett_gen_ = 1; }
+        else if (car_sett_stamp_.size() < w_.settlements.size()) car_sett_stamp_.resize(w_.settlements.size(), 0);
+        if (++dirty_gen_ == 0) {
+            dirty_p_.assign(w_.persons.size(), 0); dirty_hp_.assign(w_.hpersons.size(), 0); dirty_gen_ = 1;
+        } else {
+            if (dirty_p_.size() < w_.persons.size()) dirty_p_.resize(w_.persons.size(), 0);
+            if (dirty_hp_.size() < w_.hpersons.size()) dirty_hp_.resize(w_.hpersons.size(), 0);
+        }
+        const u32 sg = car_sett_gen_, lg = dirty_gen_;
+        car_wave0_.clear(); car_tail_.clear();
+        for (u32 i = 0; i < (u32)total; ++i) {
+            const CarKey& ck = car_order_[i];
+            const CaravanOp& op = sk_ptrs[ck.sink]->ops[ck.idx];
+            const u32 s1 = op.home_idx;
+            const u32 s2 = (op.kind == 0) ? op.target_idx : op.home_idx;
+            bool conflict = (car_sett_stamp_[s1] == sg) || (car_sett_stamp_[s2] == sg);
+            bool has_l = false;
+            u32 lr = 0;
+            if (op.kind == 0) {
+                if (op.has_leader_row) {
+                    has_l = true; lr = op.leader_row;
+                    const u32 idx = lr & ~World::ROW_HASHED;
+                    if (lr & World::ROW_HASHED) { if (idx < dirty_hp_.size() && dirty_hp_[idx] == lg) conflict = true; }
+                    else { if (idx < dirty_p_.size() && dirty_p_[idx] == lg) conflict = true; }
+                } else if (w_.parties[op.party_idx].leader != 0) {
+                    conflict = true;
+                }
+            }
+            if (!conflict) car_wave0_.push_back(i);
+            else car_tail_.push_back(i);
+            car_sett_stamp_[s1] = sg;
+            car_sett_stamp_[s2] = sg;
+            if (has_l) {
+                const u32 idx = lr & ~World::ROW_HASHED;
+                if (lr & World::ROW_HASHED) { if (idx < dirty_hp_.size()) dirty_hp_[idx] = lg; }
+                else { if (idx < dirty_p_.size()) dirty_p_[idx] = lg; }
+            }
+        }
+        if (car_wave0_.size() >= 24) {
+            const size_t nw = car_wave0_.size();
+            const size_t nc = std::min(nw, (size_t)runner_->workers() * 2);
+            runner_->run((int)nc, [&](int k) {
+                const size_t lo = (size_t)k * nw / nc;
+                const size_t hi = (size_t)(k + 1) * nw / nc;
+                apply_indexed(car_wave0_.data() + lo, hi - lo);
+            });
+            if (!car_tail_.empty()) apply_indexed(car_tail_.data(), car_tail_.size());
+        } else {
+            for (size_t i = 0; i < total; ++i) {
+                const CarKey& ck = car_order_[i];
+                const CaravanSink& sk = *sk_ptrs[ck.sink];
+                const CaravanOp& op = sk.ops[ck.idx];
+                apply_caravan_op(w_, snaps, op, op.kind == 1 ? &sk.cargos[op.cargo_idx] : nullptr);
+            }
+        }
+    } else {
+        for (size_t i = 0; i < total; ++i) {
+            if (i + 6 < total) {
+                const CarKey& pk = car_order_[i + 6];
+                const CaravanOp& pop = sk_ptrs[pk.sink]->ops[pk.idx];
+                const Party& pp = w_.parties[pop.party_idx];
+                __builtin_prefetch(&pp);
+                __builtin_prefetch(&pp.cargo[0]);
+                __builtin_prefetch(&pp.cargo[4]);
+                if (pop.home_idx < w_.settlements.size()) __builtin_prefetch(&w_.settlements[pop.home_idx].stock[0]);
+                if (pop.kind == 0 && pop.target_idx < w_.settlements.size()) __builtin_prefetch(&w_.settlements[pop.target_idx].stock[0]);
+                if (pop.has_leader_row) __builtin_prefetch(&w_.row(pop.leader_row).wealth);
+            }
+            const CarKey& ck = car_order_[i];
+            const CaravanSink& sk = *sk_ptrs[ck.sink];
+            const CaravanOp& op = sk.ops[ck.idx];
+            apply_caravan_op(w_, snaps, op, op.kind == 1 ? &sk.cargos[op.cargo_idx] : nullptr);
+        }
+    }
+    stats.commands += total;
+    if (!w_.touched.empty()) {
+        std::sort(w_.touched.begin(), w_.touched.end());
+        w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
+        for (EntityId sid : w_.touched) {
+            Settlement& s = w_.settlement(sid);
+            w_.rebuild_settlement_cache(s);
+            if (s.buildings_dirty) { w_.settle_buildings(sid); s.buildings_dirty = false; }
+        }
+        w_.touched.clear();
+    }
+    if (prof_) prof_->end(SYS_CARAVAN, n, total + inline_tot);
+}
+
+void Chronicle::run_fire_day_pass() {
+    const size_t n = w_.settlements.size();
+    if (n == 0) return;
+    if (par_ok() && n * kParWeight[SYS_FIRE_DAY] >= (size_t)par_min_ * kParDiv[SYS_FIRE_DAY]) {
+        run_pass(all_sett_ids_, intent_fire_day, SYS_FIRE_DAY);
+        return;
+    }
+    if (prof_) prof_->begin(SYS_FIRE_DAY);
+    const u32 pass = w_.pass_index++;
+    ++stats.passes;
+    const u64 before = stats.commands;
+    all_.clear();
+    fire_day_serial_pass(w_, w_.tick, pass, all_);
+    if (!all_.cmds.empty()) {
+        Sink* one = &all_;
+        apply_sinks(&one, 1);
+    }
+    if (prof_) prof_->end(SYS_FIRE_DAY, n, (size_t)(stats.commands - before));
+}
+
+void Chronicle::run_situ_tick_pass() {
+    const size_t n = w_.open_situations.size();
+    if (n == 0) return;
+    if (par_ok() && n * kParWeight[SYS_SITUATION_TICK] >= (size_t)par_min_ * kParDiv[SYS_SITUATION_TICK]) {
+        std::vector<EntityId>& os = ids2_;
+        os = w_.open_situations;
+        run_pass(os, intent_situation_tick, SYS_SITUATION_TICK);
+        return;
+    }
+    if (prof_) prof_->begin(SYS_SITUATION_TICK);
+    const u32 pass = w_.pass_index++;
+    ++stats.passes;
+    const u64 before = stats.commands;
+    all_.clear();
+    u64 inline_cmds = 0;
+    situation_tick_serial_pass(w_, w_.tick, pass, all_, inline_cmds);
+    stats.commands += inline_cmds;
+    if (!all_.cmds.empty()) {
+        Sink* one = &all_;
+        apply_sinks(&one, 1);
+    }
+    if (prof_) prof_->end(SYS_SITUATION_TICK, n, (size_t)(stats.commands - before));
+}
+
+void Chronicle::commit_notable_hour(Sink& cmds, NotableSink& nout, Tick tick, u32 pass) {
+    if (!nout.has_complex) {
+        for (const OpinionOp& op : nout.opinions)
+            w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+        stats.commands += nout.opinions.size();
+        if (!cmds.cmds.empty()) {
+            Sink* one = &cmds;
+            apply_sinks(&one, 1);
+        }
+        return;
+    }
+    merged_notable_cmds_.clear();
+    merged_notable_cmds_.reserve(cmds.cmds.size() + nout.opinions.size());
+    merged_notable_cmds_.insert(merged_notable_cmds_.end(), cmds.cmds.begin(), cmds.cmds.end());
+    for (const OpinionOp& op : nout.opinions) {
+        const u64 okey = mix64(mix64(op.h_apply ^ (u64)tick) ^ (u64)pass);
+        merged_notable_cmds_.push_back(Command{op.issuer, op.seq, OP_SET_OPINION, 0, op.target, {op.value, 0, 0, 0}, 0, okey, 0, 0});
+    }
+    std::sort(merged_notable_cmds_.begin(), merged_notable_cmds_.end(), [](const Command& a, const Command& b) {
+        if (a.order_key != b.order_key) return a.order_key < b.order_key;
+        if (a.issuer != b.issuer) return a.issuer < b.issuer;
+        return a.seq < b.seq;
+    });
+    w_.touched.clear();
+    for (const Command& c : merged_notable_cmds_) apply_command(w_, c, nullptr);
+    stats.commands += merged_notable_cmds_.size();
+    if (!w_.touched.empty()) {
+        std::sort(w_.touched.begin(), w_.touched.end());
+        w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
+        for (EntityId sid : w_.touched) {
+            Settlement& s = w_.settlement(sid);
+            w_.rebuild_settlement_cache(s);
+            if (s.buildings_dirty) { w_.settle_buildings(sid); s.buildings_dirty = false; }
+        }
+        w_.touched.clear();
+    }
+}
+
+Tick Chronicle::run_notable_hours_batch(Tick t0, Tick end, bool first_in_progress, u32 first_pass) {
+    // Speculatively evaluate up to K consecutive hours of notables in ONE parallel dispatch.
+    // All hours in the same day share disjoint notable slots (K <= 16 < 144) and the same weekly slice.
+    // During chronological commit, any notable whose own or rumour-partner's facts were actually modified
+    // by an earlier OP_SHARE_FACT in the batch is re-evaluated on live state; any complex notable op
+    // (death/marry/birth/upbring/plot) or army event stops the batch right after committing that hour.
+    Tick limit = std::min(end, t0 - minute_of_day(t0) + TICKS_PER_DAY - TICKS_PER_HOUR);
+    if (w_.journal_cursor < w_.journal.size()) {
+        const Tick ja = w_.journal[w_.journal_cursor].arrival;
+        if (ja <= limit) limit = ja - 1;
+    }
+    if (limit < t0 + TICKS_PER_HOUR) {
+        if (first_in_progress) run_notable_pass((size_t)(dow(t0) * 24 + hour_of_day(t0)));
+        else step(t0, nullptr);
+        return t0;
+    }
+    const size_t k_cap = std::min<size_t>(16, (size_t)runner_->workers() * 2);
+    const size_t K = std::min<size_t>(k_cap, (size_t)((limit - t0) / TICKS_PER_HOUR) + 1);
+    const bool armies_active = !w_.live_armies.empty();
+    const bool allow_inplace = !armies_active;
+    const u32 expected_pass = armies_active ? 1u : 0u;
+    const size_t base_slot = (size_t)(dow(t0) * 24 + hour_of_day(t0));
+    prepare_notable_pass(w_, t0, notable_cache_);
+
+    if (prof_) prof_->begin(SYS_NOTABLE);
+    runner_->run((int)K, [&](int h_i) {
+        const size_t h = (size_t)h_i;
+        const size_t sl = (base_slot + h) % 144;
+        HourBuf& hb = hour_bufs_[h];
+        hb.cmds.clear();
+        hb.nout.clear();
+        const u32 hp = (first_in_progress && h == 0) ? first_pass : expected_pass;
+        const auto& src = w_.notable_slot_meta[sl];
+        if (!src.empty())
+            run_notable_chunk(w_, src.data(), src.size(), t0 + (Tick)h * TICKS_PER_HOUR, hp,
+                              notable_cache_, hb.cmds, hb.nout, true, true, allow_inplace);
+    });
+    if (prof_) prof_->end(SYS_NOTABLE, 0, 0);
+
+    auto undo_range = [&](const std::vector<NotableSink::RelUndo>& u, size_t b, size_t e) {
+        for (size_t i = e; i-- > b;) {
+            const auto& x = u[i];
+            Rel& r = w_.row(x.row_ref).rels[x.hint];
+            r.opinion = x.old_op; r.bonds = x.old_bonds; r.familiarity = x.old_fam;
+        }
+    };
+    auto undo_from = [&](size_t h_start) {
+        if (!allow_inplace) return;
+        for (size_t u = K; u-- > h_start;) {
+            const auto& uv = hour_bufs_[u].nout.undos;
+            if (!uv.empty()) undo_range(uv, 0, uv.size());
+        }
+    };
+
+    if (++dirty_gen_ == 0) {
+        dirty_p_.assign(w_.persons.size(), 0);
+        dirty_hp_.assign(w_.hpersons.size(), 0);
+        dirty_gen_ = 1;
+    } else {
+        if (dirty_p_.size() < w_.persons.size()) dirty_p_.resize(w_.persons.size(), 0);
+        if (dirty_hp_.size() < w_.hpersons.size()) dirty_hp_.resize(w_.hpersons.size(), 0);
+    }
+    auto is_dirty = [&](u32 r) -> bool {
+        const u32 idx = r & ~World::ROW_HASHED;
+        return (r & World::ROW_HASHED) ? (idx < dirty_hp_.size() && dirty_hp_[idx] == dirty_gen_)
+                                       : (idx < dirty_p_.size() && dirty_p_[idx] == dirty_gen_);
+    };
+    auto mark_dirty = [&](u32 r) {
+        const u32 idx = r & ~World::ROW_HASHED;
+        if (r & World::ROW_HASHED) { if (idx < dirty_hp_.size()) dirty_hp_[idx] = dirty_gen_; }
+        else { if (idx < dirty_p_.size()) dirty_p_[idx] = dirty_gen_; }
+    };
+    // Direct inline OP_SHARE_FACT apply with up-front event/person prefetching and exact dirty tracking.
+    auto apply_share_facts_fast = [&](std::vector<Command>& cmds, bool track_dirty) {
+        const size_t m = cmds.size();
+        if (m == 0) return;
+        for (size_t i = 0; i < m; ++i) {
+            const Command& c = cmds[i];
+            const EventId ev = (EventId)c.a[0];
+            if (ev && id_index(ev) < w_.events.size()) World::prefetch_range(&w_.events[id_index(ev)], sizeof(Event));
+            if (c.a[3] & (1ll << 32)) {
+                const Person* op = &w_.row((u32)c.a[3]);
+                World::prefetch_person(op);
+                World::prefetch_range(op->facts.data(), op->facts.size() * sizeof(Fact));
+            }
+        }
+        // Sort by (order_key, issuer, seq) — typically 1..8 elements.
+        for (size_t i = 1; i < m; ++i) {
+            const Command x = cmds[i];
+            size_t j = i;
+            while (j > 0) {
+                const Command& y = cmds[j - 1];
+                if (x.order_key > y.order_key) break;
+                if (x.order_key == y.order_key && (x.issuer > y.issuer || (x.issuer == y.issuer && x.seq >= y.seq))) break;
+                cmds[j] = y;
+                --j;
+            }
+            cmds[j] = x;
+        }
+        for (size_t i = 0; i < m; ++i) {
+            const Command& c = cmds[i];
+            const EventId ev = (EventId)c.a[0];
+            Person* op = (c.a[3] & (1ll << 32)) ? &w_.row((u32)c.a[3]) : w_.find_person(c.target);
+            if (!op || !(op->flags & PF_ALIVE) || !ev || id_index(ev) >= w_.events.size()) continue;
+            u8 hops = (u8)((c.a[2] >> 40) & 0xFF);
+            if (hops == 0) {
+                hops = 1;
+                const Person* from = (c.a[2] & (1ll << 32)) ? &w_.row((u32)c.a[2]) : w_.find_person(c.issuer);
+                if (from && (from->flags & PF_ALIVE))
+                    for (auto& f : from->facts) if (f.event == ev) { hops = (u8)std::min(250, f.hops + 1); break; }
+            }
+            const bool changed = w_.learn(*op, w_.event(ev), hops, (u8)std::clamp<i64>(c.a[1], 0, 255));
+            if (changed && track_dirty && (c.a[3] & (1ll << 32))) mark_dirty((u32)c.a[3]);
+        }
+        stats.commands += m;
+    };
+
+    Tick last_t = t0;
+    for (size_t h = 0; h < K; ++h) {
+        const Tick th = t0 + (Tick)h * TICKS_PER_HOUR;
+        last_t = th;
+        if (!first_in_progress || h > 0) {
+            w_.tick = th;
+            w_.pass_index = 0;
+            ++stats.ticks;
+
+            if (armies_active) {
+                const size_t ev0 = w_.events.size();
+                ids_ = w_.live_armies;
+                run_pass(ids_, intent_army, SYS_ARMY);
+                if (w_.events.size() != ev0 || w_.live_armies.empty() || w_.fires_burning > 0 || !w_.reactions.empty()) {
+                    if (w_.fires_burning) {
+                        ids_.clear();
+                        for (auto& s : w_.settlements) if (s.fire_active) ids_.push_back(s.id);
+                        run_pass(ids_, intent_fire_hour, SYS_FIRE_HOUR);
+                    }
+                    run_notable_pass((base_slot + h) % 144);
+                    return th;
+                }
+            }
+        }
+
+        const size_t sl = (base_slot + h) % 144;
+        const auto& src = w_.notable_slot_meta[sl];
+        const size_t n = src.size();
+        if (n == 0) continue;
+
+        if (prof_) prof_->begin(SYS_NOTABLE);
+        const u32 pass = w_.pass_index++;
+        ++stats.passes;
+        if (n * kParWeight[SYS_NOTABLE] >= (size_t)par_min_ * kParDiv[SYS_NOTABLE]) ++stats.parallel_passes;
+        const u64 cmds_before = stats.commands;
+
+        HourBuf& hb = hour_bufs_[h];
+        u16 self_dirty_idx[64], other_dirty_idx[64];
+        u32 n_self = 0, n_other = 0;
+        u64 self_mask = 0, other_mask = 0;
+        bool overflow_dirty = false;
+        if (h > 0) {
+            for (size_t i = 0; i < n; ++i) {
+                const auto& im = hb.nout.meta[i];
+                if (is_dirty(src[i].row_ref)) {
+                    if (n <= 64) { self_dirty_idx[n_self++] = (u16)i; self_mask |= (1ull << i); }
+                    else { overflow_dirty = true; break; }
+                } else if (im.reads_other_facts && is_dirty(im.other_row)) {
+                    if (n <= 64) { other_dirty_idx[n_other++] = (u16)i; other_mask |= (1ull << i); }
+                    else { overflow_dirty = true; break; }
+                }
+            }
+        }
+        const bool track_dirty = (h + 1 < K);
+        bool complex_now = false;
+        auto rerun_slot_exact = [&](bool allow_vskip) {
+            refresh_sink_.clear();
+            refresh_nout_.clear();
+            notable_buf_ = src;
+            run_notable_chunk(w_, notable_buf_.data(), notable_buf_.size(), th, pass, notable_cache_,
+                              refresh_sink_, refresh_nout_, false, allow_vskip, false);
+            stats.commands += refresh_nout_.noop_cmds;
+            commit_notable_hour(refresh_sink_, refresh_nout_, th, pass);
+        };
+        if (n_self == 0 && n_other == 0 && !overflow_dirty) {
+            complex_now = hb.nout.has_complex;
+            if (!complex_now) {
+                for (const OpinionOp& op : hb.nout.opinions)
+                    w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+                stats.commands += hb.nout.inplace_op_cmds + hb.nout.opinions.size() + hb.nout.noop_cmds;
+                if (!hb.cmds.cmds.empty()) apply_share_facts_fast(hb.cmds.cmds, track_dirty);
+            } else if (allow_inplace && !hb.nout.has_non_death_complex && hb.nout.opinions.empty()) {
+                // Death-only complex hour (~85% of complex hours): in-place opinions on surviving notables commute
+                // with OP_PERSON_DIES & OP_SHARE_FACT, so skip undoing & re-evaluating hour h.
+                undo_from(h + 1);
+                auto& cm = hb.cmds.cmds;
+                std::sort(cm.begin(), cm.end(), [](const Command& a, const Command& b) {
+                    if (a.order_key != b.order_key) return a.order_key < b.order_key;
+                    if (a.issuer != b.issuer) return a.issuer < b.issuer;
+                    return a.seq < b.seq;
+                });
+                w_.touched.clear();
+                for (const Command& c : cm) apply_command(w_, c, nullptr);
+                stats.commands += hb.nout.inplace_op_cmds + hb.nout.noop_cmds + cm.size();
+                if (!w_.touched.empty()) {
+                    std::sort(w_.touched.begin(), w_.touched.end());
+                    w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
+                    for (EntityId sid : w_.touched) {
+                        Settlement& s = w_.settlement(sid);
+                        w_.rebuild_settlement_cache(s);
+                        if (s.buildings_dirty) { w_.settle_buildings(sid); s.buildings_dirty = false; }
+                    }
+                    w_.touched.clear();
+                }
+            } else {
+                undo_from(h);
+                if (allow_inplace || (hb.nout.has_trait_or_move && hb.nout.had_valence_skip)) {
+                    rerun_slot_exact(!hb.nout.has_trait_or_move);
+                } else {
+                    stats.commands += hb.nout.noop_cmds;
+                    commit_notable_hour(hb.cmds, hb.nout, th, pass);
+                }
+            }
+        } else if (!overflow_dirty && n_self == 0 && !hb.nout.has_complex) {
+            // Fast path: only rumour partner(s)' facts changed in a non-complex hour — opinions & plots are 100% untouched!
+            for (const OpinionOp& op : hb.nout.opinions)
+                w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+            u32 noop_tot = 0;
+            merged_notable_cmds_.clear();
+            for (size_t i = 0; i < n; ++i) {
+                const auto& im = hb.nout.meta[i];
+                if (other_mask & (1ull << i)) continue;
+                noop_tot += im.noop_cnt;
+                for (u16 ci = im.cmd_b; ci < im.cmd_e; ++ci) merged_notable_cmds_.push_back(hb.cmds.cmds[ci]);
+            }
+            for (u32 k = 0; k < n_other; ++k) {
+                const u16 idx = other_dirty_idx[k];
+                refresh_notable_rumour_only(w_, src[idx], hb.nout.meta[idx].other_row, th, pass, merged_notable_cmds_, noop_tot);
+            }
+            stats.commands += hb.nout.inplace_op_cmds + hb.nout.opinions.size() + noop_tot;
+            if (!merged_notable_cmds_.empty()) apply_share_facts_fast(merged_notable_cmds_, track_dirty);
+        } else if (!overflow_dirty) {
+            // Zero-copy refresh: undo & re-evaluate self-dirty items; other-only-dirty items use rumour-only if non-complex.
+            if (allow_inplace) {
+                for (u32 k = n_self; k-- > 0;) {
+                    const auto& im = hb.nout.meta[self_dirty_idx[k]];
+                    undo_range(hb.nout.undos, im.undo_b, im.undo_e);
+                }
+            }
+            refresh_sink_.clear();
+            refresh_nout_.clear();
+            for (u32 k = 0; k < n_self; ++k)
+                run_notable_chunk(w_, &src[self_dirty_idx[k]], 1, th, pass, notable_cache_, refresh_sink_, refresh_nout_, false, true, false);
+            complex_now = refresh_nout_.has_complex;
+            if (!complex_now && hb.nout.has_complex) {
+                for (size_t i = 0; i < n; ++i) {
+                    if (self_mask & (1ull << i)) continue;
+                    const auto& im = hb.nout.meta[i];
+                    for (u16 ci = im.cmd_b; ci < im.cmd_e; ++ci)
+                        if (hb.cmds.cmds[ci].op != OP_SHARE_FACT) { complex_now = true; break; }
+                    if (complex_now) break;
+                }
+            }
+            if (!complex_now) {
+                size_t op_cnt = refresh_nout_.opinions.size();
+                u32 noop_tot = refresh_nout_.noop_cmds;
+                merged_notable_cmds_.clear();
+                for (size_t i = 0; i < n; ++i) {
+                    if (self_mask & (1ull << i)) continue;
+                    const auto& im = hb.nout.meta[i];
+                    for (u16 oi = im.op_b; oi < im.op_e; ++oi) {
+                        const OpinionOp& op = hb.nout.opinions[oi];
+                        w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+                    }
+                    op_cnt += (size_t)im.inplace_cnt + (size_t)(im.op_e - im.op_b);
+                    if (!(other_mask & (1ull << i))) {
+                        noop_tot += im.noop_cnt;
+                        for (u16 ci = im.cmd_b; ci < im.cmd_e; ++ci) merged_notable_cmds_.push_back(hb.cmds.cmds[ci]);
+                    }
+                }
+                for (const OpinionOp& op : refresh_nout_.opinions)
+                    w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+                for (const Command& c : refresh_sink_.cmds) merged_notable_cmds_.push_back(c);
+                for (u32 k = 0; k < n_other; ++k) {
+                    const u16 idx = other_dirty_idx[k];
+                    refresh_notable_rumour_only(w_, src[idx], hb.nout.meta[idx].other_row, th, pass, merged_notable_cmds_, noop_tot);
+                }
+                stats.commands += op_cnt + noop_tot;
+                if (!merged_notable_cmds_.empty()) apply_share_facts_fast(merged_notable_cmds_, track_dirty);
+            } else {
+                if (allow_inplace) {
+                    for (size_t i = n; i-- > 0;) {
+                        if (self_mask & (1ull << i)) continue;
+                        const auto& im = hb.nout.meta[i];
+                        undo_range(hb.nout.undos, im.undo_b, im.undo_e);
+                    }
+                    undo_from(h + 1);
+                }
+                rerun_slot_exact(false);
+            }
+        } else {
+            if (allow_inplace) undo_range(hb.nout.undos, 0, hb.nout.undos.size());
+            refresh_sink_.clear();
+            refresh_nout_.clear();
+            notable_buf_ = src;
+            run_notable_chunk(w_, notable_buf_.data(), notable_buf_.size(), th, pass, notable_cache_,
+                              refresh_sink_, refresh_nout_, false, false, false);
+            complex_now = refresh_nout_.has_complex;
+            if (!complex_now) {
+                for (const OpinionOp& op : refresh_nout_.opinions)
+                    w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+                stats.commands += refresh_nout_.opinions.size() + refresh_nout_.noop_cmds;
+                if (!refresh_sink_.cmds.empty()) apply_share_facts_fast(refresh_sink_.cmds, track_dirty);
+            } else {
+                undo_from(h + 1);
+                stats.commands += refresh_nout_.noop_cmds;
+                commit_notable_hour(refresh_sink_, refresh_nout_, th, pass);
+            }
+        }
+        if (prof_) prof_->end(SYS_NOTABLE, n, (size_t)(stats.commands - cmds_before));
+        if (complex_now) return th;
+    }
+    return last_t;
+}
+
+void Chronicle::run_notable_pass(size_t slot_idx) {
+    if (slot_idx >= w_.notable_slot_meta.size()) return;
+    const auto& src = w_.notable_slot_meta[slot_idx];
+    const size_t n = src.size();
+    if (n == 0) return;
+    if (prof_) prof_->begin(SYS_NOTABLE);
+    const u32 pass = w_.pass_index++;
+    ++stats.passes;
+    notable_buf_ = src;                                  // copy: applier may edit notable_slots on death/birth
+    const Tick tick = w_.tick;
+    prepare_notable_pass(w_, tick, notable_cache_);
+    const u64 before = stats.commands;
+    auto finish_notable = [&](Sink* const* sks, NotableSink* const* nsks, size_t nc) {
+        bool any_complex = false, any_non_death = false, any_trait_or_move = false;
+        size_t n_opinions = 0, n_cmds = 0, n_noops = 0, n_inplace = 0;
+        for (size_t k = 0; k < nc; ++k) {
+            any_complex |= nsks[k]->has_complex;
+            any_non_death |= nsks[k]->has_non_death_complex;
+            any_trait_or_move |= nsks[k]->has_trait_or_move;
+            n_opinions += nsks[k]->opinions.size();
+            n_cmds += sks[k]->cmds.size();
+            n_noops += nsks[k]->noop_cmds;
+            n_inplace += nsks[k]->inplace_op_cmds;
+        }
+        if (!any_complex) {
+            for (size_t k = 0; k < nc; ++k) {
+                for (const OpinionOp& op : nsks[k]->opinions) {
+                    w_.set_opinion_hint(w_.row(op.row_ref), op.target, op.value, op.add_bonds, op.hint);
+                }
+            }
+            stats.commands += n_inplace + n_opinions + n_noops;
+            if (n_cmds) {
+                merged_notable_cmds_.clear();
+                merged_notable_cmds_.reserve(n_cmds);
+                for (size_t k = 0; k < nc; ++k) {
+                    const auto& cm = sks[k]->cmds;
+                    merged_notable_cmds_.insert(merged_notable_cmds_.end(), cm.begin(), cm.end());
+                }
+                const size_t m = merged_notable_cmds_.size();
+                for (size_t i = 0; i < m; ++i) {
+                    const Command& c = merged_notable_cmds_[i];
+                    const EventId ev = (EventId)c.a[0];
+                    if (ev && id_index(ev) < w_.events.size()) World::prefetch_range(&w_.events[id_index(ev)], sizeof(Event));
+                    if (c.a[3] & (1ll << 32)) {
+                        const Person* op = &w_.row((u32)c.a[3]);
+                        World::prefetch_person(op);
+                        World::prefetch_range(op->facts.data(), op->facts.size() * sizeof(Fact));
+                    }
+                }
+                for (size_t i = 1; i < m; ++i) {
+                    const Command x = merged_notable_cmds_[i];
+                    size_t j = i;
+                    while (j > 0) {
+                        const Command& y = merged_notable_cmds_[j - 1];
+                        if (x.order_key > y.order_key) break;
+                        if (x.order_key == y.order_key && (x.issuer > y.issuer || (x.issuer == y.issuer && x.seq >= y.seq))) break;
+                        merged_notable_cmds_[j] = y;
+                        --j;
+                    }
+                    merged_notable_cmds_[j] = x;
+                }
+                for (size_t i = 0; i < m; ++i) {
+                    const Command& c = merged_notable_cmds_[i];
+                    const EventId ev = (EventId)c.a[0];
+                    Person* op = (c.a[3] & (1ll << 32)) ? &w_.row((u32)c.a[3]) : w_.find_person(c.target);
+                    if (!op || !(op->flags & PF_ALIVE) || !ev || id_index(ev) >= w_.events.size()) continue;
+                    u8 hops = (u8)((c.a[2] >> 40) & 0xFF);
+                    if (hops == 0) {
+                        hops = 1;
+                        const Person* from = (c.a[2] & (1ll << 32)) ? &w_.row((u32)c.a[2]) : w_.find_person(c.issuer);
+                        if (from && (from->flags & PF_ALIVE))
+                            for (auto& f : from->facts) if (f.event == ev) { hops = (u8)std::min(250, f.hops + 1); break; }
+                    }
+                    w_.learn(*op, w_.event(ev), hops, (u8)std::clamp<i64>(c.a[1], 0, 255));
+                }
+                stats.commands += m;
+            }
+            return;
+        }
+        if (!any_non_death && n_opinions == 0) {
+            merged_notable_cmds_.clear();
+            merged_notable_cmds_.reserve(n_cmds);
+            for (size_t k = 0; k < nc; ++k) {
+                const auto& cm = sks[k]->cmds;
+                merged_notable_cmds_.insert(merged_notable_cmds_.end(), cm.begin(), cm.end());
+            }
+            std::sort(merged_notable_cmds_.begin(), merged_notable_cmds_.end(), [](const Command& a, const Command& b) {
+                if (a.order_key != b.order_key) return a.order_key < b.order_key;
+                if (a.issuer != b.issuer) return a.issuer < b.issuer;
+                return a.seq < b.seq;
+            });
+            w_.touched.clear();
+            for (const Command& c : merged_notable_cmds_) apply_command(w_, c, nullptr);
+            stats.commands += n_inplace + n_noops + merged_notable_cmds_.size();
+            if (!w_.touched.empty()) {
+                std::sort(w_.touched.begin(), w_.touched.end());
+                w_.touched.erase(std::unique(w_.touched.begin(), w_.touched.end()), w_.touched.end());
+                for (EntityId sid : w_.touched) {
+                    Settlement& s = w_.settlement(sid);
+                    w_.rebuild_settlement_cache(s);
+                    if (s.buildings_dirty) { w_.settle_buildings(sid); s.buildings_dirty = false; }
+                }
+                w_.touched.clear();
+            }
+            return;
+        }
+        // Rare non-death complex hour: undo optimistic in-place opinions and re-evaluate in exact sorted apply order.
+        for (size_t k = nc; k-- > 0;) {
+            const auto& uv = nsks[k]->undos;
+            for (size_t i = uv.size(); i-- > 0;) {
+                const auto& x = uv[i];
+                Rel& r = w_.row(x.row_ref).rels[x.hint];
+                r.opinion = x.old_op; r.bonds = x.old_bonds; r.familiarity = x.old_fam;
+            }
+        }
+        refresh_sink_.clear();
+        refresh_nout_.clear();
+        run_notable_chunk(w_, notable_buf_.data(), notable_buf_.size(), tick, pass, notable_cache_,
+                          refresh_sink_, refresh_nout_, false, !any_trait_or_move, false);
+        stats.commands += refresh_nout_.noop_cmds;
+        commit_notable_hour(refresh_sink_, refresh_nout_, tick, pass);
+    };
+    if (!par_ok() || n * kParWeight[SYS_NOTABLE] < (size_t)par_min_ * kParDiv[SYS_NOTABLE]) {
+        all_.clear();
+        all_notable_.clear();
+        run_notable_chunk(w_, notable_buf_.data(), n, tick, pass, notable_cache_, all_, all_notable_, false, true, true);
+        Sink* s1 = &all_; NotableSink* n1 = &all_notable_;
+        finish_notable(&s1, &n1, 1);
+    } else {
+        const size_t nc = std::min(n, (size_t)runner_->workers());
+        if (sinks_.size() < nc) sinks_.resize(nc);
+        if (notable_sinks_.size() < nc) notable_sinks_.resize(nc);
+        runner_->run((int)nc, [&](int k) {
+            const size_t lo = (size_t)k * n / nc;
+            const size_t hi = (size_t)(k + 1) * n / nc;
+            sinks_[(size_t)k].clear();
+            notable_sinks_[(size_t)k].clear();
+            run_notable_chunk(w_, notable_buf_.data() + lo, hi - lo, tick, pass, notable_cache_,
+                              sinks_[(size_t)k], notable_sinks_[(size_t)k], false, true, true);
+        });
+        if (nc <= 64) {
+            Sink* sptrs[64]; NotableSink* nptrs[64];
+            for (size_t k = 0; k < nc; ++k) { sptrs[k] = &sinks_[k]; nptrs[k] = &notable_sinks_[k]; }
+            finish_notable(sptrs, nptrs, nc);
+        } else {
+            sink_ptrs_.clear();
+            std::vector<NotableSink*> nptrs(nc);
+            for (size_t k = 0; k < nc; ++k) { sink_ptrs_.push_back(&sinks_[k]); nptrs[k] = &notable_sinks_[k]; }
+            finish_notable(sink_ptrs_.data(), nptrs.data(), nc);
+        }
+        ++stats.parallel_passes;
+    }
+    if (prof_) prof_->end(SYS_NOTABLE, n, (size_t)(stats.commands - before));
+}
+
+void Chronicle::run_pass(const EntityId* issuers, size_t n, IntentFn fn, int system) {
+    if (n == 0) return;
     if (prof_) prof_->begin(system);
     const u32 pass = w_.pass_index++;
     ++stats.passes;
     const WarmFn warm = kWarm[system];
-    auto intents = [&](const std::vector<EntityId>& list, Sink& out) {
-        if (warm) warm(w_, list.data(), list.size(), w_.tick);
-        for (EntityId id : list) {
-            Ctx c{w_, w_.tick, id, out, 0};
+    auto intents = [&](const EntityId* ptr, size_t cnt, Sink& out) {
+        if (warm) warm(w_, ptr, cnt, w_.tick);
+        for (size_t i = 0; i < cnt; ++i) {
+            Ctx c{w_, w_.tick, ptr[i], out, 0};
             c.key_pass = pass; c.key_lazy = true;        // prefix and key on first use (pipeline.h, same bits)
             fn(c);
         }
     };
     const u64 before = stats.commands;
-    if (!par_ok() || issuers.size() * kParWeight[system] < (size_t)par_min_ * kParDiv[system]) {
+    if (!par_ok() || n * kParWeight[system] < (size_t)par_min_ * kParDiv[system]) {
         all_.clear();
-        intents(issuers, all_);
+        intents(issuers, n, all_);
         Sink* one = &all_;
         apply_sinks(&one, 1);
     } else {
-        // INTENT in parallel (S11 round 2): the issuer list is cut into contiguous chunks, claimed by the
-        // workers and the caller. Notables get one chunk per worker (a chunk of several lets their warm-up
-        // overlap the misses); other systems four per worker, so uneven issuers balance out. Partitioning
-        // by home province (round 1) read every issuer's row on this thread before the dispatch (a cold
-        // notable row, a caravan's position on the map). The partition never changes a result: every
-        // command is applied in (key, issuer, seq) order.
-        const size_t n = issuers.size();
-        const size_t nc = std::min(n, (size_t)runner_->workers() * (system == SYS_NOTABLE ? 1 : 4));
-        if (parts_.size() < nc) parts_.resize(nc);
+        // Uniform systems use 1 contiguous chunk per worker; demography uses 1 settlement per task for work-stealing balance.
+        const size_t nc = (system == SYS_DEMOGRAPHY) ? n
+                        : std::min(n, (size_t)runner_->workers() * ((system == SYS_FACTION) ? 4 : 1));
         if (sinks_.size() < nc) sinks_.resize(nc);
-        for (size_t k = 0; k < nc; ++k) parts_[k].assign(issuers.begin() + (long)(k * n / nc), issuers.begin() + (long)((k + 1) * n / nc));
-        runner_->run((int)nc, [&](int k) { sinks_[(size_t)k].clear(); intents(parts_[(size_t)k], sinks_[(size_t)k]); });
+        runner_->run((int)nc, [&](int k) {
+            const size_t lo = (size_t)k * n / nc;
+            const size_t hi = (size_t)(k + 1) * n / nc;
+            sinks_[(size_t)k].clear();
+            intents(issuers + lo, hi - lo, sinks_[(size_t)k]);
+        });
         sink_ptrs_.clear();
         for (size_t k = 0; k < nc; ++k) sink_ptrs_.push_back(&sinks_[k]);
         apply_sinks(sink_ptrs_.data(), sink_ptrs_.size());
         ++stats.parallel_passes;
     }
-    if (prof_) prof_->end(system, issuers.size(), (size_t)(stats.commands - before));
+    if (prof_) prof_->end(system, n, (size_t)(stats.commands - before));
 }
 
-void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_decade) {
+void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_decade,
+                     Tick batch_end, Tick* out_last_t) {
     World& w = w_;
+    if (out_last_t) *out_last_t = t;
     w.tick = t; w.pass_index = 0;
     ++stats.ticks;
     // P0 Inbox: journaled external input, in (arrival, slot, seq) order, serial, no intent step.
     while (w.journal_cursor < w.journal.size() && w.journal[w.journal_cursor].arrival <= t) {
         const JournalEntry& e = w.journal[w.journal_cursor++];
         apply_journal_entry(w, e);                    // players.cpp
-        std::sort(w.touched.begin(), w.touched.end());
-        w.touched.erase(std::unique(w.touched.begin(), w.touched.end()), w.touched.end());
-        for (EntityId s : w.touched) { w.rebuild_settlement_cache(w.settlement(s)); w.settle_buildings(s); }
-        w.touched.clear();
+        if (!w.touched.empty()) {
+            std::sort(w.touched.begin(), w.touched.end());
+            w.touched.erase(std::unique(w.touched.begin(), w.touched.end()), w.touched.end());
+            for (EntityId sid : w.touched) {
+                Settlement& s = w.settlement(sid);
+                w.rebuild_settlement_cache(s);
+                if (s.buildings_dirty) { w.settle_buildings(sid); s.buildings_dirty = false; }
+            }
+            w.touched.clear();
+        }
     }
     // P1 Reactions due now, sorted by (target, cause, seq), run as intents for their target.
     if (!w.reactions.empty()) {
@@ -255,33 +1110,48 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     if (t % TICKS_PER_HOUR != 0) return;
     std::vector<EntityId>& ids = ids_;
     // P4 World.Hourly: armies, then burning settlements.
-    ids = w.live_armies;
-    run_pass(ids, intent_army, SYS_ARMY);
-    ids.clear();
-    if (w.fires_burning) for (auto& s : w.settlements) if (s.fire_active) ids.push_back(s.id);
-    run_pass(ids, intent_fire_hour, SYS_FIRE_HOUR);
+    if (!w.live_armies.empty()) {
+        ids = w.live_armies;
+        run_pass(ids, intent_army, SYS_ARMY);
+    }
+    if (w.fires_burning) {
+        ids.clear();
+        for (auto& s : w.settlements) if (s.fire_active) ids.push_back(s.id);
+        run_pass(ids, intent_fire_hour, SYS_FIRE_HOUR);
+    }
     const bool day = minute_of_day(t) == 0;
     // P5 World.Daily: economy, caravans, fire risk and rebuilding.
     if (day) {
-        ids.clear();
-        for (auto& s : w.settlements) ids.push_back(s.id);
-        run_pass(ids, intent_economy, SYS_ECONOMY);
-        std::vector<EntityId>& cv = ids2_;
-        cv = w.live_caravans;
-        run_pass(cv, intent_caravan, SYS_CARAVAN);
-        run_pass(ids, intent_fire_day, SYS_FIRE_DAY);
+        ensure_sett_slices();
+        w.ensure_sett_rng();
+        run_economy_pass();
+        run_caravan_pass();
+        run_fire_day_pass();
         // M4 Situations (§8.2 P5): advance open clocks/moot daily; detect new Situations on a 6-day slice.
-        if (!w.open_situations.empty()) {
-            std::vector<EntityId>& os = ids2_;
-            os = w.open_situations;
-            run_pass(os, intent_situation_tick, SYS_SITUATION_TICK);
-        }
+        run_situ_tick_pass();
         if (w.P.quests_density > 0) {
-            std::vector<EntityId>& sd = ids2_;
-            sd.clear();
-            const i64 d_now = dow(t);
-            for (auto& s : w.settlements) if ((i64)(mix64(s.id) % 6) == d_now) sd.push_back(s.id);
-            run_pass(sd, intent_situation_detect, SYS_SITUATION_DETECT);
+            const size_t ns = w.settlements.size();
+            if (w.transit_caravan_for_sett.size() < ns) w.transit_caravan_for_sett.assign(ns, 0);
+            const auto& slice = sett_day_slice_[dow(t)];
+            for (EntityId sid : slice) w.transit_caravan_for_sett[id_index(sid)] = 0;
+            const size_t nc = w.live_caravans.size();
+            const EntityId* cp = w.live_caravans.data();
+            for (size_t ci = 0; ci < nc; ++ci) {
+                const EntityId pid = cp[ci];
+                const Party& p = w.parties[id_index(pid)];
+                if (p.order == PO_IDLE) continue;
+                if (p.order == PO_TRADE || p.order == PO_RETURN) {
+                    if (p.goal) {
+                        const size_t gi = id_index(p.goal);
+                        if (gi < ns && !w.transit_caravan_for_sett[gi]) w.transit_caravan_for_sett[gi] = pid;
+                    }
+                    if (p.home) {
+                        const size_t hi = id_index(p.home);
+                        if (hi < ns && !w.transit_caravan_for_sett[hi]) w.transit_caravan_for_sett[hi] = pid;
+                    }
+                }
+            }
+            run_pass(slice, intent_situation_detect, SYS_SITUATION_DETECT);
         }
         // Lairs (§19.1 item 20, §8.2 P5): monthly growth/raid pass, sliced so a lair runs on the day of
         // the month mix64(site_id) % 30. No lair rows exist until the monster tables land (WG_Lairs), so
@@ -294,10 +1164,18 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
         }
     }
     // P6 World.WeeklySliced: notables whose slot is this hour of the week.
-    if (!w.notable_slots.empty()) {
-        std::vector<EntityId>& slot = ids2_;      // a copy: the applier edits notable_slots
-        slot = w.notable_slots[(size_t)(dow(t) * 24 + hour_of_day(t))];
-        run_pass(slot, intent_notable, SYS_NOTABLE);
+    // On non-monthly, non-decade days with no fires/reactions/lairs, batch hour 0 together with hours 1..K-1.
+    if (!w.notable_slot_meta.empty()) {
+        const bool monthly_or_decade = (day && day_of_month(t) == 0) ||
+                                       (t > 0 && t % TICKS_PER_YEAR == 0 && year_of(t) % 10 == 0);
+        if (out_last_t && !monthly_or_decade && par_ok() &&
+            w.reactions.empty() && w.fires_burning == 0 && w.lairs.empty() &&
+            t + TICKS_PER_HOUR <= batch_end &&
+            (w.journal_cursor >= w.journal.size() || w.journal[w.journal_cursor].arrival > t)) {
+            *out_last_t = run_notable_hours_batch(t, batch_end, true, w.pass_index);
+            return;
+        }
+        run_notable_pass((size_t)(dow(t) * 24 + hour_of_day(t)));
     }
     // Lair weekly stir in P6: lairs whose hour of the 6-day week (144 slots, as notables) is this hour
     // (empty until lairs exist).
@@ -310,21 +1188,27 @@ void Chronicle::step(Tick t, const std::function<void(const Chronicle&)>& on_dec
     }
     // P7 World.Monthly (unsliced) and P8 World.YearlySliced (settlement month = mix64(id) % 12).
     if (day && day_of_month(t) == 0) {
+        if (month_of(t) == 0 && t > 0 && year_of(t) % 5 == 0) w.compact_hpersons();
         ids.clear();
         for (auto& f : w.factions) if (f.flags & FF_ALIVE) ids.push_back(f.id);
         run_pass(ids, intent_faction, SYS_FACTION);
         ids.clear();
         for (auto& p : w.provinces) ids.push_back(p.id);
         run_pass(ids, intent_injector, SYS_INJECTOR);
-        ids.clear();
-        for (auto& s : w.settlements) if ((i64)(mix64(s.id) % 12) == month_of(t)) ids.push_back(s.id);
-        run_pass(ids, intent_demography, SYS_DEMOGRAPHY);
+        run_pass(sett_month_slice_[month_of(t)], intent_demography, SYS_DEMOGRAPHY);
         // M4 Seasonal Animals (grazing, growth, predation): once per season.
         const i64 sm = std::max<i64>(1, w.P.days_per_season / 30);
         if (!w.live_animals.empty() && month_of(t) % sm == 0) {
+            w.prov_has_wolves.assign(w.provinces.size(), 0);
+            for (size_t pi = 0; pi < w.province_wolves.size(); ++pi) {
+                for (EntityId aid : w.province_wolves[pi]) {
+                    if (w.animal(aid).count >= 3) { w.prov_has_wolves[pi] = 1; break; }
+                }
+            }
             std::vector<EntityId>& an = ids2_;
             an = w.live_animals;
             run_pass(an, intent_animal_season, SYS_ANIMAL);
+            w.prov_has_wolves.clear();
         }
     }
     // P9 Decade: golden hash point (event compaction is not implemented yet).
@@ -342,8 +1226,17 @@ void Chronicle::run_until(Tick end, const std::function<void(const Chronicle&)>&
         if (w_.journal_cursor < w_.journal.size()) t = std::min(t, std::max(nx, w_.journal[w_.journal_cursor].arrival));
         for (auto& r : w_.reactions) t = std::min(t, std::max(nx, r.due));
         if (t > end) break;
-        step(t, on_decade);
-        w_.next_tick = t + 1;
+        if (par_ok() && minute_of_day(t) != 0 && t % TICKS_PER_HOUR == 0 &&
+            w_.reactions.empty() && w_.fires_burning == 0 && w_.lairs.empty() &&
+            !w_.notable_slot_meta.empty() &&
+            (w_.journal_cursor >= w_.journal.size() || w_.journal[w_.journal_cursor].arrival > t)) {
+            Tick last_t = run_notable_hours_batch(t, end);
+            w_.next_tick = last_t + 1;
+            continue;
+        }
+        Tick last_t = t;
+        step(t, on_decade, end, &last_t);
+        w_.next_tick = last_t + 1;
     }
     // Snapshots taken after run_until(end) resume at end + 1 (nothing between is due).
     if (w_.next_tick <= end) w_.next_tick = end + 1;

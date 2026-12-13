@@ -113,9 +113,15 @@ EntityId spawn_animal_row(World& w, TagId species, u8 kind, EntityId owner, Enti
 }
 
 bool province_has_wolves(const World& w, EntityId prov_id) {
-    for (EntityId aid : w.live_animals) {
-        const Animal& a = w.animal(aid);
-        if (a.species == AS_WOLF && a.location == prov_id && a.count >= 3) return true;
+    if (!prov_id || id_type(prov_id) != T_PROVINCE) return false;
+    const size_t pi = id_index(prov_id);
+    if (pi < w.prov_has_wolves.size()) return w.prov_has_wolves[pi] != 0;
+    if (pi < w.province_wolves.size()) {
+        for (EntityId aid : w.province_wolves[pi]) {
+            const Animal& a = w.animal(aid);
+            if (a.count >= 3) return true;
+        }
+        return false;
     }
     return false;
 }
@@ -170,18 +176,9 @@ std::vector<EntityId> animals_at(const World& w, EntityId place) {
 }
 
 std::vector<EntityId> animals_in_settlement(const World& w, EntityId sid) {
-    std::vector<EntityId> out;
-    if (!sid || id_type(sid) != T_SETTLEMENT || id_index(sid) >= w.settlements.size()) return out;
-    for (EntityId aid : w.live_animals) {
-        const Animal& a = w.animal(aid);
-        bool match = (a.location == sid || a.home == sid || a.owner == sid);
-        if (!match && id_type(a.home) == T_BUILDING && id_index(a.home) < w.buildings.size())
-            match = w.building(a.home).settlement == sid;
-        if (!match && id_type(a.owner) == T_HOUSEHOLD && id_index(a.owner) < w.households.size())
-            match = w.household(a.owner).settlement == sid;
-        if (match) out.push_back(aid);
-    }
-    return out;
+    if (!sid || id_type(sid) != T_SETTLEMENT || id_index(sid) >= w.settlements.size()) return {};
+    if (id_index(sid) < w.settlement_animals.size()) return w.settlement_animals[id_index(sid)];
+    return {};
 }
 
 void animal_reduce_count(World& w, EntityId animal_id, u16 lost) {
@@ -199,6 +196,8 @@ void animal_reduce_count(World& w, EntityId animal_id, u16 lost) {
 void generate_animals(World& w) {
     w.animals.clear();
     w.live_animals.clear();
+    w.settlement_animals.assign(w.settlements.size(), {});
+    w.province_wolves.assign(w.provinces.size(), {});
     // 1. Settlement livestock herds/flocks + working/mount animals (ascending settlement ID).
     for (size_t si = 0; si < w.settlements.size(); ++si) {
         const Settlement& s = w.settlements[si];

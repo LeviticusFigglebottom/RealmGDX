@@ -27,14 +27,14 @@ public:
         for (int i = 1; i < n_; ++i) th_.emplace_back([this] { loop(); });
     }
     ~ThreadPool() override {
-        { std::lock_guard<std::mutex> l(m_); stop_.store(true); }
+        { std::lock_guard<std::mutex> l(m_); stop_.store(true, std::memory_order_release); }
         cv_.notify_all();
         for (auto& t : th_) t.join();
     }
     int workers() const override { return n_; }
     void run(int n, const std::function<void(int)>& fn) override {
         if (n <= 0) return;
-        if (th_.empty() || n > 0xFFFF) { for (int i = 0; i < n; ++i) fn(i); return; }
+        if (th_.empty() || n == 1 || n > 0xFFFF) { for (int i = 0; i < n; ++i) fn(i); return; }
         fn_ = &fn;
         done_.store(0, std::memory_order_relaxed);
         const uint32_t g = ++gen_;
@@ -51,12 +51,10 @@ private:
         __builtin_ia32_pause();
 #endif
     }
-    // Pause for the first few iterations (cheap, keeps the burst fast), then hand the core back.
     static void backoff(unsigned spin) {
-        if (spin < 64) pause();
+        if (spin < 512) { pause(); pause(); }
         else std::this_thread::yield();
     }
-    // Claim and run tasks of run `g` until none are left (or a newer run has replaced it).
     void work(uint32_t g) {
         uint64_t s = state_.load(std::memory_order_acquire);
         for (;;) {
@@ -72,34 +70,42 @@ private:
     void loop() {
         uint32_t seen = 0;
         for (;;) {
-            // Spin (pause, then yield) for up to kSpin before sleeping: bursts of passes keep workers hot.
-            auto t0 = std::chrono::steady_clock::now();
             uint64_t s = state_.load(std::memory_order_acquire);
-            for (unsigned spin = 0; gen_of(s) == seen && !stop_.load(std::memory_order_relaxed); ++spin) {
-                backoff(spin);
-                if ((spin & 63) == 63 && std::chrono::steady_clock::now() - t0 > kSpin) break;
-                s = state_.load(std::memory_order_acquire);
+            if (gen_of(s) == seen) {
+                bool have_t0 = false;
+                std::chrono::steady_clock::time_point t0;
+                for (unsigned spin = 0; gen_of(s) == seen && !stop_.load(std::memory_order_relaxed); ++spin) {
+                    backoff(spin);
+                    if ((spin & 63) == 63) {
+                        auto now = std::chrono::steady_clock::now();
+                        if (!have_t0) { t0 = now; have_t0 = true; }
+                        else if (now - t0 > kSpin) break;
+                    }
+                    s = state_.load(std::memory_order_acquire);
+                }
             }
-            if (gen_of(s) == seen && !stop_.load()) {
+            if (gen_of(s) == seen && !stop_.load(std::memory_order_acquire)) {
                 std::unique_lock<std::mutex> l(m_);
                 sleepers_.fetch_add(1, std::memory_order_seq_cst);
-                cv_.wait(l, [&] { return stop_.load() || gen_of(state_.load(std::memory_order_seq_cst)) != seen; });
+                cv_.wait(l, [&] { return stop_.load(std::memory_order_acquire) || gen_of(state_.load(std::memory_order_seq_cst)) != seen; });
                 sleepers_.fetch_sub(1, std::memory_order_relaxed);
                 s = state_.load(std::memory_order_acquire);
             }
-            if (stop_.load()) return;
+            if (stop_.load(std::memory_order_acquire)) return;
             seen = gen_of(s);
             work(seen);
         }
     }
-    static constexpr std::chrono::microseconds kSpin{2000};
+    static constexpr std::chrono::microseconds kSpin{1000};
     int n_;
     std::vector<std::thread> th_;
     std::mutex m_;
     std::condition_variable cv_;
-    const std::function<void(int)>* fn_ = nullptr;
-    uint32_t gen_ = 0;                                  // caller only
-    std::atomic<uint64_t> state_{0};                    // [generation:32][next task:16][task count:16]
-    std::atomic<int> done_{0}, sleepers_{0};
+    // Separate cache lines prevent false sharing between dispatch/fn, claim state, completion, and sleep state.
+    alignas(64) const std::function<void(int)>* fn_ = nullptr;
+    uint32_t gen_ = 0;
+    alignas(64) std::atomic<uint64_t> state_{0};        // [generation:32][next task:16][task count:16]
+    alignas(64) std::atomic<int> done_{0};
+    alignas(64) std::atomic<int> sleepers_{0};
     std::atomic<bool> stop_{false};
 };

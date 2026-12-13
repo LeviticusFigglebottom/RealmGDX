@@ -62,7 +62,7 @@ void intent_faction(Ctx& c) {
                                                 fx_add(FXR(wits_pres, 40), fx_mul(fx_from_int(4), f.legitimacy))));
     fx ratio = fx_div(capacity, fx_max(FX_ONE, fx_narrow(load)));
     i64 op_sum = 0, op_n = 0;
-    w.each_living([&](const Person& p) {
+    w.each_faction_living(f.id, [&](const Person& p) {
         if ((p.flags & PF_ALIVE) && p.liege == f.id && p.id != f.leader && p.role != ROLE_CHILD) { op_sum += w.opinion(p, f.leader); ++op_n; }
     });
     fx mean_op = op_n ? FXR(op_sum / op_n, 1000) : 0;
@@ -141,7 +141,7 @@ void intent_faction(Ctx& c) {
     if (f.plot) {                                                // the court may uncover the plot
         const Situation& s = w.situation(f.plot);
         i64 members = 0;
-        w.each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
+        w.each_faction_living(f.id, [&](const Person& p) { if ((p.flags & PF_ALIVE) && p.plot == s.id) ++members; });
         const Person& lead = w.person(s.wanting[0]);
         fx p = fx_add(F(15, 1000), FXR(members, 160));          // monthly: bigger plots leak
         p = fx_max(F(1, 100), fx_sub(p, fx_mul(F(2, 100), tr(lead, T_HONEST) < 0 ? -tr(lead, T_HONEST) : 0)));
@@ -174,7 +174,7 @@ void intent_injector(Ctx& c) {
         const Settlement& s = w.settlement(sid);
         if (s.owner || s.population < 120) continue;
         const Person* best = nullptr;
-        w.each_living([&](const Person& p) {
+        w.each_settlement_living(sid, [&](const Person& p) {
             if (!(p.flags & PF_ALIVE) || p.liege || p.residence != sid || (p.flags & PF_OUTLAW) || p.role == ROLE_CHILD) return;
             if (w.age_years(p.birth_tick) < 20) return;
             if (!best || p.traits[T_AMBITIOUS] > best->traits[T_AMBITIOUS]) best = &p;
@@ -252,13 +252,13 @@ void intent_reaction(Ctx& c) {
             if (ok(f.heir)) pick = f.heir;
             else {                                                 // the late ruler's eldest living child
                 Tick bt = 0;
-                w.each_living([&](const Person& p) {
+                w.each_faction_living(f.id, [&](const Person& p) {
                     if (p.parent == f.leader && ok(p.id) && (!pick || p.birth_tick < bt)) { pick = p.id; bt = p.birth_tick; }
                 });
             }
         }
         EntityId best = 0, second = 0; fx bs = FX_MIN, ss = FX_MIN;
-        w.each_living([&](const Person& p) {                     // electors weigh the great nobles
+        w.each_faction_living(f.id, [&](const Person& p) {         // electors weigh the great nobles
             if (!(p.flags & PF_ALIVE) || p.liege != f.id || p.id == f.leader || !(p.office || p.role == ROLE_HEIR)) return;
             fx sc = fx_from_int(p.attributes[2] + p.attributes[3]);
             sc = fx_add(sc, fx_mul(fx_from_int(50), tr(p, T_AMBITIOUS)));

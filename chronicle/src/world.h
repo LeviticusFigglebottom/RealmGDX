@@ -100,6 +100,7 @@ struct alignas(64) Person {
     u8 attributes[5] = {};               // Might, Grace, Wits, Presence, Vigor
     fx fame = 0, infamy = 0;
     fxl wealth = 0;
+    u8 has_child = 0;                    // [derived] 1 if any person has parent == id (skips eldest_child scans)
 };
 static_assert(offsetof(Person, traits) == 64 && offsetof(Person, rels) <= 128 - 8,
               "Person hot fields must fill the first two cache lines");
@@ -161,6 +162,12 @@ struct Settlement {
     std::vector<EntityId> households;    // alive, ascending
     u32 population = 0;
     u32 workers[NUM_GOODS + 1] = {};     // adults by produced good; [NUM_GOODS] = non-producers
+    struct EldestCand { EntityId hid; u32 mi; Tick birth_tick; };
+    EldestCand eldest[8] = {};           // [derived] top 8 eldest unpromoted (<56y at rebuild), ascending (birth_tick, hid, mi)
+    u8 eldest_n = 0;
+    bool eldest_ok = false;
+    bool buildings_dirty = true;         // [derived] true when settle_buildings needs to run for this touched settlement
+    Tick next_worker_tick = 0;           // [derived] earliest tick any member crosses age 15 or 60 (0 = unknown)
 };
 enum SettlementFlag : u32 { SF_FAMINE = 1 };
 enum FireFlag : u8 { FIRE_FOUGHT = 1, FIRE_BREAK = 2 };
@@ -267,6 +274,7 @@ struct Party {
     // --- extension ---
     fxl cargo[NUM_GOODS] = {};
     Tick depart = 0, arrive = 0;         // caravans: current leg (position is interpolated)
+    u32 leader_row = 0xFFFFFFFFu;        // [derived] cached row_ref for leader (validated against leader id)
 };
 enum PartyFlag : u32 { PTF_ALIVE = 1 };
 
@@ -416,12 +424,34 @@ struct World {
 
     // [derived] caches, rebuilt deterministically (never saved, never hashed; rebuild_derived() after load).
     std::vector<std::vector<EntityId>> notable_slots;   // 144 weekly slots -> notable ids (sorted)
+    struct NotableSlotEntry {
+        EntityId id;
+        u32 row_ref;
+        u8 yearly_week;
+        u64 eh;
+        u64 h_rumour;
+        u64 h_opinion;
+        u64 h_apply;
+    };
+    std::vector<std::vector<NotableSlotEntry>> notable_slot_meta; // 144 weekly slots, parallel to notable_slots
     std::vector<EntityId> living;                       // alive persons, ascending id (= canonical order, §6.1)
     std::vector<u32> living_row;                        // parallel to living: row ref (bit 31 = hpersons), so scans skip the id lookup
+    std::vector<std::vector<u32>> settlement_living;    // settlement index -> living person row_refs, ascending person id
+    std::vector<std::vector<u32>> faction_living;       // 0 = free (liege 0), id_serial(fid) = faction -> living row_refs, ascending id
     std::vector<EntityId> live_armies;                  // alive army parties, ascending id
     std::vector<EntityId> live_caravans;                // alive caravan parties, ascending id
     std::vector<EntityId> live_animals;                 // alive animals, ascending id (M4)
+    std::vector<std::vector<EntityId>> settlement_animals; // settlement index -> alive animals matching animals_in_settlement, ascending id
+    std::vector<std::vector<EntityId>> province_wolves; // province index -> alive wolf packs in province, ascending id
+    std::vector<u8> prov_has_wolves;                    // transient per-pass cache for intent_animal_season (count >= 3)
     std::vector<EntityId> open_situations;              // open M4 situations (non-plot), ascending id (M4)
+    std::vector<std::vector<EntityId>> settlement_open_sits; // settlement index -> open M4 situations at settlement, ascending id
+    std::vector<EntityId> transit_caravan_for_sett;     // transient daily cache for intent_situation_detect (first in-transit caravan)
+    std::vector<u8> faction_has_hostile_army;           // transient daily cache for intent_caravan (indexed by id_serial)
+    struct SettRng { u64 eh, h_prod, h_price, h_fire_ign, h_fire_reb, h_qst_det; };
+    std::vector<SettRng> sett_rng;                      // [derived] per-settlement RNG stream prefixes (n < 65536)
+    struct PartyRng { u64 eh, h_caravan, h_apply; };
+    std::vector<PartyRng> party_rng;                    // [derived] per-party RNG stream prefixes (n < 65536)
     u32 fires_burning = 0;                              // settlements with fire_active (the hourly fire scan is skipped at 0)
     std::vector<std::vector<u32>> settlement_buildings; // settlement index -> building indices, ascending slot (= Settlement.buildings)
     // M3 plot index (sites.cpp): building indices by the 256-voxel bucket of their lot centre (every settlement), and
@@ -429,10 +459,16 @@ struct World {
     // removed, so the cursor only advances and "the first free plot" is a pure function of the Building table:
     // after load the index is rebuilt lazily (lot_index_ok = false) and the cursor restarts at the green.
     struct PlotCursor { i32 r = 0, t = 0; };
-    std::map<u64, std::vector<u32>> lot_index;
+    // Flat open-addressing spatial bucket index for lots (replaces std::map; lookup-only, never iterated).
+    struct LotBucket { u64 key; u32 head; };
+    std::vector<LotBucket> lot_buckets;                 // power-of-2 table; head == 0xFFFFFFFFu means empty
+    u32 lot_bucket_used = 0;
+    std::vector<u32> lot_next;                          // parallel to buildings: next building index in same bucket (0xFFFFFFFFu = end)
     std::vector<PlotCursor> plot_cursor;
     bool lot_index_ok = false;
+    u64 faction_gen = 1;                                // bumped when faction leader/stats/plot change (caches notable fac table)
     std::vector<Member> scratch_keep, scratch_moved;    // APPLY scratch (OP_HOUSEHOLD_YEAR), reused to avoid allocations
+    std::vector<u32> scratch_vac[2], scratch_clr;       // APPLY scratch (settle_buildings), reused to avoid allocations
     struct HpSlot { EntityId id; u32 index; };
     std::vector<HpSlot> hp_index;                       // open-addressing id -> hpersons index (lookups only, never iterated)
 
@@ -457,6 +493,21 @@ struct World {
         if (!id || id_type(id) != T_PERSON) return nullptr;
         if (id_hashed(id)) return hperson(id);
         return id_index(id) < persons.size() ? &persons[id_index(id)] : nullptr;
+    }
+    const Person* find_person_row(EntityId id, u32& out_row) const {
+        if (!id || id_type(id) != T_PERSON) return nullptr;
+        if (id_hashed(id)) {
+            if (hp_index.empty()) return nullptr;
+            const size_t mask = hp_index.size() - 1;
+            for (size_t i = hp_bucket(id) & mask;; i = (i + 1) & mask) {
+                const HpSlot& e = hp_index[i];
+                if (e.id == id) { out_row = ROW_HASHED | e.index; return &hpersons[e.index]; }
+                if (!e.id) return nullptr;
+            }
+        }
+        const size_t idx = id_index(id);
+        if (idx < persons.size()) { out_row = (u32)idx; return &persons[idx]; }
+        return nullptr;
     }
     Person* find_person(EntityId id) { return const_cast<Person*>(static_cast<const World*>(this)->find_person(id)); }
     bool person_alive(EntityId id) const { const Person* p = find_person(id); return p && (p->flags & PF_ALIVE); }
@@ -530,8 +581,41 @@ struct World {
     static constexpr u32 ROW_HASHED = 0x80000000u;
     Person& row(u32 r) { return (r & ROW_HASHED) ? hpersons[r & ~ROW_HASHED] : persons[r]; }
     const Person& row(u32 r) const { return (r & ROW_HASHED) ? hpersons[r & ~ROW_HASHED] : persons[r]; }
-    void living_insert(EntityId id);                 // keeps living and living_row sorted together
+    u32 row_ref_of(EntityId id) const { return id_hashed(id) ? (ROW_HASHED | (u32)(hperson(id) - hpersons.data())) : (u32)id_index(id); }
+    template <class F> void each_settlement_living(EntityId sid, F&& f) {
+        if (!sid || id_type(sid) != T_SETTLEMENT) return;
+        const size_t si = id_index(sid);
+        if (si >= settlement_living.size()) return;
+        const auto& v = settlement_living[si];
+        for (size_t i = 0; i < v.size(); ++i) f(row(v[i]));
+    }
+    template <class F> void each_settlement_living(EntityId sid, F&& f) const {
+        if (!sid || id_type(sid) != T_SETTLEMENT) return;
+        const size_t si = id_index(sid);
+        if (si >= settlement_living.size()) return;
+        const auto& v = settlement_living[si];
+        for (size_t i = 0; i < v.size(); ++i) f(row(v[i]));
+    }
+    template <class F> void each_faction_living(EntityId fid, F&& f) {
+        const size_t fi = fid ? (size_t)id_serial(fid) : 0;
+        if (fi >= faction_living.size()) return;
+        const auto& v = faction_living[fi];
+        for (size_t i = 0; i < v.size(); ++i) f(row(v[i]));
+    }
+    template <class F> void each_faction_living(EntityId fid, F&& f) const {
+        const size_t fi = fid ? (size_t)id_serial(fid) : 0;
+        if (fi >= faction_living.size()) return;
+        const auto& v = faction_living[fi];
+        for (size_t i = 0; i < v.size(); ++i) f(row(v[i]));
+    }
+    void living_insert(EntityId id);                 // keeps living, living_row, settlement_living, faction_living sorted
     void living_erase(EntityId id);
+    void set_person_residence(Person& p, EntityId new_res);
+    void set_person_liege(Person& p, EntityId new_liege);
+    void index_animal_settlements(const Animal& a, bool add);
+    void on_household_migrated(EntityId hid, EntityId old_sid, EntityId new_sid);
+    void ensure_sett_rng();
+    void ensure_party_rng();
 
     // --- helpers shared by systems ---
     bool alive(const Person& p) const { return p.flags & PF_ALIVE; }
@@ -563,6 +647,7 @@ struct World {
     void rebuild_settlement_cache(Settlement& s, bool workers = true);
     void rebuild_derived();                          // after load: households lists, caches, slots, indexes
     void rebuild_hp_index();                         // after loading hpersons (rebuilds horder too)
+    void compact_hpersons();                         // perf only: pack alive hpersons at front grouped by notable_slot
     void hp_index_insert(u32 index);
     void party_died(Party& p);                       // clears PTF_ALIVE and the live_* index
     void party_added(const Party& p);                // after parties.push_back
@@ -580,12 +665,30 @@ struct World {
     void add_notable_slot(EntityId pid);
     void remove_notable_slot(EntityId pid);
     void set_opinion(Person& p, EntityId to, i16 v, u16 add_bonds = 0);
+    inline void set_opinion_hint(Person& p, EntityId to, i16 v, u16 add_bonds, u8 hint) {
+        if (hint < p.rels.size() && p.rels[hint].to == to) {
+            Rel& r = p.rels[hint];
+            if (r.opinion != v) r.opinion = v;
+            if ((r.bonds & add_bonds) != add_bonds) r.bonds |= add_bonds;
+            if (r.familiarity < 250) r.familiarity += 2;
+            return;
+        }
+        set_opinion(p, to, v, add_bonds);
+    }
     void meet_locals(EntityId pid);                  // new notable: edges to the notables of its town
-    void learn(Person& p, const Event& e, u8 hops, u8 salience);   // INFO row (valence from p's traits)
+    bool learn(Person& p, const Event& e, u8 hops, u8 salience);   // INFO row (returns true if p.facts changed)
     void witness(EventId ev);                        // notables who see or hear of a major event at once
 
     // --- M3 Sites and Buildings (sites.cpp). APPLY phase / worldgen only; no draw on any existing stream ---
     void settle_buildings(EntityId sid);             // after a settlement's households changed (the `touched` loop)
+    struct BuildingLocalOut {
+        std::vector<EntityId> need_build;
+        u32 farms = 0;
+        bool grew = false;
+        bool has_ruined_dwelling = false;
+    };
+    void settle_buildings_local(EntityId sid, std::vector<u32>& vac0, std::vector<u32>& vac1, std::vector<u32>& clr, BuildingLocalOut& out);
+    void settle_buildings_finish(EntityId sid, BuildingLocalOut& out);
     void buildings_firebreak(EntityId sid, EventId ev);
     void buildings_burned(EntityId sid, u32 n, EventId ev);
     void buildings_rebuilt(EntityId sid, u32 n, EventId ev);

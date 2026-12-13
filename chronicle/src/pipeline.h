@@ -8,7 +8,7 @@
 namespace chr {
 // One sink per intent task: commands plus their variable-length payload (M1: an 8-good settlement
 // day is ONE command with ~30 words instead of nine commands; rebased when sinks are merged).
-struct Sink {
+struct alignas(64) Sink {
     std::vector<Command> cmds;
     std::vector<i64> ext;
     void clear() { cmds.clear(); ext.clear(); ext.push_back(0); }   // offset 0 = "no payload"
@@ -58,9 +58,85 @@ void warm_notable(const World&, const EntityId*, size_t, Tick);    // sys_people
 void intent_army(Ctx&);         // P4 hourly   : armies move, besiege, fight           (sys_politics.cpp)
 void intent_fire_hour(Ctx&);    // P4 hourly   : burning settlements (abstract fire)    (sys_economy.cpp)
 void intent_economy(Ctx&);      // P5 daily    : production, consumption, prices, indices
+struct EcoPassCache {
+    fx sp_prod = 0, sp_price = 0, band = 0, band_lo = 0, shock_min_staple = 0, shock_min_tool = 0;
+    struct Fac { fx coh, wear, greedy_ut, kind_ut; u8 at_war; };
+    struct SettSnap { EntityId owner; i32 x, z; fx price_sm[NUM_GOODS]; fxl dem_base[NUM_GOODS]; };
+    std::vector<Fac> fac;
+    std::vector<SettSnap> sett;
+};
+void prepare_economy_pass(const World& w, EcoPassCache& ec);
+void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out, const EcoPassCache& ec, EcoPassCache::SettSnap* snap);
+struct CaravanOp {
+    u64 order_key;
+    EntityId issuer;
+    EntityId target;
+    u32 party_idx;
+    u32 home_idx;
+    u32 target_idx;
+    u32 leader_row;
+    i64 a0;
+    EventId cause;
+    u32 cargo_idx;
+    u8 kind;             // 0 = ARRIVE, 1 = DEPART, 2 = LOST
+    u8 cargo_mask;
+    u8 has_leader_row;
+};
+struct CaravanCargo { fxl v[NUM_GOODS]; };
+struct alignas(64) CaravanSink {
+    std::vector<CaravanOp> ops;
+    std::vector<CaravanCargo> cargos;
+    u32 inline_cmds = 0;
+    void clear() { ops.clear(); cargos.clear(); inline_cmds = 0; }
+};
+void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
+                       Tick tick, u32 pass, fx caravan_q, bool any_hostile, CaravanSink& out);
+void apply_caravan_op(World& w, const EcoPassCache::SettSnap* sett, const CaravanOp& op, const CaravanCargo* cargo);
 void intent_caravan(Ctx&);      // P5 daily    : caravan parties load, travel, sell, return
 void intent_fire_day(Ctx&);     // P5 daily    : accidental ignition, rebuilding
+void fire_day_serial_pass(const World& w, Tick tick, u32 pass, Sink& out);
 void intent_notable(Ctx&);      // P6 weekly   : opinions, rumours, plots, marriage, births (sys_people.cpp)
+struct NotablePassCache {
+    fx rumour_q = 0, op_spread_10 = 0, op_spread_15 = 0;
+    u8 cur_week = 0;
+    u64 fac_gen = 0, fac_seed = 0;
+    struct Fac { u32 leader_row; EntityId leader_id; EntityId plot; fx coh; i32 leg_coh_op; u8 alive; u8 has_leader; };
+    std::vector<Fac> fac;
+};
+struct OpinionOp {
+    u32 row_ref;
+    EntityId issuer;
+    EntityId target;
+    u32 seq;
+    i16 value;
+    u16 add_bonds;
+    u8 hint;
+    u64 h_apply;
+};
+struct alignas(64) NotableSink {
+    struct ItemMeta { u32 other_row; u16 cmd_b, cmd_e, op_b, op_e, undo_b, undo_e; u8 reads_other_facts; u8 noop_cnt; u8 inplace_cnt; };
+    struct RelUndo { u32 row_ref; u8 hint; u8 old_fam; i16 old_op; u16 old_bonds; };
+    std::vector<OpinionOp> opinions;
+    std::vector<ItemMeta> meta;
+    std::vector<RelUndo> undos;
+    u32 noop_cmds = 0;
+    u32 inplace_op_cmds = 0;
+    bool has_complex = false;
+    bool has_non_death_complex = false;
+    bool has_trait_or_move = false;
+    bool had_valence_skip = false;
+    void clear() {
+        opinions.clear(); meta.clear(); undos.clear();
+        noop_cmds = 0; inplace_op_cmds = 0;
+        has_complex = false; has_non_death_complex = false; has_trait_or_move = false; had_valence_skip = false;
+    }
+};
+void prepare_notable_pass(const World& w, Tick tick, NotablePassCache& nc);
+void run_notable_chunk(World& w, const World::NotableSlotEntry* entries, size_t n, Tick tick, u32 pass,
+                       const NotablePassCache& nc, Sink& out, NotableSink& nout,
+                       bool record_meta = false, bool allow_valence_skip = true, bool allow_inplace_op = false);
+void refresh_notable_rumour_only(const World& w, const World::NotableSlotEntry& e, u32 other_row, Tick tick, u32 pass,
+                                 std::vector<Command>& out_cmds, u32& out_noop);
 void intent_faction(Ctx&);      // P7 monthly  : admin, cohesion, legitimacy, war, peace, annexation
 void intent_injector(Ctx&);     // P7 monthly  : plague, drought, ore strike
 void intent_demography(Ctx&);   // P8 yearly   : births, deaths, splits, migration
@@ -68,6 +144,7 @@ void intent_reaction(Ctx&);     // P1          : succession, response to revolt
 void intent_animal_season(Ctx&);     // P7 seasonal : livestock grazing/growth + wild biome packs/predation (animals.cpp)
 void intent_situation_detect(Ctx&);  // P5 daily-sl : detect M4 6-kind Situations from world conditions (situations.cpp)
 void intent_situation_tick(Ctx&);    // P5 daily    : advance visible clocks, strikes, organic moot transitions (situations.cpp)
+void situation_tick_serial_pass(World& w, Tick tick, u32 pass, Sink& out, u64& inline_cmds);
 
 // Applier (apply*.cpp): validate against the current state, then mutate. Serial only.
 // `ext` points at the command's payload (n_ext words) or is null.

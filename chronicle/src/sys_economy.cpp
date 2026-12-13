@@ -46,11 +46,221 @@ EventId war_cause(const World& w, EntityId a, EntityId b) {
     for (auto& x : w.faction(a).wars) if (x.other == b) return x.cause;
     return 0;
 }
+i64 route_distance(const World& w, EntityId a, EntityId b) {
+    const size_t ai = id_index(a);
+    const u32 bi = (u32)id_index(b);
+    if (ai < w.routes.size()) {
+        const auto& rts = w.routes[ai];
+        const auto& rdist = w.route_dist[ai];
+        for (size_t i = 0; i < rts.size(); ++i) if (rts[i] == bi) return rdist[i];
+    }
+    const Settlement& sa = w.settlement(a);
+    const Settlement& sb = w.settlement(b);
+    return dist(sa.x, sa.z, sb.x, sb.z);
+}
+// Exact bit-identical positive ratio helpers (den > 0).
+inline fx fx_ratio01_pos(fxl num, fxl den) {
+    if (num <= 0) return 0;
+    if (num >= den) return FX_ONE;
+    if (num < (1ll << 46) && den < (1ll << 62))
+        return (fx)(((u64)num * 65536ull + ((u64)den >> 1)) / (u64)den);
+    return fx_clamp(fx_ratio(num, den), 0, FX_ONE);
+}
+inline fx fx_ratio_band_pos(fxl num, fxl den, fx band_lo, fx band) {
+    if (den == FX_ONE) return num < band_lo ? band_lo : (num > band ? band : (fx)num);
+    if (num < (1ll << 46) && den < (1ll << 44)) {
+        const u64 n = (u64)num * 65536ull + ((u64)den >> 1);
+        const u64 d = (u64)den;
+        if (n >= d * (u64)band) return band;
+        if (n < d * ((u64)band_lo + 1ull)) return band_lo;
+        return (fx)(n / d);
+    }
+    if (num < (1ll << 46) && den < (1ll << 62)) {
+        const fxl q = (fxl)(((u64)num * 65536ull + ((u64)den >> 1)) / (u64)den);
+        return q < band_lo ? band_lo : (q > band ? band : (fx)q);
+    }
+    return fx_clamp(fx_ratio(num, den), band_lo, band);
+}
 } // namespace
 
 const fx kGoodBase[NUM_GOODS] = {FX_ONE, F(3, 2), F(6, 5), fx_from_int(2), fx_from_int(4), fx_from_int(8), fx_from_int(3), fx_from_int(20)};
 
 // ---------------------------------------------------------------- P5 daily: economy
+void prepare_economy_pass(const World& w, EcoPassCache& ec) {
+    ec.sp_prod = fx_mul(F(6, 100), w.R.spread_scale[stream_slot(Stream::ECO_Production)]);
+    ec.sp_price = fx_mul(F(3, 100), w.R.spread_scale[stream_slot(Stream::ECO_Price)]);
+    ec.band = w.P.price_band;
+    ec.band_lo = fx_div(FX_ONE, ec.band);
+    ec.shock_min_staple = fx_mul(fx_mul(ec.band, kGoodBase[GOOD_STAPLE]), F(1, 2));
+    ec.shock_min_tool = fx_mul(fx_mul(ec.band, kGoodBase[GOOD_TOOL]), F(1, 2));
+    ec.fac.resize(w.factions.size() + 1);
+    ec.fac[0] = {F(6, 10), 0, 0, 0, 0};
+    for (size_t i = 0; i < w.factions.size(); ++i) {
+        const Faction& f = w.factions[i];
+        fx gu = 0, ku = 0;
+        if ((f.flags & FF_ALIVE) && f.leader) {
+            const Person& r = w.person(f.leader);
+            gu = fx_mul(F(12, 100), fx_max(0, tr(r, T_GREEDY)));
+            ku = fx_mul(F(6, 100), fx_max(0, tr(r, T_KIND)));
+        }
+        ec.fac[i + 1] = {f.cohesion, f.war_weariness, gu, ku, (u8)(!f.wars.empty() ? 1 : 0)};
+    }
+}
+
+inline fxl fxl_mul_fast(fxl a, fxl b) { return (a * b + 0x8000) >> 16; }
+void economy_day_settlement(World& w, u32 si, Tick tick, u32 pass, Sink& out_sink, const EcoPassCache& ec, EcoPassCache::SettSnap* snap) {
+    Settlement& s = w.settlements[si];
+    const Province& pv = w.province(s.province);
+    const World::SettRng& sr = w.sett_rng[si];
+    const u64 pre_prod = mix64(sr.h_prod ^ (u64)tick);
+    const u64 pre_pr = mix64(sr.h_price ^ (u64)tick);
+    const fxl pop = fxl_from_int(s.population);
+    const bool drought = pv.drought_until > tick, siege = s.besieger && (w.party(s.besieger).flags & PTF_ALIVE) && w.party(s.besieger).goal == s.id;
+    const size_t fi = s.owner ? (size_t)id_serial(s.owner) : 0;
+    const EcoPassCache::Fac& fe = ec.fac[fi];
+    const bool at_war = fe.at_war != 0;
+    const fx ruin = s.ruined ? ruined_share(s) : 0;
+    fxl st[NUM_GOODS], use[NUM_GOODS];
+    for (int g = 0; g < NUM_GOODS; ++g) st[g] = s.stock[g];
+    const bool pop_fast = s.population < (1u << 16);
+    const fxl tool_need = (pop_fast ? (fxl)s.population * (fxl)kPerCap[GOOD_TOOL] : fxl_mul(pop, kPerCap[GOOD_TOOL])) * 30 + FX_ONE;
+    const fx tool_ratio = fx_ratio01_pos(s.stock[GOOD_TOOL], tool_need);
+    const fx tools = tool_ratio == FX_ONE ? FX_ONE : fx_add(F(3, 4), fx_mul(F(1, 4), tool_ratio));
+    const fx homeless = ruin == 0 ? FX_ONE : fx_sub(FX_ONE, fx_mul(F(1, 2), ruin));
+    const fx sp_prod = ec.sp_prod, sp_price = ec.sp_price;
+    const bool prod_fast = pop_fast && sp_prod >= 0 && sp_prod < (1 << 18);
+    // 1. Production. Raw goods first, then crafts limited by their inputs.
+    for (int g = 0; g < NUM_GOODS; ++g) {
+        const u32 wk = s.workers[g];
+        if (wk == 0) continue; // eff4 == 0 => out == 0; counter-based RNG skips draws identically
+        const u32 land = s.land[g];
+        const u32 eff4 = (wk < land ? wk : land) * 4 + (wk > land ? wk - land : 0);
+        const fx yld = s.yield[g];
+        const fx bfac = fx_add(FX_ONE, bell_scaled_pre4(pre_prod, (u32)g * 4, sp_prod));
+        fxl out;
+        if (prod_fast && wk < (1u << 16) && land < (1u << 16) && yld >= 0 && yld < (1 << 18)) {
+            out = ((fxl)eff4 * (fxl)kRate[g]) >> 2;
+            out = fxl_mul_fast(out, yld);
+            if (tools != FX_ONE) out = fxl_mul_fast(out, tools);
+            if (homeless != FX_ONE) out = fxl_mul_fast(out, homeless);
+            out = fxl_mul_fast(out, bfac);
+            if (drought && g == GOOD_STAPLE) out = fxl_mul_fast(out, F(4, 10));
+            if (drought && g == GOOD_FARE) out = fxl_mul_fast(out, F(7, 10));
+            if (siege) out = fxl_mul_fast(out, F(1, 2));
+        } else {
+            out = fxl_mul(fxl_from_int(eff4), kRate[g]) / 4;
+            out = fxl_mul(out, yld);
+            if (tools != FX_ONE) out = fxl_mul(out, tools);
+            if (homeless != FX_ONE) out = fxl_mul(out, homeless);
+            out = fxl_mul(out, bfac);
+            if (drought && g == GOOD_STAPLE) out = fxl_mul(out, F(4, 10));
+            if (drought && g == GOOD_FARE) out = fxl_mul(out, F(7, 10));
+            if (siege) out = fxl_mul(out, F(1, 2));
+        }
+        if (g == GOOD_TOOL) {
+            out = fxl_min(out, fxl_min(st[GOOD_METAL], st[GOOD_FUEL] * 2));
+            st[GOOD_METAL] -= out; st[GOOD_FUEL] -= out / 2;
+        } else if (g == GOOD_LUXURY) {
+            out = fxl_min(out, fxl_min(st[GOOD_CLOTH] * 2, fxl_mul(st[GOOD_METAL], F(10, 3))));
+            st[GOOD_CLOTH] -= out / 2; st[GOOD_METAL] -= fxl_mul(out, F(3, 10));
+        }
+        if (out < 0) out = 0;
+        st[g] += out;
+    }
+    // 2. Consumption.
+    const fxl need = pop;
+    fxl eat_fare = fxl_min(st[GOOD_FARE], need / 4);
+    const fxl eat_staple = fxl_min(st[GOOD_STAPLE], need - eat_fare);
+    eat_fare += fxl_min(st[GOOD_FARE] - eat_fare, need - eat_fare - eat_staple);
+    st[GOOD_STAPLE] -= eat_staple; st[GOOD_FARE] -= eat_fare;
+    if (pop_fast) {
+        const fxl ip = (fxl)s.population;
+        use[GOOD_STAPLE] = ip * (fxl)kPerCap[GOOD_STAPLE];
+        use[GOOD_FARE] = ip * (fxl)kPerCap[GOOD_FARE];
+        for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
+            fx pc = kPerCap[g];
+            if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
+            use[g] = ip * (fxl)pc;
+            st[g] -= fxl_min(st[g], use[g]);
+        }
+    } else {
+        use[GOOD_STAPLE] = fxl_mul(pop, kPerCap[GOOD_STAPLE]); use[GOOD_FARE] = fxl_mul(pop, kPerCap[GOOD_FARE]);
+        for (int g = GOOD_FUEL; g < NUM_GOODS; ++g) {
+            fx pc = kPerCap[g];
+            if (g == GOOD_LUXURY) pc = fx_mul(pc, fx_from_int(1 + s.tier));
+            if (g == GOOD_TOOL && at_war) pc = fx_mul(pc, fx_from_int(3));
+            use[g] = fxl_mul(pop, pc);
+            st[g] -= fxl_min(st[g], use[g]);
+        }
+    }
+    st[GOOD_STAPLE] -= st[GOOD_STAPLE] / 400;
+    st[GOOD_FARE] -= st[GOOD_FARE] / 100;
+    // 3. Prices and indices.
+    fxl dem[NUM_GOODS];
+    fx pr_out[NUM_GOODS], ps_out[NUM_GOODS];
+    const fx band = ec.band, band_lo = ec.band_lo;
+    if (snap) { snap->owner = s.owner; snap->x = s.x; snap->z = s.z; }
+    for (int g = 0; g < NUM_GOODS; ++g) {
+        if (st[g] < 0) st[g] = 0;
+        fxl dem_base = use[g];
+        if (g == GOOD_METAL) {
+            const u32 tw = s.workers[GOOD_TOOL];
+            dem_base += (tw < (1u << 16) ? (fxl)tw * (fxl)kRate[GOOD_TOOL] : fxl_mul(fxl_from_int(tw), kRate[GOOD_TOOL]));
+        }
+        const fxl demand = dem_base * 30;
+        const fx ratio = fx_ratio_band_pos(demand + FX_ONE, st[g] + FX_ONE, band_lo, band);
+        const fx price = fx_mul(fx_mul(kGoodBase[g], ratio), fx_add(FX_ONE, bell_scaled_pre4(pre_pr, (u32)g * 4, sp_price)));
+        const fx ps = fx_smooth(s.price_smoothed[g], price, F(1, 10));
+        dem[g] = demand; pr_out[g] = price; ps_out[g] = ps;
+        if (snap) { snap->price_sm[g] = ps; snap->dem_base[g] = dem_base; }
+    }
+    fx fs = s.population == 0 ? FX_ONE : fx_ratio01_pos(st[GOOD_STAPLE] + st[GOOD_FARE], need * 30 + FX_ONE);
+    auto ratio30 = [&](int g) { return fx_ratio01_pos(st[g], use[g] * 30 + FX_ONE); };
+    fx pt = fx_add(fx_mul(F(40, 100), fs), fx_mul(F(15, 100), ratio30(GOOD_BUILD)));
+    pt = fx_add(pt, fx_add(fx_mul(F(10, 100), ratio30(GOOD_FUEL)), fx_mul(F(10, 100), tool_ratio)));
+    pt = fx_add(pt, fx_add(fx_mul(F(5, 100), ratio30(GOOD_CLOTH)), fx_mul(F(20, 100), fx_sub(FX_ONE, s.unrest))));
+    if (siege) pt = fx_sub(pt, F(3, 10));
+    pt = fx_sub(pt, fx_mul(F(3, 10), ruin));
+    const fx pros = fx_smooth(s.prosperity, fx_clamp(pt, 0, FX_ONE), F(1, 30));
+    fx ut = fx_add(fx_add(fx_mul(F(1, 2), fx_sub(FX_ONE, fs)), fx_mul(F(35, 100), fx_sub(FX_ONE, fe.coh))), fx_mul(F(15, 100), fe.wear));
+    ut = fx_add(ut, fe.greedy_ut);
+    ut = fx_sub(ut, fe.kind_ut);
+    ut = fx_add(ut, fx_mul(F(2, 10), ruin));
+    const fx unrest = fx_smooth(s.unrest, fx_clamp(ut, 0, FX_ONE), F(1, 40));
+    const i32 gt = (i32)(s.population * 3 / 100 * (1u + s.walls));
+    i32 gar = s.garrison;
+    if (!siege) gar += (gt - gar) / 50 + (gt > gar ? 1 : (gt < gar ? -1 : 0));
+    gar = gar < 0 ? 0 : (gar > 65535 ? 65535 : gar);
+
+    // Fast path: 99.99% of settlement-days emit neither EK_PRICE_SHOCK nor EK_FAMINE and only write disjoint
+    // scalar fields on their own Settlement row (never read by any other settlement during this pass).
+    const bool shock_staple = s.price[GOOD_STAPLE] > 0 && pr_out[GOOD_STAPLE] > fx_mul(s.price[GOOD_STAPLE], F(3, 2)) &&
+                              pr_out[GOOD_STAPLE] >= ec.shock_min_staple;
+    const bool shock_tool = s.price[GOOD_TOOL] > 0 && pr_out[GOOD_TOOL] > fx_mul(s.price[GOOD_TOOL], F(3, 2)) &&
+                            pr_out[GOOD_TOOL] >= ec.shock_min_tool;
+    const bool new_famine = fs < F(15, 100) && !(s.flags & SF_FAMINE) && s.population >= 50;
+    if (!shock_staple && !shock_tool && !new_famine) {
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            s.stock[g] = st[g]; s.demand[g] = dem[g]; s.price[g] = pr_out[g]; s.price_smoothed[g] = ps_out[g];
+        }
+        if (fs > F(4, 10)) s.flags &= ~SF_FAMINE;
+        s.food_security = fs; s.prosperity = pros; s.unrest = unrest; s.garrison = (u16)gar;
+        return;
+    }
+    // Event-emitting settlement: defer through OP_ECO_DAY so events & M4 situations apply in exact order_key order.
+    i64 ext_buf[4 * NUM_GOODS];
+    for (int g = 0; g < NUM_GOODS; ++g) {
+        ext_buf[g] = st[g]; ext_buf[NUM_GOODS + g] = dem[g];
+        ext_buf[2 * NUM_GOODS + g] = (i64)((u64)(u32)pr_out[g] | ((u64)(u32)ps_out[g] << 32));
+    }
+    ext_buf[3 * NUM_GOODS + 0] = fs; ext_buf[3 * NUM_GOODS + 1] = pros;
+    ext_buf[3 * NUM_GOODS + 2] = unrest; ext_buf[3 * NUM_GOODS + 3] = gar;
+    Ctx c{w, tick, s.id, out_sink, 0};
+    c.issuer_h = sr.eh; c.key_pass = pass; c.key_lazy = true;
+    c.emit_ext(OP_ECO_DAY, s.id, ext_buf, 4 * NUM_GOODS);
+}
+
 void intent_economy(Ctx& c) {
     const World& w = c.w;
     const Settlement& s = w.settlement(c.issuer);
@@ -146,6 +356,203 @@ void intent_economy(Ctx& c) {
 }
 
 // ---------------------------------------------------------------- P5 daily: caravans (Parties)
+void run_caravan_chunk(World& w, const EcoPassCache::SettSnap* sett, const EntityId* ids, size_t n,
+                       Tick tick, u32 pass, fx caravan_q, bool any_hostile, CaravanSink& out) {
+    for (size_t i = 0; i < n; ++i) {
+        if (i + 6 < n) __builtin_prefetch(&w.parties[id_index(ids[i + 6])]);
+        const EntityId pid = ids[i];
+        const u32 pi = (u32)id_index(pid);
+        Party& p = w.parties[pi];
+        if (!(p.flags & PTF_ALIVE)) continue;
+        const World::PartyRng& pr = w.party_rng[pi];
+        if (p.order != PO_IDLE) {
+            if (tick >= p.arrive) {
+                const u32 hi = (u32)id_index(p.home);
+                if (p.order == PO_RETURN) {
+                    const fxl any_cg = p.cargo[0] | p.cargo[1] | p.cargo[2] | p.cargo[3] |
+                                       p.cargo[4] | p.cargo[5] | p.cargo[6] | p.cargo[7];
+                    if (any_cg == 0) {
+                        // Empty return arrival touches no Settlement or Person: complete in-place in parallel.
+                        const EcoPassCache::SettSnap& hs = sett[hi];
+                        p.x = hs.x; p.z = hs.z; p.goal = 0; p.order = PO_IDLE;
+                        p.depart = tick; p.arrive = tick + 2 * TICKS_PER_DAY;
+                        ++out.inline_cmds;
+                        continue;
+                    }
+                }
+                u32 lrow = p.leader_row;
+                u8 has_lr = 0;
+                if (p.leader) {
+                    const u32 idx = lrow & ~World::ROW_HASHED;
+                    const bool ok_cached = (lrow != 0xFFFFFFFFu) &&
+                        ((lrow & World::ROW_HASHED) ? (idx < w.hpersons.size() && w.hpersons[idx].id == p.leader)
+                                                    : (idx < w.persons.size() && w.persons[idx].id == p.leader));
+                    if (ok_cached) {
+                        has_lr = 1;
+                    } else if (w.find_person_row(p.leader, lrow)) {
+                        p.leader_row = lrow;
+                        has_lr = 1;
+                    }
+                }
+                const u64 ok = mix64(mix64(pr.h_apply ^ (u64)tick) ^ (u64)pass);
+                out.ops.push_back(CaravanOp{ok, pid, p.goal, pi, hi, (u32)id_index(p.goal), lrow, 0, 0, 0, 0, 0, has_lr});
+                continue;
+            }
+            if (!any_hostile || !p.owner || id_serial(p.owner) >= w.faction_has_hostile_army.size() ||
+                !w.faction_has_hostile_army[id_serial(p.owner)]) continue;
+            const u64 pre_c = mix64(pr.h_caravan ^ (u64)tick);
+            if ((fx)(mix64(pre_c) >> 48) >= caravan_q) continue;
+            i32 x, z; w.party_pos(p, tick, x, z);
+            EntityId foe = hostile_army_near(w, p.owner, x, z, 32000);
+            if (foe) {
+                const EntityId l_ent = p.leader ? p.leader : pid;
+                RngCursor rc = (l_ent == pid) ? RngCursor(w.R, pid, pr.eh, Stream::ECO_Caravan, (u64)tick)
+                                              : RngCursor(w.R, l_ent, Stream::ECO_Caravan, (u64)tick);
+                const u64 ok = mix64(mix64(pr.h_apply ^ (u64)tick) ^ (u64)pass);
+                out.ops.push_back(CaravanOp{ok, pid, foe, pi, (u32)id_index(p.home), 0, 0, rc.unit(), war_cause(w, p.owner, w.party(foe).owner), 0, 2, 0, 0});
+            }
+            continue;
+        }
+        if (tick < p.arrive) continue;
+        const u64 pre_c = mix64(pr.h_caravan ^ (u64)tick);
+        if ((fx)(mix64(pre_c) >> 48) >= caravan_q) continue;
+        const size_t hi = id_index(p.home);
+        const Settlement& home = w.settlements[hi];
+        const EcoPassCache::SettSnap& hsnap = sett[hi];
+        const fx cap = fx_from_int(40 + 30 * home.tier);
+        const fxl capv = fxl_mul(cap, FX_ONE);
+        const bool cap_fast = capv < (1ll << 30);
+        fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
+        int sg[NUM_GOODS], ns = 0;
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            const fxl sur = home.stock[g] - hsnap.dem_base[g] * 45;
+            if (sur > 0) {
+                sg[ns++] = g;
+                qcap[g] = fxl_min(sur / 4, capv);
+                ask[g] = fx_mul(hsnap.price_sm[g], F(115, 100));
+            }
+        }
+        if (ns == 0) continue;
+        const bool home_at_war = home.owner && !w.faction(home.owner).wars.empty();
+        const bool home_hostile_army = any_hostile && home_at_war && id_serial(home.owner) < w.faction_has_hostile_army.size() &&
+                                       w.faction_has_hostile_army[id_serial(home.owner)] != 0;
+        const std::vector<u32>& rts = w.routes[hi];
+        const std::vector<i64>& rdist = w.route_dist[hi];
+        i32 best = -1; i64 best_dist = 0; fxl best_v = fxl_from_int(3);
+        for (size_t ri = 0; ri < rts.size(); ++ri) {
+            const u32 j = rts[ri];
+            const EcoPassCache::SettSnap& d = sett[j];
+            if (home_at_war) {
+                if (w.at_war(home.owner, d.owner)) continue;
+                if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
+            }
+            fxl v = 0;
+            for (int k = 0; k < ns; ++k) {
+                const int g = sg[k];
+                const fx margin = fx_sub(d.price_sm[g], ask[g]);
+                if (margin > 0) {
+                    const fxl amt = fxl_min(qcap[g], d.dem_base[g] * 10 + FX_ONE);
+                    v += cap_fast ? ((amt * (i64)margin + 0x8000) >> 16) : fxl_mul(amt, margin);
+                }
+            }
+            v -= fxl_from_int(rdist[ri] / 4000);
+            if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
+        }
+        if (best < 0) continue;
+        const EcoPassCache::SettSnap& d = sett[(size_t)best];
+        CaravanCargo cg{};
+        u8 mask = 0;
+        for (int k = 0; k < ns; ++k) {
+            const int g = sg[k];
+            const fx margin = fx_sub(d.price_sm[g], ask[g]);
+            if (margin > 0) {
+                const fxl amt = fxl_min(qcap[g], d.dem_base[g] * 10 + FX_ONE);
+                cg.v[g] = amt;
+                if (amt > 0) mask |= (u8)(1u << g);
+            }
+        }
+        const u32 cidx = (u32)out.cargos.size();
+        out.cargos.push_back(cg);
+        const u64 ok = mix64(mix64(pr.h_apply ^ (u64)tick) ^ (u64)pass);
+        out.ops.push_back(CaravanOp{ok, pid, w.settlements[(size_t)best].id, pi, (u32)hi, (u32)best, 0, best_dist, 0, cidx, 1, mask, 0});
+    }
+}
+
+void apply_caravan_op(World& w, const EcoPassCache::SettSnap* sett, const CaravanOp& op, const CaravanCargo* cargo) {
+    if (op.kind == 0) {
+        Party& p = w.parties[op.party_idx];
+        if (!(p.flags & PTF_ALIVE) || p.order == PO_IDLE || p.goal != op.target) return;
+        const size_t di = op.target_idx;
+        const size_t hi = op.home_idx;
+        Settlement& d = w.settlements[di];
+        const EcoPassCache::SettSnap& dsnap = sett[di];
+        const EcoPassCache::SettSnap& hsnap = sett[hi];
+        fxl revenue = 0;
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            const fxl cg = p.cargo[g];
+            if (cg != 0) {
+                d.stock[g] += cg;
+                const fx ps = dsnap.price_sm[g];
+                revenue += (cg > 0 && cg < (1ll << 30)) ? (((cg * (i64)ps) + 0x8000) >> 16) : fxl_mul(cg, ps);
+                p.cargo[g] = 0;
+            }
+        }
+        if (revenue >= 10 && p.leader) {
+            Person* lp = nullptr;
+            if (op.has_leader_row) {
+                Person& cand = w.row(op.leader_row);
+                if (cand.id == p.leader) lp = &cand;
+            }
+            if (!lp) lp = w.find_person(p.leader);
+            if (lp && (lp->flags & PF_ALIVE)) lp->wealth += revenue / 10;
+        }
+        if (p.order == PO_TRADE) {
+            Settlement& h = w.settlements[hi];
+            const fx cap = fx_from_int(40 + 30 * h.tier);
+            const fxl capv = fxl_mul(cap, FX_ONE);
+            for (int g = 0; g < NUM_GOODS; ++g) {
+                const fxl surplus = d.stock[g] - dsnap.dem_base[g] * 45;
+                if (surplus <= 0 || hsnap.price_sm[g] <= fx_mul(dsnap.price_sm[g], F(115, 100))) continue;
+                const fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, hsnap.dem_base[g] * 10 + FX_ONE), capv));
+                d.stock[g] -= amt; p.cargo[g] = amt;
+            }
+            const Tick leg = (p.arrive > p.depart) ? (p.arrive - p.depart) : (TICKS_PER_DAY + route_distance(w, d.id, h.id) / CARAVAN_SPEED);
+            p.x = dsnap.x; p.z = dsnap.z; p.goal = h.id; p.order = PO_RETURN; p.depart = w.tick;
+            p.arrive = w.tick + leg;
+            if (revenue > 0)
+                h.prosperity = fx_min(FX_ONE, fx_add(h.prosperity, fx_min(F(1, 100), fx_narrow((revenue / (fxl)(1 + h.population)) >> 6))));
+        } else {
+            p.x = hsnap.x; p.z = hsnap.z; p.goal = 0; p.order = PO_IDLE; p.depart = w.tick; p.arrive = w.tick + 2 * TICKS_PER_DAY;
+        }
+        return;
+    }
+    if (op.kind == 1) {
+        Party& p = w.parties[op.party_idx];
+        if (!(p.flags & PTF_ALIVE) || p.order != PO_IDLE) return;
+        Settlement& h = w.settlements[op.home_idx];
+        const EcoPassCache::SettSnap& dsnap = sett[op.target_idx];
+        if (h.owner && dsnap.owner && w.at_war(h.owner, dsnap.owner)) return;
+        fxl total = 0;
+        const fxl* ext = cargo->v;
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            if (op.cargo_mask & (1u << g)) {
+                const fxl amt = fxl_max(0, fxl_min(ext[g], h.stock[g]));
+                h.stock[g] -= amt; p.cargo[g] = amt; total += amt;
+            } else {
+                p.cargo[g] = 0;
+            }
+        }
+        if (total <= 0) return;
+        p.owner = h.owner; p.x = h.x; p.z = h.z; p.goal = op.target; p.order = PO_TRADE; p.depart = w.tick;
+        const i64 d_vox = op.a0 > 0 ? op.a0 : route_distance(w, h.id, op.target);
+        p.arrive = w.tick + TICKS_PER_DAY + d_vox / CARAVAN_SPEED;
+        return;
+    }
+    // Rare OP_CARAVAN_LOST: delegate to canonical applier.
+    Command cmd{op.issuer, 0, OP_CARAVAN_LOST, 0, op.target, {op.a0, 0, 0, 0}, op.cause, op.order_key, 0, 0};
+    apply_economy(w, cmd, nullptr);
+}
+
 void intent_caravan(Ctx& c) {
     const World& w = c.w;
     const Party& p = w.party(c.issuer);
@@ -155,61 +562,66 @@ void intent_caravan(Ctx& c) {
     // any draw, and a cursor made later draws the same values.
     if (p.order == PO_IDLE) {
         if (c.tick < p.arrive) return;                               // resting / refitting
+        // ECO_Caravan takes one fixed-probability draw F(1, 2) independent of route choice: checking it first
+        // skips 50% of all idle caravan route searches with 100% bit-identical results.
+        RngCursor r = c.rng(Stream::ECO_Caravan);
+        if (!r.chance(F(1, 2))) return;
         const fx cap = fx_from_int(40 + 30 * home.tier);
-        i32 best = -1; fxl best_v = fxl_from_int(3);
-        fxl best_cargo[NUM_GOODS] = {};
+        i32 best = -1; i64 best_dist = 0; fxl best_v = fxl_from_int(3);
         const std::vector<u32>& rts = w.routes[id_index(home.id)];
         const std::vector<i64>& rdist = w.route_dist[id_index(home.id)];
-        // The home's side of every route's sums, hoisted out of the route loop (perf, S11 round 2; the same
-        // expressions). With no war on, neither the at-war test nor the army scan can reject a route.
         const bool home_at_war = home.owner && !w.faction(home.owner).wars.empty();
-        fxl surplus[NUM_GOODS], quarter[NUM_GOODS]; fx ask[NUM_GOODS];
-        for (int g = 0; g < NUM_GOODS; ++g) {
-            surplus[g] = home.stock[g] - home.demand[g] * 3 / 2;
-            quarter[g] = surplus[g] / 4;
-            ask[g] = fx_mul(home.price_smoothed[g], F(115, 100));
-        }
+        const bool home_hostile_army = home_at_war && id_serial(home.owner) < w.faction_has_hostile_army.size() &&
+                                       w.faction_has_hostile_army[id_serial(home.owner)] != 0;
         const fxl capv = fxl_mul(cap, FX_ONE);
-        // Only goods the home has a surplus of can add to a route's value (perf, S11 round 3). With none,
-        // every route's value is minus its road cost, never above best_v (3), so no route is picked and no
-        // draw is made: return now. Otherwise the inner loop runs over those goods alone (a good outside
-        // the list adds 0 to v and leaves its cargo at 0, as before).
+        fxl qcap[NUM_GOODS]; fx ask[NUM_GOODS];
         int sg[NUM_GOODS], ns = 0;
-        for (int g = 0; g < NUM_GOODS; ++g) if (surplus[g] > 0) sg[ns++] = g;
+        for (int g = 0; g < NUM_GOODS; ++g) {
+            const fxl sur = home.stock[g] - home.demand[g] * 3 / 2;
+            if (sur > 0) {
+                sg[ns++] = g;
+                qcap[g] = fxl_min(sur / 4, capv);
+                ask[g] = fx_mul(home.price_smoothed[g], F(115, 100));
+            }
+        }
         if (ns == 0) return;
         for (size_t ri = 0; ri < rts.size(); ++ri) {
             const u32 j = rts[ri];
             const Settlement& d = w.settlements[j];
             if (home_at_war) {
                 if (w.at_war(home.owner, d.owner)) continue;
-                if (hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;      // 3 km: not worth the risk
+                if (home_hostile_army && hostile_army_near(w, home.owner, d.x, d.z, 48000)) continue;
             }
-            fxl v = 0, cargo[NUM_GOODS] = {};
-            for (int k = 0; k < ns; ++k) {                  // branch-free (perf, S11): a good adds 0 unless its margin holds
+            fxl v = 0;
+            for (int k = 0; k < ns; ++k) {
                 const int g = sg[k];
                 const fx margin = fx_sub(d.price_smoothed[g], ask[g]);
-                const fxl amt = fxl_min(fxl_min(quarter[g], d.demand[g] / 3 + FX_ONE), capv);
-                const bool take = margin > 0;
-                cargo[g] = take ? amt : 0;
-                v += take ? fxl_mul(amt, margin) : 0;
+                if (margin > 0) {
+                    const fxl amt = fxl_min(qcap[g], d.demand[g] / 3 + FX_ONE);
+                    v += fxl_mul(amt, margin);
+                }
             }
-            v -= fxl_from_int(rdist[ri] / 4000);                                     // a day's road costs
-            if (v > best_v) { best_v = v; best = (i32)j; for (int g = 0; g < NUM_GOODS; ++g) best_cargo[g] = cargo[g]; }
+            v -= fxl_from_int(rdist[ri] / 4000);
+            if (v > best_v) { best_v = v; best = (i32)j; best_dist = rdist[ri]; }
         }
         if (best < 0) return;
-        RngCursor r = c.rng(Stream::ECO_Caravan);
-        if (!r.chance(F(1, 2))) return;
-        c.emit_ext(OP_CARAVAN_DEPART, w.settlements[(size_t)best].id, best_cargo, NUM_GOODS);
+        const Settlement& d = w.settlements[(size_t)best];
+        fxl best_cargo[NUM_GOODS] = {};
+        for (int k = 0; k < ns; ++k) {
+            const int g = sg[k];
+            const fx margin = fx_sub(d.price_smoothed[g], ask[g]);
+            if (margin > 0) best_cargo[g] = fxl_min(qcap[g], d.demand[g] / 3 + FX_ONE);
+        }
+        c.emit_ext(OP_CARAVAN_DEPART, d.id, best_cargo, NUM_GOODS, best_dist);
         return;
     }
     if (c.tick >= p.arrive) { c.emit(OP_CARAVAN_ARRIVE, p.goal); return; }
-    // With the owner at peace hostile_army_near finds no foe and no draw is made, so the position (a read of
-    // the goal's row and two divisions) is computed only when a war is on (perf, S11 round 3).
-    if (!p.owner || w.faction(p.owner).wars.empty()) return;
+    if (!p.owner || id_serial(p.owner) >= w.faction_has_hostile_army.size() || !w.faction_has_hostile_army[id_serial(p.owner)]) return;
+    RngCursor r = c.rng(Stream::ECO_Caravan);
+    if (!r.chance(F(1, 2))) return;
     i32 x, z; w.party_pos(p, c.tick, x, z);
     EntityId foe = hostile_army_near(w, p.owner, x, z, 32000);       // 2 km
-    RngCursor r = c.rng(Stream::ECO_Caravan);
-    if (foe && r.chance(F(1, 2))) {
+    if (foe) {
         RngCursor rc = c.rng(Stream::ECO_Caravan, p.leader ? p.leader : p.id);
         c.emit(OP_CARAVAN_LOST, foe, rc.unit(), 0, 0, 0, war_cause(w, p.owner, w.party(foe).owner));
     }
@@ -220,7 +632,7 @@ namespace {
 struct Brigade { i32 n = 0, bold = 0, loyal = 0; };
 Brigade brigade_of(const World& w, EntityId sid) {
     Brigade b;
-    w.each_living([&](const Person& p) {
+    w.each_settlement_living(sid, [&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != sid || p.role == ROLE_CHILD) return;
         ++b.n; b.bold += p.traits[T_BOLD]; b.loyal += p.traits[T_LOYAL];
     });
@@ -231,18 +643,21 @@ Brigade brigade_of(const World& w, EntityId sid) {
 
 void intent_fire_day(Ctx& c) {
     const World& w = c.w;
-    const Settlement& s = w.settlement(c.issuer);
+    const size_t si = id_index(c.issuer);
+    const Settlement& s = w.settlements[si];
     if (s.fire_active || s.population == 0) return;
     const Province& pv = w.province(s.province);
-    bool drought = pv.drought_until > c.tick, siege = besieged(w, s);
-    RngCursor ri = c.rng(Stream::FIRE_Ignite);
+    const bool drought = pv.drought_until > c.tick, siege = besieged(w, s);
     fx p = fx_mul(F(3, 100000), fx_from_int(1 + s.tier));
     if (drought) p = fx_mul(p, F(5, 2));
     if (siege) p = fx_mul(p, fx_from_int(4));
-    if (ri.chance(p)) {
+    const fx qi = fx_clamp(fx_mul(p, w.R.chance_scale[stream_slot(Stream::FIRE_Ignite)]), 0, FX_ONE);
+    const u64 pre_ign = mix64(w.sett_rng[si].h_fire_ign ^ (u64)c.tick);
+    if ((fx)(mix64(pre_ign) >> 48) < qi) {
+        c.issuer_h = w.sett_rng[si].eh;
+        RngCursor ri = c.rng(Stream::FIRE_Ignite);
+        ri.unit();   // draw 0 (already checked above)
         EventId cause = siege ? war_cause(w, s.owner, w.party(s.besieger).owner) : (drought ? pv.drought_event : 0);
-        // The alarm: usually an hour before the chains form; a fire that smoulders unseen in a loft or
-        // a store, or catches in the small hours, gets a head start (a dry spell and a siege make it worse).
         i64 delay = 1;
         fx u = ri.unit();
         if (u < F(4, 100)) delay += ri.range(4, 9);
@@ -253,10 +668,71 @@ void intent_fire_day(Ctx& c) {
         return;
     }
     if (s.ruined) {                                                   // rebuild drives (FIRE_Rebuild)
-        RngCursor rb = c.rng(Stream::FIRE_Rebuild);
         u32 k = std::min<u32>(s.ruined, 1 + (u32)s.households.size() / 30);
         bool can = s.stock[GOOD_BUILD] >= fxl_from_int(3 * k) && s.stock[GOOD_FUEL] >= fxl_from_int(2 * k);
-        if (can && rb.chance(fx_mul(F(3, 10), fx_add(F(4, 10), s.prosperity)))) c.emit(OP_FIRE_REBUILD, s.id, k, 0, 0, 0, s.fire_event);
+        if (can) {
+            const fx qr = fx_clamp(fx_mul(fx_mul(F(3, 10), fx_add(F(4, 10), s.prosperity)), w.R.chance_scale[stream_slot(Stream::FIRE_Rebuild)]), 0, FX_ONE);
+            const u64 pre_reb = mix64(w.sett_rng[si].h_fire_reb ^ (u64)c.tick);
+            if ((fx)(mix64(pre_reb) >> 48) < qr) {
+                c.issuer_h = w.sett_rng[si].eh;
+                c.emit(OP_FIRE_REBUILD, s.id, k, 0, 0, 0, s.fire_event);
+            }
+        }
+    }
+}
+
+void fire_day_serial_pass(const World& w, Tick tick, u32 pass, Sink& out) {
+    const fx ign_scale = w.R.chance_scale[stream_slot(Stream::FIRE_Ignite)];
+    const fx reb_scale = w.R.chance_scale[stream_slot(Stream::FIRE_Rebuild)];
+    fx qi_base[6];
+    for (int t = 0; t < 6; ++t) qi_base[t] = fx_clamp(fx_mul(fx_mul(F(3, 100000), fx_from_int(1 + t)), ign_scale), 0, FX_ONE);
+    bool any_drought = false;
+    for (const auto& pv : w.provinces) if (pv.drought_until > tick) { any_drought = true; break; }
+    const size_t n = w.settlements.size();
+    for (size_t si = 0; si < n; ++si) {
+        if (si + 4 < n) __builtin_prefetch(&w.settlements[si + 4]);
+        const Settlement& s = w.settlements[si];
+        if (s.fire_active || s.population == 0) continue;
+        const bool drought = any_drought && w.province(s.province).drought_until > tick;
+        const bool siege = s.besieger && (w.party(s.besieger).flags & PTF_ALIVE) && w.party(s.besieger).goal == s.id;
+        fx qi;
+        if (!drought && !siege && s.tier < 6) {
+            qi = qi_base[s.tier];
+        } else {
+            fx p = fx_mul(F(3, 100000), fx_from_int(1 + s.tier));
+            if (drought) p = fx_mul(p, F(5, 2));
+            if (siege) p = fx_mul(p, fx_from_int(4));
+            qi = fx_clamp(fx_mul(p, ign_scale), 0, FX_ONE);
+        }
+        const World::SettRng& sr = w.sett_rng[si];
+        const u64 pre_ign = mix64(sr.h_fire_ign ^ (u64)tick);
+        if ((fx)(mix64(pre_ign) >> 48) < qi) {
+            Ctx c{w, tick, s.id, out, 0};
+            c.issuer_h = sr.eh; c.key_pass = pass; c.key_lazy = true;
+            RngCursor ri = c.rng(Stream::FIRE_Ignite);
+            ri.unit();
+            EventId cause = siege ? war_cause(w, s.owner, w.party(s.besieger).owner) : (drought ? w.province(s.province).drought_event : 0);
+            i64 delay = 1;
+            fx u = ri.unit();
+            if (u < F(4, 100)) delay += ri.range(4, 9);
+            else if (u < F(25, 100)) delay += ri.range(1, 3);
+            if (drought) delay += 1;
+            if (siege) delay += 2;
+            c.emit(OP_FIRE_IGNITE, s.id, ri.range(50, 110), delay, 0, 0, cause);
+            continue;
+        }
+        if (s.ruined) {
+            const u32 k = std::min<u32>(s.ruined, 1 + (u32)s.households.size() / 30);
+            if (s.stock[GOOD_BUILD] >= fxl_from_int(3 * k) && s.stock[GOOD_FUEL] >= fxl_from_int(2 * k)) {
+                const fx qr = fx_clamp(fx_mul(fx_mul(F(3, 10), fx_add(F(4, 10), s.prosperity)), reb_scale), 0, FX_ONE);
+                const u64 pre_reb = mix64(sr.h_fire_reb ^ (u64)tick);
+                if ((fx)(mix64(pre_reb) >> 48) < qr) {
+                    Ctx c{w, tick, s.id, out, 0};
+                    c.issuer_h = sr.eh; c.key_pass = pass; c.key_lazy = true;
+                    c.emit(OP_FIRE_REBUILD, s.id, k, 0, 0, 0, s.fire_event);
+                }
+            }
+        }
     }
 }
 
@@ -299,7 +775,7 @@ void intent_fire_hour(Ctx& c) {
     std::vector<i64> dead;
     i64 commoners = fxl_floor(fxl_mul(fxl_mul(fxl_from_int(s.population), burned), fx_mul(F(1, 100), fx_add(FX_ONE, rc.bell(F(1, 2))))));
     dead.push_back(commoners < 0 ? 0 : commoners);
-    w.each_living([&](const Person& p) {
+    w.each_settlement_living(s.id, [&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != s.id || p.role == ROLE_CHILD) return;
         fx pd = fx_mul(burned, fx_add(F(4, 100), fx_mul(F(12, 100), fx_max(0, tr(p, T_BOLD)))));
         if (rc.chance(pd)) dead.push_back((i64)p.id);
@@ -351,7 +827,8 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         }
         if (total <= 0) return true;
         p.owner = h.owner; p.x = h.x; p.z = h.z; p.goal = d.id; p.order = PO_TRADE; p.depart = w.tick;
-        p.arrive = w.tick + TICKS_PER_DAY + dist(h.x, h.z, d.x, d.z) / CARAVAN_SPEED;
+        const i64 d_vox = c.a[0] > 0 ? c.a[0] : route_distance(w, h.id, d.id);
+        p.arrive = w.tick + TICKS_PER_DAY + d_vox / CARAVAN_SPEED;
         return true;
     }
     case OP_CARAVAN_ARRIVE: {
@@ -360,20 +837,22 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
         Settlement& d = w.settlement(p.goal);
         fxl revenue = 0;
         for (int g = 0; g < NUM_GOODS; ++g) { d.stock[g] += p.cargo[g]; revenue += fxl_mul(p.cargo[g], d.price_smoothed[g]); p.cargo[g] = 0; }
-        if (p.leader && w.person_exists(p.leader) && (w.person(p.leader).flags & PF_ALIVE))
-            w.person(p.leader).wealth += revenue / 10;
+        if (Person* lp = p.leader ? w.find_person(p.leader) : nullptr; lp && (lp->flags & PF_ALIVE))
+            lp->wealth += revenue / 10;
         Settlement& h = w.settlement(p.home);
         if (p.order == PO_TRADE) {
             // Return cargo: what is cheap here and dear at home.
             const fx cap = fx_from_int(40 + 30 * h.tier);
+            const fxl capv = fxl_mul(cap, FX_ONE);
             for (int g = 0; g < NUM_GOODS; ++g) {
                 fxl surplus = d.stock[g] - d.demand[g] * 3 / 2;
                 if (surplus <= 0 || h.price_smoothed[g] <= fx_mul(d.price_smoothed[g], F(115, 100))) continue;
-                fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, h.demand[g] / 3 + FX_ONE), fxl_mul(cap, FX_ONE)));
+                fxl amt = fxl_max(0, fxl_min(fxl_min(surplus / 4, h.demand[g] / 3 + FX_ONE), capv));
                 d.stock[g] -= amt; p.cargo[g] = amt;
             }
+            const Tick leg = (p.arrive > p.depart) ? (p.arrive - p.depart) : (TICKS_PER_DAY + route_distance(w, d.id, h.id) / CARAVAN_SPEED);
             p.x = d.x; p.z = d.z; p.goal = h.id; p.order = PO_RETURN; p.depart = w.tick;
-            p.arrive = w.tick + TICKS_PER_DAY + dist(d.x, d.z, h.x, h.z) / CARAVAN_SPEED;
+            p.arrive = w.tick + leg;
             h.prosperity = fx_min(FX_ONE, fx_add(h.prosperity, fx_min(F(1, 100), fx_narrow(revenue / (fxl)(1 + h.population) / 64))));
         } else {
             p.x = h.x; p.z = h.z; p.goal = 0; p.order = PO_IDLE; p.depart = w.tick; p.arrive = w.tick + 2 * TICKS_PER_DAY;
@@ -410,6 +889,7 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
             w.kill_person(leader, d);
             EntityId nl = w.promote_from(home, ROLE_MERCHANT, w.settlement(home).owner, ev);   // a new master rises
             w.party(c.issuer).leader = nl;
+            w.party(c.issuer).leader_row = 0xFFFFFFFFu;
         }
         return true;
     }
@@ -478,6 +958,9 @@ bool apply_economy(World& w, const Command& c, const i64* ext) {
             auto& v = w.settlement(sid).households;
             v.erase(std::remove(v.begin(), v.end(), hid), v.end());
         }
+        w.settlement(sid).eldest_ok = false;
+        w.settlement(sid).next_worker_tick = 0;
+        w.settlement(sid).buildings_dirty = true;
         w.touched.push_back(sid);
         w.witness(ev);
         for (u32 k = 1; k < c.n_ext; ++k) {

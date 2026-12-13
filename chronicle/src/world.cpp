@@ -49,33 +49,138 @@ void World::party_died(Party& p) {
     if (p.kind == PK_ARMY) sorted_erase(live_armies, p.id);
     else if (p.kind == PK_CARAVAN) sorted_erase(live_caravans, p.id);
 }
+void World::index_animal_settlements(const Animal& a, bool add) {
+    EntityId sids[4] = {};
+    int ns = 0;
+    auto push_sid = [&](EntityId sid) {
+        if (!sid || id_type(sid) != T_SETTLEMENT || id_index(sid) >= settlements.size()) return;
+        for (int i = 0; i < ns; ++i) if (sids[i] == sid) return;
+        sids[ns++] = sid;
+    };
+    push_sid(a.location);
+    push_sid(a.home);
+    push_sid(a.owner);
+    if (id_type(a.home) == T_BUILDING && id_index(a.home) < buildings.size()) push_sid(building(a.home).settlement);
+    if (id_type(a.owner) == T_HOUSEHOLD && id_index(a.owner) < households.size()) push_sid(household(a.owner).settlement);
+    if (add && settlement_animals.size() < settlements.size()) settlement_animals.resize(settlements.size());
+    for (int i = 0; i < ns; ++i) {
+        const size_t si = id_index(sids[i]);
+        if (si >= settlement_animals.size()) continue;
+        if (add) sorted_insert(settlement_animals[si], a.id);
+        else sorted_erase(settlement_animals[si], a.id);
+    }
+}
+void World::on_household_migrated(EntityId hid, EntityId old_sid, EntityId new_sid) {
+    if (!old_sid || !new_sid || old_sid == new_sid) return;
+    const size_t osi = id_index(old_sid), nsi = id_index(new_sid);
+    if (osi >= settlement_animals.size()) return;
+    if (nsi >= settlement_animals.size()) settlement_animals.resize(settlements.size());
+    auto& ov = settlement_animals[osi];
+    for (size_t i = 0; i < ov.size();) {
+        const EntityId aid = ov[i];
+        const Animal& a = animal(aid);
+        if (a.owner != hid) { ++i; continue; }
+        sorted_insert(settlement_animals[nsi], aid);
+        bool keep_old = (a.location == old_sid || a.home == old_sid);
+        if (!keep_old && id_type(a.home) == T_BUILDING && id_index(a.home) < buildings.size())
+            keep_old = (building(a.home).settlement == old_sid);
+        if (!keep_old) ov.erase(ov.begin() + (long)i);
+        else ++i;
+    }
+}
 void World::animal_added(const Animal& a) {
-    if (a.flags & AF_ALIVE) sorted_insert(live_animals, a.id);
+    if (!(a.flags & AF_ALIVE)) return;
+    sorted_insert(live_animals, a.id);
+    index_animal_settlements(a, true);
+    if (a.species == AS_WOLF && id_type(a.location) == T_PROVINCE && id_index(a.location) < provinces.size()) {
+        if (province_wolves.size() < provinces.size()) province_wolves.resize(provinces.size());
+        sorted_insert(province_wolves[id_index(a.location)], a.id);
+    }
 }
 void World::animal_died(Animal& a) {
     if (!(a.flags & AF_ALIVE)) return;
     a.flags &= ~AF_ALIVE;
     a.death_tick = tick;
     sorted_erase(live_animals, a.id);
+    index_animal_settlements(a, false);
+    if (a.species == AS_WOLF && id_type(a.location) == T_PROVINCE && id_index(a.location) < province_wolves.size())
+        sorted_erase(province_wolves[id_index(a.location)], a.id);
 }
 void World::situation_opened(const Situation& s) {
-    if (s.state == SS_OPEN && s.kind != SK_PLOT) sorted_insert(open_situations, s.id);
+    if (s.state == SS_OPEN && s.kind != SK_PLOT) {
+        sorted_insert(open_situations, s.id);
+        if (s.place && id_type(s.place) == T_SETTLEMENT && id_index(s.place) < settlements.size()) {
+            if (settlement_open_sits.size() < settlements.size()) settlement_open_sits.resize(settlements.size());
+            sorted_insert(settlement_open_sits[id_index(s.place)], s.id);
+        }
+    }
 }
 void World::situation_closed(const Situation& s) {
     sorted_erase(open_situations, s.id);
+    if (s.place && id_type(s.place) == T_SETTLEMENT && id_index(s.place) < settlement_open_sits.size())
+        sorted_erase(settlement_open_sits[id_index(s.place)], s.id);
+}
+static void row_sorted_insert(const World& w, std::vector<u32>& v, EntityId id, u32 r) {
+    auto it = std::lower_bound(v.begin(), v.end(), id, [&](u32 a, EntityId x) { return w.row(a).id < x; });
+    if (it == v.end() || w.row(*it).id != id) v.insert(it, r);
+}
+static void row_sorted_erase(const World& w, std::vector<u32>& v, EntityId id) {
+    auto it = std::lower_bound(v.begin(), v.end(), id, [&](u32 a, EntityId x) { return w.row(a).id < x; });
+    if (it != v.end() && w.row(*it).id == id) v.erase(it);
 }
 void World::living_insert(EntityId id) {
     auto it = std::lower_bound(living.begin(), living.end(), id);
     if (it != living.end() && *it == id) return;
-    u32 r = id_hashed(id) ? (ROW_HASHED | (u32)(hperson(id) - hpersons.data())) : (u32)id_index(id);
+    u32 r = row_ref_of(id);
     living_row.insert(living_row.begin() + (it - living.begin()), r);
     living.insert(it, id);
+    const Person& p = row(r);
+    if (p.residence && id_type(p.residence) == T_SETTLEMENT && id_index(p.residence) < settlements.size()) {
+        if (settlement_living.size() < settlements.size()) settlement_living.resize(settlements.size());
+        row_sorted_insert(*this, settlement_living[id_index(p.residence)], id, r);
+    }
+    const size_t fi = p.liege ? (size_t)id_serial(p.liege) : 0;
+    if (fi >= faction_living.size()) faction_living.resize(std::max(fi + 1, factions.size() + 1));
+    row_sorted_insert(*this, faction_living[fi], id, r);
 }
 void World::living_erase(EntityId id) {
     auto it = std::lower_bound(living.begin(), living.end(), id);
     if (it == living.end() || *it != id) return;
+    const u32 r = living_row[(size_t)(it - living.begin())];
+    const Person& p = row(r);
+    if (p.residence && id_type(p.residence) == T_SETTLEMENT && id_index(p.residence) < settlement_living.size())
+        row_sorted_erase(*this, settlement_living[id_index(p.residence)], id);
+    const size_t fi = p.liege ? (size_t)id_serial(p.liege) : 0;
+    if (fi < faction_living.size()) row_sorted_erase(*this, faction_living[fi], id);
     living_row.erase(living_row.begin() + (it - living.begin()));
     living.erase(it);
+}
+void World::set_person_residence(Person& p, EntityId new_res) {
+    if (p.residence == new_res) return;
+    if (p.flags & PF_ALIVE) {
+        if (p.residence && id_type(p.residence) == T_SETTLEMENT && id_index(p.residence) < settlement_living.size())
+            row_sorted_erase(*this, settlement_living[id_index(p.residence)], p.id);
+        p.residence = new_res;
+        if (new_res && id_type(new_res) == T_SETTLEMENT && id_index(new_res) < settlements.size()) {
+            if (settlement_living.size() < settlements.size()) settlement_living.resize(settlements.size());
+            row_sorted_insert(*this, settlement_living[id_index(new_res)], p.id, row_ref_of(p.id));
+        }
+    } else {
+        p.residence = new_res;
+    }
+}
+void World::set_person_liege(Person& p, EntityId new_liege) {
+    if (p.liege == new_liege) return;
+    if (p.flags & PF_ALIVE) {
+        const size_t ofi = p.liege ? (size_t)id_serial(p.liege) : 0;
+        if (ofi < faction_living.size()) row_sorted_erase(*this, faction_living[ofi], p.id);
+        p.liege = new_liege;
+        const size_t nfi = new_liege ? (size_t)id_serial(new_liege) : 0;
+        if (nfi >= faction_living.size()) faction_living.resize(std::max(nfi + 1, factions.size() + 1));
+        row_sorted_insert(*this, faction_living[nfi], p.id, row_ref_of(p.id));
+    } else {
+        p.liege = new_liege;
+    }
 }
 
 u32 World::realm_population(EntityId f) const {
@@ -158,10 +263,81 @@ EventId World::emit(u16 kind, EntityId place, std::initializer_list<Actor> actor
 }
 
 void World::add_notable_slot(EntityId pid) {
-    if (notable_slots.empty()) notable_slots.resize(144);
-    sorted_insert(notable_slots[mix64(pid) % 144], pid);
+    if (notable_slots.size() != 144) notable_slots.assign(144, {});
+    if (notable_slot_meta.size() != 144) notable_slot_meta.assign(144, {});
+    const u64 mh = mix64(pid);
+    const size_t sl = (size_t)(mh % 144);
+    auto& v = notable_slots[sl];
+    auto it = std::lower_bound(v.begin(), v.end(), pid);
+    if (it != v.end() && *it == pid) return;
+    const size_t pos = (size_t)(it - v.begin());
+    v.insert(it, pid);
+    const u64 eh = rng_entity(R, pid);
+    NotableSlotEntry meta{
+        pid,
+        row_ref_of(pid),
+        (u8)((mh >> 8) % 60),
+        eh,
+        rng_stream_h_eh(R, eh, Stream::PPL_Rumour),
+        rng_stream_h_eh(R, eh, Stream::PPL_Opinion),
+        rng_stream_h_eh(R, eh, Stream::SYS_ApplyOrder),
+    };
+    notable_slot_meta[sl].insert(notable_slot_meta[sl].begin() + (long)pos, meta);
 }
-void World::remove_notable_slot(EntityId pid) { if (!notable_slots.empty()) sorted_erase(notable_slots[mix64(pid) % 144], pid); }
+void World::remove_notable_slot(EntityId pid) {
+    if (notable_slots.size() != 144) return;
+    const size_t sl = (size_t)(mix64(pid) % 144);
+    auto& v = notable_slots[sl];
+    auto it = std::lower_bound(v.begin(), v.end(), pid);
+    if (it == v.end() || *it != pid) return;
+    const size_t pos = (size_t)(it - v.begin());
+    v.erase(it);
+    if (sl < notable_slot_meta.size() && pos < notable_slot_meta[sl].size())
+        notable_slot_meta[sl].erase(notable_slot_meta[sl].begin() + (long)pos);
+}
+
+void World::compact_hpersons() {
+    if (hpersons.size() < 256) return;
+    // Pack alive hpersons at the front grouped by (notable_slot, id) so every hourly notable slice
+    // is a small contiguous block in memory (L2/L3 & TLB locality; canonical horder/save unchanged).
+    std::vector<u32> perm(hpersons.size());
+    for (u32 i = 0; i < (u32)hpersons.size(); ++i) perm[i] = i;
+    std::vector<u32> key(hpersons.size());
+    for (u32 i = 0; i < (u32)hpersons.size(); ++i) {
+        const Person& p = hpersons[i];
+        key[i] = (p.flags & PF_ALIVE) ? (u32)(mix64(p.id) % 144) : 256u;
+    }
+    std::sort(perm.begin(), perm.end(), [&](u32 a, u32 b) {
+        if (key[a] != key[b]) return key[a] < key[b];
+        return hpersons[a].id < hpersons[b].id;
+    });
+    std::vector<Person> next;
+    next.reserve(hpersons.size() + 512);
+    for (u32 i : perm) next.push_back(std::move(hpersons[i]));
+    hpersons.swap(next);
+    rebuild_hp_index();
+    ++faction_gen;
+    // Refresh row_ref caches in living_row, settlement_living, faction_living, notable_slot_meta.
+    living.clear(); living_row.clear();
+    settlement_living.assign(settlements.size(), {});
+    faction_living.assign(factions.size() + 1, {});
+    auto add_living_idx = [&](const Person& p, u32 r) {
+        living.push_back(p.id); living_row.push_back(r);
+        if (p.residence && id_type(p.residence) == T_SETTLEMENT && id_index(p.residence) < settlement_living.size())
+            settlement_living[id_index(p.residence)].push_back(r);
+        const size_t fi = p.liege ? (size_t)id_serial(p.liege) : 0;
+        if (fi < faction_living.size()) faction_living[fi].push_back(r);
+    };
+    for (u32 i = 0; i < (u32)persons.size(); ++i) if (persons[i].flags & PF_ALIVE) add_living_idx(persons[i], i);
+    for (u32 k : horder) if (hpersons[k].flags & PF_ALIVE) add_living_idx(hpersons[k], ROW_HASHED | k);
+    for (size_t sl = 0; sl < notable_slot_meta.size(); ++sl) {
+        for (auto& m : notable_slot_meta[sl]) m.row_ref = row_ref_of(m.id);
+    }
+    for (auto& pt : parties) {
+        pt.leader_row = 0xFFFFFFFFu;
+        if (pt.leader) { u32 lr = 0; if (find_person_row(pt.leader, lr)) pt.leader_row = lr; }
+    }
+}
 
 void World::set_opinion(Person& p, EntityId to, i16 v, u16 add_bonds) {
     auto it = std::lower_bound(p.rels.begin(), p.rels.end(), to, [](const Rel& r, EntityId x) { return r.to < x; });
@@ -198,8 +374,8 @@ void World::meet_locals(EntityId pid) {
     std::vector<EntityId> locals;
     {
         const Person& p = person(pid);
-        each_living([&](const Person& q) {
-            if ((q.flags & PF_ALIVE) && q.id != pid && q.residence == p.residence && (q.flags & PF_NOTABLE)) locals.push_back(q.id);
+        each_settlement_living(p.residence, [&](const Person& q) {
+            if ((q.flags & PF_ALIVE) && q.id != pid && (q.flags & PF_NOTABLE)) locals.push_back(q.id);
         });
     }
     u32 made = 0;
@@ -249,7 +425,7 @@ EntityId World::spawn_person(EntityId residence, EntityId liege, TagId role, Ent
     EntityId id = persons.back().id;
     living_insert(id);
     add_notable_slot(id);
-    if (parent) { set_opinion(person(id), parent, 400, BOND_KIN); set_opinion(person(parent), id, 500, BOND_KIN); }
+    if (parent) { person(parent).has_child = 1; set_opinion(person(id), parent, 400, BOND_KIN); set_opinion(person(parent), id, 500, BOND_KIN); }
     if (parent2) { set_opinion(person(id), parent2, 400, BOND_KIN); set_opinion(person(parent2), id, 500, BOND_KIN); }
     if (liege && (faction(liege).flags & FF_ALIVE) && faction(liege).leader && faction(liege).leader != id)
         set_opinion(person(id), faction(liege).leader, (i16)std::clamp(150 + compat_cont(person(id), person(faction(liege).leader)), -1000, 1000), BOND_LIEGE);
@@ -293,6 +469,22 @@ EntityId World::promote_member(EntityId hid, u32 mi, TagId role, EntityId liege,
 EntityId World::promote_from(EntityId sid, TagId role, EntityId liege, EventId cause) {
     // The eldest unpromoted adult (18-55) of the town; ties: lowest household id, then member index.
     const Settlement& s = settlement(sid);
+    if (s.eldest_ok) {
+        const Tick lo = 18 * TICKS_PER_YEAR, hi = 56 * TICKS_PER_YEAR;
+        for (u8 k = 0; k < s.eldest_n; ++k) {
+            const auto& e = s.eldest[k];
+            if (!e.hid) continue;
+            const Household& h = household(e.hid);
+            if (!(h.flags & HF_ALIVE) || h.settlement != sid || e.mi >= h.members.size()) continue;
+            const Member& m = h.members[e.mi];
+            if (m.promoted_id) continue;
+            const Tick d = tick - m.birth_tick;
+            if (d >= hi) continue;
+            if (d < lo) return 0;     // remaining cached & uncached members are younger
+            return promote_member(e.hid, e.mi, role, liege, cause);
+        }
+        if (s.eldest_n < 8) return 0; // no other unpromoted members < 56 existed at rebuild
+    }
     EntityId bh = 0; u32 bm = 0; Tick bt = 0; bool found = false;
     for (size_t hi = 0; hi < s.households.size(); ++hi) {
         prefetch_household_ahead(s.households, hi);
@@ -322,41 +514,130 @@ EntityId World::spawn_household(EntityId sid, TagId role, u8 good) {
 
 void World::rebuild_settlement_cache(Settlement& s, bool with_workers) {
     s.population = 0;
+    s.eldest_n = 0;
+    s.eldest_ok = false;
+    s.next_worker_tick = 0;
     if (!with_workers) {                    // after load: workers[] came from the snapshot
         for (EntityId hid : s.households) s.population += (u32)household(hid).members.size();
         return;
     }
     for (auto& w : s.workers) w = 0;
-    // 15 <= age < 60 with age = (tick - birth) / year  <=>  15 years <= tick - birth < 60 years.
-    const Tick lo = 15 * TICKS_PER_YEAR, hi = 60 * TICKS_PER_YEAR;
+    // 15 <= age < 60 with age = (tick - birth) / year  <=>  tick - 60y < birth <= tick - 15y.
+    const Tick lo_bt = tick - 60 * TICKS_PER_YEAR, hi_bt = tick - 15 * TICKS_PER_YEAR;
+    const Tick prom_min_bt = tick - 56 * TICKS_PER_YEAR;
+    Tick next_chg = (Tick)0x7FFFFFFFFFFFFFFFll;
+    u8 en = 0;
+    Tick eldest_cut = 0;
     const std::vector<EntityId>& hs = s.households;
     for (size_t i = 0; i < hs.size(); ++i) {
         prefetch_household_ahead(hs, i);
-        const Household& h = household(hs[i]);
-        s.population += (u32)h.members.size();
-        u32 g = h.good <= (u32)NUM_GOODS ? (u32)h.good : (u32)NUM_GOODS;
-        for (auto& m : h.members) {
-            const Tick d = tick - m.birth_tick;
-            s.workers[g] += (d >= lo && d < hi) ? 1u : 0u;
+        const EntityId hid = hs[i];
+        const Household& h = household(hid);
+        const u32 nm = (u32)h.members.size();
+        s.population += nm;
+        const u32 g = h.good <= (u32)NUM_GOODS ? (u32)h.good : (u32)NUM_GOODS;
+        u32 wg = 0;
+        const Member* ms = h.members.data();
+        for (u32 mi = 0; mi < nm; ++mi) {
+            const Member& m = ms[mi];
+            const Tick bt = m.birth_tick;
+            if (bt > hi_bt) {
+                const Tick tc = bt + 15 * TICKS_PER_YEAR;
+                if (tc < next_chg) next_chg = tc;
+            } else if (bt > lo_bt) {
+                ++wg;
+                const Tick tc = bt + 60 * TICKS_PER_YEAR;
+                if (tc < next_chg) next_chg = tc;
+            }
+            if (!m.promoted_id && bt > prom_min_bt) {
+                if (en < 8 || bt < eldest_cut) {
+                    u8 pos = en < 8 ? en++ : 7;
+                    while (pos > 0 && bt < s.eldest[pos - 1].birth_tick) {
+                        s.eldest[pos] = s.eldest[pos - 1];
+                        --pos;
+                    }
+                    s.eldest[pos] = Settlement::EldestCand{hid, mi, bt};
+                    if (en == 8) eldest_cut = s.eldest[7].birth_tick;
+                }
+            }
         }
+        s.workers[g] += wg;
+    }
+    s.eldest_n = en;
+    s.eldest_ok = true;
+    s.next_worker_tick = next_chg;
+}
+
+void World::ensure_sett_rng() {
+    if (sett_rng.size() == settlements.size()) return;
+    sett_rng.resize(settlements.size());
+    for (size_t i = 0; i < settlements.size(); ++i) {
+        const EntityId sid = settlements[i].id;
+        const u64 eh = rng_entity(R, sid);
+        sett_rng[i] = SettRng{
+            eh,
+            rng_stream_h_eh(R, eh, Stream::ECO_Production),
+            rng_stream_h_eh(R, eh, Stream::ECO_Price),
+            rng_stream_h_eh(R, eh, Stream::FIRE_Ignite),
+            rng_stream_h_eh(R, eh, Stream::FIRE_Rebuild),
+            rng_stream_h_eh(R, eh, Stream::QST_Detect),
+        };
+    }
+}
+
+void World::ensure_party_rng() {
+    const size_t old_n = party_rng.size(), new_n = parties.size();
+    if (old_n >= new_n) return;
+    party_rng.resize(new_n);
+    for (size_t i = old_n; i < new_n; ++i) {
+        const EntityId pid = parties[i].id;
+        const u64 eh = rng_entity(R, pid);
+        party_rng[i] = PartyRng{
+            eh,
+            rng_stream_h_eh(R, eh, Stream::ECO_Caravan),
+            rng_stream_h_eh(R, eh, Stream::SYS_ApplyOrder),
+        };
     }
 }
 
 void World::rebuild_derived() {
+    sett_rng.clear();
+    party_rng.clear();
     for (auto& s : settlements) s.households.clear();
     for (auto& h : households) if (h.flags & HF_ALIVE) settlement(h.settlement).households.push_back(h.id);
-    for (auto& s : settlements) rebuild_settlement_cache(s, false);
+    for (auto& s : settlements) { rebuild_settlement_cache(s, false); s.buildings_dirty = true; }
     notable_slots.assign(144, {});
+    notable_slot_meta.assign(144, {});
     rebuild_hp_index();
     living.clear(); living_row.clear();
-    for (u32 i = 0; i < (u32)persons.size(); ++i) if (persons[i].flags & PF_ALIVE) { living.push_back(persons[i].id); living_row.push_back(i); }
-    for (u32 k : horder) if (hpersons[k].flags & PF_ALIVE) { living.push_back(hpersons[k].id); living_row.push_back(ROW_HASHED | k); }   // ascending already
+    settlement_living.assign(settlements.size(), {});
+    faction_living.assign(factions.size() + 1, {});
+    auto add_living_idx = [&](const Person& p, u32 r) {
+        living.push_back(p.id); living_row.push_back(r);
+        if (p.residence && id_type(p.residence) == T_SETTLEMENT && id_index(p.residence) < settlement_living.size())
+            settlement_living[id_index(p.residence)].push_back(r);
+        const size_t fi = p.liege ? (size_t)id_serial(p.liege) : 0;
+        if (fi < faction_living.size()) faction_living[fi].push_back(r);
+    };
+    for (auto& p : persons) p.has_child = 0;
+    for (auto& p : hpersons) p.has_child = 0;
+    for (const auto& p : persons) if (p.parent && person_exists(p.parent)) person(p.parent).has_child = 1;
+    for (const auto& p : hpersons) if (p.parent && person_exists(p.parent)) person(p.parent).has_child = 1;
+    for (u32 i = 0; i < (u32)persons.size(); ++i) if (persons[i].flags & PF_ALIVE) add_living_idx(persons[i], i);
+    for (u32 k : horder) if (hpersons[k].flags & PF_ALIVE) add_living_idx(hpersons[k], ROW_HASHED | k);   // ascending already
     each_person([&](const Person& p) { if ((p.flags & PF_ALIVE) && (p.flags & PF_NOTABLE)) add_notable_slot(p.id); });
     live_armies.clear(); live_caravans.clear();
-    for (auto& p : parties) party_added(p);
+    for (auto& p : parties) {
+        party_added(p);
+        p.leader_row = 0xFFFFFFFFu;
+        if (p.leader) { u32 lr = 0; if (find_person_row(p.leader, lr)) p.leader_row = lr; }
+    }
     live_animals.clear();
+    settlement_animals.assign(settlements.size(), {});
+    province_wolves.assign(provinces.size(), {});
     for (auto& a : animals) animal_added(a);
     open_situations.clear();
+    settlement_open_sits.assign(settlements.size(), {});
     for (auto& s : situations) situation_opened(s);
     fires_burning = 0;
     for (auto& s : settlements) if (s.fire_active) ++fires_burning;
@@ -365,7 +646,8 @@ void World::rebuild_derived() {
         const Building& b = buildings[i];
         if (id_index(b.settlement) < settlement_buildings.size()) settlement_buildings[id_index(b.settlement)].push_back(i);
     }
-    lot_index.clear(); plot_cursor.clear(); lot_index_ok = false;   // M3 plot index: rebuilt on first use (sites.cpp)
+    lot_buckets.clear(); lot_bucket_used = 0; lot_next.clear(); plot_cursor.clear(); lot_index_ok = false;   // M3 plot index: rebuilt on first use (sites.cpp)
+    ++faction_gen;
     touched.clear();
 }
 
@@ -385,7 +667,7 @@ void World::appoint_governor(EntityId prov, EventId cause) {
     each_living([&](const Person& p) { if ((p.flags & PF_ALIVE) && p.office == prov) governed = true; });
     if (governed) return;
     EntityId best = 0; u8 bp = 0;
-    each_living([&](const Person& p) {
+    each_faction_living(owner, [&](const Person& p) {
         if (!(p.flags & PF_ALIVE) || p.liege != owner || p.office || p.role == ROLE_RULER || p.role == ROLE_HEIR || p.role == ROLE_CHILD) return;
         if (settlement(p.residence).province != prov) return;
         if (!best || p.attributes[3] > bp) { best = p.id; bp = p.attributes[3]; }      // Presence, then lowest id
@@ -407,10 +689,10 @@ void World::set_settlement_owner(EntityId sid, EntityId nf, EventId cause) {
     s.owner = nf; s.besieger = 0; s.siege_progress = 0;
     if (s.site && id_index(s.site) < sites.size()) site(s.site).occupant = nf;   // M3 Site row
     EntityId of_leader = of ? faction(of).leader : 0;
-    each_living([&](Person& p) {
+    each_settlement_living(sid, [&](Person& p) {
         if (!(p.flags & PF_ALIVE) || p.residence != sid || p.liege != of) return;
         if (of && of_leader == p.id) return;                 // a ruler flees with the realm (handled below)
-        p.liege = nf;
+        set_person_liege(p, nf);
         if (p.plot) p.plot = 0;
         if (of && faction(of).heir == p.id) { faction(of).heir = 0; p.role = ROLE_NOBLE; }
         else if (p.role == ROLE_HEIR) p.role = ROLE_NOBLE;
@@ -424,8 +706,9 @@ void World::set_settlement_owner(EntityId sid, EntityId nf, EventId cause) {
             for (EntityId x : f.settlements) if (settlement(x).population > settlement(best).population) best = x;
             f.capital = best;
             f.legitimacy = fx_max(0, fx_sub(f.legitimacy, F(15, 100)));
+            ++faction_gen;
             EntityId lead = f.leader, heir = f.heir;
-            for (EntityId q : {lead, heir}) if (q && person_exists(q)) { Person& r = person(q); r.residence = best; r.location = best; }
+            for (EntityId q : {lead, heir}) if (q && person_exists(q)) { Person& r = person(q); set_person_residence(r, best); r.location = best; }
             emit(EK_CAPITAL_MOVED, best, {{of, AR_VICTIM}, {nf, AR_AGENT}}, cause, 0, FX_ONE, F(45, 100), (i64)sid);
         }
     }
@@ -442,6 +725,7 @@ void World::destroy_realm(EntityId fid, EntityId conqueror, EventId cause) {
     Faction& f0 = faction(fid);
     if (!(f0.flags & FF_ALIVE)) return;
     f0.flags &= ~FF_ALIVE;
+    ++faction_gen;
     std::vector<EntityId> others;
     for (auto& w : f0.wars) others.push_back(w.other);
     for (EntityId o : others) end_war(fid, o);
@@ -453,13 +737,19 @@ void World::destroy_realm(EntityId fid, EntityId conqueror, EventId cause) {
     Faction& f = faction(fid);
     if (f.army) { party_died(party(f.army)); f.army = 0; }
     if (f.plot) { situation(f.plot).state = SS_CLOSED; f.plot = 0; }
-    each_living([&](Person& p) {
-        if (!(p.flags & PF_ALIVE)) return;
-        if (p.plot && situation(p.plot).subjects[0] == fid) p.plot = 0;
-        if (p.liege != fid) return;
-        p.liege = conqueror; p.plot = 0;
-        if (p.role == ROLE_RULER || p.role == ROLE_HEIR) p.role = ROLE_NOBLE;
-    });
+    {
+        const size_t fi = (size_t)id_serial(fid);
+        std::vector<u32> rows;
+        if (fi < faction_living.size()) rows = faction_living[fi];
+        for (u32 r : rows) {
+            Person& p = row(r);
+            if (!(p.flags & PF_ALIVE)) continue;
+            if (p.plot && situation(p.plot).subjects[0] == fid) p.plot = 0;
+            if (p.liege != fid) continue;
+            set_person_liege(p, conqueror); p.plot = 0;
+            if (p.role == ROLE_RULER || p.role == ROLE_HEIR) p.role = ROLE_NOBLE;
+        }
+    }
     std::vector<EntityId> rest = faction(fid).settlements;            // normally empty
     for (EntityId s : rest) set_settlement_owner(s, conqueror, cause);
     EventId ev = emit(EK_REALM_FELL, faction(fid).capital, {{fid, AR_VICTIM}, {conqueror, AR_AGENT}, {faction(fid).leader, AR_VICTIM}}, cause, 0,
@@ -473,8 +763,9 @@ void World::queue_reaction(EntityId target, EventId cause, u16 kind) {
 
 // The eldest living child of `pid` who is an adult (>= min_age) of the same allegiance; 0 = none.
 static EntityId eldest_child(const World& w, EntityId pid, EntityId liege, i64 min_age) {
+    if (!w.person(pid).has_child) return 0;
     EntityId best = 0; Tick bt = 0;
-    w.each_living([&](const Person& c) {
+    w.each_faction_living(liege, [&](const Person& c) {
         if (!(c.flags & PF_ALIVE) || c.parent != pid || c.liege != liege) return;
         if (w.age_years(c.birth_tick) < min_age || c.role == ROLE_RULER) return;
         if (!best || c.birth_tick < bt) { best = c.id; bt = c.birth_tick; }
@@ -491,13 +782,43 @@ void World::kill_person(EntityId pid, EventId cause) {
     if (p0.spouse && person_exists(p0.spouse)) person(p0.spouse).spouse = 0;      // widowed
     if (p0.household && (p0.flags & PF_HASHED)) {             // the member record leaves the household
         Household& h = household(p0.household);
+        size_t removed_mi = h.members.size();
+        Tick removed_bt = 0;
+        bool erased = false;
         for (size_t i = 0; i < h.members.size(); ++i)
-            if (h.members[i].promoted_id == pid) { h.members.erase(h.members.begin() + (long)i); break; }
+            if (h.members[i].promoted_id == pid) {
+                removed_bt = h.members[i].birth_tick;
+                h.members.erase(h.members.begin() + (long)i);
+                removed_mi = i;
+                erased = true;
+                break;
+            }
+        Settlement& hs = settlement(h.settlement);
+        if (hs.eldest_ok && erased) {
+            // Removing an already-promoted member invalidates any cached slot pointing to it and shifts higher indices by -1.
+            for (u8 k = 0; k < hs.eldest_n; ++k) {
+                if (hs.eldest[k].hid != h.id) continue;
+                if (hs.eldest[k].mi == removed_mi) hs.eldest[k].hid = 0;
+                else if (hs.eldest[k].mi > removed_mi) --hs.eldest[k].mi;
+            }
+        }
         if (h.members.empty() && (h.flags & HF_ALIVE)) {
             h.flags &= ~HF_ALIVE;
-            sorted_erase(settlement(h.settlement).households, h.id);
+            sorted_erase(hs.households, h.id);
+            hs.buildings_dirty = true;
+            hs.next_worker_tick = 0;
+            touched.push_back(h.settlement);
+        } else if (erased && tick < hs.next_worker_tick && !hs.buildings_dirty) {
+            // No member in hs crossed age 15 or 60 since the last rebuild: update population/workers in O(1).
+            --hs.population;
+            if (removed_bt <= tick - 15 * TICKS_PER_YEAR && removed_bt > tick - 60 * TICKS_PER_YEAR) {
+                const u32 g = h.good <= (u32)NUM_GOODS ? (u32)h.good : (u32)NUM_GOODS;
+                --hs.workers[g];
+            }
+        } else {
+            hs.next_worker_tick = 0;
+            touched.push_back(h.settlement);
         }
-        touched.push_back(h.settlement);
     }
     Person& p = person(pid);
     EntityId fid = p.liege;
@@ -506,8 +827,9 @@ void World::kill_person(EntityId pid, EventId cause) {
         if (s.wanting[0] == pid && s.state == SS_OPEN) {   // leaderless plots dissolve
             s.state = SS_CLOSED;
             EntityId sid = s.id;
-            each_living([&](Person& q) { if (q.plot == sid) q.plot = 0; });   // the dead hold no plot
-            if (fid && faction(fid).plot == sid) faction(fid).plot = 0;
+            EntityId sfid = s.subjects[0];
+            each_faction_living(sfid, [&](Person& q) { if (q.plot == sid) q.plot = 0; });   // the dead hold no plot
+            if (fid && faction(fid).plot == sid) { faction(fid).plot = 0; ++faction_gen; }
         }
         person(pid).plot = 0;
     }
@@ -638,12 +960,15 @@ i8 fact_valence(const World&, const Person& p, const Event& e) {
     }
 }
 
-void World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
-    if (!(p.flags & PF_ALIVE) || salience == 0) return;
+bool World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
+    if (!(p.flags & PF_ALIVE) || salience == 0) return false;
     auto it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& f, EventId v) { return f.event < v; });
-    if (it != p.facts.end() && it->event == e.id) { if (salience > it->salience) it->salience = salience; return; }
+    if (it != p.facts.end() && it->event == e.id) {
+        if (salience > it->salience) { it->salience = salience; return true; }
+        return false;
+    }
     i8 v = fact_valence(*this, p, e);
-    if (v == 0) return;
+    if (v == 0) return false;
     Fact f{e.id, fact_subject(*this, p, e), v, salience, hops, tick};
     if (p.facts.size() >= FACT_CAP) {     // evict: lowest salience, then oldest, then lowest event id
         size_t worst = 0;
@@ -651,25 +976,39 @@ void World::learn(Person& p, const Event& e, u8 hops, u8 salience) {
             const Fact& a = p.facts[i]; const Fact& b = p.facts[worst];
             if (a.salience < b.salience || (a.salience == b.salience && a.learned < b.learned)) worst = i;
         }
-        if (p.facts[worst].salience > salience) return;
+        if (p.facts[worst].salience > salience) return false;
         p.facts.erase(p.facts.begin() + (long)worst);
     }
     it = std::lower_bound(p.facts.begin(), p.facts.end(), e.id, [](const Fact& a, EventId x) { return a.event < x; });
     p.facts.insert(it, f);
+    return true;
 }
 
 void World::witness(EventId ev) {
     const Event& e = event(ev);
     u8 sal = (u8)std::clamp((i32)(e.base_importance >> 8), 32, 255);
-    EntityId fa[4] = {};
-    for (int k = 0; k < 4; ++k) if (e.actors[k].id && id_type(e.actors[k].id) == T_FACTION) fa[k] = e.actors[k].id;
+    EntityId fids[5] = {};
+    int nf = 0;
+    auto push_fid = [&](EntityId f) {
+        if (!f) return;
+        for (int i = 0; i < nf; ++i) if (fids[i] == f) return;
+        fids[nf++] = f;
+    };
+    for (int k = 0; k < 4; ++k) if (e.actors[k].id && id_type(e.actors[k].id) == T_FACTION) push_fid(e.actors[k].id);
     EntityId place_owner = e.place && id_type(e.place) == T_SETTLEMENT ? settlement(e.place).owner : 0;
-    each_living([&](Person& p) {
-        if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.role == ROLE_CHILD) return;
-        bool here = e.place && p.residence == e.place;
-        bool court = (p.office || p.role == ROLE_RULER || p.role == ROLE_HEIR) &&
-                     (p.liege == fa[0] || p.liege == fa[1] || p.liege == fa[2] || p.liege == fa[3] || (place_owner && p.liege == place_owner));
-        if (here || court) learn(p, e, 0, sal);
-    });
+    if (place_owner) push_fid(place_owner);
+    if (e.place && id_type(e.place) == T_SETTLEMENT) {
+        each_settlement_living(e.place, [&](Person& p) {
+            if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.role == ROLE_CHILD) return;
+            learn(p, e, 0, sal);
+        });
+    }
+    for (int i = 0; i < nf; ++i) {
+        each_faction_living(fids[i], [&](Person& p) {
+            if (!(p.flags & PF_ALIVE) || !(p.flags & PF_NOTABLE) || p.role == ROLE_CHILD) return;
+            if (e.place && p.residence == e.place) return;        // already learned in the place loop above
+            if (p.office || p.role == ROLE_RULER || p.role == ROLE_HEIR) learn(p, e, 0, sal);
+        });
+    }
 }
 } // namespace chr
