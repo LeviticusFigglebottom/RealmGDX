@@ -1,10 +1,10 @@
 # RealmGDX UI style
 
-This is the visual language for every RealmGDX screen. It fills the "one visual language" part of GAPS G-28 (UI kit and screens spec). The screen list and behaviour stay in G-28 to G-34.
+This is the visual language for every RealmGDX screen. It fills the "one visual language" part of GAPS G-28 (UI kit and screens spec). G-28's "whimsical" stands, refined by the owner's tone decision in §1: whimsical but never cartoony, with dark and regal registers. The screen list and behaviour stay in G-28 to G-34.
 
 Mockups: `docs/ui-mockups/index.html` (static HTML and CSS, open in any browser). They use real repo content: culture names, proverbs, quest templates, item stats and magic schools. Some dialogue and ledger lines are sample text written in each culture's voice.
 
-Status: proposal. The owner approved the look (third pass, 2026-12-13). The skin-assignment choices in §2 and the open questions in §10 have not been decided.
+Status: proposal. The owner approved the look (third pass, 2026-12-13) and set the tone (§1). The skin-assignment choices in §2 and the open questions in §10 have not been decided.
 
 ## 1. The rule
 
@@ -12,7 +12,23 @@ Every screen is an object someone in the realm made, in their own material: a sl
 
 - The layout skeleton, slot positions, tab order and keybinds never change between skins.
 - Only the skin changes: ground, ink, accent, frame, corner ornament, title font and icon frame.
-- Tone: serious and grounded. The world's voxels stay warm and whimsical (STYLE_RULES, GAME_PLAN §8 #3). The UI frames that world like a well-made period object, not a cartoon. Character and humour live in the writing, not in the art.
+- Tone (owner decision, 2026-12-13): **whimsical, but never cartoony.** Serious and dark fantasy in some places, beautiful and regal in others, so it reads as a true immersive RPG. This matches GAME_PLAN §8 #3 and STYLE_RULES §7 (whimsical world, dark places and events in contrast) and adds a regal register. Character and humour live in the writing and in handmade detail, never in rounded, bouncy or comic art.
+
+### 1.1 Three registers
+
+Every skin sits in one register by default. A place or event can push a screen into another one (see §2: a dark place overrides the owner's skin).
+
+| Register | Feel | Materials and finish | Cultures (default) | Screens and places |
+|---|---|---|---|---|
+| Whimsical | warm, handmade, lived-in storybook; never cute | vellum, oak, leather, wool, chalk; ink and brass | Hearthfolk, Hedgefolk, Canopy kin, Clanfolk, Steppe riders | inn, market, journal, inventory, cottages, fairs, festivals |
+| Regal | beautiful, formal, gilded and calm; space around text | plaster, marble, tapestry, gilt, fine ruled lines, wax seals | Imperial, Wellfolk, Fjordfolk halls and sagas | main menu and title, settlement screen, council votes, temples and courts, banking, credits |
+| Dark | serious, cold, quiet; low saturation, no gore in the frame | cold iron, wet stone, bone, hide, tar | Goblin warren, Forgefolk deep halls, Fenfolk mire | dungeons, crypts, gallows, plague pits, battlefields, rot magic, death and execution entries in the chronicle |
+
+Rules for the registers:
+1. The layout and type rules in §3 and §4 never change between registers. Only ground, ink, accent, frame and texture do.
+2. Dark screens stay readable: contrast rules still apply, and gore is never part of the frame. Any gore shown follows `content.gore`.
+3. Regal screens earn their weight with spacing and fine gilt rules, not with heavy ornament.
+4. Whimsical screens get their charm from handmade detail (stitching, chalk, wear), not from rounded shapes, bright saturation or comic fonts.
 
 ## 2. Whose skin (proposal)
 
@@ -126,7 +142,6 @@ Dialogue and the HUD come first because they are the only framed screens players
 1. Should the skin follow the speaker or the place when they differ (a Fjordfolk trader in an Imperial forum)? This proposal says the speaker.
 2. One skin per culture (12), or one per style group first (Anglo, Norse, Latin, Fey...) as Age of Empires 2 does, with per-culture overrides later?
 3. Goblin screens: build them from mismatched frames taken from other cultures, or give goblins one plain skin of their own?
-4. G-28 says the UI's visual language is "whimsical". The owner asked for a more serious UI on 2026-12-13. This file assumes serious UI framing a whimsical world. Should G-28 be updated to match?
 
 ## 11. References and what each one lends
 
