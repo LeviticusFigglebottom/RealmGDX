@@ -302,7 +302,7 @@
       "id": "G42",
       "ok": true,
       "pillar": "Pillar 6",
-      "title": "Codebase-wide static integrity: 0 raw keys (619 prod files), 0 singletons, 0 violations in grand_audit/**"
+      "title": "Codebase-wide static integrity: 0 raw keys (622 prod files), 0 singletons, 0 violations in grand_audit/**"
     },
     {
       "detail": "orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true",
@@ -315,7 +315,7 @@
   "gates_failed_prior": 0,
   "gates_passed_prior": 43,
   "gates_total": 44,
-  "grand_audit_digest": "da3b8ade647851a28fa6e2a0ef055e16ef773aa111b22ba9a41129cdc3ba5ade",
+  "grand_audit_digest": "474801e1ee569a0ceed6ade4245a3e4023ed52e0c82fd3bd4b36e242dc4ded75",
   "metrics": {
     "audio_domain_covers": 137,
     "audio_pack_mp3s": 146,
@@ -328,7 +328,7 @@
     "l10n_keys": 375,
     "l10n_plurals": 19,
     "playable_worlds_verified": 4,
-    "prod_gd_scanned": 619,
+    "prod_gd_scanned": 622,
     "prod_raw_key_hits": 0,
     "prod_singleton_hits": 0,
     "soak_days": 14,

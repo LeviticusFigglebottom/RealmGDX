@@ -1,11 +1,11 @@
 # REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report v2
 
 - **Overall Verdict:** `PASS`
-- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `da3b8ade647851a28fa6e2a0ef055e16ef773aa111b22ba9a41129cdc3ba5ade`
+- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `474801e1ee569a0ceed6ade4245a3e4023ed52e0c82fd3bd4b36e242dc4ded75`
 - **Gates Executed:** `44` (`43` passed prior to export, `0` failed)
 - **Orphan Node Delta:** `0` (`start=0`, `end=0`)
 - **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `811` Live Codex Entries (`10` Ch) · `70` DevConsole Subsystems · `146/146` On-Disk MP3s · `375` L10n Keys (`19` Plurals, +35% Pseudo) · `G-32` Onboarding · `G-48` Calendar · `Gap #10` Config Validator · `Windows x86_64` Release Ready · `5` Playable RPG Pillars · `14`-Day Soak · `2P` Co-op · `Format-3 RLMSAVE`
-- **Static Production Scan:** `619` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
+- **Static Production Scan:** `622` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
 
 ## Gate-by-Gate Scorecard (G01..G43 + G44 Export)
 
@@ -52,9 +52,9 @@
 | `G39` | Pillar 5 | **PASS** | RPG Pillar 4 (CompanionRetinueSim): 6 archetypes, blood_oath last-stand, 5 formations, 2P iso, $i64 RT & 3D 0 orphans | tier=blood_oath resolve=unbreakable_last_stand dig=57b99bd644ad orphans=0 |
 | `G40` | Pillar 5 | **PASS** | RPG Pillar 5 (LockpickTrapStealthSim): 5 locks/wards, 5 traps/salvage, acoustics, 2P iso, $i64 RT & 3D 0 orphans | locks=true traps=true ward=true dig=68ef58d86110 orphans=0 |
 | `G41` | Pillar 5 | **PASS** | Unified Post-Wave-4 Format-3 .rlmsav archive restores 7/7 new pillars bit-identically + rejects 1-bit tamper | matched=7/7 miss=[] bytes=161555 tamper_code=chunk_crc |
-| `G42` | Pillar 6 | **PASS** | Codebase-wide static integrity: 0 raw keys (619 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
+| `G42` | Pillar 6 | **PASS** | Codebase-wide static integrity: 0 raw keys (622 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
 | `G43` | Pillar 6 | **PASS** | Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked | orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true |
-| `G44` | Pillar 6 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`da3b8ade647851a2` |
+| `G44` | Pillar 6 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`474801e1ee569a0c` |
 
 ## Findings & Cross-System Anomalies
 
