@@ -21,6 +21,7 @@
 #  (15) input_lint tests + audit        79-action table schema & raw-key call-site report
 #  (16) client_prefs tests + check      35 client/host prefs schema, world-knob collision & actions check
 #  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
+#  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -46,13 +47,17 @@ echo "commit:  $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unkno
 echo "out:     $OUT"
 
 T0=$SECONDS
+PASSED=0
+TOTAL=0
 FAILED=()
 gate() {  # gate "name" command...  runs the command, records PASS/FAIL, never stops the script
   local name="$1"; shift
   local t=$SECONDS
+  TOTAL=$((TOTAL + 1))
   echo
   echo "== $name"
   if "$@"; then
+    PASSED=$((PASSED + 1))
     echo "-- PASS: $name ($((SECONDS - t)) s)"
   else
     echo "-- FAIL: $name ($((SECONDS - t)) s)"
@@ -236,11 +241,13 @@ gate "client_prefs tests"                                         pytest_suite t
 gate "client_prefs schema, actions & doc check"                   $PY -I -B tools/client_prefs/client_prefs.py --schema data/config/client_prefs.json --actions data/input/actions.json --check-docs docs/CLIENT_PREFS.md
 gate "audio_audit tests"                                          pytest_suite tools/audio_audit/tests
 gate "audio_audit coverage (--strict)"                            $PY -I -B tools/audio_audit/audio_audit.py --data data --sounds game/audio/sounds.json --assets game/audio --requests data/audio/sound_requests.json --out "$OUT/audio.md" --json "$OUT/audio.json" --strict
+gate "release_pkg tests"                                          pytest_suite tools/release_pkg/tests
+gate "release_pkg readiness (--strict)"                           $PY -I -B tools/release_pkg/verify_release_readiness.py --root . --strict --out "$OUT/release_readiness.md" --json "$OUT/release_readiness.json"
 
 echo
-echo "== summary ($((SECONDS - T0)) s, reports in $OUT)"
+echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
 if [ ${#FAILED[@]} -gt 0 ]; then
   for f in "${FAILED[@]}"; do echo "FAILED: $f"; done
   exit 1
 fi
-echo "all data tool gates passed"
+echo "all data tool gates passed ($PASSED/$TOTAL)"

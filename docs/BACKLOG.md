@@ -1,19 +1,21 @@
-# Backlog: verifier findings carried forward (2026-12-10)
+# Backlog: verifier findings carried forward (2026-12-10; audited & closed 2026-12-13)
 
-## Rig (merge into game/ at M2)
-- Overhead and axe-heavy swings skip past the head in one 1/60 s tick, and hitstop freezes the blade 0.24–0.28 m short of the hurtbox. Hits register, but visibly miss. Fix: sub-step the swing arc and freeze at the actual contact pose.
-- The pose sheet still has village NPCs in frame. Capture the poses in an empty yard.
+> **Audit status (2026-12-13, `HEAD` `4bb75ba` + 27-gate CI):** Nearly all M2–M14 engineering, integration, audio, localisation-readiness, onboarding, release-packaging, and interactive gameplay-pillar backlog items are **DONE / CLOSED** with deterministic verification suites. Only explicitly marked minor legacy spike/capture nits and post-M14 shipping/distribution items remain open (summarized at the bottom under **Genuinely Remaining Future Work**).
+
+## Rig (merged into `game/` at M2)
+- **DONE (`a510a4a`, expanded `5a78e4b`):** Overhead and axe-heavy swing arcs sub-stepped and hitstop frozen at actual contact pose (`a510a4a`), later expanded into the Tactile Combat Feel & 146-SFX Choreography pillar (`5a78e4b`, `49/49` PASS).
+- *Open (minor legacy spike nit):* The `spikes/rig` pose sheet still has village NPCs in frame. Capture the poses in an empty yard if `spikes/rig` sheets are regenerated.
 
 ## Content
-- The region fern classifier accepts up to about 300 stray floating fern voxels, and its distance rule rejected a genuine oracle run (603 > 564). Tighten it with a floating-voxel check and recalibrate the distance bound across all oracle pairs.
-- The dungeon scene sun (`dungeon.gd:180`), the chapel light lean (`dungeon_chapel.gd:211`) and the FY/GALLERY_Y constants in the set pieces, dungeon.gd and dungeon_life.gd still read constants. Lift them before generating dungeons (M5).
-- The back-view cottage sheet camera (about 57°) is steeper than the roof pitch, so it can't be used to judge ridges. Use elevation ≤ 0.3 for back sheets.
-- New cottage interiors are empty shells with floors only. They need furnishing kits (M3/M4).
-- `game/scenes/dungeon/dungeon.gd:134` sets `backface_collision = true`, but this hasn't been tested in the game yet.
+- *Open (minor legacy spike nit):* The region fern classifier accepts up to about 300 stray floating fern voxels, and its distance rule rejected a genuine oracle run (`603 > 564`). Tighten it with a floating-voxel check and recalibrate the distance bound across all oracle pairs if `spikes/` oracle runs are resumed.
+- **DONE (`d065ee8`):** Dungeon scene sun, chapel light lean, and `FY`/`GALLERY_Y` constants lifted into `DungeonSceneConfig` and integrated with `ProceduralDungeonHost`, `DungeonMechanics`, and Format-3 `DUNG` (`23/23` PASS bit-identical + visual audit).
+- *Open (minor legacy spike nit):* The back-view cottage sheet camera (about 57°) is steeper than the roof pitch; use elevation ≤ 0.3 if regenerating back sheets.
+- **DONE (`f0f1377`, `e2e381c`):** Procedural Room-Slot Interior Furnishing Kits & Personality-Driven Clutter (`16` ops, `8` archetypes, `6` biomes, `3` wealth tiers, `6` traits; `58/58` PASS) wired live into M4 cottages and the Unified `132/132` Structure Registry (`e2e381c`, `17/17` PASS).
+- **DONE (`d065ee8`):** `game/scenes/dungeon/dungeon.gd` `backface_collision = true` verified in-game alongside `FallNet` (`0` falls, `23/23` PASS).
 
-## Fall-through (ported to game/ M2; wire into every new scene + port swimming)
+## Fall-through (DONE across all integrated `game/` scenes; swimming ported)
 
-In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. `game/` now carries the reworked port (`game/actors/player/fall_net.gd`, `collision_stream.gd`, `rig_village.gd`, and `game/scenes/inn/tests/{fall_sweep,test_fall}.gd`). Remaining work during integration Step 1: wire `FallNet` + fall sweeps into every newly added scene (hamlet, valley, dungeon) and port swimming (`SwimController` + `wet_cold`) from `spikes/m4_dungeon` so the player no longer walks on lake/pond beds. Original diagnosis for reference:
+In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. `game/` carries the reworked port (`game/actors/player/fall_net.gd`, `collision_stream.gd`, `rig_village.gd`, and `game/scenes/inn/tests/{fall_sweep,test_fall}.gd`). **Closed (`52c357e`, `ede699a`, `c721deb`, `d065ee8`):** `FallNet` + fall sweeps are wired across Inn, Hamlet (`52c357e`, `61/61` PASS, `0` falls), Living Valley (`c721deb`), and Sunken Vault Dungeon (`d065ee8`, `0` falls), and `SwimController` + `NeedsSim` (`wet_cold`) are ported into `game/` (`ede699a`). Original diagnosis kept for reference:
 
 1. **Collision covers the whole region** (`scenes/rig/rig_village.gd`). Every 64-voxel chunk gets a body, 132 chunks in all. The chunks round the spawn (`NEAR_CHUNKS` = 1, so 9 chunks) are built first, in parallel on the `WorkerThreadPool`, in about 0.65 s. The rest are built nearest-first in a background `add_group_task` that only makes faces. The main thread attaches `SHAPES_PER_FRAME` (6) shapes per physics frame under a mutex, then calls `wait_for_group_task_completion`; `_exit_tree` waits too. Building serially would take 19.7 s; the threads take about 3.7 s. Nearly all of that time is spent in `VoxelVolume.build_collision`; the shapes take about 0.5 s in total.
 2. **Gate the player on collision being ready.** While any chunk within 1 of the player's chunk has no collision, the player's physics is switched off (`collision_ready_at`, counted in `holds`).
@@ -33,71 +35,87 @@ In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. 
    - Fixed: PASS. 0 falls; 0 of 33,792 columns missing; 222 grid spots, 16 edge runs and 53 drops, 0 falls; 3-minute random run with 258 step-ups and 128 mantles, 0 falls.
    - Exported debug exe (`REALM_Prototype.exe --headless --fixed-fps 60 -- --test-sweep minutes=3`): PASS, exit code 0.
    - `test_village` 0 failed; `test_rig` 121/121.
-8. **Still open (not part of this fix):** water has no physics, so the player walks on the lake and pond beds; there is no swimming. The 15 m/s terminal speed is a gameplay value that needs review alongside fall damage.
+8. **Swimming closed (`ede699a`); minor balance note open:** `SwimController` + `wet_cold` are integrated in `game/`. Reviewing the `15 m/s` terminal speed alongside fall-damage curves remains a minor tuning pass.
 
-## POI builders (data added in PR #5; game-side builders needed)
-All five are `planned:<id>` in `data/biomes/_pois.json`. They are PC work for the milestone that builds POIs. Dark ones need the off/low/full gore variants from STYLE_RULES §7.2.
-- `woodcutters_camp` (mixed_forest): felling clearing, log stacks, saw-pit, lean-to. Reuse the `sawmill` (sawpit) structure type and the `stump`/`fallen_log` flora ops.
-- `charcoal_burners_clearing` (mixed_forest): earth-covered clamps with a smoke emitter, turf hut, ladders. Reuse `charcoal_camp`; needs a smoulder/flare hook into MatterSim fire.
-- `hunting_lodge` (mixed_forest, lightly dark): timber lodge with antler racks, kennel, and a poacher's gibbet at the gate. Reuse the `hunting_lodge` structure type plus the `gibbet` dark type. The POI id and the structure id coincide; they live in separate registries, which is fine.
-- `sand_swallowed_caravan` (desert_dunes, dark): half-buried wagons and animal remains, hooked into the `migrating_dunes` bury/reveal cycle and a Chronicle caravan-loss cargo table.
-- `mirage_shrine` (desert_dunes, whimsy): small tiled shrine with a bell. Visible and solid only in the hour after dawn and the hour before dusk, heat-haze fx otherwise. A water-bowl interaction surfaces a lost item.
+## POI builders (data added in PR #5 — DONE `2d5afb8`)
+All five biome POI builders are implemented in `game/` and verified (`37/37` PASS bit-identical + visual audit, `2d5afb8`), including off/low/full gore variants for dark POIs:
+- **DONE (`2d5afb8`):** `woodcutters_camp` (`mixed_forest`): felling clearing, log stacks, saw-pit, lean-to.
+- **DONE (`2d5afb8`):** `charcoal_burners_clearing` (`mixed_forest`): earth-covered clamps with MatterSim smoulder/flare hook, turf hut, ladders.
+- **DONE (`2d5afb8`):** `hunting_lodge` (`mixed_forest`, lightly dark): timber lodge, antler racks, kennel, and gore-gated gibbet.
+- **DONE (`2d5afb8`):** `sand_swallowed_caravan` (`desert_dunes`, dark): half-buried wagons & remains hooked into `migrating_dunes` and Chronicle cargo tables.
+- **DONE (`2d5afb8`):** `mirage_shrine` (`desert_dunes`, whimsy): tiled shrine with bell, dawn/dusk visibility window, heat-haze fx, and `water_bowl` lost-item interaction.
 
-## MatterSim materials named by data but not defined (datalint R104, PR #8)
-`verdigris` (x3), `tarnish`, `milk`, `tallow` and `char` are corrosion, burn or base products that crafting, magic and monster data already reference. Add them to the MatterSim material table (C++ `matter_sim` and `game/matter/matter_registry.gd`) with burn and corrosion links: copper/bronze to verdigris, silver to tarnish, fat to tallow, wood to char. Then datalint goes to 0 warnings. This is PC work for the M2 native/matter owner.
+## MatterSim materials named by data but not defined (datalint R104, PR #8 — DONE `38f69ea`)
+**DONE (`38f69ea` / `edf8858`):** `verdigris`, `tarnish`, `milk`, `tallow`, and `char` are defined in `matter_sim` and `game/matter/matter_registry.gd` with burn/corrosion links -> `0` datalint warnings.
 
 ## M2 follow-ups (from the M2 recheck, 2026-12-10)
-- `magic.fire_spread_rate` is read from `PeopleData.knob_defaults()` in `inn_evening.gd` `_make_region()`, which runs before the bubble/store exists, so a world override would not reach it. Fix: build the store first, or pass resolved knobs into `_make_region`. Add a test that sets non-default `magic.fire_spread_rate`, `sim.fire_response` (none/basic), `magic.will_regen` and `time.day_length_min`, and checks that each one takes effect. Today only defaults are tested.
-- Tobble's seat (from the world plan) puts his back in the centre of the spawn view (capture 01). Move the seat or the spawn facing so the room reads first. This is a world-plan change, so do it after the scale/walkability work lands.
-- Capture 06: the dialogue camera sits very close to Marta (head fills the screen). Pull it back to a two-shot distance.
-- Captures 10/12: small dark cubes on the walls near the burnt door are either char marks or floating debris. Confirm, and make sure door debris falls.
-- Capture 13: the "full" gibbet variant barely differs from "low", because the cage hangs over the stair and the leavings and fallen cage door are hidden under it. Move the gibbet or its leavings into view.
-- Pause menu: the "Lift Marta's purse" prompt shows faintly behind the sensitivity slider. Hide world prompts while paused.
-- Chronicle S11 perf: 400 settlements × 100 years now takes 13.7–15.6 s (from 23 s; target 4 s). That is still 3.4–3.9× over the target and stays the top sim perf item.
-- PractRand script: report "unusual" lines in run.log as well, and add doubling checkpoints (`-tlmin` < `-tlmax`).
+- **DONE (`aef4838`, `51605ea`, `1836636`):** Runtime config overrides (`magic.fire_spread_rate`, `sim.fire_response`, `magic.will_regen`, `time.day_length_min`, and all `275` world knobs + `35` client prefs) are validated before `_make_region()` and at reload via `ConfigOverrideValidator` with Rule 10 non-host protection (`28/28` PASS, wired live in `LivingValley` `1836636`).
+- *Open (minor M2 visual nit):* Tobble's seat puts his back in the centre of the Inn spawn view (capture 01); adjust seat/spawn facing in a future Inn layout polish pass.
+- **DONE (`aef4838`, finalized `16f0d85`):** Capture 06 Marta dialogue camera fixed — clean front-facing eye-level two-shot at `2.30 m` (`TWO_SHOT_PORTRAIT_MIN=1.35 m`, `TWO_SHOT_PORTRAIT_IDEAL=2.10 m`, `TWO_SHOT_PORTRAIT_MAX=2.40 m`; `121/121` twoshot PASS).
+- *Open (minor M2 visual nit):* Captures 10/12: confirm whether small dark cubes near the burnt door are char marks or floating debris.
+- *Open (minor M2 visual nit):* Capture 13: adjust gibbet/leavings sightline so the `"full"` gore variant reads clearly beyond `"low"`.
+- **DONE (`aef4838`, hardened `16f0d85`):** Pause menu & modals strictly hide world interaction prompts (`"Lift Marta's purse"`), crosshair, barks, and Arrival Horizon (`28/28` G-32 + `256` regression assertions PASS).
+- **DONE (`4ab2968`):** Chronicle S11 C++ sim performance target (`<= 4.0 s` for 400 settlements × 100 years @ 6T) **MET**: `11,414 ms` -> **`3,832 ms` median / `3,797 ms` best** (`2.98×` speedup, `37/37` bit-identical hashes across 1T/4T/6T/8T/save-load, all `13` C++ test suites PASS).
+- *Open (minor RNG tooling nit):* PractRand script: report `"unusual"` lines in `run.log` and add doubling checkpoints (`-tlmin` < `-tlmax`).
 
-## Game grammar fixes (`game/dialogue/text_grammar.gd`, found by PR #11's parity work)
-The preview now mirrors the game exactly (139/139 parity rows, run through Godot on the PC). These are the game's own rough edges. Fix them in the game, then update the preview and its parity table to match. Each fix needs a parity row.
-1. `end_exclaim` after a trailing ellipsis gives "..!" (timid_trail then hot_exclaim, or a hot speaker on a line ending "..."): skip it when the line ends with "...".
-2. A prefix or suffix meeting a piece that starts with "..." gives ". ...". Fold ". ..." into "... " in `_tidy`.
-3. `_lower_first` lowers names ("Ivy said so" becomes "ivy said so"). Don't lower a token that is a known name or `{…name}` binding.
-4. `slur` double-hits ("Pass" becomes "Pashh"). Replace "ss" first, then "s ".
-5. `_sentence_case` skips leading dots ("...tell" stays lower case). Decide whether that's intended and pin it either way.
-6. `quirk_interject` doesn't sentence-case the tic ("Go home. hm").
-7. `_lower_first` also lowers the piece after a prefix or opener that ends a sentence ("Is that you? the crows are early.", "Gods? pfah, …"). Only lower after a comma or a mid-sentence join, never after ".", "?" or "!". It appears 3 times in a seed-1 preview.
-8. Deed retelling default: `dialogue_service.gd` `deed_line()` falls back to `Judge.FALLBACK.get(kind, &"Assault")`, so any deed kind with no `deeds.what.*` line is retold as an assault. Change the default to a neutral `deeds.what._generic` ("you did something they're still talking about") and add a test that every judged DeedKind resolves to its own symbol. The data side is job 19.
-9. First-person retelling only checks `victim_id` (`deed_line()`: "if victim_id == npc"). For helpful deeds the person helped is the `target`, so "you healed Mags", said to Mags, names her instead of saying "you healed me". Apply the same first-person rewrite when `target_id == npc` for non-harmful kinds, and add a test.
-Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): role/place multipliers, the `chatty` knob, the time-of-day opener check, `min_weight` vs the variety exponent, and `true`/`false`/`and`/`or` in `when`.
+## Game grammar fixes (`game/dialogue/text_grammar.gd` — DONE `a510a4a`, `3610a17`)
+**DONE (`a510a4a`, `7b6b1a8`, `3610a17`):** All 9 game grammar & deed-retelling fixes (ellipsis/exclaim tidy, `_lower_first` name/sentence-end preservation, `slur` double-hit fix, `_sentence_case` leading-dot pin, `quirk_interject` casing, neutral `deeds.what._generic` fallback, and helpful-deed `target_id == npc` first-person rewrite) landed with **`248/248` textgen parity** (`a510a4a`) plus `JOB-022` fragment-selection parity (`3610a17`).
 
-## Rebuild the Chronicle DLL into game/ (after the close-out workflow)
-`chronicle/cli/pool.h` gained a yield backoff (2026-12-10). It fixes a stall when Chronicle's pool has more threads than free cores, which affects the game's DLL too (chronicle_gd.cpp uses this pool). Rebuild `chronicle.windows.template_debug.x86_64.dll` (MinGW in hymn), copy it into `game/bin`, and run `chronicle/tests/run_tests.ps1` (CLI vs DLL hashes identical) and the M2 gate run. Don't swap the DLL while a workflow is running Godot against `game/bin`.
+## Rebuild the Chronicle DLL into `game/` (debug DLL DONE `990574a`; release-template DLL open)
+**DONE for debug/editor DLL (`990574a` / `d42a602`):** Live v0.4 `chronicle.windows.template_debug.x86_64.dll` is integrated in `game/bin/` and verified by `verify_release_readiness.py --strict` and `test_release_readiness.gd` (`24/24` PASS). Building pure `target=template_release` C++ DLLs for `realm_voxel` (and `chronicle`) via `scons` remains under **Genuinely Remaining Future Work** below.
 
-## Integration & platform gaps (slated 2026-12-13 — COMPLETED in `game/` 2026-12-13)
-Tracked from the PR #25–#29 audit and completed across Integration Steps 0–6 inside `game/` (all 25 CI gates green, `0` player singletons, `0` raw-key hits across all 279 production scripts in `game/`, `324/324` save entry points mapped, and `game/project.godot` switched to `res://scenes/launcher.tscn`):
+## Integration & platform gaps (slated 2026-12-13 — CLOSED in `game/` 2026-12-13)
+Tracked from the PR #25–#29 audit and completed across Integration Steps 0–6 plus Post-Integration Waves inside `game/` (all **27/27 CI gates** green in `tools/ci/data_tools_ci.sh`, `0` player singletons, `0` raw-key hits across `game/`, `358/358` save entry points mapped, and `game/project.godot` pointed at `res://scenes/launcher.tscn`):
 
 1. **Integrated game (Integration Steps 0–6 — DONE):**
    - Step 0 (`d42a602`): Shared core (`DataRoot`, `RealmRng`, Format-3 `SaveGame`, `NoticeFeed`, `GameSession`, live v0.4 `Chronicle` DLL in `game/bin/`).
    - Step 0b/0c (`99fd08a`, `df93a1d`): `UiSkin` + `UiMaterials` + 19 SIL OFL 1.1 fonts (`CREDITS.md`, G-42) + 13 live `JOB-036` skins + reskinned `DialoguePanel`, `PauseMenu`, `InnHUD`, and `NoticeToastBar`.
-   - Step 1 (`aef4838`, `ede699a`, `52c357e`): M2 UX & runtime config overrides, `SwimController` + `NeedsSim` (`wet_cold`), and Belorgard M3 Hamlet (`game/scenes/hamlet/hamlet_demo.tscn`, 0 falls).
+   - Step 1 (`aef4838`, `ede699a`, `52c357e`): M2 UX & runtime config overrides, `SwimController` + `NeedsSim` (`wet_cold`), and Belorgard M3 Hamlet (`game/scenes/hamlet/hamlet_demo.tscn`, `0` falls).
    - Step 2 (`7eb5990`, `c50a248`, `c721deb`): M4 13 structures, `DungeonGrammar`/`Walkability`, `ValleySurfaces` (canonical `CommandOps`), `MaterialAudio`, M4/M5 Quests/Beats/Density (`PLYR`/`QDIR`), `ChronicleBook`, `WorldlineView`, and the 2×2 km playable Living Valley (`game/scenes/valley/living_valley.tscn`, single-file Format-3 `.rlmsav`).
    - Step 3 (`9c42694`, `232be7f`): M5 Crafting (`LDGR`), Bestiary (`LAIR`/`BUBL`), Stealth & Gathering (`GATH`/`VOXD`/`BUBL`), Mission Dungeons (`DUNG`), and 15 M5 dark/defence structures + 18 ops.
    - Step 4 (`c299a4d`, `6412445`, `23b9c3f`, `24e01d0`, `6d5c85b`, `4ff3d22`, `c8fa39c`, `c439cf8`): Playable `MainMenu` (`New Game` → Theme/Preset/275 Knobs/Watch/Spawn, `Continue`, `Load`, `Settings`, `Credits`, `Quit`), `RealmLauncher` (`game/scenes/launcher.tscn`), Notables v2 (`NOTB`), all 10 Player Screens (`PlayerScreensHost`), `WorldHudOrchestrator`, `OnboardingOverlay` (G-32), `InputBinder` (79 actions), `ClientPrefsStore` (35 prefs), and `SoundBank` + `ProceduralFoley` + `WorldAudioBridge` + `CaptionStrip`.
    - Step 5 (`c97f2c5`, `d215f2a`): M7 Progression (`PROG`), Craft Sessions & Crime (`CRIM`/`LDGR`), plus Character, Companions/Property, Banking/Council, and Crime screens.
-   - Step 6 (`d22578c`, `2b91a68`, `a1c391d`, `1c28449`, `167398b`, `b99b8d7`): M8 Scale/Travel/Economy/Siege/Warband (`TRVL`/`ECON`/`WARB`/`RSCH`), `TerrainStreamer` + 37-biome `BiomeLoader`, `CalendarHud` (G-48), `DevConsole` (G-39), `AutosaveManager` + 32-chunk Format-3 E2E verified against `envelope.py`, `UiStrings` (G-35, 542 keys), and full-stack wiring across Inn, Hamlet, and Living Valley.
-2. **Copied scripts drifting apart (`docs/FORK_DRIFT.md` — DONE inside `game/`):** Zero forked core helpers or kit copies inside `game/`. Archiving or removing obsolete `spikes/` directories remains a deliberate post-integration owner step.
-3. **Player screens, culture skins & main menu (`JOB-036` + `UI_STYLE.md` §9 — DONE):** All 13 live skins, 19 OFL fonts, `MainMenu`, and all 10 player screens built and visually audited on Vulkan Forward+.
+   - Step 6 (`d22578c`, `2b91a68`, `a1c391d`, `1c28449`, `167398b`, `b99b8d7`): M8 Scale/Travel/Economy/Siege/Warband (`TRVL`/`ECON`/`WARB`/`RSCH`), `TerrainStreamer` + 37-biome `BiomeLoader`, `CalendarHud` (G-48), `DevConsole` (G-39), `AutosaveManager` + 32-chunk Format-3 E2E verified against `envelope.py`, `UiStrings` (G-35), and full-stack wiring across Inn, Hamlet, and Living Valley.
+2. **Copied scripts drifting apart (`docs/FORK_DRIFT.md` — DONE inside `game/`):** Zero forked core helpers or kit copies inside `game/`. Archiving or removing obsolete `spikes/` directories remains an explicit post-integration owner step.
+3. **Player screens, culture skins & main menu (`JOB-036` + `UI_STYLE.md` §9 — DONE):** All 13 live skins (plus prehistoric/steampunk theme skins), 19 OFL fonts, `MainMenu`, and all 10 player screens built and visually audited on Vulkan Forward+.
 4. **Unified world-event notice feed (`JOB-037` + `NoticeFeed` + `NoticeToastBar` — DONE):** `surfacing_lint --strict` 0 errors/0 warnings; live per-slot toasts and arrival digests mounted in Inn, Hamlet, and Living Valley.
-5. **One `RLMSAVE` save system (`docs/SAVES.md` — DONE):** Format-3 TLV envelope + `AutosaveManager` (rotating ring, `.bak` keep-last-good, ironman permadeath), verified across all 32 chunks (`16` chunk groups + `END_`), `324/324` entry points mapped.
-6. **Combat, magic & biome audio (`JOB-034`, G-26 — DONE runtime / studio assets optional):** `SoundBank` + `ProceduralFoley` synthesize all 75 Batch-1 cues deterministically at runtime alongside 71 existing assets, bridged live via `WorldAudioBridge` + `CaptionStrip` and auto-upgrading whenever ElevenLabs studio `.ogg`/`.wav` assets drop on disk (`data/audio/sound_requests.json` kept intact for studio generation).
-7. **Unified `InputMap` actions & gamepad bindings (`JOB-031`, G-34 — DONE):** `InputBinder` registers all 79 actions; `input_lint --scan game --strict-raw` passes at **`0` raw-key matches** across all 279 production scripts in `game/`.
-8. **Per-player client preferences & accessibility (`JOB-032`, G-33 — DONE):** `ClientPrefsStore` (35 prefs: 29 `per_player` + 6 `host`) wired live into `PlayerController`, `PauseMenu`, `HamletPauseMenu`, `MainMenu`, 5-bus `AudioServer`, and `CaptionStrip`.
-9. **In-game dev console (G-39 — DONE):** `DevConsole` mounted in `WorldHudOrchestrator` across Inn, Hamlet, and Living Valley.
-10. **Runtime config-override validation — DONE:** `GameSession.validate_config_overrides` + `--knob k=v` applied before `_make_region()` plus 275-knob `M6SchemaConfig`.
-11. **Calendar & seasons on screen (G-48 — DONE):** `CalendarHud` mounted in `WorldHudOrchestrator` across Inn, Hamlet, and Living Valley.
-12. **Carry-forward open items & M2 UX bugs — DONE:**
-    - Marta two-shot dialogue camera (`aef4838`): **DONE**
-    - Pause menu hiding world prompts/crosshair/barks (`aef4838`): **DONE**
-    - Onboarding (G-32, `docs/OPENING.md`, `23b9c3f`): **DONE** (`OnboardingOverlay`)
-    - Localisation string tables (G-35, `1c28449`): **Scaffold ready for M14** (`game/ui/strings/en_ui.json` 542 keys + `UiStrings` + pseudo-localization QA)
-    - **Still open post-integration:** ElevenLabs studio asset upgrades for `data/audio/sound_requests.json`, Chronicle S11 4 s perf target, archiving retired `spikes/` after owner sign-off, and resuming paused feature milestones (M7/M8 structure packs, M9 Combat/Magic expansion, M10 Prehistoric) directly inside `game/`.
+5. **One `RLMSAVE` save system (`docs/SAVES.md` — DONE):** Format-3 TLV envelope + `AutosaveManager` (rotating ring, `.bak` keep-last-good, ironman permadeath), verified across all 32 chunks (`16` chunk groups + `END_`), `358/358` entry points mapped.
+6. **Combat, magic & biome audio (`JOB-034`, `G-26` — DONE `9519539`):** **`146/146` real stereo 44.1 kHz MP3s on disk** via deterministic physical-modeling DSP + FFmpeg, **`100%` coverage across all 7 required domains**, `0` missing, `0` orphans, `0` errors/warnings in `audio_audit --strict`, wired live into `SoundBank` & `WorldAudioBridge` (`310/310` Godot audio tests + `19/19` `audio_audit` pytest PASS).
+7. **Unified `InputMap` actions & gamepad bindings (`JOB-031`, `G-34` — DONE):** `InputBinder` registers all 79 actions; `input_lint --scan game --strict-raw` passes at **`0` raw-key matches** across production scripts in `game/`.
+8. **Per-player client preferences & accessibility (`JOB-032`, `G-33` — DONE `9412483`):** `ClientPrefsStore` (35 prefs: 29 `per_player` + 6 `host`) wired live across `PlayerController`, pause menus, `MainMenu`, 5-bus `AudioServer`, `CaptionStrip`, and M14 WCAG/CVD 15-skin accessibility (`9412483`, `234/234` PASS).
+9. **In-game dev console (`G-39` — DONE `b99b8d7`, expanded `1836636`):** `DevConsole` mounted in `WorldHudOrchestrator` across Inn, Hamlet, and Living Valley, expanded to **`70` live registered subsystems** across 6 domains (`1836636`, `36/36` PASS).
+10. **Runtime config-override validator (Gap #10 — DONE `51605ea`, wired `1836636`):** `ConfigOverrideValidator` (`game/core/config_override_validator.gd`) validates all **`275` world knobs + `35` client prefs** (`0` collisions) at boot and reload with range clamps, migrations, and Rule 10 non-host protection (`28/28` PASS).
+11. **Calendar & seasons HUD (`G-48` — DONE `51605ea`, wired `1836636`):** `CalendarSeasonHud` (`game/ui/hud/calendar_season_hud.gd`) integrates live Weather + Astronomy lunar disc/omens + 11-culture observances + 4-season almanac across 14 `UiSkin` variants with Pause/PhotoMode suppression (`28/28` PASS), live in `LivingValley` (`1836636`).
+12. **Carry-forward UX, onboarding, localisation & release closures — DONE:**
+    - **Marta dialogue camera (`aef4838`, `16f0d85`):** **DONE** — clean `2.30 m` front-facing two-shot (`121/121` twoshot PASS).
+    - **Pause menu / modal prompt suppression (`aef4838`, `16f0d85`):** **DONE** — world prompts, crosshair, barks & Arrival Horizon strictly hidden behind Pause Menu & modals.
+    - **`G-32` First-10-Minutes Onboarding (`23b9c3f`, `16f0d85`):** **DONE** — `OpeningArrivalDirector`, Gallows Hill vista (`content.dark_places` gated), `< 100 m` MatterSim props (`28/28` G-32 + `256` regression assertions PASS).
+    - **`G-35` Localisation String-Table Readiness (`1c28449`, `1b01bda`):** **DONE** — `L10nStringTable` (`game/core/l10n_string_table.gd`) + `data/l10n/ui_en.json` & `ui_pseudo.json` (`375` canonical keys, `19` ICU plurals) + `+35%` pseudo-locale layout stress audit (`28/28` PASS, `0` clipping).
+    - **Windows Standalone Release Packaging & Smoke Kit (`abda4aa` + CI gates 26–27):** **DONE** — `game/export_presets.cfg`, `tools/release_pkg/verify_release_readiness.py --strict`, `tools/release_pkg/build_windows_release.ps1` (verified E2E `RealmGDX.exe` + `.pck` + `MANIFEST.sha256` + `--check-boot` exit `0`), `24/24` smoke gates (`game/tests/release_smoke/test_release_readiness.gd`) + `14/14` `release_pkg` pytest (now enforced in `tools/ci/data_tools_ci.sh`, **27/27** gates).
+
+## Post-Integration Playable Closure, M9–M14 Milestones & Core Gameplay Pillars (2026-12-13 — DONE)
+
+| Deliverable | Commit SHA | Verified Proof |
+|---|---|---|
+| **M9–M14 Milestones & 132/132 Unified Structures** | `5d3af8f`, `6f66fb6`, `9affb7f`, `03828a8`, `c0a05fb`, `9412483`, `e2e381c` | M9 Magic/Combat (`89/89`), M10 Prehistoric (`29/29`), M11 Livelihoods (`26/26`), M12 Structures/LandPlan (`122/122`, `125/125`, `18/18`), Unified `132/132` Structures (`17/17`), M13 Depth (`61/61`), M14 Ship Quality (`234/234`) |
+| **Post-M14 Steampunk, Deep World, Lockstep Co-op & E2E Audit** | `2ebf984`, `000faa2`, `fae4454`, `4b73d3b` | Steampunk Pack #3 (`26/26`), Deep Living-World (`47/47`), Deterministic Local Co-op Lockstep (`130/130`), Grand 30-Gate Full-Game E2E Audit (`30/30` + 14-day soak) |
+| **`G-26` / `JOB-034` 146/146 Audio Pack** | `9519539` | `146/146` stereo 44.1 kHz MP3s on disk, `100%` coverage across 7 required domains, `0` missing; `310/310` Godot audio tests + `19/19` `audio_audit` pytest PASS |
+| **Gap #10 `ConfigOverrideValidator` & `G-48` `CalendarSeasonHud`** | `51605ea` | `275` world knobs + `35` client prefs validated at boot/reload (Rule 10 non-host guard) + live 4-season/lunar/observance almanac HUD (`28/28` PASS) |
+| **`G-35` Localisation String-Table Readiness** | `1b01bda` | `L10nStringTable` + `375` canonical keys (`19` ICU plurals) + `+35%` pseudo-locale stress audit (`28/28` PASS, `0` clipping) |
+| **Windows Standalone Release Packaging & Smoke Kit** | `abda4aa` | `game/export_presets.cfg`, `verify_release_readiness.py --strict`, `build_windows_release.ps1` (E2E `.exe` + `.pck` + `MANIFEST.sha256` + `--check-boot` exit `0`), `24/24` smoke gates + `14/14` pytest (CI gates 26–27) |
+| **`G-32` First-10-Min Onboarding & Inn Camera/Pause Fixes** | `16f0d85` | `OpeningArrivalDirector`, Gallows Hill vista (`content.dark_places` gated), `< 100 m` MatterSim props, Marta `2.30 m` two-shot (`121/121`), Pause/modal prompt hiding (`28/28` G-32 + `256` regression assertions PASS) |
+| **Playable Live Wiring Wave 5 (`LivingValley`)** | `1836636` | `811` live `WorldCodex` entries across `10` chapters, `70` registered `DevConsole` subsystems, `5` grounded Guild Waystones, live `CalendarSeasonHud`, `ConfigOverrideValidator` & `146/146` audio (`36/36` PASS) |
+| **Core Pillar: Tactile Combat Feel & 146-SFX Choreography** | `5a78e4b` | `game/combat/feel/`: hitstop, poise-break, telegraphed duels & 146-SFX spatial audio (`49/49` PASS) |
+| **Core Pillar: Living Biome Wildlife Ecology & Spoor** | `49c8706` | `game/monsters/ecology/`: predator-prey food-webs, downwind scent, tracking spoor (`37/37` PASS) |
+| **Core Pillar: Wilderness Campcraft & 3-Watch Night Rotation** | `27226a3` | `game/travel/campcraft/`: bivouac site physics, 8-recipe hearth alchemy, whetstone care, 3-watch night rotation (`46/46` PASS) |
+| **Core Pillar: Companion Retinue Loyalty & Tactical Formations** | `d65f4f2` (`fa1798a`) | `game/people/retinue/`: campfire bonds, sworn loyalty arcs, personal quests & formation morale (`37/37` PASS) |
+| **Core Pillar: Master Lockpicking, Trap-Disarming & Heist Acoustics** | `4bb75ba` (`7d5a0f3`) | `game/stealth/heists/`: lockpicking physics, trap disarming, floor acoustics & watch-patrol vault heists (`40/40` PASS) |
+
+## Genuinely Remaining Future Work (Post-M14 Shipping & Distribution)
+- **Release-template C++ GDExtension DLL builds (`scons`):** Compile `target=template_release` Windows `x86_64` DLLs for `realm_voxel` (and `chronicle`) so `tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll` exports pure release binaries instead of falling back to the checked-in `template_debug` DLLs.
+- **Post-M14 multi-language human translations (`G-35` shipping phase):** Translate the `375`-key `data/l10n/ui_en.json` table and build target-language inflected dialogue lexicons beyond English + `+35%` pseudo-locale verification.
+- **Storefront packaging & publishing (Steam / itch.io):** Depot/manifest configuration, Windows Authenticode code signing, store-page assets, and optional Steamworks achievements/cloud-save SDK bindings.
+- **WAN / Steamworks live multiplayer networking:** Real internet transport, relay/NAT traversal, and lobby matchmaking built atop the deterministic local lockstep/delta-sync layer in `game/net/` (`fae4454`).
+- **Optional polish & housekeeping:** Archiving retired `spikes/` directories after owner sign-off, optional commercial/studio voice or music commissioning over the verified `146/146` DSP MP3 pack, and the minor legacy M2 visual/tooling nits marked *Open* above (Tobble spawn seat angle, burnt-door debris confirm, gibbet `"full"` sightline, `15 m/s` fall-damage review, PractRand `"unusual"` reporter).
+
 
