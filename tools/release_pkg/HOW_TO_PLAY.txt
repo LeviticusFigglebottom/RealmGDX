@@ -1,6 +1,6 @@
 ================================================================================
                     REALM: LIVING WORLD  (RealmGDX)
-             Windows Standalone Playable Slice — Quick-Start Guide
+          Windows Standalone Playable Slice — Player Quick-Start Guide
 ================================================================================
 
   "A realm that remembers what happened in it."
@@ -20,9 +20,10 @@ Standard Launch (Recommended):
   - Double-click  PLAY_REALMGDX.bat   (clean one-click launcher, no console window)
   - OR double-click  RealmGDX.exe     directly
 
-Both open the unified Main Menu with live dusk valley backdrop, Continue / Load
-Game, New Game Wizard, all 4 Playable Realms, Illustrated World Codex, Co-op
-Lobby, Settings, and Credits.
+Both open the unified Main Menu over a live dusk voxel valley panorama with
+Continue / Load Game, the 5-step New Game Wizard, all 4 Playable Realms,
+Illustrated World Codex, Co-op Lobby, live EN / PSEUDO +35% Language Switcher,
+Settings, and Credits.
 
 Command-Line Launch (PowerShell / Command Prompt):
   You can jump straight into any realm or resume your latest chronicle save.
@@ -45,58 +46,92 @@ Command-Line Launch (PowerShell / Command Prompt):
   RealmGDX.exe --headless -- --check-boot   (Fast headless startup diagnostics)
 
 --------------------------------------------------------------------------------
-2. WHAT'S IN THIS PLAYABLE SLICE
+2. FOUR PLAYABLE REALMS & LIVE INTERACTIVE FEATURES (WAVES 5–8)
 --------------------------------------------------------------------------------
 
-Four Playable Realms (all accessible directly from the Main Menu):
+All 4 playable realms are immediately accessible from the Main Menu right-hand
+preview card (or via `--scene <realm>`):
 
   1) THE LIVING VALLEY  (--scene valley)
-     The flagship Chronicle-driven open valley. Explore living settlements,
-     visit 5 grounded Guild & Civic Waystones around the Village Green, track
-     live market prices & rumours, trigger deeds that ripple into Chronicle
-     history, descend into the dungeon portal, inspect the 4-Season Lunar
-     Almanac, browse the Illustrated World Codex, and open the 10-Screen Realm
-     Hub.
+     The flagship Chronicle-driven open-world valley with live 4-season weather,
+     37-biome spatial acoustics, and 78+ live registered simulation subsystems:
+     - 5 Grounded Guild & Civic Waystones around the Village Green (press E):
+       Grand Guild Notice-Post, Civic & Cathedral Works Board, Admiralty &
+       Wayfarer Post, Royal Assize & Exchequer Pillar, and Apothecary & Physick
+       Post — each opens live pillar telemetry and its World Codex chapter.
+     - 6 Grounded Interactive RPG Stations around the Green perimeter (press E):
+       * Captain's Tilting Pell & Sparring Ring (directional parries & ripostes)
+       * Traveller's Campfire & Cauldron (oak hearth, venison pottage & honing)
+       * Guild Practice Strongbox & Tripwire Frame (5-pin wardlocks & trap care)
+       * Coaching Stables Post & Farrier Anvil (steed grooming & horsemanship)
+       * Sworn Retinue Banner & Map-Table (companion formations & muster orders)
+       * Woodland Hunter's Spoor Post (wildlife food-webs & G-33 spoor tracks)
+     - 3 Roadside Encounters along the valley approaches: dynamic travelling
+       encounters triggered as you walk the roads, feeding directly into your
+       NoticeFeed, Journal, and Chronicle history.
+     - Plus: 10-Screen Realm Hub, 4-Season Lunar Almanac, 10-Chapter Illustrated
+       World Codex (850+ live entries), Chronicle Book, Valley Dungeon Portal,
+       live market price boards, and instant Quick Save / Quick Load (.rlmsav).
 
   2) BELORGARD HAMLET  (--scene hamlet)
-     A full Chronicle-stamped Hearthfolk settlement populated by physical
+     A Chronicle-stamped Hearthfolk hillside settlement populated by physical
      residents following daily schedules (Morning Home, Commute, Work Hours,
      Market Green). Toggle between Control history and Year-20 Fire history
-     to see how past events physically scar the town and its people.
+     (F5) to witness past fires physically scar buildings, prices, and gossip.
+     - 4 Grounded Interactive Village Stations around the square (press E):
+       * Village Notice Board & Rumour Contracts (local bounties & gossip)
+       * Smithy Anvil & Whetstone Bench (blade honing, armour & bowstring care)
+       * Canopied Market Stall & Grain Slate (live grain/timber/meat/wool/iron)
+       * Courtyard Brazier Hearth & Hitching Post (trail stew & steed watering)
 
   3) THE SUNKEN FLAGON INN  (--scene inn)
-     An intimate evening vertical slice inside the Sunken Flagon tavern: nine
-     regulars with traits, memory, barks, and topic dialogue; melee combat;
-     elemental voxel matter magic (Flame, Tide, Storm) over a live burnable
-     MatterSim region; firefighting water butt; and the full crime chain.
+     An atmospheric hearthside evening vertical slice featuring the G-32
+     Opening Arrival, nine regular patrons with traits, memory, barks, and
+     branching topic dialogue (E), directional melee combat, elemental voxel
+     matter magic (Flame, Tide, Storm) over a live burnable MatterSim interior,
+     firefighting water butt, and the full crime & witness chain.
+     - Live Tavern Stations (press E):
+       * Taproom Hearth & Serving Counter (ale, warmth & hearthside gossip)
+       * Knucklebones Dice Table (wager & play deterministic tavern dice)
+       * Tavern Bounty Post (inspect & take local Chronicle contracts)
 
   4) SUNKEN VAULT DUNGEON  (--scene dungeon)
-     An atmospheric torchlit and sun-shafted voxel dungeon vault featuring
-     environmental mechanisms, rotating rune dials, sluices, secret vaults,
-     and a toggleable free-fly inspection camera.
+     A torchlit and sun-shafted subterranean voxel dungeon with hinged doors,
+     vaulted crypt acoustics, and one-click Walk / Free-Fly camera toggle:
+     - Reliquary 5-Chamber Puzzle Altar (press E): unlock all 5 linked ancient
+       mechanisms — 3-Ring Rune Dial, Counterweight Balance Arch, Brass Sluice
+       Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, and Acoustic
+       Bell Flagstones — to unseal the 4-relic Chronicle Reliquary Coffer.
+     - 4 Interactive Dungeon Braziers (kindle & illuminate the vault chambers),
+       3 Disarmable Dungeon Traps (spot, inspect & disarm hazard mechanisms),
+       and the Vault Warden Duel (telegraphed directional guard & parry fight).
 
 Main Menu Features:
+  - Live Language / Pseudo-Locale Switcher (`EN` <-> `PSEUDO +35%` pill at the
+    top of the navigation panel): hot-swaps UI strings via L10nRuntimeBridge
+    (375 canonical keys, 19 ICU plurals, +35% accented layout stress mode)
+    instantly with zero clipping at 1280x720 and 1920x1080.
   - New Game (Watch History First): 5-step Chronicle Wizard — pick a Theme
     (Fantasy, Prehistoric, Steampunk), choose one of 6 World Presets & Seed,
     customize 275 World Rules, Watch History unfold live on the Chronicle map
     with causal why() event cards, and pick your starting Settlement & Origin.
   - Continue / Load Game: Automatically discovers, validates, and loads
     Format-3 .rlmsav chronicles while safely quarantining damaged files.
-  - Illustrated World Codex: 10-chapter, 800+ entry living encyclopaedia of
+  - Illustrated World Codex: 10-chapter, 850+ entry living encyclopaedia of
     biomes, wildlife, architecture, heraldry, institutions, craftworks, civic
-    livelihoods, and seasonal almanac lore.
-  - Co-op Lobby: Multiplayer-ready per-slot lobby preview (strictly slot-scoped
-    state with zero singletons).
-  - Settings: 35 live preferences across Audio, Controls (full keybind
-    remapping), Display, Accessibility (text size, hold-to-toggle, CVD-safe
-    skins), and Gameplay/Save.
+    livelihoods, gameplay pillars, and seasonal almanac lore.
+  - Co-op Lobby: Deterministic 2-peer lockstep Co-op Lobby preview with live
+    invite codes and SHA-256 parity verification (strictly per-slot isolated).
+  - Settings: 35 live preferences across Audio, Controls (79 remappable
+    InputMap actions), Display, Accessibility (text scale, hold-to-toggle,
+    colour-blind cues, G-33 captions), and Gameplay/Save.
 
 --------------------------------------------------------------------------------
 3. CONTROLS CHEAT SHEET
 --------------------------------------------------------------------------------
 
 All 79 canonical input actions can be inspected or remapped in Settings ->
-Controls (and support Gamepad play as well).
+Controls (with full Gamepad support and zero hardcoded raw keys).
 
   MOVEMENT & POSTURE
     W / A / S / D          Move Forward / Left / Back / Right
@@ -124,17 +159,18 @@ Controls (and support Gamepad play as well).
     G                      Cast Selected Spell (Ranged Bolt)
     H                      Cast Selected Spell (Close Touch)
     4 / 5 / 6              Quick Spell Slots (Flame / Tide / Storm)
-    Tab                    Spell & Belt Radial (or Free-Cam in Dungeon/Photo)
+    Tab                    Spell & Belt Radial (or Free-Cam / Photo toggle)
 
-  WORLD INTERACTION & WAYSTONES
-    E                      Interact / Talk / Doors / Market / Village Green
-                           Waystones (5 Guild, Civic, Admiralty, Assize &
-                           Apothecary Waystones)
+  WORLD INTERACTION, WAYSTONES & STATIONS
+    E                      Interact / Talk / Doors / Waystones / RPG Stations /
+                           Village Stations / Taproom / Knucklebones / Bounty
+                           Post / Reliquary Altar / Braziers / Traps
     N                      Rest / Pass Time
     Z                      Companion Order (Hold / Follow / Charge)
-    T                      Cycle Time of Day (Hamlet) / Pickpocket (Inn)
+    T                      4-Season Lunar Almanac (or Cycle Time in Hamlet /
+                           Pickpocket in Inn)
 
-  10-SCREEN REALM HUB, CODEX, ALMANAC & OVERLAYS
+  10-SCREEN REALM HUB, CODEX, TELEMETRY, PHOTO MODE & SAVES
     J                      Journal & Quests
     I                      Inventory & Equipment
     M                      Local & World Map (Atlas)
@@ -146,42 +182,46 @@ Controls (and support Gamepad play as well).
                             P Companions, O Council, U Crime)
     B                      Open Chronicle Book (The Living Valley)
     O                      World Codex (also via Main Menu, Pause Menu [Esc],
-                           Village Green Waystones [E], or `codex open`;
-                           opens Council tab inside the 10-Screen Hub)
-    T                      4-Season Lunar Almanac (toggle via the top-right
-                           Calendar ribbon button, Pause Menu [Esc], or
-                           `calendar almanac`; cycles Time of Day in Hamlet)
-    P                      Photo Mode (also via Pause Menu [Esc], Tab
-                           Free-Cam/Photo toggle, or `photo toggle`;
-                           opens Companions tab inside the 10-Screen Hub)
-    F8  (or Shift+W)       Chronicle Worldline View (The Living Valley)
-    F1 / F2 / F3           Living Valley Quick Deeds (Burn Granary / Deliver
-                           Grain / Defeat Bandit Captain); F1 = Controls Help
-                           in Inn
+                           Village Green Waystones [E], or `codex open`)
+    F10 / F11 / P / Tab    Photo Mode (also via Pause Menu [Esc] or `photo on`;
+                           bounded free-orbit camera, 4 film filters, HUD hide)
+    F3 / F12               Toggle Live Perf Telemetry HUD (`debug_render_overlay`
+                           — live FPS, p50/p95/p99 frame times, sparkline,
+                           min-spec budget grade, memory MB & orphan monitor;
+                           also via DevConsole `perf toggle`). Note: in Living
+                           Valley, F1/F2/F3 also trigger Quick Deeds while F12
+                           fires canonical `debug_render_overlay` directly.
     F4                     Enter / Exit Valley Dungeon Portal
     F5                     Cycle Valley Hamlet / Toggle Hamlet Fire History /
                            Quick Save (general)
     F6                     Quick Save (.rlmsav in The Living Valley)
+    F8  (or Shift+W)       Chronicle Worldline View (The Living Valley)
     F9                     Quick Load latest Quick Save (.rlmsav)
-    `  (Backtick / Tilde)  Toggle Developer Console
-    F12                    Toggle Render Feature & GPU Telemetry Overlay
-    Esc                    Pause / System Menu (or close active screen)
+    `  or  ~               Toggle Developer Console (`dev_console`)
+    Esc                    Pause / System Menu (or close active modal / screen)
 
 --------------------------------------------------------------------------------
-4. DEVCONSOLE SHOWCASE COMMANDS  (Press ` in any world scene)
+4. DEVCONSOLE SHOWCASE COMMANDS  (Press ` or ~ in any world scene)
 --------------------------------------------------------------------------------
 
-Press the backtick key (`) to open the Chronicle Dev Console. Use Tab for
+Press backtick/tilde (` / ~) to open the Chronicle Dev Console. Use Tab for
 autocomplete and Up / Down arrows to browse command history.
 
   help                     List all available built-in & world commands
-  pillars                  List all 70+ live registered living-world subsystems
+  perf [on|off|toggle|status]
+                           Toggle or inspect the live Perf Telemetry HUD
+                           (FPS, p50/p95/p99, budget grade, memory MB, orphans)
+  l10n [status|en|pseudo|toggle]
+                           Inspect or live-switch L10nRuntimeBridge locale
+                           for your slot (en <-> pseudo +35% layout stress)
+  pillars                  List all 78+ live registered living-world subsystems
   pillar <id>              Inspect or trigger any subsystem (examples:
                            pillar horology, pillar cathedrals, pillar shipyards,
-                           pillar judiciary, pillar medicine, pillar mint)
+                           pillar judiciary, pillar medicine, pillar mint,
+                           pillar combat_feel, pillar dungeon_puzzles)
   codex status             Inspect live Illustrated World Codex state & chapters
   codex open               Open the Illustrated World Codex overlay
-  codex_stats              Full 10-chapter / 800+ entry Codex breakdown
+  codex_stats              Full 10-chapter / 850+ entry Codex breakdown
   calendar status          Inspect live 4-Season Calendar & Lunar Almanac state
   calendar almanac         Toggle the 4-Season Lunar Almanac drawer
   audio_audit verify       Audit all 146/146 on-disk MP3 cues & test UI foley
@@ -191,7 +231,7 @@ autocomplete and Up / Down arrows to browse command history.
   festivals                Inspect seasonal festivals, tourneys & bard ballads
   weather <state>          Change live 3D weather (clear, rain, storm, snow,
                            blizzard, fog, overcast, sandstorm, heatwave, auto)
-  photo toggle             Enter or exit M14 Photo Mode
+  photo toggle             Enter or exit M14 Photo Mode (auto-hides Perf HUD)
   skin <culture>           Switch UI skin live (hearthfolk, fjordfolk, dark...)
   status                   Show active slot, Chronicle tick, and session status
 
@@ -204,6 +244,8 @@ Save & Preference Locations (Windows):
       %APPDATA%\Godot\app_userdata\Realm\saves\
   - Per-Slot Preferences & Custom Keybinds (stored separately from world saves):
       %APPDATA%\Godot\app_userdata\Realm\
+  - Photo Mode Exports (sanitized PNG captures):
+      %APPDATA%\Godot\app_userdata\Realm\photos\
   - Verify package integrity at any time against MANIFEST.sha256 in this folder.
 
 Quick Troubleshooting:
