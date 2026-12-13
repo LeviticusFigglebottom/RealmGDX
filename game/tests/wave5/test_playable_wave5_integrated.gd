@@ -504,7 +504,7 @@ func _run() -> void:
 		"total=%d domains=%s" % [sub_total, str(pil_d.get("domains", []))]
 	)
 
-	var ac_hor := dc.autocomplete("pillar hor")
+	var ac_hor := dc.autocomplete("pillar horo")
 	var ac_dom := dc.autocomplete("pillars cr")
 	var standalone_dc := DevConsole.new()
 	var ac_s := standalone_dc.autocomplete("s")
