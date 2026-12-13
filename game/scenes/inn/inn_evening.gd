@@ -94,7 +94,7 @@ var mview
 var bubble
 var arrival_director: OpeningArrivalDirector = null
 var pc: PlayerController
-var local_slot := 0
+# local_slot: int = 0 is inherited from res://scenes/dungeon/dungeon.gd
 var hud
 var menu
 var prefs
