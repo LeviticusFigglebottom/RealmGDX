@@ -1,0 +1,2074 @@
+class_name WorldCodexModel
+extends RefCounted
+## Deterministic Live-Indexed Illustrated World Codex & Per-Slot Discovery Tracker
+## natively inside `game/ui/codex/` for REALM: Living World (`RealmGDX`).
+##
+## Aggregates REAL live canonical game systems (strictly read-only!) across 6 chapters:
+##   1. Architecture       (132 structures live from `StructureRegistry.load_catalog()`)
+##   2. Biomes & Climate   (37 biomes live from `WeatherClimateSim` + `BiomeSoundscapeSynth`)
+##   3. Wildlife & Bestiary (live `FaunaEcologySim` species + `data/monsters/{species,lairs}.json`)
+##   4. Sovereign Heraldry (live C++ `Chronicle` realms + `HeraldryGenerator` 2D shields & blazons)
+##   5. Arcana & Alchemy   (live `M9SpellComposer` 7 schools & 7 forms + `M9AlchemyForge` formulas)
+##   6. Landmarks & POIs   (88 POIs live from `PoiRegistry` + 5 voxel `BacklogPoisBuilder` POIs)
+##
+## Guarantees:
+##   - Strict multiplayer per-slot isolation (`slot: int` in 0..254; ZERO player singletons!)
+##   - Slot-scoped `CommandOps` (`codex_discover_entry`, `codex_bookmark_entry`)
+##   - Deterministic SHA-256 state hashing & lossless `$i64` Format-3 `.rlmsav` persistence via
+##     `export_state_dict` / `import_state_dict` (ZERO `to_dict`/`from_dict`, ZERO `var_to_bytes`)
+##   - ZERO raw RNG calls (uses canonical `RealmRng` exclusively), ZERO raw key/mouse checks.
+
+const SCHEMA_FORMAT := "realm-world-codex/1"
+const SCHEMA_VERSION := 1
+const MAX_SLOT := 254
+
+const CHAPTER_ARCHITECTURE := "architecture"
+const CHAPTER_BIOMES := "biomes"
+const CHAPTER_WILDLIFE := "wildlife"
+const CHAPTER_HERALDRY := "heraldry"
+const CHAPTER_ARCANA := "arcana"
+const CHAPTER_LANDMARKS := "landmarks"
+
+const CHAPTER_ORDER: Array[String] = [
+	CHAPTER_ARCHITECTURE,
+	CHAPTER_BIOMES,
+	CHAPTER_WILDLIFE,
+	CHAPTER_HERALDRY,
+	CHAPTER_ARCANA,
+	CHAPTER_LANDMARKS,
+]
+
+const CHAPTER_META := {
+	CHAPTER_ARCHITECTURE: {
+		"id": CHAPTER_ARCHITECTURE,
+		"roman": "I",
+		"title": "Architecture",
+		"short_title": "I. Architecture",
+		"subtitle": "132 Canonical Edifices Across M3–M12 Rollouts & 9 Builders",
+		"accent_hex": "#9b5e2e",
+	},
+	CHAPTER_BIOMES: {
+		"id": CHAPTER_BIOMES,
+		"roman": "II",
+		"title": "Biomes & Climate",
+		"short_title": "II. Biomes",
+		"subtitle": "37 Living Biomes, 5 Climate Bands & 8 Acoustic Soundscape Beds",
+		"accent_hex": "#2f6b48",
+	},
+	CHAPTER_WILDLIFE: {
+		"id": CHAPTER_WILDLIFE,
+		"roman": "III",
+		"title": "Wildlife & Bestiary",
+		"short_title": "III. Bestiary",
+		"subtitle": "Regional Fauna Herds, Bestiary Species & Monster Lairs",
+		"accent_hex": "#7b3a2e",
+	},
+	CHAPTER_HERALDRY: {
+		"id": CHAPTER_HERALDRY,
+		"roman": "IV",
+		"title": "Sovereign Heraldry",
+		"short_title": "IV. Heraldry",
+		"subtitle": "Live Chronicle Realms, Rule-of-Tincture Arms & Blazons",
+		"accent_hex": "#7f2424",
+	},
+	CHAPTER_ARCANA: {
+		"id": CHAPTER_ARCANA,
+		"roman": "V",
+		"title": "Arcana & Alchemy",
+		"short_title": "V. Arcana",
+		"subtitle": "7 M9 Schools, 7 Spell Forms, Reagents & Exotic Forges",
+		"accent_hex": "#4a3b82",
+	},
+	CHAPTER_LANDMARKS: {
+		"id": CHAPTER_LANDMARKS,
+		"roman": "VI",
+		"title": "Landmarks & POIs",
+		"short_title": "VI. Landmarks",
+		"subtitle": "88 World Points of Interest & Backlog Voxel Sites",
+		"accent_hex": "#8a6827",
+	},
+}
+
+const CODEX_COMMANDS := [
+	[&"codex_discover_entry", CommandOps.Route.SIM, ["entry_id"]],
+	[&"codex_bookmark_entry", CommandOps.Route.SIM, ["entry_id"]],
+]
+
+# Authoritative state persisted losslessly via export_state_dict / Format-3 .rlmsav
+var world_seed: int = 1
+var codex_epoch_id: int = 0
+var current_tick: int = 0
+var _slots: Dictionary = {}              # int slot -> per-slot discovery & bookmark state
+var command_history: Array[Dictionary] = []
+
+# Live read-only aggregated catalog index (rebuilt deterministically from canonical systems + Chronicle)
+var _entries: Dictionary = {}            # canonical entry_id -> Dictionary
+var _chapter_entries: Dictionary = {}    # chapter_id -> Array[String]
+var _slug_index: Dictionary = {}         # bare slug -> Array[String] ordered by CHAPTER_ORDER
+var _chapter_stats: Dictionary = {}      # telemetry breakdown counts
+var _chronicle_meta: Dictionary = {}     # live Chronicle year/tick/seed/hash summary
+
+# Lazy deterministic render caches for 2D heraldry shields (derived, never persisted)
+var _shield_image_cache: Dictionary = {}    # entry_id -> Image
+var _shield_texture_cache: Dictionary = {}  # entry_id -> ImageTexture
+
+var notice_feed: NoticeFeed = null
+
+
+func _init(p_world_seed: int = 1, chronicle: Object = null, auto_index: bool = true, data_dir: String = "") -> void:
+	world_seed = p_world_seed
+	codex_epoch_id = _derive_epoch_id(p_world_seed)
+	ensure_commands_registered()
+	if auto_index:
+		rebuild_index(chronicle, data_dir)
+
+
+static func ensure_commands_registered() -> void:
+	for row: Array in CODEX_COMMANDS:
+		CommandOps.register(row[0] as StringName, int(row[1]) as CommandOps.Route, row[2] as Array)
+
+
+static func _derive_epoch_id(p_seed: int) -> int:
+	var raw := RealmRng.draw_u64(p_seed, RealmRng.hash_string(SCHEMA_FORMAT), RealmRng.STREAM_CNT_TEXT, 1, 0)
+	# Positive 64-bit integer > 2^53 so every Format-3 save round-trip genuinely exercises lossless $i64!
+	return (1 << 58) | (raw & 0x03FFFFFFFFFFFFFF)
+
+
+static func _derive_note_id(p_seed: int, slot: int, entry_id: String, seq: int) -> int:
+	var raw := RealmRng.draw_u64(p_seed, RealmRng.hash_string("%d:%s" % [slot, entry_id]), RealmRng.STREAM_CNT_TEXT, 701, seq)
+	return (1 << 58) | (raw & 0x03FFFFFFFFFFFFFF)
+
+
+static func is_valid_slot(slot: Variant) -> bool:
+	return (slot is int) and not (slot is bool) and int(slot) >= 0 and int(slot) <= MAX_SLOT
+
+
+static func _sorted_str_keys(d: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for k in d.keys():
+		out.append(String(k))
+	out.sort()
+	return out
+
+
+static func _sorted_int_keys(d: Dictionary) -> Array[int]:
+	var out: Array[int] = []
+	for k in d.keys():
+		out.append(int(k))
+	out.sort()
+	return out
+
+
+static func _titleize_slug(raw: String) -> String:
+	var clean := raw.strip_edges().replace(".", " ").replace("-", " ").replace("_", " ")
+	var parts := clean.split(" ", false)
+	var out: Array[String] = []
+	for p: String in parts:
+		if p.length() == 0:
+			continue
+		if p.length() <= 3 and p.to_upper() in ["M3", "M4", "M5", "M7", "M8", "M9", "M12", "POI", "V1"]:
+			out.append(p.to_upper())
+		else:
+			out.append(p.substr(0, 1).to_upper() + p.substr(1).to_lower())
+	return " ".join(out)
+
+
+static func _slugify(raw: String) -> String:
+	var s := raw.strip_edges().to_lower()
+	var out := ""
+	var prev_us := false
+	for i in s.length():
+		var c := s.unicode_at(i)
+		var is_alnum := (c >= 48 and c <= 57) or (c >= 97 and c <= 122)
+		if is_alnum:
+			out += char(c)
+			prev_us = false
+		elif not prev_us and out.length() > 0:
+			out += "_"
+			prev_us = true
+	return out.trim_suffix("_")
+
+
+static func _read_json_abs(data_dir: String, rel_path: String) -> Variant:
+	if data_dir.strip_edges() == "":
+		return DataRoot.load_json(rel_path)
+	var full := data_dir.path_join(rel_path)
+	if not FileAccess.file_exists(full):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(full))
+
+
+func attach_notice_feed(feed: NoticeFeed) -> void:
+	notice_feed = feed
+
+
+# ==============================================================================
+# Live 6-Chapter Canonical World Indexing (Strictly Read-Only!)
+# ==============================================================================
+
+func rebuild_index(chronicle: Object = null, data_dir: String = "", atlas: FactionTerritoryAtlas = null) -> Dictionary:
+	_entries.clear()
+	_chapter_entries.clear()
+	_slug_index.clear()
+	_chapter_stats.clear()
+	_shield_image_cache.clear()
+	_shield_texture_cache.clear()
+	for cid: String in CHAPTER_ORDER:
+		_chapter_entries[cid] = []
+
+	_index_architecture(data_dir)
+	var biome_poi_map := _index_biomes(data_dir)
+	_index_wildlife_and_bestiary(data_dir)
+	_index_heraldry(chronicle, data_dir, atlas)
+	_index_arcana_and_alchemy(data_dir)
+	_index_landmarks_and_pois(biome_poi_map, data_dir)
+
+	var counts := chapter_counts()
+	_chapter_stats["total_entries"] = _entries.size()
+	_chapter_stats["chapter_counts"] = counts
+	return {
+		"ok": true,
+		"total_entries": _entries.size(),
+		"chapter_counts": counts,
+		"stats": _chapter_stats.duplicate(true),
+	}
+
+
+func sync_from_chronicle(chronicle: Object, data_dir: String = "", atlas: FactionTerritoryAtlas = null) -> Dictionary:
+	if chronicle == null or not chronicle.has_method(&"get_realms"):
+		return {"ok": false, "error": "chronicle_unavailable"}
+	# Remove existing heraldry entries cleanly before re-indexing live Chronicle realms
+	var old_ids: Array = _chapter_entries.get(CHAPTER_HERALDRY, [])
+	for eid_v in old_ids:
+		var eid := String(eid_v)
+		_entries.erase(eid)
+		_shield_image_cache.erase(eid)
+		_shield_texture_cache.erase(eid)
+	_chapter_entries[CHAPTER_HERALDRY] = []
+	_rebuild_slug_index_without_chapter(CHAPTER_HERALDRY)
+
+	_index_heraldry(chronicle, data_dir, atlas)
+	_chapter_stats["total_entries"] = _entries.size()
+	_chapter_stats["chapter_counts"] = chapter_counts()
+	return {
+		"ok": true,
+		"heraldry_count": (_chapter_entries[CHAPTER_HERALDRY] as Array).size(),
+		"chronicle_meta": _chronicle_meta.duplicate(true),
+	}
+
+
+func _rebuild_slug_index_without_chapter(drop_chapter: String) -> void:
+	var fresh: Dictionary = {}
+	for cid: String in CHAPTER_ORDER:
+		if cid == drop_chapter:
+			continue
+		for eid_v in (_chapter_entries.get(cid, []) as Array):
+			var eid := String(eid_v)
+			if not _entries.has(eid):
+				continue
+			var entry: Dictionary = _entries[eid]
+			for alias_v in (entry.get("aliases", []) as Array):
+				var al := String(alias_v).strip_edges().to_lower()
+				if al == "":
+					continue
+				if not fresh.has(al):
+					fresh[al] = []
+				var arr: Array = fresh[al]
+				if not (eid in arr):
+					arr.append(eid)
+	_slug_index = fresh
+
+
+func _register_entry(entry: Dictionary) -> void:
+	var eid := String(entry["id"])
+	var chap := String(entry["chapter"])
+	var slug := String(entry.get("slug", "")).strip_edges().to_lower()
+	var aliases: Array[String] = []
+	if slug != "":
+		aliases.append(slug)
+	for extra_v in (entry.get("aliases", []) as Array):
+		var ex := String(extra_v).strip_edges().to_lower()
+		if ex != "" and not (ex in aliases):
+			aliases.append(ex)
+	entry["aliases"] = aliases
+
+	# Build deterministic lowercase search blob covering id, slug, title, subtitle, tags, lore & meta
+	var blob_parts: Array[String] = [
+		eid.to_lower(),
+		slug,
+		String(entry.get("title", "")).to_lower(),
+		String(entry.get("subtitle", "")).to_lower(),
+		String(entry.get("kind", "")).to_lower(),
+		String(entry.get("rollout", "")).to_lower(),
+		String(entry.get("group", "")).to_lower(),
+		String(entry.get("summary", "")).to_lower(),
+		String(entry.get("field_notes", "")).to_lower(),
+	]
+	for t_v in (entry.get("tags", []) as Array):
+		blob_parts.append(String(t_v).to_lower())
+	entry["search_blob"] = " ".join(blob_parts)
+
+	_entries[eid] = entry
+	(_chapter_entries[chap] as Array).append(eid)
+	for al: String in aliases:
+		if not _slug_index.has(al):
+			_slug_index[al] = []
+		var arr: Array = _slug_index[al]
+		if not (eid in arr):
+			arr.append(eid)
+
+
+# ---- Chapter 1: Architecture (132 Structures live from StructureRegistry) ----
+
+func _index_architecture(data_dir: String) -> void:
+	var cat := StructureRegistry.load_catalog(data_dir)
+	var theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/structures/types.json")
+	var theme_types: Dictionary = (theme_raw as Dictionary).get("types", {}) if (theme_raw is Dictionary) else {}
+
+	var sorted_ids: Array[String] = []
+	for tid_v in cat.keys():
+		sorted_ids.append(String(tid_v))
+	sorted_ids.sort()
+
+	var by_rollout: Dictionary = {}
+	var by_group: Dictionary = {}
+	var dark_count := 0
+
+	for sid: String in sorted_ids:
+		var sn := StringName(sid)
+		var row: Dictionary = cat[sn]
+		var rollout := String(row.get("rollout", "M4")).to_upper()
+		var group := String(row.get("group", "rural"))
+		var role := String(row.get("role", group))
+		var setting := String(row.get("setting", "both"))
+		var bkey := String(row.get("builder_key", ""))
+		var is_dark := bool(row.get("dark", false))
+		var is_tall := bool(row.get("tall", false))
+		var lot := StructureRegistry.lot_size_for(sn)
+		var furnishable := StructureRegistry.TYPE_TO_FURNISH_ARCHETYPE.has(sn)
+
+		by_rollout[rollout] = int(by_rollout.get(rollout, 0)) + 1
+		by_group[group] = int(by_group.get(group, 0)) + 1
+		if is_dark:
+			dark_count += 1
+
+		var tinfo: Dictionary = theme_types.get(sid, {}) if theme_types.get(sid) is Dictionary else {}
+		var title := String(tinfo.get("name", _titleize_slug(sid)))
+		var blurb := String(tinfo.get("blurb", "Canonical %s edifice constructed by the %s mason guild." % [group, bkey]))
+
+		var room_names: Array[String] = []
+		for rm_v in (row.get("rooms", []) as Array):
+			if rm_v is Dictionary and (rm_v as Dictionary).has("room"):
+				room_names.append(_titleize_slug(String((rm_v as Dictionary)["room"])))
+			elif rm_v is String:
+				room_names.append(_titleize_slug(String(rm_v)))
+		var ext_names: Array[String] = []
+		for ex_v in (row.get("exterior", []) as Array):
+			ext_names.append(_titleize_slug(String(ex_v)))
+
+		var tags: Array[String] = [rollout, group, role, setting, bkey]
+		if is_dark:
+			tags.append("dark")
+		if is_tall:
+			tags.append("tall")
+		if furnishable:
+			tags.append("furnishable")
+
+		var room_txt := ", ".join(room_names.slice(0, 6)) if not room_names.is_empty() else "Open structural shell"
+		var ext_txt := ", ".join(ext_names.slice(0, 6)) if not ext_names.is_empty() else "Timber & dressed masonry"
+		var field_notes := "%s\nLot Footprint: %d × %d × %d vox · Builder: %s · Rooms: %s · Exterior: %s." % [
+			blurb, lot.x, lot.y, lot.z, bkey, room_txt, ext_txt,
+		]
+
+		_register_entry({
+			"id": "arch:%s" % sid,
+			"slug": sid,
+			"chapter": CHAPTER_ARCHITECTURE,
+			"kind": "structure",
+			"title": title,
+			"subtitle": "%s · %s · %s" % [rollout, _titleize_slug(group), _titleize_slug(setting)],
+			"rollout": rollout,
+			"group": group,
+			"role": role,
+			"setting": setting,
+			"dark": is_dark,
+			"tall": is_tall,
+			"builder_key": bkey,
+			"lot_size": [lot.x, lot.y, lot.z],
+			"furnishable": furnishable,
+			"rooms": room_names,
+			"exterior": ext_names,
+			"summary": blurb,
+			"field_notes": field_notes,
+			"fog_hint": "Uncharted %s blueprint (%s rollout). Inspect settlements or guild plans to unlock masonry notes." % [_titleize_slug(group), rollout],
+			"tags": tags,
+			"badge_primary": rollout,
+			"badge_secondary": _titleize_slug(group),
+			"accent_hex": "#7f2d2d" if is_dark else "#9b5e2e",
+			"meta": {
+				"rollout": rollout,
+				"group": group,
+				"role": role,
+				"setting": setting,
+				"builder_key": bkey,
+				"dark": is_dark,
+				"tall": is_tall,
+				"lot_vox": "%dx%dx%d" % [lot.x, lot.y, lot.z],
+				"furnishable": furnishable,
+			},
+		})
+
+	_chapter_stats["structures_total"] = sorted_ids.size()
+	_chapter_stats["structures_by_rollout"] = by_rollout
+	_chapter_stats["structures_by_group"] = by_group
+	_chapter_stats["structures_dark"] = dark_count
+
+
+# ---- Chapter 2: Biomes & Climate (37 Biomes live from WeatherClimateSim + BiomeSoundscapeSynth) ----
+
+func _index_biomes(data_dir: String) -> Dictionary:
+	var wsim := WeatherClimateSim.new(world_seed, "temperate_meadow", 720, true)
+	var synth := BiomeSoundscapeSynth.new(true)
+	var bids := wsim.biome_ids()
+
+	var by_band: Dictionary = {}
+	var by_acoustic: Dictionary = {}
+	var poi_to_biomes: Dictionary = {}  # poi_id -> Array[String] biome_ids
+
+	for bid: String in bids:
+		var wm := wsim.get_biome_meta(bid)
+		var ap := synth.resolve_biome_profile(bid)
+		var raw_v: Variant = _read_json_abs(data_dir, "biomes/%s.json" % bid)
+		var raw_b: Dictionary = raw_v if (raw_v is Dictionary) else {}
+
+		# Harvest biome -> POI links for Chapter 6 cross-reference
+		if raw_b.get("pois") is Array:
+			for pv in (raw_b["pois"] as Array):
+				if pv is Dictionary and (pv as Dictionary).has("poi"):
+					var pid := String((pv as Dictionary)["poi"]).strip_edges().to_lower()
+					if pid != "":
+						if not poi_to_biomes.has(pid):
+							poi_to_biomes[pid] = []
+						var barr: Array = poi_to_biomes[pid]
+						if not (bid in barr):
+							barr.append(bid)
+
+		var band := String(wm.get("climate_band", "temperate"))
+		var family := String(wm.get("family", "temperate"))
+		var layer := String(wm.get("layer", "surface"))
+		var bed_fam := String(ap.get("bed_family", "meadow_breeze_birds"))
+		var bed_label := BiomeSoundscapeSynth.layer_display_name(StringName(bed_fam))
+		var reverb := String(ap.get("default_reverb", "open_meadow"))
+		var rollout := String(raw_b.get("rollout", "v1")).to_upper()
+		var tagline := String(raw_b.get("tagline", "A distinct biome of the living world."))
+
+		by_band[band] = int(by_band.get(band, 0)) + 1
+		by_acoustic[bed_fam] = int(by_acoustic.get(bed_fam, 0)) + 1
+
+		var day_c := float(int(wm.get("day_temp_dc", 160))) / 10.0
+		var night_c := float(int(wm.get("night_temp_dc", 80))) / 10.0
+		var swing_c := float(int(wm.get("season_swing_dc", 90))) / 10.0
+		var hum_pct := int(wm.get("humidity_bps", 5500)) / 100
+		var fog_pct := int(wm.get("fog_bps", 2000)) / 100
+		var wind_pct := int(wm.get("wind_mult_pct", 100))
+		var sub_block := bool(wm.get("surface_precipitation_blocked", false))
+		var freezes := bool(wm.get("freezes_in_winter", false))
+		var is_dark := (family == "dark") or sub_block
+
+		# Collect seasonal wildlife species present in this biome from FaunaEcologySim
+		var fauna_list: Array[String] = []
+		var raw_sp: Array = FaunaEcologySim.BIOME_SPECIES_MAP.get(bid, [])
+		for pair_v in raw_sp:
+			if pair_v is Array and (pair_v as Array).size() >= 1:
+				var sp_id := String((pair_v as Array)[0])
+				var sp_row: Dictionary = FaunaEcologySim.SPECIES_CATALOG.get(sp_id, {})
+				fauna_list.append(String(sp_row.get("display_name", _titleize_slug(sp_id))))
+
+		var features: Array[String] = []
+		var terr: Dictionary = raw_b.get("terrain", {}) if raw_b.get("terrain") is Dictionary else {}
+		if terr.get("features") is Array:
+			for fv in (terr["features"] as Array):
+				features.append(_titleize_slug(String(fv)))
+
+		var precip_note := "Subterranean ceiling blocks surface rain & snow" if sub_block else (
+			"Freezes in Winter; snow & gale fronts" if freezes else "Open-sky seasonal weather fronts"
+		)
+		var fauna_txt := ", ".join(fauna_list) if not fauna_list.is_empty() else "Sparse local fauna"
+		var field_notes := "%s\nClimate Band: %s (Day %.1f°C / Night %.1f°C, ±%.1f°C seasonal swing, %d%% humidity, %d%% wind).\nAcoustic Bed: %s · Reverb: %s · %s.\nNative Wildlife: %s." % [
+			tagline,
+			_titleize_slug(band),
+			day_c,
+			night_c,
+			swing_c,
+			hum_pct,
+			wind_pct,
+			bed_label,
+			_titleize_slug(reverb),
+			precip_note,
+			fauna_txt,
+		]
+
+		var tags: Array[String] = [band, family, layer, bed_fam, reverb, rollout]
+		if sub_block:
+			tags.append("subterranean")
+		if freezes:
+			tags.append("freezes_in_winter")
+		if bool(wm.get("is_desert", false)):
+			tags.append("arid")
+		if bool(wm.get("is_cold_biome", false)):
+			tags.append("cold")
+
+		_register_entry({
+			"id": "biome:%s" % bid,
+			"slug": bid,
+			"chapter": CHAPTER_BIOMES,
+			"kind": "biome",
+			"title": String(wm.get("name", _titleize_slug(bid))),
+			"subtitle": "%s · %s · %s" % [_titleize_slug(band), bed_label, _titleize_slug(layer)],
+			"rollout": rollout,
+			"group": band,
+			"dark": is_dark,
+			"summary": tagline,
+			"field_notes": field_notes,
+			"fog_hint": "Unexplored %s region. Cross into this biome to record climate bands & acoustic soundscapes." % _titleize_slug(band),
+			"tags": tags,
+			"badge_primary": _titleize_slug(band),
+			"badge_secondary": bed_label,
+			"accent_hex": String(wm.get("sky_tint", "#2f6b48")),
+			"meta": {
+				"climate_band": band,
+				"family": family,
+				"layer": layer,
+				"acoustic_family": bed_fam,
+				"acoustic_label": bed_label,
+				"reverb": reverb,
+				"day_temp_dc": int(wm.get("day_temp_dc", 160)),
+				"night_temp_dc": int(wm.get("night_temp_dc", 80)),
+				"season_swing_dc": int(wm.get("season_swing_dc", 90)),
+				"humidity_bps": int(wm.get("humidity_bps", 5500)),
+				"fog_bps": int(wm.get("fog_bps", 2000)),
+				"wind_mult_pct": wind_pct,
+				"surface_precipitation_blocked": sub_block,
+				"freezes_in_winter": freezes,
+				"sky_tint": String(wm.get("sky_tint", "#9cc8ee")),
+				"light_tint": String(wm.get("light_tint", "#fff2d8")),
+				"fauna": fauna_list,
+				"features": features,
+			},
+		})
+
+	_chapter_stats["biomes_total"] = bids.size()
+	_chapter_stats["biomes_by_climate_band"] = by_band
+	_chapter_stats["biomes_by_acoustic_family"] = by_acoustic
+	return poi_to_biomes
+
+
+# ---- Chapter 3: Wildlife & Bestiary (FaunaEcologySim + data/monsters/{species,lairs}.json) ----
+
+func _index_wildlife_and_bestiary(data_dir: String) -> void:
+	# Build reverse map species_id -> sorted habitat biome IDs from FaunaEcologySim.BIOME_SPECIES_MAP
+	var fauna_habitats: Dictionary = {}
+	for bid_v in FaunaEcologySim.BIOME_SPECIES_MAP.keys():
+		var bid := String(bid_v)
+		for pair_v in (FaunaEcologySim.BIOME_SPECIES_MAP[bid_v] as Array):
+			if pair_v is Array and (pair_v as Array).size() >= 1:
+				var sid := String((pair_v as Array)[0])
+				if not fauna_habitats.has(sid):
+					fauna_habitats[sid] = []
+				var arr: Array = fauna_habitats[sid]
+				if not (bid in arr):
+					arr.append(bid)
+	for sid_k in fauna_habitats.keys():
+		(fauna_habitats[sid_k] as Array).sort()
+
+	# 3A. Canonical Wildlife Ecology species (FaunaEcologySim.SPECIES_CATALOG)
+	var fauna_ids := _sorted_str_keys(FaunaEcologySim.SPECIES_CATALOG)
+	for sp_id: String in fauna_ids:
+		var sp: Dictionary = FaunaEcologySim.SPECIES_CATALOG[sp_id]
+		var habs: Array = fauna_habitats.get(sp_id, [])
+		var hab_labels: Array[String] = []
+		for h_v in habs:
+			hab_labels.append(_titleize_slug(String(h_v)))
+		var role := String(sp.get("role", "prey"))
+		var activity := String(sp.get("activity", "diurnal"))
+		var meat_lbl := String(sp.get("harvest_meat_label", ""))
+		var meat_qty := int(sp.get("harvest_meat_qty", 0))
+		var mat_lbl := String(sp.get("harvest_material_label", ""))
+		var mat_qty := int(sp.get("harvest_material_qty", 0))
+		var bounty := int(sp.get("bounty_cp", 0))
+
+		var yields: Array[String] = []
+		if meat_qty > 0 and meat_lbl != "":
+			yields.append("%dx %s" % [meat_qty, _titleize_slug(meat_lbl)])
+		if mat_qty > 0 and mat_lbl != "":
+			yields.append("%dx %s" % [mat_qty, _titleize_slug(mat_lbl)])
+		if bounty > 0:
+			yields.append("%d cp ranger bounty" % bounty)
+		var yield_txt := ", ".join(yields) if not yields.is_empty() else "Forage only"
+
+		var summary := "%s %s active %s across %d biomes; yields %s." % [
+			_titleize_slug(activity), _titleize_slug(role),
+			("day & night" if activity == "all_day" else activity),
+			habs.size(), yield_txt,
+		]
+		var field_notes := "%s\nDiurnal Rhythm: %s · Herd Capacity: %d · Sheltered Zone: %s / Open Zone: %s.\nHabitats (%d): %s.\nHarvest Yields: %s." % [
+			summary,
+			_titleize_slug(activity),
+			int(sp.get("base_capacity", 10)),
+			_titleize_slug(String(sp.get("sheltered_zone", ""))),
+			_titleize_slug(String(sp.get("open_zone", ""))),
+			habs.size(),
+			", ".join(hab_labels.slice(0, 8)),
+			yield_txt,
+		]
+		var tags: Array[String] = ["fauna", role, activity]
+		for h_v in habs:
+			tags.append(String(h_v))
+
+		_register_entry({
+			"id": "fauna:%s" % sp_id,
+			"slug": sp_id,
+			"chapter": CHAPTER_WILDLIFE,
+			"kind": "fauna",
+			"title": String(sp.get("display_name", _titleize_slug(sp_id))),
+			"subtitle": "Wildlife · %s · %s" % [_titleize_slug(role), _titleize_slug(activity)],
+			"rollout": "M8",
+			"group": role,
+			"dark": role == "cave_fauna",
+			"summary": summary,
+			"field_notes": field_notes,
+			"fog_hint": "Untracked wild %s. Track herds in the field to log diurnal rhythm and harvest yields." % role,
+			"tags": tags,
+			"badge_primary": _titleize_slug(role),
+			"badge_secondary": _titleize_slug(activity),
+			"accent_hex": "#5f6e34" if role != "predator" else "#8f3228",
+			"meta": {
+				"role": role,
+				"activity": activity,
+				"habitats": habs.duplicate(),
+				"base_capacity": int(sp.get("base_capacity", 10)),
+				"harvest_yields": yield_txt,
+				"bounty_cp": bounty,
+				"sheltered_zone": String(sp.get("sheltered_zone", "")),
+				"open_zone": String(sp.get("open_zone", "")),
+			},
+		})
+
+	# 3B. Bestiary Species (`data/monsters/species.json` + fantasy theme lore)
+	var sp_doc: Variant = _read_json_abs(data_dir, "monsters/species.json")
+	var sp_theme_doc: Variant = _read_json_abs(data_dir, "themes/fantasy/monsters/species.json")
+	var monster_map: Dictionary = (sp_doc as Dictionary).get("species", {}) if (sp_doc is Dictionary) else {}
+	var monster_theme: Dictionary = (sp_theme_doc as Dictionary).get("species", {}) if (sp_theme_doc is Dictionary) else {}
+	var monster_ids := _sorted_str_keys(monster_map)
+
+	for mid: String in monster_ids:
+		var mrow: Dictionary = monster_map[mid]
+		var mth: Dictionary = monster_theme.get(mid, {}) if monster_theme.get(mid) is Dictionary else {}
+		var title := String(mth.get("name", _titleize_slug(mid)))
+		var family := String(mrow.get("family", "beast"))
+		var archetype := String(mrow.get("archetype", "solitary"))
+		var night_only := bool(mrow.get("night_only", false))
+		var rhythm := "Nocturnal" if night_only else "Diurnal & Dusk"
+		var hab_dict: Dictionary = mrow.get("habitat", {}) if mrow.get("habitat") is Dictionary else {}
+		var habs := _sorted_str_keys(hab_dict)
+		var lairs_arr: Array[String] = []
+		for lv in (mrow.get("lairs", []) as Array):
+			lairs_arr.append(String(lv))
+		lairs_arr.sort()
+		var loot_names: Array[String] = []
+		for ltv in (mrow.get("loot", []) as Array):
+			if ltv is Dictionary and (ltv as Dictionary).has("item"):
+				loot_names.append(_titleize_slug(String((ltv as Dictionary)["item"])))
+		var tells: Array[String] = []
+		for tv in (mrow.get("tells", []) as Array):
+			tells.append(String(tv))
+		var tone: Dictionary = mrow.get("tone", {}) if mrow.get("tone") is Dictionary else {}
+		var dread := float(tone.get("dread", 0.4))
+		var blurb := String(mth.get("blurb", "A %s creature of the %s family." % [_titleize_slug(archetype), family]))
+
+		var hab_disp: Array[String] = []
+		for h: String in habs:
+			hab_disp.append(_titleize_slug(h))
+		var field_notes := "%s\nArchetype: %s · Family: %s · Activity: %s.\nHabitats: %s · Lairs: %s.\nHarvest / Spoils: %s." % [
+			blurb,
+			_titleize_slug(archetype),
+			_titleize_slug(family),
+			rhythm,
+			(", ".join(hab_disp.slice(0, 6)) if not hab_disp.is_empty() else "Wandering"),
+			(", ".join(lairs_arr.slice(0, 4)) if not lairs_arr.is_empty() else "None"),
+			(", ".join(loot_names.slice(0, 5)) if not loot_names.is_empty() else "None"),
+		]
+		if not tells.is_empty():
+			field_notes += "\nField Tells: %s." % tells[0]
+
+		var tags: Array[String] = ["bestiary", family, archetype, ("nocturnal" if night_only else "day_active")]
+		for h: String in habs:
+			tags.append(h)
+
+		_register_entry({
+			"id": "bestiary:%s" % mid,
+			"slug": mid,
+			"chapter": CHAPTER_WILDLIFE,
+			"kind": "bestiary",
+			"title": title,
+			"subtitle": "Bestiary · %s · %s" % [_titleize_slug(family), rhythm],
+			"rollout": "M8",
+			"group": family,
+			"dark": dread >= 0.65,
+			"summary": blurb,
+			"field_notes": field_notes,
+			"fog_hint": "Unconfirmed bestiary rumour (%s family). Encounter or study field tells to unlock full entry." % family,
+			"tags": tags,
+			"badge_primary": _titleize_slug(family),
+			"badge_secondary": rhythm,
+			"accent_hex": "#7b3a2e" if dread < 0.65 else "#5b2434",
+			"meta": {
+				"archetype": archetype,
+				"family": family,
+				"night_only": night_only,
+				"habitats": habs,
+				"lairs": lairs_arr,
+				"loot": loot_names,
+				"dread_bps": int(round(dread * 10000.0)),
+			},
+		})
+
+	# 3C. Monster Lairs (`data/monsters/lairs.json` + fantasy theme names)
+	var lair_doc: Variant = _read_json_abs(data_dir, "monsters/lairs.json")
+	var lair_theme_doc: Variant = _read_json_abs(data_dir, "themes/fantasy/monsters/lairs.json")
+	var lair_classes: Dictionary = (lair_doc as Dictionary).get("classes", {}) if (lair_doc is Dictionary) else {}
+	var lair_map: Dictionary = (lair_doc as Dictionary).get("lairs", {}) if (lair_doc is Dictionary) else {}
+	var lair_theme: Dictionary = (lair_theme_doc as Dictionary).get("lairs", {}) if (lair_theme_doc is Dictionary) else {}
+	var lair_ids := _sorted_str_keys(lair_map)
+
+	for lid: String in lair_ids:
+		var lrow: Dictionary = lair_map[lid]
+		var lth: Dictionary = lair_theme.get(lid, {}) if lair_theme.get(lid) is Dictionary else {}
+		var lclass := String(lrow.get("class", "den"))
+		var cmeta: Dictionary = lair_classes.get(lclass, {}) if lair_classes.get(lclass) is Dictionary else {}
+		var title := String(lth.get("name", _titleize_slug(lid)))
+		var cap := int(lrow.get("capacity", 10))
+		var raid_km := float(lrow.get("raid_radius_km", 6.0))
+		var notes := String(lrow.get("notes", String(cmeta.get("doc", "A monster lair of class %s." % lclass))))
+		var is_dark := bool(lrow.get("poi_dark", false)) or (lclass in ["burial", "dread", "haunt"])
+		var cleared := String(lrow.get("on_cleared", "ruin_then_recolonise"))
+
+		var field_notes := "%s\nLair Class: %s · Capacity: %d · Raid Radius: %.1f km · On Cleared: %s." % [
+			notes, _titleize_slug(lclass), cap, raid_km, _titleize_slug(cleared),
+		]
+
+		_register_entry({
+			"id": "lair:%s" % lid,
+			"slug": lid,
+			"chapter": CHAPTER_WILDLIFE,
+			"kind": "lair",
+			"title": title,
+			"subtitle": "Lair · %s · Raid %.0f km" % [_titleize_slug(lclass), raid_km],
+			"rollout": "M8",
+			"group": lclass,
+			"dark": is_dark,
+			"summary": notes,
+			"field_notes": field_notes,
+			"fog_hint": "Rumoured %s lair. Scout its outer signs to assess threat stage and raid radius." % lclass,
+			"tags": ["lair", lclass, cleared],
+			"badge_primary": "Lair: " + _titleize_slug(lclass),
+			"badge_secondary": "Cap %d" % cap,
+			"accent_hex": "#6a342a",
+			"meta": {
+				"lair_class": lclass,
+				"capacity": cap,
+				"raid_radius_km_tenths": int(round(raid_km * 10.0)),
+				"on_cleared": cleared,
+				"builder": String(lrow.get("builder", "")),
+			},
+		})
+
+	_chapter_stats["fauna_species_count"] = fauna_ids.size()
+	_chapter_stats["monster_species_count"] = monster_ids.size()
+	_chapter_stats["lair_count"] = lair_ids.size()
+	_chapter_stats["wildlife_total"] = fauna_ids.size() + monster_ids.size() + lair_ids.size()
+
+
+# ---- Chapter 4: Sovereign Heraldry & Realms (Live C++ Chronicle + HeraldryGenerator) ----
+
+func _index_heraldry(chronicle: Object, data_dir: String, atlas: FactionTerritoryAtlas = null) -> void:
+	_chronicle_meta.clear()
+	var realm_count := 0
+
+	if chronicle != null and chronicle.has_method(&"get_realms"):
+		var wseed := int(chronicle.call(&"get_seed")) if chronicle.has_method(&"get_seed") else world_seed
+		var cyear := int(chronicle.call(&"get_year")) if chronicle.has_method(&"get_year") else 0
+		var ctick := int(chronicle.call(&"get_tick")) if chronicle.has_method(&"get_tick") else 0
+		var cdate := String(chronicle.call(&"get_date")).strip_edges() if chronicle.has_method(&"get_date") else ("Year %d" % cyear)
+		var chash := String(chronicle.call(&"state_hash")) if chronicle.has_method(&"state_hash") else ""
+
+		# Sync live FactionTerritoryAtlas when available for exact town counts, territory cells & arms parity
+		var live_atlas: FactionTerritoryAtlas = atlas
+		if live_atlas == null:
+			live_atlas = FactionTerritoryAtlas.new()
+			live_atlas.sync_from_chronicle(chronicle, data_dir)
+
+		# Count settlements & capital names per faction directly from live Chronicle settlements
+		var town_counts: Dictionary = {}
+		var town_names: Dictionary = {}
+		var setl_by_id: Dictionary = {}
+		if chronicle.has_method(&"get_settlements"):
+			var raw_s: Variant = chronicle.call(&"get_settlements")
+			if raw_s is Array:
+				for sv in (raw_s as Array):
+					if sv is Dictionary and (sv as Dictionary).has("id"):
+						var sd: Dictionary = sv
+						var sid := int(sd["id"])
+						var sname := String(sd.get("name", "Town #%d" % (sid & 0xFFFF)))
+						setl_by_id[sid] = sname
+						var oid := int(sd.get("owner", 0))
+						if oid != 0:
+							town_counts[oid] = int(town_counts.get(oid, 0)) + 1
+							if not town_names.has(oid):
+								town_names[oid] = []
+							(town_names[oid] as Array).append(sname)
+
+		var raw_realms: Variant = chronicle.call(&"get_realms")
+		var realms_arr: Array[Dictionary] = []
+		if raw_realms is Array:
+			for rv in (raw_realms as Array):
+				if rv is Dictionary and (rv as Dictionary).has("id"):
+					realms_arr.append(rv as Dictionary)
+
+		# Deterministic ranking: alive & landed first, then descending town count, descending pop, ascending id
+		realms_arr.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var aid := int(a["id"])
+			var bid := int(b["id"])
+			var ta := int(town_counts.get(aid, int(a.get("settlements", 0))))
+			var tb := int(town_counts.get(bid, int(b.get("settlements", 0))))
+			var al_a := 1 if (bool(a.get("alive", true)) and ta > 0) else 0
+			var al_b := 1 if (bool(b.get("alive", true)) and tb > 0) else 0
+			if al_a != al_b:
+				return al_a > al_b
+			if ta != tb:
+				return ta > tb
+			var pa := int(a.get("population", 0))
+			var pb := int(b.get("population", 0))
+			if pa != pb:
+				return pa > pb
+			return aid < bid
+		)
+
+		for r: Dictionary in realms_arr:
+			var fid := int(r["id"])
+			var fname_raw := String(r.get("name", "Realm #%d" % (fid & 0xFFFF))).strip_edges()
+			var fname := fname_raw.substr(0, 1).to_upper() + fname_raw.substr(1) if fname_raw.length() > 0 else "Realm"
+			var cap_id := int(r.get("capital", 0))
+			var cap_name := String(setl_by_id.get(cap_id, "Seat Unclaimed"))
+			var tcount := int(town_counts.get(fid, int(r.get("settlements", 0))))
+			var pop := int(r.get("population", 0))
+			var wars := int(r.get("wars", 0))
+			var alive := bool(r.get("alive", true))
+			var leader := String(r.get("leader_name", "")).strip_edges()
+
+			var cid := ""
+			if live_atlas != null and live_atlas.factions.has(fid):
+				cid = String((live_atlas.factions[fid] as Dictionary).get("culture_id", ""))
+			if cid == "" and cap_id != 0 and chronicle.has_method(&"get_site_descriptor"):
+				var sdesc: Variant = chronicle.call(&"get_site_descriptor", cap_id)
+				if sdesc is Dictionary and (sdesc as Dictionary).has("culture"):
+					cid = HeraldryGenerator.culture_id_from_index(int((sdesc as Dictionary)["culture"]), data_dir)
+
+			var arms: Dictionary
+			if live_atlas != null and live_atlas.faction_arms.has(fid):
+				arms = (live_atlas.faction_arms[fid] as Dictionary).duplicate(true)
+			else:
+				arms = HeraldryGenerator.generate_for_faction(r, wseed, cid, {"data_dir": data_dir})
+
+			var shield_img := HeraldryGenerator.render_shield_image(arms, HeraldryGenerator.SHIELD_W, HeraldryGenerator.SHIELD_H)
+			var shield_sha := HeraldryGenerator.image_sha256(shield_img)
+			var eid := "heraldry:realm_%d" % fid
+			_shield_image_cache[eid] = shield_img
+
+			var div := String(arms.get("division", "plain"))
+			var chg := String(arms.get("charge", "lion"))
+			var blazon := String(arms.get("blazon", ""))
+			var f1 := String(arms.get("field_primary", "azure"))
+			var tspec: Dictionary = HeraldryGenerator.TINCTURE_SPEC.get(f1, HeraldryGenerator.TINCTURE_SPEC["azure"])
+			var cells := int(live_atlas.faction_cell_counts.get(fid, 0)) if live_atlas != null else 0
+			var borders := int(live_atlas.faction_border_counts.get(fid, 0)) if live_atlas != null else 0
+			var towns_list: Array = town_names.get(fid, [])
+			towns_list.sort()
+
+			var status_str := ("At War (%d)" % wars) if wars > 0 else ("Sovereign" if alive else "Fallen")
+			var summary := "Blazon: %s — %d %s, %d souls (%s)." % [
+				blazon, tcount, ("town" if tcount == 1 else "towns"), pop, status_str,
+			]
+			var field_notes := "Official Blazon: %s.\nDivision: %s · Charge: %s · Culture: %s · Rule of Tincture: %s.\nCapital: %s · Sovereign: %s · Towns (%d): %s.\nPopulation: %d · Active Wars: %d · Territory Cells: %d (Borders: %d)." % [
+				blazon,
+				_titleize_slug(div),
+				_titleize_slug(chg),
+				_titleize_slug(String(arms.get("culture_id", "hearthfolk"))),
+				("Verified" if bool(arms.get("rule_of_tincture_ok", false)) else "Flagged"),
+				cap_name,
+				(leader if leader != "" else "Council / Regency"),
+				tcount,
+				(", ".join(towns_list.slice(0, 6)) if not towns_list.is_empty() else "Unlanded"),
+				pop,
+				wars,
+				cells,
+				borders,
+			]
+
+			var aliases: Array[String] = ["realm_%d" % fid]
+			var name_slug := _slugify(fname)
+			if name_slug != "":
+				aliases.append(name_slug)
+
+			_register_entry({
+				"id": eid,
+				"slug": "realm_%d" % fid,
+				"aliases": aliases,
+				"chapter": CHAPTER_HERALDRY,
+				"kind": "sovereign_realm",
+				"title": fname,
+				"subtitle": "%s · %d %s · %s" % [_titleize_slug(String(arms.get("culture_id", "hearthfolk"))), tcount, ("Town" if tcount == 1 else "Towns"), status_str],
+				"rollout": "LIVE",
+				"group": String(arms.get("culture_id", "hearthfolk")),
+				"dark": not alive,
+				"summary": summary,
+				"field_notes": field_notes,
+				"fog_hint": "Unrecorded sovereign banner. Encounter emissaries or enter this realm's marches to record its blazon.",
+				"tags": ["heraldry", "realm", div, chg, f1, String(arms.get("culture_id", ""))],
+				"badge_primary": _titleize_slug(div),
+				"badge_secondary": _titleize_slug(chg),
+				"accent_hex": String(tspec.get("hex", "#7f2424")),
+				"arms": arms,
+				"shield_sha256": shield_sha,
+				"meta": {
+					"faction_id": fid,
+					"blazon": blazon,
+					"division": div,
+					"charge": chg,
+					"field_primary": f1,
+					"field_secondary": String(arms.get("field_secondary", f1)),
+					"charge_tincture": String(arms.get("charge_tincture", "or")),
+					"culture_id": String(arms.get("culture_id", "")),
+					"town_count": tcount,
+					"population": pop,
+					"wars": wars,
+					"alive": alive,
+					"capital_name": cap_name,
+					"leader_name": leader,
+					"territory_cells": cells,
+					"border_cells": borders,
+					"rule_of_tincture_ok": bool(arms.get("rule_of_tincture_ok", false)),
+					"shield_sha256": shield_sha,
+				},
+			})
+			realm_count += 1
+
+		_chronicle_meta = {
+			"bound": true,
+			"seed": wseed,
+			"year": cyear,
+			"tick": ctick,
+			"date": cdate,
+			"state_hash": chash,
+			"realm_count": realm_count,
+		}
+	else:
+		# Deterministic fallback when no live Chronicle is attached yet: index all 11 cultural heraldic archetypes
+		var hcat := HeraldryGenerator.read_heraldry_catalog(data_dir)
+		var corder: Array = hcat.get("culture_order", [])
+		for ci in corder.size():
+			var cid := String(corder[ci])
+			var arms := HeraldryGenerator.generate_arms(world_seed, 4000 + ci, cid, {
+				"data_dir": data_dir,
+				"entity_kind": "culture_archetype",
+				"entity_name": "%s Banner" % _titleize_slug(cid),
+			})
+			var shield_img := HeraldryGenerator.render_shield_image(arms, HeraldryGenerator.SHIELD_W, HeraldryGenerator.SHIELD_H)
+			var shield_sha := HeraldryGenerator.image_sha256(shield_img)
+			var eid := "heraldry:culture_%s" % cid
+			_shield_image_cache[eid] = shield_img
+			var blazon := String(arms.get("blazon", ""))
+			var f1 := String(arms.get("field_primary", "azure"))
+			var tspec: Dictionary = HeraldryGenerator.TINCTURE_SPEC.get(f1, HeraldryGenerator.TINCTURE_SPEC["azure"])
+
+			_register_entry({
+				"id": eid,
+				"slug": "culture_%s" % cid,
+				"chapter": CHAPTER_HERALDRY,
+				"kind": "culture_archetype",
+				"title": "%s Heraldic Tradition" % _titleize_slug(cid),
+				"subtitle": "%s · %s" % [_titleize_slug(String(arms["division"])), _titleize_slug(String(arms["charge"]))],
+				"rollout": "M8",
+				"group": cid,
+				"dark": cid == "goblin_warren",
+				"summary": "Exemplar Blazon: %s." % blazon,
+				"field_notes": "Exemplar Blazon: %s.\nBind a live Chronicle to enumerate sovereign realms, capitals, and town counts." % blazon,
+				"fog_hint": "Cultural armorial tradition awaiting Chronicle chronicle synchronization.",
+				"tags": ["heraldry", "culture", cid, String(arms["division"]), String(arms["charge"])],
+				"badge_primary": _titleize_slug(String(arms["division"])),
+				"badge_secondary": _titleize_slug(String(arms["charge"])),
+				"accent_hex": String(tspec.get("hex", "#7f2424")),
+				"arms": arms,
+				"shield_sha256": shield_sha,
+				"meta": {
+					"faction_id": 0,
+					"blazon": blazon,
+					"division": String(arms["division"]),
+					"charge": String(arms["charge"]),
+					"culture_id": cid,
+					"town_count": 0,
+					"rule_of_tincture_ok": bool(arms.get("rule_of_tincture_ok", false)),
+					"shield_sha256": shield_sha,
+				},
+			})
+			realm_count += 1
+		_chronicle_meta = {"bound": false, "realm_count": realm_count}
+
+	_chapter_stats["heraldry_realms_count"] = realm_count
+	_chapter_stats["heraldry_chronicle_bound"] = bool(_chronicle_meta.get("bound", false))
+
+
+# ---- Chapter 5: Arcana & Alchemy (Live M9SpellComposer + M9AlchemyForge) ----
+
+func _index_arcana_and_alchemy(data_dir: String) -> void:
+	var composer := M9SpellComposer.new(world_seed)
+	var forge := M9AlchemyForge.new(null, null, world_seed)
+	var reag_theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/magic/reagents.json")
+	var reag_nouns: Dictionary = (reag_theme_raw as Dictionary).get("reagents", {}) if (reag_theme_raw is Dictionary) else {}
+	var spell_theme_raw: Variant = _read_json_abs(data_dir, "themes/fantasy/magic/spells.json")
+	var spell_themes: Dictionary = (spell_theme_raw as Dictionary).get("spells", {}) if (spell_theme_raw is Dictionary) else {}
+
+	# 5A. 7 Canonical M9 Magic Schools
+	var school_ids := composer.m9_school_ids()
+	for sid: String in school_ids:
+		var srow: Dictionary = composer.substances.get(sid, {})
+		var sth: Dictionary = composer.theme_schools.get(sid, {}) if composer.theme_schools.get(sid) is Dictionary else {}
+		var school_name := String(sth.get("school", _titleize_slug(sid)))
+		var subst_name := String(sth.get("substance", _titleize_slug(sid)))
+		var pract := String(sth.get("practitioner", "caster"))
+		var legal := String(srow.get("legality_base", "utility"))
+		var cost := int(srow.get("base_cost", 6))
+		var verb := String(srow.get("verb", "shape"))
+		var prop := String(srow.get("property", sid))
+		var does_txt := String(srow.get("does", ""))
+		var glyph := String(sth.get("glyph", "arcane sigil"))
+		var cols: Array = sth.get("colour", []) if sth.get("colour") is Array else []
+		var swatch := String(cols[0]) if not cols.is_empty() else "#4a3b82"
+
+		# Find paired reagents & sample catalogue spells
+		var paired_reag: Array[String] = []
+		for rtag: String in _sorted_str_keys(composer.reagents):
+			var rr: Dictionary = composer.reagents[rtag]
+			var subs_arr: Array = rr.get("substances", [])
+			if sid in subs_arr or "*" in subs_arr:
+				paired_reag.append(rtag)
+		var sample_spells: Array[String] = []
+		for spid: String in _sorted_str_keys(composer.catalogue_spells):
+			var sp_r: Dictionary = composer.catalogue_spells[spid]
+			if String(sp_r.get("substance", "")) == sid:
+				var st_d: Dictionary = spell_themes.get(spid, {}) if spell_themes.get(spid) is Dictionary else {}
+				sample_spells.append(String(st_d.get("name", _titleize_slug(spid))))
+				if sample_spells.size() >= 5:
+					break
+
+		var field_notes := "%s\nSubstance: %s (%s) · Verb: %s · Practitioner: %s · Base Will Cost: %d · Legality: %s.\nSigil: %s.\nPaired Reagents: %s.\nCanonical Spells: %s." % [
+			does_txt,
+			subst_name,
+			prop,
+			_titleize_slug(verb),
+			_titleize_slug(pract),
+			cost,
+			_titleize_slug(legal),
+			glyph,
+			(", ".join(paired_reag) if not paired_reag.is_empty() else "None"),
+			(", ".join(sample_spells) if not sample_spells.is_empty() else "Composed live"),
+		]
+
+		_register_entry({
+			"id": "arcana:school_%s" % sid,
+			"slug": "school_%s" % sid,
+			"aliases": [sid, school_name.to_lower()],
+			"chapter": CHAPTER_ARCANA,
+			"kind": "school",
+			"title": "%s (%s)" % [school_name, subst_name],
+			"subtitle": "Magic School · %s · Legality: %s" % [_titleize_slug(prop), _titleize_slug(legal)],
+			"rollout": "M9",
+			"group": "school",
+			"dark": sid == "rot",
+			"summary": does_txt,
+			"field_notes": field_notes,
+			"fog_hint": "Unstudied arcane school. Witness spellcraft or read a treatise to record its MatterSim laws.",
+			"tags": ["arcana", "school", sid, school_name.to_lower(), legal, "M9"],
+			"badge_primary": "School: " + school_name,
+			"badge_secondary": _titleize_slug(legal),
+			"accent_hex": swatch,
+			"meta": {
+				"school_id": sid,
+				"school_name": school_name,
+				"substance": subst_name,
+				"practitioner": pract,
+				"legality_base": legal,
+				"base_cost": cost,
+				"paired_reagents": paired_reag,
+				"sample_spells": sample_spells,
+				"swatch_hex": swatch,
+			},
+		})
+
+	# 5B. 7 Canonical M9 Spell Forms
+	var form_count := 0
+	for fid: String in M9SpellComposer.M9_FORMS:
+		if not composer.forms.has(fid):
+			continue
+		form_count += 1
+		var frow: Dictionary = composer.forms[fid]
+		var fth: Dictionary = composer.theme_forms.get(fid, {}) if composer.theme_forms.get(fid) is Dictionary else {}
+		var fname := String(fth.get("name", _titleize_slug(fid)))
+		var glyph := String(fth.get("glyph", "form sigil"))
+		var fverb := String(fth.get("verb", "cast"))
+		var cmult := float(frow.get("cost_mult", 1.0))
+		var rng_m := float(frow.get("range_m", 0.0))
+		var rad := int(frow.get("radius_cells", 0))
+		var shape := String(frow.get("shape", ""))
+		var witness := int(frow.get("witness_radius_m", 15))
+		var doc := String(frow.get("doc", ""))
+
+		var field_notes := "%s\nForm Geometry: %s · Range: %.1f m · Cost Multiplier: %.1fx · Witness Radius: %d m.\nGesture Verb: %s · Glyph: %s." % [
+			doc, shape, rng_m, cmult, witness, _titleize_slug(fverb), glyph,
+		]
+
+		_register_entry({
+			"id": "arcana:form_%s" % fid,
+			"slug": "form_%s" % fid,
+			"aliases": [fid],
+			"chapter": CHAPTER_ARCANA,
+			"kind": "form",
+			"title": "%s Form (%s)" % [fname, _titleize_slug(fid)],
+			"subtitle": "Spell Form · Range %.0fm · %.1fx Will" % [rng_m, cmult],
+			"rollout": "M9",
+			"group": "form",
+			"dark": false,
+			"summary": doc,
+			"field_notes": field_notes,
+			"fog_hint": "Uncharted spell geometry. Observe casters shaping this form to record its radius and witness footprint.",
+			"tags": ["arcana", "form", fid, fname.to_lower(), "M9"],
+			"badge_primary": "Form: " + fname,
+			"badge_secondary": "%.1fx Will" % cmult,
+			"accent_hex": "#3b5682",
+			"meta": {
+				"form_id": fid,
+				"form_name": fname,
+				"cost_mult_tenths": int(round(cmult * 10.0)),
+				"range_m_tenths": int(round(rng_m * 10.0)),
+				"radius_cells": rad,
+				"witness_radius_m": witness,
+				"shape": shape,
+			},
+		})
+
+	# 5C. Canonical Arcane Reagents & Substance Pairings
+	var reag_keys := _sorted_str_keys(composer.reagents)
+	for rtag: String in reag_keys:
+		var rrow: Dictionary = composer.reagents[rtag]
+		var subs: Array[String] = []
+		for sv in (rrow.get("substances", []) as Array):
+			subs.append(String(sv))
+		var nouns: Array[String] = []
+		for nv in (reag_nouns.get(rtag, []) as Array):
+			nouns.append(String(nv))
+		var srcs: Array[String] = []
+		for sr_v in (rrow.get("sources", []) as Array):
+			srcs.append(String(sr_v))
+		var mult := float(rrow.get("intensity_mult", 1.0))
+		var extra := String(rrow.get("extra", ""))
+		var title := _titleize_slug(rtag.trim_prefix("reagent.")) + " Reagent"
+		var field_notes := "%s\nPaired Schools: %s · Intensity Multiplier: %.1fx.\nKnown Specimens: %s.\nPrimary Sources: %s." % [
+			extra,
+			", ".join(subs),
+			mult,
+			(", ".join(nouns) if not nouns.is_empty() else rtag),
+			(", ".join(srcs) if not srcs.is_empty() else "Wild forage"),
+		]
+
+		_register_entry({
+			"id": "arcana:reagent_%s" % _slugify(rtag),
+			"slug": _slugify(rtag),
+			"aliases": [rtag],
+			"chapter": CHAPTER_ARCANA,
+			"kind": "reagent",
+			"title": title,
+			"subtitle": "Reagent · %s · %.1fx Intensity" % [", ".join(subs), mult],
+			"rollout": "M9",
+			"group": "reagent",
+			"dark": rtag == "reagent.grave",
+			"summary": extra,
+			"field_notes": field_notes,
+			"fog_hint": "Uncatalogued arcane reagent. Gather or buy specimens to learn school pairings.",
+			"tags": ["arcana", "reagent", rtag, "M9"] + subs,
+			"badge_primary": "Reagent",
+			"badge_secondary": "%.1fx" % mult,
+			"accent_hex": "#6a4c93",
+			"meta": {
+				"reagent_tag": rtag,
+				"substances": subs,
+				"intensity_mult_tenths": int(round(mult * 10.0)),
+				"nouns": nouns,
+				"sources": srcs,
+			},
+		})
+
+	# 5D. M9 Alchemy Formulas (Brew Archetypes backed by live CraftingData processes & bases)
+	var arch_keys := _sorted_str_keys(M9AlchemyForge.BREW_ARCHETYPES)
+	for akey: String in arch_keys:
+		var arch: Dictionary = M9AlchemyForge.BREW_ARCHETYPES[akey]
+		var proc_id := String(arch["process"])
+		var base_id := String(arch["default_base"])
+		var delivery := String(arch["delivery"])
+		var prow: Dictionary = forge.craft_data.alchemy_processes.get(proc_id, {})
+		var brow: Dictionary = forge.craft_data.alchemy_bases.get(base_id, {})
+		var hc: Array = prow.get("heat_c", [60, 100])
+		var lo_c := int(hc[0]) if hc.size() >= 2 else 60
+		var hi_c := int(hc[1]) if hc.size() >= 2 else 100
+		var hazard := String(prow.get("hazard", "Standard workshop ventilation."))
+		var base_note := String(brow.get("notes", ""))
+		var summary := "Alchemical %s via %s (%d–%d°C) on %s for %s delivery." % [
+			_titleize_slug(akey), _titleize_slug(proc_id), lo_c, hi_c, _titleize_slug(base_id), delivery,
+		]
+		var field_notes := "%s\nExtraction: %.2f · Concentration: %.2f · Base Notes: %s.\nDeep-Mode Hazard: %s" % [
+			summary,
+			float(prow.get("extract", 0.5)),
+			float(prow.get("concentrate", 1.0)),
+			(base_note if base_note != "" else "Standard solvent"),
+			hazard,
+		]
+
+		_register_entry({
+			"id": "arcana:formula_%s" % akey,
+			"slug": "formula_%s" % akey,
+			"aliases": ["alchemy_" + akey],
+			"chapter": CHAPTER_ARCANA,
+			"kind": "alchemy_formula",
+			"title": "Alchemical %s" % _titleize_slug(akey),
+			"subtitle": "Alchemy Formula · %s · %d–%d°C" % [_titleize_slug(delivery), lo_c, hi_c],
+			"rollout": "M9",
+			"group": "alchemy",
+			"dark": false,
+			"summary": summary,
+			"field_notes": field_notes,
+			"fog_hint": "Unbrewed alchemical formula. Experiment at an alembic to record temperatures and still hazards.",
+			"tags": ["arcana", "alchemy", akey, proc_id, base_id, delivery, "M9"],
+			"badge_primary": "Alchemy",
+			"badge_secondary": _titleize_slug(delivery),
+			"accent_hex": "#2e786c",
+			"meta": {
+				"archetype": akey,
+				"process": proc_id,
+				"default_base": base_id,
+				"delivery": delivery,
+				"heat_lo_c": lo_c,
+				"heat_hi_c": hi_c,
+			},
+		})
+
+	# 5E. Exotic Forges (M9AlchemyForge.EXOTIC_FORGE_PRESETS + live CraftingData heat_sources)
+	var forge_keys := _sorted_str_keys(M9AlchemyForge.EXOTIC_FORGE_PRESETS)
+	for fkey: String in forge_keys:
+		var frow: Dictionary = M9AlchemyForge.EXOTIC_FORGE_PRESETS[fkey]
+		var hs_id := String(frow.get("heat_source", ""))
+		var hs_row: Dictionary = forge.craft_data.heat_sources.get(hs_id, {})
+		var peak_c := int(hs_row.get("max_c", hs_row.get("temp_c", 1200)))
+		var min_sk := int(frow.get("min_skill", 30))
+		var site_tag := String(frow.get("requires_site_tag", ""))
+		var label := String(frow.get("label", _titleize_slug(fkey)))
+		var summary := "Exotic forge hearth (%s) reaching %d°C; requires %s & skill %d+." % [
+			hs_id, peak_c, _titleize_slug(site_tag), min_sk,
+		]
+		var field_notes := "%s\nStation: %s · Heat Source: %s · Site Requirement: %s · Minimum Smithing Skill: %d." % [
+			summary, String(frow.get("station", "")), hs_id, _titleize_slug(site_tag), min_sk,
+		]
+
+		_register_entry({
+			"id": "arcana:forge_%s" % fkey,
+			"slug": "forge_%s" % fkey,
+			"aliases": [fkey],
+			"chapter": CHAPTER_ARCANA,
+			"kind": "exotic_forge",
+			"title": label,
+			"subtitle": "Exotic Forge · %d°C · Skill %d+" % [peak_c, min_sk],
+			"rollout": "M9",
+			"group": "exotic_forge",
+			"dark": false,
+			"summary": summary,
+			"field_notes": field_notes,
+			"fog_hint": "Rumoured exotic hearth. Discover a compatible forge site to unlock metallurgical notes.",
+			"tags": ["arcana", "alchemy", "forge", fkey, hs_id, site_tag, "M9"],
+			"badge_primary": "Exotic Forge",
+			"badge_secondary": "%d°C" % peak_c,
+			"accent_hex": "#b04c24",
+			"meta": {
+				"forge_key": fkey,
+				"heat_source": hs_id,
+				"peak_c": peak_c,
+				"min_skill": min_sk,
+				"requires_site_tag": site_tag,
+			},
+		})
+
+	_chapter_stats["magic_schools_count"] = school_ids.size()
+	_chapter_stats["magic_forms_count"] = form_count
+	_chapter_stats["reagents_count"] = reag_keys.size()
+	_chapter_stats["alchemy_formulas_count"] = arch_keys.size()
+	_chapter_stats["exotic_forges_count"] = forge_keys.size()
+	_chapter_stats["arcana_total"] = school_ids.size() + form_count + reag_keys.size() + arch_keys.size() + forge_keys.size()
+
+
+# ---- Chapter 6: Landmarks & POIs (88 POIs live from PoiRegistry + 5 Backlog POIs) ----
+
+func _index_landmarks_and_pois(biome_poi_map: Dictionary, _data_dir: String) -> void:
+	var poi_reg := PoiRegistry.new(world_seed, current_tick, true)
+	var sorted_pids: Array[String] = []
+	for pid_v in poi_reg.catalogue.keys():
+		sorted_pids.append(String(pid_v))
+	sorted_pids.sort()
+
+	var backlog_count := 0
+	var dark_poi_count := 0
+
+	for pid: String in sorted_pids:
+		var sn := StringName(pid)
+		var row: Dictionary = poi_reg.catalogue[sn]
+		var is_backlog := sn in BacklogPoisBuilder.ALL_POIS
+		var is_dark := bool(row.get("dark", false))
+		if is_backlog:
+			backlog_count += 1
+		if is_dark:
+			dark_poi_count += 1
+
+		var title := String(row.get("name", _titleize_slug(pid)))
+		var builder := String(row.get("builder", ""))
+		var placement := String(row.get("placement", "wild"))
+		var spacing := float(row.get("min_spacing_km", 1.0))
+		var doc := String(row.get("doc", "Notable point of interest."))
+		var sits: Array[String] = []
+		for sv in (row.get("situations", []) as Array):
+			sits.append(String(sv))
+		var ptags: Array[String] = []
+		for tv in (row.get("tags", []) as Array):
+			ptags.append(String(tv))
+		var biomes: Array[String] = []
+		for bv in (biome_poi_map.get(pid, []) as Array):
+			biomes.append(String(bv))
+		biomes.sort()
+
+		var rollout := "M8_BACKLOG" if is_backlog else "CATALOG"
+		var lot_str := ""
+		if is_backlog and BacklogPoisBuilder.LOT_SIZES.has(sn):
+			var ls: Vector3i = BacklogPoisBuilder.LOT_SIZES[sn]
+			lot_str = " · Voxel Lot: %d×%d×%d" % [ls.x, ls.y, ls.z]
+
+		var biomes_disp: Array[String] = []
+		for b: String in biomes:
+			biomes_disp.append(_titleize_slug(b))
+		var field_notes := "%s\nPlacement: %s · Min Spacing: %.1f km · Builder: %s%s.\nBiomes: %s.\nTriggered Situations: %s." % [
+			doc,
+			_titleize_slug(placement),
+			spacing,
+			builder,
+			lot_str,
+			(", ".join(biomes_disp.slice(0, 8)) if not biomes_disp.is_empty() else "Regional"),
+			(", ".join(sits) if not sits.is_empty() else "None"),
+		]
+
+		var tags: Array[String] = ["poi", "landmark", placement]
+		tags.append_array(ptags)
+		tags.append_array(biomes)
+		if is_backlog:
+			tags.append("backlog_poi")
+		if is_dark:
+			tags.append("dark")
+
+		_register_entry({
+			"id": "poi:%s" % pid,
+			"slug": pid,
+			"chapter": CHAPTER_LANDMARKS,
+			"kind": "backlog_poi" if is_backlog else "poi",
+			"title": title,
+			"subtitle": "%s · %s · %.1f km spacing" % [("Voxel POI" if is_backlog else "Landmark"), _titleize_slug(placement), spacing],
+			"rollout": rollout,
+			"group": placement,
+			"dark": is_dark,
+			"summary": doc,
+			"field_notes": field_notes,
+			"fog_hint": "Uncharted landmark (%s). Travel off the main road to discover and map this site." % _titleize_slug(placement),
+			"tags": tags,
+			"badge_primary": "Backlog POI" if is_backlog else "Landmark",
+			"badge_secondary": "Dark Site" if is_dark else _titleize_slug(placement),
+			"accent_hex": "#722b2b" if is_dark else "#8a6827",
+			"meta": {
+				"poi_id": pid,
+				"is_backlog_poi": is_backlog,
+				"dark": is_dark,
+				"builder": builder,
+				"placement": placement,
+				"min_spacing_km_tenths": int(round(spacing * 10.0)),
+				"situations": sits,
+				"biomes": biomes,
+			},
+		})
+
+	_chapter_stats["pois_total"] = sorted_pids.size()
+	_chapter_stats["backlog_pois_count"] = backlog_count
+	_chapter_stats["dark_pois_count"] = dark_poi_count
+
+
+# ==============================================================================
+# Catalog Queries, Search & Filtering
+# ==============================================================================
+
+func total_entry_count() -> int:
+	return _entries.size()
+
+
+func chapter_counts() -> Dictionary:
+	var out: Dictionary = {}
+	for cid: String in CHAPTER_ORDER:
+		out[cid] = (_chapter_entries.get(cid, []) as Array).size()
+	return out
+
+
+func get_stats() -> Dictionary:
+	return _chapter_stats.duplicate(true)
+
+
+func get_chronicle_meta() -> Dictionary:
+	return _chronicle_meta.duplicate(true)
+
+
+func resolve_entry_id(raw_id: String, preferred_chapter: String = "") -> String:
+	var clean := raw_id.strip_edges().to_lower()
+	if clean == "":
+		return ""
+	if _entries.has(clean):
+		return clean
+	if _slug_index.has(clean):
+		var cands: Array = _slug_index[clean]
+		var pref := preferred_chapter.strip_edges().to_lower()
+		if pref != "":
+			for eid_v in cands:
+				var eid := String(eid_v)
+				if _entries.has(eid) and String((_entries[eid] as Dictionary)["chapter"]) == pref:
+					return eid
+		if not cands.is_empty():
+			return String(cands[0])
+	return ""
+
+
+func has_entry(raw_id: String, preferred_chapter: String = "") -> bool:
+	return resolve_entry_id(raw_id, preferred_chapter) != ""
+
+
+func get_entry(raw_id: String, preferred_chapter: String = "") -> Dictionary:
+	var eid := resolve_entry_id(raw_id, preferred_chapter)
+	if eid == "":
+		return {}
+	return (_entries[eid] as Dictionary).duplicate(true)
+
+
+func get_chapter_entry_ids(chapter: String) -> Array[String]:
+	var cid := chapter.strip_edges().to_lower()
+	var out: Array[String] = []
+	for eid_v in (_chapter_entries.get(cid, []) as Array):
+		out.append(String(eid_v))
+	return out
+
+
+## Returns the cached deterministic 128x152 RGBA8 heater-shield Image for a Heraldry entry, or null.
+func get_heraldry_shield_image(raw_id: String) -> Image:
+	var eid := resolve_entry_id(raw_id, CHAPTER_HERALDRY)
+	if eid == "" or not _entries.has(eid):
+		return null
+	if _shield_image_cache.has(eid):
+		return _shield_image_cache[eid] as Image
+	var entry: Dictionary = _entries[eid]
+	if entry.get("arms") is Dictionary:
+		var img := HeraldryGenerator.render_shield_image(entry["arms"] as Dictionary, HeraldryGenerator.SHIELD_W, HeraldryGenerator.SHIELD_H)
+		_shield_image_cache[eid] = img
+		return img
+	return null
+
+
+## Returns a cached 2D ImageTexture for a Heraldry entry's coat of arms shield, or null.
+func get_heraldry_shield_texture(raw_id: String) -> ImageTexture:
+	var eid := resolve_entry_id(raw_id, CHAPTER_HERALDRY)
+	if eid == "":
+		return null
+	if _shield_texture_cache.has(eid):
+		return _shield_texture_cache[eid] as ImageTexture
+	var img := get_heraldry_shield_image(eid)
+	if img == null or img.is_empty():
+		return null
+	var tex := ImageTexture.create_from_image(img)
+	_shield_texture_cache[eid] = tex
+	return tex
+
+
+## Case-insensitive multi-token search across the live Codex.
+## Empty/whitespace query cleanly returns [] unless `opts["empty_returns_all"] == true`.
+func search(query: String, opts: Dictionary = {}) -> Array[Dictionary]:
+	var q := query.strip_edges().to_lower()
+	var empty_all := bool(opts.get("empty_returns_all", false))
+	if q == "" and not empty_all:
+		return []
+
+	var chap_filter := String(opts.get("chapter", "")).strip_edges().to_lower()
+	var rollout_filter := String(opts.get("rollout", "")).strip_edges().to_upper()
+	var kind_filter := String(opts.get("kind", "")).strip_edges().to_lower()
+	var group_filter := String(opts.get("group", "")).strip_edges().to_lower()
+	var dark_only := bool(opts.get("dark_only", false))
+	var discovered_only := bool(opts.get("discovered_only", false))
+	var bookmarked_only := bool(opts.get("bookmarked_only", false))
+	var slot := int(opts.get("slot", 0))
+
+	var tokens := q.split(" ", false) if q != "" else PackedStringArray()
+	var chapters_to_scan: Array[String] = []
+	if chap_filter != "" and _chapter_entries.has(chap_filter):
+		chapters_to_scan.append(chap_filter)
+	else:
+		chapters_to_scan.append_array(CHAPTER_ORDER)
+	var results: Array[Dictionary] = []
+
+	for cid: String in chapters_to_scan:
+		for eid_v in (_chapter_entries.get(cid, []) as Array):
+			var eid := String(eid_v)
+			var entry: Dictionary = _entries[eid]
+			if rollout_filter != "" and String(entry.get("rollout", "")).to_upper() != rollout_filter:
+				continue
+			if kind_filter != "" and String(entry.get("kind", "")).to_lower() != kind_filter:
+				continue
+			if group_filter != "" and String(entry.get("group", "")).to_lower() != group_filter:
+				continue
+			if dark_only and not bool(entry.get("dark", false)):
+				continue
+			if discovered_only and not is_discovered(slot, eid):
+				continue
+			if bookmarked_only and not is_bookmarked(slot, eid):
+				continue
+			if not tokens.is_empty():
+				var blob := String(entry.get("search_blob", ""))
+				var all_match := true
+				for tok: String in tokens:
+					if blob.find(tok) == -1:
+						all_match = false
+						break
+				if not all_match:
+					continue
+			results.append(get_entry_for_slot(slot, eid))
+	return results
+
+
+## Filters entries inside `chapter` by optional `rollout`, `discovered_only`, `slot`, and `extra` options
+## (`kind`, `group`, `dark_only`, `bookmarked_only`, `query`).
+func filter_chapter(
+	chapter: String,
+	rollout: String = "",
+	discovered_only: bool = false,
+	slot: int = 0,
+	extra: Dictionary = {}
+) -> Array[Dictionary]:
+	var cid := chapter.strip_edges().to_lower()
+	if not _chapter_entries.has(cid):
+		return []
+	var opts := extra.duplicate(true)
+	opts["chapter"] = cid
+	opts["rollout"] = rollout
+	opts["discovered_only"] = discovered_only
+	opts["slot"] = slot
+	opts["empty_returns_all"] = true
+	return search(String(opts.get("query", "")), opts)
+
+
+func filter_discovered_only(slot: int, chapter: String = "") -> Array[Dictionary]:
+	return search("", {
+		"chapter": chapter,
+		"discovered_only": true,
+		"slot": slot,
+		"empty_returns_all": true,
+	})
+
+
+func filter_bookmarked_only(slot: int, chapter: String = "") -> Array[Dictionary]:
+	return search("", {
+		"chapter": chapter,
+		"bookmarked_only": true,
+		"slot": slot,
+		"empty_returns_all": true,
+	})
+
+
+# ==============================================================================
+# Per-Slot Discovery, Bookmarking & Lore Progression (Strictly Slot-Scoped!)
+# ==============================================================================
+
+func _ensure_slot_record(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		_slots[slot] = {
+			"slot": slot,
+			"discovered": {},
+			"bookmarked": {},
+			"last_chapter": CHAPTER_ARCHITECTURE,
+			"last_entry_id": "",
+			"discovery_seq": 0,
+		}
+	return _slots[slot] as Dictionary
+
+
+func register_slot(slot: int, opts: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid_slot"}
+	var rec := _ensure_slot_record(slot)
+	if opts.has("last_chapter"):
+		var ch := String(opts["last_chapter"]).strip_edges().to_lower()
+		if ch in CHAPTER_ORDER:
+			rec["last_chapter"] = ch
+	return {"ok": true, "slot": slot}
+
+
+func unregister_slot(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		return {"ok": false, "error": "unregistered_slot"}
+	_slots.erase(slot)
+	return {"ok": true, "slot": slot}
+
+
+func has_slot(slot: int) -> bool:
+	return _slots.has(slot)
+
+
+func active_slots() -> Array[int]:
+	return _sorted_int_keys(_slots)
+
+
+func discover_entry(
+	slot: int,
+	raw_entry_id: String,
+	source: String = "field_observation",
+	tick: int = -1,
+	preferred_chapter: String = ""
+) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid_slot"}
+	var eid := resolve_entry_id(raw_entry_id, preferred_chapter)
+	if eid == "":
+		return {"ok": false, "error": "unknown_entry_id", "raw_id": raw_entry_id}
+	var cmd_err := CommandOps.check_args(&"codex_discover_entry", {"entry_id": eid})
+	if cmd_err != "":
+		return {"ok": false, "error": cmd_err}
+
+	var rec := _ensure_slot_record(slot)
+	var disc: Dictionary = rec["discovered"]
+	var use_tick := current_tick if tick < 0 else tick
+	if disc.has(eid):
+		return {
+			"ok": true,
+			"slot": slot,
+			"entry_id": eid,
+			"already_discovered": true,
+			"record": (disc[eid] as Dictionary).duplicate(true),
+		}
+
+	var next_seq := int(rec["discovery_seq"]) + 1
+	rec["discovery_seq"] = next_seq
+	var note_id := _derive_note_id(world_seed, slot, eid, next_seq)
+	var drec := {
+		"entry_id": eid,
+		"tick": use_tick,
+		"seq": next_seq,
+		"source": source.strip_edges(),
+		"note_id": note_id,
+	}
+	disc[eid] = drec
+	var entry: Dictionary = _entries[eid]
+	rec["last_chapter"] = String(entry["chapter"])
+	rec["last_entry_id"] = eid
+	command_history.append({
+		"op": "codex_discover_entry",
+		"slot": slot,
+		"entry_id": eid,
+		"tick": use_tick,
+		"note_id": note_id,
+	})
+	return {
+		"ok": true,
+		"slot": slot,
+		"entry_id": eid,
+		"already_discovered": false,
+		"note_id": note_id,
+		"record": drec.duplicate(true),
+	}
+
+
+func discover_batch(slot: int, raw_ids: Array, source: String = "chronicle_lore", tick: int = -1) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid_slot", "discovered": 0, "rejected": []}
+	var ok_cnt := 0
+	var rejected: Array[String] = []
+	for rid_v in raw_ids:
+		var res := discover_entry(slot, String(rid_v), source, tick)
+		if bool(res.get("ok", false)):
+			ok_cnt += 1
+		else:
+			rejected.append(String(rid_v))
+	return {"ok": rejected.is_empty(), "discovered": ok_cnt, "rejected": rejected}
+
+
+func bookmark_entry(
+	slot: int,
+	raw_entry_id: String,
+	bookmarked: bool = true,
+	preferred_chapter: String = "",
+	tick: int = -1
+) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid_slot"}
+	var eid := resolve_entry_id(raw_entry_id, preferred_chapter)
+	if eid == "":
+		return {"ok": false, "error": "unknown_entry_id", "raw_id": raw_entry_id}
+	var cmd_err := CommandOps.check_args(&"codex_bookmark_entry", {"entry_id": eid})
+	if cmd_err != "":
+		return {"ok": false, "error": cmd_err}
+
+	var rec := _ensure_slot_record(slot)
+	var bmarks: Dictionary = rec["bookmarked"]
+	var use_tick := current_tick if tick < 0 else tick
+	if bookmarked:
+		if not bmarks.has(eid):
+			var next_seq := int(rec["discovery_seq"]) + 1
+			rec["discovery_seq"] = next_seq
+			bmarks[eid] = {"entry_id": eid, "tick": use_tick, "seq": next_seq}
+	else:
+		bmarks.erase(eid)
+
+	command_history.append({
+		"op": "codex_bookmark_entry",
+		"slot": slot,
+		"entry_id": eid,
+		"bookmarked": bookmarked,
+		"tick": use_tick,
+	})
+	return {
+		"ok": true,
+		"slot": slot,
+		"entry_id": eid,
+		"bookmarked": bookmarked,
+	}
+
+
+func toggle_bookmark(slot: int, raw_entry_id: String, preferred_chapter: String = "") -> Dictionary:
+	var cur := is_bookmarked(slot, raw_entry_id, preferred_chapter)
+	return bookmark_entry(slot, raw_entry_id, not cur, preferred_chapter)
+
+
+func is_discovered(slot: int, raw_entry_id: String, preferred_chapter: String = "") -> bool:
+	if not _slots.has(slot):
+		return false
+	var eid := resolve_entry_id(raw_entry_id, preferred_chapter)
+	if eid == "":
+		return false
+	return ((_slots[slot] as Dictionary)["discovered"] as Dictionary).has(eid)
+
+
+func is_bookmarked(slot: int, raw_entry_id: String, preferred_chapter: String = "") -> bool:
+	if not _slots.has(slot):
+		return false
+	var eid := resolve_entry_id(raw_entry_id, preferred_chapter)
+	if eid == "":
+		return false
+	return ((_slots[slot] as Dictionary)["bookmarked"] as Dictionary).has(eid)
+
+
+func get_slot_discovered_ids(slot: int, chapter: String = "") -> Array[String]:
+	var out: Array[String] = []
+	if not _slots.has(slot):
+		return out
+	var disc: Dictionary = (_slots[slot] as Dictionary)["discovered"]
+	var cf := chapter.strip_edges().to_lower()
+	for eid: String in _sorted_str_keys(disc):
+		if cf != "" and _entries.has(eid) and String((_entries[eid] as Dictionary)["chapter"]) != cf:
+			continue
+		out.append(eid)
+	return out
+
+
+func get_slot_bookmarked_ids(slot: int, chapter: String = "") -> Array[String]:
+	var out: Array[String] = []
+	if not _slots.has(slot):
+		return out
+	var bmarks: Dictionary = (_slots[slot] as Dictionary)["bookmarked"]
+	var cf := chapter.strip_edges().to_lower()
+	for eid: String in _sorted_str_keys(bmarks):
+		if cf != "" and _entries.has(eid) and String((_entries[eid] as Dictionary)["chapter"]) != cf:
+			continue
+		out.append(eid)
+	return out
+
+
+## Returns an entry decorated with per-slot fog-of-lore vs unlocked field-note presentation.
+func get_entry_for_slot(slot: int, raw_entry_id: String, preferred_chapter: String = "") -> Dictionary:
+	var eid := resolve_entry_id(raw_entry_id, preferred_chapter)
+	if eid == "" or not _entries.has(eid):
+		return {}
+	var view: Dictionary = (_entries[eid] as Dictionary).duplicate(true)
+	var disc_flag := false
+	var bmark_flag := false
+	var disc_tick := -1
+	var disc_source := ""
+	if _slots.has(slot):
+		var srec: Dictionary = _slots[slot]
+		var disc: Dictionary = srec["discovered"]
+		if disc.has(eid):
+			disc_flag = true
+			var dr: Dictionary = disc[eid]
+			disc_tick = int(dr.get("tick", 0))
+			disc_source = String(dr.get("source", ""))
+		bmark_flag = (srec["bookmarked"] as Dictionary).has(eid)
+
+	view["slot"] = slot
+	view["discovered"] = disc_flag
+	view["bookmarked"] = bmark_flag
+	view["discovered_tick"] = disc_tick
+	view["discovery_source"] = disc_source
+	view["visible_summary"] = String(view["summary"]) if disc_flag else String(view["fog_hint"])
+	view["visible_field_notes"] = String(view["field_notes"]) if disc_flag else (
+		"FOG OF LORE — UNCHARTED ENTRY\n" + String(view["fog_hint"])
+	)
+	return view
+
+
+@warning_ignore("integer_division")
+func get_completion_summary(slot: int) -> Dictionary:
+	var by_chapter: Dictionary = {}
+	var total_all := 0
+	var disc_all := 0
+	var bmark_all := 0
+
+	var disc_map: Dictionary = ((_slots[slot] as Dictionary)["discovered"] as Dictionary) if _slots.has(slot) else {}
+	var bmark_map: Dictionary = ((_slots[slot] as Dictionary)["bookmarked"] as Dictionary) if _slots.has(slot) else {}
+
+	for cid: String in CHAPTER_ORDER:
+		var ids: Array = _chapter_entries.get(cid, [])
+		var tot := ids.size()
+		var dc := 0
+		var bc := 0
+		for eid_v in ids:
+			var eid := String(eid_v)
+			if disc_map.has(eid):
+				dc += 1
+			if bmark_map.has(eid):
+				bc += 1
+		var bps := (dc * 10000) / maxi(1, tot) if tot > 0 else 0
+		by_chapter[cid] = {
+			"chapter": cid,
+			"title": String((CHAPTER_META[cid] as Dictionary)["title"]),
+			"discovered": dc,
+			"total": tot,
+			"bookmarked": bc,
+			"completion_bps": bps,
+			"completion_pct": float(bps) / 100.0,
+		}
+		total_all += tot
+		disc_all += dc
+		bmark_all += bc
+
+	var total_bps := (disc_all * 10000) / maxi(1, total_all) if total_all > 0 else 0
+	return {
+		"slot": slot,
+		"discovered_total": disc_all,
+		"total_entries": total_all,
+		"bookmarked_total": bmark_all,
+		"completion_bps": total_bps,
+		"completion_pct": float(total_bps) / 100.0,
+		"by_chapter": by_chapter,
+	}
+
+
+# ==============================================================================
+# Deterministic Hashing & Lossless $i64 Persistence (Format-3 .rlmsav)
+# ==============================================================================
+
+func state_hash() -> String:
+	return RealmRng.hash_variant(export_state_dict(false))
+
+
+## Lossless $i64-safe state export (ZERO var_to_bytes, ZERO to_dict/from_dict).
+func export_state_dict(include_checksum := true) -> Dictionary:
+	var slots_out: Dictionary = {}
+	for sl: int in _sorted_int_keys(_slots):
+		var srec: Dictionary = _slots[sl]
+		var disc_out: Dictionary = {}
+		var disc_in: Dictionary = srec["discovered"]
+		for eid: String in _sorted_str_keys(disc_in):
+			disc_out[eid] = (disc_in[eid] as Dictionary).duplicate(true)
+		var bmark_out: Dictionary = {}
+		var bmark_in: Dictionary = srec["bookmarked"]
+		for eid: String in _sorted_str_keys(bmark_in):
+			bmark_out[eid] = (bmark_in[eid] as Dictionary).duplicate(true)
+		slots_out[str(sl)] = {
+			"slot": sl,
+			"discovered": disc_out,
+			"bookmarked": bmark_out,
+			"last_chapter": String(srec.get("last_chapter", CHAPTER_ARCHITECTURE)),
+			"last_entry_id": String(srec.get("last_entry_id", "")),
+			"discovery_seq": int(srec.get("discovery_seq", 0)),
+		}
+
+	var body := {
+		"format": SCHEMA_FORMAT,
+		"schema_version": SCHEMA_VERSION,
+		"world_seed": world_seed,
+		"codex_epoch_id": codex_epoch_id,
+		"current_tick": current_tick,
+		"slots": slots_out,
+		"command_history": command_history.duplicate(true),
+	}
+	if include_checksum:
+		body["checksum_sha256"] = RealmRng.hash_variant(body)
+	return body
+
+
+## Restores exact per-slot discovery & bookmark state from `export_state_dict` with SHA-256 tamper guard.
+func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
+	if not (snap is Dictionary):
+		return {"ok": false, "error": "snapshot_not_dict"}
+	var d: Dictionary = (snap as Dictionary).duplicate(true)
+	if String(d.get("format", "")) != SCHEMA_FORMAT:
+		return {"ok": false, "error": "invalid_codex_format"}
+	if int(d.get("schema_version", -1)) != SCHEMA_VERSION:
+		return {"ok": false, "error": "unsupported_schema_version"}
+
+	if require_checksum:
+		var got_chk: Variant = d.get("checksum_sha256", null)
+		if not (got_chk is String):
+			return {"ok": false, "error": "missing_checksum"}
+		var no_chk := d.duplicate(true)
+		no_chk.erase("checksum_sha256")
+		if String(got_chk) != RealmRng.hash_variant(no_chk):
+			return {"ok": false, "error": "checksum_mismatch"}
+
+	var raw_slots: Variant = d.get("slots", {})
+	if not (raw_slots is Dictionary):
+		return {"ok": false, "error": "invalid_slots_table"}
+
+	var parsed_slots: Dictionary = {}
+	for k in (raw_slots as Dictionary).keys():
+		var ks := String(k).strip_edges()
+		if not ks.is_valid_int():
+			return {"ok": false, "error": "invalid_slot_key:%s" % ks}
+		var sl := ks.to_int()
+		if not is_valid_slot(sl):
+			return {"ok": false, "error": "slot_out_of_range:%d" % sl}
+		var sv: Variant = (raw_slots as Dictionary)[k]
+		if not (sv is Dictionary):
+			return {"ok": false, "error": "invalid_slot_record:%d" % sl}
+		var sd: Dictionary = sv
+		parsed_slots[sl] = {
+			"slot": sl,
+			"discovered": (sd.get("discovered", {}) as Dictionary).duplicate(true),
+			"bookmarked": (sd.get("bookmarked", {}) as Dictionary).duplicate(true),
+			"last_chapter": String(sd.get("last_chapter", CHAPTER_ARCHITECTURE)),
+			"last_entry_id": String(sd.get("last_entry_id", "")),
+			"discovery_seq": int(sd.get("discovery_seq", 0)),
+		}
+
+	var parsed_hist: Array[Dictionary] = []
+	for hv in (d.get("command_history", []) as Array):
+		if hv is Dictionary:
+			parsed_hist.append((hv as Dictionary).duplicate(true))
+
+	world_seed = int(d.get("world_seed", 1))
+	codex_epoch_id = int(d.get("codex_epoch_id", _derive_epoch_id(world_seed)))
+	current_tick = int(d.get("current_tick", 0))
+	_slots = parsed_slots
+	command_history = parsed_hist
+	return {"ok": true, "state_hash": state_hash()}
+
+
+func _export_slot_slice(slot: int) -> Dictionary:
+	var comp := get_completion_summary(slot)
+	return {
+		"player_slot": slot,
+		"discovered_ids": get_slot_discovered_ids(slot),
+		"bookmarked_ids": get_slot_bookmarked_ids(slot),
+		"completion_bps": int(comp["completion_bps"]),
+	}
+
+
+## Packs this WorldCodexModel into a canonical `SaveGame` Format-3 `.rlmsav` binary envelope
+## using `KNOB`, `PSLT`, `PROG` (mixed chunk: shared section 255 + per-slot sections), and `END_`.
+func pack_format3_envelope(slot_list: Array = []) -> Dictionary:
+	var slots_clean: Array[int] = []
+	var src: Array = slot_list if not slot_list.is_empty() else active_slots()
+	for s_v in src:
+		var si := int(s_v)
+		if is_valid_slot(si) and not (si in slots_clean):
+			slots_clean.append(si)
+	slots_clean.sort()
+	if slots_clean.is_empty():
+		slots_clean.append(0)
+
+	var max_slot := slots_clean[-1]
+	var header := {
+		"world_seed": world_seed,
+		"tick": current_tick,
+		"theme_id": "fantasy",
+		"registry_hash": RealmRng.hash_string(SCHEMA_FORMAT),
+		"game_build": "realmgdx-world-codex",
+		"schema_version": SCHEMA_VERSION,
+		"knob_table": "default",
+		"journal_cursor": command_history.size(),
+		"player_slot_count": max_slot + 1,
+		"state_hash": RealmRng.hash_string(state_hash()),
+		"save_kind": SaveGame.SAVE_KIND_MANUAL,
+		"label": "world_codex_state",
+	}
+
+	var prog_sections: Array = []
+	prog_sections.append(SaveGame.slot_section(SaveGame.SHARED_SECTION, export_state_dict(true), 1))
+	for s: int in slots_clean:
+		prog_sections.append(SaveGame.slot_section(s, _export_slot_slice(s), 1))
+
+	var chunks: Array = [
+		SaveGame.make_chunk("KNOB", PackedByteArray(), 2, SaveGame.F_CONTRACT),
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload(slots_clean), 1, SaveGame.F_CONTRACT),
+		SaveGame.make_sectioned_chunk("PROG", prog_sections, 1, SaveGame.F_OPTIONAL),
+	]
+	return SaveGame.build_envelope(header, chunks)
+
+
+## Unpacks & restores a `WorldCodexModel` from a `SaveGame` Format-3 `.rlmsav` binary envelope.
+static func unpack_format3_envelope(bytes: PackedByteArray, chronicle: Object = null, data_dir: String = "") -> Dictionary:
+	var read_res := SaveGame.read_envelope(bytes)
+	if not bool(read_res.get("ok", false)):
+		return {"ok": false, "error": String(read_res.get("error", "read_envelope_failed")), "code": String(read_res.get("code", ""))}
+	var env: Dictionary = read_res["envelope"]
+	var by_tag: Dictionary = env.get("chunks_by_tag", {})
+	if not by_tag.has("PROG"):
+		return {"ok": false, "error": "missing_PROG_chunk"}
+	var prog: Dictionary = by_tag["PROG"]
+	var decoded: Dictionary = prog.get("decoded_sections", {})
+	var shared_key := str(SaveGame.SHARED_SECTION)
+	if not decoded.has(shared_key):
+		return {"ok": false, "error": "missing_PROG_shared_section_255"}
+
+	var shared_dict: Variant = decoded[shared_key]
+	var wseed := int((shared_dict as Dictionary).get("world_seed", 1)) if (shared_dict is Dictionary) else 1
+	var model := WorldCodexModel.new(wseed, chronicle, true, data_dir)
+	var imp := model.import_state_dict(shared_dict, true)
+	if not bool(imp.get("ok", false)):
+		return {"ok": false, "error": String(imp.get("error", "import_failed"))}
+	return {
+		"ok": true,
+		"model": model,
+		"state_hash": model.state_hash(),
+		"header": env.get("header", {}),
+		"chunks_by_tag": by_tag,
+	}
