@@ -1,8 +1,8 @@
 # REALM: Gap audit (`GAPS.md`)
 
-*Status: v2.0 Closure Audit, 2026-12-13 (`HEAD` `4bb75ba` + 27-gate CI; originally v1.1, 2026-12-10, integrated with STRUCTURES.md and CRAFTING.md; owner decisions 9 and 10 applied).*
+*Status: v2.1 Closure Audit, 2026-12-13 (`HEAD` `e59f8cf` + 27-gate CI; v2.0 `4bb75ba`; originally v1.1, 2026-12-10, integrated with STRUCTURES.md and CRAFTING.md; owner decisions 9 and 10 applied).*
 
-> **2026-12-13 Closure Summary:** All core M2–M14 design & engineering gaps (`G-1`–`G-78`, except optional local telemetry `G-40` and post-M14 human translations / WAN Steamworks networking / store packaging / release-template C++ DLL builds) are **CLOSED** in `game/` with deterministic headless test suites, bit-identical SHA-256 digests, and **27/27** passing CI gates in `tools/ci/data_tools_ci.sh`. See **§2 Coverage map** and **§7 Closure Ledger & Genuinely Remaining Future Work** for exact commit SHAs and proof.
+> **2026-12-13 Closure Summary (`e59f8cf`):** All core M2–M14 design & engineering gaps (`G-1`–`G-78`, except optional local telemetry `G-40` and post-M14 human translations / WAN Steamworks networking / store packaging / release-template C++ DLL builds) plus **Waves 6–10 live 4-realm playable integration, 4-realm `GOLD_60FPS` Forward+ Vulkan certification, `916`-entry World Codex, `79`-subsystem DevConsole, and `7/7` exported-EXE Windows release verification** are **CLOSED** in `game/` with deterministic headless test suites, bit-identical SHA-256 digests, and **27/27** passing CI gates in `tools/ci/data_tools_ci.sh`. See **§2 Coverage map** and **§7 Closure Ledger, Waves 7–10 Playable Integration Log & Remaining Future Work** for exact commit SHAs and proof.
 
 *Original audit scope (preserved for design rationale): audit of every doc in `docs/` (GAME_PLAN, SIM_CONTRACT, CONFIG_SCHEMA, STYLE_RULES, BIOMES, CONTENT_LIFT, SPEC, CULTURES, DIALOGUE, QUESTS, MAGIC, COMBAT, MONSTERS, RIG, M0/M1 reports, BACKLOG) and `data/**`.*
 
@@ -54,9 +54,9 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 | Mining, hunting, fishing, foraging, farming, livestock | **CLOSED** (`9c42694`, `9affb7f`, `bf27d63`, `73db51c`, `49c8706` `37/37`) | G-2, G-3, G-4 |
 | Survival needs (`wet_cold` + `full`) | **CLOSED** (`ede699a`, `9affb7f` `26/26`, `27226a3` `46/46`) | G-5 |
 | Rest, sleep, beds, camping & 3-watch night rotation | **CLOSED** (`c721deb`, `27226a3` `46/46`) | G-6 |
-| Mounts and mounted combat | **CLOSED** (`d22578c`, `9a09bbc`, `c0a05fb` `61/61`, `621f1e9`) | G-7, G-8, G-73 |
+| Mounts and mounted combat | **CLOSED** (`d22578c`, `9a09bbc`, `c0a05fb` `61/61`, `621f1e9`, `e1bf3bd` `37/37`) | G-7, G-8, G-73 |
 | Boats, ferries, rowboats & naval sailing | **CLOSED** (`d22578c`, `9affb7f`, `c0a05fb`, `2d29fc0`, `41d27cc`) | G-9, G-75 |
-| Fast travel & road encounters | **CLOSED** (`d22578c`, `2c6d7d3`, `ff21e1e`) | G-10 |
+| Fast travel, cross-realm `F7` wayposts & road encounters | **CLOSED** (`d22578c`, `2c6d7d3`, `ff21e1e`, `9436bdb` / `b119337` `36/36`, `6c3b44d` / `981835b` `36/36`) | G-10 |
 | Personal disease & cures | **CLOSED** (`9affb7f`, `bf27d63`, `e6a342b`) | G-11 |
 | Swim, climb, ladders, ropes | **CLOSED** (`ede699a`, `9c42694`, `d065ee8`, `3ae01b6`) | G-12, G-13 |
 | Stealth, detection, lockpicking, pickpocketing, disguise, heist acoustics | **CLOSED** (`9c42694`, `dab65af`, `3a9156c`, `c3d9ced`, `4bb75ba` `40/40`) | G-14, G-15, G-16, G-17 |
@@ -71,22 +71,22 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 | Onboarding & first-10-minutes director (+ Inn fixes) | **CLOSED** (`23b9c3f`, `16f0d85` `28/28` + `121/121` + `256`) | G-32 |
 | Accessibility (prefs, captions, WCAG/CVD 15 skins) | **CLOSED** (`23d5c03`, `4ff3d22`, `9412483` `234/234`) | G-33 |
 | Controls, remapping, gamepad (`79` actions, `0` raw keys) | **CLOSED** (`589ec68`, `4ff3d22`, `0eeb763`) | G-34 |
-| Localisation (string-table readiness + `+35%` pseudo-locale) | **CLOSED (readiness `1b01bda` `28/28`)**; *post-M14 human translations future* | G-35 |
+| Localisation (live `L10nRuntimeBridge` `EN`/`PSEUDO +35%` & 13-skin audit) | **CLOSED (readiness & live bridge `1b01bda` `28/28`, `88a64c1` `32/32`, `f128181` `32/32`)**; *post-M14 human translations future* | G-35 |
 | Saves at scale (Format-3 TLV, `AutosaveManager`, tamper checks) | **CLOSED** (`d42a602`, `167398b`, `4b73d3b`, `abda4aa`) | G-36 |
-| Performance tiers, min-spec & Chronicle S11 (`<= 4.0 s`) | **CLOSED** (`9412483`, `4ab2968` `3.832 s` @ 6T) | G-37 |
+| Performance tiers, min-spec, `PerfTelemetryHud` & Chronicle S11 (`<= 4.0 s`) | **CLOSED** (`9412483`, `4ab2968` `3.832 s` @ 6T, `c4e5aec` / `14c4989` 4-realm `GOLD_60FPS` `32/32`, `f128181` `32/32`) | G-37 |
 | Modding (sandboxed mod loader + 3-theme proof) | **CLOSED** (`c0a05fb`, `6f66fb6`, `2ebf984`) | G-38 |
-| Debug & dev tools (`70` live subsystems in `DevConsole`) | **CLOSED** (`b99b8d7`, `8ff9461`, `1836636` `36/36`) | G-39 |
-| Telemetry for balance (opt-in local save-sidecar log) | *Open (optional)* — E2E soak/audit digests exist (`4b73d3b`) | G-40 |
-| QA automation & CI (27/27 data CI + 24/24 release smoke + 30/30 E2E) | **CLOSED** (`4b73d3b`, `abda4aa`, `1836636`, 27-gate CI) | G-41 |
+| Debug & dev tools (`79` live subsystems in `DevConsole`) | **CLOSED** (`b99b8d7`, `8ff9461`, `1836636`, `bae24a6`, `f128181` `32/32`) | G-39 |
+| Telemetry for balance (opt-in local save-sidecar log) | *Open (optional)* — E2E soak/audit digests (`4b73d3b`, `b888658`) & live `PerfTelemetryHud` (`c4e5aec`) exist | G-40 |
+| QA automation & CI (`27/27` CI + `24/24` release smoke + `44/44` E2E + `7/7` EXE smoke) | **CLOSED** (`4b73d3b`, `abda4aa`, `1836636`, `4944161`, `b888658`, `7e81f48`, `e59f8cf`) | G-41 |
 | Legal, licences & credits (`CREDITS.md` + MainMenu screen) | **CLOSED** (`99fd08a`, `6d5c85b`, `abda4aa`) | G-42 |
 | Multiplayer readiness + local deterministic lockstep co-op | **CLOSED (readiness + local lockstep `fae4454` `130/130`, `51605ea`)**; *WAN/Steamworks future* | G-43 |
-| Hardship imprint, elections, 132/132 structures & lore codex (`811` entries) | **CLOSED** (`6412445`, `c0a05fb`, `e2e381c`, `902d6f3`, `1836636`) | G-44, G-45, G-46, G-47 |
+| Hardship imprint, elections, 132/132 structures & lore codex (`916` entries) | **CLOSED** (`6412445`, `c0a05fb`, `e2e381c`, `902d6f3`, `1836636`, `bae24a6`, `e59f8cf` `28/28`) | G-44, G-45, G-46, G-47 |
 | Time, seasons, calendar, lunar disc & observances (`CalendarSeasonHud`) | **CLOSED** (`b99b8d7`, `51605ea` `28/28`, `1836636` `36/36`) | G-48 |
-| Weather, day/night, light & darkness gameplay | **CLOSED** (`7de8146` `1120/1120`, `dab65af`, `27226a3`, `4bb75ba`) | G-49, G-50, G-51 |
-| Traps, systemic puzzles & heist trap-disarming | **CLOSED** (`9c42694`, `d065ee8`, `4bb75ba` `40/40`) | G-52, G-53 |
+| Weather, day/night, light & darkness gameplay | **CLOSED** (`7de8146` `1120/1120`, `dab65af`, `27226a3`, `4bb75ba`, `62c19fd` `38/38`) | G-49, G-50, G-51 |
+| Traps, systemic puzzles, Reliquary Altar & delve sanctuaries | **CLOSED** (`9c42694`, `d065ee8`, `4bb75ba` `40/40`, `aca5b5f` `46/46`, `4eb3c87` `32/32`, `62c19fd` `38/38`, `33081a4` / `75f8feb` `38/38`) | G-52, G-53 |
 | Loot tables, shops, banking, crime orgs, religion, lord play, creation & photo mode | **CLOSED** (`9c42694`, `96ed053`, `c97f2c5`, `82bc34e`, `3a9156c`, `000faa2`, `c0a05fb`, `9412483`) | G-54–G-61 |
-| LandPlan, staged construction, signage, day labour, gambling, performing, siege, fairs, crafts, enchanting & >2 storeys | **CLOSED** (`03828a8`, `a804367`, `2064cdd`, `9affb7f`, `244c89c`, `026db8a`, `c0a05fb`, `e2e381c`) | G-62–G-78 |
-| Runtime config override validator (`275` knobs + `35` prefs, Rule 10) & Windows Release Packaging | **CLOSED** (`51605ea` `28/28`, `abda4aa` `24/24` + `14/14`, `1836636` `36/36`, CI gates 26–27) | Gap #10 / Release |
+| LandPlan, staged construction, signage, day labour, gambling, performing, siege, fairs, crafts, enchanting & >2 storeys | **CLOSED** (`03828a8`, `a804367`, `2064cdd`, `9affb7f`, `244c89c`, `026db8a`, `c0a05fb`, `e2e381c`, `bfcd71c` / `f688ba6`, `6af5cf2`, `9d16882` / `1f666ab`) | G-62–G-78 |
+| Runtime config override validator (`275` knobs + `35` prefs, Rule 10) & Standalone Windows Release (`e59f8cf`) | **CLOSED** (`51605ea` `28/28`, `abda4aa` `24/24` + `14/14`, `1836636` `36/36`, `7e81f48`, `e59f8cf` `257/257` SHA-256 & `7/7` EXE smoke, CI gates 26–27) | Gap #10 / Release |
 
 ---
 
@@ -311,7 +311,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-34. Controls, remapping and gamepad** — MUST. Size M. **Status: CLOSED (`589ec68`, `4ff3d22`, `0eeb763`)** — `InputBinder` registers all `79` `data/input/actions.json` actions (keyboard + gamepad + hold/toggle) with `0` raw-key matches across `game/`.
 - *Sketch.* All input through Godot InputMap actions with a remap screen. Gamepad: directional style on the right stick flick, simple style on triggers, radial menus for spells and belt slots. Mouse sensitivity, inversion, aim assist that respects `combat.directional_assist`. *Milestone.* M7 (remap), M12 (gamepad polish).
 
-**G-35. Localisation (a decision needed now)** — NICE to ship, MUST to decide early. Size S now, L later. **Status: CLOSED for string-table readiness (`1c28449`, `1b01bda`); post-M14 human translations remain future.** `L10nStringTable` (`game/core/l10n_string_table.gd`) + `data/l10n/ui_en.json` & `ui_pseudo.json` (`375` canonical keys, `19` ICU plurals) + `+35%` pseudo-locale layout stress audit (`28/28` PASS, `0` clipping).
+**G-35. Localisation (a decision needed now)** — NICE to ship, MUST to decide early. Size S now, L later. **Status: CLOSED for string-table readiness & live runtime bridge (`1c28449`, `1b01bda`, `88a64c1`, `f128181`); post-M14 human translations remain future.** `L10nStringTable` (`game/core/l10n_string_table.gd`) + `L10nRuntimeBridge` (`game/ui/l10n_runtime_bridge.gd`, live `EN` ↔ `PSEUDO +35%` switcher in `MainMenu` & `DevConsole`) + `data/l10n/ui_en.json` & `ui_pseudo.json` (`375` canonical keys, `19` ICU plurals) + 13-skin `+35%` pseudo-locale layout stress audit (`28/28` + `32/32` + `32/32` PASS, `0` clipping).
 - *Why now.* The text grammar (DIALOGUE §3) is English-shaped: articles, plurals and pronoun gender are written into fragments. Retrofitting gendered and inflected languages into a generated-text system later is very expensive.
 - *Sketch.* Recommend: English-only at ship, but (1) every static UI string goes through a string table now, (2) the grammar gains `{noun.gender}`, `{noun.plural}` and case slots as *features of the lexicon* even though English ignores them, (3) no text is baked into voxels except culture glyphs. *Milestone.* Decision at M2; string tables at M7.
 
@@ -320,13 +320,13 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-36. Saves at scale: policy and budgets** — MUST. Size M. Status: partial (SIM_CONTRACT §15 container, chunks, deltas, migrations).
 - *Missing.* Autosave policy (on travel, sleep, entering a dungeon; rotating slots), quicksave, **saving without a frame hitch** (snapshot on a worker from a copy-on-write tick boundary), a **save-size budget** (VOXD grows with G-1 digging and building; set a cap per section and compact runs), load-time target, and corruption recovery (keep the last good save; CRC already exists). Ironman save mode when permadeath is on. *Milestone.* M4 (first real saves), M8 (budgets at scale).
 
-**G-37. Performance tiers and minimum spec** — MUST. Size M. Status: absent (every number in M0_PERF is from one i9-12900K).
+**G-37. Performance tiers and minimum spec** — MUST. Size M. **Status: CLOSED (`9412483`, `4ab2968`, `c4e5aec` / `14c4989`, `f128181`)** — Chronicle S11 `<= 4.0 s` target met (`3.832 s` @ 6T), M14 `MinSpecSignoff`, live `F3`/`F12` `PerfTelemetryHud`, and Wave 7 4-realm Forward+ Vulkan MSAA 4× `GOLD_60FPS` certification (`247`/`138`/`141`/`135` FPS, `0` orphans, `84.8%` peak headless memory reclamation; `32/32` PASS). *(Original M0 baseline note: every number in M0_PERF was from one i9-12900K.)*
 - *Sketch.* Define a min-spec target PC (e.g. a 6-core CPU and a GTX 1060-class GPU), run the M0 spikes on it, and add a **quality preset** set to the schema (`perf.*` knobs become tiered: bubble radius, LOD ring distance, light pool size, flora density, MatterSim radius, notable budget). Auto-detect on first run. A frame-time HUD in dev builds. *Milestone.* Measured at M3, presets at M8.
 
 **G-38. Modding** — NICE. Size M. Status: absent (but the data-driven design is mod-ready).
 - *Sketch.* A mod is a theme-pack overlay: JSON files that add or override by id, with a load order, validation through the existing `config_lint.py`, and the registry hash in the save header (SIM_CONTRACT §15.1) so mismatched mods refuse to load. A modding doc generated from the schemas. No script mods at first (determinism). *Milestone.* M13 (the second-theme gate proves the boundary first).
 
-**G-39. In-game debug and dev tools** — MUST. Size S. **Status: CLOSED (`b99b8d7`, `8ff9461`, `1836636`)** — `DevConsole` live across Inn, Hamlet & Living Valley with **`70` registered subsystems** across 6 domains (`1836636`, `36/36` PASS).
+**G-39. In-game debug and dev tools** — MUST. Size S. **Status: CLOSED (`b99b8d7`, `8ff9461`, `1836636`, `bae24a6`, `f128181`)** — `DevConsole` live across Inn, Hamlet & Living Valley with **`79` registered subsystems** across 6 domains (expanded from `70` in `1836636` via Wave 6 `bae24a6` & Wave 8D `perf_telemetry`/`l10n_bridge` `f128181`).
 - *Sketch.* A console with: teleport, time skip, spawn item/person, set knob live, show awareness cones, show blame slots and MatterSim temperature/soak overlays, entity inspector (traits, memories, Facts, schedule), and a Deed/Event log viewer with "Why?". These speed up the owner's playtests and every agent's verification. *Milestone.* M2.
 
 **G-40. Balance telemetry (local only)** — NICE. Size S. Status: absent.
@@ -472,16 +472,16 @@ P1 items land in the milestone where their dependencies land; P2 items are sched
 
 ---
 
-## 7. Closure Ledger (2026-12-13) & Genuinely Remaining Future Work
+## 7. Closure Ledger (2026-12-13), Waves 7–10 Playable Integration Log & Remaining Future Work
 
-### 7.1 Major Verified Closures (`HEAD` `4bb75ba` + 27-gate CI)
+### 7.1 Major Verified Closures (`HEAD` `4bb75ba` + Wave 6 Bridge `aca5b5f`..`bae24a6`)
 
 | Gap / Pillar | Commit SHA | Verified Proof |
 |---|---|---|
 | **`G-26` / `JOB-034` Audio Pack** | `9519539` | `146/146` real stereo 44.1 kHz MP3s on disk, `100%` coverage across all 7 required domains, `0` missing, `0` errors/warnings in `audio_audit --strict`; `310/310` Godot audio tests + `19/19` `audio_audit` pytest PASS |
 | **Gap #10 Runtime `ConfigOverrideValidator` & `G-48` `CalendarSeasonHud`** | `51605ea` | `275` world knobs + `35` client prefs validated at boot/reload with Rule 10 non-host protection + live 4-season/lunar/observance `CalendarSeasonHud` across 14 `UiSkin` variants (`28/28` PASS) |
 | **`G-35` Localisation String-Table Readiness** | `1b01bda` | `L10nStringTable` (`game/core/l10n_string_table.gd`) + `375` canonical keys (`19` ICU plurals) + `+35%` pseudo-locale stress audit (`28/28` PASS, `0` clipping) |
-| **Windows Standalone Release Packaging & Smoke Kit** | `abda4aa` | `game/export_presets.cfg`, `tools/release_pkg/verify_release_readiness.py --strict`, `tools/release_pkg/build_windows_release.ps1` (verified E2E `RealmGDX.exe` + `.pck` + `MANIFEST.sha256` + `--check-boot` exit `0`), `24/24` smoke gates + `14/14` `release_pkg` pytest (enforced as CI gates 26–27 in `tools/ci/data_tools_ci.sh`) |
+| **Windows Standalone Release Packaging & Smoke Kit** | `abda4aa`, `7e81f48` | `game/export_presets.cfg`, `tools/release_pkg/verify_release_readiness.py --strict`, `tools/release_pkg/build_windows_release.ps1`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `test_exported_exe_smoke.ps1` (`7/7` checks), `24/24` smoke gates + `14/14` `release_pkg` pytest (CI gates 26–27) |
 | **`G-32` First-10-Minutes Onboarding & Inn Backlog Bug Fixes** | `16f0d85` | `OpeningArrivalDirector`, Gallows Hill vista (`content.dark_places` gated), `< 100 m` MatterSim props, Marta dialogue camera fixed (`2.30 m` clean front-facing two-shot, `121/121` twoshot PASS), world prompts & Arrival Horizon strictly hidden behind Pause Menu & modals (`28/28` G-32 + `256` regression assertions PASS) |
 | **Playable Live Wiring Wave 5 (`LivingValley`)** | `1836636` | `811` live `WorldCodex` entries across `10` chapters, `70` registered `DevConsole` subsystems, `5` grounded `LivingValley` Guild Waystones, live `CalendarSeasonHud`, live `ConfigOverrideValidator`, live `146/146` `SoundBank`/`WorldAudioBridge` (`36/36` PASS) |
 | **Core Pillar: Tactile Combat Feel & 146-SFX Choreography** | `5a78e4b` | `game/combat/feel/`: hitstop, poise-break, telegraphed duels & 146-SFX spatial audio (`49/49` PASS) |
@@ -489,9 +489,28 @@ P1 items land in the milestone where their dependencies land; P2 items are sched
 | **Core Pillar: Wilderness Campcraft & 3-Watch Night Rotation** | `27226a3` | `game/travel/campcraft/`: bivouac site physics, 8-recipe hearth alchemy, whetstone gear care & 3-watch night rotation (`46/46` PASS) |
 | **Core Pillar: Companion Retinue Loyalty & Tactical Formations** | `d65f4f2` (`fa1798a`) | `game/people/retinue/`: campfire bonds, sworn loyalty arcs, personal quest hooks & formation morale (`37/37` PASS) |
 | **Core Pillar: Master Lockpicking, Trap-Disarming & Heist Acoustics** | `4bb75ba` (`7d5a0f3`) | `game/stealth/heists/`: lockpicking physics, trap disarming, floor acoustics & watch-patrol vault heists (`40/40` PASS) |
+| **Core Pillars: Dungeon Environmental Puzzles & Equestrian Horsemanship** | `aca5b5f` (`234248d`), `e1bf3bd` (`b1cae28`, `3e60dc5`) | `game/scenes/dungeon/puzzles/` (`46/46` PASS, `0` orphans) & `game/travel/horsemanship/` 5-breed warhorses/farrier forge (`37/37` PASS, `0` orphans) |
+| **Grand Master E2E Audit v2 & Wave 6 Full-Slice Playable UX Polish** | `4944161`, `b888658`, `bae24a6` (`588b765`) | `27/27` CI (`4944161`), `44/44` Grand Full-Game E2E Audit v2 (`GRAND_AUDIT_DIGEST=474801e1ee569a0c...`, `b888658`), 2-Col Pause Menu, Dungeon Controls HUD & Wave 6 pillar wiring (`36/36` PASS bit-identical `SLICE_RELEASE_DIGEST`, `876` Codex entries, `76+` subsystems, `bae24a6`) |
 | **M7–M14 Milestones, 132/132 Unified Structures & Post-M14 Systems** | `69af822`, `138d6ca`, `993284b`, `5d3af8f`, `6f66fb6`, `9affb7f`, `03828a8`, `a804367`, `2064cdd`, `e2e381c`, `c0a05fb`, `9412483`, `2ebf984`, `000faa2`, `fae4454`, `4ab2968`, `4b73d3b` | Complete M7–M14 implementation in `game/`, `132/132` Unified Structure Registry (`17/17`), Chronicle S11 `<= 4.0 s` met (`3.832 s` @ 6T), Post-M14 Steampunk (`26/26`), Deep Living-World (`47/47`), Local Lockstep Co-op (`130/130`), Grand 30-Gate Full-Game E2E Audit (`30/30` + 14-day soak) |
 
-### 7.2 Genuinely Remaining Future Work (Honest Open Queue)
+### 7.2 Waves 7–10 Playable Integration & Polish Log (2026-12-13, `88a64c1`..`e59f8cf`)
+
+| Wave / Integrated System | Commit SHA(s) | Gaps Certified | Verified Proof, Gate Counts & Digests |
+|---|---|---|---|
+| **Wave 7 — Live `L10nRuntimeBridge` & 13-Skin Auditor** | `88a64c1` (`3382986`) | `G-33`, `G-35` | `game/ui/l10n_runtime_bridge.gd` per-slot live `EN` ↔ `PSEUDO +35%` switcher (`375` keys, `19` ICU plurals) + 13-skin WCAG/clipping audit — `test_l10n_runtime_bridge.gd` **`32/32` PASS** bit-identical `L10N_BRIDGE_DIGEST`, `0` orphans, `0` clipping |
+| **Wave 7 — Living Valley `6` Interactive RPG Stations** | `7fba350` (`1afb852`) | `G-2`, `G-6`, `G-7`, `G-15`, `G-23` | `valley_activity_stations.gd` (`6` grounded perimeter stations: Sparring Ring, Campfire & Cauldron, Strongbox & Tripwire, Coaching Stables, Retinue Map-Table, Spoor Post) + `UiSkin` modal — `test_wave7_valley_stations.gd` **`36/36` PASS** bit-identical `WAVE7_VALLEY_DIGEST`, `0` orphans |
+| **Wave 7 — Sunken Vault Live 3D Reliquary Puzzle Altar** | `4eb3c87` (`5757c62`) | `G-52`, `G-53` | `dungeon_reliquary_bridge.gd` live 5-chamber Reliquary Puzzle Altar & Dark-Stone overlay — `test_wave7_dungeon_reliquary.gd` **`32/32` PASS** bit-identical `WAVE7_DUNGEON_DIGEST`, `0` orphans |
+| **Wave 7 — RS17 Inn `local_slot` Inheritance Fix** | `fea2e30` | `G-41`, `G-43` | Removed duplicate `local_slot: int = 0` in `inn_evening.gd` inherited from `dungeon.gd` (`4eb3c87`) — `test_release_readiness.gd` **`24/24` PASS** (`RELEASE_SMOKE_DIGEST=4f3cd71f3c87e482`), `test_opening_g32_scene_gate.gd` **`28/28` PASS**, `test_wave7_dungeon_reliquary.gd` **`32/32` PASS**, `lint_player_singleton` `185` files / `0` hits, `27/27` CI PASS |
+| **Wave 7 — Belorgard Hamlet `4` Stations & 4-Realm 60 FPS Min-Spec Certification** | `11317f3` (`7a53537`), `c4e5aec` (`9127d70`), synced `14c4989` | `G-37`, `G-55`, `G-65` | `hamlet_activity_stations.gd` (`4` grounded stations) — `test_wave7_hamlet_stations.gd` **`30/30` PASS** bit-identical `WAVE7_HAMLET_DIGEST`, `0` orphans; `PerfTelemetryHud` (`perf_telemetry_hud.gd`) — `test_wave7_perf_certification.gd` **`32/32` PASS** bit-identical `PERF_CERT_DIGEST`, Forward+ Vulkan MSAA 4× `GOLD_60FPS` across all 4 realms (Valley `247 FPS` `p50=4.02ms`, Hamlet `138 FPS` `p50=7.26ms`, Inn `141 FPS` `p50=7.09ms`, Dungeon `135 FPS` `p50=7.40ms`), `0` orphans & `84.8%` peak headless memory reclamation |
+| **Wave 8B & 8C — Sunken Vault Hazards/Warden & Flagon Hearth Activities** | `62c19fd` (`260cead`), `bfcd71c` (`5b914cf`), synced `f688ba6` | `G-51`, `G-52`, `G-66` | `dungeon_hazards_warden.gd` (`4` ignitable braziers, `3` disarmable traps, Vault Warden duel) — `test_wave8_dungeon_hazards.gd` **`38/38` PASS** bit-identical `WAVE8_DUNGEON_HAZARDS_DIGEST`, `0` orphans; `inn_hearth_activities.gd` (Taproom Kettle, Knucklebones `2d6` Dice, Bounty Post) — `test_wave8_inn_activities.gd` **`36/36` PASS** bit-identical `WAVE8_INN_ACTIVITIES_DIGEST`, `0` orphans |
+| **Wave 8A — Living Valley `3` Grounded Roadside Encounters** | `9436bdb` (`459d363`), synced `b119337` | `G-10`, `G-55`, `G-67` | `valley_road_encounters.gd` (Salt-Merchant Caravan, pacing Hearthguard Road Patrol, Wandering Ballad Minstrel) — `test_wave8_valley_encounters.gd` **`36/36` PASS** bit-identical `WAVE8_VALLEY_ENCOUNTERS_DIGEST`, `0` orphans |
+| **Wave 8D — Live `PerfTelemetryHud` (`F3`/`F12`) & `L10nRuntimeBridge` Wiring** | `f128181` (`243ccd2`) | `G-35`, `G-37`, `G-39` | Live `PerfTelemetryHud` (`debug_render_overlay`) & `L10nRuntimeBridge` (`EN`/`PSEUDO +35%` MainMenu toggle) wired in `WorldHudOrchestrator` & `MainMenu` (`79` registered DevConsole subsystems) — `test_wave8_hud_perf_l10n.gd` **`32/32` PASS** bit-identical `WAVE8_HUD_WIRING_DIGEST`, `0` orphans |
+| **Wave 9A & 9B — Belorgard Seasonal Fair & Cross-Realm `F7` Fast-Travel Waypost** | `6af5cf2` (`8deb1a0`, `ac5c6dc`), `6c3b44d` (`8b315a5`), synced `981835b` | `G-10`, `G-25`, `G-69` | `hamlet_living_events.gd` (pacing Town Crier, Archery Butts shoot, Goose & Hound fauna, fair bunting) — `test_wave9_hamlet_events.gd` **`36/36` PASS** bit-identical `WAVE9_HAMLET_EVENTS_DIGEST`, `0` orphans; `realm_travel_signpost.gd` + `realm_travel_waypost_3d.gd` (`F7` overlay & 4-arm 3D waypost across all 4 realms) — `test_wave9_realm_travel.gd` **`36/36` PASS** bit-identical `WAVE9_REALM_TRAVEL_DIGEST`, `0` orphans per hop |
+| **Wave 9C & 10A — Living Valley `4` Wilderness Sites & Vault Delve Sanctuaries** | `fc92b35` (`8e662cd`), `33081a4` (`6e7359f`), synced `75f8feb` | `G-2`, `G-3`, `G-47`, `G-58` | `valley_wilderness_sites.gd` (Moonwort Glade, Elder Moss Wayshrine, Stag-Hollow Spoor Blind, Old Quarry Outcrop — `18` Valley landmarks) — `test_wave9_wilderness_sites.gd` **`38/38` PASS** bit-identical `WAVE9_WILDERNESS_DIGEST`, `0` orphans; `dungeon_alchemy_alcove.gd` (Alembic Bench, Sanctified Font, Crypt Lore Lectern w/ `4` tablets) — `test_wave10_dungeon_alcove.gd` **`38/38` PASS** bit-identical `WAVE10_DUNGEON_ALCOVE_DIGEST`, `0` orphans |
+| **Wave 10B — Sunken Flagon Peddler Pack, Hearth Skald & Guest-Book Chest** | `9d16882` (`aa22c1c`), synced `1f666ab` | `G-55`, `G-67` | `inn_patron_tales_and_gear.gd` (Travelling Peddler's Pack, Hearth Skald's Harp, Flagon Guest-Book & Wayfarer Chest — `6` Inn hearthside activities) — `test_wave10_inn_tales.gd` **`38/38` PASS** bit-identical `WAVE10_INN_TALES_DIGEST`, `0` orphans |
+| **Wave 10C — `916`-Entry World Codex, Wave 5–10 Guide & Verified Windows Release** | `e59f8cf` (`240029b`) | `G-41`, `G-47`, Release | `WorldCodexModel` **`916` entries / `10` chapters** (`0` duplicates) + Wave 5–10 `HOW_TO_PLAY.txt` — `test_wave10_codex_and_guide.gd` **`28/28` PASS** bit-identical `WAVE10_CODEX_GUIDE_DIGEST`, `0` orphans; Standalone Windows Release (`build_windows_release.ps1 -Zip -SmokeTest`): `257/257` SHA-256, `RealmGDX.exe` (`93.2 MB`) + `RealmGDX.pck` (`37.5 MB`) + `RealmGDX-windows-x86_64.zip` (`71.11 MB`), **`7/7` exported-EXE smoke PASS**, `27/27` CI PASS |
+
+### 7.3 Genuinely Remaining Future Work (Honest Open Queue)
 - **Post-M14 multi-language human translations (`G-35` shipping phase):** Human translations of `data/l10n/ui_en.json` (`375` keys) and non-English inflected dialogue lexicons beyond English + `+35%` pseudo-locale verification.
 - **Release-template C++ GDExtension compilation (`scons`):** Compiling `target=template_release` Windows `x86_64` DLLs for `realm_voxel` (and `chronicle`) so `tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll` packages pure release binaries rather than staging the checked-in `template_debug` DLLs.
 - **Steam / itch.io storefront packaging & publishing:** Store depots/manifests, Windows Authenticode code signing, launcher/store metadata, and optional Steamworks achievements/cloud-save SDK hooks (plus formal written friend attribution permission before commercial release, `G-42`).

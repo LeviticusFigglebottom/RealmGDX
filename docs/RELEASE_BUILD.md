@@ -103,7 +103,7 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release
 ```text
 dist/windows/
 ├── PLAY_REALMGDX.bat                              (one-click launcher; passes optional CLI args cleanly)
-├── HOW_TO_PLAY.txt                                (player-facing quick-start, controls & console guide)
+├── HOW_TO_PLAY.txt                                (player-facing Waves 5–10 quick-start, controls & console guide)
 ├── RealmGDX.exe
 ├── RealmGDX.pck
 ├── chronicle.windows.template_debug.x86_64.dll
@@ -152,3 +152,80 @@ Quick manual boot-check command:
 # Confirm standalone EXE boots with sibling data/ and native DLLs
 .\dist\windows\RealmGDX.exe --headless -- --check-boot
 ```
+
+---
+
+## 5. Verified Wave 1–10 Standalone Windows Release Build (`e59f8cf`)
+
+The standalone Windows (`x86_64`) package has been built, hashed, zipped, and live smoke-verified end-to-end on `main` commit `e59f8cf`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Zip -SmokeTest
+```
+
+### Verified Package & Artifact Specifications
+
+| Artifact / Check | Verified Result (`e59f8cf`) |
+|---|---|
+| **Staged Distribution (`dist/windows/`)** | `257` staged files, **`257/257` SHA-256** hashes verified against `MANIFEST.sha256` |
+| **Standalone Executable & Pack** | `RealmGDX.exe` (`93.2 MB`, Windows `x86_64` PE) + `RealmGDX.pck` (`37.5 MB`) |
+| **Portable Distribution Archive** | `RealmGDX-windows-x86_64.zip` (`71.11 MB`) |
+| **Native C++ GDExtensions** | Both `chronicle` (`chronicle.windows.template_debug.x86_64.dll`) and `realm_voxel` (`realm_voxel.windows.template_debug.x86_64.dll`) staged & loaded |
+| **Player Kit & Launchers** | `HOW_TO_PLAY.txt` (updated through Waves 5–10), `PLAY_REALMGDX.bat` one-click launcher, `CREDITS.md`, sibling `data/` |
+| **Data/Tooling CI Suite** | `tools/ci/data_tools_ci.sh` — **`27/27` PASS** (including `release_pkg` pytest & `verify_release_readiness.py --strict`) |
+
+### Exported-EXE Smoke Matrix (`7/7` PASS)
+
+All `7` live checks in `tools/release_pkg/test_exported_exe_smoke.ps1` passed directly against the exported `RealmGDX.exe` + `RealmGDX.pck` with **`0` fatal errors across all 4 realms**:
+
+1. **`staged_files` — PASS:** All `257` staged files, Windows PE headers (`RealmGDX.exe`, `chronicle*.dll`, `realm_voxel*.dll`), `RealmGDX.pck`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `MANIFEST.sha256`, and sibling `data/` present and valid.
+2. **`manifest_sha256` — PASS:** `257/257` SHA-256 checksums match `MANIFEST.sha256`.
+3. **`exe_check_boot` — PASS:** `RealmGDX.exe --headless -- --check-boot` exited `0`, confirming sibling `DataRoot`, native `Chronicle` + `realm_voxel`, **`79/79` InputMap actions**, **`35` client preferences**, live `MainMenu`, and **`4/4` playable worlds**.
+4. **`scene_valley` — PASS:** Exported-EXE boot into **The Living Valley** exited `0` with `0` fatal errors.
+5. **`scene_inn` — PASS:** Exported-EXE boot into **The Sunken Flagon Inn** exited `0` with `0` fatal errors.
+6. **`scene_hamlet` — PASS:** Exported-EXE boot into **Belorgard Hamlet** exited `0` with `0` fatal errors.
+7. **`scene_dungeon` — PASS:** Exported-EXE boot into **Sunken Vault Dungeon** exited `0` with `0` fatal errors.
+
+---
+
+## 6. Wave 7 4-Realm 60 FPS Min-Spec Forward+ Vulkan Certification (`c4e5aec`)
+
+Live Forward+ Vulkan (`MSAA 4×`, `1920x1080`) frame-time certification and sequential headless 4-realm round-trip teardown verification (`game/tests/wave7_perf/test_wave7_perf_certification.gd` **`32/32` PASS**, bit-identical `PERF_CERT_DIGEST`; certification card at `game/tests/wave7_perf/results/wave7_perf_certification_card.png`):
+
+| Playable Realm | CLI Flag | Forward+ Vulkan MSAA 4× | Median Frame Time (`p50`) | Min-Spec Grade | Orphan Node Delta |
+|---|---|---:|---:|---|---:|
+| **The Living Valley** | `--scene valley` | `247 FPS` | `4.02 ms` | `GOLD_60FPS` | `0` |
+| **Belorgard Hamlet** | `--scene hamlet` | `138 FPS` | `7.26 ms` | `GOLD_60FPS` | `0` |
+| **The Sunken Flagon Inn** | `--scene inn` | `141 FPS` | `7.09 ms` | `GOLD_60FPS` | `0` |
+| **Sunken Vault Dungeon** | `--scene dungeon` | `135 FPS` | `7.40 ms` | `GOLD_60FPS` | `0` |
+
+- **Sequential Realm-Swap Memory Reclamation:** **`84.8%`** peak headless memory reclamation across sequential 4-realm swaps (`valley → hamlet → inn → dungeon → valley`), **`0` leaked orphan nodes** on every realm transition, and exact `Ambience` audio bus FX restoration.
+- **Re-run commands:**
+  ```powershell
+  # Headless 32-gate certification suite (run twice for bit-identical PERF_CERT_DIGEST)
+  & $GODOT --headless --fixed-fps 60 --path game -s res://tests/wave7_perf/test_wave7_perf_certification.gd
+
+  # Windowed Forward+ Vulkan MSAA 4x certification card capture
+  & $GODOT --resolution 1920x1080 --path game -s res://tests/wave7_perf/tools/capture_perf_certification_card.gd
+  ```
+
+---
+
+## 7. Playable Content Matrix (Waves 1–10 Standalone Release)
+
+### Cross-Realm Systems & Unified Shell
+- **`F7` Seamless Cross-Realm Fast-Travel Waypost (`open_travel`):** Grounded 4-arm 3D `RealmTravelWaypost3D` signpost in every realm plus top-center `WAYPOST [F7]` pill opening the Carriage Route Overlay (2–7 league distances, per-slot Journey Itinerary Log, automatic Hearthfolk parchment vs Dark-Stone crypt `UiSkin` switching).
+- **`F3` / `F12` Live `PerfTelemetryHud` (`debug_render_overlay`):** Obsidian-and-gold live FPS, `p50`/`p95`/`p99` `$i64` microsecond sparkline, min-spec `GOLD_60FPS` budget grade, memory MB, and orphan monitor (also via DevConsole `perf on|off|toggle|status`; auto-suppressed during Photo Mode & blocking modals).
+- **Live `EN` ↔ `PSEUDO +35%` `L10nRuntimeBridge`:** Instant per-slot locale hot-swap from the `MainMenu` toggle or DevConsole `l10n` commands (`375` canonical keys, `19` ICU plurals, `0` clipping across all `13` `UiSkin` variants at `1280x720` and `1920x1080`).
+- **Illustrated World Codex (`O`):** **`916` live entries** across **`10` canonical chapters** (`0` duplicates), searchable across all Wave 1–10 systems, biomes, crafts, and playable landmarks.
+- **Developer Console (`` ` `` / `~`):** **`79` live registered simulation subsystems** across 6 domains with Tab autocomplete and command history (`pillars`, `pillar <id>`, `perf`, `l10n`, `codex`, `calendar`, `audio_audit`, `config_audit`, `weather`, `photo`, `skin`).
+- **Unified `MainMenu` & Core Platform:** 5-step Chronicle New Game Wizard (`3` themes, `6` world presets, `275` validated world rules, live causal `why()` map), Format-3 `.rlmsav` Continue/Load with tamper quarantine, `10`-Screen Realm Hub, `2`-peer deterministic lockstep Co-op Lobby preview, `35` per-slot Settings prefs, `79` remappable InputMap actions, `146/146` stereo `44.1 kHz` MP3 audio cues, 4-Season Lunar Almanac, and M14 Photo Mode.
+
+### Linked Playable Realms (`4/4`)
+
+| Realm | CLI Launch | Shipped Playable Highlights (Waves 1–10) |
+|---|---|---|
+| **1. The Living Valley** | `--scene valley` | **`18` grounded landmarks:** `5` Guild & Civic Waystones (Wave 5); `6` Interactive RPG Stations (Sparring Ring, Traveller's Campfire & Cauldron, Guild Practice Strongbox & Tripwire Frame, Coaching Stables & Farrier Anvil, Sworn Retinue Banner & Map-Table, Woodland Hunter's Spoor Post — Wave 7); `3` Roadside Encounters (Salt-Merchant Caravan, pacing Hearthguard Road Patrol, Wandering Ballad Minstrel — Wave 8A); `4` Wilderness Exploration Sites (Moonwort Herbalist Glade, Elder Moss Standing-Stone Wayshrine, Stag-Hollow G-33 Spoor Blind, Old Quarry Ore Outcrop — Wave 9C); plus 4-Arm `F7` Waypost, `F4` Valley Dungeon Portal, Chronicle Book (`B`), Worldline View (`F8`), and `.rlmsav` Quick Save/Load (`F6`/`F9`). |
+| **2. Belorgard Hamlet** | `--scene hamlet` | **`6` village & seasonal fair activities:** `4` Grounded Village Stations (Notice Board & Rumour Contracts, Smithy Anvil & Whetstone Bench, Canopied Market Stall & Grain Slate, Courtyard Brazier Hearth & Hitching Post — Wave 7); `2` Seasonal Fair Events (pacing Belorgard Town Crier & Proclamation Bell with decrees/rumours/Harvest Charity Box, and Belorgard Archery Butts 3-arrow wind-ballistics shoot with Marksman Ribbons — Wave 9A) plus patrolling Courtyard Goose & Village Hound beneath fair bunting, NPC daily schedules, Control vs Year-20 Fire history toggle (`F5`), and 4-Arm `F7` Waypost. |
+| **3. The Sunken Flagon Inn** | `--scene inn` | **`6` hearthside activities:** Taproom Kettle & Mead Cask, Knucklebones & Hazard `2d6` Dice Table, Tavern Bounty Post (Wave 8C); Travelling Peddler's Pack, Hearth Skald's Harp, Flagon Guest-Book & Wayfarer Chest (Wave 10B); plus G-32 Opening Arrival, nine regular patrons with traits/memory/barks/topic dialogue (`E`), directional melee & MatterSim elemental magic (`Flame`/`Tide`/`Storm`), firefighting water butt, full crime & witness chain, and 4-Arm `F7` Waypost. |
+| **4. Sunken Vault Dungeon** | `--scene dungeon` | **Full subterranean delve crawl:** Live 3D Reliquary 5-Chamber Puzzle Altar & Dark-Stone overlay (3-Ring Rune Dial, Counterweight Balance Arch, Brass Sluice Valve & Steam Grate, Sacred Lantern & Bronze Mirror Beam, Acoustic Bell Flagstones → 4-relic Chronicle Reliquary Coffer — Wave 7); `4` Ignitable Sunken Braziers (`+15%` sightline each), `3` Disarmable Pressure-Plate Vault Traps (Bronze Dart, Venom Needle, Spring-Latch), and telegraphed G-33 **Vault Warden Duel** (Wave 8B); Subterranean Delve Sanctuaries — Alchemist's Alembic Bench, Sanctified Restorative Font, and Carved Crypt Lore Lectern (`4` tablets — Wave 10A); plus Walk/Free-Fly toggle, hinged doors, vaulted acoustics, `FallNet` (`0` falls), and Dark-Stone 4-Arm `F7` Waypost. |
