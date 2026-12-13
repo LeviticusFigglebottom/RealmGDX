@@ -6,6 +6,7 @@ extends SceneTree
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const Materials := preload("res://ui/ui_materials.gd")
+const DataRoot := preload("res://core/data_root.gd")
 
 var fails := 0
 var checks := 0
@@ -23,6 +24,7 @@ func ok(cond: bool, what: String) -> void:
 func _init() -> void:
 	_test_bundled_fonts()
 	_test_all_13_skins_and_contrast()
+	_test_dark_rot_ground_and_goblin_scavenged()
 	_test_negative_contrast_control()
 	_test_scaling_and_margins()
 	_test_resolve_skin_id()
@@ -41,7 +43,7 @@ func _test_bundled_fonts() -> void:
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(manifest_abs))
 	ok(parsed is Dictionary and parsed.has("fonts"), "FONT_MANIFEST.json parses cleanly")
 	var fonts: Array = parsed.get("fonts", [])
-	ok(fonts.size() >= 13, "at least 13 bundled fonts in manifest (got %d)" % fonts.size())
+	ok(fonts.size() >= 19, "at least 19 bundled fonts in manifest including JOB-036 weights (got %d)" % fonts.size())
 
 	var loaded_count := 0
 	for entry in fonts:
@@ -71,8 +73,58 @@ func _test_bundled_fonts() -> void:
 func _test_all_13_skins_and_contrast() -> void:
 	var ids: PackedStringArray = SkinLib.known_skin_ids()
 	ok(ids.size() == 13, "exactly 13 canonical skins (neutral + dark + 11 cultures)")
+	var skin_dir: String = SkinLib.default_skin_dir()
+	ok(skin_dir == DataRoot.path("themes/fantasy/ui"), "default_skin_dir resolves via Step 0 DataRoot (%s)" % skin_dir)
+
+	var live_json_count := 0
 	for sid: String in ids:
+		var json_path: String = skin_dir.path_join(sid + ".json")
+		ok(FileAccess.file_exists(json_path), "on-disk JOB-036 JSON exists: %s.json" % sid)
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(json_path)) as Dictionary
 		var spec: Dictionary = SkinLib.get_skin_spec(sid)
+		var is_live: bool = String(spec.get("source", "")) == "data_json"
+		if is_live:
+			live_json_count += 1
+		ok(is_live, "skin '%s' loads from real on-disk JSON (source == 'data_json', got '%s')" % [sid, String(spec.get("source", ""))])
+		ok(String(spec.get("source_path", "")).ends_with(sid + ".json"), "skin '%s' records source_path ending with %s.json" % [sid, sid])
+
+		# Exact JOB-036 hex & structured field parity assertions
+		var exp_g: String = String(raw["ground"]["hex"]).to_lower()
+		var exp_i: String = String(raw["ink"]["hex"]).to_lower()
+		var exp_im: String = String(raw["ink_muted"]["hex"]).to_lower()
+		var exp_a: String = String(raw["accent"]["hex"]).to_lower()
+		var exp_m: String = String(raw["metal"]["hex"]).to_lower()
+		ok(
+			String(spec.get("ground_hex", "")) == exp_g
+			and String(spec.get("ink_hex", "")) == exp_i
+			and String(spec.get("ink_muted_hex", "")) == exp_im
+			and String(spec.get("accent_hex", "")) == exp_a
+			and String(spec.get("metal_hex", "")) == exp_m,
+			"skin '%s' matches JOB-036 exact hexes (g=%s i=%s im=%s a=%s m=%s)" % [
+				sid, exp_g, exp_i, exp_im, exp_a, exp_m
+			]
+		)
+		var raw_mat: Dictionary = raw["material"] as Dictionary
+		ok(
+			String(spec.get("register", "")) == String(raw["register"])
+			and String(spec.get("material", "")) == String(raw_mat["kind"])
+			and String(spec.get("material_grain", "")) == String(raw_mat["grain"])
+			and absf(float(spec.get("material_noise_opacity", -1.0)) - float(raw_mat["noise_opacity"])) < 0.0001
+			and String(spec.get("frame", "")) == String(raw["frame_kind"])
+			and int(spec.get("radius", -1)) == int(raw["radius"])
+			and int(spec.get("margin_px", -1)) == int(raw["margin_px"])
+			and bool(spec.get("upright_text", false)) == true,
+			"skin '%s' matches JOB-036 register/material/frame/radius/margin_px/upright_text" % sid
+		)
+		ok(
+			String(spec.get("title_font", "")) == String(raw["display_font"])
+			and String(spec.get("body_font", "")) == String(raw["body_font"])
+			and String(spec.get("label_font", "")) == String(raw["label_font"]),
+			"skin '%s' matches JOB-036 display_font/body_font/label_font paths" % sid
+		)
+		if raw.has("rune_font"):
+			ok(String(spec.get("rune_font", "")) == String(raw["rune_font"]), "skin '%s' matches JOB-036 rune_font" % sid)
+
 		var val: Dictionary = SkinLib.validate_skin_spec(spec, 1080, 1.0)
 		var c: float = float(val["contrast"])
 		ok(bool(val["ok"]), "skin '%s' validates (contrast=%.2f:1, margin=%d, errors=%s)" % [
@@ -84,7 +136,7 @@ func _test_all_13_skins_and_contrast() -> void:
 		ok(lbl_c >= 4.5 and mut_c >= 4.5, "skin '%s' label (%.2f) & muted (%.2f) contrast >= 4.5:1" % [sid, lbl_c, mut_c])
 
 		var th: Theme = SkinLib.build_theme(sid, 1.0, 1080)
-		ok(th != null, "skin '%s' builds Theme" % sid)
+		ok(th != null and String(th.get_meta("source")) == "data_json", "skin '%s' builds Theme from data_json" % sid)
 		var sb: StyleBox = th.get_stylebox("panel", "PanelContainer")
 		ok(sb is StyleBoxTexture, "skin '%s' PanelContainer uses StyleBoxTexture" % sid)
 		var sbt := sb as StyleBoxTexture
@@ -93,13 +145,89 @@ func _test_all_13_skins_and_contrast() -> void:
 			sbt.content_margin_left >= 26.0
 			and sbt.content_margin_right >= 26.0
 			and sbt.content_margin_top >= 26.0
-			and sbt.content_margin_bottom >= 26.0,
-			"skin '%s' content_margin >= 26 px at 1080p (got %.0f)" % [sid, sbt.content_margin_left]
+			and sbt.content_margin_bottom >= 26.0
+			and int(sbt.content_margin_left) == int(raw["margin_px"]),
+			"skin '%s' content_margin matches JOB-036 margin_px >= 26 at 1080p (got %.0f, expected %d)" % [
+				sid, sbt.content_margin_left, int(raw["margin_px"])
+			]
 		)
 		var title_f: Font = th.get_font("font", "TitleLabel")
 		var label_f: Font = th.get_font("font", "SectionLabel")
 		var body_f: Font = th.get_font("font", "Label")
 		ok(title_f != null and label_f != null and body_f != null, "skin '%s' sets TitleLabel, SectionLabel, and body Label fonts" % sid)
+	ok(live_json_count == 13, "all 13/13 canonical skins loaded from real data/themes/fantasy/ui/*.json (got %d/13)" % live_json_count)
+
+
+func _test_dark_rot_ground_and_goblin_scavenged() -> void:
+	# 1. Dark skin & rot_ground variant (dark.json)
+	var dark_spec: Dictionary = SkinLib.get_skin_spec("dark")
+	ok(bool(dark_spec.get("has_rot_ground", false)), "dark.json exposes rot_ground variant")
+	ok(String(dark_spec.get("ground_hex", "")) == "#1a2a28", "dark default ground == #1a2a28 (dwater[0])")
+	ok(String(dark_spec.get("rot_ground_hex", "")) == "#2a1430", "dark rot_ground == #2a1430 (corrupt[2])")
+	ok(bool(dark_spec.get("rot_ground_active", true)) == false, "dark default has rot_ground_active == false")
+	ok(bool(dark_spec.get("gore_frame_allowed", true)) == false, "dark gore_frame_allowed == false")
+	ok(bool(dark_spec.get("iron_rivets", false)) == true, "dark iron_clamp sets iron_rivets == true")
+
+	var rot_spec: Dictionary = SkinLib.get_skin_spec("dark", "", true)
+	var rot_alias: Dictionary = SkinLib.get_skin_spec("dark_rot")
+	ok(
+		String(rot_spec.get("ground_hex", "")) == "#2a1430"
+		and bool(rot_spec.get("rot_ground_active", false)) == true
+		and String(rot_alias.get("ground_hex", "")) == "#2a1430",
+		"dark rot-ground variant swaps ground to #2a1430 via use_rot_ground=true and 'dark_rot' alias"
+	)
+	var rot_val: Dictionary = SkinLib.validate_skin_spec(rot_spec, 1080, 1.0)
+	ok(bool(rot_val["ok"]) and float(rot_val["contrast"]) >= 4.5 and float(rot_val["muted_contrast"]) >= 4.5,
+		"dark rot-ground variant passes WCAG AA (ink=%.2f:1, muted=%.2f:1)" % [float(rot_val["contrast"]), float(rot_val["muted_contrast"])]
+	)
+
+	var dark_th: Theme = SkinLib.build_theme("dark", 1.0, 1080)
+	var rot_th: Theme = SkinLib.build_theme("dark", 1.0, 1080, "", true)
+	ok(
+		(dark_th.get_meta("ground_color") as Color).to_html(false) == "1a2a28"
+		and (rot_th.get_meta("ground_color") as Color).to_html(false) == "2a1430"
+		and bool(rot_th.get_meta("rot_ground_active")) == true,
+		"build_theme('dark', ..., true) renders rot_ground Theme distinct from standard dark"
+	)
+	var dark_h: String = Materials.panel_image_hash(
+		dark_spec["ground_color"], dark_spec["ink_color"], dark_spec["accent_color"], dark_spec["metal_color"],
+		String(dark_spec["material"]), String(dark_spec["frame"]), false, true,
+		float(dark_spec["material_noise_opacity"]), String(dark_spec["material_grain"])
+	)
+	var rot_h: String = Materials.panel_image_hash(
+		rot_spec["ground_color"], rot_spec["ink_color"], rot_spec["accent_color"], rot_spec["metal_color"],
+		String(rot_spec["material"]), String(rot_spec["frame"]), false, true,
+		float(rot_spec["material_noise_opacity"]), String(rot_spec["material_grain"])
+	)
+	ok(dark_h != rot_h, "dark rot-ground panel texture bytes differ from standard dark panel")
+	ok(
+		SkinLib.is_rot_ground_context("dialogue", {"place_kind": "rot_site"})
+		and not SkinLib.is_rot_ground_context("dialogue", {"place_kind": "dungeon"}),
+		"is_rot_ground_context distinguishes rot_site from standard dungeon"
+	)
+
+	# 2. Goblin Warren scavenged corners (goblin_warren.json)
+	var gob_spec: Dictionary = SkinLib.get_skin_spec("goblin_warren")
+	ok(
+		String(gob_spec.get("frame", "")) == "scavenged"
+		and bool(gob_spec.get("scavenged_corners", false)) == true
+		and bool(gob_spec.get("upright_text", false)) == true,
+		"goblin_warren parses frame_kind='scavenged', scavenged_corners=true, upright_text=true"
+	)
+	var sf: Dictionary = gob_spec.get("scavenged_frames", {}) as Dictionary
+	ok(
+		int(sf.get("text_column_rotation_deg", -1)) == 0
+		and String(sf.get("top_left", {}).get("source_skin", "")) == "imperial"
+		and String(sf.get("top_right", {}).get("source_skin", "")) == "fjordfolk"
+		and String(sf.get("bottom_left", {}).get("source_skin", "")) == "hearthfolk"
+		and String(sf.get("bottom_right", {}).get("source_skin", "")) == "steppe_riders",
+		"goblin_warren parses all 4 JOB-036 scavenged_frames corners with 0-deg text rotation"
+	)
+	var gob_th: Theme = SkinLib.build_theme("goblin_warren", 1.0, 1080)
+	ok(
+		bool(gob_th.get_meta("scavenged_corners")) == true and String(gob_th.get_meta("frame")) == "scavenged",
+		"goblin_warren Theme carries scavenged frame metadata"
+	)
 
 
 func _test_negative_contrast_control() -> void:
@@ -214,7 +342,7 @@ func _test_external_json_override() -> void:
 	f.close()
 
 	var spec: Dictionary = SkinLib.get_skin_spec("hearthfolk", tmp_dir)
-	ok(String(spec.get("source", "")) == json_path, "external JSON skin loaded from json_dir")
+	ok(String(spec.get("source", "")) == "data_json" and String(spec.get("source_path", "")) == json_path, "external JSON skin loaded from json_dir (source == 'data_json')")
 	ok(String(spec.get("frame", "")) == "meander", "JOB-036 'frame_kind' overrides fallback frame")
 	ok(String(spec.get("material", "")) == "plaster", "external JSON overrides material")
 	ok(String(spec.get("title_font", "")) == "res://fonts/Cinzel-Bold.ttf", "JOB-036 'display_font' overrides fallback font")
@@ -223,26 +351,54 @@ func _test_external_json_override() -> void:
 	var th: Theme = SkinLib.build_theme("hearthfolk", 1.0, 1080, tmp_dir)
 	ok(String(th.get_meta("frame")) == "meander" and String(th.get_meta("material")) == "plaster", "Theme built from external JSON carries overridden metadata")
 
-	# Also test palette-group-only resolution (no *_hex fields!)
+	# Structured palette-group-only color objects ({group, shade_index/shade} with NO hex!) + structured material
 	var pal_path: String = tmp_dir.path_join("paltest.json")
 	var pal_payload := {
 		"id": "paltest",
 		"register": "whimsical",
-		"ground": "linen",
-		"ink": "black",
-		"accent": "madder",
-		"metal": "brass",
-		"material": "vellum",
-		"frame": "double_rule",
-		"title_font": "res://fonts/IMFellEnglishSC-Regular.ttf",
+		"ground": {"group": "linen", "shade_index": 0},
+		"ink": {"group": "black", "shade": 2},
+		"ink_muted": {"group": "leather", "shade_index": 3},
+		"accent": {"group": "madder", "shade_index": 2},
+		"metal": {"group": "brass", "shade_index": 1},
+		"material": {"kind": "vellum", "grain": "fibre", "noise_opacity": 0.10},
+		"frame_kind": "double_rule",
+		"radius": 2,
+		"margin_px": 28,
+		"upright_text": true,
+		"display_font": "res://fonts/IMFellEnglishSC-Regular.ttf",
+		"body_font": "res://fonts/EBGaramond-Regular.ttf",
+		"label_font": "res://fonts/Cinzel-Regular.ttf",
 	}
 	var pf := FileAccess.open(pal_path, FileAccess.WRITE)
 	pf.store_string(JSON.stringify(pal_payload, "  "))
 	pf.close()
 	var pspec: Dictionary = SkinLib.get_skin_spec("paltest", tmp_dir)
 	var pval: Dictionary = SkinLib.validate_skin_spec(pspec)
-	ok(bool(pval["ok"]), "palette-group-only JSON resolves via VoxelPalette/_shared.json and passes WCAG (contrast=%.2f)" % float(pval["contrast"]))
+	ok(bool(pval["ok"]), "structured palette-group-only JSON resolves via VoxelPalette/_shared.json and passes WCAG (contrast=%.2f)" % float(pval["contrast"]))
 
+	# Verify DataRoot.reset() dynamically redirects UiSkin.default_skin_dir()
+	var dr_root: String = tmp_dir.path_join("dr_mock")
+	var dr_skins: String = dr_root.path_join("themes/fantasy/ui")
+	DirAccess.make_dir_recursive_absolute(dr_skins)
+	var dr_json: String = dr_skins.path_join("hearthfolk.json")
+	var df := FileAccess.open(dr_json, FileAccess.WRITE)
+	df.store_string(JSON.stringify(payload, "  "))
+	df.close()
+	DataRoot.reset(dr_root)
+	var dr_spec: Dictionary = SkinLib.get_skin_spec("hearthfolk")
+	ok(
+		String(dr_spec.get("source", "")) == "data_json"
+		and String(dr_spec.get("frame", "")) == "meander",
+		"UiSkin resolves skin JSONs through Step 0 DataRoot override"
+	)
+	DataRoot.reset()
+
+	DirAccess.remove_absolute(dr_json)
+	DirAccess.remove_absolute(dr_skins)
+	DirAccess.remove_absolute(dr_root.path_join("themes/fantasy"))
+	DirAccess.remove_absolute(dr_root.path_join("themes"))
+	DirAccess.remove_absolute(dr_root)
 	DirAccess.remove_absolute(json_path)
 	DirAccess.remove_absolute(pal_path)
 	DirAccess.remove_absolute(tmp_dir)
@@ -281,11 +437,11 @@ func _test_determinism_and_frames() -> void:
 		all_match = false
 	ok(all_match, "all 5 frames, 8 materials, goblin scavenged, and dark rivets hashes are 100% deterministic")
 
-	# Ensure all 5 frames produce distinct images and all 8 materials produce distinct images
+	# Ensure all 6 frames (including JOB-036 scavenged) produce distinct images and all 8 materials produce distinct images
 	var unique_frames: Dictionary = {}
 	for frm: String in Materials.FRAMES:
 		unique_frames[hashes_a["f:" + frm]] = true
-	ok(unique_frames.size() == 5, "all 5 frame styles render distinct textures (got %d unique)" % unique_frames.size())
+	ok(unique_frames.size() == 6, "all 6 frame styles (including scavenged) render distinct textures (got %d unique)" % unique_frames.size())
 
 	var unique_mats: Dictionary = {}
 	for mat: String in Materials.MATERIALS:
@@ -295,6 +451,11 @@ func _test_determinism_and_frames() -> void:
 	# Goblin scavenged_corners differs from plain stitched
 	var plain_gob: String = Materials.panel_image_hash(Color.html("#22201a"), Color.html("#e4cc78"), acc, Color.html("#c49c4a"), "plank", "stitched", false, false)
 	ok(plain_gob != hashes_a["goblin"], "goblin scavenged mismatched corners distinct from plain stitched frame")
+
+	# Structured noise_opacity / grain changes texture deterministically
+	var op_lo: String = Materials.panel_image_hash(g, ink, acc, met, "vellum", "double_rule", false, false, 0.04, "fibre")
+	var op_hi: String = Materials.panel_image_hash(g, ink, acc, met, "vellum", "double_rule", false, false, 0.18, "mottle")
+	ok(op_lo != op_hi, "material.noise_opacity & material.grain deterministically affect panel synthesis")
 
 
 func _test_multiplayer_and_rng_lint() -> void:

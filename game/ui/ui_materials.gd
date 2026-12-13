@@ -3,8 +3,9 @@ extends RefCounted
 ## Deterministic procedural UI surface materials and handmade 9-slice frames for RealmGDX.
 ## Implements docs/UI_STYLE.md §1, §3, §6 and §8 using pure GDScript Image synthesis:
 ##   - 8 low-opacity surface materials: vellum, leather, plank, slate, plaster, weave, stone, ledger
-##   - 5 handmade frame styles: double_rule, knotwork, meander, stitched, stepped
-##   - Optional scavenged_corners mode for Goblin warren (upright, >= 26 px text clearance)
+##   - 5 surface grains: grain, fibre, mottle, stone, chalk (scaled by material.noise_opacity)
+##   - 6 handmade frame styles: double_rule, knotwork, meander, stitched, stepped, scavenged
+##   - Scavenged mismatched corners mode for Goblin warren (upright, >= 26 px text clearance)
 ##
 ## Strictly deterministic (integer hash noise only; zero randf/randi) and MULTIPLAYER_READY
 ## (stateless/cached pure resource factory, zero player singletons).
@@ -16,8 +17,11 @@ const CENTER_SPAN := 96
 const MATERIALS: PackedStringArray = [
 	"vellum", "leather", "plank", "slate", "plaster", "weave", "stone", "ledger"
 ]
+const GRAINS: PackedStringArray = [
+	"grain", "fibre", "mottle", "stone", "chalk"
+]
 const FRAMES: PackedStringArray = [
-	"double_rule", "knotwork", "meander", "stitched", "stepped"
+	"double_rule", "knotwork", "meander", "stitched", "stepped", "scavenged"
 ]
 
 static var _panel_tex_cache: Dictionary = {}  # key -> ImageTexture
@@ -73,9 +77,11 @@ static func _cache_key(
 	material_name: String,
 	frame_name: String,
 	scavenged: bool,
-	iron_rivets: bool
+	iron_rivets: bool,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> String:
-	return "%s|%s|%s|%s|%s|%s|%d|%d" % [
+	return "%s|%s|%s|%s|%s|%s|%d|%d|%.3f|%s" % [
 		ground.to_html(false),
 		ink.to_html(false),
 		accent.to_html(false),
@@ -84,6 +90,8 @@ static func _cache_key(
 		frame_name,
 		1 if scavenged else 0,
 		1 if iron_rivets else 0,
+		noise_opacity,
+		grain_kind,
 	]
 
 
@@ -96,14 +104,19 @@ static func get_panel_image(
 	material_name: String,
 	frame_name: String,
 	scavenged: bool = false,
-	iron_rivets: bool = false
+	iron_rivets: bool = false,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> Image:
 	var mat: String = material_name if material_name in MATERIALS else "vellum"
 	var frm: String = frame_name if frame_name in FRAMES else "double_rule"
-	var key: String = _cache_key(ground, ink, accent, metal, mat, frm, scavenged, iron_rivets)
+	var eff_scavenged: bool = scavenged or frm == "scavenged"
+	var op: float = clampf(noise_opacity, 0.0, 0.25) if noise_opacity >= 0.0 else -1.0
+	var gr: String = grain_kind if grain_kind in GRAINS else ""
+	var key: String = _cache_key(ground, ink, accent, metal, mat, frm, eff_scavenged, iron_rivets, op, gr)
 	if _panel_img_cache.has(key):
 		return _panel_img_cache[key] as Image
-	var img: Image = _synthesize_panel_image(ground, ink, accent, metal, mat, frm, scavenged, iron_rivets)
+	var img: Image = _synthesize_panel_image(ground, ink, accent, metal, mat, frm, eff_scavenged, iron_rivets, op, gr)
 	_panel_img_cache[key] = img
 	return img
 
@@ -117,14 +130,19 @@ static func get_panel_texture(
 	material_name: String,
 	frame_name: String,
 	scavenged: bool = false,
-	iron_rivets: bool = false
+	iron_rivets: bool = false,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> ImageTexture:
 	var mat: String = material_name if material_name in MATERIALS else "vellum"
 	var frm: String = frame_name if frame_name in FRAMES else "double_rule"
-	var key: String = _cache_key(ground, ink, accent, metal, mat, frm, scavenged, iron_rivets)
+	var eff_scavenged: bool = scavenged or frm == "scavenged"
+	var op: float = clampf(noise_opacity, 0.0, 0.25) if noise_opacity >= 0.0 else -1.0
+	var gr: String = grain_kind if grain_kind in GRAINS else ""
+	var key: String = _cache_key(ground, ink, accent, metal, mat, frm, eff_scavenged, iron_rivets, op, gr)
 	if _panel_tex_cache.has(key):
 		return _panel_tex_cache[key] as ImageTexture
-	var img: Image = get_panel_image(ground, ink, accent, metal, mat, frm, scavenged, iron_rivets)
+	var img: Image = get_panel_image(ground, ink, accent, metal, mat, frm, eff_scavenged, iron_rivets, op, gr)
 	var tex: ImageTexture = ImageTexture.create_from_image(img)
 	_panel_tex_cache[key] = tex
 	return tex
@@ -139,9 +157,11 @@ static func panel_image_hash(
 	material_name: String,
 	frame_name: String,
 	scavenged: bool = false,
-	iron_rivets: bool = false
+	iron_rivets: bool = false,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> String:
-	var img: Image = get_panel_image(ground, ink, accent, metal, material_name, frame_name, scavenged, iron_rivets)
+	var img: Image = get_panel_image(ground, ink, accent, metal, material_name, frame_name, scavenged, iron_rivets, noise_opacity, grain_kind)
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
 	ctx.update(img.get_data())
@@ -158,10 +178,12 @@ static func build_panel_stylebox(
 	frame_name: String,
 	content_margin: int = 36,
 	scavenged: bool = false,
-	iron_rivets: bool = false
+	iron_rivets: bool = false,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
-	sb.texture = get_panel_texture(ground, ink, accent, metal, material_name, frame_name, scavenged, iron_rivets)
+	sb.texture = get_panel_texture(ground, ink, accent, metal, material_name, frame_name, scavenged, iron_rivets, noise_opacity, grain_kind)
 	sb.texture_margin_left = SLICE_MARGIN
 	sb.texture_margin_right = SLICE_MARGIN
 	sb.texture_margin_top = SLICE_MARGIN
@@ -213,16 +235,32 @@ static func build_button_stylebox(
 	sb.content_margin_top = 9
 	sb.content_margin_bottom = 9
 	if primary:
-		var base_bg: Color = accent.darkened(0.14)
-		if state == "hover" or state == "focus":
-			base_bg = accent.lightened(0.08)
-		elif state == "pressed":
-			base_bg = accent.darkened(0.26)
-		elif state == "disabled":
-			base_bg = accent.darkened(0.35)
-			base_bg.a = 0.65
+		var accent_luma: float = 0.2126 * accent.r + 0.7152 * accent.g + 0.0722 * accent.b
+		var base_bg: Color
+		var border_col: Color
+		if is_dark and accent_luma > 0.60:
+			# Solemn dark-register panels with pale/coldlamp accents keep a dark stone fill rimmed by accent.
+			base_bg = ground.lerp(accent, 0.22)
+			if state == "hover" or state == "focus":
+				base_bg = ground.lerp(accent, 0.32)
+			elif state == "pressed":
+				base_bg = ground.lerp(accent, 0.14)
+			elif state == "disabled":
+				base_bg = ground.lerp(accent, 0.12)
+				base_bg.a = 0.65
+			border_col = accent if (state == "hover" or state == "focus") else Color(accent.r, accent.g, accent.b, 0.72)
+		else:
+			base_bg = accent.darkened(0.14)
+			if state == "hover" or state == "focus":
+				base_bg = accent.lightened(0.08)
+			elif state == "pressed":
+				base_bg = accent.darkened(0.26)
+			elif state == "disabled":
+				base_bg = accent.darkened(0.35)
+				base_bg.a = 0.65
+			border_col = metal.lightened(0.15) if state == "hover" else metal
 		sb.bg_color = base_bg
-		sb.border_color = metal.lightened(0.15) if state == "hover" else metal
+		sb.border_color = border_col
 		sb.set_border_width_all(1)
 		sb.border_width_bottom = 2 if state != "pressed" else 1
 	else:
@@ -297,14 +335,16 @@ static func _synthesize_panel_image(
 	mat: String,
 	frm: String,
 	scavenged: bool,
-	iron_rivets: bool
+	iron_rivets: bool,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> Image:
 	var w: int = TEX_SIZE
 	var h: int = TEX_SIZE
 	var buf := PackedByteArray()
 	buf.resize(w * h * 4)
 
-	var seed_val: int = _material_seed(mat)
+	var seed_val: int = _material_seed(mat + "|" + grain_kind)
 	var is_dark: bool = (0.2126 * ground.r + 0.7152 * ground.g + 0.0722 * ground.b) < 0.25
 
 	# Precompute a 96x96 tileable material offset field (periodic in X and Y!).
@@ -318,7 +358,7 @@ static func _synthesize_panel_image(
 
 	for ty in CENTER_SPAN:
 		for tx in CENTER_SPAN:
-			var c: Color = _sample_material_pixel(ground, ink, accent, mat, tx, ty, seed_val, is_dark)
+			var c: Color = _sample_material_pixel(ground, ink, accent, mat, tx, ty, seed_val, is_dark, noise_opacity, grain_kind)
 			var tidx: int = ty * CENTER_SPAN + tx
 			tile_r[tidx] = c.r
 			tile_g[tidx] = c.g
@@ -372,6 +412,8 @@ static func _synthesize_panel_image(
 			_draw_frame_meander(buf, w, h, accent, metal)
 		"stitched":
 			_draw_frame_stitched(buf, w, h, ground, accent, metal, scavenged)
+		"scavenged":
+			_draw_frame_scavenged(buf, w, h, ground, accent, metal)
 		"stepped":
 			_draw_frame_stepped(buf, w, h, ground, accent, metal)
 
@@ -386,7 +428,9 @@ static func _sample_material_pixel(
 	tx: int,
 	ty: int,
 	seed_val: int,
-	is_dark: bool
+	is_dark: bool,
+	noise_opacity: float = -1.0,
+	grain_kind: String = ""
 ) -> Color:
 	var r: float = ground.r
 	var g: float = ground.g
@@ -394,73 +438,101 @@ static func _sample_material_pixel(
 	var coarse: float = _periodic_value_noise(tx, ty, 24, 4, seed_val + 11) - 0.5
 	var mid: float = _periodic_value_noise(tx, ty, 8, 12, seed_val + 29) - 0.5
 	var fine: float = _hash2i(tx, ty, seed_val + 73) - 0.5
+	var amp: float = clampf(noise_opacity / 0.12, 0.0, 2.0) if noise_opacity >= 0.0 else 1.0
 
+	var dr: float = 0.0
+	var dg: float = 0.0
+	var db: float = 0.0
 	match mat:
 		"vellum":
 			# Warm organic mottle + faint horizontal parchment fibre (very low opacity)
 			var fibre: float = _periodic_value_noise(tx, ty * 3 % CENTER_SPAN, 12, 8, seed_val + 53) - 0.5
 			var delta: float = coarse * 0.055 + mid * 0.025 + fibre * 0.022 + fine * 0.014
-			r += delta * 1.05
-			g += delta * 0.95
-			b += delta * 0.78
+			dr = delta * 1.05
+			dg = delta * 0.95
+			db = delta * 0.78
 		"leather":
 			# Soft pebbled grain + warm patina mottle
 			var pebble: float = _periodic_value_noise(tx, ty, 4, 24, seed_val + 41) - 0.5
 			var delta: float = coarse * 0.045 + pebble * 0.032 + fine * 0.016
-			r += delta * 1.05
-			g += delta * 0.90
-			b += delta * 0.75
+			dr = delta * 1.05
+			dg = delta * 0.90
+			db = delta * 0.75
 		"plank":
 			# Horizontal/vertical subtle timber grain + faint plank seam every 48px
 			var grain: float = _periodic_value_noise(tx, (ty * 4) % CENTER_SPAN, 16, 6, seed_val + 61) - 0.5
 			var delta: float = grain * 0.045 + coarse * 0.025 + fine * 0.015
 			var seam: float = -0.045 if (ty % 48 == 0) else (0.018 if (ty % 48 == 1) else 0.0)
-			r += delta + seam
-			g += delta * 0.92 + seam
-			b += delta * 0.80 + seam
+			dr = delta + seam
+			dg = delta * 0.92 + seam
+			db = delta * 0.80 + seam
 		"slate":
 			# Matte chalkboard dust + faint micro-speckle
 			var dust: float = maxf(0.0, coarse + 0.15) * 0.045
 			var delta: float = mid * 0.024 + fine * 0.020 + dust
-			r += delta
-			g += delta * 1.02
-			b += delta * 1.04
+			dr = delta
+			dg = delta * 1.02
+			db = delta * 1.04
 		"plaster":
 			# Calm troweled limewash, quietest texture for Regal clarity
 			var delta: float = coarse * 0.032 + mid * 0.014 + fine * 0.010
-			r += delta
-			g += delta * 0.98
-			b += delta * 0.94
+			dr = delta
+			dg = delta * 0.98
+			db = delta * 0.94
 		"weave":
 			# Fine warp/weft linen or tapestry threads (3px pitch divides 96 cleanly)
 			var warp: float = 0.018 if (tx % 3 == 0) else -0.008
 			var weft: float = -0.016 if (ty % 3 == 0) else 0.006
 			var delta: float = coarse * 0.032 + (warp + weft) * (0.85 if is_dark else 0.70) + fine * 0.010
-			r += delta
-			g += delta
-			b += delta
+			dr = delta
+			dg = delta
+			db = delta
 		"stone":
 			# Multi-octave dressed mineral grain (cool, quiet, low-saturation)
 			var pit: float = _periodic_value_noise(tx, ty, 4, 24, seed_val + 89) - 0.5
 			var delta: float = coarse * 0.042 + mid * 0.030 + pit * 0.024 + fine * 0.018
-			r += delta
-			g += delta * 1.01
-			b += delta * 1.03
+			dr = delta
+			dg = delta * 1.01
+			db = delta * 1.03
 		"ledger":
 			# Fine paper fibre + crisp ruled ledger lines every 24px (divides 96 cleanly)
 			var delta: float = coarse * 0.035 + fine * 0.012
-			r += delta
-			g += delta * 0.96
-			b += delta * 0.88
-			if ty % 24 == 23:
-				r = lerpf(r, accent.r, 0.16)
-				g = lerpf(g, accent.g, 0.16)
-				b = lerpf(b, accent.b, 0.16)
+			dr = delta
+			dg = delta * 0.96
+			db = delta * 0.88
 		_:
 			var delta: float = coarse * 0.04 + fine * 0.012
-			r += delta
-			g += delta
-			b += delta
+			dr = delta
+			dg = delta
+			db = delta
+
+	# Optional structured grain hint from JOB-036 material.grain
+	if grain_kind != "":
+		var g_delta: float = 0.0
+		match grain_kind:
+			"fibre":
+				g_delta = (_periodic_value_noise(tx, (ty * 3) % CENTER_SPAN, 12, 8, seed_val + 101) - 0.5) * 0.016
+			"grain":
+				g_delta = (_periodic_value_noise(tx, (ty * 4) % CENTER_SPAN, 16, 6, seed_val + 103) - 0.5) * 0.018
+			"mottle":
+				g_delta = coarse * 0.016
+			"stone":
+				g_delta = (_periodic_value_noise(tx, ty, 4, 24, seed_val + 107) - 0.5) * 0.018
+			"chalk":
+				g_delta = (maxf(0.0, mid + 0.12) * 0.022) + fine * 0.010
+		dr += g_delta
+		dg += g_delta
+		db += g_delta
+
+	r += dr * amp
+	g += dg * amp
+	b += db * amp
+
+	if mat == "ledger" and ty % 24 == 23:
+		var rule_mix: float = 0.16 * clampf(0.55 + 0.45 * amp, 0.08, 1.0)
+		r = lerpf(r, accent.r, rule_mix)
+		g = lerpf(g, accent.g, rule_mix)
+		b = lerpf(b, accent.b, rule_mix)
 
 	return Color(clampf(r, 0.0, 1.0), clampf(g, 0.0, 1.0), clampf(b, 0.0, 1.0), 1.0)
 
@@ -694,42 +766,94 @@ static func _draw_frame_stitched(
 			_blend_corners4(buf, w, h, 12 + k, 12 + k, thread_col, 0.90)
 			_blend_corners4(buf, w, h, 12 + k, 12 - k, thread_col, 0.90)
 	else:
-		# Goblin warren: 4 scavenged mismatched corners (iron bracket, stolen gilt scrap, hemp string, copper patch)
-		# All strictly inside [4..22] so panel remains upright and text clearance >= 26 px.
-		var iron := Color.html("#4a4a4c")
-		var iron_hi := Color.html("#7a7a7e")
-		var gilt := Color.html("#c49c4a")
-		var twine := Color.html("#a08a5c")
-		var copper := Color.html("#a85e32")
-		# Top-left: riveted dark iron corner bracket
-		for y in range(4, 21):
-			for x in range(4, 21):
-				if x < 11 or y < 11:
-					_blend_px(buf, w, h, x, y, iron, 0.92)
-					if x == 4 or y == 4:
-						_blend_px(buf, w, h, x, y, iron_hi, 0.65)
-		for pt: Vector2i in [Vector2i(7, 7), Vector2i(16, 7), Vector2i(7, 16)]:
-			_blend_px(buf, w, h, pt.x, pt.y, iron_hi, 0.95)
-			_blend_px(buf, w, h, pt.x + 1, pt.y + 1, crease_dark, 0.85)
-		# Top-right: stolen Imperial gilt meander scrap nailed on
-		for y in range(5, 20):
-			for x in range(w - 20, w - 5):
-				var lx: int = x - (w - 20)
-				var ly: int = y - 5
-				if lx == 0 or lx == 14 or ly == 0 or ly == 14 or ((lx == 4 or lx == 10) and ly >= 4 and ly <= 10) or ((ly == 4 or ly == 10) and lx >= 4 and lx <= 10):
-					_blend_px(buf, w, h, x, y, gilt, 0.90)
-		# Bottom-right: tied hemp string lashings
-		for k in range(0, 14):
-			_blend_px(buf, w, h, w - 6 - k, h - 20 + k, twine, 0.92)
-			_blend_px(buf, w, h, w - 9 - k, h - 18 + k, twine.darkened(0.20), 0.85)
-			_blend_px(buf, w, h, w - 6 - k, h - 14 + (k / 2), twine, 0.80)
-		# Bottom-left: jagged salvaged copper/oxblood corner patch with brass tacks
-		for y in range(h - 21, h - 4):
-			for x in range(4, 21):
-				if (x - 4) + (h - 5 - y) < 17:
-					_blend_px(buf, w, h, x, y, accent.lerp(copper, 0.45), 0.88)
-		for pt: Vector2i in [Vector2i(8, h - 8), Vector2i(14, h - 8), Vector2i(8, h - 14)]:
-			_blend_px(buf, w, h, pt.x, pt.y, gilt, 0.95)
+		_draw_scavenged_corners(buf, w, h, ground, accent, metal)
+
+
+## Frame 6 (JOB-036 Goblin Warren): Lashed stitched border + 4 distinct salvaged culture corners:
+##   top_left: Imperial meander + twine | top_right: Fjordfolk knotwork + rust_nail
+##   bottom_left: Hearthfolk double_rule + bent_tack | bottom_right: Steppe riders stitched + leather_thong
+## Strictly inside [4..22] so panel stays upright (text_column_rotation_deg = 0) and clearance >= 26 px.
+static func _draw_frame_scavenged(
+	buf: PackedByteArray,
+	w: int,
+	h: int,
+	ground: Color,
+	accent: Color,
+	metal: Color
+) -> void:
+	_draw_frame_stitched(buf, w, h, ground, accent, metal, true)
+
+
+static func _draw_scavenged_corners(
+	buf: PackedByteArray,
+	w: int,
+	h: int,
+	ground: Color,
+	accent: Color,
+	metal: Color
+) -> void:
+	var crease_dark: Color = ground.darkened(0.50)
+	var iron := Color.html("#4a4a4c")
+	var iron_hi := Color.html("#7a7a7e")
+	var rust := Color.html("#8c4428")
+	var gilt := Color.html("#c49c4a")
+	var twine := Color.html("#b09a68")
+	var brass := metal.lightened(0.10)
+	var leather_thong := Color.html("#6e4426")
+
+	# Top-left: stolen Imperial meander gilt scrap bound with twine lashings
+	for y in range(5, 20):
+		for x in range(5, 20):
+			var lx: int = x - 5
+			var ly: int = y - 5
+			if lx == 0 or lx == 14 or ly == 0 or ly == 14 or ((lx == 4 or lx == 10) and ly >= 4 and ly <= 10) or ((ly == 4 or ly == 10) and lx >= 4 and lx <= 10):
+				_blend_px(buf, w, h, x, y, gilt, 0.92)
+	for k in range(0, 8):
+		_blend_px(buf, w, h, 4 + k, 20 - k, twine, 0.90)
+		_blend_px(buf, w, h, 6 + k, 21 - k, twine.darkened(0.20), 0.80)
+
+	# Top-right: stolen Fjordfolk carved knotwork boss pinned by a rust nail
+	for y in range(5, 20):
+		for x in range(w - 20, w - 5):
+			var lx: int = x - (w - 20)
+			var ly: int = y - 5
+			_blend_px(buf, w, h, x, y, iron, 0.45)
+			if lx == 1 or lx == 13 or ly == 1 or ly == 13:
+				_blend_px(buf, w, h, x, y, brass, 0.90)
+			elif (lx == 4 or lx == 10) and ly >= 4 and ly <= 10:
+				_blend_px(buf, w, h, x, y, iron_hi, 0.85)
+			elif (ly == 4 or ly == 10) and lx >= 4 and lx <= 10:
+				_blend_px(buf, w, h, x, y, iron_hi, 0.85)
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			_blend_px(buf, w, h, w - 13 + dx, 12 + dy, rust, 0.95)
+	_blend_px(buf, w, h, w - 13, 12, iron_hi, 0.90)
+
+	# Bottom-left: stolen Hearthfolk double_rule brass bracket with bent tack
+	for y in range(h - 21, h - 4):
+		for x in range(4, 21):
+			if (x - 4) + (h - 5 - y) < 16:
+				_blend_px(buf, w, h, x, y, ground.lerp(accent, 0.25), 0.72)
+	for i in range(6, 21):
+		_blend_px(buf, w, h, i, h - 7, brass, 0.95)
+		_blend_px(buf, w, h, 6, h - 1 - i, brass, 0.95)
+	for i in range(11, 18):
+		_blend_px(buf, w, h, i, h - 12, gilt, 0.85)
+		_blend_px(buf, w, h, 11, h - 1 - i, gilt, 0.85)
+	# Bent tack stud at (15, h - 15)
+	for pt: Vector2i in [Vector2i(14, h - 15), Vector2i(15, h - 15), Vector2i(16, h - 14)]:
+		_blend_px(buf, w, h, pt.x, pt.y, iron_hi, 0.95)
+		_blend_px(buf, w, h, pt.x, pt.y + 1, crease_dark, 0.80)
+
+	# Bottom-right: stolen Steppe riders stitched hide patch bound with leather thong
+	for y in range(h - 20, h - 5):
+		for x in range(w - 20, w - 5):
+			if (w - 6 - x) + (h - 6 - y) < 16:
+				_blend_px(buf, w, h, x, y, leather_thong, 0.82)
+	for k in range(0, 14):
+		_blend_px(buf, w, h, w - 6 - k, h - 20 + k, twine, 0.92)
+		_blend_px(buf, w, h, w - 9 - k, h - 18 + k, leather_thong.lightened(0.22), 0.88)
+		_blend_px(buf, w, h, w - 6 - k, h - 14 + (k / 2), twine, 0.80)
 
 
 ## Frame 5: Woven tapestry / cast-plate stepped crenellation border (period 24 divides 96 cleanly).

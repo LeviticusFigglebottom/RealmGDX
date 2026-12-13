@@ -60,7 +60,7 @@ func _init() -> void:
 	header_bar.add_child(h_title)
 
 	var h_meta := Label.new()
-	h_meta.text = "Three Registers · 5 Procedural Frames · 8 Materials · WCAG >= 4.5:1 · 1600x900 Forward+"
+	h_meta.text = "13 Live JOB-036 JSON Skins · 3 Registers · 6 Procedural Frames · WCAG >= 4.5:1 · 1600x900 Forward+"
 	h_meta.theme = neutral_theme
 	h_meta.theme_type_variation = "SubtitleLabel"
 	h_meta.add_theme_font_size_override("font_size", 16)
@@ -105,9 +105,11 @@ func _init() -> void:
 	footer.add_child(f_runes)
 
 
-func _make_card(skin_id: String) -> PanelContainer:
+func _make_card(skin_id: String, use_rot: bool = false) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.theme = SkinLib.build_theme(skin_id, 1.0, 900)
+	var th: Theme = SkinLib.build_theme(skin_id, 1.0, 900, "", use_rot)
+	assert(String(th.get_meta("source")) == "data_json", "capture card '%s' must load live data_json" % skin_id)
+	p.theme = th
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	p.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return p
@@ -419,7 +421,7 @@ func _build_dark_and_goblin_slot() -> Control:
 	gv.add_child(HSeparator.new())
 
 	var g_body := Label.new()
-	g_body.text = "\"If it's shiny, it's mine.\" Stolen iron, gilt scrap, twine lashings — text stays upright."
+	g_body.text = "\"If it's shiny, it's mine.\" Scavenged Imperial, Fjordfolk, Hearthfolk & Steppe corners — text stays upright."
 	g_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	gv.add_child(g_body)
 

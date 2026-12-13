@@ -57,10 +57,23 @@
       "sha256": "a0242f6698ae0d3220a29986a09274f9d1eddb4a24da4e50faf387fd1804eb7b"
     },
     {
+      "filename": "Cinzel-SemiBold.ttf",
+      "res_path": "res://fonts/Cinzel-SemiBold.ttf",
+      "family": "Cinzel",
+      "role": "SemiBold (600) — Neutral/Imperial/Dark display titles (JOB-036)",
+      "license": "SIL OFL 1.1",
+      "copyright": "Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
+      "upstream_url": "https://fonts.gstatic.com/s/cinzel/v26/8vIU7ww63mVu7gtR-kwKxNvkNOjw-gjgTYo.ttf",
+      "upstream_repo": "https://github.com/google/fonts/tree/main/ofl/cinzel",
+      "upstream_ofl": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/OFL.txt",
+      "bytes": 46116,
+      "sha256": "5150b3609eeaaa9c6d7e093cb9b16ab8ec2f7110ddf0cbe751887e6f158398af"
+    },
+    {
       "filename": "Cinzel-Bold.ttf",
       "res_path": "res://fonts/Cinzel-Bold.ttf",
       "family": "Cinzel",
-      "role": "Bold (700) — Neutral/Imperial/Dark display titles",
+      "role": "Bold (700) — Heavy display headers & fallback titles",
       "license": "SIL OFL 1.1",
       "copyright": "Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
       "upstream_url": "https://fonts.gstatic.com/s/cinzel/v26/8vIU7ww63mVu7gtR-kwKxNvkNOjw-jHgTYo.ttf",
@@ -135,10 +148,23 @@
       "sha256": "e0d9f72f3fe32133da94ed5c0eafb57be0d66bd8e15afa447f2cc6d068dacac3"
     },
     {
+      "filename": "Almendra-Regular.ttf",
+      "res_path": "res://fonts/Almendra-Regular.ttf",
+      "family": "Almendra",
+      "role": "Regular (400) — Hedgefolk title font (JOB-036)",
+      "license": "SIL OFL 1.1",
+      "copyright": "Copyright (c) 2011-2012, Ana Sanfelippo (anasanfe@gmail.com), with Reserved Font Name 'Almendra'",
+      "upstream_url": "https://github.com/google/fonts/raw/main/ofl/almendra/Almendra-Regular.ttf",
+      "upstream_repo": "https://github.com/google/fonts/tree/main/ofl/almendra",
+      "upstream_ofl": "https://raw.githubusercontent.com/google/fonts/main/ofl/almendra/OFL.txt",
+      "bytes": 68684,
+      "sha256": "b127a6121209353b53da9ce73bf9d350f74190d8384c28ede179e4fb9440f946"
+    },
+    {
       "filename": "Almendra-Bold.ttf",
       "res_path": "res://fonts/Almendra-Bold.ttf",
       "family": "Almendra",
-      "role": "Bold (700) — Hedgefolk title font",
+      "role": "Bold (700) — Hedgefolk emphasised display weight",
       "license": "SIL OFL 1.1",
       "copyright": "Copyright (c) 2011-2012, Ana Sanfelippo (anasanfe@gmail.com), with Reserved Font Name 'Almendra'",
       "upstream_url": "https://github.com/google/fonts/raw/main/ofl/almendra/Almendra-Bold.ttf",
@@ -161,10 +187,23 @@
       "sha256": "3ee3d56584bab8c9e3f59cc3360aa8a36e219dcf0a9f3c8928e3da5a19277e3f"
     },
     {
+      "filename": "ReemKufi-Medium.ttf",
+      "res_path": "res://fonts/ReemKufi-Medium.ttf",
+      "family": "Reem Kufi",
+      "role": "Medium (500) — Wellfolk title font (JOB-036)",
+      "license": "SIL OFL 1.1",
+      "copyright": "Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi), with Reserved Font Name \"Josefin Sans\".",
+      "upstream_url": "https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQttRnEGE.ttf",
+      "upstream_repo": "https://github.com/google/fonts/tree/main/ofl/reemkufi",
+      "upstream_ofl": "https://raw.githubusercontent.com/google/fonts/main/ofl/reemkufi/OFL.txt",
+      "bytes": 82884,
+      "sha256": "6e03f2dcddd46529c80adaebf84f88fa474a59c4f89122123fbce0e0a3dba548"
+    },
+    {
       "filename": "ReemKufi-Bold.ttf",
       "res_path": "res://fonts/ReemKufi-Bold.ttf",
       "family": "Reem Kufi",
-      "role": "Bold (700) — Wellfolk title font",
+      "role": "Bold (700) — Wellfolk emphasised display weight",
       "license": "SIL OFL 1.1",
       "copyright": "Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi), with Reserved Font Name \"Josefin Sans\".",
       "upstream_url": "https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQtgFgEGE.ttf",
