@@ -35,6 +35,7 @@ const WorldHudT := preload("res://ui/world_hud_orchestrator.gd")
 const SoundBankT := preload("res://audio/sound_bank.gd")
 const AudioBridgeT := preload("res://audio/world_audio_bridge.gd")
 const CaptionStripT := preload("res://audio/caption_strip.gd")
+const HearthActivitiesT := preload("res://scenes/inn/inn_hearth_activities.gd")
 
 const REGION_LO := Vector3i(112, 40, 384)
 const REGION_HI := Vector3i(368, 176, 600)      # exclusive; includes the inn ceiling, so the region bakes enclosed
@@ -124,6 +125,9 @@ var _inn_save_adapter: _InnSaveAdapter
 var _last_calendar_tick := -1
 var _world_modal_suppressed := false
 var _help_before_world_modal := false
+var hearth_activities: InnHearthActivities = null
+var _activity_modal_suppressed := false
+var _help_before_activity_modal := false
 var _torn_down := false
 
 
@@ -239,6 +243,7 @@ func _ready() -> void:
 	_start_collision()
 	_edge_walls()
 	_build_stair_ramp()
+	_build_hearth_activities()
 	if auto_local_player:
 		_build_local_player()
 	if test_sweep:
@@ -285,6 +290,19 @@ func prepare_for_teardown() -> void:
 				world_hud.unregister_hud_prompt(cr as Control)
 	if autosave_manager != null:
 		autosave_manager.clear_slot_blockers(local_slot)
+	if hearth_activities != null and is_instance_valid(hearth_activities):
+		var cb_open := Callable(self, &"_on_hearth_activity_opened")
+		var cb_close := Callable(self, &"_on_hearth_activity_closed")
+		if hearth_activities.activity_opened.is_connected(cb_open):
+			hearth_activities.activity_opened.disconnect(cb_open)
+		if hearth_activities.activity_closed.is_connected(cb_close):
+			hearth_activities.activity_closed.disconnect(cb_close)
+		hearth_activities.prepare_for_teardown()
+		if hearth_activities.get_parent() != null:
+			hearth_activities.get_parent().remove_child(hearth_activities)
+		hearth_activities.free()
+	hearth_activities = null
+	_activity_modal_suppressed = false
 	BarkLabel.set_all_visible(true)
 
 
@@ -1290,11 +1308,13 @@ func _build_local_player() -> void:
 		if sound_bank != null:
 			sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE))
 	panel.visibility_changed.connect(func() -> void:
+		if panel.visible and is_inn_activity_open():
+			action_close_inn_activity()
 		hud.dialogue_open(panel.visible)
 		_dialogue_camera(panel.visible)
 		if panel.visible:
 			BarkLabel.set_all_visible(false)
-		elif menu == null or not menu.visible:
+		elif (menu == null or not menu.visible) and not is_inn_activity_open():
 			BarkLabel.set_all_visible(true))
 	menu = MenuT.new()
 	menu.scene = self
@@ -1303,6 +1323,7 @@ func _build_local_player() -> void:
 	menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
 
 	_mount_world_hud(p)
+	_bind_hearth_activities(p)
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
@@ -1511,6 +1532,8 @@ func _mount_world_hud(p: Dictionary) -> void:
 
 
 func _on_pause_menu_visibility_changed() -> void:
+	if menu != null and menu.visible and is_inn_activity_open():
+		action_close_inn_activity()
 	if world_hud == null or menu == null:
 		return
 	var keep_p := bool(menu.get("keep_prompts"))
@@ -1526,7 +1549,9 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot or world_hud == null:
 		return
 	var world_modal := world_hud.is_screens_open() or world_hud.is_dev_console_open()
-	var any_modal := world_hud.is_any_modal_open()
+	if world_modal and is_inn_activity_open():
+		action_close_inn_activity()
+	var any_modal := world_hud.is_any_modal_open() or is_inn_activity_open()
 	if caption_strip != null:
 		caption_strip.set_suppressed(any_modal)
 	if world_modal and not _world_modal_suppressed:
@@ -1542,7 +1567,7 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 		_world_modal_suppressed = false
 		var talking: bool = panel != null and bool(panel.visible)
 		var pause_open: bool = menu != null and bool(menu.visible)
-		if not talking and not pause_open:
+		if not talking and not pause_open and not is_inn_activity_open():
 			if hud != null:
 				var hlp2: Variant = hud.get("_help")
 				if hlp2 is Control:
@@ -1553,6 +1578,133 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 					hud.update_from(pc.actor, 0.0)
 			BarkLabel.set_all_visible(true)
 		_help_before_world_modal = false
+
+
+func _build_hearth_activities() -> void:
+	if hearth_activities != null and is_instance_valid(hearth_activities):
+		return
+	hearth_activities = HearthActivitiesT.new(0x5EED)
+	hearth_activities.name = "InnHearthActivities"
+	add_child(hearth_activities)
+	hearth_activities.build_stations(self, true)
+
+
+func _bind_hearth_activities(p: Dictionary) -> void:
+	if hearth_activities == null or not is_instance_valid(hearth_activities):
+		_build_hearth_activities()
+	var setl_id := int(bubble.store.settlement_id) if (bubble != null and bubble.store != null) else 1
+	hearth_activities.bind_context({
+		"world_seed": 0x5EED,
+		"default_slot": local_slot,
+		"scene": self,
+		"settlement_id": setl_id,
+		"quest_log": quest_log,
+		"item_ledger": item_ledger,
+		"notice_feed": notice_feed,
+		"sound_bank": sound_bank,
+		"caption_strip": caption_strip,
+		"world_hud": world_hud,
+		"hud": hud,
+	})
+	hearth_activities.register_slot(local_slot, {
+		"person_id": int(p.get("person", 2000 + local_slot)),
+		"display_name": local_name,
+	})
+	var cb_open := Callable(self, &"_on_hearth_activity_opened")
+	var cb_close := Callable(self, &"_on_hearth_activity_closed")
+	if not hearth_activities.activity_opened.is_connected(cb_open):
+		hearth_activities.activity_opened.connect(cb_open)
+	if not hearth_activities.activity_closed.is_connected(cb_close):
+		hearth_activities.activity_closed.connect(cb_close)
+
+
+func action_open_inn_activity(station_id: String, slot_id: int = -1) -> Dictionary:
+	if hearth_activities == null or not is_instance_valid(hearth_activities):
+		return {"ok": false, "error": "hearth_activities_not_ready"}
+	if panel != null and bool(panel.visible):
+		panel.close()
+	if menu != null and bool(menu.visible):
+		menu.close()
+	if world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open()):
+		world_hud.close_screens()
+		world_hud.set_dev_console_open(false)
+	var sid := local_slot if slot_id < 0 else slot_id
+	return hearth_activities.open_activity(station_id, sid)
+
+
+func action_close_inn_activity() -> Dictionary:
+	if hearth_activities == null or not is_instance_valid(hearth_activities):
+		return {"ok": true, "was_open": false}
+	return hearth_activities.close_activity(false)
+
+
+func is_inn_activity_open() -> bool:
+	return hearth_activities != null and is_instance_valid(hearth_activities) and hearth_activities.is_activity_open()
+
+
+func get_inn_activity_positions() -> Dictionary:
+	if hearth_activities == null or not is_instance_valid(hearth_activities):
+		return {}
+	return hearth_activities.get_station_positions()
+
+
+func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
+	_activity_modal_suppressed = true
+	if pc != null:
+		pc.input_enabled = false
+	if not headless_mode():
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if caption_strip != null:
+		caption_strip.set_suppressed(true)
+	if hud != null:
+		var hlp: Variant = hud.get("_help")
+		if hlp is Control:
+			_help_before_activity_modal = (hlp as Control).visible
+			(hlp as Control).visible = false
+	_enforce_activity_modal_hud_suppression()
+	BarkLabel.set_all_visible(false)
+
+
+func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
+	_activity_modal_suppressed = false
+	var talking: bool = panel != null and bool(panel.visible)
+	var pause_open: bool = menu != null and bool(menu.visible)
+	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	if not talking and not pause_open and not world_modal:
+		if pc != null:
+			pc.input_enabled = not (bubble != null and bool(bubble.resting))
+		if caption_strip != null:
+			caption_strip.set_suppressed(false)
+		if hud != null:
+			var hlp: Variant = hud.get("_help")
+			if hlp is Control:
+				(hlp as Control).visible = _help_before_activity_modal
+			if hud.has_method(&"world_prompts"):
+				hud.world_prompts(true)
+			if pc != null and is_instance_valid(pc.actor):
+				hud.update_from(pc.actor, 0.0)
+		BarkLabel.set_all_visible(true)
+		if not headless_mode() and not _is_automated_test_run():
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_help_before_activity_modal = false
+
+
+func _enforce_activity_modal_hud_suppression() -> void:
+	if hud == null:
+		return
+	var pr: Variant = hud.get("_prompt")
+	if pr is Label:
+		(pr as Label).text = ""
+		(pr as Label).visible = false
+	var cr: Variant = hud.get("_cross")
+	if cr is Control:
+		(cr as Control).visible = false
+	var hlp: Variant = hud.get("_help")
+	if hlp is Control:
+		(hlp as Control).visible = false
+	var hzp: Variant = hud.get("_horizon_panel")
+	if hzp is Control:
+		(hzp as Control).visible = false
 
 
 func _enforce_world_modal_hud_suppression() -> void:
@@ -1658,6 +1810,7 @@ func _serialize_inn_state() -> Dictionary:
 		"stance": String(a.stance) if a != null else "guard",
 		"strongbox_taken": bool(takings.get("taken", false)),
 		"arrival_director": arrival_director.export_state_dict() if arrival_director != null else {},
+		"hearth_activities": hearth_activities.export_state_dict() if (hearth_activities != null and is_instance_valid(hearth_activities)) else {},
 	}
 
 
@@ -1714,6 +1867,8 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 		arrival_director.import_state_dict(d["arrival_director"] as Dictionary)
 		if hud != null:
 			hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
+	if hearth_activities != null and is_instance_valid(hearth_activities) and d.has("hearth_activities") and d["hearth_activities"] is Dictionary and not (d["hearth_activities"] as Dictionary).is_empty():
+		hearth_activities.import_state_dict(d["hearth_activities"] as Dictionary)
 	if world_hud != null and bubble != null and bubble.store != null:
 		_last_calendar_tick = int(bubble.store.tick)
 		world_hud.update_calendar_from_tick(_last_calendar_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
@@ -1761,8 +1916,9 @@ func _process(delta: float) -> void:
 	var talking: bool = panel != null and bool(panel.visible)
 	var pause_open: bool = menu != null and bool(menu.visible)
 	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
-	pc.input_enabled = not talking and not pause_open and not world_modal and not bubble.resting
-	if talking and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	var activity_open := is_inn_activity_open()
+	pc.input_enabled = not talking and not pause_open and not world_modal and not activity_open and not bubble.resting
+	if (talking or activity_open) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_dialogue_camera(talking)
 	if autosave_manager != null:
@@ -1775,6 +1931,17 @@ func _process(delta: float) -> void:
 		hud.update_from(a, delta)
 		if world_modal:
 			_enforce_world_modal_hud_suppression()
+		elif activity_open:
+			_enforce_activity_modal_hud_suppression()
+		elif not talking and not pause_open and not a.is_down():
+			var it_act := interaction()
+			if String(it_act.get("kind", "")) == "inn_activity":
+				var pr_lbl: Variant = hud.get("_prompt")
+				if pr_lbl is Label:
+					(pr_lbl as Label).text = "E  %s" % String(it_act.get("prompt_label", it_act.get("name", "")))
+					(pr_lbl as Label).visible = true
+					if hud.has_method(&"_sync_prompt_style"):
+						hud.call(&"_sync_prompt_style")
 	if world_hud != null and bubble != null and bubble.store != null:
 		var cur_tick := int(bubble.store.tick)
 		if cur_tick != _last_calendar_tick:
@@ -2261,11 +2428,29 @@ func interaction() -> Dictionary:
 			if facing_p > 0.45 and sc_p > best:
 				best = sc_p
 				out = {kind = prop_id, name = String(pr.get("label", prop_id)), dist = dist_p}
+	if out.is_empty() and hearth_activities != null and is_instance_valid(hearth_activities):
+		var st_hit := hearth_activities.find_targeted_station(eye, fwd)
+		if not st_hit.is_empty():
+			out = {
+				kind = "inn_activity",
+				station_id = String(st_hit.get("id", "")),
+				name = String(st_hit.get("short_label", "")),
+				prompt_label = String(st_hit.get("prompt_label", "")),
+				dist = float(st_hit.get("distance_m", 0.0)),
+			}
 	return out
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
+		return
+	if is_inn_activity_open():
+		var close_act := event.is_action_pressed(&"pause") \
+			or (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+			or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))
+		if close_act:
+			action_close_inn_activity()
+			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"pause"):
 		if (panel != null and panel.visible) or (world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())):
@@ -2314,6 +2499,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				send(&"use", {"target": "door:%d" % int(it.index)})
 			"hearth", "well", "thatch":
 				send(&"use", {"target": "prop:%s" % String(it.kind)})
+			"inn_activity":
+				action_open_inn_activity(String(it.get("station_id", "")), local_slot)
+			_:
+				if hearth_activities != null and is_instance_valid(hearth_activities):
+					var near_st := hearth_activities.find_nearest_station(pc.actor.global_position, 2.2)
+					if not near_st.is_empty():
+						action_open_inn_activity(String(near_st.get("id", "")), local_slot)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()
