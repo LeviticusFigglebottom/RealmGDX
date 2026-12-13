@@ -76,6 +76,8 @@ const WORLD_FALLBACK_ORDER: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_I
 
 var input_binder: InputBinder = null
 var prefs_store: ClientPrefsStore = null
+var theme_registry: ThemeRegistry = null
+var active_theme_id: String = "fantasy"
 var menu_node: MainMenu = null
 var active_world: Node = null
 var active_scene_id: String = ""
@@ -109,6 +111,7 @@ func _exit_tree() -> void:
 static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 	var out := {
 		"scene": "",
+		"theme": "",
 		"continue_latest": false,
 		"load_path": "",
 		"check_boot": false,
@@ -133,6 +136,13 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 			out["scene"] = raw.substr(8).strip_edges()
 		elif raw.begins_with("scene="):
 			out["scene"] = raw.substr(6).strip_edges()
+		elif raw == "--theme" and i + 1 < args.size():
+			i += 1
+			out["theme"] = String(args[i]).strip_edges().to_lower()
+		elif raw.begins_with("--theme="):
+			out["theme"] = raw.substr(8).strip_edges().to_lower()
+		elif raw.begins_with("theme="):
+			out["theme"] = raw.substr(6).strip_edges().to_lower()
 		elif raw == "--load" and i + 1 < args.size():
 			i += 1
 			out["load_path"] = String(args[i]).strip_edges()
@@ -275,11 +285,16 @@ func ensure_core_initialized() -> Dictionary:
 			input_binder.load_slot(slot)
 			input_binder.sync_from_client_prefs(slot, prefs_store)
 			input_binder.apply_slot_to_input_map(slot)
+		if theme_registry == null:
+			theme_registry = MainMenu.build_default_theme_registry()
+			if theme_registry != null and theme_registry.has_pack(active_theme_id):
+				theme_registry.switch_theme(active_theme_id)
 	return {
 		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 35 and input_binder.action_count() == 79,
 		"slot": slot,
 		"action_count": input_binder.action_count() if input_binder != null else 0,
 		"pref_count": prefs_store.pref_count() if prefs_store != null else 0,
+		"themes_registered": theme_registry.list_pack_ids() if theme_registry != null else [],
 	}
 
 
@@ -302,6 +317,10 @@ func start_launcher(opts: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "code": "missing_data", "error": data_err}
 
 	ensure_core_initialized()
+	var cli_theme := String(opts.get("theme", "")).strip_edges().to_lower()
+	if cli_theme != "" and theme_registry != null and theme_registry.has_pack(cli_theme):
+		theme_registry.switch_theme(cli_theme)
+		active_theme_id = cli_theme
 
 	if bool(opts.get("check_boot", false)):
 		_ensure_menu_mounted()
@@ -338,6 +357,7 @@ func start_launcher(opts: Dictionary = {}) -> Dictionary:
 		return start_world_from_config({
 			"mode": "cli_direct",
 			"scene": req_scene,
+			"theme_id": active_theme_id,
 			"slot": slot,
 		})
 
@@ -401,6 +421,7 @@ func run_boot_check() -> Dictionary:
 		"client_prefs_count": prefs_n,
 		"main_menu_ok": menu_ok,
 		"available_worlds": routes,
+		"themes_registered": theme_registry.list_pack_ids() if theme_registry != null else [],
 	}
 	last_boot_report = report
 	print("REALM_LAUNCHER_BOOT_CHECK %s data=%s chronicle=%s realm_voxel=%s input=%d/%d prefs=%d menu=%s slot=%d worlds=%s" % [
@@ -451,9 +472,12 @@ func _ensure_menu_mounted() -> MainMenu:
 	inst.enable_backdrop = enable_menu_backdrop
 	inst.prefs_store = prefs_store
 	inst.input_binder = input_binder
+	inst.theme_registry = theme_registry
+	inst.active_theme_id = active_theme_id
 
 	inst.start_world.connect(_on_menu_start_world)
 	inst.load_world.connect(_on_menu_load_world)
+	inst.theme_selected.connect(_on_menu_theme_selected)
 	inst.quit_requested.connect(_on_menu_quit_requested)
 
 	_menu_canvas.add_child(inst)
@@ -554,6 +578,14 @@ func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
 	load_world_from_save(save_path, header)
 
 
+func _on_menu_theme_selected(theme_id: String, _pack: Dictionary) -> void:
+	var norm := theme_id.strip_edges().to_lower()
+	if norm != "":
+		active_theme_id = norm
+		if theme_registry != null and theme_registry.has_pack(norm):
+			theme_registry.switch_theme(norm)
+
+
 func _on_menu_quit_requested() -> void:
 	_teardown_active_world()
 	if auto_quit_on_exit and get_tree() != null:
@@ -583,6 +615,20 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 		route_error.emit("missing_world", String(route["reason"]))
 		return {"ok": false, "code": "missing_world", "error": String(route["reason"])}
 
+	var saved_theme := String(hdr.get("theme_id", "")).strip_edges().to_lower()
+	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
+	if (saved_theme == "" or saved_theme == "fantasy") and chunks_by_tag.has("TRVL"):
+		var trvl_secs: Dictionary = (chunks_by_tag["TRVL"] as Dictionary).get("decoded_sections", {})
+		var sh_key := str(SaveGame.SHARED_SECTION)
+		if trvl_secs.has(sh_key) and trvl_secs[sh_key] is Dictionary:
+			var vs_v: Variant = (trvl_secs[sh_key] as Dictionary).get("valley_state", {})
+			if vs_v is Dictionary:
+				var trvl_theme := String((vs_v as Dictionary).get("theme_id", "")).strip_edges().to_lower()
+				if trvl_theme != "":
+					saved_theme = trvl_theme
+	if saved_theme == "":
+		saved_theme = "fantasy"
+
 	world_load_requested.emit(save_path, hdr, route)
 	var session_cfg := {
 		"ok": true,
@@ -591,7 +637,7 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 		"save_path": save_path,
 		"header": hdr,
 		"seed": int(hdr.get("world_seed", 1)),
-		"theme_id": String(hdr.get("theme_id", "fantasy")),
+		"theme_id": saved_theme,
 		"slot": slot,
 	}
 	return start_world_from_config(session_cfg)
@@ -605,6 +651,15 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 	ensure_core_initialized()
 
 	var cfg := session_config.duplicate(true)
+	var req_theme := String(cfg.get("theme_id", active_theme_id)).strip_edges().to_lower()
+	if req_theme == "":
+		req_theme = "fantasy"
+	if theme_registry != null and theme_registry.has_pack(req_theme):
+		theme_registry.switch_theme(req_theme)
+		active_theme_id = req_theme
+	elif theme_registry != null and theme_registry.has_pack(active_theme_id):
+		req_theme = active_theme_id
+	cfg["theme_id"] = req_theme
 	if saves_root != "" and not cfg.has("saves_root"):
 		cfg["saves_root"] = saves_root
 	if prefs_dir != "" and not cfg.has("prefs_dir"):
@@ -703,6 +758,10 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 		world_inst.set("prefs_dir", prefs_dir)
 	if _has_property(world_inst, "return_to_menu_callback"):
 		world_inst.set("return_to_menu_callback", Callable(self, &"return_to_menu"))
+	if _has_property(world_inst, "active_theme_id"):
+		world_inst.set("active_theme_id", String(cfg.get("theme_id", active_theme_id)))
+	if theme_registry != null and _has_property(world_inst, "theme_registry"):
+		world_inst.set("theme_registry", theme_registry)
 	if _has_property(world_inst, "session_config"):
 		world_inst.set("session_config", cfg.duplicate(true))
 	if world_inst.has_method(&"apply_session_config"):
@@ -756,6 +815,18 @@ func _attach_world_return_hook(world_inst: Node) -> void:
 	var dlg_v: Variant = world_inst.get("panel")
 	if dlg_v is DialoguePanel and (dlg_v as DialoguePanel).has_method(&"bind_input"):
 		(dlg_v as DialoguePanel).bind_input(input_binder, slot)
+
+	# Forward active M10 ThemeRegistry & theme_id onto WorldHudOrchestrator (Valley, Hamlet, or Inn).
+	var orch_v: Variant = world_inst.get("hud_orchestrator")
+	if not (orch_v is WorldHudOrchestrator):
+		orch_v = world_inst.get("world_hud")
+	if orch_v is WorldHudOrchestrator:
+		var orch := orch_v as WorldHudOrchestrator
+		if theme_registry != null and orch.has_method(&"bind_theme_registry"):
+			orch.call(&"bind_theme_registry", theme_registry, String(active_session_config.get("theme_id", active_theme_id)))
+		var sb_v: Variant = world_inst.get("sound_bank")
+		if sb_v is SoundBank and orch.has_method(&"bind_sound_bank"):
+			orch.call(&"bind_sound_bank", sb_v as SoundBank)
 
 	# Inject a clean "MAIN MENU" action button into InnEvening / HamletDemo PauseMenus when launched via RealmLauncher.
 	var inn_pm: Variant = world_inst.get("menu")

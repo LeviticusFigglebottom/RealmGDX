@@ -76,6 +76,7 @@ var _all_sliders: Array[HSlider] = []
 var _all_options: Array[OptionButton] = []
 var _resume_btn: Button
 var _rest_btn: Button
+var _photo_btn: Button
 var _quit_btn: Button
 var _was_captured := false
 var keep_barks := false            # control `keepbarks` (F3 must FAIL): leave 3D barks visible behind the modal
@@ -399,6 +400,12 @@ func _build() -> void:
 	_rest_btn.pressed.connect(_rest)
 	row.add_child(_rest_btn)
 
+	_photo_btn = Button.new()
+	_photo_btn.name = "PhotoModeButton"
+	_photo_btn.text = "PHOTO MODE"
+	_photo_btn.pressed.connect(_open_photo_mode)
+	row.add_child(_photo_btn)
+
 	_quit_btn = Button.new()
 	_quit_btn.name = "QuitButton"
 	_quit_btn.text = "QUIT"
@@ -601,7 +608,27 @@ func _rest() -> void:
 		scene.send(&"request_compression", {"factor": 60.0, "until": "evening"})
 
 
+func _open_photo_mode() -> void:
+	close()
+	if scene == null:
+		return
+	var orch: Variant = scene.get("world_hud")
+	if orch == null:
+		orch = scene.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator:
+		(orch as WorldHudOrchestrator).enter_photo_mode()
+
+
 func _unhandled_input(e: InputEvent) -> void:
+	if not visible and scene != null:
+		var orch: Variant = scene.get("world_hud")
+		if orch == null:
+			orch = scene.get("hud_orchestrator")
+		if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_photo_mode_open():
+			if e.is_action_pressed(&"menu_back") or e.is_action_pressed(&"pause"):
+				(orch as WorldHudOrchestrator).exit_photo_mode()
+				get_viewport().set_input_as_handled()
+				return
 	if visible and (e.is_action_pressed(&"menu_back") or e.is_action_pressed(&"pause")):
 		close()
 		get_viewport().set_input_as_handled()

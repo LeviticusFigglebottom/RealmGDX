@@ -22,7 +22,10 @@ signal start_world(session_config: Dictionary)
 signal load_world(save_path: String, header: Dictionary)
 signal prefs_changed(slot: int, key: String, value: Variant)
 signal screen_changed(screen_name: String)
+signal theme_selected(theme_id: String, pack: Dictionary)
 signal quit_requested()
+
+const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -59,6 +62,8 @@ var prefs_store: ClientPrefsStore
 var schema_config: M6SchemaConfig
 var watch_mode: M6WatchMode
 var spawn_picker: M6SpawnPicker
+var theme_registry: ThemeRegistry
+var active_theme_id: String = "fantasy"
 
 var current_screen: String = SCREEN_TITLE
 var current_wizard_step: int = 0
@@ -76,6 +81,7 @@ var spawn_ui_handle: Dictionary = {}
 
 var _neutral_theme: Theme = null
 var _vellum_theme: Theme = null
+var _active_theme_ui: Theme = null
 var _seed_roll_counter: int = 0
 var _initialized: bool = false
 var _last_viewport_h: int = 900
@@ -98,6 +104,7 @@ var _quick_inn_btn: Button = null
 var _continue_btn: Button = null
 var _continue_sub_lbl: Label = null
 var _load_btn: Button = null
+var _title_card_eyebrow: Label = null
 var _title_card_title: Label = null
 var _title_card_pitch: Label = null
 var _title_card_stats: Label = null
@@ -113,6 +120,13 @@ var _wizard_status_lbl: Label = null
 var _seed_spin: SpinBox = null
 var _preset_forecast_lbl: Label = null
 var _preset_cards_buttons: Dictionary = {}
+var _theme_cards_buttons: Dictionary = {}
+var _theme_preview_panel: PanelContainer = null
+var _theme_preview_eyebrow: Label = null
+var _theme_preview_title: Label = null
+var _theme_preview_desc: Label = null
+var _theme_preview_meta: Label = null
+var _theme_preview_swatches: HBoxContainer = null
 
 var _load_view: PanelContainer = null
 var _load_list_vb: VBoxContainer = null
@@ -170,7 +184,17 @@ func ensure_initialized() -> void:
 	if spawn_picker == null:
 		spawn_picker = M6SpawnPicker.new()
 
-	# 2. Build live UiSkin themes ("neutral" for menu chrome + "hearthfolk" for world preview card)
+	if theme_registry == null:
+		theme_registry = build_default_theme_registry()
+	if theme_registry != null:
+		if not theme_registry.has_pack(active_theme_id):
+			var ids := registered_theme_ids()
+			active_theme_id = ids[0] if not ids.is_empty() else "fantasy"
+		if theme_registry.has_pack(active_theme_id):
+			theme_registry.switch_theme(active_theme_id)
+	schema_config.theme_id = active_theme_id
+
+	# 2. Build live UiSkin themes ("neutral" for menu chrome + active theme skin for world preview card)
 	_rebuild_themes()
 
 	# 3. Build scene hierarchy
@@ -215,14 +239,71 @@ func _apply_responsive_title_sizing() -> void:
 		_quick_inn_btn.text = "Sunken Flagon" if compact else "The Sunken Flagon"
 
 
-func _rebuild_themes() -> void:
+## Builds the canonical multi-theme ThemeRegistry (Fantasy + Prehistoric + optional Steampunk auto-discovery).
+static func build_default_theme_registry() -> ThemeRegistry:
+	var reg := ThemeRegistry.new()
+	var fantasy_pack := FantasyThemeAdapter.build_pack()
+	if not fantasy_pack.is_empty():
+		reg.register_pack(fantasy_pack)
+	PrehistoricThemePack.register_into(reg)
+	if ResourceLoader.exists(STEAMPUNK_PACK_PATH):
+		var sp_res: Variant = ResourceLoader.load(STEAMPUNK_PACK_PATH)
+		if sp_res is Script:
+			var sp_scr := sp_res as Script
+			if sp_scr.has_method(&"register_into"):
+				sp_scr.call(&"register_into", reg)
+			elif sp_scr.has_method(&"build_pack"):
+				var sp_pack: Variant = sp_scr.call(&"build_pack")
+				if sp_pack is Dictionary and not (sp_pack as Dictionary).is_empty():
+					reg.register_pack(sp_pack as Dictionary)
+	if reg.has_pack("fantasy"):
+		reg.switch_theme("fantasy")
+	return reg
+
+
+## Returns registered theme IDs in canonical display order (`fantasy`, `prehistoric`, then sorted extras).
+func registered_theme_ids() -> Array[String]:
+	if theme_registry == null:
+		return ["fantasy"]
+	var raw := theme_registry.list_pack_ids()
+	var out: Array[String] = []
+	for preferred: String in ["fantasy", "prehistoric", "steampunk"]:
+		if preferred in raw:
+			out.append(preferred)
+	for tid: String in raw:
+		if not (tid in out):
+			out.append(tid)
+	return out
+
+
+func _effective_text_scale() -> float:
 	var tscale := 1.0
 	if prefs_store != null:
 		var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
 		if (ts_v is float or ts_v is int) and not (ts_v is bool):
 			tscale = clampf(float(ts_v), 0.75, 1.50)
+	return tscale
+
+
+func _build_theme_ui_for_pack(pack: Dictionary, tscale: float = -1.0) -> Theme:
+	var eff_scale := tscale if tscale > 0.0 else _effective_text_scale()
+	var pid := String(pack.get("id", "fantasy"))
+	if pid == "fantasy":
+		return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
+	var skin_v: Variant = pack.get("ui_skin", {})
+	if skin_v is Dictionary and not (skin_v as Dictionary).is_empty():
+		return UiSkin.build_theme_from_spec(skin_v as Dictionary, eff_scale, _last_viewport_h)
+	return UiSkin.build_theme("hearthfolk", eff_scale, _last_viewport_h)
+
+
+func _rebuild_themes() -> void:
+	var tscale := _effective_text_scale()
 	_neutral_theme = UiSkin.build_theme("neutral", tscale, _last_viewport_h)
 	_vellum_theme = UiSkin.build_theme("hearthfolk", tscale, _last_viewport_h)
+	if theme_registry != null and theme_registry.has_pack(active_theme_id):
+		_active_theme_ui = _build_theme_ui_for_pack(theme_registry.get_pack(active_theme_id), tscale)
+	else:
+		_active_theme_ui = _vellum_theme
 	theme = _neutral_theme
 	if _title_view != null:
 		var nav_panel := _title_view.get_node_or_null("NavPanel")
@@ -230,10 +311,50 @@ func _rebuild_themes() -> void:
 			(nav_panel as Control).theme = _neutral_theme
 		var card_panel := _title_view.get_node_or_null("WorldPreviewCard")
 		if card_panel is Control:
-			(card_panel as Control).theme = _vellum_theme
+			(card_panel as Control).theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
 	for p: PanelContainer in [_new_game_view, _load_view, _settings_view, _credits_view]:
 		if p != null:
 			p.theme = _neutral_theme
+	if _theme_preview_panel != null and is_instance_valid(_theme_preview_panel):
+		_theme_preview_panel.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
+
+
+## Switches the active world theme live (updating ThemeRegistry, SchemaConfig, preview UiSkin, and Title card).
+func select_theme(theme_id: String) -> Dictionary:
+	ensure_initialized()
+	var norm := theme_id.strip_edges().to_lower()
+	if theme_registry == null or not theme_registry.has_pack(norm):
+		return {"ok": false, "error": "unknown_theme:%s" % norm, "active_theme_id": active_theme_id}
+	var sw := theme_registry.switch_theme(norm)
+	if not bool(sw.get("ok", false)):
+		return sw
+	active_theme_id = norm
+	schema_config.theme_id = norm
+	var pack := theme_registry.get_pack(norm)
+	_active_theme_ui = _build_theme_ui_for_pack(pack)
+	if _title_view != null:
+		var card_panel := _title_view.find_child("WorldPreviewCard", true, false)
+		if card_panel is Control:
+			(card_panel as Control).theme = _active_theme_ui
+	_refresh_title_card()
+	for tid_k in _theme_cards_buttons.keys():
+		var b: Button = _theme_cards_buttons[tid_k]
+		if is_instance_valid(b):
+			var is_sel := (String(tid_k) == norm)
+			b.set_pressed_no_signal(is_sel)
+			b.text = "Active Theme" if is_sel else ("Select %s" % String(tid_k).capitalize())
+	_refresh_wizard_theme_preview()
+	if _wizard_status_lbl != null and is_instance_valid(_wizard_status_lbl) and current_wizard_step == 0:
+		_wizard_status_lbl.text = "Active Theme: %s (%s)" % [String(pack.get("name", norm.capitalize())), norm]
+	theme_selected.emit(norm, pack)
+	var ui_skin_d: Dictionary = pack.get("ui_skin", {}) as Dictionary
+	return {
+		"ok": true,
+		"theme_id": norm,
+		"name": String(pack.get("name", norm)),
+		"ui_skin_id": String(ui_skin_d.get("id", "")),
+		"registry_hash": String(pack.get("registry_hash", "")),
+	}
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -311,11 +432,15 @@ func launch_world_scene(scene_id: String, extra_cfg: Dictionary = {}) -> Diction
 	var norm := scene_id.strip_edges().to_lower()
 	if norm.is_empty():
 		norm = "valley"
+	var active_pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
+	schema_config.theme_id = active_theme_id
 	var session_config := {
 		"ok": true,
 		"mode": "quick_launch",
 		"scene": norm,
-		"theme_id": schema_config.theme_id,
+		"theme_id": active_theme_id,
+		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
+		"theme_registry_hash": String(active_pack.get("registry_hash", "")),
 		"preset": schema_config.active_preset_id,
 		"seed": schema_config.active_seed,
 		"overrides": schema_config.get_user_overrides(),
@@ -439,11 +564,15 @@ func launch_new_world() -> Dictionary:
 	if not bool(join_res.get("ok", false)):
 		return join_res
 
+	var active_pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
+	schema_config.theme_id = active_theme_id
 	var session_config := {
 		"ok": true,
 		"mode": "new_game",
 		"scene": "valley",
-		"theme_id": schema_config.theme_id,
+		"theme_id": active_theme_id,
+		"theme_name": String(active_pack.get("name", active_theme_id.capitalize())),
+		"theme_registry_hash": String(active_pack.get("registry_hash", "")),
 		"preset": schema_config.active_preset_id,
 		"seed": schema_config.active_seed,
 		"overrides": schema_config.get_user_overrides(),
@@ -534,6 +663,7 @@ func refresh_save_discovery() -> Array[Dictionary]:
 			"header": hdr,
 			"label": str(hdr.get("label", path.get_file().get_basename())),
 			"world_id": str(hdr.get("world_id", "")),
+			"theme_id": str(hdr.get("theme_id", "fantasy")),
 			"world_seed": int(hdr.get("world_seed", 0)),
 			"tick": int(hdr.get("tick", 0)),
 			"save_kind": kind_str,
@@ -822,7 +952,7 @@ func _build_title_view() -> void:
 
 	var card := PanelContainer.new()
 	card.name = "WorldPreviewCard"
-	card.theme = _vellum_theme
+	card.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card_wrap.add_child(card)
 
@@ -834,6 +964,7 @@ func _build_title_view() -> void:
 	c_eye.text = "BEGIN HERE · FEATURED WORLD PRESET"
 	c_eye.theme_type_variation = &"SectionLabel"
 	card_vb.add_child(c_eye)
+	_title_card_eyebrow = c_eye
 
 	_title_card_title = Label.new()
 	_title_card_title.theme_type_variation = &"TitleLabel"
@@ -941,12 +1072,16 @@ func _refresh_title_card() -> void:
 	if _title_card_title == null:
 		return
 	var pd := schema_config.get_preset(schema_config.active_preset_id)
+	var pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
+	var t_name := String(pack.get("name", active_theme_id.capitalize()))
+	if _title_card_eyebrow != null:
+		_title_card_eyebrow.text = "BEGIN HERE · FEATURED WORLD PRESET" if active_theme_id == "fantasy" else ("THEME: %s · FEATURED PRESET" % active_theme_id.to_upper())
 	_title_card_title.text = String(pd.get("label", "Old Empire"))
 	_title_card_pitch.text = String(pd.get("pitch", "Watch kingdoms rise and fall, then jump into any town and live inside the chronicle."))
-	_title_card_stats.text = "%d Presets · %d Schema Rules across %d Groups · Seed %d" % [
+	_title_card_stats.text = "%s · %d Presets · %d Schema Rules · Seed %d" % [
+		t_name,
 		schema_config.preset_order.size(),
 		schema_config.knobs_ordered.size(),
-		schema_config.groups_ordered.size(),
 		schema_config.active_seed,
 	]
 	if not latest_valid_save.is_empty():
@@ -1066,6 +1201,13 @@ func _rebuild_wizard_step_body() -> void:
 	watch_ui_handle.clear()
 	spawn_ui_handle.clear()
 	_preset_cards_buttons.clear()
+	_theme_cards_buttons.clear()
+	_theme_preview_panel = null
+	_theme_preview_eyebrow = null
+	_theme_preview_title = null
+	_theme_preview_desc = null
+	_theme_preview_meta = null
+	_theme_preview_swatches = null
 
 	match current_wizard_step:
 		0:
@@ -1080,56 +1222,256 @@ func _rebuild_wizard_step_body() -> void:
 			_build_wizard_spawn_step()
 
 
+static func _extract_theme_swatch_hexes(pack: Dictionary) -> Array[String]:
+	var ui_skin: Dictionary = pack.get("ui_skin", {}) as Dictionary
+	var spec := UiSkin._resolve_spec_colors(ui_skin.duplicate(true)) if not ui_skin.is_empty() else UiSkin.get_skin_spec("hearthfolk")
+	var out: Array[String] = []
+	for k: String in ["ground_hex", "ink_hex", "accent_hex", "metal_hex"]:
+		var hx := String(spec.get(k, "#888888"))
+		if hx != "":
+			out.append(hx)
+	return out
+
+
+static func _theme_tagline_for_pack(pack: Dictionary) -> String:
+	var ui_skin: Dictionary = pack.get("ui_skin", {}) as Dictionary
+	var motif := String(ui_skin.get("motif_note", "")).strip_edges()
+	var pid := String(pack.get("id", "fantasy"))
+	if pid == "fantasy":
+		return "Low-fantasy medieval realms, eleven distinct cultures, coin markets, arcane & litany magic, and a living chronicle from foundation to ruin."
+	if motif != "":
+		return motif
+	var wt: Dictionary = pack.get("world_terms", {}) as Dictionary
+	var cur: Dictionary = pack.get("currency", {}) as Dictionary
+	var mag: Dictionary = pack.get("magic", {}) as Dictionary
+	return "%s governed by %s, %s exchange, and %s." % [
+		String(wt.get("polity_plural", "realms")).capitalize(),
+		String(wt.get("rule_system", "customs")),
+		String(cur.get("mode", "barter")),
+		String(mag.get("practice_name", "ritual traditions")),
+	]
+
+
+static func _add_swatch_strip(parent: HBoxContainer, hexes: Array[String]) -> void:
+	for c in parent.get_children():
+		c.queue_free()
+	var labels: Array[String] = ["Ground", "Ink", "Accent", "Metal"]
+	for i in range(mini(hexes.size(), labels.size())):
+		var sw_box := HBoxContainer.new()
+		sw_box.add_theme_constant_override(&"separation", 5)
+		sw_box.rotation = 0.0
+		parent.add_child(sw_box)
+
+		var chip := ColorRect.new()
+		chip.color = Color.html(hexes[i])
+		chip.custom_minimum_size = Vector2(18, 14)
+		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip.rotation = 0.0
+		sw_box.add_child(chip)
+
+		var lbl := Label.new()
+		lbl.text = "%s %s" % [labels[i], hexes[i]]
+		lbl.theme_type_variation = &"SubtitleLabel"
+		lbl.add_theme_font_size_override(&"font_size", 13)
+		lbl.rotation = 0.0
+		sw_box.add_child(lbl)
+
+
 func _build_wizard_theme_step() -> void:
-	_wizard_status_lbl.text = "Active Theme: Fantasy (data/themes/fantasy)"
+	var theme_ids := registered_theme_ids()
+	var cur_pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
+	_wizard_status_lbl.text = "Active Theme: %s (%s) · %d themes registered" % [
+		String(cur_pack.get("name", active_theme_id.capitalize())),
+		active_theme_id,
+		theme_ids.size(),
+	]
+
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override(&"separation", 12)
+	vb.rotation = 0.0
 	_wizard_body.add_child(vb)
 
 	var intro := Label.new()
-	intro.text = "Select a world theme. Every theme supplies its own biomes, cultures, UI skins, documents, and world rules."
+	intro.text = "Select a world theme. Every theme supplies its own live UiSkin, currency/exchange model, goods, polities, structures, and rituals on the unchanged core engine."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.rotation = 0.0
 	vb.add_child(intro)
 
 	var grid := HBoxContainer.new()
+	grid.name = "ThemeCardGrid"
 	grid.add_theme_constant_override(&"separation", 16)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.rotation = 0.0
 	vb.add_child(grid)
 
-	var fantasy_card := PanelContainer.new()
-	fantasy_card.theme_type_variation = &"InnerRecessPanel"
-	fantasy_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_child(fantasy_card)
-	var fvb := VBoxContainer.new()
-	fvb.add_theme_constant_override(&"separation", 6)
-	fantasy_card.add_child(fvb)
+	_theme_cards_buttons.clear()
+	for tid: String in theme_ids:
+		var pack := theme_registry.get_pack(tid) if theme_registry != null else {}
+		if pack.is_empty():
+			continue
+		var card_theme := _build_theme_ui_for_pack(pack)
+		var card := PanelContainer.new()
+		card.name = "ThemeCard_" + tid
+		card.theme = card_theme
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		card.rotation = 0.0
+		grid.add_child(card)
 
-	var f_tag := Label.new()
-	f_tag.text = "SELECTED THEME · DATA/THEMES/FANTASY"
-	f_tag.theme_type_variation = &"SectionLabel"
-	fvb.add_child(f_tag)
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override(&"separation", 7)
+		cvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cvb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		cvb.rotation = 0.0
+		card.add_child(cvb)
 
-	var f_title := Label.new()
-	f_title.text = "Fantasy"
-	f_title.theme_type_variation = &"TitleLabel"
-	fvb.add_child(f_title)
+		var ui_skin_d: Dictionary = pack.get("ui_skin", {}) as Dictionary
+		var cur_d: Dictionary = pack.get("currency", {}) as Dictionary
+		var mag_d: Dictionary = pack.get("magic", {}) as Dictionary
+		var wt_d: Dictionary = pack.get("world_terms", {}) as Dictionary
+		var goods_items: Array = (pack.get("goods", {}) as Dictionary).get("items", []) as Array
 
-	var f_desc := Label.new()
-	f_desc.text = "Low-fantasy medieval realms, eleven distinct cultures, faction politics, dynamic economies, and a simulated chronicle from foundation to ruin."
-	f_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fvb.add_child(f_desc)
+		var tag_lbl := Label.new()
+		var skin_disp := String(ui_skin_d.get("display_name", ui_skin_d.get("id", tid))).to_upper()
+		tag_lbl.text = "%s · %s EXCHANGE" % [skin_disp, String(cur_d.get("mode", "coin")).to_upper()]
+		tag_lbl.theme_type_variation = &"SectionLabel"
+		tag_lbl.rotation = 0.0
+		cvb.add_child(tag_lbl)
 
-	var f_meta := Label.new()
-	f_meta.theme_type_variation = &"SubtitleLabel"
-	f_meta.text = "Schema v%d · %d Knobs · %d Groups · %d Presets · %d Biomes · 13 Live UI Skins" % [
+		var title_lbl := Label.new()
+		title_lbl.text = String(pack.get("name", tid.capitalize()))
+		title_lbl.theme_type_variation = &"TitleLabel"
+		title_lbl.add_theme_font_size_override(&"font_size", 24)
+		title_lbl.rotation = 0.0
+		cvb.add_child(title_lbl)
+
+		var desc_lbl := Label.new()
+		desc_lbl.text = _theme_tagline_for_pack(pack)
+		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		desc_lbl.add_theme_font_size_override(&"font_size", 15)
+		desc_lbl.rotation = 0.0
+		cvb.add_child(desc_lbl)
+
+		var sw_row := HBoxContainer.new()
+		sw_row.add_theme_constant_override(&"separation", 10)
+		sw_row.rotation = 0.0
+		_add_swatch_strip(sw_row, _extract_theme_swatch_hexes(pack))
+		cvb.add_child(sw_row)
+
+		var meta_lbl := Label.new()
+		meta_lbl.theme_type_variation = &"SubtitleLabel"
+		meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		meta_lbl.add_theme_font_size_override(&"font_size", 14)
+		meta_lbl.text = "%d Goods · %s (%s) · Practice: %s · Shelter: %s / %s / %s" % [
+			goods_items.size(),
+			String(wt_d.get("polity_plural", "realms")).capitalize(),
+			String(wt_d.get("leader", "leader")),
+			String(mag_d.get("practice_name", "Arcane")),
+			String(wt_d.get("shelter", "cottage")),
+			String(wt_d.get("dwelling", "hall")),
+			String(wt_d.get("shrine", "shrine")),
+		]
+		meta_lbl.rotation = 0.0
+		cvb.add_child(meta_lbl)
+
+		var spacer := Control.new()
+		spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		spacer.rotation = 0.0
+		cvb.add_child(spacer)
+
+		var btn := Button.new()
+		btn.name = "ThemeSelectButton_" + tid
+		btn.toggle_mode = true
+		var is_sel := (tid == active_theme_id)
+		btn.button_pressed = is_sel
+		btn.text = "Active Theme" if is_sel else ("Select %s" % tid.capitalize())
+		btn.theme_type_variation = &"PrimaryButton"
+		btn.custom_minimum_size = Vector2(0, 38)
+		btn.rotation = 0.0
+		var target_tid := tid
+		btn.pressed.connect(func() -> void: select_theme(target_tid))
+		cvb.add_child(btn)
+		_theme_cards_buttons[tid] = btn
+
+	# Live Active Theme Preview Strip styled with the currently selected theme's UiSkin
+	_theme_preview_panel = PanelContainer.new()
+	_theme_preview_panel.name = "ActiveThemePreview"
+	_theme_preview_panel.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
+	_theme_preview_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_theme_preview_panel.rotation = 0.0
+	vb.add_child(_theme_preview_panel)
+
+	var pvb := VBoxContainer.new()
+	pvb.add_theme_constant_override(&"separation", 5)
+	pvb.rotation = 0.0
+	_theme_preview_panel.add_child(pvb)
+
+	_theme_preview_eyebrow = Label.new()
+	_theme_preview_eyebrow.theme_type_variation = &"SectionLabel"
+	_theme_preview_eyebrow.rotation = 0.0
+	pvb.add_child(_theme_preview_eyebrow)
+
+	_theme_preview_title = Label.new()
+	_theme_preview_title.theme_type_variation = &"TitleLabel"
+	_theme_preview_title.add_theme_font_size_override(&"font_size", 20)
+	_theme_preview_title.rotation = 0.0
+	pvb.add_child(_theme_preview_title)
+
+	_theme_preview_desc = Label.new()
+	_theme_preview_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_theme_preview_desc.add_theme_font_size_override(&"font_size", 15)
+	_theme_preview_desc.rotation = 0.0
+	pvb.add_child(_theme_preview_desc)
+
+	_theme_preview_swatches = HBoxContainer.new()
+	_theme_preview_swatches.add_theme_constant_override(&"separation", 12)
+	_theme_preview_swatches.rotation = 0.0
+	pvb.add_child(_theme_preview_swatches)
+
+	_theme_preview_meta = Label.new()
+	_theme_preview_meta.theme_type_variation = &"SubtitleLabel"
+	_theme_preview_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_theme_preview_meta.add_theme_font_size_override(&"font_size", 14)
+	_theme_preview_meta.rotation = 0.0
+	pvb.add_child(_theme_preview_meta)
+
+	_refresh_wizard_theme_preview()
+
+
+func _refresh_wizard_theme_preview() -> void:
+	if _theme_preview_panel == null or not is_instance_valid(_theme_preview_panel):
+		return
+	var pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
+	if pack.is_empty():
+		return
+	_theme_preview_panel.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
+	var ui_skin_d: Dictionary = pack.get("ui_skin", {}) as Dictionary
+	var cur_d: Dictionary = pack.get("currency", {}) as Dictionary
+	var goods_items: Array = (pack.get("goods", {}) as Dictionary).get("items", []) as Array
+	var good_names: Array[String] = []
+	for gi in range(mini(4, goods_items.size())):
+		good_names.append(String((goods_items[gi] as Dictionary).get("name", "")))
+	_theme_preview_eyebrow.text = "LIVE THEME PREVIEW · SKIN '%s' · HASH %s" % [
+		String(ui_skin_d.get("id", active_theme_id)),
+		String(pack.get("registry_hash", "")).substr(0, 12),
+	]
+	_theme_preview_title.text = "%s (%s)" % [
+		String(pack.get("name", active_theme_id.capitalize())),
+		String(ui_skin_d.get("display_name", "Realm Skin")),
+	]
+	_theme_preview_desc.text = _theme_tagline_for_pack(pack)
+	_add_swatch_strip(_theme_preview_swatches, _extract_theme_swatch_hexes(pack))
+	_theme_preview_meta.text = "Exchange: %s (%s) · Staples: %s · Schema v%d (%d knobs, %d presets)" % [
+		String(cur_d.get("mode", "coin")).capitalize(),
+		String(cur_d.get("unit_plural", "coins")),
+		", ".join(good_names),
 		schema_config.schema_version,
 		schema_config.knobs_ordered.size(),
-		schema_config.groups_ordered.size(),
 		schema_config.preset_order.size(),
-		schema_config.biome_ids.size(),
 	]
-	fvb.add_child(f_meta)
 
 
 func _build_wizard_preset_step() -> void:
@@ -1425,8 +1767,9 @@ func _rebuild_load_list_ui() -> void:
 		var meta_lbl := Label.new()
 		meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if ok:
-			meta_lbl.text = "%s · Seed %d · %s · %s · %d player slot%s" % [
+			meta_lbl.text = "%s · Theme %s · Seed %d · %s · %s · %d player slot%s" % [
 				String(entry["world_id"]),
+				String(entry.get("theme_id", "fantasy")).capitalize(),
 				int(entry["world_seed"]),
 				MenuFormat.format_calendar_tick(int(entry["tick"])),
 				String(entry["save_kind"]).capitalize(),

@@ -27,6 +27,7 @@ var _btn_resume: Button
 var _btn_history: Button
 var _btn_time: Button
 var _btn_camera: Button
+var _btn_photo: Button
 var _btn_quit: Button
 var _sens: HSlider
 var _sens_label: Label
@@ -237,6 +238,9 @@ func _build() -> void:
 	v.add_child(_btn_time)
 	_btn_camera = _make_button("Toggle 1st / 3rd Person Camera", _on_toggle_camera)
 	v.add_child(_btn_camera)
+	_btn_photo = _make_button("Photo Mode", _on_photo_mode)
+	_btn_photo.name = "PhotoModeButton"
+	v.add_child(_btn_photo)
 
 	var actions_row := HBoxContainer.new()
 	actions_row.name = "HamletPauseActions"
@@ -400,6 +404,17 @@ func _on_toggle_camera() -> void:
 		refresh()
 
 
+func _on_photo_mode() -> void:
+	close(false)
+	if demo == null:
+		return
+	var orch: Variant = demo.get("world_hud")
+	if orch == null:
+		orch = demo.get("hud_orchestrator")
+	if orch is WorldHudOrchestrator:
+		(orch as WorldHudOrchestrator).enter_photo_mode()
+
+
 func _on_quit() -> void:
 	get_tree().paused = false
 	get_tree().quit(0)
@@ -408,6 +423,15 @@ func _on_quit() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if demo == null:
 		return
+	if not visible:
+		var orch: Variant = demo.get("world_hud")
+		if orch == null:
+			orch = demo.get("hud_orchestrator")
+		if orch is WorldHudOrchestrator and (orch as WorldHudOrchestrator).is_photo_mode_open():
+			if event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause"):
+				(orch as WorldHudOrchestrator).exit_photo_mode()
+				get_viewport().set_input_as_handled()
+				return
 	var want_toggle := false
 	if visible:
 		want_toggle = event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"pause")

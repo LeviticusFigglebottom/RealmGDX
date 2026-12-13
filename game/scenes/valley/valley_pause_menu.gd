@@ -10,6 +10,7 @@ var text_scale: float = 1.0
 var _panel: PanelContainer
 var _title: Label
 var _status: Label
+var _btn_photo: Button
 var _btn_main_menu: Button
 var _was_captured := false
 
@@ -106,6 +107,16 @@ func _build() -> void:
 	v.add_child(_make_button("Toggle 1st / 3rd Person Camera [V]", func() -> void:
 		if scene != null: scene.toggle_camera_view()
 		refresh()))
+	_btn_photo = _make_button("Photo Mode", func() -> void:
+		close(false)
+		if scene != null and scene.has_method(&"action_toggle_photo_mode"):
+			scene.call(&"action_toggle_photo_mode", true)
+		elif scene != null:
+			var orch: Variant = scene.get("hud_orchestrator")
+			if orch is WorldHudOrchestrator:
+				(orch as WorldHudOrchestrator).enter_photo_mode())
+	_btn_photo.name = "PhotoModeButton"
+	v.add_child(_btn_photo)
 	_btn_main_menu = _make_button("Return to Main Menu", func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"request_return_to_menu"):
@@ -144,10 +155,13 @@ func refresh() -> void:
 		return
 	var sname: String = scene.session.settlement_name()
 	_title.text = "Paused — %s" % sname
-	_status.text = "%s  |  %s  |  Camera: %s" % [
+	var th_id := String(scene.get("active_theme_id")) if scene.get("active_theme_id") != null else ""
+	var th_suffix := ("  |  Theme: %s" % th_id.capitalize()) if th_id != "" else ""
+	_status.text = "%s  |  %s  |  Camera: %s%s" % [
 		String(scene.session.chronicle.call(&"get_date")),
 		String(scene.world.biome_id) if scene.world != null else "",
 		String(scene.current_camera_label()),
+		th_suffix,
 	]
 
 
@@ -187,6 +201,16 @@ func close(recapture := true) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if scene == null:
 		return
+	var orch_pre: Variant = scene.get("hud_orchestrator")
+	if not visible and orch_pre is WorldHudOrchestrator and (orch_pre as WorldHudOrchestrator).is_photo_mode_open():
+		var back_or_pause := (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
+			or (InputMap.has_action(&"pause") and event.is_action_pressed(&"pause"))
+		if back_or_pause:
+			(orch_pre as WorldHudOrchestrator).exit_photo_mode()
+			if scene.has_method(&"sync_modal_input_state"):
+				scene.call(&"sync_modal_input_state", true)
+			get_viewport().set_input_as_handled()
+			return
 	var want_toggle := false
 	if visible:
 		want_toggle = (InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back")) \
