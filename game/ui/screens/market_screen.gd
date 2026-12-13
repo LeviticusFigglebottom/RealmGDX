@@ -1,0 +1,1075 @@
+class_name MarketScreen
+extends Control
+## G-55 Shop & Price Board Screen (docs/UI_STYLE.md §1–§4, docs/UI_SCREENS.md §3.4).
+##
+## Features:
+##   - Skinned to the merchant's / settlement's culture (e.g. Imperial whitewashed plaster + Tyrian
+##     plum meander, Hearthfolk linen vellum, Goblin scavenged corners, or Dark place override)
+##   - Left Chalk-on-Slate Price Board inset displaying local storehouse goods, live price index vs
+##     base (`▼ CHEAP` / `● FAIR` / `▲ DEAR` / `◆ SCARCE`) with cause tags from Chronicle / NoticeFeed
+##   - Right Merchant Office with player coin (ItemLedger), merchant purse, Buy/Sell switcher,
+##     quantity stepper, stolen-item refusal (unless fence), and live inventory sell list
+##   - Routes `&"buy"` and `&"sell"` cleanly through CommandBus / CommandOps
+##
+## Strictly MULTIPLAYER_READY: bound explicitly to `player_slot: int`, ZERO player singletons.
+
+signal trade_command_emitted(player_slot: int, cmd: GameCommand)
+signal trade_completed(player_slot: int, op: StringName, payload: Dictionary)
+
+const SkinLib := preload("res://ui/ui_skin.gd")
+const FormatLib := preload("res://core/chronicle_format.gd")
+
+const MODE_BUY := &"buy"
+const MODE_SELL := &"sell"
+const SELL_RATIO_BP := 7500      # 75% payout on sales (docs/UI_SCREENS.md §3.4)
+
+const GOOD_LABELS := {
+	"grain": "Grain",
+	"meat_fish": "Meat & Fish",
+	"timber": "Timber",
+	"stone": "Stone",
+	"iron": "Iron",
+	"tools_weapons": "Tools & Arms",
+	"cloth": "Cloth",
+	"luxury": "Luxury",
+}
+
+const STRINGS := {
+	"ui.market.title": "Market & Price Board",
+	"ui.market.sec_board": "DAILY PRICE SLATE",
+	"ui.market.sec_office": "MERCHANT LEDGER",
+	"ui.market.tab_buy": "BUY",
+	"ui.market.tab_sell": "SELL",
+	"ui.market.btn_buy": "BUY GOODS",
+	"ui.market.btn_sell": "SELL ITEM",
+	"ui.market.closed": "Stalls shuttered while the settlement is under threat.",
+	"ui.market.empty_board": "No goods chalked on the price board today.",
+	"ui.market.empty_sell": "Nothing in your satchel this merchant will buy.",
+	"ui.market.err_stolen": "Honest merchants refuse goods bearing another's mark.",
+	"ui.market.err_out_of_stock": "Out of stock on this stall.",
+}
+
+var player_slot: int = 0
+var actor_id: int = 0
+var settlement_culture: String = "imperial"
+var is_dark_place: bool = false
+var is_rot_site: bool = false
+var text_scale: float = 1.0
+var viewport_h_override: int = 0
+var apply_local_trade: bool = true
+
+var active_skin_id: String = "imperial"
+var active_rot_ground: bool = false
+var active_theme: Theme = null
+var active_spec: Dictionary = {}
+
+var _ledger: ItemLedger = null
+var _chronicle: Object = null
+var _notice_feed: NoticeFeed = null
+var _command_bus: CommandBus = null
+var _seq_provider: Callable = Callable()
+var _local_seq: int = 0
+
+var _market_state: Dictionary = {}
+var _goods_rows: Array[Dictionary] = []
+var _sell_entries: Array[Dictionary] = []
+var _mode: StringName = MODE_BUY
+var _selected_good_id: String = ""
+var _selected_sell_key: String = ""
+var _qty: int = 1
+var _error_message: String = ""
+
+var _ui_built: bool = false
+var _frame: PanelContainer
+var _eyebrow_lbl: Label
+var _purse_lbl: Label
+var _title_lbl: Label
+var _sub_lbl: Label
+var _error_panel: PanelContainer
+var _error_lbl: Label
+var _slate_panel: PanelContainer
+var _slate_list: VBoxContainer
+var _office_panel: PanelContainer
+var _office_box: VBoxContainer
+var _btn_mode_buy: Button
+var _btn_mode_sell: Button
+
+
+static func tr_key(key: String) -> String:
+	return String(STRINGS.get(key, key))
+
+
+static func classify_price_band(index_ratio: float, stock: float) -> Dictionary:
+	if stock <= 0.0 or index_ratio >= 1.65:
+		return {"band": "scarce", "symbol": "◆", "label": "◆ SCARCE"}
+	if index_ratio >= 1.20:
+		return {"band": "dear", "symbol": "▲", "label": "▲ DEAR"}
+	if index_ratio <= 0.85:
+		return {"band": "cheap", "symbol": "▼", "label": "▼ CHEAP"}
+	return {"band": "fair", "symbol": "●", "label": "● FAIR"}
+
+
+func _ready() -> void:
+	name = "MarketScreen"
+	rotation = 0.0
+	_ensure_ui()
+	apply_skin(settlement_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func bind(
+	p_player_slot: int,
+	p_ledger: ItemLedger,
+	p_market_state: Dictionary = {},
+	p_chronicle: Object = null,
+	p_notice_feed: NoticeFeed = null,
+	p_command_bus: CommandBus = null,
+	p_actor_id: int = 0,
+	p_settlement_culture: String = "imperial",
+	p_dark_place: bool = false,
+	p_rot_site: bool = false,
+	p_seq_provider: Callable = Callable()
+) -> void:
+	player_slot = p_player_slot
+	_ledger = p_ledger
+	_market_state = p_market_state
+	_chronicle = p_chronicle
+	_notice_feed = p_notice_feed
+	_command_bus = p_command_bus
+	_seq_provider = p_seq_provider
+	actor_id = p_actor_id
+	if actor_id == 0 and _ledger != null:
+		var st: Dictionary = _ledger.slot_state(player_slot)
+		actor_id = int(st.get("person_id", 0))
+	if actor_id == 0 and _command_bus != null and _command_bus.slots != null:
+		actor_id = _command_bus.slots.person_of(player_slot)
+	var m_cult: String = String(_market_state.get("culture", p_settlement_culture)).strip_edges()
+	settlement_culture = m_cult if m_cult != "" else "imperial"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site
+	_selected_good_id = ""
+	_selected_sell_key = ""
+	_qty = 1
+	_error_message = ""
+	_ensure_ui()
+	apply_skin(settlement_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
+	player_slot = p_slot
+	if p_actor_id >= 0:
+		actor_id = p_actor_id
+	elif _ledger != null:
+		var st: Dictionary = _ledger.slot_state(player_slot)
+		actor_id = int(st.get("person_id", 0))
+	_selected_sell_key = ""
+	refresh()
+
+
+func set_error(msg: String) -> void:
+	_error_message = msg.strip_edges()
+	_sync_error_banner()
+
+
+func clear_error() -> void:
+	_error_message = ""
+	_sync_error_banner()
+
+
+func get_error() -> String:
+	return _error_message
+
+
+func get_mode() -> StringName:
+	return _mode
+
+
+func get_goods_rows() -> Array[Dictionary]:
+	return _goods_rows.duplicate(true)
+
+
+func get_sell_entries() -> Array[Dictionary]:
+	return _sell_entries.duplicate(true)
+
+
+func get_selected_good() -> Dictionary:
+	for g: Dictionary in _goods_rows:
+		if String(g.get("id", "")) == _selected_good_id:
+			return g.duplicate(true)
+	return {}
+
+
+func get_player_coin() -> int:
+	if _ledger == null or not _ledger.is_slot_active(player_slot):
+		return 0
+	return int(_ledger.slot_state(player_slot).get("coin", 0))
+
+
+func get_merchant_coin() -> int:
+	return int(_market_state.get("merchant_coin", 0))
+
+
+func apply_skin(
+	culture_id: String,
+	p_dark_place: bool = false,
+	p_rot_site: bool = false,
+	p_text_scale: float = -1.0,
+	p_viewport_h: int = 0
+) -> String:
+	_ensure_ui()
+	settlement_culture = culture_id if culture_id.strip_edges() != "" else "imperial"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site and p_dark_place
+	if p_text_scale > 0.0:
+		text_scale = p_text_scale
+	if p_viewport_h > 0:
+		viewport_h_override = p_viewport_h
+
+	var ctx := {
+		"settlement_culture": settlement_culture,
+		"is_dark_place": is_dark_place,
+		"dark_place": is_dark_place,
+		"is_rot_site": is_rot_site,
+		"rot_site": is_rot_site,
+	}
+	active_skin_id = SkinLib.resolve_skin_id("market", ctx)
+	active_rot_ground = active_skin_id == "dark" and SkinLib.is_rot_ground_context("market", ctx)
+	var vh: int = _effective_viewport_h()
+	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
+	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
+
+	theme = active_theme
+	_frame.theme = active_theme
+	_frame.rotation = 0.0
+	_style_chalk_slate()
+	_render_all()
+	return active_skin_id
+
+
+func set_mode(mode: StringName) -> bool:
+	if mode != MODE_BUY and mode != MODE_SELL:
+		set_error("Unknown market mode '%s'." % String(mode))
+		return false
+	_mode = mode
+	clear_error()
+	_render_office()
+	return true
+
+
+func select_good(good_id: String) -> bool:
+	_selected_good_id = good_id
+	_qty = 1
+	clear_error()
+	_render_slate()
+	_render_office()
+	return not get_selected_good().is_empty()
+
+
+func select_sell_entry(sell_key: String) -> bool:
+	_selected_sell_key = sell_key
+	clear_error()
+	_render_office()
+	return true
+
+
+func adjust_qty(delta: int) -> int:
+	var g: Dictionary = get_selected_good()
+	var max_q: int = maxi(1, int(g.get("stock", 1)))
+	_qty = clampi(_qty + delta, 1, mini(99, max_q))
+	_render_office()
+	return _qty
+
+
+## Buys `qty` units of `good_id` for `player_slot`, routing `&"buy"` through CommandBus/CommandOps.
+func buy_good(good_id: String = "", qty: int = -1) -> Dictionary:
+	if bool(_market_state.get("closed", false)):
+		var err := tr_key("ui.market.closed")
+		set_error(err)
+		return {"ok": false, "error": err}
+	if _ledger == null or not _ledger.is_slot_active(player_slot):
+		var err2 := "Player slot %d is not active." % player_slot
+		set_error(err2)
+		return {"ok": false, "error": err2}
+	var gid: String = good_id if good_id != "" else _selected_good_id
+	var use_qty: int = qty if qty > 0 else _qty
+	if use_qty <= 0:
+		var err_q := "Quantity must be positive."
+		set_error(err_q)
+		return {"ok": false, "error": err_q}
+
+	var g: Dictionary = _find_good_row(gid)
+	if g.is_empty():
+		var err3 := "Good '%s' is not offered at this stall." % gid
+		set_error(err3)
+		return {"ok": false, "error": err3}
+	var avail: int = int(g.get("stock", 0))
+	if avail < use_qty:
+		var err4 := tr_key("ui.market.err_out_of_stock") if avail <= 0 else ("Only %d %s left in stock." % [avail, String(g.get("label", gid))])
+		set_error(err4)
+		return {"ok": false, "error": err4}
+
+	var unit_cp: int = maxi(1, int(g.get("price_cp", 1)))
+	var total_cp: int = unit_cp * use_qty
+	var purse: int = get_player_coin()
+	if purse < total_cp:
+		var err5 := "Need %d copper (you carry %d)." % [total_cp, purse]
+		set_error(err5)
+		return {"ok": false, "error": err5}
+
+	var args := {
+		"item": gid,
+		"qty": use_qty,
+		"unit_price_cp": unit_cp,
+		"total_cp": total_cp,
+		"settlement_id": int(_market_state.get("settlement_id", 0)),
+		"merchant_id": int(_market_state.get("merchant_id", 0)),
+	}
+	var cmd: GameCommand = _make_trade_command(&"buy", args)
+	var bus_err: String = _submit_bus_command(cmd)
+	if bus_err != "":
+		set_error(bus_err)
+		return {"ok": false, "error": bus_err, "command": cmd}
+
+	if apply_local_trade:
+		_apply_local_buy(gid, use_qty, total_cp)
+
+	clear_error()
+	trade_command_emitted.emit(player_slot, cmd)
+	trade_completed.emit(player_slot, &"buy", args)
+	refresh()
+	return {"ok": true, "op": &"buy", "item": gid, "qty": use_qty, "total_cp": total_cp, "command": cmd}
+
+
+## Sells a commodity stack or ItemModel from `player_slot`, routing `&"sell"` through CommandBus/CommandOps.
+func sell_entry(sell_key: String = "", qty: int = 1) -> Dictionary:
+	if bool(_market_state.get("closed", false)):
+		var err := tr_key("ui.market.closed")
+		set_error(err)
+		return {"ok": false, "error": err}
+	if _ledger == null or not _ledger.is_slot_active(player_slot):
+		var err2 := "Player slot %d is not active." % player_slot
+		set_error(err2)
+		return {"ok": false, "error": err2}
+	var key: String = sell_key if sell_key != "" else _selected_sell_key
+	var entry: Dictionary = {}
+	for e: Dictionary in _sell_entries:
+		if String(e.get("key", "")) == key:
+			entry = e
+			break
+	if entry.is_empty():
+		var err3 := tr_key("ui.market.empty_sell")
+		set_error(err3)
+		return {"ok": false, "error": err3}
+
+	var is_fence: bool = bool(_market_state.get("is_fence", false))
+	if bool(entry.get("stolen", false)) and not is_fence:
+		var err4 := tr_key("ui.market.err_stolen")
+		set_error(err4)
+		return {"ok": false, "error": err4}
+
+	var use_qty: int = clampi(qty, 1, maxi(1, int(entry.get("count", 1))))
+	var unit_cp: int = maxi(1, int(entry.get("sell_price_cp", 1)))
+	var total_cp: int = unit_cp * use_qty
+	var m_coin: int = get_merchant_coin()
+	if m_coin < total_cp:
+		var err5 := "Merchant purse too low (%d copper left)." % m_coin
+		set_error(err5)
+		return {"ok": false, "error": err5}
+
+	var item_token: Variant = int(entry["item_id"]) if String(entry.get("kind", "")) == "item" else String(entry.get("commodity_id", key))
+	var args := {
+		"item": item_token,
+		"item_kind": String(entry.get("kind", "commodity")),
+		"qty": use_qty,
+		"unit_price_cp": unit_cp,
+		"total_cp": total_cp,
+		"settlement_id": int(_market_state.get("settlement_id", 0)),
+		"merchant_id": int(_market_state.get("merchant_id", 0)),
+	}
+	var cmd: GameCommand = _make_trade_command(&"sell", args)
+	var bus_err: String = _submit_bus_command(cmd)
+	if bus_err != "":
+		set_error(bus_err)
+		return {"ok": false, "error": bus_err, "command": cmd}
+
+	if apply_local_trade:
+		_apply_local_sell(entry, use_qty, total_cp)
+
+	clear_error()
+	trade_command_emitted.emit(player_slot, cmd)
+	trade_completed.emit(player_slot, &"sell", args)
+	refresh()
+	return {"ok": true, "op": &"sell", "item": item_token, "qty": use_qty, "total_cp": total_cp, "command": cmd}
+
+
+func sell_item(item_id: int) -> Dictionary:
+	return sell_entry("item:%d" % item_id, 1)
+
+
+func refresh() -> void:
+	_ensure_ui()
+	_rebuild_goods_rows()
+	_rebuild_sell_entries()
+	_render_all()
+
+
+# ------------------------------------------------------------------------------
+# Internal data assembly & local trade mutation
+# ------------------------------------------------------------------------------
+
+func _rebuild_goods_rows() -> void:
+	_goods_rows.clear()
+	var setl_id: int = int(_market_state.get("settlement_id", 0))
+	var notice_causes: Array[String] = _collect_notice_price_causes(setl_id)
+
+	var raw_goods: Array = []
+	if _market_state.get("goods") is Array and not (_market_state["goods"] as Array).is_empty():
+		raw_goods = _market_state["goods"] as Array
+	elif _chronicle != null and _chronicle.has_method(&"view") and setl_id != 0:
+		var v: Object = _chronicle.view()
+		if v != null and v.has_method(&"prices"):
+			var pb: Dictionary = v.prices(setl_id)
+			var g_arr: Array = pb.get("goods", [])
+			for g_v in g_arr:
+				if not (g_v is Dictionary):
+					continue
+				var g: Dictionary = g_v
+				var gid: String = String(g.get("theme_id", g.get("core_token", "grain")))
+				var base_p: float = maxf(0.1, float(g.get("base", 1.0)))
+				var live_p: float = maxf(0.1, float(g.get("price", base_p)))
+				var ratio: float = float(g.get("index_ratio", live_p / base_p))
+				var shock_ev: int = int(g.get("last_shock_event", 0))
+				var cause_s: String = ""
+				if shock_ev != 0 and v.has_method(&"why"):
+					var why_arr: Array = v.why(shock_ev)
+					if not why_arr.is_empty():
+						cause_s = String(FormatLib.parse_event_line(String(why_arr[0])).get("body", ""))
+				raw_goods.append({
+					"id": gid,
+					"label": String(GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize())),
+					"base_cp": maxi(2, int(round(base_p * 10.0))),
+					"price_cp": maxi(2, int(round(live_p * 10.0))),
+					"index_ratio": ratio,
+					"stock": maxi(0, int(round(float(g.get("stock", 10.0))))),
+					"cause": cause_s,
+				})
+
+	var notice_idx := 0
+	for rg_v in raw_goods:
+		if not (rg_v is Dictionary):
+			continue
+		var rg: Dictionary = rg_v
+		var gid: String = String(rg.get("id", rg.get("theme_id", "grain")))
+		var base_cp: int = maxi(1, int(rg.get("base_cp", int(round(float(rg.get("base", 1.0)) * 10.0)))))
+		var price_cp: int = maxi(1, int(rg.get("price_cp", int(round(float(rg.get("price", float(base_cp) / 10.0)) * 10.0)))))
+		var ratio: float = float(rg.get("index_ratio", float(price_cp) / float(base_cp)))
+		var stock_v: int = maxi(0, int(rg.get("stock", 0)))
+		var band_info: Dictionary = classify_price_band(ratio, float(stock_v))
+		var cause_txt: String = String(rg.get("cause", "")).strip_edges()
+		if cause_txt == "" and (String(band_info["band"]) in ["dear", "scarce"]) and notice_idx < notice_causes.size():
+			cause_txt = notice_causes[notice_idx]
+			notice_idx += 1
+		_goods_rows.append({
+			"id": gid,
+			"label": String(rg.get("label", GOOD_LABELS.get(gid, gid.replace("_", " ").capitalize()))),
+			"base_cp": base_cp,
+			"price_cp": price_cp,
+			"index_ratio": round(ratio * 100.0) / 100.0,
+			"stock": stock_v,
+			"band": String(band_info["band"]),
+			"band_symbol": String(band_info["symbol"]),
+			"band_label": String(band_info["label"]),
+			"cause": cause_txt,
+		})
+
+	var sel_ok := false
+	for r: Dictionary in _goods_rows:
+		if String(r["id"]) == _selected_good_id:
+			sel_ok = true
+			break
+	if not sel_ok:
+		_selected_good_id = String(_goods_rows[0]["id"]) if not _goods_rows.is_empty() else ""
+
+
+func _collect_notice_price_causes(setl_id: int) -> Array[String]:
+	var out: Array[String] = []
+	if _notice_feed == null or not _notice_feed.has_slot(player_slot):
+		return out
+	for j_v in _notice_feed.get_journal(player_slot):
+		if not (j_v is Dictionary):
+			continue
+		var j: Dictionary = j_v
+		var j_sid: int = int(j.get("settlement_id", 0))
+		if setl_id != 0 and j_sid != 0 and j_sid != setl_id:
+			continue
+		var ekey: String = String(j.get("entry_key", "")).to_lower()
+		if ekey.contains("shortage") or ekey.contains("famine") or ekey.contains("caravan") or ekey.contains("arson") or ekey.contains("price"):
+			var txt: String = String(j.get("text", "")).strip_edges()
+			if txt != "" and not (txt in out):
+				out.append(txt)
+	return out
+
+
+func _rebuild_sell_entries() -> void:
+	_sell_entries.clear()
+	if _ledger == null or not _ledger.is_slot_active(player_slot):
+		_selected_sell_key = ""
+		return
+	var st: Dictionary = _ledger.slot_state(player_slot)
+	var is_fence: bool = bool(_market_state.get("is_fence", false))
+
+	# 1. Commodities in player_slot's satchel
+	var comms: Dictionary = st.get("commodities", {})
+	var ckeys := comms.keys()
+	ckeys.sort()
+	for ck in ckeys:
+		var c_v: Variant = comms[ck]
+		if not (c_v is Dictionary):
+			continue
+		var c: Dictionary = c_v
+		var cnt: int = int(c.get("count", 0))
+		if cnt <= 0:
+			continue
+		var cid: String = String(c.get("id", ck))
+		var buy_p: int = _buy_price_for_good(cid)
+		@warning_ignore("integer_division")
+		var sell_p: int = maxi(1, (buy_p * SELL_RATIO_BP) / 10000)
+		_sell_entries.append({
+			"key": "comm:%s" % String(ck),
+			"stack_key": String(ck),
+			"kind": "commodity",
+			"commodity_id": cid,
+			"label": String(GOOD_LABELS.get(cid, cid.replace("_", " ").capitalize())),
+			"count": cnt,
+			"sell_price_cp": sell_p,
+			"stolen": false,
+		})
+
+	# 2. Crafted / looted ItemModels in player_slot's satchel
+	for it: ItemModel in _ledger.list_items(player_slot):
+		var stats: Dictionary = it.craft_profile.get("stats", {})
+		var val_mult: float = float(stats.get("economy_value_mult", it.craft_profile.get("value", 1.0)))
+		var base_val: int = maxi(8, int(round(18.0 * maxf(0.4, val_mult))))
+		@warning_ignore("integer_division")
+		var sell_p: int = maxi(2, (base_val * (5000 if (it.is_stolen() and is_fence) else SELL_RATIO_BP)) / 10000)
+		_sell_entries.append({
+			"key": "item:%d" % it.item_id,
+			"kind": "item",
+			"item_id": it.item_id,
+			"label": it.display_name,
+			"count": 1,
+			"sell_price_cp": sell_p,
+			"stolen": it.is_stolen(),
+		})
+
+	var sel_ok := false
+	for e: Dictionary in _sell_entries:
+		if String(e["key"]) == _selected_sell_key:
+			sel_ok = true
+			break
+	if not sel_ok:
+		_selected_sell_key = String(_sell_entries[0]["key"]) if not _sell_entries.is_empty() else ""
+
+
+func _find_good_row(gid: String) -> Dictionary:
+	for g: Dictionary in _goods_rows:
+		if String(g.get("id", "")) == gid:
+			return g
+	return {}
+
+
+func _buy_price_for_good(gid: String) -> int:
+	var g := _find_good_row(gid)
+	if not g.is_empty():
+		return maxi(1, int(g.get("price_cp", 10)))
+	return 10
+
+
+func _apply_local_buy(gid: String, qty: int, total_cp: int) -> void:
+	var st: Dictionary = _ledger.slot_state(player_slot)
+	st["coin"] = maxi(0, int(st.get("coin", 0)) - total_cp)
+	_market_state["merchant_coin"] = int(_market_state.get("merchant_coin", 0)) + total_cp
+	if _market_state.get("goods") is Array:
+		for rg_v in (_market_state["goods"] as Array):
+			if rg_v is Dictionary and String((rg_v as Dictionary).get("id", "")) == gid:
+				(rg_v as Dictionary)["stock"] = maxi(0, int((rg_v as Dictionary).get("stock", 0)) - qty)
+				break
+	var comms: Dictionary = st["commodities"]
+	var skey: String = "%s|fresh|common" % gid
+	if comms.has(skey):
+		(comms[skey] as Dictionary)["count"] = int((comms[skey] as Dictionary).get("count", 0)) + qty
+	else:
+		comms[skey] = {
+			"id": gid,
+			"count": qty,
+			"freshness_state": "fresh",
+			"quality_band": "common",
+			"unit_kg": 0.5,
+		}
+
+
+func _apply_local_sell(entry: Dictionary, qty: int, total_cp: int) -> void:
+	var st: Dictionary = _ledger.slot_state(player_slot)
+	st["coin"] = int(st.get("coin", 0)) + total_cp
+	_market_state["merchant_coin"] = maxi(0, int(_market_state.get("merchant_coin", 0)) - total_cp)
+	if String(entry.get("kind", "")) == "item":
+		var iid: int = int(entry.get("item_id", 0))
+		var items: Dictionary = st["items"]
+		items.erase(iid)
+		var eq: Dictionary = st.get("equipment", {})
+		for ek in eq.keys():
+			if int(eq[ek]) == iid:
+				eq[ek] = 0
+		var conts: Dictionary = st.get("containers", {})
+		for ck in conts.keys():
+			var cids: Array = (conts[ck] as Dictionary).get("item_ids", [])
+			cids.erase(iid)
+	else:
+		var skey: String = String(entry.get("stack_key", ""))
+		var comms: Dictionary = st["commodities"]
+		if comms.has(skey):
+			var rem: int = int((comms[skey] as Dictionary).get("count", 0)) - qty
+			if rem <= 0:
+				comms.erase(skey)
+			else:
+				(comms[skey] as Dictionary)["count"] = rem
+		var cid: String = String(entry.get("commodity_id", ""))
+		if _market_state.get("goods") is Array:
+			for rg_v in (_market_state["goods"] as Array):
+				if rg_v is Dictionary and String((rg_v as Dictionary).get("id", "")) == cid:
+					(rg_v as Dictionary)["stock"] = int((rg_v as Dictionary).get("stock", 0)) + qty
+					break
+
+
+func _next_bus_seq() -> int:
+	if _seq_provider.is_valid():
+		return int(_seq_provider.call(player_slot))
+	if _command_bus != null and _command_bus.slots != null and _command_bus.slots.is_active(player_slot):
+		var row: Dictionary = _command_bus.slots.row(player_slot)
+		return int(row.get("last_client_seq", 0)) + 1
+	_local_seq += 1
+	return _local_seq
+
+
+func _make_trade_command(op: StringName, args: Dictionary) -> GameCommand:
+	var aid: int = actor_id
+	if aid == 0 and _command_bus != null and _command_bus.slots != null:
+		aid = _command_bus.slots.person_of(player_slot)
+	return GameCommand.make(aid, op, args, player_slot, _next_bus_seq())
+
+
+func _submit_bus_command(cmd: GameCommand) -> String:
+	var arg_err: String = CommandOps.check_args(cmd.op, cmd.args)
+	if arg_err != "":
+		return arg_err
+	if _command_bus == null:
+		return ""
+	return _command_bus.submit(cmd)
+
+
+# ------------------------------------------------------------------------------
+# UI construction & rendering
+# ------------------------------------------------------------------------------
+
+func _effective_viewport_h() -> int:
+	if viewport_h_override > 0:
+		return viewport_h_override
+	var vp := get_viewport()
+	if vp != null:
+		var sz := vp.get_visible_rect().size
+		if sz.y > 0.0:
+			return int(round(sz.y))
+	return 900
+
+
+func _ensure_ui() -> void:
+	if _ui_built:
+		return
+	_ui_built = true
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	_frame = PanelContainer.new()
+	_frame.name = "MarketFrame"
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.rotation = 0.0
+	add_child(_frame)
+
+	var root_v := VBoxContainer.new()
+	root_v.name = "MarketColumn"
+	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_v.add_theme_constant_override("separation", 6)
+	_frame.add_child(root_v)
+
+	# Header
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 8)
+	root_v.add_child(top_row)
+
+	_eyebrow_lbl = Label.new()
+	_eyebrow_lbl.name = "MarketEyebrow"
+	_eyebrow_lbl.theme_type_variation = "SectionLabel"
+	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow_lbl.clip_text = true
+	top_row.add_child(_eyebrow_lbl)
+
+	_purse_lbl = Label.new()
+	_purse_lbl.name = "MarketPurseLabel"
+	_purse_lbl.theme_type_variation = "SectionLabel"
+	_purse_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top_row.add_child(_purse_lbl)
+
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 10)
+	root_v.add_child(title_row)
+
+	_title_lbl = Label.new()
+	_title_lbl.name = "MarketTitle"
+	_title_lbl.theme_type_variation = "TitleLabel"
+	_title_lbl.text = tr_key("ui.market.title")
+	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(_title_lbl)
+
+	var mode_row := HBoxContainer.new()
+	mode_row.name = "TradeModeRow"
+	mode_row.add_theme_constant_override("separation", 4)
+	mode_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_row.add_child(mode_row)
+
+	_btn_mode_buy = Button.new()
+	_btn_mode_buy.name = "BuyModeButton"
+	_btn_mode_buy.text = tr_key("ui.market.tab_buy")
+	_btn_mode_buy.pressed.connect(set_mode.bind(MODE_BUY))
+	mode_row.add_child(_btn_mode_buy)
+
+	_btn_mode_sell = Button.new()
+	_btn_mode_sell.name = "SellModeButton"
+	_btn_mode_sell.text = tr_key("ui.market.tab_sell")
+	_btn_mode_sell.pressed.connect(set_mode.bind(MODE_SELL))
+	mode_row.add_child(_btn_mode_sell)
+
+	_sub_lbl = Label.new()
+	_sub_lbl.name = "MarketSubtitle"
+	_sub_lbl.theme_type_variation = "SubtitleLabel"
+	_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root_v.add_child(_sub_lbl)
+
+	_error_panel = PanelContainer.new()
+	_error_panel.name = "ErrorBanner"
+	_error_panel.theme_type_variation = "InnerRecessPanel"
+	_error_panel.visible = false
+	root_v.add_child(_error_panel)
+
+	_error_lbl = Label.new()
+	_error_lbl.name = "ErrorText"
+	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_panel.add_child(_error_lbl)
+
+	root_v.add_child(HSeparator.new())
+
+	# Main split: Left Chalk Slate Price Board | Right Merchant Trade Office
+	var split := HBoxContainer.new()
+	split.name = "MarketSplit"
+	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 12)
+	root_v.add_child(split)
+
+	_slate_panel = PanelContainer.new()
+	_slate_panel.name = "ChalkPriceSlate"
+	_slate_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slate_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_slate_panel.size_flags_stretch_ratio = 1.38
+	split.add_child(_slate_panel)
+
+	var slate_scroll := ScrollContainer.new()
+	slate_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slate_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	slate_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_slate_panel.add_child(slate_scroll)
+
+	_slate_list = VBoxContainer.new()
+	_slate_list.name = "PriceBoardRows"
+	_slate_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_slate_list.add_theme_constant_override("separation", 4)
+	slate_scroll.add_child(_slate_list)
+
+	_office_panel = PanelContainer.new()
+	_office_panel.name = "MerchantOfficePanel"
+	_office_panel.theme_type_variation = "InnerRecessPanel"
+	_office_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_office_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_office_panel.size_flags_stretch_ratio = 0.86
+	split.add_child(_office_panel)
+
+	var office_scroll := ScrollContainer.new()
+	office_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	office_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	office_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_office_panel.add_child(office_scroll)
+
+	_office_box = VBoxContainer.new()
+	_office_box.name = "MerchantOfficeBody"
+	_office_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_office_box.add_theme_constant_override("separation", 5)
+	office_scroll.add_child(_office_box)
+
+
+func _style_chalk_slate() -> void:
+	if _slate_panel == null:
+		return
+	var metal: Color = active_spec.get("metal_color", Color.html("#9e7a47")) as Color
+	var radius: int = clampi(int(active_spec.get("radius", 0)), 0, SkinLib.MAX_RADIUS_PX)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color.html("#1c2124")
+	sb.border_color = Color(metal.r, metal.g, metal.b, 0.85)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(radius)
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	_slate_panel.add_theme_stylebox_override("panel", sb)
+
+
+func _sync_error_banner() -> void:
+	if not _ui_built:
+		return
+	_error_panel.visible = _error_message != ""
+	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+
+
+func _compact_btn(btn: Button, px_h: int = 10, px_v: int = 4) -> void:
+	if active_theme == null:
+		return
+	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
+		if sb != null:
+			var dup: StyleBox = sb.duplicate()
+			dup.content_margin_left = px_h
+			dup.content_margin_right = px_h
+			dup.content_margin_top = px_v
+			dup.content_margin_bottom = px_v
+			btn.add_theme_stylebox_override(st, dup)
+
+
+func _clear_box(box: Node) -> void:
+	for ch in box.get_children():
+		box.remove_child(ch)
+		ch.queue_free()
+
+
+func _render_all() -> void:
+	if not _ui_built:
+		return
+	_sync_error_banner()
+
+	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
+	var reg_label: String = String(active_spec.get("register", "regal")).to_upper()
+	_eyebrow_lbl.text = "MARKET BOARD · %s · %s · SLOT %d" % [skin_label, reg_label, player_slot]
+	_purse_lbl.text = "YOUR PURSE: %d CP · STALL: %d CP" % [get_player_coin(), get_merchant_coin()]
+
+	var m_name: String = String(_market_state.get("market_name", tr_key("ui.market.title")))
+	_title_lbl.text = m_name
+	var licence: String = String(_market_state.get("licence", "Open Market"))
+	var quote: String = String(_market_state.get("quote", ""))
+	_sub_lbl.text = "%s%s" % [licence, (" · “%s”" % quote) if quote != "" else ""]
+
+	_btn_mode_buy.theme_type_variation = "PrimaryButton" if _mode == MODE_BUY else ""
+	_btn_mode_sell.theme_type_variation = "PrimaryButton" if _mode == MODE_SELL else ""
+
+	_render_slate()
+	_render_office()
+
+
+func _render_slate() -> void:
+	_clear_box(_slate_list)
+	var chalk_ink := Color.html("#ede6d4")        # > 13:1 contrast on #1c2124 slate
+	var chalk_muted := Color.html("#c4baa6")      # > 8.5:1 contrast on #1c2124 slate
+	var chalk_dear := Color.html("#f0a486")       # > 7.8:1 contrast on #1c2124 slate
+	var chalk_cheap := Color.html("#a4d8b4")      # > 9.6:1 contrast on #1c2124 slate
+	var chalk_scarce := Color.html("#f6d076")     # > 11.1:1 contrast on #1c2124 slate
+
+	var shdr := Label.new()
+	shdr.theme_type_variation = "SectionLabel"
+	shdr.text = tr_key("ui.market.sec_board") + (" · MARKET DAY" if bool(_market_state.get("is_market_day", false)) else "")
+	shdr.add_theme_color_override("font_color", chalk_scarce)
+	_slate_list.add_child(shdr)
+
+	if bool(_market_state.get("closed", false)):
+		var cl := Label.new()
+		cl.text = "⊘ " + tr_key("ui.market.closed")
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.add_theme_color_override("font_color", chalk_dear)
+		_slate_list.add_child(cl)
+		return
+
+	if _goods_rows.is_empty():
+		var el := Label.new()
+		el.text = tr_key("ui.market.empty_board")
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.add_theme_color_override("font_color", chalk_muted)
+		_slate_list.add_child(el)
+		return
+
+	for g: Dictionary in _goods_rows:
+		var gid: String = String(g["id"])
+		var is_sel: bool = (gid == _selected_good_id)
+		var band: String = String(g["band"])
+		var b_col: Color = chalk_ink
+		if band == "scarce":
+			b_col = chalk_scarce
+		elif band == "dear":
+			b_col = chalk_dear
+		elif band == "cheap":
+			b_col = chalk_cheap
+
+		var row_btn := Button.new()
+		row_btn.name = "GoodRow_%s" % gid
+		row_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cause_s: String = String(g.get("cause", "")).strip_edges()
+		var cause_tag: String = (" — " + cause_s) if cause_s != "" else ""
+		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else ("%d in stock" % int(g["stock"]))
+		row_btn.text = "%s  ·  %d cp (%.2fx)  ·  %s  ·  %s%s" % [
+			String(g["label"]),
+			int(g["price_cp"]),
+			float(g["index_ratio"]),
+			String(g["band_label"]),
+			stock_s,
+			cause_tag,
+		]
+		var rsb := StyleBoxFlat.new()
+		rsb.bg_color = Color.html("#2d353a") if is_sel else Color(0, 0, 0, 0)
+		rsb.border_width_bottom = 1
+		rsb.border_color = b_col if is_sel else Color(chalk_muted.r, chalk_muted.g, chalk_muted.b, 0.25)
+		rsb.content_margin_left = 6
+		rsb.content_margin_right = 6
+		rsb.content_margin_top = 4
+		rsb.content_margin_bottom = 4
+		row_btn.add_theme_stylebox_override("normal", rsb)
+		row_btn.add_theme_stylebox_override("hover", rsb)
+		row_btn.add_theme_stylebox_override("focus", rsb)
+		row_btn.add_theme_stylebox_override("pressed", rsb)
+		row_btn.add_theme_color_override("font_color", b_col)
+		row_btn.add_theme_color_override("font_hover_color", chalk_ink)
+		row_btn.add_theme_color_override("font_focus_color", chalk_ink)
+		row_btn.add_theme_color_override("font_pressed_color", chalk_ink)
+		if active_theme != null:
+			var bf: Font = active_theme.get_font("font", "Label")
+			if bf != null:
+				row_btn.add_theme_font_override("font", bf)
+			row_btn.add_theme_font_size_override("font_size", maxi(13, active_theme.default_font_size - 2))
+		row_btn.pressed.connect(select_good.bind(gid))
+		_slate_list.add_child(row_btn)
+
+
+func _render_office() -> void:
+	_clear_box(_office_box)
+	var ohdr := Label.new()
+	ohdr.theme_type_variation = "SectionLabel"
+	var trader_nm: String = String(_market_state.get("merchant_name", "Factor"))
+	var fence_tag: String = " · FENCE" if bool(_market_state.get("is_fence", false)) else ""
+	ohdr.text = "%s · %s%s" % [tr_key("ui.market.sec_office"), trader_nm.to_upper(), fence_tag]
+	_office_box.add_child(ohdr)
+
+	if bool(_market_state.get("closed", false)):
+		var cl := Label.new()
+		cl.theme_type_variation = "SubtitleLabel"
+		cl.text = tr_key("ui.market.closed")
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_office_box.add_child(cl)
+		return
+
+	if _mode == MODE_BUY:
+		var g: Dictionary = get_selected_good()
+		if g.is_empty():
+			var el := Label.new()
+			el.theme_type_variation = "SubtitleLabel"
+			el.text = tr_key("ui.market.empty_board")
+			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_office_box.add_child(el)
+			return
+		var glbl := Label.new()
+		glbl.theme_type_variation = "TitleLabel"
+		glbl.text = String(g["label"])
+		_office_box.add_child(glbl)
+
+		var ginfo := Label.new()
+		ginfo.text = "Price: %d cp (base %d cp, %s)\nStorehouse Stock: %d" % [
+			int(g["price_cp"]), int(g["base_cp"]), String(g["band_label"]), int(g["stock"])
+		]
+		ginfo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_office_box.add_child(ginfo)
+
+		var cause_s: String = String(g.get("cause", "")).strip_edges()
+		if cause_s != "":
+			var clbl := Label.new()
+			clbl.theme_type_variation = "SubtitleLabel"
+			clbl.text = "Why: " + cause_s
+			clbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_office_box.add_child(clbl)
+
+		var step_row := HBoxContainer.new()
+		step_row.add_theme_constant_override("separation", 6)
+		_office_box.add_child(step_row)
+
+		var b_dec := Button.new()
+		b_dec.text = "-"
+		b_dec.pressed.connect(func() -> void: adjust_qty(-1))
+		_compact_btn(b_dec, 10, 4)
+		step_row.add_child(b_dec)
+
+		var q_lbl := Label.new()
+		q_lbl.text = "Qty %d · Total %d cp" % [_qty, int(g["price_cp"]) * _qty]
+		q_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		step_row.add_child(q_lbl)
+
+		var b_inc := Button.new()
+		b_inc.text = "+"
+		b_inc.pressed.connect(func() -> void: adjust_qty(1))
+		_compact_btn(b_inc, 10, 4)
+		step_row.add_child(b_inc)
+
+		var buy_btn := Button.new()
+		buy_btn.name = "ConfirmBuyButton"
+		buy_btn.theme_type_variation = "PrimaryButton"
+		buy_btn.text = "%s (%d CP)" % [tr_key("ui.market.btn_buy"), int(g["price_cp"]) * _qty]
+		buy_btn.disabled = int(g["stock"]) <= 0
+		buy_btn.pressed.connect(func() -> void: buy_good())
+		_office_box.add_child(buy_btn)
+	else:
+		if _sell_entries.is_empty():
+			var el := Label.new()
+			el.theme_type_variation = "SubtitleLabel"
+			el.text = tr_key("ui.market.empty_sell")
+			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_office_box.add_child(el)
+			return
+		for e: Dictionary in _sell_entries:
+			var ekey: String = String(e["key"])
+			var is_sel: bool = (ekey == _selected_sell_key)
+			var stolen_s: String = " [⚑ STOLEN]" if bool(e.get("stolen", false)) else ""
+			var cnt_s: String = (" ×%d" % int(e["count"])) if int(e["count"]) > 1 else ""
+			var sb := Button.new()
+			sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			sb.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
+			sb.text = "%s%s · %d cp%s" % [String(e["label"]), cnt_s, int(e["sell_price_cp"]), stolen_s]
+			sb.pressed.connect(select_sell_entry.bind(ekey))
+			_office_box.add_child(sb)
+
+		var sell_btn := Button.new()
+		sell_btn.name = "ConfirmSellButton"
+		sell_btn.theme_type_variation = "PrimaryButton"
+		sell_btn.text = tr_key("ui.market.btn_sell")
+		sell_btn.pressed.connect(func() -> void: sell_entry())
+		_office_box.add_child(sell_btn)
