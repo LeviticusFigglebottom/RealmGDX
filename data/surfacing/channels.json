@@ -36,7 +36,7 @@
     "on_screen_notice": {
       "counts_as_surfacing": true,
       "looks_like": "A short line at the edge of the screen, right now, then gone (it stays in the journal). Only for things you did, saw, or are standing in.",
-      "text_from": "this table's examples until a notice text file exists"
+      "text_from": "themes/fantasy/dialogue/notices.json"
     },
     "voxel_change": {
       "counts_as_surfacing": true,
@@ -47,6 +47,11 @@
       "counts_as_surfacing": true,
       "looks_like": "People act differently without saying why: guards follow you, doors bar, a shop closes early, refugees on the road, thin faces in a queue, a free drink.",
       "text_from": "schedules, opinion and the Situation stage effects in quests/situation_kinds.json"
+    },
+    "map_marker": {
+      "counts_as_surfacing": true,
+      "looks_like": "A pulsing or badged mark on the valley and world map (ValleyMap): crisis rings around settlements in trouble, smoke plumes over burned or besieged towns, crossed blades for raids and battles, broken-wheel icons for lost caravans, and fresh flags for founded or rebuilt places.",
+      "text_from": "quests/clocks.json (map.marker_pulse), ValleyMap settlement and site marker badges"
     }
   },
   "urgencies": {
@@ -82,7 +87,7 @@
       "toast_when": "witnessed or traced to you"
     },
     "deed.Arson": {
-      "channels": ["dialogue", "rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["dialogue", "rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"You were seen.\" The granary stays a charred shell for a season, bread doubles on the price board, a poster describes a soot-handed stranger, and the chronicle names the year of the fire.",
       "toast_when": "witnessed or traced to you"
@@ -136,13 +141,13 @@
       "example": "A lie lives until somebody checks it. If it holds, the story spreads in your words; if it breaks, the people you fooled go cold and the rumour turns round and bites."
     },
     "deed.Desecrate": {
-      "channels": ["dialogue", "rumour", "notice_board", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["dialogue", "rumour", "notice_board", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"You were seen.\" The wayshrine you defiled goes dark and stays dark, the priest preaches against you by name, and the faithful spit where your shadow fell.",
       "toast_when": "witnessed or traced to you"
     },
     "deed.Consecrate": {
-      "channels": ["dialogue", "rumour", "chronicle_page", "voxel_change", "npc_behaviour"],
+      "channels": ["dialogue", "rumour", "chronicle_page", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "background",
       "example": "The old stone glows faintly after your blessing. Pilgrims start tying ribbons to it, and the sexton who swore it was cursed now sweeps round it twice a day."
     },
@@ -158,23 +163,23 @@
       "example": "The smuggler you dragged in sits in the stocks for three days with a turnip on his head. His friends drink elsewhere now, and so does their coin."
     },
     "deed.Extinguish": {
-      "channels": ["dialogue", "rumour", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["dialogue", "rumour", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"The street saw you fight the fire.\" The roofs you saved keep their thatch, the soot line stops where you stopped it, and the baker swears he will never charge you for bread.",
       "toast_when": "a resident sees you"
     },
     "deed.Build": {
-      "channels": ["dialogue", "rumour", "chronicle_page", "voxel_change"],
+      "channels": ["dialogue", "rumour", "chronicle_page", "voxel_change", "map_marker"],
       "urgency": "background",
       "example": "The wall you raised stands in the world for good. Passers-by argue over whether it is straight; in ten years the chronicle calls it the stranger's wall."
     },
     "deed.Repair": {
-      "channels": ["dialogue", "voxel_change", "npc_behaviour"],
+      "channels": ["dialogue", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "background",
       "example": "The scorched mill gets new beams where you nailed them, pale against the black, and the miller is back at work by market day, nodding to you from the door."
     },
     "deed.BuildingDamaged": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "The breach in the tannery wall stays open to the weather. Come back after a month and the news is that the tanner moved his vats to the next village."
     },
@@ -294,13 +299,13 @@
           "example": "Queues at the bakery before dawn and half the stalls are bare boards. The board shows grain at twice its price; the news on arrival says so too."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Hunger in Ashford.\" A proclamation forbids grain to leave town, the soup line wraps round the temple, and the faces in it are thin.",
           "toast_when": "you are in or entering the settlement"
         },
         "due": {
-          "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "Famine. Families leave with everything on a barrow, the churchyard grows, and the chronicle names it the hungry year."
         }
@@ -319,7 +324,7 @@
           "example": "The Hollins and the Marshes sit at opposite ends of the tavern and drink as if it were a contest."
         },
         "strike": {
-          "channels": ["rumour", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"The feud has drawn blood.\" A haystack burns on the boundary, or a man is found face down in the ditch and a funeral follows.",
           "toast_when": "you are in or entering the settlement"
@@ -334,12 +339,12 @@
     "threat": {
       "stages": {
         "simmer": {
-          "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "Smoke on the hills at night, tracks at the field's edge, and a bounty notice on the board with a badly drawn wolf."
         },
         "strike": {
-          "channels": ["rumour", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Raiders struck Low Fennick.\" Broken fences, a torched byre, sheep missing; the shepherds carry spears to the pasture now.",
           "toast_when": "you are in or entering the settlement"
@@ -364,7 +369,7 @@
           "example": "The collector's men lounge outside the cooper's shop. His best barrels have gone from the window."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "A notice of seizure is nailed to the cooper's door, and his cow is led away down the high street."
         },
@@ -393,7 +398,7 @@
           "example": "A missing notice on the board, with a sketch that looks nothing like her."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Searchers are out for Elsa.\" Torches in the woods at night, a candle in her window, and the notice yellowing on the board.",
           "toast_when": "you are in or entering the settlement"
@@ -428,13 +433,13 @@
           "example": "Pamphlets on the board argue each claim; one calls the heir a coward, another names a bastard. Sworn men start wearing colours."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"The lord of Greywater is dying.\" Two claimants' proclamations on one board, one pasted over the other, and armed men at the keep gate.",
           "toast_when": "you are in or entering the settlement"
         },
         "due": {
-          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "The herald reads a new name. Banners change on the keep, the laws follow, and those who backed the wrong claimant load their carts."
         }
@@ -463,13 +468,13 @@
           "example": "An unsigned pamphlet against the lord's taxes appears overnight on every board."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Something is about to happen in Tollbridge.\" The guard is doubled, a curfew is cried, and shutters close at dusk.",
           "toast_when": "you are in or entering the settlement"
         },
         "due": {
-          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "The coup. Bodies in the square or a lord in chains, new banners, new taxes, and a proclamation pardoning the faithful."
         }
@@ -488,12 +493,12 @@
           "example": "The wagons were due Tuesday. The factor keeps looking down the road, and salt ticks up a copper on the board."
         },
         "boil": {
-          "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "A notice asks for word of the Redmere wagons, and everything they carried climbs on the price board."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "price_board", "on_screen_notice", "voxel_change"],
+          "channels": ["rumour", "notice_board", "price_board", "on_screen_notice", "voxel_change", "map_marker"],
           "urgency": "now",
           "example": "\"The Redmere caravan is lost on the road.\" Crows over the ditch, a broken wheel, ruts into the woods; the reward on the board doubles.",
           "toast_when": "you are on that road or in either end town"
@@ -528,7 +533,7 @@
           "example": "An offer to buy the mill is posted on the board, so the whole town can watch the miller refuse it."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "A hearing on the mill's licence is posted; both men's friends pack the guildhall."
         },
@@ -562,7 +567,7 @@
           "example": "Pamphlets denouncing the temple, a sermon pinned beside them in reply, and the shrine's candles no longer lit."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"The faithful are gathering at the stones with torches.\" A witch-trial is cried, and houses bearing the new sign get their windows broken.",
           "toast_when": "you are in or entering the settlement"
@@ -587,19 +592,19 @@
           "example": "Word of an army on the move. Grain and arrows climb on the board, and the gate starts closing early."
         },
         "boil": {
-          "channels": ["notice_board", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["notice_board", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Kestrel Hold is besieged.\" Tents round the walls, smoke over the gate, and a rationing notice inside.",
           "toast_when": "you are in, near or travelling to the town"
         },
         "crisis": {
-          "channels": ["rumour", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "price_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"The walls of Kestrel Hold are breached.\" A gap in the wall you can see from the road; inside, they are eating the horses.",
           "toast_when": "you are in, near or travelling to the town"
         },
         "due": {
-          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "The town falls or starves. New banners on the walls, a burnt quarter that stays burnt, and a chronicle chapter in someone else's hand."
         }
@@ -623,7 +628,7 @@
           "example": "A reward notice for the ring, with a drawing far better than the one of the missing girl."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "The reward has doubled. The maid has been dismissed and sits outside the inn on her box."
         },
@@ -642,19 +647,19 @@
     "fire": {
       "stages": {
         "simmer": {
-          "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"Fire in the thatch at Ashford!\" The bell rings, smoke rises, and a bucket line forms from the well.",
           "toast_when": "you are in or entering the settlement"
         },
         "crisis": {
-          "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "now",
           "example": "\"The fire is spreading.\" Roofs catch one by one, and a crowd stands at a burning door where someone is still inside.",
           "toast_when": "you are in or entering the settlement"
         },
         "due": {
-          "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+          "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "A street of black beams that stays black until it is rebuilt. Families sleep in the church, and the stores that burned push prices up."
         }
@@ -678,12 +683,12 @@
           "example": "A contest notice: a prize ram to whoever can lift the smith's anvil."
         },
         "boil": {
-          "channels": ["rumour", "notice_board", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "npc_behaviour", "map_marker"],
           "urgency": "background",
           "example": "Strangers with shovels and maps fill the inn, and the bounty on the grey bear goes up."
         },
         "crisis": {
-          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour"],
+          "channels": ["rumour", "notice_board", "news_on_arrival", "npc_behaviour", "map_marker"],
           "urgency": "next_visit",
           "example": "The notice says the contest is tomorrow, and a rival adventurer is buying rope."
         },
@@ -703,7 +708,7 @@
   "situations_doc": "Every Situation kind (quests/situation_kinds.json), with one entry per stage of its clock ladder (quests/clocks.json) and one for 'closed' (resolved, moot or failed: SituationClosed).",
   "world_events": {
     "event.Founded": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "A new village on the map: a palisade, three cottages and a well where there was only a ford last year."
     },
@@ -713,34 +718,34 @@
       "example": "A notable has died: black cloth on the door, a procession, and a new grave with a carved stone. Commoners get a fresh mound and fewer words."
     },
     "event.Succession": {
-      "channels": ["rumour", "notice_board", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "The herald reads the new lord's name. Banners change on the keep and the coin gets a new face."
     },
     "event.WarDeclared": {
-      "channels": ["rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Varn has declared war on the Marches.\" A proclamation on every board, iron and grain climbing, young men queueing at the recruiter's table.",
       "toast_when": "your current settlement belongs to either realm"
     },
     "event.Peace": {
-      "channels": ["notice_board", "price_board", "chronicle_page", "news_on_arrival", "npc_behaviour"],
+      "channels": ["notice_board", "price_board", "chronicle_page", "news_on_arrival", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "Peace is proclaimed. The recruiter's table goes, prices ease, and lamed soldiers start turning up at the gate with their hands out."
     },
     "event.Battle": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "A field of trampled barley, crows and broken pikes; the wounded limp home, and the inn names the battle after the nearest pond."
     },
     "event.SettlementCaptured": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Harrowmere has fallen.\" New banners on the gatehouse, new guards who do not know you, a new tax notice on the board.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.Annexed": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The village has signed to a new crown. Its sign is repainted, its tithe goes elsewhere, and the old reeve stays home sulking."
     },
@@ -772,24 +777,24 @@
       "example": "A notice of banishment. The exile's house stands empty and someone takes the door for firewood."
     },
     "event.Revolt": {
-      "channels": ["notice_board", "price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["notice_board", "price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"The peasants of Holloway have risen.\" Barricades of carts, a burned tax house, every shop shuttered.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.RevoltRecognised": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "The rebels have a charter now: their own banner on the hall and a proclamation that reads like a list of grudges."
     },
     "event.RealmFell": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"The Kingdom of Aldmoor is no more.\" Its banners come down across a dozen towns, and nobody knows whose coin to trust.",
       "toast_when": "your current settlement belonged to it"
     },
     "event.Famine": {
-      "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Famine in Ashford.\" Food at triple price, beggars at every door, fields stripped to the roots, and families walking out on the road.",
       "toast_when": "you are in or entering the settlement"
@@ -800,28 +805,28 @@
       "example": "Salt has tripled overnight. Its row on the price board is chalked in red, and the fishwives are shouting about it."
     },
     "event.Plague": {
-      "channels": ["rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Plague in the lower town.\" Red crosses on doors, a quarantine notice, empty streets, and the cart that only comes at night.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.Drought": {
-      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The river shows its stones. Fields crack, the wells have queues, and bread starts creeping up the board."
     },
     "event.OreStrike": {
-      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "Silver in the hills. Miners' tents spring up, a new track is beaten into the slope, and metal gets cheaper on the board."
     },
     "event.TierChange": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "The village has become a town: stone going up where the fence was, a market cross, a second inn."
     },
     "event.ArmyRaised": {
-      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "A muster notice: every household to send a son or a coin. Drilling men fill the common and boots double in price."
     },
@@ -831,7 +836,7 @@
       "example": "Discharged soldiers drift through selling their spears; a few of them never stop being soldiers on the road."
     },
     "event.CapitalMoved": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "The court has moved to Greywater. The old palace is shuttered, and the new capital's inns triple their prices."
     },
@@ -851,7 +856,7 @@
       "example": "The corner table is empty, and the men who sat there pretend not to know each other."
     },
     "event.SuccessionCrisis": {
-      "channels": ["rumour", "notice_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Two claimants for one chair.\" Rival proclamations on the same board, and armed retainers at every crossroad.",
       "toast_when": "you are in or entering the settlement"
@@ -867,7 +872,7 @@
       "example": "A notable's heir is born. Bells ring, ale is free for one night, and the midwife will not stop telling the story."
     },
     "event.FireStarted": {
-      "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Fire!\" Smoke over the rooftops, the bell clanging, people running with buckets.",
       "toast_when": "you are in or entering the settlement"
@@ -884,22 +889,22 @@
       "example": "A house pulled down to stop the fire, its timbers dragged into the street; the family that lived there sits on the pile."
     },
     "event.FireContained": {
-      "channels": ["rumour", "chronicle_page", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "chronicle_page", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "background",
       "example": "The fire is out. The soot line on the walls shows how close it came."
     },
     "event.BuildingBurned": {
-      "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The granary is a black shell and stays that way for a season. If it held grain, so does the price board."
     },
     "event.Rebuilt": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "Fresh timber where the black beams were. The new granary is a shade paler than the street around it, and the chronicle records who paid."
     },
     "event.CaravanLost": {
-      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The Redmere wagons will not come. Their goods climb on the board, the merchant house hangs black cloth, and carters start asking for guards."
     },
@@ -919,7 +924,7 @@
       "example": "Two houses are joined by marriage. The proclamation lists both lineages and the dowry, and the border tolls drop."
     },
     "event.Sacked": {
-      "channels": ["price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["price_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Fennick has been sacked.\" Smoke over the walls, doors kicked in, the market stripped, and refugees on the road with nothing.",
       "toast_when": "you are in, near or travelling to the town"
@@ -930,7 +935,7 @@
       "example": "An ally calls the banners. The muster notice goes up, and the old soldiers grumble into their ale."
     },
     "event.ColonyFounded": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "Settlers left with oxcarts for the far shore; months later a new hamlet sits there, roofs still green."
     },
@@ -950,12 +955,12 @@
       "example": "The baker has stopped looking at the mill. He drinks more and laughs less."
     },
     "event.InjectorStarted": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "Strange weather, a red comet, a murrain in the herds: the world is tilting. Old women call it an omen; the next news on arrival is worse."
     },
     "event.SiteCleared": {
-      "channels": ["rumour", "notice_board", "chronicle_page", "voxel_change"],
+      "channels": ["rumour", "notice_board", "chronicle_page", "voxel_change", "map_marker"],
       "urgency": "background",
       "example": "The barrow on the hill is quiet. The bounty notice comes down and shepherds graze the slope again."
     },
@@ -965,13 +970,13 @@
       "example": "A notice of seizure on the door; the collector's men walk off with the cow, the loom and the good chairs."
     },
     "event.ThreatEscalated": {
-      "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"The raiders grow bolder.\" They strike by daylight now; the bounty doubles and the outlying farms stand empty.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.CaravanRecovered": {
-      "channels": ["rumour", "price_board", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "npc_behaviour", "map_marker"],
       "urgency": "background",
       "example": "The lost wagons limp in. Prices ease, and the carters drink to whoever brought them home."
     },
@@ -1012,13 +1017,13 @@
       "example": "A pardon is proclaimed. The wanted poster comes down, and the man it showed walks back into the tavern as if nothing happened."
     },
     "event.Riot": {
-      "channels": ["price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Riot in the market!\" Overturned stalls, broken windows, and the watch charging with clubs.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.PlagueEnded": {
-      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["notice_board", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The quarantine notice comes down. Red crosses are scrubbed from doors, and the market reopens to half the faces it had."
     },
@@ -1028,7 +1033,7 @@
       "example": "The Tanners' Guild is no more. Its hall is shuttered, its sign taken down, its members squabbling over the strongbox."
     },
     "event.Purge": {
-      "channels": ["rumour", "notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "chronicle_page", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Arrests in the night.\" Doors broken in, a list of names on the board, and nobody speaking above a whisper.",
       "toast_when": "you are in or entering the settlement"
@@ -1064,12 +1069,12 @@
       "example": "The salt tax is repealed. The old proclamation is torn down, and the fishwives cheer the crier."
     },
     "event.BountyPosted": {
-      "channels": ["rumour", "notice_board", "news_on_arrival"],
+      "channels": ["rumour", "notice_board", "news_on_arrival", "map_marker"],
       "urgency": "next_visit",
       "example": "A bounty on the board: a name, a face, a sum, and \"dead or alive\" in bigger letters than the name."
     },
     "event.ExecutionScheduled": {
-      "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change"],
+      "channels": ["rumour", "notice_board", "news_on_arrival", "voxel_change", "map_marker"],
       "urgency": "next_visit",
       "example": "A notice names the condemned and the day. Carpenters are already raising the platform in the square."
     },
@@ -1104,7 +1109,7 @@
       "example": "The tavern's licence is revoked. Its shutters close, its sign comes down, and its regulars drift to the worse inn."
     },
     "event.WitchTrial": {
-      "channels": ["rumour", "notice_board", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "chronicle_page", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"A witch is on trial at Hallow.\" A crowd at the court, a stake going up in the square, and the charges posted on the board.",
       "toast_when": "you are in or entering the settlement"
@@ -1138,19 +1143,19 @@
       "example": "The army broke and ran. Stragglers come through for a week, throwing away their helmets in the ditches."
     },
     "event.MonsterRaid": {
-      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "notice_board", "price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"Something came out of the woods at Fennick.\" Torn sheep, claw marks on the byre door, a bounty on the board, and nobody out after dark.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.Flood": {
-      "channels": ["price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour"],
+      "channels": ["price_board", "news_on_arrival", "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "now",
       "example": "\"The river is over its banks.\" Mud to the windowsills, drowned fields, and a tide line on every wall that stays after the water goes.",
       "toast_when": "you are in or entering the settlement"
     },
     "event.Shipwreck": {
-      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "price_board", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "A hull on the rocks, cargo washing in for a week, and wreckers on the beach with handcarts."
     },
@@ -1206,7 +1211,7 @@
       "example": "The old smith's nephew has the forge now. The sign changes, the prices change, the customers have not, yet."
     },
     "event.Massacre": {
-      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour"],
+      "channels": ["rumour", "chronicle_page", "news_on_arrival", "voxel_change", "npc_behaviour", "map_marker"],
       "urgency": "next_visit",
       "example": "The village at Cold Ford is empty: burnt houses, a pit at the edge of the field, and nobody will say whose men did it."
     },

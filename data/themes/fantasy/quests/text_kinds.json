@@ -166,6 +166,10 @@
           "#subject# was seen at the river bridge at midnight, just looking down. Somebody walked him home."
         ]
       },
+      "notice": [
+        "NOTICE OF SEIZURE: By writ of the #official#, the goods and chattels of #subject# at #place# are forfeit for unpaid debt. All claims before the #due_day#.",
+        "DEBTOR'S WRIT: #subject# of #place# stands in default. None shall buy, shelter or conceal their tools or stock upon pain of fine."
+      ],
       "bark": [
         "A man's debts follow him to the grave.",
         "Never borrow from a smiling man.",
@@ -256,6 +260,13 @@
           "Tomorrow there'll be a new lord, or a war, or both."
         ]
       },
+      "proclamation": [
+        "BY RIGHT OF BLOOD AND SEAL: All true folk of #place# are summoned to acknowledge the rightful heir before the #due_day#.",
+        "PROCLAMATION OF SUCCESSION: Let none swear oath to a usurper. The #official# holds the seal of #place# until the high seat is settled."
+      ],
+      "notice": [
+        "BROADSIDE: Ask who paid the guards' wages this month, and ask whether that is an heir or a buyer. — A friend of #place#."
+      ],
       "bark": [
         "Long live whoever it is.",
         "Keep your head down till we know whose head is up."
@@ -282,6 +293,13 @@
           "Half the guard's been paid twice this month. Once by the lord."
         ]
       },
+      "proclamation": [
+        "BY ORDER OF THE #official#: A curfew is set in #place# from the evening bell till dawn. Gatherings of more than three shall be dispersed and named.",
+        "PROCLAMATION: Certain persons have conspired against the peace of #place#. Silver for true names brought to the guardhouse before the #due_day#."
+      ],
+      "notice": [
+        "UNSIGNED PAMPHLET: The hearth taxes rise while the lord's cellar fills. Read this twice before the watch tears it down."
+      ],
       "bark": [
         "Didn't see anything. Don't know anything. Nice weather.",
         "Walls have ears. Big ones."
@@ -306,6 +324,10 @@
           "#wanting# was seen buying lamp oil. A lot of lamp oil."
         ]
       },
+      "notice": [
+        "PUBLIC OFFER: #wanting# bids fair silver for the holding of #subject# at #place#, witnessed before the market, should #subject# see reason before the #due_day#.",
+        "NOTICE OF HEARING: The #official# will sit at the guildhall of #place# to hear the suit of #wanting# against #subject# over right and licence."
+      ],
       "bark": [
         "Some people want what they can't have. Mostly him.",
         "Everybody wants a mill till they've had to run one."
@@ -332,6 +354,13 @@
           "There's talk of a pyre. For books first. Then who knows."
         ]
       },
+      "proclamation": [
+        "BY ORDER OF THE TEMPLE AND THE #official#: False preaching at #place# is forbidden. Whosoever attends the standing stones shall answer before the court on the #due_day#.",
+        "DECREE OF FAITH: All unblessed pamphlets in #place# shall be surrendered to the parish hearth by sundown."
+      ],
+      "notice": [
+        "PINNED SERMON: The old stones asked no tithe and burned no neighbour. Read and weigh it yourself."
+      ],
       "bark": [
         "Pray the proper way, friend. Quietly and the proper way.",
         "My gran says the old gods never charged a tithe."
@@ -358,6 +387,10 @@
           "Last loaf in the bakery went for a silver. The baker cried taking it."
         ]
       },
+      "proclamation": [
+        "BY ORDER OF THE #official#: #place# is under siege. All grain, salt and arrows are held for the defence; gates close at the first horn.",
+        "RATIONING NOTICE: One loaf per hearth at the #place# storehouse until the road opens. Hoarders shall answer to the wall-captain before the #due_day#."
+      ],
       "bark": [
         "Keep away from the walls when the bell goes!",
         "Boil the water. Boil everything."
@@ -383,6 +416,10 @@
           "#giver# says if it's not back by the feast, someone will hang. They didn't say who."
         ]
       },
+      "notice": [
+        "REWARD: Mislaid or taken from the house of #giver# at #place#, one #item# of family mark. Generous silver for its safe return before the #due_day#, and no questions asked.",
+        "LOST HEIRLOOM: The reward for #giver#'s #item# is doubled. Bring word to the #tavern# or the #official#'s door in #place#."
+      ],
       "bark": [
         "Lost things want to be found. My nan said that. She lost a lot of things.",
         "Seen a #item#? There's money in it."
@@ -417,6 +454,56 @@
           "Every house has a bucket on the step since the fire. Every one."
         ]
       }
+    },
+    "opportunity": {
+      "rumour": {
+        "whisper": [
+          "A drunk at the #tavern# swore there's a stone door in the hill behind #place# that wasn't there last winter.",
+          "Someone found an old seal-ring in the creek near #place# and hasn't told the #official#.",
+          "They say the barrow past #place# hasn't been opened in twenty years. Plenty of dust, maybe more than dust.",
+          "A pedlar sold #rival# a map drawn on a pigskin. #rival# looked far too pleased with it."
+        ],
+        "low": [
+          "There's a contest coming up at #place# - a prize ram for whoever lifts the smith's anvil.",
+          "Word is the old ruin past #place# has a dry vault nobody's touched since the last war.",
+          "#giver# is offering coin for someone with sturdy boots to carry a token to the far shrine before the #due_day#.",
+          "The #official# at #place# pinned up fresh silver for a named beast prowling the ridge."
+        ],
+        "mid": [
+          "Strangers with shovels and chalk maps have taken every spare bed at the #tavern# in #place#.",
+          "#rival# was in the market buying rope and lanterns. Whatever's out by #place#, they mean to reach it first.",
+          "The bounty on the board at #place# went up again this morning. Nobody local wants to earn it.",
+          "They're already raising the trestles at #place# for the contest, and the smith's boasting nobody will beat him."
+        ],
+        "high": [
+          "The contest at #place# is tomorrow, and #rival# is already boasting how they'll spend the purse.",
+          "#rival# rode out toward #place# at first light with two pack-mules. If you want a share, don't wait till noon.",
+          "Last day before the #due_day# offer at #place# closes. Whoever gets there after sunset gets an empty vault.",
+          "Half the #tavern# has wagered on #rival# clearing #place# before dusk."
+        ]
+      },
+      "notice": [
+        "PRIZE CONTEST: All comers welcome at #place# on the #due_day#. Fair silver and the prize ram to the winner; no biting.",
+        "BOUNTY POSTED: Good coin at the #official#'s door in #place# for proof that the named beast of the ridge is laid to rest.",
+        "PILGRIMAGE & VENTURE: #giver# seeks a steady hand to bear an offering beyond #place# before the #due_day#. Honest wage on return."
+      ],
+      "giver": [
+        "You've got a travelling look about you. There's a prize to be had out by #place#, if you reach it before #rival# does.",
+        "My knees won't carry me to the shrine past #place# anymore, not by the #due_day#. Take the token for me, and the silver's yours.",
+        "Nobody's been inside the old works near #place# in twenty years. Go look, bring me word of what's down there, and keep what you can carry.",
+        "The #official# put silver on the board at #place# and nobody's stepped up. Step up before #rival# pockets it."
+      ],
+      "bark": [
+        "Did you see the size of the prize ram they're leading into #place#?",
+        "Another sellsword asking for rope and torches. Something's worth finding out there.",
+        "I'd go look in that ruin myself, if I hadn't a bad back and good sense.",
+        "Ten coppers says #rival# comes back empty-handed."
+      ],
+      "after": [
+        "Someone beat the whole town to it; the vault stands open and swept clean.",
+        "The prize is won and the banners are coming down, though the tavern's still arguing the score.",
+        "The pelt hangs over the hearth in #place# now, with the winner's name chalked beneath it."
+      ]
     }
   },
   "quest_kinds": {

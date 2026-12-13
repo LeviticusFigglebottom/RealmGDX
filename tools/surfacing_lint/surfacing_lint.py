@@ -24,8 +24,10 @@ Errors (fail --strict):
   E08 urgency `next_visit` without news_on_arrival or notice_board (the feed has nowhere to queue it)
   E09 channels.json does not declare a required channel or urgency, or declares one twice
   E10 a covered_elsewhere / not_surfaced row is invalid (unknown target, empty reason)
+  E11 a `now` entry has no valid toast text in themes/*/dialogue/notices.json (or a theme dialogue pack lacks notices.json)
 Warnings (reported, never fail): W01 a channel nobody feeds; W02 a channel listed twice in one entry;
-W03 a `now` entry with no `toast_when` (the feed cannot tell when to fire the toast).
+W03 a `now` entry with no `toast_when` (the feed cannot tell when to fire the toast);
+W04 an entry in themes/*/dialogue/notices.json that does not match any `now` entry in channels.json.
 Info: ids that cannot be checked because the contract (or its enum) is missing (I04), and text gaps in other data files (a chronicle_page event with no chronicle text of its own, a Situation kind on
 the notice board with no notice or proclamation text), so the data owners can fill them.
 
@@ -48,12 +50,14 @@ JUDGEMENT_REL = "dialogue/deed_surfacing.json"
 SITUATIONS_REL = "quests/situation_kinds.json"
 CLOCKS_REL = "quests/clocks.json"
 THEME_DOCS_GLOB = "themes/*/dialogue/documents.json"
+THEME_NOTICES_GLOB = "themes/*/dialogue/notices.json"
+THEME_DIALOGUE_GLOB = "themes/*/dialogue"
 THEME_QUEST_TEXT_GLOB = "themes/*/quests/text_kinds.json"
 
-# The channel and urgency vocabulary is this tool's spec (JOB-033). channels.json must declare each one, with a
-# description, and may not use any other.
+# The channel and urgency vocabulary is this tool's spec (JOB-033, JOB-037). channels.json must declare each one,
+# with a description, and may not use any other.
 REQUIRED_CHANNELS = ["dialogue", "rumour", "notice_board", "price_board", "chronicle_page", "news_on_arrival",
-                     "on_screen_notice", "voxel_change", "npc_behaviour"]
+                     "on_screen_notice", "voxel_change", "npc_behaviour", "map_marker"]
 REQUIRED_URGENCIES = ["now", "next_visit", "background"]
 TOAST = "on_screen_notice"
 QUEUES = ("news_on_arrival", "notice_board")
@@ -353,6 +357,40 @@ def _hint(name, pool):
     return f" (did you mean '{close[0]}'?)" if close else ""
 
 
+def check_notices(data_dir, items, rep):
+    """Validate that every theme dialogue pack defines non-empty toast text in notices.json for every `now` entry."""
+    theme_dirs = sorted(d for d in glob.glob(os.path.join(data_dir, THEME_DIALOGUE_GLOB)) if os.path.isdir(d))
+    if not theme_dirs:
+        return
+    now_ids = {item.replace("/", "."): item for _cat, item, entry in items if entry.get("urgency") == "now"}
+    for tdir in theme_dirs:
+        if not any(fn.endswith(".json") for fn in os.listdir(tdir)):
+            continue
+        theme_name = os.path.basename(os.path.dirname(tdir))
+        rel = f"themes/{theme_name}/dialogue/notices.json"
+        npath = os.path.join(tdir, "notices.json")
+        if not os.path.exists(npath):
+            rep.err("E11", rel, "theme dialogue pack has no notices.json for 'now' entries")
+            continue
+        doc = load_json(npath)
+        notices = doc.get("notices") if isinstance(doc, dict) else None
+        if not isinstance(notices, dict):
+            rep.err("E11", rel, "notices.json must contain a 'notices' object")
+            continue
+        for nid in sorted(now_ids):
+            if nid not in notices:
+                rep.err("E11", nid, f"urgency 'now' entry has no toast text in {rel}")
+                continue
+            val = notices[nid]
+            ok = (isinstance(val, str) and bool(val.strip())) or (
+                isinstance(val, list) and len(val) > 0 and all(isinstance(s, str) and bool(s.strip()) for s in val)
+            )
+            if not ok:
+                rep.err("E11", nid, f"toast text in {rel} must be a non-empty string or non-empty list of non-empty strings")
+        for extra in sorted(set(notices) - set(now_ids)):
+            rep.warn("W04", extra, f"in {rel}, but not a 'now' entry in channels.json")
+
+
 # ----------------------------------------------------------------------------------------------- text gaps (info)
 def text_gaps(data_dir, items, src, rep):
     """Info only: places where the table promises a written surface that the theme text does not have yet."""
@@ -447,10 +485,11 @@ def main(argv=None):
             if not isinstance(table.get(block, {}), dict):
                 raise InputError(f"the surfacing table's '{block}' must be an object")
         src = gather_sources(args.data, args.contract, table)
+        rep, feeds, urg_count, items = check(table, src)
+        check_notices(args.data, items, rep)
     except InputError as e:
         print(f"surfacing_lint: {e}", file=sys.stderr)
         return 2
-    rep, feeds, urg_count, items = check(table, src)
     text_gaps(args.data, items, src, rep)
     md = render(rep, feeds, urg_count, items, src, table, args.strict)
     if args.out:

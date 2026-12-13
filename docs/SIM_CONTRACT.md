@@ -1061,8 +1061,7 @@ DeedKind (u16, append-only)
   masonry or someone's ground; `Build` already existed).
 - **Every judged Deed kind has exactly one row** in the canonical judgement table
   `data/dialogue/deed_surfacing.json → judgement.deeds` (`deed.<Kind>`), which drives both what NPCs say and how
-  opinion moves. Kinds 35–40 still need rows (lint warns until DIALOGUE adds them); until then they are judged as
-  Theft (36–39), Vandalism (40) and Assault (35).
+  opinion moves (all 38 judged kinds, 1–40 excluding `BuildingDamaged` and `Death`, now have rows).
 - Deed flags (judgement modifiers, in `payload[1]` bits): `dishonour 1, false_accusation 2, aiding_fugitive 4,
   public 8, self_defence 16`.
 

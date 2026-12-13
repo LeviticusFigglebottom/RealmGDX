@@ -69,15 +69,15 @@ def good_table():
         },
         "situations": {
             "shortage": {"stages": {"simmer": entry(["price_board"]),
-                                    "crisis": entry(["npc_behaviour", "on_screen_notice"], "now", "Hunger.",
+                                    "crisis": entry(["npc_behaviour", "on_screen_notice", "map_marker"], "now", "Hunger.",
                                                     toast_when="in town")},
                          "closed": entry(["price_board"])},
-            "fire": {"stages": {"crisis": entry(["voxel_change", "on_screen_notice"], "now", "Fire!",
+            "fire": {"stages": {"crisis": entry(["voxel_change", "on_screen_notice", "map_marker"], "now", "Fire!",
                                                 toast_when="in town")},
                      "closed": entry(["voxel_change"])},
         },
         "world_events": {
-            "event.Famine": entry(["news_on_arrival", "price_board"], "next_visit", "Famine in Ashford."),
+            "event.Famine": entry(["news_on_arrival", "price_board", "map_marker"], "next_visit", "Famine in Ashford."),
             "event.PriceShock": entry(["price_board"], "background", "Salt has tripled."),
         },
         "covered_elsewhere": {"event.Deed": "deeds", "event.SituationOpened": "situations"},
@@ -249,12 +249,89 @@ def test_without_event_enum_major_list_is_the_source(tmp_path):
     assert rc == 1 and ("E01", "event.Plague") in codes(f)
 
 
+def write_notices(tmp_path, notices, theme="fantasy", raw=None):
+    p = tmp_path / "data" / "themes" / theme / "dialogue" / "notices.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if raw is not None:
+        p.write_text(raw, encoding="utf-8")
+    else:
+        p.write_text(json.dumps({"format": "realm-notices/1", "theme": theme, "area": "notices", "notices": notices}),
+                     encoding="utf-8")
+    return p
+
+
+def test_map_marker_is_required_and_checked(tmp_path):
+    assert "map_marker" in sl.REQUIRED_CHANNELS
+    t = good_table()
+    del t["channels"]["map_marker"]
+    rc, _r, f = run(tmp_path, t)
+    assert rc == 1
+    assert ("E09", "map_marker") in codes(f)
+
+
+def test_notices_happy_path_passes_strict(tmp_path):
+    write_notices(tmp_path, {
+        "deed.Kill": ["You were seen."],
+        "situation.shortage.crisis": ["Hunger in town."],
+        "situation.fire.crisis": ["Fire!"],
+    })
+    rc, report, f = run(tmp_path)
+    assert rc == 0, report
+    assert f["errors"] == [] and f["warnings"] == []
+
+
+def test_notices_missing_or_empty_entry_fails_strict(tmp_path):
+    write_notices(tmp_path, {
+        "deed.Kill": [],
+        "situation.shortage.crisis": ["  "],
+    })
+    rc, _r, f = run(tmp_path)
+    assert rc == 1
+    c = codes(f)
+    assert ("E11", "deed.Kill") in c
+    assert ("E11", "situation.shortage.crisis") in c
+    assert ("E11", "situation.fire.crisis") in c
+
+
+def test_notices_extra_non_now_key_warns(tmp_path):
+    write_notices(tmp_path, {
+        "deed.Kill": ["You were seen."],
+        "situation.shortage.crisis": ["Hunger in town."],
+        "situation.fire.crisis": ["Fire!"],
+        "event.PriceShock": ["Salt tripled."],
+    })
+    rc, _r, f = run(tmp_path)
+    assert rc == 0
+    assert ("W04", "event.PriceShock") in codes(f, "warnings")
+
+
+def test_theme_dialogue_without_notices_fails_strict(tmp_path):
+    p = tmp_path / "data" / "themes" / "fantasy" / "dialogue" / "documents.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"symbols": {}}), encoding="utf-8")
+    rc, _r, f = run(tmp_path)
+    assert rc == 1
+    assert ("E11", "themes/fantasy/dialogue/notices.json") in codes(f)
+
+
+def test_malformed_notices_json_exits_2(tmp_path):
+    write_notices(tmp_path, {}, raw='{"notices": {')
+    rc, report, _f = run(tmp_path, strict=False)
+    assert rc == 2
+    assert report == ""
+
+
 def test_repo_table_passes_strict(tmp_path):
     data = os.path.join(REPO, "data")
     contract = os.path.join(REPO, "docs", "SIM_CONTRACT.md")
     if not os.path.exists(os.path.join(data, sl.SURFACING_REL)):
         pytest.skip("no surfacing table in this checkout")
     out = tmp_path / "surf.md"
-    rc = sl.main(["--data", data, "--contract", contract, "--out", str(out), "--strict"])
+    js = tmp_path / "surf.json"
+    rc = sl.main(["--data", data, "--contract", contract, "--out", str(out), "--json", str(js), "--strict"])
     assert rc == 0, out.read_text(encoding="utf-8")
     assert "Channels nobody feeds: none" in out.read_text(encoding="utf-8")
+    f = json.loads(js.read_text(encoding="utf-8"))
+    assert f["errors"] == [] and f["warnings"] == []
+    assert "map_marker" in f["feeds"] and sum(f["feeds"]["map_marker"].values()) > 0
+    assert not [row for row in f["info"] if row[0] in ("I02", "I03")]
