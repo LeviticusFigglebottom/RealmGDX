@@ -38,7 +38,12 @@ var needs: NeedsSim
 var audio: MaterialAudio
 var surfaces: ValleySurfaces
 var swim: SwimController
+var m9_world: M9WorldState = null
+var livelihoods: LivelihoodsSession = null
+var m13_session: M13Session = null
 
+var theme_id: String = "fantasy"
+var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
 var preset_name: String = "old_empire"
 var world_seed: int = 1
 var jump_in_year: int = 2
@@ -85,6 +90,89 @@ func _wire_live_hooks() -> void:
 	quest_log.attach_notice_feed(notice_feed)
 	game_session.bus.sim_sink = surfaces._on_bus_sim_command
 	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
+	if livelihoods != null:
+		livelihoods.bind_notice_feed(notice_feed)
+		livelihoods.bind_chronicle(chronicle)
+		livelihoods.needs_disease.needs_sim = needs
+		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
+	if m13_session != null:
+		m13_session.attach_notice_feed(notice_feed)
+
+
+func _rebuild_m9_m11_m13(seed_val: int) -> void:
+	m9_world = M9WorldState.new(seed_val)
+	livelihoods = LivelihoodsSession.new(seed_val, player_needs_mode, notice_feed, null, chronicle)
+	livelihoods.needs_disease.needs_sim = needs
+	livelihoods.needs_disease.set_mode(player_needs_mode)
+	m13_session = M13Session.new(seed_val, {
+		"craft_data": m9_world.craft_data,
+		"item_ledger": m9_world.item_ledger,
+		"armour": m9_world.armour,
+		"combat": m9_world.combat,
+		"spell_composer": m9_world.spell_composer,
+		"notice_feed": notice_feed,
+	})
+
+
+func set_theme_id(p_theme_id: String) -> String:
+	var norm := p_theme_id.strip_edges().to_lower()
+	if norm == "":
+		norm = "fantasy"
+	theme_id = norm
+	if game_session != null:
+		game_session.theme_id = norm
+	return theme_id
+
+
+func set_player_needs_mode(mode: StringName) -> StringName:
+	var eff := FullNeedsDiseaseSim.MODE_WET_COLD
+	if mode == FullNeedsDiseaseSim.MODE_OFF or String(mode) == "off":
+		eff = FullNeedsDiseaseSim.MODE_OFF
+	elif mode == FullNeedsDiseaseSim.MODE_FULL or String(mode) == "full":
+		eff = FullNeedsDiseaseSim.MODE_FULL
+	else:
+		eff = FullNeedsDiseaseSim.MODE_WET_COLD
+	player_needs_mode = eff
+	if livelihoods != null:
+		livelihoods.needs_disease.needs_sim = needs
+		livelihoods.needs_disease.set_mode(eff)
+	elif needs != null:
+		needs.set_mode(NeedsSim.MODE_OFF if eff == FullNeedsDiseaseSim.MODE_OFF else NeedsSim.MODE_WET_COLD)
+	return player_needs_mode
+
+
+func attach_m9_m11_m13_audio(sb: SoundBank, bridge: WorldAudioBridge = null) -> void:
+	if m9_world != null:
+		if sb != null:
+			m9_world.attach_sound_bank(sb)
+		if bridge != null:
+			m9_world.attach_audio_bridge(bridge)
+	if livelihoods != null and sb != null:
+		livelihoods.bind_sound_bank(sb)
+	if m13_session != null and sb != null:
+		m13_session.attach_sound_bank(sb)
+
+
+func detach_m9_m11_m13_audio() -> void:
+	if m9_world != null:
+		m9_world.detach_audio()
+	if livelihoods != null:
+		livelihoods.bind_sound_bank(null)
+	if m13_session != null:
+		m13_session.detach_audio()
+
+
+func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
+	return {
+		"theme_id": theme_id,
+		"player_needs_mode": String(player_needs_mode),
+		"m9_ready": m9_world != null and (player_slot in m9_world.active_slots()),
+		"m9_slot_hash": m9_world.slot_hash(player_slot) if m9_world != null else "",
+		"m11_ready": livelihoods != null and livelihoods.has_slot(player_slot),
+		"m11_slot_digest": livelihoods.slot_digest(player_slot) if (livelihoods != null and livelihoods.has_slot(player_slot)) else "",
+		"m13_ready": m13_session != null and (player_slot in m13_session.active_slots()),
+		"m13_slot_hash": m13_session.slot_hash(player_slot) if m13_session != null else "",
+	}
 
 
 func _register_session_subsystems() -> void:
@@ -113,19 +201,31 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	preset_name = String(opts.get("preset", "old_empire"))
 	world_seed = int(opts.get("seed", 1))
 	jump_in_year = int(opts.get("jump_in_year", 2))
+	var req_theme := String(opts.get("theme_id", theme_id)).strip_edges().to_lower()
+	theme_id = req_theme if req_theme != "" else "fantasy"
 	var threads := int(opts.get("threads", 4))
 	var req_setl := int(opts.get("settlement_id", 0))
 	var join_slots: Array = opts.get("player_slots", [0])
 	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
+	var req_needs_v: Variant = opts.get("player_needs", overrides.get("player.needs", ""))
+	if String(req_needs_v).strip_edges() != "":
+		set_player_needs_mode(StringName(String(req_needs_v).strip_edges().to_lower()))
+	else:
+		player_needs_mode = NeedsSim.MODE_WET_COLD
 
 	if not quest_data.loaded:
 		quest_data.load_all()
 
 	_rebuild_subsystems(world_seed)
+	_rebuild_m9_m11_m13(world_seed)
+	game_session.theme_id = theme_id
 	game_session.set_threads(threads)
 	var cw := game_session.create_world(world_seed, preset_name, overrides)
 	if not bool(cw.get("ok", false)):
 		return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
+	game_session.theme_id = theme_id
+	if not overrides.is_empty() and m9_world != null:
+		m9_world.apply_knobs(overrides)
 
 	chronicle = game_session.chronicle
 	if jump_in_year > 0:
@@ -162,6 +262,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	return {
 		"ok": true,
 		"seed": world_seed,
+		"theme_id": theme_id,
+		"player_needs_mode": String(player_needs_mode),
 		"year": int(chronicle.call(&"get_year")),
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
@@ -204,6 +306,16 @@ func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 12
 	quest_log.ensure_slot(player_slot)
 	swim.ensure_slot(player_slot)
 	needs.ensure_slot(player_slot)
+	var eff_pid := pid if pid != 0 else (1000 + player_slot)
+	var now_t := _current_chronicle_tick()
+	if m9_world != null and not (player_slot in m9_world.active_slots()):
+		m9_world.on_join_slot(player_slot, eff_pid, now_t)
+	if livelihoods != null:
+		livelihoods.settlement_id = sid
+		if not livelihoods.has_slot(player_slot):
+			livelihoods.on_join_slot(player_slot, eff_pid, now_t)
+	if m13_session != null and not (player_slot in m13_session.active_slots()):
+		m13_session.on_join_slot(player_slot, eff_pid, now_t)
 	slot_locations[player_slot] = sid
 	return {"ok": pid != 0, "player_slot": player_slot, "person_id": pid, "settlement_id": sid}
 
@@ -725,6 +837,39 @@ static func _ascii_stage_path(tag: String) -> String:
 	return OS.get_temp_dir().path_join("realm_valley_%s_%d_%d.rlmsav" % [tag, OS.get_process_id(), Time.get_ticks_usec()])
 
 
+static func _stamp_envelope_theme_id(raw_bytes: PackedByteArray, target_theme: String) -> Dictionary:
+	var norm := target_theme.strip_edges().to_lower()
+	if norm == "" or raw_bytes.is_empty():
+		return {"ok": true, "changed": false, "bytes": raw_bytes, "envelope": {}}
+	var rd := SaveGame.read_envelope(raw_bytes)
+	if not bool(rd.get("ok", false)):
+		return rd
+	var env: Dictionary = rd["envelope"]
+	var hdr: Dictionary = (env.get("header", {}) as Dictionary).duplicate(true)
+	if String(hdr.get("theme_id", "")).strip_edges().to_lower() == norm:
+		return {"ok": true, "changed": false, "bytes": raw_bytes, "envelope": env}
+	hdr["theme_id"] = norm
+	var built := SaveGame.build_envelope(
+		hdr,
+		env.get("chunks", []),
+		int(env.get("format_version", SaveGame.FORMAT_VERSION)),
+		int(env.get("contract_major", SaveGame.CONTRACT_MAJOR)),
+		int(env.get("contract_minor", SaveGame.CONTRACT_MINOR)),
+		true
+	)
+	if not bool(built.get("ok", false)):
+		return built
+	var out_bytes: PackedByteArray = built["bytes"]
+	var re_rd := SaveGame.read_envelope(out_bytes)
+	return {
+		"ok": bool(re_rd.get("ok", false)),
+		"changed": true,
+		"bytes": out_bytes,
+		"envelope": re_rd.get("envelope", env),
+		"error": String(re_rd.get("error", "")),
+	}
+
+
 ## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
 ## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
 func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
@@ -736,6 +881,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 	if not voxel_summary.is_empty():
 		last_voxel_state_summary = voxel_summary.duplicate(true)
 
+	game_session.theme_id = theme_id
 	var save_opts := opts.duplicate(true)
 	if not save_opts.has("label"):
 		save_opts["label"] = "%s (%s)" % [settlement_name(active_settlement_id), preset_name]
@@ -752,6 +898,11 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 		if bool(res.get("ok", false)):
 			var raw_bytes := FileAccess.get_file_as_bytes(stage_p)
 			DirAccess.remove_absolute(stage_p)
+			if int(save_opts.get("format", SaveGame.FORMAT_VERSION)) == SaveGame.FORMAT_VERSION and theme_id != "":
+				var stamped := _stamp_envelope_theme_id(raw_bytes, theme_id)
+				if bool(stamped.get("ok", false)) and bool(stamped.get("changed", false)):
+					raw_bytes = stamped["bytes"]
+					res["envelope"] = stamped["envelope"]
 			var aw := SaveGame.atomic_write(abs_target, raw_bytes, bool(save_opts.get("keep_backup", true)), String(save_opts.get("backup_path", "")))
 			if not bool(aw.get("ok", false)):
 				return aw
@@ -761,6 +912,19 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 				DirAccess.remove_absolute(stage_p)
 	else:
 		res = game_session.save_to_file(save_path, save_opts)
+		if bool(res.get("ok", false)) and int(save_opts.get("format", SaveGame.FORMAT_VERSION)) == SaveGame.FORMAT_VERSION and theme_id != "":
+			var written_path := String(res.get("path", save_path))
+			var env_cur: Dictionary = res.get("envelope", {})
+			var hdr_cur: Dictionary = env_cur.get("header", {})
+			if String(hdr_cur.get("theme_id", "")).strip_edges().to_lower() != theme_id:
+				var raw_cur := FileAccess.get_file_as_bytes(written_path)
+				var stamped2 := _stamp_envelope_theme_id(raw_cur, theme_id)
+				if bool(stamped2.get("ok", false)) and bool(stamped2.get("changed", false)):
+					# Previous save backup was already written by game_session.save_to_file(), so do not overwrite .bak.
+					var aw2 := SaveGame.atomic_write(written_path, stamped2["bytes"], false, "")
+					if not bool(aw2.get("ok", false)):
+						return aw2
+					res["envelope"] = stamped2["envelope"]
 
 	if not bool(res.get("ok", false)):
 		return res
@@ -773,6 +937,7 @@ func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary 
 		"ok": true,
 		"path": String(res.get("path", save_path)),
 		"format_version": int(env.get("format_version", SaveGame.FORMAT_VERSION)),
+		"theme_id": theme_id,
 		"chunks": chunk_tags,
 		"chronicle_state_hash": String(chronicle.call(&"state_hash")),
 		"tick": int(chronicle.call(&"get_tick")),
@@ -810,6 +975,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	for nd_s: int in pre_needs_slots:
 		pre_needs_states[nd_s] = needs.to_dict(nd_s)
 	var pre_valley_shared := _valley_adapter.save_shared_dict()
+	var pre_theme_id := theme_id
+	var pre_player_needs_mode := player_needs_mode
 	var pre_slot_locs := slot_locations.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
@@ -867,6 +1034,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		for nd_s: int in pre_needs_slots:
 			needs.from_dict(nd_s, pre_needs_states[nd_s])
 		_valley_adapter.load_shared_dict(pre_valley_shared)
+		theme_id = pre_theme_id
+		game_session.theme_id = pre_theme_id
+		set_player_needs_mode(pre_player_needs_mode)
 		slot_locations = pre_slot_locs
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
@@ -908,6 +1078,32 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		if not valid_slots.has(nd_sl):
 			needs.unregister_slot(nd_sl)
 
+	var env: Dictionary = res.get("envelope", {})
+	var hdr_after: Dictionary = env.get("header", {})
+	if _valley_adapter.restored_theme_id != "":
+		set_theme_id(_valley_adapter.restored_theme_id)
+	elif String(hdr_after.get("theme_id", "")).strip_edges() != "":
+		set_theme_id(String(hdr_after["theme_id"]))
+	else:
+		set_theme_id("fantasy")
+	if _valley_adapter.restored_player_needs_mode != &"":
+		set_player_needs_mode(_valley_adapter.restored_player_needs_mode)
+	else:
+		set_player_needs_mode(needs.mode)
+
+	if m9_world == null or livelihoods == null or m13_session == null:
+		_rebuild_m9_m11_m13(world_seed)
+	var now_t_ld := _current_chronicle_tick()
+	for sl_k in valid_slots.keys():
+		var sl_i := int(sl_k)
+		var pid_i := int(game_session.slots.person_of(sl_i)) if game_session.slots.is_active(sl_i) else (1000 + sl_i)
+		if m9_world != null and not (sl_i in m9_world.active_slots()):
+			m9_world.on_join_slot(sl_i, pid_i, now_t_ld)
+		if livelihoods != null and not livelihoods.has_slot(sl_i):
+			livelihoods.on_join_slot(sl_i, pid_i, now_t_ld)
+		if m13_session != null and not (sl_i in m13_session.active_slots()):
+			m13_session.on_join_slot(sl_i, pid_i, now_t_ld)
+
 	_wire_live_hooks()
 
 	# Rebuild ValleyMap against live restored Chronicle and structure_states.
@@ -921,7 +1117,6 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
 
-	var env: Dictionary = res.get("envelope", {})
 	var chunk_tags: Array[String] = []
 	for ch_v in env.get("chunks", []):
 		if ch_v is Dictionary:
@@ -931,6 +1126,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		"path": String(res.get("path", save_path)),
 		"recovered_from_backup": bool(res.get("recovered_from_backup", false)),
 		"format_version": int(env.get("format_version", SaveGame.FORMAT_VERSION)),
+		"theme_id": theme_id,
 		"chunks": chunk_tags,
 		"chronicle_state_hash": String(chronicle.call(&"state_hash")),
 		"tick": int(chronicle.call(&"get_tick")),
@@ -987,6 +1183,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	const SCHEMA_VERSION := 1
 	var _session: ValleySession
 	var restored_valley_map: Dictionary = {}
+	var restored_theme_id: String = ""
+	var restored_player_needs_mode: StringName = &""
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -999,9 +1197,13 @@ class _ValleyStateSaveAdapter extends RefCounted:
 
 	func begin_staged_load() -> void:
 		restored_valley_map = {}
+		restored_theme_id = ""
+		restored_player_needs_mode = &""
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
+		restored_theme_id = ""
+		restored_player_needs_mode = &""
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -1016,6 +1218,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			vh_ser[str(int(sid))] = String(_session.voxel_hashes[sid])
 		return {
 			"schema_version": SCHEMA_VERSION,
+			"theme_id": _session.theme_id,
+			"player_needs_mode": String(_session.player_needs_mode),
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"jump_in_year": _session.jump_in_year,
@@ -1038,6 +1242,16 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		if err != "":
 			return {"ok": false, "error": err}
 		var vs: Dictionary = raw
+		if vs.has("theme_id") and String(vs["theme_id"]).strip_edges() != "":
+			restored_theme_id = String(vs["theme_id"]).strip_edges().to_lower()
+			_session.theme_id = restored_theme_id
+		else:
+			restored_theme_id = ""
+		if vs.has("player_needs_mode") and String(vs["player_needs_mode"]).strip_edges() != "":
+			restored_player_needs_mode = StringName(String(vs["player_needs_mode"]).strip_edges().to_lower())
+			_session.player_needs_mode = restored_player_needs_mode
+		else:
+			restored_player_needs_mode = &""
 		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
 		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
 		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
@@ -1079,6 +1293,14 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		var vs: Dictionary = raw
 		if not vs.has("schema_version") or not ValleySession._is_num(vs["schema_version"]) or int(vs["schema_version"]) != SCHEMA_VERSION:
 			return "TRVL unsupported schema_version"
+		if vs.has("theme_id") and not (vs["theme_id"] is String):
+			return "TRVL.theme_id must be a String"
+		if vs.has("player_needs_mode"):
+			if not (vs["player_needs_mode"] is String):
+				return "TRVL.player_needs_mode must be a String"
+			var pnm := String(vs["player_needs_mode"]).strip_edges().to_lower()
+			if pnm != "" and not (pnm in ["off", "wet_cold", "full"]):
+				return "TRVL.player_needs_mode invalid value '%s'" % pnm
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:

@@ -59,6 +59,8 @@ const _VALLEY_SHORTCUT_SPECS: Array[Dictionary] = [
 
 var return_to_menu_callback: Callable = Callable()
 var session_config: Dictionary = {}
+var active_theme_id: String = "fantasy"
+var theme_registry: ThemeRegistry = null
 
 var prefs_store: ClientPrefsStore
 var input_binder: InputBinder
@@ -80,6 +82,7 @@ var last_autosave_result: Dictionary = {}
 
 var _hamlet_idx := 0
 var _in_dungeon := false
+var _dark_dread_override := false
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _torn_down := false
@@ -128,6 +131,11 @@ func apply_session_config(cfg: Dictionary) -> void:
 		_initial_load_path = cfg_load
 	if cfg.has("enable_autosave"):
 		enable_autosave = bool(cfg["enable_autosave"])
+	var cfg_theme := String(cfg.get("theme_id", "")).strip_edges().to_lower()
+	if cfg_theme != "":
+		active_theme_id = cfg_theme
+	if cfg.get("theme_registry") is ThemeRegistry:
+		theme_registry = cfg["theme_registry"] as ThemeRegistry
 
 
 func current_camera_label() -> String:
@@ -270,6 +278,8 @@ func _ready() -> void:
 		preset = String(session_config.get("preset", "old_empire")),
 		seed = valley_seed,
 		jump_in_year = jump_in_year,
+		theme_id = active_theme_id,
+		config_overrides = session_config.get("overrides", {}) if session_config.get("overrides") is Dictionary else {},
 		player_slots = [local_slot],
 	})
 	if not bool(boot_res.get("ok", false)):
@@ -283,6 +293,7 @@ func _ready() -> void:
 			if loaded_idx >= 0:
 				_hamlet_idx = loaded_idx
 			session.slot_locations[local_slot] = session.active_settlement_id
+			active_theme_id = session.theme_id
 
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
@@ -334,6 +345,8 @@ func prepare_for_teardown() -> void:
 
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.detach_all()
+	if session != null:
+		session.detach_m9_m11_m13_audio()
 	if caption_strip != null and is_instance_valid(caption_strip):
 		caption_strip.unbind()
 		caption_strip.clear_captions()
@@ -345,8 +358,11 @@ func prepare_for_teardown() -> void:
 			hud_orchestrator.modal_state_changed.disconnect(_on_orchestrator_modal_state_changed)
 		if hud_orchestrator.suppression_changed.is_connected(_on_orchestrator_suppression_changed):
 			hud_orchestrator.suppression_changed.disconnect(_on_orchestrator_suppression_changed)
+		if hud_orchestrator.photo_mode_toggled.is_connected(_on_orchestrator_photo_mode_toggled):
+			hud_orchestrator.photo_mode_toggled.disconnect(_on_orchestrator_photo_mode_toggled)
 		if hud_orchestrator.screens_host != null and hud_orchestrator.screens_host.map_screen != null:
 			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
+		hud_orchestrator.prepare_for_teardown()
 
 	if world != null and is_instance_valid(world):
 		if world.terrain_streamer != null:
@@ -384,6 +400,8 @@ func _mount_audio_stack() -> void:
 	audio_bridge.attach_caption_strip(caption_strip, local_slot)
 	if session != null and session.audio != null:
 		audio_bridge.attach_material_audio(session.audio)
+	if session != null:
+		session.attach_m9_m11_m13_audio(sound_bank, audio_bridge)
 
 	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
 	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5)
@@ -419,6 +437,7 @@ func _mount_hud_and_pause() -> void:
 	hud_orchestrator.connect_pause_menu(pause_menu)
 	hud_orchestrator.modal_state_changed.connect(_on_orchestrator_modal_state_changed)
 	hud_orchestrator.suppression_changed.connect(_on_orchestrator_suppression_changed)
+	hud_orchestrator.photo_mode_toggled.connect(_on_orchestrator_photo_mode_toggled)
 
 	hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
@@ -508,6 +527,47 @@ func _build_orchestrator_market_state() -> Dictionary:
 	}
 
 
+func _photo_mode_anchor() -> Dictionary:
+	if player_actor != null and is_instance_valid(player_actor):
+		var ap := player_actor.global_position
+		return {"anchor": ap + Vector3(0.0, 1.35, 0.0), "floor_y": ap.y}
+	return {"anchor": Vector3(0.0, 1.8, 0.0), "floor_y": 0.0}
+
+
+func _build_valley_music_context() -> Dictionary:
+	var in_combat := player_actor != null and is_instance_valid(player_actor) \
+		and player_actor.fsm != null and player_actor.fsm.is_attack()
+	return {
+		"in_combat": in_combat,
+		"threat": 0.85 if in_combat else (0.45 if _in_dungeon else 0.05),
+		"in_dungeon": _in_dungeon,
+		"in_dark_place": _dark_dread_override,
+		"in_tavern": false,
+		"in_settlement": false,
+	}
+
+
+func set_dark_dread_context(enabled: bool) -> void:
+	_dark_dread_override = enabled
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+
+
+func _on_orchestrator_theme_changed(new_theme_id: String, _pack: Dictionary) -> void:
+	active_theme_id = new_theme_id
+	if session != null:
+		session.set_theme_id(new_theme_id)
+	if hud != null:
+		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+
+
+func _on_orchestrator_needs_mode(mode: StringName) -> void:
+	if session != null:
+		session.set_player_needs_mode(mode)
+	if hud != null:
+		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+
+
 func _bind_hud_orchestrator() -> void:
 	if hud_orchestrator == null or session == null:
 		return
@@ -525,6 +585,17 @@ func _bind_hud_orchestrator() -> void:
 		"command_bus": session.game_session.bus if session.game_session != null else null,
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
+		"sound_bank": sound_bank,
+		"theme_id": active_theme_id,
+		"theme_registry": theme_registry,
+		"m9_world": session.m9_world,
+		"livelihoods": session.livelihoods,
+		"m13_session": session.m13_session,
+		"in_dungeon": _in_dungeon,
+		"music_context": _build_valley_music_context(),
+		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
+		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
+		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"settlement_id": sid,
 		"place_name": "Hollowbone Barrow" if _in_dungeon else sname,
 		"origin_culture": cult,
@@ -697,6 +768,13 @@ func _process(dt: float) -> void:
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
+		if session.player_needs_mode == FullNeedsDiseaseSim.MODE_FULL and session.livelihoods != null:
+			session.livelihoods.needs_disease.tick_hours(local_slot, dt / 60.0, {
+				"in_water": bool(sst.get("in_water", false)),
+				"submersion": float(sst.get("submersion", 0.0)),
+				"ambient_temp_c": 8.0 if _in_dungeon else 10.0,
+				"near_hearth": near_h,
+			})
 	world.pump_streamer(1, 2000)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -721,6 +799,7 @@ func _process(dt: float) -> void:
 				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
 				{}
 			)
+			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.25)
 
 
 func toggle_camera_view() -> void:
@@ -742,7 +821,8 @@ func _is_any_modal_open() -> bool:
 func sync_modal_input_state(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
-	var orch_modal_open := hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open())
+	var photo_open := hud_orchestrator != null and hud_orchestrator.is_photo_mode_open()
+	var orch_modal_open := hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open() or photo_open)
 	var any_modal := pause_open or valley_overlay_open or orch_modal_open
 
 	if hud != null:
@@ -754,10 +834,10 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		if hud_orchestrator.notice_toast_bar != null:
 			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
 		if hud_orchestrator.screens_host != null:
-			hud_orchestrator.screens_host.input_enabled = (not pause_open) and (not valley_overlay_open) and (not hud_orchestrator.is_dev_console_open())
+			hud_orchestrator.screens_host.input_enabled = (not pause_open) and (not valley_overlay_open) and (not hud_orchestrator.is_dev_console_open()) and (not photo_open)
 
 	if caption_strip != null:
-		caption_strip.set_suppressed(pause_open)
+		caption_strip.set_suppressed(pause_open or photo_open)
 
 	if player_ctrl != null:
 		player_ctrl.input_enabled = not any_modal
@@ -772,10 +852,32 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot:
 		return
-	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open() or hud_orchestrator.is_photo_mode_open()):
 		if hud != null and hud.is_any_overlay_open():
 			hud.close_all_overlays()
 	sync_modal_input_state(true)
+
+
+func _on_orchestrator_photo_mode_toggled(sl: int, active_now: bool) -> void:
+	if sl != local_slot:
+		return
+	if active_now and hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	sync_modal_input_state(true)
+
+
+func action_toggle_photo_mode(force_open: Variant = null) -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	var res: Dictionary
+	if force_open is bool:
+		res = hud_orchestrator.enter_photo_mode() if bool(force_open) else hud_orchestrator.exit_photo_mode()
+	else:
+		res = hud_orchestrator.toggle_photo_mode()
+	sync_modal_input_state(true)
+	return res
 
 
 func _on_orchestrator_suppression_changed(sl: int, _suppressed: bool, _reasons: Array[StringName]) -> void:
@@ -904,6 +1006,9 @@ func action_toggle_dungeon() -> void:
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
 		_refresh_orchestrator_context()
+		if hud_orchestrator != null:
+			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_DUNGEON_TENSION, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_enter", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			hud.show_toast("Entered Hollowbone Barrow (Flooded Reliquary Dungeon)")
@@ -916,6 +1021,9 @@ func action_toggle_dungeon() -> void:
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(false, false)
 		_refresh_orchestrator_context()
+		if hud_orchestrator != null:
+			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
+			hud_orchestrator.set_music_mood(AdaptiveMusicDirector.STATE_WILDERNESS_TRAVEL, 0.0 if is_automated_mode() else 1.2, "valley_dungeon_exit", false)
 		if hud != null:
 			hud.refresh(session, world, current_camera_label(), _in_dungeon)
 			hud.show_toast("Returned to %s Valley Hamlet" % session.settlement_name())
@@ -954,6 +1062,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	if caption_strip != null and is_instance_valid(caption_strip):
 		caption_strip.set_dark_override(false, false)
 	_refresh_orchestrator_context()
+	if hud_orchestrator != null:
+		hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
@@ -1035,6 +1145,7 @@ func action_quick_load(quiet := false) -> Dictionary:
 			idx = clampi(_hamlet_idx, 0, session.valley_map.hamlets.size() - 1)
 			session.active_settlement_id = int(session.valley_map.hamlets[idx]["settlement_id"])
 		session.slot_locations[local_slot] = session.active_settlement_id
+		active_theme_id = session.theme_id
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
 		_rebuild_world_for_hamlet(idx)
