@@ -1,0 +1,1195 @@
+class_name ValleySurfaces
+extends RefCounted
+## M4 Player Gameplay Surfaces (GAME_PLAN §6 M4, GAPS G-6/G-18/G-20/G-26/G-29/G-31/G-55).
+## Strictly multiplayer-ready (MULTIPLAYER_READY.md) and integrated onto canonical Step 0 core:
+##   - ZERO player singletons; every piece of state is keyed by `player_slot: int` (and `person_id: int`).
+##   - Every player action enters via a validated GameCommand routed through PlayerSlots + CommandOps + CommandBus
+##     and sorted by (arrival, player_slot, client_seq).
+##   - Canonical CommandOps folding (INTEGRATION_PLAN §5 Decision #3, zero duplicate near-alias ops):
+##       * market_buy  -> canonical &"buy"  ({source = &"market", good = ..., qty = ...})
+##       * market_sell -> canonical &"sell" ({source = &"market", good = ..., qty = ...})
+##       * pay_fine    -> canonical &"pay"  ({kind = &"fine", fine_id = ...})
+##       * sleep_rest  -> canonical &"rest" ({kind = &"sleep", hours = ..., inn_id = ...})
+##   - Genuinely distinct new SIM verbs registered via CommandOps.register():
+##       rent_room, day_labour, discover_tile, add_map_pin, add_journal, issue_fine,
+##       resist_fine, agree_compression, set_price_mult, toggle_needs_mode, tick_needs.
+##   - World time compression (rest / day_labour clock skip) respects MULTIPLAYER_READY.md Rule 8:
+##     single-player auto-agrees; 2+ active players require unanimous agreement via rest / agree_compression.
+##   - Full $i64-safe persistence via RealmRng.canonical_json() / parse_json_safe() (docs/SAVES.md §2.3).
+
+signal command_applied(record: Dictionary)
+signal command_rejected(player_slot: int, op: StringName, reason: String)
+signal deed_emitted(deed: Dictionary)
+
+const SAVE_VERSION := 1
+const BP := 10000
+const MIN_PRICE_MULT_BP := 2500      # 0.25x floor (GAME_PLAN §4.4)
+const MAX_PRICE_MULT_BP := 40000     # 4.00x ceiling (GAME_PLAN §4.4)
+const SELL_RATIO_BP := 7500          # merchants buy at 75% of current local price
+const INN_ROOM_RATE := 12            # copper coins per night
+const MAX_NIGHTS := 365
+const MAX_QTY := 10000
+const MAX_FINE := 1000000
+const MAX_BOUNTY := 10000000
+const MAX_COIN := 1000000000
+
+const NEEDS_MODE_OFF := &"off"
+const NEEDS_MODE_WET_COLD := &"wet_cold"
+
+## Canonical 8 basic goods from GAME_PLAN §4.4 (base prices divisible by 4 for exact 75% integer payouts).
+const BASE_PRICES := {
+	&"grain":         12,
+	&"meat_fish":     16,
+	&"timber":        12,
+	&"stone":         16,
+	&"iron":          28,
+	&"tools_weapons": 48,
+	&"cloth":         24,
+	&"luxury":        80,
+}
+
+## Day labour workplaces (M4 lite structures: smithy, sawmill, farmstead).
+const WORKPLACES := {
+	&"smithy":    {wage = 24, hours = 6, output = &"tools_weapons", out_qty = 1, sfx = &"anvil_hit",    bark = "Good hammer work—here's your copper."},
+	&"sawmill":   {wage = 18, hours = 6, output = &"timber",        out_qty = 2, sfx = &"saw_cut",      bark = "Clean planks stacked. Take your pay."},
+	&"farmstead": {wage = 14, hours = 6, output = &"grain",         out_qty = 2, sfx = &"wheat_scythe", bark = "Fair day in the furrow. Earned every coin."},
+}
+
+const DISPLAY_NAMES := {
+	&"sunken_flagon": "The Sunken Flagon",
+	&"harrow_ford": "Harrow Ford",
+	&"smithy": "Smithy",
+	&"sawmill": "Sawmill",
+	&"farmstead": "Farmstead",
+	&"grain": "Grain",
+	&"meat_fish": "Meat & Fish",
+	&"timber": "Timber",
+	&"stone": "Stone",
+	&"iron": "Iron",
+	&"tools_weapons": "Tools & Weapons",
+	&"cloth": "Cloth",
+	&"luxury": "Luxury Goods",
+	&"trespass": "trespass",
+	&"brawl": "brawl",
+	&"famine": "famine",
+}
+
+var seed := 1
+var slots: PlayerSlots
+var bus: CommandBus
+var needs: RefCounted                # NeedsSim when res://surfaces/needs_sim.gd is present, else _LocalNeedsState
+var audio: MaterialAudio
+var world_hour := 8                  # authoritative world sim clock (hours since day 0 00:00)
+var tick := 0
+var _players: Dictionary = {}        # player_slot (int) -> PlayerState Dictionary
+var _next_fine_id := 1
+var _next_comp_id := 1
+var pending_compression: Dictionary = {active = false, id = 0, kind = &"", hours = 0, sleepers = {}, votes = {}}
+var command_log: Array[Dictionary] = []
+var deeds_log: Array[Dictionary] = []
+
+## Settlement market state (shared world state observed & mutated cleanly via commands).
+var market: Dictionary = {
+	settlement_id = &"harrow_ford",
+	merchant_coin = 2000,
+	stock = {},
+	price_mult_bp = {},
+}
+
+
+func _init(p_seed := 1, p_needs: RefCounted = null, p_audio: MaterialAudio = null,
+		p_slots: PlayerSlots = null, p_bus: CommandBus = null) -> void:
+	seed = p_seed
+	slots = p_slots if p_slots != null else PlayerSlots.new()
+	bus = p_bus if p_bus != null else CommandBus.new(slots)
+	if bus.sim_sink.is_null():
+		bus.sim_sink = _on_bus_sim_command
+	needs = p_needs if p_needs != null else _make_default_needs()
+	audio = p_audio if p_audio != null else MaterialAudio.new()
+	_register_ops()
+	_init_market()
+
+
+static func _make_default_needs(p_mode: StringName = NEEDS_MODE_WET_COLD) -> RefCounted:
+	if ResourceLoader.exists("res://surfaces/needs_sim.gd"):
+		var ns := load("res://surfaces/needs_sim.gd")
+		if ns != null:
+			return ns.new(p_mode)
+	return _LocalNeedsState.new(p_mode)
+
+
+static func display_name(id: StringName) -> String:
+	if DISPLAY_NAMES.has(id):
+		return String(DISPLAY_NAMES[id])
+	var parts := String(id).split("_")
+	for i in parts.size():
+		if parts[i].length() > 0:
+			parts[i] = parts[i].substr(0, 1).to_upper() + parts[i].substr(1)
+	return " ".join(parts)
+
+
+## Registers ONLY genuinely distinct new SIM ops (NEVER registers duplicate near-aliases of
+## built-in buy / sell / pay / rest, and NEVER registers Step 1b's swim op).
+static func register_ops() -> void:
+	_register_ops()
+
+
+static func _register_ops() -> void:
+	for op_spec: Array in [
+		[&"rent_room",          ["inn_id"],                          {}],
+		[&"day_labour",         ["workplace"],                       {}],
+		[&"discover_tile",      ["tile", "kind"],                    {"tile": TYPE_VECTOR2I}],
+		[&"add_map_pin",        ["pos", "label"],                    {"pos": TYPE_VECTOR2I, "label": TYPE_STRING}],
+		[&"add_journal",        ["kind", "title", "body"],           {"title": TYPE_STRING, "body": TYPE_STRING}],
+		[&"issue_fine",         ["jurisdiction", "amount", "reason"], {"amount": TYPE_INT}],
+		[&"resist_fine",        ["fine_id"],                         {"fine_id": TYPE_INT}],
+		[&"agree_compression",  [],                                  {}],
+		[&"set_price_mult",     ["good", "mult_bp"],                 {"mult_bp": TYPE_INT}],
+		[&"toggle_needs_mode",  ["mode"],                            {}],
+		[&"tick_needs",         ["dt"],                              {}],
+	]:
+		CommandOps.register(op_spec[0], CommandOps.Route.SIM, op_spec[1], op_spec[2])
+
+
+func _init_market() -> void:
+	market.stock = {}
+	market.price_mult_bp = {}
+	for g: StringName in BASE_PRICES:
+		market.stock[g] = 40
+		market.price_mult_bp[g] = BP
+
+
+## Registers a player slot (isolated per-slot wallet, vitals, leases, fines, inventory, map, journal).
+func join_player(player_slot: int, person_id: int, starting_coin := 100) -> int:
+	var assigned := slots.join(person_id, tick, player_slot)
+	var inv := {}
+	for g: StringName in BASE_PRICES:
+		inv[g] = 0
+	_players[assigned] = {
+		player_slot = assigned,
+		person_id = person_id,
+		coin = clampi(starting_coin, 0, MAX_COIN),
+		hp = 100,
+		max_hp = 100,
+		inventory = inv,
+		leases = {},            # inn_id (StringName) -> nights_left
+		rented_room = {active = false, inn_id = &"", nights_left = 0},
+		fines = [],
+		wanted = false,
+		bounty = 0,
+		shifts_worked = 0,
+		rest_count = 0,
+		map_discovered = {},    # Vector2i -> StringName tile kind
+		map_pins = [],          # [{pos: Vector2i, label: String, confidence: int}]
+		journal = [],           # [{tick: int, hour: int, kind: StringName, title: String, body: String}]
+	}
+	needs.call(&"ensure_slot", assigned)
+	return assigned
+
+
+func has_player(player_slot: int) -> bool:
+	return _players.has(player_slot)
+
+
+func player_state(player_slot: int) -> Dictionary:
+	return (_players[player_slot] as Dictionary).duplicate(true)
+
+
+func set_hp(player_slot: int, value: int) -> void:
+	if _players.has(player_slot):
+		_players[player_slot].hp = clampi(value, 0, int(_players[player_slot].max_hp))
+
+
+func buy_price(good: StringName) -> int:
+	var base: int = int(BASE_PRICES.get(good, 10))
+	var mult: int = int(market.price_mult_bp.get(good, BP))
+	return maxi(1, (base * mult) / BP)
+
+
+func sell_price(good: StringName) -> int:
+	var base: int = int(BASE_PRICES.get(good, 10))
+	var mult: int = int(market.price_mult_bp.get(good, BP))
+	return maxi(1, (base * mult * SELL_RATIO_BP) / (BP * BP))
+
+
+# ---------- deterministic command queue (routed through CommandBus + PlayerSlots) ----------
+
+## Queues one command for `player_slot` via CommandBus. Validates op, arg types, active slot, and client_seq.
+## Canonical CommandOps shapes accepted:
+##   &"buy"  : {source = &"market", good = &"<good>", qty = <int>}  (or {item = &"<good>", qty = <int>})
+##   &"sell" : {source = &"market", good = &"<good>", qty = <int>}  (or {item = &"<good>", qty = <int>})
+##   &"pay"  : {kind = &"fine", fine_id = <int>}                    (or {to = &"<jur>", amount = <int>, kind = &"fine", fine_id = <int>})
+##   &"rest" : {kind = &"sleep", hours = <int>, inn_id = &"<inn>"}
+func submit(player_slot: int, op: StringName, args: Dictionary = {}) -> String:
+	if not _players.has(player_slot):
+		var err := "unknown player_slot %d" % player_slot
+		command_rejected.emit(player_slot, op, err)
+		return err
+	if not slots.is_active(player_slot):
+		var err := "slot %d not active" % player_slot
+		command_rejected.emit(player_slot, op, err)
+		return err
+	var norm := _normalize_args(player_slot, op, args)
+	var pre_err := _validate_arg_types(op, norm)
+	if pre_err != "":
+		command_rejected.emit(player_slot, op, pre_err)
+		return pre_err
+	var next_seq: int = int(slots.row(player_slot).get("last_client_seq", 0)) + 1
+	var cmd := GameCommand.make(int(_players[player_slot].person_id), op, norm, player_slot, next_seq)
+	bus.arrival = tick
+	var why := bus.submit(cmd)
+	if why != "":
+		command_rejected.emit(player_slot, op, why)
+		return why
+	return ""
+
+
+## Convenience wrapper routing a wet_cold needs step through the deterministic command log for exact replay.
+func tick_needs(player_slot: int, dt: float, env: Dictionary = {}) -> String:
+	return submit(player_slot, &"tick_needs", {dt = dt, env = env.duplicate(true)})
+
+
+## Normalizes folded canonical CommandOps arg payloads so built-in CommandOps.check_args()
+## required fields ("item" for buy/sell; "to"/"amount" for pay) are satisfied cleanly without
+## masking caller-supplied invalid values for negative controls.
+func _normalize_args(player_slot: int, op: StringName, args: Dictionary) -> Dictionary:
+	var norm := args.duplicate(true)
+	match op:
+		&"buy", &"sell":
+			if norm.has("good") and not norm.has("item"):
+				norm["item"] = norm["good"]
+			elif norm.has("item") and not norm.has("good"):
+				norm["good"] = norm["item"]
+			if not norm.has("source"):
+				norm["source"] = &"market"
+			if not norm.has("qty"):
+				norm["qty"] = 1
+		&"pay":
+			var is_fine: bool = StringName(str(norm.get("kind", ""))) == &"fine" or norm.has("fine_id")
+			if is_fine:
+				norm["kind"] = &"fine"
+				var found: Dictionary = {}
+				if norm.has("fine_id") and typeof(norm["fine_id"]) == TYPE_INT and _players.has(player_slot):
+					found = _find_fine(_players[player_slot], int(norm["fine_id"]))
+				if not norm.has("to"):
+					norm["to"] = found.get("jurisdiction", &"bailiff") if not found.is_empty() else &"bailiff"
+				if not norm.has("amount"):
+					norm["amount"] = int(found.get("amount", 0)) if not found.is_empty() else 0
+		&"rest":
+			if not norm.has("kind"):
+				norm["kind"] = &"sleep"
+	return norm
+
+
+## Validates optional & required argument types strictly so flush() never encounters a runtime type error.
+static func _validate_arg_types(op: StringName, args: Dictionary) -> String:
+	match op:
+		&"buy", &"sell":
+			if args.has("qty") and typeof(args["qty"]) != TYPE_INT:
+				return "%s: arg qty must be int" % op
+		&"pay":
+			var is_fine: bool = StringName(str(args.get("kind", ""))) == &"fine" or args.has("fine_id")
+			if is_fine:
+				if not args.has("fine_id") or typeof(args["fine_id"]) != TYPE_INT:
+					return "pay(fine): arg fine_id must be int"
+			if args.has("amount") and typeof(args["amount"]) != TYPE_INT:
+				return "pay: arg amount must be int"
+		&"rest":
+			if args.has("hours") and typeof(args["hours"]) != TYPE_INT:
+				return "rest: arg hours must be int"
+		&"rent_room":
+			if args.has("nights") and typeof(args["nights"]) != TYPE_INT:
+				return "rent_room: arg nights must be int"
+		&"agree_compression":
+			if args.has("agree") and typeof(args["agree"]) != TYPE_BOOL:
+				return "agree_compression: arg agree must be bool"
+		&"add_map_pin":
+			if args.has("confidence") and typeof(args["confidence"]) != TYPE_INT:
+				return "add_map_pin: arg confidence must be int"
+		&"toggle_needs_mode":
+			if not args.has("mode") or not (typeof(args["mode"]) in [TYPE_STRING, TYPE_STRING_NAME]):
+				return "toggle_needs_mode: arg mode must be String or StringName"
+		&"tick_needs":
+			if args.has("dt") and not (typeof(args["dt"]) in [TYPE_FLOAT, TYPE_INT]):
+				return "tick_needs: arg dt must be float or int"
+			if args.has("env") and typeof(args["env"]) != TYPE_DICTIONARY:
+				return "tick_needs: arg env must be Dictionary"
+	return ""
+
+
+## Sorts queued commands via CommandBus (arrival, slot, client_seq) and applies them serially.
+func flush() -> int:
+	return bus.flush()
+
+
+## Direct SIM-command entrypoint for external routers (e.g., GameSession) sharing a CommandBus.
+func handle_sim_command(cmd: GameCommand) -> Dictionary:
+	tick += 1
+	var res := _apply(cmd)
+	var rec := {
+		arrival = cmd.arrival,
+		player_slot = cmd.slot,
+		person_id = cmd.actor_id,
+		seq = cmd.client_seq,
+		op = cmd.op,
+		args = cmd.args.duplicate(true),
+		ok = bool(res.ok),
+		reason = String(res.get("reason", "")),
+	}
+	command_log.append(rec)
+	if bool(res.ok):
+		command_applied.emit(rec)
+	else:
+		command_rejected.emit(cmd.slot, cmd.op, rec.reason)
+	return res
+
+
+func _on_bus_sim_command(cmd: GameCommand) -> void:
+	handle_sim_command(cmd)
+
+
+func _apply(cmd: GameCommand) -> Dictionary:
+	var s: int = cmd.slot
+	if not _players.has(s):
+		return {ok = false, reason = "unknown player_slot %d" % s}
+	var p: Dictionary = _players[s]
+	var a: Dictionary = cmd.args
+	match cmd.op:
+		&"rent_room":
+			var inn_id := StringName(str(a.get("inn_id", "sunken_flagon")))
+			if inn_id == &"":
+				return {ok = false, reason = "inn_id cannot be empty"}
+			var nights := int(a.get("nights", 1))
+			if nights <= 0 or nights > MAX_NIGHTS:
+				return {ok = false, reason = "invalid nights %d (must be 1..%d)" % [nights, MAX_NIGHTS]}
+			var cost := INN_ROOM_RATE * nights
+			if cost <= 0 or int(p.coin) < cost:
+				return {ok = false, reason = "insufficient coin for room (%d < %d)" % [int(p.coin), cost]}
+			p.coin = int(p.coin) - cost
+			var leases: Dictionary = p.leases
+			var cur_nights: int = int(leases.get(inn_id, 0))
+			if cur_nights + nights > MAX_NIGHTS:
+				p.coin = int(p.coin) + cost
+				return {ok = false, reason = "lease cap exceeded for %s" % inn_id}
+			leases[inn_id] = cur_nights + nights
+			p.rented_room = {active = true, inn_id = inn_id, nights_left = int(leases[inn_id])}
+			_add_journal_entry(p, &"lodging", "Rented room at %s" % display_name(inn_id), "Paid %d copper for %d night(s)." % [cost, nights])
+			audio.play_sfx(s, &"coin_clink")
+			audio.voice_bark(s, &"innkeeper", &"hearthfolk", "Key's on the peg—warm hearth upstairs.")
+			return {ok = true}
+
+		&"rest":
+			var rest_kind := StringName(str(a.get("kind", "sleep")))
+			if rest_kind != &"sleep" and rest_kind != &"":
+				return {ok = false, reason = "unsupported rest kind %s" % rest_kind}
+			var hours := int(a.get("hours", 8))
+			if hours <= 0 or hours > 24:
+				return {ok = false, reason = "invalid sleep hours %d (must be 1..24)" % hours}
+			var target_inn := StringName(str(a.get("inn_id", p.rented_room.inn_id)))
+			var leases: Dictionary = p.leases
+			var avail_nights: int = int(leases.get(target_inn, 0))
+			if target_inn == &"" or avail_nights <= 0:
+				_emit_deed(&"Trespass", s, {reason = "slept_without_lease"})
+				return {ok = false, reason = "no active room lease for slot %d" % s}
+			# MULTIPLAYER_READY.md Rule 8: single-player auto-agrees; 2+ active players require unanimous agreement.
+			if slots.count() <= 1:
+				_complete_sleep(s, target_inn, hours)
+				world_hour += hours
+				return {ok = true}
+			if not bool(pending_compression.active):
+				pending_compression = {
+					active = true,
+					id = _next_comp_id,
+					kind = &"rest",
+					hours = hours,
+					sleepers = {},
+					votes = {},
+				}
+				_next_comp_id += 1
+			(pending_compression.sleepers as Dictionary)[s] = target_inn
+			(pending_compression.votes as Dictionary)[s] = true
+			if _all_active_slots_agreed():
+				_resolve_pending_compression()
+			return {ok = true}
+
+		&"agree_compression":
+			if not bool(pending_compression.active):
+				return {ok = false, reason = "no pending time compression request"}
+			var agree := bool(a.get("agree", true))
+			if not agree:
+				pending_compression = {active = false, id = 0, kind = &"", hours = 0, sleepers = {}, votes = {}}
+				return {ok = true}
+			(pending_compression.votes as Dictionary)[s] = true
+			if _all_active_slots_agreed():
+				_resolve_pending_compression()
+			return {ok = true}
+
+		&"day_labour":
+			var wp := StringName(str(a.get("workplace", "")))
+			if not WORKPLACES.has(wp):
+				return {ok = false, reason = "unknown workplace %s" % wp}
+			var spec: Dictionary = WORKPLACES[wp]
+			var wage: int = int(spec.wage)
+			var hrs: int = int(spec.hours)
+			p.coin = mini(MAX_COIN, int(p.coin) + wage)
+			p.shifts_worked = int(p.shifts_worked) + 1
+			# Rule 8: only single-player unilaterally advances the shared world clock.
+			if slots.count() <= 1:
+				world_hour += hrs
+			var out_good: StringName = spec.output
+			market.stock[out_good] = int(market.stock.get(out_good, 0)) + int(spec.out_qty)
+			_add_journal_entry(p, &"labour", "Day labour at %s" % display_name(wp), "Worked %dh shift, earned %d copper." % [hrs, wage])
+			audio.play_sfx(s, spec.sfx)
+			audio.voice_bark(s, wp, &"artisan", String(spec.bark))
+			_emit_deed(&"DayLabour", s, {workplace = String(wp), wage = wage})
+			return {ok = true}
+
+		&"issue_fine":
+			var amt := int(a.get("amount", 0))
+			if amt <= 0 or amt > MAX_FINE:
+				return {ok = false, reason = "invalid fine amount %d (must be 1..%d)" % [amt, MAX_FINE]}
+			var fid := _next_fine_id
+			_next_fine_id += 1
+			var jur := StringName(str(a.get("jurisdiction", "harrow_ford")))
+			var reason := String(a.get("reason", "disturbance"))
+			var f := {id = fid, jurisdiction = jur, amount = amt, reason = reason, paid = false, resisted = false}
+			(p.fines as Array).append(f)
+			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + amt)
+			_add_journal_entry(p, &"law", "Fine issued (%s)" % display_name(jur), "Owe %d copper for %s (fine #%d)." % [amt, reason, fid])
+			audio.play_sfx(s, &"fine_horn")
+			audio.voice_bark(s, &"guard", &"guard", "Halt! Answer the bailiff's fine.")
+			return {ok = true}
+
+		&"pay":
+			var pay_kind := StringName(str(a.get("kind", "")))
+			if pay_kind == &"fine" or a.has("fine_id"):
+				if a.has("amount") and int(a["amount"]) < 0:
+					return {ok = false, reason = "invalid negative pay amount %d" % int(a["amount"])}
+				var fid := int(a.get("fine_id", -1))
+				var found: Dictionary = _find_fine(p, fid)
+				if found.is_empty():
+					return {ok = false, reason = "fine %d not found for slot %d" % [fid, s]}
+				if bool(found.paid):
+					return {ok = false, reason = "fine %d already paid" % fid}
+				var amt: int = int(found.amount)
+				if amt <= 0 or amt > MAX_FINE:
+					return {ok = false, reason = "corrupt fine amount %d" % amt}
+				if int(p.coin) < amt:
+					return {ok = false, reason = "insufficient coin for fine (%d < %d)" % [int(p.coin), amt]}
+				p.coin = int(p.coin) - amt
+				found.paid = true
+				p.bounty = maxi(0, int(p.bounty) - amt)
+				if int(p.bounty) == 0:
+					p.wanted = false
+				_add_journal_entry(p, &"law", "Paid fine #%d" % fid, "Settled %d copper with %s." % [amt, display_name(found.jurisdiction)])
+				audio.play_sfx(s, &"coin_clink")
+				audio.voice_bark(s, &"guard", &"guard", "Debt squared. Keep the peace.")
+				_emit_deed(&"FinePaid", s, {fine_id = fid, amount = amt})
+				return {ok = true}
+			var to_id := StringName(str(a.get("to", "")))
+			var pay_amt := int(a.get("amount", 0))
+			if to_id == &"":
+				return {ok = false, reason = "pay: recipient cannot be empty"}
+			if pay_amt <= 0 or pay_amt > MAX_COIN:
+				return {ok = false, reason = "pay: invalid amount %d" % pay_amt}
+			if int(p.coin) < pay_amt:
+				return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), pay_amt]}
+			p.coin = int(p.coin) - pay_amt
+			_add_journal_entry(p, &"trade", "Paid %s" % display_name(to_id), "Paid %d copper." % pay_amt)
+			audio.play_sfx(s, &"coin_clink")
+			return {ok = true}
+
+		&"resist_fine":
+			var fid := int(a.get("fine_id", -1))
+			var found: Dictionary = _find_fine(p, fid)
+			if found.is_empty() or bool(found.paid):
+				return {ok = false, reason = "active fine %d not found for slot %d" % [fid, s]}
+			var cur_amt: int = int(found.amount)
+			var raw_surcharge: int = maxi(5, cur_amt / 2)
+			var surcharge: int = mini(MAX_FINE - cur_amt, raw_surcharge)
+			found.resisted = true
+			found.amount = cur_amt + surcharge
+			p.bounty = mini(MAX_BOUNTY, int(p.bounty) + surcharge)
+			p.wanted = true
+			_add_journal_entry(p, &"law", "Resisted arrest (fine #%d)" % fid, "Bounty increased by %d to %d copper; wanted!" % [surcharge, int(p.bounty)])
+			audio.voice_bark(s, &"guard", &"guard", "Resisting the watch! Seize them!")
+			_emit_deed(&"ResistArrest", s, {fine_id = fid, bounty = int(p.bounty)})
+			return {ok = true}
+
+		&"set_price_mult":
+			var good := StringName(str(a.get("good", "")))
+			if not BASE_PRICES.has(good):
+				return {ok = false, reason = "unknown good %s" % good}
+			var raw_mbp := int(a.get("mult_bp", 0))
+			if raw_mbp <= 0:
+				return {ok = false, reason = "invalid mult_bp %d (must be > 0)" % raw_mbp}
+			var mbp := clampi(raw_mbp, MIN_PRICE_MULT_BP, MAX_PRICE_MULT_BP)
+			market.price_mult_bp[good] = mbp
+			var reason := String(a.get("reason", "market shift"))
+			_add_journal_entry(p, &"prices", "Price board: %s" % display_name(good), "%s now trades at %d/%d copper (%s)." % [display_name(good), buy_price(good), sell_price(good), reason])
+			return {ok = true}
+
+		&"buy":
+			var good := StringName(str(a.get("good", a.get("item", ""))))
+			var qty := int(a.get("qty", 1))
+			if qty <= 0 or qty > MAX_QTY:
+				return {ok = false, reason = "invalid qty %d (must be 1..%d)" % [qty, MAX_QTY]}
+			if not BASE_PRICES.has(good):
+				return {ok = false, reason = "unknown good %s" % good}
+			var avail: int = int(market.stock.get(good, 0))
+			if avail < qty:
+				return {ok = false, reason = "market short on %s (%d < %d)" % [good, avail, qty]}
+			var unit := buy_price(good)
+			var total := unit * qty
+			if total <= 0 or int(p.coin) < total:
+				return {ok = false, reason = "insufficient coin (%d < %d)" % [int(p.coin), total]}
+			p.coin = int(p.coin) - total
+			market.merchant_coin = mini(MAX_COIN, int(market.merchant_coin) + total)
+			market.stock[good] = avail - qty
+			p.inventory[good] = int(p.inventory.get(good, 0)) + qty
+			_add_journal_entry(p, &"trade", "Bought %dx %s" % [qty, display_name(good)], "Paid %d copper (%d each) at %s." % [total, unit, display_name(market.settlement_id)])
+			audio.play_sfx(s, &"coin_clink")
+			audio.voice_bark(s, &"merchant", &"merchant", "Fine goods, fair weight.")
+			return {ok = true}
+
+		&"sell":
+			var good := StringName(str(a.get("good", a.get("item", ""))))
+			var qty := int(a.get("qty", 1))
+			if qty <= 0 or qty > MAX_QTY:
+				return {ok = false, reason = "invalid qty %d (must be 1..%d)" % [qty, MAX_QTY]}
+			if not BASE_PRICES.has(good):
+				return {ok = false, reason = "unknown good %s" % good}
+			var have: int = int(p.inventory.get(good, 0))
+			if have < qty:
+				return {ok = false, reason = "slot %d short on %s (%d < %d)" % [s, good, have, qty]}
+			var unit := sell_price(good)
+			var payout := unit * qty
+			if payout <= 0 or int(market.merchant_coin) < payout:
+				return {ok = false, reason = "merchant purse too low (%d < %d)" % [int(market.merchant_coin), payout]}
+			p.inventory[good] = have - qty
+			p.coin = mini(MAX_COIN, int(p.coin) + payout)
+			market.merchant_coin = int(market.merchant_coin) - payout
+			market.stock[good] = int(market.stock.get(good, 0)) + qty
+			_add_journal_entry(p, &"trade", "Sold %dx %s" % [qty, display_name(good)], "Received %d copper (%d each) at %s." % [payout, unit, display_name(market.settlement_id)])
+			audio.play_sfx(s, &"coin_clink")
+			audio.voice_bark(s, &"merchant", &"merchant", "Always buying—here's your coin.")
+			return {ok = true}
+
+		&"discover_tile":
+			var tile_v: Variant = a.get("tile", null)
+			if typeof(tile_v) != TYPE_VECTOR2I:
+				return {ok = false, reason = "discover_tile: tile must be Vector2i"}
+			var tile: Vector2i = tile_v
+			var kind := StringName(str(a.get("kind", "temperate_meadow")))
+			(p.map_discovered as Dictionary)[tile] = kind
+			return {ok = true}
+
+		&"add_map_pin":
+			var pos_v: Variant = a.get("pos", null)
+			if typeof(pos_v) != TYPE_VECTOR2I:
+				return {ok = false, reason = "add_map_pin: pos must be Vector2i"}
+			var pos: Vector2i = pos_v
+			var label := String(a.get("label", ""))
+			var conf := clampi(int(a.get("confidence", 100)), 0, 100)
+			(p.map_pins as Array).append({pos = pos, label = label, confidence = conf})
+			return {ok = true}
+
+		&"add_journal":
+			var kind := StringName(str(a.get("kind", "note")))
+			var title := String(a.get("title", ""))
+			var body := String(a.get("body", ""))
+			_add_journal_entry(p, kind, title, body)
+			return {ok = true}
+
+		&"toggle_needs_mode":
+			var raw_m := StringName(str(a.get("mode", "")).strip_edges().to_lower())
+			if raw_m != NEEDS_MODE_OFF and raw_m != NEEDS_MODE_WET_COLD:
+				return {ok = false, reason = "invalid needs mode %s (want off or wet_cold)" % raw_m}
+			needs.call(&"set_mode", raw_m)
+			return {ok = true}
+
+		&"tick_needs":
+			var dt := float(a.get("dt", 0.0))
+			if dt <= 0.0 or dt > 60.0:
+				return {ok = false, reason = "invalid tick_needs dt %.3f" % dt}
+			var env: Dictionary = a.get("env", {})
+			needs.call(&"tick_slot", s, dt, env)
+			return {ok = true}
+
+		_:
+			return {ok = false, reason = "unhandled surface op %s" % cmd.op}
+
+
+func _all_active_slots_agreed() -> bool:
+	var votes: Dictionary = pending_compression.get("votes", {})
+	var active := slots.players()
+	if active.is_empty():
+		return false
+	for row: Dictionary in active:
+		if not bool(votes.get(int(row["slot"]), false)):
+			return false
+	return true
+
+
+func _resolve_pending_compression() -> void:
+	var hours: int = int(pending_compression.hours)
+	var sleepers: Dictionary = pending_compression.sleepers
+	world_hour += hours
+	var skeys := sleepers.keys()
+	skeys.sort()
+	for sl: int in skeys:
+		_complete_sleep(sl, StringName(sleepers[sl]), hours)
+	pending_compression = {active = false, id = 0, kind = &"", hours = 0, sleepers = {}, votes = {}}
+
+
+func _complete_sleep(s: int, inn_id: StringName, hours: int) -> void:
+	var p: Dictionary = _players[s]
+	var leases: Dictionary = p.leases
+	var left: int = maxi(0, int(leases.get(inn_id, 0)) - 1)
+	if left <= 0:
+		leases.erase(inn_id)
+	else:
+		leases[inn_id] = left
+	if p.rented_room.inn_id == inn_id:
+		p.rented_room.nights_left = left
+		p.rented_room.active = left > 0
+	p.hp = int(p.max_hp)
+	p.rest_count = int(p.rest_count) + 1
+	needs.call(&"warm_and_dry", s)
+	_add_journal_entry(p, &"rest", "Rested at %s" % display_name(inn_id), "Slept %dh; HP restored to %d, warmed and dried." % [hours, int(p.hp)])
+	audio.play_sfx(s, &"sleep_chime")
+
+
+func _find_fine(p: Dictionary, fid: int) -> Dictionary:
+	for f: Dictionary in p.fines:
+		if int(f.id) == fid:
+			return f
+	return {}
+
+
+func _add_journal_entry(p: Dictionary, kind: StringName, title: String, body: String) -> void:
+	(p.journal as Array).append({
+		tick = tick,
+		hour = world_hour,
+		kind = kind,
+		title = title,
+		body = body,
+	})
+
+
+func _emit_deed(kind: StringName, player_slot: int, payload: Dictionary) -> void:
+	var d := {
+		tick = tick,
+		hour = world_hour,
+		kind = kind,
+		player_slot = player_slot,
+		person_id = int(_players[player_slot].person_id),
+		payload = payload.duplicate(true),
+	}
+	deeds_log.append(d)
+	deed_emitted.emit(d)
+
+
+# ---------- $i64-safe, slot-keyed persistence (docs/SAVES.md §2.3, MULTIPLAYER_READY.md) ----------
+
+func slot_to_dict(player_slot: int) -> Dictionary:
+	var p: Dictionary = _players[player_slot]
+	var inv_out := {}
+	var inv_keys := (p.inventory as Dictionary).keys()
+	inv_keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for g: StringName in inv_keys:
+		inv_out[String(g)] = int(p.inventory[g])
+
+	var leases_out := {}
+	var lease_keys := (p.leases as Dictionary).keys()
+	lease_keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for lk: StringName in lease_keys:
+		leases_out[String(lk)] = int(p.leases[lk])
+
+	var fines_out: Array = []
+	for f: Dictionary in p.fines:
+		fines_out.append({
+			"id": int(f.id),
+			"jurisdiction": String(f.jurisdiction),
+			"amount": int(f.amount),
+			"reason": String(f.reason),
+			"paid": bool(f.paid),
+			"resisted": bool(f.resisted),
+		})
+
+	var tile_keys := (p.map_discovered as Dictionary).keys()
+	tile_keys.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y if a.y != b.y else a.x < b.x)
+	var disc_out: Array = []
+	for t: Vector2i in tile_keys:
+		disc_out.append([t.x, t.y, String(p.map_discovered[t])])
+
+	var pins_out: Array = []
+	for pin: Dictionary in p.map_pins:
+		var pv: Vector2i = pin.pos
+		pins_out.append({
+			"pos": [pv.x, pv.y],
+			"label": String(pin.label),
+			"confidence": int(pin.confidence),
+		})
+
+	var journal_out: Array = []
+	for je: Dictionary in p.journal:
+		journal_out.append({
+			"tick": int(je.tick),
+			"hour": int(je.hour),
+			"kind": String(je.kind),
+			"title": String(je.title),
+			"body": String(je.body),
+		})
+
+	var row := slots.row(player_slot)
+	var nst: Dictionary = needs.call(&"state_of", player_slot)
+	return {
+		"player_slot": int(p.player_slot),
+		"person_id": int(p.person_id),
+		"coin": int(p.coin),
+		"hp": int(p.hp),
+		"max_hp": int(p.max_hp),
+		"inventory": inv_out,
+		"leases": leases_out,
+		"rented_room": {
+			"active": bool(p.rented_room.active),
+			"inn_id": String(p.rented_room.inn_id),
+			"nights_left": int(p.rented_room.nights_left),
+		},
+		"fines": fines_out,
+		"wanted": bool(p.wanted),
+		"bounty": int(p.bounty),
+		"shifts_worked": int(p.shifts_worked),
+		"rest_count": int(p.rest_count),
+		"map_discovered": disc_out,
+		"map_pins": pins_out,
+		"journal": journal_out,
+		"slot_meta": {
+			"joined": int(row.get("joined", 0)),
+			"focus_province": int(row.get("focus_province", 0)),
+			"last_client_seq": int(row.get("last_client_seq", 0)),
+			"flags": int(row.get("flags", PlayerSlots.ACTIVE)),
+		},
+		"needs": {
+			"wetness": float(nst.get("wetness", 0.0)),
+			"cold": float(nst.get("cold", 0.0)),
+			"body_temp_c": float(nst.get("body_temp_c", 37.0)),
+			"stamina_regen_mult": float(nst.get("stamina_regen_mult", 1.0)),
+			"shivering": bool(nst.get("shivering", false)),
+			"hypothermia_downed": bool(nst.get("hypothermia_downed", false)),
+			"shiver_cooldown": float(nst.get("shiver_cooldown", 0.0)),
+			"shiver_count": int(nst.get("shiver_count", 0)),
+			"last_bark": String(nst.get("last_bark", "")),
+		},
+	}
+
+
+func to_dict() -> Dictionary:
+	var stock_out := {}
+	var mult_out := {}
+	var gkeys := BASE_PRICES.keys()
+	gkeys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	for g: StringName in gkeys:
+		stock_out[String(g)] = int(market.stock.get(g, 0))
+		mult_out[String(g)] = int(market.price_mult_bp.get(g, BP))
+
+	var players_out := {}
+	var pkeys := _players.keys()
+	pkeys.sort()
+	for s: int in pkeys:
+		players_out[str(s)] = slot_to_dict(s)
+
+	var sleepers_out := {}
+	var sl_keys := (pending_compression.sleepers as Dictionary).keys()
+	sl_keys.sort()
+	for sl in sl_keys:
+		sleepers_out[str(sl)] = String(pending_compression.sleepers[sl])
+
+	var votes_out := {}
+	var v_keys := (pending_compression.votes as Dictionary).keys()
+	v_keys.sort()
+	for vk in v_keys:
+		votes_out[str(vk)] = bool(pending_compression.votes[vk])
+
+	var deeds_out: Array = []
+	for d: Dictionary in deeds_log:
+		var pl_out := {}
+		for pk in d.payload:
+			var pv: Variant = d.payload[pk]
+			pl_out[String(pk)] = String(pv) if pv is StringName else pv
+		deeds_out.append({
+			"tick": int(d.tick),
+			"hour": int(d.hour),
+			"kind": String(d.kind),
+			"player_slot": int(d.player_slot),
+			"person_id": int(d.person_id),
+			"payload": pl_out,
+		})
+
+	return {
+		"version": SAVE_VERSION,
+		"seed": seed,
+		"world_hour": world_hour,
+		"tick": tick,
+		"next_fine_id": _next_fine_id,
+		"next_comp_id": _next_comp_id,
+		"needs_mode": String(needs.get("mode")),
+		"market": {
+			"settlement_id": String(market.settlement_id),
+			"merchant_coin": int(market.merchant_coin),
+			"stock": stock_out,
+			"price_mult_bp": mult_out,
+		},
+		"pending_compression": {
+			"active": bool(pending_compression.active),
+			"id": int(pending_compression.id),
+			"kind": String(pending_compression.kind),
+			"hours": int(pending_compression.hours),
+			"sleepers": sleepers_out,
+			"votes": votes_out,
+		},
+		"players": players_out,
+		"deeds_log": deeds_out,
+	}
+
+
+func encode_json() -> String:
+	return RealmRng.canonical_json(to_dict())
+
+
+static func decode_json(text: String, p_needs: RefCounted = null, p_audio: MaterialAudio = null) -> ValleySurfaces:
+	var parsed := RealmRng.parse_json_safe(text)
+	if not bool(parsed.get("ok", false)) or not (parsed.get("value") is Dictionary):
+		return null
+	return ValleySurfaces.from_dict(parsed["value"], p_needs, p_audio)
+
+
+static func from_dict(d: Dictionary, p_needs: RefCounted = null, p_audio: MaterialAudio = null) -> ValleySurfaces:
+	var sim := ValleySurfaces.new(int(d.get("seed", 1)), p_needs, p_audio)
+	sim.world_hour = int(d.get("world_hour", 8))
+	sim.tick = int(d.get("tick", 0))
+	sim._next_fine_id = int(d.get("next_fine_id", 1))
+	sim._next_comp_id = int(d.get("next_comp_id", 1))
+	if d.has("needs_mode"):
+		sim.needs.call(&"set_mode", StringName(str(d["needs_mode"])))
+
+	if d.has("market") and d["market"] is Dictionary:
+		var md: Dictionary = d["market"]
+		sim.market.settlement_id = StringName(str(md.get("settlement_id", "harrow_ford")))
+		sim.market.merchant_coin = int(md.get("merchant_coin", 2000))
+		var raw_stock: Dictionary = md.get("stock", {})
+		for gk in raw_stock:
+			sim.market.stock[StringName(str(gk))] = int(raw_stock[gk])
+		var raw_mult: Dictionary = md.get("price_mult_bp", {})
+		for mk in raw_mult:
+			sim.market.price_mult_bp[StringName(str(mk))] = int(raw_mult[mk])
+
+	if d.has("pending_compression") and d["pending_compression"] is Dictionary:
+		var pc: Dictionary = d["pending_compression"]
+		var sleepers := {}
+		for sk in pc.get("sleepers", {}):
+			sleepers[int(str(sk))] = StringName(str(pc["sleepers"][sk]))
+		var votes := {}
+		for vk in pc.get("votes", {}):
+			votes[int(str(vk))] = bool(pc["votes"][vk])
+		sim.pending_compression = {
+			active = bool(pc.get("active", false)),
+			id = int(pc.get("id", 0)),
+			kind = StringName(str(pc.get("kind", ""))),
+			hours = int(pc.get("hours", 0)),
+			sleepers = sleepers,
+			votes = votes,
+		}
+
+	if d.has("players") and d["players"] is Dictionary:
+		var raw_players: Dictionary = d["players"]
+		var pkeys: Array[int] = []
+		for pk in raw_players:
+			pkeys.append(int(str(pk)))
+		pkeys.sort()
+		for slot_i: int in pkeys:
+			var pd: Dictionary = raw_players[str(slot_i)] if raw_players.has(str(slot_i)) else raw_players[slot_i]
+			sim.restore_slot_from_dict(slot_i, pd)
+
+	sim.deeds_log.clear()
+	for dd: Dictionary in d.get("deeds_log", []):
+		sim.deeds_log.append({
+			tick = int(dd.get("tick", 0)),
+			hour = int(dd.get("hour", 0)),
+			kind = StringName(str(dd.get("kind", ""))),
+			player_slot = int(dd.get("player_slot", 0)),
+			person_id = int(dd.get("person_id", 0)),
+			payload = (dd.get("payload", {}) as Dictionary).duplicate(true),
+		})
+	return sim
+
+
+func restore_slot_from_dict(slot_i: int, pd: Dictionary) -> void:
+	var pid := int(pd.get("person_id", 0))
+	var sm: Dictionary = pd.get("slot_meta", {})
+	slots.join(pid, int(sm.get("joined", 0)), slot_i)
+	slots.set_focus(slot_i, int(sm.get("focus_province", 0)))
+	var r := slots.row(slot_i)
+	r["last_client_seq"] = int(sm.get("last_client_seq", 0))
+	var flags := int(sm.get("flags", PlayerSlots.ACTIVE))
+	if (flags & PlayerSlots.ACTIVE) == 0:
+		slots.leave(slot_i)
+
+	var inv := {}
+	for g: StringName in BASE_PRICES:
+		inv[g] = 0
+	for ik in pd.get("inventory", {}):
+		inv[StringName(str(ik))] = int(pd["inventory"][ik])
+
+	var leases := {}
+	for lk in pd.get("leases", {}):
+		leases[StringName(str(lk))] = int(pd["leases"][lk])
+
+	var rr_in: Dictionary = pd.get("rented_room", {})
+	var rr := {
+		active = bool(rr_in.get("active", false)),
+		inn_id = StringName(str(rr_in.get("inn_id", ""))),
+		nights_left = int(rr_in.get("nights_left", 0)),
+	}
+
+	var fines: Array = []
+	for fd: Dictionary in pd.get("fines", []):
+		fines.append({
+			id = int(fd.get("id", 0)),
+			jurisdiction = StringName(str(fd.get("jurisdiction", ""))),
+			amount = int(fd.get("amount", 0)),
+			reason = String(fd.get("reason", "")),
+			paid = bool(fd.get("paid", false)),
+			resisted = bool(fd.get("resisted", false)),
+		})
+
+	var disc := {}
+	for ent in pd.get("map_discovered", []):
+		if ent is Array and (ent as Array).size() >= 3:
+			disc[Vector2i(int(ent[0]), int(ent[1]))] = StringName(str(ent[2]))
+
+	var pins: Array = []
+	for pnd: Dictionary in pd.get("map_pins", []):
+		var pv_raw: Variant = pnd.get("pos", [0, 0])
+		var pv := Vector2i(int(pv_raw[0]), int(pv_raw[1])) if pv_raw is Array else (pv_raw as Vector2i)
+		pins.append({
+			pos = pv,
+			label = String(pnd.get("label", "")),
+			confidence = int(pnd.get("confidence", 100)),
+		})
+
+	var journal: Array = []
+	for je: Dictionary in pd.get("journal", []):
+		journal.append({
+			tick = int(je.get("tick", 0)),
+			hour = int(je.get("hour", 0)),
+			kind = StringName(str(je.get("kind", "note"))),
+			title = String(je.get("title", "")),
+			body = String(je.get("body", "")),
+		})
+
+	_players[slot_i] = {
+		player_slot = slot_i,
+		person_id = pid,
+		coin = int(pd.get("coin", 0)),
+		hp = int(pd.get("hp", 100)),
+		max_hp = int(pd.get("max_hp", 100)),
+		inventory = inv,
+		leases = leases,
+		rented_room = rr,
+		fines = fines,
+		wanted = bool(pd.get("wanted", false)),
+		bounty = int(pd.get("bounty", 0)),
+		shifts_worked = int(pd.get("shifts_worked", 0)),
+		rest_count = int(pd.get("rest_count", 0)),
+		map_discovered = disc,
+		map_pins = pins,
+		journal = journal,
+	}
+
+	var nst: Dictionary = needs.call(&"ensure_slot", slot_i)
+	if pd.has("needs") and pd["needs"] is Dictionary:
+		var nd: Dictionary = pd["needs"]
+		nst["wetness"] = float(nd.get("wetness", 0.0))
+		nst["cold"] = float(nd.get("cold", 0.0))
+		nst["body_temp_c"] = float(nd.get("body_temp_c", 37.0))
+		nst["stamina_regen_mult"] = float(nd.get("stamina_regen_mult", 1.0))
+		nst["shivering"] = bool(nd.get("shivering", false))
+		nst["hypothermia_downed"] = bool(nd.get("hypothermia_downed", false))
+		nst["shiver_cooldown"] = float(nd.get("shiver_cooldown", 0.0))
+		nst["shiver_count"] = int(nd.get("shiver_count", 0))
+		nst["last_bark"] = String(nd.get("last_bark", ""))
+
+
+# ---------- deterministic hashing & replay ----------
+
+func slot_hash(player_slot: int) -> int:
+	return RealmRng.hash_string(RealmRng.canonical_json(slot_to_dict(player_slot)))
+
+
+func state_hash() -> int:
+	return RealmRng.hash_string(encode_json())
+
+
+func state_digest() -> String:
+	return RealmRng.hash_variant(to_dict())
+
+
+## Replays a recorded command_log from scratch on a fresh ValleySurfaces instance.
+static func replay(p_seed: int, player_inits: Array, log_cmds: Array) -> ValleySurfaces:
+	var sim := ValleySurfaces.new(p_seed)
+	for init_d: Dictionary in player_inits:
+		sim.join_player(int(init_d.player_slot), int(init_d.person_id), int(init_d.coin))
+		if init_d.has("hp"):
+			sim.set_hp(int(init_d.player_slot), int(init_d.hp))
+	for rec: Dictionary in log_cmds:
+		sim.submit(int(rec.player_slot), rec.op, rec.args)
+		sim.flush()
+	return sim
+
+
+# ---------- fallback needs state when Step 1b NeedsSim is not yet merged on branch ----------
+
+class _LocalNeedsState extends RefCounted:
+	signal bark_emitted(player_slot: int, kind: StringName, text: String)
+
+	const SHIVER_BARKS: Array[String] = [
+		"B-brrr... soaked to the bone.",
+		"Need a hearth before my fingers stiffen.",
+		"Cold water chills straight through wool.",
+		"Teeth chattering—better find dry firelight.",
+	]
+
+	var mode: StringName = NEEDS_MODE_WET_COLD
+	var _slots: Dictionary = {}
+
+	func _init(p_mode: StringName = NEEDS_MODE_WET_COLD) -> void:
+		set_mode(p_mode)
+
+	func set_mode(p_mode: StringName) -> void:
+		mode = NEEDS_MODE_OFF if p_mode == NEEDS_MODE_OFF else NEEDS_MODE_WET_COLD
+		if mode == NEEDS_MODE_OFF:
+			for s: int in _slots:
+				_reset_slot(_slots[s])
+
+	func ensure_slot(player_slot: int) -> Dictionary:
+		if not _slots.has(player_slot):
+			_slots[player_slot] = {
+				player_slot = player_slot,
+				wetness = 0.0,
+				cold = 0.0,
+				body_temp_c = 37.0,
+				stamina_regen_mult = 1.0,
+				shivering = false,
+				hypothermia_downed = false,
+				shiver_cooldown = 0.0,
+				shiver_count = 0,
+				last_bark = "",
+			}
+		return _slots[player_slot]
+
+	func _reset_slot(st: Dictionary) -> void:
+		st.wetness = 0.0
+		st.cold = 0.0
+		st.body_temp_c = 37.0
+		st.stamina_regen_mult = 1.0
+		st.shivering = false
+		st.hypothermia_downed = false
+		st.shiver_cooldown = 0.0
+		st.shiver_count = 0
+		st.last_bark = ""
+
+	func state_of(player_slot: int) -> Dictionary:
+		return ensure_slot(player_slot).duplicate(true)
+
+	func tick_slot(player_slot: int, dt: float, env: Dictionary = {}) -> Dictionary:
+		var st := ensure_slot(player_slot)
+		if mode == NEEDS_MODE_OFF:
+			_reset_slot(st)
+			return st
+		var in_water: bool = bool(env.get("in_water", false))
+		var submersion: float = clampf(float(env.get("submersion", 1.0 if in_water else 0.0)), 0.0, 1.5)
+		var rain: float = clampf(float(env.get("rain", 0.0)), 0.0, 1.0)
+		var tide_wet: float = maxf(0.0, float(env.get("tide_wet", 0.0)))
+		var ambient_temp_c: float = float(env.get("ambient_temp_c", 12.0))
+		var near_hearth: bool = bool(env.get("near_hearth", false))
+		var hearth_strength: float = clampf(float(env.get("hearth_strength", 1.0 if near_hearth else 0.0)), 0.0, 2.0)
+		var wind_chill: float = maxf(0.0, float(env.get("wind_chill", 0.0)))
+		var insulation: float = clampf(float(env.get("insulation", 0.15)), 0.0, 0.70)
+
+		var wet: float = float(st.wetness)
+		var hearth_active := near_hearth and hearth_strength > 0.01 and not in_water
+		if tide_wet > 0.0:
+			wet += tide_wet
+		if in_water:
+			wet += 42.0 * maxf(submersion, 0.35) * dt
+		elif rain > 0.01 and not hearth_active:
+			wet += 14.0 * rain * dt
+		else:
+			var dry_rate := (26.0 * hearth_strength) if hearth_active else 2.5
+			wet -= dry_rate * dt
+		wet = clampf(wet, 0.0, 100.0)
+		st.wetness = wet
+
+		var cold: float = float(st.cold)
+		var cool_factor := clampf((22.0 - ambient_temp_c) / 14.0, 0.0, 1.5)
+		var wet_chill := (wet / 100.0) * 18.0 * cool_factor
+		var amb_chill := maxf(0.0, 15.0 - ambient_temp_c) * 1.15
+		var total_chill := (wet_chill + amb_chill + wind_chill * 4.0 * maxf(cool_factor, 0.25)) * (1.0 - insulation)
+		if hearth_active:
+			cold -= (28.0 * hearth_strength - total_chill * 0.35) * dt
+		elif ambient_temp_c >= 22.0 and not in_water:
+			cold -= (4.0 + (ambient_temp_c - 22.0) * 0.4) * dt
+		elif wet < 8.0 and ambient_temp_c >= 17.0:
+			cold -= 5.0 * dt
+		else:
+			cold += total_chill * dt
+		cold = clampf(cold, 0.0, 100.0)
+		st.cold = cold
+
+		st.body_temp_c = 37.0 - (cold / 100.0) * 5.0
+		st.stamina_regen_mult = clampf(1.0 - (cold / 100.0) * 0.55, 0.45, 1.0)
+		st.shivering = cold >= 35.0
+		st.hypothermia_downed = cold >= 99.5
+
+		var cd: float = maxf(0.0, float(st.shiver_cooldown) - dt)
+		st.shiver_cooldown = cd
+		if bool(st.shivering) and cd <= 0.0:
+			var idx: int = int(st.shiver_count) % SHIVER_BARKS.size()
+			var line := SHIVER_BARKS[idx]
+			st.shiver_count = int(st.shiver_count) + 1
+			st.shiver_cooldown = 4.0
+			st.last_bark = line
+			bark_emitted.emit(player_slot, &"shiver", line)
+		return st
+
+	func warm_and_dry(player_slot: int) -> void:
+		var st := ensure_slot(player_slot)
+		st.wetness = 0.0
+		st.cold = 0.0
+		st.body_temp_c = 37.0
+		st.stamina_regen_mult = 1.0
+		st.shivering = false
+		st.hypothermia_downed = false
+
+	func slot_hash(player_slot: int) -> int:
+		var st := ensure_slot(player_slot)
+		return RealmRng.hash_string(RealmRng.canonical_json({
+			"mode": String(mode),
+			"slot": player_slot,
+			"wet": int(round(float(st.wetness) * 100.0)),
+			"cold": int(round(float(st.cold) * 100.0)),
+			"stam": int(round(float(st.stamina_regen_mult) * 1000.0)),
+			"shiv": bool(st.shivering),
+			"cnt": int(st.shiver_count),
+			"hypo": bool(st.hypothermia_downed),
+		}))
+
+	func state_hash() -> int:
+		var keys := _slots.keys()
+		keys.sort()
+		var out := {"mode": String(mode), "slots": []}
+		for s: int in keys:
+			(out["slots"] as Array).append(slot_hash(s))
+		return RealmRng.hash_string(RealmRng.canonical_json(out))
