@@ -24,9 +24,11 @@ signal prefs_changed(slot: int, key: String, value: Variant)
 signal screen_changed(screen_name: String)
 signal theme_selected(theme_id: String, pack: Dictionary)
 signal coop_lobby_updated(telemetry: Dictionary)
+signal locale_changed(slot: int, locale: String, rebound_count: int)
 signal quit_requested()
 
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
+const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -68,6 +70,7 @@ var spawn_picker: M6SpawnPicker
 var theme_registry: ThemeRegistry
 var active_theme_id: String = "fantasy"
 var sound_bank: SoundBank = null
+var l10n_bridge: L10nRuntimeBridge = null
 var _ui_foley_count: int = 0
 
 var current_screen: String = SCREEN_TITLE
@@ -99,8 +102,13 @@ var _screen_host: Control = null
 var _title_view: Control = null
 var _title_hbox: HBoxContainer = null
 var _nav_wrap: VBoxContainer = null
+var _nav_vb: VBoxContainer = null
 var _card_wrap: VBoxContainer = null
 var _wordmark_lbl: Label = null
+var _title_subtitle_lbl: Label = null
+var _locale_toggle_btn: Button = null
+var _locale_pill_sb_en: StyleBoxFlat = null
+var _locale_pill_sb_pseudo: StyleBoxFlat = null
 var _watch_quick_btn: Button = null
 var _custom_quick_btn: Button = null
 var _quick_valley_btn: Button = null
@@ -109,9 +117,13 @@ var _quick_inn_btn: Button = null
 var _quick_dungeon_btn: Button = null
 var _continue_btn: Button = null
 var _continue_sub_lbl: Label = null
+var _new_game_btn: Button = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
 var _codex_btn: Button = null
+var _settings_btn: Button = null
+var _credits_btn: Button = null
+var _quit_btn: Button = null
 var _title_card_eyebrow: Label = null
 var _title_card_title: Label = null
 var _title_card_pitch: Label = null
@@ -178,6 +190,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	teardown_coop_lobby_session()
 	teardown_codex_view()
+	teardown_l10n_bridge()
 	sound_bank = null
 
 
@@ -238,6 +251,11 @@ func ensure_initialized() -> void:
 	if spawn_picker == null:
 		spawn_picker = M6SpawnPicker.new()
 
+	if l10n_bridge == null:
+		l10n_bridge = L10nRuntimeBridgeT.new(null, true)
+	if not l10n_bridge.locale_changed.is_connected(_on_l10n_locale_changed):
+		l10n_bridge.locale_changed.connect(_on_l10n_locale_changed)
+
 	if theme_registry == null:
 		theme_registry = build_default_theme_registry()
 	if theme_registry != null:
@@ -268,23 +286,45 @@ func _apply_responsive_title_sizing() -> void:
 	if _root_margin == null or _nav_wrap == null or _card_wrap == null:
 		return
 	var w := size.x
+	var h := size.y
 	var compact := (w > 1.0 and w < 1060.0)
+	var tight_y := (h > 1.0 and h <= 760.0)
+	var is_pseudo := (get_active_locale() == L10nRuntimeBridgeT.PSEUDO_LOCALE)
 	var mx := 16 if compact else 42
-	var my := 18 if compact else 32
+	var my := 14 if (compact or tight_y) else 32
 	_root_margin.add_theme_constant_override(&"margin_left", mx)
 	_root_margin.add_theme_constant_override(&"margin_right", mx)
 	_root_margin.add_theme_constant_override(&"margin_top", my)
 	_root_margin.add_theme_constant_override(&"margin_bottom", my)
 	if _title_hbox != null:
-		_title_hbox.add_theme_constant_override(&"separation", 14 if compact else 36)
-	_nav_wrap.custom_minimum_size = Vector2(356 if compact else 440, 0)
-	_card_wrap.custom_minimum_size = Vector2(368 if compact else 440, 0)
+		_title_hbox.add_theme_constant_override(&"separation", 14 if compact else 32)
+	if _nav_vb != null:
+		_nav_vb.add_theme_constant_override(&"separation", 5 if (compact or tight_y) else 8)
+	var nav_w := 356 if compact else (468 if is_pseudo else 440)
+	var card_w := 368 if compact else (476 if is_pseudo else 440)
+	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
+	_card_wrap.custom_minimum_size = Vector2(card_w, 0)
 	if _wordmark_lbl != null:
-		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if compact else 46)
-	if _watch_quick_btn != null:
-		_watch_quick_btn.text = "Watch History" if compact else "Watch History First"
-	if _custom_quick_btn != null:
-		_custom_quick_btn.text = "275 Rules" if compact else "275 World Rules"
+		var wm_sz := 30 if is_pseudo else (36 if (compact or tight_y) else 46)
+		if compact and is_pseudo:
+			wm_sz = 26
+		_wordmark_lbl.add_theme_font_size_override(&"font_size", wm_sz)
+	var primary_btn_h := 34 if tight_y else 42
+	var secondary_btn_h := 30 if tight_y else 36
+	if _continue_btn != null:
+		_continue_btn.custom_minimum_size = Vector2(0, primary_btn_h)
+	if _new_game_btn != null:
+		_new_game_btn.custom_minimum_size = Vector2(0, primary_btn_h)
+	if _load_btn != null:
+		_load_btn.custom_minimum_size = Vector2(0, 32 if tight_y else 38)
+	for b_sec: Button in [_coop_btn, _codex_btn, _settings_btn, _credits_btn, _quit_btn]:
+		if b_sec != null:
+			b_sec.custom_minimum_size = Vector2(0, secondary_btn_h)
+	if not is_pseudo and l10n_bridge == null:
+		if _watch_quick_btn != null:
+			_watch_quick_btn.text = "Watch History" if compact else "Watch History First"
+		if _custom_quick_btn != null:
+			_custom_quick_btn.text = "275 Rules" if compact else "275 World Rules"
 	if _quick_valley_btn != null:
 		_quick_valley_btn.text = "The Living Valley" if compact else "Enter The Living Valley"
 	if _quick_hamlet_btn != null:
@@ -293,6 +333,89 @@ func _apply_responsive_title_sizing() -> void:
 		_quick_inn_btn.text = "Sunken Flagon" if compact else "The Sunken Flagon"
 	if _quick_dungeon_btn != null:
 		_quick_dungeon_btn.text = "Sunken Vault" if compact else "Sunken Vault (Dungeon)"
+
+
+# ------------------------------------------------------------------------------
+# Live L10nRuntimeBridge Locale Switcher API (EN <-> PSEUDO +35%, 0-Orphan Teardown)
+# ------------------------------------------------------------------------------
+
+func get_active_locale() -> String:
+	if l10n_bridge == null:
+		return L10nRuntimeBridgeT.DEFAULT_LOCALE
+	return l10n_bridge.get_slot_locale(player_slot)
+
+
+## Switches the MainMenu UI locale live (`en` | `pseudo`) via L10nRuntimeBridge with zero clipping.
+func set_locale(locale_id: String) -> Dictionary:
+	ensure_initialized()
+	if l10n_bridge == null:
+		return {"ok": false, "slot_id": player_slot, "locale": "", "error": "L10nRuntimeBridge unavailable"}
+	var res := l10n_bridge.set_slot_locale(player_slot, locale_id)
+	if bool(res.get("ok", false)):
+		_refresh_locale_toggle_chrome()
+		_apply_responsive_title_sizing()
+	return res
+
+
+## Toggles MainMenu UI locale between English (`en`) and +35% Pseudo-Stress (`pseudo`).
+func toggle_locale() -> Dictionary:
+	ensure_initialized()
+	if l10n_bridge == null:
+		return {"ok": false, "slot_id": player_slot, "locale": "", "error": "L10nRuntimeBridge unavailable"}
+	var res := l10n_bridge.toggle_slot_locale(player_slot)
+	if bool(res.get("ok", false)):
+		_refresh_locale_toggle_chrome()
+		_apply_responsive_title_sizing()
+	return res
+
+
+## Audits all live L10n-bound MainMenu controls for 0 clipping, 0 overflow, uprightness & WCAG AA.
+func audit_l10n_layout(viewport_size: Vector2 = Vector2.ZERO) -> Dictionary:
+	ensure_initialized()
+	if l10n_bridge == null:
+		return {"ok": false, "error": "L10nRuntimeBridge unavailable"}
+	var vp_sz := viewport_size
+	if vp_sz.x <= 0.0 or vp_sz.y <= 0.0:
+		vp_sz = size
+	if vp_sz.x <= 0.0 or vp_sz.y <= 0.0:
+		var vp := get_viewport()
+		if vp != null:
+			vp_sz = vp.get_visible_rect().size
+	return l10n_bridge.audit_bound_controls(player_slot, vp_sz)
+
+
+## Restores canonical `en`, unbinds all menu controls cleanly & releases L10nRuntimeBridge (0 orphans).
+func teardown_l10n_bridge() -> void:
+	if l10n_bridge != null:
+		if l10n_bridge.locale_changed.is_connected(_on_l10n_locale_changed):
+			l10n_bridge.locale_changed.disconnect(_on_l10n_locale_changed)
+		l10n_bridge.set_slot_locale(player_slot, L10nRuntimeBridgeT.DEFAULT_LOCALE)
+		l10n_bridge.unbind_subtree(self)
+		l10n_bridge.unbind_slot(player_slot)
+		l10n_bridge.prune_dead_bindings()
+		l10n_bridge = null
+
+
+func _on_l10n_locale_changed(slot_id: int, locale: String, rebound_count: int) -> void:
+	if slot_id != player_slot:
+		return
+	_refresh_locale_toggle_chrome()
+	locale_changed.emit(player_slot, locale, rebound_count)
+
+
+func _refresh_locale_toggle_chrome() -> void:
+	if _locale_toggle_btn == null or not is_instance_valid(_locale_toggle_btn):
+		return
+	var is_pseudo := (get_active_locale() == L10nRuntimeBridgeT.PSEUDO_LOCALE)
+	_locale_toggle_btn.text = "PSEUDO +35%" if is_pseudo else "EN"
+	var sb := _locale_pill_sb_pseudo if is_pseudo else _locale_pill_sb_en
+	if sb != null:
+		_locale_toggle_btn.add_theme_stylebox_override(&"normal", sb)
+		_locale_toggle_btn.add_theme_stylebox_override(&"focus", sb)
+	_locale_toggle_btn.add_theme_color_override(
+		&"font_color",
+		Color.html("#f0ca70") if is_pseudo else Color.html("#ede6d6")
+	)
 
 
 ## Builds the canonical multi-theme ThemeRegistry (Fantasy + Prehistoric + optional Steampunk auto-discovery).
@@ -926,26 +1049,95 @@ func _build_title_view() -> void:
 
 	var nav_vb := VBoxContainer.new()
 	nav_vb.add_theme_constant_override(&"separation", 8)
+	nav_vb.rotation = 0.0
 	nav.add_child(nav_vb)
+	_nav_vb = nav_vb
+
+	var eyebrow_row := HBoxContainer.new()
+	eyebrow_row.name = "NavEyebrowRow"
+	eyebrow_row.add_theme_constant_override(&"separation", 8)
+	eyebrow_row.rotation = 0.0
+	nav_vb.add_child(eyebrow_row)
 
 	var eyebrow := Label.new()
 	eyebrow.text = "REALMGDX · LIVING CHRONICLE"
 	eyebrow.theme_type_variation = &"SectionLabel"
-	nav_vb.add_child(eyebrow)
+	eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	eyebrow.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	eyebrow.rotation = 0.0
+	eyebrow_row.add_child(eyebrow)
+
+	_locale_pill_sb_en = StyleBoxFlat.new()
+	_locale_pill_sb_en.bg_color = Color.html("#1b1510")
+	_locale_pill_sb_en.border_color = Color.html("#9e7a47")
+	_locale_pill_sb_en.set_border_width_all(1)
+	_locale_pill_sb_en.set_corner_radius_all(3)
+	_locale_pill_sb_en.content_margin_left = 10.0
+	_locale_pill_sb_en.content_margin_right = 10.0
+	_locale_pill_sb_en.content_margin_top = 2.0
+	_locale_pill_sb_en.content_margin_bottom = 2.0
+
+	_locale_pill_sb_pseudo = StyleBoxFlat.new()
+	_locale_pill_sb_pseudo.bg_color = Color.html("#2a2011")
+	_locale_pill_sb_pseudo.border_color = Color.html("#f0ca70")
+	_locale_pill_sb_pseudo.set_border_width_all(1)
+	_locale_pill_sb_pseudo.set_corner_radius_all(3)
+	_locale_pill_sb_pseudo.content_margin_left = 10.0
+	_locale_pill_sb_pseudo.content_margin_right = 10.0
+	_locale_pill_sb_pseudo.content_margin_top = 2.0
+	_locale_pill_sb_pseudo.content_margin_bottom = 2.0
+
+	var locale_pill_hover := StyleBoxFlat.new()
+	locale_pill_hover.bg_color = Color.html("#2d2318")
+	locale_pill_hover.border_color = Color.html("#d4b06a")
+	locale_pill_hover.set_border_width_all(1)
+	locale_pill_hover.set_corner_radius_all(3)
+	locale_pill_hover.content_margin_left = 10.0
+	locale_pill_hover.content_margin_right = 10.0
+	locale_pill_hover.content_margin_top = 2.0
+	locale_pill_hover.content_margin_bottom = 2.0
+
+	_locale_toggle_btn = Button.new()
+	_locale_toggle_btn.name = "LocaleToggleButton"
+	_locale_toggle_btn.text = "EN"
+	_locale_toggle_btn.tooltip_text = "Live-switch Main Menu UI language between English (EN) and +35% Pseudo-Stress (PSEUDO +35%) via L10nRuntimeBridge."
+	_locale_toggle_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_locale_toggle_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_locale_toggle_btn.custom_minimum_size = Vector2(46, 24)
+	_locale_toggle_btn.rotation = 0.0
+	_locale_toggle_btn.add_theme_font_size_override(&"font_size", 12)
+	_locale_toggle_btn.add_theme_color_override(&"font_color", Color.html("#ede6d6"))
+	_locale_toggle_btn.add_theme_color_override(&"font_hover_color", Color.html("#f7e3a8"))
+	_locale_toggle_btn.add_theme_stylebox_override(&"normal", _locale_pill_sb_en)
+	_locale_toggle_btn.add_theme_stylebox_override(&"hover", locale_pill_hover)
+	_locale_toggle_btn.add_theme_stylebox_override(&"pressed", _locale_pill_sb_pseudo)
+	_locale_toggle_btn.add_theme_stylebox_override(&"focus", _locale_pill_sb_en)
+	_locale_toggle_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		toggle_locale())
+	eyebrow_row.add_child(_locale_toggle_btn)
 
 	var title_lbl := Label.new()
 	title_lbl.name = "WordmarkTitle"
 	title_lbl.text = "REALM"
 	title_lbl.theme_type_variation = &"TitleLabel"
+	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_lbl.add_theme_font_size_override(&"font_size", 46)
+	title_lbl.rotation = 0.0
 	nav_vb.add_child(title_lbl)
 	_wordmark_lbl = title_lbl
 
 	var sub_lbl := Label.new()
+	sub_lbl.name = "TitleSubtitleLabel"
 	sub_lbl.text = "A realm that remembers what happened in it."
 	sub_lbl.theme_type_variation = &"SubtitleLabel"
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub_lbl.add_theme_font_size_override(&"font_size", 15)
+	sub_lbl.rotation = 0.0
 	nav_vb.add_child(sub_lbl)
+	_title_subtitle_lbl = sub_lbl
 
 	nav_vb.add_child(HSeparator.new())
 
@@ -968,16 +1160,17 @@ func _build_title_view() -> void:
 	_continue_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	nav_vb.add_child(_continue_sub_lbl)
 
-	var new_btn := Button.new()
-	new_btn.name = "NewGameButton"
-	new_btn.text = "New Game"
-	new_btn.tooltip_text = "Forge a fresh living chronicle: choose Theme, World Preset, 275 Rules, Watch History & Spawn Origin."
-	new_btn.theme_type_variation = &"PrimaryButton"
-	new_btn.custom_minimum_size = Vector2(0, 42)
-	new_btn.pressed.connect(func() -> void:
+	_new_game_btn = Button.new()
+	_new_game_btn.name = "NewGameButton"
+	_new_game_btn.text = "New Game"
+	_new_game_btn.tooltip_text = "Forge a fresh living chronicle: choose Theme, World Preset, 275 Rules, Watch History & Spawn Origin."
+	_new_game_btn.theme_type_variation = &"PrimaryButton"
+	_new_game_btn.custom_minimum_size = Vector2(0, 42)
+	_new_game_btn.rotation = 0.0
+	_new_game_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		start_new_game_flow(0))
-	nav_vb.add_child(new_btn)
+	nav_vb.add_child(_new_game_btn)
 
 	_load_btn = Button.new()
 	_load_btn.name = "LoadGameButton"
@@ -1009,35 +1202,38 @@ func _build_title_view() -> void:
 		show_screen(SCREEN_CODEX))
 	nav_vb.add_child(_codex_btn)
 
-	var settings_btn := Button.new()
-	settings_btn.name = "SettingsButton"
-	settings_btn.text = "Settings"
-	settings_btn.tooltip_text = "Configure 35 audio, display, accessibility (G-33) & gameplay prefs plus 79 remappable InputMap bindings."
-	settings_btn.custom_minimum_size = Vector2(0, 36)
-	settings_btn.pressed.connect(func() -> void:
+	_settings_btn = Button.new()
+	_settings_btn.name = "SettingsButton"
+	_settings_btn.text = "Settings"
+	_settings_btn.tooltip_text = "Configure 35 audio, display, accessibility (G-33) & gameplay prefs plus 79 remappable InputMap bindings."
+	_settings_btn.custom_minimum_size = Vector2(0, 36)
+	_settings_btn.rotation = 0.0
+	_settings_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		show_screen(SCREEN_SETTINGS))
-	nav_vb.add_child(settings_btn)
+	nav_vb.add_child(_settings_btn)
 
-	var credits_btn := Button.new()
-	credits_btn.name = "CreditsButton"
-	credits_btn.text = "Credits"
-	credits_btn.tooltip_text = "Read live RealmGDX credits, craft acknowledgements, and open licences."
-	credits_btn.custom_minimum_size = Vector2(0, 36)
-	credits_btn.pressed.connect(func() -> void:
+	_credits_btn = Button.new()
+	_credits_btn.name = "CreditsButton"
+	_credits_btn.text = "Credits"
+	_credits_btn.tooltip_text = "Read live RealmGDX credits, craft acknowledgements, and open licences."
+	_credits_btn.custom_minimum_size = Vector2(0, 36)
+	_credits_btn.rotation = 0.0
+	_credits_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"parchment_turn")
 		show_screen(SCREEN_CREDITS))
-	nav_vb.add_child(credits_btn)
+	nav_vb.add_child(_credits_btn)
 
-	var quit_btn := Button.new()
-	quit_btn.name = "QuitButton"
-	quit_btn.text = "Quit"
-	quit_btn.tooltip_text = "Exit RealmGDX cleanly to desktop."
-	quit_btn.custom_minimum_size = Vector2(0, 36)
-	quit_btn.pressed.connect(func() -> void:
+	_quit_btn = Button.new()
+	_quit_btn.name = "QuitButton"
+	_quit_btn.text = "Quit"
+	_quit_btn.tooltip_text = "Exit RealmGDX cleanly to desktop."
+	_quit_btn.custom_minimum_size = Vector2(0, 36)
+	_quit_btn.rotation = 0.0
+	_quit_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_close")
 		trigger_quit())
-	nav_vb.add_child(quit_btn)
+	nav_vb.add_child(_quit_btn)
 
 	nav_vb.add_child(HSeparator.new())
 
@@ -1106,15 +1302,22 @@ func _build_title_view() -> void:
 	_title_card_latest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	r_vb.add_child(_title_card_latest)
 
-	var quick_row := HBoxContainer.new()
-	quick_row.add_theme_constant_override(&"separation", 10)
+	var quick_row := HFlowContainer.new()
+	quick_row.name = "QuickActionsRow"
+	quick_row.add_theme_constant_override(&"h_separation", 8)
+	quick_row.add_theme_constant_override(&"v_separation", 6)
+	quick_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quick_row.rotation = 0.0
 	card_vb.add_child(quick_row)
 
 	var watch_quick := Button.new()
+	watch_quick.name = "WatchHistoryQuickButton"
 	watch_quick.text = "Watch History First"
 	watch_quick.tooltip_text = "Simulate years of living Chronicle history and jump into any settlement at the moment that sparks your curiosity."
 	watch_quick.theme_type_variation = &"PrimaryButton"
 	watch_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	watch_quick.add_theme_font_size_override(&"font_size", 14)
+	watch_quick.rotation = 0.0
 	watch_quick.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		start_new_game_flow(3))
@@ -1122,9 +1325,12 @@ func _build_title_view() -> void:
 	_watch_quick_btn = watch_quick
 
 	var custom_quick := Button.new()
+	custom_quick.name = "CustomRulesQuickButton"
 	custom_quick.text = "275 World Rules"
 	custom_quick.tooltip_text = "Customise all 275 deterministic Chronicle schema knobs before founding your world."
 	custom_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_quick.add_theme_font_size_override(&"font_size", 14)
+	custom_quick.rotation = 0.0
 	custom_quick.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		start_new_game_flow(2))
@@ -1185,7 +1391,36 @@ func _build_title_view() -> void:
 		launch_world_scene("dungeon"))
 	card_vb.add_child(_quick_dungeon_btn)
 
+	_bind_title_l10n_controls()
+	_refresh_locale_toggle_chrome()
 	_refresh_title_card()
+
+
+func _bind_title_l10n_controls() -> void:
+	if l10n_bridge == null:
+		return
+	if _wordmark_lbl != null:
+		l10n_bridge.bind_control(player_slot, _wordmark_lbl, "menu.game_title")
+	if _title_subtitle_lbl != null:
+		l10n_bridge.bind_control(player_slot, _title_subtitle_lbl, "menu.subtitle")
+	if _continue_btn != null:
+		l10n_bridge.bind_control(player_slot, _continue_btn, "menu.continue")
+	if _new_game_btn != null:
+		l10n_bridge.bind_control(player_slot, _new_game_btn, "menu.new_game")
+	if _load_btn != null:
+		l10n_bridge.bind_control(player_slot, _load_btn, "menu.load_game")
+	if _codex_btn != null:
+		l10n_bridge.bind_control(player_slot, _codex_btn, "pause.world_codex")
+	if _settings_btn != null:
+		l10n_bridge.bind_control(player_slot, _settings_btn, "menu.settings")
+	if _credits_btn != null:
+		l10n_bridge.bind_control(player_slot, _credits_btn, "menu.credits")
+	if _quit_btn != null:
+		l10n_bridge.bind_control(player_slot, _quit_btn, "menu.quit")
+	if _watch_quick_btn != null:
+		l10n_bridge.bind_control(player_slot, _watch_quick_btn, "menu.new_game.watch_history")
+	if _custom_quick_btn != null:
+		l10n_bridge.bind_control(player_slot, _custom_quick_btn, "menu.new_game.customise_rules")
 
 
 func _refresh_title_continue_state() -> void:
@@ -1194,16 +1429,25 @@ func _refresh_title_continue_state() -> void:
 	var has_valid := not latest_valid_save.is_empty()
 	_continue_btn.disabled = not has_valid
 	if has_valid:
+		if l10n_bridge != null and _continue_sub_lbl != null:
+			l10n_bridge.unbind_control(_continue_sub_lbl)
 		var lbl := String(latest_valid_save.get("label", "Chronicle"))
 		var date_s := MenuFormat.format_calendar_tick(int(latest_valid_save.get("tick", 0)))
 		var kind_s := String(latest_valid_save.get("save_kind", "manual")).capitalize()
 		_continue_sub_lbl.text = "%s · %s (%s)" % [lbl, date_s, kind_s]
 	else:
-		_continue_sub_lbl.text = "No saved chronicle found yet."
+		if l10n_bridge != null and _continue_sub_lbl != null:
+			l10n_bridge.bind_plural(player_slot, _continue_sub_lbl, "menu.slot.count", 0)
+		else:
+			_continue_sub_lbl.text = "No saved chronicle found yet."
 
 	if _load_btn != null:
 		var n_all := discovered_saves.size()
-		_load_btn.text = "Load Game (%d)" % n_all if n_all > 0 else "Load Game"
+		var suffix_s := (" (%d)" % n_all) if n_all > 0 else ""
+		if l10n_bridge != null:
+			l10n_bridge.bind_control(player_slot, _load_btn, "menu.load_game", {}, {"suffix": suffix_s})
+		else:
+			_load_btn.text = "Load Game (%d)" % n_all if n_all > 0 else "Load Game"
 
 
 func _refresh_title_card() -> void:

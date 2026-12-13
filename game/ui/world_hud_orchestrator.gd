@@ -33,6 +33,8 @@ signal atlas_toggled(player_slot: int, is_open: bool)
 signal soundscape_changed(player_slot: int, state: Dictionary)
 signal season_almanac_toggled(player_slot: int, expanded: bool)
 signal ui_audio_played(player_slot: int, action: StringName, receipt: Dictionary)
+signal perf_telemetry_toggled(player_slot: int, enabled: bool)
+signal locale_changed(player_slot: int, locale: String, rebound_count: int)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
@@ -51,16 +53,20 @@ const WorldCodexScreenT := preload("res://ui/codex/world_codex_screen.gd")
 const RumourContractEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
 const NoticeBoardViewT := preload("res://quests/emergent/notice_board_view.gd")
 const AtlasCompassOverlayT := preload("res://ui/hud/atlas_compass_overlay.gd")
+const PerfTelemetryHudT := preload("res://polish/perf_telemetry_hud.gd")
+const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const DEV_CONSOLE_ACTION := &"dev_console"
 const PHOTO_MODE_ACTION := &"debug_freecam_toggle"
+const PERF_TELEMETRY_ACTION := &"debug_render_overlay"
 const ATLAS_MAP_ACTION := &"open_map"
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
 
 var player_slot: int = 0
 var allow_dev_console: bool = true
 var allow_photo_mode: bool = true
+var allow_perf_telemetry: bool = true
 var exclusive_modals: bool = true
 var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
@@ -82,6 +88,8 @@ var dev_console: DevConsole
 var music_director: AdaptiveMusicDirector
 var acoustics_director: SpatialAcousticsDirector
 var photo_mode: PhotoModeController
+var perf_telemetry_hud: PerfTelemetryHud = null
+var l10n_bridge: L10nRuntimeBridge = null
 var codex_model: WorldCodexModel = null
 var codex_screen: WorldCodexScreen = null
 var rumour_engine: RumourContractEngine = null
@@ -208,6 +216,17 @@ func prepare_for_teardown() -> void:
 	_restore_photo_hidden_layers()
 	_photo_hidden_layers.clear()
 	_photo_hidden_saved.clear()
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		if perf_telemetry_hud.hud_toggled.is_connected(_on_perf_telemetry_hud_toggled):
+			perf_telemetry_hud.hud_toggled.disconnect(_on_perf_telemetry_hud_toggled)
+		perf_telemetry_hud.teardown()
+	if l10n_bridge != null:
+		if l10n_bridge.locale_changed.is_connected(_on_l10n_bridge_locale_changed):
+			l10n_bridge.locale_changed.disconnect(_on_l10n_bridge_locale_changed)
+		l10n_bridge.unbind_subtree(self)
+		l10n_bridge.unbind_slot(player_slot)
+		l10n_bridge.prune_dead_bindings()
+		l10n_bridge = null
 	if music_director != null and is_instance_valid(music_director):
 		music_director.teardown(false)
 	if acoustics_director != null and is_instance_valid(acoustics_director):
@@ -420,12 +439,28 @@ func _ensure_built() -> void:
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
 
-	# 9. Register interactive M9-M14, Wave 3, Wave 4, Wave 5 & Wave 6 DevConsole commands & 76+ live subsystems
+	# 8B. Live Wave 7/8 PerfTelemetryHud (hidden by default; toggled via canonical `debug_render_overlay` or `perf`)
+	perf_telemetry_hud = PerfTelemetryHudT.new(player_slot)
+	perf_telemetry_hud.name = "PerfTelemetryHud"
+	perf_telemetry_hud.set_process_unhandled_input(false)
+	perf_telemetry_hud.set_hud_enabled(false, player_slot)
+	perf_telemetry_hud.visible = false
+	add_child(perf_telemetry_hud)
+	if not perf_telemetry_hud.hud_toggled.is_connected(_on_perf_telemetry_hud_toggled):
+		perf_telemetry_hud.hud_toggled.connect(_on_perf_telemetry_hud_toggled)
+
+	# 8C. Live Wave 7/8 L10nRuntimeBridge (per-slot isolated locale hot-swapper, default `en`)
+	l10n_bridge = L10nRuntimeBridgeT.new(null, true)
+	if not l10n_bridge.locale_changed.is_connected(_on_l10n_bridge_locale_changed):
+		l10n_bridge.locale_changed.connect(_on_l10n_bridge_locale_changed)
+
+	# 9. Register interactive M9-M14, Wave 3, Wave 4, Wave 5, Wave 6 & Wave 8 DevConsole commands & live subsystems
 	_register_m9_m14_console_commands()
 	_register_wave3_console_commands()
 	_register_wave4_console_commands()
 	_register_wave5_console_commands()
 	_register_wave6_console_commands()
+	_register_wave8_console_commands()
 
 
 # ------------------------------------------------------------------------------
@@ -440,6 +475,8 @@ func bind_world(ctx: Dictionary) -> void:
 		allow_dev_console = bool(ctx["allow_dev_console"])
 	if ctx.has("allow_photo_mode"):
 		allow_photo_mode = bool(ctx["allow_photo_mode"])
+	if ctx.has("allow_perf_telemetry"):
+		allow_perf_telemetry = bool(ctx["allow_perf_telemetry"])
 	if ctx.has("manage_mouse_mode"):
 		manage_mouse_mode = bool(ctx["manage_mouse_mode"])
 	if ctx.has("route_open_map_to_atlas"):
@@ -661,6 +698,34 @@ func bind_world(ctx: Dictionary) -> void:
 
 	# 12. Wave 5 Live G-48 CalendarSeasonHud binding & refresh
 	sync_season_calendar_hud(true)
+
+	# 13. Wave 7/8 Live PerfTelemetryHud per-slot binding & realm tags (hidden by default)
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.ensure_slot(player_slot, false)
+		perf_telemetry_hud.set_active_slot(player_slot)
+		var realm_tag := String(ctx.get("realm_id", "")).strip_edges()
+		if realm_tag == "":
+			realm_tag = place_name.strip_edges() if place_name.strip_edges() != "" else (place_kind.strip_edges() if place_kind.strip_edges() != "" else "living_realm")
+		var chunk_cnt := int(ctx.get("chunk_count", 0))
+		if chunk_cnt <= 0 and get_parent() != null:
+			var w_obj: Variant = get_parent().get("world")
+			if w_obj is Object and (w_obj as Object).has_method(&"loaded_chunk_count"):
+				chunk_cnt = maxi(0, int((w_obj as Object).call(&"loaded_chunk_count")))
+		var pillar_cnt := int(ctx.get("active_sim_pillars", dev_console.subsystem_count() if dev_console != null else 0))
+		perf_telemetry_hud.set_realm_tags(realm_tag, chunk_cnt, pillar_cnt, player_slot)
+		perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
+		if ctx.has("perf_telemetry_visible"):
+			perf_telemetry_hud.set_hud_enabled(bool(ctx["perf_telemetry_visible"]), player_slot)
+
+	# 14. Wave 7/8 Live L10nRuntimeBridge per-slot binding (`en` default)
+	if l10n_bridge != null:
+		if calendar_hud != null and is_instance_valid(calendar_hud):
+			l10n_bridge.bind_tooltip(player_slot, calendar_hud, "pause.slot_indicator", {"slot": player_slot + 1})
+		var req_locale := String(ctx.get("locale", "")).strip_edges().to_lower()
+		if req_locale != "":
+			l10n_bridge.set_slot_locale(player_slot, req_locale)
+		else:
+			l10n_bridge.rebind_slot(player_slot)
 
 	_layout_hud()
 	_sync_suppression()
@@ -971,6 +1036,13 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 		photo_mode.player_slot = p_slot
 		if _input_binder != null:
 			photo_mode.bind_input_binder(_input_binder, p_slot)
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.ensure_slot(p_slot, false)
+		perf_telemetry_hud.set_active_slot(p_slot)
+	if l10n_bridge != null:
+		if calendar_hud != null and is_instance_valid(calendar_hud):
+			l10n_bridge.bind_tooltip(p_slot, calendar_hud, "pause.slot_indicator", {"slot": p_slot + 1})
+		l10n_bridge.rebind_slot(p_slot)
 	if post_m14 != null and not (p_slot in post_m14.active_slots()):
 		post_m14.join_player(p_slot, "Slot_%d" % p_slot, {"person_id": p_actor_id if p_actor_id > 0 else ((0x14 << 56) | (p_slot + 1))})
 	if cartography_sim != null and not cartography_sim.is_slot_active(p_slot):
@@ -1020,6 +1092,8 @@ func set_culture_context(
 		var csh_skin := "dark" if p_dark_place else (csh_cult if csh_cult.strip_edges() != "" else "hearthfolk")
 		calendar_season_hud.set_culture(csh_cult if csh_cult.strip_edges() != "" else "hearthfolk", false)
 		calendar_season_hud.apply_skin(csh_skin, clampf(text_scale * 0.85, 0.85, 1.45), clampf(calendar_season_hud.ui_scale, 0.75, 1.5), int(_effective_viewport_size().y), rot_eff)
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
 	_layout_hud()
 
 
@@ -1043,6 +1117,8 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 			)
 			if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 				calendar_season_hud.apply_client_prefs(prefs_store, player_slot)
+			if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+				perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
 			_layout_hud()
 	if _built and music_director != null and is_instance_valid(music_director):
 		var was_muted := AudioServer.is_bus_mute(0)
@@ -1294,6 +1370,9 @@ func get_suppression_state() -> Dictionary:
 		"reasons": get_active_suppression_reasons(),
 		"onboarding_visible": onboarding_overlay.is_effectively_visible(player_slot) if onboarding_overlay != null else false,
 		"toasts_suppressed": notice_toast_bar.suppressed if notice_toast_bar != null else false,
+		"perf_telemetry_enabled": is_perf_telemetry_enabled(),
+		"perf_telemetry_visible": is_perf_telemetry_visible(),
+		"active_locale": get_active_locale(),
 	}
 
 
@@ -1838,6 +1917,8 @@ func enter_photo_mode(anchor_override: Variant = null, opts: Dictionary = {}) ->
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	_hide_photo_parent_huds()
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.set_suppressed(true, &"photo_mode")
 	if hud_root != null:
 		hud_root.visible = false
 
@@ -1987,6 +2068,14 @@ func _sync_suppression() -> void:
 		calendar_season_hud.set_modal_hidden(modal_hide_csh)
 		if _season_hud_host != null and is_instance_valid(_season_hud_host):
 			_season_hud_host.visible = calendar_season_hud.visible
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.set_suppressed(_photo_mode_open, &"photo_mode")
+		perf_telemetry_hud.set_suppressed(_pause_open, &"pause")
+		perf_telemetry_hud.set_suppressed(_dialogue_open, &"dialogue")
+		perf_telemetry_hud.set_suppressed(scr_open, &"modal")
+		perf_telemetry_hud.set_suppressed(_codex_open, &"codex")
+		perf_telemetry_hud.set_suppressed(_notice_board_open, &"notice_board")
+		perf_telemetry_hud.set_suppressed(_atlas_open, &"atlas")
 
 	# 4. Registered world HUD prompts
 	if _hud_suppressed != prev_suppressed:
@@ -2040,6 +2129,11 @@ func handle_input_action(action_id: StringName) -> bool:
 			exit_photo_mode()
 			return true
 		return false
+	if action_id == PERF_TELEMETRY_ACTION:
+		if allow_perf_telemetry and not (_dialogue_open or _pause_open):
+			toggle_perf_telemetry()
+			return true
+		return false
 	if action_id == DEV_CONSOLE_ACTION:
 		if allow_dev_console and not (exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open)):
 			toggle_dev_console()
@@ -2091,6 +2185,11 @@ func dispatch_input_event(event: InputEvent) -> bool:
 			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
 				exit_photo_mode()
 				return true
+		return false
+	if allow_perf_telemetry and InputMap.has_action(PERF_TELEMETRY_ACTION) and event.is_action_pressed(PERF_TELEMETRY_ACTION):
+		if not (_dialogue_open or _pause_open):
+			toggle_perf_telemetry()
+			return true
 		return false
 	if allow_dev_console and InputMap.has_action(DEV_CONSOLE_ACTION) and event.is_action_pressed(DEV_CONSOLE_ACTION):
 		if not (exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open)):
@@ -2157,6 +2256,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				if vp_pm3 != null:
 					vp_pm3.set_input_as_handled()
 				return
+		return
+	if allow_perf_telemetry and InputMap.has_action(PERF_TELEMETRY_ACTION) and event.is_action_pressed(PERF_TELEMETRY_ACTION):
+		if not (_dialogue_open or _pause_open):
+			toggle_perf_telemetry()
+			var vp_pf := get_viewport()
+			if vp_pf != null:
+				vp_pf.set_input_as_handled()
 		return
 	if allow_dev_console and InputMap.has_action(DEV_CONSOLE_ACTION) and event.is_action_pressed(DEV_CONSOLE_ACTION):
 		if not (exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open)):
@@ -2240,11 +2346,29 @@ func _layout_hud() -> void:
 		calendar_hud.rotation = 0.0
 		cal_bottom = calendar_hud.position.y + cal_h
 
-	# 2. NoticeToastBar tucked cleanly underneath CalendarHud (ZERO overlap!)
+	# 1B. PerfTelemetryHud tucked cleanly underneath CalendarHud (top-right, ZERO overlap!)
+	var right_col_bottom: float = cal_bottom
+	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
+		perf_telemetry_hud.apply_viewport_size(vs)
+		var ph_root := perf_telemetry_hud.get_hud_root()
+		var ph_margin := ph_root.get_node_or_null("PerfTelemetryMargin") as MarginContainer if ph_root != null else null
+		var perf_top: float = (cal_bottom + 14.0) if (calendar_hud != null and calendar_hud.visible) else 16.0
+		if ph_margin != null:
+			ph_margin.add_theme_constant_override(&"margin_top", int(round(perf_top)))
+			ph_margin.add_theme_constant_override(&"margin_right", 20)
+			ph_margin.reset_size()
+		if perf_telemetry_hud.is_hud_visible():
+			var ph_panel := perf_telemetry_hud.get_hud_panel()
+			var ph_h: float = 210.0
+			if ph_panel != null and is_instance_valid(ph_panel):
+				ph_h = maxf(ph_panel.size.y, ph_panel.get_combined_minimum_size().y)
+			right_col_bottom = perf_top + ph_h
+
+	# 2. NoticeToastBar tucked cleanly underneath CalendarHud (and PerfTelemetryHud when visible)
 	if notice_toast_bar != null:
 		var toast_stack := notice_toast_bar.get_node_or_null("ToastStack") as Control
 		var default_toast_top: float = toast_stack.position.y if toast_stack != null else clampf(vs.y * 0.11, 78.0, 128.0)
-		var desired_top: float = cal_bottom + 12.0
+		var desired_top: float = right_col_bottom + 12.0
 		var y_offset: float = maxf(0.0, desired_top - default_toast_top)
 		notice_toast_bar.position = Vector2(0.0, y_offset)
 		notice_toast_bar.rotation = 0.0
@@ -6194,5 +6318,276 @@ func _cmd_codex_stats(args: Array[String], _c: DevConsole) -> Dictionary:
 			"chapters": counts,
 			"stats": stats,
 			"state_hash": model.state_hash(),
+		},
+	}
+
+
+# ------------------------------------------------------------------------------
+# Wave 8 Live PerfTelemetryHud & L10nRuntimeBridge Public API & DevConsole Commands
+# ------------------------------------------------------------------------------
+
+func _on_perf_telemetry_hud_toggled(slot_id: int, enabled: bool) -> void:
+	if slot_id != player_slot:
+		return
+	_layout_hud()
+	perf_telemetry_toggled.emit(player_slot, enabled)
+
+
+func _on_l10n_bridge_locale_changed(slot_id: int, locale: String, rebound_count: int) -> void:
+	if slot_id != player_slot:
+		return
+	locale_changed.emit(player_slot, locale, rebound_count)
+
+
+## Shows or hides the mounted live PerfTelemetryHud for this player_slot.
+func set_perf_telemetry_visible(on: bool) -> bool:
+	_ensure_built()
+	if not allow_perf_telemetry and on:
+		return false
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return false
+	perf_telemetry_hud.ensure_slot(player_slot, false)
+	perf_telemetry_hud.set_active_slot(player_slot)
+	perf_telemetry_hud.set_hud_enabled(on, player_slot)
+	if on:
+		perf_telemetry_hud.refresh_hud()
+	play_ui_foley(&"click" if on else &"panel_close")
+	_layout_hud()
+	return perf_telemetry_hud.is_hud_visible()
+
+
+## Toggles the live PerfTelemetryHud for this player_slot and returns the new enabled state.
+func toggle_perf_telemetry() -> bool:
+	_ensure_built()
+	if not allow_perf_telemetry or perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return false
+	var next_on := not is_perf_telemetry_enabled()
+	set_perf_telemetry_visible(next_on)
+	return next_on
+
+
+func is_perf_telemetry_enabled() -> bool:
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return false
+	return perf_telemetry_hud.is_hud_enabled(player_slot)
+
+
+func is_perf_telemetry_visible() -> bool:
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return false
+	return perf_telemetry_hud.is_hud_visible()
+
+
+func set_perf_realm_tags(realm_id: String, chunk_count: int = 0, active_sim_pillars: int = -1) -> bool:
+	_ensure_built()
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return false
+	var eff_pillars := active_sim_pillars if active_sim_pillars >= 0 else (dev_console.subsystem_count() if dev_console != null else 0)
+	return perf_telemetry_hud.set_realm_tags(realm_id, chunk_count, eff_pillars, player_slot)
+
+
+func get_perf_telemetry_summary() -> Dictionary:
+	_ensure_built()
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return {"ok": false, "error": "PerfTelemetryHud unavailable"}
+	var stats := perf_telemetry_hud.get_slot_stats(player_slot)
+	var mons := perf_telemetry_hud.sample_performance_monitors()
+	return {
+		"ok": true,
+		"player_slot": player_slot,
+		"enabled": perf_telemetry_hud.is_hud_enabled(player_slot),
+		"visible": perf_telemetry_hud.is_hud_visible(),
+		"suppressed": perf_telemetry_hud.is_suppressed(),
+		"suppression_reasons": Array(perf_telemetry_hud.get_suppression_reasons()),
+		"stats": stats,
+		"monitors": mons,
+		"realm_tags": perf_telemetry_hud.get_realm_tags(player_slot),
+		"state_digest": perf_telemetry_hud.state_digest(),
+	}
+
+
+func get_active_locale() -> String:
+	if l10n_bridge == null:
+		return L10nRuntimeBridgeT.DEFAULT_LOCALE
+	return l10n_bridge.get_slot_locale(player_slot)
+
+
+## Switches the active slot's live UI locale via L10nRuntimeBridge (`en` | `pseudo`).
+func set_active_locale(locale_id: String) -> Dictionary:
+	_ensure_built()
+	if l10n_bridge == null:
+		return {"ok": false, "slot_id": player_slot, "locale": "", "error": "L10nRuntimeBridge unavailable"}
+	var res := l10n_bridge.set_slot_locale(player_slot, locale_id)
+	if bool(res.get("ok", false)):
+		play_ui_foley(&"click")
+	return res
+
+
+func toggle_active_locale() -> Dictionary:
+	_ensure_built()
+	if l10n_bridge == null:
+		return {"ok": false, "slot_id": player_slot, "locale": "", "error": "L10nRuntimeBridge unavailable"}
+	var res := l10n_bridge.toggle_slot_locale(player_slot)
+	if bool(res.get("ok", false)):
+		play_ui_foley(&"click")
+	return res
+
+
+func bind_l10n_control(
+	control: Control,
+	key: String,
+	params: Dictionary = {},
+	options: Dictionary = {}
+) -> Dictionary:
+	_ensure_built()
+	if l10n_bridge == null:
+		return {"ok": false, "binding_id": -1, "error": "L10nRuntimeBridge unavailable"}
+	return l10n_bridge.bind_control(player_slot, control, key, params, options)
+
+
+func unbind_l10n_control(control: Control, target: String = "") -> int:
+	if l10n_bridge == null:
+		return 0
+	return l10n_bridge.unbind_control(control, target)
+
+
+func tr_l10n(key: String, params: Dictionary = {}) -> String:
+	_ensure_built()
+	if l10n_bridge == null or l10n_bridge.table == null:
+		return key
+	return l10n_bridge.table.tr_slot(player_slot, key, params)
+
+
+func _register_wave8_console_commands() -> void:
+	if dev_console == null:
+		return
+	dev_console.register_command(
+		"perf",
+		"perf [on|off|toggle|status]",
+		"Toggle or inspect the live PerfTelemetryHud (FPS, p50/p95/p99, budget grade, memory, orphans).",
+		_cmd_perf
+	)
+	dev_console.register_command(
+		"l10n",
+		"l10n [status|en|pseudo|toggle]",
+		"Inspect or live-switch L10nRuntimeBridge locale for this slot (en / pseudo +35%).",
+		_cmd_l10n
+	)
+	dev_console.register_subsystem("perf_telemetry", {
+		"title": "Perf Telemetry & Frame-Budget HUD (Wave 7/8)",
+		"domain": "core",
+		"chapter": "almanac",
+		"sim_class": "PerfTelemetryHud",
+		"command": "perf status",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_perf(a, c),
+	})
+	dev_console.register_subsystem("l10n_bridge", {
+		"title": "Live L10n Runtime Locale Bridge (G-35)",
+		"domain": "core",
+		"chapter": "almanac",
+		"sim_class": "L10nRuntimeBridge",
+		"command": "l10n status",
+		"inspector": func(_id: String, a: Array[String], c: DevConsole) -> Dictionary: return _cmd_l10n(a, c),
+	})
+
+
+func _cmd_perf(args: Array[String], _c: DevConsole) -> Dictionary:
+	if perf_telemetry_hud == null or not is_instance_valid(perf_telemetry_hud):
+		return {"ok": false, "error": "PerfTelemetryHud not mounted"}
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	match sub:
+		"on":
+			set_perf_telemetry_visible(true)
+		"off":
+			set_perf_telemetry_visible(false)
+		"toggle":
+			toggle_perf_telemetry()
+		"status":
+			perf_telemetry_hud.refresh_hud()
+		_:
+			return {"ok": false, "error": "usage: perf [on|off|toggle|status]"}
+	var sum := get_perf_telemetry_summary()
+	var stats: Dictionary = sum.get("stats", {}) as Dictionary
+	var mons: Dictionary = sum.get("monitors", {}) as Dictionary
+	var rtags: Dictionary = sum.get("realm_tags", {}) as Dictionary
+	var lines: Array[String] = [
+		"PerfTelemetryHud [slot %d]: %s (enabled=%s, suppressed=%s) | Grade=%s | %.1f FPS" % [
+			player_slot,
+			"VISIBLE" if bool(sum["visible"]) else "HIDDEN",
+			str(bool(sum["enabled"])),
+			str(bool(sum["suppressed"])),
+			String(stats.get("budget_grade", PerfTelemetryHud.GRADE_GOLD_60FPS)),
+			float(stats.get("fps_avg", 0.0)),
+		],
+		"  Frame ms: p50=%.2f | p95=%.2f | p99=%.2f | avg=%.2f | max=%.2f (%d/%d samples)" % [
+			float(stats.get("p50_ms", 0.0)),
+			float(stats.get("p95_ms", 0.0)),
+			float(stats.get("p99_ms", 0.0)),
+			float(stats.get("avg_ms", 0.0)),
+			float(stats.get("max_ms", 0.0)),
+			int(stats.get("sample_count", 0)),
+			int(stats.get("window_capacity", 0)),
+		],
+		"  Monitors: mem=%.1f MB | orphans=%d | obj=%d | draw=%d | realm=%s (chunks=%d, pillars=%d)" % [
+			float(mons.get("static_mem_mb", 0.0)),
+			int(mons.get("orphan_nodes", 0)),
+			int(mons.get("object_count", 0)),
+			int(mons.get("draw_calls", 0)),
+			String(rtags.get("realm_id", "unknown")),
+			int(rtags.get("chunk_count", 0)),
+			int(rtags.get("active_sim_pillars", 0)),
+		],
+	]
+	sum["state_hash"] = String(sum.get("state_digest", ""))
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": sum,
+	}
+
+
+func _cmd_l10n(args: Array[String], _c: DevConsole) -> Dictionary:
+	if l10n_bridge == null:
+		return {"ok": false, "error": "L10nRuntimeBridge not mounted"}
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	var switch_res: Dictionary = {}
+	match sub:
+		"status":
+			pass
+		"en":
+			switch_res = set_active_locale(L10nRuntimeBridgeT.DEFAULT_LOCALE)
+		"pseudo":
+			switch_res = set_active_locale(L10nRuntimeBridgeT.PSEUDO_LOCALE)
+		"toggle":
+			switch_res = toggle_active_locale()
+		_:
+			return {"ok": false, "error": "usage: l10n [status|en|pseudo|toggle]"}
+	if not switch_res.is_empty() and not bool(switch_res.get("ok", false)):
+		return {"ok": false, "error": String(switch_res.get("error", "locale switch failed"))}
+	var cur_loc := get_active_locale()
+	var key_cnt := l10n_bridge.table.key_count(cur_loc) if l10n_bridge.table != null else 0
+	var bound_cnt := l10n_bridge.get_slot_binding_count(player_slot)
+	var sw_cnt := l10n_bridge.get_slot_switch_count(player_slot)
+	var sample_txt := tr_l10n("menu.new_game")
+	var dig := l10n_bridge.state_digest()
+	var lines: Array[String] = [
+		"L10nRuntimeBridge [slot %d]: locale='%s' | keys=%d | bound_controls=%d | switches=%d" % [
+			player_slot, cur_loc, key_cnt, bound_cnt, sw_cnt,
+		],
+		"  Sample('menu.new_game')='%s' | digest=%s" % [sample_txt, dig.substr(0, 12)],
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"locale": cur_loc,
+			"key_count": key_cnt,
+			"bound_count": bound_cnt,
+			"switch_count": sw_cnt,
+			"rebound_count": int(switch_res.get("rebound_count", bound_cnt)),
+			"sample": sample_txt,
+			"state_digest": dig,
+			"state_hash": dig,
 		},
 	}
