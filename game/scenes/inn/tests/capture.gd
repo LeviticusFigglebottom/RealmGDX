@@ -141,16 +141,30 @@ func shot_dialogue() -> void:
 
 
 func shot_pause_menu() -> void:
+	var marta: RigActor = b.npcs[b.store.person_by_key(&"marta")]
+	put(marta.global_position + Vector3(-1.8, 0.1, -1.0), 0.0)
+	b.teleported(a)
+	await frames(4)
+	look_at_point(marta.global_position + Vector3(0, 1.3, 0))
+	await frames(8)
 	sc.menu.open()
 	await frames(8)
 	var vis_barks := 0
 	for l in BarkLabel._active:
 		if is_instance_valid(l) and (l as Label3D).visible:
 			vis_barks += 1
+	var prompt: Label = sc.hud.get("_prompt")
+	var cross: Control = sc.hud.get("_cross")
+	var help: RichTextLabel = sc.hud.get("_help")
 	if vis_barks > 0:
 		_checks_failed += 1
 		push_error("capture 07_pause_menu: %d floating 3D barks still visible behind pause menu" % vis_barks)
-	print("pause_menu: visible 3D barks while paused = %d" % vis_barks)
+	if prompt.visible or prompt.text != "" or cross.visible or help.visible:
+		_checks_failed += 1
+		push_error("capture 07_pause_menu: world prompt/reticle/help leaked behind pause menu (prompt=%s '%s' cross=%s help=%s)" % [
+			prompt.visible, prompt.text, cross.visible, help.visible])
+	print("pause_menu: visible 3D barks = %d, prompt.vis = %s, cross.vis = %s, help.vis = %s" % [
+		vis_barks, prompt.visible, cross.visible, help.visible])
 	save("07_pause_menu")
 	sc.menu.close()
 
