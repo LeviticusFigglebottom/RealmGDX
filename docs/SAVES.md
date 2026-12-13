@@ -325,6 +325,8 @@ folders) to a chunk.
 | `game/core/data_root.gd` | `none:data-loader` | - | unified portable data root (`load_json`) |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
+| `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
+| `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
 | `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
 | `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`) |
