@@ -392,6 +392,19 @@ func list_subsystem_domains() -> Array[String]:
 	return out
 
 
+func list_subsystems_by_domain() -> Dictionary:
+	var out: Dictionary = {}
+	for dom: String in list_subsystem_domains():
+		out[dom] = [] as Array[String]
+	for sid: String in list_subsystem_ids():
+		var rec: Dictionary = _subsystems[sid] as Dictionary
+		var dom := String(rec.get("domain", "world")).strip_edges().to_lower()
+		if not out.has(dom):
+			out[dom] = [] as Array[String]
+		(out[dom] as Array).append(sid)
+	return out
+
+
 func get_subsystem_meta(subsystem_id: String) -> Dictionary:
 	var key := subsystem_id.strip_edges().to_lower()
 	if not _subsystems.has(key):
@@ -888,8 +901,10 @@ func _cmd_status(args: Array[String], _c: DevConsole) -> Dictionary:
 		lines.append("NoticeFeed[slot %d]: unregistered" % player_slot)
 
 	if not _subsystems.is_empty():
+		var doms := list_subsystem_domains()
 		data["live_subsystems"] = _subsystems.size()
-		lines.append("Live Subsystems: %d registered (run 'pillars' or 'pillar <id>')" % _subsystems.size())
+		data["subsystem_domains"] = doms
+		lines.append("Live Subsystems: %d registered across %d domains (run 'pillars' or 'pillar <id>')" % [_subsystems.size(), doms.size()])
 
 	if _callbacks.has("on_status"):
 		var extra_v: Variant = (_callbacks["on_status"] as Callable).call(player_slot)

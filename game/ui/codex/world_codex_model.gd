@@ -135,7 +135,7 @@ const CHAPTER_META := {
 		"title": "Craftworks & Arts",
 		"short_title": "VIII. Crafts",
 		"compact_title": "VIII. Crafts",
-		"subtitle": "Horology, Royal Armoury, Majolica, Vellum, Luthiers, Optics, Goldsmiths, Marble & Fresco",
+		"subtitle": "Horology, Royal Armoury, Majolica, Vellum, Luthiers, Optics, Goldsmiths, Wardlocks, Traps & Reliquary Mechanisms",
 		"accent_hex": "#8c4a27",
 	},
 	CHAPTER_LIVELIHOODS: {
@@ -144,7 +144,7 @@ const CHAPTER_META := {
 		"title": "Civic & Livelihoods",
 		"short_title": "IX. Civic",
 		"compact_title": "IX. Civic",
-		"subtitle": "Abbeys, Plague Physick, Mills, Mint, Universities, Cathedrals, Assize, Chivalry & Estates",
+		"subtitle": "Abbeys, Plague Physick, Mills, Mint, Cathedrals, Tactile Duels, Sworn Retinues & Wilderness Campcraft",
 		"accent_hex": "#346050",
 	},
 	CHAPTER_ALMANAC: {
@@ -153,7 +153,7 @@ const CHAPTER_META := {
 		"title": "Wayfaring & Almanac",
 		"short_title": "X. Almanac",
 		"compact_title": "X. Almanac",
-		"subtitle": "Shipyards, Salvage, Post Roads, Canals, Beacons, Pageants, 4-Season Calendar & 146 Audio Cues",
+		"subtitle": "Shipyards, Post Roads, Canals, Beacons, Living Food-Webs & G-33 Spoor, 4-Season Calendar & 146 Audio Cues",
 		"accent_hex": "#35537a",
 	},
 }
@@ -2002,7 +2002,8 @@ func _register_pillar_dict_catalog(
 	accent_hex: String,
 	catalog: Dictionary,
 	order_keys: Array = [],
-	is_dark: bool = false
+	is_dark: bool = false,
+	rollout_tag: String = "W5"
 ) -> int:
 	var keys: Array[String] = []
 	if not order_keys.is_empty():
@@ -2047,7 +2048,7 @@ func _register_pillar_dict_catalog(
 			sim_class,
 			(" · ".join(spec_facts) if not spec_facts.is_empty() else title),
 		]
-		var tags: Array[String] = [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), "W5"]
+		var tags: Array[String] = [chapter_id, pillar_id, kind_id, _slugify(sim_class), _slugify(k), rollout_tag]
 		_register_entry({
 			"id": eid,
 			"slug": slug,
@@ -2056,7 +2057,7 @@ func _register_pillar_dict_catalog(
 			"kind": kind_id,
 			"title": title,
 			"subtitle": "%s · %s" % [pillar_title, sub_detail],
-			"rollout": "W5",
+			"rollout": rollout_tag,
 			"group": pillar_id,
 			"dark": is_dark or bool(row.get("dark", false)) or bool(row.get("forbidden", false)),
 			"summary": summary,
@@ -2217,6 +2218,53 @@ func _index_craftworks_and_arts() -> void:
 	by_kind["textiles"] = n_tex
 	total += n_tex
 
+	# Wave 6 Interactive Mechanics: Wardlocks & Dungeon Traps (LockpickTrapStealthSim)
+	var n_heist := _register_pillar_dict_catalog(c, "heist_lock", "stealth_heists", "Lockpicking & Wardlocks", "LockpickTrapStealthSim", "lockcraft", "Wardlock Tier", "#5c506b", LockpickTrapStealthSim.LOCK_TIERS, LockpickTrapStealthSim.LOCK_TIER_ORDER, false, "W6")
+	n_heist += _register_pillar_dict_catalog(c, "heist_trap", "stealth_heists", "Dungeon & Manor Traps", "LockpickTrapStealthSim", "lockcraft", "Trap Mechanism", "#7a3636", LockpickTrapStealthSim.TRAP_SPECS, LockpickTrapStealthSim.TRAP_TYPE_ORDER, true, "W6")
+	by_kind["stealth_heists"] = n_heist
+	total += n_heist
+
+	# Wave 6 Interactive Mechanics: 5 Reliquary Dungeon Mechanisms (DungeonPuzzleEngine)
+	var puzzle_mech_specs := {
+		"rune_dial_obelisk": {
+			"label": "Rotating Rune Dial Obelisk",
+			"rings": DungeonPuzzleEngine.RING_NAMES.size(),
+			"symbols": DungeonPuzzleEngine.RUNE_SYMBOLS.size(),
+			"accessibility": "G-33 Geometric Reliefs",
+			"vault": "Sunken Reliquary",
+		},
+		"counterweight_portcullis": {
+			"label": "Counterweight Portcullis",
+			"target_kg": DungeonPuzzleEngine.PORTCULLIS_TARGET_MILLI_KG / 1000,
+			"plates": DungeonPuzzleEngine.PLATE_IDS.size(),
+			"ballast_kinds": DungeonPuzzleEngine.CRATE_MASS_SPECS_MILLI_KG.size(),
+			"vault": "Sunken Reliquary",
+		},
+		"floodgate_sluice_cistern": {
+			"label": "Floodgate Sluice Cistern",
+			"cisterns": DungeonPuzzleEngine.CISTERN_IDS.size(),
+			"valves": DungeonPuzzleEngine.VALVE_SPECS.size(),
+			"raft_min_mm": DungeonPuzzleEngine.RAFT_LEDGE_MIN_MM,
+			"quench_mm": DungeonPuzzleEngine.FIRE_QUENCH_MIN_MM,
+		},
+		"brazier_mirror_relay": {
+			"label": "Brazier-Mirror Ray Relay",
+			"mirrors": DungeonPuzzleEngine.MIRROR_LAYOUT.size(),
+			"grid": "%dx%d" % [DungeonPuzzleEngine.MIRROR_GRID_W, DungeonPuzzleEngine.MIRROR_GRID_H],
+			"step_deg": 45,
+			"target": "Sealed Wax Clasp",
+		},
+		"acoustic_bell_flagstones": {
+			"label": "Acoustic Bell Flagstones",
+			"flagstones": DungeonPuzzleEngine.FLAGSTONE_IDS.size(),
+			"accessibility": "G-33 Visual Pulse Glyphs",
+			"vault": "Sunken Reliquary",
+		},
+	}
+	var n_puz := _register_pillar_dict_catalog(c, "puzzle_mech", "dungeon_puzzles", "Reliquary Dungeon Mechanisms", "DungeonPuzzleEngine", "dungeon_puzzles", "Dungeon Mechanism", "#6c5b3b", puzzle_mech_specs, DungeonPuzzleEngine.MECHANISM_IDS, true, "W6")
+	by_kind["dungeon_puzzles"] = n_puz
+	total += n_puz
+
 	_chapter_stats["craftworks_total"] = total
 	_chapter_stats["craftworks_by_kind"] = by_kind
 
@@ -2269,6 +2317,24 @@ func _index_civic_and_livelihoods() -> void:
 	n_pro += _register_pillar_dict_catalog(c, "banquet_toxin", "banquets", "Royal Banquets & Tasters", "RoyalBanquetSim", "provisions", "Court Toxin", "#692842", RoyalBanquetSim.TOXIN_PROFILES, [], true)
 	by_kind["provisions"] = n_pro
 	total += n_pro
+
+	# Wave 6 Interactive Mechanics: Tactile Combat Feel (Stances, Guards & Weapons)
+	var n_cbt := _register_pillar_dict_catalog(c, "combat_guard", "combat_feel", "Tactile Duel Stances & Guards", "CombatFeelDirector", "combat_feel", "Duel Guard", "#8c382e", CombatFeelDirector.TELEGRAPH_SPECS, CombatFeelDirector.TELEGRAPH_ARCS, false, "W6")
+	n_cbt += _register_pillar_dict_catalog(c, "combat_weapon", "combat_feel", "Tactile Weapon Families", "CombatFeelDirector", "combat_feel", "Weapon Class", "#78442a", CombatFeelDirector.WEAPON_SPECS, CombatFeelDirector.WEAPON_FAMILIES, false, "W6")
+	by_kind["combat_feel"] = n_cbt
+	total += n_cbt
+
+	# Wave 6 Interactive Mechanics: Sworn Companion Retinue (6 Archetypes & 5 Formations)
+	var n_ret := _register_pillar_dict_catalog(c, "retinue_arch", "companion_retinue", "Sworn Retinue Archetypes", "CompanionRetinueSim", "companion_retinue", "Retinue Companion", "#3d5e7a", CompanionRetinueSim.ARCHETYPE_DEFS, CompanionRetinueSim.ARCHETYPE_ORDER, false, "W6")
+	n_ret += _register_pillar_dict_catalog(c, "retinue_form", "companion_retinue", "Tactical Retinue Formations", "CompanionRetinueSim", "companion_retinue", "Party Formation", "#49694a", CompanionRetinueSim.FORMATION_DEFS, CompanionRetinueSim.FORMATION_ORDER, false, "W6")
+	by_kind["companion_retinue"] = n_ret
+	total += n_ret
+
+	# Wave 6 Interactive Mechanics: Wilderness Campcraft (8 Hearth Recipes & 4 Shelters)
+	var n_cmp := _register_pillar_dict_catalog(c, "camp_recipe", "campcraft", "Campfire Hearth Recipes", "CampcraftHearthSim", "campcraft", "Hearth Recipe", "#a65d28", CampcraftHearthSim.RECIPE_SPECS, CampcraftHearthSim.RECIPES, false, "W6")
+	n_cmp += _register_pillar_dict_catalog(c, "camp_shelter", "campcraft", "Wilderness Camp Shelters", "CampcraftHearthSim", "campcraft", "Camp Shelter", "#6b5438", CampcraftHearthSim.SHELTER_SPECS, CampcraftHearthSim.SHELTER_TIERS, false, "W6")
+	by_kind["campcraft"] = n_cmp
+	total += n_cmp
 
 	_chapter_stats["livelihoods_total"] = total
 	_chapter_stats["livelihoods_by_kind"] = by_kind
@@ -2422,6 +2488,26 @@ func _index_wayfaring_and_almanac(data_dir: String) -> void:
 					n_aud += 1
 	by_kind["audio"] = n_aud
 	total += n_aud
+
+	# Wave 6 Interactive Mechanics: 6-Biome Food-Webs & G-33 Tracking Spoor (WildlifeEcologySim)
+	var n_eco := _register_pillar_dict_catalog(c, "eco_foodweb", "wildlife_ecology", "Living Biome Food-Webs", "WildlifeEcologySim", "wildlife_ecology", "Biome Food-Web", "#2f6b48", WildlifeEcologySim.BIOME_DEFS, WildlifeEcologySim.BIOME_ORDER, false, "W6")
+	n_eco += _register_pillar_dict_catalog(c, "eco_spoor", "wildlife_ecology", "Hunter's G-33 Tracking Spoor", "WildlifeEcologySim", "wildlife_ecology", "Tracking Spoor", "#5b6e34", WildlifeEcologySim.SPOOR_GLYPHS, [], false, "W6")
+	by_kind["wildlife_ecology"] = n_eco
+	total += n_eco
+
+	# Optional dynamic Horsemanship & Stables indexing if present in the build
+	var horse_script_path := "res://travel/horsemanship/horsemanship_stables_sim.gd"
+	if ResourceLoader.exists(horse_script_path):
+		var h_scr: Variant = ResourceLoader.load(horse_script_path)
+		if h_scr is Script:
+			var h_consts := (h_scr as Script).get_script_constant_map()
+			var n_horse := 0
+			for ck: String in ["BREED_SPECS", "MOUNT_SPECS", "GAIT_SPECS"]:
+				if h_consts.has(ck) and h_consts[ck] is Dictionary:
+					n_horse += _register_pillar_dict_catalog(c, "horse_" + ck.to_lower(), "horsemanship", "Horsemanship & Stables", "HorsemanshipStablesSim", "horsemanship", "Horsemanship", "#7a5328", h_consts[ck] as Dictionary, [], false, "W6")
+			if n_horse > 0:
+				by_kind["horsemanship"] = n_horse
+				total += n_horse
 
 	_chapter_stats["almanac_total"] = total
 	_chapter_stats["almanac_by_kind"] = by_kind

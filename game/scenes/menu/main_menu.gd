@@ -67,6 +67,8 @@ var watch_mode: M6WatchMode
 var spawn_picker: M6SpawnPicker
 var theme_registry: ThemeRegistry
 var active_theme_id: String = "fantasy"
+var sound_bank: SoundBank = null
+var _ui_foley_count: int = 0
 
 var current_screen: String = SCREEN_TITLE
 var current_wizard_step: int = 0
@@ -176,6 +178,29 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	teardown_coop_lobby_session()
 	teardown_codex_view()
+	sound_bank = null
+
+
+## Attaches an optional live SoundBank for menu UI foley clicks (non-owning, zero-orphan teardown).
+func attach_sound_bank(sb: SoundBank) -> void:
+	sound_bank = sb
+
+
+func _play_menu_foley(action: StringName = &"button_click") -> Dictionary:
+	if sound_bank == null or not is_instance_valid(sound_bank):
+		return {"ok": false, "source": "none"}
+	var was_muted := AudioServer.is_bus_mute(0)
+	var s_val := schema_config.active_seed if schema_config != null else 42
+	var rec := sound_bank.play_ui(action, s_val, player_slot, SoundBank.BUS_SFX, 0.0, 1.0)
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	if bool(rec.get("ok", false)) or rec.has("resolved_name"):
+		_ui_foley_count += 1
+	return rec
+
+
+func get_menu_foley_count() -> int:
+	return _ui_foley_count
 
 
 ## Idempotent setup so tests and scenes can configure paths before calling `ensure_initialized()`.
@@ -927,9 +952,12 @@ func _build_title_view() -> void:
 	_continue_btn = Button.new()
 	_continue_btn.name = "ContinueButton"
 	_continue_btn.text = "Continue"
+	_continue_btn.tooltip_text = "Resume your latest validated .rlmsav chronicle save right where you left off."
 	_continue_btn.theme_type_variation = &"PrimaryButton"
 	_continue_btn.custom_minimum_size = Vector2(0, 42)
-	_continue_btn.pressed.connect(func() -> void: trigger_continue())
+	_continue_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		trigger_continue())
 	nav_vb.add_child(_continue_btn)
 
 	_continue_sub_lbl = Label.new()
@@ -943,51 +971,72 @@ func _build_title_view() -> void:
 	var new_btn := Button.new()
 	new_btn.name = "NewGameButton"
 	new_btn.text = "New Game"
+	new_btn.tooltip_text = "Forge a fresh living chronicle: choose Theme, World Preset, 275 Rules, Watch History & Spawn Origin."
 	new_btn.theme_type_variation = &"PrimaryButton"
 	new_btn.custom_minimum_size = Vector2(0, 42)
-	new_btn.pressed.connect(func() -> void: start_new_game_flow(0))
+	new_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		start_new_game_flow(0))
 	nav_vb.add_child(new_btn)
 
 	_load_btn = Button.new()
 	_load_btn.name = "LoadGameButton"
 	_load_btn.text = "Load Game"
+	_load_btn.tooltip_text = "Inspect and load any validated .rlmsav chronicle save (corrupt files are quarantined safely)."
 	_load_btn.custom_minimum_size = Vector2(0, 38)
-	_load_btn.pressed.connect(func() -> void: show_screen(SCREEN_LOAD_GAME))
+	_load_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		show_screen(SCREEN_LOAD_GAME))
 	nav_vb.add_child(_load_btn)
 
 	_coop_btn = Button.new()
 	_coop_btn.name = "CoopButton"
 	_coop_btn.text = "Co-op Lobby"
+	_coop_btn.tooltip_text = "Open the deterministic 2-peer lockstep Co-op Lobby with live invite codes and SHA-256 parity sync."
 	_coop_btn.custom_minimum_size = Vector2(0, 36)
-	_coop_btn.pressed.connect(func() -> void: show_screen(SCREEN_COOP))
+	_coop_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		show_screen(SCREEN_COOP))
 	nav_vb.add_child(_coop_btn)
 
 	_codex_btn = Button.new()
 	_codex_btn.name = "CodexButton"
 	_codex_btn.text = "World Codex"
+	_codex_btn.tooltip_text = "Browse the Illustrated World Codex: 132 structures, 37 biomes, wildlife & bestiary, heraldry shields, arcana & POIs."
 	_codex_btn.custom_minimum_size = Vector2(0, 36)
-	_codex_btn.pressed.connect(func() -> void: show_screen(SCREEN_CODEX))
+	_codex_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		show_screen(SCREEN_CODEX))
 	nav_vb.add_child(_codex_btn)
 
 	var settings_btn := Button.new()
 	settings_btn.name = "SettingsButton"
 	settings_btn.text = "Settings"
+	settings_btn.tooltip_text = "Configure 35 audio, display, accessibility (G-33) & gameplay prefs plus 79 remappable InputMap bindings."
 	settings_btn.custom_minimum_size = Vector2(0, 36)
-	settings_btn.pressed.connect(func() -> void: show_screen(SCREEN_SETTINGS))
+	settings_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		show_screen(SCREEN_SETTINGS))
 	nav_vb.add_child(settings_btn)
 
 	var credits_btn := Button.new()
 	credits_btn.name = "CreditsButton"
 	credits_btn.text = "Credits"
+	credits_btn.tooltip_text = "Read live RealmGDX credits, craft acknowledgements, and open licences."
 	credits_btn.custom_minimum_size = Vector2(0, 36)
-	credits_btn.pressed.connect(func() -> void: show_screen(SCREEN_CREDITS))
+	credits_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"parchment_turn")
+		show_screen(SCREEN_CREDITS))
 	nav_vb.add_child(credits_btn)
 
 	var quit_btn := Button.new()
 	quit_btn.name = "QuitButton"
 	quit_btn.text = "Quit"
+	quit_btn.tooltip_text = "Exit RealmGDX cleanly to desktop."
 	quit_btn.custom_minimum_size = Vector2(0, 36)
-	quit_btn.pressed.connect(func() -> void: trigger_quit())
+	quit_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_close")
+		trigger_quit())
 	nav_vb.add_child(quit_btn)
 
 	nav_vb.add_child(HSeparator.new())
@@ -1063,16 +1112,22 @@ func _build_title_view() -> void:
 
 	var watch_quick := Button.new()
 	watch_quick.text = "Watch History First"
+	watch_quick.tooltip_text = "Simulate years of living Chronicle history and jump into any settlement at the moment that sparks your curiosity."
 	watch_quick.theme_type_variation = &"PrimaryButton"
 	watch_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	watch_quick.pressed.connect(func() -> void: start_new_game_flow(3))
+	watch_quick.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		start_new_game_flow(3))
 	quick_row.add_child(watch_quick)
 	_watch_quick_btn = watch_quick
 
 	var custom_quick := Button.new()
 	custom_quick.text = "275 World Rules"
+	custom_quick.tooltip_text = "Customise all 275 deterministic Chronicle schema knobs before founding your world."
 	custom_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_quick.pressed.connect(func() -> void: start_new_game_flow(2))
+	custom_quick.pressed.connect(func() -> void:
+		_play_menu_foley(&"panel_open")
+		start_new_game_flow(2))
 	quick_row.add_child(custom_quick)
 	_custom_quick_btn = custom_quick
 
@@ -1086,9 +1141,12 @@ func _build_title_view() -> void:
 	_quick_valley_btn = Button.new()
 	_quick_valley_btn.name = "QuickValleyButton"
 	_quick_valley_btn.text = "Enter The Living Valley"
+	_quick_valley_btn.tooltip_text = "Open-world playable valley: 4-season weather & almanac, 5 guild waystones, 10-screen hub, 850+ Codex, Chronicle & quick-save."
 	_quick_valley_btn.theme_type_variation = &"PrimaryButton"
 	_quick_valley_btn.custom_minimum_size = Vector2(0, 36)
-	_quick_valley_btn.pressed.connect(func() -> void: launch_world_scene("valley"))
+	_quick_valley_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		launch_world_scene("valley"))
 	card_vb.add_child(_quick_valley_btn)
 
 	var realms_row := HBoxContainer.new()
@@ -1098,24 +1156,33 @@ func _build_title_view() -> void:
 	_quick_hamlet_btn = Button.new()
 	_quick_hamlet_btn.name = "QuickHamletButton"
 	_quick_hamlet_btn.text = "Belorgard Hamlet"
+	_quick_hamlet_btn.tooltip_text = "Explore a Chronicle-driven hillside hamlet with daily-routine villagers, hearths, market trade, and local rumours."
 	_quick_hamlet_btn.custom_minimum_size = Vector2(0, 34)
 	_quick_hamlet_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_quick_hamlet_btn.pressed.connect(func() -> void: launch_world_scene("hamlet"))
+	_quick_hamlet_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		launch_world_scene("hamlet"))
 	realms_row.add_child(_quick_hamlet_btn)
 
 	_quick_inn_btn = Button.new()
 	_quick_inn_btn.name = "QuickInnButton"
 	_quick_inn_btn.text = "The Sunken Flagon"
+	_quick_inn_btn.tooltip_text = "Hearthside opening slice: meet Marta Quillfeather over warm ale, learn village gossip, and experience the G-32 arrival."
 	_quick_inn_btn.custom_minimum_size = Vector2(0, 34)
 	_quick_inn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_quick_inn_btn.pressed.connect(func() -> void: launch_world_scene("inn"))
+	_quick_inn_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		launch_world_scene("inn"))
 	realms_row.add_child(_quick_inn_btn)
 
 	_quick_dungeon_btn = Button.new()
 	_quick_dungeon_btn.name = "QuickDungeonButton"
 	_quick_dungeon_btn.text = "Sunken Vault (Dungeon)"
+	_quick_dungeon_btn.tooltip_text = "Torchlit subterranean voxel dungeon with hinged doors, vaulted crypt acoustics, and one-click Walk/Fly exploration."
 	_quick_dungeon_btn.custom_minimum_size = Vector2(0, 34)
-	_quick_dungeon_btn.pressed.connect(func() -> void: launch_world_scene("dungeon"))
+	_quick_dungeon_btn.pressed.connect(func() -> void:
+		_play_menu_foley(&"button_click")
+		launch_world_scene("dungeon"))
 	card_vb.add_child(_quick_dungeon_btn)
 
 	_refresh_title_card()
