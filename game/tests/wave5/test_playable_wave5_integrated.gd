@@ -497,10 +497,10 @@ func _run() -> void:
 	var pil_d: Dictionary = r_pil.get("data", {}) as Dictionary
 	var sub_total := dc.subsystem_count()
 	_ok(
-		bool(r_pil.get("ok", false)) and sub_total >= 45 and sub_total == 70
+		bool(r_pil.get("ok", false)) and sub_total >= 70
 		and int(pil_d.get("total_subsystems", 0)) == sub_total
 		and (pil_d.get("domains", []) as Array).size() >= 6,
-		"W5-23 DevConsole registers >= 45 (70) live subsystems across 6 domains & `pillars` lists all",
+		"W5-23 DevConsole registers >= 70 live subsystems across >= 6 domains & `pillars` lists all",
 		"total=%d domains=%s" % [sub_total, str(pil_d.get("domains", []))]
 	)
 

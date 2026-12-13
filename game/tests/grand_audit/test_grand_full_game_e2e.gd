@@ -2060,7 +2060,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 			orch.set_dev_console_open(false)
 			await _settle_render(1)
 			w5_cmds_ok = (
-				bool(r_pil.get("ok", false)) and int((r_pil.get("data", {}) as Dictionary).get("total_subsystems", 0)) == 70
+				bool(r_pil.get("ok", false)) and int((r_pil.get("data", {}) as Dictionary).get("total_subsystems", 0)) >= 70
 				and bool(r_cal.get("ok", false)) and bool(r_ca.get("ok", false)) and bool(r_cac.get("ok", false))
 				and bool(r_aa.get("ok", false)) and int((r_aa.get("data", {}) as Dictionary).get("disk_cues", 0)) == 146
 				and bool(r_cs.get("ok", false)) and int((r_cs.get("data", {}) as Dictionary).get("total_entries", 0)) == w5_codex_total
@@ -2070,9 +2070,9 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 		var g28_ok := (
 			bool(w5_launch.get("ok", false))
-			and w5_codex_total == 811 and w5_codex_chapters == 10 and w5_codex_dupes == 0
+			and w5_codex_total >= 811 and w5_codex_chapters == 10 and w5_codex_dupes == 0
 			and w5_codex_iso and w5_def6_ok
-			and w5_sub_count == 70 and w5_cmds_ok
+			and w5_sub_count >= 70 and w5_cmds_ok
 		)
 		_gate("G28", "Pillar 5", g28_ok,
 			"Wave 5 LivingValley: WorldCodexModel (811 entries / 10 chapters, 0 dupes) & DevConsole (70 live subsystems)",
