@@ -47,7 +47,7 @@
 
 ### JOB-029: `fork-drift-report` — Find copied scripts that have drifted apart across projects
 - **ID:** `JOB-029`
-- **Status:** `in-review`
+- **Status:** `in-review` (PR #26: https://github.com/LeviticusFigglebottom/RealmGDX/pull/26)
 - **Goal:** A read-only tool that lists every GDScript copied into more than one Godot project (`game/`, `spikes/*/`), groups the copies by content, says which copy is newest by git date and which differ only in whitespace or comments, and writes a canonical-owner map proposal. Gives the lead a worklist before integration.
 - **Owned files/dirs:** `tools/fork_drift/**` (new), `docs/FORK_DRIFT.md` (new).
 - **Acceptance:**
