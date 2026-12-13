@@ -360,6 +360,7 @@ folders) to a chunk.
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
 | `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |
 | `spikes/hamlet/hamlet/building_state.gd` | `none:derived` | - | read from the building's Chronicle history |
+| `game/world/hamlet/building_state.gd` | `none:derived` | - | read from the building's Chronicle history |
 | `spikes/m4_quests/core/valley_save.gd` | `ENVELOPE` | - | the M4 prototype bundle this spec replaces |
 | `spikes/m4_quests/quests/player_quest_log.gd` | `PLYR` | slot | |
 | `spikes/m4_quests/quests/quest_director.gd` | `QDIR` | mixed | |
