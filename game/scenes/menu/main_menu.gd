@@ -92,6 +92,9 @@ var _card_wrap: VBoxContainer = null
 var _wordmark_lbl: Label = null
 var _watch_quick_btn: Button = null
 var _custom_quick_btn: Button = null
+var _quick_valley_btn: Button = null
+var _quick_hamlet_btn: Button = null
+var _quick_inn_btn: Button = null
 var _continue_btn: Button = null
 var _continue_sub_lbl: Label = null
 var _load_btn: Button = null
@@ -204,12 +207,20 @@ func _apply_responsive_title_sizing() -> void:
 		_watch_quick_btn.text = "Watch History" if compact else "Watch History First"
 	if _custom_quick_btn != null:
 		_custom_quick_btn.text = "275 Rules" if compact else "275 World Rules"
+	if _quick_valley_btn != null:
+		_quick_valley_btn.text = "The Living Valley" if compact else "Enter The Living Valley"
+	if _quick_hamlet_btn != null:
+		_quick_hamlet_btn.text = "Belorgard" if compact else "Belorgard Hamlet"
+	if _quick_inn_btn != null:
+		_quick_inn_btn.text = "Sunken Flagon" if compact else "The Sunken Flagon"
 
 
 func _rebuild_themes() -> void:
 	var tscale := 1.0
 	if prefs_store != null:
-		tscale = clampf(float(prefs_store.get_pref(player_slot, "accessibility.text_size")), 0.75, 1.50)
+		var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
+		if (ts_v is float or ts_v is int) and not (ts_v is bool):
+			tscale = clampf(float(ts_v), 0.75, 1.50)
 	_neutral_theme = UiSkin.build_theme("neutral", tscale, _last_viewport_h)
 	_vellum_theme = UiSkin.build_theme("hearthfolk", tscale, _last_viewport_h)
 	theme = _neutral_theme
@@ -272,10 +283,48 @@ func show_screen(screen_name: String) -> void:
 	screen_changed.emit(screen_name)
 
 
+func _slot_already_joined_in_watch() -> bool:
+	if watch_mode == null or not M6WatchMode._is_live_chronicle(watch_mode.ch):
+		return false
+	if spawn_picker != null:
+		var st := spawn_picker.get_slot_state(player_slot)
+		if not (st.get("joined", {}) as Dictionary).is_empty():
+			return true
+	for pl in watch_mode.ch.players():
+		if pl is Dictionary and int((pl as Dictionary).get("slot", -1)) == player_slot and bool((pl as Dictionary).get("active", false)):
+			return true
+	return false
+
+
 func start_new_game_flow(step_idx: int = 0) -> void:
 	ensure_initialized()
+	if _slot_already_joined_in_watch():
+		spawn_picker.reset_slots()
+		watch_mode.ch = null
 	current_wizard_step = clampi(step_idx, 0, WIZARD_STEPS.size() - 1)
 	show_screen(SCREEN_NEW_GAME)
+
+
+## Direct quick-launch into any playable world scene (`valley`, `hamlet`, `inn`) from the Title Screen.
+func launch_world_scene(scene_id: String, extra_cfg: Dictionary = {}) -> Dictionary:
+	ensure_initialized()
+	var norm := scene_id.strip_edges().to_lower()
+	if norm.is_empty():
+		norm = "valley"
+	var session_config := {
+		"ok": true,
+		"mode": "quick_launch",
+		"scene": norm,
+		"theme_id": schema_config.theme_id,
+		"preset": schema_config.active_preset_id,
+		"seed": schema_config.active_seed,
+		"overrides": schema_config.get_user_overrides(),
+		"slot": player_slot,
+	}
+	for k in extra_cfg.keys():
+		session_config[k] = extra_cfg[k]
+	start_world.emit(session_config)
+	return session_config
 
 
 func set_wizard_step(step_idx: int) -> void:
@@ -343,7 +392,8 @@ func start_watch_world(initial_years: int = 5) -> Dictionary:
 ## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
 func prepare_spawn_picker() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch):
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+		spawn_picker.reset_slots()
 		var booted := start_watch_world(5)
 		if not bool(booted.get("ok", false)):
 			return booted
@@ -365,7 +415,8 @@ func prepare_spawn_picker() -> Dictionary:
 ## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
 func launch_new_world() -> Dictionary:
 	ensure_initialized()
-	if not M6WatchMode._is_live_chronicle(watch_mode.ch):
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch) or _slot_already_joined_in_watch():
+		spawn_picker.reset_slots()
 		var booted := start_watch_world(5)
 		if not bool(booted.get("ok", false)):
 			return booted
@@ -391,6 +442,7 @@ func launch_new_world() -> Dictionary:
 	var session_config := {
 		"ok": true,
 		"mode": "new_game",
+		"scene": "valley",
 		"theme_id": schema_config.theme_id,
 		"preset": schema_config.active_preset_id,
 		"seed": schema_config.active_seed,
@@ -829,6 +881,41 @@ func _build_title_view() -> void:
 	quick_row.add_child(custom_quick)
 	_custom_quick_btn = custom_quick
 
+	card_vb.add_child(HSeparator.new())
+
+	var realms_eye := Label.new()
+	realms_eye.text = "PLAYABLE REALMS · DIRECT ENTRY"
+	realms_eye.theme_type_variation = &"SectionLabel"
+	card_vb.add_child(realms_eye)
+
+	_quick_valley_btn = Button.new()
+	_quick_valley_btn.name = "QuickValleyButton"
+	_quick_valley_btn.text = "Enter The Living Valley"
+	_quick_valley_btn.theme_type_variation = &"PrimaryButton"
+	_quick_valley_btn.custom_minimum_size = Vector2(0, 36)
+	_quick_valley_btn.pressed.connect(func() -> void: launch_world_scene("valley"))
+	card_vb.add_child(_quick_valley_btn)
+
+	var realms_row := HBoxContainer.new()
+	realms_row.add_theme_constant_override(&"separation", 8)
+	card_vb.add_child(realms_row)
+
+	_quick_hamlet_btn = Button.new()
+	_quick_hamlet_btn.name = "QuickHamletButton"
+	_quick_hamlet_btn.text = "Belorgard Hamlet"
+	_quick_hamlet_btn.custom_minimum_size = Vector2(0, 34)
+	_quick_hamlet_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_hamlet_btn.pressed.connect(func() -> void: launch_world_scene("hamlet"))
+	realms_row.add_child(_quick_hamlet_btn)
+
+	_quick_inn_btn = Button.new()
+	_quick_inn_btn.name = "QuickInnButton"
+	_quick_inn_btn.text = "The Sunken Flagon"
+	_quick_inn_btn.custom_minimum_size = Vector2(0, 34)
+	_quick_inn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quick_inn_btn.pressed.connect(func() -> void: launch_world_scene("inn"))
+	realms_row.add_child(_quick_inn_btn)
+
 	_refresh_title_card()
 
 
@@ -1178,9 +1265,11 @@ func _build_wizard_customise_step() -> void:
 
 func _build_wizard_watch_step() -> void:
 	var needs_boot := (not M6WatchMode._is_live_chronicle(watch_mode.ch)
+		or _slot_already_joined_in_watch()
 		or watch_mode.active_preset_id != schema_config.active_preset_id
 		or watch_mode.active_seed != schema_config.active_seed)
 	if needs_boot:
+		spawn_picker.reset_slots()
 		var booted := start_watch_world(5)
 		if not bool(booted.get("ok", false)):
 			var err_lbl := Label.new()
@@ -1674,12 +1763,15 @@ func _refresh_settings_widgets() -> void:
 
 
 func _refresh_settings_preview() -> void:
-	if _settings_preview_lbl == null:
+	if _settings_preview_lbl == null or prefs_store == null:
 		return
-	var ts := float(prefs_store.get_pref(player_slot, "accessibility.text_size"))
-	var cb := String(prefs_store.get_pref(player_slot, "accessibility.colour_blind_cues"))
-	var mr := bool(prefs_store.get_pref(player_slot, "accessibility.motion_reduction"))
-	var hb := prefs_store.effective_head_bob(player_slot)
+	var ts_v: Variant = prefs_store.get_pref(player_slot, "accessibility.text_size")
+	var ts := float(ts_v) if ((ts_v is float or ts_v is int) and not (ts_v is bool)) else 1.0
+	var cb_v: Variant = prefs_store.get_pref(player_slot, "accessibility.colour_blind_cues")
+	var cb := String(cb_v) if cb_v != null else "off"
+	var mr_v: Variant = prefs_store.get_pref(player_slot, "accessibility.motion_reduction")
+	var mr := bool(mr_v) if mr_v != null else false
+	var hb := prefs_store.effective_head_bob(player_slot) if prefs_store.has_pref("camera.head_bob") else 0.0
 	_settings_preview_lbl.text = "Readability Preview (Text Scale %.2fx · Colour-Blind Cues: %s · Motion Reduction: %s · Effective Head Bob: %.2f): \"The hearth burns steady while the chronicle keeps count.\"" % [
 		ts,
 		cb.capitalize(),
