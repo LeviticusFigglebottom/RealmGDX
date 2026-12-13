@@ -31,7 +31,11 @@ signal menu_entered(menu: MainMenu)
 signal world_started(scene_id: String, world_node: Node, session_config: Dictionary)
 signal world_load_requested(save_path: String, header: Dictionary, route: Dictionary)
 signal returned_to_menu(previous_scene_id: String)
+signal realm_travel_completed(slot_id: int, from_scene: String, to_scene: String, receipt: Dictionary)
 signal route_error(code: String, message: String)
+
+const RealmTravelSignpostT := preload("res://ui/realm_travel_signpost.gd")
+const RealmTravelWaypost3DT := preload("res://ui/realm_travel_waypost_3d.gd")
 
 const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
@@ -80,6 +84,8 @@ const ALL_WORLD_SCENES: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN, 
 @export var auto_quit_on_exit: bool = true
 @export var parse_cli_on_ready: bool = true
 @export var enable_menu_backdrop: bool = true
+@export var enable_realm_travel_ui: bool = true
+@export var enable_realm_travel_waypost_3d: bool = true
 
 var input_binder: InputBinder = null
 var prefs_store: ClientPrefsStore = null
@@ -91,6 +97,8 @@ var active_scene_id: String = ""
 var active_session_config: Dictionary = {}
 var last_boot_report: Dictionary = {}
 var cli_options: Dictionary = {}
+var realm_travel_signpost: RealmTravelSignpost = null
+var realm_travel_waypost: RealmTravelWaypost3D = null
 
 var _menu_canvas: CanvasLayer = null
 var _world_host: Node = null
@@ -98,6 +106,7 @@ var _core_initialized: bool = false
 var _started: bool = false
 var _transitioning: bool = false
 var _last_world_start_frame: int = -1
+var _travel_journal_state: Dictionary = {}
 
 
 func _ready() -> void:
@@ -111,6 +120,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_teardown_realm_travel_ui(false)
+	_teardown_realm_travel_waypost()
 	_stop_active_world_workers()
 	if menu_node != null and is_instance_valid(menu_node):
 		if menu_node.has_method(&"teardown_coop_lobby_session"):
@@ -697,7 +708,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	var target_scene := String(route["scene"])
 	var target_path := String(route["path"])
-	if active_world != null and is_instance_valid(active_world) and active_scene_id == target_scene and _last_world_start_frame == Engine.get_process_frames():
+	if active_world != null and is_instance_valid(active_world) and active_scene_id == target_scene and _last_world_start_frame == Engine.get_process_frames() and not bool(cfg.get("force", false)):
 		return {
 			"ok": true,
 			"scene": target_scene,
@@ -741,6 +752,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	_world_host.add_child(world_inst)
 	_attach_world_return_hook(world_inst)
+	_mount_realm_travel_for_world(world_inst, target_scene, eff_slot, cfg)
 	_last_world_start_frame = Engine.get_process_frames()
 	_transitioning = false
 
@@ -753,6 +765,263 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 		"world": world_inst,
 		"route": route,
 	}
+
+
+# ------------------------------------------------------------------------------
+# Wave 9B — Seamless Cross-Realm Fast-Travel & Waypost Signpost API
+# ------------------------------------------------------------------------------
+
+## Seamlessly transitions between any of the 4 playable realms (`valley`, `hamlet`, `inn`, `dungeon`),
+## tearing down the previous world with 0 orphan nodes, preserving `theme_id`, `slot`, and the
+## per-slot `RealmTravelSignpost` journey journal, and emitting `realm_travel_completed`.
+func travel_to_realm(target_scene: String, opts: Dictionary = {}) -> Dictionary:
+	if _transitioning:
+		return {"ok": false, "reason": "transition_in_progress", "scene": active_scene_id}
+	_ensure_hosts()
+	ensure_core_initialized()
+
+	var norm := normalize_scene_id(target_scene)
+	if norm == "" or not (norm in ALL_WORLD_SCENES):
+		return {
+			"ok": false,
+			"reason": "invalid_destination",
+			"requested": target_scene,
+			"scene": active_scene_id,
+		}
+
+	var target_path := String(SCENE_PATHS.get(norm, ""))
+	if not scene_exists(target_path):
+		return {
+			"ok": false,
+			"reason": "scene_unavailable",
+			"requested": norm,
+			"scene": active_scene_id,
+		}
+
+	var force := bool(opts.get("force", false))
+	if active_world != null and is_instance_valid(active_world) and active_scene_id == norm and not force:
+		return {
+			"ok": false,
+			"reason": "already_at_destination",
+			"scene": norm,
+			"from_scene": active_scene_id,
+		}
+
+	var eff_slot := int(opts.get("slot", slot))
+	if not InputBinder.is_valid_slot(eff_slot):
+		eff_slot = slot
+	var eff_theme := String(opts.get("theme_id", active_theme_id)).strip_edges().to_lower()
+	if eff_theme == "":
+		eff_theme = active_theme_id if active_theme_id != "" else "fantasy"
+
+	var from_scene := active_scene_id
+	var was_muted := AudioServer.is_bus_mute(0)
+
+	# Snapshot existing per-slot journey journal before swapping worlds.
+	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost):
+		realm_travel_signpost.close_overlay(false)
+		_travel_journal_state = realm_travel_signpost.export_state_dict()
+
+	var next_cfg := {
+		"mode": "realm_travel",
+		"scene": norm,
+		"from_scene": from_scene,
+		"theme_id": eff_theme,
+		"slot": eff_slot,
+		"force": force,
+	}
+	for pass_key: String in ["seed", "jump_in_year", "preset", "enable_autosave", "build_visual_meshes", "use_disk_cache", "auto_local_player"]:
+		if opts.has(pass_key):
+			next_cfg[pass_key] = opts[pass_key]
+		elif pass_key == "enable_autosave" and active_session_config.has("enable_autosave"):
+			next_cfg["enable_autosave"] = bool(active_session_config["enable_autosave"])
+
+	var start_res := start_world_from_config(next_cfg)
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+
+	if not bool(start_res.get("ok", false)):
+		return {
+			"ok": false,
+			"reason": String(start_res.get("code", "travel_launch_failed")),
+			"error": String(start_res.get("error", "")),
+			"from_scene": from_scene,
+			"to_scene": norm,
+		}
+
+	var hop_rec: Dictionary = {}
+	var skin_after := RealmTravelSignpostT.resolve_skin_for_scene(norm)
+	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost):
+		hop_rec = realm_travel_signpost.record_journey(eff_slot, from_scene, norm, active_theme_id)
+		_travel_journal_state = realm_travel_signpost.export_state_dict()
+		skin_after = realm_travel_signpost.active_skin_id()
+
+	var leagues := int(hop_rec.get("leagues", RealmTravelSignpostT.route_leagues(from_scene, norm)))
+	var t_lbl := String(hop_rec.get("travel_time", RealmTravelSignpostT.route_time_label(from_scene, norm)))
+	var receipt := {
+		"ok": true,
+		"slot_id": eff_slot,
+		"from_scene": from_scene,
+		"to_scene": norm,
+		"scene": norm,
+		"theme_id": active_theme_id,
+		"skin_id": skin_after,
+		"leagues": leagues,
+		"travel_time": t_lbl,
+		"total_leagues": int(hop_rec.get("total_leagues", leagues)),
+		"journeys_completed": int(hop_rec.get("journeys_completed", 1)),
+		"visited_realms": (hop_rec.get("visited_realms", [norm]) as Array).duplicate(),
+		"visited_mask": int(hop_rec.get("visited_mask", RealmTravelSignpostT.realm_bit(norm))),
+		"hop_id_i64": int(hop_rec.get("hop_id_i64", 0)),
+		"world": active_world,
+		"waypost_mounted": realm_travel_waypost != null and is_instance_valid(realm_travel_waypost),
+	}
+	realm_travel_completed.emit(eff_slot, from_scene, norm, receipt)
+	return receipt
+
+
+## Opens the upright Cross-Realm Waypost & Carriage Route overlay for `slot_id`.
+func open_realm_travel(slot_id: int = -1) -> Dictionary:
+	if realm_travel_signpost == null or not is_instance_valid(realm_travel_signpost):
+		return {"ok": false, "reason": "signpost_not_mounted"}
+	var eff_slot := slot if slot_id < 0 else slot_id
+	return realm_travel_signpost.open_overlay(eff_slot)
+
+
+## Closes the Cross-Realm Waypost overlay cleanly.
+func close_realm_travel() -> Dictionary:
+	if realm_travel_signpost == null or not is_instance_valid(realm_travel_signpost):
+		return {"ok": true, "was_open": false}
+	return realm_travel_signpost.close_overlay(true)
+
+
+## Toggles the Cross-Realm Waypost overlay open or closed for `slot_id`.
+func toggle_realm_travel(slot_id: int = -1) -> Dictionary:
+	if realm_travel_signpost == null or not is_instance_valid(realm_travel_signpost):
+		return {"ok": false, "reason": "signpost_not_mounted"}
+	var eff_slot := slot if slot_id < 0 else slot_id
+	return realm_travel_signpost.toggle_overlay(eff_slot)
+
+
+func get_realm_travel_signpost() -> RealmTravelSignpost:
+	return realm_travel_signpost if is_instance_valid(realm_travel_signpost) else null
+
+
+func get_realm_travel_waypost() -> RealmTravelWaypost3D:
+	return realm_travel_waypost if is_instance_valid(realm_travel_waypost) else null
+
+
+func export_travel_journal_state() -> Dictionary:
+	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost):
+		_travel_journal_state = realm_travel_signpost.export_state_dict()
+	return _travel_journal_state.duplicate(true)
+
+
+func import_travel_journal_state(state: Dictionary) -> bool:
+	if realm_travel_signpost != null and is_instance_valid(realm_travel_signpost):
+		var ok := realm_travel_signpost.import_state_dict(state)
+		if ok:
+			_travel_journal_state = realm_travel_signpost.export_state_dict()
+		return ok
+	var probe := RealmTravelSignpostT.new()
+	var ok_p := probe.import_state_dict(state)
+	if ok_p:
+		_travel_journal_state = probe.export_state_dict()
+	probe.free()
+	return ok_p
+
+
+func _can_open_realm_travel() -> bool:
+	if _transitioning or active_world == null or not is_instance_valid(active_world):
+		return false
+	if menu_node != null and is_instance_valid(menu_node) and menu_node.visible:
+		return false
+	if get_tree() != null and get_tree().paused:
+		return false
+	var dlg_v: Variant = active_world.get("panel")
+	if dlg_v is CanvasLayer and is_instance_valid(dlg_v) and (dlg_v as CanvasLayer).visible:
+		return false
+	if dlg_v is Control and is_instance_valid(dlg_v) and (dlg_v as Control).visible:
+		return false
+	var orch_v: Variant = active_world.get("hud_orchestrator")
+	if not (orch_v is WorldHudOrchestrator):
+		orch_v = active_world.get("world_hud")
+	if orch_v is WorldHudOrchestrator and is_instance_valid(orch_v):
+		var orch := orch_v as WorldHudOrchestrator
+		if orch.has_method(&"is_any_modal_open") and bool(orch.call(&"is_any_modal_open")):
+			return false
+	return true
+
+
+func _on_realm_travel_requested(req_slot: int, target_scene: String, opts: Dictionary) -> void:
+	var merged := opts.duplicate(true)
+	if not merged.has("slot"):
+		merged["slot"] = req_slot
+	travel_to_realm(target_scene, merged)
+
+
+func _mount_realm_travel_for_world(world_inst: Node, scene_id: String, eff_slot: int, cfg: Dictionary) -> void:
+	_teardown_realm_travel_ui(false)
+	_teardown_realm_travel_waypost()
+
+	if enable_realm_travel_ui:
+		var sp := RealmTravelSignpostT.new()
+		sp.active_slot = eff_slot
+		sp.current_scene_id = scene_id
+		sp.active_theme_id = active_theme_id
+		sp.can_open_callback = Callable(self, &"_can_open_realm_travel")
+		if not _travel_journal_state.is_empty():
+			sp.import_state_dict(_travel_journal_state)
+		sp.set_current_realm(scene_id, eff_slot, active_theme_id)
+		sp.travel_requested.connect(_on_realm_travel_requested, CONNECT_DEFERRED)
+		add_child(sp)
+		realm_travel_signpost = sp
+		_travel_journal_state = sp.export_state_dict()
+
+	if enable_realm_travel_waypost_3d and world_inst != null and is_instance_valid(world_inst):
+		var placement := RealmTravelWaypost3DT.compute_grounded_placement(scene_id, world_inst)
+		if bool(placement.get("ok", false)):
+			var wp := RealmTravelWaypost3DT.new()
+			var build_vis := bool(cfg.get("build_visual_meshes", true))
+			world_inst.add_child(wp)
+			wp.build_waypost(
+				scene_id,
+				placement.get("position", Vector3.ZERO) as Vector3,
+				float(placement.get("yaw_deg", 0.0)),
+				build_vis
+			)
+			realm_travel_waypost = wp
+
+
+func _teardown_realm_travel_ui(preserve_journal: bool = true) -> void:
+	if realm_travel_signpost == null:
+		return
+	var sp := realm_travel_signpost
+	realm_travel_signpost = null
+	if not is_instance_valid(sp):
+		return
+	if preserve_journal:
+		_travel_journal_state = sp.export_state_dict()
+	var cb := Callable(self, &"_on_realm_travel_requested")
+	if sp.travel_requested.is_connected(cb):
+		sp.travel_requested.disconnect(cb)
+	sp.prepare_for_teardown()
+	if sp.get_parent() != null:
+		sp.get_parent().remove_child(sp)
+	sp.free()
+
+
+func _teardown_realm_travel_waypost() -> void:
+	if realm_travel_waypost == null:
+		return
+	var wp := realm_travel_waypost
+	realm_travel_waypost = null
+	if not is_instance_valid(wp):
+		return
+	wp.teardown()
+	if wp.get_parent() != null:
+		wp.get_parent().remove_child(wp)
+	wp.free()
 
 
 func _has_property(obj: Object, prop_name: String) -> bool:
@@ -998,6 +1267,8 @@ func _stop_active_world_workers() -> void:
 
 
 func _teardown_active_world() -> void:
+	_teardown_realm_travel_ui(true)
+	_teardown_realm_travel_waypost()
 	if active_world == null:
 		return
 	var w: Node = active_world
