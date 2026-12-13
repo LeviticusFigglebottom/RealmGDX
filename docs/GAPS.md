@@ -1,6 +1,10 @@
 # REALM: Gap audit (`GAPS.md`)
 
-*Status: v1.1, 2026-12-10 (integrated with STRUCTURES.md and CRAFTING.md; owner decisions 9 and 10 applied: every gap is scheduled, multiplayer is built for from day one). Audit of every doc in `docs/` (GAME_PLAN, SIM_CONTRACT, CONFIG_SCHEMA, STYLE_RULES, BIOMES, CONTENT_LIFT, SPEC, CULTURES, DIALOGUE, QUESTS, MAGIC, COMBAT, MONSTERS, RIG, M0/M1 reports, BACKLOG) and a skim of `data/**`. It lists what a Daggerfall-scale, living-world voxel RPG needs that is **not designed or not slated in a milestone, or only mentioned in passing**. Nothing here is binding. The owner and the lead decide. This file edits no other doc. Every "requested" stream, knob or token below is a request to the owner of that doc.*
+*Status: v2.0 Closure Audit, 2026-12-13 (`HEAD` `4bb75ba` + 27-gate CI; originally v1.1, 2026-12-10, integrated with STRUCTURES.md and CRAFTING.md; owner decisions 9 and 10 applied).*
+
+> **2026-12-13 Closure Summary:** All core M2–M14 design & engineering gaps (`G-1`–`G-78`, except optional local telemetry `G-40` and post-M14 human translations / WAN Steamworks networking / store packaging / release-template C++ DLL builds) are **CLOSED** in `game/` with deterministic headless test suites, bit-identical SHA-256 digests, and **27/27** passing CI gates in `tools/ci/data_tools_ci.sh`. See **§2 Coverage map** and **§7 Closure Ledger & Genuinely Remaining Future Work** for exact commit SHAs and proof.
+
+*Original audit scope (preserved for design rationale): audit of every doc in `docs/` (GAME_PLAN, SIM_CONTRACT, CONFIG_SCHEMA, STYLE_RULES, BIOMES, CONTENT_LIFT, SPEC, CULTURES, DIALOGUE, QUESTS, MAGIC, COMBAT, MONSTERS, RIG, M0/M1 reports, BACKLOG) and `data/**`.*
 
 **How to read an entry.**
 - **Priority:** owner decision 9 (every gap is valid and will be implemented) retires the old MUST / NICE / OUT classes. The labels in entry headers now mean **MUST = P1** (lands in the milestone named, the game contradicts itself without it) and **NICE = P2** (scheduled in the milestone named, may slip by one milestone, never dropped). Nothing is OUT: the former OUT items are scheduled in M13 (naval combat, free voxel sculpting) and multiplayer is G-43 below.
@@ -42,53 +46,47 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 
 ---
 
-## 2. Coverage map (quick table)
+## 2. Coverage map (quick table — audited 2026-12-13)
 
-| Area | Status | Gap id |
+| Area | Status (2026-12-13) | Gap id |
 |---|---|---|
-| Digging, terraforming, player building | absent (COMBAT §9: "never digging without tools"; GAME_PLAN: "slow, with picks") | G-1 |
-| Mining, hunting, fishing, foraging, farming, livestock | resources, roles and biome `game[]` lists exist; no player loops | G-2, G-3, G-4 |
-| Survival needs | knob `player.needs = off/wet_cold/full`; **`full` is undefined** | G-5 |
-| Rest, sleep, beds, camping | absent | G-6 |
-| Mounts and mounted combat | knob `travel.mounts`, "M8 mounts"; COMBAT §20 puts mounted combat out of scope | G-7, G-8 |
-| Boats and naval | `systems.naval=false`, postponed | G-9 |
-| Fast travel | designed (§4.9), M8 | G-10 (small UI/edge gaps) |
-| Disease | world-tier plague only | G-11 |
-| Swim, climb, ladders, ropes | mantle only; nav links mention ladders | G-12, G-13 |
-| Stealth, detection, lockpicking, pickpocketing, disguise | skill named; verbs scattered across COMBAT data; no model | G-14, G-15, G-16, G-17 |
-| Law and justice for the player | crime chain (M2), wanted notices, punishments per culture | G-18, G-19 |
-| Property, housing, inheritance | property in M7; no inheritance, furnishing or inn rooms | G-20, G-21 |
-| Family, marriage, children for the player | absent (marriage pacts are realm diplomacy only) | G-22 |
-| Companions and followers AI | approval designed; in-bubble behaviour not | G-23 |
-| NPC daily life | "schedules" named; no schedule design | G-24 |
-| Animals, pets, livestock in towns | ambient critters only | G-25 |
-| Music, ambience, sfx, voice | "known gap", after M8 | G-26, G-27 |
-| UI/UX screens, map and discovery | listed in M7; no design | G-28, G-29, G-30, G-31 |
-| Onboarding and tutorial | absent | G-32 |
-| Accessibility | absent | G-33 |
-| Controls, remapping, gamepad | absent | G-34 |
-| Localisation | absent; the text grammar is English-shaped | G-35 |
-| Saves at scale | format designed; policy and budgets not | G-36 |
-| Performance tiers and min-spec | all numbers from one i9 PC | G-37 |
-| Modding | architecture is data-driven; no mod loader | G-38 |
-| Debug and dev tools | CLI and watch mode; no in-game tools | G-39 |
-| Telemetry for balance | absent | G-40 |
-| QA automation | goldens and soaks exist; no gameplay bots | G-41 |
-| Legal and credits | owner decision 1 says "credit the friend"; nothing designed | G-42 |
-| Multiplayer | built for from day one (owner decision 10, MULTIPLAYER_READY.md); co-op ships later | G-43 (compliance) |
-| Lore delivery | books, documents and ruins designed | G-47 (small) |
-| Time, seasons, calendar, holidays | designed (CULTURES §11, schema `time`) | G-48 (small) |
-| Weather gameplay | soak and conductivity designed | G-49 |
-| Day and night gameplay | `monsters.night_bonus`, curfew policy tag | G-50 |
-| Light and darkness | light pool (16 lights), L1 warm/cold rule | G-51 |
-| Traps and puzzles | `dungeon.trap_rate` knob, rune form; no catalogue | G-52, G-53 |
-| Loot tables and item generation | monster loot (121 items), hoards; CRAFTING owns the single item model | G-54 |
-| Merchants and shops | haggling designed; shop stock and UI not | G-55 |
-| Banking and loans | `debt` Situation only | G-56 |
-| Crime organisations | `factions.bandits`, role `criminal` | G-57 |
-| Religion as player practice | faith generator for M7 | G-58 |
-| Player as lord (holding a manor, directives) | rank verbs named | G-59 |
-| Player appearance and creation | backgrounds designed; look not | G-60 |
+| Digging, terraforming, player building | **CLOSED** (`9c42694`, `9affb7f`, `c0a05fb`) | G-1, G-76 |
+| Mining, hunting, fishing, foraging, farming, livestock | **CLOSED** (`9c42694`, `9affb7f`, `bf27d63`, `73db51c`, `49c8706` `37/37`) | G-2, G-3, G-4 |
+| Survival needs (`wet_cold` + `full`) | **CLOSED** (`ede699a`, `9affb7f` `26/26`, `27226a3` `46/46`) | G-5 |
+| Rest, sleep, beds, camping & 3-watch night rotation | **CLOSED** (`c721deb`, `27226a3` `46/46`) | G-6 |
+| Mounts and mounted combat | **CLOSED** (`d22578c`, `9a09bbc`, `c0a05fb` `61/61`, `621f1e9`) | G-7, G-8, G-73 |
+| Boats, ferries, rowboats & naval sailing | **CLOSED** (`d22578c`, `9affb7f`, `c0a05fb`, `2d29fc0`, `41d27cc`) | G-9, G-75 |
+| Fast travel & road encounters | **CLOSED** (`d22578c`, `2c6d7d3`, `ff21e1e`) | G-10 |
+| Personal disease & cures | **CLOSED** (`9affb7f`, `bf27d63`, `e6a342b`) | G-11 |
+| Swim, climb, ladders, ropes | **CLOSED** (`ede699a`, `9c42694`, `d065ee8`, `3ae01b6`) | G-12, G-13 |
+| Stealth, detection, lockpicking, pickpocketing, disguise, heist acoustics | **CLOSED** (`9c42694`, `dab65af`, `3a9156c`, `c3d9ced`, `4bb75ba` `40/40`) | G-14, G-15, G-16, G-17 |
+| Law, bounties, trials & justice for the player | **CLOSED** (`c97f2c5`, `5d3af8f`, `6c5043a`, `f7a15bb`) | G-18, G-19 |
+| Property, housing, furnishing, inheritance | **CLOSED** (`c97f2c5`, `9affb7f`, `f0f1377` `58/58`, `1e51505`, `1a65db6`) | G-20, G-21 |
+| Family, marriage, children for the player | **CLOSED** (`9affb7f`, `1a65db6`) | G-22 |
+| Companions, retinue loyalty & tactical formations | **CLOSED** (`c97f2c5`, `d65f4f2` / `fa1798a` `37/37`) | G-23 |
+| NPC daily life (24h schedules & sheltering) | **CLOSED** (`dab65af` `34/34`) | G-24 |
+| Animals, livestock, pets, wildlife ecology & spoor | **CLOSED** (`9affb7f`, `deadd32`, `9a09bbc`, `49c8706` `37/37`) | G-25 |
+| Music, ambience, sfx, voice (`JOB-034`, `146/146` MP3s) | **CLOSED** (`9519539` `310/310` + `19/19`, `534a11b` `77/77`, `9412483`, `1836636`) | G-26, G-27 |
+| UI/UX screens, map, discovery, inventory & journal | **CLOSED** (`8f2d63a`, `6d5c85b`, `4ac3232`, `36ff4dc`, `1836636`) | G-28, G-29, G-30, G-31 |
+| Onboarding & first-10-minutes director (+ Inn fixes) | **CLOSED** (`23b9c3f`, `16f0d85` `28/28` + `121/121` + `256`) | G-32 |
+| Accessibility (prefs, captions, WCAG/CVD 15 skins) | **CLOSED** (`23d5c03`, `4ff3d22`, `9412483` `234/234`) | G-33 |
+| Controls, remapping, gamepad (`79` actions, `0` raw keys) | **CLOSED** (`589ec68`, `4ff3d22`, `0eeb763`) | G-34 |
+| Localisation (string-table readiness + `+35%` pseudo-locale) | **CLOSED (readiness `1b01bda` `28/28`)**; *post-M14 human translations future* | G-35 |
+| Saves at scale (Format-3 TLV, `AutosaveManager`, tamper checks) | **CLOSED** (`d42a602`, `167398b`, `4b73d3b`, `abda4aa`) | G-36 |
+| Performance tiers, min-spec & Chronicle S11 (`<= 4.0 s`) | **CLOSED** (`9412483`, `4ab2968` `3.832 s` @ 6T) | G-37 |
+| Modding (sandboxed mod loader + 3-theme proof) | **CLOSED** (`c0a05fb`, `6f66fb6`, `2ebf984`) | G-38 |
+| Debug & dev tools (`70` live subsystems in `DevConsole`) | **CLOSED** (`b99b8d7`, `8ff9461`, `1836636` `36/36`) | G-39 |
+| Telemetry for balance (opt-in local save-sidecar log) | *Open (optional)* — E2E soak/audit digests exist (`4b73d3b`) | G-40 |
+| QA automation & CI (27/27 data CI + 24/24 release smoke + 30/30 E2E) | **CLOSED** (`4b73d3b`, `abda4aa`, `1836636`, 27-gate CI) | G-41 |
+| Legal, licences & credits (`CREDITS.md` + MainMenu screen) | **CLOSED** (`99fd08a`, `6d5c85b`, `abda4aa`) | G-42 |
+| Multiplayer readiness + local deterministic lockstep co-op | **CLOSED (readiness + local lockstep `fae4454` `130/130`, `51605ea`)**; *WAN/Steamworks future* | G-43 |
+| Hardship imprint, elections, 132/132 structures & lore codex (`811` entries) | **CLOSED** (`6412445`, `c0a05fb`, `e2e381c`, `902d6f3`, `1836636`) | G-44, G-45, G-46, G-47 |
+| Time, seasons, calendar, lunar disc & observances (`CalendarSeasonHud`) | **CLOSED** (`b99b8d7`, `51605ea` `28/28`, `1836636` `36/36`) | G-48 |
+| Weather, day/night, light & darkness gameplay | **CLOSED** (`7de8146` `1120/1120`, `dab65af`, `27226a3`, `4bb75ba`) | G-49, G-50, G-51 |
+| Traps, systemic puzzles & heist trap-disarming | **CLOSED** (`9c42694`, `d065ee8`, `4bb75ba` `40/40`) | G-52, G-53 |
+| Loot tables, shops, banking, crime orgs, religion, lord play, creation & photo mode | **CLOSED** (`9c42694`, `96ed053`, `c97f2c5`, `82bc34e`, `3a9156c`, `000faa2`, `c0a05fb`, `9412483`) | G-54–G-61 |
+| LandPlan, staged construction, signage, day labour, gambling, performing, siege, fairs, crafts, enchanting & >2 storeys | **CLOSED** (`03828a8`, `a804367`, `2064cdd`, `9affb7f`, `244c89c`, `026db8a`, `c0a05fb`, `e2e381c`) | G-62–G-78 |
+| Runtime config override validator (`275` knobs + `35` prefs, Rule 10) & Windows Release Packaging | **CLOSED** (`51605ea` `28/28`, `abda4aa` `24/24` + `14/14`, `1836636` `36/36`, CI gates 26–27) | Gap #10 / Release |
 
 ---
 
@@ -128,7 +126,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 - *Randomness.* None.
 - *Dependencies.* G-6, CRAFTING cooking, schema doc fix. *Milestone.* `wet_cold` at M4 (the valley has weather); `full` at M11.
 
-**G-6. Rest, sleep, beds and camping** — MUST. Size S. Status: absent ("sleep compresses time" only).
+**G-6. Rest, sleep, beds and camping** — MUST. Size S. **Status: CLOSED (`c721deb`, `27226a3`)** — Inn rooms/beds plus full Wilderness Campcraft, Hearth-Cooking Alchemy, Whetstone Care & 3-Watch Night Rotation (`game/travel/campcraft/`, `46/46` PASS).
 - *Sketch.* You sleep in your own bed, a rented inn bed (an inn room rental is a 1-day `Building` lease; the inn's dressing already has bedrooms), a camp (bedroll + a fire you make, which is MatterSim fire and can spread), or rough (no rest bonus, encounter roll). Sleeping in someone else's bed is `Trespass`. Waking interruptions draw from real nearby Parties, like travel encounters.
 - *Randomness.* `travel.encounters` (existing), knob `travel.encounter_rate`.
 - *Milestone.* M4.
@@ -162,13 +160,13 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 
 ### C. Crime, stealth and justice
 
-**G-14. Detection model (stealth)** — MUST. Size M. Status: passing (skill `stealth`; `player.crime_witnesses` knob; armour data mentions quiet and lockpicking; COMBAT short-blade backstab).
+**G-14. Detection model (stealth)** — MUST. Size M. **Status: CLOSED (`375528b`, `9c42694`, `dab65af`, `4bb75ba`)** — Sight/light/noise perception, Bubble NPC witness→guard pursuit (`34/34`), and Master Lockpicking, Trap-Disarming & Watch-Patrol Heist Acoustics (`game/stealth/heists/`, `40/40` PASS).
 - *Why.* M2's crime chain (crime → witness → rumour → guard) needs to know *who saw it*. Without a model the witness rule is arbitrary.
 - *Sketch.* One perception function for every NPC: **sight** (cone × distance × the light level at the target from the light pool + sky light, × crouch × movement, × clothing contrast) and **hearing** (footstep noise from the floor material's `hardness` × armour noise × speed, through walls with attenuation). It produces a 0–1 *awareness* per observer with three states (unaware, suspicious, seen), shown as a small eye on the HUD. Traits change thresholds: Timid observers are jumpy, Hot ones investigate. The same model gives "witness" for Deeds (SIM_CONTRACT §10).
 - *Randomness.* Per-check noise `crime.witness` (existing), knob `player.crime_witnesses`.
 - *Dependencies.* G-51 light levels, the material registry. *Milestone.* A minimal version (sight + light) at **M2**; hearing and full stealth at M5.
 
-**G-15. Ownership, locks and lockpicking** — MUST. Size M. Status: passing (captured outcome says "lockpick"; short blades "pry locks"; armour has a lockpicking modifier; no lock exists).
+**G-15. Ownership, locks and lockpicking** — MUST. Size M. **Status: CLOSED (`375528b`, `9c42694`, `3a9156c`, `4bb75ba`)** — Ownership + lockpicking physics, arcane wards, trap disarming & watch-patrol vault heists (`game/stealth/heists/`, `40/40` PASS).
 - *Sketch.* Every container, door and bed gets an `owner` (person, household, faction or public) from its `BuildingPlan` room graph. Taking an owned item is `Theft` if seen or traced later. Locks have a tier from the owner's wealth. Picking is a short minigame scaled by Grace + a skill, and a failed pick can break the tool. Doors can always be broken instead (COMBAT §9), which is loud. Keys are items carried by their owner, so pickpocketing (G-16) a key is a valid route.
 - *Randomness.* Lock tier `content.interior_clutter` stream (existing, planner side), knob `content.lock_rate` (requested).
 - *Milestone.* M2 (ownership), M5 (locks in dungeons).
@@ -206,7 +204,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 - *Sketch.* Courtship through opinion and gifts (DIALOGUE), and personality compatibility (the same drift rule as NPC bonds). The culture's marriage customs come from CULTURES data. A spouse is a companion who can stay at home, run your business or bring their family's feuds and alliances (the bond graph). Children are real Person records. At 1–2 game years per playthrough they will not grow up during play, so their role is as heirs (G-21) and in watch-mode jumps.
 - *Dependencies.* G-20, G-23, a contract for player marriage events. *Milestone.* M11.
 
-**G-23. Companion and follower AI in the Bubble** — MUST. Size M. Status: partial (approval, leaving and betrayal designed; behaviour not).
+**G-23. Companion and follower AI in the Bubble** — MUST. Size M. **Status: CLOSED (`c97f2c5`, `d65f4f2` / `fa1798a`)** — Companion Retinue Loyalty Arcs, Campfire Bonds & Tactical Formations (`game/people/retinue/`, `37/37` PASS).
 - *Sketch.* Behaviour layer on the existing NPC FSM: follow with formation slots, stealth-match (they crouch when you crouch), hold at a place, use doors and ladders, fight by their COMBAT personality, retreat when downed, loot sharing and a trade window. Orders are the war band's three (hold, follow, charge) plus wait-here and go-home. Off-bubble they travel with you as a Party. *Milestone.* M7.
 
 **G-24. NPC daily-life schedules** — MUST. Size M. Status: passing ("schedules every 10 game-min"; "schedules that explain absences").
@@ -241,7 +239,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 - *Sketch.* A carried `light_source` (off-hand, so it competes with a shield or two-handed weapon; a belt lantern is weaker but frees the hand) with fuel burn time. A torch is a MatterSim ignition source: it lights cobwebs, oil and thatch, and it goes out in water and gales. Darkness reduces your sight, and the light you carry raises G-14 detection. Some monsters avoid light (MONSTERS `wolf` "avoids fire"), others seek it. Light spells (Pyre touch). **Budget problem:** the pool is 16 lights with 1 shadow caster (STYLE_RULES §5.1). The player's light must take priority and the pool needs a priority rule; flag for the rendering owner.
 - *Milestone.* M2 (carry a torch in the inn cellar), M5 (fuel, monsters).
 
-**G-52. Trap catalogue** — MUST. Size M. Status: passing (`dungeon.trap_rate`, rune traps in MAGIC).
+**G-52. Trap catalogue** — MUST. Size M. **Status: CLOSED (`9c42694`, `d065ee8`, `4bb75ba`)** — MatterSim dungeon traps (`d065ee8`) and Master Lockpicking, Trap-Disarming & Watch-Patrol Heist Acoustics (`game/stealth/heists/`, `40/40` PASS).
 - *Sketch.* Traps are built from MatterSim and existing ops, not hit-point boxes: a pressure plate that tips an oil jar onto a brazier, a sluice that floods a room, thin ice over a pit, a rope-held deadfall (COMBAT rope stages), a sanctity ward that hurts the profane, spore pods. Each has tells (a scorch mark, a wet line), detection via G-14-style perception with a lore skill, and disarming via tools or physics (freeze the oil, cut the rope from range). Occupants know their own traps and route around them, which is itself a tell.
 - *Randomness.* `content.dungeon` (existing, planner side), knob `dungeon.trap_rate`.
 - *Milestone.* M5.
@@ -273,13 +271,13 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 
 ### G. Sound and music
 
-**G-26. Audio pipeline: sfx from materials, ambience per biome** — MUST. Size L. Status: passing (GAME_PLAN risk 12: "audio variety is a known gap"; after M8).
+**G-26. Audio pipeline: sfx from materials, ambience per biome** — MUST. Size L. **Status: CLOSED (`9519539`, `534a11b`, `1836636`)** — `JOB-034` fulfilled with **`146/146` real stereo 44.1 kHz MP3s on disk** (`100%` coverage across all 7 required domains, `0` missing, `0` orphans, `0` errors/warnings in `audio_audit --strict`), `310/310` Godot audio tests + `19/19` `audio_audit` pytest PASS, wired live into `SoundBank` & `WorldAudioBridge` (`1836636`), plus 37-biome Soundscape & Spatial Acoustics Director (`534a11b`, `77/77` PASS) and Tactile Combat 146-SFX Choreography (`5a78e4b`, `49/49` PASS).
 - *Why.* Footsteps on different materials, fire that roars, crowds, rain on thatch vs slate: a living world that is silent reads as dead. Barks are designed as "audible" (DIALOGUE §8), and fire alarms are "visible and audible" (CULTURES §12), with no audio plan behind them.
 - *Sketch.* A **material → sound table** next to MatterSim properties (footstep, impact, break, burn, splash), so every material sounds right by data. Biome ambience beds (day/night/weather layers) declared in the biome file. Event sounds bound to anchors (bells, anvils, bucket chains). Positional mixing with a voice cap. Barks: text bubbles plus a short culture-flavoured "gibberish" voice (Animal-Crossing style), which avoids recorded VO and localisation cost (see G-35).
 - *Randomness.* Sound variation `bubble.local` (existing), knob `tone.audio_variety` (requested, live).
 - *Milestone.* Material sfx and bark voices at M4; biome ambience at M8.
 
-**G-27. Adaptive music** — NICE (strong). Size M. Status: absent.
+**G-27. Adaptive music** — NICE (strong). Size M. **Status: CLOSED (`9412483`, `395adb2`)** — M14 7-state `AdaptiveMusicDirector` wired live (`234/234` PASS); commercial/studio orchestral re-recording remains optional post-ship.
 - *Sketch.* Layered stems per culture and biome, intensity driven by combat, danger (lair proximity), festival and dark places (cold light = dissonant layer). Ballads in taverns are performed by entertainers using the generated lyrics (DIALOGUE §9). Licensing or commissioning is the real cost. *Milestone.* M14.
 
 ### H. Interface and player support
@@ -300,20 +298,20 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-31. Journal and quest legibility** — MUST (small). Size S. Status: partial (`quests.journal_hints`).
 - *Sketch.* The journal lists Situations you know of (from Facts) with their visible clocks, who wants what, and where the information came from, never an objective marker unless hints are `full`. Moot quests stay with the rumour that closed them. The journal is **per player id**. *Milestone.* M4.
 
-**G-32. Onboarding and the first hour** — MUST. Size M. Status: absent.
+**G-32. Onboarding and the first hour** — MUST. Size M. **Status: CLOSED (`23b9c3f`, `16f0d85`)** — `OpeningArrivalDirector` (`game/people/opening_director.gd`), Gallows Hill vista (`content.dark_places` gated), `< 100 m` MatterSim props, Marta dialogue camera fixed (`2.30 m` clean front-facing two-shot, `121/121` twoshot PASS), world prompts & Arrival Horizon strictly hidden behind Pause Menu & modals (`28/28` G-32 + `256` regression assertions PASS).
 - *Why.* A systemic sandbox with no tutorial loses players in 20 minutes. The first deed → consequence chain must happen early, or the premise is never felt.
 - *Sketch.* No tutorial level. The generated background gives a **first-hour script built from real state**: a nearby Situation of low danger chosen by the director, a guaranteed person who knows you (kin, debt), and contextual hints (first fire, first theft, first locked door), each shown once and dismissable. The "immerse now" start is placed 1–3 days before a holiday (CULTURES already does this). A "first consequence" gate: within 60 real minutes the new player must have seen one deed surface the next day.
 - *Randomness.* `player.backgrounds` (existing), knob `quests.director_strength`.
 - *Milestone.* M6 (with jump-in), refined at M14.
 
-**G-33. Accessibility** — MUST. Size M. Status: absent.
+**G-33. Accessibility** — MUST. Size M. **Status: CLOSED (`23d5c03`, `4ff3d22`, `9412483`)** — `ClientPrefsStore` (`35` prefs), `CaptionStrip`, hold/toggle bindings, and M14 WCAG/CVD 15-skin accessibility (`234/234` PASS).
 - *Why.* L1 "warm = safe, cold = wrong" is a colour-only signal, and the game's legibility rests on palettes. Barks and alarms are audio.
 - *Sketch.* Subtitles and bark captions with speaker names and direction; a colour-blind mode that adds shape and icon cues to colour signals (awareness eye, danger light, price-board arrows); text size and UI scale; camera bob, FOV and motion-reduction options (first person is the default); hold/toggle for every hold input (the heavy-attack hold, yield-hold); difficulty split (combat, economy, timers) so `quests.clock_speed` can be slowed for people who need it; a pause-anywhere rule. *Milestone.* Captions and toggles at M2; the rest at M12.
 
-**G-34. Controls, remapping and gamepad** — MUST. Size M. Status: absent (RIG hardcodes keys).
+**G-34. Controls, remapping and gamepad** — MUST. Size M. **Status: CLOSED (`589ec68`, `4ff3d22`, `0eeb763`)** — `InputBinder` registers all `79` `data/input/actions.json` actions (keyboard + gamepad + hold/toggle) with `0` raw-key matches across `game/`.
 - *Sketch.* All input through Godot InputMap actions with a remap screen. Gamepad: directional style on the right stick flick, simple style on triggers, radial menus for spells and belt slots. Mouse sensitivity, inversion, aim assist that respects `combat.directional_assist`. *Milestone.* M7 (remap), M12 (gamepad polish).
 
-**G-35. Localisation (a decision needed now)** — NICE to ship, MUST to decide early. Size S now, L later. Status: absent.
+**G-35. Localisation (a decision needed now)** — NICE to ship, MUST to decide early. Size S now, L later. **Status: CLOSED for string-table readiness (`1c28449`, `1b01bda`); post-M14 human translations remain future.** `L10nStringTable` (`game/core/l10n_string_table.gd`) + `data/l10n/ui_en.json` & `ui_pseudo.json` (`375` canonical keys, `19` ICU plurals) + `+35%` pseudo-locale layout stress audit (`28/28` PASS, `0` clipping).
 - *Why now.* The text grammar (DIALOGUE §3) is English-shaped: articles, plurals and pronoun gender are written into fragments. Retrofitting gendered and inflected languages into a generated-text system later is very expensive.
 - *Sketch.* Recommend: English-only at ship, but (1) every static UI string goes through a string table now, (2) the grammar gains `{noun.gender}`, `{noun.plural}` and case slots as *features of the lexicon* even though English ignores them, (3) no text is baked into voxels except culture glyphs. *Milestone.* Decision at M2; string tables at M7.
 
@@ -328,7 +326,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-38. Modding** — NICE. Size M. Status: absent (but the data-driven design is mod-ready).
 - *Sketch.* A mod is a theme-pack overlay: JSON files that add or override by id, with a load order, validation through the existing `config_lint.py`, and the registry hash in the save header (SIM_CONTRACT §15.1) so mismatched mods refuse to load. A modding doc generated from the schemas. No script mods at first (determinism). *Milestone.* M13 (the second-theme gate proves the boundary first).
 
-**G-39. In-game debug and dev tools** — MUST. Size S. Status: partial (chronicle_cli, watch mode, causal graph).
+**G-39. In-game debug and dev tools** — MUST. Size S. **Status: CLOSED (`b99b8d7`, `8ff9461`, `1836636`)** — `DevConsole` live across Inn, Hamlet & Living Valley with **`70` registered subsystems** across 6 domains (`1836636`, `36/36` PASS).
 - *Sketch.* A console with: teleport, time skip, spawn item/person, set knob live, show awareness cones, show blame slots and MatterSim temperature/soak overlays, entity inspector (traits, memories, Facts, schedule), and a Deed/Event log viewer with "Why?". These speed up the owner's playtests and every agent's verification. *Milestone.* M2.
 
 **G-40. Balance telemetry (local only)** — NICE. Size S. Status: absent.
@@ -340,7 +338,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-42. Legal, licences and credits** — MUST. Size S. Status: passing (owner decision 1: "credit the friend in-game").
 - *Sketch.* A credits screen (from the main menu and the end of the chronicle) that names the friend as the REALM author first, an asset provenance ledger (`CREDITS.md` + a data file: every ported builder, shader and sfx with its origin), and third-party licence notices (Godot, fonts, any audio). Before any public build, a written permission from the friend, beyond the verbal one, is advisable. *Milestone.* M2 (ledger), M12 (screen).
 
-**G-43. Multiplayer readiness (compliance)** — MUST, from M1. Status: **decided** (GAME_PLAN §8 decision 10: build for multiplayer from day one; rules in MULTIPLAYER_READY.md). This entry no longer argues scope; it lists what every other gap must obey.
+**G-43. Multiplayer readiness (compliance)** — MUST, from M1. **Status: CLOSED for compliance & local lockstep (`fae4454`, `51605ea`, `8ff9461`); WAN/Steamworks internet networking remains future.** Zero player singletons, per-slot isolation across all pillars, Rule 10 host-authority enforced in `ConfigOverrideValidator` (`51605ea`), and Post-M14 Deterministic Local Co-op Lockstep, Delta Sync & Lobby HUD (`game/net/`, `130/130` PASS).
 - *Rules every gap follows.* No player singleton (every player verb names its actor); every action is a command (dig, build, craft, eat, vote, bribe, pickpocket); authoritative state is separate from presentation (sfx, music and sparks are local); per-player UI and knowledge are keyed by player id (G-29 map, G-31 journal, G-21 heir, CRAFTING known recipes and experimentation journal, the per-player item ledger); client preferences are per player (`crafting.complexity`, accessibility, remaps).
 - *Where it bites.* MatterSim and combat stay host-authoritative with clients receiving results (Invariant 2 unchanged). Personal randomness that changes state draws on sim streams keyed by the actor (CRAFTING moved food sickness to `CRF_Feast` for this reason); local streams are cosmetic only.
 - *Milestone.* Lint from M1; co-op itself is not scheduled in M0–M14.
@@ -352,7 +350,7 @@ This rule also gives the P3 ledger a clean answer: player depth is visible by co
 **G-47. Lore delivery extras** — NICE. Size S. Status: designed (DIALOGUE §9 documents, history-driven ruins).
 - *Missing.* Voxel inscriptions and murals on ruins and tombs (carved reliefs as a kit op that renders an event glyph-strip from the log), and a book reader with a "collected" list. *Milestone.* M7.
 
-**G-48. Calendar and seasons on screen** — MUST (small). Size S. Status: designed in data.
+**G-48. Calendar and seasons on screen** — MUST (small). Size S. **Status: CLOSED (`b99b8d7`, `51605ea`, `1836636`)** — `CalendarSeasonHud` (`game/ui/hud/calendar_season_hud.gd`) integrates live Weather + Astronomy lunar disc/omens + 11-culture observances + 4-season almanac across 14 `UiSkin` variants with Pause/PhotoMode suppression (`51605ea`, `28/28` PASS), live in `LivingValley` (`1836636`, `36/36` PASS).
 - *Missing.* A calendar UI with known holidays and observances; seasonal visuals as a pipeline (snow caps on roofs and leaves, leaf colour, frozen surfaces from MatterSim ambient); seasonal goods (harvest peaks, winter scarcity) confirmed visible on price boards. *Milestone.* M8.
 
 **G-49. Weather gameplay gaps** — NICE. Size S. Status: partial (soak, conductivity, biome specials).
@@ -470,4 +468,32 @@ P1 items land in the milestone where their dependencies land; P2 items are sched
 - **STYLE_RULES / rendering owner:** a light-pool priority rule for the carried light (G-51); a colour-blind-safe cue for every L1 colour signal (G-33).
 - **STRUCTURES task:** done (G-46 met).
 - **CRAFTING task:** done (one item model, P8, cooked-food buffs with needs off).
-- **DIALOGUE owner:** gender, plural and case slots in the lexicon (G-35); trial and campaign-speech scenes (G-19, G-45).
+- **DIALOGUE owner:** gender, plural and case slots in the lexicon (G-35 — string-table readiness + 19 ICU plurals landed in `1b01bda`; non-English inflected lexicons remain post-M14 translation work); trial and campaign-speech scenes (G-19, G-45 — landed in `c97f2c5`, `f7a15bb`, `c0a05fb`).
+
+---
+
+## 7. Closure Ledger (2026-12-13) & Genuinely Remaining Future Work
+
+### 7.1 Major Verified Closures (`HEAD` `4bb75ba` + 27-gate CI)
+
+| Gap / Pillar | Commit SHA | Verified Proof |
+|---|---|---|
+| **`G-26` / `JOB-034` Audio Pack** | `9519539` | `146/146` real stereo 44.1 kHz MP3s on disk, `100%` coverage across all 7 required domains, `0` missing, `0` errors/warnings in `audio_audit --strict`; `310/310` Godot audio tests + `19/19` `audio_audit` pytest PASS |
+| **Gap #10 Runtime `ConfigOverrideValidator` & `G-48` `CalendarSeasonHud`** | `51605ea` | `275` world knobs + `35` client prefs validated at boot/reload with Rule 10 non-host protection + live 4-season/lunar/observance `CalendarSeasonHud` across 14 `UiSkin` variants (`28/28` PASS) |
+| **`G-35` Localisation String-Table Readiness** | `1b01bda` | `L10nStringTable` (`game/core/l10n_string_table.gd`) + `375` canonical keys (`19` ICU plurals) + `+35%` pseudo-locale stress audit (`28/28` PASS, `0` clipping) |
+| **Windows Standalone Release Packaging & Smoke Kit** | `abda4aa` | `game/export_presets.cfg`, `tools/release_pkg/verify_release_readiness.py --strict`, `tools/release_pkg/build_windows_release.ps1` (verified E2E `RealmGDX.exe` + `.pck` + `MANIFEST.sha256` + `--check-boot` exit `0`), `24/24` smoke gates + `14/14` `release_pkg` pytest (enforced as CI gates 26–27 in `tools/ci/data_tools_ci.sh`) |
+| **`G-32` First-10-Minutes Onboarding & Inn Backlog Bug Fixes** | `16f0d85` | `OpeningArrivalDirector`, Gallows Hill vista (`content.dark_places` gated), `< 100 m` MatterSim props, Marta dialogue camera fixed (`2.30 m` clean front-facing two-shot, `121/121` twoshot PASS), world prompts & Arrival Horizon strictly hidden behind Pause Menu & modals (`28/28` G-32 + `256` regression assertions PASS) |
+| **Playable Live Wiring Wave 5 (`LivingValley`)** | `1836636` | `811` live `WorldCodex` entries across `10` chapters, `70` registered `DevConsole` subsystems, `5` grounded `LivingValley` Guild Waystones, live `CalendarSeasonHud`, live `ConfigOverrideValidator`, live `146/146` `SoundBank`/`WorldAudioBridge` (`36/36` PASS) |
+| **Core Pillar: Tactile Combat Feel & 146-SFX Choreography** | `5a78e4b` | `game/combat/feel/`: hitstop, poise-break, telegraphed duels & 146-SFX spatial audio (`49/49` PASS) |
+| **Core Pillar: Living Biome Wildlife Ecology & Spoor** | `49c8706` | `game/monsters/ecology/`: predator-prey food-webs, downwind scent & hunter tracking spoor (`37/37` PASS) |
+| **Core Pillar: Wilderness Campcraft & 3-Watch Night Rotation** | `27226a3` | `game/travel/campcraft/`: bivouac site physics, 8-recipe hearth alchemy, whetstone gear care & 3-watch night rotation (`46/46` PASS) |
+| **Core Pillar: Companion Retinue Loyalty & Tactical Formations** | `d65f4f2` (`fa1798a`) | `game/people/retinue/`: campfire bonds, sworn loyalty arcs, personal quest hooks & formation morale (`37/37` PASS) |
+| **Core Pillar: Master Lockpicking, Trap-Disarming & Heist Acoustics** | `4bb75ba` (`7d5a0f3`) | `game/stealth/heists/`: lockpicking physics, trap disarming, floor acoustics & watch-patrol vault heists (`40/40` PASS) |
+| **M7–M14 Milestones, 132/132 Unified Structures & Post-M14 Systems** | `69af822`, `138d6ca`, `993284b`, `5d3af8f`, `6f66fb6`, `9affb7f`, `03828a8`, `a804367`, `2064cdd`, `e2e381c`, `c0a05fb`, `9412483`, `2ebf984`, `000faa2`, `fae4454`, `4ab2968`, `4b73d3b` | Complete M7–M14 implementation in `game/`, `132/132` Unified Structure Registry (`17/17`), Chronicle S11 `<= 4.0 s` met (`3.832 s` @ 6T), Post-M14 Steampunk (`26/26`), Deep Living-World (`47/47`), Local Lockstep Co-op (`130/130`), Grand 30-Gate Full-Game E2E Audit (`30/30` + 14-day soak) |
+
+### 7.2 Genuinely Remaining Future Work (Honest Open Queue)
+- **Post-M14 multi-language human translations (`G-35` shipping phase):** Human translations of `data/l10n/ui_en.json` (`375` keys) and non-English inflected dialogue lexicons beyond English + `+35%` pseudo-locale verification.
+- **Release-template C++ GDExtension compilation (`scons`):** Compiling `target=template_release` Windows `x86_64` DLLs for `realm_voxel` (and `chronicle`) so `tools/release_pkg/build_windows_release.ps1 -Mode release -StrictReleaseDll` packages pure release binaries rather than staging the checked-in `template_debug` DLLs.
+- **Steam / itch.io storefront packaging & publishing:** Store depots/manifests, Windows Authenticode code signing, launcher/store metadata, and optional Steamworks achievements/cloud-save SDK hooks (plus formal written friend attribution permission before commercial release, `G-42`).
+- **Steamworks / WAN internet multiplayer networking (`G-43` shipping phase):** Online relay/NAT traversal, authentication, and internet transport built atop the verified local deterministic lockstep/delta-sync layer (`game/net/`, `fae4454`).
+- **Optional balance sidecar telemetry (`G-40`) & housekeeping:** Opt-in local player-session balance log beside saves (beyond existing E2E soak/audit digests), optional commercial/studio voice/music re-recording over the deterministic `146/146` DSP MP3 pack, and archiving retired `spikes/` after owner sign-off.
