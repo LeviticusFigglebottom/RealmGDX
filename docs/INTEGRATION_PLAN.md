@@ -13,11 +13,11 @@
 | `spikes/m4_dungeon` | M4 | 4 | actors/player (1), combat (9), core/commands (5), rendering (2), rig (6), scenes (1), surfaces (2), world (17) | realm_voxel@2719b496aca7 | `swim` | 31 (see clashes table) | binary-delta (RigActor); 3 to_dict/from_dict | 18 |
 | `spikes/m4_quests` | M4 | 7 | core (1) | chronicle@157772d4c41b | none | `DataRoot` | json-snapshot (ValleySave), rlmsave (ValleySave), tag:realm-m4-player-quest-log (PlayerQuestLog), tag:realm-m4-quest-director (QuestDirector); 2 to_dict/from_dict | 12 |
 | `spikes/m4_structures` | M4 | 3 | world (18) | realm_voxel@2719b496aca7 | none | 13 (see clashes table) | none; 2 to_dict/from_dict | 0 |
-| `spikes/m5_bestiary` | M5 | 6 | none | realm_voxel@2719b496aca7 | none | none | none; 2 to_dict/from_dict | 4 |
-| `spikes/m5_crafting` | M5 | 6 | none | none (pure GDScript) | none | none | json-snapshot (ItemLedger); 1 to_dict/from_dict | 4 |
+| `spikes/m5_bestiary` | M5 | 0 | monsters (6) | realm_voxel@2719b496aca7 | none | `LairSim`, `MonsterAI`, `MonsterData`, `MonsterPalette`, `MonsterRigBuilder`, `SimReactor` | none; 2 to_dict/from_dict | 4 |
+| `spikes/m5_crafting` | M5 | 1 | crafting (5) | none (pure GDScript) | `add_container`, `add_loot_hoard`, `assay_material`, `brew_potion`, `cook_dish`, `corrode_item`, `equip_item`, `forge_item`, `name_item`, `observe_npc_craft`, `record_slay`, `remove_from_container`, `repair_item`, `save_pattern`, `set_discovery_mode`, `store_in_container`, `transfer_item`, `unequip_item`, `wear_item` | `CraftProfile`, `CraftingData`, `ItemLedger`, `ItemModel`, `LootRoller` | json-snapshot (ItemLedger); 1 to_dict/from_dict | 4 |
 | `spikes/m5_dungeons` | M5 | 4 | core/commands (5), rendering (1), rig (2), scenes (1), world (16) | realm_voxel@2719b496aca7 | `swim` | 19 (see clashes table) | json-snapshot (DungeonMechanics); 3 to_dict/from_dict | 12 |
 | `spikes/m5_quests_director` | M5 | 6 | none | chronicle@157772d4c41b | none | none | json-snapshot (SituationDensityDirector), tag:realm-m5-beat-engine (M5BeatEngine), tag:realm-m5-density-director (SituationDensityDirector); 2 to_dict/from_dict | 6 |
-| `spikes/m5_stealth_gather` | M5 | 7 | none | realm_voxel@2719b496aca7 | none | none | json-snapshot (SgSession); 4 to_dict/from_dict | 20 |
+| `spikes/m5_stealth_gather` | M5 | 1 | gather (4), stealth (2) | realm_voxel@2719b496aca7 | none | `DigMine`, `ForageHunt`, `PickpocketSim`, `SgData`, `SgSession`, `StealthSim` | json-snapshot (SgSession); 4 to_dict/from_dict | 20 |
 | `spikes/m5_structures` | M5 | 4 | world (18) | realm_voxel@2719b496aca7 | none | 13 (see clashes table) | none; 2 to_dict/from_dict | 0 |
 | `spikes/m6_new_game` | M6 | 5 | none | chronicle@157772d4c41b | none | `M6DataRoot` | tag:realm-config (M6SchemaConfig) | 2 |
 | `spikes/m6_notables_v2` | M6 | 4 | none | chronicle@157772d4c41b | none | `M6DataRoot` | json-snapshot (NotablesV2Sim), json-snapshot (PoliticalActions); 2 to_dict/from_dict | 11 |
@@ -31,11 +31,30 @@
 
 | Command | Problem | Where |
 |---|---|---|
+| `add_container` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `add_loot_hoard` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `assay_material` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `brew_potion` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `cook_dish` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `corrode_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `equip_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `forge_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `name_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `observe_npc_craft` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `record_slay` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `remove_from_container` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `repair_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `save_pattern` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `set_discovery_mode` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `store_in_container` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `swim` | same name: owned by different modules | game (register, BUBBLE); spikes/m4_dungeon (builtin, BUBBLE); spikes/m4_dungeon (register, BUBBLE); spikes/m5_dungeons (builtin, BUBBLE) |
-| `equip_item` | overlaps equip: 'equip_item' (spikes/m5_crafting) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m5_crafting (dispatch, local) |
+| `transfer_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `unequip_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `wear_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
+| `equip_item` | overlaps equip: 'equip_item' (game, spikes/m5_crafting) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `market_buy` | overlaps buy: 'market_buy' (spikes/m4_dungeon) looks like 'buy' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `market_sell` | overlaps sell: 'market_sell' (spikes/m4_dungeon) looks like 'sell' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
-| `observe_npc_craft` | overlaps craft: 'observe_npc_craft' (spikes/m5_crafting) looks like 'craft' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m5_crafting (dispatch, local) |
+| `observe_npc_craft` | overlaps craft: 'observe_npc_craft' (game, spikes/m5_crafting) looks like 'craft' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `pay_fine` | overlaps pay: 'pay_fine' (spikes/m4_dungeon) looks like 'pay' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `sleep_rest` | overlaps rest: 'sleep_rest' (spikes/m4_dungeon) looks like 'rest' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 
@@ -56,9 +75,12 @@
 | `CottageCondition` | 2 | cottages, hamlet |
 | `CottageGrammar` | 2 | cottages, hamlet |
 | `CottageInterior` | 4 | cottages*, game, hamlet*, m4_structures*, m5_structures*, nav, rig |
+| `CraftProfile` | 2 | game, m5_crafting* |
+| `CraftingData` | 2 | game, m5_crafting* |
 | `Crawlers` | 2 | game, hamlet*, perf, rig, world |
 | `CultureDress` | 2 | hamlet, villagers |
 | `DataRoot` | 2 | game, m4_quests* |
+| `DigMine` | 2 | game, m5_stealth_gather* |
 | `DungeonBuilder` | 4 | game, hamlet, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav, perf*, rig, world* |
 | `DungeonInn` | 3 | game, hamlet, m4_structures*, m5_structures*, nav, perf*, rig, world* |
 | `DungeonKit` | 5 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav, perf, rig, world |
@@ -66,22 +88,32 @@
 | `FireResponse` | 2 | game, hamlet* |
 | `Flora` | 3 | game, hamlet*, m4_structures, m5_structures, nav, perf*, rig, world* |
 | `Flyers` | 2 | game, hamlet*, perf, rig, world |
+| `ForageHunt` | 2 | game, m5_stealth_gather* |
 | `GameCommand` | 2 | game, hamlet*, m4_dungeon*, m5_dungeons* |
 | `GoblinPriestBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `HitSweeper` | 2 | game, hamlet, m4_dungeon, rig* |
 | `Hurtbox` | 2 | game, hamlet, m4_dungeon, rig* |
 | `InnkeeperBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `InteriorHost` | 5 | cottages*, game, hamlet*, m4_dungeon, m4_structures*, m5_structures*, nav, rig |
+| `ItemLedger` | 2 | game, m5_crafting* |
+| `ItemModel` | 2 | game, m5_crafting* |
+| `LairSim` | 2 | game, m5_bestiary* |
+| `LootRoller` | 2 | game, m5_crafting* |
 | `M4BiomeData` | 2 | m4_structures, m5_structures |
 | `M6DataRoot` | 2 | m6_new_game, m6_notables_v2 |
 | `M7DataRoot` | 2 | m7_craft_crime, m7_progression |
 | `Masonry` | 3 | cottages*, game, hamlet*, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav*, perf*, rig*, world* |
 | `MatterRegistry` | 2 | game, hamlet* |
 | `MatterView` | 2 | game, hamlet* |
+| `MonsterAI` | 2 | game, m5_bestiary* |
+| `MonsterData` | 2 | game, m5_bestiary* |
+| `MonsterPalette` | 2 | game, m5_bestiary* |
+| `MonsterRigBuilder` | 2 | game, m5_bestiary* |
 | `NeedsSim` | 2 | game, m4_dungeon* |
 | `NpcAssembler` | 2 | hamlet, villagers |
 | `NpcDummy` | 2 | game, hamlet, rig* |
 | `PatronBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
+| `PickpocketSim` | 2 | game, m5_stealth_gather* |
 | `PlanRng` | 3 | cottages, hamlet, villagers |
 | `PlayerController` | 3 | game, hamlet*, rig* |
 | `PrisonerBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
@@ -94,9 +126,13 @@
 | `RigParts` | 2 | game, hamlet, m4_dungeon, m5_dungeons, rig*, villagers |
 | `RigStyleDefaults` | 3 | game, hamlet, m4_dungeon*, rig* |
 | `RigWorld` | 3 | game, hamlet, m4_dungeon*, rig* |
+| `SgData` | 2 | game, m5_stealth_gather* |
+| `SgSession` | 2 | game, m5_stealth_gather* |
+| `SimReactor` | 2 | game, m5_bestiary* |
 | `SkeletonBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `SliceBuilder` | 2 | game, hamlet, nav, perf*, rig, world* |
 | `Spiders` | 2 | game, hamlet*, perf, rig, world |
+| `StealthSim` | 2 | game, m5_stealth_gather* |
 | `SwimController` | 2 | game, m4_dungeon* |
 | `TraderBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `VillagerBodyBuilder` | 2 | hamlet, villagers |
@@ -185,9 +221,9 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `CottageGrammar` | `game/world/grammar/cottage_grammar.gd` | `spikes/hamlet/grammar/cottage_grammar.gd` | cottages | new; 2 copies, 2 versions |
 | `CottageInterior` | `game/world/cottage_interior.gd` | `spikes/m5_structures/world/cottage_interior.gd` | cottages, hamlet, m4_structures, nav, rig | in game; 4 drifted spike copies |
 | `CottageShowcase` | stays a test project | `spikes/hamlet/grammar/showcase_24.gd` | cottages | new; 2 copies, 1 versions |
-| `CraftProfile` | `game/crafting/craft_profile.gd` | `spikes/m5_crafting/crafting/craft_profile.gd` | - | new |
+| `CraftProfile` | `game/crafting/craft_profile.gd` | `spikes/m5_crafting/crafting/craft_profile.gd` | - | in game; 1 drifted spike copy |
 | `CraftRng` | `game/core/rng.gd` | `spikes/m5_crafting/crafting/craft_rng.gd` | - | new |
-| `CraftingData` | `game/crafting/crafting_data.gd` | `spikes/m5_crafting/crafting/crafting_data.gd` | - | new |
+| `CraftingData` | `game/crafting/crafting_data.gd` | `spikes/m5_crafting/crafting/crafting_data.gd` | - | in game; 1 drifted spike copy |
 | `Crawlers` | `game/actors/critters/crawlers.gd` | `spikes/hamlet/actors/critters/crawlers.gd` | perf, rig, world | in game; 1 drifted spike copy |
 | `CrimeWitness` | `game/people/crime_witness.gd` | `spikes/hamlet/people/crime_witness.gd` | - | in game; spike copies identical |
 | `CritterModels` | `game/actors/critters/critter_models.gd` | `spikes/hamlet/actors/critters/critter_models.gd` | perf, rig, world | in game; spike copies identical |
@@ -198,7 +234,7 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `DataRoot` | `game/core/data_root.gd` | `spikes/m4_quests/core/data_root.gd` | - | in game; 1 drifted spike copy |
 | `DeedJudge` | `game/people/deed_judge.gd` | `spikes/hamlet/people/deed_judge.gd` | - | in game; spike copies identical |
 | `DefeatRules` | `game/combat/defeat_rules.gd` | `spikes/m4_dungeon/combat/defeat_rules.gd` | hamlet | in game; spike copies identical |
-| `DigMine` | `game/gather/dig_mine.gd` | `spikes/m5_stealth_gather/gather/dig_mine.gd` | - | new |
+| `DigMine` | `game/gather/dig_mine.gd` | `spikes/m5_stealth_gather/gather/dig_mine.gd` | - | in game; 1 drifted spike copy |
 | `DisguiseSim` | `game/crime/disguise_sim.gd` | `spikes/m7_craft_crime/crime/disguise_sim.gd` | - | new |
 | `DoorBuilder` | `game/world/door_builder.gd` | `spikes/m5_dungeons/world/door_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, world | in game; spike copies identical |
 | `Drips` | `game/rendering/drips.gd` | `spikes/rig/rendering/drips.gd` | perf, world | in game; spike copies identical |
@@ -220,7 +256,7 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `FireResponse` | `game/matter/fire_response.gd` | `spikes/hamlet/matter/fire_response.gd` | - | in game; 1 drifted spike copy |
 | `Flora` | `game/world/flora.gd` | `spikes/m5_structures/world/flora.gd` | hamlet, m4_structures, nav, perf, rig, world | in game; 3 drifted spike copies |
 | `Flyers` | `game/actors/critters/flyers.gd` | `spikes/hamlet/actors/critters/flyers.gd` | perf, rig, world | in game; 1 drifted spike copy |
-| `ForageHunt` | `game/gather/forage_hunt.gd` | `spikes/m5_stealth_gather/gather/forage_hunt.gd` | - | new |
+| `ForageHunt` | `game/gather/forage_hunt.gd` | `spikes/m5_stealth_gather/gather/forage_hunt.gd` | - | in game; 1 drifted spike copy |
 | `GameCommand` | `game/core/commands/game_command.gd` | `spikes/m5_dungeons/core/commands/game_command.gd` | hamlet, m4_dungeon | in game; 3 drifted spike copies |
 | `GoblinPriestBuilder` | `game/world/goblin_priest_builder.gd` | `spikes/m5_dungeons/world/goblin_priest_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
 | `GrammarAdapter` | `game/world/hamlet/grammar_adapter.gd` | `spikes/hamlet/hamlet/grammar_adapter.gd` | - | new |
@@ -244,13 +280,13 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `InnSeed` | `game/people/inn_seed.gd` | `spikes/hamlet/people/inn_seed.gd` | - | in game; spike copies identical |
 | `InnkeeperBuilder` | `game/world/innkeeper_builder.gd` | `spikes/m5_dungeons/world/innkeeper_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
 | `InteriorHost` | `game/world/interior_host.gd` | `spikes/m5_structures/world/interior_host.gd` | cottages, hamlet, m4_dungeon, m4_structures, nav, rig | in game; 4 drifted spike copies |
-| `ItemLedger` | `game/crafting/item_ledger.gd` | `spikes/m5_crafting/crafting/item_ledger.gd` | - | new |
-| `ItemModel` | `game/crafting/item_model.gd` | `spikes/m5_crafting/crafting/item_model.gd` | - | new |
+| `ItemLedger` | `game/crafting/item_ledger.gd` | `spikes/m5_crafting/crafting/item_ledger.gd` | - | in game; 1 drifted spike copy |
+| `ItemModel` | `game/crafting/item_model.gd` | `spikes/m5_crafting/crafting/item_model.gd` | - | in game; 1 drifted spike copy |
 | `KitHost` | `game/world/dungeon_builder.gd` | `spikes/cottages/world/kit_host.gd` | - | new |
-| `LairSim` | `game/monsters/lair_sim.gd` | `spikes/m5_bestiary/bestiary/lair_sim.gd` | - | new |
+| `LairSim` | `game/monsters/lair_sim.gd` | `spikes/m5_bestiary/bestiary/lair_sim.gd` | - | in game; 1 drifted spike copy |
 | `LightPool` | `game/rendering/light_pool.gd` | `spikes/m4_dungeon/rendering/light_pool.gd` | perf, rig, world | in game; spike copies identical |
 | `LightningFX` | `game/rendering/weather/lightning_fx.gd` | `spikes/rig/rendering/weather/lightning_fx.gd` | perf, world | in game; spike copies identical |
-| `LootRoller` | `game/crafting/loot_roller.gd` | `spikes/m5_crafting/crafting/loot_roller.gd` | - | new |
+| `LootRoller` | `game/crafting/loot_roller.gd` | `spikes/m5_crafting/crafting/loot_roller.gd` | - | in game; 1 drifted spike copy |
 | `M4BiomeData` | `game/world/structures/m4_biome_data.gd` | `spikes/m5_structures/builders/m4_biome_data.gd` | m4_structures | new; 2 copies, 2 versions |
 | `M4Ops` | `game/world/structures/ops/m4_ops.gd` | `spikes/m4_structures/ops/m4_ops.gd` | - | new |
 | `M4StructureBuilder` | `game/world/structures/m4_structure_builder.gd` | `spikes/m4_structures/builders/m4_structure_builder.gd` | - | new |
@@ -290,10 +326,10 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `MissionDungeonBuilder` | `game/world/dungeon/mission_dungeon_builder.gd` | `spikes/m5_dungeons/dungeons/mission_dungeon_builder.gd` | - | new |
 | `MissionGraph` | `game/world/dungeon/mission_graph.gd` | `spikes/m5_dungeons/dungeons/mission_graph.gd` | - | new |
 | `MissionLint` | `game/world/dungeon/mission_lint.gd` | `spikes/m5_dungeons/dungeons/mission_lint.gd` | - | new |
-| `MonsterAI` | `game/monsters/monster_ai.gd` | `spikes/m5_bestiary/bestiary/monster_ai.gd` | - | new |
-| `MonsterData` | `game/monsters/monster_data.gd` | `spikes/m5_bestiary/bestiary/monster_data.gd` | - | new |
-| `MonsterPalette` | `game/monsters/monster_palette.gd` | `spikes/m5_bestiary/bestiary/monster_palette.gd` | - | new |
-| `MonsterRigBuilder` | `game/monsters/monster_rig_builder.gd` | `spikes/m5_bestiary/bestiary/monster_rig_builder.gd` | - | new |
+| `MonsterAI` | `game/monsters/monster_ai.gd` | `spikes/m5_bestiary/bestiary/monster_ai.gd` | - | in game; 1 drifted spike copy |
+| `MonsterData` | `game/monsters/monster_data.gd` | `spikes/m5_bestiary/bestiary/monster_data.gd` | - | in game; 1 drifted spike copy |
+| `MonsterPalette` | `game/monsters/monster_palette.gd` | `spikes/m5_bestiary/bestiary/monster_palette.gd` | - | in game; 1 drifted spike copy |
+| `MonsterRigBuilder` | `game/monsters/monster_rig_builder.gd` | `spikes/m5_bestiary/bestiary/monster_rig_builder.gd` | - | in game; 1 drifted spike copy |
 | `NavHelpers` | `game/world/nav/nav_helpers.gd` | `spikes/hamlet/nav/nav_helpers.gd` | nav | new; 2 copies, 1 versions |
 | `NeedsSim` | `game/surfaces/needs_sim.gd` | `spikes/m4_dungeon/surfaces/needs_sim.gd` | - | in game; 1 drifted spike copy |
 | `NotablesV2Sim` | `game/people/notables/notables_v2_sim.gd` | `spikes/m6_notables_v2/notables/notables_v2_sim.gd` | - | new |
@@ -307,7 +343,7 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `PeopleRng` | `game/people/people_rng.gd` | `spikes/hamlet/people/people_rng.gd` | - | in game; spike copies identical |
 | `PeopleSim` | `game/people/people_sim.gd` | `spikes/hamlet/people/people_sim.gd` | - | in game; spike copies identical |
 | `PersonStore` | `game/people/person_store.gd` | `spikes/hamlet/people/person_store.gd` | - | in game; spike copies identical |
-| `PickpocketSim` | `game/stealth/pickpocket.gd` | `spikes/m5_stealth_gather/stealth/pickpocket.gd` | - | new |
+| `PickpocketSim` | `game/stealth/pickpocket.gd` | `spikes/m5_stealth_gather/stealth/pickpocket.gd` | - | in game; 1 drifted spike copy |
 | `PlanRng` | `game/core/rng.gd` | `spikes/hamlet/grammar/plan_rng.gd` | cottages, villagers | new; 3 copies, 3 versions |
 | `PlayerController` | `game/actors/player/player_controller.gd` | `spikes/hamlet/actors/player/player_controller.gd` | rig | in game; 2 drifted spike copies |
 | `PlayerQuestLog` | `game/quests/player_quest_log.gd` | `spikes/m4_quests/quests/player_quest_log.gd` | - | new |
@@ -330,17 +366,17 @@ Identical copies (no conflict, just delete the spare copies): 57 class_names: `A
 | `RigStyleDefaults` | `game/rig/rig_style_defaults.gd` | `spikes/m4_dungeon/rig/rig_style_defaults.gd` | hamlet, rig | in game; 2 drifted spike copies |
 | `RigVillage` | `game/actors/player/rig_village.gd` | `spikes/hamlet/actors/player/rig_village.gd` | - | in game; spike copies identical |
 | `RigWorld` | `game/rig/rig_world.gd` | `spikes/m4_dungeon/rig/rig_world.gd` | hamlet, rig | in game; 2 drifted spike copies |
-| `SgData` | `game/gather/gather_data.gd` | `spikes/m5_stealth_gather/core/sg_data.gd` | - | new |
+| `SgData` | `game/gather/sg_data.gd` | `spikes/m5_stealth_gather/core/sg_data.gd` | - | in game; 1 drifted spike copy |
 | `SgRng` | `game/core/rng.gd` | `spikes/m5_stealth_gather/core/sg_rng.gd` | - | new |
-| `SgSession` | `game/core/game_session.gd` | `spikes/m5_stealth_gather/core/sg_session.gd` | - | new |
-| `SimReactor` | `game/monsters/sim_reactor.gd` | `spikes/m5_bestiary/bestiary/sim_reactor.gd` | - | new |
+| `SgSession` | `game/gather/sg_session.gd` | `spikes/m5_stealth_gather/core/sg_session.gd` | - | in game; 1 drifted spike copy |
+| `SimReactor` | `game/monsters/sim_reactor.gd` | `spikes/m5_bestiary/bestiary/sim_reactor.gd` | - | in game; 1 drifted spike copy |
 | `SimpleCraftSim` | `game/crafting/simple_craft_sim.gd` | `spikes/m7_craft_crime/craft/simple_craft_sim.gd` | - | new |
 | `SiteSource` | `game/world/hamlet/site_source.gd` | `spikes/hamlet/hamlet/site_source.gd` | - | new |
 | `SituationDensityDirector` | `game/quests/density_director.gd` | `spikes/m5_quests_director/quests/density_director.gd` | - | new |
 | `SkeletonBuilder` | `game/world/skeleton_builder.gd` | `spikes/m5_dungeons/world/skeleton_builder.gd` | hamlet, m4_dungeon, nav, perf, rig, villagers, world | in game; 2 drifted spike copies |
 | `SliceBuilder` | `game/world/slice_builder.gd` | `spikes/hamlet/world/slice_builder.gd` | nav, perf, rig, world | in game; 2 drifted spike copies |
 | `Spiders` | `game/actors/critters/spiders.gd` | `spikes/hamlet/actors/critters/spiders.gd` | perf, rig, world | in game; 1 drifted spike copy |
-| `StealthSim` | `game/stealth/stealth_sim.gd` | `spikes/m5_stealth_gather/stealth/stealth_sim.gd` | - | new |
+| `StealthSim` | `game/stealth/stealth_sim.gd` | `spikes/m5_stealth_gather/stealth/stealth_sim.gd` | - | in game; 1 drifted spike copy |
 | `StreamWalker` | stays a test project | `spikes/stream/actors/walker.gd` | - | new |
 | `SurfaceConditions` | `game/world/surface_conditions.gd` | `spikes/hamlet/world/surface_conditions.gd` | nav, perf, rig, world | in game; spike copies identical |
 | `SwimController` | `game/surfaces/swim_controller.gd` | `spikes/m4_dungeon/surfaces/swim_controller.gd` | - | in game; 1 drifted spike copy |

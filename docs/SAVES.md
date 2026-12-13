@@ -327,6 +327,15 @@ folders) to a chunk.
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
+| `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
+| `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
+| `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
+| `game/gather/forage_hunt.gd` | `GATH` | mixed | forage nodes, wildlife tracks, and gathering cooldowns |
+| `game/gather/sg_session.gd` | `ENVELOPE` | - | composite: `BUBL/STLH`, `GATH`, `VOXD` |
+| `game/monsters/lair_sim.gd` | `LAIR` | mixed | shared lairs/raids (255) + per-slot discovery/clear ledgers |
+| `game/monsters/monster_ai.gd` | `BUBL/MNST` | world | active bubble monster state |
+| `game/stealth/pickpocket.gd` | `BUBL/STLH` | world | stealth pickpocket state; crime records leave as Deeds |
+| `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
 | `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
 | `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
 | `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`) |
