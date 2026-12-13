@@ -331,6 +331,11 @@ folders) to a chunk.
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |
 | `game/people/notables/political_actions.gd` | `NOTB` | mixed | shared notables sim (255) + per-slot political ledgers |
+| `game/travel/m8_economy_siege.gd` | `ECON` | mixed | shared fortifications/markets/embargoes (255) + per-slot banking/bounties |
+| `game/travel/m8_session.gd` | `ENVELOPE` | - | composite: `TRVL`, `ECON`, `WARB`, `RSCH` |
+| `game/travel/region_schedules.gd` | `RSCH` | world | sparse `actor_override` and `last_tick` only |
+| `game/travel/travel_sim.gd` | `TRVL` | mixed | shared world travel state + per-slot mounts/ferries/encounters |
+| `game/travel/warband_battle.gd` | `WARB` | world | active warband battle state |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
