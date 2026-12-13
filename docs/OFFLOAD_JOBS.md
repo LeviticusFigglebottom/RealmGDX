@@ -91,7 +91,7 @@
 
 ### JOB-033: `surfacing-coverage` — Make sure every deed and world event reaches the player somehow
 - **ID:** `JOB-033`
-- **Status:** `in-review`
+- **Status:** `in-review` (PR #28: https://github.com/LeviticusFigglebottom/RealmGDX/pull/28)
 - **Goal:** A table mapping each Deed kind, Situation stage change and major world event (price shock, raid, succession, war, building burned or rebuilt) to the channels where a player can notice it: dialogue, rumour, notice board, price board, Chronicle page, "news on arrival", on-screen notice, voxel change. A lint that fails when something has no non-dialogue channel, and reports channels that nothing feeds.
 - **Owned files/dirs:** `data/surfacing/channels.json` (new), `tools/surfacing_lint/**` (new), `docs/SURFACING.md` (new).
 - **Acceptance:**
