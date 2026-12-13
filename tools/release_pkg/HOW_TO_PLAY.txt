@@ -1,0 +1,228 @@
+================================================================================
+                    REALM: LIVING WORLD  (RealmGDX)
+             Windows Standalone Playable Slice — Quick-Start Guide
+================================================================================
+
+  "A realm that remembers what happened in it."
+
+Welcome to REALM: Living World (RealmGDX), a living-history voxel RPG powered
+by the native C++ Chronicle history engine and realm_voxel world engine.
+
+Keep this entire folder intact when moving or copying it. RealmGDX.exe loads
+its game data from the sibling data\ folder and its native C++ libraries from
+chronicle*.dll and realm_voxel*.dll right next to the executable.
+
+--------------------------------------------------------------------------------
+1. HOW TO LAUNCH
+--------------------------------------------------------------------------------
+
+Standard Launch (Recommended):
+  - Double-click  PLAY_REALMGDX.bat   (clean one-click launcher, no console window)
+  - OR double-click  RealmGDX.exe     directly
+
+Both open the unified Main Menu with live dusk valley backdrop, Continue / Load
+Game, New Game Wizard, all 4 Playable Realms, Illustrated World Codex, Co-op
+Lobby, Settings, and Credits.
+
+Command-Line Launch (PowerShell / Command Prompt):
+  You can jump straight into any realm or resume your latest chronicle save.
+  (Godot expects `--` before game flags when invoking RealmGDX.exe directly;
+  PLAY_REALMGDX.bat adds `--` automatically for convenience.)
+
+  PLAY_REALMGDX.bat --scene valley     Jump directly into The Living Valley
+  PLAY_REALMGDX.bat --scene hamlet     Jump directly into Belorgard Hamlet
+  PLAY_REALMGDX.bat --scene inn        Jump directly into The Sunken Flagon Inn
+  PLAY_REALMGDX.bat --scene dungeon    Jump directly into Sunken Vault Dungeon
+  PLAY_REALMGDX.bat --continue         Resume your latest valid .rlmsav chronicle
+
+  Direct RealmGDX.exe equivalents:
+  RealmGDX.exe -- --scene valley
+  RealmGDX.exe -- --scene hamlet
+  RealmGDX.exe -- --scene inn
+  RealmGDX.exe -- --scene dungeon
+  RealmGDX.exe -- --continue
+  RealmGDX.exe -- --load <path\to\save.rlmsav>
+  RealmGDX.exe --headless -- --check-boot   (Fast headless startup diagnostics)
+
+--------------------------------------------------------------------------------
+2. WHAT'S IN THIS PLAYABLE SLICE
+--------------------------------------------------------------------------------
+
+Four Playable Realms (all accessible directly from the Main Menu):
+
+  1) THE LIVING VALLEY  (--scene valley)
+     The flagship Chronicle-driven open valley. Explore living settlements,
+     visit 5 grounded Guild & Civic Waystones around the Village Green, track
+     live market prices & rumours, trigger deeds that ripple into Chronicle
+     history, descend into the dungeon portal, inspect the 4-Season Lunar
+     Almanac, browse the Illustrated World Codex, and open the 10-Screen Realm
+     Hub.
+
+  2) BELORGARD HAMLET  (--scene hamlet)
+     A full Chronicle-stamped Hearthfolk settlement populated by physical
+     residents following daily schedules (Morning Home, Commute, Work Hours,
+     Market Green). Toggle between Control history and Year-20 Fire history
+     to see how past events physically scar the town and its people.
+
+  3) THE SUNKEN FLAGON INN  (--scene inn)
+     An intimate evening vertical slice inside the Sunken Flagon tavern: nine
+     regulars with traits, memory, barks, and topic dialogue; melee combat;
+     elemental voxel matter magic (Flame, Tide, Storm) over a live burnable
+     MatterSim region; firefighting water butt; and the full crime chain.
+
+  4) SUNKEN VAULT DUNGEON  (--scene dungeon)
+     An atmospheric torchlit and sun-shafted voxel dungeon vault featuring
+     environmental mechanisms, rotating rune dials, sluices, secret vaults,
+     and a toggleable free-fly inspection camera.
+
+Main Menu Features:
+  - New Game (Watch History First): 5-step Chronicle Wizard — pick a Theme
+    (Fantasy, Prehistoric, Steampunk), choose one of 6 World Presets & Seed,
+    customize 275 World Rules, Watch History unfold live on the Chronicle map
+    with causal why() event cards, and pick your starting Settlement & Origin.
+  - Continue / Load Game: Automatically discovers, validates, and loads
+    Format-3 .rlmsav chronicles while safely quarantining damaged files.
+  - Illustrated World Codex: 10-chapter, 800+ entry living encyclopaedia of
+    biomes, wildlife, architecture, heraldry, institutions, craftworks, civic
+    livelihoods, and seasonal almanac lore.
+  - Co-op Lobby: Multiplayer-ready per-slot lobby preview (strictly slot-scoped
+    state with zero singletons).
+  - Settings: 35 live preferences across Audio, Controls (full keybind
+    remapping), Display, Accessibility (text size, hold-to-toggle, CVD-safe
+    skins), and Gameplay/Save.
+
+--------------------------------------------------------------------------------
+3. CONTROLS CHEAT SHEET
+--------------------------------------------------------------------------------
+
+All 79 canonical input actions can be inspected or remapped in Settings ->
+Controls (and support Gamepad play as well).
+
+  MOVEMENT & POSTURE
+    W / A / S / D          Move Forward / Left / Back / Right
+    Shift                  Sprint
+    C  or  Ctrl            Crouch / Sneak
+    Space                  Jump / Mantle over ledges
+    X                      Sit / Stand
+
+  CAMERA
+    Mouse                  Look / Aim
+    V                      Toggle 1st-Person / 3rd-Person Camera
+    Mouse Wheel Up / Down  Zoom 3rd-Person Camera In / Out
+    Arrow Keys             Keyboard Look / Directional Combat Aim
+
+  COMBAT & MAGIC
+    Left Click             Attack (Tap = Light combo, Hold = Heavy swing)
+    Middle Click           Dedicated Heavy Attack
+    Right Click            Block / Parry / Directional Guard
+    Alt                    Dodge
+    F                      Shove / Bash
+    Q                      Swap Weapon Set
+    R                      Cycle Stance (Guard -> Flow -> Press)
+    1 / 2 / 3              Select Stance directly (Guard / Flow / Press)
+    Y (Hold 1s)            Yield / Surrender in Combat
+    G                      Cast Selected Spell (Ranged Bolt)
+    H                      Cast Selected Spell (Close Touch)
+    4 / 5 / 6              Quick Spell Slots (Flame / Tide / Storm)
+    Tab                    Spell & Belt Radial (or Free-Cam in Dungeon/Photo)
+
+  WORLD INTERACTION & WAYSTONES
+    E                      Interact / Talk / Doors / Market / Village Green
+                           Waystones (5 Guild, Civic, Admiralty, Assize &
+                           Apothecary Waystones)
+    N                      Rest / Pass Time
+    Z                      Companion Order (Hold / Follow / Charge)
+    T                      Cycle Time of Day (Hamlet) / Pickpocket (Inn)
+
+  10-SCREEN REALM HUB, CODEX, ALMANAC & OVERLAYS
+    J                      Journal & Quests
+    I                      Inventory & Equipment
+    M                      Local & World Map (Atlas)
+    K                      Character Sheet
+    L                      Chronicle & Notices
+    Q / E  or  [ / ]       Switch Tabs inside the 10-Screen Realm Hub
+                           (Tier 1: J Journal, I Inventory, M Map, B Market,
+                            C Crafting, L Chronicle | Tier 2: K Character,
+                            P Companions, O Council, U Crime)
+    B                      Open Chronicle Book (The Living Valley)
+    O                      World Codex (also via Main Menu, Pause Menu [Esc],
+                           Village Green Waystones [E], or `codex open`;
+                           opens Council tab inside the 10-Screen Hub)
+    T                      4-Season Lunar Almanac (toggle via the top-right
+                           Calendar ribbon button, Pause Menu [Esc], or
+                           `calendar almanac`; cycles Time of Day in Hamlet)
+    P                      Photo Mode (also via Pause Menu [Esc], Tab
+                           Free-Cam/Photo toggle, or `photo toggle`;
+                           opens Companions tab inside the 10-Screen Hub)
+    F8  (or Shift+W)       Chronicle Worldline View (The Living Valley)
+    F1 / F2 / F3           Living Valley Quick Deeds (Burn Granary / Deliver
+                           Grain / Defeat Bandit Captain); F1 = Controls Help
+                           in Inn
+    F4                     Enter / Exit Valley Dungeon Portal
+    F5                     Cycle Valley Hamlet / Toggle Hamlet Fire History /
+                           Quick Save (general)
+    F6                     Quick Save (.rlmsav in The Living Valley)
+    F9                     Quick Load latest Quick Save (.rlmsav)
+    `  (Backtick / Tilde)  Toggle Developer Console
+    F12                    Toggle Render Feature & GPU Telemetry Overlay
+    Esc                    Pause / System Menu (or close active screen)
+
+--------------------------------------------------------------------------------
+4. DEVCONSOLE SHOWCASE COMMANDS  (Press ` in any world scene)
+--------------------------------------------------------------------------------
+
+Press the backtick key (`) to open the Chronicle Dev Console. Use Tab for
+autocomplete and Up / Down arrows to browse command history.
+
+  help                     List all available built-in & world commands
+  pillars                  List all 70+ live registered living-world subsystems
+  pillar <id>              Inspect or trigger any subsystem (examples:
+                           pillar horology, pillar cathedrals, pillar shipyards,
+                           pillar judiciary, pillar medicine, pillar mint)
+  codex status             Inspect live Illustrated World Codex state & chapters
+  codex open               Open the Illustrated World Codex overlay
+  codex_stats              Full 10-chapter / 800+ entry Codex breakdown
+  calendar status          Inspect live 4-Season Calendar & Lunar Almanac state
+  calendar almanac         Toggle the 4-Season Lunar Almanac drawer
+  audio_audit verify       Audit all 146/146 on-disk MP3 cues & test UI foley
+  config_audit status      Inspect 275 world rules, 35 client prefs & validator
+  config_audit test_clamp  Run live clamping & unknown-key safety diagnostics
+  heraldry                 Inspect Chronicle realm & noble coats of arms
+  festivals                Inspect seasonal festivals, tourneys & bard ballads
+  weather <state>          Change live 3D weather (clear, rain, storm, snow,
+                           blizzard, fog, overcast, sandstorm, heatwave, auto)
+  photo toggle             Enter or exit M14 Photo Mode
+  skin <culture>           Switch UI skin live (hearthfolk, fjordfolk, dark...)
+  status                   Show active slot, Chronicle tick, and session status
+
+--------------------------------------------------------------------------------
+5. SAVE FILES, PREFERENCES & TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Save & Preference Locations (Windows):
+  - Chronicle Saves (Format-3 .rlmsav):
+      %APPDATA%\Godot\app_userdata\Realm\saves\
+  - Per-Slot Preferences & Custom Keybinds (stored separately from world saves):
+      %APPDATA%\Godot\app_userdata\Realm\
+  - Verify package integrity at any time against MANIFEST.sha256 in this folder.
+
+Quick Troubleshooting:
+  - "Missing Game Data" or startup error:
+      Make sure you extracted the ENTIRE ZIP archive before launching. Do not
+      run RealmGDX.exe from inside the ZIP preview window. The data\ folder,
+      RealmGDX.pck, chronicle*.dll, and realm_voxel*.dll must stay right beside
+      RealmGDX.exe.
+  - Graphics / Vulkan requirements:
+      RealmGDX uses Godot 4.8 Forward+ (Vulkan). Update your GPU drivers if you
+      encounter a black screen or Vulkan initialization warning.
+  - Mouse cursor trapped or invisible:
+      Press Esc to open the Pause Menu and release the mouse cursor cleanly.
+  - Reset custom keybinds or preferences:
+      Open Settings -> Controls / Gameplay, or remove the per-slot preference
+      files in %APPDATA%\Godot\app_userdata\Realm\ (your .rlmsav saves in
+      saves\ will not be touched).
+  - Run a fast automated self-check from PowerShell in this folder:
+      .\RealmGDX.exe --headless -- --check-boot
+
+Enjoy exploring REALM: Living World!
+================================================================================
