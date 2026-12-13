@@ -344,6 +344,8 @@ folders) to a chunk.
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
 | `game/world/dungeons/dungeon_grammar.gd` | `none:plan-cache` | - | §15.4 deterministic dungeon plan cache |
+| `game/world/dungeons/mission_graph.gd` | `none:plan-cache` | - | §15.4 deterministic M5 MissionGraph plan cache |
+| `game/world/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | shared dungeon mechanism states (255) + per-slot keyrings/discoveries |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |

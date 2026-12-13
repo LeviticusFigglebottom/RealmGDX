@@ -1,0 +1,1051 @@
+class_name CharacterScreen
+extends Control
+## M7 Character, Weapon Mastery, Faction Ranks & Personal Honours Screen
+## (docs/UI_STYLE.md §1–§4, docs/UI_SCREENS.md §4.7).
+##
+## Driven live by:
+##   - ProgressionWorld (`WeaponSkills` + `FactionLedger`) for `player_slot: int`
+##   - Optional `CommandBus` (`&"promote_rank"`, `&"invoke_rank_verb"`) + callbacks
+##   - Optional external personal honours list (e.g. from Chronicle deeds/titles)
+##
+## Strictly MULTIPLAYER_READY: bound explicitly to `player_slot: int` with ZERO player singletons.
+## Culture-Skin Rule: layout skeleton and tab order never change across skins;
+## only UiSkin theme (player origin culture or dark-place override) changes.
+
+signal skill_selected(player_slot: int, family_id: String)
+signal faction_selected(player_slot: int, faction_id: String)
+signal promotion_requested(player_slot: int, faction_id: String, result: Dictionary)
+signal rank_verb_invoked(player_slot: int, faction_id: String, verb_id: String, result: Dictionary)
+signal command_emitted(player_slot: int, cmd: GameCommand)
+
+const SkinLib := preload("res://ui/ui_skin.gd")
+
+const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"factions", &"honours"]
+
+const FAMILY_LABELS := {
+	"blade": "Blade",
+	"short": "Short",
+	"heavy": "Heavy",
+	"polearm": "Polearm",
+	"ranged": "Ranged",
+	"unarmed": "Unarmed",
+}
+
+const TIER_BADGES := {
+	"grandmaster": "★ GRANDMASTER",
+	"master": "◆ MASTER",
+	"journeyman": "● JOURNEYMAN",
+	"apprentice": "◇ APPRENTICE",
+	"novice": "· NOVICE",
+}
+
+const STRINGS := {
+	"ui.char.title": "Arms & Standing",
+	"ui.char.tab_overview": "Overview",
+	"ui.char.tab_skills": "Skills",
+	"ui.char.tab_factions": "Factions",
+	"ui.char.tab_honours": "Honours",
+	"ui.char.sec_skills": "WEAPON MASTERY · 6 FAMILIES",
+	"ui.char.sec_perks": "PERKS & MODIFIERS",
+	"ui.char.sec_factions": "FACTION RANKS & STANDING",
+	"ui.char.sec_honours": "PERSONAL HONOURS",
+	"ui.char.btn_promote": "PROMOTE RANK",
+	"ui.char.btn_invoke": "INVOKE VERB",
+	"ui.char.dummy_cap_hint": "Live combat builds mastery (training dummy capped at Lv 15).",
+	"ui.char.empty_world": "No character progression ledger is bound for this slot.",
+	"ui.char.empty_skills": "Unproven hand — fight live foes to build weapon mastery and unlock perks.",
+	"ui.char.empty_factions": "No faction records exist for this slot yet.",
+	"ui.char.empty_honours": "No personal honours yet — earn weapon mastery, faction rank, or deeds of note.",
+}
+
+var player_slot: int = 0
+var actor_id: int = 0
+var origin_culture: String = "clanfolk"
+var is_dark_place: bool = false
+var is_rot_site: bool = false
+var text_scale: float = 1.0
+var viewport_h_override: int = 0
+var apply_local_actions: bool = true
+
+var active_skin_id: String = "clanfolk"
+var active_rot_ground: bool = false
+var active_theme: Theme = null
+var active_spec: Dictionary = {}
+
+var _prog: ProgressionWorld = null
+var _command_bus: CommandBus = null
+var _seq_provider: Callable = Callable()
+var _on_promote_cb: Callable = Callable()
+var _extra_honours: Array[Dictionary] = []
+var _local_seq: int = 0
+
+var _active_tab: StringName = &"overview"
+var _selected_family: String = "blade"
+var _selected_faction: String = ""
+var _error_message: String = ""
+var _status_message: String = ""
+
+var _cached_display_name: String = ""
+var _cached_skills: Array[Dictionary] = []
+var _cached_factions: Array[Dictionary] = []
+var _cached_honours: Array[Dictionary] = []
+
+var _ui_built: bool = false
+var _frame: PanelContainer
+var _eyebrow_lbl: Label
+var _slot_badge_lbl: Label
+var _title_lbl: Label
+var _tab_buttons: Dictionary = {}        # StringName -> Button
+var _error_panel: PanelContainer
+var _error_lbl: Label
+var _left_sec_lbl: Label
+var _left_scroll: ScrollContainer
+var _left_list: VBoxContainer
+var _right_panel: PanelContainer
+var _right_scroll: ScrollContainer
+var _right_box: VBoxContainer
+
+
+static func tr_key(key: String) -> String:
+	return String(STRINGS.get(key, key))
+
+
+func _ready() -> void:
+	name = "CharacterScreen"
+	rotation = 0.0
+	_ensure_ui()
+	apply_skin(origin_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func bind(
+	p_player_slot: int,
+	p_prog: ProgressionWorld,
+	p_origin_culture: String = "clanfolk",
+	p_dark_place: bool = false,
+	p_rot_site: bool = false,
+	p_command_bus: CommandBus = null,
+	p_actor_id: int = 0,
+	p_extra_honours: Array = [],
+	p_on_promote_cb: Callable = Callable(),
+	p_seq_provider: Callable = Callable()
+) -> void:
+	player_slot = p_player_slot
+	_prog = p_prog
+	_command_bus = p_command_bus
+	_on_promote_cb = p_on_promote_cb
+	_seq_provider = p_seq_provider
+	actor_id = p_actor_id
+	if actor_id == 0 and _command_bus != null and _command_bus.slots != null and _command_bus.slots.is_active(player_slot):
+		actor_id = _command_bus.slots.person_of(player_slot)
+	_extra_honours.clear()
+	for h_v in p_extra_honours:
+		if h_v is Dictionary:
+			_extra_honours.append((h_v as Dictionary).duplicate(true))
+	origin_culture = p_origin_culture.strip_edges() if p_origin_culture.strip_edges() != "" else "clanfolk"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site
+	_error_message = ""
+	_status_message = ""
+	_ensure_ui()
+	apply_skin(origin_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
+	player_slot = p_slot
+	if p_actor_id >= 0:
+		actor_id = p_actor_id
+	elif _command_bus != null and _command_bus.slots != null and _command_bus.slots.is_active(player_slot):
+		actor_id = _command_bus.slots.person_of(player_slot)
+	_error_message = ""
+	_status_message = ""
+	refresh()
+
+
+func set_error(msg: String) -> void:
+	_error_message = msg.strip_edges()
+	_sync_error_banner()
+
+
+func clear_error() -> void:
+	_error_message = ""
+	_sync_error_banner()
+
+
+func get_error() -> String:
+	return _error_message
+
+
+func get_status_message() -> String:
+	return _status_message
+
+
+func get_active_tab() -> StringName:
+	return _active_tab
+
+
+func get_tab_order() -> Array[StringName]:
+	return TAB_ORDER.duplicate()
+
+
+func get_selected_family() -> String:
+	return _selected_family
+
+
+func get_selected_faction() -> String:
+	return _selected_faction
+
+
+func get_weapon_skills_summary() -> Array[Dictionary]:
+	return _cached_skills.duplicate(true)
+
+
+func get_factions_summary() -> Array[Dictionary]:
+	return _cached_factions.duplicate(true)
+
+
+func get_personal_honours() -> Array[Dictionary]:
+	return _cached_honours.duplicate(true)
+
+
+func get_unlocked_perk_ids(family_id: String = "") -> Array[String]:
+	var out: Array[String] = []
+	for s: Dictionary in _cached_skills:
+		if family_id != "" and String(s["family"]) != family_id:
+			continue
+		for pid_v in (s.get("unlocked_perks", []) as Array):
+			out.append(String(pid_v))
+	return out
+
+
+func apply_skin(
+	culture_id: String,
+	p_dark_place: bool = false,
+	p_rot_site: bool = false,
+	p_text_scale: float = -1.0,
+	p_viewport_h: int = 0
+) -> String:
+	_ensure_ui()
+	origin_culture = culture_id.strip_edges() if culture_id.strip_edges() != "" else "clanfolk"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site and p_dark_place
+	if p_text_scale > 0.0:
+		text_scale = p_text_scale
+	if p_viewport_h > 0:
+		viewport_h_override = p_viewport_h
+
+	var ctx := {
+		"origin_culture": origin_culture,
+		"is_dark_place": is_dark_place,
+		"dark_place": is_dark_place,
+		"is_rot_site": is_rot_site,
+		"rot_site": is_rot_site,
+	}
+	active_skin_id = SkinLib.resolve_skin_id("character", ctx)
+	active_rot_ground = active_skin_id == "dark" and SkinLib.is_rot_ground_context("character", ctx)
+	var vh: int = _effective_viewport_h()
+	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
+	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
+
+	theme = active_theme
+	_frame.theme = active_theme
+	_frame.rotation = 0.0
+	_update_header_text()
+	_render_current_view()
+	return active_skin_id
+
+
+func select_tab(tab_id: StringName) -> bool:
+	if not (tab_id in TAB_ORDER):
+		set_error("Unknown character section '%s'." % String(tab_id))
+		return false
+	_active_tab = tab_id
+	clear_error()
+	_render_current_view()
+	return true
+
+
+func select_family(family_id: String) -> bool:
+	if not (family_id in WeaponSkills.CANONICAL_FAMILIES):
+		set_error("Unknown weapon family '%s'." % family_id)
+		return false
+	_selected_family = family_id
+	clear_error()
+	_render_current_view()
+	skill_selected.emit(player_slot, family_id)
+	return true
+
+
+func select_faction(faction_id: String) -> bool:
+	for f: Dictionary in _cached_factions:
+		if String(f["faction_id"]) == faction_id:
+			_selected_faction = faction_id
+			clear_error()
+			_render_current_view()
+			faction_selected.emit(player_slot, faction_id)
+			return true
+	set_error("Unknown faction '%s'." % faction_id)
+	return false
+
+
+## Requests promotion in `faction_id` for `player_slot`, emitting `&"promote_rank"` on CommandBus.
+func request_promote_rank(faction_id: String = "") -> Dictionary:
+	if _prog == null or not _prog.has_slot(player_slot):
+		var err := "Character slot %d is not bound to ProgressionWorld." % player_slot
+		set_error(err)
+		return {"ok": false, "error": err}
+	var fid: String = faction_id if faction_id != "" else _selected_faction
+	if fid == "" or not _prog.faction_ledger.factions.has(fid):
+		var err2 := "Select a valid faction to request rank promotion."
+		set_error(err2)
+		return {"ok": false, "error": err2}
+
+	var args := {"faction": fid, "step_all": false}
+	var cmd: GameCommand = _make_command(&"promote_rank", args)
+	var bus_err: String = _submit_bus_command(cmd)
+	if bus_err != "":
+		set_error(bus_err)
+		return {"ok": false, "error": bus_err, "command": cmd}
+
+	var res: Dictionary = {"ok": true, "faction_id": fid}
+	if apply_local_actions:
+		res = _prog.faction_ledger.promote_rank(player_slot, fid, false, _prog.current_tick)
+	if _on_promote_cb.is_valid():
+		var cb_r: Variant = _on_promote_cb.call(player_slot, fid, res)
+		if cb_r is Dictionary and not (cb_r as Dictionary).is_empty():
+			res = cb_r as Dictionary
+
+	if not bool(res.get("ok", false)):
+		var msg := _humanize_promote_error(res)
+		set_error(msg)
+		return res
+
+	clear_error()
+	_status_message = "Promoted to %s in %s." % [String(res.get("rank_id", "")).capitalize(), _faction_name(fid)]
+	command_emitted.emit(player_slot, cmd)
+	promotion_requested.emit(player_slot, fid, res)
+	refresh()
+	return res
+
+
+## Invokes a rank verb on `faction_id` for `player_slot`, routing `&"invoke_rank_verb"` via CommandBus.
+func invoke_faction_verb(faction_id: String, verb_id: String, verb_args: Dictionary = {}) -> Dictionary:
+	if _prog == null or not _prog.has_slot(player_slot):
+		var err := "Character slot %d is not bound." % player_slot
+		set_error(err)
+		return {"ok": false, "error": err}
+	var args := {"faction": faction_id, "verb": verb_id, "args": verb_args.duplicate(true)}
+	var cmd: GameCommand = _make_command(&"invoke_rank_verb", args)
+	var bus_err: String = _submit_bus_command(cmd)
+	if bus_err != "":
+		set_error(bus_err)
+		return {"ok": false, "error": bus_err, "command": cmd}
+
+	var res: Dictionary = _prog.faction_ledger.invoke_rank_verb(player_slot, faction_id, verb_id, verb_args)
+	if not bool(res.get("ok", false)):
+		set_error("Verb '%s' refused: %s" % [verb_id, String(res.get("error", "blocked"))])
+		return res
+
+	clear_error()
+	_status_message = String(res.get("outcome", "Invoked %s." % verb_id))
+	command_emitted.emit(player_slot, cmd)
+	rank_verb_invoked.emit(player_slot, faction_id, verb_id, res)
+	refresh()
+	return res
+
+
+func refresh() -> void:
+	_ensure_ui()
+	_cached_skills.clear()
+	_cached_factions.clear()
+	_cached_honours.clear()
+	_cached_display_name = "Slot %d" % player_slot
+
+	if player_slot < 0:
+		set_error("Invalid player slot %d." % player_slot)
+		_update_header_text()
+		_render_current_view()
+		return
+
+	if _prog != null and _prog.has_slot(player_slot):
+		var slot_dict: Dictionary = _prog.to_dict(player_slot)
+		var meta: Dictionary = slot_dict.get("meta", {})
+		_cached_display_name = String(meta.get("display_name", "Slot %d" % player_slot))
+
+		# 1. Weapon Skills across all 6 canonical families
+		var ws: WeaponSkills = _prog.weapon_skills
+		for fam: String in WeaponSkills.CANONICAL_FAMILIES:
+			var sk: Dictionary = ws.get_skill(player_slot, fam)
+			if sk.is_empty():
+				continue
+			var perk_rows: Array[Dictionary] = []
+			var unlocked_arr: Array = sk.get("unlocked_perks", [])
+			for pd_v in (ws.perks_by_family.get(fam, []) as Array):
+				var pd: Dictionary = pd_v
+				var pid := String(pd.get("id", ""))
+				var req_lvl := ws.milestone_threshold(int(pd.get("base_threshold", 25)))
+				perk_rows.append({
+					"id": pid,
+					"display_name": String(pd.get("display_name", pid)),
+					"verb": String(pd.get("verb", "")),
+					"required_level": req_lvl,
+					"unlocked": unlocked_arr.has(pid),
+					"mods": (pd.get("mods", {}) as Dictionary).duplicate(true),
+				})
+			_cached_skills.append({
+				"family": fam,
+				"label": String(FAMILY_LABELS.get(fam, fam.capitalize())),
+				"level": int(sk.get("level", 0)),
+				"xp": int(sk.get("xp", 0)),
+				"xp_in_level": int(sk.get("xp_in_level", 0)),
+				"xp_to_next": int(sk.get("xp_to_next", 20)),
+				"rank_tier": String(sk.get("rank_tier", "novice")),
+				"tier_badge": String(TIER_BADGES.get(String(sk.get("rank_tier", "novice")), "· NOVICE")),
+				"unlocked_perks": unlocked_arr.duplicate(),
+				"perks": perk_rows,
+				"live_uses": int(sk.get("live_uses", 0)),
+				"dummy_uses": int(sk.get("dummy_uses", 0)),
+				"combat_modifiers": (sk.get("combat_modifiers", {}) as Dictionary).duplicate(true),
+			})
+
+		# 2. Faction Ranks & Standings from FactionLedger
+		var fl: FactionLedger = _prog.faction_ledger
+		var fkeys: Array = fl.factions.keys()
+		fkeys.sort()
+		for fk_v in fkeys:
+			var fid := String(fk_v)
+			var fdef: Dictionary = fl.factions[fid]
+			var rep: Dictionary = fl.get_faction_rep(player_slot, fid)
+			if rep.is_empty():
+				continue
+			var ridx := int(rep.get("rank_index", 0))
+			var rank_def: Dictionary = FactionLedger.RANK_LADDER[clampi(ridx, 0, FactionLedger.RANK_LADDER.size() - 1)]
+			var next_def: Dictionary = FactionLedger.RANK_LADDER[ridx + 1] if ridx + 1 < FactionLedger.RANK_LADDER.size() else {}
+			var unlocked_verbs: Array[String] = fl.get_unlocked_rank_verbs(player_slot, fid)
+			var can_promote := false
+			if not next_def.is_empty():
+				var standing_ok := int(rep["standing"]) >= int(next_def["min_standing"])
+				var trust_ok := int(rep["trust"]) >= int(next_def["min_trust"])
+				var deeds_ok := int(rep["positive_deeds"]) >= int(next_def["min_deeds"])
+				var infamy_ok := (not bool(fdef.get("lawful", true))) or (int(rep["infamy"]) <= int(fdef.get("max_infamy_for_rank", 350)))
+				can_promote = standing_ok and trust_ok and deeds_ok and infamy_ok
+			_cached_factions.append({
+				"faction_id": fid,
+				"name": String(fdef.get("name", fid)),
+				"kind": String(fdef.get("kind", "realm")),
+				"lawful": bool(fdef.get("lawful", true)),
+				"rank_index": ridx,
+				"rank_id": String(rep.get("rank_id", "outsider")),
+				"rank_label": String(rank_def.get("label", "Outsider")),
+				"standing": int(rep.get("standing", 0)),
+				"trust": int(rep.get("trust", 0)),
+				"fame": int(rep.get("fame", 0)),
+				"infamy": int(rep.get("infamy", 0)),
+				"positive_deeds": int(rep.get("positive_deeds", 0)),
+				"negative_deeds": int(rep.get("negative_deeds", 0)),
+				"unlocked_verbs": unlocked_verbs,
+				"next_rank": next_def.duplicate(true),
+				"can_promote": can_promote,
+			})
+		_cached_factions.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if int(a["rank_index"]) != int(b["rank_index"]):
+				return int(a["rank_index"]) > int(b["rank_index"])
+			if int(a["standing"]) != int(b["standing"]):
+				return int(a["standing"]) > int(b["standing"])
+			return String(a["faction_id"]) < String(b["faction_id"])
+		)
+		if _selected_faction == "" or not fl.factions.has(_selected_faction):
+			_selected_faction = String(_cached_factions[0]["faction_id"]) if not _cached_factions.is_empty() else ""
+
+		# 3. Personal Honours (earned from weapon mastery tiers, faction offices, deeds & extra honours)
+		for sk_d: Dictionary in _cached_skills:
+			var lvl := int(sk_d["level"])
+			var tier := String(sk_d["rank_tier"])
+			if lvl >= 25:
+				_cached_honours.append({
+					"kind": "mastery",
+					"glyph": "★" if lvl >= 75 else "◆",
+					"title": "%s of %s (Lv %d)" % [tier.capitalize(), String(sk_d["label"]), lvl],
+					"detail": "%d technique%s unlocked across %d live clashes" % [
+						(sk_d["unlocked_perks"] as Array).size(),
+						"" if (sk_d["unlocked_perks"] as Array).size() == 1 else "s",
+						int(sk_d["live_uses"]),
+					],
+				})
+		for fd_d: Dictionary in _cached_factions:
+			if int(fd_d["rank_index"]) >= 1:
+				_cached_honours.append({
+					"kind": "office",
+					"glyph": "✦",
+					"title": "%s · %s" % [String(fd_d["rank_label"]), String(fd_d["name"])],
+					"detail": "Standing %+d · Trust %+d · Fame %d" % [
+						int(fd_d["standing"]), int(fd_d["trust"]), int(fd_d["fame"])
+					],
+				})
+		for eh: Dictionary in _extra_honours:
+			_cached_honours.append({
+				"kind": String(eh.get("kind", "deed")),
+				"glyph": String(eh.get("glyph", "❖")),
+				"title": String(eh.get("title", "Honour of the Realm")),
+				"detail": String(eh.get("detail", "")),
+			})
+
+	_update_header_text()
+	_render_current_view()
+
+
+# ------------------------------------------------------------------------------
+# Internal helpers
+# ------------------------------------------------------------------------------
+
+func _faction_name(fid: String) -> String:
+	if _prog != null and _prog.faction_ledger.factions.has(fid):
+		return String((_prog.faction_ledger.factions[fid] as Dictionary).get("name", fid))
+	return fid
+
+
+func _humanize_promote_error(res: Dictionary) -> String:
+	var err := String(res.get("error", "promotion_refused"))
+	match err:
+		"already_max_rank":
+			return "Already holds the highest seat (Councillor)."
+		"standing_too_low":
+			return "Standing too low (%d / %d required)." % [int(res.get("current", 0)), int(res.get("required", 0))]
+		"trust_too_low":
+			return "Trust too low (%d / %d required)." % [int(res.get("current", 0)), int(res.get("required", 0))]
+		"insufficient_deeds":
+			return "More sworn deeds needed (%d / %d required)." % [int(res.get("current", 0)), int(res.get("required", 0))]
+		"infamy_too_high":
+			return "Infamy too high (%d exceeds lawful limit %d)." % [int(res.get("current", 0)), int(res.get("max_infamy", 0))]
+		_:
+			return "Promotion refused: %s" % err
+
+
+func _next_bus_seq() -> int:
+	if _seq_provider.is_valid():
+		return int(_seq_provider.call(player_slot))
+	if _command_bus != null and _command_bus.slots != null and _command_bus.slots.is_active(player_slot):
+		var row: Dictionary = _command_bus.slots.row(player_slot)
+		return int(row.get("last_client_seq", 0)) + 1
+	_local_seq += 1
+	return _local_seq
+
+
+func _make_command(op: StringName, args: Dictionary) -> GameCommand:
+	var aid: int = actor_id
+	if aid == 0 and _command_bus != null and _command_bus.slots != null:
+		aid = _command_bus.slots.person_of(player_slot)
+	return GameCommand.make(aid, op, args, player_slot, _next_bus_seq())
+
+
+func _submit_bus_command(cmd: GameCommand) -> String:
+	var arg_err: String = CommandOps.check_args(cmd.op, cmd.args)
+	if arg_err != "":
+		return arg_err
+	if _command_bus == null:
+		return ""
+	return _command_bus.submit(cmd)
+
+
+func _effective_viewport_h() -> int:
+	if viewport_h_override > 0:
+		return viewport_h_override
+	var vp := get_viewport()
+	if vp != null:
+		var sz := vp.get_visible_rect().size
+		if sz.y > 0.0:
+			return int(round(sz.y))
+	return 900
+
+
+func _clear_container(box: Node) -> void:
+	for ch in box.get_children():
+		box.remove_child(ch)
+		ch.queue_free()
+
+
+func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
+	if active_theme == null:
+		return
+	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
+		if sb != null:
+			var dup: StyleBox = sb.duplicate()
+			dup.content_margin_left = px_h
+			dup.content_margin_right = px_h
+			dup.content_margin_top = px_v
+			dup.content_margin_bottom = px_v
+			btn.add_theme_stylebox_override(st, dup)
+
+
+func _apply_compact_recess(panel: PanelContainer, pad: int = 8) -> void:
+	if active_theme == null:
+		return
+	var sb: StyleBox = active_theme.get_stylebox("panel", "InnerRecessPanel")
+	if sb != null:
+		var dup: StyleBox = sb.duplicate()
+		dup.content_margin_left = pad
+		dup.content_margin_right = pad
+		dup.content_margin_top = pad
+		dup.content_margin_bottom = pad
+		panel.add_theme_stylebox_override("panel", dup)
+
+
+func _ensure_ui() -> void:
+	if _ui_built:
+		return
+	_ui_built = true
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	_frame = PanelContainer.new()
+	_frame.name = "CharacterFrame"
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.rotation = 0.0
+	add_child(_frame)
+
+	var root_v := VBoxContainer.new()
+	root_v.name = "CharacterColumn"
+	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_v.add_theme_constant_override("separation", 5)
+	_frame.add_child(root_v)
+
+	# Eyebrow & slot badge row
+	var hdr_top := HBoxContainer.new()
+	hdr_top.add_theme_constant_override("separation", 8)
+	root_v.add_child(hdr_top)
+
+	_eyebrow_lbl = Label.new()
+	_eyebrow_lbl.name = "CharacterEyebrow"
+	_eyebrow_lbl.theme_type_variation = "SectionLabel"
+	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow_lbl.clip_text = true
+	hdr_top.add_child(_eyebrow_lbl)
+
+	_slot_badge_lbl = Label.new()
+	_slot_badge_lbl.name = "SlotBadge"
+	_slot_badge_lbl.theme_type_variation = "SectionLabel"
+	_slot_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hdr_top.add_child(_slot_badge_lbl)
+
+	# Title row (full-width upright culture display title)
+	_title_lbl = Label.new()
+	_title_lbl.name = "CharacterTitle"
+	_title_lbl.theme_type_variation = "TitleLabel"
+	_title_lbl.text = tr_key("ui.char.title")
+	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_title_lbl.clip_text = true
+	root_v.add_child(_title_lbl)
+
+	# Dedicated tab row (identical skeleton across all 13 cultures, zero horizontal overflow)
+	var tab_row := HBoxContainer.new()
+	tab_row.name = "CharacterTabRow"
+	tab_row.add_theme_constant_override("separation", 5)
+	tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_v.add_child(tab_row)
+
+	for tid: StringName in TAB_ORDER:
+		var tb := Button.new()
+		tb.name = "Tab_%s" % String(tid)
+		tb.text = tr_key("ui.char.tab_" + String(tid)).to_upper()
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.pressed.connect(select_tab.bind(tid))
+		tab_row.add_child(tb)
+		_tab_buttons[tid] = tb
+
+	# Inline error banner
+	_error_panel = PanelContainer.new()
+	_error_panel.name = "ErrorBanner"
+	_error_panel.theme_type_variation = "InnerRecessPanel"
+	_error_panel.visible = false
+	root_v.add_child(_error_panel)
+
+	_error_lbl = Label.new()
+	_error_lbl.name = "ErrorText"
+	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_panel.add_child(_error_lbl)
+
+	var top_sep := HSeparator.new()
+	top_sep.add_theme_constant_override("separation", 5)
+	root_v.add_child(top_sep)
+
+	# Two-column body spread
+	var spread := HBoxContainer.new()
+	spread.name = "CharacterSpread"
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spread.add_theme_constant_override("separation", 10)
+	root_v.add_child(spread)
+
+	# Left column
+	var left_col := VBoxContainer.new()
+	left_col.name = "LeftColumn"
+	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_col.size_flags_stretch_ratio = 1.05
+	left_col.add_theme_constant_override("separation", 4)
+	spread.add_child(left_col)
+
+	_left_sec_lbl = Label.new()
+	_left_sec_lbl.name = "LeftSectionHeader"
+	_left_sec_lbl.theme_type_variation = "SectionLabel"
+	left_col.add_child(_left_sec_lbl)
+
+	_left_scroll = ScrollContainer.new()
+	_left_scroll.name = "LeftScroll"
+	_left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left_col.add_child(_left_scroll)
+
+	_left_list = VBoxContainer.new()
+	_left_list.name = "LeftList"
+	_left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_list.add_theme_constant_override("separation", 4)
+	_left_scroll.add_child(_left_list)
+
+	# Right column recessed card
+	_right_panel = PanelContainer.new()
+	_right_panel.name = "RightDetailPanel"
+	_right_panel.theme_type_variation = "InnerRecessPanel"
+	_right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_panel.size_flags_stretch_ratio = 1.15
+	spread.add_child(_right_panel)
+
+	_right_scroll = ScrollContainer.new()
+	_right_scroll.name = "RightScroll"
+	_right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_right_panel.add_child(_right_scroll)
+
+	_right_box = VBoxContainer.new()
+	_right_box.name = "RightBox"
+	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_box.add_theme_constant_override("separation", 2)
+	_right_scroll.add_child(_right_box)
+
+
+func _update_header_text() -> void:
+	if not _ui_built:
+		return
+	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
+	var reg_label: String = String(active_spec.get("register", "whimsical")).to_upper()
+	_eyebrow_lbl.text = "CHARACTER · %s · %s" % [skin_label, reg_label]
+	var total_perks: int = get_unlocked_perk_ids().size()
+	_slot_badge_lbl.text = "SLOT %d · %s · %d PERKS" % [player_slot, _cached_display_name.to_upper(), total_perks]
+	_title_lbl.text = _cached_display_name if (_prog != null and _prog.has_slot(player_slot)) else tr_key("ui.char.title")
+
+
+func _sync_error_banner() -> void:
+	if not _ui_built:
+		return
+	_error_panel.visible = _error_message != ""
+	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+
+
+func _make_small_label(txt: String, variation: String = "", font_delta: int = -1, wrap: bool = true) -> Label:
+	var lbl := Label.new()
+	lbl.text = txt
+	if variation != "":
+		lbl.theme_type_variation = variation
+	if active_theme != null and variation == "":
+		var sz := maxi(12, active_theme.default_font_size + font_delta)
+		lbl.add_theme_font_size_override("font_size", sz)
+	if wrap:
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return lbl
+
+
+func _make_progress_bar(val: float, max_val: float) -> ProgressBar:
+	var pb := ProgressBar.new()
+	pb.min_value = 0.0
+	pb.max_value = maxf(1.0, max_val)
+	pb.value = clampf(val, 0.0, pb.max_value)
+	pb.show_percentage = false
+	pb.custom_minimum_size = Vector2(0, 7)
+	pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return pb
+
+
+func _render_current_view() -> void:
+	if not _ui_built:
+		return
+	_sync_error_banner()
+	_apply_compact_recess(_right_panel, 9)
+	_apply_compact_recess(_error_panel, 6)
+
+	for tid: StringName in TAB_ORDER:
+		var tb: Button = _tab_buttons[tid]
+		tb.theme_type_variation = "PrimaryButton" if tid == _active_tab else ""
+		_apply_compact_btn(tb, 6, 2)
+
+	_clear_container(_left_list)
+	_clear_container(_right_box)
+
+	if _prog == null or not _prog.has_slot(player_slot):
+		_left_sec_lbl.text = tr_key("ui.char.sec_skills")
+		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_world"), "SubtitleLabel"))
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		return
+
+	match _active_tab:
+		&"overview":
+			_render_overview_tab()
+		&"skills":
+			_render_skills_tab()
+		&"factions":
+			_render_factions_tab()
+		&"honours":
+			_render_honours_tab()
+
+
+func _render_skill_list(compact: bool) -> void:
+	_left_sec_lbl.text = tr_key("ui.char.sec_skills")
+	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
+	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+	for s: Dictionary in _cached_skills:
+		var fam := String(s["family"])
+		var is_sel := (fam == _selected_family)
+		var row_v := VBoxContainer.new()
+		row_v.name = "SkillRow_%s" % fam
+		row_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row_v.add_theme_constant_override("separation", 2)
+		_left_list.add_child(row_v)
+
+		var unlocked_n: int = (s["unlocked_perks"] as Array).size()
+		var btn := Button.new()
+		btn.name = "SkillBtn_%s" % fam
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
+		btn.text = "%s · Lv %d  %s  (%d/4)" % [
+			String(s["label"]), int(s["level"]), String(s["tier_badge"]), unlocked_n
+		]
+		if body_font != null:
+			btn.add_theme_font_override("font", body_font)
+		btn.add_theme_font_size_override("font_size", body_sz)
+		_apply_compact_btn(btn, 7, 3)
+		btn.pressed.connect(select_family.bind(fam))
+		row_v.add_child(btn)
+
+		var pb := _make_progress_bar(float(int(s["level"])), float(WeaponSkills.MAX_SKILL_LEVEL))
+		row_v.add_child(pb)
+
+	if not compact:
+		_left_list.add_child(_make_small_label(tr_key("ui.char.dummy_cap_hint"), "SubtitleLabel"))
+
+
+func _find_selected_skill() -> Dictionary:
+	for s: Dictionary in _cached_skills:
+		if String(s["family"]) == _selected_family:
+			return s
+	return _cached_skills[0] if not _cached_skills.is_empty() else {}
+
+
+func _render_overview_tab() -> void:
+	_render_skill_list(true)
+
+	# Right panel: Selected family perks + top faction ranks + personal honours
+	var sk := _find_selected_skill()
+	if not sk.is_empty():
+		var sec_p := Label.new()
+		sec_p.theme_type_variation = "SectionLabel"
+		sec_p.text = "%s PERKS · LV %d (%s)" % [
+			String(sk["label"]).to_upper(), int(sk["level"]), String(sk["rank_tier"]).to_upper()
+		]
+		_right_box.add_child(sec_p)
+
+		var perk_parts: Array[String] = []
+		for p_v in (sk["perks"] as Array):
+			var p: Dictionary = p_v
+			var mark := "✓" if bool(p["unlocked"]) else "◇"
+			perk_parts.append("%s %s (%d)" % [mark, String(p["display_name"]), int(p["required_level"])])
+		_right_box.add_child(_make_small_label(" · ".join(perk_parts), "", -2))
+
+		var mods: Dictionary = sk.get("combat_modifiers", {})
+		if not mods.is_empty():
+			var mod_line := "AP %d%% · Poise %.2fx · Riposte %.2fs · Stamina %.2fx" % [
+				int(round(float(mods.get("armour_pierce", 0.0)) * 100.0)),
+				float(mods.get("poise_break_mult", 1.0)),
+				float(mods.get("riposte_window_s", 0.6)),
+				float(mods.get("stamina_cost_mult", 1.0)),
+			]
+			_right_box.add_child(_make_small_label(mod_line, "SubtitleLabel", -2))
+
+	var sep1 := HSeparator.new()
+	sep1.add_theme_constant_override("separation", 4)
+	_right_box.add_child(sep1)
+
+	# Top Faction Ranks
+	var sec_f := Label.new()
+	sec_f.theme_type_variation = "SectionLabel"
+	sec_f.text = tr_key("ui.char.sec_factions")
+	_right_box.add_child(sec_f)
+
+	if _cached_factions.is_empty():
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
+	else:
+		var shown_f := mini(2, _cached_factions.size())
+		for i in shown_f:
+			var f: Dictionary = _cached_factions[i]
+			var fline := "✦ %s · %s (%+d)" % [
+				String(f["name"]), String(f["rank_label"]).to_upper(), int(f["standing"])
+			]
+			_right_box.add_child(_make_small_label(fline, "", -2))
+
+	var sep2 := HSeparator.new()
+	sep2.add_theme_constant_override("separation", 4)
+	_right_box.add_child(sep2)
+
+	# Personal Honours
+	var sec_h := Label.new()
+	sec_h.theme_type_variation = "SectionLabel"
+	sec_h.text = tr_key("ui.char.sec_honours")
+	_right_box.add_child(sec_h)
+
+	if _cached_honours.is_empty():
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+	else:
+		var shown_h := mini(3, _cached_honours.size())
+		for i in shown_h:
+			var h: Dictionary = _cached_honours[i]
+			_right_box.add_child(_make_small_label("%s %s" % [String(h["glyph"]), String(h["title"])], "", -2))
+
+	if _status_message != "":
+		_right_box.add_child(_make_small_label("✓ " + _status_message, "SectionLabel"))
+
+
+func _render_skills_tab() -> void:
+	_render_skill_list(false)
+	var sk := _find_selected_skill()
+	if sk.is_empty():
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_skills"), "SubtitleLabel"))
+		return
+
+	var hdr := Label.new()
+	hdr.theme_type_variation = "SectionLabel"
+	hdr.text = "%s · %s (LV %d/100)" % [
+		String(sk["label"]).to_upper(), String(sk["tier_badge"]), int(sk["level"])
+	]
+	_right_box.add_child(hdr)
+
+	var xp_line := "Total XP: %d · Next Level: %d/%d · Live Hits: %d · Dummy Hits: %d" % [
+		int(sk["xp"]), int(sk["xp_in_level"]), int(sk["xp_to_next"]),
+		int(sk["live_uses"]), int(sk["dummy_uses"])
+	]
+	_right_box.add_child(_make_small_label(xp_line, "SubtitleLabel", -2))
+
+	_right_box.add_child(HSeparator.new())
+	for p_v in (sk["perks"] as Array):
+		var p: Dictionary = p_v
+		var unlocked := bool(p["unlocked"])
+		var status_s := "✓ UNLOCKED" if unlocked else "◇ LOCKED (Lv %d)" % int(p["required_level"])
+		var line := "%s · %s  [%s]" % [String(p["display_name"]), String(p["verb"]).replace("_", " ").capitalize(), status_s]
+		_right_box.add_child(_make_small_label(line, "", -1))
+
+
+func _render_factions_tab() -> void:
+	_left_sec_lbl.text = tr_key("ui.char.sec_factions")
+	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
+	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
+
+	if _cached_factions.is_empty():
+		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
+		return
+
+	var sel_f: Dictionary = {}
+	for f: Dictionary in _cached_factions:
+		var fid := String(f["faction_id"])
+		var is_sel := (fid == _selected_faction)
+		if is_sel:
+			sel_f = f
+		var btn := Button.new()
+		btn.name = "FactionBtn_%s" % fid
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.theme_type_variation = "PrimaryButton" if is_sel else ""
+		var law_sym := "✦" if bool(f["lawful"]) else "▲"
+		btn.text = "%s %s · %s (%+d)" % [law_sym, String(f["name"]), String(f["rank_label"]), int(f["standing"])]
+		if body_font != null:
+			btn.add_theme_font_override("font", body_font)
+		btn.add_theme_font_size_override("font_size", body_sz)
+		_apply_compact_btn(btn, 7, 4)
+		btn.pressed.connect(select_faction.bind(fid))
+		_left_list.add_child(btn)
+
+	if sel_f.is_empty():
+		sel_f = _cached_factions[0]
+		_selected_faction = String(sel_f["faction_id"])
+
+	var sec := Label.new()
+	sec.theme_type_variation = "SectionLabel"
+	sec.text = "%s · %s" % [String(sel_f["name"]).to_upper(), String(sel_f["rank_label"]).to_upper()]
+	_right_box.add_child(sec)
+
+	var stats_line := "Standing %+d · Trust %+d · Fame %d · Infamy %d · Deeds +%d/-%d" % [
+		int(sel_f["standing"]), int(sel_f["trust"]), int(sel_f["fame"]), int(sel_f["infamy"]),
+		int(sel_f["positive_deeds"]), int(sel_f["negative_deeds"])
+	]
+	_right_box.add_child(_make_small_label(stats_line, "", -1))
+
+	var verbs: Array = sel_f["unlocked_verbs"]
+	var v_text := "Unlocked Verbs: " + (", ".join(verbs) if not verbs.is_empty() else "None (reach Initiate)")
+	_right_box.add_child(_make_small_label(v_text, "SubtitleLabel", -2))
+
+	var next_r: Dictionary = sel_f.get("next_rank", {})
+	if not next_r.is_empty():
+		var req_line := "Next Rank (%s): Standing %d · Trust %d · Deeds %d" % [
+			String(next_r["label"]), int(next_r["min_standing"]), int(next_r["min_trust"]), int(next_r["min_deeds"])
+		]
+		_right_box.add_child(_make_small_label(req_line, "SubtitleLabel", -2))
+
+	var act_row := HBoxContainer.new()
+	act_row.add_theme_constant_override("separation", 6)
+	_right_box.add_child(act_row)
+
+	var pbtn := Button.new()
+	pbtn.name = "PromoteRankBtn"
+	pbtn.text = tr_key("ui.char.btn_promote")
+	pbtn.theme_type_variation = "PrimaryButton" if bool(sel_f["can_promote"]) else ""
+	_apply_compact_btn(pbtn, 10, 4)
+	pbtn.pressed.connect(request_promote_rank.bind(String(sel_f["faction_id"])))
+	act_row.add_child(pbtn)
+
+	if "requisition_supplies" in verbs:
+		var ibtn := Button.new()
+		ibtn.name = "InvokeSupplyBtn"
+		ibtn.text = "REQUISITION"
+		_apply_compact_btn(ibtn, 10, 4)
+		ibtn.pressed.connect(invoke_faction_verb.bind(String(sel_f["faction_id"]), "requisition_supplies"))
+		act_row.add_child(ibtn)
+
+
+func _render_honours_tab() -> void:
+	_left_sec_lbl.text = tr_key("ui.char.sec_honours")
+	if _cached_honours.is_empty():
+		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		return
+
+	for h: Dictionary in _cached_honours:
+		_left_list.add_child(_make_small_label("%s %s" % [String(h["glyph"]), String(h["title"])], "", -1))
+		if String(h.get("detail", "")) != "":
+			_left_list.add_child(_make_small_label("   " + String(h["detail"]), "SubtitleLabel", -2))
+
+	var r_sec := Label.new()
+	r_sec.theme_type_variation = "SectionLabel"
+	r_sec.text = "SWORN STANDING SUMMARY"
+	_right_box.add_child(r_sec)
+	_right_box.add_child(_make_small_label(
+		"%d Personal Honours recorded for %s (Slot %d)." % [_cached_honours.size(), _cached_display_name, player_slot],
+		"", -1
+	))
+	_right_box.add_child(_make_small_label(tr_key("ui.char.dummy_cap_hint"), "SubtitleLabel", -2))
