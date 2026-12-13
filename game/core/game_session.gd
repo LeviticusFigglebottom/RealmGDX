@@ -32,9 +32,16 @@ var notice_feed: NoticeFeed
 var _subsystems: Dictionary = {}       # name (String) -> subsystem Object
 var _subsystem_order: Array[String] = []
 var _chronicle_ready: bool = false
+var _chronicle_threads: int = 0
 var _schema_cache: Dictionary = {}
 var _schema_cache_path: String = ""
 var _biome_ids_cache: Array[String] = []
+
+
+func set_threads(n: int) -> void:
+	_chronicle_threads = maxi(0, n)
+	if chronicle != null and chronicle.has_method(&"set_threads"):
+		chronicle.call(&"set_threads", _chronicle_threads)
 
 
 func _init(p_seed: int = 0, p_world_id: String = "", auto_load_feed: bool = true) -> void:
@@ -62,6 +69,8 @@ func create_world(
 ) -> Dictionary:
 	if chronicle == null:
 		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
+	if preset.strip_edges() == "" or preset.find("/") >= 0 or preset.find("\\") >= 0 or preset.find("..") >= 0 or preset.find(":") >= 0:
+		return {"ok": false, "error": "invalid preset name: %s" % preset}
 	var sp := schema_path_override if schema_path_override != "" else DataRoot.schema_path()
 	var pp := DataRoot.preset_path(preset)
 	if not FileAccess.file_exists(sp):
@@ -74,21 +83,38 @@ func create_world(
 		return {"ok": false, "error": "; ".join(val["errors"]), "errors": val["errors"], "warnings": val["warnings"]}
 
 	# Convert validated overrides to String values for Chronicle.create_with()
+	var knobs_meta: Dictionary = _schema_cache.get("knobs", {})
 	var sets := {}
 	for k in overrides.keys():
+		var ks := String(k)
 		var v: Variant = overrides[k]
+		var ktype := String((knobs_meta.get(ks, {}) as Dictionary).get("type", ""))
 		if v is bool:
-			sets[String(k)] = "true" if v else "false"
+			sets[ks] = "true" if v else "false"
+		elif ktype == "int" and v is float:
+			sets[ks] = str(int(round(float(v))))
 		elif v is Array or v is Dictionary:
-			sets[String(k)] = RealmRng.canonical_json(v)
+			sets[ks] = RealmRng.canonical_json(v)
 		else:
-			sets[String(k)] = str(v)
+			sets[ks] = str(v)
 
-	var ok := bool(chronicle.call(&"create_with", pp, seed_val, sp, sets))
+	# Stage on a fresh Chronicle if already booted so a failed create_world never clobbers live state
+	var target_chron: Object = chronicle
+	var staged := false
+	if _chronicle_ready and ClassDB.class_exists(&"Chronicle"):
+		target_chron = ClassDB.instantiate(&"Chronicle")
+		if _chronicle_threads > 0 and target_chron.has_method(&"set_threads"):
+			target_chron.call(&"set_threads", _chronicle_threads)
+		staged = true
+
+	var ok := bool(target_chron.call(&"create_with", pp, seed_val, sp, sets))
 	if not ok:
-		var cerr := String(chronicle.call(&"get_error")) if chronicle.has_method(&"get_error") else "Chronicle.create_with failed"
+		var cerr := String(target_chron.call(&"get_error")) if target_chron.has_method(&"get_error") else "Chronicle.create_with failed"
 		return {"ok": false, "error": cerr, "errors": [cerr], "warnings": val["warnings"]}
 
+	if staged:
+		chronicle = target_chron
+		bus.chronicle = chronicle
 	world_seed = int(chronicle.call(&"get_seed")) if chronicle.has_method(&"get_seed") else seed_val
 	preset_name = preset
 	config_overrides = overrides.duplicate(true)
@@ -123,10 +149,16 @@ func _load_schema_for_validation(schema_path_override: String = "") -> Dictionar
 			by_key[String(k_v["key"])] = k_v
 	var biomes: Array[String] = []
 	var bdir := DataRoot.biomes_dir()
-	if DirAccess.dir_exists_absolute(bdir):
-		for fn: String in DirAccess.get_files_at(bdir):
-			if fn.ends_with(".json") and not fn.begins_with("_"):
-				biomes.append(fn.trim_suffix(".json"))
+	var bfiles: PackedStringArray = PackedStringArray()
+	if bdir.begins_with("res://") or bdir.begins_with("user://"):
+		var bd := DirAccess.open(bdir)
+		if bd != null:
+			bfiles = bd.get_files()
+	elif DirAccess.dir_exists_absolute(bdir):
+		bfiles = DirAccess.get_files_at(bdir)
+	for fn: String in bfiles:
+		if fn.ends_with(".json") and not fn.begins_with("_"):
+			biomes.append(fn.trim_suffix(".json"))
 	biomes.sort()
 	_schema_cache = {"root": root, "knobs": by_key, "aliases": root.get("requested_aliases", {})}
 	_schema_cache_path = sp
@@ -151,8 +183,17 @@ func validate_config_overrides(overrides: Dictionary, schema_path_override: Stri
 	var warnings: Array[String] = []
 
 	var keys: Array[String] = []
+	var seen_keys: Dictionary = {}
 	for k in overrides.keys():
-		keys.append(String(k))
+		if not (k is String or k is StringName):
+			errors.append("knob key must be String, got %s (%s)" % [type_string(typeof(k)), str(k)])
+			continue
+		var ks := String(k)
+		if seen_keys.has(ks):
+			errors.append("duplicate knob key '%s'" % ks)
+			continue
+		seen_keys[ks] = true
+		keys.append(ks)
 	keys.sort()
 
 	for key: String in keys:
@@ -177,10 +218,10 @@ func validate_config_overrides(overrides: Dictionary, schema_path_override: Stri
 					ok = false
 				elif v is float:
 					var fv := float(v)
-					if not is_finite(fv) or absf(fv - round(fv)) > 1e-9:
+					if not is_finite(fv) or fv != floor(fv) or fv < -float(RealmRng.MAX_JSON_SAFE_INT) or fv > float(RealmRng.MAX_JSON_SAFE_INT):
 						ok = false
 					else:
-						v = int(round(fv))
+						v = int(fv)
 				if ok:
 					var iv := int(v)
 					if rng.size() == 2 and (iv < int(rng[0]) or iv > int(rng[1])):
@@ -249,6 +290,9 @@ func validate_config_overrides(overrides: Dictionary, schema_path_override: Stri
 					var valid_names: Array = biomes if (dom_v is String and String(dom_v) == "biome_registry") else (dom_v if dom_v is Array else [])
 					var wd: Dictionary = v
 					for wk in wd.keys():
+						if not (wk is String or wk is StringName):
+							ok = false
+							break
 						var wks := String(wk)
 						var wv: Variant = wd[wk]
 						if not (wks in valid_names) or (wv is bool) or not (wv is int or wv is float):
@@ -262,19 +306,25 @@ func validate_config_overrides(overrides: Dictionary, schema_path_override: Stri
 							ok = false
 							break
 			"biome_set":
-				if v is String and String(v) == "all":
+				if (v is String or v is StringName) and String(v) == "all":
 					ok = true
 				elif v is Array:
+					var seen_b: Dictionary = {}
 					for item in (v as Array):
-						if not (item is String or item is StringName) or not (String(item) in biomes):
+						if not (item is String or item is StringName):
 							ok = false
 							break
+						var bs := String(item)
+						if seen_b.has(bs) or not (bs in biomes):
+							ok = false
+							break
+						seen_b[bs] = true
 				else:
 					ok = false
 			"seed":
 				if v is int and not (v is bool):
 					ok = true
-				elif v is String:
+				elif v is String or v is StringName:
 					var sv := String(v)
 					if sv == "random":
 						ok = true
@@ -313,6 +363,8 @@ static func _valid_seed_string(s: String) -> bool:
 		var c := s.unicode_at(i)
 		if c < 48 or c > 57:
 			return false
+	if s.length() == 20 and s > "18446744073709551615":
+		return false
 	return true
 
 
@@ -343,9 +395,15 @@ func get_subsystem(sub_name: String) -> Object:
 
 
 ## Joins a player slot, registers with PlayerSlots, NoticeFeed, Chronicle (if ready), and all subsystems.
+## Returns the assigned slot in 0..254, or -1 if `want_slot` is invalid (< -1 or >= 255) or slots are full.
 func join_slot(person_id: int, settlement_id: int = 0, want_slot: int = -1, adopt_person: int = 0) -> int:
+	if want_slot < -1 or want_slot >= SaveGame.SHARED_SECTION:
+		return -1
 	var tick := int(chronicle.call(&"get_tick")) if is_chronicle_ready() else 0
 	var s := slots.join(person_id, tick, want_slot)
+	if s < 0 or s >= SaveGame.SHARED_SECTION:
+		slots.leave(s)
+		return -1
 	notice_feed.register_slot(s)
 	if is_chronicle_ready() and chronicle.has_method(&"player_join"):
 		chronicle.call(&"player_join", s, settlement_id, adopt_person)
@@ -356,8 +414,10 @@ func join_slot(person_id: int, settlement_id: int = 0, want_slot: int = -1, adop
 	return s
 
 
-## Leaves a player slot and fans out to PlayerSlots, Chronicle (if ready), and all subsystems.
+## Leaves an active player slot and fans out to PlayerSlots, Chronicle (if ready), and all subsystems.
 func leave_slot(slot: int, client_seq: int = 0) -> void:
+	if slot < 0 or slot >= SaveGame.SHARED_SECTION or not slots.is_active(slot):
+		return
 	slots.leave(slot)
 	if is_chronicle_ready() and chronicle.has_method(&"player_leave"):
 		chronicle.call(&"player_leave", slot, client_seq)
@@ -409,9 +469,9 @@ func _collect_game_chunks() -> Array:
 	# 1. PLYR chunk (per-slot UI/journal/notice_feed + any PLYR subsystem data)
 	var plyr_sections: Array = []
 	for s: int in slot_list:
-		var slot_obj := {
-			"notice_feed": notice_feed.to_dict(s),
-		}
+		var slot_obj := {}
+		if notice_feed.has_slot(s):
+			slot_obj["notice_feed"] = notice_feed.to_dict(s)
 		for sub_name: String in _subsystem_order:
 			var sub: Object = _subsystems[sub_name]
 			if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
@@ -485,7 +545,92 @@ func _collect_game_chunks() -> Array:
 	return chunks
 
 
-func _apply_game_chunks(env: Dictionary) -> Dictionary:
+static func _sub_call_error(res: Variant, context: String) -> String:
+	if res is Dictionary and (res as Dictionary).has("ok") and not bool((res as Dictionary)["ok"]):
+		return "%s: %s" % [context, String((res as Dictionary).get("error", "failed"))]
+	return ""
+
+
+func _snapshot_subsystems() -> Dictionary:
+	var slot_list: Array[int] = active_slot_ids()
+	for s: int in notice_feed.slot_ids():
+		if not (s in slot_list):
+			slot_list.append(s)
+	slot_list.sort()
+	var snaps: Dictionary = {}
+	for sub_name: String in _subsystem_order:
+		var sub: Object = _subsystems[sub_name]
+		if sub == null or not sub.has_method(&"save_chunk_tag"):
+			continue
+		var tag := String(sub.call(&"save_chunk_tag"))
+		if tag == "":
+			continue
+		var spec := SaveGame.spec_of(tag)
+		var scope := String(spec.get("scope", "world"))
+		var spec_secs: Array = spec.get("sections", [])
+		var rec := {"tag": tag, "scope": scope, "is_tag_sec": not spec_secs.is_empty(), "shared": null, "per_slot": {}, "world": null}
+		if not spec_secs.is_empty() or (scope != "slot" and scope != "mixed"):
+			if sub.has_method(&"to_dict"):
+				rec["world"] = sub.call(&"to_dict")
+		else:
+			if scope == "mixed" and sub.has_method(&"save_shared_dict"):
+				rec["shared"] = sub.call(&"save_shared_dict")
+			if sub.has_method(&"to_dict"):
+				var ps: Dictionary = {}
+				for s: int in slot_list:
+					ps[s] = sub.call(&"to_dict", s)
+				rec["per_slot"] = ps
+		snaps[sub_name] = rec
+	return snaps
+
+
+func _restore_subsystems(snaps: Dictionary) -> void:
+	for sub_name: String in _subsystem_order:
+		if not snaps.has(sub_name):
+			continue
+		var sub: Object = _subsystems[sub_name]
+		if sub == null:
+			continue
+		var rec: Dictionary = snaps[sub_name]
+		if bool(rec["is_tag_sec"]) or (String(rec["scope"]) != "slot" and String(rec["scope"]) != "mixed"):
+			if rec["world"] != null and sub.has_method(&"from_dict"):
+				sub.call(&"from_dict", rec["world"])
+		else:
+			if rec["shared"] != null and sub.has_method(&"load_shared_dict"):
+				sub.call(&"load_shared_dict", rec["shared"])
+			var ps: Dictionary = rec["per_slot"]
+			if sub.has_method(&"from_dict"):
+				for s in ps.keys():
+					sub.call(&"from_dict", int(s), ps[s])
+
+
+func _stage_plyr_notice_feed(env: Dictionary, target_feed: NoticeFeed) -> Dictionary:
+	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
+	if not chunks_by_tag.has("PLYR"):
+		return {"ok": true, "error": ""}
+	var plyr: Dictionary = chunks_by_tag["PLYR"]
+	var dsecs: Dictionary = plyr.get("decoded_sections", {})
+	for sk in dsecs.keys():
+		var sks := String(sk)
+		if not sks.is_valid_int():
+			return {"ok": false, "error": "PLYR has non-integer slot key '%s'" % sks}
+		var slot := sks.to_int()
+		if not NoticeFeed.is_valid_slot(slot):
+			return {"ok": false, "error": "PLYR has invalid slot %d" % slot}
+		var sobj_v: Variant = dsecs[sk]
+		if not (sobj_v is Dictionary):
+			return {"ok": false, "error": "PLYR slot %d section must be a Dictionary" % slot}
+		var sobj: Dictionary = sobj_v
+		if sobj.has("notice_feed"):
+			if not (sobj["notice_feed"] is Dictionary):
+				return {"ok": false, "error": "PLYR slot %d notice_feed must be a Dictionary" % slot}
+			var nres := target_feed.from_dict(slot, sobj["notice_feed"])
+			if not bool(nres["ok"]):
+				return nres
+	return {"ok": true, "error": ""}
+
+
+func _apply_subsystem_chunks(env: Dictionary) -> Dictionary:
 	var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
 	if chunks_by_tag.has("PLYR"):
 		var plyr: Dictionary = chunks_by_tag["PLYR"]
@@ -493,15 +638,13 @@ func _apply_game_chunks(env: Dictionary) -> Dictionary:
 		for sk in dsecs.keys():
 			var slot := String(sk).to_int()
 			var sobj: Dictionary = dsecs[sk]
-			if sobj.has("notice_feed") and sobj["notice_feed"] is Dictionary:
-				var nres := notice_feed.from_dict(slot, sobj["notice_feed"])
-				if not bool(nres["ok"]):
-					return nres
 			for sub_name: String in _subsystem_order:
 				var sub: Object = _subsystems[sub_name]
 				if sub != null and sub.has_method(&"save_chunk_tag") and String(sub.call(&"save_chunk_tag")) == "PLYR":
 					if sobj.has(sub_name) and sub.has_method(&"from_dict"):
-						sub.call(&"from_dict", slot, sobj[sub_name])
+						var err := _sub_call_error(sub.call(&"from_dict", slot, sobj[sub_name]), "PLYR.%s[%d]" % [sub_name, slot])
+						if err != "":
+							return {"ok": false, "error": err}
 
 	for sub_name: String in _subsystem_order:
 		var sub: Object = _subsystems[sub_name]
@@ -518,25 +661,33 @@ func _apply_game_chunks(env: Dictionary) -> Dictionary:
 			var dsecs: Dictionary = chunk.get("decoded_sections", {})
 			var stag := String(sub.call(&"save_section_tag")) if sub.has_method(&"save_section_tag") else sub_name.to_upper().substr(0, 4)
 			if dsecs.has(stag) and sub.has_method(&"from_dict"):
-				sub.call(&"from_dict", dsecs[stag])
+				var err := _sub_call_error(sub.call(&"from_dict", dsecs[stag]), "%s/%s.%s" % [tag, stag, sub_name])
+				if err != "":
+					return {"ok": false, "error": err}
 		elif scope == "slot" or scope == "mixed":
 			var dsecs: Dictionary = chunk.get("decoded_sections", {})
 			var shared_k := str(SaveGame.SHARED_SECTION)
 			if scope == "mixed" and dsecs.has(shared_k):
 				var sh: Dictionary = dsecs[shared_k]
 				if sh.has(sub_name) and sub.has_method(&"load_shared_dict"):
-					sub.call(&"load_shared_dict", sh[sub_name])
+					var serr := _sub_call_error(sub.call(&"load_shared_dict", sh[sub_name]), "%s[255].%s" % [tag, sub_name])
+					if serr != "":
+						return {"ok": false, "error": serr}
 			for sk in dsecs.keys():
 				if String(sk) == shared_k:
 					continue
 				var slot := String(sk).to_int()
 				var sobj: Dictionary = dsecs[sk]
 				if sobj.has(sub_name) and sub.has_method(&"from_dict"):
-					sub.call(&"from_dict", slot, sobj[sub_name])
+					var err := _sub_call_error(sub.call(&"from_dict", slot, sobj[sub_name]), "%s[%d].%s" % [tag, slot, sub_name])
+					if err != "":
+						return {"ok": false, "error": err}
 		else:
 			var wobj: Variant = chunk.get("json", null)
 			if wobj is Dictionary and (wobj as Dictionary).has(sub_name) and sub.has_method(&"from_dict"):
-				sub.call(&"from_dict", (wobj as Dictionary)[sub_name])
+				var err := _sub_call_error(sub.call(&"from_dict", (wobj as Dictionary)[sub_name]), "%s.%s" % [tag, sub_name])
+				if err != "":
+					return {"ok": false, "error": err}
 
 	return {"ok": true, "error": ""}
 
@@ -545,6 +696,8 @@ func _apply_game_chunks(env: Dictionary) -> Dictionary:
 ## `format`: 3 = native Format-3 TLV envelope (default); 2 = Format-2 Chronicle bridge.
 func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	var fmt := int(opts.get("format", SaveGame.FORMAT_VERSION))
+	if fmt != SaveGame.FORMAT_VERSION and fmt != SaveGame.LEGACY_FORMAT_V2:
+		return {"ok": false, "code": "format_unknown", "error": "unsupported save format %d" % fmt}
 	var game_chunks := _collect_game_chunks()
 	var slot_count := _slot_count_for_save()
 
@@ -595,13 +748,14 @@ func save_to_file(path: String, opts: Dictionary = {}) -> Dictionary:
 
 
 ## Loads a complete session from `path` (supports Format-3 TLV and Format-2 bridge, with .bak recovery).
+## Transactional: on ANY failure (I/O, CRC, Chronicle, PLYR/NoticeFeed, or subsystem error), an
+## already-booted GameSession is left completely untouched.
 func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	var sp := String(opts.get("schema_path", DataRoot.schema_path()))
 	var bak := String(opts.get("backup_path", ""))
-	var res: Dictionary
 	var use_chronicle := bool(opts.get("load_chronicle", chronicle != null))
 
-	# Peek envelope first to detect whether Chronicle contract chunks (PERS/SETL/SCHD) are present
+	# 1. Read & validate RLMSAVE envelope (with .bak recovery) before touching any live state
 	var rec := SaveGame.load_file_with_recovery(path, bak)
 	if not bool(rec["ok"]):
 		return rec
@@ -609,36 +763,37 @@ func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 	var ctags: Dictionary = env.get("chunks_by_tag", {})
 	var has_full_chronicle := ctags.has("PERS") and ctags.has("SETL") and ctags.has("SCHD") and ctags.has("JRNL")
 
+	# 2. Stage Chronicle load onto a fresh Chronicle object so failure never mutates self.chronicle
+	var staged_chron: Object = null
+	var loaded_chronicle := false
+	var res: Dictionary = rec
 	if use_chronicle and has_full_chronicle:
-		res = SaveGame.load_chronicle_envelope(path, chronicle, sp, bak)
+		if not ClassDB.class_exists(&"Chronicle"):
+			return {"ok": false, "code": "chronicle", "error": "Chronicle GDExtension class is not registered"}
+		staged_chron = ClassDB.instantiate(&"Chronicle")
+		if _chronicle_threads > 0 and staged_chron.has_method(&"set_threads"):
+			staged_chron.call(&"set_threads", _chronicle_threads)
+		res = SaveGame.load_chronicle_from_recovery(rec, staged_chron, sp)
 		if not bool(res["ok"]):
 			return res
-		_chronicle_ready = true
+		loaded_chronicle = true
 		env = res["envelope"]
-	else:
-		res = rec
+		ctags = env.get("chunks_by_tag", {})
 
-	var hdr: Dictionary = env.get("header", {})
-	world_seed = int(hdr.get("world_seed", world_seed))
-	theme_id = String(hdr.get("theme_id", theme_id))
-	if hdr.has("world_id") and String(hdr["world_id"]) != "":
-		world_id = String(hdr["world_id"])
-	ironman = int(hdr.get("ironman", 0)) != 0
-
-	# Rebuild PlayerSlots from Chronicle or PSLT chunk
-	slots = PlayerSlots.new()
-	bus.slots = slots
-	if _chronicle_ready and chronicle.has_method(&"players"):
-		for row_v in (chronicle.call(&"players") as Array):
+	# 3. Stage PlayerSlots and NoticeFeed completely off-line
+	var staged_slots := PlayerSlots.new()
+	var staged_feed := notice_feed.clone_empty()
+	if loaded_chronicle and staged_chron.has_method(&"players"):
+		for row_v in (staged_chron.call(&"players") as Array):
 			if row_v is Dictionary:
 				var row: Dictionary = row_v
 				var s := int(row.get("slot", 0))
 				var pid := int(row.get("person", 0))
 				var joined := int(row.get("joined", 0))
-				slots.join(pid, joined, s)
-				notice_feed.register_slot(s)
+				staged_slots.join(pid, joined, s)
+				staged_feed.register_slot(s)
 				if not bool(row.get("active", true)):
-					slots.leave(s)
+					staged_slots.leave(s)
 	elif ctags.has("PSLT"):
 		var pslt_bytes: PackedByteArray = (ctags["PSLT"] as Dictionary)["payload"]
 		if pslt_bytes.size() >= 4:
@@ -651,12 +806,37 @@ func load_from_file(path: String, opts: Dictionary = {}) -> Dictionary:
 				var pid := SaveGame._read_u64(pslt_bytes, off + 1)
 				var joined := SaveGame._read_u64(pslt_bytes, off + 9)
 				var fl := int(pslt_bytes[off + 29])
-				slots.join(pid, joined, s)
-				notice_feed.register_slot(s)
+				staged_slots.join(pid, joined, s)
+				staged_feed.register_slot(s)
 				if (fl & 2) == 0:
-					slots.leave(s)
+					staged_slots.leave(s)
 
-	var apply_res := _apply_game_chunks(env)
-	if not bool(apply_res["ok"]):
-		return apply_res
+	# 4. Validate and stage PLYR NoticeFeed before touching any subsystems or session fields
+	var plyr_res := _stage_plyr_notice_feed(env, staged_feed)
+	if not bool(plyr_res["ok"]):
+		return plyr_res
+
+	# 5. Snapshot subsystems and apply subsystem chunks (roll back subsystems if any reject)
+	var sub_snaps := _snapshot_subsystems()
+	var sub_res := _apply_subsystem_chunks(env)
+	if not bool(sub_res["ok"]):
+		_restore_subsystems(sub_snaps)
+		return sub_res
+
+	# 6. Atomic commit onto self (cannot fail)
+	var hdr: Dictionary = env.get("header", {})
+	if loaded_chronicle:
+		chronicle = staged_chron
+		bus.chronicle = chronicle
+		_chronicle_ready = true
+	else:
+		_chronicle_ready = false
+	world_seed = int(hdr.get("world_seed", world_seed))
+	theme_id = String(hdr.get("theme_id", theme_id))
+	if hdr.has("world_id") and String(hdr["world_id"]) != "":
+		world_id = String(hdr["world_id"])
+	ironman = int(hdr.get("ironman", 0)) != 0
+	slots = staged_slots
+	bus.slots = slots
+	notice_feed = staged_feed
 	return res

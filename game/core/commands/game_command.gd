@@ -55,14 +55,91 @@ static func from_dict(d: Dictionary) -> GameCommand:
 	return c
 
 
-## Stable bytes for journaling / network / hashing (var_to_bytes is versioned by Godot; the journal stores
-## the engine version alongside).
+## Stable, Godot-version-independent bytes for journaling / network / hashing (lossless canonical JSON
+## with `$i64` int64 preservation and typed tags for StringName/Vector2/Vector3; ZERO var_to_bytes).
 func encode() -> PackedByteArray:
-	return var_to_bytes(to_dict())
+	var tagged: Variant = _tag_variant(to_dict(), 0)
+	var res := RealmRng.canonical_json_checked(tagged, false)
+	if not bool(res["ok"]):
+		return PackedByteArray()
+	return String(res["text"]).to_utf8_buffer()
 
 
 static func decode(b: PackedByteArray) -> GameCommand:
-	return from_dict(bytes_to_var(b))
+	if b.is_empty() or not SaveGame.is_valid_utf8(b, true):
+		return GameCommand.new()
+	var parsed := RealmRng.parse_json_safe(b.get_string_from_utf8())
+	if not bool(parsed["ok"]) or not (parsed["value"] is Dictionary):
+		return GameCommand.new()
+	var raw: Variant = _untag_variant(parsed["value"], 0)
+	if not (raw is Dictionary):
+		return GameCommand.new()
+	return from_dict(raw as Dictionary)
+
+
+static func _tag_variant(v: Variant, depth: int) -> Variant:
+	if depth > 64:
+		return null
+	match typeof(v):
+		TYPE_STRING_NAME:
+			return {"$sn": String(v)}
+		TYPE_VECTOR2:
+			var v2: Vector2 = v
+			return {"$v2": [v2.x, v2.y]}
+		TYPE_VECTOR3:
+			var v3: Vector3 = v
+			return {"$v3": [v3.x, v3.y, v3.z]}
+		TYPE_VECTOR2I:
+			var v2i: Vector2i = v
+			return {"$v2i": [v2i.x, v2i.y]}
+		TYPE_VECTOR3I:
+			var v3i: Vector3i = v
+			return {"$v3i": [v3i.x, v3i.y, v3i.z]}
+		TYPE_ARRAY:
+			var out_a: Array = []
+			for item in (v as Array):
+				out_a.append(_tag_variant(item, depth + 1))
+			return out_a
+		TYPE_DICTIONARY:
+			var d: Dictionary = v
+			var out_d: Dictionary = {}
+			for k in d.keys():
+				out_d[String(k)] = _tag_variant(d[k], depth + 1)
+			return out_d
+		_:
+			return v
+
+
+static func _untag_variant(v: Variant, depth: int) -> Variant:
+	if depth > 64:
+		return null
+	if v is Array:
+		var out_a: Array = []
+		for item in (v as Array):
+			out_a.append(_untag_variant(item, depth + 1))
+		return out_a
+	if v is Dictionary:
+		var d: Dictionary = v
+		if d.size() == 1:
+			if d.has("$sn") and d["$sn"] is String:
+				return StringName(String(d["$sn"]))
+			if d.has("$v2") and d["$v2"] is Array and (d["$v2"] as Array).size() == 2:
+				var a2: Array = d["$v2"]
+				return Vector2(float(a2[0]), float(a2[1]))
+			if d.has("$v3") and d["$v3"] is Array and (d["$v3"] as Array).size() == 3:
+				var a3: Array = d["$v3"]
+				return Vector3(float(a3[0]), float(a3[1]), float(a3[2]))
+			if d.has("$v2i") and d["$v2i"] is Array and (d["$v2i"] as Array).size() == 2:
+				var i2: Array = d["$v2i"]
+				return Vector2i(int(i2[0]), int(i2[1]))
+			if d.has("$v3i") and d["$v3i"] is Array and (d["$v3i"] as Array).size() == 3:
+				var i3: Array = d["$v3i"]
+				return Vector3i(int(i3[0]), int(i3[1]), int(i3[2]))
+		var out_d: Dictionary = {}
+		for k in d.keys():
+			out_d[String(k)] = _untag_variant(d[k], depth + 1)
+		return out_d
+	return v
 
 
 ## Sort key used for apply order: (arrival, slot, client_seq) per SIM_CONTRACT §20.2.

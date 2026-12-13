@@ -295,14 +295,25 @@ static func pick_weighted(weights: Array, world_seed: int, entity_id: int, strea
 		return -1
 	var clean_weights: Array[float] = []
 	var total := 0.0
+	var max_w := 0.0
 	for w_v in weights:
 		var w := 0.0
 		if (w_v is float or w_v is int) and not (w_v is bool):
 			var wf := float(w_v)
 			if is_finite(wf) and wf > 0.0:
 				w = wf
+				if wf > max_w:
+					max_w = wf
 		clean_weights.append(w)
 		total += w
+	if max_w <= 0.0:
+		return 0
+	if not is_finite(total):
+		total = 0.0
+		for i in clean_weights.size():
+			if clean_weights[i] > 0.0:
+				clean_weights[i] = clean_weights[i] / max_w
+				total += clean_weights[i]
 	if not is_finite(total) or total <= 0.0:
 		return 0
 	var target := draw_f01(world_seed, entity_id, stream, key, n) * total
@@ -375,7 +386,9 @@ static func encode_json_safe(v: Variant, tag_all_ints: bool = false) -> Variant:
 	return res["value"]
 
 
-static func encode_json_safe_checked(v: Variant, tag_all_ints: bool = false) -> Dictionary:
+static func encode_json_safe_checked(v: Variant, tag_all_ints: bool = false, depth: int = 0) -> Dictionary:
+	if depth > 128:
+		return {"ok": false, "value": null, "error": "JSON nesting depth exceeded"}
 	if v == null or v is bool:
 		return {"ok": true, "value": v, "error": ""}
 	if v is String or v is StringName:
@@ -422,10 +435,15 @@ static func encode_json_safe_checked(v: Variant, tag_all_ints: bool = false) -> 
 				return {"ok": false, "value": null, "error": "NaN/Inf in PackedFloat64Array"}
 			out_f64.append(x)
 		return {"ok": true, "value": out_f64, "error": ""}
+	if v is PackedStringArray:
+		var out_s: Array = []
+		for x: String in (v as PackedStringArray):
+			out_s.append(x)
+		return {"ok": true, "value": out_s, "error": ""}
 	if v is Array:
 		var out_a: Array = []
 		for item: Variant in (v as Array):
-			var enc := encode_json_safe_checked(item, tag_all_ints)
+			var enc := encode_json_safe_checked(item, tag_all_ints, depth + 1)
 			if not bool(enc["ok"]):
 				return enc
 			out_a.append(enc["value"])
@@ -433,15 +451,20 @@ static func encode_json_safe_checked(v: Variant, tag_all_ints: bool = false) -> 
 	if v is Dictionary:
 		var d: Dictionary = v
 		var keys: Array[String] = []
+		var seen_keys: Dictionary = {}
 		for k: Variant in d.keys():
 			if not (k is String or k is StringName):
 				return {"ok": false, "value": null, "error": "object keys must be strings (got %s)" % type_string(typeof(k))}
-			keys.append(String(k))
+			var ks_raw := String(k)
+			if seen_keys.has(ks_raw):
+				return {"ok": false, "value": null, "error": "duplicate stringified object key '%s'" % ks_raw}
+			seen_keys[ks_raw] = true
+			keys.append(ks_raw)
 		keys.sort()
 		var out_d: Dictionary = {}
 		for ks: String in keys:
 			var raw_val: Variant = d[ks] if d.has(ks) else d[StringName(ks)]
-			var enc_v := encode_json_safe_checked(raw_val, tag_all_ints)
+			var enc_v := encode_json_safe_checked(raw_val, tag_all_ints, depth + 1)
 			if not bool(enc_v["ok"]):
 				return enc_v
 			out_d[ks] = enc_v["value"]
@@ -458,7 +481,9 @@ static func decode_json_safe(v: Variant) -> Variant:
 	return res["value"]
 
 
-static func decode_json_safe_checked(v: Variant) -> Dictionary:
+static func decode_json_safe_checked(v: Variant, depth: int = 0) -> Dictionary:
+	if depth > 128:
+		return {"ok": false, "value": null, "error": "JSON nesting depth exceeded"}
 	if v == null or v is bool or v is String:
 		return {"ok": true, "value": v, "error": ""}
 	if v is StringName:
@@ -476,7 +501,7 @@ static func decode_json_safe_checked(v: Variant) -> Dictionary:
 	if v is Array:
 		var out_a: Array = []
 		for item: Variant in (v as Array):
-			var dec := decode_json_safe_checked(item)
+			var dec := decode_json_safe_checked(item, depth + 1)
 			if not bool(dec["ok"]):
 				return dec
 			out_a.append(dec["value"])
@@ -492,7 +517,7 @@ static func decode_json_safe_checked(v: Variant) -> Dictionary:
 			return {"ok": true, "value": int(parsed["value"]), "error": ""}
 		var out_d: Dictionary = {}
 		for k: Variant in d.keys():
-			var dec_v := decode_json_safe_checked(d[k])
+			var dec_v := decode_json_safe_checked(d[k], depth + 1)
 			if not bool(dec_v["ok"]):
 				return dec_v
 			out_d[String(k)] = dec_v["value"]
@@ -526,7 +551,11 @@ static func _stringify_canonical(v: Variant) -> String:
 		return str(int(v))
 	if v is float:
 		var fv := float(v)
+		if fv == 0.0:
+			fv = 0.0
 		var s := JSON.stringify(fv)
+		if s.find(".") < 0 and s.find("e") < 0 and s.find("E") < 0:
+			s += ".0"
 		return s
 	if v is String:
 		return _quote_json_string(String(v))
@@ -549,23 +578,33 @@ static func _stringify_canonical(v: Variant) -> String:
 
 
 static func _quote_json_string(s: String) -> String:
-	var out := "\""
-	for i in s.length():
+	var parts := PackedStringArray()
+	parts.append("\"")
+	var start := 0
+	var n := s.length()
+	for i in n:
 		var code := s.unicode_at(i)
+		var esc := ""
 		match code:
-			0x22: out += "\\\""
-			0x5C: out += "\\\\"
-			0x08: out += "\\b"
-			0x0C: out += "\\f"
-			0x0A: out += "\\n"
-			0x0D: out += "\\r"
-			0x09: out += "\\t"
+			0x22: esc = "\\\""
+			0x5C: esc = "\\\\"
+			0x08: esc = "\\b"
+			0x0C: esc = "\\f"
+			0x0A: esc = "\\n"
+			0x0D: esc = "\\r"
+			0x09: esc = "\\t"
 			_:
 				if code < 0x20:
-					out += "\\u%04x" % code
-				else:
-					out += s.substr(i, 1)
-	return out + "\""
+					esc = "\\u%04x" % code
+		if esc != "":
+			if i > start:
+				parts.append(s.substr(start, i - start))
+			parts.append(esc)
+			start = i + 1
+	if start < n:
+		parts.append(s.substr(start, n - start))
+	parts.append("\"")
+	return "".join(parts)
 
 
 ## Strict RFC-8259 JSON parser that preserves exact TYPE_INT vs TYPE_FLOAT, rejects bare ints > +-(2^53-1),
@@ -769,14 +808,27 @@ class _JsonParser extends RefCounted:
 							return ""
 						var code := ("0x" + hex4).hex_to_int()
 						_i += 4
-						# Handle UTF-16 surrogate pairs
-						if code >= 0xD800 and code <= 0xDBFF and _i + 6 <= _n and _s.substr(_i, 2) == "\\u":
+						# Handle UTF-16 surrogate pairs strictly (reject lone surrogates & NUL)
+						if code >= 0xD800 and code <= 0xDBFF:
+							if _i + 6 > _n or _s.substr(_i, 2) != "\\u":
+								_err = "unpaired high UTF-16 surrogate \\u%s" % hex4
+								return ""
 							var hex_lo := _s.substr(_i + 2, 4)
-							if _is_hex(hex_lo):
-								var lo_code := ("0x" + hex_lo).hex_to_int()
-								if lo_code >= 0xDC00 and lo_code <= 0xDFFF:
-									code = 0x10000 + ((code - 0xD800) << 10) + (lo_code - 0xDC00)
-									_i += 6
+							if not _is_hex(hex_lo):
+								_err = "invalid low surrogate escape \\u%s" % hex_lo
+								return ""
+							var lo_code := ("0x" + hex_lo).hex_to_int()
+							if lo_code < 0xDC00 or lo_code > 0xDFFF:
+								_err = "invalid low UTF-16 surrogate \\u%s" % hex_lo
+								return ""
+							code = 0x10000 + ((code - 0xD800) << 10) + (lo_code - 0xDC00)
+							_i += 6
+						elif code >= 0xDC00 and code <= 0xDFFF:
+							_err = "unpaired low UTF-16 surrogate \\u%s" % hex4
+							return ""
+						elif code == 0:
+							_err = "NUL character escape \\u0000 is not supported"
+							return ""
 						out += char(code)
 					_:
 						_err = "invalid escape at %d" % (_i - 1)
@@ -831,23 +883,57 @@ class _JsonParser extends RefCounted:
 			if _i == fstart:
 				_err = "missing fraction digits at %d" % start
 				return 0
+		var exp_neg := false
+		var exp_start := -1
+		var exp_end := -1
 		if _i < _n and (_s.unicode_at(_i) == 101 or _s.unicode_at(_i) == 69): # 'e' / 'E'
 			is_flt = true
 			_i += 1
 			if _i < _n and (_s.unicode_at(_i) == 43 or _s.unicode_at(_i) == 45):
+				exp_neg = (_s.unicode_at(_i) == 45)
 				_i += 1
-			var estart := _i
+			exp_start = _i
 			while _i < _n:
 				var cd := _s.unicode_at(_i)
 				if cd >= 48 and cd <= 57:
 					_i += 1
 				else:
 					break
-			if _i == estart:
+			exp_end = _i
+			if _i == exp_start:
 				_err = "missing exponent digits at %d" % start
 				return 0
 		var tok := _s.substr(start, _i - start)
 		if is_flt:
+			# Pre-screen huge exponents before to_float() to avoid built_in_strtod engine warnings
+			if exp_start >= 0:
+				var exp_val := 0
+				for k in range(exp_start, exp_end):
+					exp_val = mini(1000000, exp_val * 10 + (_s.unicode_at(k) - 48))
+				if exp_neg:
+					exp_val = -exp_val
+				# Compute mantissa magnitude: position of first non-zero digit relative to decimal point
+				var mant_end := exp_start - 1
+				if mant_end > start and (_s.unicode_at(mant_end) == 43 or _s.unicode_at(mant_end) == 45):
+					mant_end -= 1
+				var first_nz := -1
+				var dot_pos := -1
+				for k in range(start + (1 if neg else 0), mant_end):
+					var ch := _s.unicode_at(k)
+					if ch == 46:
+						dot_pos = k
+					elif ch >= 49 and ch <= 57 and first_nz < 0:
+						first_nz = k
+				if first_nz < 0:
+					return 0.0
+				var int_part_end := dot_pos if dot_pos >= 0 else mant_end
+				var mant_exp := (int_part_end - first_nz - 1) if first_nz < int_part_end else (int_part_end - first_nz)
+				var eff_exp := exp_val + mant_exp
+				if eff_exp >= 309:
+					_err = "non-finite float literal %s" % tok
+					return 0.0
+				if eff_exp < -340:
+					return 0.0
 			var fv := tok.to_float()
 			if not is_finite(fv):
 				_err = "non-finite float literal %s" % tok

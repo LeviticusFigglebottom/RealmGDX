@@ -182,21 +182,90 @@ static func crc32(data: PackedByteArray) -> int:
 	return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF
 
 
+static func _is_valid_fourcc(tag: String) -> bool:
+	if tag.length() != 4:
+		return false
+	for i in 4:
+		var c := tag.unicode_at(i)
+		if c < 1 or c > 0x7F:
+			return false
+	return true
+
+
 static func fourcc(tag: String) -> int:
-	var b := tag.to_ascii_buffer()
-	if b.size() != 4:
-		push_error("SaveGame.fourcc: tag must be 4 ASCII bytes, got '%s'" % tag)
+	if not _is_valid_fourcc(tag):
+		push_error("SaveGame.fourcc: tag must be 4 non-NUL ASCII bytes, got '%s'" % tag)
 		return 0
+	var b := tag.to_ascii_buffer()
 	return int(b[0]) | (int(b[1]) << 8) | (int(b[2]) << 16) | (int(b[3]) << 24)
 
 
 static func tag_of(code: int) -> String:
-	return "%s%s%s%s" % [
-		char(code & 0xFF),
-		char((code >> 8) & 0xFF),
-		char((code >> 16) & 0xFF),
-		char((code >> 24) & 0xFF),
-	]
+	var out := ""
+	for shift: int in [0, 8, 16, 24]:
+		var b: int = (code >> shift) & 0xFF
+		if b == 0:
+			out += "\\x00"
+		else:
+			out += char(b)
+	return out
+
+
+## Strict RFC-3629 UTF-8 byte validator (avoids Godot get_string_from_utf8 C++ stderr noise on corrupt saves).
+static func is_valid_utf8(data: PackedByteArray, reject_nul: bool = true) -> bool:
+	var n := data.size()
+	var i := 0
+	while i < n:
+		var b0 := int(data[i])
+		if b0 <= 0x7F:
+			if reject_nul and b0 == 0:
+				return false
+			i += 1
+		elif b0 >= 0xC2 and b0 <= 0xDF:
+			if i + 1 >= n:
+				return false
+			var b1 := int(data[i + 1])
+			if b1 < 0x80 or b1 > 0xBF:
+				return false
+			i += 2
+		elif b0 >= 0xE0 and b0 <= 0xEF:
+			if i + 2 >= n:
+				return false
+			var b1 := int(data[i + 1])
+			var b2 := int(data[i + 2])
+			if b2 < 0x80 or b2 > 0xBF:
+				return false
+			if b0 == 0xE0:
+				if b1 < 0xA0 or b1 > 0xBF:
+					return false
+			elif b0 == 0xED:
+				if b1 < 0x80 or b1 > 0x9F:
+					return false
+			else:
+				if b1 < 0x80 or b1 > 0xBF:
+					return false
+			i += 3
+		elif b0 >= 0xF0 and b0 <= 0xF4:
+			if i + 3 >= n:
+				return false
+			var b1 := int(data[i + 1])
+			var b2 := int(data[i + 2])
+			var b3 := int(data[i + 3])
+			if b2 < 0x80 or b2 > 0xBF or b3 < 0x80 or b3 > 0xBF:
+				return false
+			if b0 == 0xF0:
+				if b1 < 0x90 or b1 > 0xBF:
+					return false
+			elif b0 == 0xF4:
+				if b1 < 0x80 or b1 > 0x8F:
+					return false
+			else:
+				if b1 < 0x80 or b1 > 0xBF:
+					return false
+			i += 4
+		else:
+			return false
+	return true
 
 
 # ---- Little-endian binary buffer helpers ----
@@ -248,10 +317,10 @@ static func encode_json_payload(obj: Variant) -> Dictionary:
 
 
 static func decode_json_payload(data: PackedByteArray) -> Dictionary:
-	# Validate strict UTF-8 (reject invalid byte sequences rather than silently replacing)
-	var text := data.get_string_from_utf8()
-	if text.to_utf8_buffer() != data:
+	# Validate strict UTF-8 before invoking get_string_from_utf8() (zero engine error noise)
+	if not is_valid_utf8(data, true):
 		return {"ok": false, "value": null, "error": "payload is not valid UTF-8"}
+	var text := data.get_string_from_utf8()
 	var res := RealmRng.parse_json_safe(text)
 	if not bool(res["ok"]):
 		return {"ok": false, "value": null, "error": String(res["error"])}
@@ -302,18 +371,20 @@ static func unpack_sections(data: PackedByteArray) -> Dictionary:
 	if data.size() < 4:
 		return {"ok": false, "code": "sections", "error": "section table shorter than its count", "sections": []}
 	var n := _read_u32(data, 0)
+	if n > (data.size() - 4) / 12:
+		return {"ok": false, "code": "sections", "error": "section count %d exceeds payload size" % n, "sections": []}
 	var pos := 4
 	var out: Array = []
 	var last_key := -1
 	for i in n:
-		if pos + 12 > data.size():
+		if data.size() - pos < 12:
 			return {"ok": false, "code": "sections", "error": "section %d header truncated" % i, "sections": []}
 		var key := _read_u32(data, pos)
 		var ver := _read_u16(data, pos + 4)
 		var fl := _read_u16(data, pos + 6)
 		var ln := _read_u32(data, pos + 8)
 		pos += 12
-		if pos + ln > data.size():
+		if ln < 0 or ln > data.size() - pos:
 			return {"ok": false, "code": "sections", "error": "section %d body truncated" % i, "sections": []}
 		if key <= last_key:
 			return {"ok": false, "code": "sections", "error": "section keys must be strictly ascending (key %d after %d)" % [key, last_key], "sections": []}
@@ -461,10 +532,14 @@ static func build_envelope(
 
 	var n := 0
 	for c_v in chunks:
+		if not (c_v is Dictionary):
+			return {"ok": false, "code": "chunk", "error": "chunk entry must be a Dictionary", "bytes": PackedByteArray()}
 		var c: Dictionary = c_v
 		if c.has("error") and String(c["error"]) != "":
 			return {"ok": false, "code": "json", "error": String(c["error"]), "bytes": PackedByteArray()}
-		var tag := String(c["tag"])
+		var tag := String(c.get("tag", ""))
+		if not _is_valid_fourcc(tag):
+			return {"ok": false, "code": "tag", "error": "invalid chunk FourCC '%s'" % tag, "bytes": PackedByteArray()}
 		if tag == "END_":
 			continue
 		var payload: PackedByteArray = c["payload"]
@@ -510,11 +585,11 @@ static func _err(code: String, message: String) -> Dictionary:
 static func _parse_header_v3(data: PackedByteArray, pos_ref: Array, env: Dictionary) -> Dictionary:
 	_ensure_tables()
 	var pos := int(pos_ref[0])
-	if pos + 4 > data.size():
+	if data.size() - pos < 4:
 		return _err("truncated", "header length truncated")
 	var hlen := _read_u32(data, pos)
 	pos += 4
-	if pos + hlen + 4 > data.size():
+	if hlen < 0 or data.size() - pos < 4 or hlen > data.size() - pos - 4:
 		return _err("truncated", "header TLVs or CRC truncated")
 	var tlvs := data.slice(pos, pos + hlen)
 	pos += hlen
@@ -528,12 +603,12 @@ static func _parse_header_v3(data: PackedByteArray, pos_ref: Array, env: Diction
 	var hdr: Dictionary = env["header"]
 	var unknown_tags: Array = env["unknown_header_tags"]
 	while tpos < tlvs.size():
-		if tpos + 6 > tlvs.size():
+		if tlvs.size() - tpos < 6:
 			return _err("truncated", "header TLV entry truncated")
 		var tag := _read_u16(tlvs, tpos)
 		var ln := _read_u32(tlvs, tpos + 2)
 		tpos += 6
-		if tpos + ln > tlvs.size():
+		if ln < 0 or ln > tlvs.size() - tpos:
 			return _err("truncated", "header TLV 0x%04x body truncated" % tag)
 		var body := tlvs.slice(tpos, tpos + ln)
 		tpos += ln
@@ -547,10 +622,9 @@ static func _parse_header_v3(data: PackedByteArray, pos_ref: Array, env: Diction
 		var fname := String(f["name"])
 		var kind := String(f["kind"])
 		if kind == "str":
-			var s := body.get_string_from_utf8()
-			if s.to_utf8_buffer() != body:
+			if not is_valid_utf8(body, true):
 				return _err("header_tlv", "%s is not valid UTF-8" % fname)
-			hdr[fname] = s
+			hdr[fname] = body.get_string_from_utf8()
 		else:
 			var want_len := 1 if kind == "u8" else (4 if kind == "u32" else 8)
 			if ln != want_len:
@@ -573,22 +647,22 @@ static func _parse_header_v3(data: PackedByteArray, pos_ref: Array, env: Diction
 
 static func _parse_header_v2(data: PackedByteArray, pos_ref: Array, env: Dictionary) -> Dictionary:
 	var pos := int(pos_ref[0])
-	if pos + 16 > data.size():
+	if data.size() - pos < 16:
 		return _err("truncated", "legacy header seed/tick truncated")
 	var hdr: Dictionary = env["header"]
 	hdr["world_seed"] = _read_u64(data, pos)
 	hdr["tick"] = _read_u64(data, pos + 8)
 	pos += 16
 	for fname: String in ["theme_id", "game_build", "knob_table"]:
-		if pos + 4 > data.size():
+		if data.size() - pos < 4:
 			return _err("truncated", "legacy header string length truncated (%s)" % fname)
 		var slen := _read_u32(data, pos)
 		pos += 4
-		if pos + slen > data.size():
+		if slen < 0 or slen > data.size() - pos:
 			return _err("truncated", "legacy header string body truncated (%s)" % fname)
 		hdr[fname] = data.slice(pos, pos + slen).get_string_from_utf8()
 		pos += slen
-	if pos + 16 > data.size():
+	if data.size() - pos < 16:
 		return _err("truncated", "legacy header cursor/hash truncated")
 	hdr["journal_cursor"] = _read_u64(data, pos)
 	hdr["state_hash"] = _read_u64(data, pos + 8)
@@ -724,7 +798,7 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		if end_seen >= 0:
 			return _err("trailing", "%d byte(s) after END_" % (data.size() - pos))
 		var off := pos
-		if pos + 20 > data.size():
+		if data.size() - pos < 20:
 			return _err("truncated", "chunk header truncated at offset %d" % off)
 		var code := _read_u32(data, pos)
 		var ver := _read_u16(data, pos + 4)
@@ -733,7 +807,7 @@ static func read_envelope(data: PackedByteArray, migrations: Dictionary = {}) ->
 		var crc := _read_u32(data, pos + 16)
 		pos += 20
 		var tag := tag_of(code)
-		if ln < 0 or pos + ln > data.size():
+		if ln < 0 or ln > data.size() - pos:
 			return _err("truncated", "chunk '%s' payload truncated at offset %d" % [tag, off])
 		var payload := data.slice(pos, pos + ln)
 		pos += ln
@@ -915,8 +989,40 @@ static func _rename_replace(src: String, dst: String) -> String:
 	return ""
 
 
+const _RESERVED_WIN_NAMES := [
+	"CON", "PRN", "AUX", "NUL",
+	"COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+	"LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+]
+
+
+## Validates a single save filename inside a slot directory (blocks path traversal, separators, reserved names).
+## Returns "" when valid, else a human-readable error message.
+static func validate_slot_filename(filename: String) -> String:
+	if filename == "" or filename != filename.strip_edges():
+		return "slot filename must be non-empty without leading/trailing whitespace"
+	if filename.find("..") >= 0:
+		return "slot filename must not contain '..'"
+	for i in filename.length():
+		var c := filename.unicode_at(i)
+		if c < 0x20 or c == 0x7F:
+			return "slot filename contains control character"
+		# Reject / \ : < > " | ? *
+		if c == 47 or c == 92 or c == 58 or c == 60 or c == 62 or c == 34 or c == 124 or c == 63 or c == 42:
+			return "slot filename contains illegal path character"
+	var stem := filename.trim_suffix(SAVE_EXT)
+	if stem == "" or stem == "." or stem == ".." or stem.begins_with(".") or stem.ends_with(".") or stem.ends_with(" "):
+		return "slot filename has invalid stem '%s'" % stem
+	var base_upper := stem.get_slice(".", 0).to_upper()
+	if base_upper in _RESERVED_WIN_NAMES:
+		return "slot filename uses reserved device name '%s'" % base_upper
+	return ""
+
+
 ## Atomic write (*.tmp -> re-read validate -> keep-last-good .bak -> rename over target).
 static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool = true, backup_path: String = "") -> Dictionary:
+	if path.strip_edges() == "":
+		return {"ok": false, "code": "invalid_name", "error": "save path must not be empty"}
 	var abs_p := _abs_path(path)
 	var tmp_p := abs_p + TMP_SUFFIX
 	var bak_p := _abs_path(backup_path) if backup_path != "" else (abs_p + BAK_SUFFIX)
@@ -938,7 +1044,8 @@ static func atomic_write(path: String, data: PackedByteArray, keep_backup: bool 
 		if bool(prev_check["ok"]):
 			var bak_tmp := bak_p + TMP_SUFFIX
 			if _write_bytes_raw(bak_tmp, prev_bytes) == "":
-				_rename_replace(bak_tmp, bak_p)
+				if _rename_replace(bak_tmp, bak_p) != "":
+					DirAccess.remove_absolute(bak_tmp)
 
 	# 3. Replace primary target with validated .tmp
 	var rerr := _rename_replace(tmp_p, abs_p)
@@ -980,6 +1087,8 @@ static func load_file_with_recovery(path: String, backup_path: String = "", migr
 			"error": "",
 		}
 	var bak_p := _abs_path(backup_path) if backup_path != "" else (abs_p + BAK_SUFFIX)
+	var bak_code := ""
+	var bak_error := ""
 	if FileAccess.file_exists(bak_p):
 		var bak := validate_file(bak_p, migrations)
 		if bool(bak["ok"]):
@@ -993,6 +1102,8 @@ static func load_file_with_recovery(path: String, backup_path: String = "", migr
 				"code": "",
 				"error": "",
 			}
+		bak_code = String(bak["code"])
+		bak_error = String(bak["error"])
 	return {
 		"ok": false,
 		"path": abs_p,
@@ -1000,6 +1111,8 @@ static func load_file_with_recovery(path: String, backup_path: String = "", migr
 		"recovered_from_backup": false,
 		"primary_code": String(primary["code"]),
 		"primary_error": String(primary["error"]),
+		"backup_code": bak_code,
+		"backup_error": bak_error,
 		"code": String(primary["code"]),
 		"error": String(primary["error"]),
 	}
@@ -1098,7 +1211,16 @@ static func _clean_stray_tmps(slot_dir: String) -> void:
 
 
 static func write_save_slot(slot_dir: String, filename: String, header: Dictionary, chunks: Array, ironman_mode: bool = false) -> Dictionary:
-	var abs_d := _abs_path(slot_dir)
+	if slot_dir.strip_edges() == "":
+		return {"ok": false, "code": "invalid_name", "error": "slot_dir must not be empty"}
+	var fname := filename if filename.ends_with(SAVE_EXT) else (filename + SAVE_EXT)
+	var verr := validate_slot_filename(fname)
+	if verr != "":
+		return {"ok": false, "code": "invalid_name", "error": verr}
+	var abs_d := _abs_path(slot_dir).simplify_path()
+	var target := abs_d.path_join(fname).simplify_path()
+	if target.get_base_dir() != abs_d or target.get_file() != fname:
+		return {"ok": false, "code": "invalid_name", "error": "slot filename escapes slot directory"}
 	if not DirAccess.dir_exists_absolute(abs_d):
 		var mk := DirAccess.make_dir_recursive_absolute(abs_d)
 		if mk != OK:
@@ -1108,8 +1230,6 @@ static func write_save_slot(slot_dir: String, filename: String, header: Dictiona
 		h["save_serial"] = next_serial(abs_d)
 	if ironman_mode:
 		h["ironman"] = 1
-	var fname := filename if filename.ends_with(SAVE_EXT) else (filename + SAVE_EXT)
-	var target := abs_d.path_join(fname)
 	var built := build_envelope(h, chunks)
 	if not bool(built["ok"]):
 		return built
@@ -1142,10 +1262,22 @@ static func write_quicksave(slot_dir: String, header: Dictionary, chunks: Array,
 static func write_manual(slot_dir: String, manual_id: Variant, header: Dictionary, chunks: Array, ironman_mode: bool = false) -> Dictionary:
 	if ironman_mode or int(header.get("ironman", 0)) != 0:
 		return {"ok": false, "code": "ironman", "error": "manual saves are disabled in ironman mode"}
+	var stem := ""
+	if manual_id is int and not (manual_id is bool):
+		var mid := int(manual_id)
+		if mid < 0:
+			return {"ok": false, "code": "invalid_name", "error": "manual_id must be non-negative"}
+		stem = "manual.%d" % mid
+	elif manual_id is String or manual_id is StringName:
+		stem = String(manual_id).trim_suffix(SAVE_EXT)
+		var verr := validate_slot_filename(stem + SAVE_EXT)
+		if verr != "":
+			return {"ok": false, "code": "invalid_name", "error": verr}
+	else:
+		return {"ok": false, "code": "invalid_name", "error": "manual_id must be a non-negative int or valid filename string"}
 	var h := header.duplicate()
 	h["save_kind"] = SAVE_KIND_MANUAL
 	h["ironman"] = 0
-	var stem := ("manual.%d" % int(manual_id)) if manual_id is int else String(manual_id).trim_suffix(SAVE_EXT)
 	return write_save_slot(slot_dir, stem + SAVE_EXT, h, chunks, false)
 
 
@@ -1174,6 +1306,8 @@ static func save_chronicle_bridge(
 		DirAccess.make_dir_recursive_absolute(parent)
 	var chron_tmp := abs_p + ".chron" + TMP_SUFFIX
 	if not bool(chronicle.call(&"save_snapshot", chron_tmp)):
+		if FileAccess.file_exists(chron_tmp):
+			DirAccess.remove_absolute(chron_tmp)
 		return {"ok": false, "code": "chronicle", "error": "Chronicle.save_snapshot failed"}
 	var base_bytes := FileAccess.get_file_as_bytes(chron_tmp)
 	DirAccess.remove_absolute(chron_tmp)
@@ -1230,6 +1364,8 @@ static func save_chronicle_v3(
 		DirAccess.make_dir_recursive_absolute(parent)
 	var chron_tmp := abs_p + ".chron" + TMP_SUFFIX
 	if not bool(chronicle.call(&"save_snapshot", chron_tmp)):
+		if FileAccess.file_exists(chron_tmp):
+			DirAccess.remove_absolute(chron_tmp)
 		return {"ok": false, "code": "chronicle", "error": "Chronicle.save_snapshot failed"}
 	var base_bytes := FileAccess.get_file_as_bytes(chron_tmp)
 	DirAccess.remove_absolute(chron_tmp)
@@ -1258,18 +1394,15 @@ static func save_chronicle_v3(
 	return atomic_write(abs_p, built["bytes"], keep_backup, backup_path)
 
 
-## Loads either a format-2 bridge file OR a format-3 TLV envelope into Chronicle (with .bak recovery).
-static func load_chronicle_envelope(
-	path: String,
+## Loads an already-validated recovery result (`load_file_with_recovery`) into a Chronicle object.
+static func load_chronicle_from_recovery(
+	rec: Dictionary,
 	chronicle: Object,
-	schema_path: String,
-	backup_path: String = "",
-	migrations: Dictionary = {}
+	schema_path: String
 ) -> Dictionary:
 	if chronicle == null or not chronicle.has_method(&"load_snapshot"):
 		return {"ok": false, "code": "chronicle", "error": "invalid Chronicle object"}
-	var rec := load_file_with_recovery(path, backup_path, migrations)
-	if not bool(rec["ok"]):
+	if not bool(rec.get("ok", false)):
 		return rec
 	var env: Dictionary = rec["envelope"]
 	var used_path := String(rec["path"])
@@ -1295,3 +1428,19 @@ static func load_chronicle_envelope(
 			return {"ok": false, "code": "chronicle", "error": cerr}
 
 	return rec
+
+
+## Loads either a format-2 bridge file OR a format-3 TLV envelope into Chronicle (with .bak recovery).
+static func load_chronicle_envelope(
+	path: String,
+	chronicle: Object,
+	schema_path: String,
+	backup_path: String = "",
+	migrations: Dictionary = {}
+) -> Dictionary:
+	if chronicle == null or not chronicle.has_method(&"load_snapshot"):
+		return {"ok": false, "code": "chronicle", "error": "invalid Chronicle object"}
+	var rec := load_file_with_recovery(path, backup_path, migrations)
+	if not bool(rec["ok"]):
+		return rec
+	return load_chronicle_from_recovery(rec, chronicle, schema_path)

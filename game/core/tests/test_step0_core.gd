@@ -32,6 +32,7 @@ class _MockMixedSubsystem extends RefCounted:
 	var left: Array[int] = []
 	var shared_counter: int = 0
 	var per_slot: Dictionary = {}
+	var fail_on_slot: int = -1
 
 	func save_chunk_tag() -> String:
 		return "QDIR"
@@ -52,8 +53,11 @@ class _MockMixedSubsystem extends RefCounted:
 	func to_dict(slot: int) -> Dictionary:
 		return (per_slot.get(slot, {}) as Dictionary).duplicate(true)
 
-	func from_dict(slot: int, d: Dictionary) -> void:
+	func from_dict(slot: int, d: Dictionary) -> Variant:
+		if fail_on_slot >= 0 and slot == fail_on_slot:
+			return {"ok": false, "error": "injected subsystem failure on slot %d" % slot}
 		per_slot[slot] = d.duplicate(true)
+		return {"ok": true}
 
 
 func _initialize() -> void:
@@ -158,6 +162,16 @@ func _test_data_root() -> void:
 	DataRoot.reset("")
 	_check(DataRoot.dir() == d, "dataroot.reset_restores")
 
+	# Template-build candidate isolation: MUST never crawl ../data or ../../data outside bundle
+	var tmpl_cands := DataRoot.candidate_dirs(true, "C:/release/realm.exe", "C:/repo/game")
+	var tmpl_has_parent := false
+	for tc: String in tmpl_cands:
+		if tc.find("repo") >= 0 or tc.find("..") >= 0:
+			tmpl_has_parent = true
+	_check(not tmpl_has_parent and tmpl_cands == ["C:/release/data", "res://data"], "dataroot.template_no_parent_crawl", str(tmpl_cands))
+	var dev_cands := DataRoot.candidate_dirs(false, "C:/tools/godot.exe", "C:/repo/game")
+	_check(dev_cands.size() == 4 and dev_cands[1] == "C:/repo/data" and dev_cands[2] == "C:/data", "dataroot.dev_candidate_order", str(dev_cands))
+
 
 # ---- 3. Unified RealmRng + $i64 Codec ----
 func _test_realm_rng_and_i64() -> void:
@@ -216,11 +230,18 @@ func _test_realm_rng_and_i64() -> void:
 			break
 	_check(bell_ok, "rng.bell_bounds")
 
-	# pick_weighted
+	# pick_weighted (including overflow-safe large positive weights)
 	_check(RealmRng.pick_weighted([], 1, 2, RealmRng.STREAM_CNT_LOOT, 0) == -1, "rng.pick_weighted_empty")
 	_check(RealmRng.pick_weighted([0.0, -1.0, NAN, INF], 1, 2, RealmRng.STREAM_CNT_LOOT, 0) == 0, "rng.pick_weighted_bad")
 	var idx_w := RealmRng.pick_weighted([0.0, 10.0, 0.0], 1, 2, RealmRng.STREAM_CNT_LOOT, 0)
 	_check(idx_w == 1, "rng.pick_weighted_exact")
+	var ovf_ok := true
+	for i in 32:
+		var idx_ovf := RealmRng.pick_weighted([0.0, 1e308, 1e308], 7, i, RealmRng.STREAM_CNT_LOOT, i)
+		if idx_ovf != 1 and idx_ovf != 2:
+			ovf_ok = false
+			break
+	_check(ovf_ok, "rng.pick_weighted_sum_overflow")
 
 	# Unique SIM_CONTRACT §4.3 stream values
 	var seen_stream_vals: Dictionary = {}
@@ -266,13 +287,48 @@ func _test_realm_rng_and_i64() -> void:
 		_check(typeof(dv["small_ok"]) == TYPE_INT and dv["small_ok"] == 42, "rng.rt_small_int")
 		_check(typeof(dv["flt"]) == TYPE_FLOAT and absf(float(dv["flt"]) - 3.25) < 1e-9, "rng.rt_float")
 
-	# Reject bare JSON int > 2^53-1 and NaN/Inf
-	var bad_bare := RealmRng.parse_json_safe("{\"x\":9007199254740992}")
-	_check(not bool(bad_bare["ok"]), "rng.reject_bare_int_gt_2p53")
+	# Reject bare JSON int > 2^53-1, malformed $i64, lone surrogates, NaN/Inf, huge exponents, cyclic dicts
+	var bad_json_cases := [
+		["bare_gt_2p53", '{"x":9007199254740992}'],
+		["bare_lt_neg2p53", '{"x":-9007199254740992}'],
+		["bare_overflow", '{"x":99999999999999999999999999}'],
+		["i64_uppercase", '{"x":{"$i64":"000000000000000A"}}'],
+		["i64_non_hex", '{"x":{"$i64":"000000000000000g"}}'],
+		["i64_short", '{"x":{"$i64":"000000000000001"}}'],
+		["i64_long", '{"x":{"$i64":"00000000000000001"}}'],
+		["i64_0x_prefix", '{"x":{"$i64":"0x00000000000001"}}'],
+		["i64_non_string", '{"x":{"$i64":123}}'],
+		["i64_extra_key", '{"x":{"$i64":"0000000000000001","extra":2}}'],
+		["float_huge_exp", '{"x":1e9999}'],
+		["literal_nan", '{"x":NaN}'],
+		["literal_inf", '{"x":Infinity}'],
+		["literal_neginf", '{"x":-Infinity}'],
+		["lone_high_surrogate", '{"x":"\\uD800"}'],
+		["lone_low_surrogate", '{"x":"\\uDC00"}'],
+		["nul_escape", '{"x":"\\u0000"}'],
+	]
+	for pair: Array in bad_json_cases:
+		var pr := RealmRng.parse_json_safe(String(pair[1]))
+		_check(not bool(pr["ok"]), "rng.reject_%s" % String(pair[0]), String(pair[1]))
+
+	# Float type preservation through canonical_json -> parse_json_safe
+	for fv: float in [0.0, -0.0, 1.0, 1.5, 1e20, 1e-10, 9007199254740992.0]:
+		var fjs := RealmRng.canonical_json({"f": fv})
+		var fp := RealmRng.parse_json_safe(fjs)
+		_check(bool(fp["ok"]) and typeof(fp["value"]["f"]) == TYPE_FLOAT, "rng.float_rt_%s" % str(fv), fjs)
+
 	var bad_nan := RealmRng.canonical_json_checked({"x": NAN})
 	_check(not bool(bad_nan["ok"]), "rng.reject_nan")
 	var bad_inf := RealmRng.canonical_json_checked({"x": INF})
 	_check(not bool(bad_inf["ok"]), "rng.reject_inf")
+	_check(RealmRng.hash_variant({"a": NAN}) == "", "rng.hash_reject_nan")
+	_check(RealmRng.hash_variant({"a": [1, {"b": -INF}]}) == "", "rng.hash_reject_nested_inf")
+
+	var cyc: Dictionary = {}
+	cyc["self"] = cyc
+	_check(not bool(RealmRng.canonical_json_checked(cyc)["ok"]), "rng.reject_cyclic_dict")
+	_check(RealmRng.hash_variant(cyc) == "", "rng.hash_reject_cyclic_dict")
+	cyc.clear()
 
 	# Sorted-key canonical JSON + deterministic SHA-256 hash_variant
 	var d1 := {"b": 1, "a": 2, "c": {"y": 9, "x": 8}}
@@ -282,6 +338,18 @@ func _test_realm_rng_and_i64() -> void:
 	var h2 := RealmRng.hash_variant(d2)
 	_check(h1.length() == 64 and h1 == h2, "rng.hash_variant_sha256", h1)
 	_record("rng_hash_variant", h1)
+
+	# GameCommand lossless encode/decode (ZERO var_to_bytes)
+	var gc := GameCommand.make(RealmRng.INT64_MIN, &"move", {"dir": Vector3(1.0, 0.0, -0.5), "tag": &"sprint", "big": RealmRng.INT64_MAX}, 1, 7)
+	gc.arrival = 42
+	var gc_bytes := gc.encode()
+	var gc_rt := GameCommand.decode(gc_bytes)
+	_check(gc_rt.actor_id == RealmRng.INT64_MIN and gc_rt.op == &"move" and gc_rt.slot == 1 and gc_rt.client_seq == 7 and gc_rt.arrival == 42, "cmd.lossless_header_rt")
+	_check(gc_rt.args["dir"] is Vector3 and (gc_rt.args["dir"] as Vector3).is_equal_approx(Vector3(1.0, 0.0, -0.5)), "cmd.lossless_vec3_rt")
+	_check(gc_rt.args["tag"] is StringName and gc_rt.args["tag"] == &"sprint", "cmd.lossless_stringname_rt")
+	_check(typeof(gc_rt.args["big"]) == TYPE_INT and gc_rt.args["big"] == RealmRng.INT64_MAX, "cmd.lossless_i64_rt")
+	var gc_corrupt := GameCommand.decode(PackedByteArray([0xFF, 0xFE, 0x00, 0x01]))
+	_check(gc_corrupt != null and gc_corrupt.op == &"", "cmd.corrupt_bytes_safe")
 
 
 # ---- 4. SaveGame RLMSAVE Envelope & Cross-Language Oracle ----
@@ -415,6 +483,107 @@ func _test_save_game_and_cross_oracle(scratch_dir: String) -> void:
 	var rd_maj := SaveGame.read_envelope(bad_maj["bytes"])
 	_check(not bool(rd_maj["ok"]) and String(rd_maj["code"]) == "contract_major", "save.reject_contract_major")
 
+	# Adversarial binary hardening: wraparound lengths, bad magic, duplicate FourCC, NUL FourCC, invalid UTF-8, path traversal
+	var good_b: PackedByteArray = built["bytes"]
+	var hlen_b := SaveGame._read_u32(good_b, 16)
+	var c0_off := 16 + 4 + hlen_b + 4
+	# Truncation sweep across header and chunk boundaries
+	var trunc_ok := true
+	for cut in [0, 4, 8, 15, 16, 19, 20, c0_off - 1, c0_off, c0_off + 10, c0_off + 20, good_b.size() - 1]:
+		if bool(SaveGame.read_envelope(good_b.slice(0, cut))["ok"]):
+			trunc_ok = false
+			break
+	_check(trunc_ok, "save.reject_truncated_offsets")
+	# Bad magic
+	var bad_mag := good_b.duplicate()
+	bad_mag[0] = 0x58
+	_check(String(SaveGame.read_envelope(bad_mag)["code"]) == "magic", "save.reject_bad_magic")
+	# header_len = 0xFFFFFFFF
+	var bad_hl := good_b.duplicate()
+	for bi in 4:
+		bad_hl[16 + bi] = 0xFF
+	_check(String(SaveGame.read_envelope(bad_hl)["code"]) == "truncated", "save.reject_hlen_max")
+	# tlv_len = 0xFFFFFFFF inside valid-CRC header
+	var bad_tlvs := PackedByteArray([0x01, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00])
+	var tlv_atk := PackedByteArray()
+	tlv_atk.append_array(SaveGame.MAGIC)
+	SaveGame._append_u32(tlv_atk, 3)
+	SaveGame._append_u16(tlv_atk, 0)
+	SaveGame._append_u16(tlv_atk, 4)
+	SaveGame._append_u32(tlv_atk, bad_tlvs.size())
+	tlv_atk.append_array(bad_tlvs)
+	SaveGame._append_u32(tlv_atk, SaveGame.crc32(bad_tlvs))
+	_check(String(SaveGame.read_envelope(tlv_atk)["code"]) == "truncated", "save.reject_tlv_len_max")
+	# chunk_len = 0x7FFFFFFFFFFFFFFF (INT64_MAX wraparound regression!) & negative (-1 / INT64_MIN)
+	for bad_len: int in [RealmRng.INT64_MAX, -1, RealmRng.INT64_MIN]:
+		var cl_atk := good_b.duplicate()
+		var lo32: int = bad_len & 0xFFFFFFFF
+		var hi32: int = RealmRng.ushr(bad_len, 32) & 0xFFFFFFFF
+		for bi in 4:
+			cl_atk[c0_off + 8 + bi] = (lo32 >> (bi * 8)) & 0xFF
+			cl_atk[c0_off + 12 + bi] = (hi32 >> (bi * 8)) & 0xFF
+		var rcl := SaveGame.read_envelope(cl_atk)
+		_check(not bool(rcl["ok"]) and String(rcl["code"]) == "truncated", "save.reject_chunk_len_%s" % RealmRng.to_hex64(bad_len), String(rcl["code"]))
+	# NUL FourCC (0x00000000) -> refused with zero script errors
+	var nul_fcc := good_b.duplicate()
+	for bi in 4:
+		nul_fcc[c0_off + bi] = 0
+	_check(not bool(SaveGame.read_envelope(nul_fcc)["ok"]), "save.reject_nul_fourcc")
+	# Duplicate FourCC chunks
+	var dup_b := SaveGame.build_envelope(hdr, [
+		SaveGame.make_chunk("KNOB", PackedByteArray([0, 0, 0, 0])),
+		SaveGame.make_chunk("KNOB", PackedByteArray([0, 0, 0, 0])),
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload([0, 1])),
+	])
+	_check(String(SaveGame.read_envelope(dup_b["bytes"])["code"]) == "duplicate_chunk", "save.reject_duplicate_chunk")
+	# Flipped bit in header CRC field itself, chunk header version/flags/crc, and chunk payload
+	var flip_hcrc := good_b.duplicate()
+	flip_hcrc[c0_off - 1] ^= 0x01
+	_check(String(SaveGame.read_envelope(flip_hcrc)["code"]) == "header_crc", "save.reject_flipped_header_crc_bit")
+	var flip_cver := good_b.duplicate()
+	flip_cver[c0_off + 4] ^= 0x01
+	_check(not bool(SaveGame.read_envelope(flip_cver)["ok"]), "save.reject_flipped_chunk_ver")
+	var flip_cflg := good_b.duplicate()
+	flip_cflg[c0_off + 6] ^= 0x02
+	_check(String(SaveGame.read_envelope(flip_cflg)["code"]) == "flags", "save.reject_flipped_chunk_flags")
+	var flip_ccrc_hdr := good_b.duplicate()
+	flip_ccrc_hdr[c0_off + 16] ^= 0x01
+	_check(String(SaveGame.read_envelope(flip_ccrc_hdr)["code"]) == "chunk_crc", "save.reject_flipped_chunk_crc_hdr")
+	var flip_cpay := good_b.duplicate()
+	flip_cpay[c0_off + 20] ^= 0x01
+	_check(String(SaveGame.read_envelope(flip_cpay)["code"]) == "chunk_crc", "save.reject_flipped_chunk_payload")
+	# Invalid UTF-8 payload rejected with zero engine errors
+	_check(not bool(SaveGame.decode_json_payload(PackedByteArray([0x7B, 0x22, 0x61, 0x22, 0x3A, 0x22, 0xFF, 0xFE, 0x22, 0x7D]))["ok"]), "save.reject_invalid_utf8")
+	# Section table overflow count / length
+	_check(not bool(SaveGame.unpack_sections(PackedByteArray([0xFF, 0xFF, 0xFF, 0xFF]))["ok"]), "save.reject_sec_count_max")
+	# Path traversal / illegal filenames rejected cleanly
+	var trav_dir := scratch_dir.path_join("trav_box")
+	for bad_name: String in ["../escape", "..\\escape", "sub/dir", "/abs_bad", "C:ads", "", ".", "..", "CON", "NUL.rlmsav", "a*b"]:
+		var tr := SaveGame.write_save_slot(trav_dir, bad_name, hdr, chunks)
+		_check(not bool(tr["ok"]) and String(tr["code"]) == "invalid_name", "save.reject_traversal_%s" % bad_name.replace("/", "_").replace("\\", "_"))
+	_check(not bool(SaveGame.write_manual(trav_dir, "../escape_m", hdr, chunks)["ok"]), "save.reject_manual_traversal")
+	_check(not bool(SaveGame.write_manual(trav_dir, -1, hdr, chunks)["ok"]), "save.reject_manual_negative")
+	_check(not bool(SaveGame.write_manual(trav_dir, true, hdr, chunks)["ok"]), "save.reject_manual_bool")
+	# Corrupt primary AND corrupt .bak -> clean failure without crash
+	var both_bad_p := scratch_dir.path_join("both_corrupt.rlmsav")
+	var bbf1 := FileAccess.open(both_bad_p, FileAccess.WRITE)
+	bbf1.store_buffer(PackedByteArray([1, 2, 3]))
+	bbf1.close()
+	var bbf2 := FileAccess.open(both_bad_p + ".bak", FileAccess.WRITE)
+	bbf2.store_buffer(PackedByteArray([4, 5, 6]))
+	bbf2.close()
+	var rbb := SaveGame.load_file_with_recovery(both_bad_p)
+	_check(not bool(rbb["ok"]) and not bool(rbb["recovered_from_backup"]) and String(rbb.get("backup_code", "")) != "", "save.corrupt_primary_and_bak_clean_fail")
+	# High-bit u64 seed (-1) + INT64_MIN tick validated by Python envelope.py
+	var extreme_hdr := hdr.duplicate()
+	extreme_hdr["world_seed"] = -1
+	extreme_hdr["tick"] = RealmRng.INT64_MIN
+	var ext_built := SaveGame.build_envelope(extreme_hdr, chunks)
+	var ext_path := scratch_dir.path_join("extreme_i64_hdr.rlmsav")
+	_check(bool(ext_built["ok"]) and bool(SaveGame.atomic_write(ext_path, ext_built["bytes"], false)["ok"]), "save.extreme_hdr_write")
+	var py_ext_out: Array = []
+	_check(OS.execute("python", ["-I", "-B", env_py, "validate", ext_path], py_ext_out, true) == 0, "save.extreme_hdr_py_validate", "\n".join(py_ext_out))
+
 	# Keep-last-good .bak recovery
 	var rec_path := scratch_dir.path_join("recovery_test.rlmsav")
 	var hdr_s1 := hdr.duplicate()
@@ -476,6 +645,8 @@ func _test_save_game_and_cross_oracle(scratch_dir: String) -> void:
 	ih2["label"] = "iron-2"
 	var iw2 := SaveGame.write_autosave(iron_dir, ih2, chunks, 3, true)
 	_check(bool(iw1["ok"]) and bool(iw2["ok"]) and String(iw2["path"]).ends_with("ironman.rlmsav"), "save.ironman_writes")
+	var py_iron_out: Array = []
+	_check(OS.execute("python", ["-I", "-B", env_py, "validate", String(iw2["path"])], py_iron_out, true) == 0, "save.ironman_py_validate", "\n".join(py_iron_out))
 	# Corrupt ironman.rlmsav -> recover from ironman.prev.rlmsav
 	var icf := FileAccess.open(iron_dir.path_join("ironman.rlmsav"), FileAccess.WRITE)
 	icf.store_buffer(PackedByteArray([1, 2, 3]))
@@ -620,6 +791,37 @@ func _test_notice_feed() -> void:
 	_check(RealmRng.hash_variant(feed.to_dict(0)) == RealmRng.hash_variant(feed2.to_dict(0)), "notice.persist_hash_identical")
 	_record("notice_feed_hash", RealmRng.hash_variant(feed2.to_dict(0)))
 
+	# Negative & unjoined slot rejection + getter non-mutation + corrupt from_dict rejection
+	_check(not bool(feed.push_deed(-1, "Arson", {"event_id": 1, "settlement_id": setl_a, "tick": 1, "witnessed": true})["ok"]), "notice.reject_neg_slot")
+	_check(not bool(feed.push_deed(7, "Arson", {"event_id": 2, "settlement_id": setl_a, "tick": 1, "witnessed": true})["ok"]), "notice.reject_unjoined_slot")
+	_check(not bool(feed.push_event(255, "Famine", {"event_id": 3, "settlement_id": setl_a, "tick": 1})["ok"]), "notice.reject_slot_255")
+	_check(feed.get_journal(42).is_empty() and feed.pending_arrival_count(42, setl_a) == 0 and feed.to_dict(42).is_empty() and not feed.has_slot(42), "notice.getters_no_autocreate")
+	# NaN importance sanitized cleanly
+	var nan_res := feed.push_event(1, "Famine", {"event_id": (1 << 56) | 99, "settlement_id": setl_a, "tick": 30, "importance": NAN})
+	_check(bool(nan_res["ok"]) and bool(RealmRng.canonical_json_checked(feed.to_dict(1))["ok"]), "notice.sanitize_nan_importance")
+	# Corrupt from_dict snapshots rejected without mutating existing slot 0
+	var s0_hash_before := RealmRng.hash_variant(feed2.to_dict(0))
+	var corrupt_snaps := [
+		["missing_ver", {}],
+		["ver_bool", {"schema_version": true}],
+		["ver_str", {"schema_version": "1"}],
+		["ver_99", {"schema_version": 99}],
+		["toasts_str", {"schema_version": 1, "toasts": "corrupt"}],
+		["toasts_int_elem", {"schema_version": 1, "toasts": [123]}],
+		["journal_int", {"schema_version": 1, "journal": 42}],
+		["arrival_arr", {"schema_version": 1, "arrival_queues": []}],
+		["arrival_bad_key", {"schema_version": 1, "arrival_queues": {"not_hex": []}}],
+		["arrival_bad_elem", {"schema_version": 1, "arrival_queues": {"0000000000000001": ["bad"]}}],
+		["next_seq_zero", {"schema_version": 1, "next_seq": 0}],
+		["last_toast_bool", {"schema_version": 1, "last_toast_ms": false}],
+	]
+	for pair: Array in corrupt_snaps:
+		_check(not bool(feed2.from_dict(0, pair[1])["ok"]), "notice.reject_from_dict_%s" % String(pair[0]))
+	_check(not bool(feed2.from_dict(-1, {"schema_version": 1})["ok"]), "notice.reject_from_dict_neg_slot")
+	_check(not bool(feed2.from_dict(255, {"schema_version": 1})["ok"]), "notice.reject_from_dict_slot_255")
+	_check(not bool(feed2.from_dict(0, null)["ok"]), "notice.reject_from_dict_null")
+	_check(RealmRng.hash_variant(feed2.to_dict(0)) == s0_hash_before, "notice.failed_from_dict_preserves_slot")
+
 
 # ---- 6. GameSession + Config Override Validation + 2-Player Save/Load ----
 func _test_game_session(scratch_dir: String) -> void:
@@ -635,24 +837,54 @@ func _test_game_session(scratch_dir: String) -> void:
 	})
 	_check(bool(ok_cfg["ok"]), "session.cfg_valid", str(ok_cfg["errors"]))
 
-	# Config override validation: negative controls
-	_check(not bool(sess.validate_config_overrides({"time.days_per_season": 47})["ok"]), "session.cfg_reject_days_not_divisor_360")
-	_check(not bool(sess.validate_config_overrides({"time.days_per_season": 20})["ok"]), "session.cfg_reject_days_below_range")
-	_check(not bool(sess.validate_config_overrides({"history.snapshot_interval_years": 15})["ok"]), "session.cfg_reject_not_multiple_10")
-	_check(not bool(sess.validate_config_overrides({"economy.price_band": 99.0})["ok"]), "session.cfg_reject_float_range")
-	_check(not bool(sess.validate_config_overrides({"economy.price_band": NAN})["ok"]), "session.cfg_reject_nan")
-	_check(not bool(sess.validate_config_overrides({"world.size": "huge_bogus"})["ok"]), "session.cfg_reject_bad_enum")
-	_check(not bool(sess.validate_config_overrides({"combat.permadeath": "yes"})["ok"]), "session.cfg_reject_bad_bool_type")
-	_check(not bool(sess.validate_config_overrides({"does.not.exist": 1})["ok"]), "session.cfg_reject_unknown_knob")
+	# Config override validation: negative controls (types, NaN/Inf, range, divisors, enum, non-string key, unknown)
+	var neg_cfgs := [
+		["days_not_divisor_47", {"time.days_per_season": 47}],
+		["days_not_divisor_7", {"time.days_per_season": 7}],
+		["days_zero", {"time.days_per_season": 0}],
+		["days_neg1", {"time.days_per_season": -1}],
+		["days_below_range_20", {"time.days_per_season": 20}],
+		["string_for_int", {"time.days_per_season": "90"}],
+		["bool_for_int", {"time.days_per_season": true}],
+		["frac_float_for_int", {"time.days_per_season": 90.5}],
+		["tiny_frac_float_for_int", {"time.days_per_season": 90.0000000001}],
+		["huge_float_for_int", {"time.days_per_season": 1e30}],
+		["nan_for_int", {"time.days_per_season": NAN}],
+		["inf_for_int", {"time.days_per_season": INF}],
+		["not_multiple_10", {"history.snapshot_interval_years": 15}],
+		["float_range", {"economy.price_band": 99.0}],
+		["float_nan", {"economy.price_band": NAN}],
+		["float_inf", {"economy.price_band": INF}],
+		["float_neginf", {"economy.price_band": -INF}],
+		["bool_for_float", {"economy.price_band": false}],
+		["bad_enum", {"world.size": "huge_bogus"}],
+		["int_for_enum", {"world.size": 42}],
+		["bad_bool_type", {"combat.permadeath": "yes"}],
+		["int_for_bool", {"combat.permadeath": 1}],
+		["unknown_knob", {"does.not.exist": 1}],
+		["non_string_key", {123: "bad"}],
+	]
+	for pair: Array in neg_cfgs:
+		_check(not bool(sess.validate_config_overrides(pair[1])["ok"]), "session.cfg_reject_%s" % String(pair[0]))
+
+	# Exact whole-number float from JSON accepted consistently by both validate_config_overrides and create_world
+	_check(bool(sess.validate_config_overrides({"time.days_per_season": 90.0})["ok"]), "session.cfg_accept_whole_float")
+	_check(not bool(sess.create_world(1337, "../evil_preset")["ok"]), "session.create_world_reject_preset_traversal")
 
 	# Create live Chronicle world
-	sess.chronicle.call(&"set_threads", 2)
-	var cw := sess.create_world(1337, "old_empire", {"world.size": "small", "time.days_per_season": 90})
+	sess.set_threads(2)
+	var cw := sess.create_world(1337, "old_empire", {"world.size": "small", "time.days_per_season": 90.0})
 	_check(bool(cw["ok"]), "session.create_world", String(cw["error"]))
 
-	# Register subsystem + join 2 players
+	# Reject invalid slot numbers (-2, 255) & ignore leave_slot on unjoined/negative slots
 	var mock_sub := _MockMixedSubsystem.new()
 	sess.register_subsystem("qdir_mock", mock_sub)
+	_check(sess.join_slot(1, 0, -2) == -1 and sess.join_slot(1, 0, 255) == -1, "session.reject_invalid_want_slot")
+	sess.leave_slot(-1)
+	sess.leave_slot(99)
+	_check(mock_sub.left.is_empty(), "session.leave_unjoined_no_fanout")
+
+	# Join 2 players
 	var setls: Array = sess.chronicle.call(&"get_settlements")
 	var sid := int((setls[0] as Dictionary)["id"])
 	var s0 := sess.join_slot((1 << 56) | 1, sid, 0)
@@ -706,6 +938,45 @@ func _test_game_session(scratch_dir: String) -> void:
 	# Leave slot fan-out
 	sess2.leave_slot(1, 2)
 	_check(not sess2.slots.is_active(1) and mock_sub2.left == [1], "session.leave_slot_fanout")
+
+	# Transactional atomicity: failed load_from_file MUST NOT corrupt already-booted GameSession
+	var orig_seed := sess.world_seed
+	var orig_wid := sess.world_id
+	var orig_iron := sess.ironman
+	var orig_hash := String(sess.chronicle.call(&"state_hash"))
+	var orig_slots := sess.active_slot_ids()
+	var orig_j0 := sess.notice_feed.get_journal(0).size()
+	var orig_sub_counter := mock_sub.shared_counter
+	var orig_sub_s0 := int(mock_sub.per_slot[0]["score"])
+	# Case A: corrupt PLYR notice_feed (schema_version=999) inside an otherwise valid RLMSAVE
+	var bad_plyr_path := scratch_dir.path_join("session_bad_plyr.rlmsav")
+	var bad_hdr := {
+		"world_seed": 999999, "tick": 55, "theme_id": "other", "registry_hash": 0,
+		"game_build": "corrupt", "schema_version": 2, "knob_table": "", "journal_cursor": 0,
+		"player_slot_count": 2, "ironman": 1, "world_id": "corrupt-world",
+	}
+	var bad_plyr_built := SaveGame.build_envelope(bad_hdr, [
+		SaveGame.make_chunk("KNOB", PackedByteArray([0, 0, 0, 0])),
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload([0])),
+		SaveGame.make_sectioned_chunk("PLYR", [SaveGame.slot_section(0, {"notice_feed": {"schema_version": 999}})]),
+	])
+	SaveGame.atomic_write(bad_plyr_path, bad_plyr_built["bytes"], false)
+	_check(not bool(sess.load_from_file(bad_plyr_path)["ok"]), "session.reject_corrupt_plyr")
+	_check(
+		sess.world_seed == orig_seed and sess.world_id == orig_wid and sess.ironman == orig_iron
+		and String(sess.chronicle.call(&"state_hash")) == orig_hash and sess.active_slot_ids() == orig_slots
+		and sess.notice_feed.get_journal(0).size() == orig_j0 and mock_sub.shared_counter == orig_sub_counter,
+		"session.atomic_no_mutate_on_bad_plyr"
+	)
+	# Case B: subsystem fails during load_from_file -> subsystems roll back & session stays intact
+	mock_sub.fail_on_slot = 1
+	_check(not bool(sess.load_from_file(sess_path)["ok"]), "session.reject_subsystem_load_fail")
+	mock_sub.fail_on_slot = -1
+	_check(
+		sess.world_seed == orig_seed and String(sess.chronicle.call(&"state_hash")) == orig_hash
+		and mock_sub.shared_counter == orig_sub_counter and int(mock_sub.per_slot[0]["score"]) == orig_sub_s0,
+		"session.atomic_rollback_on_subsystem_fail"
+	)
 	_record("session_chronicle_hash", hash_before)
 
 
@@ -742,6 +1013,20 @@ func _test_voxel_palette_and_masonry() -> void:
 	_check(pd.color_of(int(dcobble_before[0])) == col_before, "palette.clone_isolated")
 	var added := cloned.register_group(&"custom_gore_test", ["#6a1414", "#4a0e0e"], 0.0, false, VoxelPalette.Surface.SEEP)
 	_check(added.size() == 2 and cloned.surface_of(added[0]) == VoxelPalette.Surface.SEEP, "palette.register_group")
+	# Invalid / empty tint and hex resilience
+	var pe := VoxelPalette.new(&"empty")
+	pe.apply_biome_tint(&"lakeland")
+	pe.apply_biome_tint(&"")
+	pe.apply_biome_tint(&"nonexistent")
+	var po := VoxelPalette.new(&"overworld")
+	var po_c1 := po.color_of(1)
+	po.apply_biome_tint(&"lakeland")
+	_check(po.color_of(1) == po_c1, "palette.tint_ignores_non_dungeon")
+	pd.apply_biome_tint(&"")
+	pd.apply_biome_tint(&"nonexistent_biome")
+	_check(pd.color_of(int(dcobble_before[0])) == col_before, "palette.tint_ignores_unknown_biome")
+	_check(cloned.register_group(&"invalid_hex_grp", ["not_a_hex"]).is_empty(), "palette.register_group_skips_bad_hex")
+	_check(cloned.register_group(&"dcobble", ["#112233"]).size() == dcobble_before.size(), "palette.register_group_existing_typed")
 
 	# Masonry patterns (existing + new rubble)
 	var pt := VoxelPalette.new(&"town")
@@ -768,7 +1053,7 @@ func _test_static_core_hygiene() -> void:
 	var raw_rng_rx := RegEx.new()
 	raw_rng_rx.compile(r'\b(randf|randi|randf_range|randi_range|randomize|RandomNumberGenerator)\b')
 	var vtb_rx := RegEx.new()
-	vtb_rx.compile(r'\b(var_to_bytes|store_var)\s*\(')
+	vtb_rx.compile(r'\b(var_to_bytes|bytes_to_var|store_var|get_var)\s*\(')
 
 	var sing_rxs: Array[RegEx] = []
 	for p: String in singleton_patterns:
@@ -794,8 +1079,8 @@ func _test_static_core_hygiene() -> void:
 			if raw_rng_rx.search(line):
 				printerr("HYGIENE RAW_RNG %s:%d: %s" % [f, i + 1, line.strip_edges()])
 				bad_hits += 1
-			# Check zero var_to_bytes in all new Step 0 files under res://core/
-			if not f.ends_with("/game_command.gd") and vtb_rx.search(line):
+			# Check zero var_to_bytes / store_var anywhere in res://core/**
+			if vtb_rx.search(line):
 				printerr("HYGIENE VAR_TO_BYTES %s:%d: %s" % [f, i + 1, line.strip_edges()])
 				bad_hits += 1
 	_check(bad_hits == 0, "hygiene.core_zero_violations", "hits=%d" % bad_hits)

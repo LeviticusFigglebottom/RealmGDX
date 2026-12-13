@@ -176,8 +176,28 @@ func is_not_surfaced(event_kind: String) -> bool:
 
 
 # ---- Per-slot lifecycle (ZERO singletons) ----
+static func is_valid_slot(player_slot: int) -> bool:
+	return player_slot >= 0 and player_slot < SaveGame.SHARED_SECTION
+
+
+## Creates an empty NoticeFeed sharing the loaded channels.json tables (used for transactional load staging).
+func clone_empty() -> NoticeFeed:
+	var nf := NoticeFeed.new(false)
+	nf.channels_meta = channels_meta
+	nf.urgencies_meta = urgencies_meta
+	nf.major_world_events = major_world_events
+	nf.covered_elsewhere = covered_elsewhere
+	nf.not_surfaced = not_surfaced
+	nf._deed_entries = _deed_entries
+	nf._event_entries = _event_entries
+	nf._situation_entries = _situation_entries
+	nf.toast_min_interval_ms = toast_min_interval_ms
+	nf.merge_window_ms = merge_window_ms
+	return nf
+
+
 func register_slot(player_slot: int) -> void:
-	if player_slot < 0:
+	if not is_valid_slot(player_slot):
 		return
 	if not _slots.has(player_slot):
 		_slots[player_slot] = _new_slot_state()
@@ -199,9 +219,9 @@ func slot_ids() -> Array[int]:
 	return out
 
 
-func _slot_state(player_slot: int) -> Dictionary:
-	if not _slots.has(player_slot):
-		_slots[player_slot] = _new_slot_state()
+func _get_slot_state(player_slot: int) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {}
 	return _slots[player_slot]
 
 
@@ -285,6 +305,8 @@ static func evaluate_toast_when(toast_when: String, ctx: Dictionary) -> bool:
 
 ## Ingests a deed event for a player slot.
 func push_deed(player_slot: int, deed_kind: String, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
 	var entry := entry_for_deed(deed_kind)
 	if entry.is_empty():
 		return {"ok": false, "routed": "unknown", "error": "unknown deed kind: %s" % deed_kind}
@@ -293,6 +315,8 @@ func push_deed(player_slot: int, deed_kind: String, ctx: Dictionary = {}) -> Dic
 
 ## Ingests a world event for a player slot.
 func push_event(player_slot: int, event_kind: String, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
 	if is_not_surfaced(event_kind):
 		return {"ok": true, "routed": "not_surfaced", "entry_key": event_kind}
 	if is_covered_elsewhere(event_kind):
@@ -310,6 +334,8 @@ func push_event(player_slot: int, event_kind: String, ctx: Dictionary = {}) -> D
 
 ## Ingests a situation stage change or close for a player slot.
 func push_situation(player_slot: int, situation_kind: String, stage: String, ctx: Dictionary = {}) -> Dictionary:
+	if not is_valid_slot(player_slot) or not _slots.has(player_slot):
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
 	var entry := entry_for_situation(situation_kind, stage)
 	if entry.is_empty():
 		return {"ok": false, "routed": "unknown", "error": "unknown situation (%s, %s)" % [situation_kind, stage]}
@@ -317,14 +343,19 @@ func push_situation(player_slot: int, situation_kind: String, stage: String, ctx
 
 
 func _route_entry(player_slot: int, entry: Dictionary, ctx: Dictionary) -> Dictionary:
-	var st := _slot_state(player_slot)
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return {"ok": false, "routed": "invalid_slot", "error": "unregistered or invalid player_slot %d" % player_slot}
 	var urgency := String(entry.get("urgency", "background"))
 	var channels: Array = entry.get("channels", [])
 	var entry_key := String(entry.get("key", ""))
 	var event_id := int(ctx.get("event_id", 0))
 	var settlement_id := int(ctx.get("settlement_id", 0))
 	var tick := int(ctx.get("tick", 0))
-	var importance := float(ctx.get("importance", 0.5))
+	var raw_imp: Variant = ctx.get("importance", 0.5)
+	var importance := float(raw_imp) if ((raw_imp is float or raw_imp is int) and not (raw_imp is bool)) else 0.5
+	if not is_finite(importance):
+		importance = 0.5
 	var player_caused := bool(ctx.get("player_caused", false))
 	var now_ms := int(ctx.get("now_ms", tick * 1000))
 	var text := extract_notice_line(entry, String(ctx.get("text", "")))
@@ -388,7 +419,8 @@ func _enqueue_toast(
 	for list_arr: Array in [toasts, pending]:
 		for i in range(list_arr.size() - 1, -1, -1):
 			var existing: Dictionary = list_arr[i]
-			if String(existing.get("merge_key", "")) == merge_key and (now_ms - int(existing.get("last_ms", 0))) <= merge_window_ms:
+			var delta := now_ms - int(existing.get("last_ms", 0))
+			if String(existing.get("merge_key", "")) == merge_key and delta >= 0 and delta <= merge_window_ms:
 				existing["count"] = int(existing.get("count", 1)) + 1
 				existing["last_ms"] = now_ms
 				existing["last_tick"] = tick
@@ -435,7 +467,9 @@ func _enqueue_toast(
 
 ## Releases rate-limited pending toasts once toast_min_interval_ms has elapsed.
 func flush_pending_toasts(player_slot: int, now_ms: int) -> Array[Dictionary]:
-	var st := _slot_state(player_slot)
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return []
 	var pending: Array = st["pending_toasts"]
 	var released: Array[Dictionary] = []
 	while not pending.is_empty():
@@ -499,7 +533,9 @@ func _update_journal_merge(st: Dictionary, seq: int, new_count: int, event_id: i
 ## ranked by importance descending, with player-caused items placed LAST (docs/SURFACING.md).
 ## Every item surfaced in the digest is appended to the slot's journal log (linked to event_id for "Why?").
 func pop_arrival_digest(player_slot: int, settlement_id: int, max_items: int = DEFAULT_MAX_ARRIVAL_ITEMS) -> Array[Dictionary]:
-	var st := _slot_state(player_slot)
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return []
 	var queues: Dictionary = st["arrival_queues"]
 	if not queues.has(settlement_id):
 		return []
@@ -554,26 +590,35 @@ func pop_arrival_digest(player_slot: int, settlement_id: int, max_items: int = D
 
 
 func get_toasts(player_slot: int) -> Array:
-	return (_slot_state(player_slot)["toasts"] as Array).duplicate(true)
+	var st := _get_slot_state(player_slot)
+	return [] if st.is_empty() else (st["toasts"] as Array).duplicate(true)
 
 
 func get_pending_toasts(player_slot: int) -> Array:
-	return (_slot_state(player_slot)["pending_toasts"] as Array).duplicate(true)
+	var st := _get_slot_state(player_slot)
+	return [] if st.is_empty() else (st["pending_toasts"] as Array).duplicate(true)
 
 
 func get_journal(player_slot: int) -> Array:
-	return (_slot_state(player_slot)["journal"] as Array).duplicate(true)
+	var st := _get_slot_state(player_slot)
+	return [] if st.is_empty() else (st["journal"] as Array).duplicate(true)
 
 
 func get_notice_board(player_slot: int, settlement_id: int) -> Array:
-	var boards: Dictionary = _slot_state(player_slot)["notice_boards"]
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return []
+	var boards: Dictionary = st["notice_boards"]
 	if not boards.has(settlement_id):
 		return []
 	return (boards[settlement_id] as Array).duplicate(true)
 
 
 func pending_arrival_count(player_slot: int, settlement_id: int) -> int:
-	var queues: Dictionary = _slot_state(player_slot)["arrival_queues"]
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return 0
+	var queues: Dictionary = st["arrival_queues"]
 	if not queues.has(settlement_id):
 		return 0
 	return (queues[settlement_id] as Array).size()
@@ -581,7 +626,9 @@ func pending_arrival_count(player_slot: int, settlement_id: int) -> int:
 
 # ---- Per-slot persistence (for PLYR chunk in SaveGame; docs/SAVES.md §2) ----
 func to_dict(player_slot: int) -> Dictionary:
-	var st := _slot_state(player_slot)
+	var st := _get_slot_state(player_slot)
+	if st.is_empty():
+		return {}
 	var aq_out: Dictionary = {}
 	var aq: Dictionary = st["arrival_queues"]
 	var aq_keys: Array[int] = []
@@ -613,47 +660,76 @@ func to_dict(player_slot: int) -> Dictionary:
 	}
 
 
-func from_dict(player_slot: int, d: Dictionary) -> Dictionary:
-	if player_slot < 0:
+static func _validate_dict_array(val: Variant, field: String) -> String:
+	if not (val is Array):
+		return "notice_feed.%s must be an Array" % field
+	for item in (val as Array):
+		if not (item is Dictionary):
+			return "notice_feed.%s elements must be Dictionaries" % field
+		var rec: Dictionary = item
+		if rec.has("importance"):
+			var imp: Variant = rec["importance"]
+			if (imp is bool) or not (imp is float or imp is int) or not is_finite(float(imp)):
+				return "notice_feed.%s contains non-finite importance" % field
+	return ""
+
+
+static func _parse_settlement_key(ks: String) -> Dictionary:
+	var parsed_hex := RealmRng.from_hex64(ks, false)
+	if bool(parsed_hex["ok"]):
+		return {"ok": true, "value": int(parsed_hex["value"])}
+	if ks.is_valid_int():
+		return {"ok": true, "value": ks.to_int()}
+	return {"ok": false, "value": 0}
+
+
+func from_dict(player_slot: int, d: Variant) -> Dictionary:
+	if not is_valid_slot(player_slot):
 		return {"ok": false, "error": "invalid player_slot %d" % player_slot}
 	if not (d is Dictionary):
 		return {"ok": false, "error": "notice_feed snapshot must be a Dictionary"}
-	var ver := int(d.get("schema_version", 0))
-	if ver != SCHEMA_VERSION:
-		return {"ok": false, "error": "unsupported notice_feed schema_version %d" % ver}
+	var snap: Dictionary = d
+	if not snap.has("schema_version"):
+		return {"ok": false, "error": "notice_feed snapshot missing schema_version"}
+	var ver_v: Variant = snap["schema_version"]
+	if (ver_v is bool) or not (ver_v is int) or int(ver_v) != SCHEMA_VERSION:
+		return {"ok": false, "error": "unsupported notice_feed schema_version %s" % str(ver_v)}
 
 	var st := _new_slot_state()
-	if d.get("toasts") is Array:
-		st["toasts"] = (d["toasts"] as Array).duplicate(true)
-	if d.get("pending_toasts") is Array:
-		st["pending_toasts"] = (d["pending_toasts"] as Array).duplicate(true)
-	if d.get("journal") is Array:
-		st["journal"] = (d["journal"] as Array).duplicate(true)
+	for list_key: String in ["toasts", "pending_toasts", "journal"]:
+		if snap.has(list_key):
+			var lerr := _validate_dict_array(snap[list_key], list_key)
+			if lerr != "":
+				return {"ok": false, "error": lerr}
+			st[list_key] = (snap[list_key] as Array).duplicate(true)
 
-	if d.get("arrival_queues") is Dictionary:
-		var aq_in: Dictionary = d["arrival_queues"]
-		var aq_out: Dictionary = {}
-		for k in aq_in.keys():
-			var ks := String(k)
-			var parsed_id := RealmRng.from_hex64(ks)
-			var sid := int(parsed_id["value"]) if bool(parsed_id["ok"]) else ks.to_int()
-			if aq_in[k] is Array:
-				aq_out[sid] = (aq_in[k] as Array).duplicate(true)
-		st["arrival_queues"] = aq_out
+	for map_key: String in ["arrival_queues", "notice_boards"]:
+		if snap.has(map_key):
+			if not (snap[map_key] is Dictionary):
+				return {"ok": false, "error": "notice_feed.%s must be a Dictionary" % map_key}
+			var map_in: Dictionary = snap[map_key]
+			var map_out: Dictionary = {}
+			for k in map_in.keys():
+				if not (k is String or k is StringName):
+					return {"ok": false, "error": "notice_feed.%s key must be a String" % map_key}
+				var ks := String(k)
+				var pid := _parse_settlement_key(ks)
+				if not bool(pid["ok"]):
+					return {"ok": false, "error": "notice_feed.%s has invalid settlement key '%s'" % [map_key, ks]}
+				var merr := _validate_dict_array(map_in[k], "%s[%s]" % [map_key, ks])
+				if merr != "":
+					return {"ok": false, "error": merr}
+				map_out[int(pid["value"])] = (map_in[k] as Array).duplicate(true)
+			st[map_key] = map_out
 
-	if d.get("notice_boards") is Dictionary:
-		var nb_in: Dictionary = d["notice_boards"]
-		var nb_out: Dictionary = {}
-		for k in nb_in.keys():
-			var ks := String(k)
-			var parsed_id := RealmRng.from_hex64(ks)
-			var sid := int(parsed_id["value"]) if bool(parsed_id["ok"]) else ks.to_int()
-			if nb_in[k] is Array:
-				nb_out[sid] = (nb_in[k] as Array).duplicate(true)
-		st["notice_boards"] = nb_out
+	for int_key: String in ["last_toast_ms", "last_event_index", "next_seq"]:
+		if snap.has(int_key):
+			var iv: Variant = snap[int_key]
+			if (iv is bool) or not (iv is int):
+				return {"ok": false, "error": "notice_feed.%s must be an int" % int_key}
+			st[int_key] = int(iv)
+	if int(st["next_seq"]) < 1:
+		return {"ok": false, "error": "notice_feed.next_seq must be >= 1"}
 
-	st["last_toast_ms"] = int(d.get("last_toast_ms", -1000000))
-	st["last_event_index"] = int(d.get("last_event_index", 0))
-	st["next_seq"] = maxi(1, int(d.get("next_seq", 1)))
 	_slots[player_slot] = st
 	return {"ok": true, "error": ""}

@@ -313,14 +313,22 @@ func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 
 ## Adds a custom group (for M4/M5 biome and culture palettes, staying within the 255-id volume cap).
 func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, surface := -1) -> Array[int]:
+	if name == &"":
+		return []
 	if groups.has(name):
-		return groups[name]
+		var existing: Array[int] = []
+		for v in (groups[name] as Array):
+			existing.append(int(v))
+		return existing
 	var surf: int = surface if surface >= 0 else int(SURFACE.get(name, Surface.MATTE))
 	var ids: Array[int] = []
 	for h in hexes:
 		if _entries.size() >= 256:
 			break
-		_entries.append([Color.html(String(h)).srgb_to_linear(), sway, glow, surf])
+		var hs := String(h).strip_edges()
+		if not Color.html_is_valid(hs):
+			continue
+		_entries.append([Color.html(hs).srgb_to_linear(), sway, glow, surf])
 		ids.append(_entries.size() - 1)
 	if not ids.is_empty():
 		groups[name] = ids
@@ -334,7 +342,10 @@ func clone_with_same_ids() -> VoxelPalette:
 	p._entries = _entries.duplicate(true)
 	p.groups = {}
 	for k in groups:
-		p.groups[k] = (groups[k] as Array).duplicate()
+		var arr: Array[int] = []
+		for v in (groups[k] as Array):
+			arr.append(int(v))
+		p.groups[k] = arr
 	return p
 
 
@@ -345,8 +356,13 @@ func _tint_group(name: StringName, hexes: Array) -> void:
 	var ids: Array = groups[name]
 	for i in mini(ids.size(), hexes.size()):
 		var id: int = int(ids[i])
+		if id <= 0 or id >= _entries.size():
+			continue
+		var hs := String(hexes[i]).strip_edges()
+		if not Color.html_is_valid(hs):
+			continue
 		var e: Array = _entries[id]
-		_entries[id] = [Color.html(String(hexes[i])).srgb_to_linear(), e[1], e[2], e[3]]
+		_entries[id] = [Color.html(hs).srgb_to_linear(), e[1], e[2], e[3]]
 
 
 ## Applies deterministic canonical-biome stone/moss/timber/fungus colour shifts for M4/M5 dungeons

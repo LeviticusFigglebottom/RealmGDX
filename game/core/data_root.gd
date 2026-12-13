@@ -44,6 +44,20 @@ static func _dir_exists(p: String) -> bool:
 	return DirAccess.dir_exists_absolute(p)
 
 
+## Ordered candidate directories for `dir()` (pure helper; template builds never crawl ../data or ../../data).
+static func candidate_dirs(is_template: bool, exe_path: String, res_abs: String) -> Array[String]:
+	var out: Array[String] = []
+	var beside := exe_path.get_base_dir().path_join("data").simplify_path()
+	out.append(beside)
+	if not is_template:
+		var ra := res_abs.simplify_path()
+		if ra != "":
+			out.append(ra.path_join("../data").simplify_path())
+			out.append(ra.path_join("../../data").simplify_path())
+	out.append("res://data")
+	return out
+
+
 static func dir() -> String:
 	if _override != "":
 		return _override.simplify_path()
@@ -53,31 +67,22 @@ static func dir() -> String:
 	if _cached != "":
 		return _cached
 
-	var beside := OS.get_executable_path().get_base_dir().path_join("data").simplify_path()
-	if _dir_exists(beside):
-		_cached = beside
-		return _cached
-
-	var one_up := ""
-	if not OS.has_feature("template"):
-		var res_abs := ProjectSettings.globalize_path("res://").simplify_path()
-		if res_abs != "":
-			one_up = res_abs.path_join("../data").simplify_path()
-			if _dir_exists(one_up):
-				_cached = one_up
+	var is_tmpl := OS.has_feature("template")
+	var exe_p := OS.get_executable_path()
+	var res_abs := "" if is_tmpl else ProjectSettings.globalize_path("res://")
+	var cands := candidate_dirs(is_tmpl, exe_p, res_abs)
+	for cand: String in cands:
+		if cand == "res://data":
+			if _dir_exists(cand) or FileAccess.file_exists("res://data/config/schema.json"):
+				_cached = cand
 				return _cached
-			var two_up := res_abs.path_join("../../data").simplify_path()
-			if _dir_exists(two_up):
-				_cached = two_up
-				return _cached
+		elif _dir_exists(cand):
+			_cached = cand
+			return _cached
 
-	if _dir_exists("res://data") or FileAccess.file_exists("res://data/config/schema.json"):
-		_cached = "res://data"
-		return _cached
-
-	if OS.has_feature("template"):
-		return beside
-	return one_up if one_up != "" else beside
+	if is_tmpl:
+		return cands[0]
+	return cands[1] if cands.size() > 2 else cands[0]
 
 
 static func path(rel: String) -> String:
