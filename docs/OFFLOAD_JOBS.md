@@ -68,7 +68,7 @@
 
 ### JOB-030: `integration-map` — Inventory every spike's systems and draft the order to fold them into the game
 - **ID:** `JOB-030`
-- **Status:** `in-review`
+- **Status:** `in-review` (PR #27: https://github.com/LeviticusFigglebottom/RealmGDX/pull/27)
 - **Goal:** A generated inventory of what each `spikes/m*` project provides (class_names, commands registered with `CommandBus`/`CommandOps`, data files read, save entry points, per-slot state, test suites, external DLLs), plus a written plan for bringing M4 to M8 into one playable build: shared core first, then each milestone, with conflicts called out.
 - **Owned files/dirs:** `tools/integration_map/**` (new), `docs/INTEGRATION_PLAN.md` (new).
 - **Acceptance:**
