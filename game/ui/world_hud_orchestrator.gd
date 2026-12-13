@@ -27,6 +27,9 @@ signal photo_mode_toggled(player_slot: int, is_active: bool)
 signal music_mood_changed(player_slot: int, prev_mood: StringName, next_mood: StringName)
 signal theme_changed(player_slot: int, theme_id: String, pack: Dictionary)
 signal weather_changed(player_slot: int, weather_state: String, snapshot: Dictionary)
+signal codex_toggled(player_slot: int, is_open: bool)
+signal notice_board_toggled(player_slot: int, is_open: bool)
+signal soundscape_changed(player_slot: int, state: Dictionary)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
@@ -37,6 +40,11 @@ const AdaptiveMusicT := preload("res://polish/adaptive_music.gd")
 const PhotoModeT := preload("res://polish/photo_mode.gd")
 const AccessibilityVerifierT := preload("res://polish/accessibility_verifier.gd")
 const MinSpecSignoffT := preload("res://polish/min_spec_signoff.gd")
+const SpatialAcousticsT := preload("res://audio/soundscape/spatial_acoustics_director.gd")
+const WorldCodexModelT := preload("res://ui/codex/world_codex_model.gd")
+const WorldCodexScreenT := preload("res://ui/codex/world_codex_screen.gd")
+const RumourContractEngineT := preload("res://quests/emergent/rumour_contract_engine.gd")
+const NoticeBoardViewT := preload("res://quests/emergent/notice_board_view.gd")
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const DEV_CONSOLE_ACTION := &"dev_console"
@@ -59,7 +67,16 @@ var onboarding_overlay: OnboardingOverlay
 var screens_host: PlayerScreensHost
 var dev_console: DevConsole
 var music_director: AdaptiveMusicDirector
+var acoustics_director: SpatialAcousticsDirector
 var photo_mode: PhotoModeController
+var codex_model: WorldCodexModel = null
+var codex_screen: WorldCodexScreen = null
+var rumour_engine: RumourContractEngine = null
+var notice_board_view: NoticeBoardView = null
+var festival_sim: FestivalTourneySim = null
+var fauna_sim: FaunaEcologySim = null
+var herbalism_sim: HerbalismSim = null
+var caravan_sim: CaravanRouteSim = null
 
 var theme_registry: ThemeRegistry = null
 var active_theme_id: String = "fantasy"
@@ -75,6 +92,8 @@ var _dialogue_open: bool = false
 var _pause_open: bool = false
 var _dev_console_open: bool = false
 var _photo_mode_open: bool = false
+var _codex_open: bool = false
+var _notice_board_open: bool = false
 var _hud_suppressed: bool = false
 var _syncing_modals: bool = false
 var _prev_console_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
@@ -88,6 +107,14 @@ var _input_binder: InputBinder = null
 var _prefs_store: ClientPrefsStore = null
 var _notice_feed: NoticeFeed = null
 var _sound_bank: SoundBank = null
+var _caption_strip: CaptionStrip = null
+var _codex_overlay: Control = null
+var _codex_skin_id: String = "hearthfolk"
+var _notice_board_overlay: Control = null
+var _active_biome_id: String = "temperate_meadow"
+var _soundscape_biome_override: String = ""
+var _soundscape_preset_override: StringName = &""
+var _soundscape_has_hearth: bool = false
 var _last_place_name: String = ""
 var _last_calendar_extra: Dictionary = {}
 var _last_music_context: Dictionary = {}
@@ -141,7 +168,18 @@ func prepare_for_teardown() -> void:
 	_photo_hidden_saved.clear()
 	if music_director != null and is_instance_valid(music_director):
 		music_director.teardown(false)
+	if acoustics_director != null and is_instance_valid(acoustics_director):
+		acoustics_director.teardown(false)
+	_teardown_codex_overlay()
+	_teardown_notice_board_overlay()
+	codex_model = null
+	rumour_engine = null
+	festival_sim = null
+	fauna_sim = null
+	herbalism_sim = null
+	caravan_sim = null
 	_sound_bank = null
+	_caption_strip = null
 	_connected_dialogue = null
 	_connected_pause = null
 	_photo_anchor_provider = Callable()
@@ -240,15 +278,25 @@ func _ensure_built() -> void:
 	add_child(music_director)
 	music_director.state_changed.connect(_on_music_state_changed)
 
-	# 7. Live M14 PhotoModeController (UiSkin neutral HUD + bounded free-orbit camera)
+	# 7. Live 37-Biome SpatialAcousticsDirector (reverb/LPF bus effects + CaptionStrip + Weather coupling)
+	var was_muted_ac := AudioServer.is_bus_mute(0)
+	acoustics_director = SpatialAcousticsT.new()
+	acoustics_director.name = "SpatialAcousticsDirector"
+	acoustics_director.auto_tick = true
+	add_child(acoustics_director)
+	if was_muted_ac or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+
+	# 8. Live M14 PhotoModeController (UiSkin neutral HUD + bounded free-orbit camera)
 	photo_mode = PhotoModeT.new()
 	photo_mode.name = "PhotoModeController"
 	photo_mode.player_slot = player_slot
 	add_child(photo_mode)
 	photo_mode.mode_toggled.connect(_on_photo_mode_toggled)
 
-	# 8. Register interactive M9-M14 DevConsole commands
+	# 9. Register interactive M9-M14 & Wave 3 DevConsole commands
 	_register_m9_m14_console_commands()
+	_register_wave3_console_commands()
 
 
 # ------------------------------------------------------------------------------
@@ -420,7 +468,41 @@ func bind_world(ctx: Dictionary) -> void:
 	if not _music_manual_override and music_director != null and is_instance_valid(music_director):
 		music_director.evaluate_context(mctx, 0.0)
 
-	# 9. M14 PhotoModeController binding
+	# 9. Live 37-Biome SpatialAcousticsDirector (bound to ClientPrefsStore + CaptionStrip + WeatherClimateSim)
+	var cstrip: CaptionStrip = ctx.get("caption_strip", null) as CaptionStrip
+	if cstrip == null and get_parent() != null and get_parent().get("caption_strip") is CaptionStrip:
+		cstrip = get_parent().get("caption_strip") as CaptionStrip
+	_caption_strip = cstrip
+	var snd_seed := int(ctx.get("soundscape_seed", BiomeSoundscapeSynth.DEFAULT_SEED + player_slot))
+	_setup_acoustics_preserving_mute(sb, _prefs_store, player_slot, snd_seed)
+	if _caption_strip != null and is_instance_valid(_caption_strip) and acoustics_director != null and is_instance_valid(acoustics_director):
+		acoustics_director.attach_caption_strip(_caption_strip, player_slot)
+	var init_biome := String(ctx.get("biome_id", "")).strip_edges().to_lower()
+	if init_biome == "":
+		if weather_sim != null:
+			init_biome = weather_sim.biome_id
+		elif dark_on or bool(ctx.get("in_dungeon", false)):
+			init_biome = "underdeep"
+		else:
+			init_biome = "temperate_meadow"
+	_active_biome_id = init_biome
+	_soundscape_biome_override = ""
+	_soundscape_preset_override = &""
+	var init_ac := _infer_acoustics_context_from_bind(ctx, dark_on, place_name, place_kind, init_biome)
+	_soundscape_has_hearth = bool(init_ac.get("has_hearth", false))
+	sync_soundscape_from_weather(
+		String(init_ac.get("biome_id", init_biome)),
+		init_ac.get("preset_id", &"") as StringName,
+		_soundscape_has_hearth,
+		false
+	)
+
+	# Update preferred Codex skin from world culture / dark-place context
+	_codex_skin_id = _resolve_codex_skin(origin_c, dark_on)
+	if codex_model != null and chronicle != null:
+		codex_model.sync_from_chronicle(chronicle)
+
+	# 10. M14 PhotoModeController binding
 	if photo_mode != null and is_instance_valid(photo_mode):
 		photo_mode.player_slot = player_slot
 		if _input_binder != null:
@@ -453,6 +535,10 @@ func bind_sound_bank(sb: SoundBank) -> void:
 		music_director.bind_sound_bank(sb)
 		if was_muted or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
+	if acoustics_director != null and is_instance_valid(acoustics_director) and sb != null:
+		_setup_acoustics_preserving_mute(sb, _prefs_store, player_slot, acoustics_director.soundscape_seed)
+		if _caption_strip != null and is_instance_valid(_caption_strip):
+			acoustics_director.attach_caption_strip(_caption_strip, player_slot)
 
 
 func _ensure_theme_registry() -> ThemeRegistry:
@@ -526,6 +612,106 @@ func _setup_music_preserving_mute(sb: SoundBank, prefs: ClientPrefsStore, p_slot
 	music_director.setup(sb, prefs, p_slot, p_seed)
 	if was_muted or DisplayServer.get_name() == "headless":
 		AudioServer.set_bus_mute(0, true)
+
+
+func _setup_acoustics_preserving_mute(sb: SoundBank, prefs: ClientPrefsStore, p_slot: int, p_seed: int) -> void:
+	if acoustics_director == null or not is_instance_valid(acoustics_director):
+		return
+	var was_muted := AudioServer.is_bus_mute(0)
+	acoustics_director.setup(sb, prefs, p_slot, p_seed)
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+
+
+static func _infer_acoustics_context_from_bind(
+	ctx: Dictionary,
+	dark_on: bool,
+	place_name: String,
+	place_kind: String,
+	default_biome: String
+) -> Dictionary:
+	var in_dung := bool(ctx.get("in_dungeon", false)) or place_kind.strip_edges().to_lower() == "dungeon"
+	var pk := place_kind.strip_edges().to_lower()
+	var pn := place_name.strip_edges().to_lower()
+	if in_dung or dark_on or default_biome == "underdeep":
+		return {
+			"biome_id": "underdeep",
+			"preset_id": SpatialAcousticsDirector.PRESET_UNDERDEEP_CRYPT,
+			"has_hearth": false,
+		}
+	if pk in ["inn", "tavern"] or pn.contains("flagon") or pn.contains("tavern") or pn.contains("inn"):
+		return {
+			"biome_id": default_biome,
+			"preset_id": SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR,
+			"has_hearth": true,
+		}
+	if pk in ["chapel", "cathedral", "keep", "stone_hall"]:
+		return {
+			"biome_id": default_biome,
+			"preset_id": SpatialAcousticsDirector.PRESET_STONE_HALL_CHAPEL,
+			"has_hearth": true,
+		}
+	return {
+		"biome_id": default_biome,
+		"preset_id": &"",
+		"has_hearth": bool(ctx.get("has_hearth", false)),
+	}
+
+
+## Synchronizes live SpatialAcousticsDirector to WeatherClimateSim, active biome, and spatial reverb/occlusion preset.
+func sync_soundscape_from_weather(
+	biome_override: String = "",
+	preset_override: StringName = &"",
+	has_hearth: bool = false,
+	emit_captions: bool = true
+) -> Dictionary:
+	_ensure_built()
+	if acoustics_director == null or not is_instance_valid(acoustics_director):
+		return {"ok": false, "error": "acoustics_director unavailable"}
+	var was_muted := AudioServer.is_bus_mute(0)
+	var req_biome := biome_override.strip_edges().to_lower()
+	var eff_biome := req_biome if req_biome != "" else (
+		_soundscape_biome_override if _soundscape_biome_override != "" else (
+			weather_sim.biome_id if weather_sim != null else _active_biome_id
+		)
+	)
+	if eff_biome == "":
+		eff_biome = "temperate_meadow"
+	_active_biome_id = eff_biome
+
+	var eff_preset: StringName = preset_override if preset_override != &"" else _soundscape_preset_override
+	var eff_hearth := has_hearth or _soundscape_has_hearth or (eff_preset == SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR)
+
+	var res: Dictionary
+	if weather_sim != null and _soundscape_biome_override == "" and (req_biome == "" or req_biome == weather_sim.biome_id):
+		res = acoustics_director.sync_from_weather(weather_sim, eff_preset, eff_hearth, player_slot, emit_captions)
+	else:
+		var wstate := weather_sim.weather_state if weather_sim != null else "clear"
+		var snap := weather_sim.get_snapshot() if weather_sim != null else {}
+		var hr := int(snap.get("hour", 12))
+		var wind_kt := float(snap.get("wind_speed_dkts", 80)) / 10.0
+		var precip_01 := clampf(float(snap.get("precipitation_bps", 0)) / 10000.0, 0.0, 1.0)
+		var light_01 := clampf(float(snap.get("lightning_risk_bps", 0)) / 10000.0, 0.0, 1.0)
+		var roof_f := clampf(float(weather_sim.get_slot_shelter(player_slot)) / 10000.0, 0.0, 1.0) if weather_sim != null else -1.0
+		res = acoustics_director.set_environment(
+			eff_biome, wstate, eff_preset, hr, wind_kt, precip_01, roof_f, eff_hearth, light_01, player_slot, emit_captions
+		)
+	acoustics_director.tick(0.5)
+	if was_muted or DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	var state := acoustics_director.export_state_dict()
+	soundscape_changed.emit(player_slot, state)
+	res["state"] = state
+	return res
+
+
+static func _resolve_codex_skin(culture_id: String, dark_on: bool) -> String:
+	if dark_on:
+		return "dark"
+	var c := culture_id.strip_edges().to_lower()
+	if c == "imperial":
+		return "imperial"
+	return "hearthfolk"
 
 
 static func _infer_music_context_from_bind(
@@ -613,6 +799,20 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 		music_director.set_listener_slot(p_slot)
 		if was_muted or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
+	if acoustics_director != null and is_instance_valid(acoustics_director):
+		var was_muted_a := AudioServer.is_bus_mute(0)
+		acoustics_director.set_listener_slot(p_slot)
+		if was_muted_a or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+	if codex_model != null:
+		codex_model.register_slot(p_slot)
+	if codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.set_viewer_slot(p_slot)
+	if rumour_engine != null and not rumour_engine.is_slot_active(p_slot):
+		rumour_engine.join_slot(p_slot, p_actor_id if p_actor_id > 0 else (3000 + p_slot), "Slot_%d" % p_slot)
+	if notice_board_view != null and is_instance_valid(notice_board_view):
+		notice_board_view.viewer_slot = p_slot
+		notice_board_view.refresh()
 	if photo_mode != null and is_instance_valid(photo_mode):
 		photo_mode.player_slot = p_slot
 		if _input_binder != null:
@@ -640,6 +840,9 @@ func set_culture_context(
 	notice_toast_bar.set_dark_override(p_dark_place, rot_eff)
 	onboarding_overlay.text_scale = text_scale
 	onboarding_overlay.set_dark_override(p_dark_place, rot_eff)
+	_codex_skin_id = _resolve_codex_skin(p_origin_culture, p_dark_place)
+	if codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
 	_layout_hud()
 
 
@@ -666,6 +869,11 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 		var was_muted := AudioServer.is_bus_mute(0)
 		music_director.bind_prefs(prefs_store, player_slot)
 		if was_muted or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+	if _built and acoustics_director != null and is_instance_valid(acoustics_director):
+		var was_muted_ac := AudioServer.is_bus_mute(0)
+		acoustics_director.bind_prefs(prefs_store, player_slot)
+		if was_muted_ac or DisplayServer.get_name() == "headless":
 			AudioServer.set_bus_mute(0, true)
 
 
@@ -768,8 +976,13 @@ func open_screen(screen_id: StringName) -> bool:
 	_ensure_built()
 	if exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
 		return false
-	if exclusive_modals and _dev_console_open:
-		set_dev_console_open(false)
+	if exclusive_modals:
+		if _dev_console_open:
+			set_dev_console_open(false)
+		if _codex_open:
+			close_codex()
+		if _notice_board_open:
+			close_notice_board()
 	return screens_host.open_screen(screen_id)
 
 
@@ -794,9 +1007,14 @@ func set_dev_console_open(open_now: bool) -> bool:
 		return false
 	if _dev_console_open == open_now and dev_console.visible == open_now:
 		return _dev_console_open
-	if open_now and exclusive_modals and screens_host.is_open():
+	if open_now and exclusive_modals:
 		_syncing_modals = true
-		screens_host.close()
+		if screens_host.is_open():
+			screens_host.close()
+		if _codex_open:
+			_set_codex_visible_internal(false)
+		if _notice_board_open:
+			_set_notice_board_visible_internal(false)
 		_syncing_modals = false
 	_dev_console_open = open_now
 	dev_console.set_open(open_now)
@@ -830,8 +1048,16 @@ func is_photo_mode_open() -> bool:
 	return _photo_mode_open or (photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active)
 
 
+func is_codex_open() -> bool:
+	return _codex_open
+
+
+func is_notice_board_open() -> bool:
+	return _notice_board_open
+
+
 func is_any_modal_open() -> bool:
-	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open
+	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open
 
 
 func is_hud_suppressed() -> bool:
@@ -850,6 +1076,10 @@ func get_active_suppression_reasons() -> Array[StringName]:
 		out.append(&"dev_console")
 	if _photo_mode_open:
 		out.append(&"photo_mode")
+	if _codex_open:
+		out.append(&"codex")
+	if _notice_board_open:
+		out.append(&"notice_board")
 	return out
 
 
@@ -862,6 +1092,8 @@ func get_suppression_state() -> Dictionary:
 		"active_screen": screens_host.active_screen_id() if screens_host != null else &"",
 		"dev_console_open": _dev_console_open,
 		"photo_mode_open": _photo_mode_open,
+		"codex_open": _codex_open,
+		"notice_board_open": _notice_board_open,
 		"hud_suppressed": _hud_suppressed,
 		"reasons": get_active_suppression_reasons(),
 		"onboarding_visible": onboarding_overlay.is_effectively_visible(player_slot) if onboarding_overlay != null else false,
@@ -877,9 +1109,395 @@ func _close_screens_and_console() -> void:
 		_dev_console_open = false
 		if dev_console != null:
 			dev_console.set_open(false)
+	if _codex_open:
+		_set_codex_visible_internal(false)
+	if _notice_board_open:
+		_set_notice_board_visible_internal(false)
 	if _photo_mode_open and photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active:
 		photo_mode.deactivate()
 	_syncing_modals = false
+
+
+# ------------------------------------------------------------------------------
+# Live Illustrated World Codex & Emergent Notice-Board Modal Overlays (Lazy, 0 Leaks)
+# ------------------------------------------------------------------------------
+
+func _world_seed_for_sims() -> int:
+	if _valley_session_ref != null:
+		return maxi(1, _valley_session_ref.world_seed)
+	if _chronicle_ref != null and _chronicle_ref.has_method(&"get_seed"):
+		return maxi(1, int(_chronicle_ref.call(&"get_seed")))
+	return 424242 + player_slot
+
+
+func _current_tick_for_sims() -> int:
+	if _chronicle_ref != null and _chronicle_ref.has_method(&"get_tick"):
+		return maxi(0, int(_chronicle_ref.call(&"get_tick")))
+	if weather_sim != null:
+		return maxi(0, weather_sim.current_tick)
+	return 1440
+
+
+## Lazily builds and caches the live 6-chapter WorldCodexModel bound to live Chronicle & canonical registries.
+func ensure_codex_model() -> WorldCodexModel:
+	_ensure_built()
+	if codex_model == null:
+		codex_model = WorldCodexModelT.new(_world_seed_for_sims(), _chronicle_ref, true)
+		codex_model.attach_notice_feed(_notice_feed)
+	codex_model.register_slot(player_slot)
+	# Auto-discover the player's local biome & starter world architecture for living field-note discovery.
+	if codex_model.get_slot_discovered_ids(player_slot).is_empty():
+		var starter_ids: Array[String] = [_active_biome_id, "tavern", "smithy", "granary", "mill"]
+		for cid: String in WorldCodexModel.CHAPTER_ORDER:
+			var cids := codex_model.get_chapter_entry_ids(cid)
+			if not cids.is_empty():
+				starter_ids.append(cids[0])
+		codex_model.discover_batch(player_slot, starter_ids, "world_arrival", _current_tick_for_sims())
+	return codex_model
+
+
+func _ensure_codex_overlay() -> WorldCodexScreen:
+	_ensure_built()
+	var model := ensure_codex_model()
+	if _codex_overlay != null and is_instance_valid(_codex_overlay) and codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.bind_model(model, player_slot)
+		return codex_screen
+
+	_teardown_codex_overlay()
+	_codex_overlay = Control.new()
+	_codex_overlay.name = "WorldCodexOverlay"
+	_codex_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_codex_overlay.visible = false
+	_codex_overlay.rotation = 0.0
+	hud_root.add_child(_codex_overlay)
+
+	var dimmer := ColorRect.new()
+	dimmer.name = "CodexBackdrop"
+	dimmer.color = Color(0.05, 0.04, 0.03, 0.78)
+	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dimmer.rotation = 0.0
+	_codex_overlay.add_child(dimmer)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override(&"margin_left", 24)
+	margin.add_theme_constant_override(&"margin_right", 24)
+	margin.add_theme_constant_override(&"margin_top", 16)
+	margin.add_theme_constant_override(&"margin_bottom", 16)
+	margin.rotation = 0.0
+	_codex_overlay.add_child(margin)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 6)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.rotation = 0.0
+	margin.add_child(vb)
+
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override(&"separation", 10)
+	top_bar.rotation = 0.0
+	vb.add_child(top_bar)
+
+	var neutral_th := UiSkin.build_theme("neutral", text_scale, int(_effective_viewport_size().y))
+	var top_lbl := Label.new()
+	top_lbl.text = "IN-WORLD ILLUSTRATED CODEX · SLOT %d · %d LIVE ENTRIES" % [player_slot, model.total_entry_count()]
+	top_lbl.theme = neutral_th
+	top_lbl.theme_type_variation = &"SectionLabel"
+	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_lbl.rotation = 0.0
+	top_bar.add_child(top_lbl)
+
+	var close_btn := Button.new()
+	close_btn.name = "CodexCloseButton"
+	close_btn.text = "Close Codex"
+	close_btn.theme = neutral_th
+	close_btn.rotation = 0.0
+	close_btn.pressed.connect(func() -> void: close_codex())
+	top_bar.add_child(close_btn)
+
+	var screen_wrap := Control.new()
+	screen_wrap.name = "CodexScreenWrap"
+	screen_wrap.clip_contents = true
+	screen_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	screen_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	screen_wrap.rotation = 0.0
+	vb.add_child(screen_wrap)
+
+	var eff_h := int(_effective_viewport_size().y)
+	var eff_sc := clampf(text_scale * 0.86, 0.75, 1.30)
+	codex_screen = WorldCodexScreenT.new(model, player_slot, _codex_skin_id, false)
+	codex_screen.name = "WorldCodexScreen"
+	codex_screen.active_text_scale = eff_sc
+	codex_screen.active_viewport_h = eff_h
+	codex_screen.rotation = 0.0
+	screen_wrap.add_child(codex_screen)
+	codex_screen.apply_skin(_codex_skin_id, eff_sc, eff_h)
+	codex_screen.refresh_all()
+	return codex_screen
+
+
+func _set_codex_visible_internal(open_now: bool) -> void:
+	_codex_open = open_now
+	if _codex_overlay != null and is_instance_valid(_codex_overlay):
+		_codex_overlay.visible = open_now
+
+
+func _teardown_codex_overlay() -> void:
+	_codex_open = false
+	if codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.teardown()
+	if _codex_overlay != null and is_instance_valid(_codex_overlay):
+		if _codex_overlay.get_parent() != null:
+			_codex_overlay.get_parent().remove_child(_codex_overlay)
+		_codex_overlay.free()
+	_codex_overlay = null
+	codex_screen = null
+
+
+## Opens the live Illustrated World Codex overlay cleanly inside the running world.
+func open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
+	_ensure_built()
+	if exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
+		return {"ok": false, "error": "blocked by active dialogue, pause menu, or photo mode"}
+	if exclusive_modals:
+		_syncing_modals = true
+		if screens_host != null and screens_host.is_open():
+			screens_host.close()
+		if _dev_console_open:
+			_dev_console_open = false
+			if dev_console != null:
+				dev_console.set_open(false)
+		if _notice_board_open:
+			_set_notice_board_visible_internal(false)
+		_syncing_modals = false
+
+	var scr := _ensure_codex_overlay()
+	var norm_skin := skin_id.strip_edges().to_lower()
+	if norm_skin in WorldCodexScreen.SUPPORTED_QUICK_SKINS:
+		_codex_skin_id = norm_skin
+		scr.apply_skin(norm_skin, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+	var norm_ch := chapter_id.strip_edges().to_lower()
+	if norm_ch in WorldCodexModel.CHAPTER_ORDER:
+		scr.select_chapter(norm_ch)
+	_set_codex_visible_internal(true)
+	_sync_console_mouse_mode(true)
+	_sync_suppression()
+	codex_toggled.emit(player_slot, true)
+	return {
+		"ok": true,
+		"open": true,
+		"total_entries": codex_model.total_entry_count() if codex_model != null else 0,
+		"chapter": scr.active_chapter,
+		"skin": scr.get_active_skin_id(),
+	}
+
+
+## Closes the live Illustrated World Codex overlay and restores world HUD / player controls.
+func close_codex() -> Dictionary:
+	_ensure_built()
+	if not _codex_open:
+		return {"ok": true, "open": false}
+	_set_codex_visible_internal(false)
+	_sync_console_mouse_mode(false)
+	_sync_suppression()
+	codex_toggled.emit(player_slot, false)
+	return {"ok": true, "open": false}
+
+
+func toggle_codex() -> Dictionary:
+	if _codex_open:
+		return close_codex()
+	return open_codex()
+
+
+## Lazily builds and synthesizes RumourContractEngine from the live Chronicle for the active slot.
+func ensure_rumour_engine() -> RumourContractEngine:
+	_ensure_built()
+	if rumour_engine == null:
+		rumour_engine = RumourContractEngineT.new(_world_seed_for_sims(), _current_tick_for_sims())
+		rumour_engine.attach_notice_feed(_notice_feed)
+	if not rumour_engine.is_slot_active(player_slot):
+		var pid := (0x14 << 56) | (player_slot + 1)
+		rumour_engine.join_slot(player_slot, pid, "Slot_%d" % player_slot, 250)
+	if rumour_engine.list_contracts().is_empty() and _chronicle_ref != null:
+		rumour_engine.synthesize_from_chronicle(_chronicle_ref)
+	return rumour_engine
+
+
+func _ensure_notice_board_overlay() -> NoticeBoardView:
+	_ensure_built()
+	var eng := ensure_rumour_engine()
+	var ledger: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	var skin_id := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
+	if _notice_board_overlay != null and is_instance_valid(_notice_board_overlay) and notice_board_view != null and is_instance_valid(notice_board_view):
+		notice_board_view.bind_engine(eng, player_slot, skin_id, ledger, _notice_feed, int(_effective_viewport_size().y))
+		return notice_board_view
+
+	_teardown_notice_board_overlay()
+	_notice_board_overlay = Control.new()
+	_notice_board_overlay.name = "NoticeBoardOverlay"
+	_notice_board_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_notice_board_overlay.visible = false
+	_notice_board_overlay.rotation = 0.0
+	hud_root.add_child(_notice_board_overlay)
+
+	var dimmer := ColorRect.new()
+	dimmer.name = "NoticeBoardBackdrop"
+	dimmer.color = Color(0.06, 0.04, 0.02, 0.80)
+	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dimmer.rotation = 0.0
+	_notice_board_overlay.add_child(dimmer)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override(&"margin_left", 16)
+	margin.add_theme_constant_override(&"margin_right", 16)
+	margin.add_theme_constant_override(&"margin_top", 12)
+	margin.add_theme_constant_override(&"margin_bottom", 12)
+	margin.rotation = 0.0
+	_notice_board_overlay.add_child(margin)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override(&"separation", 6)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.rotation = 0.0
+	margin.add_child(vb)
+
+	var top_bar := HBoxContainer.new()
+	top_bar.add_theme_constant_override(&"separation", 10)
+	top_bar.rotation = 0.0
+	vb.add_child(top_bar)
+
+	var neutral_th := UiSkin.build_theme("neutral", text_scale, int(_effective_viewport_size().y))
+	var top_lbl := Label.new()
+	top_lbl.text = "EMERGENT NOTICE-BOARD & CLUE DEDUCTION WEB · SLOT %d · %d LIVE CONTRACTS" % [
+		player_slot, eng.list_contracts().size(),
+	]
+	top_lbl.theme = neutral_th
+	top_lbl.theme_type_variation = &"SectionLabel"
+	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_lbl.rotation = 0.0
+	top_bar.add_child(top_lbl)
+
+	var close_btn := Button.new()
+	close_btn.name = "NoticeBoardCloseButton"
+	close_btn.text = "Close Notice-Board"
+	close_btn.theme = neutral_th
+	close_btn.rotation = 0.0
+	close_btn.pressed.connect(func() -> void: close_notice_board())
+	top_bar.add_child(close_btn)
+
+	var view_wrap := Control.new()
+	view_wrap.name = "NoticeBoardViewWrap"
+	view_wrap.clip_contents = true
+	view_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	view_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	view_wrap.rotation = 0.0
+	vb.add_child(view_wrap)
+
+	notice_board_view = NoticeBoardViewT.new()
+	notice_board_view.name = "NoticeBoardView"
+	notice_board_view.rotation = 0.0
+	notice_board_view.command_requested.connect(_on_notice_board_command_requested)
+	view_wrap.add_child(notice_board_view)
+	notice_board_view.bind_engine(eng, player_slot, skin_id, ledger, _notice_feed, int(_effective_viewport_size().y))
+	return notice_board_view
+
+
+func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, req_slot: int) -> void:
+	if rumour_engine == null:
+		return
+	var sl := req_slot if req_slot >= 0 else player_slot
+	var cid := int(args.get("contract_id", 0))
+	var ledger: ItemLedger = m9_world.item_ledger if m9_world != null else null
+	match op_name:
+		&"emergent_accept_contract":
+			rumour_engine.accept_contract(sl, cid)
+		&"emergent_investigate_clue":
+			rumour_engine.investigate_clue(sl, cid, String(args.get("clue_id", "")))
+		&"emergent_deduce_culprit":
+			rumour_engine.deduce_culprit(sl, cid, int(args.get("accused_suspect_id", 0)), _chronicle_ref)
+		&"emergent_cover_up":
+			rumour_engine.cover_up(sl, cid, _chronicle_ref)
+		&"emergent_claim_bounty":
+			rumour_engine.claim_bounty(sl, cid, ledger)
+	if notice_board_view != null and is_instance_valid(notice_board_view):
+		notice_board_view.refresh()
+
+
+func _set_notice_board_visible_internal(open_now: bool) -> void:
+	_notice_board_open = open_now
+	if _notice_board_overlay != null and is_instance_valid(_notice_board_overlay):
+		_notice_board_overlay.visible = open_now
+
+
+func _teardown_notice_board_overlay() -> void:
+	_notice_board_open = false
+	if notice_board_view != null and is_instance_valid(notice_board_view):
+		if notice_board_view.command_requested.is_connected(_on_notice_board_command_requested):
+			notice_board_view.command_requested.disconnect(_on_notice_board_command_requested)
+		notice_board_view.engine = null
+		notice_board_view.ledger = null
+		notice_board_view.notice_feed = null
+	if _notice_board_overlay != null and is_instance_valid(_notice_board_overlay):
+		if _notice_board_overlay.get_parent() != null:
+			_notice_board_overlay.get_parent().remove_child(_notice_board_overlay)
+		_notice_board_overlay.free()
+	_notice_board_overlay = null
+	notice_board_view = null
+
+
+## Opens the live Emergent Notice-Board & Investigation Clue Web overlay inside the running world.
+func open_notice_board(contract_id: int = 0) -> Dictionary:
+	_ensure_built()
+	if exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
+		return {"ok": false, "error": "blocked by active dialogue, pause menu, or photo mode"}
+	if exclusive_modals:
+		_syncing_modals = true
+		if screens_host != null and screens_host.is_open():
+			screens_host.close()
+		if _dev_console_open:
+			_dev_console_open = false
+			if dev_console != null:
+				dev_console.set_open(false)
+		if _codex_open:
+			_set_codex_visible_internal(false)
+		_syncing_modals = false
+
+	var nb := _ensure_notice_board_overlay()
+	if contract_id != 0:
+		nb.select_contract(contract_id)
+	_set_notice_board_visible_internal(true)
+	_sync_console_mouse_mode(true)
+	_sync_suppression()
+	notice_board_toggled.emit(player_slot, true)
+	return {
+		"ok": true,
+		"open": true,
+		"contract_count": rumour_engine.list_contracts().size() if rumour_engine != null else 0,
+		"archetypes": rumour_engine.list_archetypes_present() if rumour_engine != null else [],
+		"selected_contract_id": nb.selected_contract_id,
+	}
+
+
+## Closes the live Emergent Notice-Board overlay and restores world HUD / player controls.
+func close_notice_board() -> Dictionary:
+	_ensure_built()
+	if not _notice_board_open:
+		return {"ok": true, "open": false}
+	_set_notice_board_visible_internal(false)
+	_sync_console_mouse_mode(false)
+	_sync_suppression()
+	notice_board_toggled.emit(player_slot, false)
+	return {"ok": true, "open": false}
+
+
+func toggle_notice_board() -> Dictionary:
+	if _notice_board_open:
+		return close_notice_board()
+	return open_notice_board()
 
 
 # ------------------------------------------------------------------------------
@@ -981,6 +1599,13 @@ func enter_photo_mode(anchor_override: Variant = null, opts: Dictionary = {}) ->
 		if dev_console != null:
 			dev_console.set_open(false)
 		_syncing_modals = false
+	if _codex_open or _notice_board_open:
+		_syncing_modals = true
+		if _codex_open:
+			_set_codex_visible_internal(false)
+		if _notice_board_open:
+			_set_notice_board_visible_internal(false)
+		_syncing_modals = false
 
 	var resolved := _resolve_photo_anchor_and_floor(anchor_override)
 	var anchor: Vector3 = resolved["anchor"] as Vector3
@@ -1064,10 +1689,15 @@ func _on_photo_mode_toggled(sl: int, active_now: bool) -> void:
 func _on_screens_host_opened(sl: int, sid: StringName) -> void:
 	if sl != player_slot:
 		return
-	if exclusive_modals and _dev_console_open and not _syncing_modals:
-		_dev_console_open = false
-		if dev_console != null:
-			dev_console.set_open(false)
+	if exclusive_modals and not _syncing_modals:
+		if _dev_console_open:
+			_dev_console_open = false
+			if dev_console != null:
+				dev_console.set_open(false)
+		if _codex_open:
+			_set_codex_visible_internal(false)
+		if _notice_board_open:
+			_set_notice_board_visible_internal(false)
 	_sync_suppression()
 	screen_opened.emit(sl, sid)
 
@@ -1082,9 +1712,14 @@ func _on_screens_host_closed(sl: int, prev: StringName) -> void:
 func _on_dev_console_toggled(open_now: bool) -> void:
 	if _dev_console_open != open_now:
 		_dev_console_open = open_now
-		if open_now and exclusive_modals and screens_host != null and screens_host.is_open() and not _syncing_modals:
+		if open_now and exclusive_modals and not _syncing_modals:
 			_syncing_modals = true
-			screens_host.close()
+			if screens_host != null and screens_host.is_open():
+				screens_host.close()
+			if _codex_open:
+				_set_codex_visible_internal(false)
+			if _notice_board_open:
+				_set_notice_board_visible_internal(false)
 			_syncing_modals = false
 		_sync_suppression()
 	dev_console_toggled.emit(player_slot, open_now)
@@ -1106,7 +1741,7 @@ func _sync_suppression() -> void:
 		return
 	var scr_open: bool = screens_host != null and screens_host.is_open()
 	var prev_suppressed: bool = _hud_suppressed
-	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open
+	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open
 
 	# 1. OnboardingOverlay suppression reasons
 	if onboarding_overlay != null:
@@ -1115,6 +1750,8 @@ func _sync_suppression() -> void:
 		onboarding_overlay.set_suppressed_reason(&"modal", scr_open)
 		onboarding_overlay.set_suppressed_reason(&"dev_console", _dev_console_open)
 		onboarding_overlay.set_suppressed_reason(&"photo_mode", _photo_mode_open)
+		onboarding_overlay.set_suppressed_reason(&"codex", _codex_open)
+		onboarding_overlay.set_suppressed_reason(&"notice_board", _notice_board_open)
 
 	# 2. NoticeToastBar suppression
 	if notice_toast_bar != null:
@@ -1132,9 +1769,9 @@ func _sync_suppression() -> void:
 			if is_instance_valid(p):
 				p.visible = false
 
-	# 5. Disable PlayerScreensHost hotkeys while Dialogue, PauseMenu, DevConsole, or Photo Mode owns input
+	# 5. Disable PlayerScreensHost hotkeys while Dialogue, PauseMenu, DevConsole, Codex, Notice-Board, or Photo Mode owns input
 	if screens_host != null:
-		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open)
+		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open) and (not _codex_open) and (not _notice_board_open)
 
 	var reasons: Array[StringName] = get_active_suppression_reasons()
 	if _hud_suppressed != prev_suppressed:
@@ -1186,6 +1823,16 @@ func handle_input_action(action_id: StringName) -> bool:
 			set_dev_console_open(false)
 			return true
 		return false
+	if _codex_open:
+		if action_id in CLOSE_ACTIONS:
+			close_codex()
+			return true
+		return false
+	if _notice_board_open:
+		if action_id in CLOSE_ACTIONS:
+			close_notice_board()
+			return true
+		return false
 	if _dialogue_open or _pause_open:
 		return false
 	return screens_host.handle_hotkey(action_id)
@@ -1218,6 +1865,18 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		for c_act: StringName in CLOSE_ACTIONS:
 			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
 				set_dev_console_open(false)
+				return true
+		return false
+	if _codex_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_codex()
+				return true
+		return false
+	if _notice_board_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_notice_board()
 				return true
 		return false
 	if _dialogue_open or _pause_open:
@@ -1264,6 +1923,22 @@ func _unhandled_input(event: InputEvent) -> void:
 				var vp2 := get_viewport()
 				if vp2 != null:
 					vp2.set_input_as_handled()
+				return
+	if _codex_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_codex()
+				var vp3 := get_viewport()
+				if vp3 != null:
+					vp3.set_input_as_handled()
+				return
+	if _notice_board_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_notice_board()
+				var vp4 := get_viewport()
+				if vp4 != null:
+					vp4.set_input_as_handled()
 				return
 
 
@@ -2127,6 +2802,7 @@ func _cmd_weather(args: Array[String], _c: DevConsole) -> Dictionary:
 			update_calendar_from_chronicle(_chronicle_ref, _last_place_name, extra_cal)
 		else:
 			update_calendar_from_tick(wsim.current_tick, _last_place_name, extra_cal)
+		sync_soundscape_from_weather("", &"", _soundscape_has_hearth, true)
 
 	var rig_tel2 := atmosphere_rig.get_rig_telemetry() if (atmosphere_rig != null and is_instance_valid(atmosphere_rig)) else {}
 	var pc2: Dictionary = rig_tel2.get("precip_counts", {}) as Dictionary
@@ -2503,3 +3179,825 @@ func _cmd_vassalage(args: Array[String], _c: DevConsole) -> Dictionary:
 			"state_hash": cf.state_hash(),
 		},
 	}
+
+
+# ------------------------------------------------------------------------------
+# Playable Wave 3 Live DevConsole Commands
+# (codex, contracts, soundscape, heraldry, festivals, fauna, botany, caravans)
+# ------------------------------------------------------------------------------
+
+func _register_wave3_console_commands() -> void:
+	if dev_console == null:
+		return
+	dev_console.register_command(
+		"codex",
+		"codex [status|open|close|search <query>|chapter <id>|skin <hearthfolk|imperial|dark>]",
+		"Inspect or open the live Illustrated World Codex (6 chapters, 37 biomes, 203 wildlife, heraldry).",
+		_cmd_codex
+	)
+	dev_console.register_command(
+		"contracts",
+		"contracts [status|open|close|accept [index|id]|clue]",
+		"Inspect or open the live Chronicle-driven Emergent Notice-Board & Clue Deduction Web.",
+		_cmd_contracts
+	)
+	dev_console.register_command(
+		"soundscape",
+		"soundscape [status|biome <id>|preset <open_meadow|dense_forest|timber_interior|stone_hall_chapel|underdeep_crypt>|auto]",
+		"Inspect or switch the live 37-biome SpatialAcousticsDirector & spatial reverb presets.",
+		_cmd_soundscape
+	)
+	dev_console.register_command(
+		"heraldry",
+		"heraldry [status|blazon [culture]|realms]",
+		"Inspect live Chronicle realm & noble coats of arms generated by HeraldryGenerator.",
+		_cmd_heraldry
+	)
+	dev_console.register_command(
+		"festivals",
+		"festivals [status|tourney|ballad]",
+		"Inspect seasonal festivals, 8-knight jousting tourneys & Chronicle Bardic Ballads.",
+		_cmd_festivals
+	)
+	dev_console.register_command(
+		"fauna",
+		"fauna [status|biome <id>|herds]",
+		"Inspect 37-biome FaunaEcologySim habitats, herds, and diurnal/weather behavior.",
+		_cmd_fauna
+	)
+	dev_console.register_command(
+		"botany",
+		"botany [status|biome <id>|herbal]",
+		"Inspect 37-biome HerbalismSim medicinal flora, seasonal bloom & rain-flush patches.",
+		_cmd_botany
+	)
+	dev_console.register_command(
+		"caravans",
+		"caravans [status|routes|dispatch]",
+		"Inspect live Chronicle road-graph CaravanRouteSim trade caravans & commodity arbitrage.",
+		_cmd_caravans
+	)
+
+
+func _ensure_festivals_for_console() -> FestivalTourneySim:
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1001
+	var sname := _last_place_name if _last_place_name != "" else "Draidor"
+	var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
+	if festival_sim == null:
+		festival_sim = FestivalTourneySim.new(_world_seed_for_sims(), _current_tick_for_sims())
+		festival_sim.attach_notice_feed(_notice_feed)
+		if _chronicle_ref != null:
+			festival_sim.ingest_chronicle_lore(_chronicle_ref)
+	if not festival_sim.is_slot_active(player_slot):
+		festival_sim.join_slot(player_slot, (0x15 << 56) | (player_slot + 1), "Slot_%d" % player_slot, 500, scult)
+	if festival_sim.get_active_festival(sid).is_empty():
+		festival_sim.sync_season_from_tick(_current_tick_for_sims(), sid, sname, _chronicle_ref)
+	return festival_sim
+
+
+func _ensure_fauna_for_console() -> FaunaEcologySim:
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
+	var bid := _active_biome_id if _active_biome_id != "" else "temperate_meadow"
+	if fauna_sim == null:
+		fauna_sim = FaunaEcologySim.new(_world_seed_for_sims(), _current_tick_for_sims(), true)
+		fauna_sim.attach_notice_feed(_notice_feed)
+		fauna_sim.spawn_biome_ecosystem(bid, sid)
+	if not fauna_sim.is_slot_active(player_slot):
+		fauna_sim.join_slot(player_slot, (0x16 << 56) | (player_slot + 1), "Ranger_%d" % player_slot, 120)
+	if weather_sim != null:
+		fauna_sim.sync_weather_from_sim(weather_sim)
+	return fauna_sim
+
+
+func _ensure_botany_for_console() -> HerbalismSim:
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
+	var bid := _active_biome_id if _active_biome_id != "" else "temperate_meadow"
+	if herbalism_sim == null:
+		herbalism_sim = HerbalismSim.new(_world_seed_for_sims(), _current_tick_for_sims(), true)
+		herbalism_sim.attach_notice_feed(_notice_feed)
+		var btbl := herbalism_sim.get_biome_flora_table(bid)
+		var sp_ids: Array = btbl.get("species_ids", []) as Array
+		for i in mini(3, sp_ids.size()):
+			herbalism_sim.spawn_patch(String(sp_ids[i]), String(btbl.get("biome_id", bid)), i * 25, -i * 15, sid)
+	if not herbalism_sim.is_slot_active(player_slot):
+		herbalism_sim.join_slot(player_slot, (0x17 << 56) | (player_slot + 1), "Herbalist_%d" % player_slot)
+	if weather_sim != null:
+		herbalism_sim.sync_weather_from_sim(weather_sim)
+	return herbalism_sim
+
+
+func _ensure_caravans_for_console() -> CaravanRouteSim:
+	if caravan_sim == null:
+		caravan_sim = CaravanRouteSim.new(_world_seed_for_sims(), _current_tick_for_sims())
+		caravan_sim.attach_notice_feed(_notice_feed)
+		if _chronicle_ref != null:
+			caravan_sim.sync_from_chronicle(_chronicle_ref)
+		if caravan_sim.settlements.size() < 2:
+			caravan_sim.settlements[1] = {
+				"id": 1, "name": _last_place_name if _last_place_name != "" else "Draidor",
+				"x_m": 0, "z_m": 0, "tier": 2, "population": 240, "owner_faction": 1,
+				"merchant_wealth_cp": 2600, "deliveries_received": 0, "caravans_lost_inbound": 0,
+				"stock": {"grain": 60, "timber": 50, "iron": 40, "wool": 45, "salt": 35, "spice": 25},
+				"price_bps": {"grain": 9200, "timber": 9600, "iron": 10800, "wool": 9800, "salt": 10600, "spice": 11400},
+			}
+			caravan_sim.settlements[2] = {
+				"id": 2, "name": "Harrow Ford",
+				"x_m": 620, "z_m": 240, "tier": 2, "population": 310, "owner_faction": 1,
+				"merchant_wealth_cp": 3100, "deliveries_received": 0, "caravans_lost_inbound": 0,
+				"stock": {"grain": 32, "timber": 64, "iron": 58, "wool": 30, "salt": 52, "spice": 18},
+				"price_bps": {"grain": 11200, "timber": 9000, "iron": 9300, "wool": 10900, "salt": 9400, "spice": 12200},
+			}
+			caravan_sim.adjacency[1] = []
+			caravan_sim.adjacency[2] = []
+			caravan_sim._add_road_edge(1, 2, false)
+	if not caravan_sim.is_slot_active(player_slot):
+		caravan_sim.join_slot(player_slot, (0x18 << 56) | (player_slot + 1), "Wayfarer_%d" % player_slot, 300)
+	return caravan_sim
+
+
+func _cmd_codex(args: Array[String], _c: DevConsole) -> Dictionary:
+	var model := ensure_codex_model()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	match sub:
+		"open":
+			var ch_arg := args[1].strip_edges().to_lower() if args.size() >= 2 else ""
+			var r_open := open_codex(ch_arg)
+			if not bool(r_open.get("ok", false)):
+				return r_open
+			return {
+				"ok": true,
+				"lines": [
+					"World Codex [slot %d]: OPEN (%d live entries | chapter=%s | skin=%s)" % [
+						player_slot, int(r_open.get("total_entries", 0)),
+						String(r_open.get("chapter", "")), String(r_open.get("skin", _codex_skin_id)),
+					],
+				],
+				"data": r_open,
+			}
+		"close":
+			var r_cl := close_codex()
+			return {"ok": true, "lines": ["World Codex [slot %d]: CLOSED" % player_slot], "data": r_cl}
+		"skin":
+			if args.size() < 2:
+				return {"ok": false, "error": "usage: codex skin <%s>" % "|".join(WorldCodexScreen.SUPPORTED_QUICK_SKINS)}
+			var sk := args[1].strip_edges().to_lower()
+			if not (sk in WorldCodexScreen.SUPPORTED_QUICK_SKINS):
+				return {"ok": false, "error": "unknown codex skin '%s' (valid: %s)" % [sk, ", ".join(WorldCodexScreen.SUPPORTED_QUICK_SKINS)]}
+			_codex_skin_id = sk
+			if codex_screen != null and is_instance_valid(codex_screen):
+				codex_screen.apply_skin(sk, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+			return {
+				"ok": true,
+				"lines": ["World Codex [slot %d]: skin -> '%s'" % [player_slot, _codex_skin_id]],
+				"data": {"player_slot": player_slot, "skin": _codex_skin_id},
+			}
+		"chapter":
+			if args.size() < 2:
+				return {"ok": false, "error": "usage: codex chapter <%s>" % "|".join(WorldCodexModel.CHAPTER_ORDER)}
+			var cid := args[1].strip_edges().to_lower()
+			if not (cid in WorldCodexModel.CHAPTER_ORDER):
+				return {"ok": false, "error": "unknown codex chapter '%s' (valid: %s)" % [cid, ", ".join(WorldCodexModel.CHAPTER_ORDER)]}
+			if codex_screen != null and is_instance_valid(codex_screen):
+				codex_screen.select_chapter(cid)
+			var cids := model.get_chapter_entry_ids(cid)
+			var sample_names: Array[String] = []
+			for i in mini(4, cids.size()):
+				var ed := model.get_entry(cids[i])
+				sample_names.append(String(ed.get("title", cids[i])))
+			return {
+				"ok": true,
+				"lines": [
+					"World Codex Chapter '%s': %d entries | samples: %s" % [cid, cids.size(), ", ".join(sample_names)],
+				],
+				"data": {"chapter": cid, "count": cids.size(), "entry_ids": cids.slice(0, 12)},
+			}
+		"search":
+			if args.size() < 2:
+				return {"ok": false, "error": "usage: codex search <query>"}
+			var query := " ".join(args.slice(1)).strip_edges()
+			var hits: Array[Dictionary] = model.search(query, {"slot": player_slot})
+			if codex_screen != null and is_instance_valid(codex_screen):
+				codex_screen.set_search_query(query)
+			var lines: Array[String] = [
+				"World Codex Search '%s' [slot %d]: %d matches (of %d live entries)" % [
+					query, player_slot, hits.size(), model.total_entry_count(),
+				],
+			]
+			var out_ids: Array[String] = []
+			for i in mini(5, hits.size()):
+				var h: Dictionary = hits[i]
+				out_ids.append(String(h.get("id", "")))
+				lines.append("  [%s] %s (%s)" % [
+					String(h.get("chapter", "")), String(h.get("title", "")), String(h.get("id", "")),
+				])
+			return {
+				"ok": true,
+				"lines": lines,
+				"data": {"query": query, "match_count": hits.size(), "matches": out_ids},
+			}
+		"status":
+			var counts := model.chapter_counts()
+			var disc := model.get_slot_discovered_ids(player_slot)
+			var parts: Array[String] = []
+			for cid: String in WorldCodexModel.CHAPTER_ORDER:
+				parts.append("%s=%d" % [cid, int(counts.get(cid, 0))])
+			return {
+				"ok": true,
+				"lines": [
+					"World Codex [slot %d]: %d live entries across %d chapters | discovered=%d | skin=%s | open=%s" % [
+						player_slot, model.total_entry_count(), WorldCodexModel.CHAPTER_ORDER.size(),
+						disc.size(), _codex_skin_id, "yes" if _codex_open else "no",
+					],
+					"  Chapters: %s" % " | ".join(parts),
+				],
+				"data": {
+					"player_slot": player_slot,
+					"total_entries": model.total_entry_count(),
+					"chapters": counts,
+					"discovered_count": disc.size(),
+					"skin": _codex_skin_id,
+					"open": _codex_open,
+				},
+			}
+		_:
+			return {"ok": false, "error": "usage: codex [status|open|close|search <query>|chapter <id>|skin <hearthfolk|imperial|dark>]"}
+
+
+func _cmd_contracts(args: Array[String], _c: DevConsole) -> Dictionary:
+	var eng := ensure_rumour_engine()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	match sub:
+		"open":
+			var cid_arg := args[1].to_int() if (args.size() >= 2 and args[1].is_valid_int()) else 0
+			var ro := open_notice_board(cid_arg)
+			if not bool(ro.get("ok", false)):
+				return ro
+			return {
+				"ok": true,
+				"lines": [
+					"Emergent Notice-Board [slot %d]: OPEN (%d contracts | archetypes=%d)" % [
+						player_slot, int(ro.get("contract_count", 0)), (ro.get("archetypes", []) as Array).size(),
+					],
+				],
+				"data": ro,
+			}
+		"close":
+			var rc := close_notice_board()
+			return {"ok": true, "lines": ["Emergent Notice-Board [slot %d]: CLOSED" % player_slot], "data": rc}
+		"accept":
+			var all_c := eng.list_contracts()
+			if all_c.is_empty():
+				return {"ok": false, "error": "no contracts posted on notice board"}
+			var sl_st := eng.get_slot_state(player_slot)
+			var already_acc: Array = sl_st.get("accepted_contract_ids", []) as Array
+			var target_cid := 0
+			if args.size() >= 2 and args[1].is_valid_int():
+				var raw_n := args[1].to_int()
+				if raw_n >= 0 and raw_n < all_c.size():
+					target_cid = int((all_c[raw_n] as Dictionary).get("contract_id", 0))
+				else:
+					target_cid = raw_n
+			else:
+				for c: Dictionary in all_c:
+					var cid_cand := int(c.get("contract_id", 0))
+					if String(c.get("status", "")) == "open" and not (cid_cand in already_acc):
+						target_cid = cid_cand
+						break
+				if target_cid == 0:
+					target_cid = int((all_c[0] as Dictionary).get("contract_id", 0))
+			var ares := eng.accept_contract(player_slot, target_cid)
+			if not bool(ares.get("ok", false)):
+				return ares
+			if notice_board_view != null and is_instance_valid(notice_board_view):
+				notice_board_view.select_contract(target_cid)
+				notice_board_view.refresh()
+			var cdict := eng.get_contract(target_cid)
+			return {
+				"ok": true,
+				"lines": [
+					"Notice-Board [slot %d]: ACCEPTED '%s' (%s | bounty=%d cp | clues=%d)" % [
+						player_slot, String(cdict.get("title", "")), String(cdict.get("archetype", "")),
+						int(cdict.get("bounty_cp", 0)), int(cdict.get("clue_count", 0)),
+					],
+				],
+				"data": {"accept": ares, "contract": cdict},
+			}
+		"clue":
+			var sl_st_c := eng.get_slot_state(player_slot)
+			var acc_ids: Array = sl_st_c.get("accepted_contract_ids", []) as Array
+			var chosen_cid := 0
+			var next_clue_id := ""
+			for cid_v in acc_ids:
+				var cid := int(cid_v)
+				var cdict_c := eng.get_contract(cid)
+				if String(cdict_c.get("status", "")) != "open":
+					continue
+				var ic := eng.get_case(cid)
+				if ic == null:
+					continue
+				var note := eng.get_slot_notes(player_slot, cid)
+				var gathered: Array = note.get("gathered_clue_ids", []) as Array
+				for cl_v in ic.clues:
+					var cl: Dictionary = cl_v
+					var cl_id := String(cl.get("clue_id", ""))
+					if cl_id != "" and not (cl_id in gathered):
+						chosen_cid = cid
+						next_clue_id = cl_id
+						break
+				if chosen_cid != 0:
+					break
+			if chosen_cid == 0 or next_clue_id == "":
+				return {"ok": false, "error": "no undiscovered clue on an active contract for slot %d (accept one first)" % player_slot}
+			var ires := eng.investigate_clue(player_slot, chosen_cid, next_clue_id)
+			if not bool(ires.get("ok", false)):
+				return ires
+			if notice_board_view != null and is_instance_valid(notice_board_view):
+				notice_board_view.select_contract(chosen_cid)
+				notice_board_view.refresh()
+			var clue_d: Dictionary = ires.get("clue", {}) as Dictionary
+			var ded_d: Dictionary = ires.get("deduction", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"Clue Deduction [slot %d]: %s (%s) | clues=%d/%d certainty=%d%%" % [
+						player_slot,
+						String(clue_d.get("title", next_clue_id)),
+						String(clue_d.get("kind", "evidence")),
+						(ded_d.get("gathered_clue_ids", []) as Array).size(),
+						int(ded_d.get("total_clues", 0)),
+						int(ded_d.get("confidence_bps", 0)) / 100,
+					],
+				],
+				"data": ires,
+			}
+		"status":
+			var all_cs := eng.list_contracts()
+			var archs := eng.list_archetypes_present()
+			var sl_st_s := eng.get_slot_state(player_slot)
+			var acc_list: Array = sl_st_s.get("accepted_contract_ids", []) as Array
+			var lines: Array[String] = [
+				"Emergent Notice-Board [slot %d]: %d live contracts | %d archetypes (%s) | accepted=%d | open=%s | hash=%s" % [
+					player_slot, all_cs.size(), archs.size(), ", ".join(archs),
+					acc_list.size(), "yes" if _notice_board_open else "no", eng.state_hash().substr(0, 12),
+				],
+			]
+			for i in mini(4, all_cs.size()):
+				var c: Dictionary = all_cs[i]
+				lines.append("  [%d] %s | %s | status=%s | bounty=%d cp" % [
+					i, String(c.get("title", "")), String(c.get("archetype", "")),
+					String(c.get("status", "")), int(c.get("bounty_cp", 0)),
+				])
+			return {
+				"ok": true,
+				"lines": lines,
+				"data": {
+					"player_slot": player_slot,
+					"contract_count": all_cs.size(),
+					"archetypes": archs,
+					"slot_accepted_count": acc_list.size(),
+					"open": _notice_board_open,
+					"state_hash": eng.state_hash(),
+				},
+			}
+		_:
+			return {"ok": false, "error": "usage: contracts [status|open|close|accept [index|id]|clue]"}
+
+
+func _cmd_soundscape(args: Array[String], _c: DevConsole) -> Dictionary:
+	_ensure_built()
+	if acoustics_director == null or not is_instance_valid(acoustics_director):
+		return {"ok": false, "error": "SpatialAcousticsDirector unavailable"}
+	var synth := acoustics_director.get_synth()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	match sub:
+		"biome":
+			if args.size() < 2:
+				return {"ok": false, "error": "usage: soundscape biome <biome_id> (%d biomes)" % synth.all_biome_ids().size()}
+			var bid := args[1].strip_edges().to_lower()
+			if not synth.has_biome(bid):
+				return {"ok": false, "error": "unknown biome '%s' (%d canonical biomes loaded)" % [bid, synth.all_biome_ids().size()]}
+			_soundscape_biome_override = bid
+			var r_b := sync_soundscape_from_weather(bid, _soundscape_preset_override, _soundscape_has_hearth, true)
+			var st_b: Dictionary = r_b.get("state", acoustics_director.export_state_dict()) as Dictionary
+			var caps_b: Array = r_b.get("captions_emitted", []) as Array
+			if caps_b.is_empty():
+				var was_m := AudioServer.is_bus_mute(0)
+				var cap_r := acoustics_director.emit_environmental_caption(
+					player_slot, &"soundscape_biome",
+					"[Ambience: %s · %s]" % [String(st_b.get("biome_id", bid)), String(st_b.get("preset_id", ""))],
+					SoundBank.BUS_AMBIENCE, true
+				)
+				if was_m or DisplayServer.get_name() == "headless":
+					AudioServer.set_bus_mute(0, true)
+				if bool(cap_r.get("emitted", false)):
+					caps_b.append(cap_r)
+			var dsp_b: Dictionary = st_b.get("dsp", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"SpatialAcoustics [slot %d]: biome -> %s (bed=%s | preset=%s | LPF=%.0fHz | wet=%.2f)" % [
+						player_slot, String(st_b.get("biome_id", bid)), String(st_b.get("bed_family", "")),
+						String(st_b.get("preset_id", "")), float(dsp_b.get("lpf_cutoff_hz", 18000.0)),
+						float(dsp_b.get("wet", 0.0)),
+					],
+				],
+				"data": {"state": st_b, "captions_emitted": caps_b},
+			}
+		"preset":
+			var valid_p: Array[String] = []
+			for pn: StringName in SpatialAcousticsDirector.ALL_PRESETS:
+				valid_p.append(String(pn))
+			if args.size() < 2:
+				return {"ok": false, "error": "usage: soundscape preset <%s>" % "|".join(valid_p)}
+			var pid := StringName(args[1].strip_edges().to_lower())
+			if not SpatialAcousticsDirector.is_valid_preset(pid):
+				return {"ok": false, "error": "unknown preset '%s' (valid: %s)" % [args[1], ", ".join(valid_p)]}
+			_soundscape_preset_override = pid
+			var hearth_on := (pid == SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR) or _soundscape_has_hearth
+			var r_p := sync_soundscape_from_weather(_soundscape_biome_override, pid, hearth_on, true)
+			var st_p: Dictionary = r_p.get("state", acoustics_director.export_state_dict()) as Dictionary
+			var caps_p: Array = r_p.get("captions_emitted", []) as Array
+			if caps_p.is_empty():
+				var was_mp := AudioServer.is_bus_mute(0)
+				var pspec := SpatialAcousticsDirector.get_preset_spec(pid)
+				var cap_rp := acoustics_director.emit_environmental_caption(
+					player_slot, &"soundscape_preset",
+					"[Acoustics: %s · LPF %.0f Hz]" % [String(pspec.get("display_name", String(pid))), float((st_p.get("dsp", {}) as Dictionary).get("lpf_cutoff_hz", 18000.0))],
+					SoundBank.BUS_AMBIENCE, true
+				)
+				if was_mp or DisplayServer.get_name() == "headless":
+					AudioServer.set_bus_mute(0, true)
+				if bool(cap_rp.get("emitted", false)):
+					caps_p.append(cap_rp)
+			var dsp_p: Dictionary = st_p.get("dsp", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"SpatialAcoustics [slot %d]: preset -> %s (room=%.2f wet=%.2f occ=%.2f LPF=%.0fHz)" % [
+						player_slot, String(st_p.get("preset_id", String(pid))),
+						float(dsp_p.get("room_size", 0.0)), float(dsp_p.get("wet", 0.0)),
+						float(dsp_p.get("occlusion", 0.0)), float(dsp_p.get("lpf_cutoff_hz", 18000.0)),
+					],
+				],
+				"data": {"state": st_p, "captions_emitted": caps_p},
+			}
+		"auto":
+			_soundscape_biome_override = ""
+			_soundscape_preset_override = &""
+			var r_a := sync_soundscape_from_weather("", &"", _soundscape_has_hearth, true)
+			var st_a: Dictionary = r_a.get("state", acoustics_director.export_state_dict()) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"SpatialAcoustics [slot %d]: returned to AUTO -> biome=%s preset=%s weather=%s" % [
+						player_slot, String(st_a.get("biome_id", "")),
+						String(st_a.get("preset_id", "")), String(st_a.get("weather_state", "")),
+					],
+				],
+				"data": st_a,
+			}
+		"status":
+			var st := acoustics_director.export_state_dict()
+			var dsp: Dictionary = st.get("dsp", {}) as Dictionary
+			var sg: Dictionary = st.get("slot_gains", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"SpatialAcoustics [slot %d]: biome=%s (%d total) | bed=%s | weather=%s | preset=%s" % [
+						player_slot, String(st.get("biome_id", "")), synth.all_biome_ids().size(),
+						String(st.get("bed_family", "")), String(st.get("weather_state", "")),
+						String(st.get("preset_id", "")),
+					],
+					"  DSP: room=%.2f wet=%.2f occ=%.2f LPF=%.0fHz | hearth=%s | amb_gain=%.2f | captions=%d" % [
+						float(dsp.get("room_size", 0.0)), float(dsp.get("wet", 0.0)),
+						float(dsp.get("occlusion", 0.0)), float(dsp.get("lpf_cutoff_hz", 18000.0)),
+						"on" if bool(st.get("has_hearth", false)) else "off",
+						float(sg.get("effective", 0.8)),
+						acoustics_director.caption_count_for_slot(player_slot),
+					],
+				],
+				"data": {
+					"state": st,
+					"biome_count": synth.all_biome_ids().size(),
+					"caption_count": acoustics_director.caption_count_for_slot(player_slot),
+				},
+			}
+		_:
+			return {"ok": false, "error": "usage: soundscape [status|biome <id>|preset <name>|auto]"}
+
+
+func _cmd_heraldry(args: Array[String], _c: DevConsole) -> Dictionary:
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
+	if sub == "blazon":
+		var cult := args[1].strip_edges().to_lower() if args.size() >= 2 else scult
+		var arms: Dictionary = HeraldryGenerator.generate_arms(_world_seed_for_sims(), (0x19 << 56) | (player_slot + 1), cult, {
+			"entity_kind": "player", "entity_name": "Slot_%d" % player_slot,
+		})
+		var dig: String = HeraldryGenerator.arms_digest(arms)
+		return {
+			"ok": true,
+			"lines": [
+				"Heraldry Blazon [slot %d | %s]: \"%s\"" % [player_slot, String(arms.get("culture_id", cult)), String(arms.get("blazon", ""))],
+				"  Division=%s | Charge=%s | Field=%s | Digest=%s" % [
+					String(arms.get("division", "")), String(arms.get("charge", "")),
+					String(arms.get("field_tincture", "")), dig.substr(0, 12),
+				],
+			],
+			"data": {"arms": arms, "digest": dig},
+		}
+	if not (sub in ["status", "realms"]):
+		return {"ok": false, "error": "usage: heraldry [status|blazon [culture]|realms]"}
+
+	var pack: Dictionary = {}
+	if _chronicle_ref != null:
+		pack = HeraldryGenerator.generate_for_chronicle_entities(_chronicle_ref, 8)
+	var facs: Array = pack.get("factions", []) as Array
+	var dyns: Array = pack.get("dynasties", []) as Array
+	var sample_arms: Array[Dictionary] = []
+	for i in mini(3, facs.size()):
+		sample_arms.append(facs[i] as Dictionary)
+	if sample_arms.is_empty():
+		sample_arms.append(HeraldryGenerator.generate_arms(_world_seed_for_sims(), 101 + player_slot, scult, {
+			"entity_kind": "realm", "entity_name": _last_place_name if _last_place_name != "" else "Draidor",
+		}))
+	var lines: Array[String] = [
+		"Heraldry [slot %d]: %d Chronicle realms | %d noble dynasties | local culture=%s" % [
+			player_slot, facs.size(), dyns.size(), scult,
+		],
+	]
+	for a: Dictionary in sample_arms:
+		lines.append("  %s (%s): %s" % [
+			String(a.get("entity_name", "Realm")), String(a.get("culture_id", scult)), String(a.get("blazon", "")),
+		])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"faction_count": facs.size(),
+			"dynasty_count": dyns.size(),
+			"sample_arms": sample_arms,
+		},
+	}
+
+
+func _cmd_festivals(args: Array[String], _c: DevConsole) -> Dictionary:
+	var fsim := _ensure_festivals_for_console()
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1001
+	var sname := _last_place_name if _last_place_name != "" else "Draidor"
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	match sub:
+		"tourney":
+			var tr := fsim.create_tournament(sid, _chronicle_ref, {"settlement_name": sname})
+			if not bool(tr.get("ok", false)):
+				return tr
+			var td: Dictionary = tr.get("tournament", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"Festival Tourney [slot %d]: %s | %d knights | purse=%d cp" % [
+						player_slot, String(td.get("title", "Grand Tourney")),
+						(td.get("competitors", []) as Array).size(), int(td.get("escrow_purse_cp", 0)),
+					],
+				],
+				"data": td,
+			}
+		"ballad":
+			var br := fsim.commission_ballad(player_slot, "grand_chronicle", {"settlement_id": sid, "settlement_name": sname}, _chronicle_ref)
+			if not bool(br.get("ok", false)):
+				return br
+			var bd: Dictionary = br.get("ballad", {}) as Dictionary
+			var stanzas: Array = bd.get("stanzas", []) as Array
+			var first_line := ""
+			if not stanzas.is_empty():
+				var st0: Variant = stanzas[0]
+				if st0 is Array and not (st0 as Array).is_empty():
+					first_line = String((st0 as Array)[0])
+				elif st0 is String:
+					first_line = (st0 as String).split("\n")[0]
+			if first_line == "":
+				first_line = String(bd.get("full_text", "")).split("\n")[0]
+			return {
+				"ok": true,
+				"lines": [
+					"Bardic Ballad [slot %d]: \"%s\" (%d stanzas)" % [player_slot, String(bd.get("title", "")), stanzas.size()],
+					"  \"%s\"" % first_line,
+				],
+				"data": bd,
+			}
+		"status":
+			var fest := fsim.get_active_festival(sid)
+			var sh := fsim.state_hash()
+			return {
+				"ok": true,
+				"lines": [
+					"Festivals & Tourneys [slot %d]: %s (%s Y%d @ %s) | tavern+%d%% market+%d%%" % [
+						player_slot, String(fest.get("festival_name", "Seasonal Fair")),
+						String(fest.get("season", fsim.current_season)), int(fest.get("year", fsim.current_year)),
+						String(fest.get("settlement_name", sname)),
+						int(fest.get("tavern_surge_pct", 0)), int(fest.get("market_surge_pct", 0)),
+					],
+					"  Active tourneys=%d | Ballads=%d | hash=%s" % [
+						fsim.tournaments.size(), fsim.ballads.size(), sh.substr(0, 12),
+					],
+				],
+				"data": {
+					"player_slot": player_slot,
+					"festival": fest,
+					"tournament_count": fsim.tournaments.size(),
+					"ballad_count": fsim.ballads.size(),
+					"state_hash": sh,
+				},
+			}
+		_:
+			return {"ok": false, "error": "usage: festivals [status|tourney|ballad]"}
+
+
+func _cmd_fauna(args: Array[String], _c: DevConsole) -> Dictionary:
+	var fsim := _ensure_fauna_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "biome":
+		var bid := args[1].strip_edges().to_lower() if args.size() >= 2 else _active_biome_id
+		var tbl := fsim.get_biome_species_table(bid)
+		var sp_ids: Array = tbl.get("species_ids", []) as Array
+		return {
+			"ok": true,
+			"lines": [
+				"Fauna Habitat '%s' (%s): %d species -> %s" % [
+					String(tbl.get("biome_id", bid)), String(tbl.get("biome_name", bid)),
+					sp_ids.size(), ", ".join(sp_ids),
+				],
+			],
+			"data": tbl,
+		}
+	if sub == "herds":
+		var hids := fsim.herd_ids()
+		var lines: Array[String] = ["Fauna Herds [slot %d]: %d active herds" % [player_slot, hids.size()]]
+		for i in mini(4, hids.size()):
+			var h := fsim.get_herd(hids[i])
+			lines.append("  %s (%s): pop=%d/%d | state=%s | zone=%s" % [
+				String(h.get("display_name", "")), String(h.get("role", "")),
+				int(h.get("population", 0)), int(h.get("carrying_capacity", 0)),
+				String(h.get("behavior_state", "")), String(h.get("habitat_zone", "")),
+			])
+		return {"ok": true, "lines": lines, "data": {"herd_count": hids.size(), "summary": fsim.get_summary()}}
+	if sub != "status":
+		return {"ok": false, "error": "usage: fauna [status|biome <id>|herds]"}
+
+	var sm := fsim.get_summary()
+	var tbl_cur := fsim.get_biome_species_table(_active_biome_id)
+	var sp_cur: Array = tbl_cur.get("species_ids", []) as Array
+	var sh := fsim.state_hash()
+	return {
+		"ok": true,
+		"lines": [
+			"Fauna Ecology [slot %d]: %d biomes | %d herds (pop=%d: prey=%d pred=%d aqua=%d) | phase=%s weather=%s" % [
+				player_slot, int(sm.get("biome_count", 37)), int(sm.get("herd_count", 0)),
+				int(sm.get("total_population", 0)), int(sm.get("prey_population", 0)),
+				int(sm.get("predator_population", 0)), int(sm.get("aquatic_population", 0)),
+				String(sm.get("day_phase", "day")), String(sm.get("weather_state", "clear")),
+			],
+			"  Local '%s' fauna: %s | hash=%s" % [
+				String(tbl_cur.get("biome_id", _active_biome_id)), ", ".join(sp_cur), sh.substr(0, 12),
+			],
+		],
+		"data": {"summary": sm, "local_biome": tbl_cur, "state_hash": sh},
+	}
+
+
+func _cmd_botany(args: Array[String], _c: DevConsole) -> Dictionary:
+	var bsim := _ensure_botany_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "biome":
+		var bid := args[1].strip_edges().to_lower() if args.size() >= 2 else _active_biome_id
+		var tbl := bsim.get_biome_flora_table(bid)
+		var sp_ids: Array = tbl.get("species_ids", []) as Array
+		return {
+			"ok": true,
+			"lines": [
+				"Botany Habitat '%s' (%s): %d flora -> %s" % [
+					String(tbl.get("biome_id", bid)), String(tbl.get("biome_name", bid)),
+					sp_ids.size(), ", ".join(sp_ids),
+				],
+			],
+			"data": tbl,
+		}
+	if sub == "herbal":
+		var cat := bsim.get_herbal_catalog(player_slot)
+		var sm_h := bsim.get_summary()
+		return {
+			"ok": true,
+			"lines": [
+				"Illustrated Herbal [slot %d]: %d catalogued | %d species in world | %d poultice recipes | rain_flush=%s" % [
+					player_slot, cat.size(), int(sm_h.get("species_count", 0)),
+					int(sm_h.get("poultice_recipes", 0)), "ACTIVE" if bsim.is_fungal_rain_flush_active() else "off",
+				],
+			],
+			"data": {"catalog": cat, "summary": sm_h},
+		}
+	if sub != "status":
+		return {"ok": false, "error": "usage: botany [status|biome <id>|herbal]"}
+
+	var sm := bsim.get_summary()
+	var tbl_cur := bsim.get_biome_flora_table(_active_biome_id)
+	var sp_cur: Array = tbl_cur.get("species_ids", []) as Array
+	var sh := bsim.state_hash()
+	return {
+		"ok": true,
+		"lines": [
+			"Botany & Herbalism [slot %d]: %d biomes | %d flora species | patches=%d (harvestable=%d dormant=%d flushed=%d)" % [
+				player_slot, int(sm.get("biome_count", 37)), int(sm.get("species_count", 0)),
+				int(sm.get("patch_count", 0)), int(sm.get("harvestable_patches", 0)),
+				int(sm.get("dormant_patches", 0)), int(sm.get("rain_flushed_patches", 0)),
+			],
+			"  Season=%s weather=%s | Local '%s': %s | hash=%s" % [
+				String(sm.get("season", "Spring")), String(sm.get("weather_state", "clear")),
+				String(tbl_cur.get("biome_id", _active_biome_id)), ", ".join(sp_cur), sh.substr(0, 12),
+			],
+		],
+		"data": {"summary": sm, "local_biome": tbl_cur, "state_hash": sh},
+	}
+
+
+func _cmd_caravans(args: Array[String], _c: DevConsole) -> Dictionary:
+	var csim := _ensure_caravans_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	var sids: Array[int] = []
+	for k in csim.settlements.keys():
+		sids.append(int(k))
+	sids.sort()
+	match sub:
+		"dispatch":
+			if sids.size() < 2:
+				return {"ok": false, "error": "need at least 2 settlements to dispatch a caravan"}
+			var dres := csim.dispatch_caravan(sids[0], sids[1], "covered_trade_wagon")
+			if not bool(dres.get("ok", false)):
+				return dres
+			var cd: Dictionary = dres.get("caravan", {}) as Dictionary
+			return {
+				"ok": true,
+				"lines": [
+					"Caravans [slot %d]: DISPATCHED %s -> %s (%s | cargo=%d cp | guards=%d)" % [
+						player_slot, String(cd.get("origin_name", "")), String(cd.get("dest_name", "")),
+						String(cd.get("assembly_kind", "")), int(cd.get("cargo_value_cp", 0)),
+						int(cd.get("escort_strength", 0)),
+					],
+				],
+				"data": dres,
+			}
+		"routes":
+			var lines_r: Array[String] = [
+				"Caravan Road Graph [slot %d]: %d settlements | %d road edges | chronicle_bound=%s" % [
+					player_slot, csim.settlements.size(), csim.road_edges.size(),
+					"yes" if csim.chronicle_bound else "fallback",
+				],
+			]
+			var ekeys: Array[String] = []
+			for ek in csim.road_edges.keys():
+				ekeys.append(String(ek))
+			ekeys.sort()
+			for i in mini(4, ekeys.size()):
+				var e: Dictionary = csim.road_edges[ekeys[i]]
+				var fn := String((csim.settlements.get(int(e["from_id"]), {}) as Dictionary).get("name", str(e["from_id"])))
+				var tn := String((csim.settlements.get(int(e["to_id"]), {}) as Dictionary).get("name", str(e["to_id"])))
+				lines_r.append("  %s <-> %s: %dm | safety=%d | toll=%s" % [
+					fn, tn, int(e.get("distance_m", 0)), int(e.get("patrol_safety", 50)),
+					("%d cp" % int(e.get("toll_cp", 0))) if bool(e.get("has_toll_house", false)) else "free",
+				])
+			return {
+				"ok": true,
+				"lines": lines_r,
+				"data": {"settlement_count": csim.settlements.size(), "road_edge_count": csim.road_edges.size()},
+			}
+		"status":
+			var clist := csim.list_caravans()
+			if clist.is_empty() and sids.size() >= 2:
+				csim.dispatch_caravan(sids[0], sids[1], "covered_trade_wagon")
+				clist = csim.list_caravans()
+			var sh := csim.state_hash()
+			var lines_s: Array[String] = [
+				"Caravan Trade Routes [slot %d]: %d settlements | %d roads | %d active caravans | hash=%s" % [
+					player_slot, csim.settlements.size(), csim.road_edges.size(), clist.size(), sh.substr(0, 12),
+				],
+			]
+			for i in mini(3, clist.size()):
+				var c: Dictionary = clist[i]
+				lines_s.append("  %s -> %s (%s | %s | cargo=%d cp)" % [
+					String(c.get("origin_name", "")), String(c.get("dest_name", "")),
+					String(c.get("assembly_kind", "")), String(c.get("status", "")),
+					int(c.get("cargo_value_cp", 0)),
+				])
+			return {
+				"ok": true,
+				"lines": lines_s,
+				"data": {
+					"player_slot": player_slot,
+					"settlement_count": csim.settlements.size(),
+					"road_edge_count": csim.road_edges.size(),
+					"caravan_count": clist.size(),
+					"state_hash": sh,
+				},
+			}
+		_:
+			return {"ok": false, "error": "usage: caravans [status|routes|dispatch]"}

@@ -32,6 +32,7 @@ const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
 const SCREEN_LOAD_GAME := "load_game"
 const SCREEN_COOP := "coop"
+const SCREEN_CODEX := "codex"
 const SCREEN_SETTINGS := "settings"
 const SCREEN_CREDITS := "credits"
 
@@ -103,10 +104,12 @@ var _custom_quick_btn: Button = null
 var _quick_valley_btn: Button = null
 var _quick_hamlet_btn: Button = null
 var _quick_inn_btn: Button = null
+var _quick_dungeon_btn: Button = null
 var _continue_btn: Button = null
 var _continue_sub_lbl: Label = null
 var _load_btn: Button = null
 var _coop_btn: Button = null
+var _codex_btn: Button = null
 var _title_card_eyebrow: Label = null
 var _title_card_title: Label = null
 var _title_card_pitch: Label = null
@@ -156,6 +159,14 @@ var coop_host: CoopSessionHost = null
 var coop_peer: CoopSessionClient = null
 var _coop_scratch_dir: String = ""
 
+var _codex_view: PanelContainer = null
+var _codex_status_lbl: Label = null
+var _codex_back_btn: Button = null
+var _codex_host: Control = null
+var codex_model: WorldCodexModel = null
+var codex_screen: WorldCodexScreen = null
+var _codex_chronicle: Object = null
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -164,6 +175,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	teardown_coop_lobby_session()
+	teardown_codex_view()
 
 
 ## Idempotent setup so tests and scenes can configure paths before calling `ensure_initialized()`.
@@ -254,6 +266,8 @@ func _apply_responsive_title_sizing() -> void:
 		_quick_hamlet_btn.text = "Belorgard" if compact else "Belorgard Hamlet"
 	if _quick_inn_btn != null:
 		_quick_inn_btn.text = "Sunken Flagon" if compact else "The Sunken Flagon"
+	if _quick_dungeon_btn != null:
+		_quick_dungeon_btn.text = "Sunken Vault" if compact else "Sunken Vault (Dungeon)"
 
 
 ## Builds the canonical multi-theme ThemeRegistry (Fantasy + Prehistoric + optional Steampunk auto-discovery).
@@ -329,11 +343,13 @@ func _rebuild_themes() -> void:
 		var card_panel := _title_view.get_node_or_null("WorldPreviewCard")
 		if card_panel is Control:
 			(card_panel as Control).theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
-	for p: PanelContainer in [_new_game_view, _load_view, _coop_view, _settings_view, _credits_view]:
+	for p: PanelContainer in [_new_game_view, _load_view, _coop_view, _codex_view, _settings_view, _credits_view]:
 		if p != null:
 			p.theme = _neutral_theme
 	if coop_lobby_hud != null and is_instance_valid(coop_lobby_hud):
 		coop_lobby_hud.apply_skin("neutral", _last_viewport_h, tscale)
+	if codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.apply_skin(codex_screen.get_active_skin_id(), clampf(tscale * 0.86, 0.75, 1.30), _last_viewport_h)
 	if _theme_preview_panel != null and is_instance_valid(_theme_preview_panel):
 		_theme_preview_panel.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
 
@@ -397,6 +413,8 @@ func show_screen(screen_name: String) -> void:
 	var prev_screen := current_screen
 	if prev_screen == SCREEN_COOP and screen_name != SCREEN_COOP:
 		teardown_coop_lobby_session()
+	if prev_screen == SCREEN_CODEX and screen_name != SCREEN_CODEX:
+		teardown_codex_view()
 	current_screen = screen_name
 	if _title_view != null:
 		_title_view.visible = (screen_name == SCREEN_TITLE)
@@ -406,6 +424,8 @@ func show_screen(screen_name: String) -> void:
 		_load_view.visible = (screen_name == SCREEN_LOAD_GAME)
 	if _coop_view != null:
 		_coop_view.visible = (screen_name == SCREEN_COOP)
+	if _codex_view != null:
+		_codex_view.visible = (screen_name == SCREEN_CODEX)
 	if _settings_view != null:
 		_settings_view.visible = (screen_name == SCREEN_SETTINGS)
 	if _credits_view != null:
@@ -421,6 +441,8 @@ func show_screen(screen_name: String) -> void:
 			refresh_save_discovery()
 		SCREEN_COOP:
 			ensure_coop_lobby_session()
+		SCREEN_CODEX:
+			ensure_codex_mounted()
 		SCREEN_SETTINGS:
 			_refresh_settings_widgets()
 			select_settings_tab(current_settings_tab)
@@ -850,6 +872,7 @@ func _build_root_layout() -> void:
 	_build_new_game_view()
 	_build_load_view()
 	_build_coop_view()
+	_build_codex_view()
 	_build_settings_view()
 	_build_credits_view()
 
@@ -877,7 +900,7 @@ func _build_title_view() -> void:
 	nav_wrap.add_child(nav)
 
 	var nav_vb := VBoxContainer.new()
-	nav_vb.add_theme_constant_override(&"separation", 10)
+	nav_vb.add_theme_constant_override(&"separation", 8)
 	nav.add_child(nav_vb)
 
 	var eyebrow := Label.new()
@@ -935,28 +958,35 @@ func _build_title_view() -> void:
 	_coop_btn = Button.new()
 	_coop_btn.name = "CoopButton"
 	_coop_btn.text = "Co-op Lobby"
-	_coop_btn.custom_minimum_size = Vector2(0, 38)
+	_coop_btn.custom_minimum_size = Vector2(0, 36)
 	_coop_btn.pressed.connect(func() -> void: show_screen(SCREEN_COOP))
 	nav_vb.add_child(_coop_btn)
+
+	_codex_btn = Button.new()
+	_codex_btn.name = "CodexButton"
+	_codex_btn.text = "World Codex"
+	_codex_btn.custom_minimum_size = Vector2(0, 36)
+	_codex_btn.pressed.connect(func() -> void: show_screen(SCREEN_CODEX))
+	nav_vb.add_child(_codex_btn)
 
 	var settings_btn := Button.new()
 	settings_btn.name = "SettingsButton"
 	settings_btn.text = "Settings"
-	settings_btn.custom_minimum_size = Vector2(0, 38)
+	settings_btn.custom_minimum_size = Vector2(0, 36)
 	settings_btn.pressed.connect(func() -> void: show_screen(SCREEN_SETTINGS))
 	nav_vb.add_child(settings_btn)
 
 	var credits_btn := Button.new()
 	credits_btn.name = "CreditsButton"
 	credits_btn.text = "Credits"
-	credits_btn.custom_minimum_size = Vector2(0, 38)
+	credits_btn.custom_minimum_size = Vector2(0, 36)
 	credits_btn.pressed.connect(func() -> void: show_screen(SCREEN_CREDITS))
 	nav_vb.add_child(credits_btn)
 
 	var quit_btn := Button.new()
 	quit_btn.name = "QuitButton"
 	quit_btn.text = "Quit"
-	quit_btn.custom_minimum_size = Vector2(0, 38)
+	quit_btn.custom_minimum_size = Vector2(0, 36)
 	quit_btn.pressed.connect(func() -> void: trigger_quit())
 	nav_vb.add_child(quit_btn)
 
@@ -1080,6 +1110,13 @@ func _build_title_view() -> void:
 	_quick_inn_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_quick_inn_btn.pressed.connect(func() -> void: launch_world_scene("inn"))
 	realms_row.add_child(_quick_inn_btn)
+
+	_quick_dungeon_btn = Button.new()
+	_quick_dungeon_btn.name = "QuickDungeonButton"
+	_quick_dungeon_btn.text = "Sunken Vault (Dungeon)"
+	_quick_dungeon_btn.custom_minimum_size = Vector2(0, 34)
+	_quick_dungeon_btn.pressed.connect(func() -> void: launch_world_scene("dungeon"))
+	card_vb.add_child(_quick_dungeon_btn)
 
 	_refresh_title_card()
 
@@ -2048,6 +2085,151 @@ func teardown_coop_lobby_session() -> void:
 	if _coop_scratch_dir != "":
 		_rm_coop_dir_recursive(_coop_scratch_dir)
 		_coop_scratch_dir = ""
+
+
+# ------------------------------------------------------------------------------
+# Live Illustrated World Codex View (WorldCodexModel + WorldCodexScreen, 507 Entries)
+# ------------------------------------------------------------------------------
+
+func _build_codex_view() -> void:
+	_codex_view = PanelContainer.new()
+	_codex_view.name = "WorldCodexView"
+	_codex_view.theme = _neutral_theme
+	_codex_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_codex_view.visible = false
+	_codex_view.rotation = 0.0
+	_screen_host.add_child(_codex_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 8)
+	vb.rotation = 0.0
+	_codex_view.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 10)
+	hdr.rotation = 0.0
+	vb.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "ILLUSTRATED WORLD CODEX · LIVING COMPENDIUM"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", 22)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.rotation = 0.0
+	hdr.add_child(title)
+
+	_codex_status_lbl = Label.new()
+	_codex_status_lbl.name = "CodexStatusLabel"
+	_codex_status_lbl.theme_type_variation = &"SubtitleLabel"
+	_codex_status_lbl.text = "Ready to index live Realm world systems."
+	_codex_status_lbl.rotation = 0.0
+	hdr.add_child(_codex_status_lbl)
+
+	_codex_back_btn = Button.new()
+	_codex_back_btn.name = "CodexBackButton"
+	_codex_back_btn.text = "Back to Title"
+	_codex_back_btn.rotation = 0.0
+	_codex_back_btn.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	hdr.add_child(_codex_back_btn)
+
+	vb.add_child(HSeparator.new())
+
+	_codex_host = Control.new()
+	_codex_host.name = "WorldCodexHost"
+	_codex_host.clip_contents = true
+	_codex_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_codex_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_codex_host.rotation = 0.0
+	vb.add_child(_codex_host)
+
+
+## Lazily mounts the live 6-chapter WorldCodexScreen backed by real canonical registries & Chronicle.
+func ensure_codex_mounted() -> Dictionary:
+	ensure_initialized()
+	if codex_model != null and codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.set_viewer_slot(player_slot)
+		codex_screen.refresh_all()
+		return {
+			"ok": true,
+			"total_entries": codex_model.total_entry_count(),
+			"chapter_counts": codex_model.chapter_counts(),
+			"chronicle_meta": codex_model.get_chronicle_meta(),
+		}
+
+	teardown_codex_view()
+	var use_ch: Object = null
+	if watch_mode != null and M6WatchMode._is_live_chronicle(watch_mode.ch):
+		use_ch = watch_mode.ch
+	elif ClassDB.class_exists(&"Chronicle") and DataRoot.missing_error() == "":
+		var ch: Object = ClassDB.instantiate(&"Chronicle")
+		if ch != null:
+			if ch.has_method(&"set_threads"):
+				ch.call(&"set_threads", 2)
+			var ok_ch := bool(ch.call(&"create_with", DataRoot.preset_path("shattered_provinces"), 77, DataRoot.schema_path(), {
+				"world.size": "small",
+				"politics.war_frequency": "high",
+				"sim.dynamism": "high",
+			}))
+			if ok_ch:
+				ch.call(&"advance_days", 10)
+				_codex_chronicle = ch
+				use_ch = ch
+			elif not (ch is RefCounted):
+				ch.free()
+
+	codex_model = WorldCodexModel.new(424242, use_ch, true)
+	codex_model.register_slot(player_slot)
+	# Unlock one exemplar entry per chapter for immediate field-note inspection while leaving the rest uncharted.
+	for cid: String in WorldCodexModel.CHAPTER_ORDER:
+		var cids := codex_model.get_chapter_entry_ids(cid)
+		if not cids.is_empty():
+			codex_model.discover_entry(player_slot, cids[0], "compendium_preface")
+
+	var eff_scale := clampf(_effective_text_scale() * 0.86, 0.75, 1.25)
+	codex_screen = WorldCodexScreen.new(codex_model, player_slot, "hearthfolk", false)
+	codex_screen.name = "WorldCodexScreen"
+	codex_screen.active_text_scale = eff_scale
+	codex_screen.active_viewport_h = _last_viewport_h
+	codex_screen.rotation = 0.0
+	if _codex_host != null:
+		_codex_host.add_child(codex_screen)
+		codex_screen.apply_skin("hearthfolk", eff_scale, _last_viewport_h)
+		codex_screen.refresh_all()
+
+	var counts := codex_model.chapter_counts()
+	var tot := codex_model.total_entry_count()
+	if _codex_status_lbl != null:
+		_codex_status_lbl.text = "%d Live Entries · 6 Chapters (%d Arch · %d Biomes · %d Bestiary · %d Realms · %d Arcana · %d POIs)" % [
+			tot,
+			int(counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)),
+			int(counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)),
+			int(counts.get(WorldCodexModel.CHAPTER_WILDLIFE, 0)),
+			int(counts.get(WorldCodexModel.CHAPTER_HERALDRY, 0)),
+			int(counts.get(WorldCodexModel.CHAPTER_ARCANA, 0)),
+			int(counts.get(WorldCodexModel.CHAPTER_LANDMARKS, 0)),
+		]
+	return {
+		"ok": true,
+		"total_entries": tot,
+		"chapter_counts": counts,
+		"chronicle_meta": codex_model.get_chronicle_meta(),
+	}
+
+
+## Tears down the embedded WorldCodexScreen cleanly with 0 orphan nodes and releases its Chronicle handle.
+func teardown_codex_view() -> void:
+	if codex_screen != null and is_instance_valid(codex_screen):
+		codex_screen.teardown()
+		if codex_screen.get_parent() != null:
+			codex_screen.get_parent().remove_child(codex_screen)
+		codex_screen.free()
+	codex_screen = null
+	codex_model = null
+	if _codex_chronicle != null and not (_codex_chronicle is RefCounted):
+		_codex_chronicle.free()
+	_codex_chronicle = null
 
 
 # ------------------------------------------------------------------------------

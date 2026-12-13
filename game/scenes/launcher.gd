@@ -37,11 +37,13 @@ const SCENE_MENU := "menu"
 const SCENE_VALLEY := "valley"
 const SCENE_HAMLET := "hamlet"
 const SCENE_INN := "inn"
+const SCENE_DUNGEON := "dungeon"
 
 const PATH_MENU := "res://scenes/menu/main_menu.tscn"
 const PATH_VALLEY := "res://scenes/valley/living_valley.tscn"
 const PATH_HAMLET := "res://scenes/hamlet/hamlet_demo.tscn"
 const PATH_INN := "res://scenes/inn/inn_evening.tscn"
+const PATH_DUNGEON := "res://scenes/dungeon/dungeon.tscn"
 
 const SCENE_ALIASES := {
 	"menu": SCENE_MENU,
@@ -54,16 +56,21 @@ const SCENE_ALIASES := {
 	"hamlet_demo": SCENE_HAMLET,
 	"inn": SCENE_INN,
 	"inn_evening": SCENE_INN,
+	"dungeon": SCENE_DUNGEON,
+	"sunken_vault": SCENE_DUNGEON,
+	"vault": SCENE_DUNGEON,
 }
 
 const SCENE_PATHS := {
 	SCENE_VALLEY: PATH_VALLEY,
 	SCENE_HAMLET: PATH_HAMLET,
 	SCENE_INN: PATH_INN,
+	SCENE_DUNGEON: PATH_DUNGEON,
 	SCENE_MENU: PATH_MENU,
 }
 
 const WORLD_FALLBACK_ORDER: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN]
+const ALL_WORLD_SCENES: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN, SCENE_DUNGEON]
 
 @export var slot: int = 0
 @export var is_host_caller: bool = true
@@ -105,8 +112,11 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_stop_active_world_workers()
-	if menu_node != null and is_instance_valid(menu_node) and menu_node.has_method(&"teardown_coop_lobby_session"):
-		menu_node.call(&"teardown_coop_lobby_session")
+	if menu_node != null and is_instance_valid(menu_node):
+		if menu_node.has_method(&"teardown_coop_lobby_session"):
+			menu_node.call(&"teardown_coop_lobby_session")
+		if menu_node.has_method(&"teardown_codex_view"):
+			menu_node.call(&"teardown_codex_view")
 
 
 ## Parses launcher CLI overrides passed after `--` (pure helper for direct runtime and unit testing).
@@ -242,7 +252,7 @@ static func resolve_world_route(
 ## Returns a map of canonical world scene ids -> presence bool.
 static func available_world_scenes() -> Dictionary:
 	var out := {}
-	for sid: String in WORLD_FALLBACK_ORDER:
+	for sid: String in ALL_WORLD_SCENES:
 		out[sid] = scene_exists(String(SCENE_PATHS[sid]))
 	return out
 
@@ -492,8 +502,11 @@ func _set_menu_active(active: bool) -> void:
 	if _menu_canvas != null and is_instance_valid(_menu_canvas):
 		_menu_canvas.visible = active
 	if menu_node != null and is_instance_valid(menu_node):
-		if not active and menu_node.has_method(&"teardown_coop_lobby_session"):
-			menu_node.call(&"teardown_coop_lobby_session")
+		if not active:
+			if menu_node.has_method(&"teardown_coop_lobby_session"):
+				menu_node.call(&"teardown_coop_lobby_session")
+			if menu_node.has_method(&"teardown_codex_view"):
+				menu_node.call(&"teardown_codex_view")
 		menu_node.visible = active
 		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		menu_node.set_process(active)
@@ -802,6 +815,9 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				world_inst.set("ignite_year", int(cfg["ignite_year"]))
 			if cfg.has("build_visual_meshes") and _has_property(world_inst, "build_visual_meshes"):
 				world_inst.set("build_visual_meshes", bool(cfg["build_visual_meshes"]))
+		SCENE_DUNGEON:
+			if cfg.has("use_disk_cache") and _has_property(world_inst, "use_disk_cache"):
+				world_inst.set("use_disk_cache", bool(cfg["use_disk_cache"]))
 		_:
 			pass
 
@@ -839,6 +855,63 @@ func _attach_world_return_hook(world_inst: Node) -> void:
 	var hamlet_pm: Variant = world_inst.get("pause_menu")
 	if hamlet_pm is Node and is_instance_valid(hamlet_pm):
 		_inject_menu_return_button(hamlet_pm as Node, "HamletPauseActions")
+
+	# Direct-entry Sunken Vault (dungeon.tscn) gets a lightweight dark-stone Return-to-Menu HUD bar.
+	if active_scene_id == SCENE_DUNGEON:
+		_mount_dungeon_return_overlay(world_inst)
+
+
+func _mount_dungeon_return_overlay(world_inst: Node) -> void:
+	if world_inst == null or not is_instance_valid(world_inst):
+		return
+	if world_inst.get_node_or_null("DungeonLauncherHud") != null:
+		return
+	var cl := CanvasLayer.new()
+	cl.name = "DungeonLauncherHud"
+	cl.layer = 20
+	world_inst.add_child(cl)
+
+	var root_ctl := Control.new()
+	root_ctl.name = "DungeonHudRoot"
+	root_ctl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_ctl.rotation = 0.0
+	cl.add_child(root_ctl)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	margin.add_theme_constant_override(&"margin_top", 14)
+	margin.add_theme_constant_override(&"margin_right", 18)
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.rotation = 0.0
+	root_ctl.add_child(margin)
+
+	var panel := PanelContainer.new()
+	panel.name = "DungeonReturnPanel"
+	panel.theme = UiSkin.build_theme("dark", 0.90, 900)
+	panel.rotation = 0.0
+	margin.add_child(panel)
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override(&"separation", 12)
+	hb.rotation = 0.0
+	panel.add_child(hb)
+
+	var lbl := Label.new()
+	lbl.text = "SUNKEN VAULT · DUNGEON"
+	lbl.theme_type_variation = &"SectionLabel"
+	lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lbl.rotation = 0.0
+	hb.add_child(lbl)
+
+	var btn := Button.new()
+	btn.name = "MainMenuButton"
+	btn.text = "MAIN MENU"
+	btn.theme_type_variation = &"PrimaryButton"
+	btn.rotation = 0.0
+	btn.pressed.connect(func() -> void: return_to_menu())
+	hb.add_child(btn)
 
 
 func _inject_menu_return_button(pause_layer: Node, action_row_name: String) -> void:
@@ -902,6 +975,18 @@ func _teardown_active_world() -> void:
 	var lights_v: Variant = w.get("lights")
 	if lights_v is Node and is_instance_valid(lights_v) and not (lights_v as Node).is_inside_tree():
 		(lights_v as Node).free()
+
+	var d_audio_v: Variant = w.get("_audio")
+	if d_audio_v is Node and is_instance_valid(d_audio_v):
+		var d_audio := d_audio_v as Node
+		d_audio.set_process(false)
+		for ach in d_audio.get_children():
+			if ach is AudioStreamPlayer:
+				(ach as AudioStreamPlayer).stop()
+				(ach as AudioStreamPlayer).stream = null
+			elif ach is AudioStreamPlayer3D:
+				(ach as AudioStreamPlayer3D).stop()
+				(ach as AudioStreamPlayer3D).stream = null
 
 	w.process_mode = Node.PROCESS_MODE_DISABLED
 	w.set_process(false)
