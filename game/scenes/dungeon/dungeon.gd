@@ -32,6 +32,58 @@ const EYE := 24.0 * S          # eye height of a 26-voxel figure
 const EYE_CROUCH := 12.0 * S
 const JUMP := 3.6              # m/s: clears about 0.65 m (10 voxels)
 const CACHE := "user://dungeon_cache.bin"
+const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
+	&"move_forward",
+	&"move_back",
+	&"move_left",
+	&"move_right",
+	&"crouch",
+	&"sprint",
+	&"jump",
+	&"interact",
+	&"pause",
+	&"debug_freecam_toggle",
+]
+const _DUNGEON_LOCAL_ACTIONS: Dictionary = {
+	&"dungeon_freecam_look": "MOUSE_BUTTON_RIGHT",
+	&"dungeon_fly_up": "KEY_E",
+	&"dungeon_fly_down": "KEY_Q",
+	&"dungeon_freecam_use_door": "KEY_F",
+}
+const _DUNGEON_VIEW_BINDINGS: Array = [
+	[&"dungeon_view_hall", "KEY_1", &"hall"],
+	[&"dungeon_view_entrance", "KEY_2", &"entrance"],
+	[&"dungeon_view_shaft", "KEY_3", &"shaft"],
+	[&"dungeon_view_gallery", "KEY_4", &"gallery"],
+	[&"dungeon_view_cavein", "KEY_5", &"cavein"],
+	[&"dungeon_view_tunnel", "KEY_6", &"tunnel"],
+	[&"dungeon_view_stairs", "KEY_7", &"stairs"],
+	[&"dungeon_view_shop", "KEY_8", &"shop"],
+	[&"dungeon_view_counter", "KEY_9", &"counter"],
+	[&"dungeon_view_hearth", "KEY_0", &"hearth"],
+	[&"dungeon_view_hoard", "KEY_MINUS", &"hoard"],
+	[&"dungeon_view_shopsign", "KEY_EQUAL", &"shopsign"],
+	[&"dungeon_view_inn", "KEY_F1", &"inn"],
+	[&"dungeon_view_bar", "KEY_F2", &"bar"],
+	[&"dungeon_view_innhearth", "KEY_F3", &"innhearth"],
+	[&"dungeon_view_balcony", "KEY_F4", &"balcony"],
+	[&"dungeon_view_room1", "KEY_F5", &"room1"],
+	[&"dungeon_view_room2", "KEY_F6", &"room2"],
+	[&"dungeon_view_room3", "KEY_F7", &"room3"],
+	[&"dungeon_view_prison", "KEY_F8", &"prison"],
+	[&"dungeon_view_prisoner", "KEY_F9", &"prisoner"],
+	[&"dungeon_view_cellar", "KEY_F10", &"cellar"],
+	[&"dungeon_view_highroute", "KEY_F11", &"highroute"],
+	[&"dungeon_view_drain", "KEY_F12", &"drain"],
+	[&"dungeon_view_interrogation", "KEY_BRACKETLEFT", &"interrogation"],
+	[&"dungeon_view_crawl", "KEY_BRACKETRIGHT", &"crawl"],
+	[&"dungeon_view_servants", "KEY_BACKSLASH", &"servants"],
+	[&"dungeon_view_chapel", "KEY_SEMICOLON", &"chapel"],
+	[&"dungeon_view_crypt", "KEY_APOSTROPHE", &"crypt"],
+	[&"dungeon_view_triforium", "KEY_COMMA", &"triforium"],
+	[&"dungeon_view_anchorite", "KEY_PERIOD", &"anchorite"],
+	[&"dungeon_view_altar", "KEY_SLASH", &"altar"],
+]
 var _capsule: CapsuleShape3D
 var _capsule_node: CollisionShape3D
 var _crouched := false
@@ -40,6 +92,7 @@ var _cam_y := 0.0
 
 
 func _ready() -> void:
+	_ensure_dungeon_actions()
 	var t0 := Time.get_ticks_msec()
 	_generate()
 	var t1 := Time.get_ticks_msec()
@@ -640,15 +693,15 @@ func _toggle_walk() -> void:
 
 func _walk(delta: float) -> void:
 	var dir := Vector3(
-		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)), 0.0,
-		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+		Input.get_axis(&"move_left", &"move_right"), 0.0,
+		Input.get_axis(&"move_forward", &"move_back"))
 	dir = (Basis(Vector3.UP, _yaw) * dir).normalized()
-	_crouch(Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_C))
-	var speed := 1.6 if _crouched else (5.5 if Input.is_key_pressed(KEY_SHIFT) else 3.0)
+	_crouch(Input.is_action_pressed(&"crouch"))
+	var speed := 1.6 if _crouched else (5.5 if Input.is_action_pressed(&"sprint") else 3.0)
 	_walker.velocity.x = dir.x * speed
 	_walker.velocity.z = dir.z * speed
 	if _walker.is_on_floor():
-		if Input.is_key_pressed(KEY_SPACE) and not _crouched:
+		if Input.is_action_pressed(&"jump") and not _crouched:
 			_walker.velocity.y = JUMP
 	else:
 		_walker.velocity.y -= 9.8 * delta
@@ -780,27 +833,74 @@ func _apply_look() -> void:
 	_cam.basis = Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
 
 
+static func _ensure_dungeon_actions() -> void:
+	var missing_canonical := false
+	for act: StringName in _DUNGEON_CANONICAL_ACTIONS:
+		if not InputMap.has_action(act):
+			missing_canonical = true
+			break
+	if missing_canonical:
+		var ib := InputBinder.new(true)
+		for act: StringName in _DUNGEON_CANONICAL_ACTIONS:
+			if InputMap.has_action(act):
+				continue
+			var def := ib.get_action_def(String(act))
+			if def.is_empty():
+				continue
+			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
+			for kt_v in (def.get("default_keys", []) as Array):
+				var ev := InputBinder.key_token_to_event(String(kt_v))
+				if ev != null:
+					InputMap.action_add_event(act, ev)
+			var gp_ev := InputBinder.gamepad_token_to_event(def.get("gamepad", null))
+			if gp_ev != null:
+				InputMap.action_add_event(act, gp_ev)
+	for act_name: StringName in _DUNGEON_LOCAL_ACTIONS.keys():
+		if not InputMap.has_action(act_name):
+			InputMap.add_action(act_name)
+			var ev := InputBinder.key_token_to_event(String(_DUNGEON_LOCAL_ACTIONS[act_name]))
+			if ev != null:
+				InputMap.action_add_event(act_name, ev)
+	for entry: Array in _DUNGEON_VIEW_BINDINGS:
+		var act_name: StringName = entry[0]
+		if not InputMap.has_action(act_name):
+			InputMap.add_action(act_name)
+			var ev := InputBinder.key_token_to_event(String(entry[1]))
+			if ev != null:
+				InputMap.action_add_event(act_name, ev)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		_look = event.pressed
-	elif event is InputEventMouseMotion and (_look or _walking):
+	if event == null:
+		return
+	if event is InputEventMouseMotion and (_look or _walking):
 		_yaw -= event.relative.x * 0.004
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
 		_apply_look()
-	elif event is InputEventKey and event.pressed and not event.echo:
-		var keys := {KEY_1: &"hall", KEY_2: &"entrance", KEY_3: &"shaft", KEY_4: &"gallery", KEY_5: &"cavein", KEY_6: &"tunnel", KEY_7: &"stairs", KEY_8: &"shop", KEY_9: &"counter", KEY_0: &"hearth", KEY_MINUS: &"hoard", KEY_EQUAL: &"shopsign", KEY_F1: &"inn", KEY_F2: &"bar", KEY_F3: &"innhearth", KEY_F4: &"balcony", KEY_F5: &"room1", KEY_F6: &"room2", KEY_F7: &"room3", KEY_F8: &"prison", KEY_F9: &"prisoner", KEY_F10: &"cellar", KEY_F11: &"highroute", KEY_F12: &"drain", KEY_BRACKETLEFT: &"interrogation", KEY_BRACKETRIGHT: &"crawl", KEY_BACKSLASH: &"servants", KEY_SEMICOLON: &"chapel", KEY_APOSTROPHE: &"crypt", KEY_COMMA: &"triforium", KEY_PERIOD: &"anchorite", KEY_SLASH: &"altar"}
-		if event.keycode == KEY_E and _walking:
-			_use_door()
-		elif event.keycode == KEY_F and not _walking:
-			_use_door()
-		elif event.keycode == KEY_TAB:
-			_toggle_walk()
-		elif event.keycode == KEY_ESCAPE and _walking:
-			_toggle_walk()
-		elif keys.has(event.keycode):
-			if _walking:
-				_toggle_walk()
-			set_view(keys[event.keycode])
+		return
+	if InputMap.has_action(&"dungeon_freecam_look"):
+		if event.is_action_pressed(&"dungeon_freecam_look"):
+			_look = true
+			return
+		if event.is_action_released(&"dungeon_freecam_look"):
+			_look = false
+			return
+	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
+		_use_door()
+	elif not _walking and InputMap.has_action(&"dungeon_freecam_use_door") and event.is_action_pressed(&"dungeon_freecam_use_door"):
+		_use_door()
+	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
+		_toggle_walk()
+	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
+		_toggle_walk()
+	else:
+		for entry: Array in _DUNGEON_VIEW_BINDINGS:
+			var act_name: StringName = entry[0]
+			if InputMap.has_action(act_name) and event.is_action_pressed(act_name):
+				if _walking:
+					_toggle_walk()
+				set_view(entry[2] as StringName)
+				return
 
 
 func _process(delta: float) -> void:
@@ -808,9 +908,9 @@ func _process(delta: float) -> void:
 		_walk(delta)
 		return
 	var move := Vector3(
-		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
-		float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q)),
-		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+		Input.get_axis(&"move_left", &"move_right"),
+		Input.get_axis(&"dungeon_fly_down", &"dungeon_fly_up"),
+		Input.get_axis(&"move_forward", &"move_back"))
 	if move != Vector3.ZERO:
-		var speed := 6.0 if Input.is_key_pressed(KEY_SHIFT) else 2.0
+		var speed := 6.0 if Input.is_action_pressed(&"sprint") else 2.0
 		_cam.position += _cam.basis * move.normalized() * speed * delta

@@ -7,6 +7,31 @@ const S := 1.0 / 16.0                 # metres per voxel
 const CHUNK := 80                     # voxels per mesh chunk side
 const OFF := Vector3(-SliceBuilder.NX / 2.0, 0.0, -SliceBuilder.NZ / 2.0)  # voxel offset (centres the tile)
 const FLAME_COLORS := [Color("#ffe070"), Color("#ffb030"), Color("#ff7a1a"), Color("#e04010")]
+const _SLICE_CANONICAL_ACTIONS: Array[StringName] = [
+	&"camera_zoom_in",
+	&"camera_zoom_out",
+	&"debug_cycle_time",
+	&"debug_wind_cycle",
+	&"debug_weather_cycle",
+	&"debug_time_step_back",
+	&"debug_time_step_forward",
+]
+const _SLICE_LOCAL_ACTIONS: Dictionary = {
+	&"slice_camera_orbit": "MOUSE_BUTTON_LEFT",
+	&"slice_camera_pan": "MOUSE_BUTTON_RIGHT",
+}
+const _SLICE_VIEW_BINDINGS: Array = [
+	[&"slice_view_overview", "KEY_1", &"overview"],
+	[&"slice_view_village", "KEY_2", &"village"],
+	[&"slice_view_close", "KEY_3", &"close"],
+	[&"slice_view_region", "KEY_4", &"region"],
+	[&"slice_view_lake", "KEY_5", &"lake"],
+	[&"slice_view_forest", "KEY_6", &"forest"],
+	[&"slice_view_underwater", "KEY_U", &"underwater"],
+	[&"slice_view_falls", "KEY_7", &"falls"],
+	[&"slice_view_farm", "KEY_8", &"farm"],
+	[&"slice_view_bridge", "KEY_9", &"bridge"],
+]
 
 var builder := RegionBuilder.new()
 var atmosphere := Atmosphere.new()
@@ -36,6 +61,7 @@ var _villager_yaw := 0.0
 
 
 func _ready() -> void:
+	_ensure_slice_actions()
 	var t0 := Time.get_ticks_msec()
 	builder.build()
 	var t1 := Time.get_ticks_msec()
@@ -453,17 +479,47 @@ func set_view(view: StringName) -> void:
 	_orbit = v.duplicate()
 
 
+static func _ensure_slice_actions() -> void:
+	var missing_canonical := false
+	for act: StringName in _SLICE_CANONICAL_ACTIONS:
+		if not InputMap.has_action(act):
+			missing_canonical = true
+			break
+	if missing_canonical:
+		var ib := InputBinder.new(true)
+		for act: StringName in _SLICE_CANONICAL_ACTIONS:
+			if InputMap.has_action(act):
+				continue
+			var def := ib.get_action_def(String(act))
+			if def.is_empty():
+				continue
+			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
+			for kt_v in (def.get("default_keys", []) as Array):
+				var ev := InputBinder.key_token_to_event(String(kt_v))
+				if ev != null:
+					InputMap.action_add_event(act, ev)
+			var gp_ev := InputBinder.gamepad_token_to_event(def.get("gamepad", null))
+			if gp_ev != null:
+				InputMap.action_add_event(act, gp_ev)
+	for act_name: StringName in _SLICE_LOCAL_ACTIONS.keys():
+		if not InputMap.has_action(act_name):
+			InputMap.add_action(act_name)
+			var ev := InputBinder.key_token_to_event(String(_SLICE_LOCAL_ACTIONS[act_name]))
+			if ev != null:
+				InputMap.action_add_event(act_name, ev)
+	for entry: Array in _SLICE_VIEW_BINDINGS:
+		var act_name: StringName = entry[0]
+		if not InputMap.has_action(act_name):
+			InputMap.add_action(act_name)
+			var ev := InputBinder.key_token_to_event(String(entry[1]))
+			if ev != null:
+				InputMap.action_add_event(act_name, ev)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			_drag = 1 if event.pressed else 0
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			_drag = 2 if event.pressed else 0
-		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_orbit.r = clampf(_orbit.r * 0.9, 1.2, 140.0)
-		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_orbit.r = clampf(_orbit.r * 1.1, 1.2, 140.0)
-	elif event is InputEventMouseMotion and _drag != 0:
+	if event == null:
+		return
+	if event is InputEventMouseMotion and _drag != 0:
 		if _drag == 1:
 			_orbit.th -= event.relative.x * 0.006
 			# Under water the camera may look right up (Snell's window); above it, not below the horizon much.
@@ -473,23 +529,41 @@ func _unhandled_input(event: InputEvent) -> void:
 			var k: float = _orbit.r * 0.0015
 			_orbit.tgt -= _cam.global_basis.x * event.relative.x * k
 			_orbit.tgt += Vector3.UP * event.relative.y * k
-	elif event is InputEventKey and event.pressed and not event.echo:
-		match event.keycode:
-			KEY_1: set_view(&"overview")
-			KEY_2: set_view(&"village")
-			KEY_3: set_view(&"close")
-			KEY_4: set_view(&"region")
-			KEY_5: set_view(&"lake")
-			KEY_6: set_view(&"forest")
-			KEY_U: set_view(&"underwater")
-			KEY_7: set_view(&"falls")
-			KEY_8: set_view(&"farm")
-			KEY_9: set_view(&"bridge")
-			KEY_T: atmosphere.run_clock = not atmosphere.run_clock
-			KEY_G: _wind_mul = {0.0: 1.0, 1.0: 1.8}.get(_wind_mul, 0.0)  # calm, breeze, gale
-			KEY_R: weather.cycle()  # clear -> cloudy -> drizzle -> rain -> downpour (holds; fronts stop drifting)
-			KEY_BRACKETLEFT: atmosphere.tod = fposmod(atmosphere.tod - 0.5, 24.0)
-			KEY_BRACKETRIGHT: atmosphere.tod = fposmod(atmosphere.tod + 0.5, 24.0)
+		return
+	if InputMap.has_action(&"slice_camera_orbit"):
+		if event.is_action_pressed(&"slice_camera_orbit"):
+			_drag = 1
+			return
+		if event.is_action_released(&"slice_camera_orbit"):
+			_drag = 0
+			return
+	if InputMap.has_action(&"slice_camera_pan"):
+		if event.is_action_pressed(&"slice_camera_pan"):
+			_drag = 2
+			return
+		if event.is_action_released(&"slice_camera_pan"):
+			_drag = 0
+			return
+	if InputMap.has_action(&"camera_zoom_in") and event.is_action_pressed(&"camera_zoom_in"):
+		_orbit.r = clampf(_orbit.r * 0.9, 1.2, 140.0)
+	elif InputMap.has_action(&"camera_zoom_out") and event.is_action_pressed(&"camera_zoom_out"):
+		_orbit.r = clampf(_orbit.r * 1.1, 1.2, 140.0)
+	elif InputMap.has_action(&"debug_cycle_time") and event.is_action_pressed(&"debug_cycle_time"):
+		atmosphere.run_clock = not atmosphere.run_clock
+	elif InputMap.has_action(&"debug_wind_cycle") and event.is_action_pressed(&"debug_wind_cycle"):
+		_wind_mul = {0.0: 1.0, 1.0: 1.8}.get(_wind_mul, 0.0)  # calm, breeze, gale
+	elif InputMap.has_action(&"debug_weather_cycle") and event.is_action_pressed(&"debug_weather_cycle"):
+		weather.cycle()  # clear -> cloudy -> drizzle -> rain -> downpour (holds; fronts stop drifting)
+	elif InputMap.has_action(&"debug_time_step_back") and event.is_action_pressed(&"debug_time_step_back"):
+		atmosphere.tod = fposmod(atmosphere.tod - 0.5, 24.0)
+	elif InputMap.has_action(&"debug_time_step_forward") and event.is_action_pressed(&"debug_time_step_forward"):
+		atmosphere.tod = fposmod(atmosphere.tod + 0.5, 24.0)
+	else:
+		for entry: Array in _SLICE_VIEW_BINDINGS:
+			var act_name: StringName = entry[0]
+			if InputMap.has_action(act_name) and event.is_action_pressed(act_name):
+				set_view(entry[2] as StringName)
+				return
 
 
 func _process(delta: float) -> void:
