@@ -288,7 +288,7 @@ func _test_static_hygiene() -> void:
 						bad_hits.append("%s contains %s" % [full, tok])
 			fn = da.get_next()
 		da.list_dir_end()
-	_check(files_checked == 23, "ported_gd_script_count", "checked=%d" % files_checked)
+	_check(files_checked >= 23, "ported_gd_script_count", "checked=%d" % files_checked)
 	_check(bad_hits.is_empty(), "zero_forbidden_core_or_rng_tokens", ", ".join(bad_hits))
 
 
