@@ -327,6 +327,8 @@ folders) to a chunk.
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
+| `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
+| `game/world/dungeons/dungeon_grammar.gd` | `none:plan-cache` | - | §15.4 deterministic dungeon plan cache |
 | `game/crafting/item_ledger.gd` | `LDGR` | slot | per-slot `(slot, seq)` minted item ledger |
 | `game/crafting/item_model.gd` | `LDGR` | slot | item instance record inside a slot's ledger |
 | `game/gather/dig_mine.gd` | `GATH` | mixed | hit counters in `GATH`; voxel edits in `VOXD` |
