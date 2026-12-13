@@ -10,15 +10,33 @@ extends CanvasLayer
 ##   panel.player_id = <player Person id>
 ##   panel.show_response(resp)          # DialogueService.response(player_id, resp) for this player
 ##   panel.choice_selected(npc, choice) # -> send GameCommand dialogue_choice {npc, choice} on the bus
-##   keys 1..9 pick a choice, Esc / Tab = farewell; mouse clicks work too.
+##   InputMap actions dialogue_choice_1..9 pick a choice, dialogue_close / menu_back / pause = farewell; mouse clicks work too.
 ## The panel never calls the sim; it only emits the choice.
 
 signal choice_selected(npc: int, choice: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const MAX_LINES := 4
+const CHOICE_ACTIONS: Array[StringName] = [
+	&"dialogue_choice_1",
+	&"dialogue_choice_2",
+	&"dialogue_choice_3",
+	&"dialogue_choice_4",
+	&"dialogue_choice_5",
+	&"dialogue_choice_6",
+	&"dialogue_choice_7",
+	&"dialogue_choice_8",
+	&"dialogue_choice_9",
+]
+const CLOSE_ACTIONS: Array[StringName] = [
+	&"dialogue_close",
+	&"menu_back",
+	&"pause",
+]
 
 var player_id := 0
+var player_slot := 0
+var input_binder: InputBinder = null
 var bottom_px := 0.0                 # keep the panel's bottom above this many pixels (the HUD's bars)
 var npc := 0
 var default_culture := "hearthfolk"  # inn default when resp/place omit culture
@@ -49,11 +67,73 @@ func _ready() -> void:
 	layer = 20
 	_emote_re = RegEx.new()
 	_emote_re.compile("[*]([^*]+)[*]")
+	_ensure_input_actions()
 	_build()
+	_refresh_key_hint()
 	apply_skin(default_culture, is_dark_place, is_rot_site)
 	visible = false
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+
+
+## Optional per-slot InputBinder hook so key hints and InputMap registration stay slot-aware.
+func bind_input(p_binder: InputBinder, p_slot: int = 0) -> void:
+	input_binder = p_binder
+	player_slot = p_slot
+	_ensure_input_actions()
+	_refresh_key_hint()
+
+
+## Ensures canonical dialogue & menu_back actions exist in Godot's InputMap without clobbering
+## existing custom remaps registered by InputBinder, MainMenu, RealmLauncher, or tests.
+func _ensure_input_actions() -> void:
+	var missing_any := false
+	for act: StringName in CHOICE_ACTIONS:
+		if not InputMap.has_action(act):
+			missing_any = true
+			break
+	if not missing_any:
+		for act: StringName in CLOSE_ACTIONS:
+			if not InputMap.has_action(act):
+				missing_any = true
+				break
+	if not missing_any:
+		return
+
+	var ib: InputBinder = input_binder if input_binder != null else InputBinder.new(true)
+	if ib.action_count() == 0:
+		ib.load_actions()
+
+	var dz := InputBinder.DEFAULT_DEADZONE
+	for rec: Dictionary in ib.actions_ordered:
+		var aid := String(rec["id"])
+		var aname := StringName(aid)
+		if InputMap.has_action(aname):
+			continue
+		InputMap.add_action(aname, dz)
+		var eff: Dictionary = ib.get_effective_binding(player_slot, aid) if (input_binder != null and InputBinder.is_valid_slot(player_slot)) else {
+			"keys": rec["default_keys"],
+			"gamepad": rec["gamepad"],
+		}
+		for kt_v in (eff.get("keys", []) as Array):
+			var ev := InputBinder.key_token_to_event(String(kt_v))
+			if ev != null:
+				InputMap.action_add_event(aname, ev)
+		var gp_ev := InputBinder.gamepad_token_to_event(eff.get("gamepad", null))
+		if gp_ev != null:
+			InputMap.action_add_event(aname, gp_ev)
+
+
+func _refresh_key_hint() -> void:
+	if _hint_label == null:
+		return
+	var close_lbl := "ESC"
+	if input_binder != null and input_binder.has_action("dialogue_close"):
+		var eff := input_binder.get_effective_binding(player_slot, "dialogue_close")
+		var keys: Array = eff.get("keys", [])
+		if not keys.is_empty():
+			close_lbl = InputBinder.human_label(keys[0]).to_upper()
+	_hint_label.text = "1–9 PICK · %s LEAVE" % close_lbl
 
 
 func _build() -> void:
@@ -346,19 +426,48 @@ func _pick(id: String, label: String) -> void:
 	choice_selected.emit(npc, id)
 
 
+static func _event_matches_action_pressed(e: InputEvent, action: StringName) -> bool:
+	if not InputMap.has_action(action):
+		return false
+	if e.is_action_pressed(action, false):
+		return true
+	# Handle synthetic InputEventKey instances that populate only keycode OR only physical_keycode.
+	if e is InputEventKey:
+		var ke := e as InputEventKey
+		if not ke.pressed or ke.echo:
+			return false
+		var ke_code: Key = ke.keycode if ke.keycode != 0 else ke.physical_keycode
+		if ke_code == 0:
+			return false
+		for bound_ev: InputEvent in InputMap.action_get_events(action):
+			if bound_ev is InputEventKey:
+				var be := bound_ev as InputEventKey
+				var be_code: Key = be.keycode if be.keycode != 0 else be.physical_keycode
+				if be_code == ke_code \
+						and be.shift_pressed == ke.shift_pressed \
+						and be.ctrl_pressed == ke.ctrl_pressed \
+						and be.alt_pressed == ke.alt_pressed \
+						and be.meta_pressed == ke.meta_pressed:
+					return true
+	return false
+
+
 func _unhandled_input(e: InputEvent) -> void:
-	if not visible or not (e is InputEventKey) or not e.pressed or e.echo:
+	if not visible or e == null:
 		return
-	var k: int = (e as InputEventKey).keycode
-	if k >= KEY_1 and k <= KEY_9:
-		var i := k - KEY_1
-		if i < _menu.size():
-			_pick(String(_menu[i].id), String(_menu[i].label))
+	_ensure_input_actions()
+	for i in CHOICE_ACTIONS.size():
+		if _event_matches_action_pressed(e, CHOICE_ACTIONS[i]):
+			if i < _menu.size():
+				_pick(String(_menu[i].id), String(_menu[i].label))
+				get_viewport().set_input_as_handled()
+			return
+	for close_act: StringName in CLOSE_ACTIONS:
+		if _event_matches_action_pressed(e, close_act):
+			if _menu.is_empty():
+				close()
+			else:
+				_pick("farewell", "Farewell.")
 			get_viewport().set_input_as_handled()
-	elif k == KEY_ESCAPE or k == KEY_TAB:
-		if _menu.is_empty():
-			close()
-		else:
-			_pick("farewell", "Farewell.")
-		get_viewport().set_input_as_handled()
+			return
 
