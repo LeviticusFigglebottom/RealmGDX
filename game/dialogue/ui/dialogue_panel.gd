@@ -1,8 +1,11 @@
 class_name DialoguePanel
 extends CanvasLayer
-## A plain, readable conversation panel for one local player (per-player UI state; one panel per local slot).
-## Screen-space, so it reads the same in the first-person and the top-down camera. It shows the speaker's name,
-## the last few lines (NPC lines and the player's own choice echoed), and numbered choices.
+## A framed, culture-skinned conversation panel for one local player (per-player UI state; one panel per local slot).
+## Screen-space, so it reads the same in the first-person and the top-down camera. Follows docs/UI_STYLE.md §2–§4:
+##   - Skin follows the speaker's culture (`speaker_culture`), falling back to place culture / default_culture / neutral,
+##     with dark-place override (`is_dark_place` / `place_kind`) via UiSkin.resolve_skin_id().
+##   - Hard rules enforced: upright text only, >= 26 px frame clearance from live JSON skin, EB Garamond body,
+##     Cinzel labels, culture display font for speaker header & choices, WCAG >= 4.5:1 contrast, scrollable body.
 ##
 ##   panel.player_id = <player Person id>
 ##   panel.show_response(resp)          # DialogueService.response(player_id, resp) for this player
@@ -12,22 +15,42 @@ extends CanvasLayer
 
 signal choice_selected(npc: int, choice: String)
 
+const SkinLib := preload("res://ui/ui_skin.gd")
 const MAX_LINES := 4
 
 var player_id := 0
 var bottom_px := 0.0                 # keep the panel's bottom above this many pixels (the HUD's bars)
 var npc := 0
+var default_culture := "hearthfolk"  # inn default when resp/place omit culture
+var place_culture := ""
+var is_dark_place := false
+var is_rot_site := false
+var text_scale := 1.0
+var active_skin_id := "hearthfolk"
+var active_rot_ground := false
+var active_theme: Theme = null
+var active_spec: Dictionary = {}
+
 var _root: PanelContainer
+var _eyebrow: Label
+var _hint_label: Label
 var _name: Label
+var _text_scroll: ScrollContainer
 var _text: RichTextLabel
+var _choices_sep: HSeparator
+var _choices_label: Label
 var _choices: GridContainer
-var _history: Array = []
+var _history: Array = []             # [{kind: "line"|"emote"|"player", text: String}]
 var _menu: Array = []
+var _emote_re: RegEx
 
 
 func _ready() -> void:
 	layer = 20
+	_emote_re = RegEx.new()
+	_emote_re.compile("[*]([^*]+)[*]")
 	_build()
+	apply_skin(default_culture, is_dark_place, is_rot_site)
 	visible = false
 	get_viewport().size_changed.connect(_fit)
 	_fit()
@@ -35,57 +58,223 @@ func _ready() -> void:
 
 func _build() -> void:
 	_root = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.07, 0.055, 0.045, 0.86)
-	sb.border_color = Color(0.62, 0.48, 0.28)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 22
-	sb.content_margin_right = 22
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 8
-	_root.add_theme_stylebox_override("panel", sb)
+	_root.name = "DialogueRoot"
+	_root.rotation = 0.0
 	add_child(_root)
+
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
+	v.name = "DialogueColumn"
+	v.add_theme_constant_override("separation", 3)
 	_root.add_child(v)
+
+	# Reserved header eyebrow row (culture register / voice label + quiet key hint)
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 12)
+	v.add_child(top_row)
+
+	_eyebrow = Label.new()
+	_eyebrow.name = "CultureEyebrow"
+	_eyebrow.theme_type_variation = "SectionLabel"
+	_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(_eyebrow)
+
+	_hint_label = Label.new()
+	_hint_label.name = "KeyHint"
+	_hint_label.theme_type_variation = "SectionLabel"
+	_hint_label.text = "1–9 PICK · ESC LEAVE"
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top_row.add_child(_hint_label)
+
+	# Speaker name in the speaker culture's display font (UI_STYLE.md §4)
 	_name = Label.new()
-	_name.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
-	_name.add_theme_color_override("font_outline_color", Color.BLACK)
-	_name.add_theme_constant_override("outline_size", 4)
+	_name.name = "SpeakerName"
+	_name.theme_type_variation = "TitleLabel"
+	_name.clip_text = false
 	v.add_child(_name)
+
+	var top_sep := HSeparator.new()
+	top_sep.add_theme_constant_override("separation", 6)
+	v.add_child(top_sep)
+
+	# Scrollable speech column (EB Garamond body; grows cleanly and scrolls at large text_scale without clipping)
+	_text_scroll = ScrollContainer.new()
+	_text_scroll.name = "SpeechScroll"
+	_text_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_text_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_text_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(_text_scroll)
+
 	_text = RichTextLabel.new()
+	_text.name = "SpeechText"
 	_text.bbcode_enabled = true
 	_text.fit_content = true
 	_text.scroll_active = false
-	_text.add_theme_color_override("default_color", Color(0.93, 0.9, 0.84))
-	v.add_child(_text)
-	var sep := HSeparator.new()
-	v.add_child(sep)
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_text_scroll.add_child(_text)
+
+	_choices_sep = HSeparator.new()
+	_choices_sep.add_theme_constant_override("separation", 6)
+	v.add_child(_choices_sep)
+
+	_choices_label = Label.new()
+	_choices_label.name = "ChoicesHeading"
+	_choices_label.theme_type_variation = "SectionLabel"
+	_choices_label.text = "ASK ABOUT"
+	v.add_child(_choices_label)
+
 	_choices = GridContainer.new()
+	_choices.name = "ChoicesGrid"
 	_choices.columns = 3
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_choices.add_theme_constant_override("h_separation", 18)
 	_choices.add_theme_constant_override("v_separation", 0)
 	v.add_child(_choices)
+
+
+## Resolves the skin_id and dark/rot override for a dialogue response per UI_STYLE.md §2 & PR #25.
+func resolve_skin_context(resp: Dictionary = {}) -> Dictionary:
+	var dark_flag: bool = (
+		bool(resp.get("is_dark_place", resp.get("dark_place", is_dark_place)))
+		or String(resp.get("register_override", "")).to_lower() == "dark"
+	)
+	var p_kind: String = String(resp.get("place_kind", "")).strip_edges()
+	var rot_flag: bool = bool(resp.get("is_rot_site", resp.get("rot_site", resp.get("rot_ground", is_rot_site))))
+
+	var spk_culture := ""
+	for k: String in ["speaker_culture", "speaker_culture_id", "culture_id", "culture"]:
+		if resp.has(k) and (resp[k] is String or resp[k] is StringName):
+			var val := String(resp[k]).strip_edges()
+			if val != "":
+				spk_culture = val
+				break
+
+	var fallback_place := ""
+	for k: String in ["place_culture", "settlement_culture", "town_culture"]:
+		if resp.has(k) and (resp[k] is String or resp[k] is StringName):
+			var val := String(resp[k]).strip_edges()
+			if val != "":
+				fallback_place = val
+				break
+	if fallback_place == "":
+		fallback_place = place_culture.strip_edges()
+
+	var chosen_culture := spk_culture
+	if chosen_culture == "":
+		chosen_culture = fallback_place if fallback_place != "" else default_culture.strip_edges()
+
+	var ctx := {
+		"speaker_culture": chosen_culture,
+		"settlement_culture": fallback_place,
+		"is_dark_place": dark_flag,
+		"dark_place": dark_flag,
+		"place_kind": p_kind,
+		"is_rot_site": rot_flag,
+		"rot_site": rot_flag,
+	}
+	var skin_id: String = SkinLib.resolve_skin_id("dialogue", ctx)
+	var use_rot: bool = skin_id == "dark" and SkinLib.is_rot_ground_context("dialogue", ctx)
+	return {"skin_id": skin_id, "use_rot_ground": use_rot, "context": ctx}
+
+
+## Applies a resolved UiSkin Theme to the panel without altering layout skeleton or keybinds.
+func apply_skin(skin_id: String, dark_override: bool = false, rot_override: bool = false) -> void:
+	var sid: String = "dark" if dark_override else skin_id
+	var use_rot: bool = (sid == "dark" or sid == "dark_rot") and (rot_override or sid == "dark_rot")
+	if sid == "dark_rot":
+		sid = "dark"
+	var vp := get_viewport()
+	var vh: int = int(vp.get_visible_rect().size.y) if vp != null and vp.get_visible_rect().size.y > 0.0 else 900
+	active_skin_id = sid
+	active_rot_ground = use_rot
+	active_spec = SkinLib.get_skin_spec(sid, "", use_rot)
+	active_theme = SkinLib.build_theme(sid, text_scale, vh, "", use_rot)
+	if _root != null:
+		_root.theme = active_theme
+		_root.rotation = 0.0
+	if _eyebrow != null:
+		var disp_name := String(active_spec.get("display_name", sid)).to_upper()
+		if use_rot:
+			_eyebrow.text = "BLIGHTED PLACE · DIALOGUE"
+		elif sid == "dark":
+			_eyebrow.text = "DARK PLACE · DIALOGUE"
+		else:
+			_eyebrow.text = "%s · DIALOGUE" % disp_name
+	_render_history()
 
 
 ## Scale with the window height so the text stays readable from 720p to 4K, in either camera.
 func _fit() -> void:
 	if _root == null:
 		return
-	var vs := get_viewport().get_visible_rect().size
-	var fs := int(clampf(vs.y / 40.0, 15.0, 42.0))
-	_name.add_theme_font_size_override("font_size", int(fs * 1.1))
-	_text.add_theme_font_size_override("normal_font_size", fs)
-	_text.add_theme_font_size_override("italics_font_size", fs)
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var vs := vp.get_visible_rect().size
+	if vs.x <= 0.0 or vs.y <= 0.0:
+		return
+	var vh := int(round(vs.y))
+	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
+	_root.theme = active_theme
+	_root.rotation = 0.0
+
+	var dial_fs: int = SkinLib.dialogue_font_size(vh, text_scale)
+	var body_fs: int = SkinLib.body_font_size(vh, text_scale)
+	var margin_px: int = int(active_theme.get_meta("content_margin", SkinLib.MIN_CONTENT_MARGIN_1080P))
+
+	# Keep speaker name commanding yet compact enough so dialogue never eclipses the two-shot faces.
+	var name_fs: int = clampi(int(round(float(dial_fs) * 1.22)), 20, 46)
+	_name.add_theme_font_size_override("font_size", name_fs)
+
+	var w: float = minf(vs.x * 0.68, maxf(float(dial_fs) * 48.0, 760.0))
+	w = minf(w, vs.x - 40.0)
+	var inner_w: float = maxf(240.0, w - float(margin_px * 2))
+	var col_w: float = maxf(120.0, (inner_w - 36.0) / 3.0)
+	var choice_fs: int = clampi(int(round(float(body_fs) * 0.96)), 14, 28)
+
 	for b in _choices.get_children():
-		(b as Button).add_theme_font_size_override("font_size", int(fs * 0.9))
-		(b as Button).custom_minimum_size.x = (minf(vs.x * 0.62, fs * 44.0) - 48.0 - 36.0) / 3.0
-	var w := minf(vs.x * 0.62, fs * 44.0)
-	_root.custom_minimum_size = Vector2(w, 0)
-	_text.custom_minimum_size = Vector2(w - 48.0, 0)
+		if b is Button:
+			var btn := b as Button
+			btn.add_theme_font_size_override("font_size", choice_fs)
+			btn.custom_minimum_size = Vector2(col_w, 0.0)
+
+	_text.custom_minimum_size = Vector2(inner_w - 8.0, 0.0)
+	_text.size.x = inner_w - 8.0
+	var max_scroll_h: float = clampf(vs.y * 0.18, 68.0, 200.0)
+	var min_scroll_h: float = float(dial_fs) * 1.25
+	var content_h: float = float(_text.get_content_height())
+	if content_h <= 1.0:
+		content_h = min_scroll_h * float(maxi(1, _history.size()))
+	_text_scroll.custom_minimum_size = Vector2(inner_w, clampf(content_h + 2.0, min_scroll_h, max_scroll_h))
+
+	_root.custom_minimum_size = Vector2(w, 0.0)
 	_root.reset_size()
-	_root.position = Vector2((vs.x - w) * 0.5, vs.y - _root.size.y - maxf(vs.y * 0.04, bottom_px))
+	var bottom_gap: float = maxf(vs.y * 0.035, bottom_px)
+	var pos_y: float = maxf(16.0, vs.y - _root.size.y - bottom_gap)
+	_root.position = Vector2((vs.x - _root.size.x) * 0.5, pos_y)
+
+
+func _render_history() -> void:
+	if _text == null:
+		return
+	var muted_hex: String = String(active_spec.get("muted_ink_hex", "#342014"))
+	var label_hex: String = String(active_spec.get("label_ink_hex", "#7a2a22"))
+	var rendered: Array[String] = []
+	for entry: Dictionary in _history:
+		var kind := String(entry.get("kind", "line"))
+		var txt := String(entry.get("text", ""))
+		match kind:
+			"emote":
+				rendered.append("[i][color=%s]%s[/color][/i]" % [muted_hex, txt])
+			"player":
+				rendered.append("[b][color=%s]› %s[/color][/b]" % [label_hex, txt])
+			_:
+				if _emote_re != null:
+					var formatted := _emote_re.sub(txt, "[i][color=%s]$1[/color][/i]" % muted_hex, true).replace("*", "")
+					rendered.append(formatted)
+				else:
+					rendered.append(txt)
+	_text.text = "\n".join(rendered)
 
 
 func show_response(resp: Dictionary) -> void:
@@ -94,18 +283,21 @@ func show_response(resp: Dictionary) -> void:
 	if int(resp.npc) != npc:
 		_history.clear()
 	npc = int(resp.npc)
+
+	var skin_res: Dictionary = resolve_skin_context(resp)
+	apply_skin(String(skin_res["skin_id"]), false, bool(skin_res["use_rot_ground"]))
+
 	_name.text = String(resp.speaker)
 	for l in resp.lines:
 		var t := String(l.text)
-		if t.begins_with("*") and t.ends_with("*") and t.count("*") == 2:
-			_history.append("[i][color=#b8a890]%s[/color][/i]" % t.trim_prefix("*").trim_suffix("*"))
+		var safe := t.replace("[", "(")
+		if safe.begins_with("*") and safe.ends_with("*") and safe.count("*") == 2:
+			_history.append({"kind": "emote", "text": safe.trim_prefix("*").trim_suffix("*")})
 		else:
-			# an emote inside a line reads as an aside in italics, never as raw asterisks
-			var re := RegEx.new()
-			re.compile("[*]([^*]+)[*]")
-			_history.append(re.sub(t.replace("[", "("), "[i][color=#b8a890]$1[/color][/i]", true).replace("*", ""))
+			_history.append({"kind": "line", "text": safe})
 	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
-	_text.text = "\n".join(_history)
+	_render_history()
+
 	_menu = resp.get("menu", [])
 	for c in _choices.get_children():
 		c.queue_free()
@@ -115,16 +307,25 @@ func show_response(resp: Dictionary) -> void:
 		i += 1
 		var b := Button.new()
 		b.text = "%d. %s" % [i, String(m.label)]
+		b.tooltip_text = b.text
 		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.flat = true
+		b.theme_type_variation = "FlatChoiceButton"
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_color_override("font_color", Color(0.86, 0.82, 0.72))
-		b.add_theme_color_override("font_hover_color", Color(1.0, 0.86, 0.5))
 		var id := String(m.id)
-		b.pressed.connect(func() -> void: _pick(id, String(m.label)))
+		var lbl := String(m.label)
+		b.pressed.connect(func() -> void: _pick(id, lbl))
 		_choices.add_child(b)
+
+	var has_menu: bool = not _menu.is_empty()
+	_choices_sep.visible = has_menu
+	_choices_label.visible = has_menu
+	_choices.visible = has_menu
+
 	visible = true
+	_fit()
 	if bool(resp.get("closed", false)):
 		get_tree().create_timer(2.0).timeout.connect(func() -> void:
 			if _menu.is_empty():
@@ -139,7 +340,9 @@ func close() -> void:
 
 
 func _pick(id: String, label: String) -> void:
-	_history.append("[color=#8fb0d8]> %s[/color]" % label)
+	_history.append({"kind": "player", "text": label.replace("[", "(")})
+	_history = _history.slice(maxi(0, _history.size() - MAX_LINES))
+	_render_history()
 	choice_selected.emit(npc, id)
 
 
@@ -158,3 +361,4 @@ func _unhandled_input(e: InputEvent) -> void:
 		else:
 			_pick("farewell", "Farewell.")
 		get_viewport().set_input_as_handled()
+
