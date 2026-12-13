@@ -1,0 +1,777 @@
+class_name RealmLauncher
+extends Node
+## Unified RealmGDX game launcher and scene router (docs/INTEGRATION_PLAN.md Step 4f).
+##
+## Lifecycle:
+##   1. Initializes per-slot `ClientPrefsStore` (35 prefs) and `InputBinder` (79 canonical InputMap actions)
+##      strictly parameterized by `slot: int` (ZERO player singletons, ZERO raw KEY_* / RNG).
+##   2. Boots into `MainMenu` (`res://scenes/menu/main_menu.tscn`) hosted inside a full-rect CanvasLayer,
+##      wiring `start_world`, `load_world`, and `quit_requested`.
+##   3. Transitions cleanly into the selected playable world scene:
+##        - `valley` (`living_valley`): `res://scenes/valley/living_valley.tscn` (when present)
+##        - `hamlet`:                   `res://scenes/hamlet/hamlet_demo.tscn`
+##        - `inn`:                      `res://scenes/inn/inn_evening.tscn`
+##      with graceful fallback (`valley -> hamlet -> inn`) when a scene is absent.
+##   4. Provides `return_to_menu()` to tear down the active world with 0 orphan nodes / 0 leaks,
+##      wait for any background worker threads (`CollisionStream.finish()`), unpause cleanly, and
+##      refresh `MainMenu`'s Continue / Load `.rlmsav` discovery list.
+##
+## CLI overrides (passed after `--`):
+##   --scene inn|hamlet|valley|menu   Boot directly into a target world scene or menu.
+##   --continue                       Boot directly into the latest valid `.rlmsav` save (fallback: MainMenu).
+##   --load <path>                    Validate and boot directly from a specific `.rlmsav` save file.
+##   --check-boot                     Verify DataRoot, Chronicle, realm_voxel, InputBinder, ClientPrefsStore,
+##                                    and live MainMenu, print summary, and exit (0 = PASS, 1 = FAIL).
+##   --slot <int>                     Override local player slot (default 0; 0..254).
+##   --saves-root <dir>               Override save discovery directory.
+##   --prefs-dir <dir>                Override client prefs / keybind storage directory.
+
+signal boot_checked(report: Dictionary)
+signal menu_entered(menu: MainMenu)
+signal world_started(scene_id: String, world_node: Node, session_config: Dictionary)
+signal world_load_requested(save_path: String, header: Dictionary, route: Dictionary)
+signal returned_to_menu(previous_scene_id: String)
+signal route_error(code: String, message: String)
+
+const SCENE_MENU := "menu"
+const SCENE_VALLEY := "valley"
+const SCENE_HAMLET := "hamlet"
+const SCENE_INN := "inn"
+
+const PATH_MENU := "res://scenes/menu/main_menu.tscn"
+const PATH_VALLEY := "res://scenes/valley/living_valley.tscn"
+const PATH_HAMLET := "res://scenes/hamlet/hamlet_demo.tscn"
+const PATH_INN := "res://scenes/inn/inn_evening.tscn"
+
+const SCENE_ALIASES := {
+	"menu": SCENE_MENU,
+	"main_menu": SCENE_MENU,
+	"title": SCENE_MENU,
+	"valley": SCENE_VALLEY,
+	"living_valley": SCENE_VALLEY,
+	"world": SCENE_VALLEY,
+	"hamlet": SCENE_HAMLET,
+	"hamlet_demo": SCENE_HAMLET,
+	"inn": SCENE_INN,
+	"inn_evening": SCENE_INN,
+}
+
+const SCENE_PATHS := {
+	SCENE_VALLEY: PATH_VALLEY,
+	SCENE_HAMLET: PATH_HAMLET,
+	SCENE_INN: PATH_INN,
+	SCENE_MENU: PATH_MENU,
+}
+
+const WORLD_FALLBACK_ORDER: Array[String] = [SCENE_VALLEY, SCENE_HAMLET, SCENE_INN]
+
+@export var slot: int = 0
+@export var is_host_caller: bool = true
+@export var saves_root: String = ""
+@export var prefs_dir: String = ""
+@export var default_world_scene: String = SCENE_VALLEY
+@export var auto_quit_on_exit: bool = true
+@export var parse_cli_on_ready: bool = true
+@export var enable_menu_backdrop: bool = true
+
+var input_binder: InputBinder = null
+var prefs_store: ClientPrefsStore = null
+var menu_node: MainMenu = null
+var active_world: Node = null
+var active_scene_id: String = ""
+var active_session_config: Dictionary = {}
+var last_boot_report: Dictionary = {}
+var cli_options: Dictionary = {}
+
+var _menu_canvas: CanvasLayer = null
+var _world_host: Node = null
+var _core_initialized: bool = false
+var _started: bool = false
+
+
+func _ready() -> void:
+	_ensure_hosts()
+	if parse_cli_on_ready:
+		cli_options = parse_cli_args(OS.get_cmdline_user_args())
+		_apply_cli_storage_overrides(cli_options)
+	else:
+		cli_options = parse_cli_args(PackedStringArray())
+	start_launcher(cli_options)
+
+
+func _exit_tree() -> void:
+	_stop_active_world_workers()
+
+
+## Parses launcher CLI overrides passed after `--` (pure helper for direct runtime and unit testing).
+static func parse_cli_args(args: PackedStringArray) -> Dictionary:
+	var out := {
+		"scene": "",
+		"continue_latest": false,
+		"load_path": "",
+		"check_boot": false,
+		"slot": -1,
+		"saves_root": "",
+		"prefs_dir": "",
+	}
+	var i := 0
+	while i < args.size():
+		var raw := String(args[i]).strip_edges()
+		if raw == "--check-boot" or raw == "check-boot":
+			out["check_boot"] = true
+		elif raw == "--continue" or raw == "continue":
+			out["continue_latest"] = true
+		elif raw == "--scene" and i + 1 < args.size():
+			i += 1
+			out["scene"] = String(args[i]).strip_edges()
+		elif raw.begins_with("--scene="):
+			out["scene"] = raw.substr(8).strip_edges()
+		elif raw.begins_with("scene="):
+			out["scene"] = raw.substr(6).strip_edges()
+		elif raw == "--load" and i + 1 < args.size():
+			i += 1
+			out["load_path"] = String(args[i]).strip_edges()
+		elif raw.begins_with("--load="):
+			out["load_path"] = raw.substr(7).strip_edges()
+		elif raw == "--slot" and i + 1 < args.size():
+			i += 1
+			var s_txt := String(args[i]).strip_edges()
+			if s_txt.is_valid_int():
+				out["slot"] = int(s_txt)
+		elif raw.begins_with("--slot="):
+			var s_txt := raw.substr(7).strip_edges()
+			if s_txt.is_valid_int():
+				out["slot"] = int(s_txt)
+		elif raw == "--saves-root" and i + 1 < args.size():
+			i += 1
+			out["saves_root"] = String(args[i]).strip_edges()
+		elif raw.begins_with("--saves-root="):
+			out["saves_root"] = raw.substr(13).strip_edges()
+		elif raw == "--prefs-dir" and i + 1 < args.size():
+			i += 1
+			out["prefs_dir"] = String(args[i]).strip_edges()
+		elif raw.begins_with("--prefs-dir="):
+			out["prefs_dir"] = raw.substr(12).strip_edges()
+		i += 1
+	return out
+
+
+## Canonicalizes a requested scene name or alias (`living_valley` -> `valley`, etc.).
+static func normalize_scene_id(raw_name: String) -> String:
+	var key := raw_name.strip_edges().to_lower()
+	if key == "":
+		return ""
+	return String(SCENE_ALIASES.get(key, key))
+
+
+## Checks whether a `res://` scene resource exists on disk / in the project.
+static func scene_exists(res_path: String) -> bool:
+	if res_path == "":
+		return false
+	return ResourceLoader.exists(res_path) or FileAccess.file_exists(res_path)
+
+
+## Resolves a requested world scene (`valley` | `hamlet` | `inn`) with graceful fallback if absent.
+## Optional `availability_override` maps canonical scene_id -> bool for deterministic route tests.
+static func resolve_world_route(
+	requested: String = "",
+	preferred_default: String = SCENE_VALLEY,
+	availability_override: Dictionary = {}
+) -> Dictionary:
+	var norm := normalize_scene_id(requested)
+	if norm == "":
+		norm = normalize_scene_id(preferred_default)
+	if norm == "" or norm == SCENE_MENU:
+		norm = SCENE_VALLEY
+
+	var check_available := func(sid: String) -> bool:
+		if availability_override.has(sid):
+			return bool(availability_override[sid])
+		var p := String(SCENE_PATHS.get(sid, ""))
+		return scene_exists(p)
+
+	if SCENE_PATHS.has(norm) and norm != SCENE_MENU and check_available.call(norm):
+		return {
+			"ok": true,
+			"requested": norm,
+			"scene": norm,
+			"path": String(SCENE_PATHS[norm]),
+			"fallback": false,
+			"reason": "",
+		}
+
+	for cand: String in WORLD_FALLBACK_ORDER:
+		if check_available.call(cand):
+			var reason := "scene '%s' not present; falling back to '%s'" % [norm, cand]
+			return {
+				"ok": true,
+				"requested": norm,
+				"scene": cand,
+				"path": String(SCENE_PATHS[cand]),
+				"fallback": true,
+				"reason": reason,
+			}
+
+	return {
+		"ok": false,
+		"requested": norm,
+		"scene": "",
+		"path": "",
+		"fallback": false,
+		"reason": "no playable world scene available (requested '%s')" % norm,
+	}
+
+
+## Returns a map of canonical world scene ids -> presence bool.
+static func available_world_scenes() -> Dictionary:
+	var out := {}
+	for sid: String in WORLD_FALLBACK_ORDER:
+		out[sid] = scene_exists(String(SCENE_PATHS[sid]))
+	return out
+
+
+func _apply_cli_storage_overrides(opts: Dictionary) -> void:
+	var cli_slot := int(opts.get("slot", -1))
+	if cli_slot >= 0 and InputBinder.is_valid_slot(cli_slot):
+		slot = cli_slot
+	var cli_saves := String(opts.get("saves_root", ""))
+	if cli_saves != "":
+		saves_root = cli_saves
+	var cli_prefs := String(opts.get("prefs_dir", ""))
+	if cli_prefs != "":
+		prefs_dir = cli_prefs
+
+
+func _ensure_hosts() -> void:
+	if _world_host == null or not is_instance_valid(_world_host):
+		_world_host = Node.new()
+		_world_host.name = "WorldHost"
+		add_child(_world_host)
+	if _menu_canvas == null or not is_instance_valid(_menu_canvas):
+		_menu_canvas = CanvasLayer.new()
+		_menu_canvas.name = "MenuCanvas"
+		_menu_canvas.layer = 0
+		add_child(_menu_canvas)
+
+
+## Idempotently initializes per-slot ClientPrefsStore (35 prefs) and InputBinder (79 actions -> InputMap).
+func ensure_core_initialized() -> Dictionary:
+	if not InputBinder.is_valid_slot(slot):
+		slot = 0
+	if not _core_initialized:
+		_core_initialized = true
+		if prefs_store == null:
+			prefs_store = ClientPrefsStore.new(true, "", prefs_dir)
+			prefs_store.load_slot(slot)
+			if is_host_caller:
+				prefs_store.load_host()
+		if input_binder == null:
+			input_binder = InputBinder.new(true, "", prefs_dir)
+			input_binder.load_slot(slot)
+			input_binder.sync_from_client_prefs(slot, prefs_store)
+			input_binder.apply_slot_to_input_map(slot)
+	return {
+		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 35 and input_binder.action_count() == 79,
+		"slot": slot,
+		"action_count": input_binder.action_count() if input_binder != null else 0,
+		"pref_count": prefs_store.pref_count() if prefs_store != null else 0,
+	}
+
+
+## Main entry flow called from `_ready()` (or directly from tests with custom options).
+func start_launcher(opts: Dictionary = {}) -> Dictionary:
+	if _started and opts.is_empty():
+		return {"ok": true, "scene": active_scene_id}
+	_started = true
+	_ensure_hosts()
+	ensure_core_initialized()
+
+	if bool(opts.get("check_boot", false)):
+		_ensure_menu_mounted()
+		_set_menu_active(true)
+		active_scene_id = SCENE_MENU
+		var report := run_boot_check()
+		if auto_quit_on_exit and get_tree() != null:
+			_finish_and_quit.call_deferred(0 if bool(report["ok"]) else 1)
+		return report
+
+	var load_p := String(opts.get("load_path", ""))
+	if load_p != "":
+		var lres := load_world_from_save(load_p, {}, String(opts.get("scene", "")))
+		if bool(lres.get("ok", false)):
+			return lres
+		# Fall back cleanly to MainMenu if explicit --load failed validation.
+		return enter_menu()
+
+	if bool(opts.get("continue_latest", false)):
+		_ensure_menu_mounted()
+		menu_node.refresh_save_discovery()
+		if not menu_node.latest_valid_save.is_empty():
+			var latest_path := String(menu_node.latest_valid_save.get("path", ""))
+			var latest_hdr: Dictionary = (menu_node.latest_valid_save.get("header", {}) as Dictionary).duplicate(true)
+			var cres := load_world_from_save(latest_path, latest_hdr, String(opts.get("scene", "")))
+			if bool(cres.get("ok", false)):
+				return cres
+		else:
+			push_warning("RealmLauncher: --continue requested but no valid .rlmsav found under '%s'; opening MainMenu." % menu_node._effective_saves_root())
+		return enter_menu()
+
+	var req_scene := normalize_scene_id(String(opts.get("scene", "")))
+	if req_scene != "" and req_scene != SCENE_MENU:
+		return start_world_from_config({
+			"mode": "cli_direct",
+			"scene": req_scene,
+			"slot": slot,
+		})
+
+	return enter_menu()
+
+
+## Runs full startup diagnostics for `--check-boot` and headless boot tests.
+func run_boot_check() -> Dictionary:
+	ensure_core_initialized()
+	_ensure_menu_mounted()
+
+	var data_err := DataRoot.missing_error()
+	var data_ok := data_err == ""
+
+	var chronicle_ok := false
+	if ClassDB.class_exists(&"Chronicle"):
+		var ch: Object = ClassDB.instantiate(&"Chronicle")
+		chronicle_ok = ch != null
+		if ch != null and not (ch is RefCounted):
+			ch.free()
+
+	var voxel_ok := false
+	if ClassDB.class_exists(&"VoxelVolume") and ClassDB.class_exists(&"VoxelNav"):
+		var vol: Object = ClassDB.instantiate(&"VoxelVolume")
+		var nav: Object = ClassDB.instantiate(&"VoxelNav")
+		voxel_ok = vol != null and nav != null
+		if vol != null and not (vol is RefCounted):
+			vol.free()
+		if nav != null and not (nav is RefCounted):
+			nav.free()
+
+	var actions_n := input_binder.action_count() if input_binder != null else 0
+	var mapped_n := 0
+	if input_binder != null:
+		for rec: Dictionary in input_binder.actions_ordered:
+			if InputMap.has_action(StringName(String(rec["id"]))):
+				mapped_n += 1
+	var input_ok := actions_n == 79 and mapped_n == 79
+
+	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
+	var prefs_ok := prefs_store != null and prefs_n == 35 and prefs_store.per_player_count() == 29 and prefs_store.host_count() == 6
+
+	var menu_ok := menu_node != null and is_instance_valid(menu_node) and menu_node.is_inside_tree() and menu_node.current_screen == MainMenu.SCREEN_TITLE
+
+	var routes := available_world_scenes()
+	var any_world_ok := bool(routes.get(SCENE_VALLEY, false)) or bool(routes.get(SCENE_HAMLET, false)) or bool(routes.get(SCENE_INN, false))
+	var ok_all := data_ok and chronicle_ok and voxel_ok and input_ok and prefs_ok and menu_ok and any_world_ok
+
+	var report := {
+		"ok": ok_all,
+		"slot": slot,
+		"data_dir": DataRoot.dir(),
+		"data_ok": data_ok,
+		"data_error": data_err,
+		"chronicle_ok": chronicle_ok,
+		"realm_voxel_ok": voxel_ok,
+		"input_binder_ok": input_ok,
+		"input_action_count": actions_n,
+		"input_map_registered": mapped_n,
+		"client_prefs_ok": prefs_ok,
+		"client_prefs_count": prefs_n,
+		"main_menu_ok": menu_ok,
+		"available_worlds": routes,
+	}
+	last_boot_report = report
+	print("REALM_LAUNCHER_BOOT_CHECK %s data=%s chronicle=%s realm_voxel=%s input=%d/%d prefs=%d menu=%s slot=%d worlds=%s" % [
+		"PASS" if ok_all else "FAIL",
+		String(report["data_dir"]),
+		"ok" if chronicle_ok else "missing",
+		"ok" if voxel_ok else "missing",
+		mapped_n,
+		actions_n,
+		prefs_n,
+		"ok" if menu_ok else "missing",
+		slot,
+		str(routes),
+	])
+	boot_checked.emit(report)
+	return report
+
+
+func _finish_and_quit(exit_code: int) -> void:
+	_teardown_active_world()
+	if get_tree() != null:
+		get_tree().quit(exit_code)
+
+
+# ------------------------------------------------------------------------------
+# MainMenu Mounting & Return-to-Menu Flow
+# ------------------------------------------------------------------------------
+
+func _ensure_menu_mounted() -> MainMenu:
+	_ensure_hosts()
+	ensure_core_initialized()
+	if menu_node != null and is_instance_valid(menu_node):
+		return menu_node
+
+	var packed: PackedScene = ResourceLoader.load(PATH_MENU)
+	if packed == null:
+		push_error("RealmLauncher: cannot load MainMenu scene at %s" % PATH_MENU)
+		route_error.emit("missing_menu", "Cannot load MainMenu at %s" % PATH_MENU)
+		return null
+
+	var inst: MainMenu = packed.instantiate() as MainMenu
+	inst.name = "MainMenu"
+	inst.player_slot = slot
+	inst.is_host_caller = is_host_caller
+	inst.saves_root = saves_root
+	inst.prefs_dir = prefs_dir
+	inst.auto_quit_on_exit = false
+	inst.enable_backdrop = enable_menu_backdrop
+	inst.prefs_store = prefs_store
+	inst.input_binder = input_binder
+
+	inst.start_world.connect(_on_menu_start_world)
+	inst.load_world.connect(_on_menu_load_world)
+	inst.quit_requested.connect(_on_menu_quit_requested)
+
+	_menu_canvas.add_child(inst)
+	inst.ensure_initialized()
+	menu_node = inst
+	return menu_node
+
+
+func _set_menu_active(active: bool) -> void:
+	if _menu_canvas != null and is_instance_valid(_menu_canvas):
+		_menu_canvas.visible = active
+	if menu_node != null and is_instance_valid(menu_node):
+		menu_node.visible = active
+		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+		menu_node.set_process(active)
+		menu_node.set_process_unhandled_input(active)
+
+
+## Shows MainMenu (mounting it on demand) and refreshes `.rlmsav` discovery.
+func enter_menu() -> Dictionary:
+	_ensure_hosts()
+	ensure_core_initialized()
+	var m := _ensure_menu_mounted()
+	if m == null:
+		return {"ok": false, "error": "MainMenu failed to load"}
+	_set_menu_active(true)
+	m.refresh_save_discovery()
+	m.show_screen(MainMenu.SCREEN_TITLE)
+	active_scene_id = SCENE_MENU
+	active_session_config = {}
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	menu_entered.emit(m)
+	return {
+		"ok": true,
+		"scene": SCENE_MENU,
+		"saves_count": m.discovered_saves.size(),
+	}
+
+
+## Tears down the active world scene cleanly (0 orphan nodes / 0 leaks), restores menu input & prefs,
+## and refreshes MainMenu's Continue / Load `.rlmsav` discovery list.
+func return_to_menu() -> Dictionary:
+	var prev_scene := active_scene_id
+	_teardown_active_world()
+	if get_tree() != null:
+		get_tree().paused = false
+	BarkLabel.set_all_visible(true)
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	ensure_core_initialized()
+	# Reload persisted prefs/bindings only if saved to disk so in-memory test state is preserved.
+	if FileAccess.file_exists(prefs_store.slot_prefs_path(slot)):
+		prefs_store.load_slot(slot)
+	if is_host_caller and FileAccess.file_exists(prefs_store.host_prefs_path()):
+		prefs_store.load_host()
+	if FileAccess.file_exists(input_binder.bindings_path(slot)):
+		input_binder.load_slot(slot)
+	input_binder.sync_from_client_prefs(slot, prefs_store)
+	input_binder.apply_slot_to_input_map(slot)
+
+	var res := enter_menu()
+	res["previous_scene"] = prev_scene
+	returned_to_menu.emit(prev_scene)
+	return res
+
+
+# ------------------------------------------------------------------------------
+# World Transition & Save-Load Routing
+# ------------------------------------------------------------------------------
+
+func _on_menu_start_world(session_config: Dictionary) -> void:
+	start_world_from_config(session_config)
+
+
+func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
+	load_world_from_save(save_path, header)
+
+
+func _on_menu_quit_requested() -> void:
+	_teardown_active_world()
+	if auto_quit_on_exit and get_tree() != null:
+		get_tree().quit(0)
+
+
+## Validates a `.rlmsav` file via SaveGame and transitions into the target world scene with load metadata.
+func load_world_from_save(save_path: String, header: Dictionary = {}, scene_override: String = "") -> Dictionary:
+	ensure_core_initialized()
+	var vr := SaveGame.validate_file(save_path)
+	if not bool(vr.get("ok", false)):
+		var msg := String(vr.get("error", "invalid save file"))
+		route_error.emit("invalid_save", msg)
+		return {"ok": false, "code": String(vr.get("code", "invalid_save")), "error": msg}
+
+	var env: Dictionary = vr.get("envelope", {})
+	var hdr: Dictionary = (env.get("header", {}) as Dictionary).duplicate(true)
+	for k in header.keys():
+		if not hdr.has(k):
+			hdr[k] = header[k]
+
+	var requested := scene_override
+	if requested == "":
+		requested = String(hdr.get("scene", default_world_scene))
+	var route := resolve_world_route(requested, default_world_scene)
+	if not bool(route["ok"]):
+		route_error.emit("missing_world", String(route["reason"]))
+		return {"ok": false, "code": "missing_world", "error": String(route["reason"])}
+
+	world_load_requested.emit(save_path, hdr, route)
+	var session_cfg := {
+		"ok": true,
+		"mode": "load_game",
+		"scene": String(route["scene"]),
+		"save_path": save_path,
+		"header": hdr,
+		"seed": int(hdr.get("world_seed", 1)),
+		"theme_id": String(hdr.get("theme_id", "fantasy")),
+		"slot": slot,
+	}
+	return start_world_from_config(session_cfg)
+
+
+## Transitions from MainMenu (or direct CLI boot) into the chosen playable world scene.
+func start_world_from_config(session_config: Dictionary) -> Dictionary:
+	_ensure_hosts()
+	ensure_core_initialized()
+
+	var cfg := session_config.duplicate(true)
+	var req_raw := String(cfg.get("scene", cfg.get("world_scene", default_world_scene)))
+	if normalize_scene_id(req_raw) == SCENE_MENU:
+		return return_to_menu()
+
+	var route := resolve_world_route(req_raw, default_world_scene)
+	if not bool(route["ok"]):
+		var msg := String(route["reason"])
+		push_error("RealmLauncher: %s" % msg)
+		route_error.emit("missing_world", msg)
+		return {"ok": false, "code": "missing_world", "error": msg, "route": route}
+
+	if bool(route["fallback"]):
+		push_warning("RealmLauncher: %s" % String(route["reason"]))
+
+	var target_scene := String(route["scene"])
+	var target_path := String(route["path"])
+	var packed: PackedScene = ResourceLoader.load(target_path)
+	if packed == null:
+		var msg := "cannot load world scene resource '%s'" % target_path
+		push_error("RealmLauncher: %s" % msg)
+		route_error.emit("load_failed", msg)
+		return {"ok": false, "code": "load_failed", "error": msg, "route": route}
+
+	_teardown_active_world()
+	_set_menu_active(false)
+	if get_tree() != null:
+		get_tree().paused = false
+	BarkLabel.set_all_visible(true)
+
+	var eff_slot := int(cfg.get("slot", slot))
+	if not InputBinder.is_valid_slot(eff_slot):
+		eff_slot = slot
+	slot = eff_slot
+	input_binder.sync_from_client_prefs(slot, prefs_store)
+	input_binder.apply_slot_to_input_map(slot)
+
+	var world_inst: Node = packed.instantiate()
+	_configure_world_before_tree(world_inst, target_scene, cfg, eff_slot)
+
+	active_world = world_inst
+	active_scene_id = target_scene
+	cfg["resolved_scene"] = target_scene
+	cfg["resolved_path"] = target_path
+	cfg["fallback"] = bool(route["fallback"])
+	active_session_config = cfg
+
+	_world_host.add_child(world_inst)
+	_attach_world_return_hook(world_inst)
+
+	world_started.emit(target_scene, world_inst, active_session_config)
+	return {
+		"ok": true,
+		"scene": target_scene,
+		"path": target_path,
+		"fallback": bool(route["fallback"]),
+		"world": world_inst,
+		"route": route,
+	}
+
+
+func _has_property(obj: Object, prop_name: String) -> bool:
+	for p: Dictionary in obj.get_property_list():
+		if String(p.get("name", "")) == prop_name:
+			return true
+	return false
+
+
+func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dictionary, eff_slot: int) -> void:
+	if _has_property(world_inst, "local_slot"):
+		world_inst.set("local_slot", eff_slot)
+	if _has_property(world_inst, "player_slot"):
+		world_inst.set("player_slot", eff_slot)
+	if _has_property(world_inst, "return_to_menu_callback"):
+		world_inst.set("return_to_menu_callback", Callable(self, &"return_to_menu"))
+	if _has_property(world_inst, "session_config"):
+		world_inst.set("session_config", cfg.duplicate(true))
+	if world_inst.has_method(&"apply_session_config"):
+		world_inst.call(&"apply_session_config", cfg)
+
+	match scene_id:
+		SCENE_INN:
+			var ov: Variant = cfg.get("overrides", cfg.get("config_overrides", {}))
+			if ov is Dictionary and not (ov as Dictionary).is_empty() and _has_property(world_inst, "config_overrides"):
+				world_inst.set("config_overrides", (ov as Dictionary).duplicate(true))
+			var pname := String(cfg.get("player_name", ""))
+			if pname == "" and cfg.get("background") is Dictionary:
+				pname = String((cfg["background"] as Dictionary).get("name", ""))
+			if pname != "" and _has_property(world_inst, "local_name"):
+				world_inst.set("local_name", pname)
+			var preset_s := String(cfg.get("preset", ""))
+			if preset_s != "" and _has_property(world_inst, "local_preset"):
+				world_inst.set("local_preset", preset_s)
+			if cfg.has("auto_local_player") and _has_property(world_inst, "auto_local_player"):
+				world_inst.set("auto_local_player", bool(cfg["auto_local_player"]))
+		SCENE_HAMLET:
+			if cfg.has("seed") and int(cfg["seed"]) > 0 and _has_property(world_inst, "hamlet_seed"):
+				world_inst.set("hamlet_seed", int(cfg["seed"]))
+			var preset_h := String(cfg.get("preset", ""))
+			if preset_h != "" and _has_property(world_inst, "hamlet_preset"):
+				world_inst.set("hamlet_preset", preset_h)
+			if cfg.has("settlement_id") and int(cfg["settlement_id"]) > 0 and _has_property(world_inst, "hamlet_settlement"):
+				# Chronicle settlement EntityId encodes (3 << 56) | serial; HamletDemo takes the serial.
+				var serial := int(cfg["settlement_id"]) & 0xFFFFFFFF
+				if serial > 0:
+					world_inst.set("hamlet_settlement", serial)
+			if cfg.has("ignite_year") and _has_property(world_inst, "ignite_year"):
+				world_inst.set("ignite_year", int(cfg["ignite_year"]))
+			if cfg.has("build_visual_meshes") and _has_property(world_inst, "build_visual_meshes"):
+				world_inst.set("build_visual_meshes", bool(cfg["build_visual_meshes"]))
+		_:
+			pass
+
+
+## Attaches non-invasive Return-to-Main-Menu callbacks to the active world's signal or PauseMenu action row.
+func _attach_world_return_hook(world_inst: Node) -> void:
+	if world_inst == null or not is_instance_valid(world_inst):
+		return
+	if world_inst.has_signal(&"return_to_menu_requested"):
+		var cb := Callable(self, &"return_to_menu")
+		if not world_inst.is_connected(&"return_to_menu_requested", cb):
+			world_inst.connect(&"return_to_menu_requested", cb)
+
+	# Bind launcher's per-slot InputBinder onto DialoguePanel if the world spawned one.
+	var dlg_v: Variant = world_inst.get("panel")
+	if dlg_v is DialoguePanel and (dlg_v as DialoguePanel).has_method(&"bind_input"):
+		(dlg_v as DialoguePanel).bind_input(input_binder, slot)
+
+	# Inject a clean "MAIN MENU" action button into InnEvening / HamletDemo PauseMenus when launched via RealmLauncher.
+	var inn_pm: Variant = world_inst.get("menu")
+	if inn_pm is Node and is_instance_valid(inn_pm):
+		_inject_menu_return_button(inn_pm as Node, "PauseActions")
+	var hamlet_pm: Variant = world_inst.get("pause_menu")
+	if hamlet_pm is Node and is_instance_valid(hamlet_pm):
+		_inject_menu_return_button(hamlet_pm as Node, "HamletPauseActions")
+
+
+func _inject_menu_return_button(pause_layer: Node, action_row_name: String) -> void:
+	var row := pause_layer.find_child(action_row_name, true, false)
+	if row == null or not (row is BoxContainer):
+		return
+	if row.get_node_or_null("MainMenuButton") != null:
+		return
+	var btn := Button.new()
+	btn.name = "MainMenuButton"
+	btn.text = "MAIN MENU"
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.pressed.connect(func() -> void: return_to_menu())
+	row.add_child(btn)
+	var quit_idx := -1
+	for i in row.get_child_count():
+		var ch := row.get_child(i)
+		if ch.name == "QuitButton" or (ch is Button and (ch as Button).text.to_upper().find("QUIT") >= 0):
+			quit_idx = i
+			break
+	if quit_idx >= 0:
+		row.move_child(btn, quit_idx)
+
+
+func _stop_active_world_workers() -> void:
+	if active_world == null or not is_instance_valid(active_world):
+		return
+	var mview_v: Variant = active_world.get("mview")
+	if mview_v != null and is_instance_valid(mview_v):
+		var stream_v: Variant = mview_v.get("stream")
+		if stream_v != null and stream_v.has_method(&"finish"):
+			stream_v.call(&"finish")
+
+
+func _teardown_active_world() -> void:
+	if active_world == null:
+		return
+	var w: Node = active_world
+	active_world = null
+	if not is_instance_valid(w):
+		return
+
+	var mview_v: Variant = w.get("mview")
+	if mview_v != null and is_instance_valid(mview_v):
+		var stream_v: Variant = mview_v.get("stream")
+		if stream_v != null and stream_v.has_method(&"finish"):
+			stream_v.call(&"finish")
+
+	if w.has_method(&"prepare_for_teardown"):
+		w.call(&"prepare_for_teardown")
+
+	var pm_v: Variant = w.get("menu")
+	if pm_v is CanvasLayer and is_instance_valid(pm_v):
+		(pm_v as CanvasLayer).visible = false
+	var hpm_v: Variant = w.get("pause_menu")
+	if hpm_v is CanvasLayer and is_instance_valid(hpm_v):
+		(hpm_v as CanvasLayer).visible = false
+
+	var lights_v: Variant = w.get("lights")
+	if lights_v is Node and is_instance_valid(lights_v) and not (lights_v as Node).is_inside_tree():
+		(lights_v as Node).free()
+
+	w.process_mode = Node.PROCESS_MODE_DISABLED
+	w.set_process(false)
+	w.set_physics_process(false)
+	w.set_process_unhandled_input(false)
+	if w is Node3D:
+		(w as Node3D).visible = false
+	elif w is CanvasItem:
+		(w as CanvasItem).visible = false
+	for ch in w.get_children():
+		if ch is CanvasLayer:
+			(ch as CanvasLayer).visible = false
+
+	w.queue_free()
