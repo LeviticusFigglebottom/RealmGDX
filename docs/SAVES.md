@@ -354,6 +354,11 @@ folders) to a chunk.
 | `game/livelihoods/full_needs_disease.gd` | `PLYR` | slot | M11 per-slot `player.needs = full` vitals, buffs & disease state |
 | `game/livelihoods/homestead_business.gd` | `ECON` | mixed | M11 homestead plans, furnishings & Chronicle-driven player businesses |
 | `game/livelihoods/livelihoods_session.gd` | `ECON` | mixed | M11 composite livelihoods & home coordinator (`GameSession` `ECON` chunk) |
+| `game/depth/enchanting_crafts.gd` | `LDGR` | slot | M13 enchanting runes, 6 reserved crafts & NPC commissions ledger |
+| `game/depth/lord_election_modding.gd` | `NOTB` | mixed | M13 lord play holdings/edicts, signed elections, free voxel lots & mod DAG state |
+| `game/depth/m13_session.gd` | `ENVELOPE` | - | M13 composite depth coordinator (`TRVL`, `LDGR`, `NOTB`, `VOXD`, `PLYR`) |
+| `game/depth/mounted_combat.gd` | `TRVL` | mixed | M13 mount barding, saddlebags, lance poise & directional horseback combat state |
+| `game/depth/sailing_naval.gd` | `TRVL` | mixed | M13 longship/cog hulls, wind physics, crew stations & naval combat state |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
