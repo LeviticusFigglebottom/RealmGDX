@@ -60,13 +60,13 @@ The report has five parts: Summary, Most drifted names, class_name collisions, C
 | Count | What |
 |---:|---|
 | 24 | Godot projects scanned (game/ + spikes/* with project.godot) |
-| 836 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
-| 169 | Script names copied into more than one project |
-| 698 | Copies of those names |
-| 57 | Names whose copies are all byte-identical |
-| 112 | Names with more than one exact-bytes version |
-| 14 | ... of which differ only in whitespace / comments |
-| 98 | Names with more than one version after normalizing (real drift) |
+| 868 | GDScript files scanned (tests/, .godot/, bin/, results/, reference/, analysis/ skipped) |
+| 189 | Script names copied into more than one project |
+| 746 | Copies of those names |
+| 62 | Names whose copies are all byte-identical |
+| 127 | Names with more than one exact-bytes version |
+| 15 | ... of which differ only in whitespace / comments |
+| 112 | Names with more than one version after normalizing (real drift) |
 | 1 | class_name collisions (one class_name, different file names) |
 <!-- fork_drift:summary:end -->
 
