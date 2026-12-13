@@ -1,0 +1,1153 @@
+class_name ChronicleViewerScreen
+extends Control
+## Extended Chronicle Book & Worldline Viewer Screen (docs/UI_STYLE.md §1–§4, docs/UI_SCREENS.md §4.5).
+##
+## Wraps live ChronicleBook + Chronicle + ChronicleFormat cleanly inside UiSkin:
+##   - 4 chapters:
+##       0: &"annals"        — I. Annals of the Realm
+##       1: &"houses_folk"   — II. Houses & Folk
+##       2: &"places_prices" — III. Places & Prices
+##       3: &"your_deeds"    — IV. Your Deeds
+##   - Per-slot bookmarks via PlayerQuestLog (`get_chronicle_bookmark` / `set_chronicle_bookmark`)
+##     with isolated local per-slot fallback when no quest log is bound
+##   - Live `why()` causal chain inspection panel (formatted via ChronicleFormat)
+##   - Live search query + filter mode (&"all" | &"worldline" | &"local")
+##   - Writer-culture UiSkin + automatic dark-place / rot-site override
+##
+## Strictly MULTIPLAYER_READY: bound explicitly to `player_slot: int`, ZERO player singletons.
+
+signal chapter_changed(player_slot: int, chapter_idx: int, chapter_id: StringName)
+signal bookmark_saved(player_slot: int, settlement_id: int, chapter_idx: int, page_idx: int)
+signal entry_selected(player_slot: int, entry: Dictionary)
+
+const SkinLib := preload("res://ui/ui_skin.gd")
+const FormatLib := preload("res://core/chronicle_format.gd")
+const BookLib := preload("res://ui/chronicle_book.gd")
+
+const CHAPTER_ORDER: Array[StringName] = [
+	&"annals",
+	&"houses_folk",
+	&"places_prices",
+	&"your_deeds",
+]
+
+const CHAPTER_LABELS: Array[String] = [
+	"I. Annals of the Realm",
+	"II. Houses & Folk",
+	"III. Places & Prices",
+	"IV. Your Deeds",
+]
+
+const CHAPTER_SHORT_LABELS: Array[String] = [
+	"I. Annals",
+	"II. Houses & Folk",
+	"III. Places & Prices",
+	"IV. Your Deeds",
+]
+
+const FILTER_ORDER: Array[StringName] = [&"all", &"worldline", &"local"]
+const ITEMS_PER_PAGE := 6
+
+const STRINGS := {
+	"ui.chron.title_fallback": "Chronicle of the Realm",
+	"ui.chron.sec_why": "CAUSAL CHAIN (WHY?)",
+	"ui.chron.why_root": "First recorded link in this causal chain.",
+	"ui.chron.empty_chronicle": "No chronicle ledger is bound for this realm yet.",
+	"ui.chron.empty_search": "No entries match your search or filter in this chapter.",
+	"ui.chron.empty_chapter": "No entries have been inked into this chapter yet.",
+	"ui.chron.empty_selection": "Select an entry on the left folio to inspect its record and causal chain.",
+	"ui.chron.search_placeholder": "Search annals, houses, goods, deeds...",
+	"ui.chron.prev": "< PREV",
+	"ui.chron.next": "NEXT >",
+}
+
+var player_slot: int = 0
+var writer_culture: String = "hearthfolk"
+var is_dark_place: bool = false
+var is_rot_site: bool = false
+var text_scale: float = 1.0
+var viewport_h_override: int = 0
+
+var active_skin_id: String = "hearthfolk"
+var active_rot_ground: bool = false
+var active_theme: Theme = null
+var active_spec: Dictionary = {}
+
+var _chronicle: Object = null
+var _quest_log: PlayerQuestLog = null
+var _settlement_id: int = 0
+var _book_data: Dictionary = {}
+var _realms_summary: Array[Dictionary] = []
+
+var _chapter_idx: int = 0
+var _page_idx: int = 0
+var _search_query: String = ""
+var _filter_mode: StringName = &"all"
+var _selected_row_id: String = ""
+var _selected_entry: Dictionary = {}
+var _error_message: String = ""
+
+var _chapter_rows: Dictionary = {}          # StringName -> Array[Dictionary]
+var _filtered_rows: Array[Dictionary] = []
+var _local_bookmarks: Dictionary = {}       # player_slot: int -> { settlement_id: int -> {chapter, page} }
+
+var _ui_built: bool = false
+var _syncing_search: bool = false
+var _frame: PanelContainer
+var _eyebrow_lbl: Label
+var _bookmark_lbl: Label
+var _title_lbl: Label
+var _vitals_lbl: Label
+var _error_panel: PanelContainer
+var _error_lbl: Label
+var _chapter_buttons: Array[Button] = []
+var _search_edit: LineEdit
+var _filter_btn: Button
+var _clear_btn: Button
+var _left_sec_lbl: Label
+var _left_scroll: ScrollContainer
+var _left_list: VBoxContainer
+var _prev_btn: Button
+var _folio_lbl: Label
+var _next_btn: Button
+var _right_panel: PanelContainer
+var _right_scroll: ScrollContainer
+var _right_box: VBoxContainer
+
+
+static func tr_key(key: String) -> String:
+	return String(STRINGS.get(key, key))
+
+
+func _ready() -> void:
+	name = "ChronicleViewerScreen"
+	rotation = 0.0
+	_ensure_ui()
+	apply_skin(writer_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func bind(
+	p_player_slot: int,
+	p_chronicle: Object,
+	p_settlement_id: int = 0,
+	p_quest_log: PlayerQuestLog = null,
+	p_writer_culture: String = "hearthfolk",
+	p_dark_place: bool = false,
+	p_rot_site: bool = false
+) -> void:
+	player_slot = p_player_slot
+	_chronicle = p_chronicle
+	_settlement_id = p_settlement_id
+	_quest_log = p_quest_log
+	writer_culture = p_writer_culture if p_writer_culture.strip_edges() != "" else "hearthfolk"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site
+	_search_query = ""
+	_filter_mode = &"all"
+	_selected_row_id = ""
+	_error_message = ""
+	_ensure_ui()
+	_restore_slot_bookmark()
+	apply_skin(writer_culture, is_dark_place, is_rot_site)
+	refresh()
+
+
+func set_player_slot(p_slot: int) -> void:
+	player_slot = p_slot
+	_selected_row_id = ""
+	_restore_slot_bookmark()
+	refresh()
+
+
+func set_settlement(p_settlement_id: int) -> void:
+	_settlement_id = p_settlement_id
+	_selected_row_id = ""
+	_restore_slot_bookmark()
+	refresh()
+
+
+func set_error(msg: String) -> void:
+	_error_message = msg.strip_edges()
+	_sync_error_banner()
+
+
+func clear_error() -> void:
+	_error_message = ""
+	_sync_error_banner()
+
+
+func get_error() -> String:
+	return _error_message
+
+
+func get_chapter_order() -> Array[StringName]:
+	return CHAPTER_ORDER.duplicate()
+
+
+func get_chapter_index() -> int:
+	return _chapter_idx
+
+
+func get_chapter_id() -> StringName:
+	return CHAPTER_ORDER[clampi(_chapter_idx, 0, CHAPTER_ORDER.size() - 1)]
+
+
+func get_page_index() -> int:
+	return _page_idx
+
+
+func get_page_count() -> int:
+	return maxi(1, int(ceil(float(_filtered_rows.size()) / float(ITEMS_PER_PAGE))))
+
+
+func get_search_query() -> String:
+	return _search_query
+
+
+func get_filter_mode() -> StringName:
+	return _filter_mode
+
+
+func get_book_data() -> Dictionary:
+	return _book_data.duplicate(true)
+
+
+func get_chapter_entries(chapter_id: StringName = &"") -> Array[Dictionary]:
+	var cid := chapter_id if chapter_id != &"" else get_chapter_id()
+	var arr: Array = _chapter_rows.get(cid, [])
+	var out: Array[Dictionary] = []
+	for d in arr:
+		if d is Dictionary:
+			out.append((d as Dictionary).duplicate(true))
+	return out
+
+
+func get_filtered_entries() -> Array[Dictionary]:
+	return _filtered_rows.duplicate(true)
+
+
+func get_selected_entry() -> Dictionary:
+	return _selected_entry.duplicate(true)
+
+
+func get_selected_why_chain() -> Array[String]:
+	var out: Array[String] = []
+	var why_v: Variant = _selected_entry.get("why", [])
+	if why_v is Array:
+		for w in (why_v as Array):
+			out.append(String(w))
+	if out.is_empty():
+		var eid: int = int(_selected_entry.get("event_id", 0))
+		if eid != 0:
+			out = inspect_why(eid)
+	return out
+
+
+## Live `why()` causal chain query against the bound Chronicle view (formatted via ChronicleFormat).
+func inspect_why(event_id: int) -> Array[String]:
+	var out: Array[String] = []
+	if event_id == 0 or _chronicle == null or not _chronicle.has_method(&"view"):
+		return out
+	var view: Object = _chronicle.view()
+	if view == null or not view.has_method(&"why"):
+		return out
+	var raw_why: Variant = view.why(event_id)
+	if raw_why is Array:
+		for line in (raw_why as Array):
+			var formatted := FormatLib.format_why_line(String(line))
+			if formatted != "":
+				out.append(formatted)
+	return out
+
+
+func get_bookmark() -> Dictionary:
+	var sid := _resolved_settlement_id()
+	if _quest_log != null:
+		return _quest_log.get_chronicle_bookmark(player_slot, sid)
+	var smap: Dictionary = _local_bookmarks.get(player_slot, {})
+	if smap.has(sid):
+		return (smap[sid] as Dictionary).duplicate(true)
+	return {"settlement_id": sid, "chapter": 0, "page": 0}
+
+
+func export_plain_text() -> String:
+	return BookLib.export_plain_text_from_data(_book_data)
+
+
+func apply_skin(
+	culture_id: String,
+	p_dark_place: bool = false,
+	p_rot_site: bool = false,
+	p_text_scale: float = -1.0,
+	p_viewport_h: int = 0
+) -> String:
+	_ensure_ui()
+	writer_culture = culture_id if culture_id.strip_edges() != "" else "hearthfolk"
+	is_dark_place = p_dark_place
+	is_rot_site = p_rot_site and p_dark_place
+	if p_text_scale > 0.0:
+		text_scale = p_text_scale
+	if p_viewport_h > 0:
+		viewport_h_override = p_viewport_h
+
+	var ctx := {
+		"writer_culture": writer_culture,
+		"settlement_culture": writer_culture,
+		"culture": writer_culture,
+		"is_dark_place": is_dark_place,
+		"dark_place": is_dark_place,
+		"is_rot_site": is_rot_site,
+		"rot_site": is_rot_site,
+	}
+	active_skin_id = SkinLib.resolve_skin_id("chronicle", ctx)
+	active_rot_ground = active_skin_id == "dark" and SkinLib.is_rot_ground_context("chronicle", ctx)
+	var vh: int = _effective_viewport_h()
+	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
+	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
+
+	theme = active_theme
+	_frame.theme = active_theme
+	_frame.rotation = 0.0
+	_render_all()
+	return active_skin_id
+
+
+# ------------------------------------------------------------------------------
+# Navigation, bookmarking, search & filtering
+# ------------------------------------------------------------------------------
+
+func set_chapter(chapter_idx: int) -> bool:
+	if chapter_idx < 0 or chapter_idx >= CHAPTER_ORDER.size():
+		set_error("Unknown chronicle chapter index %d." % chapter_idx)
+		return false
+	_chapter_idx = chapter_idx
+	_page_idx = 0
+	_selected_row_id = ""
+	clear_error()
+	_rebuild_filtered_rows()
+	_save_slot_bookmark()
+	_render_all()
+	chapter_changed.emit(player_slot, _chapter_idx, get_chapter_id())
+	return true
+
+
+func select_chapter(chapter_id: StringName) -> bool:
+	var idx := CHAPTER_ORDER.find(chapter_id)
+	if idx < 0:
+		set_error("Unknown chronicle chapter '%s'." % String(chapter_id))
+		return false
+	return set_chapter(idx)
+
+
+func set_page(page_idx: int) -> void:
+	_page_idx = clampi(page_idx, 0, maxi(0, get_page_count() - 1))
+	_save_slot_bookmark()
+	_render_all()
+
+
+func next_page() -> void:
+	set_page(_page_idx + 1)
+
+
+func prev_page() -> void:
+	set_page(_page_idx - 1)
+
+
+func set_search_query(query: String) -> void:
+	_search_query = query.strip_edges()
+	_page_idx = 0
+	if _search_edit != null and _search_edit.text != _search_query:
+		_syncing_search = true
+		_search_edit.text = _search_query
+		_syncing_search = false
+	_rebuild_filtered_rows()
+	_render_all()
+
+
+func set_filter_mode(mode: StringName) -> bool:
+	if not (mode in FILTER_ORDER):
+		set_error("Unknown chronicle filter '%s'." % String(mode))
+		return false
+	_filter_mode = mode
+	_page_idx = 0
+	clear_error()
+	_rebuild_filtered_rows()
+	_render_all()
+	return true
+
+
+func cycle_filter_mode() -> StringName:
+	var idx := FILTER_ORDER.find(_filter_mode)
+	var next_mode: StringName = FILTER_ORDER[posmod(idx + 1, FILTER_ORDER.size())]
+	set_filter_mode(next_mode)
+	return next_mode
+
+
+func select_entry_by_id(row_id: String) -> bool:
+	_selected_row_id = row_id
+	_resolve_selected_entry()
+	_render_entry_list()
+	_render_inspector()
+	if not _selected_entry.is_empty():
+		entry_selected.emit(player_slot, _selected_entry.duplicate(true))
+		return true
+	return false
+
+
+func refresh() -> void:
+	_ensure_ui()
+	_book_data.clear()
+	_realms_summary.clear()
+	for cid: StringName in CHAPTER_ORDER:
+		_chapter_rows[cid] = []
+
+	if _chronicle != null and _chronicle.has_method(&"view"):
+		# Build live read-only ChronicleBook model via Step 2b API (static — zero orphan Control allocations)
+		_book_data = BookLib.build_book_data(_chronicle, _settlement_id, player_slot, _quest_log)
+		_populate_chapters_from_book_data()
+
+	_rebuild_filtered_rows()
+	_page_idx = clampi(_page_idx, 0, maxi(0, get_page_count() - 1))
+	_render_all()
+
+
+# ------------------------------------------------------------------------------
+# Internal data extraction & bookmark helpers
+# ------------------------------------------------------------------------------
+
+func _resolved_settlement_id() -> int:
+	if not _book_data.is_empty():
+		return int(_book_data.get("settlement_id", _settlement_id))
+	return _settlement_id
+
+
+func _restore_slot_bookmark() -> void:
+	var bm := get_bookmark()
+	_chapter_idx = clampi(int(bm.get("chapter", 0)), 0, CHAPTER_ORDER.size() - 1)
+	_page_idx = maxi(0, int(bm.get("page", 0)))
+
+
+func _save_slot_bookmark() -> void:
+	var sid := _resolved_settlement_id()
+	if _quest_log != null:
+		_quest_log.set_chronicle_bookmark(player_slot, sid, _chapter_idx, _page_idx)
+	if not _local_bookmarks.has(player_slot):
+		_local_bookmarks[player_slot] = {}
+	(_local_bookmarks[player_slot] as Dictionary)[sid] = {
+		"settlement_id": sid,
+		"chapter": _chapter_idx,
+		"page": _page_idx,
+	}
+	bookmark_saved.emit(player_slot, sid, _chapter_idx, _page_idx)
+
+
+func _populate_chapters_from_book_data() -> void:
+	var chapters: Dictionary = _book_data.get("chapters", {})
+	var focus_sid: int = int(_book_data.get("settlement_id", _settlement_id))
+	var focus_name: String = String(_book_data.get("settlement_name", "Valley"))
+
+	# Chapter I: Annals of the Realm
+	var annals_rows: Array[Dictionary] = []
+	for idx in (chapters.get("annals", []) as Array).size():
+		var e_v: Variant = (chapters["annals"] as Array)[idx]
+		if not (e_v is Dictionary):
+			continue
+		var e: Dictionary = e_v
+		var eid := int(e.get("id", 0))
+		var tlbl := String(e.get("tag_label", "Annals"))
+		var body_s := String(e.get("body", e.get("text", "")))
+		var date_s := String(e.get("date", ""))
+		var pname := String(e.get("place_name", focus_name))
+		var is_wl := bool(e.get("worldline", false))
+		var why_arr: Array[String] = []
+		for w_v in e.get("why", []):
+			why_arr.append(String(w_v))
+		annals_rows.append({
+			"_row_id": "annal:%d:%d" % [eid, idx],
+			"_chapter": &"annals",
+			"event_id": eid,
+			"title": body_s,
+			"subtitle": "%s · %s" % [date_s, pname if pname != "" else "Realm"],
+			"date": date_s,
+			"tag": tlbl.to_upper() if tlbl != "" else "ANNAL",
+			"place_id": int(e.get("place", 0)),
+			"place_name": pname,
+			"is_local": int(e.get("place", 0)) == focus_sid,
+			"worldline": is_wl,
+			"body": body_s,
+			"why": why_arr,
+			"search_blob": ("%s %s %s %s %s" % [date_s, tlbl, pname, body_s, " ".join(why_arr)]).to_lower(),
+		})
+	_chapter_rows[&"annals"] = annals_rows
+
+	# Chapter II: Houses & Folk (Realms/Houses + Notable Fates)
+	var hf_rows: Array[Dictionary] = []
+	if _chronicle != null and _chronicle.has_method(&"get_realms"):
+		var realms: Array = _chronicle.get_realms()
+		for r_v in realms:
+			if not (r_v is Dictionary):
+				continue
+			var r: Dictionary = r_v
+			var rid := int(r.get("id", 0))
+			var rname := FormatLib.capitalize_first(String(r.get("name", "Realm")))
+			var leader := String(r.get("leader_name", "Council"))
+			var gov := String(r.get("government", r.get("gov", "lordship"))).replace("_", " ").capitalize()
+			var summary := "%s · Ruled by %s (%s)" % [rname, leader if leader != "" else "Local Council", gov]
+			_realms_summary.append({"id": rid, "name": rname, "leader": leader, "government": gov})
+			hf_rows.append({
+				"_row_id": "house:%d" % rid,
+				"_chapter": &"houses_folk",
+				"event_id": 0,
+				"title": rname,
+				"subtitle": "House & Realm · %s" % (leader if leader != "" else "Council"),
+				"date": String(_book_data.get("date", "")),
+				"tag": "HOUSE",
+				"place_id": focus_sid,
+				"place_name": rname,
+				"is_local": rname.to_lower() == String(_book_data.get("realm_name", "")).to_lower(),
+				"worldline": false,
+				"body": summary,
+				"details": [
+					"Realm: %s" % rname,
+					"Ruler: %s" % (leader if leader != "" else "Unclaimed"),
+					"Governance: %s" % gov,
+				],
+				"why": [],
+				"search_blob": ("%s %s %s house realm" % [rname, leader, gov]).to_lower(),
+			})
+
+	for n_v in chapters.get("notables", []):
+		if not (n_v is Dictionary):
+			continue
+		var n: Dictionary = n_v
+		var nid := int(n.get("id", 0))
+		var nm := String(n.get("name", "Notable"))
+		var role := String(n.get("role", "commoner")).replace("_", " ").capitalize()
+		var age := int(n.get("age", 25))
+		var res_nm := String(n.get("residence_name", focus_name))
+		var traits := String(n.get("trait_summary", "Balanced"))
+		var is_loc := bool(n.get("is_local", false))
+		hf_rows.append({
+			"_row_id": "notable:%d" % nid,
+			"_chapter": &"houses_folk",
+			"event_id": 0,
+			"title": nm,
+			"subtitle": "%s of %s · Age %d" % [role, res_nm, age],
+			"date": "Age %d" % age,
+			"tag": role.to_upper(),
+			"place_id": int(n.get("residence", 0)),
+			"place_name": res_nm,
+			"is_local": is_loc,
+			"worldline": bool(n.get("promoted", false)),
+			"body": "%s serves as %s in %s. Temperament: %s." % [nm, role.to_lower(), res_nm, traits],
+			"details": [
+				"Role: %s (Age %d)" % [role, age],
+				"Residence: %s%s" % [res_nm, " (Local)" if is_loc else ""],
+				"Temperament: %s" % traits,
+			],
+			"why": [],
+			"search_blob": ("%s %s %s %s" % [nm, role, res_nm, traits]).to_lower(),
+		})
+	_chapter_rows[&"houses_folk"] = hf_rows
+
+	# Chapter III: Places & Prices (8 goods + active caravans)
+	var pp_rows: Array[Dictionary] = []
+	var ledger_d: Dictionary = chapters.get("ledger", {})
+	for g_v in ledger_d.get("goods", []):
+		if not (g_v is Dictionary):
+			continue
+		var g: Dictionary = g_v
+		var tid := String(g.get("theme_id", "good"))
+		var glbl := String(g.get("label", tid.capitalize()))
+		var ratio := float(g.get("index_ratio", 1.0))
+		var band := String(g.get("band", "fair"))
+		var sym := "◆" if band == "scarce" else ("▲" if band == "dear" else ("▼" if band in ["cheap", "glut"] else "●"))
+		var shock_ev := int(g.get("last_shock_event", 0))
+		var why_lines: Array[String] = []
+		if shock_ev != 0:
+			why_lines = inspect_why(shock_ev)
+		pp_rows.append({
+			"_row_id": "good:%s" % tid,
+			"_chapter": &"places_prices",
+			"event_id": shock_ev,
+			"title": "%s — %.2f cp (%s %s)" % [glbl, float(g.get("price", 1.0)), sym, band.to_upper()],
+			"subtitle": "%s · %.2fx usual · Stock %s" % [focus_name, ratio, FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0)))))],
+			"date": String(_book_data.get("date", "")),
+			"tag": "%s %s" % [sym, band.to_upper()],
+			"place_id": focus_sid,
+			"place_name": focus_name,
+			"is_local": true,
+			"worldline": false,
+			"body": "%s trades at %.2f cp in %s (base %.2f cp, ratio %.2fx, band %s)." % [
+				glbl, float(g.get("price", 1.0)), focus_name, float(g.get("base", 1.0)), ratio, band.to_upper()
+			],
+			"details": [
+				"Storehouse Stock: %s  |  Monthly Demand: %s" % [
+					FormatLib.format_int_commas(int(round(float(g.get("stock", 0.0))))),
+					FormatLib.format_int_commas(int(round(float(g.get("demand", 0.0))))),
+				],
+				"Price Index: %.2fx base (%s %s)" % [ratio, sym, band.to_upper()],
+			],
+			"why": why_lines,
+			"search_blob": ("%s %s %s %s %s" % [glbl, tid, band, focus_name, " ".join(why_lines)]).to_lower(),
+		})
+	for c_v in ledger_d.get("caravans", []):
+		if not (c_v is Dictionary):
+			continue
+		var c: Dictionary = c_v
+		var cid := int(c.get("id", 0))
+		var orig := String(c.get("origin_name", "Road"))
+		var dest := String(c.get("dest_name", "Town"))
+		var st_s := String(c.get("status", "idle")).to_upper()
+		@warning_ignore("integer_division")
+		var pct := int(c.get("progress", 0)) / 10
+		pp_rows.append({
+			"_row_id": "caravan:%d" % (cid & 0xFFFFFFFF),
+			"_chapter": &"places_prices",
+			"event_id": 0,
+			"title": "Caravan: %s → %s" % [orig, dest],
+			"subtitle": "%s · %d%% · %d guards" % [st_s, pct, int(c.get("troops", 0))],
+			"date": st_s,
+			"tag": "CARAVAN",
+			"place_id": int(c.get("origin", 0)),
+			"place_name": orig,
+			"is_local": int(c.get("origin", 0)) == focus_sid or int(c.get("destination", 0)) == focus_sid,
+			"worldline": false,
+			"body": "Caravan travelling from %s to %s (%s, %d%% complete, %d guards at strength %.1f)." % [
+				orig, dest, st_s.to_lower(), pct, int(c.get("troops", 0)), float(c.get("guard_strength", 0.0))
+			],
+			"why": [],
+			"search_blob": ("caravan %s %s %s" % [orig, dest, st_s]).to_lower(),
+		})
+	_chapter_rows[&"places_prices"] = pp_rows
+
+	# Chapter IV: Your Deeds (Worldline deeds, Situations, per-slot Rumours)
+	var deed_rows: Array[Dictionary] = []
+	for di in (chapters.get("deeds_rumors", []) as Array).size():
+		var dr_v: Variant = (chapters["deeds_rumors"] as Array)[di]
+		if not (dr_v is Dictionary):
+			continue
+		var dr: Dictionary = dr_v
+		var ekind := String(dr.get("entry_kind", "situation"))
+		var is_wl := bool(dr.get("player_linked", false))
+		var pname := String(dr.get("place_name", focus_name))
+		var why_arr: Array[String] = []
+		for w_v in dr.get("why", []):
+			why_arr.append(String(w_v))
+		if ekind == "rumor":
+			var rtxt := String(dr.get("text", ""))
+			var rtick := int(dr.get("tick", 0))
+			deed_rows.append({
+				"_row_id": "rumor:%d:%d" % [rtick, di],
+				"_chapter": &"your_deeds",
+				"event_id": 0,
+				"title": "Overheard in %s" % pname,
+				"subtitle": "%s · Slot %d Rumour" % [FormatLib.format_tick_short(rtick), player_slot],
+				"date": FormatLib.format_tick_short(rtick),
+				"tag": "RUMOUR",
+				"place_id": int(dr.get("place", focus_sid)),
+				"place_name": pname,
+				"is_local": int(dr.get("place", focus_sid)) == focus_sid,
+				"worldline": false,
+				"body": "\"%s\"" % rtxt,
+				"why": why_arr,
+				"search_blob": ("rumour %s %s" % [pname, rtxt]).to_lower(),
+			})
+		else:
+			var st_s := String(dr.get("state", "open"))
+			var skind := String(dr.get("kind", "situation")).replace("_", " ").capitalize()
+			var days := int(dr.get("days_remaining", 0))
+			var clock_s := " · %dd left" % days if st_s == "open" and days > 0 else ""
+			var lead := why_arr[0] if not why_arr.is_empty() else ("%s in %s (%s)." % [skind, pname, st_s])
+			deed_rows.append({
+				"_row_id": "deed:%d:%d" % [int(dr.get("situation_id", 0)), di],
+				"_chapter": &"your_deeds",
+				"event_id": int(dr.get("situation_id", 0)),
+				"title": "%s — %s" % [skind, pname],
+				"subtitle": "%s%s · %s" % [st_s.to_upper(), clock_s, String(dr.get("ladder", "standard")).capitalize()],
+				"date": String(_book_data.get("date", "")),
+				"tag": "WORLDLINE" if is_wl else st_s.to_upper(),
+				"place_id": int(dr.get("place", 0)),
+				"place_name": pname,
+				"is_local": int(dr.get("place", 0)) == focus_sid,
+				"worldline": is_wl,
+				"body": lead,
+				"why": why_arr,
+				"search_blob": ("%s %s %s %s %s" % [skind, st_s, pname, lead, " ".join(why_arr)]).to_lower(),
+			})
+	_chapter_rows[&"your_deeds"] = deed_rows
+
+
+func _rebuild_filtered_rows() -> void:
+	_filtered_rows.clear()
+	var cid := get_chapter_id()
+	var all_r: Array = _chapter_rows.get(cid, [])
+	var q_low := _search_query.to_lower()
+	for r_v in all_r:
+		if not (r_v is Dictionary):
+			continue
+		var r: Dictionary = r_v
+		if _filter_mode == &"worldline" and not bool(r.get("worldline", false)):
+			continue
+		if _filter_mode == &"local" and not bool(r.get("is_local", false)):
+			continue
+		if q_low != "" and not String(r.get("search_blob", "")).contains(q_low):
+			continue
+		_filtered_rows.append(r)
+	_page_idx = clampi(_page_idx, 0, maxi(0, get_page_count() - 1))
+	_resolve_selected_entry()
+
+
+func _resolve_selected_entry() -> void:
+	_selected_entry = {}
+	if _filtered_rows.is_empty():
+		_selected_row_id = ""
+		return
+	for r: Dictionary in _filtered_rows:
+		if String(r.get("_row_id", "")) == _selected_row_id:
+			_selected_entry = r
+			return
+	var start := _page_idx * ITEMS_PER_PAGE
+	var pick := clampi(start, 0, _filtered_rows.size() - 1)
+	_selected_entry = _filtered_rows[pick]
+	_selected_row_id = String(_selected_entry.get("_row_id", ""))
+
+
+# ------------------------------------------------------------------------------
+# UI construction & rendering
+# ------------------------------------------------------------------------------
+
+func _effective_viewport_h() -> int:
+	if viewport_h_override > 0:
+		return viewport_h_override
+	var vp := get_viewport()
+	if vp != null:
+		var sz := vp.get_visible_rect().size
+		if sz.y > 0.0:
+			return int(round(sz.y))
+	return 900
+
+
+func _ensure_ui() -> void:
+	if _ui_built:
+		return
+	_ui_built = true
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	_frame = PanelContainer.new()
+	_frame.name = "ChronicleFrame"
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.rotation = 0.0
+	add_child(_frame)
+
+	var root_v := VBoxContainer.new()
+	root_v.name = "ChronicleColumn"
+	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_v.add_theme_constant_override("separation", 6)
+	_frame.add_child(root_v)
+
+	# Header eyebrow + Slot Bookmark badge
+	var hdr_top := HBoxContainer.new()
+	hdr_top.add_theme_constant_override("separation", 8)
+	root_v.add_child(hdr_top)
+
+	_eyebrow_lbl = Label.new()
+	_eyebrow_lbl.name = "ChronicleEyebrow"
+	_eyebrow_lbl.theme_type_variation = "SectionLabel"
+	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow_lbl.clip_text = true
+	hdr_top.add_child(_eyebrow_lbl)
+
+	_bookmark_lbl = Label.new()
+	_bookmark_lbl.name = "BookmarkBadge"
+	_bookmark_lbl.theme_type_variation = "SectionLabel"
+	_bookmark_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hdr_top.add_child(_bookmark_lbl)
+
+	_title_lbl = Label.new()
+	_title_lbl.name = "ChronicleTitle"
+	_title_lbl.theme_type_variation = "TitleLabel"
+	_title_lbl.text = tr_key("ui.chron.title_fallback")
+	_title_lbl.clip_text = true
+	root_v.add_child(_title_lbl)
+
+	_vitals_lbl = Label.new()
+	_vitals_lbl.name = "SettlementVitals"
+	_vitals_lbl.theme_type_variation = "SubtitleLabel"
+	_vitals_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root_v.add_child(_vitals_lbl)
+
+	_error_panel = PanelContainer.new()
+	_error_panel.name = "ErrorBanner"
+	_error_panel.theme_type_variation = "InnerRecessPanel"
+	_error_panel.visible = false
+	root_v.add_child(_error_panel)
+
+	_error_lbl = Label.new()
+	_error_lbl.name = "ErrorText"
+	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_panel.add_child(_error_lbl)
+
+	# 4 Chapter tabs
+	var tab_row := HBoxContainer.new()
+	tab_row.name = "ChapterTabs"
+	tab_row.add_theme_constant_override("separation", 5)
+	root_v.add_child(tab_row)
+
+	_chapter_buttons.clear()
+	for ci in CHAPTER_ORDER.size():
+		var cb := Button.new()
+		cb.name = "ChapterTab_%s" % String(CHAPTER_ORDER[ci])
+		cb.text = CHAPTER_SHORT_LABELS[ci]
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cb.clip_text = true
+		cb.pressed.connect(set_chapter.bind(ci))
+		tab_row.add_child(cb)
+		_chapter_buttons.append(cb)
+
+	# Search & Filter toolbar
+	var search_row := HBoxContainer.new()
+	search_row.name = "SearchFilterBar"
+	search_row.add_theme_constant_override("separation", 6)
+	root_v.add_child(search_row)
+
+	_search_edit = LineEdit.new()
+	_search_edit.name = "ChronicleSearchInput"
+	_search_edit.placeholder_text = tr_key("ui.chron.search_placeholder")
+	_search_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_search_edit.text_changed.connect(func(nt: String) -> void:
+		if not _syncing_search:
+			set_search_query(nt)
+	)
+	search_row.add_child(_search_edit)
+
+	_filter_btn = Button.new()
+	_filter_btn.name = "FilterCycleBtn"
+	_filter_btn.text = "FILTER: ALL"
+	_filter_btn.pressed.connect(cycle_filter_mode)
+	search_row.add_child(_filter_btn)
+
+	_clear_btn = Button.new()
+	_clear_btn.name = "ClearSearchBtn"
+	_clear_btn.text = "CLEAR"
+	_clear_btn.pressed.connect(func() -> void:
+		_filter_mode = &"all"
+		set_search_query("")
+	)
+	search_row.add_child(_clear_btn)
+
+	root_v.add_child(HSeparator.new())
+
+	# Two-folio spread: Left Chapter Entries + Pagination | Right Inspector & Why? Causal Chain
+	var spread := HBoxContainer.new()
+	spread.name = "ChronicleSpread"
+	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spread.add_theme_constant_override("separation", 12)
+	root_v.add_child(spread)
+
+	var left_v := VBoxContainer.new()
+	left_v.name = "LeftFolio"
+	left_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_v.size_flags_stretch_ratio = 1.0
+	left_v.add_theme_constant_override("separation", 4)
+	spread.add_child(left_v)
+
+	_left_sec_lbl = Label.new()
+	_left_sec_lbl.name = "ChapterHeading"
+	_left_sec_lbl.theme_type_variation = "SectionLabel"
+	left_v.add_child(_left_sec_lbl)
+
+	_left_scroll = ScrollContainer.new()
+	_left_scroll.name = "FolioListScroll"
+	_left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left_v.add_child(_left_scroll)
+
+	_left_list = VBoxContainer.new()
+	_left_list.name = "FolioEntries"
+	_left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_left_list.add_theme_constant_override("separation", 4)
+	_left_scroll.add_child(_left_list)
+
+	# Pagination footer
+	var pag := HBoxContainer.new()
+	pag.name = "PaginationRow"
+	pag.add_theme_constant_override("separation", 6)
+	left_v.add_child(pag)
+
+	_prev_btn = Button.new()
+	_prev_btn.name = "PrevFolioBtn"
+	_prev_btn.text = tr_key("ui.chron.prev")
+	_prev_btn.pressed.connect(prev_page)
+	pag.add_child(_prev_btn)
+
+	_folio_lbl = Label.new()
+	_folio_lbl.name = "FolioCounter"
+	_folio_lbl.theme_type_variation = "SectionLabel"
+	_folio_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_folio_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_folio_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	pag.add_child(_folio_lbl)
+
+	_next_btn = Button.new()
+	_next_btn.name = "NextFolioBtn"
+	_next_btn.text = tr_key("ui.chron.next")
+	_next_btn.pressed.connect(next_page)
+	pag.add_child(_next_btn)
+
+	# Right pane: Entry & Causal Chain (WHY?) Inspector
+	_right_panel = PanelContainer.new()
+	_right_panel.name = "WhyInspectorPanel"
+	_right_panel.theme_type_variation = "InnerRecessPanel"
+	_right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_panel.size_flags_stretch_ratio = 1.08
+	_right_panel.rotation = 0.0
+	spread.add_child(_right_panel)
+
+	_right_scroll = ScrollContainer.new()
+	_right_scroll.name = "WhyInspectorScroll"
+	_right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_right_panel.add_child(_right_scroll)
+
+	_right_box = VBoxContainer.new()
+	_right_box.name = "WhyInspectorBody"
+	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_right_box.add_theme_constant_override("separation", 4)
+	_right_scroll.add_child(_right_box)
+
+
+func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
+	if active_theme == null:
+		return
+	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
+		if sb != null:
+			var dup: StyleBox = sb.duplicate()
+			dup.content_margin_left = px_h
+			dup.content_margin_right = px_h
+			dup.content_margin_top = px_v
+			dup.content_margin_bottom = px_v
+			btn.add_theme_stylebox_override(st, dup)
+
+
+func _clear_box(box: Node) -> void:
+	for ch in box.get_children():
+		box.remove_child(ch)
+		ch.queue_free()
+
+
+func _sync_error_banner() -> void:
+	if not _ui_built:
+		return
+	_error_panel.visible = _error_message != ""
+	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+
+
+func _render_all() -> void:
+	if not _ui_built:
+		return
+	_sync_error_banner()
+
+	var skin_label := String(active_spec.get("display_name", active_skin_id)).to_upper()
+	var reg_label := String(active_spec.get("register", "whimsical")).to_upper()
+	_eyebrow_lbl.text = "CHRONICLE · %s · %s" % [skin_label, reg_label]
+	_bookmark_lbl.text = "SLOT %d · BOOKMARK CH.%d P.%d" % [player_slot, _chapter_idx + 1, _page_idx + 1]
+
+	if _book_data.is_empty():
+		_title_lbl.text = tr_key("ui.chron.title_fallback")
+		_vitals_lbl.text = tr_key("ui.chron.empty_chronicle")
+	else:
+		var sname := String(_book_data.get("settlement_name", "Realm"))
+		var rname := String(_book_data.get("realm_name", "Independent"))
+		_title_lbl.text = "Chronicle of %s" % sname
+		var flags: Array[String] = []
+		if bool(_book_data.get("famine", false)):
+			flags.append("[! FAMINE]")
+		if bool(_book_data.get("fire", false)):
+			flags.append("[! FIRE]")
+		var flag_s := ("  ·  " + " ".join(flags)) if not flags.is_empty() else ""
+		_vitals_lbl.text = "%s  ·  %s  ·  Pop %s  ·  Food %.0f%%  ·  Unrest %.0f%%%s" % [
+			rname,
+			String(_book_data.get("date", "")),
+			FormatLib.format_int_commas(int(_book_data.get("population", 0))),
+			float(_book_data.get("food_security", 1.0)) * 100.0,
+			float(_book_data.get("unrest", 0.0)) * 100.0,
+			flag_s,
+		]
+
+	var tab_sz: int = clampi(SkinLib.label_font_size(_effective_viewport_h(), text_scale) - 1, 9, 13)
+	for ci in _chapter_buttons.size():
+		var cb: Button = _chapter_buttons[ci]
+		cb.theme_type_variation = "PrimaryButton" if ci == _chapter_idx else ""
+		cb.add_theme_font_size_override("font_size", tab_sz)
+		_apply_compact_btn(cb, 5, 4)
+
+	_filter_btn.text = "FILTER: %s" % String(_filter_mode).to_upper()
+	_filter_btn.theme_type_variation = "PrimaryButton" if _filter_mode != &"all" else ""
+	_filter_btn.add_theme_font_size_override("font_size", tab_sz)
+	_clear_btn.add_theme_font_size_override("font_size", tab_sz)
+	_apply_compact_btn(_filter_btn, 7, 4)
+	_apply_compact_btn(_clear_btn, 7, 4)
+	_apply_compact_btn(_prev_btn, 8, 4)
+	_apply_compact_btn(_next_btn, 8, 4)
+
+	if _search_edit != null and not active_spec.is_empty():
+		var ink_c: Color = active_spec.get("ink_color", Color.html("#221e1a"))
+		var muted_c: Color = active_spec.get("muted_ink_color", Color.html("#4a3826"))
+		_search_edit.add_theme_color_override("font_color", ink_c)
+		_search_edit.add_theme_color_override("font_placeholder_color", muted_c)
+		_search_edit.add_theme_color_override("caret_color", ink_c)
+
+	_render_entry_list()
+	_render_inspector()
+
+
+func _render_entry_list() -> void:
+	_clear_box(_left_list)
+	_left_sec_lbl.text = "%s (%d)" % [CHAPTER_LABELS[_chapter_idx].to_upper(), _filtered_rows.size()]
+
+	var total_pages := get_page_count()
+	_folio_lbl.text = "FOLIO %d / %d" % [_page_idx + 1, total_pages]
+	_prev_btn.disabled = (_page_idx <= 0)
+	_next_btn.disabled = (_page_idx >= total_pages - 1)
+
+	if _book_data.is_empty():
+		var el := Label.new()
+		el.name = "EmptyChronicleLabel"
+		el.theme_type_variation = "SubtitleLabel"
+		el.text = tr_key("ui.chron.empty_chronicle")
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_left_list.add_child(el)
+		return
+
+	if _filtered_rows.is_empty():
+		var ef := Label.new()
+		ef.name = "EmptyFilterLabel"
+		ef.theme_type_variation = "SubtitleLabel"
+		ef.text = tr_key("ui.chron.empty_search") if (_search_query != "" or _filter_mode != &"all") else tr_key("ui.chron.empty_chapter")
+		ef.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_left_list.add_child(ef)
+		return
+
+	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
+	var body_sz: int = maxi(13, active_theme.default_font_size - 1) if active_theme != null else 14
+	var start := _page_idx * ITEMS_PER_PAGE
+	var end := mini(_filtered_rows.size(), start + ITEMS_PER_PAGE)
+	for i in range(start, end):
+		var r: Dictionary = _filtered_rows[i]
+		var rid := String(r.get("_row_id", ""))
+		var is_sel := (rid == _selected_row_id)
+		var wl_mark := "★ [WORLDLINE] " if bool(r.get("worldline", false)) else ""
+		var tag_s := String(r.get("tag", ""))
+		var title_s := String(r.get("title", ""))
+		if title_s.length() > 74:
+			title_s = title_s.substr(0, 71) + "..."
+		var btn := Button.new()
+		btn.name = "ChronRow_%d" % i
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
+		if body_font != null:
+			btn.add_theme_font_override("font", body_font)
+		btn.add_theme_font_size_override("font_size", body_sz)
+		_apply_compact_btn(btn, 8, 5)
+		btn.text = "%s[%s] %s" % [wl_mark, tag_s, title_s]
+		btn.pressed.connect(select_entry_by_id.bind(rid))
+		_left_list.add_child(btn)
+
+
+func _render_inspector() -> void:
+	_clear_box(_right_box)
+	if _selected_entry.is_empty():
+		var el := Label.new()
+		el.theme_type_variation = "SubtitleLabel"
+		el.text = tr_key("ui.chron.empty_selection")
+		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(el)
+		return
+
+	var is_wl := bool(_selected_entry.get("worldline", false))
+	var tag_s := String(_selected_entry.get("tag", "RECORD"))
+	var wl_badge := " · ★ WORLDLINE DEED" if is_wl else ""
+	var hdr := Label.new()
+	hdr.theme_type_variation = "SectionLabel"
+	hdr.text = "%s%s" % [tag_s, wl_badge]
+	_right_box.add_child(hdr)
+
+	var t_lbl := Label.new()
+	t_lbl.name = "InspectorTitle"
+	t_lbl.theme_type_variation = "TitleLabel"
+	t_lbl.text = String(_selected_entry.get("title", ""))
+	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_right_box.add_child(t_lbl)
+
+	var sub_lbl := Label.new()
+	sub_lbl.theme_type_variation = "SubtitleLabel"
+	sub_lbl.text = String(_selected_entry.get("subtitle", ""))
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_right_box.add_child(sub_lbl)
+
+	_right_box.add_child(HSeparator.new())
+
+	var title_txt := String(_selected_entry.get("title", ""))
+	var body_txt := String(_selected_entry.get("body", ""))
+	if body_txt != "" and body_txt != title_txt:
+		var body_lbl := Label.new()
+		body_lbl.text = body_txt
+		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(body_lbl)
+	elif body_txt != "":
+		var ctx_lbl := Label.new()
+		var place_nm := String(_selected_entry.get("place_name", "the Realm"))
+		var date_s := String(_selected_entry.get("date", ""))
+		ctx_lbl.text = "Inked in the annals of %s (%s). Inspect the causal lineage below to trace how this came to pass." % [
+			place_nm if place_nm != "" else "the Realm",
+			date_s if date_s != "" else "current year",
+		]
+		ctx_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(ctx_lbl)
+
+	var details: Array = _selected_entry.get("details", []) if _selected_entry.get("details") is Array else []
+	for d_v in details:
+		var dl := Label.new()
+		dl.text = "• " + String(d_v)
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(dl)
+
+	# Causal Chain (WHY?) section
+	_right_box.add_child(HSeparator.new())
+	var why_hdr := Label.new()
+	why_hdr.name = "WhyHeader"
+	why_hdr.theme_type_variation = "SectionLabel"
+	why_hdr.text = tr_key("ui.chron.sec_why")
+	_right_box.add_child(why_hdr)
+
+	var why_chain: Array[String] = get_selected_why_chain()
+	if why_chain.is_empty():
+		var root_l := Label.new()
+		root_l.theme_type_variation = "SubtitleLabel"
+		root_l.text = tr_key("ui.chron.why_root")
+		root_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_right_box.add_child(root_l)
+	else:
+		for wi in mini(6, why_chain.size()):
+			var prefix := "◆ " if wi == 0 else "  ↳ Cause %d: " % wi
+			var wl := Label.new()
+			wl.name = "WhyStep_%d" % wi
+			wl.theme_type_variation = "" if wi == 0 else "SubtitleLabel"
+			wl.text = prefix + why_chain[wi]
+			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_right_box.add_child(wl)

@@ -1,0 +1,850 @@
+class_name OnboardingOverlay
+extends Control
+## G-32 First-Arrival Literary Onboarding Overlay (docs/OPENING.md §3, docs/GAPS.md G-32, docs/UI_STYLE.md §2–§4).
+##
+## Non-intrusive, literary, dismissible per-slot arrival guidance built around the real pre-ripened
+## first-10-minutes arc (no tutorial level, never blocks movement, never steals keyboard focus):
+##   Beat 0 — arrival_hearth    : Dusk at the threshold & loud notables in the common room
+##   Beat 1 — personal_tie      : The person who already knows your face (uses real Opening.apply hook!)
+##   Beat 2 — boiling_situation : Trouble turning on a clock; Journal & Satchel
+##   Beat 3 — dark_poi_world    : Cold iron on the hill, MatterSim toys, Map & Chronicle
+##   Beat 4 — first_deed        : One deed the town will talk about tomorrow
+## Plus one-shot G-32 contextual hints (`first_fire`, `first_theft`, `first_locked_door`, `first_craft`,
+## `first_dark_place`), each shown at most once per slot and individually or globally dismissible.
+##
+## Strictly MULTIPLAYER_READY:
+##   - Every slot's step index, completed actions, dismissal flag, custom hook, and shown hints are
+##     stored strictly per `slot: int` (ZERO player singletons).
+##   - Respects ClientPrefsStore (`accessibility.text_size`, `motion_reduction`, `colour_blind_cues`)
+##     and optional InputBinder for live per-slot keybind labels.
+##   - Auto-hides cleanly whenever dialogue, pause, or modal screens are open.
+##   - Root uses MOUSE_FILTER_IGNORE & FOCUS_NONE (zero children accept keyboard focus).
+
+signal step_changed(slot: int, step_index: int, beat_id: String)
+signal action_recorded(slot: int, action_id: String, advanced: bool)
+signal onboarding_completed(slot: int)
+signal onboarding_dismissed(slot: int)
+signal contextual_hint_shown(slot: int, hint_id: String)
+
+const SkinLib := preload("res://ui/ui_skin.gd")
+
+const SCHEMA_VERSION := 1
+const MAX_SLOT := 254
+
+## Five literary first-arrival beats aligned directly with docs/OPENING.md §3.
+const ARRIVAL_BEATS: Array[Dictionary] = [
+	{
+		"id": "arrival_hearth",
+		"eyebrow": "FIRST EVENING · ARRIVAL",
+		"title": "A Warm Door Before the Holiday",
+		"body": "Dusk settles over the yard, and the common room is already loud with dice, song, and hearth-smoke. Watch a moment — folk here tell you who they are before you ask.",
+		"hint_template": "◆ Walk the room ({move}) and listen to the tables.",
+		"actions": ["move", "look_around", "enter_inn", "hear_bark", "arrival_hearth"],
+	},
+	{
+		"id": "personal_tie",
+		"eyebrow": "FIRST EVENING · PERSONAL TIE",
+		"title": "Someone Knows Your Face",
+		"body": "One soul in this hall already carries a thread from your past — a kin-name, an unpaid tally, or a brass compass glinting on a table. Speak before the night turns.",
+		"hint_template": "◆ Approach a notable and speak ({interact}).",
+		"actions": ["talk", "interact", "dialogue_open", "meet_tie", "personal_tie"],
+	},
+	{
+		"id": "boiling_situation",
+		"eyebrow": "FIRST EVENING · THINGS OWED",
+		"title": "Trouble Turns on a Clock",
+		"body": "Drink runs dear because the east road has gone quiet. Every promise and rumour you gather stays in your journal — and every trouble keeps ticking whether you answer it or not.",
+		"hint_template": "◆ Check your Journal ({open_journal}) or Satchel ({open_inventory}).",
+		"actions": ["open_journal", "open_inventory", "accept_quest", "hear_rumour", "boiling_situation"],
+	},
+	{
+		"id": "dark_poi_world",
+		"eyebrow": "FIRST EVENING · THE REALM",
+		"title": "Cold Iron on the Hill",
+		"body": "Beyond the warm thatch and well-yard stands the gibbet on the ridge, where cold light keeps a grimmer ledger. Fire catches dry straw, water quenches flame, and the realm remembers.",
+		"hint_template": "◆ Inspect the Map ({open_map}) or Chronicle ({open_chronicle}).",
+		"actions": ["open_map", "open_chronicle", "inspect_dark_poi", "poke_matter", "dark_poi_world"],
+	},
+	{
+		"id": "first_deed",
+		"eyebrow": "FIRST EVENING · TOMORROW'S TALK",
+		"title": "Give the Town Something to Remember",
+		"body": "Forge a blade, strike a wager, answer an errand, or test an unguarded purse. Whatever you dare under watchful eyes becomes a deed — by tomorrow's dusk, strangers will name you for it.",
+		"hint_template": "◆ Forge ({craft}) or commit one deed, then rest ({rest_wait}) to hear the aftermath.",
+		"actions": ["submit_deed", "first_deed", "craft", "craft_item", "complete_quest", "steal", "rest_wait"],
+	},
+]
+
+## One-shot G-32 contextual hints shown once per slot when triggered by world events.
+const CONTEXTUAL_HINTS: Dictionary = {
+	"first_fire": {
+		"id": "first_fire",
+		"eyebrow": "MATTER & HEARTH · NOTE",
+		"title": "Fire Spreads by Material",
+		"body": "Dry thatch, oil, and timber catch quickly; water or cold stone stops a blaze. Watchers remember who struck the spark.",
+		"hint": "◆ Flame leaves scorch and blame — douse with water or step back.",
+	},
+	"first_theft": {
+		"id": "first_theft",
+		"eyebrow": "WITNESS & LAW · NOTE",
+		"title": "Eyes in the Room",
+		"body": "Owned purses and strongboxes carry their holder's mark. Anyone with a line of sight carries word of a theft to the watch by morning.",
+		"hint": "◆ Crouch ({crouch}) out of sight; honest traders refuse stolen marks.",
+	},
+	"first_locked_door": {
+		"id": "first_locked_door",
+		"eyebrow": "LOCKS & KEYS · NOTE",
+		"title": "Iron Has Two Answers",
+		"body": "Every locked chest or door belongs to someone nearby who carries its key. Picks work quietly; breaking timber draws the whole street.",
+		"hint": "◆ Find the holder's key, pick the tumbler, or seek another way in.",
+	},
+	"first_craft": {
+		"id": "first_craft",
+		"eyebrow": "BENCH & ANVIL · NOTE",
+		"title": "Metal Remembers the Heat",
+		"body": "Material purity, forge heat, quench medium, and culture style shape weight, edge, and quirks — and stamp your Maker's Tag for good.",
+		"hint": "◆ Every forged piece carries its full provenance into your satchel.",
+	},
+	"first_dark_place": {
+		"id": "first_dark_place",
+		"eyebrow": "COLD LIGHT · NOTE",
+		"title": "Beyond the Hearth's Glow",
+		"body": "Crypts, gallows, and blighted hollows answer to cold iron rather than warm vellum. Bring light, mind your footing, and watch for traps.",
+		"hint": "◆ Dark places override local custom — tread softly.",
+	},
+}
+
+var player_slot: int = 0
+var text_scale: float = 1.0
+var motion_reduced: bool = false
+var colour_blind_mode: String = "off"
+var dark_override: bool = false
+var use_rot_ground: bool = false
+var viewport_h_override: int = 0
+var embed_mode: bool = false
+var storage_dir: String = "user://"
+
+var active_skin_id: String = "neutral"
+var active_theme: Theme = null
+var active_spec: Dictionary = {}
+
+var _prefs_store: ClientPrefsStore = null
+var _input_binder: InputBinder = null
+var _connected_host: Control = null
+
+# Strictly per-slot state: slot (int) -> Dictionary
+var _slots: Dictionary = {}
+# Suppression reasons active on this overlay instance: reason (StringName) -> true
+var _suppressions: Dictionary = {}
+
+var _ui_built: bool = false
+var _anchor_box: Control
+var _card: PanelContainer
+var _eyebrow_lbl: Label
+var _progress_lbl: Label
+var _title_lbl: Label
+var _body_lbl: Label
+var _hint_lbl: Label
+var _next_btn: Button
+var _dismiss_btn: Button
+
+
+func _ready() -> void:
+	name = "OnboardingOverlay"
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_NONE
+	rotation = 0.0
+	_ensure_ui()
+	_ensure_slot(player_slot)
+	_sync_from_prefs(player_slot)
+	_refresh_theme()
+	_layout()
+	_render_slot()
+
+
+static func is_valid_slot(slot: int) -> bool:
+	return slot >= 0 and slot <= MAX_SLOT
+
+
+static func beat_count() -> int:
+	return ARRIVAL_BEATS.size()
+
+
+## Binds this overlay to display `slot` with optional ClientPrefsStore, InputBinder, and Opening hook.
+func bind_slot(
+	slot: int,
+	prefs_store: ClientPrefsStore = null,
+	input_binder: InputBinder = null,
+	opening_hook: String = "",
+	custom_storage_dir: String = ""
+) -> void:
+	if not is_valid_slot(slot):
+		return
+	player_slot = slot
+	if prefs_store != null:
+		_prefs_store = prefs_store
+	if input_binder != null:
+		_input_binder = input_binder
+	if custom_storage_dir != "":
+		storage_dir = custom_storage_dir
+	var st := _ensure_slot(slot)
+	if opening_hook.strip_edges() != "":
+		st["opening_hook"] = opening_hook.strip_edges()
+	_ensure_ui()
+	_sync_from_prefs(slot)
+	_refresh_theme()
+	_layout()
+	_render_slot()
+
+
+func set_display_slot(slot: int) -> void:
+	if not is_valid_slot(slot):
+		return
+	player_slot = slot
+	_ensure_slot(slot)
+	_sync_from_prefs(slot)
+	_refresh_theme()
+	_render_slot()
+
+
+func set_opening_hook(slot: int, hook_sentence: String) -> void:
+	if not is_valid_slot(slot):
+		return
+	var st := _ensure_slot(slot)
+	st["opening_hook"] = hook_sentence.strip_edges()
+	if slot == player_slot:
+		_render_slot()
+
+
+func set_dark_override(dark_on: bool, rot_on: bool = false) -> void:
+	dark_override = dark_on
+	use_rot_ground = rot_on and dark_on
+	_refresh_theme()
+	_render_slot()
+
+
+## Connects automatically to a PlayerScreensHost so opening ANY modal screen hides onboarding cleanly.
+func connect_screens_host(host: Control) -> void:
+	if _connected_host == host or host == null:
+		return
+	_connected_host = host
+	if host.has_signal(&"screen_opened"):
+		host.connect(&"screen_opened", func(sl: int, _sid: StringName) -> void:
+			if sl == player_slot:
+				set_modal_open(true)
+		)
+	if host.has_signal(&"screen_closed"):
+		host.connect(&"screen_closed", func(sl: int, _prev: StringName) -> void:
+			if sl == player_slot:
+				set_modal_open(false)
+		)
+	if host.has_method(&"is_open"):
+		set_modal_open(bool(host.call(&"is_open")))
+
+
+# ------------------------------------------------------------------------------
+# Auto-hide suppression controls (dialogue / pause / modal)
+# ------------------------------------------------------------------------------
+
+func set_suppressed_reason(reason: StringName, active: bool) -> void:
+	if active:
+		_suppressions[reason] = true
+	else:
+		_suppressions.erase(reason)
+	_sync_visibility()
+
+
+func set_dialogue_open(open_now: bool) -> void:
+	set_suppressed_reason(&"dialogue", open_now)
+
+
+func set_pause_open(open_now: bool) -> void:
+	set_suppressed_reason(&"pause", open_now)
+
+
+func set_modal_open(open_now: bool) -> void:
+	set_suppressed_reason(&"modal", open_now)
+
+
+func is_suppressed() -> bool:
+	return not _suppressions.is_empty()
+
+
+func is_effectively_visible(slot: int = -1) -> bool:
+	var sl := player_slot if slot < 0 else slot
+	if not is_valid_slot(sl):
+		return false
+	if is_suppressed():
+		return false
+	var st := _ensure_slot(sl)
+	if bool(st["dismissed"]):
+		return false
+	if String(st["active_contextual_hint"]) != "":
+		return true
+	return not bool(st["completed"])
+
+
+# ------------------------------------------------------------------------------
+# Core per-slot onboarding progression API (G-32)
+# ------------------------------------------------------------------------------
+
+## Dismisses all remaining onboarding prompts and future contextual hints for `slot`.
+func dismiss_all(slot: int) -> void:
+	if not is_valid_slot(slot):
+		return
+	var st := _ensure_slot(slot)
+	st["dismissed"] = true
+	st["active_contextual_hint"] = ""
+	if slot == player_slot:
+		_render_slot()
+	onboarding_dismissed.emit(slot)
+
+
+## Restores onboarding prompts for `slot` (e.g. if a player opts to replay arrival hints).
+func reset_slot(slot: int) -> void:
+	if not is_valid_slot(slot):
+		return
+	var hook := ""
+	if _slots.has(slot):
+		hook = String((_slots[slot] as Dictionary).get("opening_hook", ""))
+	_slots.erase(slot)
+	var st := _ensure_slot(slot)
+	st["opening_hook"] = hook
+	if slot == player_slot:
+		_render_slot()
+
+
+## Advances `slot` cleanly to the next arrival beat (or clears active contextual hint first).
+## Returns the new step index (0..N-1), or -1 if onboarding is now complete or dismissed.
+func advance_step(slot: int) -> int:
+	if not is_valid_slot(slot):
+		return -1
+	var st := _ensure_slot(slot)
+	if bool(st["dismissed"]):
+		return -1
+	if String(st["active_contextual_hint"]) != "":
+		st["active_contextual_hint"] = ""
+		if slot == player_slot:
+			_render_slot()
+		return -1 if bool(st["completed"]) else int(st["step_index"])
+	if bool(st["completed"]):
+		return -1
+	var next_idx: int = int(st["step_index"]) + 1
+	if next_idx >= ARRIVAL_BEATS.size():
+		st["step_index"] = ARRIVAL_BEATS.size()
+		st["completed"] = true
+		if slot == player_slot:
+			_render_slot()
+		onboarding_completed.emit(slot)
+		return -1
+	st["step_index"] = next_idx
+	if slot == player_slot:
+		_render_slot()
+	var beat_id := String(ARRIVAL_BEATS[next_idx]["id"])
+	step_changed.emit(slot, next_idx, beat_id)
+	return next_idx
+
+
+## Records a player action for `slot`. If it satisfies the current beat's goal, advances automatically!
+## Also triggers a one-shot contextual hint if `action_id` matches a contextual hint key.
+func record_action(slot: int, action_id: String) -> bool:
+	if not is_valid_slot(slot):
+		return false
+	var act := action_id.strip_edges().to_lower()
+	if act == "":
+		return false
+	var st := _ensure_slot(slot)
+	var rec_map: Dictionary = st["recorded_actions"]
+	rec_map[act] = true
+
+	var advanced := false
+	if not bool(st["dismissed"]) and not bool(st["completed"]):
+		var cur_idx: int = int(st["step_index"])
+		if cur_idx >= 0 and cur_idx < ARRIVAL_BEATS.size():
+			var beat: Dictionary = ARRIVAL_BEATS[cur_idx]
+			var accepts: Array = beat.get("actions", [])
+			if act in accepts:
+				advance_step(slot)
+				advanced = true
+
+	if CONTEXTUAL_HINTS.has(act):
+		trigger_contextual_hint(slot, act)
+
+	action_recorded.emit(slot, act, advanced)
+	return advanced
+
+
+## Triggers a one-shot G-32 contextual hint for `slot` (shown at most once per slot unless reset).
+func trigger_contextual_hint(slot: int, hint_id: String) -> bool:
+	if not is_valid_slot(slot):
+		return false
+	var hid := hint_id.strip_edges().to_lower()
+	if not CONTEXTUAL_HINTS.has(hid):
+		return false
+	var st := _ensure_slot(slot)
+	if bool(st["dismissed"]):
+		return false
+	var seen: Dictionary = st["seen_hints"]
+	if seen.has(hid):
+		return false
+	seen[hid] = true
+	st["active_contextual_hint"] = hid
+	if slot == player_slot:
+		_render_slot()
+	contextual_hint_shown.emit(slot, hid)
+	return true
+
+
+func dismiss_contextual_hint(slot: int) -> void:
+	if not is_valid_slot(slot):
+		return
+	var st := _ensure_slot(slot)
+	if String(st["active_contextual_hint"]) != "":
+		st["active_contextual_hint"] = ""
+		if slot == player_slot:
+			_render_slot()
+
+
+# ------------------------------------------------------------------------------
+# Read-only per-slot queries & lossless persistence
+# ------------------------------------------------------------------------------
+
+func get_step_index(slot: int) -> int:
+	if not is_valid_slot(slot):
+		return -1
+	var st := _ensure_slot(slot)
+	if bool(st["completed"]):
+		return ARRIVAL_BEATS.size()
+	return int(st["step_index"])
+
+
+func get_current_beat(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {}
+	var st := _ensure_slot(slot)
+	if bool(st["dismissed"]):
+		return {}
+	var chid := String(st["active_contextual_hint"])
+	if chid != "" and CONTEXTUAL_HINTS.has(chid):
+		var hcopy: Dictionary = (CONTEXTUAL_HINTS[chid] as Dictionary).duplicate(true)
+		hcopy["is_contextual"] = true
+		hcopy["hint_resolved"] = _resolve_key_tokens(slot, String(hcopy.get("hint", "")))
+		return hcopy
+	if bool(st["completed"]):
+		return {}
+	var idx: int = clampi(int(st["step_index"]), 0, ARRIVAL_BEATS.size() - 1)
+	var beat: Dictionary = ARRIVAL_BEATS[idx].duplicate(true)
+	beat["step_index"] = idx
+	beat["step_count"] = ARRIVAL_BEATS.size()
+	beat["is_contextual"] = false
+	# Inject real Opening.apply personal-tie hook sentence when present on Beat 1!
+	if String(beat["id"]) == "personal_tie" and String(st["opening_hook"]) != "":
+		beat["body"] = "%s Speak with them before the evening turns." % String(st["opening_hook"])
+	beat["hint_resolved"] = _resolve_key_tokens(slot, String(beat.get("hint_template", "")))
+	return beat
+
+
+func is_dismissed(slot: int) -> bool:
+	if not is_valid_slot(slot):
+		return true
+	return bool(_ensure_slot(slot)["dismissed"])
+
+
+func is_completed(slot: int) -> bool:
+	if not is_valid_slot(slot):
+		return true
+	return bool(_ensure_slot(slot)["completed"])
+
+
+func has_seen_hint(slot: int, hint_id: String) -> bool:
+	if not is_valid_slot(slot):
+		return false
+	return (_ensure_slot(slot)["seen_hints"] as Dictionary).has(hint_id.strip_edges().to_lower())
+
+
+func to_slot_dict(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {}
+	var st := _ensure_slot(slot)
+	var acts: Array[String] = []
+	for k in (st["recorded_actions"] as Dictionary).keys():
+		acts.append(String(k))
+	acts.sort()
+	var hints: Array[String] = []
+	for k2 in (st["seen_hints"] as Dictionary).keys():
+		hints.append(String(k2))
+	hints.sort()
+	return {
+		"schema_version": SCHEMA_VERSION,
+		"slot": slot,
+		"step_index": int(st["step_index"]),
+		"completed": bool(st["completed"]),
+		"dismissed": bool(st["dismissed"]),
+		"opening_hook": String(st["opening_hook"]),
+		"active_contextual_hint": String(st["active_contextual_hint"]),
+		"recorded_actions": acts,
+		"seen_hints": hints,
+	}
+
+
+func from_slot_dict(slot: int, d: Variant) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid slot %d" % slot}
+	if not (d is Dictionary):
+		return {"ok": false, "error": "onboarding state must be Dictionary"}
+	var dd: Dictionary = d
+	var st := _ensure_slot(slot)
+	st["step_index"] = clampi(int(dd.get("step_index", 0)), 0, ARRIVAL_BEATS.size())
+	st["completed"] = bool(dd.get("completed", int(st["step_index"]) >= ARRIVAL_BEATS.size()))
+	st["dismissed"] = bool(dd.get("dismissed", false))
+	st["opening_hook"] = String(dd.get("opening_hook", ""))
+	st["active_contextual_hint"] = String(dd.get("active_contextual_hint", ""))
+	var rec: Dictionary = {}
+	if dd.get("recorded_actions") is Array:
+		for a in (dd["recorded_actions"] as Array):
+			rec[String(a)] = true
+	st["recorded_actions"] = rec
+	var seen: Dictionary = {}
+	if dd.get("seen_hints") is Array:
+		for h in (dd["seen_hints"] as Array):
+			seen[String(h)] = true
+	st["seen_hints"] = seen
+	if slot == player_slot:
+		_render_slot()
+	return {"ok": true, "error": ""}
+
+
+func slot_state_path(slot: int) -> String:
+	var base := storage_dir
+	if _prefs_store != null and storage_dir == "user://" and _prefs_store.storage_dir != "":
+		base = _prefs_store.storage_dir
+	if base.ends_with("://"):
+		return "%sonboarding_%d.cfg" % [base, slot]
+	return base.path_join("onboarding_%d.cfg" % slot)
+
+
+## Persists per-slot onboarding completion/dismissal state outside world saves (ZERO var_to_bytes).
+func save_slot_state(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid slot %d" % slot}
+	var p := slot_state_path(slot)
+	var abs_p := ProjectSettings.globalize_path(p) if (p.begins_with("user://") or p.begins_with("res://")) else p
+	var parent := abs_p.get_base_dir()
+	if parent != "" and not DirAccess.dir_exists_absolute(parent):
+		DirAccess.make_dir_recursive_absolute(parent)
+	var snap := to_slot_dict(slot)
+	var cf := ConfigFile.new()
+	cf.set_value("meta", "schema_version", SCHEMA_VERSION)
+	cf.set_value("meta", "slot", slot)
+	cf.set_value("onboarding", "step_index", int(snap["step_index"]))
+	cf.set_value("onboarding", "completed", bool(snap["completed"]))
+	cf.set_value("onboarding", "dismissed", bool(snap["dismissed"]))
+	cf.set_value("onboarding", "opening_hook", String(snap["opening_hook"]))
+	cf.set_value("onboarding", "recorded_actions", ",".join(snap["recorded_actions"]))
+	cf.set_value("onboarding", "seen_hints", ",".join(snap["seen_hints"]))
+	var err := cf.save(p)
+	if err != OK:
+		return {"ok": false, "error": "cannot save onboarding state to %s (err=%d)" % [p, err]}
+	return {"ok": true, "error": "", "path": p}
+
+
+func load_slot_state(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid slot %d" % slot}
+	var p := slot_state_path(slot)
+	if not FileAccess.file_exists(p):
+		_ensure_slot(slot)
+		return {"ok": true, "loaded": false, "path": p, "error": ""}
+	var txt := FileAccess.get_file_as_string(p)
+	var cf := ConfigFile.new()
+	if txt.strip_edges() == "" or cf.parse(txt) != OK:
+		reset_slot(slot)
+		return {"ok": true, "loaded": false, "reset": true, "path": p, "error": ""}
+	var acts_raw := String(cf.get_value("onboarding", "recorded_actions", ""))
+	var hints_raw := String(cf.get_value("onboarding", "seen_hints", ""))
+	var acts: Array = []
+	for part in acts_raw.split(",", false):
+		if part.strip_edges() != "":
+			acts.append(part.strip_edges())
+	var hints: Array = []
+	for part2 in hints_raw.split(",", false):
+		if part2.strip_edges() != "":
+			hints.append(part2.strip_edges())
+	from_slot_dict(slot, {
+		"step_index": int(cf.get_value("onboarding", "step_index", 0)),
+		"completed": bool(cf.get_value("onboarding", "completed", false)),
+		"dismissed": bool(cf.get_value("onboarding", "dismissed", false)),
+		"opening_hook": String(cf.get_value("onboarding", "opening_hook", "")),
+		"recorded_actions": acts,
+		"seen_hints": hints,
+	})
+	return {"ok": true, "loaded": true, "path": p, "error": ""}
+
+
+# ------------------------------------------------------------------------------
+# Internal state, prefs & keybind formatting
+# ------------------------------------------------------------------------------
+
+func _ensure_slot(slot: int) -> Dictionary:
+	if not _slots.has(slot):
+		_slots[slot] = {
+			"slot": slot,
+			"step_index": 0,
+			"completed": false,
+			"dismissed": false,
+			"opening_hook": "",
+			"active_contextual_hint": "",
+			"recorded_actions": {},
+			"seen_hints": {},
+		}
+	return _slots[slot]
+
+
+func _sync_from_prefs(slot: int) -> void:
+	if _prefs_store == null:
+		return
+	var ts_v: Variant = _prefs_store.get_pref(slot, "accessibility.text_size")
+	if (ts_v is float or ts_v is int) and not (ts_v is bool):
+		text_scale = clampf(float(ts_v), 0.75, 1.75)
+	var mr_v: Variant = _prefs_store.get_pref(slot, "accessibility.motion_reduction")
+	if mr_v is bool:
+		motion_reduced = bool(mr_v)
+	var cb_v: Variant = _prefs_store.get_pref(slot, "accessibility.colour_blind_cues")
+	if cb_v is String:
+		colour_blind_mode = String(cb_v)
+
+
+func _key_label(slot: int, action_id: String, fallback: String) -> String:
+	if _input_binder != null and _input_binder.has_action(action_id):
+		var disp := _input_binder.get_binding_display(slot, action_id)
+		if disp != "" and disp != "Unbound":
+			return disp
+	return fallback
+
+
+func _resolve_key_tokens(slot: int, tmpl: String) -> String:
+	var out := tmpl
+	var map := {
+		"{move}": "WASD",
+		"{interact}": _key_label(slot, "interact", "E"),
+		"{open_journal}": _key_label(slot, "open_journal", "J"),
+		"{open_inventory}": _key_label(slot, "open_inventory", "I"),
+		"{open_map}": _key_label(slot, "open_map", "M"),
+		"{open_chronicle}": _key_label(slot, "open_chronicle", "L"),
+		"{craft}": "C",
+		"{rest_wait}": _key_label(slot, "rest_wait", "N"),
+		"{crouch}": _key_label(slot, "crouch", "C"),
+	}
+	for tok: String in map.keys():
+		if out.contains(tok):
+			out = out.replace(tok, String(map[tok]))
+	return out
+
+
+# ------------------------------------------------------------------------------
+# UI construction & rendering (strictly non-blocking, FOCUS_NONE, upright)
+# ------------------------------------------------------------------------------
+
+func _effective_viewport_size() -> Vector2:
+	if viewport_h_override > 0:
+		return Vector2(float(viewport_h_override) * (16.0 / 9.0), float(viewport_h_override))
+	var vp := get_viewport()
+	if vp != null:
+		var sz := vp.get_visible_rect().size
+		if sz.x > 0.0 and sz.y > 0.0:
+			return sz
+	return Vector2(1600.0, 900.0)
+
+
+func _ensure_ui() -> void:
+	if _ui_built:
+		return
+	_ui_built = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	focus_mode = Control.FOCUS_NONE
+	rotation = 0.0
+
+	_anchor_box = Control.new()
+	_anchor_box.name = "OnboardingAnchor"
+	_anchor_box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_anchor_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_anchor_box.focus_mode = Control.FOCUS_NONE
+	_anchor_box.rotation = 0.0
+	add_child(_anchor_box)
+
+	_card = PanelContainer.new()
+	_card.name = "OnboardingCard"
+	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.focus_mode = Control.FOCUS_NONE
+	_card.rotation = 0.0
+	_anchor_box.add_child(_card)
+
+	var vb := VBoxContainer.new()
+	vb.name = "OnboardingColumn"
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.focus_mode = Control.FOCUS_NONE
+	vb.add_theme_constant_override("separation", 5)
+	_card.add_child(vb)
+
+	var top_row := HBoxContainer.new()
+	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_row.focus_mode = Control.FOCUS_NONE
+	top_row.add_theme_constant_override("separation", 8)
+	vb.add_child(top_row)
+
+	_eyebrow_lbl = Label.new()
+	_eyebrow_lbl.name = "OnboardingEyebrow"
+	_eyebrow_lbl.theme_type_variation = "SectionLabel"
+	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow_lbl.clip_text = true
+	_eyebrow_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_eyebrow_lbl.focus_mode = Control.FOCUS_NONE
+	top_row.add_child(_eyebrow_lbl)
+
+	_progress_lbl = Label.new()
+	_progress_lbl.name = "OnboardingProgress"
+	_progress_lbl.theme_type_variation = "SectionLabel"
+	_progress_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_progress_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_progress_lbl.focus_mode = Control.FOCUS_NONE
+	top_row.add_child(_progress_lbl)
+
+	_title_lbl = Label.new()
+	_title_lbl.name = "OnboardingTitle"
+	_title_lbl.theme_type_variation = "TitleLabel"
+	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_lbl.focus_mode = Control.FOCUS_NONE
+	vb.add_child(_title_lbl)
+
+	_body_lbl = Label.new()
+	_body_lbl.name = "OnboardingBody"
+	_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_body_lbl.focus_mode = Control.FOCUS_NONE
+	vb.add_child(_body_lbl)
+
+	var foot := HBoxContainer.new()
+	foot.name = "OnboardingFooter"
+	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	foot.focus_mode = Control.FOCUS_NONE
+	foot.add_theme_constant_override("separation", 8)
+	vb.add_child(foot)
+
+	_hint_lbl = Label.new()
+	_hint_lbl.name = "OnboardingHint"
+	_hint_lbl.theme_type_variation = "SubtitleLabel"
+	_hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint_lbl.focus_mode = Control.FOCUS_NONE
+	foot.add_child(_hint_lbl)
+
+	# Subtle dismiss/next controls: FOCUS_NONE so keyboard movement is NEVER stolen!
+	_next_btn = Button.new()
+	_next_btn.name = "OnboardingNextBtn"
+	_next_btn.text = "NEXT"
+	_next_btn.focus_mode = Control.FOCUS_NONE
+	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
+	_next_btn.pressed.connect(func() -> void: advance_step(player_slot))
+	foot.add_child(_next_btn)
+
+	_dismiss_btn = Button.new()
+	_dismiss_btn.name = "OnboardingDismissBtn"
+	_dismiss_btn.text = "DISMISS"
+	_dismiss_btn.focus_mode = Control.FOCUS_NONE
+	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
+	_dismiss_btn.pressed.connect(func() -> void: dismiss_all(player_slot))
+	foot.add_child(_dismiss_btn)
+
+
+func _refresh_theme() -> void:
+	var vs := _effective_viewport_size()
+	var vh := int(round(vs.y))
+	var ctx := {
+		"is_dark_place": dark_override,
+		"dark_place": dark_override,
+		"is_rot_site": use_rot_ground,
+		"rot_site": use_rot_ground,
+	}
+	active_skin_id = SkinLib.resolve_skin_id("hud", ctx)
+	var rot_flag: bool = active_skin_id == "dark" and SkinLib.is_rot_ground_context("hud", ctx)
+	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
+	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
+	if _card != null:
+		_card.theme = active_theme
+		_card.rotation = 0.0
+	if _title_lbl != null and active_theme != null:
+		# Quiet literary title scale (never shouts over the 3D world)
+		var quiet_title_sz := clampi(int(round(float(active_theme.default_font_size) * 1.28)), 18, 30)
+		_title_lbl.add_theme_font_size_override("font_size", quiet_title_sz)
+	if _next_btn != null:
+		_apply_compact_btn(_next_btn, 8, 3)
+	if _dismiss_btn != null:
+		_apply_compact_btn(_dismiss_btn, 8, 3)
+
+
+func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 3) -> void:
+	if active_theme == null:
+		return
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var sb: StyleBox = active_theme.get_stylebox(st, "Button")
+		if sb != null:
+			var dup: StyleBox = sb.duplicate()
+			dup.content_margin_left = px_h
+			dup.content_margin_right = px_h
+			dup.content_margin_top = px_v
+			dup.content_margin_bottom = px_v
+			btn.add_theme_stylebox_override(st, dup)
+
+
+func _layout() -> void:
+	if not _ui_built or _card == null:
+		return
+	if embed_mode:
+		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		return
+	var vs := _effective_viewport_size()
+	var card_w: float = clampf(vs.x * 0.34, 420.0, 560.0)
+	_card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_card.custom_minimum_size = Vector2(card_w, 0.0)
+	_card.size = Vector2(card_w, 0.0)
+	_card.position = Vector2(24.0, clampf(vs.y * 0.68, 120.0, vs.y - 220.0))
+
+
+func _render_slot() -> void:
+	if not _ui_built:
+		return
+	var beat := get_current_beat(player_slot)
+	if beat.is_empty():
+		_sync_visibility()
+		return
+
+	var is_ctx := bool(beat.get("is_contextual", false))
+	_eyebrow_lbl.text = "%s · SLOT %d" % [String(beat.get("eyebrow", "ARRIVAL")), player_slot]
+	if is_ctx:
+		_progress_lbl.text = "✦ ONE-SHOT NOTE"
+		_next_btn.text = "GOT IT"
+	else:
+		var idx: int = int(beat.get("step_index", 0))
+		var total: int = int(beat.get("step_count", ARRIVAL_BEATS.size()))
+		var pips: Array[String] = []
+		for i in total:
+			pips.append("●" if i <= idx else "○")
+		_progress_lbl.text = "%s  (%d/%d)" % [" ".join(pips), idx + 1, total]
+		_next_btn.text = "DONE" if idx >= total - 1 else "NEXT"
+
+	_title_lbl.text = String(beat.get("title", ""))
+	_body_lbl.text = String(beat.get("body", ""))
+	_hint_lbl.text = String(beat.get("hint_resolved", ""))
+	_layout()
+	_sync_visibility()
+
+
+func _sync_visibility() -> void:
+	var show_now := is_effectively_visible(player_slot)
+	visible = show_now
+	if _card != null:
+		_card.visible = show_now
