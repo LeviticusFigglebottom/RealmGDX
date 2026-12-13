@@ -11,9 +11,9 @@
 - New cottage interiors are empty shells with floors only. They need furnishing kits (M3/M4).
 - `game/scenes/dungeon/dungeon.gd:134` sets `backface_collision = true`, but this hasn't been tested in the game yet.
 
-## Fall-through (fixed in spikes/rig; M2 must port)
+## Fall-through (ported to game/ M2; wire into every new scene + port swimming)
 
-In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. **Cause:** collision was built for only `Rect2i(32, 64, 288, 256)` voxels, but `RegionBuilder` draws the whole 768 x 704 region, so 84.8% of the visible ground had no collision. Nothing caught a fall either: no kill plane, no respawn, no edge walls. The fix is in `spikes/rig`. The game player and world code in `game/` must get the same changes:
+In proto-0.1 (`spikes/rig` `rig_village.tscn`) the player fell through the map. `game/` now carries the reworked port (`game/actors/player/fall_net.gd`, `collision_stream.gd`, `rig_village.gd`, and `game/scenes/inn/tests/{fall_sweep,test_fall}.gd`). Remaining work during integration Step 1: wire `FallNet` + fall sweeps into every newly added scene (hamlet, valley, dungeon) and port swimming (`SwimController` + `wet_cold`) from `spikes/m4_dungeon` so the player no longer walks on lake/pond beds. Original diagnosis for reference:
 
 1. **Collision covers the whole region** (`scenes/rig/rig_village.gd`). Every 64-voxel chunk gets a body, 132 chunks in all. The chunks round the spawn (`NEAR_CHUNKS` = 1, so 9 chunks) are built first, in parallel on the `WorkerThreadPool`, in about 0.65 s. The rest are built nearest-first in a background `add_group_task` that only makes faces. The main thread attaches `SHAPES_PER_FRAME` (6) shapes per physics frame under a mutex, then calls `wait_for_group_task_completion`; `_exit_tree` waits too. Building serially would take 19.7 s; the threads take about 3.7 s. Nearly all of that time is spent in `VoxelVolume.build_collision`; the shapes take about 0.5 s in total.
 2. **Gate the player on collision being ready.** While any chunk within 1 of the player's chunk has no collision, the player's physics is switched off (`collision_ready_at`, counted in `holds`).
@@ -71,4 +71,24 @@ Also still different between tool and game (listed in docs/TEXTGEN_PREVIEW.md): 
 
 ## Rebuild the Chronicle DLL into game/ (after the close-out workflow)
 `chronicle/cli/pool.h` gained a yield backoff (2026-12-10). It fixes a stall when Chronicle's pool has more threads than free cores, which affects the game's DLL too (chronicle_gd.cpp uses this pool). Rebuild `chronicle.windows.template_debug.x86_64.dll` (MinGW in hymn), copy it into `game/bin`, and run `chronicle/tests/run_tests.ps1` (CLI vs DLL hashes identical) and the M2 gate run. Don't swap the DLL while a workflow is running Godot against `game/bin`.
+
+## Integration & platform gaps (slated 2026-12-13, before any new feature work)
+Tracked from the PR #25–#29 audit and ranked in priority order. Feature milestones (M7 structures, M8 structures, M9, M10+) stay paused until `game/` integrates M3–M8 cleanly per `docs/INTEGRATION_PLAN.md`.
+
+1. **No integrated game (PC — Integration Steps 0–6):** Fold M3 hamlet and M4–M8 systems into `game/` before new features; each step ends with a playable check, 2-player isolation test, and singleton lint.
+2. **Copied scripts drifting apart (PC — Step 0+, tracked by `docs/FORK_DRIFT.md`):** 66 truly diverged shared scripts across 24 projects; consolidate one canonical copy per script into `game/` and eliminate the `RigArena` `class_name` collision.
+3. **Player screens, culture skins & main menu (`JOB-036` cloud spec/skins + PC UI build):** Implement `UiSkin` + 13 bundled OFL fonts (logged in `CREDITS.md`, G-42), reskin `dialogue_panel.gd`, `pause_menu.gd`, and `inn_hud.gd` per `docs/UI_STYLE.md` §9, then build main menu → New Game, journal (G-31), inventory (G-30), map/travel (G-10, G-29), market/trade (G-55), crafting, progression, banking, council, companions, property, Chronicle viewer, and magic/dark variants.
+4. **Unified world-event notice feed (`JOB-037` cloud data gaps + PC `NoticeFeed` in Step 0/2):** Build one per-slot notice feed driven by `data/surfacing/channels.json` (`docs/SURFACING.md`).
+5. **One `RLMSAVE` save system in `game/` (PC — Integration Step 0, `docs/SAVES.md`):** Consolidate 223 entry points into one `.rlmsav` envelope (format-2 trailing-chunk bridge immediately, upgrading to format 3 + TLV header + header CRC + `END_`), atomic writes, keep-last-good, rotating autosaves, and ironman.
+6. **Combat, magic & biome audio coverage (`JOB-034` cloud audit/requests + PC asset generation):** Fill the 58-file audio gap (combat swings/impacts/blocks, magic casts/impacts, hurt/death, fire, biome ambience, UI cues).
+7. **Unified `InputMap` actions & gamepad bindings (`JOB-031` cloud schema/lint + PC rewiring, G-34):** Replace raw `KEY_*` / `MOUSE_BUTTON_*` checks with remappable actions.
+8. **Per-player client preferences & accessibility settings (`JOB-032` cloud schema/lint + PC settings screen, G-33):** Volume sliders, invert Y, FOV, head bob / motion reduction, text size / UI scale, subtitles & speaker captions, colour-blind cues, hold-vs-toggle, render distance, window mode, and host/autosave prefs (`save.autosave_*`).
+9. **In-game dev console (PC — G-39, Integration Step 1/2):** Teleport, time skip, spawn item/person, live knob inspect/override, awareness/blame/MatterSim overlays, entity inspector, and Deed/Event "Why?" viewer.
+10. **Runtime config-override validation (PC — Step 0/4):** Ensure `game/` validates and applies world config overrides (not just schema defaults, closing the M2 `inn_evening.gd` `knob_defaults()` bug and wiring `Chronicle` rule validation).
+11. **Calendar & seasons on screen (PC — G-48, Step 2/6):** HUD/calendar display with holidays/observances, seasonal visuals, and seasonal price shifts.
+12. **Carry-forward open items & M2 UX bugs:**
+    - **M2 UX bug (fix in Step 1):** Dialogue camera sits too close to Marta (`Capture 06`); pull back to two-shot framing.
+    - **M2 UX bug (fix in Step 1):** World interaction prompts ("Lift Marta's purse") show faintly behind the pause menu; hide world prompts while paused.
+    - **Onboarding (G-32, `docs/OPENING.md`):** Integrate opening playable guidance during Step 4 (New Game flow).
+    - **Localisation string tables (G-35):** Decision deferred until post-integration / M14 ship-quality pass (keep player-facing UI strings isolated in tables/data where practical so G-35 stays low-cost).
 

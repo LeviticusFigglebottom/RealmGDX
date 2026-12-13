@@ -13,6 +13,10 @@
 #                                       greeting / refusal / threat lines >= 70% unique on every seed
 #   (8) m4_check pytest suite
 #   (9) m4_check readiness audit        --strict: 0 errors (Markdown + JSON saved to $DATA_TOOLS_CI_OUT)
+#  (10) fork_drift tests + doc check    --no-git --check docs/FORK_DRIFT.md
+#  (11) integration_map tests + check   --check docs/INTEGRATION_PLAN.md
+#  (12) surfacing_lint tests + strict   --strict coverage of all Deed/Situation/Event kinds
+#  (13) save_audit tests + mapping      --check docs/SAVES.md (all persistence entry points mapped)
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -212,6 +216,14 @@ gate "textgen_preview seed 1 (0 errors, 0 floor misses)"          textgen_full
 gate "textgen_preview seeds 1-20 (neutral greet/refuse/threat >= 70%)" textgen_seeds
 gate "m4_check tests"                                             pytest_suite tools/m4_check/tests
 gate "m4_check readiness (--strict, 0 errors)"                    m4_readiness
+gate "fork_drift tests"                                           pytest_suite tools/fork_drift/tests
+gate "fork_drift doc check (--no-git)"                            $PY -I -B tools/fork_drift/fork_drift.py --root . --no-git --quiet --check docs/FORK_DRIFT.md
+gate "integration_map tests"                                      pytest_suite tools/integration_map/tests
+gate "integration_map --check (spike/class map complete)"         $PY -I -B tools/integration_map/integration_map.py --root . --check docs/INTEGRATION_PLAN.md
+gate "surfacing_lint tests"                                       pytest_suite tools/surfacing_lint/tests
+gate "surfacing_lint coverage (--strict)"                         $PY -I -B tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out "$OUT/surfacing.md" --json "$OUT/surfacing.json" --strict
+gate "save_audit tests"                                           pytest_suite tools/save_audit/tests
+gate "save_audit mapping (--check docs/SAVES.md)"                 $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
 
 echo
 echo "== summary ($((SECONDS - T0)) s, reports in $OUT)"

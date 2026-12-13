@@ -153,6 +153,10 @@ bash tools/ci/data_tools_ci.sh
 | `tools/textgen_preview` tests, then `preview.py` seed 1 | a test fails; any error-level finding or fragment-floor miss |
 | `preview.py --only dialogue`, seeds 1 to 20 | any error or floor miss, or the neutral speaker's greeting, refusal or threat lines below 70% unique on any seed |
 | `tools/m4_check` tests, then `check_m4.py --strict` | a test fails; any error-level M4 readiness finding (`m4_readiness.md` and `m4_readiness.json` are saved in `$DATA_TOOLS_CI_OUT`) |
+| `tools/fork_drift` tests, then `--no-git --check docs/FORK_DRIFT.md` | a test fails; summary counts in `docs/FORK_DRIFT.md` are stale |
+| `tools/integration_map` tests, then `--check docs/INTEGRATION_PLAN.md` | a test fails; a `spikes/*` project or `class_name` is unmapped or duplicated in `docs/INTEGRATION_PLAN.md` |
+| `tools/surfacing_lint` tests, then `surfacing_lint.py --strict` | a test fails; any DeedKind, Situation stage or EventKind in `data/surfacing/channels.json` lacks a non-dialogue channel or has an error (`surfacing.md` / `surfacing.json` saved in `$DATA_TOOLS_CI_OUT`) |
+| `tools/save_audit` tests, then `save_audit.py --check docs/SAVES.md` | a test fails; any persistence entry point under `game/` or `spikes/` is unmapped or has a stale row in `docs/SAVES.md` (`saves.md` / `saves.json` saved in `$DATA_TOOLS_CI_OUT`) |
 
 Each pytest suite runs in its own invocation, because the tools' `tests/conftest.py` files clash. Every gate
 runs even after a failure, and the script exits 1 if any failed. Reports go to `$DATA_TOOLS_CI_OUT` (default: a

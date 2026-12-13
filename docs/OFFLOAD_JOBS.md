@@ -17,6 +17,105 @@
 
 *(Note on `docs/OFFLOAD_JOBS.md` edits: to avoid adjacent-line merge conflicts across concurrent PRs, only edit the `- **Status:**` line inside your own `### JOB-###` block. The lead updates the summary table centrally after merging.)*
 
+### JOB-031: `input-actions` — One action table for every control, and a lint for raw keys
+- **ID:** `JOB-031`
+- **Status:** `open`
+- **Goal:** A data file listing every player action (move, combat, magic, interact, talk, menus, debug) with default keys, a suggested gamepad binding, hold or toggle, and context (world, dialogue, menu). A lint that scans GDScript for raw `KEY_*` / `MOUSE_BUTTON_*` checks outside the input layer and reports each one with file and line, so the PC can route them through `InputMap`.
+- **Owned files/dirs:** `data/input/actions.json` (new), `tools/input_lint/**` (new), `docs/INPUT.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/input_lint/tests
+  python3 -I tools/input_lint/input_lint.py --data data/input/actions.json --scan game spikes/hamlet --out /tmp/input.md
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  ```
+  - `actions.json` covers every action in `game/actors/player/player_controller.gd` BINDINGS plus every raw key handled in `game/scenes/inn/inn_evening.gd` and `spikes/hamlet/scenes/hamlet_demo.gd`; no two actions in the same context share a default key.
+  - The lint reports (does not fail on) raw-key uses in `game/` and `spikes/hamlet`, and fails on schema errors in `actions.json`.
+  - `datalint` stays at 0 errors. Include the CI line to add to `tools/ci/data_tools_ci.sh` in the PR description (do not edit `tools/ci/`).
+- **Context:** GAPS G-34 and G-33 (hold vs toggle). Read `game/**` and `spikes/**` only. Wiring the game to the table is PC work; list the call sites in the PR.
+- **Depends on:** none
+
+---
+
+### JOB-032: `client-prefs-schema` — Define the per-player settings the menus should offer
+- **ID:** `JOB-032`
+- **Status:** `open`
+- **Goal:** A schema for per-player client preferences and host save settings (not deterministic world config), in the style of `data/config/schema.json`: master, music, sfx, voice and ambience volume; invert Y; FOV; head bob and motion reduction; text size and UI scale; subtitles and bark captions with speaker names; colour-blind cues; hold vs toggle per hold action; render distance; window mode; the four existing prefs (combat style, camera, gore, mouse sensitivity); plus host-scope autosave settings from PR #29 (`save.autosave_slots` default 3, `save.autosave_interval_min` default 15, `save.autosave_min_gap_s` default 60, kept out of world `KNOB` / hash). A lint, and docs generated from the schema.
+- **Owned files/dirs:** `data/config/client_prefs.json` (new), `tools/client_prefs/**` (new), `docs/CLIENT_PREFS.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/client_prefs/tests
+  python3 -I tools/client_prefs/client_prefs.py --schema data/config/client_prefs.json --check-docs docs/CLIENT_PREFS.md
+  python3 -I tools/config_lint.py
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  ```
+  - Every pref has `key`, `type`, `default`, `range` or `enum`, `group`, and scope (`per_player` vs `host`, per MULTIPLAYER_READY rule 10 and `docs/SAVES.md` §6 Q8). Defaults for the existing four match `game/scenes/inn/player_prefs.gd` exactly (including the 0.2 to 4.0 sensitivity clamp).
+  - No key collides with a world knob in `data/config/schema.json`. `config_lint` and `datalint` still pass with 0 errors. Include the CI line to add in the PR description.
+- **Context:** GAPS G-33, G-34; `game/scenes/inn/player_prefs.gd`, `game/scenes/inn/pause_menu.gd` (read only); `docs/SAVES.md` §3 & §6 Q8. The settings screen itself is PC work.
+- **Depends on:** `JOB-031` for hold/toggle action ids (can stub and reconcile if run in parallel)
+
+---
+
+### JOB-034: `audio-coverage` — List the sounds the game is missing, ready to generate
+- **ID:** `JOB-034`
+- **Status:** `open`
+- **Goal:** An audit that cross-references what can happen in the game (weapon families and attack phases in `data/combat/**`, spell schools and forms in `data/magic/**`, MatterSim reactions, surfaces, biomes, UI actions) against `game/audio/sounds.json` and the files in `game/audio/**`. Output a gap report and a request list in the same format as `sounds.json` (`name`, `kind`, `seconds`, `prompt`), so the PC can generate them.
+- **Owned files/dirs:** `tools/audio_audit/**` (new), `data/audio/sound_requests.json` (new), `docs/AUDIO_COVERAGE.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/audio_audit/tests
+  python3 -I tools/audio_audit/audio_audit.py --data data --sounds game/audio/sounds.json --assets game/audio --requests data/audio/sound_requests.json --out /tmp/audio.md
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  ```
+  - Every weapon family has swing, hit (by armour material), block and parry requests; every spell school has cast and impact; hurt and death per body type; ignition and fire spread; at least one outdoor ambience per biome group; a short UI set.
+  - No request duplicates a name already in `sounds.json`. Prompts follow its style ("no music", "loopable" where looping).
+  - The tool never edits `game/**`. `datalint` stays at 0 errors. Include the CI line to add in the PR description.
+- **Context:** GAPS G-26; `game/audio/sounds.json` `_doc`; `spikes/m4_dungeon/surfaces/material_audio.gd` (cue names it already emits, read only). Keep the first request list to about 60 sounds, most-heard first.
+- **Depends on:** none
+
+---
+
+### JOB-036: `ui-screens-spec` — Specify the missing player screens and add the culture skin data
+- **ID:** `JOB-036`
+- **Status:** `open`
+- **Goal:** A screen-by-screen spec for inventory and equipment, journal, local and world map, shop and price board, settings, and the notice feed (from JOB-033): layout skeleton, what data each slot shows and from which model (`spikes/m5_crafting/crafting/item_model.gd`, `spikes/m4_dungeon/surfaces/valley_surfaces.gd` and so on), keys, and empty and error states. Add all 13 per-culture skin JSON files (11 cultures + `neutral` + `dark`) under `data/themes/fantasy/ui/` per `docs/UI_STYLE.md`, with a lint enforcing contrast (4.5:1 body text on ground), palette membership, and register rules.
+- **Owned files/dirs:** `docs/UI_SCREENS.md` (new), `data/themes/fantasy/ui/**` (new), `tools/ui_skin_lint/**` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/ui_skin_lint/tests
+  python3 -I tools/ui_skin_lint/ui_skin_lint.py --skins data/themes/fantasy/ui --cultures data/cultures --strict
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  ```
+  - Lead decisions from PR #25 (binding): build all **13** skin files (`11` cultures in `data/cultures` + `neutral` + `dark`); dialogue follows the **speaker's** culture; goblin skin uses scavenged mismatched frame accents while obeying §3 upright text & 4.5:1 contrast; bundle fonts live under `game/fonts/`; skin files live in `data/themes/fantasy/ui/<skin>.json`.
+  - Each skin defines `ground`, `ink`, `accent`, `metal`, `material`, `frame_kind`, `radius`, `register` (`whimsical|regal|dark`), and `display_font`; colours map to `voxel_palette.gd` / culture `requested_palette` groups with resolved hex values passing 4.5:1 body-text WCAG contrast.
+  - `docs/UI_SCREENS.md` covers every screen named in GAPS G-28 to G-31, G-33, G-55 and names its data source. `datalint` stays at 0 errors. Include the CI line to add in the PR description.
+- **Context:** PR #25 (`docs/UI_STYLE.md` and `docs/ui-mockups/`) is now **merged** on `main`! Read `docs/UI_STYLE.md`, `docs/SURFACING.md`, `docs/INTEGRATION_PLAN.md`, GAPS G-28 to G-31, G-33. Building the Godot scenes is PC work.
+- **Depends on:** PR #25 (merged); `JOB-031` (keys), `JOB-032` (settings) can be stubbed and reconciled.
+
+---
+
+### JOB-037: `surfacing-text-and-map-channel` — Close PR #28 surfacing text gaps and add `map_marker` channel
+- **ID:** `JOB-037`
+- **Status:** `open`
+- **Goal:** Close the real surfacing data gaps surfaced by PR #28 (`JOB-033`) and adopt lead decision Q1 (`map_marker` as a 10th channel): add `chron.entry.<Kind>` lines for the 29 missing EventKinds in `data/themes/fantasy/dialogue/documents.json`, add `crisis` notice/proclamation text for the 7 missing Situation kinds plus full entries for `opportunity` in `data/themes/fantasy/quests/text_kinds.json`, create `data/themes/fantasy/dialogue/notices.json` for `on_screen_notice` toasts (replacing placeholder prose), add `map_marker` to `data/surfacing/channels.json` and `tools/surfacing_lint`, and clear the stale SIM_CONTRACT §10.1 prose line noting kinds 35–40 need judgement rows.
+- **Owned files/dirs:** `data/themes/fantasy/dialogue/documents.json`, `data/themes/fantasy/dialogue/notices.json` (new), `data/themes/fantasy/quests/text_kinds.json`, `data/surfacing/channels.json`, `tools/surfacing_lint/**`, `docs/SURFACING.md`, `docs/SIM_CONTRACT.md` (§10.1 stale prose sentence only), and (only if `doccounts` flags a changed count) tagged count markers in `docs/DIALOGUE.md`.
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/surfacing_lint/tests
+  python3 -I tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out /tmp/surf.md --strict
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  python3 tools/doccounts/doccounts.py
+  bash tools/ci/data_tools_ci.sh
+  ```
+  - `surfacing_lint --strict` reports **0 errors, 0 warnings, and 0 missing-text I02/I03 info findings**, with all 10 channels (including `map_marker`) fed.
+  - All new text matches `docs/UI_STYLE.md` / `docs/DIALOGUE.md` tone (whimsical, never cartoony, dark where appropriate, >= 8 forms where floor rules apply).
+  - `datalint` 0 errors, `config_lint` 0 errors (<= 2 warnings), `doccounts` 0 stale, `data_tools_ci.sh` all gates PASS.
+- **Context:** Read PR #28 body, `docs/SURFACING.md`, `data/surfacing/channels.json`, `data/themes/fantasy/dialogue/documents.json`, and `data/themes/fantasy/quests/text_kinds.json`. Do NOT touch `game/**`, `spikes/**`, or `tools/ci/**`.
+- **Depends on:** none
+
+---
+
+## Recently Completed `JOB-###` Blocks (Reference)
+
 ### JOB-025: `m4-data-readiness-fixes` — Clear the M4 readiness error and actionable data warnings
 - **ID:** `JOB-025`
 - **Status:** `done` (PR #24 merged) (PR #24: https://github.com/LeviticusFigglebottom/RealmGDX/pull/24)
@@ -45,26 +144,6 @@
 
 ---
 
-### JOB-029: `fork-drift-report` — Find copied scripts that have drifted apart across projects
-- **ID:** `JOB-029`
-- **Status:** `in-review` (PR #26: https://github.com/LeviticusFigglebottom/RealmGDX/pull/26)
-- **Goal:** A read-only tool that lists every GDScript copied into more than one Godot project (`game/`, `spikes/*/`), groups the copies by content, says which copy is newest by git date and which differ only in whitespace or comments, and writes a canonical-owner map proposal. Gives the lead a worklist before integration.
-- **Owned files/dirs:** `tools/fork_drift/**` (new), `docs/FORK_DRIFT.md` (new).
-- **Acceptance:**
-  ```bash
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/fork_drift/tests
-  python3 -I tools/fork_drift/fork_drift.py --root . --out /tmp/drift.md --json /tmp/drift.json
-  python3 -I tools/fork_drift/fork_drift.py --root . --check docs/FORK_DRIFT.md
-  ```
-  - The report lists every shared script name with its copies, the number of distinct versions, normalized-diff size, newest commit per copy, and a proposed canonical path.
-  - At the time of writing it should find about 136 shared names and 79 diverged; the PR states the real numbers.
-  - `--check` exits 1 when docs/FORK_DRIFT.md's summary counts are stale, 0 otherwise.
-  - Writes nothing into the repo except through the owned files. Tests cover: identical copies, whitespace-only drift, real drift, a `class_name` collision with different file names.
-- **Context:** Read `docs/OFFLOAD_JOBS.md` rules, `docs/MULTIPLAYER_READY.md`, `docs/BACKLOG.md` (the fall-through port is the known drift case). Read `game/**` and `spikes/**` only; never edit them. Ignore `*/tests/*`, `.godot/`, `bin/`, `results/`. In the PR, give the CI line to add to `tools/ci/data_tools_ci.sh` rather than editing it.
-- **Depends on:** none
-
----
-
 ### JOB-026: `chronicle-knobs-validation` — Fix CLI knob validation & JSON exponent parsing (PR #20 findings)
 - **ID:** `JOB-026`
 - **Status:** `done` *(completed locally by PC lead)* *(reclaimed by PC lead — cloud usage exhausted)*
@@ -83,25 +162,6 @@
   - Keep `chronicle/src/` lint-clean (no float/double/cmath/random/unordered in `src/`; parse scientific notation with exact integer/fixed-point arithmetic!).
 - **Context:** Read `docs/CONFIG_FUZZ.md`, `tools/config_fuzz/fuzz_configs.py` (negative lane), `chronicle/src/knobs.cpp`, and `chronicle/tools/gen_knob_ids.py`. Preserve exact deterministic fixed-point rounding (`16.16` / `Fix`).
 - **Depends on:** none
-
----
-
-### JOB-030: `integration-map` — Inventory every spike's systems and draft the order to fold them into the game
-- **ID:** `JOB-030`
-- **Status:** `in-review` (PR #27: https://github.com/LeviticusFigglebottom/RealmGDX/pull/27)
-- **Goal:** A generated inventory of what each `spikes/m*` project provides (class_names, commands registered with `CommandBus`/`CommandOps`, data files read, save entry points, per-slot state, test suites, external DLLs), plus a written plan for bringing M4 to M8 into one playable build: shared core first, then each milestone, with conflicts called out.
-- **Owned files/dirs:** `tools/integration_map/**` (new), `docs/INTEGRATION_PLAN.md` (new).
-- **Acceptance:**
-  ```bash
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/integration_map/tests
-  python3 -I tools/integration_map/integration_map.py --root . --out /tmp/integ.md --json /tmp/integ.json
-  python3 -I tools/integration_map/integration_map.py --root . --check docs/INTEGRATION_PLAN.md
-  ```
-  - Every `spikes/*` directory with a `project.godot` appears in the inventory, and every `class_name` maps to one target path under `game/` in the plan (or is marked "stays a test project").
-  - The plan lists, per milestone: what it adds, which shared modules it needs, which `CommandOps` names clash with another spike, and which save formats it brings (cross-reference JOB-035 if merged).
-  - `--check` exits 1 if a spike or class_name is missing from docs/INTEGRATION_PLAN.md.
-- **Context:** Read `docs/GAME_PLAN.md` §3 and §6, `docs/SIM_CONTRACT.md`, `docs/MULTIPLAYER_READY.md`, and each `docs/M4_*.md` to `docs/M8_*.md`. Read `game/**` and `spikes/**` only. The plan proposes; the lead decides. Questions for lead go in the PR body.
-- **Depends on:** none (uses JOB-029's output if merged first)
 
 ---
 
@@ -124,24 +184,6 @@
   - `tools/config_fuzz/fuzz_configs.py` `make_scratch()` falls back cleanly to directory copy/junction (only copying lightweight dirs `tools/`, `docs/`, `chronicle/tools/` needed by `config_lint` + `rules_ref`) when `os.symlink` raises `OSError` (Windows without Developer Mode), tested with a monkeypatched `os.symlink` failure unit test!
   - `tools/textgen_preview` includes `greet.open` in greeting roots (PR #21 Q5); `data_tools_ci.sh` stays green across seeds 1–20 (>=70% unique).
 - **Context:** Read PRs #19, #20, #21, #22. Keep all pytest suites in separate invocations (conftest isolation) and keep CI workflows read-only (`permissions: contents: read`, repo stays clean after run).
-- **Depends on:** none
-
----
-
-### JOB-033: `surfacing-coverage` — Make sure every deed and world event reaches the player somehow
-- **ID:** `JOB-033`
-- **Status:** `in-review` (PR #28: https://github.com/LeviticusFigglebottom/RealmGDX/pull/28)
-- **Goal:** A table mapping each Deed kind, Situation stage change and major world event (price shock, raid, succession, war, building burned or rebuilt) to the channels where a player can notice it: dialogue, rumour, notice board, price board, Chronicle page, "news on arrival", on-screen notice, voxel change. A lint that fails when something has no non-dialogue channel, and reports channels that nothing feeds.
-- **Owned files/dirs:** `data/surfacing/channels.json` (new), `tools/surfacing_lint/**` (new), `docs/SURFACING.md` (new).
-- **Acceptance:**
-  ```bash
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/surfacing_lint/tests
-  python3 -I tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out /tmp/surf.md --strict
-  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
-  ```
-  - Every DeedKind in SIM_CONTRACT §10 and the deed judgements in `data/dialogue/deed_surfacing.json`, and every kind in `data/quests/situation_kinds.json`, has at least one non-dialogue channel; `--strict` exits 0.
-  - Each entry names how urgent it is (on-screen now, next visit, background), so the PC can build one notice feed from it.
-- **Context:** GAME_PLAN §7.1 risk 1 and pillar P3; `data/dialogue/deed_surfacing.json`; `docs/M8_SCALE_TRAVEL.md` (news on arrival); `docs/M4_QUESTS.md` (Chronicle book). Report real data gaps in the PR rather than editing other `data/**` files.
 - **Depends on:** none
 
 ---
@@ -171,22 +213,31 @@
 
 ---
 
+### JOB-029: `fork-drift-report` — Find copied scripts that have drifted apart across projects
+- **ID:** `JOB-029`
+- **Status:** `done` (PR #26 merged, full-clone `--write-doc` refreshed, CI wired)
+- **Owned files/dirs:** `tools/fork_drift/**`, `docs/FORK_DRIFT.md`.
+
+---
+
+### JOB-030: `integration-map` — Inventory every spike's systems and draft the order to fold them into the game
+- **ID:** `JOB-030`
+- **Status:** `done` (PR #27 merged, CI wired)
+- **Owned files/dirs:** `tools/integration_map/**`, `docs/INTEGRATION_PLAN.md`.
+
+---
+
+### JOB-033: `surfacing-coverage` — Make sure every deed and world event reaches the player somehow
+- **ID:** `JOB-033`
+- **Status:** `done` (PR #28 merged, CI wired; follow-up data gaps queued as `JOB-037`)
+- **Owned files/dirs:** `data/surfacing/channels.json`, `tools/surfacing_lint/**`, `docs/SURFACING.md`.
+
+---
+
 ### JOB-035: `save-envelope` — One save container for every system, before the formats multiply further
 - **ID:** `JOB-035`
-- **Status:** `in-review` (PR #29: https://github.com/LeviticusFigglebottom/RealmGDX/pull/29)
-- **Goal:** Audit the 9 separate persistence implementations in the spikes (what each writes, format, checksums, per-slot keys, 64-bit encoding) against SIM_CONTRACT §15, and write a spec for one save envelope: chunk per subsystem, versions and migrations, autosave and quicksave policy, rotating slots, keep-last-good recovery, ironman. Include a reference reader/validator in Python for the envelope.
-- **Owned files/dirs:** `tools/save_audit/**` (new), `docs/SAVES.md` (new).
-- **Acceptance:**
-  ```bash
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/save_audit/tests
-  python3 -I tools/save_audit/save_audit.py --root . --out /tmp/saves.md --json /tmp/saves.json
-  python3 -I tools/save_audit/save_audit.py --root . --check docs/SAVES.md
-  ```
-  - The audit finds every `save`/`load`/`to_dict`/`from_dict` persistence entry point under `spikes/` and `game/` and lists its fields and format.
-  - docs/SAVES.md maps each one to a chunk in the envelope, and `--check` exits 1 if a found entry point is unmapped.
-  - The reference validator round-trips sample envelopes, including a corrupt one that falls back to the last good save.
-- **Context:** SIM_CONTRACT §15 (container, chunks, deltas, versioning), GAPS G-36, MULTIPLAYER_READY (per-slot). Do not edit SIM_CONTRACT; put proposed contract changes under "Questions for lead".
-- **Depends on:** none
+- **Status:** `done` (PR #29 merged, CI wired; envelope adopted for Integration Step 0)
+- **Owned files/dirs:** `tools/save_audit/**`, `docs/SAVES.md`.
 
 ---
 
@@ -807,10 +858,16 @@ python3 -m pytest -q tools/textgen_preview/tests
 
 ## Job log
 
-**Cloud offload PAUSED (2026-12-12, cloud usage exhausted until resumed by owner).** `JOB-025` merged (PR #24); `JOB-026`–`JOB-028` reclaimed by PC lead.
+**Cloud offload ACTIVE (resumed 2026-12-13).** PRs #25–#29 merged to `main` and wired into `tools/ci/data_tools_ci.sh`; **5 new open jobs (`JOB-031`, `JOB-032`, `JOB-034`, `JOB-036`, `JOB-037`)** queued below. PC lead focus is now **Integration Steps 0–6** (folding M3–M8 into `game/`).
 
 ### Active queue (`JOB-###`)
-*(Queue empty while cloud offload is paused — all reclaimed jobs completed locally.)*
+| ID | Job | Status | Owned files | Depends on |
+|---|---|---|---|---|
+| JOB-031 | input-actions | **open** | `data/input/actions.json`, `tools/input_lint/**`, `docs/INPUT.md` | none |
+| JOB-032 | client-prefs-schema | **open** | `data/config/client_prefs.json`, `tools/client_prefs/**`, `docs/CLIENT_PREFS.md` | `JOB-031` (stub OK) |
+| JOB-034 | audio-coverage | **open** | `tools/audio_audit/**`, `data/audio/sound_requests.json`, `docs/AUDIO_COVERAGE.md` | none |
+| JOB-036 | ui-screens-spec | **open** | `docs/UI_SCREENS.md`, `data/themes/fantasy/ui/**`, `tools/ui_skin_lint/**` | PR #25 (merged) |
+| JOB-037 | surfacing-text-and-map-channel | **open** | `data/themes/fantasy/dialogue/{documents,notices}.json`, `data/themes/fantasy/quests/text_kinds.json`, `data/surfacing/channels.json`, `tools/surfacing_lint/**`, `docs/SURFACING.md`, `docs/SIM_CONTRACT.md` (§10.1 prose) | none |
 
 ### Completed `JOB-###` queue
 | ID | Job | Status | Branch / PR | Notes |
@@ -824,6 +881,11 @@ python3 -m pytest -q tools/textgen_preview/tests
 | JOB-026 | chronicle-knobs-validation | **done** | PC (`reclaimed/job-026-*`) | `knobs.cpp` schema validation + exact fixed-point exponent parsing + R05 save/load fix; 0 CLI-accepts-invalid & 0 exponent twin mismatches |
 | JOB-027 | ci-wire-m4-fuzz-and-greet-root | **done** | PC (`reclaimed/job-027-*`) | Wired `m4_check --strict` + `palette-twin<=2` + `config_fuzz` into CI; Windows non-symlink fallback; `greet.open` root in `textgen_preview` |
 | JOB-028 | sim-contract-v04-reconcile | **done** | PC (`reclaimed/job-028-*`) | Reconciled `SIM_CONTRACT.md` to v0.4 (5 M3 deviations adopted, `ANML` v1 76-byte wire format & per-head RNG boundary pinned, `SITE` v1 u16 biome note) |
+| UI Style | ui-style-guide | **done** | PR #25 (`claude/ui-style-guide`) | `docs/UI_STYLE.md` + 9 HTML culture-skin mockups (`docs/ui-mockups/`); unblocks `JOB-036` and PC `UiSkin` build |
+| JOB-029 | fork-drift-report | **done** | PR #26 (`claude/job-029-fork-drift-report`) | 19 tests; full-clone rerun cleared 279 shallow dates (5 low-conf picks left); wired into `data_tools_ci.sh` |
+| JOB-030 | integration-map | **done** | PR #27 (`claude/job-030-integration-map`) | 25 tests; 24 projects / 213 class_names mapped (`docs/INTEGRATION_PLAN.md`); wired into `data_tools_ci.sh` |
+| JOB-033 | surfacing-coverage | **done** | PR #28 (`claude/job-033-surfacing-coverage`) | 13 tests; 209 entries / 9 channels (`data/surfacing/channels.json`); wired into `data_tools_ci.sh`; text gaps queued as `JOB-037` |
+| JOB-035 | save-envelope | **done** | PR #29 (`claude/job-035-save-envelope`) | 47 tests; 223 persistence entry points mapped + reference `RLMSAVE` envelope (`docs/SAVES.md`); wired into `data_tools_ci.sh` |
 
 ### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |

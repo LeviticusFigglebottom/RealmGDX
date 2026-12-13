@@ -23,6 +23,7 @@ All 141 JSON files in the six areas and their theme pack folders parse with `pyt
 | Magic | `docs/MAGIC.md` | 19 files | 8 files | 9 schools-as-substances; 68 spells; composer; guild Situations; **one legality model** |
 | Combat | `docs/COMBAT.md` | 20 files | 5 files | 8 families (blunt and thrown requested); 41 weapons; stances and personalities; **canonical defeat outcomes**; gore levels |
 | Monsters | `docs/MONSTERS.md` | 13 files (new: `tribes.json`, `spawn_rows.json`) | 5 files | 39 archetypes; 106 species; 83 lairs; 121 items; 27 materials; 79 sim responses |
+| Surfacing | `docs/SURFACING.md` | 1 file (`data/surfacing/channels.json`) | via dialogue/quests theme packs | 209 entries mapping every DeedKind, Situation stage and EventKind to 9 player-facing channels + urgency (`tools/surfacing_lint`) |
 
 ## 2. Single owners of shared ideas
 
