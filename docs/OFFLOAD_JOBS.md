@@ -66,6 +66,25 @@
 
 ---
 
+### JOB-030: `integration-map` — Inventory every spike's systems and draft the order to fold them into the game
+- **ID:** `JOB-030`
+- **Status:** `in-review`
+- **Goal:** A generated inventory of what each `spikes/m*` project provides (class_names, commands registered with `CommandBus`/`CommandOps`, data files read, save entry points, per-slot state, test suites, external DLLs), plus a written plan for bringing M4 to M8 into one playable build: shared core first, then each milestone, with conflicts called out.
+- **Owned files/dirs:** `tools/integration_map/**` (new), `docs/INTEGRATION_PLAN.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/integration_map/tests
+  python3 -I tools/integration_map/integration_map.py --root . --out /tmp/integ.md --json /tmp/integ.json
+  python3 -I tools/integration_map/integration_map.py --root . --check docs/INTEGRATION_PLAN.md
+  ```
+  - Every `spikes/*` directory with a `project.godot` appears in the inventory, and every `class_name` maps to one target path under `game/` in the plan (or is marked "stays a test project").
+  - The plan lists, per milestone: what it adds, which shared modules it needs, which `CommandOps` names clash with another spike, and which save formats it brings (cross-reference JOB-035 if merged).
+  - `--check` exits 1 if a spike or class_name is missing from docs/INTEGRATION_PLAN.md.
+- **Context:** Read `docs/GAME_PLAN.md` §3 and §6, `docs/SIM_CONTRACT.md`, `docs/MULTIPLAYER_READY.md`, and each `docs/M4_*.md` to `docs/M8_*.md`. Read `game/**` and `spikes/**` only. The plan proposes; the lead decides. Questions for lead go in the PR body.
+- **Depends on:** none (uses JOB-029's output if merged first)
+
+---
+
 ### JOB-027: `ci-wire-m4-fuzz-and-greet-root` — Wire `m4_check` & `config_fuzz` into CI, Windows fallback, and `greet.open` root
 - **ID:** `JOB-027`
 - **Status:** `done` *(completed locally by PC lead)* *(reclaimed by PC lead — cloud usage exhausted)*
