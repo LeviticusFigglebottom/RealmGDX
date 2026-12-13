@@ -87,6 +87,8 @@ var _menu_canvas: CanvasLayer = null
 var _world_host: Node = null
 var _core_initialized: bool = false
 var _started: bool = false
+var _transitioning: bool = false
+var _last_world_start_frame: int = -1
 
 
 func _ready() -> void:
@@ -110,6 +112,7 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 		"continue_latest": false,
 		"load_path": "",
 		"check_boot": false,
+		"nodata": false,
 		"slot": -1,
 		"saves_root": "",
 		"prefs_dir": "",
@@ -119,6 +122,8 @@ static func parse_cli_args(args: PackedStringArray) -> Dictionary:
 		var raw := String(args[i]).strip_edges()
 		if raw == "--check-boot" or raw == "check-boot":
 			out["check_boot"] = true
+		elif raw == "--nodata" or raw == "nodata":
+			out["nodata"] = true
 		elif raw == "--continue" or raw == "continue":
 			out["continue_latest"] = true
 		elif raw == "--scene" and i + 1 < args.size():
@@ -284,6 +289,18 @@ func start_launcher(opts: Dictionary = {}) -> Dictionary:
 		return {"ok": true, "scene": active_scene_id}
 	_started = true
 	_ensure_hosts()
+
+	if bool(opts.get("nodata", false)):
+		DataRoot.reset(OS.get_executable_path().get_base_dir().path_join("__missing_launcher_data__"))
+
+	var data_err := DataRoot.missing_error()
+	if data_err != "" and not bool(opts.get("check_boot", false)):
+		printerr(data_err)
+		route_error.emit("missing_data", data_err)
+		if auto_quit_on_exit and get_tree() != null:
+			_finish_and_quit.call_deferred(2)
+		return {"ok": false, "code": "missing_data", "error": data_err}
+
 	ensure_core_initialized()
 
 	if bool(opts.get("check_boot", false)):
@@ -480,6 +497,17 @@ func enter_menu() -> Dictionary:
 ## Tears down the active world scene cleanly (0 orphan nodes / 0 leaks), restores menu input & prefs,
 ## and refreshes MainMenu's Continue / Load `.rlmsav` discovery list.
 func return_to_menu() -> Dictionary:
+	if _transitioning:
+		return {"ok": false, "code": "transition_in_progress", "scene": active_scene_id}
+	if active_world == null and active_scene_id == SCENE_MENU and menu_node != null and is_instance_valid(menu_node) and menu_node.visible:
+		return {
+			"ok": true,
+			"scene": SCENE_MENU,
+			"previous_scene": "",
+			"already_in_menu": true,
+			"saves_count": menu_node.discovered_saves.size(),
+		}
+	_transitioning = true
 	var prev_scene := active_scene_id
 	_teardown_active_world()
 	if get_tree() != null:
@@ -501,6 +529,7 @@ func return_to_menu() -> Dictionary:
 
 	var res := enter_menu()
 	res["previous_scene"] = prev_scene
+	_transitioning = false
 	returned_to_menu.emit(prev_scene)
 	return res
 
@@ -510,10 +539,18 @@ func return_to_menu() -> Dictionary:
 # ------------------------------------------------------------------------------
 
 func _on_menu_start_world(session_config: Dictionary) -> void:
+	if _transitioning:
+		return
+	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
+		return
 	start_world_from_config(session_config)
 
 
 func _on_menu_load_world(save_path: String, header: Dictionary) -> void:
+	if _transitioning:
+		return
+	if active_world != null and is_instance_valid(active_world) and (menu_node == null or not menu_node.visible):
+		return
 	load_world_from_save(save_path, header)
 
 
@@ -562,10 +599,16 @@ func load_world_from_save(save_path: String, header: Dictionary = {}, scene_over
 
 ## Transitions from MainMenu (or direct CLI boot) into the chosen playable world scene.
 func start_world_from_config(session_config: Dictionary) -> Dictionary:
+	if _transitioning:
+		return {"ok": false, "code": "transition_in_progress", "error": "scene transition already in progress"}
 	_ensure_hosts()
 	ensure_core_initialized()
 
 	var cfg := session_config.duplicate(true)
+	if saves_root != "" and not cfg.has("saves_root"):
+		cfg["saves_root"] = saves_root
+	if prefs_dir != "" and not cfg.has("prefs_dir"):
+		cfg["prefs_dir"] = prefs_dir
 	var req_raw := String(cfg.get("scene", cfg.get("world_scene", default_world_scene)))
 	if normalize_scene_id(req_raw) == SCENE_MENU:
 		return return_to_menu()
@@ -582,6 +625,17 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	var target_scene := String(route["scene"])
 	var target_path := String(route["path"])
+	if active_world != null and is_instance_valid(active_world) and active_scene_id == target_scene and _last_world_start_frame == Engine.get_process_frames():
+		return {
+			"ok": true,
+			"scene": target_scene,
+			"path": target_path,
+			"fallback": bool(route["fallback"]),
+			"world": active_world,
+			"route": route,
+			"deduplicated": true,
+		}
+
 	var packed: PackedScene = ResourceLoader.load(target_path)
 	if packed == null:
 		var msg := "cannot load world scene resource '%s'" % target_path
@@ -589,6 +643,7 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 		route_error.emit("load_failed", msg)
 		return {"ok": false, "code": "load_failed", "error": msg, "route": route}
 
+	_transitioning = true
 	_teardown_active_world()
 	_set_menu_active(false)
 	if get_tree() != null:
@@ -614,6 +669,8 @@ func start_world_from_config(session_config: Dictionary) -> Dictionary:
 
 	_world_host.add_child(world_inst)
 	_attach_world_return_hook(world_inst)
+	_last_world_start_frame = Engine.get_process_frames()
+	_transitioning = false
 
 	world_started.emit(target_scene, world_inst, active_session_config)
 	return {
@@ -638,6 +695,12 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 		world_inst.set("local_slot", eff_slot)
 	if _has_property(world_inst, "player_slot"):
 		world_inst.set("player_slot", eff_slot)
+	if saves_root != "" and _has_property(world_inst, "saves_root"):
+		world_inst.set("saves_root", saves_root)
+	if saves_root != "" and _has_property(world_inst, "autosave_root"):
+		world_inst.set("autosave_root", saves_root)
+	if prefs_dir != "" and _has_property(world_inst, "prefs_dir"):
+		world_inst.set("prefs_dir", prefs_dir)
 	if _has_property(world_inst, "return_to_menu_callback"):
 		world_inst.set("return_to_menu_callback", Callable(self, &"return_to_menu"))
 	if _has_property(world_inst, "session_config"):
@@ -652,7 +715,8 @@ func _configure_world_before_tree(world_inst: Node, scene_id: String, cfg: Dicti
 				world_inst.set("config_overrides", (ov as Dictionary).duplicate(true))
 			var pname := String(cfg.get("player_name", ""))
 			if pname == "" and cfg.get("background") is Dictionary:
-				pname = String((cfg["background"] as Dictionary).get("name", ""))
+				var bg_d: Dictionary = cfg["background"] as Dictionary
+				pname = String(bg_d.get("character_name", bg_d.get("name", "")))
 			if pname != "" and _has_property(world_inst, "local_name"):
 				world_inst.set("local_name", pname)
 			var preset_s := String(cfg.get("preset", ""))
@@ -727,6 +791,8 @@ func _inject_menu_return_button(pause_layer: Node, action_row_name: String) -> v
 func _stop_active_world_workers() -> void:
 	if active_world == null or not is_instance_valid(active_world):
 		return
+	if active_world.has_method(&"prepare_for_teardown"):
+		active_world.call(&"prepare_for_teardown")
 	var mview_v: Variant = active_world.get("mview")
 	if mview_v != null and is_instance_valid(mview_v):
 		var stream_v: Variant = mview_v.get("stream")
