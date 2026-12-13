@@ -157,6 +157,10 @@ bash tools/ci/data_tools_ci.sh
 | `tools/integration_map` tests, then `--check docs/INTEGRATION_PLAN.md` | a test fails; a `spikes/*` project or `class_name` is unmapped or duplicated in `docs/INTEGRATION_PLAN.md` |
 | `tools/surfacing_lint` tests, then `surfacing_lint.py --strict` | a test fails; any DeedKind, Situation stage or EventKind in `data/surfacing/channels.json` lacks a non-dialogue channel or has an error (`surfacing.md` / `surfacing.json` saved in `$DATA_TOOLS_CI_OUT`) |
 | `tools/save_audit` tests, then `save_audit.py --check docs/SAVES.md` | a test fails; any persistence entry point under `game/` or `spikes/` is unmapped or has a stale row in `docs/SAVES.md` (`saves.md` / `saves.json` saved in `$DATA_TOOLS_CI_OUT`) |
+| `tools/ui_skin_lint` tests, then `ui_skin_lint.py --strict` | a test fails; any culture/neutral/dark UI skin fails WCAG 4.5:1 contrast, palette membership, register or margin rules |
+| `tools/input_lint` tests, then `input_lint.py` | a test fails; `data/input/actions.json` has schema errors or same-context default key collisions (reports raw-key call sites) |
+| `tools/client_prefs` tests, then `client_prefs.py --actions --check-docs` | a test fails; `data/config/client_prefs.json` collides with world `schema.json`, references an unknown hold action, or `docs/CLIENT_PREFS.md` is stale |
+| `tools/audio_audit` tests, then `audio_audit.py --strict` | a test fails; `data/audio/sound_requests.json` duplicates an existing cue, fails prompt hygiene, or leaves a required category uncovered |
 
 Each pytest suite runs in its own invocation, because the tools' `tests/conftest.py` files clash. Every gate
 runs even after a failure, and the script exits 1 if any failed. Reports go to `$DATA_TOOLS_CI_OUT` (default: a

@@ -19,7 +19,7 @@
 
 ### JOB-031: `input-actions` — One action table for every control, and a lint for raw keys
 - **ID:** `JOB-031`
-- **Status:** `claimed` *(reclaimed by PC lead — cloud offload paused until Monday)*
+- **Status:** `done` *(completed locally by PC lead, merged `589ec68`)*
 - **Goal:** A data file listing every player action (move, combat, magic, interact, talk, menus, debug) with default keys, a suggested gamepad binding, hold or toggle, and context (world, dialogue, menu). A lint that scans GDScript for raw `KEY_*` / `MOUSE_BUTTON_*` checks outside the input layer and reports each one with file and line, so the PC can route them through `InputMap`.
 - **Owned files/dirs:** `data/input/actions.json` (new), `tools/input_lint/**` (new), `docs/INPUT.md` (new).
 - **Acceptance:**
@@ -38,7 +38,7 @@
 
 ### JOB-032: `client-prefs-schema` — Define the per-player settings the menus should offer
 - **ID:** `JOB-032`
-- **Status:** `claimed` *(reclaimed by PC lead — cloud offload paused until Monday)*
+- **Status:** `done` *(completed locally by PC lead, merged `23d5c03`)*
 - **Goal:** A schema for per-player client preferences and host save settings (not deterministic world config), in the style of `data/config/schema.json`: master, music, sfx, voice and ambience volume; invert Y; FOV; head bob and motion reduction; text size and UI scale; subtitles and bark captions with speaker names; colour-blind cues; hold vs toggle per hold action; render distance; window mode; the four existing prefs (combat style, camera, gore, mouse sensitivity); plus host-scope autosave settings from PR #29 (`save.autosave_slots` default 3, `save.autosave_interval_min` default 15, `save.autosave_min_gap_s` default 60, kept out of world `KNOB` / hash). A lint, and docs generated from the schema.
 - **Owned files/dirs:** `data/config/client_prefs.json` (new), `tools/client_prefs/**` (new), `docs/CLIENT_PREFS.md` (new).
 - **Acceptance:**
@@ -57,7 +57,7 @@
 
 ### JOB-034: `audio-coverage` — List the sounds the game is missing, ready to generate
 - **ID:** `JOB-034`
-- **Status:** `claimed` *(reclaimed by PC lead — cloud offload paused until Monday)*
+- **Status:** `done` *(completed locally by PC lead, merged `fb7ee7b`)*
 - **Goal:** An audit that cross-references what can happen in the game (weapon families and attack phases in `data/combat/**`, spell schools and forms in `data/magic/**`, MatterSim reactions, surfaces, biomes, UI actions) against `game/audio/sounds.json` and the files in `game/audio/**`. Output a gap report and a request list in the same format as `sounds.json` (`name`, `kind`, `seconds`, `prompt`), so the PC can generate them.
 - **Owned files/dirs:** `tools/audio_audit/**` (new), `data/audio/sound_requests.json` (new), `docs/AUDIO_COVERAGE.md` (new).
 - **Acceptance:**
@@ -76,7 +76,7 @@
 
 ### JOB-036: `ui-screens-spec` — Specify the missing player screens and add the culture skin data
 - **ID:** `JOB-036`
-- **Status:** `claimed` *(reclaimed by PC lead — cloud offload paused until Monday)*
+- **Status:** `done` *(completed locally by PC lead, merged `8f2d63a`)*
 - **Goal:** A screen-by-screen spec for inventory and equipment, journal, local and world map, shop and price board, settings, and the notice feed (from JOB-033): layout skeleton, what data each slot shows and from which model (`spikes/m5_crafting/crafting/item_model.gd`, `spikes/m4_dungeon/surfaces/valley_surfaces.gd` and so on), keys, and empty and error states. Add all 13 per-culture skin JSON files (11 cultures + `neutral` + `dark`) under `data/themes/fantasy/ui/` per `docs/UI_STYLE.md`, with a lint enforcing contrast (4.5:1 body text on ground), palette membership, and register rules.
 - **Owned files/dirs:** `docs/UI_SCREENS.md` (new), `data/themes/fantasy/ui/**` (new), `tools/ui_skin_lint/**` (new).
 - **Acceptance:**
@@ -95,7 +95,7 @@
 
 ### JOB-037: `surfacing-text-and-map-channel` — Close PR #28 surfacing text gaps and add `map_marker` channel
 - **ID:** `JOB-037`
-- **Status:** `claimed` *(reclaimed by PC lead — cloud offload paused until Monday)*
+- **Status:** `done` *(completed locally by PC lead, merged `3d6a600`)*
 - **Goal:** Close the real surfacing data gaps surfaced by PR #28 (`JOB-033`) and adopt lead decision Q1 (`map_marker` as a 10th channel): add `chron.entry.<Kind>` lines for the 29 missing EventKinds in `data/themes/fantasy/dialogue/documents.json`, add `crisis` notice/proclamation text for the 7 missing Situation kinds plus full entries for `opportunity` in `data/themes/fantasy/quests/text_kinds.json`, create `data/themes/fantasy/dialogue/notices.json` for `on_screen_notice` toasts (replacing placeholder prose), add `map_marker` to `data/surfacing/channels.json` and `tools/surfacing_lint`, and clear the stale SIM_CONTRACT §10.1 prose line noting kinds 35–40 need judgement rows.
 - **Owned files/dirs:** `data/themes/fantasy/dialogue/documents.json`, `data/themes/fantasy/dialogue/notices.json` (new), `data/themes/fantasy/quests/text_kinds.json`, `data/surfacing/channels.json`, `tools/surfacing_lint/**`, `docs/SURFACING.md`, `docs/SIM_CONTRACT.md` (§10.1 stale prose sentence only), and (only if `doccounts` flags a changed count) tagged count markers in `docs/DIALOGUE.md`.
 - **Acceptance:**
@@ -858,18 +858,10 @@ python3 -m pytest -q tools/textgen_preview/tests
 
 ## Job log
 
-**Cloud offload PAUSED (2026-12-13, cloud usage exhausted until Monday / resumed by owner).** PRs #25–#29 merged to `main` and wired into `tools/ci/data_tools_ci.sh`; **`JOB-031`, `JOB-032`, `JOB-034`, `JOB-036`, `JOB-037`** have been reclaimed by the PC lead and are being executed locally (in order `036 -> 037 -> 031 -> 032 -> 034`) alongside **Integration Steps 0–6** (folding M3–M8 into `game/`). Do not queue new cloud jobs until resumed.
+**Cloud offload PAUSED (2026-12-13, cloud usage exhausted until Monday / resumed by owner).** PRs #25–#29 merged to `main`, **Integration Step 0** (`d42a602`) landed on `main`, and all five reclaimed jobs (**`JOB-036`, `JOB-037`, `JOB-031`, `JOB-032`, `JOB-034`**) have been completed locally by the PC lead, merged in order, and wired into `tools/ci/data_tools_ci.sh`. Do not queue new cloud jobs until resumed.
 
 ### Active queue (`JOB-###`)
-*(Cloud offload PAUSED — all five jobs reclaimed by PC lead; none open for cloud pickup.)*
-
-| ID | Job | Status | Owned files | Depends on |
-|---|---|---|---|---|
-| JOB-036 | ui-screens-spec | **claimed (PC)** | `docs/UI_SCREENS.md`, `data/themes/fantasy/ui/**`, `tools/ui_skin_lint/**` | PR #25 (merged) |
-| JOB-037 | surfacing-text-and-map-channel | **claimed (PC)** | `data/themes/fantasy/dialogue/{documents,notices}.json`, `data/themes/fantasy/quests/text_kinds.json`, `data/surfacing/channels.json`, `tools/surfacing_lint/**`, `docs/SURFACING.md`, `docs/SIM_CONTRACT.md` (§10.1 prose) | none |
-| JOB-031 | input-actions | **claimed (PC)** | `data/input/actions.json`, `tools/input_lint/**`, `docs/INPUT.md` | none |
-| JOB-032 | client-prefs-schema | **claimed (PC)** | `data/config/client_prefs.json`, `tools/client_prefs/**`, `docs/CLIENT_PREFS.md` | `JOB-031` |
-| JOB-034 | audio-coverage | **claimed (PC)** | `tools/audio_audit/**`, `data/audio/sound_requests.json`, `docs/AUDIO_COVERAGE.md` | none |
+*(Queue empty — cloud offload PAUSED and all reclaimed jobs completed locally.)*
 
 ### Completed `JOB-###` queue
 | ID | Job | Status | Branch / PR | Notes |
@@ -888,6 +880,11 @@ python3 -m pytest -q tools/textgen_preview/tests
 | JOB-030 | integration-map | **done** | PR #27 (`claude/job-030-integration-map`) | 25 tests; 24 projects / 213 class_names mapped (`docs/INTEGRATION_PLAN.md`); wired into `data_tools_ci.sh` |
 | JOB-033 | surfacing-coverage | **done** | PR #28 (`claude/job-033-surfacing-coverage`) | 13 tests; 209 entries / 9 channels (`data/surfacing/channels.json`); wired into `data_tools_ci.sh`; text gaps queued as `JOB-037` |
 | JOB-035 | save-envelope | **done** | PR #29 (`claude/job-035-save-envelope`) | 47 tests; 223 persistence entry points mapped + reference `RLMSAVE` envelope (`docs/SAVES.md`); wired into `data_tools_ci.sh` |
+| JOB-036 | ui-screens-spec | **done** | PC (`reclaimed/job-036-ui-screens-spec`, `8f2d63a`) | 13 culture/neutral/dark UI skins (8.52–15.20:1 WCAG CR), `tools/ui_skin_lint` (17 tests), `docs/UI_SCREENS.md`; wired into CI |
+| JOB-037 | surfacing-text-and-map-channel | **done** | PC (`reclaimed/job-037-surfacing-text`, `3d6a600`) | `map_marker` 10th channel (70 entries), 29 `chron.entry.*`, 7 crisis notices + `opportunity`, `notices.json` (58 `now` toasts), SIM_CONTRACT §10.1 fix; 19 tests; 0 `I02`/`I03` |
+| JOB-031 | input-actions | **done** | PC (`reclaimed/job-031-input-actions`, `589ec68`) | 79 unified actions (6 toggleable hold IDs, 0 collisions), `tools/input_lint` (15 tests, 97 raw-key matches catalogued), `docs/INPUT.md`; wired into CI |
+| JOB-032 | client-prefs-schema | **done** | PC (`reclaimed/job-032-client-prefs`, `23d5c03`) | 35 prefs (29 `per_player`, 6 `host` `save.*`), cross-checked against 276 world knobs + 79 actions (`0` collisions), `tools/client_prefs` (18 tests), `docs/CLIENT_PREFS.md`; wired into CI |
+| JOB-034 | audio-coverage | **done** | PC (`reclaimed/job-034-audio-coverage`, `fb7ee7b`) | 71 existing assets audited + 75 prioritized Batch-1 sound requests (100% required coverage), `tools/audio_audit` (19 tests), `docs/AUDIO_COVERAGE.md`; wired into CI |
 
 ### Legacy jobs (1–19, closed)
 | Job | Status | Branch / PR | Notes |

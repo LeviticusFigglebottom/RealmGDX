@@ -17,6 +17,10 @@
 #  (11) integration_map tests + check   --check docs/INTEGRATION_PLAN.md
 #  (12) surfacing_lint tests + strict   --strict coverage of all Deed/Situation/Event kinds
 #  (13) save_audit tests + mapping      --check docs/SAVES.md (all persistence entry points mapped)
+#  (14) ui_skin_lint tests + strict     13 culture/neutral/dark UI skins WCAG >= 4.5:1 & palette check
+#  (15) input_lint tests + audit        79-action table schema & raw-key call-site report
+#  (16) client_prefs tests + check      35 client/host prefs schema, world-knob collision & actions check
+#  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -224,6 +228,14 @@ gate "surfacing_lint tests"                                       pytest_suite t
 gate "surfacing_lint coverage (--strict)"                         $PY -I -B tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out "$OUT/surfacing.md" --json "$OUT/surfacing.json" --strict
 gate "save_audit tests"                                           pytest_suite tools/save_audit/tests
 gate "save_audit mapping (--check docs/SAVES.md)"                 $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
+gate "ui_skin_lint tests"                                         pytest_suite tools/ui_skin_lint/tests
+gate "ui_skin_lint skins (--strict)"                              $PY -I -B tools/ui_skin_lint/ui_skin_lint.py --skins data/themes/fantasy/ui --cultures data/cultures --out "$OUT/ui_skins.md" --json "$OUT/ui_skins.json" --strict
+gate "input_lint tests"                                           pytest_suite tools/input_lint/tests
+gate "input_lint schema & raw-key audit"                          $PY -I -B tools/input_lint/input_lint.py --data data/input/actions.json --scan game spikes/hamlet --out "$OUT/input.md" --json "$OUT/input.json"
+gate "client_prefs tests"                                         pytest_suite tools/client_prefs/tests
+gate "client_prefs schema, actions & doc check"                   $PY -I -B tools/client_prefs/client_prefs.py --schema data/config/client_prefs.json --actions data/input/actions.json --check-docs docs/CLIENT_PREFS.md
+gate "audio_audit tests"                                          pytest_suite tools/audio_audit/tests
+gate "audio_audit coverage (--strict)"                            $PY -I -B tools/audio_audit/audio_audit.py --data data --sounds game/audio/sounds.json --assets game/audio --requests data/audio/sound_requests.json --out "$OUT/audio.md" --json "$OUT/audio.json" --strict
 
 echo
 echo "== summary ($((SECONDS - T0)) s, reports in $OUT)"
