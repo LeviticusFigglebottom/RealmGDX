@@ -6,9 +6,9 @@
 | `spikes/world` | M1 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@cb9f6ae4b7ce | none | 27 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd), user-file:user://walk.json (scenes/walk/walk.gd) | 0 |
 | `spikes/rig` | M2 | 0 | actors (1), actors/critters (8), actors/player (3), audio (1), combat (5), rendering (13), rig (8), scenes (1), world (33) | realm_voxel@1e1b176e6ec5 | none | 45 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd); 3 to_dict/from_dict | 0 |
 | `spikes/cottages` | M3 | 3 | world (10) | realm_voxel@2719b496aca7 | none | 11 (see clashes table) | none; 1 to_dict/from_dict | 0 |
-| `spikes/hamlet` | M3 | 4 | actors (1), actors/critters (8), actors/player (5), combat (10), core/commands (5), matter (8), nav (1), people (16), rig (8), scenes (3), world (48) | chronicle@16d3371834e6, realm_voxel@58e8c6466afd | none | 65 (see clashes table) | binary-delta (BlameTable), binary-delta (PersonStore), binary-delta (RigActor); 5 to_dict/from_dict | 10 |
+| `spikes/hamlet` | M3 | 4 | actors (1), actors/critters (8), actors/player (5), combat (10), core/commands (5), matter (8), nav (1), people (16), rig (8), scenes (3), world (48) | chronicle@16d3371834e6, realm_voxel@58e8c6466afd | none | 66 (see clashes table) | binary-delta (BlameTable), binary-delta (PersonStore), binary-delta (RigActor); 5 to_dict/from_dict | 10 |
 | `spikes/nav` | M3 | 0 | nav (1), world (33) | realm_voxel@56a521c5ed90 | none | 24 (see clashes table) | none; 3 to_dict/from_dict | 0 |
-| `spikes/stream` | M3 | 2 | world (1) | realm_voxel@56a521c5ed90 | none | `VoxelPalette` | none | 0 |
+| `spikes/stream` | M3 | 1 | world (2) | realm_voxel@56a521c5ed90 | none | `BiomeLoader`, `VoxelPalette` | none | 0 |
 | `spikes/villagers` | M3 | 1 | actors (1), combat (1), people (5), rig (4), world (10) | realm_voxel@2719b496aca7 | none | 19 (see clashes table) | none; 1 to_dict/from_dict | 0 |
 | `spikes/m4_dungeon` | M4 | 0 | actors/player (1), combat (9), core/commands (5), rendering (2), rig (6), scenes (1), surfaces (4), world (19) | realm_voxel@2719b496aca7 | `swim` | 35 (see clashes table) | binary-delta (RigActor); 3 to_dict/from_dict | 18 |
 | `spikes/m4_quests` | M4 | 1 | core (2), quests (3), ui (2) | chronicle@157772d4c41b | none | `ChronicleBook`, `ChronicleFormat`, `DataRoot`, `PlayerQuestLog`, `QuestData`, `QuestDirector`, `WorldlineView` | json-snapshot (ValleySave), rlmsave (ValleySave), tag:realm-m4-player-quest-log (PlayerQuestLog), tag:realm-m4-quest-director (QuestDirector); 2 to_dict/from_dict | 12 |
@@ -69,6 +69,7 @@
 |---|---:|---|
 | `ActionFSM` | 2 | game, hamlet, m4_dungeon, rig*, villagers |
 | `BedroomKit` | 4 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav, perf, rig, world |
+| `BiomeLoader` | 2 | game, stream* |
 | `BuildingPlan` | 4 | cottages*, game, hamlet*, m4_structures*, m5_structures*, nav, rig |
 | `CcData` | 2 | game, m7_craft_crime* |
 | `CcSession` | 2 | game, m7_craft_crime* |
@@ -105,6 +106,7 @@
 | `GrammarAdapter` | 2 | game, hamlet* |
 | `HamletDemo` | 2 | game, hamlet* |
 | `HamletNav` | 2 | game, hamlet* |
+| `HamletPauseMenu` | 2 | game, hamlet* |
 | `HamletRealizer` | 2 | game, hamlet* |
 | `HamletResidents` | 2 | game, hamlet* |
 | `HamletStamper` | 2 | game, hamlet* |
@@ -189,7 +191,7 @@
 | `WorldSilhouettes` | 2 | game, m8_scale_travel* |
 | `WorldlineView` | 2 | game, m4_quests* |
 
-Identical copies (no conflict, just delete the spare copies): 63 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `FeatureOverlay`, `HamletNpcActor`, `HamletPalette`, `HamletPauseMenu`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
+Identical copies (no conflict, just delete the spare copies): 62 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `FeatureOverlay`, `HamletNpcActor`, `HamletPalette`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
 
 **Shared core copies** (one canonical copy each; JOB-029 reports the drift in detail):
 
@@ -242,7 +244,7 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `AirFX` | `game/rendering/air_fx.gd` | `spikes/rig/rendering/air_fx.gd` | perf, world | in game; spike copies identical |
 | `Atmosphere` | `game/rendering/atmosphere.gd` | `spikes/rig/rendering/atmosphere.gd` | perf, world | in game; spike copies identical |
 | `BedroomKit` | `game/world/bedroom_kit.gd` | `spikes/m5_dungeons/world/bedroom_kit.gd` | cottages, hamlet, m4_dungeon, m4_structures, m5_structures, nav, perf, rig, world | in game; 6 drifted spike copies |
-| `BiomeLoader` | `game/world/structures/m4_biome_data.gd` | `spikes/stream/world/biome_loader.gd` | - | new |
+| `BiomeLoader` | `game/world/streaming/biome_loader.gd` | `spikes/stream/world/biome_loader.gd` | - | in game; 1 drifted spike copy |
 | `BlameTable` | `game/matter/blame_table.gd` | `spikes/hamlet/matter/blame_table.gd` | - | in game; spike copies identical |
 | `BuildingPlan` | `game/world/plans/building_plan.gd` | `spikes/m5_structures/world/plans/building_plan.gd` | cottages, hamlet, m4_structures, nav, rig | in game; 4 drifted spike copies |
 | `BuildingState` | `game/world/hamlet/building_state.gd` | `spikes/hamlet/hamlet/building_state.gd` | - | in game; spike copies identical |
@@ -309,7 +311,7 @@ Identical copies (no conflict, just delete the spare copies): 63 class_names: `A
 | `HamletNav` | `game/world/hamlet/hamlet_nav.gd` | `spikes/hamlet/hamlet/hamlet_nav.gd` | - | in game; 1 drifted spike copy |
 | `HamletNpcActor` | `game/world/hamlet/hamlet_npc_actor.gd` | `spikes/hamlet/hamlet/hamlet_npc_actor.gd` | - | in game; spike copies identical |
 | `HamletPalette` | `game/world/hamlet/hamlet_palette.gd` | `spikes/hamlet/hamlet/hamlet_palette.gd` | - | in game; spike copies identical |
-| `HamletPauseMenu` | `game/scenes/hamlet/hamlet_pause_menu.gd` | `spikes/hamlet/scenes/hamlet_pause_menu.gd` | - | in game; spike copies identical |
+| `HamletPauseMenu` | `game/scenes/hamlet/hamlet_pause_menu.gd` | `spikes/hamlet/scenes/hamlet_pause_menu.gd` | - | in game; 1 drifted spike copy |
 | `HamletPlanAdapter` | `game/world/hamlet/plan_adapter.gd` | `spikes/hamlet/hamlet/plan_adapter.gd` | - | in game; spike copies identical |
 | `HamletRealizer` | `game/world/hamlet/hamlet_realizer.gd` | `spikes/hamlet/hamlet/hamlet_realizer.gd` | - | in game; 1 drifted spike copy |
 | `HamletResidents` | `game/world/hamlet/hamlet_residents.gd` | `spikes/hamlet/hamlet/hamlet_residents.gd` | - | in game; 1 drifted spike copy |

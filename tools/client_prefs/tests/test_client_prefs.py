@@ -125,7 +125,7 @@ def test_real_legacy_prefs_match_player_prefs_gd():
     m_styles = re.search(r"const STYLES\s*:=\s*(\[[^\]]+\])", gd)
     m_cameras = re.search(r"const CAMERAS\s*:=\s*(\[[^\]]+\])", gd)
     m_gore = re.search(r"const GORE\s*:=\s*(\[[^\]]+\])", gd)
-    m_clamp = re.search(r"clampf\(p\.mouse_sensitivity,\s*([0-9.]+),\s*([0-9.]+)\)", gd)
+    m_clamp = re.search(r"clampf\([^,]+,\s*([0-9.]+),\s*([0-9.]+)\)", gd)
     assert m_styles and m_cameras and m_gore and m_clamp
 
     assert by_key["gameplay.combat_style"]["values"] == json.loads(m_styles.group(1))

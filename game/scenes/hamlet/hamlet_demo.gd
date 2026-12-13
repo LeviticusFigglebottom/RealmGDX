@@ -23,6 +23,7 @@ extends Node3D
 
 const ProcessPriorityT := preload("res://core/process_priority.gd")
 const PauseMenuT := preload("res://scenes/hamlet/hamlet_pause_menu.gd")
+const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const HAMLET_REQUIRED_DATA := [
 	"cultures/",
 	"biomes/",
@@ -51,6 +52,9 @@ var nav_info: Dictionary = {}
 var schedule_info: Dictionary = {}
 var player_actor: RigActor
 var player_ctrl: PlayerController
+var local_slot := 0
+var prefs_store: ClientPrefsStore
+var input_binder: InputBinder
 var npc_actors: Array[HamletNpcActor] = []
 var settlement_name := "Belorgard"
 var pause_menu: CanvasLayer
@@ -262,6 +266,16 @@ func _ready() -> void:
 
 	_day_t = fposmod(start_day_t, 1.0)
 	_sync_preset_index()
+	prefs_store = ClientPrefsStore.new(true)
+	input_binder = InputBinder.new(true)
+	if is_automated_mode():
+		input_binder.register_defaults_to_input_map()
+	else:
+		prefs_store.load_slot(local_slot)
+		input_binder.load_slot(local_slot)
+		input_binder.sync_from_client_prefs(local_slot, prefs_store)
+		input_binder.apply_slot_to_input_map(local_slot)
+		PrefsT.apply_audio_buses(prefs_store, local_slot)
 	_mat = StandardMaterial3D.new()
 	_mat.vertex_color_use_as_albedo = true
 	_mat.roughness = 0.96
@@ -359,13 +373,16 @@ func load_history(p_ignite_year: int) -> bool:
 	var spawn_w := world.world_pos(Vector3(float(sp.x) + 0.5, float(sp.y) + 0.3, float(sp.z) + 0.5))
 	var yaw := atan2(float(gc.x - sp.x), float(gc.z - sp.z))
 	player_actor = RigWorld.spawn_actor(world, spawn_w, yaw, _mat, _glow, RigParts.villager(), &"", 1001)
-	player_actor.slot = 0
+	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 
 	player_ctrl = PlayerController.new()
 	player_ctrl.cameras = DisplayServer.get_name() != "headless"
 	add_child(player_ctrl)
-	player_ctrl.attach(player_actor, null, 0)
+	player_ctrl.attach(player_actor, null, local_slot, {
+		"prefs_store": prefs_store,
+		"input_binder": input_binder,
+	})
 	if pause_menu != null:
 		move_child(pause_menu, -1)
 
@@ -437,6 +454,18 @@ func toggle_camera_view() -> void:
 	_update_hud()
 
 
+func apply_client_prefs() -> void:
+	if prefs_store == null:
+		return
+	if player_ctrl != null:
+		player_ctrl.bind_prefs(prefs_store, input_binder, false)
+	if input_binder != null:
+		input_binder.sync_from_client_prefs(local_slot, prefs_store)
+	PrefsT.apply_audio_buses(prefs_store, local_slot)
+	if not is_automated_mode():
+		prefs_store.save_slot(local_slot)
+
+
 func _process(dt: float) -> void:
 	if not _ready_done or _rebuilding:
 		return
@@ -449,20 +478,17 @@ func _process(dt: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _ready_done or _rebuilding or is_automated_mode() or not (event is InputEventKey):
+	if not _ready_done or _rebuilding or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
-		return
-	if ke.keycode == KEY_T:
+	if event.is_action_pressed(&"debug_cycle_time"):
 		cycle_time_of_day()
 		get_viewport().set_input_as_handled()
-	elif ke.keycode == KEY_F5:
+	elif event.is_action_pressed(&"debug_toggle_history"):
 		request_history_toggle()
 		get_viewport().set_input_as_handled()
-	elif ke.keycode == KEY_H:
+	elif event.is_action_pressed(&"debug_toggle_hints"):
 		_show_hints = not _show_hints
 		_update_hud()
 		get_viewport().set_input_as_handled()
@@ -581,6 +607,7 @@ func _setup_pause_menu() -> void:
 	pause_menu = PauseMenuT.new()
 	pause_menu.name = "PauseMenu"
 	pause_menu.demo = self
+	pause_menu.bind_prefs_store(prefs_store, local_slot, input_binder)
 	add_child(pause_menu)
 
 

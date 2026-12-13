@@ -387,16 +387,17 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     # Every action in player_controller.gd ACTIONS must exist in actions.json
     pc_path = os.path.join(REPO, "game", "actors", "player", "player_controller.gd")
     pc_src = open(pc_path, encoding="utf-8").read()
-    m = re.search(r"const ACTIONS := \{(.*?)\n\}", pc_src, re.S)
+    m = re.search(r"const ACTIONS(?:\s*:\s*Array\[StringName\])?\s*:?=\s*[\[{](.*?)\n[\]}]", pc_src, re.S)
     assert m is not None
-    pc_action_ids = set(re.findall(r'&"([a-z0-9_]+)"\s*:', m.group(1)))
+    pc_action_ids = set(re.findall(r'&"([a-z0-9_]+)"', m.group(1)))
+    assert pc_action_ids, "Expected action IDs in PlayerController.ACTIONS"
     table = json.loads(open(actions_path, encoding="utf-8").read())
     table_ids = {a["id"] for a in table["actions"]}
     assert pc_action_ids <= table_ids, f"Missing PlayerController actions: {sorted(pc_action_ids - table_ids)}"
 
-    # Every raw KEY_* token in inn_evening.gd and hamlet_demo.gd must exist in actions.json default_keys
+    # Every raw KEY_* token still present in spikes/hamlet/scenes/hamlet_demo.gd must exist in actions.json default_keys
     all_default_keys = {k for a in table["actions"] for k in a["default_keys"]}
-    for rel_gd in ("game/scenes/inn/inn_evening.gd", "spikes/hamlet/scenes/hamlet_demo.gd"):
+    for rel_gd in ("spikes/hamlet/scenes/hamlet_demo.gd",):
         hits = il.scan_gdscript_file(os.path.join(REPO, rel_gd), rel_gd)
         assert hits, f"Expected raw-key sites in {rel_gd}"
         missing_keys = {h.token for h in hits} - all_default_keys
@@ -405,12 +406,14 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     # Hold-toggle actions exposed for JOB-032
     assert set(js["summary"]["hold_toggle_actions"]) == {"sprint", "crouch", "attack", "block", "yield", "spell_radial"}
 
-    # Scanner skipped player_controller.gd and reported inn_evening.gd + hamlet_demo.gd
+    # Scanner skipped player_controller.gd, catches remaining raw-key sites, and guards wired game/ scenes at 0 raw keys
     assert "game/actors/player/player_controller.gd" in js["skipped_input_layer"]
     hit_files = {h["file"] for h in js["raw_hits"]}
-    assert "game/scenes/inn/inn_evening.gd" in hit_files
+    assert "game/scenes/inn/inn_evening.gd" not in hit_files
+    assert "game/scenes/inn/pause_menu.gd" not in hit_files
+    assert "game/scenes/hamlet/hamlet_demo.gd" not in hit_files
+    assert "game/scenes/hamlet/hamlet_pause_menu.gd" not in hit_files
     assert "spikes/hamlet/scenes/hamlet_demo.gd" in hit_files
     assert "game/dialogue/ui/dialogue_panel.gd" in hit_files
-    assert "game/scenes/inn/pause_menu.gd" in hit_files
     assert "spikes/hamlet/scenes/hamlet_pause_menu.gd" in hit_files
     assert not any("/tests/" in f for f in hit_files)
