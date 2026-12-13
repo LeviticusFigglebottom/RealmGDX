@@ -128,6 +128,24 @@
 
 ---
 
+### JOB-033: `surfacing-coverage` — Make sure every deed and world event reaches the player somehow
+- **ID:** `JOB-033`
+- **Status:** `in-review` (PR #28: https://github.com/LeviticusFigglebottom/RealmGDX/pull/28)
+- **Goal:** A table mapping each Deed kind, Situation stage change and major world event (price shock, raid, succession, war, building burned or rebuilt) to the channels where a player can notice it: dialogue, rumour, notice board, price board, Chronicle page, "news on arrival", on-screen notice, voxel change. A lint that fails when something has no non-dialogue channel, and reports channels that nothing feeds.
+- **Owned files/dirs:** `data/surfacing/channels.json` (new), `tools/surfacing_lint/**` (new), `docs/SURFACING.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/surfacing_lint/tests
+  python3 -I tools/surfacing_lint/surfacing_lint.py --data data --contract docs/SIM_CONTRACT.md --out /tmp/surf.md --strict
+  python3 tools/datalint/datalint.py data --contract docs/SIM_CONTRACT.md --schema data/config/schema.json --baseline tools/datalint/baseline.json
+  ```
+  - Every DeedKind in SIM_CONTRACT §10 and the deed judgements in `data/dialogue/deed_surfacing.json`, and every kind in `data/quests/situation_kinds.json`, has at least one non-dialogue channel; `--strict` exits 0.
+  - Each entry names how urgent it is (on-screen now, next visit, background), so the PC can build one notice feed from it.
+- **Context:** GAME_PLAN §7.1 risk 1 and pillar P3; `data/dialogue/deed_surfacing.json`; `docs/M8_SCALE_TRAVEL.md` (news on arrival); `docs/M4_QUESTS.md` (Chronicle book). Report real data gaps in the PR rather than editing other `data/**` files.
+- **Depends on:** none
+
+---
+
 ### JOB-028: `sim-contract-v04-reconcile` — Reconcile `SIM_CONTRACT.md` to v0.4 (M3 deviations + M4 wire formats)
 - **ID:** `JOB-028`
 - **Status:** `done` *(completed locally by PC lead)* *(reclaimed by PC lead — cloud usage exhausted)*
