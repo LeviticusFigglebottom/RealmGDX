@@ -114,6 +114,25 @@
 
 ---
 
+### JOB-035: `save-envelope` — One save container for every system, before the formats multiply further
+- **ID:** `JOB-035`
+- **Status:** `in-review`
+- **Goal:** Audit the 9 separate persistence implementations in the spikes (what each writes, format, checksums, per-slot keys, 64-bit encoding) against SIM_CONTRACT §15, and write a spec for one save envelope: chunk per subsystem, versions and migrations, autosave and quicksave policy, rotating slots, keep-last-good recovery, ironman. Include a reference reader/validator in Python for the envelope.
+- **Owned files/dirs:** `tools/save_audit/**` (new), `docs/SAVES.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/save_audit/tests
+  python3 -I tools/save_audit/save_audit.py --root . --out /tmp/saves.md --json /tmp/saves.json
+  python3 -I tools/save_audit/save_audit.py --root . --check docs/SAVES.md
+  ```
+  - The audit finds every `save`/`load`/`to_dict`/`from_dict` persistence entry point under `spikes/` and `game/` and lists its fields and format.
+  - docs/SAVES.md maps each one to a chunk in the envelope, and `--check` exits 1 if a found entry point is unmapped.
+  - The reference validator round-trips sample envelopes, including a corrupt one that falls back to the last good save.
+- **Context:** SIM_CONTRACT §15 (container, chunks, deltas, versioning), GAPS G-36, MULTIPLAYER_READY (per-slot). Do not edit SIM_CONTRACT; put proposed contract changes under "Questions for lead".
+- **Depends on:** none
+
+---
+
 ## Legacy Jobs Archive (Jobs 1–19, completed 2026-12-10..11)
 
 ## Rules for every job (legacy reference)
