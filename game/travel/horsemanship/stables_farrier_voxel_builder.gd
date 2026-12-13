@@ -28,12 +28,12 @@ const LOT_H := 84
 const LOT_D := 136
 const GROUND_Y := 8
 
-const DESTRIER_WORLD := Vector3(-1.05, 0.0, 0.82)
-const COURSER_WORLD := Vector3(0.32, 0.0, -1.08)
+const DESTRIER_WORLD := Vector3(-1.32, 0.0, 1.02)
+const COURSER_WORLD := Vector3(0.40, 0.0, -0.92)
 const FORGE_HEARTH_WORLD := Vector3(2.58, 0.82, -0.32)
-const ANVIL_WORLD := Vector3(1.88, 0.0, 0.68)
-const MOUNTING_BLOCK_WORLD := Vector3(-2.12, 0.0, 0.96)
-const CARGO_RACK_WORLD := Vector3(2.45, 0.0, 1.56)
+const ANVIL_WORLD := Vector3(1.82, 0.0, 0.72)
+const MOUNTING_BLOCK_WORLD := Vector3(-2.42, 0.0, 1.04)
+const CARGO_RACK_WORLD := Vector3(2.42, 0.0, 1.56)
 
 ## Curated stables & farrier palette (< 90 entries, STYLE_RULES §3.4 matte non-swaying cloth).
 const STABLES_PALETTE := [
@@ -566,45 +566,49 @@ func _build_barded_destrier_warhorse() -> void:
 	_destrier_rig = Node3D.new()
 	_destrier_rig.name = "BardedDestrierWarhorse"
 	_destrier_rig.position = DESTRIER_WORLD
-	_destrier_rig.rotation.y = deg_to_rad(32.0)   # Heroic 3/4 courtyard stance facing right-front!
+	_destrier_rig.rotation.y = deg_to_rad(64.0)   # Heroic 3/4 side-profile displaying full caparison, chanfron & saddlebags!
 	_horses_root.add_child(_destrier_rig)
 
-	var mat_coat := _solid_mat(Color("#7f848d"), 0.84, 0.04)          # Dapple iron-grey warhorse coat
+	var mat_coat := _solid_mat(Color("#8c929c"), 0.80, 0.04)          # Dapple iron-grey warhorse coat
 	var mat_mane := _solid_mat(Color("#252326"), 0.90, 0.02)          # Charcoal mane & tail
-	var mat_hoof := _solid_mat(Color("#262220"), 0.72, 0.08)
-	var mat_shoe := _solid_mat(Color("#b6c0cc"), 0.34, 0.82)          # Gleaming forged iron horseshoes!
-	var mat_cap_blue := _solid_mat(Color("#1d3e7a"), 0.93, 0.0)       # Matte royal blue caparison (STYLE_RULES §3.4!)
-	var mat_cap_gold := _solid_mat(Color("#d4a438"), 0.90, 0.0)       # Matte gold heraldic trim cloth
-	var mat_plate := _solid_mat(Color("#bcc8d6"), 0.24, 0.88)         # Fluted polished steel chanfron & crinet!
-	var mat_brass := _solid_mat(Color("#dfb244"), 0.30, 0.82)         # Brass boss & stirrups
-	var mat_leather := _solid_mat(Color("#5a3018"), 0.78, 0.06)       # Oiled war-saddle & saddlebags
-	var mat_bag_buckle := _solid_mat(Color("#d8a83c"), 0.34, 0.78)
+	var mat_eye := _solid_mat(Color("#121010"), 0.18, 0.10)
+	var mat_hoof := _solid_mat(Color("#24201e"), 0.72, 0.08)
+	var mat_shoe := _solid_mat(Color("#ced8e4"), 0.28, 0.88)          # Gleaming forged iron horseshoes!
+	var mat_cap_blue := _solid_mat(Color("#1b3c7a"), 0.93, 0.0)       # Matte royal blue caparison (STYLE_RULES §3.4!)
+	var mat_cap_gold := _solid_mat(Color("#dbb03e"), 0.90, 0.0)       # Matte gold heraldic trim cloth
+	var mat_cap_crimson := _solid_mat(Color("#8c2228"), 0.92, 0.0)    # Matte tournament crest plume accent
+	var mat_plate := _solid_mat(Color("#c6d2e0"), 0.22, 0.90)         # Fluted polished steel chanfron & crinet!
+	var mat_brass := _solid_mat(Color("#e8ba48"), 0.28, 0.86)         # Brass boss & stirrups
+	var mat_leather := _solid_mat(Color("#5e3218"), 0.76, 0.06)       # Oiled war-saddle & saddlebags
+	var mat_bag_buckle := _solid_mat(Color("#e0b240"), 0.30, 0.82)
 
 	# Muscular barrel torso & croup
-	_add_box(_destrier_rig, "Torso", Vector3(0.0, 1.18, 0.0), Vector3(0.62, 0.62, 1.38), mat_coat)
-	_add_box(_destrier_rig, "Chest", Vector3(0.0, 1.20, 0.62), Vector3(0.64, 0.56, 0.34), mat_coat)
-	_add_box(_destrier_rig, "Croup", Vector3(0.0, 1.22, -0.58), Vector3(0.64, 0.56, 0.38), mat_coat)
+	_add_box(_destrier_rig, "Torso", Vector3(0.0, 1.18, 0.0), Vector3(0.60, 0.60, 1.38), mat_coat)
+	_add_box(_destrier_rig, "Chest", Vector3(0.0, 1.20, 0.62), Vector3(0.62, 0.56, 0.34), mat_coat)
+	_add_box(_destrier_rig, "Croup", Vector3(0.0, 1.22, -0.58), Vector3(0.62, 0.56, 0.38), mat_coat)
 
-	# Royal Blue & Gold Caparison Cloth Drape (forequarters + hindquarters + gold heraldic border)
-	_add_box(_destrier_rig, "CaparisonRear", Vector3(0.0, 0.96, -0.44), Vector3(0.68, 0.76, 0.76), mat_cap_blue)
-	_add_box(_destrier_rig, "CaparisonFront", Vector3(0.0, 0.98, 0.50), Vector3(0.68, 0.72, 0.62), mat_cap_blue)
-	_add_box(_destrier_rig, "CaparisonGoldTrimL", Vector3(-0.345, 0.63, 0.02), Vector3(0.02, 0.09, 1.56), mat_cap_gold)
-	_add_box(_destrier_rig, "CaparisonGoldTrimR", Vector3(0.345, 0.63, 0.02), Vector3(0.02, 0.09, 1.56), mat_cap_gold)
-	_add_box(_destrier_rig, "CaparisonGoldCrestL", Vector3(-0.348, 0.98, -0.44), Vector3(0.02, 0.22, 0.22), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
-	_add_box(_destrier_rig, "CaparisonGoldCrestR", Vector3(0.348, 0.98, -0.44), Vector3(0.02, 0.22, 0.22), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
+	# Royal Blue & Gold Caparison Cloth Drape (forequarters + hindquarters + gold heraldic border & diamond crests)
+	_add_box(_destrier_rig, "CaparisonRear", Vector3(0.0, 0.95, -0.44), Vector3(0.66, 0.78, 0.76), mat_cap_blue)
+	_add_box(_destrier_rig, "CaparisonFront", Vector3(0.0, 0.97, 0.50), Vector3(0.66, 0.74, 0.62), mat_cap_blue)
+	_add_box(_destrier_rig, "CaparisonGoldTrimL", Vector3(-0.335, 0.61, 0.02), Vector3(0.025, 0.095, 1.56), mat_cap_gold)
+	_add_box(_destrier_rig, "CaparisonGoldTrimR", Vector3(0.335, 0.61, 0.02), Vector3(0.025, 0.095, 1.56), mat_cap_gold)
+	_add_box(_destrier_rig, "CaparisonGoldCrestL", Vector3(-0.338, 0.97, -0.44), Vector3(0.025, 0.24, 0.24), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
+	_add_box(_destrier_rig, "CaparisonGoldCrestR", Vector3(0.338, 0.97, -0.44), Vector3(0.025, 0.24, 0.24), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
+	_add_box(_destrier_rig, "CaparisonGoldForeL", Vector3(-0.338, 0.97, 0.48), Vector3(0.025, 0.18, 0.18), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
+	_add_box(_destrier_rig, "CaparisonGoldForeR", Vector3(0.338, 0.97, 0.48), Vector3(0.025, 0.18, 0.18), mat_cap_gold, Vector3(45.0, 0.0, 0.0))
 
 	# Fluted Steel Peytral Chest Armour & Brass Medallion
-	_add_box(_destrier_rig, "SteelPeytral", Vector3(0.0, 1.12, 0.80), Vector3(0.66, 0.44, 0.14), mat_plate)
+	_add_box(_destrier_rig, "SteelPeytral", Vector3(0.0, 1.12, 0.80), Vector3(0.64, 0.44, 0.14), mat_plate)
 	_add_box(_destrier_rig, "PeytralFluteL", Vector3(-0.18, 1.12, 0.88), Vector3(0.05, 0.36, 0.04), mat_plate)
 	_add_box(_destrier_rig, "PeytralFluteR", Vector3(0.18, 1.12, 0.88), Vector3(0.05, 0.36, 0.04), mat_plate)
 	_add_box(_destrier_rig, "PeytralBoss", Vector3(0.0, 1.14, 0.89), Vector3(0.14, 0.14, 0.05), mat_brass)
 
 	# 4 Articulated Legs with Fetlocks, Hooves & Gleaming Iron Horseshoes!
 	var leg_coords := [
-		["FL", Vector3(-0.21, 0.0, 0.52), 4.0],
-		["FR", Vector3(0.21, 0.0, 0.56), -7.0],
-		["BL", Vector3(-0.21, 0.0, -0.54), -4.0],
-		["BR", Vector3(0.21, 0.0, -0.52), 5.0],
+		["FL", Vector3(-0.20, 0.0, 0.52), 5.0],
+		["FR", Vector3(0.20, 0.0, 0.56), -9.0],
+		["BL", Vector3(-0.20, 0.0, -0.54), -5.0],
+		["BR", Vector3(0.20, 0.0, -0.52), 6.0],
 	]
 	for lc: Array in leg_coords:
 		var lname := String(lc[0])
@@ -615,36 +619,42 @@ func _build_barded_destrier_warhorse() -> void:
 		leg.position = Vector3(lpos.x, 0.92, lpos.z)
 		leg.rotation.x = deg_to_rad(pitch)
 		_destrier_rig.add_child(leg)
-		_add_box(leg, "Upper", Vector3(0.0, -0.22, 0.0), Vector3(0.18, 0.46, 0.20), mat_coat)
-		_add_box(leg, "Knee", Vector3(0.0, -0.48, 0.01), Vector3(0.15, 0.14, 0.16), mat_coat)
-		_add_box(leg, "Cannon", Vector3(0.0, -0.68, 0.0), Vector3(0.13, 0.32, 0.14), mat_coat)
-		_add_box(leg, "Hoof", Vector3(0.0, -0.86, 0.02), Vector3(0.15, 0.10, 0.17), mat_hoof)
+		_add_box(leg, "Upper", Vector3(0.0, -0.22, 0.0), Vector3(0.17, 0.46, 0.19), mat_coat)
+		_add_box(leg, "Knee", Vector3(0.0, -0.48, 0.01), Vector3(0.14, 0.14, 0.15), mat_coat)
+		_add_box(leg, "Cannon", Vector3(0.0, -0.68, 0.0), Vector3(0.125, 0.32, 0.135), mat_coat)
+		_add_box(leg, "Hoof", Vector3(0.0, -0.855, 0.02), Vector3(0.145, 0.105, 0.165), mat_hoof)
 		# Crisp metallic iron horseshoe U-rim beneath hoof!
-		_add_box(leg, "IronShoe", Vector3(0.0, -0.915, 0.02), Vector3(0.16, 0.03, 0.18), mat_shoe)
+		_add_box(leg, "IronShoe", Vector3(0.0, -0.912, 0.02), Vector3(0.16, 0.036, 0.18), mat_shoe)
 
 	# Flowing Dark Warhorse Tail
 	_add_box(_destrier_rig, "TailTop", Vector3(0.0, 1.24, -0.84), Vector3(0.14, 0.22, 0.18), mat_mane, Vector3(26.0, 0.0, 0.0))
 	_add_box(_destrier_rig, "TailDrop", Vector3(0.0, 0.88, -0.94), Vector3(0.16, 0.58, 0.14), mat_mane, Vector3(8.0, 0.0, 0.0))
 
-	# Arched Neck, Fluted Steel Crinet & Articulated Head Pivot with Fluted Steel Chanfron!
+	# Arched Neck, Fluted Steel Crinet & Articulated Head Pivot with Noble Downward Muzzle & Fluted Steel Chanfron!
 	_destrier_head_pivot = Node3D.new()
 	_destrier_head_pivot.name = "DestrierNeckHeadPivot"
 	_destrier_head_pivot.position = Vector3(0.0, 1.38, 0.64)
 	_destrier_rig.add_child(_destrier_head_pivot)
 
-	_add_box(_destrier_head_pivot, "Neck", Vector3(0.0, 0.26, 0.16), Vector3(0.32, 0.64, 0.36), mat_coat, Vector3(28.0, 0.0, 0.0))
-	# Articulated Steel Crinet Neck Plates
+	_add_box(_destrier_head_pivot, "Neck", Vector3(0.0, 0.28, 0.18), Vector3(0.30, 0.66, 0.34), mat_coat, Vector3(26.0, 0.0, 0.0))
+	# Articulated Steel Crinet Neck Plates overlapping down the arched crest
 	for ci in 4:
-		_add_box(_destrier_head_pivot, "Crinet_%d" % ci, Vector3(0.0, 0.12 + float(ci) * 0.13, 0.02 + float(ci) * 0.07), Vector3(0.34, 0.11, 0.16), mat_plate, Vector3(26.0, 0.0, 0.0))
-	# Sculpted Head, Ears & Fluted Steel Chanfron Face-Plate!
-	_add_box(_destrier_head_pivot, "Head", Vector3(0.0, 0.56, 0.38), Vector3(0.24, 0.26, 0.50), mat_coat, Vector3(34.0, 0.0, 0.0))
-	_add_box(_destrier_head_pivot, "ChanfronMain", Vector3(0.0, 0.62, 0.42), Vector3(0.25, 0.12, 0.46), mat_plate, Vector3(34.0, 0.0, 0.0))
-	_add_box(_destrier_head_pivot, "ChanfronRidge", Vector3(0.0, 0.67, 0.45), Vector3(0.05, 0.07, 0.42), mat_brass, Vector3(34.0, 0.0, 0.0))
-	_add_box(_destrier_head_pivot, "EarGuardL", Vector3(-0.09, 0.74, 0.22), Vector3(0.06, 0.16, 0.07), mat_plate, Vector3(-10.0, 0.0, -8.0))
-	_add_box(_destrier_head_pivot, "EarGuardR", Vector3(0.09, 0.74, 0.22), Vector3(0.06, 0.16, 0.07), mat_plate, Vector3(-10.0, 0.0, 8.0))
-	_add_box(_destrier_head_pivot, "PlumeGold", Vector3(0.0, 0.84, 0.20), Vector3(0.09, 0.22, 0.14), mat_cap_gold, Vector3(-24.0, 0.0, 0.0))
-	_add_box(_destrier_head_pivot, "BridleReinsL", Vector3(-0.14, 0.34, 0.22), Vector3(0.03, 0.04, 0.68), mat_leather, Vector3(-16.0, 0.0, 0.0))
-	_add_box(_destrier_head_pivot, "BridleReinsR", Vector3(0.14, 0.34, 0.22), Vector3(0.03, 0.04, 0.68), mat_leather, Vector3(-16.0, 0.0, 0.0))
+		_add_box(_destrier_head_pivot, "Crinet_%d" % ci, Vector3(0.0, 0.12 + float(ci) * 0.14, 0.01 + float(ci) * 0.065), Vector3(0.32, 0.11, 0.15), mat_plate, Vector3(24.0, 0.0, 0.0))
+	# Sculpted Noble Warhorse Head + Tapered Muzzle + Expressive Dark Eyes + Fluted Steel Chanfron!
+	_add_box(_destrier_head_pivot, "HeadCranium", Vector3(0.0, 0.56, 0.36), Vector3(0.24, 0.25, 0.32), mat_coat, Vector3(44.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "HeadMuzzle", Vector3(0.0, 0.38, 0.54), Vector3(0.18, 0.19, 0.32), mat_coat, Vector3(48.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "EyeL", Vector3(-0.122, 0.56, 0.39), Vector3(0.02, 0.055, 0.055), mat_eye)
+	_add_box(_destrier_head_pivot, "EyeR", Vector3(0.122, 0.56, 0.39), Vector3(0.02, 0.055, 0.055), mat_eye)
+	_add_box(_destrier_head_pivot, "ChanfronMain", Vector3(0.0, 0.57, 0.44), Vector3(0.23, 0.11, 0.48), mat_plate, Vector3(46.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "ChanfronRidge", Vector3(0.0, 0.62, 0.48), Vector3(0.055, 0.065, 0.44), mat_brass, Vector3(46.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "EarGuardL", Vector3(-0.085, 0.74, 0.24), Vector3(0.06, 0.17, 0.07), mat_plate, Vector3(-8.0, 0.0, -8.0))
+	_add_box(_destrier_head_pivot, "EarGuardR", Vector3(0.085, 0.74, 0.24), Vector3(0.06, 0.17, 0.07), mat_plate, Vector3(-8.0, 0.0, 8.0))
+	_add_box(_destrier_head_pivot, "PlumeGold", Vector3(0.0, 0.85, 0.22), Vector3(0.08, 0.22, 0.14), mat_cap_gold, Vector3(-22.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "PlumeCrimson", Vector3(0.0, 0.89, 0.14), Vector3(0.07, 0.18, 0.12), mat_cap_crimson, Vector3(-34.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "BitRingL", Vector3(-0.11, 0.31, 0.56), Vector3(0.03, 0.065, 0.065), mat_brass)
+	_add_box(_destrier_head_pivot, "BitRingR", Vector3(0.11, 0.31, 0.56), Vector3(0.03, 0.065, 0.065), mat_brass)
+	_add_box(_destrier_head_pivot, "BridleReinsL", Vector3(-0.15, 0.28, 0.24), Vector3(0.028, 0.036, 0.68), mat_leather, Vector3(-12.0, 0.0, 0.0))
+	_add_box(_destrier_head_pivot, "BridleReinsR", Vector3(0.15, 0.28, 0.24), Vector3(0.028, 0.036, 0.68), mat_leather, Vector3(-12.0, 0.0, 0.0))
 
 	# High-Cantled Knight War-Saddle, Brass Stirrups & Packed Buckled Saddlebags!
 	_add_box(_destrier_rig, "SaddleSeat", Vector3(0.0, 1.52, -0.02), Vector3(0.56, 0.12, 0.56), mat_leather)
@@ -669,19 +679,22 @@ func _build_bay_swift_courser() -> void:
 	_courser_rig = Node3D.new()
 	_courser_rig.name = "BaySwiftCourser"
 	_courser_rig.position = COURSER_WORLD
-	_courser_rig.rotation.y = deg_to_rad(-12.0)   # Facing out over Dutch stall door toward courtyard!
+	_courser_rig.rotation.y = deg_to_rad(-24.0)   # Graceful 3/4 turn looking out over Dutch stall door toward courtyard!
 	_horses_root.add_child(_courser_rig)
 
-	var mat_bay := _solid_mat(Color("#7a371c"), 0.80, 0.04)           # Rich blood-bay coat
-	var mat_points := _solid_mat(Color("#1f1a18"), 0.88, 0.02)        # Black mane, ears & lower legs
-	var mat_blaze := _solid_mat(Color("#efe7d8"), 0.86, 0.02)         # Crisp white forehead blaze
+	var mat_bay := _solid_mat(Color("#843c1e"), 0.78, 0.04)           # Rich blood-bay coat
+	var mat_points := _solid_mat(Color("#1d1816"), 0.88, 0.02)        # Black mane, ears & lower legs
+	var mat_eye := _solid_mat(Color("#120f0e"), 0.16, 0.10)
+	var mat_blaze := _solid_mat(Color("#f4ecde"), 0.86, 0.02)         # Crisp white forehead blaze
 	var mat_leather := _solid_mat(Color("#542d16"), 0.78, 0.06)
-	var mat_cloth_green := _solid_mat(Color("#26593a"), 0.92, 0.0)    # Matte courier blanket (STYLE_RULES §3.4)
-	var mat_brass := _solid_mat(Color("#e2b444"), 0.32, 0.80)
+	var mat_cloth_green := _solid_mat(Color("#245e3c"), 0.92, 0.0)    # Matte courier blanket (STYLE_RULES §3.4)
+	var mat_gold := _solid_mat(Color("#d8aa3c"), 0.90, 0.0)
+	var mat_brass := _solid_mat(Color("#e8b848"), 0.30, 0.82)
 
 	# Lean athletic Courser body & limbs inside stall behind lower Dutch door
 	_add_box(_courser_rig, "Torso", Vector3(0.0, 1.12, -0.46), Vector3(0.50, 0.52, 1.24), mat_bay)
 	_add_box(_courser_rig, "CourierBlanket", Vector3(0.0, 1.16, -0.48), Vector3(0.54, 0.44, 0.62), mat_cloth_green)
+	_add_box(_courser_rig, "CourierTrim", Vector3(0.0, 0.96, -0.48), Vector3(0.55, 0.06, 0.64), mat_gold)
 	for lx: float in [-0.17, 0.17]:
 		for lz: float in [-0.94, 0.02]:
 			_add_box(_courser_rig, "Leg_%d_%d" % [int(lx * 100), int(lz * 100)], Vector3(lx, 0.46, lz), Vector3(0.13, 0.90, 0.14), mat_points)
@@ -689,17 +702,20 @@ func _build_bay_swift_courser() -> void:
 	# Arched Bay Neck & Alert Head Reaching Over the Open Dutch Half-Door!
 	_courser_head_pivot = Node3D.new()
 	_courser_head_pivot.name = "CourserHeadPivot"
-	_courser_head_pivot.position = Vector3(0.0, 1.24, 0.14)
+	_courser_head_pivot.position = Vector3(0.0, 1.22, 0.14)
 	_courser_rig.add_child(_courser_head_pivot)
 
-	_add_box(_courser_head_pivot, "Neck", Vector3(0.0, 0.24, 0.16), Vector3(0.24, 0.56, 0.28), mat_bay, Vector3(32.0, 0.0, 0.0))
-	_add_box(_courser_head_pivot, "Mane", Vector3(0.0, 0.32, 0.04), Vector3(0.10, 0.52, 0.10), mat_points, Vector3(32.0, 0.0, 0.0))
-	_add_box(_courser_head_pivot, "Head", Vector3(0.0, 0.50, 0.36), Vector3(0.20, 0.22, 0.46), mat_bay, Vector3(36.0, 0.0, 0.0))
-	_add_box(_courser_head_pivot, "Blaze", Vector3(0.0, 0.57, 0.42), Vector3(0.06, 0.04, 0.34), mat_blaze, Vector3(36.0, 0.0, 0.0))
-	_add_box(_courser_head_pivot, "EarL", Vector3(-0.07, 0.67, 0.20), Vector3(0.05, 0.14, 0.06), mat_points)
-	_add_box(_courser_head_pivot, "EarR", Vector3(0.07, 0.67, 0.20), Vector3(0.05, 0.14, 0.06), mat_points)
-	_add_box(_courser_head_pivot, "HalterBand", Vector3(0.0, 0.44, 0.44), Vector3(0.22, 0.05, 0.06), mat_leather, Vector3(36.0, 0.0, 0.0))
-	_add_box(_courser_head_pivot, "HalterRing", Vector3(0.0, 0.36, 0.48), Vector3(0.06, 0.06, 0.06), mat_brass)
+	_add_box(_courser_head_pivot, "Neck", Vector3(0.0, 0.24, 0.18), Vector3(0.24, 0.56, 0.28), mat_bay, Vector3(34.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "Mane", Vector3(0.0, 0.32, 0.05), Vector3(0.09, 0.52, 0.10), mat_points, Vector3(34.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "HeadCranium", Vector3(0.0, 0.48, 0.36), Vector3(0.21, 0.21, 0.28), mat_bay, Vector3(44.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "HeadMuzzle", Vector3(0.0, 0.34, 0.52), Vector3(0.15, 0.16, 0.26), mat_bay, Vector3(48.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "EyeL", Vector3(-0.108, 0.49, 0.39), Vector3(0.02, 0.048, 0.048), mat_eye)
+	_add_box(_courser_head_pivot, "EyeR", Vector3(0.108, 0.49, 0.39), Vector3(0.02, 0.048, 0.048), mat_eye)
+	_add_box(_courser_head_pivot, "Blaze", Vector3(0.0, 0.48, 0.44), Vector3(0.055, 0.045, 0.34), mat_blaze, Vector3(46.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "EarL", Vector3(-0.07, 0.64, 0.24), Vector3(0.048, 0.15, 0.055), mat_points)
+	_add_box(_courser_head_pivot, "EarR", Vector3(0.07, 0.64, 0.24), Vector3(0.048, 0.15, 0.055), mat_points)
+	_add_box(_courser_head_pivot, "HalterBand", Vector3(0.0, 0.36, 0.52), Vector3(0.18, 0.045, 0.055), mat_leather, Vector3(46.0, 0.0, 0.0))
+	_add_box(_courser_head_pivot, "HalterRing", Vector3(0.0, 0.27, 0.54), Vector3(0.055, 0.055, 0.055), mat_brass)
 
 
 # ==============================================================================
@@ -889,17 +905,28 @@ func _build_forge_lights_and_vfx() -> void:
 			"radius": rad,
 		})
 
-	# 12 deterministic rising quench-tub steam wisps
+	# 12 deterministic rising soft quench-tub steam wisps (SphereMesh for organic steam puffs)
 	var steam_mat := StandardMaterial3D.new()
-	steam_mat.albedo_color = Color(0.88, 0.91, 0.95, 0.34)
+	steam_mat.albedo_color = Color(0.92, 0.94, 0.98, 0.22)
 	steam_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	steam_mat.roughness = 0.95
+	steam_mat.roughness = 0.96
+
+	var steam_sphere := SphereMesh.new()
+	steam_sphere.radius = 0.075
+	steam_sphere.height = 0.13
+	steam_sphere.radial_segments = 10
+	steam_sphere.rings = 6
 
 	var tub_world := ANVIL_WORLD + Vector3(-0.50, 0.52, -0.34)
 	for sti in 12:
 		var ph := float(RealmRng.draw_int_range(stables_seed, sti + 401, RealmRng.STREAM_FIRE_SPREAD, 9, 0, 0, 999)) / 1000.0
 		var spd := 0.24 + float(RealmRng.draw_int_range(stables_seed, sti + 501, RealmRng.STREAM_FIRE_SPREAD, 10, 0, 0, 160)) / 1000.0
-		var stm := _add_box(_vfx_root, "QuenchSteam_%d" % sti, tub_world, Vector3(0.11, 0.09, 0.11), steam_mat)
+		var stm := MeshInstance3D.new()
+		stm.name = "QuenchSteam_%d" % sti
+		stm.mesh = steam_sphere
+		stm.material_override = steam_mat
+		stm.position = tub_world
+		_vfx_root.add_child(stm)
 		_steam_entries.append({
 			"node": stm,
 			"base_pos": tub_world,
