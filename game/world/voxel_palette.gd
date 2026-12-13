@@ -6,6 +6,10 @@ extends RefCounted
 
 var groups: Dictionary = {}
 var _kit := &""
+## The cottage-grammar kit (spikes/cottages / hamlet): the town kit without forest-only groups (50 ids),
+## so the culture and condition materials below fit in the 255 a volume holds.
+const COTTAGE_SKIP := [&"oakleaf", &"birchleaf", &"pine", &"bush", &"birch", &"deadwood", &"litter", &"capred",
+		&"capbrown", &"stem", &"wheat", &"crop", &"lily"]
 ## Decor the matter kit (the Crucible) leaves out, to make room for the simulation's own shades.
 const MATTER_SKIP := [&"fish", &"fur", &"cateye", &"hat", &"beard", &"coat", &"apron", &"nose", &"ginger", &"linen",
 		&"bread", &"cheese", &"meat", &"ale", &"quilt", &"damask", &"goblin", &"gobeye", &"stained", &"elixir"]
@@ -40,7 +44,7 @@ const SURFACE := {
 	&"bone": Surface.STONE, &"wax": Surface.SKIN, &"fish": Surface.SKIN, &"fur": Surface.CLOTH, &"cateye": Surface.GLASS,
 	&"hat": Surface.CLOTH, &"beard": Surface.CLOTH, &"coat": Surface.CLOTH, &"apron": Surface.WOOD, &"nose": Surface.SKIN,
 	&"lens": Surface.GLASS, &"dplaster": Surface.STONE, &"ginger": Surface.CLOTH, &"linen": Surface.CLOTH,
-	&"coldlamp": Surface.GLASS, &"dwater": Surface.GLASS, &"rag": Surface.CLOTH, &"chalk": Surface.STONE, &"stain": Surface.STONE, &"cstone": Surface.STONE, &"goblin": Surface.SKIN, &"stained": Surface.GLASS,
+	&"coldlamp": Surface.GLASS, &"dwater": Surface.GLASS, &"rag": Surface.CLOTH, &"chalk": Surface.STONE, &"stain": Surface.STONE, &"gore": Surface.SEEP, &"cstone": Surface.STONE, &"goblin": Surface.SKIN, &"stained": Surface.GLASS,
 	&"hmoss": Surface.HANG, &"root": Surface.HANG, &"seep": Surface.SEEP, &"silt": Surface.MUD, &"ash": Surface.SOIL, &"char": Surface.WOOD, &"basalt": Surface.STONE,
 	&"slag": Surface.METAL, &"ice": Surface.GLASS, &"mglass": Surface.GLASS, &"gunpowder": Surface.SOIL,
 	&"copper": Surface.METAL, &"holy": Surface.STONE, &"corrupt": Surface.STONE, &"vent": Surface.STONE, &"paper": Surface.CLOTH, &"wool": Surface.CLOTH, &"mustard": Surface.CLOTH,
@@ -51,11 +55,16 @@ const SURFACE := {
 	&"rosewash": Surface.STONE, &"bluewash": Surface.STONE, &"brick": Surface.STONE, &"flint": Surface.STONE,
 	&"shingle": Surface.WOOD, &"slate": Surface.STONE, &"sridge": Surface.STONE, &"tile": Surface.STONE,
 	&"reedthatch": Surface.CLOTH, &"pot": Surface.STONE, &"dpaint": Surface.WOOD, &"rpaint": Surface.WOOD,
+	&"soot": Surface.STONE, &"turf": Surface.GRASS, &"drystone": Surface.STONE, &"logwall": Surface.WOOD,
+	&"daub": Surface.STONE, &"slab": Surface.STONE, &"freshoak": Surface.WOOD, &"freshthatch": Surface.CLOTH,
+	&"rubble": Surface.STONE, &"weed": Surface.GRASS,
 }
 
 
 func _init(kit := &"overworld") -> void:
 	_kit = kit
+	if kit == &"empty":
+		return
 	# Shared by every kit (people, basic materials).
 	_add(&"dirt", ["#6b4a2b", "#5c3f24", "#7a5533", "#4f3720"])
 	_add(&"stone", ["#6c6860", "#5c5854", "#807870", "#75706a"])
@@ -123,7 +132,7 @@ func _init(kit := &"overworld") -> void:
 		_add(&"stripe", ["#5a3618", "#46280e"])
 		_add(&"white", ["#ece4d4", "#d2c8b6", "#b4aa98"])
 		_add(&"cateye", ["#e8b028", "#c08a18"])
-	if kit == &"overworld" or kit == &"town":
+	if kit == &"overworld" or kit == &"town" or kit == &"cottage":
 		_add(&"grass", ["#5c7c2c", "#66882f", "#4f6e26", "#739436", "#587a30", "#6e8a34"])
 		_add(&"path", ["#8a6a44", "#7d5f3c", "#96774f", "#8c8478"])
 		_add(&"sand", ["#c2a86c", "#b39a60", "#cfb57a"])
@@ -164,7 +173,7 @@ func _init(kit := &"overworld") -> void:
 		_add(&"crop", ["#3e6e22", "#4c8028", "#5c9230"], 0.6)
 		_add(&"hay", ["#9c7c34", "#b0903e", "#c4a44c", "#d4b65a"])
 		_add(&"cobble", ["#6e6a62", "#7e7a70", "#8e887c", "#5e5a54"])
-	if kit == &"town":
+	if kit == &"town" or kit == &"cottage":
 		# Town: the overworld kit (ids unchanged) plus building materials appended for the cottage
 		# generator's cultures (BuildingPlan.CULTURES). Covering groups (shingle, slate, tile) and the
 		# limewashes list shades mid, darker, lighter, darkest: the roof/plaster ops index them that way.
@@ -190,6 +199,20 @@ func _init(kit := &"overworld") -> void:
 		_add(&"rug", ["#7a2a1e", "#2e3a5a", "#a8803a"])                 # madder, woad, weld wool
 		_add(&"linen", ["#e2d6ba", "#c8b996"])
 		_add(&"ember", ["#ff7424", "#c2400e"], 0.0, true)               # a banked hearth fire
+	if kit == &"cottage":
+		# Cottage grammar (spikes/cottages / hamlet): culture/biome walls and roofs and condition states.
+		_add(&"char", ["#1c1612", "#2a201a", "#120e0b"])                 # charred timber
+		_add(&"ash", ["#6a6660", "#57534e", "#7c7872"])
+		_add(&"soot", ["#4a443c", "#3a352f", "#5a534a"])                 # smoke-blackened plaster and stone
+		_add(&"turf", ["#5a6a2c", "#4e5e26", "#66783a", "#3e4a20"])      # sod roof: mid, darker, lighter, darkest
+		_add(&"drystone", ["#7a756c", "#686258", "#8c867a", "#5c574f"])
+		_add(&"logwall", ["#6a4a2c", "#5a3e24", "#7a5634", "#4a321c"])   # squared logs
+		_add(&"basalt", ["#2e2a28", "#38342f", "#433e39"])
+		_add(&"daub", ["#a08a66", "#8e7a58", "#b09a74"])                 # unlimed wattle and daub
+		_add(&"slab", ["#5e5a54", "#524e48", "#6a665e", "#46423c"])      # stone slab roof
+		_add(&"freshoak", ["#9a7650", "#86643f", "#aa8660"])             # new timber (a rebuild)
+		_add(&"freshthatch", ["#d8b866", "#c8a654", "#b8964a", "#a4843c"])
+		_add(&"rubble", ["#7a7468", "#6a645a", "#8a8478", "#5a554c"])
 	if kit == &"dungeon" or kit == &"matter":
 		_add(&"dcobble", ["#3a3936", "#46443f", "#53504a", "#615d56", "#706b62"])
 		_add(&"dmortar", ["#1e1c19", "#25221e"])
@@ -275,11 +298,127 @@ func _init(kit := &"overworld") -> void:
 func _add(name: StringName, hexes: Array, sway := 0.0, glow := false) -> void:
 	if _kit == &"matter" and name in MATTER_SKIP:
 		return
+	if _kit == &"cottage" and name in COTTAGE_SKIP:
+		return
 	var ids: Array[int] = []
 	for h in hexes:
+		if _entries.size() >= 256:
+			push_warning("VoxelPalette: 255-id cap reached while adding %s" % name)
+			break
 		_entries.append([Color.html(h).srgb_to_linear(), sway, glow, SURFACE.get(name, Surface.MATTE)])
 		ids.append(_entries.size() - 1)
-	groups[name] = ids
+	if not ids.is_empty():
+		groups[name] = ids
+
+
+## Adds a custom group (for M4/M5 biome and culture palettes, staying within the 255-id volume cap).
+func register_group(name: StringName, hexes: Array, sway := 0.0, glow := false, surface := -1) -> Array[int]:
+	if name == &"":
+		return []
+	if groups.has(name):
+		var existing: Array[int] = []
+		for v in (groups[name] as Array):
+			existing.append(int(v))
+		return existing
+	var surf: int = surface if surface >= 0 else int(SURFACE.get(name, Surface.MATTE))
+	var ids: Array[int] = []
+	for h in hexes:
+		if _entries.size() >= 256:
+			break
+		var hs := String(h).strip_edges()
+		if not Color.html_is_valid(hs):
+			continue
+		_entries.append([Color.html(hs).srgb_to_linear(), sway, glow, surf])
+		ids.append(_entries.size() - 1)
+	if not ids.is_empty():
+		groups[name] = ids
+	return ids
+
+
+## Shallow-clones the palette entries and group map so aliases can be added without mutating the source.
+func clone_with_same_ids() -> VoxelPalette:
+	var p := VoxelPalette.new(&"empty")
+	p._kit = _kit
+	p._entries = _entries.duplicate(true)
+	p.groups = {}
+	for k in groups:
+		var arr: Array[int] = []
+		for v in (groups[k] as Array):
+			arr.append(int(v))
+		p.groups[k] = arr
+	return p
+
+
+## Replaces the sRGB hex ramp of an existing group in-place (preserving palette IDs, sway, glow & surface).
+func _tint_group(name: StringName, hexes: Array) -> void:
+	if not groups.has(name):
+		return
+	var ids: Array = groups[name]
+	for i in mini(ids.size(), hexes.size()):
+		var id: int = int(ids[i])
+		if id <= 0 or id >= _entries.size():
+			continue
+		var hs := String(hexes[i]).strip_edges()
+		if not Color.html_is_valid(hs):
+			continue
+		var e: Array = _entries[id]
+		_entries[id] = [Color.html(hs).srgb_to_linear(), e[1], e[2], e[3]]
+
+
+## Applies deterministic canonical-biome stone/moss/timber/fungus colour shifts for M4/M5 dungeons
+## matching data/biomes/*.json (temperate_meadow, mixed_forest, pine_upland, lakeland, deepwood, underdeep).
+func apply_biome_tint(biome: StringName) -> void:
+	if _kit != &"dungeon":
+		return
+	match biome:
+		&"lakeland":
+			# Damp blue-slate lakeside masonry, rich teal-green lakegrass moss, deep teal water & bright cyan fungus.
+			_tint_group(&"dcobble", ["#344148", "#405058", "#4d6069", "#5c707a", "#6d828c"])
+			_tint_group(&"cstone",  ["#435156", "#4e5e64", "#5b6d74", "#687b82", "#344044"])
+			_tint_group(&"dflag",   ["#3a484e", "#46555c", "#52636b", "#60727b"])
+			_tint_group(&"dmoss",   ["#1f5442", "#286852", "#327c62", "#3d8e72"])
+			_tint_group(&"hmoss",   ["#1b4638", "#245846", "#14382c", "#2e6c56"])
+			_tint_group(&"dtimber", ["#483624", "#58442e", "#6a5238", "#7c6044"])
+		&"deepwood":
+			# Ancient cathedral-oak twilight: dark mossy olive-charcoal stone, emerald deepmoss, dark oldbark timber.
+			_tint_group(&"dcobble", ["#2d362d", "#374236", "#424f40", "#4f5d4c", "#5d6c58"])
+			_tint_group(&"cstone",  ["#3a4438", "#445042", "#505d4d", "#5c6a58", "#2c342a"])
+			_tint_group(&"dflag",   ["#323c32", "#3c483b", "#475546", "#536352"])
+			_tint_group(&"dmoss",   ["#164c32", "#1e6040", "#287650", "#348c60"])
+			_tint_group(&"hmoss",   ["#123c28", "#1a4e34", "#0e2e1e", "#226242"])
+			_tint_group(&"dtimber", ["#2c2f24", "#383b2e", "#464938", "#555844"])
+			_tint_group(&"dplank",  ["#343226", "#423f30", "#504c3a", "#5f5a44"])
+			_tint_group(&"root",    ["#4d402c", "#3e3322", "#5e4e36"])
+		&"temperate_meadow", &"meadow":
+			# Warm sunlit limestone ashlar & golden-ochre flagstones, crisp warm meadow moss, honey-oak beams.
+			_tint_group(&"dcobble", ["#595143", "#675e4e", "#766c5a", "#857a66", "#958974"])
+			_tint_group(&"cstone",  ["#685f4e", "#776d5a", "#867b66", "#968a74", "#544c3e"])
+			_tint_group(&"dflag",   ["#5e5648", "#6d6454", "#7c7260", "#8b806c"])
+			_tint_group(&"dmoss",   ["#3a6424", "#48762c", "#568836", "#669a42"])
+			_tint_group(&"dtimber", ["#684220", "#7c5028", "#905e30", "#a46e3a"])
+			_tint_group(&"dplank",  ["#6e4824", "#80562c", "#926436", "#a47442"])
+			_tint_group(&"dplaster",["#9e8e72", "#b4a284", "#c6b496", "#d8c6a8"])
+		&"pine_upland":
+			# Cool pale highland granite stonework, dark resinous pinebark timber, sparse cool lichen-moss.
+			_tint_group(&"dcobble", ["#50555c", "#5e646c", "#6d747e", "#7c848e", "#8d95a0"])
+			_tint_group(&"cstone",  ["#585d64", "#666c74", "#757c84", "#858c96", "#464a50"])
+			_tint_group(&"dflag",   ["#525860", "#606670", "#6f7680", "#7e8690"])
+			_tint_group(&"dmoss",   ["#244028", "#2d4e32", "#385e3c", "#446e48"])
+			_tint_group(&"dtimber", ["#3c2316", "#4c2d1c", "#5c3824", "#6e442c"])
+			_tint_group(&"dplank",  ["#462c1c", "#563724", "#66422c", "#784e34"])
+			_tint_group(&"dplaster",["#8c8a80", "#a2a096", "#b6b4aa", "#c8c6bc"])
+		&"underdeep", &"cave":
+			# Subterranean dark charcoal-basalt cavern rock, warm mineral flowstone plaster, glowing cyan-blue cave fungus.
+			_tint_group(&"dcobble", ["#25272d", "#2f3239", "#3a3e47", "#464b55", "#545a66"])
+			_tint_group(&"drock",   ["#1c1e24", "#24272e", "#2d3038", "#373b44"])
+			_tint_group(&"cstone",  ["#2e3138", "#383c44", "#434852", "#4f5560", "#22242a"])
+			_tint_group(&"dflag",   ["#282b32", "#32363e", "#3d424c", "#484e5a"])
+			_tint_group(&"dtimber", ["#3a2820", "#493328", "#583e32", "#684a3c"])
+			_tint_group(&"dplank",  ["#3e2c22", "#4d382c", "#5c4436", "#6c5040"])
+			_tint_group(&"dplaster",["#6a5b48", "#7e6d56", "#927f64", "#a49074"])
+			_tint_group(&"fungus",  ["#24c4d8", "#54e4f2", "#9cf8ff"])
+		_:
+			pass  # &"mixed_forest" keeps canonical warm brown-grey fieldstone dungeon ramp
 
 
 ## Writes every entry into a volume's palette.
