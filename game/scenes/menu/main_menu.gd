@@ -1,0 +1,1865 @@
+class_name MainMenu
+extends Control
+## Playable RealmGDX Main Menu (Step 4a / docs/UI_SCREENS.md / docs/UI_STYLE.md §9 step d).
+##
+## Screens:
+##   - Title Screen: Continue (latest valid .rlmsav), New Game, Load Game, Settings, Credits, Quit
+##     + right-hand Hearthfolk vellum world preview card over a deterministic dusk voxel valley panorama.
+##   - New Game Wizard (M6): Theme -> Preset (6 canonical presets + seed + forecast) -> Customise
+##     (275 schema knobs + GameSession.validate_config_overrides) -> Watch & Jump (live Chronicle map +
+##     event cards with why() & postcards) -> Spawn Picker (multiplayer-ready per-slot settlement &
+##     deterministic backgrounds) -> emits `start_world(session_config)`.
+##   - Load Game: discovers & inspects `.rlmsav` files via `SaveGame.validate_file`, quarantining corrupt
+##     files cleanly and emitting `load_world(save_path, header)`.
+##   - Settings: 100% data-driven from `ClientPrefsStore` (35 prefs: 29 per_player + 6 host) + `InputBinder`
+##     keybind display/rebinding across Audio, Controls, Display, Accessibility, and Gameplay/Save tabs.
+##   - Credits: reads and renders live `CREDITS.md`.
+##
+## Strictly MULTIPLAYER_READY: all player state is parameterized by `player_slot: int` (ZERO singletons).
+## Strictly InputMap-driven: ZERO raw `KEY_*` checks; ZERO raw `randf()`/`randi()`.
+
+signal start_world(session_config: Dictionary)
+signal load_world(save_path: String, header: Dictionary)
+signal prefs_changed(slot: int, key: String, value: Variant)
+signal screen_changed(screen_name: String)
+signal quit_requested()
+
+const SCREEN_TITLE := "title"
+const SCREEN_NEW_GAME := "new_game"
+const SCREEN_LOAD_GAME := "load_game"
+const SCREEN_SETTINGS := "settings"
+const SCREEN_CREDITS := "credits"
+
+const WIZARD_STEPS: Array[String] = ["theme", "preset", "customise", "watch", "spawn"]
+const WIZARD_LABELS: Dictionary = {
+	"theme": "1. Theme",
+	"preset": "2. Preset",
+	"customise": "3. Customise",
+	"watch": "4. Watch & Jump",
+	"spawn": "5. Spawn Picker",
+}
+
+const SETTINGS_TABS: Array[Dictionary] = [
+	{"id": "audio", "label": "Audio", "groups": ["audio"]},
+	{"id": "controls", "label": "Controls", "groups": ["input", "camera"]},
+	{"id": "display", "label": "Display", "groups": ["display"]},
+	{"id": "accessibility", "label": "Accessibility", "groups": ["accessibility"]},
+	{"id": "gameplay", "label": "Gameplay", "groups": ["gameplay", "save"]},
+]
+
+@export var player_slot: int = 0
+@export var is_host_caller: bool = true
+@export var saves_root: String = ""
+@export var prefs_dir: String = ""
+@export var auto_quit_on_exit: bool = true
+@export var enable_backdrop: bool = true
+
+var input_binder: InputBinder
+var prefs_store: ClientPrefsStore
+var schema_config: M6SchemaConfig
+var watch_mode: M6WatchMode
+var spawn_picker: M6SpawnPicker
+
+var current_screen: String = SCREEN_TITLE
+var current_wizard_step: int = 0
+var current_settings_tab: String = "audio"
+
+var discovered_saves: Array[Dictionary] = []
+var latest_valid_save: Dictionary = {}
+var credits_text_loaded: String = ""
+var credits_source_path: String = ""
+
+var settings_widget_registry: Dictionary = {}
+var schema_ui_handle: Dictionary = {}
+var watch_ui_handle: Dictionary = {}
+var spawn_ui_handle: Dictionary = {}
+
+var _neutral_theme: Theme = null
+var _vellum_theme: Theme = null
+var _seed_roll_counter: int = 0
+var _initialized: bool = false
+var _last_viewport_h: int = 900
+
+# UI nodes
+var _backdrop: Control = null
+var _root_margin: MarginContainer = null
+var _screen_host: Control = null
+
+var _title_view: Control = null
+var _title_hbox: HBoxContainer = null
+var _nav_wrap: VBoxContainer = null
+var _card_wrap: VBoxContainer = null
+var _wordmark_lbl: Label = null
+var _watch_quick_btn: Button = null
+var _custom_quick_btn: Button = null
+var _continue_btn: Button = null
+var _continue_sub_lbl: Label = null
+var _load_btn: Button = null
+var _title_card_title: Label = null
+var _title_card_pitch: Label = null
+var _title_card_stats: Label = null
+var _title_card_latest: Label = null
+var _title_footer_lbl: Label = null
+
+var _new_game_view: PanelContainer = null
+var _wizard_step_btns: Array[Button] = []
+var _wizard_body: Control = null
+var _wizard_back_btn: Button = null
+var _wizard_next_btn: Button = null
+var _wizard_status_lbl: Label = null
+var _seed_spin: SpinBox = null
+var _preset_forecast_lbl: Label = null
+var _preset_cards_buttons: Dictionary = {}
+
+var _load_view: PanelContainer = null
+var _load_list_vb: VBoxContainer = null
+var _load_summary_lbl: Label = null
+
+var _settings_view: PanelContainer = null
+var _settings_tab_btns: Dictionary = {}
+var _settings_content_vb: VBoxContainer = null
+var _settings_status_lbl: Label = null
+var _settings_preview_lbl: Label = null
+var _settings_group_sections: Dictionary = {}
+
+var _credits_view: PanelContainer = null
+var _credits_list_vb: VBoxContainer = null
+var _credits_path_lbl: Label = null
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	ensure_initialized()
+
+
+## Idempotent setup so tests and scenes can configure paths before calling `ensure_initialized()`.
+func ensure_initialized() -> void:
+	if _initialized:
+		return
+	_initialized = true
+
+	var vp := get_viewport()
+	if vp != null:
+		var vs := vp.get_visible_rect().size
+		if vs.y > 0.0:
+			_last_viewport_h = int(round(vs.y))
+
+	# 1. Core subsystems (strictly parameterized by player_slot, zero singletons)
+	if prefs_store == null:
+		prefs_store = ClientPrefsStore.new(true, "", prefs_dir)
+		prefs_store.load_slot(player_slot)
+		if is_host_caller:
+			prefs_store.load_host()
+
+	if input_binder == null:
+		input_binder = InputBinder.new(true, "", prefs_dir)
+		input_binder.load_slot(player_slot)
+		input_binder.sync_from_client_prefs(player_slot, prefs_store)
+		input_binder.apply_slot_to_input_map(player_slot)
+
+	if schema_config == null:
+		schema_config = M6SchemaConfig.new()
+		schema_config.load_all()
+
+	if watch_mode == null:
+		watch_mode = M6WatchMode.new()
+
+	if spawn_picker == null:
+		spawn_picker = M6SpawnPicker.new()
+
+	# 2. Build live UiSkin themes ("neutral" for menu chrome + "hearthfolk" for world preview card)
+	_rebuild_themes()
+
+	# 3. Build scene hierarchy
+	_build_root_layout()
+	_apply_responsive_title_sizing()
+	refresh_save_discovery()
+	_refresh_credits_view()
+	show_screen(SCREEN_TITLE)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _initialized:
+		_apply_responsive_title_sizing()
+
+
+func _apply_responsive_title_sizing() -> void:
+	if _root_margin == null or _nav_wrap == null or _card_wrap == null:
+		return
+	var w := size.x
+	var compact := (w > 1.0 and w < 1060.0)
+	var mx := 16 if compact else 42
+	var my := 18 if compact else 32
+	_root_margin.add_theme_constant_override(&"margin_left", mx)
+	_root_margin.add_theme_constant_override(&"margin_right", mx)
+	_root_margin.add_theme_constant_override(&"margin_top", my)
+	_root_margin.add_theme_constant_override(&"margin_bottom", my)
+	if _title_hbox != null:
+		_title_hbox.add_theme_constant_override(&"separation", 14 if compact else 36)
+	_nav_wrap.custom_minimum_size = Vector2(356 if compact else 440, 0)
+	_card_wrap.custom_minimum_size = Vector2(368 if compact else 440, 0)
+	if _wordmark_lbl != null:
+		_wordmark_lbl.add_theme_font_size_override(&"font_size", 40 if compact else 46)
+	if _watch_quick_btn != null:
+		_watch_quick_btn.text = "Watch History" if compact else "Watch History First"
+	if _custom_quick_btn != null:
+		_custom_quick_btn.text = "275 Rules" if compact else "275 World Rules"
+
+
+func _rebuild_themes() -> void:
+	var tscale := 1.0
+	if prefs_store != null:
+		tscale = clampf(float(prefs_store.get_pref(player_slot, "accessibility.text_size")), 0.75, 1.50)
+	_neutral_theme = UiSkin.build_theme("neutral", tscale, _last_viewport_h)
+	_vellum_theme = UiSkin.build_theme("hearthfolk", tscale, _last_viewport_h)
+	theme = _neutral_theme
+	if _title_view != null:
+		var nav_panel := _title_view.get_node_or_null("NavPanel")
+		if nav_panel is Control:
+			(nav_panel as Control).theme = _neutral_theme
+		var card_panel := _title_view.get_node_or_null("WorldPreviewCard")
+		if card_panel is Control:
+			(card_panel as Control).theme = _vellum_theme
+	for p: PanelContainer in [_new_game_view, _load_view, _settings_view, _credits_view]:
+		if p != null:
+			p.theme = _neutral_theme
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event == null:
+		return
+	if InputMap.has_action(&"menu_back") and event.is_action_pressed(&"menu_back"):
+		if current_screen == SCREEN_NEW_GAME and current_wizard_step > 0:
+			set_wizard_step(current_wizard_step - 1)
+			get_viewport().set_input_as_handled()
+		elif current_screen != SCREEN_TITLE:
+			show_screen(SCREEN_TITLE)
+			get_viewport().set_input_as_handled()
+
+
+# ------------------------------------------------------------------------------
+# Public Navigation & Flow API
+# ------------------------------------------------------------------------------
+
+func show_screen(screen_name: String) -> void:
+	ensure_initialized()
+	current_screen = screen_name
+	if _title_view != null:
+		_title_view.visible = (screen_name == SCREEN_TITLE)
+	if _new_game_view != null:
+		_new_game_view.visible = (screen_name == SCREEN_NEW_GAME)
+	if _load_view != null:
+		_load_view.visible = (screen_name == SCREEN_LOAD_GAME)
+	if _settings_view != null:
+		_settings_view.visible = (screen_name == SCREEN_SETTINGS)
+	if _credits_view != null:
+		_credits_view.visible = (screen_name == SCREEN_CREDITS)
+
+	match screen_name:
+		SCREEN_TITLE:
+			refresh_save_discovery()
+			_refresh_title_card()
+		SCREEN_NEW_GAME:
+			set_wizard_step(current_wizard_step)
+		SCREEN_LOAD_GAME:
+			refresh_save_discovery()
+		SCREEN_SETTINGS:
+			_refresh_settings_widgets()
+			select_settings_tab(current_settings_tab)
+		SCREEN_CREDITS:
+			_refresh_credits_view()
+
+	screen_changed.emit(screen_name)
+
+
+func start_new_game_flow(step_idx: int = 0) -> void:
+	ensure_initialized()
+	current_wizard_step = clampi(step_idx, 0, WIZARD_STEPS.size() - 1)
+	show_screen(SCREEN_NEW_GAME)
+
+
+func set_wizard_step(step_idx: int) -> void:
+	ensure_initialized()
+	current_wizard_step = clampi(step_idx, 0, WIZARD_STEPS.size() - 1)
+	for i in range(_wizard_step_btns.size()):
+		var b: Button = _wizard_step_btns[i]
+		b.button_pressed = (i == current_wizard_step)
+	_wizard_back_btn.text = "Title" if current_wizard_step == 0 else "Previous"
+	match current_wizard_step:
+		0: _wizard_next_btn.text = "Choose Preset"
+		1: _wizard_next_btn.text = "Customise Rules"
+		2: _wizard_next_btn.text = "Watch & Jump"
+		3: _wizard_next_btn.text = "Pick Spawn"
+		4: _wizard_next_btn.text = "Enter World"
+	_rebuild_wizard_step_body()
+
+
+func select_preset(preset_id: String) -> Dictionary:
+	ensure_initialized()
+	var res := schema_config.apply_preset(preset_id)
+	if bool(res.get("ok", false)):
+		_refresh_title_card()
+		for pid in _preset_cards_buttons.keys():
+			var b: Button = _preset_cards_buttons[pid]
+			if is_instance_valid(b):
+				b.button_pressed = (String(pid) == preset_id)
+		_update_preset_forecast_label()
+	return res
+
+
+func set_world_seed(seed_val: int) -> void:
+	ensure_initialized()
+	schema_config.active_seed = maxi(1, seed_val)
+	if _seed_spin != null and is_instance_valid(_seed_spin):
+		_seed_spin.value = float(schema_config.active_seed)
+	_update_preset_forecast_label()
+
+
+## Starts (or restarts) the live Chronicle Watch Mode world and advances `initial_years` so events populate.
+func start_watch_world(initial_years: int = 5) -> Dictionary:
+	ensure_initialized()
+	var sets := schema_config.build_chronicle_sets()
+	var res := watch_mode.start_world(
+		schema_config.active_preset_id,
+		schema_config.active_seed,
+		sets,
+		schema_config.schema_path,
+		schema_config.get_preset_path()
+	)
+	if not bool(res.get("ok", false)):
+		return res
+	if initial_years > 0:
+		watch_mode.step_years(initial_years)
+	return {
+		"ok": true,
+		"error": "",
+		"preset": schema_config.active_preset_id,
+		"seed": schema_config.active_seed,
+		"year": int(watch_mode.ch.get_year()),
+		"state_hash": String(watch_mode.ch.state_hash()),
+	}
+
+
+## Prepares the Spawn Picker for `player_slot` from the active Watch Mode Chronicle (booting one if needed).
+func prepare_spawn_picker() -> Dictionary:
+	ensure_initialized()
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch):
+		var booted := start_watch_world(5)
+		if not bool(booted.get("ok", false)):
+			return booted
+	var roster := spawn_picker.inspect_settlements(watch_mode.ch)
+	if roster.is_empty():
+		return {"ok": false, "error": "no settlements available in Chronicle world"}
+	var cur_state := spawn_picker.get_slot_state(player_slot)
+	var sid := int(cur_state.get("settlement_id", 0))
+	var found := false
+	for r: Dictionary in roster:
+		if int(r["id"]) == sid:
+			found = true
+			break
+	if not found:
+		sid = int((roster[0] as Dictionary)["id"])
+	return spawn_picker.generate_backgrounds(watch_mode.ch, sid, player_slot)
+
+
+## Finalizes New Game -> Spawn Picker -> `Chronicle.player_join` and emits `start_world(session_config)`.
+func launch_new_world() -> Dictionary:
+	ensure_initialized()
+	if not M6WatchMode._is_live_chronicle(watch_mode.ch):
+		var booted := start_watch_world(5)
+		if not bool(booted.get("ok", false)):
+			return booted
+
+	var st := spawn_picker.get_slot_state(player_slot)
+	var sid := int(st.get("settlement_id", 0))
+	if sid <= 0:
+		var prep := prepare_spawn_picker()
+		if not bool(prep.get("ok", false)):
+			return prep
+		st = spawn_picker.get_slot_state(player_slot)
+		sid = int(st.get("settlement_id", 0))
+	var bg_id := String(st.get("selected_bg_id", ""))
+
+	var val_sess := schema_config.validate_overrides_with_session()
+	if not bool(val_sess.get("ok", false)):
+		return {"ok": false, "error": "; ".join(val_sess.get("errors", []))}
+
+	var join_res := spawn_picker.join_world(watch_mode.ch, player_slot, sid, bg_id, true)
+	if not bool(join_res.get("ok", false)):
+		return join_res
+
+	var session_config := {
+		"ok": true,
+		"mode": "new_game",
+		"theme_id": schema_config.theme_id,
+		"preset": schema_config.active_preset_id,
+		"seed": schema_config.active_seed,
+		"overrides": schema_config.get_user_overrides(),
+		"chronicle_sets": schema_config.build_chronicle_sets(),
+		"slot": player_slot,
+		"settlement_id": sid,
+		"settlement_name": String(join_res.get("settlement_name", "")),
+		"background": (join_res.get("background", {}) as Dictionary).duplicate(true),
+		"adopt_person": int(join_res.get("adopt_person", 0)),
+		"person_id": int(join_res.get("person_id", 0)),
+		"chronicle": watch_mode.ch,
+		"state_hash": String(watch_mode.ch.state_hash()),
+		"rule_report": String(watch_mode.ch.get_rule_report()),
+		"join_receipt": join_res,
+	}
+	start_world.emit(session_config)
+	return session_config
+
+
+func trigger_continue() -> Dictionary:
+	ensure_initialized()
+	refresh_save_discovery()
+	if latest_valid_save.is_empty():
+		return {"ok": false, "error": "no valid save available"}
+	var p := String(latest_valid_save.get("path", ""))
+	var hdr: Dictionary = (latest_valid_save.get("header", {}) as Dictionary).duplicate(true)
+	load_world.emit(p, hdr)
+	return {"ok": true, "path": p, "header": hdr}
+
+
+func trigger_load_save(save_path: String) -> Dictionary:
+	ensure_initialized()
+	var vr := SaveGame.validate_file(save_path)
+	if not bool(vr.get("ok", false)):
+		return {"ok": false, "error": String(vr.get("error", "corrupt save")), "code": String(vr.get("code", ""))}
+	var env: Dictionary = vr.get("envelope", {})
+	var hdr: Dictionary = (env.get("header", {}) as Dictionary).duplicate(true)
+	load_world.emit(save_path, hdr)
+	return {"ok": true, "path": save_path, "header": hdr}
+
+
+func trigger_quit() -> void:
+	quit_requested.emit()
+	if auto_quit_on_exit and get_tree() != null:
+		get_tree().quit(0)
+
+
+# ------------------------------------------------------------------------------
+# Save Discovery (SaveGame.validate_file across saves_root + world subdirs)
+# ------------------------------------------------------------------------------
+
+func _effective_saves_root() -> String:
+	return saves_root if not saves_root.is_empty() else "user://saves"
+
+
+func refresh_save_discovery() -> Array[Dictionary]:
+	discovered_saves.clear()
+	latest_valid_save = {}
+	var root_dir := _effective_saves_root()
+	var candidates := _collect_rlmsav_files(root_dir)
+	var valid_list: Array[Dictionary] = []
+
+	for path: String in candidates:
+		var vr := SaveGame.validate_file(path)
+		var ok := bool(vr.get("ok", false))
+		var hdr: Dictionary = {}
+		var player_count := 0
+		if ok:
+			var env: Dictionary = vr.get("envelope", {})
+			hdr = (env.get("header", {}) as Dictionary).duplicate(true)
+			player_count = int(hdr.get("player_slot_count", 0))
+			var chunks_by_tag: Dictionary = env.get("chunks_by_tag", {})
+			if player_count <= 0 and chunks_by_tag.has("PSLT"):
+				var pslt: Dictionary = chunks_by_tag["PSLT"]
+				var decoded: Variant = pslt.get("decoded", {})
+				if decoded is Dictionary and (decoded as Dictionary).get("slots") is Array:
+					player_count = ((decoded as Dictionary)["slots"] as Array).size()
+		var raw_kind: Variant = hdr.get("save_kind", 0)
+		var kind_str := String(SaveGame.SAVE_KINDS.get(int(raw_kind), "manual")) if (raw_kind is int or raw_kind is float) else str(raw_kind)
+		var entry := {
+			"path": path,
+			"filename": path.get_file(),
+			"ok": ok,
+			"code": str(vr.get("code", "")),
+			"error": str(vr.get("error", "")),
+			"mtime": int(vr.get("mtime", 0)),
+			"serial": int(hdr.get("save_serial", vr.get("serial", 0))),
+			"header": hdr,
+			"label": str(hdr.get("label", path.get_file().get_basename())),
+			"world_id": str(hdr.get("world_id", "")),
+			"world_seed": int(hdr.get("world_seed", 0)),
+			"tick": int(hdr.get("tick", 0)),
+			"save_kind": kind_str,
+			"ironman": int(hdr.get("ironman", 0)) != 0 if (hdr.get("ironman", false) is int) else bool(hdr.get("ironman", false)),
+			"player_slot_count": player_count,
+		}
+		discovered_saves.append(entry)
+		if ok:
+			valid_list.append(entry)
+
+	discovered_saves.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if bool(a["ok"]) != bool(b["ok"]):
+			return bool(a["ok"])
+		if int(a["mtime"]) != int(b["mtime"]):
+			return int(a["mtime"]) > int(b["mtime"])
+		if int(a["serial"]) != int(b["serial"]):
+			return int(a["serial"]) > int(b["serial"])
+		return String(a["path"]) < String(b["path"])
+	)
+	valid_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["mtime"]) != int(b["mtime"]):
+			return int(a["mtime"]) > int(b["mtime"])
+		if int(a["serial"]) != int(b["serial"]):
+			return int(a["serial"]) > int(b["serial"])
+		return String(a["path"]) < String(b["path"])
+	)
+	if not valid_list.is_empty():
+		latest_valid_save = valid_list[0]
+
+	_refresh_title_continue_state()
+	_rebuild_load_list_ui()
+	return discovered_saves
+
+
+static func _collect_rlmsav_files(root_dir: String) -> Array[String]:
+	var found: Array[String] = []
+	if root_dir.is_empty():
+		return found
+	var d := DirAccess.open(root_dir)
+	if d == null:
+		return found
+	d.list_dir_begin()
+	var item := d.get_next()
+	while item != "":
+		if item == "." or item == "..":
+			item = d.get_next()
+			continue
+		var full := root_dir.path_join(item)
+		if d.current_is_dir():
+			var sub := DirAccess.open(full)
+			if sub != null:
+				sub.list_dir_begin()
+				var sitem := sub.get_next()
+				while sitem != "":
+					if not sub.current_is_dir() and sitem.ends_with(".rlmsav"):
+						found.append(full.path_join(sitem))
+					sitem = sub.get_next()
+				sub.list_dir_end()
+		elif item.ends_with(".rlmsav"):
+			found.append(full)
+		item = d.get_next()
+	d.list_dir_end()
+	found.sort()
+	return found
+
+
+# ------------------------------------------------------------------------------
+# Credits Loader (reads live CREDITS.md)
+# ------------------------------------------------------------------------------
+
+static func resolve_credits_path() -> String:
+	var candidates: Array[String] = [
+		DataRoot.dir().get_base_dir().path_join("CREDITS.md"),
+		ProjectSettings.globalize_path("res://../CREDITS.md"),
+		ProjectSettings.globalize_path("res://CREDITS.md"),
+	]
+	for p: String in candidates:
+		if not p.is_empty() and FileAccess.file_exists(p):
+			return p
+	return ""
+
+
+func load_credits_markdown() -> String:
+	var path := resolve_credits_path()
+	credits_source_path = path
+	if path.is_empty():
+		credits_text_loaded = "# Credits\n\nCREDITS.md not found."
+		return credits_text_loaded
+	credits_text_loaded = FileAccess.get_file_as_string(path)
+	return credits_text_loaded
+
+
+# ------------------------------------------------------------------------------
+# Settings Tab & Persistence Helpers
+# ------------------------------------------------------------------------------
+
+func select_settings_tab(tab_id: String) -> void:
+	current_settings_tab = tab_id
+	for tid in _settings_tab_btns.keys():
+		(_settings_tab_btns[tid] as Button).button_pressed = (String(tid) == tab_id)
+	for tid in _settings_group_sections.keys():
+		(_settings_group_sections[tid] as Control).visible = (String(tid) == tab_id)
+
+
+func apply_and_save_settings() -> Dictionary:
+	ensure_initialized()
+	var sres := prefs_store.save_slot(player_slot)
+	var hres := {"ok": true}
+	if is_host_caller:
+		hres = prefs_store.save_host()
+	input_binder.sync_from_client_prefs(player_slot, prefs_store)
+	input_binder.save_slot(player_slot)
+	_rebuild_themes()
+	_refresh_settings_preview()
+	var ok := bool(sres.get("ok", false)) and bool(hres.get("ok", false))
+	if _settings_status_lbl != null:
+		_settings_status_lbl.text = "Saved preferences for Slot %d (outside world saves)." % player_slot if ok else "Error saving preferences."
+	return {"ok": ok, "slot_save": sres, "host_save": hres}
+
+
+# ------------------------------------------------------------------------------
+# Layout Construction
+# ------------------------------------------------------------------------------
+
+func _build_root_layout() -> void:
+	for child in get_children():
+		child.queue_free()
+
+	if enable_backdrop:
+		_backdrop = _DuskValleyBackdrop.new()
+		_backdrop.name = "DuskValleyBackdrop"
+		_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_backdrop)
+	else:
+		var bg := ColorRect.new()
+		bg.color = Color.html("#100c09")
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bg)
+
+	_root_margin = MarginContainer.new()
+	_root_margin.name = "RootMargin"
+	_root_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root_margin.add_theme_constant_override(&"margin_left", 42)
+	_root_margin.add_theme_constant_override(&"margin_right", 42)
+	_root_margin.add_theme_constant_override(&"margin_top", 32)
+	_root_margin.add_theme_constant_override(&"margin_bottom", 32)
+	add_child(_root_margin)
+
+	_screen_host = Control.new()
+	_screen_host.name = "ScreenHost"
+	_screen_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_screen_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_root_margin.add_child(_screen_host)
+
+	_build_title_view()
+	_build_new_game_view()
+	_build_load_view()
+	_build_settings_view()
+	_build_credits_view()
+
+
+func _build_title_view() -> void:
+	var hb := HBoxContainer.new()
+	hb.name = "TitleView"
+	hb.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hb.add_theme_constant_override(&"separation", 36)
+	_screen_host.add_child(hb)
+	_title_view = hb
+	_title_hbox = hb
+
+	# Left column: Neutral Realm Leather Navigation Panel
+	var nav_wrap := VBoxContainer.new()
+	nav_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	nav_wrap.custom_minimum_size = Vector2(440, 0)
+	hb.add_child(nav_wrap)
+	_nav_wrap = nav_wrap
+
+	var nav := PanelContainer.new()
+	nav.name = "NavPanel"
+	nav.theme = _neutral_theme
+	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nav_wrap.add_child(nav)
+
+	var nav_vb := VBoxContainer.new()
+	nav_vb.add_theme_constant_override(&"separation", 10)
+	nav.add_child(nav_vb)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "REALMGDX · LIVING CHRONICLE"
+	eyebrow.theme_type_variation = &"SectionLabel"
+	nav_vb.add_child(eyebrow)
+
+	var title_lbl := Label.new()
+	title_lbl.name = "WordmarkTitle"
+	title_lbl.text = "REALM"
+	title_lbl.theme_type_variation = &"TitleLabel"
+	title_lbl.add_theme_font_size_override(&"font_size", 46)
+	nav_vb.add_child(title_lbl)
+	_wordmark_lbl = title_lbl
+
+	var sub_lbl := Label.new()
+	sub_lbl.text = "A realm that remembers what happened in it."
+	sub_lbl.theme_type_variation = &"SubtitleLabel"
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nav_vb.add_child(sub_lbl)
+
+	nav_vb.add_child(HSeparator.new())
+
+	_continue_btn = Button.new()
+	_continue_btn.name = "ContinueButton"
+	_continue_btn.text = "Continue"
+	_continue_btn.theme_type_variation = &"PrimaryButton"
+	_continue_btn.custom_minimum_size = Vector2(0, 42)
+	_continue_btn.pressed.connect(func() -> void: trigger_continue())
+	nav_vb.add_child(_continue_btn)
+
+	_continue_sub_lbl = Label.new()
+	_continue_sub_lbl.name = "ContinueSubLabel"
+	_continue_sub_lbl.text = "No chronicle saved yet"
+	_continue_sub_lbl.theme_type_variation = &"SubtitleLabel"
+	_continue_sub_lbl.add_theme_font_size_override(&"font_size", 15)
+	_continue_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nav_vb.add_child(_continue_sub_lbl)
+
+	var new_btn := Button.new()
+	new_btn.name = "NewGameButton"
+	new_btn.text = "New Game"
+	new_btn.theme_type_variation = &"PrimaryButton"
+	new_btn.custom_minimum_size = Vector2(0, 42)
+	new_btn.pressed.connect(func() -> void: start_new_game_flow(0))
+	nav_vb.add_child(new_btn)
+
+	_load_btn = Button.new()
+	_load_btn.name = "LoadGameButton"
+	_load_btn.text = "Load Game"
+	_load_btn.custom_minimum_size = Vector2(0, 38)
+	_load_btn.pressed.connect(func() -> void: show_screen(SCREEN_LOAD_GAME))
+	nav_vb.add_child(_load_btn)
+
+	var settings_btn := Button.new()
+	settings_btn.name = "SettingsButton"
+	settings_btn.text = "Settings"
+	settings_btn.custom_minimum_size = Vector2(0, 38)
+	settings_btn.pressed.connect(func() -> void: show_screen(SCREEN_SETTINGS))
+	nav_vb.add_child(settings_btn)
+
+	var credits_btn := Button.new()
+	credits_btn.name = "CreditsButton"
+	credits_btn.text = "Credits"
+	credits_btn.custom_minimum_size = Vector2(0, 38)
+	credits_btn.pressed.connect(func() -> void: show_screen(SCREEN_CREDITS))
+	nav_vb.add_child(credits_btn)
+
+	var quit_btn := Button.new()
+	quit_btn.name = "QuitButton"
+	quit_btn.text = "Quit"
+	quit_btn.custom_minimum_size = Vector2(0, 38)
+	quit_btn.pressed.connect(func() -> void: trigger_quit())
+	nav_vb.add_child(quit_btn)
+
+	nav_vb.add_child(HSeparator.new())
+
+	_title_footer_lbl = Label.new()
+	_title_footer_lbl.theme_type_variation = &"SectionLabel"
+	_title_footer_lbl.text = "SLOT %d · %d ACTIONS · %d PREFS" % [
+		player_slot,
+		input_binder.action_count(),
+		prefs_store.pref_count(),
+	]
+	nav_vb.add_child(_title_footer_lbl)
+
+	# Middle open breathing space to reveal the dusk voxel valley panorama
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(spacer)
+
+	# Right column: Hearthfolk Vellum World Preview Card (matching docs/ui-mockups/mainmenu.html)
+	var card_wrap := VBoxContainer.new()
+	card_wrap.size_flags_vertical = Control.SIZE_SHRINK_END
+	card_wrap.custom_minimum_size = Vector2(440, 0)
+	hb.add_child(card_wrap)
+	_card_wrap = card_wrap
+
+	var card := PanelContainer.new()
+	card.name = "WorldPreviewCard"
+	card.theme = _vellum_theme
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_wrap.add_child(card)
+
+	var card_vb := VBoxContainer.new()
+	card_vb.add_theme_constant_override(&"separation", 10)
+	card.add_child(card_vb)
+
+	var c_eye := Label.new()
+	c_eye.text = "BEGIN HERE · FEATURED WORLD PRESET"
+	c_eye.theme_type_variation = &"SectionLabel"
+	card_vb.add_child(c_eye)
+
+	_title_card_title = Label.new()
+	_title_card_title.theme_type_variation = &"TitleLabel"
+	_title_card_title.text = "Old Empire"
+	card_vb.add_child(_title_card_title)
+
+	_title_card_pitch = Label.new()
+	_title_card_pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card_vb.add_child(_title_card_pitch)
+
+	card_vb.add_child(HSeparator.new())
+
+	var recess := PanelContainer.new()
+	recess.theme_type_variation = &"InnerRecessPanel"
+	card_vb.add_child(recess)
+	var r_vb := VBoxContainer.new()
+	r_vb.add_theme_constant_override(&"separation", 6)
+	recess.add_child(r_vb)
+
+	_title_card_stats = Label.new()
+	_title_card_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r_vb.add_child(_title_card_stats)
+
+	_title_card_latest = Label.new()
+	_title_card_latest.theme_type_variation = &"SubtitleLabel"
+	_title_card_latest.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r_vb.add_child(_title_card_latest)
+
+	var quick_row := HBoxContainer.new()
+	quick_row.add_theme_constant_override(&"separation", 10)
+	card_vb.add_child(quick_row)
+
+	var watch_quick := Button.new()
+	watch_quick.text = "Watch History First"
+	watch_quick.theme_type_variation = &"PrimaryButton"
+	watch_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	watch_quick.pressed.connect(func() -> void: start_new_game_flow(3))
+	quick_row.add_child(watch_quick)
+	_watch_quick_btn = watch_quick
+
+	var custom_quick := Button.new()
+	custom_quick.text = "275 World Rules"
+	custom_quick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_quick.pressed.connect(func() -> void: start_new_game_flow(2))
+	quick_row.add_child(custom_quick)
+	_custom_quick_btn = custom_quick
+
+	_refresh_title_card()
+
+
+func _refresh_title_continue_state() -> void:
+	if _continue_btn == null:
+		return
+	var has_valid := not latest_valid_save.is_empty()
+	_continue_btn.disabled = not has_valid
+	if has_valid:
+		var lbl := String(latest_valid_save.get("label", "Chronicle"))
+		var date_s := MenuFormat.format_calendar_tick(int(latest_valid_save.get("tick", 0)))
+		var kind_s := String(latest_valid_save.get("save_kind", "manual")).capitalize()
+		_continue_sub_lbl.text = "%s · %s (%s)" % [lbl, date_s, kind_s]
+	else:
+		_continue_sub_lbl.text = "No saved chronicle found yet."
+
+	if _load_btn != null:
+		var n_all := discovered_saves.size()
+		_load_btn.text = "Load Game (%d)" % n_all if n_all > 0 else "Load Game"
+
+
+func _refresh_title_card() -> void:
+	if _title_card_title == null:
+		return
+	var pd := schema_config.get_preset(schema_config.active_preset_id)
+	_title_card_title.text = String(pd.get("label", "Old Empire"))
+	_title_card_pitch.text = String(pd.get("pitch", "Watch kingdoms rise and fall, then jump into any town and live inside the chronicle."))
+	_title_card_stats.text = "%d Presets · %d Schema Rules across %d Groups · Seed %d" % [
+		schema_config.preset_order.size(),
+		schema_config.knobs_ordered.size(),
+		schema_config.groups_ordered.size(),
+		schema_config.active_seed,
+	]
+	if not latest_valid_save.is_empty():
+		_title_card_latest.text = "Latest Chronicle: %s (Seed %d)" % [
+			String(latest_valid_save.get("label", "")),
+			int(latest_valid_save.get("world_seed", 0)),
+		]
+	else:
+		_title_card_latest.text = "Watch decades unfold before choosing a settlement and origin."
+
+
+# ------------------------------------------------------------------------------
+# New Game Wizard View (Theme -> Preset -> Customise -> Watch & Jump -> Spawn)
+# ------------------------------------------------------------------------------
+
+func _build_new_game_view() -> void:
+	_new_game_view = PanelContainer.new()
+	_new_game_view.name = "NewGameView"
+	_new_game_view.theme = _neutral_theme
+	_new_game_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_new_game_view.visible = false
+	_screen_host.add_child(_new_game_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 10)
+	_new_game_view.add_child(vb)
+
+	# Wizard header + step indicator bar
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override(&"separation", 10)
+	vb.add_child(top)
+
+	var title := Label.new()
+	title.text = "NEW CHRONICLE"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", 24)
+	top.add_child(title)
+
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(sp)
+
+	_wizard_step_btns.clear()
+	for i in range(WIZARD_STEPS.size()):
+		var sk := WIZARD_STEPS[i]
+		var sb := Button.new()
+		sb.text = String(WIZARD_LABELS[sk])
+		sb.toggle_mode = true
+		sb.button_pressed = (i == 0)
+		var idx := i
+		sb.pressed.connect(func() -> void: set_wizard_step(idx))
+		top.add_child(sb)
+		_wizard_step_btns.append(sb)
+
+	vb.add_child(HSeparator.new())
+
+	# Dynamic wizard body host
+	_wizard_body = VBoxContainer.new()
+	_wizard_body.name = "WizardBody"
+	_wizard_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_wizard_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_child(_wizard_body)
+
+	vb.add_child(HSeparator.new())
+
+	# Footer action bar
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override(&"separation", 10)
+	vb.add_child(foot)
+
+	_wizard_back_btn = Button.new()
+	_wizard_back_btn.text = "Title"
+	_wizard_back_btn.custom_minimum_size = Vector2(120, 36)
+	_wizard_back_btn.pressed.connect(func() -> void:
+		if current_wizard_step == 0:
+			show_screen(SCREEN_TITLE)
+		else:
+			set_wizard_step(current_wizard_step - 1)
+	)
+	foot.add_child(_wizard_back_btn)
+
+	_wizard_status_lbl = Label.new()
+	_wizard_status_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_wizard_status_lbl.theme_type_variation = &"SubtitleLabel"
+	foot.add_child(_wizard_status_lbl)
+
+	var title_ret := Button.new()
+	title_ret.text = "Main Menu"
+	title_ret.custom_minimum_size = Vector2(110, 36)
+	title_ret.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	foot.add_child(title_ret)
+
+	_wizard_next_btn = Button.new()
+	_wizard_next_btn.name = "WizardNextButton"
+	_wizard_next_btn.text = "Choose Preset"
+	_wizard_next_btn.theme_type_variation = &"PrimaryButton"
+	_wizard_next_btn.custom_minimum_size = Vector2(160, 36)
+	_wizard_next_btn.pressed.connect(func() -> void:
+		if current_wizard_step < WIZARD_STEPS.size() - 1:
+			set_wizard_step(current_wizard_step + 1)
+		else:
+			var res := launch_new_world()
+			if not bool(res.get("ok", false)):
+				_wizard_status_lbl.text = "Could not enter world: %s" % String(res.get("error", ""))
+	)
+	foot.add_child(_wizard_next_btn)
+
+
+func _rebuild_wizard_step_body() -> void:
+	if _wizard_body == null:
+		return
+	for c in _wizard_body.get_children():
+		c.queue_free()
+	schema_ui_handle.clear()
+	watch_ui_handle.clear()
+	spawn_ui_handle.clear()
+	_preset_cards_buttons.clear()
+
+	match current_wizard_step:
+		0:
+			_build_wizard_theme_step()
+		1:
+			_build_wizard_preset_step()
+		2:
+			_build_wizard_customise_step()
+		3:
+			_build_wizard_watch_step()
+		4:
+			_build_wizard_spawn_step()
+
+
+func _build_wizard_theme_step() -> void:
+	_wizard_status_lbl.text = "Active Theme: Fantasy (data/themes/fantasy)"
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 12)
+	_wizard_body.add_child(vb)
+
+	var intro := Label.new()
+	intro.text = "Select a world theme. Every theme supplies its own biomes, cultures, UI skins, documents, and world rules."
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(intro)
+
+	var grid := HBoxContainer.new()
+	grid.add_theme_constant_override(&"separation", 16)
+	vb.add_child(grid)
+
+	var fantasy_card := PanelContainer.new()
+	fantasy_card.theme_type_variation = &"InnerRecessPanel"
+	fantasy_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_child(fantasy_card)
+	var fvb := VBoxContainer.new()
+	fvb.add_theme_constant_override(&"separation", 6)
+	fantasy_card.add_child(fvb)
+
+	var f_tag := Label.new()
+	f_tag.text = "SELECTED THEME · DATA/THEMES/FANTASY"
+	f_tag.theme_type_variation = &"SectionLabel"
+	fvb.add_child(f_tag)
+
+	var f_title := Label.new()
+	f_title.text = "Fantasy"
+	f_title.theme_type_variation = &"TitleLabel"
+	fvb.add_child(f_title)
+
+	var f_desc := Label.new()
+	f_desc.text = "Low-fantasy medieval realms, eleven distinct cultures, faction politics, dynamic economies, and a simulated chronicle from foundation to ruin."
+	f_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fvb.add_child(f_desc)
+
+	var f_meta := Label.new()
+	f_meta.theme_type_variation = &"SubtitleLabel"
+	f_meta.text = "Schema v%d · %d Knobs · %d Groups · %d Presets · %d Biomes · 13 Live UI Skins" % [
+		schema_config.schema_version,
+		schema_config.knobs_ordered.size(),
+		schema_config.groups_ordered.size(),
+		schema_config.preset_order.size(),
+		schema_config.biome_ids.size(),
+	]
+	fvb.add_child(f_meta)
+
+
+func _build_wizard_preset_step() -> void:
+	_wizard_status_lbl.text = "Preset: %s · Seed %d" % [schema_config.active_preset_id, schema_config.active_seed]
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 10)
+	_wizard_body.add_child(vb)
+
+	# Seed + Forecast toolbar
+	var seed_row := HBoxContainer.new()
+	seed_row.add_theme_constant_override(&"separation", 10)
+	vb.add_child(seed_row)
+
+	var slbl := Label.new()
+	slbl.text = "WORLD SEED"
+	slbl.theme_type_variation = &"SectionLabel"
+	seed_row.add_child(slbl)
+
+	_seed_spin = SpinBox.new()
+	_seed_spin.min_value = 1
+	_seed_spin.max_value = 999999999
+	_seed_spin.value = float(schema_config.active_seed)
+	_seed_spin.custom_minimum_size = Vector2(150, 32)
+	_seed_spin.value_changed.connect(func(v: float) -> void:
+		schema_config.active_seed = maxi(1, int(round(v)))
+		_update_preset_forecast_label()
+	)
+	seed_row.add_child(_seed_spin)
+
+	var roll_btn := Button.new()
+	roll_btn.text = "Next Seed"
+	roll_btn.pressed.connect(func() -> void:
+		_seed_roll_counter += 1
+		var rolled := int(RealmRng.draw_u64(schema_config.active_seed, 0, RealmRng.STREAM_WG_BIOMES, _seed_roll_counter, 0) & 0x0FFFFFFF)
+		if rolled <= 0:
+			rolled = _seed_roll_counter + 7
+		set_world_seed(rolled)
+	)
+	seed_row.add_child(roll_btn)
+
+	var fc_btn := Button.new()
+	fc_btn.text = "Check Forecast"
+	fc_btn.pressed.connect(func() -> void: _update_preset_forecast_label(true))
+	seed_row.add_child(fc_btn)
+
+	# 6-Preset grid
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override(&"h_separation", 10)
+	grid.add_theme_constant_override(&"v_separation", 10)
+	vb.add_child(grid)
+
+	for pid: String in schema_config.preset_order:
+		var pd := schema_config.get_preset(pid)
+		var card := PanelContainer.new()
+		card.theme_type_variation = &"InnerRecessPanel"
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		grid.add_child(card)
+
+		var cvb := VBoxContainer.new()
+		cvb.add_theme_constant_override(&"separation", 5)
+		card.add_child(cvb)
+
+		var btn := Button.new()
+		btn.text = String(pd.get("label", pid))
+		btn.toggle_mode = true
+		btn.button_pressed = (pid == schema_config.active_preset_id)
+		var target_pid := pid
+		btn.pressed.connect(func() -> void: select_preset(target_pid))
+		cvb.add_child(btn)
+		_preset_cards_buttons[pid] = btn
+
+		var pitch := Label.new()
+		pitch.text = String(pd.get("pitch", ""))
+		pitch.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		pitch.add_theme_font_size_override(&"font_size", 14)
+		cvb.add_child(pitch)
+
+		var ovs: Dictionary = pd.get("overrides", {})
+		var meta := Label.new()
+		meta.theme_type_variation = &"SubtitleLabel"
+		meta.add_theme_font_size_override(&"font_size", 13)
+		meta.text = "%d preset overrides" % ovs.size()
+		cvb.add_child(meta)
+
+	# Live forecast readout strip
+	var fc_box := PanelContainer.new()
+	fc_box.theme_type_variation = &"InnerRecessPanel"
+	vb.add_child(fc_box)
+	_preset_forecast_lbl = Label.new()
+	_preset_forecast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	fc_box.add_child(_preset_forecast_lbl)
+	_update_preset_forecast_label(true)
+
+
+func _update_preset_forecast_label(run_live := false) -> void:
+	if _preset_forecast_lbl == null or not is_instance_valid(_preset_forecast_lbl):
+		return
+	var fc := schema_config.run_forecast(schema_config.active_seed, 0) if run_live else schema_config.get_last_forecast()
+	if fc.is_empty():
+		fc = schema_config.run_forecast(schema_config.active_seed, 0)
+	var st := String(fc.get("status", "pending")).to_upper()
+	var der: Dictionary = fc.get("derived", {})
+	var parts: Array[String] = ["Forecast: %s" % st]
+	if der.has("$world.edge_km"):
+		parts.append("Edge %s km" % String(der["$world.edge_km"]))
+	if der.has("$settlements.expected"):
+		parts.append("Est. %s settlements" % String(der["$settlements.expected"]))
+	if der.has("$biomes.enabled_surface_count"):
+		parts.append("%s biomes" % String(der["$biomes.enabled_surface_count"]))
+	_preset_forecast_lbl.text = "  ·  ".join(parts)
+	if _wizard_status_lbl != null:
+		_wizard_status_lbl.text = "Preset: %s · Seed %d · %s" % [schema_config.active_preset_id, schema_config.active_seed, st]
+
+
+func _build_wizard_customise_step() -> void:
+	_wizard_status_lbl.text = "Customise %d knobs across %d groups (validated by GameSession + Chronicle)" % [
+		schema_config.knobs_ordered.size(),
+		schema_config.groups_ordered.size(),
+	]
+	schema_ui_handle = schema_config.build_ui(_wizard_body, {
+		"default_tier": "basic",
+		"compact": false,
+		"hide_presets": true,
+		"run_initial_forecast": true,
+	})
+
+
+func _build_wizard_watch_step() -> void:
+	var needs_boot := (not M6WatchMode._is_live_chronicle(watch_mode.ch)
+		or watch_mode.active_preset_id != schema_config.active_preset_id
+		or watch_mode.active_seed != schema_config.active_seed)
+	if needs_boot:
+		var booted := start_watch_world(5)
+		if not bool(booted.get("ok", false)):
+			var err_lbl := Label.new()
+			err_lbl.text = "Chronicle world generation failed: %s" % String(booted.get("error", ""))
+			_wizard_body.add_child(err_lbl)
+			return
+	_wizard_status_lbl.text = "Watch history unfold, switch map views, then Jump In at any year."
+	watch_ui_handle = watch_mode.build_watch_ui(_wizard_body, {}, {
+		"map_size_px": 300,
+		"max_cards": 4,
+		"on_jump_in": func() -> void: set_wizard_step(4),
+	})
+
+
+func _build_wizard_spawn_step() -> void:
+	var prep := prepare_spawn_picker()
+	if not bool(prep.get("ok", false)):
+		var err_lbl := Label.new()
+		err_lbl.text = "Spawn picker unavailable: %s" % String(prep.get("error", ""))
+		_wizard_body.add_child(err_lbl)
+		return
+	var st := spawn_picker.get_slot_state(player_slot)
+	var bg := spawn_picker.get_selected_background(player_slot)
+	_wizard_status_lbl.text = "Slot %d @ %s — %s" % [
+		player_slot,
+		String(bg.get("settlement_name", "")),
+		String(bg.get("title", "")),
+	]
+	spawn_ui_handle = spawn_picker.build_picker_ui(_wizard_body, watch_mode.ch, [player_slot], {
+		"max_roster": 8,
+		"max_bgs_per_slot": 5,
+		"interactive_slot": player_slot,
+		"on_select_settlement": func(sl: int, sid: int) -> void:
+			spawn_picker.generate_backgrounds(watch_mode.ch, sid, sl)
+			_rebuild_wizard_step_body(),
+		"on_select_background": func(sl: int, bid: String) -> void:
+			spawn_picker.select_background(sl, bid)
+			_rebuild_wizard_step_body(),
+	})
+
+
+# ------------------------------------------------------------------------------
+# Load Game View
+# ------------------------------------------------------------------------------
+
+func _build_load_view() -> void:
+	_load_view = PanelContainer.new()
+	_load_view.name = "LoadGameView"
+	_load_view.theme = _neutral_theme
+	_load_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_load_view.visible = false
+	_screen_host.add_child(_load_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 10)
+	_load_view.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 10)
+	vb.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "LOAD CHRONICLE"
+	title.theme_type_variation = &"TitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(title)
+
+	var ref_btn := Button.new()
+	ref_btn.text = "Refresh"
+	ref_btn.pressed.connect(func() -> void: refresh_save_discovery())
+	hdr.add_child(ref_btn)
+
+	var back_btn := Button.new()
+	back_btn.text = "Back to Title"
+	back_btn.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	hdr.add_child(back_btn)
+
+	_load_summary_lbl = Label.new()
+	_load_summary_lbl.theme_type_variation = &"SubtitleLabel"
+	vb.add_child(_load_summary_lbl)
+
+	vb.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+
+	_load_list_vb = VBoxContainer.new()
+	_load_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_load_list_vb.add_theme_constant_override(&"separation", 8)
+	scroll.add_child(_load_list_vb)
+
+
+func _rebuild_load_list_ui() -> void:
+	if _load_list_vb == null:
+		return
+	for c in _load_list_vb.get_children():
+		c.queue_free()
+
+	var valid_count := 0
+	var corrupt_count := 0
+	for s: Dictionary in discovered_saves:
+		if bool(s["ok"]):
+			valid_count += 1
+		else:
+			corrupt_count += 1
+
+	if _load_summary_lbl != null:
+		_load_summary_lbl.text = "%d valid chronicle%s, %d quarantined · Directory: %s" % [
+			valid_count,
+			"" if valid_count == 1 else "s",
+			corrupt_count,
+			_effective_saves_root(),
+		]
+
+	if discovered_saves.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.text = "No .rlmsav chronicles found yet. Start a New Game to begin a chronicle."
+		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_load_list_vb.add_child(empty_lbl)
+		return
+
+	for entry: Dictionary in discovered_saves:
+		var row_card := PanelContainer.new()
+		row_card.theme_type_variation = &"InnerRecessPanel"
+		row_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_load_list_vb.add_child(row_card)
+
+		var hb := HBoxContainer.new()
+		hb.add_theme_constant_override(&"separation", 12)
+		row_card.add_child(hb)
+
+		var info_vb := VBoxContainer.new()
+		info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_vb.add_theme_constant_override(&"separation", 3)
+		hb.add_child(info_vb)
+
+		var ok := bool(entry["ok"])
+		var title_s := String(entry["label"])
+		if bool(entry.get("ironman", false)):
+			title_s += "  [IRONMAN]"
+		if not ok:
+			title_s += "  [CORRUPT]"
+		var t_lbl := Label.new()
+		t_lbl.text = title_s
+		t_lbl.theme_type_variation = &"SectionLabel"
+		info_vb.add_child(t_lbl)
+
+		var meta_lbl := Label.new()
+		meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if ok:
+			meta_lbl.text = "%s · Seed %d · %s · %s · %d player slot%s" % [
+				String(entry["world_id"]),
+				int(entry["world_seed"]),
+				MenuFormat.format_calendar_tick(int(entry["tick"])),
+				String(entry["save_kind"]).capitalize(),
+				int(entry["player_slot_count"]),
+				"" if int(entry["player_slot_count"]) == 1 else "s",
+			]
+		else:
+			meta_lbl.text = "Quarantined (%s): %s" % [String(entry["code"]), String(entry["error"])]
+		info_vb.add_child(meta_lbl)
+
+		var load_b := Button.new()
+		load_b.text = "Load" if ok else "Invalid"
+		load_b.disabled = not ok
+		if ok:
+			load_b.theme_type_variation = &"PrimaryButton"
+			var spath := String(entry["path"])
+			load_b.pressed.connect(func() -> void: trigger_load_save(spath))
+		hb.add_child(load_b)
+
+
+# ------------------------------------------------------------------------------
+# Settings View (100% Data-Driven from ClientPrefsStore + InputBinder)
+# ------------------------------------------------------------------------------
+
+func _build_settings_view() -> void:
+	_settings_view = PanelContainer.new()
+	_settings_view.name = "SettingsView"
+	_settings_view.theme = _neutral_theme
+	_settings_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_settings_view.visible = false
+	_screen_host.add_child(_settings_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 10)
+	_settings_view.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 10)
+	vb.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "SETTINGS"
+	title.theme_type_variation = &"TitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(title)
+
+	var reset_btn := Button.new()
+	reset_btn.text = "Reset Slot Defaults"
+	reset_btn.pressed.connect(func() -> void:
+		prefs_store.reset_slot(player_slot)
+		input_binder.reset_slot(player_slot)
+		input_binder.sync_from_client_prefs(player_slot, prefs_store)
+		_refresh_settings_widgets()
+		_rebuild_themes()
+		_settings_status_lbl.text = "Slot %d reset to defaults." % player_slot
+	)
+	hdr.add_child(reset_btn)
+
+	var apply_btn := Button.new()
+	apply_btn.name = "ApplySettingsButton"
+	apply_btn.text = "Apply & Save"
+	apply_btn.theme_type_variation = &"PrimaryButton"
+	apply_btn.pressed.connect(func() -> void: apply_and_save_settings())
+	hdr.add_child(apply_btn)
+
+	var back_btn := Button.new()
+	back_btn.text = "Back to Title"
+	back_btn.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	hdr.add_child(back_btn)
+
+	# Category tabs
+	var tab_row := HBoxContainer.new()
+	tab_row.add_theme_constant_override(&"separation", 8)
+	vb.add_child(tab_row)
+	_settings_tab_btns.clear()
+	for tdef: Dictionary in SETTINGS_TABS:
+		var tid := String(tdef["id"])
+		var tb := Button.new()
+		tb.name = "SettingsTab_" + tid
+		tb.text = String(tdef["label"])
+		tb.toggle_mode = true
+		tb.button_pressed = (tid == current_settings_tab)
+		tb.pressed.connect(func() -> void: select_settings_tab(tid))
+		tab_row.add_child(tb)
+		_settings_tab_btns[tid] = tb
+
+	vb.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+
+	_settings_content_vb = VBoxContainer.new()
+	_settings_content_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_content_vb.add_theme_constant_override(&"separation", 10)
+	scroll.add_child(_settings_content_vb)
+
+	settings_widget_registry.clear()
+	_settings_group_sections.clear()
+	for tdef: Dictionary in SETTINGS_TABS:
+		var tid := String(tdef["id"])
+		var sec := VBoxContainer.new()
+		sec.name = "SettingsSection_" + tid
+		sec.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sec.add_theme_constant_override(&"separation", 8)
+		sec.visible = (tid == current_settings_tab)
+		_settings_content_vb.add_child(sec)
+		_settings_group_sections[tid] = sec
+
+		for grp: String in (tdef["groups"] as Array):
+			var pdefs := prefs_store.prefs_in_group(grp)
+			if pdefs.is_empty():
+				continue
+			var g_hdr := Label.new()
+			g_hdr.text = grp.to_upper()
+			g_hdr.theme_type_variation = &"SectionLabel"
+			sec.add_child(g_hdr)
+
+			for pdef: Dictionary in pdefs:
+				var key := String(pdef["key"])
+				var row_entry := _create_pref_row(pdef)
+				sec.add_child(row_entry["row"])
+				settings_widget_registry[key] = row_entry
+
+		if tid == "controls":
+			_append_keybinds_summary_section(sec)
+		elif tid == "accessibility":
+			var prev_box := PanelContainer.new()
+			prev_box.theme_type_variation = &"InnerRecessPanel"
+			sec.add_child(prev_box)
+			_settings_preview_lbl = Label.new()
+			_settings_preview_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			prev_box.add_child(_settings_preview_lbl)
+
+	_settings_status_lbl = Label.new()
+	_settings_status_lbl.theme_type_variation = &"SubtitleLabel"
+	_settings_status_lbl.text = "Player Slot %d · %d preferences (%d per-player, %d host) · Saved outside world saves." % [
+		player_slot,
+		prefs_store.pref_count(),
+		prefs_store.per_player_count(),
+		prefs_store.host_count(),
+	]
+	vb.add_child(_settings_status_lbl)
+
+	_refresh_settings_widgets()
+
+
+func _create_pref_row(pdef: Dictionary) -> Dictionary:
+	var key := String(pdef["key"])
+	var ptype := String(pdef["type"])
+	var scope := String(pdef.get("scope", "per_player"))
+	var doc := String(pdef.get("doc", ""))
+	var is_host_pref := (scope == "host")
+	var editable := (not is_host_pref) or is_host_caller
+
+	var panel := PanelContainer.new()
+	panel.name = "PrefRow_" + key.replace(".", "_")
+	panel.theme_type_variation = &"InnerRecessPanel"
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override(&"separation", 12)
+	panel.add_child(hb)
+
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override(&"separation", 2)
+	hb.add_child(left)
+
+	var label_txt := key.replace(".", " · ").replace("_", " ").capitalize()
+	if is_host_pref:
+		label_txt += "  [HOST]"
+	var k_lbl := Label.new()
+	k_lbl.text = label_txt
+	k_lbl.theme_type_variation = &"SectionLabel"
+	left.add_child(k_lbl)
+
+	var doc_lbl := Label.new()
+	doc_lbl.text = doc
+	doc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	doc_lbl.add_theme_font_size_override(&"font_size", 14)
+	left.add_child(doc_lbl)
+
+	var ctrl_box := HBoxContainer.new()
+	ctrl_box.add_theme_constant_override(&"separation", 8)
+	ctrl_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(ctrl_box)
+
+	var controls := {}
+	match ptype:
+		"bool":
+			var cb := CheckBox.new()
+			cb.text = "Enabled"
+			cb.disabled = not editable
+			cb.toggled.connect(func(on: bool) -> void:
+				var res := prefs_store.set_pref(player_slot, key, on, true, is_host_caller)
+				if bool(res.get("ok", false)):
+					prefs_changed.emit(player_slot, key, res["value"])
+					_refresh_settings_preview()
+			)
+			ctrl_box.add_child(cb)
+			controls["checkbox"] = cb
+
+		"float":
+			var rng: Array = pdef.get("range", [0.0, 1.0])
+			var lo := float(rng[0])
+			var hi := float(rng[1])
+			var sl := HSlider.new()
+			sl.min_value = lo
+			sl.max_value = hi
+			sl.step = float(pdef.get("step", 0.05 if (hi - lo) <= 5.0 else 1.0))
+			sl.custom_minimum_size = Vector2(150, 24)
+			sl.editable = editable
+			var val_lbl := Label.new()
+			val_lbl.custom_minimum_size = Vector2(56, 0)
+			val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			sl.value_changed.connect(func(v: float) -> void:
+				var res := prefs_store.set_pref(player_slot, key, v, true, is_host_caller)
+				if bool(res.get("ok", false)):
+					val_lbl.text = "%.2f" % float(res["value"])
+					prefs_changed.emit(player_slot, key, res["value"])
+					if key == "accessibility.text_size":
+						_rebuild_themes()
+					_refresh_settings_preview()
+			)
+			ctrl_box.add_child(sl)
+			ctrl_box.add_child(val_lbl)
+			controls["slider"] = sl
+			controls["value_label"] = val_lbl
+
+		"int":
+			var rng: Array = pdef.get("range", [0, 100])
+			var sb := SpinBox.new()
+			sb.min_value = int(rng[0])
+			sb.max_value = int(rng[1])
+			sb.step = int(pdef.get("step", 1))
+			sb.editable = editable
+			sb.custom_minimum_size = Vector2(110, 28)
+			sb.value_changed.connect(func(v: float) -> void:
+				var res := prefs_store.set_pref(player_slot, key, int(round(v)), true, is_host_caller)
+				if bool(res.get("ok", false)):
+					prefs_changed.emit(player_slot, key, res["value"])
+			)
+			ctrl_box.add_child(sb)
+			controls["spin"] = sb
+
+		"enum":
+			var ob := OptionButton.new()
+			ob.disabled = not editable
+			ob.custom_minimum_size = Vector2(170, 28)
+			var opts: Array = pdef.get("values", pdef.get("options", []))
+			for o in opts:
+				ob.add_item(String(o))
+			ob.item_selected.connect(func(idx: int) -> void:
+				var chosen := ob.get_item_text(idx)
+				var res := prefs_store.set_pref(player_slot, key, chosen, true, is_host_caller)
+				if bool(res.get("ok", false)):
+					prefs_changed.emit(player_slot, key, res["value"])
+					_refresh_settings_preview()
+			)
+			ctrl_box.add_child(ob)
+			controls["option"] = ob
+			controls["options"] = opts
+
+	return {"key": key, "type": ptype, "row": panel, "controls": controls}
+
+
+func _append_keybinds_summary_section(sec: VBoxContainer) -> void:
+	var hdr := Label.new()
+	hdr.text = "KEYBINDINGS (%d REGISTERED ACTIONS · 6 HOLD/TOGGLE)" % input_binder.action_count()
+	hdr.theme_type_variation = &"SectionLabel"
+	sec.add_child(hdr)
+
+	var box := PanelContainer.new()
+	box.theme_type_variation = &"InnerRecessPanel"
+	sec.add_child(box)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override(&"h_separation", 18)
+	grid.add_theme_constant_override(&"v_separation", 4)
+	box.add_child(grid)
+
+	var sample_actions: Array[String] = [
+		"move_forward", "sprint", "crouch", "interact", "attack", "block",
+		"yield", "spell_radial", "camera_toggle", "inventory", "journal", "map",
+	]
+	for act: String in sample_actions:
+		if not input_binder.has_action(act):
+			continue
+		var a_lbl := Label.new()
+		a_lbl.text = act.replace("_", " ").capitalize()
+		a_lbl.add_theme_font_size_override(&"font_size", 14)
+		grid.add_child(a_lbl)
+
+		var k_lbl := Label.new()
+		k_lbl.text = input_binder.get_binding_display(player_slot, act)
+		k_lbl.add_theme_font_size_override(&"font_size", 14)
+		grid.add_child(k_lbl)
+
+		var mode_s := "Toggle" if input_binder.is_toggle_mode(player_slot, act) else ("Hold" if (act in input_binder.toggleable_hold_actions) else "Press")
+		var m_lbl := Label.new()
+		m_lbl.text = mode_s
+		m_lbl.theme_type_variation = &"SubtitleLabel"
+		m_lbl.add_theme_font_size_override(&"font_size", 14)
+		grid.add_child(m_lbl)
+
+
+func _refresh_settings_widgets() -> void:
+	for key in settings_widget_registry.keys():
+		var ks := String(key)
+		var entry: Dictionary = settings_widget_registry[key]
+		var val: Variant = prefs_store.get_pref(player_slot, ks)
+		var ctrls: Dictionary = entry["controls"]
+		match String(entry["type"]):
+			"bool":
+				(ctrls["checkbox"] as CheckBox).set_pressed_no_signal(bool(val))
+			"float":
+				(ctrls["slider"] as HSlider).set_value_no_signal(float(val))
+				(ctrls["value_label"] as Label).text = "%.2f" % float(val)
+			"int":
+				(ctrls["spin"] as SpinBox).set_value_no_signal(float(int(val)))
+			"enum":
+				var ob: OptionButton = ctrls["option"]
+				var opts: Array = ctrls["options"]
+				var idx := opts.find(String(val))
+				if idx >= 0:
+					ob.select(idx)
+	_refresh_settings_preview()
+
+
+func _refresh_settings_preview() -> void:
+	if _settings_preview_lbl == null:
+		return
+	var ts := float(prefs_store.get_pref(player_slot, "accessibility.text_size"))
+	var cb := String(prefs_store.get_pref(player_slot, "accessibility.colour_blind_cues"))
+	var mr := bool(prefs_store.get_pref(player_slot, "accessibility.motion_reduction"))
+	var hb := prefs_store.effective_head_bob(player_slot)
+	_settings_preview_lbl.text = "Readability Preview (Text Scale %.2fx · Colour-Blind Cues: %s · Motion Reduction: %s · Effective Head Bob: %.2f): \"The hearth burns steady while the chronicle keeps count.\"" % [
+		ts,
+		cb.capitalize(),
+		"On" if mr else "Off",
+		hb,
+	]
+
+
+# ------------------------------------------------------------------------------
+# Credits View (renders live CREDITS.md)
+# ------------------------------------------------------------------------------
+
+func _build_credits_view() -> void:
+	_credits_view = PanelContainer.new()
+	_credits_view.name = "CreditsView"
+	_credits_view.theme = _neutral_theme
+	_credits_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_credits_view.visible = false
+	_screen_host.add_child(_credits_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 10)
+	_credits_view.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 10)
+	vb.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "CREDITS & LICENCES"
+	title.theme_type_variation = &"TitleLabel"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hdr.add_child(title)
+
+	var back_btn := Button.new()
+	back_btn.text = "Back to Title"
+	back_btn.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	hdr.add_child(back_btn)
+
+	_credits_path_lbl = Label.new()
+	_credits_path_lbl.theme_type_variation = &"SubtitleLabel"
+	vb.add_child(_credits_path_lbl)
+
+	vb.add_child(HSeparator.new())
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(scroll)
+
+	_credits_list_vb = VBoxContainer.new()
+	_credits_list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_credits_list_vb.add_theme_constant_override(&"separation", 6)
+	scroll.add_child(_credits_list_vb)
+
+
+func _refresh_credits_view() -> void:
+	var md := load_credits_markdown()
+	if _credits_path_lbl != null:
+		_credits_path_lbl.text = "Loaded live from CREDITS.md" if not credits_source_path.is_empty() else "CREDITS.md unavailable"
+	if _credits_list_vb == null:
+		return
+	for c in _credits_list_vb.get_children():
+		c.queue_free()
+
+	for raw_line: String in md.split("\n"):
+		var line := raw_line.strip_edges()
+		if line.is_empty():
+			continue
+		if line.begins_with("# "):
+			var h1 := Label.new()
+			h1.text = line.substr(2).strip_edges()
+			h1.theme_type_variation = &"TitleLabel"
+			h1.add_theme_font_size_override(&"font_size", 24)
+			_credits_list_vb.add_child(h1)
+		elif line.begins_with("## "):
+			var h2 := Label.new()
+			h2.text = line.substr(3).strip_edges().to_upper()
+			h2.theme_type_variation = &"SectionLabel"
+			_credits_list_vb.add_child(h2)
+		elif line.begins_with("### "):
+			var h3 := Label.new()
+			h3.text = line.substr(4).strip_edges()
+			h3.theme_type_variation = &"SubtitleLabel"
+			_credits_list_vb.add_child(h3)
+		elif line == "---":
+			_credits_list_vb.add_child(HSeparator.new())
+		else:
+			var clean := line.replace("**", "").replace("`", "")
+			var p := Label.new()
+			p.text = clean
+			p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_credits_list_vb.add_child(p)
+
+
+# ------------------------------------------------------------------------------
+# Deterministic Dusk Voxel Valley Backdrop (zero external images, zero raw RNG)
+# ------------------------------------------------------------------------------
+
+class _DuskValleyBackdrop extends Control:
+	func _draw() -> void:
+		var sz := size
+		if sz.x <= 1.0 or sz.y <= 1.0:
+			return
+		var w := sz.x
+		var h := sz.y
+
+		# 1. Stepped twilight sky bands (voxel-friendly twilight palette matching mainmenu.html)
+		var sky_bands: Array[Color] = [
+			Color("#0d121d"),
+			Color("#131a2a"),
+			Color("#1b2336"),
+			Color("#272b3e"),
+			Color("#3a3240"),
+			Color("#513b3c"),
+			Color("#69493b"),
+		]
+		var horizon_y := h * 0.62
+		var band_h := horizon_y / float(sky_bands.size())
+		for i in range(sky_bands.size()):
+			draw_rect(Rect2(0.0, float(i) * band_h, w, band_h + 2.0), sky_bands[i])
+
+		# 2. Deterministic stars in upper twilight sky
+		for si in range(44):
+			var sx := float(MenuFormat.pick_index("menu:star:x:%d" % si, 1000)) / 1000.0 * w
+			var sy := float(MenuFormat.pick_index("menu:star:y:%d" % si, 1000)) / 1000.0 * (horizon_y * 0.68)
+			var s_sz := 2.0 if (si % 4 == 0) else 1.5
+			var alpha := 0.55 if (si % 3 == 0) else 0.35
+			draw_rect(Rect2(sx, sy, s_sz, s_sz), Color(0.95, 0.91, 0.80, alpha))
+
+		# 3. Pale crescent moon (centered-high over valley)
+		var moon_pos := Vector2(w * 0.64, h * 0.19)
+		draw_circle(moon_pos, 22.0, Color("#efe2be"))
+		draw_circle(moon_pos + Vector2(8.0, -4.0), 19.0, Color("#172031"))
+
+		# 4. Stepped distant voxel mountain ridge
+		var step_w := 28.0
+		var cols := int(ceil(w / step_w)) + 1
+		var far_col := Color("#1e2330")
+		for ci in range(cols):
+			var hh := 42.0 + float(MenuFormat.pick_index("menu:far:%d" % ci, 70))
+			var x0 := float(ci) * step_w
+			var y0 := horizon_y - hh
+			draw_rect(Rect2(x0, y0, step_w + 1.0, h - y0), far_col)
+
+		# 5. Midground forested valley hills
+		var mid_col := Color("#18211f")
+		for ci in range(cols):
+			var valley_dip := 36.0 * (1.0 - absf((float(ci) / float(maxi(1, cols - 1))) * 2.0 - 1.0))
+			var hh := 58.0 - valley_dip + float(MenuFormat.pick_index("menu:mid:%d" % ci, 34))
+			var x0 := float(ci) * step_w
+			var y0 := horizon_y + 22.0 - hh
+			draw_rect(Rect2(x0, y0, step_w + 1.0, h - y0), mid_col)
+
+		# 6. Warm voxel village & inn silhouette in valley floor (centered between nav and vellum card)
+		var inn_x := w * 0.48
+		var inn_y := horizon_y + 18.0
+		draw_rect(Rect2(inn_x - 34.0, inn_y - 24.0, 68.0, 32.0), Color("#15110e"))
+		# Pitched stepped voxel roof
+		for r in range(6):
+			var rw := 76.0 - float(r) * 10.0
+			draw_rect(Rect2(inn_x - rw * 0.5, inn_y - 28.0 - float(r) * 4.0, rw, 5.0), Color("#261a14"))
+		# Chimney + warm lit hearth windows
+		draw_rect(Rect2(inn_x + 14.0, inn_y - 54.0, 8.0, 22.0), Color("#1a1512"))
+		draw_rect(Rect2(inn_x - 20.0, inn_y - 14.0, 9.0, 10.0), Color("#f2b652"))
+		draw_rect(Rect2(inn_x - 4.0, inn_y - 14.0, 9.0, 10.0), Color("#f7ca6e"))
+		draw_rect(Rect2(inn_x + 12.0, inn_y - 14.0, 9.0, 10.0), Color("#e59d3c"))
+		# Gentle chimney smoke voxels
+		for sm in range(4):
+			var smx := inn_x + 16.0 + float(sm) * 5.0
+			var smy := inn_y - 62.0 - float(sm) * 10.0
+			draw_rect(Rect2(smx, smy, 7.0 + float(sm) * 2.0, 6.0), Color(0.75, 0.72, 0.68, 0.22 - float(sm) * 0.04))
+
+		# 7. Foreground dark pasture terrace
+		draw_rect(Rect2(0.0, horizon_y + 38.0, w, h - (horizon_y + 38.0)), Color("#111612"))
+		draw_rect(Rect2(0.0, horizon_y + 84.0, w, h - (horizon_y + 84.0)), Color("#0c100d"))
+
+		# 8. Soft edge vignette for crisp card contrast
+		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.05, 0.04, 0.03, 0.22))

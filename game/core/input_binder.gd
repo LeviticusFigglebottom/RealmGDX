@@ -1,0 +1,888 @@
+class_name InputBinder
+extends RefCounted
+## Canonical data-driven InputMap binder, per-slot rebinding store, and hold-vs-toggle
+## state tracker for RealmGDX (data/input/actions.json, JOB-031, GAPS G-33/G-34).
+##
+## Strictly MULTIPLAYER_READY:
+##   - Every binding override and hold/toggle state is keyed by `slot: int` (0..254).
+##   - ZERO player singletons, ZERO raw RNG calls, ZERO var_to_bytes persistence.
+##   - Persists per-slot custom bindings to `user://bindings_<slot>.cfg` outside world saves.
+
+const ACTIONS_REL_PATH := "input/actions.json"
+const DEFAULT_DEADZONE := 0.15
+const MAX_SLOT := 254
+
+const _MOUSE_TOKEN_MAP := {
+	"MOUSE_BUTTON_LEFT": 1,
+	"MOUSE_BUTTON_RIGHT": 2,
+	"MOUSE_BUTTON_MIDDLE": 3,
+	"MOUSE_BUTTON_WHEEL_UP": 4,
+	"MOUSE_BUTTON_WHEEL_DOWN": 5,
+	"MOUSE_BUTTON_WHEEL_LEFT": 6,
+	"MOUSE_BUTTON_WHEEL_RIGHT": 7,
+	"MOUSE_BUTTON_XBUTTON1": 8,
+	"MOUSE_BUTTON_XBUTTON2": 9,
+}
+
+const _KEY_NAME_ALIASES := {
+	"ESCAPE": "Escape",
+	"TAB": "Tab",
+	"BACKTAB": "BackTab",
+	"BACKSPACE": "Backspace",
+	"ENTER": "Enter",
+	"KP_ENTER": "Kp Enter",
+	"INSERT": "Insert",
+	"DELETE": "Delete",
+	"PAUSE": "Pause",
+	"PRINT": "Print",
+	"SYSREQ": "SysReq",
+	"CLEAR": "Clear",
+	"HOME": "Home",
+	"END": "End",
+	"LEFT": "Left",
+	"UP": "Up",
+	"RIGHT": "Right",
+	"DOWN": "Down",
+	"PAGEUP": "PageUp",
+	"PAGEDOWN": "PageDown",
+	"SHIFT": "Shift",
+	"CTRL": "Ctrl",
+	"META": "Meta",
+	"ALT": "Alt",
+	"CAPSLOCK": "CapsLock",
+	"NUMLOCK": "NumLock",
+	"SCROLLLOCK": "ScrollLock",
+	"SPACE": "Space",
+	"EXCLAM": "Exclam",
+	"QUOTEDBL": "QuoteDbl",
+	"NUMBERSIGN": "NumberSign",
+	"DOLLAR": "Dollar",
+	"PERCENT": "Percent",
+	"AMPERSAND": "Ampersand",
+	"APOSTROPHE": "Apostrophe",
+	"PARENLEFT": "ParenLeft",
+	"PARENRIGHT": "ParenRight",
+	"ASTERISK": "Asterisk",
+	"PLUS": "Plus",
+	"COMMA": "Comma",
+	"MINUS": "Minus",
+	"PERIOD": "Period",
+	"SLASH": "Slash",
+	"COLON": "Colon",
+	"SEMICOLON": "Semicolon",
+	"LESS": "Less",
+	"EQUAL": "Equal",
+	"GREATER": "Greater",
+	"QUESTION": "Question",
+	"AT": "At",
+	"BRACKETLEFT": "BracketLeft",
+	"BACKSLASH": "BackSlash",
+	"BRACKETRIGHT": "BracketRight",
+	"ASCIICIRCUM": "AsciiCircum",
+	"UNDERSCORE": "Underscore",
+	"QUOTELEFT": "QuoteLeft",
+	"BRACELEFT": "BraceLeft",
+	"BAR": "Bar",
+	"BRACERIGHT": "BraceRight",
+	"ASCIITILDE": "AsciiTilde",
+	"KP_MULTIPLY": "Kp Multiply",
+	"KP_DIVIDE": "Kp Divide",
+	"KP_SUBTRACT": "Kp Subtract",
+	"KP_PERIOD": "Kp Period",
+	"KP_ADD": "Kp Add",
+	"MENU": "Menu",
+	"HYPER": "Hyper",
+	"HELP": "Help",
+}
+
+const _GAMEPAD_BUTTON_MAP := {
+	"JOY_BUTTON_A": JOY_BUTTON_A,
+	"JOY_BUTTON_B": JOY_BUTTON_B,
+	"JOY_BUTTON_X": JOY_BUTTON_X,
+	"JOY_BUTTON_Y": JOY_BUTTON_Y,
+	"JOY_BUTTON_BACK": JOY_BUTTON_BACK,
+	"JOY_BUTTON_GUIDE": JOY_BUTTON_GUIDE,
+	"JOY_BUTTON_START": JOY_BUTTON_START,
+	"JOY_BUTTON_LEFT_STICK": JOY_BUTTON_LEFT_STICK,
+	"JOY_BUTTON_RIGHT_STICK": JOY_BUTTON_RIGHT_STICK,
+	"JOY_BUTTON_LEFT_SHOULDER": JOY_BUTTON_LEFT_SHOULDER,
+	"JOY_BUTTON_RIGHT_SHOULDER": JOY_BUTTON_RIGHT_SHOULDER,
+	"JOY_BUTTON_DPAD_UP": JOY_BUTTON_DPAD_UP,
+	"JOY_BUTTON_DPAD_DOWN": JOY_BUTTON_DPAD_DOWN,
+	"JOY_BUTTON_DPAD_LEFT": JOY_BUTTON_DPAD_LEFT,
+	"JOY_BUTTON_DPAD_RIGHT": JOY_BUTTON_DPAD_RIGHT,
+	"JOY_BUTTON_MISC1": JOY_BUTTON_MISC1,
+	"JOY_BUTTON_PADDLE1": JOY_BUTTON_PADDLE1,
+	"JOY_BUTTON_PADDLE2": JOY_BUTTON_PADDLE2,
+	"JOY_BUTTON_PADDLE3": JOY_BUTTON_PADDLE3,
+	"JOY_BUTTON_PADDLE4": JOY_BUTTON_PADDLE4,
+	"JOY_BUTTON_TOUCHPAD": JOY_BUTTON_TOUCHPAD,
+}
+
+const _GAMEPAD_AXIS_MAP := {
+	"JOY_AXIS_LEFT_X": [JOY_AXIS_LEFT_X, 1.0],
+	"JOY_AXIS_LEFT_X_NEG": [JOY_AXIS_LEFT_X, -1.0],
+	"JOY_AXIS_LEFT_X_POS": [JOY_AXIS_LEFT_X, 1.0],
+	"JOY_AXIS_LEFT_Y": [JOY_AXIS_LEFT_Y, 1.0],
+	"JOY_AXIS_LEFT_Y_NEG": [JOY_AXIS_LEFT_Y, -1.0],
+	"JOY_AXIS_LEFT_Y_POS": [JOY_AXIS_LEFT_Y, 1.0],
+	"JOY_AXIS_RIGHT_X": [JOY_AXIS_RIGHT_X, 1.0],
+	"JOY_AXIS_RIGHT_X_NEG": [JOY_AXIS_RIGHT_X, -1.0],
+	"JOY_AXIS_RIGHT_X_POS": [JOY_AXIS_RIGHT_X, 1.0],
+	"JOY_AXIS_RIGHT_Y": [JOY_AXIS_RIGHT_Y, 1.0],
+	"JOY_AXIS_RIGHT_Y_NEG": [JOY_AXIS_RIGHT_Y, -1.0],
+	"JOY_AXIS_RIGHT_Y_POS": [JOY_AXIS_RIGHT_Y, 1.0],
+	"JOY_AXIS_TRIGGER_LEFT": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"JOY_AXIS_TRIGGER_RIGHT": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+}
+
+const _HUMAN_LABELS := {
+	"MOUSE_BUTTON_LEFT": "LMB",
+	"MOUSE_BUTTON_RIGHT": "RMB",
+	"MOUSE_BUTTON_MIDDLE": "MMB",
+	"MOUSE_BUTTON_WHEEL_UP": "Wheel Up",
+	"MOUSE_BUTTON_WHEEL_DOWN": "Wheel Down",
+	"MOUSE_BUTTON_WHEEL_LEFT": "Wheel Left",
+	"MOUSE_BUTTON_WHEEL_RIGHT": "Wheel Right",
+	"MOUSE_BUTTON_XBUTTON1": "Mouse 4",
+	"MOUSE_BUTTON_XBUTTON2": "Mouse 5",
+	"KEY_ESCAPE": "Esc",
+	"KEY_QUOTELEFT": "`",
+	"KEY_BRACKETLEFT": "[",
+	"KEY_BRACKETRIGHT": "]",
+	"KEY_SPACE": "Space",
+	"KEY_ENTER": "Enter",
+	"KEY_SHIFT": "Shift",
+	"KEY_CTRL": "Ctrl",
+	"KEY_ALT": "Alt",
+	"KEY_TAB": "Tab",
+	"JOY_BUTTON_A": "A / Cross",
+	"JOY_BUTTON_B": "B / Circle",
+	"JOY_BUTTON_X": "X / Square",
+	"JOY_BUTTON_Y": "Y / Triangle",
+	"JOY_BUTTON_BACK": "View / Back",
+	"JOY_BUTTON_START": "Menu / Start",
+	"JOY_BUTTON_LEFT_STICK": "L3",
+	"JOY_BUTTON_RIGHT_STICK": "R3",
+	"JOY_BUTTON_LEFT_SHOULDER": "LB",
+	"JOY_BUTTON_RIGHT_SHOULDER": "RB",
+	"JOY_BUTTON_DPAD_UP": "D-Up",
+	"JOY_BUTTON_DPAD_DOWN": "D-Down",
+	"JOY_BUTTON_DPAD_LEFT": "D-Left",
+	"JOY_BUTTON_DPAD_RIGHT": "D-Right",
+	"JOY_AXIS_LEFT_X_NEG": "LS Left",
+	"JOY_AXIS_LEFT_X_POS": "LS Right",
+	"JOY_AXIS_LEFT_Y_NEG": "LS Up",
+	"JOY_AXIS_LEFT_Y_POS": "LS Down",
+	"JOY_AXIS_RIGHT_X_NEG": "RS Left",
+	"JOY_AXIS_RIGHT_X_POS": "RS Right",
+	"JOY_AXIS_RIGHT_Y_NEG": "RS Up",
+	"JOY_AXIS_RIGHT_Y_POS": "RS Down",
+	"JOY_AXIS_TRIGGER_LEFT": "LT",
+	"JOY_AXIS_TRIGGER_RIGHT": "RT",
+}
+
+var schema_version: int = 0
+var contexts_meta: Dictionary = {}
+var groups_meta: Dictionary = {}
+var actions_ordered: Array[Dictionary] = []
+var actions_by_id: Dictionary = {}            # String id -> Dictionary
+var toggleable_hold_actions: Array[String] = []
+
+var storage_dir: String = "user://"
+var active_input_map_slot: int = 0
+
+# Strictly per-slot maps (slot: int -> Dictionary)
+var _slot_bindings: Dictionary = {}           # slot -> { action_id -> {"keys": Array[String], "gamepad": Variant} }
+var _slot_toggle_modes: Dictionary = {}       # slot -> { action_id -> bool (true=toggle, false=hold) }
+var _slot_toggle_active: Dictionary = {}      # slot -> { action_id -> bool (current latched/held state) }
+var _slot_deadzones: Dictionary = {}          # slot -> float
+
+
+func _init(auto_load: bool = true, custom_path: String = "", custom_storage_dir: String = "") -> void:
+	if custom_storage_dir != "":
+		storage_dir = custom_storage_dir
+	if auto_load:
+		load_actions(custom_path)
+
+
+static func is_valid_slot(slot: int) -> bool:
+	return slot >= 0 and slot <= MAX_SLOT
+
+
+## Loads data/input/actions.json via canonical DataRoot (or an explicit path).
+func load_actions(custom_path: String = "") -> Dictionary:
+	actions_ordered.clear()
+	actions_by_id.clear()
+	toggleable_hold_actions.clear()
+	contexts_meta.clear()
+	groups_meta.clear()
+	schema_version = 0
+
+	var target := custom_path if custom_path != "" else ACTIONS_REL_PATH
+	var parsed: Variant = DataRoot.load_json(target)
+	if not (parsed is Dictionary):
+		return {"ok": false, "error": "cannot load input actions schema from %s" % target, "count": 0}
+	var root: Dictionary = parsed
+	if String(root.get("format", "")) != "realm-input-actions/1":
+		return {"ok": false, "error": "unexpected input actions format '%s'" % String(root.get("format", "")), "count": 0}
+	if not (root.get("actions") is Array):
+		return {"ok": false, "error": "actions.json missing actions[]", "count": 0}
+
+	schema_version = int(root.get("version", 1))
+	if root.get("contexts") is Dictionary:
+		contexts_meta = (root["contexts"] as Dictionary).duplicate(true)
+	if root.get("groups") is Dictionary:
+		groups_meta = (root["groups"] as Dictionary).duplicate(true)
+
+	for raw_v in (root["actions"] as Array):
+		if not (raw_v is Dictionary):
+			continue
+		var raw: Dictionary = raw_v
+		var aid := String(raw.get("id", "")).strip_edges()
+		if aid == "" or actions_by_id.has(aid):
+			continue
+		var ctx_list: Array[String] = []
+		var raw_ctx: Variant = raw.get("context", "world")
+		if raw_ctx is Array:
+			for cv in (raw_ctx as Array):
+				ctx_list.append(String(cv))
+		else:
+			ctx_list.append(String(raw_ctx))
+
+		var def_keys: Array[String] = []
+		if raw.get("default_keys") is Array:
+			for kv in (raw["default_keys"] as Array):
+				def_keys.append(String(kv))
+
+		var gp: Variant = raw.get("gamepad", null)
+		var gp_val: Variant = String(gp) if (gp is String or gp is StringName) and String(gp) != "" else null
+		var mode := String(raw.get("mode", "press"))
+		var allow_toggle := bool(raw.get("allow_toggle", false))
+		var rec := {
+			"id": aid,
+			"label": String(raw.get("label", aid)),
+			"group": String(raw.get("group", "world")),
+			"contexts": ctx_list,
+			"default_keys": def_keys,
+			"gamepad": gp_val,
+			"mode": mode,
+			"allow_toggle": allow_toggle,
+			"remappable": bool(raw.get("remappable", true)),
+			"doc": String(raw.get("doc", "")),
+		}
+		actions_ordered.append(rec)
+		actions_by_id[aid] = rec
+		if mode == "hold" and allow_toggle:
+			toggleable_hold_actions.append(aid)
+
+	toggleable_hold_actions.sort()
+	return {
+		"ok": true,
+		"error": "",
+		"count": actions_ordered.size(),
+		"toggleable_count": toggleable_hold_actions.size(),
+	}
+
+
+func action_count() -> int:
+	return actions_ordered.size()
+
+
+func has_action(action_id: String) -> bool:
+	return actions_by_id.has(action_id)
+
+
+func get_action_def(action_id: String) -> Dictionary:
+	return (actions_by_id.get(action_id, {}) as Dictionary).duplicate(true)
+
+
+func get_toggleable_hold_actions() -> Array[String]:
+	return toggleable_hold_actions.duplicate()
+
+
+# ---- Token <-> InputEvent conversion (ZERO raw KEY_* / MOUSE_BUTTON_* identifiers) ----
+
+static func key_token_to_event(token: String) -> InputEvent:
+	var t := token.strip_edges()
+	if _MOUSE_TOKEN_MAP.has(t):
+		var ev_m := InputEventMouseButton.new()
+		ev_m.button_index = int(_MOUSE_TOKEN_MAP[t]) as MouseButton
+		return ev_m
+	if not t.begins_with("KEY_"):
+		return null
+	var suffix := t.substr(4)
+	if suffix == "":
+		return null
+	var kc := _resolve_keycode(suffix)
+	if kc == 0:
+		return null
+	var ev_k := InputEventKey.new()
+	ev_k.physical_keycode = kc as Key
+	ev_k.keycode = kc as Key
+	return ev_k
+
+
+static func _resolve_keycode(suffix: String) -> int:
+	if _KEY_NAME_ALIASES.has(suffix):
+		var alias_kc := OS.find_keycode_from_string(String(_KEY_NAME_ALIASES[suffix]))
+		if alias_kc != 0:
+			return int(alias_kc)
+	if suffix.length() == 1:
+		var c := suffix.unicode_at(0)
+		if (c >= 65 and c <= 90) or (c >= 48 and c <= 57):
+			return c
+	if suffix.begins_with("KP_") and suffix.length() == 4:
+		var d := suffix.unicode_at(3)
+		if d >= 48 and d <= 57:
+			var kp_kc := OS.find_keycode_from_string("Kp %s" % suffix.substr(3))
+			if kp_kc != 0:
+				return int(kp_kc)
+	if suffix.begins_with("F") and suffix.substr(1).is_valid_int():
+		var fn_kc := OS.find_keycode_from_string(suffix)
+		if fn_kc != 0:
+			return int(fn_kc)
+	var direct := OS.find_keycode_from_string(suffix)
+	if direct != 0:
+		return int(direct)
+	return int(OS.find_keycode_from_string(suffix.capitalize()))
+
+
+static func gamepad_token_to_event(token: Variant) -> InputEvent:
+	if token == null:
+		return null
+	var t := String(token).strip_edges()
+	if t == "":
+		return null
+	if _GAMEPAD_BUTTON_MAP.has(t):
+		var ev_b := InputEventJoypadButton.new()
+		ev_b.button_index = int(_GAMEPAD_BUTTON_MAP[t]) as JoyButton
+		return ev_b
+	if _GAMEPAD_AXIS_MAP.has(t):
+		var pair: Array = _GAMEPAD_AXIS_MAP[t]
+		var ev_a := InputEventJoypadMotion.new()
+		ev_a.axis = int(pair[0]) as JoyAxis
+		ev_a.axis_value = float(pair[1])
+		return ev_a
+	return null
+
+
+static func is_valid_key_token(token: String) -> bool:
+	return key_token_to_event(token) != null
+
+
+static func is_valid_gamepad_token(token: Variant) -> bool:
+	if token == null or String(token).strip_edges() == "":
+		return true
+	return gamepad_token_to_event(token) != null
+
+
+static func event_to_token(ev: InputEvent) -> String:
+	if ev is InputEventMouseButton:
+		var bi := int((ev as InputEventMouseButton).button_index)
+		for tok: String in _MOUSE_TOKEN_MAP.keys():
+			if int(_MOUSE_TOKEN_MAP[tok]) == bi:
+				return tok
+		return ""
+	if ev is InputEventKey:
+		var ke: InputEventKey = ev
+		var code: Key = ke.physical_keycode if ke.physical_keycode != 0 else ke.keycode
+		if code == 0:
+			return ""
+		var s := OS.get_keycode_string(code)
+		if s == "":
+			return ""
+		if s.length() == 1:
+			var u := s.to_upper()
+			var c := u.unicode_at(0)
+			if (c >= 65 and c <= 90) or (c >= 48 and c <= 57):
+				return "KEY_" + u
+		for suf: String in _KEY_NAME_ALIASES.keys():
+			if String(_KEY_NAME_ALIASES[suf]).to_lower() == s.to_lower():
+				return "KEY_" + suf
+		return "KEY_" + s.to_upper().replace(" ", "_")
+	if ev is InputEventJoypadButton:
+		var jbi := int((ev as InputEventJoypadButton).button_index)
+		for tok: String in _GAMEPAD_BUTTON_MAP.keys():
+			if int(_GAMEPAD_BUTTON_MAP[tok]) == jbi:
+				return tok
+		return ""
+	if ev is InputEventJoypadMotion:
+		var jm: InputEventJoypadMotion = ev
+		var ax := int(jm.axis)
+		var sign_v := -1.0 if jm.axis_value < 0.0 else 1.0
+		for tok: String in _GAMEPAD_AXIS_MAP.keys():
+			var pair: Array = _GAMEPAD_AXIS_MAP[tok]
+			if int(pair[0]) == ax and absf(float(pair[1]) - sign_v) < 0.1 and (tok.ends_with("_NEG") or tok.ends_with("_POS") or tok.find("TRIGGER") >= 0):
+				return tok
+		return ""
+	return ""
+
+
+static func human_label(token: Variant) -> String:
+	if token == null:
+		return "Unbound"
+	var t := String(token).strip_edges()
+	if t == "":
+		return "Unbound"
+	if _HUMAN_LABELS.has(t):
+		return String(_HUMAN_LABELS[t])
+	if t.begins_with("KEY_"):
+		return t.substr(4).replace("_", " ")
+	return t
+
+
+# ---- InputMap registration ----
+
+func register_defaults_to_input_map(deadzone: float = DEFAULT_DEADZONE) -> Dictionary:
+	return _apply_bindings_to_input_map(-1, deadzone)
+
+
+func apply_slot_to_input_map(slot: int, deadzone: float = -1.0) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot, "registered": 0}
+	active_input_map_slot = slot
+	var dz := deadzone if deadzone >= 0.0 else float(_slot_deadzones.get(slot, DEFAULT_DEADZONE))
+	return _apply_bindings_to_input_map(slot, clampf(dz, 0.0, 0.5))
+
+
+func _apply_bindings_to_input_map(slot: int, deadzone: float) -> Dictionary:
+	if actions_ordered.is_empty():
+		return {"ok": false, "error": "no actions loaded", "registered": 0}
+	var dz := clampf(deadzone, 0.0, 0.5)
+	var registered := 0
+	var events_added := 0
+	for rec: Dictionary in actions_ordered:
+		var aid := String(rec["id"])
+		var aname := StringName(aid)
+		if not InputMap.has_action(aname):
+			InputMap.add_action(aname, dz)
+		else:
+			InputMap.action_set_deadzone(aname, dz)
+			InputMap.action_erase_events(aname)
+
+		var eff := get_effective_binding(slot, aid) if slot >= 0 else {
+			"keys": (rec["default_keys"] as Array).duplicate(),
+			"gamepad": rec["gamepad"],
+		}
+		for kt_v in (eff["keys"] as Array):
+			var ev := key_token_to_event(String(kt_v))
+			if ev != null:
+				InputMap.action_add_event(aname, ev)
+				events_added += 1
+		var gp_ev := gamepad_token_to_event(eff["gamepad"])
+		if gp_ev != null:
+			InputMap.action_add_event(aname, gp_ev)
+			events_added += 1
+		registered += 1
+	return {"ok": true, "error": "", "registered": registered, "events_added": events_added}
+
+
+# ---- Per-slot binding queries & rebinding ----
+
+func _ensure_slot(slot: int) -> void:
+	if not _slot_bindings.has(slot):
+		_slot_bindings[slot] = {}
+	if not _slot_toggle_modes.has(slot):
+		var modes: Dictionary = {}
+		for aid: String in toggleable_hold_actions:
+			modes[aid] = false
+		_slot_toggle_modes[slot] = modes
+	if not _slot_toggle_active.has(slot):
+		var active: Dictionary = {}
+		for aid: String in toggleable_hold_actions:
+			active[aid] = false
+		_slot_toggle_active[slot] = active
+	if not _slot_deadzones.has(slot):
+		_slot_deadzones[slot] = DEFAULT_DEADZONE
+
+
+func get_effective_binding(slot: int, action_id: String) -> Dictionary:
+	if not actions_by_id.has(action_id):
+		return {}
+	var rec: Dictionary = actions_by_id[action_id]
+	var keys: Array[String] = []
+	for k_v in (rec["default_keys"] as Array):
+		keys.append(String(k_v))
+	var gp: Variant = rec["gamepad"]
+	if is_valid_slot(slot) and _slot_bindings.has(slot):
+		var sb: Dictionary = _slot_bindings[slot]
+		if sb.has(action_id):
+			var ov: Dictionary = sb[action_id]
+			if ov.has("keys"):
+				keys.clear()
+				for k_v in (ov["keys"] as Array):
+					keys.append(String(k_v))
+			if ov.has("gamepad"):
+				gp = ov["gamepad"]
+	return {"keys": keys, "gamepad": gp}
+
+
+func get_binding_display(slot: int, action_id: String) -> String:
+	var eff := get_effective_binding(slot, action_id)
+	if eff.is_empty():
+		return ""
+	var parts: Array[String] = []
+	for k_v in (eff["keys"] as Array):
+		parts.append(human_label(k_v))
+	if eff["gamepad"] != null:
+		parts.append("[%s]" % human_label(eff["gamepad"]))
+	return " / ".join(parts) if not parts.is_empty() else "Unbound"
+
+
+static func _contexts_overlap(ctx_a: Array, ctx_b: Array) -> bool:
+	for c in ctx_a:
+		if c in ctx_b:
+			return true
+	return false
+
+
+func find_key_conflict(slot: int, action_id: String, key_tokens: Array) -> String:
+	if not actions_by_id.has(action_id):
+		return ""
+	var target_ctx: Array = (actions_by_id[action_id] as Dictionary)["contexts"]
+	for rec: Dictionary in actions_ordered:
+		var other_id := String(rec["id"])
+		if other_id == action_id:
+			continue
+		if not _contexts_overlap(target_ctx, rec["contexts"]):
+			continue
+		var eff := get_effective_binding(slot, other_id)
+		var other_keys: Array = eff.get("keys", [])
+		for kt_v in key_tokens:
+			if String(kt_v) in other_keys:
+				return other_id
+	return ""
+
+
+func find_gamepad_conflict(slot: int, action_id: String, gamepad_token: Variant) -> String:
+	if gamepad_token == null or String(gamepad_token).strip_edges() == "" or not actions_by_id.has(action_id):
+		return ""
+	var gp_s := String(gamepad_token).strip_edges()
+	var target_ctx: Array = (actions_by_id[action_id] as Dictionary)["contexts"]
+	for rec: Dictionary in actions_ordered:
+		var other_id := String(rec["id"])
+		if other_id == action_id:
+			continue
+		if not _contexts_overlap(target_ctx, rec["contexts"]):
+			continue
+		var eff := get_effective_binding(slot, other_id)
+		if eff.get("gamepad", null) != null and String(eff["gamepad"]) == gp_s:
+			return other_id
+	return ""
+
+
+## Rebinds keyboard/mouse tokens for (slot, action_id). Enforces remappable flag and same-context conflict checks.
+func rebind_keys(slot: int, action_id: String, key_tokens: Array, allow_swap: bool = false) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "code": "invalid_slot", "error": "invalid player slot %d" % slot}
+	if not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	var rec: Dictionary = actions_by_id[action_id]
+	if not bool(rec["remappable"]):
+		return {"ok": false, "code": "not_remappable", "error": "action '%s' is not remappable" % action_id}
+
+	var clean_keys: Array[String] = []
+	var seen := {}
+	for kt_v in key_tokens:
+		var kt := String(kt_v).strip_edges()
+		if not is_valid_key_token(kt):
+			return {"ok": false, "code": "invalid_token", "error": "invalid key/mouse token '%s'" % kt}
+		if not seen.has(kt):
+			seen[kt] = true
+			clean_keys.append(kt)
+	if clean_keys.is_empty():
+		return {"ok": false, "code": "empty_keys", "error": "at least one valid key binding is required"}
+
+	_ensure_slot(slot)
+	var conflict_id := find_key_conflict(slot, action_id, clean_keys)
+	if conflict_id != "":
+		var conflict_def: Dictionary = actions_by_id[conflict_id]
+		if not allow_swap:
+			return {
+				"ok": false,
+				"code": "conflict",
+				"conflict_action": conflict_id,
+				"error": "Already bound to '%s' in same context" % String(conflict_def["label"]),
+			}
+		if not bool(conflict_def["remappable"]):
+			return {
+				"ok": false,
+				"code": "conflict_locked",
+				"conflict_action": conflict_id,
+				"error": "Cannot swap with locked action '%s'" % String(conflict_def["label"]),
+			}
+		var prev_self := get_effective_binding(slot, action_id)
+		var prev_other := get_effective_binding(slot, conflict_id)
+		(_slot_bindings[slot] as Dictionary)[conflict_id] = {
+			"keys": (prev_self["keys"] as Array).duplicate(),
+			"gamepad": prev_other["gamepad"],
+		}
+
+	var cur := get_effective_binding(slot, action_id)
+	(_slot_bindings[slot] as Dictionary)[action_id] = {
+		"keys": clean_keys,
+		"gamepad": cur["gamepad"],
+	}
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "code": "", "error": "", "slot": slot, "action_id": action_id, "keys": clean_keys, "swapped_with": conflict_id}
+
+
+## Rebinds gamepad token for (slot, action_id). Pass null or "" to unbind gamepad.
+func rebind_gamepad(slot: int, action_id: String, gamepad_token: Variant, allow_swap: bool = false) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "code": "invalid_slot", "error": "invalid player slot %d" % slot}
+	if not actions_by_id.has(action_id):
+		return {"ok": false, "code": "unknown_action", "error": "unknown action '%s'" % action_id}
+	var rec: Dictionary = actions_by_id[action_id]
+	if not bool(rec["remappable"]):
+		return {"ok": false, "code": "not_remappable", "error": "action '%s' is not remappable" % action_id}
+	if not is_valid_gamepad_token(gamepad_token):
+		return {"ok": false, "code": "invalid_token", "error": "invalid gamepad token '%s'" % str(gamepad_token)}
+
+	var gp_val: Variant = String(gamepad_token).strip_edges() if gamepad_token != null and String(gamepad_token).strip_edges() != "" else null
+	_ensure_slot(slot)
+	var conflict_id := find_gamepad_conflict(slot, action_id, gp_val)
+	if conflict_id != "":
+		var conflict_def: Dictionary = actions_by_id[conflict_id]
+		if not allow_swap:
+			return {
+				"ok": false,
+				"code": "conflict",
+				"conflict_action": conflict_id,
+				"error": "Gamepad button already bound to '%s' in same context" % String(conflict_def["label"]),
+			}
+		if not bool(conflict_def["remappable"]):
+			return {
+				"ok": false,
+				"code": "conflict_locked",
+				"conflict_action": conflict_id,
+				"error": "Cannot swap with locked action '%s'" % String(conflict_def["label"]),
+			}
+		var prev_self := get_effective_binding(slot, action_id)
+		var prev_other := get_effective_binding(slot, conflict_id)
+		(_slot_bindings[slot] as Dictionary)[conflict_id] = {
+			"keys": (prev_other["keys"] as Array).duplicate(),
+			"gamepad": prev_self["gamepad"],
+		}
+
+	var cur := get_effective_binding(slot, action_id)
+	(_slot_bindings[slot] as Dictionary)[action_id] = {
+		"keys": (cur["keys"] as Array).duplicate(),
+		"gamepad": gp_val,
+	}
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "code": "", "error": "", "slot": slot, "action_id": action_id, "gamepad": gp_val, "swapped_with": conflict_id}
+
+
+func reset_action(slot: int, action_id: String) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	if not actions_by_id.has(action_id):
+		return {"ok": false, "error": "unknown action '%s'" % action_id}
+	if _slot_bindings.has(slot):
+		(_slot_bindings[slot] as Dictionary).erase(action_id)
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "error": ""}
+
+
+func reset_slot(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	_slot_bindings[slot] = {}
+	clear_slot_toggles(slot)
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "error": ""}
+
+
+# ---- Per-slot Hold-vs-Toggle tracking (6 toggleable hold actions: sprint, crouch, attack, block, yield, spell_radial) ----
+
+func set_hold_toggle_mode(slot: int, action_id: String, use_toggle: bool) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	if not (action_id in toggleable_hold_actions):
+		return {"ok": false, "error": "action '%s' does not support hold-vs-toggle mode" % action_id}
+	_ensure_slot(slot)
+	(_slot_toggle_modes[slot] as Dictionary)[action_id] = use_toggle
+	(_slot_toggle_active[slot] as Dictionary)[action_id] = false
+	return {"ok": true, "error": "", "slot": slot, "action_id": action_id, "toggle_mode": use_toggle}
+
+
+func is_toggle_mode(slot: int, action_id: String) -> bool:
+	if not is_valid_slot(slot) or not _slot_toggle_modes.has(slot):
+		return false
+	return bool((_slot_toggle_modes[slot] as Dictionary).get(action_id, false))
+
+
+## Processes a logical press of a hold/toggleable action for `slot`, returning the resulting active state.
+func on_action_press(slot: int, action_id: String) -> bool:
+	if not is_valid_slot(slot) or not actions_by_id.has(action_id):
+		return false
+	_ensure_slot(slot)
+	var active_map: Dictionary = _slot_toggle_active[slot]
+	if action_id in toggleable_hold_actions and is_toggle_mode(slot, action_id):
+		var next_state := not bool(active_map.get(action_id, false))
+		active_map[action_id] = next_state
+		return next_state
+	active_map[action_id] = true
+	return true
+
+
+## Processes a logical release of a hold/toggleable action for `slot`, returning the resulting active state.
+func on_action_release(slot: int, action_id: String) -> bool:
+	if not is_valid_slot(slot) or not actions_by_id.has(action_id):
+		return false
+	_ensure_slot(slot)
+	var active_map: Dictionary = _slot_toggle_active[slot]
+	if action_id in toggleable_hold_actions and is_toggle_mode(slot, action_id):
+		return bool(active_map.get(action_id, false))
+	active_map[action_id] = false
+	return false
+
+
+func is_action_active(slot: int, action_id: String) -> bool:
+	if not is_valid_slot(slot) or not _slot_toggle_active.has(slot):
+		return false
+	return bool((_slot_toggle_active[slot] as Dictionary).get(action_id, false))
+
+
+func clear_slot_toggles(slot: int) -> void:
+	if not is_valid_slot(slot):
+		return
+	_ensure_slot(slot)
+	var active_map: Dictionary = _slot_toggle_active[slot]
+	for aid: String in active_map.keys():
+		active_map[aid] = false
+
+
+## Synchronises per-slot hold-vs-toggle modes and gamepad deadzone from ClientPrefsStore.
+func sync_from_client_prefs(slot: int, prefs_store: Object) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	if prefs_store == null or not prefs_store.has_method(&"get_pref"):
+		return {"ok": false, "error": "invalid ClientPrefsStore reference"}
+	_ensure_slot(slot)
+	var synced := 0
+	for aid: String in toggleable_hold_actions:
+		var pref_key := "input.toggle_" + aid
+		var val: Variant = prefs_store.call(&"get_pref", slot, pref_key)
+		if val is bool:
+			(_slot_toggle_modes[slot] as Dictionary)[aid] = bool(val)
+			synced += 1
+	var dz_v: Variant = prefs_store.call(&"get_pref", slot, "input.gamepad_deadzone")
+	if (dz_v is float or dz_v is int) and not (dz_v is bool):
+		_slot_deadzones[slot] = clampf(float(dz_v), 0.0, 0.5)
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "error": "", "synced_toggle_actions": synced, "deadzone": float(_slot_deadzones[slot])}
+
+
+# ---- Per-slot persistence outside world saves (user://bindings_<slot>.cfg) ----
+
+func bindings_path(slot: int) -> String:
+	var base := storage_dir
+	if base.ends_with("://"):
+		return "%sbindings_%d.cfg" % [base, slot]
+	return base.path_join("bindings_%d.cfg" % slot)
+
+
+func save_slot(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	_ensure_slot(slot)
+	var p := bindings_path(slot)
+	var abs_p := ProjectSettings.globalize_path(p) if (p.begins_with("user://") or p.begins_with("res://")) else p
+	var parent := abs_p.get_base_dir()
+	if parent != "" and not DirAccess.dir_exists_absolute(parent):
+		DirAccess.make_dir_recursive_absolute(parent)
+	var cf := ConfigFile.new()
+	var sb: Dictionary = _slot_bindings[slot]
+	var keys := sb.keys()
+	keys.sort()
+	for aid_v in keys:
+		var aid := String(aid_v)
+		var rec: Dictionary = sb[aid]
+		cf.set_value("keys", aid, rec.get("keys", []))
+		cf.set_value("gamepad", aid, rec.get("gamepad", "") if rec.get("gamepad", null) != null else "")
+	var err := cf.save(p)
+	if err != OK:
+		return {"ok": false, "error": "cannot save bindings to %s (err=%d)" % [p, err]}
+	return {"ok": true, "error": "", "path": p}
+
+
+func load_slot(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {"ok": false, "error": "invalid player slot %d" % slot}
+	_ensure_slot(slot)
+	var p := bindings_path(slot)
+	var cf := ConfigFile.new()
+	if cf.load(p) != OK:
+		return {"ok": true, "loaded": false, "path": p, "error": ""}
+	# Load saved overrides atomically into a candidate map so mutually swapped pairs
+	# (e.g. jump <-> move_forward) never false-conflict with each other during sequential load.
+	var staged: Dictionary = {}
+	var loaded := 0
+	if cf.has_section("keys"):
+		for aid: String in cf.get_section_keys("keys"):
+			if not actions_by_id.has(aid) or not bool((actions_by_id[aid] as Dictionary)["remappable"]):
+				continue
+			var kv: Variant = cf.get_value("keys", aid, [])
+			if not (kv is Array):
+				continue
+			var clean_keys: Array[String] = []
+			var seen := {}
+			var valid_all := true
+			for kt_v in (kv as Array):
+				var kt := String(kt_v).strip_edges()
+				if not is_valid_key_token(kt):
+					valid_all = false
+					break
+				if not seen.has(kt):
+					seen[kt] = true
+					clean_keys.append(kt)
+			if valid_all and not clean_keys.is_empty():
+				var cur := get_effective_binding(slot, aid)
+				staged[aid] = {"keys": clean_keys, "gamepad": cur["gamepad"]}
+				loaded += 1
+	if cf.has_section("gamepad"):
+		for aid: String in cf.get_section_keys("gamepad"):
+			if not actions_by_id.has(aid) or not bool((actions_by_id[aid] as Dictionary)["remappable"]):
+				continue
+			var gv: Variant = cf.get_value("gamepad", aid, "")
+			if not is_valid_gamepad_token(gv):
+				continue
+			var gp_val: Variant = String(gv).strip_edges() if gv != null and String(gv).strip_edges() != "" else null
+			if staged.has(aid):
+				(staged[aid] as Dictionary)["gamepad"] = gp_val
+			else:
+				var cur := get_effective_binding(slot, aid)
+				staged[aid] = {"keys": (cur["keys"] as Array).duplicate(), "gamepad": gp_val}
+				loaded += 1
+
+	var sb: Dictionary = _slot_bindings[slot]
+	for aid: String in staged.keys():
+		sb[aid] = staged[aid]
+	if slot == active_input_map_slot:
+		apply_slot_to_input_map(slot)
+	return {"ok": true, "loaded": true, "count": loaded, "path": p, "error": ""}
+
+
+func slot_snapshot(slot: int) -> Dictionary:
+	if not is_valid_slot(slot):
+		return {}
+	_ensure_slot(slot)
+	var bindings_out: Dictionary = {}
+	for rec: Dictionary in actions_ordered:
+		var aid := String(rec["id"])
+		bindings_out[aid] = get_effective_binding(slot, aid)
+	return {
+		"slot": slot,
+		"deadzone": float(_slot_deadzones.get(slot, DEFAULT_DEADZONE)),
+		"toggle_modes": (_slot_toggle_modes[slot] as Dictionary).duplicate(true),
+		"toggle_active": (_slot_toggle_active[slot] as Dictionary).duplicate(true),
+		"bindings": bindings_out,
+	}
