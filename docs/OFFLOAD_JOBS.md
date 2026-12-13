@@ -45,6 +45,26 @@
 
 ---
 
+### JOB-029: `fork-drift-report` — Find copied scripts that have drifted apart across projects
+- **ID:** `JOB-029`
+- **Status:** `in-review`
+- **Goal:** A read-only tool that lists every GDScript copied into more than one Godot project (`game/`, `spikes/*/`), groups the copies by content, says which copy is newest by git date and which differ only in whitespace or comments, and writes a canonical-owner map proposal. Gives the lead a worklist before integration.
+- **Owned files/dirs:** `tools/fork_drift/**` (new), `docs/FORK_DRIFT.md` (new).
+- **Acceptance:**
+  ```bash
+  PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider tools/fork_drift/tests
+  python3 -I tools/fork_drift/fork_drift.py --root . --out /tmp/drift.md --json /tmp/drift.json
+  python3 -I tools/fork_drift/fork_drift.py --root . --check docs/FORK_DRIFT.md
+  ```
+  - The report lists every shared script name with its copies, the number of distinct versions, normalized-diff size, newest commit per copy, and a proposed canonical path.
+  - At the time of writing it should find about 136 shared names and 79 diverged; the PR states the real numbers.
+  - `--check` exits 1 when docs/FORK_DRIFT.md's summary counts are stale, 0 otherwise.
+  - Writes nothing into the repo except through the owned files. Tests cover: identical copies, whitespace-only drift, real drift, a `class_name` collision with different file names.
+- **Context:** Read `docs/OFFLOAD_JOBS.md` rules, `docs/MULTIPLAYER_READY.md`, `docs/BACKLOG.md` (the fall-through port is the known drift case). Read `game/**` and `spikes/**` only; never edit them. Ignore `*/tests/*`, `.godot/`, `bin/`, `results/`. In the PR, give the CI line to add to `tools/ci/data_tools_ci.sh` rather than editing it.
+- **Depends on:** none
+
+---
+
 ### JOB-026: `chronicle-knobs-validation` — Fix CLI knob validation & JSON exponent parsing (PR #20 findings)
 - **ID:** `JOB-026`
 - **Status:** `done` *(completed locally by PC lead)* *(reclaimed by PC lead — cloud usage exhausted)*
