@@ -1,0 +1,434 @@
+# Saves: one envelope for every system
+
+*Status: v1 spec, 2026-12-13 (OFFLOAD JOB-035). Implements GAPS G-36 on top of SIM_CONTRACT §15. Nothing here changes
+SIM_CONTRACT; where this spec goes beyond it, the item is marked **proposed** and the questions that would change the
+contract are in §6.*
+
+**Tools:**
+
+- `tools/save_audit/save_audit.py` finds every persistence entry point and checks the mapping table in §5.
+- `tools/save_audit/envelope.py` is the reference reader, writer and validator for the envelope (the PC's test oracle).
+- Run `python3 tools/save_audit/envelope.py validate <file>` on any `.rlmsav`, including today's Chronicle saves.
+
+---
+
+## 1. The finding
+
+**The playable game has no save.** The only game data `game/` writes to disk is client preferences
+(`game/scenes/inn/player_prefs.gd`, a `ConfigFile` per player slot). Besides that it writes a debug fall log, a
+dungeon build cache and golden-test output. Everything else that `game/` can serialise (person store, blame table, actor
+snapshots, dialogue memory, commands) is encoded in memory and never reaches a file.
+
+**The spikes invented their own formats.** M4 to M8 were built as separate headless projects, and each one carries its
+own persistence. The audit finds **223 entry points in 107 files**. The 16 formats that hold game state are below. The
+remaining entry points are plan caches, render caches, perf reports and logs, which never belong in a save.
+
+| # | Format | Where | Encoding | Checksum | 64-bit ints | Version | Per-slot |
+|---|---|---|---|---|---|---|---|
+| 1 | `RLMSAVE` format 2 | `chronicle/src/save.cpp` | binary, §15.1-style chunks | CRC-32 per chunk | native | format 2, contract 0.4, per-chunk | `PSLT` rows |
+| 2 | `DLT2` deltas | `chronicle/src/save.cpp` | binary (§20.5) | base and target state hash | native | per-table `chunk_version` | `PSLT` keyed by slot |
+| 3 | M4 valley bundle | `spikes/m4_quests/core/valley_save.gd` | `.rlmsav` plus a `.meta.json` sidecar | SHA-256 (bundle and binary) | `{"__i64__": "<decimal>"}` above 2^53 only | `realm-m4-valley-save` v1 | quest log keyed by slot |
+| 4 | M4 quest log and director | `spikes/m4_quests/quests/*` | dict inside #3 | none of their own | decimal strings | `version` 1 | log yes |
+| 5 | M5 density director | `spikes/m5_quests_director/quests/density_director.gd` | JSON | 64-bit `state_hash_hex` | hex strings | `realm-m5-density-director` v1 | yes |
+| 6 | M5 item ledger | `spikes/m5_crafting/crafting/item_ledger.gd` | JSON | `state_hash_hex` | hex strings | `realm-item-ledger/1` | slots keyed `"0"`, `"1"` |
+| 7 | M5 dungeon mechanics | `spikes/m5_dungeons/dungeons/dungeon_mechanics.gd` | JSON | `state_hash` (hex) | seed as decimal string, rest unguarded | `schema_version` 1 | `players` |
+| 8 | M5 stealth and gathering | `spikes/m5_stealth_gather/core/sg_session.gd` | JSON, plus `base_voxel_b64` | `state_hash_hex` | hex strings | `schema_version` 1 | yes |
+| 9 | M5 bestiary | `spikes/m5_bestiary/bestiary/{lair_sim,monster_ai}.gd` | dict | none | decimal-string keys, raw seed | lairs `schema_version` 1; monster AI none | yes |
+| 10 | M6 notables v2 and politics | `spikes/m6_notables_v2/notables/*` | JSON | `state_hash_hex` | `{"$i64": "<16 hex>"}` on every int | `realm-m6-notables-v2` v1 | yes |
+| 11 | M7 craft and crime | `spikes/m7_craft_crime/core/cc_session.gd` | JSON | `state_hash_hex` | hex strings | `schema_version` 1 (parts: none) | yes |
+| 12 | M7 progression | `spikes/m7_progression/progression/*` | JSON, 5 nested formats | a checksum per part plus one overall | `*_hex` keys | 5 format tags, each v1 | yes |
+| 13 | M8 scale and travel | `spikes/m8_scale_travel/core/m8_session.gd` | JSON | `checksum_hex` | `{"$i64": ...}` | `realm-m8-scale-travel` v1 (parts: none) | yes |
+| 14 | Godot `var_to_bytes` | `game/people/person_store.gd`, `game/matter/blame_table.gd`, `game/core/commands/game_command.gd` | Godot Variant binary | none | native | `v` 1 | no |
+| 15 | Actor snapshot | `game/actors/player/rig_actor.gd`, `combat/*` | dict with `Vector3` floats | none | unguarded | `STATE_VERSION` 1 | no |
+| 16 | Client prefs | `game/scenes/inn/player_prefs.gd` | `ConfigFile` at `user://m2_prefs_<slot>.cfg` | none | n/a | none | file per slot |
+
+**What the audit says, in one line each:**
+
+- Three JSON conventions for 64-bit integers coexist: `__i64__` decimal tags, `$i64` hex tags and hex strings. Several
+  dict formats have no guard at all, so any id or tick above 2^53 silently loses precision in JSON.
+- There are 7 copies of a `hash_variant` and `to_hex64` helper (one `*_rng.gd` per spike). They have drifted apart:
+  no two `hash_variant` bodies are identical, so one spike's checksum cannot check another spike's file.
+- The monster AI dict and the parts inside formats 11 and 13 carry no version field, so they cannot be migrated.
+- Format 8 embeds the whole base voxel volume as base64. SIM_CONTRACT §15.3 stores only deltas against the generator.
+- Format 14 uses `var_to_bytes`. The game's own comment says Godot versions it, so a Godot upgrade could break a save.
+  It must not reach disk.
+- Chronicle's real saver already follows most of §15.1, but not all of it (§6 Q1 to Q3):
+  - it writes format 2;
+  - it uses a fixed header instead of TLV;
+  - its loader walks its own chunk list, so an unknown chunk *between* its chunks fails the load, while anything
+    *after* `JRNL` is silently ignored. Tested: a game chunk appended after `JRNL` loads; a format-3 file is refused
+    with "unknown save format".
+
+Measured on `old_empire` seed 7 with the current Chronicle (built from this tree, Linux):
+
+- Year 3 (2 players): 1.3 MB.
+- Year 100: 7.2 MB. The largest chunks are `EVNT` 2.6 MB, `BLDG` 1.4 MB, `HOUS` 1.3 MB and `SITU` 1.1 MB.
+- zlib level 1 shrinks the year-100 save to 25 %.
+- `envelope.py` parses and CRC-checks the 7.2 MB file in about 6 ms.
+
+---
+
+## 2. The envelope
+
+**One file per save, one chunk per subsystem.** The envelope is the §15.1 `RLMSAVE` container. Chronicle keeps
+writing its contract chunks. The game layer appends one non-contract chunk per subsystem. There are no sidecar files.
+
+```
+"RLMSAVE\0"  u32 format_version = 3  u16 contract_major  u16 contract_minor        §15.1 (decided)
+u32 header_len; TLV records {u16 tag; u32 len; bytes}...; u32 header_crc32          field list §15.1; layout proposed
+chunks: repeated {u32 FourCC; u16 chunk_version; u16 flags; u64 length; u32 crc32; payload}   §15.1 (decided)
+END_ {u32 chunk_count; u64 end_offset}                                              proposed
+```
+
+**Byte layout:**
+
+- Little-endian throughout (§15.1). CRC-32 is IEEE (zlib); `envelope.py` tests it against `save.cpp` bit for bit.
+- A FourCC is stored as `t[0] | t[1]<<8 | ...`, the same as `save.cpp` `fourcc()`.
+
+**Header TLVs:**
+
+- Tags 1 to 9 are the §15.1 list: `world_seed`, `tick`, `theme_id`, `registry_hash`, `game_build`, `schema_version`,
+  the canonical world knob table, `journal_cursor` and `player_slot_count`.
+- Proposed additions (`0x100` and up) cover the save-list UI and recovery: `state_hash`, `save_serial`, `save_kind`
+  (manual, auto, quick, ironman, exit), `ironman`, `wallclock_unix`, `label` and `world_id`.
+- Readers skip unknown TLVs.
+- The header CRC (proposed) closes a gap: §15.1 protects chunks but not the header.
+
+**Chunk flags:**
+
+| Bit | Name | Status |
+|---|---|---|
+| 1 | `CONTRACT` | §15.1; bit value from `save.cpp` |
+| 2 | `OPTIONAL` | §15.1; bit value from `save.cpp` |
+| 4 | `LZ4` | §15.1 provisional; bit value proposed |
+| 8 | `JSON` | proposed |
+| 16 | `SECTIONED` | proposed |
+
+Exactly one of `CONTRACT` and `OPTIONAL` is set. Readers skip an unknown OPTIONAL chunk and refuse an unknown CONTRACT
+chunk (§15.1).
+
+**Payloads:**
+
+- **Contract chunks and `JRNL`** are always the canonical binary rows (§15.1).
+- **Game-layer chunks** may carry **envelope JSON** (proposed) during the transition. That is UTF-8, sorted keys,
+  compact, no NaN or Inf, and any integer beyond ±(2^53−1) written as `{"$i64": "<16 lowercase hex>"}`. This is the
+  M6/M8 convention, adopted as is. A chunk moves to binary by bumping its `chunk_version` and registering a migration.
+- **SECTIONED payloads** are `u32 count` followed by `{u32 key; u16 version; u16 flags (JSON only); u32 length;
+  bytes}`, with keys strictly ascending.
+  - Per-player chunks key sections by **player slot** (0..N−1).
+  - "Mixed" chunks add section **255** for world state. That matches journal slot 255 = host/system in §15.3.
+  - `BUBL` keys its sections by subsystem FourCC.
+
+**Chunk list:**
+
+| Tag | Owner | Scope | Status |
+|---|---|---|---|
+| `KNOB` `MAP_` `PERS` `HOUS` `SETL` `BLDG` `PROV` `FCTN` `PRTY` `SITE` `ITEM` `EVNT` `INFO` `RELN` `SKIL` `SITU` `QUST` `POLI` `ROUT` `ANML` `PSLT` `STND` `SCHD` | Chronicle §6 tables (contract, hashed) | world | §15.2 (decided or staged) |
+| `JRNL` | Chronicle journal of external input since the last keyframe | world | §15.3 |
+| `KEYF` | Chronicle decadal keyframes, `DLT2` | world | §15.2 (staged) |
+| `VOXD` | VoxelWorld edits per 64³ section | world | §15.3 (staged) |
+| `BUBL` | Bubble: `ACTR` actors, `BLAM` blame table, `MATR` MatterSim, `MNST` monster AI, `STLH` stealth and pickpocket, `PSTR` local person store | world, sectioned by subsystem | §15.2 (staged); section split proposed |
+| `LDGR` | per-player item ledgers (CRAFTING §13) | **per slot** | §15.2 (staged) |
+| `PLYR` | per-player UI: quest log, notes, map marks, recipes, dialogue memory, player-scope knob values | **per slot** | §15.2 (staged) |
+| `QDIR` | quest director bindings, beat engine, density director | mixed | proposed |
+| `DUNG` | dungeon mechanics per dungeon site (gates, keys, puzzles, traps, ladders) | mixed | proposed |
+| `GATH` | forage nodes and regrowth, hunt tracks, mine hit counters | mixed | proposed |
+| `LAIR` | lair growth and raiding parties; lairs each player has found | mixed | proposed |
+| `NOTB` | notables v2 (ambitions, succession, elections); per-player political ledgers | mixed | proposed |
+| `CRIM` | syndicates, heat and fence (world); trials, wanted, disguise, guild rank (per slot) | mixed | proposed |
+| `PROG` | weapon skills, companion approval, property deeds, reputation (per slot); council votes (world) | mixed | proposed |
+| `TRVL` | position, purse, mounts, saddlebags, ferry passages, news inbox (per slot) | mixed | proposed |
+| `ECON` | siege and wall integrity, market days (world); bank accounts, loans, letters of credit (per slot) | mixed | proposed |
+| `WARB` | an instanced war band battle | world | proposed |
+| `RSCH` | Region-tier schedule overrides (the closed-form schedule itself is never stored) | world | proposed |
+| `END_` | terminator: chunk count and its own offset | — | proposed |
+
+**Rules for the chunks:**
+
+- **Order.** Chunks follow §15.2 table order, then the proposed chunks in the order above, then `END_`.
+- **Required.** `KNOB`, `PSLT` and `END_` are required.
+- **Not yet written.** A staged chunk is simply absent until its subsystem writes it.
+- **Per-world vs per-player.**
+  - Everything a player *is* in the sim (their Person, PlayerSlot, Standing, Skills) lives in the contract tables, as
+    §15.2 already says.
+  - Everything that belongs to one player but is not sim state lives in a slot section: their ledger, UI, purse,
+    mounts, political ledger and so on.
+  - Section 255 holds what the players share.
+  - No chunk is keyed by "the player" (MULTIPLAYER_READY rules 1 and 9).
+  - Client prefs (camera, sensitivity) stay outside the save in `user://prefs_<slot>.cfg` (rule 10). Player-scope knob
+    values are mirrored into `PLYR`.
+
+**Versions** (§15.5, implemented in `envelope.py`):
+
+- **`contract_major` mismatch:** the load is refused, and the error names both versions.
+- **Older `contract_minor` or `chunk_version`:** the load runs the registered `migrate_<TAG>_v<N>_to_v<N+1>` chain and
+  refuses if a step is missing.
+- **Anything newer:** refused.
+- **Today's registry:** `migrate_PRTY_v1_to_v2` and `migrate_SITU_v2_to_v3`, which are the two migrations `save.cpp`
+  implements.
+- **Legacy format 2:** Chronicle's current file is read as legacy format 2 and upgraded (`format_v2_to_v3`):
+  - the header becomes TLV;
+  - `registry_hash` and `schema_version` default to 0;
+  - `player_slot_count` comes from `PSLT`.
+
+---
+
+## 3. Policy
+
+**Autosave triggers:**
+
+- **Travel:** on arrival, after fast-travel or ferry compression ends.
+- **Sleep:** on waking, after the sleep compression ends.
+- **Entering a dungeon:** at the door, on the last tick outside.
+- **Exit to menu:** writes an autosave with `save_kind` = exit.
+- **Fallback timer (proposed):** every 15 real minutes if no trigger fired.
+
+**Autosave limits (proposed):**
+
+- Autosaves are debounced: at least 60 s of real time between them.
+- No autosave while any slot is in combat (hostile aggro), falling, in dialogue or in a trial. A trigger that fires
+  then is deferred until the state clears.
+- In multiplayer only the host saves. Any slot's travel or dungeon entry fires the host's trigger. Sleep already needs
+  every slot to agree (§20.6).
+
+**Quicksave and quickload:**
+
+- **Quicksave** (F5) writes `quick.rlmsav`.
+- **Quickload** (F9) loads it. If it fails validation, keep-last-good picks the newest good save in the folder and the
+  UI says so.
+- Both are off in ironman.
+
+**Slot folders:**
+
+- Each world has its own folder: `user://saves/<world_id>/`.
+- Autosaves **rotate through 3 files**, `auto.0` to `auto.2`. The writer replaces a missing file first, then a damaged
+  one, then the oldest serial. It never replaces the newest good autosave.
+- **Manual saves** are `manual.<n>.rlmsav`, with no fixed limit.
+- `save_serial` in the header orders the saves in a folder (`envelope.py` `write_autosave`, `autosave_target`).
+
+**Keep last good:**
+
+- Every write goes to `<name>.tmp`, is fsynced, then renamed over the target. A crash leaves the old file or a
+  `.tmp`, never a half file under the real name.
+- After writing, the saver re-reads and validates the new file. That takes about 6 ms for 7 MB.
+- Loading uses `pick_last_good`: the newest file by serial that passes every check (CRCs, header CRC, `END_`, versions,
+  slot ranges).
+- Damaged files newer than the one loaded are reported to the player, not deleted.
+- `.tmp` files are ignored and cleaned up on the next successful save.
+
+**Ironman** (when `combat.permadeath` = true):
+
+- One save, `ironman.rlmsav`, with `ironman` = 1 in the header. It is written at every autosave trigger and on quit.
+  There are no manual or quick saves.
+- Keep-last-good still keeps `ironman.prev.rlmsav`, the previous good write. It is used only when the main file fails
+  validation (a crash mid-write) and is never shown in the UI.
+- On permadeath the character's save is closed out: the file is kept as a read-only chronicle and cannot be loaded to
+  play.
+
+**Saving without a frame hitch** (G-36):
+
+1. At a tick boundary, after P3 and before the next P0, the main thread takes a **copy**. That covers Chronicle's
+   tables, which are value types (copy-on-write or a memcpy of the table vectors), the voxel edit logs and each
+   subsystem's chunk payload via `to_dict()`.
+2. A **worker thread** serialises, CRCs, writes, fsyncs, renames and validates.
+3. The main thread never waits on disk.
+4. If the previous save is still writing, a new trigger is coalesced, not queued.
+
+Targets (proposed):
+
+- Copy: under 2 ms on the main thread for a medium world.
+- Total time: under 1 s off-thread.
+- Load: under 3 s.
+
+**Size budget** (proposed; §15.1 already plans LZ4 per chunk above 50 MB):
+
+| Part | Budget | Notes |
+|---|---|---|
+| Contract chunks | ≤ 48 MB | 7.2 MB measured at year 100 on medium; §15.3 says "tens of MB" |
+| `VOXD` | ≤ 32 MB | cap each 64³ section at 4096 runs, merge adjacent runs on save, drop deltas inside replaced plans (§15.3) |
+| Game-layer chunks | ≤ 4 MB in total, ≤ 1 MB each | — |
+| `PLYR` + `LDGR` | ≤ 256 KB per slot | — |
+| `KEYF` | ≤ 10 decadal keyframes | thinned by `history.snapshot_interval_years` |
+| Whole file | ≤ 100 MB | — |
+
+When a file passes 50 MB, turn on `LZ4` for `EVNT`, `BLDG`, `HOUS`, `SITU` and `VOXD`. The CRC covers the stored
+(compressed) bytes.
+
+---
+
+## 4. Migration plan: each spike format into its chunk
+
+**A bridge that works with today's Chronicle.** The first save can ship before Chronicle adopts format 3. Let
+Chronicle write its format-2 file as it does now, then append the game-layer chunks after `JRNL` (OPTIONAL flag, the
+layout from §2). Today's Chronicle loader ignores them, and `envelope.py` already validates such a file as legacy
+format 2. Both were tested on a real save. Once Q1 to Q3 are settled, switch the preamble to format 3, add the TLV
+header and `END_`; `upgrade_legacy()` shows the conversion.
+
+The shared steps for every spike:
+
+1. Drop the spike's own `format`, `version` and `state_hash_hex` wrapper: `chunk_version` and the chunk CRC replace it.
+2. Drop `world_seed` and `tick` copies: the header has them.
+3. Convert 64-bit values to envelope JSON (`$i64`).
+4. Split per-slot data into slot sections and shared data into section 255.
+5. Ship one `tests/saves/` fixture per chunk version (§15.5).
+
+| Spike format | Into | Specific steps |
+|---|---|---|
+| M4 valley bundle (#3) | the envelope itself | Write one file instead of `.rlmsav` plus `.meta.json`. The SHA-256 pair is replaced by chunk CRCs, the header CRC and `END_`. `delta_table` is dropped (deltas are `DLT2` in `KEYF`). Change `__i64__` decimal to `$i64` hex. |
+| M4 quest log (#4) | `PLYR` slot sections, key `quest_log` | Its decimal-string ids become `$i64`. Its per-slot SHA-256 isolation hashes become test-only. |
+| M4 quest director, M5 beat engine, M5 density director (#4, #5) | `QDIR` (255: bindings, beats, density; slots: per-slot density state) | Long term, these move into the `QUST`/`SITU` contract tables once Chronicle owns quests. |
+| M5 item ledger (#6) | `LDGR` slot sections | Slot keys `"0"`, `"1"` become section keys. `promoted_cap` is the knob `crafting.promoted_cap` (in `KNOB`). `command_log` becomes `JRNL` entries. The global `next_item_seq` goes into each slot's section; see Q6. |
+| M5 dungeon mechanics (#7) | `DUNG` (255: one entry per dungeon, keyed by Site id; slots: `players`) | Drop the decimal-string seed. Mechanism events that matter to the sim go out as Deeds (`JRNL`). |
+| M5 stealth and gathering (#8) | split: `BUBL/STLH`, `GATH`, `VOXD` | `stealth_sim` and `pickpocket` go to `BUBL/STLH`. `dig_mine`'s voxel edits become `VOXD` runs, and its hit counters go to `GATH`. `forage_hunt` goes to `GATH`. **`base_voxel_b64` is dropped**: the base volume regenerates from the seed. |
+| M5 bestiary (#9) | `LAIR` (255: lairs, raid parties; slots: discovered and cleared lairs), `BUBL/MNST` (monsters inside a bubble) | Add a version to the monster AI (missing today) and `$i64` to both. |
+| M6 notables and politics (#10) | `NOTB` (255: notables sim; slots: political ledgers) | Already `$i64`, so the JSON moves over as is. Long term, ambitions, succession and elections live in `PERS`/`FCTN`/`SITU`. |
+| M7 craft and crime (#11) | `LDGR` (`simple_craft_sim`: sessions and finished items as ledger records), `CRIM` (`trial_sim`, `disguise_sim`, `underworld_sim`) | Add versions to the 4 parts. Change hex strings to `$i64`. |
+| M7 progression (#12) | `PROG` (slots: weapon skills, companions, deeds, reputation; 255: council votes) | Rename `*_hex` keys back to plain ints. Long term: `SKIL`, `STND`, `RELN` companion bond and `BLDG` owner contract rows. |
+| M8 scale and travel (#13) | `TRVL`, `ECON`, `WARB`, `RSCH`; `world_silhouettes` is not saved | Store only `actor_override` and `last_tick` from `region_schedules` (role and phase are closed form). Silhouettes regenerate from Chronicle and the seed. |
+| Godot `var_to_bytes` (#14) | `BUBL/PSTR`, `BUBL/BLAM`; commands into `JRNL` | Re-encode as envelope JSON sections. `var_to_bytes` is banned on disk. |
+| Actor snapshot (#15) | `BUBL/ACTR` | Quantise `Vector3` to fixed point or keep it as floats in JSON (presentation state, outside the hash). |
+| Client prefs (#16) | stays outside the save | Rename `m2_prefs_<slot>.cfg` to `prefs_<slot>.cfg`. Mirror player-scope knobs into `PLYR`. |
+
+---
+
+## 5. Mapping table (machine-checked)
+
+Each row maps an entry point (`path`, `path::function`, or a glob where `*` stays inside a folder and `**` crosses
+folders) to a chunk.
+
+- **Chunk values:**
+  - a tag;
+  - `TAG/SECTION` for a `BUBL` section;
+  - `ENVELOPE` for a composite writer that fills several chunks;
+  - `none:<reason>` for something that must never enter a save. The reasons are `plan-cache` (§15.4), `derived`,
+    `client-prefs`, `tooling`, `debug-log`, `data-loader` and `cache`.
+- **Specificity:** the most specific row wins (an exact function beats a file, and a file beats a glob).
+- **`--check`:**
+  - fails on an entry point that no row covers;
+  - fails on a row that no longer matches anything;
+  - fails on an unknown chunk;
+  - fails on a scope that disagrees with the `envelope.py` registry.
+
+<!-- save-audit:map:begin -->
+| Entry point | Chunk | Scope | Note |
+|---|---|---|---|
+| `chronicle/src/save.cpp` | `ENVELOPE` | - | Chronicle writes the preamble, header and contract chunks plus `JRNL`; becomes the envelope core |
+| `chronicle/src/save.cpp::encode_delta` | `KEYF` | world | `DLT2` keyframe deltas (same bytes as the network) |
+| `chronicle/src/save.cpp::apply_delta` | `KEYF` | world | `DLT2` keyframe deltas |
+| `chronicle/gdx/src/chronicle_gd.cpp` | `ENVELOPE` | - | GDExtension `save_snapshot` / `load_snapshot` |
+| `chronicle/src/knobs.cpp::load` | `none:data-loader` | - | reads preset JSON; the resolved table is saved in `KNOB` |
+| `**/actors/player/rig_actor.gd` | `BUBL/ACTR` | world | game, hamlet |
+| `spikes/m4_dungeon/actors/rig_actor.gd` | `BUBL/ACTR` | world | |
+| `**/combat/action_fsm.gd` | `BUBL/ACTR` | world | game, hamlet, m4_dungeon, villagers |
+| `**/combat/vitals.gd` | `BUBL/ACTR` | world | |
+| `**/core/commands/game_command.gd` | `JRNL` | world | commands are journal entries (§15.3) |
+| `game/dialogue/dialogue_memory.gd` | `PLYR` | slot | keyed by player id today; becomes a slot section |
+| `**/matter/blame_table.gd` | `BUBL/BLAM` | world | |
+| `**/people/person_store.gd` | `BUBL/PSTR` | world | until Chronicle owns these rows (`PERS`/`INFO`/`RELN`) |
+| `**/world/plans/building_plan.gd` | `none:plan-cache` | - | §15.4 |
+| `**/world/plans/dungeon_plan.gd` | `none:plan-cache` | - | §15.4 |
+| `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
+| `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
+| `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
+| `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |
+| `game/scenes/inn/player_prefs.gd` | `none:client-prefs` | - | MULTIPLAYER_READY rule 10 |
+| `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
+| `game/tools/golden.gd` | `none:tooling` | - | |
+| `game/tools/golden/oracle.gd` | `none:tooling` | - | |
+| `game/tools/walkability.gd` | `none:tooling` | - | |
+| `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
+| `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |
+| `spikes/cottages/tools/gates.gd` | `none:tooling` | - | |
+| `spikes/hamlet/hamlet/building_state.gd` | `none:derived` | - | read from the building's Chronicle history |
+| `spikes/m4_quests/core/valley_save.gd` | `ENVELOPE` | - | the M4 prototype bundle this spec replaces |
+| `spikes/m4_quests/quests/player_quest_log.gd` | `PLYR` | slot | |
+| `spikes/m4_quests/quests/quest_director.gd` | `QDIR` | mixed | |
+| `spikes/m5_bestiary/bestiary/lair_sim.gd` | `LAIR` | mixed | |
+| `spikes/m5_bestiary/bestiary/monster_ai.gd` | `BUBL/MNST` | world | |
+| `spikes/m5_crafting/crafting/item_ledger.gd` | `LDGR` | slot | |
+| `spikes/m5_crafting/crafting/item_model.gd` | `LDGR` | slot | one record inside a slot's ledger |
+| `spikes/m5_dungeons/dungeons/dungeon_mechanics.gd` | `DUNG` | mixed | |
+| `spikes/m5_quests_director/quests/density_director.gd` | `QDIR` | mixed | |
+| `spikes/m5_quests_director/quests/m5_beat_engine.gd` | `QDIR` | mixed | |
+| `spikes/m5_stealth_gather/core/sg_session.gd` | `ENVELOPE` | - | composite: `BUBL/STLH`, `GATH`, `VOXD` |
+| `spikes/m5_stealth_gather/gather/dig_mine.gd` | `GATH` | mixed | voxel edits themselves go to `VOXD` |
+| `spikes/m5_stealth_gather/gather/forage_hunt.gd` | `GATH` | mixed | |
+| `spikes/m5_stealth_gather/stealth/pickpocket.gd` | `BUBL/STLH` | world | crime records leave as Deeds; bounties in `CRIM` |
+| `spikes/m5_stealth_gather/stealth/stealth_sim.gd` | `BUBL/STLH` | world | |
+| `spikes/m6_notables_v2/notables/notables_v2_sim.gd` | `NOTB` | mixed | |
+| `spikes/m6_notables_v2/notables/political_actions.gd` | `NOTB` | mixed | |
+| `spikes/m7_craft_crime/core/cc_session.gd` | `ENVELOPE` | - | composite: `LDGR`, `CRIM` |
+| `spikes/m7_craft_crime/craft/simple_craft_sim.gd` | `LDGR` | slot | |
+| `spikes/m7_craft_crime/crime/disguise_sim.gd` | `CRIM` | mixed | |
+| `spikes/m7_craft_crime/crime/trial_sim.gd` | `CRIM` | mixed | |
+| `spikes/m7_craft_crime/crime/underworld_sim.gd` | `CRIM` | mixed | |
+| `spikes/m7_progression/core/data_root.gd` | `none:data-loader` | - | |
+| `spikes/m7_progression/progression/companion_party.gd` | `PROG` | mixed | |
+| `spikes/m7_progression/progression/faction_ledger.gd` | `PROG` | mixed | |
+| `spikes/m7_progression/progression/progression_world.gd` | `PROG` | mixed | coordinator of the four `PROG` parts |
+| `spikes/m7_progression/progression/property_deeds.gd` | `PROG` | mixed | |
+| `spikes/m7_progression/progression/weapon_skills.gd` | `PROG` | mixed | |
+| `spikes/m8_scale_travel/battle/warband_battle.gd` | `WARB` | world | |
+| `spikes/m8_scale_travel/civic/m8_economy_siege.gd` | `ECON` | mixed | |
+| `spikes/m8_scale_travel/core/m8_session.gd` | `ENVELOPE` | - | composite: `TRVL`, `ECON`, `WARB`, `RSCH` |
+| `spikes/m8_scale_travel/scale/region_schedules.gd` | `RSCH` | world | overrides only |
+| `spikes/m8_scale_travel/scale/world_silhouettes.gd` | `none:derived` | - | regenerated from Chronicle + seed |
+| `spikes/m8_scale_travel/travel/travel_sim.gd` | `TRVL` | mixed | |
+| `spikes/perf/tools/dump_palette.gd` | `none:tooling` | - | |
+| `spikes/perf/tools/perf_a.gd` | `none:tooling` | - | |
+| `spikes/perf/tools/perf_common.gd` | `none:tooling` | - | |
+| `spikes/rig/tools/make_styles.gd` | `none:tooling` | - | |
+| `spikes/stream/stream_run.gd` | `none:tooling` | - | |
+| `spikes/world/scenes/slice/slice.gd` | `none:cache` | - | |
+| `spikes/world/scenes/walk/walk.gd` | `none:tooling` | - | |
+| `spikes/world/tools/collision_job.gd` | `none:tooling` | - | |
+| `spikes/world/tools/collision_test.gd` | `none:tooling` | - | |
+| `spikes/world/tools/ecore_prefab.gd` | `none:tooling` | - | |
+| `spikes/world/tools/matter_ab.gd` | `none:tooling` | - | |
+| `spikes/world/tools/perf_common.gd` | `none:tooling` | - | |
+| `spikes/world/tools/world_parity.gd` | `none:tooling` | - | |
+<!-- save-audit:map:end -->
+
+**CI line** for `tools/ci/data_tools_ci.sh`. It is not added here, because that file is outside this job.
+
+```bash
+gate "save_audit pytest" $PY -B -m pytest -q -p no:cacheprovider tools/save_audit/tests
+gate "save_audit mapping" $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
+```
+
+---
+
+## 6. Questions for lead
+
+Each of these would change SIM_CONTRACT §15. None has been edited here.
+
+1. **Format version.** §15.1 says `format_version (=1)`, but Chronicle writes 2 ("2 = contract v0.3"). This spec uses
+   **3** for the TLV-header envelope and reads 2 as legacy. Should §15.1 say 3?
+2. **Header shape.** §15.1 says "header TLV" with `registry_hash`, `schema_version` and `player slot count`. Chronicle
+   writes a fixed-order header without those three fields, and with `state_hash`, which §15.1 does not list. Should
+   Chronicle adopt the TLV header plus header CRC defined here, and should `state_hash` join the §15.1 field list?
+3. **Unknown chunks.** `save.cpp load_bytes` reads chunks strictly in its own order:
+   - an unknown chunk between its own chunks fails with "expected chunk", where §15.1 says skip it if OPTIONAL;
+   - bytes after `JRNL` are never looked at, so trailing garbage is not detected either.
+
+   Game-layer chunks come after `JRNL`, so they already ride along. Should Chronicle (a) skip unknown OPTIONAL chunks,
+   (b) return the offset where its chunks end so the game layer reads the rest, and (c) check `END_`? Or should the
+   GDScript loader own the file and pass Chronicle only its byte range?
+4. **Chunk headers are not covered by any CRC** (§15.1 CRCs the payload only). A flipped length or version byte is
+   caught only by structure checks. Should the CRC cover the 16 header bytes plus the payload, adding the header CRC
+   and `END_` defined here?
+5. **New flag bits and payload kinds.** Should §15.1 adopt flag bits `LZ4 = 4`, `JSON = 8` and `SECTIONED = 16`, the
+   section table, slot 255 as the shared section, and the proposed game-layer chunk tags (`QDIR DUNG GATH LAIR NOTB
+   CRIM PROG TRVL ECON WARB RSCH END_`) in §15.2? Is JSON acceptable in non-contract chunks as a transition, with a
+   deadline (say M9) to go binary?
+6. **Item record ids.** The M5 ledger uses one global `next_item_seq` across all slots, but `LDGR` is per slot
+   (§6.10). Should records be keyed `(slot, seq)` with a per-slot counter, or should the global counter live in `SCHD`
+   with the other serials?
+7. **`PSLT` row width.** Chronicle writes `u16 compression` after `flags` (32-byte rows). §6.11 and §20.1 do not list
+   that field. Should it be added to the contract?
+8. **New knobs.** The policy needs `save.autosave_slots` (3), `save.autosave_interval_min` (15) and
+   `save.autosave_min_gap_s` (60), with `combat.permadeath` meaning ironman. Should they go into `data/config/schema.json`
+   as host-scope knobs (not world knobs, so they stay out of `KNOB` and the hash)?
+9. **`--verify-replay` vs autosave cadence.** §15.3 replays the journal from the last keyframe. Autosaves at every
+   trigger make journals short, but the keyframe cadence (`history.snapshot_interval_years`) is decadal. Should an
+   autosave also write a `KEYF` delta, or is a full snapshot per save enough?
