@@ -47,6 +47,7 @@ game's voice) and, for `now` entries, `toast_when` (when the on-screen notice fi
 | `on_screen_notice` | A short line at the edge of the screen, right now, then into the journal. Only for things you did, saw, or are standing in. |
 | `voxel_change` | The world itself changes and stays changed: charred beams, a breached wall, new banners, a gibbet, empty stalls, fresh graves, pale new timber. |
 | `npc_behaviour` | People act differently without saying why: guards follow you, doors bar, refugees fill the road, thin faces queue for soup, someone stands you a drink. |
+| `map_marker` | A pulsing or badged mark on the valley and world map (`ValleyMap`, per clock ladder `map.marker_pulse`): crisis rings around settlements in trouble, smoke plumes over burned or besieged towns, crossed blades for raids and battles, broken-wheel icons for lost caravans, and fresh flags for founded or rebuilt places. |
 
 Example: an arson you were seen committing reads *"You were seen."* on screen; the granary stays a charred shell for a
 season, bread doubles on the price board, a poster describes a soot-handed stranger, and the chronicle names the
@@ -71,9 +72,9 @@ Build **one** feed from this table. Do not give each system its own popup.
 2. **On each new Event in the player's view** (`events_since`, per player slot): look up its entry (a `Deed` event
    uses its `deed_kind`).
 3. **`now`:** if `toast_when` holds for this player (they are the agent and were seen, they are in the settlement,
-   and so on), push an `on_screen_notice` toast. Use the example's quoted line as placeholder text until a notice
-   text file exists. Rate-limit to one toast every few seconds and merge repeats ("Fire in Ashford" ×3 is one
-   toast). If `toast_when` fails, fall through to step 4.
+   and so on), push an `on_screen_notice` toast drawn from `themes/<theme>/dialogue/notices.json` (keyed by
+   `deed.<Kind>`, `event.<Kind>`, or `situation.<kind>.<stage>`). Rate-limit to one toast every few seconds and merge
+   repeats ("Fire in Ashford" ×3 is one toast). If `toast_when` fails, fall through to step 4.
 4. **`next_visit`:** append the event to a per-settlement, per-slot queue. When the player next enters that settlement,
    the `news_digest` generator (`dialogue/documents.json`) takes the top five by importance, with player-linked items
    last. Entries that list `notice_board` also post their document (proclamation, wanted notice) to that board.
@@ -107,10 +108,12 @@ loaded (missing or malformed JSON, missing contract).
 **Errors** (fail `--strict`): E01 an item with no entry · E02 an id no source defines (an event alias such as
 `Arson` is pointed to `deeds`) · E03 no non-dialogue channel · E04 unknown channel · E05 invalid urgency · E06 no
 example · E07 `now` without a toast, or a toast that is not `now` · E08 `next_visit` with nowhere to queue · E09 a
-required channel or urgency not declared · E10 a bad `covered_elsewhere` or `not_surfaced` row.
+required channel or urgency not declared · E10 a bad `covered_elsewhere` or `not_surfaced` row · E11 a `now` entry
+missing valid toast text in `themes/*/dialogue/notices.json` (or a theme dialogue pack missing `notices.json`).
 
 **Warnings** (never fail): W01 a channel nobody feeds · W02 a channel listed twice in one entry · W03 a `now`
-entry with no `toast_when`.
+entry with no `toast_when` · W04 an entry in `themes/*/dialogue/notices.json` that does not match any `now` entry in
+`channels.json`.
 
 **Info**: I01 lists each `not_surfaced` exemption with its reason. I04 is an id that cannot be checked because
 `--contract` was not given or lacks the enum (the run is then lenient, not strict). The report also lists places
@@ -126,7 +129,7 @@ nobody feeds.
 
 - **A new DeedKind, EventKind, Situation kind or ladder stage:** the lint fails until it has an entry. Add one with
   at least one non-dialogue channel and an example of what the player sees.
-- **A new channel** (for example a map marker): add it to `REQUIRED_CHANNELS` in the lint and to `channels` in the
+- **A new channel** (for example an audio sting): add it to `REQUIRED_CHANNELS` in the lint and to `channels` in the
   table, with a `looks_like` line.
 
 ## CI
