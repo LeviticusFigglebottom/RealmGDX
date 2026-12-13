@@ -1,0 +1,720 @@
+class_name AtmosphereRig
+extends Node3D
+## Reusable Forward+ 3D Visual Atmosphere, Sky, Fog, Lighting & Precipitation Rig for REALM: Living World.
+##
+## Applies any `WeatherClimateSim` snapshot directly to:
+##   - `WorldEnvironment` (ProceduralSkyMaterial colors, exponential + volumetric fog, SSAO, Filmic
+##     tonemap, weather-calibrated glow/bloom)
+##   - Primary `DirectionalLight3D` sun/moon (elevation & azimuth by hour-of-day + season + weather)
+##     and counter-fill hemisphere bounce `DirectionalLight3D`
+##   - Canonical `RenderingServer` global shader parameters (`wind`, `wind_scroll`, `cloud_coverage`,
+##     `cloud_offset`, `sun_dir`, `sky_zenith`, `sky_horizon`, `sky_sun`, `sky_night`)
+##   - Deterministic lightweight 3D precipitation & mist visual cues (`MultiMeshInstance3D` rain streaks,
+##     wind-swept snow flakes, sandstorm grit, and ground mist ribbons) seeded purely via `RealmRng`
+##     and respecting an optional `shelter_aabb` so precipitation stays strictly outside roofed interiors.
+##   - Clean zero-leak `teardown()` freeing every owned node & resource.
+##
+## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO raw RNG, ZERO raw keys.
+
+var world_env: WorldEnvironment = null
+var sun_light: DirectionalLight3D = null
+var fill_light: DirectionalLight3D = null
+var precip_root: Node3D = null
+
+var _rain_mmi: MultiMeshInstance3D = null
+var _snow_mmi: MultiMeshInstance3D = null
+var _sand_mmi: MultiMeshInstance3D = null
+var _mist_mmi: MultiMeshInstance3D = null
+
+var _last_telemetry: Dictionary = {}
+var _built: bool = false
+
+
+func _ready() -> void:
+	name = "AtmosphereRig"
+	ensure_built()
+
+
+func ensure_built() -> void:
+	if _built:
+		return
+	_built = true
+
+	world_env = WorldEnvironment.new()
+	world_env.name = "AtmosphereWorldEnvironment"
+	var env := Environment.new()
+	var sky := Sky.new()
+	sky.sky_material = ProceduralSkyMaterial.new()
+	env.sky = sky
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ssao_enabled = true
+	env.ssao_radius = 0.85
+	env.ssao_intensity = 1.35
+	env.glow_enabled = true
+	world_env.environment = env
+	add_child(world_env)
+
+	sun_light = DirectionalLight3D.new()
+	sun_light.name = "AtmosphereSunLight"
+	sun_light.shadow_enabled = true
+	sun_light.shadow_bias = 0.04
+	sun_light.shadow_normal_bias = 1.2
+	sun_light.directional_shadow_max_distance = 120.0
+	add_child(sun_light)
+
+	fill_light = DirectionalLight3D.new()
+	fill_light.name = "AtmosphereFillLight"
+	fill_light.shadow_enabled = false
+	add_child(fill_light)
+
+	precip_root = Node3D.new()
+	precip_root.name = "AtmospherePrecipRoot"
+	add_child(precip_root)
+
+
+## Applies a `WeatherClimateSim` snapshot to sky, fog, sun/fill lighting, global shaders, and
+## deterministic 3D precipitation/mist cues.
+## `opts`: {
+##   "target_center": Vector3,
+##   "volume_radius": float,
+##   "volume_height": float,
+##   "shelter_aabb": AABB,
+##   "apply_shader_globals": bool,
+##   "sun_yaw_override_deg": float,
+##   "phase_seed": int,
+##   "precip_density_scale": float,
+## }
+func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
+	ensure_built()
+
+	var w_state := String(snapshot.get("weather_state", "clear")).to_lower()
+	var season := String(snapshot.get("season", "Spring"))
+	var hour := clampi(int(snapshot.get("hour", 12)), 0, 23)
+	var minute := clampi(int(snapshot.get("minute", 0)), 0, 59)
+	var precip_bps := clampi(int(snapshot.get("precipitation_bps", 0)), 0, 10000)
+	var wind_dkts := clampi(int(snapshot.get("wind_speed_dkts", 80)), 0, 550)
+	var wind_az := posmod(int(snapshot.get("wind_azimuth_deg", 240)), 360)
+	var vis_m := clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
+	var cloud_bps := clampi(int(snapshot.get("cloud_coverage_bps", 2500)), 0, 10000)
+	var is_sub := bool(snapshot.get("surface_precipitation_blocked", false))
+	var w_seed := int(snapshot.get("world_seed", 1))
+	var day_i := int(snapshot.get("day", 0))
+	var sky_tint_hex := String(snapshot.get("sky_tint", "#9cc8ee"))
+	var light_tint_hex := String(snapshot.get("light_tint", "#fff2d8"))
+
+	var sky_tint := Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee")
+	var light_tint := Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8")
+
+	var hour_f := float(hour) + float(minute) / 60.0
+	var env := world_env.environment
+	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
+
+	# 1. Solar elevation & time-of-day grading (06:00 sunrise, 12:30 zenith, 19:00 sunset)
+	var season_elev_bias := 8.0 if season == "Summer" else (-10.0 if season == "Winter" else (-3.0 if season == "Autumn" else 2.0))
+	var day_arc := clampf(sin(clampf((hour_f - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
+	var sun_elev_deg := clampf(8.0 + day_arc * (48.0 + season_elev_bias), 7.0, 66.0)
+	if hour_f < 5.5 or hour_f > 19.8:
+		sun_elev_deg = 12.0 # moonlight elevation
+	var is_golden := (hour_f >= 5.5 and hour_f <= 8.0) or (hour_f >= 15.8 and hour_f <= 19.2)
+	var is_night := (hour_f < 5.3 or hour_f > 20.0)
+	var golden_t := 0.0
+	if hour_f >= 15.5 and hour_f <= 19.2:
+		golden_t = clampf(1.0 - absf(hour_f - 17.2) / 2.2, 0.0, 1.0)
+	elif hour_f >= 5.5 and hour_f <= 8.2:
+		golden_t = clampf(1.0 - absf(hour_f - 6.6) / 1.8, 0.0, 1.0)
+
+	var sun_yaw_deg := float(opts.get("sun_yaw_override_deg", lerpf(-48.0, 52.0, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))))
+	if w_state == "fog" and season == "Autumn":
+		sun_elev_deg = minf(sun_elev_deg, 17.5)
+		golden_t = maxf(golden_t, 0.88)
+	elif w_state == "blizzard":
+		sun_elev_deg = minf(sun_elev_deg, 19.0)
+
+	# 2. Weather-specific palette & fog calibration
+	var sky_top := Color("#2c68b8").lerp(sky_tint.darkened(0.28), 0.25)
+	var sky_hor := Color("#c4e2f8").lerp(sky_tint, 0.35)
+	var gnd_bot := Color("#354a28")
+	var gnd_hor := Color("#749464")
+	var sun_col := Color("#fff3da").lerp(light_tint, 0.25)
+	var sun_energy := 1.65
+	var fill_col := Color("#9ec4e8")
+	var fill_energy := 0.26
+	var amb_energy := 0.66
+	var exposure := 1.02
+	var glow_int := 0.42
+	var glow_bloom := 0.04
+	var fog_on := false
+	var fog_col := Color("#b8cfe0")
+	var fog_dens := 0.0025
+	var fog_sky_aff := 0.25
+	var fog_scatter := 0.15
+	var vfog_on := false
+	var vfog_dens := 0.0
+	var vfog_albedo := Color("#c8d6e0")
+	var vfog_emiss := Color("#080c12")
+	var vfog_aniso := 0.35
+	var sky_night_val := 0.72 if is_night else 0.0
+
+	if is_sub:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color("#06080e")
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color("#243248")
+		amb_energy = 0.32
+		sun_energy = 0.08
+		fill_energy = 0.10
+		fog_on = true
+		fog_col = Color("#121a24")
+		fog_dens = 0.018 if w_state == "fog" else 0.008
+		vfog_on = true
+		vfog_dens = 0.014 if w_state == "fog" else 0.006
+		vfog_albedo = Color("#263446")
+		vfog_emiss = Color("#050810")
+	else:
+		env.background_mode = Environment.BG_SKY
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+
+		match w_state:
+			"clear":
+				sky_top = Color("#1e5cb2").lerp(sky_tint.darkened(0.32), 0.18)
+				sky_hor = Color("#bce0fa").lerp(sky_tint, 0.25)
+				gnd_bot = Color("#345026")
+				gnd_hor = Color("#7ca866")
+				sun_col = Color("#fff5dc")
+				sun_energy = 1.78
+				fill_col = Color("#8ec4f2")
+				fill_energy = 0.28
+				amb_energy = 0.68
+				exposure = 1.04
+				glow_int = 0.38
+				glow_bloom = 0.03
+				fog_on = true
+				fog_col = Color("#b8dcf4")
+				fog_dens = 0.0014
+				fog_sky_aff = 0.12
+				fog_scatter = 0.22
+			"overcast":
+				sky_top = Color("#4d5a68")
+				sky_hor = Color("#9aa6b0")
+				gnd_bot = Color("#323c30")
+				gnd_hor = Color("#667268")
+				sun_col = Color("#dce4ec")
+				sun_energy = 0.85
+				fill_col = Color("#8ea0b2")
+				fill_energy = 0.34
+				amb_energy = 0.62
+				exposure = 0.98
+				glow_int = 0.45
+				glow_bloom = 0.05
+				fog_on = true
+				fog_col = Color("#8d9ba6")
+				fog_dens = 0.0045
+				fog_sky_aff = 0.38
+			"fog":
+				if season == "Autumn" or is_golden:
+					# Warm harvest amber mist & low golden sun!
+					sky_top = Color("#5a4d5c")
+					sky_hor = Color("#e8a85e")
+					gnd_bot = Color("#4a3420")
+					gnd_hor = Color("#c88a46")
+					sun_col = Color("#ffba62")
+					sun_energy = 1.38
+					fill_col = Color("#d89452")
+					fill_energy = 0.32
+					amb_energy = 0.56
+					exposure = 0.99
+					glow_int = 0.68
+					glow_bloom = 0.10
+					fog_on = true
+					fog_col = Color("#dfa664")
+					fog_dens = 0.022
+					fog_sky_aff = 0.62
+					fog_scatter = 0.72
+					vfog_on = true
+					vfog_dens = 0.026
+					vfog_albedo = Color("#f0bd78")
+					vfog_emiss = Color("#38210c")
+					vfog_aniso = 0.68
+				else:
+					sky_top = Color("#586876")
+					sky_hor = Color("#bcc8ce")
+					gnd_bot = Color("#34403a")
+					gnd_hor = Color("#7d8e8a")
+					sun_col = Color("#e8ece6")
+					sun_energy = 0.82
+					fill_col = Color("#9fb2be")
+					fill_energy = 0.32
+					amb_energy = 0.58
+					exposure = 0.98
+					glow_int = 0.52
+					glow_bloom = 0.07
+					fog_on = true
+					fog_col = Color("#b2c0c8")
+					fog_dens = 0.024
+					fog_sky_aff = 0.66
+					vfog_on = true
+					vfog_dens = 0.024
+					vfog_albedo = Color("#c4d2d8")
+					vfog_emiss = Color("#161d22")
+					vfog_aniso = 0.48
+			"rain":
+				sky_top = Color("#2e3c4c")
+				sky_hor = Color("#6f8090")
+				gnd_bot = Color("#202d24")
+				gnd_hor = Color("#4a5a52")
+				sun_col = Color("#b8cde0")
+				sun_energy = 0.76
+				fill_col = Color("#6884a0")
+				fill_energy = 0.34
+				amb_energy = 0.52
+				exposure = 0.96
+				glow_int = 0.66
+				glow_bloom = 0.08
+				fog_on = true
+				fog_col = Color("#647686")
+				fog_dens = 0.012
+				fog_sky_aff = 0.55
+				vfog_on = true
+				vfog_dens = 0.011
+				vfog_albedo = Color("#768a9c")
+				vfog_emiss = Color("#0c121a")
+			"storm":
+				# Dramatic dark slate rainstorm sky contrasting warm interior hearthlight!
+				sky_top = Color("#182332")
+				sky_hor = Color("#46586b")
+				gnd_bot = Color("#141e1a")
+				gnd_hor = Color("#34444a")
+				sun_col = Color("#92b0cc")
+				sun_energy = 0.62
+				fill_col = Color("#4e6a88")
+				fill_energy = 0.36
+				amb_energy = 0.44
+				exposure = 0.95
+				glow_int = 0.85
+				glow_bloom = 0.12
+				fog_on = true
+				fog_col = Color("#405264")
+				fog_dens = 0.017
+				fog_sky_aff = 0.62
+				fog_scatter = 0.18
+				vfog_on = true
+				vfog_dens = 0.016
+				vfog_albedo = Color("#546a80")
+				vfog_emiss = Color("#0a1018")
+				vfog_aniso = 0.30
+				sky_night_val = maxf(sky_night_val, 0.24)
+			"snow":
+				sky_top = Color("#5b7492")
+				sky_hor = Color("#c8d8e8")
+				gnd_bot = Color("#647486")
+				gnd_hor = Color("#b8cadb")
+				sun_col = Color("#e2eeff")
+				sun_energy = 1.05
+				fill_col = Color("#9cbce0")
+				fill_energy = 0.36
+				amb_energy = 0.66
+				exposure = 0.98
+				glow_int = 0.58
+				glow_bloom = 0.07
+				fog_on = true
+				fog_col = Color("#bdd0e2")
+				fog_dens = 0.014
+				fog_sky_aff = 0.55
+				vfog_on = true
+				vfog_dens = 0.013
+				vfog_albedo = Color("#d2e2f2")
+				vfog_emiss = Color("#182434")
+			"blizzard":
+				# Icy pale twilight winter blizzard with deep cold blues & glowing warm chimney hearth!
+				sky_top = Color("#2a3d5c")
+				sky_hor = Color("#9bb6d2")
+				gnd_bot = Color("#40546c")
+				gnd_hor = Color("#8aa4be")
+				sun_col = Color("#b6d4f4")
+				sun_energy = 0.72
+				fill_col = Color("#749bc8")
+				fill_energy = 0.40
+				amb_energy = 0.56
+				exposure = 0.96
+				glow_int = 0.72
+				glow_bloom = 0.08
+				fog_on = true
+				fog_col = Color("#96b2ce")
+				fog_dens = 0.022
+				fog_sky_aff = 0.68
+				fog_scatter = 0.28
+				vfog_on = true
+				vfog_dens = 0.022
+				vfog_albedo = Color("#b4cce4")
+				vfog_emiss = Color("#142236")
+				vfog_aniso = 0.38
+				sky_night_val = maxf(sky_night_val, 0.22)
+			"sandstorm":
+				sky_top = Color("#7c5832")
+				sky_hor = Color("#dca664")
+				gnd_bot = Color("#6e4c28")
+				gnd_hor = Color("#c89250")
+				sun_col = Color("#ffcf84")
+				sun_energy = 0.96
+				fill_col = Color("#cc9656")
+				fill_energy = 0.34
+				amb_energy = 0.56
+				exposure = 0.95
+				glow_int = 0.52
+				glow_bloom = 0.06
+				fog_on = true
+				fog_col = Color("#cfa062")
+				fog_dens = 0.028
+				fog_sky_aff = 0.76
+				fog_scatter = 0.52
+				vfog_on = true
+				vfog_dens = 0.028
+				vfog_albedo = Color("#dfa968")
+				vfog_emiss = Color("#34220e")
+				vfog_aniso = 0.55
+			"heatwave":
+				sky_top = Color("#245ea8")
+				sky_hor = Color("#f0cfa0")
+				gnd_bot = Color("#8c6838")
+				gnd_hor = Color("#d8b478")
+				sun_col = Color("#ffe5a6")
+				sun_energy = 1.92
+				fill_col = Color("#e8c894")
+				fill_energy = 0.30
+				amb_energy = 0.66
+				exposure = 1.00
+				glow_int = 0.50
+				glow_bloom = 0.06
+				fog_on = true
+				fog_col = Color("#ebd0a2")
+				fog_dens = 0.0042
+				fog_sky_aff = 0.25
+				fog_scatter = 0.58
+
+		# Apply dawn/dusk golden-hour blending on clear/overcast
+		if golden_t > 0.05 and (w_state == "clear" or w_state == "overcast"):
+			sky_top = sky_top.lerp(Color("#1d2b58"), golden_t * 0.55)
+			sky_hor = sky_hor.lerp(Color("#ef8d48"), golden_t * 0.72)
+			sun_col = sun_col.lerp(Color("#ffab58"), golden_t * 0.75)
+			sun_energy *= lerpf(1.0, 0.78, golden_t)
+			sky_night_val = maxf(sky_night_val, golden_t * 0.16)
+
+		# Night darkening
+		if is_night:
+			sky_top = sky_top.lerp(Color("#080d1e"), 0.82)
+			sky_hor = sky_hor.lerp(Color("#162238"), 0.80)
+			sun_col = Color("#88a8d8")
+			sun_energy = minf(sun_energy, 0.32)
+			amb_energy = minf(amb_energy, 0.26)
+
+		# Scale fog subtly with visibility_m
+		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
+		if fog_on and w_state != "clear":
+			fog_dens = clampf(fog_dens * lerpf(0.85, 1.15, clampf((vis_scale - 0.55) / 0.9, 0.0, 1.0)), 0.001, 0.045)
+
+		sky_mat.sky_top_color = sky_top
+		sky_mat.sky_horizon_color = sky_hor
+		sky_mat.sky_curve = 0.24 if (w_state == "clear" or w_state == "heatwave") else 0.32
+		sky_mat.ground_bottom_color = gnd_bot
+		sky_mat.ground_horizon_color = gnd_hor
+		sky_mat.sun_angle_max = 16.0 if (is_golden or w_state == "fog") else 8.0
+		sky_mat.sun_curve = 0.12
+
+	env.ambient_light_energy = amb_energy
+	env.tonemap_exposure = exposure
+	env.glow_intensity = glow_int
+	env.glow_bloom = glow_bloom
+	env.fog_enabled = fog_on
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = fog_col
+	env.fog_light_energy = 1.0
+	env.fog_density = fog_dens
+	env.fog_sky_affect = fog_sky_aff
+	env.fog_sun_scatter = fog_scatter
+	env.fog_aerial_perspective = 0.38 if fog_on else 0.0
+	env.volumetric_fog_enabled = vfog_on
+	env.volumetric_fog_density = vfog_dens
+	env.volumetric_fog_albedo = vfog_albedo
+	env.volumetric_fog_emission = vfog_emiss
+	env.volumetric_fog_anisotropy = vfog_aniso
+	env.volumetric_fog_length = 48.0
+
+	sun_light.light_color = sun_col
+	sun_light.light_energy = sun_energy
+	sun_light.rotation_degrees = Vector3(-sun_elev_deg, sun_yaw_deg, 0.0)
+
+	fill_light.light_color = fill_col
+	fill_light.light_energy = fill_energy
+	fill_light.rotation_degrees = Vector3(-28.0, sun_yaw_deg + 165.0, 0.0)
+
+	# 3. Sync canonical RenderingServer global shader parameters (`voxel.gdshader` + `clouds.gdshaderinc`)
+	var sun_fwd := -sun_light.global_transform.basis.z if sun_light.is_inside_tree() else (Basis.from_euler(Vector3(deg_to_rad(-sun_elev_deg), deg_to_rad(sun_yaw_deg), 0.0)) * Vector3(0.0, 0.0, -1.0))
+	var to_sun := (-sun_fwd).normalized()
+	var az_rad := deg_to_rad(float(wind_az))
+	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
+	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
+	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	if bool(opts.get("apply_shader_globals", true)):
+		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
+		RenderingServer.global_shader_parameter_set(&"wind_scroll", wind_dir * wind_str * 1.4)
+		RenderingServer.global_shader_parameter_set(&"cloud_coverage", cloud_cov)
+		RenderingServer.global_shader_parameter_set(&"cloud_offset", wind_dir * float(day_i % 100) * 4.0)
+		RenderingServer.global_shader_parameter_set(&"sun_dir", to_sun)
+		RenderingServer.global_shader_parameter_set(&"sky_zenith", Vector3(sky_top.r, sky_top.g, sky_top.b))
+		RenderingServer.global_shader_parameter_set(&"sky_horizon", Vector3(sky_hor.r, sky_hor.g, sky_hor.b))
+		RenderingServer.global_shader_parameter_set(&"sky_sun", Vector4(sun_col.r, sun_col.g, sun_col.b, sun_energy))
+		RenderingServer.global_shader_parameter_set(&"sky_night", sky_night_val)
+
+	# 4. Deterministic lightweight 3D precipitation & mist cues (strictly RealmRng, 0 raw RNG!)
+	var center: Vector3 = opts.get("target_center", Vector3.ZERO)
+	var radius: float = maxf(4.0, float(opts.get("volume_radius", 13.0)))
+	var height: float = maxf(4.0, float(opts.get("volume_height", 11.0)))
+	var shelter_aabb: AABB = opts.get("shelter_aabb", AABB())
+	var exclude_pos: Vector3 = opts.get("exclude_near_pos", Vector3(1e9, 1e9, 1e9))
+	var exclude_rad: float = maxf(0.0, float(opts.get("exclude_near_radius", 0.0)))
+	var phase_seed: int = int(opts.get("phase_seed", day_i * 24 + hour))
+	var dens_scale: float = clampf(float(opts.get("precip_density_scale", 1.0)), 0.0, 2.5)
+	var counts := _rebuild_precip_cues(w_state, season, precip_bps, wind_dir, wind_str, is_sub, center, radius, height, shelter_aabb, exclude_pos, exclude_rad, w_seed, phase_seed, dens_scale)
+
+	_last_telemetry = {
+		"weather_state": w_state,
+		"season": season,
+		"hour": hour,
+		"sun_elevation_deg": snappedf(sun_elev_deg, 0.1),
+		"sun_energy": snappedf(sun_energy, 0.01),
+		"ambient_energy": snappedf(amb_energy, 0.01),
+		"fog_enabled": fog_on,
+		"fog_density": snappedf(fog_dens, 0.0001),
+		"volumetric_fog_enabled": vfog_on,
+		"volumetric_fog_density": snappedf(vfog_dens, 0.0001),
+		"sky_top_hex": "#" + sky_top.to_html(false),
+		"sky_horizon_hex": "#" + sky_hor.to_html(false),
+		"cloud_coverage": snappedf(cloud_cov, 0.01),
+		"precip_counts": counts,
+		"subterranean": is_sub,
+	}
+	return _last_telemetry.duplicate(true)
+
+
+func get_rig_telemetry() -> Dictionary:
+	return _last_telemetry.duplicate(true)
+
+
+func _clear_precip_nodes() -> void:
+	for node: MultiMeshInstance3D in [_rain_mmi, _snow_mmi, _sand_mmi, _mist_mmi]:
+		if is_instance_valid(node):
+			node.multimesh = null
+			node.material_override = null
+			if node.get_parent() != null:
+				node.get_parent().remove_child(node)
+			node.free()
+	_rain_mmi = null
+	_snow_mmi = null
+	_sand_mmi = null
+	_mist_mmi = null
+
+
+func _rebuild_precip_cues(
+	w_state: String,
+	season: String,
+	precip_bps: int,
+	wind_dir: Vector2,
+	wind_str: float,
+	is_sub: bool,
+	center: Vector3,
+	radius: float,
+	height: float,
+	shelter_aabb: AABB,
+	exclude_pos: Vector3,
+	exclude_rad: float,
+	w_seed: int,
+	phase_seed: int,
+	dens_scale: float
+) -> Dictionary:
+	_clear_precip_nodes()
+	var counts := {"rain": 0, "snow": 0, "sand": 0, "mist": 0}
+	if is_sub or precip_root == null:
+		return counts
+
+	var has_shelter := shelter_aabb.size.length_squared() > 0.001
+	var p_frac := clampf(float(precip_bps) / 10000.0, 0.2, 1.0)
+
+	# 1. Delicate glistening rain needles (`rain`, `storm`)
+	if w_state == "rain" or w_state == "storm":
+		var n_rain := clampi(int(round((640.0 if w_state == "storm" else 340.0) * p_frac * dens_scale)), 0, 1400)
+		if n_rain > 0:
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.0085, 0.46 if w_state == "storm" else 0.34, 0.0085)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(0.80, 0.90, 0.99, 0.48 if w_state == "storm" else 0.36)
+			mat.no_depth_test = false
+			var fall_dir := Vector3(wind_dir.x * wind_str * 0.32, -1.0, wind_dir.y * wind_str * 0.32).normalized()
+			var slant_basis := _align_y_basis(-fall_dir)
+			_rain_mmi = _spawn_multimesh("RainStreaks", mesh, mat, n_rain, center, radius, height, shelter_aabb, has_shelter, exclude_pos, exclude_rad, w_seed, phase_seed, 101, slant_basis, 0.72, 1.35)
+			counts["rain"] = _rain_mmi.multimesh.instance_count
+
+	# 2. Delicate wind-swept snow crystals (`snow`, `blizzard`)
+	if w_state == "snow" or w_state == "blizzard":
+		var n_snow := clampi(int(round((840.0 if w_state == "blizzard" else 400.0) * p_frac * dens_scale)), 0, 1600)
+		if n_snow > 0:
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.026, 0.026, 0.052 if w_state == "blizzard" else 0.028)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(0.94, 0.97, 1.0, 0.76 if w_state == "blizzard" else 0.68)
+			var drift_dir := Vector3(wind_dir.x * wind_str * 0.65, -0.52, wind_dir.y * wind_str * 0.65).normalized()
+			var b := _align_y_basis(-drift_dir)
+			_snow_mmi = _spawn_multimesh("SnowFlakes", mesh, mat, n_snow, center, radius, height, shelter_aabb, has_shelter, exclude_pos, exclude_rad, w_seed, phase_seed, 202, b, 0.60, 1.45)
+			counts["snow"] = _snow_mmi.multimesh.instance_count
+
+	# 3. Sandstorm grit streaks (`sandstorm`)
+	if w_state == "sandstorm":
+		var n_sand := clampi(int(round(480.0 * dens_scale)), 0, 1000)
+		if n_sand > 0:
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.018, 0.018, 0.48)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(0.88, 0.70, 0.44, 0.44)
+			var blow_dir := Vector3(wind_dir.x, -0.08, wind_dir.y).normalized()
+			var b := _align_y_basis(blow_dir)
+			_sand_mmi = _spawn_multimesh("SandstormGrit", mesh, mat, n_sand, center, radius, height * 0.7, shelter_aabb, has_shelter, exclude_pos, exclude_rad, w_seed, phase_seed, 303, b, 0.7, 1.5)
+			counts["sand"] = _sand_mmi.multimesh.instance_count
+
+	# 4. Seamless soft radial-falloff mist wisps (`fog`, `storm`, `blizzard`) — ZERO hard box edges!
+	if w_state == "fog" or w_state == "storm" or w_state == "blizzard":
+		var n_mist := clampi(int(round((34.0 if w_state == "fog" else 18.0) * dens_scale)), 0, 72)
+		if n_mist > 0:
+			var mesh := QuadMesh.new()
+			mesh.size = Vector2(3.6, 1.65)
+			var sh := Shader.new()
+			sh.code = """
+shader_type spatial;
+render_mode unshaded, depth_draw_never, cull_disabled, blend_mix;
+uniform vec4 tint : source_color = vec4(0.95, 0.78, 0.48, 0.14);
+void vertex() {
+	mat4 inv_v = INV_VIEW_MATRIX;
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
+		vec4(inv_v[0].xyz * length(MODEL_MATRIX[0].xyz), 0.0),
+		vec4(inv_v[1].xyz * length(MODEL_MATRIX[1].xyz), 0.0),
+		vec4(inv_v[2].xyz * length(MODEL_MATRIX[2].xyz), 0.0),
+		MODEL_MATRIX[3]
+	);
+}
+void fragment() {
+	vec2 d = (UV - vec2(0.5)) * 2.0;
+	float r2 = dot(d, d);
+	float falloff = pow(clamp(1.0 - r2, 0.0, 1.0), 2.4);
+	ALBEDO = tint.rgb;
+	ALPHA = tint.a * falloff;
+}
+"""
+			var mat := ShaderMaterial.new()
+			mat.shader = sh
+			if w_state == "fog" and season == "Autumn":
+				mat.set_shader_parameter(&"tint", Color(0.98, 0.76, 0.44, 0.14))
+			elif w_state == "blizzard":
+				mat.set_shader_parameter(&"tint", Color(0.84, 0.91, 0.99, 0.12))
+			elif w_state == "storm":
+				mat.set_shader_parameter(&"tint", Color(0.52, 0.62, 0.74, 0.09))
+			else:
+				mat.set_shader_parameter(&"tint", Color(0.84, 0.90, 0.92, 0.13))
+			_mist_mmi = _spawn_multimesh("MistWisps", mesh, mat, n_mist, center + Vector3(0.0, -height * 0.24, 0.0), radius * 0.95, height * 0.30, shelter_aabb, has_shelter, exclude_pos, maxf(exclude_rad, 3.2), w_seed, phase_seed, 404, Basis.IDENTITY, 0.85, 1.45)
+			counts["mist"] = _mist_mmi.multimesh.instance_count
+
+	return counts
+
+
+func _spawn_multimesh(
+	node_name: String,
+	mesh: Mesh,
+	mat: Material,
+	count: int,
+	center: Vector3,
+	radius: float,
+	height: float,
+	shelter_aabb: AABB,
+	has_shelter: bool,
+	exclude_pos: Vector3,
+	exclude_rad: float,
+	w_seed: int,
+	phase_seed: int,
+	salt: int,
+	base_basis: Basis,
+	s_lo: float,
+	s_hi: float
+) -> MultiMeshInstance3D:
+	var transforms: Array[Transform3D] = []
+	var eid := RealmRng.hash_string(node_name)
+	var ex_r2 := exclude_rad * exclude_rad
+	for i in count:
+		var rx := (RealmRng.draw_f01(w_seed, eid, RealmRng.STREAM_TRV_WEATHER, phase_seed + salt, i * 4 + 0) * 2.0 - 1.0) * radius
+		var ry := RealmRng.draw_f01(w_seed, eid, RealmRng.STREAM_TRV_WEATHER, phase_seed + salt, i * 4 + 1) * height
+		var rz := (RealmRng.draw_f01(w_seed, eid, RealmRng.STREAM_TRV_WEATHER, phase_seed + salt, i * 4 + 2) * 2.0 - 1.0) * radius
+		var pos := center + Vector3(rx, ry, rz)
+		if has_shelter and shelter_aabb.has_point(pos):
+			continue
+		if exclude_rad > 0.0 and pos.distance_squared_to(exclude_pos) < ex_r2:
+			continue
+		var sc := lerpf(s_lo, s_hi, RealmRng.draw_f01(w_seed, eid, RealmRng.STREAM_TRV_WEATHER, phase_seed + salt, i * 4 + 3))
+		var b := base_basis.scaled(Vector3(sc, sc, sc))
+		transforms.append(Transform3D(b, pos))
+
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = transforms.size()
+	for idx in transforms.size():
+		mm.set_instance_transform(idx, transforms[idx])
+
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	precip_root.add_child(mmi)
+	return mmi
+
+
+static func _align_y_basis(up_vec: Vector3) -> Basis:
+	var u := up_vec.normalized()
+	if u.length_squared() < 0.001:
+		return Basis.IDENTITY
+	var ref := Vector3.RIGHT if absf(u.dot(Vector3.FORWARD)) > 0.92 else Vector3.FORWARD
+	var x := u.cross(ref).normalized()
+	var z := x.cross(u).normalized()
+	return Basis(x, u, z)
+
+
+## Zero-leak teardown: frees all owned nodes, meshes, materials, and WorldEnvironment resources cleanly.
+func teardown() -> void:
+	_clear_precip_nodes()
+	if is_instance_valid(precip_root):
+		if precip_root.get_parent() != null:
+			precip_root.get_parent().remove_child(precip_root)
+		precip_root.free()
+	precip_root = null
+	if is_instance_valid(fill_light):
+		if fill_light.get_parent() != null:
+			fill_light.get_parent().remove_child(fill_light)
+		fill_light.free()
+	fill_light = null
+	if is_instance_valid(sun_light):
+		if sun_light.get_parent() != null:
+			sun_light.get_parent().remove_child(sun_light)
+		sun_light.free()
+	sun_light = null
+	if is_instance_valid(world_env):
+		world_env.environment = null
+		if world_env.get_parent() != null:
+			world_env.get_parent().remove_child(world_env)
+		world_env.free()
+	world_env = null
+	_last_telemetry.clear()
+	_built = false
