@@ -116,7 +116,7 @@
 
 ### JOB-035: `save-envelope` — One save container for every system, before the formats multiply further
 - **ID:** `JOB-035`
-- **Status:** `in-review`
+- **Status:** `in-review` (PR #29: https://github.com/LeviticusFigglebottom/RealmGDX/pull/29)
 - **Goal:** Audit the 9 separate persistence implementations in the spikes (what each writes, format, checksums, per-slot keys, 64-bit encoding) against SIM_CONTRACT §15, and write a spec for one save envelope: chunk per subsystem, versions and migrations, autosave and quicksave policy, rotating slots, keep-last-good recovery, ironman. Include a reference reader/validator in Python for the envelope.
 - **Owned files/dirs:** `tools/save_audit/**` (new), `docs/SAVES.md` (new).
 - **Acceptance:**
