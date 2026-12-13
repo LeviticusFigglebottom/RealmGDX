@@ -28,6 +28,7 @@ const CHAPTER_WILDLIFE := "wildlife"
 const CHAPTER_HERALDRY := "heraldry"
 const CHAPTER_ARCANA := "arcana"
 const CHAPTER_LANDMARKS := "landmarks"
+const CHAPTER_INSTITUTIONS := "institutions"
 
 const CHAPTER_ORDER: Array[String] = [
 	CHAPTER_ARCHITECTURE,
@@ -36,6 +37,16 @@ const CHAPTER_ORDER: Array[String] = [
 	CHAPTER_HERALDRY,
 	CHAPTER_ARCANA,
 	CHAPTER_LANDMARKS,
+]
+
+const CHAPTER_ORDER_ALL: Array[String] = [
+	CHAPTER_ARCHITECTURE,
+	CHAPTER_BIOMES,
+	CHAPTER_WILDLIFE,
+	CHAPTER_HERALDRY,
+	CHAPTER_ARCANA,
+	CHAPTER_LANDMARKS,
+	CHAPTER_INSTITUTIONS,
 ]
 
 const CHAPTER_META := {
@@ -87,6 +98,14 @@ const CHAPTER_META := {
 		"subtitle": "88 World Points of Interest & Backlog Voxel Sites",
 		"accent_hex": "#8a6827",
 	},
+	CHAPTER_INSTITUTIONS: {
+		"id": CHAPTER_INSTITUTIONS,
+		"roman": "VII",
+		"title": "Institutions & Realms",
+		"short_title": "VII. Institutions",
+		"subtitle": "Guilds, Colleges, Syndicates, Ore Strata, Inheritance Laws, Roads & Breeds",
+		"accent_hex": "#5f3e78",
+	},
 }
 
 const CODEX_COMMANDS := [
@@ -98,6 +117,7 @@ const CODEX_COMMANDS := [
 var world_seed: int = 1
 var codex_epoch_id: int = 0
 var current_tick: int = 0
+var include_institutions: bool = false
 var _slots: Dictionary = {}              # int slot -> per-slot discovery & bookmark state
 var command_history: Array[Dictionary] = []
 
@@ -115,12 +135,30 @@ var _shield_texture_cache: Dictionary = {}  # entry_id -> ImageTexture
 var notice_feed: NoticeFeed = null
 
 
-func _init(p_world_seed: int = 1, chronicle: Object = null, auto_index: bool = true, data_dir: String = "") -> void:
+func _init(
+	p_world_seed: int = 1,
+	chronicle: Object = null,
+	auto_index: bool = true,
+	data_dir: String = "",
+	p_include_institutions: bool = false
+) -> void:
 	world_seed = p_world_seed
 	codex_epoch_id = _derive_epoch_id(p_world_seed)
+	include_institutions = p_include_institutions
 	ensure_commands_registered()
 	if auto_index:
 		rebuild_index(chronicle, data_dir)
+
+
+func get_chapter_order() -> Array[String]:
+	if include_institutions:
+		return CHAPTER_ORDER_ALL.duplicate()
+	return CHAPTER_ORDER.duplicate()
+
+
+func enable_institutions(enabled: bool = true, chronicle: Object = null, data_dir: String = "") -> Dictionary:
+	include_institutions = enabled
+	return rebuild_index(chronicle, data_dir)
 
 
 static func ensure_commands_registered() -> void:
@@ -213,7 +251,7 @@ func rebuild_index(chronicle: Object = null, data_dir: String = "", atlas: Facti
 	_chapter_stats.clear()
 	_shield_image_cache.clear()
 	_shield_texture_cache.clear()
-	for cid: String in CHAPTER_ORDER:
+	for cid: String in get_chapter_order():
 		_chapter_entries[cid] = []
 
 	_index_architecture(data_dir)
@@ -222,6 +260,8 @@ func rebuild_index(chronicle: Object = null, data_dir: String = "", atlas: Facti
 	_index_heraldry(chronicle, data_dir, atlas)
 	_index_arcana_and_alchemy(data_dir)
 	_index_landmarks_and_pois(biome_poi_map, data_dir)
+	if include_institutions:
+		_index_institutions()
 
 	var counts := chapter_counts()
 	_chapter_stats["total_entries"] = _entries.size()
@@ -259,7 +299,7 @@ func sync_from_chronicle(chronicle: Object, data_dir: String = "", atlas: Factio
 
 func _rebuild_slug_index_without_chapter(drop_chapter: String) -> void:
 	var fresh: Dictionary = {}
-	for cid: String in CHAPTER_ORDER:
+	for cid: String in get_chapter_order():
 		if cid == drop_chapter:
 			continue
 		for eid_v in (_chapter_entries.get(cid, []) as Array):
@@ -1422,6 +1462,460 @@ func _index_landmarks_and_pois(biome_poi_map: Dictionary, _data_dir: String) -> 
 
 
 # ==============================================================================
+# Chapter 7: Institutions & Realms (38 Live Canonical Subsystem Entries)
+# ==============================================================================
+
+func _index_institutions() -> void:
+	var guild_cnt := 0
+	var college_cnt := 0
+	var syndicate_cnt := 0
+	var ore_cnt := 0
+	var law_cnt := 0
+	var road_cnt := 0
+	var breed_cnt := 0
+
+	# 7A. 6 Canonical Medieval Craft Guilds (CraftGuildSim.GUILD_CATALOG)
+	for g_v in CraftGuildSim.GUILD_CATALOG:
+		var g: Dictionary = g_v
+		var slug := String(g.get("slug", "")).strip_edges().to_lower()
+		if slug == "":
+			continue
+		guild_cnt += 1
+		var gname := String(g.get("name", _titleize_slug(slug)))
+		var prefix := String(g.get("hallmark_prefix", "GLD"))
+		var good_lbl := String(g.get("base_good_label", "Guild Wares"))
+		var tuition := int(g.get("tuition_cp", 60))
+		var dues := int(g.get("weekly_dues_cp", 20))
+		var fine := int(g.get("tariff_fine_cp", 120))
+		var cult := String(g.get("preferred_culture", "hearthfolk"))
+		var tasks: Array = g.get("tasks", []) as Array
+		var summary := "%s chartered craft brotherhood (%s hallmark) regulating %s and commercial workshop licences." % [
+			_titleize_slug(cult), prefix, good_lbl,
+		]
+		var notes := "Hallmark Assay Prefix: %s · Staple Good: %s (%d cp/unit).\nApprentice Tuition: %d cp · Weekly Dues: %d cp · Unlicensed Tariff Fine: %d cp.\nJourneyman Trials: %s." % [
+			prefix, good_lbl, int(g.get("base_good_unit_cp", 25)), tuition, dues, fine,
+			", ".join(tasks),
+		]
+		_register_entry({
+			"id": "inst:guild_%s" % slug,
+			"slug": "guild_%s" % slug,
+			"aliases": [gname.to_lower(), prefix.to_lower()],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "guild",
+			"title": gname,
+			"subtitle": "Craft Guild · Hallmark %s · %s" % [prefix, _titleize_slug(cult)],
+			"rollout": "W4",
+			"group": "guild",
+			"dark": false,
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Chartered craft guild. Visit the guildhall or examine a hallmarked masterwork to record its bylaws.",
+			"tags": ["institution", "guild", slug, prefix.to_lower(), cult],
+			"badge_primary": "Craft Guild",
+			"badge_secondary": "Hallmark " + prefix,
+			"accent_hex": "#8c4a27",
+			"meta": {
+				"category": "Craft Guild",
+				"slug": slug,
+				"hallmark_prefix": prefix,
+				"staple_good": good_lbl,
+				"tuition_cp": tuition,
+				"weekly_dues_cp": dues,
+				"tariff_fine_cp": fine,
+				"preferred_culture": cult,
+			},
+		})
+
+	# 7B. 4 Canonical Arcane Collegium Colleges (ArcaneAcademySim.COLLEGE_CATALOG)
+	for ckey: String in ArcaneAcademySim.COLLEGE_ORDER:
+		if not ArcaneAcademySim.COLLEGE_CATALOG.has(ckey):
+			continue
+		college_cnt += 1
+		var c: Dictionary = ArcaneAcademySim.COLLEGE_CATALOG[ckey]
+		var cname := String(c.get("name", _titleize_slug(ckey)))
+		var spec := String(c.get("specialty", "Arcane Discipline"))
+		var motto := String(c.get("motto", ""))
+		var sanctioned := bool(c.get("orthodox_sanctioned", true))
+		var summary := "Collegium seat devoted to %s. Motto: \"%s\"." % [spec, motto]
+		var notes := "Specialty: %s\nCollegium Motto: \"%s\"\nOrthodox Standing: %s · Charge: %s on %s/%s.\nLey-Line Dead-Zone Threshold: 15%% flux; recharge +8.5%%/day." % [
+			spec, motto, ("Orthodox Sanctioned" if sanctioned else "Restricted / Under Scrutiny"),
+			_titleize_slug(String(c.get("charge", "star"))),
+			_titleize_slug(String(c.get("field_primary", "azure"))),
+			_titleize_slug(String(c.get("field_secondary", "sable"))),
+		]
+		_register_entry({
+			"id": "inst:college_%s" % ckey,
+			"slug": "college_%s" % ckey,
+			"aliases": [cname.to_lower(), ckey],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "college",
+			"title": cname,
+			"subtitle": "Arcane College · %s" % spec,
+			"rollout": "W4",
+			"group": "college",
+			"dark": not sanctioned,
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Collegium faculty of the Arcane Academy. Defend a thesis or inspect a ley-node to log its rites.",
+			"tags": ["institution", "college", "academy", ckey, "sanctioned" if sanctioned else "forbidden"],
+			"badge_primary": "Arcane College",
+			"badge_secondary": "Sanctioned" if sanctioned else "Restricted",
+			"accent_hex": "#4a3b82" if sanctioned else "#5d234a",
+			"meta": {
+				"category": "Arcane College",
+				"college_key": ckey,
+				"specialty": spec,
+				"motto": motto,
+				"orthodox_sanctioned": sanctioned,
+				"diorama_id": String(c.get("diorama_id", "")),
+			},
+		})
+
+	# 7C. 3 Canonical Underworld Syndicates (UnderworldHeistSim.SYNDICATE_SPECS)
+	for sid: String in UnderworldHeistSim.SYNDICATE_ORDER:
+		if not UnderworldHeistSim.SYNDICATE_SPECS.has(sid):
+			continue
+		syndicate_cnt += 1
+		var s: Dictionary = UnderworldHeistSim.SYNDICATE_SPECS[sid]
+		var sname := String(s.get("name", _titleize_slug(sid)))
+		var spec := _titleize_slug(String(s.get("specialty", "contraband")))
+		var cant := String(s.get("cant_mark", "Chalk Mark"))
+		var fence_pct := int(s.get("base_fence_cut_bp", 2000)) / 100
+		var tithe_pct := float(int(s.get("tithe_rate_bp", 800))) / 100.0
+		var summary := "Clandestine underworld syndicate specializing in %s, marked in Thieves' Cant by the %s." % [spec, cant]
+		var notes := "Syndicate Specialty: %s · Thieves' Cant Sign: %s.\nFence Cut: %d%% · Syndicate Tithe: %.1f%% · Masterwork Skeleton Pick: %d cp.\nKnown Safehouse Archetype: %s." % [
+			spec, cant, fence_pct, tithe_pct, int(s.get("masterwork_pick_cost_cp", 220)),
+			_titleize_slug(String(s.get("den_diorama", "cellar"))),
+		]
+		_register_entry({
+			"id": "inst:syndicate_%s" % sid,
+			"slug": "syndicate_%s" % sid,
+			"aliases": [sname.to_lower(), sid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "syndicate",
+			"title": sname,
+			"subtitle": "Underworld Syndicate · %s" % spec,
+			"rollout": "W4",
+			"group": "syndicate",
+			"dark": true,
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Shadow syndicate operating beneath city watch patrols. Decode Thieves' Cant chalk marks to uncover them.",
+			"tags": ["institution", "syndicate", "underworld", sid, "dark"],
+			"badge_primary": "Syndicate",
+			"badge_secondary": "Fence %d%%" % fence_pct,
+			"accent_hex": "#4d2738",
+			"meta": {
+				"category": "Underworld Syndicate",
+				"syndicate_id": sid,
+				"specialty": spec,
+				"cant_mark": cant,
+				"fence_cut_pct": fence_pct,
+				"tithe_pct_tenths": int(round(tithe_pct * 10.0)),
+			},
+		})
+
+	# 7D. 7 Canonical Geological Ore Strata & Veins (MiningFoundrySim.ORE_SPECS)
+	for oid: String in MiningFoundrySim.ORE_ORDER:
+		if not MiningFoundrySim.ORE_SPECS.has(oid):
+			continue
+		ore_cnt += 1
+		var o: Dictionary = MiningFoundrySim.ORE_SPECS[oid]
+		var oname := String(o.get("name", _titleize_slug(oid)))
+		var terrain := _titleize_slug(String(o.get("terrain", "hill")))
+		var strat_id := String(o.get("preferred_stratum", "shallow_drift"))
+		var strat_spec: Dictionary = MiningFoundrySim.STRATA_SPECS.get(strat_id, {}) as Dictionary
+		var strat_lbl := String(strat_spec.get("label", _titleize_slug(strat_id)))
+		var purity_pct := int(o.get("base_purity_bp", 7000)) / 100
+		var val_cp := int(o.get("value_per_ton_cp", 40))
+		var res_tons := int(o.get("base_reserve_tons", 40))
+		var summary := "%s mineral deposit anchored in %s regions (%s), assayed at %d%% base purity." % [
+			oname, terrain, strat_lbl, purity_pct,
+		]
+		var notes := "Preferred Stratum: %s · Host Terrain: %s · Craft Material: %s.\nBase Purity: %d%% · Typical Reserve: %d tons · Assay Valuation: %d cp/ton.\nFiredamp Add: +%d%% · Seepage Add: +%d%%." % [
+			strat_lbl, terrain, String(o.get("craft_material", "")), purity_pct, res_tons, val_cp,
+			int(o.get("methane_add_bp", 0)) / 100, int(o.get("water_add_bp", 0)) / 100,
+		]
+		_register_entry({
+			"id": "inst:ore_%s" % oid,
+			"slug": "ore_%s" % oid,
+			"aliases": [oname.to_lower(), oid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "ore",
+			"title": oname,
+			"subtitle": "Ore Stratum · %s · %d cp/ton" % [strat_lbl, val_cp],
+			"rollout": "W4",
+			"group": "ore",
+			"dark": strat_id == "deep_seam",
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Subsurface mineral vein. Prospect a Chronicle hill, bog, or mountain claim to assay its purity.",
+			"tags": ["institution", "ore", "mining", oid, strat_id, terrain.to_lower()],
+			"badge_primary": "Ore Stratum",
+			"badge_secondary": "%d%% Purity" % purity_pct,
+			"accent_hex": "#6a5c46" if oid != "silver_galena" else "#5c6d80",
+			"meta": {
+				"category": "Geological Ore Stratum",
+				"ore_id": oid,
+				"terrain": terrain,
+				"stratum_label": strat_lbl,
+				"purity_pct": purity_pct,
+				"value_per_ton_cp": val_cp,
+				"reserve_tons": res_tons,
+			},
+		})
+
+	# 7E. 4 Canonical Medieval Inheritance Laws (NobleDynastySim.VALID_SUCCESSION_LAWS)
+	const LAW_SUMMARIES := {
+		"agnatic_primogeniture": "Eldest legitimate son inherits the crown and undivided demesne; collateral male lines follow.",
+		"absolute_primogeniture": "Eldest legitimate child inherits regardless of sex, preserving undivided realm sovereignty.",
+		"elective_witan": "Realm magnates and Witan electors vote among royal claimants; patronage and legitimacy decide the throne.",
+		"gavelkind_partition": "Sovereign title passes to the eldest heir while subsidiary fiefs divide equitably among younger siblings.",
+	}
+	for lid: String in NobleDynastySim.VALID_SUCCESSION_LAWS:
+		law_cnt += 1
+		var llbl := String(NobleDynastySim.SUCCESSION_LAW_LABELS.get(lid, _titleize_slug(lid)))
+		var lsum := String(LAW_SUMMARIES.get(lid, "Medieval crown succession charter governing dynastic transfer."))
+		var notes := "%s\nCoronation Consecration Legitimacy Bonus: +%d%% · Homage Bonus: +%d%%.\nContested Succession Ceiling: %d%% · Marshalled Arms Modes: Quarterly & Impaled." % [
+			lsum,
+			NobleDynastySim.CONSECRATION_LEGITIMACY_BONUS_BP / 100,
+			NobleDynastySim.HOMAGE_BASE_LEGITIMACY_BONUS_BP / 100,
+			NobleDynastySim.CONTESTED_LEGITIMACY_CEILING_BP / 100,
+		]
+		_register_entry({
+			"id": "inst:law_%s" % lid,
+			"slug": "law_%s" % lid,
+			"aliases": [llbl.to_lower(), lid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "law",
+			"title": llbl,
+			"subtitle": "Succession Law · Crown & Fief Jurisprudence",
+			"rollout": "W4",
+			"group": "law",
+			"dark": false,
+			"summary": lsum,
+			"field_notes": notes,
+			"fog_hint": "Constitutional realm law. Attend a royal coronation or inspect a noble charter to study its clauses.",
+			"tags": ["institution", "law", "dynasty", "succession", lid],
+			"badge_primary": "Inheritance Law",
+			"badge_secondary": "Dynasty Charter",
+			"accent_hex": "#7f2424",
+			"meta": {
+				"category": "Inheritance Law",
+				"law_id": lid,
+				"law_label": llbl,
+				"consecration_bonus_pct": NobleDynastySim.CONSECRATION_LEGITIMACY_BONUS_BP / 100,
+				"contested_ceiling_pct": NobleDynastySim.CONTESTED_LEGITIMACY_CEILING_BP / 100,
+			},
+		})
+
+	# 7F. 8 Canonical Road Encounter Archetypes (RoadEncounterDirector.ARCHETYPE_SPECS)
+	for aid: String in RoadEncounterDirector.ARCHETYPE_ORDER:
+		if not RoadEncounterDirector.ARCHETYPE_SPECS.has(aid):
+			continue
+		road_cnt += 1
+		var a: Dictionary = RoadEncounterDirector.ARCHETYPE_SPECS[aid]
+		var albl := String(a.get("label", _titleize_slug(aid)))
+		var threat_pct := int(a.get("threat_bp", 2000)) / 100
+		var bounty := int(a.get("clear_bounty_cp", 0))
+		var toll := int(a.get("base_toll_cp", 0))
+		var pin_t := String(a.get("carto_pin_type", "quest"))
+		var apps: Array = a.get("approaches", []) as Array
+		var summary := "Wayfarer highway encounter along Chronicle trade corridors (threat %d%%, map pin: %s)." % [
+			threat_pct, _titleize_slug(pin_t),
+		]
+		var notes := "Threat Rating: %d%% · Clear Bounty: %d cp · Base Toll: %d cp · Cartography Pin: %s.\nResolution Approaches: %s." % [
+			threat_pct, bounty, toll, _titleize_slug(pin_t), ", ".join(apps),
+		]
+		_register_entry({
+			"id": "inst:road_%s" % aid,
+			"slug": "road_%s" % aid,
+			"aliases": [albl.to_lower(), aid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "road",
+			"title": albl,
+			"subtitle": "Road Encounter · Threat %d%% · %d Approaches" % [threat_pct, apps.size()],
+			"rollout": "W4",
+			"group": "road",
+			"dark": aid == "blood_moon_revenant",
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Highway encounter along inter-settlement corridors. Scout trade roads to chart regional encounter weights.",
+			"tags": ["institution", "road", "encounter", aid, pin_t],
+			"badge_primary": "Road Encounter",
+			"badge_secondary": "Threat %d%%" % threat_pct,
+			"accent_hex": "#7b3a2e" if threat_pct >= 45 else "#2f6b48",
+			"meta": {
+				"category": "Road Encounter Archetype",
+				"archetype_id": aid,
+				"threat_pct": threat_pct,
+				"clear_bounty_cp": bounty,
+				"base_toll_cp": toll,
+				"carto_pin_type": pin_t,
+				"approaches": apps.duplicate(),
+			},
+		})
+
+	# 7G. 6 Canonical Companion Breed Lines (StablesFalconrySim.COMPANION_SPECS)
+	for sp: String in StablesFalconrySim.VALID_SPECIES:
+		if not StablesFalconrySim.COMPANION_SPECS.has(sp):
+			continue
+		breed_cnt += 1
+		var b: Dictionary = StablesFalconrySim.COMPANION_SPECS[sp]
+		var blbl := String(b.get("label", _titleize_slug(sp)))
+		var bcat := _titleize_slug(String(b.get("category", "companion")))
+		var val_cp := int(b.get("base_value_cp", 600))
+		var traits: Dictionary = b.get("base_traits", {}) as Dictionary
+		var morphs: Array = b.get("morph_pool", []) as Array
+		var summary := "%s pedigree breed line valued at %d cp baseline, bred for noble stables, hawking mews, and royal chases." % [
+			bcat, val_cp,
+		]
+		var notes := "Breed Class: %s · Base Valuation: %d cp · Daily Fodder: %d units · Winter Ailment: %s.\nBaseline Genetics — Speed %d%% · Stamina %d%% · Courage %d%% · Temperament %d%%.\nCoat / Plumage Morphs: %s." % [
+			bcat, val_cp, int(b.get("daily_fodder", 1)), _titleize_slug(String(b.get("winter_ailment", ""))),
+			int(traits.get("speed_bp", 7000)) / 100, int(traits.get("stamina_bp", 7000)) / 100,
+			int(traits.get("courage_bp", 7000)) / 100, int(traits.get("temperament_bp", 7000)) / 100,
+			", ".join(morphs),
+		]
+		_register_entry({
+			"id": "inst:breed_%s" % sp,
+			"slug": "breed_%s" % sp,
+			"aliases": [blbl.to_lower(), sp],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "breed",
+			"title": blbl,
+			"subtitle": "Breed Line · %s · Base %d cp" % [bcat, val_cp],
+			"rollout": "W4",
+			"group": "breed",
+			"dark": false,
+			"summary": summary,
+			"field_notes": notes,
+			"fog_hint": "Champion pedigree bloodline. Visit a royal stud estate, falconry mews, or hunting kennel to record its traits.",
+			"tags": ["institution", "breed", "stables", sp, bcat.to_lower()],
+			"badge_primary": "Breed Line",
+			"badge_secondary": bcat,
+			"accent_hex": "#8a6827",
+			"meta": {
+				"category": "Companion Breed Line",
+				"species": sp,
+				"breed_class": bcat,
+				"base_value_cp": val_cp,
+				"speed_pct": int(traits.get("speed_bp", 7000)) / 100,
+				"stamina_pct": int(traits.get("stamina_bp", 7000)) / 100,
+				"courage_pct": int(traits.get("courage_bp", 7000)) / 100,
+				"temperament_pct": int(traits.get("temperament_bp", 7000)) / 100,
+			},
+		})
+
+	# 7H. 3 Canonical Manor Estate Tiers (ManorEstateSim.TIER_ORDER)
+	var estate_cnt := 0
+	for tid: String in ManorEstateSim.TIER_ORDER:
+		if not ManorEstateSim.ESTATE_TIERS.has(tid):
+			continue
+		estate_cnt += 1
+		var t: Dictionary = ManorEstateSim.ESTATE_TIERS[tid]
+		var tname := String(t.get("name", _titleize_slug(tid)))
+		var price := int(t.get("deed_price_cp", 240))
+		var rooms := int(t.get("room_slot_cap", 2))
+		var tenants := int(t.get("tenant_holdings", 1))
+		_register_entry({
+			"id": "inst:estate_%s" % tid,
+			"slug": "estate_%s" % tid,
+			"aliases": [tname.to_lower(), tid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "estate",
+			"title": tname,
+			"subtitle": "Manor Estate Tier · Deed %d cp · %d Rooms" % [price, rooms],
+			"rollout": "W4",
+			"group": "estate",
+			"dark": false,
+			"summary": "Freehold deed tier (%d rooms, %d tenant holdings) supporting hearths, retainers, and heirloom halls." % [rooms, tenants],
+			"field_notes": "Deed Valuation: %d cp · Room Slots: %d · Tenant Holdings: %d.\nSteward reduces upkeep waste by 20%%; Groom discounts caravan deliveries by 30%%." % [price, rooms, tenants],
+			"fog_hint": "Landed freehold tier. Inspect a manor charter or speak with a bailiff to record its upkeep terms.",
+			"tags": ["institution", "estate", "manor", tid],
+			"badge_primary": "Estate Tier",
+			"badge_secondary": "%d cp Deed" % price,
+			"accent_hex": "#7a5b32",
+			"meta": {"category": "Manor Estate Tier", "tier_id": tid, "deed_price_cp": price, "room_slot_cap": rooms, "tenant_holdings": tenants},
+		})
+
+	# 7I. 5 Canonical Printing Press & Library Literary Genres (LibraryPressSim.VALID_GENRES)
+	var press_cnt := 0
+	for gid: String in LibraryPressSim.VALID_GENRES:
+		if not LibraryPressSim.GENRE_SPECS.has(gid):
+			continue
+		press_cnt += 1
+		var g: Dictionary = LibraryPressSim.GENRE_SPECS[gid]
+		var glbl := String(g.get("label", _titleize_slug(gid)))
+		var xp := int(g.get("base_study_xp", 80))
+		var sk := _titleize_slug(String(g.get("skill_family", "lore")))
+		_register_entry({
+			"id": "inst:press_%s" % gid,
+			"slug": "press_%s" % gid,
+			"aliases": [glbl.to_lower(), gid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "press",
+			"title": glbl,
+			"subtitle": "Printed Treatise Genre · %s (+%d Study XP)" % [sk, xp],
+			"rollout": "W4",
+			"group": "press",
+			"dark": gid == "satirical_pamphlet",
+			"summary": "Movable-type & scriptorium genre printed across Chronicle presses, advancing literacy and %s mastery." % sk,
+			"field_notes": "Skill Family: %s · Base Study XP: +%d (+25%% when bound as gold-leaf manuscript).\nBanned underground pamphlets command 3.0x black-market margins under watch raid risk." % [sk, xp],
+			"fog_hint": "Printed literary tradition. Visit a Chronicle library or printshop to catalogue its editions.",
+			"tags": ["institution", "press", "library", gid],
+			"badge_primary": "Press Genre",
+			"badge_secondary": "+%d XP" % xp,
+			"accent_hex": "#3d586e",
+			"meta": {"category": "Literary Genre", "genre_id": gid, "skill_family": sk, "base_study_xp": xp},
+		})
+
+	# 7J. 4 Canonical Mercenary Company Unit Arms (MercenaryCompanySim.UNIT_ARM_ORDER)
+	var merc_cnt := 0
+	for uid: String in MercenaryCompanySim.UNIT_ARM_ORDER:
+		if not MercenaryCompanySim.UNIT_ARM_SPECS.has(uid):
+			continue
+		merc_cnt += 1
+		var u: Dictionary = MercenaryCompanySim.UNIT_ARM_SPECS[uid]
+		var ulbl := String(u.get("label", _titleize_slug(uid)))
+		var wage := int(u.get("daily_wage_cp", 10))
+		var pwr := int(u.get("combat_power", 12))
+		_register_entry({
+			"id": "inst:merc_%s" % uid,
+			"slug": "merc_%s" % uid,
+			"aliases": [ulbl.to_lower(), uid],
+			"chapter": CHAPTER_INSTITUTIONS,
+			"kind": "merc",
+			"title": ulbl,
+			"subtitle": "Free Company Arm · Wage %d cp/day · Power %d" % [wage, pwr],
+			"rollout": "W4",
+			"group": "merc",
+			"dark": false,
+			"summary": "Chartered mercenary company arm mustered for Chronicle realm campaigns, sieges, and road escorts.",
+			"field_notes": "Daily Wage: %d cp/soldier · Combat Power: %d · Mutiny Floor: 25%% morale.\nUnpaid companies risk desertion, camp mutiny, or turncoat bribes from rival sovereigns." % [wage, pwr],
+			"fog_hint": "Mercenary arm of the Free Companies. Inspect a war contract or muster camp to record its pay scale.",
+			"tags": ["institution", "merc", "mercenary", uid],
+			"badge_primary": "Free Company",
+			"badge_secondary": "%d cp/day" % wage,
+			"accent_hex": "#6c3024",
+			"meta": {"category": "Mercenary Unit Arm", "arm_id": uid, "daily_wage_cp": wage, "combat_power": pwr},
+		})
+
+	_chapter_stats["institutions_total"] = guild_cnt + college_cnt + syndicate_cnt + ore_cnt + law_cnt + road_cnt + breed_cnt + estate_cnt + press_cnt + merc_cnt
+	_chapter_stats["institutions_by_kind"] = {
+		"guild": guild_cnt,
+		"college": college_cnt,
+		"syndicate": syndicate_cnt,
+		"ore": ore_cnt,
+		"law": law_cnt,
+		"road": road_cnt,
+		"breed": breed_cnt,
+		"estate": estate_cnt,
+		"press": press_cnt,
+		"merc": merc_cnt,
+	}
+
+
+# ==============================================================================
 # Catalog Queries, Search & Filtering
 # ==============================================================================
 
@@ -1431,7 +1925,7 @@ func total_entry_count() -> int:
 
 func chapter_counts() -> Dictionary:
 	var out: Dictionary = {}
-	for cid: String in CHAPTER_ORDER:
+	for cid: String in get_chapter_order():
 		out[cid] = (_chapter_entries.get(cid, []) as Array).size()
 	return out
 
@@ -1534,7 +2028,7 @@ func search(query: String, opts: Dictionary = {}) -> Array[Dictionary]:
 	if chap_filter != "" and _chapter_entries.has(chap_filter):
 		chapters_to_scan.append(chap_filter)
 	else:
-		chapters_to_scan.append_array(CHAPTER_ORDER)
+		chapters_to_scan.append_array(get_chapter_order())
 	var results: Array[Dictionary] = []
 
 	for cid: String in chapters_to_scan:
@@ -1628,7 +2122,7 @@ func register_slot(slot: int, opts: Dictionary = {}) -> Dictionary:
 	var rec := _ensure_slot_record(slot)
 	if opts.has("last_chapter"):
 		var ch := String(opts["last_chapter"]).strip_edges().to_lower()
-		if ch in CHAPTER_ORDER:
+		if ch in get_chapter_order():
 			rec["last_chapter"] = ch
 	return {"ok": true, "slot": slot}
 
@@ -1854,7 +2348,7 @@ func get_completion_summary(slot: int) -> Dictionary:
 	var disc_map: Dictionary = ((_slots[slot] as Dictionary)["discovered"] as Dictionary) if _slots.has(slot) else {}
 	var bmark_map: Dictionary = ((_slots[slot] as Dictionary)["bookmarked"] as Dictionary) if _slots.has(slot) else {}
 
-	for cid: String in CHAPTER_ORDER:
+	for cid: String in get_chapter_order():
 		var ids: Array = _chapter_entries.get(cid, [])
 		var tot := ids.size()
 		var dc := 0
@@ -1930,6 +2424,8 @@ func export_state_dict(include_checksum := true) -> Dictionary:
 		"slots": slots_out,
 		"command_history": command_history.duplicate(true),
 	}
+	if include_institutions:
+		body["include_institutions"] = true
 	if include_checksum:
 		body["checksum_sha256"] = RealmRng.hash_variant(body)
 	return body
@@ -1987,6 +2483,8 @@ func import_state_dict(snap: Variant, require_checksum := true) -> Dictionary:
 	world_seed = int(d.get("world_seed", 1))
 	codex_epoch_id = int(d.get("codex_epoch_id", _derive_epoch_id(world_seed)))
 	current_tick = int(d.get("current_tick", 0))
+	if d.has("include_institutions"):
+		include_institutions = bool(d.get("include_institutions", false))
 	_slots = parsed_slots
 	command_history = parsed_hist
 	return {"ok": true, "state_hash": state_hash()}
@@ -2061,7 +2559,8 @@ static func unpack_format3_envelope(bytes: PackedByteArray, chronicle: Object = 
 
 	var shared_dict: Variant = decoded[shared_key]
 	var wseed := int((shared_dict as Dictionary).get("world_seed", 1)) if (shared_dict is Dictionary) else 1
-	var model := WorldCodexModel.new(wseed, chronicle, true, data_dir)
+	var inc_inst := bool((shared_dict as Dictionary).get("include_institutions", false)) if (shared_dict is Dictionary) else false
+	var model := WorldCodexModel.new(wseed, chronicle, true, data_dir, inc_inst)
 	var imp := model.import_state_dict(shared_dict, true)
 	if not bool(imp.get("ok", false)):
 		return {"ok": false, "error": String(imp.get("error", "import_failed"))}

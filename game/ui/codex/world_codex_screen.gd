@@ -182,7 +182,8 @@ func get_active_theme() -> Theme:
 
 func select_chapter(chapter_id: String) -> void:
 	var cid := chapter_id.strip_edges().to_lower()
-	if not (cid in WorldCodexModel.CHAPTER_ORDER):
+	var valid_order: Array[String] = model.get_chapter_order() if model != null else WorldCodexModel.CHAPTER_ORDER_ALL
+	if not (cid in valid_order):
 		return
 	active_chapter = cid
 	rollout_filter = ""
@@ -375,17 +376,7 @@ func _ensure_ui() -> void:
 	_tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tab_row.visible = not compact_inset_mode
 	_root_vbox.add_child(_tab_row)
-
-	for cid: String in WorldCodexModel.CHAPTER_ORDER:
-		var cmeta: Dictionary = WorldCodexModel.CHAPTER_META[cid]
-		var tb := Button.new()
-		tb.name = "Tab_%s" % cid
-		tb.text = String(cmeta["short_title"])
-		tb.clip_text = true
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.pressed.connect(func() -> void: select_chapter(cid))
-		_tab_row.add_child(tb)
-		_tab_buttons[cid] = tb
+	_sync_chapter_tabs()
 
 	# Chapter Progress Banner (full mode) OR compact Chapter Rollout/Band Strip (inset mode)
 	_chapter_prog_row = HBoxContainer.new()
@@ -727,6 +718,10 @@ func _refresh_skin_buttons() -> void:
 
 
 func _refresh_header_and_tabs() -> void:
+	_sync_chapter_tabs()
+	var active_order: Array[String] = model.get_chapter_order()
+	if not (active_chapter in active_order) and not active_order.is_empty():
+		active_chapter = active_order[0]
 	var comp := model.get_completion_summary(viewer_slot)
 	var by_ch: Dictionary = comp["by_chapter"]
 	var cur_meta: Dictionary = WorldCodexModel.CHAPTER_META[active_chapter]
@@ -748,8 +743,8 @@ func _refresh_header_and_tabs() -> void:
 		_refresh_inset_summary_strip()
 	else:
 		_title_lbl.text = "Illustrated World Codex & Living Compendium"
-		_subtitle_lbl.text = "Live Chronicle: %s · %d Indexed Entries Across 6 Canonical Chapters" % [
-			cdate, int(comp["total_entries"]),
+		_subtitle_lbl.text = "Live Chronicle: %s · %d Indexed Entries Across %d Canonical Chapters" % [
+			cdate, int(comp["total_entries"]), active_order.size(),
 		]
 		_overall_tag_lbl.text = "COMPENDIUM"
 		_overall_pct_lbl.text = "%d / %d (%.1f%%)" % [
@@ -757,7 +752,7 @@ func _refresh_header_and_tabs() -> void:
 		]
 		_overall_bar.value = float(comp["completion_pct"])
 
-	for cid: String in WorldCodexModel.CHAPTER_ORDER:
+	for cid: String in active_order:
 		if not _tab_buttons.has(cid):
 			continue
 		var tb: Button = _tab_buttons[cid]
@@ -772,6 +767,33 @@ func _refresh_header_and_tabs() -> void:
 		int(cur_comp["discovered"]), int(cur_comp["total"]), float(cur_comp["completion_pct"]),
 	]
 	_chapter_bar.value = float(cur_comp["completion_pct"])
+
+
+func _sync_chapter_tabs() -> void:
+	if _tab_row == null:
+		return
+	var desired: Array[String] = model.get_chapter_order() if model != null else WorldCodexModel.CHAPTER_ORDER
+	var matches := _tab_buttons.size() == desired.size()
+	if matches:
+		for cid: String in desired:
+			if not _tab_buttons.has(cid):
+				matches = false
+				break
+	if matches:
+		return
+	_tab_buttons.clear()
+	_clear_children_immediate(_tab_row)
+	for cid: String in desired:
+		var cmeta: Dictionary = WorldCodexModel.CHAPTER_META[cid]
+		var tb := Button.new()
+		tb.name = "Tab_%s" % cid
+		tb.text = String(cmeta["short_title"])
+		tb.clip_text = true
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cid_cap := cid
+		tb.pressed.connect(func() -> void: select_chapter(cid_cap))
+		_tab_row.add_child(tb)
+		_tab_buttons[cid] = tb
 
 
 func _refresh_inset_summary_strip() -> void:
@@ -881,6 +903,27 @@ func _refresh_sub_pills() -> void:
 			_style_chrome_button(b, sub_filter == pk, 9, 6, 3)
 			b.pressed.connect(func() -> void: set_sub_filter(pk))
 			_sub_pills_box.add_child(b)
+	elif active_chapter == WorldCodexModel.CHAPTER_INSTITUTIONS:
+		lbl.text = "ORDER:"
+		for pair: Array in [
+			["", "ALL (50)"],
+			["guild", "GUILDS (6)"],
+			["college", "COLLEGES (4)"],
+			["syndicate", "SYNDICATES (3)"],
+			["ore", "ORES (7)"],
+			["law", "LAWS (4)"],
+			["road", "ROADS (8)"],
+			["breed", "BREEDS (6)"],
+			["estate", "ESTATES (3)"],
+			["press", "PRESS (5)"],
+			["merc", "MERCS (4)"],
+		]:
+			var ik := String(pair[0])
+			var b := Button.new()
+			b.text = String(pair[1])
+			_style_chrome_button(b, sub_filter == ik, 9, 6, 3)
+			b.pressed.connect(func() -> void: set_sub_filter(ik))
+			_sub_pills_box.add_child(b)
 	else:
 		lbl.text = "CHRONICLE ARMORIAL:"
 		var info := Label.new()
@@ -898,7 +941,12 @@ func _refresh_entries_and_detail() -> void:
 	}
 	if active_chapter == WorldCodexModel.CHAPTER_BIOMES and sub_filter != "":
 		extra["group"] = sub_filter
-	elif (active_chapter in [WorldCodexModel.CHAPTER_WILDLIFE, WorldCodexModel.CHAPTER_ARCANA, WorldCodexModel.CHAPTER_LANDMARKS]) and sub_filter != "":
+	elif (active_chapter in [
+		WorldCodexModel.CHAPTER_WILDLIFE,
+		WorldCodexModel.CHAPTER_ARCANA,
+		WorldCodexModel.CHAPTER_LANDMARKS,
+		WorldCodexModel.CHAPTER_INSTITUTIONS,
+	]) and sub_filter != "":
 		extra["kind"] = sub_filter
 
 	_visible_entries = model.filter_chapter(
@@ -1225,6 +1273,57 @@ func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:
 			["ROLLOUT", String(entry.get("rollout", "M9"))],
 			["CLASSIFICATION", String(entry.get("badge_primary", ""))],
 			["SPECIFICATION", String(entry.get("subtitle", ""))],
+		]
+	if chap == WorldCodexModel.CHAPTER_INSTITUTIONS:
+		var ik := String(entry.get("kind", "guild"))
+		if ik == "guild":
+			return [
+				["HALLMARK & CULTURE", "%s · %s" % [String(meta.get("hallmark_prefix", "")), WorldCodexModel._titleize_slug(String(meta.get("preferred_culture", "")))]],
+				["STAPLE WARES", String(meta.get("staple_good", "Guild Goods"))],
+				["TUITION & DUES", "Tuition %d cp · Weekly %d cp" % [int(meta.get("tuition_cp", 60)), int(meta.get("weekly_dues_cp", 20))]],
+				["UNLICENSED TARIFF", "%d cp Guild Fine" % int(meta.get("tariff_fine_cp", 120))],
+			]
+		if ik == "college":
+			return [
+				["COLLEGIUM SPECIALTY", String(meta.get("specialty", ""))],
+				["STANDING", "Orthodox Sanctioned" if bool(meta.get("orthodox_sanctioned", true)) else "Restricted / Forbidden Lore"],
+				["MOTTO", "\"%s\"" % String(meta.get("motto", ""))],
+				["SEAT ARCHETYPE", WorldCodexModel._titleize_slug(String(meta.get("diorama_id", "")))],
+			]
+		if ik == "syndicate":
+			return [
+				["UNDERWORLD CRAFT", String(meta.get("specialty", ""))],
+				["THIEVES' CANT SIGN", String(meta.get("cant_mark", ""))],
+				["FENCE CUT & TITHE", "%d%% Fence Cut · %.1f%% Tithe" % [int(meta.get("fence_cut_pct", 20)), float(int(meta.get("tithe_pct_tenths", 80))) / 10.0]],
+				["LEGAL STANDING", "Clandestine · Watch Heat Tracked"],
+			]
+		if ik == "ore":
+			return [
+				["PREFERRED STRATUM", String(meta.get("stratum_label", ""))],
+				["HOST TERRAIN", String(meta.get("terrain", ""))],
+				["ASSAY PURITY", "%d%% Base Purity · %d tons" % [int(meta.get("purity_pct", 70)), int(meta.get("reserve_tons", 40))]],
+				["VALUATION", "%d cp / ton" % int(meta.get("value_per_ton_cp", 40))],
+			]
+		if ik == "law":
+			return [
+				["JURISPRUDENCE", String(meta.get("law_label", ""))],
+				["CONSECRATION BONUS", "+%d%% Legitimacy" % int(meta.get("consecration_bonus_pct", 20))],
+				["CONTESTED CEILING", "%d%% Legitimacy Floor" % int(meta.get("contested_ceiling_pct", 72))],
+				["ARMS MARSHALLING", "Quarterly & Impaled Shields"],
+			]
+		if ik == "road":
+			var apps: Array = meta.get("approaches", []) as Array
+			return [
+				["THREAT RATING", "%d%% Corridor Danger" % int(meta.get("threat_pct", 20))],
+				["BOUNTY & TOLL", "Clear %d cp · Toll %d cp" % [int(meta.get("clear_bounty_cp", 0)), int(meta.get("base_toll_cp", 0))]],
+				["ATLAS PIN TYPE", WorldCodexModel._titleize_slug(String(meta.get("carto_pin_type", "quest")))],
+				["APPROACHES", ", ".join(apps.slice(0, 3))],
+			]
+		return [
+			["BREED CLASS", "%s · Base %d cp" % [String(meta.get("breed_class", "")), int(meta.get("base_value_cp", 600))]],
+			["SPEED & STAMINA", "Speed %d%% · Stamina %d%%" % [int(meta.get("speed_pct", 70)), int(meta.get("stamina_pct", 70))]],
+			["COURAGE & TEMPER", "Courage %d%% · Temper %d%%" % [int(meta.get("courage_pct", 70)), int(meta.get("temperament_pct", 70))]],
+			["REGISTRY", "Noble Stud & Falconry Pedigree"],
 		]
 	var b_arr: Array = meta.get("biomes", [])
 	return [
