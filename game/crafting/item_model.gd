@@ -272,6 +272,7 @@ static func create_loot_unique(
 		"ok": true,
 		"domain": "loot_unique",
 		"loot_id": loot_id,
+		"craft_key": it.craft_key,
 		"tags": loot_row.get("tags", []),
 		"uses": loot_row.get("uses", []),
 		"value": float(loot_row.get("value", 1.0)),

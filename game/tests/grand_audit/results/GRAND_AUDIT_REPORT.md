@@ -1,11 +1,11 @@
 # REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report
 
-- **Overall Verdict:** `FAIL`
-- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `8cde7163647f53cefd3649f3b8e20d128fe6aed5dcb6b304edf3f54097322b61`
-- **Gates Executed:** `30` (`28` passed prior to export, `1` failed)
+- **Overall Verdict:** `PASS`
+- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `4545f161b9ee1e6ede068f65d700e95bff2e107fdde257fe91c6eb6f8c469b6d`
+- **Gates Executed:** `30` (`29` passed prior to export, `0` failed)
 - **Orphan Node Delta:** `0` (`start=0`, `end=0`)
 - **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `507` Codex Entries · `3` Themes · `4` Playable Worlds · `14`-Day Multi-System Soak · `2P` Co-op Lockstep · `Format-3 RLMSAVE`
-- **Static Production Scan:** `420` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
+- **Static Production Scan:** `444` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
 
 ## Gate-by-Gate Scorecard (G01..G29 + G30 Export)
 
@@ -35,15 +35,13 @@
 | `G22` | Pillar 3 | **PASS** | VoxelBreachSim trebuchet breach on real M8 curtain_wall: grounded rubble, 0 floaters & VOXD deltas | removed=20850 rubble=1744 floaters=0 voxd=21244 |
 | `G23` | Pillar 3 | **PASS** | PostM14Session + Steampunk Pack #3 (3 themes, 21 ops, live steam torque) + M13 Depth (2P isolated) | themes=3 ops=21 torque=113166 tax_err=0 |
 | `G24` | Pillar 3 | **PASS** | M14 (AdaptiveMusic + 15/15 WCAG/CVD Accessibility + MinSpec) & 2P Co-op Lockstep (15%% loss convergence) | a11y_skins=15/15 minspec=true coop_match=true sha=2876d6412d62 |
-| `G25` | Pillar 4 | **PASS** | Unified Format-3 .rlmsav packs Chronicle + LDGR + PLYR + TRVL + BUBL (+ validated END_ trailer) with 0 collisions | fmt=v3 chunks=21 bytes=1016393 |
-| `G26` | Pillar 4 | **FAIL** | Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels | systems_matched=8/9 i64=true mismatches=["ledger_s0(54469dd263!=debfd6df15)"] / REAL BUG: ItemModel.from_dict (game/crafting/item_model.gd:579) injects craft_profile['craft_key'] missing from ItemModel.create_loot_unique (item_model.gd:271-278) on ["Frostquenched Cinderfang Blade of Fenilias(loot_unique)"]; 2nd_rt_idempotent=true |
+| `G25` | Pillar 4 | **PASS** | Unified Format-3 .rlmsav packs Chronicle + LDGR + PLYR + TRVL + BUBL (+ validated END_ trailer) with 0 collisions | fmt=v3 chunks=21 bytes=1016433 |
+| `G26` | Pillar 4 | **PASS** | Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels | systems_matched=9/9 i64=true mismatches=[] |
 | `G27` | Pillar 4 | **PASS** | Tamper rejection: bad magic, 1-bit header flip, 1-bit payload CRC flip & truncation strictly rejected | codes=[magic, header_crc, chunk_crc, truncated] |
-| `G28` | Pillar 5 | **PASS** | Codebase-wide static integrity: 0 raw keys (420 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
+| `G28` | Pillar 5 | **PASS** | Codebase-wide static integrity: 0 raw keys (444 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
 | `G29` | Pillar 5 | **PASS** | Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked | orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true |
-| `G30` | Pillar 5 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`8cde7163647f53ce` |
+| `G30` | Pillar 5 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`4545f161b9ee1e6e` |
 
 ## Findings & Cross-System Anomalies
 
 - **[LOW] [AUDIT_NOTE]** Standalone SoundBank.apply_prefs() / SpatialAcousticsDirector._apply_bus_gain() / AdaptiveMusicDirector._apply_bus_gain() unmute Master bus 0 under --headless when audio.master_volume > 0 (WorldHudOrchestrator explicitly wraps around this in live scenes). -- game/audio/sound_bank.gd:239, game/audio/soundscape/spatial_acoustics_director.gd:593, game/polish/adaptive_music.gd:302
-- **[MEDIUM] [AUDIT_NOTE]** Cross-system Format-3 save/reload hash divergence on loot_unique items (BossEncounterSim relics): ItemModel.create_loot_unique omits 'craft_key' from craft_profile, whereas ItemModel.from_dict unconditionally sets it.craft_profile['craft_key'] = it.craft_key on reload, mutating ItemLedger.slot_hash(0) on first save/reload (2nd round-trip is idempotent=true; all semantic relic fields preserved). Affected: ["Frostquenched Cinderfang Blade of Fenilias(loot_unique)"]. Fix: initialize 'craft_key': it.craft_key in create_loot_unique or guard line 579. -- game/crafting/item_model.gd:271-278 & game/crafting/item_model.gd:579
-- **[HIGH] [G26]** Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels -- systems_matched=8/9 i64=true mismatches=["ledger_s0(54469dd263!=debfd6df15)"] | REAL BUG: ItemModel.from_dict (game/crafting/item_model.gd:579) injects craft_profile['craft_key'] missing from ItemModel.create_loot_unique (item_model.gd:271-278) on ["Frostquenched Cinderfang Blade of Fenilias(loot_unique)"]; 2nd_rt_idempotent=true

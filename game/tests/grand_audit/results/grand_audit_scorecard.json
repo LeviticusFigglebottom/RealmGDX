@@ -7,21 +7,6 @@
       "pillar": "Pillar 3",
       "severity": "LOW",
       "title": "Standalone SoundBank.apply_prefs() / SpatialAcousticsDirector._apply_bus_gain() / AdaptiveMusicDirector._apply_bus_gain() unmute Master bus 0 under --headless when audio.master_volume > 0 (WorldHudOrchestrator explicitly wraps around this in live scenes)."
-    },
-    {
-      "detail": "game/crafting/item_model.gd:271-278 & game/crafting/item_model.gd:579",
-      "gate_id": "AUDIT_NOTE",
-      "location": "game/crafting/item_model.gd:271-278 & game/crafting/item_model.gd:579",
-      "pillar": "Pillar 4",
-      "severity": "MEDIUM",
-      "title": "Cross-system Format-3 save/reload hash divergence on loot_unique items (BossEncounterSim relics): ItemModel.create_loot_unique omits 'craft_key' from craft_profile, whereas ItemModel.from_dict unconditionally sets it.craft_profile['craft_key'] = it.craft_key on reload, mutating ItemLedger.slot_hash(0) on first save/reload (2nd round-trip is idempotent=true; all semantic relic fields preserved). Affected: [\"Frostquenched Cinderfang Blade of Fenilias(loot_unique)\"]. Fix: initialize 'craft_key': it.craft_key in create_loot_unique or guard line 579."
-    },
-    {
-      "detail": "systems_matched=8/9 i64=true mismatches=[\"ledger_s0(54469dd263!=debfd6df15)\"] | REAL BUG: ItemModel.from_dict (game/crafting/item_model.gd:579) injects craft_profile['craft_key'] missing from ItemModel.create_loot_unique (item_model.gd:271-278) on [\"Frostquenched Cinderfang Blade of Fenilias(loot_unique)\"]; 2nd_rt_idempotent=true",
-      "gate_id": "G26",
-      "pillar": "Pillar 4",
-      "severity": "HIGH",
-      "title": "Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels"
     }
   ],
   "gates": [
@@ -194,16 +179,16 @@
       "title": "M14 (AdaptiveMusic + 15/15 WCAG/CVD Accessibility + MinSpec) & 2P Co-op Lockstep (15%% loss convergence)"
     },
     {
-      "detail": "fmt=v3 chunks=21 bytes=1016393",
+      "detail": "fmt=v3 chunks=21 bytes=1016433",
       "id": "G25",
       "ok": true,
       "pillar": "Pillar 4",
       "title": "Unified Format-3 .rlmsav packs Chronicle + LDGR + PLYR + TRVL + BUBL (+ validated END_ trailer) with 0 collisions"
     },
     {
-      "detail": "systems_matched=8/9 i64=true mismatches=[\"ledger_s0(54469dd263!=debfd6df15)\"] | REAL BUG: ItemModel.from_dict (game/crafting/item_model.gd:579) injects craft_profile['craft_key'] missing from ItemModel.create_loot_unique (item_model.gd:271-278) on [\"Frostquenched Cinderfang Blade of Fenilias(loot_unique)\"]; 2nd_rt_idempotent=true",
+      "detail": "systems_matched=9/9 i64=true mismatches=[]",
       "id": "G26",
-      "ok": false,
+      "ok": true,
       "pillar": "Pillar 4",
       "title": "Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels"
     },
@@ -219,7 +204,7 @@
       "id": "G28",
       "ok": true,
       "pillar": "Pillar 5",
-      "title": "Codebase-wide static integrity: 0 raw keys (420 prod files), 0 singletons, 0 violations in grand_audit/**"
+      "title": "Codebase-wide static integrity: 0 raw keys (444 prod files), 0 singletons, 0 violations in grand_audit/**"
     },
     {
       "detail": "orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true",
@@ -229,16 +214,16 @@
       "title": "Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked"
     }
   ],
-  "gates_failed_prior": 1,
-  "gates_passed_prior": 28,
+  "gates_failed_prior": 0,
+  "gates_passed_prior": 29,
   "gates_total": 30,
-  "grand_audit_digest": "8cde7163647f53cefd3649f3b8e20d128fe6aed5dcb6b304edf3f54097322b61",
+  "grand_audit_digest": "4545f161b9ee1e6ede068f65d700e95bff2e107fdde257fe91c6eb6f8c469b6d",
   "metrics": {
     "biomes_verified": 37,
     "codex_menu_entries": 507,
     "codex_soak_entries": 501,
     "playable_worlds_verified": 4,
-    "prod_gd_scanned": 420,
+    "prod_gd_scanned": 444,
     "prod_raw_key_hits": 0,
     "prod_singleton_hits": 0,
     "soak_days": 14,
@@ -248,5 +233,5 @@
   },
   "orphan_delta": 0,
   "schema": "realmgdx.grand_audit_scorecard/1",
-  "status": "FAIL"
+  "status": "PASS"
 }
