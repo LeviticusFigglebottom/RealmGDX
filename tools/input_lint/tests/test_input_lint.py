@@ -413,7 +413,7 @@ def test_repo_actions_table_valid_and_covers_game_and_hamlet(tmp_path):
     assert "game/scenes/inn/pause_menu.gd" not in hit_files
     assert "game/scenes/hamlet/hamlet_demo.gd" not in hit_files
     assert "game/scenes/hamlet/hamlet_pause_menu.gd" not in hit_files
+    assert "game/dialogue/ui/dialogue_panel.gd" not in hit_files
     assert "spikes/hamlet/scenes/hamlet_demo.gd" in hit_files
-    assert "game/dialogue/ui/dialogue_panel.gd" in hit_files
     assert "spikes/hamlet/scenes/hamlet_pause_menu.gd" in hit_files
     assert not any("/tests/" in f for f in hit_files)
