@@ -1,0 +1,49 @@
+{
+  "format": "realm-ui-skin/1",
+  "schema_version": 1,
+  "id": "fenfolk",
+  "display_name": "Fenfolk",
+  "scope": "culture",
+  "register": "dark",
+  "ground": {
+    "group": "linen",
+    "shade_index": 0,
+    "hex": "#e2d6ba"
+  },
+  "ink": {
+    "group": "black",
+    "shade_index": 2,
+    "hex": "#171412"
+  },
+  "ink_muted": {
+    "group": "woad",
+    "shade_index": 2,
+    "hex": "#2c4466"
+  },
+  "accent": {
+    "group": "woad",
+    "shade_index": 1,
+    "hex": "#3a5680"
+  },
+  "metal": {
+    "group": "iron",
+    "shade_index": 0,
+    "hex": "#3a3a3c"
+  },
+  "material": {
+    "kind": "ledger",
+    "grain": "fibre",
+    "noise_opacity": 0.08
+  },
+  "frame_kind": "double_rule",
+  "corner_ornament": "ledger_margin",
+  "radius": 0,
+  "margin_px": 28,
+  "upright_text": true,
+  "display_font": "res://fonts/Grenze-SemiBold.ttf",
+  "body_font": "res://fonts/EBGaramond-Regular.ttf",
+  "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+  "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+  "label_font": "res://fonts/Cinzel-Regular.ttf",
+  "motif_note": "Stark ruled dike-reeve ledger paper, soot ink, cold woad accounting lines, and wax seal."
+}
