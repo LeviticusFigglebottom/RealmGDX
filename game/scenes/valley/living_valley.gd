@@ -85,6 +85,7 @@ var atmosphere_rig: AtmosphereRig = null
 var _hamlet_idx := 0
 var _in_dungeon := false
 var _dark_dread_override := false
+var _last_near_hearth := false
 var _last_deed := "burn_granary"
 var _ready_done := false
 var _torn_down := false
@@ -448,17 +449,30 @@ func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
 		tel = atmosphere_rig.apply_snapshot(snap, rig_opts)
 
 	var cal_extra := _current_calendar_weather_extra()
-	if hud_orchestrator != null and session.chronicle != null:
-		hud_orchestrator.update_calendar_from_chronicle(
-			session.chronicle,
-			"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
-			cal_extra
+	var ac_state: Dictionary = {}
+	if hud_orchestrator != null:
+		if session.chronicle != null:
+			hud_orchestrator.update_calendar_from_chronicle(
+				session.chronicle,
+				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
+				cal_extra
+			)
+		var near_h := false
+		if (not _in_dungeon) and player_actor != null and is_instance_valid(player_actor) and world != null:
+			var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
+			near_h = player_actor.global_position.distance_to(hearth_w) < 4.5
+		_last_near_hearth = near_h
+		var ac_preset: StringName = SpatialAcousticsDirector.PRESET_UNDERDEEP_CRYPT if _in_dungeon else (
+			SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR if near_h else &""
 		)
+		var ac_res := hud_orchestrator.sync_soundscape_from_weather(target_biome, ac_preset, near_h, _ready_done)
+		ac_state = ac_res.get("state", {}) as Dictionary
 	return {
 		"ok": true,
 		"snapshot": snap,
 		"rig_telemetry": tel,
 		"calendar_extra": cal_extra,
+		"soundscape_state": ac_state,
 	}
 
 
@@ -472,6 +486,7 @@ func set_live_weather(mode_raw: String) -> Dictionary:
 	var applied := apply_live_weather_to_scene()
 	res["rig_telemetry"] = applied.get("rig_telemetry", {})
 	res["calendar_extra"] = applied.get("calendar_extra", {})
+	res["soundscape_state"] = applied.get("soundscape_state", {})
 	if hud != null:
 		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 	return res
@@ -694,6 +709,9 @@ func _bind_hud_orchestrator() -> void:
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
 		"sound_bank": sound_bank,
+		"caption_strip": caption_strip,
+		"biome_id": "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome()),
+		"has_hearth": _last_near_hearth,
 		"theme_id": active_theme_id,
 		"theme_registry": theme_registry,
 		"m9_world": session.m9_world,
@@ -897,6 +915,15 @@ func _process(dt: float) -> void:
 				"ambient_temp_c": amb_temp,
 				"near_hearth": near_h,
 			})
+		if near_h != _last_near_hearth:
+			_last_near_hearth = near_h
+			if hud_orchestrator != null:
+				hud_orchestrator.sync_soundscape_from_weather(
+					"",
+					SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR if near_h else &"",
+					near_h,
+					true
+				)
 	world.pump_streamer(1, 2000)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -922,6 +949,11 @@ func _process(dt: float) -> void:
 				_current_calendar_weather_extra()
 			)
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.25)
+			if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
+				var was_m := AudioServer.is_bus_mute(0)
+				hud_orchestrator.acoustics_director.tick(0.25)
+				if was_m or DisplayServer.get_name() == "headless":
+					AudioServer.set_bus_mute(0, true)
 
 
 func toggle_camera_view() -> void:
@@ -944,7 +976,12 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var pause_open := pause_menu != null and pause_menu.visible
 	var valley_overlay_open := hud != null and hud.is_any_overlay_open()
 	var photo_open := hud_orchestrator != null and hud_orchestrator.is_photo_mode_open()
-	var orch_modal_open := hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open() or photo_open)
+	var codex_open := hud_orchestrator != null and hud_orchestrator.is_codex_open()
+	var notice_open := hud_orchestrator != null and hud_orchestrator.is_notice_board_open()
+	var orch_modal_open := hud_orchestrator != null and (
+		hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()
+		or photo_open or codex_open or notice_open
+	)
 	var any_modal := pause_open or valley_overlay_open or orch_modal_open
 
 	if hud != null:
@@ -956,7 +993,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 		if hud_orchestrator.notice_toast_bar != null:
 			hud_orchestrator.notice_toast_bar.set_suppressed(valley_overlay_open or hud_orchestrator.is_hud_suppressed())
 		if hud_orchestrator.screens_host != null:
-			hud_orchestrator.screens_host.input_enabled = (not pause_open) and (not valley_overlay_open) and (not hud_orchestrator.is_dev_console_open()) and (not photo_open)
+			hud_orchestrator.screens_host.input_enabled = (
+				(not pause_open) and (not valley_overlay_open)
+				and (not hud_orchestrator.is_dev_console_open())
+				and (not photo_open) and (not codex_open) and (not notice_open)
+			)
 
 	if caption_strip != null:
 		caption_strip.set_suppressed(pause_open or photo_open)
@@ -974,7 +1015,11 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 func _on_orchestrator_modal_state_changed(sl: int, _state: Dictionary) -> void:
 	if sl != local_slot:
 		return
-	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open() or hud_orchestrator.is_photo_mode_open()):
+	if hud_orchestrator != null and (
+		hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()
+		or hud_orchestrator.is_photo_mode_open() or hud_orchestrator.is_codex_open()
+		or hud_orchestrator.is_notice_board_open()
+	):
 		if hud != null and hud.is_any_overlay_open():
 			hud.close_all_overlays()
 	sync_modal_input_state(true)
@@ -1018,12 +1063,50 @@ func action_open_realm_hub(screen_id: StringName = &"journal") -> bool:
 	return ok
 
 
+func action_open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.open_codex(chapter_id, skin_id)
+	sync_modal_input_state(true)
+	return res
+
+
+func action_close_codex() -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.close_codex()
+	sync_modal_input_state(true)
+	return res
+
+
+func action_open_notice_board(contract_id: int = 0) -> Dictionary:
+	if hud != null and hud.is_any_overlay_open():
+		hud.close_all_overlays()
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.open_notice_board(contract_id)
+	sync_modal_input_state(true)
+	return res
+
+
+func action_close_notice_board() -> Dictionary:
+	if hud_orchestrator == null:
+		return {"ok": false, "error": "hud_orchestrator unavailable"}
+	var res := hud_orchestrator.close_notice_board()
+	sync_modal_input_state(true)
+	return res
+
+
 func action_toggle_book() -> void:
 	if hud == null:
 		return
-	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
 	hud.toggle_chronicle_book(session)
 	sync_modal_input_state(true)
 
@@ -1031,9 +1114,11 @@ func action_toggle_book() -> void:
 func action_toggle_worldline() -> void:
 	if hud == null:
 		return
-	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
 	hud.toggle_worldline(session, _last_deed)
 	sync_modal_input_state(true)
 
@@ -1041,9 +1126,11 @@ func action_toggle_worldline() -> void:
 func action_toggle_map() -> void:
 	if hud == null:
 		return
-	if hud_orchestrator != null and (hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()):
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		hud_orchestrator.close_screens()
 		hud_orchestrator.set_dev_console_open(false)
+		hud_orchestrator.close_codex()
+		hud_orchestrator.close_notice_board()
 	hud.toggle_local_map(session)
 	sync_modal_input_state(true)
 
