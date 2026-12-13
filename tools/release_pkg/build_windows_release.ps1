@@ -1,0 +1,346 @@
+<#
+.SYNOPSIS
+    One-click Windows x86_64 standalone release packager for RealmGDX.
+
+.DESCRIPTION
+    1. Runs tools/release_pkg/verify_release_readiness.py --root <repo> --strict.
+    2. Locates Godot 4.8+ and verifies Windows export templates are installed
+       (printing exact install instructions if templates are absent).
+    3. Runs Godot headless import + export (--export-release when all release
+       GDExtension DLLs are present, or --export-debug fallback when only
+       template_debug DLLs are checked in unless -StrictReleaseDll is set).
+    4. Copies sibling runtime data/ directory, native C++ GDExtension DLLs
+       (chronicle*.dll and realm_voxel*.dll), and optional CREDITS.md alongside
+       RealmGDX.exe.
+    5. Writes deterministic SHA-256 MANIFEST.sha256 and verifies every staged
+       artifact and checksum.
+    6. Optionally creates a distributable ZIP archive when -Zip is supplied.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1
+    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Zip
+    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Mode debug -Zip
+#>
+[CmdletBinding()]
+param(
+    [string]$RepoRoot = "",
+    [string]$GodotExe = "",
+    [string]$PythonExe = "python",
+    [string]$OutDir = "",
+    [string]$PresetName = "Windows Desktop",
+    [ValidateSet("release", "debug")]
+    [string]$Mode = "release",
+    [switch]$StrictReleaseDll,
+    [switch]$SkipVerify,
+    [switch]$Zip
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+function Resolve-RepoRoot {
+    param([string]$Requested)
+    if ($Requested -and $Requested.Trim() -ne "") {
+        return (Resolve-Path -LiteralPath $Requested).Path
+    }
+    return (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..\..")).Path
+}
+
+function Resolve-GodotExecutable {
+    param([string]$Requested)
+    if ($Requested -and $Requested.Trim() -ne "") {
+        if (-not (Test-Path -LiteralPath $Requested)) {
+            throw "Godot executable not found at: $Requested"
+        }
+        return (Resolve-Path -LiteralPath $Requested).Path
+    }
+    if ($env:GODOT_EXE -and (Test-Path -LiteralPath $env:GODOT_EXE)) {
+        return (Resolve-Path -LiteralPath $env:GODOT_EXE).Path
+    }
+    foreach ($cmdName in @("godot4", "godot", "Godot_v4.8-beta5_win64_console.exe")) {
+        $cmd = Get-Command $cmdName -ErrorAction SilentlyContinue
+        if ($cmd) {
+            return $cmd.Source
+        }
+    }
+    $toolsGlob = Join-Path $env:USERPROFILE "Tools\godot-*\Godot*_win64_console.exe"
+    $found = @(Get-ChildItem -Path $toolsGlob -ErrorAction SilentlyContinue | Sort-Object FullName -Descending)
+    if ($found.Count -gt 0) {
+        return $found[0].FullName
+    }
+    throw "Could not locate Godot 4.8 executable. Pass -GodotExe <path> or set `$env:GODOT_EXE."
+}
+
+function Get-TemplateDirName {
+    param([string]$VersionString)
+    # Example: "4.8.beta5.official.a661dfdbc" -> "4.8.beta5"
+    # Example: "4.8.1.stable.official.abc123" -> "4.8.1.stable"
+    $trimmed = $VersionString.Trim()
+    if ($trimmed -match "^([0-9]+\.[0-9]+(?:\.[0-9]+)?\.[a-zA-Z0-9_-]+)\.(?:official|custom|mono)") {
+        return $Matches[1]
+    }
+    $parts = $trimmed.Split(".")
+    if ($parts.Count -ge 3) {
+        return ($parts[0..2] -join ".")
+    }
+    return $trimmed
+}
+
+function Get-MissingReleaseDlls {
+    param([string]$GameDir)
+    $missing = @()
+    $extFiles = @(Get-ChildItem -LiteralPath $GameDir -Filter "*.gdextension" -File -ErrorAction SilentlyContinue)
+    foreach ($ef in $extFiles) {
+        $lines = Get-Content -LiteralPath $ef.FullName -Encoding UTF8
+        foreach ($line in $lines) {
+            if ($line -match '^\s*windows\.release\.x86_64\s*=\s*"res://([^"]+)"') {
+                $rel = $Matches[1].Replace("/", "\")
+                $disk = Join-Path $GameDir $rel
+                if (-not (Test-Path -LiteralPath $disk)) {
+                    $missing += [PSCustomObject]@{
+                        Extension = $ef.Name
+                        ResPath   = "res://$($Matches[1])"
+                        DiskPath  = $disk
+                    }
+                }
+            }
+        }
+    }
+    return $missing
+}
+
+function Write-Sha256Manifest {
+    param(
+        [string]$StageDir,
+        [string]$ManifestPath
+    )
+    $stageRoot = (Resolve-Path -LiteralPath $StageDir).Path
+    $files = @(Get-ChildItem -LiteralPath $stageRoot -Recurse -File |
+        Where-Object { $_.FullName -ne $ManifestPath } |
+        Sort-Object { $_.FullName.Substring($stageRoot.Length + 1).Replace("\", "/") })
+
+    $lines = New-Object System.Collections.Generic.List[string]
+    foreach ($f in $files) {
+        $rel = $f.FullName.Substring($stageRoot.Length + 1).Replace("\", "/")
+        $hash = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+        $lines.Add("$hash  $rel")
+    }
+    [System.IO.File]::WriteAllLines($ManifestPath, $lines, (New-Object System.Text.UTF8Encoding($false)))
+    return $lines.Count
+}
+
+function Test-Sha256Manifest {
+    param(
+        [string]$StageDir,
+        [string]$ManifestPath
+    )
+    $stageRoot = (Resolve-Path -LiteralPath $StageDir).Path
+    $entries = Get-Content -LiteralPath $ManifestPath -Encoding UTF8
+    $checked = 0
+    foreach ($line in $entries) {
+        if (-not $line -or $line.Trim() -eq "") { continue }
+        if ($line -notmatch "^([0-9a-f]{64})  (.+)$") {
+            throw "Malformed MANIFEST.sha256 line: $line"
+        }
+        $expectedHash = $Matches[1]
+        $rel = $Matches[2]
+        $target = Join-Path $stageRoot ($rel.Replace("/", "\"))
+        if (-not (Test-Path -LiteralPath $target)) {
+            throw "Manifest entry missing on disk: $rel"
+        }
+        $actualHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+        if ($actualHash -ne $expectedHash) {
+            throw "SHA-256 mismatch for ${rel}: expected $expectedHash, got $actualHash"
+        }
+        $checked++
+    }
+    return $checked
+}
+
+# -----------------------------------------------------------------------------
+# 1. Resolve paths and run packaging readiness verification
+# -----------------------------------------------------------------------------
+$root = Resolve-RepoRoot -Requested $RepoRoot
+$gameDir = Join-Path $root "game"
+$dataDir = Join-Path $root "data"
+$verifier = Join-Path $root "tools\release_pkg\verify_release_readiness.py"
+
+if (-not $OutDir -or $OutDir.Trim() -eq "") {
+    $OutDir = Join-Path $root "dist\windows"
+}
+
+Write-Host "=== RealmGDX Windows Release Packager ==="
+Write-Host "RepoRoot   : $root"
+Write-Host "OutDir     : $OutDir"
+Write-Host "PresetName : $PresetName"
+Write-Host "Mode       : $Mode"
+
+if (-not $SkipVerify) {
+    Write-Host ""
+    Write-Host "[1/6] Verifying release packaging readiness..."
+    & $PythonExe -B $verifier --root $root --strict
+    if ($LASTEXITCODE -ne 0) {
+        throw "verify_release_readiness.py failed with exit code $LASTEXITCODE. Fix reported errors before packaging."
+    }
+} else {
+    Write-Host "[1/6] Skipping verify_release_readiness.py (-SkipVerify supplied)."
+}
+
+# -----------------------------------------------------------------------------
+# 2. Locate Godot binary & verify Windows export templates
+# -----------------------------------------------------------------------------
+Write-Host ""
+Write-Host "[2/6] Checking Godot executable and Windows export templates..."
+$godot = Resolve-GodotExecutable -Requested $GodotExe
+$godotVerRaw = (& $godot --version 2>&1 | Select-Object -First 1)
+$godotVer = "$godotVerRaw".Trim()
+$tmplDirName = Get-TemplateDirName -VersionString $godotVer
+$tmplBase = Join-Path $env:APPDATA "Godot\export_templates\$tmplDirName"
+
+Write-Host "Godot      : $godot"
+Write-Host "Version    : $godotVer (template folder: $tmplDirName)"
+
+$effectiveMode = $Mode
+$missingReleaseDlls = @(Get-MissingReleaseDlls -GameDir $gameDir)
+if ($effectiveMode -eq "release" -and $missingReleaseDlls.Count -gt 0) {
+    foreach ($m in $missingReleaseDlls) {
+        Write-Warning "Release GDExtension DLL missing for $($m.Extension): $($m.ResPath)"
+    }
+    if ($StrictReleaseDll) {
+        throw "StrictReleaseDll set and one or more windows.release.x86_64 GDExtension DLLs are missing. Build release GDExtension DLLs first (e.g., scons target=template_release arch=x86_64)."
+    }
+    Write-Warning "Falling back to --export-debug template so the staged binary loads the checked-in template_debug DLLs cleanly."
+    Write-Warning "To build a pure release GDExtension DLL for realm_voxel, compile gdx/ with target=template_release and re-run with -Mode release -StrictReleaseDll."
+    $effectiveMode = "debug"
+}
+
+$neededTemplateExe = if ($effectiveMode -eq "release") { "windows_release_x86_64.exe" } else { "windows_debug_x86_64.exe" }
+$templatePath = Join-Path $tmplBase $neededTemplateExe
+
+if (-not (Test-Path -LiteralPath $templatePath)) {
+    Write-Host ""
+    Write-Host "ERROR: Godot Windows export template not found:" -ForegroundColor Red
+    Write-Host "  Expected: $templatePath" -ForegroundColor Yellow
+    Write-Host ""
+    Write-Host "Install matching Godot $tmplDirName export templates via EITHER:" -ForegroundColor Cyan
+    Write-Host "  Option A (Godot Editor UI): Editor -> Manage Export Templates -> Download and Install ($tmplDirName)"
+    Write-Host "  Option B (PowerShell CLI):"
+    $tpzName = "Godot_v$($tmplDirName -replace '\.', '-', 0)_export_templates.tpz"
+    Write-Host "    New-Item -ItemType Directory -Force -Path `"$tmplBase`""
+    Write-Host "    # Download the official .tpz for Godot $tmplDirName from https://godotengine.org/download/archive/ or GitHub Releases:"
+    Write-Host "    #   Expand-Archive -Path Godot_v<version>_export_templates.tpz -DestinationPath `"$env:TEMP\godot_tpz`" -Force"
+    Write-Host "    #   Copy-Item `"$env:TEMP\godot_tpz\templates\*`" `"$tmplBase`" -Force"
+    exit 2
+}
+
+Write-Host "Template   : $templatePath (OK)"
+
+# -----------------------------------------------------------------------------
+# 3. Clean staging directory, import project, and run Godot export
+# -----------------------------------------------------------------------------
+Write-Host ""
+Write-Host "[3/6] Importing project resources and exporting Windows package ($effectiveMode)..."
+if (Test-Path -LiteralPath $OutDir) {
+    Remove-Item -LiteralPath $OutDir -Recurse -Force
+}
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+
+& $godot --headless --import --path $gameDir
+if ($LASTEXITCODE -ne 0) {
+    throw "Godot --headless --import failed with exit code $LASTEXITCODE"
+}
+
+$exePath = Join-Path $OutDir "RealmGDX.exe"
+if ($effectiveMode -eq "release") {
+    & $godot --headless --path $gameDir --export-release $PresetName $exePath
+} else {
+    & $godot --headless --path $gameDir --export-debug $PresetName $exePath
+}
+if ($LASTEXITCODE -ne 0) {
+    throw "Godot --export-$effectiveMode failed with exit code $LASTEXITCODE"
+}
+
+# -----------------------------------------------------------------------------
+# 4. Stage sibling data/, native C++ GDExtension DLLs, and CREDITS.md
+# -----------------------------------------------------------------------------
+Write-Host ""
+Write-Host "[4/6] Staging sibling data/, native GDExtension DLLs, and CREDITS.md..."
+$stagedData = Join-Path $OutDir "data"
+Copy-Item -LiteralPath $dataDir -Destination $stagedData -Recurse -Force
+
+# Remove any transient cache/temp files from staged data/
+Get-ChildItem -LiteralPath $stagedData -Recurse -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.Name -eq "__pycache__" -or $_.Extension -in @(".pyc", ".tmp") } |
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
+# Ensure native C++ Chronicle and realm_voxel DLLs are present beside RealmGDX.exe
+$binDir = Join-Path $gameDir "bin"
+$dllFiles = @(Get-ChildItem -LiteralPath $binDir -Filter "*.dll" -File -ErrorAction SilentlyContinue)
+foreach ($dll in $dllFiles) {
+    $destDll = Join-Path $OutDir $dll.Name
+    if (-not (Test-Path -LiteralPath $destDll)) {
+        Copy-Item -LiteralPath $dll.FullName -Destination $destDll -Force
+    }
+}
+
+$creditsSrc = Join-Path $root "CREDITS.md"
+if (Test-Path -LiteralPath $creditsSrc) {
+    Copy-Item -LiteralPath $creditsSrc -Destination (Join-Path $OutDir "CREDITS.md") -Force
+}
+
+# -----------------------------------------------------------------------------
+# 5. Generate SHA-256 MANIFEST.sha256
+# -----------------------------------------------------------------------------
+Write-Host ""
+Write-Host "[5/6] Writing deterministic SHA-256 MANIFEST.sha256..."
+$manifestPath = Join-Path $OutDir "MANIFEST.sha256"
+$manifestCount = Write-Sha256Manifest -StageDir $OutDir -ManifestPath $manifestPath
+Write-Host "Manifest entries written: $manifestCount"
+
+# -----------------------------------------------------------------------------
+# 6. Verify staged directory and optionally archive to ZIP
+# -----------------------------------------------------------------------------
+Write-Host ""
+Write-Host "[6/6] Verifying staged release directory and checksums..."
+$requiredStaged = @(
+    "RealmGDX.exe",
+    "RealmGDX.pck",
+    "MANIFEST.sha256",
+    "data\config\schema.json",
+    "data\config\client_prefs.json",
+    "data\input\actions.json",
+    "data\surfacing\channels.json",
+    "data\themes\fantasy\ui\neutral.json"
+)
+foreach ($rel in $requiredStaged) {
+    $full = Join-Path $OutDir $rel
+    if (-not (Test-Path -LiteralPath $full)) {
+        throw "Staged release verification failed: missing $rel"
+    }
+    if ((Get-Item -LiteralPath $full).Length -le 0) {
+        throw "Staged release verification failed: empty file $rel"
+    }
+}
+
+$stagedChronicle = @(Get-ChildItem -LiteralPath $OutDir -Filter "chronicle*.dll" -File)
+if ($stagedChronicle.Count -eq 0) {
+    throw "Staged release verification failed: missing chronicle*.dll alongside RealmGDX.exe"
+}
+
+$verifiedCount = Test-Sha256Manifest -StageDir $OutDir -ManifestPath $manifestPath
+Write-Host "Verified $verifiedCount/$manifestCount SHA-256 manifest entries cleanly."
+
+if ($Zip) {
+    $zipDir = Split-Path -Parent $OutDir
+    $zipPath = Join-Path $zipDir "RealmGDX-windows-x86_64.zip"
+    if (Test-Path -LiteralPath $zipPath) {
+        Remove-Item -LiteralPath $zipPath -Force
+    }
+    Compress-Archive -Path (Join-Path $OutDir "*") -DestinationPath $zipPath -CompressionLevel Optimal
+    $zipSizeMb = [math]::Round(((Get-Item -LiteralPath $zipPath).Length / 1MB), 2)
+    Write-Host "Archive    : $zipPath ($zipSizeMb MB)"
+}
+
+Write-Host ""
+Write-Host "WINDOWS RELEASE PACKAGE READY: $OutDir (mode=$effectiveMode, files=$verifiedCount)"
+exit 0
