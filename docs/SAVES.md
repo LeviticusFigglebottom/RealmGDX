@@ -342,6 +342,7 @@ folders) to a chunk.
 | `game/progression/progression_world.gd` | `PROG` | mixed | per-slot skills/companions/deeds/reputation + shared council votes (255) |
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`) |
+| `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |

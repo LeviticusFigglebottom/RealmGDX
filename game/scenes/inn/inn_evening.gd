@@ -31,6 +31,10 @@ const MenuT := preload("res://scenes/inn/pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
 const ProcessPriorityT := preload("res://core/process_priority.gd")
 const DataRootT := preload("res://core/data_root.gd")
+const WorldHudT := preload("res://ui/world_hud_orchestrator.gd")
+const SoundBankT := preload("res://audio/sound_bank.gd")
+const AudioBridgeT := preload("res://audio/world_audio_bridge.gd")
+const CaptionStripT := preload("res://audio/caption_strip.gd")
 
 const REGION_LO := Vector3i(112, 40, 384)
 const REGION_HI := Vector3i(368, 176, 600)      # exclusive; includes the inn ceiling, so the region bakes enclosed
@@ -90,10 +94,58 @@ var menu
 var prefs
 var input_binder: InputBinder
 var panel: DialoguePanel
+var sound_bank: SoundBank
+var audio_bridge: WorldAudioBridge
+var caption_layer: CanvasLayer
+var caption_strip: CaptionStrip
+var world_hud: WorldHudOrchestrator
+var notice_feed: NoticeFeed
+var game_session: GameSession
+var autosave_manager: AutosaveManager
+var quest_log: PlayerQuestLog
+var item_ledger: ItemLedger
+var crafting_data: CraftingData
+var saves_root := AutosaveManager.DEFAULT_SAVES_ROOT
+var world_id := "sunken_flagon_inn"
+var auto_save_timer_enabled := true
+var last_quicksave_result: Dictionary = {}
+var last_quickload_result: Dictionary = {}
 var spell := 0
 var strong_door := {}
 var load_ms := {}
 var _region_ms := 0
+var _inn_save_adapter: _InnSaveAdapter
+var _last_calendar_tick := -1
+var _world_modal_suppressed := false
+var _help_before_world_modal := false
+var _torn_down := false
+
+
+class _InnSaveAdapter extends RefCounted:
+	var _scene_ref: WeakRef
+
+	func _init(p_scene: Node) -> void:
+		_scene_ref = weakref(p_scene)
+
+	func save_chunk_tag() -> String:
+		return "BUBL"
+
+	func save_section_tag() -> String:
+		return "PSTR"
+
+	func to_dict() -> Dictionary:
+		var sc: Node = _scene_ref.get_ref()
+		if sc == null or not is_instance_valid(sc):
+			return {}
+		return sc._serialize_inn_state()
+
+	func from_dict(d: Variant) -> Dictionary:
+		var sc: Node = _scene_ref.get_ref()
+		if sc == null or not is_instance_valid(sc):
+			return {"ok": false, "error": "inn scene no longer valid"}
+		if not (d is Dictionary):
+			return {"ok": false, "error": "inn snapshot must be a Dictionary"}
+		return sc._restore_inn_state(d as Dictionary)
 var gibbet_remains: Node3D                       # the gibbet's content.gore variants (presentation, per player)
 var kill_y := -4.0                               # m: under the dungeon volume's floor (y 0) = certainly fallen out
 var control_nocover := false                     # fall-test controls (see the header); never set in play
@@ -176,6 +228,7 @@ func _ready() -> void:
 	var t4 := Time.get_ticks_msec()
 	_build_bubble()
 	bubble.settle_legacy = control_oldsettle
+	_build_audio_bridge()
 	_start_collision()
 	_edge_walls()
 	_build_stair_ramp()
@@ -190,6 +243,60 @@ func _ready() -> void:
 	load_ms = {generate = t1 - t0, region = t2 - t1, world_mesh = t3 - t2, set = t4 - t3, people = Time.get_ticks_msec() - t4,
 		total = Time.get_ticks_msec() - t0}
 	print("InnEvening: ready in %d ms %s" % [load_ms.total, load_ms])
+
+
+func _exit_tree() -> void:
+	prepare_for_teardown()
+
+
+func prepare_for_teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	if mview != null and is_instance_valid(mview) and mview.get("stream") != null:
+		var st = mview.get("stream")
+		if st != null and st.has_method(&"finish"):
+			st.finish()
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.detach_all()
+	if caption_strip != null and is_instance_valid(caption_strip):
+		caption_strip.unbind()
+		caption_strip.clear_captions()
+	if sound_bank != null and is_instance_valid(sound_bank):
+		sound_bank.set_ambience(&"", 0.0)
+		sound_bank.set_music(&"", 0.0)
+		sound_bank.unbridge_all_material_audio()
+	if world_hud != null and is_instance_valid(world_hud):
+		world_hud.close_screens()
+		world_hud.set_dev_console_open(false)
+		if hud != null and is_instance_valid(hud):
+			var pr: Variant = hud.get("_prompt")
+			var cr: Variant = hud.get("_cross")
+			if pr is Control:
+				world_hud.unregister_hud_prompt(pr as Control)
+			if cr is Control:
+				world_hud.unregister_hud_prompt(cr as Control)
+	if autosave_manager != null:
+		autosave_manager.clear_slot_blockers(local_slot)
+	BarkLabel.set_all_visible(true)
+
+
+## Optional launcher hook to apply session configuration (e.g. saves_root / world_id) before _ready().
+func apply_session_config(cfg: Dictionary) -> void:
+	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
+		saves_root = String(cfg["saves_root"]).strip_edges()
+	if cfg.has("world_id"):
+		var clean_wid := AutosaveManager.sanitize_world_id(String(cfg["world_id"]))
+		if clean_wid != "":
+			world_id = clean_wid
+
+
+func _is_automated_test_run() -> bool:
+	var user_args := OS.get_cmdline_user_args()
+	if headless_mode() or ("--capture" in user_args) or ("--test-sweep" in user_args) or ("test-sweep" in user_args):
+		return true
+	var cmd_args := OS.get_cmdline_args()
+	return "--script" in cmd_args or "-s" in cmd_args
 
 
 # ------------------------------------------------------------------ set dressing (before meshing)
@@ -915,12 +1022,72 @@ func _build_bubble() -> void:
 		n.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
 
 
+func _build_audio_bridge() -> void:
+	var was_muted := AudioServer.is_bus_mute(0)
+	sound_bank = SoundBankT.new()
+	sound_bank.name = "SoundBank"
+	add_child(sound_bank)
+	sound_bank.setup()
+	audio_bridge = AudioBridgeT.new()
+	audio_bridge.name = "WorldAudioBridge"
+	add_child(audio_bridge)
+	audio_bridge.setup(sound_bank, null, local_slot, 0x5EED)
+	if bubble != null:
+		if bubble.magic != null:
+			audio_bridge.attach_magic(bubble.magic)
+		if bubble.watch != null:
+			audio_bridge.attach_matter_watch(bubble.watch)
+		for id: int in bubble.npcs:
+			var n: RigActor = bubble.npcs[id]
+			audio_bridge.attach_actor(n, "humanoid", "flesh", _surface_for_actor)
+	if was_muted or headless_mode():
+		AudioServer.set_bus_mute(0, true)
+
+
+func _surface_for_actor(_actor: RigActor, at: Vector3) -> int:
+	if builder == null or builder.pal == null:
+		return VoxelPalette.Surface.WOOD
+	var vf := at / S - OFF + Vector3(0.0, -0.5, 0.0)
+	var c := Vector3i(floori(vf.x), floori(vf.y), floori(vf.z))
+	var id := 0
+	if region != null and c.x >= REGION_LO.x and c.y >= REGION_LO.y and c.z >= REGION_LO.z and c.x < REGION_HI.x and c.y < REGION_HI.y and c.z < REGION_HI.z:
+		var l := c - REGION_LO
+		id = region.volume.get_voxel(l.x, l.y, l.z)
+		if id == 0 and l.y > 0:
+			id = region.volume.get_voxel(l.x, l.y - 1, l.z)
+	elif c.x >= 0 and c.y >= 0 and c.z >= 0 and c.x < DungeonBuilder.NX and c.y < DungeonBuilder.NY and c.z < DungeonBuilder.NZ:
+		id = builder.volume.get_voxel(c.x, c.y, c.z)
+		if id == 0 and c.y > 0:
+			id = builder.volume.get_voxel(c.x, c.y - 1, c.z)
+	if id == 0:
+		return VoxelPalette.Surface.WOOD
+	return builder.pal.surface_of(id)
+
+
+static func _ensure_screen_actions() -> void:
+	var extra_keys := {
+		&"open_companions": "KEY_P",
+		&"open_council": "KEY_O",
+		&"open_crime": "KEY_U",
+	}
+	for act: StringName in extra_keys.keys():
+		if not InputMap.has_action(act):
+			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
+			var ev := InputBinder.key_token_to_event(String(extra_keys[act]))
+			if ev != null:
+				InputMap.action_add_event(act, ev)
+	for act_only: StringName in [&"open_market", &"open_crafting"]:
+		if not InputMap.has_action(act_only):
+			InputMap.add_action(act_only, InputBinder.DEFAULT_DEADZONE)
+
+
 func _build_local_player() -> void:
 	prefs = PrefsT.load_prefs(local_slot)
 	input_binder = InputBinder.new(true)
 	input_binder.load_slot(local_slot)
 	input_binder.sync_from_client_prefs(local_slot, prefs.store)
 	input_binder.apply_slot_to_input_map(local_slot)
+	_ensure_screen_actions()
 	var p: Dictionary = bubble.join_player(local_slot, local_name, "a road-stained cloak and a short sword", _mat_voxel, _mat_glow, Vector3.INF, local_preset)
 	var a: RigActor = p.actor
 	a.rotation.y = OLD_SPAWN_YAW if control_oldspawn else SPAWN_YAW
@@ -936,8 +1103,37 @@ func _build_local_player() -> void:
 		pc.set_view(&"tp")
 	a.hit_taken.connect(func(info: Dictionary) -> void: _gore(a, info))
 	a.noise.connect(func(kind: StringName, at: Vector3) -> void: _actor_noise(kind, at))
+
+	# Unified GameSession + AutosaveManager + shared per-slot NoticeFeed (zero singletons)
+	var safe_wid := AutosaveManager.sanitize_world_id(world_id)
+	world_id = safe_wid if safe_wid != "" else "sunken_flagon_inn"
+	game_session = GameSession.new(0x5EED, world_id, true)
+	game_session.config_overrides = _validated_overrides.duplicate(true)
+	game_session.ironman = bool(_validated_overrides.get("combat.permadeath", false))
+	game_session.join_slot(int(p.person), int(bubble.store.settlement_id), local_slot)
+	_inn_save_adapter = _InnSaveAdapter.new(self)
+	game_session.register_subsystem("inn_state", _inn_save_adapter)
+	notice_feed = game_session.notice_feed
+	autosave_manager = AutosaveManager.new(prefs.store, saves_root, true)
+
+	# Attach local player RigActor + CaptionStrip onto WorldAudioBridge / SoundBank
+	if audio_bridge == null or sound_bank == null:
+		_build_audio_bridge()
+	audio_bridge.attach_actor(a, "humanoid", "flesh", _surface_for_actor)
+	caption_layer = CanvasLayer.new()
+	caption_layer.name = "CaptionLayer"
+	caption_layer.layer = 18
+	add_child(caption_layer)
+	caption_strip = CaptionStripT.new()
+	caption_strip.name = "CaptionStrip"
+	caption_strip.player_slot = local_slot
+	caption_strip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caption_layer.add_child(caption_strip)
+	audio_bridge.attach_caption_strip(caption_strip, local_slot)
+
 	panel = DialoguePanel.new()
 	panel.player_id = int(p.person)
+	panel.bind_input(input_binder, local_slot)
 	add_child(panel)
 	panel.choice_selected.connect(func(npc: int, choice: String) -> void: send(&"dialogue_choice", {"npc": npc, "choice": choice}))
 	bubble.dialogue_response.connect(func(pid: int, resp: Dictionary) -> void:
@@ -950,7 +1146,11 @@ func _build_local_player() -> void:
 	panel.bottom_px = get_viewport().get_visible_rect().size.y - hud.bars_top    # never over the bars
 	bubble.caption.connect(func(t: String, k: String) -> void: hud.add_caption(t, k))
 	bubble.bark_shown.connect(func(sid: int, t: String, pri: int, _at: Vector3) -> void:
-		hud.add_caption("%s: %s" % [bubble.store.first_name(sid), BarkLabel.plain(t)], "bark"))
+		var speaker_name: String = bubble.store.first_name(sid)
+		var plain_t := BarkLabel.plain(t)
+		hud.add_caption("%s: %s" % [speaker_name, plain_t], "bark")
+		if sound_bank != null:
+			sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE))
 	panel.visibility_changed.connect(func() -> void:
 		hud.dialogue_open(panel.visible)
 		_dialogue_camera(panel.visible))
@@ -958,12 +1158,311 @@ func _build_local_player() -> void:
 	menu.scene = self
 	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
 	add_child(menu)
+	menu.visibility_changed.connect(_on_pause_menu_visibility_changed)
+
+	_mount_world_hud(p)
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
 	# the Bubble stands the body on the floor on its first physics frame (InnBubble.place_on_floor) and the safety
 	# net watches it from then on (a respawn shows a caption)
 	bubble.net.label = "InnEvening"
+
+
+func _mount_world_hud(p: Dictionary) -> void:
+	var setl_id := int(bubble.store.settlement_id)
+	var cur_tick := int(bubble.store.tick)
+	var hook_txt := String(p.opening.get("hook", ""))
+
+	quest_log = PlayerQuestLog.new()
+	quest_log.attach_notice_feed(notice_feed)
+	quest_log.ensure_slot(local_slot)
+	if hook_txt.strip_edges() != "":
+		quest_log.accept_quest(local_slot, {
+			"quest_id": "inn_opening_evening",
+			"situation_id": 1,
+			"quest_kind": "rumour",
+			"situation_kind": "evening_at_inn",
+			"settlement_id": setl_id,
+			"settlement_name": "The Sunken Flagon",
+			"giver_name": "Marta Quillfeather",
+			"state": "active",
+			"state_token": "open",
+			"clock": {"clock_kind": "standard", "days_remaining": 1, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.35},
+			"surfaces": {"title": "One Evening at the Sunken Flagon", "objective": hook_txt},
+		}, cur_tick)
+
+	crafting_data = CraftingData.new()
+	item_ledger = ItemLedger.new(crafting_data, 0x5EED, setl_id, cur_tick)
+	item_ledger.join_player(local_slot, int(p.person), local_name, "The Sunken Flagon", "hearthfolk", 45)
+
+	world_hud = WorldHudT.new()
+	world_hud.name = "WorldHudOrchestrator"
+	world_hud.player_slot = local_slot
+	world_hud.manage_mouse_mode = not headless_mode()
+	add_child(world_hud)
+
+	var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
+	var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
+	world_hud.bind_world({
+		"player_slot": local_slot,
+		"actor_id": int(p.person),
+		"game_session": game_session,
+		"notice_feed": notice_feed,
+		"quest_log": quest_log,
+		"ledger": item_ledger,
+		"crafting_data": crafting_data,
+		"command_bus": bubble.host.bus,
+		"prefs_store": prefs.store,
+		"input_binder": input_binder,
+		"origin_culture": "hearthfolk",
+		"settlement_culture": "hearthfolk",
+		"settlement_id": setl_id,
+		"place_name": "The Sunken Flagon",
+		"sites": [{
+			"id": setl_id,
+			"name": "The Sunken Flagon",
+			"kind": "inn",
+			"culture": "hearthfolk",
+			"x": 0.0,
+			"y": 0.0,
+			"discovered": true,
+		}],
+		"opening_hook": hook_txt,
+		"tick": cur_tick,
+		"weather": "Hearthlight",
+		"save_dir": save_dir_s,
+	})
+	_last_calendar_tick = cur_tick
+
+	# CalendarHud replaces the legacy top-right InnHud clock plate; InnHud.notice_bar stays the single
+	# live toast renderer tucked cleanly underneath CalendarHud (no duplicate toast stack!).
+	if hud != null:
+		var clk_panel: Variant = hud.get("_clock_panel")
+		if clk_panel is Control:
+			(clk_panel as Control).visible = false
+		if world_hud.notice_toast_bar != null:
+			world_hud.notice_toast_bar.auto_poll = false
+			if hud.notice_bar != null:
+				hud.notice_bar.position.y = world_hud.notice_toast_bar.position.y
+		var pr: Variant = hud.get("_prompt")
+		if pr is Control:
+			world_hud.register_hud_prompt(pr as Control)
+		var cr: Variant = hud.get("_cross")
+		if cr is Control:
+			world_hud.register_hud_prompt(cr as Control)
+
+	# Keep OnboardingOverlay non-blocking and automatically suppressed during headless / automated gate runs.
+	if world_hud.onboarding_overlay != null:
+		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+
+	# Wire mutual suppression with DialoguePanel, PauseMenu, and InnHUD/CaptionStrip.
+	world_hud.connect_dialogue_panel(panel)
+	world_hud.modal_state_changed.connect(_on_world_hud_modal_state_changed)
+
+
+func _on_pause_menu_visibility_changed() -> void:
+	if world_hud == null or menu == null:
+		return
+	var keep_p := bool(menu.get("keep_prompts"))
+	if menu.visible and keep_p:
+		# Preserve U2 negative control (`keep_prompts=true`) while still closing any open screens/console.
+		world_hud.close_screens()
+		world_hud.set_dev_console_open(false)
+		return
+	world_hud.set_pause_open(menu.visible)
+
+
+func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	if sl != local_slot or world_hud == null:
+		return
+	var world_modal := world_hud.is_screens_open() or world_hud.is_dev_console_open()
+	var any_modal := world_hud.is_any_modal_open()
+	if caption_strip != null:
+		caption_strip.set_suppressed(any_modal)
+	if world_modal and not _world_modal_suppressed:
+		_world_modal_suppressed = true
+		if hud != null:
+			var hlp: Variant = hud.get("_help")
+			if hlp is Control:
+				_help_before_world_modal = (hlp as Control).visible
+				(hlp as Control).visible = false
+		_enforce_world_modal_hud_suppression()
+		BarkLabel.set_all_visible(false)
+	elif not world_modal and _world_modal_suppressed:
+		_world_modal_suppressed = false
+		var talking: bool = panel != null and bool(panel.visible)
+		var pause_open: bool = menu != null and bool(menu.visible)
+		if not talking and not pause_open:
+			if hud != null:
+				var hlp2: Variant = hud.get("_help")
+				if hlp2 is Control:
+					(hlp2 as Control).visible = _help_before_world_modal
+				if hud.notice_bar != null:
+					hud.notice_bar.set_suppressed(false)
+				if pc != null and is_instance_valid(pc.actor):
+					hud.update_from(pc.actor, 0.0)
+			BarkLabel.set_all_visible(true)
+		_help_before_world_modal = false
+
+
+func _enforce_world_modal_hud_suppression() -> void:
+	if hud == null:
+		return
+	var pr: Variant = hud.get("_prompt")
+	if pr is Label:
+		(pr as Label).text = ""
+		(pr as Label).visible = false
+	var cr: Variant = hud.get("_cross")
+	if cr is Control:
+		(cr as Control).visible = false
+	var hlp: Variant = hud.get("_help")
+	if hlp is Control:
+		(hlp as Control).visible = false
+	if hud.notice_bar != null:
+		hud.notice_bar.set_suppressed(true)
+
+
+func _sync_audio_prefs() -> void:
+	if prefs == null:
+		return
+	var was_muted := AudioServer.is_bus_mute(0)
+	if audio_bridge != null:
+		audio_bridge.sync_prefs(prefs.store, local_slot)
+	elif sound_bank != null:
+		sound_bank.bind_prefs(prefs.store, local_slot)
+	else:
+		PrefsT.apply_audio_buses(prefs.store, local_slot)
+	if was_muted or headless_mode():
+		AudioServer.set_bus_mute(0, true)
+
+
+## Saves a real Format-3 `.rlmsav` quicksave snapshot via AutosaveManager.
+func quicksave(label: String = "Sunken Flagon Quicksave", force: bool = true) -> Dictionary:
+	if autosave_manager == null or game_session == null:
+		last_quicksave_result = {"ok": false, "code": "not_ready", "saved": false, "error": "autosave manager not initialized"}
+		return last_quicksave_result
+	if autosave_manager.saves_root != saves_root:
+		autosave_manager.set_saves_root(saves_root)
+	var res := autosave_manager.save_quicksave(game_session, label, {"force": force})
+	last_quicksave_result = res
+	if bool(res.get("ok", false)) and bool(res.get("saved", false)):
+		if hud != null:
+			hud.add_caption("Quick-saved the evening.", "ui")
+		if sound_bank != null:
+			sound_bank.play_ui(&"ui_notice_chime", 0x5EED, local_slot)
+	elif hud != null:
+		hud.add_caption("Could not quick-save: %s" % String(res.get("error", "blocked")), "refusal")
+	return res
+
+
+## Loads the latest Format-3 `.rlmsav` quicksave snapshot via AutosaveManager and restores live inn state.
+func quickload() -> Dictionary:
+	if autosave_manager == null or game_session == null:
+		last_quickload_result = {"ok": false, "code": "not_ready", "error": "autosave manager not initialized"}
+		return last_quickload_result
+	if autosave_manager.saves_root != saves_root:
+		autosave_manager.set_saves_root(saves_root)
+	var res := autosave_manager.load_quicksave(game_session, game_session.world_id, {"load_chronicle": false})
+	last_quickload_result = res
+	if bool(res.get("ok", false)):
+		notice_feed = game_session.notice_feed
+		if hud != null:
+			hud.bind_notice_feed(notice_feed, local_slot)
+			hud.add_caption("Quick-loaded the evening.", "ui")
+		if world_hud != null:
+			world_hud.notice_toast_bar.bind_feed(notice_feed, local_slot)
+			world_hud.notice_toast_bar.auto_poll = false
+			var wdir_res := autosave_manager.resolve_world_dir(game_session.world_id)
+			var save_dir_s := String(wdir_res.get("path", "")) if bool(wdir_res.get("ok", false)) else ""
+			world_hud.dev_console.bind_session(game_session, local_slot, save_dir_s)
+		if sound_bank != null:
+			sound_bank.play_ui(&"ui_panel_open", 0x5EED, local_slot)
+	elif hud != null:
+		hud.add_caption("Could not quick-load: %s" % String(res.get("error", "no save found")), "refusal")
+	return res
+
+
+func _serialize_inn_state() -> Dictionary:
+	var a := local_actor()
+	var pos := a.global_position if a != null else Vector3.ZERO
+	var will_cur := 100.0
+	if bubble != null and bubble.magic != null and a != null:
+		var wd: Dictionary = bubble.magic.will_of(a.actor_id)
+		will_cur = float(wd.get("cur", 100.0))
+	var takings: Dictionary = bubble.props.get("takings", {}) if bubble != null else {}
+	return {
+		"schema_version": 1,
+		"tick": int(bubble.store.tick) if (bubble != null and bubble.store != null) else 0,
+		"spell": int(spell),
+		"local_slot": int(local_slot),
+		"player_pos": [pos.x, pos.y, pos.z],
+		"player_yaw": float(a.rotation.y) if a != null else 0.0,
+		"cam_yaw": float(pc.cam_yaw) if pc != null else 0.0,
+		"cam_pitch": float(pc.cam_pitch) if pc != null else 0.0,
+		"hp": float(a.vitals.hp) if (a != null and a.vitals != null) else 100.0,
+		"stamina": float(a.vitals.stamina) if (a != null and a.vitals != null) else 100.0,
+		"will": will_cur,
+		"stance": String(a.stance) if a != null else "guard",
+		"strongbox_taken": bool(takings.get("taken", false)),
+	}
+
+
+func _restore_inn_state(d: Dictionary) -> Dictionary:
+	if int(d.get("schema_version", 0)) != 1:
+		return {"ok": false, "error": "unsupported inn snapshot schema_version"}
+	var pos_arr: Variant = d.get("player_pos", null)
+	if not (pos_arr is Array) or (pos_arr as Array).size() != 3:
+		return {"ok": false, "error": "inn snapshot missing valid player_pos"}
+	var px := float((pos_arr as Array)[0])
+	var py := float((pos_arr as Array)[1])
+	var pz := float((pos_arr as Array)[2])
+	if not (is_finite(px) and is_finite(py) and is_finite(pz)):
+		return {"ok": false, "error": "inn snapshot player_pos must be finite"}
+	if bubble != null and bubble.store != null and d.has("tick"):
+		bubble.store.tick = int(d["tick"])
+	spell = clampi(int(d.get("spell", spell)), 0, SPELLS.size() - 1)
+	var a := local_actor()
+	if a != null:
+		a.global_position = Vector3(px, py, pz)
+		a.velocity = Vector3.ZERO
+		var pyaw := float(d.get("player_yaw", a.rotation.y))
+		if is_finite(pyaw):
+			a.rotation.y = pyaw
+			a.face_yaw = pyaw
+		a.reset_physics_interpolation()
+		if bubble != null:
+			bubble.teleported(a)
+		if a.vitals != null:
+			var hp_v := float(d.get("hp", a.vitals.hp))
+			var st_v := float(d.get("stamina", a.vitals.stamina))
+			if is_finite(hp_v):
+				a.vitals.hp = clampf(hp_v, 0.0, a.vitals.max_hp)
+			if is_finite(st_v):
+				a.vitals.stamina = clampf(st_v, 0.0, a.vitals.max_stamina)
+		if bubble != null and bubble.magic != null and d.has("will"):
+			var w_v := float(d["will"])
+			if is_finite(w_v):
+				var wd: Dictionary = bubble.magic.will_of(a.actor_id)
+				wd.cur = clampf(w_v, 0.0, float(wd.get("max", 100.0)))
+		var st_name := StringName(String(d.get("stance", String(a.stance))))
+		if st_name in [&"guard", &"flow", &"press"]:
+			a.stance = st_name
+	if pc != null:
+		var cy := float(d.get("cam_yaw", pc.cam_yaw))
+		var cp := float(d.get("cam_pitch", pc.cam_pitch))
+		if is_finite(cy):
+			pc.cam_yaw = cy
+		if is_finite(cp):
+			pc.cam_pitch = clampf(cp, -1.45, 1.45)
+	if bubble != null and bubble.props.has("takings") and d.has("strongbox_taken"):
+		(bubble.props["takings"] as Dictionary)["taken"] = bool(d["strongbox_taken"])
+	if world_hud != null and bubble != null and bubble.store != null:
+		_last_calendar_tick = int(bubble.store.tick)
+		world_hud.update_calendar_from_tick(_last_calendar_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
+	if hud != null and a != null:
+		hud.update_from(a, 0.0)
+	return {"ok": true, "error": ""}
 
 
 func send(op: StringName, args := {}) -> String:
@@ -987,7 +1486,9 @@ func _apply_prefs() -> void:
 	pc.bind_prefs(prefs.store, input_binder, false)
 	if input_binder != null:
 		input_binder.sync_from_client_prefs(local_slot, prefs.store)
-	PrefsT.apply_audio_buses(prefs.store, local_slot)
+	_sync_audio_prefs()
+	if world_hud != null:
+		world_hud.apply_client_prefs(prefs.store)
 	if menu != null:
 		menu.text_scale = float(prefs.get_pref("accessibility.text_size"))
 	set_gibbet_gore(prefs.gore)
@@ -1000,13 +1501,30 @@ func _process(delta: float) -> void:
 	if pc == null:
 		return
 	var a := pc.actor
-	var talking := panel != null and panel.visible
-	pc.input_enabled = not talking and not (menu != null and menu.visible) and not bubble.resting
+	var talking: bool = panel != null and bool(panel.visible)
+	var pause_open: bool = menu != null and bool(menu.visible)
+	var world_modal := world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())
+	pc.input_enabled = not talking and not pause_open and not world_modal and not bubble.resting
 	if talking and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_dialogue_camera(talking)
+	if autosave_manager != null:
+		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)
+		if auto_save_timer_enabled and not _is_automated_test_run() and not pause_open:
+			autosave_manager.tick_timer(delta, game_session)
+			if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
+				autosave_manager.flush_pending(game_session)
 	if hud:
 		hud.update_from(a, delta)
+		if world_modal:
+			_enforce_world_modal_hud_suppression()
+	if world_hud != null and bubble != null and bubble.store != null:
+		var cur_tick := int(bubble.store.tick)
+		if cur_tick != _last_calendar_tick:
+			_last_calendar_tick = cur_tick
+			world_hud.update_calendar_from_tick(cur_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
+			if hud != null and hud.notice_bar != null and world_hud.notice_toast_bar != null:
+				hud.notice_bar.position.y = world_hud.notice_toast_bar.position.y
 	# The safety net (InnBubble.net) caught this player: say so (it is a bug: user://fall_log.txt has the spot).
 	var r: int = int(bubble.net.by_actor.get(a.actor_id, 0))
 	if r > _respawns_seen:
@@ -1410,11 +1928,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	if pc == null:
 		return
 	if event.is_action_pressed(&"pause"):
-		if panel != null and panel.visible:
+		if (panel != null and panel.visible) or (world_hud != null and (world_hud.is_screens_open() or world_hud.is_dev_console_open())):
 			return
 		if menu != null:
 			menu.open()
 			get_viewport().set_input_as_handled()
+		return
+	if world_hud != null and world_hud.is_screens_open():
+		var vp := get_viewport()
+		var focus_owner := vp.gui_get_focus_owner() if vp != null else null
+		if focus_owner is LineEdit or focus_owner is TextEdit:
+			return
+		if event.is_action_pressed(&"toggle_style"):
+			world_hud.toggle_screen(&"market")
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed(&"crouch"):
+			world_hud.toggle_screen(&"crafting")
+			get_viewport().set_input_as_handled()
+			return
+		return
+	if world_hud != null and world_hud.is_dev_console_open():
 		return
 	if event.is_action_pressed(&"toggle_help"):
 		if hud != null:
@@ -1422,6 +1956,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if not pc.input_enabled:
+		return
+	if InputMap.has_action(&"quick_save") and event.is_action_pressed(&"quick_save"):
+		quicksave()
+		get_viewport().set_input_as_handled()
+		return
+	if InputMap.has_action(&"quick_load") and event.is_action_pressed(&"quick_load"):
+		quickload()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed(&"interact"):
 		var it := interaction()
@@ -1484,6 +2026,8 @@ func cast(touch: bool) -> void:
 # ------------------------------------------------------------------ feedback
 
 func _actor_noise(kind: StringName, at: Vector3) -> void:
+	if audio_bridge != null:
+		return
 	if _audio == null:
 		return
 	match kind:

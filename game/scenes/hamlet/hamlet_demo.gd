@@ -24,6 +24,10 @@ extends Node3D
 const ProcessPriorityT := preload("res://core/process_priority.gd")
 const PauseMenuT := preload("res://scenes/hamlet/hamlet_pause_menu.gd")
 const PrefsT := preload("res://scenes/inn/player_prefs.gd")
+const WorldHudT := preload("res://ui/world_hud_orchestrator.gd")
+const SoundBankT := preload("res://audio/sound_bank.gd")
+const AudioBridgeT := preload("res://audio/world_audio_bridge.gd")
+const CaptionStripT := preload("res://audio/caption_strip.gd")
 const HAMLET_REQUIRED_DATA := [
 	"cultures/",
 	"biomes/",
@@ -59,6 +63,23 @@ var npc_actors: Array[HamletNpcActor] = []
 var settlement_name := "Belorgard"
 var pause_menu: CanvasLayer
 var data_error_modal: CanvasLayer
+var sound_bank: SoundBank
+var audio_bridge: WorldAudioBridge
+var caption_layer: CanvasLayer
+var caption_strip: CaptionStrip
+var world_hud: WorldHudOrchestrator
+var notice_feed: NoticeFeed
+var game_session: GameSession
+var quest_log: PlayerQuestLog
+var item_ledger: ItemLedger
+var crafting_data: CraftingData
+var swim_controller: SwimController
+var needs_sim: NeedsSim
+var water_field: SwimController.WaterField
+var site_data: Dictionary = {}
+var active_biome_id := "pine_upland"
+var active_culture_id := "hearthfolk"
+var saves_root := AutosaveManager.DEFAULT_SAVES_ROOT
 
 var _mat: StandardMaterial3D
 var _glow: StandardMaterial3D
@@ -67,6 +88,7 @@ var _npc_glow: ShaderMaterial
 var _style: RigStyle
 var _npc_root: Node3D
 var _hud_layer: CanvasLayer
+var _hud_panel: PanelContainer
 var _hud_title: Label
 var _hud_stats: Label
 var _hud_hints: Label
@@ -79,6 +101,8 @@ var _ready_done := false
 var _show_hints := true
 var _rebuilding := false
 var _hud_refresh_accum := 0.0
+var _last_calendar_tick := -1
+var _torn_down := false
 
 var _sweep_mode := false
 var _check_boot := false
@@ -276,6 +300,7 @@ func _ready() -> void:
 		input_binder.sync_from_client_prefs(local_slot, prefs_store)
 		input_binder.apply_slot_to_input_map(local_slot)
 		PrefsT.apply_audio_buses(prefs_store, local_slot)
+	_ensure_screen_actions()
 	_mat = StandardMaterial3D.new()
 	_mat.vertex_color_use_as_albedo = true
 	_mat.roughness = 0.96
@@ -290,9 +315,11 @@ func _ready() -> void:
 	_npc_glow.shader = load("res://shaders/voxel_glow.gdshader")
 	_style = load("res://rig/styles/default.tres")
 
+	_setup_audio_stack()
 	_setup_hud()
 	_setup_loading_banner()
 	_setup_pause_menu()
+	_setup_world_hud()
 
 	var ok := load_history(ignite_year)
 	if not ok:
@@ -314,6 +341,114 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func _exit_tree() -> void:
+	prepare_for_teardown()
+
+
+func prepare_for_teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.detach_all()
+	if caption_strip != null and is_instance_valid(caption_strip):
+		caption_strip.unbind()
+		caption_strip.clear_captions()
+	if sound_bank != null and is_instance_valid(sound_bank):
+		sound_bank.set_ambience(&"", 0.0)
+		sound_bank.set_music(&"", 0.0)
+		sound_bank.unbridge_all_material_audio()
+	if is_instance_valid(player_actor):
+		player_actor.set_swim_controller(null)
+	if world_hud != null and is_instance_valid(world_hud):
+		world_hud.close_screens()
+		world_hud.set_dev_console_open(false)
+		if _hud_panel != null and is_instance_valid(_hud_panel):
+			world_hud.unregister_hud_prompt(_hud_panel)
+	if world != null and is_instance_valid(world) and world.stream != null:
+		world.stream.finish()
+
+
+func apply_session_config(cfg: Dictionary) -> void:
+	if cfg.has("saves_root") and String(cfg["saves_root"]).strip_edges() != "":
+		saves_root = String(cfg["saves_root"]).strip_edges()
+
+
+func _is_automated_test_run() -> bool:
+	if DisplayServer.get_name() == "headless" or is_automated_mode():
+		return true
+	var cmd_args := OS.get_cmdline_args()
+	return "--script" in cmd_args or "-s" in cmd_args
+
+
+static func _ensure_screen_actions() -> void:
+	var extra_keys := {
+		&"open_companions": "KEY_P",
+		&"open_council": "KEY_O",
+		&"open_crime": "KEY_U",
+	}
+	for act: StringName in extra_keys.keys():
+		if not InputMap.has_action(act):
+			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
+			var ev := InputBinder.key_token_to_event(String(extra_keys[act]))
+			if ev != null:
+				InputMap.action_add_event(act, ev)
+	for act_only: StringName in [&"open_market", &"open_crafting"]:
+		if not InputMap.has_action(act_only):
+			InputMap.add_action(act_only, InputBinder.DEFAULT_DEADZONE)
+
+
+func _setup_audio_stack() -> void:
+	var was_muted := AudioServer.is_bus_mute(0)
+	sound_bank = SoundBankT.new()
+	sound_bank.name = "SoundBank"
+	add_child(sound_bank)
+	sound_bank.setup()
+	audio_bridge = AudioBridgeT.new()
+	audio_bridge.name = "WorldAudioBridge"
+	add_child(audio_bridge)
+	audio_bridge.setup(sound_bank, prefs_store, local_slot, hamlet_seed)
+
+	caption_layer = CanvasLayer.new()
+	caption_layer.name = "CaptionLayer"
+	caption_layer.layer = 18
+	add_child(caption_layer)
+	caption_strip = CaptionStripT.new()
+	caption_strip.name = "CaptionStrip"
+	caption_strip.player_slot = local_slot
+	caption_strip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caption_layer.add_child(caption_strip)
+	audio_bridge.attach_caption_strip(caption_strip, local_slot)
+
+	if was_muted or DisplayServer.get_name() == "headless" or is_automated_mode():
+		AudioServer.set_bus_mute(0, true)
+
+
+func _setup_world_hud() -> void:
+	world_hud = WorldHudT.new()
+	world_hud.name = "WorldHudOrchestrator"
+	world_hud.player_slot = local_slot
+	world_hud.manage_mouse_mode = DisplayServer.get_name() != "headless" and not is_automated_mode()
+	add_child(world_hud)
+	if pause_menu != null:
+		world_hud.connect_pause_menu(pause_menu)
+	if _hud_panel != null:
+		world_hud.register_hud_prompt(_hud_panel)
+	world_hud.modal_state_changed.connect(_on_world_hud_modal_state_changed)
+	if world_hud.onboarding_overlay != null:
+		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+
+
+func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
+	if sl != local_slot or world_hud == null:
+		return
+	var any_modal := world_hud.is_any_modal_open()
+	if caption_strip != null:
+		caption_strip.set_suppressed(any_modal)
+	if player_ctrl != null and not _rebuilding and _shot_path == "":
+		player_ctrl.input_enabled = not any_modal
+
+
 func _sync_preset_index() -> void:
 	var best_i := 0
 	var best_d := 9.0
@@ -327,6 +462,13 @@ func _sync_preset_index() -> void:
 
 func load_history(p_ignite_year: int) -> bool:
 	ignite_year = p_ignite_year
+	if audio_bridge != null:
+		if is_instance_valid(player_actor):
+			audio_bridge.detach_actor(player_actor)
+		if swim_controller != null:
+			audio_bridge.detach_swim(swim_controller)
+	if is_instance_valid(player_actor):
+		player_actor.set_swim_controller(null)
 	if world != null:
 		world.queue_free()
 		world = null
@@ -350,9 +492,12 @@ func load_history(p_ignite_year: int) -> bool:
 	var site := SiteSource.from_chronicle(cfg)
 	if site.is_empty():
 		return false
+	site_data = site
 	if site.has("settlement_serial"):
 		hamlet_settlement = int(site.get("settlement_serial", hamlet_settlement))
 	settlement_name = String(site.get("name", "Belorgard"))
+	active_biome_id = _resolve_hamlet_biome_id(site)
+	active_culture_id = _resolve_hamlet_culture_id(site)
 	hamlet = HamletStamper.new().stamp(site)
 	if hamlet.is_empty() or bool(hamlet.get("refused", false)):
 		return false
@@ -376,6 +521,21 @@ func load_history(p_ignite_year: int) -> bool:
 	player_actor.slot = local_slot
 	world.add_player_body(player_actor)
 
+	# Wire SwimController + NeedsSim (wet_cold) onto the Belorgard player RigActor (ready for ponds/water volumes).
+	water_field = SwimController.WaterField.new(Vector2i(world.nx, world.nz), HamletWorld.S, world.off)
+	swim_controller = SwimController.new(Callable(self, &"_query_water_y"))
+	swim_controller.register_slot(local_slot, 0.0)
+	player_actor.set_swim_controller(swim_controller)
+
+	needs_sim = NeedsSim.new(NeedsSim.MODE_WET_COLD)
+	needs_sim.register_slot(local_slot)
+	needs_sim.bark_emitted.connect(_on_needs_bark)
+
+	if audio_bridge != null:
+		audio_bridge.attach_actor(player_actor, "humanoid", "flesh", _hamlet_surface_for_actor)
+		audio_bridge.attach_swim(swim_controller, player_actor)
+		audio_bridge.set_biome_ambience(active_biome_id, 1.5, -6.0)
+
 	player_ctrl = PlayerController.new()
 	player_ctrl.cameras = DisplayServer.get_name() != "headless"
 	add_child(player_ctrl)
@@ -385,6 +545,8 @@ func load_history(p_ignite_year: int) -> bool:
 	})
 	if pause_menu != null:
 		move_child(pause_menu, -1)
+	if world_hud != null:
+		move_child(world_hud, -1)
 
 	# Spawn ALL Chronicle residents as physical HamletNpcActors (collision + schedules + N1 make-way).
 	_npc_root = Node3D.new()
@@ -400,10 +562,177 @@ func load_history(p_ignite_year: int) -> bool:
 			continue
 		var npc := HamletResidents.spawn_physical_resident(world, r, pl, _npc_root, _style, _npc_mat, _npc_glow, _day_t, rate)
 		npc_actors.append(npc)
+
+	_bind_world_hud_to_hamlet(site)
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
 	return true
+
+
+func _resolve_hamlet_biome_id(site: Dictionary) -> String:
+	var raw := String(site.get("biome", "")).strip_edges().to_lower()
+	if raw != "":
+		if raw == "upland_pine":
+			return "pine_upland"
+		if raw == "temperate_broadleaf":
+			return "temperate_meadow"
+		return raw
+	var bcls := String(site.get("biome_class", "")).strip_edges().to_lower()
+	return "pine_upland" if bcls in ["upland", "mountain", "pine", "highland"] else "temperate_meadow"
+
+
+func _resolve_hamlet_culture_id(site: Dictionary) -> String:
+	var c_v: Variant = site.get("culture_id", site.get("culture", "hearthfolk"))
+	if c_v is String or c_v is StringName:
+		var cs := String(c_v).strip_edges().to_lower()
+		if cs != "" and not cs.is_valid_int():
+			return cs
+	return "hearthfolk"
+
+
+func _compute_hamlet_tick() -> int:
+	var base_tick := int(site_data.get("tick", hamlet_years * 360 * 1440))
+	var day_start := (base_tick / 1440) * 1440
+	return day_start + int(round(fposmod(_day_t, 1.0) * 1440.0))
+
+
+func _bind_world_hud_to_hamlet(site: Dictionary) -> void:
+	if world_hud == null:
+		return
+	var setl_id := int(site.get("id", (3 << 56) | hamlet_settlement))
+	var cur_tick := _compute_hamlet_tick()
+	var wid := AutosaveManager.sanitize_world_id("hamlet_%s_%d" % [settlement_name.to_lower(), hamlet_seed])
+	game_session = GameSession.new(hamlet_seed, wid, true)
+	game_session.preset_name = hamlet_preset
+	game_session.join_slot(player_actor.actor_id, setl_id, local_slot)
+	notice_feed = game_session.notice_feed
+
+	quest_log = PlayerQuestLog.new()
+	quest_log.attach_notice_feed(notice_feed)
+	quest_log.ensure_slot(local_slot)
+	quest_log.accept_quest(local_slot, {
+		"quest_id": "hamlet_walk_%d" % hamlet_settlement,
+		"situation_id": hamlet_settlement,
+		"quest_kind": "rumour",
+		"situation_kind": "settlement_visit",
+		"settlement_id": setl_id,
+		"settlement_name": settlement_name,
+		"giver_name": settlement_name,
+		"state": "active",
+		"state_token": "open",
+		"clock": {"clock_kind": "standard", "days_remaining": 3, "urgency_tier": "calm", "stage": "simmer", "urgency": 0.25},
+		"surfaces": {
+			"title": "Walk the Lanes of %s" % settlement_name,
+			"objective": "Explore %s (%d residents) and compare its history." % [settlement_name, npc_actors.size()],
+		},
+	}, cur_tick)
+
+	crafting_data = CraftingData.new()
+	item_ledger = ItemLedger.new(crafting_data, hamlet_seed, setl_id, cur_tick)
+	item_ledger.join_player(local_slot, player_actor.actor_id, "Wayfarer", settlement_name, active_culture_id, 60)
+
+	var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
+	world_hud.bind_world({
+		"player_slot": local_slot,
+		"actor_id": player_actor.actor_id,
+		"game_session": game_session,
+		"notice_feed": notice_feed,
+		"quest_log": quest_log,
+		"ledger": item_ledger,
+		"crafting_data": crafting_data,
+		"prefs_store": prefs_store,
+		"input_binder": input_binder,
+		"origin_culture": active_culture_id,
+		"settlement_culture": active_culture_id,
+		"settlement_id": setl_id,
+		"place_name": settlement_name,
+		"sites": [{
+			"id": setl_id,
+			"name": settlement_name,
+			"kind": "hamlet",
+			"culture": active_culture_id,
+			"x": 0.0,
+			"y": 0.0,
+			"discovered": true,
+		}],
+		"opening_hook": "%s stirs under the upland sky (%d residents)." % [settlement_name, npc_actors.size()],
+		"tick": cur_tick,
+		"weather": mode_tag,
+		"save_dir": saves_root,
+	})
+	_last_calendar_tick = cur_tick
+	if world_hud.onboarding_overlay != null:
+		world_hud.onboarding_overlay.set_suppressed_reason(&"automated_test", _is_automated_test_run())
+
+
+## Registers a rectangular water volume (voxel coords) into HamletDemo's live SwimController WaterField.
+func register_water_volume(x0: int, z0: int, x1: int, z1: int, surface_y_vox: float) -> void:
+	if water_field != null:
+		water_field.fill_rect(x0, z0, x1, z1, surface_y_vox)
+
+
+func _query_water_y(world_pos: Vector3) -> float:
+	if water_field == null:
+		return -INF
+	return water_field.query_world_y(world_pos)
+
+
+func _hamlet_surface_for_actor(_actor: RigActor, at: Vector3) -> int:
+	if world == null or hamlet.is_empty():
+		return VoxelPalette.Surface.GRASS
+	var vf := world.vox(at)
+	var vx := clampi(floori(vf.x), 0, world.nx - 1)
+	var vz := clampi(floori(vf.z), 0, world.nz - 1)
+	var vy := clampi(floori(vf.y - 0.5), 0, world.ny - 1)
+	var id := world.volume.get_voxel(vx, vy, vz)
+	if id == 0 and vy > 0:
+		id = world.volume.get_voxel(vx, vy - 1, vz)
+	if id != 0 and world.pal != null:
+		return world.pal.surface_of(id)
+	var sk_arr: PackedByteArray = hamlet.get("surface_kind", PackedByteArray())
+	var idx := vz * world.nx + vx
+	if idx >= 0 and idx < sk_arr.size():
+		match int(sk_arr[idx]):
+			1, 4:
+				return VoxelPalette.Surface.STONE
+			2, 3, 5, 6:
+				return VoxelPalette.Surface.SOIL
+	return VoxelPalette.Surface.GRASS
+
+
+func _needs_env_for_player() -> Dictionary:
+	var near_hearth := false
+	if world != null and is_instance_valid(player_actor) and hamlet.has("anchors"):
+		var lamps: Array = (hamlet["anchors"] as Dictionary).get("lamps", [])
+		var ppos := player_actor.global_position
+		for lp_v: Variant in lamps:
+			if lp_v is Vector3i:
+				var lw := world.world_pos(Vector3(lp_v as Vector3i))
+				if ppos.distance_squared_to(lw) <= 9.0:
+					near_hearth = true
+					break
+	var in_w := swim_controller != null and bool(swim_controller.state_of(local_slot).get("in_water", false))
+	return {
+		"ambient_temp_c": 10.0 if in_w else 18.0,
+		"near_hearth": near_hearth,
+		"hearth_strength": 1.0 if near_hearth else 0.0,
+		"rain": 0.0,
+		"wind_chill": 0.15 if active_biome_id == "pine_upland" else 0.0,
+	}
+
+
+func _on_needs_bark(sl: int, kind: StringName, text: String) -> void:
+	if sl != local_slot or sound_bank == null:
+		return
+	sound_bank.emit_bark_caption(local_slot, kind, text, "", SoundBank.BUS_VOICE)
+
+
+func _physics_process(dt: float) -> void:
+	if not _ready_done or _rebuilding:
+		return
+	if needs_sim != null and swim_controller != null and is_instance_valid(player_actor):
+		needs_sim.tick_from_swim(local_slot, dt, swim_controller, _needs_env_for_player())
 
 
 func request_history_toggle() -> void:
@@ -461,7 +790,17 @@ func apply_client_prefs() -> void:
 		player_ctrl.bind_prefs(prefs_store, input_binder, false)
 	if input_binder != null:
 		input_binder.sync_from_client_prefs(local_slot, prefs_store)
-	PrefsT.apply_audio_buses(prefs_store, local_slot)
+	var was_muted := AudioServer.is_bus_mute(0)
+	if audio_bridge != null:
+		audio_bridge.sync_prefs(prefs_store, local_slot)
+	elif sound_bank != null:
+		sound_bank.bind_prefs(prefs_store, local_slot)
+	else:
+		PrefsT.apply_audio_buses(prefs_store, local_slot)
+	if was_muted or DisplayServer.get_name() == "headless" or is_automated_mode():
+		AudioServer.set_bus_mute(0, true)
+	if world_hud != null:
+		world_hud.apply_client_prefs(prefs_store)
 	if not is_automated_mode():
 		prefs_store.save_slot(local_slot)
 
@@ -475,12 +814,34 @@ func _process(dt: float) -> void:
 	if _hud_refresh_accum >= 0.25:
 		_hud_refresh_accum = 0.0
 		_update_hud()
+		if world_hud != null:
+			var cur_tick := _compute_hamlet_tick()
+			if cur_tick != _last_calendar_tick:
+				_last_calendar_tick = cur_tick
+				var mode_tag := "Year-20 Fire" if ignite_year >= 0 else "Clear"
+				world_hud.update_calendar_from_tick(cur_tick, settlement_name, {"weather": mode_tag})
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not _ready_done or _rebuilding or is_automated_mode():
 		return
 	if pause_menu != null and pause_menu.visible:
+		return
+	if world_hud != null and world_hud.is_screens_open():
+		var vp := get_viewport()
+		var focus_owner := vp.gui_get_focus_owner() if vp != null else null
+		if focus_owner is LineEdit or focus_owner is TextEdit:
+			return
+		if event.is_action_pressed(&"toggle_style"):
+			world_hud.toggle_screen(&"market")
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed(&"crouch"):
+			world_hud.toggle_screen(&"crafting")
+			get_viewport().set_input_as_handled()
+			return
+		return
+	if world_hud != null and world_hud.is_dev_console_open():
 		return
 	if event.is_action_pressed(&"debug_cycle_time"):
 		cycle_time_of_day()
@@ -497,14 +858,15 @@ func _unhandled_input(event: InputEvent) -> void:
 # ================================================================== HUD, Pause Menu & Loading Banner
 
 func _setup_hud() -> void:
-	if DisplayServer.get_name() == "headless":
+	if _sweep_mode:
 		return
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.name = "DemoHUD"
 	_hud_layer.layer = 10
 	add_child(_hud_layer)
 
-	var panel := PanelContainer.new()
+	_hud_panel = PanelContainer.new()
+	var panel := _hud_panel
 	panel.position = Vector2(16, 16)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sb := StyleBoxFlat.new()
@@ -602,7 +964,7 @@ func _hide_loading() -> void:
 
 
 func _setup_pause_menu() -> void:
-	if DisplayServer.get_name() == "headless":
+	if _sweep_mode:
 		return
 	pause_menu = PauseMenuT.new()
 	pause_menu.name = "PauseMenu"
