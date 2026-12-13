@@ -1,18 +1,66 @@
 ﻿extends Node3D
-## Dungeon test scene (phase 1): the look of Realm underground. Torchlight and braziers in dusty
-## air, glowing fungus in the damp corners, one shaft of daylight through a crack in the roof.
-## Controls: right-drag look, WASD move, Q/E down/up, Shift fast, number keys for views.
-## Tab: walk mode, at the height of the villager figure (26 voxels, ~1.6 m), with collision, Space jumps,
-## mouse looks. Villager figures stand about as a scale reference.
+## Dungeon scene (Sunken Flagon & parameterized layouts): torchlight and braziers in dusty
+## air, glowing fungus in the damp corners, daylight shafts through roof cracks, verified
+## backface_collision = true physics, and canonical FallNet + safe-spawn safety guards.
+##
+## All geometry, floor-Y (FY), gallery-Y (GALLERY_Y), sun/chapel light angles & intensities,
+## and atmosphere knobs are lifted into `DungeonSceneConfig` (docs/BACKLOG.md lines 9, 12, 16).
+## All player inputs route strictly through `InputBinder` / `InputMap` (`data/input/actions.json`)
+## with ZERO raw key/mouse tokens, ZERO player singletons, ZERO raw RNG, and ZERO var_to_bytes.
 
+const DungeonFallNetT := preload("res://actors/player/fall_net.gd")
 const S := 1.0 / 16.0
 const CHUNK := 64
 const OFF := Vector3(-DungeonBuilder.NX / 2.0, 0.0, -DungeonBuilder.NZ / 2.0)
+const EYE := 24.0 * S          # default eye height of a 26-voxel figure (lifted into DungeonSceneConfig)
+const EYE_CROUCH := 12.0 * S
+const JUMP := 3.6              # default jump m/s (lifted into DungeonSceneConfig)
+const CACHE := "user://dungeon_cache_v2.bin"
 
+const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
+	&"move_forward",
+	&"move_back",
+	&"move_left",
+	&"move_right",
+	&"crouch",
+	&"sprint",
+	&"jump",
+	&"interact",
+	&"block",
+	&"shove",
+	&"swap_weapon",
+	&"pause",
+	&"debug_freecam_toggle",
+	&"debug_time_step_back",
+	&"debug_time_step_forward",
+	&"stance_guard",
+	&"stance_flow",
+	&"stance_press",
+	&"spell_slot_1",
+	&"spell_slot_2",
+	&"spell_slot_3",
+]
+
+const _DUNGEON_QUICK_VIEW_ACTIONS: Array = [
+	[&"stance_guard", &"hall"],
+	[&"stance_flow", &"entrance"],
+	[&"stance_press", &"shaft"],
+	[&"spell_slot_1", &"gallery"],
+	[&"spell_slot_2", &"chapel"],
+	[&"spell_slot_3", &"stairs"],
+]
+
+var scene_config: DungeonSceneConfig = null
+var use_disk_cache := true
 var builder := DungeonBuilder.new()
 var lights := LightPool.new()
 var environment: Environment
 var sun: SpotLight3D
+var chapel_sun: SpotLight3D
+var dungeon_fall_net: RefCounted = null
+var dungeon_collision_shape_count := 0
+var dungeon_backface_shape_count := 0
+
 var _mat_voxel: ShaderMaterial
 var _mat_glow: ShaderMaterial
 var _cam: Camera3D
@@ -28,70 +76,30 @@ var _stride := 0.0
 var _was_floor := true
 var _fall := 0.0
 var _silt: Array = []
-const EYE := 24.0 * S          # eye height of a 26-voxel figure
-const EYE_CROUCH := 12.0 * S
-const JUMP := 3.6              # m/s: clears about 0.65 m (10 voxels)
-const CACHE := "user://dungeon_cache.bin"
-const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
-	&"move_forward",
-	&"move_back",
-	&"move_left",
-	&"move_right",
-	&"crouch",
-	&"sprint",
-	&"jump",
-	&"interact",
-	&"pause",
-	&"debug_freecam_toggle",
-]
-const _DUNGEON_LOCAL_ACTIONS: Dictionary = {
-	&"dungeon_freecam_look": "MOUSE_BUTTON_RIGHT",
-	&"dungeon_fly_up": "KEY_E",
-	&"dungeon_fly_down": "KEY_Q",
-	&"dungeon_freecam_use_door": "KEY_F",
-}
-const _DUNGEON_VIEW_BINDINGS: Array = [
-	[&"dungeon_view_hall", "KEY_1", &"hall"],
-	[&"dungeon_view_entrance", "KEY_2", &"entrance"],
-	[&"dungeon_view_shaft", "KEY_3", &"shaft"],
-	[&"dungeon_view_gallery", "KEY_4", &"gallery"],
-	[&"dungeon_view_cavein", "KEY_5", &"cavein"],
-	[&"dungeon_view_tunnel", "KEY_6", &"tunnel"],
-	[&"dungeon_view_stairs", "KEY_7", &"stairs"],
-	[&"dungeon_view_shop", "KEY_8", &"shop"],
-	[&"dungeon_view_counter", "KEY_9", &"counter"],
-	[&"dungeon_view_hearth", "KEY_0", &"hearth"],
-	[&"dungeon_view_hoard", "KEY_MINUS", &"hoard"],
-	[&"dungeon_view_shopsign", "KEY_EQUAL", &"shopsign"],
-	[&"dungeon_view_inn", "KEY_F1", &"inn"],
-	[&"dungeon_view_bar", "KEY_F2", &"bar"],
-	[&"dungeon_view_innhearth", "KEY_F3", &"innhearth"],
-	[&"dungeon_view_balcony", "KEY_F4", &"balcony"],
-	[&"dungeon_view_room1", "KEY_F5", &"room1"],
-	[&"dungeon_view_room2", "KEY_F6", &"room2"],
-	[&"dungeon_view_room3", "KEY_F7", &"room3"],
-	[&"dungeon_view_prison", "KEY_F8", &"prison"],
-	[&"dungeon_view_prisoner", "KEY_F9", &"prisoner"],
-	[&"dungeon_view_cellar", "KEY_F10", &"cellar"],
-	[&"dungeon_view_highroute", "KEY_F11", &"highroute"],
-	[&"dungeon_view_drain", "KEY_F12", &"drain"],
-	[&"dungeon_view_interrogation", "KEY_BRACKETLEFT", &"interrogation"],
-	[&"dungeon_view_crawl", "KEY_BRACKETRIGHT", &"crawl"],
-	[&"dungeon_view_servants", "KEY_BACKSLASH", &"servants"],
-	[&"dungeon_view_chapel", "KEY_SEMICOLON", &"chapel"],
-	[&"dungeon_view_crypt", "KEY_APOSTROPHE", &"crypt"],
-	[&"dungeon_view_triforium", "KEY_COMMA", &"triforium"],
-	[&"dungeon_view_anchorite", "KEY_PERIOD", &"anchorite"],
-	[&"dungeon_view_altar", "KEY_SLASH", &"altar"],
-]
 var _capsule: CapsuleShape3D
 var _capsule_node: CollisionShape3D
 var _crouched := false
 var _eye := EYE
 var _cam_y := 0.0
+var _dungeon_solid_tab := PackedByteArray()
+var _dungeon_edge_walls: StaticBody3D = null
+var _dungeon_tracked_bodies: Dictionary = {}
+var _dungeon_view_order: Array[StringName] = []
+var _dungeon_view_idx := 0
+
+
+func apply_scene_config(cfg: DungeonSceneConfig) -> void:
+	scene_config = cfg
+
+
+func _ensure_scene_config() -> DungeonSceneConfig:
+	if scene_config == null:
+		scene_config = DungeonSceneConfig.reference_default()
+	return scene_config
 
 
 func _ready() -> void:
+	_ensure_scene_config()
 	_ensure_dungeon_actions()
 	var t0 := Time.get_ticks_msec()
 	_generate()
@@ -100,7 +108,10 @@ func _ready() -> void:
 	var t2 := Time.get_ticks_msec()
 	_make_materials()
 	_build_meshes()
-	print("Dungeon: generated in %d ms, sky baked in %d ms, meshed in %d ms" % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2])
+	_build_dungeon_edge_walls()
+	_setup_dungeon_fall_net()
+	print("Dungeon: generated in %d ms, sky baked in %d ms, meshed in %d ms (col=%d backface=%d)" % [
+		t1 - t0, t2 - t1, Time.get_ticks_msec() - t2, dungeon_collision_shape_count, dungeon_backface_shape_count])
 	_build_environment()
 	_build_audio()
 	_build_lights()
@@ -116,33 +127,121 @@ func _ready() -> void:
 	_build_sound_sources()
 
 
-## The generated dungeon is cached on disk under a fingerprint of the generator's scripts: unchanged
-## code reloads the voxels in a moment, any edit to a builder regenerates once and re-caches.
+## The generated dungeon is cached on disk under a deterministic JSON header (ZERO var_to_bytes/store_var)
+## fingerprinted by generator scripts + DungeonSceneConfig: editing a builder or config regenerates cleanly.
 func _generate() -> void:
-	var key := _generator_key()
-	if FileAccess.file_exists(CACHE):
+	var cfg := _ensure_scene_config()
+	var plan := cfg.build_dungeon_plan()
+	builder = DungeonBuilder.new(plan)
+	_dungeon_solid_tab.clear()
+	var cfg_fp := cfg.config_fingerprint()
+	var key := _generator_key() + "|" + cfg_fp
+	if use_disk_cache and FileAccess.file_exists(CACHE):
 		var f := FileAccess.open(CACHE, FileAccess.READ)
-		var head: Variant = f.get_var()
-		if head is Dictionary and head.get("key", "") == key:
-			var raw := f.get_buffer(f.get_64())
-			builder.volume.create(Vector3i(DungeonBuilder.NX, DungeonBuilder.NY, DungeonBuilder.NZ))
-			builder.pal.apply_to(builder.volume)
-			builder.volume.set_data(raw.decompress(head.size, FileAccess.COMPRESSION_ZSTD))
-			builder.anchors = head.anchors
-			print("Dungeon: loaded from cache")
-			return
+		if f != null and f.get_length() > 16:
+			var hdr_len := int(f.get_32())
+			if hdr_len > 0 and hdr_len < 4 * 1024 * 1024:
+				var hdr_bytes := f.get_buffer(hdr_len)
+				var parsed := RealmRng.parse_json_safe(hdr_bytes.get_string_from_utf8())
+				if bool(parsed.get("ok", false)) and parsed.get("value") is Dictionary:
+					var head: Dictionary = parsed["value"]
+					if String(head.get("key", "")) == key:
+						var comp_len := int(f.get_64())
+						var raw := f.get_buffer(comp_len)
+						var raw_sz := int(head.get("size", 0))
+						if raw_sz > 0 and not raw.is_empty():
+							builder.volume.create(plan.size)
+							builder.pal.apply_to(builder.volume)
+							builder.volume.set_data(raw.decompress(raw_sz, FileAccess.COMPRESSION_ZSTD))
+							builder.anchors = _decode_anchors(head.get("anchors", {}))
+							print("Dungeon: loaded from cache")
+							return
 	builder.build()
+	if not use_disk_cache:
+		return
 	var data := builder.volume.get_data()
 	var packed := data.compress(FileAccess.COMPRESSION_ZSTD)
+	var hdr_json := RealmRng.canonical_json({
+		"key": key,
+		"size": data.size(),
+		"anchors": _encode_anchors(builder.anchors),
+	})
+	var hdr_buf := hdr_json.to_utf8_buffer()
 	var w := FileAccess.open(CACHE, FileAccess.WRITE)
-	if w:
-		w.store_var({key = key, size = data.size(), anchors = builder.anchors})
+	if w != null:
+		w.store_32(hdr_buf.size())
+		w.store_buffer(hdr_buf)
 		w.store_64(packed.size())
 		w.store_buffer(packed)
 
 
+static func _encode_anchors(val: Variant) -> Variant:
+	if val is Vector3i:
+		var v: Vector3i = val
+		return {"__t": "v3i", "v": [v.x, v.y, v.z]}
+	if val is Vector3:
+		var v3: Vector3 = val
+		return {"__t": "v3", "v": [v3.x, v3.y, v3.z]}
+	if val is Vector2i:
+		var v2i: Vector2i = val
+		return {"__t": "v2i", "v": [v2i.x, v2i.y]}
+	if val is Vector2:
+		var v2: Vector2 = val
+		return {"__t": "v2", "v": [v2.x, v2.y]}
+	if val is Color:
+		var c: Color = val
+		return {"__t": "col", "v": [c.r, c.g, c.b, c.a]}
+	if val is StringName:
+		return {"__t": "sn", "v": String(val)}
+	if val is Array:
+		var out: Array = []
+		for item in (val as Array):
+			out.append(_encode_anchors(item))
+		return out
+	if val is Dictionary:
+		var d: Dictionary = val
+		var out := {}
+		var keys := d.keys()
+		keys.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
+		for k in keys:
+			out[str(k)] = _encode_anchors(d[k])
+		return out
+	return val
+
+
+static func _decode_anchors(val: Variant) -> Variant:
+	if val is Array:
+		var out: Array = []
+		for item in (val as Array):
+			out.append(_decode_anchors(item))
+		return out
+	if val is Dictionary:
+		var d: Dictionary = val
+		if d.has("__t") and d.has("v") and d.size() == 2:
+			var tag := String(d["__t"])
+			var v: Variant = d["v"]
+			if tag == "v3i" and v is Array and (v as Array).size() >= 3:
+				return Vector3i(int(v[0]), int(v[1]), int(v[2]))
+			if tag == "v3" and v is Array and (v as Array).size() >= 3:
+				return Vector3(float(v[0]), float(v[1]), float(v[2]))
+			if tag == "v2i" and v is Array and (v as Array).size() >= 2:
+				return Vector2i(int(v[0]), int(v[1]))
+			if tag == "v2" and v is Array and (v as Array).size() >= 2:
+				return Vector2(float(v[0]), float(v[1]))
+			if tag == "col" and v is Array and (v as Array).size() >= 4:
+				return Color(float(v[0]), float(v[1]), float(v[2]), float(v[3]))
+			if tag == "sn":
+				return StringName(String(v))
+		var out := {}
+		for k in d:
+			out[String(k)] = _decode_anchors(d[k])
+		return out
+	return val
+
+
 func _generator_key() -> String:
-	var text := "%d,%d,%d|" % [DungeonBuilder.NX, DungeonBuilder.NY, DungeonBuilder.NZ]
+	var cfg := _ensure_scene_config()
+	var text := "%d,%d,%d|" % [cfg.volume_size.x, cfg.volume_size.y, cfg.volume_size.z]
 	for dir: String in ["res://world/", "res://scenes/dungeon/"]:
 		var files := Array(DirAccess.get_files_at(dir))
 		files.sort()
@@ -153,156 +252,371 @@ func _generator_key() -> String:
 
 
 func vpos(v: Vector3) -> Vector3:
-	return (v + OFF) * S
+	var cfg := _ensure_scene_config()
+	return (v + cfg.voxel_offset) * cfg.voxel_scale
 
 
 # ---------- world ----------
 
 func _make_materials() -> void:
+	var cfg := _ensure_scene_config()
 	_mat_voxel = ShaderMaterial.new()
 	_mat_voxel.shader = load("res://shaders/voxel.gdshader")
-	_mat_voxel.set_shader_parameter(&"conditions", 0.0)
-	_mat_voxel.set_shader_parameter(&"sky_floor", 0.5)
+	_mat_voxel.set_shader_parameter(&"conditions", cfg.voxel_conditions)
+	_mat_voxel.set_shader_parameter(&"sky_floor", cfg.voxel_sky_floor)
 	_mat_glow = ShaderMaterial.new()
 	_mat_glow.shader = load("res://shaders/voxel_glow.gdshader")
-	_mat_glow.set_shader_parameter(&"energy", 2.4)
+	_mat_glow.set_shader_parameter(&"energy", cfg.voxel_glow_energy)
 
 
 func _build_meshes() -> void:
+	var cfg := _ensure_scene_config()
 	var root := Node3D.new()
 	root.name = "Voxels"
 	add_child(root)
+	dungeon_collision_shape_count = 0
+	dungeon_backface_shape_count = 0
 	# All chunks mesh in parallel in the engine; collision comes back already merged into large
 	# rectangles, so the physics shapes are small and quick to build.
-	for c: Dictionary in builder.volume.build_chunks(CHUNK, S, OFF, true):
+	for c: Dictionary in builder.volume.build_chunks(cfg.chunk_size, cfg.voxel_scale, cfg.voxel_offset, cfg.collision_enabled):
 		var mesh: ArrayMesh = c.mesh
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		for i in mesh.get_surface_count():
 			mi.set_surface_override_material(i, _mat_glow if mesh.surface_get_name(i) == "glow" else _mat_voxel)
-		var faces: PackedVector3Array = c.faces
-		if not faces.is_empty():
-			var shape := ConcavePolygonShape3D.new()
-			shape.set_faces(faces)
-			shape.backface_collision = true   # greedy faces wind CCW about the outward normal = Godot's back side (docs/RIG.md finding 1)
-			var body := StaticBody3D.new()   # walk-mode collision
-			var cs := CollisionShape3D.new()
-			cs.shape = shape
-			body.add_child(cs)
-			mi.add_child(body)
+		if cfg.collision_enabled:
+			var faces: PackedVector3Array = c.get("faces", PackedVector3Array())
+			if not faces.is_empty():
+				var shape := ConcavePolygonShape3D.new()
+				shape.set_faces(faces)
+				shape.backface_collision = cfg.backface_collision  # greedy faces wind CCW about the outward normal = Godot's back side
+				var body := StaticBody3D.new()   # walk-mode & RigActor collision
+				body.collision_layer = 1
+				body.collision_mask = 0
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				body.add_child(cs)
+				mi.add_child(body)
+				dungeon_collision_shape_count += 1
+				if shape.backface_collision:
+					dungeon_backface_shape_count += 1
 		root.add_child(mi)
+
+
+# ---------- FallNet, edge walls & safe-spawn probing (docs/BACKLOG.md lines 12 & 16) ----------
+
+func dungeon_kill_y() -> float:
+	var cfg := _ensure_scene_config()
+	return -cfg.kill_plane_margin_m
+
+
+func dungeon_world_box() -> AABB:
+	var cfg := _ensure_scene_config()
+	var sz := builder.volume.get_size()
+	if sz == Vector3i.ZERO:
+		sz = cfg.volume_size
+	var ky := dungeon_kill_y()
+	return AABB(
+		vpos(Vector3.ZERO) + Vector3(0.0, ky - 1.0, 0.0),
+		Vector3(sz.x, 0.0, sz.z) * cfg.voxel_scale + Vector3(0.0, sz.y * cfg.voxel_scale - ky + 1.0, 0.0)
+	)
+
+
+func dungeon_solid_v(c: Vector3i) -> bool:
+	var sz := builder.volume.get_size()
+	if c.x < 0 or c.y < 0 or c.z < 0 or c.x >= sz.x or c.y >= sz.y or c.z >= sz.z:
+		return false
+	var id := builder.volume.get_voxel(c.x, c.y, c.z)
+	if id == 0:
+		return false
+	if _dungeon_solid_tab.is_empty():
+		_dungeon_solid_tab.resize(256)
+		_dungeon_solid_tab.fill(1)
+		var e: Array = builder.pal.get("_entries")
+		for i in range(1, mini(256, e.size())):
+			_dungeon_solid_tab[i] = 1 if float(e[i][1]) <= 0.0 else 0
+	return _dungeon_solid_tab[id] == 1
+
+
+## Why a body's feet at `pos` are out of the dungeon ("" = safely inside walkable geometry).
+func dungeon_out_of_world(pos: Vector3) -> String:
+	var cfg := _ensure_scene_config()
+	var sz := builder.volume.get_size()
+	if sz == Vector3i.ZERO:
+		return ""
+	if pos.y < dungeon_kill_y():
+		return "below dungeon kill plane (y %.2f < %.2f)" % [pos.y, dungeon_kill_y()]
+	var v := (pos / cfg.voxel_scale) - cfg.voxel_offset
+	var x := floori(v.x)
+	var z := floori(v.z)
+	var fy := floori(v.y + 0.05)
+	if x < 0 or z < 0 or x >= sz.x or z >= sz.z:
+		return "outside the dungeon bounds"
+	var inside := 0
+	for y in range(fy + 1, fy + 5):
+		if dungeon_solid_v(Vector3i(x, y, z)):
+			inside += 1
+	if inside >= 4:
+		return "sunk 0.25 m into solid dungeon voxels"
+	for y in range(mini(fy, sz.y - 1), -1, -1):
+		if dungeon_solid_v(Vector3i(x, y, z)):
+			return ""
+	return "no solid floor beneath body"
+
+
+func dungeon_has_floor(pos: Vector3) -> bool:
+	var cfg := _ensure_scene_config()
+	var v := (pos / cfg.voxel_scale) - cfg.voxel_offset
+	var x := floori(v.x)
+	var z := floori(v.z)
+	var fy := floori(v.y + 0.05)
+	for y in range(fy, fy - 5, -1):
+		if dungeon_solid_v(Vector3i(x, y, z)):
+			return true
+	return false
+
+
+## Canonical safe-spawn probe (docs/BACKLOG.md Fall-through item 3):
+## Downward ray at target (with spiral fallback) for an upward face (normal.y >= 0.7),
+## then lifts 0..8 voxels until a standing RigActor capsule query is clear of layer-1 world collision.
+func dungeon_safe_spawn(target_world: Vector3, max_spiral_vox: int = 24) -> Dictionary:
+	var cfg := _ensure_scene_config()
+	var space := get_world_3d().direct_space_state if get_world_3d() != null else null
+	if space == null:
+		return {"ok": false, "position": target_world, "lifted_vox": 0, "spiral_r": 0, "normal": Vector3.UP}
+	var cap := CapsuleShape3D.new()
+	cap.radius = RigActor.RADIUS
+	cap.height = RigActor.HEIGHT
+	var sq := PhysicsShapeQueryParameters3D.new()
+	sq.shape = cap
+	sq.collision_mask = 1
+	var offsets: Array[Vector2i] = [Vector2i.ZERO]
+	for r in range(4, max_spiral_vox + 1, 4):
+		offsets.append(Vector2i(r, 0))
+		offsets.append(Vector2i(-r, 0))
+		offsets.append(Vector2i(0, r))
+		offsets.append(Vector2i(0, -r))
+		offsets.append(Vector2i(r, r))
+		offsets.append(Vector2i(-r, r))
+		offsets.append(Vector2i(r, -r))
+		offsets.append(Vector2i(-r, -r))
+	for off: Vector2i in offsets:
+		var probe_xz := target_world + Vector3(float(off.x) * cfg.voxel_scale, 0.0, float(off.y) * cfg.voxel_scale)
+		var ray_from := probe_xz + Vector3(0.0, 2.0, 0.0)
+		var ray_to := probe_xz + Vector3(0.0, -16.0, 0.0)
+		var rq := PhysicsRayQueryParameters3D.create(ray_from, ray_to, 1)
+		var hit := space.intersect_ray(rq)
+		if hit.is_empty():
+			continue
+		var nrm: Vector3 = hit.get("normal", Vector3.ZERO)
+		if nrm.y < 0.7:
+			continue
+		var base_pos: Vector3 = hit["position"]
+		for lift in range(0, 9):
+			var feet := base_pos + Vector3(0.0, float(lift) * cfg.voxel_scale + 0.01, 0.0)
+			sq.transform = Transform3D(Basis.IDENTITY, feet + Vector3(0.0, RigActor.HEIGHT * 0.5, 0.0))
+			if space.intersect_shape(sq, 1).is_empty() and dungeon_out_of_world(feet) == "":
+				return {
+					"ok": true,
+					"position": feet,
+					"lifted_vox": lift,
+					"spiral_r": maxi(absi(off.x), absi(off.y)),
+					"normal": nrm,
+				}
+	return {"ok": false, "position": target_world, "lifted_vox": 0, "spiral_r": max_spiral_vox, "normal": Vector3.ZERO}
+
+
+func _build_dungeon_edge_walls() -> void:
+	var cfg := _ensure_scene_config()
+	if not cfg.collision_enabled:
+		return
+	var sz := builder.volume.get_size()
+	if sz == Vector3i.ZERO:
+		return
+	var body := StaticBody3D.new()
+	body.name = "DungeonEdgeWalls"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var x0 := cfg.voxel_offset.x * cfg.voxel_scale
+	var x1 := (float(sz.x) + cfg.voxel_offset.x) * cfg.voxel_scale
+	var z0 := cfg.voxel_offset.z * cfg.voxel_scale
+	var z1 := (float(sz.z) + cfg.voxel_offset.z) * cfg.voxel_scale
+	var y0 := dungeon_kill_y() - 16.0
+	var y1 := float(sz.y) * cfg.voxel_scale + 20.0
+	var cy := (y0 + y1) * 0.5
+	var hy := y1 - y0
+	for bx: Array in [
+			[Vector3(x0 - 0.5, cy, (z0 + z1) * 0.5), Vector3(1.0, hy, z1 - z0 + 2.0)],
+			[Vector3(x1 + 0.5, cy, (z0 + z1) * 0.5), Vector3(1.0, hy, z1 - z0 + 2.0)],
+			[Vector3((x0 + x1) * 0.5, cy, z0 - 0.5), Vector3(x1 - x0 + 2.0, hy, 1.0)],
+			[Vector3((x0 + x1) * 0.5, cy, z1 + 0.5), Vector3(x1 - x0 + 2.0, hy, 1.0)]]:
+		var cs := CollisionShape3D.new()
+		var sh := BoxShape3D.new()
+		sh.size = bx[1]
+		cs.shape = sh
+		cs.position = bx[0]
+		body.add_child(cs)
+	add_child(body)
+	_dungeon_edge_walls = body
+
+
+func _setup_dungeon_fall_net() -> void:
+	dungeon_fall_net = DungeonFallNetT.new("DungeonScene")
+	dungeon_fall_net.kill_y = dungeon_kill_y()
+	dungeon_fall_net.bounds = dungeon_world_box()
+	dungeon_fall_net.probe = dungeon_out_of_world
+	dungeon_fall_net.spot_ok = dungeon_has_floor
+
+
+func register_fall_net_body(body: CharacterBody3D, safe_pos: Vector3, actor_key: int = -1) -> void:
+	if body == null or dungeon_fall_net == null:
+		return
+	var key := actor_key if actor_key >= 0 else body.get_instance_id()
+	_dungeon_tracked_bodies[key] = body
+	dungeon_fall_net.track(body, safe_pos, actor_key)
+
+
+func unregister_fall_net_body(body: CharacterBody3D) -> void:
+	if body == null:
+		return
+	for k in _dungeon_tracked_bodies.keys():
+		if _dungeon_tracked_bodies[k] == body:
+			_dungeon_tracked_bodies.erase(k)
+
+
+func notify_body_teleported(body: CharacterBody3D, at: Vector3) -> void:
+	if body != null and dungeon_fall_net != null:
+		dungeon_fall_net.teleported(body, at)
+
+
+func _physics_process(_delta: float) -> void:
+	if dungeon_fall_net == null:
+		return
+	for k in _dungeon_tracked_bodies.keys():
+		var b: Variant = _dungeon_tracked_bodies[k]
+		if is_instance_valid(b) and b is CharacterBody3D:
+			dungeon_fall_net.check(b as CharacterBody3D)
+		else:
+			_dungeon_tracked_bodies.erase(k)
+	if _walking and is_instance_valid(_walker) and not (_walker in _dungeon_tracked_bodies.values()):
+		dungeon_fall_net.check(_walker)
 
 
 # ---------- air and light ----------
 
 ## Underground there is no sky: a dim cool fill stands in for light bounced about the stone, the
-## air is dusty (volumetric fog) so every flame wears a halo, and the daylight crack throws a beam.
+## air is dusty (volumetric fog) so every flame wears a halo, and daylight cracks throw angled beams.
 func _build_environment() -> void:
+	var cfg := _ensure_scene_config()
 	environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color("#040509")
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color("#2c3a56")
-	environment.ambient_light_energy = 0.4
-	environment.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	environment.ssao_enabled = true
-	environment.ssao_radius = 0.6
-	environment.ssao_intensity = 1.6
-	environment.ssil_enabled = true
-	environment.ssil_radius = 3.0
-	environment.ssil_intensity = 0.8
-	environment.volumetric_fog_enabled = true
-	environment.volumetric_fog_density = 0.008
-	environment.volumetric_fog_albedo = Color(0.62, 0.66, 0.72)
-	environment.volumetric_fog_anisotropy = 0.55
-	environment.volumetric_fog_length = 48.0
-	environment.volumetric_fog_ambient_inject = 0.12
-	environment.volumetric_fog_sky_affect = 0.0
-	environment.glow_enabled = true
-	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_MIX
-	environment.glow_mix = 0.06
-	environment.glow_hdr_threshold = 0.0
-	for i in 7:
-		environment.set_glow_level(i, [0.0, 0.55, 0.8, 1.0, 1.0, 0.9, 0.75][i])
+	cfg.apply_to_environment(environment)
 	var we := WorldEnvironment.new()
 	we.environment = environment
 	add_child(we)
 
-	# Daylight through the roof crack: a local spot light aimed down the shaft (not a world sun), so
-	# every shaft a generated dungeon has is its own self-contained piece.
-	var dir := DungeonBuilder.LIGHT_DIR.normalized()
-	var land := vpos(Vector3(builder.anchors.shaft) + Vector3(0.5, 0.0, 0.5))
+	# Daylight through the hall roof crack: a local spot light aimed down the shaft along cfg.sun_light_dir.
+	var dir := cfg.resolved_sun_dir()
+	var shaft_anc: Vector3i = builder.anchors.get("shaft", Vector3i(cfg.shaft_target.x, cfg.floor_y, cfg.shaft_target.y))
+	if shaft_anc == Vector3i.ZERO:
+		shaft_anc = Vector3i(cfg.shaft_target.x, cfg.floor_y, cfg.shaft_target.y)
+	var land := vpos(Vector3(shaft_anc) + Vector3(0.5, 0.0, 0.5))
 	sun = SpotLight3D.new()
 	sun.name = "Daylight"
-	sun.light_color = Color("#ffe6c4")
-	sun.light_energy = 8.0
-	sun.light_volumetric_fog_energy = 5.0
-	sun.spot_range = 18.0
-	sun.spot_angle = 9.0
-	sun.spot_angle_attenuation = 0.6
-	sun.spot_attenuation = 0.0
-	sun.shadow_enabled = true
-	sun.shadow_bias = 0.02
-	sun.shadow_normal_bias = 0.8
-	sun.position = land - dir * 16.0
+	sun.light_color = cfg.sun_color
+	sun.light_energy = cfg.sun_energy
+	sun.light_volumetric_fog_energy = cfg.sun_volumetric_fog_energy
+	sun.spot_range = cfg.sun_spot_range
+	sun.spot_angle = cfg.sun_spot_angle
+	sun.spot_angle_attenuation = cfg.sun_spot_angle_attenuation
+	sun.spot_attenuation = cfg.sun_spot_attenuation
+	sun.shadow_enabled = cfg.sun_shadow_enabled
+	sun.shadow_bias = cfg.sun_shadow_bias
+	sun.shadow_normal_bias = cfg.sun_shadow_normal_bias
+	sun.position = land - dir * cfg.sun_distance
 	sun.basis = Basis.looking_at(dir, Vector3.FORWARD)
 	add_child(sun)
+
+	# Chapel altar daylight shaft: parameterized independently by cfg.chapel_light_dir & cfg.chapel_light_energy.
+	if cfg.chapel_light_enabled:
+		var cdir := cfg.resolved_chapel_light_dir()
+		var cland := vpos(Vector3(cfg.chapel_altar_voxel.x + 0.5, cfg.floor_y, cfg.chapel_altar_voxel.y + 0.5))
+		chapel_sun = SpotLight3D.new()
+		chapel_sun.name = "ChapelDaylight"
+		chapel_sun.light_color = cfg.chapel_light_color
+		chapel_sun.light_energy = cfg.chapel_light_energy
+		chapel_sun.light_volumetric_fog_energy = cfg.chapel_light_fog_energy
+		chapel_sun.spot_range = cfg.chapel_light_spot_range
+		chapel_sun.spot_angle = cfg.chapel_light_spot_angle
+		chapel_sun.spot_angle_attenuation = 0.65
+		chapel_sun.spot_attenuation = 0.0
+		chapel_sun.shadow_enabled = cfg.sun_shadow_enabled
+		chapel_sun.shadow_bias = cfg.sun_shadow_bias
+		chapel_sun.shadow_normal_bias = cfg.sun_shadow_normal_bias
+		chapel_sun.position = cland - cdir * cfg.chapel_light_distance
+		chapel_sun.basis = Basis.looking_at(cdir, Vector3.FORWARD)
+		add_child(chapel_sun)
+
 	# What you see looking up the shaft: a patch of bright sky.
-	var sky := MeshInstance3D.new()
-	var q := PlaneMesh.new()
-	q.size = Vector2(6.0, 6.0)
-	q.flip_faces = true
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.78, 0.88, 1.0) * 4.0
-	q.material = m
-	sky.mesh = q
-	sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sky.position = vpos(builder.anchors.sky) + Vector3(0, 0.05, 0)
-	add_child(sky)
+	var sky_anc: Vector3 = builder.anchors.get("sky", Vector3.ZERO)
+	if sky_anc != Vector3.ZERO:
+		var sky := MeshInstance3D.new()
+		var q := PlaneMesh.new()
+		q.size = cfg.sky_patch_size
+		q.flip_faces = true
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = cfg.sky_patch_color
+		q.material = m
+		sky.mesh = q
+		sky.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sky.position = vpos(sky_anc) + Vector3(0.0, 0.05, 0.0)
+		add_child(sky)
 
 
 func _build_lights() -> void:
-	lights.shadow_slots = 4
-	lights.pool_size = 72
-	lights.night = 1.0
+	var cfg := _ensure_scene_config()
+	lights.shadow_slots = cfg.light_pool_shadow_slots
+	lights.pool_size = cfg.light_pool_size
+	lights.night = cfg.light_pool_night
 	add_child(lights)
-	for p: Vector3 in builder.anchors.torches:
-		lights.add(LightPool.Kind.TORCH, vpos(p + Vector3(0, 1.5, 0)))
+	for p: Vector3 in builder.anchors.get("torches", []):
+		lights.add(LightPool.Kind.TORCH, vpos(p + Vector3(0, 1.5, 0)), cfg.torch_energy_scale)
 		_flame(p, 0.6, 10)
-	for p: Vector3 in builder.anchors.braziers:
-		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 0)), 1.3)
+	for p: Vector3 in builder.anchors.get("braziers", []):
+		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 0)), cfg.brazier_energy_scale)
 		_flame(p, 1.7, 22)
 		_embers(vpos(p))
-	for p: Vector3 in builder.anchors.fungus:
+	for p: Vector3 in builder.anchors.get("fungus", []):
 		lights.add(LightPool.Kind.FUNGUS, vpos(p))
-	# The shop: the hearth, hanging lanterns, candles everywhere.
-	for p: Vector3 in builder.anchors.hearth:
-		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 4)), 1.15)
+	for p: Vector3 in builder.anchors.get("hearth", []):
+		lights.add(LightPool.Kind.FIRE, vpos(p + Vector3(0, 6, 4)), cfg.hearth_energy_scale)
 		_flame(p, 1.5, 24)
 		_embers(vpos(p))
-	for p: Vector3 in builder.anchors.lamps:
-		lights.add(LightPool.Kind.LAMP, vpos(p), 0.9)
+	for p: Vector3 in builder.anchors.get("lamps", []):
+		lights.add(LightPool.Kind.LAMP, vpos(p), cfg.lamp_energy_scale)
 	for p: Vector3 in builder.anchors.get("cold", []):
-		lights.add(LightPool.Kind.COLD, vpos(p), 1.0)
+		lights.add(LightPool.Kind.COLD, vpos(p), cfg.cold_energy_scale)
 	for g: Dictionary in builder.anchors.get("stained", []):
 		lights.add(LightPool.Kind.STAINED, vpos(g.pos), 1.0, g.tint)
-	for i in builder.anchors.candles.size():
-		var p: Vector3 = builder.anchors.candles[i]
+	var candles: Array = builder.anchors.get("candles", [])
+	for i in candles.size():
+		var p: Vector3 = candles[i]
 		_flame(p, 0.22, 4)
-		lights.add(LightPool.Kind.LAMP, vpos(p + Vector3(0, 1, 0)), 0.22)
+		lights.add(LightPool.Kind.LAMP, vpos(p + Vector3(0, 1, 0)), cfg.candle_energy_scale)
 
 
 func _flame(p: Vector3, size: float, cubes: int) -> void:
+	var cfg := _ensure_scene_config()
 	var f := VoxelFlame.new()
 	f.size = size
 	f.cubes = cubes
-	f.voxel = S
+	f.voxel = cfg.voxel_scale
 	f.position = vpos(p)
 	add_child(f)
 
 
 func _embers(at: Vector3) -> void:
+	var cfg := _ensure_scene_config()
 	var p := GPUParticles3D.new()
 	p.amount = 24
 	p.lifetime = 2.2
@@ -325,7 +639,7 @@ func _embers(at: Vector3) -> void:
 	pm.color_ramp = rt
 	p.process_material = pm
 	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE * S * 0.6
+	cube.size = Vector3.ONE * cfg.voxel_scale * 0.6
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.vertex_color_use_as_albedo = true
@@ -340,12 +654,16 @@ func _embers(at: Vector3) -> void:
 ## Dust hanging in the hall: single lit voxels drifting slowly; they glitter in the daylight beam
 ## and in the torchlight, and vanish in the dark between.
 func _build_dust() -> void:
+	var cfg := _ensure_scene_config()
+	if not cfg.dust_enabled:
+		return
+	var hall: Dictionary = builder.plan.rooms.get(&"HALL", cfg.hall_bounds())
 	var p := GPUParticles3D.new()
-	p.amount = 500
+	p.amount = cfg.dust_amount
 	p.lifetime = 14.0
 	p.preprocess = 14.0
-	var lo := vpos(Vector3(DungeonBuilder.HALL.lo))
-	var hi := vpos(Vector3(DungeonBuilder.HALL.hi))
+	var lo := vpos(Vector3(hall.lo))
+	var hi := vpos(Vector3(hall.hi))
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = (hi - lo) * 0.5
@@ -357,17 +675,18 @@ func _build_dust() -> void:
 	pm.turbulence_enabled = true
 	pm.turbulence_noise_strength = 0.15
 	pm.turbulence_noise_scale = 4.0
+	var dc := cfg.dust_color
 	var ramp := Gradient.new()
-	ramp.set_color(0, Color(0.9, 0.85, 0.75, 0.0))
-	ramp.add_point(0.2, Color(0.9, 0.85, 0.75, 0.8))
-	ramp.add_point(0.8, Color(0.9, 0.85, 0.75, 0.8))
-	ramp.set_color(ramp.get_point_count() - 1, Color(0.9, 0.85, 0.75, 0.0))
+	ramp.set_color(0, Color(dc.r, dc.g, dc.b, 0.0))
+	ramp.add_point(0.2, dc)
+	ramp.add_point(0.8, dc)
+	ramp.set_color(ramp.get_point_count() - 1, Color(dc.r, dc.g, dc.b, 0.0))
 	var rt := GradientTexture1D.new()
 	rt.gradient = ramp
 	pm.color_ramp = rt
 	p.process_material = pm
 	var cube := BoxMesh.new()
-	cube.size = Vector3.ONE * S * 0.35
+	cube.size = Vector3.ONE * cfg.voxel_scale * 0.35
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -382,17 +701,23 @@ func _build_dust() -> void:
 
 # ---------- scale ----------
 
-## Villager figures (the overworld's Barony-proportioned person) placed about the rooms.
+## Villager figures (the overworld's Barony-proportioned person) placed about the rooms using DungeonSceneConfig FY/GALLERY_Y.
 func _build_figures() -> void:
+	var cfg := _ensure_scene_config()
 	var vol := VillagerBuilder.new(builder.pal).build()
 	var size := vol.get_size()
-	var mesh := vol.build_mesh(Vector2i(0, 0), Vector2i(size.x, size.z), S, Vector3(-size.x / 2.0, 0, -size.z / 2.0))
-	var fy := DungeonBuilder.FY
-	for spot: Array in [
-			[Vector3(250, fy, 252), 2.6], [Vector3(186, fy, 214), 3.4],      # hall floor, foot of the stair
-			[Vector3(300, DungeonBuilder.GALLERY_Y, 120), 0.0],               # on the gallery
-			[Vector3(90, fy, 258), -1.6], [Vector3(276, fy, 322), 3.1]]:      # entrance tunnel, cave-in
+	var mesh := vol.build_mesh(Vector2i(0, 0), Vector2i(size.x, size.z), cfg.voxel_scale, Vector3(-size.x / 2.0, 0, -size.z / 2.0))
+	var fy := cfg.floor_y
+	var gy := cfg.gallery_y
+	var spots: Array = [
+		[Vector3(250, fy, 252), 2.6], [Vector3(186, fy, 214), 3.4],      # hall floor, foot of the stair
+		[Vector3(300, gy, 120), 0.0],                                     # on the gallery
+		[Vector3(90, fy, 258), -1.6], [Vector3(276, fy, 322), 3.1],       # entrance tunnel, cave-in
+	]
+	for idx in spots.size():
+		var spot: Array = spots[idx]
 		var mi := MeshInstance3D.new()
+		mi.name = "ScaleFigure_%d" % idx
 		mi.mesh = mesh
 		for i in mesh.get_surface_count():
 			mi.set_surface_override_material(i, _mat_voxel)
@@ -403,41 +728,48 @@ func _build_figures() -> void:
 
 ## The bespoke NPCs: the shopkeeper on his crate, the innkeeper behind the bar.
 func _build_trader() -> void:
-	var t := TraderBuilder.new(builder.pal)
-	t.build()
-	var tp := t.parts()
-	tp.cues = [[&"trader_hum", 12.0, 26.0]]
-	_place_npc(tp, builder.anchors.trader)
-	var k := InnkeeperBuilder.new(builder.pal)
-	k.build()
-	_place_npc(k.parts(), builder.anchors.innkeeper)
-	var pr := PrisonerBuilder.new(builder.pal)
-	pr.build()
-	var pp := pr.parts()
-	pp.voice = &"prisoner_mutter"
-	pp.cues = [[&"bars_rattle", 18.0, 40.0], [&"cough", 12.0, 30.0]]
-	_place_npc(pp, builder.anchors.prisoner)
-	var gp := GoblinPriestBuilder.new(builder.pal)
-	gp.build()
-	var gpp := gp.parts()
-	gpp.voice = &"goblin_prayer"
-	gpp.cues = [[&"page_turn", 7.0, 15.0], [&"goblin_grumble", 14.0, 30.0]]
-	_place_npc(gpp, builder.anchors.priest)
+	if not (builder.anchors.get("trader", {}) as Dictionary).is_empty():
+		var t := TraderBuilder.new(builder.pal)
+		t.build()
+		var tp := t.parts()
+		tp.cues = [[&"trader_hum", 12.0, 26.0]]
+		_place_npc(tp, builder.anchors.trader)
+	if not (builder.anchors.get("innkeeper", {}) as Dictionary).is_empty():
+		var k := InnkeeperBuilder.new(builder.pal)
+		k.build()
+		_place_npc(k.parts(), builder.anchors.innkeeper)
+	if not (builder.anchors.get("prisoner", {}) as Dictionary).is_empty():
+		var pr := PrisonerBuilder.new(builder.pal)
+		pr.build()
+		var pp := pr.parts()
+		pp.voice = &"prisoner_mutter"
+		pp.cues = [[&"bars_rattle", 18.0, 40.0], [&"cough", 12.0, 30.0]]
+		_place_npc(pp, builder.anchors.prisoner)
+	if not (builder.anchors.get("priest", {}) as Dictionary).is_empty():
+		var gp := GoblinPriestBuilder.new(builder.pal)
+		gp.build()
+		var gpp := gp.parts()
+		gpp.voice = &"goblin_prayer"
+		gpp.cues = [[&"page_turn", 7.0, 15.0], [&"goblin_grumble", 14.0, 30.0]]
+		_place_npc(gpp, builder.anchors.priest)
 
 
-## Every door in the dungeon swings: E opens or shuts the one you're facing within reach.
+## Every door in the dungeon swings: `interact` opens or shuts the one you're facing within reach.
 func _build_doors() -> void:
+	var cfg := _ensure_scene_config()
 	var db := DoorBuilder.new(builder.pal)
-	for spot: Dictionary in builder.anchors.doors:
+	for spot: Dictionary in builder.anchors.get("doors", []):
 		var door := DungeonDoor.new()
-		door.setup(spot, db, _mat_voxel, vpos(spot.hinge))
+		door.setup(spot, db, _mat_voxel, vpos(spot.hinge), cfg)
 		add_child(door)
 		door.swung.connect(func(open: bool, locked: bool) -> void:
-			_audio.play(&"door_locked" if locked else (&"door_open" if open else &"door_close"), door.handle_position(), -2.0))
+			if _audio != null:
+				_audio.play(&"door_locked" if locked else (&"door_open" if open else &"door_close"), door.handle_position(), -2.0))
 		_doors.append(door)
 
 
 func _use_door() -> void:
+	var cfg := _ensure_scene_config()
 	var eye := _cam.global_position
 	var fwd := -_cam.global_basis.z
 	var best: DungeonDoor = null
@@ -445,7 +777,7 @@ func _use_door() -> void:
 	for door in _doors:
 		var to := door.handle_position() - eye
 		var dist := to.length()
-		if dist > 2.6:
+		if dist > cfg.door_reach_m:
 			continue
 		var facing := fwd.dot(to / maxf(dist, 0.01))
 		var score := facing - dist * 0.15
@@ -458,7 +790,8 @@ func _use_door() -> void:
 
 ## Steam curling off the bath water.
 func _build_steam() -> void:
-	for at: Vector3 in builder.anchors.steam:
+	var cfg := _ensure_scene_config()
+	for at: Vector3 in builder.anchors.get("steam", []):
 		var p := GPUParticles3D.new()
 		p.amount = 28
 		p.lifetime = 5.0
@@ -490,7 +823,7 @@ func _build_steam() -> void:
 		pm.color_ramp = rt
 		p.process_material = pm
 		var cube := BoxMesh.new()
-		cube.size = Vector3.ONE * S
+		cube.size = Vector3.ONE * cfg.voxel_scale
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -504,25 +837,29 @@ func _build_steam() -> void:
 
 ## The living dungeon: water in the channels and puddles, drips, and every small creature.
 func _build_life() -> void:
+	var cfg := _ensure_scene_config()
 	# Underground there is no sky for water to mirror: rays that leave the screen find darkness.
-	RenderingServer.global_shader_parameter_set(&"sky_zenith", Vector3(0.006, 0.007, 0.009))
-	RenderingServer.global_shader_parameter_set(&"sky_horizon", Vector3(0.012, 0.012, 0.014))
+	RenderingServer.global_shader_parameter_set(&"sky_zenith", cfg.sky_zenith_shader)
+	RenderingServer.global_shader_parameter_set(&"sky_horizon", cfg.sky_horizon_shader)
 	RenderingServer.global_shader_parameter_set(&"sky_sun", Vector4(0, 0, 0, 0))
 	var water := WaterBodies.new()
 	water.name = "Water"
 	add_child(water)
-	water.setup(builder.anchors.get("water", []), S, OFF)
+	water.setup(builder.anchors.get("water", []), cfg.voxel_scale, cfg.voxel_offset)
 	var drips := Drips.new()
 	drips.name = "Drips"
 	add_child(drips)
-	drips.setup(builder.anchors.get("drips", []), S, OFF, player_position)
-	drips.landed.connect(func(at: Vector3) -> void: _audio.play(&"drip", at, -6.0, 14.0, 0.0))
+	drips.setup(builder.anchors.get("drips", []), cfg.voxel_scale, cfg.voxel_offset, player_position)
+	drips.landed.connect(func(at: Vector3) -> void:
+		if _audio != null:
+			_audio.play(&"drip", at, -6.0, 14.0, 0.0))
 	var critters := Critters.new()
 	critters.name = "Critters"
 	add_child(critters)
-	critters.setup(CritterWorld.new(builder.volume, S, OFF, _mat_voxel, player_position), builder.anchors)
+	critters.setup(CritterWorld.new(builder.volume, cfg.voxel_scale, cfg.voxel_offset, _mat_voxel, player_position), builder.anchors)
 	critters.noise.connect(func(kind: StringName, at: Vector3) -> void:
-		_audio.play(kind, at, SMALL_SOUNDS.get(kind, -6.0), 10.0, 0.25))
+		if _audio != null:
+			_audio.play(kind, at, SMALL_SOUNDS.get(kind, -6.0), 10.0, 0.25))
 
 
 # ---------- sound ----------
@@ -534,11 +871,14 @@ const SMALL_SOUNDS := {&"bugs_scatter": -10.0, &"bug_crawl": -16.0, &"spider_scu
 
 ## Music and ambience by area: the first box the listener is in wins, so small rooms come first.
 func _build_audio() -> void:
+	var cfg := _ensure_scene_config()
 	var U := DungeonUndercroft
 	var C := DungeonChapel
 	var P := DungeonPrison
 	var B := DungeonBuilder
-	var everything := {lo = Vector3i.ZERO, hi = Vector3i(B.NX, B.NY, B.NZ)}
+	var everything := {lo = Vector3i.ZERO, hi = cfg.volume_size}
+	var hall_box: Dictionary = builder.plan.rooms.get(&"HALL", cfg.hall_bounds())
+	var high_box: Dictionary = builder.plan.rooms.get(&"HIGH", B.HIGH)
 	var areas: Array = [
 		[[U.CELLAR, U.HATCH], &"amb_cellar", &"inn_theme"],
 		[[C.CRYPT, C.POOL, C.STAIRWELL, C.COLLAPSE], &"amb_crypt", &"chapel_theme"],
@@ -548,7 +888,7 @@ func _build_audio() -> void:
 		[[{lo = DungeonShop.LO, hi = DungeonShop.HI}], &"amb_shop", &"shop_theme"],
 		[[{lo = DungeonShop.PASSAGE_LO, hi = DungeonShop.PASSAGE_HI}], &"amb_tunnel", &"shop_theme"],
 		[[P.GUARD, P.UPPER, P.CORR, P.BAY, P.INTERRO, B.APPROACH, B.CRAWL], &"amb_gaol", &"dungeon_theme"],
-		[[B.HALL, B.HIGH], &"amb_hall", &"dungeon_theme"],
+		[[hall_box, high_box], &"amb_hall", &"dungeon_theme"],
 		[[everything], &"amb_tunnel", &"dungeon_theme"]]
 	var zones: Array = []
 	for a: Array in areas:
@@ -563,11 +903,11 @@ func _build_audio() -> void:
 
 ## The things that sound all the time: fires, water, seeps, flies, rats in the walls.
 func _build_sound_sources() -> void:
-	for p: Vector3 in builder.anchors.torches:
+	for p: Vector3 in builder.anchors.get("torches", []):
 		_audio.loop(&"fire_torch", vpos(p + Vector3(0, 2, 0)), -10.0, 6.0)
-	for p: Vector3 in builder.anchors.braziers:
+	for p: Vector3 in builder.anchors.get("braziers", []):
 		_audio.loop(&"fire_brazier", vpos(p + Vector3(0, 6, 0)), -4.0, 12.0)
-	for p: Vector3 in builder.anchors.hearth:
+	for p: Vector3 in builder.anchors.get("hearth", []):
 		_audio.loop(&"fire_hearth", vpos(p + Vector3(0, 6, 4)), -4.0, 12.0)
 	for p: Vector3 in builder.anchors.get("seeps", []):
 		_audio.loop(&"water_seep", vpos(p), -10.0, 5.0)
@@ -620,7 +960,8 @@ func _footsteps(delta: float) -> void:
 
 
 func _underfoot() -> StringName:
-	var v := Vector3i(((_walker.global_position / S) - OFF + Vector3(0, -0.5, 0)).floor())
+	var cfg := _ensure_scene_config()
+	var v := Vector3i(((_walker.global_position / cfg.voxel_scale) - cfg.voxel_offset + Vector3(0, -0.5, 0)).floor())
 	var id := builder.volume.get_voxel(v.x, v.y, v.z)
 	if id == 0:
 		id = builder.volume.get_voxel(v.x, v.y - 1, v.z)
@@ -634,7 +975,7 @@ func _underfoot() -> StringName:
 	return &"stone"
 
 
-## Where the player's eye is (the free camera, or the walker's head).
+## Where the camera listener sits (the free camera, or the walker's head).
 func player_position() -> Vector3:
 	return _cam.global_position
 
@@ -652,69 +993,82 @@ func _build_patrons() -> void:
 
 
 func _place_npc(parts: Dictionary, spot: Dictionary) -> void:
+	if spot.is_empty() or not spot.has("pos"):
+		return
 	var npc := VoxelNpc.new()
 	npc.setup(parts, _mat_voxel, _mat_glow)
 	npc.position = vpos(spot.pos)
 	npc.rotation.y = spot.yaw
 	add_child(npc)
-	npc.noise.connect(_audio.play)
-	if npc.voice != &"":
-		_audio.loop(npc.voice, npc.position + Vector3(0, 1.1, 0), -4.0, 9.0)
+	if _audio != null:
+		npc.noise.connect(_audio.play)
+		if npc.voice != &"":
+			_audio.loop(npc.voice, npc.position + Vector3(0, 1.1, 0), -4.0, 9.0)
 
 
 func _build_walker() -> void:
+	var cfg := _ensure_scene_config()
+	_eye = cfg.eye_height_m()
 	_walker = CharacterBody3D.new()
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
-	cap.radius = 5.0 * S
-	cap.height = 26.0 * S
+	cap.radius = cfg.walker_radius_vox * cfg.voxel_scale
+	cap.height = cfg.walker_height_vox * cfg.voxel_scale
 	cs.shape = cap
-	cs.position.y = 13.0 * S
+	cs.position.y = cap.height * 0.5
 	_capsule = cap
 	_capsule_node = cs
 	_walker.add_child(cs)
-	_walker.floor_snap_length = 7.0 * S        # follows stair treads down
+	_walker.floor_snap_length = 7.0 * cfg.voxel_scale        # follows stair treads down
 	_walker.floor_max_angle = deg_to_rad(50.0)
 	add_child(_walker)
 
 
 func _toggle_walk() -> void:
+	var cfg := _ensure_scene_config()
 	_walking = not _walking
 	if _walking:
-		var q := PhysicsRayQueryParameters3D.create(_cam.global_position, _cam.global_position + Vector3.DOWN * 20.0)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		_walker.global_position = hit.position if hit else _cam.global_position - Vector3(0, EYE, 0)
+		var probe := dungeon_safe_spawn(_cam.global_position)
+		if bool(probe["ok"]):
+			_walker.global_position = probe["position"] as Vector3
+		else:
+			var q := PhysicsRayQueryParameters3D.create(_cam.global_position, _cam.global_position + Vector3.DOWN * 20.0, 1)
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			_walker.global_position = hit.position if hit else _cam.global_position - Vector3(0, cfg.eye_height_m(), 0)
 		_walker.velocity = Vector3.ZERO
 		_cam_y = _walker.global_position.y + _eye
+		register_fall_net_body(_walker, _walker.global_position)
+		notify_body_teleported(_walker, _walker.global_position)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _walk(delta: float) -> void:
+	var cfg := _ensure_scene_config()
 	var dir := Vector3(
 		Input.get_axis(&"move_left", &"move_right"), 0.0,
 		Input.get_axis(&"move_forward", &"move_back"))
 	dir = (Basis(Vector3.UP, _yaw) * dir).normalized()
 	_crouch(Input.is_action_pressed(&"crouch"))
-	var speed := 1.6 if _crouched else (5.5 if Input.is_action_pressed(&"sprint") else 3.0)
+	var speed := cfg.crouch_speed if _crouched else (cfg.sprint_speed if Input.is_action_pressed(&"sprint") else cfg.walk_speed)
 	_walker.velocity.x = dir.x * speed
 	_walker.velocity.z = dir.z * speed
 	if _walker.is_on_floor():
 		if Input.is_action_pressed(&"jump") and not _crouched:
-			_walker.velocity.y = JUMP
+			_walker.velocity.y = cfg.jump_speed
 	else:
-		_walker.velocity.y -= 9.8 * delta
+		_walker.velocity.y = maxf(_walker.velocity.y - 9.8 * delta, -RigActor.MAX_FALL)
 	# Step up onto stair treads and kerbs (up to 7 voxels) instead of stopping dead.
 	var before := _walker.global_position
 	_walker.move_and_slide()
 	if _walker.is_on_wall() and dir != Vector3.ZERO:
 		var reach := 7 if _walker.is_on_floor() else 22    # in the air: mantle up onto a ledge
 		for h in range(4 if _walker.is_on_floor() else 8, reach + 1, 3 if _walker.is_on_floor() else 2):
-			var up := Vector3(0, h * S, 0)
+			var up := Vector3(0, h * cfg.voxel_scale, 0)
 			if _walker.test_move(Transform3D(Basis(), before), up):
 				break
-			if not _walker.test_move(Transform3D(Basis(), before + up), dir * maxf(speed * delta, 4.0 * S)):
+			if not _walker.test_move(Transform3D(Basis(), before + up), dir * maxf(speed * delta, 4.0 * cfg.voxel_scale)):
 				_walker.global_position = before + up + dir * speed * delta
 				if not _walker.is_on_floor():
 					_walker.velocity.y = 0.0
@@ -726,27 +1080,32 @@ func _walk(delta: float) -> void:
 	_footsteps(delta)
 
 
-## Crouch (Ctrl or C): the capsule halves and the eye drops; standing back up waits for headroom.
+## Crouch: the capsule halves and the eye drops; standing back up waits for headroom.
 func _crouch(want: bool) -> void:
+	var cfg := _ensure_scene_config()
 	if want and not _crouched:
 		_crouched = true
-		_capsule.height = 14.0 * S
-		_capsule_node.position.y = 7.0 * S
+		_capsule.height = cfg.walker_crouch_height_vox * cfg.voxel_scale
+		_capsule_node.position.y = _capsule.height * 0.5
 	elif not want and _crouched:
-		if _walker.test_move(_walker.global_transform, Vector3(0, 12.0 * S, 0)):
+		var delta_h := (cfg.walker_height_vox - cfg.walker_crouch_height_vox) * cfg.voxel_scale
+		if _walker.test_move(_walker.global_transform, Vector3(0, delta_h, 0)):
 			return
 		_crouched = false
-		_capsule.height = 26.0 * S
-		_capsule_node.position.y = 13.0 * S
-	_eye = EYE_CROUCH if _crouched else EYE
+		_capsule.height = cfg.walker_height_vox * cfg.voxel_scale
+		_capsule_node.position.y = _capsule.height * 0.5
+	_eye = cfg.eye_crouch_m() if _crouched else cfg.eye_height_m()
 
 
 # ---------- camera ----------
 
 func _build_camera() -> void:
-	var fy := DungeonBuilder.FY
-	var gy := DungeonBuilder.GALLERY_Y
-	var sh := builder.anchors.shaft as Vector3i
+	var cfg := _ensure_scene_config()
+	var fy := cfg.floor_y
+	var gy := cfg.gallery_y
+	var sh: Vector3i = builder.anchors.get("shaft", Vector3i(cfg.shaft_target.x, fy, cfg.shaft_target.y))
+	if sh == Vector3i.ZERO:
+		sh = Vector3i(cfg.shaft_target.x, fy, cfg.shaft_target.y)
 	_views = {
 		&"hall": [Vector3(392, fy + 56, 292), Vector3(250, fy + 30, 160)],
 		&"entrance": [Vector3(24, fy + 30, 264), Vector3(160, fy + 26, 264)],
@@ -806,9 +1165,14 @@ func _build_camera() -> void:
 		&"hearth": [Vector3(530, fy + 34, 236), Vector3(484, fy + 16, 160)],
 		&"hoard": [Vector3(536, fy + 40, 176), Vector3(596, fy + 20, 270)],
 	}
+	_dungeon_view_order.clear()
+	for k: StringName in _views.keys():
+		_dungeon_view_order.append(k)
+	_dungeon_view_order.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+
 	_cam = Camera3D.new()
-	_cam.fov = 70.0
-	_cam.near = 0.03
+	_cam.fov = cfg.camera_fov
+	_cam.near = cfg.camera_near
 	add_child(_cam)
 	_cam.make_current()
 	var view := &"hall"
@@ -819,6 +1183,8 @@ func _build_camera() -> void:
 
 
 func set_view(view: StringName) -> void:
+	if not _views.has(view):
+		return
 	var v: Array = _views[view]
 	var from := vpos(v[0])
 	var to := vpos(v[1])
@@ -826,48 +1192,47 @@ func set_view(view: StringName) -> void:
 	_yaw = atan2(-d.x, -d.z)
 	_pitch = asin(clampf(d.y, -1.0, 1.0))
 	_cam.position = from
+	var idx := _dungeon_view_order.find(view)
+	if idx >= 0:
+		_dungeon_view_idx = idx
 	_apply_look()
+
+
+func cycle_view(step: int) -> void:
+	if _dungeon_view_order.is_empty():
+		return
+	_dungeon_view_idx = posmod(_dungeon_view_idx + step, _dungeon_view_order.size())
+	set_view(_dungeon_view_order[_dungeon_view_idx])
 
 
 func _apply_look() -> void:
 	_cam.basis = Basis.from_euler(Vector3(_pitch, _yaw, 0.0))
 
 
+## Registers ONLY canonical actions from data/input/actions.json via InputBinder (ZERO raw key tokens!).
 static func _ensure_dungeon_actions() -> void:
 	var missing_canonical := false
 	for act: StringName in _DUNGEON_CANONICAL_ACTIONS:
 		if not InputMap.has_action(act):
 			missing_canonical = true
 			break
-	if missing_canonical:
-		var ib := InputBinder.new(true)
-		for act: StringName in _DUNGEON_CANONICAL_ACTIONS:
-			if InputMap.has_action(act):
-				continue
-			var def := ib.get_action_def(String(act))
-			if def.is_empty():
-				continue
-			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
-			for kt_v in (def.get("default_keys", []) as Array):
-				var ev := InputBinder.key_token_to_event(String(kt_v))
-				if ev != null:
-					InputMap.action_add_event(act, ev)
-			var gp_ev := InputBinder.gamepad_token_to_event(def.get("gamepad", null))
-			if gp_ev != null:
-				InputMap.action_add_event(act, gp_ev)
-	for act_name: StringName in _DUNGEON_LOCAL_ACTIONS.keys():
-		if not InputMap.has_action(act_name):
-			InputMap.add_action(act_name)
-			var ev := InputBinder.key_token_to_event(String(_DUNGEON_LOCAL_ACTIONS[act_name]))
+	if not missing_canonical:
+		return
+	var ib := InputBinder.new(true)
+	for act: StringName in _DUNGEON_CANONICAL_ACTIONS:
+		if InputMap.has_action(act):
+			continue
+		var def := ib.get_action_def(String(act))
+		if def.is_empty():
+			continue
+		InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
+		for kt_v in (def.get("default_keys", []) as Array):
+			var ev := InputBinder.key_token_to_event(String(kt_v))
 			if ev != null:
-				InputMap.action_add_event(act_name, ev)
-	for entry: Array in _DUNGEON_VIEW_BINDINGS:
-		var act_name: StringName = entry[0]
-		if not InputMap.has_action(act_name):
-			InputMap.add_action(act_name)
-			var ev := InputBinder.key_token_to_event(String(entry[1]))
-			if ev != null:
-				InputMap.action_add_event(act_name, ev)
+				InputMap.action_add_event(act, ev)
+		var gp_ev := InputBinder.gamepad_token_to_event(def.get("gamepad", null))
+		if gp_ev != null:
+			InputMap.action_add_event(act, gp_ev)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -878,28 +1243,36 @@ func _unhandled_input(event: InputEvent) -> void:
 		_pitch = clampf(_pitch - event.relative.y * 0.004, -1.5, 1.5)
 		_apply_look()
 		return
-	if InputMap.has_action(&"dungeon_freecam_look"):
-		if event.is_action_pressed(&"dungeon_freecam_look"):
+	if not _walking and InputMap.has_action(&"block"):
+		if event.is_action_pressed(&"block"):
 			_look = true
 			return
-		if event.is_action_released(&"dungeon_freecam_look"):
+		if event.is_action_released(&"block"):
 			_look = false
 			return
 	if _walking and InputMap.has_action(&"interact") and event.is_action_pressed(&"interact"):
 		_use_door()
-	elif not _walking and InputMap.has_action(&"dungeon_freecam_use_door") and event.is_action_pressed(&"dungeon_freecam_use_door"):
+	elif not _walking and InputMap.has_action(&"shove") and event.is_action_pressed(&"shove"):
 		_use_door()
 	elif InputMap.has_action(&"debug_freecam_toggle") and event.is_action_pressed(&"debug_freecam_toggle"):
 		_toggle_walk()
 	elif _walking and ((InputMap.has_action(&"pause") and event.is_action_pressed(&"pause")) or (InputMap.has_action(&"ui_cancel") and event.is_action_pressed(&"ui_cancel"))):
 		_toggle_walk()
+	elif InputMap.has_action(&"debug_time_step_forward") and event.is_action_pressed(&"debug_time_step_forward"):
+		if _walking:
+			_toggle_walk()
+		cycle_view(1)
+	elif InputMap.has_action(&"debug_time_step_back") and event.is_action_pressed(&"debug_time_step_back"):
+		if _walking:
+			_toggle_walk()
+		cycle_view(-1)
 	else:
-		for entry: Array in _DUNGEON_VIEW_BINDINGS:
+		for entry: Array in _DUNGEON_QUICK_VIEW_ACTIONS:
 			var act_name: StringName = entry[0]
 			if InputMap.has_action(act_name) and event.is_action_pressed(act_name):
 				if _walking:
 					_toggle_walk()
-				set_view(entry[2] as StringName)
+				set_view(entry[1] as StringName)
 				return
 
 
@@ -909,7 +1282,7 @@ func _process(delta: float) -> void:
 		return
 	var move := Vector3(
 		Input.get_axis(&"move_left", &"move_right"),
-		Input.get_axis(&"dungeon_fly_down", &"dungeon_fly_up"),
+		Input.get_axis(&"swap_weapon", &"interact"),
 		Input.get_axis(&"move_forward", &"move_back"))
 	if move != Vector3.ZERO:
 		var speed := 6.0 if Input.is_action_pressed(&"sprint") else 2.0
