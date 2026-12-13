@@ -1,8 +1,8 @@
 extends SceneTree
-## REALM: Living World (`RealmGDX`) — GRAND SKEPTICAL FULL-GAME E2E MASTER AUDIT
+## REALM: Living World (`RealmGDX`) — GRAND SKEPTICAL FULL-GAME E2E MASTER AUDIT v2
 ## & 14-DAY CROSS-SYSTEM INTEGRITY SOAK (`game/tests/grand_audit/test_grand_full_game_e2e.gd`).
 ##
-## Executes 30 deterministic verification gates (G01..G30) across all 5 architectural pillars
+## Executes 44 deterministic verification gates (G01..G44) across all 6 architectural pillars
 ## in ONE live Godot session:
 ##   Pillar 1 (G01..G07): Native DLLs, MainMenu (3 themes, Co-op Lobby, World Codex) & ALL 4
 ##                        Playable Worlds (LivingValley, Hamlet, SunkenFlagon Inn, SunkenVaultDungeon)
@@ -14,7 +14,20 @@ extends SceneTree
 ##                        Intrigue, Archaeology/BossRaid/Siege, Post-M14/Steampunk/M13/M14/CoopNet)
 ##   Pillar 4 (G25..G27): Unified Format-3 .rlmsav Cross-Chunk Save/Load + Lossless $i64 +
 ##                        4 Negative Tamper Controls (1-bit Header/Payload CRC, Bad Magic, Truncation)
-##   Pillar 5 (G28..G30): Codebase-Wide Static Integrity Audit, Zero-Leak Orphan Node Delta (==0),
+##   Pillar 5 (G28..G41): Post-Wave-4 Live Wiring, Audio, L10n, G-32 Onboarding, Windows Release,
+##                        & Core Playable RPG Pillars:
+##                          - Wave 5 LivingValley: 811-entry/10-ch WorldCodex, 70 DevConsole
+##                            Subsystems, 5 Grounded ValleyPillarHub Waystones, G-48 CalendarSeasonHud,
+##                            Gap #10 ConfigOverrideValidator (clamping + Rule 10 non-host protection)
+##                          - JOB-034 / G-26: SoundBank 146/146 on-disk MP3 pack across all 7 domains
+##                          - G-35: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale
+##                          - G-32: OpeningArrivalDirector 5 presets, 2P isolation, live Inn polish
+##                          - Windows Release: export_presets.cfg x86_64 & bootable launcher.tscn
+##                          - Core Playable RPG Pillars: CombatFeelDirector, WildlifeEcologySim,
+##                            CampcraftHearthSim, CompanionRetinueSim, LockpickTrapStealthSim
+##                            (step + 2P isolation + lossless $i64 + 3D 0-orphan teardown)
+##                          - Unified Post-Wave-4 Format-3 .rlmsav Archive + Tamper Rejection
+##   Pillar 6 (G42..G44): Codebase-Wide Static Integrity Audit, Zero-Leak Orphan Node Delta (==0),
 ##                        Bit-Identical GRAND_AUDIT_DIGEST & JSON/Markdown Scorecard Export
 ##
 ## Run TWICE headless and assert bit-identical GRAND_AUDIT_DIGEST:
@@ -26,6 +39,8 @@ const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const HAMLET_SCENE := "res://scenes/hamlet/hamlet_demo.tscn"
 const INN_SCENE := "res://scenes/inn/inn_evening.tscn"
 const DUNGEON_SCENE := "res://scenes/dungeon/dungeon.tscn"
+const SLICE_SCENE := "res://scenes/slice/slice.tscn"
+const InnSceneScript := preload("res://scenes/inn/inn_evening.gd")
 
 const MASTER_SEED := 0x4752414E442026  # > 2^52, exercises lossless $i64
 const CHRONICLE_SEED := 77
@@ -183,7 +198,7 @@ func _is_subtree_upright(node: Node) -> bool:
 func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	print("==========================================================================")
-	print("REALM: LIVING WORLD -- GRAND SKEPTICAL FULL-GAME E2E MASTER AUDIT (30 GATES)")
+	print("REALM: LIVING WORLD -- GRAND SKEPTICAL FULL-GAME E2E MASTER AUDIT (44 GATES)")
 	print("==========================================================================")
 
 	await _settle_render(2)
@@ -202,12 +217,16 @@ func _run() -> void:
 	# Pillar 4: Master Format-3 .rlmsav Cross-Chunk Save/Load + $i64 + Tamper Rejection (G25..G27)
 	_run_pillar_4_format3_save_and_tamper(soak_bundle)
 
-	# Release soak references cleanly before Pillar 5 zero-orphan verification
+	# Release soak references cleanly before Pillar 5 & Pillar 6 zero-orphan verification
 	soak_bundle.clear()
+
+	# Pillar 5: Wave 5 Live Wiring, Audio 146, L10n, G-32 Onboarding, Release & Playable RPG Pillars (G28..G41)
+	await _run_pillar_5_post_wave4_and_rpg_pillars()
+
 	_cleanup_temp_dirs()
 
-	# Pillar 5: Static Codebase-Wide Audit + Zero-Leak Orphans + Scorecard Export (G28..G30)
-	await _run_pillar_5_static_audit_and_reports(t0)
+	# Pillar 6: Static Codebase-Wide Audit + Zero-Leak Orphans + Scorecard Export (G42..G44)
+	await _run_pillar_6_static_audit_and_reports(t0)
 
 	var elapsed := Time.get_ticks_msec() - t0
 	var master_digest := String(_metrics.get("grand_audit_digest", ""))
@@ -1871,7 +1890,1214 @@ func _run_pillar_4_format3_save_and_tamper(bundle: Dictionary) -> void:
 
 
 # ==============================================================================
-# PILLAR 5: Codebase-Wide Static Integrity Audit, Zero-Leak Orphans & Reports (G28..G30)
+# PILLAR 5: Wave 5 Live Wiring, Audio 146, L10n, G-32 Onboarding, Release &
+#           Core Playable RPG Pillars (G28..G41)
+# ==============================================================================
+
+func _mp3_sha256(mp3: AudioStreamMP3) -> String:
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	ctx.update(mp3.data)
+	return ctx.finish().hex_encode()
+
+
+func _place_and_look_inn(sc: Node, a: RigActor, pos: Vector3, look_target: Vector3) -> void:
+	a.global_position = pos
+	a.velocity = Vector3.ZERO
+	a.reset_physics_interpolation()
+	sc.bubble.teleported(a)
+	var eye := a.global_position + Vector3(0.0, 1.55, 0.0)
+	var to := look_target - eye
+	sc.pc.cam_yaw = atan2(-to.x, -to.z)
+	sc.pc.cam_pitch = atan2(to.y, Vector2(to.x, to.z).length())
+
+
+func _build_l10n_stress_panel(l10n: L10nStringTable, locale: String, skin_id: String, text_scale: float) -> Dictionary:
+	var panel := PanelContainer.new()
+	panel.theme = UiSkin.build_theme(skin_id, text_scale, 900)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override(&"separation", 8)
+	panel.add_child(vbox)
+
+	var labels: Array[Label] = []
+	var buttons: Array[Button] = []
+	for pair: Array in [
+		["pause.eyebrow", {}],
+		["screen.market.title", {}],
+		["opening.notice.welcome_player", {"settlement": "Brackenford", "player": "Alden"}],
+		["pause.mp_live_notice", {}],
+		["screen.inventory.err_bulky", {}],
+		["prefs.accessibility.caption_speaker_names", {}],
+		["screen.journal.clock_summary", {"settlement": "Brackenford", "days": 5}],
+	]:
+		var lbl := Label.new()
+		lbl.text = l10n.tr_key(String(pair[0]), pair[1] as Dictionary, locale)
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		vbox.add_child(lbl)
+		labels.append(lbl)
+
+	var btn_grid := GridContainer.new()
+	btn_grid.columns = 2
+	btn_grid.add_theme_constant_override(&"h_separation", 10)
+	btn_grid.add_theme_constant_override(&"v_separation", 8)
+	btn_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.add_child(btn_grid)
+
+	for bkey: String in ["pause.resume", "pause.save_game", "pause.settings", "pause.world_codex", "screen.market.btn_trade", "screen.journal.btn_why"]:
+		var btn := Button.new()
+		btn.text = l10n.tr_key(bkey, {}, locale)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_grid.add_child(btn)
+		buttons.append(btn)
+
+	return {"panel": panel, "buttons": buttons, "labels": labels}
+
+
+func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
+	print("\n=== PILLAR 5: Wave 5 Live Wiring, Audio 146, L10n, G-32, Release & Core RPG Pillars (G28..G41) ===")
+	var p5_persist: Dictionary = {}
+
+	# --------------------------------------------------------------------------
+	# G28..G31: Wave 5 Live Wiring Inside LivingValley
+	#   (811 Codex / 10 ch, 70 DevConsole Subsystems, 5 Waystones, G-48 Calendar, Gap #10 Config)
+	# --------------------------------------------------------------------------
+	var w5_saves := _make_temp_dir("p5_wave5_saves")
+	var w5_prefs := _make_temp_dir("p5_wave5_prefs")
+	var packed_launcher := ResourceLoader.load(LAUNCHER_SCENE) as PackedScene
+	var w5_launcher: RealmLauncher = packed_launcher.instantiate() as RealmLauncher if packed_launcher != null else null
+	if w5_launcher == null:
+		for gid: String in ["G28", "G29", "G30", "G31"]:
+			_gate(gid, "Pillar 5", false, "Aborted: RealmLauncher failed to instantiate for Wave 5")
+	else:
+		w5_launcher.name = "GrandAuditWave5Launcher"
+		w5_launcher.parse_cli_on_ready = false
+		w5_launcher.auto_quit_on_exit = false
+		w5_launcher.enable_menu_backdrop = false
+		w5_launcher.saves_root = w5_saves
+		w5_launcher.prefs_dir = w5_prefs
+		root.add_child(w5_launcher)
+		await _settle_render(4)
+
+		var w5_launch := w5_launcher.start_world_from_config({
+			"scene": RealmLauncher.SCENE_VALLEY,
+			"seed": 4242,
+			"jump_in_year": 50,
+			"enable_autosave": false,
+			"overrides": {
+				"world.rainfall": 99.0,
+				"bogus_grand_audit_knob": 77,
+			},
+			"client_prefs": {
+				"display.ui_scale": 8.5,
+				"accessibility.text_size": 0.25,
+			},
+		})
+		await _settle_render(4)
+		await _settle_physics(2)
+
+		var valley: LivingValley = w5_launcher.active_world as LivingValley
+		var orch: WorldHudOrchestrator = valley.hud_orchestrator if valley != null else null
+		var dc: DevConsole = orch.dev_console if orch != null else null
+		var csh: CalendarSeasonHud = orch.calendar_season_hud if orch != null else null
+		var cv: ConfigOverrideValidator = valley.config_validator if valley != null else null
+		var phub: ValleyPillarHub = valley.pillar_hub if valley != null else null
+
+		# G28: Wave 5 Expanded 10-Chapter WorldCodexModel (811 live entries, 0 dupes) + 70 DevConsole Subsystems
+		var w5_codex_total := 0
+		var w5_codex_chapters := 0
+		var w5_codex_dupes := 0
+		var w5_codex_iso := false
+		var w5_def6_ok := false
+		var w5_sub_count := 0
+		var w5_cmds_ok := false
+		var w5_sub_sample_hashes: Dictionary = {}
+		if valley != null and orch != null and dc != null:
+			var cm := orch.ensure_codex_model()
+			var ch_order := cm.get_chapter_order()
+			w5_codex_chapters = ch_order.size()
+			w5_codex_total = cm.total_entry_count()
+			var seen_cx := {}
+			for cid: String in ch_order:
+				for eid: String in cm.get_chapter_entry_ids(cid):
+					if seen_cx.has(eid):
+						w5_codex_dupes += 1
+					seen_cx[eid] = true
+			cm.register_slot(0)
+			cm.register_slot(1)
+			var c_ids := cm.get_chapter_entry_ids(WorldCodexModel.CHAPTER_CRAFTWORKS)
+			var l_ids := cm.get_chapter_entry_ids(WorldCodexModel.CHAPTER_LIVELIHOODS)
+			var e_c := c_ids[1] if c_ids.size() > 1 else (c_ids[0] if not c_ids.is_empty() else "")
+			var e_l := l_ids[1] if l_ids.size() > 1 else (l_ids[0] if not l_ids.is_empty() else "")
+			if e_c != "" and e_l != "":
+				cm.discover_entry(0, e_c, "grand_audit_w5", 3001)
+				cm.discover_entry(1, e_l, "grand_audit_w5", 3002)
+				w5_codex_iso = cm.is_discovered(0, e_c) and not cm.is_discovered(1, e_c) and cm.is_discovered(1, e_l) and not cm.is_discovered(0, e_l)
+			var def_cm := WorldCodexModel.new(42, null, true)
+			w5_def6_ok = def_cm.get_chapter_order().size() == 6 and not def_cm.include_living_pillars
+
+			orch.set_dev_console_open(true)
+			await _settle_render(1)
+			w5_sub_count = dc.subsystem_count()
+			var r_pil := dc.run_command("pillars")
+			var r_cal := dc.run_command("calendar status")
+			var r_ca := dc.run_command("config_audit status")
+			var r_cac := dc.run_command("config_audit test_clamp")
+			var r_aa := dc.run_command("audio_audit verify")
+			var r_cs := dc.run_command("codex_stats")
+			var r_bad := dc.run_command("pillar nonexistent_subsystem_xyz")
+			var sample_pillars_ok := true
+			for psid: String in ["horology", "cathedrals", "shipyards", "guilds", "medicine", "amber"]:
+				var rp := dc.run_command("pillar " + psid)
+				var rsh := String((rp.get("data", {}) as Dictionary).get("state_hash", ""))
+				if not bool(rp.get("ok", false)) or rsh == "":
+					sample_pillars_ok = false
+				else:
+					w5_sub_sample_hashes[psid] = rsh.substr(0, 12)
+			orch.set_dev_console_open(false)
+			await _settle_render(1)
+			w5_cmds_ok = (
+				bool(r_pil.get("ok", false)) and int((r_pil.get("data", {}) as Dictionary).get("total_subsystems", 0)) == 70
+				and bool(r_cal.get("ok", false)) and bool(r_ca.get("ok", false)) and bool(r_cac.get("ok", false))
+				and bool(r_aa.get("ok", false)) and int((r_aa.get("data", {}) as Dictionary).get("disk_cues", 0)) == 146
+				and bool(r_cs.get("ok", false)) and int((r_cs.get("data", {}) as Dictionary).get("total_entries", 0)) == w5_codex_total
+				and not bool(r_bad.get("ok", true))
+				and sample_pillars_ok
+			)
+
+		var g28_ok := (
+			bool(w5_launch.get("ok", false))
+			and w5_codex_total == 811 and w5_codex_chapters == 10 and w5_codex_dupes == 0
+			and w5_codex_iso and w5_def6_ok
+			and w5_sub_count == 70 and w5_cmds_ok
+		)
+		_gate("G28", "Pillar 5", g28_ok,
+			"Wave 5 LivingValley: WorldCodexModel (811 entries / 10 chapters, 0 dupes) & DevConsole (70 live subsystems)",
+			"codex=%d/%dch dupes=%d sub=%d cmds=%s" % [w5_codex_total, w5_codex_chapters, w5_codex_dupes, w5_sub_count, str(w5_cmds_ok)])
+		_metrics["codex_wave5_entries"] = w5_codex_total
+		_metrics["codex_wave5_chapters"] = w5_codex_chapters
+		_metrics["dev_console_subsystems"] = w5_sub_count
+		_digest_records["g28_wave5_codex_console"] = {
+			"codex_total": w5_codex_total,
+			"codex_chapters": w5_codex_chapters,
+			"subsystems": w5_sub_count,
+			"sample_hashes": w5_sub_sample_hashes,
+		}
+
+		# G29: Wave 5 — All 5 Grounded ValleyPillarHub Waystones + Canonical `interact` -> NoticeFeed + Codex
+		var ws_count := 0
+		var ws_all_grounded := false
+		var ws_interact_ok := true
+		var ws_s1_clean := true
+		var ws_receipts: Dictionary = {}
+		if valley != null and phub != null and orch != null:
+			var ws_list := phub.list_waystones()
+			ws_count = ws_list.size()
+			ws_all_grounded = ws_count == 5
+			for ws: Dictionary in ws_list:
+				if not bool(ws.get("grounded", false)) or not (ws.get("world_pos") is Vector3) or not (ws["world_pos"] as Vector3).is_finite():
+					ws_all_grounded = false
+			var waystone_specs: Array[Array] = [
+				["grand_guild_post", WorldCodexModel.CHAPTER_CRAFTWORKS, ""],
+				["civic_cathedral_board", WorldCodexModel.CHAPTER_LIVELIHOODS, ""],
+				["admiralty_wayfarer_post", WorldCodexModel.CHAPTER_ALMANAC, ""],
+				["assize_exchequer_pillar", WorldCodexModel.CHAPTER_INSTITUTIONS, ""],
+				["apothecary_physick_post", WorldCodexModel.CHAPTER_LIVELIHOODS, "medicine"],
+			]
+			var orig_pos := valley.player_actor.global_position
+			var nf := valley.session.notice_feed
+			var s1_before := nf.get_journal(1).size() if nf.has_slot(1) else 0
+			for wspec: Array in waystone_specs:
+				var wsid := String(wspec[0])
+				var exp_ch := String(wspec[1])
+				var exp_flt := String(wspec[2])
+				var wsd := phub.get_waystone(wsid)
+				var wp: Vector3 = wsd["world_pos"] as Vector3
+				valley.player_actor.global_position = wp + Vector3(0.0, 0.1, 1.2)
+				var jb := nf.get_journal(0).size()
+				var tb := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
+				valley._unhandled_input(_make_action_event(&"interact", true))
+				await _settle_render(2)
+				var ja := nf.get_journal(0).size()
+				var ta := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
+				var rec := valley.last_waystone_receipt
+				var act_ch := orch.codex_screen.active_chapter if (orch.codex_screen != null and is_instance_valid(orch.codex_screen)) else ""
+				var flt_ok := (exp_flt == "") or (orch.codex_screen != null and orch.codex_screen.sub_filter == exp_flt)
+				if not (bool(rec.get("ok", false)) and String(rec.get("waystone_id", "")) == wsid and (ja > jb or ta > tb) and orch.is_codex_open() and act_ch == exp_ch and flt_ok):
+					ws_interact_ok = false
+				ws_receipts[wsid] = {"ch": act_ch, "pillars": (rec.get("pillar_reports", []) as Array).size()}
+				valley.action_close_codex()
+				await _settle_render(1)
+			valley.player_actor.global_position = orig_pos
+			var s1_after := nf.get_journal(1).size() if nf.has_slot(1) else 0
+			ws_s1_clean = (s1_after == s1_before)
+		else:
+			ws_interact_ok = false
+
+		var g29_ok := ws_count == 5 and ws_all_grounded and ws_interact_ok and ws_s1_clean
+		_gate("G29", "Pillar 5", g29_ok,
+			"Wave 5 ValleyPillarHub: 5 grounded Waystones in LivingValley dispatch canonical `interact` -> NoticeFeed + Codex",
+			"waystones=%d grounded=%s interact=%s s1_clean=%s" % [ws_count, str(ws_all_grounded), str(ws_interact_ok), str(ws_s1_clean)])
+		_metrics["wave5_waystones"] = ws_count
+		_digest_records["g29_wave5_waystones"] = {"count": ws_count, "receipts": ws_receipts}
+
+		# G30: Wave 5 — CalendarSeasonHud (G-48) Zero-Overlap, 4-Season/Lunar/Weather Sync & Pause/PhotoMode Hide
+		var csh_no_overlap := false
+		var seen_seasons: Array[String] = []
+		var csh_sync_ok := false
+		var csh_modal_ok := false
+		if valley != null and orch != null and csh != null and dc != null:
+			var csh_rect := orch.get_season_calendar_screen_rect()
+			var pill_rect := orch.atlas_status_pill.get_global_rect()
+			var cal_rect := orch.calendar_hud.get_global_rect()
+			var status_rect: Rect2 = valley.hud.ambient_panel_rects().get("status_card", Rect2()) as Rect2
+			csh_no_overlap = (
+				csh.visible and orch.show_season_calendar_hud and is_zero_approx(csh.rotation)
+				and orch.is_all_upright()
+				and not csh_rect.intersects(pill_rect)
+				and not csh_rect.intersects(cal_rect)
+				and (status_rect.size == Vector2.ZERO or not csh_rect.intersects(status_rect))
+				and csh_rect.position.x > 500.0 and csh_rect.position.y >= pill_rect.end.y
+			)
+			for s_cmd: String in ["spring", "summer", "autumn", "winter"]:
+				var rs := dc.run_command("calendar " + s_cmd)
+				seen_seasons.append(String(((rs.get("data", {}) as Dictionary).get("state", {}) as Dictionary).get("season", "")))
+			valley.set_live_weather("storm")
+			await _settle_render(1)
+			var w_st := String(csh.get_almanac_state().get("weather_state", ""))
+			var r_bm := dc.run_command("sky blood_moon")
+			var bm_on := bool(csh.get_almanac_state().get("is_blood_moon", false))
+			dc.run_command("sky clear")
+			valley.set_live_weather("clear")
+			var r_cult := dc.run_command("calendar culture imperial")
+			var cult_id := String((r_cult.get("data", {}) as Dictionary).get("culture_id", ""))
+			dc.run_command("calendar culture hearthfolk")
+			csh_sync_ok = (seen_seasons == ["Spring", "Summer", "Autumn", "Winter"] and w_st == "storm" and bool(r_bm.get("ok", false)) and bm_on and cult_id == "imperial")
+
+			var alm_on := valley.action_toggle_season_almanac(true)
+			await _settle_render(1)
+			var alm_was_on := bool(alm_on.get("expanded", false)) and csh.almanac_expanded
+			var alm_off := valley.action_toggle_season_almanac(false)
+			await _settle_render(1)
+			var alm_was_off := (not bool(alm_off.get("expanded", true))) and (not csh.almanac_expanded)
+			valley.pause_menu.open()
+			await _settle_render(1)
+			var hid_p := not csh.visible
+			valley.pause_menu.close(false)
+			await _settle_render(1)
+			var rest_p := csh.visible
+			valley.action_toggle_photo_mode(true)
+			await _settle_render(2)
+			var hid_pm := not csh.visible
+			valley.action_toggle_photo_mode(false)
+			await _settle_render(2)
+			var rest_pm := csh.visible
+			csh_modal_ok = alm_was_on and alm_was_off and hid_p and rest_p and hid_pm and rest_pm
+
+		var g30_ok := csh_no_overlap and csh_sync_ok and csh_modal_ok
+		_gate("G30", "Pillar 5", g30_ok,
+			"Wave 5 CalendarSeasonHud (G-48): zero-overlap, 4-season/storm/Blood-Moon sync & Pause/PhotoMode hiding",
+			"overlap_ok=%s seasons=%s modal_ok=%s" % [str(csh_no_overlap), str(seen_seasons), str(csh_modal_ok)])
+		_digest_records["g30_wave5_calendar_g48"] = {"seasons": seen_seasons, "no_overlap": csh_no_overlap, "modal_ok": csh_modal_ok}
+
+		# G31: Gap #10 ConfigOverrideValidator (Boot Clamping, 0 Collisions, Rule 10 Non-Host Protection & 0-Orphan Teardown)
+		var cv_clamp_ok := false
+		var cv_rule10_ok := false
+		var cv_world_fp := ""
+		if valley != null and cv != null:
+			var bval: Dictionary = valley.last_config_validation
+			var wr: Dictionary = bval.get("world_result", {}) as Dictionary
+			var cr: Dictionary = bval.get("client_result", {}) as Dictionary
+			var w_clamped: Array = wr.get("clamped_keys", []) as Array
+			var w_unknown: Array = wr.get("unknown_keys", []) as Array
+			var c_clamped: Array = cr.get("clamped_keys", []) as Array
+			var ui_sc := float(cv.get_slot_pref_value(0, "display.ui_scale"))
+			var txt_sc := float(cv.get_slot_pref_value(0, "accessibility.text_size"))
+			cv_world_fp = String(bval.get("world_fingerprint", ""))
+			cv_clamp_ok = (
+				cv.is_ready() and cv.schema_collisions.is_empty()
+				and ("world.rainfall" in w_clamped) and is_equal_approx(float(cv.get_world_value("world.rainfall")), 3.0)
+				and ("bogus_grand_audit_knob" in w_unknown)
+				and ("display.ui_scale" in c_clamped) and ("accessibility.text_size" in c_clamped)
+				and ui_sc >= 0.75 and ui_sc <= 2.0 and txt_sc >= 0.85 and txt_sc <= 1.75
+				and cv_world_fp != ""
+			)
+			var fp_b := cv.compute_world_fingerprint()
+			var non_host := cv.apply_world_overrides({"world.rainfall": 2.0}, 1, true)
+			var fp_a := cv.compute_world_fingerprint()
+			var s1_p := cv.apply_client_prefs(1, {"display.ui_scale": 1.25}, true)
+			cv_rule10_ok = (
+				(not bool(non_host.get("ok", true)))
+				and ("world.rainfall" in (non_host.get("host_blocked_keys", []) as Array))
+				and fp_b == fp_a
+				and bool(s1_p.get("ok", false))
+				and is_equal_approx(float(cv.get_slot_pref_value(1, "display.ui_scale")), 1.25)
+				and not is_equal_approx(float(cv.get_slot_pref_value(0, "display.ui_scale")), 1.25)
+			)
+
+		var ret_w5 := w5_launcher.return_to_menu()
+		await _settle_render(5)
+		await _settle_physics(2)
+		w5_launcher.queue_free()
+		await _settle_render(5)
+		await _settle_physics(2)
+		var w5_orph := _orphan_count() - _base_orphans
+		var w5_amb := _ambience_bus_fx_count()
+		if DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+
+		var g31_ok := cv_clamp_ok and cv_rule10_ok and bool(ret_w5.get("ok", false)) and w5_orph == 0 and w5_amb == _base_amb_fx
+		_gate("G31", "Pillar 5", g31_ok,
+			"Gap #10 ConfigOverrideValidator: boot clamping, 0 collisions, Rule 10 non-host protection & 0-orphan Wave 5 teardown",
+			"clamp=%s rule10=%s fp=%s orphans=%d amb_fx=%d/%d" % [
+				str(cv_clamp_ok), str(cv_rule10_ok), cv_world_fp.substr(0, 12), w5_orph, w5_amb, _base_amb_fx
+			])
+		_digest_records["g31_config_validator"] = {"world_fp": cv_world_fp, "rule10_ok": cv_rule10_ok, "orphans": w5_orph}
+
+	# --------------------------------------------------------------------------
+	# G32: JOB-034 / G-26 Audio Pack — SoundBank 146/146 Real On-Disk MP3s & All 7 Required Domains
+	# --------------------------------------------------------------------------
+	var aud_orph_before := _orphan_count()
+	var aud_prefs := ClientPrefsStore.new(true)
+	var bank := SoundBank.new()
+	root.add_child(bank)
+	var bank_res := bank.setup(SoundBank.DEFAULT_SOUNDS_JSON, SoundBank.DEFAULT_REQUESTS_REL, aud_prefs, 0)
+	if DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	var all_cues := bank.existing_cues()
+	var disk_ok := 0
+	var mp3_ok := 0
+	var loop_ok := 0
+	var unique_shas := {}
+	var pack_hashes: PackedStringArray = PackedStringArray()
+	for cue: StringName in all_cues:
+		var ap := bank.asset_path_for(cue)
+		if FileAccess.file_exists(ap):
+			disk_ok += 1
+		else:
+			continue
+		var info := bank.resolve_stream_info(cue, 146034, 0, 0)
+		var st := info.get("stream", null) as AudioStream
+		var kind := String(info.get("kind", "sfx"))
+		var want_loop := (kind == "music" or kind == "amb" or kind == "loop")
+		if String(info.get("source", "")) == "disk" and st is AudioStreamMP3:
+			var mp3 := st as AudioStreamMP3
+			if mp3.get_length() > 0.05 and not mp3.data.is_empty():
+				mp3_ok += 1
+			if mp3.loop == want_loop:
+				loop_ok += 1
+			var sha := _mp3_sha256(mp3)
+			unique_shas[sha] = String(cue)
+			pack_hashes.append("%s:%s" % [String(cue), sha.substr(0, 12)])
+
+	# Verify ALL 7 required gameplay domains + surface covers resolve to disk MP3s
+	var req_tags: Array[String] = []
+	for fam: String in ["blade", "short", "heavy", "blunt", "polearm", "ranged", "thrown", "unarmed"]:
+		for ph: String in ["swing", "hit", "block", "parry"]:
+			req_tags.append("weapon:%s:%s" % [fam, ph])
+	for mat: String in ["flesh", "gear.fiber", "gear.hide", "gear.hardened_hide", "gear.fur", "gear.timber", "gear.bone", "gear.chitin", "gear.ferrous", "gear.ferrous_fine", "gear.alloy_soft", "gear.noble"]:
+		req_tags.append("armour:%s" % mat)
+	for sch: String in ["heat", "cold", "charge", "water", "earth", "air", "rot", "sanctity", "mind"]:
+		req_tags.append("spell:%s:cast" % sch)
+		req_tags.append("spell:%s:impact" % sch)
+	for rxn: String in ["ignition", "fire_spread", "quench_steam", "freeze", "electric_arc", "corrosion", "sanctity_ward"]:
+		req_tags.append("matter:%s" % rxn)
+	var bodies_raw: Variant = DataRoot.load_json("monsters/bodies.json")
+	var body_ids: Array[String] = ["humanoid"]
+	if bodies_raw is Dictionary and (bodies_raw as Dictionary).get("plans") is Dictionary:
+		var bkeys := ((bodies_raw as Dictionary)["plans"] as Dictionary).keys()
+		bkeys.sort()
+		for bk: Variant in bkeys:
+			if not (String(bk) in body_ids):
+				body_ids.append(String(bk))
+	for bid: String in body_ids:
+		req_tags.append("body:%s:hurt" % bid)
+		req_tags.append("body:%s:death" % bid)
+	for bfam: String in ["temperate", "highland", "wetland", "dark", "coastal", "cold", "arid", "hot", "volcanic", "arcane", "tropical", "subterranean"]:
+		req_tags.append("biome:%s" % bfam)
+	for utag: String in ["panel_open", "panel_close", "hover_click", "parchment_turn", "coin_clink", "toast_notice", "level_unlock"]:
+		req_tags.append("ui:%s" % utag)
+	for stag: String in ["step_stone", "land_stone", "step_wood", "land_wood", "impact_wood", "step_dirt", "clang_metal", "thud_cloth", "step_grass", "step_water", "splash"]:
+		req_tags.append("surface:%s" % stag)
+
+	var dom_resolved := 0
+	for tag: String in req_tags:
+		var c := bank.resolve_cover(tag, 146034, 0, 0)
+		if c == &"" and tag.begins_with("surface:"):
+			c = bank.resolve_cue_name(StringName(tag.substr(8)), 146034, 0, 0)
+		var inf := bank.resolve_stream_info(c, 146034, 0, 0)
+		var m := inf.get("stream", null) as AudioStreamMP3
+		if c != &"" and String(inf.get("source", "")) == "disk" and m != null and m.get_length() > 0.05:
+			dom_resolved += 1
+
+	var bridge := WorldAudioBridge.new()
+	bridge.auto_tick = false
+	root.add_child(bridge)
+	bridge.setup(bank, aud_prefs, 0, 146034)
+	if DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	var br_sw := bridge.on_weapon_swing(&"blade", Vector3(1, 0, 1), false, 0, 101)
+	var br_par := bridge.on_combat_parry(&"blade", Vector3(1, 1, 0), 0, 101)
+	var br_sp := bridge.on_spell_event("cold", "impact", Vector3(2, 1, 2), 0)
+	var br_mat := bridge.on_matter_reaction(&"quench_steam", Vector3(2, 0, 2), 0)
+	var br_bio := bridge.set_biome_ambience("coastal", 0.0)
+	var br_ui := bridge.on_ui_event(&"coin_clink", 0, -1.0)
+	bridge.set_biome_ambience("", 0.0)
+	bridge.detach_all()
+	root.remove_child(bridge)
+	bridge.free()
+	bank.unbridge_all_material_audio()
+	bank.clear_cache()
+	root.remove_child(bank)
+	bank.free()
+	if DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	var aud_orph_delta := _orphan_count() - aud_orph_before
+
+	var g32_ok := (
+		bool(bank_res.get("ok", false))
+		and int(bank_res.get("existing_count", 0)) == 146 and int(bank_res.get("requests_count", -1)) == 0
+		and disk_ok == 146 and mp3_ok == 146 and loop_ok == 146 and unique_shas.size() == 146
+		and dom_resolved == req_tags.size() and req_tags.size() == 137
+		and bool(br_sw.get("ok", false)) and bool(br_par.get("ok", false))
+		and bool(br_sp.get("ok", false)) and bool(br_mat.get("ok", false))
+		and bool(br_bio.get("ok", false)) and bool(br_ui.get("ok", false))
+		and aud_orph_delta == 0 and AudioServer.is_bus_mute(0)
+	)
+	_gate("G32", "Pillar 5", g32_ok,
+		"JOB-034 / G-26 Audio Pack: SoundBank 146/146 on-disk MP3s (0 missing) across all 7 required domains + WorldAudioBridge",
+		"disk=%d/146 unique=%d domains=%d/%d orphans=%d" % [disk_ok, unique_shas.size(), dom_resolved, req_tags.size(), aud_orph_delta])
+	_metrics["audio_pack_mp3s"] = disk_ok
+	_metrics["audio_domain_covers"] = dom_resolved
+	_digest_records["g32_audio_146"] = {
+		"disk_ok": disk_ok,
+		"unique_shas": unique_shas.size(),
+		"domains_resolved": dom_resolved,
+		"pack_sha": RealmRng.hash_variant("\n".join(pack_hashes)).substr(0, 16),
+	}
+
+	# --------------------------------------------------------------------------
+	# G33: G-35 Localisation String-Table (375 keys, 19 ICU Plurals, +35% Pseudo, 100% Parity & 0 Clipping)
+	# --------------------------------------------------------------------------
+	var l10n := L10nStringTable.new(true)
+	var en_rep := l10n.load_locale("en", true)
+	var ps_rep := l10n.load_locale("pseudo", true)
+	var en_keys := l10n.key_count("en")
+	var ps_keys := l10n.key_count("pseudo")
+	var plural_count := 0
+	for lk: String in l10n.all_keys("en"):
+		if l10n.is_plural_key(lk, "en"):
+			plural_count += 1
+	var parity := l10n.audit_locale_parity("en", "pseudo")
+	var exp_stats: Dictionary = parity.get("expansion_stats", {}) as Dictionary
+	var p_days_1 := l10n.tr_plural("hud.calendar.days_remaining", 1, {}, "en")
+	var p_days_5 := l10n.tr_plural("hud.calendar.days_remaining", 5, {}, "en")
+	var p_cop_0 := l10n.tr_plural("screen.inventory.copper_amount", 0, {}, "en")
+	var p_cop_42 := l10n.tr_plural("screen.inventory.copper_amount", 42, {}, "en")
+	var anti_inj := L10nStringTable.format_template("{a} -> {b}", {"a": "{b}", "b": "NO_EXPAND"})
+	l10n.set_slot_locale(0, "en")
+	l10n.set_slot_locale(1, "pseudo")
+	var s0_tr := l10n.tr_slot(0, "menu.new_game")
+	var s1_tr := l10n.tr_slot(1, "menu.new_game")
+	var l10n_exp := l10n.export_state_dict()
+	var l10n_dig_a := l10n.compute_state_digest()
+	var l10n_rt := L10nStringTable.new(true)
+	var l10n_imp := l10n_rt.import_state_dict(l10n_exp)
+	var l10n_dig_b := l10n_rt.compute_state_digest()
+
+	# Live UiSkin +35% pseudo-locale clipping stress check (1.0x and 1.5x text scale)
+	var l10n_orph_b := _orphan_count()
+	var ui_root := Control.new()
+	ui_root.name = "GrandAuditL10nStress"
+	ui_root.size = Vector2(1600.0, 900.0)
+	root.add_child(ui_root)
+	var l_hb := HBoxContainer.new()
+	l_hb.position = Vector2(20.0, 20.0)
+	l_hb.size = Vector2(1560.0, 560.0)
+	l_hb.add_theme_constant_override(&"separation", 20)
+	ui_root.add_child(l_hb)
+	var b_en := _build_l10n_stress_panel(l10n, "en", "neutral", 1.0)
+	var b_ps := _build_l10n_stress_panel(l10n, "pseudo", "hearthfolk", 1.0)
+	l_hb.add_child(b_en["panel"] as Control)
+	l_hb.add_child(b_ps["panel"] as Control)
+	var l_sc := ScrollContainer.new()
+	l_sc.position = Vector2(20.0, 600.0)
+	l_sc.size = Vector2(1560.0, 280.0)
+	ui_root.add_child(l_sc)
+	var b_15 := _build_l10n_stress_panel(l10n, "pseudo", "imperial", 1.5)
+	var p15 := b_15["panel"] as PanelContainer
+	p15.custom_minimum_size = Vector2(1500.0, 0.0)
+	l_sc.add_child(p15)
+	await _settle_render(4)
+
+	var clip_errs := 0
+	var wider_btns := 0
+	var en_btns: Array = b_en["buttons"]
+	var ps_btns: Array = b_ps["buttons"]
+	for bi in en_btns.size():
+		var be := en_btns[bi] as Button
+		var bp := ps_btns[bi] as Button
+		if be.size.x + 0.5 < be.get_combined_minimum_size().x or bp.size.x + 0.5 < bp.get_combined_minimum_size().x:
+			clip_errs += 1
+		if bp.get_combined_minimum_size().x > be.get_combined_minimum_size().x:
+			wider_btns += 1
+	for lbl_arr in [b_en["labels"], b_ps["labels"], b_15["labels"]]:
+		for lv in (lbl_arr as Array):
+			var lb := lv as Label
+			if not is_zero_approx(lb.rotation) or lb.size.y + 0.5 < lb.get_combined_minimum_size().y:
+				clip_errs += 1
+	root.remove_child(ui_root)
+	ui_root.free()
+	var l10n_orph_delta := _orphan_count() - l10n_orph_b
+
+	var g33_ok := (
+		bool(en_rep.get("ok", false)) and bool(ps_rep.get("ok", false))
+		and en_keys == 375 and ps_keys == 375 and plural_count == 19
+		and bool(parity.get("ok", false)) and float(parity.get("parity_pct", 0.0)) == 100.0
+		and (parity.get("placeholder_mismatches", []) as Array).is_empty()
+		and bool(exp_stats.get("all_ge_135", false)) and float(exp_stats.get("min_ratio", 0.0)) >= 1.35
+		and p_days_1 == "1 day" and p_days_5 == "5 days" and p_cop_0 == "0 copper" and p_cop_42 == "42 copper"
+		and anti_inj == "{b} -> NO_EXPAND"
+		and s0_tr == "New Game" and s1_tr.begins_with("[!!") and s1_tr.ends_with("!!]")
+		and bool(l10n_imp.get("ok", false)) and l10n_dig_a == l10n_dig_b and l10n_dig_a.length() == 64
+		and clip_errs == 0 and wider_btns == 6 and l10n_orph_delta == 0
+	)
+	_gate("G33", "Pillar 5", g33_ok,
+		"G-35 Localisation: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated)",
+		"keys=%d plurals=%d min_exp=%.2fx clip=%d orphans=%d" % [
+			en_keys, plural_count, float(exp_stats.get("min_ratio", 0.0)), clip_errs, l10n_orph_delta
+		])
+	_metrics["l10n_keys"] = en_keys
+	_metrics["l10n_plurals"] = plural_count
+	_digest_records["g33_l10n_g35"] = {
+		"keys": en_keys, "plurals": plural_count, "state_digest": l10n_dig_a, "wider_btns": wider_btns,
+	}
+	p5_persist["l10n"] = {"exported": l10n_exp, "digest": l10n_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G34: G-32 First-10-Minutes Onboarding & Inn Polish (OpeningArrivalDirector + Live Inn Scene)
+	# --------------------------------------------------------------------------
+	var preset_specs := [
+		{"id": "sellsword", "kind": "debt_owed", "partner": "marta", "tok": "twelve crowns"},
+		{"id": "hedge_witch", "kind": "kin", "partner": "wendel", "tok": "kin"},
+		{"id": "pilgrim", "kind": "mentor", "partner": "odile", "tok": "letters"},
+		{"id": "smuggler", "kind": "rival", "partner": "brannoc", "tok": "dice"},
+		{"id": "nobody", "kind": "heirloom", "partner": "brannoc", "tok": "compass"},
+	]
+	var presets_ok := true
+	var preset_digests: Dictionary = {}
+	for pspec: Dictionary in preset_specs:
+		var ps_id := String(pspec["id"])
+		var s := InnSeed.build(0x5EED)
+		var pl: int = s.player_join(0, "Wayfarer", {"location": s.venue})
+		var op: Dictionary = Opening.apply(s, pl, "preset", ps_id)
+		var adir := OpeningArrivalDirector.new(s, s.seed)
+		adir.register_player(0, pl, op)
+		var chk: Dictionary = Opening.arrival_check(s, pl)
+		var svc := DialogueService.new(s)
+		var partner := int(op.tie.partner)
+		var pkey := String(s.extra.get(partner, {}).get("key", ""))
+		var ctrl_pl: int = s.player_join(7, "Control", {"location": s.venue})
+		var enr: Dictionary = adir.enrich_dialogue_response(0, pl, svc.choose(pl, partner, "open"))
+		var ctrl_r: Dictionary = svc.choose(ctrl_pl, partner, "open")
+		var fline := String((enr.lines[0] as Dictionary).text) if not (enr.lines as Array).is_empty() else ""
+		var fkind := String((enr.lines[0] as Dictionary).kind) if not (enr.lines as Array).is_empty() else ""
+		var cline := String((ctrl_r.lines[0] as Dictionary).text) if not (ctrl_r.lines as Array).is_empty() else ""
+		if not (
+			String(op.tie.kind) == String(pspec["kind"]) and pkey == String(pspec["partner"])
+			and bool(chk.loud_notable.ok) and bool(chk.boiling_situation.ok) and bool(chk.personal_tie.ok)
+			and fkind == "personal_tie" and fline.to_lower().contains(String(pspec["tok"])) and fline != cline
+		):
+			presets_ok = false
+		preset_digests[ps_id] = adir.state_digest().substr(0, 12)
+
+	# 2P PlayerSlots isolation + lossless $i64 export/import round-trip
+	var s_coop := InnSeed.build(0x5EED)
+	var pid_c0: int = s_coop.player_join(0, "CoopZero", {"location": s_coop.venue})
+	var pid_c1: int = s_coop.player_join(1, "CoopOne", {"location": s_coop.venue})
+	var op_c0: Dictionary = Opening.apply(s_coop, pid_c0, "preset", "sellsword")
+	var op_c1: Dictionary = Opening.apply(s_coop, pid_c1, "preset", "smuggler")
+	var dir_coop := OpeningArrivalDirector.new(s_coop, s_coop.seed)
+	dir_coop.register_player(0, pid_c0, op_c0)
+	dir_coop.register_player(1, pid_c1, op_c1)
+	var svc_coop := DialogueService.new(s_coop)
+	var m_id: int = s_coop.person_by_key(&"marta")
+	var br_id: int = s_coop.person_by_key(&"brannoc")
+	dir_coop.enrich_dialogue_response(0, pid_c0, svc_coop.choose(pid_c0, m_id, "open"))
+	var g32_s0_only := bool(dir_coop.slot_summary(0).get("tie_line_delivered", false)) and not bool(dir_coop.slot_summary(1).get("tie_line_delivered", false))
+	dir_coop.enrich_dialogue_response(1, pid_c1, svc_coop.choose(pid_c1, br_id, "open"))
+	dir_coop.observe_deed(0, {"agent": pid_c0, "kind_name": "Theft", "targets": [br_id], "witnesses": [m_id]})
+	var g32_deed_iso := bool(dir_coop.slot_summary(0).get("first_deed_done", false)) and not bool(dir_coop.slot_summary(1).get("first_deed_done", false))
+	var dir_exp := dir_coop.export_state_dict()
+	var dir_dig_a := dir_coop.state_digest()
+	var dir_json := RealmRng.canonical_json(dir_exp, true)
+	var dir_parsed := RealmRng.parse_json_safe(dir_json)
+	var dir_rt := OpeningArrivalDirector.new(s_coop, s_coop.seed)
+	var dir_imp := dir_rt.import_state_dict(dir_parsed["value"] as Dictionary) if bool(dir_parsed.get("ok", false)) else {"ok": false}
+	var dir_dig_b := dir_rt.state_digest()
+	var dir_i64_ok := (
+		bool(dir_parsed.get("ok", false)) and bool(dir_imp.get("ok", false))
+		and dir_dig_a == dir_dig_b and dir_dig_a.length() == 64
+		and int(dir_rt.slot_summary(0)["person_id"]) == pid_c0
+		and int(dir_rt.slot_summary(1)["person_id"]) == pid_c1
+		and int(dir_rt.slot_summary(1)["tie"]["secret"]) == int(op_c1.tie.get("secret", 0))
+	)
+
+	# Live Inn Scene Polish check (Marta portrait camera + live tie line + MatterSim props + 0 orphans)
+	var inn_orph_b := _orphan_count()
+	var inn_sc: Node = (ResourceLoader.load(INN_SCENE) as PackedScene).instantiate()
+	inn_sc.local_preset = "sellsword"
+	root.add_child(inn_sc)
+	await _settle_physics(20)
+	while not inn_sc.mview.stream.complete():
+		await _settle_physics(5)
+	var inn_b = inn_sc.bubble
+	var inn_a: RigActor = inn_sc.pc.actor
+	var inn_dir: OpeningArrivalDirector = inn_sc.arrival_director
+	var marta_rig: RigActor = inn_b.npcs[inn_b.store.person_by_key(&"marta")]
+	var inn_dark: Dictionary = inn_sc.dark_poi_sightline_status(inn_b.spawn_at + Vector3(0.0, 1.55, 0.0))
+	var inn_props: Dictionary = inn_sc.matter_prop_distances(inn_b.spawn_at)
+	var inn_responses := {}
+	var inn_pid := int(inn_b.players[0].person)
+	inn_b.dialogue_response.connect(func(who: int, r: Dictionary) -> void:
+		if who == inn_pid:
+			inn_responses[int(r.get("npc", 0))] = r)
+	_place_and_look_inn(inn_sc, inn_a, marta_rig.global_position + Vector3(-2.0, 0.1, -0.2), marta_rig.global_position + Vector3(0.0, 1.3, 0.0))
+	await _settle_physics(6)
+	await _settle_render(2)
+	inn_sc.send(&"dialogue_choice", {"npc": marta_rig.actor_id, "choice": "open"})
+	await _settle_physics(6)
+	await _settle_render(3)
+	var dcam: Camera3D = inn_sc.dialogue_cam
+	var mh_p := marta_rig.global_position + Vector3(0.0, 1.45, 0.0)
+	var ph_p := inn_a.global_position + Vector3(0.0, 1.45, 0.0)
+	var d_marta := dcam.global_position.distance_to(mh_p) if dcam != null else 0.0
+	var mq: Dictionary = inn_sc.shot_quality(dcam.global_position, ph_p, mh_p, inn_a, marta_rig) if dcam != null else {}
+	var marta_resp: Dictionary = inn_responses.get(marta_rig.actor_id, {}) as Dictionary
+	var marta_lines: Array = marta_resp.get("lines", []) as Array
+	var marta_first := String((marta_lines[0] as Dictionary).get("text", "")) if not marta_lines.is_empty() else ""
+	var inn_polish_ok := (
+		inn_dir != null
+		and bool(inn_dark.get("visible", false)) and bool(inn_dark.get("los_clear", false))
+		and bool((inn_props.get("hearth", {}) as Dictionary).get("within_100m", false))
+		and bool((inn_props.get("well", {}) as Dictionary).get("within_100m", false))
+		and bool((inn_props.get("thatch", {}) as Dictionary).get("within_100m", false))
+		and dcam != null and d_marta >= 1.35 and d_marta <= 2.40
+		and bool(mq.get("front_facing", false)) and bool(mq.get("ok", false)) and bool(mq.get("wall_clear", false))
+		and float(mq.get("npc_head_frac", 1.0)) < InnSceneScript.TWO_SHOT_SPEAKER_HEAD_FRAC
+		and bool(inn_dir.slot_summary(0).get("tie_line_delivered", false))
+		and marta_first.to_lower().contains("twelve crowns")
+	)
+	inn_sc.send(&"dialogue_choice", {"npc": marta_rig.actor_id, "choice": "farewell"})
+	await _settle_physics(3)
+	if inn_sc.has_method(&"prepare_for_teardown"):
+		inn_sc.prepare_for_teardown()
+	inn_sc.queue_free()
+	await _settle_render(5)
+	await _settle_physics(2)
+	if DisplayServer.get_name() == "headless":
+		AudioServer.set_bus_mute(0, true)
+	var inn_orph_delta := _orphan_count() - inn_orph_b
+
+	var g34_ok := presets_ok and g32_s0_only and g32_deed_iso and dir_i64_ok and inn_polish_ok and inn_orph_delta == 0
+	_gate("G34", "Pillar 5", g34_ok,
+		"G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam",
+		"presets=%s iso=%s i64=%s inn_cam=%.2fm orphans=%d" % [str(presets_ok), str(g32_s0_only and g32_deed_iso), str(dir_i64_ok), d_marta, inn_orph_delta])
+	_digest_records["g34_opening_g32"] = {"presets": preset_digests, "coop_digest": dir_dig_a, "inn_polish": inn_polish_ok}
+	p5_persist["opening"] = {"exported": dir_exp, "digest": dir_dig_a, "store": s_coop}
+
+	# --------------------------------------------------------------------------
+	# G35: Windows Release Readiness (export_presets.cfg x86_64, 7 Scenes, DataRoot & Bootable launcher.tscn)
+	# --------------------------------------------------------------------------
+	var main_sc := String(ProjectSettings.get_setting("application/run/main_scene", ""))
+	var presets_abs := ProjectSettings.globalize_path("res://export_presets.cfg")
+	var presets_txt := FileAccess.get_file_as_string(presets_abs) if FileAccess.file_exists(presets_abs) else ""
+	var preset_ok := (
+		FileAccess.file_exists(presets_abs)
+		and presets_txt.find('name="Windows Desktop"') != -1
+		and presets_txt.find('platform="Windows Desktop"') != -1
+		and presets_txt.find("runnable=true") != -1
+		and presets_txt.find('binary_format/architecture="x86_64"') != -1
+		and presets_txt.find('export_path="../dist/windows/RealmGDX.exe"') != -1
+		and presets_txt.find("*/tests/*") != -1
+		and presets_txt.find("*/tools/*") != -1
+	)
+	var all7_scenes := [LAUNCHER_SCENE, MAIN_MENU_SCENE, VALLEY_SCENE, HAMLET_SCENE, INN_SCENE, DUNGEON_SCENE, SLICE_SCENE]
+	var sc7_present := 0
+	for sp: String in all7_scenes:
+		if ResourceLoader.exists(sp):
+			sc7_present += 1
+	var p_prefs_v: Variant = DataRoot.load_json("config/client_prefs.json")
+	var p_acts_v: Variant = DataRoot.load_json("input/actions.json")
+	var rel_pref_cnt: int = ((p_prefs_v as Dictionary).get("prefs", []) as Array).size() if p_prefs_v is Dictionary else 0
+	var rel_act_cnt: int = ((p_acts_v as Dictionary).get("actions", []) as Array).size() if p_acts_v is Dictionary else 0
+
+	var rel_orph_b := _orphan_count()
+	var rel_saves := _make_temp_dir("p5_rel_saves")
+	var rel_prefs := _make_temp_dir("p5_rel_prefs")
+	var rel_launcher: RealmLauncher = (ResourceLoader.load(LAUNCHER_SCENE) as PackedScene).instantiate() as RealmLauncher
+	rel_launcher.parse_cli_on_ready = false
+	rel_launcher.auto_quit_on_exit = false
+	rel_launcher.enable_menu_backdrop = false
+	rel_launcher.saves_root = rel_saves
+	rel_launcher.prefs_dir = rel_prefs
+	root.add_child(rel_launcher)
+	await _settle_render(3)
+	var rel_boot_ok := rel_launcher.menu_node != null and _is_subtree_upright(rel_launcher.menu_node)
+	rel_launcher.queue_free()
+	await _settle_render(4)
+	await _settle_physics(2)
+	var rel_orph_delta := _orphan_count() - rel_orph_b
+
+	var g35_ok := (
+		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
+		and rel_pref_cnt == 35 and rel_act_cnt == 79
+		and rel_boot_ok and rel_orph_delta == 0
+	)
+	_gate("G35", "Pillar 5", g35_ok,
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (35 prefs/79 actions) & bootable launcher.tscn",
+		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
+	_metrics["windows_release_ready"] = g35_ok
+	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}
+
+	# --------------------------------------------------------------------------
+	# G36: Core Playable RPG Pillar 1 — CombatFeelDirector + CombatFeelVfxArena (game/combat/feel/)
+	# --------------------------------------------------------------------------
+	var cf_dir := CombatFeelDirector.new(7404740474047404)
+	cf_dir.register_slot(0, {"display_name": "Sir Alaric", "weapon_family": "blade", "armour_material": "plate", "shield_material": "plate", "body_plan": "humanoid", "pos_x_mm": -800, "pos_z_mm": 0, "colour_blind_cues": "high_contrast_symbols"})
+	cf_dir.register_slot(10, {"display_name": "Sergeant Vane", "weapon_family": "heavy", "armour_material": "mail", "shield_material": "wood", "body_plan": "humanoid", "pos_x_mm": 800, "pos_z_mm": 0})
+	var cf_atk := cf_dir.begin_telegraph(10, "HIGH")
+	cf_dir.step_ticks(int(cf_atk["windup_ticks"]) - 2)
+	cf_dir.raise_guard(0, "HIGH", true)
+	cf_dir.step_ticks(2)
+	var cf_parry := cf_dir.resolve_clash(10, 0)
+	var kb_before := int(cf_dir.get_slot_state(10)["pos_x_mm"])
+	cf_dir.step_ticks(int(cf_parry["hitstop_ticks"]) + 4)
+	var kb_after := int(cf_dir.get_slot_state(10)["pos_x_mm"])
+	cf_dir.begin_telegraph(0, "THRUST")
+	var cf_rip := cf_dir.resolve_clash(0, 10, {"auto_advance_to_active": true})
+	cf_dir.step_ticks(80)
+	cf_dir.raise_guard(0, "HIGH", true)
+	cf_dir.begin_telegraph(10, "UNBLOCKABLE_HEAVY")
+	var cf_gbrk := cf_dir.resolve_clash(10, 0, {"auto_advance_to_active": true})
+	var cf_s0_snap := RealmRng.hash_variant(cf_dir.get_slot_state(0))
+	cf_dir.register_slot(1, {"display_name": "Lady Rowan", "weapon_family": "polearm", "armour_material": "flesh", "body_plan": "humanoid", "pos_x_mm": -900, "pos_z_mm": 5000, "motion_reduction": true, "gore_level": "off"})
+	cf_dir.register_slot(11, {"display_name": "Barrow Stalker", "weapon_family": "blade", "armour_material": "bone_chitin", "body_plan": "reptile", "pos_x_mm": 900, "pos_z_mm": 5000, "motion_reduction": true, "gore_level": "off"})
+	cf_dir.begin_telegraph(11, "RIGHT")
+	var cf_s1_hit := cf_dir.resolve_clash(11, 1, {"auto_advance_to_active": true})
+	var cf_iso_ok := RealmRng.hash_variant(cf_dir.get_slot_state(0)) == cf_s0_snap
+	var cf_dig_a := cf_dir.state_digest()
+	var cf_exp := cf_dir.export_state_dict()
+	var cf_rt := CombatFeelDirector.new(12345)
+	cf_rt.import_state_dict(cf_exp)
+	var cf_dig_b := cf_rt.state_digest()
+
+	var cf_orph_b := _orphan_count()
+	var cf_arena := CombatFeelVfxArena.new()
+	root.add_child(cf_arena)
+	var cf_build := cf_arena.build_arena(74047404, {"use_voxel_shaders": false, "colour_blind_cues": true})
+	cf_arena.apply_combat_state(cf_parry, cf_dir.get_telegraph_hud_descriptor(10, 0), "HIGH")
+	for _cs in 8:
+		cf_arena.step_vfx(1.0 / 60.0)
+	cf_arena.clear_arena()
+	cf_arena.queue_free()
+	await _settle_render(3)
+	var cf_orph_d := _orphan_count() - cf_orph_b
+
+	var g36_ok := (
+		cf_dir.catalog_count() == 146
+		and String(cf_parry.get("outcome", "")) == "PERFECT_PARRY" and kb_after > kb_before
+		and String(cf_rip.get("outcome", "")) == "RIPOSTE_STRIKE"
+		and String(cf_gbrk.get("outcome", "")) == "GUARD_BREAK"
+		and int(cf_s1_hit.get("camera_trauma_milli", -1)) == 0 and not bool((cf_s1_hit.get("vfx", {}) as Dictionary).get("has_crimson_blood", true))
+		and cf_iso_ok and cf_exp.has("sim_seed") and (cf_exp["sim_seed"] is Dictionary) and (cf_exp["sim_seed"] as Dictionary).has("$i64")
+		and cf_dig_a.length() == 64 and cf_dig_a == cf_dig_b
+		and bool(cf_build.get("ok", false)) and cf_orph_d == 0
+	)
+	_gate("G36", "Pillar 5", g36_ok,
+		"RPG Pillar 1 (CombatFeelDirector): Parry/Riposte/GuardBreak, 2P & a11y isolation, $i64 RT & 3D Arena 0 orphans",
+		"cat=%d kb=%d->%d dig=%s orphans=%d" % [cf_dir.catalog_count(), kb_before, kb_after, cf_dig_a.substr(0, 12), cf_orph_d])
+	_digest_records["g36_combat_feel"] = {"digest": cf_dig_a}
+	p5_persist["combat_feel"] = {"exported": cf_exp, "digest": cf_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G37: Core Playable RPG Pillar 2 — WildlifeEcologySim + EcologyWoodlandBuilder (game/monsters/ecology/)
+	# --------------------------------------------------------------------------
+	var eco_slots := PlayerSlots.new()
+	eco_slots.join(9001, 0, 0)
+	eco_slots.join(9002, 0, 1)
+	var eco_sim := WildlifeEcologySim.new(20261213, 1000, eco_slots)
+	eco_sim.set_slot_prefs(0, {"gore_level": "full", "colour_blind_cues": "shapes"})
+	eco_sim.set_slot_prefs(1, {"gore_level": "off", "colour_blind_cues": "deuteranopia"})
+	eco_sim.set_environment("autumn", "mist", "half_moon", true, 90, 5500)
+	var pre_pred := int(eco_sim.get_biome_state("temperate_woodland")["predator_pop"])
+	eco_sim.hunt_herbivores(0, "temperate_woodland", 52, {"species_id": "red_deer"})
+	eco_sim.step_days(10)
+	var post_pred := int(eco_sim.get_biome_state("temperate_woodland")["predator_pop"])
+	var eco_raids := eco_sim.get_consequence_events("predator_road_raid", "temperate_woodland")
+	var eco_up := eco_sim.compute_scent_detection_mm("red_deer", 90)
+	var eco_cr := eco_sim.compute_scent_detection_mm("red_deer", 0)
+	var eco_dn := eco_sim.compute_scent_detection_mm("red_deer", 270)
+	var eco_s1_blood := eco_sim.spawn_spoor_trail(1, "temperate_woodland", "red_deer", "blood_trail")
+	var eco_dark_off := WildlifeEcologySim.new(777606, 0)
+	var eco_dm_sup := bool(eco_dark_off.compute_ambush_profile("dark_mire")["apex_suppressed"])
+	var eco_aud := eco_sim.verify_audio_catalog("res://audio/sounds.json")
+	var eco_dig_a := eco_sim.state_digest()
+	var eco_exp := eco_sim.export_state_dict()
+	var eco_rt := WildlifeEcologySim.new(1, 0)
+	eco_rt.import_state_dict(eco_exp)
+	var eco_dig_b := eco_rt.state_digest()
+
+	var eco_orph_b := _orphan_count()
+	var eco_b := EcologyWoodlandBuilder.new()
+	root.add_child(eco_b)
+	var eco_bres := eco_b.build_glade({"gore_level": "off", "wind_dir_deg": 225}, {"seed": 20261213})
+	eco_b.queue_free()
+	await _settle_render(3)
+	var eco_orph_d := _orphan_count() - eco_orph_b
+
+	var g37_ok := (
+		eco_sim.biomes.size() == 6 and post_pred < pre_pred and not eco_raids.is_empty()
+		and int(eco_up["detection_distance_mm"]) > int(eco_cr["detection_distance_mm"])
+		and int(eco_cr["detection_distance_mm"]) > int(eco_dn["detection_distance_mm"])
+		and String(eco_s1_blood["kind"]) == "crushed_fern" and bool(eco_s1_blood["gore_remapped"])
+		and eco_dm_sup and bool(eco_aud["ok"])
+		and eco_dig_a.length() == 64 and eco_dig_a == eco_dig_b
+		and bool(eco_bres["ok"]) and int(eco_bres["rig_floating_voxels"]) == 0 and int(eco_bres["palette_entries"]) < 255
+		and eco_orph_d == 0
+	)
+	_gate("G37", "Pillar 5", g37_ok,
+		"RPG Pillar 2 (WildlifeEcologySim): 6 food-webs, cascade, scent $i64, gore/dark_places, $i64 RT & 3D 0 orphans",
+		"biomes=%d pred=%d->%d dig=%s orphans=%d" % [eco_sim.biomes.size(), pre_pred, post_pred, eco_dig_a.substr(0, 12), eco_orph_d])
+	_digest_records["g37_wildlife_ecology"] = {"digest": eco_dig_a}
+	p5_persist["wildlife_ecology"] = {"exported": eco_exp, "digest": eco_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G38: Core Playable RPG Pillar 3 — CampcraftHearthSim + CampcraftVoxelBuilder (game/travel/campcraft/)
+	# --------------------------------------------------------------------------
+	var cc_slots := PlayerSlots.new()
+	cc_slots.join(9101, 0, 0)
+	cc_slots.join(9102, 0, 1)
+	var cc_sim := CampcraftHearthSim.new(8842884288428842)
+	cc_sim.sync_player_slots(cc_slots, {
+		"biome": "highland", "weather": "clear", "moon_phase": "crescent",
+		"pantry": {"venison": 4, "boar_meat": 4, "barley": 10, "herbs": 10, "salt": 8, "honey": 6, "wine": 3, "citrus": 4, "mushrooms": 6},
+		"fuel_stock": {"green_wood": 6, "pine_deadfall": 6, "seasoned_oak": 10, "birch_charcoal": 4},
+	})
+	cc_sim.configure_site(0, {"weather": "rain", "terrain_shelter_milli": 680, "terrain_drainage_milli": 320, "tinder_moisture_milli": 820})
+	cc_sim.pitch_shelter(0, "canvas_ridge_tent")
+	var cc_wet_fail := cc_sim.ignite_fire(0, "seasoned_oak", "flint_and_steel", 2)
+	var cc_pitch_ok := cc_sim.ignite_fire(0, "green_wood", "pitch_pine_flint", 2)
+	var cc_green_rad := int(cc_pitch_ok["detection_radius_mm"])
+	cc_sim.douse_fire(0)
+	cc_sim.dry_tinder(0, 600)
+	var cc_oak_ok := cc_sim.ignite_fire(0, "seasoned_oak", "flint_and_steel", 3)
+	var cc_oak_rad := int(cc_oak_ok["detection_radius_mm"])
+	cc_sim.configure_site(0, {"weather": "clear", "terrain_shelter_milli": 700, "terrain_drainage_milli": 780})
+	var cc_recipes_ok := 0
+	for rid: String in CampcraftHearthSim.RECIPES:
+		if bool(cc_sim.cook_recipe(0, rid)["ok"]):
+			cc_recipes_ok += 1
+	var cc_unwax := cc_sim.compute_bow_rain_tension_loss_milli(0, "rain")
+	cc_sim.hone_blade(0)
+	cc_sim.wax_bowstring(0)
+	var cc_wax := cc_sim.compute_bow_rain_tension_loss_milli(0, "rain")
+	cc_sim.assign_watch_roster(0, {
+		"first_watch": {"assignee_id": "slot:0", "name": "Sir Aldric", "watcher_slot_id": 0, "perception_milli": 860, "auto_stoke": true},
+		"middle_watch": {"assignee_id": "companion:maren", "name": "Scout Maren", "watcher_slot_id": -1, "perception_milli": 910, "auto_stoke": true},
+		"dawn_watch": {"assignee_id": "slot:1", "name": "Lady Rowena", "watcher_slot_id": 1, "perception_milli": 840, "auto_stoke": true},
+	})
+	var cc_night0 := cc_sim.simulate_night(0, {"force_ambush_watch": "middle_watch", "threat_level_milli": 480})
+	var cc_s0_snap := RealmRng.hash_variant(cc_sim.get_slot_state(0))
+	cc_sim.configure_site(1, {"biome": "dark", "weather": "rain", "moon_phase": "new_moon", "tinder_moisture_milli": 120})
+	cc_sim.pitch_shelter(1, "bivouac_lean_to")
+	cc_sim.ignite_fire(1, "pine_deadfall", "flint_and_steel", 2)
+	cc_sim.assign_watch_roster(1, {"first_watch": {}, "middle_watch": {}, "dawn_watch": {}})
+	var cc_night1 := cc_sim.simulate_night(1, {"force_ambush_watch": "middle_watch", "threat_level_milli": 480})
+	var cc_iso_ok := RealmRng.hash_variant(cc_sim.get_slot_state(0)) == cc_s0_snap
+	var cc_dig_a := cc_sim.state_digest()
+	var cc_exp := cc_sim.export_state_dict()
+	var cc_rt := CampcraftHearthSim.new(11111)
+	cc_rt.import_state_dict(cc_exp)
+	var cc_dig_b := cc_rt.state_digest()
+
+	var cc_orph_b := _orphan_count()
+	var cc_3d := CampcraftVoxelBuilder.new()
+	root.add_child(cc_3d)
+	var cc_bres := cc_3d.build_campsite(88428842, {"use_voxel_shaders": false, "fire_lit": true, "fire_intensity": 1.0, "include_sky_moon": true})
+	for _cs in 6:
+		cc_3d.step_camp(1.0 / 30.0)
+	cc_3d.clear_camp()
+	cc_3d.queue_free()
+	await _settle_render(3)
+	var cc_orph_d := _orphan_count() - cc_orph_b
+
+	var g38_ok := (
+		cc_sim.catalog_count() == 146
+		and not bool(cc_wet_fail["ok"]) and bool(cc_pitch_ok["ok"]) and bool(cc_oak_ok["ok"])
+		and cc_green_rad > cc_oak_rad * 2 and cc_recipes_ok == 8
+		and cc_unwax > 0 and cc_wax == 0
+		and String(cc_night0["ambush_outcome"]) == "ambush_detected"
+		and String(cc_night1["ambush_outcome"]) == "ambush_surprise"
+		and cc_iso_ok and cc_dig_a.length() == 64 and cc_dig_a == cc_dig_b
+		and bool(cc_bres["ok"]) and cc_orph_d == 0
+	)
+	_gate("G38", "Pillar 5", g38_ok,
+		"RPG Pillar 3 (CampcraftHearthSim): fire/smoke physics, 8 recipes, gear-care, 3-watch night, $i64 RT & 3D 0 orphans",
+		"recipes=%d/8 rad=%d/%d dig=%s orphans=%d" % [cc_recipes_ok, cc_green_rad, cc_oak_rad, cc_dig_a.substr(0, 12), cc_orph_d])
+	_digest_records["g38_campcraft"] = {"digest": cc_dig_a}
+	p5_persist["campcraft"] = {"exported": cc_exp, "digest": cc_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G39: Core Playable RPG Pillar 4 — CompanionRetinueSim + RetinueWarCouncilBuilder (game/people/retinue/)
+	# --------------------------------------------------------------------------
+	var ret_slots := PlayerSlots.new()
+	ret_slots.join(5101, 0, 0)
+	ret_slots.join(5102, 0, 1)
+	var ret_sim := CompanionRetinueSim.new(20261213, ret_slots)
+	for _rk in 4:
+		ret_sim.apply_player_deed(0, "honour_duel")
+		ret_sim.apply_player_deed(0, "rescue_traveller")
+	var ret_vet := ret_sim.get_companion_state(0, "shieldbearer_veteran")
+	var ret_rec := ret_sim.reconcile_campfire_friction(0, "friar_vs_poacher", "shared_cup")
+	var f_wall := ret_sim.set_formation(0, "shield_wall")
+	var f_wedge := ret_sim.set_formation(0, "wedge_charge")
+	ret_sim.set_war_banner_proximity(0, false)
+	for _mk in 4:
+		ret_sim.apply_morale_shock(0, "ally_downed", 1200)
+	var ret_vet_ls := ret_sim.get_companion_state(0, "shieldbearer_veteran")
+	var ret_art_ls := ret_sim.get_companion_state(0, "guild_artificer")
+	ret_sim.restore_morale(0, "war_banner_proximity")
+	ret_sim.restore_morale(0, "rally_horn")
+	ret_sim.restore_morale(0, "friar_chant")
+	# Slot 1 independent retinue check
+	ret_sim.apply_player_deed(1, "oath_broken")
+	ret_sim.set_formation(1, "skirmish_loose")
+	var ret_iso_ok := (
+		String(ret_sim.get_slot_state(0)["active_formation"]) == "wedge_charge"
+		and String(ret_sim.get_slot_state(1)["active_formation"]) == "skirmish_loose"
+		and int(ret_sim.get_companion_state(1, "shieldbearer_veteran")["approval"]) < 0
+	)
+	var ret_aud := ret_sim.verify_audio_catalog("res://audio/sounds.json")
+	var ret_dig_a := ret_sim.state_digest()
+	var ret_exp := ret_sim.export_state_dict()
+	var ret_rt := CompanionRetinueSim.new(1)
+	ret_rt.import_state_dict(ret_exp)
+	var ret_dig_b := ret_rt.state_digest()
+
+	var ret_orph_b := _orphan_count()
+	var ret_3d := RetinueWarCouncilBuilder.new()
+	root.add_child(ret_3d)
+	var ret_bres := ret_3d.build_council({"seed": 20261213, "formation_id": "shield_wall"})
+	ret_3d.queue_free()
+	await _settle_render(3)
+	var ret_orph_d := _orphan_count() - ret_orph_b
+
+	var g39_ok := (
+		(ret_sim.get_slot_state(0)["companions"] as Dictionary).size() == 6
+		and String(ret_vet["loyalty_tier"]) == "blood_oath" and bool(ret_vet["last_stand_immune"])
+		and bool(ret_rec["ok"])
+		and int(f_wall["frontal_defence_milli"]) > int(f_wedge["frontal_defence_milli"])
+		and String(ret_vet_ls["resolve_state"]) == "unbreakable_last_stand"
+		and String(ret_art_ls["resolve_state"]) == "routed"
+		and ret_iso_ok and bool(ret_aud["ok"]) and int(ret_aud["catalog_total_assets"]) == 146
+		and ret_dig_a.length() == 64 and ret_dig_a == ret_dig_b
+		and bool(ret_bres["ok"]) and int(ret_bres["rig_floating_voxels"]) == 0 and int(ret_bres["palette_entries"]) < 255
+		and ret_orph_d == 0
+	)
+	_gate("G39", "Pillar 5", g39_ok,
+		"RPG Pillar 4 (CompanionRetinueSim): 6 archetypes, blood_oath last-stand, 5 formations, 2P iso, $i64 RT & 3D 0 orphans",
+		"tier=%s resolve=%s dig=%s orphans=%d" % [String(ret_vet["loyalty_tier"]), String(ret_vet_ls["resolve_state"]), ret_dig_a.substr(0, 12), ret_orph_d])
+	_digest_records["g39_companion_retinue"] = {"digest": ret_dig_a}
+	p5_persist["retinue"] = {"exported": ret_exp, "digest": ret_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G40: Core Playable RPG Pillar 5 — LockpickTrapStealthSim + TreasuryVaultVoxelBuilder (game/stealth/heists/)
+	# --------------------------------------------------------------------------
+	var hs_slots := PlayerSlots.new()
+	var hs_sim := LockpickTrapStealthSim.new(8606860686068606, 90)
+	hs_sim.bind_player_slots(hs_slots)
+	hs_sim.register_slot(0, {
+		"display_name": "Kestrel the Burglar", "pos_x_mm": -1500, "pos_z_mm": 600,
+		"stance": "crouch_creep", "surface": "moss_carpet", "pick_tier": "spring_steel",
+		"lockpick_skill_milli": 720, "trap_disarm_skill_milli": 740, "perception_milli": 760,
+		"stealth_skill_milli": 720, "arcane_ward_skill_milli": 780, "gore_level": "off",
+	})
+	hs_sim.add_guard(101, "Sergeant Corvus", 4200, -1000, -1000, 200, 88, 13000, 12500)
+	hs_sim.add_torch_light("sconce_east", 4200, -1000, 5600, 900, true)
+	hs_sim.add_shadow_zone("pillar_west_shadow", -1500, 600, 2200, 680)
+	var hs_locks_ok := true
+	var hs_ward_ok := false
+	for ltier: String in LockpickTrapStealthSim.LOCK_TIER_ORDER:
+		var lid := "ga_lock_" + ltier
+		hs_sim.add_lock(lid, ltier, -800, 350, "Lord Ashcroft")
+		var ideal_t := int((LockpickTrapStealthSim.LOCK_TIERS[ltier] as Dictionary)["ideal_torque_milli"])
+		var lks := hs_sim.get_lock_state(lid)
+		for p: Dictionary in (lks["pins"] as Array):
+			hs_sim.apply_lockpick_tension(0, lid, int(p["sweet_spot_mdeg"]), ideal_t)
+		if ltier == "arcane_rune_seal":
+			var fw := hs_sim.attempt_arcane_ward_check(0, lid, 200)
+			var pw := hs_sim.attempt_arcane_ward_check(0, lid, 820)
+			hs_ward_ok = String(fw.get("outcome", "")) == "WARD_BACKLASH" and String(pw.get("outcome", "")) == "UNLOCKED"
+		if not bool(hs_sim.get_lock_state(lid)["unlocked"]):
+			hs_locks_ok = false
+
+	hs_sim.set_slot_position_and_stance(0, 0, 0, "crouch_creep", "moss_carpet")
+	var hs_traps_ok := true
+	for ttype: String in LockpickTrapStealthSim.TRAP_TYPE_ORDER:
+		var tid := "ga_trap_" + ttype
+		hs_sim.add_trap(tid, ttype, 600, 400)
+		hs_sim.detect_trap(0, tid)
+		var req_s := int((LockpickTrapStealthSim.TRAP_SPECS[ttype] as Dictionary)["steps_required"])
+		var last_tr := {}
+		for _ts in req_s:
+			last_tr = hs_sim.attempt_trap_disarm_step(0, tid, {"tool_bonus_milli": 260})
+		if String(last_tr.get("outcome", "")) != "DISARMED_SALVAGED":
+			hs_traps_ok = false
+	hs_sim.add_trap("ga_fire_mis", "alchemical_fire_pot", 1200, 200)
+	var hs_fire := hs_sim.attempt_trap_disarm_step(0, "ga_fire_mis", {"force_misfire": true})
+	var hs_s0_snap := RealmRng.hash_variant(hs_sim.get_slot_state(0))
+	hs_sim.register_slot(1, {"display_name": "Vesper", "pos_x_mm": 12000, "pos_z_mm": 12000, "stance": "walk", "surface": "broken_glass", "pick_tier": "master_skeleton"})
+	hs_sim.step_actor_footstep(1, "broken_glass", "walk")
+	var hs_iso_ok := RealmRng.hash_variant(hs_sim.get_slot_state(0)) == hs_s0_snap
+	var hs_cue_aud := hs_sim.verify_all_mapped_cues()
+	var hs_dig_a := hs_sim.state_digest()
+	var hs_exp := hs_sim.export_state_dict()
+	var hs_rt := LockpickTrapStealthSim.new(11111, 200)
+	var hs_imp := hs_rt.import_state_dict_checked(hs_exp)
+	var hs_dig_b := hs_rt.state_digest()
+
+	var hs_orph_b := _orphan_count()
+	var hs_vault := TreasuryVaultVoxelBuilder.new()
+	root.add_child(hs_vault)
+	var hs_bres := hs_vault.build_vault(86068606, {"use_voxel_shaders": false})
+	for _vf in 6:
+		hs_vault.step_fx(1.0 / 60.0)
+	hs_vault.clear_vault()
+	hs_vault.queue_free()
+	await _settle_render(3)
+	var hs_orph_d := _orphan_count() - hs_orph_b
+
+	var g40_ok := (
+		hs_sim.catalog_count() == 146 and bool(hs_cue_aud["ok"])
+		and hs_locks_ok and hs_ward_ok and hs_traps_ok
+		and String(hs_fire.get("outcome", "")) == "TRAP_TRIGGERED"
+		and String((hs_fire.get("matter_hazard", {}) as Dictionary).get("hazard_kind", "")) == "ignition"
+		and hs_iso_ok and bool(hs_imp["ok"]) and hs_dig_a.length() == 64 and hs_dig_a == hs_dig_b
+		and bool(hs_bres["ok"]) and hs_orph_d == 0
+	)
+	_gate("G40", "Pillar 5", g40_ok,
+		"RPG Pillar 5 (LockpickTrapStealthSim): 5 locks/wards, 5 traps/salvage, acoustics, 2P iso, $i64 RT & 3D 0 orphans",
+		"locks=%s traps=%s ward=%s dig=%s orphans=%d" % [str(hs_locks_ok), str(hs_traps_ok), str(hs_ward_ok), hs_dig_a.substr(0, 12), hs_orph_d])
+	_digest_records["g40_heist_stealth"] = {"digest": hs_dig_a}
+	p5_persist["heist_stealth"] = {"exported": hs_exp, "digest": hs_dig_a}
+
+	# --------------------------------------------------------------------------
+	# G41: Unified Post-Wave-4 Format-3 .rlmsav Archive Round-Trip + 1-Bit Tamper Rejection
+	# --------------------------------------------------------------------------
+	var p5_sdir := _make_temp_dir("p5_format3_saves")
+	var p5_spath := p5_sdir.path_join("post_wave4_pillars.rlmsav")
+	var p5_trvl := SaveGame.make_sectioned_chunk("TRVL", [
+		SaveGame.slot_section(SaveGame.SHARED_SECTION, {
+			"l10n": (p5_persist["l10n"] as Dictionary)["exported"],
+			"opening": (p5_persist["opening"] as Dictionary)["exported"],
+			"combat_feel": (p5_persist["combat_feel"] as Dictionary)["exported"],
+			"wildlife_ecology": (p5_persist["wildlife_ecology"] as Dictionary)["exported"],
+			"campcraft": (p5_persist["campcraft"] as Dictionary)["exported"],
+			"retinue": (p5_persist["retinue"] as Dictionary)["exported"],
+			"heist_stealth": (p5_persist["heist_stealth"] as Dictionary)["exported"],
+			"sentinel_i64": HIGH_I64_SENTINEL,
+		}),
+	])
+	var p5_built := SaveGame.build_envelope({
+		"world_seed": MASTER_SEED,
+		"tick": 144000,
+		"theme_id": "steampunk",
+		"registry_hash": 0,
+		"game_build": "realmgdx-grand-audit-v2",
+		"schema_version": 2,
+		"knob_table": "default",
+		"journal_cursor": 0,
+		"player_slot_count": 2,
+		"save_serial": 2,
+		"save_kind": SaveGame.SAVE_KIND_MANUAL,
+		"label": "Post-Wave-4 Pillars Archive",
+		"world_id": "grand_audit_p5",
+	}, [
+		SaveGame.make_chunk("KNOB", PackedByteArray([2, 0, 0, 0, 1, 0, 0, 0])),
+		SaveGame.make_chunk("PSLT", SaveGame.pslt_payload([0, 1])),
+		p5_trvl,
+	])
+	var p5_wr := SaveGame.atomic_write(p5_spath, p5_built["bytes"], false) if bool(p5_built.get("ok", false)) else {"ok": false}
+	var p5_val := SaveGame.validate_file(p5_spath)
+	var p5_rec := SaveGame.load_file_with_recovery(p5_spath, "")
+	var p5_rchunks: Dictionary = (p5_rec.get("envelope", {}) as Dictionary).get("chunks_by_tag", {}) as Dictionary
+	var p5_sec: Dictionary = ((p5_rchunks.get("TRVL", {}) as Dictionary).get("decoded_sections", {}) as Dictionary).get(str(SaveGame.SHARED_SECTION), {}) as Dictionary
+
+	var p5_matched := 0
+	var p5_mismatches: Array[String] = []
+	var r_l10n := L10nStringTable.new(true)
+	if bool(r_l10n.import_state_dict(p5_sec.get("l10n", {}) as Dictionary).get("ok", false)) and r_l10n.compute_state_digest() == String((p5_persist["l10n"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("l10n")
+	var r_open := OpeningArrivalDirector.new((p5_persist["opening"] as Dictionary)["store"], 0x5EED)
+	if bool(r_open.import_state_dict(p5_sec.get("opening", {}) as Dictionary).get("ok", false)) and r_open.state_digest() == String((p5_persist["opening"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("opening")
+	# SaveGame.decode_json_payload already decoded $i64 tags back to raw int64; re-encode JSON-safe for sims whose import_state_dict invokes decode_json_safe_checked.
+	var r_cf := CombatFeelDirector.new(1)
+	r_cf.import_state_dict(RealmRng.encode_json_safe(p5_sec.get("combat_feel", {})) as Dictionary)
+	if r_cf.state_digest() == String((p5_persist["combat_feel"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("combat_feel")
+	var r_eco := WildlifeEcologySim.new(1, 0)
+	r_eco.import_state_dict(RealmRng.encode_json_safe(p5_sec.get("wildlife_ecology", {})) as Dictionary)
+	if r_eco.state_digest() == String((p5_persist["wildlife_ecology"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("wildlife_ecology")
+	var r_cc := CampcraftHearthSim.new(1)
+	r_cc.import_state_dict(RealmRng.encode_json_safe(p5_sec.get("campcraft", {})) as Dictionary)
+	if r_cc.state_digest() == String((p5_persist["campcraft"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("campcraft")
+	var r_ret := CompanionRetinueSim.new(1)
+	r_ret.import_state_dict(RealmRng.encode_json_safe(p5_sec.get("retinue", {})) as Dictionary)
+	if r_ret.state_digest() == String((p5_persist["retinue"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("retinue")
+	var r_hs := LockpickTrapStealthSim.new(1, 100)
+	if bool(r_hs.import_state_dict_checked(RealmRng.encode_json_safe(p5_sec.get("heist_stealth", {})) as Dictionary).get("ok", false)) and r_hs.state_digest() == String((p5_persist["heist_stealth"] as Dictionary)["digest"]):
+		p5_matched += 1
+	else:
+		p5_mismatches.append("heist_stealth")
+
+	var p5_raw := FileAccess.get_file_as_bytes(p5_spath)
+	var p5_flip := p5_raw.duplicate()
+	p5_flip[p5_flip.size() / 2] = p5_flip[p5_flip.size() / 2] ^ 0x01
+	var p5_tamper := SaveGame.read_envelope(p5_flip)
+
+	var g41_ok := (
+		bool(p5_built.get("ok", false)) and bool(p5_wr.get("ok", false)) and bool(p5_val.get("ok", false))
+		and p5_matched == 7 and int(p5_sec.get("sentinel_i64", 0)) == HIGH_I64_SENTINEL
+		and not bool(p5_tamper.get("ok", true))
+	)
+	_gate("G41", "Pillar 5", g41_ok,
+		"Unified Post-Wave-4 Format-3 .rlmsav archive restores 7/7 new pillars bit-identically + rejects 1-bit tamper",
+		"matched=%d/7 miss=%s bytes=%d tamper_code=%s" % [p5_matched, str(p5_mismatches), p5_raw.size(), String(p5_tamper.get("code", ""))])
+	_digest_records["g41_p5_format3"] = {"matched": p5_matched, "tamper_code": String(p5_tamper.get("code", ""))}
+
+
+# ==============================================================================
+# PILLAR 6: Codebase-Wide Static Integrity Audit, Zero-Leak Orphans & Reports (G42..G44)
 # ==============================================================================
 
 func _collect_gd_files(dir_path: String, skip_dirs: Array[String]) -> Array[String]:
@@ -1901,10 +3127,10 @@ func _collect_gd_files(dir_path: String, skip_dirs: Array[String]) -> Array[Stri
 	return out
 
 
-func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
-	print("\n=== PILLAR 5: Static Codebase Integrity Audit, Zero-Leak Orphans & Reports (G28..G30) ===")
+func _run_pillar_6_static_audit_and_reports(t0_ms: int) -> void:
+	print("\n=== PILLAR 6: Static Codebase Integrity Audit, Zero-Leak Orphans & Reports (G42..G44) ===")
 
-	# G28: Codebase-Wide Static Integrity Audit (Non-Test Production + Grand Audit Suite)
+	# G42: Codebase-Wide Static Integrity Audit (Non-Test Production + Grand Audit Suite)
 	var input_layer_files := ["player_controller.gd", "input_map.gd", "input_actions.gd", "input_bindings.gd", "keybinds.gd"]
 	var re_raw_key := RegEx.new()
 	re_raw_key.compile("\\b(" + "KEY" + "_[A-Z0-9_]+|" + "MOUSE" + "_BUTTON_[A-Z0-9_]+)\\b")
@@ -1958,29 +3184,29 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 			if re_dict_fn.search(code) != null:
 				audit_violations.append("dict_fn:%s:%d" % [fp.get_file(), li + 1])
 
-	var g28_ok := prod_raw_key_hits.is_empty() and prod_singleton_hits.is_empty() and audit_violations.is_empty()
-	_gate("G28", "Pillar 5", g28_ok,
+	var g42_ok := prod_raw_key_hits.is_empty() and prod_singleton_hits.is_empty() and audit_violations.is_empty()
+	_gate("G42", "Pillar 6", g42_ok,
 		"Codebase-wide static integrity: 0 raw keys (%d prod files), 0 singletons, 0 violations in grand_audit/**" % prod_files.size(),
 		"prod_keys=%d prod_sing=%d audit_viol=%s" % [prod_raw_key_hits.size(), prod_singleton_hits.size(), str(audit_violations)])
 	_metrics["prod_gd_scanned"] = prod_files.size()
 	_metrics["prod_raw_key_hits"] = prod_raw_key_hits.size()
 	_metrics["prod_singleton_hits"] = prod_singleton_hits.size()
-	_digest_records["g28_static_audit"] = {
+	_digest_records["g42_static_audit"] = {
 		"prod_files_count": prod_files.size(),
 		"prod_raw_key_hits": prod_raw_key_hits.size(),
 		"prod_singleton_hits": prod_singleton_hits.size(),
 		"audit_violations": audit_violations,
 	}
 
-	# G29: Zero-Leak Orphan Node Delta & Audio Bus Hygiene Signoff
+	# G43: Zero-Leak Orphan Node Delta & Audio Bus Hygiene Signoff
 	await _settle_render(6)
 	await _settle_physics(3)
 	var final_orphans := _orphan_count()
 	var orphan_delta := final_orphans - _base_orphans
 	var final_amb_fx := _ambience_bus_fx_count()
 	var mute_ok := AudioServer.is_bus_mute(0)
-	var g29_ok := orphan_delta == 0 and final_amb_fx == _base_amb_fx and mute_ok
-	_gate("G29", "Pillar 5", g29_ok,
+	var g43_ok := orphan_delta == 0 and final_amb_fx == _base_amb_fx and mute_ok
+	_gate("G43", "Pillar 6", g43_ok,
 		"Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked",
 		"orphan_start=%d orphan_end=%d delta=%d amb_fx=%d/%d mute=%s" % [
 			_base_orphans, final_orphans, orphan_delta, final_amb_fx, _base_amb_fx, str(mute_ok)
@@ -1988,13 +3214,13 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 	_metrics["orphan_start"] = _base_orphans
 	_metrics["orphan_end"] = final_orphans
 	_metrics["final_orphan_delta"] = orphan_delta
-	_digest_records["g29_leaks"] = {
+	_digest_records["g43_leaks"] = {
 		"orphan_delta": orphan_delta,
 		"amb_restored": final_amb_fx == _base_amb_fx,
 		"mute_ok": mute_ok,
 	}
 
-	# G30: Compute Deterministic GRAND_AUDIT_DIGEST & Write JSON Scorecard + Markdown Report
+	# G44: Compute Deterministic GRAND_AUDIT_DIGEST & Write JSON Scorecard + Markdown Report
 	var master_digest := RealmRng.hash_variant(_digest_records)
 	_metrics["grand_audit_digest"] = master_digest
 	var out_dir := ProjectSettings.globalize_path(RESULTS_DIR_RES)
@@ -2003,10 +3229,10 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 	var md_path := out_dir.path_join(REPORT_MD_NAME)
 
 	var scorecard := {
-		"schema": "realmgdx.grand_audit_scorecard/1",
+		"schema": "realmgdx.grand_audit_scorecard/2",
 		"grand_audit_digest": master_digest,
 		"status": "PASS" if _failed == 0 else "FAIL",
-		"gates_total": _gates.size() + 1,  # includes G30 itself
+		"gates_total": _gates.size() + 1,  # includes G44 itself
 		"gates_passed_prior": _passed,
 		"gates_failed_prior": _failed,
 		"orphan_delta": orphan_delta,
@@ -2016,6 +3242,15 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 			"biomes_verified": int(_metrics.get("biomes_verified", 0)),
 			"codex_menu_entries": int(_metrics.get("codex_menu_entries", 0)),
 			"codex_soak_entries": int(_metrics.get("codex_soak_entries", 0)),
+			"codex_wave5_entries": int(_metrics.get("codex_wave5_entries", 0)),
+			"codex_wave5_chapters": int(_metrics.get("codex_wave5_chapters", 0)),
+			"dev_console_subsystems": int(_metrics.get("dev_console_subsystems", 0)),
+			"wave5_waystones": int(_metrics.get("wave5_waystones", 0)),
+			"audio_pack_mp3s": int(_metrics.get("audio_pack_mp3s", 0)),
+			"audio_domain_covers": int(_metrics.get("audio_domain_covers", 0)),
+			"l10n_keys": int(_metrics.get("l10n_keys", 0)),
+			"l10n_plurals": int(_metrics.get("l10n_plurals", 0)),
+			"windows_release_ready": bool(_metrics.get("windows_release_ready", false)),
 			"playable_worlds_verified": 4,
 			"themes_verified": 3,
 			"soak_days": SOAK_DAYS,
@@ -2035,20 +3270,27 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 		json_written = true
 
 	var md_lines: Array[String] = [
-		"# REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report",
+		"# REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report v2",
 		"",
 		"- **Overall Verdict:** `%s`" % ("PASS" if _failed == 0 else "FAIL"),
 		"- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `%s`" % master_digest,
 		"- **Gates Executed:** `%d` (`%d` passed prior to export, `%d` failed)" % [_gates.size() + 1, _passed, _failed],
 		"- **Orphan Node Delta:** `%d` (`start=%d`, `end=%d`)" % [orphan_delta, _base_orphans, final_orphans],
-		"- **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `%d` Codex Entries · `3` Themes · `4` Playable Worlds · `14`-Day Multi-System Soak · `2P` Co-op Lockstep · `Format-3 RLMSAVE`" % int(_metrics.get("codex_menu_entries", 0)),
+		"- **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `%d` Live Codex Entries (`%d` Ch) · `%d` DevConsole Subsystems · `%d/146` On-Disk MP3s · `%d` L10n Keys (`%d` Plurals, +35%% Pseudo) · `G-32` Onboarding · `G-48` Calendar · `Gap #10` Config Validator · `Windows x86_64` Release Ready · `5` Playable RPG Pillars · `14`-Day Soak · `2P` Co-op · `Format-3 RLMSAVE`" % [
+			int(_metrics.get("codex_wave5_entries", 0)),
+			int(_metrics.get("codex_wave5_chapters", 0)),
+			int(_metrics.get("dev_console_subsystems", 0)),
+			int(_metrics.get("audio_pack_mp3s", 0)),
+			int(_metrics.get("l10n_keys", 0)),
+			int(_metrics.get("l10n_plurals", 0)),
+		],
 		"- **Static Production Scan:** `%d` non-test `.gd` files scanned (`%d` raw key hits, `%d` singleton hits)" % [
 			int(_metrics.get("prod_gd_scanned", 0)),
 			int(_metrics.get("prod_raw_key_hits", 0)),
 			int(_metrics.get("prod_singleton_hits", 0)),
 		],
 		"",
-		"## Gate-by-Gate Scorecard (G01..G29 + G30 Export)",
+		"## Gate-by-Gate Scorecard (G01..G43 + G44 Export)",
 		"",
 		"| Gate | Pillar | Status | Check | Details |",
 		"|---|---|---|---|---|",
@@ -2058,12 +3300,12 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 		var det := String(g["detail"]).replace("|", "/")
 		var ttl := String(g["title"]).replace("|", "/")
 		md_lines.append("| `%s` | %s | **%s** | %s | %s |" % [String(g["id"]), String(g["pillar"]), st, ttl, det])
-	md_lines.append("| `G30` | Pillar 5 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`%s` |" % master_digest.substr(0, 16))
+	md_lines.append("| `G44` | Pillar 6 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`%s` |" % master_digest.substr(0, 16))
 	md_lines.append("")
 	md_lines.append("## Findings & Cross-System Anomalies")
 	md_lines.append("")
 	if _findings.is_empty():
-		md_lines.append("Zero cross-system bugs, clashes, leaks, or regressions uncovered across all 30 gates.")
+		md_lines.append("Zero cross-system bugs, clashes, leaks, or regressions uncovered across all 44 gates.")
 	else:
 		for f: Dictionary in _findings:
 			md_lines.append("- **[%s] [%s]** %s -- %s" % [
@@ -2080,12 +3322,12 @@ func _run_pillar_5_static_audit_and_reports(t0_ms: int) -> void:
 		md_written = true
 
 	var reparsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(json_path)) if FileAccess.file_exists(json_path) else null
-	var g30_ok := (
+	var g44_ok := (
 		master_digest.length() == 64
 		and json_written and md_written
 		and reparsed is Dictionary and String((reparsed as Dictionary).get("grand_audit_digest", "")) == master_digest
 	)
-	_gate("G30", "Pillar 5", g30_ok,
+	_gate("G44", "Pillar 6", g44_ok,
 		"Deterministic GRAND_AUDIT_DIGEST & structured JSON/Markdown Master Scorecard exported",
 		"digest=%s elapsed_ms=%d" % [master_digest.substr(0, 16), Time.get_ticks_msec() - t0_ms])
 

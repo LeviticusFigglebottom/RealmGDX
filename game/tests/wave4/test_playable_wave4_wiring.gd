@@ -231,10 +231,10 @@ func _run() -> void:
 				dup_count += 1
 			seen_ids[eid] = true
 	_ok(
-		total_entries >= 540 and ch_order.size() == 7 and dup_count == 0
+		total_entries >= 540 and ch_order.size() >= 7 and dup_count == 0
 		and seen_ids.size() == total_entries and int(ch_counts.get(WorldCodexModel.CHAPTER_ARCHITECTURE, 0)) == 132
 		and int(ch_counts.get(WorldCodexModel.CHAPTER_BIOMES, 0)) == 37,
-		"G08 Live WorldCodexModel indexes >= 540 entries across 7 chapters with 0 duplicate IDs",
+		"G08 Live WorldCodexModel indexes >= 540 entries across >= 7 chapters with 0 duplicate IDs",
 		"total=%d chapters=%d dupes=%d" % [total_entries, ch_order.size(), dup_count]
 	)
 
