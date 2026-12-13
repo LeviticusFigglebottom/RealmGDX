@@ -343,6 +343,12 @@ folders) to a chunk.
 | `game/scenes/valley/valley_map.gd` | `TRVL` | mixed | 2x2 km Living Valley topology, caravans, and biome seed state |
 | `game/scenes/valley/valley_session.gd` | `ENVELOPE` | - | composite Living Valley single-file Format-3 `.rlmsav` (`CHRN`, `PLYR`, `QDIR`, `TRVL`, `ECON`) |
 | `game/scenes/inn/inn_evening.gd` | `BUBL/ACTR` | world | InnEvening quick-save bubble state adapter (`AutosaveManager` -> `BUBL`) |
+| `game/combat/m9_armour_materials.gd` | `BUBL/ACTR` | world | M9 material-derived armour wear, denting & conductivity state |
+| `game/combat/m9_directional_combat.gd` | `BUBL/ACTR` | world | M9 4-way directional combat guard/poise/stamina state |
+| `game/magic/m9_alchemy_forge.gd` | `LDGR` | slot | M9 alchemy & exotic forge session/item state |
+| `game/magic/m9_caster_law_morph.gd` | `BUBL/MATR` | world | M9 regional magic law, NPC caster policy & deed morphology state |
+| `game/magic/m9_spell_composer.gd` | `BUBL/MATR` | world | M9 systemic spell runes, wards & MatterSim arena state |
+| `game/magic/m9_world_state.gd` | `BUBL/MATR` | world | M9 composite magic/combat world coordinator (`BUBL/MATR`) |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
