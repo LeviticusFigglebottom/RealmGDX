@@ -33,6 +33,7 @@ const Presenter := preload("res://people/inn_presenter.gd")
 const Layout := preload("res://people/inn_layout.gd")
 const Witness := preload("res://people/crime_witness.gd")
 const OpeningT := preload("res://people/opening.gd")
+const OpeningDirectorT := preload("res://people/opening_director.gd")
 const NpcT := preload("res://scenes/inn/inn_npc.gd")
 const SettleQueueT := preload("res://matter/settle_queue.gd")
 const FallNetT := preload("res://actors/player/fall_net.gd")
@@ -57,6 +58,7 @@ var store: Object
 var host: ActorHost
 var dialogue: Object
 var barks: Object
+var arrival_director: OpeningArrivalDirector = null
 var region: MatterRegion
 var registry: MatterRegistry
 var mactors: MatterActors
@@ -154,12 +156,16 @@ func setup(p_scene: Node3D, p_region: MatterRegion, p_registry: MatterRegistry, 
 	dialogue.witness_fn = func(agent: int, target: int) -> Array:
 		var a: RigActor = actors_by_id.get(agent)
 		return witnesses_of(agent, target, a.global_position + Vector3(0, 1.0, 0) if a else Vector3.ZERO)
-	dialogue.response.connect(func(pid: int, resp: Dictionary) -> void: dialogue_response.emit(pid, resp))
+	dialogue.response.connect(_on_dialogue_response)
 	dialogue.outcome.connect(_on_dialogue_outcome)
 	barks = Barks.new(store)
 	barks.bark.connect(_on_bark)
 	barks.tell.connect(func(sid: int, cue: String) -> void:
+		if arrival_director != null:
+			for s_k: int in players.keys():
+				arrival_director.observe_tell(s_k, sid, cue)
 		caption.emit("(%s: %s)" % [store.first_name(sid), cue.replace("_", " ")], "tell"))
+	arrival_director = OpeningDirectorT.new(store, store.seed)
 	# Matter + magic on the inn region.
 	mactors = MatterActors.new(region)
 	mactors.track_hp = false
@@ -279,6 +285,8 @@ func join_player(slot: int, display_name: String, look_phrase: String, mat: Mate
 	a.downed.connect(func(info: Dictionary) -> void: _on_player_downed(slot, info))
 	var src := host.source_for(s)
 	players[s] = {person = pid, actor = a, source = src, opening = op}
+	if arrival_director != null:
+		arrival_director.register_player(s, pid, op)
 	held[s] = 0
 	fenced[s] = 0
 	net.track(a, pos)
@@ -744,10 +752,20 @@ func _people_tick(delta: float) -> void:
 			advance_minutes(1)
 	# Barks for every hearer (every player in this Bubble).
 	var hearers := []
-	for s: int in players:
+	var spk_map := speakers()
+	var slot_keys := players.keys()
+	slot_keys.sort()
+	for s: int in slot_keys:
 		var a: RigActor = players[s].actor
-		hearers.append({"id": int(players[s].person), "pos": a.global_position + Vector3(0, 1.5, 0)})
-	barks.update(delta, hearers, speakers())
+		var hpos := a.global_position + Vector3(0, 1.5, 0)
+		hearers.append({"id": int(players[s].person), "pos": hpos})
+		if arrival_director != null:
+			var emitted_q: Array = arrival_director.step_slot(s, delta, barks, hpos, spk_map)
+			for ev_v in emitted_q:
+				if ev_v is Dictionary:
+					var ev: Dictionary = ev_v
+					caption.emit("%s: %s" % [String(ev.get("speaker_name", "")), String(ev.get("text", ""))], "tell")
+	barks.update(delta, hearers, spk_map)
 	_guard_duty(delta)
 	for s: int in down_t.keys():
 		down_t[s] = float(down_t[s]) + delta
@@ -852,13 +870,26 @@ func _sim_command(cmd: GameCommand) -> void:
 			store.submit(cmd.actor_id, cmd.op, cmd.args, cmd.client_seq)
 
 
-## Doors and props: `use {target: "door:<i>"}`.
+## Doors and props: `use {target: "door:<i>"}` or `use {target: "prop:<hearth|well|thatch>"}`.
 func _use(a: RigActor, cmd: GameCommand) -> void:
 	var t := String(cmd.args.get("target", ""))
 	if t.begins_with("door:"):
 		var i := int(t.get_slice(":", 1))
 		if i >= 0 and i < doors.size() and (doors[i] as Node3D).global_position.distance_to(a.global_position) < 3.5:
 			doors[i].toggle()
+	elif t.begins_with("prop:"):
+		var pk := t.get_slice(":", 1)
+		if props.has(pk):
+			var p: Dictionary = props[pk]
+			var ppos: Vector3 = p.get("pos", Vector3.INF)
+			if ppos != Vector3.INF and ppos.distance_to(a.global_position) < 4.0:
+				match pk:
+					"hearth":
+						caption.emit("You warm your hands by the roaring inn hearth; sparks crackle over the spit.", "world")
+					"well":
+						caption.emit("You draw cold water from the courtyard well; the surface ripples clear.", "world")
+					"thatch":
+						caption.emit("Dry golden thatch bundles — Tobble's roof sheaves would catch at a single spark.", "world")
 
 
 ## Pickpocketing and lifting: the host checks reach and the purse, resolves witnesses by sight line, and the
@@ -941,8 +972,12 @@ func _finish_rest() -> void:
 		a.vitals.reset()
 		var w := magic.will_of(a.actor_id)
 		w.cur = w.max
-	day_changed.emit(store.day_of(store.tick))
-	caption.emit("You rest. It is evening again, day %d." % store.day_of(store.tick), "world")
+	var new_day := int(store.day_of(store.tick))
+	if arrival_director != null:
+		for s_k: int in players.keys():
+			arrival_director.observe_day_advanced(s_k, new_day)
+	day_changed.emit(new_day)
+	caption.emit("You rest. It is evening again, day %d." % new_day, "world")
 
 
 # ------------------------------------------------------------------ deeds
@@ -983,6 +1018,8 @@ func _deed(d: Dictionary, source: String) -> void:
 	logged.tick = store.tick
 	logged.pos = pos
 	deed_log.append(logged)
+	if arrival_director != null and int(logged.slot) >= 0:
+		arrival_director.observe_deed(int(logged.slot), logged)
 	deed_recorded.emit(logged)
 
 
@@ -1140,9 +1177,21 @@ func _guard_duty(_dt: float) -> void:
 
 # ------------------------------------------------------------------ presentation hooks
 
+func _on_dialogue_response(pid: int, resp: Dictionary) -> void:
+	var enriched := resp
+	if arrival_director != null:
+		var sl := int(store.slot_of(pid))
+		if sl >= 0 and arrival_director.has_slot(sl):
+			enriched = arrival_director.enrich_dialogue_response(sl, pid, resp)
+	dialogue_response.emit(pid, enriched)
+
+
 func _on_bark(sid: int, text: String, priority: int, kind: String, duration: float) -> void:
 	var n = npcs.get(sid)
 	var at: Vector3 = (n.global_position + Vector3(0, 1.7, 0)) if n != null else Vector3.ZERO
+	if arrival_director != null:
+		for s_k: int in players.keys():
+			arrival_director.observe_bark(s_k, sid, BarkLabel.plain(text), kind)
 	bark_shown.emit(sid, text, priority, at)
 	if not headless and n != null:
 		BarkLabel.spawn(self, at, text, duration, priority, sid)

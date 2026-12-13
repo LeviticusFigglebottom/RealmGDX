@@ -29,6 +29,13 @@ var _root: Control
 var _vitals_panel: PanelContainer
 var _clock_panel: PanelContainer
 var _spell_panel: PanelContainer
+var _horizon_panel: PanelContainer
+var _horizon_eyebrow: Label
+var _horizon_title: Label
+var _horizon_body: Label
+var _horizon_data: Dictionary = {}
+var _horizon_skin_id := "hearthfolk"
+var _horizon_theme: Theme = null
 var _bars := {}
 var _cross: Control
 var _prompt: Label
@@ -234,11 +241,109 @@ func _ready() -> void:
 		if is_instance_valid(_help):
 			_help.visible = false)
 
-	# 8. Unified NoticeFeed Toast Bar (per-slot, zero player singletons)
+	# 8. Subtle medieval-parchment Arrival Horizon Prompt (bottom-right, UiSkin hearthfolk vellum,
+	# strictly suppressed when paused, in dialogue, or in any modal overlay; zero tutorial popups).
+	_build_arrival_horizon_panel(vh)
+
+	# 9. Unified NoticeFeed Toast Bar (per-slot, zero player singletons)
 	_mount_notice_bar()
 
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+
+
+func _build_arrival_horizon_panel(vh: int) -> void:
+	_horizon_skin_id = SkinLib.resolve_skin_id("letter", {"writer_culture": "hearthfolk"})
+	var hspec: Dictionary = SkinLib.get_skin_spec(_horizon_skin_id)
+	_horizon_theme = SkinLib.build_theme(_horizon_skin_id, 1.0, vh)
+	var hground: Color = hspec["ground_color"]
+	var hink: Color = hspec["ink_color"]
+	var hmuted: Color = hspec["muted_ink_color"]
+	var hmetal: Color = hspec["metal_color"]
+	var haccent: Color = hspec["accent_color"]
+	var h_body_font: FontFile = SkinLib.load_font(String(hspec.get("body_font", SkinLib.FONT_BODY_REGULAR)))
+	var h_semi_font: FontFile = SkinLib.load_font(String(hspec.get("body_font_semibold", SkinLib.FONT_BODY_SEMIBOLD)))
+	var h_label_font: FontVariation = SkinLib.tracked_font(String(hspec.get("label_font", SkinLib.FONT_LABEL_REGULAR)), 2)
+
+	var h_sb := StyleBoxFlat.new()
+	h_sb.bg_color = Color(hground.r, hground.g, hground.b, 0.90)
+	h_sb.border_color = Color(hmetal.r, hmetal.g, hmetal.b, 0.85)
+	h_sb.set_border_width_all(1)
+	h_sb.border_width_left = 3
+	h_sb.set_corner_radius_all(2)
+	h_sb.content_margin_left = 14
+	h_sb.content_margin_right = 14
+	h_sb.content_margin_top = 10
+	h_sb.content_margin_bottom = 10
+
+	_horizon_panel = PanelContainer.new()
+	_horizon_panel.name = "ArrivalHorizonPanel"
+	_horizon_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_horizon_panel.focus_mode = Control.FOCUS_NONE
+	_horizon_panel.rotation = 0.0
+	_horizon_panel.theme = _horizon_theme
+	_horizon_panel.add_theme_stylebox_override("panel", h_sb)
+	_horizon_panel.visible = false
+	_root.add_child(_horizon_panel)
+
+	var col := VBoxContainer.new()
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_theme_constant_override("separation", 3)
+	_horizon_panel.add_child(col)
+
+	_horizon_eyebrow = Label.new()
+	_horizon_eyebrow.name = "ArrivalHorizonEyebrow"
+	_horizon_eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_horizon_eyebrow.add_theme_font_override("font", h_label_font)
+	_horizon_eyebrow.add_theme_font_size_override("font_size", 11)
+	_horizon_eyebrow.add_theme_color_override("font_color", haccent)
+	col.add_child(_horizon_eyebrow)
+
+	_horizon_title = Label.new()
+	_horizon_title.name = "ArrivalHorizonTitle"
+	_horizon_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if h_semi_font != null:
+		_horizon_title.add_theme_font_override("font", h_semi_font)
+	_horizon_title.add_theme_font_size_override("font_size", maxi(15, int(round(float(_fs) * 0.94))))
+	_horizon_title.add_theme_color_override("font_color", hink)
+	_horizon_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_horizon_title)
+
+	_horizon_body = Label.new()
+	_horizon_body.name = "ArrivalHorizonBody"
+	_horizon_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if h_body_font != null:
+		_horizon_body.add_theme_font_override("font", h_body_font)
+	_horizon_body.add_theme_font_size_override("font_size", maxi(13, int(round(float(_fs) * 0.80))))
+	_horizon_body.add_theme_color_override("font_color", hmuted)
+	_horizon_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_horizon_body)
+
+
+## Updates the non-intrusive parchment Arrival Horizon Prompt from OpeningArrivalDirector.
+func set_arrival_horizon(prompt_data: Dictionary) -> void:
+	_horizon_data = prompt_data.duplicate(true)
+	if _horizon_panel == null:
+		return
+	var show_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
+	_horizon_eyebrow.text = String(_horizon_data.get("eyebrow", "DUSK AT THE SUNKEN FLAGON"))
+	_horizon_title.text = String(_horizon_data.get("title", ""))
+	_horizon_body.text = String(_horizon_data.get("text", ""))
+	_horizon_panel.visible = show_h and not _prompts_suppressed()
+	_layout_horizon()
+
+
+func _layout_horizon() -> void:
+	if _horizon_panel == null:
+		return
+	var vs := _viewport_size()
+	var hw := clampf(vs.x * 0.25, 290.0, 390.0)
+	_horizon_panel.custom_minimum_size = Vector2(hw, 0.0)
+	_horizon_panel.reset_size()
+	var sz := _horizon_panel.get_combined_minimum_size()
+	var final_w := maxf(hw, sz.x)
+	_horizon_panel.size = Vector2(final_w, sz.y)
+	_horizon_panel.position = Vector2(vs.x - final_w - 20.0, vs.y - sz.y - 18.0)
 
 
 func _viewport_size() -> Vector2:
@@ -367,6 +472,9 @@ func _layout() -> void:
 	var help_h: float = maxf(float(_help.get_content_height()) + 28.0, float(_fs) * 5.6)
 	_help.position = Vector2((vs.x - help_w) * 0.5, minf(vs.y * 0.62, bars_top - help_h - 14.0))
 
+	# Bottom-right Arrival Horizon parchment card
+	_layout_horizon()
+
 
 func _label(t: String, size: int, font: Font = null, col: Color = Color(0.93, 0.89, 0.83)) -> Label:
 	var l := Label.new()
@@ -387,6 +495,12 @@ func _prompts_suppressed() -> bool:
 	if scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts")):
 		return true
 	if scene.panel != null and scene.panel.visible:
+		return true
+	var wh: Variant = scene.get("world_hud")
+	if wh != null and (
+		(wh.has_method(&"is_screens_open") and bool(wh.is_screens_open()))
+		or (wh.has_method(&"is_dev_console_open") and bool(wh.is_dev_console_open()))
+	):
 		return true
 	return false
 
@@ -424,6 +538,11 @@ func world_prompts(on: bool) -> void:
 	if not show_world:
 		_prompt.text = ""
 	_sync_prompt_style()
+	if _horizon_panel != null:
+		var want_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
+		_horizon_panel.visible = show_world and want_h
+		if _horizon_panel.visible:
+			_layout_horizon()
 	if notice_bar != null:
 		notice_bar.set_suppressed(_prompts_suppressed())
 	if pause_active:
@@ -467,6 +586,8 @@ func dialogue_open(on: bool) -> void:
 		_prompt.text = ""
 		_sync_prompt_style()
 		_cross.visible = false
+		if _horizon_panel != null:
+			_horizon_panel.visible = false
 		if notice_bar != null:
 			notice_bar.set_suppressed(true)
 	else:
@@ -544,9 +665,15 @@ func update_from(a: RigActor, delta: float) -> void:
 			txt = "E  %s door%s" % ["Close" if it.open else "Open", " (locked)" if it.locked else ""]
 		"strongbox":
 			txt = "T  Take the takings from %s" % it.name
+		"hearth":
+			txt = "E  Warm by %s" % it.name
+		"well":
+			txt = "E  Draw water from %s" % it.name
+		"thatch":
+			txt = "E  Inspect %s" % it.name
 	if a.is_down():
 		txt = "You are down."
-	# World prompts, reticle, and notice toasts are for the world: never while a conversation or pause menu is up.
+	# World prompts, reticle, Arrival Horizon card, and notice toasts are for the world: never while paused or in a modal.
 	var sup := _prompts_suppressed()
 	if notice_bar != null:
 		notice_bar.set_suppressed(sup)
@@ -555,6 +682,8 @@ func update_from(a: RigActor, delta: float) -> void:
 		_prompt.visible = false
 		_sync_prompt_style()
 		_cross.visible = false
+		if _horizon_panel != null:
+			_horizon_panel.visible = false
 		if scene.menu != null and scene.menu.visible and not bool(scene.menu.get("keep_prompts")):
 			_help.visible = false
 	else:
@@ -562,6 +691,9 @@ func update_from(a: RigActor, delta: float) -> void:
 		_prompt.visible = true
 		_sync_prompt_style()
 		_cross.visible = not a.is_down()
+		if _horizon_panel != null:
+			var want_h := bool(_horizon_data.get("visible", false)) and String(_horizon_data.get("text", "")).strip_edges() != ""
+			_horizon_panel.visible = want_h and not a.is_down()
 
 
 func _set_bar(k: String, f: float) -> void:
