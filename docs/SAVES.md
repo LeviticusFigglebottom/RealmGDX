@@ -349,6 +349,11 @@ folders) to a chunk.
 | `game/magic/m9_caster_law_morph.gd` | `BUBL/MATR` | world | M9 regional magic law, NPC caster policy & deed morphology state |
 | `game/magic/m9_spell_composer.gd` | `BUBL/MATR` | world | M9 systemic spell runes, wards & MatterSim arena state |
 | `game/magic/m9_world_state.gd` | `BUBL/MATR` | world | M9 composite magic/combat world coordinator (`BUBL/MATR`) |
+| `game/livelihoods/family_heir_pets.gd` | `PROG` | mixed | M11 courtship, family, playable heir succession, pets & tavern state |
+| `game/livelihoods/farming_fishing.gd` | `GATH` | mixed | M11 seasonal crop plots, soil fertility & biome fishing ledgers |
+| `game/livelihoods/full_needs_disease.gd` | `PLYR` | slot | M11 per-slot `player.needs = full` vitals, buffs & disease state |
+| `game/livelihoods/homestead_business.gd` | `ECON` | mixed | M11 homestead plans, furnishings & Chronicle-driven player businesses |
+| `game/livelihoods/livelihoods_session.gd` | `ECON` | mixed | M11 composite livelihoods & home coordinator (`GameSession` `ECON` chunk) |
 | `game/surfaces/needs_sim.gd` | `PLYR` | slot | per-slot `wet_cold` wetness, cold, and chill bark state |
 | `game/surfaces/swim_controller.gd` | `PLYR` | slot | per-slot breath, submerged depth, and swim state |
 | `game/surfaces/valley_surfaces.gd` | `ENVELOPE` | - | composite valley surface state (`PLYR` coin/rent/journal/pins/fines + `ECON` local prices) |
