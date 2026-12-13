@@ -26,6 +26,7 @@ signal suppression_changed(player_slot: int, hud_suppressed: bool, reasons: Arra
 signal photo_mode_toggled(player_slot: int, is_active: bool)
 signal music_mood_changed(player_slot: int, prev_mood: StringName, next_mood: StringName)
 signal theme_changed(player_slot: int, theme_id: String, pack: Dictionary)
+signal weather_changed(player_slot: int, weather_state: String, snapshot: Dictionary)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const NoticeToastBarT := preload("res://ui/notice_toast_bar.gd")
@@ -65,6 +66,9 @@ var active_theme_id: String = "fantasy"
 var m9_world: M9WorldState = null
 var livelihoods: LivelihoodsSession = null
 var m13_session: M13Session = null
+var weather_sim: WeatherClimateSim = null
+var atmosphere_rig: AtmosphereRig = null
+var post_m14: PostM14Session = null
 
 var _built: bool = false
 var _dialogue_open: bool = false
@@ -91,6 +95,12 @@ var _music_manual_override: bool = false
 var _photo_anchor_provider: Callable = Callable()
 var _on_theme_changed_cb: Callable = Callable()
 var _on_needs_mode_cb: Callable = Callable()
+var _on_weather_changed_cb: Callable = Callable()
+var _valley_session_ref: ValleySession = null
+var _chronicle_ref: Object = null
+var _settlement_id_ref: int = 1
+var _post_m14_seeded: bool = false
+var _post_m14_epoch_captured: bool = false
 
 var _prompt_nodes: Array[Control] = []
 var _prompt_saved_visible: Dictionary = {}    # instance_id (int) -> bool
@@ -137,9 +147,17 @@ func prepare_for_teardown() -> void:
 	_photo_anchor_provider = Callable()
 	_on_theme_changed_cb = Callable()
 	_on_needs_mode_cb = Callable()
+	_on_weather_changed_cb = Callable()
+	_valley_session_ref = null
+	_chronicle_ref = null
 	m9_world = null
 	livelihoods = null
 	m13_session = null
+	weather_sim = null
+	atmosphere_rig = null
+	post_m14 = null
+	_post_m14_seeded = false
+	_post_m14_epoch_captured = false
 
 
 func _ensure_built() -> void:
@@ -311,11 +329,27 @@ func bind_world(ctx: Dictionary) -> void:
 		)
 	calendar_hud.set_dark_override(dark_on, rot_on)
 	var place_name: String = String(ctx.get("place_name", ""))
+	_chronicle_ref = chronicle
+	_settlement_id_ref = int(ctx.get("settlement_id", _settlement_id_ref))
+	if ctx.get("valley_session") is ValleySession:
+		_valley_session_ref = ctx["valley_session"] as ValleySession
+	if ctx.get("weather_sim") is WeatherClimateSim:
+		weather_sim = ctx["weather_sim"] as WeatherClimateSim
+	if ctx.get("atmosphere_rig") is AtmosphereRig:
+		atmosphere_rig = ctx["atmosphere_rig"] as AtmosphereRig
+	if ctx.get("post_m14") is PostM14Session:
+		post_m14 = ctx["post_m14"] as PostM14Session
+	if ctx.get("on_weather_changed") is Callable:
+		_on_weather_changed_cb = ctx["on_weather_changed"] as Callable
 	var cal_extra: Dictionary = {}
 	if ctx.has("festival"):
 		cal_extra["festival"] = String(ctx["festival"])
-	if ctx.has("weather"):
+	if ctx.has("weather") and String(ctx["weather"]).strip_edges() != "":
 		cal_extra["weather"] = String(ctx["weather"])
+	elif weather_sim != null:
+		var w_ex := weather_sim.to_calendar_extra()
+		for wk in w_ex.keys():
+			cal_extra[wk] = w_ex[wk]
 	if place_kind != "":
 		cal_extra["place_kind"] = place_kind
 	if ctx.has("tick"):
@@ -583,6 +617,8 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 		photo_mode.player_slot = p_slot
 		if _input_binder != null:
 			photo_mode.bind_input_binder(_input_binder, p_slot)
+	if post_m14 != null and not (p_slot in post_m14.active_slots()):
+		post_m14.join_player(p_slot, "Slot_%d" % p_slot, {"person_id": p_actor_id if p_actor_id > 0 else ((0x14 << 56) | (p_slot + 1))})
 	_sync_suppression()
 
 
@@ -1351,6 +1387,42 @@ func _register_m9_m14_console_commands() -> void:
 		"Inspect live M13 Depth & Breadth (mounted, naval, enchanting/crafts, lord/mods).",
 		_cmd_depth
 	)
+	dev_console.register_command(
+		"weather",
+		"weather [status|clear|overcast|fog|rain|storm|snow|blizzard|sandstorm|heatwave|auto]",
+		"Query or switch live 3D WeatherClimateSim + AtmosphereRig + CalendarHud weather.",
+		_cmd_weather
+	)
+	dev_console.register_command(
+		"atlas",
+		"atlas [status]",
+		"Inspect unified Post-M14 Chronicle Atlas (Religion, Mind Magic, 300y Epoch, 3-Tier Vassalage).",
+		_cmd_atlas
+	)
+	dev_console.register_command(
+		"religion",
+		"religion [status|myths|doctrines]",
+		"Inspect live Post-M14 Religion 5-axis doctrines, relics & Chronicle myths/legends.",
+		_cmd_religion
+	)
+	dev_console.register_command(
+		"mind",
+		"mind [status|law|spells|cast <spell>]",
+		"Inspect live Post-M14 Mind Magic legality, 5 mental spells, willpower & per-slot strain.",
+		_cmd_mind
+	)
+	dev_console.register_command(
+		"epoch",
+		"epoch [year|status]",
+		"Scrub the 300-Year Epoch Keyframe Scrubber non-destructively for the active slot.",
+		_cmd_epoch
+	)
+	dev_console.register_command(
+		"vassalage",
+		"vassalage [status|taxes|levies|drift]",
+		"Inspect 3-Tier Feudal Vassalage (Crown->Duke->Baron->Reeve) & multi-gen Culture Drift.",
+		_cmd_vassalage
+	)
 
 
 func _ensure_m9_for_console() -> M9WorldState:
@@ -1886,3 +1958,548 @@ func _cmd_depth(args: Array[String], _c: DevConsole) -> Dictionary:
 			}
 		_:
 			return {"ok": false, "error": "usage: depth [status|mounted|naval|crafts|civic]"}
+
+
+# ------------------------------------------------------------------------------
+# Live Weather & Post-M14 Chronicle Atlas DevConsole Commands (Per-Slot)
+# ------------------------------------------------------------------------------
+
+func _ensure_weather_for_console() -> WeatherClimateSim:
+	if weather_sim == null and _valley_session_ref != null and _valley_session_ref.weather_sim != null:
+		weather_sim = _valley_session_ref.weather_sim
+	if weather_sim == null:
+		var init_tick := int(_chronicle_ref.call(&"get_tick")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_tick")) else 720
+		weather_sim = WeatherClimateSim.new(1400 + player_slot, "temperate_meadow", init_tick, true)
+	return weather_sim
+
+
+func _ensure_post_m14_for_console(need_epoch: bool = false) -> PostM14Session:
+	if _valley_session_ref != null:
+		post_m14 = _valley_session_ref.ensure_post_m14_seeded(player_slot, need_epoch)
+		_post_m14_seeded = true
+		if need_epoch:
+			_post_m14_epoch_captured = true
+		return post_m14
+
+	if post_m14 == null:
+		post_m14 = PostM14Session.new(1414 + player_slot, {
+			"notice_feed": _notice_feed,
+			"law_morph": m9_world.caster_law_morph if m9_world != null else null,
+		})
+		_post_m14_seeded = false
+		_post_m14_epoch_captured = false
+	if not (player_slot in post_m14.active_slots()):
+		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": (0x14 << 56) | (player_slot + 1)})
+
+	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
+		var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
+		var sname := _last_place_name if _last_place_name != "" else "Draidor"
+		var scult := screens_host.settlement_culture if (screens_host != null and screens_host.settlement_culture != "") else "hearthfolk"
+		if _chronicle_ref != null:
+			post_m14.religion.seed_from_chronicle(_chronicle_ref)
+		if post_m14.religion.faiths.is_empty():
+			var f1 := post_m14.religion.found_faith("Vigil of the Hearth-Flame", scult, {
+				"asceticism": -15, "charity": 65, "zeal": 45, "iconoclasm": -50, "afterlife": 55,
+			}, {"structure": "monolatry", "settlement_ids": [sid]})
+			if bool(f1.get("ok", false)):
+				post_m14.religion.generate_creation_myth(int(f1["faith_id"]), _chronicle_ref)
+		var fkeys := post_m14.religion.faiths.keys()
+		fkeys.sort()
+		if not fkeys.is_empty():
+			var lead_fid := int(fkeys[0])
+			if _chronicle_ref != null and post_m14.religion.get_myths_for_faith(lead_fid).size() < 2:
+				post_m14.religion.ingest_chronicle_legends(_chronicle_ref, lead_fid, 3)
+			if post_m14.religion.relics.is_empty():
+				post_m14.religion.enshrine_relic(lead_fid, sid, "Lantern of %s" % sname, 0, 0, 2, -1)
+
+		post_m14.mind_magic.set_region_law(sid, MindMagicSim.culture_mind_law(scult))
+		post_m14.mind_magic.set_region_law(10, "legal")
+		post_m14.mind_magic.set_region_law(20, "licensed")
+		post_m14.mind_magic.set_region_law(30, "banned")
+
+		if post_m14.culture_feudal.settlements.is_empty():
+			var core_c := scult if post_m14.culture_feudal.culture_specs.has(scult) else "hearthfolk"
+			var drift_src := "imperial" if core_c != "imperial" else "hearthfolk"
+			post_m14.culture_feudal.register_settlement_culture(sid, sname, core_c)
+			post_m14.culture_feudal.step_culture_generation(sid, [
+				{"source_culture": drift_src, "kind": "trade_route", "intensity_bp": 4200},
+			], -1)
+			post_m14.culture_feudal.step_culture_generation(sid, [
+				{"source_culture": drift_src, "kind": "trade_route", "intensity_bp": 3600},
+			], -1)
+
+		if post_m14.culture_feudal.vassals.is_empty():
+			var r_c := post_m14.culture_feudal.create_feudal_node("High Crown of the Realm", CultureDriftVassalage.TIER_CROWN, 2000, 800, {"title": "Crown"})
+			var r_d := post_m14.culture_feudal.create_feudal_node("Duchy of the Old Marches", CultureDriftVassalage.TIER_DUKE, 1200, 500, {"title": "Duke"})
+			var r_b := post_m14.culture_feudal.create_feudal_node("Barony of %s" % sname, CultureDriftVassalage.TIER_BARON, 600, 260, {"title": "Baron", "settlement_ids": [sid]})
+			var r_r := post_m14.culture_feudal.create_feudal_node("Reeve of %s Square" % sname, CultureDriftVassalage.TIER_REEVE, 320, 120, {"title": "Reeve", "settlement_ids": [sid]})
+			if bool(r_c.get("ok", false)) and bool(r_d.get("ok", false)) and bool(r_b.get("ok", false)) and bool(r_r.get("ok", false)):
+				post_m14.culture_feudal.swear_homage(int(r_d["vassal_id"]), int(r_c["vassal_id"]), 2000, 2500, -1)
+				post_m14.culture_feudal.swear_homage(int(r_b["vassal_id"]), int(r_d["vassal_id"]), 2000, 3000, -1)
+				post_m14.culture_feudal.swear_homage(int(r_r["vassal_id"]), int(r_b["vassal_id"]), 2500, 2500, -1)
+				post_m14.culture_feudal.collect_tax_cascade(int(r_c["vassal_id"]), -1)
+		_post_m14_seeded = true
+
+	if need_epoch and (not _post_m14_epoch_captured or post_m14.epoch.timelines.is_empty()):
+		post_m14.epoch.capture_epoch_timeline(post_m14.world_seed, "old_empire", 300, 10, {
+			"label": "chronicle_300y",
+			"world_size": "tiny",
+			"threads": 1,
+			"base_religion_count": maxi(2, post_m14.religion.faiths.size()),
+		})
+		_post_m14_epoch_captured = true
+
+	return post_m14
+
+
+static func _format_temp_dc(dc: int) -> String:
+	var whole := dc / 10
+	var frac := absi(dc % 10)
+	var sign_s := "-" if (dc < 0 and whole == 0) else ""
+	return "%s%d.%d°C" % [sign_s, whole, frac]
+
+
+func _cmd_weather(args: Array[String], _c: DevConsole) -> Dictionary:
+	var wsim := _ensure_weather_for_console()
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if sub == "status":
+		var snap := wsim.get_snapshot()
+		var rig_tel := atmosphere_rig.get_rig_telemetry() if (atmosphere_rig != null and is_instance_valid(atmosphere_rig)) else {}
+		var mode_s := "override" if (_valley_session_ref != null and _valley_session_ref.weather_override_state != "") else ("override" if wsim._manual_override_active else "auto")
+		var pc: Dictionary = rig_tel.get("precip_counts", {}) as Dictionary
+		return {
+			"ok": true,
+			"lines": [
+				"Weather [slot %d]: %s (%s) | Biome=%s | Season=%s | Temp=%s | Wind=%.1f kt @ %d°" % [
+					player_slot,
+					String(snap.get("weather_label", wsim.weather_state)),
+					mode_s,
+					String(snap.get("biome_id", "")),
+					String(snap.get("season", "Spring")),
+					_format_temp_dc(int(snap.get("ambient_temp_dc", 120))),
+					float(int(snap.get("wind_speed_dkts", 0))) / 10.0,
+					int(snap.get("wind_azimuth_deg", 0)),
+				],
+				"  Precip=%d%% | Vis=%dm | Fog=%.4f | Rig cues(rain=%d snow=%d sand=%d mist=%d)" % [
+					int(snap.get("precipitation_bps", 0)) / 100,
+					int(snap.get("visibility_m", 800)),
+					float(rig_tel.get("fog_density", 0.0)),
+					int(pc.get("rain", 0)), int(pc.get("snow", 0)),
+					int(pc.get("sand", 0)), int(pc.get("mist", 0)),
+				],
+			],
+			"data": {
+				"weather_state": wsim.weather_state,
+				"mode": mode_s,
+				"snapshot": snap,
+				"rig_telemetry": rig_tel,
+				"calendar_extra": wsim.to_calendar_extra(),
+			},
+		}
+
+	var sw_res: Dictionary = {}
+	if _valley_session_ref != null:
+		sw_res = _valley_session_ref.set_weather_mode(sub)
+		weather_sim = _valley_session_ref.weather_sim
+		wsim = weather_sim
+	elif sub == "auto":
+		wsim.set_biome(wsim.biome_id, true)
+		var cur_t := int(_chronicle_ref.call(&"get_tick")) if (_chronicle_ref != null and _chronicle_ref.has_method(&"get_tick")) else wsim.current_tick
+		sw_res = wsim.advance_to_tick(cur_t)
+		sw_res["ok"] = true
+		sw_res["mode"] = "auto"
+	else:
+		sw_res = wsim.set_weather_override(sub)
+		if bool(sw_res.get("ok", false)):
+			sw_res["mode"] = "override"
+
+	if not bool(sw_res.get("ok", false)):
+		return sw_res
+
+	var snap2 := wsim.get_snapshot()
+	if _on_weather_changed_cb.is_valid():
+		_on_weather_changed_cb.call(sub, snap2)
+	else:
+		if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+			atmosphere_rig.apply_snapshot(snap2, {"apply_shader_globals": DisplayServer.get_name() != "headless"})
+		var extra_cal := wsim.to_calendar_extra()
+		if _chronicle_ref != null:
+			update_calendar_from_chronicle(_chronicle_ref, _last_place_name, extra_cal)
+		else:
+			update_calendar_from_tick(wsim.current_tick, _last_place_name, extra_cal)
+
+	var rig_tel2 := atmosphere_rig.get_rig_telemetry() if (atmosphere_rig != null and is_instance_valid(atmosphere_rig)) else {}
+	var pc2: Dictionary = rig_tel2.get("precip_counts", {}) as Dictionary
+	var cal_ex := wsim.to_calendar_extra()
+	weather_changed.emit(player_slot, wsim.weather_state, snap2)
+	return {
+		"ok": true,
+		"lines": [
+			"Weather -> %s (%s) | Temp=%s | Wind=%.1f kt @ %d° | Vis=%dm | Calendar='%s'" % [
+				String(snap2.get("weather_label", wsim.weather_state)),
+				String(sw_res.get("mode", "override")),
+				_format_temp_dc(int(snap2.get("ambient_temp_dc", 120))),
+				float(int(snap2.get("wind_speed_dkts", 0))) / 10.0,
+				int(snap2.get("wind_azimuth_deg", 0)),
+				int(snap2.get("visibility_m", 800)),
+				String(cal_ex.get("weather", "")),
+			],
+			"  AtmosphereRig: sky=%s->%s | fog=%.4f | sun=%.2f | cues(rain=%d snow=%d sand=%d mist=%d)" % [
+				String(rig_tel2.get("sky_top_hex", "-")),
+				String(rig_tel2.get("sky_horizon_hex", "-")),
+				float(rig_tel2.get("fog_density", 0.0)),
+				float(rig_tel2.get("sun_energy", 0.0)),
+				int(pc2.get("rain", 0)), int(pc2.get("snow", 0)),
+				int(pc2.get("sand", 0)), int(pc2.get("mist", 0)),
+			],
+		],
+		"data": {
+			"weather_state": wsim.weather_state,
+			"mode": String(sw_res.get("mode", "override")),
+			"snapshot": snap2,
+			"rig_telemetry": rig_tel2,
+			"calendar_extra": cal_ex,
+		},
+	}
+
+
+func _find_feudal_crown_and_reeve(cf: CultureDriftVassalage) -> Dictionary:
+	var crown_id := 0
+	var reeve_id := 0
+	var vkeys := cf.vassals.keys()
+	vkeys.sort()
+	for vk in vkeys:
+		var vid := int(vk)
+		var v: Dictionary = cf.vassals[vid]
+		var t := int(v.get("tier", -1))
+		if t == CultureDriftVassalage.TIER_CROWN and crown_id == 0:
+			crown_id = vid
+		elif t == CultureDriftVassalage.TIER_REEVE and reeve_id == 0:
+			reeve_id = vid
+	return {"crown_id": crown_id, "reeve_id": reeve_id}
+
+
+func _cmd_atlas(_args: Array[String], _c: DevConsole) -> Dictionary:
+	var pm := _ensure_post_m14_for_console(true)
+	var rel := pm.religion
+	var mm := pm.mind_magic
+	var ep := pm.epoch
+	var cf := pm.culture_feudal
+
+	var fkeys := rel.faiths.keys()
+	fkeys.sort()
+	var lead_faith_name := String((rel.faiths[int(fkeys[0])] as Dictionary).get("name", "None")) if not fkeys.is_empty() else "None"
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
+	var local_law := mm.get_region_law(sid)
+	var m_slot := mm.get_slot_state(player_slot)
+
+	var tl := ep.get_timeline()
+	var kf_count := (tl.get("keyframes", []) as Array).size()
+	var ep_slot := ep.get_slot_state(player_slot)
+	var cur_scrub_y := int(ep_slot.get("scrub_year", 0))
+
+	var cr := _find_feudal_crown_and_reeve(cf)
+	var split := cf.compute_effective_tier_split_bp(int(cr["reeve_id"])) if int(cr["reeve_id"]) != 0 else {}
+	var sh := pm.state_hash()
+	var slh := pm.slot_hash(player_slot)
+	return {
+		"ok": true,
+		"lines": [
+			"Post-M14 Chronicle Atlas [slot %d]: seed=%d | state=%s | slot=%s" % [
+				player_slot, pm.world_seed, sh.substr(0, 12), slh.substr(0, 12),
+			],
+			"  1. Religion: %d faiths, %d Chronicle myths, %d relics (Lead: %s)" % [
+				rel.faiths.size(), rel.myths.size(), rel.relics.size(), lead_faith_name,
+			],
+			"  2. Mind Magic: %d spells | local law=%s | slot strain=%d casts=%d" % [
+				MindMagicSim.SPELL_ORDER.size(), local_law, int(m_slot.get("mental_strain", 0)), int(m_slot.get("cast_count", 0)),
+			],
+			"  3. 300y Epoch Scrubber: timeline='%s' (%d KEYF keyframes, 0..300y) | cursor=Y%d" % [
+				ep.active_timeline_id, kf_count, cur_scrub_y,
+			],
+			"  4. Vassalage & Drift: %d feudal tiers (split=%d bp exact) | %d drifted settlements" % [
+				cf.vassals.size(), int(split.get("sum_bp", 0)), cf.settlements.size(),
+			],
+		],
+		"data": {
+			"player_slot": player_slot,
+			"state_hash": sh,
+			"slot_hash": slh,
+			"faith_count": rel.faiths.size(),
+			"myth_count": rel.myths.size(),
+			"relic_count": rel.relics.size(),
+			"mind_law": local_law,
+			"epoch_keyframes": kf_count,
+			"vassal_count": cf.vassals.size(),
+			"leaf_split_bp": int(split.get("sum_bp", 0)),
+		},
+	}
+
+
+func _cmd_religion(args: Array[String], _c: DevConsole) -> Dictionary:
+	var pm := _ensure_post_m14_for_console(false)
+	var rel := pm.religion
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "myths", "doctrines"]):
+		return {"ok": false, "error": "usage: religion [status|myths|doctrines]"}
+
+	var fkeys := rel.faiths.keys()
+	fkeys.sort()
+	var lines: Array[String] = [
+		"Post-M14 Religion & Chronicle Myths [slot %d]: %d faiths | %d myths | %d relics | hash=%s" % [
+			player_slot, rel.faiths.size(), rel.myths.size(), rel.relics.size(), rel.state_hash().substr(0, 12),
+		],
+	]
+	var faiths_out: Array[Dictionary] = []
+	for i in mini(3, fkeys.size()):
+		var fid := int(fkeys[i])
+		var f: Dictionary = rel.faiths[fid]
+		var docs: Dictionary = f.get("doctrines", {}) as Dictionary
+		var f_myths := rel.get_myths_for_faith(fid)
+		faiths_out.append({
+			"name": String(f.get("name", "")),
+			"structure": String(f.get("structure", "")),
+			"doctrines": docs.duplicate(true),
+			"myths": f_myths.size(),
+		})
+		if sub != "myths":
+			lines.append("  Faith: %s (%s/%s) | asc=%d cha=%d zea=%d ico=%d aft=%d | myths=%d" % [
+				String(f.get("name", "")), String(f.get("culture_id", "")), String(f.get("structure", "")),
+				int(docs.get("asceticism", 0)), int(docs.get("charity", 0)), int(docs.get("zeal", 0)),
+				int(docs.get("iconoclasm", 0)), int(docs.get("afterlife", 0)), f_myths.size(),
+			])
+	if sub != "doctrines" and not fkeys.is_empty():
+		var lead_myths := rel.get_myths_for_faith(int(fkeys[0]))
+		for mi in mini(2, lead_myths.size()):
+			var m: Dictionary = lead_myths[mi]
+			var txt := String(m.get("chronicle_text", ""))
+			if txt.length() > 96:
+				txt = txt.substr(0, 93) + "..."
+			lines.append("  Myth [%s]: %s — %s" % [String(m.get("kind", "")), String(m.get("title", "")), txt])
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"faith_count": rel.faiths.size(),
+			"myth_count": rel.myths.size(),
+			"relic_count": rel.relics.size(),
+			"state_hash": rel.state_hash(),
+			"faiths": faiths_out,
+		},
+	}
+
+
+func _cmd_mind(args: Array[String], _c: DevConsole) -> Dictionary:
+	var pm := _ensure_post_m14_for_console(false)
+	var mm := pm.mind_magic
+	var sid := _settlement_id_ref if _settlement_id_ref != 0 else 1
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+
+	if sub == "cast":
+		if args.size() < 2:
+			return {"ok": false, "error": "usage: mind cast <%s>" % "|".join(MindMagicSim.SPELL_ORDER)}
+		var sp := args[1].strip_edges().to_lower()
+		if not (sp in MindMagicSim.SPELL_ORDER):
+			return {"ok": false, "error": "unknown mind spell '%s' (valid: %s)" % [sp, ", ".join(MindMagicSim.SPELL_ORDER)]}
+		var target := {
+			"id": 40100 + player_slot,
+			"name": "Market Watchman",
+			"rank": 1,
+			"traits": {"bold": 10, "kind": 15, "honest": 20, "greedy": 0, "pious": 10, "ambitious": 0, "loyal": 25, "hot": 30},
+		}
+		var cres := mm.cast_mind_spell(player_slot, sp, target, sid, {"settlement_id": sid, "witness_count": 0})
+		if not bool(cres.get("ok", false)):
+			return cres
+		return {
+			"ok": true,
+			"lines": [
+				"Post-M14 Mind Magic [slot %d]: cast %s -> %s (law=%s unlawful=%s | save=%d vs power=%d | strain=%d)" % [
+					player_slot, sp,
+					"SWAYED" if bool(cres.get("succeeded", false)) else "RESISTED",
+					String(cres.get("law_regime", "")),
+					"true" if bool(cres.get("is_unlawful", false)) else "false",
+					int(cres.get("save_total", 0)),
+					int(cres.get("caster_power", 0)),
+					int(cres.get("mental_strain", 0)),
+				],
+			],
+			"data": cres,
+		}
+
+	if not (sub in ["status", "law", "spells"]):
+		return {"ok": false, "error": "usage: mind [status|law|spells|cast <spell>]"}
+
+	var local_law := mm.get_region_law(sid)
+	var lic := mm.has_licence(player_slot, sid)
+	var eval_calm := mm.evaluate_legality("calm", sid, lic)
+	var eval_truth := mm.evaluate_legality("truth_compel", sid, lic)
+	var sst := mm.get_slot_state(player_slot)
+	var spell_summaries: Array[String] = []
+	for sp_id: String in MindMagicSim.SPELL_ORDER:
+		var spec: Dictionary = MindMagicSim.SPELL_SPECS[sp_id]
+		spell_summaries.append("%s(%s,strain=%d)" % [sp_id, String(spec["legality_class"]), int(spec["strain_cost"])])
+	return {
+		"ok": true,
+		"lines": [
+			"Post-M14 Mind Magic [slot %d]: region=%d law=%s (licensed=%s) | skill=%d strain=%d casts=%d backlash=%d" % [
+				player_slot, sid, local_law, "yes" if lic else "no",
+				int(sst.get("mind_skill", 24)), int(sst.get("mental_strain", 0)),
+				int(sst.get("cast_count", 0)), int(sst.get("backlash_count", 0)),
+			],
+			"  Legality: calm=%s (%s) | truth_compel=%s (%s)" % [
+				"unlawful" if bool(eval_calm.get("is_unlawful", false)) else "lawful",
+				String(eval_calm.get("reason", "")),
+				"unlawful" if bool(eval_truth.get("is_unlawful", false)) else "lawful",
+				String(eval_truth.get("reason", "")),
+			],
+			"  Spells (5): %s" % ", ".join(spell_summaries),
+		],
+		"data": {
+			"player_slot": player_slot,
+			"region_id": sid,
+			"law_regime": local_law,
+			"licensed": lic,
+			"calm_legality": eval_calm,
+			"truth_compel_legality": eval_truth,
+			"spells": MindMagicSim.SPELL_ORDER.duplicate(),
+			"slot_state": sst,
+			"state_hash": mm.state_hash(),
+		},
+	}
+
+
+func _cmd_epoch(args: Array[String], _c: DevConsole) -> Dictionary:
+	var pm := _ensure_post_m14_for_console(true)
+	var ep := pm.epoch
+	var tl := ep.get_timeline()
+	var kfs: Array = tl.get("keyframes", []) as Array
+	var max_y := int((kfs[kfs.size() - 1] as Dictionary).get("year", 300)) if not kfs.is_empty() else 300
+
+	var target_year := -1
+	if args.is_empty() or args[0].strip_edges().to_lower() == "status":
+		var es := ep.get_slot_state(player_slot)
+		target_year = int(es.get("scrub_year", 0))
+	elif args[0].strip_edges().is_valid_int():
+		target_year = args[0].strip_edges().to_int()
+	else:
+		return {"ok": false, "error": "usage: epoch [year (0..%d)|status]" % max_y}
+
+	var scr := ep.scrub_to_year(target_year, "", player_slot)
+	if not bool(scr.get("ok", false)):
+		return scr
+	var kf: Dictionary = scr.get("keyframe", {}) as Dictionary
+	return {
+		"ok": true,
+		"lines": [
+			"Post-M14 300-Year Epoch Scrubber [slot %d]: Year %d (%s | %s) | %d KEYF keyframes (0..%dy)" % [
+				player_slot,
+				int(kf.get("year", target_year)),
+				String(kf.get("era_label", "")),
+				String(scr.get("mode", "exact")),
+				kfs.size(),
+				max_y,
+			],
+			"  Pop=%d | Settlements=%d active (%d ruined) | Realms=%d | Dynasties=%d | Wars=%d | Faiths=%d | Wealth=%d | Events=%d" % [
+				int(kf.get("population", 0)),
+				int(kf.get("active_settlements", 0)),
+				int(kf.get("ruined_settlements", 0)),
+				int(kf.get("alive_realms", 0)),
+				int(kf.get("dynasties", 0)),
+				int(kf.get("wars", 0)),
+				int(kf.get("religions", 0)),
+				int(kf.get("wealth_index", 0)),
+				int(kf.get("event_count", 0)),
+			],
+			"  Chronicle=%s | Keyframe SHA=%s" % [
+				String(kf.get("chronicle_state_hash", "")).substr(0, 14),
+				String(kf.get("canonical_digest", "")).substr(0, 12),
+			],
+		],
+		"data": {
+			"player_slot": player_slot,
+			"year": int(kf.get("year", target_year)),
+			"mode": String(scr.get("mode", "exact")),
+			"keyframe_count": kfs.size(),
+			"keyframe": kf,
+			"state_hash": ep.state_hash(),
+		},
+	}
+
+
+func _cmd_vassalage(args: Array[String], _c: DevConsole) -> Dictionary:
+	var pm := _ensure_post_m14_for_console(false)
+	var cf := pm.culture_feudal
+	var sub := args[0].strip_edges().to_lower() if not args.is_empty() else "status"
+	if not (sub in ["status", "taxes", "levies", "drift"]):
+		return {"ok": false, "error": "usage: vassalage [status|taxes|levies|drift]"}
+
+	var cr := _find_feudal_crown_and_reeve(cf)
+	var crown_id := int(cr["crown_id"])
+	var reeve_id := int(cr["reeve_id"])
+	var split := cf.compute_effective_tier_split_bp(reeve_id) if reeve_id != 0 else {}
+
+	if sub == "taxes" and crown_id != 0:
+		var tx := cf.collect_tax_cascade(crown_id, player_slot)
+		var bt: Dictionary = tx.get("by_tier_retained", {}) as Dictionary
+		return {
+			"ok": bool(tx.get("ok", false)),
+			"lines": [
+				"Post-M14 Feudal Tax Cascade [slot %d]: gross=%d retained=%d (err=%d) | Crown=%d Duke=%d Baron=%d Reeve=%d" % [
+					player_slot, int(tx.get("total_gross_income", 0)), int(tx.get("total_net_retained", 0)),
+					int(tx.get("conservation_error", 0)),
+					int(bt.get("crown", 0)), int(bt.get("duke", 0)), int(bt.get("baron", 0)), int(bt.get("reeve", 0)),
+				],
+			],
+			"data": tx,
+		}
+	if sub == "levies" and crown_id != 0:
+		var lv := cf.muster_liege_levies(crown_id, player_slot)
+		return {
+			"ok": bool(lv.get("ok", false)),
+			"lines": [
+				"Post-M14 Liege-Levy Muster [slot %d]: total_levies=%d across %d feudal contributors" % [
+					player_slot, int(lv.get("total_levies", 0)), (lv.get("contributors", []) as Array).size(),
+				],
+			],
+			"data": lv,
+		}
+
+	var skeys := cf.settlements.keys()
+	skeys.sort()
+	var drift_line := "  Culture Drift: no settlements registered"
+	var drift_rec: Dictionary = {}
+	if not skeys.is_empty():
+		drift_rec = (cf.settlements[int(skeys[0])] as Dictionary).duplicate(true)
+		var lws: Array = drift_rec.get("loanwords", []) as Array
+		drift_line = "  Culture Drift (%s): core=%s dom=%s gen=%d | loanwords=%d (%s)" % [
+			String(drift_rec.get("name", "")),
+			String(drift_rec.get("core_lineage", "")),
+			String(drift_rec.get("dominant_culture", "")),
+			int(drift_rec.get("generations_elapsed", 0)),
+			lws.size(),
+			", ".join(lws.slice(0, 3)),
+		]
+	var lines: Array[String] = [
+		"Post-M14 3-Tier Feudal Vassalage [slot %d]: Crown -> Duke -> Baron -> Reeve (%d nodes) | hash=%s" % [
+			player_slot, cf.vassals.size(), cf.state_hash().substr(0, 12),
+		],
+		"  Leaf Split (10000 bp exact=%s): Reeve=%d bp | Baron=%d bp | Duke=%d bp | Crown=%d bp (sum=%d)" % [
+			"YES" if int(split.get("sum_bp", 0)) == CultureDriftVassalage.BP_TOTAL else "NO",
+			int(split.get("reeve_bp", 0)), int(split.get("baron_bp", 0)),
+			int(split.get("duke_bp", 0)), int(split.get("crown_bp", 0)),
+			int(split.get("sum_bp", 0)),
+		],
+		drift_line,
+	]
+	return {
+		"ok": true,
+		"lines": lines,
+		"data": {
+			"player_slot": player_slot,
+			"vassal_count": cf.vassals.size(),
+			"tier_split": split,
+			"conservation_exact": int(split.get("sum_bp", 0)) == CultureDriftVassalage.BP_TOTAL,
+			"settlement_drift": drift_rec,
+			"state_hash": cf.state_hash(),
+		},
+	}

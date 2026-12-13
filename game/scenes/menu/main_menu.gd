@@ -23,6 +23,7 @@ signal load_world(save_path: String, header: Dictionary)
 signal prefs_changed(slot: int, key: String, value: Variant)
 signal screen_changed(screen_name: String)
 signal theme_selected(theme_id: String, pack: Dictionary)
+signal coop_lobby_updated(telemetry: Dictionary)
 signal quit_requested()
 
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
@@ -30,6 +31,7 @@ const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
 const SCREEN_LOAD_GAME := "load_game"
+const SCREEN_COOP := "coop"
 const SCREEN_SETTINGS := "settings"
 const SCREEN_CREDITS := "credits"
 
@@ -104,6 +106,7 @@ var _quick_inn_btn: Button = null
 var _continue_btn: Button = null
 var _continue_sub_lbl: Label = null
 var _load_btn: Button = null
+var _coop_btn: Button = null
 var _title_card_eyebrow: Label = null
 var _title_card_title: Label = null
 var _title_card_pitch: Label = null
@@ -143,10 +146,24 @@ var _credits_view: PanelContainer = null
 var _credits_list_vb: VBoxContainer = null
 var _credits_path_lbl: Label = null
 
+var _coop_view: PanelContainer = null
+var _coop_status_lbl: Label = null
+var _coop_tick_btn: Button = null
+var _coop_back_btn: Button = null
+var coop_lobby_hud: CoopLobbyHud = null
+var coop_transport: LoopbackTransport = null
+var coop_host: CoopSessionHost = null
+var coop_peer: CoopSessionClient = null
+var _coop_scratch_dir: String = ""
+
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	ensure_initialized()
+
+
+func _exit_tree() -> void:
+	teardown_coop_lobby_session()
 
 
 ## Idempotent setup so tests and scenes can configure paths before calling `ensure_initialized()`.
@@ -312,9 +329,11 @@ func _rebuild_themes() -> void:
 		var card_panel := _title_view.get_node_or_null("WorldPreviewCard")
 		if card_panel is Control:
 			(card_panel as Control).theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
-	for p: PanelContainer in [_new_game_view, _load_view, _settings_view, _credits_view]:
+	for p: PanelContainer in [_new_game_view, _load_view, _coop_view, _settings_view, _credits_view]:
 		if p != null:
 			p.theme = _neutral_theme
+	if coop_lobby_hud != null and is_instance_valid(coop_lobby_hud):
+		coop_lobby_hud.apply_skin("neutral", _last_viewport_h, tscale)
 	if _theme_preview_panel != null and is_instance_valid(_theme_preview_panel):
 		_theme_preview_panel.theme = _active_theme_ui if _active_theme_ui != null else _vellum_theme
 
@@ -375,6 +394,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func show_screen(screen_name: String) -> void:
 	ensure_initialized()
+	var prev_screen := current_screen
+	if prev_screen == SCREEN_COOP and screen_name != SCREEN_COOP:
+		teardown_coop_lobby_session()
 	current_screen = screen_name
 	if _title_view != null:
 		_title_view.visible = (screen_name == SCREEN_TITLE)
@@ -382,6 +404,8 @@ func show_screen(screen_name: String) -> void:
 		_new_game_view.visible = (screen_name == SCREEN_NEW_GAME)
 	if _load_view != null:
 		_load_view.visible = (screen_name == SCREEN_LOAD_GAME)
+	if _coop_view != null:
+		_coop_view.visible = (screen_name == SCREEN_COOP)
 	if _settings_view != null:
 		_settings_view.visible = (screen_name == SCREEN_SETTINGS)
 	if _credits_view != null:
@@ -395,6 +419,8 @@ func show_screen(screen_name: String) -> void:
 			set_wizard_step(current_wizard_step)
 		SCREEN_LOAD_GAME:
 			refresh_save_discovery()
+		SCREEN_COOP:
+			ensure_coop_lobby_session()
 		SCREEN_SETTINGS:
 			_refresh_settings_widgets()
 			select_settings_tab(current_settings_tab)
@@ -823,6 +849,7 @@ func _build_root_layout() -> void:
 	_build_title_view()
 	_build_new_game_view()
 	_build_load_view()
+	_build_coop_view()
 	_build_settings_view()
 	_build_credits_view()
 
@@ -904,6 +931,13 @@ func _build_title_view() -> void:
 	_load_btn.custom_minimum_size = Vector2(0, 38)
 	_load_btn.pressed.connect(func() -> void: show_screen(SCREEN_LOAD_GAME))
 	nav_vb.add_child(_load_btn)
+
+	_coop_btn = Button.new()
+	_coop_btn.name = "CoopButton"
+	_coop_btn.text = "Co-op Lobby"
+	_coop_btn.custom_minimum_size = Vector2(0, 38)
+	_coop_btn.pressed.connect(func() -> void: show_screen(SCREEN_COOP))
+	nav_vb.add_child(_coop_btn)
 
 	var settings_btn := Button.new()
 	settings_btn.name = "SettingsButton"
@@ -1252,7 +1286,7 @@ static func _theme_tagline_for_pack(pack: Dictionary) -> String:
 	]
 
 
-static func _add_swatch_strip(parent: HBoxContainer, hexes: Array[String]) -> void:
+static func _add_swatch_strip(parent: Container, hexes: Array[String], compact_labels: bool = false) -> void:
 	for c in parent.get_children():
 		c.queue_free()
 	var labels: Array[String] = ["Ground", "Ink", "Accent", "Metal"]
@@ -1264,7 +1298,7 @@ static func _add_swatch_strip(parent: HBoxContainer, hexes: Array[String]) -> vo
 
 		var chip := ColorRect.new()
 		chip.color = Color.html(hexes[i])
-		chip.custom_minimum_size = Vector2(18, 14)
+		chip.custom_minimum_size = Vector2(16 if compact_labels else 18, 13 if compact_labels else 14)
 		chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chip.rotation = 0.0
 		sw_box.add_child(chip)
@@ -1272,7 +1306,7 @@ static func _add_swatch_strip(parent: HBoxContainer, hexes: Array[String]) -> vo
 		var lbl := Label.new()
 		lbl.text = "%s %s" % [labels[i], hexes[i]]
 		lbl.theme_type_variation = &"SubtitleLabel"
-		lbl.add_theme_font_size_override(&"font_size", 13)
+		lbl.add_theme_font_size_override(&"font_size", 12 if compact_labels else 13)
 		lbl.rotation = 0.0
 		sw_box.add_child(lbl)
 
@@ -1301,7 +1335,8 @@ func _build_wizard_theme_step() -> void:
 
 	var grid := HBoxContainer.new()
 	grid.name = "ThemeCardGrid"
-	grid.add_theme_constant_override(&"separation", 16)
+	var multi_three := theme_ids.size() >= 3
+	grid.add_theme_constant_override(&"separation", 12 if multi_three else 16)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	grid.rotation = 0.0
@@ -1322,7 +1357,7 @@ func _build_wizard_theme_step() -> void:
 		grid.add_child(card)
 
 		var cvb := VBoxContainer.new()
-		cvb.add_theme_constant_override(&"separation", 7)
+		cvb.add_theme_constant_override(&"separation", 6 if multi_three else 7)
 		cvb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cvb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		cvb.rotation = 0.0
@@ -1338,33 +1373,44 @@ func _build_wizard_theme_step() -> void:
 		var skin_disp := String(ui_skin_d.get("display_name", ui_skin_d.get("id", tid))).to_upper()
 		tag_lbl.text = "%s · %s EXCHANGE" % [skin_disp, String(cur_d.get("mode", "coin")).to_upper()]
 		tag_lbl.theme_type_variation = &"SectionLabel"
+		tag_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tag_lbl.rotation = 0.0
 		cvb.add_child(tag_lbl)
 
 		var title_lbl := Label.new()
 		title_lbl.text = String(pack.get("name", tid.capitalize()))
 		title_lbl.theme_type_variation = &"TitleLabel"
-		title_lbl.add_theme_font_size_override(&"font_size", 24)
+		title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title_lbl.add_theme_font_size_override(&"font_size", 21 if multi_three else 24)
 		title_lbl.rotation = 0.0
 		cvb.add_child(title_lbl)
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = _theme_tagline_for_pack(pack)
 		desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc_lbl.add_theme_font_size_override(&"font_size", 15)
+		desc_lbl.add_theme_font_size_override(&"font_size", 14 if multi_three else 15)
 		desc_lbl.rotation = 0.0
 		cvb.add_child(desc_lbl)
 
-		var sw_row := HBoxContainer.new()
-		sw_row.add_theme_constant_override(&"separation", 10)
-		sw_row.rotation = 0.0
-		_add_swatch_strip(sw_row, _extract_theme_swatch_hexes(pack))
-		cvb.add_child(sw_row)
+		if multi_three:
+			var sw_grid := GridContainer.new()
+			sw_grid.columns = 2
+			sw_grid.add_theme_constant_override(&"h_separation", 10)
+			sw_grid.add_theme_constant_override(&"v_separation", 4)
+			sw_grid.rotation = 0.0
+			_add_swatch_strip(sw_grid, _extract_theme_swatch_hexes(pack), true)
+			cvb.add_child(sw_grid)
+		else:
+			var sw_row := HBoxContainer.new()
+			sw_row.add_theme_constant_override(&"separation", 10)
+			sw_row.rotation = 0.0
+			_add_swatch_strip(sw_row, _extract_theme_swatch_hexes(pack), false)
+			cvb.add_child(sw_row)
 
 		var meta_lbl := Label.new()
 		meta_lbl.theme_type_variation = &"SubtitleLabel"
 		meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		meta_lbl.add_theme_font_size_override(&"font_size", 14)
+		meta_lbl.add_theme_font_size_override(&"font_size", 13 if multi_three else 14)
 		meta_lbl.text = "%d Goods · %s (%s) · Practice: %s · Shelter: %s / %s / %s" % [
 			goods_items.size(),
 			String(wt_d.get("polity_plural", "realms")).capitalize(),
@@ -1788,6 +1834,220 @@ func _rebuild_load_list_ui() -> void:
 			var spath := String(entry["path"])
 			load_b.pressed.connect(func() -> void: trigger_load_save(spath))
 		hb.add_child(load_b)
+
+
+# ------------------------------------------------------------------------------
+# Live Co-op Lobby View (CoopLobbyHud + CoopSessionHost + LoopbackTransport)
+# ------------------------------------------------------------------------------
+
+func _build_coop_view() -> void:
+	_coop_view = PanelContainer.new()
+	_coop_view.name = "CoopLobbyView"
+	_coop_view.theme = _neutral_theme
+	_coop_view.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_coop_view.visible = false
+	_coop_view.rotation = 0.0
+	_screen_host.add_child(_coop_view)
+
+	var vb := VBoxContainer.new()
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vb.add_theme_constant_override(&"separation", 8)
+	vb.rotation = 0.0
+	_coop_view.add_child(vb)
+
+	var hdr := HBoxContainer.new()
+	hdr.add_theme_constant_override(&"separation", 10)
+	hdr.rotation = 0.0
+	vb.add_child(hdr)
+
+	var title := Label.new()
+	title.text = "CO-OP LOBBY · LIVE LOOPBACK LOCKSTEP"
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", 22)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.rotation = 0.0
+	hdr.add_child(title)
+
+	_coop_tick_btn = Button.new()
+	_coop_tick_btn.name = "CoopTickButton"
+	_coop_tick_btn.text = "Advance Lockstep Tick"
+	_coop_tick_btn.theme_type_variation = &"PrimaryButton"
+	_coop_tick_btn.rotation = 0.0
+	_coop_tick_btn.pressed.connect(func() -> void: step_coop_lobby_tick(1))
+	hdr.add_child(_coop_tick_btn)
+
+	_coop_back_btn = Button.new()
+	_coop_back_btn.name = "CoopBackButton"
+	_coop_back_btn.text = "Back to Title"
+	_coop_back_btn.rotation = 0.0
+	_coop_back_btn.pressed.connect(func() -> void: show_screen(SCREEN_TITLE))
+	hdr.add_child(_coop_back_btn)
+
+	_coop_status_lbl = Label.new()
+	_coop_status_lbl.name = "CoopStatusLabel"
+	_coop_status_lbl.theme_type_variation = &"SubtitleLabel"
+	_coop_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_coop_status_lbl.text = "Ready to initialize live RLMNET/1 2-peer lockstep session."
+	_coop_status_lbl.rotation = 0.0
+	vb.add_child(_coop_status_lbl)
+
+	vb.add_child(HSeparator.new())
+
+	coop_lobby_hud = CoopLobbyHud.new("neutral", _last_viewport_h, _effective_text_scale(), player_slot)
+	coop_lobby_hud.name = "CoopLobbyHud"
+	coop_lobby_hud.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coop_lobby_hud.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coop_lobby_hud.rotation = 0.0
+	coop_lobby_hud.invite_requested.connect(func(code: String) -> void:
+		if _coop_status_lbl != null:
+			_coop_status_lbl.text = "Invite code ready: %s · RLMNET/1 Lockstep Host (Slot 0) + Peer (Slot 1)" % code
+	)
+	coop_lobby_hud.ready_toggled.connect(func(_slot: int, is_ready: bool) -> void:
+		if coop_host != null:
+			coop_host.set_ready(is_ready)
+			_refresh_coop_lobby_hud()
+	)
+	coop_lobby_hud.resync_requested.connect(func(_slot: int) -> void:
+		verify_coop_lobby_sync(true)
+	)
+	vb.add_child(coop_lobby_hud)
+
+
+static func _rm_coop_dir_recursive(path: String) -> void:
+	if path.is_empty() or not DirAccess.dir_exists_absolute(path):
+		return
+	var d := DirAccess.open(path)
+	if d == null:
+		return
+	d.list_dir_begin()
+	var item := d.get_next()
+	while item != "":
+		if item != "." and item != "..":
+			var full := path.path_join(item)
+			if d.current_is_dir():
+				_rm_coop_dir_recursive(full)
+			else:
+				DirAccess.remove_absolute(full)
+		item = d.get_next()
+	d.list_dir_end()
+	DirAccess.remove_absolute(path)
+
+
+func _pump_coop_network(steps: int = 6) -> void:
+	if coop_transport == null or coop_host == null or coop_peer == null:
+		return
+	for _i in maxi(1, steps):
+		coop_transport.step_network()
+		coop_host.poll_network()
+		coop_peer.poll_network()
+
+
+func _refresh_coop_lobby_hud() -> Dictionary:
+	if coop_host == null:
+		return {}
+	var tel := coop_host.export_lobby_telemetry()
+	if coop_lobby_hud != null and is_instance_valid(coop_lobby_hud):
+		coop_lobby_hud.update_from_telemetry(tel)
+	var h_dig := coop_host.state_digest()
+	var p_dig := coop_peer.state_digest() if coop_peer != null else ""
+	var parity := (h_dig != "" and h_dig == p_dig)
+	var synced := coop_host.all_connected_peers_synced_at(coop_host.coop_tick()) and parity
+	if _coop_status_lbl != null and is_instance_valid(_coop_status_lbl):
+		_coop_status_lbl.text = "Live 2-Peer Lockstep: Tick %d · %s · Host==Peer SHA-256 %s · Invite %s" % [
+			coop_host.coop_tick(),
+			"IN SYNC" if synced else "SYNCING",
+			h_dig.substr(0, 12) if parity else "MISMATCH",
+			String(tel.get("invite_code", "")),
+		]
+	coop_lobby_updated.emit(tel)
+	return tel
+
+
+## Boots (idempotently) the embedded live 2-peer CoopSessionHost + CoopSessionClient + LoopbackTransport demo.
+func ensure_coop_lobby_session() -> Dictionary:
+	ensure_initialized()
+	if coop_host != null and coop_peer != null and coop_transport != null:
+		return verify_coop_lobby_sync(false)
+
+	teardown_coop_lobby_session()
+	var cseed := 1337 + (schema_config.active_seed if schema_config != null else 1)
+	_coop_scratch_dir = OS.get_temp_dir().path_join("realm_menu_coop_%d_%d" % [OS.get_process_id(), get_instance_id()])
+	DirAccess.make_dir_recursive_absolute(_coop_scratch_dir)
+
+	coop_transport = LoopbackTransport.new(cseed)
+	coop_transport.configure_all_links({
+		"base_latency_ticks": 1,
+		"jitter_ticks": 0,
+		"drop_rate_bps": 0,
+	})
+	coop_host = CoopSessionHost.new(coop_transport, _coop_scratch_dir, cseed, "old_empire", {"world.size": "tiny"})
+	var bres := coop_host.boot_world("Warden Aldric", "imperial", 1)
+	if not bool(bres.get("ok", false)):
+		if _coop_status_lbl != null:
+			_coop_status_lbl.text = "Co-op demo unavailable: %s" % String(bres.get("error", "boot failed"))
+		return {"ok": false, "error": String(bres.get("error", "boot failed"))}
+
+	coop_peer = CoopSessionClient.new(1, coop_transport, _coop_scratch_dir, "Wayfarer Astrid", "hearthfolk", 1)
+	coop_transport.configure_link(1, {
+		"base_latency_ticks": 1,
+		"jitter_ticks": 0,
+		"drop_rate_bps": 0,
+	})
+	coop_peer.connect_to_host(1)
+	_pump_coop_network(6)
+	return step_coop_lobby_tick(2)
+
+
+## Advances live 2-peer lockstep simulation ticks across Host (slot 0) and Peer (slot 1) and refreshes CoopLobbyHud.
+func step_coop_lobby_tick(ticks: int = 1) -> Dictionary:
+	if coop_host == null or coop_peer == null or coop_transport == null:
+		return ensure_coop_lobby_session()
+	for _t in maxi(1, ticks):
+		if coop_host.coop_tick() >= 1:
+			coop_host.submit_local_command(&"coop_move_mm", {"dx_mm": 250, "dz_mm": 125})
+			coop_peer.submit_command(&"coop_move_mm", {"dx_mm": -125, "dz_mm": 250})
+			_pump_coop_network(4)
+		var ares := coop_host.advance_tick()
+		if not bool(ares.get("ok", false)):
+			return {"ok": false, "error": String(ares.get("error", "advance_tick failed"))}
+		_pump_coop_network(8)
+	return verify_coop_lobby_sync(false)
+
+
+## Verifies bit-identical SHA-256 parity across Host (slot 0) and Peer (slot 1) and updates CoopLobbyHud.
+func verify_coop_lobby_sync(advance_one: bool = true) -> Dictionary:
+	if coop_host == null or coop_peer == null:
+		return ensure_coop_lobby_session()
+	if advance_one:
+		return step_coop_lobby_tick(1)
+	_pump_coop_network(4)
+	var tel := _refresh_coop_lobby_hud()
+	var h_dig := coop_host.state_digest()
+	var p_dig := coop_peer.state_digest()
+	var cur_t := coop_host.coop_tick()
+	var synced := coop_host.all_connected_peers_synced_at(cur_t) and h_dig != "" and h_dig == p_dig
+	return {
+		"ok": true,
+		"synced": synced,
+		"coop_tick": cur_t,
+		"host_digest": h_dig,
+		"peer_digest": p_dig,
+		"digest_match": h_dig != "" and h_dig == p_dig,
+		"invite_code": String(tel.get("invite_code", "")),
+		"sync_badge": coop_lobby_hud.current_sync_badge_text() if coop_lobby_hud != null else "",
+		"telemetry": tel,
+	}
+
+
+## Releases the embedded loopback Co-op demo session and removes its temp scratch dir (0 orphans, 0 stray files).
+func teardown_coop_lobby_session() -> void:
+	coop_peer = null
+	coop_host = null
+	coop_transport = null
+	if _coop_scratch_dir != "":
+		_rm_coop_dir_recursive(_coop_scratch_dir)
+		_coop_scratch_dir = ""
 
 
 # ------------------------------------------------------------------------------
