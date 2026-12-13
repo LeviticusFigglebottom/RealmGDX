@@ -2,18 +2,21 @@ class_name PlayerScreensHost
 extends Control
 ## Unified Per-Slot Modal Player Screens Host (docs/UI_STYLE.md §1–§4, docs/UI_SCREENS.md).
 ##
-## Manages the 4 primary player screens for one `player_slot: int`:
-##   - &"journal"   -> JournalScreen   (G-31)
-##   - &"inventory" -> InventoryScreen (G-30)
-##   - &"map"       -> MapScreen       (G-10 & G-29)
-##   - &"market"    -> MarketScreen    (G-55)
+## Manages the 6 primary & extended player screens for one `player_slot: int`:
+##   - &"journal"   -> JournalScreen         (G-31)
+##   - &"inventory" -> InventoryScreen       (G-30)
+##   - &"map"       -> MapScreen             (G-10 & G-29)
+##   - &"market"    -> MarketScreen          (G-55)
+##   - &"crafting"  -> CraftingScreen        (Forge & Anvil)
+##   - &"chronicle" -> ChronicleViewerScreen (Chronicle Book & Why? Inspector)
 ##
 ## Guarantees:
 ##   - Culture-Skin Rule: identical tab bar order, layout geometry, and hotkeys across ALL 13
 ##     cultures — ONLY the UiSkin Theme changes!
 ##   - Automatic culture skinning + dark-place / rot-site override:
 ##       journal / inventory / map -> origin_culture (or "dark" in dark places)
-##       market                    -> settlement_culture (or "dark" in dark places)
+##       market / crafting         -> settlement_culture / crafting_culture (or "dark" in dark places)
+##       chronicle                 -> writer_culture / settlement_culture (or "dark" in dark places)
 ##   - Strictly MULTIPLAYER_READY: zero player singletons; Slot 0 and Slot 1 can instantiate
 ##     independent PlayerScreensHost trees simultaneously with zero cross-slot bleed.
 
@@ -26,19 +29,25 @@ const JournalScreenT := preload("res://ui/screens/journal_screen.gd")
 const InventoryScreenT := preload("res://ui/screens/inventory_screen.gd")
 const MapScreenT := preload("res://ui/screens/map_screen.gd")
 const MarketScreenT := preload("res://ui/screens/market_screen.gd")
+const CraftingScreenT := preload("res://ui/screens/crafting_screen.gd")
+const ChronicleViewerScreenT := preload("res://ui/screens/chronicle_viewer_screen.gd")
 
-const SCREEN_ORDER: Array[StringName] = [&"journal", &"inventory", &"map", &"market"]
+const SCREEN_ORDER: Array[StringName] = [&"journal", &"inventory", &"map", &"market", &"crafting", &"chronicle"]
 
 const TAB_SPECS: Array[Dictionary] = [
 	{"id": &"journal", "label": "JOURNAL", "hotkey": "J", "action": &"ui_journal", "keycode": KEY_J},
 	{"id": &"inventory", "label": "INVENTORY", "hotkey": "I", "action": &"ui_inventory", "keycode": KEY_I},
 	{"id": &"map", "label": "MAP", "hotkey": "M", "action": &"ui_map", "keycode": KEY_M},
 	{"id": &"market", "label": "MARKET", "hotkey": "B", "action": &"ui_market", "keycode": KEY_B},
+	{"id": &"crafting", "label": "CRAFTING", "hotkey": "C", "action": &"ui_crafting", "keycode": KEY_C},
+	{"id": &"chronicle", "label": "CHRONICLE", "hotkey": "L", "action": &"ui_chronicle", "keycode": KEY_L},
 ]
 
 var player_slot: int = 0
 var origin_culture: String = "hearthfolk"
 var settlement_culture: String = "imperial"
+var crafting_culture: String = ""
+var writer_culture: String = ""
 var is_dark_place: bool = false
 var is_rot_site: bool = false
 var text_scale: float = 1.0
@@ -52,6 +61,8 @@ var journal_screen: JournalScreen
 var inventory_screen: InventoryScreen
 var map_screen: MapScreen
 var market_screen: MarketScreen
+var crafting_screen: CraftingScreen
+var chronicle_screen: ChronicleViewerScreen
 
 var _open: bool = false
 var _active_screen_id: StringName = &""
@@ -154,12 +165,16 @@ func _ensure_ui() -> void:
 	inventory_screen = InventoryScreenT.new()
 	map_screen = MapScreenT.new()
 	market_screen = MarketScreenT.new()
+	crafting_screen = CraftingScreenT.new()
+	chronicle_screen = ChronicleViewerScreenT.new()
 
 	_screens = {
 		&"journal": journal_screen,
 		&"inventory": inventory_screen,
 		&"map": map_screen,
 		&"market": market_screen,
+		&"crafting": crafting_screen,
+		&"chronicle": chronicle_screen,
 	}
 	for sid: StringName in SCREEN_ORDER:
 		var scr: Control = _screens[sid]
@@ -176,16 +191,28 @@ func _ensure_ui() -> void:
 		if sid != 0:
 			map_screen.select_site(sid)
 	)
+	# Cross-screen navigation: Journal "Open Chronicle Book" switches host to Chronicle viewer
+	journal_screen.open_chronicle_requested.connect(func(_slot: int, sid: int) -> void:
+		if sid != 0:
+			chronicle_screen.set_settlement(sid)
+		open_screen(&"chronicle")
+	)
+	# Cross-screen sync: Crafting refreshes Inventory live whenever a new item is forged
+	crafting_screen.item_crafted.connect(func(_slot: int, _item: ItemModel) -> void:
+		inventory_screen.refresh()
+	)
 
 	_apply_all_skins()
 
 
-## Convenience binder wiring all 4 screens for one `player_slot` from a single context Dictionary.
+## Convenience binder wiring all 6 screens for one `player_slot` from a single context Dictionary.
 func bind_all(ctx: Dictionary) -> void:
 	_ensure_ui()
 	player_slot = int(ctx.get("player_slot", player_slot))
 	origin_culture = String(ctx.get("origin_culture", origin_culture))
 	settlement_culture = String(ctx.get("settlement_culture", ctx.get("merchant_culture", settlement_culture)))
+	crafting_culture = String(ctx.get("crafting_culture", ""))
+	writer_culture = String(ctx.get("writer_culture", ""))
 	is_dark_place = bool(ctx.get("is_dark_place", is_dark_place))
 	is_rot_site = bool(ctx.get("is_rot_site", is_rot_site))
 	if ctx.has("text_scale"):
@@ -196,6 +223,7 @@ func bind_all(ctx: Dictionary) -> void:
 	var actor_id: int = int(ctx.get("actor_id", 0))
 	var quest_log: PlayerQuestLog = ctx.get("quest_log", null) as PlayerQuestLog
 	var ledger: ItemLedger = ctx.get("ledger", null) as ItemLedger
+	var cdata: CraftingData = ctx.get("crafting_data", null) as CraftingData
 	var notice_feed: NoticeFeed = ctx.get("notice_feed", null) as NoticeFeed
 	var chronicle: Object = ctx.get("chronicle", null)
 	var bus: CommandBus = ctx.get("command_bus", null) as CommandBus
@@ -204,16 +232,25 @@ func bind_all(ctx: Dictionary) -> void:
 	var market_st: Dictionary = ctx.get("market_state", {}) if ctx.get("market_state") is Dictionary else {}
 	var travel_cb: Callable = ctx.get("travel_callback", Callable())
 	var seq_cb: Callable = ctx.get("seq_provider", Callable())
+	var craft_station: String = String(ctx.get("craft_station", "st.guild_forge"))
+	var req_mats: bool = bool(ctx.get("require_materials", true))
 
 	journal_screen.viewport_h_override = viewport_h_override
 	inventory_screen.viewport_h_override = viewport_h_override
 	map_screen.viewport_h_override = viewport_h_override
 	market_screen.viewport_h_override = viewport_h_override
+	crafting_screen.viewport_h_override = viewport_h_override
+	chronicle_screen.viewport_h_override = viewport_h_override
+
+	var eff_craft_cult: String = crafting_culture if crafting_culture.strip_edges() != "" else (settlement_culture if settlement_culture.strip_edges() != "" else origin_culture)
+	var eff_writer_cult: String = writer_culture if writer_culture.strip_edges() != "" else (settlement_culture if settlement_culture.strip_edges() != "" else origin_culture)
 
 	journal_screen.bind(player_slot, quest_log, notice_feed, chronicle, setl_id, origin_culture, is_dark_place, is_rot_site)
 	inventory_screen.bind(player_slot, ledger, bus, actor_id, origin_culture, is_dark_place, is_rot_site, seq_cb)
 	map_screen.bind(player_slot, notice_feed, chronicle, sites, origin_culture, is_dark_place, is_rot_site, travel_cb, bus, actor_id, seq_cb)
 	market_screen.bind(player_slot, ledger, market_st, chronicle, notice_feed, bus, actor_id, settlement_culture, is_dark_place, is_rot_site, seq_cb)
+	crafting_screen.bind(player_slot, ledger, cdata, bus, actor_id, eff_craft_cult, is_dark_place, is_rot_site, craft_station, seq_cb, req_mats)
+	chronicle_screen.bind(player_slot, chronicle, setl_id, quest_log, eff_writer_cult, is_dark_place, is_rot_site)
 
 	_apply_all_skins()
 
@@ -225,6 +262,8 @@ func set_player_slot(p_slot: int, p_actor_id: int = -1) -> void:
 	inventory_screen.set_player_slot(p_slot, p_actor_id)
 	map_screen.set_player_slot(p_slot)
 	market_screen.set_player_slot(p_slot, p_actor_id)
+	crafting_screen.set_player_slot(p_slot, p_actor_id)
+	chronicle_screen.set_player_slot(p_slot)
 	_sync_tab_bar()
 
 
@@ -240,6 +279,8 @@ func set_culture_context(
 		origin_culture = p_origin_culture
 	if p_settlement_culture.strip_edges() != "":
 		settlement_culture = p_settlement_culture
+		crafting_culture = p_settlement_culture
+		writer_culture = p_settlement_culture
 	is_dark_place = p_dark_place
 	is_rot_site = p_rot_site and p_dark_place
 	if p_text_scale > 0.0:
@@ -267,6 +308,10 @@ func open_screen(screen_id: StringName) -> bool:
 			map_screen.refresh()
 		&"market":
 			market_screen.refresh()
+		&"crafting":
+			crafting_screen.refresh()
+		&"chronicle":
+			chronicle_screen.refresh()
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
@@ -354,20 +399,26 @@ func get_tab_button_texts() -> Array[String]:
 	return out
 
 
-## Handles InputMap actions OR canonical hotkey strings ("J", "I", "M", "B", "ESC", "[", "]").
+## Handles InputMap actions OR canonical hotkey strings ("J", "I", "M", "B", "C", "L", "ESC", "[", "]").
 func handle_hotkey(token: StringName) -> bool:
 	match token:
-		&"ui_journal", &"J", &"j":
+		&"ui_journal", &"open_journal", &"J", &"j":
 			toggle_screen(&"journal")
 			return true
-		&"ui_inventory", &"I", &"i":
+		&"ui_inventory", &"open_inventory", &"I", &"i":
 			toggle_screen(&"inventory")
 			return true
-		&"ui_map", &"M", &"m":
+		&"ui_map", &"open_map", &"M", &"m":
 			toggle_screen(&"map")
 			return true
 		&"ui_market", &"B", &"b":
 			toggle_screen(&"market")
+			return true
+		&"ui_crafting", &"open_crafting", &"C", &"c":
+			toggle_screen(&"crafting")
+			return true
+		&"ui_chronicle", &"open_chronicle", &"L", &"l":
+			toggle_screen(&"chronicle")
 			return true
 		&"ui_cancel", &"ESC", &"esc":
 			if _open:
@@ -430,6 +481,10 @@ func _apply_all_skins() -> void:
 	map_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
 	var m_cult: String = settlement_culture if settlement_culture.strip_edges() != "" else origin_culture
 	market_screen.apply_skin(m_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
+	var c_cult: String = crafting_culture if crafting_culture.strip_edges() != "" else m_cult
+	crafting_screen.apply_skin(c_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
+	var w_cult: String = writer_culture if writer_culture.strip_edges() != "" else m_cult
+	chronicle_screen.apply_skin(w_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
 
@@ -451,6 +506,12 @@ func _sync_host_skin_to_active() -> void:
 		&"market":
 			active_skin_id = market_screen.active_skin_id
 			active_theme = market_screen.active_theme
+		&"crafting":
+			active_skin_id = crafting_screen.active_skin_id
+			active_theme = crafting_screen.active_theme
+		&"chronicle":
+			active_skin_id = chronicle_screen.active_skin_id
+			active_theme = chronicle_screen.active_theme
 	if active_theme != null:
 		theme = active_theme
 		_tab_bar_panel.theme = active_theme

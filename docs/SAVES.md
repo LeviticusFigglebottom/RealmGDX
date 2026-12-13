@@ -327,6 +327,7 @@ folders) to a chunk.
 | `game/core/client_prefs_store.gd::to_dict` | `PLYR` | slot | mirrors player-scope prefs into `PLYR` slot section |
 | `game/core/client_prefs_store.gd::from_dict` | `PLYR` | slot | restores mirrored player-scope prefs from `PLYR` slot section |
 | `game/core/input_binder.gd` | `none:client-prefs` | - | per-slot `bindings_<slot>.cfg` keybind overrides outside world saves |
+| `game/ui/screens/onboarding_overlay.gd` | `none:client-prefs` | - | per-slot `onboarding_<slot>.cfg` arrival guidance state outside world saves |
 | `game/core/notice_feed.gd` | `PLYR` | slot | per-slot surfacing queues, notice boards, and journal log |
 | `game/core/save_game.gd` | `ENVELOPE` | - | unified RLMSAVE format-3 TLV envelope and format-2 Chronicle bridge |
 | `game/people/notables/notables_v2_sim.gd` | `NOTB` | mixed | shared notables ambitions/succession/elections sim (255) |
