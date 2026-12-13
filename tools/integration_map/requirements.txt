@@ -1,0 +1,2 @@
+# integration_map uses the standard library only; pytest runs its tests.
+pytest>=7
