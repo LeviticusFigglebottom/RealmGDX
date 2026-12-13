@@ -1,0 +1,49 @@
+{
+  "format": "realm-ui-skin/1",
+  "schema_version": 1,
+  "id": "neutral",
+  "display_name": "Realm (Neutral)",
+  "scope": "neutral",
+  "register": "regal",
+  "ground": {
+    "group": "char",
+    "shade_index": 2,
+    "hex": "#120e0b"
+  },
+  "ink": {
+    "group": "white",
+    "shade_index": 0,
+    "hex": "#ece4d4"
+  },
+  "ink_muted": {
+    "group": "linen",
+    "shade_index": 1,
+    "hex": "#c8b996"
+  },
+  "accent": {
+    "group": "gold",
+    "shade_index": 2,
+    "hex": "#e0b840"
+  },
+  "metal": {
+    "group": "brass",
+    "shade_index": 1,
+    "hex": "#9a7632"
+  },
+  "material": {
+    "kind": "leather",
+    "grain": "mottle",
+    "noise_opacity": 0.12
+  },
+  "frame_kind": "double_rule",
+  "corner_ornament": "brass_filigree",
+  "radius": 2,
+  "margin_px": 28,
+  "upright_text": true,
+  "display_font": "res://fonts/Cinzel-SemiBold.ttf",
+  "body_font": "res://fonts/EBGaramond-Regular.ttf",
+  "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+  "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+  "label_font": "res://fonts/Cinzel-Regular.ttf",
+  "motif_note": "Dark walnut leather with fine brass double rules and warm vellum ink for HUD, pause, settings, and main menu."
+}

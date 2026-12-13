@@ -1,0 +1,49 @@
+{
+  "format": "realm-ui-skin/1",
+  "schema_version": 1,
+  "id": "forgefolk",
+  "display_name": "Forgefolk",
+  "scope": "culture",
+  "register": "dark",
+  "ground": {
+    "group": "black",
+    "shade_index": 2,
+    "hex": "#171412"
+  },
+  "ink": {
+    "group": "fur",
+    "shade_index": 0,
+    "hex": "#e8dccc"
+  },
+  "ink_muted": {
+    "group": "brass",
+    "shade_index": 2,
+    "hex": "#c49c4a"
+  },
+  "accent": {
+    "group": "copper",
+    "shade_index": 2,
+    "hex": "#c27840"
+  },
+  "metal": {
+    "group": "copper",
+    "shade_index": 1,
+    "hex": "#a85e32"
+  },
+  "material": {
+    "kind": "stone",
+    "grain": "stone",
+    "noise_opacity": 0.16
+  },
+  "frame_kind": "stepped",
+  "corner_ornament": "riveted_plate",
+  "radius": 0,
+  "margin_px": 28,
+  "upright_text": true,
+  "display_font": "res://fonts/GermaniaOne-Regular.ttf",
+  "body_font": "res://fonts/EBGaramond-Regular.ttf",
+  "body_font_italic": "res://fonts/EBGaramond-Italic.ttf",
+  "body_font_semibold": "res://fonts/EBGaramond-SemiBold.ttf",
+  "label_font": "res://fonts/Cinzel-Regular.ttf",
+  "motif_note": "Riveted basalt plate, stepped copper seams, tarnished brass secondary script, and stamped maker's mark."
+}
