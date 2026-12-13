@@ -1,0 +1,1352 @@
+class_name ValleySession
+extends RefCounted
+## Authoritative Living Valley Integrated Session Coordinator (docs/INTEGRATION_PLAN.md Step 2).
+## Built 100% on canonical game/ modules:
+##   - GameSession + SaveGame Format-3 single-file .rlmsav envelope (CHRN + PLYR + QDIR + TRVL + ECON + END_)
+##   - DataRoot (canonical data paths) & RealmRng (zero raw RNG, lossless $i64 JSON)
+##   - CommandBus + PlayerSlots + CommandOps (canonical &"buy", &"sell", &"pay", &"rest", &"accept_quest")
+##   - ValleySurfaces + NeedsSim + SwimController + MaterialAudio
+##   - QuestData + QuestDirector + PlayerQuestLog + ChronicleBook + NoticeFeed
+## Strictly MULTIPLAYER_READY (docs/MULTIPLAYER_READY.md): ZERO player singletons; every action keyed by `player_slot: int`.
+
+const _DataRoot = preload("res://core/data_root.gd")
+const _QuestData = preload("res://quests/quest_data.gd")
+const _QuestDirector = preload("res://quests/quest_director.gd")
+const _PlayerQuestLog = preload("res://quests/player_quest_log.gd")
+const _ChronicleBook = preload("res://ui/chronicle_book.gd")
+const _ChronicleFormat = preload("res://core/chronicle_format.gd")
+const _ValleyMap = preload("res://scenes/valley/valley_map.gd")
+
+const GOOD_ORDER: Array[StringName] = [
+	&"grain", &"meat_fish", &"timber", &"stone",
+	&"iron", &"tools_weapons", &"cloth", &"luxury",
+]
+
+const _STRUCT_BOOL_KEYS: Array[String] = [
+	"granary_burned", "granary_resupplied", "bandits_cleared", "caravan_raided", "caravan_escorted",
+]
+const _STRUCT_INT_KEYS: Array[String] = ["granary_condition", "burn_tick"]
+
+var game_session: GameSession
+var chronicle: Object = null
+var notice_feed: NoticeFeed = null
+var valley_map: _ValleyMap
+var quest_data: _QuestData
+var quest_director: _QuestDirector
+var quest_log: _PlayerQuestLog
+var needs: NeedsSim
+var audio: MaterialAudio
+var surfaces: ValleySurfaces
+var swim: SwimController
+
+var preset_name: String = "old_empire"
+var world_seed: int = 1
+var jump_in_year: int = 2
+var active_settlement_id: int = 0
+var slot_locations: Dictionary = {}       # player_slot: int -> settlement_id: int
+var structure_states: Dictionary = {}     # settlement_id: int -> {granary_burned, granary_condition, ...}
+var deed_history: Array[Dictionary] = []
+var voxel_hashes: Dictionary = {}         # settlement_id: int -> String (updated by ValleyWorld)
+var last_voxel_state_summary: Dictionary = {}
+
+var _valley_adapter: _ValleyStateSaveAdapter
+var _econ_adapter: _EconSaveAdapter
+
+
+func _init() -> void:
+	valley_map = _ValleyMap.new()
+	quest_data = _QuestData.new()
+	_rebuild_subsystems(1)
+
+
+func _rebuild_subsystems(seed_val: int) -> void:
+	game_session = GameSession.new(seed_val, "", true)
+	game_session.set_threads(4)
+	chronicle = game_session.chronicle
+	notice_feed = game_session.notice_feed
+	quest_director = _QuestDirector.new(quest_data, seed_val)
+	quest_log = _PlayerQuestLog.new()
+	needs = NeedsSim.new(NeedsSim.MODE_WET_COLD)
+	audio = MaterialAudio.new()
+	surfaces = ValleySurfaces.new(seed_val, needs, audio, game_session.slots, game_session.bus)
+	swim = SwimController.new()
+	_valley_adapter = _ValleyStateSaveAdapter.new(self)
+	_econ_adapter = _EconSaveAdapter.new(self)
+
+	_wire_live_hooks()
+	_register_session_subsystems()
+
+
+func _wire_live_hooks() -> void:
+	notice_feed = game_session.notice_feed
+	surfaces.slots = game_session.slots
+	surfaces.bus = game_session.bus
+	quest_director.attach_notice_feed(notice_feed)
+	quest_log.attach_notice_feed(notice_feed)
+	game_session.bus.sim_sink = surfaces._on_bus_sim_command
+	quest_director.bind_command_bus(game_session.bus, quest_log, Callable(self, &"_current_chronicle_tick"))
+
+
+func _register_session_subsystems() -> void:
+	game_session.register_subsystem("quest_log", quest_log)
+	game_session.register_subsystem("swim", swim)
+	game_session.register_subsystem("needs", needs)
+	game_session.register_subsystem("quest_director", quest_director)
+	game_session.register_subsystem("valley_state", _valley_adapter)
+	game_session.register_subsystem("valley_surfaces", _econ_adapter)
+
+
+func _current_chronicle_tick() -> int:
+	if chronicle != null and chronicle.has_method(&"get_tick"):
+		return int(chronicle.call(&"get_tick"))
+	return 0
+
+
+## Boots a live integrated Valley session from Chronicle (default old_empire seed 1, jump_in_year 2).
+func boot(opts: Dictionary = {}) -> Dictionary:
+	var err := _DataRoot.missing_error()
+	if err != "":
+		return {"ok": false, "error": err}
+	if not ClassDB.class_exists(&"Chronicle"):
+		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
+
+	preset_name = String(opts.get("preset", "old_empire"))
+	world_seed = int(opts.get("seed", 1))
+	jump_in_year = int(opts.get("jump_in_year", 2))
+	var threads := int(opts.get("threads", 4))
+	var req_setl := int(opts.get("settlement_id", 0))
+	var join_slots: Array = opts.get("player_slots", [0])
+	var overrides: Dictionary = opts.get("config_overrides", {}) if opts.get("config_overrides") is Dictionary else {}
+
+	if not quest_data.loaded:
+		quest_data.load_all()
+
+	_rebuild_subsystems(world_seed)
+	game_session.set_threads(threads)
+	var cw := game_session.create_world(world_seed, preset_name, overrides)
+	if not bool(cw.get("ok", false)):
+		return {"ok": false, "error": "Chronicle create_world failed: " + String(cw.get("error", ""))}
+
+	chronicle = game_session.chronicle
+	if jump_in_year > 0:
+		chronicle.call(&"run_years", jump_in_year)
+
+	# Auto-locate settlement if requested for a specific scenario (shortage / threat / default hub).
+	var auto_target := String(opts.get("auto_target", ""))
+	if req_setl == 0 and auto_target != "":
+		req_setl = _pick_target_settlement(auto_target)
+	if req_setl == 0:
+		var setls: Array = chronicle.call(&"get_settlements")
+		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
+
+	active_settlement_id = req_setl
+	structure_states.clear()
+	deed_history.clear()
+	slot_locations.clear()
+	voxel_hashes.clear()
+	last_voxel_state_summary.clear()
+
+	valley_map = _ValleyMap.new()
+	valley_map.build_from_chronicle(chronicle, active_settlement_id)
+	surfaces.market.settlement_id = StringName(valley_map.hub_hamlet().get("key", "hub_meadow"))
+	_wire_live_hooks()
+
+	for slot_v in join_slots:
+		var sl := int(slot_v)
+		join_slot(sl, active_settlement_id, int(opts.get("starting_coin", 120)))
+
+	if bool(opts.get("advance_join_day", true)):
+		chronicle.call(&"advance_days", 1)
+
+	sync_all()
+	return {
+		"ok": true,
+		"seed": world_seed,
+		"year": int(chronicle.call(&"get_year")),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"state_hash": String(chronicle.call(&"state_hash")),
+		"active_settlement_id": active_settlement_id,
+		"active_settlement_name": settlement_name(active_settlement_id),
+	}
+
+
+func _pick_target_settlement(kind_hint: String) -> int:
+	if chronicle == null:
+		return 0
+	var v: Object = chronicle.call(&"view")
+	var best_sid := 0
+	var best_days := -1
+	for s in v.call(&"get_active_situations", 0):
+		if s is Dictionary and String((s as Dictionary).get("kind_token", "")) == kind_hint:
+			var dr := int((s as Dictionary).get("days_remaining", 0))
+			if dr > best_days:
+				best_days = dr
+				best_sid = int((s as Dictionary)["place"])
+	return best_sid
+
+
+## Joins `player_slot` cleanly across Chronicle, GameSession (PlayerSlots + NoticeFeed),
+## ValleySurfaces, PlayerQuestLog, SwimController, and NeedsSim.
+func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 120) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	if player_slot < 0 or player_slot >= SaveGame.SHARED_SECTION:
+		return {"ok": false, "error": "Invalid player_slot %d" % player_slot}
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	var row: Dictionary = quest_director.ensure_player_joined(chronicle, player_slot, sid)
+	var pid := int(row.get("person", row.get("person_id", 0)))
+	notice_feed.register_slot(player_slot)
+	if not surfaces.has_player(player_slot):
+		surfaces.join_player(player_slot, pid if pid != 0 else (1000 + player_slot), starting_coin)
+		surfaces.submit(player_slot, &"discover_tile", {tile = Vector2i(0, 0), kind = &"hub_hamlet"})
+		surfaces.flush()
+	quest_log.ensure_slot(player_slot)
+	swim.ensure_slot(player_slot)
+	needs.ensure_slot(player_slot)
+	slot_locations[player_slot] = sid
+	return {"ok": pid != 0, "player_slot": player_slot, "person_id": pid, "settlement_id": sid}
+
+
+## Accepts a materialized quest for `player_slot` strictly via canonical CommandBus (`&"accept_quest"`).
+func accept_quest_via_bus(player_slot: int, quest_id: String) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	if not surfaces.has_player(player_slot) or not game_session.slots.is_active(player_slot):
+		return {"ok": false, "error": "Player slot %d is not active" % player_slot}
+	var actor_id := int(game_session.slots.person_of(player_slot))
+	var next_seq := int(game_session.slots.row(player_slot).get("last_client_seq", 0)) + 1
+	var cmd := _QuestDirector.make_accept_quest_command(actor_id, player_slot, quest_id, next_seq)
+	game_session.bus.arrival = surfaces.tick
+	var sub_err := game_session.bus.submit(cmd)
+	if sub_err != "":
+		return {"ok": false, "error": sub_err, "slot": player_slot, "quest_id": quest_id}
+	game_session.bus.flush()
+	return quest_director.get_last_command_result(player_slot)
+
+
+func settlement_name(settlement_id: int = 0) -> String:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	var h := valley_map.hamlet_by_settlement(sid)
+	if not h.is_empty():
+		return String(h["name"])
+	if chronicle != null:
+		for s in chronicle.call(&"get_settlements"):
+			if s is Dictionary and int((s as Dictionary)["id"]) == sid:
+				return String((s as Dictionary).get("name", "Valley"))
+	return "Valley"
+
+
+func settlement_culture(settlement_id: int = 0) -> String:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	var h := valley_map.hamlet_by_settlement(sid)
+	if not h.is_empty():
+		return String(h.get("culture", "hearthfolk"))
+	return "hearthfolk"
+
+
+func get_structure_state(settlement_id: int = 0) -> Dictionary:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	if not structure_states.has(sid):
+		structure_states[sid] = _default_structure_state()
+	return structure_states[sid]
+
+
+## Moves a player slot's active settlement focus and drains any queued arrival notices for that settlement.
+func arrive_at_settlement(player_slot: int, settlement_id: int) -> Array[Dictionary]:
+	if settlement_id == 0:
+		return []
+	slot_locations[player_slot] = settlement_id
+	if notice_feed != null and notice_feed.has_slot(player_slot):
+		return notice_feed.pop_arrival_digest(player_slot, settlement_id)
+	return []
+
+
+## Synchronizes ValleyMap, QuestDirector, and ValleySurfaces market prices strictly from `chronicle.view()`.
+func sync_all() -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {}
+	valley_map.sync_from_chronicle(chronicle, structure_states)
+	var q_sync := quest_director.sync(chronicle, quest_log, 0)
+	_sync_market_prices_from_chronicle(active_settlement_id)
+	return q_sync
+
+
+func _sync_market_prices_from_chronicle(settlement_id: int) -> void:
+	if chronicle == null:
+		return
+	var board: Dictionary = chronicle.call(&"view").call(&"prices", settlement_id)
+	for g in board.get("goods", []):
+		if not (g is Dictionary):
+			continue
+		var gd: Dictionary = g
+		var tid := StringName(String(gd.get("theme_id", gd.get("core_token", ""))))
+		if not ValleySurfaces.BASE_PRICES.has(tid):
+			continue
+		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+		surfaces.market.price_mult_bp[tid] = mult_bp
+		var st_units := clampi(int(round(float(gd.get("stock", 40.0)) / 50.0)), 4, 250)
+		surfaces.market.stock[tid] = st_units
+
+
+## Live 8-good Chronicle Price Board + Shop buy/sell prices for `settlement_id`.
+func price_board(settlement_id: int = 0) -> Dictionary:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	if chronicle == null:
+		return {}
+	var raw: Dictionary = chronicle.call(&"view").call(&"prices", sid)
+	var rows: Array[Dictionary] = []
+	for g in raw.get("goods", []):
+		if not (g is Dictionary):
+			continue
+		var gd: Dictionary = g
+		var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
+		var gsn := StringName(tid)
+		var ratio := clampf(float(gd.get("index_ratio", 1.0)), 0.25, 4.0)
+		var base_cp := int(ValleySurfaces.BASE_PRICES.get(gsn, 12))
+		var mult_bp := clampi(int(round(ratio * float(ValleySurfaces.BP))), ValleySurfaces.MIN_PRICE_MULT_BP, ValleySurfaces.MAX_PRICE_MULT_BP)
+		var shop_buy := maxi(1, (base_cp * mult_bp) / ValleySurfaces.BP)
+		var shop_sell := maxi(1, (base_cp * mult_bp * ValleySurfaces.SELL_RATIO_BP) / (ValleySurfaces.BP * ValleySurfaces.BP))
+		rows.append({
+			"theme_id": tid,
+			"label": ValleySurfaces.display_name(gsn),
+			"price": float(gd.get("price", 1.0)),
+			"base": float(gd.get("base", 1.0)),
+			"index_ratio": ratio,
+			"band": String(gd.get("band", "fair")),
+			"stock": float(gd.get("stock", 0.0)),
+			"demand": float(gd.get("demand", 0.0)),
+			"shop_buy_cp": shop_buy,
+			"shop_sell_cp": shop_sell,
+		})
+	return {
+		"settlement_id": sid,
+		"settlement_name": settlement_name(sid),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"price_band": str(raw.get("price_band", "fair")),
+		"goods": rows,
+	}
+
+
+func prices_hash(settlement_id: int = 0) -> String:
+	var pb := price_board(settlement_id)
+	var parts: PackedStringArray = []
+	for r: Dictionary in pb.get("goods", []):
+		parts.append("%s:%.3f:%s:%d/%d" % [
+			String(r["theme_id"]), float(r["price"]), String(r["band"]),
+			int(r["shop_buy_cp"]), int(r["shop_sell_cp"]),
+		])
+	return "|".join(parts).sha256_text()
+
+
+## Executes one of the signature M4 player deeds through Chronicle's P0 journaled pipeline,
+## advances `advance_days` (default 3 days so consequences ripple within 1-3 sessions), and syncs ALL 4 surfaces + NoticeFeed.
+func perform_deed(player_slot: int, deed_kind: String, opts: Dictionary = {}) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	var sid := int(opts.get("settlement_id", slot_locations.get(player_slot, active_settlement_id)))
+	if sid == 0:
+		sid = active_settlement_id
+	var days := int(opts.get("advance_days", 3))
+	var ev_before := int(chronicle.call(&"event_count"))
+	var hash_before := String(chronicle.call(&"state_hash"))
+	var pb_before := price_board(sid)
+	var map_before := valley_map.map_state_hash()
+
+	var res := {"ok": false, "error": "Unknown deed: " + deed_kind}
+	# Structure state is mutated ONLY after Chronicle accepts the deed.
+	match deed_kind:
+		"burn_granary":
+			var pct := int(opts.get("pct", 90))
+			res = quest_director.deed_burn_building(chronicle, player_slot, sid, "grain", pct, 0, quest_log)
+			if bool(res.get("ok", false)):
+				var st := get_structure_state(sid)
+				st["granary_burned"] = true
+				st["granary_condition"] = 0
+				st["granary_resupplied"] = false
+				st["burn_tick"] = int(chronicle.call(&"get_tick"))
+		"deliver_grain":
+			var amt := int(opts.get("amount", 4000))
+			res = quest_director.deed_deliver_goods(chronicle, player_slot, sid, "grain", amt, quest_log)
+			if bool(res.get("ok", false)):
+				var st := get_structure_state(sid)
+				st["granary_resupplied"] = true
+				if bool(st.get("granary_burned", false)):
+					st["granary_condition"] = 55
+		"kill_bandit_captain":
+			var target_id := int(opts.get("target_id", 0))
+			res = quest_director.deed_kill_bandit_captain(chronicle, player_slot, sid, target_id, quest_log)
+			if bool(res.get("ok", false)):
+				get_structure_state(sid)["bandits_cleared"] = true
+		"raid_caravan":
+			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
+			var csnap: Dictionary = chronicle.call(&"view").call(&"party", cid) if cid != 0 else {}
+			if cid == 0 or csnap.is_empty():
+				res = {"ok": false, "error": "No in-transit caravan available to raid"}
+			else:
+				var cdest := int(csnap.get("destination", sid))
+				res = quest_director.deed_raid_caravan(chronicle, player_slot, cid, "grain", quest_log)
+				if bool(res.get("ok", false)):
+					if cdest != 0:
+						get_structure_state(cdest)["caravan_raided"] = true
+					get_structure_state(sid)["caravan_raided"] = true
+		"escort_caravan":
+			var cid := int(opts.get("caravan_id", _pick_active_caravan_id()))
+			if cid == 0 or (chronicle.call(&"view").call(&"party", cid) as Dictionary).is_empty():
+				res = {"ok": false, "error": "No in-transit caravan available to escort"}
+			else:
+				res = quest_director.deed_escort_caravan(chronicle, player_slot, cid, quest_log)
+				if bool(res.get("ok", false)):
+					get_structure_state(sid)["caravan_escorted"] = true
+		"none":
+			res = {"ok": true, "action": "NONE"}
+
+	if not bool(res.get("ok", false)):
+		return res
+
+	if days > 0:
+		chronicle.call(&"advance_days", days)
+	sync_all()
+
+	# Gather newly emitted Worldline events & why() causal chains.
+	var view: Object = chronicle.call(&"view")
+	var new_events: Array = chronicle.call(&"events_since", ev_before, 0.0, false)
+	var wl_events: Array[Dictionary] = []
+	for ev_v in new_events:
+		if not (ev_v is Dictionary):
+			continue
+		var ev: Dictionary = ev_v
+		var eid := int(ev.get("id", 0))
+		if bool(view.call(&"worldline", eid)):
+			var why_txt: Array = view.call(&"why", eid)
+			var why_ev: Array = view.call(&"why_events", eid)
+			wl_events.append({
+				"id": eid,
+				"tick": int(ev.get("tick", 0)),
+				"place": int(ev.get("place", 0)),
+				"text": String(_ChronicleFormat.parse_event_line(String(ev.get("text", "")), int(ev.get("tick", 0))).get("body", String(ev.get("text", "")))),
+				"why": why_txt,
+				"why_depth": why_ev.size(),
+			})
+
+	# Record deed into acting player's isolated journal, map pin, rumors, and NoticeFeed (never touching other slots!).
+	var pb_after := price_board(sid)
+	if deed_kind != "none" and surfaces.has_player(player_slot):
+		var sname := settlement_name(sid)
+		var title_map := {
+			"burn_granary": "Granary Put to the Torch",
+			"deliver_grain": "Grain Relief Delivered",
+			"kill_bandit_captain": "Bandit Captain Slain",
+			"raid_caravan": "Valley Caravan Raided",
+			"escort_caravan": "Caravan Escorted Safely",
+		}
+		var body_map := {
+			"burn_granary": "Fire consumed the tithe granary at %s; grain prices surged across the square." % sname,
+			"deliver_grain": "Delivered sacks of grain into %s, easing hunger and steadying market prices." % sname,
+			"kill_bandit_captain": "Cleared the raider leader menacing %s and restored safety to the road." % sname,
+			"raid_caravan": "Plundered a valley trade caravan on the road; merchants brace for shortages.",
+			"escort_caravan": "Saw a trade caravan safely through to market in %s." % sname,
+		}
+		surfaces.submit(player_slot, &"add_journal", {
+			kind = &"deed",
+			title = String(title_map.get(deed_kind, deed_kind)),
+			body = String(body_map.get(deed_kind, "")),
+		})
+		surfaces.submit(player_slot, &"add_map_pin", {
+			pos = Vector2i(int(valley_map.hamlet_by_settlement(sid).get("index", 0)), deed_history.size() + 1),
+			label = String(title_map.get(deed_kind, deed_kind)),
+			confidence = 100,
+		})
+		surfaces.flush()
+		quest_log.record_rumor(player_slot, {
+			"text": String(body_map.get(deed_kind, "")),
+			"tick": int(chronicle.call(&"get_tick")),
+			"settlement_id": sid,
+			"kind": "deed",
+		})
+		# Surface world consequence event into NoticeFeed for the acting slot (with real worldline event_id when present).
+		if notice_feed != null and notice_feed.has_slot(player_slot):
+			var now_tick := int(chronicle.call(&"get_tick"))
+			var lead_eid := int(wl_events[0]["id"]) if not wl_events.is_empty() else (sid ^ now_tick)
+			var evt_kind := ""
+			if deed_kind == "burn_granary":
+				evt_kind = "BuildingBurned"
+			elif deed_kind == "raid_caravan":
+				evt_kind = "CaravanLost"
+			elif deed_kind == "deliver_grain":
+				evt_kind = "Rebuilt"
+			if evt_kind != "" and not notice_feed.entry_for_event(evt_kind).is_empty():
+				notice_feed.push_event(player_slot, evt_kind, {
+					"event_id": lead_eid,
+					"settlement_id": sid,
+					"player_settlement_id": int(slot_locations.get(player_slot, sid)),
+					"in_settlement": int(slot_locations.get(player_slot, sid)) == sid,
+					"tick": now_tick,
+					"now_ms": now_tick * 1000,
+					"importance": 0.9,
+					"player_caused": true,
+					"text": String(body_map.get(deed_kind, "")),
+				})
+
+	var rec := {
+		"ok": true,
+		"deed": deed_kind,
+		"player_slot": player_slot,
+		"settlement_id": sid,
+		"settlement_name": settlement_name(sid),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"state_hash_before": hash_before,
+		"state_hash_after": String(chronicle.call(&"state_hash")),
+		"diverged": String(chronicle.call(&"state_hash")) != hash_before,
+		"prices_before": pb_before,
+		"prices_after": pb_after,
+		"map_hash_before": map_before,
+		"map_hash_after": valley_map.map_state_hash(),
+		"worldline_events": wl_events,
+	}
+	if deed_kind != "none":
+		deed_history.append({
+			"deed": deed_kind,
+			"player_slot": player_slot,
+			"settlement_id": sid,
+			"tick": int(chronicle.call(&"get_tick")),
+			"worldline_count": wl_events.size(),
+		})
+	return rec
+
+
+func _pick_active_caravan_id() -> int:
+	var best_id := 0
+	var best_score := -1.0
+	for c in chronicle.call(&"view").call(&"get_active_caravans"):
+		if not (c is Dictionary):
+			continue
+		var cd: Dictionary = c
+		if String(cd.get("status", "idle")) == "idle" or int(cd.get("destination", 0)) == 0:
+			continue
+		var score := 100000.0 if String(cd.get("status", "")) == "trade" else 0.0
+		var cargo: Variant = cd.get("cargo", PackedFloat32Array())
+		if cargo is PackedFloat32Array or cargo is Array:
+			for v in cargo:
+				score += float(v)
+		if score > best_score:
+			best_score = score
+			best_id = int(cd["id"])
+	return best_id
+
+
+## Builds live Chronicle Book data for `player_slot` at `settlement_id`.
+func build_chronicle_book(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	return _ChronicleBook.build_book_data(chronicle, sid, player_slot, quest_log)
+
+
+## Generates live ambient NPC dialogue, market talk, and quest/rumour lines from live Chronicle state.
+## Guaranteed 0 unresolved tokens and 0 dev-doc/engine leaks.
+func build_dialogue_snapshot(player_slot: int = 0, settlement_id: int = 0) -> Dictionary:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	var sname := settlement_name(sid)
+	var pb := price_board(sid)
+	var grain_row := {}
+	for r: Dictionary in pb.get("goods", []):
+		if String(r["theme_id"]) == "grain":
+			grain_row = r
+			break
+	var g_price := float(grain_row.get("price", 1.0))
+	var g_band := String(grain_row.get("band", "fair"))
+	var g_buy := int(grain_row.get("shop_buy_cp", 12))
+	var st := get_structure_state(sid)
+
+	var lines: Array[String] = []
+	if bool(st.get("granary_burned", false)):
+		lines.append("Ash still drifts off the burned granary in %s — folk are paying %d copper for a measure of grain." % [sname, g_buy])
+	elif bool(st.get("granary_resupplied", false)):
+		lines.append("Fresh grain wagons reached %s at last; the market board has eased to %d copper (%s)." % [sname, g_buy, g_band])
+	else:
+		lines.append("Grain trades %s at %s today — %d copper on the square board (index %.2f)." % [g_band, sname, g_buy, g_price])
+
+	if bool(st.get("bandits_cleared", false)):
+		lines.append("Word from the watch: the raider captain troubling %s is down, and the road is breathing easier." % sname)
+	if bool(st.get("caravan_raided", false)):
+		lines.append("Merchants at the tavern swear a valley caravan was ambushed on the road — stalls will feel it by week's end.")
+	if bool(st.get("caravan_escorted", false)):
+		lines.append("The road guards toast the safe caravan arrival in %s; full packs are stacked by the trading post." % sname)
+
+	var quests_local: Array[Dictionary] = []
+	for q: Dictionary in quest_director.get_all_quests():
+		if int(q.get("settlement_id", 0)) == sid:
+			quests_local.append(q)
+	quests_local.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return String(a.get("quest_id", "")) < String(b.get("quest_id", "")))
+	for q in quests_local.slice(0, 4):
+		var qstate := String(q.get("state", "active"))
+		var surfs: Dictionary = q.get("surfaces", {})
+		var clk: Dictionary = q.get("clock", {})
+		if qstate == "active":
+			lines.append("%s: %s (%dd left, %s)." % [
+				String(surfs.get("title", q.get("quest_kind", "Matter"))),
+				String(surfs.get("giver_offer", "")),
+				int(clk.get("days_remaining", 0)),
+				String(clk.get("stage", "simmer")),
+			])
+		else:
+			lines.append("%s [%s]: %s" % [
+				String(surfs.get("title", q.get("quest_kind", "Matter"))),
+				qstate.to_upper(),
+				String(q.get("close_cause", q.get("moot_cause", "Settled in the valley."))),
+			])
+
+	var leak_check := _QuestData.find_dev_doc_leaks("\n".join(lines))
+	var token_leaks := _QuestData.find_unresolved_tokens("\n".join(lines))
+	return {
+		"settlement_id": sid,
+		"settlement_name": sname,
+		"player_slot": player_slot,
+		"lines": lines,
+		"hash": "\n".join(lines).sha256_text(),
+		"dev_doc_leaks": leak_check,
+		"token_leaks": token_leaks,
+	}
+
+
+## Captures a canonical 4-surface snapshot for Premise Proof comparison (Prices, Dialogue/Book/Quests, Map, Voxels)
+## plus NoticeFeed telemetry for `player_slot`.
+func capture_four_surfaces(player_slot: int = 0, settlement_id: int = 0, voxel_hash: String = "") -> Dictionary:
+	var sid := settlement_id if settlement_id != 0 else active_settlement_id
+	var pb := price_board(sid)
+	var dlg := build_dialogue_snapshot(player_slot, sid)
+	var book := build_chronicle_book(player_slot, sid)
+	var book_txt := _ChronicleBook.export_plain_text_from_data(book)
+	var map_sum := valley_map.summary_for_settlement(sid)
+	var st := get_structure_state(sid)
+	var v_hash := voxel_hash if voxel_hash != "" else String(voxel_hashes.get(sid, _logical_voxel_signature(sid)))
+	var grain_p := 1.0
+	var grain_band := "fair"
+	var grain_buy_cp := 12
+	for r: Dictionary in pb.get("goods", []):
+		if String(r["theme_id"]) == "grain":
+			grain_p = float(r["price"])
+			grain_band = String(r["band"])
+			grain_buy_cp = int(r["shop_buy_cp"])
+			break
+
+	var wl_count := 0
+	var max_why := 0
+	var view: Object = chronicle.call(&"view")
+	for ev_v in chronicle.call(&"events_since", 0, 0.0, false):
+		if ev_v is Dictionary:
+			var ev: Dictionary = ev_v
+			if String(ev.get("text", "")).strip_edges().begins_with("PLAYER "):
+				continue
+			var eid := int(ev.get("id", 0))
+			if bool(view.call(&"worldline", eid)):
+				wl_count += 1
+				var we: Array = view.call(&"why_events", eid)
+				max_why = maxi(max_why, we.size())
+
+	var nf_hash: String = RealmRng.hash_variant(notice_feed.to_dict(player_slot)) if (notice_feed != null and notice_feed.has_slot(player_slot)) else ""
+	var nf_toasts: int = notice_feed.get_toasts(player_slot).size() if (notice_feed != null and notice_feed.has_slot(player_slot)) else 0
+	var nf_journal: int = notice_feed.get_journal(player_slot).size() if (notice_feed != null and notice_feed.has_slot(player_slot)) else 0
+
+	return {
+		"settlement_id": sid,
+		"settlement_name": settlement_name(sid),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"chronicle_state_hash": String(chronicle.call(&"state_hash")),
+		"surface_1_prices": {
+			"hash": prices_hash(sid),
+			"grain_price": grain_p,
+			"grain_band": grain_band,
+			"grain_buy_cp": grain_buy_cp,
+			"goods": pb.get("goods", []),
+		},
+		"surface_2_dialogue_book": {
+			"dialogue_hash": String(dlg["hash"]),
+			"book_hash": book_txt.sha256_text(),
+			"combined_hash": (String(dlg["hash"]) + "|" + book_txt.sha256_text()).sha256_text(),
+			"lines": dlg["lines"],
+			"worldline_event_count": wl_count,
+			"max_why_depth": max_why,
+			"dev_doc_leaks": dlg["dev_doc_leaks"],
+			"token_leaks": dlg["token_leaks"],
+			"open_situations": (view.call(&"get_active_situations", sid) as Array).size(),
+		},
+		"surface_3_local_map": {
+			"hash": valley_map.map_state_hash(),
+			"famine": bool(map_sum.get("famine", false)),
+			"burned_granary": bool(map_sum.get("burned_granary", false)),
+			"alert_badges": map_sum.get("alert_badges", []),
+			"active_caravans": valley_map.active_road_caravans(8).size(),
+		},
+		"surface_4_voxels": {
+			"hash": v_hash,
+			"granary_burned": bool(st.get("granary_burned", false)),
+			"granary_condition": int(st.get("granary_condition", 100)),
+			"granary_resupplied": bool(st.get("granary_resupplied", false)),
+			"bandits_cleared": bool(st.get("bandits_cleared", false)),
+		},
+		"notice_feed": {
+			"hash": nf_hash,
+			"toast_count": nf_toasts,
+			"journal_count": nf_journal,
+		},
+	}
+
+
+func _logical_voxel_signature(sid: int) -> String:
+	var st := get_structure_state(sid)
+	return ("V|%d|burn=%s|cond=%d|res=%s|clr=%s|cr=%s|ce=%s" % [
+		sid, str(st["granary_burned"]), int(st["granary_condition"]),
+		str(st["granary_resupplied"]), str(st["bandits_cleared"]),
+		str(st["caravan_raided"]), str(st["caravan_escorted"]),
+	]).sha256_text()
+
+
+static func normalize_save_path(path: String) -> String:
+	var p := path.strip_edges()
+	if p == "":
+		return ""
+	if not p.ends_with(SaveGame.SAVE_EXT):
+		p += SaveGame.SAVE_EXT
+	return p
+
+
+static func _has_non_ascii(s: String) -> bool:
+	for i in s.length():
+		if s.unicode_at(i) > 127:
+			return true
+	return false
+
+
+static func _ascii_stage_path(tag: String) -> String:
+	return OS.get_temp_dir().path_join("realm_valley_%s_%d_%d.rlmsav" % [tag, OS.get_process_id(), Time.get_ticks_usec()])
+
+
+## Saves the complete integrated Living Valley session to ONE single Format-3 `.rlmsav` file via SaveGame.
+## Contains Chronicle binary chunks + PLYR (notice_feed, quest_log, swim, needs) + QDIR + TRVL + ECON + END_.
+func save_valley(path: String, voxel_summary: Dictionary = {}, opts: Dictionary = {}) -> Dictionary:
+	if chronicle == null or not game_session.is_chronicle_ready():
+		return {"ok": false, "error": "Session not booted"}
+	var save_path := normalize_save_path(path)
+	if save_path == "":
+		return {"ok": false, "error": "save path must not be empty"}
+	if not voxel_summary.is_empty():
+		last_voxel_state_summary = voxel_summary.duplicate(true)
+
+	var save_opts := opts.duplicate(true)
+	if not save_opts.has("label"):
+		save_opts["label"] = "%s (%s)" % [settlement_name(active_settlement_id), preset_name]
+	if not save_opts.has("format"):
+		save_opts["format"] = SaveGame.FORMAT_VERSION
+
+	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
+	var res: Dictionary
+	if _has_non_ascii(abs_target):
+		var stage_p := _ascii_stage_path("sv")
+		var stage_opts := save_opts.duplicate(true)
+		stage_opts["keep_backup"] = false
+		res = game_session.save_to_file(stage_p, stage_opts)
+		if bool(res.get("ok", false)):
+			var raw_bytes := FileAccess.get_file_as_bytes(stage_p)
+			DirAccess.remove_absolute(stage_p)
+			var aw := SaveGame.atomic_write(abs_target, raw_bytes, bool(save_opts.get("keep_backup", true)), String(save_opts.get("backup_path", "")))
+			if not bool(aw.get("ok", false)):
+				return aw
+			res["path"] = String(aw.get("path", abs_target))
+		else:
+			if FileAccess.file_exists(stage_p):
+				DirAccess.remove_absolute(stage_p)
+	else:
+		res = game_session.save_to_file(save_path, save_opts)
+
+	if not bool(res.get("ok", false)):
+		return res
+	var env: Dictionary = res.get("envelope", {})
+	var chunk_tags: Array[String] = []
+	for ch_v in env.get("chunks", []):
+		if ch_v is Dictionary:
+			chunk_tags.append(String((ch_v as Dictionary).get("tag", "")))
+	return {
+		"ok": true,
+		"path": String(res.get("path", save_path)),
+		"format_version": int(env.get("format_version", SaveGame.FORMAT_VERSION)),
+		"chunks": chunk_tags,
+		"chronicle_state_hash": String(chronicle.call(&"state_hash")),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"envelope": env,
+	}
+
+
+## Loads a single-file `.rlmsav` save atomically into this session via GameSession + SaveGame.
+## Transactional: corrupt envelopes, CRC mismatches, bad chunk schemas, or malformed TRVL/ECON payloads
+## are rejected BEFORE committing and roll back all subsystems so the live session stays untouched.
+func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
+	if not ClassDB.class_exists(&"Chronicle"):
+		return {"ok": false, "error": "Chronicle GDExtension class is not registered"}
+	if not quest_data.loaded:
+		quest_data.load_all()
+	var save_path := normalize_save_path(path)
+	if save_path == "":
+		return {"ok": false, "error": "load path must not be empty"}
+
+	_econ_adapter.begin_staged_load()
+	_valley_adapter.begin_staged_load()
+
+	# Full pre-load snapshot so any mid-load failure (including saves with a different slot set)
+	# rolls back every subsystem with ZERO residual slot leaks or mutations.
+	var pre_qlog := quest_log.to_save_dict()
+	var pre_qdir := quest_director.to_save_dict()
+	var pre_swim_slots := swim.slot_ids()
+	var pre_swim_states := {}
+	for sw_s: int in pre_swim_slots:
+		pre_swim_states[sw_s] = swim.to_dict(sw_s)
+	var pre_needs_mode := needs.mode
+	var pre_needs_slots := needs.slot_ids()
+	var pre_needs_states := {}
+	for nd_s: int in pre_needs_slots:
+		pre_needs_states[nd_s] = needs.to_dict(nd_s)
+	var pre_valley_shared := _valley_adapter.save_shared_dict()
+	var pre_slot_locs := slot_locations.duplicate(true)
+	var pre_econ_shared := _econ_adapter.save_shared_dict()
+	var pre_econ_slots := {}
+	for p_s in surfaces._players.keys():
+		pre_econ_slots[int(p_s)] = _econ_adapter.to_dict(int(p_s))
+
+	var load_opts := opts.duplicate(true)
+	if not load_opts.has("schema_path"):
+		load_opts["schema_path"] = _DataRoot.schema_path()
+	load_opts["load_chronicle"] = true
+
+	var abs_target := ProjectSettings.globalize_path(save_path) if (save_path.begins_with("res://") or save_path.begins_with("user://")) else save_path
+	var res: Dictionary
+	var rec_from_bak := false
+	if _has_non_ascii(abs_target):
+		var rec := SaveGame.load_file_with_recovery(abs_target, String(load_opts.get("backup_path", "")))
+		if not bool(rec.get("ok", false)):
+			_econ_adapter.clear_staged_load()
+			_valley_adapter.clear_staged_load()
+			_wire_live_hooks()
+			return rec
+		rec_from_bak = bool(rec.get("recovered_from_backup", false))
+		var src_path := String(rec.get("path", abs_target))
+		var stage_p := _ascii_stage_path("ld")
+		var sf := FileAccess.open(stage_p, FileAccess.WRITE)
+		if sf == null:
+			_econ_adapter.clear_staged_load()
+			_valley_adapter.clear_staged_load()
+			_wire_live_hooks()
+			return {"ok": false, "error": "cannot create ASCII stage file"}
+		sf.store_buffer(FileAccess.get_file_as_bytes(src_path))
+		sf.close()
+		var stage_opts := load_opts.duplicate(true)
+		stage_opts["backup_path"] = ""
+		res = game_session.load_from_file(stage_p, stage_opts)
+		DirAccess.remove_absolute(stage_p)
+		if bool(res.get("ok", false)):
+			res["path"] = src_path
+			res["recovered_from_backup"] = rec_from_bak
+	else:
+		res = game_session.load_from_file(save_path, load_opts)
+	if not bool(res.get("ok", false)):
+		# Roll back every subsystem (including removing any extra slots introduced before failure).
+		quest_log.from_save_dict(pre_qlog)
+		quest_director.from_save_dict(pre_qdir)
+		for sw_s: int in swim.slot_ids():
+			if not (sw_s in pre_swim_slots):
+				swim.unregister_slot(sw_s)
+		for sw_s: int in pre_swim_slots:
+			swim.from_dict(sw_s, pre_swim_states[sw_s])
+		needs.set_mode(pre_needs_mode)
+		for nd_s: int in needs.slot_ids():
+			if not (nd_s in pre_needs_slots):
+				needs.unregister_slot(nd_s)
+		for nd_s: int in pre_needs_slots:
+			needs.from_dict(nd_s, pre_needs_states[nd_s])
+		_valley_adapter.load_shared_dict(pre_valley_shared)
+		slot_locations = pre_slot_locs
+		_econ_adapter.load_shared_dict(pre_econ_shared)
+		for p_s: int in pre_econ_slots.keys():
+			_econ_adapter.from_dict(p_s, pre_econ_slots[p_s])
+		_econ_adapter.clear_staged_load()
+		_valley_adapter.clear_staged_load()
+		_wire_live_hooks()
+		return res
+
+	# Post-commit rebind onto the newly committed GameSession (chronicle, slots, bus, notice_feed).
+	chronicle = game_session.chronicle
+	notice_feed = game_session.notice_feed
+	surfaces.slots = game_session.slots
+	surfaces.bus = game_session.bus
+
+	# Restore exact per-slot PlayerSlots metadata (last_client_seq, focus_province, joined, flags)
+	# so ValleySurfaces.slot_hash() and monotonic client_seq continue bit-identically.
+	var valid_slots := {}
+	for slot_i: int in _econ_adapter.restored_slot_meta.keys():
+		var meta: Dictionary = _econ_adapter.restored_slot_meta[slot_i]
+		var pid := int(meta.get("person_id", game_session.slots.person_of(slot_i)))
+		game_session.slots.join(pid, int(meta.get("joined", 0)), slot_i)
+		game_session.slots.set_focus(slot_i, int(meta.get("focus_province", 0)))
+		var row := game_session.slots.row(slot_i)
+		row["last_client_seq"] = int(meta.get("last_client_seq", 0))
+		if (int(meta.get("flags", PlayerSlots.ACTIVE)) & PlayerSlots.ACTIVE) == 0:
+			game_session.slots.leave(slot_i)
+		valid_slots[slot_i] = true
+	for sl in game_session.active_slot_ids():
+		valid_slots[sl] = true
+	for sl in slot_locations.keys():
+		valid_slots[int(sl)] = true
+
+	# Prune stale slots from pre-load swim / needs state if loading a save with fewer slots.
+	for sw_sl: int in swim.slot_ids():
+		if not valid_slots.has(sw_sl):
+			swim.unregister_slot(sw_sl)
+	for nd_sl: int in needs.slot_ids():
+		if not valid_slots.has(nd_sl):
+			needs.unregister_slot(nd_sl)
+
+	_wire_live_hooks()
+
+	# Rebuild ValleyMap against live restored Chronicle and structure_states.
+	var vm_in := _valley_adapter.restored_valley_map
+	if not vm_in.is_empty():
+		valley_map.from_dict(vm_in, chronicle, structure_states)
+	else:
+		valley_map.build_from_chronicle(chronicle, active_settlement_id)
+		valley_map.sync_from_chronicle(chronicle, structure_states)
+
+	_econ_adapter.clear_staged_load()
+	_valley_adapter.clear_staged_load()
+
+	var env: Dictionary = res.get("envelope", {})
+	var chunk_tags: Array[String] = []
+	for ch_v in env.get("chunks", []):
+		if ch_v is Dictionary:
+			chunk_tags.append(String((ch_v as Dictionary).get("tag", "")))
+	return {
+		"ok": true,
+		"path": String(res.get("path", save_path)),
+		"recovered_from_backup": bool(res.get("recovered_from_backup", false)),
+		"format_version": int(env.get("format_version", SaveGame.FORMAT_VERSION)),
+		"chunks": chunk_tags,
+		"chronicle_state_hash": String(chronicle.call(&"state_hash")),
+		"tick": int(chronicle.call(&"get_tick")),
+		"date": String(chronicle.call(&"get_date")),
+		"envelope": env,
+	}
+
+
+static func _default_structure_state() -> Dictionary:
+	return {
+		"granary_burned": false,
+		"granary_condition": 100,
+		"granary_resupplied": false,
+		"bandits_cleared": false,
+		"caravan_raided": false,
+		"caravan_escorted": false,
+		"burn_tick": -1,
+	}
+
+
+static func _normalized_structure_state(raw: Variant) -> Dictionary:
+	var out := _default_structure_state()
+	if raw is Dictionary:
+		var d: Dictionary = raw
+		for k: String in _STRUCT_BOOL_KEYS:
+			if d.has(k):
+				out[k] = bool(d[k])
+		for k: String in _STRUCT_INT_KEYS:
+			if d.has(k):
+				out[k] = int(d[k])
+		out["granary_condition"] = clampi(int(out["granary_condition"]), 0, 100)
+	return out
+
+
+static func _is_num(v: Variant) -> bool:
+	return (not (v is bool)) and (v is int or v is float) and is_finite(float(v))
+
+
+static func _is_int_keyed(d: Variant) -> bool:
+	if not (d is Dictionary):
+		return false
+	for k in (d as Dictionary):
+		if not str(k).is_valid_int():
+			return false
+	return true
+
+
+# ==============================================================================
+# SaveGame Chunk Adapters (TRVL = Valley State, ECON = ValleySurfaces)
+# Strictly validate untrusted payloads before mutating live session state.
+# ==============================================================================
+
+class _ValleyStateSaveAdapter extends RefCounted:
+	const SCHEMA_VERSION := 1
+	var _session: ValleySession
+	var restored_valley_map: Dictionary = {}
+
+	func _init(session: ValleySession) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "TRVL"
+
+	func save_chunk_scope() -> String:
+		return "mixed"
+
+	func begin_staged_load() -> void:
+		restored_valley_map = {}
+
+	func clear_staged_load() -> void:
+		restored_valley_map = {}
+
+	func save_shared_dict() -> Dictionary:
+		var st_ser := {}
+		var st_keys := _session.structure_states.keys()
+		st_keys.sort()
+		for sid in st_keys:
+			st_ser[str(int(sid))] = (_session.structure_states[sid] as Dictionary).duplicate(true)
+		var vh_ser := {}
+		var vh_keys := _session.voxel_hashes.keys()
+		vh_keys.sort()
+		for sid in vh_keys:
+			vh_ser[str(int(sid))] = String(_session.voxel_hashes[sid])
+		return {
+			"schema_version": SCHEMA_VERSION,
+			"preset_name": _session.preset_name,
+			"world_seed": _session.world_seed,
+			"jump_in_year": _session.jump_in_year,
+			"active_settlement_id": _session.active_settlement_id,
+			"structure_states": st_ser,
+			"deed_history": _session.deed_history.duplicate(true),
+			"voxel_hashes": vh_ser,
+			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
+			"valley_map": _session.valley_map.to_dict(),
+		}
+
+	func to_dict(slot: int) -> Dictionary:
+		return {
+			"schema_version": SCHEMA_VERSION,
+			"settlement_id": int(_session.slot_locations.get(slot, _session.active_settlement_id)),
+		}
+
+	func load_shared_dict(raw: Variant) -> Dictionary:
+		var err := _validate_shared(raw)
+		if err != "":
+			return {"ok": false, "error": err}
+		var vs: Dictionary = raw
+		_session.preset_name = String(vs.get("preset_name", _session.preset_name))
+		_session.world_seed = int(vs.get("world_seed", _session.world_seed))
+		_session.jump_in_year = int(vs.get("jump_in_year", _session.jump_in_year))
+		_session.active_settlement_id = int(vs.get("active_settlement_id", _session.active_settlement_id))
+
+		_session.slot_locations.clear()
+		_session.structure_states.clear()
+		var st_in: Dictionary = vs.get("structure_states", {})
+		for k in st_in:
+			_session.structure_states[String(k).to_int()] = ValleySession._normalized_structure_state(st_in[k])
+		_session.deed_history.clear()
+		for dh in vs.get("deed_history", []):
+			if dh is Dictionary:
+				_session.deed_history.append((dh as Dictionary).duplicate(true))
+		_session.voxel_hashes.clear()
+		var vh_in: Dictionary = vs.get("voxel_hashes", {})
+		for k in vh_in:
+			_session.voxel_hashes[String(k).to_int()] = String(vh_in[k])
+		_session.last_voxel_state_summary = (vs.get("voxel_summary", {}) as Dictionary).duplicate(true)
+		restored_valley_map = (vs.get("valley_map", {}) as Dictionary).duplicate(true)
+		return {"ok": true, "error": ""}
+
+	func from_dict(slot: int, raw: Variant) -> Dictionary:
+		if slot < 0 or slot >= SaveGame.SHARED_SECTION:
+			return {"ok": false, "error": "TRVL invalid slot %d" % slot}
+		if not (raw is Dictionary):
+			return {"ok": false, "error": "TRVL slot %d must be a Dictionary" % slot}
+		var d: Dictionary = raw
+		if not d.has("schema_version") or not ValleySession._is_num(d["schema_version"]) or int(d["schema_version"]) != SCHEMA_VERSION:
+			return {"ok": false, "error": "TRVL slot %d unsupported schema_version" % slot}
+		if not d.has("settlement_id") or not ValleySession._is_num(d["settlement_id"]):
+			return {"ok": false, "error": "TRVL slot %d missing numeric settlement_id" % slot}
+		_session.slot_locations[slot] = int(d["settlement_id"])
+		return {"ok": true, "error": ""}
+
+	static func _validate_shared(raw: Variant) -> String:
+		if not (raw is Dictionary):
+			return "TRVL shared section must be a Dictionary"
+		var vs: Dictionary = raw
+		if not vs.has("schema_version") or not ValleySession._is_num(vs["schema_version"]) or int(vs["schema_version"]) != SCHEMA_VERSION:
+			return "TRVL unsupported schema_version"
+		if vs.has("preset_name") and not (vs["preset_name"] is String):
+			return "TRVL.preset_name must be a String"
+		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:
+			if vs.has(nk) and not ValleySession._is_num(vs[nk]):
+				return "TRVL.%s must be numeric" % nk
+		var st: Variant = vs.get("structure_states", {})
+		if not ValleySession._is_int_keyed(st):
+			return "TRVL.structure_states must be an int-keyed Dictionary"
+		for k in (st as Dictionary):
+			var row: Variant = (st as Dictionary)[k]
+			if not (row is Dictionary):
+				return "TRVL.structure_states[%s] must be a Dictionary" % str(k)
+			for bk: String in ValleySession._STRUCT_BOOL_KEYS:
+				if (row as Dictionary).has(bk) and not ((row as Dictionary)[bk] is bool):
+					return "TRVL.structure_states[%s].%s must be a bool" % [str(k), bk]
+			for ik: String in ValleySession._STRUCT_INT_KEYS:
+				if (row as Dictionary).has(ik) and not ValleySession._is_num((row as Dictionary)[ik]):
+					return "TRVL.structure_states[%s].%s must be numeric" % [str(k), ik]
+		var dh: Variant = vs.get("deed_history", [])
+		if not (dh is Array):
+			return "TRVL.deed_history must be an Array"
+		for item in (dh as Array):
+			if not (item is Dictionary):
+				return "TRVL.deed_history entry must be a Dictionary"
+		var vh: Variant = vs.get("voxel_hashes", {})
+		if not ValleySession._is_int_keyed(vh):
+			return "TRVL.voxel_hashes must be an int-keyed Dictionary"
+		for k in (vh as Dictionary):
+			if not ((vh as Dictionary)[k] is String):
+				return "TRVL.voxel_hashes[%s] must be a String" % str(k)
+		if not (vs.get("voxel_summary", {}) is Dictionary):
+			return "TRVL.voxel_summary must be a Dictionary"
+		var vm: Variant = vs.get("valley_map", {})
+		if not (vm is Dictionary):
+			return "TRVL.valley_map must be a Dictionary"
+		var hs: Variant = (vm as Dictionary).get("hamlets", [])
+		if not (hs is Array):
+			return "TRVL.valley_map.hamlets must be an Array"
+		for h_item in (hs as Array):
+			if not (h_item is Dictionary) or not ValleySession._is_num((h_item as Dictionary).get("settlement_id", 0)):
+				return "TRVL.valley_map.hamlets entry malformed"
+		var br: Variant = (vm as Dictionary).get("baseline_ruined", {})
+		if not ValleySession._is_int_keyed(br):
+			return "TRVL.valley_map.baseline_ruined must be an int-keyed Dictionary"
+		for k in (br as Dictionary):
+			if not ValleySession._is_num((br as Dictionary)[k]):
+				return "TRVL.valley_map.baseline_ruined[%s] must be numeric" % str(k)
+		return ""
+
+
+class _EconSaveAdapter extends RefCounted:
+	const SCHEMA_VERSION := 1
+	var _session: ValleySession
+	var restored_slot_meta: Dictionary = {}   # slot: int -> {person_id, joined, focus_province, last_client_seq, flags}
+
+	func _init(session: ValleySession) -> void:
+		_session = session
+
+	func save_chunk_tag() -> String:
+		return "ECON"
+
+	func save_chunk_scope() -> String:
+		return "mixed"
+
+	func begin_staged_load() -> void:
+		restored_slot_meta.clear()
+
+	func clear_staged_load() -> void:
+		restored_slot_meta.clear()
+
+	func save_shared_dict() -> Dictionary:
+		var full := _session.surfaces.to_dict()
+		full.erase("players")
+		full["schema_version"] = SCHEMA_VERSION
+		return full
+
+	func to_dict(slot: int) -> Dictionary:
+		if not _session.surfaces.has_player(slot):
+			return {"schema_version": SCHEMA_VERSION, "present": false}
+		var sd := _session.surfaces.slot_to_dict(slot)
+		sd["schema_version"] = SCHEMA_VERSION
+		sd["present"] = true
+		return sd
+
+	func load_shared_dict(raw: Variant) -> Dictionary:
+		var err := _validate_shared(raw)
+		if err != "":
+			return {"ok": false, "error": err}
+		var d: Dictionary = raw
+		var s: ValleySurfaces = _session.surfaces
+		s.seed = int(d.get("seed", 1))
+		s.world_hour = int(d.get("world_hour", 8))
+		s.tick = int(d.get("tick", 0))
+		s._next_fine_id = int(d.get("next_fine_id", 1))
+		s._next_comp_id = int(d.get("next_comp_id", 1))
+		if d.has("needs_mode"):
+			s.needs.call(&"set_mode", StringName(String(d["needs_mode"])))
+		var md: Dictionary = d.get("market", {})
+		s.market.settlement_id = StringName(String(md.get("settlement_id", "hub_meadow")))
+		s.market.merchant_coin = int(md.get("merchant_coin", 2000))
+		s.market.stock = {}
+		var raw_stock: Dictionary = md.get("stock", {})
+		for gk in raw_stock:
+			s.market.stock[StringName(String(gk))] = int(raw_stock[gk])
+		s.market.price_mult_bp = {}
+		var raw_mult: Dictionary = md.get("price_mult_bp", {})
+		for mk in raw_mult:
+			s.market.price_mult_bp[StringName(String(mk))] = int(raw_mult[mk])
+		var pc: Dictionary = d.get("pending_compression", {})
+		var sleepers := {}
+		for sk in pc.get("sleepers", {}):
+			sleepers[String(sk).to_int()] = StringName(String((pc["sleepers"] as Dictionary)[sk]))
+		var votes := {}
+		for vk in pc.get("votes", {}):
+			votes[String(vk).to_int()] = bool((pc["votes"] as Dictionary)[vk])
+		s.pending_compression = {
+			active = bool(pc.get("active", false)),
+			id = int(pc.get("id", 0)),
+			kind = StringName(String(pc.get("kind", ""))),
+			hours = int(pc.get("hours", 0)),
+			sleepers = sleepers,
+			votes = votes,
+		}
+		s.deeds_log.clear()
+		for dd in d.get("deeds_log", []):
+			var ddd: Dictionary = dd
+			s.deeds_log.append({
+				tick = int(ddd.get("tick", 0)),
+				hour = int(ddd.get("hour", 0)),
+				kind = StringName(String(ddd.get("kind", ""))),
+				player_slot = int(ddd.get("player_slot", 0)),
+				person_id = int(ddd.get("person_id", 0)),
+				payload = (ddd.get("payload", {}) as Dictionary).duplicate(true),
+			})
+		s._players.clear()
+		restored_slot_meta.clear()
+		return {"ok": true, "error": ""}
+
+	func from_dict(slot: int, raw: Variant) -> Dictionary:
+		if slot < 0 or slot >= SaveGame.SHARED_SECTION:
+			return {"ok": false, "error": "ECON invalid slot %d" % slot}
+		var err := _validate_slot(slot, raw)
+		if err != "":
+			return {"ok": false, "error": err}
+		var pd: Dictionary = raw
+		if pd.has("present") and not bool(pd["present"]):
+			return {"ok": true, "error": ""}
+		# Restore player state WITHOUT mutating live game_session.slots (commit applies slot_meta after load succeeds!).
+		var s: ValleySurfaces = _session.surfaces
+		var prev_slots := s.slots
+		var scratch_slots := PlayerSlots.new()
+		s.slots = scratch_slots
+		s.restore_slot_from_dict(slot, pd)
+		s.slots = prev_slots
+
+		var sm: Dictionary = pd.get("slot_meta", {})
+		restored_slot_meta[slot] = {
+			"person_id": int(pd.get("person_id", 0)),
+			"joined": int(sm.get("joined", 0)),
+			"focus_province": int(sm.get("focus_province", 0)),
+			"last_client_seq": int(sm.get("last_client_seq", 0)),
+			"flags": int(sm.get("flags", PlayerSlots.ACTIVE)),
+		}
+		return {"ok": true, "error": ""}
+
+	static func _validate_shared(raw: Variant) -> String:
+		if not (raw is Dictionary):
+			return "ECON shared section must be a Dictionary"
+		var d: Dictionary = raw
+		if not d.has("schema_version") or not ValleySession._is_num(d["schema_version"]) or int(d["schema_version"]) != SCHEMA_VERSION:
+			return "ECON unsupported schema_version"
+		for nk: String in ["seed", "world_hour", "tick", "next_fine_id", "next_comp_id"]:
+			if not d.has(nk) or not ValleySession._is_num(d[nk]):
+				return "ECON.%s must be numeric" % nk
+		if d.has("needs_mode"):
+			if not (d["needs_mode"] is String):
+				return "ECON.needs_mode must be a String"
+			var nm := String(d["needs_mode"])
+			if nm != String(ValleySurfaces.NEEDS_MODE_OFF) and nm != String(ValleySurfaces.NEEDS_MODE_WET_COLD):
+				return "ECON.needs_mode invalid value '%s'" % nm
+		var md_v: Variant = d.get("market", null)
+		if not (md_v is Dictionary):
+			return "ECON.market must be a Dictionary"
+		var md: Dictionary = md_v
+		if not (md.get("settlement_id", "") is String) or not ValleySession._is_num(md.get("merchant_coin", 0)):
+			return "ECON.market malformed"
+		for mdict_k: String in ["stock", "price_mult_bp"]:
+			var sub_v: Variant = md.get(mdict_k, null)
+			if not (sub_v is Dictionary):
+				return "ECON.market.%s must be a Dictionary" % mdict_k
+			for k in (sub_v as Dictionary):
+				if not ValleySession._is_num((sub_v as Dictionary)[k]):
+					return "ECON.market.%s[%s] must be numeric" % [mdict_k, str(k)]
+		var pc_v: Variant = d.get("pending_compression", null)
+		if not (pc_v is Dictionary):
+			return "ECON.pending_compression must be a Dictionary"
+		var pc: Dictionary = pc_v
+		if not (pc.get("active", false) is bool) or not ValleySession._is_num(pc.get("id", 0)) or not ValleySession._is_num(pc.get("hours", 0)):
+			return "ECON.pending_compression malformed"
+		if not ValleySession._is_int_keyed(pc.get("sleepers", {})) or not ValleySession._is_int_keyed(pc.get("votes", {})):
+			return "ECON.pending_compression sleepers/votes malformed"
+		var dl_v: Variant = d.get("deeds_log", [])
+		if not (dl_v is Array):
+			return "ECON.deeds_log must be an Array"
+		for dd in (dl_v as Array):
+			if not (dd is Dictionary):
+				return "ECON.deeds_log entry must be a Dictionary"
+		return ""
+
+	static func _validate_slot(slot: int, raw: Variant) -> String:
+		if not (raw is Dictionary):
+			return "ECON slot %d must be a Dictionary" % slot
+		var pd: Dictionary = raw
+		if not pd.has("schema_version") or not ValleySession._is_num(pd["schema_version"]) or int(pd["schema_version"]) != SCHEMA_VERSION:
+			return "ECON slot %d unsupported schema_version" % slot
+		if pd.has("present") and not (pd["present"] is bool):
+			return "ECON slot %d present must be a bool" % slot
+		if pd.has("present") and not bool(pd["present"]):
+			return ""
+		for nk: String in ["person_id", "coin", "hp", "max_hp", "bounty", "shifts_worked", "rest_count"]:
+			if not pd.has(nk) or not ValleySession._is_num(pd[nk]):
+				return "ECON slot %d.%s must be numeric" % [slot, nk]
+		if pd.has("wanted") and not (pd["wanted"] is bool):
+			return "ECON slot %d.wanted must be a bool" % slot
+		for dk: String in ["inventory", "leases"]:
+			var dv: Variant = pd.get(dk, null)
+			if not (dv is Dictionary):
+				return "ECON slot %d.%s must be a Dictionary" % [slot, dk]
+			for k in (dv as Dictionary):
+				if not ValleySession._is_num((dv as Dictionary)[k]):
+					return "ECON slot %d.%s[%s] must be numeric" % [slot, dk, str(k)]
+		var rr: Variant = pd.get("rented_room", null)
+		if not (rr is Dictionary) or not ((rr as Dictionary).get("active", false) is bool) or not ValleySession._is_num((rr as Dictionary).get("nights_left", 0)):
+			return "ECON slot %d.rented_room malformed" % slot
+		var fines: Variant = pd.get("fines", [])
+		if not (fines is Array):
+			return "ECON slot %d.fines must be an Array" % slot
+		for fv in (fines as Array):
+			if not (fv is Dictionary) or not ValleySession._is_num((fv as Dictionary).get("id", 0)) or not ValleySession._is_num((fv as Dictionary).get("amount", 0)):
+				return "ECON slot %d.fines entry malformed" % slot
+		var disc: Variant = pd.get("map_discovered", [])
+		if not (disc is Array):
+			return "ECON slot %d.map_discovered must be an Array" % slot
+		for dv in (disc as Array):
+			if not (dv is Array) or (dv as Array).size() < 3 or not ValleySession._is_num((dv as Array)[0]) or not ValleySession._is_num((dv as Array)[1]):
+				return "ECON slot %d.map_discovered entry malformed" % slot
+		var pins: Variant = pd.get("map_pins", [])
+		if not (pins is Array):
+			return "ECON slot %d.map_pins must be an Array" % slot
+		for pv in (pins as Array):
+			if not (pv is Dictionary):
+				return "ECON slot %d.map_pins entry must be a Dictionary" % slot
+			var ppos: Variant = (pv as Dictionary).get("pos", null)
+			if not (ppos is Array) or (ppos as Array).size() < 2 or not ValleySession._is_num((ppos as Array)[0]) or not ValleySession._is_num((ppos as Array)[1]):
+				return "ECON slot %d.map_pins.pos malformed" % slot
+		var journal: Variant = pd.get("journal", [])
+		if not (journal is Array):
+			return "ECON slot %d.journal must be an Array" % slot
+		for jv in (journal as Array):
+			if not (jv is Dictionary):
+				return "ECON slot %d.journal entry must be a Dictionary" % slot
+		var sm: Variant = pd.get("slot_meta", {})
+		if not (sm is Dictionary):
+			return "ECON slot %d.slot_meta must be a Dictionary" % slot
+		var nd: Variant = pd.get("needs", {})
+		if not (nd is Dictionary):
+			return "ECON slot %d.needs must be a Dictionary" % slot
+		for fnk: String in ["wetness", "cold", "body_temp_c", "stamina_regen_mult"]:
+			if (nd as Dictionary).has(fnk) and not ValleySession._is_num((nd as Dictionary)[fnk]):
+				return "ECON slot %d.needs.%s must be finite numeric" % [slot, fnk]
+		return ""

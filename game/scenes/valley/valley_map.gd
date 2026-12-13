@@ -1,0 +1,552 @@
+class_name ValleyMap
+extends RefCounted
+## 2 x 2 km Living Valley topology, 4-hamlet / 6-biome / 13-structure roster, connected road graph,
+## live Chronicle caravan projection, and Local Map marker tracker.
+## Strictly deterministic and multiplayer-ready (zero player singletons, zero raw global RNG).
+
+const VALLEY_SIZE_M := 2000.0
+const HALF_EXTENT_M := 1000.0
+const M4_BIOMES: Array[StringName] = [
+	&"temperate_meadow",
+	&"mixed_forest",
+	&"pine_upland",
+	&"lakeland",
+	&"deepwood",
+	&"underdeep",
+]
+const ALL_13_STRUCTURES: Array[StringName] = [
+	&"granary",
+	&"watermill",
+	&"smithy",
+	&"market_cross",
+	&"trading_post",
+	&"tavern",
+	&"chapel",
+	&"grove_sanctuary",
+	&"charcoal_camp",
+	&"sawmill",
+	&"fishery",
+	&"mine_head",
+	&"bridge",
+]
+
+## Canonical 2x2 km placement of the 4 valley hamlets + 2 wilderness/dungeon biome zones.
+const HAMLET_SLOTS := [
+	{
+		key = "hub_meadow",
+		pos_m = Vector2(0.0, 0.0),
+		biome = &"temperate_meadow",
+		culture = &"hearthfolk",
+		structures = [
+			{type = &"granary", variant = &"tithe"},
+			{type = &"watermill", variant = &"undershot"},
+			{type = &"smithy", variant = &"standard"},
+			{type = &"market_cross", variant = &"village_green"},
+			{type = &"trading_post", variant = &"standard"},
+			{type = &"tavern", variant = &"standard"},
+			{type = &"chapel", variant = &"standard"},
+		],
+	},
+	{
+		key = "east_forest",
+		pos_m = Vector2(620.0, -240.0),
+		biome = &"mixed_forest",
+		culture = &"hearthfolk",
+		structures = [
+			{type = &"charcoal_camp", variant = &"forest"},
+			{type = &"sawmill", variant = &"sawpit"},
+			{type = &"tavern", variant = &"standard"},
+			{type = &"granary", variant = &"standard"},
+		],
+	},
+	{
+		key = "north_upland",
+		pos_m = Vector2(-260.0, -640.0),
+		biome = &"pine_upland",
+		culture = &"fjordfolk",
+		structures = [
+			{type = &"sawmill", variant = &"water_sawmill"},
+			{type = &"mine_head", variant = &"shaft_yard"},
+			{type = &"smithy", variant = &"standard"},
+			{type = &"granary", variant = &"standard"},
+		],
+	},
+	{
+		key = "west_lakeland",
+		pos_m = Vector2(-580.0, 460.0),
+		biome = &"lakeland",
+		culture = &"fenfolk",
+		structures = [
+			{type = &"fishery", variant = &"boathouse"},
+			{type = &"bridge", variant = &"lakeland"},
+			{type = &"trading_post", variant = &"standard"},
+			{type = &"tavern", variant = &"standard"},
+		],
+	},
+]
+
+const EXTRA_ZONES := [
+	{
+		key = "deepwood_grove",
+		name = "Elderroot Sanctuary",
+		kind = "sanctuary",
+		pos_m = Vector2(580.0, 480.0),
+		biome = &"deepwood",
+		culture = &"hedgefolk",
+		structures = [
+			{type = &"grove_sanctuary", variant = &"druid_grove"},
+			{type = &"charcoal_camp", variant = &"deepwood"},
+		],
+	},
+	{
+		key = "valley_dungeon",
+		name = "Hollowbone Barrow",
+		kind = "dungeon",
+		pos_m = Vector2(340.0, 560.0),
+		biome = &"underdeep",
+		culture = &"goblin_warren",
+		structures = [
+			{type = &"mine_head", variant = &"mine_hall"},
+			{type = &"market_cross", variant = &"loot_market"},
+		],
+	},
+]
+
+## Connected undirected road edges between hamlet keys & valley landmarks.
+const ROAD_EDGES := [
+	["hub_meadow", "east_forest"],
+	["hub_meadow", "north_upland"],
+	["hub_meadow", "west_lakeland"],
+	["hub_meadow", "valley_dungeon"],
+	["east_forest", "north_upland"],
+	["east_forest", "deepwood_grove"],
+	["deepwood_grove", "valley_dungeon"],
+	["west_lakeland", "valley_dungeon"],
+]
+
+var seed: int = 1
+var hamlets: Array[Dictionary] = []
+var zones: Array[Dictionary] = []
+var roads: Array[Dictionary] = []
+var caravans: Array[Dictionary] = []
+var _by_settlement_id: Dictionary = {}   # int -> hamlet idx
+var _by_key: Dictionary = {}             # String -> Dictionary (hamlet or zone)
+var _baseline_ruined: Dictionary = {}    # settlement_id -> initial ruined count
+
+
+func build_from_chronicle(chronicle: Object, focus_settlement_id: int = 0) -> void:
+	hamlets.clear()
+	zones.clear()
+	roads.clear()
+	caravans.clear()
+	_by_settlement_id.clear()
+	_by_key.clear()
+	_baseline_ruined.clear()
+
+	if chronicle != null and chronicle.has_method(&"get_seed"):
+		seed = int(chronicle.call(&"get_seed"))
+
+	var all_setls: Array = chronicle.call(&"get_settlements") if chronicle != null else []
+	all_setls.sort_custom(func(a: Variant, b: Variant) -> bool:
+		return int((a as Dictionary).get("id", 0)) < int((b as Dictionary).get("id", 0)))
+
+	# Pick 4 distinct real Chronicle settlements (focus first, then next 3 active settlements).
+	var picked: Array[Dictionary] = []
+	var used_ids := {}
+	if focus_settlement_id != 0:
+		for s in all_setls:
+			if s is Dictionary and int((s as Dictionary)["id"]) == focus_settlement_id:
+				picked.append(s as Dictionary)
+				used_ids[focus_settlement_id] = true
+				break
+	for s in all_setls:
+		if picked.size() >= HAMLET_SLOTS.size():
+			break
+		if s is Dictionary:
+			var sid := int((s as Dictionary)["id"])
+			if not used_ids.has(sid):
+				picked.append(s as Dictionary)
+				used_ids[sid] = true
+
+	for i in HAMLET_SLOTS.size():
+		var slot_def: Dictionary = HAMLET_SLOTS[i]
+		var srec: Dictionary = picked[i] if i < picked.size() else {}
+		var sid := int(srec.get("id", (3 << 56) | (i + 1)))
+		var sname := String(srec.get("name", "Valley Hamlet %d" % (i + 1)))
+		var h := {
+			"index": i,
+			"key": String(slot_def.key),
+			"kind": "hamlet",
+			"settlement_id": sid,
+			"name": sname,
+			"pos_m": slot_def.pos_m,
+			"biome": slot_def.biome,
+			"culture": slot_def.culture,
+			"structures": (slot_def.structures as Array).duplicate(true),
+			"population": int(srec.get("population", 45)),
+			"unrest": float(srec.get("unrest", 0.0)),
+			"food_security": float(srec.get("food_security", 1.0)),
+			"famine_months": int(srec.get("famine_months", 0)),
+			"ruined": int(srec.get("ruined", 0)),
+			"famine": false,
+			"burned_granary": false,
+			"bandits_cleared": false,
+			"granary_resupplied": false,
+			"grain_price": 1.0,
+			"grain_band": "fair",
+			"prices": {},
+			"active_situations": [],
+			"alert_badges": [],
+		}
+		_baseline_ruined[sid] = int(srec.get("ruined", 0))
+		hamlets.append(h)
+		_by_settlement_id[sid] = i
+		_by_key[h["key"]] = h
+
+	for zdef: Dictionary in EXTRA_ZONES:
+		var z := {
+			"key": String(zdef.key),
+			"kind": String(zdef.kind),
+			"name": String(zdef.name),
+			"pos_m": zdef.pos_m,
+			"biome": zdef.biome,
+			"culture": zdef.culture,
+			"structures": (zdef.structures as Array).duplicate(true),
+			"dungeon_seed": int(RealmRng.draw_int_range(seed, 4001, RealmRng.STREAM_WG_LAIRS, 0, 0, 1, 0x7FFFFFFE)),
+			"dungeon_theme": &"reliquary",
+			"cleared": false,
+		}
+		zones.append(z)
+		_by_key[z["key"]] = z
+
+	for edge: Array in ROAD_EDGES:
+		var ka := String(edge[0])
+		var kb := String(edge[1])
+		if not (_by_key.has(ka) and _by_key.has(kb)):
+			continue
+		var pa: Vector2 = _by_key[ka]["pos_m"]
+		var pb: Vector2 = _by_key[kb]["pos_m"]
+		roads.append({
+			"from": ka,
+			"to": kb,
+			"a": pa,
+			"b": pb,
+			"length_m": pa.distance_to(pb),
+		})
+
+	if chronicle != null:
+		sync_from_chronicle(chronicle, {})
+
+
+func hub_hamlet() -> Dictionary:
+	return hamlets[0] if not hamlets.is_empty() else {}
+
+
+func hub_settlement_id() -> int:
+	return int(hamlets[0]["settlement_id"]) if not hamlets.is_empty() else ((3 << 56) | 1)
+
+
+func hamlet_by_settlement(settlement_id: int) -> Dictionary:
+	if _by_settlement_id.has(settlement_id):
+		return hamlets[int(_by_settlement_id[settlement_id])]
+	return {}
+
+
+func dungeon_zone() -> Dictionary:
+	return _by_key.get("valley_dungeon", {})
+
+
+## Returns all unique biome StringNames represented across hamlets & valley zones.
+func represented_biomes() -> Array[StringName]:
+	var seen := {}
+	var out: Array[StringName] = []
+	for h in hamlets:
+		var b: StringName = h["biome"]
+		if not seen.has(b):
+			seen[b] = true
+			out.append(b)
+	for z in zones:
+		var b: StringName = z["biome"]
+		if not seen.has(b):
+			seen[b] = true
+			out.append(b)
+	return out
+
+
+## Returns all unique M4 structure types represented across the Valley roster.
+func represented_structure_types() -> Array[StringName]:
+	var seen := {}
+	var out: Array[StringName] = []
+	for h in hamlets:
+		for st: Dictionary in h["structures"]:
+			var t: StringName = st["type"]
+			if not seen.has(t):
+				seen[t] = true
+				out.append(t)
+	for z in zones:
+		for st: Dictionary in z["structures"]:
+			var t: StringName = st["type"]
+			if not seen.has(t):
+				seen[t] = true
+				out.append(t)
+	return out
+
+
+## Verifies via BFS that every hamlet and the small dungeon are reachable over the road graph from hub.
+func verify_road_connectivity() -> Dictionary:
+	var adj := {}
+	for k in _by_key.keys():
+		adj[k] = []
+	for r in roads:
+		(adj[r["from"]] as Array).append(r["to"])
+		(adj[r["to"]] as Array).append(r["from"])
+	var start := "hub_meadow"
+	var visited := {start: true}
+	var q: Array[String] = [start]
+	while not q.is_empty():
+		var cur: String = q.pop_front()
+		for nxt: String in adj.get(cur, []):
+			if not visited.has(nxt):
+				visited[nxt] = true
+				q.append(nxt)
+	var missing: Array[String] = []
+	for k in _by_key.keys():
+		if not visited.has(k):
+			missing.append(String(k))
+	return {
+		"connected": missing.is_empty(),
+		"visited_count": visited.size(),
+		"total_nodes": _by_key.size(),
+		"road_count": roads.size(),
+		"missing": missing,
+	}
+
+
+## Syncs all hamlet markers, prices, famine/burn/threat badges, and live physical caravan routes from ChronicleView.
+func sync_from_chronicle(chronicle: Object, structure_states: Dictionary = {}) -> void:
+	if chronicle == null:
+		return
+	var view: Object = chronicle.call(&"view")
+	var setls_by_id := {}
+	var setl_names := {}
+	for s in chronicle.call(&"get_settlements"):
+		if s is Dictionary:
+			var sid := int((s as Dictionary)["id"])
+			setls_by_id[sid] = s
+			setl_names[sid] = String((s as Dictionary).get("name", "Settlement"))
+
+	for h in hamlets:
+		var sid := int(h["settlement_id"])
+		var srec: Dictionary = setls_by_id.get(sid, {})
+		var st_ovr: Dictionary = structure_states.get(sid, {})
+		var pboard: Dictionary = view.call(&"prices", sid)
+		var prices_map := {}
+		var g_price := 1.0
+		var g_band := "fair"
+		for g in pboard.get("goods", []):
+			if g is Dictionary:
+				var gd: Dictionary = g
+				var tid := String(gd.get("theme_id", gd.get("core_token", "good")))
+				var pr := float(gd.get("price", 1.0))
+				var bnd := String(gd.get("band", "fair"))
+				prices_map[tid] = {
+					"price": pr,
+					"index_ratio": float(gd.get("index_ratio", 1.0)),
+					"band": bnd,
+					"stock": float(gd.get("stock", 0.0)),
+					"demand": float(gd.get("demand", 0.0)),
+				}
+				if tid == "grain":
+					g_price = pr
+					g_band = bnd
+
+		var sits: Array[Dictionary] = []
+		var open_kinds := {}
+		for s in view.call(&"get_active_situations", sid):
+			if s is Dictionary:
+				var sd: Dictionary = s
+				var sk := String(sd.get("kind_token", ""))
+				open_kinds[sk] = true
+				sits.append({
+					"id": int(sd.get("id", 0)),
+					"kind": sk,
+					"stage": String(sd.get("clock_stage_token", "simmer")),
+					"days_remaining": maxi(0, int(sd.get("days_remaining", 0))),
+					"player_linked": bool(sd.get("player_linked", false)),
+				})
+		sits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+
+		var famine_m := int(srec.get("famine_months", 0))
+		var food_sec := float(srec.get("food_security", 1.0))
+		var ruined_now := int(srec.get("ruined", 0))
+		var burned := bool(st_ovr.get("granary_burned", false)) or (ruined_now > int(_baseline_ruined.get(sid, 0)))
+		var is_famine := famine_m > 0 or g_band == "scarce" or food_sec < 0.35
+
+		var badges: Array[String] = []
+		if is_famine:
+			badges.append("FAMINE")
+		if burned:
+			badges.append("GRANARY BURNED")
+		if bool(st_ovr.get("granary_resupplied", false)):
+			badges.append("GRAIN RELIEVED")
+		if open_kinds.has("shortage"):
+			badges.append("SHORTAGE")
+		if open_kinds.has("threat"):
+			badges.append("RAID THREAT")
+		if open_kinds.has("caravan_missing"):
+			badges.append("CARAVAN MISSING")
+		if bool(st_ovr.get("bandits_cleared", false)):
+			badges.append("RAIDERS CLEARED")
+
+		h["population"] = int(srec.get("population", h["population"]))
+		h["unrest"] = float(srec.get("unrest", 0.0))
+		h["food_security"] = food_sec
+		h["famine_months"] = famine_m
+		h["ruined"] = ruined_now
+		h["famine"] = is_famine
+		h["burned_granary"] = burned
+		h["bandits_cleared"] = bool(st_ovr.get("bandits_cleared", false))
+		h["granary_resupplied"] = bool(st_ovr.get("granary_resupplied", false))
+		h["grain_price"] = g_price
+		h["grain_band"] = g_band
+		h["prices"] = prices_map
+		h["active_situations"] = sits
+		h["alert_badges"] = badges
+
+	# Project live Chronicle caravans onto the Valley road edges!
+	caravans.clear()
+	var raw_caravans: Array = view.call(&"get_active_caravans")
+	var hub_sid := hub_settlement_id()
+	for ci in raw_caravans.size():
+		var c: Variant = raw_caravans[ci]
+		if not (c is Dictionary):
+			continue
+		var cd: Dictionary = c
+		var cid := int(cd.get("id", 0))
+		var orig := int(cd.get("origin", 0))
+		var dest := int(cd.get("destination", 0))
+		var status := String(cd.get("status", "idle"))
+		var prog := clampf(float(cd.get("progress", 0)) / 1000.0, 0.0, 1.0)
+		var orig_h := hamlet_by_settlement(orig)
+		var dest_h := hamlet_by_settlement(dest)
+		var p_a: Vector2 = orig_h["pos_m"] if not orig_h.is_empty() else hamlets[posmod(cid, hamlets.size())]["pos_m"]
+		var p_b: Vector2 = dest_h["pos_m"] if not dest_h.is_empty() else hamlets[posmod(cid + 1, hamlets.size())]["pos_m"]
+		if p_a == p_b and hamlets.size() >= 2:
+			p_b = hamlets[(int(orig_h.get("index", 0)) + 1) % hamlets.size()]["pos_m"]
+		var pos_m := p_a.lerp(p_b, prog)
+		var cargo_arr: Variant = cd.get("cargo", PackedFloat32Array())
+		var cargo_total := 0.0
+		if cargo_arr is PackedFloat32Array or cargo_arr is Array:
+			for v in cargo_arr:
+				cargo_total += float(v)
+		var near_hub := (orig == hub_sid or dest == hub_sid or pos_m.length() < 320.0)
+		caravans.append({
+			"id": cid,
+			"origin": orig,
+			"destination": dest,
+			"origin_name": String(setl_names.get(orig, "Valley Road")),
+			"dest_name": String(setl_names.get(dest, "Market")),
+			"status": status,
+			"progress": prog,
+			"pos_m": pos_m,
+			"guard_strength": float(cd.get("guard_strength", 0.0)),
+			"cargo_total": cargo_total,
+			"cargo_manifest": str(cd.get("cargo_manifest", "")),
+			"near_hub": near_hub,
+		})
+	caravans.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+
+
+## Returns active in-transit caravans prioritized near the hub hamlet first.
+func active_road_caravans(limit := 6) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for c in caravans:
+		if String(c["status"]) != "idle":
+			out.append(c)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if bool(a["near_hub"]) != bool(b["near_hub"]):
+			return bool(a["near_hub"])
+		return int(a["id"]) < int(b["id"]))
+	if out.size() > limit:
+		out.resize(limit)
+	return out
+
+
+## Deterministic SHA-256 hash of the entire Local Map surface (hamlet markers, badges, prices, caravans).
+func map_state_hash() -> String:
+	var lines: PackedStringArray = []
+	for h in hamlets:
+		var badges_s := ",".join(PackedStringArray(h["alert_badges"]))
+		var sit_parts: PackedStringArray = []
+		for s: Dictionary in h["active_situations"]:
+			sit_parts.append("%d:%s:%s:%d" % [int(s["id"]), String(s["kind"]), String(s["stage"]), int(s["days_remaining"])])
+		lines.append("H|%d|%s|%.3f|%s|fam=%s|burn=%s|clr=%s|res=%s|unr=%.3f|fs=%.3f|b=[%s]|s=[%s]" % [
+			int(h["settlement_id"]), String(h["name"]), float(h["grain_price"]), String(h["grain_band"]),
+			str(bool(h["famine"])), str(bool(h["burned_granary"])), str(bool(h["bandits_cleared"])),
+			str(bool(h["granary_resupplied"])), float(h["unrest"]), float(h["food_security"]),
+			badges_s, ";".join(sit_parts),
+		])
+	for c in caravans:
+		var pm: Vector2 = c["pos_m"]
+		lines.append("C|%d|%d->%d|%s|%.3f|%.1f,%.1f|%.1f" % [
+			int(c["id"]), int(c["origin"]), int(c["destination"]), String(c["status"]),
+			float(c["progress"]), pm.x, pm.y, float(c["cargo_total"]),
+		])
+	return "\n".join(lines).sha256_text()
+
+
+func summary_for_settlement(settlement_id: int) -> Dictionary:
+	var h := hamlet_by_settlement(settlement_id)
+	if h.is_empty():
+		return {}
+	return {
+		"settlement_id": int(h["settlement_id"]),
+		"name": String(h["name"]),
+		"biome": String(h["biome"]),
+		"culture": String(h["culture"]),
+		"famine": bool(h["famine"]),
+		"burned_granary": bool(h["burned_granary"]),
+		"bandits_cleared": bool(h["bandits_cleared"]),
+		"granary_resupplied": bool(h["granary_resupplied"]),
+		"grain_price": float(h["grain_price"]),
+		"grain_band": String(h["grain_band"]),
+		"alert_badges": (h["alert_badges"] as Array).duplicate(),
+		"active_situations": (h["active_situations"] as Array).duplicate(true),
+		"map_hash": map_state_hash(),
+	}
+
+
+func to_dict() -> Dictionary:
+	var br := {}
+	var br_keys := _baseline_ruined.keys()
+	br_keys.sort()
+	for k in br_keys:
+		br[str(int(k))] = int(_baseline_ruined[k])
+	var hs: Array = []
+	for h in hamlets:
+		hs.append({
+			"settlement_id": int(h["settlement_id"]),
+			"name": String(h["name"]),
+			"key": String(h["key"]),
+		})
+	return {
+		"seed": seed,
+		"baseline_ruined": br,
+		"hamlets": hs,
+	}
+
+
+func from_dict(d: Dictionary, chronicle: Object, structure_states: Dictionary = {}) -> void:
+	if not (d is Dictionary):
+		return
+	var hs: Array = d.get("hamlets", [])
+	var focus_sid := int((hs[0] as Dictionary).get("settlement_id", 0)) if not hs.is_empty() and hs[0] is Dictionary else 0
+	build_from_chronicle(chronicle, focus_sid)
+	var br: Variant = d.get("baseline_ruined", {})
+	if br is Dictionary:
+		_baseline_ruined.clear()
+		for k in (br as Dictionary):
+			var ks := String(k)
+			if ks.is_valid_int():
+				_baseline_ruined[ks.to_int()] = int((br as Dictionary)[k])
+	sync_from_chronicle(chronicle, structure_states)

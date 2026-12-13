@@ -1,0 +1,182 @@
+class_name ValleyPauseMenu
+extends CanvasLayer
+## Esc Pause / Help Menu overlay for the playable Living Valley scene, styled with Neutral Realm UiSkin.
+## Zero player singletons: holds a direct reference to its owning LivingValley scene.
+
+const _SkinLib = preload("res://ui/ui_skin.gd")
+
+var scene: Node
+var text_scale: float = 1.0
+var _panel: PanelContainer
+var _title: Label
+var _status: Label
+var _was_captured := false
+
+
+func _ready() -> void:
+	layer = 40
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build()
+	_apply_theme()
+	var vp := get_viewport()
+	if vp != null:
+		vp.size_changed.connect(_apply_theme)
+	visible = false
+
+
+static func _make_button(txt: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = txt
+	b.custom_minimum_size = Vector2(400, 38)
+	b.pressed.connect(cb)
+	return b
+
+
+func _build() -> void:
+	var dim := ColorRect.new()
+	dim.name = "PauseBackdrop"
+	dim.color = Color(0.05, 0.04, 0.03, 0.56)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(dim)
+
+	var center := CenterContainer.new()
+	center.name = "PauseCenter"
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	_panel = PanelContainer.new()
+	_panel.name = "PauseRoot"
+	_panel.rotation = 0.0
+	center.add_child(_panel)
+
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	_panel.add_child(v)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "THE REALM · PAUSED"
+	eyebrow.theme_type_variation = "SectionLabel"
+	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(eyebrow)
+
+	_title = Label.new()
+	_title.text = "The Living Valley"
+	_title.theme_type_variation = "TitleLabel"
+	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_title)
+
+	_status = Label.new()
+	_status.text = ""
+	_status.theme_type_variation = "SubtitleLabel"
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(_status)
+
+	v.add_child(HSeparator.new())
+	v.add_child(_make_button("Resume", func() -> void: close(true)))
+	v.add_child(_make_button("Open In-Inn Chronicle Book [B]", func() -> void:
+		close(false)
+		if scene != null: scene.action_toggle_book()))
+	v.add_child(_make_button("Open Dev Worldline Divergence [F8 / Shift+W]", func() -> void:
+		close(false)
+		if scene != null: scene.action_toggle_worldline()))
+	v.add_child(_make_button("Open Valley Map, Quests & Journal [M]", func() -> void:
+		close(false)
+		if scene != null: scene.action_toggle_map()))
+	v.add_child(_make_button("Travel to Next Valley Hamlet [F5]", func() -> void:
+		close(true)
+		if scene != null: scene.action_cycle_hamlet()))
+	v.add_child(_make_button("Quick Save (.rlmsav) [F6]", func() -> void:
+		close(true)
+		if scene != null: scene.action_quick_save()))
+	v.add_child(_make_button("Quick Load (.rlmsav) [F9]", func() -> void:
+		close(true)
+		if scene != null: scene.action_quick_load()))
+	v.add_child(_make_button("Toggle 1st / 3rd Person Camera [V]", func() -> void:
+		if scene != null: scene.toggle_camera_view()
+		refresh()))
+	v.add_child(_make_button("Quit to Desktop", func() -> void:
+		get_tree().paused = false
+		get_tree().quit(0)))
+
+	v.add_child(HSeparator.new())
+	var help := Label.new()
+	help.text = (
+		"WASD Move · Shift Sprint · Space Jump · V 1st/3rd Camera · E Tavern Rest / Day Labour / Buy Grain\n"
+		+ "F1 Burn Granary · F2 Deliver Grain · F3 Clear Raiders · F4 Enter/Exit Dungeon · H Hints"
+	)
+	help.theme_type_variation = "SubtitleLabel"
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.add_theme_font_size_override("font_size", 12)
+	v.add_child(help)
+
+
+func _apply_theme() -> void:
+	if _panel == null:
+		return
+	var vp := get_viewport()
+	var vh := int(round(vp.get_visible_rect().size.y)) if vp != null and vp.get_visible_rect().size.y > 0.0 else 900
+	var skin_id := _SkinLib.resolve_skin_id("pause", {})
+	_panel.theme = _SkinLib.build_theme(skin_id, text_scale, vh)
+
+
+func refresh() -> void:
+	if scene == null or scene.session == null or scene.session.chronicle == null:
+		return
+	var sname: String = scene.session.settlement_name()
+	_title.text = "Paused — %s" % sname
+	_status.text = "%s  |  %s  |  Camera: %s" % [
+		String(scene.session.chronicle.call(&"get_date")),
+		String(scene.world.biome_id) if scene.world != null else "",
+		String(scene.current_camera_label()),
+	]
+
+
+func open() -> void:
+	if visible or scene == null:
+		return
+	refresh()
+	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if scene.player_ctrl != null:
+		scene.player_ctrl.input_enabled = false
+	if scene.hud != null:
+		scene.hud.set_suppressed(true)
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	visible = true
+	get_tree().paused = true
+
+
+func close(recapture := true) -> void:
+	if not visible:
+		return
+	visible = false
+	get_tree().paused = false
+	if scene != null and scene.player_ctrl != null:
+		scene.player_ctrl.input_enabled = true
+	if scene != null and scene.hud != null:
+		scene.hud.set_suppressed(false)
+	if recapture and DisplayServer.get_name() != "headless" and (scene == null or not scene.is_automated_mode()):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if scene == null or not (event is InputEventKey):
+		return
+	var ke := event as InputEventKey
+	if not ke.pressed or ke.echo or ke.keycode != KEY_ESCAPE:
+		return
+	if scene.is_automated_mode():
+		return
+	if scene.hud != null and scene.hud.is_any_overlay_open():
+		scene.hud.close_all_overlays()
+		if scene.player_ctrl != null:
+			scene.player_ctrl.input_enabled = true
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		get_viewport().set_input_as_handled()
+		return
+	if visible:
+		close(true)
+	else:
+		open()
+	get_viewport().set_input_as_handled()
