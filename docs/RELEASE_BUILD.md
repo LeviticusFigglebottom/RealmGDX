@@ -84,38 +84,69 @@ Output image: `game/tests/release_smoke/results/release_readiness_card.png`.
   - Install via **Godot Editor → Editor → Manage Export Templates → Download and Install**, or extract the official `.tpz` archive's `templates/` contents into `%APPDATA%\Godot\export_templates\<version>\`.
   - If templates are missing, `build_windows_release.ps1` detects this cleanly and prints exact installation commands.
 
-### One-Click Build & Zip
+### One-Click Build, Smoke-Test & Zip
 
 ```powershell
-# Stage dist/windows/ with RealmGDX.exe, RealmGDX.pck, native DLLs, data/, CREDITS.md & MANIFEST.sha256
+# Stage dist/windows/ with RealmGDX.exe, RealmGDX.pck, native DLLs, data/,
+# HOW_TO_PLAY.txt, PLAY_REALMGDX.bat, CREDITS.md & MANIFEST.sha256
 powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1
 
-# Also create dist/RealmGDX-windows-x86_64.zip
-powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Zip
+# Stage + run real exported-EXE post-export smoke verification (-SmokeTest)
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -SmokeTest
+
+# Full release pipeline: stage, verify SHA-256, run exported-EXE smoke tests, and build .zip
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -SmokeTest -Zip
 ```
 
 ### Staged Package Layout
 
 ```text
 dist/windows/
+├── PLAY_REALMGDX.bat                              (one-click launcher; passes optional CLI args cleanly)
+├── HOW_TO_PLAY.txt                                (player-facing quick-start, controls & console guide)
 ├── RealmGDX.exe
 ├── RealmGDX.pck
 ├── chronicle.windows.template_debug.x86_64.dll
-├── realm_voxel.windows.template_debug.x86_64.dll   (or template_release when compiled)
+├── realm_voxel.windows.template_debug.x86_64.dll  (or template_release when compiled)
 ├── CREDITS.md
-├── MANIFEST.sha256
+├── MANIFEST.sha256                                (SHA-256 checksums for every staged file)
 └── data/
     ├── config/
     ├── cultures/
     ├── input/
+    ├── l10n/
     ├── magic/
     ├── surfacing/
     └── themes/
 ```
 
+Players can double-click `PLAY_REALMGDX.bat` (or `RealmGDX.exe` directly), or launch straight into a specific playable realm from PowerShell / Command Prompt:
+
+```powershell
+.\dist\windows\PLAY_REALMGDX.bat --scene valley
+.\dist\windows\PLAY_REALMGDX.bat --scene hamlet
+.\dist\windows\PLAY_REALMGDX.bat --scene inn
+.\dist\windows\PLAY_REALMGDX.bat --scene dungeon
+.\dist\windows\PLAY_REALMGDX.bat --continue
+```
+
 > **Note on `realm_voxel` release DLL:** `game/realm_voxel.gdextension` maps `windows.release.x86_64` to `res://bin/realm_voxel.windows.template_release.x86_64.dll`, whereas `game/bin/` ships `template_debug` DLLs out of the box. When `template_release` is not yet built on disk, `build_windows_release.ps1` warns and automatically stages using `--export-debug` so both checked-in native DLLs load cleanly at runtime. To force a pure release export once `gdx/` is compiled with `target=template_release`, pass `-Mode release -StrictReleaseDll`.
 
-### Verifying a Staged Package
+### Verifying a Staged Package (Post-Export Smoke Suite)
+
+Run the standalone exported-EXE smoke verifier directly against `dist/windows/` (or any custom `-StageDir`), or invoke it automatically during packaging via `build_windows_release.ps1 -SmokeTest`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smoke.ps1 -StageDir dist\windows
+```
+
+What `test_exported_exe_smoke.ps1` verifies directly against the exported `RealmGDX.exe` + `RealmGDX.pck` (prints a structured PASS/FAIL summary table and exits `0` only on full PASS):
+1. **Staged artifacts & PE headers:** `RealmGDX.exe`, `RealmGDX.pck`, `chronicle*.dll`, `realm_voxel*.dll`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `MANIFEST.sha256`, and sibling `data/` (including `data/l10n/ui_en.json`).
+2. **Full SHA-256 manifest audit:** verifies every single entry in `MANIFEST.sha256` on disk (including `HOW_TO_PLAY.txt` and `PLAY_REALMGDX.bat`).
+3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `79/79` InputMap actions, `35` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
+4. **4-Scene headless `.pck` smoke probes:** launches `RealmGDX.exe --headless --quit-after 120 -- --scene <valley|inn|hamlet|dungeon>` with timeout protection and verifies clean exit `0` and **zero fatal GDScript / engine errors**.
+
+Quick manual boot-check command:
 
 ```powershell
 # Confirm standalone EXE boots with sibling data/ and native DLLs

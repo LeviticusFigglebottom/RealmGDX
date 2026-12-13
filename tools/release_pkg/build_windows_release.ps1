@@ -10,15 +10,18 @@
        GDExtension DLLs are present, or --export-debug fallback when only
        template_debug DLLs are checked in unless -StrictReleaseDll is set).
     4. Copies sibling runtime data/ directory, native C++ GDExtension DLLs
-       (chronicle*.dll and realm_voxel*.dll), and optional CREDITS.md alongside
-       RealmGDX.exe.
+       (chronicle*.dll and realm_voxel*.dll), player quick-start guide
+       (HOW_TO_PLAY.txt), one-click launcher (PLAY_REALMGDX.bat), and optional
+       CREDITS.md alongside RealmGDX.exe.
     5. Writes deterministic SHA-256 MANIFEST.sha256 and verifies every staged
        artifact and checksum.
-    6. Optionally creates a distributable ZIP archive when -Zip is supplied.
+    6. Optionally runs tools/release_pkg/test_exported_exe_smoke.ps1 when
+       -SmokeTest is supplied.
+    7. Optionally creates a distributable ZIP archive when -Zip is supplied.
 
 .EXAMPLE
     powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1
-    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Zip
+    powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -SmokeTest -Zip
     powershell -ExecutionPolicy Bypass -File tools/release_pkg/build_windows_release.ps1 -Mode debug -Zip
 #>
 [CmdletBinding()]
@@ -32,6 +35,7 @@ param(
     [string]$Mode = "release",
     [switch]$StrictReleaseDll,
     [switch]$SkipVerify,
+    [switch]$SmokeTest,
     [switch]$Zip
 )
 
@@ -169,28 +173,31 @@ if (-not $OutDir -or $OutDir.Trim() -eq "") {
     $OutDir = Join-Path $root "dist\windows"
 }
 
+$totalSteps = if ($SmokeTest) { 7 } else { 6 }
+
 Write-Host "=== RealmGDX Windows Release Packager ==="
 Write-Host "RepoRoot   : $root"
 Write-Host "OutDir     : $OutDir"
 Write-Host "PresetName : $PresetName"
 Write-Host "Mode       : $Mode"
+Write-Host "SmokeTest  : $([bool]$SmokeTest)"
 
 if (-not $SkipVerify) {
     Write-Host ""
-    Write-Host "[1/6] Verifying release packaging readiness..."
+    Write-Host "[1/$totalSteps] Verifying release packaging readiness..."
     & $PythonExe -B $verifier --root $root --strict
     if ($LASTEXITCODE -ne 0) {
         throw "verify_release_readiness.py failed with exit code $LASTEXITCODE. Fix reported errors before packaging."
     }
 } else {
-    Write-Host "[1/6] Skipping verify_release_readiness.py (-SkipVerify supplied)."
+    Write-Host "[1/$totalSteps] Skipping verify_release_readiness.py (-SkipVerify supplied)."
 }
 
 # -----------------------------------------------------------------------------
 # 2. Locate Godot binary & verify Windows export templates
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "[2/6] Checking Godot executable and Windows export templates..."
+Write-Host "[2/$totalSteps] Checking Godot executable and Windows export templates..."
 $godot = Resolve-GodotExecutable -Requested $GodotExe
 $godotVerRaw = (& $godot --version 2>&1 | Select-Object -First 1)
 $godotVer = "$godotVerRaw".Trim()
@@ -239,7 +246,7 @@ Write-Host "Template   : $templatePath (OK)"
 # 3. Clean staging directory, import project, and run Godot export
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "[3/6] Importing project resources and exporting Windows package ($effectiveMode)..."
+Write-Host "[3/$totalSteps] Importing project resources and exporting Windows package ($effectiveMode)..."
 if (Test-Path -LiteralPath $OutDir) {
     Remove-Item -LiteralPath $OutDir -Recurse -Force
 }
@@ -261,10 +268,10 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 # -----------------------------------------------------------------------------
-# 4. Stage sibling data/, native C++ GDExtension DLLs, and CREDITS.md
+# 4. Stage sibling data/, native C++ GDExtension DLLs, guide, launcher & CREDITS
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "[4/6] Staging sibling data/, native GDExtension DLLs, and CREDITS.md..."
+Write-Host "[4/$totalSteps] Staging sibling data/, native GDExtension DLLs, HOW_TO_PLAY.txt, PLAY_REALMGDX.bat, and CREDITS.md..."
 $stagedData = Join-Path $OutDir "data"
 Copy-Item -LiteralPath $dataDir -Destination $stagedData -Recurse -Force
 
@@ -283,6 +290,19 @@ foreach ($dll in $dllFiles) {
     }
 }
 
+# Stage player quick-start guide and one-click launcher BEFORE writing MANIFEST.sha256
+$howToPlaySrc = Join-Path $PSScriptRoot "HOW_TO_PLAY.txt"
+if (-not (Test-Path -LiteralPath $howToPlaySrc)) {
+    throw "Missing player quick-start guide: $howToPlaySrc"
+}
+Copy-Item -LiteralPath $howToPlaySrc -Destination (Join-Path $OutDir "HOW_TO_PLAY.txt") -Force
+
+$playBatSrc = Join-Path $PSScriptRoot "PLAY_REALMGDX.bat"
+if (-not (Test-Path -LiteralPath $playBatSrc)) {
+    throw "Missing convenience launcher: $playBatSrc"
+}
+Copy-Item -LiteralPath $playBatSrc -Destination (Join-Path $OutDir "PLAY_REALMGDX.bat") -Force
+
 $creditsSrc = Join-Path $root "CREDITS.md"
 if (Test-Path -LiteralPath $creditsSrc) {
     Copy-Item -LiteralPath $creditsSrc -Destination (Join-Path $OutDir "CREDITS.md") -Force
@@ -292,23 +312,26 @@ if (Test-Path -LiteralPath $creditsSrc) {
 # 5. Generate SHA-256 MANIFEST.sha256
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "[5/6] Writing deterministic SHA-256 MANIFEST.sha256..."
+Write-Host "[5/$totalSteps] Writing deterministic SHA-256 MANIFEST.sha256..."
 $manifestPath = Join-Path $OutDir "MANIFEST.sha256"
 $manifestCount = Write-Sha256Manifest -StageDir $OutDir -ManifestPath $manifestPath
 Write-Host "Manifest entries written: $manifestCount"
 
 # -----------------------------------------------------------------------------
-# 6. Verify staged directory and optionally archive to ZIP
+# 6. Verify staged directory, checksums, optional smoke test & ZIP archive
 # -----------------------------------------------------------------------------
 Write-Host ""
-Write-Host "[6/6] Verifying staged release directory and checksums..."
+Write-Host "[6/$totalSteps] Verifying staged release directory and checksums..."
 $requiredStaged = @(
     "RealmGDX.exe",
     "RealmGDX.pck",
+    "HOW_TO_PLAY.txt",
+    "PLAY_REALMGDX.bat",
     "MANIFEST.sha256",
     "data\config\schema.json",
     "data\config\client_prefs.json",
     "data\input\actions.json",
+    "data\l10n\ui_en.json",
     "data\surfacing\channels.json",
     "data\themes\fantasy\ui\neutral.json"
 )
@@ -327,8 +350,26 @@ if ($stagedChronicle.Count -eq 0) {
     throw "Staged release verification failed: missing chronicle*.dll alongside RealmGDX.exe"
 }
 
+$stagedVoxel = @(Get-ChildItem -LiteralPath $OutDir -Filter "realm_voxel*.dll" -File)
+if ($stagedVoxel.Count -eq 0) {
+    throw "Staged release verification failed: missing realm_voxel*.dll alongside RealmGDX.exe"
+}
+
 $verifiedCount = Test-Sha256Manifest -StageDir $OutDir -ManifestPath $manifestPath
 Write-Host "Verified $verifiedCount/$manifestCount SHA-256 manifest entries cleanly."
+
+if ($SmokeTest) {
+    Write-Host ""
+    Write-Host "[7/$totalSteps] Running standalone exported-EXE headless smoke verification..."
+    $smokeScript = Join-Path $PSScriptRoot "test_exported_exe_smoke.ps1"
+    if (-not (Test-Path -LiteralPath $smokeScript)) {
+        throw "Smoke test script not found: $smokeScript"
+    }
+    & $smokeScript -StageDir $OutDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "Exported-EXE smoke verification failed with exit code $LASTEXITCODE"
+    }
+}
 
 if ($Zip) {
     $zipDir = Split-Path -Parent $OutDir

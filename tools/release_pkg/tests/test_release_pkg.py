@@ -317,6 +317,17 @@ def test_real_repo_passes_strict_audit() -> None:
     assert checks_by_name["hygiene"]["details"]["hits"] == 0
 
 
+def _assert_release_kit_hygiene(path: Path, content: str) -> None:
+    """Verify a release kit file has zero hardcoded personal paths or leaked secrets."""
+    for lineno, line in enumerate(content.splitlines(), start=1):
+        for pat_name, rx in vrr.ABS_PATH_PATTERNS:
+            assert not rx.search(line), f"{path.name}:{lineno} matched {pat_name}: {line!r}"
+        for pat_name, rx in vrr.SECRET_PATTERNS:
+            assert not rx.search(line), f"{path.name}:{lineno} matched {pat_name}: {line!r}"
+    assert "C:\\Users\\Aaron" not in content
+    assert "C:/Users/Aaron" not in content
+
+
 def test_build_windows_release_script_exists_and_clean() -> None:
     ps1 = TOOLS_DIR / "build_windows_release.ps1"
     assert ps1.is_file()
@@ -325,6 +336,115 @@ def test_build_windows_release_script_exists_and_clean() -> None:
     assert "--export-release" in content
     assert "MANIFEST.sha256" in content
     assert "export_templates" in content
-    # Ensure no hardcoded personal username paths exist
-    assert "C:\\Users\\Aaron" not in content
-    assert "C:/Users/Aaron" not in content
+    assert "HOW_TO_PLAY.txt" in content
+    assert "PLAY_REALMGDX.bat" in content
+    assert r"data\l10n\ui_en.json" in content
+    assert "chronicle*.dll" in content
+    assert "realm_voxel*.dll" in content
+    assert "[switch]$SmokeTest" in content
+    assert "test_exported_exe_smoke.ps1" in content
+
+    # HOW_TO_PLAY.txt and PLAY_REALMGDX.bat must be staged BEFORE Write-Sha256Manifest
+    manifest_pos = content.index("Write-Sha256Manifest -StageDir")
+    assert content.index("HOW_TO_PLAY.txt") < manifest_pos
+    assert content.index("PLAY_REALMGDX.bat") < manifest_pos
+    _assert_release_kit_hygiene(ps1, content)
+
+
+def test_how_to_play_guide_exists_complete_and_clean() -> None:
+    guide = TOOLS_DIR / "HOW_TO_PLAY.txt"
+    assert guide.is_file()
+    content = guide.read_text(encoding="utf-8")
+    assert len(content.strip()) > 1000
+
+    # Launch methods & CLI overrides
+    for token in (
+        "RealmGDX.exe",
+        "PLAY_REALMGDX.bat",
+        "--scene valley",
+        "--scene hamlet",
+        "--scene inn",
+        "--scene dungeon",
+        "--continue",
+        "--check-boot",
+    ):
+        assert token in content, f"HOW_TO_PLAY.txt missing launch token: {token}"
+
+    # All 4 playable realms + Main Menu features
+    for token in (
+        "LIVING VALLEY",
+        "BELORGARD HAMLET",
+        "SUNKEN FLAGON",
+        "SUNKEN VAULT",
+        "Watch History First",
+        "World Codex",
+        "Co-op Lobby",
+        "Settings",
+    ):
+        assert token in content, f"HOW_TO_PLAY.txt missing realm/menu section: {token}"
+
+    # Controls & DevConsole showcase commands
+    for token in (
+        "Waystones",
+        "10-Screen Realm Hub",
+        "4-Season Lunar Almanac",
+        "Chronicle Book",
+        "Photo Mode",
+        "F6",
+        "F9",
+        "Esc",
+        "pillars",
+        "pillar <id>",
+        "codex status",
+        "calendar status",
+        "audio_audit verify",
+        "config_audit",
+        "heraldry",
+        "festivals",
+        "%APPDATA%\\Godot\\app_userdata\\Realm\\saves\\",
+        ".rlmsav",
+    ):
+        assert token in content, f"HOW_TO_PLAY.txt missing control/command/save token: {token}"
+
+    _assert_release_kit_hygiene(guide, content)
+
+
+def test_play_realmgdx_batch_launcher_exists_and_clean() -> None:
+    bat = TOOLS_DIR / "PLAY_REALMGDX.bat"
+    assert bat.is_file()
+    content = bat.read_text(encoding="utf-8")
+    assert "@echo off" in content
+    assert "%~dp0RealmGDX.exe" in content
+    assert 'start ""' in content
+    assert "%*" in content
+    assert "--scene" in content
+    assert "--continue" in content
+    _assert_release_kit_hygiene(bat, content)
+
+
+def test_exported_exe_smoke_script_exists_and_clean() -> None:
+    smoke = TOOLS_DIR / "test_exported_exe_smoke.ps1"
+    assert smoke.is_file()
+    content = smoke.read_text(encoding="utf-8")
+    for token in (
+        "[string]$StageDir",
+        "RealmGDX.exe",
+        "RealmGDX.pck",
+        "chronicle*.dll",
+        "realm_voxel*.dll",
+        "HOW_TO_PLAY.txt",
+        "PLAY_REALMGDX.bat",
+        "MANIFEST.sha256",
+        "--check-boot",
+        "REALM_LAUNCHER_BOOT_CHECK",
+        "input=79/79",
+        "prefs=35",
+        "--quit-after",
+        "valley",
+        "inn",
+        "hamlet",
+        "dungeon",
+        "EXPORTED_EXE_SMOKE_RESULT",
+    ):
+        assert token in content, f"test_exported_exe_smoke.ps1 missing expected check token: {token}"
+    _assert_release_kit_hygiene(smoke, content)
