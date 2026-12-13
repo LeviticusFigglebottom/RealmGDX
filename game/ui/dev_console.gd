@@ -553,20 +553,17 @@ func _on_submit_pressed() -> void:
 
 
 func _on_input_gui_input(event: InputEvent) -> void:
-	if not (event is InputEventKey):
+	if event == null:
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
-		return
-	if ke.keycode == KEY_UP:
+	if InputMap.has_action(&"ui_up") and event.is_action_pressed(&"ui_up", false, true):
 		history_prev()
 		if _input_edit != null and _input_edit.is_inside_tree():
 			_input_edit.accept_event()
-	elif ke.keycode == KEY_DOWN:
+	elif InputMap.has_action(&"ui_down") and event.is_action_pressed(&"ui_down", false, true):
 		history_next()
 		if _input_edit != null and _input_edit.is_inside_tree():
 			_input_edit.accept_event()
-	elif ke.keycode == KEY_TAB:
+	elif InputMap.has_action(&"ui_focus_next") and event.is_action_pressed(&"ui_focus_next", false, true):
 		autocomplete("")
 		if _input_edit != null and _input_edit.is_inside_tree():
 			_input_edit.accept_event()

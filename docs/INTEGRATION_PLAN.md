@@ -1,10 +1,10 @@
 <!-- integration-map:milestone-facts:begin -->
 | Spike | Milestone | New classes | Shared modules it carries (copies of game/) | Native libs | Command clashes | class_name clashes | Save formats | Per-slot methods |
 |---|---|---:|---|---|---|---|---|---:|
-| `spikes/perf` | M0 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@dc51dbcbb2b5 | none | 27 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd) | 0 |
+| `spikes/perf` | M0 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@dc51dbcbb2b5 | none | 28 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd) | 0 |
 | `spikes/chronicle_view` | M1 | 0 | none | chronicle@a44979759d8b | none | none | none | 0 |
-| `spikes/world` | M1 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@cb9f6ae4b7ce | none | 27 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd), user-file:user://walk.json (scenes/walk/walk.gd) | 0 |
-| `spikes/rig` | M2 | 0 | actors (1), actors/critters (8), actors/player (3), audio (1), combat (5), rendering (13), rig (8), scenes (1), world (33) | realm_voxel@1e1b176e6ec5 | none | 45 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd); 3 to_dict/from_dict | 0 |
+| `spikes/world` | M1 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@cb9f6ae4b7ce | none | 28 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd), user-file:user://walk.json (scenes/walk/walk.gd) | 0 |
+| `spikes/rig` | M2 | 0 | actors (1), actors/critters (8), actors/player (3), audio (1), combat (5), rendering (13), rig (8), scenes (1), world (33) | realm_voxel@1e1b176e6ec5 | none | 46 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd); 3 to_dict/from_dict | 0 |
 | `spikes/cottages` | M3 | 3 | world (10) | realm_voxel@2719b496aca7 | none | 11 (see clashes table) | none; 1 to_dict/from_dict | 0 |
 | `spikes/hamlet` | M3 | 4 | actors (1), actors/critters (8), actors/player (5), combat (10), core/commands (5), matter (8), nav (1), people (16), rig (8), scenes (3), world (48) | chronicle@16d3371834e6, realm_voxel@58e8c6466afd | none | 66 (see clashes table) | binary-delta (BlameTable), binary-delta (PersonStore), binary-delta (RigActor); 5 to_dict/from_dict | 10 |
 | `spikes/nav` | M3 | 0 | nav (1), world (33) | realm_voxel@56a521c5ed90 | none | 24 (see clashes table) | none; 3 to_dict/from_dict | 0 |
@@ -98,6 +98,7 @@
 | `DungeonMechanics` | 2 | game, m5_dungeons* |
 | `DungeonPlan` | 3 | game, hamlet, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav, rig |
 | `DungeonWalkability` | 2 | game, m4_dungeon* |
+| `FeatureOverlay` | 2 | game, perf*, rig*, world* |
 | `FireResponse` | 2 | game, hamlet* |
 | `Flora` | 3 | game, hamlet*, m4_structures, m5_structures, nav, perf*, rig, world* |
 | `Flyers` | 2 | game, hamlet*, perf, rig, world |
@@ -196,7 +197,7 @@
 | `WorldSilhouettes` | 2 | game, m8_scale_travel* |
 | `WorldlineView` | 2 | game, m4_quests* |
 
-Identical copies (no conflict, just delete the spare copies): 64 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `FeatureOverlay`, `HamletNpcActor`, `HamletPalette`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `M5DarkBuilders`, `M5Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
+Identical copies (no conflict, just delete the spare copies): 63 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `HamletNpcActor`, `HamletPalette`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `M5DarkBuilders`, `M5Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
 
 **Shared core copies** (one canonical copy each; JOB-029 reports the drift in detail):
 
@@ -303,7 +304,7 @@ Identical copies (no conflict, just delete the spare copies): 64 class_names: `A
 | `DungeonShop` | `game/world/dungeon_shop.gd` | `spikes/m5_structures/world/dungeon_shop.gd` | hamlet, m4_structures, nav, perf, rig, world | in game; spike copies identical |
 | `DungeonUndercroft` | `game/world/dungeon_undercroft.gd` | `spikes/m5_structures/world/dungeon_undercroft.gd` | hamlet, m4_structures, nav, perf, rig, world | in game; spike copies identical |
 | `DungeonWalkability` | `game/world/dungeons/dungeon_walkability.gd` | `spikes/m4_dungeon/dungeon/dungeon_walkability.gd` | - | in game; 1 drifted spike copy |
-| `FeatureOverlay` | `game/rendering/feature_overlay.gd` | `spikes/rig/rendering/feature_overlay.gd` | perf, world | in game; spike copies identical |
+| `FeatureOverlay` | `game/rendering/feature_overlay.gd` | `spikes/rig/rendering/feature_overlay.gd` | perf, world | in game; 3 drifted spike copies |
 | `FireResponse` | `game/matter/fire_response.gd` | `spikes/hamlet/matter/fire_response.gd` | - | in game; 1 drifted spike copy |
 | `Flora` | `game/world/flora.gd` | `spikes/m5_structures/world/flora.gd` | hamlet, m4_structures, nav, perf, rig, world | in game; 3 drifted spike copies |
 | `Flyers` | `game/actors/critters/flyers.gd` | `spikes/hamlet/actors/critters/flyers.gd` | perf, rig, world | in game; 1 drifted spike copy |

@@ -908,10 +908,20 @@ class _MapCanvas:
 	var _body_font: Font = null
 	var _hit_rects: Array[Dictionary] = []
 
+	const ACTION_SELECT_SITE := &"map_select_site"
+
+	static func _ensure_input_actions() -> void:
+		if not InputMap.has_action(ACTION_SELECT_SITE):
+			InputMap.add_action(ACTION_SELECT_SITE)
+			var ev := InputBinder.key_token_to_event("MOUSE_BUTTON_LEFT")
+			if ev != null:
+				InputMap.action_add_event(ACTION_SELECT_SITE, ev)
+
 	func _init() -> void:
 		clip_contents = true
 		rotation = 0.0
 		mouse_filter = Control.MOUSE_FILTER_STOP
+		_ensure_input_actions()
 
 	func configure(
 		p_sites: Array[Dictionary],
@@ -934,7 +944,7 @@ class _MapCanvas:
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		if event is InputEventMouseButton and InputMap.has_action(ACTION_SELECT_SITE) and event.is_action_pressed(ACTION_SELECT_SITE):
 			var mp: Vector2 = (event as InputEventMouseButton).position
 			for h: Dictionary in _hit_rects:
 				if (h["rect"] as Rect2).has_point(mp):
