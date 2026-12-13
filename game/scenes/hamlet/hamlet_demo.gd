@@ -29,6 +29,7 @@ const SoundBankT := preload("res://audio/sound_bank.gd")
 const AudioBridgeT := preload("res://audio/world_audio_bridge.gd")
 const CaptionStripT := preload("res://audio/caption_strip.gd")
 const ActivityStationsT := preload("res://scenes/hamlet/hamlet_activity_stations.gd")
+const LivingEventsT := preload("res://scenes/hamlet/hamlet_living_events.gd")
 const HAMLET_REQUIRED_DATA := [
 	"cultures/",
 	"biomes/",
@@ -70,6 +71,7 @@ var caption_layer: CanvasLayer
 var caption_strip: CaptionStrip
 var world_hud: WorldHudOrchestrator
 var hamlet_stations: HamletActivityStations
+var hamlet_events: HamletLivingEvents
 var notice_feed: NoticeFeed
 var game_session: GameSession
 var quest_log: PlayerQuestLog
@@ -362,6 +364,14 @@ func prepare_for_teardown() -> void:
 		sound_bank.unbridge_all_material_audio()
 	if is_instance_valid(player_actor):
 		player_actor.set_swim_controller(null)
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		if world_hud != null and is_instance_valid(world_hud) and hamlet_events.get_prompt_panel() != null:
+			world_hud.unregister_hud_prompt(hamlet_events.get_prompt_panel())
+		hamlet_events.prepare_for_teardown()
+		if hamlet_events.get_parent() != null:
+			hamlet_events.get_parent().remove_child(hamlet_events)
+		hamlet_events.free()
+	hamlet_events = null
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		if world_hud != null and is_instance_valid(world_hud) and hamlet_stations.get_prompt_panel() != null:
 			world_hud.unregister_hud_prompt(hamlet_stations.get_prompt_panel())
@@ -455,23 +465,45 @@ func _on_world_hud_modal_state_changed(sl: int, _state: Dictionary) -> void:
 	var any_modal := world_hud.is_any_modal_open()
 	if any_modal and hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open():
 		hamlet_stations.close_modal(false)
+	if any_modal and hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open():
+		hamlet_events.close_modal(false)
 	var station_open := hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open()
+	var event_open := hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
 	if caption_strip != null:
 		caption_strip.set_suppressed(any_modal)
 	if player_ctrl != null and not _rebuilding and _shot_path == "":
-		player_ctrl.input_enabled = not any_modal and not station_open
+		player_ctrl.input_enabled = not any_modal and not station_open and not event_open
 
 
 func _on_station_modal_toggled(is_open: bool, _station_id: String, sl: int) -> void:
 	if sl != local_slot:
 		return
-	var any_other := (pause_menu != null and pause_menu.visible) or (world_hud != null and world_hud.is_any_modal_open())
+	if is_open and hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open():
+		hamlet_events.close_modal(false)
+	var event_open := hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
+	var any_other := (pause_menu != null and pause_menu.visible) or (world_hud != null and world_hud.is_any_modal_open()) or event_open
 	if player_ctrl != null and not _rebuilding and _shot_path == "":
 		player_ctrl.input_enabled = (not is_open) and (not any_other)
 	_update_hud()
 
 
 func _on_station_action_performed(_sl: int, _station_id: String, _action_id: String, _receipt: Dictionary) -> void:
+	_update_hud()
+
+
+func _on_event_modal_toggled(is_open: bool, _event_id: String, sl: int) -> void:
+	if sl != local_slot:
+		return
+	if is_open and hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open():
+		hamlet_stations.close_modal(false)
+	var station_open := hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open()
+	var any_other := (pause_menu != null and pause_menu.visible) or (world_hud != null and world_hud.is_any_modal_open()) or station_open
+	if player_ctrl != null and not _rebuilding and _shot_path == "":
+		player_ctrl.input_enabled = (not is_open) and (not any_other)
+	_update_hud()
+
+
+func _on_event_action_performed(_sl: int, _event_id: String, _action_id: String, _receipt: Dictionary) -> void:
 	_update_hud()
 
 
@@ -503,6 +535,14 @@ func load_history(p_ignite_year: int) -> bool:
 			audio_bridge.detach_actor(player_actor)
 		if swim_controller != null:
 			audio_bridge.detach_swim(swim_controller)
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		if world_hud != null and is_instance_valid(world_hud) and hamlet_events.get_prompt_panel() != null:
+			world_hud.unregister_hud_prompt(hamlet_events.get_prompt_panel())
+		hamlet_events.prepare_for_teardown()
+		if hamlet_events.get_parent() != null:
+			hamlet_events.get_parent().remove_child(hamlet_events)
+		hamlet_events.free()
+	hamlet_events = null
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		if world_hud != null and is_instance_valid(world_hud) and hamlet_stations.get_prompt_panel() != null:
 			world_hud.unregister_hud_prompt(hamlet_stations.get_prompt_panel())
@@ -609,6 +649,7 @@ func load_history(p_ignite_year: int) -> bool:
 
 	_bind_world_hud_to_hamlet(site)
 	_mount_hamlet_stations(site)
+	_mount_hamlet_events(site)
 	_update_hud()
 	if pause_menu != null:
 		pause_menu.refresh()
@@ -626,6 +667,40 @@ func _mount_hamlet_stations(site: Dictionary) -> void:
 		world_hud.register_hud_prompt(hamlet_stations.get_prompt_panel())
 	# Mount after PauseMenu & WorldHud so canonical `menu_back` closes open station modal before PauseMenu sees Esc.
 	move_child(hamlet_stations, -1)
+
+
+func _mount_hamlet_events(site: Dictionary) -> void:
+	hamlet_events = LivingEventsT.new()
+	hamlet_events.name = "HamletLivingEvents"
+	add_child(hamlet_events)
+	hamlet_events.setup_for_hamlet(self, world, hamlet, site, build_visual_meshes)
+	hamlet_events.event_modal_toggled.connect(_on_event_modal_toggled)
+	hamlet_events.event_action_performed.connect(_on_event_action_performed)
+	if world_hud != null and is_instance_valid(world_hud) and hamlet_events.get_prompt_panel() != null:
+		world_hud.register_hud_prompt(hamlet_events.get_prompt_panel())
+	# Mount after PauseMenu, WorldHud & stations so canonical `menu_back` closes open fair modal before PauseMenu.
+	move_child(hamlet_events, -1)
+
+
+func action_open_hamlet_event(event_id: String, slot_id: int = -1) -> Dictionary:
+	if hamlet_events == null or not is_instance_valid(hamlet_events):
+		return {"ok": false, "error": "hamlet_events_unmounted"}
+	return hamlet_events.open_event(event_id, slot_id)
+
+
+func action_close_hamlet_event(recapture_mouse: bool = true) -> void:
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		hamlet_events.close_modal(recapture_mouse)
+
+
+func is_hamlet_event_open() -> bool:
+	return hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
+
+
+func get_hamlet_event_positions() -> Dictionary:
+	if hamlet_events == null or not is_instance_valid(hamlet_events):
+		return {}
+	return hamlet_events.get_event_positions()
 
 
 func _resolve_hamlet_biome_id(site: Dictionary) -> String:
@@ -868,8 +943,19 @@ func _process(dt: float) -> void:
 		return
 	if live_clock and not npc_actors.is_empty() and is_instance_valid(npc_actors[0]):
 		_day_t = npc_actors[0].day_t
-	if hamlet_stations != null and is_instance_valid(hamlet_stations) and is_instance_valid(player_actor):
-		hamlet_stations.update_proximity(player_actor.global_position, _is_station_prompt_suppressed())
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		hamlet_events.tick_events(dt)
+	if is_instance_valid(player_actor):
+		var base_suppressed := _is_station_prompt_suppressed()
+		var st_open := hamlet_stations != null and is_instance_valid(hamlet_stations) and hamlet_stations.is_modal_open()
+		var ev_open := hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open()
+		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
+		var ev_near := hamlet_events.find_nearest_event(player_actor.global_position) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
+		var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
+		if hamlet_stations != null and is_instance_valid(hamlet_stations):
+			hamlet_stations.update_proximity(player_actor.global_position, base_suppressed or ev_open or prefer_event)
+		if hamlet_events != null and is_instance_valid(hamlet_events):
+			hamlet_events.update_proximity(player_actor.global_position, base_suppressed or st_open or (not prefer_event))
 	_hud_refresh_accum += dt
 	if _hud_refresh_accum >= 0.25:
 		_hud_refresh_accum = 0.0
@@ -892,6 +978,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			hamlet_stations.close_modal(true)
 			get_viewport().set_input_as_handled()
 		return
+	if hamlet_events != null and is_instance_valid(hamlet_events) and hamlet_events.is_modal_open():
+		if event.is_action_pressed(&"menu_back") or event.is_action_pressed(&"ui_cancel"):
+			hamlet_events.close_modal(true)
+			get_viewport().set_input_as_handled()
+		return
 	if world_hud != null and world_hud.is_screens_open():
 		var vp := get_viewport()
 		var focus_owner := vp.gui_get_focus_owner() if vp != null else null
@@ -908,11 +999,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if world_hud != null and world_hud.is_dev_console_open():
 		return
-	if event.is_action_pressed(&"interact") and hamlet_stations != null and is_instance_valid(hamlet_stations) and is_instance_valid(player_actor):
-		var ires := hamlet_stations.try_interact_nearest(player_actor.global_position, local_slot)
-		if bool(ires.get("ok", false)):
-			get_viewport().set_input_as_handled()
-			return
+	if event.is_action_pressed(&"interact") and is_instance_valid(player_actor):
+		var st_near := hamlet_stations.find_nearest_station(player_actor.global_position) if (hamlet_stations != null and is_instance_valid(hamlet_stations)) else {}
+		var ev_near := hamlet_events.find_nearest_event(player_actor.global_position) if (hamlet_events != null and is_instance_valid(hamlet_events)) else {}
+		var prefer_event := (not ev_near.is_empty()) and (st_near.is_empty() or float(ev_near.get("distance_m", INF)) < float(st_near.get("distance_m", INF)))
+		if prefer_event and hamlet_events != null and is_instance_valid(hamlet_events):
+			var eres := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
+			if bool(eres.get("ok", false)):
+				get_viewport().set_input_as_handled()
+				return
+		if hamlet_stations != null and is_instance_valid(hamlet_stations):
+			var ires := hamlet_stations.try_interact_nearest(player_actor.global_position, local_slot)
+			if bool(ires.get("ok", false)):
+				get_viewport().set_input_as_handled()
+				return
+		if hamlet_events != null and is_instance_valid(hamlet_events):
+			var eres2 := hamlet_events.try_interact_nearest(player_actor.global_position, local_slot)
+			if bool(eres2.get("ok", false)):
+				get_viewport().set_input_as_handled()
+				return
 	if event.is_action_pressed(&"debug_cycle_time"):
 		cycle_time_of_day()
 		get_viewport().set_input_as_handled()
@@ -1052,8 +1157,11 @@ func _update_hud() -> void:
 	var station_suffix := ""
 	if hamlet_stations != null and is_instance_valid(hamlet_stations):
 		station_suffix = "  |  %s" % hamlet_stations.hud_status_summary(local_slot)
-	_hud_stats.text = "Pop: %d  |  Lots: %d  |  Time: %s  |  View: %s%s" % [
-		npc_actors.size(), bldgs, current_day_label(), current_camera_label(), station_suffix
+	var event_suffix := ""
+	if hamlet_events != null and is_instance_valid(hamlet_events):
+		event_suffix = "  |  %s" % hamlet_events.hud_status_summary(local_slot)
+	_hud_stats.text = "Pop: %d  |  Lots: %d  |  Time: %s  |  View: %s%s%s" % [
+		npc_actors.size(), bldgs, current_day_label(), current_camera_label(), station_suffix, event_suffix
 	]
 	_hud_hints.visible = _show_hints
 	if _show_hints:
