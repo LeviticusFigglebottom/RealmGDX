@@ -78,6 +78,10 @@ var turn_rate := 12.0         # rad/s
 var aim_pitch := 0.0
 var sitting := &""
 var block_dir := &""          # the guarded direction (directional blocks); &"" = any
+var swim_vertical := 0.0      # -1 dive .. +1 surface (set via &"swim" command)
+var swim_controller: SwimController = null   # optional SwimController keyed by player_slot (no singleton)
+var is_swimming := false
+var in_water := false
 
 # ---- state ----
 var crouched := false
@@ -171,6 +175,15 @@ func set_family(f: StringName) -> void:
 	_seg_prev = []
 
 
+func set_swim_controller(sc: SwimController) -> void:
+	swim_controller = sc
+	if sc == null:
+		is_swimming = false
+		in_water = false
+		swim_vertical = 0.0
+		floor_snap_length = 5.0 * S
+
+
 func is_player() -> bool:
 	return slot >= 0
 
@@ -251,6 +264,9 @@ func execute(cmd: GameCommand) -> void:
 			spare(int(a.get("target", 0)))
 		&"finish":
 			finish(int(a.get("target", 0)))
+		&"swim":
+			var v := float(a.get("vertical", 0.0))
+			swim_vertical = clampf(v, -1.0, 1.0) if is_finite(v) else 0.0
 		_:
 			var h: Callable = handlers.get(cmd.op, Callable())
 			if h.is_valid():
@@ -362,7 +378,7 @@ func tick(dt: float) -> void:
 
 func _move(dt: float) -> void:
 	var on_floor := is_on_floor()
-	_crouch(want_crouch and not is_down())
+	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
 	var md := move_dir.normalized()
@@ -395,22 +411,38 @@ func _move(dt: float) -> void:
 	knock *= exp(-8.0 * dt)
 	if knock.length() < 0.02:
 		knock = Vector3.ZERO
-	if on_floor:
-		if want_jump and not crouched and not is_down() and sitting == &"" and not yielded:
-			velocity.y = JUMP_V
-			noise.emit(&"jump", global_position)
+	var swim_info := {}
+	if swim_controller != null:
+		var slot_key := SwimController.actor_key(slot, actor_id)
+		swim_info = swim_controller.step_actor(slot_key, self, want, swim_vertical, want_jump, dt)
+	in_water = bool(swim_info.get("in_water", false))
+	is_swimming = bool(swim_info.get("swimming", false))
+	if is_swimming:
+		floor_snap_length = 0.0
 	else:
-		velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
+		floor_snap_length = 5.0 * S
+		if on_floor:
+			if want_jump and not crouched and not is_down() and sitting == &"" and not yielded:
+				velocity.y = JUMP_V
+				noise.emit(&"jump", global_position)
+		else:
+			velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
 	want_jump = false
 	var before := global_position
 	var was_floor := on_floor
 	var vy_before := velocity.y
 	move_and_slide()
-	_fall_guard(before)
+	if not is_swimming:
+		_fall_guard(before)
 	# Undo the knock we added so it doesn't accumulate into the smoothed velocity.
 	velocity.x -= knock.x
 	velocity.z -= knock.z
-	_step_up(before, want, dt, was_floor)
+	if is_swimming:
+		# Water exit assist: step cleanly onto a low bank when swimming into shore.
+		if is_on_wall() and bool(swim_info.get("near_surface", false)):
+			_step_up(before, want, dt, true)
+	else:
+		_step_up(before, want, dt, was_floor)
 	# Floor snapping down a step: ease the visible body instead of popping.
 	var dy := global_position.y - before.y
 	if was_floor and is_on_floor() and dy < -0.5 * S and dy > -(MAX_STEP + 1) * S:
@@ -1130,6 +1162,9 @@ func revive(at: Vector3, yaw: float) -> void:
 	face_yaw = yaw
 	velocity = Vector3.ZERO
 	knock = Vector3.ZERO
+	swim_vertical = 0.0
+	is_swimming = false
+	in_water = false
 	_pending_knock = Vector3.ZERO
 	_pending_react = []
 	collision_layer = ACTOR_LAYER

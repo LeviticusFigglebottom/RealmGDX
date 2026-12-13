@@ -239,8 +239,14 @@ func poll(dt: float) -> void:
 	var d := fwd * az + right * ax
 	var move_dir := d.normalized() if d.length() > 0.01 else Vector3.ZERO
 	var sprint := _pressed(&"sprint") and az > 0.0
+	var swimming := actor.is_swimming
 	_state(&"move", {"dir": move_dir.snapped(Vector3.ONE * 0.0001), "sprint": sprint})
-	_state(&"crouch", {"on": _pressed(&"crouch")})
+	_state(&"crouch", {"on": false if swimming else _pressed(&"crouch")})
+	if actor.swim_controller != null and (swimming or actor.in_water):
+		var swim_v := float(_pressed(&"jump")) - float(_pressed(&"crouch"))
+		_state(&"swim", {"vertical": swim_v})
+	elif actor.swim_controller != null and _sent.has(&"swim") and float((_sent[&"swim"] as Dictionary).get("vertical", 0.0)) != 0.0:
+		_state(&"swim", {"vertical": 0.0})
 	actor.anim.ready = actor.family != &"" and not sprint      # presentation: the weapon carried low while sprinting
 	if jump_edge:
 		_send(&"jump")
