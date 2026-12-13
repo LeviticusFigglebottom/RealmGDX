@@ -41,6 +41,11 @@ var swim: SwimController
 var m9_world: M9WorldState = null
 var livelihoods: LivelihoodsSession = null
 var m13_session: M13Session = null
+var weather_sim: WeatherClimateSim = null
+var weather_override_state: String = ""
+var post_m14: PostM14Session = null
+var _post_m14_seeded: bool = false
+var _post_m14_epoch_captured: bool = false
 
 var theme_id: String = "fantasy"
 var player_needs_mode: StringName = NeedsSim.MODE_WET_COLD
@@ -75,6 +80,8 @@ func _rebuild_subsystems(seed_val: int) -> void:
 	audio = MaterialAudio.new()
 	surfaces = ValleySurfaces.new(seed_val, needs, audio, game_session.slots, game_session.bus)
 	swim = SwimController.new()
+	weather_sim = WeatherClimateSim.new(seed_val, "temperate_meadow", 720, true)
+	weather_override_state = ""
 	_valley_adapter = _ValleyStateSaveAdapter.new(self)
 	_econ_adapter = _EconSaveAdapter.new(self)
 
@@ -97,6 +104,15 @@ func _wire_live_hooks() -> void:
 		livelihoods.settlement_id = active_settlement_id if active_settlement_id != 0 else 1
 	if m13_session != null:
 		m13_session.attach_notice_feed(notice_feed)
+	if post_m14 != null:
+		post_m14.notice_feed = notice_feed
+		post_m14.religion.notice_feed = notice_feed
+		post_m14.mind_magic.notice_feed = notice_feed
+		post_m14.epoch.notice_feed = notice_feed
+		post_m14.culture_feudal.notice_feed = notice_feed
+		if m9_world != null:
+			post_m14.law_morph = m9_world.caster_law_morph
+			post_m14.mind_magic.law_morph = m9_world.caster_law_morph
 
 
 func _rebuild_m9_m11_m13(seed_val: int) -> void:
@@ -112,6 +128,12 @@ func _rebuild_m9_m11_m13(seed_val: int) -> void:
 		"spell_composer": m9_world.spell_composer,
 		"notice_feed": notice_feed,
 	})
+	post_m14 = PostM14Session.new(seed_val, {
+		"notice_feed": notice_feed,
+		"law_morph": m9_world.caster_law_morph,
+	})
+	_post_m14_seeded = false
+	_post_m14_epoch_captured = false
 
 
 func set_theme_id(p_theme_id: String) -> String:
@@ -172,7 +194,154 @@ func m9_m11_m13_status(player_slot: int = 0) -> Dictionary:
 		"m11_slot_digest": livelihoods.slot_digest(player_slot) if (livelihoods != null and livelihoods.has_slot(player_slot)) else "",
 		"m13_ready": m13_session != null and (player_slot in m13_session.active_slots()),
 		"m13_slot_hash": m13_session.slot_hash(player_slot) if m13_session != null else "",
+		"weather_state": weather_sim.weather_state if weather_sim != null else "",
+		"weather_override": weather_override_state,
+		"post_m14_ready": post_m14 != null and (player_slot in post_m14.active_slots()),
 	}
+
+
+func active_hamlet_biome() -> String:
+	if valley_map != null:
+		var h := valley_map.hamlet_by_settlement(active_settlement_id)
+		if not h.is_empty():
+			var b := String(h.get("biome", "temperate_meadow")).strip_edges().to_lower()
+			if b != "":
+				return b
+	return "temperate_meadow"
+
+
+## Synchronizes authoritative WeatherClimateSim to the active hamlet biome & Chronicle tick.
+## Preserves active manual weather override when `preserve_override == true` on surface biomes.
+func sync_weather_to_world(biome_override: String = "", tick_override: int = -1, preserve_override: bool = true) -> Dictionary:
+	var target_biome := biome_override.strip_edges().to_lower()
+	if target_biome == "":
+		target_biome = active_hamlet_biome()
+	var target_tick := tick_override if tick_override >= 0 else _current_chronicle_tick()
+	if weather_sim == null:
+		weather_sim = WeatherClimateSim.new(world_seed, target_biome, target_tick, true)
+	var bmeta := weather_sim.get_biome_meta(target_biome)
+	if bool(bmeta.get("surface_precipitation_blocked", false)):
+		weather_sim.current_tick = maxi(0, target_tick)
+		weather_sim._sync_calendar_from_tick()
+		weather_sim.set_biome(target_biome, true)
+		return weather_sim.get_snapshot()
+
+	if weather_sim.biome_id != target_biome:
+		weather_sim.set_biome(target_biome, true)
+	if preserve_override and weather_override_state != "":
+		weather_sim.current_tick = maxi(0, target_tick)
+		weather_sim._sync_calendar_from_tick()
+		weather_sim.set_weather_override(weather_override_state)
+		return weather_sim.get_snapshot()
+	return weather_sim.advance_to_tick(target_tick)
+
+
+## Switches active weather state (`auto` or any of the 9 canonical WeatherClimateSim states).
+func set_weather_mode(mode_raw: String) -> Dictionary:
+	var mode := mode_raw.strip_edges().to_lower()
+	if weather_sim == null:
+		weather_sim = WeatherClimateSim.new(world_seed, active_hamlet_biome(), _current_chronicle_tick(), true)
+	if mode == "auto":
+		weather_override_state = ""
+		var surf_biome := weather_sim.biome_id if weather_sim.surface_precipitation_blocked else active_hamlet_biome()
+		weather_sim.set_biome(surf_biome, true)
+		var snap := weather_sim.advance_to_tick(_current_chronicle_tick())
+		snap["ok"] = true
+		snap["mode"] = "auto"
+		return snap
+	if not (mode in WeatherClimateSim.WEATHER_STATES):
+		return {
+			"ok": false,
+			"error": "unknown weather state '%s' (valid: %s, auto)" % [mode_raw, ", ".join(WeatherClimateSim.WEATHER_STATES)],
+		}
+	var res := weather_sim.set_weather_override(mode)
+	if bool(res.get("ok", false)):
+		weather_override_state = mode
+		res["mode"] = "override"
+	return res
+
+
+## Ensures PostM14Session is mounted, joined for `player_slot`, and deterministically seeded from live Chronicle.
+func ensure_post_m14_seeded(player_slot: int = 0, need_epoch: bool = false) -> PostM14Session:
+	if post_m14 == null:
+		post_m14 = PostM14Session.new(world_seed, {
+			"notice_feed": notice_feed,
+			"law_morph": m9_world.caster_law_morph if m9_world != null else null,
+		})
+		_post_m14_seeded = false
+		_post_m14_epoch_captured = false
+	var eff_pid := int(game_session.slots.person_of(player_slot)) if (game_session != null and game_session.slots.is_active(player_slot)) else ((0x14 << 56) | (player_slot + 1))
+	if not (player_slot in post_m14.active_slots()):
+		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
+	var now_t := _current_chronicle_tick()
+	post_m14._sync_tick(maxi(1440, now_t))
+
+	if not _post_m14_seeded or post_m14.religion.faiths.is_empty():
+		var sid := active_settlement_id if active_settlement_id != 0 else 1
+		var sname := settlement_name(sid)
+		var scult := settlement_culture(sid)
+		if chronicle != null:
+			post_m14.religion.seed_from_chronicle(chronicle)
+		if post_m14.religion.faiths.is_empty():
+			var f1 := post_m14.religion.found_faith("Vigil of the Hearth-Flame", scult, {
+				"asceticism": -15, "charity": 65, "zeal": 45, "iconoclasm": -50, "afterlife": 55,
+			}, {"structure": "monolatry", "settlement_ids": [sid]})
+			if bool(f1.get("ok", false)):
+				post_m14.religion.generate_creation_myth(int(f1["faith_id"]), chronicle)
+		var fkeys := post_m14.religion.faiths.keys()
+		fkeys.sort()
+		if not fkeys.is_empty():
+			var lead_fid := int(fkeys[0])
+			if chronicle != null and post_m14.religion.get_myths_for_faith(lead_fid).size() < 2:
+				post_m14.religion.ingest_chronicle_legends(chronicle, lead_fid, 3)
+			if post_m14.religion.relics.is_empty():
+				var f_myths := post_m14.religion.get_myths_for_faith(lead_fid)
+				var lead_mid := int((f_myths[0] as Dictionary).get("myth_id", 0)) if not f_myths.is_empty() else 0
+				post_m14.religion.enshrine_relic(lead_fid, sid, "Lantern of %s" % sname, 0, lead_mid, 2, -1)
+
+		var local_law := MindMagicSim.culture_mind_law(scult)
+		post_m14.mind_magic.set_region_law(sid, local_law)
+		post_m14.mind_magic.set_region_law(10, "legal")
+		post_m14.mind_magic.set_region_law(20, "licensed")
+		post_m14.mind_magic.set_region_law(30, "banned")
+
+		if post_m14.culture_feudal.settlements.is_empty():
+			var core_c := scult if post_m14.culture_feudal.culture_specs.has(scult) else "hearthfolk"
+			var drift_src := "imperial" if core_c != "imperial" else "hearthfolk"
+			post_m14.culture_feudal.register_settlement_culture(sid, sname, core_c)
+			post_m14.culture_feudal.step_culture_generation(sid, [
+				{"source_culture": drift_src, "kind": "trade_route", "intensity_bp": 4200},
+			], -1)
+			post_m14.culture_feudal.step_culture_generation(sid, [
+				{"source_culture": drift_src, "kind": "trade_route", "intensity_bp": 3600},
+			], -1)
+
+		if post_m14.culture_feudal.vassals.is_empty():
+			var r_crown := post_m14.culture_feudal.create_feudal_node("High Crown of the Realm", CultureDriftVassalage.TIER_CROWN, 2000, 800, {"title": "Crown"})
+			var r_duke := post_m14.culture_feudal.create_feudal_node("Duchy of the Old Marches", CultureDriftVassalage.TIER_DUKE, 1200, 500, {"title": "Duke"})
+			var r_baron := post_m14.culture_feudal.create_feudal_node("Barony of %s" % sname, CultureDriftVassalage.TIER_BARON, 600, 260, {"title": "Baron", "settlement_ids": [sid]})
+			var r_reeve := post_m14.culture_feudal.create_feudal_node("Reeve of %s Square" % sname, CultureDriftVassalage.TIER_REEVE, 320, 120, {"title": "Reeve", "settlement_ids": [sid]})
+			if bool(r_crown.get("ok", false)) and bool(r_duke.get("ok", false)) and bool(r_baron.get("ok", false)) and bool(r_reeve.get("ok", false)):
+				var cid_v := int(r_crown["vassal_id"])
+				var did_v := int(r_duke["vassal_id"])
+				var bid_v := int(r_baron["vassal_id"])
+				var rid_v := int(r_reeve["vassal_id"])
+				post_m14.culture_feudal.swear_homage(did_v, cid_v, 2000, 2500, -1)
+				post_m14.culture_feudal.swear_homage(bid_v, did_v, 2000, 3000, -1)
+				post_m14.culture_feudal.swear_homage(rid_v, bid_v, 2500, 2500, -1)
+				post_m14.culture_feudal.collect_tax_cascade(cid_v, -1)
+		_post_m14_seeded = true
+
+	if need_epoch and (not _post_m14_epoch_captured or post_m14.epoch.timelines.is_empty()):
+		post_m14.epoch.capture_epoch_timeline(world_seed, preset_name, 300, 10, {
+			"label": "chronicle_300y",
+			"world_size": "tiny",
+			"threads": 1,
+			"base_religion_count": maxi(2, post_m14.religion.faiths.size()),
+		})
+		_post_m14_epoch_captured = true
+
+	return post_m14
 
 
 func _register_session_subsystems() -> void:
@@ -258,12 +427,18 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 	if bool(opts.get("advance_join_day", true)):
 		chronicle.call(&"advance_days", 1)
 
+	sync_weather_to_world("", _current_chronicle_tick(), false)
+	var req_weather := String(opts.get("weather", "")).strip_edges().to_lower()
+	if req_weather != "" and req_weather != "auto":
+		set_weather_mode(req_weather)
+
 	sync_all()
 	return {
 		"ok": true,
 		"seed": world_seed,
 		"theme_id": theme_id,
 		"player_needs_mode": String(player_needs_mode),
+		"weather_state": weather_sim.weather_state if weather_sim != null else "clear",
 		"year": int(chronicle.call(&"get_year")),
 		"tick": int(chronicle.call(&"get_tick")),
 		"date": String(chronicle.call(&"get_date")),
@@ -316,6 +491,8 @@ func join_slot(player_slot: int, settlement_id: int = 0, starting_coin: int = 12
 			livelihoods.on_join_slot(player_slot, eff_pid, now_t)
 	if m13_session != null and not (player_slot in m13_session.active_slots()):
 		m13_session.on_join_slot(player_slot, eff_pid, now_t)
+	if post_m14 != null and not (player_slot in post_m14.active_slots()):
+		post_m14.join_player(player_slot, "Slot_%d" % player_slot, {"person_id": eff_pid})
 	slot_locations[player_slot] = sid
 	return {"ok": pid != 0, "player_slot": player_slot, "person_id": pid, "settlement_id": sid}
 
@@ -977,6 +1154,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	var pre_valley_shared := _valley_adapter.save_shared_dict()
 	var pre_theme_id := theme_id
 	var pre_player_needs_mode := player_needs_mode
+	var pre_weather_snap := weather_sim.export_state_dict(true) if weather_sim != null else {}
+	var pre_weather_override := weather_override_state
 	var pre_slot_locs := slot_locations.duplicate(true)
 	var pre_econ_shared := _econ_adapter.save_shared_dict()
 	var pre_econ_slots := {}
@@ -1037,6 +1216,9 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 		theme_id = pre_theme_id
 		game_session.theme_id = pre_theme_id
 		set_player_needs_mode(pre_player_needs_mode)
+		if weather_sim != null and not pre_weather_snap.is_empty():
+			weather_sim.import_state_dict(pre_weather_snap, true)
+		weather_override_state = pre_weather_override
 		slot_locations = pre_slot_locs
 		_econ_adapter.load_shared_dict(pre_econ_shared)
 		for p_s: int in pre_econ_slots.keys():
@@ -1091,7 +1273,7 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	else:
 		set_player_needs_mode(needs.mode)
 
-	if m9_world == null or livelihoods == null or m13_session == null:
+	if m9_world == null or livelihoods == null or m13_session == null or post_m14 == null:
 		_rebuild_m9_m11_m13(world_seed)
 	var now_t_ld := _current_chronicle_tick()
 	for sl_k in valid_slots.keys():
@@ -1103,6 +1285,8 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 			livelihoods.on_join_slot(sl_i, pid_i, now_t_ld)
 		if m13_session != null and not (sl_i in m13_session.active_slots()):
 			m13_session.on_join_slot(sl_i, pid_i, now_t_ld)
+		if post_m14 != null and not (sl_i in post_m14.active_slots()):
+			post_m14.join_player(sl_i, "Slot_%d" % sl_i, {"person_id": pid_i})
 
 	_wire_live_hooks()
 
@@ -1113,6 +1297,17 @@ func load_valley(path: String, opts: Dictionary = {}) -> Dictionary:
 	else:
 		valley_map.build_from_chronicle(chronicle, active_settlement_id)
 		valley_map.sync_from_chronicle(chronicle, structure_states)
+
+	# Restore persisted WeatherClimateSim state + override (or resync cleanly for legacy saves).
+	if weather_sim == null:
+		weather_sim = WeatherClimateSim.new(world_seed, active_hamlet_biome(), now_t_ld, true)
+	if not _valley_adapter.restored_weather_state.is_empty():
+		weather_sim.import_state_dict(_valley_adapter.restored_weather_state, true)
+		weather_override_state = _valley_adapter.restored_weather_override
+	else:
+		weather_override_state = ""
+		weather_sim.world_seed = world_seed
+		sync_weather_to_world("", now_t_ld, false)
 
 	_econ_adapter.clear_staged_load()
 	_valley_adapter.clear_staged_load()
@@ -1185,6 +1380,8 @@ class _ValleyStateSaveAdapter extends RefCounted:
 	var restored_valley_map: Dictionary = {}
 	var restored_theme_id: String = ""
 	var restored_player_needs_mode: StringName = &""
+	var restored_weather_state: Dictionary = {}
+	var restored_weather_override: String = ""
 
 	func _init(session: ValleySession) -> void:
 		_session = session
@@ -1199,11 +1396,15 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		restored_valley_map = {}
 		restored_theme_id = ""
 		restored_player_needs_mode = &""
+		restored_weather_state = {}
+		restored_weather_override = ""
 
 	func clear_staged_load() -> void:
 		restored_valley_map = {}
 		restored_theme_id = ""
 		restored_player_needs_mode = &""
+		restored_weather_state = {}
+		restored_weather_override = ""
 
 	func save_shared_dict() -> Dictionary:
 		var st_ser := {}
@@ -1216,10 +1417,11 @@ class _ValleyStateSaveAdapter extends RefCounted:
 		vh_keys.sort()
 		for sid in vh_keys:
 			vh_ser[str(int(sid))] = String(_session.voxel_hashes[sid])
-		return {
+		var out := {
 			"schema_version": SCHEMA_VERSION,
 			"theme_id": _session.theme_id,
 			"player_needs_mode": String(_session.player_needs_mode),
+			"weather_override": _session.weather_override_state,
 			"preset_name": _session.preset_name,
 			"world_seed": _session.world_seed,
 			"jump_in_year": _session.jump_in_year,
@@ -1230,6 +1432,9 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			"voxel_summary": _session.last_voxel_state_summary.duplicate(true),
 			"valley_map": _session.valley_map.to_dict(),
 		}
+		if _session.weather_sim != null:
+			out["weather_state"] = _session.weather_sim.export_state_dict(true)
+		return out
 
 	func to_dict(slot: int) -> Dictionary:
 		return {
@@ -1272,6 +1477,14 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			_session.voxel_hashes[String(k).to_int()] = String(vh_in[k])
 		_session.last_voxel_state_summary = (vs.get("voxel_summary", {}) as Dictionary).duplicate(true)
 		restored_valley_map = (vs.get("valley_map", {}) as Dictionary).duplicate(true)
+		if vs.has("weather_override") and vs["weather_override"] is String:
+			restored_weather_override = String(vs["weather_override"]).strip_edges().to_lower()
+		else:
+			restored_weather_override = ""
+		if vs.has("weather_state") and vs["weather_state"] is Dictionary:
+			restored_weather_state = (vs["weather_state"] as Dictionary).duplicate(true)
+		else:
+			restored_weather_state = {}
 		return {"ok": true, "error": ""}
 
 	func from_dict(slot: int, raw: Variant) -> Dictionary:
@@ -1301,6 +1514,18 @@ class _ValleyStateSaveAdapter extends RefCounted:
 			var pnm := String(vs["player_needs_mode"]).strip_edges().to_lower()
 			if pnm != "" and not (pnm in ["off", "wet_cold", "full"]):
 				return "TRVL.player_needs_mode invalid value '%s'" % pnm
+		if vs.has("weather_override"):
+			if not (vs["weather_override"] is String):
+				return "TRVL.weather_override must be a String"
+			var wo := String(vs["weather_override"]).strip_edges().to_lower()
+			if wo != "" and not (wo in WeatherClimateSim.WEATHER_STATES):
+				return "TRVL.weather_override invalid value '%s'" % wo
+		if vs.has("weather_state"):
+			if not (vs["weather_state"] is Dictionary):
+				return "TRVL.weather_state must be a Dictionary"
+			var wchk := WeatherClimateSim.new(1, "temperate_meadow", 0, false).import_state_dict(vs["weather_state"], true)
+			if not bool(wchk.get("ok", false)):
+				return "TRVL.weather_state invalid: %s" % String(wchk.get("error", "bad_weather"))
 		if vs.has("preset_name") and not (vs["preset_name"] is String):
 			return "TRVL.preset_name must be a String"
 		for nk: String in ["world_seed", "jump_in_year", "active_settlement_id"]:

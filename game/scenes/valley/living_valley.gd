@@ -79,6 +79,8 @@ var hud_orchestrator: WorldHudOrchestrator
 var pause_menu: _ValleyPauseMenu
 var autosave_manager: AutosaveManager
 var last_autosave_result: Dictionary = {}
+var weather_sim: WeatherClimateSim = null
+var atmosphere_rig: AtmosphereRig = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
@@ -295,6 +297,8 @@ func _ready() -> void:
 			session.slot_locations[local_slot] = session.active_settlement_id
 			active_theme_id = session.theme_id
 
+	weather_sim = session.weather_sim
+
 	if _sweep_mode and _sweep_deed != "none" and _sweep_deed != "":
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
@@ -307,10 +311,12 @@ func _ready() -> void:
 		build_dungeon = true,
 	})
 
+	_mount_atmosphere_rig()
 	_mount_audio_stack()
 	_spawn_local_player()
 	_mount_autosave()
 	_mount_hud_and_pause()
+	apply_live_weather_to_scene()
 
 	if _sweep_mode:
 		AudioServer.set_bus_mute(0, true)
@@ -364,6 +370,14 @@ func prepare_for_teardown() -> void:
 			hud_orchestrator.screens_host.map_screen.set_travel_callback(Callable())
 		hud_orchestrator.prepare_for_teardown()
 
+	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+		atmosphere_rig.teardown()
+		if atmosphere_rig.get_parent() != null:
+			atmosphere_rig.get_parent().remove_child(atmosphere_rig)
+		atmosphere_rig.free()
+	atmosphere_rig = null
+	weather_sim = null
+
 	if world != null and is_instance_valid(world):
 		if world.terrain_streamer != null:
 			world.terrain_streamer.clear()
@@ -373,6 +387,100 @@ func prepare_for_teardown() -> void:
 
 	if session != null and session.swim != null:
 		session.swim.water_query = Callable()
+
+
+func _disable_world_static_atmosphere() -> void:
+	if world == null or not is_instance_valid(world):
+		return
+	var old_env := world.get_node_or_null("ValleyAtmosphere")
+	if old_env != null and is_instance_valid(old_env):
+		for c in old_env.get_children():
+			old_env.remove_child(c)
+			c.free()
+
+
+func _mount_atmosphere_rig() -> void:
+	_disable_world_static_atmosphere()
+	if session != null:
+		weather_sim = session.weather_sim
+	if atmosphere_rig == null or not is_instance_valid(atmosphere_rig):
+		atmosphere_rig = AtmosphereRig.new()
+		atmosphere_rig.name = "AtmosphereRig"
+		add_child(atmosphere_rig)
+	apply_live_weather_to_scene()
+
+
+func _current_calendar_weather_extra() -> Dictionary:
+	if session != null and session.weather_sim != null:
+		return session.weather_sim.to_calendar_extra()
+	return {}
+
+
+## Synchronizes WeatherClimateSim to the live valley biome/dungeon & applies AtmosphereRig + CalendarHud cues.
+func apply_live_weather_to_scene(opts: Dictionary = {}) -> Dictionary:
+	if session == null:
+		return {"ok": false, "error": "session unavailable"}
+	weather_sim = session.weather_sim
+	var target_biome := "underdeep" if _in_dungeon else (String(world.biome_id) if world != null else session.active_hamlet_biome())
+	var snap := session.sync_weather_to_world(target_biome, -1, true)
+	weather_sim = session.weather_sim
+
+	var center := Vector3.ZERO
+	if player_actor != null and is_instance_valid(player_actor):
+		center = player_actor.global_position
+	elif world != null and world.anchors.has("green_centre"):
+		center = world.world_pos(Vector3(world.anchors.green_centre))
+
+	var base_y := maxf(center.y - 1.2, float(ValleyWorld.GROUND_Y) * ValleyWorld.S - 1.0)
+	var rig_opts := {
+		"target_center": Vector3(center.x, base_y, center.z),
+		"volume_radius": float(opts.get("volume_radius", 18.0)),
+		"volume_height": float(opts.get("volume_height", 13.0)),
+		"apply_shader_globals": DisplayServer.get_name() != "headless",
+		"precip_density_scale": float(opts.get("precip_density_scale", 1.0)),
+	}
+	for k in opts.keys():
+		if not rig_opts.has(k):
+			rig_opts[k] = opts[k]
+
+	var tel: Dictionary = {}
+	if atmosphere_rig != null and is_instance_valid(atmosphere_rig):
+		tel = atmosphere_rig.apply_snapshot(snap, rig_opts)
+
+	var cal_extra := _current_calendar_weather_extra()
+	if hud_orchestrator != null and session.chronicle != null:
+		hud_orchestrator.update_calendar_from_chronicle(
+			session.chronicle,
+			"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
+			cal_extra
+		)
+	return {
+		"ok": true,
+		"snapshot": snap,
+		"rig_telemetry": tel,
+		"calendar_extra": cal_extra,
+	}
+
+
+## Switches live valley weather (`auto` or any of the 9 canonical states) across WeatherClimateSim, AtmosphereRig & CalendarHud.
+func set_live_weather(mode_raw: String) -> Dictionary:
+	if session == null:
+		return {"ok": false, "error": "session unavailable"}
+	var res := session.set_weather_mode(mode_raw)
+	if not bool(res.get("ok", false)):
+		return res
+	var applied := apply_live_weather_to_scene()
+	res["rig_telemetry"] = applied.get("rig_telemetry", {})
+	res["calendar_extra"] = applied.get("calendar_extra", {})
+	if hud != null:
+		hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	return res
+
+
+func _on_orchestrator_weather_changed(_mode: String, _snap: Dictionary) -> void:
+	apply_live_weather_to_scene()
+	if hud != null:
+		hud.refresh(session, world, current_camera_label(), _in_dungeon)
 
 
 func _mount_audio_stack() -> void:
@@ -591,11 +699,17 @@ func _bind_hud_orchestrator() -> void:
 		"m9_world": session.m9_world,
 		"livelihoods": session.livelihoods,
 		"m13_session": session.m13_session,
+		"weather_sim": session.weather_sim,
+		"atmosphere_rig": atmosphere_rig,
+		"post_m14": session.post_m14,
+		"valley_session": session,
+		"weather": String(_current_calendar_weather_extra().get("weather", "")),
 		"in_dungeon": _in_dungeon,
 		"music_context": _build_valley_music_context(),
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
+		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
 		"settlement_id": sid,
 		"place_name": "Hollowbone Barrow" if _in_dungeon else sname,
 		"origin_culture": cult,
@@ -613,8 +727,11 @@ func _bind_hud_orchestrator() -> void:
 	hud_orchestrator.bind_world(ctx)
 	if hud_orchestrator.dev_console != null:
 		hud_orchestrator.dev_console.register_callback("on_tick", func(_delta: int, new_tick: int) -> void:
+			if session != null:
+				session.sync_weather_to_world("underdeep" if _in_dungeon else "", new_tick, true)
+				apply_live_weather_to_scene()
 			if hud_orchestrator != null:
-				hud_orchestrator.update_calendar_from_tick(new_tick, "Hollowbone Barrow" if _in_dungeon else session.settlement_name(), {})
+				hud_orchestrator.update_calendar_from_tick(new_tick, "Hollowbone Barrow" if _in_dungeon else session.settlement_name(), _current_calendar_weather_extra())
 			if hud != null:
 				hud.refresh(session, world, current_camera_label(), _in_dungeon)
 		)
@@ -636,7 +753,7 @@ func _refresh_orchestrator_context() -> void:
 	var cult := session.settlement_culture(sid)
 	hud_orchestrator.set_culture_context(cult, cult, _in_dungeon, false)
 	if session.chronicle != null:
-		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, {})
+		hud_orchestrator.update_calendar_from_chronicle(session.chronicle, sname, _current_calendar_weather_extra())
 	if hud_orchestrator.screens_host != null:
 		if hud_orchestrator.screens_host.map_screen != null:
 			hud_orchestrator.screens_host.map_screen.set_sites(_build_orchestrator_sites())
@@ -761,10 +878,15 @@ func _process(dt: float) -> void:
 		var sst: Dictionary = session.swim.state_of(local_slot)
 		var hearth_w := world.world_pos(Vector3(ValleyWorld.SWIM_HEARTH_VOX))
 		var near_h := (not _in_dungeon) and player_actor.global_position.distance_to(hearth_w) < 4.5
+		var amb_temp := 8.0 if _in_dungeon else (float(session.weather_sim.ambient_temp_dc) / 10.0 if session.weather_sim != null else 10.0)
+		var rain_lvl := 0.0
+		if (not _in_dungeon) and session.weather_sim != null and (session.weather_sim.weather_state in ["rain", "storm"]):
+			rain_lvl = clampf(float(session.weather_sim.precipitation_bps) / 10000.0, 0.0, 1.0)
 		session.needs.tick_slot(local_slot, dt, {
 			in_water = bool(sst.get("in_water", false)),
 			submersion = float(sst.get("submersion", 0.0)),
-			ambient_temp_c = 8.0 if _in_dungeon else 10.0,
+			rain = rain_lvl,
+			ambient_temp_c = amb_temp,
 			near_hearth = near_h,
 			hearth_strength = 1.5 if near_h else 0.0,
 		})
@@ -772,7 +894,7 @@ func _process(dt: float) -> void:
 			session.livelihoods.needs_disease.tick_hours(local_slot, dt / 60.0, {
 				"in_water": bool(sst.get("in_water", false)),
 				"submersion": float(sst.get("submersion", 0.0)),
-				"ambient_temp_c": 8.0 if _in_dungeon else 10.0,
+				"ambient_temp_c": amb_temp,
 				"near_hearth": near_h,
 			})
 	world.pump_streamer(1, 2000)
@@ -797,7 +919,7 @@ func _process(dt: float) -> void:
 			hud_orchestrator.update_calendar_from_chronicle(
 				session.chronicle,
 				"Hollowbone Barrow" if _in_dungeon else session.settlement_name(),
-				{}
+				_current_calendar_weather_extra()
 			)
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.25)
 
@@ -1005,6 +1127,7 @@ func action_toggle_dungeon() -> void:
 			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
+		apply_live_weather_to_scene()
 		_refresh_orchestrator_context()
 		if hud_orchestrator != null:
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
@@ -1020,6 +1143,7 @@ func action_toggle_dungeon() -> void:
 			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(false, false)
+		apply_live_weather_to_scene()
 		_refresh_orchestrator_context()
 		if hud_orchestrator != null:
 			hud_orchestrator.update_music_context(_build_valley_music_context(), 0.0)
@@ -1057,6 +1181,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		build_dungeon = true,
 	})
 	_spawn_local_player()
+	_disable_world_static_atmosphere()
+	apply_live_weather_to_scene()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.2)
 	if caption_strip != null and is_instance_valid(caption_strip):
@@ -1146,10 +1272,12 @@ func action_quick_load(quiet := false) -> Dictionary:
 			session.active_settlement_id = int(session.valley_map.hamlets[idx]["settlement_id"])
 		session.slot_locations[local_slot] = session.active_settlement_id
 		active_theme_id = session.theme_id
+		weather_sim = session.weather_sim
 		if hud != null:
 			hud.bind_notice_feed(session.notice_feed, local_slot)
 		_rebuild_world_for_hamlet(idx)
 		_bind_hud_orchestrator()
+		apply_live_weather_to_scene()
 		if hud != null:
 			hud.show_toast("Loaded (.rlmsav v%d, hash %s)" % [
 				int(res.get("format_version", 3)),

@@ -105,6 +105,8 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_stop_active_world_workers()
+	if menu_node != null and is_instance_valid(menu_node) and menu_node.has_method(&"teardown_coop_lobby_session"):
+		menu_node.call(&"teardown_coop_lobby_session")
 
 
 ## Parses launcher CLI overrides passed after `--` (pure helper for direct runtime and unit testing).
@@ -490,6 +492,8 @@ func _set_menu_active(active: bool) -> void:
 	if _menu_canvas != null and is_instance_valid(_menu_canvas):
 		_menu_canvas.visible = active
 	if menu_node != null and is_instance_valid(menu_node):
+		if not active and menu_node.has_method(&"teardown_coop_lobby_session"):
+			menu_node.call(&"teardown_coop_lobby_session")
 		menu_node.visible = active
 		menu_node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 		menu_node.set_process(active)
