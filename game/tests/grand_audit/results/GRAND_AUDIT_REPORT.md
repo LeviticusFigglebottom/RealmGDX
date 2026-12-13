@@ -1,13 +1,13 @@
-# REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report
+# REALM: Living World (`RealmGDX`) -- Grand Skeptical Full-Game E2E Master Audit Report v2
 
 - **Overall Verdict:** `PASS`
-- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `4545f161b9ee1e6ede068f65d700e95bff2e107fdde257fe91c6eb6f8c469b6d`
-- **Gates Executed:** `30` (`29` passed prior to export, `0` failed)
+- **Deterministic Master SHA-256 (`GRAND_AUDIT_DIGEST`):** `da3b8ade647851a28fa6e2a0ef055e16ef773aa111b22ba9a41129cdc3ba5ade`
+- **Gates Executed:** `44` (`43` passed prior to export, `0` failed)
 - **Orphan Node Delta:** `0` (`start=0`, `end=0`)
-- **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `507` Codex Entries · `3` Themes · `4` Playable Worlds · `14`-Day Multi-System Soak · `2P` Co-op Lockstep · `Format-3 RLMSAVE`
-- **Static Production Scan:** `444` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
+- **Verified Coverage:** `132/132` Structures · `37/37` Biomes · `811` Live Codex Entries (`10` Ch) · `70` DevConsole Subsystems · `146/146` On-Disk MP3s · `375` L10n Keys (`19` Plurals, +35% Pseudo) · `G-32` Onboarding · `G-48` Calendar · `Gap #10` Config Validator · `Windows x86_64` Release Ready · `5` Playable RPG Pillars · `14`-Day Soak · `2P` Co-op · `Format-3 RLMSAVE`
+- **Static Production Scan:** `619` non-test `.gd` files scanned (`0` raw key hits, `0` singleton hits)
 
-## Gate-by-Gate Scorecard (G01..G29 + G30 Export)
+## Gate-by-Gate Scorecard (G01..G43 + G44 Export)
 
 | Gate | Pillar | Status | Check | Details |
 |---|---|---|---|---|
@@ -38,9 +38,23 @@
 | `G25` | Pillar 4 | **PASS** | Unified Format-3 .rlmsav packs Chronicle + LDGR + PLYR + TRVL + BUBL (+ validated END_ trailer) with 0 collisions | fmt=v3 chunks=21 bytes=1016433 |
 | `G26` | Pillar 4 | **PASS** | Fresh reload achieves bit-identical parity across all 7 systems + lossless $i64 sentinels | systems_matched=9/9 i64=true mismatches=[] |
 | `G27` | Pillar 4 | **PASS** | Tamper rejection: bad magic, 1-bit header flip, 1-bit payload CRC flip & truncation strictly rejected | codes=[magic, header_crc, chunk_crc, truncated] |
-| `G28` | Pillar 5 | **PASS** | Codebase-wide static integrity: 0 raw keys (444 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
-| `G29` | Pillar 5 | **PASS** | Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked | orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true |
-| `G30` | Pillar 5 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`4545f161b9ee1e6e` |
+| `G28` | Pillar 5 | **PASS** | Wave 5 LivingValley: WorldCodexModel (811 entries / 10 chapters, 0 dupes) & DevConsole (70 live subsystems) | codex=811/10ch dupes=0 sub=70 cmds=true |
+| `G29` | Pillar 5 | **PASS** | Wave 5 ValleyPillarHub: 5 grounded Waystones in LivingValley dispatch canonical `interact` -> NoticeFeed + Codex | waystones=5 grounded=true interact=true s1_clean=true |
+| `G30` | Pillar 5 | **PASS** | Wave 5 CalendarSeasonHud (G-48): zero-overlap, 4-season/storm/Blood-Moon sync & Pause/PhotoMode hiding | overlap_ok=true seasons=["Spring", "Summer", "Autumn", "Winter"] modal_ok=true |
+| `G31` | Pillar 5 | **PASS** | Gap #10 ConfigOverrideValidator: boot clamping, 0 collisions, Rule 10 non-host protection & 0-orphan Wave 5 teardown | clamp=true rule10=true fp=754bd3d3c1f0 orphans=0 amb_fx=0/0 |
+| `G32` | Pillar 5 | **PASS** | JOB-034 / G-26 Audio Pack: SoundBank 146/146 on-disk MP3s (0 missing) across all 7 required domains + WorldAudioBridge | disk=146/146 unique=146 domains=137/137 orphans=0 |
+| `G33` | Pillar 5 | **PASS** | G-35 Localisation: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated) | keys=375 plurals=19 min_exp=1.50x clip=0 orphans=0 |
+| `G34` | Pillar 5 | **PASS** | G-32 Onboarding & Inn Polish: 5-preset OpeningArrivalDirector, 2P isolation, lossless $i64 & Marta portrait cam | presets=true iso=true i64=true inn_cam=2.30m orphans=0 |
+| `G35` | Pillar 5 | **PASS** | Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (35 prefs/79 actions) & bootable launcher.tscn | main=res://scenes/launcher.tscn preset=true scenes=7/7 boot=true orphans=0 |
+| `G36` | Pillar 5 | **PASS** | RPG Pillar 1 (CombatFeelDirector): Parry/Riposte/GuardBreak, 2P & a11y isolation, $i64 RT & 3D Arena 0 orphans | cat=146 kb=800->1403 dig=17c64144321f orphans=0 |
+| `G37` | Pillar 5 | **PASS** | RPG Pillar 2 (WildlifeEcologySim): 6 food-webs, cascade, scent $i64, gore/dark_places, $i64 RT & 3D 0 orphans | biomes=6 pred=18000->14064 dig=f7e60553385f orphans=0 |
+| `G38` | Pillar 5 | **PASS** | RPG Pillar 3 (CampcraftHearthSim): fire/smoke physics, 8 recipes, gear-care, 3-watch night, $i64 RT & 3D 0 orphans | recipes=8/8 rad=276285/89528 dig=85bb26e3cb96 orphans=0 |
+| `G39` | Pillar 5 | **PASS** | RPG Pillar 4 (CompanionRetinueSim): 6 archetypes, blood_oath last-stand, 5 formations, 2P iso, $i64 RT & 3D 0 orphans | tier=blood_oath resolve=unbreakable_last_stand dig=57b99bd644ad orphans=0 |
+| `G40` | Pillar 5 | **PASS** | RPG Pillar 5 (LockpickTrapStealthSim): 5 locks/wards, 5 traps/salvage, acoustics, 2P iso, $i64 RT & 3D 0 orphans | locks=true traps=true ward=true dig=68ef58d86110 orphans=0 |
+| `G41` | Pillar 5 | **PASS** | Unified Post-Wave-4 Format-3 .rlmsav archive restores 7/7 new pillars bit-identically + rejects 1-bit tamper | matched=7/7 miss=[] bytes=161555 tamper_code=chunk_crc |
+| `G42` | Pillar 6 | **PASS** | Codebase-wide static integrity: 0 raw keys (619 prod files), 0 singletons, 0 violations in grand_audit/** | prod_keys=0 prod_sing=0 audit_viol=[] |
+| `G43` | Pillar 6 | **PASS** | Zero-leak teardown verification: orphan_delta == 0, Ambience bus effects restored & headless mute locked | orphan_start=0 orphan_end=0 delta=0 amb_fx=0/0 mute=true |
+| `G44` | Pillar 6 | **PASS** | Deterministic GRAND_AUDIT_DIGEST & JSON/MD Scorecard Export | digest=`da3b8ade647851a2` |
 
 ## Findings & Cross-System Anomalies
 
