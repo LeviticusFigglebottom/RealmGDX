@@ -58,6 +58,11 @@ const GIBBET := Vector3i(212, DungeonBuilder.FY, 262)           # the post: in t
 ## The gibbet's arm reaches west (-1), so the cage hangs in the middle of the view back down tunnel C from the
 ## inn door (reaching east, it hid behind a pillar at the edge of the frame).
 const GIBBET_ARM := -1
+const GALLOWS_HILL_V := Vector3(198.0, DungeonBuilder.FY + 62.0, 232.0)  # dark POI ridge silhouette behind the gibbet
+const WELL_LO := Vector3i(124, DungeonBuilder.FY, 398)                   # live MatterSim courtyard well inside inn NW corner
+const WELL_STAND_V := Vector3(130.0, DungeonBuilder.FY, 414.0)
+const THATCH_LO := Vector3i(142, DungeonBuilder.FY, 396)                 # Tobble's dry thatch sheaves inside live MatterSim
+const YARD_WELL_LO := Vector3i(164, DungeonBuilder.FY, 272)              # exterior yard well + thatch roof visible from doorway
 const STRONGBOX_V := Vector3(314.5, DungeonInn.DECK_Y, 600.5)
 
 const SPELLS := [
@@ -87,6 +92,7 @@ var region: MatterRegion
 var registry: MatterRegistry
 var mview
 var bubble
+var arrival_director: OpeningArrivalDirector = null
 var pc: PlayerController
 var local_slot := 0
 var hud
@@ -147,6 +153,7 @@ class _InnSaveAdapter extends RefCounted:
 			return {"ok": false, "error": "inn snapshot must be a Dictionary"}
 		return sc._restore_inn_state(d as Dictionary)
 var gibbet_remains: Node3D                       # the gibbet's content.gore variants (presentation, per player)
+var gallows_hill_vista: Node3D                   # distant Gallows Hill dark-POI vista (respects content.dark_places)
 var kill_y := -4.0                               # m: under the dungeon volume's floor (y 0) = certainly fallen out
 var control_nocover := false                     # fall-test controls (see the header); never set in play
 var control_nofence := false
@@ -301,10 +308,18 @@ func _is_automated_test_run() -> bool:
 
 # ------------------------------------------------------------------ set dressing (before meshing)
 
+func dark_places_enabled() -> bool:
+	return float(resolved_knobs().get("content.dark_places", 1.0)) > 0.0
+
+
 func _dress() -> void:
 	_stamp_strong_door()
 	_build_butt()
-	_build_gibbet()
+	_build_courtyard_well()
+	_build_tobble_thatch()
+	_build_yard_well_thatch()
+	if dark_places_enabled():
+		_build_gibbet()
 
 
 ## Guest room 3's leaf as voxels in the doorway (DoorBuilder's own leaf, so it looks the same as its neighbours).
@@ -360,6 +375,75 @@ func _build_butt() -> void:
 					continue
 				var hoop := y == lo.y + 2 or y == hi.y - 2
 				builder.volume.set_voxel(x, y, z, iron[0] if hoop else plank[(x + z) % plank.size()])
+
+
+## A stone courtyard well in the NW alcove of the inn (live MatterSim water source, < 6 m from spawn).
+func _build_courtyard_well() -> void:
+	var lo := WELL_LO
+	var hi := WELL_LO + Vector3i(11, 9, 11)
+	var stone: Array = builder.pal.groups[&"dcobble"]
+	var timber: Array = builder.pal.groups[&"dtimber"]
+	for y in range(lo.y, hi.y + 1):
+		for z in range(lo.z, hi.z + 1):
+			for x in range(lo.x, hi.x + 1):
+				var rim := x == lo.x or x == hi.x or z == lo.z or z == hi.z or y == lo.y
+				if not rim:
+					builder.volume.set_voxel(x, y, z, 0)
+					continue
+				builder.volume.set_voxel(x, y, z, stone[(x + y + z) % stone.size()])
+	# Two low timber windlass posts & cross-bar on the east/west curb sides (well below the notice board).
+	for px: int in [lo.x, hi.x]:
+		for y in range(hi.y + 1, hi.y + 10):
+			builder.volume.set_voxel(px, y, lo.z + 5, timber[1])
+	for x in range(lo.x, hi.x + 1):
+		builder.volume.set_voxel(x, hi.y + 8, lo.z + 5, timber[2])
+
+
+## Tobble the thatcher's dry straw sheaves beside the north wall + eaves bundles over the entry lintel
+## (real MatterSim "thatch" painted in _make_region, < 5 m from spawn).
+func _build_tobble_thatch() -> void:
+	var straw: Array = builder.pal.groups.get(&"canvas", builder.pal.groups[&"dplank"])
+	var lo := THATCH_LO
+	var hi := THATCH_LO + Vector3i(11, 7, 7)
+	for y in range(lo.y, hi.y + 1):
+		for z in range(lo.z, hi.z + 1):
+			for x in range(lo.x, hi.x + 1):
+				if y == hi.y and (x == lo.x or x == hi.x):
+					continue
+				builder.volume.set_voxel(x, y, z, straw[(x + y + z) % straw.size()])
+	# Overhead eaves thatch tucked neatly above the doorway lintel (FY+50..FY+53, well above head height).
+	for y in range(DungeonBuilder.FY + 50, DungeonBuilder.FY + 54):
+		for z in range(397, 403):
+			for x in range(180, 220):
+				builder.volume.set_voxel(x, y, z, straw[(x + y + z) % straw.size()])
+
+
+## Matching outdoor stone yard well & golden thatched shelter roof on the west side of the hall yard
+## outside Tunnel C: clearly visible in the doorway vista toward Gallows Hill without blocking any F2 ray.
+func _build_yard_well_thatch() -> void:
+	var lo := YARD_WELL_LO
+	var hi := YARD_WELL_LO + Vector3i(11, 9, 11)
+	var stone: Array = builder.pal.groups[&"dcobble"]
+	var timber: Array = builder.pal.groups[&"dtimber"]
+	var straw: Array = builder.pal.groups.get(&"canvas", builder.pal.groups[&"dplank"])
+	for y in range(lo.y, hi.y + 1):
+		for z in range(lo.z, hi.z + 1):
+			for x in range(lo.x, hi.x + 1):
+				var rim := x == lo.x or x == hi.x or z == lo.z or z == hi.z or y == lo.y
+				if not rim:
+					builder.volume.set_voxel(x, y, z, 0)
+					continue
+				builder.volume.set_voxel(x, y, z, stone[(x + y + z) % stone.size()])
+	for px: int in [lo.x, hi.x]:
+		for pz: int in [lo.z, hi.z]:
+			for y in range(hi.y + 1, hi.y + 15):
+				builder.volume.set_voxel(px, y, pz, timber[1])
+	# Pitched golden thatch awning over the yard well.
+	for step in 5:
+		var y := hi.y + 14 + step
+		for z in range(lo.z - 1, hi.z + 2):
+			for x in range(lo.x - 1 + step, hi.x + 2 - step):
+				builder.volume.set_voxel(x, y, z, straw[(x + y + z) % straw.size()])
 
 
 ## The gibbet: a post, an arm and an iron cage hanging in the hall where tunnel C opens, a slumped skeleton inside.
@@ -487,6 +571,32 @@ func set_gibbet_gore(level: String) -> void:
 	gibbet_remains.get_node("off").visible = level == "off"
 
 
+## Atmospheric Gallows Hill ridge silhouette & iron beacon beyond the gibbet in the hall vista
+## (strictly gated by content.dark_places > 0; placed behind z=262 so F2 leavings rays stay 100% clear).
+func _build_gallows_hill_vista() -> void:
+	if not dark_places_enabled():
+		return
+	gallows_hill_vista = Node3D.new()
+	gallows_hill_vista.name = "GallowsHillVista"
+	add_child(gallows_hill_vista)
+	var hill_mat := StandardMaterial3D.new()
+	hill_mat.albedo_color = Color("#1d1a1f")
+	hill_mat.roughness = 0.96
+	var iron_mat := StandardMaterial3D.new()
+	iron_mat.albedo_color = Color("#2c2a30")
+	iron_mat.roughness = 0.65
+	var lantern_mat := StandardMaterial3D.new()
+	lantern_mat.albedo_color = Color("#d9a85c")
+	lantern_mat.emission_enabled = true
+	lantern_mat.emission = Color("#d98b3c")
+	lantern_mat.emission_energy_multiplier = 1.6
+	# Dark weathered rise & stark distant cross-beam framing Gallows Hill down tunnel C.
+	_box_at(gallows_hill_vista, Vector3(198.0, DungeonBuilder.FY + 6.0, 224.0), Vector3(34.0, 12.0, 14.0), hill_mat)
+	_box_at(gallows_hill_vista, Vector3(198.0, DungeonBuilder.FY + 44.0, 228.0), Vector3(2.2, 68.0, 2.2), iron_mat)
+	_box_at(gallows_hill_vista, Vector3(192.0, DungeonBuilder.FY + 76.0, 228.0), Vector3(16.0, 2.2, 2.2), iron_mat)
+	_box_at(gallows_hill_vista, Vector3(186.0, DungeonBuilder.FY + 68.0, 228.0), Vector3(2.5, 4.0, 2.5), lantern_mat)
+
+
 # ------------------------------------------------------------------ the live region
 
 func _make_region() -> void:
@@ -515,9 +625,15 @@ func _make_region() -> void:
 	region.voxel_offset = OFF
 	region.create_from_local(vol, builder.pal, registry)
 	region.focus_radius_m = 24.0
-	# Water in the butt (liquids are sim-only).
+	# Water in the butt and courtyard well (liquids are sim-only), plus dry MatterSim thatch for Tobble's sheaves.
 	var bl := BUTT + Vector3i(1, 1, 1) - lo
 	region.paint_box(0, bl, bl + Vector3i(9, 7, 9), "water", false)
+	var wl := WELL_LO + Vector3i(1, 1, 1) - lo
+	region.paint_box(0, wl, wl + Vector3i(9, 6, 9), "water", false)
+	var tl := THATCH_LO - lo
+	region.paint_box(0, tl, tl + Vector3i(11, 6, 7), "thatch", false)
+	var el := Vector3i(180, DungeonBuilder.FY + 50, 397) - lo
+	region.paint_box(0, el, el + Vector3i(39, 3, 5), "thatch", false)
 	region.settle(30)
 	builder.volume.fill_box(lo, REGION_HI - Vector3i.ONE, 0)
 	_region_ms = Time.get_ticks_msec() - t0
@@ -955,13 +1071,15 @@ func _build_trader() -> void:
 	_place_npc(gpp, builder.anchors.priest)
 
 
-## The seated patrons are the living cast now; the crypt's dead stay, and one more hangs in the gibbet.
+## The seated patrons are the living cast now; the crypt's dead stay, and one more hangs in the gibbet when dark_places > 0.
 func _build_patrons() -> void:
 	for spot: Dictionary in builder.anchors.get("skeletons", []):
 		var sk := SkeletonBuilder.new(spot.pose)
 		sk.build()
 		_place_npc(sk.parts(), spot)
-	_gibbet_skeleton()
+	if dark_places_enabled():
+		_gibbet_skeleton()
+		_build_gallows_hill_vista()
 
 
 ## Every door but the strongroom's swings (that one is voxels in the region).
@@ -999,10 +1117,16 @@ func _build_bubble() -> void:
 	if _resolved_knobs.is_empty():
 		_resolve_world_knobs()
 	bubble.setup(self, region, registry, _validated_overrides)
+	arrival_director = bubble.arrival_director
 	bubble.doors = _doors
 	bubble.strongbox_at = vpos(STRONGBOX_V) + Vector3(0, 0.5, 0)
 	var marta: int = bubble.store.person_by_key(&"marta")
+	var tobble: int = bubble.store.person_by_key(&"tobble")
 	bubble.props["takings"] = {pos = bubble.strongbox_at, kind = "strongbox", owner = marta, taken = false, label = "Marta's strongbox"}
+	var hearth_v: Vector3 = builder.anchors.hearth[0] if not (builder.anchors.hearth as Array).is_empty() else Vector3(116.0, DungeonBuilder.FY + 3.0, float(DungeonInn.HEARTH_Z))
+	bubble.props["hearth"] = {pos = vpos(hearth_v + Vector3(8.0, 2.0, 0.0)), kind = "hearth", owner = marta, taken = true, label = "the inn hearth"}
+	bubble.props["well"] = {pos = vpos(Vector3(WELL_LO) + Vector3(5.5, 6.0, 5.5)), kind = "well", owner = marta, taken = true, label = "the courtyard well"}
+	bubble.props["thatch"] = {pos = vpos(Vector3(THATCH_LO) + Vector3(5.5, 4.0, 3.5)), kind = "thatch", owner = tobble, taken = true, label = "Tobble's thatch sheaves"}
 	if not strong_door.is_empty():
 		var a: Vector3i = strong_door.cells_lo - REGION_LO
 		# one air layer on the room side: MatterWatch reads fully solid bottom rows as a sill, and a boarded
@@ -1012,6 +1136,7 @@ func _build_bubble() -> void:
 		bubble.props["strongroom_door"] = {pos = Vector3.ZERO, kind = "door", owner = marta, taken = true, label = "the strongroom door"}
 		bubble.watch.watch_footprint(&"inn", Vector3i(0, 0, 0), REGION_HI - REGION_LO - Vector3i.ONE, marta, 6)
 	bubble.fire.add_water_source(region.cell_to_world(Vector3(BUTT - REGION_LO) + Vector3(6, 8, 6)), vpos(BUTT_STAND_V))
+	bubble.fire.add_water_source(region.cell_to_world(Vector3(WELL_LO - REGION_LO) + Vector3(6, 7, 6)), vpos(WELL_STAND_V))
 	bubble.stair_foot = vpos(STAIR_FOOT_V)
 	bubble.stair_top = vpos(STAIR_TOP_V)
 	bubble.deck_y = vpos(Vector3(0, DungeonInn.DECK_Y, 0)).y
@@ -1130,6 +1255,19 @@ func _build_local_player() -> void:
 	caption_strip.set_anchors_preset(Control.PRESET_FULL_RECT)
 	caption_layer.add_child(caption_strip)
 	audio_bridge.attach_caption_strip(caption_strip, local_slot)
+	# Restrain CaptionStrip's panel StyleBox to a compact bottom-center strip so bark captions never occlude 3D play.
+	var cs_panel: Variant = caption_strip.get("_panel")
+	if cs_panel is PanelContainer:
+		var cs_sb := StyleBoxFlat.new()
+		cs_sb.bg_color = Color(0.08, 0.06, 0.05, 0.78)
+		cs_sb.border_color = Color(0.66, 0.54, 0.32, 0.72)
+		cs_sb.set_border_width_all(1)
+		cs_sb.set_corner_radius_all(2)
+		cs_sb.content_margin_left = 18
+		cs_sb.content_margin_right = 18
+		cs_sb.content_margin_top = 8
+		cs_sb.content_margin_bottom = 8
+		(cs_panel as PanelContainer).add_theme_stylebox_override("panel", cs_sb)
 
 	panel = DialoguePanel.new()
 	panel.player_id = int(p.person)
@@ -1153,7 +1291,11 @@ func _build_local_player() -> void:
 			sound_bank.emit_bark_caption(local_slot, &"bark_npc", plain_t, speaker_name, SoundBank.BUS_VOICE))
 	panel.visibility_changed.connect(func() -> void:
 		hud.dialogue_open(panel.visible)
-		_dialogue_camera(panel.visible))
+		_dialogue_camera(panel.visible)
+		if panel.visible:
+			BarkLabel.set_all_visible(false)
+		elif menu == null or not menu.visible:
+			BarkLabel.set_all_visible(true))
 	menu = MenuT.new()
 	menu.scene = self
 	menu.bind_prefs_store(prefs.store, local_slot, input_binder)
@@ -1164,9 +1306,116 @@ func _build_local_player() -> void:
 	_apply_prefs()
 	# the hook was captioned at join, before this HUD existed: pin it (with the dusk line) where tells can't push it
 	hud.pin_opening([String(p.opening.get("hook", "")), "Dusk, day %d. The Sunken Flagon is full tonight." % bubble.store.day_of(bubble.store.tick)])
+	if arrival_director != null:
+		verify_arrival_landmarks(local_slot)
+		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
+		arrival_director.horizon_changed.connect(func(sl: int, prompt_d: Dictionary) -> void:
+			if sl == local_slot and hud != null and is_instance_valid(hud):
+				hud.set_arrival_horizon(prompt_d))
 	# the Bubble stands the body on the floor on its first physics frame (InnBubble.place_on_floor) and the safety
 	# net watches it from then on (a respawn shows a caption)
 	bubble.net.label = "InnEvening"
+
+
+## Verifies Gallows Hill dark-POI sight-line (respecting content.dark_places) from `from_eye`.
+func dark_poi_sightline_status(from_eye: Vector3 = Vector3.INF) -> Dictionary:
+	var enabled := dark_places_enabled()
+	var eye := from_eye if from_eye != Vector3.INF else (vpos(SPAWN_V) + Vector3(0.0, 1.55, 0.0))
+	var cage_w := vpos(gibbet_cage())
+	var vista_present := gibbet_remains != null and is_instance_valid(gibbet_remains) and gibbet_remains.visible
+	var hill_present := gallows_hill_vista != null and is_instance_valid(gallows_hill_vista) and gallows_hill_vista.visible
+	if not enabled:
+		return {
+			"dark_places_enabled": false,
+			"visible": vista_present or hill_present,
+			"los_clear": false,
+			"suppressed": not vista_present and not hill_present,
+			"name": "Gallows Hill",
+			"dist_m": snappedf(eye.distance_to(cage_w), 0.01),
+		}
+	var los_clear := false
+	if is_inside_tree() and get_world_3d() != null:
+		var q := PhysicsRayQueryParameters3D.create(eye, cage_w, 1)
+		if pc != null and pc.actor != null:
+			q.exclude = [pc.actor.get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		los_clear = hit.is_empty() or (hit.position as Vector3).distance_to(cage_w) < 1.2
+	return {
+		"dark_places_enabled": true,
+		"visible": vista_present and hill_present,
+		"los_clear": los_clear,
+		"suppressed": false,
+		"name": "Gallows Hill",
+		"dist_m": snappedf(eye.distance_to(cage_w), 0.01),
+	}
+
+
+## Reports distances and live MatterSim cell counts for interactive arrival props (hearth, well, thatch).
+func matter_prop_distances(from_pos: Vector3 = Vector3.INF) -> Dictionary:
+	var origin: Vector3 = from_pos if from_pos != Vector3.INF else ((bubble.spawn_at as Vector3) if bubble != null else vpos(SPAWN_V))
+	var out := {}
+	if bubble == null or region == null:
+		return out
+	# Hearth cells: wood/ember around the west firebox
+	var hearth_lo := Vector3i(DungeonInn.LO.x - 10, DungeonBuilder.FY, DungeonInn.HEARTH_Z - 12) - REGION_LO
+	var hearth_hi := Vector3i(DungeonInn.LO.x + 2, DungeonBuilder.FY + 10, DungeonInn.HEARTH_Z + 12) - REGION_LO
+	var hearth_cells := _count_region_materials(hearth_lo, hearth_hi, ["wood", "thatch", "fire", "char"])
+	var well_cnt: Dictionary = region.count_box(WELL_LO - REGION_LO, WELL_LO - REGION_LO + Vector3i(11, 9, 11))
+	var well_cells := int(well_cnt.get("liquid", 0))
+	var thatch_cells := _count_region_materials(THATCH_LO - REGION_LO, THATCH_LO - REGION_LO + Vector3i(11, 7, 7), ["thatch"])
+	for pid: String in ["hearth", "well", "thatch"]:
+		if not bubble.props.has(pid):
+			continue
+		var p: Dictionary = bubble.props[pid]
+		var ppos: Vector3 = p.get("pos", origin)
+		var dist: float = origin.distance_to(ppos)
+		var cells := hearth_cells if pid == "hearth" else (well_cells if pid == "well" else thatch_cells)
+		out[pid] = {
+			"id": pid,
+			"label": String(p.get("label", pid)),
+			"pos": ppos,
+			"dist_m": snappedf(dist, 0.01),
+			"within_100m": dist < OpeningArrivalDirector.MATTER_PROP_MAX_DIST_M,
+			"material_cells": cells,
+		}
+	return out
+
+
+func _count_region_materials(lo: Vector3i, hi: Vector3i, mat_names: Array) -> int:
+	if region == null or region.sim == null:
+		return 0
+	var sz: Vector3i = region.volume.get_size()
+	var x0 := clampi(lo.x, 0, sz.x - 1)
+	var y0 := clampi(lo.y, 0, sz.y - 1)
+	var z0 := clampi(lo.z, 0, sz.z - 1)
+	var x1 := clampi(hi.x, 0, sz.x - 1)
+	var y1 := clampi(hi.y, 0, sz.y - 1)
+	var z1 := clampi(hi.z, 0, sz.z - 1)
+	var n := 0
+	for y in range(y0, y1 + 1):
+		for z in range(z0, z1 + 1):
+			for x in range(x0, x1 + 1):
+				var m: int = region.sim.get_cell(Vector3i(x, y, z))
+				if m != 0 and region.sim.get_material_name(m) in mat_names:
+					n += 1
+	return n
+
+
+func verify_arrival_landmarks(slot: int) -> Dictionary:
+	if arrival_director == null or bubble == null or not bubble.players.has(slot):
+		return {"ok": false}
+	var a: RigActor = bubble.players[slot].actor
+	var spawn_p: Vector3 = bubble.spawn_at
+	var dark_info := dark_poi_sightline_status(spawn_p + Vector3(0.0, 1.55, 0.0))
+	var props_dict := matter_prop_distances(spawn_p)
+	var props_arr: Array = []
+	for pid: String in ["hearth", "well", "thatch"]:
+		if props_dict.has(pid):
+			props_arr.append(props_dict[pid])
+	var res := arrival_director.verify_scene_landmarks(slot, a.global_position if a != null else spawn_p, dark_info, props_arr)
+	if slot == local_slot and hud != null and is_instance_valid(hud):
+		hud.set_arrival_horizon(arrival_director.horizon_prompt_for(slot))
+	return res
 
 
 func _mount_world_hud(p: Dictionary) -> void:
@@ -1319,6 +1568,9 @@ func _enforce_world_modal_hud_suppression() -> void:
 	var hlp: Variant = hud.get("_help")
 	if hlp is Control:
 		(hlp as Control).visible = false
+	var hzp: Variant = hud.get("_horizon_panel")
+	if hzp is Control:
+		(hzp as Control).visible = false
 	if hud.notice_bar != null:
 		hud.notice_bar.set_suppressed(true)
 
@@ -1405,6 +1657,7 @@ func _serialize_inn_state() -> Dictionary:
 		"will": will_cur,
 		"stance": String(a.stance) if a != null else "guard",
 		"strongbox_taken": bool(takings.get("taken", false)),
+		"arrival_director": arrival_director.export_state_dict() if arrival_director != null else {},
 	}
 
 
@@ -1457,6 +1710,10 @@ func _restore_inn_state(d: Dictionary) -> Dictionary:
 			pc.cam_pitch = clampf(cp, -1.45, 1.45)
 	if bubble != null and bubble.props.has("takings") and d.has("strongbox_taken"):
 		(bubble.props["takings"] as Dictionary)["taken"] = bool(d["strongbox_taken"])
+	if arrival_director != null and d.has("arrival_director") and d["arrival_director"] is Dictionary and not (d["arrival_director"] as Dictionary).is_empty():
+		arrival_director.import_state_dict(d["arrival_director"] as Dictionary)
+		if hud != null:
+			hud.set_arrival_horizon(arrival_director.horizon_prompt_for(local_slot))
 	if world_hud != null and bubble != null and bubble.store != null:
 		_last_calendar_tick = int(bubble.store.tick)
 		world_hud.update_calendar_from_tick(_last_calendar_tick, "The Sunken Flagon", {"weather": "Hearthlight"})
@@ -1572,6 +1829,9 @@ func _dialogue_camera(talking: bool) -> void:
 ## to 0.85 of the wall's distance, which put it in the back of the player's own head (M2 verifier: 8 of 64 spots
 ## round the regulars closer than 0.9 m, capture 06).
 const TWO_SHOT_MIN := 0.9                        # m: the camera keeps at least this far from both heads
+const TWO_SHOT_PORTRAIT_MIN := 1.35              # m: G-32 comfortable eye-level portrait floor (never clipped into face)
+const TWO_SHOT_PORTRAIT_MAX := 2.40              # m: G-32 comfortable eye-level portrait ceiling (clear background context)
+const TWO_SHOT_PORTRAIT_IDEAL := 2.10            # m: sweet spot satisfying both F1/U1 (>=1.9m) & G-32 ([1.35..2.40m])
 const TWO_SHOT_CLEARANCE := 0.18                 # m: sphere clearance around camera from solid world geometry
 const TWO_SHOT_SPEAKER_HEAD_FRAC := 0.25         # speaker's tight head+hat box must stay under 25% of frame
 const TWO_SHOT_BYSTANDER_FRAC := 0.10            # no third-party NPC head fills more than 10% of the frame
@@ -1650,6 +1910,37 @@ func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
 	var away := flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, -1)
 	var side := away.cross(Vector3.UP).normalized()
 	var out := []
+	var mid := (ph + nh) * 0.5
+	# Over-player-shoulder & 3/4 room-side portrait spots (~1.95..2.36 m from speaker, >= 1.22 m from player,
+	# comfortably inside 16:9, 4:3 AND 1:1 frustums with clean bystander clearance around bars & tables).
+	for k in [1.0, -1.0]:
+		out.append(nh + away * 0.35 + side * k * 2.26 + Vector3(0, 0.24, 0))
+		out.append(nh + away * 0.50 + side * k * 2.24 + Vector3(0, 0.24, 0))
+		out.append(nh + away * 0.65 + side * k * 2.20 + Vector3(0, 0.22, 0))
+		out.append(nh + away * 0.80 + side * k * 2.15 + Vector3(0, 0.20, 0))
+		out.append(nh + away * 0.42 + side * k * 2.20 + Vector3(0, 0.36, 0))
+		out.append(nh + away * 0.60 + side * k * 2.12 + Vector3(0, 0.36, 0))
+		out.append(mid + away * 0.18 + side * k * 1.96 + Vector3(0, 0.18, 0))
+		out.append(mid + away * 0.26 + side * k * 1.88 + Vector3(0, 0.18, 0))
+		out.append(mid + away * 0.12 + side * k * 2.02 + Vector3(0, 0.18, 0))
+		out.append(mid + away * 0.34 + side * k * 1.76 + Vector3(0, 0.18, 0))
+		out.append(mid + away * 0.04 + side * k * 1.98 + Vector3(0, 0.18, 0))
+		out.append(ph + away * 0.04 + side * k * 1.24 + Vector3(0, 0.16, 0))
+		out.append(ph + away * 0.00 + side * k * 1.26 + Vector3(0, 0.16, 0))
+		out.append(ph - away * 0.08 + side * k * 1.32 + Vector3(0, 0.16, 0))
+		out.append(ph + away * 0.10 + side * k * 1.22 + Vector3(0, 0.18, 0))
+		out.append(ph - away * 0.15 + side * k * 1.42 + Vector3(0, 0.16, 0))
+		out.append(ph + away * 0.04 + side * k * 1.24 + Vector3(0, 0.30, 0))
+		out.append(mid + away * 0.02 + side * k * 1.92 + Vector3(0, 0.16, 0))
+		out.append(mid + away * 0.06 + side * k * 1.96 + Vector3(0, 0.16, 0))
+		out.append(mid + away * 0.10 + side * k * 1.98 + Vector3(0, 0.16, 0))
+		out.append(mid + away * 0.00 + side * k * 1.86 + Vector3(0, 0.18, 0))
+		out.append(mid + away * 0.14 + side * k * 2.02 + Vector3(0, 0.16, 0))
+		out.append(nh + away * 1.15 + side * k * 1.82 + Vector3(0, 0.16, 0))
+		out.append(nh + away * 1.30 + side * k * 1.72 + Vector3(0, 0.16, 0))
+		out.append(nh + away * 1.55 + side * k * 1.40 + Vector3(0, 0.16, 0))
+		out.append(nh + away * 1.72 + side * k * 1.22 + Vector3(0, 0.16, 0))
+		out.append(mid + away * 0.35 + side * k * 1.60 + Vector3(0, 0.18, 0))
 	# Over-the-player's-shoulder two-shots and 3/4 angles (speaker's face & torso comfortably framed with breathing room)
 	for s: Array in [
 			[TWO_SHOT_BACK, TWO_SHOT_SIDE, TWO_SHOT_UP], [1.4, TWO_SHOT_SIDE, TWO_SHOT_UP],
@@ -1658,7 +1949,6 @@ func _two_shot_places(ph: Vector3, nh: Vector3) -> Array:
 			[1.0, 1.45, 0.35], [1.0, -1.45, 0.35], [0.7, 1.75, 0.35], [0.7, -1.75, 0.35]]:
 		out.append(ph + away * float(s[0]) + side * float(s[1]) + Vector3(0, float(s[2]), 0))
 	# Side two-shots of the pair (great around bars/tables when bystanders sit behind the player)
-	var mid := (ph + nh) * 0.5
 	for k in [1.0, -1.0]:
 		for d in [2.6, 2.2, 1.8, 1.5, 1.2, 0.95]:
 			out.append(mid + side * k * d + Vector3(0, 0.35, 0))
@@ -1760,18 +2050,21 @@ static func screen_box(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect
 	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
 
 
-## Like screen_box, but returns an empty Rect2 when every point lies behind the camera (invisible bystanders).
+## Like screen_box, but returns an empty Rect2 when every point lies behind the camera (invisible bystanders)
+## and clips near-plane-straddling edges to z = -0.05 so distant off-screen bystanders never falsely fill 100%.
 static func screen_box_in_front(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV) -> Rect2:
 	if pts.is_empty():
 		return Rect2()
 	var ty := tan(deg_to_rad(fov) * 0.5)
 	var inv := xf.affine_inverse()
+	var locals: Array[Vector3] = []
 	var any_front := false
 	var any_behind := false
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for p: Vector3 in pts:
 		var l: Vector3 = inv * p
+		locals.append(l)
 		if l.z < -0.05:
 			any_front = true
 			var q := Vector2(l.x / -l.z / (ty * TWO_SHOT_ASPECT), l.y / -l.z / ty)
@@ -1782,7 +2075,19 @@ static func screen_box_in_front(xf: Transform3D, pts: Array, fov := TWO_SHOT_FOV
 	if not any_front:
 		return Rect2()
 	if any_behind:
-		return Rect2(-1, -1, 2, 2)
+		for i in locals.size():
+			var a: Vector3 = locals[i]
+			if a.z >= -0.05:
+				continue
+			for j in locals.size():
+				var b: Vector3 = locals[j]
+				if b.z < -0.05:
+					continue
+				var t := (-0.05 - a.z) / maxf(b.z - a.z, 1e-6)
+				var clip := a.lerp(b, t)
+				var q := Vector2(clip.x / 0.05 / (ty * TWO_SHOT_ASPECT), clip.y / 0.05 / ty)
+				lo = lo.min(q)
+				hi = hi.max(q)
 	lo = lo.clamp(Vector2(-1, -1), Vector2(1, 1))
 	hi = hi.clamp(Vector2(-1, -1), Vector2(1, 1))
 	return Rect2(lo, (hi - lo).max(Vector2.ZERO))
@@ -1793,7 +2098,7 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 	# comfortably ABOVE the bottom DialoguePanel instead of dipping behind its top border.
 	var ph_aim := head_center(a)
 	var nh_aim := head_center(n)
-	var look := nh_aim.lerp(ph_aim, 0.35) - Vector3(0, 0.22, 0)
+	var look := nh_aim.lerp(ph_aim, 0.50) - Vector3(0, 0.20, 0)
 	if (look - c).length_squared() < 1e-4:
 		look = nh
 	var xf := Transform3D(Basis.looking_at(look - c, Vector3.UP), c)
@@ -1821,10 +2126,13 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 	var dp := c.distance_to(ph)
 	var dn := c.distance_to(nh)
 	var in_frame := true
+	var tight_frustum := true
 	for p: Vector3 in [ph, nh]:
 		var l: Vector3 = xf.basis.inverse() * (p - c)
 		if l.z > -0.3 or absf(l.y / -l.z) > 0.5 or absf(l.x / -l.z) > 0.8:
 			in_frame = false
+		if l.z > -0.3 or absf(l.y / -l.z) > 0.48 or absf(l.x / -l.z) > 0.56:
+			tight_frustum = false
 	# the player's head must not hide the speaker's: the line camera -> speaker's head passes it by 0.25 m
 	var seg := nh - c
 	var t := clampf((ph - c).dot(seg) / maxf(seg.length_squared(), 1e-6), 0.0, 1.0)
@@ -1868,10 +2176,19 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 		and npc_head_frac < TWO_SHOT_SPEAKER_HEAD_FRAC and face_hidden <= TWO_SHOT_FACE_HIDDEN \
 		and wall_clear)
 	var ok := not wall and dp >= TWO_SHOT_MIN and dn >= TWO_SHOT_MIN and in_frame and past >= 0.25 and frame_ok
+	var flat_to_p := Vector3(ph.x - nh.x, 0.0, ph.z - nh.z)
+	var front_dir := flat_to_p.normalized() if flat_to_p.length() > 0.05 else Vector3(0.0, 0.0, -1.0)
+	var cam_from_n := Vector3(c.x - nh.x, 0.0, c.z - nh.z)
+	var front_dot := cam_from_n.normalized().dot(front_dir) if cam_from_n.length() > 0.05 else 0.0
+	var front_facing := front_dot > 0.15
+	var portrait_bonus := 4.2 if (dn >= 1.92 and dn <= 2.38 and dp >= 1.22 and front_facing and tight_frustum) else (1.4 if (dn >= TWO_SHOT_PORTRAIT_MIN and dn <= TWO_SHOT_PORTRAIT_MAX) else 0.0)
+	var front_bonus := 3.2 if front_facing else (-2.0 if front_dot < -0.10 else 0.0)
+	var frustum_bonus := 3.5 if tight_frustum else 0.0
+	var eye_bonus := 0.6 if absf(c.y - nh_aim.y) <= 0.40 else 0.0
 	var score := (0.0 if wall else 10.0) + (3.0 if wall_clear else 0.0) \
-		+ (1.0 if in_frame else 0.0) + minf(past, 0.5) \
-		+ (1.5 if dp <= dn + 0.5 else 0.0) \
-		- absf(dn - 2.6) * 0.7 - absf(dp - 2.0) * 0.4
+		+ (1.0 if in_frame else 0.0) + frustum_bonus + minf(past, 0.5) \
+		+ (1.5 if dp <= dn + 0.5 else 0.0) + portrait_bonus + front_bonus + eye_bonus \
+		- absf(dn - TWO_SHOT_PORTRAIT_IDEAL) * 1.45 - absf(dp - 1.55) * 0.20
 	if two_shot_frame_checks:
 		score += (4.0 if bystander_ok else -6.0) \
 			- head_frac * 4.0 - npc_head_frac * 4.0 - face_hidden * 3.0 \
@@ -1879,7 +2196,16 @@ func shot_quality(c: Vector3, ph: Vector3, nh: Vector3, a: RigActor, n: RigActor
 	return {ok = ok, score = score, xf = xf, d_player = dp, d_npc = dn, in_frame = in_frame, sees_past = past,
 		wall = wall, wall_clear = wall_clear, head_frac = head_frac, npc_head_frac = npc_head_frac,
 		face_hidden = face_hidden, bystander_ok = bystander_ok, bystander_frac = bystander_frac,
-		bystander_near = bystander_near, bystander_occludes = bystander_occludes, bystander_ray = bystander_ray}
+		bystander_near = bystander_near, bystander_occludes = bystander_occludes, bystander_ray = bystander_ray,
+		front_facing = front_facing, portrait_range_ok = (dn >= TWO_SHOT_PORTRAIT_MIN and dn <= TWO_SHOT_PORTRAIT_MAX)}
+
+
+## Convenience inspection helper returning two-shot distance, LOS and portrait-framing metrics for any NPC.
+func dialogue_camera_metrics(a: RigActor, n: RigActor) -> Dictionary:
+	var xf := two_shot(a, n)
+	var ph := a.global_position + Vector3(0, 1.45, 0)
+	var nh := n.global_position + Vector3(0, 1.45 if n.sitting == &"" else 1.0, 0)
+	return shot_quality(xf.origin, ph, nh, a, n)
 
 
 ## What E / T would do right now (the HUD prompt shows it).
@@ -1921,6 +2247,20 @@ func interaction() -> Dictionary:
 	var tb: Vector3 = box.pos - eye
 	if tb.length() < 2.0 and fwd.dot(tb.normalized()) > 0.4 and not box.taken:
 		out = {kind = "strongbox", name = "Marta's strongbox"}
+	if out.is_empty():
+		for prop_id: String in ["hearth", "well", "thatch"]:
+			if not bubble.props.has(prop_id):
+				continue
+			var pr: Dictionary = bubble.props[prop_id]
+			var to_p: Vector3 = (pr.pos as Vector3) - eye
+			var dist_p := to_p.length()
+			if dist_p > 3.2:
+				continue
+			var facing_p := fwd.dot(to_p / maxf(dist_p, 0.01))
+			var sc_p := facing_p - dist_p * 0.18
+			if facing_p > 0.45 and sc_p > best:
+				best = sc_p
+				out = {kind = prop_id, name = String(pr.get("label", prop_id)), dist = dist_p}
 	return out
 
 
@@ -1972,6 +2312,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				send(&"dialogue_choice", {"npc": int(it.id), "choice": "open"})
 			"door":
 				send(&"use", {"target": "door:%d" % int(it.index)})
+			"hearth", "well", "thatch":
+				send(&"use", {"target": "prop:%s" % String(it.kind)})
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"steal"):
 		var it := interaction()
