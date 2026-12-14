@@ -1,0 +1,440 @@
+class_name RangedArrowProjectile
+extends Node3D
+## Physical Ballistic Arrow & Elemental Spell Bolt Projectile for RealmGDX (Phase 6A).
+##
+## Features:
+##   - High-detail feathered steel-broadhead arrow mesh ("arrow", "bodkin", "fire_arrow") and
+##     luminous faceted elemental spell-bolt variant ("spell_bolt" for "spell_staff").
+##   - True ballistic physics (`gravity = 9.8 m/s^2`, tangent-aligned velocity orientation, and
+##     per-tick `PhysicsRayQueryParameters3D` swept collision so fast arrows never tunnel).
+##   - Physical surface lodging on impact for `LODGE_DURATION_SEC` (18 s) governed by a bounded
+##     deterministic ring pool (`MAX_LODGED_POOL = 24`) with zero orphan node leaks.
+##   - Emits `impacted(hit_info: Dictionary)` carrying:
+##       {position, normal, collider, damage, armor_pierce, impact_material, is_headshot}
+
+signal impacted(hit_info: Dictionary)
+
+enum State {
+	READY = 0,
+	FLYING = 1,
+	LODGED = 2,
+	EXPIRED = 3,
+}
+
+const GRAVITY := 9.8
+const LODGE_DURATION_SEC := 18.0
+const MAX_LODGED_POOL := 24
+const MAX_FLIGHT_SEC := 10.0
+const DEFAULT_COLLISION_MASK := 1 | (1 << 4)  # world voxels (layer 1) + combat hurtboxes (layer 5)
+
+const SPELL_COLORS := {
+	"arcane": Color(1.0, 0.76, 0.28),
+	"fire": Color(1.0, 0.42, 0.12),
+	"frost": Color(0.42, 0.84, 1.0),
+	"sanctity": Color(1.0, 0.94, 0.62),
+}
+
+static var _lodged_pool: Array[RangedArrowProjectile] = []
+static var _next_projectile_id: int = 1
+
+var projectile_id: int = 0
+var variant: String = "arrow"          # "arrow" | "bodkin" | "fire_arrow" | "spell_bolt"
+var material_tier: String = "steel"
+var spell_element: String = "arcane"   # "arcane" | "fire" | "frost" | "sanctity"
+
+var state: int = State.READY
+var velocity: Vector3 = Vector3.ZERO
+var gravity: float = GRAVITY
+var air_drag: float = 0.0
+var base_damage: float = 22.0
+var armor_pierce: float = 0.10
+var shooter_id: int = 0
+var collision_mask: int = DEFAULT_COLLISION_MASK
+var exclude_rids: Array[RID] = []
+var parent_to_collider: bool = false
+
+var flight_time: float = 0.0
+var lodge_timer: float = 0.0
+var last_hit_info: Dictionary = {}
+
+var _visual_root: Node3D = null
+var _built: bool = false
+
+
+func _init(p_variant: String = "arrow", p_tier: String = "steel", p_element: String = "arcane") -> void:
+	projectile_id = _next_projectile_id
+	_next_projectile_id += 1
+	variant = p_variant.strip_edges().to_lower()
+	if variant.is_empty():
+		variant = "arrow"
+	material_tier = WeaponMeshFactory.normalize_material_tier(p_tier)
+	spell_element = p_element.strip_edges().to_lower()
+	name = "Projectile_%s_%d" % [variant, projectile_id]
+	if variant == "bodkin":
+		armor_pierce = 0.35
+		base_damage = 20.0
+	elif variant == "fire_arrow":
+		armor_pierce = 0.05
+		base_damage = 18.0
+	elif variant == "spell_bolt":
+		gravity = 1.2
+		armor_pierce = 0.25
+		base_damage = 24.0
+	_ensure_visual()
+
+
+func _ready() -> void:
+	_ensure_visual()
+
+
+func _exit_tree() -> void:
+	_remove_from_pool(self)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_remove_from_pool(self)
+
+
+## Static factory helper that spawns & launches a projectile in one call.
+static func create_launched(
+	origin: Vector3,
+	initial_velocity: Vector3,
+	p_variant: String = "arrow",
+	p_tier: String = "steel",
+	p_damage: float = 22.0,
+	p_armor_pierce: float = -1.0,
+	p_shooter_id: int = 0,
+	p_element: String = "arcane"
+) -> RangedArrowProjectile:
+	var proj := RangedArrowProjectile.new(p_variant, p_tier, p_element)
+	proj.base_damage = p_damage
+	if p_armor_pierce >= 0.0:
+		proj.armor_pierce = p_armor_pierce
+	proj.shooter_id = p_shooter_id
+	proj.launch(origin, initial_velocity)
+	return proj
+
+
+## Launches the projectile from `origin` with world velocity `initial_velocity`.
+func launch(origin: Vector3, initial_velocity: Vector3) -> void:
+	_ensure_visual()
+	_remove_from_pool(self)
+	position = origin
+	velocity = initial_velocity
+	flight_time = 0.0
+	lodge_timer = 0.0
+	last_hit_info.clear()
+	state = State.FLYING
+	_align_to_velocity()
+
+
+func _physics_process(delta: float) -> void:
+	var space: PhysicsDirectSpaceState3D = null
+	if is_inside_tree() and get_world_3d() != null:
+		space = get_world_3d().direct_space_state
+	step_ballistic(delta, space)
+
+
+## Deterministic ballistic step callable both by `_physics_process` and headless unit tests.
+## Returns true if the projectile impacted on this step.
+func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
+	var safe_dt := maxf(dt, 0.0)
+	if state == State.LODGED:
+		lodge_timer -= safe_dt
+		if lodge_timer <= 0.0:
+			_expire_and_release()
+		return false
+
+	if state != State.FLYING:
+		return false
+
+	flight_time += safe_dt
+	var pos_from := global_position if is_inside_tree() else position
+
+	# True ballistic integration: gravity pulls -Y; optional gentle air drag
+	velocity.y -= gravity * safe_dt
+	if air_drag > 0.0:
+		velocity *= maxf(0.0, 1.0 - air_drag * safe_dt)
+	var pos_to := pos_from + velocity * safe_dt
+
+	# Swept anti-tunneling raycast from pos_from -> pos_to
+	if space != null and pos_from.distance_squared_to(pos_to) > 1e-10:
+		var q := PhysicsRayQueryParameters3D.create(pos_from, pos_to, collision_mask, exclude_rids)
+		q.collide_with_areas = true
+		q.collide_with_bodies = true
+		var hit: Dictionary = space.intersect_ray(q)
+		if not hit.is_empty():
+			var hit_pos: Vector3 = hit.get("position", pos_to)
+			var hit_norm: Vector3 = hit.get("normal", Vector3.UP)
+			var hit_col: Object = hit.get("collider", null)
+			var hit_mat := _resolve_impact_material(hit_col)
+			var headshot := _detect_headshot(hit_col)
+			lodge_at(hit_pos, hit_norm, hit_col, hit_mat, headshot)
+			return true
+
+	if is_inside_tree():
+		global_position = pos_to
+	else:
+		position = pos_to
+	_align_to_velocity()
+
+	if flight_time >= MAX_FLIGHT_SEC:
+		_expire_and_release()
+	return false
+
+
+## Physically lodges the projectile at `hit_pos` / `hit_normal`, registers it into the bounded
+## 24-arrow deterministic ring pool, and emits `impacted(hit_info)`.
+func lodge_at(
+	hit_pos: Vector3,
+	hit_normal: Vector3,
+	collider: Object = null,
+	impact_material: String = "",
+	is_headshot: bool = false
+) -> Dictionary:
+	var flight_dir := velocity.normalized() if velocity.length_squared() > 1e-8 else (global_basis.z if is_inside_tree() else basis.z)
+	var impact_speed := velocity.length()
+	var eff_mat := impact_material if not impact_material.is_empty() else _resolve_impact_material(collider)
+	var eff_headshot := is_headshot or _detect_headshot(collider)
+	var eff_damage := base_damage * (1.5 if eff_headshot else 1.0)
+
+	# Embed tip slightly into impacted surface along flight direction while keeping tangent angle
+	var embed_depth := 0.09 if variant != "spell_bolt" else 0.0
+	var seated_pos := hit_pos - flight_dir * embed_depth
+	if is_inside_tree():
+		global_position = seated_pos
+	else:
+		position = seated_pos
+	_align_to_direction(flight_dir)
+
+	velocity = Vector3.ZERO
+	state = State.LODGED
+	lodge_timer = LODGE_DURATION_SEC if variant != "spell_bolt" else 0.20
+
+	if parent_to_collider and variant != "spell_bolt" and collider is Node3D and is_inside_tree():
+		var col_node := collider as Node3D
+		if col_node.is_inside_tree() and col_node != get_parent():
+			reparent(col_node, true)
+
+	_register_in_pool(self)
+
+	last_hit_info = {
+		"position": hit_pos,
+		"normal": hit_normal.normalized() if hit_normal.length_squared() > 1e-8 else Vector3.UP,
+		"collider": collider,
+		"damage": eff_damage,
+		"armor_pierce": armor_pierce,
+		"impact_material": eff_mat,
+		"is_headshot": eff_headshot,
+		"variant": variant,
+		"speed_mps": impact_speed,
+		"shooter_id": shooter_id,
+	}
+	impacted.emit(last_hit_info)
+	return last_hit_info
+
+
+func get_forward_direction() -> Vector3:
+	return (global_basis.z if is_inside_tree() else basis.z).normalized()
+
+
+func is_flying() -> bool:
+	return state == State.FLYING
+
+
+func is_lodged() -> bool:
+	return state == State.LODGED
+
+
+# ==============================================================================
+# Bounded 24-Arrow Deterministic Ring Pool Management
+# ==============================================================================
+
+static func get_lodged_pool_size() -> int:
+	_prune_pool()
+	return _lodged_pool.size()
+
+
+static func get_lodged_pool_ids() -> Array[int]:
+	_prune_pool()
+	var ids: Array[int] = []
+	for p: RangedArrowProjectile in _lodged_pool:
+		ids.append(p.projectile_id)
+	return ids
+
+
+## Releases all pooled lodged arrows cleanly (0 orphan nodes for scene changes & tests).
+static func clear_lodged_pool(immediate: bool = false) -> void:
+	var copy := _lodged_pool.duplicate()
+	_lodged_pool.clear()
+	for p: RangedArrowProjectile in copy:
+		if p != null and is_instance_valid(p):
+			p.state = State.EXPIRED
+			if immediate or not p.is_inside_tree():
+				if p.get_parent() != null:
+					p.get_parent().remove_child(p)
+				p.free()
+			else:
+				p.queue_free()
+
+
+static func _prune_pool() -> void:
+	var live: Array[RangedArrowProjectile] = []
+	for p: RangedArrowProjectile in _lodged_pool:
+		if p != null and is_instance_valid(p) and not p.is_queued_for_deletion():
+			live.append(p)
+	_lodged_pool = live
+
+
+static func _remove_from_pool(proj: RangedArrowProjectile) -> void:
+	var idx := _lodged_pool.find(proj)
+	if idx >= 0:
+		_lodged_pool.remove_at(idx)
+
+
+static func _register_in_pool(proj: RangedArrowProjectile) -> void:
+	_prune_pool()
+	_remove_from_pool(proj)
+	_lodged_pool.append(proj)
+	while _lodged_pool.size() > MAX_LODGED_POOL:
+		var oldest := _lodged_pool.pop_front() as RangedArrowProjectile
+		if oldest != null and is_instance_valid(oldest) and oldest != proj:
+			oldest.state = State.EXPIRED
+			if oldest.is_inside_tree():
+				oldest.queue_free()
+			else:
+				if oldest.get_parent() != null:
+					oldest.get_parent().remove_child(oldest)
+				oldest.free()
+
+
+func _expire_and_release() -> void:
+	state = State.EXPIRED
+	_remove_from_pool(self)
+	if is_inside_tree():
+		queue_free()
+
+
+# ==============================================================================
+# Orientation, Collision Classification & Procedural Mesh Visuals
+# ==============================================================================
+
+func _align_to_velocity() -> void:
+	if velocity.length_squared() < 1e-8:
+		return
+	_align_to_direction(velocity.normalized())
+
+
+func _align_to_direction(fwd: Vector3) -> void:
+	var z_ax := fwd.normalized()
+	if z_ax.length_squared() < 1e-8:
+		return
+	var ref_up := Vector3.UP if absf(z_ax.y) < 0.96 else Vector3.RIGHT
+	var x_ax := ref_up.cross(z_ax).normalized()
+	var y_ax := z_ax.cross(x_ax).normalized()
+	var bas := Basis(x_ax, y_ax, z_ax)
+	if is_inside_tree():
+		global_basis = bas
+	else:
+		basis = bas
+
+
+static func _detect_headshot(collider: Object) -> bool:
+	if collider == null:
+		return false
+	if collider is Hurtbox:
+		return (collider as Hurtbox).zone == &"head"
+	if collider is Node:
+		var n := collider as Node
+		if String(n.get_meta(&"hit_zone", "")).to_lower() == "head":
+			return true
+		if String(n.get_meta(&"zone", "")).to_lower() == "head":
+			return true
+	return false
+
+
+static func _resolve_impact_material(collider: Object) -> String:
+	if collider == null:
+		return "stone"
+	if collider is Hurtbox:
+		return "flesh"
+	if collider is Node:
+		var n := collider as Node
+		for key: StringName in [&"impact_material", &"armour_material", &"surface_material"]:
+			if n.has_meta(key):
+				var v := String(n.get_meta(key)).strip_edges().to_lower()
+				if not v.is_empty():
+					return v
+		var nm := String(n.name).to_lower()
+		if nm.contains("shield") or nm.contains("wood") or nm.contains("timber") or nm.contains("dummy") or nm.contains("post"):
+			return "wood"
+		if nm.contains("plate") or nm.contains("iron") or nm.contains("steel") or nm.contains("metal"):
+			return "metal"
+	return "stone"
+
+
+func _ensure_visual() -> void:
+	if _built:
+		return
+	_built = true
+
+	if variant == "spell_bolt":
+		_visual_root = _build_spell_bolt_visual()
+	else:
+		_visual_root = _build_arrow_visual()
+	_visual_root.name = "MeshRoot"
+	add_child(_visual_root)
+
+	var tip_m := Marker3D.new()
+	tip_m.name = "TipSocket"
+	tip_m.position = Vector3(0.0, 0.0, 0.10 if variant == "spell_bolt" else 0.04)
+	add_child(tip_m)
+
+
+func _build_arrow_visual() -> Node3D:
+	# Reuses WeaponMeshFactory's detailed feathered steel-broadhead arrow, shifted so tip is near z = +0.04
+	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier)
+	arrow.position = Vector3(0.0, 0.0, -0.73)
+	if variant == "fire_arrow":
+		var ember := MeshInstance3D.new()
+		ember.name = "FireTip"
+		var b := WeaponMeshFactory._make_buckets()
+		WeaponMeshFactory._add_bevel_box(b["glow"], Vector3(0.0, 0.0, 0.71), Vector3(0.014, 0.014, 0.032), Color(1.0, 0.56, 0.16), WeaponMeshFactory.UV_KIND_CRYSTAL, 0.25)
+		ember.mesh = WeaponMeshFactory._commit_buckets(b, "masterwork_gilt")
+		arrow.add_child(ember)
+	return arrow
+
+
+func _build_spell_bolt_visual() -> Node3D:
+	var root := Node3D.new()
+	var col: Color = SPELL_COLORS.get(spell_element, SPELL_COLORS["arcane"]) as Color
+	var b := WeaponMeshFactory._make_buckets()
+	var rings: Array = [
+		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, -0.34), 0.002, 0.002, 6, col * 0.65),
+		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, -0.06), 0.022, 0.022, 6, col * 0.95),
+		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, 0.04), 0.028, 0.028, 6, Color.WHITE),
+		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, 0.14), 0.002, 0.002, 6, Color.WHITE),
+	]
+	WeaponMeshFactory._add_loft(b["glow"], rings, true, true, WeaponMeshFactory.UV_KIND_CRYSTAL, true)
+
+	var st := b["glow"]["st"] as SurfaceTool
+	st.index()
+	var mesh := st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.roughness = 0.12
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 4.2
+	mat.vertex_color_use_as_albedo = true
+	if mesh.get_surface_count() > 0:
+		mesh.surface_set_name(0, "glow")
+		mesh.surface_set_material(0, mat)
+
+	var mi := MeshInstance3D.new()
+	mi.name = "BoltMesh"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	return root
