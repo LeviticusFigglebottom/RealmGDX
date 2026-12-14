@@ -12,15 +12,15 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 group_uniforms palette;
-uniform vec3 meadow_sunlit_color : source_color = vec3(0.32, 0.48, 0.19);
-uniform vec3 meadow_deep_color : source_color = vec3(0.20, 0.34, 0.14);
-uniform vec3 clover_moss_color : source_color = vec3(0.16, 0.31, 0.13);
-uniform vec3 wheat_meadow_tint : source_color = vec3(0.56, 0.49, 0.21);
-uniform vec3 dirt_path_color : source_color = vec3(0.42, 0.33, 0.22);
-uniform vec3 soil_dark_color : source_color = vec3(0.29, 0.22, 0.15);
-uniform vec3 cobble_warm_color : source_color = vec3(0.49, 0.46, 0.42);
-uniform vec3 cobble_cool_color : source_color = vec3(0.38, 0.38, 0.37);
-uniform vec3 cobble_mortar_color : source_color = vec3(0.28, 0.26, 0.21);
+uniform vec3 meadow_sunlit_color : source_color = vec3(0.36, 0.52, 0.19);
+uniform vec3 meadow_deep_color : source_color = vec3(0.19, 0.36, 0.14);
+uniform vec3 clover_moss_color : source_color = vec3(0.16, 0.33, 0.13);
+uniform vec3 wheat_meadow_tint : source_color = vec3(0.62, 0.53, 0.22);
+uniform vec3 dirt_path_color : source_color = vec3(0.46, 0.34, 0.21);
+uniform vec3 soil_dark_color : source_color = vec3(0.30, 0.22, 0.14);
+uniform vec3 cobble_warm_color : source_color = vec3(0.54, 0.49, 0.42);
+uniform vec3 cobble_cool_color : source_color = vec3(0.40, 0.41, 0.41);
+uniform vec3 cobble_mortar_color : source_color = vec3(0.25, 0.23, 0.18);
 uniform vec3 gravel_color : source_color = vec3(0.49, 0.45, 0.39);
 uniform vec3 river_sand_color : source_color = vec3(0.56, 0.49, 0.37);
 uniform vec3 cliff_rock_color : source_color = vec3(0.36, 0.37, 0.39);
@@ -77,30 +77,86 @@ vec3 fbm2_grad(vec2 p) {
 	);
 }
 
-// Cobblestone highroad pattern: irregular rounded river/granite cobbles with recessed earthy seams.
+// Hand-laid irregular rectangular/trapezoidal medieval flagstones & weathered setts.
 void sample_cobble(vec2 xz, out vec3 col, out float h, out vec2 grad, out float rough) {
-	vec2 sc = vec2(2.35, 2.65);
-	vec2 p = xz * sc;
-	float row = floor(p.y);
-	float shift = mod(row, 2.0) * 0.5 + (hash21(vec2(row, 5.1)) - 0.5) * 0.25;
-	vec2 cell = vec2(floor(p.x + shift), row);
-	vec2 lp = fract(vec2(p.x + shift, p.y));
+	// Subtle hand-laid domain warp so courses feel organic rather than machine-stamped.
+	vec3 warp_x = noise2d_grad(xz * 1.40 + vec2(4.2, 9.7));
+	vec3 warp_y = noise2d_grad(xz * 1.40 + vec2(17.3, 2.8));
+	vec2 wp = xz + vec2(warp_x.x - 0.5, warp_y.x - 0.5) * 0.11;
 
-	vec3 wob = noise2d_grad(xz * 3.1);
-	vec2 d = (lp - 0.5) * 2.0 + (wob.x - 0.5) * 0.18;
-	float r2 = dot(d, d);
-	// Rounded pillow-dome cobble profile.
-	float dome = clamp(1.0 - r2 * 0.88, 0.0, 1.0);
-	float stone_mask = smoothstep(0.04, 0.26, dome);
-	vec2 dome_grad = (-d * 1.76 * sc) * stone_mask * 0.12;
+	// Running-bond staggered stone courses with per-row width variation (wider flagstones + narrower setts).
+	float py = wp.y * 2.35;
+	float row = floor(py);
+	float ly = fract(py);
+	float row_w = mix(0.74, 1.38, hash21(vec2(row, 11.7)));
+	float shift = mod(row, 2.0) * 0.48 + (hash21(vec2(row, 5.1)) - 0.5) * 0.34;
+	float px = wp.x * (1.72 * row_w) + shift;
+	float col_i = floor(px);
+	float fx = fract(px);
+
+	// Per-joint jitter & subtle trapezoidal slant shared cleanly across adjacent stones.
+	float j_left = (hash21(vec2(col_i, row * 3.7 + 1.3)) - 0.5) * 0.22
+		+ (hash21(vec2(col_i, row * 5.3 + 2.9)) - 0.5) * 0.11 * (ly - 0.5);
+	float j_right = 1.0 + (hash21(vec2(col_i + 1.0, row * 3.7 + 1.3)) - 0.5) * 0.22
+		+ (hash21(vec2(col_i + 1.0, row * 5.3 + 2.9)) - 0.5) * 0.11 * (ly - 0.5);
+	if (fx < j_left) {
+		col_i -= 1.0;
+		j_right = j_left + 1.0;
+		j_left = (hash21(vec2(col_i, row * 3.7 + 1.3)) - 0.5) * 0.22
+			+ (hash21(vec2(col_i, row * 5.3 + 2.9)) - 0.5) * 0.11 * (ly - 0.5);
+		fx += 1.0;
+	} else if (fx > j_right) {
+		col_i += 1.0;
+		j_left = j_right - 1.0;
+		j_right = 1.0 + (hash21(vec2(col_i + 1.0, row * 3.7 + 1.3)) - 0.5) * 0.22
+			+ (hash21(vec2(col_i + 1.0, row * 5.3 + 2.9)) - 0.5) * 0.11 * (ly - 0.5);
+		fx -= 1.0;
+	}
+
+	vec2 cell = vec2(col_i, row);
+	float stone_w = max(j_right - j_left, 0.35);
+	vec2 q = vec2(((fx - j_left) / stone_w) - 0.5, ly - 0.5) * 2.0;
+
+	// Crisp organic beveled rectangular flagstone SDF (zero circular polka-dot discs!).
+	vec3 edge_n = fbm2_grad(xz * 6.2 + vec2(3.7, 11.2));
+	float half_w = 0.89 - hash21(cell + vec2(9.4, 2.1)) * 0.04;
+	float half_h = 0.87 - hash21(cell + vec2(4.8, 13.6)) * 0.04;
+	vec2 q_abs = abs(q) + (edge_n.x - 0.5) * 0.065;
+	float corner_r = 0.13;
+	vec2 box_b = vec2(half_w - corner_r, half_h - corner_r);
+	vec2 dq = max(q_abs - box_b, vec2(0.0));
+	float rect_sdf = max(q_abs.x / half_w, q_abs.y / half_h) - 1.0;
+	float rounded_sdf = length(dq) + min(max(q_abs.x - box_b.x, q_abs.y - box_b.y), 0.0) - corner_r;
+	float stone_sdf = mix(rect_sdf, rounded_sdf, 0.72);
+
+	float stone_mask = 1.0 - smoothstep(-0.06, 0.035, stone_sdf);
+	float bevel = smoothstep(0.03, -0.20, stone_sdf);
+
+	// Outward beveled flagstone slope normal + fine mineral granite surface grain.
+	float gx_e = smoothstep(half_w - 0.22, half_w + 0.02, q_abs.x) * sign(q.x);
+	float gy_e = smoothstep(half_h - 0.22, half_h + 0.02, q_abs.y) * sign(q.y);
+	vec2 bevel_grad = -vec2(gx_e * (1.72 * row_w), gy_e * 2.35) * stone_mask * 0.13;
 
 	float tone = hash21(cell + vec2(2.3, 8.9));
-	vec3 micro = fbm2_grad(xz * 7.8 + tone * 11.0);
-	vec3 stone_c = mix(cobble_cool_color, cobble_warm_color, tone) * mix(0.86, 1.12, micro.x);
-	col = mix(cobble_mortar_color, stone_c, stone_mask);
-	h = mix(0.14, 0.62 + 0.34 * dome + 0.06 * micro.x, stone_mask);
-	grad = dome_grad + micro.yz * (7.8 * 0.06);
-	rough = mix(0.94, 0.72 + (0.5 - micro.x) * 0.14, stone_mask);
+	float warm_v = hash21(cell + vec2(14.7, 3.2));
+	float height_var = (hash21(cell + vec2(7.1, 19.5)) - 0.5) * 0.14;
+	vec3 micro = fbm2_grad(xz * 9.4 + tone * 13.0);
+	vec3 grain = noise2d_grad(xz * 22.0 + warm_v * 7.0);
+
+	// Varied weathered stone hues: warm buff limestone, cool slate & weathered granite.
+	vec3 stone_base = mix(cobble_cool_color, cobble_warm_color, tone);
+	vec3 granite_tint = mix(vec3(0.92, 0.93, 0.96), vec3(1.08, 1.01, 0.89), warm_v);
+	vec3 stone_c = stone_base * granite_tint * mix(0.84, 1.14, micro.x * 0.70 + grain.x * 0.30);
+	stone_c *= mix(0.84, 1.04, bevel);
+
+	// Natural earth-and-moss seams tucked between sheltered stone joints.
+	float seam_moss = smoothstep(0.46, 0.78, noise2d_grad(xz * 0.95 + vec2(5.2, 8.1)).x);
+	vec3 seam_col = mix(cobble_mortar_color, clover_moss_color * 0.82, seam_moss * 0.55);
+
+	col = mix(seam_col, stone_c, stone_mask);
+	h = mix(0.12 + 0.06 * seam_moss, clamp(0.64 + 0.22 * bevel + height_var + 0.08 * micro.x, 0.25, 0.98), stone_mask);
+	grad = bevel_grad + micro.yz * (9.4 * 0.055) + grain.yz * (22.0 * 0.015);
+	rough = mix(0.95, clamp(0.68 + (0.5 - micro.x) * 0.16 + (1.0 - bevel) * 0.10, 0.54, 0.92), stone_mask);
 }
 
 // Worn dirt footpath / tilled farmland soil.

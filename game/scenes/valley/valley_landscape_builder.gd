@@ -180,7 +180,22 @@ class _MaterialBatcher:
 		add_quad(key, p010, p110, p111, p011, c_hi, c_hi)
 		add_quad(key, p001, p101, p100, p000, c_lo, c_lo)
 
-	## Adds a pitched gable roof prism (ridge along local Z) with thick eaves.
+	## Adds a beam aligned between two points `p0` and `p1` in local space of `xf`.
+	func add_strut_xf(key: String, xf: Transform3D, p0: Vector3, p1: Vector3, thickness: float = 0.18, depth: float = 0.18, tint: Color = Color.WHITE, ground_ao: float = 0.78) -> void:
+		var delta := p1 - p0
+		var seg_len := delta.length()
+		if seg_len < 0.05:
+			return
+		var mid := (p0 + p1) * 0.5
+		var y_ax := delta / seg_len
+		var ref := Vector3.FORWARD if absf(y_ax.dot(Vector3.FORWARD)) < 0.90 else Vector3.RIGHT
+		var x_ax := y_ax.cross(ref).normalized()
+		var z_ax := x_ax.cross(y_ax).normalized()
+		var local_xf := Transform3D(Basis(x_ax, y_ax, z_ax), mid)
+		add_box_xf(key, xf * local_xf, Vector3(thickness, seg_len, depth), tint, ground_ao)
+
+	## Adds a pitched gable roof prism (ridge along local Z) with deep eaves, exposed dark-oak
+	## bargeboards, projecting rafter tails, ridge beam, and half-timbered gable infill trusses.
 	func add_gable_roof(
 		roof_key: String,
 		gable_key: String,
@@ -191,7 +206,8 @@ class _MaterialBatcher:
 		overhang: float,
 		yaw: float = 0.0,
 		roof_tint: Color = Color.WHITE,
-		gable_tint: Color = Color.WHITE
+		gable_tint: Color = Color.WHITE,
+		add_timber_trim: bool = true
 	) -> void:
 		var xf := Transform3D(Basis(Vector3.UP, yaw), base_center)
 		var hw := width_x * 0.5 + overhang
@@ -239,6 +255,36 @@ class _MaterialBatcher:
 		var grb := xf * Vector3(0.0, ridge_h - 0.14, -gl)
 		add_tri(gable_key, gfl, grf, gfr, g_col)
 		add_tri(gable_key, gbr, grb, gbl, g_col)
+
+		if add_timber_trim:
+			# Exposed dark-oak bargeboards along front & back gable slopes
+			for sz: float in [-1.0, 1.0]:
+				var gz := sz * (hl + 0.04)
+				add_strut_xf("dark_beam", xf, Vector3(-hw, -0.06, gz), Vector3(0.0, ridge_h + 0.04, gz), 0.18, 0.16, Color.WHITE, 0.88)
+				add_strut_xf("dark_beam", xf, Vector3(hw, -0.06, gz), Vector3(0.0, ridge_h + 0.04, gz), 0.18, 0.16, Color.WHITE, 0.88)
+			# Proud dark-oak ridge beam crowning the roofline
+			add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, ridge_h + 0.08, 0.0)), Vector3(0.24, 0.24, length_z + overhang * 2.0 + 0.36), Color.WHITE, 0.95)
+			# Projecting eave rafter tails under both side eaves (spaced every ~1.4 m)
+			if length_z >= 3.2 and overhang >= 0.40:
+				var tail_count := clampi(int(round(length_z / 1.45)), 3, 10)
+				for ti in tail_count:
+					var frac := float(ti) / float(maxi(1, tail_count - 1)) - 0.5
+					var tz := frac * (length_z - 0.5)
+					for sx: float in [-1.0, 1.0]:
+						add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (gh + overhang * 0.52), -0.18, tz)), Vector3(overhang + 0.18, 0.14, 0.13), Color.WHITE, 0.72)
+			# Authentic half-timbered gable truss framing (king post, collar beam & diagonal knee-struts)
+			if width_x >= 4.2 and ridge_h >= 1.6:
+				var collar_y := ridge_h * 0.46
+				var collar_half_x := gh * (1.0 - collar_y / maxf(ridge_h, 0.5)) * 0.92
+				for sz: float in [-1.0, 1.0]:
+					var tz_g := sz * (gl + 0.05)
+					# Vertical king post
+					add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, (ridge_h - 0.20) * 0.5, tz_g)), Vector3(0.20, ridge_h - 0.24, 0.14), Color.WHITE, 0.86)
+					# Horizontal collar beam
+					add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, collar_y, tz_g)), Vector3(collar_half_x * 2.0, 0.18, 0.14), Color.WHITE, 0.86)
+					# Twin diagonal gable knee-struts
+					add_strut_xf("dark_beam", xf, Vector3(-gh * 0.58, 0.06, tz_g), Vector3(0.0, collar_y, tz_g), 0.15, 0.13, Color.WHITE, 0.84)
+					add_strut_xf("dark_beam", xf, Vector3(gh * 0.58, 0.06, tz_g), Vector3(0.0, collar_y, tz_g), 0.15, 0.13, Color.WHITE, 0.84)
 
 	## Adds a tapered vertical cylinder/prism (for wells, haystacks, standing stones, chimneys, pilings).
 	func add_cylinder(
@@ -1496,6 +1542,46 @@ func _add_col_box(col_body: StaticBody3D, pos: Vector3, size: Vector3, yaw: floa
 	col_body.add_child(cs)
 
 
+## Adds a recessed mullioned medieval casement window with proud oak casing, projecting sill,
+## cross-mullion bars, and optional hinged wooden shutters — ZERO flat glowing yellow stickers!
+func _add_mullioned_window(
+	b: _MaterialBatcher,
+	glow_b: _MaterialBatcher,
+	xf: Transform3D,
+	local_pos: Vector3,
+	wall_yaw: float,
+	win_w: float = 0.96,
+	win_h: float = 1.08,
+	add_shutters: bool = true
+) -> void:
+	var wxf := xf * Transform3D(Basis(Vector3.UP, wall_yaw), local_pos)
+	var hw := win_w * 0.5
+	var hh := win_h * 0.5
+
+	# 1. Recessed soft-amber leaded glass pane seated snugly behind the proud timber surround.
+	glow_b.add_box_xf("window_glow", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.025)), Vector3(win_w - 0.14, win_h - 0.14, 0.05), Color(0.92, 0.74, 0.44), 1.0)
+
+	# 2. Proud dark-oak outer window surround (top lintel, projecting sill, left & right jambs).
+	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, hh + 0.06, 0.085)), Vector3(win_w + 0.28, 0.15, 0.19), Color.WHITE, 0.88)
+	b.add_box_xf("dressed_ashlar", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, -hh - 0.06, 0.105)), Vector3(win_w + 0.24, 0.13, 0.23), Color(0.95, 0.92, 0.86), 0.78)
+	for sx: float in [-1.0, 1.0]:
+		b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(sx * hw, 0.0, 0.075)), Vector3(0.13, win_h + 0.04, 0.16), Color.WHITE, 0.84)
+
+	# 3. Cross-mullion bars (vertical center mullion + horizontal transom) proud of the glass.
+	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, 0.068)), Vector3(0.07, win_h - 0.08, 0.09), Color.WHITE, 0.90)
+	b.add_box_xf("dark_beam", wxf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.04, 0.068)), Vector3(win_w - 0.08, 0.07, 0.09), Color.WHITE, 0.90)
+
+	# 4. Open hinged timber side shutters with forged-iron strap hinges.
+	if add_shutters:
+		var sh_w := win_w * 0.44
+		var sh_h := win_h - 0.04
+		for sx: float in [-1.0, 1.0]:
+			var sh_xf := wxf * Transform3D(Basis(Vector3.UP, -sx * 0.16), Vector3(sx * (hw + sh_w * 0.5 + 0.07), 0.0, 0.085))
+			b.add_box_xf("oak_timber", sh_xf, Vector3(sh_w, sh_h, 0.08), Color(0.84, 0.76, 0.66), 0.76)
+			for hy: float in [-sh_h * 0.28, sh_h * 0.28]:
+				b.add_box_xf("forged_iron", sh_xf * Transform3D(Basis.IDENTITY, Vector3(-sx * sh_w * 0.15, hy, 0.045)), Vector3(sh_w * 0.62, 0.055, 0.025), Color.WHITE, 0.92)
+
+
 func _add_timber_house(
 	b: _MaterialBatcher,
 	col_body: StaticBody3D,
@@ -1521,33 +1607,77 @@ func _add_timber_house(
 	var found_bottom := min_y - 2.6
 	var found_h := base_y - found_bottom
 	var xf := Transform3D(Basis(Vector3.UP, yaw), Vector3(cx, base_y, cz))
+	var is_plaster_house := plaster_preset.begins_with("plaster_")
 
 	# 1. Deep anchored stone plinth foundation (-2.6 m below lowest corner -> ZERO floating!).
-	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -found_h * 0.5, 0.0)), Vector3(w + 0.45, found_h, d + 0.45), Color(0.96, 0.95, 0.93), 0.52)
+	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -found_h * 0.5, 0.0)), Vector3(w + 0.52, found_h, d + 0.52), Color(0.94, 0.93, 0.90), 0.50)
 
-	# 2. Ground storey plaster walls + heavy dark oak corner posts, sill & mid-beams.
+	# 2. Ground storey: 1.0 m dressed-ashlar stone lower plinth band transitioning into warm plaster/timber walls!
 	var g_h := wall_h * (0.54 if two_storey else 1.0)
-	b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h * 0.5, 0.0)), Vector3(w, g_h, d), Color.WHITE, 0.72)
+	var plinth_h := minf(1.02, g_h * 0.34)
+	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, plinth_h * 0.5, 0.0)), Vector3(w + 0.18, plinth_h, d + 0.18), Color(0.97, 0.95, 0.90), 0.66)
+	var upper_g_h := maxf(0.5, g_h - plinth_h)
+	b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, plinth_h + upper_g_h * 0.5, 0.0)), Vector3(w, upper_g_h, d), Color.WHITE, 0.78)
 
-	# Corner timber posts & horizontal tie beams.
+	# Authentic Half-Timber Medieval Framing: proud corner posts, intermediate studs, sill/mid/eave girts & diagonal braces!
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 - 0.06), g_h * 0.5, sz * (d * 0.5 - 0.06))), Vector3(0.28, g_h + 0.06, 0.28), Color.WHITE, 0.65)
-	for sz: float in [-1.0, 1.0]:
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h - 0.10, sz * (d * 0.5 + 0.02))), Vector3(w + 0.14, 0.24, 0.20), Color.WHITE, 0.85)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.14, sz * (d * 0.5 + 0.02))), Vector3(w + 0.14, 0.24, 0.20), Color.WHITE, 0.65)
+			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 - 0.02), g_h * 0.5, sz * (d * 0.5 - 0.02))), Vector3(0.32, g_h + 0.08, 0.32), Color.WHITE, 0.64)
+	# Sill plate atop dressed-stone plinth, mid-wall girt & top eave plate on ALL 4 sides
+	var girt_ys: Array[float] = [plinth_h + 0.06, g_h - 0.10]
+	if g_h >= 3.0:
+		girt_ys.append(plinth_h + upper_g_h * 0.52)
+	for gy: float in girt_ys:
+		for sz: float in [-1.0, 1.0]:
+			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, gy, sz * (d * 0.5 + 0.03))), Vector3(w + 0.24, 0.22, 0.18), Color.WHITE, 0.78)
+		for sx: float in [-1.0, 1.0]:
+			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.03), gy, 0.0)), Vector3(0.18, 0.22, d + 0.24), Color.WHITE, 0.78)
+	# Intermediate vertical studs & diagonal corner knee-braces along front/back & side walls
+	var x_bays := clampi(int(round(w / 2.6)), 3, 6)
+	for bi in range(1, x_bays):
+		var bx := -w * 0.5 + (float(bi) / float(x_bays)) * w
+		for sz: float in [-1.0, 1.0]:
+			# Keep center front door opening clear of studs
+			if sz > 0.0 and absf(bx) < 1.15:
+				continue
+			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(bx, plinth_h + upper_g_h * 0.5, sz * (d * 0.5 + 0.03))), Vector3(0.20, upper_g_h + 0.04, 0.15), Color.WHITE, 0.76)
+	var z_bays := clampi(int(round(d / 2.6)), 2, 4)
+	for zi in range(1, z_bays):
+		var bz := -d * 0.5 + (float(zi) / float(z_bays)) * d
+		for sx: float in [-1.0, 1.0]:
+			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.03), plinth_h + upper_g_h * 0.5, bz)), Vector3(0.15, upper_g_h + 0.04, 0.20), Color.WHITE, 0.76)
+	# Diagonal timber knee-braces at corner bays on front, back & side walls
+	var brace_span := minf(1.25, upper_g_h * 0.55)
 	for sx: float in [-1.0, 1.0]:
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.02), g_h - 0.10, 0.0)), Vector3(0.20, 0.24, d + 0.14), Color.WHITE, 0.85)
+		for sz: float in [-1.0, 1.0]:
+			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.5 - 0.04), g_h - brace_span, sz * (d * 0.5 + 0.04)), Vector3(sx * (w * 0.5 - brace_span), g_h - 0.12, sz * (d * 0.5 + 0.04)), 0.15, 0.13)
+			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.5 + 0.04), g_h - brace_span, sz * (d * 0.5 - 0.04)), Vector3(sx * (w * 0.5 + 0.04), g_h - 0.12, sz * (d * 0.5 - brace_span)), 0.15, 0.13)
 
-	# Framed oak entrance door (+Z face) + warm glowing lantern-lit windows.
-	b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.18, d * 0.5 + 0.05)), Vector3(1.35, 2.36, 0.16), Color(0.88, 0.82, 0.74), 0.72)
-	b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.40, d * 0.5 + 0.08)), Vector3(1.65, 0.22, 0.24), Color.WHITE, 0.85)
+	# Grounded recessed oak entrance door (+Z face), stone doorstep, iron hinges & roofed entry hood
+	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, d * 0.5 + 0.45)), Vector3(2.05, 0.92, 1.05), Color(0.95, 0.92, 0.87), 0.60)
+	b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.18, d * 0.5 + 0.04)), Vector3(1.32, 2.26, 0.14), Color(0.84, 0.76, 0.66), 0.72)
+	for dx_j: float in [-0.74, 0.74]:
+		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(dx_j, 1.20, d * 0.5 + 0.09)), Vector3(0.18, 2.36, 0.20), Color.WHITE, 0.76)
+	b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.42, d * 0.5 + 0.11)), Vector3(1.88, 0.24, 0.26), Color.WHITE, 0.86)
+	# Forged-iron door strap hinges & ring handle
+	for hy: float in [0.68, 1.68]:
+		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(-0.34, hy, d * 0.5 + 0.12)), Vector3(0.58, 0.07, 0.03), Color.WHITE, 0.92)
+	b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(0.42, 1.14, d * 0.5 + 0.13)), Vector3(0.12, 0.16, 0.06), Color.WHITE, 0.95)
+	if not has_porch and is_plaster_house:
+		# Charming pitched timber doorway hood/awning over cottage entrance!
+		b.add_box_xf(roof_preset, xf * Transform3D(Basis.from_euler(Vector3(0.32, 0.0, 0.0)), Vector3(0.0, 2.74, d * 0.5 + 0.64)), Vector3(2.25, 0.18, 1.38), Color.WHITE, 0.86)
+		for sx: float in [-0.88, 0.88]:
+			b.add_strut_xf("oak_timber", xf, Vector3(sx, 1.98, d * 0.5 + 0.08), Vector3(sx, 2.60, d * 0.5 + 1.05), 0.14, 0.14)
+
+	# Recessed Mullioned & Shuttered Windows on front, back, AND side walls!
+	var win_y := plinth_h + maxf(0.75, upper_g_h * 0.46)
 	for wx_s: float in [-1.0, 1.0]:
-		var wx_off := wx_s * (w * 0.28)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(wx_off, 1.55, d * 0.5 + 0.05)), Vector3(1.05, 1.10, 0.14), Color.WHITE, 0.85)
-		glow_b.add_box_xf("window_glow", xf * Transform3D(Basis.IDENTITY, Vector3(wx_off, 1.55, d * 0.5 + 0.09)), Vector3(0.76, 0.82, 0.08), Color(1.0, 0.82, 0.45), 1.0)
-		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(wx_off, 1.55, -d * 0.5 - 0.05)), Vector3(1.05, 1.10, 0.14), Color.WHITE, 0.85)
-		glow_b.add_box_xf("window_glow", xf * Transform3D(Basis.IDENTITY, Vector3(wx_off, 1.55, -d * 0.5 - 0.09)), Vector3(0.76, 0.82, 0.08), Color(1.0, 0.82, 0.45), 1.0)
+		var wx_off := wx_s * (w * 0.29)
+		_add_mullioned_window(b, glow_b, xf, Vector3(wx_off, win_y, d * 0.5), 0.0, 0.96, 1.06, is_plaster_house)
+		_add_mullioned_window(b, glow_b, xf, Vector3(wx_off, win_y, -d * 0.5), PI, 0.96, 1.06, is_plaster_house)
+	if d >= 5.2 and is_plaster_house:
+		_add_mullioned_window(b, glow_b, xf, Vector3(w * 0.5, win_y, 0.0), PI * 0.5, 0.94, 1.04, true)
+		_add_mullioned_window(b, glow_b, xf, Vector3(-w * 0.5, win_y, 0.0), -PI * 0.5, 0.94, 1.04, true)
 
 	# 3. Optional jettied 2nd storey overhang (classic medieval tavern/inn silhouette!).
 	var roof_base_y := g_h
@@ -1555,40 +1685,82 @@ func _add_timber_house(
 	var roof_d := d
 	if two_storey:
 		var u_h := wall_h - g_h
-		var jw := w + 0.70
-		var jd := d + 0.70
-		b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h + u_h * 0.5, 0.0)), Vector3(jw, u_h, jd), Color(1.02, 1.0, 0.98), 0.80)
-		# Half-timber studs & upper beams
-		for sx: float in [-1.0, 0.0, 1.0]:
+		var jw := w + 0.72
+		var jd := d + 0.72
+		# Jetty corbel brackets supporting the overhanging upper floor
+		for ji in range(-2, 3):
+			var jx := float(ji) * (w * 0.21)
 			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.48), g_h + u_h * 0.5, sz * (jd * 0.5 + 0.02))), Vector3(0.24, u_h + 0.04, 0.18), Color.WHITE, 0.82)
-		for sz: float in [-1.0, 1.0]:
-			b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h + u_h - 0.10, sz * (jd * 0.5 + 0.03))), Vector3(jw + 0.12, 0.24, 0.20), Color.WHITE, 0.88)
-		for wx_s: float in [-1.0, 1.0]:
-			glow_b.add_box_xf("window_glow", xf * Transform3D(Basis.IDENTITY, Vector3(wx_s * jw * 0.24, g_h + u_h * 0.52, jd * 0.5 + 0.08)), Vector3(0.84, 0.92, 0.08), Color(1.0, 0.84, 0.48), 1.0)
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(jx, g_h - 0.12, sz * (d * 0.5 + 0.18))), Vector3(0.18, 0.22, 0.52), Color.WHITE, 0.72)
+		b.add_box_xf(plaster_preset, xf * Transform3D(Basis.IDENTITY, Vector3(0.0, g_h + u_h * 0.5, 0.0)), Vector3(jw, u_h, jd), Color(1.02, 1.0, 0.98), 0.80)
+		# Upper half-timber corner posts, studs, girts & diagonal corner braces
+		for sx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.49), g_h + u_h * 0.5, sz * (jd * 0.5 + 0.02))), Vector3(0.22, u_h + 0.06, 0.18), Color.WHITE, 0.82)
+		for sz_i: float in [-1.0, 0.0, 1.0]:
+			for sx: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.5 + 0.02), g_h + u_h * 0.5, sz_i * (jd * 0.49))), Vector3(0.18, u_h + 0.06, 0.22), Color.WHITE, 0.82)
+		for uy: float in [g_h + 0.10, g_h + u_h - 0.10]:
+			for sz: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, uy, sz * (jd * 0.5 + 0.03))), Vector3(jw + 0.18, 0.22, 0.20), Color.WHITE, 0.86)
+			for sx: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (jw * 0.5 + 0.03), uy, 0.0)), Vector3(0.20, 0.22, jd + 0.18), Color.WHITE, 0.86)
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				b.add_strut_xf("dark_beam", xf, Vector3(sx * (jw * 0.48), g_h + u_h - 1.15, sz * (jd * 0.5 + 0.04)), Vector3(sx * (jw * 0.48 - 1.15), g_h + u_h - 0.12, sz * (jd * 0.5 + 0.04)), 0.15, 0.13)
+		# Upper storey recessed mullioned shuttered windows on front, back & sides
+		var u_win_y := g_h + u_h * 0.52
+		for wx_s: float in [-1.0, 0.0, 1.0]:
+			_add_mullioned_window(b, glow_b, xf, Vector3(wx_s * jw * 0.28, u_win_y, jd * 0.5), 0.0, 0.92, 1.02, true)
+			_add_mullioned_window(b, glow_b, xf, Vector3(wx_s * jw * 0.28, u_win_y, -jd * 0.5), PI, 0.92, 1.02, true)
+		_add_mullioned_window(b, glow_b, xf, Vector3(jw * 0.5, u_win_y, 0.0), PI * 0.5, 0.92, 1.02, true)
+		_add_mullioned_window(b, glow_b, xf, Vector3(-jw * 0.5, u_win_y, 0.0), -PI * 0.5, 0.92, 1.02, true)
 		roof_base_y = wall_h
 		roof_w = jw
 		roof_d = jd
 
-	# 4. Steep overhanging gable roof + ridge beam.
-	b.add_gable_roof(roof_preset, plaster_preset, Vector3(cx, base_y + roof_base_y, cz), roof_w, roof_d, roof_h, 0.65, yaw)
-	b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, roof_base_y + roof_h + 0.06, 0.0)), Vector3(0.24, 0.24, roof_d + 1.4), Color.WHITE, 0.95)
+	# 4. Deep overhanging gable roof (+0.72 m eaves!) with exposed bargeboards, rafter tails & gable trusses.
+	b.add_gable_roof(roof_preset, plaster_preset, Vector3(cx, base_y + roof_base_y, cz), roof_w, roof_d, roof_h, 0.72, yaw)
 
-	# 5. Tall tapered stone chimney stack.
+	# 5. Stepped stone hearth chimney stack with weathered shoulder collar & iron rain hood.
 	if has_chimney:
-		var ch_h := roof_base_y + roof_h + 1.6
-		var ch_pos := Vector3(w * 0.34, ch_h * 0.5 - 0.4, -d * 0.30)
-		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, ch_pos), Vector3(1.15, ch_h + 0.8, 1.15), Color(0.92, 0.90, 0.88), 0.72)
-		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_pos.x, ch_h + 0.12, ch_pos.z)), Vector3(1.38, 0.26, 1.38), Color.WHITE, 0.92)
+		var ch_h := roof_base_y + roof_h + 1.65
+		var ch_x := w * 0.34
+		var ch_z := -d * 0.30
+		var low_h := minf(3.2, ch_h * 0.48)
+		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h * 0.5 - 0.8, ch_z)), Vector3(1.48, low_h + 1.6, 1.42), Color(0.92, 0.90, 0.86), 0.66)
+		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h + 0.08, ch_z)), Vector3(1.56, 0.22, 1.50), Color.WHITE, 0.82)
+		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, low_h + (ch_h - low_h) * 0.5, ch_z)), Vector3(1.10, ch_h - low_h, 1.10), Color(0.90, 0.88, 0.86), 0.76)
+		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.08, ch_z)), Vector3(1.36, 0.24, 1.36), Color.WHITE, 0.92)
+		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.30, ch_z)), Vector3(1.20, 0.20, 1.20), Color(0.95, 0.93, 0.90), 0.95)
+		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(ch_x, ch_h + 0.58, ch_z)), Vector3(0.96, 0.08, 0.96), Color.WHITE, 0.95)
 
-	# 6. Optional covered timber porch with stone steps, hanging iron bracket & brass sign.
+	# 6. Grounded medieval life details beside plaster dwellings: firewood stack & water barrel!
+	if is_plaster_house:
+		# Stacked split firewood neatly tucked under the -X side eave on a stone curb
+		var fw_x := -w * 0.5 - 0.42
+		var fw_z := d * 0.18
+		b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(fw_x, -0.35, fw_z)), Vector3(0.84, 0.90, 2.05), Color(0.92, 0.90, 0.86), 0.58)
+		for row_i in 3:
+			for log_i in 4:
+				var ly_w := 0.22 + float(row_i) * 0.20
+				var lz_w := fw_z - 0.64 + float(log_i) * 0.42 + (0.08 if row_i % 2 == 1 else 0.0)
+				b.add_box_xf("oak_timber" if (row_i + log_i) % 2 == 0 else "dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(fw_x, ly_w, lz_w)), Vector3(0.68, 0.17, 0.22), Color(0.86, 0.78, 0.68), 0.74)
+		# Oak rainwater cask with forged-iron hoops beside the front doorway
+		var cask_p := Vector3(1.42, -0.15, d * 0.5 + 0.55)
+		b.add_cylinder("oak_timber", xf * cask_p, 0.34, 0.31, 0.96, 8, 0.0, 0.0, 0.0, Color(0.88, 0.80, 0.70))
+		b.add_cylinder("forged_iron", xf * (cask_p + Vector3(0.0, 0.20, 0.0)), 0.355, 0.355, 0.06, 8)
+		b.add_cylinder("forged_iron", xf * (cask_p + Vector3(0.0, 0.72, 0.0)), 0.34, 0.34, 0.06, 8)
+
+	# 7. Optional covered timber porch with stone steps, hanging iron bracket & brass sign.
 	if has_porch:
 		var pd := 2.4
 		var pz := d * 0.5 + pd * 0.5
 		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.55, pz)), Vector3(w * 0.58, 1.10, pd + 0.3), Color.WHITE, 0.60)
 		for sx: float in [-1.0, 1.0]:
-			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.25), 1.45, d * 0.5 + pd - 0.2)), Vector3(0.22, 2.9, 0.22), Color.WHITE, 0.72)
-		b.add_box_xf(roof_preset, xf * Transform3D(Basis.from_euler(Vector3(0.24, 0.0, 0.0)), Vector3(0.0, 2.88, pz + 0.1)), Vector3(w * 0.62, 0.22, pd + 0.7), Color.WHITE, 0.88)
+			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.25), 1.45, d * 0.5 + pd - 0.2)), Vector3(0.24, 2.9, 0.24), Color.WHITE, 0.72)
+			b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.25), 2.15, d * 0.5 + pd - 0.2), Vector3(sx * (w * 0.25 - 0.65), 2.75, d * 0.5 + pd - 0.2), 0.14, 0.14)
+		b.add_box_xf(roof_preset, xf * Transform3D(Basis.from_euler(Vector3(0.24, 0.0, 0.0)), Vector3(0.0, 2.88, pz + 0.1)), Vector3(w * 0.64, 0.22, pd + 0.8), Color.WHITE, 0.88)
 		# Hanging tavern sign arm & brass sign plaque
 		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(w * 0.25 + 0.55, 2.55, d * 0.5 + pd - 0.2)), Vector3(1.1, 0.08, 0.08), Color.WHITE, 1.0)
 		b.add_box_xf("polished_brass", xf * Transform3D(Basis.IDENTITY, Vector3(w * 0.25 + 0.72, 2.12, d * 0.5 + pd - 0.2)), Vector3(0.74, 0.58, 0.08), Color.WHITE, 1.0)
@@ -1632,14 +1804,24 @@ func build_all_architecture(
 ) -> Dictionary:
 	var b := _MaterialBatcher.new()
 	var glow_b := _MaterialBatcher.new()
-	var glow_mat := StandardMaterial3D.new()
-	glow_mat.vertex_color_use_as_albedo = true
-	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	glow_mat.emission_enabled = true
-	glow_mat.emission = Color(1.0, 0.72, 0.30)
-	glow_mat.emission_energy_multiplier = 2.2
-	glow_b.mat_overrides["window_glow"] = glow_mat
-	glow_b.mat_overrides["ember_glow"] = glow_mat
+	# Soft warm leaded-glass window material (PBR-lit amber glass with gentle interior hearthlight,
+	# NOT a flat unshaded neon-yellow sticker!)
+	var window_mat := StandardMaterial3D.new()
+	window_mat.vertex_color_use_as_albedo = true
+	window_mat.albedo_color = Color(0.28, 0.22, 0.15)
+	window_mat.roughness = 0.20
+	window_mat.metallic = 0.08
+	window_mat.emission_enabled = true
+	window_mat.emission = Color(0.92, 0.64, 0.28)
+	window_mat.emission_energy_multiplier = 0.62
+	var ember_mat := StandardMaterial3D.new()
+	ember_mat.vertex_color_use_as_albedo = true
+	ember_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ember_mat.emission_enabled = true
+	ember_mat.emission = Color(1.0, 0.64, 0.22)
+	ember_mat.emission_energy_multiplier = 2.2
+	glow_b.mat_overrides["window_glow"] = window_mat
+	glow_b.mat_overrides["ember_glow"] = ember_mat
 
 	var col_body: StaticBody3D = null
 	if col_root != null:
@@ -1751,20 +1933,23 @@ func _build_smithy(b: _MaterialBatcher, col_body: StaticBody3D, glow_b: _Materia
 
 	# Stone forge apron anchored -2.6 m deep.
 	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -fh * 0.5, 0.0)), Vector3(10.2, fh, 7.4), Color.WHITE, 0.54)
-	# Back stone furnace wall & tall tapered dressed-ashlar chimney!
+	# Back stone furnace wall & tall stepped dressed-ashlar chimney!
 	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 1.9, -2.4)), Vector3(4.2, 3.8, 1.9), Color.WHITE, 0.65)
 	b.add_box_xf("cobble_stone", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 4.6, -2.5)), Vector3(2.2, 3.4, 1.7), Color.WHITE, 0.78)
+	b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 6.42, -2.5)), Vector3(2.55, 0.26, 2.02), Color.WHITE, 0.90)
 	# Glowing forge hearth bed + ember light
 	glow_b.add_box_xf("ember_glow", xf * Transform3D(Basis.IDENTITY, Vector3(-2.6, 1.15, -1.45)), Vector3(1.5, 0.45, 0.85), Color(1.0, 0.44, 0.12), 1.0)
 	var hearth_w := xf * Vector3(-2.6, 1.55, -1.1)
 	fire_sources.append(hearth_w)
 	light_specs.append({"pos": hearth_w, "color": Color(1.0, 0.52, 0.18), "energy": 2.8, "range": 9.0, "shadow": true})
 
-	# Heavy oak timber shed posts & pitched slate forge canopy
+	# Heavy oak timber shed posts with diagonal knee-braces & pitched slate forge canopy
 	for sx: float in [-4.5, 0.0, 4.5]:
 		for sz: float in [-3.1, 3.1]:
 			b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(sx, 1.9, sz)), Vector3(0.32, 3.8, 0.32), Color.WHITE, 0.68)
-	b.add_gable_roof("roof_slate", "oak_timber", Vector3(cx, base_y + 3.6, cz), 7.6, 10.2, 2.5, 0.55, yaw + PI * 0.5)
+			if absf(sx) > 1.0:
+				b.add_strut_xf("dark_beam", xf, Vector3(sx, 2.75, sz), Vector3(sx - signf(sx) * 0.95, 3.55, sz), 0.16, 0.16)
+	b.add_gable_roof("roof_slate", "oak_timber", Vector3(cx, base_y + 3.6, cz), 7.6, 10.2, 2.5, 0.68, yaw + PI * 0.5)
 
 	# Forged-iron anvil on cylindrical oak stump + stone quenching trough + weapon rack
 	b.add_cylinder("oak_timber", xf * Vector3(1.2, 0.0, 0.6), 0.42, 0.38, 0.72, 8)
@@ -2010,15 +2195,29 @@ func _build_watermill_and_jetty(
 	var found_bot := minf(min_y - 3.0, -4.5)
 	var fh := base_y - found_bot
 
-	# 1. Mill-house grounded deep into riverbank (-3.0 m below grade).
+	# 1. Mill-house grounded deep into riverbank (-3.0 m below grade) with half-timber upper storey & shuttered windows.
+	var mill_xf := Transform3D(Basis.IDENTITY, Vector3(mx, base_y, mz))
 	b.add_box("cobble_stone", Vector3(mx, (base_y + found_bot) * 0.5, mz), Vector3(9.6, fh, 8.2), 0.0, Color.WHITE, 0.55)
 	b.add_box("dressed_ashlar", Vector3(mx, base_y + 1.4, mz), Vector3(9.4, 2.8, 8.0), 0.0, Color.WHITE, 0.72)
-	b.add_box("plaster_cream", Vector3(mx, base_y + 4.1, mz), Vector3(9.8, 2.7, 8.4), 0.0, Color.WHITE, 0.80)
-	for sx: float in [-4.8, 0.0, 4.8]:
-		for sz: float in [-4.15, 4.15]:
-			b.add_box("dark_beam", Vector3(mx + sx, base_y + 4.1, mz + sz), Vector3(0.26, 2.75, 0.22))
-	b.add_gable_roof("roof_slate", "plaster_cream", Vector3(mx, base_y + 5.45, mz), 9.8, 8.4, 3.3, 0.65, 0.0)
-	glow_b.add_box("window_glow", Vector3(mx + 4.92, base_y + 4.1, mz), Vector3(0.12, 0.95, 0.85), 0.0, Color(1.0, 0.82, 0.44), 1.0)
+	b.add_box("plaster_cream", Vector3(mx, base_y + 4.15, mz), Vector3(9.8, 2.7, 8.4), 0.0, Color.WHITE, 0.80)
+	for sx: float in [-4.8, -2.4, 0.0, 2.4, 4.8]:
+		for sz: float in [-4.22, 4.22]:
+			b.add_box("dark_beam", Vector3(mx + sx, base_y + 4.15, mz + sz), Vector3(0.24, 2.75, 0.18))
+	for my_g: float in [base_y + 2.88, base_y + 5.38]:
+		for sz: float in [-4.24, 4.24]:
+			b.add_box("dark_beam", Vector3(mx, my_g, mz + sz), Vector3(10.0, 0.22, 0.20))
+		for sx: float in [-4.94, 4.94]:
+			b.add_box("dark_beam", Vector3(mx + sx, my_g, mz), Vector3(0.20, 0.22, 8.6))
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			b.add_strut_xf("dark_beam", mill_xf, Vector3(sx * 4.78, 4.15, sz * 4.24), Vector3(sx * 3.72, 5.36, sz * 4.24), 0.15, 0.14)
+	b.add_gable_roof("roof_slate", "plaster_cream", Vector3(mx, base_y + 5.5, mz), 9.8, 8.4, 3.3, 0.72, 0.0)
+	_add_mullioned_window(b, glow_b, mill_xf, Vector3(4.9, 4.15, 0.0), PI * 0.5, 0.96, 1.06, true)
+	_add_mullioned_window(b, glow_b, mill_xf, Vector3(0.0, 4.15, 4.2), 0.0, 0.96, 1.06, true)
+	_add_mullioned_window(b, glow_b, mill_xf, Vector3(0.0, 4.15, -4.2), PI, 0.96, 1.06, true)
+	# Oak mill doorway on north-east shore approach
+	b.add_box_xf("oak_timber", mill_xf * Transform3D(Basis.IDENTITY, Vector3(-1.8, 1.2, 4.06)), Vector3(1.36, 2.30, 0.16), Color(0.84, 0.76, 0.66), 0.74)
+	b.add_box_xf("dark_beam", mill_xf * Transform3D(Basis.IDENTITY, Vector3(-1.8, 2.42, 4.10)), Vector3(1.74, 0.22, 0.24), Color.WHITE, 0.85)
 	# Timber flume chute projecting east toward the paddlewheel
 	b.add_box("oak_timber", Vector3(mx + 5.6, WATER_LEVEL + 1.85, mz), Vector3(2.8, 0.55, 1.35))
 
@@ -2339,14 +2538,30 @@ func rebuild_dynamic_granary(granary_root: Node3D, col_body: StaticBody3D, state
 		b.mat_overrides["ember_bed"] = glow_mat
 		b.add_cylinder("ember_bed", Vector3(cx, base_y + 0.55, cz), 1.85, 0.45, 0.42, 8)
 	else:
-		# Intact raised Tithe Granary with timber walls, overhanging thatch gable & hoist beam
-		b.add_box_xf("plaster_ochre", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.0, 0.0)), Vector3(w, 4.0, d))
-		for sx: float in [-1.0, 0.0, 1.0]:
+		# Intact raised Tithe Granary with dressed-stone lower plinth, half-timber framing, overhanging thatch gable & hoist beam
+		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.52, 0.0)), Vector3(w + 0.18, 1.04, d + 0.18), Color(0.96, 0.94, 0.89), 0.68)
+		b.add_box_xf("plaster_ochre", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.52, 0.0)), Vector3(w, 2.96, d))
+		for sx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 			for sz: float in [-1.0, 1.0]:
-				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.48), 2.0, sz * (d * 0.5 + 0.02))), Vector3(0.28, 4.05, 0.20))
-		b.add_gable_roof("roof_thatch", "oak_timber", Vector3(cx, base_y + 4.0, cz), w, d, 3.2, 0.72, yaw)
+				if sz > 0.0 and absf(sx) < 0.1:
+					continue
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.49), 2.52, sz * (d * 0.5 + 0.03))), Vector3(0.24, 3.04, 0.18))
+		for gy_g: float in [1.08, 3.90]:
+			for sz: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, gy_g, sz * (d * 0.5 + 0.04))), Vector3(w + 0.22, 0.22, 0.20))
+			for sx: float in [-1.0, 1.0]:
+				b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(sx * (w * 0.5 + 0.04), gy_g, 0.0)), Vector3(0.20, 0.22, d + 0.22))
+		for sx: float in [-1.0, 1.0]:
+			for sz: float in [-1.0, 1.0]:
+				b.add_strut_xf("dark_beam", xf, Vector3(sx * (w * 0.48), 2.75, sz * (d * 0.5 + 0.04)), Vector3(sx * (w * 0.48 - 1.1), 3.88, sz * (d * 0.5 + 0.04)), 0.16, 0.14)
+		b.add_gable_roof("roof_thatch", "plaster_ochre", Vector3(cx, base_y + 4.0, cz), w, d, 3.2, 0.74, yaw)
 		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 5.4, d * 0.5 + 0.95)), Vector3(0.24, 0.24, 2.2))
+		# Heavy oak double barn doors + stone doorstep + loft hatch shutters
+		b.add_box_xf("dressed_ashlar", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, -0.35, d * 0.5 + 0.45)), Vector3(2.45, 0.92, 1.05))
 		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.25, d * 0.5 + 0.06)), Vector3(1.85, 2.5, 0.16))
+		b.add_box_xf("dark_beam", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 2.58, d * 0.5 + 0.10)), Vector3(2.25, 0.24, 0.24))
+		b.add_box_xf("oak_timber", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 4.75, d * 0.5 + 0.08)), Vector3(1.15, 1.15, 0.14))
+		b.add_box_xf("forged_iron", xf * Transform3D(Basis.IDENTITY, Vector3(0.0, 1.25, d * 0.5 + 0.15)), Vector3(1.75, 0.08, 0.04))
 		if resupplied:
 			# Golden grain sacks & crimson harvest relief banners outside granary yard!
 			for s_i in 5:
