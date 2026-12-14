@@ -55,6 +55,8 @@ const DEFAULT_POOL_UI_SIZE := 8
 const SILENT_DB := -80.0
 const MIN_LINEAR_GAIN := 0.0001
 const MAX_HISTORY_PER_SLOT := 128
+const DEFAULT_AMBIENCE_DB := -15.0
+const DEFAULT_CUE_COOLDOWN_SEC := 0.14
 
 ## Known semantic coverage already satisfied by legacy game/audio/sounds.json entries
 ## (mirrors tools/audio_audit/audio_audit.py EXISTING_SEMANTIC_COVERS).
@@ -81,8 +83,11 @@ var asset_base_dir: String = DEFAULT_ASSET_DIR
 var override_asset_dir: String = ""
 var pool_3d_size: int = DEFAULT_POOL_3D_SIZE
 var pool_ui_size: int = DEFAULT_POOL_UI_SIZE
+var cue_cooldown_sec: float = DEFAULT_CUE_COOLDOWN_SEC
+var enforce_cue_cooldown_in_headless: bool = false
 
 var _initialized: bool = false
+var _last_cue_play_ms: Dictionary = {}    # StringName -> int ticks_msec
 var _entries: Dictionary = {}             # exact_name (StringName) -> Dictionary
 var _existing_order: Array[StringName] = []
 var _request_order: Array[StringName] = []
@@ -835,6 +840,20 @@ func pool_ui_count() -> int:
 	return _pool_ui.size()
 
 
+func _should_throttle_cue(cue: StringName) -> bool:
+	if cue_cooldown_sec <= 0.0 or cue == &"":
+		return false
+	if DisplayServer.get_name() == "headless" and not enforce_cue_cooldown_in_headless:
+		return false
+	var now_ms := Time.get_ticks_msec()
+	var min_gap_ms := int(round(cue_cooldown_sec * 1000.0))
+	var prev_ms := int(_last_cue_play_ms.get(cue, -1000000))
+	if now_ms - prev_ms < min_gap_ms:
+		return true
+	_last_cue_play_ms[cue] = now_ms
+	return false
+
+
 ## Plays a 3D spatial sound cue from the bounded AudioStreamPlayer3D pool.
 func play_3d(
 	cue: StringName,
@@ -852,6 +871,24 @@ func play_3d(
 	var info := resolve_stream_info(cue, seed, slot, sseq)
 	var stream: AudioStream = info["stream"]
 	var safe_bus := _normalize_bus(bus)
+	if _should_throttle_cue(cue):
+		return {
+			"ok": stream != null,
+			"mode": &"3d",
+			"cue": cue,
+			"resolved_name": info["resolved_name"],
+			"source": info["source"],
+			"path": info["path"],
+			"bus": safe_bus,
+			"pos": pos,
+			"slot": slot,
+			"slot_seq": sseq,
+			"player_index": -1,
+			"playing": false,
+			"throttled": true,
+			"caption_emitted": false,
+			"stream": stream,
+		}
 	var p_idx := _acquire_3d_player()
 	var p := _pool_3d[p_idx]
 	p.stop()
@@ -906,6 +943,23 @@ func play_ui(
 	var info := resolve_stream_info(cue, seed, slot, sseq)
 	var stream: AudioStream = info["stream"]
 	var safe_bus := _normalize_bus(bus)
+	if _should_throttle_cue(cue):
+		return {
+			"ok": stream != null,
+			"mode": &"ui",
+			"cue": cue,
+			"resolved_name": info["resolved_name"],
+			"source": info["source"],
+			"path": info["path"],
+			"bus": safe_bus,
+			"slot": slot,
+			"slot_seq": sseq,
+			"player_index": -1,
+			"playing": false,
+			"throttled": true,
+			"caption_emitted": false,
+			"stream": stream,
+		}
 	var p_idx := _acquire_ui_player()
 	var p := _pool_ui[p_idx]
 	p.stop()
@@ -1018,11 +1072,11 @@ func set_ambience(
 	fade_sec: float = 2.0,
 	seed: int = 0,
 	slot: int = 0,
-	volume_db: float = -6.0
+	volume_db: float = DEFAULT_AMBIENCE_DB
 ) -> Dictionary:
 	_ensure_players()
 	ensure_buses()
-	var target_lin := db_to_linear(clampf(volume_db if is_finite(volume_db) else -6.0, SILENT_DB, 6.0))
+	var target_lin := db_to_linear(clampf(volume_db if is_finite(volume_db) else DEFAULT_AMBIENCE_DB, SILENT_DB, 6.0))
 	var rate := 1.0 / maxf(0.05, fade_sec if is_finite(fade_sec) else 2.0)
 
 	if cue == &"":

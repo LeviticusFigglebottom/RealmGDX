@@ -178,6 +178,8 @@ func apply_session_config(cfg: Dictionary) -> void:
 		_initial_load_path = cfg_load
 	if cfg.has("enable_autosave"):
 		enable_autosave = bool(cfg["enable_autosave"])
+	if cfg.has("show_legacy_kiosk_props"):
+		show_legacy_kiosk_props = bool(cfg["show_legacy_kiosk_props"])
 	var cfg_theme := String(cfg.get("theme_id", "")).strip_edges().to_lower()
 	if cfg_theme != "":
 		active_theme_id = cfg_theme
@@ -416,8 +418,9 @@ func _ready() -> void:
 
 	pillar_hub = _ValleyPillarHub.new()
 	pillar_hub.name = "ValleyPillarHub"
+	pillar_hub.visible = show_legacy_kiosk_props
 	add_child(pillar_hub)
-	pillar_hub.build_waystones(world, DisplayServer.get_name() != "headless")
+	pillar_hub.build_waystones(world, build_legacy_vis)
 
 	activity_stations = _ValleyActivityStations.new(valley_seed)
 	activity_stations.name = "ValleyActivityStations"
@@ -467,6 +470,20 @@ func _ready() -> void:
 		_run_test_sweep.call_deferred()
 	elif DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		call_deferred(&"_ensure_live_mouse_captured")
+
+
+func _ensure_live_mouse_captured() -> void:
+	if _torn_down or not _ready_done or _sweep_mode:
+		return
+	if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
+		player_ctrl.cam.make_current()
+	if DisplayServer.get_name() != "headless" and not _is_any_modal_open():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _can_recapture_live_mouse() -> bool:
+	return not _is_any_modal_open()
 
 
 func _exit_tree() -> void:
@@ -522,6 +539,8 @@ func prepare_for_teardown() -> void:
 	if pause_menu != null and is_instance_valid(pause_menu) and pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.disconnect(_on_pause_menu_visibility_changed)
 
+	if player_ctrl != null and is_instance_valid(player_ctrl):
+		player_ctrl.can_recapture_mouse = Callable()
 	if player_actor != null and is_instance_valid(player_actor) and player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.disconnect(_on_player_actor_executed)
 
@@ -774,7 +793,7 @@ func _mount_audio_stack() -> void:
 		session.attach_m9_m11_m13_audio(sound_bank, audio_bridge)
 
 	var init_biome := String(world.biome_id) if world != null else "temperate_meadow"
-	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5)
+	audio_bridge.set_biome_ambience(init_biome, 0.0 if is_automated_mode() else 1.5, SoundBank.DEFAULT_AMBIENCE_DB)
 
 
 func _mount_autosave() -> void:
@@ -990,13 +1009,20 @@ func _player_atlas_grid_coords() -> Vector2i:
 func _build_valley_music_context() -> Dictionary:
 	var in_combat := player_actor != null and is_instance_valid(player_actor) \
 		and player_actor.fsm != null and player_actor.fsm.is_attack()
+	var in_settlement := false
+	if not _in_dungeon:
+		if player_actor != null and is_instance_valid(player_actor) and world != null and world.anchors.has("green_centre"):
+			var centre_w := world.world_pos(Vector3(world.anchors.green_centre))
+			in_settlement = Vector2(player_actor.global_position.x - centre_w.x, player_actor.global_position.z - centre_w.z).length() <= 55.0
+		else:
+			in_settlement = true
 	return {
 		"in_combat": in_combat,
 		"threat": 0.85 if in_combat else (0.45 if _in_dungeon else 0.05),
 		"in_dungeon": _in_dungeon,
 		"in_dark_place": _dark_dread_override,
 		"in_tavern": false,
-		"in_settlement": false,
+		"in_settlement": in_settlement,
 	}
 
 
@@ -1076,7 +1102,17 @@ func _bind_hud_orchestrator() -> void:
 		"save_dir": _effective_saves_root(),
 		"manage_mouse_mode": false,
 	}
+	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
+		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
+	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
+		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
 	hud_orchestrator.bind_world(ctx)
+	if hud_orchestrator.acoustics_director != null and is_instance_valid(hud_orchestrator.acoustics_director):
+		hud_orchestrator.acoustics_director.suppress_procedural_audio_in_live_play = true
+	if hud_orchestrator.music_director != null and is_instance_valid(hud_orchestrator.music_director):
+		hud_orchestrator.music_director.suppress_procedural_stems_in_live_play = true
+	if hud_orchestrator.onboarding_overlay != null and is_instance_valid(hud_orchestrator.onboarding_overlay):
+		hud_orchestrator.onboarding_overlay.set_suppressed_reason(&"live_clean_start", true)
 	if hud_orchestrator.dev_console != null:
 		hud_orchestrator.dev_console.register_callback("on_tick", func(_delta: int, new_tick: int) -> void:
 			if session != null:
@@ -1201,18 +1237,30 @@ func _spawn_local_player() -> void:
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, RigParts.villager(), &"", 1001 + local_slot)
 	player_actor.slot = local_slot
+	if player_actor.rig != null:
+		player_actor.rig.scale = Vector3(1.26, 1.36, 1.26)
 	world.add_player_body(player_actor)
 
 	player_ctrl = PlayerController.new()
-	player_ctrl.cameras = DisplayServer.get_name() != "headless"
+	player_ctrl.cameras = true
 	add_child(player_ctrl)
 	player_ctrl.attach(player_actor, null, local_slot, {
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
 	})
+	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
+	player_ctrl.tp_height = 1.62
+	player_ctrl.tp_distance = 2.65
+	player_ctrl.tp_shoulder = 0.46
+	player_ctrl.tp_fov_offset = -4.0
+	player_ctrl.cam_pitch = -0.09
+	player_ctrl.set_view(&"tp")
+	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
+		player_ctrl.cam.make_current()
 	if not player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.connect(_on_player_actor_executed)
 	_apply_active_weapon_loadout_to_player(false)
+	call_deferred(&"_ensure_live_mouse_captured")
 
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.attach_actor(player_actor, "humanoid", "flesh", Callable(self, &"_resolve_valley_surface"))
@@ -1748,7 +1796,7 @@ func action_toggle_dungeon() -> void:
 	if _in_dungeon:
 		world.teleport_player(player_actor, world.dungeon_entrance_world())
 		if audio_bridge != null and is_instance_valid(audio_bridge):
-			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0)
+			audio_bridge.set_biome_ambience("dungeon", 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(true, false)
 		apply_live_weather_to_scene()
@@ -1764,7 +1812,7 @@ func action_toggle_dungeon() -> void:
 		var p := world.world_pos(Vector3(world.anchors.dungeon_portal))
 		world.teleport_player(player_actor, p + Vector3(-1.5, 0.3, 0.0))
 		if audio_bridge != null and is_instance_valid(audio_bridge):
-			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0)
+			audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.0, SoundBank.DEFAULT_AMBIENCE_DB)
 		if caption_strip != null and is_instance_valid(caption_strip):
 			caption_strip.set_dark_override(false, false)
 		apply_live_weather_to_scene()
@@ -1807,7 +1855,8 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	_spawn_local_player()
 	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 	if pillar_hub != null and is_instance_valid(pillar_hub):
-		pillar_hub.build_waystones(world, DisplayServer.get_name() != "headless")
+		pillar_hub.visible = show_legacy_kiosk_props
+		pillar_hub.build_waystones(world, build_legacy_vis)
 	if activity_stations != null and is_instance_valid(activity_stations):
 		activity_stations.close_station(false)
 		activity_stations.visible = show_legacy_kiosk_props
@@ -1832,7 +1881,7 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 	_sync_district_banner(true)
 	_sync_hud_weapon_bar()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
-		audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.2)
+		audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.2, SoundBank.DEFAULT_AMBIENCE_DB)
 	if caption_strip != null and is_instance_valid(caption_strip):
 		caption_strip.set_dark_override(false, false)
 	_refresh_orchestrator_context()
@@ -2003,49 +2052,50 @@ func action_context_interact() -> void:
 					_refresh_hud_if_dirty()
 				return
 
-		var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
-		var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
-		var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
-		var near_wild: Dictionary = wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}
-		var best_kind := ""
-		var best_id := ""
-		var best_dist := 9999.0
-		if not near_st.is_empty():
-			var d_st := float(near_st.get("distance_m", 999.0))
-			if d_st < best_dist:
-				best_dist = d_st
-				best_kind = "station"
-				best_id = String(near_st["id"])
-		if not near_ws.is_empty():
-			var d_ws := float(near_ws.get("distance_m", 999.0))
-			if d_ws < best_dist:
-				best_dist = d_ws
-				best_kind = "waystone"
-				best_id = String(near_ws["id"])
-		if not near_enc.is_empty():
-			var d_enc := float(near_enc.get("distance_m", 999.0))
-			if d_enc < best_dist:
-				best_dist = d_enc
-				best_kind = "road_encounter"
-				best_id = String(near_enc["id"])
-		if not near_wild.is_empty():
-			var d_wild := float(near_wild.get("distance_m", 999.0))
-			if d_wild < best_dist:
-				best_dist = d_wild
-				best_kind = "wilderness_site"
-				best_id = String(near_wild["id"])
-		if best_kind == "station":
-			action_open_activity_station(best_id)
-			return
-		if best_kind == "waystone":
-			action_interact_waystone(best_id, true)
-			return
-		if best_kind == "road_encounter":
-			action_open_road_encounter(best_id)
-			return
-		if best_kind == "wilderness_site":
-			action_open_wilderness_site(best_id)
-			return
+		if show_legacy_kiosk_props:
+			var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
+			var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
+			var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
+			var near_wild: Dictionary = wilderness_sites.find_nearest_site(pos, ValleyWildernessSites.INTERACT_RADIUS_M) if (wilderness_sites != null and is_instance_valid(wilderness_sites)) else {}
+			var best_kind := ""
+			var best_id := ""
+			var best_dist := 9999.0
+			if not near_st.is_empty():
+				var d_st := float(near_st.get("distance_m", 999.0))
+				if d_st < best_dist:
+					best_dist = d_st
+					best_kind = "station"
+					best_id = String(near_st["id"])
+			if not near_ws.is_empty():
+				var d_ws := float(near_ws.get("distance_m", 999.0))
+				if d_ws < best_dist:
+					best_dist = d_ws
+					best_kind = "waystone"
+					best_id = String(near_ws["id"])
+			if not near_enc.is_empty():
+				var d_enc := float(near_enc.get("distance_m", 999.0))
+				if d_enc < best_dist:
+					best_dist = d_enc
+					best_kind = "road_encounter"
+					best_id = String(near_enc["id"])
+			if not near_wild.is_empty():
+				var d_wild := float(near_wild.get("distance_m", 999.0))
+				if d_wild < best_dist:
+					best_dist = d_wild
+					best_kind = "wilderness_site"
+					best_id = String(near_wild["id"])
+			if best_kind == "station":
+				action_open_activity_station(best_id)
+				return
+			if best_kind == "waystone":
+				action_interact_waystone(best_id, true)
+				return
+			if best_kind == "road_encounter":
+				action_open_road_encounter(best_id)
+				return
+			if best_kind == "wilderness_site":
+				action_open_wilderness_site(best_id)
+				return
 	var tavern_w := world.world_pos(Vector3(world.anchors.tavern_door))
 	var smithy_w := world.world_pos(Vector3(world.anchors.smithy_yard))
 	var portal_w := world.world_pos(Vector3(world.anchors.dungeon_portal))
@@ -2418,10 +2468,16 @@ func _sync_hud_weapon_bar() -> void:
 func _player_aim_ray() -> Dictionary:
 	if player_ctrl != null and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
 		var cam := player_ctrl.cam
-		return {
-			"origin": cam.global_position,
-			"forward": (-cam.global_basis.z).normalized(),
-		}
+		var has_actor := player_actor != null and is_instance_valid(player_actor)
+		var cam_stale := has_actor and cam.global_position.distance_to(player_actor.global_position) > 4.5
+		if not cam_stale:
+			var aim_origin := cam.global_position
+			if has_actor and player_ctrl.view == &"tp":
+				aim_origin = player_actor.global_position + Vector3(0.0, 1.45, 0.0)
+			return {
+				"origin": aim_origin,
+				"forward": (-cam.global_basis.z).normalized(),
+			}
 	if player_actor != null and is_instance_valid(player_actor):
 		var fy := player_actor.face_yaw
 		var pitch := player_actor.aim_pitch

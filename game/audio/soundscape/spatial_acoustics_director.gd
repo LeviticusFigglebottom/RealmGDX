@@ -166,6 +166,11 @@ var override_asset_dir: String = ""
 var allow_studio_aliases: bool = false
 var caption_cooldown_s: float = DEFAULT_CAPTION_COOLDOWN_S
 var auto_tick: bool = true
+var suppress_procedural_audio_in_live_play: bool = false:
+	set(v):
+		suppress_procedural_audio_in_live_play = v
+		if v:
+			_silence_procedural_players()
 
 var _synth: BiomeSoundscapeSynth = null
 var _sound_bank: SoundBank = null
@@ -181,11 +186,13 @@ var _lpf_fx: AudioEffectLowPassFilter = null
 # Multi-layer AudioStreamPlayer fleet
 var _bed_players: Array[AudioStreamPlayer] = []       # 2 A/B crossfade biome bed players
 var _bed_layers: Array[StringName] = [&"", &""]
+var _bed_sources: Array[String] = ["", ""]
 var _bed_gains: Array[float] = [0.0, 0.0]
 var _bed_targets: Array[float] = [0.0, 0.0]
 var _bed_active_idx: int = 0
 
 var _overlay_players: Dictionary = {}                 # layer_id (StringName) -> AudioStreamPlayer
+var _overlay_sources: Dictionary = {}                 # layer_id (StringName) -> String ("disk" | "procedural")
 var _overlay_gains: Dictionary = {}                   # layer_id (StringName) -> float current linear
 var _overlay_targets: Dictionary = {}                 # layer_id (StringName) -> float target linear
 
@@ -307,9 +314,11 @@ func teardown(free_children: bool = true) -> void:
 		_overlay_players.clear()
 
 	_bed_layers = [&"", &""]
+	_bed_sources = ["", ""]
 	_bed_gains = [0.0, 0.0]
 	_bed_targets = [0.0, 0.0]
 	_bed_active_idx = 0
+	_overlay_sources.clear()
 	_overlay_gains.clear()
 	_overlay_targets.clear()
 	_caption_strips.clear()
@@ -833,6 +842,24 @@ func set_environment(
 	}
 
 
+func set_live_synth_muted(muted: bool) -> void:
+	suppress_procedural_audio_in_live_play = muted
+
+
+func _silence_procedural_players() -> void:
+	for i in _bed_players.size():
+		var p := _bed_players[i]
+		if is_instance_valid(p) and i < _bed_sources.size() and _bed_sources[i] == "procedural":
+			p.stop()
+			p.volume_db = SILENT_DB
+	for lid_v: Variant in _overlay_players.keys():
+		var lid := lid_v as StringName
+		var op := _overlay_players[lid] as AudioStreamPlayer
+		if is_instance_valid(op) and String(_overlay_sources.get(lid, "procedural")) == "procedural":
+			op.stop()
+			op.volume_db = SILENT_DB
+
+
 func _switch_biome_bed(bed_family: StringName) -> void:
 	var synth := get_synth()
 	var res := synth.resolve_layer_stream(
@@ -844,16 +871,19 @@ func _switch_biome_bed(bed_family: StringName) -> void:
 		allow_studio_aliases
 	)
 	var st := res.get("stream", null) as AudioStream
+	var src := String(res.get("source", "procedural"))
 	var next_idx := 1 - _bed_active_idx
 	_bed_active_idx = next_idx
 	_bed_layers[next_idx] = bed_family
+	_bed_sources[next_idx] = src
 	var p := _bed_players[next_idx]
 	p.stop()
 	p.bus = SoundBank.BUS_AMBIENCE
 	p.stream = st
 	_bed_gains[next_idx] = 0.0
 	p.volume_db = SILENT_DB
-	if p.is_inside_tree() and st != null:
+	var mute_proc := suppress_procedural_audio_in_live_play and src == "procedural"
+	if p.is_inside_tree() and st != null and not mute_proc:
 		p.play()
 
 
@@ -871,8 +901,14 @@ func _set_overlay_target(layer_id: StringName, target_gain: float) -> void:
 				override_asset_dir,
 				allow_studio_aliases
 			)
+			_overlay_sources[layer_id] = String(res.get("source", "procedural"))
 			p.stream = res.get("stream", null) as AudioStream
-		if is_instance_valid(p) and p.is_inside_tree() and p.stream != null and not p.playing:
+		var mute_proc := suppress_procedural_audio_in_live_play and String(_overlay_sources.get(layer_id, "procedural")) == "procedural"
+		if mute_proc and is_instance_valid(p):
+			if p.playing:
+				p.stop()
+			p.volume_db = SILENT_DB
+		elif is_instance_valid(p) and p.is_inside_tree() and p.stream != null and not p.playing:
 			p.play()
 
 
@@ -893,9 +929,10 @@ func tick(delta: float) -> void:
 			continue
 		var nxt := move_toward(float(_bed_gains[i]), float(_bed_targets[i]), step)
 		_bed_gains[i] = nxt
-		if nxt <= MIN_LINEAR_GAIN:
+		var mute_bed := suppress_procedural_audio_in_live_play and i < _bed_sources.size() and _bed_sources[i] == "procedural"
+		if mute_bed or nxt <= MIN_LINEAR_GAIN:
 			p.volume_db = SILENT_DB
-			if p.playing and float(_bed_targets[i]) <= MIN_LINEAR_GAIN:
+			if p.playing and (mute_bed or float(_bed_targets[i]) <= MIN_LINEAR_GAIN):
 				p.stop()
 		else:
 			p.volume_db = linear_to_db(nxt)
@@ -910,9 +947,10 @@ func tick(delta: float) -> void:
 		var want := float(_overlay_targets.get(lid, 0.0))
 		var nxt := move_toward(cur, want, step)
 		_overlay_gains[lid] = nxt
-		if nxt <= MIN_LINEAR_GAIN:
+		var mute_ov := suppress_procedural_audio_in_live_play and String(_overlay_sources.get(lid, "procedural")) == "procedural"
+		if mute_ov or nxt <= MIN_LINEAR_GAIN:
 			p.volume_db = SILENT_DB
-			if p.playing and want <= MIN_LINEAR_GAIN:
+			if p.playing and (mute_ov or want <= MIN_LINEAR_GAIN):
 				p.stop()
 		else:
 			p.volume_db = linear_to_db(nxt)
