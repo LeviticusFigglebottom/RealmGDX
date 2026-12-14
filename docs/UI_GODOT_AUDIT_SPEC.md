@@ -100,9 +100,9 @@ Format: how it is built, what is wrong (with file:line and pattern letters), reg
 
 **S03 Load Journey.** Built: full-rect `PanelContainer` (`main_menu.gd:2658`) with a scroll list (`:2698`). Wrong: full screen (P2). Register regal; the window is the player's chronicle, a leather-bound book. Target: `journey.html` load panel, max 1040 × 760 du centred; each save as a row with a thumbnail slot (16:9, 160 × 90 du), journey name, origin, in-game date, real date, play time; Load as primary; Delete needs a confirm dialog.
 
-**S04 Settings.** Built twice. Title: full-rect panel (`main_menu.gd:3160`) with a tab bar (`:3220-3237`; the comment says 4 tabs, the file header says 5) and pref rows driven by `client_prefs.json` (sliders 150 du `:3504`, option buttons 180 du `:3545`). In game: an inline view inside the pause column with quality, master volume, music volume, FOV and text scale (`valley_pause_menu.gd:225-305`), on a `StyleBoxFlat` card (`:493`). Wrong: two UIs for one set of prefs (P7); the in-game one is missing controls, audio buses, accessibility and keybinds; full screen at the title (P2). Register regal, skin `settings_ledger`. Target: `pause.html` settings tabs, one `SettingsPanel` scene used by both callers: max 1040 × 760 du centred; tabs Display & Graphics, Audio, Controls, Accessibility, Gameplay; rows label (left, 360 du) + control (right); a live preview strip for text size and caption style on the Accessibility tab.
+**S04 Settings.** Built twice. Title: full-rect panel (`main_menu.gd:3160`) with a tab bar (`:3220-3237`; the comment says 4 tabs, the file header says 5) and pref rows driven by `client_prefs.json` (sliders 150 du `:3504`, option buttons 180 du `:3545`). In game: an inline view inside the pause column with quality, master volume, music volume, FOV and text scale (`valley_pause_menu.gd:225-305`), on a `StyleBoxFlat` card (`:493`). Wrong: two UIs for one set of prefs (P7); the in-game one is missing controls, audio buses, accessibility and keybinds; full screen at the title (P2). Register regal, skin `menu_gilt`. Target: `pause.html` settings tabs, one `SettingsPanel` scene used by both callers: max 1040 × 760 du centred; tabs Display & Graphics, Audio, Controls, Accessibility, Gameplay; rows label (left, 360 du) + control (right); a live preview strip for text size and caption style on the Accessibility tab.
 
-**S05 Pause menu.** Built: `CanvasLayer` layer 40 (`valley_pause_menu.gd:51`), full-rect dim `ColorRect` (`:80-83`), `CenterContainer` with a column panel whose stylebox is `StyleBoxEmpty` (`:488-492`), title "The Living Valley" 28/34 du (`:516`), italic status line, buttons 38-44 du tall, width 360-460 du (`:504`). Wrong: buttons float on the dimmed world with no material (P4 inverse: skin theme set, then overridden with an empty box); `compact` is decided by `vh <= 760 or vw <= 1320` (`:478`) but `vh` is always 900 under `canvas_items`, so the compact branch only fires on 16:10 or narrower; settings view is the partial copy above. Register regal, skin `pause_parchment`. Target: `pause.html`. Left-anchored column 400 du wide, full canvas height minus SAFE, as a candle-lit parchment banner hanging from an iron rod (`pause_parchment`), over a 45% dim of the world (the world stays readable on the right). Items: Resume, Journal, Map, Settings, Save, Load, Quit to Title. Location, date and time as a small header. Settings opens the shared panel to the right of the column.
+**S05 Pause menu.** Built: `CanvasLayer` layer 40 (`valley_pause_menu.gd:51`), full-rect dim `ColorRect` (`:80-83`), `CenterContainer` with a column panel whose stylebox is `StyleBoxEmpty` (`:488-492`), title "The Living Valley" 28/34 du (`:516`), italic status line, buttons 38-44 du tall, width 360-460 du (`:504`). Wrong: buttons float on the dimmed world with no material (P4 inverse: skin theme set, then overridden with an empty box); `compact` is decided by `vh <= 760 or vw <= 1320` (`:478`) but `vh` is always 900 under `canvas_items`, so the compact branch only fires on 16:10 or narrower; settings view is the partial copy above. Register regal, skin `menu_gilt`. Target: `pause.html`. Left-anchored column 400 du wide, full canvas height minus SAFE, as a carved gilt arch on velvet (`menu_gilt`, §2.4), over a 45% dim of the world (the world stays readable on the right). Items: Resume, Journal, Map, Settings, Save, Load, Quit to Title. Location, date and time as a small header. Settings opens the shared panel to the right of the column.
 
 **S06 Gameplay HUD.** Built: `ValleyHUD extends CanvasLayer` (`valley_hud.gd:2`), layer 15 (`:103`), every widget a raw child of the layer with top-left anchors and an explicit position each pass (P1):
 - compass ribbon 320-440 × 28 du at y = 14 (`:1052-1058`);
@@ -116,7 +116,7 @@ Wrong: P1, P3 (top pad 14 du = 11 px at 720p), P4, P5, P7. No crosshair (the inn
 
 **S07 Captions.** Built: full-rect `Control` on its own layer 25 (`living_valley.gd:778-787`); one `PanelContainer` placed by hand (`caption_strip.gd:233-271`), width `clampf(vs.x * 0.48, 380, 760)` = 760 du on 16:9 whatever the text length (`:194-197`), font `vh / 56` = 16 du (`:597-602`), pad 18 × 9 du, up to 3 rows (`:21`), pill is a `StyleBoxFlat` (`:160-177`), speaker printed as `"%s: %s"` with the raw role id (`:508-509`, giving "merchant: Fine goods, fair weight."). Wrong: a 5-word bark gets a 760 du (912 px) bar, not a pill; three rows conflicts with the AI gate (one caption at a time, one line); 16 du safe edge (P3); P4; lower-case role id as the name. R0 fixed the 750 px explosion by sizing the label before layout (`:242-249`), and that fix holds. Register `hud_iron` (HUD), dark in dark places. Target: `hud.html` caption pill, §3.6.
 
-**S08 Notice toasts and arrival digest.** Built: full-rect `Control`, toast stack placed at `clampf(vs.y * 0.11, 78, 128)` from the top and pushed below the calendar/perf column by the orchestrator (`world_hud_orchestrator.gd:2373-2380`); toast width 300-440 du (`notice_toast_bar.gd:253`); arrival digest up to 5 lines (`:13`), max height 260-380 du (`:222`); toast card `StyleBoxFlat` (`:191`); R0 fixed the two-pass wrap by giving the label an explicit width (`:268-273`). Wrong: two instances (P7); 16 du safe edge (P3); `StyleBoxFlat` cards (P4); toasts sit top-right under a calendar that is hidden by default, so the offset math is dead weight. Register: toasts are `hud_iron` parchment slips; the digest wears the destination settlement's culture (`UI_SCREENS.md` §1.2). Target: `hud.html` toast stack and arrival digest, §3.3.
+**S08 Notice toasts and arrival digest.** Built: full-rect `Control`, toast stack placed at `clampf(vs.y * 0.11, 78, 128)` from the top and pushed below the calendar/perf column by the orchestrator (`world_hud_orchestrator.gd:2373-2380`); toast width 300-440 du (`notice_toast_bar.gd:253`); arrival digest up to 5 lines (`:13`), max height 260-380 du (`:222`); toast card `StyleBoxFlat` (`:191`); R0 fixed the two-pass wrap by giving the label an explicit width (`:268-273`). Wrong: two instances (P7); 16 du safe edge (P3); `StyleBoxFlat` cards (P4); toasts sit top-right under a calendar that is hidden by default, so the offset math is dead weight. Register: toasts are `hud_iron` text on a wash with an iron ring sigil; the digest wears the destination settlement's culture (`UI_SCREENS.md` §1.2). Target: `hud.html` toast stack and arrival digest, §3.3.
 
 **S09 Dialogue panel.** Built: `CanvasLayer` layer 20 (`dialogue_panel.gd:67`), bottom-centred root width `min(vs.x * 0.68, max(dial_fs * 48, 760))` = 1080 du (`:309-310`), choices in three columns (`:311-319`), text scroll max `vs.y * 0.18` = 162 du (`:323`), speaker name at 1.22 × dialogue size; skin from the speaker's culture (`:255-271`), the only screen that already follows UI_STYLE §2 fully. Wrong: it is never mounted in the Living Valley, so valley NPCs have no conversation surface (the AI track's barks and the market need it); three fixed columns of choices force long choices to wrap into 330 du; no portrait slot although the plate has one. Register by speaker culture. Target: `dialogue.html` as drawn: bottom panel max 1100 × 360 du, portrait oval 140 × 170 du in its own left cell, name plaque above the text column, choices as one vertical list (numbered 1-9 with the `dialogue_choice_N` bindings) not columns.
 
@@ -138,7 +138,7 @@ Wrong: P1, P3 (top pad 14 du = 11 px at 720p), P4, P5, P7. No crosshair (the inn
 
 **S19 Dark-place override.** Built: `UiSkin.resolve_skin_id` returns `dark` when `dark_place`, `is_dark_place`, `register_override == "dark"` or `place_kind` is in `DARK_PLACE_KINDS` (`ui_skin.gd:43-55, 131-180`); `rot_ground` swap for rot sites (`:107-118`). Wrong: surfaces built from `StyleBoxFlat` (P4) only go dark where they branch by hand (`caption_strip.gd:162`, `valley_hud.gd:1022`); HUD banners, pause, onboarding, Atlas and signpost never go dark. Target: `magicdark.html`; every surface takes its frame from the theme, so the override reaches all of them.
 
-**S20 Onboarding hints.** Built: card 380-460 du wide at x = 24 (`onboarding_overlay.gd:877-886`), above the vitals, bounded labels at 360 du (`:697-756`), 10-11 du fonts (`:821, 824, 856`), `StyleBoxFlat` (`:797, 842`). Wrong: P3, P4, P5. Register `hud_iron` (a nailed parchment slip). Target: `hud.html` hint card: left, above the vitals, 400 × max 180 du, one hint at a time with its key cap from the binding.
+**S20 Onboarding hints.** Built: card 380-460 du wide at x = 24 (`onboarding_overlay.gd:877-886`), above the vitals, bounded labels at 360 du (`:697-756`), 10-11 du fonts (`:821, 824, 856`), `StyleBoxFlat` (`:797, 842`). Wrong: P3, P4, P5. Register `hud_iron` (a book sigil with text on a wash). Target: `hud.html` hint card: left, above the vitals, 400 × max 180 du, one hint at a time with its key cap from the binding.
 
 **S24 Calendar HUD, season ribbon, atlas pill.** Hidden by default. When enabled, the season ribbon is 648-700 du wide at the top centre (`world_hud_orchestrator.gd:2400-2411`), far too large for a HUD element, and nine unbounded autowrap labels sit inside it (P6). Target: fold date, season, moon and weather into the pause header and the journal's almanac page; keep the top-right calendar card (`calendar_hud.gd`, 260-380 du) as an optional HUD pref only.
 
@@ -161,7 +161,7 @@ Wrong: P1, P3 (top pad 14 du = 11 px at 720p), P4, P5, P7. No crosshair (the inn
 ### 2.1 What is good
 
 - **Data model.** 13 skin JSONs in `data/themes/fantasy/ui/` (neutral, dark, 11 cultures) with ground, ink, ink_muted, accent, metal as palette groups plus hex, material `{kind, grain, noise_opacity}`, frame kind, corner ornament, margin, and per-culture title font. `ui_skin_lint` checks contrast, palette and fonts in CI (`tools/ci/data_tools_ci.sh:236-237`). Keep all of this.
-- **Resolver.** `resolve_skin_id` already encodes UI_STYLE §2 (speaker, settlement, writer, origin, maker, neutral kinds, dark kinds). Keep it, and map the neutral kinds to the realm materials of UI_STYLE §2 (`hud_iron` for HUD kinds, `pause_parchment`, `settings_ledger`); the main menu keeps its own board.
+- **Resolver.** `resolve_skin_id` already encodes UI_STYLE §2 (speaker, settlement, writer, origin, maker, neutral kinds, dark kinds). Keep it, and map the neutral kinds to the realm materials of UI_STYLE §2 (`hud_iron` for HUD kinds, `menu_gilt` for pause, settings and menus, `forge_iron` for crafting, `manuscript` illumination for journal, map and codex); the main menu keeps its own board.
 - **Theme coverage.** `build_theme_from_spec` (`ui_skin.gd:822-1019`) sets Label, TitleLabel, SubtitleLabel, SectionLabel, RunicBandLabel, RichTextLabel, Button, PrimaryButton, FlatChoiceButton, OptionButton, LineEdit, separators, ProgressBar and an `InnerRecessPanel` variation. Screens that use only these variations swap skins correctly.
 - **Contrast safety.** `_ensure_contrast` and `_best_contrast_ink` (`:1290-1304`) keep ink legible on every ground.
 - **Determinism.** Integer-hash noise only (`ui_materials.gd:37-62`), no `randf`.
@@ -204,9 +204,14 @@ Per material:
 
 Small parts: buttons, recess boxes, tabs and progress bars become `StyleBoxTexture` nine-slices cut from the same baked image (a 96 × 40 du button slice and a 64 × 64 du recess slice taken from the centre with a 1 du ink rule), so a button looks like the panel's material, not a flat box. Keep `StyleBoxFlat` only for 1-2 du rules and the progress fill.
 
-### 2.4 The HUD's own material: `hud_iron`
+### 2.4 The realm materials: `hud_iron`, `forge_iron`, `menu_gilt`, `manuscript`
 
-The HUD cannot wear a full framed panel: it has to stay out of the world's way (Dark Souls reference in UI_STYLE §11). But it must not fall back to a generic font-and-border look either: it is a made thing, forged iron and worn leather (UI_STYLE §2, decided Dec 14 after the first plates read as too formal). Define `hud_iron` as a derived theme: worn leather ground at 72-78% opacity, no frame mask, a 3-4 du hammered iron band top and bottom with small rivets at the ends, no corner ornaments, content margin 10 × 6 du, labels in the realm title face in mixed case. The caption pill, prompt, location banner, target bar and weapon slots (iron-rimmed recesses) use it. Notices and hints are nailed parchment slips, the arrival digest a chalk slate in an oak frame, the place banner a carved oak plaque: each a small nine-slice of its own. It still reads the dark override (cold iron, `dark` palette) and culture colours from data, with no hand-written hex.
+Decided 2026-12-14 ("mix by screen"), after the panel-and-font plates read as corporate: each kind of screen gets its own look, and every look is drawn ornament and silhouette, never a box with text in it.
+
+- **`hud_iron` (HUD, captions, toasts, hints, prompts).** Dark forged iron, low and sharp so the world stays the picture (Dark Souls and Elden Ring references in UI_STYLE §11). No panels: the vitals are a forged crest with the origin's sigil and enamel bars that end in spear points, each with an engraved glyph stud; weapons sit in diamond sockets on an iron rail with drawn icons, the item in hand in a large socket with an ember rim; the compass is a thin blade with a gilt notch; the boss bar has iron horns. Text sits on a soft dark wash (radial, no edges) with a dark outline on the letters. Build these as texture art (`TextureRect`, `NinePatchRect`), not `StyleBoxFlat`. It reads the dark override (cold ink, darker washes) and culture colours from data.
+- **`forge_iron` (crafting).** The same metal as a riveted plate with cut corners and iron spurs, hammered dark, lit from below by the hearth. Contents keep their cultures.
+- **`menu_gilt` (pause, settings, New Journey, Load, character, co-op and credits).** The gilded storybook: carved gilt frames (an arch for pause, chamfered rectangles elsewhere) with a pearl line and corner scrollwork on dark velvet, gems in claw settings, laurel sprigs on the chosen line, cloth pennants for tabs, carved plaques for buttons with the main one lacquered red. Book pages inside stay in the player's origin culture.
+- **`manuscript` (journal, map, codex).** Illumination over the culture's page: gold-leaf initials on a quartered lapis and vermilion ground with white penwork, and painted bars in the outer margin with ivy leaves and gold bezants. Pages keep 44 du on the vine side so text never meets the vine.
 
 ### 2.5 Style-group-first skin plan
 
@@ -214,7 +219,7 @@ The HUD cannot wear a full framed panel: it has to stay out of the world's way (
 
 | Group | Base skin (art authored first) | Members | Frame set | Corner ornament | Register default |
 |---|---|---|---|---|---|
-| realm | neutral (data only) | HUD (`hud_iron`), pause (`pause_parchment`: parchment banner on an iron rod), settings (`settings_ledger`: leather cover, parchment page, cloth tabs), codex (leather-bound bestiary) | hammered iron bands; pen rule on parchment | iron rivet; ink flourish | regal, never a generic box |
+| realm | neutral (data only) | HUD (`hud_iron`), crafting (`forge_iron`), pause, settings and the other menus (`menu_gilt`), journal, map and codex illumination (`manuscript`), §2.4 | forged iron; gilt frame with pearls; vine margin | rivet and spur; gilt scrollwork with a gem; ivy and bezant | regal or dark by screen, never a generic box |
 | anglo | hearthfolk | hearthfolk, fenfolk, clanfolk | double_rule | brass_scroll | whimsical (fenfolk dark by data) |
 | norse | fjordfolk | fjordfolk, forgefolk | knotwork | rune_knot | regal halls, dark deep halls |
 | latin | imperial | imperial, wellfolk | meander | gilt_key | regal |
@@ -226,7 +231,7 @@ Phase 1 (this overhaul): each culture keeps its own colours and title font from 
 
 Goblin composition rule: corners are picked by a deterministic hash of the screen kind, so the same goblin ledger always shows the same mismatched corners, and text never touches any of them (content margin 30 du as for every skin). Edges use the plain double rule in tarnished iron between the stolen corners.
 
-Speaker rule (decided): when speaker and place differ, the speaker's skin wins for dialogue; the settlement's skin wins for shop, price board and settlement screens; captions stay `hud_iron` (or dark); toasts are parchment slips.
+Speaker rule (decided): when speaker and place differ, the speaker's skin wins for dialogue; the settlement's skin wins for shop, price board and settlement screens; captions stay `hud_iron` (or dark); toasts are `hud_iron` text on a wash with an iron ring sigil.
 
 ---
 
@@ -301,7 +306,7 @@ A single `UiModalStack` per player slot (in `game/ui/`) owns this: `push(surface
 Target for `"merchant: Fine goods, fair weight."`:
 
 - Speaker shown as a name, not a role id: the NPC's given name when the player knows it, else the capitalised role ("Merchant"). The speaker is a Cinzel label in the accent colour (12 du), the line is EB Garamond 18 du, on one line.
-- Pill = `hud_iron` box, pad 16 du horizontal, 7 du vertical. Height = font line height (EB Garamond at 18 du ≈ 23 du) + 14 = **37 du = 44 px at 1080p**, inside the 48 px gate. **VERIFY IN LIVE PLAY**: measure the actual line height of the bundled EB Garamond; if the pill exceeds 40 du (48 px), drop the vertical pad to 5 du.
+- Caption = `hud_iron` text on a soft dark wash (no box edge), pad 16 du horizontal, 7 du vertical. Height = font line height (EB Garamond at 18 du ≈ 23 du) + 14 = **37 du = 44 px at 1080p**, inside the 48 px gate. **VERIFY IN LIVE PLAY**: measure the actual line height of the bundled EB Garamond; if the pill exceeds 40 du (48 px), drop the vertical pad to 5 du.
 - Width fits the text: `min(text_w + 32, max_w)` with `max_w` from §3.3 (900 on 16:9) and a 200 du minimum. The sample line is about 300 du wide, so the pill is about 330 du (≈ 400 px at 1080p), not 760.
 - One caption on screen at a time (matches the AI gate). Priority: spoken dialogue > directed bark > ambient bark. A higher priority line replaces a lower one; an equal one queues for at most 1.5 s, then drops.
 - One line at text size ≤ 1.25. Above that, a caption may wrap to two lines (accessibility wins over the one-line rule; the gate measures at 1.0).
@@ -359,30 +364,30 @@ Plates that exist: `docs/ui-mockups/{mainmenu,dialogue,inventory,journal,market,
 | # | Surface | Plate | Skin | Register | Max size (du) |
 |---|---|---|---|---|---|
 | S01 | Main menu | `mainmenu.html` | neutral | regal | full screen |
-| S02 | New Journey | `journey.html` | oak planning board; origin cards in their culture | regal | 1180 × 780 |
-| S03 | Load Journey | `journey.html` | leather-bound chronicle | regal | 1040 × 760 |
-| S04 | Settings | `pause.html` (tabs) | `settings_ledger` | regal | 1040 × 760 |
-| S05 | Pause | `pause.html` | `pause_parchment` | regal | 400 × 836 column |
-| S06 | Gameplay HUD | `hud.html` | `hud_iron`; dark in dark places | quiet (iron and leather, no frame) | clusters per §3.3 |
-| S07 | Caption pill | `hud.html` | `hud_iron`; dark | quiet | ≤ 900 × 40 |
-| S08 | Toasts / arrival digest | `hud.html` | toasts parchment slips; digest a chalk slate in the destination culture | quiet / whimsical | 400 × 232 / 440 × 300 |
+| S02 | New Journey | `journey.html` | `menu_gilt`; origin cards in their culture | regal | 1180 × 780 |
+| S03 | Load Journey | `journey.html` | `menu_gilt` holding the chronicle page | regal | 1040 × 760 |
+| S04 | Settings | `pause.html` (tabs) | `menu_gilt` | regal | 1040 × 760 |
+| S05 | Pause | `pause.html` | `menu_gilt` (arch) | regal | 400 × 836 column |
+| S06 | Gameplay HUD | `hud.html` | `hud_iron`; dark in dark places | quiet (drawn iron, no panels) | clusters per §3.3 |
+| S07 | Caption | `hud.html` | `hud_iron` text on a wash; dark | quiet | ≤ 900 × 40 |
+| S08 | Toasts / arrival digest | `hud.html` | toasts `hud_iron` text on a wash with a ring sigil; digest a chalk slate in the destination culture | quiet / whimsical | 400 × 232 / 440 × 300 |
 | S09 | Dialogue | `dialogue.html` | speaker culture | by culture | 1100 × 360 |
 | S10 | Journal | `journal.html` | origin culture | whimsical | full screen |
 | S11 | Inventory | `inventory.html` | origin culture; item tag maker culture | whimsical | 1280 × 780 |
-| S12 | Character (+S21, S23 tabs) | `character.html` | origin culture | whimsical | 1200 × 780 |
-| S13 | Crafting | `crafting.html` | origin culture; output tag maker culture | whimsical | 1280 × 780 |
+| S12 | Character (+S21, S23 tabs) | `character.html` | `menu_gilt`; leaves in origin culture | regal | 1200 × 780 |
+| S13 | Crafting | `crafting.html` | `forge_iron`; output tag maker culture | dark | 1280 × 780 |
 | S14 | Market | `market.html` | settlement culture | by culture (Imperial forum regal) | 1240 × 760 |
-| S15 | Map | `map.html` | origin culture | whimsical | full screen |
+| S15 | Map | `map.html` | origin culture with `manuscript` illumination | whimsical | full screen |
 | S16 | Chronicle | `chronicle.html` | writer culture; dark for death entries | by culture | 1280 × 800 |
-| S17 | Codex | `codex.html` | leather-bound bestiary; entries by writer culture | regal | 1320 × 800 |
+| S17 | Codex | `codex.html` | leather-bound bestiary with `manuscript` illumination; entries by writer culture | regal | 1320 × 800 |
 | S18 | Waypost travel | `map.html` (travel card) | owning settlement culture | whimsical | 520 × 680 |
 | S19 | Dark-place override | `magicdark.html` | dark (rot ground at rot sites) | dark | as the overridden surface |
-| S20 | Hint card | `hud.html` | nailed parchment slip (`hud_iron` family) | quiet | 400 × 180 |
+| S20 | Hint | `hud.html` | `hud_iron`: book sigil and text on a wash | quiet | 400 × 180 |
 | S22 | Banking and council | `settlement.html` | settlement culture | regal | 1200 × 760 |
-| S24 | Calendar card (optional) | `hud.html` | almanac slip (`hud_iron` family) | quiet | 300 × 120 |
+| S24 | Calendar (optional) | `hud.html` | `hud_iron`: moon ring and text on a wash | quiet | 300 × 80 |
 | S25 | Notice board | `chronicle.html` (ledger pages) | posting settlement culture | whimsical | 1280 × 800 |
 | S26-S28 | Interaction card | `hud.html` (interaction card) + `magicdark.html` for barrows and ruins | settlement or place culture; dark | by place | 520 × 560 |
-| S30 | Co-op, credits | `journey.html` panel style | the chronicle book | regal | 1040 × 760 |
+| S30 | Co-op, credits | `journey.html` panel style | `menu_gilt` | regal | 1040 × 760 |
 | — | Skin set | `skins.html` | all | all | — |
 
 If a parallel plate does not include a surface listed against it (for example the interaction card in `hud.html`), the build uses the nearest plate's materials and this doc's sizes, and the plate is extended later.
@@ -396,7 +401,7 @@ If a parallel plate does not include a surface listed against it (for example th
 Each step ends with captures beside the plate at 1920×1080 and 2560×1080, per the handoff's before/after rule.
 
 1. **Foundations** (no visible redesign yet): `UiMetrics` (CANVAS_H, SAFE, floors, text-size helper), `UiSafeFrame`, `UiModalStack` with the layer table, the control-walk script (§5.3) running against today's build to produce the baseline failure list.
-2. **Materials and skins:** texture generator, 8 ground sources, 6 frame masks, ornaments, the new bake with size override, `hud_iron`, `pause_parchment`, `settings_ledger`, `style_group` in the 13 JSONs, `ui_skin_lint` rule for groups. Capture the 13 skins with `game/ui/tests/capture_ui_skin_board.gd` before and after.
+2. **Materials and skins:** texture generator, 8 ground sources, 6 frame masks, ornaments, the new bake with size override, `hud_iron`, `forge_iron`, `menu_gilt`, `manuscript`, `style_group` in the 13 JSONs, `ui_skin_lint` rule for groups. Capture the 13 skins with `game/ui/tests/capture_ui_skin_board.gd` before and after.
 3. **Gameplay HUD, caption pill, toasts, hint card** (S06, S07, S08, S20): rebuild on anchors (§3.3); delete the HUD status banner, the HUD's second toast bar, the HUD map modal and the chronicle and worldline modals from `valley_hud.gd`; add crosshair and lock-on marker hooks for the camera/combat track.
 4. **Pause and shared Settings** (S04, S05).
 5. **Windows shell:** turn `PlayerScreensHost` into a windowed host with max sizes per screen and one tab row; move S21 and S23 into Character tabs; move S22 out to the settlement path.

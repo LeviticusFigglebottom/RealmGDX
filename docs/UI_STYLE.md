@@ -39,9 +39,9 @@ Rules for the registers:
 | Chronicle page, letter, notice, book | the writer's culture |
 | Inventory, journal, map | the player's origin culture |
 | Item card or tag | the maker's culture (from the item's CraftProfile) |
-| HUD | its own made thing, `hud_iron`: worn leather strips between hammered iron bands with rivets, low and quiet; notices are parchment slips, the arrival digest a chalk slate, the place name a carved oak plaque |
-| Pause | `pause_parchment`: a candle-lit parchment banner hanging from an iron rod |
-| Settings | `settings_ledger`: the steward's ledger, a stitched leather cover with a parchment page, dyed cloth tabs and a ribbon |
+| HUD | `hud_iron`, dark forged iron, low and sharp (decided 2026-12-14, "mix by screen"): drawn metal with no panels, a crest with the origin sigil, enamel bars ending in spear points, diamond sockets with drawn icons, text on soft dark washes; the arrival digest stays a chalk slate in the place's culture |
+| Pause, settings and the other menus | `menu_gilt`, the gilded storybook: carved gilt frames with pearls and corner scrollwork on dark velvet, gems, laurel sprigs on the chosen line, cloth pennants for tabs, carved plaques for buttons; book pages inside stay in the player's origin culture |
+| Crafting and journal | crafting is `forge_iron`, the HUD's metal as a riveted plate lit from the hearth; journal, map and codex take `manuscript` illumination (gold-leaf initials on lapis and vermilion, painted vine bars in the margins) over the culture's page |
 | Main menu | its own board: the painted dusk scene with the hanging menu panel (`mainmenu.html`) |
 | Dungeon, gallows, rot site | the dark variant (corrupt and dark palette groups) |
 
@@ -98,13 +98,13 @@ Pick every colour from `game/world/voxel_palette.gd` groups and each culture's `
 | Settlement (`settlement.html`) | woven tapestry on an iron pole, stepped border, woven hammer emblem | town |
 | Magic and dark (`magicdark.html`) | engraved glyph roundels on dark board; cold iron and stone for the dark variant | shared; dark variant |
 | Skins sheet (`skins.html`) | one plate per culture in its own material | all |
-| Gameplay HUD (`hud.html`) | `hud_iron`: worn leather strips between hammered iron bands with rivets; weapon slots as iron-rimmed recesses; notices and hints as nailed parchment slips; arrival digest on a chalk slate; place name on a carved oak plaque; boss bar a dark iron strip | `hud_iron`; digest and card take the place; dark variant in dark places |
-| Pause and settings (`pause.html`) | pause: candle-lit parchment banner on an iron rod, menu lines inked with a red fleuron, drop cap; settings: the steward's ledger, leather cover, parchment page, dyed cloth tabs, sliders as a brass rod with a wax bead, switches as iron latches | `pause_parchment`, `settings_ledger` |
-| New Journey and Load (`journey.html`) | New Journey: an oak planning board with origin charters nailed to it, each in its people's material, the chosen one sealed in red wax; the summary a letter of passage with a green seal; steps as pressed seals. Load: the player's chronicle, a leather-bound book with a ribbon | board and chronicle; charters by culture |
-| Character (`character.html`) | oak board with iron nails and the name carved in; two parchment leaves; dyed cloth tabs; mastery as notched tally sticks; perks as wax-seal, pen-ring and iron tokens; standing on a red cloth banner with a rank seal | origin |
-| Crafting (`crafting.html`) | the smith's bench wall, soot-dark oak lit from the hearth; patterns on smoked parchment; the recipe chalked on the smith's slate; maker's tag a real tag on twine, on ruled Fenfolk paper | origin, plus the maker for the tag |
-| Map and waypost (`map.html`) | full-bleed vellum chart with sepia ink and a compass rose; cartouche as a scroll with rolled ends; legend slip and place inspector nailed on; waypost as an oak post with painted finger boards pointing each road's way | origin; waypost by the settlement |
-| Codex (`codex.html`) | a bestiary bound in plum leather with iron corners and a gilt-tooled title, open on two parchment pages; contents with rubricated numerals and a ribbon; entry with a drop cap and a woodcut | the book; entries by writer |
+| Gameplay HUD (`hud.html`) | `hud_iron`, dark forged iron: a crest with the origin sigil, enamel bars with spear points and engraved glyph studs, diamond sockets on an iron rail with drawn icons (sword, shield, bow, draught), a blade-shaped compass with a gilt notch, notices and captions as text on dark washes with iron ring sigils, the place name in big gilt letters between flourishes, a boss bar with iron horns | `hud_iron`; digest and card take the place; dark variant in dark places |
+| Pause and settings (`pause.html`) | pause: a carved gilt arch on velvet, the settlement's medallion in a laurel wreath and its name on a cloth ribbon, the chosen line in gilt with laurel sprigs; settings: a chamfered gilt frame, cloth pennants on a gilt rod for tabs, a ruby slider handle, emerald switches with On and Off written | `menu_gilt` |
+| New Journey and Load (`journey.html`) | New Journey: a gilt-framed velvet case with origin charters pinned in it, each in its people's material, the chosen one sealed in red wax; the summary a letter of passage with a green seal; steps as pressed seals. Load: the player's chronicle page in a gilt frame with a ribbon | `menu_gilt`; charters by culture |
+| Character (`character.html`) | gilt frame on velvet with the name in gilt; two parchment leaves; cloth tabs sewn to the frame's edge; mastery as notched tally sticks; perks as wax-seal, pen-ring and iron tokens; standing on a red cloth banner with a rank seal | `menu_gilt`; leaves by origin |
+| Crafting (`crafting.html`) | `forge_iron`: a riveted forged plate with iron spurs, lit from the hearth; patterns on smoked parchment; the recipe chalked on the smith's slate; maker's tag a real tag on twine, on ruled Fenfolk paper | `forge_iron`; contents by origin, the tag by maker |
+| Map and waypost (`map.html`) | full-bleed vellum chart with sepia ink and a compass rose; cartouche as a scroll with rolled ends and a gold-leaf initial; legend slip and place inspector with painted vine margins and an illuminated initial; waypost as an oak post with painted finger boards pointing each road's way | origin with `manuscript` illumination; waypost by the settlement |
+| Codex (`codex.html`) | a bestiary bound in plum leather with iron corners and a gilt-tooled title, open on two parchment pages; contents with rubricated numerals and a ribbon; entry with an illuminated gold-leaf initial, painted vine bars in the margins and a woodcut | `manuscript`; entries by writer |
 
 Texture is made from noise (grain, fibre, mottle, stone) at low opacity, never from a busy picture behind text. In Godot, use a small tiling noise texture per material inside a `StyleBoxTexture`.
 
@@ -136,7 +136,7 @@ A small `UiSkin` helper builds a Godot `Theme` from it (`StyleBoxTexture` nine-s
 |---|---|---|---|
 | 1 | Skin system and fonts | new `UiSkin` helper, `data/themes/fantasy/ui/*.json`, bundled fonts | none yet; panels use `StyleBoxFlat` |
 | 2 | Dialogue | restyle | `game/dialogue/ui/dialogue_panel.gd` |
-| 3 | Pause and settings, HUD | restyle in `hud_iron`, `pause_parchment` and `settings_ledger` (§2) | `game/scenes/inn/pause_menu.gd`, `game/scenes/inn/inn_hud.gd` |
+| 3 | Pause and settings, HUD | restyle in `hud_iron` and `menu_gilt` (§2) | `game/scenes/inn/pause_menu.gd`, `game/scenes/inn/inn_hud.gd` |
 | 4 | Main menu | new screen; hands off to the M6 new-game UI | none in `game/`; new-game UI is in `spikes/m6_new_game` |
 | 5 | Journal | new screen (G-31) | none |
 | 6 | Inventory and item card | new screen (G-30) | none |
