@@ -354,7 +354,7 @@ Needs a visible cursor: S01-S05, S09 (choices are clickable), S10-S18, S21-S23, 
 
 ## 4. Per-surface target designs mapped to plates
 
-Plates that exist: `docs/ui-mockups/{mainmenu,dialogue,inventory,journal,market,chronicle,settlement,magicdark,skins}.html`. Plates being made in parallel (referenced by these names): `hud.html`, `pause.html`, `journey.html`, `character.html`, `crafting.html`, `map.html`, `codex.html`. Dark-place versions of any surface follow `magicdark.html`.
+Plates that exist: `docs/ui-mockups/{mainmenu,dialogue,inventory,journal,market,chronicle,settlement,magicdark,skins}.html`, plus the seven drawn for this spec at 1920×1080 with notes under each screen: `hud.html`, `pause.html`, `journey.html`, `character.html`, `crafting.html`, `map.html`, `codex.html`. They were drawn without a live-build baseline, so the UI track checks them against its Phase 0 captures and corrects them before building from them. Dark-place versions of any surface follow `magicdark.html`.
 
 | # | Surface | Plate | Skin | Register | Max size (du) |
 |---|---|---|---|---|---|

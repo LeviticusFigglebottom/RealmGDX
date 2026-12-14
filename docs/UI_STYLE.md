@@ -95,6 +95,13 @@ Pick every colour from `game/world/voxel_palette.gd` groups and each culture's `
 | Settlement (`settlement.html`) | woven tapestry on an iron pole, stepped border, woven hammer emblem | town |
 | Magic and dark (`magicdark.html`) | engraved glyph roundels on dark board; cold iron and stone for the dark variant | shared; dark variant |
 | Skins sheet (`skins.html`) | one plate per culture in its own material | all |
+| Gameplay HUD (`hud.html`) | quiet leather bands with brass rules top and bottom, no frame; arrival digest and station card on vellum | neutral `hud_quiet`; digest and card take the place; dark variant in dark places |
+| Pause and settings (`pause.html`) | dark leather column and window, double brass rule, corner filigree | neutral |
+| New Journey and Load (`journey.html`) | leather window; origin cards each in their own culture's material | neutral; cards by culture |
+| Character (`character.html`) | oak board with brass tacks, two vellum leaves, cloth tabs | origin |
+| Crafting (`crafting.html`) | oak board and vellum; maker's tag on ruled Fenfolk paper | origin, plus the maker for the tag |
+| Map and waypost (`map.html`) | full-bleed vellum chart with sepia ink; waypost card on oak | origin; waypost by the settlement |
+| Codex (`codex.html`) | regal leather book; entry leaf in the writer's hand | neutral; entries by writer |
 
 Texture is made from noise (grain, fibre, mottle, stone) at low opacity, never from a busy picture behind text. In Godot, use a small tiling noise texture per material inside a `StyleBoxTexture`.
 
