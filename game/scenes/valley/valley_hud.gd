@@ -56,6 +56,9 @@ var _stamina_bar: _SlimVitalBar
 var _focus_bar: _SlimVitalBar
 var _weapon_lbl: Label
 var _condition_lbl: Label
+var _weapon_slots_row: HBoxContainer
+var _weapon_slot_lbls: Array[Label] = []
+var _last_weapon_bar_sig: String = ""
 var _vitals_health: float = 1.0
 var _vitals_stamina: float = 1.0
 var _vitals_focus: float = 1.0
@@ -63,7 +66,16 @@ var _vitals_in_combat: bool = false
 var _vitals_sprinting: bool = false
 var _vitals_in_water: bool = false
 var _vitals_alpha: float = CALM_VITALS_ALPHA
-var _weapon_name: String = "Traveler's Blade"
+var _weapon_name: String = "Arming Sword"
+
+var _target_panel: PanelContainer
+var _target_name_lbl: Label
+var _target_sub_lbl: Label
+var _target_hp_bar: _SlimVitalBar
+var _target_timer: float = 0.0
+
+var refresh_count: int = 0
+var _last_district_name: String = ""
 
 var _prompt_panel: PanelContainer
 var _prompt_lbl: Label
@@ -191,6 +203,8 @@ func _sync_ambient_visibility() -> void:
 		_prompt_panel.visible = (not hide_ambient) and (_prompt_text.strip_edges() != "")
 	if _location_banner != null:
 		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0)
+	if _target_panel != null:
+		_target_panel.visible = (not hide_ambient) and (_target_timer > 0.0)
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
 	if toast_bar != null:
@@ -265,6 +279,63 @@ func set_compass_heading(yaw_rad: float, landmarks: Array = []) -> void:
 	if _compass_ribbon == null:
 		return
 	_compass_ribbon.set_heading(yaw_rad, landmarks)
+
+
+func notify_district_change(district_name: String, chronicle: Object = null, in_dungeon: bool = false) -> bool:
+	var clean_name := district_name.strip_edges()
+	if clean_name == "" or clean_name == _last_district_name:
+		return false
+	_last_district_name = clean_name
+	var sub := "Beneath the Stones" if in_dungeon else _poetic_time_of_day(chronicle)
+	_last_banner_key = "%s|%s" % [clean_name, "dungeon" if in_dungeon else "surface"]
+	show_location_banner(clean_name, sub, LOCATION_BANNER_DURATION_S)
+	return true
+
+
+func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: String = "") -> void:
+	var sig := "%d|%s|%s" % [active_slot_num, active_title, "|".join(PackedStringArray(slot_labels))]
+	if sig == _last_weapon_bar_sig:
+		return
+	_last_weapon_bar_sig = sig
+	if active_title.strip_edges() != "":
+		_weapon_name = active_title.strip_edges()
+		if _weapon_lbl != null:
+			_weapon_lbl.text = _weapon_name.to_upper()
+	for i in _weapon_slot_lbls.size():
+		var lbl := _weapon_slot_lbls[i]
+		var short_txt := String(slot_labels[i]) if i < slot_labels.size() else ""
+		var is_cur := (i + 1) == active_slot_num
+		lbl.text = "%d:%s" % [i + 1, short_txt] if short_txt != "" else str(i + 1)
+		lbl.add_theme_color_override(&"font_color", Color("#f4d998") if is_cur else Color("#9e9584"))
+
+
+func show_combat_target(target_name: String, hp_ratio: float, subtitle: String = "", duration_s: float = 3.2) -> void:
+	if _target_panel == null:
+		return
+	var clean_t := target_name.strip_edges()
+	if clean_t == "":
+		clear_combat_target()
+		return
+	_target_name_lbl.text = clean_t
+	_target_sub_lbl.text = subtitle.strip_edges()
+	_target_sub_lbl.visible = not subtitle.strip_edges().is_empty()
+	if _target_hp_bar != null:
+		_target_hp_bar.set_ratio(clampf(hp_ratio, 0.0, 1.0))
+	_target_timer = maxf(0.4, duration_s)
+	_target_panel.modulate.a = 1.0
+	_layout()
+	_sync_ambient_visibility()
+
+
+func clear_combat_target() -> void:
+	_target_timer = 0.0
+	if _target_panel != null:
+		_target_panel.visible = false
+		_target_panel.modulate.a = 0.0
+
+
+func is_combat_target_visible() -> bool:
+	return _target_panel != null and _target_panel.visible and _target_panel.modulate.a > 0.01
 
 
 func set_vitals(
@@ -371,6 +442,16 @@ func tick_hud_effects(dt: float) -> void:
 			_location_banner.modulate.a = a
 			_location_banner.visible = not is_ambient_suppressed()
 
+	if _target_timer > 0.0 and _target_panel != null:
+		_target_timer = maxf(0.0, _target_timer - step)
+		if _target_timer <= 0.0:
+			_target_panel.visible = false
+			_target_panel.modulate.a = 0.0
+		else:
+			var ta := clampf(_target_timer / 0.45, 0.0, 1.0) if _target_timer < 0.45 else 1.0
+			_target_panel.modulate.a = ta
+			_target_panel.visible = not is_ambient_suppressed()
+
 	if _vitals_box != null:
 		var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
 		var speed := 5.5 if target_a > _vitals_alpha else 2.2
@@ -433,14 +514,50 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 	var best_d := PROXIMITY_PROMPT_RADIUS_M
 	var best_txt := ""
 
-	var st_v: Variant = parent_scene.get("activity_stations")
-	if st_v != null and is_instance_valid(st_v) and st_v.has_method(&"find_nearest_station"):
-		var near_st: Dictionary = st_v.call(&"find_nearest_station", player_pos, PROXIMITY_PROMPT_RADIUS_M)
-		if not near_st.is_empty():
-			var d := float(near_st.get("distance_m", 99.0))
-			if d <= best_d:
-				best_d = d
-				best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+	var ce_v: Variant = parent_scene.get("combat_encounters")
+	if ce_v != null and is_instance_valid(ce_v) and ce_v.has_method(&"get_nearest_interactable"):
+		var actor_v: Variant = parent_scene.get("player_actor")
+		var fwd := Vector3(0.0, 0.0, -1.0)
+		if actor_v is Node3D and is_instance_valid(actor_v):
+			var fy_v: Variant = (actor_v as Node3D).get("face_yaw")
+			if fy_v is float or fy_v is int:
+				var fy := float(fy_v)
+				fwd = Vector3(sin(fy), 0.0, cos(fy))
+		var near_ce: Dictionary = ce_v.call(&"get_nearest_interactable", player_pos, fwd, PROXIMITY_PROMPT_RADIUS_M + 0.2)
+		if not near_ce.is_empty():
+			var d_ce := float(near_ce.get("distance_m", 99.0))
+			if d_ce <= best_d + 0.2:
+				best_d = d_ce
+				best_txt = String(near_ce.get("prompt", ""))
+
+	var show_kiosks := bool(parent_scene.get("show_legacy_kiosk_props")) if parent_scene.get("show_legacy_kiosk_props") != null else true
+	if show_kiosks:
+		var st_v: Variant = parent_scene.get("activity_stations")
+		if st_v != null and is_instance_valid(st_v) and st_v.has_method(&"find_nearest_station"):
+			var near_st: Dictionary = st_v.call(&"find_nearest_station", player_pos, PROXIMITY_PROMPT_RADIUS_M)
+			if not near_st.is_empty():
+				var d := float(near_st.get("distance_m", 99.0))
+				if d <= best_d:
+					best_d = d
+					best_txt = "[E] Use %s" % String(near_st.get("short_label", "Station"))
+
+		var enc_v: Variant = parent_scene.get("road_encounters")
+		if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
+			var near_enc: Dictionary = enc_v.call(&"find_nearest_encounter", player_pos, PROXIMITY_PROMPT_RADIUS_M)
+			if not near_enc.is_empty():
+				var d := float(near_enc.get("distance_m", 99.0))
+				if d <= best_d:
+					best_d = d
+					best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
+
+		var wild_v: Variant = parent_scene.get("wilderness_sites")
+		if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
+			var near_w: Dictionary = wild_v.call(&"find_nearest_site", player_pos, PROXIMITY_PROMPT_RADIUS_M)
+			if not near_w.is_empty():
+				var d := float(near_w.get("distance_m", 99.0))
+				if d <= best_d:
+					best_d = d
+					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 	var ws_v: Variant = parent_scene.get("pillar_hub")
 	if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
@@ -450,24 +567,6 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 			if d <= best_d:
 				best_d = d
 				best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
-
-	var enc_v: Variant = parent_scene.get("road_encounters")
-	if enc_v != null and is_instance_valid(enc_v) and enc_v.has_method(&"find_nearest_encounter"):
-		var near_enc: Dictionary = enc_v.call(&"find_nearest_encounter", player_pos, PROXIMITY_PROMPT_RADIUS_M)
-		if not near_enc.is_empty():
-			var d := float(near_enc.get("distance_m", 99.0))
-			if d <= best_d:
-				best_d = d
-				best_txt = "[E] Speak with %s" % String(near_enc.get("short_label", "Traveller"))
-
-	var wild_v: Variant = parent_scene.get("wilderness_sites")
-	if wild_v != null and is_instance_valid(wild_v) and wild_v.has_method(&"find_nearest_site"):
-		var near_w: Dictionary = wild_v.call(&"find_nearest_site", player_pos, PROXIMITY_PROMPT_RADIUS_M)
-		if not near_w.is_empty():
-			var d := float(near_w.get("distance_m", 99.0))
-			if d <= best_d:
-				best_d = d
-				best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
 	var world_v: Variant = parent_scene.get("world")
 	if world_v != null and is_instance_valid(world_v) and world_v.has_method(&"world_pos"):
@@ -614,6 +713,88 @@ func _build_hud() -> void:
 	_condition_lbl.add_theme_font_size_override(&"font_size", 11)
 	_condition_lbl.add_theme_color_override(&"font_color", Color("#c8dcf0"))
 	wep_row.add_child(_condition_lbl)
+
+	# Sleek compact 4-slot quick-swap strip nested right inside the auto-fading vitals cluster
+	_weapon_slots_row = HBoxContainer.new()
+	_weapon_slots_row.name = "WeaponSlotsRow"
+	_weapon_slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapon_slots_row.add_theme_constant_override(&"separation", 8)
+	_weapon_slots_row.rotation = 0.0
+	_vitals_box.add_child(_weapon_slots_row)
+	_weapon_slot_lbls.clear()
+	var default_slots := ["1:Sword", "2:Axe", "3:Bow", "4:Staff"]
+	for si in 4:
+		var sl_lbl := Label.new()
+		sl_lbl.name = "WeaponSlot_%d" % (si + 1)
+		sl_lbl.text = default_slots[si]
+		sl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sl_lbl.rotation = 0.0
+		if label_font != null:
+			sl_lbl.add_theme_font_override(&"font", label_font)
+		sl_lbl.add_theme_font_size_override(&"font_size", 10)
+		sl_lbl.add_theme_color_override(&"font_color", Color("#f4d998") if si == 0 else Color("#9e9584"))
+		_weapon_slots_row.add_child(sl_lbl)
+		_weapon_slot_lbls.append(sl_lbl)
+
+	# 3B. Transient Combat Target Health Indicator (hidden completely during peaceful exploration!)
+	_target_panel = PanelContainer.new()
+	_target_panel.name = "CombatTargetBanner"
+	_target_panel.visible = false
+	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.rotation = 0.0
+	var tgt_sb := StyleBoxFlat.new()
+	tgt_sb.bg_color = Color(0.08, 0.06, 0.06, 0.62)
+	tgt_sb.border_color = Color(0.72, 0.38, 0.30, 0.72)
+	tgt_sb.border_width_top = 1
+	tgt_sb.border_width_bottom = 1
+	tgt_sb.border_width_left = 0
+	tgt_sb.border_width_right = 0
+	tgt_sb.content_margin_left = 18
+	tgt_sb.content_margin_right = 18
+	tgt_sb.content_margin_top = 5
+	tgt_sb.content_margin_bottom = 6
+	_target_panel.add_theme_stylebox_override(&"panel", tgt_sb)
+	add_child(_target_panel)
+
+	var tgt_vb := VBoxContainer.new()
+	tgt_vb.alignment = BoxContainer.ALIGNMENT_CENTER
+	tgt_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tgt_vb.add_theme_constant_override(&"separation", 3)
+	tgt_vb.rotation = 0.0
+	_target_panel.add_child(tgt_vb)
+
+	var tgt_top := HBoxContainer.new()
+	tgt_top.alignment = BoxContainer.ALIGNMENT_CENTER
+	tgt_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tgt_top.add_theme_constant_override(&"separation", 8)
+	tgt_top.rotation = 0.0
+	tgt_vb.add_child(tgt_top)
+
+	_target_name_lbl = Label.new()
+	_target_name_lbl.name = "CombatTargetName"
+	_target_name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_name_lbl.rotation = 0.0
+	if title_font != null:
+		_target_name_lbl.add_theme_font_override(&"font", title_font)
+	_target_name_lbl.add_theme_font_size_override(&"font_size", 13)
+	_target_name_lbl.add_theme_color_override(&"font_color", Color("#f5ebd6"))
+	tgt_top.add_child(_target_name_lbl)
+
+	_target_sub_lbl = Label.new()
+	_target_sub_lbl.name = "CombatTargetDetail"
+	_target_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_sub_lbl.rotation = 0.0
+	_target_sub_lbl.visible = false
+	if label_font != null:
+		_target_sub_lbl.add_theme_font_override(&"font", label_font)
+	_target_sub_lbl.add_theme_font_size_override(&"font_size", 11)
+	_target_sub_lbl.add_theme_color_override(&"font_color", Color("#e8c37a"))
+	tgt_top.add_child(_target_sub_lbl)
+
+	_target_hp_bar = _SlimVitalBar.new(Color("#b5342e"), Color("#221212"), Color("#8e6b46"))
+	_target_hp_bar.name = "CombatTargetHpBar"
+	_target_hp_bar.custom_minimum_size = Vector2(210.0, 6.0)
+	tgt_vb.add_child(_target_hp_bar)
 
 	# 4. Bottom-center contextual interaction prompt (hidden unless proximity / non-empty)
 	_prompt_panel = PanelContainer.new()
@@ -804,6 +985,13 @@ func _layout() -> void:
 		var lw := maxf(280.0, _location_banner.size.x)
 		_location_banner.position = Vector2(roundf((vs.x - lw) * 0.5), 62.0)
 
+	# 2B. Upper-center transient Combat Target Indicator (only visible in active combat)
+	if _target_panel != null:
+		_target_panel.custom_minimum_size = Vector2(246.0, 0.0)
+		_target_panel.reset_size()
+		var tw := maxf(246.0, _target_panel.size.x)
+		_target_panel.position = Vector2(roundf((vs.x - tw) * 0.5), 48.0)
+
 	# 3. Bottom-left slim auto-fading Vitals & Weapon cluster
 	if _vitals_box != null:
 		var bw := clampf(vs.x * 0.13, 168.0, 210.0)
@@ -854,6 +1042,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 	_cached_session = session
 	if session == null or session.chronicle == null:
 		return
+	refresh_count += 1
 	var sid := session.active_settlement_id
 	var sname := session.settlement_name(sid)
 	var cult := session.settlement_culture(sid)
@@ -863,7 +1052,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 		_apply_skins()
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
-	var loc_name := "Hollowbone Barrow" if in_dungeon else sname
+	var loc_name := "Hollowbone Barrow" if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
 	var loc_sub := "Beneath the Stones" if in_dungeon else _poetic_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:
@@ -897,6 +1086,22 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 			var fsm_v: Variant = actor_v.get("fsm")
 			if fsm_v != null and fsm_v.has_method(&"is_attack"):
 				in_combat = bool(fsm_v.call(&"is_attack"))
+			var sp_v: Variant = actor_v.get("sprint")
+			if sp_v is bool:
+				sprinting = bool(sp_v)
+			var vit_v: Variant = actor_v.get("vitals")
+			if vit_v != null:
+				var vhp: Variant = vit_v.get("hp")
+				var vmhp: Variant = vit_v.get("max_hp")
+				var vst: Variant = vit_v.get("stamina")
+				var vmst: Variant = vit_v.get("max_stamina")
+				if (vhp is float or vhp is int) and (vmhp is float or vmhp is int) and float(vmhp) > 0.0:
+					hp_ratio = minf(hp_ratio, clampf(float(vhp) / float(vmhp), 0.0, 1.0))
+				if (vst is float or vst is int) and (vmst is float or vmst is int) and float(vmst) > 0.0:
+					stam_ratio = minf(stam_ratio, clampf(float(vst) / float(vmst), 0.0, 1.0))
+		var ce_v: Variant = p.get("combat_encounters")
+		if ce_v != null and is_instance_valid(ce_v) and ce_v.has_method(&"is_player_in_combat"):
+			in_combat = in_combat or bool(ce_v.call(&"is_player_in_combat"))
 
 	set_vitals(hp_ratio, stam_ratio, breath_ratio, _weapon_name, in_combat, sprinting, in_water, " · ".join(cond_parts))
 	_sync_ambient_visibility()

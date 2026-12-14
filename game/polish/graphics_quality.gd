@@ -32,6 +32,8 @@ const PRESET_NAMES: Array[String] = ["Low", "Medium", "High", "Ultra"]
 const META_WANTS_SHADOW := &"_gq_wants_shadow"
 const META_NO_BATCH := &"no_batch"
 
+static var current_preset: int = Preset.HIGH
+
 const PRESETS: Dictionary = {
 	Preset.LOW: {
 		"id": Preset.LOW,
@@ -132,9 +134,53 @@ static func preset_from_name(name_str: String, fallback: int = HIGH) -> int:
 	return clamp_preset_id(fallback)
 
 
+static func parse_preset(val: Variant, fallback: int = HIGH) -> int:
+	if val is int:
+		return clamp_preset_id(int(val))
+	if val is float:
+		return clamp_preset_id(int(roundf(float(val))))
+	if val is String or val is StringName:
+		var s := String(val).strip_edges().to_lower()
+		if s.is_valid_int():
+			return clamp_preset_id(int(s))
+		return preset_from_name(s, fallback)
+	return clamp_preset_id(fallback)
+
+
 static func get_preset(preset_id: int) -> Dictionary:
 	var cid := clamp_preset_id(preset_id)
 	return (PRESETS[cid] as Dictionary).duplicate(true)
+
+
+static func get_current_preset_name() -> String:
+	return preset_name(current_preset)
+
+
+## Convenience alias probed dynamically by MainMenu and ValleyPauseMenu.
+## Accepts a preset name ("low".."ultra") or enum id, plus optional root Node or Viewport.
+static func apply_preset(preset_name_or_id: Variant, root: Node = null, viewport: Viewport = null) -> Dictionary:
+	var pid := parse_preset(preset_name_or_id, current_preset)
+	current_preset = pid
+	var target_root: Node = root
+	var target_vp: Viewport = viewport
+	if root is Viewport and viewport == null:
+		target_vp = root as Viewport
+		if target_vp.is_inside_tree() and target_vp.get_tree() != null:
+			target_root = target_vp.get_tree().current_scene
+		else:
+			target_root = target_vp
+	if target_root == null and target_vp == null:
+		var ml := Engine.get_main_loop()
+		if ml is SceneTree:
+			var st := ml as SceneTree
+			target_root = st.current_scene if st.current_scene != null else st.root
+			target_vp = st.root
+	return apply_to_scene(target_root, pid, target_vp)
+
+
+## Convenience alias for tier-name callers ("low", "medium", "high", "ultra").
+static func set_quality_tier(tier_name: String, root: Node = null, viewport: Viewport = null) -> Dictionary:
+	return apply_preset(tier_name, root, viewport)
 
 
 static func is_headless_runtime() -> bool:
@@ -145,6 +191,7 @@ static func is_headless_runtime() -> bool:
 ## Returns a deterministic structured summary dictionary plus SHA-256 digest.
 static func apply_to_scene(root: Node, preset_id: int, viewport: Viewport = null) -> Dictionary:
 	var cid := clamp_preset_id(preset_id)
+	current_preset = cid
 	var cfg := get_preset(cid)
 	var headless := is_headless_runtime()
 
