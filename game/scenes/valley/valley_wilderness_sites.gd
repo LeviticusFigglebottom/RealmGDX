@@ -64,7 +64,7 @@ const SITE_SPECS: Array[Dictionary] = [
 		"id": "herbalist_glade",
 		"title": "Moonwort Herbalist Glade",
 		"short_label": "Herbalist Glade",
-		"sim_label": "HerbalismSim · ItemLedger · Field Apothecary",
+		"sim_label": "Field Apothecary · Wild Herbs & Salves",
 		"voxel": Vector3i(380, 37, 64),
 		"accent_hex": "#6dc986",
 		"trim_hex": "#2e5c42",
@@ -73,19 +73,19 @@ const SITE_SPECS: Array[Dictionary] = [
 			{
 				"id": "gather_herbs",
 				"label": "1. Gather Moonwort & Comfrey",
-				"hint": "Root-sparing harvest from live HerbalismSim glade beds -> credits satchel & ItemLedger",
+				"hint": "Harvest flowering stems from the glade beds while sparing the roots",
 				"cue": "step_grass",
 			},
 			{
 				"id": "brew_poultice",
 				"label": "2. Brew Field Poultice",
-				"hint": "Steep & grind Feverfew-Moonwort Salve in HerbalismSim -> mints ItemLedger remedy",
+				"hint": "Steep and grind dried feverfew and moonwort into a soothing salve",
 				"cue": "mug_set",
 			},
 			{
 				"id": "log_botanical_note",
 				"label": "3. Log Botanical Survey Note",
-				"hint": "Press specimen into slot's Illustrated Herbal catalog (+mastery & Codex note)",
+				"hint": "Press a fresh cutting into your Illustrated Herbal to deepen your craft",
 				"cue": "page_turn",
 			},
 		],
@@ -94,7 +94,7 @@ const SITE_SPECS: Array[Dictionary] = [
 		"id": "standing_stone_shrine",
 		"title": "Elder Moss Standing-Stone Wayshrine",
 		"short_label": "Moss Wayshrine",
-		"sim_label": "AstronomyOmensSim · WeatherClimateSim · AdaptiveMusicDirector",
+		"sim_label": "Ancient Wayshrine · Stars, Sky & Hearthlight",
 		"voxel": Vector3i(580, 37, 64),
 		"accent_hex": "#7ac7d6",
 		"trim_hex": "#35535e",
@@ -103,19 +103,19 @@ const SITE_SPECS: Array[Dictionary] = [
 			{
 				"id": "read_celestial_alignment",
 				"label": "1. Read Celestial Alignment",
-				"hint": "Query live lunar ephemeris, zenith constellations, eclipse horizon & sky clarity",
+				"hint": "Study the moon's phase, rising stars & sky omens above the stones",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "light_offering_candle",
 				"label": "2. Light Wayfarer's Offering Candle",
-				"hint": "Kindle amber candle in shrine lee (+shelter & warmth) -> calm musical mood",
+				"hint": "Kindle an amber candle in the shrine's lee for quiet shelter and warmth",
 				"cue": "matter_ignite",
 			},
 			{
 				"id": "invoke_roadfarer_blessing",
 				"label": "3. Invoke Roadfarer's Blessing",
-				"hint": "Receive wayfarer warmth & morale blessing + victory flourish & live NoticeFeed toast",
+				"hint": "Speak the old travellers' prayer for steadied spirits on the long road",
 				"cue": "spell_sanctity_cast",
 			},
 		],
@@ -124,7 +124,7 @@ const SITE_SPECS: Array[Dictionary] = [
 		"id": "wildlife_tracking_blind",
 		"title": "Stag-Hollow Spoor & Hunter's Blind",
 		"short_label": "Hunter's Blind",
-		"sim_label": "WildlifeEcologySim · G-33 Spoor Glyphs · Wind-Scent",
+		"sim_label": "Woodland Blind · Tracks, Wind & Game",
 		"voxel": Vector3i(44, 37, 356),
 		"accent_hex": "#d9a54a",
 		"trim_hex": "#5a4224",
@@ -132,20 +132,20 @@ const SITE_SPECS: Array[Dictionary] = [
 		"actions": [
 			{
 				"id": "inspect_spoor",
-				"label": "1. Inspect Fresh Stag & Wolf Spoor (G-33)",
-				"hint": "Track fresh trails in WildlifeEcologySim with G-33 colour-blind shape glyphs (^V / ///)",
+				"label": "1. Inspect Fresh Stag & Wolf Spoor",
+				"hint": "Read fresh hoofprints and claw-scored bark along the hollow",
 				"cue": "step_grass",
 			},
 			{
 				"id": "check_wind_scent",
 				"label": "2. Check Wind-Scent Bearing",
-				"hint": "Compute $i64 milli-meter upwind/downwind olfactory detection radius on live wind",
+				"hint": "Test the breeze to gauge upwind and downwind scent carry",
 				"cue": "spell_air_cast",
 			},
 			{
 				"id": "submit_wildlife_census",
 				"label": "3. Submit Valley Wildlife Census",
-				"hint": "Tally live Lotka-Volterra deer, wolf, apex & raid pressure into regional census log",
+				"hint": "Tally local deer herds, wolf packs & raid threat for the valley wardens",
 				"cue": "page_turn",
 			},
 		],
@@ -154,7 +154,7 @@ const SITE_SPECS: Array[Dictionary] = [
 		"id": "quarry_outcrop",
 		"title": "Old Quarry Ore Outcrop & Prospector's Cairn",
 		"short_label": "Quarry Outcrop",
-		"sim_label": "MiningFoundrySim · ItemLedger · Mineral Assay",
+		"sim_label": "Prospector's Cairn · Iron Seam & Assay",
 		"voxel": Vector3i(388, 37, 714),
 		"accent_hex": "#cf7e4b",
 		"trim_hex": "#4a3833",
@@ -163,19 +163,19 @@ const SITE_SPECS: Array[Dictionary] = [
 			{
 				"id": "chip_ore_seam",
 				"label": "1. Chip Iron-Vein Ore Seam",
-				"hint": "Excavate hematite iron tons from live MiningFoundrySim shallow drift claim",
+				"hint": "Work the shallow hematite vein with the prospector's pick",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "assay_mineral_purity",
 				"label": "2. Assay Mineral Purity",
-				"hint": "Survey & wash ore concentrate (+600 bp purity) for exact fixed-point assay report",
+				"hint": "Wash and weigh ore concentrate to test the seam's true yield",
 				"cue": "step_stone_1",
 			},
 			{
 				"id": "load_salvaged_ore",
-				"label": "3. Load Salvaged Ore into Purse/Ledger",
-				"hint": "Haul iron ore into ItemLedger commodity stock & settle quarry coin payout",
+				"label": "3. Load Salvaged Ore into Pack",
+				"hint": "Pack iron ore for haulage and settle the quarryman's coin tally",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -638,6 +638,7 @@ func _build_site_mesh(rec: Dictionary) -> Node3D:
 
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
+		lbl.name = "ProximityBillboard"
 		var prompt_txt := "[E] Explore Landmark"
 		if site_id == "herbalist_glade":
 			prompt_txt = "[E] Forage & Brew"
@@ -648,17 +649,41 @@ func _build_site_mesh(rec: Dictionary) -> Node3D:
 		elif site_id == "quarry_outcrop":
 			prompt_txt = "[E] Prospect & Chip"
 		lbl.text = "%s\n%s" % [String(rec["title"]), prompt_txt]
-		lbl.font_size = 34
-		lbl.pixel_size = 0.0046
+		lbl.font_size = 28
+		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		lbl.modulate = Color(0.99, 0.95, 0.84)
 		lbl.outline_modulate = Color(0.07, 0.05, 0.04, 0.94)
-		lbl.outline_size = 8
-		var lbl_y := 3.55 if site_id == "standing_stone_shrine" else (2.95 if site_id == "wildlife_tracking_blind" else 2.85)
+		lbl.outline_size = 6
+		var lbl_y := 3.30 if site_id == "standing_stone_shrine" else (2.75 if site_id == "wildlife_tracking_blind" else 2.65)
 		lbl.position = Vector3(0.0, lbl_y, 0.0)
+		lbl.visible = false
 		root_n.add_child(lbl)
 
 	return root_n
+
+
+## Keeps all 3D wilderness billboards hidden by default; only reveals one within <= 3.0m when faced.
+func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
+	var has_fwd := player_forward.length_squared() > 0.001
+	var fwd_xz := Vector2(player_forward.x, player_forward.z).normalized() if has_fwd else Vector2.ZERO
+	for k: Variant in _visual_nodes.keys():
+		var n: Variant = _visual_nodes[k]
+		if not (n is Node3D) or not is_instance_valid(n):
+			continue
+		var n3 := n as Node3D
+		var lbl := n3.get_node_or_null("ProximityBillboard") as Label3D
+		if lbl == null:
+			continue
+		if not player_pos.is_finite():
+			lbl.visible = false
+			continue
+		var delta := Vector2(n3.position.x - player_pos.x, n3.position.z - player_pos.z)
+		var dist := delta.length()
+		var facing := true
+		if has_fwd and dist > 0.05:
+			facing = fwd_xz.dot(delta / dist) >= 0.35
+		lbl.visible = (dist <= max_dist_m) and facing
 
 
 func _build_herbalist_glade_meshes(
@@ -1111,9 +1136,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if _session != null and _session.game_session != null and _session.game_session.slots != null:
 		if _session.game_session.slots.is_active(sid):
 			person_id = int(_session.game_session.slots.person_of(sid))
-	var display_name := String(opts.get("display_name", "Wayfarer Slot %d" % sid)).strip_edges()
+	var display_name := String(opts.get("display_name", "Wayfarer")).strip_edges()
 	if display_name == "":
-		display_name = "Wayfarer Slot %d" % sid
+		display_name = "Wayfarer"
 	var cult := String(opts.get("culture_id", _modal_skin_id)).strip_edges().to_lower()
 	if cult == "":
 		cult = "hearthfolk"
@@ -1139,7 +1164,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if not mining_sim.is_slot_active(sid):
 		mining_sim.join_slot(sid, person_id, display_name, 1400, cult)
 	var claim_id := 0
-	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Bench S%d" % sid)
+	var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Bench")
 	if bool(stk.get("ok", false)):
 		claim_id = int(stk["claim_id"])
 		# Shore surface quarry bench safely with oak props + pump + safety lantern
@@ -1361,7 +1386,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				"audio_cue": "step_grass",
 				"badge": "HERBS GATHERED (+%d)" % gathered_total,
 				"detail": detail,
-				"notice_line": "Moonwort Glade: Harvested %s into satchel & ItemLedger." % ", ".join(species_notes),
+				"notice_line": "Moonwort Glade: Harvested %s into your herb satchel." % ", ".join(species_notes),
 				"sim_result": {
 					"gathered_qty": gathered_total,
 					"season": herbalism_sim.season,
@@ -1415,7 +1440,7 @@ func _exec_herbalist_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 				"audio_cue": "mug_set",
 				"badge": "POULTICE BREWED (%d%%)" % pot_pct,
 				"detail": detail,
-				"notice_line": "Moonwort Glade: Brewed %s (%d%% potency, minted into ItemLedger)." % [
+				"notice_line": "Moonwort Glade: Brewed %s (%d%% potency)." % [
 					String(b_res.get("display_name", "Field Poultice")), pot_pct
 				],
 				"sim_result": b_res,
@@ -1639,9 +1664,8 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			slot_rec["last_spoor_glyph"] = String(inspected.get("shape_glyph", "chevron_hoof"))
 			slot_rec["last_spoor_badge"] = String(inspected.get("badge_token", "^V"))
 			var conf_pct := int(inspected.get("id_confidence_milli", 700)) / 10
-			var detail := "[G-33 %s · %s] %s (%s) · Heading %d° · Freshness %d%% · Confidence %d%%" % [
+			var detail := "[%s] %s (%s) · Heading %d° · Freshness %d%% · Confidence %d%%" % [
 				String(slot_rec["last_spoor_badge"]),
-				String(slot_rec["last_spoor_glyph"]),
 				String(inspected.get("species_name", "Red Deer")),
 				String(inspected.get("label", "Cloven Hoofprint")),
 				int(inspected.get("heading_deg", heading)),
@@ -1651,7 +1675,7 @@ func _exec_wildlife_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			return {
 				"ok": true,
 				"audio_cue": "step_grass",
-				"badge": "G-33 SPOOR [%s] %s" % [String(slot_rec["last_spoor_badge"]), String(inspected.get("species_name", "")).to_upper()],
+				"badge": "SPOOR [%s] %s" % [String(slot_rec["last_spoor_badge"]), String(inspected.get("species_name", "")).to_upper()],
 				"detail": detail,
 				"notice_line": "Stag-Hollow Blind: Tracked %s [%s %s] heading %d°." % [
 					String(inspected.get("species_name", "Red Deer")),
@@ -1748,7 +1772,7 @@ func _ensure_active_quarry_claim(sid: int, slot_rec: Dictionary) -> int:
 	if need_new:
 		if mining_sim.settlements.is_empty():
 			_seed_fallback_mining_settlements()
-		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Seam S%d" % sid)
+		var stk := mining_sim.prospect_and_stake(sid, 0, "shallow_drift", "hematite_iron", "Belongard Quarry Seam")
 		if bool(stk.get("ok", false)):
 			cid = int(stk["claim_id"])
 			slot_rec["quarry_claim_id"] = cid
@@ -1870,7 +1894,7 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 			slot_rec["ore_loaded_loads"] = int(slot_rec["ore_loaded_loads"]) + 1
 			slot_rec["salvage_coin_cp"] = int(slot_rec["salvage_coin_cp"]) + payout_cp
 			slot_rec["coin_cp"] = int(slot_rec["coin_cp"]) + payout_cp
-			var detail := "Loaded %s Iron Ore into ItemLedger · Payout +%d cp · Total Salvage %d cp · Pouch %d cp" % [
+			var detail := "Packed %s Iron Ore · Payout +%d cp · Total Salvage %d cp · Pouch %d cp" % [
 				"Concentrate" if used_concentrate else "Raw",
 				payout_cp,
 				int(slot_rec["salvage_coin_cp"]),
@@ -1881,7 +1905,7 @@ func _exec_quarry_action(sid: int, slot_rec: Dictionary, act_id: String, _opts: 
 				"audio_cue": "ui_coin_clink",
 				"badge": "ORE LOADED (+%d CP)" % payout_cp,
 				"detail": detail,
-				"notice_line": "Old Quarry Outcrop: Loaded salvaged iron ore into ItemLedger (+%d cp)." % payout_cp,
+				"notice_line": "Old Quarry Outcrop: Packed salvaged iron ore (+%d cp)." % payout_cp,
 				"sim_result": {
 					"load_units": load_units,
 					"used_concentrate": used_concentrate,
@@ -2126,7 +2150,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "WildernessEyebrowLabel"
-	_modal_eyebrow.text = "BELONGARD VALLEY WILDERNESS SITE · SLOT 0"
+	_modal_eyebrow.text = "BELONGARD VALLEY WILDERNESS"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.rotation = 0.0
@@ -2189,9 +2213,9 @@ func _ensure_modal_built() -> void:
 	sep1.rotation = 0.0
 	root_vb.add_child(sep1)
 
-	# Live Simulator Telemetry Grid (2x2 crisp cards)
+	# Field Status Cards (2x2 crisp cards)
 	var tel_hdr := Label.new()
-	tel_hdr.text = "LIVE WILDERNESS LANDMARK TELEMETRY"
+	tel_hdr.text = "FIELD NOTES"
 	tel_hdr.theme_type_variation = &"SectionLabel"
 	tel_hdr.rotation = 0.0
 	root_vb.add_child(tel_hdr)
@@ -2332,7 +2356,8 @@ func _ensure_modal_built() -> void:
 
 	_feed_audio_lbl = Label.new()
 	_feed_audio_lbl.name = "WildernessOutcomeAudio"
-	_feed_audio_lbl.text = "SFX: SoundBank Ready · NoticeFeed & Slot-Isolated $i64 State"
+	_feed_audio_lbl.text = ""
+	_feed_audio_lbl.visible = false
 	_feed_audio_lbl.theme_type_variation = &"SubtitleLabel"
 	_feed_audio_lbl.add_theme_font_size_override(&"font_size", 10)
 	_feed_audio_lbl.add_theme_color_override(&"font_color", Color.html("#b5d69c"))
@@ -2341,7 +2366,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "WildernessFooterLabel"
-	_footer_lbl.text = "E Interact · Esc Close · PlayerSlots Isolated · Deterministic $i64 State"
+	_footer_lbl.text = "E Interact · Esc Close"
 	_footer_lbl.theme_type_variation = &"SubtitleLabel"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 10)
@@ -2450,7 +2475,7 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 				{"k": "GLADE SEASON & HABITAT", "v": "%s · Temperate Meadow (%s)" % [herbalism_sim.season, herbalism_sim.weather_state.capitalize()]},
 				{"k": "HERBS & POULTICES", "v": "%d Gathered · %d Field Poultices" % [int(slot_rec["herbs_gathered"]), int(slot_rec["poultices_brewed"])]},
 				{"k": "ILLUSTRATED HERBAL", "v": "%d Species · %d Survey Notes" % [cat_sz, int(slot_rec["botanical_notes_logged"])]},
-				{"k": "HERBALISM MASTERY", "v": "%d%% · ItemLedger Connected" % [int(h_st.get("mastery_bps", 1000)) / 100]},
+				{"k": "HERBALISM MASTERY", "v": "%d%% · Satchel Ready" % [int(h_st.get("mastery_bps", 1000)) / 100]},
 			]
 
 		"standing_stone_shrine":
@@ -2458,9 +2483,9 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 			var a_st := astronomy_sim.get_slot_state(slot_id)
 			var wsim := _active_weather_sim()
 			var wsnap := wsim.get_snapshot() if wsim != null else {"weather_state": "clear", "ambient_temp_dc": 150}
-			var mood_lbl := String(slot_rec.get("last_music_mood", ""))
+			var mood_lbl := String(slot_rec.get("last_music_mood", "")).replace("_", " ").capitalize()
 			if mood_lbl == "":
-				mood_lbl = "wilderness_travel"
+				mood_lbl = "Quiet Wilds"
 			var c_lit := int(slot_rec["candles_lit"])
 			var b_inv := int(slot_rec["blessings_invoked"])
 			return [
@@ -2471,17 +2496,17 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 				]},
 				{"k": "STAR ATLAS & ALIGNMENTS", "v": "%d/8 Charted · %s" % [(a_st.get("charted_constellations", []) as Array).size(), String(a_st.get("astronomer_rank", "Apprentice"))]},
 				{"k": "CANDLES & BLESSINGS", "v": "%d %s · %d %s · +%d Warmth" % [c_lit, "Candle" if c_lit == 1 else "Candles", b_inv, "Blessing" if b_inv == 1 else "Blessings", int(slot_rec["warmth_bonus"])]},
-				{"k": "MORALE & ADAPTIVE MUSIC", "v": "Morale %d/100 · %s" % [int(slot_rec["morale_points"]), mood_lbl]},
+				{"k": "SPIRITS & ATMOSPHERE", "v": "Morale %d/100 · %s" % [int(slot_rec["morale_points"]), mood_lbl]},
 			]
 
 		"wildlife_tracking_blind":
 			var bstate := wildlife_sim.get_biome_state("temperate_woodland")
 			var trails := wildlife_sim.get_slot_spoor_trails(slot_id)
-			var g33_lbl := "%s (%s)" % [String(slot_rec["last_spoor_badge"]), String(slot_rec["last_spoor_glyph"])] if String(slot_rec["last_spoor_badge"]) != "" else "G-33 Shapes Armed"
+			var g33_lbl := "%s (%s)" % [String(slot_rec["last_spoor_badge"]), String(slot_rec["last_spoor_glyph"]).replace("_", " ").capitalize()] if String(slot_rec["last_spoor_badge"]) != "" else "Tracks Ready"
 			var scent_lbl := "%s (%.1fm)" % [String(slot_rec["last_scent_stance"]).to_upper(), float(int(slot_rec["last_scent_mm"])) / 1000.0] if String(slot_rec["last_scent_stance"]) != "" else "Ready to Sample"
 			return [
-				{"k": "WOODLAND FOOD-WEB", "v": "%d Prey · %d Wolves · %d%% Raid Risk" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("road_raid_pressure", 0)) / 1000]},
-				{"k": "G-33 SPOOR TRACKER", "v": "%d Trails · %s" % [trails.size(), g33_lbl]},
+				{"k": "WOODLAND GAME & PACKS", "v": "%d Prey · %d Wolves · %d%% Raid Risk" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("road_raid_pressure", 0)) / 1000]},
+				{"k": "SPOOR TRACKER", "v": "%d Trails · %s" % [trails.size(), g33_lbl]},
 				{"k": "WIND-SCENT BEARING", "v": "%d Checks · %s" % [int(slot_rec["scent_checks"]), scent_lbl]},
 				{"k": "VALLEY WILDLIFE CENSUS", "v": "%d Reports Filed · Forage %d%%" % [int(slot_rec["census_submissions"]), int(bstate.get("forage_stock", 0)) / 1000]},
 			]
@@ -2497,7 +2522,7 @@ func _build_telemetry_tiles(site_id: String, slot_id: int) -> Array[Dictionary]:
 				{"k": "HEMATITE VEIN SEAM", "v": "Purity %d.%02d%% · Reserve %dt" % [pur / 100, pur % 100, int(cl.get("reserve_tons", 0))]},
 				{"k": "ORE STOCK & ASSAYS", "v": "Raw %dt · Conc %d · %d Assays" % [raw_iron, conc_iron, int(slot_rec["assays_completed"])]},
 				{"k": "BENCH STABILITY & SAFETY", "v": "Stability %d%% · Safety Lantern Armed" % [int(cl.get("stability_bp", 8600)) / 100]},
-				{"k": "SALVAGE LEDGER & COIN", "v": "%d Loads (+%d cp) · Pouch %d cp" % [int(slot_rec["ore_loaded_loads"]), int(slot_rec["salvage_coin_cp"]), int(slot_rec["coin_cp"])]},
+				{"k": "QUARRY HAUL & COIN", "v": "%d Loads (+%d cp) · Pouch %d cp" % [int(slot_rec["ore_loaded_loads"]), int(slot_rec["salvage_coin_cp"]), int(slot_rec["coin_cp"])]},
 			]
 
 
@@ -2508,8 +2533,7 @@ func _refresh_modal() -> void:
 	var slot_rec := register_slot(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "BELONGARD VALLEY WILDERNESS SITE · SLOT %d · %s" % [
-		_active_slot_id,
+	_modal_eyebrow.text = "%s · WILDERNESS" % [
 		_session.settlement_name().to_upper() if _session != null else "DRAIDOR",
 	]
 	_modal_title.text = String(spec["title"])
@@ -2546,21 +2570,22 @@ func _refresh_modal() -> void:
 			var ad: Dictionary = acts[i] as Dictionary
 			_action_rows[i].visible = true
 			_action_buttons[i].text = String(ad["label"])
-			_action_hints[i].text = "  %s  [SFX: %s]" % [String(ad["hint"]), String(ad["cue"])]
+			_action_hints[i].text = "  %s" % String(ad["hint"])
 		else:
 			_action_rows[i].visible = false
 
 	var last_badge := String((slot_rec["last_badge_by_site"] as Dictionary).get(_active_site_id, ""))
 	var last_detail := String((slot_rec["last_summary_by_site"] as Dictionary).get(_active_site_id, ""))
-	var last_cue := String((slot_rec["last_cue_by_site"] as Dictionary).get(_active_site_id, ""))
 	if last_badge != "":
-		_feed_badge_lbl.text = "%s · LIVE WILDERNESS UPDATE" % last_badge
+		_feed_badge_lbl.text = last_badge
 		_feed_detail_lbl.text = last_detail
-		_feed_audio_lbl.text = "Verified SoundBank SFX: %s · NoticeFeed Updated (Slot %d)" % [last_cue, _active_slot_id]
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	else:
-		_feed_badge_lbl.text = "WILDERNESS LANDMARK READY · SLOT %d" % _active_slot_id
-		_feed_detail_lbl.text = "Select an action above to explore %s." % String(spec["title"])
-		_feed_audio_lbl.text = "SoundBank SFX · NoticeFeed · Live Simulators Ready"
+		_feed_badge_lbl.text = String(spec["short_label"]).to_upper()
+		_feed_detail_lbl.text = "Choose an action above to explore %s." % String(spec["title"])
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	_apply_modal_theme()
 
 

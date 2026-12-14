@@ -80,7 +80,7 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 		"id": "salt_caravan",
 		"title": "Salt-Merchant Caravan",
 		"short_label": "Salt Caravan",
-		"sim_label": "CaravanRouteSim · ItemLedger · RumourContractEngine",
+		"sim_label": "Salt Factors · Caravan Barter & Road News",
 		"voxel": Vector3i(652, 37, 354),
 		"accent_hex": "#e0a13e",
 		"trim_hex": "#7a2c24",
@@ -89,25 +89,25 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 			{
 				"id": "buy_salt_provisions",
 				"label": "1. Buy Salt Provisions",
-				"hint": "Purchase cured salt rations from live CaravanRouteSim cargo -> updates ItemLedger",
+				"hint": "Purchase cured mine-salt rations from the caravan's wagon cargo",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "trade_valley_pelts",
 				"label": "2. Trade Valley Pelts",
-				"hint": "Barter cured valley pelts for silver-copper coin at live road-factor rates",
+				"hint": "Barter cured valley pelts for silver-copper coin at roadside factor rates",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "purchase_trade_rumour",
 				"label": "3. Purchase Regional Trade Rumour",
-				"hint": "Pay 12 cp to unlock a live Chronicle trade lead from RumourContractEngine",
+				"hint": "Pay 12 cp for word of shortages and fair prices along the valley road",
 				"cue": "trader_hum",
 			},
 			{
 				"id": "inspect_caravan_manifest",
 				"label": "4. Inspect Caravan Manifest",
-				"hint": "Audit live cargo tonnage, escort strength, merchant house & route distance",
+				"hint": "Review the wagon's cargo tally, armed escort, merchant house & route",
 				"cue": "page_turn",
 			},
 		],
@@ -116,7 +116,7 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 		"id": "road_patrol",
 		"title": "Hearthguard Road Patrol",
 		"short_label": "Hearthguard Patrol",
-		"sim_label": "WildlifeEcologySim · MercenaryCompanySim",
+		"sim_label": "Hearthguard Watch · Road Safety & Bounties",
 		"voxel": Vector3i(483, 37, 560),
 		"accent_hex": "#c9534b",
 		"trim_hex": "#3b475a",
@@ -125,25 +125,25 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 			{
 				"id": "predator_threat_report",
 				"label": "1. Request Predator Threat Report",
-				"hint": "Read live WildlifeEcologySim wolf density, ambush odds & road-raid risk",
+				"hint": "Ask the watchmen about wolf pack numbers, ambush spots & road safety",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "claim_bounty_stipend",
 				"label": "2. Claim Road-Clearance Bounty Stipend",
-				"hint": "Settle road-watch stipend via MercenaryCompanySim & cull wolf raid pressure",
+				"hint": "Collect the watch's road-clearance stipend & ease wolf pressure on the lane",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "log_poaching_sighting",
 				"label": "3. Log Poaching / Bandit Sighting",
-				"hint": "File track spoor in WildlifeEcologySim & raise CaravanRouteSim patrol safety",
+				"hint": "Report fresh tracks to the watch to strengthen patrols along the trade road",
 				"cue": "step_stone_1",
 			},
 			{
 				"id": "escort_rally_check",
 				"label": "4. Escort Rally Check",
-				"hint": "Inspect Hearthguard muster, lift patrol morale & reinforce road escort readiness",
+				"hint": "Take the measure of the Hearthguard muster & lift patrol spirits",
 				"cue": "clang_metal",
 			},
 		],
@@ -152,28 +152,28 @@ const ENCOUNTER_SPECS: Array[Dictionary] = [
 		"id": "wandering_minstrel",
 		"title": "Wandering Ballad Minstrel",
 		"short_label": "Wandering Minstrel",
-		"sim_label": "FestivalTourneySim · AdaptiveMusicDirector",
+		"sim_label": "Travelling Harper · Ballads & Valley Lore",
 		"voxel": Vector3i(266, 37, 548),
 		"accent_hex": "#66b576",
 		"trim_hex": "#9b6c2c",
-		"motto": "Lute ballads, Chronicle-woven verses & wayfarer lore beside the West Crossroads milestone.",
+		"motto": "Lute ballads, chronicle-woven verses & wayfarer lore beside the West Crossroads milestone.",
 		"actions": [
 			{
 				"id": "request_ballad",
 				"label": "1. Request Hearthfolk Ballad",
-				"hint": "Play seasonal festival lute song & swell AdaptiveMusicDirector tavern mood",
+				"hint": "Hear a seasonal lute song to lift your spirits by the roadside",
 				"cue": "cheer",
 			},
 			{
 				"id": "commission_chronicle_verse",
 				"label": "2. Commission Chronicle Verse",
-				"hint": "Weave real Chronicle settlements & heroes into 4-stanza song + victory flourish",
+				"hint": "Weave local settlements and deeds into a four-stanza ballad",
 				"cue": "ui_level_unlock",
 			},
 			{
 				"id": "share_road_tale",
 				"label": "3. Share Road Tale",
-				"hint": "Exchange valley road lore -> boosts morale, codex note & live NoticeFeed entry",
+				"hint": "Swap valley tales to raise morale and record a note in your journal",
 				"cue": "page_turn",
 			},
 		],
@@ -738,22 +738,47 @@ func _build_encounter_mesh(rec: Dictionary) -> Node3D:
 
 	if DisplayServer.get_name() != "headless":
 		var lbl := Label3D.new()
+		lbl.name = "ProximityBillboard"
 		var prompt_txt := "[E] Parley & Trade"
 		if enc_id == "road_patrol":
 			prompt_txt = "[E] Hail Watchmen"
 		elif enc_id == "wandering_minstrel":
 			prompt_txt = "[E] Hear Ballads"
 		lbl.text = "%s\n%s" % [String(rec["title"]), prompt_txt]
-		lbl.font_size = 34
-		lbl.pixel_size = 0.0046
+		lbl.font_size = 28
+		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		lbl.modulate = Color(0.99, 0.95, 0.84)
 		lbl.outline_modulate = Color(0.07, 0.05, 0.04, 0.94)
-		lbl.outline_size = 8
-		lbl.position = Vector3(0.0, 3.05 if enc_id == "salt_caravan" else 2.85, 0.0)
+		lbl.outline_size = 6
+		lbl.position = Vector3(0.0, 2.85 if enc_id == "salt_caravan" else 2.65, 0.0)
+		lbl.visible = false
 		root_n.add_child(lbl)
 
 	return root_n
+
+
+## Keeps all 3D encounter billboards hidden by default; only reveals one within <= 3.0m when faced.
+func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
+	var has_fwd := player_forward.length_squared() > 0.001
+	var fwd_xz := Vector2(player_forward.x, player_forward.z).normalized() if has_fwd else Vector2.ZERO
+	for k: Variant in _visual_nodes.keys():
+		var n: Variant = _visual_nodes[k]
+		if not (n is Node3D) or not is_instance_valid(n):
+			continue
+		var n3 := n as Node3D
+		var lbl := n3.get_node_or_null("ProximityBillboard") as Label3D
+		if lbl == null:
+			continue
+		if not player_pos.is_finite():
+			lbl.visible = false
+			continue
+		var delta := Vector2(n3.position.x - player_pos.x, n3.position.z - player_pos.z)
+		var dist := delta.length()
+		var facing := true
+		if has_fwd and dist > 0.05:
+			facing = fwd_xz.dot(delta / dist) >= 0.35
+		lbl.visible = (dist <= max_dist_m) and facing
 
 
 func _build_salt_caravan_meshes(
@@ -1116,9 +1141,9 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 	if _session != null and _session.game_session != null and _session.game_session.slots != null:
 		if _session.game_session.slots.is_active(sid):
 			person_id = int(_session.game_session.slots.person_of(sid))
-	var display_name := String(opts.get("display_name", "Wayfarer Slot %d" % sid)).strip_edges()
+	var display_name := String(opts.get("display_name", "Wayfarer")).strip_edges()
 	if display_name == "":
-		display_name = "Wayfarer Slot %d" % sid
+		display_name = "Wayfarer"
 	var cult := String(opts.get("culture_id", _modal_skin_id)).strip_edges().to_lower()
 	if cult == "":
 		cult = "hearthfolk"
@@ -1144,7 +1169,7 @@ func register_slot(slot_id: int, opts: Dictionary = {}) -> Dictionary:
 
 	# 4. MercenaryCompanySim: join slot, charter dedicated Hearthguard patrol banner & sign open road-watch contract
 	if not mercenary_sim.is_slot_active(sid):
-		mercenary_sim.join_slot(sid, person_id, "Warden Slot %d" % sid, 3200)
+		mercenary_sim.join_slot(sid, person_id, "Hearthguard Warden", 3200)
 	var comp_id := 0
 	var existing_comps := mercenary_sim.list_companies_for_slot(sid)
 	if not existing_comps.is_empty():
@@ -1656,8 +1681,9 @@ func _exec_minstrel_action(sid: int, slot_rec: Dictionary, act_id: String, _opts
 			slot_rec["morale_points"] = mini(100, int(slot_rec["morale_points"]) + 6)
 			var music_res := _trigger_minstrel_music(sid, AdaptiveMusicDirector.STATE_TAVERN_HEARTH, "road_minstrel_ballad")
 			slot_rec["last_music_mood"] = String(music_res.get("mood", String(AdaptiveMusicDirector.STATE_TAVERN_HEARTH)))
-			var detail := "Lute Air of %s (%s) · Morale %d/100 · Music Mood: %s" % [
-				fest_name, season_name, int(slot_rec["morale_points"]), String(slot_rec["last_music_mood"]),
+			var mood_pretty := String(slot_rec["last_music_mood"]).replace("_", " ").capitalize()
+			var detail := "Lute Air of %s (%s) · Morale %d/100 · %s" % [
+				fest_name, season_name, int(slot_rec["morale_points"]), mood_pretty,
 			]
 			return {
 				"ok": true,
@@ -1979,7 +2005,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "EncounterEyebrowLabel"
-	_modal_eyebrow.text = "BELONGARD VALLEY ROAD ENCOUNTER · SLOT 0"
+	_modal_eyebrow.text = "BELONGARD VALLEY ROAD"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.rotation = 0.0
@@ -2042,9 +2068,9 @@ func _ensure_modal_built() -> void:
 	sep1.rotation = 0.0
 	root_vb.add_child(sep1)
 
-	# Live Simulator Telemetry Grid (2x2 crisp cards)
+	# Roadside Status Cards (2x2 crisp cards)
 	var tel_hdr := Label.new()
-	tel_hdr.text = "LIVE ROADSIDE TELEMETRY"
+	tel_hdr.text = "ROAD REPORT"
 	tel_hdr.theme_type_variation = &"SectionLabel"
 	tel_hdr.rotation = 0.0
 	root_vb.add_child(tel_hdr)
@@ -2167,7 +2193,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_badge_lbl = Label.new()
 	_feed_badge_lbl.name = "EncounterOutcomeBadge"
-	_feed_badge_lbl.text = "ROADSIDE ENCOUNTER READY"
+	_feed_badge_lbl.text = "ROADSIDE PARLEY"
 	_feed_badge_lbl.theme_type_variation = &"SectionLabel"
 	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_badge_lbl.add_theme_color_override(&"font_color", Color.html("#f4cf6b"))
@@ -2176,7 +2202,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_detail_lbl = Label.new()
 	_feed_detail_lbl.name = "EncounterOutcomeDetail"
-	_feed_detail_lbl.text = "Choose an action above to trade, collect patrol bounties, or commission Chronicle ballads."
+	_feed_detail_lbl.text = "Choose an action above to trade, collect patrol bounties, or hear a valley ballad."
 	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 12)
 	_feed_detail_lbl.add_theme_color_override(&"font_color", Color.html("#f0e7d6"))
 	_feed_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2185,7 +2211,8 @@ func _ensure_modal_built() -> void:
 
 	_feed_audio_lbl = Label.new()
 	_feed_audio_lbl.name = "EncounterOutcomeAudio"
-	_feed_audio_lbl.text = "SFX: SoundBank Ready · NoticeFeed & Slot-Isolated State"
+	_feed_audio_lbl.text = ""
+	_feed_audio_lbl.visible = false
 	_feed_audio_lbl.theme_type_variation = &"SubtitleLabel"
 	_feed_audio_lbl.add_theme_font_size_override(&"font_size", 10)
 	_feed_audio_lbl.add_theme_color_override(&"font_color", Color.html("#b5d69c"))
@@ -2194,7 +2221,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "EncounterFooterLabel"
-	_footer_lbl.text = "E Interact · Esc Close · PlayerSlots Isolated · Deterministic $i64 State"
+	_footer_lbl.text = "E Interact · Esc Close"
 	_footer_lbl.theme_type_variation = &"SubtitleLabel"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 10)
@@ -2281,7 +2308,7 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			var house := String(car.get("merchant_house", "Redmere Salt Factors"))
 			return [
 				{"k": "CARAVAN HOUSE & ESCORT", "v": "%s · Escort %d" % [house, int(car.get("escort_strength", 14))]},
-				{"k": "SLOT POUCH & BARTER", "v": "%d cp · Salt x%d · Pelts x%d" % [int(slot_rec["coin_cp"]), int(slot_rec["salt_provisions"]), int(slot_rec["valley_pelts"])]},
+				{"k": "POUCH & BARTER", "v": "%d cp · Salt x%d · Pelts x%d" % [int(slot_rec["coin_cp"]), int(slot_rec["salt_provisions"]), int(slot_rec["valley_pelts"])]},
 				{"k": "WAGON CARGO & ROUTE", "v": "Salt Barrels %d · Value %d cp" % [salt_left, int(car.get("cargo_value_cp", 0))]},
 				{"k": "TRADE RUMOURS & AUDITS", "v": "%d Rumours · %d Manifest Audits" % [(slot_rec["rumours_purchased"] as Array).size(), int(slot_rec["manifest_audits"])]},
 			]
@@ -2292,7 +2319,7 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 			var wolves := int(bstate.get("predator_pop", 0)) / 1000
 			var raid_pct := int(bstate.get("road_raid_pressure", 0)) / 1000
 			return [
-				{"k": "PREDATOR THREAT (ECOLOGY)", "v": "%d Dire Wolves · %d%% Road-Raid Risk" % [wolves, raid_pct]},
+				{"k": "PREDATOR THREAT", "v": "%d Dire Wolves · %d%% Road-Raid Risk" % [wolves, raid_pct]},
 				{"k": "HEARTHGUARD BANNER", "v": "%d Watchmen · Morale %d%%" % [int(comp.get("headcount", 12)), int(comp.get("morale_bp", 7800)) / 100]},
 				{"k": "BOUNTY STIPENDS & COIN", "v": "%d Claims (+%d cp) · Pouch %d cp" % [int(slot_rec["bounty_stipends_claimed"]), int(slot_rec["total_bounty_cp"]), int(slot_rec["coin_cp"])]},
 				{"k": "PATROL LOG & SIGHTINGS", "v": "%d Sightings · %d Rally Checks" % [int(slot_rec["sightings_logged"]), int(slot_rec["rally_checks"])]},
@@ -2300,12 +2327,12 @@ func _build_telemetry_tiles(encounter_id: String, slot_id: int) -> Array[Diction
 
 		_:
 			var f_slot := festival_sim.get_slot_state(slot_id)
-			var mood_lbl := String(slot_rec.get("last_music_mood", ""))
+			var mood_lbl := String(slot_rec.get("last_music_mood", "")).replace("_", " ").capitalize()
 			if mood_lbl == "":
-				mood_lbl = "wilderness_travel"
+				mood_lbl = "Quiet Road"
 			return [
 				{"k": "SEASON & FESTIVAL LORE", "v": "%s · Year %d · Renown %d" % [festival_sim.current_season, festival_sim.current_year, int(f_slot.get("renown", 20))]},
-				{"k": "ADAPTIVE MUSIC MOOD", "v": "%s · %d Ballads Heard" % [mood_lbl, int(slot_rec["ballads_heard"])]},
+				{"k": "VALLEY AIR & BALLADS", "v": "%s · %d Ballads Heard" % [mood_lbl, int(slot_rec["ballads_heard"])]},
 				{"k": "CHRONICLE VERSES & MORALE", "v": "%d Verses · Morale %d/100" % [int(slot_rec["verses_commissioned"]), int(slot_rec["morale_points"])]},
 				{"k": "ROAD TALES & JOURNAL", "v": "%d Tales · %d Notes (%d actions)" % [int(slot_rec["road_tales_shared"]), (slot_rec["journal_notes"] as Array).size(), int(counts.get("wandering_minstrel", 0))]},
 			]
@@ -2318,8 +2345,7 @@ func _refresh_modal() -> void:
 	var slot_rec := register_slot(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "BELONGARD VALLEY ROAD ENCOUNTER · SLOT %d · %s" % [
-		_active_slot_id,
+	_modal_eyebrow.text = "%s · VALLEY ROAD" % [
 		_session.settlement_name().to_upper() if _session != null else "DRAIDOR",
 	]
 	_modal_title.text = String(spec["title"])
@@ -2355,21 +2381,22 @@ func _refresh_modal() -> void:
 			var ad: Dictionary = acts[i] as Dictionary
 			_action_rows[i].visible = true
 			_action_buttons[i].text = String(ad["label"])
-			_action_hints[i].text = "  %s  [SFX: %s]" % [String(ad["hint"]), String(ad["cue"])]
+			_action_hints[i].text = "  %s" % String(ad["hint"])
 		else:
 			_action_rows[i].visible = false
 
 	var last_badge := String((slot_rec["last_badge_by_encounter"] as Dictionary).get(_active_encounter_id, ""))
 	var last_detail := String((slot_rec["last_summary_by_encounter"] as Dictionary).get(_active_encounter_id, ""))
-	var last_cue := String((slot_rec["last_cue_by_encounter"] as Dictionary).get(_active_encounter_id, ""))
 	if last_badge != "":
-		_feed_badge_lbl.text = "%s · LIVE ENCOUNTER UPDATE" % last_badge
+		_feed_badge_lbl.text = last_badge
 		_feed_detail_lbl.text = last_detail
-		_feed_audio_lbl.text = "Verified SoundBank SFX: %s · NoticeFeed Updated (Slot %d)" % [last_cue, _active_slot_id]
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	else:
-		_feed_badge_lbl.text = "ROADSIDE ENCOUNTER READY · SLOT %d" % _active_slot_id
-		_feed_detail_lbl.text = "Select an action above to interact with %s." % String(spec["title"])
-		_feed_audio_lbl.text = "SoundBank SFX · NoticeFeed · AdaptiveMusicDirector Ready"
+		_feed_badge_lbl.text = String(spec["short_label"]).to_upper()
+		_feed_detail_lbl.text = "Choose an action above to speak with %s." % String(spec["title"])
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	_apply_modal_theme()
 
 

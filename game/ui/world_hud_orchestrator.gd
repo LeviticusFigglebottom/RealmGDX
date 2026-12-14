@@ -70,6 +70,7 @@ var allow_perf_telemetry: bool = true
 var exclusive_modals: bool = true
 var manage_mouse_mode: bool = true
 var hide_calendar_in_modals: bool = false
+var show_ambient_calendar_hud: bool = false
 var route_open_map_to_atlas: bool = false
 var show_atlas_pill: bool = false
 var show_season_calendar_hud: bool = false
@@ -312,11 +313,12 @@ func _ensure_built() -> void:
 	onboarding_overlay.rotation = 0.0
 	hud_root.add_child(onboarding_overlay)
 
-	# 2. Ambient CalendarHud (top-right)
+	# 2. CalendarHud (hidden by default during ambient play; dates/season/weather live in Journal/Almanac modals)
 	calendar_hud = CalendarHudT.new()
 	calendar_hud.name = "CalendarHud"
 	calendar_hud.player_slot = player_slot
 	calendar_hud.rotation = 0.0
+	calendar_hud.visible = show_ambient_calendar_hud
 	hud_root.add_child(calendar_hud)
 
 	# 3. NoticeToastBar (positioned cleanly underneath CalendarHud)
@@ -481,12 +483,12 @@ func bind_world(ctx: Dictionary) -> void:
 		manage_mouse_mode = bool(ctx["manage_mouse_mode"])
 	if ctx.has("route_open_map_to_atlas"):
 		route_open_map_to_atlas = bool(ctx["route_open_map_to_atlas"])
-	if ctx.has("show_atlas_pill"):
-		show_atlas_pill = bool(ctx["show_atlas_pill"])
-	elif route_open_map_to_atlas:
-		show_atlas_pill = true
-	if ctx.has("show_season_calendar_hud"):
-		show_season_calendar_hud = bool(ctx["show_season_calendar_hud"])
+	# Diegetic HUD Detox: ambient atlas pill, seasonal banner, and corner calendar card stay hidden
+	# during ambient walking (even when legacy scenes pass show_atlas_pill / show_season_calendar_hud).
+	# Date, season, weather, atlas, codex & notices open cleanly inside on-demand modals.
+	show_atlas_pill = bool(ctx.get("force_ambient_atlas_pill", false))
+	show_season_calendar_hud = bool(ctx.get("force_ambient_season_hud", false))
+	show_ambient_calendar_hud = bool(ctx.get("show_ambient_calendar_hud", false))
 	if ctx.get("config_validator") is ConfigOverrideValidator:
 		config_validator = ctx["config_validator"] as ConfigOverrideValidator
 	elif config_validator == null and get_parent() != null and get_parent().get("config_validator") is ConfigOverrideValidator:
@@ -2056,15 +2058,19 @@ func _sync_suppression() -> void:
 	if notice_toast_bar != null:
 		notice_toast_bar.set_suppressed(_hud_suppressed)
 
-	# 3. Optional CalendarHud hide during modals + Astronomy/Cartography HUD Pill + G-48 CalendarSeasonHud
-	if calendar_hud != null and hide_calendar_in_modals:
-		calendar_hud.visible = not _hud_suppressed
+	# 3. Ambient CalendarHud (hidden by default) + Atlas Pill (hidden by default) + Seasonal Almanac (on-demand)
+	if calendar_hud != null:
+		if show_ambient_calendar_hud:
+			calendar_hud.visible = (not _hud_suppressed) if hide_calendar_in_modals else true
+		else:
+			calendar_hud.visible = false
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
 		atlas_status_pill.visible = show_atlas_pill and (not _hud_suppressed) and (not _photo_mode_open) and (not _atlas_open)
 	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		calendar_season_hud.set_paused_hidden(_pause_open)
 		calendar_season_hud.set_photo_mode_hidden(_photo_mode_open)
-		var modal_hide_csh := (not show_season_calendar_hud) or _dialogue_open or scr_open or _dev_console_open or _codex_open or _notice_board_open or _atlas_open
+		var want_season_hud_vis := show_season_calendar_hud or calendar_season_hud.almanac_expanded
+		var modal_hide_csh := (not want_season_hud_vis) or _dialogue_open or scr_open or _dev_console_open or _codex_open or _notice_board_open or _atlas_open
 		calendar_season_hud.set_modal_hidden(modal_hide_csh)
 		if _season_hud_host != null and is_instance_valid(_season_hud_host):
 			_season_hud_host.visible = calendar_season_hud.visible
@@ -2404,6 +2410,15 @@ func _layout_hud() -> void:
 		_season_hud_host.size = Vector2(csh_w, 0.0)
 		_season_hud_host.rotation = 0.0
 		calendar_season_hud.rotation = 0.0
+
+	# 6. Keep OnboardingOverlay card cleanly above bottom-left diegetic VitalsCluster (ZERO overlap!)
+	if onboarding_overlay != null and is_instance_valid(onboarding_overlay):
+		var ob_card := onboarding_overlay.get_node_or_null("OnboardingAnchor/OnboardingCard") as Control
+		if ob_card != null:
+			var ob_h := maxf(ob_card.size.y, ob_card.get_combined_minimum_size().y)
+			var max_ob_y := maxf(64.0, vs.y - 96.0 - ob_h)
+			if ob_card.position.y > max_ob_y:
+				ob_card.position = Vector2(ob_card.position.x, max_ob_y)
 
 
 func is_all_upright() -> bool:
@@ -5701,6 +5716,7 @@ func audit_sound_bank_pack() -> Dictionary:
 
 func _on_season_almanac_toggled(expanded: bool) -> void:
 	play_ui_foley(&"parchment_turn")
+	_sync_suppression()
 	_layout_hud()
 	season_almanac_toggled.emit(player_slot, expanded)
 
@@ -5755,6 +5771,7 @@ func toggle_season_almanac(force_state: Variant = null) -> Dictionary:
 	else:
 		calendar_season_hud.toggle_almanac()
 	var st := calendar_season_hud.refresh()
+	_sync_suppression()
 	_layout_hud()
 	return {"ok": true, "expanded": calendar_season_hud.almanac_expanded, "state": st}
 
