@@ -19,6 +19,15 @@ const UPPER := [&"torso", &"head", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"
 const ARMS := [&"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
 const LIMP := [&"upper_arm_r", &"lower_arm_r", &"upper_arm_l", &"lower_arm_l", &"head"]
 
+const FOOTSTEP_NONE := 0
+const FOOTSTEP_LEFT := 1
+const FOOTSTEP_RIGHT := 2
+
+const WEAPON_STANCES: Array[StringName] = [
+	&"blade_1h", &"blade_2h", &"heavy_2h", &"polearm",
+	&"dagger", &"bow_draw", &"staff_channel", &"shield_guard",
+]
+
 var style: RigStyle
 var fsm: ActionFSM
 
@@ -32,12 +41,20 @@ var sit := &""                # &"" | &"sit" | &"sit_ground"
 var action := &""             # seated hand action
 var yaw_rate := 0.0           # rad/s
 var aim_pitch := 0.0          # rad, + = looking up
-var family := &""             # &"blade" | &"heavy" | &"" (unarmed)
+var family := &""             # &"blade" | &"heavy" | &"" (unarmed) | Phase 6 families
 var ready := true             # weapon raised (else carried low)
 var fp := false               # seen from the 1st-person camera (lift the arms into view)
 var stance := &""             # &"guard" | &"flow" | &"press" | &"" (none)
 var authored := {}            # bone -> Vector3 radians: the figure as its builder drew it (RigParts authored_pose)
 var authored_w := 0.0         # 1 = stand exactly as authored (kit figures at rest)
+# ---- Phase 5/6 locomotion feel & upper-body stance inputs ----
+var move_bank_rad := 0.0      # lateral lean/banking angle into turns & strafes (rad)
+var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
+var sprint_blend := 0.0       # 0..1 eased sprint ramp from RigActor
+var landing_impact := 0.0     # 0..1 landing impact severity from RigActor
+var weapon_stance := &""      # optional explicit weapon-family stance (WEAPON_STANCES)
+var bow_draw_weight := 0.0    # 0..1 bow draw depth when weapon_stance == &"bow_draw"
+var shield_raised := false    # true when an offhand shield is raised into shield_guard
 
 # ---- state ----
 var phase := 0.0
@@ -56,17 +73,77 @@ var hit := Vector3.ZERO       # additive hit reaction: x = side, z = front/back 
 var topple := 0.0             # death: angle fallen (rad)
 var topple_v := 0.0
 var topple_dir := Vector3(0, 0, -1)   # figure frame direction the body falls toward
+var foot_plant_pulse := 0.0   # 0..1 impulse that spikes on each foot plant and decays smoothly
+var last_foot_planted := FOOTSTEP_NONE
+var footstep_seq := 0         # monotonic counter incremented on every left/right foot plant
+var _pending_footstep := FOOTSTEP_NONE
 var _limp := {}               # bone -> [angle Vector3, velocity Vector3] (death spring lag)
 var _was_floor := true
 var _last_clip := &""
 var _xfade := 0.0
 var _xfrom := {}
 var _last := {}               # last output pose (degrees), for cross-fades
+var _last_weapon_stance := &""
+var _ws_xfade := 0.0
+var _ws_xfrom := {}
 
 
 func _init(s: RigStyle, f: ActionFSM = null) -> void:
 	style = s
 	fsm = f
+
+
+## Normalized gait cycle phase in [0, TAU) synced to real leg swing and foot plants.
+func get_gait_phase() -> float:
+	return fposmod(phase, TAU)
+
+
+## Consumes and returns the latest footstep plant event (0=none, 1=left_plant, 2=right_plant).
+func consume_footstep_event() -> int:
+	var ev := _pending_footstep
+	_pending_footstep = FOOTSTEP_NONE
+	return ev
+
+
+## Peeks the pending footstep event without consuming it.
+func peek_footstep_event() -> int:
+	return _pending_footstep
+
+
+## Sets an explicit weapon-family upper-body stance (&"" returns to automatic family mapping).
+func set_weapon_stance(st: StringName) -> void:
+	weapon_stance = st
+
+
+## Maps a weapon family or explicit weapon_stance into one of the 8 canonical Phase 5/6 stances.
+static func resolve_weapon_stance(fam: StringName, explicit_stance: StringName = &"", raised_shield: bool = false) -> StringName:
+	if explicit_stance != &"" and explicit_stance in WEAPON_STANCES:
+		return explicit_stance
+	if raised_shield:
+		return &"shield_guard"
+	match fam:
+		&"blade", &"blade_1h", &"sword", &"sword_1h", &"mace", &"axe_1h":
+			return &"blade_1h"
+		&"blade_2h", &"greatsword", &"longsword_2h", &"claymore":
+			return &"blade_2h"
+		&"heavy", &"heavy_2h", &"greataxe", &"warhammer", &"maul":
+			return &"heavy_2h"
+		&"polearm", &"spear", &"halberd", &"pike", &"glaive":
+			return &"polearm"
+		&"dagger", &"knife", &"dirk", &"stiletto":
+			return &"dagger"
+		&"bow", &"bow_draw", &"longbow", &"shortbow", &"crossbow":
+			return &"bow_draw"
+		&"staff", &"staff_channel", &"wand", &"scepter":
+			return &"staff_channel"
+		&"shield", &"shield_guard", &"buckler", &"kite_shield":
+			return &"shield_guard"
+	return &""
+
+
+## Returns the currently active canonical weapon-family stance (or &"" if unarmed).
+func get_effective_weapon_stance() -> StringName:
+	return resolve_weapon_stance(family, weapon_stance, shield_raised)
 
 
 ## Called by the actor on a hit: `from_dir` = direction the blow travels, in the figure's frame.
@@ -100,8 +177,11 @@ func evaluate(dt: float) -> Dictionary:
 	_stance(p, dt)
 	_clip_layer(p, dt)
 	if not dead:
-		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), 0, 0))
-		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0, -20.0, 20.0), 0))
+		var free_w := (1.0 - sit_w) * (1.0 - authored_w)
+		var bank_deg := rad_to_deg(move_bank_rad) * free_w
+		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
+		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
+		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
 		if fp and family != &"" and sit_w < 0.5:
 			var lift := style.t(&"fp_arm_raise", -14.0)
 			_add(p, &"upper_arm_r", Vector3(lift, 0, 0))
@@ -129,28 +209,53 @@ func _base(dt: float) -> Dictionary:
 	var turning := absf(yaw_rate) * g.g(&"turn_step", 0.22)
 	var eff := speed + (turning if speed < 0.3 else 0.0)
 	gait_w = lerpf(gait_w, clampf(eff / g.g(&"walk_speed", 1.7), 0.0, 1.0), k)
-	run_w = lerpf(run_w, clampf((speed - g.g(&"walk_speed", 1.7)) / (g.g(&"run_speed", 4.6) - g.g(&"walk_speed", 1.7)), 0.0, 1.0), k)
+	var speed_run := clampf((speed - g.g(&"walk_speed", 1.7)) / maxf(g.g(&"run_speed", 4.6) - g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0)
+	var target_run := maxf(speed_run, sprint_blend * clampf(speed / maxf(g.g(&"walk_speed", 1.7), 0.1), 0.0, 1.0))
+	run_w = lerpf(run_w, target_run, k)
 	crouch_w = lerpf(crouch_w, 1.0 if crouch and sit == &"" else 0.0, 1.0 - exp(-12.0 * dt))
 	sit_w = lerpf(sit_w, 1.0 if sit != &"" else 0.0, 1.0 - exp(-6.0 * dt))
 	air_w = lerpf(air_w, 0.0 if on_floor else 1.0, 1.0 - exp(-(14.0 if on_floor else 9.0) * dt))
 	if on_floor and not _was_floor and -vy > style.t(&"land_min_speed", 2.0):
 		land_t = style.t(&"land_time", 0.3)
-		land_k = clampf(-vy / 6.0, 0.3, 1.0)
+		land_k = clampf(maxf(-vy / 6.0, landing_impact), 0.3, 1.0)
 	_was_floor = on_floor
 	land_t = maxf(0.0, land_t - dt)
 	var stride := lerpf(g.g(&"walk_stride", 0.95), g.g(&"run_stride", 1.7), run_w)
 	if crouch_w > 0.5:
 		stride = g.g(&"crouch_stride", 0.6)
-	phase = fmod(phase + eff * dt / maxf(stride, 0.1) * TAU, TAU * 64.0)
+	var dphase := eff * dt / maxf(stride, 0.1) * TAU
+	if dt > 0.0:
+		foot_plant_pulse = foot_plant_pulse * exp(-14.0 * dt)
+		if foot_plant_pulse < 0.001:
+			foot_plant_pulse = 0.0
+	if dt > 0.0 and on_floor and sit_w < 0.5 and gait_w > 0.12 and eff > 0.12 and dphase > 0.0:
+		var prev_p := fposmod(phase, TAU)
+		var next_p := prev_p + dphase
+		# Right leg peaks forward at phase = PI * 0.5 (heel-strike -> right foot plant);
+		# Left leg peaks forward at phase = PI * 1.5 (heel-strike -> left foot plant).
+		if (prev_p < PI * 0.5 and next_p >= PI * 0.5) or next_p >= PI * 2.5:
+			_pending_footstep = FOOTSTEP_RIGHT
+			last_foot_planted = FOOTSTEP_RIGHT
+			foot_plant_pulse = 1.0
+			footstep_seq += 1
+		elif prev_p < PI * 1.5 and next_p >= PI * 1.5:
+			_pending_footstep = FOOTSTEP_LEFT
+			last_foot_planted = FOOTSTEP_LEFT
+			foot_plant_pulse = 1.0
+			footstep_seq += 1
+	phase = fmod(phase + dphase, TAU * 64.0)
 
 	var p := {}
-	# Idle breathing.
+	# Idle breathing and subtle organic standing weight shift.
+	var idle_w := (1.0 - gait_w * 0.85) * (1.0 - sit_w) * (1.0 - air_w)
 	var br := sin(t * style.t(&"breath_rate", 1.6)) * style.t(&"breath_amp", 1.6) * (1.0 - gait_w * 0.7)
-	p[&"torso"] = Vector3(-br, 0, 0)
-	p[&"head"] = Vector3(br * 0.6, 0, 0)
-	p[&"upper_arm_r"] = Vector3(0, 0, -2.0 - br * 0.6)
-	p[&"upper_arm_l"] = Vector3(0, 0, 2.0 + br * 0.6)
-	p[&"hips_offset"] = Vector3(0, br * 0.08, 0)
+	var weight_shift := sin(t * 0.72) * idle_w
+	p[&"hips"] = Vector3(0.0, weight_shift * 1.2, weight_shift * 1.6)
+	p[&"torso"] = Vector3(-br, -weight_shift * 0.9, -weight_shift * 1.3)
+	p[&"head"] = Vector3(br * 0.6, sin(t * 0.43) * 1.2 * idle_w, weight_shift * 0.5)
+	p[&"upper_arm_r"] = Vector3(0.0, 0.0, -2.0 - br * 0.6 - weight_shift * 0.6)
+	p[&"upper_arm_l"] = Vector3(0.0, 0.0, 2.0 + br * 0.6 - weight_shift * 0.6)
+	p[&"hips_offset"] = Vector3(weight_shift * 0.16 * S, br * 0.12 * S, 0.0)
 	# Gait (additive on top of standing / crouching).
 	var w := gait_w
 	var s := sin(phase)
@@ -171,22 +276,42 @@ func _base(dt: float) -> Dictionary:
 		side = mv.x
 	var ul_r := -leg * s * fwd * cw
 	var ul_l := leg * s * fwd * cw
-	var kr := knee * maxf(0.0, c) * cw + 4.0 * w
-	var kl := knee * maxf(0.0, -c) * cw + 4.0 * w
+	# Swing knee lift + subtle stance-phase knee cushion right at foot strike.
+	var stance_bend_r := 7.0 * w * (1.0 + 0.55 * run_w) * pow(maxf(0.0, s * fwd), 2.0) * cw
+	var stance_bend_l := 7.0 * w * (1.0 + 0.55 * run_w) * pow(maxf(0.0, -s * fwd), 2.0) * cw
+	var kr := knee * maxf(0.0, c) * cw + stance_bend_r + 4.0 * w
+	var kl := knee * maxf(0.0, -c) * cw + stance_bend_l + 4.0 * w
+	# Realistic heel-toe foot roll: dorsiflex on heel strike, plantarflex pushing off at toe-off.
+	var heel_r := maxf(0.0, s * fwd) * (1.0 - maxf(0.0, c))
+	var toe_r := maxf(0.0, -s * fwd) * (0.4 + 0.6 * maxf(0.0, c))
+	var heel_l := maxf(0.0, -s * fwd) * (1.0 - maxf(0.0, -c))
+	var toe_l := maxf(0.0, s * fwd) * (0.4 + 0.6 * maxf(0.0, -c))
+	var foot_r_x := -(ul_r + kr) * 0.44 - heel_r * 14.0 * w + toe_r * 22.0 * w * (1.0 + 0.35 * run_w)
+	var foot_l_x := -(ul_l + kl) * 0.44 - heel_l * 14.0 * w + toe_l * 22.0 * w * (1.0 + 0.35 * run_w)
+	# Natural arm swing with shoulder follow-through & forearm/elbow phase lag.
+	var s_arm := sin(phase - 0.18)
+	var s_elbow_r := sin(phase - 0.65)
+	var s_elbow_l := sin(phase + PI - 0.65)
+	var hip_yaw := g.g(&"hip_yaw", 7.0) * s * w
+	var hip_roll := g.g(&"hip_roll", 4.0) * s * w
+	var pelvis_y := bob * 0.55 * (cos(2.0 * phase - 0.35) - 1.0) * S
+	var pelvis_x := -s * 0.28 * S * w * (1.0 - run_w * 0.35)
 	var gait := {
-		&"upper_leg_r": Vector3(ul_r, 0, -leg * 0.5 * s * side),
-		&"upper_leg_l": Vector3(ul_l, 0, leg * 0.5 * s * side),
-		&"lower_leg_r": Vector3(kr, 0, 0),
-		&"lower_leg_l": Vector3(kl, 0, 0),
-		&"foot_r": Vector3(-(ul_r + kr) * 0.55, 0, 0),
-		&"foot_l": Vector3(-(ul_l + kl) * 0.55, 0, 0),
-		&"upper_arm_r": Vector3(arm * s * fwd, 0, -3.0 * w),
-		&"upper_arm_l": Vector3(-arm * s * fwd, 0, 3.0 * w),
-		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.4 * s), 0, 0),
-		&"lower_arm_l": Vector3(elbow + minf(0.0, arm * 0.4 * s), 0, 0),
-		&"hips": Vector3(0, g.g(&"hip_yaw", 7.0) * s * w, g.g(&"hip_roll", 4.0) * s * w),
-		&"torso": Vector3(g.g(&"run_lean", 14.0) * run_w * fwd, -g.g(&"torso_twist", 6.0) * s * w - g.g(&"hip_yaw", 7.0) * s * w, -g.g(&"hip_roll", 4.0) * s * w * 0.8),
-		&"hips_offset": Vector3(0, bob * 0.5 * (cos(2.0 * phase) - 1.0), 0) * S,
+		&"upper_leg_r": Vector3(ul_r, 0.0, -leg * 0.5 * s * side),
+		&"upper_leg_l": Vector3(ul_l, 0.0, leg * 0.5 * s * side),
+		&"lower_leg_r": Vector3(kr, 0.0, 0.0),
+		&"lower_leg_l": Vector3(kl, 0.0, 0.0),
+		&"foot_r": Vector3(foot_r_x, 0.0, 0.0),
+		&"foot_l": Vector3(foot_l_x, 0.0, 0.0),
+		&"upper_arm_r": Vector3(arm * s_arm * fwd, 0.0, -3.5 * w - 2.0 * run_w),
+		&"upper_arm_l": Vector3(-arm * s_arm * fwd, 0.0, 3.5 * w + 2.0 * run_w),
+		&"lower_arm_r": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_r)), 0.0, 0.0),
+		&"lower_arm_l": Vector3(elbow + minf(0.0, -arm * 0.46 * (0.5 + 0.5 * s_elbow_l)), 0.0, 0.0),
+		&"hand_r": Vector3(arm * 0.14 * s_elbow_r * fwd, 0.0, 0.0),
+		&"hand_l": Vector3(arm * 0.14 * s_elbow_l * fwd, 0.0, 0.0),
+		&"hips": Vector3(3.0 * run_w * fwd * w, hip_yaw, hip_roll + rad_to_deg(move_bank_rad) * 0.25 * (1.0 - sit_w)),
+		&"torso": Vector3(g.g(&"run_lean", 14.0) * run_w * fwd, -g.g(&"torso_twist", 6.0) * s * w - hip_yaw, -hip_roll * 0.8),
+		&"hips_offset": Vector3(pelvis_x, pelvis_y, 0.0),
 	}
 	var stand := _scaled_pose(&"crouch", crouch_w)
 	for b in stand:
@@ -208,15 +333,145 @@ func _base(dt: float) -> Dictionary:
 	return p
 
 
-# ---------- 2-3. stance, clips, block ----------
+# ---------- 2-3. stance, weapon-family upper-body split, clips, block ----------
+
+## Procedural upper-body stance poses for all 8 Phase 5/6 weapon families.
+## Strictly modifies UPPER bones so lower-body walking/sprinting gait stays fluid underneath.
+func _weapon_family_pose(ws: StringName) -> Dictionary:
+	var carry_scale := 1.0 if ready else 0.55
+	match ws:
+		&"blade_1h":
+			if not ready:
+				return {
+					&"torso": Vector3(0.0, -4.0, 0.0),
+					&"upper_arm_r": Vector3(-8.0, 0.0, -6.0),
+					&"lower_arm_r": Vector3(-25.0, 0.0, 0.0),
+					&"hand_r": Vector3(70.0, 0.0, 0.0),
+					&"upper_arm_l": Vector3(-10.0, 0.0, 8.0),
+					&"lower_arm_l": Vector3(-28.0, 0.0, 0.0),
+				}
+			return {
+				&"torso": Vector3(0.0, -8.0, 0.0),
+				&"head": Vector3(0.0, 8.0, 0.0),
+				&"upper_arm_r": Vector3(-30.0, 0.0, -8.0),
+				&"lower_arm_r": Vector3(-60.0, 0.0, 0.0),
+				&"hand_r": Vector3(15.0, 0.0, 0.0),
+				&"upper_arm_l": Vector3(-14.0, 0.0, 10.0),
+				&"lower_arm_l": Vector3(-36.0, 0.0, 0.0),
+			}
+		&"blade_2h":
+			return {
+				&"torso": Vector3(2.0, -16.0 * carry_scale, 0.0),
+				&"head": Vector3(-2.0, 14.0 * carry_scale, 0.0),
+				&"upper_arm_r": Vector3(lerpf(-28.0, -58.0, carry_scale), 22.0, -14.0),
+				&"lower_arm_r": Vector3(-68.0, 0.0, 0.0),
+				&"hand_r": Vector3(12.0, 24.0, 0.0),
+				&"upper_arm_l": Vector3(lerpf(-24.0, -52.0, carry_scale), -32.0, 10.0),
+				&"lower_arm_l": Vector3(-72.0, 0.0, 0.0),
+				&"hand_l": Vector3(10.0, -22.0, 0.0),
+			}
+		&"heavy_2h":
+			return {
+				&"torso": Vector3(7.0, -20.0 * carry_scale, 0.0),
+				&"head": Vector3(-5.0, 18.0 * carry_scale, 0.0),
+				&"upper_arm_r": Vector3(-32.0, 42.0, -8.0),
+				&"lower_arm_r": Vector3(-54.0, 0.0, 0.0),
+				&"hand_r": Vector3(6.0, 42.0, 0.0),
+				&"upper_arm_l": Vector3(-36.0, -24.0, 14.0),
+				&"lower_arm_l": Vector3(-46.0, 0.0, 0.0),
+				&"hand_l": Vector3(0.0, -18.0, 0.0),
+			}
+		&"polearm":
+			return {
+				&"torso": Vector3(4.0, -26.0 * carry_scale, 0.0),
+				&"head": Vector3(-2.0, 24.0 * carry_scale, 0.0),
+				&"upper_arm_r": Vector3(22.0, -10.0, -16.0),
+				&"lower_arm_r": Vector3(-82.0, 0.0, 0.0),
+				&"hand_r": Vector3(68.0, 0.0, 0.0),
+				&"upper_arm_l": Vector3(-64.0, -14.0, 10.0),
+				&"lower_arm_l": Vector3(-32.0, 0.0, 0.0),
+				&"hand_l": Vector3(20.0, -12.0, 0.0),
+			}
+		&"dagger":
+			return {
+				&"torso": Vector3(11.0, -14.0 * carry_scale, 0.0),
+				&"head": Vector3(-9.0, 12.0 * carry_scale, 0.0),
+				&"upper_arm_r": Vector3(-16.0, 18.0, -18.0),
+				&"lower_arm_r": Vector3(-98.0, 0.0, 0.0),
+				&"hand_r": Vector3(-24.0, 14.0, 0.0),
+				&"upper_arm_l": Vector3(-44.0, -26.0, 16.0),
+				&"lower_arm_l": Vector3(-88.0, 0.0, 0.0),
+				&"hand_l": Vector3(-12.0, -16.0, 0.0),
+			}
+		&"bow_draw":
+			var dw := clampf(bow_draw_weight if bow_draw_weight > 0.01 else 0.85, 0.0, 1.0)
+			var twist := 0.65 + 0.35 * dw
+			return {
+				&"torso": Vector3(0.0, 42.0 * twist, 0.0),
+				&"head": Vector3(-2.0, -38.0 * twist, 0.0),
+				&"upper_arm_l": Vector3(-86.0, -36.0, 8.0),
+				&"lower_arm_l": Vector3(-8.0, 0.0, 0.0),
+				&"hand_l": Vector3(0.0, 0.0, 0.0),
+				&"upper_arm_r": Vector3(lerpf(-52.0, -78.0, dw), lerpf(-22.0, -56.0, dw), lerpf(-16.0, -32.0, dw)),
+				&"lower_arm_r": Vector3(lerpf(-65.0, -118.0, dw), 0.0, 0.0),
+				&"hand_r": Vector3(0.0, -18.0, 0.0),
+			}
+		&"staff_channel":
+			var hover := sin(t * 2.4) * 3.5
+			return {
+				&"torso": Vector3(-4.0, -8.0, 0.0),
+				&"head": Vector3(2.0, 8.0, 0.0),
+				&"upper_arm_r": Vector3(-66.0, -10.0, -20.0),
+				&"lower_arm_r": Vector3(-38.0, 0.0, 0.0),
+				&"hand_r": Vector3(-16.0, 0.0, 0.0),
+				&"upper_arm_l": Vector3(-72.0 + hover, -12.0, 18.0),
+				&"lower_arm_l": Vector3(-48.0 - hover * 0.6, 0.0, 0.0),
+				&"hand_l": Vector3(-34.0, 0.0, 0.0),
+			}
+		&"shield_guard":
+			return {
+				&"torso": Vector3(8.0, 18.0, 0.0),
+				&"head": Vector3(-6.0, -16.0, 0.0),
+				&"upper_arm_l": Vector3(-64.0, -38.0, 12.0),
+				&"lower_arm_l": Vector3(-82.0, 0.0, 0.0),
+				&"hand_l": Vector3(0.0, -48.0, 0.0),
+				&"upper_arm_r": Vector3(-38.0, -18.0, -20.0),
+				&"lower_arm_r": Vector3(-76.0, 0.0, 0.0),
+				&"hand_r": Vector3(26.0, 0.0, 0.0),
+			}
+	return {}
+
 
 func _stance(p: Dictionary, dt: float) -> void:
-	if family == &"" or sit_w > 0.5:
+	if sit_w > 0.5:
 		return
-	var st := style.pose(StringName("%s_%s" % [family, &"ready" if ready else &"carry"]))
-	if fp and ready and style.poses.has(StringName("%s_ready_fp" % family)):
-		st = style.pose(StringName("%s_ready_fp" % family))
-	_overlay(p, st, 1.0 - sit_w)
+	var ws := get_effective_weapon_stance()
+	var use_explicit_ws := (weapon_stance != &"" and weapon_stance in WEAPON_STANCES) or shield_raised or (ws != &"" and not family in [&"", &"blade", &"heavy"])
+	if use_explicit_ws:
+		if ws != _last_weapon_stance:
+			_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
+			_ws_xfade = 1.0 if (dt > 0.0 and not _ws_xfrom.is_empty()) else 0.0
+			_last_weapon_stance = ws
+		var wsp := _weapon_family_pose(ws)
+		# Keep subtle gait carry-through (12%) in shoulders while walking so upper body stays alive.
+		var overlay_w := (1.0 - sit_w) * (0.88 if gait_w > 0.25 else 1.0)
+		_overlay_upper(p, wsp, overlay_w)
+		if _ws_xfade > 0.0 and dt > 0.0:
+			_ws_xfade = maxf(0.0, _ws_xfade - dt / 0.14)
+			var xk := _ws_xfade * _ws_xfade
+			for b: StringName in UPPER:
+				if _ws_xfrom.has(b):
+					p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(_ws_xfrom[b], xk)
+	else:
+		_last_weapon_stance = ws
+		_ws_xfade = 0.0
+		if family == &"":
+			return
+		var st := style.pose(StringName("%s_%s" % [family, &"ready" if ready else &"carry"]))
+		if fp and ready and style.poses.has(StringName("%s_ready_fp" % family)):
+			st = style.pose(StringName("%s_ready_fp" % family))
+		var overlay_w := (1.0 - sit_w) * (0.88 if (gait_w > 0.25 and not fp and (fsm == null or not fsm.is_attack())) else 1.0)
+		_overlay(p, st, overlay_w)
 	# Stance silhouettes: additive, blended toward the current stance over the switch time.
 	for sid: StringName in [&"guard", &"flow", &"press"]:
 		var target := 1.0 if stance == sid and ready else 0.0
@@ -229,7 +484,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 	var blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 	block_w = lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt))
 	if block_w > 0.001:
-		_overlay(p, style.pose(StringName("%s_block" % family)), block_w)
+		var blk_pose := _weapon_family_pose(&"shield_guard") if use_explicit_ws else style.pose(StringName("%s_block" % family))
+		if blk_pose.is_empty():
+			blk_pose = _weapon_family_pose(&"shield_guard")
+		_overlay_upper(p, blk_pose, block_w)
 
 
 func _clip_layer(p: Dictionary, dt: float) -> void:
@@ -406,6 +664,20 @@ func _overlay(p: Dictionary, pose: Dictionary, w: float) -> void:
 			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, w)
 		elif b == &"hips_offset":
 			_add(p, b, v * S * w)
+		else:
+			_add(p, b, v * w)
+
+
+## Strictly upper-body overlay (UPPER bones only) — guarantees zero mutation of lower-body gait bones.
+func _overlay_upper(p: Dictionary, pose: Dictionary, w: float) -> void:
+	if w <= 0.0001:
+		return
+	for b in pose:
+		if not (b in UPPER):
+			continue
+		var v: Vector3 = pose[b]
+		if b in ARMS:
+			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, w)
 		else:
 			_add(p, b, v * w)
 
