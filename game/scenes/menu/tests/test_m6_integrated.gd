@@ -440,17 +440,20 @@ func _test_main_menu_scene() -> void:
 
 	# Verify UI_STYLE.md hard rules: neutral & hearthfolk UiSkin themes, margin >= 26, upright text, WCAG >= 4.5:1
 	var nav_panel: PanelContainer = menu.find_child("NavPanel", true, false)
-	var vellum_card: PanelContainer = menu.find_child("WorldPreviewCard", true, false)
-	_check(nav_panel != null and vellum_card != null, "menu_title_panels_exist")
+	var promo_card: PanelContainer = menu.find_child("WorldPreviewCard", true, false)
+	var load_panel: PanelContainer = menu.find_child("LoadGameView", true, false)
+	_check(nav_panel != null and promo_card == null, "menu_title_panels_clean")
 	if nav_panel != null:
 		var sb := nav_panel.get_theme_stylebox(&"panel", &"PanelContainer")
 		_check(sb != null and sb.content_margin_left >= 26.0 and sb.content_margin_top >= 26.0, "menu_neutral_margin_ge_26", "left=%s top=%s" % [str(sb.content_margin_left), str(sb.content_margin_top)])
 		var fg := nav_panel.get_theme_color(&"font_color", &"Label")
 		_check(UiSkin.passes_wcag_aa(fg, Color.html("#120e0b")), "menu_neutral_wcag_aa")
-	if vellum_card != null:
-		var sb_v := vellum_card.get_theme_stylebox(&"panel", &"PanelContainer")
+	var vellum_th: Theme = menu._vellum_theme
+	_check(vellum_th != null, "menu_vellum_theme_built")
+	if vellum_th != null:
+		var sb_v := vellum_th.get_stylebox(&"panel", &"PanelContainer")
 		_check(sb_v != null and sb_v.content_margin_left >= 26.0, "menu_vellum_margin_ge_26")
-		var fg_v := vellum_card.get_theme_color(&"font_color", &"Label")
+		var fg_v := vellum_th.get_color(&"font_color", &"Label")
 		_check(UiSkin.passes_wcag_aa(fg_v, Color.html("#efe4cc")), "menu_vellum_wcag_aa")
 
 	var tilted_nodes := _count_rotated_controls(menu)

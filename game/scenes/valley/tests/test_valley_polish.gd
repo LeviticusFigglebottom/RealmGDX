@@ -299,18 +299,20 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	await _render_frames(1)
 
 	var rects := sc.hud.ambient_panel_rects()
-	var status_r: Rect2 = rects.get("status_card", Rect2())
-	var mkt_r: Rect2 = rects.get("market_board", Rect2())
+	var compass_r: Rect2 = rects.get("compass_ribbon", Rect2())
+	var vitals_r: Rect2 = rects.get("vitals_cluster", Rect2())
+	var has_clutter := rects.has("status_card") or rects.has("market_board") or rects.has("hotkey_strip")
 	var onboard_card: Control = orch.onboarding_overlay.get_node_or_null("OnboardingAnchor/OnboardingCard") as Control
 	var onboard_r := Rect2(onboard_card.position, onboard_card.size) if onboard_card != null else Rect2()
 	var cal_r := Rect2(orch.calendar_hud.position, orch.calendar_hud.size)
 	var no_overlap := cal_toast_ok \
-		and (not status_r.intersects(mkt_r)) \
-		and (not mkt_r.intersects(onboard_r)) \
-		and (not status_r.intersects(cal_r)) \
-		and (not mkt_r.intersects(cal_r))
-	_ok("HUD", "zero_overlap_market_slate_onboarding_calendar_toasts", no_overlap,
-		"mkt=%s onboard=%s cal=%s toast_y=%.1f>=%.1f" % [str(mkt_r), str(onboard_r), str(cal_r), toast_top_nat, cal_r_nat.end.y],
+		and (not has_clutter) \
+		and (not compass_r.intersects(vitals_r)) \
+		and (not compass_r.intersects(cal_r)) \
+		and (not vitals_r.intersects(onboard_r)) \
+		and (not vitals_r.intersects(cal_r))
+	_ok("HUD", "zero_overlap_diegetic_hud_onboarding_calendar_toasts", no_overlap,
+		"compass=%s vitals=%s onboard=%s cal=%s toast_y=%.1f>=%.1f" % [str(compass_r), str(vitals_r), str(onboard_r), str(cal_r), toast_top_nat, cal_r_nat.end.y],
 		"no_overlap=%s" % str(no_overlap))
 
 	# Mutual suppression across ALL 4 modal sources: 10 PlayerScreens, DevConsole, ValleyPauseMenu, ValleyHUD Book/Worldline

@@ -1,26 +1,45 @@
 class_name ValleyPauseMenu
 extends CanvasLayer
-## Esc Pause / Help Menu overlay for the playable Living Valley scene, styled with Neutral Realm UiSkin.
+## Calm, uncluttered Esc Pause Menu overlay for The Living Valley, styled with Neutral Realm UiSkin.
 ## Zero player singletons: holds a direct reference to its owning LivingValley scene.
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
+const GRAPHICS_QUALITY_SCRIPT := "res://polish/graphics_quality.gd"
+const QUALITY_PRESETS: Array[String] = ["Low", "Medium", "High", "Ultra"]
 
 var scene: Node
 var text_scale: float = 1.0
 var _panel: PanelContainer
 var _root_vbox: VBoxContainer
-var _grid: GridContainer
+var _main_view: VBoxContainer
+var _settings_view: VBoxContainer
+var _eyebrow: Label
 var _title: Label
 var _status: Label
-var _help_label: Label
+var _feedback_lbl: Label
 var _btn_resume: Button
-var _btn_codex: Button
-var _btn_almanac: Button
-var _btn_photo: Button
+var _btn_journal_map: Button
+var _btn_settings: Button
+var _btn_save: Button
 var _btn_main_menu: Button
 var _btn_quit: Button
-var _grid_buttons: Array[Button] = []
-var _was_captured := false
+var _menu_buttons: Array[Button] = []
+
+# Inline settings widgets (human-readable labels only, zero raw schema keys)
+var _opt_quality: OptionButton
+var _sld_master: HSlider
+var _lbl_master_val: Label
+var _sld_music: HSlider
+var _lbl_music_val: Label
+var _sld_fov: HSlider
+var _lbl_fov_val: Label
+var _sld_text_scale: HSlider
+var _lbl_text_val: Label
+var _btn_camera_view: Button
+var _btn_settings_back: Button
+var _quality_index: int = 2
+var _syncing_settings: bool = false
+var _was_captured: bool = false
 
 
 func _ready() -> void:
@@ -41,11 +60,12 @@ func _exit_tree() -> void:
 		vp.size_changed.disconnect(_apply_theme)
 
 
-static func _make_button(txt: String, cb: Callable, min_sz: Vector2 = Vector2(290, 32)) -> Button:
+static func _make_button(txt: String, cb: Callable, min_sz: Vector2 = Vector2(280, 38)) -> Button:
 	var b := Button.new()
 	b.text = txt
 	b.custom_minimum_size = min_sz
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.focus_mode = Control.FOCUS_NONE
 	b.rotation = 0.0
 	b.pressed.connect(cb)
 	return b
@@ -54,7 +74,7 @@ static func _make_button(txt: String, cb: Callable, min_sz: Vector2 = Vector2(29
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.name = "PauseBackdrop"
-	dim.color = Color(0.05, 0.04, 0.03, 0.56)
+	dim.color = Color(0.04, 0.035, 0.03, 0.62)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.rotation = 0.0
 	add_child(dim)
@@ -72,19 +92,21 @@ func _build() -> void:
 
 	var v := VBoxContainer.new()
 	v.name = "PauseColumn"
-	v.add_theme_constant_override("separation", 7)
+	v.add_theme_constant_override("separation", 10)
 	v.rotation = 0.0
 	_panel.add_child(v)
 	_root_vbox = v
 
-	var eyebrow := Label.new()
-	eyebrow.text = "THE REALM · PAUSED"
-	eyebrow.theme_type_variation = "SectionLabel"
-	eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	eyebrow.rotation = 0.0
-	v.add_child(eyebrow)
+	_eyebrow = Label.new()
+	_eyebrow.name = "PauseEyebrow"
+	_eyebrow.text = "PAUSED"
+	_eyebrow.theme_type_variation = "SectionLabel"
+	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_eyebrow.rotation = 0.0
+	v.add_child(_eyebrow)
 
 	_title = Label.new()
+	_title.name = "PauseTitle"
 	_title.text = "The Living Valley"
 	_title.theme_type_variation = "TitleLabel"
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -92,6 +114,7 @@ func _build() -> void:
 	v.add_child(_title)
 
 	_status = Label.new()
+	_status.name = "PauseSubtitle"
 	_status.text = ""
 	_status.theme_type_variation = "SubtitleLabel"
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -102,179 +125,326 @@ func _build() -> void:
 	sep_top.rotation = 0.0
 	v.add_child(sep_top)
 
-	_btn_resume = _make_button("Resume", func() -> void: close(true), Vector2(0, 38))
+	# --- Calm Primary Menu View (5 clear actions + quiet Quit) ---
+	_main_view = VBoxContainer.new()
+	_main_view.name = "PauseMainView"
+	_main_view.add_theme_constant_override("separation", 8)
+	_main_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_main_view.rotation = 0.0
+	v.add_child(_main_view)
+
+	_menu_buttons.clear()
+
+	_btn_resume = _make_button("Resume", func() -> void: close(true), Vector2(0, 40))
 	_btn_resume.name = "ResumeButton"
 	_btn_resume.theme_type_variation = &"PrimaryButton"
-	v.add_child(_btn_resume)
+	_main_view.add_child(_btn_resume)
+	_menu_buttons.append(_btn_resume)
 
-	_grid = GridContainer.new()
-	_grid.name = "PauseActionGrid"
-	_grid.columns = 2
-	_grid.add_theme_constant_override("h_separation", 10)
-	_grid.add_theme_constant_override("v_separation", 6)
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_grid.rotation = 0.0
-	v.add_child(_grid)
-
-	var hdr_left := Label.new()
-	hdr_left.name = "PauseRealmHeader"
-	hdr_left.text = "REALM SCREENS & LORE"
-	hdr_left.theme_type_variation = "SectionLabel"
-	hdr_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	hdr_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr_left.rotation = 0.0
-	_grid.add_child(hdr_left)
-
-	var hdr_right := Label.new()
-	hdr_right.name = "PauseWorldHeader"
-	hdr_right.text = "WORLD, TRAVEL & SAVES"
-	hdr_right.theme_type_variation = "SectionLabel"
-	hdr_right.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	hdr_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr_right.rotation = 0.0
-	_grid.add_child(hdr_right)
-
-	_grid_buttons.clear()
-
-	# Row 1: Realm Hub | Next Valley Hamlet
-	var btn_hub := _make_button("10-Screen Realm Hub [J/I/M/K/L]", func() -> void:
+	_btn_journal_map = _make_button("Journal & Map", func() -> void:
 		close(false)
-		if scene != null and scene.has_method(&"action_open_realm_hub"):
-			scene.call(&"action_open_realm_hub", &"journal"))
-	btn_hub.name = "RealmHubMenuButton"
-	_grid.add_child(btn_hub)
-	_grid_buttons.append(btn_hub)
+		if scene != null:
+			if scene.has_method(&"action_open_realm_hub"):
+				scene.call(&"action_open_realm_hub", &"journal")
+			elif scene.has_method(&"action_toggle_map"):
+				scene.call(&"action_toggle_map")
+	, Vector2(0, 36))
+	_btn_journal_map.name = "JournalMapButton"
+	_main_view.add_child(_btn_journal_map)
+	_menu_buttons.append(_btn_journal_map)
 
-	var btn_hamlet := _make_button("Next Valley Hamlet [F5]", func() -> void:
-		close(true)
-		if scene != null: scene.action_cycle_hamlet())
-	btn_hamlet.name = "NextHamletMenuButton"
-	_grid.add_child(btn_hamlet)
-	_grid_buttons.append(btn_hamlet)
+	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(true), Vector2(0, 36))
+	_btn_settings.name = "SettingsMenuButton"
+	_main_view.add_child(_btn_settings)
+	_menu_buttons.append(_btn_settings)
 
-	# Row 2: Illustrated World Codex | Quick Save
-	_btn_codex = _make_button("Illustrated World Codex (850+ Entries)", func() -> void:
-		close(false)
-		if scene != null and scene.has_method(&"action_open_codex"):
-			scene.call(&"action_open_codex"))
-	_btn_codex.name = "CodexMenuButton"
-	_grid.add_child(_btn_codex)
-	_grid_buttons.append(_btn_codex)
+	_btn_save = _make_button("Save Journey", func() -> void:
+		if scene != null and scene.has_method(&"action_quick_save"):
+			scene.call(&"action_quick_save")
+		if _feedback_lbl != null:
+			_feedback_lbl.text = "Your journey has been recorded."
+			_feedback_lbl.visible = true
+	, Vector2(0, 36))
+	_btn_save.name = "QuickSaveMenuButton"
+	_main_view.add_child(_btn_save)
+	_menu_buttons.append(_btn_save)
 
-	var btn_qsave := _make_button("Quick Save (.rlmsav) [F6]", func() -> void:
-		close(true)
-		if scene != null: scene.action_quick_save())
-	btn_qsave.name = "QuickSaveMenuButton"
-	_grid.add_child(btn_qsave)
-	_grid_buttons.append(btn_qsave)
+	var sep_exit := HSeparator.new()
+	sep_exit.rotation = 0.0
+	_main_view.add_child(sep_exit)
 
-	# Row 3: 4-Season Lunar Almanac | Quick Load
-	_btn_almanac = _make_button("4-Season Lunar Almanac (G-48)", func() -> void:
-		close(true)
-		if scene != null and scene.has_method(&"action_toggle_season_almanac"):
-			scene.call(&"action_toggle_season_almanac"))
-	_btn_almanac.name = "AlmanacMenuButton"
-	_grid.add_child(_btn_almanac)
-	_grid_buttons.append(_btn_almanac)
-
-	var btn_qload := _make_button("Quick Load (.rlmsav) [F9]", func() -> void:
-		close(true)
-		if scene != null: scene.action_quick_load())
-	btn_qload.name = "QuickLoadMenuButton"
-	_grid.add_child(btn_qload)
-	_grid_buttons.append(btn_qload)
-
-	# Row 4: Chronicle Book | Toggle Camera
-	var btn_book := _make_button("In-Inn Chronicle Book [B]", func() -> void:
-		close(false)
-		if scene != null: scene.action_toggle_book())
-	btn_book.name = "ChronicleBookMenuButton"
-	_grid.add_child(btn_book)
-	_grid_buttons.append(btn_book)
-
-	var btn_cam := _make_button("1st / 3rd Person Camera [V]", func() -> void:
-		if scene != null: scene.toggle_camera_view()
-		refresh())
-	btn_cam.name = "CameraToggleMenuButton"
-	_grid.add_child(btn_cam)
-	_grid_buttons.append(btn_cam)
-
-	# Row 5: Valley Map, Quests & Journal | Photo Mode
-	var btn_map := _make_button("Valley Map, Quests & Journal", func() -> void:
-		close(false)
-		if scene != null: scene.action_toggle_map())
-	btn_map.name = "ValleyMapMenuButton"
-	_grid.add_child(btn_map)
-	_grid_buttons.append(btn_map)
-
-	_btn_photo = _make_button("Photo Mode [P]", func() -> void:
-		close(false)
-		if scene != null and scene.has_method(&"action_toggle_photo_mode"):
-			scene.call(&"action_toggle_photo_mode", true)
-		elif scene != null:
-			var orch: Variant = scene.get("hud_orchestrator")
-			if orch is WorldHudOrchestrator:
-				(orch as WorldHudOrchestrator).enter_photo_mode())
-	_btn_photo.name = "PhotoModeButton"
-	_grid.add_child(_btn_photo)
-	_grid_buttons.append(_btn_photo)
-
-	# Row 6: Worldline Divergence | Notice Board & Contracts
-	var btn_worldline := _make_button("Worldline Divergence [F8]", func() -> void:
-		close(false)
-		if scene != null: scene.action_toggle_worldline())
-	btn_worldline.name = "WorldlineMenuButton"
-	_grid.add_child(btn_worldline)
-	_grid_buttons.append(btn_worldline)
-
-	var btn_board := _make_button("Notice Board & Contracts", func() -> void:
-		close(false)
-		if scene != null and scene.has_method(&"action_open_notice_board"):
-			scene.call(&"action_open_notice_board"))
-	btn_board.name = "NoticeBoardMenuButton"
-	_grid.add_child(btn_board)
-	_grid_buttons.append(btn_board)
-
-	var sep_mid := HSeparator.new()
-	sep_mid.rotation = 0.0
-	v.add_child(sep_mid)
-
-	var exit_row := HBoxContainer.new()
-	exit_row.name = "PauseExitRow"
-	exit_row.add_theme_constant_override("separation", 10)
-	exit_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	exit_row.rotation = 0.0
-	v.add_child(exit_row)
-
-	_btn_main_menu = _make_button("Return to Main Menu", func() -> void:
+	_btn_main_menu = _make_button("Return to Title", func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"request_return_to_menu"):
-			scene.call(&"request_return_to_menu"), Vector2(0, 34))
+			scene.call(&"request_return_to_menu")
+	, Vector2(0, 36))
 	_btn_main_menu.name = "MainMenuButton"
-	exit_row.add_child(_btn_main_menu)
+	_main_view.add_child(_btn_main_menu)
+	_menu_buttons.append(_btn_main_menu)
 
 	_btn_quit = _make_button("Quit to Desktop", func() -> void:
 		get_tree().paused = false
-		get_tree().quit(0), Vector2(0, 34))
+		get_tree().quit(0)
+	, Vector2(0, 34))
 	_btn_quit.name = "QuitDesktopButton"
-	exit_row.add_child(_btn_quit)
+	_main_view.add_child(_btn_quit)
+	_menu_buttons.append(_btn_quit)
 
-	var sep_bot := HSeparator.new()
-	sep_bot.rotation = 0.0
-	v.add_child(sep_bot)
+	_feedback_lbl = Label.new()
+	_feedback_lbl.name = "PauseFeedbackLabel"
+	_feedback_lbl.text = ""
+	_feedback_lbl.theme_type_variation = "SubtitleLabel"
+	_feedback_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_feedback_lbl.visible = false
+	_feedback_lbl.rotation = 0.0
+	_main_view.add_child(_feedback_lbl)
 
-	_help_label = Label.new()
-	_help_label.name = "PauseControlsFooter"
-	_help_label.text = (
-		"WASD Move · Mouse Look · E Interact/Waystones · V Camera · J/I/M/K/L Hub\n"
-		+ "O Codex · T Almanac · B Book · F6/F9 Save/Load · ~ Console · P Photo · Esc Pause"
-	)
-	_help_label.theme_type_variation = "SubtitleLabel"
-	_help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_help_label.add_theme_font_size_override("font_size", 13)
-	_help_label.rotation = 0.0
-	v.add_child(_help_label)
+	# --- Inline Human-Readable Settings View (hidden until Settings pressed) ---
+	_settings_view = VBoxContainer.new()
+	_settings_view.name = "PauseSettingsView"
+	_settings_view.add_theme_constant_override("separation", 8)
+	_settings_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_settings_view.visible = false
+	_settings_view.rotation = 0.0
+	v.add_child(_settings_view)
+
+	_build_settings_view()
+
+
+func _build_settings_view() -> void:
+	var sec := Label.new()
+	sec.name = "PauseSettingsHeader"
+	sec.text = "SETTINGS"
+	sec.theme_type_variation = "SectionLabel"
+	sec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sec.rotation = 0.0
+	_settings_view.add_child(sec)
+
+	# Graphics Quality
+	var q_row := _make_setting_row("Graphics Quality")
+	_opt_quality = OptionButton.new()
+	_opt_quality.name = "PauseGraphicsQualityOption"
+	_opt_quality.focus_mode = Control.FOCUS_NONE
+	_opt_quality.custom_minimum_size = Vector2(160.0, 30.0)
+	_opt_quality.rotation = 0.0
+	for p_name: String in QUALITY_PRESETS:
+		_opt_quality.add_item(p_name)
+	_opt_quality.select(_quality_index)
+	_opt_quality.item_selected.connect(_on_quality_selected)
+	q_row.add_child(_opt_quality)
+	_settings_view.add_child(q_row)
+
+	# Master Volume
+	var m_row := _make_setting_row("Master Volume")
+	_sld_master = _make_slider(0.0, 100.0, 5.0, 80.0, _on_master_volume_changed)
+	_sld_master.name = "PauseMasterVolumeSlider"
+	_lbl_master_val = _make_value_label("80%")
+	m_row.add_child(_sld_master)
+	m_row.add_child(_lbl_master_val)
+	_settings_view.add_child(m_row)
+
+	# Music Volume
+	var mu_row := _make_setting_row("Music Volume")
+	_sld_music = _make_slider(0.0, 100.0, 5.0, 70.0, _on_music_volume_changed)
+	_sld_music.name = "PauseMusicVolumeSlider"
+	_lbl_music_val = _make_value_label("70%")
+	mu_row.add_child(_sld_music)
+	mu_row.add_child(_lbl_music_val)
+	_settings_view.add_child(mu_row)
+
+	# Field of View
+	var fov_row := _make_setting_row("Field of View")
+	_sld_fov = _make_slider(60.0, 105.0, 1.0, 75.0, _on_fov_changed)
+	_sld_fov.name = "PauseFovSlider"
+	_lbl_fov_val = _make_value_label("75°")
+	fov_row.add_child(_sld_fov)
+	fov_row.add_child(_lbl_fov_val)
+	_settings_view.add_child(fov_row)
+
+	# Text Size
+	var txt_row := _make_setting_row("Text Size")
+	_sld_text_scale = _make_slider(85.0, 135.0, 5.0, 100.0, _on_text_scale_changed)
+	_sld_text_scale.name = "PauseTextScaleSlider"
+	_lbl_text_val = _make_value_label("100%")
+	txt_row.add_child(_sld_text_scale)
+	txt_row.add_child(_lbl_text_val)
+	_settings_view.add_child(txt_row)
+
+	# Camera Perspective
+	var cam_row := _make_setting_row("Camera View")
+	_btn_camera_view = _make_button("First Person", func() -> void:
+		if scene != null and scene.has_method(&"toggle_camera_view"):
+			scene.call(&"toggle_camera_view")
+		_sync_settings_from_scene()
+	, Vector2(160.0, 30.0))
+	_btn_camera_view.name = "PauseCameraViewButton"
+	_btn_camera_view.size_flags_horizontal = Control.SIZE_SHRINK_END
+	cam_row.add_child(_btn_camera_view)
+	_settings_view.add_child(cam_row)
+
+	var sep_b := HSeparator.new()
+	sep_b.rotation = 0.0
+	_settings_view.add_child(sep_b)
+
+	_btn_settings_back = _make_button("Back", func() -> void: _show_settings_view(false), Vector2(0, 36))
+	_btn_settings_back.name = "SettingsBackButton"
+	_btn_settings_back.theme_type_variation = &"PrimaryButton"
+	_settings_view.add_child(_btn_settings_back)
+
+
+func _make_setting_row(label_text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.rotation = 0.0
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.rotation = 0.0
+	row.add_child(lbl)
+	return row
+
+
+func _make_slider(min_v: float, max_v: float, step_v: float, val: float, cb: Callable) -> HSlider:
+	var s := HSlider.new()
+	s.min_value = min_v
+	s.max_value = max_v
+	s.step = step_v
+	s.value = val
+	s.custom_minimum_size = Vector2(140.0, 24.0)
+	s.focus_mode = Control.FOCUS_NONE
+	s.rotation = 0.0
+	s.value_changed.connect(cb)
+	return s
+
+
+func _make_value_label(txt: String) -> Label:
+	var lbl := Label.new()
+	lbl.text = txt
+	lbl.custom_minimum_size = Vector2(46.0, 20.0)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	lbl.rotation = 0.0
+	return lbl
+
+
+func _show_settings_view(show_settings: bool, play_sfx: bool = true) -> void:
+	if _main_view != null:
+		_main_view.visible = not show_settings
+	if _settings_view != null:
+		_settings_view.visible = show_settings
+	if show_settings:
+		_sync_settings_from_scene()
+	if play_sfx:
+		_play_pause_foley(&"parchment_turn")
+
+
+func is_settings_open() -> bool:
+	return _settings_view != null and _settings_view.visible
+
+
+func _get_prefs_store() -> ClientPrefsStore:
+	if scene == null:
+		return null
+	var p: Variant = scene.get("prefs_store")
+	return p as ClientPrefsStore if p is ClientPrefsStore else null
+
+
+func _get_local_slot() -> int:
+	if scene != null and scene.get("local_slot") is int:
+		return int(scene.get("local_slot"))
+	return 0
+
+
+func _sync_settings_from_scene() -> void:
+	_syncing_settings = true
+	var prefs := _get_prefs_store()
+	var sl := _get_local_slot()
+	if prefs != null:
+		var mv_v: Variant = prefs.get_pref(sl, "audio.master_volume")
+		var muv_v: Variant = prefs.get_pref(sl, "audio.music_volume")
+		var fov_v_raw: Variant = prefs.get_pref(sl, "camera.fov_deg")
+		var ts_v: Variant = prefs.get_pref(sl, "accessibility.text_size")
+		var mv := int(roundf(clampf(float(mv_v if mv_v != null else 0.80), 0.0, 1.0) * 100.0))
+		var muv := int(roundf(clampf(float(muv_v if muv_v != null else 0.70), 0.0, 1.0) * 100.0))
+		var fov_v := clampf(float(fov_v_raw if fov_v_raw != null else 75.0), 60.0, 105.0)
+		var ts_pct := int(roundf(clampf(float(ts_v if ts_v != null else text_scale), 0.85, 1.35) * 100.0))
+		if _sld_master != null:
+			_sld_master.value = float(mv)
+		if _lbl_master_val != null:
+			_lbl_master_val.text = "%d%%" % mv
+		if _sld_music != null:
+			_sld_music.value = float(muv)
+		if _lbl_music_val != null:
+			_lbl_music_val.text = "%d%%" % muv
+		if _sld_fov != null:
+			_sld_fov.value = fov_v
+		if _lbl_fov_val != null:
+			_lbl_fov_val.text = "%d°" % int(roundf(fov_v))
+		if _sld_text_scale != null:
+			_sld_text_scale.value = float(ts_pct)
+		if _lbl_text_val != null:
+			_lbl_text_val.text = "%d%%" % ts_pct
+	if _opt_quality != null:
+		_opt_quality.select(clampi(_quality_index, 0, QUALITY_PRESETS.size() - 1))
+	if _btn_camera_view != null and scene != null and scene.has_method(&"current_camera_label"):
+		var raw_cam := String(scene.call(&"current_camera_label"))
+		_btn_camera_view.text = "Third Person" if raw_cam.find("3rd") >= 0 else "First Person"
+	_syncing_settings = false
+
+
+func _on_quality_selected(idx: int) -> void:
+	if _syncing_settings:
+		return
+	_quality_index = clampi(idx, 0, QUALITY_PRESETS.size() - 1)
+	if ResourceLoader.exists(GRAPHICS_QUALITY_SCRIPT):
+		var gq_res: Variant = ResourceLoader.load(GRAPHICS_QUALITY_SCRIPT)
+		if gq_res is Script:
+			var gq_scr := gq_res as Script
+			var preset_name := QUALITY_PRESETS[_quality_index].to_lower()
+			if gq_scr.has_method(&"apply_preset"):
+				gq_scr.call(&"apply_preset", preset_name, get_viewport())
+
+
+func _on_master_volume_changed(val: float) -> void:
+	if _lbl_master_val != null:
+		_lbl_master_val.text = "%d%%" % int(roundf(val))
+	if _syncing_settings:
+		return
+	var prefs := _get_prefs_store()
+	if prefs != null:
+		prefs.set_pref(_get_local_slot(), "audio.master_volume", clampf(val / 100.0, 0.0, 1.0))
+
+
+func _on_music_volume_changed(val: float) -> void:
+	if _lbl_music_val != null:
+		_lbl_music_val.text = "%d%%" % int(roundf(val))
+	if _syncing_settings:
+		return
+	var prefs := _get_prefs_store()
+	if prefs != null:
+		prefs.set_pref(_get_local_slot(), "audio.music_volume", clampf(val / 100.0, 0.0, 1.0))
+
+
+func _on_fov_changed(val: float) -> void:
+	if _lbl_fov_val != null:
+		_lbl_fov_val.text = "%d°" % int(roundf(val))
+	if _syncing_settings:
+		return
+	var prefs := _get_prefs_store()
+	if prefs != null:
+		prefs.set_pref(_get_local_slot(), "camera.fov_deg", clampf(val, 60.0, 105.0))
+
+
+func _on_text_scale_changed(val: float) -> void:
+	if _lbl_text_val != null:
+		_lbl_text_val.text = "%d%%" % int(roundf(val))
+	if _syncing_settings:
+		return
+	var ns := clampf(val / 100.0, 0.85, 1.35)
+	set_text_scale(ns)
+	var prefs := _get_prefs_store()
+	if prefs != null:
+		prefs.set_pref(_get_local_slot(), "accessibility.text_size", ns)
 
 
 func _apply_theme() -> void:
@@ -284,32 +454,23 @@ func _apply_theme() -> void:
 	var vs := vp.get_visible_rect().size if vp != null else Vector2(1600.0, 900.0)
 	var vw := int(round(vs.x)) if vs.x > 0.0 else 1600
 	var vh := int(round(vs.y)) if vs.y > 0.0 else 900
-	var compact := (vh <= 760 or vw <= 1320 or text_scale >= 1.30)
-	var max_safe_scale := 1.08 if vh <= 760 else 1.26
+	var compact := (vh <= 760 or vw <= 1320 or text_scale >= 1.25)
+	var max_safe_scale := 1.08 if vh <= 760 else 1.24
 	var eff_scale := clampf(text_scale, 0.75, max_safe_scale)
 	var skin_id := _SkinLib.resolve_skin_id("pause", {})
 	_panel.theme = _SkinLib.build_theme(skin_id, eff_scale, vh)
-	var target_w := clampf(float(vw) - 80.0, 580.0, 720.0 if compact else 780.0)
+	var target_w := clampf(float(vw) - 120.0, 380.0, 440.0 if compact else 480.0)
 	_panel.custom_minimum_size = Vector2(target_w, 0.0)
 	if _root_vbox != null:
-		_root_vbox.add_theme_constant_override("separation", 5 if compact else 7)
-	if _grid != null:
-		_grid.add_theme_constant_override("h_separation", 8 if compact else 10)
-		_grid.add_theme_constant_override("v_separation", 4 if compact else 6)
-	var btn_h := 28.0 if compact else 32.0
-	var col_w := maxf(240.0, (target_w - 72.0) * 0.5)
-	for b: Button in _grid_buttons:
+		_root_vbox.add_theme_constant_override("separation", 7 if compact else 10)
+	if _main_view != null:
+		_main_view.add_theme_constant_override("separation", 6 if compact else 8)
+	var btn_h := 34.0 if compact else 38.0
+	for b: Button in _menu_buttons:
 		if b != null and is_instance_valid(b):
-			b.custom_minimum_size = Vector2(col_w, btn_h)
+			b.custom_minimum_size = Vector2(0.0, btn_h)
 	if _btn_resume != null:
-		_btn_resume.custom_minimum_size = Vector2(0.0, 34.0 if compact else 38.0)
-	if _btn_main_menu != null:
-		_btn_main_menu.custom_minimum_size = Vector2(0.0, 30.0 if compact else 34.0)
-	if _btn_quit != null:
-		_btn_quit.custom_minimum_size = Vector2(0.0, 30.0 if compact else 34.0)
-	if _help_label != null:
-		_help_label.custom_minimum_size = Vector2(target_w - 56.0, 0.0)
-		_help_label.add_theme_font_size_override("font_size", 11 if compact else 13)
+		_btn_resume.custom_minimum_size = Vector2(0.0, 38.0 if compact else 42.0)
 
 
 func set_text_scale(new_scale: float) -> void:
@@ -342,25 +503,42 @@ func fits_viewport(vp_override: Vector2 = Vector2.ZERO) -> bool:
 func refresh() -> void:
 	if _btn_main_menu != null and scene != null and scene.has_method(&"can_return_to_menu"):
 		_btn_main_menu.visible = bool(scene.call(&"can_return_to_menu"))
-	if _btn_codex != null:
-		_btn_codex.text = "Illustrated World Codex (850+ Entries)"
+	if _feedback_lbl != null:
+		_feedback_lbl.visible = false
+		_feedback_lbl.text = ""
 	if scene == null or scene.session == null or scene.session.chronicle == null:
 		return
 	var sname: String = scene.session.settlement_name()
-	_title.text = "Paused — %s" % sname
-	var th_id := String(scene.get("active_theme_id")) if scene.get("active_theme_id") != null else ""
-	var th_suffix := ("  |  Theme: %s" % th_id.capitalize()) if th_id != "" else ""
-	_status.text = "%s  |  %s  |  Camera: %s%s" % [
-		String(scene.session.chronicle.call(&"get_date")),
-		String(scene.world.biome_id) if scene.world != null else "",
-		String(scene.current_camera_label()),
-		th_suffix,
-	]
+	_title.text = sname if sname != "" else "The Living Valley"
+	var date_str := String(scene.session.chronicle.call(&"get_date"))
+	var time_str := _format_time_of_day()
+	_status.text = ("%s · %s" % [date_str, time_str]) if time_str != "" else date_str
+
+
+func _format_time_of_day() -> String:
+	if scene == null:
+		return ""
+	var atmo: Variant = scene.get("atmosphere_rig")
+	if atmo != null and atmo is Object and (atmo as Object).get("hour_of_day") != null:
+		var h := float((atmo as Object).get("hour_of_day"))
+		if h < 6.0 or h >= 21.0:
+			return "Night"
+		if h < 9.0:
+			return "Morning"
+		if h < 13.0:
+			return "Midday"
+		if h < 17.5:
+			return "Afternoon"
+		if h < 20.0:
+			return "Dusk"
+		return "Evening"
+	return ""
 
 
 func open() -> void:
 	if visible or scene == null:
 		return
+	_show_settings_view(false, false)
 	refresh()
 	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if scene.hud != null and scene.hud.is_any_overlay_open():
@@ -379,6 +557,7 @@ func open() -> void:
 func close(recapture := true) -> void:
 	if not visible:
 		return
+	_show_settings_view(false, false)
 	visible = false
 	_play_pause_foley(&"panel_close")
 	get_tree().paused = false
@@ -415,6 +594,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not want_toggle:
 		return
 	if scene.is_automated_mode():
+		return
+	if visible and is_settings_open():
+		_show_settings_view(false)
+		get_viewport().set_input_as_handled()
 		return
 	var orch: Variant = scene.get("hud_orchestrator")
 	if orch is WorldHudOrchestrator and (

@@ -77,7 +77,7 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"chapter": "livelihoods",
 		"kind_filter": "medicine",
 		"pillars": ["medicine", "bathhouses", "apiaries", "orangeries", "viticulture"],
-		"voxel": Vector3i(384, 37, 304),
+		"voxel": Vector3i(460, 37, 304),
 		"accent_hex": "#5fa664",
 		"roof_hex": "#2f5434",
 		"motto": "Physick & Quarantine, Thermal Baths, Apiaries, Orangeries & Estates",
@@ -269,17 +269,40 @@ func _build_waystone_mesh(rec: Dictionary) -> Node3D:
 		root_n.add_child(glow_light)
 
 		var lbl := Label3D.new()
-		lbl.text = "%s\n[E] Inspect & Codex" % String(rec["short_label"])
-		lbl.font_size = 34
-		lbl.pixel_size = 0.0046
+		lbl.name = "ProximityBillboard"
+		lbl.text = "%s\n[E] Read Notices" % String(rec["short_label"])
+		lbl.font_size = 28
+		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		lbl.modulate = Color(0.98, 0.94, 0.84)
 		lbl.outline_modulate = Color(0.08, 0.06, 0.04, 0.92)
-		lbl.outline_size = 8
-		lbl.position = Vector3(0.0, 2.95, 0.0)
+		lbl.outline_size = 6
+		lbl.position = Vector3(0.0, 2.72, 0.0)
+		lbl.visible = false
 		root_n.add_child(lbl)
 
 	return root_n
+
+
+## Keeps all 3D waystone billboards hidden by default; only reveals one when within <= 3.0m and faced.
+func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
+	var has_fwd := player_forward.length_squared() > 0.001
+	var fwd_xz := Vector2(player_forward.x, player_forward.z).normalized() if has_fwd else Vector2.ZERO
+	for n: Node3D in _visual_nodes:
+		if not is_instance_valid(n):
+			continue
+		var lbl := n.get_node_or_null("ProximityBillboard") as Label3D
+		if lbl == null:
+			continue
+		if not player_pos.is_finite():
+			lbl.visible = false
+			continue
+		var delta := Vector2(n.position.x - player_pos.x, n.position.z - player_pos.z)
+		var dist := delta.length()
+		var facing := true
+		if has_fwd and dist > 0.05:
+			facing = fwd_xz.dot(delta / dist) >= 0.35
+		lbl.visible = (dist <= max_dist_m) and facing
 
 
 func list_waystones() -> Array[Dictionary]:
@@ -352,7 +375,7 @@ func interact_waystone(
 					"title": ptitle,
 					"state_hash": String(pdata.get("state_hash", "")),
 				})
-				summary_bits.append("%s [%s]" % [ptitle, phash if phash != "" else "live"])
+				summary_bits.append(ptitle)
 
 	var status_line := "%s — %s" % [
 		title,

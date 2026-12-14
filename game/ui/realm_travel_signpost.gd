@@ -77,7 +77,7 @@ const REALM_CATALOG: Array[Dictionary] = [
 		"badge_bg_dark": "#356645",
 		"accent_light": "#2e5c3e",
 		"accent_dark": "#6bb37e",
-		"atmosphere": "Living Chronicle residents, smithy anvil, market stall & pine cottages.",
+		"atmosphere": "Timber cottages, busy market stalls, ringing smithy anvil & valley folk.",
 	},
 	{
 		"id": "inn",
@@ -121,7 +121,7 @@ const ROUTE_LEG_SPECS := {
 var active_slot: int = 0
 var current_scene_id: String = "valley"
 var active_theme_id: String = "fantasy"
-var show_travel_pill: bool = true
+var show_travel_pill: bool = false
 var allow_hotkey_toggle: bool = true
 var dock_right: bool = true
 var text_scale: float = 1.0
@@ -743,7 +743,7 @@ func _ensure_ui_built() -> void:
 
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "TravelEyebrowLabel"
-	_eyebrow_lbl.text = "REALM WAYPOST & CARRIAGE ROUTES · SLOT 0"
+	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES"
 	_eyebrow_lbl.theme_type_variation = &"SectionLabel"
 	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_eyebrow_lbl.clip_text = true
@@ -808,7 +808,7 @@ func _ensure_ui_built() -> void:
 
 	_banner_stats_lbl = Label.new()
 	_banner_stats_lbl.name = "TravelStatsLabel"
-	_banner_stats_lbl.text = "Slot 0 · 0 Journeys · 0 Leagues · Visited 1/4 Realms · Theme: Fantasy"
+	_banner_stats_lbl.text = "0 Journeys  ·  0 Leagues Travelled  ·  1 of 4 Realms Visited"
 	if label_font != null:
 		_banner_stats_lbl.add_theme_font_override(&"font", label_font)
 	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 10)
@@ -826,7 +826,7 @@ func _ensure_ui_built() -> void:
 	# 4 Playable Realms Route Cards (2x2 GridContainer — crisp, balanced at 720p & 1080p)
 	_routes_hdr_lbl = Label.new()
 	_routes_hdr_lbl.name = "RoutesSectionLabel"
-	_routes_hdr_lbl.text = "CARRIAGE & WAYFARER ROUTES (4 PLAYABLE REALMS)"
+	_routes_hdr_lbl.text = "CARRIAGE & WAYFARER ROUTES"
 	if label_font != null:
 		_routes_hdr_lbl.add_theme_font_override(&"font", label_font)
 	_routes_hdr_lbl.add_theme_font_size_override(&"font_size", 11)
@@ -991,7 +991,7 @@ func _ensure_ui_built() -> void:
 
 	_log_hdr_lbl = Label.new()
 	_log_hdr_lbl.name = "ItineraryHeaderLabel"
-	_log_hdr_lbl.text = "JOURNEY LOG · SLOT 0"
+	_log_hdr_lbl.text = "WAYFARER'S JOURNEY LOG"
 	_log_hdr_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log_hdr_lbl.clip_text = true
 	_log_hdr_lbl.custom_minimum_size = Vector2(180.0, 14.0)
@@ -1033,7 +1033,7 @@ func _ensure_ui_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "TravelFooterLabel"
-	_footer_lbl.text = "F7 Toggle Waypost · Esc Close · Per-Slot Lossless $i64 Travel Ledger"
+	_footer_lbl.text = "Visit any roadside waypost or press F7 to chart a journey · Esc to close"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.clip_text = true
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)
@@ -1060,24 +1060,21 @@ func _refresh_ui() -> void:
 	var rec := ensure_slot(active_slot, current_scene_id)
 	var cur_spec := get_realm_spec(current_scene_id)
 	var is_dark := (_active_skin_id == "dark")
-	var reg_tag := "DARK VAULT" if is_dark else "HEARTHFOLK"
+	var reg_tag := "SUBTERRANEAN CRYPT" if is_dark else "THE REALM"
 
 	_pill_btn.text = "WAYPOST · %s  [%s]" % [String(cur_spec["short_title"]).to_upper(), DEFAULT_TRAVEL_HOTKEY_NAME]
-	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES · SLOT %d · %s" % [active_slot, reg_tag]
+	_eyebrow_lbl.text = "WAYPOST & CARRIAGE ROUTES · %s" % reg_tag
 	_title_lbl.text = "Cross-Realm Waypost"
 
 	var visited: Array = rec.get("visited_realms", []) as Array
 	var total_lg := int(rec.get("total_leagues", 0))
 	var journeys := int(rec.get("journeys_completed", 0))
-	var visited_mask := int(rec.get("visited_mask", 0))
 	_banner_loc_lbl.text = "Currently at: %s · %s" % [String(cur_spec["title"]), String(cur_spec["location_line"])]
-	_banner_stats_lbl.text = "SLOT %d  ·  %d JOURNEYS  ·  %d LEAGUES  ·  VISITED %d/4 (0x%X)  ·  THEME: %s" % [
-		active_slot,
+	_banner_stats_lbl.text = "%d %s  ·  %d Leagues Travelled  ·  %d of 4 Realms Visited" % [
 		journeys,
+		"Journey" if journeys == 1 else "Journeys",
 		total_lg,
 		visited.size(),
-		visited_mask,
-		active_theme_id.to_upper(),
 	]
 
 	for spec: Dictionary in REALM_CATALOG:
@@ -1117,7 +1114,7 @@ func _refresh_ui() -> void:
 	for rid: String in REALM_ORDER:
 		var mark := "✓" if (rid in visited) else "·"
 		visited_tokens.append("%s %s" % [mark, String(short_tags.get(rid, rid))])
-	_log_hdr_lbl.text = "JOURNEY LOG · SLOT %d (%d HOPS)" % [active_slot, journeys]
+	_log_hdr_lbl.text = "WAYFARER'S JOURNEY LOG (%d %s)" % [journeys, "Journey" if journeys == 1 else "Journeys"]
 	_log_visited_lbl.text = " ".join(visited_tokens)
 
 	var log_arr: Array = rec.get("itinerary_log", []) as Array
@@ -1137,16 +1134,14 @@ func _refresh_ui() -> void:
 				var to_sp := get_realm_spec(String(entry.get("to_scene", "valley")))
 				var seq_i := int(entry.get("seq", idx + 1))
 				var lg_i := int(entry.get("leagues", 0))
-				var th_s := String(entry.get("theme_id", "fantasy")).capitalize()
-				var sk_s := String(entry.get("skin_id", "hearthfolk")).capitalize()
+				var t_str := String(entry.get("travel_time", "By road"))
 				_log_entry_labels[i].visible = true
-				_log_entry_labels[i].text = "  #%d  %s  ->  %s  ·  %d Leagues  ·  %s (%s)" % [
+				_log_entry_labels[i].text = "  %d.  %s  →  %s  ·  %d Leagues  ·  %s" % [
 					seq_i,
 					String(from_sp["short_title"]),
 					String(to_sp["short_title"]),
 					lg_i,
-					th_s,
-					sk_s,
+					t_str,
 				]
 			else:
 				_log_entry_labels[i].visible = false

@@ -55,28 +55,28 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "sparring_ring",
 		"title": "Captain's Tilting Pell & Sparring Ring",
 		"short_label": "Sparring Ring",
-		"sim_label": "CombatFeelDirector · Directional Guard & Parry",
+		"sim_label": "Master-at-Arms · Directional Guard & Parry",
 		"voxel": Vector3i(264, 37, 336),
 		"accent_hex": "#d99b38",
 		"roof_hex": "#6a2824",
-		"motto": "Master directional guard arcs, perfect-parry ripostes & steel-on-plate sparks.",
+		"motto": "Master directional guard arcs, perfect-parry ripostes & steel-on-plate clashes.",
 		"actions": [
 			{
 				"id": "perfect_parry",
 				"label": "1. Execute Perfect Parry & Counter",
-				"hint": "Match incoming arc -> PERFECT PARRY!, stagger dummy & golden sparks",
+				"hint": "Match the incoming strike to turn the blade and stagger the pell",
 				"cue": "combat_parry",
 			},
 			{
 				"id": "riposte_strike",
 				"label": "2. Riposte & Poise-Break Thrust",
-				"hint": "Exploit riposte window with critical thrust & hit-stop knockback",
+				"hint": "Exploit the opening with a heavy counter-thrust",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "directional_drill",
-				"label": "3. Heavy Pell Arc Drill (G-33)",
-				"hint": "Cycle weapon & directional guard arc across HIGH/LEFT/RIGHT/THRUST",
+				"label": "3. Heavy Pell Arc Drill",
+				"hint": "Cycle weapon stance across high, left, right & thrust guards",
 				"cue": "clang_metal",
 			},
 		],
@@ -85,28 +85,28 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "travellers_hearth",
 		"title": "Traveller's Campfire & Cauldron",
 		"short_label": "Traveller's Hearth",
-		"sim_label": "CampcraftHearthSim · Hearth Alchemy & Gear Care",
+		"sim_label": "Roadside Hearth · Warmth, Broth & Blade Care",
 		"voxel": Vector3i(230, 37, 424),
 		"accent_hex": "#e87830",
 		"roof_hex": "#4a3022",
-		"motto": "Stoke seasoned oak, simmer venison pottage for buffs & whetstone-hone steel.",
+		"motto": "Stoke seasoned oak, simmer venison pottage & whetstone-hone your steel.",
 		"actions": [
 			{
 				"id": "stoke_oak",
 				"label": "1. Stoke Seasoned Split Oak",
-				"hint": "Kindle or stoke low-smoke oak hearth (+heat m°C & fuel hours)",
+				"hint": "Kindle or feed the oak hearth for steady heat and long embers",
 				"cue": "matter_ignite",
 			},
 			{
 				"id": "brew_pottage",
 				"label": "2. Brew & Sup Venison Pottage",
-				"hint": "Simmer cauldron stew & apply live warmth, stamina & morale buffs",
+				"hint": "Simmer a hearty cauldron stew for warmth, stamina & high spirits",
 				"cue": "fire_hearth",
 			},
 			{
 				"id": "hone_whetstone",
 				"label": "3. Whetstone-Hone Broadsword",
-				"hint": "Restore blade durability & sharpen edge multiplier on oiled stone",
+				"hint": "Restore blade durability & sharpen the edge on oiled stone",
 				"cue": "fire_hearth",
 			},
 		],
@@ -115,7 +115,7 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "guild_strongbox",
 		"title": "Guild Practice Strongbox & Tripwire Frame",
 		"short_label": "Guild Strongbox",
-		"sim_label": "LockpickTrapStealthSim · 5-Pin Wardlock & Traps",
+		"sim_label": "Guild Artificer · 5-Pin Wardlock & Traps",
 		"voxel": Vector3i(504, 37, 336),
 		"accent_hex": "#7c8ee6",
 		"roof_hex": "#2e3554",
@@ -124,19 +124,19 @@ const STATION_SPECS: Array[Dictionary] = [
 			{
 				"id": "pick_wardlock_pin",
 				"label": "1. Set Wardlock Shear-Line Pin",
-				"hint": "Apply exact tension torque on the 5-pin Treasury Wardlock",
+				"hint": "Apply steady tension on the 5-pin Treasury Wardlock",
 				"cue": "ui_coin_clink",
 			},
 			{
 				"id": "test_spool_tension",
 				"label": "2. Probe Spool Counter-Rotation",
-				"hint": "Test false-set spool binding & tension feedback without snapping",
+				"hint": "Feel for false-set binding without snapping your pick",
 				"cue": "door_locked",
 			},
 			{
 				"id": "disarm_crossbow_trap",
 				"label": "3. Disarm Rigged Crossbow & Salvage",
-				"hint": "Spot G-33 trap glyph, release catches & salvage Bowstring Coil",
+				"hint": "Spot the tripwire catch, ease the latch & salvage a Bowstring Coil",
 				"cue": "ui_coin_clink",
 			},
 		],
@@ -145,28 +145,28 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "royal_stables",
 		"title": "Coaching Stables Post & Farrier Anvil",
 		"short_label": "Royal Stables",
-		"sim_label": "HorsemanshipStablesSim · Destrier & Farrier Forge",
+		"sim_label": "Master Farrier · Warhorse & Forge",
 		"voxel": Vector3i(518, 37, 420),
 		"accent_hex": "#c47a46",
 		"roof_hex": "#543824",
-		"motto": "Groom your Destrier, forge winter calkin shoes & test couched lance impact.",
+		"motto": "Groom your Destrier, forge winter calkin shoes & drill the couched lance.",
 		"actions": [
 			{
 				"id": "groom_destrier",
 				"label": "1. Groom & Bond Ironclad Destrier",
-				"hint": "Curry-comb coat sheen, cool lather & raise mount Bond Tier",
+				"hint": "Curry-comb coat sheen, cool lather & deepen your bond with your mount",
 				"cue": "step_dirt_1",
 			},
 			{
 				"id": "fit_winter_calkins",
 				"label": "2. Forge & Fit Winter Calkin Shoes",
-				"hint": "Hot-shoe hooves on farrier anvil (+270 snow/mud traction grip)",
+				"hint": "Hot-shoe hooves on the farrier anvil for sure grip in snow and mire",
 				"cue": "clang_metal",
 			},
 			{
 				"id": "test_charge_gait",
 				"label": "3. Run Couched Lance Charge Drill",
-				"hint": "Measure $i64 charge speed (m/s), momentum & kJ shock impact",
+				"hint": "Gauge full-gallop charge speed, momentum & lance shock impact",
 				"cue": "step_dirt_1",
 			},
 		],
@@ -175,28 +175,28 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "war_council_table",
 		"title": "Sworn Retinue Banner & Map-Table",
 		"short_label": "War Council Table",
-		"sim_label": "CompanionRetinueSim · Formations & Morale",
+		"sim_label": "Retinue Standard · Formations & Morale",
 		"voxel": Vector3i(286, 37, 266),
 		"accent_hex": "#c44b45",
 		"roof_hex": "#5a2422",
-		"motto": "Command tactical formations, sound the brass Rally Horn & rally sworn companions.",
+		"motto": "Command tactical formations, sound the brass Rally Horn & hearten sworn companions.",
 		"actions": [
 			{
 				"id": "cycle_formation",
 				"label": "1. Switch Tactical Formation",
-				"hint": "Cycle SHIELD_WALL -> WEDGE_CHARGE -> AMBUSH_CRESCENT orders",
+				"hint": "Shift ranks between Shield Wall, Wedge Charge & Ambush Crescent",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "sound_rally_horn",
 				"label": "2. Sound Brass Rally Horn",
-				"hint": "Boost retinue battle morale & steady every sworn shieldbearer",
+				"hint": "Lift battle morale & steady every sworn shieldbearer",
 				"cue": "ui_notice_chime",
 			},
 			{
 				"id": "campfire_banter",
 				"label": "3. Convene Retinue Council Banter",
-				"hint": "Spark voiced companion banter & review pair rapport around table",
+				"hint": "Share table talk with your companions & take the measure of their spirits",
 				"cue": "ui_notice_chime",
 			},
 		],
@@ -205,28 +205,28 @@ const STATION_SPECS: Array[Dictionary] = [
 		"id": "hunters_trailhead",
 		"title": "Woodland Hunter's Spoor Post",
 		"short_label": "Hunter's Trailhead",
-		"sim_label": "WildlifeEcologySim · Spoor, Scent & Food-Web",
+		"sim_label": "Woodland Tracker · Spoor, Wind & Game",
 		"voxel": Vector3i(480, 37, 266),
 		"accent_hex": "#58b068",
 		"roof_hex": "#284d30",
-		"motto": "Inspect Red Stag & Dire Wolf G-33 spoor, measure wind-scent & survey raids.",
+		"motto": "Read Red Stag & Dire Wolf tracks, test the wind & judge the timberline.",
 		"actions": [
 			{
 				"id": "inspect_spoor",
 				"label": "1. Inspect Red Stag & Dire Wolf Spoor",
-				"hint": "Track fresh hoofprints & claw-bark glyphs (G-33 colour-blind safe)",
+				"hint": "Study fresh hoofprints and claw-scored bark along the verge",
 				"cue": "step_grass",
 			},
 			{
 				"id": "check_wind_scent",
 				"label": "2. Measure Upwind / Downwind Scent",
-				"hint": "Calculate $i64 olfactory detection radius across current wind vector",
+				"hint": "Gauge how far the valley breeze carries your scent toward quarry",
 				"cue": "step_grass",
 			},
 			{
 				"id": "survey_food_web",
-				"label": "3. Survey Woodland Food-Web & Raids",
-				"hint": "Inspect Lotka-Volterra herds, predators & caravan road-raid risk",
+				"label": "3. Survey Woodland Herds & Wolf Packs",
+				"hint": "Weigh local game numbers, wolf packs & threat to passing caravans",
 				"cue": "step_grass",
 			},
 		],
@@ -685,17 +685,40 @@ func _build_station_mesh(rec: Dictionary) -> Node3D:
 		root_n.add_child(glow)
 
 		var lbl := Label3D.new()
-		lbl.text = "%s\n[E] Open Activity Station" % String(rec["short_label"])
-		lbl.font_size = 34
-		lbl.pixel_size = 0.0046
+		lbl.name = "ProximityBillboard"
+		lbl.text = "%s\n[E] Approach" % String(rec["short_label"])
+		lbl.font_size = 28
+		lbl.pixel_size = 0.0042
 		lbl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		lbl.modulate = Color(0.99, 0.95, 0.84)
 		lbl.outline_modulate = Color(0.07, 0.05, 0.04, 0.94)
-		lbl.outline_size = 8
-		lbl.position = Vector3(0.0, 3.05, 0.0)
+		lbl.outline_size = 6
+		lbl.position = Vector3(0.0, 2.75, 0.0)
+		lbl.visible = false
 		root_n.add_child(lbl)
 
 	return root_n
+
+
+## Keeps all 3D station billboards hidden by default; only reveals one within <= 3.0m when faced.
+func update_proximity_labels(player_pos: Vector3, player_forward: Vector3 = Vector3.ZERO, max_dist_m: float = 3.0) -> void:
+	var has_fwd := player_forward.length_squared() > 0.001
+	var fwd_xz := Vector2(player_forward.x, player_forward.z).normalized() if has_fwd else Vector2.ZERO
+	for n: Node3D in _visual_nodes:
+		if not is_instance_valid(n):
+			continue
+		var lbl := n.get_node_or_null("ProximityBillboard") as Label3D
+		if lbl == null:
+			continue
+		if not player_pos.is_finite():
+			lbl.visible = false
+			continue
+		var delta := Vector2(n.position.x - player_pos.x, n.position.z - player_pos.z)
+		var dist := delta.length()
+		var facing := true
+		if has_fwd and dist > 0.05:
+			facing = fwd_xz.dot(delta / dist) >= 0.35
+		lbl.visible = (dist <= max_dist_m) and facing
 
 
 # ==============================================================================
@@ -771,7 +794,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	var dummy_sid := _sparring_dummy_slot(sid)
 	if not combat_sim.has_slot(sid):
 		combat_sim.register_slot(sid, {
-			"display_name": "Wayfarer Slot %d" % sid,
+			"display_name": "Wayfarer",
 			"weapon_family": "blade",
 			"armour_material": "plate",
 			"shield_material": "plate",
@@ -781,7 +804,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 		})
 	if not combat_sim.has_slot(dummy_sid):
 		combat_sim.register_slot(dummy_sid, {
-			"display_name": "Captain's Pell Dummy S%d" % sid,
+			"display_name": "Captain's Pell Dummy",
 			"weapon_family": "blade",
 			"armour_material": "plate",
 			"shield_material": "wood",
@@ -794,7 +817,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	if campcraft_sim.get_slot_state(sid).is_empty():
 		campcraft_sim.register_slot(sid, {
 			"person_id": person_id,
-			"display_name": "Traveller Slot %d" % sid,
+			"display_name": "Traveller",
 			"biome": "temperate",
 			"weather": "clear",
 			"tinder_moisture_milli": 120,
@@ -826,7 +849,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	if stealth_sim.get_slot_state(sid).is_empty():
 		stealth_sim.register_slot(sid, {
 			"person_id": person_id,
-			"display_name": "Apprentice Slot %d" % sid,
+			"display_name": "Apprentice",
 			"pick_tier": "spring_steel",
 			"spring_steel_count": 10,
 			"iron_pick_count": 8,
@@ -838,7 +861,7 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 		})
 	var lid := _lock_id_for_slot(sid)
 	if stealth_sim.get_lock_state(lid).is_empty():
-		stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Master (Slot %d)" % sid)
+		stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Master")
 	var tid := _trap_id_for_slot(sid)
 	if stealth_sim.get_trap_state(tid).is_empty():
 		stealth_sim.add_trap(tid, "tripwire_crossbow", 1400, 0)
@@ -847,12 +870,12 @@ func ensure_slot_initialized(slot_id: int) -> Dictionary:
 	var mount_id := 0
 	if not horsemanship_sim.has_slot(sid):
 		horsemanship_sim.register_slot(sid, person_id, {
-			"rider_name": "Rider Slot %d" % sid,
+			"rider_name": "Wayfarer",
 			"silver_coins": 320,
 			"riding_skill_milli": 740,
 			"supplies": {"oat_bag": 8, "sweet_apples": 6, "warm_bran_mash": 4, "curry_comb_uses": 24},
 		})
-		var m_res := horsemanship_sim.acquire_mount(sid, "destrier_warhorse", "Ironclad Destrier S%d" % sid, {
+		var m_res := horsemanship_sim.acquire_mount(sid, "destrier_warhorse", "Ironclad Destrier", {
 			"shoe_type": "iron_shoes",
 			"barding_tier": "mail_barding",
 		})
@@ -1186,7 +1209,7 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var lk := stealth_sim.get_lock_state(lid)
 			if lk.is_empty() or bool(lk.get("unlocked", false)):
 				slot_rec["lock_cycle"] = int(slot_rec["lock_cycle"]) + 1
-				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d (S%d)" % [int(slot_rec["lock_cycle"]), sid])
+				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d" % int(slot_rec["lock_cycle"]))
 				lk = stealth_sim.get_lock_state(lid)
 			var pins: Array = lk.get("pins", []) as Array
 			var pidx := clampi(int(lk.get("active_pin_index", 0)), 0, maxi(0, pins.size() - 1))
@@ -1216,7 +1239,7 @@ func _exec_strongbox_action(sid: int, slot_rec: Dictionary, act_id: String, _opt
 			var lk := stealth_sim.get_lock_state(lid)
 			if lk.is_empty() or bool(lk.get("unlocked", false)):
 				slot_rec["lock_cycle"] = int(slot_rec["lock_cycle"]) + 1
-				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d (S%d)" % [int(slot_rec["lock_cycle"]), sid])
+				stealth_sim.add_lock(lid, "treasury_wardlock", 1200, 0, "Guild Practice #%d" % int(slot_rec["lock_cycle"]))
 				lk = stealth_sim.get_lock_state(lid)
 			var pins: Array = lk.get("pins", []) as Array
 			var pidx := clampi(int(lk.get("active_pin_index", 0)), 0, maxi(0, pins.size() - 1))
@@ -1657,7 +1680,7 @@ func _ensure_modal_built() -> void:
 
 	_modal_eyebrow = Label.new()
 	_modal_eyebrow.name = "StationEyebrowLabel"
-	_modal_eyebrow.text = "LIVING VALLEY ACTIVITY STATION · SLOT 0"
+	_modal_eyebrow.text = "VILLAGE GREEN"
 	_modal_eyebrow.theme_type_variation = &"SectionLabel"
 	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_modal_eyebrow.rotation = 0.0
@@ -1722,9 +1745,9 @@ func _ensure_modal_built() -> void:
 	sep1.rotation = 0.0
 	root_vb.add_child(sep1)
 
-	# Live Simulator Telemetry Readout (2x2 crisp metric tiles)
+	# Current Station Status (2x2 crisp cards)
 	var tel_hdr := Label.new()
-	tel_hdr.text = "LIVE SIMULATOR TELEMETRY"
+	tel_hdr.text = "CURRENT STATUS"
 	tel_hdr.theme_type_variation = &"SectionLabel"
 	tel_hdr.rotation = 0.0
 	root_vb.add_child(tel_hdr)
@@ -1785,7 +1808,7 @@ func _ensure_modal_built() -> void:
 
 	# 3 Interactive Action Buttons
 	var act_hdr := Label.new()
-	act_hdr.text = "INTERACTIVE STATION ACTIONS"
+	act_hdr.text = "ACTIONS"
 	act_hdr.theme_type_variation = &"SectionLabel"
 	act_hdr.rotation = 0.0
 	root_vb.add_child(act_hdr)
@@ -1845,7 +1868,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_badge_lbl = Label.new()
 	_feed_badge_lbl.name = "StationOutcomeBadge"
-	_feed_badge_lbl.text = "READY · SELECT AN ACTION ABOVE"
+	_feed_badge_lbl.text = "READY"
 	_feed_badge_lbl.theme_type_variation = &"SectionLabel"
 	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 12)
 	_feed_badge_lbl.add_theme_color_override(&"font_color", Color.html("#f4cf6b"))
@@ -1854,7 +1877,7 @@ func _ensure_modal_built() -> void:
 
 	_feed_detail_lbl = Label.new()
 	_feed_detail_lbl.name = "StationOutcomeDetail"
-	_feed_detail_lbl.text = "Every button drives its live $i64 simulator, plays on-disk 146-SFX MP3 audio, and logs to NoticeFeed."
+	_feed_detail_lbl.text = "Choose an activity above to drill, tend your gear, or take counsel."
 	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 13)
 	_feed_detail_lbl.add_theme_color_override(&"font_color", Color.html("#f0e7d6"))
 	_feed_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1863,7 +1886,8 @@ func _ensure_modal_built() -> void:
 
 	_feed_audio_lbl = Label.new()
 	_feed_audio_lbl.name = "StationOutcomeAudio"
-	_feed_audio_lbl.text = "SFX: SoundBank 146-MP3 Ready · Slot Isolated"
+	_feed_audio_lbl.text = ""
+	_feed_audio_lbl.visible = false
 	_feed_audio_lbl.theme_type_variation = &"SubtitleLabel"
 	_feed_audio_lbl.add_theme_font_size_override(&"font_size", 11)
 	_feed_audio_lbl.add_theme_color_override(&"font_color", Color.html("#b5d69c"))
@@ -1872,7 +1896,7 @@ func _ensure_modal_built() -> void:
 
 	_footer_lbl = Label.new()
 	_footer_lbl.name = "StationFooterLabel"
-	_footer_lbl.text = "E Interact · Esc Close · PlayerSlots Isolated · Deterministic $i64 Simulators"
+	_footer_lbl.text = "E Interact · Esc Close"
 	_footer_lbl.theme_type_variation = &"SubtitleLabel"
 	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
@@ -1943,7 +1967,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var glyph := String((CombatFeelDirector.TELEGRAPH_SPECS[cur_arc] as Dictionary)["shape_glyph"])
 			return [
 				{"k": "PERFECT PARRIES / RIPOSTES", "v": "%d Parries · %d Ripostes · %d Hits" % [int(sts.get("perfect_parries", 0)), int(sts.get("ripostes_landed", 0)), int(sts.get("hits_landed", 0))]},
-				{"k": "WEAPON & GUARD ARC (G-33)", "v": "%s · Next %s [%s]" % [String(ps.get("weapon_family", "blade")).to_upper(), cur_arc, glyph]},
+				{"k": "WEAPON & GUARD ARC", "v": "%s · Next %s [%s]" % [String(ps.get("weapon_family", "blade")).capitalize(), cur_arc.capitalize(), glyph]},
 				{"k": "STAMINA & PELL POISE", "v": "Stam %d%% · Pell Poise %d/%d" % [int(ps.get("stamina_milli", 0)) / 1000, int(ds.get("poise_milli", 0)) / 1000, int(ds.get("max_poise_milli", 60000)) / 1000]},
 				{"k": "LAST CLASH & SPARKS", "v": "%s (%d sparks · %d drills)" % [String(slot_rec.get("last_sparring_outcome", "READY")), int(slot_rec.get("last_sparring_sparks", 0)), act_cnt]},
 			]
@@ -1997,7 +2021,7 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			for pk: Variant in pairs.keys():
 				banter_tot += int((pairs[pk] as Dictionary).get("banter_count", 0))
 			return [
-				{"k": "ACTIVE FORMATION", "v": "%s %s (%d Sworn)" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")), int(tac.get("active_companions", 6))]},
+				{"k": "ACTIVE FORMATION", "v": "%s %s (%d Sworn)" % [String(tac.get("emblem_badge", "[#]")), String(tac.get("short_code", "SHIELD_WALL")).replace("_", " ").capitalize(), int(tac.get("active_companions", 6))]},
 				{"k": "BATTLE MORALE GAUGE", "v": "%d%% · %s" % [int(rs.get("morale_milli", 78000)) / 1000, String(rs.get("morale_state", "steady")).to_upper()]},
 				{"k": "TACTICAL MODIFIERS", "v": "Guard %d%% · Shock %d%% · Evade %d%%" % [int(tac.get("frontal_defence_milli", 1000)) / 10, int(tac.get("charge_shock_milli", 1000)) / 10, int(tac.get("missile_evasion_milli", 1000)) / 10]},
 				{"k": "COUNCIL BANTER & BANNER", "v": "%d Banters · War-Banner %s" % [banter_tot, "NEAR" if bool(rs.get("war_banner_near", true)) else "FAR"]},
@@ -2011,9 +2035,9 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 			var lead_spoor := "Red Stag ^V · Dire Wolf ///"
 			if not trails.is_empty():
 				var last_t: Dictionary = trails[trails.size() - 1] as Dictionary
-				lead_spoor = "%s [%s] %d%%" % [String(last_t.get("species_name", "Red Deer")), String(last_t.get("shape_glyph", "chevron_hoof")), int(last_t.get("freshness_milli", 0)) / 10]
+				lead_spoor = "%s [%s] %d%%" % [String(last_t.get("species_name", "Red Deer")), String(last_t.get("shape_glyph", "chevron_hoof")).replace("_", " ").capitalize(), int(last_t.get("freshness_milli", 0)) / 10]
 			return [
-				{"k": "ACTIVE SPOOR TRAILS (G-33)", "v": "%d Trails · Latest: %s" % [trails.size(), lead_spoor]},
+				{"k": "ACTIVE SPOOR TRAILS", "v": "%d Trails · Latest: %s" % [trails.size(), lead_spoor]},
 				{"k": "WIND-SCENT VECTOR", "v": "Wind %d° · Up %.1fm / Down %.1fm" % [wildlife_sim.wind_dir_deg, up_m, dn_m]},
 				{"k": "WOODLAND FOOD-WEB", "v": "Prey %d · Wolves %d · Forage %d%%" % [int(bstate.get("herbivore_pop", 0)) / 1000, int(bstate.get("predator_pop", 0)) / 1000, int(bstate.get("forage_stock", 0)) / 1000]},
 				{"k": "ROAD RAID PRESSURE", "v": "%d%% Raid Risk · %d Surveys" % [int(bstate.get("road_raid_pressure", 0)) / 1000, act_cnt]},
@@ -2027,8 +2051,7 @@ func _refresh_modal() -> void:
 	var slot_rec := ensure_slot_initialized(_active_slot_id)
 	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "LIVING VALLEY ACTIVITY STATION · SLOT %d · %s" % [
-		_active_slot_id,
+	_modal_eyebrow.text = "%s · VILLAGE GREEN" % [
 		_session.settlement_name().to_upper() if _session != null else "DRAIDOR",
 	]
 	_modal_title.text = String(spec["title"])
@@ -2068,22 +2091,23 @@ func _refresh_modal() -> void:
 			_action_buttons[i].visible = true
 			_action_buttons[i].text = String(ad["label"])
 			_action_hints[i].visible = true
-			_action_hints[i].text = "  %s  [SFX: %s]" % [String(ad["hint"]), String(ad["cue"])]
+			_action_hints[i].text = "  %s" % String(ad["hint"])
 		else:
 			_action_buttons[i].visible = false
 			_action_hints[i].visible = false
 
 	var last_badge := String((slot_rec["last_badge_by_station"] as Dictionary).get(_active_station_id, ""))
 	var last_detail := String((slot_rec["last_summary_by_station"] as Dictionary).get(_active_station_id, ""))
-	var last_cue := String((slot_rec["last_cue_by_station"] as Dictionary).get(_active_station_id, ""))
 	if last_badge != "":
-		_feed_badge_lbl.text = "%s · LIVE SIMULATOR MUTATION CONFIRMED" % last_badge
+		_feed_badge_lbl.text = last_badge
 		_feed_detail_lbl.text = last_detail
-		_feed_audio_lbl.text = "Verified 146-SFX MP3: %s · Logged to NoticeFeed & CaptionStrip (Slot %d)" % [last_cue, _active_slot_id]
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	else:
-		_feed_badge_lbl.text = "STATION READY · SLOT %d" % _active_slot_id
-		_feed_detail_lbl.text = "Select any of the 3 actions above to mutate the live %s simulator." % String(spec["short_label"])
-		_feed_audio_lbl.text = "Verified 146-SFX MP3 Audio · NoticeFeed & CaptionStrip Wired"
+		_feed_badge_lbl.text = String(spec["short_label"]).to_upper()
+		_feed_detail_lbl.text = "Select an action above at the %s." % String(spec["short_label"])
+		_feed_audio_lbl.text = ""
+		_feed_audio_lbl.visible = false
 	_apply_modal_theme()
 
 
