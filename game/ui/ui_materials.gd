@@ -188,8 +188,13 @@ static func build_panel_stylebox(
 	sb.texture_margin_right = SLICE_MARGIN
 	sb.texture_margin_top = SLICE_MARGIN
 	sb.texture_margin_bottom = SLICE_MARGIN
-	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	var stretch_mode := (
+		StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+		if frame_name == "double_rule"
+		else StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	)
+	sb.axis_stretch_horizontal = stretch_mode
+	sb.axis_stretch_vertical = stretch_mode
 	var cm: int = maxi(26, content_margin)
 	sb.content_margin_left = cm
 	sb.content_margin_right = cm
@@ -377,10 +382,10 @@ static func _synthesize_panel_image(
 			var cg: float = tile_g[tidx]
 			var cb: float = tile_b[tidx]
 
-			# Gentle perimeter vignette strictly inside the 9-slice margin so center tiles seamlessly.
+			# Gentle perimeter vignette strictly inside the 9-slice margin so center stays calm.
 			if d < SLICE_MARGIN:
 				var t: float = 1.0 - float(d) / float(SLICE_MARGIN)
-				var vig: float = t * t * (0.14 if not is_dark else 0.22)
+				var vig: float = t * t * (0.09 if not is_dark else 0.14)
 				cr = maxf(0.0, cr * (1.0 - vig))
 				cg = maxf(0.0, cg * (1.0 - vig))
 				cb = maxf(0.0, cb * (1.0 - vig))
@@ -435,73 +440,77 @@ static func _sample_material_pixel(
 	var r: float = ground.r
 	var g: float = ground.g
 	var b: float = ground.b
+	# Ultra-subtle, high-frequency organic micro-grain: keep coarse amplitude whisper-quiet
+	# (<= 0.008) and damp dark surfaces so leather/stone panels NEVER produce a quilted grid!
 	var coarse: float = _periodic_value_noise(tx, ty, 24, 4, seed_val + 11) - 0.5
 	var mid: float = _periodic_value_noise(tx, ty, 8, 12, seed_val + 29) - 0.5
+	var micro: float = _periodic_value_noise(tx, ty, 3, 32, seed_val + 47) - 0.5
 	var fine: float = _hash2i(tx, ty, seed_val + 73) - 0.5
 	var amp: float = clampf(noise_opacity / 0.12, 0.0, 2.0) if noise_opacity >= 0.0 else 1.0
+	var surface_scale: float = 0.42 if is_dark else 0.72
 
 	var dr: float = 0.0
 	var dg: float = 0.0
 	var db: float = 0.0
 	match mat:
 		"vellum":
-			# Warm organic mottle + faint horizontal parchment fibre (very low opacity)
-			var fibre: float = _periodic_value_noise(tx, ty * 3 % CENTER_SPAN, 12, 8, seed_val + 53) - 0.5
-			var delta: float = coarse * 0.055 + mid * 0.025 + fibre * 0.022 + fine * 0.014
-			dr = delta * 1.05
-			dg = delta * 0.95
-			db = delta * 0.78
+			# Warm gallery-clean parchment fibre with whisper-subtle micro-grain
+			var fibre: float = _periodic_value_noise(tx, (ty * 3) % CENTER_SPAN, 12, 8, seed_val + 53) - 0.5
+			var delta: float = coarse * 0.008 + mid * 0.008 + fibre * 0.009 + fine * 0.009
+			dr = delta * 1.04
+			dg = delta * 0.96
+			db = delta * 0.82
 		"leather":
-			# Soft pebbled grain + warm patina mottle
+			# Refined matte leather micro-pebble (zero quilted dark/light blobs)
 			var pebble: float = _periodic_value_noise(tx, ty, 4, 24, seed_val + 41) - 0.5
-			var delta: float = coarse * 0.045 + pebble * 0.032 + fine * 0.016
-			dr = delta * 1.05
-			dg = delta * 0.90
-			db = delta * 0.75
+			var delta: float = coarse * 0.006 + pebble * 0.011 + micro * 0.008 + fine * 0.009
+			dr = delta * 1.04
+			dg = delta * 0.92
+			db = delta * 0.78
 		"plank":
-			# Horizontal/vertical subtle timber grain + faint plank seam every 48px
+			# Fine horizontal wood fibre + faint restrained plank join every 48px
 			var grain: float = _periodic_value_noise(tx, (ty * 4) % CENTER_SPAN, 16, 6, seed_val + 61) - 0.5
-			var delta: float = grain * 0.045 + coarse * 0.025 + fine * 0.015
-			var seam: float = -0.045 if (ty % 48 == 0) else (0.018 if (ty % 48 == 1) else 0.0)
+			var delta: float = grain * 0.012 + coarse * 0.005 + fine * 0.008
+			var seam: float = -0.016 if (ty % 48 == 0) else (0.007 if (ty % 48 == 1) else 0.0)
 			dr = delta + seam
 			dg = delta * 0.92 + seam
 			db = delta * 0.80 + seam
 		"slate":
-			# Matte chalkboard dust + faint micro-speckle
-			var dust: float = maxf(0.0, coarse + 0.15) * 0.045
-			var delta: float = mid * 0.024 + fine * 0.020 + dust
+			# Quiet matte mineral chalkboard with micro-speckle
+			var dust: float = maxf(0.0, mid + 0.10) * 0.012
+			var delta: float = micro * 0.009 + fine * 0.010 + dust
 			dr = delta
 			dg = delta * 1.02
 			db = delta * 1.04
 		"plaster":
 			# Calm troweled limewash, quietest texture for Regal clarity
-			var delta: float = coarse * 0.032 + mid * 0.014 + fine * 0.010
+			var delta: float = coarse * 0.005 + mid * 0.007 + fine * 0.007
 			dr = delta
 			dg = delta * 0.98
 			db = delta * 0.94
 		"weave":
-			# Fine warp/weft linen or tapestry threads (3px pitch divides 96 cleanly)
-			var warp: float = 0.018 if (tx % 3 == 0) else -0.008
-			var weft: float = -0.016 if (ty % 3 == 0) else 0.006
-			var delta: float = coarse * 0.032 + (warp + weft) * (0.85 if is_dark else 0.70) + fine * 0.010
+			# Fine warp/weft linen threads (3px pitch divides 96 cleanly)
+			var warp: float = 0.007 if (tx % 3 == 0) else -0.003
+			var weft: float = -0.006 if (ty % 3 == 0) else 0.003
+			var delta: float = coarse * 0.005 + (warp + weft) * (0.75 if is_dark else 0.65) + fine * 0.006
 			dr = delta
 			dg = delta
 			db = delta
 		"stone":
-			# Multi-octave dressed mineral grain (cool, quiet, low-saturation)
+			# Dressed mineral micro-grain (cool, quiet, low-saturation)
 			var pit: float = _periodic_value_noise(tx, ty, 4, 24, seed_val + 89) - 0.5
-			var delta: float = coarse * 0.042 + mid * 0.030 + pit * 0.024 + fine * 0.018
+			var delta: float = coarse * 0.006 + mid * 0.008 + pit * 0.010 + fine * 0.009
 			dr = delta
 			dg = delta * 1.01
 			db = delta * 1.03
 		"ledger":
-			# Fine paper fibre + crisp ruled ledger lines every 24px (divides 96 cleanly)
-			var delta: float = coarse * 0.035 + fine * 0.012
+			# Fine paper fibre + crisp restrained ledger lines every 24px
+			var delta: float = coarse * 0.006 + micro * 0.006 + fine * 0.007
 			dr = delta
 			dg = delta * 0.96
 			db = delta * 0.88
 		_:
-			var delta: float = coarse * 0.04 + fine * 0.012
+			var delta: float = coarse * 0.006 + fine * 0.008
 			dr = delta
 			dg = delta
 			db = delta
@@ -511,25 +520,26 @@ static func _sample_material_pixel(
 		var g_delta: float = 0.0
 		match grain_kind:
 			"fibre":
-				g_delta = (_periodic_value_noise(tx, (ty * 3) % CENTER_SPAN, 12, 8, seed_val + 101) - 0.5) * 0.016
+				g_delta = (_periodic_value_noise(tx, (ty * 3) % CENTER_SPAN, 12, 8, seed_val + 101) - 0.5) * 0.007
 			"grain":
-				g_delta = (_periodic_value_noise(tx, (ty * 4) % CENTER_SPAN, 16, 6, seed_val + 103) - 0.5) * 0.018
+				g_delta = (_periodic_value_noise(tx, (ty * 4) % CENTER_SPAN, 16, 6, seed_val + 103) - 0.5) * 0.008
 			"mottle":
-				g_delta = coarse * 0.016
+				g_delta = (coarse * 0.004 + mid * 0.006)
 			"stone":
-				g_delta = (_periodic_value_noise(tx, ty, 4, 24, seed_val + 107) - 0.5) * 0.018
+				g_delta = (_periodic_value_noise(tx, ty, 4, 24, seed_val + 107) - 0.5) * 0.008
 			"chalk":
-				g_delta = (maxf(0.0, mid + 0.12) * 0.022) + fine * 0.010
+				g_delta = (maxf(0.0, mid + 0.12) * 0.008) + fine * 0.005
 		dr += g_delta
 		dg += g_delta
 		db += g_delta
 
-	r += dr * amp
-	g += dg * amp
-	b += db * amp
+	var eff_scale: float = amp * surface_scale
+	r += dr * eff_scale
+	g += dg * eff_scale
+	b += db * eff_scale
 
 	if mat == "ledger" and ty % 24 == 23:
-		var rule_mix: float = 0.16 * clampf(0.55 + 0.45 * amp, 0.08, 1.0)
+		var rule_mix: float = 0.09 * clampf(0.55 + 0.45 * amp, 0.08, 1.0)
 		r = lerpf(r, accent.r, rule_mix)
 		g = lerpf(g, accent.g, rule_mix)
 		b = lerpf(b, accent.b, rule_mix)

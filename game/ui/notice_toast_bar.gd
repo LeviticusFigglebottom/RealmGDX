@@ -11,6 +11,10 @@ extends Control
 
 const SkinLib := preload("res://ui/ui_skin.gd")
 const MAX_ARRIVAL_LINES := 5
+const TOAST_PAD_H := 14.0
+const TOAST_PAD_V := 9.0
+const TOAST_MAX_CARD_H := 136.0
+const SAFE_EDGE_PX := 16.0
 
 var feed: NoticeFeed = null
 var player_slot: int = 0
@@ -37,11 +41,14 @@ var _seen_counts: Dictionary = {}            # seq (int) -> last seen merge coun
 var _elapsed_ms: int = 0
 
 var _digest_panel: PanelContainer
+var _digest_col: VBoxContainer
 var _digest_eyebrow: Label
 var _digest_title: Label
 var _digest_list: VBoxContainer
 var _digest_lines: Array[String] = []
 var _digest_age: float = -1.0
+var _snapping_layout: bool = false
+var _viewport_connected: bool = false
 
 
 func _ready() -> void:
@@ -52,10 +59,30 @@ func _ready() -> void:
 	_build()
 	_refresh_theme()
 	var vp := get_viewport()
-	if vp != null:
+	if vp != null and not _viewport_connected:
 		vp.size_changed.connect(_on_viewport_resized)
+		_viewport_connected = true
 	_layout()
 	_sync_visibility()
+
+
+func _exit_tree() -> void:
+	if _viewport_connected:
+		var vp := get_viewport()
+		if vp != null and vp.size_changed.is_connected(_on_viewport_resized):
+			vp.size_changed.disconnect(_on_viewport_resized)
+		_viewport_connected = false
+
+
+static func _lock_top_left(ctrl: Control) -> void:
+	ctrl.anchor_left = 0.0
+	ctrl.anchor_top = 0.0
+	ctrl.anchor_right = 0.0
+	ctrl.anchor_bottom = 0.0
+	ctrl.grow_horizontal = Control.GROW_DIRECTION_END
+	ctrl.grow_vertical = Control.GROW_DIRECTION_END
+	ctrl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ctrl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 
 func _build() -> void:
@@ -64,6 +91,7 @@ func _build() -> void:
 	_toast_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_stack.focus_mode = Control.FOCUS_NONE
 	_toast_stack.add_theme_constant_override("separation", 8)
+	_lock_top_left(_toast_stack)
 	add_child(_toast_stack)
 
 	# Arrival Digest banner (hidden until show_arrival_digest / drain_arrival_digest is called)
@@ -73,13 +101,19 @@ func _build() -> void:
 	_digest_panel.focus_mode = Control.FOCUS_NONE
 	_digest_panel.rotation = 0.0
 	_digest_panel.visible = false
+	_digest_panel.clip_contents = true
+	_lock_top_left(_digest_panel)
+	_digest_panel.resized.connect(_on_digest_resized)
 	add_child(_digest_panel)
 
 	var dv := VBoxContainer.new()
 	dv.name = "DigestColumn"
 	dv.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dv.add_theme_constant_override("separation", 6)
+	dv.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	dv.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	dv.add_theme_constant_override("separation", 4)
 	_digest_panel.add_child(dv)
+	_digest_col = dv
 
 	_digest_eyebrow = Label.new()
 	_digest_eyebrow.name = "DigestEyebrow"
@@ -101,7 +135,9 @@ func _build() -> void:
 	_digest_list = VBoxContainer.new()
 	_digest_list.name = "DigestLines"
 	_digest_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_digest_list.add_theme_constant_override("separation", 4)
+	_digest_list.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_digest_list.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_digest_list.add_theme_constant_override("separation", 3)
 	dv.add_child(_digest_list)
 
 
@@ -109,9 +145,19 @@ func _viewport_size() -> Vector2:
 	var vp := get_viewport()
 	if vp != null:
 		var sz := vp.get_visible_rect().size
-		if sz.x > 0.0 and sz.y > 0.0:
+		if is_finite(sz.x) and is_finite(sz.y) and sz.x >= 320.0 and sz.y >= 240.0:
 			return sz
 	return Vector2(1600.0, 900.0)
+
+
+func _toast_body_font_size(vh: int) -> int:
+	var ts := clampf(text_scale, 0.85, 1.5)
+	return clampi(int(round(float(vh) / 62.0 * ts)), 13, 20)
+
+
+func _digest_body_font_size(vh: int) -> int:
+	var ts := clampf(text_scale, 0.85, 1.5)
+	return clampi(int(round(float(vh) / 68.0 * ts)), 12, 16)
 
 
 func _refresh_theme() -> void:
@@ -129,11 +175,37 @@ func _refresh_theme() -> void:
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
 	if _toast_stack != null:
 		_toast_stack.theme = active_theme
+	var card_sb := _build_toast_card_stylebox(active_skin_id, rot_flag)
+	var toast_fsz := _toast_body_font_size(vh)
 	for rec: Dictionary in _active_toasts:
 		var card: PanelContainer = rec["card"]
 		if is_instance_valid(card):
 			card.theme = active_theme
+			card.add_theme_stylebox_override(&"panel", card_sb)
 			card.rotation = 0.0
+		var body_lbl: Label = rec.get("body_lbl", null)
+		if is_instance_valid(body_lbl):
+			body_lbl.add_theme_font_size_override(&"font_size", toast_fsz)
+
+
+static func _build_toast_card_stylebox(skin_id: String, rot_flag: bool) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	if skin_id == "dark":
+		sb.bg_color = Color(0.095, 0.050, 0.105, 0.86) if rot_flag else Color(0.055, 0.068, 0.078, 0.86)
+		sb.border_color = Color(0.56, 0.66, 0.74, 0.52)
+	else:
+		sb.bg_color = Color(0.065, 0.055, 0.048, 0.84)
+		sb.border_color = Color(0.78, 0.64, 0.38, 0.52)
+	sb.border_width_left = 2
+	sb.border_width_top = 1
+	sb.border_width_right = 1
+	sb.border_width_bottom = 1
+	sb.set_corner_radius_all(3)
+	sb.content_margin_left = TOAST_PAD_H
+	sb.content_margin_right = TOAST_PAD_H
+	sb.content_margin_top = TOAST_PAD_V
+	sb.content_margin_bottom = TOAST_PAD_V
+	return sb
 
 
 func _on_viewport_resized() -> void:
@@ -143,19 +215,128 @@ func _on_viewport_resized() -> void:
 	_layout()
 
 
-func _layout() -> void:
+func _on_digest_resized() -> void:
+	if _snapping_layout or _digest_panel == null or not is_instance_valid(_digest_panel):
+		return
 	var vs := _viewport_size()
-	var toast_w: float = clampf(vs.x * 0.27, 320.0, 440.0)
+	var max_dh := clampf(vs.y * 0.45, 260.0, 380.0)
+	if _digest_panel.size.y > max_dh + 2.0:
+		_snap_layout()
+
+
+func _estimate_wrapped_label_height(lbl: Label, max_w: float, fallback_fsz: int) -> float:
+	if lbl == null or not is_instance_valid(lbl):
+		return float(fallback_fsz) * 1.25
+	var fsz := lbl.get_theme_font_size(&"font_size")
+	if fsz <= 0:
+		fsz = fallback_fsz
+	var font: Font = lbl.get_theme_font(&"font")
+	var line_h := maxf(float(fsz) * 1.25, font.get_height(fsz) if font != null else float(fsz) * 1.25)
+	if font == null or lbl.text.is_empty():
+		return line_h
+	var ms := font.get_multiline_string_size(
+		lbl.text,
+		lbl.horizontal_alignment,
+		max_w,
+		fsz,
+		-1,
+		TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND
+	)
+	return maxf(line_h, ms.y)
+
+
+func _snap_layout() -> void:
+	if _snapping_layout:
+		return
+	_snapping_layout = true
+	var vs := _viewport_size()
+	var toast_w: float = clampf(vs.x * 0.27, 300.0, minf(440.0, maxf(300.0, vs.x - SAFE_EDGE_PX * 2.0)))
+	var inner_toast_w: float = maxf(200.0, toast_w - TOAST_PAD_H * 2.0)
 	var top_y: float = clampf(vs.y * 0.11, 78.0, 128.0)
+
 	if _toast_stack != null:
-		_toast_stack.position = Vector2(vs.x - toast_w - 20.0, top_y)
+		_lock_top_left(_toast_stack)
+		var total_stack_h := 0.0
+		var body_fsz := _toast_body_font_size(int(round(vs.y)))
+		var lbl_fsz := SkinLib.label_font_size(int(round(vs.y)), text_scale)
+		for i in _active_toasts.size():
+			var rec: Dictionary = _active_toasts[i]
+			var card: PanelContainer = rec.get("card", null)
+			var vb: VBoxContainer = rec.get("vb", null)
+			var body_lbl: Label = rec.get("body_lbl", null)
+			if is_instance_valid(vb):
+				vb.custom_minimum_size = Vector2(inner_toast_w, 0.0)
+				vb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				vb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			if is_instance_valid(body_lbl):
+				body_lbl.add_theme_font_size_override(&"font_size", body_fsz)
+				body_lbl.custom_minimum_size = Vector2(inner_toast_w, 0.0)
+				body_lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				body_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			if is_instance_valid(card):
+				var hdr_h := maxf(16.0, float(lbl_fsz) * 1.35)
+				var raw_body_h := _estimate_wrapped_label_height(body_lbl, inner_toast_w, body_fsz)
+				var max_3line_h := ceilf(float(body_fsz) * 1.38 * 3.0)
+				var body_h := minf(raw_body_h, max_3line_h)
+				var card_h := clampf(ceilf(hdr_h + 4.0 + body_h + TOAST_PAD_V * 2.0), 48.0, TOAST_MAX_CARD_H)
+				_lock_top_left(card)
+				card.custom_minimum_size = Vector2(toast_w, card_h)
+				card.size = Vector2(toast_w, card_h)
+				total_stack_h += card_h
+				if i > 0:
+					total_stack_h += 8.0
+		var stack_x := clampf(vs.x - toast_w - 20.0, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - toast_w - SAFE_EDGE_PX))
+		var stack_y := clampf(top_y, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.y - total_stack_h - SAFE_EDGE_PX))
+		_toast_stack.position = Vector2(stack_x, stack_y)
 		_toast_stack.custom_minimum_size = Vector2(toast_w, 0.0)
-		_toast_stack.size = Vector2(toast_w, 0.0)
+		_toast_stack.size = Vector2(toast_w, total_stack_h)
+
 	if _digest_panel != null:
-		var dw: float = clampf(vs.x * 0.44, 460.0, 700.0)
+		_lock_top_left(_digest_panel)
+		var dw: float = clampf(vs.x * 0.44, 420.0, minf(700.0, maxf(420.0, vs.x - SAFE_EDGE_PX * 2.0)))
+		var sb: StyleBox = _digest_panel.get_theme_stylebox(&"panel", &"PanelContainer")
+		var pad_x := (sb.content_margin_left + sb.content_margin_right) if sb != null else 56.0
+		var pad_y := (sb.content_margin_top + sb.content_margin_bottom) if sb != null else 56.0
+		var inner_dw := maxf(240.0, dw - pad_x)
+		var digest_fsz := _digest_body_font_size(int(round(vs.y)))
+		var title_fsz := clampi(int(round(float(vs.y) / 42.0 * clampf(text_scale, 0.85, 1.3))), 17, 24)
+		if _digest_title != null:
+			_digest_title.add_theme_font_size_override(&"font_size", title_fsz)
+		if _digest_col != null:
+			_digest_col.custom_minimum_size = Vector2(inner_dw, 0.0)
+		if _digest_list != null:
+			_digest_list.custom_minimum_size = Vector2(inner_dw, 0.0)
+			for ch: Node in _digest_list.get_children():
+				if ch is Label:
+					var dl := ch as Label
+					dl.add_theme_font_size_override(&"font_size", digest_fsz)
+					dl.custom_minimum_size = Vector2(inner_dw, 0.0)
+					dl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+					dl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var max_2line_h := ceilf(float(digest_fsz) * 1.38 * 2.0)
+		var est_dh := pad_y + 18.0 + (float(title_fsz) * 1.35 if (_digest_title != null and _digest_title.visible) else 0.0) + 18.0
+		if _digest_list != null:
+			var l_idx := 0
+			for ch: Node in _digest_list.get_children():
+				if ch is Label:
+					est_dh += minf(ceilf(_estimate_wrapped_label_height(ch as Label, inner_dw, digest_fsz)), max_2line_h)
+					if l_idx > 0:
+						est_dh += 4.0
+					l_idx += 1
+		var max_dh := clampf(vs.y * 0.45, 240.0, 380.0)
+		var dh := clampf(ceilf(est_dh), 96.0, max_dh)
 		_digest_panel.custom_minimum_size = Vector2(dw, 0.0)
-		_digest_panel.reset_size()
-		_digest_panel.position = Vector2((vs.x - maxf(dw, _digest_panel.size.x)) * 0.5, clampf(vs.y * 0.12, 72.0, 130.0))
+		_digest_panel.size = Vector2(dw, dh)
+		var dx := clampf(roundf((vs.x - dw) * 0.5), SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - dw - SAFE_EDGE_PX))
+		var dy := clampf(vs.y * 0.12, 72.0, maxf(72.0, minf(130.0, vs.y - dh - SAFE_EDGE_PX)))
+		_digest_panel.position = Vector2(dx, dy)
+	_snapping_layout = false
+
+
+func _layout() -> void:
+	_snap_layout()
+	if is_inside_tree():
+		call_deferred(&"_snap_layout")
 
 
 ## Switches toast styling between Neutral Realm (default) and Dark Place override (with optional rot ground).
@@ -246,21 +427,32 @@ func _push_toast_card(item: Dictionary) -> void:
 	var entry_key: String = String(item.get("entry_key", ""))
 	var player_caused: bool = bool(item.get("player_caused", false))
 
+	var vs := _viewport_size()
+	var toast_w: float = clampf(vs.x * 0.27, 300.0, minf(440.0, maxf(300.0, vs.x - SAFE_EDGE_PX * 2.0)))
+	var inner_toast_w: float = maxf(200.0, toast_w - TOAST_PAD_H * 2.0)
+
 	var card := PanelContainer.new()
 	card.name = "NoticeToast_%d" % seq
 	card.theme = active_theme
+	card.add_theme_stylebox_override(&"panel", _build_toast_card_stylebox(active_skin_id, use_rot_ground and active_skin_id == "dark"))
 	card.rotation = 0.0
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.focus_mode = Control.FOCUS_NONE
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.clip_contents = true
+	_lock_top_left(card)
+	card.custom_minimum_size = Vector2(toast_w, 48.0)
 
 	var vb := VBoxContainer.new()
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.custom_minimum_size = Vector2(inner_toast_w, 0.0)
+	vb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	vb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	vb.add_theme_constant_override("separation", 4)
 	card.add_child(vb)
 
 	var hdr := HBoxContainer.new()
 	hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hdr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_theme_constant_override("separation", 8)
 	vb.add_child(hdr)
 
@@ -269,6 +461,7 @@ func _push_toast_card(item: Dictionary) -> void:
 	cat.theme_type_variation = "SectionLabel"
 	cat.text = _category_label(entry_key, player_caused)
 	cat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cat.clip_text = true
 	cat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hdr.add_child(cat)
 
@@ -285,7 +478,12 @@ func _push_toast_card(item: Dictionary) -> void:
 	body.name = "ToastBody"
 	body.text = text
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.max_lines_visible = 3
+	body.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	body.add_theme_font_size_override(&"font_size", _toast_body_font_size(int(round(vs.y))))
+	body.custom_minimum_size = Vector2(inner_toast_w, 0.0)
+	body.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	body.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(body)
 
@@ -297,6 +495,7 @@ func _push_toast_card(item: Dictionary) -> void:
 		"text": text,
 		"entry_key": entry_key,
 		"card": card,
+		"vb": vb,
 		"count_lbl": count_lbl,
 		"body_lbl": body,
 	})
@@ -321,6 +520,7 @@ func _update_active_toast(seq: int, new_count: int, new_text: String) -> bool:
 				var body_lbl: Label = rec["body_lbl"]
 				if is_instance_valid(body_lbl):
 					body_lbl.text = new_text
+				_layout()
 			return true
 	return false
 
@@ -383,6 +583,9 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 	_digest_title.visible = _digest_title.text != ""
 
 	var capped: Array = items.slice(0, mini(MAX_ARRIVAL_LINES, items.size()))
+	var vs := _viewport_size()
+	var dw: float = clampf(vs.x * 0.44, 420.0, minf(700.0, maxf(420.0, vs.x - SAFE_EDGE_PX * 2.0)))
+	var inner_dw := maxf(240.0, dw - 56.0)
 	var idx := 0
 	for it_v in capped:
 		if not (it_v is Dictionary):
@@ -398,7 +601,12 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		var lbl := Label.new()
 		lbl.text = line_str
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.max_lines_visible = 2
+		lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		lbl.add_theme_font_size_override(&"font_size", _digest_body_font_size(int(round(vs.y))))
+		lbl.custom_minimum_size = Vector2(inner_dw, 0.0)
+		lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_digest_list.add_child(lbl)
 

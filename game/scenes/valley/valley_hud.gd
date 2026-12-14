@@ -101,9 +101,16 @@ var _cached_session: ValleySession = null
 
 func _ready() -> void:
 	layer = 15
+	# Godot 4.8-beta5 headless quirk: DisplayServerHeadless reports root.size == (0, 0),
+	# leaving a singular (det == 0) canvas_items stretch_transform that zeroes push_input mouse motion.
+	# Disable stretch strictly on a 0x0 headless root Window while preserving live graphical scaling.
+	var vp := get_viewport()
+	if DisplayServer.get_name() == "headless" and vp is Window and get_tree() != null and vp == get_tree().root:
+		var root_win := vp as Window
+		if (root_win.size.x <= 0 or root_win.size.y <= 0) and root_win.content_scale_mode != Window.CONTENT_SCALE_MODE_DISABLED:
+			root_win.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	_build_hud()
 	_apply_skins()
-	var vp := get_viewport()
 	if vp != null and not vp.size_changed.is_connected(_on_viewport_resized):
 		vp.size_changed.connect(_on_viewport_resized)
 	_layout()
@@ -120,7 +127,7 @@ func _viewport_size() -> Vector2:
 	var vp := get_viewport()
 	if vp != null:
 		var sz := vp.get_visible_rect().size
-		if sz.x >= 320.0 and sz.y >= 240.0:
+		if is_finite(sz.x) and is_finite(sz.y) and sz.x >= 320.0 and sz.y >= 240.0:
 			return sz
 	return Vector2(1600.0, 900.0)
 
@@ -307,6 +314,7 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 		var is_cur := (i + 1) == active_slot_num
 		lbl.text = "%d:%s" % [i + 1, short_txt] if short_txt != "" else str(i + 1)
 		lbl.add_theme_color_override(&"font_color", Color("#f4d998") if is_cur else Color("#9e9584"))
+	_layout()
 
 
 func show_combat_target(target_name: String, hp_ratio: float, subtitle: String = "", duration_s: float = 3.2) -> void:
@@ -362,16 +370,25 @@ func set_vitals(
 		_stamina_bar.set_ratio(_vitals_stamina)
 	if _focus_bar != null:
 		_focus_bar.set_ratio(_vitals_focus)
+	var text_changed := false
 	if _weapon_lbl != null:
-		_weapon_lbl.text = _weapon_name.to_upper()
+		var next_wep := _weapon_name.to_upper()
+		if _weapon_lbl.text != next_wep:
+			_weapon_lbl.text = next_wep
+			text_changed = true
 	if _condition_lbl != null:
 		var clean_cond := condition_tag.strip_edges()
-		_condition_lbl.text = clean_cond
-		_condition_lbl.visible = (clean_cond != "")
+		var next_vis := (clean_cond != "")
+		if _condition_lbl.text != clean_cond or _condition_lbl.visible != next_vis:
+			_condition_lbl.text = clean_cond
+			_condition_lbl.visible = next_vis
+			text_changed = true
 	var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
 	_vitals_alpha = target_a
 	if _vitals_box != null:
 		_vitals_box.modulate.a = _vitals_alpha
+	if text_changed:
+		_layout()
 
 
 func update_state(state: Dictionary) -> void:
@@ -608,12 +625,37 @@ static func _poetic_time_of_day(chronicle: Object) -> String:
 	return "Starlit Night"
 
 
+static func _lock_top_left_anchors(ctrl: Control) -> void:
+	ctrl.anchor_left = 0.0
+	ctrl.anchor_top = 0.0
+	ctrl.anchor_right = 0.0
+	ctrl.anchor_bottom = 0.0
+	ctrl.grow_horizontal = Control.GROW_DIRECTION_END
+	ctrl.grow_vertical = Control.GROW_DIRECTION_END
+	ctrl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ctrl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+
+static func _clamp_to_safe_zone(
+	pos: Vector2,
+	sz: Vector2,
+	vs: Vector2,
+	pad_x: float = 24.0,
+	pad_top: float = 14.0,
+	pad_bottom: float = 20.0
+) -> Vector2:
+	var max_x := maxf(pad_x, vs.x - sz.x - pad_x)
+	var max_y := maxf(pad_top, vs.y - sz.y - pad_bottom)
+	return Vector2(clampf(pos.x, pad_x, max_x), clampf(pos.y, pad_top, max_y))
+
+
 func _build_hud() -> void:
 	# 1. Top-center thin translucent Cardinal Compass Ribbon (zero colored pill boxes)
 	_compass_ribbon = _CompassRibbon.new()
 	_compass_ribbon.name = "CompassRibbon"
 	_compass_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_compass_ribbon.rotation = 0.0
+	_lock_top_left_anchors(_compass_ribbon)
 	add_child(_compass_ribbon)
 
 	# 2. Upper-center transient Location / Time-of-Day arrival banner (auto-fades after 3.5 s)
@@ -622,6 +664,7 @@ func _build_hud() -> void:
 	_location_banner.visible = false
 	_location_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_location_banner.rotation = 0.0
+	_lock_top_left_anchors(_location_banner)
 	var loc_sb := StyleBoxFlat.new()
 	loc_sb.bg_color = Color(0.08, 0.07, 0.06, 0.54)
 	loc_sb.border_color = Color(0.78, 0.64, 0.36, 0.72)
@@ -670,21 +713,27 @@ func _build_hud() -> void:
 	_vitals_box.add_theme_constant_override(&"separation", 5)
 	_vitals_box.modulate = Color(1.0, 1.0, 1.0, CALM_VITALS_ALPHA)
 	_vitals_box.rotation = 0.0
+	_lock_top_left_anchors(_vitals_box)
 	add_child(_vitals_box)
 
 	_health_bar = _SlimVitalBar.new(Color("#a8322c"), Color("#261211"), Color("#9a7e4a"))
 	_health_bar.name = "HealthBar"
+	_health_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_vitals_box.add_child(_health_bar)
 
 	_stamina_bar = _SlimVitalBar.new(Color("#9e7d34"), Color("#1b1a11"), Color("#857548"))
 	_stamina_bar.name = "StaminaBar"
+	_stamina_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_vitals_box.add_child(_stamina_bar)
 
 	_focus_bar = _SlimVitalBar.new(Color("#3a6ca8"), Color("#111724"), Color("#637694"))
 	_focus_bar.name = "FocusBar"
+	_focus_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_vitals_box.add_child(_focus_bar)
 
 	var wep_row := HBoxContainer.new()
+	wep_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	wep_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	wep_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wep_row.add_theme_constant_override(&"separation", 10)
 	wep_row.rotation = 0.0
@@ -694,6 +743,7 @@ func _build_hud() -> void:
 	_weapon_lbl = Label.new()
 	_weapon_lbl.name = "ActiveWeaponLabel"
 	_weapon_lbl.text = _weapon_name.to_upper()
+	_weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_weapon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_weapon_lbl.rotation = 0.0
 	if label_font != null:
@@ -705,6 +755,7 @@ func _build_hud() -> void:
 	_condition_lbl = Label.new()
 	_condition_lbl.name = "ConditionTagLabel"
 	_condition_lbl.text = ""
+	_condition_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_condition_lbl.visible = false
 	_condition_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_condition_lbl.rotation = 0.0
@@ -717,6 +768,8 @@ func _build_hud() -> void:
 	# Sleek compact 4-slot quick-swap strip nested right inside the auto-fading vitals cluster
 	_weapon_slots_row = HBoxContainer.new()
 	_weapon_slots_row.name = "WeaponSlotsRow"
+	_weapon_slots_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_weapon_slots_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_weapon_slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_weapon_slots_row.add_theme_constant_override(&"separation", 8)
 	_weapon_slots_row.rotation = 0.0
@@ -727,6 +780,7 @@ func _build_hud() -> void:
 		var sl_lbl := Label.new()
 		sl_lbl.name = "WeaponSlot_%d" % (si + 1)
 		sl_lbl.text = default_slots[si]
+		sl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sl_lbl.rotation = 0.0
 		if label_font != null:
@@ -742,6 +796,7 @@ func _build_hud() -> void:
 	_target_panel.visible = false
 	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_target_panel.rotation = 0.0
+	_lock_top_left_anchors(_target_panel)
 	var tgt_sb := StyleBoxFlat.new()
 	tgt_sb.bg_color = Color(0.08, 0.06, 0.06, 0.62)
 	tgt_sb.border_color = Color(0.72, 0.38, 0.30, 0.72)
@@ -802,6 +857,7 @@ func _build_hud() -> void:
 	_prompt_panel.visible = false
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_panel.rotation = 0.0
+	_lock_top_left_anchors(_prompt_panel)
 	var pr_sb := StyleBoxFlat.new()
 	pr_sb.bg_color = Color(0.09, 0.08, 0.07, 0.78)
 	pr_sb.border_color = Color(0.76, 0.62, 0.36, 0.72)
@@ -839,9 +895,14 @@ func _build_hud() -> void:
 	_status_toast_panel.rotation = 0.0
 	_status_toast_panel.visible = false
 	_status_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_toast_panel.clip_contents = true
+	_lock_top_left_anchors(_status_toast_panel)
 	add_child(_status_toast_panel)
 	_status_toast_lbl = Label.new()
 	_status_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status_toast_lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_status_toast_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_status_toast_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_toast_lbl.rotation = 0.0
 	_status_toast_panel.add_child(_status_toast_lbl)
@@ -957,6 +1018,23 @@ func _apply_skins() -> void:
 
 	if _status_toast_panel != null:
 		_status_toast_panel.theme = hud_theme
+		var toast_sb := StyleBoxFlat.new()
+		if _hud_skin_id == "dark":
+			toast_sb.bg_color = Color(0.05, 0.06, 0.07, 0.84)
+			toast_sb.border_color = Color(0.56, 0.66, 0.74, 0.55)
+		else:
+			toast_sb.bg_color = Color(0.07, 0.06, 0.05, 0.82)
+			toast_sb.border_color = Color(0.78, 0.64, 0.38, 0.55)
+		toast_sb.border_width_top = 1
+		toast_sb.border_width_bottom = 1
+		toast_sb.border_width_left = 0
+		toast_sb.border_width_right = 0
+		toast_sb.set_corner_radius_all(3)
+		toast_sb.content_margin_left = 18.0
+		toast_sb.content_margin_right = 18.0
+		toast_sb.content_margin_top = 8.0
+		toast_sb.content_margin_bottom = 8.0
+		_status_toast_panel.add_theme_stylebox_override(&"panel", toast_sb)
 		_status_toast_lbl.add_theme_font_size_override(&"font_size", 14)
 	if _book_modal != null:
 		_book_modal.theme = book_theme
@@ -973,50 +1051,109 @@ func _layout() -> void:
 
 	# 1. Top-center thin Cardinal Compass Ribbon
 	if _compass_ribbon != null:
-		var cw := clampf(vs.x * 0.28, 320.0, 440.0)
+		_lock_top_left_anchors(_compass_ribbon)
+		var cw := clampf(vs.x * 0.28, 320.0, minf(440.0, maxf(320.0, vs.x - 48.0)))
 		var ch := 28.0
 		_compass_ribbon.size = Vector2(cw, ch)
-		_compass_ribbon.position = Vector2(roundf((vs.x - cw) * 0.5), 14.0)
+		_compass_ribbon.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - cw) * 0.5), 14.0), Vector2(cw, ch), vs)
 
 	# 2. Upper-center transient Location / Time-of-Day Banner
 	if _location_banner != null:
+		_lock_top_left_anchors(_location_banner)
 		_location_banner.custom_minimum_size = Vector2(280.0, 0.0)
 		_location_banner.reset_size()
-		var lw := maxf(280.0, _location_banner.size.x)
-		_location_banner.position = Vector2(roundf((vs.x - lw) * 0.5), 62.0)
+		var lmin := _location_banner.get_combined_minimum_size()
+		var lw := clampf(maxf(280.0, maxf(_location_banner.size.x, lmin.x)), 280.0, maxf(280.0, vs.x - 48.0))
+		var lh := clampf(maxf(36.0, maxf(_location_banner.size.y, lmin.y)), 36.0, 96.0)
+		_location_banner.size = Vector2(lw, lh)
+		_location_banner.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - lw) * 0.5), 62.0), Vector2(lw, lh), vs)
 
 	# 2B. Upper-center transient Combat Target Indicator (only visible in active combat)
 	if _target_panel != null:
+		_lock_top_left_anchors(_target_panel)
 		_target_panel.custom_minimum_size = Vector2(246.0, 0.0)
 		_target_panel.reset_size()
-		var tw := maxf(246.0, _target_panel.size.x)
-		_target_panel.position = Vector2(roundf((vs.x - tw) * 0.5), 48.0)
+		var tmin := _target_panel.get_combined_minimum_size()
+		var tw := clampf(maxf(246.0, maxf(_target_panel.size.x, tmin.x)), 246.0, maxf(246.0, vs.x - 48.0))
+		var th := clampf(maxf(36.0, maxf(_target_panel.size.y, tmin.y)), 36.0, 84.0)
+		_target_panel.size = Vector2(tw, th)
+		_target_panel.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - tw) * 0.5), 48.0), Vector2(tw, th), vs)
 
-	# 3. Bottom-left slim auto-fading Vitals & Weapon cluster
+	# 3. Bottom-left slim auto-fading Vitals & Weapon cluster (strictly left-anchored inside safe zone)
 	if _vitals_box != null:
+		_lock_top_left_anchors(_vitals_box)
 		var bw := clampf(vs.x * 0.13, 168.0, 210.0)
 		for bar: _SlimVitalBar in [_health_bar, _stamina_bar, _focus_bar]:
 			if bar != null:
 				bar.custom_minimum_size = Vector2(bw, 7.0)
 		_vitals_box.reset_size()
-		var vh_box := maxf(54.0, _vitals_box.get_combined_minimum_size().y)
-		_vitals_box.position = Vector2(24.0, vs.y - vh_box - 22.0)
+		var vmin := _vitals_box.get_combined_minimum_size()
+		var vw_box := clampf(maxf(bw, maxf(_vitals_box.size.x, vmin.x)), bw, maxf(bw, vs.x - 48.0))
+		var vh_box := clampf(maxf(54.0, maxf(_vitals_box.size.y, vmin.y)), 54.0, 120.0)
+		_vitals_box.size = Vector2(vw_box, vh_box)
+		_vitals_box.position = _clamp_to_safe_zone(
+			Vector2(24.0, vs.y - vh_box - 22.0),
+			Vector2(vw_box, vh_box),
+			vs,
+			24.0,
+			14.0,
+			20.0
+		)
 
 	# 4. Bottom-center contextual interact prompt
 	if _prompt_panel != null:
+		_lock_top_left_anchors(_prompt_panel)
 		_prompt_panel.custom_minimum_size = Vector2(180.0, 0.0)
 		_prompt_panel.reset_size()
-		var pw := maxf(180.0, _prompt_panel.size.x)
-		var ph := maxf(34.0, _prompt_panel.size.y)
-		_prompt_panel.position = Vector2(roundf((vs.x - pw) * 0.5), vs.y - ph - 48.0)
+		var pmin := _prompt_panel.get_combined_minimum_size()
+		var pw := clampf(maxf(180.0, maxf(_prompt_panel.size.x, pmin.x)), 180.0, maxf(180.0, vs.x - 48.0))
+		var ph := clampf(maxf(34.0, maxf(_prompt_panel.size.y, pmin.y)), 34.0, 84.0)
+		_prompt_panel.size = Vector2(pw, ph)
+		_prompt_panel.position = _clamp_to_safe_zone(
+			Vector2(roundf((vs.x - pw) * 0.5), vs.y - ph - 48.0),
+			Vector2(pw, ph),
+			vs,
+			24.0,
+			14.0,
+			20.0
+		)
 
-	# 5. Bottom-center transient feedback banner (strictly above prompt)
+	# 5. Bottom-center transient feedback banner (strictly above prompt; explicit inner width prevents 2-pass inflation)
 	if _status_toast_panel != null:
-		var sw := clampf(vs.x * 0.34, 340.0, 560.0)
+		_lock_top_left_anchors(_status_toast_panel)
+		var sw := clampf(vs.x * 0.34, 320.0, minf(560.0, maxf(320.0, vs.x - 48.0)))
+		var inner_sw := maxf(200.0, sw - 36.0)
+		if _status_toast_lbl != null:
+			_status_toast_lbl.custom_minimum_size = Vector2(inner_sw, 0.0)
+			_status_toast_lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			_status_toast_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var est_sh := 38.0
+		if _status_toast_lbl != null and not _status_toast_lbl.text.is_empty():
+			var f: Font = _status_toast_lbl.get_theme_font(&"font")
+			var line_h := maxf(18.0, f.get_height(14) if f != null else 18.0)
+			if f != null:
+				var ms := f.get_multiline_string_size(
+					_status_toast_lbl.text,
+					HORIZONTAL_ALIGNMENT_CENTER,
+					inner_sw,
+					14,
+					-1,
+					TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND
+				)
+				est_sh = maxf(line_h, ms.y) + 16.0
+			else:
+				est_sh = line_h + 16.0
+		var sh_actual := clampf(ceilf(est_sh), 36.0, 96.0)
 		_status_toast_panel.custom_minimum_size = Vector2(sw, 0.0)
-		_status_toast_panel.reset_size()
-		var sh_actual := maxf(38.0, _status_toast_panel.size.y)
-		_status_toast_panel.position = Vector2(roundf((vs.x - maxf(sw, _status_toast_panel.size.x)) * 0.5), vs.y - sh_actual - 96.0)
+		_status_toast_panel.size = Vector2(sw, sh_actual)
+		_status_toast_panel.position = _clamp_to_safe_zone(
+			Vector2(roundf((vs.x - sw) * 0.5), vs.y - sh_actual - 96.0),
+			Vector2(sw, sh_actual),
+			vs,
+			24.0,
+			14.0,
+			20.0
+		)
 
 	# 6. Modals
 	if _book_modal != null:
