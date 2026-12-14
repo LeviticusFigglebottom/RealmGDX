@@ -13,7 +13,9 @@ game code. Nothing below has been rendered or measured yet, except the headless 
 1. Write `tools/visual_audit/capture_contact_sheet.gd` (Phase 0). It drives the real scenes to fixed camera poses and
    saves one PNG per shot, part and resolution, using the file names that
    `python3 tools/visual_audit/contact_sheet.py list` prints. The shot list, scenes, framing and criteria are in
-   `tools/visual_audit/shots.json`. Do not use the staged `capture_*_showcase.gd` scenes as evidence.
+   `tools/visual_audit/shots.json`; its `res://` paths are relative to the Godot project in `game/`. If the capture
+   script has to live inside the project to run (beside `game/tools/capture.gd`), keep it there and have it read
+   `../tools/visual_audit/shots.json`. Do not use the staged `capture_*_showcase.gd` scenes as evidence.
 2. Save the baseline captures to `docs/visual-audit/baseline/`.
 3. Check the folder: `python3 tools/visual_audit/contact_sheet.py check docs/visual-audit/baseline`. It fails on a
    missing file, a wrong size or a file that is not a PNG, and warns about likely-blank or identical captures.

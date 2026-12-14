@@ -57,14 +57,15 @@ def test_real_manifest_is_the_12_shot_list():
     assert "04a_turnaround_front_2560x1080.png" in names
     assert "03_hud_caption_1280x720.png" in names
     for s in m["shots"]:
-        assert s["scene"].startswith("res://game/scenes/")
+        assert s["scene"].startswith("res://scenes/")
         assert s["criteria"] and s["frame"] and s["gates"]
 
 
 def test_real_manifest_scenes_exist():
-    repo = os.path.dirname(os.path.dirname(TOOL))
+    # res:// is the Godot project root, game/ (game/project.godot).
+    game = os.path.join(os.path.dirname(os.path.dirname(TOOL)), "game")
     for s in cs.load_manifest()["shots"]:
-        assert os.path.isfile(os.path.join(repo, s["scene"][len("res://"):])), s["scene"]
+        assert os.path.isfile(os.path.join(game, s["scene"][len("res://"):])), s["scene"]
 
 
 def test_expected_names_and_extra_resolution():
