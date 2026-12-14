@@ -9,7 +9,7 @@
    "hash_hex": "7a5a91c5c25c97ec",
    "length_m": 149.806,
    "exit_s": 0.0,
-   "max_gap_m": 36.061
+   "max_gap_m": 52.255
   },
   {
    "id": "east_caravan_highroad",
@@ -30,7 +30,7 @@
    "hash_hex": "e677182f2d8478b8",
    "length_m": 210.004,
    "exit_s": 54.5,
-   "max_gap_m": 45.801
+   "max_gap_m": 52.431
   },
   {
    "id": "south_watchtower_switchback",
@@ -44,7 +44,7 @@
    "hash_hex": "98ca9de8518b8ecc",
    "length_m": 264.645,
    "exit_s": 54.5,
-   "max_gap_m": 41.322
+   "max_gap_m": 42.141
   }
  ],
  "river_crossings": [
@@ -222,32 +222,6 @@
    ]
   },
   {
-   "id": "deepwood_glade_trail#3",
-   "type": "woodcutters_camp",
-   "n": 14,
-   "register": "serious",
-   "road": "deepwood_glade_trail",
-   "s": 127.6,
-   "side": 1,
-   "x": 104.671,
-   "z": 140.316,
-   "yaw_deg": 143.95,
-   "footprint_m": [
-    12,
-    10
-   ],
-   "zone": "deepwood",
-   "slot": 3,
-   "retry": 1,
-   "source": "slot",
-   "hooks": [
-    "work_station:woodcutter",
-    "work_station:woodcutter",
-    "sit",
-    "campfire"
-   ]
-  },
-  {
    "id": "east_caravan_highroad#1",
    "type": "cart_rest",
    "n": 12,
@@ -402,53 +376,29 @@
    ]
   },
   {
-   "id": "north_quarry_road#1",
-   "type": "milestone",
-   "n": 1,
-   "register": "regal",
-   "road": "north_quarry_road",
-   "s": 131.859,
-   "side": 1,
-   "x": 10.294,
-   "z": -127.08,
-   "yaw_deg": -115.01,
-   "footprint_m": [
-    1,
-    1
-   ],
-   "zone": "pine_upland",
-   "slot": 1,
-   "retry": 5,
-   "source": "slot",
-   "hooks": [
-    "traveller_rest"
-   ]
-  },
-  {
    "id": "north_quarry_road#3",
-   "type": "hunters_leanto",
-   "n": 16,
-   "register": "serious",
+   "type": "wayside_shrine",
+   "n": 3,
+   "register": "regal",
    "road": "north_quarry_road",
    "s": 197.468,
    "side": 1,
-   "x": 24.462,
-   "z": -192.935,
+   "x": 23.465,
+   "z": -193.011,
    "yaw_deg": -94.36,
    "footprint_m": [
-    6,
-    5
+    3,
+    3
    ],
    "zone": "pine_upland",
    "slot": 3,
-   "retry": 0,
+   "retry": 1,
    "source": "slot",
    "hooks": [
-    "work_station:hunter",
-    "sit",
-    "wildlife_spawn:wolf"
+    "pray",
+    "offering_spot"
    ],
-   "ai_type": "hunter_leanto"
+   "ai_type": "shrine"
   },
   {
    "id": "south_watchtower_switchback#0",
@@ -475,31 +425,6 @@
    ]
   },
   {
-   "id": "south_watchtower_switchback#1",
-   "type": "roadside_well",
-   "n": 13,
-   "register": "regal",
-   "road": "south_watchtower_switchback",
-   "s": 136.865,
-   "side": 1,
-   "x": -22.842,
-   "z": 123.875,
-   "yaw_deg": 26.25,
-   "footprint_m": [
-    4,
-    4
-   ],
-   "zone": "crag",
-   "slot": 1,
-   "retry": -1,
-   "source": "slot_fallback",
-   "hooks": [
-    "drink",
-    "water_fetch",
-    "cart_stop"
-   ]
-  },
-  {
    "id": "south_watchtower_switchback#2",
    "type": "shepherd_fold",
    "n": 11,
@@ -516,7 +441,7 @@
    ],
    "zone": "crag",
    "slot": 2,
-   "retry": 1,
+   "retry": 2,
    "source": "slot",
    "hooks": [
     "graze_area",
@@ -526,60 +451,28 @@
   },
   {
    "id": "south_watchtower_switchback#3",
-   "type": "cart_rest",
-   "n": 12,
-   "register": "whimsical",
+   "type": "roadside_well",
+   "n": 13,
+   "register": "regal",
    "road": "south_watchtower_switchback",
    "s": 198.732,
    "side": 1,
-   "x": -72.899,
-   "z": 166.106,
+   "x": -71.046,
+   "z": 165.354,
    "yaw_deg": 112.1,
    "footprint_m": [
-    10,
-    8
+    4,
+    4
    ],
    "zone": "crag",
    "slot": 3,
-   "retry": 3,
-   "source": "slot",
-   "hooks": [
-    "traveller_rest",
-    "traveller_rest",
-    "traveller_rest",
-    "campfire",
-    "cart_stop",
-    "trade_spot"
-   ],
-   "ai_type": "cart_rest"
-  },
-  {
-   "id": "west_bridge_mill#0",
-   "type": "roadside_campfire",
-   "n": 27,
-   "register": "serious",
-   "road": "west_bridge_mill",
-   "s": 96.525,
-   "side": 1,
-   "x": -100.011,
-   "z": 9.905,
-   "yaw_deg": 55.0,
-   "footprint_m": [
-    5,
-    5
-   ],
-   "zone": "riverbank",
-   "slot": 0,
    "retry": 0,
    "source": "slot",
    "hooks": [
-    "campfire",
-    "sit",
-    "sit",
-    "sit",
-    "traveller_rest"
-   ],
-   "ai_type": "campfire"
+    "drink",
+    "water_fetch",
+    "cart_stop"
+   ]
   },
   {
    "id": "west_bridge_mill#1",
@@ -681,25 +574,30 @@
   }
  ],
  "counts": {
-  "placed": 21,
+  "placed": 17,
   "by_register": {
-   "whimsical": 5,
+   "whimsical": 4,
    "regal": 6,
-   "serious": 10,
+   "serious": 7,
    "dark": 0
   }
  },
  "check": {
   "errors": [],
   "warnings": [
+   "spacing: west_bridge_mill stone_bridge and fishing_jetty are 1.7 m apart along the road (floor 25 m)",
    "rule 4: east_farmland_lane window from s=0 has no serious vignette (road is 117 m, shorter than the window)",
    "rule 4: dark barrow_approach at sunken_barrow is 83 m from a settlement edge"
   ],
   "info": [
+   "deepwood_glade_trail slot 3 at s=127.6: nothing fits",
    "east_caravan_highroad slot 0 at s=98.0: nothing fits",
    "east_farmland_lane slot 0 at s=44.0: nothing fits",
    "east_farmland_lane slot 1 at s=80.7: nothing fits",
-   "north_quarry_road slot 2 at s=159.7: nothing fits"
+   "north_quarry_road slot 1 at s=131.9: nothing fits",
+   "north_quarry_road slot 2 at s=159.7: nothing fits",
+   "south_watchtower_switchback slot 1 at s=136.9: nothing fits",
+   "west_bridge_mill slot 0 at s=96.5: nothing fits"
   ]
  }
 }

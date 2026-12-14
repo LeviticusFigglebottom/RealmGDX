@@ -309,6 +309,20 @@ class Planner:
                 return "overlap"
         return None
 
+    def too_close_along(self, road, s):
+        """Spacing floor: low end of the spec's target spacing, measured along this road to counted sites."""
+        near = self.settlement_edge_dist(road["line"].point_at(s)) <= self.P["near_settlement_m"]
+        floor = self.P["min_spacing_near_m"] if near else self.P["min_spacing_m"]
+        return any(abs(s2 - s) < floor for s2, _ in self.counted(road))
+
+    def spacing_ok(self, fp):
+        """The footprint also counts on any other road it sits within count_within_m of."""
+        for r in self.roads:
+            d, s = r["line"].project((fp["x"], fp["z"]))
+            if d - fp["radius"] <= self.P["count_within_m"] and s >= r["exit_s"] and self.too_close_along(r, s):
+                return False
+        return True
+
     def repeats(self, t, c):
         key = self.types[t]["key"]
         return any(v["type"] == key and math.dist(c, (v["x"], v["z"])) < self.P["repeat_m"]
@@ -340,20 +354,22 @@ class Planner:
 
     def try_place(self, road, s, side, weights, slot, n_base, source, zone):
         """Spec loop: up to `retries` weighted picks, then the gap-filling fallbacks."""
+        if self.too_close_along(road, s):
+            return None
         w = list(weights)
         for n in range(self.P["retries"]):
             if sum(x for x in w if x > 0) <= 0:
                 break
             t = rr.pick_weighted_index(w, self.seed, road["hash"], rr.STREAM_WG_POI, slot, n_base + n)
             fp = self.footprint(road, s, side, t)
-            if not self.repeats(t, (fp["x"], fp["z"])) and self.fits(road, fp, t) is None:
+            if not self.repeats(t, (fp["x"], fp["z"])) and self.fits(road, fp, t) is None and self.spacing_ok(fp):
                 return self._entry(road, s, side, t, fp, slot, n, source, zone)
             w[t] = 0.0
         for key in self.P["fallback_keys"]:
             t = self.by_key[key]
             for sd in (side, -side):
                 fp = self.footprint(road, s, sd, t)
-                if not self.repeats(t, (fp["x"], fp["z"])) and self.fits(road, fp, t) is None:
+                if not self.repeats(t, (fp["x"], fp["z"])) and self.fits(road, fp, t) is None and self.spacing_ok(fp):
                     return self._entry(road, s, sd, t, fp, slot, -1, source + "_fallback", zone)
         return None
 
@@ -435,6 +451,14 @@ class Planner:
             for a, b, g in self.gaps(r):
                 if g > P["road_gap_max_m"]:
                     errors.append(f"rule 1: {r['id']} gap {g:.1f} m between s={a:.1f} and s={b:.1f}")
+        for r in self.roads:
+            cs = [(s, v) for s, v in self.counted(r) if s >= r["exit_s"]]
+            for (s1, a), (s2, b) in zip(cs, cs[1:]):
+                near = self.settlement_edge_dist(r["line"].point_at(0.5 * (s1 + s2))) <= P["near_settlement_m"]
+                floor = P["min_spacing_near_m"] if near else P["min_spacing_m"]
+                if s2 - s1 < floor:
+                    msg = f"spacing: {r['id']} {a['id']} and {b['id']} are {s2 - s1:.1f} m apart along the road (floor {floor:.0f} m)"
+                    (warnings if a["source"] == b["source"] == "existing" else errors).append(msg)
         sites = [v for v in self.all_sites() if v["type"]]
         for i, a in enumerate(sites):
             for b in sites[i + 1:]:

@@ -1224,12 +1224,6 @@
    "z": 109.608
   },
   {
-   "id": "deepwood_glade_trail#3",
-   "type": "woodcutters_camp",
-   "x": 104.671,
-   "z": 140.316
-  },
-  {
    "id": "east_caravan_highroad#1",
    "type": "cart_rest",
    "x": 131.383,
@@ -1266,28 +1260,16 @@
    "z": -99.294
   },
   {
-   "id": "north_quarry_road#1",
-   "type": "milestone",
-   "x": 10.294,
-   "z": -127.08
-  },
-  {
    "id": "north_quarry_road#3",
-   "type": "hunters_leanto",
-   "x": 24.462,
-   "z": -192.935
+   "type": "wayside_shrine",
+   "x": 23.465,
+   "z": -193.011
   },
   {
    "id": "south_watchtower_switchback#0",
    "type": "junction_signpost",
    "x": -12.195,
    "z": 98.039
-  },
-  {
-   "id": "south_watchtower_switchback#1",
-   "type": "roadside_well",
-   "x": -22.842,
-   "z": 123.875
   },
   {
    "id": "south_watchtower_switchback#2",
@@ -1297,15 +1279,9 @@
   },
   {
    "id": "south_watchtower_switchback#3",
-   "type": "cart_rest",
-   "x": -72.899,
-   "z": 166.106
-  },
-  {
-   "id": "west_bridge_mill#0",
-   "type": "roadside_campfire",
-   "x": -100.011,
-   "z": 9.905
+   "type": "roadside_well",
+   "x": -71.046,
+   "z": 165.354
   },
   {
    "id": "west_bridge_mill#1",

@@ -30,6 +30,8 @@ python3 -m pytest -q tools/world_grammar/tests
   `water`, `near_bridge`, or a crossing type, which the crossing pass places instead). Dark types are 0 when the
   window already has one, within 200 m of a settlement edge, or with dark places off. A register the 600 m window
   still lacks (regal, serious) gets its weights multiplied by 3 (inferred).
+- Spacing floor: a slot is skipped when it would sit closer than 25 m (near a settlement) or 45 m (open country)
+  along any road to a site already counted there, the low ends of the spec's target spacing.
 - Fit: inside the world, outside settlements, rivers, other roads, keep-clear circles, 12 m from landmarks, 3 m
   from other vignettes. Slope and height are not checked here; the GDScript `fits_terrain` must add them.
 - Gap post-pass: gaps are measured from where the road leaves the settlement to its end, counting existing
@@ -43,7 +45,11 @@ Rule 3 (no bare 50 m cells) is not covered: it needs the flora and ground cover 
 - `sunken_barrow` is dark and sits 83 m from Belorgard's edge; rule 4 keeps new dark scenes 200 m clear.
   Reported as a warning, since it is an existing landmark.
 - Every valley road is within 300 m of Belorgard, so the spec's near-settlement spacing (25-45 m) applies to the
-  whole valley. PR #30's `road_vignettes.py` uses `min_gap_m` 45 everywhere and fails this plan on short gaps only
-  (no long gaps, no repeats). One of the two must change before the World gate can pass.
+  whole valley. The planner keeps a floor of 25 m near settlements and 45 m in open country between any two sites
+  counted on a road. PR #30's `road_vignettes.py` as opened uses `min_gap_m` 45 and a 20 m corridor everywhere, so
+  it fails this plan on short gaps only; with a near-settlement floor of 25 m and the spec's 25 m corridor it
+  passes 6 of 6 roads (patch in the PR description).
+- The existing `stone_bridge` and `fishing_jetty` are 2 m apart along the west road (a warning; the checker merges
+  sites within 10 m).
 - The valley has 1 km of road outside the village, so the plan places about 20 scenes per seed. Over 600 m the
   register window only fully applies on longer roads in the wider world.

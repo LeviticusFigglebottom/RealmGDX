@@ -55,6 +55,8 @@
     "near_settlement_scale": 0.6,
     "near_settlement_m": 300.0,
     "count_within_m": 25.0,
+    "min_spacing_m": 45.0,
+    "min_spacing_near_m": 25.0,
     "repeat_m": 150.0,
     "register_window_m": 600.0,
     "register_min": {
@@ -80,7 +82,7 @@
       "roadside_well"
     ],
     "filler_key_base": 1000,
-    "doc": "step_open_m, near_settlement_scale, retries, fallback and rule numbers are the spec's. Margins, clearances, missing_register_boost, junction_m, near_bridge_m, water_reach_m and filler_key_base are inferred defaults for the planner."
+    "doc": "step_open_m, near_settlement_scale, retries, fallback and rule numbers are the spec's. min_spacing_m and min_spacing_near_m are the low ends of the spec's target spacing (45-75 m, 25-45 m near settlements), applied as a floor between any two counted sites. Margins, clearances, missing_register_boost, junction_m, near_bridge_m, water_reach_m and filler_key_base are inferred defaults for the planner."
   },
   "dark_places_off_swap": "serious",
   "types": [
