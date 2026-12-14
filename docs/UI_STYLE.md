@@ -39,7 +39,10 @@ Rules for the registers:
 | Chronicle page, letter, notice, book | the writer's culture |
 | Inventory, journal, map | the player's origin culture |
 | Item card or tag | the maker's culture (from the item's CraftProfile) |
-| HUD, pause, settings, main menu | the neutral Realm skin |
+| HUD | its own made thing, `hud_iron`: worn leather strips between hammered iron bands with rivets, low and quiet; notices are parchment slips, the arrival digest a chalk slate, the place name a carved oak plaque |
+| Pause | `pause_parchment`: a candle-lit parchment banner hanging from an iron rod |
+| Settings | `settings_ledger`: the steward's ledger, a stitched leather cover with a parchment page, dyed cloth tabs and a ribbon |
+| Main menu | its own board: the painted dusk scene with the hanging menu panel (`mainmenu.html`) |
 | Dungeon, gallows, rot site | the dark variant (corrupt and dark palette groups) |
 
 ## 3. Layout and legibility rules
@@ -56,12 +59,12 @@ These are hard rules. The third pass was built to them and every board was measu
 ## 4. Type
 
 - **Body (one font for everything you must read):** EB Garamond, regular, italic and semibold. 17 to 23 px at 1080p. In Godot, keep today's scaling: body `vs.y / 48`, dialogue `vs.y / 40`.
-- **Labels:** Cinzel, uppercase, 11 to 14 px, letter spacing about 2 px.
+- **Labels:** the skin's title face in mixed case, 15 to 18 px, no wide letter spacing. Spaced capitals in a generic serif read as a form, not as something made in the realm.
 - **Titles:** one font per culture, for names, headers and seals only.
 
 | Skin | Title font |
 |---|---|
-| Realm (neutral) | Cinzel |
+| HUD, pause, settings frame | IM Fell English SC (the hand of the realm's scribes) |
 | Hearthfolk | IM Fell English SC |
 | Fjordfolk | Pirata One (with Noto Sans Runic for rune bands) |
 | Imperial | Cinzel |
@@ -95,13 +98,13 @@ Pick every colour from `game/world/voxel_palette.gd` groups and each culture's `
 | Settlement (`settlement.html`) | woven tapestry on an iron pole, stepped border, woven hammer emblem | town |
 | Magic and dark (`magicdark.html`) | engraved glyph roundels on dark board; cold iron and stone for the dark variant | shared; dark variant |
 | Skins sheet (`skins.html`) | one plate per culture in its own material | all |
-| Gameplay HUD (`hud.html`) | quiet leather bands with brass rules top and bottom, no frame; arrival digest and station card on vellum | neutral `hud_quiet`; digest and card take the place; dark variant in dark places |
-| Pause and settings (`pause.html`) | dark leather column and window, double brass rule, corner filigree | neutral |
-| New Journey and Load (`journey.html`) | leather window; origin cards each in their own culture's material | neutral; cards by culture |
-| Character (`character.html`) | oak board with brass tacks, two vellum leaves, cloth tabs | origin |
-| Crafting (`crafting.html`) | oak board and vellum; maker's tag on ruled Fenfolk paper | origin, plus the maker for the tag |
-| Map and waypost (`map.html`) | full-bleed vellum chart with sepia ink; waypost card on oak | origin; waypost by the settlement |
-| Codex (`codex.html`) | regal leather book; entry leaf in the writer's hand | neutral; entries by writer |
+| Gameplay HUD (`hud.html`) | `hud_iron`: worn leather strips between hammered iron bands with rivets; weapon slots as iron-rimmed recesses; notices and hints as nailed parchment slips; arrival digest on a chalk slate; place name on a carved oak plaque; boss bar a dark iron strip | `hud_iron`; digest and card take the place; dark variant in dark places |
+| Pause and settings (`pause.html`) | pause: candle-lit parchment banner on an iron rod, menu lines inked with a red fleuron, drop cap; settings: the steward's ledger, leather cover, parchment page, dyed cloth tabs, sliders as a brass rod with a wax bead, switches as iron latches | `pause_parchment`, `settings_ledger` |
+| New Journey and Load (`journey.html`) | New Journey: an oak planning board with origin charters nailed to it, each in its people's material, the chosen one sealed in red wax; the summary a letter of passage with a green seal; steps as pressed seals. Load: the player's chronicle, a leather-bound book with a ribbon | board and chronicle; charters by culture |
+| Character (`character.html`) | oak board with iron nails and the name carved in; two parchment leaves; dyed cloth tabs; mastery as notched tally sticks; perks as wax-seal, pen-ring and iron tokens; standing on a red cloth banner with a rank seal | origin |
+| Crafting (`crafting.html`) | the smith's bench wall, soot-dark oak lit from the hearth; patterns on smoked parchment; the recipe chalked on the smith's slate; maker's tag a real tag on twine, on ruled Fenfolk paper | origin, plus the maker for the tag |
+| Map and waypost (`map.html`) | full-bleed vellum chart with sepia ink and a compass rose; cartouche as a scroll with rolled ends; legend slip and place inspector nailed on; waypost as an oak post with painted finger boards pointing each road's way | origin; waypost by the settlement |
+| Codex (`codex.html`) | a bestiary bound in plum leather with iron corners and a gilt-tooled title, open on two parchment pages; contents with rubricated numerals and a ribbon; entry with a drop cap and a woodcut | the book; entries by writer |
 
 Texture is made from noise (grain, fibre, mottle, stone) at low opacity, never from a busy picture behind text. In Godot, use a small tiling noise texture per material inside a `StyleBoxTexture`.
 
@@ -133,7 +136,7 @@ A small `UiSkin` helper builds a Godot `Theme` from it (`StyleBoxTexture` nine-s
 |---|---|---|---|
 | 1 | Skin system and fonts | new `UiSkin` helper, `data/themes/fantasy/ui/*.json`, bundled fonts | none yet; panels use `StyleBoxFlat` |
 | 2 | Dialogue | restyle | `game/dialogue/ui/dialogue_panel.gd` |
-| 3 | Pause and settings, HUD | restyle in the neutral skin | `game/scenes/inn/pause_menu.gd`, `game/scenes/inn/inn_hud.gd` |
+| 3 | Pause and settings, HUD | restyle in `hud_iron`, `pause_parchment` and `settings_ledger` (§2) | `game/scenes/inn/pause_menu.gd`, `game/scenes/inn/inn_hud.gd` |
 | 4 | Main menu | new screen; hands off to the M6 new-game UI | none in `game/`; new-game UI is in `spikes/m6_new_game` |
 | 5 | Journal | new screen (G-31) | none |
 | 6 | Inventory and item card | new screen (G-30) | none |
