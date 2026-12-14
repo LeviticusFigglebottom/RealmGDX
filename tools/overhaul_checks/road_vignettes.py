@@ -16,8 +16,9 @@ at: shrine, milestone, ruin, camp, bridge, mill ...), each with a type.
 Per road, only the stretches outside settlement circles count. Vignettes within corridor_m of the centre
 line are projected onto it (sites closer than merge_m are merged). Gaps are measured along the road,
 including from where the road leaves a settlement to the first vignette and from the last one to the road's
-end. A road fails when any gap is over max_gap_m, any gap between two vignettes is under min_gap_m, or the
-same type appears twice within repeat_m.
+end. A road fails when any gap is over max_gap_m, any gap between two vignettes is under min_gap_m
+(min_gap_near_m where the gap's midpoint is within near_settlement_m of a settlement edge, per
+VOXEL_WORLD_OVERHAUL_SPEC 5.2 rule 1), or the same type appears twice within repeat_m.
 
 Usage:  python3 tools/overhaul_checks/road_vignettes.py [--root .] [--layout probe.json] [--json out.json]
 """
@@ -160,10 +161,22 @@ def _outside_spans(pts: list[list[float]], cum: list[float], circles: list[dict]
     return [sp for sp in spans if sp[1] - sp[0] > step]
 
 
+def _point_at(pts, cum, s: float) -> tuple[float, float]:
+    for i in range(1, len(pts)):
+        if cum[i] >= s or i == len(pts) - 1:
+            seg = cum[i] - cum[i - 1]
+            t = 0.0 if seg <= 0 else max(0.0, min(1.0, (s - cum[i - 1]) / seg))
+            return (pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t)
+    return (pts[0][0], pts[0][1])
+
+
 def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
     rc = cfg["road_vignettes"]
     corridor, merge_m = float(rc["corridor_m"]), float(rc["merge_m"])
     lo, hi, rep = float(rc["min_gap_m"]), float(rc["max_gap_m"]), float(rc["repeat_m"])
+    # World spec 5.2 rule 1: target spacing 45-75 m in open country, 25-45 m within near_m of a settlement.
+    lo_near = float(rc.get("min_gap_near_m", lo))
+    near_m = float(rc.get("near_settlement_m", 0.0))
     ignore = set(rc.get("ignore_vignette_types", []))
     circles = layout.get("exclude_circles", rc["exclude_circles"])
     vigs = [v for v in layout.get("vignettes", []) if v.get("type") not in ignore]
@@ -201,7 +214,10 @@ def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
             marks = [a] + [m[0] for m in sites] + [b]
             for i in range(len(marks) - 1):
                 between = 0 < i < len(marks) - 2
-                gaps.append((marks[i + 1] - marks[i], f"{marks[i]:.0f}-{marks[i + 1]:.0f} m", between))
+                mid = _point_at(pts, cum, 0.5 * (marks[i] + marks[i + 1]))
+                near = any(math.hypot(mid[0] - c["x"], mid[1] - c["z"]) - c["r"] <= near_m for c in circles)
+                gaps.append((marks[i + 1] - marks[i], f"{marks[i]:.0f}-{marks[i + 1]:.0f} m", between,
+                             lo_near if near else lo))
         last_seen: dict[str, float] = {}
         road_repeats = []
         for s, group in merged:
@@ -210,7 +226,7 @@ def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
                     road_repeats.append(f"{t} at {last_seen[t]:.0f} m and {s:.0f} m")
                 last_seen[t] = s
         long_gaps = [g for g in gaps if g[0] > hi]
-        short_gaps = [g for g in gaps if g[2] and g[0] < lo]
+        short_gaps = [g for g in gaps if g[2] and g[0] < g[3]]
         if gaps:
             worst_gap = max(worst_gap, max(g[0] for g in gaps))
         between = [g[0] for g in gaps if g[2]]
@@ -227,7 +243,8 @@ def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
         for g in long_gaps:
             findings.append(f"{road['id']}: {g[0]:.0f} m with no vignette ({g[1]} along the road), limit {hi:.0f} m")
         for g in short_gaps:
-            findings.append(f"{road['id']}: vignettes only {g[0]:.0f} m apart ({g[1]}), minimum {lo:.0f} m")
+            findings.append(f"{road['id']}: vignettes only {g[0]:.0f} m apart ({g[1]}), minimum {g[3]:.0f} m"
+                            + (" near a settlement" if g[3] != lo else ""))
         for r in road_repeats:
             findings.append(f"{road['id']}: same type within {rep:.0f} m: {r}")
     failing = [r for r in per_road if not r["pass"]]
@@ -243,7 +260,7 @@ def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
                  "roadside_vignettes": have, "min_vignettes_needed": need, "max_gap_m": round(worst_gap, 1),
                  "min_gap_between_m": None if smallest_gap == math.inf else round(smallest_gap, 1),
                  "type_repeats": repeats, "per_road": per_road},
-        limits={"min_gap_m": lo, "max_gap_m": hi, "repeat_m": rep, "corridor_m": corridor, "merge_m": merge_m},
+        limits={"min_gap_m": lo, "min_gap_near_m": lo_near, "near_settlement_m": near_m, "max_gap_m": hi, "repeat_m": rep, "corridor_m": corridor, "merge_m": merge_m},
         findings=findings,
         source=layout.get("source", "layout"),
         notes=(["static layout: runtime-placed props (waystones, stations, road encounters) are not counted; "

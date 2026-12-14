@@ -49,6 +49,19 @@ def test_short_gap_fails():
     assert any("only 30 m apart" in f for f in r.findings)
 
 
+def test_near_settlement_allows_closer_spacing():
+    # World spec 5.2: 25-45 m within 300 m of a settlement edge, 45-75 m in open country.
+    c = config()
+    c["road_vignettes"]["exclude_circles"] = [{"name": "town", "x": 0.0, "z": 0.0, "r": 20.0}]
+    r = rv.evaluate(layout([50, 80, 110, 140, 170, 200, 230, 260, 290]), c)
+    assert r.status == oc.PASS, r.findings
+    r = rv.evaluate(layout([50, 65, 110, 140, 170, 200, 230, 260, 290]), c)
+    assert any("only 15 m apart" in f and "near a settlement" in f for f in r.findings)
+    c["road_vignettes"]["near_settlement_m"] = 10.0
+    r = rv.evaluate(layout([50, 80, 110, 140, 170, 200, 230, 260, 290]), c)
+    assert any("minimum 45 m" in f for f in r.findings)
+
+
 def test_close_sites_merge_into_one():
     r = rv.evaluate(layout([30, 35, 90, 150, 210, 270]), cfg_no_towns())
     assert r.status == oc.PASS, r.findings

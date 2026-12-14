@@ -67,10 +67,12 @@
     "macro_step_vox": 4
   },
   "road_vignettes": {
-    "doc": "Roadside storytelling every 45-75 m outside settlements. A vignette counts when it lies within corridor_m of a road centre line; sites closer than merge_m are one vignette.",
-    "corridor_m": 20.0,
+    "doc": "Roadside storytelling every 45-75 m outside settlements, 25-45 m within near_settlement_m of a settlement edge (VOXEL_WORLD_OVERHAUL_SPEC 5.2 rule 1). A vignette counts when it lies within corridor_m of a road centre line (25 m in the spec); sites closer than merge_m are one vignette.",
+    "corridor_m": 25.0,
     "merge_m": 10.0,
     "min_gap_m": 45.0,
+    "min_gap_near_m": 25.0,
+    "near_settlement_m": 300.0,
     "max_gap_m": 75.0,
     "repeat_m": 150.0,
     "exclude_circles": [
