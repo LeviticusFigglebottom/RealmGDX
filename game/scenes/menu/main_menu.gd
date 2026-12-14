@@ -30,6 +30,8 @@ signal quit_requested()
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 const GRAPHICS_QUALITY_SCRIPT_PATH := "res://polish/graphics_quality.gd"
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
+const _VistaPropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
+const _VistaFoliageT := preload("res://world/foliage/organic_foliage_scatter.gd")
 
 const SCREEN_TITLE := "title"
 const SCREEN_NEW_GAME := "new_game"
@@ -221,6 +223,7 @@ var _last_viewport_h: int = 900
 
 # UI nodes
 var _backdrop: Control = null
+var _backdrop_3d: Control = null
 var _root_margin: MarginContainer = null
 var _screen_host: Control = null
 
@@ -322,10 +325,21 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_teardown_3d_backdrop()
 	teardown_coop_lobby_session()
 	teardown_codex_view()
 	teardown_l10n_bridge()
 	sound_bank = null
+
+
+func _teardown_3d_backdrop() -> void:
+	if _backdrop_3d != null and is_instance_valid(_backdrop_3d):
+		if _backdrop_3d.has_method(&"teardown"):
+			_backdrop_3d.call(&"teardown")
+		if _backdrop_3d.get_parent() != null:
+			_backdrop_3d.get_parent().remove_child(_backdrop_3d)
+		_backdrop_3d.free()
+	_backdrop_3d = null
 
 
 ## Attaches an optional live SoundBank for menu UI foley clicks (non-owning, zero-orphan teardown).
@@ -1272,15 +1286,25 @@ func apply_and_save_settings() -> Dictionary:
 # ------------------------------------------------------------------------------
 
 func _build_root_layout() -> void:
+	_teardown_3d_backdrop()
 	for child in get_children():
 		child.queue_free()
 
 	if enable_backdrop:
-		_backdrop = _DuskValleyBackdrop.new()
-		_backdrop.name = "DuskValleyBackdrop"
-		_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(_backdrop)
+		if DisplayServer.get_name() != "headless":
+			_backdrop_3d = _GoldenHourValleyVista3D.new()
+			_backdrop_3d.name = "GoldenHourValleyVista3D"
+			_backdrop_3d.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_backdrop_3d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_backdrop_3d.rotation = 0.0
+			add_child(_backdrop_3d)
+			_backdrop = _backdrop_3d
+		else:
+			_backdrop = _DuskValleyBackdrop.new()
+			_backdrop.name = "DuskValleyBackdrop"
+			_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_backdrop)
 	else:
 		var bg := ColorRect.new()
 		bg.color = Color.html("#100c09")
@@ -3719,3 +3743,327 @@ class _DuskValleyBackdrop extends Control:
 
 		# 9. Soft vignette for serene depth & contrast behind the left title column
 		draw_rect(Rect2(0.0, 0.0, w, h), Color(0.04, 0.03, 0.02, 0.20))
+
+
+# ------------------------------------------------------------------------------
+# Live Animated 3D Golden-Hour Belorgard Valley Vista Backdrop (non-headless only)
+# ------------------------------------------------------------------------------
+
+class _GoldenHourValleyVista3D extends Control:
+	var _svc: SubViewportContainer = null
+	var _svp: SubViewport = null
+	var _world_root: Node3D = null
+	var _cam: Camera3D = null
+	var _window_mat: StandardMaterial3D = null
+	var _anim_t: float = 0.0
+	var _torn_down: bool = false
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rotation = 0.0
+		_build_diorama()
+
+	func _exit_tree() -> void:
+		teardown()
+
+	func teardown() -> void:
+		if _torn_down:
+			return
+		_torn_down = true
+		if _world_root != null and is_instance_valid(_world_root):
+			if _world_root.get_parent() != null:
+				_world_root.get_parent().remove_child(_world_root)
+			_world_root.free()
+		_world_root = null
+		_cam = null
+		_window_mat = null
+		if _svp != null and is_instance_valid(_svp):
+			if _svp.get_parent() != null:
+				_svp.get_parent().remove_child(_svp)
+			_svp.free()
+		_svp = null
+		if _svc != null and is_instance_valid(_svc):
+			if _svc.get_parent() != null:
+				_svc.get_parent().remove_child(_svc)
+			_svc.free()
+		_svc = null
+
+	func _build_diorama() -> void:
+		_svc = SubViewportContainer.new()
+		_svc.name = "VistaViewportContainer"
+		_svc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_svc.stretch = true
+		_svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_svc.rotation = 0.0
+		add_child(_svc)
+
+		_svp = SubViewport.new()
+		_svp.name = "VistaSubViewport"
+		_svp.own_world_3d = true
+		_svp.transparent_bg = false
+		_svp.msaa_3d = Viewport.MSAA_2X
+		_svp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_svc.add_child(_svp)
+
+		_world_root = Node3D.new()
+		_world_root.name = "GoldenHourValleyRoot"
+		_svp.add_child(_world_root)
+
+		# 1. Warm golden-hour Belorgard sky, volumetric-style horizon mist & low sun
+		var env_n := WorldEnvironment.new()
+		var env := Environment.new()
+		var sky := Sky.new()
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = Color(0.18, 0.36, 0.64)
+		sky_mat.sky_horizon_color = Color(0.95, 0.72, 0.44)
+		sky_mat.ground_bottom_color = Color(0.14, 0.20, 0.14)
+		sky_mat.ground_horizon_color = Color(0.76, 0.60, 0.40)
+		sky_mat.sun_angle_max = 22.0
+		sky_mat.sun_curve = 0.08
+		sky.sky_material = sky_mat
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_sky_contribution = 0.80
+		env.ambient_light_energy = 0.72
+		env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		env.tonemap_exposure = 1.05
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.92, 0.78, 0.58)
+		env.fog_sun_scatter = 0.38
+		env.fog_density = 0.0042
+		env.fog_height = 2.0
+		env.fog_height_density = 0.08
+		env.fog_sky_affect = 0.45
+		env_n.environment = env
+		_world_root.add_child(env_n)
+
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-16.0, -48.0, 0.0)
+		sun.light_color = Color(1.0, 0.84, 0.58)
+		sun.light_energy = 1.65
+		sun.shadow_enabled = true
+		sun.directional_shadow_max_distance = 140.0
+		_world_root.add_child(sun)
+
+		# 2. Rolling verdant green valley hills & shimmering creek
+		var terr_mi := MeshInstance3D.new()
+		terr_mi.name = "VistaHills"
+		terr_mi.mesh = _build_vista_terrain_mesh()
+		terr_mi.material_override = _VistaPropMatsT.create_terrain_material(-1.6)
+		_world_root.add_child(terr_mi)
+
+		var water_mi := MeshInstance3D.new()
+		water_mi.name = "VistaRiver"
+		var wplane := PlaneMesh.new()
+		wplane.size = Vector2(22.0, 140.0)
+		wplane.subdivide_width = 8
+		wplane.subdivide_depth = 24
+		water_mi.mesh = wplane
+		water_mi.position = Vector3(-12.0, -1.6, -24.0)
+		water_mi.material_override = _VistaPropMatsT.get_material("river_water")
+		water_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_world_root.add_child(water_mi)
+
+		# 3. Distant lantern-lit Belorgard tavern, cottage & stone bridge silhouettes
+		_build_vista_hamlet_silhouettes()
+
+		# 4. Layered oak & pine silhouettes via OrganicFoliageScatter mesh library
+		_build_vista_tree_groves()
+
+		# 5. Gentle scenic overlook camera
+		_cam = Camera3D.new()
+		_cam.name = "VistaCamera"
+		_cam.fov = 52.0
+		_cam.near = 0.2
+		_cam.far = 280.0
+		_cam.current = true
+		_world_root.add_child(_cam)
+		_update_camera_glide(0.0)
+
+		# Subtle left-side dark contrast wash so left-column title nav stays crystal clear
+		var wash := ColorRect.new()
+		wash.name = "VistaContrastWash"
+		wash.set_anchors_preset(Control.PRESET_FULL_RECT)
+		wash.color = Color(0.04, 0.03, 0.025, 0.24)
+		wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		wash.rotation = 0.0
+		add_child(wash)
+
+	static func _vista_height(x: float, z: float) -> float:
+		var valley_river := -12.0 + sin(z * 0.045) * 6.0
+		var rdist := absf(x - valley_river)
+		var riverbed := -2.8 * exp(-(rdist * rdist) / 68.0)
+		var gentle_hills := sin(x * 0.042 + 0.6) * 2.8 + cos(z * 0.038 - 0.4) * 2.4 + sin((x + z) * 0.022) * 3.2
+		var ridge_back := clampf((-z - 38.0) / 52.0, 0.0, 1.0)
+		var peaks := ridge_back * ridge_back * (16.0 + 9.0 * absf(sin(x * 0.055 + 1.1)))
+		var sides := clampf((absf(x) - 36.0) / 48.0, 0.0, 1.0)
+		return riverbed + gentle_hills * clampf(rdist / 12.0, 0.15, 1.0) + peaks + sides * sides * 14.0
+
+	static func _build_vista_terrain_mesh() -> ArrayMesh:
+		const GRID := 48
+		const SPAN := 180.0
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var step := SPAN / float(GRID)
+		var h_pts := PackedVector3Array()
+		h_pts.resize((GRID + 1) * (GRID + 1))
+		for iz in range(GRID + 1):
+			var z := 40.0 - float(iz) * step
+			for ix in range(GRID + 1):
+				var x := -SPAN * 0.5 + float(ix) * step
+				h_pts[iz * (GRID + 1) + ix] = Vector3(x, _vista_height(x, z), z)
+		for iz in GRID:
+			for ix in GRID:
+				var i00 := iz * (GRID + 1) + ix
+				var i10 := i00 + 1
+				var i01 := i00 + (GRID + 1)
+				var i11 := i01 + 1
+				var c := Color(0.0, 0.06, 0.04, 0.12)
+				st.set_color(c); st.set_uv(Vector2(float(ix) / GRID, float(iz) / GRID)); st.add_vertex(h_pts[i00])
+				st.set_color(c); st.set_uv(Vector2(float(ix + 1) / GRID, float(iz) / GRID)); st.add_vertex(h_pts[i10])
+				st.set_color(c); st.set_uv(Vector2(float(ix + 1) / GRID, float(iz + 1) / GRID)); st.add_vertex(h_pts[i11])
+				st.set_color(c); st.set_uv(Vector2(float(ix) / GRID, float(iz) / GRID)); st.add_vertex(h_pts[i00])
+				st.set_color(c); st.set_uv(Vector2(float(ix + 1) / GRID, float(iz + 1) / GRID)); st.add_vertex(h_pts[i11])
+				st.set_color(c); st.set_uv(Vector2(float(ix) / GRID, float(iz + 1) / GRID)); st.add_vertex(h_pts[i01])
+		st.generate_normals()
+		st.index()
+		return st.commit()
+
+	func _build_vista_hamlet_silhouettes() -> void:
+		_window_mat = StandardMaterial3D.new()
+		_window_mat.albedo_color = Color(1.0, 0.78, 0.36)
+		_window_mat.emission_enabled = true
+		_window_mat.emission = Color(1.0, 0.72, 0.28)
+		_window_mat.emission_energy_multiplier = 3.2
+
+		# Cozy Golden-Hour Belorgard Tavern on the right meadow terrace
+		var tx := 14.0
+		var tz := -18.0
+		var ty := _vista_height(tx, tz)
+		_add_cottage(Vector3(tx, ty, tz), Vector3(7.6, 4.4, 5.4), -0.32, true)
+		_add_cottage(Vector3(24.0, _vista_height(24.0, -25.0), -25.0), Vector3(5.4, 3.3, 4.2), -0.58, false)
+
+		# Stone Bridge spanning the golden-hour valley creek
+		var br_pos := Vector3(-10.5, -0.4, -14.0)
+		var br_mi := MeshInstance3D.new()
+		var br_box := BoxMesh.new()
+		br_box.size = Vector3(13.5, 1.4, 3.2)
+		br_mi.mesh = br_box
+		br_mi.position = br_pos
+		br_mi.rotation.y = 0.14
+		br_mi.material_override = _VistaPropMatsT.get_material("cobble_stone")
+		_world_root.add_child(br_mi)
+
+	func _add_cottage(pos: Vector3, sz: Vector3, yaw: float, is_tavern: bool) -> void:
+		var root_c := Node3D.new()
+		root_c.position = pos
+		root_c.rotation.y = yaw
+		_world_root.add_child(root_c)
+
+		var wall := MeshInstance3D.new()
+		var wbox := BoxMesh.new()
+		wbox.size = sz
+		wall.mesh = wbox
+		wall.position = Vector3(0.0, sz.y * 0.5 - 0.6, 0.0)
+		wall.material_override = _VistaPropMatsT.get_material("plaster_cream")
+		root_c.add_child(wall)
+
+		var roof := MeshInstance3D.new()
+		var rprism := PrismMesh.new()
+		rprism.size = Vector3(sz.x + 1.2, sz.y * 0.68, sz.z + 1.0)
+		roof.mesh = rprism
+		roof.position = Vector3(0.0, sz.y + sz.y * 0.34 - 0.6, 0.0)
+		roof.material_override = _VistaPropMatsT.get_material("roof_thatch")
+		root_c.add_child(roof)
+
+		var win_count := 3 if is_tavern else 1
+		for wi in win_count:
+			var win := MeshInstance3D.new()
+			var wq := BoxMesh.new()
+			wq.size = Vector3(0.85, 0.95, 0.18)
+			win.mesh = wq
+			var wx := (float(wi) - float(win_count - 1) * 0.5) * 1.9
+			win.position = Vector3(wx, sz.y * 0.42 - 0.4, sz.z * 0.5 + 0.06)
+			win.material_override = _window_mat
+			win.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root_c.add_child(win)
+
+	func _build_vista_tree_groves() -> void:
+		var oak_pair := _VistaFoliageT.build_tree_meshes("oak")
+		var pine_pair := _VistaFoliageT.build_tree_meshes("pine")
+
+		var oak_spots: Array[Vector3] = []
+		var pine_spots: Array[Vector3] = []
+		for i in 26:
+			var fx := (float(MenuFormat.pick_index("vista:oak:x:%d" % i, 1000)) / 1000.0 - 0.5) * 105.0
+			var fz := -8.0 - (float(MenuFormat.pick_index("vista:oak:z:%d" % i, 1000)) / 1000.0) * 62.0
+			if absf(fx - 15.0) < 9.5 and absf(fz - (-19.0)) < 8.5:
+				continue
+			if absf(fx - (-12.0)) < 9.0:
+				continue
+			var fy := _vista_height(fx, fz)
+			if fy > -0.6:
+				oak_spots.append(Vector3(fx, fy - 0.25, fz))
+		for i in 32:
+			var px := (float(MenuFormat.pick_index("vista:pine:x:%d" % i, 1000)) / 1000.0 - 0.5) * 130.0
+			var pz := -34.0 - (float(MenuFormat.pick_index("vista:pine:z:%d" % i, 1000)) / 1000.0) * 68.0
+			var py := _vista_height(px, pz)
+			if py > 0.2:
+				pine_spots.append(Vector3(px, py - 0.3, pz))
+
+		_spawn_tree_batch("VistaOaks", oak_pair, "canopy_oak", oak_spots)
+		_spawn_tree_batch("VistaPines", pine_pair, "canopy_pine", pine_spots)
+
+	func _spawn_tree_batch(prefix: String, pair: Dictionary, canopy_preset: String, spots: Array[Vector3]) -> void:
+		if spots.is_empty():
+			return
+		var trunk_m: ArrayMesh = pair.get("trunk", null) as ArrayMesh
+		var canopy_m: ArrayMesh = pair.get("canopy", null) as ArrayMesh
+		if trunk_m == null or canopy_m == null:
+			return
+		var t_mm := MultiMesh.new()
+		t_mm.transform_format = MultiMesh.TRANSFORM_3D
+		t_mm.mesh = trunk_m
+		t_mm.instance_count = spots.size()
+
+		var c_mm := MultiMesh.new()
+		c_mm.transform_format = MultiMesh.TRANSFORM_3D
+		c_mm.mesh = canopy_m
+		c_mm.instance_count = spots.size()
+
+		for i in spots.size():
+			var sc := 0.85 + float(i % 5) * 0.12
+			var yaw := float(i) * 1.618
+			var xf := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), spots[i])
+			t_mm.set_instance_transform(i, xf)
+			c_mm.set_instance_transform(i, xf)
+
+		var t_mmi := MultiMeshInstance3D.new()
+		t_mmi.name = prefix + "_Trunks"
+		t_mmi.multimesh = t_mm
+		t_mmi.material_override = _VistaPropMatsT.get_material("dark_beam")
+		_world_root.add_child(t_mmi)
+
+		var c_mmi := MultiMeshInstance3D.new()
+		c_mmi.name = prefix + "_Canopies"
+		c_mmi.multimesh = c_mm
+		c_mmi.material_override = _VistaPropMatsT.get_foliage_material(canopy_preset)
+		_world_root.add_child(c_mmi)
+
+	func _update_camera_glide(t: float) -> void:
+		if _cam == null or not is_instance_valid(_cam):
+			return
+		var gx := -4.0 + sin(t * 0.085) * 9.5
+		var gz := 16.0 + cos(t * 0.065) * 3.5
+		var gy := maxf(5.8, _vista_height(gx, gz) + 4.4)
+		_cam.position = Vector3(gx, gy, gz)
+		_cam.look_at(Vector3(6.5, 1.6, -24.0), Vector3.UP)
+
+	func _process(dt: float) -> void:
+		if _torn_down or not is_visible_in_tree():
+			return
+		_anim_t += clampf(dt, 0.0, 0.1)
+		_update_camera_glide(_anim_t)
+		if _window_mat != null:
+			_window_mat.emission_energy_multiplier = 3.0 + 0.35 * sin(_anim_t * 2.8)

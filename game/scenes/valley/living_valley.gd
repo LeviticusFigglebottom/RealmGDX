@@ -30,8 +30,11 @@ const _ValleyPillarHub = preload("res://scenes/valley/valley_pillar_hub.gd")
 const _ValleyActivityStations = preload("res://scenes/valley/valley_activity_stations.gd")
 const _ValleyRoadEncounters = preload("res://scenes/valley/valley_road_encounters.gd")
 const _ValleyWildernessSites = preload("res://scenes/valley/valley_wilderness_sites.gd")
+const _ValleyCombatEncounters = preload("res://scenes/valley/valley_combat_encounters.gd")
+const _GraphicsQuality = preload("res://polish/graphics_quality.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
+const PARRY_WINDOW_SEC := 0.22
 
 ## Valley-specific shortcut actions registered lazily via OS.find_keycode_from_string()
 ## whenever not already defined in Godot's InputMap (zero hardcoded key enums).
@@ -61,6 +64,8 @@ const _VALLEY_SHORTCUT_SPECS: Array[Dictionary] = [
 @export var prefs_dir := ""
 ## Enable host AutosaveManager rotating ring (disabled automatically in --test-sweep / --check-boot).
 @export var enable_autosave := true
+## Opt-in toggle for legacy village-square booth props (false by default for a clean Belorgard Village Green).
+@export var show_legacy_kiosk_props := false
 
 var return_to_menu_callback: Callable = Callable()
 var session_config: Dictionary = {}
@@ -81,6 +86,15 @@ var road_encounters: ValleyRoadEncounters = null
 var last_encounter_receipt: Dictionary = {}
 var wilderness_sites: ValleyWildernessSites = null
 var last_wilderness_receipt: Dictionary = {}
+var combat_encounters: ValleyCombatEncounters = null
+var weapon_loadout: WeaponLoadoutController = null
+var weapon_trail_vfx: WeaponTrailVfx = null
+var player_projectiles_root: Node3D = null
+var graphics_quality_summary: Dictionary = {}
+var last_combat_hit: Dictionary = {}
+var last_parry_event: Dictionary = {}
+var last_projectile_fired: Dictionary = {}
+var last_combat_interact_receipt: Dictionary = {}
 var player_actor: RigActor
 var player_ctrl: PlayerController
 
@@ -105,7 +119,22 @@ var _last_deed := "burn_granary"
 var _ready_done := false
 var _torn_down := false
 var _hud_accum := 0.0
+var _hud_last_sig := ""
+var _hud_skipped_refreshes := 0
+var _last_district_name := ""
 var _initial_load_path := ""
+
+var _active_projectiles: Array[RangedArrowProjectile] = []
+var _equipped_world_weapon: Node3D = null
+var _equipped_world_shield: Node3D = null
+var _equipped_vm_weapon: Node3D = null
+var _parry_window_t := 0.0
+var _was_blocking := false
+var _hitstop_t := 0.0
+var _last_swing_id_resolved := -1
+var _bow_draw_t := 0.0
+var _staff_charge_t := 0.0
+var _slot_swap_frame := -100
 
 var _check_boot := false
 var _sweep_mode := false
@@ -383,6 +412,8 @@ func _ready() -> void:
 		build_dungeon = true,
 	})
 
+	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
+
 	pillar_hub = _ValleyPillarHub.new()
 	pillar_hub.name = "ValleyPillarHub"
 	add_child(pillar_hub)
@@ -390,19 +421,23 @@ func _ready() -> void:
 
 	activity_stations = _ValleyActivityStations.new(valley_seed)
 	activity_stations.name = "ValleyActivityStations"
+	activity_stations.visible = show_legacy_kiosk_props
 	add_child(activity_stations)
-	activity_stations.build_stations(world, DisplayServer.get_name() != "headless")
+	activity_stations.build_stations(world, build_legacy_vis)
 
 	road_encounters = _ValleyRoadEncounters.new(valley_seed)
 	road_encounters.name = "ValleyRoadEncounters"
+	road_encounters.visible = show_legacy_kiosk_props
 	add_child(road_encounters)
-	road_encounters.build_encounters(world, DisplayServer.get_name() != "headless")
+	road_encounters.build_encounters(world, build_legacy_vis)
 
 	wilderness_sites = _ValleyWildernessSites.new(valley_seed)
 	wilderness_sites.name = "ValleyWildernessSites"
+	wilderness_sites.visible = show_legacy_kiosk_props
 	add_child(wilderness_sites)
-	wilderness_sites.build_sites(world, DisplayServer.get_name() != "headless")
+	wilderness_sites.build_sites(world, build_legacy_vis)
 
+	_mount_combat_stack()
 	_mount_atmosphere_rig()
 	_mount_audio_stack()
 	_spawn_local_player()
@@ -420,6 +455,9 @@ func _ready() -> void:
 		if not init_wild_st.is_empty():
 			wilderness_sites.import_state_dict(init_wild_st)
 	apply_live_weather_to_scene()
+	_apply_initial_graphics_quality()
+	_sync_district_banner(true)
+	_sync_hud_weapon_bar()
 
 	if _sweep_mode:
 		AudioServer.set_bus_mute(0, true)
@@ -483,6 +521,57 @@ func prepare_for_teardown() -> void:
 
 	if pause_menu != null and is_instance_valid(pause_menu) and pause_menu.visibility_changed.is_connected(_on_pause_menu_visibility_changed):
 		pause_menu.visibility_changed.disconnect(_on_pause_menu_visibility_changed)
+
+	if player_actor != null and is_instance_valid(player_actor) and player_actor.executed.is_connected(_on_player_actor_executed):
+		player_actor.executed.disconnect(_on_player_actor_executed)
+
+	for proj: RangedArrowProjectile in _active_projectiles:
+		if proj != null and is_instance_valid(proj):
+			if proj.impacted.is_connected(_on_player_projectile_impacted):
+				proj.impacted.disconnect(_on_player_projectile_impacted)
+			if proj.get_parent() != null:
+				proj.get_parent().remove_child(proj)
+			proj.free()
+	_active_projectiles.clear()
+	RangedArrowProjectile.clear_lodged_pool(true)
+
+	if player_projectiles_root != null and is_instance_valid(player_projectiles_root):
+		if player_projectiles_root.get_parent() != null:
+			player_projectiles_root.get_parent().remove_child(player_projectiles_root)
+		player_projectiles_root.free()
+	player_projectiles_root = null
+
+	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
+		if weapon_trail_vfx.get_parent() != null:
+			weapon_trail_vfx.get_parent().remove_child(weapon_trail_vfx)
+		weapon_trail_vfx.free()
+	weapon_trail_vfx = null
+
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		if combat_encounters.combat_hit.is_connected(_on_combat_hit):
+			combat_encounters.combat_hit.disconnect(_on_combat_hit)
+		if combat_encounters.parry_triggered.is_connected(_on_parry_triggered):
+			combat_encounters.parry_triggered.disconnect(_on_parry_triggered)
+		if combat_encounters.loot_dropped.is_connected(_on_loot_dropped):
+			combat_encounters.loot_dropped.disconnect(_on_loot_dropped)
+		if combat_encounters.spar_completed.is_connected(_on_spar_completed):
+			combat_encounters.spar_completed.disconnect(_on_spar_completed)
+		if combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
+			combat_encounters.enemy_attack_resolved.disconnect(_on_enemy_attack_resolved)
+		combat_encounters.prepare_for_teardown()
+		if combat_encounters.get_parent() != null:
+			combat_encounters.get_parent().remove_child(combat_encounters)
+		combat_encounters.free()
+	combat_encounters = null
+	weapon_loadout = null
+	_equipped_world_weapon = null
+	_equipped_world_shield = null
+	_equipped_vm_weapon = null
+	last_combat_hit.clear()
+	last_parry_event.clear()
+	last_projectile_fired.clear()
+	last_combat_interact_receipt.clear()
+	graphics_quality_summary.clear()
 
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		if wilderness_sites.site_opened.is_connected(_on_wilderness_site_opened):
@@ -970,8 +1059,6 @@ func _bind_hud_orchestrator() -> void:
 		"photo_anchor_provider": Callable(self, &"_photo_mode_anchor"),
 		"player_grid_provider": Callable(self, &"_player_atlas_grid_coords"),
 		"route_open_map_to_atlas": true,
-		"show_atlas_pill": true,
-		"show_season_calendar_hud": true,
 		"on_theme_changed": Callable(self, &"_on_orchestrator_theme_changed"),
 		"on_needs_mode": Callable(self, &"_on_orchestrator_needs_mode"),
 		"on_weather_changed": Callable(self, &"_on_orchestrator_weather_changed"),
@@ -1123,6 +1210,9 @@ func _spawn_local_player() -> void:
 		"prefs_store": prefs_store,
 		"input_binder": input_binder,
 	})
+	if not player_actor.executed.is_connected(_on_player_actor_executed):
+		player_actor.executed.connect(_on_player_actor_executed)
+	_apply_active_weapon_loadout_to_player(false)
 
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.attach_actor(player_actor, "humanoid", "flesh", Callable(self, &"_resolve_valley_surface"))
@@ -1181,10 +1271,14 @@ func _process(dt: float) -> void:
 	if not _in_dungeon and road_encounters != null and is_instance_valid(road_encounters) and road_encounters.auto_tick_enabled:
 		road_encounters.tick_encounters(dt)
 
+	_tick_live_combat(dt)
+	_sync_district_banner(false)
+
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
-		var combat_busy := player_actor != null and is_instance_valid(player_actor) \
-			and player_actor.fsm != null and player_actor.fsm.is_attack()
+		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
+			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
+			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat())
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
@@ -1195,8 +1289,7 @@ func _process(dt: float) -> void:
 	_hud_accum += dt
 	if _hud_accum >= 0.25:
 		_hud_accum = 0.0
-		if hud != null:
-			hud.refresh(session, world, current_camera_label(), _in_dungeon)
+		_refresh_hud_if_dirty()
 		if hud_orchestrator != null and session.chronicle != null:
 			hud_orchestrator.update_calendar_from_chronicle(
 				session.chronicle,
@@ -1712,22 +1805,32 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		build_dungeon = true,
 	})
 	_spawn_local_player()
+	var build_legacy_vis := show_legacy_kiosk_props and DisplayServer.get_name() != "headless"
 	if pillar_hub != null and is_instance_valid(pillar_hub):
 		pillar_hub.build_waystones(world, DisplayServer.get_name() != "headless")
 	if activity_stations != null and is_instance_valid(activity_stations):
 		activity_stations.close_station(false)
-		activity_stations.build_stations(world, DisplayServer.get_name() != "headless")
+		activity_stations.visible = show_legacy_kiosk_props
+		activity_stations.build_stations(world, build_legacy_vis)
 		_bind_activity_stations()
 	if road_encounters != null and is_instance_valid(road_encounters):
 		road_encounters.close_encounter(false)
-		road_encounters.build_encounters(world, DisplayServer.get_name() != "headless")
+		road_encounters.visible = show_legacy_kiosk_props
+		road_encounters.build_encounters(world, build_legacy_vis)
 		_bind_road_encounters()
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		wilderness_sites.close_site(false)
-		wilderness_sites.build_sites(world, DisplayServer.get_name() != "headless")
+		wilderness_sites.visible = show_legacy_kiosk_props
+		wilderness_sites.build_sites(world, build_legacy_vis)
 		_bind_wilderness_sites()
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, DisplayServer.get_name() != "headless")
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
+	_apply_initial_graphics_quality()
+	_last_district_name = ""
+	_sync_district_banner(true)
+	_sync_hud_weapon_bar()
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.set_biome_ambience(String(world.biome_id), 0.0 if is_automated_mode() else 1.2)
 	if caption_strip != null and is_instance_valid(caption_strip):
@@ -1880,6 +1983,26 @@ func action_context_interact() -> void:
 		return
 	var pos := player_actor.global_position
 	if not _in_dungeon:
+		# 1. Prioritize live Phase 6B combat interactables (Armory Rack, Ser Aldric Spar, Bandit Loot Drops)!
+		if combat_encounters != null and is_instance_valid(combat_encounters):
+			var fwd := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+			var near_ce := combat_encounters.get_nearest_interactable(pos, fwd, 3.2)
+			if not near_ce.is_empty():
+				var ce_id := String(near_ce["id"])
+				var ce_res := combat_encounters.interact_with(ce_id, weapon_loadout)
+				last_combat_interact_receipt = ce_res.duplicate(true)
+				if bool(ce_res.get("ok", false)):
+					var ce_kind := String(ce_res.get("kind", ""))
+					if ce_kind == "armory_rack" or ce_kind == "loot_drop":
+						_apply_active_weapon_loadout_to_player(true)
+					if hud_orchestrator != null:
+						hud_orchestrator.play_ui_foley(&"button_click")
+					if hud != null and not String(ce_res.get("notice", "")).is_empty():
+						hud.show_toast(String(ce_res["notice"]))
+					_hud_last_sig = ""
+					_refresh_hud_if_dirty()
+				return
+
 		var near_ws: Dictionary = pillar_hub.find_nearest_waystone(pos) if (pillar_hub != null and is_instance_valid(pillar_hub)) else {}
 		var near_st: Dictionary = activity_stations.find_nearest_station(pos) if (activity_stations != null and is_instance_valid(activity_stations)) else {}
 		var near_enc: Dictionary = road_encounters.find_nearest_encounter(pos, ValleyRoadEncounters.INTERACT_RADIUS_M) if (road_encounters != null and is_instance_valid(road_encounters)) else {}
@@ -2061,6 +2184,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_toggle_map()
 	elif _action_pressed(event, &"interact"):
 		action_context_interact()
+	elif _action_pressed(event, &"swap_weapon"):
+		action_cycle_weapon_slot(1)
+	elif _action_pressed(event, &"stance_guard"):
+		action_select_weapon_slot(1)
+	elif _action_pressed(event, &"stance_flow"):
+		action_select_weapon_slot(2)
+	elif _action_pressed(event, &"stance_press"):
+		action_select_weapon_slot(3)
+	elif _action_pressed(event, &"spell_slot_1"):
+		action_select_weapon_slot(4)
+	elif _action_pressed(event, &"cast_bolt"):
+		action_cast_spell_bolt(1.0, "arcane")
 	elif _action_pressed(event, &"valley_deed_burn"):
 		action_perform_deed("burn_granary")
 	elif _action_pressed(event, &"valley_deed_grain"):
@@ -2082,6 +2217,574 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# ================================================================== Phase 6B Live Combat, 4-Slot Loadout, Dirty-Flag HUD & GraphicsQuality
+
+func _mount_combat_stack() -> void:
+	if weapon_loadout == null:
+		weapon_loadout = WeaponLoadoutController.new(local_slot)
+
+	player_projectiles_root = Node3D.new()
+	player_projectiles_root.name = "PlayerProjectiles"
+	add_child(player_projectiles_root)
+
+	weapon_trail_vfx = WeaponTrailVfx.new()
+	weapon_trail_vfx.name = "PlayerWeaponTrail"
+	add_child(weapon_trail_vfx)
+	if weapon_trail_vfx.get_sparks_multimesh() != null:
+		weapon_trail_vfx.get_sparks_multimesh().visible = false
+
+	combat_encounters = _ValleyCombatEncounters.new()
+	combat_encounters.name = "ValleyCombatEncounters"
+	add_child(combat_encounters)
+	combat_encounters.build_encounters(world, valley_seed, DisplayServer.get_name() != "headless")
+	if not combat_encounters.combat_hit.is_connected(_on_combat_hit):
+		combat_encounters.combat_hit.connect(_on_combat_hit)
+	if not combat_encounters.parry_triggered.is_connected(_on_parry_triggered):
+		combat_encounters.parry_triggered.connect(_on_parry_triggered)
+	if not combat_encounters.loot_dropped.is_connected(_on_loot_dropped):
+		combat_encounters.loot_dropped.connect(_on_loot_dropped)
+	if not combat_encounters.spar_completed.is_connected(_on_spar_completed):
+		combat_encounters.spar_completed.connect(_on_spar_completed)
+	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
+		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+
+
+func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
+	if combat_encounters == null or not is_instance_valid(combat_encounters):
+		_mount_combat_stack()
+	var res := combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, build_visuals)
+	_GraphicsQuality.optimize_lights(self, 24.0, 12.0, 2)
+	return res
+
+
+func _apply_initial_graphics_quality() -> void:
+	var target_preset := _GraphicsQuality.current_preset
+	if prefs_store != null and prefs_store.has_pref("display.render_distance"):
+		var rd := int(prefs_store.get_pref(local_slot, "display.render_distance"))
+		if rd <= 140:
+			target_preset = _GraphicsQuality.LOW
+		elif rd <= 200:
+			target_preset = _GraphicsQuality.MEDIUM
+		elif rd >= 340:
+			target_preset = _GraphicsQuality.ULTRA
+		else:
+			target_preset = _GraphicsQuality.HIGH
+	graphics_quality_summary = _GraphicsQuality.apply_to_scene(self, target_preset, get_viewport())
+
+
+func _on_player_actor_executed(cmd: GameCommand) -> void:
+	if cmd == null:
+		return
+	if cmd.op == &"equip":
+		if Engine.get_physics_frames() - _slot_swap_frame > 1:
+			action_cycle_weapon_slot(1)
+		elif player_actor != null and player_actor.weapon != _equipped_world_weapon:
+			_apply_active_weapon_loadout_to_player(false)
+
+
+func ensure_viewmodel_attached() -> ViewModel:
+	if player_ctrl == null or player_actor == null or player_actor.rig == null:
+		return null
+	if player_ctrl.vm == null:
+		player_ctrl.vm = ViewModel.new(player_actor, player_actor.rig.desc, player_actor._mat, player_actor._glow)
+		player_ctrl.add_child(player_ctrl.vm)
+	_apply_active_weapon_loadout_to_player(false)
+	return player_ctrl.vm
+
+
+func action_select_weapon_slot(slot_num: int) -> Dictionary:
+	if weapon_loadout == null:
+		weapon_loadout = WeaponLoadoutController.new(local_slot)
+	_slot_swap_frame = Engine.get_physics_frames()
+	var st := weapon_loadout.select_slot(slot_num)
+	_apply_active_weapon_loadout_to_player(true)
+	return st
+
+
+func action_cycle_weapon_slot(delta: int = 1) -> Dictionary:
+	if weapon_loadout == null:
+		weapon_loadout = WeaponLoadoutController.new(local_slot)
+	_slot_swap_frame = Engine.get_physics_frames()
+	var st := weapon_loadout.cycle_slot(delta)
+	_apply_active_weapon_loadout_to_player(true)
+	return st
+
+
+func action_equip_weapon_in_slot(
+	slot_num: int,
+	archetype_or_id: String,
+	material_tier: String = "steel",
+	shield_kind: String = ""
+) -> Dictionary:
+	if weapon_loadout == null:
+		weapon_loadout = WeaponLoadoutController.new(local_slot)
+	var st := weapon_loadout.equip_slot(slot_num, archetype_or_id, material_tier, shield_kind)
+	if clampi(slot_num, 1, WeaponLoadoutController.SLOT_COUNT) == weapon_loadout.get_active_slot():
+		_apply_active_weapon_loadout_to_player(true)
+	else:
+		_sync_hud_weapon_bar()
+	return st
+
+
+func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
+	if weapon_loadout == null or player_actor == null or not is_instance_valid(player_actor):
+		return
+	var st := weapon_loadout.get_active_loadout()
+	var mv := weapon_loadout.get_active_moveset()
+	var hands := int(mv.get("hands", 1))
+	var rig_fam: StringName = &"heavy" if hands >= 2 else &"blade"
+
+	player_actor.family = rig_fam
+	if player_actor.fsm != null:
+		player_actor.fsm.family = rig_fam
+	if player_actor.anim != null:
+		player_actor.anim.family = rig_fam
+		player_actor.anim.shield_raised = false
+		player_actor.anim.bow_draw_weight = 0.0
+	player_actor.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+
+	var world_wpn := weapon_loadout.build_active_weapon_node()
+	var world_sh := weapon_loadout.build_active_shield_node()
+	if player_actor.rig != null:
+		player_actor.rig.hold(&"weapon_r", world_wpn)
+		player_actor.rig.hold(&"weapon_l", world_sh)
+	player_actor.weapon = world_wpn
+	_equipped_world_weapon = world_wpn
+	_equipped_world_shield = world_sh
+	_bow_draw_t = 0.0
+	_staff_charge_t = 0.0
+
+	var vm_wpn: Node3D = null
+	if player_ctrl != null and is_instance_valid(player_ctrl):
+		if player_ctrl.cameras and world_wpn != null:
+			PlayerController._layer_all(world_wpn, PlayerController.FP_HIDE_LAYER)
+		if player_ctrl.cameras and world_sh != null:
+			PlayerController._layer_all(world_sh, PlayerController.FP_HIDE_LAYER)
+		player_ctrl._weapon_seen = world_wpn
+		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+			vm_wpn = weapon_loadout.build_active_weapon_node()
+			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
+			_equipped_vm_weapon = vm_wpn
+		else:
+			_equipped_vm_weapon = null
+
+	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
+		var trail_target := vm_wpn if (vm_wpn != null and player_ctrl != null and player_ctrl.view == &"fp") else world_wpn
+		weapon_trail_vfx.end_swing()
+		weapon_trail_vfx.attach_to_weapon(trail_target)
+		weapon_trail_vfx.set_trail_color(mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
+
+	if play_sfx and hud_orchestrator != null:
+		hud_orchestrator.play_ui_foley(&"button_click")
+
+	_sync_hud_weapon_bar()
+	_hud_last_sig = ""
+	_refresh_hud_if_dirty()
+
+
+func _short_weapon_label(archetype: String) -> String:
+	match archetype:
+		"arming_sword": return "Sword"
+		"bastard_longsword": return "Longsword"
+		"falchion": return "Falchion"
+		"battle_axe": return "Battle Axe"
+		"great_dane_axe": return "Dane Axe"
+		"flanged_mace": return "Mace"
+		"lucerne_warhammer": return "Hammer"
+		"ash_spear": return "Spear"
+		"halberd": return "Halberd"
+		"rondel_dagger": return "Dagger"
+		"recurve_bow": return "Bow"
+		"spell_staff": return "Staff"
+		_: return archetype.replace("_", " ").capitalize()
+
+
+func _sync_hud_weapon_bar() -> void:
+	if hud == null or weapon_loadout == null:
+		return
+	var labels: Array[String] = []
+	for s in range(1, WeaponLoadoutController.SLOT_COUNT + 1):
+		var slot_d := weapon_loadout.get_slot(s)
+		labels.append(_short_weapon_label(String(slot_d.get("archetype", "arming_sword"))))
+	var active := weapon_loadout.get_active_loadout()
+	var arch_name := String(active.get("archetype", "arming_sword")).replace("_", " ").capitalize()
+	var sh_kind := String(active.get("shield_kind", ""))
+	var full_title := ("%s & %s" % [arch_name, sh_kind.replace("_", " ").capitalize()]) if not sh_kind.is_empty() else arch_name
+	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, full_title)
+
+
+func _player_aim_ray() -> Dictionary:
+	if player_ctrl != null and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
+		var cam := player_ctrl.cam
+		return {
+			"origin": cam.global_position,
+			"forward": (-cam.global_basis.z).normalized(),
+		}
+	if player_actor != null and is_instance_valid(player_actor):
+		var fy := player_actor.face_yaw
+		var pitch := player_actor.aim_pitch
+		var fwd := Vector3(sin(fy) * cos(pitch), sin(pitch), cos(fy) * cos(pitch)).normalized()
+		return {
+			"origin": player_actor.global_position + Vector3(0.0, 1.38, 0.0),
+			"forward": fwd,
+		}
+	return {"origin": Vector3(0.0, 1.4, 0.0), "forward": Vector3(0.0, 0.0, -1.0)}
+
+
+## Performs a live melee combo swing using WeaponLoadoutController + WeaponTrailVfx + ValleyCombatEncounters.
+func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
+	if player_actor == null or weapon_loadout == null or combat_encounters == null:
+		return {"hit": false}
+	var mv := weapon_loadout.get_active_moveset()
+	var step := weapon_loadout.advance_combo()
+	var swing_mv := mv.duplicate(true)
+	swing_mv["dmg_mult"] = float(step.get("dmg_mult", 1.0)) * (1.35 if heavy else 1.0)
+	var swing_dir := StringName(String(step.get("direction", "right")))
+
+	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
+		weapon_trail_vfx.begin_swing(swing_mv.get("trail_color", WeaponTrailVfx.TRAIL_PRESETS["steel"]) as Color)
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(swing_dir, heavy)
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), player_actor.global_position, heavy, local_slot, player_actor.actor_id)
+
+	var aim := _player_aim_ray()
+	var res := combat_encounters.apply_player_melee_hit(
+		aim["origin"] as Vector3,
+		aim["forward"] as Vector3,
+		swing_mv,
+		player_actor.global_position
+	)
+	if bool(res.get("hit", false)):
+		_hitstop_t = clampf(float(res.get("hit_stop_ms", 60)) / 1000.0, 0.045, 0.090)
+		if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx) and int(res.get("sparks_spawned", 0)) > 0:
+			var sm := weapon_trail_vfx.get_sparks_multimesh()
+			if sm != null:
+				sm.visible = true
+			weapon_trail_vfx.spawn_clash_sparks(res["spark_pos"] as Vector3, -(aim["forward"] as Vector3))
+	return res
+
+
+## Launches a live ballistic Recurve Bow arrow (with limb flex & bowstring draw feedback).
+func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
+	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
+		return {"ok": false}
+	var clamped_draw := clampf(draw_amount, 0.25, 1.0)
+	_set_bow_rig_draw(clamped_draw)
+	var mv := weapon_loadout.get_active_moveset()
+	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "steel"))
+	var speed := lerpf(28.0, maxf(46.0, float(mv.get("projectile_speed_mps", 58.0))), clamped_draw)
+	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
+	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
+
+	var aim := _player_aim_ray()
+	var fwd: Vector3 = aim["forward"] as Vector3
+	var spawn_origin: Vector3 = (aim["origin"] as Vector3) + fwd * 0.55
+	var proj := RangedArrowProjectile.create_launched(
+		spawn_origin,
+		fwd * speed,
+		arrow_variant,
+		tier,
+		dmg,
+		ap,
+		player_actor.actor_id
+	)
+	proj.exclude_rids.append(player_actor.get_rid())
+	proj.impacted.connect(_on_player_projectile_impacted)
+	player_projectiles_root.add_child(proj)
+	_active_projectiles.append(proj)
+
+	_set_bow_rig_draw(0.0)
+	_bow_draw_t = 0.0
+	if player_actor.anim != null:
+		player_actor.anim.bow_draw_weight = 0.0
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		audio_bridge.on_weapon_swing(&"ranged", player_actor.global_position, false, local_slot, player_actor.actor_id)
+
+	last_projectile_fired = {
+		"ok": true,
+		"variant": arrow_variant,
+		"speed_mps": speed,
+		"damage": dmg,
+		"armor_pierce": ap,
+		"projectile": proj,
+	}
+	return last_projectile_fired
+
+
+## Channels and launches a luminous elemental Spell Staff bolt!
+func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
+	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
+		return {"ok": false}
+	var clamped_c := clampf(charge_amount, 0.3, 1.0)
+	_set_staff_rig_charge(clamped_c)
+	var mv := weapon_loadout.get_active_moveset()
+	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "masterwork_gilt"))
+	var speed := 34.0
+	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
+
+	var aim := _player_aim_ray()
+	var fwd: Vector3 = aim["forward"] as Vector3
+	var spawn_origin: Vector3 = (aim["origin"] as Vector3) + fwd * 0.65
+	var proj := RangedArrowProjectile.create_launched(
+		spawn_origin,
+		fwd * speed,
+		"spell_bolt",
+		tier,
+		dmg,
+		0.30,
+		player_actor.actor_id,
+		element
+	)
+	proj.exclude_rids.append(player_actor.get_rid())
+	proj.impacted.connect(_on_player_projectile_impacted)
+	player_projectiles_root.add_child(proj)
+	_active_projectiles.append(proj)
+
+	_set_staff_rig_charge(0.0)
+	_staff_charge_t = 0.0
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_swing_impulse(&"thrust", false)
+	if audio_bridge != null and is_instance_valid(audio_bridge):
+		var was_m := AudioServer.is_bus_mute(0)
+		audio_bridge.on_spell_event(element, "cast", player_actor.global_position, local_slot, "spell_bolt", player_actor.actor_id)
+		if was_m or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+
+	last_projectile_fired = {
+		"ok": true,
+		"variant": "spell_bolt",
+		"element": element,
+		"speed_mps": speed,
+		"damage": dmg,
+		"projectile": proj,
+	}
+	return last_projectile_fired
+
+
+func _set_bow_rig_draw(amount: float) -> void:
+	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
+		if w != null and is_instance_valid(w) and w.has_method(&"set_draw_amount"):
+			w.call(&"set_draw_amount", amount)
+
+
+func _set_staff_rig_charge(amount: float) -> void:
+	for w: Node3D in [_equipped_world_weapon, _equipped_vm_weapon]:
+		if w != null and is_instance_valid(w) and w.has_method(&"set_charge_amount"):
+			w.call(&"set_charge_amount", amount)
+
+
+func _on_player_projectile_impacted(hit_info: Dictionary) -> void:
+	if combat_encounters != null and is_instance_valid(combat_encounters):
+		combat_encounters.register_projectile_hit(hit_info)
+
+
+func _tick_live_combat(dt: float) -> void:
+	if player_actor == null or not is_instance_valid(player_actor) or weapon_loadout == null:
+		return
+
+	if _hitstop_t > 0.0:
+		_hitstop_t = maxf(0.0, _hitstop_t - dt)
+		return
+
+	var fsm := player_actor.fsm
+	var active_arch := String(weapon_loadout.get_active_loadout().get("archetype", "arming_sword"))
+	var has_shield := bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
+
+	if is_blocking and not _was_blocking:
+		_parry_window_t = PARRY_WINDOW_SEC
+	_was_blocking = is_blocking
+	if _parry_window_t > 0.0:
+		_parry_window_t = maxf(0.0, _parry_window_t - dt)
+
+	if player_actor.anim != null:
+		player_actor.anim.shield_raised = is_blocking and has_shield
+
+	# Live Bow Draw / Staff Charge / Melee Swing resolution synced with ActionFSM
+	if fsm != null:
+		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
+			_bow_draw_t = clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			_set_bow_rig_draw(_bow_draw_t)
+			if player_actor.anim != null:
+				player_actor.anim.bow_draw_weight = _bow_draw_t
+		elif active_arch == "spell_staff" and fsm.state == ActionFSM.State.WINDUP:
+			_staff_charge_t = clampf(_staff_charge_t + dt * 2.2, 0.0, 1.0)
+			_set_staff_rig_charge(_staff_charge_t)
+
+		if fsm.state == ActionFSM.State.ACTIVE and fsm.swing_id != _last_swing_id_resolved:
+			_last_swing_id_resolved = fsm.swing_id
+			if active_arch == "recurve_bow":
+				action_fire_recurve_bow(maxf(0.45, _bow_draw_t))
+			elif active_arch == "spell_staff":
+				action_cast_spell_bolt(maxf(0.5, _staff_charge_t))
+			else:
+				action_perform_melee_swing(fsm.heavy)
+		elif fsm.state != ActionFSM.State.ACTIVE and weapon_trail_vfx != null and weapon_trail_vfx.emitting:
+			weapon_trail_vfx.end_swing()
+
+	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
+		weapon_trail_vfx.step_trail(dt)
+		var sm := weapon_trail_vfx.get_sparks_multimesh()
+		if sm != null:
+			sm.visible = weapon_trail_vfx.get_active_spark_count() > 0
+
+	# Prune expired player projectiles cleanly
+	if not _active_projectiles.is_empty():
+		var live_p: Array[RangedArrowProjectile] = []
+		for p: RangedArrowProjectile in _active_projectiles:
+			if p != null and is_instance_valid(p) and not p.is_queued_for_deletion():
+				live_p.append(p)
+		_active_projectiles = live_p
+
+	# Tick all 4 ValleyCombatEncounters (with 95 m AI distance culling) when on the surface
+	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
+		var c_res := combat_encounters.tick_encounters(
+			dt,
+			player_actor.global_position,
+			is_blocking,
+			_parry_window_t > 0.0,
+			player_actor.sprint
+		)
+		var dmg_taken := float(c_res.get("player_damage", 0.0))
+		if dmg_taken > 0.0 and player_actor.vitals != null:
+			player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - dmg_taken)
+			_hud_last_sig = ""
+
+
+func _on_combat_hit(hit_info: Dictionary) -> void:
+	last_combat_hit = hit_info.duplicate(true)
+	if hud != null:
+		var tname := String(hit_info.get("target_name", ""))
+		var hp_val := float(hit_info.get("hp", 0.0))
+		var mhp_val := maxf(1.0, float(hit_info.get("max_hp", 100.0)))
+		var dmg := float(hit_info.get("damage", 0.0))
+		var armor_t := String(hit_info.get("armor_type", ""))
+		var tag := "-%.0f%s" % [dmg, (" · " + armor_t.capitalize()) if armor_t != "" and armor_t != "none" else ""]
+		if bool(hit_info.get("blocked", false)):
+			tag = "BLOCKED · -%.0f" % dmg
+		elif bool(hit_info.get("guard_broken", false)):
+			tag = "GUARD BROKEN · -%.0f" % dmg
+		elif bool(hit_info.get("is_headshot", false)):
+			tag = "CRIT · -%.0f" % dmg
+		hud.show_combat_target(tname, hp_val / mhp_val, tag, 3.2)
+	_hud_last_sig = ""
+
+
+func _on_parry_triggered(parry_info: Dictionary) -> void:
+	last_parry_event = parry_info.duplicate(true)
+	_hitstop_t = clampf(float(parry_info.get("hit_stop_ms", 85)) / 1000.0, 0.045, 0.090)
+	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+		player_ctrl.vm.trigger_block_impact(1.4)
+	if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
+		var was_m := AudioServer.is_bus_mute(0)
+		audio_bridge.on_combat_parry(player_actor.family, player_actor.global_position, local_slot, player_actor.actor_id)
+		if was_m or DisplayServer.get_name() == "headless":
+			AudioServer.set_bus_mute(0, true)
+	if hud != null:
+		hud.show_combat_target(String(parry_info.get("attacker_name", "Opponent")), 1.0, "PARRIED!", 2.4)
+	_hud_last_sig = ""
+
+
+func _on_loot_dropped(drop_info: Dictionary) -> void:
+	if hud != null:
+		var arch := String(drop_info.get("archetype", "weapon")).replace("_", " ").capitalize()
+		var tier := String(drop_info.get("material_tier", "steel")).replace("_", " ").capitalize()
+		hud.show_toast("Dropped: %s (%s) — Press [E] to equip" % [arch, tier])
+
+
+func _on_spar_completed(spar_info: Dictionary) -> void:
+	if player_actor != null and player_actor.vitals != null:
+		player_actor.vitals.hp = player_actor.vitals.max_hp
+		player_actor.vitals.stamina = player_actor.vitals.max_stamina
+	if hud != null:
+		hud.show_toast("Ser Aldric yields with a salute! HP & Stamina restored.")
+	_hud_last_sig = ""
+
+
+func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
+	var res := String(event_info.get("result", ""))
+	if res == "blocked" or res == "guard_broken":
+		if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+			player_ctrl.vm.trigger_block_impact(1.6 if res == "guard_broken" else 0.9)
+		if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
+			var was_m := AudioServer.is_bus_mute(0)
+			audio_bridge.on_combat_block("metal", player_actor.global_position, res == "guard_broken", local_slot, player_actor.actor_id)
+			if was_m or DisplayServer.get_name() == "headless":
+				AudioServer.set_bus_mute(0, true)
+
+
+func _sync_district_banner(force: bool = false) -> bool:
+	if world == null or hud == null or player_actor == null or not is_instance_valid(player_actor):
+		return false
+	var dist_name := "Hollowbone Barrow" if _in_dungeon else world.get_district_at(player_actor.global_position)
+	if not force and dist_name == _last_district_name:
+		return false
+	_last_district_name = dist_name
+	return hud.notify_district_change(dist_name, session.chronicle if session != null else null, _in_dungeon)
+
+
+func _compute_hud_dirty_signature() -> String:
+	var hp_i := 100
+	var st_i := 100
+	var sp_b := 0
+	var atk_b := 0
+	if player_actor != null and is_instance_valid(player_actor):
+		if player_actor.vitals != null:
+			hp_i = int(roundf(player_actor.vitals.hp))
+			st_i = int(roundf(player_actor.vitals.stamina))
+		sp_b = 1 if player_actor.sprint else 0
+		if player_actor.fsm != null and player_actor.fsm.is_attack():
+			atk_b = 1
+	var w_slot := weapon_loadout.get_active_slot() if weapon_loadout != null else 1
+	var w_arch := String(weapon_loadout.get_active_loadout().get("archetype", "")) if weapon_loadout != null else ""
+	var w_tier := String(weapon_loadout.get_active_loadout().get("material_tier", "")) if weapon_loadout != null else ""
+	var in_c := 1 if (atk_b == 1 or (combat_encounters != null and combat_encounters.is_player_in_combat())) else 0
+	var sst: Dictionary = session.swim.state_of(local_slot) if (session != null and session.swim != null) else {}
+	var br_i := int(roundf(float(sst.get("breath", 100.0))))
+	var wat_b := 1 if bool(sst.get("in_water", false)) else 0
+	var sid := session.active_settlement_id if session != null else 0
+	return "%d|%d|%d|%d|%d|%d|%s|%s|%s|%s|%d|%d|%s" % [
+		hp_i, st_i, br_i, sp_b, in_c, wat_b,
+		_last_district_name, current_camera_label(),
+		w_arch, w_tier, w_slot, sid, "1" if _in_dungeon else "0",
+	]
+
+
+func _refresh_hud_if_dirty() -> bool:
+	if hud == null or session == null:
+		return false
+	var sig := _compute_hud_dirty_signature()
+	if sig == _hud_last_sig:
+		_hud_skipped_refreshes += 1
+		return false
+	_hud_last_sig = sig
+	hud.refresh(session, world, current_camera_label(), _in_dungeon)
+	return true
+
+
+func get_total_draw_call_estimate() -> int:
+	var total := 0
+	var stack: Array[Node] = [self]
+	while not stack.is_empty():
+		var cur := stack.pop_back() as Node
+		if cur is Node3D and not (cur as Node3D).visible:
+			continue
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.mesh != null:
+				total += mi.mesh.get_surface_count()
+		elif cur is MultiMeshInstance3D:
+			var mmi := cur as MultiMeshInstance3D
+			if mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
+				total += mmi.multimesh.mesh.get_surface_count()
+		for ch in cur.get_children():
+			stack.append(ch)
+	return total
 
 
 # ================================================================== Automated `--test-sweep` Tour

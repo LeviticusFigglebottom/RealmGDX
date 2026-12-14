@@ -77,7 +77,7 @@ const WAYSTONE_SPECS: Array[Dictionary] = [
 		"chapter": "livelihoods",
 		"kind_filter": "medicine",
 		"pillars": ["medicine", "bathhouses", "apiaries", "orangeries", "viticulture"],
-		"voxel": Vector3i(460, 37, 304),
+		"voxel": Vector3i(398, 37, 282),
 		"accent_hex": "#5fa664",
 		"roof_hex": "#2f5434",
 		"motto": "Physick & Quarantine, Thermal Baths, Apiaries, Orangeries & Estates",
