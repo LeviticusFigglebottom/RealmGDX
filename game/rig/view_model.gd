@@ -1,27 +1,31 @@
 class_name ViewModel
-extends Node
-## The 1st-person weapon presentation (a "viewmodel"): the player's own sword arm and weapon drawn by a
-## second camera with its own field of view, held low and to the right like Barony or Minecraft, and
-## composited over the world view. The world-space body keeps swinging its real weapon for hit detection
-## and for the 3rd-person view; in 1st person the main camera does not draw that body's head, chest, arms
-## or weapon, only this.
+extends Node3D
+## The 1st-person weapon presentation (a "viewmodel"): the player's own arm and weapon drawn in the
+## SINGLE main Camera3D pass via `res://shaders/viewmodel_depth.gdshader`, with ZERO SubViewport,
+## ZERO CanvasLayer, and ZERO full-screen TextureRect composite overhead.
 ##
-## How it is drawn: a SubViewport shares the game's World3D. Its camera copies the main camera's
-## transform every frame, uses VM_FOV, and only draws render layer VM_LAYER, where the viewmodel's meshes
-## live. The viewport is transparent and shown full-screen on a CanvasLayer under the HUD. Because it is a
-## separate pass, the viewmodel never clips into walls, and the world's lights and shadows still fall on it
-## (it sits at the eye). Its meshes cast no shadows.
+## How it is drawn: the viewmodel root tracks the active main Camera3D (or attaches directly to it),
+## renders on main layer 1 (`VM_RENDER_LAYER`) with shadow casting disabled, and uses
+## `viewmodel_depth.gdshader` to compress clip-space depth into the front depth slice (Reverse-Z
+## `[1 - depth_scale, 1]` on Forward+/Mobile; Standard-Z `[-1, -1 + 2 * depth_scale]` on GL) at
+## `VM_FOV` vertical field of view. Thus the weapon never clips into walls while sharing the main
+## camera's exact directional/point lights, shadows, environment reflections, and MSAA.
 ##
-## Motion: a pose is {grip: Vector3, blade: Vector3, forearm: Vector3} in the anchor's space (camera space
-## scaled by VM_SCALE; -z ahead, +x right, +y up). The fist sits at `grip`, the blade (weapon +z) points
-## along `blade`, and the forearm comes from `forearm` (the direction from the fist back to the elbow).
-## Attack clips are sampled on the ActionFSM's own clock with the same keys as the body's clip, so the
-## viewmodel swing and the hit sweep are in step; everything else eases toward its target.
+## `camera` is retained purely as an INACTIVE (`current = false`) lightweight frustum/projection
+## reference node so existing tests and coverage queries (`coverage()`, `is_position_in_frustum()`)
+## keep working without creating any second render pass or SubViewport.
+##
+## Motion: a pose is {grip: Vector3, blade: Vector3} in the anchor's space (camera space scaled by
+## VM_SCALE; -z ahead, +x right, +y up). Includes smooth mouse-look inertia lag and damped recoil
+## spring hooks for combat impacts, blocks, and Phase 5/6 weapon feel.
 
 const S := 1.0 / 16.0
-const VM_LAYER := 1 << 11          # render layer 12: only the viewmodel camera draws it
+const VM_LAYER := 1 << 11          # legacy render layer bitmask (masked out of main_cam by PlayerController)
+const VM_RENDER_LAYER := 1         # main camera pass render layer (drawn directly by main Camera3D)
 const VM_FOV := 62.0
 const VM_SCALE := 0.42             # the arm and weapon at 0.42 scale = the same picture at 1/0.42 the distance
+const DEFAULT_DEPTH_SCALE := 0.12  # Reverse-Z front slice [0.88, 1.0] (strictly ahead of nearby walls)
+const VIEWMODEL_SHADER_PATH := "res://shaders/viewmodel_depth.gdshader"
 const SHOULDER_R := Vector3(0.95, -1.1, 0.25)   # where the right arm comes from (off-screen, low right)
 const SHOULDER_L := Vector3(-0.95, -1.1, 0.25)
 
@@ -48,25 +52,47 @@ const POSES := {
 }
 const HEAVY_OFF := Vector3(0.0, -0.22, 0.1)
 
-var player: Node                   # the PlayerController
-var viewport: SubViewport
-var camera: Camera3D
+const SWAY_MAX_POS := Vector3(0.055, 0.045, 0.03)
+const SWAY_MAX_ROT := Vector3(0.06, 0.08, 0.07)
+const RECOIL_MAX_POS := Vector3(0.16, 0.16, 0.24)
+const RECOIL_MAX_ROT := Vector3(0.35, 0.25, 0.25)
+
+var player: Node                   # the RigActor (optional in standalone camera-attached mode)
+var camera: Camera3D               # INACTIVE (current=false) frustum reference node (0 SubViewports!)
+var attached_camera: Camera3D      # main Camera3D currently driving this viewmodel
 var anchor: Node3D
 var arm_r: Node3D                  # origin = the right fist's wrist joint; -y along the forearm to the fist
 var arm_l: Node3D
 var weapon: Node3D
 var family := &""
 var enabled := true
-var _layer: CanvasLayer
-var _rect: TextureRect
+
+## Phase 5 / Phase 6 feel hooks: mouse-look inertia lag & damped impact recoil spring.
+var look_sway_enabled := true
+var sway_strength := 1.0
+var sway_offset := Vector3.ZERO
+var sway_rot := Vector3.ZERO
+var recoil_offset := Vector3.ZERO
+var recoil_rot := Vector3.ZERO
+var depth_scale := DEFAULT_DEPTH_SCALE
+
 var _sock_local := Vector3.ZERO    # weapon socket in hand-bone space
 var _cur := {}                     # current (smoothed) pose
 var _desc: Dictionary
 var _mat: Material
 var _glow: Material
+var _vm_mat: ShaderMaterial
+var _vm_glow_mat: ShaderMaterial
+var _sway_target := Vector3.ZERO
+var _sway_rot_target := Vector3.ZERO
+var _recoil_vel := Vector3.ZERO
+var _recoil_rot_vel := Vector3.ZERO
+var _prev_cam_basis := Basis.IDENTITY
+var _has_prev_cam := false
+var _built := false
 
 
-func _init(p: Node, desc: Dictionary, mat: Material, glow: Material) -> void:
+func _init(p: Node = null, desc: Dictionary = {}, mat: Material = null, glow: Material = null) -> void:
 	player = p
 	_desc = desc
 	_mat = mat
@@ -75,160 +101,441 @@ func _init(p: Node, desc: Dictionary, mat: Material, glow: Material) -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 
-func _ready() -> void:
-	viewport = SubViewport.new()
-	viewport.name = "VMViewport"
-	viewport.transparent_bg = true
-	viewport.handle_input_locally = false
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	viewport.size = _screen_size()
-	add_child(viewport)
+static func get_viewmodel_shader() -> Shader:
+	if ResourceLoader.exists(VIEWMODEL_SHADER_PATH):
+		return ResourceLoader.load(VIEWMODEL_SHADER_PATH) as Shader
+	return null
+
+
+## Builds a ShaderMaterial backed by `viewmodel_depth.gdshader`, optionally transferring PBR
+## properties from an existing StandardMaterial3D (for Phase 6 detailed multi-material weapons).
+static func create_viewmodel_material(
+		source_mat: Material = null,
+		is_glow: bool = false,
+		p_depth_scale: float = DEFAULT_DEPTH_SCALE,
+		vm_fov: float = VM_FOV
+) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = get_viewmodel_shader()
+	sm.set_shader_parameter(&"depth_scale", clampf(p_depth_scale, 0.02, 1.0))
+	sm.set_shader_parameter(&"viewmodel_fov", clampf(vm_fov, 0.0, 110.0))
+	if source_mat is StandardMaterial3D:
+		var std := source_mat as StandardMaterial3D
+		sm.set_shader_parameter(&"albedo_color", std.albedo_color)
+		sm.set_shader_parameter(&"use_vertex_color", std.vertex_color_use_as_albedo)
+		sm.set_shader_parameter(&"use_voxel_surface_pbr", false)
+		if std.albedo_texture != null:
+			sm.set_shader_parameter(&"albedo_texture", std.albedo_texture)
+			sm.set_shader_parameter(&"use_albedo_texture", true)
+		else:
+			sm.set_shader_parameter(&"use_albedo_texture", false)
+		sm.set_shader_parameter(&"roughness", std.roughness)
+		sm.set_shader_parameter(&"metallic", std.metallic)
+		sm.set_shader_parameter(&"specular", std.metallic_specular)
+		if std.emission_enabled or is_glow:
+			sm.set_shader_parameter(&"emission_color", Vector3(std.emission.r, std.emission.g, std.emission.b) if std.emission_enabled else Vector3.ONE)
+			sm.set_shader_parameter(&"emission_energy", std.emission_energy_multiplier if std.emission_enabled else 1.5)
+	else:
+		sm.set_shader_parameter(&"albedo_color", Color.WHITE)
+		sm.set_shader_parameter(&"use_vertex_color", true)
+		sm.set_shader_parameter(&"use_albedo_texture", false)
+		sm.set_shader_parameter(&"use_voxel_surface_pbr", not is_glow)
+		sm.set_shader_parameter(&"roughness", 0.35 if is_glow else 0.84)
+		sm.set_shader_parameter(&"metallic", 0.0)
+		sm.set_shader_parameter(&"specular", 0.34)
+		if is_glow:
+			sm.set_shader_parameter(&"emission_color", Vector3.ONE)
+			sm.set_shader_parameter(&"emission_energy", 1.6)
+	return sm
+
+
+func _ensure_vm_materials() -> void:
+	if _vm_mat == null:
+		_vm_mat = create_viewmodel_material(_mat if _mat is StandardMaterial3D else null, false, depth_scale, VM_FOV)
+	if _vm_glow_mat == null:
+		_vm_glow_mat = create_viewmodel_material(_glow if _glow is StandardMaterial3D else null, true, depth_scale, VM_FOV)
+
+
+func _ensure_built() -> void:
+	if _built:
+		return
+	_built = true
+	_ensure_vm_materials()
+
+	# Inactive reference Camera3D: NEVER renders and NEVER owns a SubViewport; kept solely for
+	# frustum/projection math parity (`coverage()`, `is_position_in_frustum()`).
 	camera = Camera3D.new()
-	camera.name = "VMCamera"
+	camera.name = "VMCameraRef"
 	camera.fov = VM_FOV
 	camera.near = 0.02
 	camera.far = 4.0
 	camera.cull_mask = VM_LAYER
+	camera.current = false
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	viewport.add_child(camera)
-	camera.current = true
+	add_child(camera)
+	if camera.current:
+		camera.clear_current(false)
+
 	anchor = Node3D.new()
 	anchor.name = "Anchor"
 	anchor.scale = Vector3.ONE * VM_SCALE
 	camera.add_child(anchor)
+
 	arm_r = _make_arm(&"_r")
 	arm_l = _make_arm(&"_l")
 	arm_l.visible = false
-	_layer = CanvasLayer.new()
-	_layer.name = "VMLayer"
-	_layer.layer = 0
-	add_child(_layer)
-	_rect = TextureRect.new()
-	_rect.name = "VMView"
-	_rect.texture = viewport.get_texture()
-	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_rect.stretch_mode = TextureRect.STRETCH_SCALE
-	_layer.add_child(_rect)
 	_cur = (POSES[&"ready"] as Dictionary).duplicate()
-	_setup_env.call_deferred()
+	anchor.visible = enabled
+	visible = enabled
 
 
-## The viewmodel camera sees the world's lights but not its sky, fog or screen-space effects (they belong to
-## the world pass); it keeps the tonemap and ambient light so the arm matches the world's colours.
-func _setup_env() -> void:
-	var w := viewport.find_world_3d()
-	var src: Environment = w.environment if w and w.environment else (w.fallback_environment if w else null)
-	var env: Environment = src.duplicate() if src else Environment.new()
-	var amb_from_bg := env.ambient_light_source == Environment.AMBIENT_SOURCE_BG
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	if amb_from_bg:
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if env.sky else Environment.AMBIENT_SOURCE_COLOR
-	if env.ambient_light_source == Environment.AMBIENT_SOURCE_SKY:
-		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.fog_enabled = false
-	env.volumetric_fog_enabled = false
-	env.ssao_enabled = false
-	env.ssil_enabled = false
-	env.ssr_enabled = false
-	env.sdfgi_enabled = false
-	env.glow_enabled = false
-	camera.environment = env
+func _ready() -> void:
+	_ensure_built()
+	if camera != null and camera.current:
+		camera.clear_current(false)
+	if get_parent() is Camera3D:
+		attached_camera = get_parent() as Camera3D
+		transform = Transform3D.IDENTITY
+		_has_prev_cam = false
 
 
 func _make_arm(side: StringName) -> Node3D:
 	var arm := Node3D.new()
 	arm.name = "Arm" + String(side)
 	anchor.add_child(arm)
-	var joints: Dictionary = _desc.joints
-	var hand_j: Vector3 = joints[StringName("hand" + side)]
-	# The arm is one straight stick: hand, forearm and upper arm at their joints above the wrist, plus a
-	# second upper-arm sleeve so the arm runs off the edge of the screen.
-	var parts := [[&"hand", 0.0], [&"lower_arm", 0.0], [&"upper_arm", 0.0], [&"upper_arm", 3.0]]
-	for e: Array in parts:
-		var b := StringName(String(e[0]) + side)
-		var part: Dictionary = (_desc.parts as Dictionary).get(b, {})
-		if part.is_empty():
-			continue
-		var v: VoxelVolume = part.volume
-		var sz := v.get_size()
-		var mi := MeshInstance3D.new()
-		mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, part.offset)
-		for i in mi.mesh.get_surface_count():
-			mi.set_surface_override_material(i, _glow if mi.mesh.surface_get_name(i) == "glow" else _mat)
-		mi.position = ((joints[b] as Vector3) - hand_j + Vector3(0, float(e[1]), 0)) * S
-		arm.add_child(mi)
+	var joints: Dictionary = _desc.get("joints", {}) as Dictionary
+	var parts_dict: Dictionary = _desc.get("parts", {}) as Dictionary
+	var hand_key := StringName("hand" + String(side))
+	var has_rig_desc := joints.has(hand_key) and not parts_dict.is_empty()
+	var hand_j: Vector3 = joints.get(hand_key, Vector3.ZERO)
+	if has_rig_desc:
+		# The arm is one straight stick: hand, forearm and upper arm at their joints above the wrist, plus a
+		# second upper-arm sleeve so the arm runs off the edge of the screen.
+		var parts := [[&"hand", 0.0], [&"lower_arm", 0.0], [&"upper_arm", 0.0], [&"upper_arm", 3.0]]
+		for e: Array in parts:
+			var b := StringName(String(e[0]) + String(side))
+			var part: Dictionary = parts_dict.get(b, {})
+			if part.is_empty():
+				continue
+			var v: VoxelVolume = part.volume
+			var sz := v.get_size()
+			var mi := MeshInstance3D.new()
+			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, part.offset)
+			for i in mi.mesh.get_surface_count():
+				mi.set_surface_override_material(i, _vm_glow_mat if mi.mesh.surface_get_name(i) == "glow" else _vm_mat)
+			mi.position = ((joints[b] as Vector3) - hand_j + Vector3(0, float(e[1]), 0)) * S
+			arm.add_child(mi)
 	var sock := Node3D.new()
 	sock.name = "Socket"
-	var sd: Array = _desc.sockets[StringName("weapon" + side)]
-	sock.position = ((sd[1] as Vector3) - hand_j) * S
-	_sock_local = sock.position
+	var sockets: Dictionary = _desc.get("sockets", {}) as Dictionary
+	var sock_key := StringName("weapon" + String(side))
+	if sockets.has(sock_key):
+		var sd: Array = sockets[sock_key]
+		sock.position = ((sd[1] as Vector3) - hand_j) * S
+	else:
+		sock.position = Vector3.ZERO
+	if side == &"_r":
+		_sock_local = sock.position
 	arm.add_child(sock)
-	_set_layers(arm)
+	apply_viewmodel_shader(arm)
 	return arm
 
 
-func _set_layers(n: Node) -> void:
-	for c in n.get_children():
-		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).layers = VM_LAYER
-			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_set_layers(c)
+## Recursively configures every GeometryInstance3D / MeshInstance3D under `node` for single-pass
+## main-camera ViewModel rendering: main render layer 1, no shadow casting, generous cull margin,
+## and `viewmodel_depth.gdshader` applied to every surface (preserving PBR StandardMaterial3D params).
+func apply_viewmodel_shader(node: Node, p_depth_scale: float = -1.0, p_vm_fov: float = -1.0) -> int:
+	if node == null:
+		return 0
+	_ensure_vm_materials()
+	var eff_depth := depth_scale if p_depth_scale < 0.0 else clampf(p_depth_scale, 0.02, 1.0)
+	var eff_fov := VM_FOV if p_vm_fov < 0.0 else clampf(p_vm_fov, 0.0, 110.0)
+	var shader := get_viewmodel_shader()
+	var updated := 0
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var cur := stack.pop_back() as Node
+		if cur is GeometryInstance3D:
+			var gi := cur as GeometryInstance3D
+			gi.layers = VM_RENDER_LAYER
+			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			gi.extra_cull_margin = maxf(gi.extra_cull_margin, 4.0)
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.mesh != null:
+				var surf_count := mi.mesh.get_surface_count()
+				for i in surf_count:
+					var existing := mi.get_surface_override_material(i)
+					if existing == null:
+						existing = mi.material_override if mi.material_override != null else mi.mesh.surface_get_material(i)
+					if existing is ShaderMaterial and (existing as ShaderMaterial).shader == shader and shader != null:
+						(existing as ShaderMaterial).set_shader_parameter(&"depth_scale", eff_depth)
+						(existing as ShaderMaterial).set_shader_parameter(&"viewmodel_fov", eff_fov)
+						updated += 1
+						continue
+					var surf_name: String = (mi.mesh as ArrayMesh).surface_get_name(i) if mi.mesh is ArrayMesh else ""
+					var is_glow: bool = surf_name == "glow" or (existing != null and existing == _glow)
+					var target_mat: ShaderMaterial
+					if existing is StandardMaterial3D:
+						target_mat = create_viewmodel_material(existing, is_glow, eff_depth, eff_fov)
+					elif is_glow:
+						target_mat = _vm_glow_mat
+						if target_mat != null:
+							target_mat.set_shader_parameter(&"depth_scale", eff_depth)
+							target_mat.set_shader_parameter(&"viewmodel_fov", eff_fov)
+					else:
+						target_mat = _vm_mat
+						if target_mat != null:
+							target_mat.set_shader_parameter(&"depth_scale", eff_depth)
+							target_mat.set_shader_parameter(&"viewmodel_fov", eff_fov)
+					mi.set_surface_override_material(i, target_mat)
+					updated += 1
+		for ch in cur.get_children():
+			stack.append(ch)
+	return updated
+
+
+## Attaches or binds this ViewModel directly to `main_cam` (single-pass main camera).
+## When `reparent_node` is true and `main_cam` is in the tree, reparents this ViewModel directly
+## as a child of `main_cam` so its local transform stays at Transform3D.IDENTITY.
+func attach_to_camera(main_cam: Camera3D, reparent_node: bool = false) -> void:
+	_ensure_built()
+	attached_camera = main_cam
+	_has_prev_cam = false
+	if main_cam == null:
+		return
+	if reparent_node and get_parent() != main_cam:
+		if get_parent() != null:
+			reparent(main_cam, false)
+		else:
+			main_cam.add_child(self)
+		transform = Transform3D.IDENTITY
+	elif get_parent() == main_cam:
+		transform = Transform3D.IDENTITY
+	elif is_inside_tree() and main_cam.is_inside_tree():
+		global_transform = main_cam.global_transform
+	if camera != null:
+		camera.transform = Transform3D.IDENTITY
+		if camera.current:
+			camera.clear_current(false)
 
 
 func set_family(f: StringName) -> void:
+	_ensure_built()
 	family = f
 	if weapon:
 		weapon.queue_free()
 		weapon = null
 	if f != &"":
-		weapon = WeaponKit.make(f, _mat, _glow)
+		weapon = WeaponKit.make(f, _vm_mat, _vm_glow_mat)
 		arm_r.get_node("Socket").add_child(weapon)
-		_set_layers(weapon)
+		apply_viewmodel_shader(weapon)
 	arm_l.visible = f == &"heavy"
+
+
+## Attaches any custom weapon/shield Node3D (e.g., Phase 6 multi-material PBR weapons) to the
+## right-hand socket and automatically applies `viewmodel_depth.gdshader` recursively.
+func set_weapon(custom_weapon: Node3D, family_name: StringName = &"custom") -> void:
+	_ensure_built()
+	if weapon != null and weapon != custom_weapon:
+		weapon.queue_free()
+		weapon = null
+	family = family_name if custom_weapon != null else &""
+	weapon = custom_weapon
+	if weapon != null:
+		var sock := arm_r.get_node("Socket") as Node3D
+		if weapon.get_parent() != sock:
+			if weapon.get_parent() != null:
+				weapon.get_parent().remove_child(weapon)
+			sock.add_child(weapon)
+		apply_viewmodel_shader(weapon)
+	arm_l.visible = family == &"heavy" and weapon != null and weapon.get_node_or_null("GripL") != null
+
+
+## Unified equip helper accepting either a weapon family StringName/String or a custom Node3D mesh.
+func equip(weapon_or_family: Variant, family_name: StringName = &"") -> void:
+	if weapon_or_family == null:
+		set_family(&"")
+	elif weapon_or_family is Node3D:
+		set_weapon(weapon_or_family as Node3D, family_name if family_name != &"" else &"custom")
+	else:
+		set_family(StringName(String(weapon_or_family)))
 
 
 func set_shown(on: bool) -> void:
 	enabled = on
-	if _layer:
-		_layer.visible = on
-	if viewport:
-		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
+	visible = on
+	if anchor != null:
+		anchor.visible = on
 
 
-static func _screen_size() -> Vector2i:
-	var ml := Engine.get_main_loop() as SceneTree
-	var s := ml.root.size if ml and ml.root else Vector2i(1600, 900)
-	return Vector2i(maxi(s.x, 16), maxi(s.y, 16))
+func set_visible_mode(on: bool) -> void:
+	set_shown(on)
 
 
-## Places the viewmodel for this frame: follows `main_cam`, poses the arm from the FSM / animator state.
+## Adds mouse/stick look inertia lag impulse (pixels/radians delta, x=yaw, y=pitch).
+func add_look_impulse(look_delta: Vector2) -> void:
+	if not look_sway_enabled or sway_strength <= 0.0001:
+		return
+	var s := sway_strength
+	_sway_target.x = clampf(_sway_target.x - look_delta.x * 0.0018 * s, -SWAY_MAX_POS.x, SWAY_MAX_POS.x)
+	_sway_target.y = clampf(_sway_target.y + look_delta.y * 0.0015 * s, -SWAY_MAX_POS.y, SWAY_MAX_POS.y)
+	_sway_rot_target.y = clampf(_sway_rot_target.y - look_delta.x * 0.0022 * s, -SWAY_MAX_ROT.y, SWAY_MAX_ROT.y)
+	_sway_rot_target.x = clampf(_sway_rot_target.x - look_delta.y * 0.0018 * s, -SWAY_MAX_ROT.x, SWAY_MAX_ROT.x)
+	_sway_rot_target.z = clampf(_sway_rot_target.z + look_delta.x * 0.0020 * s, -SWAY_MAX_ROT.z, SWAY_MAX_ROT.z)
+
+
+## Injects a damped spring recoil kick in anchor space (position + optional euler rotation).
+func add_recoil(kick_pos: Vector3, kick_rot: Vector3 = Vector3.ZERO) -> void:
+	_recoil_vel += kick_pos * 10.0
+	_recoil_rot_vel += kick_rot * 10.0
+
+
+## Convenience combat feel impulse for weapon swings (Phase 5/6).
+func trigger_swing_impulse(dir: StringName = &"right", heavy: bool = false) -> void:
+	var mag := 1.45 if heavy else 0.85
+	match dir:
+		&"left":
+			add_recoil(Vector3(0.04, -0.02, 0.06) * mag, Vector3(-0.04, 0.08, -0.06) * mag)
+		&"overhead":
+			add_recoil(Vector3(0.0, -0.08, 0.07) * mag, Vector3(-0.12, 0.0, 0.0) * mag)
+		&"thrust":
+			add_recoil(Vector3(0.0, 0.01, -0.09) * mag, Vector3(0.03, 0.0, 0.0) * mag)
+		_:
+			add_recoil(Vector3(-0.04, -0.02, 0.06) * mag, Vector3(-0.04, -0.08, 0.06) * mag)
+
+
+## Convenience combat feel impulse when blocking/parrying an incoming strike.
+func trigger_block_impact(strength: float = 1.0) -> void:
+	var k := clampf(strength, 0.2, 2.5)
+	add_recoil(Vector3(0.02, -0.03, 0.11) * k, Vector3(0.10, -0.05, 0.08) * k)
+
+
+func reset_springs() -> void:
+	sway_offset = Vector3.ZERO
+	sway_rot = Vector3.ZERO
+	_sway_target = Vector3.ZERO
+	_sway_rot_target = Vector3.ZERO
+	recoil_offset = Vector3.ZERO
+	recoil_rot = Vector3.ZERO
+	_recoil_vel = Vector3.ZERO
+	_recoil_rot_vel = Vector3.ZERO
+	_has_prev_cam = false
+
+
+func _step_springs(main_cam: Camera3D, dt: float) -> void:
+	if dt <= 0.0:
+		return
+	var safe_dt := minf(dt, 0.05)
+	if look_sway_enabled and main_cam != null and main_cam.is_inside_tree():
+		var cur_basis := main_cam.global_transform.basis.orthonormalized()
+		if _has_prev_cam:
+			var rel := _prev_cam_basis.inverse() * cur_basis
+			var euler := rel.get_euler()
+			# Angular velocity derived from camera rotation delta feeds subtle weapon inertia lag.
+			var s := sway_strength
+			_sway_target.x = clampf(_sway_target.x - euler.y * 0.22 * s, -SWAY_MAX_POS.x, SWAY_MAX_POS.x)
+			_sway_target.y = clampf(_sway_target.y + euler.x * 0.18 * s, -SWAY_MAX_POS.y, SWAY_MAX_POS.y)
+			_sway_rot_target.y = clampf(_sway_rot_target.y - euler.y * 0.26 * s, -SWAY_MAX_ROT.y, SWAY_MAX_ROT.y)
+			_sway_rot_target.x = clampf(_sway_rot_target.x - euler.x * 0.20 * s, -SWAY_MAX_ROT.x, SWAY_MAX_ROT.x)
+			_sway_rot_target.z = clampf(_sway_rot_target.z + euler.y * 0.24 * s, -SWAY_MAX_ROT.z, SWAY_MAX_ROT.z)
+		_prev_cam_basis = cur_basis
+		_has_prev_cam = true
+
+	var decay := exp(-12.0 * safe_dt)
+	_sway_target *= decay
+	_sway_rot_target *= decay
+	var k_sway := 1.0 - exp(-18.0 * safe_dt)
+	sway_offset = sway_offset.lerp(_sway_target, k_sway)
+	sway_rot = sway_rot.lerp(_sway_rot_target, k_sway)
+
+	# Critically-damped harmonic recoil spring (stiffness=160, damping=22)
+	const STIFFNESS := 160.0
+	const DAMPING := 22.0
+	var acc := -recoil_offset * STIFFNESS - _recoil_vel * DAMPING
+	_recoil_vel += acc * safe_dt
+	recoil_offset += _recoil_vel * safe_dt
+	recoil_offset = recoil_offset.clamp(-RECOIL_MAX_POS, RECOIL_MAX_POS)
+	if recoil_offset.length_squared() < 1e-7 and _recoil_vel.length_squared() < 1e-7:
+		recoil_offset = Vector3.ZERO
+		_recoil_vel = Vector3.ZERO
+
+	var racc := -recoil_rot * STIFFNESS - _recoil_rot_vel * DAMPING
+	_recoil_rot_vel += racc * safe_dt
+	recoil_rot += _recoil_rot_vel * safe_dt
+	recoil_rot = recoil_rot.clamp(-RECOIL_MAX_ROT, RECOIL_MAX_ROT)
+	if recoil_rot.length_squared() < 1e-7 and _recoil_rot_vel.length_squared() < 1e-7:
+		recoil_rot = Vector3.ZERO
+		_recoil_rot_vel = Vector3.ZERO
+
+
+## Places the viewmodel for this frame: follows `main_cam`, steps inertia/recoil springs, and poses
+## the arm from the FSM / animator state.
 func update(main_cam: Camera3D, dt: float) -> void:
+	_ensure_built()
 	if camera == null or not enabled:
 		return
-	var sz := _screen_size()
-	if viewport.size != sz:
-		viewport.size = sz
-	camera.global_transform = main_cam.global_transform
-	var target := _target()
-	var fsm: ActionFSM = player.fsm
-	var exact := fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE
-	var k := 1.0 if exact else 1.0 - exp(-16.0 * dt)
+	if main_cam != null:
+		attached_camera = main_cam
+		if camera.current:
+			camera.clear_current(false)
+			if main_cam.is_inside_tree() and main_cam.get_viewport() != null and main_cam.get_viewport().get_camera_3d() == null:
+				main_cam.make_current()
+		if get_parent() == main_cam:
+			transform = Transform3D.IDENTITY
+		elif is_inside_tree() and main_cam.is_inside_tree():
+			global_transform = main_cam.global_transform
+		camera.transform = Transform3D.IDENTITY
+	_step_springs(main_cam, dt)
+	update_pose(dt)
+
+
+## Evaluates and applies the viewmodel arm/weapon pose (can also be driven standalone with an
+## optional `pose_override` dictionary `{grip: Vector3, blade: Vector3}`).
+func update_pose(dt: float, pose_override: Dictionary = {}) -> void:
+	_ensure_built()
+	if anchor == null or arm_r == null:
+		return
+	var target: Dictionary
+	var exact := false
+	if not pose_override.is_empty():
+		target = pose_override
+	elif player != null and player.get("fsm") != null:
+		target = _target()
+		var fsm: ActionFSM = player.fsm
+		exact = fsm.is_attack() or fsm.state == ActionFSM.State.SHOVE
+	else:
+		target = (POSES[&"ready"] as Dictionary).duplicate()
+		if family == &"heavy":
+			target.grip = (target.grip as Vector3) + HEAVY_OFF
+
+	var k := 1.0 if (exact or dt <= 0.0) else (1.0 - exp(-16.0 * dt))
 	for key in [&"grip", &"blade"]:
-		var a: Vector3 = _cur[key]
+		var a: Vector3 = _cur.get(key, target[key])
 		var b: Vector3 = target[key]
 		_cur[key] = b if k >= 1.0 else (a.lerp(b, k) if key == &"grip" else a.slerp(b.normalized(), k).normalized())
+
 	var grip: Vector3 = _cur.grip
 	# Walking: a small figure-eight bob, like Minecraft's hand.
-	var anim: RigAnimator = player.anim
-	var bob := anim.gait_w * (0.5 + 0.5 * anim.run_w)
-	grip += Vector3(sin(anim.phase) * 0.035, -absf(cos(anim.phase)) * 0.045, 0.0) * bob
-	grip += Vector3(0, sin(anim.t * 1.6) * 0.006, 0)
-	_place(arm_r, grip, _cur.blade, SHOULDER_R)
-	if family == &"heavy" and weapon:
-		var gl := (weapon.get_node("GripL") as Node3D)
-		var gl_anchor := anchor.global_transform.affine_inverse() * gl.global_position
-		_place(arm_l, gl_anchor, _cur.blade, SHOULDER_L, false)
+	if player != null and player.get("anim") != null:
+		var anim: RigAnimator = player.anim
+		var bob := anim.gait_w * (0.5 + 0.5 * anim.run_w)
+		grip += Vector3(sin(anim.phase) * 0.035, -absf(cos(anim.phase)) * 0.045, 0.0) * bob
+		grip += Vector3(0, sin(anim.t * 1.6) * 0.006, 0)
+
+	# Apply damped mouse-look inertia lag and recoil kick
+	grip += sway_offset + recoil_offset
+	var blade_dir: Vector3 = (_cur.blade as Vector3).normalized()
+	var total_rot := sway_rot + recoil_rot
+	if total_rot.length_squared() > 1e-8:
+		blade_dir = (Basis.from_euler(total_rot) * blade_dir).normalized()
+
+	_place(arm_r, grip, blade_dir, SHOULDER_R)
+	if family == &"heavy" and weapon != null:
+		var gl := weapon.get_node_or_null("GripL") as Node3D
+		if gl != null:
+			var gl_anchor := anchor.global_transform.affine_inverse() * gl.global_position if anchor.is_inside_tree() else (arm_r.transform * (arm_r.get_node("Socket") as Node3D).transform * weapon.transform * gl.position)
+			_place(arm_l, gl_anchor, blade_dir, SHOULDER_L, false)
 
 
 ## The pose the FSM asks for (anchor space).
@@ -315,17 +622,19 @@ func _place(arm: Node3D, grip: Vector3, blade: Vector3, shoulder: Vector3, holds
 ## Screen coverage of the viewmodel (fraction of the screen, 0..1) rasterised on a coarse grid from the
 ## real mesh triangles: the test of "the weapon at rest does not fill the view".
 func coverage(grid := Vector2i(160, 90), aspect := 16.0 / 9.0) -> Dictionary:
+	_ensure_built()
 	var cells := PackedByteArray()
 	cells.resize(grid.x * grid.y)
-	var inv := camera.global_transform.affine_inverse()
+	var in_tree := camera.is_inside_tree()
+	var inv := camera.global_transform.affine_inverse() if in_tree else Transform3D.IDENTITY
 	var ty := tan(deg_to_rad(camera.fov) * 0.5)
 	var tx := ty * aspect
-	var tris := _triangles(anchor)
+	var tris := _triangles(anchor, anchor.transform)
 	for tri: Array in tris:
 		var pts := PackedVector2Array()
 		var behind := false
 		for wp: Vector3 in tri:
-			var c := inv * wp
+			var c := (inv * wp) if in_tree else wp
 			if c.z > -0.001:
 				behind = true
 				break
@@ -359,14 +668,23 @@ static func covered(cov: Dictionary, ndc: Vector2) -> bool:
 	return (cov.cells as PackedByteArray)[gy * g.x + gx] == 1
 
 
-func _triangles(n: Node) -> Array:
+func _triangles(n: Node, local_xf := Transform3D.IDENTITY) -> Array:
 	var out := []
+	var in_tree := camera != null and camera.is_inside_tree()
 	for c in n.get_children():
-		if c is MeshInstance3D and (c as MeshInstance3D).is_visible_in_tree():
+		if not (c is Node3D):
+			continue
+		var c3 := c as Node3D
+		if not c3.visible:
+			continue
+		var c_xf := local_xf * c3.transform
+		if c is MeshInstance3D:
 			var mi := c as MeshInstance3D
-			var f := mi.mesh.get_faces()
-			var xf := mi.global_transform
-			for i in range(0, f.size(), 3):
-				out.append([xf * f[i], xf * f[i + 1], xf * f[i + 2]])
-		out.append_array(_triangles(c))
+			var vis := mi.is_visible_in_tree() if in_tree else true
+			if vis and mi.mesh != null:
+				var f := mi.mesh.get_faces()
+				var xf := mi.global_transform if in_tree else c_xf
+				for i in range(0, f.size(), 3):
+					out.append([xf * f[i], xf * f[i + 1], xf * f[i + 2]])
+		out.append_array(_triangles(c, c_xf))
 	return out
