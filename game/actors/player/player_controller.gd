@@ -39,10 +39,15 @@ const FP_FOV := 68.0
 const TP_FOV := 72.0
 const TP_FOV_OFFSET := TP_FOV - FP_FOV
 const YIELD_HOLD := 1.0
-const BOB_FREQ_WALK := 9.0
-const BOB_FREQ_SPRINT := 12.5
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
+const FOOT_PLANT_DIP_Y := 0.008
+const STRAFE_TILT_MAX_DEG := 1.5
+const SPRINT_FOV_BOOST_DEG := 4.0
+const TP_FOLLOW_HORIZ_RATE := 16.0
+const TP_FOLLOW_VERT_RATE := 10.5
+const TP_RECOVER_RATE := 6.5
+const TP_SHOULDER_AIM_MULT := 1.15
 
 var actor: RigActor
 var source: CommandSource
@@ -57,27 +62,39 @@ var cam_pitch := 0.0
 var tp_distance := 2.6
 var tp_shoulder := 0.38
 var tp_height := 1.35
-var cam_hit_distance := 0.0       # 3rd person: how far the camera actually is (after collision)
+var cam_hit_distance := 0.0       # 3rd person: actual camera distance after collision + smooth recovery
+var tp_target_distance := 2.6     # 3rd person: raw target distance before spring recovery
 var mouse_sensitivity := 1.0      # ClientPrefsStore input.mouse_sensitivity (0.2..4.0)
 var invert_y := false             # ClientPrefsStore input.invert_y
 var fov_deg := FP_FOV             # ClientPrefsStore camera.fov_deg (55..110)
 var head_bob := 0.5               # effective head bob scale (0 when motion_reduction is true)
 var motion_reduction := false     # ClientPrefsStore accessibility.motion_reduction
 var head_bob_offset := Vector3.ZERO
+var cam_roll_rad := 0.0           # damped strafe camera roll tilt (±1.5 deg, 0 under motion_reduction)
+var current_fov_offset := 0.0     # damped sprint FOV breathe (+4.0 deg on sprint, 0 under motion_reduction)
+var landing_dip_offset := 0.0     # damped landing camera dip driven by RigActor.landing_dip
+var last_footstep_seen := 0       # last RigAnimator.footstep_seq coupled to camera sway
 var spell_radial_active := false  # per-slot hold-or-toggle state for spell_radial
 var input_enabled := true
 var camera_override := false      # tools place the camera themselves
 var cameras := true               # false: a headless input source (no camera / viewmodel)
 var hosted := false               # a host calls poll() in its fixed order; else _physics_process does
-var vm: ViewModel                 # the 1st-person arm and weapon (its own camera and FOV)
+var vm: ViewModel                 # the 1st-person arm and weapon (single-pass ViewModel)
 var _cam_root: Node3D
 var _prev := {}
 var _raw_hold_prev := {}
 var _sent := {}
 var _yield_t := 0.0
 var _heavy_hold_t := 0.0
-var _bob_phase := 0.0
 var _weapon_seen: Node3D
+var _tp_pivot_pos := Vector3.ZERO
+var _tp_pivot_init := false
+var _tp_smooth_dist := 2.6
+var _tp_shoulder_cur := 0.38
+var _tp_probe_shape: SphereShape3D
+var _tp_probe_query: PhysicsShapeQueryParameters3D
+var _last_swing_id_seen := 0
+var _block_stun_prev := 0.0
 
 
 ## Binds this controller to an actor: `bus` = null executes commands directly on the actor (single
@@ -135,10 +152,19 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	fov_deg = clampf(float(prefs_store.get_pref(slot, "camera.fov_deg")), 55.0, 110.0)
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
-	if head_bob <= 0.0:
+	if motion_reduction or head_bob <= 0.0:
 		head_bob_offset = Vector3.ZERO
+		cam_roll_rad = 0.0
+		landing_dip_offset = 0.0
+	if motion_reduction:
+		current_fov_offset = 0.0
+	if vm != null:
+		vm.look_sway_enabled = not motion_reduction
+		vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * head_bob, 0.0, 1.2)
+		if motion_reduction:
+			vm.reset_springs()
 	if cam != null:
-		cam.fov = fov_deg if view == &"fp" else (fov_deg + TP_FOV_OFFSET)
+		cam.fov = _effective_cam_fov()
 	if input_binder != null:
 		for aid: String in input_binder.toggleable_hold_actions:
 			var want_toggle := bool(prefs_store.get_pref(slot, "input.toggle_" + aid))
@@ -148,17 +174,34 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 			input_binder.sync_from_client_prefs(slot, prefs_store)
 
 
+func _effective_cam_fov() -> float:
+	var base := fov_deg if view == &"fp" else (fov_deg + TP_FOV_OFFSET)
+	return clampf(base + current_fov_offset, 50.0, 120.0)
+
+
 func _setup_cameras() -> void:
 	vm = ViewModel.new(actor, actor.rig.desc, actor._mat, actor._glow)
 	add_child(vm)
 	vm.set_family(actor.family)
+	vm.look_sway_enabled = not motion_reduction
+	vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * effective_head_bob(), 0.0, 1.2)
 	actor.rig.set_part_layers(FP_HIDE_PARTS, FP_HIDE_LAYER)
+	RigParts.set_craft_layers(actor.rig, FP_HIDE_PARTS, FP_HIDE_LAYER)
+	_tp_probe_shape = SphereShape3D.new()
+	_tp_probe_shape.radius = 0.16
+	_tp_probe_query = PhysicsShapeQueryParameters3D.new()
+	_tp_probe_query.shape = _tp_probe_shape
+	_tp_probe_query.collision_mask = 1 | RigActor.ACTOR_LAYER
+	_tp_smooth_dist = tp_distance
+	tp_target_distance = tp_distance
+	_tp_shoulder_cur = tp_shoulder
+	_tp_pivot_init = false
 	_cam_root = Node3D.new()
 	_cam_root.name = "PlayerCamera"
 	_cam_root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_cam_root)
 	cam = Camera3D.new()
-	cam.fov = fov_deg
+	cam.fov = _effective_cam_fov()
 	cam.near = 0.03
 	cam.far = 400.0
 	_cam_root.add_child(cam)
@@ -241,9 +284,15 @@ func set_view(v: StringName) -> void:
 	# The world-space body swings the same in both views (hits do not depend on the camera); in 1st person
 	# the player sees the ViewModel instead of the body's arms and weapon.
 	actor.anim.fp = false
-	cam.fov = fov_deg if v == &"fp" else (fov_deg + TP_FOV_OFFSET)
+	if v == &"tp":
+		_tp_pivot_init = false
+		_tp_smooth_dist = tp_distance
+		tp_target_distance = tp_distance
+		_tp_shoulder_cur = tp_shoulder
+		cam_roll_rad = 0.0
+	cam.fov = _effective_cam_fov()
 	cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
-	update_camera()
+	update_camera(0.0)
 	_update_vm(0.0)
 
 
@@ -276,10 +325,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var rel: Vector2 = event.relative
-		var eff_sens := SENS * clampf(mouse_sensitivity, 0.2, 4.0)
+		var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
+		var eff_sens := SENS * sens_scale
 		var y_sign := -1.0 if invert_y else 1.0
 		cam_yaw -= rel.x * eff_sens
 		cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, -1.45, 1.45)
+		if vm != null and view == &"fp" and not motion_reduction:
+			vm.add_look_impulse(rel * sens_scale)
 		if combat != null:
 			combat.mouse(rel)
 		return
@@ -338,26 +390,70 @@ func _physics_process(delta: float) -> void:
 	poll(delta)
 
 
-func _update_head_bob(dt: float) -> void:
+func _update_camera_feel(dt: float) -> void:
+	if actor == null:
+		return
 	var eff := effective_head_bob()
-	if eff <= 0.0001 or actor == null or not actor.is_on_floor() or actor.sitting != &"" or actor.is_down():
+	var reduced := motion_reduction or eff <= 0.0001
+	if reduced:
 		head_bob_offset = Vector3.ZERO
-		return
-	var horiz := Vector2(actor.velocity.x, actor.velocity.z).length()
-	if horiz < 0.15:
-		head_bob_offset = head_bob_offset.move_toward(Vector3.ZERO, dt * 0.25)
-		if head_bob_offset.length() < 0.0005:
-			head_bob_offset = Vector3.ZERO
-		return
-	var sprint_ratio := clampf((horiz - 2.6) / 2.2, 0.0, 1.0)
-	var freq := lerpf(BOB_FREQ_WALK, BOB_FREQ_SPRINT, sprint_ratio)
-	_bob_phase = fmod(_bob_phase + dt * freq, TAU)
-	var amp := clampf(horiz / 3.0, 0.0, 1.25) * eff
-	head_bob_offset = Vector3(
-		cos(_bob_phase) * BOB_AMP_X * amp,
-		absf(sin(_bob_phase)) * BOB_AMP_Y * amp,
-		0.0
-	)
+		cam_roll_rad = 0.0
+		landing_dip_offset = 0.0
+	else:
+		# 1. Footstep-coupled figure-8 sway driven directly by RigAnimator's live gait phase & foot plants.
+		var anim := actor.anim
+		var horiz := Vector2(actor.velocity.x, actor.velocity.z).length()
+		var gw := anim.gait_w if anim != null else 0.0
+		if not actor.is_on_floor() or actor.sitting != &"" or actor.is_down() or horiz < 0.12 or gw < 0.05:
+			head_bob_offset = head_bob_offset.lerp(Vector3.ZERO, 1.0 - exp(-12.0 * dt))
+			if head_bob_offset.length() < 0.0004:
+				head_bob_offset = Vector3.ZERO
+		else:
+			var gp := anim.get_gait_phase()
+			var pulse := anim.foot_plant_pulse
+			last_footstep_seen = anim.footstep_seq
+			var stride_scale := lerpf(1.0, 1.38, actor.sprint_blend) * clampf(gw, 0.0, 1.0) * eff
+			var target_bob := Vector3(
+				sin(gp) * BOB_AMP_X * stride_scale,
+				(0.5 * (cos(2.0 * gp - 0.35) - 1.0) * BOB_AMP_Y - pulse * FOOT_PLANT_DIP_Y) * stride_scale,
+				0.0
+			)
+			head_bob_offset = head_bob_offset.lerp(target_bob, 1.0 - exp(-18.0 * dt))
+
+		# 2. Subtle damped strafe camera roll tilt (±1.5 deg).
+		var right := Vector3(cos(cam_yaw), 0.0, -sin(cam_yaw))
+		var lateral := actor.velocity.dot(right)
+		var strafe_norm := clampf(lateral / maxf(RigActor.WALK, 0.1), -1.0, 1.0) if (actor.sitting == &"" and not actor.is_down()) else 0.0
+		var tilt_scale := clampf(0.4 + 0.6 * eff, 0.0, 1.0)
+		var target_roll := -strafe_norm * deg_to_rad(STRAFE_TILT_MAX_DEG) * tilt_scale
+		cam_roll_rad = lerpf(cam_roll_rad, target_roll, 1.0 - exp(-10.0 * dt))
+		if absf(cam_roll_rad) < 0.0002 and absf(target_roll) < 0.0002:
+			cam_roll_rad = 0.0
+
+		# 3. Landing dip spring driven by RigActor.landing_dip.
+		var dip_scale := clampf(0.4 + 0.6 * eff, 0.0, 1.0)
+		landing_dip_offset = actor.landing_dip * dip_scale
+
+	# 4. Gentle sprint FOV breathe (+4.0 deg damped shift on sprint, zeroed under motion_reduction).
+	var horiz_spd := Vector2(actor.velocity.x, actor.velocity.z).length()
+	var sprint_ratio := actor.sprint_blend * clampf((horiz_spd - 2.0) / maxf(RigActor.SPRINT - 2.0, 0.5), 0.0, 1.0)
+	var target_fov_off := 0.0 if motion_reduction else (SPRINT_FOV_BOOST_DEG * sprint_ratio)
+	current_fov_offset = lerpf(current_fov_offset, target_fov_off, 1.0 - exp(-7.5 * dt))
+	if absf(current_fov_offset) < 0.005 and absf(target_fov_off) < 0.005:
+		current_fov_offset = 0.0
+	if cam != null:
+		cam.fov = _effective_cam_fov()
+
+	# 5. ViewModel combat swing & block recoil hooks (1st person, respects motion_reduction).
+	if vm != null and actor.fsm != null:
+		var fsm := actor.fsm
+		if fsm.swing_id != _last_swing_id_seen:
+			_last_swing_id_seen = fsm.swing_id
+			if view == &"fp" and not motion_reduction and fsm.is_attack():
+				vm.trigger_swing_impulse(fsm.dir, fsm.heavy)
+		if fsm.block_stun > _block_stun_prev + 0.01 and view == &"fp" and not motion_reduction:
+			vm.trigger_block_impact(1.0)
+		_block_stun_prev = fsm.block_stun
 
 
 ## Reads this frame's input and sends the commands (hosts call this before flushing the bus).
@@ -368,10 +464,13 @@ func poll(dt: float) -> void:
 	var lx := _strength(&"look_right") - _strength(&"look_left")
 	var ly := _strength(&"look_down") - _strength(&"look_up")
 	if absf(lx) > 0.001 or absf(ly) > 0.001:
-		var look_scale := LOOK_ACTION_SPEED * clampf(mouse_sensitivity, 0.2, 4.0) * dt
+		var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
+		var look_scale := LOOK_ACTION_SPEED * sens_scale * dt
 		var y_sign := -1.0 if invert_y else 1.0
 		cam_yaw -= lx * look_scale
 		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, -1.45, 1.45)
+		if vm != null and view == &"fp" and not motion_reduction:
+			vm.add_look_impulse(Vector2(lx, ly) * 18.0 * sens_scale)
 		if combat != null:
 			combat.mouse(Vector2(lx, ly) * 18.0)
 
@@ -458,51 +557,96 @@ func poll(dt: float) -> void:
 		rate = 10.0
 	var pitch := cam_pitch if (view == &"fp" or fighting) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
-	_update_head_bob(dt)
+	_update_camera_feel(dt)
 
 
 func _process(delta: float) -> void:
 	if actor == null or not is_instance_valid(actor):
 		return
-	update_camera()
+	update_camera(delta)
 	_update_vm(delta)
 
 
-## Places the camera: the eye (1st person), or an orbit behind the shoulder pulled in by walls (3rd).
-func update_camera() -> void:
+## Places the camera: footstep-coupled eye (1st person), or smooth over-the-shoulder orbit with
+## anti-popping collision pull-in and damped spring recovery (3rd person).
+func update_camera(dt: float = -1.0) -> void:
 	if cam == null or not actor.is_inside_tree() or camera_override:
 		return
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0))
+	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
+	eff_dt = clampf(eff_dt, 0.0, 0.05)
 	var body := actor.get_global_transform_interpolated() if Engine.is_in_physics_frame() == false else actor.global_transform
 	if view == &"fp":
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
 		# and every swing would pass a hand's width from the lens and fill the screen.
+		var cb_fp := Basis.from_euler(Vector3(cam_pitch, cam_yaw, cam_roll_rad))
 		var head: Node3D = actor.rig.bones[&"head"]
 		var eye := head.global_transform * FP_EYE
-		if head_bob_offset != Vector3.ZERO:
-			eye += cb.x * head_bob_offset.x + cb.y * head_bob_offset.y
-		_cam_root.global_transform = Transform3D(cb, eye)
+		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
+			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
+		_cam_root.global_transform = Transform3D(cb_fp, eye)
 		cam.position = Vector3.ZERO
+		cam.fov = _effective_cam_fov()
 		cam_hit_distance = 0.0
 		return
-	var pivot := body.origin + Vector3(0, tp_height + actor.step_smooth, 0) + cb.x * tp_shoulder
-	var want := cb.z * tp_distance
-	var dist := tp_distance
+
+	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
+	var f := actor.fsm
+	var aiming := f != null and (f.is_attack() or f.state in [ActionFSM.State.BLOCK, ActionFSM.State.SHOVE])
+	var want_shoulder := tp_shoulder * (TP_SHOULDER_AIM_MULT if aiming else 1.0)
+	_tp_shoulder_cur = want_shoulder if (not _tp_pivot_init or eff_dt <= 0.0) else lerpf(_tp_shoulder_cur, want_shoulder, 1.0 - exp(-10.0 * eff_dt))
+
+	# Smooth horizontal follow damping + gentle vertical step/slope smoothing (eliminates terrain bump jitter).
+	var target_base := body.origin + Vector3(0.0, tp_height + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	if not _tp_pivot_init or target_base.distance_to(_tp_pivot_pos) > 2.5 or eff_dt <= 0.0:
+		_tp_pivot_pos = target_base
+		_tp_pivot_init = true
+	else:
+		var kh := 1.0 - exp(-TP_FOLLOW_HORIZ_RATE * eff_dt)
+		var kv := 1.0 - exp(-TP_FOLLOW_VERT_RATE * eff_dt)
+		_tp_pivot_pos.x = lerpf(_tp_pivot_pos.x, target_base.x, kh)
+		_tp_pivot_pos.z = lerpf(_tp_pivot_pos.z, target_base.z, kh)
+		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
+
 	var space := actor.get_world_3d().direct_space_state
-	var sp := SphereShape3D.new()
-	sp.radius = 0.14
-	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = sp
-	q.transform = Transform3D(Basis(), pivot)
-	q.motion = want
-	# The world and other actors' bodies (capsules head to toe) both stop the orbit camera, so it never ends
-	# up inside an NPC's head; our own body is excluded.
-	q.collision_mask = 1 | RigActor.ACTOR_LAYER
-	q.exclude = [actor.get_rid()]
-	var r := space.cast_motion(q)
-	if r.size() == 2 and r[0] < 1.0:
-		dist = maxf(0.25, tp_distance * float(r[0]))
-	cam_hit_distance = dist
+	if _tp_probe_shape == null:
+		_tp_probe_shape = SphereShape3D.new()
+		_tp_probe_shape.radius = 0.16
+	if _tp_probe_query == null:
+		_tp_probe_query = PhysicsShapeQueryParameters3D.new()
+		_tp_probe_query.shape = _tp_probe_shape
+		_tp_probe_query.collision_mask = 1 | RigActor.ACTOR_LAYER
+	_tp_probe_query.exclude = [actor.get_rid()]
+
+	# Keep the over-the-shoulder right offset clear of side walls.
+	var shoulder_vec := cb.x * _tp_shoulder_cur
+	var pivot := _tp_pivot_pos + shoulder_vec
+	if shoulder_vec.length_squared() > 0.0001:
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, _tp_pivot_pos)
+		_tp_probe_query.motion = shoulder_vec
+		var sr := space.cast_motion(_tp_probe_query)
+		if sr.size() == 2 and float(sr[0]) < 1.0:
+			pivot = _tp_pivot_pos + shoulder_vec * maxf(0.0, float(sr[0]) - 0.05)
+
+	# Sphere-cast behind the shoulder against world geometry & other actors' capsules.
+	var want := cb.z * tp_distance
+	var raw_dist := tp_distance
+	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
+	_tp_probe_query.motion = want
+	var r := space.cast_motion(_tp_probe_query)
+	if r.size() == 2 and float(r[0]) < 1.0:
+		raw_dist = maxf(0.25, tp_distance * float(r[0]))
+	tp_target_distance = raw_dist
+
+	# Anti-popping collision pull-in: immediate clamp inward on contact, smooth damped spring recovery outward.
+	if raw_dist <= _tp_smooth_dist or eff_dt <= 0.0:
+		_tp_smooth_dist = raw_dist
+	else:
+		_tp_smooth_dist = lerpf(_tp_smooth_dist, raw_dist, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
+		if absf(raw_dist - _tp_smooth_dist) < 0.002:
+			_tp_smooth_dist = raw_dist
+
+	cam_hit_distance = _tp_smooth_dist
 	_cam_root.global_transform = Transform3D(cb, pivot)
-	cam.position = Vector3(0, 0, dist)
+	cam.position = Vector3(0.0, 0.0, _tp_smooth_dist)
+	cam.fov = _effective_cam_fov()

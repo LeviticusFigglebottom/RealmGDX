@@ -19,6 +19,7 @@ signal died
 signal downed(info: Dictionary)          # 0 hp without dying; info.preview = DefeatRules.preview() for players
 signal noise(kind: StringName, at: Vector3)
 signal executed(cmd: GameCommand)
+signal landed(impact: float, fall_speed: float)
 
 const S := 1.0 / 16.0
 const ACTOR_LAYER := 1 << 1
@@ -34,6 +35,15 @@ const WALK := 2.8
 const SPRINT := 5.0
 const CROUCH := 1.3
 const BACKPEDAL := 0.75
+const GROUND_ACCEL := 10.5      # responsive yet grounded ground acceleration
+const GROUND_DECEL := 14.5      # crisp foot-plant deceleration when stopping or reversing
+const AIR_CONTROL := 3.5        # controllable yet weighty airborne steering
+const SPRINT_RAMP_SEC := 0.35   # smooth ease-in/out duration from walk to full sprint
+const COYOTE_TIME := 0.11       # grace jump window after stepping off a ledge (s)
+const JUMP_BUFFER_TIME := 0.12  # pre-landing jump input buffer window (s)
+const LANDING_ABSORB_SEC := 0.08 # brief horizontal velocity absorption after hard landings (s)
+const SLOPE_MAX_ANGLE_DEG := 48.0
+const FLOOR_SNAP_LEN := 0.35
 const FRONT_ARC_COS := 0.5    # blocks cover a 120 degree front arc (vitals.guard.back_and_flanks)
 const STATE_VERSION := 1      # snapshot / delta encoder version
 const CHAIN_RESET := 1.2      # simple: idle this long and the family's cut chain starts over
@@ -120,6 +130,21 @@ var _pending_react := []      # [local_dir, strength] applied when the hit-stop 
 var _clock := 0.0             # local seconds (damage-share window)
 var _damage_by := {}          # attacker actor_id -> [[clock, dmg], ...]
 var _last_hitter := 0
+# ---- Phase 5 fluid locomotion, landing & damped turning state ----
+var sprint_ramp := 0.0        # linear 0..1 ramp between walk and sprint
+var sprint_blend := 0.0       # smoothstep-eased 0..1 sprint blend
+var coyote_t := 0.0           # remaining ledge coyote time (s)
+var jump_buffer_t := 0.0      # remaining pre-landing jump input buffer (s)
+var landing_impact := 0.0     # last landing severity [0..1] = clampf(fall_speed / 10.0, 0, 1)
+var landing_dip := 0.0        # critically-damped camera/body dip spring (m, <= 0)
+var turn_velocity := 0.0      # angular velocity (rad/s) of critically-damped yaw turning
+var move_bank_rad := 0.0      # subtle lateral banking angle into turns & strafes (rad)
+var torso_lead_rad := 0.0     # subtle torso yaw lead toward target heading during turns (rad)
+var _jumped_this_air := false
+var _peak_fall_speed := 0.0
+var _landing_dip_v := 0.0
+var _landing_absorb_t := 0.0
+var _landing_absorb_k := 0.0
 
 
 func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, weapon_family := &"blade", id := 0) -> void:
@@ -138,8 +163,9 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	add_to_group(&"rig_actors")
 	collision_layer = ACTOR_LAYER
 	collision_mask = 1 | ACTOR_LAYER
-	floor_snap_length = 5.0 * S
-	floor_max_angle = deg_to_rad(50.0)
+	floor_snap_length = FLOOR_SNAP_LEN
+	floor_max_angle = deg_to_rad(SLOPE_MAX_ANGLE_DEG)
+	floor_stop_on_slope = true
 	safe_margin = 0.01
 	_capsule = CapsuleShape3D.new()
 	_capsule.radius = RADIUS
@@ -152,6 +178,7 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	rig.name = "Rig"
 	add_child(rig)
 	rig.build(rig_desc, mat, glow)
+	RigParts.apply_visual_craft(rig, rig_desc)
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
@@ -160,6 +187,20 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	_set_stance(stance, true)
 	face_yaw = rotation.y
 	_prev_yaw = rotation.y
+	turn_velocity = 0.0
+	move_bank_rad = 0.0
+	torso_lead_rad = 0.0
+	sprint_ramp = 0.0
+	sprint_blend = 0.0
+	coyote_t = 0.0
+	jump_buffer_t = 0.0
+	landing_impact = 0.0
+	landing_dip = 0.0
+	_landing_dip_v = 0.0
+	_landing_absorb_t = 0.0
+	_landing_absorb_k = 0.0
+	_peak_fall_speed = 0.0
+	_jumped_this_air = false
 
 
 func set_family(f: StringName) -> void:
@@ -175,13 +216,19 @@ func set_family(f: StringName) -> void:
 	_seg_prev = []
 
 
+## Sets an explicit 3rd-person upper-body weapon-family stance on RigAnimator (Phase 5/6 hook).
+func set_weapon_stance(st: StringName) -> void:
+	if anim != null:
+		anim.set_weapon_stance(st)
+
+
 func set_swim_controller(sc: SwimController) -> void:
 	swim_controller = sc
 	if sc == null:
 		is_swimming = false
 		in_water = false
 		swim_vertical = 0.0
-		floor_snap_length = 5.0 * S
+		floor_snap_length = FLOOR_SNAP_LEN
 
 
 func is_player() -> bool:
@@ -234,6 +281,7 @@ func execute(cmd: GameCommand) -> void:
 				turn_rate = float(a.rate)
 		&"jump":
 			want_jump = true
+			jump_buffer_t = JUMP_BUFFER_TIME
 		&"crouch":
 			want_crouch = bool(a.get("on", false))
 		&"sit":
@@ -381,9 +429,16 @@ func _move(dt: float) -> void:
 	_crouch(want_crouch and not is_down() and not is_swimming)
 	var sm := CombatRules.stance_mods(stance)
 	var fwd := global_transform.basis.z
-	var md := move_dir.normalized()
+	var md := move_dir.normalized() if move_dir.length_squared() > 0.0001 else Vector3.ZERO
 	var forwardish := md.dot(fwd) > 0.3
-	move_speed = CROUCH if crouched else (SPRINT if sprint and forwardish and not crouched and not vitals.is_winded() else WALK)
+	var can_sprint := sprint and forwardish and not crouched and not vitals.is_winded() and not is_down() and sitting == &"" and move_dir.length_squared() > 0.01
+	if can_sprint:
+		sprint_ramp = minf(1.0, sprint_ramp + dt / SPRINT_RAMP_SEC)
+	else:
+		var dec_t := SPRINT_RAMP_SEC * (0.55 if (crouched or move_dir.length_squared() <= 0.01) else 0.75)
+		sprint_ramp = maxf(0.0, sprint_ramp - dt / maxf(dec_t, 0.01))
+	sprint_blend = sprint_ramp * sprint_ramp * (3.0 - 2.0 * sprint_ramp)
+	move_speed = CROUCH if crouched else lerpf(WALK, SPRINT, sprint_blend)
 	if md.dot(fwd) < -0.3:
 		move_speed *= BACKPEDAL
 	if fsm.is_attack() or fsm.state == ActionFSM.State.BLOCK or anim.ready:
@@ -401,13 +456,37 @@ func _move(dt: float) -> void:
 		busy_slow = 0.6
 	if sitting != &"":
 		busy_slow = 0.0
+	if _landing_absorb_t > 0.0:
+		var absorb_w := clampf(_landing_absorb_t / LANDING_ABSORB_SEC, 0.0, 1.0)
+		busy_slow *= lerpf(1.0, 1.0 - 0.28 * _landing_absorb_k, absorb_w)
+		_landing_absorb_t = maxf(0.0, _landing_absorb_t - dt)
 	var want := move_dir * move_speed * busy_slow
 	# Dodge: a quick hop along the chosen direction, decaying.
 	if fsm.state == ActionFSM.State.DODGE:
 		want = _dodge_v * (1.0 - clampf(fsm.state_t / 0.42, 0.0, 1.0)) * 1.6
-	var accel := 14.0 if on_floor else 3.0
-	velocity.x = lerpf(velocity.x, want.x, 1.0 - exp(-accel * dt)) + knock.x
-	velocity.z = lerpf(velocity.z, want.z, 1.0 - exp(-accel * dt)) + knock.z
+	# Distinct ground accel vs crisp foot-plant decel vs weighty air control.
+	var accel := AIR_CONTROL
+	if on_floor:
+		if fsm.state == ActionFSM.State.DODGE:
+			accel = GROUND_DECEL
+		else:
+			var cur_h := Vector2(velocity.x, velocity.z)
+			var want_h := Vector2(want.x, want.z)
+			var cur_len := cur_h.length()
+			var want_len := want_h.length()
+			var braking := want_len < 0.01 or want_len < cur_len - 0.05
+			if not braking and cur_len > 0.2 and want_len > 0.01:
+				if cur_h.normalized().dot(want_h.normalized()) < 0.0:
+					braking = true
+			accel = GROUND_DECEL if braking else GROUND_ACCEL
+	var blend_k := 1.0 - exp(-accel * dt)
+	velocity.x = lerpf(velocity.x, want.x, blend_k)
+	velocity.z = lerpf(velocity.z, want.z, blend_k)
+	if on_floor and want.length_squared() < 0.0001 and Vector2(velocity.x, velocity.z).length() < 0.025:
+		velocity.x = 0.0
+		velocity.z = 0.0
+	velocity.x += knock.x
+	velocity.z += knock.z
 	knock *= exp(-8.0 * dt)
 	if knock.length() < 0.02:
 		knock = Vector3.ZERO
@@ -419,14 +498,31 @@ func _move(dt: float) -> void:
 	is_swimming = bool(swim_info.get("swimming", false))
 	if is_swimming:
 		floor_snap_length = 0.0
+		coyote_t = 0.0
+		jump_buffer_t = 0.0
+		_jumped_this_air = false
+		_peak_fall_speed = 0.0
 	else:
-		floor_snap_length = 5.0 * S
+		floor_snap_length = FLOOR_SNAP_LEN
+		if want_jump:
+			jump_buffer_t = maxf(jump_buffer_t, JUMP_BUFFER_TIME)
 		if on_floor:
-			if want_jump and not crouched and not is_down() and sitting == &"" and not yielded:
-				velocity.y = JUMP_V
-				noise.emit(&"jump", global_position)
+			coyote_t = COYOTE_TIME
+			_jumped_this_air = false
 		else:
+			coyote_t = maxf(0.0, coyote_t - dt)
+		var can_jump := (on_floor or (coyote_t > 0.0 and not _jumped_this_air)) and not crouched and not is_down() and sitting == &"" and not yielded
+		if jump_buffer_t > 0.0 and can_jump:
+			velocity.y = JUMP_V
+			coyote_t = 0.0
+			jump_buffer_t = 0.0
+			_jumped_this_air = true
+			_peak_fall_speed = 0.0
+			noise.emit(&"jump", global_position)
+		elif not on_floor:
 			velocity.y = maxf(velocity.y - GRAVITY * dt, -MAX_FALL)
+			_peak_fall_speed = maxf(_peak_fall_speed, maxf(0.0, -velocity.y))
+		jump_buffer_t = maxf(0.0, jump_buffer_t - dt)
 	want_jump = false
 	var before := global_position
 	var was_floor := on_floor
@@ -442,20 +538,74 @@ func _move(dt: float) -> void:
 		if is_on_wall() and bool(swim_info.get("near_surface", false)):
 			_step_up(before, want, dt, true)
 	else:
-		_step_up(before, want, dt, was_floor)
-	# Floor snapping down a step: ease the visible body instead of popping.
+		# A 1-tick riser-corner graze while walking on a stair (never jumped, floor right under centre)
+		# stays a ground step rather than a mid-air mantle.
+		var grounded_step := was_floor or (not _jumped_this_air and coyote_t >= COYOTE_TIME - dt * 1.5 and absf(vy_before) < 0.25 and _floor_under_centre())
+		_step_up(before, want, dt, grounded_step)
+	# Floor snapping down a voxel step: ease the visible body instead of popping,
+	# while keeping feet glued smoothly on continuous sculpted rolling slopes.
 	var dy := global_position.y - before.y
-	if was_floor and is_on_floor() and dy < -0.5 * S and dy > -(MAX_STEP + 1) * S:
+	var flat_tread := is_on_floor() and get_floor_normal().y > 0.98
+	if was_floor and flat_tread and dy < -0.5 * S and dy > -(MAX_STEP + 1) * S:
 		step_smooth -= dy
 	step_smooth = clampf(step_smooth, -0.4, 0.4) * exp(-14.0 * dt)
 	rig.position.y = step_smooth
-	if is_on_floor() and not was_floor:
+	if not is_swimming and is_on_floor() and not was_floor:
+		var fall_speed := maxf(_peak_fall_speed, maxf(0.0, -vy_before))
+		landing_impact = clampf(fall_speed / 10.0, 0.0, 1.0)
+		if fall_speed > 1.2:
+			_landing_dip_v -= landing_impact * 2.4
+			_landing_absorb_t = LANDING_ABSORB_SEC
+			_landing_absorb_k = landing_impact
+		_peak_fall_speed = 0.0
+		landed.emit(landing_impact, fall_speed)
 		noise.emit(&"land", global_position)
-	# Turning.
+	elif not is_swimming and not is_on_floor():
+		_peak_fall_speed = maxf(_peak_fall_speed, maxf(0.0, -velocity.y))
+	# Critically-damped landing dip spring (omega=12, zeta=1).
+	if absf(landing_dip) > 0.0001 or absf(_landing_dip_v) > 0.0001:
+		var dip_acc := -144.0 * landing_dip - 24.0 * _landing_dip_v
+		_landing_dip_v += dip_acc * dt
+		landing_dip = clampf(landing_dip + _landing_dip_v * dt, -0.25, 0.08)
+		if absf(landing_dip) < 0.0002 and absf(_landing_dip_v) < 0.0005:
+			landing_dip = 0.0
+			_landing_dip_v = 0.0
+	# Critically-damped angular spring turning (unconditionally stable analytical step).
 	if not is_down() and sitting == &"" and not yielded:
-		rotation.y = rotate_toward(rotation.y, face_yaw, turn_rate * dt)
+		var yaw_err := angle_difference(rotation.y, face_yaw)
+		var omega := clampf(turn_rate * 1.15, 4.0, 48.0)
+		var x := -yaw_err
+		var e := exp(-omega * dt)
+		var c1 := x
+		var c2 := turn_velocity + omega * x
+		var next_x := (c1 + c2 * dt) * e
+		var next_v := (c2 - omega * (c1 + c2 * dt)) * e
+		rotation.y = wrapf(rotation.y + (next_x - x), -PI, PI)
+		turn_velocity = next_v
+		if absf(next_x) < 0.0005 and absf(turn_velocity) < 0.001:
+			rotation.y = wrapf(face_yaw, -PI, PI)
+			turn_velocity = 0.0
+	else:
+		turn_velocity = 0.0
 	_yaw_rate = angle_difference(_prev_yaw, rotation.y) / maxf(dt, 0.0001)
 	_prev_yaw = rotation.y
+	# Subtle strafe & turn banking + torso heading lead.
+	var target_bank := 0.0
+	var target_lead := 0.0
+	if not is_down() and sitting == &"" and not yielded:
+		if is_on_floor():
+			var local_h := global_transform.basis.inverse() * Vector3(velocity.x, 0.0, velocity.z)
+			var strafe_frac := clampf(local_h.x / maxf(WALK, 0.1), -1.0, 1.0)
+			var spd_frac := clampf(Vector2(velocity.x, velocity.z).length() / SPRINT, 0.0, 1.0)
+			var turn_bank := clampf(_yaw_rate * 0.04 * spd_frac, -0.10, 0.10)
+			target_bank = clampf(-strafe_frac * 0.11 - turn_bank, -0.15, 0.15)
+		target_lead = clampf(angle_difference(rotation.y, face_yaw) * 0.35 + clampf(_yaw_rate * 0.03, -0.18, 0.18), -0.26, 0.26)
+	move_bank_rad = lerpf(move_bank_rad, target_bank, 1.0 - exp(-10.0 * dt))
+	if absf(move_bank_rad) < 0.0004 and absf(target_bank) < 0.0004:
+		move_bank_rad = 0.0
+	torso_lead_rad = lerpf(torso_lead_rad, target_lead, 1.0 - exp(-12.0 * dt))
+	if absf(torso_lead_rad) < 0.0004 and absf(target_lead) < 0.0004:
+		torso_lead_rad = 0.0
 	anim.vy = vy_before if not is_on_floor() else velocity.y
 	if is_on_floor() and not was_floor:
 		anim.vy = vy_before
@@ -611,13 +761,17 @@ func _animate(dt: float) -> void:
 	anim.sit = sitting
 	anim.yaw_rate = _yaw_rate if is_on_floor() else 0.0
 	anim.aim_pitch = aim_pitch
+	anim.move_bank_rad = move_bank_rad
+	anim.torso_lead_rad = torso_lead_rad
+	anim.sprint_blend = sprint_blend
+	anim.landing_impact = landing_impact
 	_pose(anim.evaluate(dt))
 
 
 func _pose(pose: Dictionary) -> void:
 	rig.set_pose(pose)
 	# Two-handed weapons: the left hand grips the haft.
-	if family == &"heavy" and weapon and not is_down() and sitting == &"":
+	if family in [&"heavy", &"heavy_2h", &"blade_2h", &"polearm"] and weapon and not is_down() and sitting == &"":
 		var grip := weapon.get_node_or_null("GripL") as Node3D
 		if grip:
 			var torso: Node3D = rig.bones[&"torso"]
@@ -1165,6 +1319,21 @@ func revive(at: Vector3, yaw: float) -> void:
 	swim_vertical = 0.0
 	is_swimming = false
 	in_water = false
+	sprint_ramp = 0.0
+	sprint_blend = 0.0
+	coyote_t = 0.0
+	jump_buffer_t = 0.0
+	landing_impact = 0.0
+	landing_dip = 0.0
+	turn_velocity = 0.0
+	move_bank_rad = 0.0
+	torso_lead_rad = 0.0
+	_jumped_this_air = false
+	_peak_fall_speed = 0.0
+	_landing_dip_v = 0.0
+	_landing_absorb_t = 0.0
+	_landing_absorb_k = 0.0
+	_prev_yaw = yaw
 	_pending_knock = Vector3.ZERO
 	_pending_react = []
 	collision_layer = ACTOR_LAYER
