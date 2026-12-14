@@ -150,6 +150,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var fog_dens := 0.0025
 	var fog_sky_aff := 0.25
 	var fog_scatter := 0.15
+	var fog_aerial := 0.38
 	var vfog_on := false
 	var vfog_dens := 0.0
 	var vfog_albedo := Color("#c8d6e0")
@@ -178,40 +179,42 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 
 		match w_state:
 			"clear":
-				sky_top = Color("#1e5cb2").lerp(sky_tint.darkened(0.32), 0.18)
-				sky_hor = Color("#bce0fa").lerp(sky_tint, 0.25)
+				sky_top = Color("#1f59a8").lerp(sky_tint.darkened(0.30), 0.16)
+				sky_hor = Color("#d8e8f4").lerp(sky_tint, 0.22)
 				gnd_bot = Color("#345026")
 				gnd_hor = Color("#7ca866")
-				sun_col = Color("#fff5dc")
-				sun_energy = 1.78
-				fill_col = Color("#8ec4f2")
-				fill_energy = 0.28
-				amb_energy = 0.68
-				exposure = 1.04
-				glow_int = 0.38
+				sun_col = Color("#fff0d0")
+				sun_energy = 2.05
+				fill_col = Color("#8ec0ec")
+				fill_energy = 0.22
+				amb_energy = 0.50
+				exposure = 1.06
+				glow_int = 0.36
 				glow_bloom = 0.03
 				fog_on = true
-				fog_col = Color("#b8dcf4")
-				fog_dens = 0.0014
-				fog_sky_aff = 0.12
-				fog_scatter = 0.22
+				fog_col = Color("#cfe2f0")
+				fog_dens = 0.00055
+				fog_sky_aff = 0.15
+				fog_scatter = 0.32
+				fog_aerial = 0.45
 			"overcast":
 				sky_top = Color("#4d5a68")
 				sky_hor = Color("#9aa6b0")
 				gnd_bot = Color("#323c30")
 				gnd_hor = Color("#667268")
-				sun_col = Color("#dce4ec")
-				sun_energy = 0.85
+				sun_col = Color("#e2eaf2")
+				sun_energy = 1.05
 				fill_col = Color("#8ea0b2")
-				fill_energy = 0.34
-				amb_energy = 0.62
-				exposure = 0.98
-				glow_int = 0.45
-				glow_bloom = 0.05
+				fill_energy = 0.30
+				amb_energy = 0.52
+				exposure = 1.02
+				glow_int = 0.42
+				glow_bloom = 0.04
 				fog_on = true
-				fog_col = Color("#8d9ba6")
-				fog_dens = 0.0045
-				fog_sky_aff = 0.38
+				fog_col = Color("#94a4b0")
+				fog_dens = 0.0013
+				fog_sky_aff = 0.24
+				fog_aerial = 0.40
 			"fog":
 				if season == "Autumn" or is_golden:
 					# Warm harvest amber mist & low golden sun!
@@ -220,45 +223,47 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 					gnd_bot = Color("#4a3420")
 					gnd_hor = Color("#c88a46")
 					sun_col = Color("#ffba62")
-					sun_energy = 1.38
+					sun_energy = 1.45
 					fill_col = Color("#d89452")
-					fill_energy = 0.32
-					amb_energy = 0.56
-					exposure = 0.99
-					glow_int = 0.68
-					glow_bloom = 0.10
+					fill_energy = 0.28
+					amb_energy = 0.50
+					exposure = 1.01
+					glow_int = 0.62
+					glow_bloom = 0.08
 					fog_on = true
 					fog_col = Color("#dfa664")
-					fog_dens = 0.022
-					fog_sky_aff = 0.62
-					fog_scatter = 0.72
+					fog_dens = 0.011
+					fog_sky_aff = 0.48
+					fog_scatter = 0.68
+					fog_aerial = 0.42
 					vfog_on = true
-					vfog_dens = 0.026
+					vfog_dens = 0.012
 					vfog_albedo = Color("#f0bd78")
 					vfog_emiss = Color("#38210c")
-					vfog_aniso = 0.68
+					vfog_aniso = 0.64
 				else:
 					sky_top = Color("#586876")
 					sky_hor = Color("#bcc8ce")
 					gnd_bot = Color("#34403a")
 					gnd_hor = Color("#7d8e8a")
 					sun_col = Color("#e8ece6")
-					sun_energy = 0.82
+					sun_energy = 0.96
 					fill_col = Color("#9fb2be")
-					fill_energy = 0.32
-					amb_energy = 0.58
-					exposure = 0.98
-					glow_int = 0.52
-					glow_bloom = 0.07
+					fill_energy = 0.28
+					amb_energy = 0.52
+					exposure = 1.00
+					glow_int = 0.48
+					glow_bloom = 0.06
 					fog_on = true
-					fog_col = Color("#b2c0c8")
-					fog_dens = 0.024
-					fog_sky_aff = 0.66
+					fog_col = Color("#b4c4cc")
+					fog_dens = 0.0055
+					fog_sky_aff = 0.42
+					fog_aerial = 0.42
 					vfog_on = true
-					vfog_dens = 0.024
+					vfog_dens = 0.0055
 					vfog_albedo = Color("#c4d2d8")
 					vfog_emiss = Color("#161d22")
-					vfog_aniso = 0.48
+					vfog_aniso = 0.46
 			"rain":
 				sky_top = Color("#2e3c4c")
 				sky_hor = Color("#6f8090")
@@ -433,7 +438,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	env.fog_density = fog_dens
 	env.fog_sky_affect = fog_sky_aff
 	env.fog_sun_scatter = fog_scatter
-	env.fog_aerial_perspective = 0.38 if fog_on else 0.0
+	env.fog_aerial_perspective = fog_aerial if fog_on else 0.0
 	env.volumetric_fog_enabled = vfog_on
 	env.volumetric_fog_density = vfog_dens
 	env.volumetric_fog_albedo = vfog_albedo
@@ -486,9 +491,9 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"sun_energy": snappedf(sun_energy, 0.01),
 		"ambient_energy": snappedf(amb_energy, 0.01),
 		"fog_enabled": fog_on,
-		"fog_density": snappedf(fog_dens, 0.0001),
+		"fog_density": snappedf(fog_dens, 0.00005),
 		"volumetric_fog_enabled": vfog_on,
-		"volumetric_fog_density": snappedf(vfog_dens, 0.0001),
+		"volumetric_fog_density": snappedf(vfog_dens, 0.00005),
 		"sky_top_hex": "#" + sky_top.to_html(false),
 		"sky_horizon_hex": "#" + sky_hor.to_html(false),
 		"cloud_coverage": snappedf(cloud_cov, 0.01),

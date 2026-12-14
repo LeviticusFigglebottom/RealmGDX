@@ -46,6 +46,11 @@ const CHAPTER_SHORT_LABELS: Array[String] = [
 ]
 
 const FILTER_ORDER: Array[StringName] = [&"all", &"worldline", &"local"]
+const FILTER_LABELS: Dictionary = {
+	&"all": "All Entries",
+	&"worldline": "World Events",
+	&"local": "Local Tales",
+}
 const ITEMS_PER_PAGE := 6
 
 const STRINGS := {
@@ -828,13 +833,13 @@ func _ensure_ui() -> void:
 
 	_filter_btn = Button.new()
 	_filter_btn.name = "FilterCycleBtn"
-	_filter_btn.text = "FILTER: ALL"
+	_filter_btn.text = String(FILTER_LABELS[&"all"])
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"
-	_clear_btn.text = "CLEAR"
+	_clear_btn.text = "Clear"
 	_clear_btn.pressed.connect(func() -> void:
 		_filter_mode = &"all"
 		set_search_query("")
@@ -994,7 +999,7 @@ func _render_all() -> void:
 		cb.add_theme_font_size_override("font_size", tab_sz)
 		_apply_compact_btn(cb, 5, 4)
 
-	_filter_btn.text = "FILTER: %s" % String(_filter_mode).to_upper()
+	_filter_btn.text = String(FILTER_LABELS.get(_filter_mode, "All Entries"))
 	_filter_btn.theme_type_variation = "PrimaryButton" if _filter_mode != &"all" else ""
 	_filter_btn.add_theme_font_size_override("font_size", tab_sz)
 	_clear_btn.add_theme_font_size_override("font_size", tab_sz)

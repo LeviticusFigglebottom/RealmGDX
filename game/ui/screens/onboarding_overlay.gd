@@ -138,8 +138,10 @@ var _slots: Dictionary = {}
 var _suppressions: Dictionary = {}
 
 var _ui_built: bool = false
+var _snapping_card: bool = false
 var _anchor_box: Control
 var _card: PanelContainer
+var _column_vb: VBoxContainer
 var _eyebrow_lbl: Label
 var _progress_lbl: Label
 var _title_lbl: Label
@@ -160,6 +162,11 @@ func _ready() -> void:
 	_refresh_theme()
 	_layout()
 	_render_slot()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED and _ui_built:
+		_layout()
 
 
 static func is_valid_slot(slot: int) -> bool:
@@ -676,15 +683,23 @@ func _ensure_ui() -> void:
 	_card.name = "OnboardingCard"
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_card.focus_mode = Control.FOCUS_NONE
+	_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_card.clip_contents = true
 	_card.rotation = 0.0
+	_card.resized.connect(_on_card_resized)
 	_anchor_box.add_child(_card)
 
 	var vb := VBoxContainer.new()
 	vb.name = "OnboardingColumn"
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.focus_mode = Control.FOCUS_NONE
-	vb.add_theme_constant_override("separation", 5)
+	vb.custom_minimum_size = Vector2(360.0, 0.0)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	vb.add_theme_constant_override("separation", 4)
 	_card.add_child(vb)
+	_column_vb = vb
 
 	var top_row := HBoxContainer.new()
 	top_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -712,6 +727,8 @@ func _ensure_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.name = "OnboardingTitle"
 	_title_lbl.theme_type_variation = "TitleLabel"
+	_title_lbl.custom_minimum_size = Vector2(360.0, 0.0)
+	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_title_lbl.focus_mode = Control.FOCUS_NONE
@@ -719,6 +736,8 @@ func _ensure_ui() -> void:
 
 	_body_lbl = Label.new()
 	_body_lbl.name = "OnboardingBody"
+	_body_lbl.custom_minimum_size = Vector2(360.0, 0.0)
+	_body_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_lbl.focus_mode = Control.FOCUS_NONE
@@ -734,6 +753,7 @@ func _ensure_ui() -> void:
 	_hint_lbl = Label.new()
 	_hint_lbl.name = "OnboardingHint"
 	_hint_lbl.theme_type_variation = "SubtitleLabel"
+	_hint_lbl.custom_minimum_size = Vector2(220.0, 0.0)
 	_hint_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -743,7 +763,7 @@ func _ensure_ui() -> void:
 	# Subtle dismiss/next controls: FOCUS_NONE so keyboard movement is NEVER stolen!
 	_next_btn = Button.new()
 	_next_btn.name = "OnboardingNextBtn"
-	_next_btn.text = "NEXT"
+	_next_btn.text = "Next"
 	_next_btn.focus_mode = Control.FOCUS_NONE
 	_next_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_next_btn.pressed.connect(func() -> void: advance_step(player_slot))
@@ -751,7 +771,7 @@ func _ensure_ui() -> void:
 
 	_dismiss_btn = Button.new()
 	_dismiss_btn.name = "OnboardingDismissBtn"
-	_dismiss_btn.text = "DISMISS"
+	_dismiss_btn.text = "Dismiss"
 	_dismiss_btn.focus_mode = Control.FOCUS_NONE
 	_dismiss_btn.mouse_filter = Control.MOUSE_FILTER_PASS
 	_dismiss_btn.pressed.connect(func() -> void: dismiss_all(player_slot))
@@ -771,47 +791,139 @@ func _refresh_theme() -> void:
 	var rot_flag: bool = active_skin_id == "dark" and SkinLib.is_rot_ground_context("hud", ctx)
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
+
+	# Sleek translucent dark-ink card override (replaces heavy brown brocade wallpaper while
+	# keeping `active_theme` intact for UiSkin contract checks).
+	var card_sb := StyleBoxFlat.new()
+	if active_skin_id == "dark":
+		card_sb.bg_color = Color(0.05, 0.06, 0.08, 0.84)
+		card_sb.border_color = Color(0.56, 0.65, 0.74, 0.45)
+	else:
+		card_sb.bg_color = Color(0.05, 0.045, 0.04, 0.80)
+		card_sb.border_color = Color(0.84, 0.69, 0.40, 0.45)
+	card_sb.border_width_left = 2
+	card_sb.border_width_top = 1
+	card_sb.border_width_right = 1
+	card_sb.border_width_bottom = 1
+	card_sb.set_corner_radius_all(3)
+	card_sb.content_margin_left = 14.0
+	card_sb.content_margin_right = 14.0
+	card_sb.content_margin_top = 10.0
+	card_sb.content_margin_bottom = 10.0
+
 	if _card != null:
 		_card.theme = active_theme
+		_card.add_theme_stylebox_override(&"panel", card_sb)
 		_card.rotation = 0.0
-	if _title_lbl != null and active_theme != null:
-		# Quiet literary title scale (never shouts over the 3D world)
-		var quiet_title_sz := clampi(int(round(float(active_theme.default_font_size) * 1.28)), 18, 30)
-		_title_lbl.add_theme_font_size_override("font_size", quiet_title_sz)
+
+	var eff_sc := clampf(text_scale, 0.85, 1.15)
+	if _eyebrow_lbl != null:
+		_eyebrow_lbl.add_theme_font_size_override(&"font_size", 10)
+		_eyebrow_lbl.add_theme_color_override(&"font_color", Color(0.86, 0.73, 0.46, 0.90))
+	if _progress_lbl != null:
+		_progress_lbl.add_theme_font_size_override(&"font_size", 10)
+		_progress_lbl.add_theme_color_override(&"font_color", Color(0.76, 0.71, 0.62, 0.82))
+	if _title_lbl != null:
+		_title_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(16.0 * eff_sc)), 15, 19))
+		_title_lbl.add_theme_color_override(&"font_color", Color.html("#f5ebd2"))
+	if _body_lbl != null:
+		_body_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(13.0 * eff_sc)), 12, 15))
+		_body_lbl.add_theme_color_override(&"font_color", Color(0.89, 0.85, 0.78, 0.94))
+	if _hint_lbl != null:
+		_hint_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(12.0 * eff_sc)), 11, 14))
+		_hint_lbl.add_theme_color_override(&"font_color", Color(0.90, 0.79, 0.54, 0.92))
 	if _next_btn != null:
-		_apply_compact_btn(_next_btn, 8, 3)
+		_apply_compact_btn(_next_btn, 9, 2)
 	if _dismiss_btn != null:
-		_apply_compact_btn(_dismiss_btn, 8, 3)
+		_apply_compact_btn(_dismiss_btn, 9, 2)
 
 
-func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 3) -> void:
-	if active_theme == null:
+func _apply_compact_btn(btn: Button, px_h: int = 9, px_v: int = 2) -> void:
+	var sb_norm := StyleBoxFlat.new()
+	sb_norm.bg_color = Color(0.14, 0.12, 0.10, 0.72)
+	sb_norm.border_color = Color(0.78, 0.65, 0.39, 0.42)
+	sb_norm.set_border_width_all(1)
+	sb_norm.set_corner_radius_all(2)
+	sb_norm.content_margin_left = float(px_h)
+	sb_norm.content_margin_right = float(px_h)
+	sb_norm.content_margin_top = float(px_v)
+	sb_norm.content_margin_bottom = float(px_v)
+
+	var sb_hov := sb_norm.duplicate() as StyleBoxFlat
+	sb_hov.bg_color = Color(0.24, 0.19, 0.13, 0.90)
+	sb_hov.border_color = Color(0.92, 0.78, 0.48, 0.82)
+
+	btn.add_theme_font_size_override(&"font_size", 11)
+	btn.add_theme_color_override(&"font_color", Color.html("#ebe2cf"))
+	btn.add_theme_color_override(&"font_hover_color", Color.html("#ffe8aa"))
+	btn.add_theme_stylebox_override(&"normal", sb_norm)
+	btn.add_theme_stylebox_override(&"hover", sb_hov)
+	btn.add_theme_stylebox_override(&"pressed", sb_hov)
+	btn.add_theme_stylebox_override(&"focus", sb_norm)
+
+
+func _on_card_resized() -> void:
+	if _snapping_card or embed_mode or not _ui_built or _card == null:
 		return
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, "Button")
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	if _card.size.y > 195.0:
+		_snap_card_height()
+
+
+func _snap_card_height() -> void:
+	if _snapping_card or embed_mode or not _ui_built or _card == null or not is_instance_valid(_card):
+		return
+	_snapping_card = true
+	var vs := _effective_viewport_size()
+	var card_w: float = clampf(vs.x * 0.30, 380.0, 460.0)
+	var content_h: float = _card.get_combined_minimum_size().y
+	var card_h: float = clampf(content_h, 96.0, 195.0)
+	_card.anchor_left = 0.0
+	_card.anchor_top = 0.0
+	_card.anchor_right = 0.0
+	_card.anchor_bottom = 0.0
+	_card.size = Vector2(card_w, card_h)
+	var card_y: float = clampf(vs.y - 104.0 - card_h, 64.0, maxf(64.0, vs.y - card_h - 96.0))
+	_card.position = Vector2(24.0, card_y)
+	_snapping_card = false
 
 
 func _layout() -> void:
 	if not _ui_built or _card == null:
 		return
 	if embed_mode:
+		if _column_vb != null:
+			_column_vb.custom_minimum_size = Vector2.ZERO
+		if _title_lbl != null:
+			_title_lbl.custom_minimum_size = Vector2.ZERO
+		if _body_lbl != null:
+			_body_lbl.custom_minimum_size = Vector2.ZERO
+		if _hint_lbl != null:
+			_hint_lbl.custom_minimum_size = Vector2.ZERO
 		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		return
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.34, 420.0, 560.0)
-	_card.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var card_w: float = clampf(vs.x * 0.30, 380.0, 460.0)
+	var inner_w: float = maxf(240.0, card_w - 30.0)
+	var hint_w: float = maxf(160.0, inner_w - 136.0)
+
+	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
+	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).
+	if _column_vb != null:
+		_column_vb.custom_minimum_size = Vector2(inner_w, 0.0)
+	if _title_lbl != null:
+		_title_lbl.custom_minimum_size = Vector2(inner_w, 0.0)
+	if _body_lbl != null:
+		_body_lbl.custom_minimum_size = Vector2(inner_w, 0.0)
+	if _hint_lbl != null:
+		_hint_lbl.custom_minimum_size = Vector2(hint_w, 0.0)
+
+	_card.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_card.custom_minimum_size = Vector2(card_w, 0.0)
-	_card.size = Vector2(card_w, 0.0)
-	_card.position = Vector2(24.0, clampf(vs.y * 0.68, 120.0, vs.y - 220.0))
+	_snap_card_height()
+	call_deferred(&"_snap_card_height")
 
 
 func _render_slot() -> void:
@@ -823,10 +935,10 @@ func _render_slot() -> void:
 		return
 
 	var is_ctx := bool(beat.get("is_contextual", false))
-	_eyebrow_lbl.text = "%s · SLOT %d" % [String(beat.get("eyebrow", "ARRIVAL")), player_slot]
+	_eyebrow_lbl.text = String(beat.get("eyebrow", "ARRIVAL"))
 	if is_ctx:
-		_progress_lbl.text = "✦ ONE-SHOT NOTE"
-		_next_btn.text = "GOT IT"
+		_progress_lbl.text = "✦ Note"
+		_next_btn.text = "Got it"
 	else:
 		var idx: int = int(beat.get("step_index", 0))
 		var total: int = int(beat.get("step_count", ARRIVAL_BEATS.size()))
@@ -834,7 +946,7 @@ func _render_slot() -> void:
 		for i in total:
 			pips.append("●" if i <= idx else "○")
 		_progress_lbl.text = "%s  (%d/%d)" % [" ".join(pips), idx + 1, total]
-		_next_btn.text = "DONE" if idx >= total - 1 else "NEXT"
+		_next_btn.text = "Done" if idx >= total - 1 else "Next"
 
 	_title_lbl.text = String(beat.get("title", ""))
 	_body_lbl.text = String(beat.get("body", ""))

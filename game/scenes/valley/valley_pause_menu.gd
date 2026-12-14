@@ -23,6 +23,11 @@ var _btn_settings: Button
 var _btn_save: Button
 var _btn_main_menu: Button
 var _btn_quit: Button
+var _sep_top: HSeparator
+var _sep_exit: HSeparator
+var _settings_hdr: Label
+var _panel_empty_sb: StyleBoxEmpty
+var _panel_settings_sb: StyleBoxFlat
 var _menu_buttons: Array[Button] = []
 
 # Inline settings widgets (human-readable labels only, zero raw schema keys)
@@ -74,7 +79,7 @@ static func _make_button(txt: String, cb: Callable, min_sz: Vector2 = Vector2(28
 func _build() -> void:
 	var dim := ColorRect.new()
 	dim.name = "PauseBackdrop"
-	dim.color = Color(0.04, 0.035, 0.03, 0.62)
+	dim.color = Color(0.025, 0.022, 0.02, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.rotation = 0.0
 	add_child(dim)
@@ -99,9 +104,10 @@ func _build() -> void:
 
 	_eyebrow = Label.new()
 	_eyebrow.name = "PauseEyebrow"
-	_eyebrow.text = "PAUSED"
+	_eyebrow.text = ""
 	_eyebrow.theme_type_variation = "SectionLabel"
 	_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_eyebrow.visible = false
 	_eyebrow.rotation = 0.0
 	v.add_child(_eyebrow)
 
@@ -121,23 +127,25 @@ func _build() -> void:
 	_status.rotation = 0.0
 	v.add_child(_status)
 
-	var sep_top := HSeparator.new()
-	sep_top.rotation = 0.0
-	v.add_child(sep_top)
+	_sep_top = HSeparator.new()
+	_sep_top.name = "PauseTopRule"
+	_sep_top.custom_minimum_size = Vector2(220.0, 2.0)
+	_sep_top.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_sep_top.rotation = 0.0
+	v.add_child(_sep_top)
 
-	# --- Calm Primary Menu View (5 clear actions + quiet Quit) ---
+	# --- Borderless Floating Serif Action Stack ---
 	_main_view = VBoxContainer.new()
 	_main_view.name = "PauseMainView"
-	_main_view.add_theme_constant_override("separation", 8)
+	_main_view.add_theme_constant_override("separation", 6)
 	_main_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_main_view.rotation = 0.0
 	v.add_child(_main_view)
 
 	_menu_buttons.clear()
 
-	_btn_resume = _make_button("Resume", func() -> void: close(true), Vector2(0, 40))
+	_btn_resume = _make_button("Resume", func() -> void: close(true), Vector2(0, 42))
 	_btn_resume.name = "ResumeButton"
-	_btn_resume.theme_type_variation = &"PrimaryButton"
 	_main_view.add_child(_btn_resume)
 	_menu_buttons.append(_btn_resume)
 
@@ -148,12 +156,12 @@ func _build() -> void:
 				scene.call(&"action_open_realm_hub", &"journal")
 			elif scene.has_method(&"action_toggle_map"):
 				scene.call(&"action_toggle_map")
-	, Vector2(0, 36))
+	, Vector2(0, 38))
 	_btn_journal_map.name = "JournalMapButton"
 	_main_view.add_child(_btn_journal_map)
 	_menu_buttons.append(_btn_journal_map)
 
-	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(true), Vector2(0, 36))
+	_btn_settings = _make_button("Settings", func() -> void: _show_settings_view(true), Vector2(0, 38))
 	_btn_settings.name = "SettingsMenuButton"
 	_main_view.add_child(_btn_settings)
 	_menu_buttons.append(_btn_settings)
@@ -164,20 +172,23 @@ func _build() -> void:
 		if _feedback_lbl != null:
 			_feedback_lbl.text = "Your journey has been recorded."
 			_feedback_lbl.visible = true
-	, Vector2(0, 36))
+	, Vector2(0, 38))
 	_btn_save.name = "QuickSaveMenuButton"
 	_main_view.add_child(_btn_save)
 	_menu_buttons.append(_btn_save)
 
-	var sep_exit := HSeparator.new()
-	sep_exit.rotation = 0.0
-	_main_view.add_child(sep_exit)
+	_sep_exit = HSeparator.new()
+	_sep_exit.name = "PauseExitRule"
+	_sep_exit.custom_minimum_size = Vector2(160.0, 2.0)
+	_sep_exit.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_sep_exit.rotation = 0.0
+	_main_view.add_child(_sep_exit)
 
 	_btn_main_menu = _make_button("Return to Title", func() -> void:
 		close(false)
 		if scene != null and scene.has_method(&"request_return_to_menu"):
 			scene.call(&"request_return_to_menu")
-	, Vector2(0, 36))
+	, Vector2(0, 38))
 	_btn_main_menu.name = "MainMenuButton"
 	_main_view.add_child(_btn_main_menu)
 	_menu_buttons.append(_btn_main_menu)
@@ -185,7 +196,7 @@ func _build() -> void:
 	_btn_quit = _make_button("Quit to Desktop", func() -> void:
 		get_tree().paused = false
 		get_tree().quit(0)
-	, Vector2(0, 34))
+	, Vector2(0, 36))
 	_btn_quit.name = "QuitDesktopButton"
 	_main_view.add_child(_btn_quit)
 	_menu_buttons.append(_btn_quit)
@@ -214,11 +225,12 @@ func _build() -> void:
 func _build_settings_view() -> void:
 	var sec := Label.new()
 	sec.name = "PauseSettingsHeader"
-	sec.text = "SETTINGS"
+	sec.text = "Settings"
 	sec.theme_type_variation = "SectionLabel"
 	sec.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sec.rotation = 0.0
 	_settings_view.add_child(sec)
+	_settings_hdr = sec
 
 	# Graphics Quality
 	var q_row := _make_setting_row("Graphics Quality")
@@ -332,10 +344,20 @@ func _show_settings_view(show_settings: bool, play_sfx: bool = true) -> void:
 		_main_view.visible = not show_settings
 	if _settings_view != null:
 		_settings_view.visible = show_settings
+	_sync_panel_surface(show_settings)
 	if show_settings:
 		_sync_settings_from_scene()
 	if play_sfx:
 		_play_pause_foley(&"parchment_turn")
+
+
+func _sync_panel_surface(settings_open: bool) -> void:
+	if _panel == null:
+		return
+	if settings_open and _panel_settings_sb != null:
+		_panel.add_theme_stylebox_override(&"panel", _panel_settings_sb)
+	elif _panel_empty_sb != null:
+		_panel.add_theme_stylebox_override(&"panel", _panel_empty_sb)
 
 
 func is_settings_open() -> bool:
@@ -459,18 +481,117 @@ func _apply_theme() -> void:
 	var eff_scale := clampf(text_scale, 0.75, max_safe_scale)
 	var skin_id := _SkinLib.resolve_skin_id("pause", {})
 	_panel.theme = _SkinLib.build_theme(skin_id, eff_scale, vh)
-	var target_w := clampf(float(vw) - 120.0, 380.0, 440.0 if compact else 480.0)
+
+	# Sleek borderless floating pause container (zero dark-brown wallpaper box!)
+	_panel_empty_sb = StyleBoxEmpty.new()
+	_panel_empty_sb.content_margin_left = 24.0
+	_panel_empty_sb.content_margin_right = 24.0
+	_panel_empty_sb.content_margin_top = 18.0
+	_panel_empty_sb.content_margin_bottom = 18.0
+
+	# Soft translucent smoked-ink card used only for the inline Settings sub-view
+	_panel_settings_sb = StyleBoxFlat.new()
+	_panel_settings_sb.bg_color = Color(0.055, 0.048, 0.042, 0.88)
+	_panel_settings_sb.border_color = Color(0.84, 0.69, 0.40, 0.34)
+	_panel_settings_sb.set_border_width_all(1)
+	_panel_settings_sb.set_corner_radius_all(4)
+	_panel_settings_sb.content_margin_left = 28.0
+	_panel_settings_sb.content_margin_right = 28.0
+	_panel_settings_sb.content_margin_top = 22.0
+	_panel_settings_sb.content_margin_bottom = 22.0
+	_sync_panel_surface(is_settings_open())
+
+	var target_w := clampf(float(vw) - 120.0, 360.0, 420.0 if compact else 460.0)
 	_panel.custom_minimum_size = Vector2(target_w, 0.0)
 	if _root_vbox != null:
-		_root_vbox.add_theme_constant_override("separation", 7 if compact else 10)
+		_root_vbox.add_theme_constant_override("separation", 8 if compact else 11)
 	if _main_view != null:
-		_main_view.add_theme_constant_override("separation", 6 if compact else 8)
+		_main_view.add_theme_constant_override("separation", 5 if compact else 7)
+
+	# Luminous gilded ivory title & italic subtitle
+	if _title != null:
+		var t_font := _SkinLib.tracked_font(_SkinLib.FONT_TITLE_CINZEL, 3)
+		if t_font != null:
+			_title.add_theme_font_override(&"font", t_font)
+		_title.add_theme_font_size_override(&"font_size", 28 if compact else 34)
+		_title.add_theme_color_override(&"font_color", Color.html("#f6ecd4"))
+		_title.add_theme_color_override(&"font_shadow_color", Color(0.02, 0.015, 0.01, 0.86))
+		_title.add_theme_constant_override(&"shadow_offset_x", 0)
+		_title.add_theme_constant_override(&"shadow_offset_y", 2)
+		_title.add_theme_constant_override(&"shadow_outline_size", 5)
+
+	if _status != null:
+		var s_font := _SkinLib.load_font(_SkinLib.FONT_BODY_ITALIC)
+		if s_font != null:
+			_status.add_theme_font_override(&"font", s_font)
+		_status.add_theme_font_size_override(&"font_size", 15 if compact else 17)
+		_status.add_theme_color_override(&"font_color", Color(0.88, 0.82, 0.70, 0.88))
+
+	# Subtle antique-gold hairline dividers
+	var gold_rule := StyleBoxFlat.new()
+	gold_rule.bg_color = Color(0.85, 0.70, 0.40, 0.50)
+	gold_rule.content_margin_top = 1.0
+	gold_rule.content_margin_bottom = 0.0
+	if _sep_top != null:
+		_sep_top.add_theme_stylebox_override(&"separator", gold_rule)
+	if _sep_exit != null:
+		var quiet_rule := gold_rule.duplicate() as StyleBoxFlat
+		quiet_rule.bg_color = Color(0.85, 0.70, 0.40, 0.30)
+		_sep_exit.add_theme_stylebox_override(&"separator", quiet_rule)
+
+	# Borderless centered serif buttons with soft warm gilded hover wash
+	var btn_font := _SkinLib.tracked_font(_SkinLib.FONT_TITLE_CINZEL_SEMIBOLD, 2)
+	var b_norm := StyleBoxEmpty.new()
+	b_norm.content_margin_left = 18.0
+	b_norm.content_margin_right = 18.0
+	b_norm.content_margin_top = 6.0
+	b_norm.content_margin_bottom = 6.0
+
+	var b_hover := StyleBoxFlat.new()
+	b_hover.bg_color = Color(0.88, 0.72, 0.38, 0.14)
+	b_hover.border_color = Color(0.92, 0.77, 0.44, 0.65)
+	b_hover.border_width_top = 1
+	b_hover.border_width_bottom = 1
+	b_hover.border_width_left = 0
+	b_hover.border_width_right = 0
+	b_hover.content_margin_left = 18.0
+	b_hover.content_margin_right = 18.0
+	b_hover.content_margin_top = 6.0
+	b_hover.content_margin_bottom = 6.0
+
+	var b_pressed := StyleBoxFlat.new()
+	b_pressed.bg_color = Color(0.88, 0.72, 0.38, 0.24)
+	b_pressed.border_color = Color(0.98, 0.85, 0.52, 0.88)
+	b_pressed.border_width_top = 1
+	b_pressed.border_width_bottom = 1
+	b_pressed.border_width_left = 0
+	b_pressed.border_width_right = 0
+	b_pressed.content_margin_left = 18.0
+	b_pressed.content_margin_right = 18.0
+	b_pressed.content_margin_top = 6.0
+	b_pressed.content_margin_bottom = 6.0
+
 	var btn_h := 34.0 if compact else 38.0
+	var base_fs := 16 if compact else 18
 	for b: Button in _menu_buttons:
 		if b != null and is_instance_valid(b):
-			b.custom_minimum_size = Vector2(0.0, btn_h)
-	if _btn_resume != null:
-		_btn_resume.custom_minimum_size = Vector2(0.0, 38.0 if compact else 42.0)
+			var is_res := (b == _btn_resume)
+			b.custom_minimum_size = Vector2(0.0, (40.0 if compact else 44.0) if is_res else btn_h)
+			b.theme_type_variation = &""
+			if btn_font != null:
+				b.add_theme_font_override(&"font", btn_font)
+			b.add_theme_font_size_override(&"font_size", (base_fs + 2) if is_res else base_fs)
+			b.add_theme_stylebox_override(&"normal", b_norm)
+			b.add_theme_stylebox_override(&"disabled", b_norm)
+			b.add_theme_stylebox_override(&"hover", b_hover)
+			b.add_theme_stylebox_override(&"pressed", b_pressed)
+			b.add_theme_stylebox_override(&"focus", b_hover)
+			b.add_theme_color_override(&"font_color", Color.html("#f7edd6") if is_res else Color.html("#e1d8c5"))
+			b.add_theme_color_override(&"font_hover_color", Color.html("#ffe8aa"))
+			b.add_theme_color_override(&"font_pressed_color", Color.html("#fff3cf"))
+			b.add_theme_color_override(&"font_focus_color", Color.html("#ffe8aa"))
+			b.add_theme_color_override(&"font_outline_color", Color(0.02, 0.015, 0.01, 0.72))
+			b.add_theme_constant_override(&"outline_size", 2)
 
 
 func set_text_scale(new_scale: float) -> void:

@@ -224,16 +224,20 @@ var _last_viewport_h: int = 900
 # UI nodes
 var _backdrop: Control = null
 var _backdrop_3d: Control = null
+var _title_vignette: TextureRect = null
 var _root_margin: MarginContainer = null
 var _screen_host: Control = null
 
 var _title_view: Control = null
 var _title_hbox: HBoxContainer = null
 var _nav_wrap: VBoxContainer = null
+var _nav_panel: PanelContainer = null
 var _nav_vb: VBoxContainer = null
 var _card_wrap: VBoxContainer = null
+var _title_eyebrow_lbl: Label = null
 var _wordmark_lbl: Label = null
 var _title_subtitle_lbl: Label = null
+var _title_rule: HSeparator = null
 var _locale_toggle_btn: Button = null
 var _locale_pill_sb_en: StyleBoxFlat = null
 var _locale_pill_sb_pseudo: StyleBoxFlat = null
@@ -449,22 +453,27 @@ func _apply_responsive_title_sizing() -> void:
 		_title_hbox.add_theme_constant_override(&"separation", 14 if compact else 32)
 	if _nav_vb != null:
 		_nav_vb.add_theme_constant_override(&"separation", 8 if (compact or tight_y) else 12)
-	var nav_w := 356 if compact else (448 if is_pseudo else 412)
+	var nav_w := 372 if compact else (480 if is_pseudo else 432)
 	_nav_wrap.custom_minimum_size = Vector2(nav_w, 0)
 	if _wordmark_lbl != null:
-		var wm_sz := 32 if is_pseudo else (40 if (compact or tight_y) else 52)
+		var wm_sz := 38 if is_pseudo else (48 if (compact or tight_y) else 64)
 		if compact and is_pseudo:
-			wm_sz = 26
+			wm_sz = 30
 		_wordmark_lbl.add_theme_font_size_override(&"font_size", wm_sz)
-	var primary_btn_h := 38 if tight_y else 46
-	var secondary_btn_h := 34 if tight_y else 42
+	var primary_btn_h := 38 if tight_y else 44
+	var secondary_btn_h := 34 if tight_y else 40
+	var primary_font_sz := 16 if is_pseudo else (19 if (compact or tight_y) else 22)
+	var secondary_font_sz := 15 if is_pseudo else (17 if (compact or tight_y) else 19)
 	if _continue_btn != null:
 		_continue_btn.custom_minimum_size = Vector2(0, primary_btn_h)
+		_continue_btn.add_theme_font_size_override(&"font_size", primary_font_sz)
 	if _new_game_btn != null:
 		_new_game_btn.custom_minimum_size = Vector2(0, primary_btn_h)
+		_new_game_btn.add_theme_font_size_override(&"font_size", primary_font_sz)
 	for b_sec: Button in [_load_btn, _settings_btn, _quit_btn]:
 		if b_sec != null:
 			b_sec.custom_minimum_size = Vector2(0, secondary_btn_h)
+			b_sec.add_theme_font_size_override(&"font_size", secondary_font_sz)
 	_sync_calm_title_copy()
 
 
@@ -641,6 +650,7 @@ func _rebuild_themes() -> void:
 		var nav_panel := _title_view.find_child("NavPanel", true, false)
 		if nav_panel is Control:
 			(nav_panel as Control).theme = _neutral_theme
+		_apply_title_cinematic_styles()
 	if _realm_tools_panel != null and is_instance_valid(_realm_tools_panel):
 		_realm_tools_panel.theme = _neutral_theme
 	for p: PanelContainer in [_new_game_view, _load_view, _coop_view, _codex_view, _settings_view, _credits_view]:
@@ -744,6 +754,8 @@ func show_screen(screen_name: String) -> void:
 		if _realm_tools_backdrop != null and is_instance_valid(_realm_tools_backdrop):
 			_realm_tools_backdrop.visible = false
 	current_screen = screen_name
+	if _title_vignette != null and is_instance_valid(_title_vignette):
+		_title_vignette.visible = (screen_name == SCREEN_TITLE)
 	if _title_view != null:
 		_title_view.visible = (screen_name == SCREEN_TITLE)
 	if _new_game_view != null:
@@ -1312,6 +1324,11 @@ func _build_root_layout() -> void:
 		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(bg)
 
+	# Soft feathered left-edge cinematic vignette so borderless title typography floats
+	# cleanly over the full-bleed animated golden-hour 3D valley vista.
+	_title_vignette = _create_title_vignette()
+	add_child(_title_vignette)
+
 	_root_margin = MarginContainer.new()
 	_root_margin.name = "RootMargin"
 	_root_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1336,6 +1353,146 @@ func _build_root_layout() -> void:
 	_build_credits_view()
 
 
+func _create_title_vignette() -> TextureRect:
+	var grad := Gradient.new()
+	grad.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	grad.offsets = PackedFloat32Array([0.0, 0.28, 0.48, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.03, 0.025, 0.02, 0.74),
+		Color(0.03, 0.025, 0.02, 0.36),
+		Color(0.0, 0.0, 0.0, 0.0),
+		Color(0.0, 0.0, 0.0, 0.0),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 8
+	tex.fill = GradientTexture2D.FILL_LINEAR
+	tex.fill_from = Vector2(0.0, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var tr := TextureRect.new()
+	tr.name = "TitleCinematicVignette"
+	tr.texture = tex
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.rotation = 0.0
+	return tr
+
+
+func _apply_title_cinematic_styles() -> void:
+	if _nav_panel != null and is_instance_valid(_nav_panel):
+		# Transparent borderless NavPanel (StyleBoxEmpty preserves >=26px content margin while
+		# removing the dark-brown wallpaper box completely so the 3D vista fills the screen).
+		var empty_panel := StyleBoxEmpty.new()
+		empty_panel.content_margin_left = 28.0
+		empty_panel.content_margin_right = 28.0
+		empty_panel.content_margin_top = 28.0
+		empty_panel.content_margin_bottom = 28.0
+		_nav_panel.add_theme_stylebox_override(&"panel", empty_panel)
+
+	if _wordmark_lbl != null and is_instance_valid(_wordmark_lbl):
+		var wm_font := UiSkin.tracked_font(UiSkin.FONT_TITLE_CINZEL, 5)
+		if wm_font != null:
+			_wordmark_lbl.add_theme_font_override(&"font", wm_font)
+		_wordmark_lbl.add_theme_color_override(&"font_color", Color.html("#f6ecd4"))
+		_wordmark_lbl.add_theme_color_override(&"font_shadow_color", Color(0.02, 0.015, 0.01, 0.88))
+		_wordmark_lbl.add_theme_constant_override(&"shadow_offset_x", 0)
+		_wordmark_lbl.add_theme_constant_override(&"shadow_offset_y", 3)
+		_wordmark_lbl.add_theme_constant_override(&"shadow_outline_size", 7)
+
+	if _title_subtitle_lbl != null and is_instance_valid(_title_subtitle_lbl):
+		var sub_font := UiSkin.load_font(UiSkin.FONT_BODY_ITALIC)
+		if sub_font != null:
+			_title_subtitle_lbl.add_theme_font_override(&"font", sub_font)
+		_title_subtitle_lbl.add_theme_color_override(&"font_color", Color(0.91, 0.86, 0.75, 0.90))
+		_title_subtitle_lbl.add_theme_color_override(&"font_shadow_color", Color(0.02, 0.015, 0.01, 0.78))
+		_title_subtitle_lbl.add_theme_constant_override(&"shadow_offset_x", 0)
+		_title_subtitle_lbl.add_theme_constant_override(&"shadow_offset_y", 2)
+		_title_subtitle_lbl.add_theme_constant_override(&"shadow_outline_size", 4)
+
+	if _title_rule != null and is_instance_valid(_title_rule):
+		var hairline := StyleBoxFlat.new()
+		hairline.bg_color = Color(0.86, 0.71, 0.41, 0.58)
+		hairline.content_margin_top = 1.0
+		hairline.content_margin_bottom = 0.0
+		_title_rule.add_theme_stylebox_override(&"separator", hairline)
+
+	if _continue_sub_lbl != null and is_instance_valid(_continue_sub_lbl):
+		var csub_font := UiSkin.load_font(UiSkin.FONT_BODY_ITALIC)
+		if csub_font != null:
+			_continue_sub_lbl.add_theme_font_override(&"font", csub_font)
+		_continue_sub_lbl.add_theme_color_override(&"font_color", Color(0.84, 0.77, 0.63, 0.86))
+		_continue_sub_lbl.add_theme_color_override(&"font_shadow_color", Color(0.02, 0.015, 0.01, 0.75))
+		_continue_sub_lbl.add_theme_constant_override(&"shadow_offset_x", 0)
+		_continue_sub_lbl.add_theme_constant_override(&"shadow_offset_y", 1)
+
+	var btn_font := UiSkin.tracked_font(UiSkin.FONT_TITLE_CINZEL_SEMIBOLD, 2)
+	var btn_normal := StyleBoxEmpty.new()
+	btn_normal.content_margin_left = 14.0
+	btn_normal.content_margin_right = 18.0
+	btn_normal.content_margin_top = 6.0
+	btn_normal.content_margin_bottom = 6.0
+
+	var btn_hover := StyleBoxFlat.new()
+	btn_hover.bg_color = Color(0.88, 0.72, 0.38, 0.13)
+	btn_hover.border_color = Color(0.94, 0.79, 0.46, 0.94)
+	btn_hover.border_width_left = 3
+	btn_hover.border_width_top = 0
+	btn_hover.border_width_right = 0
+	btn_hover.border_width_bottom = 0
+	btn_hover.content_margin_left = 18.0
+	btn_hover.content_margin_right = 18.0
+	btn_hover.content_margin_top = 6.0
+	btn_hover.content_margin_bottom = 6.0
+
+	var btn_pressed := StyleBoxFlat.new()
+	btn_pressed.bg_color = Color(0.88, 0.72, 0.38, 0.22)
+	btn_pressed.border_color = Color(0.98, 0.86, 0.56, 1.0)
+	btn_pressed.border_width_left = 3
+	btn_pressed.border_width_top = 0
+	btn_pressed.border_width_right = 0
+	btn_pressed.border_width_bottom = 0
+	btn_pressed.content_margin_left = 18.0
+	btn_pressed.content_margin_right = 18.0
+	btn_pressed.content_margin_top = 6.0
+	btn_pressed.content_margin_bottom = 6.0
+
+	var btn_focus := StyleBoxFlat.new()
+	btn_focus.bg_color = Color(0.88, 0.72, 0.38, 0.08)
+	btn_focus.border_color = Color(0.90, 0.75, 0.43, 0.76)
+	btn_focus.border_width_left = 2
+	btn_focus.border_width_top = 0
+	btn_focus.border_width_right = 0
+	btn_focus.border_width_bottom = 0
+	btn_focus.content_margin_left = 16.0
+	btn_focus.content_margin_right = 18.0
+	btn_focus.content_margin_top = 6.0
+	btn_focus.content_margin_bottom = 6.0
+
+	for b: Button in [_continue_btn, _new_game_btn, _load_btn, _settings_btn, _quit_btn]:
+		if b == null or not is_instance_valid(b):
+			continue
+		var is_primary := (b == _continue_btn or b == _new_game_btn)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.theme_type_variation = &""
+		if btn_font != null:
+			b.add_theme_font_override(&"font", btn_font)
+		b.add_theme_stylebox_override(&"normal", btn_normal)
+		b.add_theme_stylebox_override(&"disabled", btn_normal)
+		b.add_theme_stylebox_override(&"hover", btn_hover)
+		b.add_theme_stylebox_override(&"pressed", btn_pressed)
+		b.add_theme_stylebox_override(&"focus", btn_focus)
+		b.add_theme_color_override(&"font_color", Color.html("#f5ebd2") if is_primary else Color.html("#e1d8c5"))
+		b.add_theme_color_override(&"font_hover_color", Color.html("#ffe8aa"))
+		b.add_theme_color_override(&"font_pressed_color", Color.html("#fff3cf"))
+		b.add_theme_color_override(&"font_focus_color", Color.html("#ffe8aa"))
+		b.add_theme_color_override(&"font_disabled_color", Color(0.75, 0.70, 0.62, 0.45))
+		b.add_theme_color_override(&"font_outline_color", Color(0.02, 0.015, 0.01, 0.74))
+		b.add_theme_constant_override(&"outline_size", 2)
+
+
 func _build_title_view() -> void:
 	var root_ctl := Control.new()
 	root_ctl.name = "TitleView"
@@ -1352,11 +1509,11 @@ func _build_title_view() -> void:
 	root_ctl.add_child(hb)
 	_title_hbox = hb
 
-	# Left column: Serene Neutral Realm Leather Navigation Panel (<= 5 primary actions)
+	# Left column: Borderless floating cinematic serif title & actions over soft twilight vignette
 	var nav_wrap := VBoxContainer.new()
 	nav_wrap.name = "NavColumnWrap"
 	nav_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	nav_wrap.custom_minimum_size = Vector2(412, 0)
+	nav_wrap.custom_minimum_size = Vector2(432, 0)
 	nav_wrap.rotation = 0.0
 	hb.add_child(nav_wrap)
 	_nav_wrap = nav_wrap
@@ -1367,20 +1524,23 @@ func _build_title_view() -> void:
 	nav.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nav.rotation = 0.0
 	nav_wrap.add_child(nav)
+	_nav_panel = nav
 
 	var nav_vb := VBoxContainer.new()
 	nav_vb.name = "NavButtonStack"
-	nav_vb.add_theme_constant_override(&"separation", 12)
+	nav_vb.add_theme_constant_override(&"separation", 10)
 	nav_vb.rotation = 0.0
 	nav.add_child(nav_vb)
 	_nav_vb = nav_vb
 
 	var eyebrow := Label.new()
 	eyebrow.name = "TitleEyebrowLabel"
-	eyebrow.text = "A LIVING CHRONICLE"
+	eyebrow.text = ""
 	eyebrow.theme_type_variation = &"SectionLabel"
+	eyebrow.visible = false
 	eyebrow.rotation = 0.0
 	nav_vb.add_child(eyebrow)
+	_title_eyebrow_lbl = eyebrow
 
 	var title_lbl := Label.new()
 	title_lbl.name = "WordmarkTitle"
@@ -1388,10 +1548,18 @@ func _build_title_view() -> void:
 	title_lbl.theme_type_variation = &"TitleLabel"
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_lbl.add_theme_font_size_override(&"font_size", 52)
+	title_lbl.add_theme_font_size_override(&"font_size", 64)
 	title_lbl.rotation = 0.0
 	nav_vb.add_child(title_lbl)
 	_wordmark_lbl = title_lbl
+
+	var rule_top := HSeparator.new()
+	rule_top.name = "TitleGoldRule"
+	rule_top.custom_minimum_size = Vector2(210, 2)
+	rule_top.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule_top.rotation = 0.0
+	nav_vb.add_child(rule_top)
+	_title_rule = rule_top
 
 	var sub_lbl := Label.new()
 	sub_lbl.name = "TitleSubtitleLabel"
@@ -1399,22 +1567,24 @@ func _build_title_view() -> void:
 	sub_lbl.theme_type_variation = &"SubtitleLabel"
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sub_lbl.add_theme_font_size_override(&"font_size", 16)
+	sub_lbl.add_theme_font_size_override(&"font_size", 17)
 	sub_lbl.rotation = 0.0
 	nav_vb.add_child(sub_lbl)
 	_title_subtitle_lbl = sub_lbl
 
-	var rule_top := HSeparator.new()
-	rule_top.rotation = 0.0
-	nav_vb.add_child(rule_top)
+	var nav_gap := Control.new()
+	nav_gap.custom_minimum_size = Vector2(0, 14)
+	nav_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nav_gap.rotation = 0.0
+	nav_vb.add_child(nav_gap)
 
 	# 1. Continue (ONLY visible when a valid save exists)
 	_continue_btn = Button.new()
 	_continue_btn.name = "ContinueButton"
 	_continue_btn.text = "Continue"
 	_continue_btn.tooltip_text = "Resume your latest journey right where you left off."
-	_continue_btn.theme_type_variation = &"PrimaryButton"
-	_continue_btn.custom_minimum_size = Vector2(0, 46)
+	_continue_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_continue_btn.custom_minimum_size = Vector2(0, 44)
 	_continue_btn.rotation = 0.0
 	_continue_btn.visible = false
 	_continue_btn.pressed.connect(func() -> void:
@@ -1437,8 +1607,8 @@ func _build_title_view() -> void:
 	_new_game_btn.name = "NewGameButton"
 	_new_game_btn.text = "New Journey"
 	_new_game_btn.tooltip_text = "Begin a new journey in a living medieval valley."
-	_new_game_btn.theme_type_variation = &"PrimaryButton"
-	_new_game_btn.custom_minimum_size = Vector2(0, 46)
+	_new_game_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_new_game_btn.custom_minimum_size = Vector2(0, 44)
 	_new_game_btn.rotation = 0.0
 	_new_game_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -1450,7 +1620,8 @@ func _build_title_view() -> void:
 	_load_btn.name = "LoadGameButton"
 	_load_btn.text = "Load Journey"
 	_load_btn.tooltip_text = "Choose a previously saved journey."
-	_load_btn.custom_minimum_size = Vector2(0, 42)
+	_load_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_load_btn.custom_minimum_size = Vector2(0, 40)
 	_load_btn.rotation = 0.0
 	_load_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -1462,7 +1633,8 @@ func _build_title_view() -> void:
 	_settings_btn.name = "SettingsButton"
 	_settings_btn.text = "Settings"
 	_settings_btn.tooltip_text = "Adjust graphics, audio, controls, and accessibility."
-	_settings_btn.custom_minimum_size = Vector2(0, 42)
+	_settings_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_settings_btn.custom_minimum_size = Vector2(0, 40)
 	_settings_btn.rotation = 0.0
 	_settings_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -1474,7 +1646,8 @@ func _build_title_view() -> void:
 	_quit_btn.name = "QuitButton"
 	_quit_btn.text = "Quit"
 	_quit_btn.tooltip_text = "Return to desktop."
-	_quit_btn.custom_minimum_size = Vector2(0, 42)
+	_quit_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_quit_btn.custom_minimum_size = Vector2(0, 40)
 	_quit_btn.rotation = 0.0
 	_quit_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_close")
@@ -1488,7 +1661,8 @@ func _build_title_view() -> void:
 	spacer.rotation = 0.0
 	hb.add_child(spacer)
 
-	# Subtle bottom-right corner "Realm Tools" trigger button
+	# Hidden-by-default "Realm Tools" trigger (kept in scene tree for programmatic/test API,
+	# never shown as test-build chrome on the live Title Screen!)
 	var tools_corner := MarginContainer.new()
 	tools_corner.name = "RealmToolsCorner"
 	tools_corner.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -1498,38 +1672,12 @@ func _build_title_view() -> void:
 	tools_corner.rotation = 0.0
 	root_ctl.add_child(tools_corner)
 
-	var subtle_sb := StyleBoxFlat.new()
-	subtle_sb.bg_color = Color(0.09, 0.07, 0.06, 0.58)
-	subtle_sb.border_color = Color(0.62, 0.48, 0.28, 0.45)
-	subtle_sb.set_border_width_all(1)
-	subtle_sb.set_corner_radius_all(3)
-	subtle_sb.content_margin_left = 12.0
-	subtle_sb.content_margin_right = 12.0
-	subtle_sb.content_margin_top = 5.0
-	subtle_sb.content_margin_bottom = 5.0
-
-	var subtle_hover := StyleBoxFlat.new()
-	subtle_hover.bg_color = Color(0.15, 0.12, 0.09, 0.85)
-	subtle_hover.border_color = Color(0.83, 0.69, 0.41, 0.80)
-	subtle_hover.set_border_width_all(1)
-	subtle_hover.set_corner_radius_all(3)
-	subtle_hover.content_margin_left = 12.0
-	subtle_hover.content_margin_right = 12.0
-	subtle_hover.content_margin_top = 5.0
-	subtle_hover.content_margin_bottom = 5.0
-
 	_realm_tools_btn = Button.new()
 	_realm_tools_btn.name = "RealmToolsButton"
 	_realm_tools_btn.text = "Realm Tools"
 	_realm_tools_btn.tooltip_text = "Direct realm travel, World Codex, Co-op Lobby, Credits, and language tools."
 	_realm_tools_btn.custom_minimum_size = Vector2(114, 28)
-	_realm_tools_btn.add_theme_font_size_override(&"font_size", 12)
-	_realm_tools_btn.add_theme_color_override(&"font_color", Color(0.82, 0.77, 0.67, 0.85))
-	_realm_tools_btn.add_theme_color_override(&"font_hover_color", Color(0.96, 0.88, 0.68, 1.0))
-	_realm_tools_btn.add_theme_stylebox_override(&"normal", subtle_sb)
-	_realm_tools_btn.add_theme_stylebox_override(&"hover", subtle_hover)
-	_realm_tools_btn.add_theme_stylebox_override(&"pressed", subtle_hover)
-	_realm_tools_btn.add_theme_stylebox_override(&"focus", subtle_sb)
+	_realm_tools_btn.visible = false
 	_realm_tools_btn.rotation = 0.0
 	_realm_tools_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
@@ -1539,6 +1687,7 @@ func _build_title_view() -> void:
 	# Hidden-by-default Realm Tools modal/drawer holding direct realm entries, Codex, Co-op, Credits & L10n
 	_build_realm_tools_modal(root_ctl)
 
+	_apply_title_cinematic_styles()
 	_bind_title_l10n_controls()
 	_refresh_locale_toggle_chrome()
 	_sync_calm_title_copy()
@@ -1886,9 +2035,9 @@ func _build_new_game_view() -> void:
 	vb.add_child(top)
 
 	var title := Label.new()
-	title.text = "NEW JOURNEY"
+	title.text = "New Journey"
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override(&"font_size", 24)
+	title.add_theme_font_size_override(&"font_size", 26)
 	title.rotation = 0.0
 	top.add_child(title)
 
@@ -1900,7 +2049,7 @@ func _build_new_game_view() -> void:
 	top.add_child(_wizard_simple_row)
 
 	_wizard_simple_step1_lbl = Label.new()
-	_wizard_simple_step1_lbl.text = "1. World & Seed"
+	_wizard_simple_step1_lbl.text = "1. Choose Your World"
 	_wizard_simple_step1_lbl.theme_type_variation = &"SectionLabel"
 	_wizard_simple_step1_lbl.rotation = 0.0
 	_wizard_simple_row.add_child(_wizard_simple_step1_lbl)
@@ -1912,7 +2061,7 @@ func _build_new_game_view() -> void:
 	_wizard_simple_row.add_child(step_arrow)
 
 	_wizard_simple_step2_lbl = Label.new()
-	_wizard_simple_step2_lbl.text = "2. Origin & Begin"
+	_wizard_simple_step2_lbl.text = "2. Choose Your Origin"
 	_wizard_simple_step2_lbl.theme_type_variation = &"SectionLabel"
 	_wizard_simple_step2_lbl.rotation = 0.0
 	_wizard_simple_row.add_child(_wizard_simple_step2_lbl)
@@ -2134,11 +2283,7 @@ static func _add_swatch_strip(parent: Container, hexes: Array[String], compact_l
 func _build_wizard_theme_step() -> void:
 	var theme_ids := registered_theme_ids()
 	var cur_pack := theme_registry.get_pack(active_theme_id) if (theme_registry != null and theme_registry.has_pack(active_theme_id)) else {}
-	_wizard_status_lbl.text = "Active Theme: %s (%s) · %d themes registered" % [
-		String(cur_pack.get("name", active_theme_id.capitalize())),
-		active_theme_id,
-		theme_ids.size(),
-	]
+	_wizard_status_lbl.text = "Chosen Setting: %s" % String(cur_pack.get("name", active_theme_id.capitalize()))
 
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2148,7 +2293,7 @@ func _build_wizard_theme_step() -> void:
 	_wizard_body.add_child(vb)
 
 	var intro := Label.new()
-	intro.text = "Select a world theme. Every theme supplies its own live UiSkin, currency/exchange model, goods, polities, structures, and rituals on the unchanged core engine."
+	intro.text = "Choose the world setting for your journey — each brings its own lands, trade, customs, and craft."
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.rotation = 0.0
 	vb.add_child(intro)
@@ -2320,41 +2465,39 @@ func _refresh_wizard_theme_preview() -> void:
 	var good_names: Array[String] = []
 	for gi in range(mini(4, goods_items.size())):
 		good_names.append(String((goods_items[gi] as Dictionary).get("name", "")))
-	_theme_preview_eyebrow.text = "LIVE THEME PREVIEW · SKIN '%s' · HASH %s" % [
-		String(ui_skin_d.get("id", active_theme_id)),
-		String(pack.get("registry_hash", "")).substr(0, 12),
-	]
-	_theme_preview_title.text = "%s (%s)" % [
-		String(pack.get("name", active_theme_id.capitalize())),
-		String(ui_skin_d.get("display_name", "Realm Skin")),
-	]
+	_theme_preview_eyebrow.text = "CHOSEN REALM · %s" % String(ui_skin_d.get("display_name", active_theme_id.capitalize())).to_upper()
+	_theme_preview_title.text = String(pack.get("name", active_theme_id.capitalize()))
 	_theme_preview_desc.text = _theme_tagline_for_pack(pack)
 	_add_swatch_strip(_theme_preview_swatches, _extract_theme_swatch_hexes(pack))
-	_theme_preview_meta.text = "Exchange: %s (%s) · Staples: %s · Schema v%d (%d knobs, %d presets)" % [
+	_theme_preview_meta.text = "Trade: %s (%s) · Staples: %s" % [
 		String(cur_d.get("mode", "coin")).capitalize(),
 		String(cur_d.get("unit_plural", "coins")),
 		", ".join(good_names),
-		schema_config.schema_version,
-		schema_config.knobs_ordered.size(),
-		schema_config.preset_order.size(),
 	]
 
 
 func _build_wizard_preset_step() -> void:
-	_wizard_status_lbl.text = "Preset: %s · Seed %d" % [schema_config.active_preset_id, schema_config.active_seed]
+	_wizard_status_lbl.text = "Choose an age and begin your journey."
 	var vb := VBoxContainer.new()
 	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override(&"separation", 10)
 	_wizard_body.add_child(vb)
 
-	# Seed + Forecast toolbar
+	var lead := Label.new()
+	lead.text = "Choose the age your realm begins in, then step directly into Belorgard Valley."
+	lead.theme_type_variation = &"SubtitleLabel"
+	lead.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lead.rotation = 0.0
+	vb.add_child(lead)
+
+	# Quiet World Seed row (zero dev forecast buttons)
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override(&"separation", 10)
 	vb.add_child(seed_row)
 
 	var slbl := Label.new()
-	slbl.text = "WORLD SEED"
+	slbl.text = "World Seed"
 	slbl.theme_type_variation = &"SectionLabel"
 	seed_row.add_child(slbl)
 
@@ -2365,12 +2508,12 @@ func _build_wizard_preset_step() -> void:
 	_seed_spin.custom_minimum_size = Vector2(150, 32)
 	_seed_spin.value_changed.connect(func(v: float) -> void:
 		schema_config.active_seed = maxi(1, int(round(v)))
-		_update_preset_forecast_label()
+		_update_preset_forecast_label(true)
 	)
 	seed_row.add_child(_seed_spin)
 
 	var roll_btn := Button.new()
-	roll_btn.text = "Next Seed"
+	roll_btn.text = "Roll Seed"
 	roll_btn.pressed.connect(func() -> void:
 		_seed_roll_counter += 1
 		var rolled := int(RealmRng.draw_u64(schema_config.active_seed, 0, RealmRng.STREAM_WG_BIOMES, _seed_roll_counter, 0) & 0x0FFFFFFF)
@@ -2379,11 +2522,6 @@ func _build_wizard_preset_step() -> void:
 		set_world_seed(rolled)
 	)
 	seed_row.add_child(roll_btn)
-
-	var fc_btn := Button.new()
-	fc_btn.text = "Check Forecast"
-	fc_btn.pressed.connect(func() -> void: _update_preset_forecast_label(true))
-	seed_row.add_child(fc_btn)
 
 	# 6-Preset grid
 	var grid := GridContainer.new()
@@ -3830,11 +3968,11 @@ class _GoldenHourValleyVista3D extends Control:
 		env.tonemap_exposure = 1.05
 		env.fog_enabled = true
 		env.fog_light_color = Color(0.92, 0.78, 0.58)
-		env.fog_sun_scatter = 0.38
-		env.fog_density = 0.0042
+		env.fog_sun_scatter = 0.36
+		env.fog_density = 0.0016
 		env.fog_height = 2.0
-		env.fog_height_density = 0.08
-		env.fog_sky_affect = 0.45
+		env.fog_height_density = 0.04
+		env.fog_sky_affect = 0.25
 		env_n.environment = env
 		_world_root.add_child(env_n)
 
@@ -3881,11 +4019,11 @@ class _GoldenHourValleyVista3D extends Control:
 		_world_root.add_child(_cam)
 		_update_camera_glide(0.0)
 
-		# Subtle left-side dark contrast wash so left-column title nav stays crystal clear
+		# Gentle atmospheric contrast wash (main left vignette handles title legibility cleanly)
 		var wash := ColorRect.new()
 		wash.name = "VistaContrastWash"
 		wash.set_anchors_preset(Control.PRESET_FULL_RECT)
-		wash.color = Color(0.04, 0.03, 0.025, 0.24)
+		wash.color = Color(0.04, 0.03, 0.025, 0.06)
 		wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		wash.rotation = 0.0
 		add_child(wash)
