@@ -559,14 +559,14 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 					best_d = d
 					best_txt = "[E] Inspect %s" % String(near_w.get("short_label", "Landmark"))
 
-	var ws_v: Variant = parent_scene.get("pillar_hub")
-	if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
-		var near_ws: Dictionary = ws_v.call(&"find_nearest_waystone", player_pos, PROXIMITY_PROMPT_RADIUS_M)
-		if not near_ws.is_empty():
-			var d := float(near_ws.get("distance_m", 99.0))
-			if d <= best_d:
-				best_d = d
-				best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
+		var ws_v: Variant = parent_scene.get("pillar_hub")
+		if ws_v != null and is_instance_valid(ws_v) and ws_v.has_method(&"find_nearest_waystone"):
+			var near_ws: Dictionary = ws_v.call(&"find_nearest_waystone", player_pos, PROXIMITY_PROMPT_RADIUS_M)
+			if not near_ws.is_empty():
+				var d := float(near_ws.get("distance_m", 99.0))
+				if d <= best_d:
+					best_d = d
+					best_txt = "[E] Inspect %s" % String(near_ws.get("short_label", "Notice-Post"))
 
 	var world_v: Variant = parent_scene.get("world")
 	if world_v != null and is_instance_valid(world_v) and world_v.has_method(&"world_pos"):

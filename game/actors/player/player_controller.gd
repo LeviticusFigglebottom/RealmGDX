@@ -38,6 +38,11 @@ const FP_EYE := Vector3(0.0, 3.5, -2.5) / 16.0  # head-bone space: behind the ne
 const FP_FOV := 68.0
 const TP_FOV := 72.0
 const TP_FOV_OFFSET := TP_FOV - FP_FOV
+const TP_PITCH_MIN := -1.15
+const TP_PITCH_MAX := 0.75
+const TP_INITIAL_PITCH := -0.09
+const TP_ZOOM_MIN := 1.6
+const TP_ZOOM_MAX := 5.0
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
@@ -59,11 +64,14 @@ var prefs_store: ClientPrefsStore
 var cam: Camera3D
 var cam_yaw := 0.0                # camera yaw (the camera looks along -z rotated by this)
 var cam_pitch := 0.0
-var tp_distance := 2.6
-var tp_shoulder := 0.38
-var tp_height := 1.35
+var tp_distance := 2.75
+var tp_shoulder := 0.48
+var tp_height := 1.52
+var tp_fov_offset: float = TP_FOV_OFFSET
+var can_recapture_mouse: Callable = Callable()
+var force_captured_input_for_test: bool = false
 var cam_hit_distance := 0.0       # 3rd person: actual camera distance after collision + smooth recovery
-var tp_target_distance := 2.6     # 3rd person: raw target distance before spring recovery
+var tp_target_distance := 2.75    # 3rd person: raw target distance before spring recovery
 var mouse_sensitivity := 1.0      # ClientPrefsStore input.mouse_sensitivity (0.2..4.0)
 var invert_y := false             # ClientPrefsStore input.invert_y
 var fov_deg := FP_FOV             # ClientPrefsStore camera.fov_deg (55..110)
@@ -89,8 +97,8 @@ var _heavy_hold_t := 0.0
 var _weapon_seen: Node3D
 var _tp_pivot_pos := Vector3.ZERO
 var _tp_pivot_init := false
-var _tp_smooth_dist := 2.6
-var _tp_shoulder_cur := 0.38
+var _tp_smooth_dist := 2.75
+var _tp_shoulder_cur := 0.48
 var _tp_probe_shape: SphereShape3D
 var _tp_probe_query: PhysicsShapeQueryParameters3D
 var _last_swing_id_seen := 0
@@ -175,7 +183,7 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 
 
 func _effective_cam_fov() -> float:
-	var base := fov_deg if view == &"fp" else (fov_deg + TP_FOV_OFFSET)
+	var base := fov_deg if view == &"fp" else (fov_deg + tp_fov_offset)
 	return clampf(base + current_fov_offset, 50.0, 120.0)
 
 
@@ -205,6 +213,8 @@ func _setup_cameras() -> void:
 	cam.near = 0.03
 	cam.far = 400.0
 	_cam_root.add_child(cam)
+	if cam.is_inside_tree():
+		cam.make_current()
 	set_view(&"fp")
 
 
@@ -285,6 +295,9 @@ func set_view(v: StringName) -> void:
 	# the player sees the ViewModel instead of the body's arms and weapon.
 	actor.anim.fp = false
 	if v == &"tp":
+		if is_zero_approx(cam_pitch):
+			cam_pitch = TP_INITIAL_PITCH
+		cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
 		_tp_pivot_init = false
 		_tp_smooth_dist = tp_distance
 		tp_target_distance = tp_distance
@@ -292,6 +305,8 @@ func set_view(v: StringName) -> void:
 		cam_roll_rad = 0.0
 	cam.fov = _effective_cam_fov()
 	cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
+	if cam.is_inside_tree():
+		cam.make_current()
 	update_camera(0.0)
 	_update_vm(0.0)
 
@@ -320,28 +335,75 @@ func _update_vm(dt: float) -> void:
 	vm.update(cam, dt)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if not input_enabled:
+func _pitch_min() -> float:
+	return TP_PITCH_MIN if view == &"tp" else -1.45
+
+
+func _pitch_max() -> float:
+	return TP_PITCH_MAX if view == &"tp" else 1.45
+
+
+func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
+	var rel: Vector2 = motion.relative
+	var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
+	var eff_sens := SENS * sens_scale
+	var y_sign := -1.0 if invert_y else 1.0
+	cam_yaw -= rel.x * eff_sens
+	cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, _pitch_min(), _pitch_max())
+	if vm != null and view == &"fp" and not motion_reduction:
+		vm.add_look_impulse(rel * sens_scale)
+	if combat != null:
+		combat.mouse(rel)
+
+
+func _is_mouse_captured() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or force_captured_input_for_test
+
+
+func _input(event: InputEvent) -> void:
+	if not input_enabled or camera_override:
 		return
 	if event is InputEventMouseMotion:
-		var rel: Vector2 = event.relative
-		var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
-		var eff_sens := SENS * sens_scale
-		var y_sign := -1.0 if invert_y else 1.0
-		cam_yaw -= rel.x * eff_sens
-		cam_pitch = clampf(cam_pitch - rel.y * eff_sens * y_sign, -1.45, 1.45)
-		if vm != null and view == &"fp" and not motion_reduction:
-			vm.add_look_impulse(rel * sens_scale)
-		if combat != null:
-			combat.mouse(rel)
+		if _is_mouse_captured():
+			_apply_mouse_motion(event as InputEventMouseMotion)
+			var vp := get_viewport()
+			if vp != null:
+				vp.set_input_as_handled()
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			var allow_recap := (not can_recapture_mouse.is_valid()) or bool(can_recapture_mouse.call())
+			if allow_recap:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if _is_mouse_captured():
+		if event.is_action_pressed(&"camera_zoom_in"):
+			tp_distance = clampf(tp_distance * 0.9, TP_ZOOM_MIN, TP_ZOOM_MAX)
+			var vp_in := get_viewport()
+			if vp_in != null:
+				vp_in.set_input_as_handled()
+		elif event.is_action_pressed(&"camera_zoom_out"):
+			tp_distance = clampf(tp_distance * 1.1, TP_ZOOM_MIN, TP_ZOOM_MAX)
+			var vp_out := get_viewport()
+			if vp_out != null:
+				vp_out.set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not input_enabled or camera_override:
+		return
+	if event is InputEventMouseMotion:
+		if DisplayServer.get_name() == "headless" or not _is_mouse_captured():
+			_apply_mouse_motion(event as InputEventMouseMotion)
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			var allow_recap := (not can_recapture_mouse.is_valid()) or bool(can_recapture_mouse.call())
+			if allow_recap:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed(&"camera_zoom_in"):
-		tp_distance = clampf(tp_distance * 0.9, 1.2, 6.0)
+		tp_distance = clampf(tp_distance * 0.9, TP_ZOOM_MIN, TP_ZOOM_MAX)
 	elif event.is_action_pressed(&"camera_zoom_out"):
-		tp_distance = clampf(tp_distance * 1.1, 1.2, 6.0)
+		tp_distance = clampf(tp_distance * 1.1, TP_ZOOM_MIN, TP_ZOOM_MAX)
 	elif event.is_action_pressed(&"pause"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -468,7 +530,7 @@ func poll(dt: float) -> void:
 		var look_scale := LOOK_ACTION_SPEED * sens_scale * dt
 		var y_sign := -1.0 if invert_y else 1.0
 		cam_yaw -= lx * look_scale
-		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, -1.45, 1.45)
+		cam_pitch = clampf(cam_pitch - ly * look_scale * y_sign, _pitch_min(), _pitch_max())
 		if vm != null and view == &"fp" and not motion_reduction:
 			vm.add_look_impulse(Vector2(lx, ly) * 18.0 * sens_scale)
 		if combat != null:

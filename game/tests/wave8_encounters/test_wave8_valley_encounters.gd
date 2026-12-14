@@ -121,6 +121,7 @@ func _run() -> void:
 		"seed": 4242,
 		"jump_in_year": 50,
 		"enable_autosave": false,
+		"show_legacy_kiosk_props": true,
 		"slot": 0,
 	})
 	await _render_frames(4)

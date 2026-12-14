@@ -303,7 +303,7 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var vitals_r: Rect2 = rects.get("vitals_cluster", Rect2())
 	var has_clutter := rects.has("status_card") or rects.has("market_board") or rects.has("hotkey_strip")
 	var onboard_card: Control = orch.onboarding_overlay.get_node_or_null("OnboardingAnchor/OnboardingCard") as Control
-	var onboard_r := Rect2(onboard_card.position, onboard_card.size) if onboard_card != null else Rect2()
+	var onboard_r := Rect2(onboard_card.position, onboard_card.size) if (onboard_card != null and onboard_card.is_visible_in_tree()) else Rect2()
 	var cal_r := Rect2(orch.calendar_hud.position, orch.calendar_hud.size)
 	var no_overlap := cal_toast_ok \
 		and (not has_clutter) \

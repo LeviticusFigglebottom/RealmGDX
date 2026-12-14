@@ -31,6 +31,7 @@ const HARD_CLIP_LIMIT := 0.90
 const SILENT_DB := -80.0
 const MIN_LINEAR_GAIN := 0.0001
 const DEFAULT_TARGET_DB := -8.0
+const LIVE_SOFT_STUDIO_DB := -18.0
 
 const STATE_PEACEFUL_SETTLEMENT := &"peaceful_settlement"
 const STATE_TAVERN_HEARTH := &"tavern_hearth"
@@ -89,6 +90,11 @@ var combat_release_hold_s: float = 2.0
 var victory_default_hold_s: float = 5.0
 var prefer_procedural: bool = false
 var stem_seed: int = 14014
+var suppress_procedural_stems_in_live_play: bool = false:
+	set(v):
+		suppress_procedural_stems_in_live_play = v
+		if v:
+			_silence_procedural_channels()
 
 var _sound_bank: SoundBank = null
 var _prefs: ClientPrefsStore = null
@@ -98,6 +104,7 @@ var _initialized: bool = false
 # Dedicated A/B crossfade pair on SoundBank.BUS_MUSIC
 var _players: Array[AudioStreamPlayer] = []
 var _ch_states: Array[StringName] = [&"", &""]
+var _ch_sources: Array[String] = ["", ""]
 var _ch_gains: Array[float] = [0.0, 0.0]
 var _ch_targets: Array[float] = [0.0, 0.0]
 var _ch_fade_rates: Array[float] = [0.5, 0.5]
@@ -174,6 +181,7 @@ func teardown(free_children: bool = true) -> void:
 	if free_children:
 		_players.clear()
 	_ch_states = [&"", &""]
+	_ch_sources = ["", ""]
 	_ch_gains = [0.0, 0.0]
 	_ch_targets = [0.0, 0.0]
 	_ch_fade_rates = [0.5, 0.5]
@@ -442,6 +450,22 @@ static func _set_stream_loop(stream: AudioStream, loop_on: bool) -> void:
 # Adaptive State Machine, Context Evaluation & Threat Hysteresis
 # ==============================================================================
 
+func _silence_procedural_channels() -> void:
+	var soft_lin := db_to_linear(LIVE_SOFT_STUDIO_DB)
+	for i in _players.size():
+		var p := _players[i]
+		if not is_instance_valid(p):
+			continue
+		if i < _ch_sources.size() and _ch_sources[i] == "procedural":
+			p.stop()
+			p.volume_db = SILENT_DB
+		elif i < _ch_sources.size() and _ch_sources[i] == "disk" and _ch_targets[i] > soft_lin:
+			_ch_targets[i] = soft_lin
+			if _ch_gains[i] > soft_lin:
+				_ch_gains[i] = soft_lin
+				p.volume_db = linear_to_db(maxf(soft_lin, MIN_LINEAR_GAIN))
+
+
 ## Forces an immediate transition to `state_id` (bypassing hysteresis dwell guards).
 func set_state(
 	state_id: StringName,
@@ -458,13 +482,22 @@ func set_state(
 	if not bool(resolved.get("ok", false)) or resolved.get("stream", null) == null:
 		return {"ok": false, "error": "failed to resolve stream for '%s'" % String(state_id)}
 
-	var target_lin := db_to_linear(clampf(volume_db if is_finite(volume_db) else DEFAULT_TARGET_DB, SILENT_DB, 0.0))
+	var src := String(resolved.get("source", "procedural"))
+	var mute_proc := suppress_procedural_stems_in_live_play and src == "procedural"
+	var eff_vol_db := volume_db if is_finite(volume_db) else DEFAULT_TARGET_DB
+	if suppress_procedural_stems_in_live_play and src == "disk":
+		eff_vol_db = minf(eff_vol_db, LIVE_SOFT_STUDIO_DB)
+	var target_lin := 0.0 if mute_proc else db_to_linear(clampf(eff_vol_db, SILENT_DB, 0.0))
 	var eff_fade := fade_sec if (fade_sec >= 0.0 and is_finite(fade_sec)) else float(STATE_FADE_SEC.get(state_id, 2.0))
 	var rate := 1.0 / maxf(0.05, eff_fade)
 
 	if state_id == _current_state:
+		_ch_sources[_active_idx] = src
 		_ch_targets[_active_idx] = target_lin
 		_ch_fade_rates[_active_idx] = rate
+		if mute_proc:
+			_players[_active_idx].stop()
+			_players[_active_idx].volume_db = SILENT_DB
 		return {
 			"ok": true,
 			"changed": false,
@@ -483,6 +516,7 @@ func set_state(
 	_active_idx = next_idx
 	_current_state = state_id
 	_ch_states[next_idx] = state_id
+	_ch_sources[next_idx] = src
 	_state_elapsed_s = 0.0
 	_low_threat_hold_s = 0.0
 	_transition_count += 1
@@ -505,7 +539,7 @@ func set_state(
 	_ch_fade_rates[next_idx] = rate
 	if eff_fade <= 0.001:
 		_ch_gains[next_idx] = target_lin
-		p.volume_db = linear_to_db(maxf(target_lin, MIN_LINEAR_GAIN))
+		p.volume_db = SILENT_DB if mute_proc else linear_to_db(maxf(target_lin, MIN_LINEAR_GAIN))
 		_ch_gains[prev_idx] = 0.0
 		_players[prev_idx].volume_db = SILENT_DB
 		_players[prev_idx].stop()
@@ -513,7 +547,7 @@ func set_state(
 		_ch_gains[next_idx] = 0.0
 		p.volume_db = SILENT_DB
 
-	if p.is_inside_tree() and p.stream != null:
+	if p.is_inside_tree() and p.stream != null and not mute_proc:
 		p.play(float(_resume_positions.get(state_id, 0.0)))
 
 	var meta := {
@@ -687,9 +721,10 @@ func tick_music(delta: float) -> void:
 		var step := delta * float(_ch_fade_rates[i])
 		var nxt := move_toward(cur, want, step)
 		_ch_gains[i] = nxt
-		if nxt <= MIN_LINEAR_GAIN:
+		var mute_ch := suppress_procedural_stems_in_live_play and i < _ch_sources.size() and _ch_sources[i] == "procedural"
+		if mute_ch or nxt <= MIN_LINEAR_GAIN:
 			p.volume_db = SILENT_DB
-			if p.playing and want <= MIN_LINEAR_GAIN:
+			if p.playing and (mute_ch or want <= MIN_LINEAR_GAIN):
 				if _ch_states[i] != &"":
 					_resume_positions[_ch_states[i]] = p.get_playback_position()
 				p.stop()
