@@ -23,6 +23,14 @@ const LENS_CLEAR_M := 0.7
 ## The line toward the green must be empty for at least this far, metres.
 const VIEW_CLEAR_M := 5.0
 const SWAY_PERIOD_S := 46.0
+## The frame budget (docs/visual-audit/BASELINE.md section 5). A mesh surface costs one draw call, plus one for
+## each sun-shadow split it falls in, so the backdrop is a few large meshes and only the near ones cast.
+const DRAW_CALL_BUDGET := 350
+const SHADOW_SPLITS := 2
+const SHADOW_DISTANCE_M := 48.0
+## A chunk farther than the shadow distance plus this cannot throw a shadow into the shadowed range
+## (the tallest roof is about 12 m and the sun stands 31 degrees up: a 20 m shadow).
+const SHADOW_CASTER_MARGIN_M := 24.0
 
 ## Set before the node enters the tree. False keeps the painted still (headless runs, `enable_backdrop` off).
 var want_live: bool = true
@@ -33,6 +41,12 @@ var live: bool = false
 var status: String = "still"
 ## What the placement found: eye, target, sway, clear distance, candidates tried.
 var camera_report: Dictionary = {}
+## The most draw calls the 3D backdrop can cost in a frame, counted from what was built: every surface once, every
+## shadow-casting surface once more per sun split, the meadow, the two hill rings and the sky. Kept at or under
+## DRAW_CALL_BUDGET by turning casters off, farthest first.
+var draw_call_bound: int = 0
+var mesh_surfaces: int = 0
+var shadow_caster_surfaces: int = 0
 
 var _svc: SubViewportContainer = null
 var _svp: SubViewport = null
@@ -319,6 +333,9 @@ func _build_meshes() -> void:
 	var holder := Node3D.new()
 	holder.name = "TitleBackdropVoxels"
 	_world_root.add_child(holder)
+	mesh_surfaces = 0
+	var casters: Array = []   # [distance from the eye in metres, MeshInstance3D, surfaces]
+	var reach := SHADOW_DISTANCE_M + SHADOW_CASTER_MARGIN_M + _sway
 	for i in meshes.size():
 		var m: ArrayMesh = meshes[i]
 		if m == null or m.get_surface_count() == 0:
@@ -328,6 +345,34 @@ func _build_meshes() -> void:
 		for si in m.get_surface_count():
 			mi.set_surface_override_material(si, glow if m.surface_get_name(si) == "glow" else mat)
 		holder.add_child(mi)
+		mesh_surfaces += m.get_surface_count()
+		# Distance on the ground plane from the eye to this chunk's footprint.
+		var cr := chunks[i]
+		var x0 := (float(cr.position.x) - _anchor.x) * S
+		var z0 := (float(cr.position.y) - _anchor.z) * S
+		var x1 := (float(cr.end.x) - _anchor.x) * S
+		var z1 := (float(cr.end.y) - _anchor.z) * S
+		var dx := maxf(maxf(x0 - _eye.x, _eye.x - x1), 0.0)
+		var dz := maxf(maxf(z0 - _eye.z, _eye.z - z1), 0.0)
+		var dist := Vector2(dx, dz).length()
+		if dist <= reach:
+			casters.append([dist, mi, m.get_surface_count()])
+		else:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Fixed costs: the meadow, two hill rings and the sky.
+	var fixed := 4
+	casters.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	shadow_caster_surfaces = 0
+	for c: Array in casters:
+		shadow_caster_surfaces += int(c[2])
+	while not casters.is_empty() and mesh_surfaces + fixed + SHADOW_SPLITS * shadow_caster_surfaces > DRAW_CALL_BUDGET:
+		var far: Array = casters.pop_back()
+		(far[1] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		shadow_caster_surfaces -= int(far[2])
+	draw_call_bound = mesh_surfaces + fixed + SHADOW_SPLITS * shadow_caster_surfaces
+	camera_report["draw_call_bound"] = draw_call_bound
+	camera_report["mesh_surfaces"] = mesh_surfaces
+	camera_report["shadow_caster_surfaces"] = shadow_caster_surfaces
 
 
 ## Meadow beyond the crop and a ring of far hills, so the crop's edge is never a cliff against the sky.
@@ -426,8 +471,8 @@ func _build_light(bake: BakeT) -> void:
 	sun.light_color = Color(1.0, 0.90, 0.72)
 	sun.light_energy = 1.55
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 48.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS   # SHADOW_SPLITS
+	sun.directional_shadow_max_distance = SHADOW_DISTANCE_M
 	sun.shadow_bias = 0.04
 	_world_root.add_child(sun)
 

@@ -604,3 +604,14 @@ section wins.
 - **World rules (Advanced):** rule names and descriptions are written for a player; the dotted keys show only
   with "Expert: show rule keys".
 - **Worldline view** is a developer view: `debug_worldline`, live only with the developer-shortcut launch flag.
+- **Codex chapter tabs carry no count when all ten share a row** ("III. Beasts", not "III. Beasts (20"): the count is
+  in the tab's tooltip and the open chapter's count is in the progress line under the tabs.
+- **Camera rows in Settings:** `camera.fov_deg` reads "First-Person Field of View" (55 to 110, the range of the pref
+  row and of `PlayerController`), and the five rows the camera track added read "Third-Person Field of View",
+  "Shoulder Offset", "Camera Distance", "Toggle Target Lock" and "Aim Assist". Metre values stepped under 1 m show
+  decimals ("0.05 m", "4.0 m"). Sliders take their range from the schema; the window holds no clamp of its own.
+- **Title backdrop draw calls are bounded by what is built:** 256-voxel chunks, two sun splits to 48 m, and only
+  chunks within 72 m of the eye cast; the bound (surfaces + 2 x casting surfaces + 4) is kept at or under 350 by
+  turning casters off, farthest first. Built today: 28 surfaces, bound 88.
+- **12 du is the floor everywhere, including computed sizes:** the realm signpost, the season almanac and the
+  language pill no longer go to 9-11 du. `ui/tests/test_ui_safe_zone.gd` scans every UI script for a smaller size.
