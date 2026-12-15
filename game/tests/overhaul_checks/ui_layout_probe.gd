@@ -3,7 +3,8 @@ extends SceneTree
 ## Loads the valley, then for each target resolution and each screen (the plain HUD, the pause menu, every
 ## realm-hub screen, and anything the scene lists through an optional `overhaul_probe_screens()` /
 ## `overhaul_probe_open(name)` / `overhaul_probe_close(name)` hook) records every visible drawing Control's rect in
-## screen pixels, its rotation and text, plus the merchant bark's caption pill.
+## screen pixels (clipped to every ScrollContainer and clip_contents parent above it; a control clipped to
+## under half a pixel is not recorded), its rotation and text, plus the merchant bark's caption pill.
 ## The project stretches canvas_items / keep_height, so layout depends only on the aspect ratio: the window
 ## is set to a size with the target's aspect that fits the monitor, and rects are scaled to the target pixels.
 ## Works headless or windowed.
@@ -148,6 +149,17 @@ func _walk(res: Vector2i) -> Array:
 		if c.size.x < 1.0 or c.size.y < 1.0:
 			continue
 		var r := _to_px(c, res)
+		# What is drawn is what counts: a row scrolled out of its ScrollContainer, or the part of a control
+		# outside a clipping parent, is not on screen (it used to be reported as "within 20 px of the edge").
+		var clipped_away := false
+		var up: Node = c.get_parent()
+		while up != null and not clipped_away:
+			if up is Control and ((up as Control).clip_contents or up is ScrollContainer):
+				r = r.intersection(_to_px(up as Control, res))
+				clipped_away = r.size.x < 0.5 or r.size.y < 0.5
+			up = up.get_parent()
+		if clipped_away:
+			continue
 		var txt: Variant = c.get("text")
 		out.append({
 			"path": "/root/" + String(root.get_path_to(c)), "class": c.get_class(),
