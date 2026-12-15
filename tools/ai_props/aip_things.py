@@ -248,8 +248,14 @@ def stool():
         s.put(a, 6, b, "wood_l" if d > 2.2 else "wood")
         if d < 2.3:
             s.put(a, 5, b, "wood_d")
-    for (x, z) in ((-2, -2), (1, -2), (-1, 2)):                                      # three splayed legs
-        s.line((x + 0.5, 5.5, z + 0.5), (x * 1.5 + 0.5, 0.5, z * 1.5 + 0.5), "wood_d")
+    # Four straight turned legs under the rim, tied by two crossed stretchers. A splayed leg drawn in whole
+    # voxels steps sideways and reads as bent, so the legs stand plumb.
+    for (x, z) in ((-2, -2), (1, -2), (-2, 1), (1, 1)):
+        s.box(x, 0, z, x, 5, z, "wood_d")
+    s.box(-2, 2, -2, 1, 2, -2, "wood")
+    s.box(-2, 2, 1, 1, 2, 1, "wood")
+    s.box(-2, 3, -2, -2, 3, 1, "wood")
+    s.box(1, 3, -2, 1, 3, 1, "wood")
     return s
 
 

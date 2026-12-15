@@ -108,7 +108,10 @@ def quadruped(pal, sp, pose):
         L = sp[which]
         hip0 = L["hip"]
         hip = xf(hip0)
-        chain = [(c[0], c[1]) for c in L["chain"]]
+        # A sitting animal props itself on straight forelegs from a raised shoulder: the pose may ask for more leg
+        # (the upper arm, which the standing sculpt hides inside the chest).
+        k_len = pose.get("front_len", 1.0) if which == "front" else 1.0
+        chain = [(c[0] * k_len, c[1] * k_len) for c in L["chain"]]
         foot = (hip0[0] + chain[-1][0] + feet[i][0], hip0[1] + chain[-1][1] + feet[i][1])
         pts = pose_leg(hip, chain, L["bend"], foot)
         joints = [(pts[k][0], pts[k][1], L["chain"][k][2]) for k in range(len(pts))]
@@ -198,18 +201,21 @@ def quadruped(pal, sp, pose):
                 head.cells[k] = "nose"
     if pose.get("jaw"):
         # An open mouth: the lower jaw dropped under the muzzle, a dark gape between, teeth at the front.
+        # The jaw hinges at the back of the skull and drops well clear at the front, so the gape is a wedge two
+        # voxels tall at the teeth, not a notch; fangs hang from the upper jaw and stand on the lower.
         j0 = hp(sk[1] * 0.4, low - mz[2] - 0.9)
-        j1 = hp(mz[0] - 1.0, low - mz[2] - 1.9)
+        j1 = hp(mz[0] - 0.6, low - mz[2] - 3.1)
         head.sweep([(j0[0], j0[1], mz[1], 0.8), (j1[0], j1[1], mz[1] * 0.9, 0.6)], sp.get("chin") or "coat")
         g0 = hp(sk[1] * 0.9, low - mz[2] - 0.1)
-        g1 = hp(mz[0] - 1.2, low - mz[2] - 0.7)
-        head.sweep([(g0[0], g0[1], max(0.6, mz[1]), 0.55), (g1[0], g1[1], max(0.6, mz[1]), 0.55)], "mouth")
+        g1 = hp(mz[0] - 1.0, low - mz[2] - 1.5)
+        head.sweep([(g0[0], g0[1], max(0.6, mz[1]), 0.55), (g1[0], g1[1], max(0.6, mz[1]), 1.1)], "mouth")
         if "tooth" in pal:
-            q = hp(mz[0] - 1.4, low - mz[2] + 0.3)
-            for x in (-1, 1):
-                k = (x, int(math.floor(q[1])), int(math.floor(q[0])))
-                if k in head.cells:
-                    head.cells[k] = "tooth"
+            for (du, dv) in ((mz[0] - 0.9, low - mz[2] - 0.45), (mz[0] - 1.2, low - mz[2] - 2.2)):
+                q = hp(du, dv)
+                for x in (-1, 0, 1):
+                    k = (x, int(math.floor(q[1])), int(math.floor(q[0])))
+                    if k in head.cells and head.cells[k] == "mouth":
+                        head.cells[k] = "tooth"
     for (a0, a1) in sp.get("halter", []):                             # leather bands round the head
         head.recolor("leather", lambda x, y, z, m: a0 <= along(z, y) < a1, only=("coat", "back", "belly", "muzzle"))
     # Eyes: on the skin of the skull.

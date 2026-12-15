@@ -22,7 +22,7 @@ FUR_WOLF = {"coat": ("#3c3b3f", "MATTE"), "back": ("#242327", "MATTE"), "belly":
             "cheek": ("#77736b", "MATTE"), "tooth": ("#d6d0bf", "STONE"), "mouth": ("#3a1c1a", "MATTE")}
 FUR_BOAR = {"coat": ("#40352d", "MATTE"), "back": ("#231c18", "MATTE"), "belly": ("#51443a", "MATTE"),
             "leg": ("#211a16", "MATTE"), "hoof": ("#151110", "STONE"), "nose": ("#6a5049", "MATTE"),
-            "eye": ("#0e0c0b", "MATTE"), "ear": ("#2c2420", "MATTE"), "tusk": ("#d8d0ba", "STONE"),
+            "eye": ("#0e0c0b", "MATTE"), "ear": ("#5d4a3d", "MATTE"), "tusk": ("#d8d0ba", "STONE"),
             "snout": ("#352b25", "MATTE")}
 FUR_FOX = {"coat": ("#8f5731", "MATTE"), "back": ("#734326", "MATTE"), "belly": ("#cfc5b1", "MATTE"),
            "leg": ("#2d211b", "MATTE"), "nose": ("#171312", "MATTE"),
@@ -103,15 +103,15 @@ BOAR = {
     "torso": [(-9.4, 9.8, 1.9, 2.5), (-6.6, 10.0, 3.0, 3.6), (-2.0, 10.6, 3.3, 4.2), (3.0, 11.6, 3.6, 5.0), (7.0, 12.2, 3.6, 5.3), (9.2, 11.6, 3.2, 4.6)],
     "power": 2.6, "back_at": 0.3, "belly_at": -0.7,
     "tail_from": (-10.4, 11.4), "tail": -78, "tail_len": 4.0, "tail_thin": True, "tail_tuft": "back", "tail_mat": "coat",
-    "ridge": (-6.0, 12.0, 2),
+    "ridge": (-6.0, 9.0, 2),
     "front": {"hip": (6.0, 8.0), "x": 3, "chain": [(0, 0, 3, 2), (0.1, -4.0, 2, 2), (0.0, -6.4, 2, 2), (0.3, -7.5, 2, 2)],
               "bend": [0, 1.0, 0.6, 0], "mats": ["coat", "leg", "leg"], "hoof_rows": 2},
     "hind": {"hip": (-6.2, 8.6), "x": 3, "chain": [(0, 0, 4, 2), (1.0, -3.0, 3, 2), (-1.0, -5.6, 2, 2), (-0.8, -7.0, 2, 2), (-0.5, -8.1, 2, 2)],
              "bend": [0, 1.0, -1.0, -0.4, 0], "mats": ["coat", "coat", "leg", "leg"], "hoof_rows": 2},
     "neck_from": (9.0, 11.6), "neck": -14, "neck_len": 3.0, "neck_r0": (3.1, 4.6), "neck_r1": (2.7, 3.8),
-    "head": -20, "skull": (2.6, 3.4), "skull_long": 1.15, "muzzle": (6.0, 1.5, 2.0), "muzzle_low": 0.25, "muzzle_mat": "snout",
-    "disc": True, "eye": (0.6, 1.4), "tusks": [(4.0, -2.0)],
-    "ears": [[(-1.8, 2.4, 1.6), (-2.6, 4.6, 2.4)], [(-2.6, 2.4, 1.6), (-3.2, 3.8, 2.2)]],
+    "head": -22, "skull": (2.6, 3.4), "skull_long": 1.15, "muzzle": (4.6, 1.5, 2.1), "muzzle_low": 0.3, "muzzle_mat": "snout",
+    "disc": True, "eye": (0.8, 1.2), "tusks": [(3.0, -2.1)],
+    "ears": [[(-0.6, 2.6, 2.0), (-0.4, 5.2, 2.8)], [(-1.5, 2.6, 2.0), (-1.6, 4.4, 2.8)], [(-0.6, 2.6, 2.0), (-1.5, 2.6, 2.0)]],
 }
 
 FOX = {
@@ -198,8 +198,8 @@ def fox():
     return _frames(FUR_FOX, FOX, {
         "stand": {}, "walk_a": wa, "walk_b": wb,
         "run_a": dict(ra, tail=4, ears="back"), "run_b": dict(rb, tail=-8, ears="back"),
-        "sit": {"pitch": 32, "crouch": 3.3, "neck": 62, "head": -6, "tail": -4,
-                "feet": [(-2.6, 0), (-2.6, 0), (2.4, 0), (2.4, 0)]}})
+        "sit": {"pitch": 46, "crouch": 3.4, "neck": 74, "head": -4, "tail": 10, "front_len": 1.6,
+                "feet": [(-1.6, 0), (-1.6, 0), (2.2, 0), (2.2, 0)]}})
 
 
 def mule(pack=False):
