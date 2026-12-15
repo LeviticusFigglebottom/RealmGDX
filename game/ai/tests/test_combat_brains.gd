@@ -367,13 +367,13 @@ func _run() -> void:
 	# Leash and break-off.
 	t = 0.0
 	while t < 40.0:
-		enc.call(&"tick_encounters", DT, den + Vector3(-80.0, 0.0, 0.0), false, false, false)
+		enc.call(&"tick_encounters", DT, den + Vector3(-300.0, 0.0, 0.0), false, false, false)
 		t += DT
 	var wolves_home := true
 	for w: Dictionary in wolves:
 		wolves_home = wolves_home and String(w["state"]) == "patrol" and not bool(w["aggro"])
 	_gate("BRAIN-15", wolves_home and not bool(enc.call(&"is_player_in_combat")),
-		"The pack breaks off 35 m from the den, trots home and combat ends", "states=%s" % ", ".join(wolves.map(func(w: Dictionary) -> String: return String(w["state"]))))
+		"The pack breaks off 35 m from the den, trots home and combat ends, even with the player 300 m away (past the 95 m tick radius)", "states=%s" % ", ".join(wolves.map(func(w: Dictionary) -> String: return String(w["state"]))))
 
 	# The red stags read the player's gait.
 	var stag: Dictionary = (enc.get(&"_stags") as Array)[0]

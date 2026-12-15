@@ -188,6 +188,9 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
 		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a)})
+	# The red stags of the combat encounters read the same gait as the herds (the encounter takes one player position).
+	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
+		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
 	if residents != null:
 		_sync_duelist()
 		residents.tick(dt, pts)

@@ -1351,7 +1351,7 @@ func tick_encounters(
 		if not bool(f["alive"]):
 			continue
 		var dist := _flat_dist(f["pos"] as Vector3, player_pos)
-		if dist > AI_TICK_RADIUS_M:
+		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(f):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
@@ -1366,7 +1366,7 @@ func tick_encounters(
 		if not bool(w["alive"]):
 			continue
 		var dist := _flat_dist(w["pos"] as Vector3, player_pos)
-		if dist > AI_TICK_RADIUS_M:
+		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(w):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
@@ -1458,6 +1458,14 @@ const _ATTACK_DAMAGE_MULT := {
 }
 const _ATTACK_HALF_ARC_DEG := 55.0
 const _ATTACK_WIDE_HALF_ARC_DEG := 85.0
+
+
+## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
+## so a player who leaves by waystone or at a sprint still drops out of combat when the leash runs out.
+func _brain_still_busy(f: Dictionary) -> bool:
+	if legacy_brains or _brain == null:
+		return false
+	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
 
 
 func _brain_init(f: Dictionary) -> void:

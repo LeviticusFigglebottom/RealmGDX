@@ -108,6 +108,34 @@ func _place(x: float, z: float, look: Vector2, pitch := -0.09) -> void:
 	await _seconds(1.6)
 
 
+## Frames the residents doing one of `activities` from the town-cross side (buildings ring the cross, so this looks at
+## their fronts). `turn` swings the camera round them; the hero stands out of frame behind the camera.
+func _shoot_activity(activities: Variant, dist: float, height: float, name: String, turn := 0.0) -> void:
+	var d := _director()
+	var want: Array = activities if activities is Array else [activities]
+	var who: Array[ValleyResidents.Agent] = []
+	var centre := Vector3.ZERO
+	for a: ValleyResidents.Agent in d.residents.agents:
+		if (a.activity in want or a.zone in want) and a.phase == ValleyResidents.PH_AT:
+			who.append(a)
+			centre += a.pos
+	if who.is_empty():
+		_note("no resident is %s at %s" % [str(want), d.clock.hhmm()])
+		return
+	centre /= float(who.size())
+	var out := Vector3(-centre.x, 0.0, -centre.z)
+	out = (out.normalized() if out.length() > 0.5 else Vector3.BACK).rotated(Vector3.UP, turn)
+	var eye := centre + out * dist
+	var hero := eye + out * 4.0
+	_world().call("teleport_player", _actor(), _g(hero.x, hero.z, 0.4))
+	await _seconds(1.2)
+	await _free_cam(Vector3(eye.x, centre.y + height, eye.z), centre + Vector3(0.0, 0.85, 0.0), 52.0)
+	await _seconds(0.6)
+	await _save(name)
+	for a: ValleyResidents.Agent in who:
+		_note("%s is %s (%s) pose=%s holding=%s" % [a.speaker, a.activity, a.zone, String(a.pose_kind), String(a.held_r)])
+
+
 ## A free camera at `eye` looking at `target` (the hero stays where it was placed).
 func _free_cam(eye: Vector3, target: Vector3, fov := 55.0) -> void:
 	if _cam == null:
@@ -179,47 +207,44 @@ func _run() -> void:
 	if _want("forge"):
 		await _place(14.0, 8.0, P.zone_origin("forge"))
 		await _set_hour(9.0)
-		var f := P.anchor("forge", "anvil")
-		var fo := P.zone_origin("forge")
-		var dir := (f - fo).normalized()
-		await _free_cam(_g(f.x + dir.x * 4.5 + 1.5, f.y + dir.y * 4.5, 1.7), _g(f.x, f.y, 1.0), 50.0)
-		await _seconds(1.2)
-		await _save("forge_0900_hobb_at_the_anvil")
+		await _shoot_activity("smith_hammering", 4.2, 1.6, "forge_0900_smith_at_the_anvil", 0.9)
 
 	if _want("market"):
-		await _place(-4.0, -10.0, P.zone_origin("market"))
-		await _set_hour(12.0)
-		var m := P.zone_origin("market")
-		await _free_cam(_g(m.x + 9.0, m.y + 13.0, 3.2), _g(m.x - 3.0, m.y + 6.0, 1.0), 58.0)
+		await _place(-3.0, 9.0, Vector2(17.0, -4.0))
+		await _set_hour(10.0)
+		await _free_cam(_g(0.0, 5.0, 3.6), _g(17.0, -3.5, 1.0), 62.0)
 		await _seconds(1.0)
-		await _save("market_1200")
+		await _save("market_1000_stalls_open")
+		await _shoot_activity("stall_front", 4.5, 1.6, "market_1000_vendor_calling", 0.3)
 
 	if _want("inn"):
 		var inn := P.zone_origin("inn_tables")
 		await _place(inn.x + 9.0, inn.y + 9.0, inn)
 		await _set_hour(19.0)
-		await _free_cam(_g(inn.x + 7.5, inn.y + 6.5, 2.6), _g(inn.x, inn.y, 0.9), 55.0)
 		await _seconds(1.5)
-		await _save("tavern_1900_benches")
-		await _free_cam(_g(inn.x + 3.2, inn.y + 3.4, 1.5), _g(inn.x, inn.y, 0.9), 55.0)
-		await _seconds(0.5)
-		await _save("tavern_1900_close")
+		var drinking := ["inn_tables", "inn_bar"]
+		await _shoot_activity(drinking, 9.5, 3.4, "tavern_1900_benches", 0.25)
+		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", -0.5)
 
 	if _want("yard"):
 		var y := P.zone_origin("yard")
 		await _place(y.x - 9.0, y.y + 2.0, y)
-		await _set_hour(10.0)
-		await _free_cam(_g(y.x - 7.0, y.y + 5.0, 2.2), _g(y.x, y.y - 1.5, 1.0), 55.0)
-		await _seconds(1.0)
-		await _save("yard_1000_drill")
+		await _set_hour(12.0)
+		await _shoot_activity(["yard"], 6.0, 1.7, "yard_1200_drilling_recruits", 0.5)
 
 	if _want("shrine"):
 		var s := P.zone_origin("shrine")
 		await _place(s.x - 8.0, s.y + 3.0, s)
-		await _set_hour(7.0)
-		await _free_cam(_g(s.x - 4.5, s.y + 3.5, 1.6), _g(s.x, s.y, 0.8), 55.0)
+		await _set_hour(9.0)
+		await _shoot_activity("kneeling_prayer", 5.0, 1.5, "shrine_0900_kneeling", 0.6)
+
+	if _want("well"):
+		var wl := P.zone_origin("well")
+		await _place(wl.x + 8.0, wl.y + 8.0, wl)
+		await _set_hour(12.0)
+		await _free_cam(_g(wl.x + 7.0, wl.y + 7.5, 2.4), _g(wl.x, wl.y + 2.0, 0.8), 58.0)
 		await _seconds(1.0)
-		await _save("shrine_0700")
+		await _save("well_1200_bench_and_children")
 
 	if _want("night"):
 		await _place(0.0, 7.0, square)
@@ -394,7 +419,9 @@ func _combat_shots() -> void:
 			if String(w["state"]) == "windup" and float(w["state_t"]) >= 0.25 and circling >= 2:
 				wolf_saved = true
 				var ap := _actor().global_position
-				await _free_cam(ap + Vector3(0.0, 7.5, -7.5), ap + Vector3(0, 0.6, 0), 60.0)
+				var wp: Vector3 = w["pos"]
+				var back := Vector3(ap.x - wp.x, 0.0, ap.z - wp.z).normalized().rotated(Vector3.UP, 0.7)
+				await _free_cam(ap + back * 4.2 + Vector3(0.0, 2.1, 0.0), (ap + wp) * 0.5 + Vector3(0, 0.7, 0), 62.0)
 				await _save("combat_wolves_flank_and_lunge_windup")
 				break
 	_note("combat: wolves_seen=%s" % str(wolf_saved))
