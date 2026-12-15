@@ -266,6 +266,31 @@ func select_site(site_id: int) -> bool:
 	return false
 
 
+## Steps the selection to the next charted place (+1) or the one before (-1), wrapping. Returns the new site id.
+func select_next_site(dir: int = 1) -> int:
+	if _sites.is_empty():
+		return 0
+	var idx := 0
+	for i in _sites.size():
+		if int(_sites[i].get("id", 0)) == _selected_site_id:
+			idx = i
+			break
+	var next: Dictionary = _sites[posmod(idx + dir, _sites.size())]
+	select_site(int(next.get("id", 0)))
+	return _selected_site_id
+
+
+## A controller has no cursor on the chart: its `map_select_site` button (R3) steps through the charted places.
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not (event is InputEventJoypadButton):
+		return
+	if InputMap.has_action(&"map_select_site") and event.is_action_pressed(&"map_select_site"):
+		select_next_site(1)
+		var vp := get_viewport()
+		if vp != null:
+			vp.set_input_as_handled()
+
+
 func add_manual_pin(label: String, norm_pos: Vector2) -> Dictionary:
 	var clean_lbl: String = label.strip_edges()
 	if clean_lbl == "":

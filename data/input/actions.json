@@ -122,11 +122,11 @@
       "group": "camera",
       "context": "world",
       "default_keys": ["KEY_V"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_MISC1",
       "mode": "toggle",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Switch between first-person viewmodel camera and third-person over-shoulder orbit (PlayerController ACTIONS; presentation-only per-player pref)."
+      "doc": "Switch between first-person viewmodel camera and third-person over-shoulder orbit (PlayerController ACTIONS; presentation-only per-player pref). On a controller: the Share / Capture button; the same choice is under Settings, Camera View."
     },
     {
       "id": "camera_zoom_in",
@@ -1010,11 +1010,11 @@
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_1"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_PADDLE1",
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 1 (WeaponLoadoutController). Changes the slot only, never the stance."
+      "doc": "Draw the weapon in loadout slot 1 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 1; pads without paddles step through the slots with Swap Weapon (D-Left)."
     },
     {
       "id": "weapon_slot_2",
@@ -1022,11 +1022,11 @@
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_2"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_PADDLE2",
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 2 (WeaponLoadoutController). Changes the slot only, never the stance."
+      "doc": "Draw the weapon in loadout slot 2 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 2; pads without paddles step through the slots with Swap Weapon (D-Left)."
     },
     {
       "id": "weapon_slot_3",
@@ -1034,11 +1034,11 @@
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_3"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_PADDLE3",
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 3 (WeaponLoadoutController). Changes the slot only, never the stance."
+      "doc": "Draw the weapon in loadout slot 3 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 3; pads without paddles step through the slots with Swap Weapon (D-Left)."
     },
     {
       "id": "weapon_slot_4",
@@ -1046,11 +1046,11 @@
       "group": "combat",
       "context": "world",
       "default_keys": ["KEY_4"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_PADDLE4",
       "mode": "press",
       "allow_toggle": false,
       "remappable": true,
-      "doc": "Draw the weapon in loadout slot 4 (WeaponLoadoutController). Changes the slot only, never the stance."
+      "doc": "Draw the weapon in loadout slot 4 (WeaponLoadoutController). Changes the slot only, never the stance. On a controller: back paddle 4; pads without paddles step through the slots with Swap Weapon (D-Left)."
     },
     {
       "id": "open_companions",
@@ -1130,11 +1130,11 @@
       "group": "menu",
       "context": "menu",
       "default_keys": ["MOUSE_BUTTON_LEFT"],
-      "gamepad": null,
+      "gamepad": "JOY_BUTTON_RIGHT_STICK",
       "mode": "press",
       "allow_toggle": false,
       "remappable": false,
-      "doc": "Pick the site under the cursor on the map screen (MapScreen canvas). Moved here from map_screen.gd."
+      "doc": "Pick the site under the cursor on the map screen (MapScreen canvas). Moved here from map_screen.gd. On a controller: R3 steps to the next charted place."
     },
     {
       "id": "debug_render_feature_1",
