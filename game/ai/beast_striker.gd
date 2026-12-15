@@ -39,7 +39,9 @@ func begin(p_spec: Dictionary) -> bool:
 	var table := {
 		"profile": "tp",
 		"light": {
-			"w": maxf(float(p_spec.get("windup_s", floor_s)), floor_s) * 60.0,
+			# One frame over: the tick that starts the swing also plays its first frame, and the telegraph a player
+			# sees must never be a frame short of the floor.
+			"w": maxf(float(p_spec.get("windup_s", floor_s)), floor_s) * 60.0 + 1.0,
 			"a": maxf(float(p_spec.get("active_s", 0.2)), 0.05) * 60.0,
 			"r": maxf(float(p_spec.get("recover_s", 0.5)), 0.1) * 60.0,
 		},

@@ -60,8 +60,6 @@ var _projectiles_root: Node3D = null
 var _loot_root: Node3D = null
 var _vfx_root: Node3D = null
 
-var _shared_spark_vfx: WeaponTrailVfx = null
-
 ## Entity registries (ordered Arrays + O(1) id lookup).
 var _dummies: Array[Dictionary] = []
 var _fighters: Array[Dictionary] = []   # Ser Aldric + 3 Watchtower Bandits
@@ -173,12 +171,6 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_vfx_root.name = "CombatVfx"
 	add_child(_vfx_root)
 
-	_shared_spark_vfx = WeaponTrailVfx.new()
-	_shared_spark_vfx.name = "SharedClashSparks"
-	_vfx_root.add_child(_shared_spark_vfx)
-	if _shared_spark_vfx.get_sparks_multimesh() != null:
-		_shared_spark_vfx.get_sparks_multimesh().visible = false
-
 	_beast_root = Node3D.new()
 	_beast_root.name = "Beasts"
 	_encounters_root.add_child(_beast_root)
@@ -220,7 +212,6 @@ func prepare_for_teardown() -> void:
 	_projectiles_root = null
 	_loot_root = null
 	_vfx_root = null
-	_shared_spark_vfx = null
 	_armory_rack_node = null
 	_beast_mm.clear()
 	_beast_n.clear()
@@ -1137,13 +1128,11 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	target["hits_taken"] = int(target.get("hits_taken", 0)) + 1
 	target["last_damage"] = final_dmg
 
-	# Spawn metallic or elemental sparks on armor / shield / spell impact!
+	# Where the blow landed. The sparks themselves are the shared feedback VFX's (CombatFeedbackVfx, at most 8 cubes
+	# an event): whoever listens to combat_hit draws them, so this file throws none of its own.
 	var spark_pos := hit_pos
 	var imp_mat := String(target.get("impact_material", "flesh"))
 	var sparks_spawned := 0
-	if blocked or guard_broken or imp_mat == "metal" or String(params.get("source", "")) == "spell_bolt":
-		var sp_col := Color(1.0, 0.72, 0.24, 1.0) if String(params.get("source", "")) == "spell_bolt" else Color(1.0, 0.88, 0.52, 1.0)
-		sparks_spawned = _emit_clash_sparks(spark_pos, -hit_dir, sp_col, 8 if (blocked or guard_broken) else 6)
 
 	# Physical wobble impulse for Training Yard Armor Test Dummies!
 	if kind == "dummy":
@@ -2120,12 +2109,16 @@ func _tick_humanoid_fighter(f: Dictionary, dt: float, rows: Array) -> void:
 					var lo := float(strafe[0])
 					var hi := float(strafe[1])
 					var radial := 0.0
+					var pace := 0.6
 					if dist < lo:
-						radial = -0.6
+						# Out of the pocket first (a swing is started from the weapon's own reach, well inside the
+						# ring), then the circling.
+						radial = -1.6
+						pace = 0.9
 					elif dist > hi:
 						radial = 0.9
-					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * 0.6 * dt
-					move_speed_actual = speed * 0.6
+					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * pace * dt
+					move_speed_actual = speed * pace
 					if not String(f["shield_kind"]).is_empty():
 						f["blocking"] = true
 		pos = _brain_separate(f, pos, _fighters)
@@ -2226,7 +2219,7 @@ func _sync_fighter(f: Dictionary, actor: EncounterActor, pool: CombatBrain.Token
 				f["state"] = "chase" if engaged else "idle"
 				f["state_t"] = 0.0
 				var beh: Dictionary = _brain.behaviour(id)
-				f["cooldown_t"] = 0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.1)
+				f["cooldown_t"] = 0.65 if String(f["kind"]) == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.6)
 				if done == "kick":
 					f["relocate_t"] = 1.6      # back off after the kick
 				_brain_select_attack(f, "")
@@ -3095,15 +3088,6 @@ func _alert_wolf_pack(spotter_id: String = "") -> void:
 			w["state"] = "howl"
 			w["state_t"] = 0.0
 			w["alert_t"] = howl + (0.0 if String(w["role"]) == "alpha" else _brain.wake_delay(int(w["eid"]), n))
-
-
-func _emit_clash_sparks(world_pos: Vector3, normal: Vector3, col: Color, count: int) -> int:
-	if _shared_spark_vfx == null or not is_instance_valid(_shared_spark_vfx):
-		return 0
-	var sm := _shared_spark_vfx.get_sparks_multimesh()
-	if sm != null:
-		sm.visible = true
-	return _shared_spark_vfx.spawn_clash_sparks(world_pos, normal, col, mini(count, 8), world_seed + _hit_seq * 17 + _parry_seq * 31)
 
 
 static func _flat_dist(a: Vector3, b: Vector3) -> float:

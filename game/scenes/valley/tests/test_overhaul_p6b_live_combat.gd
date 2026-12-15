@@ -308,7 +308,11 @@ func _run() -> void:
 		if parry_fired:
 			break
 	var aldric_staggered := String(lv.combat_encounters.get_target_status("duelist_ser_aldric").get("state", "")) == "staggered"
+	# The parry spark is the shared feedback VFX's (CombatFeedbackVfx.spawn_parry_spark, 6 cubes, spec 6.3): the
+	# encounter no longer throws a second burst of its own beside it (camera request 16).
 	var parry_sparks := int(lv.last_parry_event.get("sparks_spawned", 0))
+	if lv.combat_feedback_vfx != null and is_instance_valid(lv.combat_feedback_vfx):
+		parry_sparks += lv.combat_feedback_vfx.live_cube_count()
 
 	# Finish friendly spar -> Ser Aldric yields non-lethally at <= 15% HP & restores both fighters!
 	var yielded := false
