@@ -214,18 +214,28 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	var btn_hamlet: Button = menu.find_child("QuickHamletButton", true, false) as Button
 	var btn_inn: Button = menu.find_child("QuickInnButton", true, false) as Button
 
-	var core_btns_ok := btn_cont != null and btn_cont.disabled \
-		and btn_new != null and not btn_new.disabled \
+	# UI overhaul (docs/UI_GODOT_AUDIT_SPEC.md, title screen): with no save Continue is absent (disabled and
+	# hidden), Credits is a text link under the column, and the three direct-entry buttons live in the Realm Tools
+	# window, which is a developer shortcut and is closed until asked for.
+	var btn_cred_link: Button = menu.find_child("CreditsLinkButton", true, false) as Button
+	var core_btns_ok := btn_cont != null and btn_cont.disabled and not btn_cont.is_visible_in_tree() \
+		and btn_new != null and not btn_new.disabled and btn_new.is_visible_in_tree() \
 		and btn_load != null and not btn_load.disabled \
 		and btn_set != null and not btn_set.disabled \
 		and btn_cred != null and not btn_cred.disabled \
+		and btn_cred_link != null and btn_cred_link.is_visible_in_tree() \
 		and btn_quit != null and not btn_quit.disabled
-	_ok("MENU_UX", core_btns_ok, "MainMenu mounts live with clean Continue(disabled)/New/Load/Settings/Credits/Quit buttons")
+	_ok("MENU_UX", core_btns_ok, "MainMenu mounts live with Continue absent (no save) and New/Load/Settings/Quit plus a Credits link")
 
-	var world_btns_ok := btn_valley != null and btn_valley.is_visible_in_tree() \
+	var world_hidden_first := btn_valley != null and not btn_valley.is_visible_in_tree()
+	menu.set_realm_tools_open(true)
+	await _render_frames(1)
+	var world_btns_ok := world_hidden_first and btn_valley != null and btn_valley.is_visible_in_tree() \
 		and btn_hamlet != null and btn_hamlet.is_visible_in_tree() \
 		and btn_inn != null and btn_inn.is_visible_in_tree()
-	_ok("MENU_UX", world_btns_ok, "MainMenu exposes visible direct-entry buttons for Living Valley, Belorgard Hamlet, and The Sunken Flagon",
+	menu.set_realm_tools_open(false)
+	await _render_frames(1)
+	_ok("MENU_UX", world_btns_ok, "MainMenu keeps the direct-entry buttons for Living Valley, Belorgard Hamlet and The Sunken Flagon off the title and shows them in Realm Tools",
 		"[%s, %s, %s]" % [
 			btn_valley.text if btn_valley != null else "missing",
 			btn_hamlet.text if btn_hamlet != null else "missing",

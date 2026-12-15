@@ -1,5 +1,7 @@
 class_name M6SpawnPicker
 extends RefCounted
+
+const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Multiplayer-Ready Jump-In Spawn Picker with Deterministic Generated Backgrounds.
 ## Built on canonical Step 0 `DataRoot`, `MenuFormat` (`RealmRng`), and live `Chronicle` DLL.
 ## Strictly obeys `docs/MULTIPLAYER_READY.md`:
@@ -1054,31 +1056,28 @@ static func _has_bg_id(bgs: Array, target_id: String) -> bool:
 	return false
 
 
+## Kit recess (no flat boxes); `tint` colours it for status pills.
+static func _recess_box(pad_x: float, pad_y: float, tint: Color = Color.WHITE) -> StyleBox:
+	return Art.slice("menu_gilt/recess", {"content": Vector4(pad_x, pad_y, pad_x, pad_y), "modulate": tint})
+
+
+static func _pill_tint(bg: Color) -> Color:
+	return Color.WHITE.lerp(bg.lightened(0.35), 0.8)
+
+
 static func _styled_panel(bg: Color, bdr: Color, pad: int) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = bdr
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(pad)
-	p.add_theme_stylebox_override(&"panel", sb)
+	# bg/bdr are kept in the signature for callers; the kit recess is the ground.
+	p.add_theme_stylebox_override(&"panel", _recess_box(maxf(8.0, float(pad)), maxf(6.0, float(pad))))
 	return p
 
 
 static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
-	p.add_theme_stylebox_override(&"panel", sb)
+	p.add_theme_stylebox_override(&"panel", _recess_box(8.0, 3.0, _pill_tint(bg)))
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p
@@ -1087,7 +1086,7 @@ static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", sz)
+	l.add_theme_font_size_override(&"font_size", maxi(16 if wrap else 12, sz))
 	l.add_theme_color_override(&"font_color", col)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

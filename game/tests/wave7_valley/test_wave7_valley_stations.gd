@@ -205,12 +205,19 @@ func _run() -> void:
 	valley.player_actor.global_position = (ws_guild["world_pos"] as Vector3) + Vector3(0.0, 0.1, 1.0)
 	_dispatch_action(valley, &"interact")
 	await _render_frames(2)
-	var ws_opened_codex := orch.is_codex_open() and String(valley.last_waystone_receipt.get("waystone_id", "")) == "grand_guild_post"
+	# UI overhaul: the waystone speaks on the interaction card and never opens the codex uninvited; the card's
+	# one choice ("Read more in the codex") opens it at the waystone's chapter.
+	var ws_on_card := phub.is_card_open() and (not orch.is_codex_open()) and String(valley.last_waystone_receipt.get("waystone_id", "")) == "grand_guild_post"
+	if phub.get_card_button(0) != null:
+		phub.get_card_button(0).pressed.emit()
+	await _render_frames(2)
+	var ws_opened_codex := orch.is_codex_open() and not phub.is_card_open()
 	valley.action_close_codex()
 	await _render_frames(1)
 	_ok(
-		ws_opened_codex and not ast.is_modal_open(),
-		"W7-05 Existing ValleyPillarHub Waystone proximity + canonical `interact` remains 100% intact"
+		ws_on_card and ws_opened_codex and not ast.is_modal_open(),
+		"W7-05 Waystone proximity + canonical `interact` opens its interaction card (no codex uninvited); the card's choice opens the codex",
+		"card=%s codex_after_choice=%s" % [str(ws_on_card), str(ws_opened_codex)]
 	)
 
 	# --------------------------------------------------------------------------

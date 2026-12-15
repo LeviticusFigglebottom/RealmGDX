@@ -10,11 +10,13 @@ extends Control
 ##   - Auto-fades cleanly without stealing focus, and hides cleanly when suppressed by dialogue or pause menus.
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const MAX_ARRIVAL_LINES := 5
-const TOAST_PAD_H := 14.0
-const TOAST_PAD_V := 9.0
+const TOAST_PAD_H := 26.0
+const TOAST_PAD_V := 10.0
 const TOAST_MAX_CARD_H := 136.0
-const SAFE_EDGE_PX := 16.0
+const SAFE_EDGE_PX := 32.0   # Metrics.SAFE: nothing sits closer to the canvas edge
 
 var feed: NoticeFeed = null
 var player_slot: int = 0
@@ -151,13 +153,11 @@ func _viewport_size() -> Vector2:
 
 
 func _toast_body_font_size(vh: int) -> int:
-	var ts := clampf(text_scale, 0.85, 1.5)
-	return clampi(int(round(float(vh) / 62.0 * ts)), 13, 20)
+	return Metrics.font(16.0, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_BODY)
 
 
 func _digest_body_font_size(vh: int) -> int:
-	var ts := clampf(text_scale, 0.85, 1.5)
-	return clampi(int(round(float(vh) / 68.0 * ts)), 12, 16)
+	return Metrics.font(16.0, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_BODY)
 
 
 func _refresh_theme() -> void:
@@ -172,7 +172,8 @@ func _refresh_theme() -> void:
 	active_skin_id = SkinLib.resolve_skin_id("toasts", ctx)
 	var rot_flag: bool = active_skin_id == "dark" and SkinLib.is_rot_ground_context("toasts", ctx)
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
-	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
+	# Notices are HUD furniture: hud_iron words on a soft wash, never a bordered card.
+	active_theme = Art.theme("hud_iron", text_scale)
 	if _toast_stack != null:
 		_toast_stack.theme = active_theme
 	var card_sb := _build_toast_card_stylebox(active_skin_id, rot_flag)
@@ -188,24 +189,9 @@ func _refresh_theme() -> void:
 			body_lbl.add_theme_font_size_override(&"font_size", toast_fsz)
 
 
-static func _build_toast_card_stylebox(skin_id: String, rot_flag: bool) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	if skin_id == "dark":
-		sb.bg_color = Color(0.095, 0.050, 0.105, 0.86) if rot_flag else Color(0.055, 0.068, 0.078, 0.86)
-		sb.border_color = Color(0.56, 0.66, 0.74, 0.52)
-	else:
-		sb.bg_color = Color(0.065, 0.055, 0.048, 0.84)
-		sb.border_color = Color(0.78, 0.64, 0.38, 0.52)
-	sb.border_width_left = 2
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = TOAST_PAD_H
-	sb.content_margin_right = TOAST_PAD_H
-	sb.content_margin_top = TOAST_PAD_V
-	sb.content_margin_bottom = TOAST_PAD_V
-	return sb
+static func _build_toast_card_stylebox(skin_id: String, _rot_flag: bool) -> StyleBox:
+	var mod := Color(0.8, 0.86, 1.0, 1.0) if skin_id == "dark" else Color.WHITE
+	return Art.slice("hud_iron/wash", {modulate = mod, content = Vector4(TOAST_PAD_H, TOAST_PAD_V, TOAST_PAD_H, TOAST_PAD_V + 2.0)})
 
 
 func _on_viewport_resized() -> void:
@@ -252,13 +238,14 @@ func _snap_layout() -> void:
 	var vs := _viewport_size()
 	var toast_w: float = clampf(vs.x * 0.27, 300.0, minf(440.0, maxf(300.0, vs.x - SAFE_EDGE_PX * 2.0)))
 	var inner_toast_w: float = maxf(200.0, toast_w - TOAST_PAD_H * 2.0)
-	var top_y: float = clampf(vs.y * 0.11, 78.0, 128.0)
+	var frame := Metrics.hud_frame(vs, false)
+	var top_y: float = frame.position.y
 
 	if _toast_stack != null:
 		_lock_top_left(_toast_stack)
 		var total_stack_h := 0.0
 		var body_fsz := _toast_body_font_size(int(round(vs.y)))
-		var lbl_fsz := SkinLib.label_font_size(int(round(vs.y)), text_scale)
+		var lbl_fsz := Metrics.font(13.0, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_HUD_NUMBER)
 		for i in _active_toasts.size():
 			var rec: Dictionary = _active_toasts[i]
 			var card: PanelContainer = rec.get("card", null)
@@ -285,7 +272,7 @@ func _snap_layout() -> void:
 				total_stack_h += card_h
 				if i > 0:
 					total_stack_h += 8.0
-		var stack_x := clampf(vs.x - toast_w - 20.0, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - toast_w - SAFE_EDGE_PX))
+		var stack_x := clampf(frame.end.x - toast_w, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.x - toast_w - SAFE_EDGE_PX))
 		var stack_y := clampf(top_y, SAFE_EDGE_PX, maxf(SAFE_EDGE_PX, vs.y - total_stack_h - SAFE_EDGE_PX))
 		_toast_stack.position = Vector2(stack_x, stack_y)
 		_toast_stack.custom_minimum_size = Vector2(toast_w, 0.0)
@@ -578,8 +565,8 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		return
 
 	_apply_digest_theme(settlement_culture)
-	_digest_eyebrow.text = "NEWS SINCE YOU LEFT"
-	_digest_title.text = settlement_name if settlement_name.strip_edges() != "" else "Arrival Digest"
+	_digest_eyebrow.text = "News since you left"
+	_digest_title.text = settlement_name if settlement_name.strip_edges() != "" else "On the road"
 	_digest_title.visible = _digest_title.text != ""
 
 	var capped: Array = items.slice(0, mini(MAX_ARRIVAL_LINES, items.size()))
@@ -595,7 +582,7 @@ func show_arrival_digest(items: Array, settlement_name: String = "", settlement_
 		var txt := String(it.get("text", "")).strip_edges()
 		if txt == "":
 			continue
-		var prefix := "◆ [Your Deed] " if bool(it.get("player_caused", false)) else "%d. " % idx
+		var prefix := "Your deed: " if bool(it.get("player_caused", false)) else "%d. " % idx
 		var line_str := "%s%s" % [prefix, txt]
 		_digest_lines.append(line_str)
 		var lbl := Label.new()

@@ -2123,6 +2123,10 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 				await _settle_render(2)
 				var ja := nf.get_journal(0).size()
 				var ta := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
+				# UI overhaul: the waystone opens its interaction card; the codex opens from the card's choice.
+				if phub.is_card_open() and (not orch.is_codex_open()) and phub.get_card_button(0) != null:
+					phub.get_card_button(0).pressed.emit()
+					await _settle_render(2)
 				var rec := valley.last_waystone_receipt
 				var act_ch := orch.codex_screen.active_chapter if (orch.codex_screen != null and is_instance_valid(orch.codex_screen)) else ""
 				var flt_ok := (exp_flt == "") or (orch.codex_screen != null and orch.codex_screen.sub_filter == exp_flt)

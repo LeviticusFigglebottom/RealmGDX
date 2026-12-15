@@ -16,7 +16,13 @@ extends CanvasLayer
 signal choice_selected(npc: int, choice: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
 const MAX_LINES := 4
+## Lower-third panel (docs/UI_GODOT_AUDIT_SPEC.md S24): never wider than this, never taller than this share of the canvas.
+const MAX_PANEL_W := 900.0
+const MAX_PANEL_H_FRAC := 0.42
+const BODY_FONT_DU := 18.0
+const BODY_FONT_FLOOR := 17
 const CHOICE_ACTIONS: Array[StringName] = [
 	&"dialogue_choice_1",
 	&"dialogue_choice_2",
@@ -64,7 +70,7 @@ var _emote_re: RegEx
 
 
 func _ready() -> void:
-	layer = 20
+	layer = Metrics.LAYER_DIALOGUE
 	_emote_re = RegEx.new()
 	_emote_re.compile("[*]([^*]+)[*]")
 	_ensure_input_actions()
@@ -133,7 +139,7 @@ func _refresh_key_hint() -> void:
 		var keys: Array = eff.get("keys", [])
 		if not keys.is_empty():
 			close_lbl = InputBinder.human_label(keys[0]).to_upper()
-	_hint_label.text = "1–9 PICK · %s LEAVE" % close_lbl
+	_hint_label.text = "1–9 choose · %s leave" % close_lbl.capitalize()
 
 
 func _build() -> void:
@@ -156,12 +162,13 @@ func _build() -> void:
 	_eyebrow.name = "CultureEyebrow"
 	_eyebrow.theme_type_variation = "SectionLabel"
 	_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_eyebrow.clip_text = true
 	top_row.add_child(_eyebrow)
 
 	_hint_label = Label.new()
 	_hint_label.name = "KeyHint"
 	_hint_label.theme_type_variation = "SectionLabel"
-	_hint_label.text = "1–9 PICK · ESC LEAVE"
+	_hint_label.text = "1–9 choose · Esc leave"
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top_row.add_child(_hint_label)
 
@@ -169,7 +176,8 @@ func _build() -> void:
 	_name = Label.new()
 	_name.name = "SpeakerName"
 	_name.theme_type_variation = "TitleLabel"
-	_name.clip_text = false
+	_name.clip_text = true
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	v.add_child(_name)
 
 	var top_sep := HSeparator.new()
@@ -200,7 +208,7 @@ func _build() -> void:
 	_choices_label = Label.new()
 	_choices_label.name = "ChoicesHeading"
 	_choices_label.theme_type_variation = "SectionLabel"
-	_choices_label.text = "ASK ABOUT"
+	_choices_label.text = "Ask about"
 	v.add_child(_choices_label)
 
 	_choices = GridContainer.new()
@@ -273,13 +281,13 @@ func apply_skin(skin_id: String, dark_override: bool = false, rot_override: bool
 		_root.theme = active_theme
 		_root.rotation = 0.0
 	if _eyebrow != null:
-		var disp_name := String(active_spec.get("display_name", sid)).to_upper()
+		# The frame's skin already says whose voice this is; the eyebrow only names a place of dread.
 		if use_rot:
-			_eyebrow.text = "BLIGHTED PLACE · DIALOGUE"
+			_eyebrow.text = "A blighted place"
 		elif sid == "dark":
-			_eyebrow.text = "DARK PLACE · DIALOGUE"
+			_eyebrow.text = "A dark place"
 		else:
-			_eyebrow.text = "%s · DIALOGUE" % disp_name
+			_eyebrow.text = ""
 	_render_history()
 
 
@@ -298,19 +306,24 @@ func _fit() -> void:
 	_root.theme = active_theme
 	_root.rotation = 0.0
 
-	var dial_fs: int = SkinLib.dialogue_font_size(vh, text_scale)
-	var body_fs: int = SkinLib.body_font_size(vh, text_scale)
 	var margin_px: int = int(active_theme.get_meta("content_margin", SkinLib.MIN_CONTENT_MARGIN_1080P))
-
-	# Keep speaker name commanding yet compact enough so dialogue never eclipses the two-shot faces.
-	var name_fs: int = clampi(int(round(float(dial_fs) * 1.22)), 20, 46)
+	var body_fs: int = Metrics.font(BODY_FONT_DU, text_scale, BODY_FONT_FLOOR)
+	var name_fs: int = Metrics.font(26.0, text_scale, 20)
+	var choice_fs: int = Metrics.font(17.0, text_scale, Metrics.FLOOR_BODY)
+	var label_fs: int = Metrics.font(13.0, text_scale, Metrics.FLOOR_LABEL)
 	_name.add_theme_font_size_override("font_size", name_fs)
+	for lbl: Label in [_eyebrow, _hint_label, _choices_label]:
+		lbl.add_theme_font_size_override("font_size", label_fs)
+	for fs_name: String in ["normal_font_size", "bold_font_size", "italics_font_size", "bold_italics_font_size"]:
+		_text.add_theme_font_size_override(fs_name, body_fs)
 
-	var w: float = minf(vs.x * 0.68, maxf(float(dial_fs) * 48.0, 760.0))
-	w = minf(w, vs.x - 40.0)
-	var inner_w: float = maxf(240.0, w - float(margin_px * 2))
-	var col_w: float = maxf(120.0, (inner_w - 36.0) / 3.0)
-	var choice_fs: int = clampi(int(round(float(body_fs) * 0.96)), 14, 28)
+	# Lower third, inside the safe frame: at most 900 du wide, centred, clear of the HUD bars below it.
+	var safe: Rect2 = Metrics.safe_rect(vs)
+	var w: float = minf(MAX_PANEL_W, safe.size.x)
+	var sb: StyleBox = _root.get_theme_stylebox("panel")
+	var pad_x: float = (sb.content_margin_left + sb.content_margin_right) if sb != null else float(margin_px * 2)
+	var inner_w: float = maxf(240.0, w - pad_x)
+	var col_w: float = maxf(120.0, floorf((inner_w - 36.0) / 3.0))
 
 	for b in _choices.get_children():
 		if b is Button:
@@ -320,18 +333,23 @@ func _fit() -> void:
 
 	_text.custom_minimum_size = Vector2(inner_w - 8.0, 0.0)
 	_text.size.x = inner_w - 8.0
-	var max_scroll_h: float = clampf(vs.y * 0.18, 68.0, 200.0)
-	var min_scroll_h: float = float(dial_fs) * 1.25
+	var bottom_gap: float = maxf(Metrics.SAFE, bottom_px)
+	var max_h: float = minf(vs.y * MAX_PANEL_H_FRAC, vs.y - bottom_gap - Metrics.SAFE)
+	var min_scroll_h: float = float(body_fs) * 1.3
 	var content_h: float = float(_text.get_content_height())
 	if content_h <= 1.0:
 		content_h = min_scroll_h * float(maxi(1, _history.size()))
+	# What the panel needs with a one-line speech column; the speech column takes what is left under the cap.
+	_text_scroll.custom_minimum_size = Vector2(inner_w, min_scroll_h)
+	_root.custom_minimum_size = Vector2(w, 0.0)
+	var chrome_h: float = _root.get_combined_minimum_size().y - min_scroll_h
+	var max_scroll_h: float = maxf(min_scroll_h, max_h - chrome_h)
 	_text_scroll.custom_minimum_size = Vector2(inner_w, clampf(content_h + 2.0, min_scroll_h, max_scroll_h))
 
-	_root.custom_minimum_size = Vector2(w, 0.0)
 	_root.reset_size()
-	var bottom_gap: float = maxf(vs.y * 0.035, bottom_px)
-	var pos_y: float = maxf(16.0, vs.y - _root.size.y - bottom_gap)
-	_root.position = Vector2((vs.x - _root.size.x) * 0.5, pos_y)
+	_root.size.x = w
+	var pos_y: float = maxf(safe.position.y, vs.y - _root.size.y - bottom_gap)
+	_root.position = Vector2(roundf(safe.position.x + (safe.size.x - w) * 0.5), roundf(pos_y))
 
 
 func _render_history() -> void:
@@ -367,7 +385,8 @@ func show_response(resp: Dictionary) -> void:
 	var skin_res: Dictionary = resolve_skin_context(resp)
 	apply_skin(String(skin_res["skin_id"]), false, bool(skin_res["use_rot_ground"]))
 
-	_name.text = String(resp.speaker)
+	# A person's name, never a role id ("merchant" reads "Merchant"); same rule as the caption strip.
+	_name.text = CaptionStrip.display_speaker(String(resp.speaker))
 	for l in resp.lines:
 		var t := String(l.text)
 		var safe := t.replace("[", "(")

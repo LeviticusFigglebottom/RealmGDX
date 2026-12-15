@@ -80,7 +80,7 @@ func _theme_passes_hard_rules(th: Theme, label: String) -> bool:
 	if th == null:
 		return false
 	var sb: StyleBox = th.get_stylebox("panel", "PanelContainer")
-	var sbt := sb as StyleBoxTexture
+	var sbt: StyleBox = sb  # texture-art skins are a nine-slice StyleBox, not a StyleBoxTexture
 	var margin_ok: bool = sbt != null \
 		and sbt.content_margin_left >= 26.0 \
 		and sbt.content_margin_right >= 26.0 \
@@ -469,8 +469,11 @@ func _test_onboarding_overlay(fx: Dictionary) -> void:
 	ov.bind_slot(0, prefs, binder, hook0, String(fx["tmp_dir"]))
 	await process_frame
 
-	_ok("ONB", ov.active_skin_id == "neutral" and _theme_passes_hard_rules(ov.active_theme, "onboarding:neutral"),
-		"OnboardingOverlay loads Neutral Realm JSON skin with WCAG >= 4.5:1 & margin >= 26 px")
+	# The hint is HUD furniture now: hud_iron words on a dark wash (no framed panel), resolved as the neutral skin.
+	var onb_ink: Color = ov.active_theme.get_color("font_color", "Label") if ov.active_theme != null else Color.BLACK
+	var onb_cr: float = SkinLib.contrast_ratio(onb_ink, Color("#0a0806"))
+	_ok("ONB", ov.active_skin_id == "neutral" and String(ov.active_spec.get("source", "")) == "data_json" and onb_cr >= 4.5,
+		"OnboardingOverlay resolves the Neutral Realm JSON skin and draws hud_iron ink on its wash at %.1f:1 >= 4.5:1" % onb_cr)
 	_ok("ONB", _all_upright(ov) and ov.mouse_filter == Control.MOUSE_FILTER_IGNORE and _all_focus_none(ov),
 		"OnboardingOverlay is strictly upright, MOUSE_FILTER_IGNORE on root, and FOCUS_NONE on all nodes (never steals focus)")
 	_ok("ONB", is_equal_approx(ov.text_scale, 1.15) and ov.motion_reduced,

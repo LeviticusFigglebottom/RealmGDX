@@ -767,7 +767,7 @@ func _mount_audio_stack() -> void:
 
 	caption_layer = CanvasLayer.new()
 	caption_layer.name = "CaptionLayer"
-	caption_layer.layer = 25
+	caption_layer.layer = 14   # UI spec layer table: captions sit under windows (30) and above the HUD
 	add_child(caption_layer)
 
 	caption_strip = CaptionStrip.new()
@@ -1403,6 +1403,7 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 	var orch_modal_open := hud_orchestrator != null and (
 		hud_orchestrator.is_screens_open() or hud_orchestrator.is_dev_console_open()
 		or photo_open or codex_open or notice_open or atlas_open
+		or hud_orchestrator.is_interaction_card_open()
 	)
 	var any_modal := pause_open or valley_overlay_open or station_open or encounter_open or wild_open or orch_modal_open
 
@@ -1944,7 +1945,9 @@ func action_rest_tavern() -> Dictionary:
 	return request_valley_autosave(AutosaveManager.TRIGGER_SLEEP, "%s — Tavern Rest" % session.settlement_name(), true)
 
 
-func action_interact_waystone(ws_id: String, open_codex_overlay: bool = true) -> Dictionary:
+## The waystone speaks on the interaction card. `open_codex_overlay` true opens the codex at its chapter instead
+## (tools and tests ask for that; the player's interact key never does).
+func action_interact_waystone(ws_id: String, open_codex_overlay: bool = false) -> Dictionary:
 	if pillar_hub == null or not is_instance_valid(pillar_hub):
 		return {"ok": false, "error": "ValleyPillarHub unavailable"}
 	if hud != null and hud.is_any_overlay_open():
@@ -2122,7 +2125,7 @@ func action_context_interact() -> void:
 				action_open_activity_station(best_id)
 				return
 			if best_kind == "waystone":
-				action_interact_waystone(best_id, true)
+				action_interact_waystone(best_id, false)
 				return
 			if best_kind == "road_encounter":
 				action_open_road_encounter(best_id)
@@ -2231,8 +2234,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if pause_menu != null and pause_menu.visible:
 		return
-	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
-		return
+	# A station, road encounter, wilderness site or waystone is on the interaction card: the back keys leave it.
+	# (These come before the orchestrator check below because the card counts as one of its modals.)
 	if is_wilderness_site_open():
 		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause") or _action_pressed(event, &"ui_cancel"):
 			action_close_wilderness_site(true)
@@ -2244,9 +2247,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if activity_stations != null and is_instance_valid(activity_stations) and activity_stations.is_modal_open():
-		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause"):
+		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause") or _action_pressed(event, &"ui_cancel"):
 			action_close_activity_station(true)
 			get_viewport().set_input_as_handled()
+		return
+	if pillar_hub != null and is_instance_valid(pillar_hub) and pillar_hub.is_card_open():
+		if _action_pressed(event, &"menu_back") or _action_pressed(event, &"pause") or _action_pressed(event, &"ui_cancel"):
+			pillar_hub.close_card()
+			sync_modal_input_state(true)
+			get_viewport().set_input_as_handled()
+		return
+	if hud_orchestrator != null and hud_orchestrator.is_any_modal_open():
 		return
 
 	if _dev_shortcuts and _action_pressed(event, &"debug_worldline"):
@@ -3056,7 +3067,7 @@ func _tick_combat_feedback(dt: float) -> void:
 			if not cur.is_empty():
 				var sub := "Winding up" if String(cur.get("state", "")) == "windup" else "Locked"
 				var hp_r := float(cur.get("hp", 0.0)) / maxf(float(cur.get("max_hp", 1.0)), 1.0)
-				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, 1.0, sub):
+				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, -1.0, sub):
 					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
 	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
 		aim_hud.set_lock_target(false)
@@ -3327,3 +3338,59 @@ func _run_test_sweep() -> void:
 		falls, world.respawns, uncovered, nan_pos, f, String(session.chronicle.call(&"state_hash")).substr(0, 12),
 	])
 	get_tree().quit(0 if pass_ok else 1)
+
+
+# ------------------------------------------------------------------------------
+# UI layout probe hooks (game/tests/overhaul_checks/ui_layout_probe.gd)
+# ------------------------------------------------------------------------------
+
+## Screens the layout probe may open by name besides the hub pages.
+func overhaul_probe_screens() -> PackedStringArray:
+	return PackedStringArray(["codex", "atlas", "notice_board", "station", "road_encounter", "wilderness_site", "waystone"])
+
+
+func overhaul_probe_open(screen_id: String) -> bool:
+	if hud_orchestrator == null:
+		return false
+	match screen_id:
+		"codex":
+			return bool(hud_orchestrator.open_codex().get("ok", false))
+		"atlas":
+			return bool(hud_orchestrator.open_atlas().get("ok", false))
+		"notice_board":
+			return bool(hud_orchestrator.open_notice_board().get("ok", false))
+		"station":
+			var st := activity_stations.list_stations() if activity_stations != null else []
+			return not st.is_empty() and bool(action_open_activity_station(String(st[0].get("id", ""))).get("ok", false))
+		"road_encounter":
+			var en := road_encounters.list_encounters() if road_encounters != null else []
+			return not en.is_empty() and bool(action_open_road_encounter(String(en[0].get("id", ""))).get("ok", false))
+		"wilderness_site":
+			var ws := wilderness_sites.list_sites() if wilderness_sites != null else []
+			return not ws.is_empty() and bool(action_open_wilderness_site(String(ws[0].get("id", ""))).get("ok", false))
+		"waystone":
+			var wl := pillar_hub.list_waystones() if pillar_hub != null else []
+			return not wl.is_empty() and bool(action_interact_waystone(String(wl[0].get("id", "")), false).get("ok", false))
+	return false
+
+
+func overhaul_probe_close(screen_id: String) -> void:
+	if hud_orchestrator == null:
+		return
+	match screen_id:
+		"codex":
+			hud_orchestrator.close_codex()
+		"atlas":
+			hud_orchestrator.close_atlas()
+		"notice_board":
+			hud_orchestrator.close_notice_board()
+		"station":
+			action_close_activity_station(false)
+		"road_encounter":
+			action_close_road_encounter(false)
+		"wilderness_site":
+			action_close_wilderness_site(false)
+		"waystone":
+			if pillar_hub != null:
+				pillar_hub.close_card()
+	sync_modal_input_state(true)
