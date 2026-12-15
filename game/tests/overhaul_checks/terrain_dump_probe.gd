@@ -4,8 +4,8 @@ extends SceneTree
 ## Format: one JSON header line, then the terrain height per column (int32 LE, index x + nx*z), then the
 ## volume bytes exactly as VoxelVolume.get_data() returns them (index x + nx*(z + nz*y)), gzip-compressed with
 ## PackedByteArray.compress (not FileAccess.open_compressed, whose container Python can't read).
-## A world without voxel terrain (the valley's heightfield today) gets a header-only file with
-## terrain_kind "heightfield", which the check reports as a failure: the overhaul wants voxel ground there.
+## The valley's dump is a 64 m window of the voxel overworld (see _valley). A world without voxel terrain gets a
+## header-only file with terrain_kind "heightfield", which the check reports as a failure.
 ## Run: godot --headless --path game --script res://tests/overhaul_checks/terrain_dump_probe.gd -- out=<dir> [hamlet] [region] [valley]
 
 var _out := "user://overhaul_checks"
@@ -50,18 +50,15 @@ func _region() -> void:
 	_dump("region", r.volume, r.pal, r.ground, int(r.nx), int(r.ny), int(r.nz))
 
 
+## The valley is the voxel overworld: the World track's dump (tests/world/valley_confetti_dump.gd) writes the east
+## highroad window, with the whole-basin bump count and the 50 m bare-cell census in the header.
 func _valley() -> void:
-	var s := ValleySession.new()
-	s.boot({preset = "old_empire", seed = 1, player_slots = [0]})
-	var w := ValleyWorld.new()
-	root.add_child(w)
-	w.build_valley(s, 0, {build_visuals = false, enable_streamer = false, build_dungeon = false, build_collision = false, build_nav = false})
-	var size: Vector3i = w.volume.get_size() if w.volume != null else Vector3i.ZERO
-	if w.ground.size() != size.x * size.z or size.x * size.z <= 16 * 16:
-		_header_only("valley", "heightfield", {nx = ValleyWorld.NX, ny = ValleyWorld.NY, nz = ValleyWorld.NZ,
-			note = "ValleyWorld volume is %s; terrain is a heightfield mesh" % str(size)})
-		return
-	_dump("valley", w.volume, w.pal, w.ground, size.x, size.y, size.z)
+	var D: GDScript = load("res://tests/world/valley_confetti_dump.gd")
+	var world: Dictionary = D.call("build_world", root)
+	var wv: Vector2 = D.get("WINDOWS")["highroad"]
+	var res: Dictionary = D.call("dump", world, wv.x, wv.y, 64.0, "valley")
+	(world["overworld"] as Node).free()
+	_save("valley", res["body"] as PackedByteArray)
 
 
 func _groups(pal: Object) -> Dictionary:

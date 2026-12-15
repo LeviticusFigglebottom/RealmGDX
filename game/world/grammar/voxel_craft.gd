@@ -41,8 +41,34 @@ class Pen:
 		cz = sz / 2
 		sd = seed_v
 
+	var col_faces: Variant = null      # collision taken early (col_mark): what is drawn after it has none
+
 	func r(k: int) -> float:
 		return VoxelVolume.hash3(sd, k * 31 + 7, 913)
+
+	## One fixed shade of a group (index wraps).
+	func one(group: StringName, k: int) -> int:
+		var ids: Array = pal.groups[group]
+		return ids[posmod(k, ids.size())]
+
+	## Box of one id, in prop coords.
+	func fill(id_v: int, x0: int, y0: int, z0: int, x1: int, y1: int, z1: int) -> void:
+		if cx + x1 < 0 or gy + y1 < 0 or cz + z1 < 0 or cx + x0 >= size.x or gy + y0 >= size.y or cz + z0 >= size.z:
+			return
+		vol.fill_box(Vector3i(maxi(cx + x0, 0), maxi(gy + y0, 0), maxi(cz + z0, 0)),
+			Vector3i(mini(cx + x1, size.x - 1), mini(gy + y1, size.y - 1), mini(cz + z1, size.z - 1)), id_v)
+
+	## Solid disc layers of one id (row fills: fast for big mounds).
+	func disc(id_v: int, x: int, z: int, y0: int, y1: int, rad: float) -> void:
+		var ri := int(floor(rad))
+		for dz in range(-ri, ri + 1):
+			var hw := int(floor(sqrt(maxf(rad * rad - float(dz * dz), 0.0))))
+			fill(id_v, x - hw, y0, z + dz, x + hw, y1, z + dz)
+
+	## Round one let cloth, ropes and leaves drawn after this mark go without collision. The camera gate counts a
+	## lens inside any drawn solid, so everything a pen draws collides now; the call sites stay as markers.
+	func col_mark() -> void:
+		pass
 
 	func id(group: StringName, x: int, y: int, z: int) -> int:
 		return pal.pick(group, x, y, z)
@@ -129,17 +155,69 @@ class Pen:
 			set_v(cap, x, tall + 1, z)
 
 
-func _finish(p: Pen, with_collision := true) -> Dictionary:
+## VoxelVolume.build_mesh / build_collision take their offset in voxels (it is scaled with the mesh); `off` here
+## and in build_structure is the same offset in metres, which lights, doors and chimney tops are written in.
+## Collision triangles INSIDE solid masses: one horizontal sheet every half metre wherever two stacked voxels are
+## both solid. The surface trimesh alone cannot tell a capsule (or a camera probe) that it sits wholly inside a
+## chimney breast, a plinth or a haystack, because it touches no face there; with the sheets it always does.
+static func solid_slices(vol: VoxelVolume, off: Vector3, out: PackedVector3Array) -> void:
+	var sz := vol.get_size()
+	var data := vol.get_data()
+	var layer := sz.x * sz.z
+	for y in range(3, sz.y - 1, 8):
+		var active := {}                    # Vector2i(x0, x1) -> first z of an open rectangle
+		for z in sz.z + 1:
+			var runs := {}
+			if z < sz.z:
+				var row := sz.x * z + layer * y
+				var x := 0
+				while x < sz.x:
+					if data[row + x] != 0 and data[row + x + layer] != 0:
+						var x0 := x
+						while x < sz.x and data[row + x] != 0 and data[row + x + layer] != 0:
+							x += 1
+						if x - x0 >= 3:
+							runs[Vector2i(x0, x)] = true
+					else:
+						x += 1
+			for k: Vector2i in active.keys():
+				if not runs.has(k):
+					var z0: int = active[k]
+					if z - z0 >= 3:
+						var yy := float(y + 1) * S + off.y
+						var a := Vector3(float(k.x) * S + off.x, yy, float(z0) * S + off.z)
+						var b := Vector3(float(k.y) * S + off.x, yy, float(z0) * S + off.z)
+						var c := Vector3(float(k.y) * S + off.x, yy, float(z) * S + off.z)
+						var d := Vector3(float(k.x) * S + off.x, yy, float(z) * S + off.z)
+						out.append(a); out.append(b); out.append(c)
+						out.append(a); out.append(c); out.append(d)
+					active.erase(k)
+			for k2: Vector2i in runs:
+				if not active.has(k2):
+					active[k2] = z
+
+
+func _finish(p: Pen, _with_collision := true) -> Dictionary:
 	p.footing()
 	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
-	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off)
+	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
 	var col := PackedVector3Array()
-	if with_collision:
-		var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off)
-		if faces is PackedVector3Array:
-			col = faces
-	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": p.lights, "hooks": p.hooks, "vol": p.vol,
+	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	if faces is PackedVector3Array:
+		col = faces
+	solid_slices(p.vol, off, col)
+	return {"mesh": mesh, "col": col, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks, "vol": p.vol,
 		"gy": p.gy}
+
+
+## Pen lights are written in volume voxels; a prefab's are in metres from its origin.
+func _lights_at(p: Pen, off: Vector3) -> Array:
+	var out: Array = []
+	for l: Dictionary in p.lights:
+		var d := l.duplicate()
+		d["pos"] = (l["pos"] as Vector3) + off
+		out.append(d)
+	return out
 
 
 # ------------------------------------------------------------------ buildings (existing frame-first builders)
@@ -177,7 +255,20 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 		# The builders lay a ground pad under the lot. The overworld terrain is the ground: keep only a thin
 		# footing skirt (2 voxels) so the plinth meets the terraces without a coplanar second ground.
 		vol.fill_box(Vector3i(0, 0, 0), Vector3i(lot.x + 3, gy - 3, lot.z + 3), 0)
+		# Bare pad (lawn, path) goes altogether: where a lot overhangs a terrace it hung in the air as a green slab.
+		for pz in lot.z + 4:
+			for px in lot.x + 4:
+				if vol.get_column_top(px, pz) <= gy + 1:
+					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
 		var off := Vector3(-float(lot.x + 4) * 0.5, -float(gy), -float(lot.z + 4) * 0.5) * S
+		for op: Variant in res.get("ops_placed", []):
+			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
+				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
+				var lo_p := Vector3i((op as Dictionary)["min_p"])
+				var hi_p := Vector3i((op as Dictionary)["max_p"])
+				vol.fill_box(Vector3i(lo_p.x, 0, lo_p.z), hi_p, 0)
+				out["wheel"] = {"axle": (Vector3(lo_p + hi_p) * 0.5 + Vector3(0.5, 0.5, 0.5)) * S + off,
+					"radius": float(hi_p.y - lo_p.y + 1) * 0.5 * S, "width": float(hi_p.x - lo_p.x + 1) * S}
 		var lights: Array = []
 		for l: Variant in res.get("lights", []):
 			if l is Dictionary and (l as Dictionary).has("pos"):
@@ -185,9 +276,13 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 				var v3 := Vector3(lp) if (lp is Vector3 or lp is Vector3i) else Vector3.ZERO
 				lights.append({"pos": v3 * S + off, "color": (l as Dictionary).get("color", Color(1.0, 0.72, 0.4)),
 					"energy": 1.5, "range": 6.0})
-		out = {"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off),
-			"col": vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off),
-			"size": Vector3(lot) * S, "lights": lights, "hooks": []}
+		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
+		solid_slices(vol, off, scol)
+		out.merge({"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
+			"col": scol,
+			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
+		if res.has("door_world_pos"):
+			out["door"] = Vector3(Vector3i(res["door_world_pos"])) * S + off
 	else:
 		var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
 		if CottageGrammar.plan_refused(plan2) != "":
@@ -199,11 +294,32 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 		var hi: Vector3i = pf.hi
 		var y0 := int(pf.y0)
 		var off2 := Vector3(-float(lo.x + hi.x + 1) * 0.5, -float(y0), -float(lo.z + hi.z + 1) * 0.5) * S
-		out = {"mesh": vol2.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2),
-			"col": vol2.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2),
+		var ccol: PackedVector3Array = vol2.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
+		solid_slices(vol2, off2, ccol)
+		out = {"mesh": vol2.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
+			"col": ccol,
 			"size": Vector3(hi - lo + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-			"hooks": []}
+			"hooks": [], "top": _chimney_top(vol2, off2)}
 	return out
+
+
+## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab
+## space), or Vector3.INF when the highest thing is a roof ridge.
+func _chimney_top(vol: VoxelVolume, off: Vector3) -> Vector3:
+	var sz := vol.get_size()
+	var data := vol.get_data()
+	for y in range(sz.y - 1, 0, -1):
+		var acc := Vector3.ZERO
+		var cnt := 0
+		for z in sz.z:
+			var row := sz.x * (z + sz.z * y)
+			for x in sz.x:
+				if data[row + x] != 0:
+					acc += Vector3(float(x) + 0.5, float(y) + 1.0, float(z) + 0.5)
+					cnt += 1
+		if cnt > 0:
+			return (acc / float(cnt) * S + off) if cnt <= 120 else Vector3.INF
+	return Vector3.INF
 
 
 # ------------------------------------------------------------------ props and vignettes
@@ -238,6 +354,18 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"lamp_post": out = _lamp_post(seed_v)
 		"bench": out = _bench(seed_v)
 		"barrels": out = _barrels(seed_v)
+		"bunting": out = _bunting(seed_v)
+		"sign": out = _sign(seed_v)
+		"crates": out = _crates(seed_v)
+		"woodpile": out = _woodpile(seed_v)
+		"garden": out = _garden(seed_v)
+		"forge_yard": out = _forge_yard(seed_v)
+		"handcart": out = _handcart(seed_v)
+		"waygate": out = _waygate(seed_v)
+		"quarry_crane": out = _quarry_crane(seed_v)
+		"barrow_arch": out = _barrow_arch(seed_v)
+		"jetty": out = _jetty(seed_v)
+		"stone_bridge": out = _bridge(seed_v)
 		_: out = _campfire(seed_v)
 	return out
 
@@ -757,55 +885,320 @@ func _stones(sd: int) -> Dictionary:
 	return _finish(p)
 
 
+func _crate(p: Pen, x: int, y: int, z: int, n: int, k: int) -> void:
+	p.fill(p.one(&"plank", k), x, y, z, x + n - 1, y + n - 1, z + n - 1)
+	var d := p.one(&"oak", k)
+	for e: Array in [[0, 0], [n - 1, 0], [0, n - 1], [n - 1, n - 1]]:
+		p.fill(d, x + int(e[0]), y, z + int(e[1]), x + int(e[0]), y + n - 1, z + int(e[1]))
+	p.fill(d, x, y + n - 1, z, x + n - 1, y + n - 1, z)
+	p.fill(d, x, y + n - 1, z + n - 1, x + n - 1, y + n - 1, z + n - 1)
+	p.fill(d, x, y + n - 1, z, x, y + n - 1, z + n - 1)
+	p.fill(d, x + n - 1, y + n - 1, z, x + n - 1, y + n - 1, z + n - 1)
+
+
+func _sack(p: Pen, x: int, z: int, k: int) -> void:
+	var c := p.one(&"canvas", k)
+	p.fill(c, x - 3, 0, z - 2, x + 3, 4, z + 2)
+	p.fill(c, x - 2, 5, z - 2, x + 2, 6, z + 2)
+	p.fill(p.one(&"rope", 0), x - 1, 7, z - 1, x, 8, z)
+
+
+func _barrel(p: Pen, x: int, z: int, y0 := 0) -> void:
+	p.drum(&"plank", x, z, y0, y0 + 13, 4.6)
+	p.drum(&"iron", x, z, y0 + 3, y0 + 3, 5.0, 4.2)
+	p.drum(&"iron", x, z, y0 + 10, y0 + 10, 5.0, 4.2)
+	p.drum(&"dark", x, z, y0 + 13, y0 + 13, 3.4)
+
+
+## A market stall: the counter is at the origin with the vendor behind it (-Z) and the customer in front (+Z), a
+## striped awning over both, goods on the board, crates, sacks and a barrel at the ends. Three trades by seed.
 func _stall(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 80, 64, 64, sd)
-	for px: int in [-28, 26]:
-		for pz: int in [-14, 12]:
-			p.box(&"oak", px, 0, pz, px + 1, 38 if pz < 0 else 34, pz + 1)
-	p.slab(&"plank", -28, 12, -6, 27, 13, 13, 1)
-	p.slab(&"plank", -28, 0, 12, 27, 11, 13, 4)
-	var cols: Array[StringName] = [&"paint", &"canvas"]
-	for i in 30:
-		var y := 39 - int(float(i) * 0.16)
-		p.slab(cols[(sd + i / 5) % 2], -31, y, -16 + i, 30, y, -16 + i, 1)
-	for k in 4:
-		p.box(&"plank", -24 + k * 13, 14, 0, -16 + k * 13, 17, 8)
-		p.box(&"flower" if k % 2 == 0 else &"hay", -23 + k * 13, 18, 1, -17 + k * 13, 18 + (k % 2), 7)
-	p.drum(&"plank", 36, 4, 0, 12, 4.5)
-	p.hook("trade_spot", 0, 22)
+	var p := Pen.new(pal, 128, 64, 96, sd)
+	var trade := sd % 3
+	for px: int in [-29, 28]:
+		p.box(&"oak", px, 0, -25, px + 1, 46, -24)
+		p.box(&"oak", px, 0, 12, px + 1, 37, 13)
+	p.box(&"oak", -29, 45, -25, 29, 46, -24)
+	p.box(&"oak", -29, 36, 12, 29, 37, 13)
+	# Counter: a board on trestles with a plank skirt to the front.
+	p.slab(&"plank", -27, 13, -5, 27, 14, 4, 1)
+	p.slab(&"plank", -26, 0, 3, 26, 12, 4, 4)
+	for lx: int in [-25, 24]:
+		p.box(&"oak", lx, 0, -4, lx + 1, 12, 2)
+	p.col_mark()
+	# Awning: stripes six voxels wide run front to back; the cloth falls from the back posts to the front rail and
+	# ends in a scalloped valance.
+	var cloth_a := p.one(&"paint", trade)
+	var cloth_b := p.one(&"canvas", 2)
+	for z in range(-28, 19):
+		var y := 47 - int(float(z + 28) * 9.0 / 46.0)
+		for band in 11:
+			var x0 := -33 + band * 6
+			p.fill(cloth_a if (band & 1) == 0 else cloth_b, x0, y, z, x0 + 5, y, z)
+	for band in 11:
+		var x0b := -33 + band * 6
+		var c := cloth_a if (band & 1) == 0 else cloth_b
+		p.fill(c, x0b, 35 - (2 if (band & 1) == 0 else 0), 19, x0b + 5, 38, 19)
+	# Goods.
+	match trade:
+		0:      # the green-grocer: baskets of cabbages, apples, onions, a sheaf
+			var fills: Array[StringName] = [&"crop", &"flower", &"hay", &"crop"]
+			for k in 4:
+				var bx := -24 + k * 13
+				p.fill(p.one(&"hay", 1), bx, 15, -3, bx + 8, 17, 2)
+				p.fill(p.one(fills[k], k), bx + 1, 18, -2, bx + 7, 18 + (k & 1), 1)
+				p.fill(p.one(fills[k], k + 1), bx + 2, 19 + (k & 1), -1, bx + 5, 19 + (k & 1), 0)
+			p.slab(&"wheat", 30, 0, -20, 33, 20, -17, 5)
+		1:      # the cloth merchant: bolts on the board, lengths hung from the back rail
+			var bolts: Array[StringName] = [&"paint", &"canvas", &"hay", &"paint", &"canvas"]
+			for k in 5:
+				var bx2 := -25 + k * 10
+				p.fill(p.one(bolts[k], k), bx2, 15, -3, bx2 + 6, 18, 2)
+				p.fill(p.one(bolts[k], k + 1), bx2 + 1, 19, -3, bx2 + 5, 20, 2)
+			for k in 4:
+				var hx := -24 + k * 13
+				p.fill(p.one(bolts[k + 1], k + 2), hx, 28, -24, hx + 8, 44, -24)
+		_:      # the potter and tinker: jars, bowls, pans
+			for k in 5:
+				var bx3 := -23 + k * 10
+				var tall := 3 + (k * 7 + sd) % 4
+				p.drum(&"hay" if (k & 1) == 0 else &"plast", bx3, -1, 15, 15 + tall, 2.4)
+				p.drum(&"dark", bx3, -1, 15 + tall, 15 + tall, 1.2)
+			p.fill(p.one(&"iron", 0), -8, 30, -24, -3, 35, -24)
+			p.fill(p.one(&"iron", 1), 6, 29, -24, 12, 35, -24)
+	# Stock at the ends, and a lantern on the front rail.
+	_crate(p, 34, 0, -22, 12, sd)
+	_crate(p, 36, 12, -20, 9, sd + 1)
+	_crate(p, 35, 0, -6, 10, sd + 2)
+	_barrel(p, -40, -16)
+	_sack(p, -40, 0, 1)
+	_sack(p, -44, 9, 2)
+	p.fill(p.one(&"iron", 0), 20, 31, 14, 20, 35, 14)
+	p.fill(p.one(&"lamp", 0), 19, 27, 13, 21, 30, 15)
+	p.fill(p.one(&"iron", 0), 19, 26, 13, 21, 26, 15)
+	p.light(p.cx + 20, 29 + p.gy, p.cz + 16, Color(1.0, 0.76, 0.42), 1.5, 6.0)
+	p.hook("trade_spot", 0, 18)
 	return _finish(p)
 
 
-func _training_yard(sd: int) -> Dictionary:
-	var p := Pen.new(pal, 224, 64, 224, sd)
-	# Post-and-rail ring with a gap toward the smithy, pells, a weapon rack, a straw target.
-	for i in 16:
-		if i == 12:
-			continue
-		var a := float(i) * TAU / 16.0
-		var b := float(i + 1) * TAU / 16.0
-		var pa := Vector3(cos(a) * 100.0, 0.0, sin(a) * 100.0)
-		var pb := Vector3(cos(b) * 100.0, 0.0, sin(b) * 100.0)
-		p.box(&"oak", int(pa.x) - 1, 0, int(pa.z) - 1, int(pa.x) + 1, 18, int(pa.z) + 1)
-		if i != 11:
-			p.beam(&"plank", pa + Vector3(0, 8, 0), pb + Vector3(0, 8, 0), 2)
-			p.beam(&"plank", pa + Vector3(0, 14, 0), pb + Vector3(0, 14, 0), 2)
-	for k in 3:
-		var x := -40 + k * 40
-		p.box(&"oak", x, 0, -30, x + 2, 30, -28)
-		p.box(&"oak", x - 8, 20, -30, x + 10, 22, -28)
-		p.slab(&"straw", x - 2, 10, -32, x + 4, 26, -26, 4)
-		p.box(&"canvas", x - 1, 27, -31, x + 3, 31, -27)
-	p.box(&"oak", 50, 0, 40, 51, 26, 41)
-	p.box(&"oak", 76, 0, 40, 77, 26, 41)
-	p.box(&"oak", 50, 22, 40, 77, 23, 41)
-	p.box(&"oak", 50, 8, 40, 77, 9, 41)
-	for k in 4:
-		p.box(&"iron", 55 + k * 6, 4, 42, 55 + k * 6, 30, 42)
-	p.drum(&"straw", -60, 40, 0, 20, 9.0)
-	p.drum(&"paint", -60, 49, 8, 14, 3.0)
-	p.hook("work_station:drill", 0, 0)
+## Bunting: a rope between two poles 12 m apart, with two-colour pennants. Only the poles collide.
+func _bunting(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 200, 72, 16, sd)
+	for px: int in [-97, 95]:
+		p.drum(&"cobble", px, 0, 0, 1, 3.0)
+		p.box(&"oak", px, 0, -1, px + 1, 62, 0)
+		p.box(&"iron", px - 1, 60, -2, px + 2, 60, 1)
+	p.col_mark()
+	var cols: Array[int] = [p.one(&"paint", 0), p.one(&"canvas", 2), p.one(&"paint", 1), p.one(&"hay", 2)]
+	var drops: Array[int] = [3, 5, 7, 8, 8, 7, 5, 3]
+	var rope := p.one(&"rope", 0)
+	for x in range(-95, 95):
+		var u := float(x) / 95.0
+		var y := 60 - int(round(11.0 * (1.0 - u * u)))
+		p.fill(rope, x, y, 0, x, y, 0)
+		var k := (x + 95) % 12
+		if k < 8 and x > -92 and x < 90:
+			var c := cols[posmod((x + 95) / 12 + sd, cols.size())]
+			p.fill(c, x, y - drops[k], 0, x, y - 1, 0)
 	return _finish(p, false)
+
+
+## A hanging sign on a post. sd 0: the Sunken Flagon's tankard; 1: the smith's hammer.
+func _sign(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 48, 64, 24, sd)
+	p.drum(&"cobble", -12, 0, 0, 1, 3.0)
+	p.box(&"oak", -13, 0, -1, -12, 54, 0)
+	p.box(&"oak", -13, 50, -1, 12, 51, 0)
+	p.beam(&"oak", Vector3(-12, 40, -1), Vector3(-3, 49, -1), 1)
+	p.col_mark()
+	p.fill(p.one(&"iron", 0), -5, 45, 0, -5, 49, 0)
+	p.fill(p.one(&"iron", 0), 8, 45, 0, 8, 49, 0)
+	p.fill(p.one(&"plank", 1), -8, 29, -1, 11, 44, 0)
+	p.fill(p.one(&"oak", 0), -8, 44, -1, 11, 44, 0)
+	p.fill(p.one(&"oak", 0), -8, 29, -1, 11, 29, 0)
+	for face: int in [-2, 1]:
+		if sd % 2 == 0:
+			p.fill(p.one(&"hay", 2), -2, 32, face, 5, 40, face)
+			p.fill(p.one(&"canvas", 2), -2, 40, face, 5, 41, face)
+			p.fill(p.one(&"hay", 2), 6, 34, face, 7, 38, face)
+		else:
+			p.fill(p.one(&"iron", 1), -4, 37, face, 7, 41, face)
+			p.fill(p.one(&"plank", 0), 1, 31, face, 2, 36, face)
+	return _finish(p, false)
+
+
+func _crates(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 64, 48, 56, sd)
+	_crate(p, -20, 0, -14, 13, sd)
+	_crate(p, -5, 0, -16, 12, sd + 1)
+	_crate(p, -16, 13, -12, 10, sd + 2)
+	_crate(p, 9, 0, -12, 9, sd + 3)
+	_barrel(p, 16, 6)
+	_sack(p, -12, 8, 0)
+	_sack(p, -2, 6, 1)
+	_sack(p, -7, 14, 2)
+	return _finish(p)
+
+
+## A winter's wood: a stack between posts under a plank lean-to, a chopping block with the axe left in it.
+func _woodpile(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 80, 48, 48, sd)
+	_log_stack(p, -30, -10, 36, 4)
+	for px: int in [-32, 8]:
+		p.box(&"oak", px, 0, -14, px + 1, 30, -13)
+		p.box(&"oak", px, 0, 12, px + 1, 25, 13)
+	for z in range(-16, 16):
+		p.slab(&"plank", -34, 31 - (z + 16) / 5, z, 10, 31 - (z + 16) / 5, z, 1)
+	p.drum(&"trunk", 24, 6, 0, 7, 4.5)
+	p.fill(p.one(&"plank", 0), 23, 8, 6, 23, 17, 6)
+	p.fill(p.one(&"iron", 0), 22, 8, 4, 24, 10, 8)
+	p.slab(&"trunk", 16, 0, -12, 30, 3, -8, 9)
+	p.slab(&"trunk", 18, 0, -6, 21, 3, 3, 9)
+	return _finish(p)
+
+
+## A cottage garden, 5.5 x 4.5 m: a rail fence with a gate gap to the front, rows of cabbages, leeks and herbs,
+## bean poles, a water butt.
+func _garden(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 96, 48, 80, sd)
+	for x in range(-42, 43, 12):
+		for z: int in [-34, 34]:
+			if z == 34 and absi(x) < 8:
+				continue
+			p.box(&"oak", x, 0, z, x + 1, 13, z + 1)
+	for z in range(-34, 35, 11):
+		for x: int in [-42, 42]:
+			p.box(&"oak", x, 0, z, x + 1, 13, z + 1)
+	for y: int in [5, 10]:
+		p.fill(p.one(&"plank", y), -42, y, -34, 43, y + 1, -34)
+		p.fill(p.one(&"plank", y), -42, y, 35, -9, y + 1, 35)
+		p.fill(p.one(&"plank", y), 9, y, 35, 43, y + 1, 35)
+		p.fill(p.one(&"plank", y + 1), -42, y, -34, -42, y + 1, 35)
+		p.fill(p.one(&"plank", y + 1), 43, y, -34, 43, y + 1, 35)
+	p.col_mark()
+	for row in 5:
+		var z := -26 + row * 12
+		var kind := (row + sd) % 4
+		for k in 9:
+			var x := -34 + k * 8
+			match kind:
+				0:      # cabbages
+					p.fill(p.one(&"crop", k), x, 0, z, x + 4, 2, z + 4)
+					p.fill(p.one(&"crop", k + 1), x + 1, 3, z + 1, x + 3, 3, z + 3)
+				1:      # leeks and onions
+					p.fill(p.one(&"crop", k + 2), x + 1, 0, z + 1, x + 2, 5 + (k & 1), z + 2)
+					p.fill(p.one(&"crop", k), x, 0, z, x + 3, 1, z + 3)
+				2:      # herbs in flower
+					p.fill(p.one(&"tuft", k), x, 0, z, x + 3, 2, z + 3)
+					if (k & 1) == 0:
+						p.fill(p.one(&"flower", k / 2 + sd), x + 1, 3, z + 1, x + 2, 4, z + 2)
+				_:      # beans on poles
+					if (k % 3) == 1:
+						p.beam(&"plank", Vector3(x - 4, 0, z + 2), Vector3(x + 2, 28, z + 2), 1)
+						p.beam(&"plank", Vector3(x + 8, 0, z + 2), Vector3(x + 2, 28, z + 2), 1)
+						p.fill(p.one(&"crop", k), x - 2, 4, z + 1, x + 6, 9, z + 3)
+						p.fill(p.one(&"crop", k + 1), x, 10, z + 1, x + 4, 17, z + 3)
+						p.fill(p.one(&"crop", k + 2), x + 1, 18, z + 1, x + 3, 23, z + 3)
+	_barrel(p, 36, 28)
+	return _finish(p)
+
+
+## The smith's open forge (the building behind is his shop): a stone hearth and stack under a plank canopy, the
+## anvil on its stump, the quench trough, a tool bench and the coal heap. Work spots follow the forge zone.
+func _forge_yard(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 144, 104, 160, sd)
+	# Hearth block with the fire bed, hood and stack (the smith tends it from the west side).
+	p.slab(&"stone", 38, 0, -28, 60, 13, -2, 4)
+	p.fill(p.one(&"dark", 0), 40, 13, -24, 54, 13, -6)
+	p.fill(p.one(&"lamp", 0), 43, 13, -20, 50, 14, -10)
+	p.slab(&"stone", 54, 14, -28, 60, 40, -2, 4)
+	p.slab(&"stone", 38, 34, -28, 53, 40, -2, 3)
+	p.slab(&"stone", 44, 41, -24, 58, 46, -6, 3)
+	p.slab(&"stone", 48, 47, -21, 57, 88, -9, 4)
+	p.slab(&"dstone", 47, 89, -22, 58, 90, -8, 1)
+	p.light(p.cx + 44, 20 + p.gy, p.cz - 15, Color(1.0, 0.54, 0.20), 2.4, 8.5)
+	# Bellows.
+	p.fill(p.one(&"plank", 0), 42, 8, -40, 54, 9, -30)
+	p.fill(p.one(&"dark", 0), 43, 10, -39, 53, 13, -31)
+	p.fill(p.one(&"plank", 1), 42, 14, -40, 54, 15, -30)
+	p.box(&"oak", 47, 0, -37, 49, 7, -34)
+	# Coal heap.
+	p.dome(&"dark", 66, 8, 0, 7, 8.0)
+	# Anvil on its stump.
+	p.drum(&"trunk", -12, 13, 0, 8, 5.0)
+	p.fill(p.one(&"iron", 0), -15, 9, 11, -9, 10, 15)
+	p.fill(p.one(&"iron", 1), -14, 11, 12, -10, 12, 14)
+	p.fill(p.one(&"iron", 0), -18, 13, 11, -7, 15, 15)
+	p.fill(p.one(&"iron", 0), -22, 14, 12, -19, 15, 14)
+	# Quench trough.
+	p.slab(&"plank", -42, 0, 62, -18, 7, 72, 4)
+	p.clear(-40, 3, 64, -20, 7, 70)
+	p.fill(p.one(&"lead", 0), -40, 3, 64, -20, 5, 70)
+	# Tool bench with a vise, and tongs on the rack behind.
+	p.slab(&"plank", -54, 12, -74, -24, 13, -64, 1)
+	for lx: int in [-53, -26]:
+		p.box(&"oak", lx, 0, -73, lx + 1, 11, -65)
+	p.fill(p.one(&"iron", 0), -50, 14, -72, -46, 18, -68)
+	p.fill(p.one(&"iron", 1), -40, 14, -70, -31, 14, -68)
+	p.box(&"oak", -55, 0, -77, -54, 34, -76)
+	p.box(&"oak", -24, 0, -77, -23, 34, -76)
+	p.fill(p.one(&"plank", 0), -55, 30, -77, -23, 31, -77)
+	for k in 5:
+		p.fill(p.one(&"iron", k), -50 + k * 6, 20, -76, -50 + k * 6, 29, -76)
+	# Canopy over hearth and anvil: four oak posts, tie beams, a plank lean-to roof with the stack through it.
+	for px: int in [-26, 34]:
+		p.box(&"oak", px, 0, -34, px + 2, 56, -32)
+		p.box(&"oak", px, 0, 28, px + 2, 46, 30)
+		p.beam(&"oak", Vector3(px, 46, -34), Vector3(px, 56, -24), 2)
+	p.box(&"oak", -26, 55, -34, 36, 56, -32)
+	p.box(&"oak", -26, 45, 28, 36, 46, 30)
+	p.col_mark()
+	for z in range(-38, 34):
+		var y := 59 - (z + 38) / 6
+		p.slab(&"plank", -30, y, z, 40, y, z, 1)
+	p.fill(0, 47, 46, -22, 58, 62, -8)
+	p.slab(&"stone", 48, 47, -21, 57, 62, -9, 4)
+	p.hook("work_station:forge", -26, 13)
+	return _finish(p)
+
+
+## The training yard: a rail fence with its gate to the square, three pells on the drill line, a weapon rack, a
+## straw butt and a bench.
+func _training_yard(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 184, 56, 176, sd)
+	for x in range(-86, 87, 14):
+		for z: int in [-82, 82]:
+			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
+	for z in range(-82, 83, 14):
+		for x: int in [-86, 86]:
+			if x < 0 and absi(z) < 16:
+				continue
+			p.box(&"oak", x, 0, z, x + 2, 17, z + 2)
+	for y: int in [7, 13]:
+		p.fill(p.one(&"plank", y), -86, y, -81, 88, y + 1, -81)
+		p.fill(p.one(&"plank", y), -86, y, 83, 88, y + 1, 83)
+		p.fill(p.one(&"plank", y + 1), 87, y, -82, 87, y + 1, 84)
+		p.fill(p.one(&"plank", y + 1), -85, y, -82, -85, y + 1, -16)
+		p.fill(p.one(&"plank", y + 1), -85, y, 16, -85, y + 1, 84)
+	for k in 3:
+		var x := -55 + k * 42
+		p.box(&"oak", x, 0, -52, x + 2, 30, -50)
+		p.box(&"oak", x - 8, 20, -52, x + 10, 22, -50)
+		p.slab(&"straw", x - 2, 10, -54, x + 4, 26, -48, 4)
+		p.box(&"canvas", x - 1, 27, -53, x + 3, 31, -49)
+	p.box(&"oak", 50, 0, 70, 51, 26, 71)
+	p.box(&"oak", 76, 0, 70, 77, 26, 71)
+	p.box(&"oak", 50, 22, 70, 77, 23, 71)
+	p.box(&"oak", 50, 8, 70, 77, 9, 71)
+	for k in 4:
+		p.box(&"iron", 55 + k * 6, 4, 72, 55 + k * 6, 30, 72)
+	p.drum(&"straw", 66, -60, 0, 20, 9.0)
+	p.drum(&"paint", 66, -51, 8, 14, 3.0)
+	p.box(&"oak", -62, 0, 68, -60, 7, 74)
+	p.box(&"oak", -36, 0, 68, -34, 7, 74)
+	p.slab(&"plank", -64, 8, 67, -32, 9, 75, 1)
+	p.hook("work_station:drill", 0, 0)
+	return _finish(p)
 
 
 func _lamp_post(sd: int) -> Dictionary:
@@ -817,7 +1210,7 @@ func _lamp_post(sd: int) -> Dictionary:
 	p.box(&"lamp", -1, 37, 5, 0, 40, 6)
 	p.box(&"iron", -2, 41, 4, 1, 41, 7)
 	p.light(p.cx, 39 + p.gy, p.cz + 6, Color(1.0, 0.78, 0.46), 1.8, 7.0)
-	return _finish(p, false)
+	return _finish(p)
 
 
 func _bench(sd: int) -> Dictionary:
@@ -827,18 +1220,311 @@ func _bench(sd: int) -> Dictionary:
 	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
 	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
 	p.hook("sit", 0, 6)
-	return _finish(p, false)
+	return _finish(p)
 
 
 func _barrels(sd: int) -> Dictionary:
 	var p := Pen.new(pal, 64, 40, 48, sd)
 	for k in 3:
-		var x := -16 + k * 14
-		var z := -4 + (k % 2) * 10
-		p.drum(&"plank", x, z, 0, 13, 5.0)
-		p.drum(&"iron", x, z, 3, 3, 5.3, 4.6)
-		p.drum(&"iron", x, z, 10, 10, 5.3, 4.6)
-	p.slab(&"plank", 14, 0, -14, 26, 10, -4, 5)
-	p.slab(&"canvas", -6, 0, 10, 4, 5, 18, 2)
-	p.dome(&"canvas", -1, 14, 6, 4, 5.0)
-	return _finish(p, false)
+		_barrel(p, -16 + k * 14, -4 + (k % 2) * 10)
+	_crate(p, 14, 0, -14, 11, sd)
+	_sack(p, -2, 14, 0)
+	_sack(p, 6, 16, 1)
+	return _finish(p)
+
+
+func _handcart(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 80, 40, 48, sd)
+	p.slab(&"plank", -20, 9, -9, 14, 10, 9, 1)
+	p.slab(&"plank", -20, 11, -10, 14, 16, -10, 3)
+	p.slab(&"plank", -20, 11, 10, 14, 16, 10, 3)
+	p.slab(&"plank", -21, 11, -10, -21, 16, 10, 3)
+	_wheel(p, -4, 8, -12, 8)
+	_wheel(p, -4, 8, 12, 8)
+	p.box(&"oak", -4, 8, -11, -4, 8, 11)
+	p.beam(&"oak", Vector3(14, 10, -8), Vector3(34, 2, -8), 1)
+	p.beam(&"oak", Vector3(14, 10, 8), Vector3(34, 2, 8), 1)
+	p.box(&"oak", 12, 0, -1, 13, 8, 0)
+	p.fill(p.one(&"canvas", 0), -16, 11, -6, -8, 16, 0)
+	p.fill(p.one(&"canvas", 1), -15, 11, 2, -7, 15, 7)
+	p.fill(p.one(&"canvas", 2), -6, 11, -5, 2, 15, 3)
+	p.fill(p.one(&"hay", 1), 4, 11, -7, 11, 14, 7)
+	return _finish(p)
+
+
+## The barrow trailhead: two banded stone pillars and a lintel over the south trail, an iron fire basket on each
+## pillar, ivy up one side.
+func _waygate(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 104, 80, 40, sd)
+	for side: int in [-1, 1]:
+		var x0 := side * 27 - 8
+		p.slab(&"ashlar", x0 - 2, 0, -9, x0 + 17, 3, 8, 2)
+		p.slab(&"stone", x0, 4, -7, x0 + 15, 40, 6, 4)
+		p.slab(&"ashlar", x0 - 1, 41, -8, x0 + 16, 43, 7, 3)
+		# Fire basket on an iron bracket outside the pillar.
+		var bx := x0 + (19 if side > 0 else -7)
+		p.fill(p.one(&"iron", 0), mini(bx, x0 + 8), 30, -1, maxi(bx + 3, x0 + 8), 30, 0)
+		p.fill(p.one(&"iron", 1), bx, 31, -2, bx + 3, 31, 1)
+		p.fill(p.one(&"lamp", 0), bx, 32, -2, bx + 3, 34, 1)
+		p.light(p.cx + bx + 2, 34 + p.gy, p.cz, Color(1.0, 0.56, 0.20), 2.0, 8.0)
+	p.slab(&"ashlar", -40, 44, -7, 39, 51, 6, 4)
+	p.slab(&"stone", -6, 44, -8, 5, 53, 7, 5)
+	p.slab(&"dstone", -43, 52, -9, 42, 53, 8, 1)
+	p.col_mark()
+	for y in range(4, 46):
+		if p.r(y) > 0.35:
+			var w := 2 + int(p.r(y + 50) * 4.0)
+			p.fill(p.one(&"moss", y), -36, y, 7, -36 + w, y, 7)
+			p.fill(p.one(&"moss", y + 1), -36, y, -8 + (y % 3), -35, y, -8 + (y % 3) + w)
+	p.tuft(-44, 12, 5, &"tuft", &"flower")
+	p.tuft(42, -12, 4)
+	return _finish(p)
+
+
+## The old quarry's derrick: a braced oak mast and jib with a dressed block on the rope, the windlass at its foot,
+## cut blocks stacked for the cart and a heap of spoil.
+func _quarry_crane(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 176, 168, 176, sd)
+	# Sleepers, mast, braces.
+	p.box(&"oak", -60, 0, -34, -4, 3, -30)
+	p.box(&"oak", -34, 0, -60, -30, 3, -4)
+	p.box(&"oak", -35, 0, -35, -30, 150, -30)
+	p.beam(&"oak", Vector3(-58, 3, -33), Vector3(-34, 56, -33), 3)
+	p.beam(&"oak", Vector3(-8, 3, -33), Vector3(-32, 56, -33), 3)
+	p.beam(&"oak", Vector3(-33, 3, -58), Vector3(-33, 56, -34), 3)
+	p.beam(&"oak", Vector3(-33, 3, -8), Vector3(-33, 56, -32), 3)
+	# Jib and tie.
+	p.beam(&"oak", Vector3(-32, 96, -32), Vector3(44, 140, 20), 3)
+	p.beam(&"plank", Vector3(-32, 148, -32), Vector3(44, 142, 20), 2)
+	p.box(&"iron", -37, 94, -37, -28, 96, -28)
+	p.box(&"iron", -37, 146, -37, -28, 148, -28)
+	# Rope down to a dressed block in its lewis.
+	p.fill(p.one(&"rope", 0), 45, 62, 21, 45, 140, 21)
+	p.fill(p.one(&"iron", 0), 43, 58, 19, 47, 61, 23)
+	p.slab(&"ashlar", 36, 42, 14, 54, 57, 28, 16)
+	# Windlass.
+	p.box(&"oak", -52, 0, -22, -50, 22, -20)
+	p.box(&"oak", -52, 0, -6, -50, 22, -4)
+	p.fill(p.one(&"plank", 0), -53, 15, -19, -49, 19, -7)
+	p.fill(p.one(&"rope", 1), -54, 14, -16, -48, 20, -10)
+	p.fill(p.one(&"iron", 0), -51, 17, -26, -51, 17, -23)
+	p.fill(p.one(&"iron", 0), -51, 12, -27, -51, 17, -27)
+	# Cut blocks, three courses, and spoil.
+	for c in 3:
+		for k in 3 - c:
+			var x := 20 + k * 20 + c * 10
+			p.slab(&"ashlar", x, c * 12, -62, x + 17, c * 12 + 11, -46, 12)
+	p.slab(&"ashlar", -70, 0, 30, -52, 11, 46, 12)
+	p.slab(&"ashlar", -48, 0, 36, -30, 9, 52, 10)
+	p.dome(&"stone", 20, 60, 0, 12, 20.0)
+	p.dome(&"stone", 44, 66, 0, 8, 13.0)
+	# A ladder against the mast.
+	for y in range(0, 90):
+		var lz := -40 - (90 - y) / 6
+		p.fill(p.one(&"plank", 0), -28, y, lz, -27, y, lz)
+		p.fill(p.one(&"plank", 0), -22, y, lz, -21, y, lz)
+		if y % 5 == 2:
+			p.fill(p.one(&"plank", 1), -28, y, lz, -21, y, lz)
+	return _finish(p)
+
+
+## The Sunken Barrow's mouth: two leaning megaliths and a capstone set into a turf mound, the passage dark between
+## them, kerb stones and two fire bowls before it. The front is +Z.
+func _barrow_arch(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 192, 120, 208, sd)
+	# The mound behind (-Z), turf over stone.
+	for y in 64:
+		var t := float(y) / 64.0
+		var rr := 78.0 * sqrt(1.0 - t * t)
+		p.disc(p.one(&"moss", y / 9) if (y % 9) == 4 else p.one(&"tuft", y / 5), 0, -24, y, y, rr)
+	# Jambs.
+	for side: int in [-1, 1]:
+		for y in 88:
+			var lean := int(float(y) * 0.05)
+			var w := 15 - y / 22
+			var xc := side * (42 - lean)
+			p.fill(p.one(&"stone", (y / 6) + side), xc - w, y, 12 - y / 30, xc + w, y, 70 - y / 12)
+		p.fill(p.one(&"moss", side), side * 42 - 14, 0, 62, side * 42 + 14, 3, 72)
+	# Capstone and a smaller stone upon it.
+	p.slab(&"stone", -64, 88, 6, 63, 101, 74, 7)
+	p.slab(&"dstone", -52, 102, 14, 40, 106, 62, 5)
+	p.fill(p.one(&"moss", 3), -64, 102, 6, -53, 102, 40)
+	p.fill(p.one(&"moss", 4), 30, 107, 20, 40, 107, 50)
+	# The passage: cleared through the mound, dark at the back.
+	p.clear(-26, 0, -30, 26, 76, 80)
+	p.fill(p.one(&"dark", 0), -27, 0, -36, 27, 80, -31)
+	p.slab(&"stone", -30, 77, -30, 29, 87, 11, 6)
+	for z in range(-30, 12, 14):
+		for side2: int in [-1, 1]:
+			p.slab(&"stone", side2 * 34 - 7, 0, z, side2 * 34 + 7, 76, z + 12, 9)
+	# Kerb stones and fire bowls.
+	for k in 4:
+		for side3: int in [-1, 1]:
+			var kx := side3 * (62 + k * 9)
+			p.drum(&"stone", kx, 84 - k * 4, 0, 10 + (k * 5 + sd) % 9, 5.0)
+	for side4: int in [-1, 1]:
+		var fx := side4 * 60
+		p.drum(&"stone", fx, 96, 0, 12, 4.0)
+		p.drum(&"iron", fx, 96, 13, 14, 6.0)
+		p.drum(&"lamp", fx, 96, 15, 17, 4.0)
+		p.light(p.cx + fx, 20 + p.gy, p.cz + 96, Color(1.0, 0.58, 0.22), 2.4, 9.5)
+	return _finish(p)
+
+
+## The fishing jetty: a plank walk from the east bank (+X) to a broad head over the pond, on oak piles, with mooring
+## posts, a lantern, a net rack and a skiff tied alongside. The origin is the deck top.
+func _jetty(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 208, 104, 120, sd)
+	p.gy = 56
+	for part: Array in [[-100, -44, -17, 43], [-16, -14, 100, 13]]:
+		var x0 := int(part[0])
+		var z0 := int(part[1])
+		var x1 := int(part[2])
+		var z1 := int(part[3])
+		for x in range(x0, x1 + 1, 4):
+			p.fill(p.one(&"plank", x / 4), x, -2, z0, mini(x + 3, x1), -1, z1)
+		p.fill(p.one(&"oak", 0), x0, -4, z0 + 1, x1, -3, z0 + 2)
+		p.fill(p.one(&"oak", 0), x0, -4, z1 - 2, x1, -3, z1 - 1)
+	for pile: Array in [[-98, -42], [-98, 40], [-60, -42], [-60, 40], [-22, -42], [-22, 40], [-98, 0], [10, -13], [10, 11], [40, -13], [40, 11], [70, -13], [70, 11], [97, -13], [97, 11]]:
+		var px := int(pile[0])
+		var pz := int(pile[1])
+		var top := 10 if (absi(px) + absi(pz)) % 3 == 0 else -1
+		p.fill(p.one(&"oak", px), px, -56, pz, px + 2, top, pz + 2)
+		if top > 0:
+			p.fill(p.one(&"rope", 0), px - 1, 5, pz - 1, px + 3, 6, pz + 3)
+	# Lantern post, net rack, fish barrel and baskets.
+	p.fill(p.one(&"oak", 1), -98, 0, 20, -97, 40, 21)
+	p.fill(p.one(&"oak", 1), -98, 39, 20, -92, 40, 21)
+	p.fill(p.one(&"lamp", 0), -94, 33, 19, -92, 37, 22)
+	p.fill(p.one(&"iron", 0), -95, 38, 19, -91, 38, 22)
+	p.light(p.cx - 93, 35 + p.gy, p.cz + 21, Color(1.0, 0.78, 0.46), 1.8, 7.5)
+	p.fill(p.one(&"oak", 0), -40, 0, -42, -39, 26, -41)
+	p.fill(p.one(&"oak", 0), -22, 0, -42, -21, 26, -41)
+	p.fill(p.one(&"plank", 0), -40, 25, -42, -21, 26, -41)
+	p.drum(&"plank", -30, 34, 0, 13, 4.6)
+	p.drum(&"iron", -30, 34, 3, 3, 5.0, 4.2)
+	p.drum(&"iron", -30, 34, 10, 10, 5.0, 4.2)
+	p.fill(p.one(&"hay", 1), -52, 0, 30, -44, 4, 38)
+	# Collision without footing(): a jetty's deck must stay open underneath.
+	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
+	for x in range(-39, -22):
+		p.fill(p.one(&"rope", (x & 3)), x, 10 + (x & 1), -42, x, 24, -42)
+	# The skiff, afloat at the head's south side.
+	var wl := -10
+	p.fill(p.one(&"plank", 1), -86, wl - 3, 48, -44, wl + 3, 53)
+	p.fill(p.one(&"plank", 0), -90, wl - 1, 49, -87, wl + 3, 52)
+	p.fill(p.one(&"plank", 0), -43, wl - 1, 49, -40, wl + 3, 52)
+	p.clear(-84, wl - 1, 49, -46, wl + 3, 52)
+	p.fill(p.one(&"oak", 0), -72, wl + 1, 49, -70, wl + 1, 52)
+	p.fill(p.one(&"oak", 0), -58, wl + 1, 49, -56, wl + 1, 52)
+	p.fill(p.one(&"rope", 0), -64, wl + 4, 44, -64, wl + 4, 48)
+	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
+	solid_slices(p.vol, off, fcol)
+	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+
+
+static func _bridge_deck(x: int) -> int:
+	var u := clampf(absf(float(x) + 0.5) / 232.0, 0.0, 1.0)
+	var a := cos(u * PI * 0.5)
+	return int(round(lerpf(ValleyLandscapeBuilder.BRIDGE_END_Y, ValleyLandscapeBuilder.BRIDGE_CROWN_Y, a * a) * 16.0)) - 1
+
+
+## The three-arch stone bridge over the river, 29 m by 6.2 m: coursed ashlar, voussoir rings, cutwaters on the two
+## piers, a cambered sett roadway between coped parapets and four lanterns. Local +X runs along the road; the origin
+## is world height 0, and the deck follows ValleyLandscapeBuilder.sample_bridge_deck_y.
+func _bridge(sd: int) -> Dictionary:
+	const HALF := 232
+	var p := Pen.new(pal, 480, 136, 132, sd)
+	p.gy = 80
+	var ash: Array = pal.groups[&"ashlar"]
+	var sto: Array = pal.groups[&"stone"]
+	var cob: Array = pal.groups[&"cobble"]
+	for x in range(-HALF, HALF):
+		var yt := _bridge_deck(x)
+		# Arch soffit over this column (or -999 inside a pier or abutment).
+		var soffit := -999
+		for ac: int in [-150, 0, 150]:
+			var dx := float(x - ac) + 0.5
+			if absf(dx) < 58.0:
+				var crown := _bridge_deck(ac) - 13
+				soffit = -22 + int(round(float(crown + 22) * sqrt(1.0 - (dx / 58.0) * (dx / 58.0))))
+		var y_lo := -80 if soffit == -999 else soffit
+		var y := y_lo
+		while y <= yt - 1:
+			var band := int(floor(float(y) / 4.0))
+			var y1 := mini(band * 4 + 3, yt - 1)
+			var blk := (x + (band & 1) * 6 + 400) / 12
+			var idv: int = ash[posmod(blk * 7 + band * 3, ash.size())]
+			if soffit != -999 and y < soffit + 4:
+				idv = sto[posmod(x / 5, sto.size())]          # the voussoir ring
+			p.fill(idv, x, y, -50, x, y1, 49)
+			y = y1 + 1
+		# Roadway setts and the parapets with their coping.
+		p.fill(cob[posmod(x / 3 + (x / 7), cob.size())], x, yt, -40, x, yt, 39)
+		for zs: Array in [[-50, -41], [40, 49]]:
+			var pid: int = ash[posmod((x + 300) / 10, ash.size())]
+			p.fill(pid, x, yt, int(zs[0]), x, yt + 13, int(zs[1]))
+			p.fill(sto[posmod((x + 300) / 16, sto.size())], x, yt + 14, int(zs[0]) - 1, x, yt + 15, int(zs[1]) + 1)
+	# Cutwaters: pointed stone prows on both faces of the two piers, capped below the springing.
+	for pc: int in [-75, 75]:
+		for d in 14:
+			var hw := 16 - d
+			p.fill(sto[posmod(d, sto.size())], pc - hw, -80, -51 - d, pc + hw - 1, -8 - d, -51 - d)
+			p.fill(sto[posmod(d + 1, sto.size())], pc - hw, -80, 50 + d, pc + hw - 1, -8 - d, 50 + d)
+	# Moss and damp at the waterline.
+	var moss: Array = pal.groups[&"moss"]
+	for k in 60:
+		var mx := -HALF + int(p.r(k) * float(HALF * 2 - 12))
+		var face := -50 if (k & 1) == 0 else 49
+		if p.vol.get_voxel(p.cx + mx, p.gy - 20, p.cz + face) != 0:
+			p.fill(moss[k % moss.size()], mx, -26 + int(p.r(k + 90) * 4.0), face, mx + 4 + int(p.r(k + 40) * 6.0), -19 + int(p.r(k + 70) * 5.0), face)
+	var off := Vector3(-float(p.cx) - 0.5, -float(p.gy), -float(p.cz) - 0.5) * S
+	# Lanterns on iron posts at the quarter points of each parapet.
+	for lx: int in [-140, 139]:
+		for lz: int in [-46, 45]:
+			var ly := _bridge_deck(lx) + 16
+			p.fill(p.one(&"iron", 0), lx, ly, lz, lx, ly + 18, lz)
+			p.fill(p.one(&"iron", 1), lx - 1, ly + 19, lz - 1, lx + 1, ly + 19, lz + 1)
+			p.fill(p.one(&"lamp", 0), lx - 1, ly + 20, lz - 1, lx + 1, ly + 23, lz + 1)
+			p.fill(p.one(&"iron", 1), lx - 1, ly + 24, lz - 1, lx + 1, ly + 24, lz + 1)
+			if lz < 0:
+				p.light(p.cx + lx, ly + 22 + p.gy, p.cz, Color(1.0, 0.80, 0.44), 2.0, 10.0)
+	var faces: Variant = p.vol.build_collision(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var mesh: ArrayMesh = p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)
+	var fcol: PackedVector3Array = faces if faces is PackedVector3Array else PackedVector3Array()
+	solid_slices(p.vol, off, fcol)
+	return {"mesh": mesh, "col": fcol, "size": Vector3(p.size) * S, "lights": _lights_at(p, off), "hooks": p.hooks}
+
+
+## The watermill's wheel, turning on its own: rim, spokes and paddles about the X axle at the origin.
+## spec: {radius (m), width (m)}.
+func mill_wheel(spec: Dictionary) -> ArrayMesh:
+	var rad := int(round(float(spec.get("radius", 1.4)) * 16.0))
+	var wid := maxi(int(round(float(spec.get("width", 0.9)) * 16.0)), 8)
+	var n := rad * 2 + 6
+	var p := Pen.new(pal, wid + 4, n, n, 7)
+	var c := n / 2
+	var oak := p.one(&"oak", 0)
+	var plank := p.one(&"plank", 1)
+	var iron := p.one(&"iron", 0)
+	for dy in range(-rad, rad + 1):
+		for dz in range(-rad, rad + 1):
+			var d := sqrt(float(dy * dy + dz * dz))
+			if d > float(rad):
+				continue
+			var ang := atan2(float(dy), float(dz))
+			var spoke := absf(fposmod(ang + PI / 8.0, PI / 4.0) - PI / 8.0) * d < 1.2
+			if d >= float(rad) - 3.0:
+				p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(3, c + dy, c + dz), oak)
+				p.vol.fill_box(Vector3i(wid, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), oak)
+				if absf(fposmod(ang + PI / 12.0, PI / 6.0) - PI / 12.0) * d < 1.0:
+					p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), plank)
+			elif spoke:
+				p.vol.fill_box(Vector3i(2, c + dy, c + dz), Vector3i(3, c + dy, c + dz), oak)
+				p.vol.fill_box(Vector3i(wid, c + dy, c + dz), Vector3i(wid + 1, c + dy, c + dz), oak)
+			if d <= 3.0:
+				p.vol.fill_box(Vector3i(0, c + dy, c + dz), Vector3i(wid + 3, c + dy, c + dz), iron if d > 1.5 else oak)
+	var off := Vector3(-float(wid + 4) * 0.5, -float(c) - 0.5, -float(c) - 0.5) * S
+	return p.vol.build_mesh(Vector2i(0, 0), Vector2i(p.size.x, p.size.z), S, off / S)

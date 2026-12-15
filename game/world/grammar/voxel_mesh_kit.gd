@@ -299,6 +299,29 @@ class Batch:
 	func is_empty() -> bool:
 		return v.is_empty() and gv.is_empty()
 
+	## The glow faces as a mesh of their own (so they can skip the shadow passes), or null. Empties the glow bucket.
+	func take_glow(glow_mat: Material) -> ArrayMesh:
+		if gv.is_empty():
+			return null
+		var a2: Array = []
+		a2.resize(Mesh.ARRAY_MAX)
+		a2[Mesh.ARRAY_VERTEX] = gv
+		a2[Mesh.ARRAY_NORMAL] = gn
+		a2[Mesh.ARRAY_COLOR] = gc
+		a2[Mesh.ARRAY_TEX_UV] = guv
+		a2[Mesh.ARRAY_TEX_UV2] = guv2
+		a2[Mesh.ARRAY_INDEX] = gix
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+		mesh.surface_set_material(0, glow_mat)
+		gv = PackedVector3Array()
+		gn = PackedVector3Array()
+		gc = PackedColorArray()
+		guv = PackedVector2Array()
+		guv2 = PackedVector2Array()
+		gix = PackedInt32Array()
+		return mesh
+
 	func commit(mat: Material, glow_mat: Material) -> ArrayMesh:
 		var mesh := ArrayMesh.new()
 		if not v.is_empty():

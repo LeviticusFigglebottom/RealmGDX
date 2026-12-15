@@ -642,10 +642,10 @@
       "landmark": "wayside_shrine",
       "pos": [
         88,
-        -6
+        -16
       ],
       "frame_yaw_rad": 0.0,
-      "frame_doc": "the shrine post stands at the landmark itself, in the road; people kneel on its south side",
+      "frame_doc": "the shrine stands at the landmark, 10 m north of the east highroad (moved off the road by the World track, round two); people kneel on its south side, facing it from the road",
       "anchors": {
         "kneel": [
           [

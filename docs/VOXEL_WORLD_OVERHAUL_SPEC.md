@@ -884,3 +884,22 @@ New input actions (`world_draw_breakdown`, `world_tile_overlay`) go in `data/inp
 13. The Deepwood wolf-pack anchor moved 4 m back along the trail, (108, 136) to (105, 133.3), so it is 26 m from both the fallen-tree detour and the standing stones (the `road_vignettes` minimum is 25 m).
 14. Water in voxel mode is one stepped mesh on the 0.5 m lattice with its own shader (`game/world/grammar/voxel_water.gdshader`); the falls are a sheet over the terraced cliff with voxel streaks dropping down each riser.
 15. The valley's ground-confetti dump is a 64 m window at 1/16 m (`game/tests/world/valley_confetti_probe.gd`), because the whole basin does not fit one volume.
+
+Round two (the smooth path is gone; decision 4 is void):
+
+16. The heightfield terrain, the PBR town, the organic foliage scatter in the valley and the switches `world.terrain_mode` / `world.town_mode` are deleted; the voxel build is the only valley.
+17. Belorgard is one planned hamlet (`valley_site_plan.gd`): eleven buildings on rectangular lots round a paved square 41 m by 35 m, each prefab placed by hand; nothing in the town is scattered.
+18. Town roads, the square and the highroad are terrain cells with a 2-bit state (plain, wheel line, mossy, soot) drawn by `voxel_terrain.gdshader` at 1/16 m: setts with joints in concentric courses, flag courses, kerbs, puddles; no extra geometry.
+19. The whole town is one craft chunk (one opaque mesh, one glow mesh without shadows); other craft stays one chunk per 64 m tile.
+20. Seats and tables at the AI anchors stay the AI track's own merged furniture mesh (`AiProps.build_furniture`), which is already voxel-scale; World builds the stalls, forge yard, training yard, well and paving under them and does not draw a second set (it would z-fight).
+21. The tavern is the M4 prefab with its own interior and an open door (a 0.28 m by 1.625 m capsule passes it; floor 0.44 m above the forecourt); World adds no furniture inside and the AI evening crowd stays on the forecourt until AI moves its seats.
+22. The watermill stands on a stone quay with a race under its wheel and a dam upstream, the falls have a rock spit, the jetty and bridge are craft with deck collision: every landmark approach point is dry.
+23. The wayside shrine landmark moved 10 m north of the east highroad, to (88, -16).
+24. The east highroad crosses the millpond inlet on a causeway (road bed never below water level + 0.7 m).
+25. Day length is 30 real minutes (the rig's `time.day_length_min`); `data/ai/valley_clock.json` `time_scale` is 48 to match. `AtmosphereRig.get_day()` counts midnights.
+26. Trees are instanced at 1.36 (the valley hero's stretch), with no leaf under 2.55 m; every tree, rock, thicket and deadfall has box colliders (`VoxelFloraBank.boxes_of`) on shape owners of one body per 128 m region.
+27. Grass is five forms and two flower forms, tinted per patch nine tenths of the way to the ground colour under it; a 64 m tile draws three forms and one flower form.
+28. Craft collision shapes take `backface_collision`; prefab meshes and collision are centred on their site (the offset `VoxelVolume.build_mesh` takes is in voxels: round one passed metres and every prefab stood half its size off its lot).
+29. AI town navigation reads one box per building from `ValleyLandscapeBuilder.build_nav_footprints` (a body on no layer), not the craft trimesh.
+30. The valley's rvxd dump is shared code (`game/tests/world/valley_confetti_dump.gd`) used by both the World probe and `terrain_dump_probe.gd::_valley()`; its header carries the 50 m bare-cell census.
+31. P4-06 is the voxel scene budget (mesh surfaces, ranged MultiMeshes, lamps, flora, bare cells); per-frame draw calls are gated by `route_perf.gd` only.

@@ -42,7 +42,6 @@ const DUNGEON_PORTAL_VOX := Vector3i(600, GROUND_Y + 1, 664)
 const _FallNetT := preload("res://actors/player/fall_net.gd")
 const _WaterStyleT := preload("res://rendering/water_style.gd")
 const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builder.gd")
-const _FoliageScatterT := preload("res://world/foliage/organic_foliage_scatter.gd")
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
 const _GraphicsQualityT := preload("res://polish/graphics_quality.gd")
 const _VoxelOverworldT := preload("res://world/grammar/voxel_overworld.gd")
@@ -91,18 +90,10 @@ var fire_sources: Array[Vector3] = []
 var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
 var mill_wheel: Node3D = null
-var foliage_scatter: OrganicFoliageScatter = null
 var foliage_stats: Dictionary = {}
 
-## world.terrain_mode (docs/VOXEL_WORLD_OVERHAUL_SPEC.md 4.3): "voxel" (default) or "organic" (the old smooth
-## heightfield, kept until the World gates pass). Resolved per build from opts.terrain_mode, then the command
-## line (`-- terrain_mode=organic`), then `default_terrain_mode` (the host pref row sets this).
-static var default_terrain_mode := "voxel"
-var terrain_mode := "voxel"
-## world.town_mode: "voxel" (default; needs voxel terrain) or "pbr" (the batched box architecture). Same
-## resolution order as terrain_mode (`opts.town_mode`, `-- town_mode=pbr`, `default_town_mode`).
-static var default_town_mode := "voxel"
-var town_mode := "voxel"
+## The voxel ground, water, flora, town and landmarks (docs/VOXEL_WORLD_OVERHAUL_SPEC.md). The smooth heightfield
+## and the PBR town it replaced are deleted, with their world.terrain_mode / world.town_mode switches.
 var overworld: _VoxelOverworldT = null
 
 ## Legacy Compatibility Fields (preserved 100% for LivingValley, Stations, Waystones & Tests)
@@ -144,11 +135,6 @@ var _dungeon_water_mat: ShaderMaterial
 var _style: RigStyle
 
 var _terrain_root: Node3D
-var _vista_root: Node3D
-var _water_root: Node3D
-var _arch_root: Node3D
-var _granary_root: Node3D
-var _foliage_root: Node3D
 var _col_root: Node3D
 var _arch_col_body: StaticBody3D
 var _light_root: Node3D
@@ -233,20 +219,15 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	dungeon_water_field = null
 	foliage_stats.clear()
 	mill_wheel = null
-	foliage_scatter = null
 
 	# 1. Lightweight stub VoxelVolume & VoxelPalette (4 KB RAM, zero confetti, keeps legacy callers 100% safe!).
 	pal = VoxelPalette.new()
 	volume = VoxelVolume.new()
 	volume.create(Vector3i(16, 16, 16))
 
-	# 2. Prepare continuous deterministic 512 m x 512 m sculpted heightfield, hydrology, splines & landmarks!
-	terrain_mode = resolve_terrain_mode(opts)
+	# 2. Prepare the valley's design, its site plan and the voxel ground (ValleyLandscapeBuilder.prepare).
 	landscape = _LandscapeBuilderT.new()
-	landscape.terrain_mode = terrain_mode
-	town_mode = resolve_town_mode(opts) if terrain_mode == "voxel" else "pbr"
-	landscape.town_mode = town_mode
-	landscape.prepare(world_seed_val, biome_id)
+	landscape.prepare(world_seed_val, biome_id, build_visuals_enabled or (build_collision and not legacy_no_collision))
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
@@ -255,47 +236,28 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	_rebuild_ground_table()
 	_populate_world_anchors_and_structures()
 
-	# 4. Build continuous HeightMapShape3D physics collision + FallNet (omitted when legacy_no_collision == true!).
+	# 4. Terrain collision (HeightMapShape3D on the voxel ground) + FallNet (omitted when legacy_no_collision).
 	if build_collision:
 		_setup_collision_and_fallnet()
 
-	# 5. Build sculpted terrain chunks (16 draw calls), 2 km mountain vista (1 draw call), curved river ribbon (1 draw call),
-	#    batched PBR medieval architecture across all 6 districts, rotating watermill wheel & golden wheat fields!
+	# 5. The voxel overworld: terrain tiles, far ring, stepped water, flora, the town and every landmark as voxel
+	#    craft, with the craft's collision. Headless builds get the craft collision only (bridge deck, jetty, walls).
 	var st_state: Dictionary = session.get_structure_state(settlement_id) if session != null else {}
-	var shared_terrain_mat: Material = null
-	if build_visuals_enabled:
+	var want_col := build_collision and not legacy_no_collision
+	if build_visuals_enabled or want_col:
 		_terrain_root = Node3D.new()
 		_terrain_root.name = "ValleyTerrain"
 		add_child(_terrain_root)
-		_vista_root = Node3D.new()
-		_vista_root.name = "ValleyMountainVista"
-		add_child(_vista_root)
-		if terrain_mode == "voxel":
-			overworld = _VoxelOverworldT.new()
-			overworld.name = "VoxelOverworld"
-			overworld.focus_fn = _overworld_focus_points
-			_terrain_root.add_child(overworld)
-			overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val})
-		else:
-			var terr_info := landscape.build_terrain_chunks(_terrain_root)
-			shared_terrain_mat = terr_info.get("material", null) as Material
-			landscape.build_mountain_vista_skirt(_vista_root, shared_terrain_mat)
-
-		_water_root = Node3D.new()
-		_water_root.name = "ValleyRiverWater"
-		add_child(_water_root)
-		if terrain_mode != "voxel":      # the voxel overworld builds its own stepped water and falls
-			landscape.build_river_water_mesh(_water_root)
-
-		_arch_root = Node3D.new()
-		_arch_root.name = "ValleyArchitecture"
-		add_child(_arch_root)
-
-	var arch_info := landscape.build_all_architecture(_arch_root, _col_root if (build_collision and not legacy_no_collision) else null, build_visuals_enabled, st_state)
-	mill_wheel = arch_info.get("mill_wheel", null) as Node3D
-	_granary_root = arch_info.get("granary_root", null) as Node3D
-	if _col_root != null:
-		_arch_col_body = _col_root.get_node_or_null("ArchitectureCollision") as StaticBody3D
+		overworld = _VoxelOverworldT.new()
+		overworld.name = "VoxelOverworld"
+		overworld.focus_fn = _overworld_focus_points
+		_terrain_root.add_child(overworld)
+		var ow_stats := overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val, "visuals": build_visuals_enabled})
+		mill_wheel = overworld.mill_wheel
+		foliage_stats = {"trees": int(ow_stats.get("trees", 0)), "undergrowth": int(ow_stats.get("undergrowth", 0)),
+			"cover_patches": int(ow_stats.get("cover_patches", 0)), "digest_hex": landscape.voxel_field.digest()}
+	if want_col and _col_root != null:
+		_arch_col_body = landscape.build_nav_footprints(_col_root)
 
 	# Copy populated doors, campfires, fire_sources, shrines & npc_spawns from landscape.
 	doors = landscape.doors.duplicate(true)
@@ -303,25 +265,6 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	campfires = landscape.campfires.duplicate()
 	shrines = landscape.shrines.duplicate()
 	npc_spawns = landscape.npc_spawns.duplicate()
-
-	# 6. Populate GPU-instanced OrganicFoliageScatter across the entire 512 m x 512 m valley (<= 13 draw calls!).
-	if build_visuals_enabled and terrain_mode != "voxel":
-		_foliage_root = Node3D.new()
-		_foliage_root.name = "ValleyOrganicFoliage"
-		add_child(_foliage_root)
-		foliage_scatter = _FoliageScatterT.new()
-		foliage_scatter.name = "OrganicFoliageScatter"
-		_foliage_root.add_child(foliage_scatter)
-		foliage_stats = foliage_scatter.populate_region({
-			"seed": world_seed_val + 7001,
-			"bounds": world_bounds,
-			"height_fn": Callable(landscape, &"sample_grid_height"),
-			"normal_fn": Callable(landscape, &"sample_normal"),
-			"biome_fn": Callable(landscape, &"sample_biome"),
-			"density_scale": foliage_density,
-			"water_level": water_level,
-			"create_colliders": build_collision and not legacy_no_collision,
-		})
 
 	# 7. Recompute deterministic deed hashes & session state summary.
 	granary_voxel_hash = _compute_granary_hash()
@@ -381,7 +324,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 
 func _clear_roots() -> void:
 	for n: Node in [
-		_terrain_root, _vista_root, _water_root, _arch_root, _foliage_root,
+		_terrain_root,
 		_col_root, _light_root, _env_root, _npc_root, _caravan_root, _dungeon_root,
 	]:
 		if n != null and is_instance_valid(n):
@@ -389,11 +332,6 @@ func _clear_roots() -> void:
 				n.get_parent().remove_child(n)
 			n.free()
 	_terrain_root = null
-	_vista_root = null
-	_water_root = null
-	_arch_root = null
-	_granary_root = null
-	_foliage_root = null
 	_col_root = null
 	_arch_col_body = null
 	_light_root = null
@@ -402,7 +340,6 @@ func _clear_roots() -> void:
 	_caravan_root = null
 	_dungeon_root = null
 	mill_wheel = null
-	foliage_scatter = null
 	overworld = null
 	if terrain_streamer != null:
 		terrain_streamer.clear()
@@ -416,29 +353,6 @@ func _clear_roots() -> void:
 		if is_instance_valid(a) and not a.is_queued_for_deletion():
 			alive.append(a)
 	players = alive
-
-
-## Picks the terrain mode for a build: opts, then a `terrain_mode=<value>` user argument, then the default.
-static func resolve_terrain_mode(opts: Dictionary = {}) -> String:
-	var mode := default_terrain_mode
-	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("terrain_mode="):
-			mode = a.substr(13)
-		elif a.begins_with("--terrain-mode="):
-			mode = a.substr(15)
-	mode = String(opts.get("terrain_mode", mode))
-	return "organic" if mode == "organic" else "voxel"
-
-
-static func resolve_town_mode(opts: Dictionary = {}) -> String:
-	var mode := default_town_mode
-	for a: String in OS.get_cmdline_user_args():
-		if a.begins_with("town_mode="):
-			mode = a.substr(10)
-		elif a.begins_with("--town-mode="):
-			mode = a.substr(12)
-	mode = String(opts.get("town_mode", mode))
-	return "pbr" if mode == "pbr" else "voxel"
 
 
 ## Camera positions the voxel overworld switches detail around: one per local player (never a singleton).
@@ -560,11 +474,16 @@ func is_walkable(pos: Vector3) -> bool:
 		return false
 	if is_finite(landscape.sample_bridge_deck_y(pos.x, pos.z)):
 		return true
+	if landscape.site_plan != null:
+		for d: Dictionary in landscape.site_plan.decks:
+			if (d["rect"] as Rect2).has_point(Vector2(pos.x, pos.z)):
+				return true          # the jetty's planks, over water
 	var h := landscape.sample_grid_height(pos.x, pos.z)
 	if h < water_level - 0.85:
 		return false
-	var n := landscape.sample_normal(pos.x, pos.z)
-	return n.y >= 0.58
+	# Walkable: not a cliff (the voxel ground rises less than 1 m across the 1 m around the spot).
+	var hr := landscape.voxel_field.height_range(pos.x, pos.z, 0.5, 0.5)
+	return hr.y - hr.x <= 1.0
 
 
 func get_landmarks() -> Dictionary:
@@ -659,10 +578,8 @@ func apply_deed_voxel_update(deed_kind: String) -> Dictionary:
 	if deed_kind == "burn_granary":
 		matter_last_report = run_granary_arson_matter_sim()
 
+	# The granary is voxel craft in the town chunk; its burnt state shows as the fire light (_build_lighting).
 	var chunks_rebuilt := 0
-	if build_visuals_enabled and _granary_root != null and is_instance_valid(_granary_root) and landscape != null:
-		landscape.rebuild_dynamic_granary(_granary_root, null, st_state)
-		chunks_rebuilt = 1
 
 	granary_voxel_hash = _compute_granary_hash()
 	hamlet_voxel_hash = _compute_hamlet_hash()
