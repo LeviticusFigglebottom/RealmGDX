@@ -760,7 +760,10 @@ func _refresh_header_and_tabs() -> void:
 		var cm: Dictionary = WorldCodexModel.CHAPTER_META[cid]
 		var cc: Dictionary = by_ch.get(cid, {"discovered": 0, "total": 0})
 		var lbl_title := String(cm.get("compact_title", cm["short_title"])) if use_compact_tabs else String(cm["short_title"])
-		tb.text = "%s (%d)" % [lbl_title, int(cc["total"])]
+		# Ten tabs share one row: the count would be cut off ("III. Beasts (20"), so it moves to the tooltip
+		# and the open chapter's count stays in the progress line under the tabs.
+		tb.text = lbl_title if use_compact_tabs else "%s (%d)" % [lbl_title, int(cc["total"])]
+		tb.tooltip_text = "%s: %d entries" % [String(cm["short_title"]), int(cc["total"])]
 		tb.clip_text = use_compact_tabs
 		_style_chrome_button(tb, cid == active_chapter, 9, 3 if use_compact_tabs else 4, 4)
 

@@ -713,7 +713,7 @@ func _ensure_ui_built() -> void:
 	_pill_btn.rotation = 0.0
 	if label_font != null:
 		_pill_btn.add_theme_font_override(&"font", label_font)
-	_pill_btn.add_theme_font_size_override(&"font_size", 11)
+	_pill_btn.add_theme_font_size_override(&"font_size", 12)
 	_pill_btn.pressed.connect(func() -> void: open_overlay(active_slot))
 	_pill_panel.add_child(_pill_btn)
 
@@ -746,7 +746,7 @@ func _ensure_ui_built() -> void:
 	_eyebrow_lbl.custom_minimum_size = Vector2(220.0, 18.0)
 	if label_font != null:
 		_eyebrow_lbl.add_theme_font_override(&"font", label_font)
-	_eyebrow_lbl.add_theme_font_size_override(&"font_size", 11)
+	_eyebrow_lbl.add_theme_font_size_override(&"font_size", 12)
 	_eyebrow_lbl.rotation = 0.0
 	hdr.add_child(_eyebrow_lbl)
 
@@ -755,7 +755,7 @@ func _ensure_ui_built() -> void:
 	_close_btn.text = "Close [Esc]"
 	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.custom_minimum_size = Vector2(96.0, 26.0)
-	_close_btn.add_theme_font_size_override(&"font_size", 11)
+	_close_btn.add_theme_font_size_override(&"font_size", 12)
 	_close_btn.rotation = 0.0
 	_close_btn.pressed.connect(func() -> void: close_overlay(true))
 	hdr.add_child(_close_btn)
@@ -807,7 +807,7 @@ func _ensure_ui_built() -> void:
 	_banner_stats_lbl.text = "0 Journeys  ·  0 Leagues Travelled  ·  1 of 4 Realms Visited"
 	if label_font != null:
 		_banner_stats_lbl.add_theme_font_override(&"font", label_font)
-	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 10)
+	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 12)
 	_banner_stats_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_banner_stats_lbl.clip_text = true
 	_banner_stats_lbl.custom_minimum_size = Vector2(540.0, 16.0)
@@ -825,7 +825,7 @@ func _ensure_ui_built() -> void:
 	_routes_hdr_lbl.text = "CARRIAGE & WAYFARER ROUTES"
 	if label_font != null:
 		_routes_hdr_lbl.add_theme_font_override(&"font", label_font)
-	_routes_hdr_lbl.add_theme_font_size_override(&"font_size", 11)
+	_routes_hdr_lbl.add_theme_font_size_override(&"font_size", 12)
 	_routes_hdr_lbl.rotation = 0.0
 	_overlay_vbox.add_child(_routes_hdr_lbl)
 
@@ -882,7 +882,7 @@ func _ensure_ui_built() -> void:
 		badge_lbl.text = String(spec["register_badge"])
 		if label_font != null:
 			badge_lbl.add_theme_font_override(&"font", label_font)
-		badge_lbl.add_theme_font_size_override(&"font_size", 9)
+		badge_lbl.add_theme_font_size_override(&"font_size", 12)
 		badge_lbl.add_theme_color_override(&"font_color", Color("#f7f0df"))
 		badge_lbl.rotation = 0.0
 		badge_pc.add_child(badge_lbl)
@@ -897,7 +897,7 @@ func _ensure_ui_built() -> void:
 		here_lbl.text = "HERE"
 		if label_font != null:
 			here_lbl.add_theme_font_override(&"font", label_font)
-		here_lbl.add_theme_font_size_override(&"font_size", 10)
+		here_lbl.add_theme_font_size_override(&"font_size", 12)
 		here_lbl.rotation = 0.0
 		top_row.add_child(here_lbl)
 
@@ -938,7 +938,7 @@ func _ensure_ui_built() -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0.0, 28.0)
-		btn.add_theme_font_size_override(&"font_size", 11)
+		btn.add_theme_font_size_override(&"font_size", 12)
 		btn.rotation = 0.0
 		var cap_rid := rid
 		btn.pressed.connect(func() -> void: _on_depart_pressed(cap_rid))
@@ -993,7 +993,7 @@ func _ensure_ui_built() -> void:
 	_log_hdr_lbl.custom_minimum_size = Vector2(180.0, 14.0)
 	if label_font != null:
 		_log_hdr_lbl.add_theme_font_override(&"font", label_font)
-	_log_hdr_lbl.add_theme_font_size_override(&"font_size", 10)
+	_log_hdr_lbl.add_theme_font_size_override(&"font_size", 12)
 	_log_hdr_lbl.add_theme_color_override(&"font_color", Color("#f2cf74"))
 	_log_hdr_lbl.rotation = 0.0
 	log_top.add_child(_log_hdr_lbl)
@@ -1003,7 +1003,7 @@ func _ensure_ui_built() -> void:
 	_log_visited_lbl.text = "Visited: Valley"
 	if label_font != null:
 		_log_visited_lbl.add_theme_font_override(&"font", label_font)
-	_log_visited_lbl.add_theme_font_size_override(&"font_size", 9)
+	_log_visited_lbl.add_theme_font_size_override(&"font_size", 12)
 	_log_visited_lbl.add_theme_color_override(&"font_color", Color("#c7d8a8"))
 	_log_visited_lbl.clip_text = false
 	_log_visited_lbl.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -1034,7 +1034,7 @@ func _ensure_ui_built() -> void:
 	_footer_lbl.clip_text = true
 	_footer_lbl.custom_minimum_size = Vector2(520.0, 16.0)
 	_footer_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
+	_footer_lbl.add_theme_font_size_override(&"font_size", 12)
 	_footer_lbl.rotation = 0.0
 	_overlay_vbox.add_child(_footer_lbl)
 

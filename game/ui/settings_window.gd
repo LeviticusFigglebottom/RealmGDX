@@ -65,8 +65,13 @@ const PREF_LABELS := {
 	"input.toggle_yield": "Toggle Surrender",
 	"input.toggle_spell_radial": "Toggle Spell Wheel",
 	"camera.perspective": "Camera View",
-	"camera.fov_deg": "Field of View",
+	"camera.fov_deg": "First-Person Field of View",
 	"camera.head_bob": "First-Person Walk Bob",
+	"camera.tp_fov_deg": "Third-Person Field of View",
+	"camera.tp_shoulder_offset_m": "Shoulder Offset",
+	"camera.tp_distance_m": "Camera Distance",
+	"camera.lock_on_toggle": "Toggle Target Lock",
+	"gameplay.aim_assist": "Aim Assist",
 	"display.render_distance": "Draw Distance",
 	"display.window_mode": "Window Mode",
 	"display.vsync": "Vertical Sync",
@@ -102,8 +107,13 @@ const PREF_DOCS := {
 	"input.toggle_yield": "Press once to offer surrender instead of holding.",
 	"input.toggle_spell_radial": "Press once to open or close the spell wheel.",
 	"camera.perspective": "Through your own eyes, or from over the shoulder.",
-	"camera.fov_deg": "How wide the view is, in degrees.",
+	"camera.fov_deg": "How wide the view is through your own eyes. 55 to 110 degrees.",
 	"camera.head_bob": "A slight sway with each step in first person.",
+	"camera.tp_fov_deg": "How wide the view is from behind your hero. 40 to 70 degrees.",
+	"camera.tp_shoulder_offset_m": "Sets the camera to the left or right of your hero. Zero is centred.",
+	"camera.tp_distance_m": "How far behind your hero the camera sits. The mouse wheel changes it too.",
+	"camera.lock_on_toggle": "Press once to lock onto a foe. Off: the lock holds only while the key is held.",
+	"gameplay.aim_assist": "Nudges arrows and bolts toward a foe near the crosshair. The view never turns.",
 	"display.render_distance": "How far terrain and landmarks are drawn.",
 	"display.window_mode": "Windowed, borderless fullscreen or exclusive fullscreen.",
 	"display.vsync": "Matches frames to the monitor so the picture does not tear.",
@@ -747,7 +757,11 @@ static func _format_value(pd: Dictionary, v: Variant) -> String:
 		"x":
 			return ("%.2fx" % f) if key == "input.mouse_sensitivity" else ("%d%%" % int(round(f * 100.0)))
 		"m":
-			return "%d m" % int(round(f))
+			# Whole metres for distances stepped in metres; camera offsets step in centimetres.
+			var step := float(pd.get("step", 1.0))
+			if step >= 1.0:
+				return "%d m" % int(round(f))
+			return ("%.2f m" % f) if step < 0.1 else ("%.1f m" % f)
 		"min":
 			return "%d min" % int(round(f))
 		"s":

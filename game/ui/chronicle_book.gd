@@ -926,7 +926,7 @@ static func _pill_badge(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	p.add_theme_stylebox_override(&"panel", sb)
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p
