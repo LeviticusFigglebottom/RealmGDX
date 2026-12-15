@@ -118,33 +118,180 @@ def gem(img, cx, cy, r, kind="ruby", claws=True):
     img.alpha_composite(solid(blur(hl, 0.2), (255, 255, 255), 0.75))
 
 
+# ------------------------------------------------------------------------------ shared craft
+def L(arr: np.ndarray) -> Image.Image:
+    """0..1 float array -> L image."""
+    return Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8), "L")
+
+
+def du_size(img: Image.Image) -> tuple[float, float]:
+    return img.width / DRAW, img.height / DRAW
+
+
+def periodic(tile_fn, period_du: float, w_px: int, h_px: int) -> np.ndarray:
+    """A field that repeats every period_du in x and y, cut to w x h px. Frame edges repeat at their slice
+    period, so anything drawn along an edge from this field meets itself with no seam."""
+    p = px(period_du)
+    t = tile_fn(p)
+    return np.tile(t, (h_px // p + 1, w_px // p + 1))[:h_px, :w_px]
+
+
+def rows_noise(h_px: int, w_px: int, seed: int, soft: float = 0.8) -> np.ndarray:
+    """Noise that changes only down the image (the same along x): file marks on a bar, threads in cloth, the
+    figure of a planed board. The stretched middle of a three-slice button may carry this and nothing else,
+    because anything that varies along x would smear when the button is drawn wide."""
+    from scipy import ndimage
+    col = ac._hash(np.zeros(h_px, dtype=np.int64), np.arange(h_px, dtype=np.int64), seed) - 0.5
+    col = ndimage.gaussian_filter1d(col, soft, mode="reflect")
+    col = col / max(float(col.std()), 1e-9)
+    return np.repeat(col[:, None], w_px, axis=1)
+
+
+def cap_mask(w_px: int, h_px: int, cap_du: float) -> np.ndarray:
+    """1 at the left and right ends of a button, falling to 0 before the stretch zone starts at cap_du."""
+    xs = np.arange(w_px) / DRAW
+    d = np.minimum(xs, w_px / DRAW - xs)
+    t = np.clip(1.0 - d / (cap_du - 1.0), 0.0, 1.0)
+    return np.repeat((t * t * (3 - 2 * t))[None, :], h_px, axis=0)
+
+
+def ground_ring(ground: str, m: Image.Image, dist: np.ndarray, inset: float, feather: float = 4.0) -> Image.Image:
+    """The frame's own ground, baked only under the frame: solid out to the inset where the game starts its
+    256 du ground tile, then fading to clear, so the tile shows through the middle with no seam and no
+    stretched or repeated grain."""
+    g = tile_to(IMAGES_DRAW[ground], m.width, m.height)
+    fade = np.clip(1.0 - (dist - (inset + 1.0)) / feather, 0, 1) * (dist > 0)
+    return masked(g, ImageChops.multiply(m, L(fade)))
+
+
+def outer_shadow(m: Image.Image, blur_du: float, off_du, alpha: float, colour=(0, 0, 0)) -> Image.Image:
+    """A drop shadow that stops at the shape's own edge. Frames whose middle is left clear for the game's
+    ground tile must not carry their shadow under that middle."""
+    return masked(shadow(m, blur_du, off_du, alpha, colour), ImageChops.invert(m))
+
+
+def gadroon(dist: np.ndarray, a: float, b: float, pitch: float) -> np.ndarray:
+    """Ribbed moulding (0..1 height) in the band a..b du from the edge: ribs run across the band and repeat
+    every `pitch` du along it, whichever way the edge runs. The tangent comes from the distance field."""
+    gy, gx = np.gradient(dist)
+    nrm = np.hypot(gx, gy) + 1e-9
+    ys, xs = np.mgrid[0:dist.shape[0], 0:dist.shape[1]].astype(np.float64) / DRAW
+    t = xs * (-gy / nrm) + ys * (gx / nrm)
+    rib = 0.5 + 0.5 * np.cos(2 * math.pi * t / pitch)
+    return to_arr(band(dist, a, b)) * (0.30 + 0.70 * rib)
+
+
+def ink_rule(img, dist, a: float, b: float, colour, alpha: float, seed: int, period_du: float = 0.0) -> None:
+    """A ruled ink line that has soaked into the page a little: a soft feathered halo under a line whose
+    weight wavers. period_du > 0 lets the waver repeat with the edge strip; 0 keeps it even (stretch-safe)."""
+    w, h = img.size
+    line_m = to_arr(band(dist, a, b))
+    halo = to_arr(blur(band(dist, a - 0.2, b + 0.2), 0.55))
+    if period_du > 0:
+        n = periodic(lambda p: unit(wrap_blur(white_noise(p, p, seed) - 0.5, 2.4, 2.4)), period_du, w, h)
+        line_m = line_m * np.clip(0.80 + n * 0.22, 0.45, 1.0)
+        halo = halo * np.clip(0.75 + n * 0.35, 0.3, 1.2)
+    img.alpha_composite(solid(L(halo), colour, alpha * 0.30))
+    img.alpha_composite(solid(L(line_m), colour, alpha))
+
+
+def foxing(img, m, spots, colour=(122, 84, 40)) -> None:
+    """A few brown age spots (du x, y, radius, strength), kept to corners so no edge strip repeats them."""
+    w, h = du_size(img)
+    for (cx, cy, r, a) in spots:
+        sm = new_l(w, h)
+        circle(D(sm), cx, cy, r)
+        img.alpha_composite(solid(ImageChops.multiply(blur(sm, r * 0.55), m), colour, a))
+
+
+def edge_shade(img, dist, reach: float, strength: float, colour=(0, 0, 0), power: float = 2.0) -> None:
+    """The ground darkens toward the frame (shadow and years of handling). Alpha only, so it never tiles."""
+    a = np.clip(1.0 - dist / reach, 0, 1) ** power * strength * (dist > 0)
+    img.alpha_composite(solid(L(a), colour, 1.0))
+
+
+def worn_edge(img, dist, a: float, b: float, colour, seed: int, period_du: float = 0.0, strength: float = 0.6,
+              keep: float = 0.45) -> None:
+    """Bright wear along a metal arris: a broken highlight where hands and cloth have rubbed the edge.
+    period_du > 0 makes the breaks repeat with the edge strip; 0 gives an even line (stretch-safe)."""
+    w, h = img.size
+    if period_du > 0:
+        n = periodic(lambda p: unit(wrap_blur(white_noise(p, p, seed) - 0.5, 1.6, 1.6)), period_du, w, h)
+        gate = np.clip(n * 0.55 + keep, 0, 1)
+    else:
+        gate = np.full((h, w), keep + 0.2)
+    img.alpha_composite(solid(L(to_arr(band(dist, a, b)) * gate), colour, strength))
+
+
+def rivets(img, pts, r: float, kind: str = "steel", seat: float = 0.6) -> None:
+    """Domed rivet heads: a dark seat pressed into the plate, the dome lit from the upper left, a pin-point
+    of light on its shoulder."""
+    w, h = du_size(img)
+    if seat > 0:
+        s_ = new_l(w, h)
+        for (cx, cy) in pts:
+            circle(D(s_), cx, cy, r + 0.9)
+        img.alpha_composite(solid(blur(s_, 0.35), (0, 0, 0), seat))
+    m = new_l(w, h)
+    for (cx, cy) in pts:
+        circle(D(m), cx, cy, r)
+    put(img, m, kind, r * 0.6, 1.0, sh=0.6, sh_blur=0.5, sh_off=(0.35, 0.6))
+    hl = new_l(w, h)
+    for (cx, cy) in pts:
+        circle(D(hl), cx - r * 0.32, cy - r * 0.36, r * 0.24)
+    img.alpha_composite(solid(blur(hl, 0.12), (255, 255, 255), 0.6))
+
+
+def taper_rule(w: float, h: float, y: float, half: float, x0: float, x1: float, tip: float) -> Image.Image:
+    """Mask of a hairline that tapers to a point over `tip` du at each end (the text-link rule)."""
+    m = new_l(w, h)
+    poly(D(m), [(x0, y), (x0 + tip, y - half), (x1 - tip, y - half), (x1, y), (x1 - tip, y + half), (x0 + tip, y + half)])
+    return m
+
+
+CARD = dict(margin=[20, 20, 20, 20], content=[14, 12, 14, 12])
+LINK = dict(margin=[16, 0, 16, 8], content=[6, 4, 6, 9])
+
+
 # ------------------------------------------------------------------------------------- grounds
 TILE = 256  # du
 
 
 def gen_grounds():
+    """Tileable grounds, 256 du. Each is built from a small physical model of its material (nap, hammer blows,
+    fibre and pores, pebbles and creases, cleavage and chalk) rather than from a stretched cloud."""
     n = px(TILE)
-    # oxblood velvet: fine vertical nap, soft large mottle
-    v = tile_fbm(n, [(8, 1.0), (32, 0.7), (128, 0.5)], 11, (1.0, 2.0)) * 1.6 + (white_noise(n, n, 12) - 0.5) * 0.35
-    save("grounds/velvet", ground_rgba(TILE, VELVET, v, 0.34), tile=True)
-    # hammered iron
-    v = tile_fbm(n, [(16, 1.0), (64, 0.8), (4, 0.5)], 21) * 1.7 + (white_noise(n, n, 22) - 0.5) * 0.25
-    save("grounds/iron", ground_rgba(TILE, rgb("#1d1f23"), v, 0.42), tile=True)
-    # vellum page: long fibres along x, flecks
-    v = tile_fbm(n, [(8, 1.0), (32, 0.6), (128, 0.5)], 31, (4.0, 1.0)) * 1.5 + (white_noise(n, n, 32) - 0.5) * 0.18
-    save("grounds/vellum", ground_rgba(TILE, VELLUM, v, 0.085), tile=True)
-    # plum leather: pebble
-    v = tile_fbm(n, [(8, 1.0), (16, 0.8), (64, 0.5)], 41) * 1.8
-    save("grounds/plum_leather", ground_rgba(TILE, PLUM, v, 0.30), tile=True)
-    # smoked slate (crafting recess, arrival slate)
-    v = tile_fbm(n, [(4, 0.8), (32, 0.8), (128, 0.6)], 51) * 1.6 + (white_noise(n, n, 52) - 0.5) * 0.3
-    save("grounds/slate", ground_rgba(TILE, rgb("#23272a"), v, 0.30), tile=True)
 
-    # culture-material detail overlays: grey + alpha, drawn over the skin's flat ground colour
-    def overlay(name, field, gain):
+    # oxblood velvet: a short fine nap (pile catches the light in tiny upright strokes) over soft crushed patches
+    nap = unit(wrap_blur(white_noise(n, n, 12) - 0.5, 2.6, 0.55))
+    crush = tile_fbm(n, [(64, 1.0), (256, 0.8)], 11)
+    v = nap * 0.20 + crush * 1.15 + (white_noise(n, n, 13) - 0.5) * 0.22
+    save("grounds/velvet", ground_rgba(TILE, VELVET, v, 0.36), tile=True)
+
+    # hammered iron: dished hammer blows lit from the upper left, forge scale and pits
+    v = hammered(n, 21, 64.0)
+    save("grounds/iron", ground_rgba(TILE, rgb("#1d1f23"), np.clip(v, -1.6, 1.6), 0.34), tile=True)
+
+    # vellum page: fine hair-side fibre, clustered pores, a slow warm mottle
+    v = vellum_field(n, 31)
+    save("grounds/vellum", ground_rgba(TILE, VELLUM, v, 0.060), tile=True)
+
+    # plum leather: pebble grain with creases
+    v = pebbled(n, 41, 16.0)
+    save("grounds/plum_leather", ground_rgba(TILE, PLUM, np.clip(v, -1.5, 1.5), 0.30), tile=True)
+
+    # smoked slate (crafting recess, arrival slate): fine speckle, faint cleavage along the bed, wiped chalk
+    v = slate_field(n, 51)
+    save("grounds/slate", ground_rgba(TILE, rgb("#23272a"), v, 0.26), tile=True)
+
+    # culture-material detail overlays: black or white flecks with alpha, drawn over the skin's flat ground
+    # colour. White flecks are kept much weaker than black ones: over a dark ground a white fleck is a far
+    # larger step than a black fleck over a light one, and the same tile serves both.
+    def overlay(name, field, gain, white=0.38):
         f = np.clip(field * gain, -1, 1)
+        f = np.where(f > 0, f * white, f)
         lum = np.where(f > 0, 1.0, 0.0)
-        alpha = np.round(np.abs(f) * 48) / 48.0
+        alpha = np.round(np.abs(f) * 64) / 64.0
         k = DRAW // OUT
         la = np.stack([lum, alpha], axis=2).reshape(n // k, k, n // k, k, 2)
         a_out = la[..., 1].mean(axis=(1, 3))
@@ -153,17 +300,66 @@ def gen_grounds():
         save("detail/" + name, img, already_out=True, tile=True)
 
     ys, xs = np.mgrid[0:n, 0:n].astype(np.float64)
-    overlay("vellum", tile_fbm(n, [(8, 1.0), (32, 0.6), (128, 0.5)], 61, (4.0, 1.0)) * 1.4 + (white_noise(n, n, 62) - 0.5) * 0.25, 0.42)
-    overlay("leather", tile_fbm(n, [(8, 1.0), (16, 0.8), (64, 0.5)], 63) * 1.8, 0.55)
-    boards = np.abs(np.mod(ys / px(48.0), 1.0) - 0.5) > 0.485
-    overlay("plank", tile_fbm(n, [(8, 1.0), (32, 0.8)], 65, (8.0, 1.0)) * 1.5 - boards * 1.3, 0.5)
-    overlay("slate", tile_fbm(n, [(4, 0.8), (32, 0.8), (128, 0.6)], 67) * 1.5 + (white_noise(n, n, 68) - 0.5) * 0.4, 0.5)
-    overlay("plaster", tile_fbm(n, [(32, 1.0), (64, 0.7)], 69, (2.0, 1.0)) * 1.3, 0.30)
-    weave = (np.sin(xs * 2 * math.pi / px(3.2)) * np.sin(ys * 2 * math.pi / px(3.2))) * 0.35
-    overlay("weave", weave + tile_fbm(n, [(16, 1.0), (128, 0.6)], 71, (8.0, 1.0)) * 0.9, 0.5)
-    overlay("stone", tile_fbm(n, [(8, 1.0), (16, 0.7), (64, 0.6)], 73) * 1.6 + (white_noise(n, n, 74) - 0.5) * 0.3, 0.5)
-    rules = (np.abs(np.mod(ys / px(32.0), 1.0) - 0.5) > 0.49) * 1.0
-    overlay("ledger", tile_fbm(n, [(8, 1.0), (32, 0.6)], 75, (4.0, 1.0)) * 1.2 - rules * 0.9, 0.42)
+    overlay("vellum", vellum_field(n, 61, mottle=0.45, pores=0.7), 0.30)
+    overlay("leather", pebbled(n, 63, 16.0), 0.36)
+    # plank: boards every 48 du, grain along x that bends round one knot, a dark seam between boards
+    board = np.floor(ys / px(48.0))
+    bd = np.mod(ys, px(48.0))
+    seam = np.exp(-(np.minimum(bd, px(48.0) - bd) / 1.7) ** 2)
+    kx, ky = n * 0.63, px(48.0) * 2.5
+    dx = np.minimum(np.abs(xs - kx), n - np.abs(xs - kx))
+    knot_r = np.hypot(dx / 2.6, ys - ky)
+    bend = np.exp(-(knot_r / px(7.0)) ** 2)
+    grain_y = ys + bend * (ys - ky) * 1.4
+    rings = np.sin(grain_y * 2 * math.pi / px(2.0) + tile_fbm(n, [(n / 8.0, 1.0)], 66, (4.0, 1.0)) * 9.0 + board * 1.9)
+    grain = unit(wrap_blur(white_noise(n, n, 65) - 0.5, 0.6, 26.0)) * 0.55 + rings * 0.16 * (0.6 + 0.4 * tile_fbm(n, [(n / 4.0, 1.0)], 64, (4.0, 1.0)))
+    knot = -np.exp(-(knot_r / px(2.6)) ** 2) * 0.9
+    overlay("plank", grain * 0.8 + knot - np.clip(seam, 0, 1) * 1.5 + (_hash_rows(board, 67) - 0.5) * 0.35, 0.42)
+    overlay("slate", slate_field(n, 67), 0.44)
+    # plaster: broad soft trowel strokes and a little sand
+    trowel = tile_fbm(n, [(16, 1.0), (64, 0.9), (256, 0.5)], 69, (4.0, 1.0)) * 1.3
+    overlay("plaster", trowel + unit(wrap_blur(white_noise(n, n, 70) - 0.5, 0.8, 0.8)) * 0.16, 0.17)
+    # weave: warp and weft at 3.2 du pitch, each thread rounded, with slubs and uneven dye
+    pitch = px(3.2)
+    over = (np.floor(xs / pitch) + np.floor(ys / pitch)) % 2 == 0
+    warp = np.cos((np.mod(xs / pitch, 1.0) - 0.5) * math.pi)
+    weft = np.cos((np.mod(ys / pitch, 1.0) - 0.5) * math.pi)
+    thread = np.where(over, warp * 0.9 - 0.25 * (1 - weft), weft * 0.9 - 0.25 * (1 - warp)) - 0.55
+    slub = unit(wrap_blur(white_noise(n, n, 72) - 0.5, 0.5, 30.0)) * 0.22 + unit(wrap_blur(white_noise(n, n, 73) - 0.5, 30.0, 0.5)) * 0.16
+    overlay("weave", thread * 0.62 + slub + tile_fbm(n, [(128, 1.0)], 71) * 0.5, 0.46)
+    # stone: pitted, with faint chisel marks at 45 degrees
+    idx = (xs + ys).astype(np.int64) % n
+    line_n = ac._hash(idx // 3, np.zeros_like(idx), 77) - 0.5
+    stone = hammered(n, 73, 40.0) * 0.55 + tile_fbm(n, [(32, 1.0), (128, 0.8)], 74) * 0.9 + line_n * 0.20 * (tile_fbm(n, [(128, 1.0)], 78) + 0.5)
+    overlay("stone", stone, 0.40)
+    # ledger: paper fibre and ruled lines every 32 du, the ink a little uneven
+    rule_d = (np.mod(ys / px(32.0), 1.0) - 0.5) * px(32.0)
+    rules = np.exp(-(rule_d / 1.4) ** 2) * (0.75 + 0.25 * unit(wrap_blur(white_noise(n, n, 79) - 0.5, 0.5, 12.0)))
+    overlay("ledger", vellum_field(n, 75, mottle=0.4, pores=0.5) * 0.8 - rules * 2.2, 0.30)
+
+
+def _hash_rows(rows: np.ndarray, seed: int) -> np.ndarray:
+    return ac._hash(rows.astype(np.int64), np.zeros_like(rows, dtype=np.int64), seed)
+
+
+def vellum_field(n: int, seed: int, mottle: float = 1.25, pores: float = 1.3) -> np.ndarray:
+    """Calfskin: fibre, pores gathered in drifts, a slow mottle. Zero mean."""
+    fib = fibre(n, seed, 20.0, 0.7)
+    f1, _, hid = worley(n, 16.0, seed + 3, 0.95)
+    drift = tile_fbm(n, [(64, 1.0), (256, 0.7)], seed + 5)
+    pore = np.exp(-(f1 / 0.16) ** 2) * np.clip(drift * 3.0 + 0.25, 0.0, 1.0) * (hid > 0.35)
+    cloud = tile_fbm(n, [(128, 1.0), (512, 0.8), (32, 0.35)], seed + 7)
+    v = fib * 0.30 + cloud * mottle - pore * pores + (white_noise(n, n, seed + 9) - 0.5) * 0.22
+    return v - v.mean()
+
+
+def slate_field(n: int, seed: int) -> np.ndarray:
+    speck = unit(wrap_blur(white_noise(n, n, seed) - 0.5, 0.7, 0.7)) * 0.30
+    bed = unit(wrap_blur(white_noise(n, n, seed + 1) - 0.5, 0.8, 40.0)) * 0.28
+    cloud = tile_fbm(n, [(128, 1.0), (32, 0.5)], seed + 2)
+    chalk = np.clip(tile_fbm(n, [(64, 1.0), (256, 0.8)], seed + 3, (2.0, 1.0)) * 2.4 - 0.25, 0.0, 1.0) * 0.5
+    v = speck + bed + cloud * 0.9 + chalk
+    return v - v.mean()
 
 
 # ----------------------------------------------------------------------------------- hud_iron
@@ -174,8 +370,10 @@ def soft_wash(w, h, mx, my, alpha, colour=(8, 6, 5)):
     ys = np.arange(H) / DRAW
     fx = np.clip(np.minimum(xs, w - xs) / mx, 0, 1)
     fy = np.clip(np.minimum(ys, h - ys) / my, 0, 1)
-    fx = fx * fx * (3 - 2 * fx)
-    fy = fy * fy * (3 - 2 * fy)
+    # a slow shoulder (smoothstep, then raised to 1.6): half-way out the wash is already down to a third, so
+    # no edge can be found by eye even on a small panel
+    fx = (fx * fx * (3 - 2 * fx)) ** 1.6
+    fy = (fy * fy * (3 - 2 * fy)) ** 1.6
     a = np.outer(fy, fx) * alpha
     arr = np.zeros((H, W, 4))
     arr[..., 0], arr[..., 1], arr[..., 2] = colour[0] / 255, colour[1] / 255, colour[2] / 255
@@ -403,25 +601,62 @@ def gen_hud_iron():
 
     gen_icons()
 
-    # arrival digest: a chalk slate in an oak frame (belongs to the place, not the HUD metal)
+    # arrival digest: a chalk slate in an oak frame (belongs to the place, not the HUD metal). The slate is a
+    # ground tile; each rail's grain runs along the rail and is constant along it, so the rails may stretch.
     C, Pd = 24, 48
     S_ = 2 * C + Pd
     img = new_rgba(S_, S_)
     m = new_l(S_, S_)
     rect(D(m), 2, 2, S_ - 2, S_ - 2)
     dist = dist_in(m)
-    img.alpha_composite(shadow(m, 2.0, (0.5, 1.5), 0.7))
-    img.alpha_composite(masked(tile_to(finish_keep(IMAGES_DRAW["grounds/slate"]), m.width, m.height), m))
+    img.alpha_composite(outer_shadow(m, 2.0, (0.5, 1.5), 0.7))
+    img.alpha_composite(ground_ring("grounds/slate", m, dist, 9, 2.0))
     frame = band(dist, 0.0, 7.0)
-    wood_n = tile_fbm(px(S_), [(px(1.0), 1.0), (px(4.0), 0.8)], 81, (6.0, 1.0))
-    oak_img = emboss(frame, OAK, OAK_HI, OAK_LO, 1.4, 1.0, wood_n * 0.9)
-    img.alpha_composite(oak_img)
+    n_ = px(S_)
+    ys, xs = np.mgrid[0:n_, 0:n_]
+    side = np.minimum(xs, n_ - 1 - xs) < np.minimum(ys, n_ - 1 - ys)
+    wood_n = np.where(side, rows_noise(n_, n_, 81, 0.9).T, rows_noise(n_, n_, 82, 0.9)) * 0.42
+    img.alpha_composite(emboss(frame, OAK, OAK_HI, OAK_LO, 1.4, 1.0, wood_n))
+    worn_edge(img, dist, 0.1, 0.9, OAK_HI, 83, 0.0, 0.35, keep=0.3)
     img.alpha_composite(solid(band(dist, 7.0, 9.5), (0, 0, 0), 0.45))
-    for (rx, ry) in [(5.5, 5.5), (S_ - 5.5, 5.5), (5.5, S_ - 5.5), (S_ - 5.5, S_ - 5.5)]:
-        r = new_l(S_, S_)
-        circle(D(r), rx, ry, 1.4)
-        put(img, r, "iron", 0.6, 1.0, sh=0.5)
-    save("hud_iron/slate", img, margin=[C, C, C, C], content=[22, 18, 22, 18])
+    edge_shade(img, np.clip(dist - 7.0, 0, None), 9.0, 0.38)
+    # mitre lines and an iron nail at each corner
+    mit = new_l(S_, S_)
+    for (x0, y0, x1, y1) in ((2, 2, 9, 9), (S_ - 2, 2, S_ - 9, 9), (2, S_ - 2, 9, S_ - 9), (S_ - 2, S_ - 2, S_ - 9, S_ - 9)):
+        line(D(mit), [(x0, y0), (x1, y1)], 0.45)
+    img.alpha_composite(solid(mit, OAK_LO, 0.75))
+    rivets(img, [(5.5, 5.5), (S_ - 5.5, 5.5), (5.5, S_ - 5.5), (S_ - 5.5, S_ - 5.5)], 1.4, "iron", seat=0.5)
+    save("hud_iron/slate", img, margin=[C, C, C, C], content=[22, 18, 22, 18], ground="grounds/slate", ground_inset=9)
+
+    # card: a dark panel the HUD can lay over the world (the wash is see-through; this is not), a hairline of
+    # drawn iron round it; the chosen one carries an ember line and brighter iron
+    for nm, sel in (("card", False), ("card_selected", True)):
+        S2 = 64
+        m = new_l(S2, S2)
+        poly(D(m), chamfer_pts(2, 2, S2 - 2, S2 - 2, 4))
+        dist = dist_in(m)
+        img = new_rgba(S2, S2)
+        img.alpha_composite(shadow(m, 2.4 if sel else 1.6, (0.0, 1.0), 0.75, colour=(226, 116, 42) if sel else (0, 0, 0)))
+        img.alpha_composite(solid(m, rgb("#15110e") if sel else rgb("#0c0b0a"), 0.93))
+        if sel:
+            img.alpha_composite(solid(L(np.clip(1.0 - dist / 8.0, 0, 1) ** 2 * 0.30 * (dist > 0)), EMBER, 1.0))
+        put(img, band(dist, 0.0, 1.5 if sel else 1.1), "iron" if sel else "dark_iron", 0.5, 1.15, sh=0)
+        if sel:
+            put(img, band(dist, 2.8, 3.3), "ember", 0.3, 0.9, sh=0)
+            tick = new_l(S2, S2)
+            for (sx, sy) in ((7.0, 7.0), (S2 - 7.0, 7.0), (7.0, S2 - 7.0), (S2 - 7.0, S2 - 7.0)):
+                poly(D(tick), [(sx, sy - 2.0), (sx + 2.0, sy), (sx, sy + 2.0), (sx - 2.0, sy)])
+            put(img, tick, "ember", 0.7, 1.0, sh=0.5, sh_blur=0.5)
+        save("hud_iron/" + nm, img, **CARD)
+
+    # text link: words on a small wash with a gilt hair under them (as the caption pill); lit, the hair brightens
+    for nm, strength, glow_a in (("link", 0.8, 0.0), ("link_hover", 1.3, 0.5)):
+        LW, LH = 64, 28
+        img = soft_wash(LW, LH, 9, 5, 0.94)
+        if glow_a > 0:
+            img.alpha_composite(soft_wash(LW, LH, 20, 10, glow_a * 0.5, colour=(226, 116, 42)))
+        put(img, taper_rule(LW, LH, LH - 5.2, 0.6, 4, LW - 4, 10), "gilt", 0.3, strength, sh=0.8, sh_blur=0.7, sh_off=(0.0, 0.6))
+        save("hud_iron/" + nm, img, **LINK)
 
 
 IMAGES_DRAW: dict[str, Image.Image] = {}
@@ -569,22 +804,36 @@ def scroll_corner(d, ox, oy, s=1.0):
     circle(d, ox + 5.2 * s, oy + 31.5 * s, 1.1 * s)
 
 
-def gilt_frame(size_w, size_h, shape_pts, pearl_pitch=6.0, velvet=True, pearl_fn=None):
-    """A carved gilt frame on velvet for any outline: outer band, pearl line, inner rule."""
+def gilt_patina(w_px: int, h_px: int, period_du: float, seed: int) -> np.ndarray:
+    """Slow dulling of the gilding (it is leaf over carved wood, rubbed thin in places), repeating with the edge."""
+    f = periodic(lambda p: tile_fbm(p, [(p / 4.0, 1.0), (p / 16.0, 0.5)], seed), period_du, w_px, h_px)
+    return f * 0.30 + (white_noise(w_px, h_px, seed + 1) - 0.5) * 0.05
+
+
+def gilt_frame(size_w, size_h, shape_pts, pearl_fn=None, period=48.0, velvet_img=None):
+    """A carved gilt frame for any outline: a moulding with a gadrooned (ribbed) run between two plain
+    fillets, a dark groove carrying a line of pearls, and an inner rule. velvet_img None leaves the middle
+    clear for the game's velvet ground tile (only a ring of velvet is baked under the frame); an image bakes
+    that velvet across the whole shape (the pause arch, which is not a rectangle the game can fill)."""
     img = new_rgba(size_w, size_h)
     m = new_l(size_w, size_h)
     poly(D(m), shape_pts)
     dist = dist_in(m)
-    img.alpha_composite(shadow(m, 2.4, (0.0, 1.6), 0.8))
-    if velvet:
-        img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/velvet"], m.width, m.height), m))
-        img.alpha_composite(solid(band(dist, 0.0, 26.0), (0, 0, 0), 0.0))
-        # the velvet darkens toward the frame (worn edge shadow; never tiles)
-        sh_arr = np.clip(1.0 - dist / 20.0, 0, 1) ** 2 * 0.55 * (dist > 0)
-        img.alpha_composite(solid(Image.fromarray((sh_arr * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
-    put(img, band(dist, 0.0, 5.0), "gilt", 1.4, 1.0, sh=0)
-    img.alpha_composite(solid(band(dist, 5.0, 10.4), rgb("#120304"), 0.9))
-    put(img, band(dist, 10.4, 12.0), "gilt", 0.5, 1.1, sh=0)
+    img.alpha_composite(outer_shadow(m, 2.4, (0.0, 1.6), 0.8))
+    if velvet_img is None:
+        img.alpha_composite(ground_ring("grounds/velvet", m, dist, 12))
+    else:
+        img.alpha_composite(masked(velvet_img, m))
+    # the velvet darkens toward the frame (shadow of the moulding; alpha only, so it never tiles)
+    edge_shade(img, dist, 22.0, 0.58)
+    pat = gilt_patina(px(size_w), px(size_h), period, 205)
+    img.alpha_composite(emboss(band(dist, 0.0, 5.0), GILT, GILT_HI, GILT_LO, 1.4, 1.0, pat))
+    ribs = gadroon(dist, 1.3, 3.7, 3.0)
+    img.alpha_composite(solid(band(dist, 1.3, 3.7), GILT_LO, 0.42))
+    img.alpha_composite(emboss(L(ribs), GILT, GILT_HI, GILT_LO, 0.42, 1.15, pat * 0.6))
+    worn_edge(img, dist, 0.1, 0.8, GILT_HI, 206, period, 0.42, keep=0.3)
+    img.alpha_composite(solid(band(dist, 5.0, 10.4), rgb("#120304"), 0.92))
+    img.alpha_composite(emboss(band(dist, 10.4, 12.0), GILT, GILT_HI, GILT_LO, 0.5, 0.8, pat))
     # pearls ride the groove between the two bands
     pm = new_l(size_w, size_h)
     dpm = D(pm)
@@ -593,6 +842,21 @@ def gilt_frame(size_w, size_h, shape_pts, pearl_pitch=6.0, velvet=True, pearl_fn
             circle(dpm, cx, cy, 1.55)
     put(img, pm, "pearl", 1.0, 0.9, sh=0.6, sh_blur=0.5, sh_off=(0.2, 0.5))
     return img, dist
+
+
+def arch_velvet(w_du: float, h_du: float, period_du: float) -> Image.Image:
+    """Velvet for the pause arch. The arch's middle strip repeats down the column every period_du, so this
+    velvet repeats down the image at that period too: nap and crushed patches meet themselves with no seam."""
+    W, H, P = px(w_du), px(h_du), px(period_du)
+    from scipy import ndimage
+    nap = ndimage.gaussian_filter(white_noise(W, P, 212) - 0.5, sigma=(2.6, 0.55), mode="wrap")
+    nap = nap / max(float(nap.std()), 1e-9)
+    crush = (value_noise(W, P, P / 2.0, 211, (W // (P // 2) + 2, 2)) - 0.5) \
+        + (value_noise(W, P, P / 4.0, 213, (W // (P // 4) + 2, 4)) - 0.5) * 0.6
+    v = nap * 0.20 + crush * 0.75 + (white_noise(W, P, 214) - 0.5) * 0.22
+    v = np.tile(v, (H // P + 1, 1))[:H, :]
+    col = (np.array(VELVET) / 255.0)[None, None, :] * (1.0 + v[..., None] * 0.36)
+    return from_arr(np.concatenate([np.clip(col, 0, 1), np.ones((H, W, 1))], axis=2))
 
 
 def gen_menu_gilt():
@@ -618,7 +882,7 @@ def gen_menu_gilt():
                 out.append((px_, py_))
         return out
 
-    img, dist = gilt_frame(S_, S_, chamfer_pts(3, 3, S_ - 3, S_ - 3, ch), pearl_fn=pearls)
+    img, dist = gilt_frame(S_, S_, chamfer_pts(3, 3, S_ - 3, S_ - 3, ch), pearl_fn=pearls, period=Pd)
     cm = new_l(C, C)
     scroll_corner(D(cm), 13.5, 13.5, 0.86)
     corner = new_rgba(C, C)
@@ -682,7 +946,7 @@ def gen_menu_gilt():
             y += 6
         return out
 
-    img, dist = gilt_frame(W, H, shape, pearl_fn=arch_pearls)
+    img, dist = gilt_frame(W, H, shape, pearl_fn=arch_pearls, period=MID, velvet_img=arch_velvet(W, H, MID))
     # pearls along the crown and foot follow the groove by distance
     pm = new_l(W, H)
     dpm = D(pm)
@@ -699,7 +963,7 @@ def gen_menu_gilt():
     put(img, pm, "pearl", 1.0, 0.9, sh=0.6, sh_blur=0.5, sh_off=(0.2, 0.5))
     cm = new_l(W, H)
     dcm = D(cm)
-    scroll_corner(dcm, 15, H - 100, 0.9)
+    scroll_corner(dcm, 15, H - BOT + 3.5, 0.8)   # wholly inside the foot slice: the strip above it repeats
     put(img, cm, "gilt", 0.7, 1.1, sh=0.7, sh_blur=0.8)
     img.alpha_composite(mirror_h(metal(cm, 0.7, 1.1, "gilt")))
     gem(img, 200, 22, 5.0, "ruby")
@@ -717,8 +981,9 @@ def gen_menu_gilt():
     dark = np.concatenate([np.clip(out_rgb, 0, 255), a[..., 3:4]], axis=2).astype(np.uint8)
     save("menu_gilt/arch_dark", Image.fromarray(dark, "RGBA"), margin=[0, TOP, 0, BOT], period=MID, tile_x=False, content=[44, 150, 44, 84])
 
-    # carved plaques (buttons)
-    def plaque(name, fill, kind, glow=None, press=False):
+    # carved plaques (buttons): lacquered wood in a gilt rim, a small gilt lozenge carved at each end. The
+    # middle is the same along x (tone and figure run top to bottom only), so a plaque of any width is clean.
+    def plaque(name, top, bottom, kind, glow=None, press=False, gloss=0.0):
         w, h = 72, 40
         img = new_rgba(w, h)
         m = new_l(w, h)
@@ -727,28 +992,40 @@ def gen_menu_gilt():
         if glow is not None:
             img.alpha_composite(solid(blur(m, 2.2), glow, 0.75))
         img.alpha_composite(shadow(m, 1.2, (0.0, 0.4 if press else 1.2), 0.75))
-        n = tile_fbm(px(128), [(8, 1.0), (32, 0.7)], 111)[:px(h), :px(w)]
-        img.alpha_composite(masked(from_arr(np.concatenate([np.clip(np.array(fill) / 255.0 * (1 + n[..., None] * 0.5), 0, 1), np.ones((px(h), px(w), 1))], axis=2)), m))
+        W_, H_ = px(w), px(h)
+        t = np.linspace(0.0, 1.0, H_)[:, None, None]
+        col = (np.array(top) / 255.0)[None, None, :] * (1 - t) + (np.array(bottom) / 255.0)[None, None, :] * t
+        col = np.repeat(col, W_, axis=1)
+        figure = rows_noise(H_, W_, 111, 1.6) * 0.045
+        sheen = np.exp(-((np.linspace(0, 1, H_) - 0.30) / 0.13) ** 2)[:, None] * gloss
+        col = np.clip(col * (1.0 + figure[..., None]) + sheen[..., None] * np.array([1.0, 0.86, 0.78])[None, None, :], 0, 1)
+        img.alpha_composite(masked(from_arr(np.concatenate([col, np.ones((H_, W_, 1))], axis=2)), m))
         # carved bevel: light from above, shade below
         bev = np.clip(1.0 - dist / 5.0, 0, 1) * (dist > 0)
-        H_ = px(h)
-        grad = np.linspace(-1, 1, H_)[:, None] * np.ones((1, px(w)))
+        grad = np.linspace(-1, 1, H_)[:, None] * np.ones((1, W_))
         if press:
             grad = -grad
-        img.alpha_composite(solid(Image.fromarray((np.clip(-grad, 0, 1) * bev * 110).astype(np.uint8), "L"), (255, 240, 210), 1.0))
-        img.alpha_composite(solid(Image.fromarray((np.clip(grad, 0, 1) * bev * 190).astype(np.uint8), "L"), (0, 0, 0), 1.0))
-        put(img, band(dist, 0.0, 1.6), kind, 0.5, 1.1, sh=0)
+        img.alpha_composite(solid(L(np.clip(-grad, 0, 1) * bev * 0.43), (255, 240, 210), 1.0))
+        img.alpha_composite(solid(L(np.clip(grad, 0, 1) * bev * 0.75), (0, 0, 0), 1.0))
+        put(img, band(dist, 0.0, 1.7), kind, 0.5, 1.1, sh=0)
         put(img, band(dist, 3.0, 3.5), kind, 0.3, 0.8, sh=0)
+        orn = new_l(w, h)
+        for ox in (9.4, w - 9.4):
+            poly(D(orn), [(ox, h / 2 - 2.5), (ox + 2.0, h / 2), (ox, h / 2 + 2.5), (ox - 2.0, h / 2)])
+            circle(D(orn), ox, h / 2 - 5.0, 0.7)
+            circle(D(orn), ox, h / 2 + 5.0, 0.7)
+        put(img, orn, kind, 0.5, -1.0 if press else 1.1, sh=0.6, sh_blur=0.5, sh_off=(0.2, 0.5))
         save("menu_gilt/" + name, img, margin=[14, 12, 14, 12], content=[18, 9, 18, 10])
 
-    plaque("plaque", rgb("#2c1210"), "gilt")
-    plaque("plaque_hover", rgb("#472018"), "gilt", glow=rgb("#e6bc66"))
-    plaque("plaque_pressed", rgb("#1c0a09"), "gilt", press=True)
-    plaque("plaque_disabled", rgb("#1c1412"), "dark_iron")
-    plaque("plaque_primary", rgb("#7e1a1c"), "gilt")
-    plaque("plaque_primary_hover", rgb("#a02424"), "gilt", glow=rgb("#ffd88a"))
+    plaque("plaque", rgb("#32140f"), rgb("#260f0d"), "gilt")
+    plaque("plaque_hover", rgb("#4e241a"), rgb("#3e1b15"), "gilt", glow=rgb("#e6bc66"))
+    plaque("plaque_pressed", rgb("#1a0908"), rgb("#200c0a"), "gilt", press=True)
+    plaque("plaque_disabled", rgb("#1e1513"), rgb("#1a1311"), "dark_iron")
+    plaque("plaque_primary", rgb("#7a181a"), rgb("#6a1416"), "gilt", gloss=0.055)
+    plaque("plaque_primary_hover", rgb("#961f20"), rgb("#84191b"), "gilt", glow=rgb("#ffd88a"), gloss=0.06)
 
-    # cloth pennants (tabs) with a swallow tail
+    # cloth pennants (tabs) with a swallow tail. Woven cloth hanging from the rod: threads run across (the same
+    # along x, so a wide tab is clean), shade under the rod, the two selvedges curling back, an eyelet each side.
     def pennant(name, kind, long_, edge):
         w = 96
         h = 46 if long_ else 38
@@ -757,14 +1034,13 @@ def gen_menu_gilt():
         poly(D(m), [(3, 0), (w - 3, 0), (w - 3, h - 2), (w / 2, h - 9), (3, h - 2)])
         dist = dist_in(m)
         img.alpha_composite(shadow(m, 1.4, (0.4, 1.2), 0.65))
-        fold = tile_fbm(px(128), [(16, 1.0), (4, 0.5)], 121, (1.0, 8.0))[:px(46), :px(w)]
-        img.alpha_composite(metal_cloth(m, kind, fold))
+        img.alpha_composite(metal_cloth(m, kind, hang=h))
         if edge:
             put(img, band(dist, 1.6, 2.6), "gilt", 0.4, 1.0, sh=0)
-        st = new_l(w, 46)
-        for x in range(8, w - 6, 5):
-            line(D(st), [(x, 3.2), (x + 2.4, 3.2)], 0.6)
-        img.alpha_composite(solid(st, CREAM, 0.55))
+        hem = new_l(w, 46)
+        rect(D(hem), 3, 2.9, w - 3, 3.4)
+        img.alpha_composite(solid(ImageChops.multiply(hem, m), CREAM, 0.5))
+        rivets(img, [(8.0, 5.6), (w - 8.0, 5.6)], 1.15, "gilt", seat=0.45)
         save("menu_gilt/" + name, img, margin=[12, 8, 12, 16], content=[14, 8, 14, 15])
 
     pennant("pennant", "blue_cloth", False, False)
@@ -783,15 +1059,16 @@ def gen_menu_gilt():
     # slider groove and ruby grabber; emerald switch
     img = new_rgba(48, 12)
     m = new_l(48, 12)
-    D(m).rounded_rectangle([px(1), px(3.5), px(47) - 1, px(8.5) - 1], radius=px(2.5), fill=255)
+    D(m).rounded_rectangle([px(1), px(2.6), px(47) - 1, px(9.4) - 1], radius=px(3.4), fill=255)
     dist = dist_in(m)
-    img.alpha_composite(solid(m, rgb("#0c0203"), 0.95))
-    put(img, band(dist, 0.0, 1.0), "gilt", 0.4, 1.1, sh=0)
+    img.alpha_composite(shadow(m, 0.8, (0.0, 0.5), 0.55))
+    img.alpha_composite(solid(m, rgb("#0c0203"), 0.97))
+    put(img, band(dist, 0.0, 1.1), "gilt", 0.4, 1.1, sh=0)
     save("menu_gilt/slider_groove", img, margin=[6, 0, 6, 0])
     img = new_rgba(48, 12)
     m2 = new_l(48, 12)
-    D(m2).rounded_rectangle([px(1.6), px(4.3), px(46.4) - 1, px(7.7) - 1], radius=px(1.7), fill=255)
-    put(img, m2, "gilt", 0.8, 0.9, sh=0)
+    D(m2).rounded_rectangle([px(2.0), px(3.8), px(46.0) - 1, px(8.2) - 1], radius=px(2.2), fill=255)
+    put(img, m2, "gilt", 1.0, 1.0, sh=0)
     save("menu_gilt/slider_fill", img, margin=[6, 0, 6, 0])
     for nm, kd in (("gem_ruby", "ruby"), ("gem_emerald", "emerald"), ("gem_sapphire", "sapphire")):
         img = new_rgba(24, 24)
@@ -870,13 +1147,12 @@ def gen_menu_gilt():
     dt = D(tails)
     poly(dt, [(2, 12), (22, 12), (22, 36), (2, 36), (9, 24)])
     poly(dt, [(w - 2, 12), (w - 22, 12), (w - 22, 36), (w - 2, 36), (w - 9, 24)])
-    fold = tile_fbm(px(128), [(16, 1.0), (4, 0.5)], 131, (8.0, 1.0))[:px(h), :px(w)]
     img.alpha_composite(shadow(tails, 1.2, (0, 1.0), 0.6))
-    img.alpha_composite(metal_cloth(tails, "red_cloth", fold, dark=0.6))
+    img.alpha_composite(metal_cloth(tails, "red_cloth", dark=0.6, seed=131))
     m = new_l(w, h)
     rect(D(m), 14, 3, w - 14, 29)
     img.alpha_composite(shadow(m, 1.4, (0, 1.2), 0.7))
-    img.alpha_composite(metal_cloth(m, "red_cloth", fold))
+    img.alpha_composite(metal_cloth(m, "red_cloth", seed=133))
     dist = dist_in(m)
     put(img, band(dist, 1.6, 2.2), "gilt", 0.3, 0.9, sh=0)
     save("menu_gilt/ribbon", img, margin=[30, 0, 30, 0], content=[34, 5, 34, 11])
@@ -888,12 +1164,12 @@ def gen_menu_gilt():
     rect(D(m), 2, 2, S3 - 2, S3 - 2)
     dist = dist_in(m)
     img = new_rgba(S3, S3)
-    img.alpha_composite(shadow(m, 1.6, (0.4, 1.2), 0.7))
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/vellum"], m.width, m.height), m))
-    edge = np.clip(1.0 - dist / 9.0, 0, 1) ** 2 * 0.42 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), rgb("#6a4a20"), 1.0))
-    img.alpha_composite(solid(band(dist, 4.0, 4.5), SEPIA, 0.55))
-    save("menu_gilt/leaf", img, margin=[C3, C3, C3, C3], content=[20, 16, 20, 16], ground="grounds/vellum", ground_inset=10)
+    img.alpha_composite(outer_shadow(m, 1.6, (0.4, 1.2), 0.7))
+    img.alpha_composite(ground_ring("grounds/vellum", m, dist, 3, 2.0))
+    edge_shade(img, dist, 10.0, 0.40, rgb("#6a4a20"))
+    foxing(img, m, [(7.5, 9.0, 2.2, 0.22), (S3 - 9.0, S3 - 6.5, 1.8, 0.20), (S3 - 6.0, 11.0, 1.2, 0.16)])
+    ink_rule(img, dist, 4.0, 4.5, SEPIA, 0.62, 231)
+    save("menu_gilt/leaf", img, margin=[C3, C3, C3, C3], content=[20, 16, 20, 16], ground="grounds/vellum", ground_inset=3)
     m = new_l(S3, S3)
     poly(D(m), chamfer_pts(1, 1, S3 - 1, S3 - 1, 4))
     dist = dist_in(m)
@@ -928,51 +1204,70 @@ def gen_menu_gilt():
     save("menu_gilt/scroll_grabber", img, margin=[0, 8, 0, 8])
 
 
-def metal_cloth(mask, kind, fold, dark=1.0):
+def metal_cloth(mask, kind, dark=1.0, hang=None, seed=141):
+    """Woven cloth with no stretch-sensitive detail: weft threads as fine rows, a slow change of dye down the
+    piece, shade at the top where it hangs from the rod, and the two side edges rolling away from the light."""
     cols = {"red_cloth": CLOTH_RED, "blue_cloth": CLOTH_BLUE, "green_cloth": CLOTH_GREEN}[kind]
     b = np.array(cols, dtype=np.float64) / 255.0 * dark
-    col = np.clip(b[None, None, :] * (1 + fold[..., None] * 0.7), 0, 1)
-    m = to_arr(mask)
-    thread = (white_noise(mask.width, mask.height, 141) - 0.5) * 0.10
-    col = np.clip(col + thread[..., None], 0, 1)
-    return from_arr(np.concatenate([col, m[..., None]], axis=2))
+    W_, H_ = mask.size
+    thread = rows_noise(H_, W_, seed, 0.6) * 0.07 + rows_noise(H_, W_, seed + 1, 6.0) * 0.06
+    ys = (np.arange(H_) / DRAW)[:, None] * np.ones((1, W_))
+    tone = np.zeros((H_, W_))
+    if hang is not None:
+        tone -= np.exp(-(ys / 5.0) ** 2) * 0.32                       # under the rod
+        tone += np.exp(-((ys - hang * 0.45) / (hang * 0.3)) ** 2) * 0.10   # the belly catches the light
+    xs = (np.arange(W_) / DRAW)[None, :] * np.ones((H_, 1))
+    wd = W_ / DRAW
+    left, right = np.exp(-((xs - 3.0) / 4.0) ** 2), np.exp(-((wd - 3.0 - xs) / 4.0) ** 2)
+    tone += left * 0.16 - right * 0.30          # lit from the upper left: near edge bright, far edge in shade
+    tone -= (np.exp(-((xs - 9.5) / 1.6) ** 2) + np.exp(-((wd - 9.5 - xs) / 1.6) ** 2)) * 0.10   # a crease in from each edge
+    col = np.clip(b[None, None, :] * (1 + (thread + tone)[..., None]), 0, 1)
+    return from_arr(np.concatenate([col, to_arr(mask)[..., None]], axis=2))
 
 
 # --------------------------------------------------------------------------------- forge_iron
 def gen_forge_iron():
+    """The HUD's metal as furniture: a hammered plate with a riveted band, forged gussets over the cut corners,
+    bars for buttons. Everything is lit from the upper left; the hearth glow is the one warm light, from below."""
     C, Pd, ch = 44, 32, 12
     S_ = 2 * C + Pd
     m = new_l(S_, S_)
-    # cut corners with iron spurs
     poly(D(m), chamfer_pts(4, 4, S_ - 4, S_ - 4, ch))
     dist = dist_in(m)
     img = new_rgba(S_, S_)
-    img.alpha_composite(shadow(m, 2.6, (0.0, 1.8), 0.85))
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/iron"], m.width, m.height), m))
-    edge = np.clip(1.0 - dist / 16.0, 0, 1) ** 2 * 0.5 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
-    put(img, band(dist, 0.0, 6.0), "iron", 1.6, 0.9, sh=0, seed=151)
-    img.alpha_composite(solid(band(dist, 6.0, 7.4), (0, 0, 0), 0.6))
-    put(img, band(dist, 9.0, 9.8), "dark_iron", 0.3, 1.0, sh=0)
-    rv = new_l(S_, S_)
-    drv = D(rv)
+    img.alpha_composite(outer_shadow(m, 2.6, (0.0, 1.8), 0.85))
+    img.alpha_composite(ground_ring("grounds/iron", m, dist, 10))
+    edge_shade(img, dist, 20.0, 0.62)
+    # the band: hammered, the blows repeating with the edge strip so the strip tiles
+    hammer = periodic(lambda p: hammered(p, 151, p / 4.0), Pd, px(S_), px(S_))
+    bandm = band(dist, 0.0, 6.4)
+    img.alpha_composite(emboss(bandm, rgb("#40444b"), IRON_HI, IRON_LO, 1.5, 0.95, np.clip(hammer * 0.42, -0.7, 0.7)))
+    worn_edge(img, dist, 0.1, 1.0, rgb("#c9d0d8"), 153, Pd, 0.50)
+    worn_edge(img, dist, 5.3, 6.3, rgb("#9aa2ac"), 154, Pd, 0.28, keep=0.25)
+    img.alpha_composite(solid(band(dist, 6.4, 8.0), (0, 0, 0), 0.70))
+    put(img, band(dist, 9.2, 10.0), "dark_iron", 0.3, 1.0, sh=0)
+    pts = []
     k = 0
     while 12 + 16 * k < S_:
         x = 12 + 16 * k
         k += 1
-        if ch + 6 < x < S_ - ch - 6:
-            for (cx, cy) in ((x, 7), (x, S_ - 7), (7, x), (S_ - 7, x)):
-                circle(drv, cx, cy, 1.7)
-    put(img, rv, "steel", 1.0, 1.0, sh=0.7, sh_blur=0.5, sh_off=(0.3, 0.6))
+        if ch + 14 < x < S_ - ch - 14:
+            pts += [(x, 7.2), (x, S_ - 7.2), (7.2, x), (S_ - 7.2, x)]
+    rivets(img, pts, 1.75)
+    # forged gusset over each cut corner: wraps the edge, a spur pointing in, one large rivet and two small
     sp = new_l(C, C)
     dsp = D(sp)
-    poly(dsp, [(1, 20), (10, 10), (20, 1), (15, 12), (26, 16), (14, 17), (12, 15), (16, 26), (12, 15)])
-    poly(dsp, [(1, 20), (20, 1), (17, 14), (14, 17)])
+    poly(dsp, [(2.6, 16.6), (16.6, 2.6), (36, 2.6), (36, 9.4), (27, 10.2), (20.5, 13.5), (13.5, 20.5), (10.2, 27),
+               (9.4, 36), (2.6, 36)])
+    poly(dsp, [(13.5, 20.5), (20.5, 13.5), (27.5, 27.5)])
+    gdist = dist_in(sp)
     corner = new_rgba(C, C)
-    put(corner, sp, "iron", 1.2, 1.1, sh=0.8, seed=152)
-    r2 = new_l(C, C)
-    circle(D(r2), 13, 13, 2.2)
-    put(corner, r2, "steel", 1.2, 1.0, sh=0.6)
+    corner.alpha_composite(shadow(sp, 1.4, (0.5, 1.1), 0.8))
+    gh = hammered(px(64), 152, px(64) / 8.0)[:px(C), :px(C)]
+    corner.alpha_composite(emboss(sp, rgb("#4a4e55"), IRON_HI, IRON_LO, 1.3, 1.05, np.clip(gh * 0.40, -0.7, 0.7)))
+    worn_edge(corner, gdist, 0.1, 0.9, rgb("#d2d8e0"), 155, 0.0, 0.55, keep=0.5)
+    rivets(corner, [(12.6, 12.6)], 2.7)
+    rivets(corner, [(30.5, 6.2), (6.2, 30.5)], 1.5)
     four_corners(img, corner)
     save("forge_iron/plate", img, margin=[C, C, C, C], period=Pd, content=[36, 36, 36, 36], ground="grounds/iron", ground_inset=10)
 
@@ -985,7 +1280,21 @@ def gen_forge_iron():
     arr[..., 3] = g * 0.55
     save("forge_iron/hearth_glow", from_arr(arr))
 
-    def fbutton(name, fill, rim, glow=None, press=False):
+    def bar_fill(w, h, top, bottom, seed, cap=13.0, hammer_amt=0.30, file_amt=0.06):
+        """A forged bar: file marks along its length (the same along x, so the middle may stretch), the tone
+        running top to bottom, hammer blows only at the two ends."""
+        W_, H_ = px(w), px(h)
+        t = np.linspace(0.0, 1.0, H_)[:, None, None]
+        col = (np.array(top) / 255.0)[None, None, :] * (1 - t) + (np.array(bottom) / 255.0)[None, None, :] * t
+        col = np.repeat(col, W_, axis=1)
+        marks = rows_noise(H_, W_, seed, 0.7) * file_amt
+        ham = hammered(px(64), seed + 1, px(64) / 8.0)
+        ham = np.tile(ham, (H_ // ham.shape[0] + 1, W_ // ham.shape[1] + 1))[:H_, :W_]
+        v = marks + np.clip(ham, -1.4, 1.4) * hammer_amt * cap_mask(W_, H_, cap)
+        col = np.clip(col * (1.0 + v[..., None]), 0, 1)
+        return from_arr(np.concatenate([col, np.ones((H_, W_, 1))], axis=2))
+
+    def fbutton(name, top, bottom, rim, glow=None, press=False, rim_hi=None):
         w, h = 72, 40
         img = new_rgba(w, h)
         m = new_l(w, h)
@@ -994,33 +1303,38 @@ def gen_forge_iron():
         if glow is not None:
             img.alpha_composite(solid(blur(m, 2.2), glow, 0.7))
         img.alpha_composite(shadow(m, 1.2, (0.0, 0.4 if press else 1.2), 0.75))
-        n = tile_fbm(px(128), [(8, 1.0), (32, 0.7), (4, 0.5)], 161)[:px(h), :px(w)]
-        img.alpha_composite(masked(from_arr(np.concatenate([np.clip(np.array(fill) / 255.0 * (1 + n[..., None] * 0.6), 0, 1), np.ones((px(h), px(w), 1))], axis=2)), m))
-        put(img, band(dist, 0.0, 2.0), rim, 0.6, 1.1, sh=0)
-        rv = new_l(w, h)
-        for (cx, cy) in ((8, 8), (w - 8, 8), (8, h - 8), (w - 8, h - 8)):
-            circle(D(rv), cx, cy, 1.2)
-        put(img, rv, "steel", 0.6, 1.0, sh=0.5, sh_blur=0.4)
+        img.alpha_composite(masked(bar_fill(w, h, top, bottom, 161, file_amt=0.03 if "primary" in name else 0.06), m))
+        # the face is dished a little: shade gathers under the top-left rim, light on the lower right
+        if press:
+            edge_shade(img, dist, 7.0, 0.5)
+        else:
+            edge_shade(img, dist, 5.0, 0.32)
+        put(img, band(dist, 0.0, 2.2), rim, 0.7, -1.0 if press else 1.1, sh=0)
+        if rim_hi is not None and not press:
+            worn_edge(img, dist, 0.1, 0.8, rim_hi, 162, 0.0, 0.45, keep=0.35)
+        img.alpha_composite(solid(band(dist, 2.2, 3.0), (0, 0, 0), 0.5))
+        rivets(img, [(9.0, h / 2), (w - 9.0, h / 2)], 1.55, "dark_iron" if rim == "dark_iron" else "steel", seat=0.5)
         save("forge_iron/" + name, img, margin=[14, 12, 14, 12], content=[18, 9, 18, 10])
 
-    fbutton("button", rgb("#26282c"), "iron")
-    fbutton("button_hover", rgb("#3a3430"), "iron", glow=EMBER)
-    fbutton("button_pressed", rgb("#18191c"), "iron", press=True)
-    fbutton("button_disabled", rgb("#1c1d20"), "dark_iron")
-    fbutton("button_primary", rgb("#7a3410"), "iron")
-    fbutton("button_primary_hover", rgb("#a04a16"), "iron", glow=EMBER_HI)
+    fbutton("button", rgb("#2d2f34"), rgb("#1f2125"), "iron", rim_hi=rgb("#c9d0d8"))
+    fbutton("button_hover", rgb("#433a34"), rgb("#2e2925"), "iron", glow=EMBER, rim_hi=rgb("#ffd9a0"))
+    fbutton("button_pressed", rgb("#17181b"), rgb("#1c1d20"), "iron", press=True)
+    fbutton("button_disabled", rgb("#1f2023"), rgb("#1a1b1e"), "dark_iron")
+    # the main bar has been in the fire: dull red at the top edge, brightest low down, never a flat orange
+    fbutton("button_primary", rgb("#5a2410"), rgb("#8e3e16"), "iron", rim_hi=rgb("#ffd9a0"))
+    fbutton("button_primary_hover", rgb("#6e2c12"), rgb("#a64a18"), "iron", glow=EMBER_HI, rim_hi=rgb("#fff0c8"))
 
+    # a well cut into the plate: smoked slate, laid by the game as a ground tile so it never stretches
     C3, P3 = 20, 32
     S3 = 2 * C3 + P3
     m = new_l(S3, S3)
     poly(D(m), chamfer_pts(1, 1, S3 - 1, S3 - 1, 4))
     dist = dist_in(m)
     img = new_rgba(S3, S3)
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/slate"], m.width, m.height), m))
-    inner = np.clip(1.0 - dist / 6.0, 0, 1) * 0.6 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((inner * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
-    put(img, band(dist, 0.0, 1.2), "dark_iron", 0.4, 1.0, sh=0)
-    save("forge_iron/recess", img, margin=[C3, C3, C3, C3], content=[14, 10, 14, 10])
+    img.alpha_composite(ground_ring("grounds/slate", m, dist, 3, 2.0))
+    edge_shade(img, dist, 7.0, 0.62, power=1.4)
+    put(img, band(dist, 0.0, 1.3), "dark_iron", 0.4, -1.0, sh=0)
+    save("forge_iron/recess", img, margin=[C3, C3, C3, C3], content=[14, 10, 14, 10], ground="grounds/slate", ground_inset=3)
 
     for nm, act in (("tab", False), ("tab_active", True)):
         w, h = 80, 36
@@ -1028,33 +1342,69 @@ def gen_forge_iron():
         m = new_l(w, h)
         poly(D(m), [(2, h), (2, 9), (8, 3), (w - 8, 3), (w - 2, 9), (w - 2, h)])
         dist = dist_in(m)
-        n = tile_fbm(px(128), [(8, 1.0), (32, 0.7)], 171)[:px(h), :px(w)]
-        fill = rgb("#3a2a20") if act else rgb("#1f2023")
-        img.alpha_composite(masked(from_arr(np.concatenate([np.clip(np.array(fill) / 255.0 * (1 + n[..., None] * 0.6), 0, 1), np.ones((px(h), px(w), 1))], axis=2)), m))
-        put(img, band(dist, 0.0, 1.8), "iron" if act else "dark_iron", 0.5, 1.1, sh=0)
+        top, bottom = (rgb("#4a3324"), rgb("#33261d")) if act else (rgb("#25262a"), rgb("#1b1c1f"))
+        img.alpha_composite(masked(bar_fill(w, h, top, bottom, 171, cap=11.0, hammer_amt=0.22), m))
+        edge_shade(img, dist, 5.0, 0.30)
+        put(img, band(dist, 0.0, 1.9), "iron" if act else "dark_iron", 0.6, 1.1, sh=0)
         if act:
+            worn_edge(img, dist, 0.1, 0.8, rgb("#ffd9a0"), 172, 0.0, 0.4, keep=0.3)
             e = new_l(w, h)
             rect(D(e), 10, h - 3, w - 10, h - 1.2)
             img.alpha_composite(solid(blur(e, 1.2), EMBER, 0.9))
             img.alpha_composite(solid(e, EMBER_HI, 0.9))
         save("forge_iron/" + nm, img, margin=[12, 12, 12, 6], content=[16, 8, 16, 8])
 
+    # card: a thin strapped panel for one of a set; the chosen one is strapped in brighter iron and lit by embers
+    for nm, sel in (("card", False), ("card_selected", True)):
+        S2 = 64
+        m = new_l(S2, S2)
+        poly(D(m), chamfer_pts(2, 2, S2 - 2, S2 - 2, 5))
+        dist = dist_in(m)
+        img = new_rgba(S2, S2)
+        img.alpha_composite(shadow(m, 2.2 if sel else 1.4, (0.0, 1.0), 0.8, colour=(226, 116, 42) if sel else (0, 0, 0)))
+        img.alpha_composite(solid(m, rgb("#231a17") if sel else rgb("#16171a"), 0.97))
+        if sel:
+            glow_in = np.clip(1.0 - dist / 9.0, 0, 1) ** 2 * 0.34 * (dist > 0)
+            img.alpha_composite(solid(L(glow_in), EMBER, 1.0))
+        else:
+            edge_shade(img, dist, 6.0, 0.35)
+        put(img, band(dist, 0.0, 2.6 if sel else 1.8), "iron" if sel else "dark_iron", 0.8, 1.15, sh=0)
+        if sel:
+            worn_edge(img, dist, 0.1, 0.8, rgb("#ffd9a0"), 173, 0.0, 0.5, keep=0.4)
+            put(img, band(dist, 4.0, 4.6), "ember", 0.3, 0.9, sh=0)
+        else:
+            img.alpha_composite(solid(band(dist, 1.8, 2.6), (0, 0, 0), 0.45))
+        rivets(img, [(7.5, 7.5), (S2 - 7.5, 7.5), (7.5, S2 - 7.5), (S2 - 7.5, S2 - 7.5)], 1.7 if sel else 1.3, seat=0.5)
+        save("forge_iron/" + nm, img, **CARD)
+
+    # text link: words over a drawn-iron hairline; pointed at, the line takes the ember
+    for nm, kind, glow_a in (("link", "iron", 0.0), ("link_hover", "ember", 0.5)):
+        LW, LH = 64, 28
+        img = new_rgba(LW, LH)
+        if glow_a > 0:
+            img.alpha_composite(soft_wash(LW, LH, 20, 10, glow_a * 0.6, colour=(226, 116, 42)))
+        put(img, taper_rule(LW, LH, LH - 5.2, 0.75, 4, LW - 4, 10), kind, 0.3, 1.2, sh=0.8, sh_blur=0.7, sh_off=(0.0, 0.6))
+        save("forge_iron/" + nm, img, **LINK)
+
 
 # --------------------------------------------------------------------------------- manuscript
 def gen_manuscript():
     # page: vellum, ink double rule, painted vine bar with ivy leaves and gold bezants in the left margin
-    L, C, Pd = 60, 30, 64
-    W, H = L + Pd + C, 2 * C + Pd
+    LM, C, Pd = 60, 30, 64   # the vine side keeps a 60 du margin
+    W, H = LM + Pd + C, 2 * C + Pd
     m = new_l(W, H)
     rect(D(m), 2, 2, W - 2, H - 2)
     dist = dist_in(m)
     img = new_rgba(W, H)
-    img.alpha_composite(shadow(m, 2.0, (0.4, 1.4), 0.75))
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/vellum"], m.width, m.height), m))
-    edge = np.clip(1.0 - dist / 12.0, 0, 1) ** 2 * 0.40 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), rgb("#6a4a20"), 1.0))
-    img.alpha_composite(solid(band(dist, 6.0, 6.7), SEPIA, 0.7))
-    img.alpha_composite(solid(band(dist, 8.2, 8.6), SEPIA, 0.5))
+    img.alpha_composite(outer_shadow(m, 2.0, (0.4, 1.4), 0.75))
+    img.alpha_composite(ground_ring("grounds/vellum", m, dist, 3, 2.0))
+    edge_shade(img, dist, 13.0, 0.40, rgb("#6a4a20"))
+    # thumbed edges: the stain is uneven, and repeats with the edge strip so it tiles
+    grime = periodic(lambda p: tile_fbm(p, [(p / 4.0, 1.0), (p / 16.0, 0.6)], 241), Pd, px(W), px(H))
+    img.alpha_composite(solid(L(np.clip(1.0 - dist / 8.0, 0, 1) ** 2 * np.clip(grime * 2.2 + 0.25, 0, 1) * 0.30 * (dist > 0)), rgb("#5a3c18"), 1.0))
+    foxing(img, m, [(9.0, 8.0, 2.6, 0.20), (W - 8.0, H - 9.5, 2.2, 0.20), (W - 12.0, 7.0, 1.3, 0.16), (13.0, H - 6.5, 1.5, 0.16)])
+    ink_rule(img, dist, 6.0, 6.7, SEPIA, 0.74, 242, Pd)
+    ink_rule(img, dist, 8.2, 8.6, SEPIA, 0.52, 243, Pd)
     # vine bar: a painted lapis-and-vermilion bar with a gold edge; the ivy winds around it
     bar = new_l(W, H)
     rect(D(bar), 26, 0, 31, H)
@@ -1099,7 +1449,7 @@ def gen_manuscript():
     img.alpha_composite(solid(ImageChops.multiply(vine, clip), rgb("#2c3c16"), 0.95))
     put(img, ImageChops.multiply(leaves, clip), "ivy", 1.0, 0.9, sh=0.45, sh_blur=0.6)
     put(img, ImageChops.multiply(bez, clip), "gilt", 1.2, 1.0, sh=0.5, sh_blur=0.5)
-    save("manuscript/page", img, margin=[L, C, C, C], period=Pd, content=[66, 30, 34, 30], ground="grounds/vellum", ground_inset=12)
+    save("manuscript/page", img, margin=[LM, C, C, C], period=Pd, content=[66, 30, 34, 30], ground="grounds/vellum", ground_inset=3)
 
     # plain page (no vine): right-hand pages, cards
     C2, P2 = 24, 32
@@ -1108,12 +1458,12 @@ def gen_manuscript():
     rect(D(m), 2, 2, S2 - 2, S2 - 2)
     dist = dist_in(m)
     img = new_rgba(S2, S2)
-    img.alpha_composite(shadow(m, 1.6, (0.4, 1.2), 0.7))
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/vellum"], m.width, m.height), m))
-    edge = np.clip(1.0 - dist / 10.0, 0, 1) ** 2 * 0.40 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), rgb("#6a4a20"), 1.0))
-    img.alpha_composite(solid(band(dist, 5.0, 5.6), SEPIA, 0.65))
-    save("manuscript/leaf", img, margin=[C2, C2, C2, C2], content=[24, 20, 24, 20], ground="grounds/vellum", ground_inset=10)
+    img.alpha_composite(outer_shadow(m, 1.6, (0.4, 1.2), 0.7))
+    img.alpha_composite(ground_ring("grounds/vellum", m, dist, 3, 2.0))
+    edge_shade(img, dist, 11.0, 0.40, rgb("#6a4a20"))
+    foxing(img, m, [(8.5, 7.5, 2.4, 0.20), (S2 - 7.5, S2 - 9.0, 2.0, 0.20), (S2 - 11.0, 6.5, 1.2, 0.15)])
+    ink_rule(img, dist, 5.0, 5.6, SEPIA, 0.68, 244)
+    save("manuscript/leaf", img, margin=[C2, C2, C2, C2], content=[24, 20, 24, 20], ground="grounds/vellum", ground_inset=3)
 
     # book cover: plum leather, gilt-tooled line, iron corners
     C, Pd = 40, 32
@@ -1122,21 +1472,25 @@ def gen_manuscript():
     D(m).rounded_rectangle([px(3), px(3), px(S_ - 3) - 1, px(S_ - 3) - 1], radius=px(6), fill=255)
     dist = dist_in(m)
     img = new_rgba(S_, S_)
-    img.alpha_composite(shadow(m, 2.6, (0.0, 1.8), 0.85))
-    img.alpha_composite(masked(tile_to(IMAGES_DRAW["grounds/plum_leather"], m.width, m.height), m))
-    edge = np.clip(1.0 - dist / 14.0, 0, 1) ** 2 * 0.55 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
-    put(img, band(dist, 6.0, 6.9), "gilt", 0.3, 1.0, sh=0)
-    put(img, band(dist, 8.2, 8.6), "gilt", 0.2, 0.8, sh=0)
+    img.alpha_composite(outer_shadow(m, 2.6, (0.0, 1.8), 0.85))
+    img.alpha_composite(ground_ring("grounds/plum_leather", m, dist, 10))
+    edge_shade(img, dist, 16.0, 0.58)
+    # scuffed board edges: the leather is rubbed pale where the book is handled
+    worn_edge(img, dist, 0.2, 1.6, rgb("#8a6078"), 251, Pd, 0.40, keep=0.2)
+    # gilt tooling: two fillets with a roll of dots between them, pressed in with a heated wheel
+    put(img, band(dist, 5.4, 6.2), "gilt", 0.3, 1.0, sh=0)
+    put(img, band(dist, 9.0, 9.4), "gilt", 0.2, 0.8, sh=0)
+    roll = (gadroon(dist, 7.0, 8.2, 4.0) > 0.86).astype(np.float64) * to_arr(band(dist, 7.0, 8.2))
+    put(img, L(wrap_blur(roll, 0.6, 0.6) * 1.6), "gilt", 0.25, 0.9, sh=0)
     cm = new_l(C, C)
     poly(D(cm), [(3, 3), (30, 3), (30, 8), (17, 17), (8, 30), (3, 30)])
     cm = ImageChops.multiply(cm, m.crop((0, 0, px(C), px(C))))
     corner = new_rgba(C, C)
-    put(corner, cm, "iron", 1.4, 1.0, sh=0.7, seed=181)
-    r2 = new_l(C, C)
-    for (cx, cy) in ((9, 9), (24, 7), (7, 24)):
-        circle(D(r2), cx, cy, 1.4)
-    put(corner, r2, "steel", 0.8, 1.0, sh=0.5, sh_blur=0.4)
+    corner.alpha_composite(shadow(cm, 1.2, (0.4, 0.9), 0.7))
+    gh = hammered(px(64), 181, px(64) / 8.0)[:px(C), :px(C)]
+    corner.alpha_composite(emboss(cm, rgb("#4a4e55"), IRON_HI, IRON_LO, 1.3, 1.0, np.clip(gh * 0.38, -0.7, 0.7)))
+    worn_edge(corner, dist_in(cm), 0.1, 0.9, rgb("#d2d8e0"), 182, 0.0, 0.5, keep=0.5)
+    rivets(corner, [(9, 9), (24, 7), (7, 24)], 1.45)
     four_corners(img, corner)
     save("manuscript/cover", img, margin=[C, C, C, C], period=Pd, content=[20, 20, 20, 20], ground="grounds/plum_leather", ground_inset=10)
 
@@ -1165,7 +1519,16 @@ def gen_manuscript():
     put(img, band(dist, 0.0, 3.0), "gilt", 0.9, 1.0, sh=0)
     save("manuscript/initial", img)
 
-    def mbutton(name, fill, rule, glow=None):
+    def page_fill(w, h, colour, seed, amt=0.035):
+        """Parchment for a part that stretches: tone runs top to bottom only."""
+        W_, H_ = px(w), px(h)
+        col = np.repeat(np.repeat((np.array(colour) / 255.0)[None, None, :], H_, axis=0), W_, axis=1)
+        v = rows_noise(H_, W_, seed, 1.4) * amt
+        return from_arr(np.concatenate([np.clip(col * (1 + v[..., None]), 0, 1), np.ones((H_, W_, 1))], axis=2))
+
+    def mbutton(name, fill, rule, glow=None, press=False, gold=False):
+        """A penned cartouche: a ruled box whose ink has bled a little, a pen flourish at each end. The main
+        button is a vermilion panel with a gold-leaf rule and white penwork, as an illuminator would paint it."""
         w, h = 72, 40
         img = new_rgba(w, h)
         m = new_l(w, h)
@@ -1173,19 +1536,36 @@ def gen_manuscript():
         dist = dist_in(m)
         if glow is not None:
             img.alpha_composite(solid(blur(m, 2.0), glow, 0.6))
-        img.alpha_composite(shadow(m, 1.0, (0.2, 0.9), 0.55))
-        n = tile_fbm(px(128), [(8, 1.0), (32, 0.6)], 201, (4.0, 1.0))[:px(h), :px(w)]
-        img.alpha_composite(masked(from_arr(np.concatenate([np.clip(np.array(fill) / 255.0 * (1 + n[..., None] * 0.16), 0, 1), np.ones((px(h), px(w), 1))], axis=2)), m))
-        img.alpha_composite(solid(band(dist, 0.0, 0.9), rule, 0.9))
-        img.alpha_composite(solid(band(dist, 2.2, 2.6), rule, 0.6))
+        img.alpha_composite(shadow(m, 1.0, (0.2, 0.3 if press else 0.9), 0.55))
+        img.alpha_composite(masked(page_fill(w, h, fill, 201), m))
+        edge_shade(img, dist, 6.0, 0.30 if press else 0.16, rgb("#4a3010"))
+        if gold:
+            put(img, band(dist, 0.0, 1.3), "gilt", 0.4, 1.1, sh=0)
+            img.alpha_composite(solid(band(dist, 2.4, 2.8), rule, 0.75))
+        else:
+            ink_rule(img, dist, 0.0, 1.0, rule, 0.92, 202)
+            ink_rule(img, dist, 2.3, 2.7, rule, 0.62, 203)
+        orn = new_l(w, h)
+        d = D(orn)
+        for sgn, ox in ((1, 8.6), (-1, w - 8.6)):
+            poly(d, [(ox, h / 2 - 2.2), (ox + 1.7, h / 2), (ox, h / 2 + 2.2), (ox - 1.7, h / 2)])
+            line(d, bezier((ox, h / 2 - 3.2), (ox + sgn * 3.4, h / 2 - 5.6), (ox + sgn * 1.0, h / 2 - 8.2), 10), 0.55)
+            line(d, bezier((ox, h / 2 + 3.2), (ox + sgn * 3.4, h / 2 + 5.6), (ox + sgn * 1.0, h / 2 + 8.2), 10), 0.55)
+            circle(d, ox + sgn * 1.0, h / 2 - 8.6, 0.65)
+            circle(d, ox + sgn * 1.0, h / 2 + 8.6, 0.65)
+        if gold:
+            img.alpha_composite(solid(orn, (255, 250, 236), 0.9))
+        else:
+            img.alpha_composite(solid(blur(orn, 0.35), rule, 0.3))
+            img.alpha_composite(solid(orn, rule, 0.85))
         save("manuscript/" + name, img, margin=[12, 12, 12, 12], content=[18, 9, 18, 10])
 
     mbutton("button", rgb("#dccfa8"), SEPIA)
     mbutton("button_hover", rgb("#f3e8c8"), VERMILION, glow=rgb("#e6bc66"))
-    mbutton("button_pressed", rgb("#c8ba92"), SEPIA)
+    mbutton("button_pressed", rgb("#c8ba92"), SEPIA, press=True)
     mbutton("button_disabled", rgb("#cfc5a6"), rgb("#8a7c5c"))
-    mbutton("button_primary", VERMILION, rgb("#e6bc66"))
-    mbutton("button_primary_hover", rgb("#c63a24"), rgb("#fff4cc"), glow=rgb("#ffd88a"))
+    mbutton("button_primary", rgb("#b02f1c"), rgb("#f6d990"), gold=True)
+    mbutton("button_primary_hover", rgb("#bf3722"), rgb("#fff4cc"), glow=rgb("#ffd88a"), gold=True)
 
     for nm, act in (("tab", False), ("tab_active", True)):
         w, h = 80, 36
@@ -1193,11 +1573,11 @@ def gen_manuscript():
         m = new_l(w, h)
         poly(D(m), [(2, h), (2, 7), (6, 3), (w - 6, 3), (w - 2, 7), (w - 2, h)])
         dist = dist_in(m)
-        n = tile_fbm(px(128), [(8, 1.0), (32, 0.6)], 211, (4.0, 1.0))[:px(h), :px(w)]
         fill = rgb("#f0e4c2") if act else rgb("#cdbf98")
         img.alpha_composite(shadow(m, 1.0, (0.2, 0.6), 0.5))
-        img.alpha_composite(masked(from_arr(np.concatenate([np.clip(np.array(fill) / 255.0 * (1 + n[..., None] * 0.16), 0, 1), np.ones((px(h), px(w), 1))], axis=2)), m))
-        img.alpha_composite(solid(band(dist, 0.0, 0.8), SEPIA, 0.8))
+        img.alpha_composite(masked(page_fill(w, h, fill, 211), m))
+        edge_shade(img, dist, 6.0, 0.16 if act else 0.26, rgb("#4a3010"))
+        ink_rule(img, dist, 0.0, 0.8, SEPIA, 0.82, 212)
         if act:
             e = new_l(w, h)
             rect(D(e), 2.8, 3.8, w - 2.8, 6.4)
@@ -1211,10 +1591,46 @@ def gen_manuscript():
     dist = dist_in(m)
     img = new_rgba(S3, S3)
     img.alpha_composite(solid(m, rgb("#cdbf98"), 0.55))
-    inner = np.clip(1.0 - dist / 5.0, 0, 1) * 0.3 * (dist > 0)
-    img.alpha_composite(solid(Image.fromarray((inner * 255).astype(np.uint8), "L"), rgb("#6a4a20"), 1.0))
-    img.alpha_composite(solid(band(dist, 0.0, 0.7), SEPIA, 0.6))
+    edge_shade(img, dist, 5.0, 0.30, rgb("#6a4a20"), power=1.0)
+    ink_rule(img, dist, 0.0, 0.7, SEPIA, 0.62, 221)
     save("manuscript/recess", img, margin=[C3, C3, C3, C3], content=[14, 10, 14, 10])
+
+    # card: a slip of cleaner parchment laid on the page; the chosen one is rubricated (a red rule inside the
+    # ink one) with a gold bezant at each corner
+    for nm, sel in (("card", False), ("card_selected", True)):
+        S2 = 64
+        m = new_l(S2, S2)
+        rect(D(m), 2, 2, S2 - 2, S2 - 2)
+        dist = dist_in(m)
+        img = new_rgba(S2, S2)
+        img.alpha_composite(shadow(m, 2.0 if sel else 1.2, (0.2, 0.9), 0.6 if sel else 0.5, colour=(150, 96, 30) if sel else (40, 26, 10)))
+        img.alpha_composite(solid(m, rgb("#f6edd4") if sel else rgb("#eee2c2"), 0.97))
+        edge_shade(img, dist, 7.0, 0.20, rgb("#6a4a20"))
+        ink_rule(img, dist, 0.0, 0.8, SEPIA, 0.80, 222)
+        if sel:
+            ink_rule(img, dist, 2.4, 3.3, VERMILION, 0.92, 223)
+            ink_rule(img, dist, 4.4, 4.7, SEPIA, 0.5, 224)
+            bz = new_l(S2, S2)
+            for (bx, by) in ((6.6, 6.6), (S2 - 6.6, 6.6), (6.6, S2 - 6.6), (S2 - 6.6, S2 - 6.6)):
+                circle(D(bz), bx, by, 2.1)
+            put(img, bz, "gilt", 1.2, 1.0, sh=0.5, sh_blur=0.5)
+        else:
+            ink_rule(img, dist, 2.6, 2.9, SEPIA, 0.45, 225)
+        save("manuscript/" + nm, img, **CARD)
+
+    # text link: a pen stroke under the words, pressed harder at the ends; pointed at, it is rubric red on a gold wash
+    for nm, colour, glow_a in (("link", SEPIA, 0.0), ("link_hover", VERMILION, 0.5)):
+        LW, LH = 64, 28
+        img = new_rgba(LW, LH)
+        if glow_a > 0:
+            img.alpha_composite(soft_wash(LW, LH, 20, 10, glow_a * 0.55, colour=(230, 188, 102)))
+        stroke = taper_rule(LW, LH, LH - 5.2, 0.62, 4, LW - 4, 9)
+        dots = new_l(LW, LH)
+        circle(D(dots), 5.2, LH - 5.2, 0.9)
+        circle(D(dots), LW - 5.2, LH - 5.2, 0.9)
+        img.alpha_composite(solid(blur(lmax(stroke, dots), 0.5), colour, 0.30))
+        img.alpha_composite(solid(lmax(stroke, dots), colour, 0.9))
+        save("manuscript/" + nm, img, **LINK)
 
 
 # -------------------------------------------------------------------------------------- driver

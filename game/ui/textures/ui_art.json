@@ -385,10 +385,82 @@
     40.0
    ]
   },
+  "forge_iron/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "forge_iron/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
   "forge_iron/hearth_glow": {
    "size": [
     256.0,
     128.0
+   ]
+  },
+  "forge_iron/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "forge_iron/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
    ]
   },
   "forge_iron/plate": {
@@ -419,6 +491,8 @@
     14,
     10
    ],
+   "ground": "grounds/slate",
+   "ground_inset": 3,
    "margin": [
     20,
     20,
@@ -550,6 +624,42 @@
     37.0
    ]
   },
+  "hud_iron/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "hud_iron/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
   "hud_iron/compass_blade": {
    "margin": [
     44,
@@ -652,6 +762,42 @@
     26.0
    ]
   },
+  "hud_iron/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "hud_iron/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
   "hud_iron/lock_on": {
    "size": [
     44.0,
@@ -683,6 +829,8 @@
     22,
     18
    ],
+   "ground": "grounds/slate",
+   "ground_inset": 9,
    "margin": [
     24,
     24,
@@ -844,6 +992,42 @@
     40.0
    ]
   },
+  "manuscript/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "manuscript/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
   "manuscript/cover": {
    "content": [
     20,
@@ -879,7 +1063,7 @@
     20
    ],
    "ground": "grounds/vellum",
-   "ground_inset": 10,
+   "ground_inset": 3,
    "margin": [
     24,
     24,
@@ -891,6 +1075,42 @@
     80.0
    ]
   },
+  "manuscript/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "manuscript/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
   "manuscript/page": {
    "content": [
     66,
@@ -899,7 +1119,7 @@
     30
    ],
    "ground": "grounds/vellum",
-   "ground_inset": 12,
+   "ground_inset": 3,
    "margin": [
     60,
     30,
@@ -1095,7 +1315,7 @@
     16
    ],
    "ground": "grounds/vellum",
-   "ground_inset": 10,
+   "ground_inset": 3,
    "margin": [
     20,
     20,

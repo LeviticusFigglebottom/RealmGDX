@@ -295,3 +295,86 @@ def lmax(a: Image.Image, b: Image.Image) -> Image.Image:
 
 def lsub(a: Image.Image, b: Image.Image) -> Image.Image:
     return ImageChops.subtract(a, b)
+
+
+# ------------------------------------------------------------------- material fields (tileable)
+def worley(size: int, cell: float, seed: int, jitter: float = 0.9):
+    """Tileable cellular noise. Returns (f1, f2, cell_hash): distance to the nearest and second nearest
+    feature point in cell units, and a 0..1 hash of the nearest point. `cell` (px) must divide `size`."""
+    per = max(1, int(round(size / cell)))
+    ys, xs = np.mgrid[0:size, 0:size].astype(np.float64)
+    fx, fy = xs / cell, ys / cell
+    cx, cy = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
+    f1 = np.full((size, size), 9.0)
+    f2 = np.full((size, size), 9.0)
+    hid = np.zeros((size, size))
+    for oy in (-1, 0, 1):
+        for ox in (-1, 0, 1):
+            ix, iy = cx + ox, cy + oy
+            wx, wy = np.mod(ix, per), np.mod(iy, per)
+            px_ = ix + 0.5 + (_hash(wx, wy, seed) - 0.5) * jitter
+            py_ = iy + 0.5 + (_hash(wx, wy, seed + 17) - 0.5) * jitter
+            d = np.hypot(fx - px_, fy - py_)
+            nearer = d < f1
+            f2 = np.where(nearer, f1, np.minimum(f2, d))
+            hid = np.where(nearer, _hash(wx, wy, seed + 41), hid)
+            f1 = np.where(nearer, d, f1)
+    return f1, f2, hid
+
+
+def wrap_blur(a: np.ndarray, sigma_y: float, sigma_x: float) -> np.ndarray:
+    """Gaussian blur that wraps at the edges, so a tile stays a tile."""
+    from scipy import ndimage
+    return ndimage.gaussian_filter(a, sigma=(sigma_y, sigma_x), mode="wrap")
+
+
+def unit(a: np.ndarray) -> np.ndarray:
+    """Zero mean, unit standard deviation."""
+    a = a - a.mean()
+    return a / max(float(a.std()), 1e-9)
+
+
+def relief_light(height: np.ndarray, light=(-0.6, -0.8), wrap: bool = True) -> np.ndarray:
+    """Lambert-ish shading of a height field lit from the upper left (the one light every piece shares):
+    > 0 on slopes that face the light. Central differences that wrap, so tiles stay tiles."""
+    if wrap:
+        gx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 0.5
+        gy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 0.5
+    else:
+        gy, gx = np.gradient(height)
+    return -(gx * light[0] + gy * light[1])
+
+
+def hammered(size: int, seed: int, blow: float = 56.0) -> np.ndarray:
+    """Hammered metal: overlapping shallow hammer blows, each a dished facet lit from the upper left, with
+    scale pitting between them. Zero mean, about unit range. `blow` is the facet size in px."""
+    f1, f2, hid = worley(size, blow, seed, 0.95)
+    bowl = -np.clip(1.0 - (f1 / 0.72) ** 2, 0.0, 1.0) * (0.55 + 0.45 * hid)
+    g1, _, hid2 = worley(size, blow / 2.0, seed + 3, 0.95)
+    bowl2 = -np.clip(1.0 - (g1 / 0.7) ** 2, 0.0, 1.0) * (0.3 + 0.4 * hid2)
+    hgt = wrap_blur(bowl * blow * 0.22 + bowl2 * blow * 0.07, 2.4, 2.4)
+    lit = relief_light(hgt)
+    ridge = np.clip((f2 - f1) / 0.10, 0.0, 1.0)             # where two blows meet the metal stands proud
+    pits = wrap_blur((white_noise(size, size, seed + 5) > 0.992).astype(np.float64), 0.8, 0.8)
+    scale_ = tile_fbm(size, [(size / 64.0, 1.0), (size / 16.0, 0.6)], seed + 7)
+    v = lit * 1.7 + (1.0 - ridge) * 0.05 - pits * 2.2 + scale_ * 0.35
+    v += (white_noise(size, size, seed + 9) - 0.5) * 0.10
+    return v - v.mean()
+
+
+def pebbled(size: int, seed: int, cell: float = 14.0) -> np.ndarray:
+    """Leather: small raised pebbles with dark creases between them, lit from the upper left."""
+    f1, f2, hid = worley(size, cell, seed, 0.85)
+    dome = np.clip(1.0 - (f1 / 0.8) ** 2, 0.0, 1.0)
+    lit = relief_light(wrap_blur(dome * cell * 0.20, 0.7, 0.7))
+    crease = np.exp(-((f2 - f1) / 0.10) ** 2)
+    mottle = tile_fbm(size, [(size / 8.0, 1.0), (size / 2.0, 0.7)], seed + 11)
+    v = lit * 1.3 - crease * 0.45 + (hid - 0.5) * 0.16 + mottle * 0.5
+    return v - v.mean()
+
+
+def fibre(size: int, seed: int, length: float = 22.0, width: float = 0.7) -> np.ndarray:
+    """Paper and skin fibre: short fine hairs lying mostly along x, a few across. Unit variance."""
+    a = wrap_blur(white_noise(size, size, seed) - 0.5, width, length)
+    b = wrap_blur(white_noise(size, size, seed + 1) - 0.5, length * 0.35, width)
+    return unit(unit(a) + unit(b) * 0.35)

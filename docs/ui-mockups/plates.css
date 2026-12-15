@@ -1,0 +1,96 @@
+/* Shared styles for the as-built plates (title, newjourney, journey, pause, hud, character, crafting, map, codex).
+   Art comes from plates-art.css (generated from game/ui/textures/ui_art.json). Inside a .screen one CSS px is one
+   design unit (du): the screen is the game's 1600x900 canvas drawn at 1.2x, which is 1920x1080.
+   Fonts are the game's own files; sizes and colours follow game/ui/kit/ui_art.gd. */
+@font-face{font-family:'EB Garamond';src:url(../../game/fonts/EBGaramond-Regular.ttf)}
+@font-face{font-family:'EB Garamond';font-style:italic;src:url(../../game/fonts/EBGaramond-Italic.ttf)}
+@font-face{font-family:'EB Garamond';font-weight:600;src:url(../../game/fonts/EBGaramond-SemiBold.ttf)}
+@font-face{font-family:'IM Fell English SC';src:url(../../game/fonts/IMFellEnglishSC-Regular.ttf)}
+@font-face{font-family:'Cinzel';font-weight:600;src:url(../../game/fonts/Cinzel-SemiBold.ttf)}
+
+body{margin:0;padding:40px 40px 40px;width:1920px;background:#0e0b08;color:#d8c8a8;font-family:'EB Garamond',Georgia,serif}
+.intro{margin:0 0 28px}
+.intro h1{margin:0 0 8px;font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:34px;letter-spacing:3px;color:#e2c486}
+.intro p{margin:0 0 6px;font-size:19px;line-height:1.45;max-width:1500px}
+.intro a{color:#e2c486}
+.plate{margin:0 0 56px}
+.plate-title{margin:0;font-family:'Cinzel',Georgia,serif;font-weight:600;font-size:20px;letter-spacing:3px;text-transform:uppercase;color:#e2c486}
+.plate-sub{margin:4px 0 14px;font-style:italic;font-size:18px;color:#b8a27a}
+.plate-notes{margin:16px 0 0;padding-left:22px;font-size:17px;line-height:1.5;color:#c8b896;max-width:1700px}
+.plate-notes li{margin:3px 0}
+code{font-family:Consolas,monospace;font-size:.86em;color:#e2c486}
+
+/* the canvas ---------------------------------------------------------------------------------------- */
+.screen{position:relative;width:1600px;height:900px;zoom:1.2;--du:1px;overflow:hidden;box-shadow:0 0 0 1px #3a2c1c;
+  font-family:'EB Garamond',Georgia,serif;font-size:19px;line-height:1.3;color:var(--ink)}
+.screen *{box-sizing:border-box}
+.abs{position:absolute}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+.grow{flex:1 1 0;min-width:0}
+.center{text-align:center}
+.right{text-align:right}
+
+/* a stand-in for the 3D world behind the UI (mid-tone, like the captures; not game art) */
+.world{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(255,255,255,0) 0 52%,rgba(40,48,30,.25) 52% 53%,rgba(0,0,0,0) 53%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 3px,rgba(0,0,0,0) 3px 92px),
+  repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 560px,rgba(0,0,0,.07) 560px 563px,rgba(0,0,0,0) 563px 620px),
+  linear-gradient(180deg,#7d8ea3 0,#a9b6c0 34%,#6f8f55 35%,#5f8448 52%,#8d8a80 53%,#77746c 100%)}
+.world.dusk{background:
+  linear-gradient(180deg,#5b5f78 0,#a58f8a 30%,#b7a184 40%,#55683c 41%,#48603a 62%,#7b705f 63%,#5e574c 100%)}
+.world.night{background:
+  linear-gradient(180deg,#1b2130 0,#2a3140 34%,#1f2a1c 35%,#1b2619 52%,#2b2c2e 53%,#1e1f21 100%)}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.safe{position:absolute;inset:32px}
+.safe-line{position:absolute;inset:32px;border:1px dashed rgba(255,255,255,.28);pointer-events:none}
+
+/* inks (game/ui/kit/ui_art.gd PALETTES) ---------------------------------------------------------- */
+.m-gilt{--ink:#f2e6c8;--muted:#d6c39c;--accent:#e6bc66;--pink:#fff4dc;--title:#e6bc66;--btn:#f2e6c8;--tab:#f6ecd2;--lit:#fff4dc}
+.m-forge{--ink:#ece4d4;--muted:#b9b2a4;--accent:#f0a05a;--pink:#fff0dc;--title:#f0a05a;--btn:#ece4d4;--tab:#f6ecd2;--lit:#fff0dc}
+.m-ms{--ink:#2a1c10;--muted:#57432c;--accent:#8c2414;--pink:#fff8e6;--title:#2a1c10;--btn:#2a1c10;--tab:#2a1c10;--lit:#8c2414}
+.m-hud{--ink:#f2e8d2;--muted:#d8ccb0;--accent:#e6c486;--pink:#fff0dc;--title:#e6c486;--btn:#f2e8d2;--tab:#f6ecd2;--lit:#fff0dc}
+.m-gilt,.m-forge,.m-ms,.m-hud{color:var(--ink)}
+
+/* type (du) ---------------------------------------------------------------------------------------- */
+.t-title{font-family:'IM Fell English SC',serif;font-size:30px;line-height:1.15;color:var(--title)}
+.t-head{font-family:'IM Fell English SC',serif;font-size:22px;line-height:1.2;color:var(--ink)}
+.t-sub{font-style:italic;font-size:17px;color:var(--muted)}
+.t-sect{font-family:'Cinzel',serif;font-weight:600;font-size:13px;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
+.t-body{font-size:19px;color:var(--ink)}
+.t-small{font-size:17px}
+.t-muted{color:var(--muted)}
+.t-it{font-style:italic}
+.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.outline{text-shadow:0 0 2px rgba(8,6,5,.92),0 0 2px rgba(8,6,5,.92),0 0 3px rgba(8,6,5,.92),1px 0 0 rgba(8,6,5,.9),-1px 0 0 rgba(8,6,5,.9),0 1px 0 rgba(8,6,5,.9),0 -1px 0 rgba(8,6,5,.9),0 1px 1px rgba(0,0,0,.55)}
+
+/* controls ---------------------------------------------------------------------------------------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;font-family:'Cinzel',serif;font-weight:600;
+  font-size:16px;letter-spacing:1px;color:var(--btn);white-space:nowrap;line-height:1.3}
+.btn.primary{color:var(--pink)}
+.btn.block{display:flex;width:100%}
+.btn.disabled{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.tab{display:inline-flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-weight:600;font-size:14px;
+  letter-spacing:1px;color:var(--tab);white-space:nowrap;line-height:1.3}
+.link{display:inline-block;font-family:'IM Fell English SC',serif;font-size:18px;line-height:1.25;color:var(--ink);white-space:nowrap}
+.link.hover{color:var(--lit)}
+.menu-line{display:block;padding:6px 18px;font-family:'IM Fell English SC',serif;font-size:22px;color:var(--ink);text-align:center}
+.rule{height:1px;background:color-mix(in srgb,var(--accent) 55%,transparent);margin:12px 0}
+.field{display:flex;align-items:center;min-height:40px;font-size:17px;color:var(--ink)}
+.field.ph{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.option{display:flex;align-items:center;justify-content:space-between;min-height:40px;font-family:'EB Garamond',serif;font-size:17px;
+  color:var(--btn);white-space:nowrap}
+.option::marker{content:''}
+.chev{display:inline-block;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);margin:-4px 2px 0 12px;opacity:.85;flex:none}
+.slider{position:relative;height:12px}
+.slider .groove{position:absolute;inset:0;padding:0}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;padding:0}
+.slider .gem{position:absolute;top:-6px;margin-left:-12px}
+.scrollbar{position:absolute;width:10px;padding:0}
+.keycap{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:26px;padding:0 8px;
+  font-family:'Cinzel',serif;font-weight:600;font-size:13px;color:#f2e8d2}
+.callout{position:absolute;font:600 11px/1.2 Consolas,monospace;color:#ffe9a8;background:rgba(0,0,0,.72);padding:2px 5px;
+  border:1px solid rgba(255,233,168,.5);white-space:nowrap;z-index:5}
+.measure{position:absolute;border:1px dashed rgba(255,233,168,.7);pointer-events:none;z-index:5}
+.callout.wrap{white-space:normal;width:196px}
