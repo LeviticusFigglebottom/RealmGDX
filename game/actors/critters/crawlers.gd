@@ -19,6 +19,7 @@ signal noise(kind: StringName, at: Vector3)
 var _world: CritterWorld
 var _bugs: Array[Dictionary] = []
 var _mm: Dictionary = {}            # kind -> [MultiMeshInstance3D frame 0, frame 1]
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("crawlers"))
 
 
 func setup(world: CritterWorld, zones: Array) -> void:
@@ -81,7 +82,7 @@ func _spawn(centre: Vector3, radius: float, seed: int) -> Dictionary:
 				else:
 					p.z = q.z + (1.0 if dv.z > 0 else 0.0)
 		var tang := _any_tangent(n, VoxelVolume.hash3(seed, t, 6) * TAU)
-		return {p = p, n = n, dir = tang, speed = 0.0, timer = randf_range(0.0, 2.0), moving = false, phase = randf() * 2.0, flee = 0.0}
+		return {p = p, n = n, dir = tang, speed = 0.0, timer = _rng.next_range(0.0, 2.0), moving = false, phase = _rng.next_f01() * 2.0, flee = 0.0}
 	return {}
 
 
@@ -126,18 +127,18 @@ func _step(b: Dictionary, pv: Vector3, delta: float) -> void:
 	var to_bug: Vector3 = b.p - pv
 	b.flee = maxf(0.0, b.flee - delta)
 	if to_bug.length() < SCARE and b.flee <= 0.0:
-		b.flee = randf_range(0.8, 1.6)
+		b.flee = _rng.next_range(0.8, 1.6)
 		noise.emit(&"bugs_scatter", _world.to_scene(b.p))
 		var away := to_bug - Vector3(b.n) * to_bug.dot(Vector3(b.n))
 		if away.length() > 0.01:
 			b.dir = away.normalized()
 		b.moving = true
 	b.timer -= delta
-	if b.moving and b.flee <= 0.0 and to_bug.length() < SCARE * 2.5 and randf() < delta * 0.15:
+	if b.moving and b.flee <= 0.0 and to_bug.length() < SCARE * 2.5 and _rng.next_f01() < delta * 0.15:
 		noise.emit(&"bug_crawl", _world.to_scene(b.p))
 	if b.timer <= 0.0 and b.flee <= 0.0:
-		b.moving = not b.moving or randf() < 0.3
-		b.timer = randf_range(0.6, 3.0) if b.moving else randf_range(0.4, 4.0) * k.pause * 2.0
+		b.moving = not b.moving or _rng.next_f01() < 0.3
+		b.timer = _rng.next_range(0.6, 3.0) if b.moving else _rng.next_range(0.4, 4.0) * k.pause * 2.0
 	var want: float = (k.speed * k.dash if b.flee > 0.0 else k.speed) if b.moving else 0.0
 	b.speed = move_toward(b.speed, want, delta * k.speed * 8.0)
 	if b.speed <= 0.0:
@@ -145,7 +146,7 @@ func _step(b: Dictionary, pv: Vector3, delta: float) -> void:
 	b.phase += delta * b.speed * (3.0 if b.kind == &"beetle" else 1.6)
 	# Meander, and keep to the haunt.
 	var n := Vector3(b.n)
-	var dir: Vector3 = b.dir.rotated(n, randf_range(-2.5, 2.5) * delta)
+	var dir: Vector3 = b.dir.rotated(n, _rng.next_range(-2.5, 2.5) * delta)
 	var home: Vector3 = b.centre - b.p
 	if home.length() > b.radius:
 		var h := (home - n * home.dot(n))

@@ -12,6 +12,7 @@ signal noise(kind: StringName, at: Vector3)
 var _world: CritterWorld
 var _spiders: Array[Dictionary] = []
 var _mm: Array[MultiMeshInstance3D] = []
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("spiders"))
 
 
 func setup(world: CritterWorld, webs: Array) -> void:
@@ -34,7 +35,7 @@ func setup(world: CritterWorld, webs: Array) -> void:
 			n = -n
 		var home := world.to_scene(mid)
 		var hide := world.to_scene(corner + (a + d) * 0.8 - Vector3(0, 0.6, 0))
-		_spiders.append({home = home, hide = hide, n = n, pos = home, t = 0.0, scared = false, phase = 0.0, twitch = randf_range(1.0, 6.0)})
+		_spiders.append({home = home, hide = hide, n = n, pos = home, t = 0.0, scared = false, phase = 0.0, twitch = _rng.next_range(1.0, 6.0)})
 	var frames := CritterModels.new().flipbook(&"spider", 2)
 	for f in 2:
 		var mmi := world.multimesh(frames[f], _spiders.size())
@@ -64,7 +65,7 @@ func _process(delta: float) -> void:
 			s.twitch -= delta
 			if s.twitch < 0.0:
 				s.phase += 1.0
-				s.twitch = randf_range(1.5, 7.0)
+				s.twitch = _rng.next_range(1.5, 7.0)
 		var fwd: Vector3 = (to if moving else (s.hide - s.home))
 		fwd = (fwd - s.n * fwd.dot(s.n)).normalized()
 		if not moving and to.length() <= 0.003 and not s.scared:

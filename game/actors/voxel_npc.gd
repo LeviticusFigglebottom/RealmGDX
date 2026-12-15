@@ -37,6 +37,7 @@ var _head_rest := Vector3.ZERO
 var _sleep := false
 var _snap := 0.0        # bones: how far the skull has turned toward the visitor (0..1)
 var _twitch := 0.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_PPL_SCHEDULE, RealmRng.hash_string("voxel_npc"))
 
 
 func setup(p: Dictionary, mat: Material, glow: Material) -> void:
@@ -53,11 +54,13 @@ func setup(p: Dictionary, mat: Material, glow: Material) -> void:
 	var pivot: Vector3 = p.pivot
 	_pivot.add_child(_mesh((p.head as VoxelVolume).build_mesh(Vector2i.ZERO, Vector2i(hs.x, hs.z), VOXEL, -pivot), mat, glow))
 	_action = p.get("action", _action)
+	var eid := RealmRng.hash_string("%s:%s:%d,%d,%d" % [String(name), String(_action), roundi(position.x * 16.0), roundi(position.y * 16.0), roundi(position.z * 16.0)])
+	_rng.reseed(1, eid, RealmRng.STREAM_PPL_SCHEDULE, RealmRng.hash_string("voxel_npc"))
 	voice = p.get("voice", {&"sleep": &"snore", &"talk": &"talk_murmur", &"wipe": &"innkeeper_polish"}.get(_action, &""))
 	for c: Array in p.get("cues", []):
-		_cues.append([c[0], c[1], c[2], randf_range(c[1], c[2])])
+		_cues.append([c[0], c[1], c[2], _rng.next_range(c[1], c[2])])
 	if p.has("smoke"):
-		_cues.append([&"pipe_puff", 8.0, 16.0, randf_range(2.0, 10.0)])
+		_cues.append([&"pipe_puff", 8.0, 16.0, _rng.next_range(2.0, 10.0)])
 		_smoke = _pipe_smoke()
 		_smoke.position = ((p.smoke as Vector3) - pivot) * VOXEL
 		_pivot.add_child(_smoke)
@@ -73,7 +76,7 @@ func setup(p: Dictionary, mat: Material, glow: Material) -> void:
 	_action = p.get("action", _action)
 	_head_rest = p.get("head_rest", Vector3.ZERO)
 	_sleep = _action == &"sleep"
-	_t = p.get("phase", randf() * 10.0)
+	_t = p.get("phase", _rng.next_f01() * 10.0)
 
 
 func _mesh(m: ArrayMesh, mat: Material, glow: Material) -> MeshInstance3D:
@@ -131,7 +134,7 @@ func _process(delta: float) -> void:
 	for c: Array in _cues:
 		c[3] -= delta
 		if c[3] <= 0.0:
-			c[3] = randf_range(c[1], c[2])
+			c[3] = _rng.next_range(c[1], c[2])
 			_say(c[0])
 	# Breathing: the chest swells, the head rides on it.
 	var breath := sin(_t * (0.9 if _sleep else 1.6))
@@ -165,8 +168,8 @@ func _process(delta: float) -> void:
 			want = Vector2(clampf(yaw, -0.95, 0.95), clampf(atan2(local.y, Vector2(local.x, local.z).length()), -0.35, 0.45))
 	_glance_t -= delta
 	if _glance_t <= 0.0:
-		_glance_t = randf_range(2.5, 6.0)
-		_glance = Vector2(randf_range(-1.1, 1.1), randf_range(-0.25, 0.3))
+		_glance_t = _rng.next_range(2.5, 6.0)
+		_glance = Vector2(_rng.next_range(-1.1, 1.1), _rng.next_range(-0.25, 0.3))
 	var k := 1.0 - exp(-4.0 * delta)
 	_yaw = lerp_angle(_yaw, want.x, k)
 	_pitch = lerpf(_pitch, want.y, k)
@@ -192,8 +195,8 @@ func _act(_delta: float) -> void:
 			var c := fmod(_t, 6.0)
 			_cue(c, _delta, 0.05, &"dice_rattle")
 			_cue(c, _delta, 1.6, &"dice_throw")
-			if _crossed(c, _delta, 2.5) and randf() < 0.5:
-				_say(&"cheer" if randf() < 0.5 else &"groan")
+			if _crossed(c, _delta, 2.5) and _rng.next_f01() < 0.5:
+				_say(&"cheer" if _rng.next_f01() < 0.5 else &"groan")
 			var shake := 1.0 if c < 1.4 else 0.0
 			var throw := smoothstep(1.4, 1.6, c) * (1.0 - smoothstep(1.9, 2.6, c))
 			_hands.position = _hands_rest + Vector3(sin(_t * 30.0) * 0.012 * shake, 0.05 * shake + throw * 0.02, throw * 0.08)
@@ -202,7 +205,7 @@ func _act(_delta: float) -> void:
 			_hands.rotation = Vector3(0.0, 0.0, sin(_t * 7.0) * 0.07 + sin(_t * 1.1) * 0.03)
 			_hands.position = _hands_rest + Vector3(0.0, sin(_t * 7.0) * 0.006, 0.0)
 		&"talk":
-			if randf() < _delta * 0.03:
+			if _rng.next_f01() < _delta * 0.03:
 				_say(&"laugh")
 			var g := maxf(0.0, sin(_t * 0.7))
 			_hands.position = _hands_rest + Vector3(sin(_t * 2.3) * 0.03 * g, sin(_t * 3.1) * 0.02 * g + g * 0.04, 0.0)
@@ -231,7 +234,7 @@ func _bones(delta: float) -> void:
 	_twitch -= delta
 	var shake := 0.0
 	if near and _twitch < 0.0:
-		_twitch = randf_range(1.5, 4.0)
+		_twitch = _rng.next_range(1.5, 4.0)
 	if near and _twitch < 0.18 and _twitch + delta >= 0.18:
 		_say(&"bone_rattle")
 	if near and _twitch > 0.0 and _twitch < 0.18:

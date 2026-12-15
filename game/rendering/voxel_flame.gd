@@ -25,10 +25,12 @@ func _ready() -> void:
 	multimesh.mesh = cube
 	multimesh.instance_count = cubes
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var eid := RealmRng.hash_string("%d,%d,%d:%.3f" % [roundi(position.x * 16.0), roundi(position.y * 16.0), roundi(position.z * 16.0), size])
+	var key := RealmRng.hash_string("voxel_flame")
 	_seeds.resize(cubes)
 	for i in cubes:
-		_seeds[i] = randf()
-	_t = randf() * 10.0
+		_seeds[i] = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, i)
+	_t = RealmRng.draw_f01(1, eid, RealmRng.STREAM_FIRE_SPREAD, key, cubes) * 10.0
 
 
 func _process(delta: float) -> void:

@@ -20,6 +20,7 @@ var _roosts: Array[Dictionary] = []
 var _bat_mm: Array[MultiMeshInstance3D] = []
 var _bats := 0
 var _t := 0.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("flyers"))
 
 
 func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> void:
@@ -31,8 +32,8 @@ func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> v
 		var c: Vector3 = lights[i]
 		var n := 1 + (1 if VoxelVolume.hash3(i, 3, 7) < 0.4 else 0)
 		for k in n:
-			_moths.append({light = world.to_scene(c), a = randf() * TAU, b = randf() * TAU, r = randf_range(0.1, 0.32),
-					w = randf_range(1.2, 2.6) * (1.0 if randf() < 0.5 else -1.0), dart = 0.0, flap = randf() * 10.0, pos = Vector3.ZERO})
+			_moths.append({light = world.to_scene(c), a = _rng.next_f01() * TAU, b = _rng.next_f01() * TAU, r = _rng.next_range(0.1, 0.32),
+					w = _rng.next_range(1.2, 2.6) * (1.0 if _rng.next_f01() < 0.5 else -1.0), dart = 0.0, flap = _rng.next_f01() * 10.0, pos = Vector3.ZERO})
 	for f in 3:
 		var mmi := world.multimesh(frames[f], _moths.size())
 		add_child(mmi)
@@ -43,8 +44,8 @@ func setup(world: CritterWorld, lights: Array, roosts: Array, flies: Array) -> v
 		var bats: Array[Dictionary] = []
 		for s: Vector3 in r.spots:
 			var hang := world.to_scene(s) - Vector3(0, 7.5 * CritterModels.BAT_VOXEL, 0)
-			bats.append({hang = hang, pos = hang, vel = Vector3.ZERO, state = 0, timer = 0.0, flap = randf() * 4.0,
-					stretch = randf_range(3.0, 12.0), goal = hang})
+			bats.append({hang = hang, pos = hang, vel = Vector3.ZERO, state = 0, timer = 0.0, flap = _rng.next_f01() * 4.0,
+					stretch = _rng.next_range(3.0, 12.0), goal = hang})
 			_bats += 1
 		_roosts.append({bats = bats, lo = world.to_scene(r.lo), hi = world.to_scene(r.hi), centre = world.to_scene((r.lo + r.hi) * 0.5)})
 	for f in 5:
@@ -72,10 +73,10 @@ func _update_moths(eye: Vector3, delta: float) -> void:
 			m.a += m.w * delta
 			m.b += delta * 1.7
 			m.dart = maxf(0.0, m.dart - delta)
-			if m.dart <= 0.0 and randf() < delta * 0.25:
+			if m.dart <= 0.0 and _rng.next_f01() < delta * 0.25:
 				m.dart = 0.5
 				if m.pos.distance_to(eye) < 4.0:
-					noise.emit(&"moth_flutter" if randf() < 0.5 else &"moth_tap", m.pos)
+					noise.emit(&"moth_flutter" if _rng.next_f01() < 0.5 else &"moth_tap", m.pos)
 			var r: float = m.r * (0.25 if m.dart > 0.0 else 1.0)
 			var target := c + Vector3(cos(m.a) * r, 0.06 + sin(m.b) * 0.07 + sin(m.a * 2.3) * 0.03, sin(m.a) * r)
 			var prev: Vector3 = m.pos
@@ -119,20 +120,20 @@ func _update_bats(eye: Vector3, delta: float) -> void:
 					b.stretch -= delta
 					if near:
 						b.state = 1
-						b.timer = randf_range(0.0, 0.8)    # they go one after another
+						b.timer = _rng.next_range(0.0, 0.8)    # they go one after another
 					elif b.stretch < -0.8:
-						b.stretch = randf_range(4.0, 14.0)
+						b.stretch = _rng.next_range(4.0, 14.0)
 				1:  # about to drop
 					b.timer -= delta
 					if b.timer <= 0.0:
 						b.state = 2
-						b.timer = randf_range(BAT_FLIGHT.x, BAT_FLIGHT.y)
-						b.vel = Vector3(randf_range(-1, 1), -1.5, randf_range(-1, 1))
+						b.timer = _rng.next_range(BAT_FLIGHT.x, BAT_FLIGHT.y)
+						b.vel = Vector3(_rng.next_range(-1.0, 1.0), -1.5, _rng.next_range(-1.0, 1.0))
 						b.goal = _wander_goal(r)
 				2:  # flying
 					b.timer -= delta
 					_fly(b, r, delta)
-					if b.pos.distance_to(eye) < 2.5 and randf() < delta * 0.6:
+					if b.pos.distance_to(eye) < 2.5 and _rng.next_f01() < delta * 0.6:
 						noise.emit(&"bat_flap", b.pos)
 					if b.timer <= 0.0 and not near:
 						b.state = 3
@@ -147,7 +148,7 @@ func _update_bats(eye: Vector3, delta: float) -> void:
 						b.vel = Vector3.ZERO
 					elif near:
 						b.state = 2
-						b.timer = randf_range(BAT_FLIGHT.x, BAT_FLIGHT.y)
+						b.timer = _rng.next_range(BAT_FLIGHT.x, BAT_FLIGHT.y)
 			if b.state <= 1:
 				# Head down under the ceiling: the model's forward points down, its back to the wall.
 				var sway := sin(_t * 0.9 + b.flap) * 0.08
@@ -177,7 +178,7 @@ func _any_close(r: Dictionary, eye: Vector3) -> bool:
 func _wander_goal(r: Dictionary) -> Vector3:
 	var lo: Vector3 = r.lo
 	var hi: Vector3 = r.hi
-	return Vector3(randf_range(lo.x, hi.x), randf_range(lerpf(lo.y, hi.y, 0.35), hi.y), randf_range(lo.z, hi.z))
+	return Vector3(_rng.next_range(lo.x, hi.x), _rng.next_range(lerpf(lo.y, hi.y, 0.35), hi.y), _rng.next_range(lo.z, hi.z))
 
 
 ## Looping flight: steer toward a goal at speed, pick a new goal on arrival; banks into its turns.

@@ -28,11 +28,12 @@ var gust := 1.0      # wind multiplier: gusts roll through, much stronger in a s
 var _gust_t := 0.0
 
 var _timer := 120.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_TRV_WEATHER, RealmRng.hash_string("world_weather"))
 
 
 func set_front(name: StringName, instant := false) -> void:
 	front = name
-	_timer = randf_range(90.0, 240.0)
+	_timer = _rng.next_range(90.0, 240.0)
 	if instant:
 		var f: Dictionary = FRONTS[front]
 		rain = f.rain
@@ -53,7 +54,7 @@ func _process(delta: float) -> void:
 	if auto:
 		_timer -= delta
 		if _timer <= 0.0:  # drift to a neighbouring front, so weather builds and clears gradually
-			var i := ORDER.find(front) + (1 if randf() < 0.5 else -1)
+			var i := ORDER.find(front) + (1 if _rng.next_f01() < 0.5 else -1)
 			set_front(ORDER[clampi(i, 0, ORDER.size() - 1)])
 	var f: Dictionary = FRONTS[front]
 	var k := 1.0 - exp(-EASE * delta)

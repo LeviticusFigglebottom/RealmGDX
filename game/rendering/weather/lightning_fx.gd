@@ -33,6 +33,7 @@ var _bolt_mat: ShaderMaterial
 var _light: DirectionalLight3D
 var _glow: OmniLight3D
 var _sparks: GPUParticles3D
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_TRV_WEATHER, RealmRng.hash_string("lightning_fx"))
 
 
 func _ready() -> void:
@@ -110,7 +111,7 @@ func _process(delta: float) -> void:
 		_next -= delta
 		if _next <= 0.0:
 			_fire()
-			_next = randf_range(2.5, 9.0) / clampf(storm, 0.3, 1.0)
+			_next = _rng.next_range(2.5, 9.0) / clampf(storm, 0.3, 1.0)
 	_light.visible = flash > 0.01
 	_light.light_energy = flash * (2.4 if _strike else 1.0)
 	_bolt.visible = _strike and flash > 0.05
@@ -136,18 +137,18 @@ func _fire() -> void:
 	if cam == null:
 		return
 	var eye := cam.global_position
-	var a := randf() * TAU
+	var a := _rng.next_f01() * TAU
 	if _force:  # tests: strike in front of the camera
 		var f := -cam.global_basis.z
-		a = atan2(f.z, f.x) + randf_range(-0.3, 0.3)
-	var spot := Vector2(eye.x, eye.z) + Vector2(cos(a), sin(a)) * randf_range(5.0, 16.0)
+		a = atan2(f.z, f.x) + _rng.next_range(-0.3, 0.3)
+	var spot := Vector2(eye.x, eye.z) + Vector2(cos(a), sin(a)) * _rng.next_range(5.0, 16.0)
 	var hit := Vector3.INF
-	if (_force or randf() < 0.45) and find_target.is_valid():
+	if (_force or _rng.next_f01() < 0.45) and find_target.is_valid():
 		hit = find_target.call(spot, 3.0)
 	_force = false
 	_strike = hit.is_finite()
 	if _strike:
-		var top := hit + Vector3(randf_range(-6, 6), 40.0, randf_range(-6, 6))
+		var top := hit + Vector3(_rng.next_range(-6.0, 6.0), 40.0, _rng.next_range(-6.0, 6.0))
 		_build_bolt(top, hit)
 		flash_dir = (top - eye).normalized()
 		_light.look_at_from_position(top, hit, Vector3.FORWARD if absf((hit - top).normalized().y) > 0.99 else Vector3.UP)
@@ -156,7 +157,7 @@ func _fire() -> void:
 		_sparks.restart()
 		_sparks.emitting = true
 	else:  # in-cloud: somewhere up in the sky
-		flash_dir = Vector3(cos(a) * 0.8, randf_range(0.25, 0.7), sin(a) * 0.8).normalized()
+		flash_dir = Vector3(cos(a) * 0.8, _rng.next_range(0.25, 0.7), sin(a) * 0.8).normalized()
 		_light.look_at_from_position(eye + flash_dir * 50.0, eye, Vector3.FORWARD if flash_dir.y > 0.99 else Vector3.UP)
 
 
@@ -165,10 +166,10 @@ func _build_bolt(top: Vector3, hit: Vector3) -> void:
 	var cubes: Array[Vector3] = []
 	var path := _jag(top, hit, 1.4)
 	_voxelise(path, cubes)
-	for b in randi_range(2, 4):
-		var from: Vector3 = path[randi_range(1, path.size() / 2)]
-		var dir := Vector3(randf_range(-1, 1), -randf_range(0.6, 1.2), randf_range(-1, 1)).normalized()
-		_voxelise(_jag(from, from + dir * randf_range(4.0, 11.0), 0.9), cubes)
+	for b in _rng.next_int_range(2, 4):
+		var from: Vector3 = path[_rng.next_int_range(1, path.size() / 2)]
+		var dir := Vector3(_rng.next_range(-1.0, 1.0), -_rng.next_range(0.6, 1.2), _rng.next_range(-1.0, 1.0)).normalized()
+		_voxelise(_jag(from, from + dir * _rng.next_range(4.0, 11.0), 0.9), cubes)
 	var mm := _bolt.multimesh
 	var n := mini(cubes.size(), BOLT_CUBES)
 	for i in n:
@@ -182,7 +183,7 @@ func _jag(a: Vector3, b: Vector3, wiggle: float) -> PackedVector3Array:
 	for i in range(1, steps):
 		var t := float(i) / steps
 		var p := a.lerp(b, t)
-		p += Vector3(randf_range(-1, 1), randf_range(-0.3, 0.3), randf_range(-1, 1)) * wiggle * sin(t * PI)
+		p += Vector3(_rng.next_range(-1.0, 1.0), _rng.next_range(-0.3, 0.3), _rng.next_range(-1.0, 1.0)) * wiggle * sin(t * PI)
 		pts.append(p)
 	pts.append(b)
 	return pts

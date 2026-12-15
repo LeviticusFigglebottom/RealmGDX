@@ -1,44 +1,4 @@
 {
   "doc": "Global and clock-seeded RNG uses per file in game/ outside tests when the lint was added (handoff engineering rule, AI spec 6.3). The lint fails when a file gains one. Only shrink it: move a system to RealmRng, then run raw_rng_lint.py shrink.",
-  "files": {
-    "game/actors/critters/crawlers.gd": {
-      "global": 8
-    },
-    "game/actors/critters/flyers.gd": {
-      "global": 20
-    },
-    "game/actors/critters/rat_pack.gd": {
-      "global": 13
-    },
-    "game/actors/critters/spiders.gd": {
-      "global": 2
-    },
-    "game/actors/voxel_npc.gd": {
-      "global": 11
-    },
-    "game/audio/dungeon_audio.gd": {
-      "global": 5
-    },
-    "game/matter/matter_view.gd": {
-      "global": 2
-    },
-    "game/rendering/drips.gd": {
-      "global": 7
-    },
-    "game/rendering/light_pool.gd": {
-      "global": 1
-    },
-    "game/rendering/voxel_flame.gd": {
-      "global": 2
-    },
-    "game/rendering/weather/lightning_fx.gd": {
-      "global": 17
-    },
-    "game/scenes/slice/slice.gd": {
-      "global": 5
-    },
-    "game/world/weather.gd": {
-      "global": 2
-    }
-  }
+  "files": {}
 }

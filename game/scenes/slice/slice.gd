@@ -58,6 +58,7 @@ var _drag := 0  # 0 none, 1 orbit, 2 pan
 var _time := 0.0
 var _villager_pos := Vector3.ZERO
 var _villager_yaw := 0.0
+var _fall_rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_TRV_WEATHER, RealmRng.hash_string("slice_falls"))
 
 
 func _ready() -> void:
@@ -248,10 +249,10 @@ func _update_falls(delta: float) -> void:
 	if _fall_t < 0.15:
 		return
 	_fall_t = 0.0
-	var j := Vector3(randf_range(-0.4, 0.4), 0.0, randf_range(-0.25, 0.25))
+	var j := Vector3(_fall_rng.next_range(-0.4, 0.4), 0.0, _fall_rng.next_range(-0.25, 0.25))
 	ripples.splash(_fall_spot + j, 0.18, 0.035, 0.7)
-	if conditions and randf() < 0.2:
-		conditions.splash(_fall_spot + Vector3(randf_range(-1, 1), 0.6, randf_range(-1, 1)), 1.6, 0.25)
+	if conditions and _fall_rng.next_f01() < 0.2:
+		conditions.splash(_fall_spot + Vector3(_fall_rng.next_range(-1.0, 1.0), 0.6, _fall_rng.next_range(-1.0, 1.0)), 1.6, 0.25)
 
 
 ## Water surface height (world y) at a world (x, z), or -INF where there is none.

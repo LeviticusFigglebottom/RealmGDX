@@ -46,8 +46,10 @@ func _ready() -> void:
 
 ## Adds a source and returns its id. `pos` is in world metres.
 func add(kind: Kind, pos: Vector3, energy_scale := 1.0, tint := Color(0, 0, 0, 0)) -> int:
-	_sources.append({kind = kind, pos = pos, scale = energy_scale, phase = randf() * 100.0, tint = tint})
-	return _sources.size() - 1
+	var idx := _sources.size()
+	var phase := RealmRng.draw_f01(1, idx, RealmRng.STREAM_FIRE_SPREAD, RealmRng.hash_string("light_pool"), 0) * 100.0
+	_sources.append({kind = kind, pos = pos, scale = energy_scale, phase = phase, tint = tint})
+	return idx
 
 
 func set_source_position(id: int, pos: Vector3) -> void:

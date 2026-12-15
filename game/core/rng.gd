@@ -344,6 +344,58 @@ static func pick_from(items: Array, world_seed: int, entity_id: int, stream: int
 	return items[idx]
 
 
+## Deterministic uniform float in [lo, hi) (returns lo when hi <= lo).
+static func draw_float_range(world_seed: int, entity_id: int, stream: int, key: int, n: int, lo: float, hi: float) -> float:
+	if hi <= lo:
+		return lo
+	return lo + draw_f01(world_seed, entity_id, stream, key, n) * (hi - lo)
+
+
+## Lightweight deterministic counter-backed stream cursor for sequential simulation/FX draws.
+## Wraps RealmRng.draw_f01 / draw_int_range / pick_from with zero global or engine RNG state.
+class Cursor extends RefCounted:
+	var world_seed: int = 1
+	var entity_id: int = 0
+	var stream: int = STREAM_SYS_DIAG
+	var key: int = 0
+	var counter: int = 0
+
+	func _init(p_world_seed: int = 1, p_entity_id: int = 0, p_stream: int = STREAM_SYS_DIAG, p_key: int = 0) -> void:
+		world_seed = p_world_seed
+		entity_id = p_entity_id
+		stream = p_stream
+		key = p_key
+		counter = 0
+
+	func reseed(p_world_seed: int, p_entity_id: int = 0, p_stream: int = -1, p_key: int = 0) -> void:
+		world_seed = p_world_seed
+		entity_id = p_entity_id
+		if p_stream >= 0:
+			stream = p_stream
+		key = p_key
+		counter = 0
+
+	func next_f01() -> float:
+		var n := counter
+		counter += 1
+		return RealmRng.draw_f01(world_seed, entity_id, stream, key, n)
+
+	func next_range(lo: float, hi: float) -> float:
+		var n := counter
+		counter += 1
+		return RealmRng.draw_float_range(world_seed, entity_id, stream, key, n, lo, hi)
+
+	func next_int_range(lo: int, hi: int) -> int:
+		var n := counter
+		counter += 1
+		return RealmRng.draw_int_range(world_seed, entity_id, stream, key, n, lo, hi)
+
+	func next_pick(items: Array) -> Variant:
+		var n := counter
+		counter += 1
+		return RealmRng.pick_from(items, world_seed, entity_id, stream, key, n)
+
+
 # ---- Lossless 64-bit integer hex codec & envelope JSON (docs/SAVES.md §2.3) ----
 
 ## Formats a signed 64-bit int as a 16-character unsigned lowercase hex string.

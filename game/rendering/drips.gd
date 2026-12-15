@@ -14,6 +14,7 @@ var _beads: MultiMeshInstance3D
 var _rings: MultiMeshInstance3D
 var _splash: GPUParticles3D
 var _player: Callable
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_TRV_WEATHER, RealmRng.hash_string("drips"))
 
 
 func setup(drips: Array, voxel: float, offset: Vector3, player: Callable) -> void:
@@ -21,8 +22,8 @@ func setup(drips: Array, voxel: float, offset: Vector3, player: Callable) -> voi
 	for d: Dictionary in drips:
 		var top := ((d.top as Vector3) + offset) * voxel
 		var bottom: float = ((d.bottom as float) + offset.y) * voxel
-		_drips.append({top = top - Vector3(0, 0.004, 0), bottom = bottom, state = 0, t = randf_range(0.0, 3.0),
-				period = randf_range(1.8, 5.5), y = top.y, v = 0.0, ring = -1.0})
+		_drips.append({top = top - Vector3(0, 0.004, 0), bottom = bottom, state = 0, t = _rng.next_range(0.0, 3.0),
+				period = _rng.next_range(1.8, 5.5), y = top.y, v = 0.0, ring = -1.0})
 	var bead := SphereMesh.new()
 	bead.radius = 0.006
 	bead.height = 0.016
@@ -94,7 +95,7 @@ func _process(delta: float) -> void:
 			if d.y <= d.bottom:
 				d.state = 0
 				d.t = 0.0
-				d.period = randf_range(2.0, 6.0)
+				d.period = _rng.next_range(2.0, 6.0)
 				d.ring = 0.0
 				_burst(Vector3(top.x, d.bottom + 0.01, top.z))
 			else:
@@ -108,8 +109,8 @@ func _process(delta: float) -> void:
 func _burst(at: Vector3) -> void:
 	landed.emit(at)
 	for i in 4:
-		var a := randf() * TAU
-		var v := Vector3(cos(a) * randf_range(0.15, 0.35), randf_range(0.5, 0.9), sin(a) * randf_range(0.15, 0.35))
+		var a := _rng.next_f01() * TAU
+		var v := Vector3(cos(a) * _rng.next_range(0.15, 0.35), _rng.next_range(0.5, 0.9), sin(a) * _rng.next_range(0.15, 0.35))
 		_splash.emit_particle(Transform3D(Basis(), at), v, Color(1, 1, 1, 1), Color(), GPUParticles3D.EMIT_FLAG_POSITION | GPUParticles3D.EMIT_FLAG_VELOCITY)
 
 

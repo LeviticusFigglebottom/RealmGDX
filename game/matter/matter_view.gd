@@ -34,6 +34,7 @@ var _embers: GPUParticles3D
 var _arcs: Array = []   # [MeshInstance3D, age]
 var _bolts := {}        # bolt id -> MeshInstance3D
 var _time := 0.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MAG_SURGE, RealmRng.hash_string("matter_view"))
 
 
 func _init() -> void:
@@ -217,8 +218,8 @@ func add_arc(from: Vector3, to: Vector3) -> void:
 		side = Vector3.RIGHT
 	for k in n + 1:
 		var t := float(k) / n
-		var jit := 0.0 if k == 0 or k == n else randf_range(-0.08, 0.08)
-		im.surface_add_vertex(from.lerp(to, t) + side * jit + Vector3.UP * randf_range(-0.04, 0.04) * float(k % n != 0))
+		var jit := 0.0 if k == 0 or k == n else _rng.next_range(-0.08, 0.08)
+		im.surface_add_vertex(from.lerp(to, t) + side * jit + Vector3.UP * _rng.next_range(-0.04, 0.04) * float(k % n != 0))
 	im.surface_end()
 	var mi := MeshInstance3D.new()
 	mi.mesh = im

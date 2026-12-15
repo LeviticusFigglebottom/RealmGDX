@@ -29,6 +29,7 @@ var _next := 0
 var _last := {}                        # name -> time last played (throttle)
 var _steps: AudioStreamPlayer
 var _cull_t := 0.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_SYS_DIAG, RealmRng.hash_string("dungeon_audio"))
 
 
 func setup(zones: Array, listener: Callable) -> void:
@@ -86,7 +87,7 @@ func has(name: StringName) -> bool:
 
 func _pick(name: StringName) -> AudioStream:
 	var v: Array = _streams.get(name, [])
-	return v.pick_random() if not v.is_empty() else null
+	return _rng.next_pick(v) as AudioStream if not v.is_empty() else null
 
 
 ## A one-shot at a point. Skipped beyond reach, and repeats of one name are spaced a little.
@@ -105,7 +106,7 @@ func play(name: StringName, at: Vector3, db := 0.0, reach := 18.0, spacing := 0.
 	p.volume_db = db
 	p.unit_size = 2.0
 	p.max_distance = reach
-	p.pitch_scale = randf_range(0.92, 1.08)
+	p.pitch_scale = _rng.next_range(0.92, 1.08)
 	p.play()
 
 
@@ -128,7 +129,7 @@ func loop(name: StringName, at: Vector3, db := 0.0, reach := 14.0, parent: Node3
 		add_child(p)
 		p.global_position = at
 	p.stream_paused = true
-	p.play(randf() * s.get_length())      # not all in step
+	p.play(_rng.next_f01() * s.get_length())      # not all in step
 	p.stream_paused = true
 	_loops.append({player = p, range = reach})
 
@@ -140,7 +141,7 @@ func step(surface: StringName, db := 0.0) -> void:
 		return
 	_steps.stream = s
 	_steps.volume_db = db - 4.0
-	_steps.pitch_scale = randf_range(0.9, 1.1)
+	_steps.pitch_scale = _rng.next_range(0.9, 1.1)
 	_steps.play()
 
 
@@ -151,7 +152,7 @@ func land(surface: StringName) -> void:
 	if s:
 		_steps.stream = s
 		_steps.volume_db = -2.0
-		_steps.pitch_scale = randf_range(0.95, 1.05)
+		_steps.pitch_scale = _rng.next_range(0.95, 1.05)
 		_steps.play()
 
 

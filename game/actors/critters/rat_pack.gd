@@ -20,6 +20,7 @@ signal noise(kind: StringName, at: Vector3)
 var _world: CritterWorld
 var _rats: Array[Dictionary] = []
 var _t := 0.0
+var _rng := RealmRng.Cursor.new(1, 0, RealmRng.STREAM_MON_BESTIARY, RealmRng.hash_string("rat_pack"))
 
 
 func setup(world: CritterWorld, spawns: Array) -> void:
@@ -35,7 +36,7 @@ func setup(world: CritterWorld, spawns: Array) -> void:
 		if fy > -1000:
 			pos.y = fy
 		_rats.append({rig = rig, pos = pos, home = pos, heading = atan2(f.x, f.z), turn = 0.0,
-				mode = Mode.PAUSE, timer = randf_range(0.5, 3.0), speed = 0.0, phase = randf() * TAU,
+				mode = Mode.PAUSE, timer = _rng.next_range(0.5, 3.0), speed = 0.0, phase = _rng.next_f01() * TAU,
 				hand = -1.0 if i % 2 == 0 else 1.0, look = 0.0, seed = float(i) * 7.31})
 		_pose(_rats[i], 0.0)
 
@@ -65,33 +66,33 @@ func _think(r: Dictionary, pv: Vector3, delta: float) -> void:
 		# Bolt away from the player, angled toward the nearer wall side.
 		r.mode = Mode.BOLT
 		noise.emit(&"rat_skitter", _world.to_scene(r.pos))
-		if randf() < 0.6:
+		if _rng.next_f01() < 0.6:
 			noise.emit(&"rat_squeak", _world.to_scene(r.pos))
-		r.heading = atan2(-to_player.x, -to_player.y) + randf_range(-0.5, 0.5)
-		r.timer = randf_range(1.2, 2.2)
+		r.heading = atan2(-to_player.x, -to_player.y) + _rng.next_range(-0.5, 0.5)
+		r.timer = _rng.next_range(1.2, 2.2)
 		return
 	if r.timer > 0.0:
 		return
 	match r.mode:
 		Mode.BOLT:
 			r.mode = Mode.FREEZE
-			r.timer = randf_range(2.0, 4.0)
+			r.timer = _rng.next_range(2.0, 4.0)
 		Mode.TROT:
-			var roll := randf()
+			var roll := _rng.next_f01()
 			r.mode = Mode.SNIFF if roll < 0.5 else (Mode.WASH if roll < 0.65 else Mode.PAUSE)
-			if r.mode == Mode.SNIFF and randf() < 0.4:
+			if r.mode == Mode.SNIFF and _rng.next_f01() < 0.4:
 				noise.emit(&"rat_sniff", _world.to_scene(r.pos))
-			r.timer = randf_range(0.8, 2.6)
+			r.timer = _rng.next_range(0.8, 2.6)
 		_:
 			if close:
 				r.timer = 0.5                               # still watched: stay frozen
 				return
 			r.mode = Mode.TROT
-			r.timer = randf_range(0.5, 1.8)
-			r.heading += randf_range(-1.2, 1.2)
+			r.timer = _rng.next_range(0.5, 1.8)
+			r.heading += _rng.next_range(-1.2, 1.2)
 			var home := Vector2(r.home.x - r.pos.x, r.home.z - r.pos.z)
 			if home.length() > HOME_RADIUS * 0.6:
-				r.heading = atan2(home.x, home.y) + randf_range(-0.6, 0.6)
+				r.heading = atan2(home.x, home.y) + _rng.next_range(-0.6, 0.6)
 
 
 func _move(r: Dictionary, delta: float) -> void:
@@ -120,7 +121,7 @@ func _move(r: Dictionary, delta: float) -> void:
 				r.pos.y = move_toward(r.pos.y, nfy, delta * 30.0)
 				break
 		# Blocked: turn away from the wall (the way it keeps its wall).
-		var t: float = -r.hand * randf_range(0.6, 1.4)
+		var t: float = -r.hand * _rng.next_range(0.6, 1.4)
 		r.heading += t
 		turned += t
 	var home := Vector2(r.home.x - r.pos.x, r.home.z - r.pos.z)
