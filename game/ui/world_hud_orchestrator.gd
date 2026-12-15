@@ -2157,8 +2157,7 @@ func enter_photo_mode(anchor_override: Variant = null, opts: Dictionary = {}) ->
 		_photo_ctrl_touched = false
 
 	if not DisplayServer.get_name().to_lower().contains("headless"):
-		_photo_prev_mouse_mode = Input.mouse_mode
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"photo", true, player_slot)
 
 	_hide_photo_parent_huds()
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
@@ -2215,9 +2214,7 @@ func _on_photo_mode_toggled(sl: int, active_now: bool) -> void:
 			if pctrl != null and is_instance_valid(pctrl) and not is_any_modal_open():
 				pctrl.set("input_enabled", _photo_prev_ctrl_enabled)
 			_photo_ctrl_touched = false
-		if not DisplayServer.get_name().to_lower().contains("headless") and not is_any_modal_open():
-			if _photo_prev_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.hold(self, &"photo", false, player_slot)
 	_sync_suppression()
 	photo_mode_toggled.emit(player_slot, active_now)
 
@@ -2268,14 +2265,9 @@ func _on_dev_console_toggled(open_now: bool) -> void:
 
 
 func _sync_console_mouse_mode(open_now: bool) -> void:
-	if not manage_mouse_mode or DisplayServer.get_name().to_lower().contains("headless"):
+	if not manage_mouse_mode:
 		return
-	if open_now:
-		_prev_console_mouse_mode = Input.mouse_mode
-		if _prev_console_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif not is_any_modal_open() and _prev_console_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = _prev_console_mouse_mode
+	MouseCaptureOwner.hold(self, &"console", open_now, player_slot)
 
 
 func _sync_suppression() -> void:

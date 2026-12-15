@@ -1,0 +1,835 @@
+class_name ValleyResidents
+extends Node3D
+## Belorgard's people living their day (AI spec 2): each named resident is where ResidentScheduleTable says they are,
+## walks there over the ground (TownNav), takes a seat or a work anchor (BelorgardPlaces) and runs a pose loop that
+## shows what they are doing (ResidentPoses). Sleeping and indoor residents are simulated but not drawn (tier C).
+##
+## Draw cost (AI spec 6, BASELINE.md section 5): a drawn person is one CrowdRig mesh. Only the nearest
+## SHADOW_CASTERS people cast a shadow; everybody past TIER_A_M is posed at 10 Hz; nobody past TIER_B_M is drawn.
+
+const TIER_A := 0
+const TIER_B := 1
+const TIER_C := 2
+const TIER_A_M := 40.0
+const TIER_B_M := 120.0
+const TIER_HYST_M := 5.0
+const TIER_A_CAP := 12
+const TIER_B_CAP := 24
+const SHADOW_CASTERS := 5
+const MAX_LIT_LANTERNS := 2
+const SEAT_ARRIVE_M := 0.45
+const ARRIVE_M := 0.18
+const MAKE_WAY_M := 1.25
+const HEAD_LOOK_M := 6.0
+const HEAD_YAW_MAX := deg_to_rad(70.0)
+const HEAD_SLEW := 4.0
+const RIG_BUILDS_PER_TICK := 1
+const WALK_SPEED := {"child": 1.25, "youth": 1.52, "adult": 1.44, "elder": 1.18}
+
+const PH_INDOORS := &"indoors"
+const PH_WALK := &"walk"
+const PH_AT := &"at"
+const PH_AWAY := &"away"
+
+
+class Agent extends RefCounted:
+	var person: Dictionary
+	var key := ""
+	var speaker := ""
+	var eid := 0
+	var age := "adult"
+	var pos := Vector3.ZERO
+	var yaw := 0.0
+	var zone := ""
+	var activity := ""
+	var act: Dictionary = {}
+	var phase: StringName = &"indoors"
+	var final_phase: StringName = &"at"
+	var path := PackedVector2Array()
+	var path_i := 0
+	var target := Vector2.ZERO
+	var target_yaw := 0.0
+	var face_yaw_set := false
+	var seat_id := ""
+	var seated := false
+	var pose_kind: StringName = &""
+	var prop: StringName = &""
+	var prop_l: StringName = &""
+	var held_r: StringName = &""
+	var held_l: StringName = &""
+	var slot_key := ""            # the anchor slot this agent holds
+	var cycle_main := true        # at the main anchor (false: at the cycle / alt anchor)
+	var dwell_t := 0.0
+	var loop_i := 0
+	var loop_wait := 0.0
+	var row := []
+	var row_end := 1
+	var t := 0.0
+	var speed_now := 0.0
+	var tier := 2
+	var drawn := false
+	var rig: CrowdRig = null
+	var anim: RigAnimator = null
+	var look: NpcLook = null
+	var lantern_light: OmniLight3D = null
+	var head_yaw := 0.0
+	var look_hold := 0.0
+	var look_cool := 0.0
+	var pose_accum := 0.0
+	var near_last := false
+	var bark_t := 0.0
+	var draws := 0
+	var hidden_as_duelist := false
+
+
+var clock: ValleyClock = null
+var places: BelorgardPlaces = null
+var nav: TownNav = null
+var table: ResidentScheduleTable = null
+var gate: AmbientBarkGate = null
+var world: Object = null
+var world_seed := 1
+var visuals := true
+var culture: StringName = &"hearthfolk"
+## Set by the director when a combat encounter stands Ser Aldric on his post: the resident is then not drawn there.
+var duelist_proxy := false
+
+var agents: Array[Agent] = []
+var by_key: Dictionary = {}
+var counts := {"drawn": 0, "tier_a": 0, "tier_b": 0, "tier_c": 0, "shadow": 0, "lanterns": 0, "indoors": 0, "walking": 0, "seated": 0}
+
+var _style: RigStyle = null
+var _mat: Material = null
+var _glow: Material = null
+var _rig_root: Node3D = null
+var _furniture: MeshInstance3D = null
+var _slots: Dictionary = {}       # "zone:anchor:idx" -> agent key
+var _tier_t := 0.0
+var _last_minute := -1
+var _plan_t := 0.0
+var _torn_down := false
+
+
+func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
+		p_gate: AmbientBarkGate, opts: Dictionary = {}) -> void:
+	world = p_world if (p_world != null and is_instance_valid(p_world)) else null
+	clock = p_clock
+	places = p_places
+	nav = p_nav
+	table = p_table
+	gate = p_gate
+	world_seed = int(opts.get("world_seed", table.world_seed))
+	visuals = bool(opts.get("visuals", true))
+	culture = StringName(String(opts.get("culture", "hearthfolk")))
+	_mat = opts.get("npc_mat", null) as Material
+	_glow = opts.get("npc_glow", null) as Material
+	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
+	_rig_root = Node3D.new()
+	_rig_root.name = "Residents"
+	add_child(_rig_root)
+	if visuals:
+		_build_furniture()
+	for p: Dictionary in table.people:
+		var a := Agent.new()
+		a.person = p
+		a.key = String(p["key"])
+		a.speaker = String(p["speaker"])
+		a.eid = AiData.key_id(a.key)
+		a.age = String((p.get("look", {}) as Dictionary).get("age_band", "adult"))
+		agents.append(a)
+		by_key[a.key] = a
+	settle()
+
+
+func teardown() -> void:
+	if _torn_down:
+		return
+	_torn_down = true
+	for a: Agent in agents:
+		a.rig = null
+		a.anim = null
+		a.look = null
+		a.lantern_light = null
+	agents.clear()
+	by_key.clear()
+	_slots.clear()
+	for c in get_children():
+		remove_child(c)
+		c.free()
+	_rig_root = null
+	_furniture = null
+	world = null
+	_mat = null
+	_glow = null
+	_style = null
+
+
+func _exit_tree() -> void:
+	teardown()
+
+
+func _build_furniture() -> void:
+	var seat_list: Array = []
+	for sid: String in places.seats.keys():
+		var s: Dictionary = places.seats[sid]
+		seat_list.append({"pos": places.ground(s["pos"] as Vector2), "yaw": float(s["yaw"]), "kind": String(s["kind"])})
+	var table_list: Array = []
+	for zk: String in places.zones.keys():
+		for t_v: Variant in ((places.zones[zk] as Dictionary).get("tables", []) as Array):
+			var t := t_v as Dictionary
+			table_list.append({"pos": places.ground(t["pos"] as Vector2), "yaw": float(t["yaw"]), "size": t["size"]})
+		if zk == "inn_bar":
+			# Marta's serving board by the door (the valley tavern has no bar to stand behind).
+			var bar := places.anchor("inn_bar", "bar")
+			var yaw := float((places.zones[zk] as Dictionary)["yaw"])
+			var back := BelorgardPlaces._to_world(Vector2.ZERO, yaw, Vector2(0.0, -0.75))
+			table_list.append({"pos": places.ground(bar + back), "yaw": yaw, "size": Vector2(1.5, 0.5)})
+	var mesh := AiProps.build_furniture(seat_list, table_list)
+	if mesh == null:
+		return
+	_furniture = MeshInstance3D.new()
+	_furniture.name = "SeatsAndTables"
+	_furniture.mesh = mesh
+	_furniture.material_override = AiProps.material()
+	add_child(_furniture)
+
+
+# ------------------------------------------------------------------ schedule -> plan
+
+## Puts everybody where the schedule has them NOW (new journey, a pinned or jumped clock). No walking.
+func settle() -> void:
+	_slots.clear()
+	for a: Agent in agents:
+		places.release_seat(a.key)
+		a.seat_id = ""
+		a.zone = ""
+		a.activity = ""
+	var minute := clock.minute_of_day()
+	var market := clock.is_market_day()
+	for a: Agent in agents:
+		var plan := table.at_person(a.person, minute, market)
+		_begin(a, plan, true)
+	_last_minute = minute
+	_assign_tiers(_player_points())
+
+
+func _slot_claim(a: Agent, zone: String, anchor: String, count: int, start_at: int = -1) -> int:
+	var old := a.slot_key
+	_slot_release(a)
+	if count <= 0:
+		return 0
+	var start := posmod(a.eid if start_at < 0 else start_at, count)
+	for k in count:
+		var idx := (start + k) % count
+		var sk := "%s:%s:%d" % [zone, anchor, idx]
+		if not _slots.has(sk) and (sk != old or count == 1 or start_at < 0):
+			_slots[sk] = a.key
+			a.slot_key = sk
+			return idx
+	return start
+
+
+func _slot_release(a: Agent) -> void:
+	if a.slot_key != "" and String(_slots.get(a.slot_key, "")) == a.key:
+		_slots.erase(a.slot_key)
+	a.slot_key = ""
+
+
+func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
+	var zone := String(plan.get("zone", "homes"))
+	var activity := String(plan.get("activity", "asleep"))
+	var was_indoors := a.phase == PH_INDOORS or a.phase == PH_AWAY
+	a.zone = zone
+	a.activity = activity
+	a.act = places.activities.get(activity, {}) as Dictionary
+	a.cycle_main = true
+	a.dwell_t = 0.0
+	a.seated = false
+	a.face_yaw_set = false
+	a.row = []
+	a.pose_kind = StringName(String(a.act.get("pose", "")))
+	a.prop = StringName(String(a.act.get("prop", "")))
+	a.prop_l = &""
+	a.final_phase = PH_AT
+	_slot_release(a)
+	places.release_seat(a.key)
+	a.seat_id = ""
+	var home := places.home(String(a.person.get("home", "")))
+	var here := Vector2(a.pos.x, a.pos.z)
+	if was_indoors or (a.pos == Vector3.ZERO and not snap):
+		here = home["door"] as Vector2
+		a.pos = places.ground(here)
+		var out := home["out"] as Vector2
+		a.yaw = atan2(out.x, out.y)
+	var target := here
+	if bool(a.act.get("indoors", false)):
+		target = home["door"] as Vector2
+		a.final_phase = PH_INDOORS
+	elif bool(a.act.get("away", false)):
+		target = places.anchor("crossroads", "caravan_check")
+		a.final_phase = PH_AWAY
+	elif bool(a.act.get("patrol", false)):
+		var posts := places.loop_posts(String(plan.get("loop", a.person.get("patrol_loop", "A"))))
+		if posts.is_empty():
+			posts = PackedVector2Array([places.zone_origin("crossroads")])
+		var best := 0
+		var best_d := INF
+		for i in posts.size():
+			var d := posts[i].distance_to(here)
+			if d < best_d:
+				best_d = d
+				best = i
+		if snap:
+			best = posmod(a.eid + clock.minute_of_day() / 3, posts.size())
+		a.loop_i = best
+		a.loop_wait = 0.0
+		target = posts[best]
+	elif a.act.has("rows"):
+		var n := places.anchor_count(zone, String(a.act["rows"]))
+		a.row = places.anchor_pair(zone, String(a.act["rows"]), _slot_claim(a, zone, String(a.act["rows"]), n))
+		a.row_end = 1
+		target = (a.row[0] as Vector2) if a.row.size() == 2 else places.zone_origin(zone)
+		if snap and a.row.size() == 2:
+			var f := RealmRng.draw_f01(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), 3)
+			target = (a.row[0] as Vector2).lerp(a.row[1] as Vector2, f)
+	elif bool(a.act.get("seat_zone", false)) or String(a.act.get("anchor", "")) == "home_seat":
+		var seat_zone := zone
+		if String(a.act.get("anchor", "")) == "home_seat":
+			seat_zone = "homes:" + String(a.person.get("home", ""))
+		var seat := places.claim_seat(seat_zone, a.key, here if not snap else Vector2.INF)
+		if not seat.is_empty():
+			a.seat_id = String(seat["id"])
+			target = seat["pos"] as Vector2
+			a.target_yaw = float(seat["yaw"])
+			a.face_yaw_set = true
+		else:
+			# Every seat is taken: stand close by (spec 2.4).
+			var sa := String(a.act.get("stand_anchor", "stand"))
+			var cnt := maxi(1, places.anchor_count(zone, sa))
+			target = places.anchor(zone, sa, _slot_claim(a, zone, sa, cnt))
+			a.pose_kind = StringName(String(a.act.get("stand_pose", "idle_look")))
+	elif String(a.act.get("anchor", "")) == "home_door":
+		var side := home["side"] as Vector2
+		var out2 := home["out"] as Vector2
+		var k := int(a.person.get("index", 0))
+		target = (home["door"] as Vector2) + out2 * (1.6 + 0.9 * float(k)) + side * (-1.4 + 2.2 * float(k))
+		a.target_yaw = atan2(out2.x, out2.y)
+		a.face_yaw_set = true
+	else:
+		var an := String(a.act.get("anchor", "stand"))
+		var cnt2 := maxi(1, places.anchor_count(zone, an))
+		var idx := _slot_claim(a, zone, an, cnt2)
+		target = places.anchor(zone, an, idx)
+		if a.act.has("face") and places.has_anchor(zone, String(a.act["face"])):
+			var fp := places.anchor(zone, String(a.act["face"]), idx)
+			if fp.distance_to(target) > 0.05:
+				a.target_yaw = atan2(fp.x - target.x, fp.y - target.y)
+				a.face_yaw_set = true
+	a.target = target
+	if snap:
+		a.pos = places.ground(target)
+		a.path = PackedVector2Array()
+		a.path_i = 0
+		a.phase = a.final_phase
+		if a.face_yaw_set:
+			a.yaw = a.target_yaw
+		a.seated = a.seat_id != "" and a.phase == PH_AT
+		a.t = RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, 7, 0, 0.0, 9.0)
+		a.dwell_t = _dwell(a)
+		a.speed_now = 0.0
+	else:
+		_route(a, target)
+
+
+func _route(a: Agent, target: Vector2) -> void:
+	a.target = target
+	var from := Vector2(a.pos.x, a.pos.z)
+	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
+	a.path_i = 0
+	a.phase = PH_WALK
+	a.seated = false
+
+
+func _dwell(a: Agent) -> float:
+	var d: Variant = a.act.get("dwell_s", [])
+	if d is Array and (d as Array).size() == 2:
+		return RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), int(a.t * 10.0) & 0xFFFF,
+			float(d[0]), float(d[1]))
+	return 12.0
+
+
+# ------------------------------------------------------------------ tick
+
+func _player_points() -> Array:
+	var out: Array = []
+	if world != null:
+		var ps: Variant = world.get(&"players")
+		if ps is Array:
+			for p_v: Variant in (ps as Array):
+				if p_v is Node3D and is_instance_valid(p_v) and (p_v as Node3D).is_inside_tree():
+					out.append((p_v as Node3D).global_position)
+	return out
+
+
+## `players`: Array of Vector3 (every player slot's position). Empty: read them from the world.
+func tick(dt: float, players: Array = []) -> void:
+	if _torn_down or clock == null:
+		return
+	var pts: Array = players if not players.is_empty() else _player_points()
+	if clock.consume_jump():
+		settle()
+	var minute := clock.minute_of_day()
+	_plan_t += dt
+	if minute != _last_minute or _plan_t >= 1.0:
+		_plan_t = 0.0
+		_last_minute = minute
+		var market := clock.is_market_day()
+		for a: Agent in agents:
+			var plan := table.at_person(a.person, minute, market)
+			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
+				_begin(a, plan, false)
+	_tier_t += dt
+	if _tier_t >= 0.5:
+		_tier_t = 0.0
+		_assign_tiers(pts)
+	var builds := RIG_BUILDS_PER_TICK
+	var night := clock.is_night()
+	for a: Agent in agents:
+		_tick_agent(a, dt, pts)
+		if not visuals:
+			continue
+		var want_draw := a.tier != TIER_C and (a.phase == PH_WALK or a.phase == PH_AT) and not a.hidden_as_duelist
+		if want_draw and a.rig == null and builds > 0:
+			builds -= 1
+			_build_rig(a)
+		if a.rig != null:
+			if a.rig.visible != want_draw:
+				a.rig.visible = want_draw
+			a.drawn = want_draw
+			if want_draw:
+				_pose_agent(a, dt, pts, night)
+		else:
+			a.drawn = false
+
+
+func _tick_agent(a: Agent, dt: float, pts: Array) -> void:
+	a.t += dt
+	a.speed_now = 0.0
+	a.hidden_as_duelist = false
+	if a.phase == PH_INDOORS or a.phase == PH_AWAY:
+		return
+	var here := Vector2(a.pos.x, a.pos.z)
+	if a.phase == PH_WALK:
+		if a.path_i >= a.path.size():
+			_arrive(a)
+			return
+		var wp := a.path[a.path_i]
+		var to := wp - here
+		var dist := to.length()
+		var last := a.path_i == a.path.size() - 1
+		var tol := SEAT_ARRIVE_M if (last and a.seat_id != "") else ARRIVE_M
+		var spd := float(WALK_SPEED.get(a.age, 1.44))
+		if a.act.has("speed_mps") and a.final_phase == PH_AT and (a.row.is_empty() or not a.cycle_main):
+			spd = float(a.act["speed_mps"])
+		if dist <= maxf(tol, spd * dt):
+			a.pos = places.ground(wp)
+			a.path_i += 1
+			if a.path_i >= a.path.size():
+				_arrive(a)
+			return
+		var dir := to / dist
+		here += dir * spd * dt
+		a.speed_now = spd
+		a.yaw = _turn(a.yaw, atan2(dir.x, dir.y), 8.0 * dt)
+		here = _make_way(here, pts, dt)
+		a.pos = places.ground(here)
+		return
+	# PH_AT: the activity itself.
+	if a.face_yaw_set:
+		a.yaw = _turn(a.yaw, a.target_yaw, 6.0 * dt)
+	if bool(a.act.get("duelist", false)) and duelist_proxy:
+		a.hidden_as_duelist = true
+	if a.seat_id == "":
+		var pushed := _make_way(here, pts, dt)
+		if pushed.distance_to(here) > 0.0005:
+			a.pos = places.ground(pushed)
+		elif here.distance_to(a.target) > 0.6 and not bool(a.act.get("patrol", false)) and a.row.is_empty():
+			_route(a, a.target)      # stepped aside for someone: walk back
+			return
+	if bool(a.act.get("patrol", false)):
+		a.loop_wait -= dt
+		if a.loop_wait <= 0.0:
+			var posts := places.loop_posts(String(a.person.get("patrol_loop", "A")))
+			if posts.size() >= 2:
+				a.loop_i = (a.loop_i + 1) % posts.size()
+				_route(a, posts[a.loop_i])
+		return
+	if a.row.size() == 2:
+		a.dwell_t -= dt
+		if a.dwell_t <= 0.0:
+			a.cycle_main = false
+			a.row_end = 1 - a.row_end
+			_route(a, a.row[a.row_end] as Vector2)
+		return
+	var cyc := String(a.act.get("cycle", ""))
+	var alt := String(a.act.get("alt_anchor", ""))
+	if cyc == "" and alt == "":
+		return
+	a.dwell_t -= dt
+	if a.dwell_t > 0.0:
+		return
+	var main_an := String(a.act.get("anchor", "stand"))
+	var an := main_an
+	if alt != "":
+		a.cycle_main = not a.cycle_main
+		an = main_an if a.cycle_main else alt
+	elif cyc != main_an:
+		a.cycle_main = not a.cycle_main
+		an = main_an if a.cycle_main else cyc
+	var cnt := maxi(1, places.anchor_count(a.zone, an))
+	var start := RealmRng.draw_int_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), int(a.t) & 0xFFFF, 0, cnt - 1)
+	var idx := _slot_claim(a, a.zone, an, cnt, start)
+	a.face_yaw_set = false
+	if alt != "" and not a.cycle_main:
+		a.pose_kind = StringName(String(a.act.get("alt_pose", a.act.get("pose", ""))))
+		a.prop = StringName(String(a.act.get("alt_prop", "")))
+	else:
+		a.pose_kind = StringName(String(a.act.get("pose", "")))
+		a.prop = StringName(String(a.act.get("prop", "")))
+	var tp := places.anchor(a.zone, an, idx)
+	if a.cycle_main and a.act.has("face") and places.has_anchor(a.zone, String(a.act["face"])):
+		var fp := places.anchor(a.zone, String(a.act["face"]), idx)
+		if fp.distance_to(tp) > 0.05:
+			a.target_yaw = atan2(fp.x - tp.x, fp.y - tp.y)
+			a.face_yaw_set = true
+	_route(a, tp)
+
+
+func _arrive(a: Agent) -> void:
+	a.path = PackedVector2Array()
+	a.path_i = 0
+	a.speed_now = 0.0
+	if a.final_phase == PH_INDOORS or a.final_phase == PH_AWAY:
+		a.phase = a.final_phase
+		return
+	a.phase = PH_AT
+	if a.seat_id != "":
+		a.seated = true
+		var s: Dictionary = places.seats[a.seat_id]
+		a.pos = places.ground(s["pos"] as Vector2)
+	if bool(a.act.get("patrol", false)):
+		a.loop_wait = float(a.act.get("post_wait_s", 8.0))
+		# Turn to the road (the crossroads) while standing at a post.
+		var c := places.zone_origin("crossroads")
+		a.target_yaw = atan2(c.x - a.pos.x, c.y - a.pos.z)
+		a.face_yaw_set = Vector2(a.pos.x, a.pos.z).distance_to(c) > 1.0
+		return
+	if a.row.size() == 2:
+		var ep: Variant = a.act.get("end_pause_s", [4, 8])
+		a.dwell_t = RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), int(a.t) & 0xFFFF,
+			float(ep[0]), float(ep[1]))
+		return
+	a.dwell_t = _dwell(a) if (a.cycle_main or not a.act.has("alt_anchor")) else float(a.act.get("alt_dwell_s", 3.5))
+
+
+static func _turn(from: float, to: float, max_step: float) -> float:
+	var d := wrapf(to - from, -PI, PI)
+	return from + clampf(d, -max_step, max_step)
+
+
+## Steps aside for any player closer than 1.25 m (spec 2.7), every player slot.
+func _make_way(here: Vector2, pts: Array, dt: float) -> Vector2:
+	for p_v: Variant in pts:
+		var p := p_v as Vector3
+		var d := here - Vector2(p.x, p.z)
+		var dist := d.length()
+		if dist < MAKE_WAY_M:
+			var away := d / dist if dist > 0.01 else Vector2(1, 0)
+			here += away * minf((MAKE_WAY_M - dist), 2.2 * dt)
+	return here
+
+
+# ------------------------------------------------------------------ tiers
+
+func _assign_tiers(pts: Array) -> void:
+	var order: Array = []
+	for a: Agent in agents:
+		var d := INF
+		for p_v: Variant in pts:
+			d = minf(d, Vector2(a.pos.x - (p_v as Vector3).x, a.pos.z - (p_v as Vector3).z).length())
+		if pts.is_empty():
+			d = 0.0
+		order.append([d, a])
+	order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+	var n_a := 0
+	var n_b := 0
+	var n_shadow := 0
+	var n_lantern := 0
+	var c := {"drawn": 0, "tier_a": 0, "tier_b": 0, "tier_c": 0, "shadow": 0, "lanterns": 0, "indoors": 0, "walking": 0, "seated": 0}
+	for pair: Array in order:
+		var d := float(pair[0])
+		var a: Agent = pair[1]
+		var outdoors := a.phase == PH_WALK or a.phase == PH_AT
+		var tier := TIER_C
+		if outdoors:
+			var a_lim := TIER_A_M + (TIER_HYST_M if a.tier == TIER_A else 0.0)
+			var b_lim := TIER_B_M + (TIER_HYST_M if a.tier != TIER_C else 0.0)
+			if d <= a_lim and n_a < TIER_A_CAP:
+				tier = TIER_A
+				n_a += 1
+			elif d <= b_lim and n_b < TIER_B_CAP:
+				tier = TIER_B
+				n_b += 1
+		a.tier = tier
+		if not outdoors:
+			c["indoors"] += 1
+		if tier == TIER_A:
+			c["tier_a"] += 1
+		elif tier == TIER_B:
+			c["tier_b"] += 1
+		else:
+			c["tier_c"] += 1
+		if a.phase == PH_WALK:
+			c["walking"] += 1
+		if a.seated:
+			c["seated"] += 1
+		if a.rig != null:
+			var casts := tier == TIER_A and n_shadow < SHADOW_CASTERS and not a.hidden_as_duelist
+			if casts:
+				n_shadow += 1
+			a.rig.set_casts_shadow(casts)
+			if a.lantern_light != null:
+				var lit := a.held_l == &"lantern" and tier != TIER_C and n_lantern < MAX_LIT_LANTERNS
+				a.lantern_light.visible = lit
+				if lit:
+					n_lantern += 1
+		if tier != TIER_C and not a.hidden_as_duelist:
+			c["drawn"] += 1
+	c["shadow"] = n_shadow
+	c["lanterns"] = n_lantern
+	counts = c
+
+
+# ------------------------------------------------------------------ bodies
+
+func _build_rig(a: Agent) -> void:
+	var lk: Dictionary = a.person.get("look", {}) as Dictionary
+	var p_seed := world_seed * 7919 + (a.eid & 0xFFFFFF)
+	a.look = NpcAssembler.look_for({
+		person_seed = p_seed,
+		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
+		culture = culture,
+		role = StringName(String(lk.get("role", "commoner"))),
+		wealth = StringName(String(lk.get("wealth", "common"))),
+		sex = StringName(String(lk.get("sex", "m"))),
+		age_band = StringName(String(lk.get("age_band", "adult"))),
+	}, {culture = culture, wealth = StringName(String(lk.get("wealth", "common"))), variety = 1.0, gore = "off"})
+	if _mat == null:
+		var sm := ShaderMaterial.new()
+		sm.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
+		sm.set_shader_parameter(&"conditions", 0.0)
+		sm.set_shader_parameter(&"sky_occlusion", 0.0)
+		_mat = sm
+	if _glow == null:
+		var gm := ShaderMaterial.new()
+		gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
+		_glow = gm
+	var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(a.look), _mat, _glow)
+	if rig == null:
+		return
+	rig.name = "Resident_" + a.key
+	rig.set_meta(&"resident_key", a.key)
+	rig.set_meta(&"speaker", a.speaker)
+	_rig_root.add_child(rig)
+	rig.position = a.pos
+	rig.rotation.y = a.yaw
+	a.rig = rig
+	a.anim = RigAnimator.new(_style)
+	a.anim.on_floor = true
+	a.anim.ready = false
+	a.held_r = &""
+	a.held_l = &""
+
+
+func _sync_props(a: Agent, night: bool) -> void:
+	var want_r := a.prop
+	var want_l := a.prop_l
+	if bool(a.act.get("patrol", false)) and night:
+		want_l = StringName(String(a.act.get("night_prop", "lantern")))
+	if a.phase == PH_WALK and not (a.prop in [&"spear", &"sack", &"tankard", &"hoe", &"ledger"]):
+		want_r = &""         # tools are for the work spot; a hammer is not carried through the square
+	if a.prop == &"ledger":
+		want_l = &"ledger"
+		want_r = &""
+	if want_r != a.held_r:
+		a.rig.hold(&"weapon_r", AiProps.make_prop(want_r) if want_r != &"" else null)
+		a.held_r = want_r
+	if want_l != a.held_l:
+		a.rig.hold(&"weapon_l", AiProps.make_prop(want_l) if want_l != &"" else null)
+		a.held_l = want_l
+		a.lantern_light = null
+		if want_l == &"lantern":
+			var item := a.rig.held(&"weapon_l")
+			if item != null:
+				var light := OmniLight3D.new()
+				light.name = "LanternLight"
+				light.light_color = Color(1.0, 0.76, 0.42)
+				light.light_energy = 1.7
+				light.omni_range = 7.5
+				light.shadow_enabled = false
+				light.position = Vector3(0.0, -5.5 / 16.0, 1.0 / 16.0)
+				light.visible = false
+				item.add_child(light)
+				a.lantern_light = light
+
+
+func _pose_agent(a: Agent, dt: float, pts: Array, night: bool) -> void:
+	a.rig.position = a.pos
+	a.rig.rotation.y = a.yaw
+	# Tier B is posed at 10 Hz; the body still moves every frame.
+	a.pose_accum += dt
+	if a.tier == TIER_B and a.pose_accum < 0.1:
+		return
+	var pdt := a.pose_accum
+	a.pose_accum = 0.0
+	_sync_props(a, night)
+	var sitting := a.seated and a.phase == PH_AT
+	a.anim.speed = a.speed_now
+	a.anim.local_vel = Vector3(0.0, 0.0, a.speed_now)
+	a.anim.sit = &"sit" if sitting else &""
+	var pose := a.anim.evaluate(pdt)
+	pose = NpcAssembler.apply_posture(pose, a.look, sitting, 7.0)
+	var kind := a.pose_kind
+	if a.phase == PH_WALK:
+		kind = &""
+		if a.held_r == &"spear":
+			kind = &"patrol"
+		elif a.held_r in [&"sack", &"tankard"]:
+			kind = &"carry"
+		elif a.act.has("rows") and not a.cycle_main:
+			kind = &"hoe"
+		elif String(a.act.get("pose", "")) == "run_play":
+			kind = &"run_play"
+	elif kind == &"sit":
+		kind = &""
+	ResidentPoses.apply(pose, kind, a.t, a.rig.leg_drop_m)
+	if a.held_l == &"lantern":
+		ResidentPoses.apply(pose, &"lantern", a.t)
+	_head_look(a, pose, pdt, pts)
+	a.rig.set_pose(pose)
+	a.draws += 1
+
+
+## Head only, not the body (spec 2.7): a player within 6 m and inside the front 120 degrees is looked at for a moment.
+func _head_look(a: Agent, pose: Dictionary, dt: float, pts: Array) -> void:
+	a.look_cool = maxf(0.0, a.look_cool - dt)
+	var want := 0.0
+	var found := false
+	if a.tier == TIER_A and a.look_cool <= 0.0 and a.pose_kind != &"kneel":
+		for p_v: Variant in pts:
+			var p := p_v as Vector3
+			var to := Vector2(p.x - a.pos.x, p.z - a.pos.z)
+			var dist := to.length()
+			if dist > HEAD_LOOK_M or dist < 0.3:
+				continue
+			var rel := wrapf(atan2(to.x, to.y) - a.yaw, -PI, PI)
+			if absf(rel) <= deg_to_rad(60.0) or a.look_hold > 0.0:
+				want = clampf(rel, -HEAD_YAW_MAX, HEAD_YAW_MAX)
+				found = true
+				break
+	if found:
+		if a.look_hold <= 0.0:
+			a.look_hold = RealmRng.draw_float_range(world_seed, a.eid, RealmRng.STREAM_PPL_SCHEDULE, clock.minute_of_day(), 11, 1.5, 3.0)
+		a.look_hold -= dt
+		if a.look_hold <= 0.0:
+			a.look_cool = 8.0
+	else:
+		a.look_hold = 0.0
+	a.head_yaw = _turn(a.head_yaw, want, HEAD_SLEW * dt)
+	a.head_yaw = clampf(a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX)
+	if absf(a.head_yaw) > 0.001:
+		var h: Vector3 = pose.get(&"head", Vector3.ZERO)
+		pose[&"head"] = Vector3(h.x, clampf(h.y + a.head_yaw, -HEAD_YAW_MAX, HEAD_YAW_MAX), h.z)
+
+
+# ------------------------------------------------------------------ barks
+
+## Lets nearby people speak through the gate: a greeting when a player comes within 3 m (chance 0.30), a hawker's
+## call, a watch line. `listener` is one player slot's position and facing.
+func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> void:
+	if gate == null:
+		return
+	var rules := gate.rules()
+	var pass_r: Dictionary = rules.get("player_pass", {}) as Dictionary
+	var hawk_r: Dictionary = rules.get("hawker", {}) as Dictionary
+	var idle_r: Dictionary = rules.get("idle_role", {}) as Dictionary
+	var minute := clock.minute_of_day()
+	for a: Agent in agents:
+		if a.phase != PH_AT and a.phase != PH_WALK:
+			a.near_last = false
+			continue
+		var d := Vector2(a.pos.x - listener_pos.x, a.pos.z - listener_pos.z).length()
+		var near := d <= float(pass_r.get("range_m", 3.0))
+		var fire := false
+		if near and not a.near_last:
+			fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, int(a.t) & 0xFFFF, float(pass_r.get("chance", 0.3)))
+		a.near_last = near
+		a.bark_t += dt
+		if not fire:
+			var is_hawker := a.activity == "stall_front"
+			var rule: Dictionary = hawk_r if is_hawker else idle_r
+			if a.bark_t >= float(rule.get("every_s", 12.0)) and d <= float(rule.get("range_m", 8.0)):
+				a.bark_t = 0.0
+				fire = RealmRng.draw_chance(world_seed, a.eid, RealmRng.STREAM_CNT_TEXT, minute, (int(a.t) & 0xFFFF) + 7, float(rule.get("chance", 0.12)))
+		if fire:
+			var line := gate.pick_line(a.speaker, a.activity, clock.hour_f(), a.eid)
+			if line != "":
+				gate.say(a.speaker, line, {
+					"speaker_pos": a.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
+					"priority": AmbientBarkGate.PRIORITY_BARK,
+				})
+
+
+# ------------------------------------------------------------------ queries (tests, director, captures)
+
+func agent(key: String) -> Agent:
+	return by_key.get(key, null) as Agent
+
+
+func is_duelist_on_post() -> bool:
+	for a: Agent in agents:
+		if bool(a.act.get("duelist", false)) and a.phase == PH_AT:
+			return true
+	return false
+
+
+## The vendor a shop bark should be credited to: a resident working a stall, nearest to `at`.
+func nearest_working_name(at: Vector3, activities: Array = ["stall_front", "closing_stall"]) -> String:
+	var best := ""
+	var best_d := INF
+	for a: Agent in agents:
+		if a.phase == PH_AT and a.activity in activities:
+			var d := a.pos.distance_to(at)
+			if d < best_d:
+				best_d = d
+				best = a.speaker
+	return best
+
+
+func roster() -> Array:
+	var out: Array = []
+	for a: Agent in agents:
+		out.append({
+			"key": a.key, "name": a.speaker, "zone": a.zone, "activity": a.activity, "phase": String(a.phase),
+			"pos": a.pos, "target": a.target, "seat": a.seat_id, "seated": a.seated, "tier": a.tier, "drawn": a.drawn,
+			"pose": String(a.pose_kind), "prop": String(a.held_r), "prop_l": String(a.held_l),
+		})
+	return out
+
+
+func drawn_mesh_count() -> int:
+	var n := 0
+	for a: Agent in agents:
+		if a.rig != null and a.rig.visible:
+			n += 1 + (1 if a.held_r != &"" else 0) + (1 if a.held_l != &"" else 0)
+	return n + (1 if _furniture != null else 0)

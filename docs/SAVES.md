@@ -391,6 +391,10 @@ folders) to a chunk.
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/draw_call_calibration.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/dump_valley_info.gd` | `none:tooling` | - | |
+| `game/tools/visual_audit/route_perf.gd` | `none:tooling` | - | |
 | `game/tools/walkability.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/hash_check.gd` | `none:tooling` | - | |
 | `spikes/chronicle_view/main.gd` | `none:tooling` | - | captures |

@@ -3,7 +3,7 @@ extends Node
 ## Unified RealmGDX game launcher and scene router (docs/INTEGRATION_PLAN.md Step 4f).
 ##
 ## Lifecycle:
-##   1. Initializes per-slot `ClientPrefsStore` (35 prefs) and `InputBinder` (79 canonical InputMap actions)
+##   1. Initializes per-slot `ClientPrefsStore` (35 prefs) and `InputBinder` (122 canonical InputMap actions)
 ##      strictly parameterized by `slot: int` (ZERO player singletons, ZERO raw KEY_* / RNG).
 ##   2. Boots into `MainMenu` (`res://scenes/menu/main_menu.tscn`) hosted inside a full-rect CanvasLayer,
 ##      wiring `start_world`, `load_world`, and `quit_requested`.
@@ -292,7 +292,7 @@ func _ensure_hosts() -> void:
 		add_child(_menu_canvas)
 
 
-## Idempotently initializes per-slot ClientPrefsStore (35 prefs) and InputBinder (79 actions -> InputMap).
+## Idempotently initializes per-slot ClientPrefsStore (35 prefs) and InputBinder (122 actions -> InputMap).
 func ensure_core_initialized() -> Dictionary:
 	if not InputBinder.is_valid_slot(slot):
 		slot = 0
@@ -313,7 +313,7 @@ func ensure_core_initialized() -> Dictionary:
 			if theme_registry != null and theme_registry.has_pack(active_theme_id):
 				theme_registry.switch_theme(active_theme_id)
 	return {
-		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 35 and input_binder.action_count() == 79,
+		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 35 and input_binder.action_count() == 122,
 		"slot": slot,
 		"action_count": input_binder.action_count() if input_binder != null else 0,
 		"pref_count": prefs_store.pref_count() if prefs_store != null else 0,
@@ -418,7 +418,7 @@ func run_boot_check() -> Dictionary:
 		for rec: Dictionary in input_binder.actions_ordered:
 			if InputMap.has_action(StringName(String(rec["id"]))):
 				mapped_n += 1
-	var input_ok := actions_n == 79 and mapped_n == 79
+	var input_ok := actions_n == 122 and mapped_n == 122
 
 	var prefs_n := prefs_store.pref_count() if prefs_store != null else 0
 	var prefs_ok := prefs_store != null and prefs_n == 35 and prefs_store.per_player_count() == 29 and prefs_store.host_count() == 6
@@ -537,7 +537,7 @@ func enter_menu() -> Dictionary:
 	active_scene_id = SCENE_MENU
 	active_session_config = {}
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.gameplay(self, false)
 	menu_entered.emit(m)
 	return {
 		"ok": true,
@@ -566,7 +566,7 @@ func return_to_menu() -> Dictionary:
 		get_tree().paused = false
 	BarkLabel.set_all_visible(true)
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.gameplay(self, false)
 
 	ensure_core_initialized()
 	# Reload persisted prefs/bindings only if saved to disk so in-memory test state is preserved.

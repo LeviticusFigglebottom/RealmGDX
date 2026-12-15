@@ -338,6 +338,13 @@ func _press_attack(d: StringName) -> void:
 		d = chain[_chain % chain.size()] if not chain.is_empty() else &"right"
 		_chain += 1
 	var cost := CombatRules.attack_stamina(family, d, false, stance)
+	if not fsm.tuning.is_empty():
+		# A profiles.json table is in use: its stamina, behind the 50% gate (spec 4.4 item 2).
+		cost = fsm.tuned_stamina(false)
+		if fsm.state in [ActionFSM.State.IDLE, ActionFSM.State.BLOCK] and not vitals.can_start(cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
+			anim.hit_react(Vector3(0.0, 0.0, -0.2), 0.25)      # the "winded" shake
+			noise.emit(&"winded", global_position)
+			return
 	if fsm.begin_attack(d, true):
 		vitals.spend(cost)
 		_last_attack_clock = _clock
@@ -365,6 +372,7 @@ func _set_stance(s: StringName, instant := false) -> void:
 	stance = s
 	anim.stance = s
 	fsm.speed = float(CombatRules.stance_mods(s).attack_speed) * float(CombatData.weapon_for(family).get("speed", 1.0))
+	fsm.stance_speed = float(CombatRules.stance_mods(s).attack_speed)
 
 
 func _shove() -> void:
@@ -378,12 +386,21 @@ func _shove() -> void:
 func dodge(dir: Vector3) -> bool:
 	if is_down() or yielded or vitals.is_winded():
 		return false
+	var dodge_cost := float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
+	if not fsm.tuning.is_empty():
+		dodge_cost = float(fsm.tuning_shared.get("dodge_stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina)
+		if not vitals.can_start(dodge_cost, float(CombatProfiles.shared_value("stamina_gate_share", 0.5))):
+			return false
 	if not fsm.dodge():
 		return false
-	vitals.spend(float(CombatData.dodge().get("stamina", 18.0)) * float(CombatRules.stance_mods(stance).dodge_stamina))
+	vitals.spend(dodge_cost)
 	if dir.length() < 0.1:
 		dir = -global_transform.basis.z
-	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * 4.2
+	# The hop covers 4.2 x 1.6 x 0.42 / 2 = 1.41 m; a table scales it to its roll or step distance.
+	var dodge_speed := 4.2
+	if fsm.tuned_dodge_distance() > 0.0:
+		dodge_speed = fsm.tuned_dodge_distance() / 0.336
+	_dodge_v = Vector3(dir.x, 0, dir.z).normalized() * dodge_speed
 	var local := global_transform.basis.inverse() * dir
 	anim.hit = Vector3.ZERO
 	noise.emit(&"dodge", global_position)
@@ -406,8 +423,11 @@ func tick(dt: float) -> void:
 	fsm.tick(dt)
 	if fsm.heavy and fsm.is_attack() and _paid_heavy != fsm.swing_id:
 		_paid_heavy = fsm.swing_id      # the heavy surcharge, once per swing
-		var light := CombatRules.attack_stamina(family, fsm.dir, false, stance)
-		vitals.spend(CombatRules.attack_stamina(family, fsm.dir, true, stance) - light)
+		if not fsm.tuning.is_empty():
+			vitals.spend(maxf(0.0, fsm.tuned_stamina(true) - fsm.tuned_stamina(false)))
+		else:
+			var light := CombatRules.attack_stamina(family, fsm.dir, false, stance)
+			vitals.spend(CombatRules.attack_stamina(family, fsm.dir, true, stance) - light)
 	if fsm.hitstop <= 0.0:
 		if _pending_knock != Vector3.ZERO:
 			knock += _pending_knock
@@ -448,6 +468,8 @@ func _move(dt: float) -> void:
 	var busy_slow := 1.0
 	if fsm.state in [ActionFSM.State.WINDUP, ActionFSM.State.ACTIVE]:
 		busy_slow = 0.55 if fsm.heavy else 0.75
+		if fsm.tuned_move_mult() >= 0.0:
+			busy_slow = fsm.tuned_move_mult()      # planted in third person, walking in first (spec 4.1)
 	elif fsm.state in [ActionFSM.State.STAGGER, ActionFSM.State.HITSTUN, ActionFSM.State.DEAD, ActionFSM.State.YIELDED]:
 		busy_slow = 0.0
 	elif fsm.state == ActionFSM.State.DOWNED:

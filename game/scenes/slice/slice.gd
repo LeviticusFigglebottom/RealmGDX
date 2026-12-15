@@ -481,40 +481,7 @@ func set_view(view: StringName) -> void:
 
 
 static func _ensure_slice_actions() -> void:
-	var missing_canonical := false
-	for act: StringName in _SLICE_CANONICAL_ACTIONS:
-		if not InputMap.has_action(act):
-			missing_canonical = true
-			break
-	if missing_canonical:
-		var ib := InputBinder.new(true)
-		for act: StringName in _SLICE_CANONICAL_ACTIONS:
-			if InputMap.has_action(act):
-				continue
-			var def := ib.get_action_def(String(act))
-			if def.is_empty():
-				continue
-			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
-			for kt_v in (def.get("default_keys", []) as Array):
-				var ev := InputBinder.key_token_to_event(String(kt_v))
-				if ev != null:
-					InputMap.action_add_event(act, ev)
-			var gp_ev := InputBinder.gamepad_token_to_event(def.get("gamepad", null))
-			if gp_ev != null:
-				InputMap.action_add_event(act, gp_ev)
-	for act_name: StringName in _SLICE_LOCAL_ACTIONS.keys():
-		if not InputMap.has_action(act_name):
-			InputMap.add_action(act_name)
-			var ev := InputBinder.key_token_to_event(String(_SLICE_LOCAL_ACTIONS[act_name]))
-			if ev != null:
-				InputMap.action_add_event(act_name, ev)
-	for entry: Array in _SLICE_VIEW_BINDINGS:
-		var act_name: StringName = entry[0]
-		if not InputMap.has_action(act_name):
-			InputMap.add_action(act_name)
-			var ev := InputBinder.key_token_to_event(String(entry[1]))
-			if ev != null:
-				InputMap.action_add_event(act_name, ev)
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 
 func _unhandled_input(event: InputEvent) -> void:

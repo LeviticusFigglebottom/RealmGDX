@@ -9,7 +9,7 @@
          HOW_TO_PLAY.txt, PLAY_REALMGDX.bat, MANIFEST.sha256, and sibling data/
          exist, are non-empty, and pass full SHA-256 manifest verification.
       2. Runs `RealmGDX.exe --headless -- --check-boot` and verifies exit 0 plus
-         staged DataRoot, Chronicle, realm_voxel, 79/79 InputMap actions,
+         staged DataRoot, Chronicle, realm_voxel, 122/122 InputMap actions,
          35 ClientPrefs, MainMenu, and all 4 playable worlds from the exported
          .exe + .pck.
       3. Runs headless scene smoke probes (`--headless --quit-after <N> -- --scene <id>`)
@@ -356,7 +356,7 @@ try {
             }
             if ($bl -notmatch "chronicle=ok\b") { $bootProblems.Add("chronicle!=ok") }
             if ($bl -notmatch "realm_voxel=ok\b") { $bootProblems.Add("realm_voxel!=ok") }
-            if ($bl -notmatch "input=79/79\b") { $bootProblems.Add("input!=79/79") }
+            if ($bl -notmatch "input=122/122\b") { $bootProblems.Add("input!=122/122") }
             if ($bl -notmatch "prefs=35\b") { $bootProblems.Add("prefs!=35") }
             if ($bl -notmatch "menu=ok\b") { $bootProblems.Add("menu!=ok") }
             foreach ($w in @("valley", "hamlet", "inn", "dungeon")) {
@@ -368,7 +368,7 @@ try {
 
         if ($bootProblems.Count -eq 0) {
             Add-SmokeResult -Check "exe_check_boot" -Ok $true -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
-                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, 79/79 actions, 35 prefs, MainMenu=ok, 4/4 worlds"
+                -Details "DataRoot=staged, Chronicle=ok, realm_voxel=ok, 122/122 actions, 35 prefs, MainMenu=ok, 4/4 worlds"
         } else {
             Add-SmokeResult -Check "exe_check_boot" -Ok $false -ExitCode $bootRes.ExitCode -Seconds $bootRes.Seconds `
                 -Details ($bootProblems -join "; ")

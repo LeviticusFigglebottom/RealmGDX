@@ -398,6 +398,10 @@ def check(traffic: dict, wild: dict, roads: dict, landmarks: dict, spook: dict, 
         info("W06", f"stags today flee at {stag.get('STAG_WALK_FLEE_RADIUS_M', '?'):g} m walking and "
                     f"{stag.get('STAG_SPRINT_FLEE_RADIUS_M', '?'):g} m sprinting; the spec makes it "
                     f"{red['flee_m']['walk']:g} / {red['flee_m']['sprint']:g} m, and {red['flee_m']['sneak']:g} m sneaking")
+    elif red:
+        # The 16 / 9 m constants are gone from valley_combat_encounters.gd: the stags read this table by gait.
+        info("W06", f"stags flee by gait from this table: {red['flee_m']['sneak']:g} m sneaking, {red['flee_m']['walk']:g} m walking, "
+                    f"{red['flee_m']['run']:g} m running, {red['flee_m']['sprint']:g} m sprinting (the old 9 / 16 m rule is removed)")
     return f
 
 

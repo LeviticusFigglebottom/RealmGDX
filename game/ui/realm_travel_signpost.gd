@@ -193,15 +193,7 @@ func _exit_tree() -> void:
 
 ## Lazily registers canonical `open_travel` InputMap action (F7) with ZERO raw key enums.
 static func ensure_travel_input_action() -> void:
-	if InputMap.has_action(ACTION_OPEN_TRAVEL):
-		return
-	InputMap.add_action(ACTION_OPEN_TRAVEL, InputBinder.DEFAULT_DEADZONE)
-	var kc: Key = OS.find_keycode_from_string(DEFAULT_TRAVEL_HOTKEY_NAME)
-	if kc != 0:
-		var ev := InputEventKey.new()
-		ev.keycode = kc
-		ev.physical_keycode = kc
-		InputMap.action_add_event(ACTION_OPEN_TRAVEL, ev)
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 
 static func is_valid_realm_id(scene_id: String) -> bool:
@@ -467,8 +459,7 @@ func open_overlay(slot_id: int = -1) -> Dictionary:
 	_active_skin_id = resolve_skin_for_scene(current_scene_id)
 
 	if not _overlay_open and DisplayServer.get_name() != "headless":
-		_prev_mouse_mode = Input.mouse_mode
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"travel_signpost", true)
 
 	_overlay_open = true
 	if _pill_panel != null and is_instance_valid(_pill_panel):
@@ -495,8 +486,7 @@ func close_overlay(restore_mouse: bool = true) -> Dictionary:
 		_overlay_panel.visible = false
 	if _pill_panel != null and is_instance_valid(_pill_panel):
 		_pill_panel.visible = show_travel_pill
-	if was_open and restore_mouse and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = _prev_mouse_mode
+	MouseCaptureOwner.hold(self, &"travel_signpost", false)
 	if was_open:
 		overlay_closed.emit(active_slot, current_scene_id)
 	return {

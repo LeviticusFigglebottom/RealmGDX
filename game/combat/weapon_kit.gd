@@ -1,6 +1,6 @@
 class_name WeaponKit
 extends RefCounted
-## Handcrafted PBR medieval weapons & shields bridge for RealmGDX (Phase 6A).
+## Weapons and shields bridge: family numbers, and builders that hand out the voxel gear (VoxelGear).
 ##
 ## A weapon is a Node3D held in a hand socket: the grip at its origin, the blade or haft along +z
 ## (the fist's thumb side), and the striking edge toward -y.
@@ -8,7 +8,7 @@ extends RefCounted
 ##   - "Base" / "Tip" (legacy HitSweeper / RigActor / ViewModel sweep segment)
 ##   - "BaseSocket" / "TipSocket" (Phase 6A WeaponTrailVfx & melee sweep sockets)
 ##   - "GripL" (off-hand left grip point on two-handed / 1.5-handed weapons)
-##   - "Mesh" (primary multi-surface PBR MeshInstance3D)
+##   - "Mesh" (the single-surface voxel MeshInstance3D)
 
 const S := 1.0 / 16.0
 
@@ -39,8 +39,8 @@ const FAMILY_DEFAULT_ARCHETYPE := {
 
 
 ## Backward-compatible weapon builder used by RigActor, ViewModel, and legacy combat tests.
-## Delegates to WeaponMeshFactory for multi-material PBR meshes while preserving exact socket
-## names ("Base", "Tip", "BaseSocket", "TipSocket", "GripL", "Mesh") and hitting dimensions.
+## Delegates to WeaponMeshFactory (voxel gear); the socket names ("Base", "Tip", "BaseSocket", "TipSocket",
+## "GripL", "Mesh") are kept. The materials are ignored: gear uses the one shared rig material.
 static func make(family: StringName, _mat: Material = null, _glow: Material = null) -> Node3D:
 	var fam_str := String(family).strip_edges().to_lower()
 	var arch: String
@@ -57,13 +57,13 @@ static func make(family: StringName, _mat: Material = null, _glow: Material = nu
 	return root
 
 
-## Builds any of the 12 handcrafted PBR weapon archetypes with the chosen material finish tier
+## Builds any of the 12 weapon archetypes in the chosen material tier
 ## ("iron", "steel", "bronze", "silvered", "masterwork_gilt").
 static func make_archetype(archetype: String, material_tier: String = "steel") -> Node3D:
 	return WeaponMeshFactory.build_weapon(archetype, material_tier)
 
 
-## Builds any of the 3 handcrafted PBR off-hand shields ("buckler", "kite_shield", "heater_shield").
+## Builds any of the 3 off-hand shields ("buckler", "kite_shield", "heater_shield").
 static func make_shield(shield_kind: String, material_tier: String = "steel") -> Node3D:
 	return WeaponMeshFactory.build_shield(shield_kind, material_tier)
 

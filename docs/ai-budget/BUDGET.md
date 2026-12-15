@@ -9,9 +9,22 @@ Sources: `docs/AI_BEHAVIOR_AUDIT_SPEC.md` §6, `docs/VOXEL_WORLD_OVERHAUL_SPEC.m
 |---|---:|---|
 | Total frame target (`OVERHAUL_PREWORK.md`) | 350 | 60 FPS 1% lows at 1080p High |
 | Non-character world subtotal (`World §3.6`) | 263 | 167 main + 96 shadow (terrain, town, foliage, vignettes, UI, FX) |
-| **World §3.6 character/mount/cart reserve** | **60** | 40 main + 20 shadow (1.5× shadow factor); preserves full 27-call global headroom |
+| **World §3.6 character/mount/cart reserve** | **60** | 40 main + 20 shadow as written in World §3.6 (a 0.5 shadow call per main call, which no real caster costs: see §1a); preserves full 27-call global headroom |
 | **AI §6.2 target budget** | **80** | Consumes 20 of the 27-call global headroom (7 left) |
 | **Hard ceiling before 350** | **87** | 350 − 263; zero global headroom remaining |
+
+## 1a. Shadow Model: One Call per Casting Mesh per Cascade
+
+A mesh that casts a shadow is drawn once in the main pass and once more in every shadow pass that covers it. At 1080p High the sun has **4 cascades**, so a caster costs up to **1 + 4 = 5 calls**, and **6** beside a shadowed local light. The first version of this tool multiplied the main pass by a flat 1.5; that under-counts every casting mesh by three calls or more. A mesh with shadow casting off costs exactly 1.
+
+| Mesh | Main | Shadow passes | Total |
+|---|---:|---:|---:|
+| Casts no shadow (Tier B person, rabbit and bird batches, props, lantern glow) | 1 | 0 | 1 |
+| Casts, default (4 sun cascades) | 1 | 4 | 5 |
+| Casts, worst case (5 passes) | 1 | 5 | 6 |
+| Old flat model (wrong) | 1 | 0.5 | 1.5 |
+
+The budget therefore limits **who casts**: the hero, the nearest **6** Tier A people, combat enemies, and **1** cart with its mule. Everything else is drawn without a shadow.
 
 ## 2. Humanoid Headcount Capacity by Rig Mode (Tiers A, B, and C)
 
@@ -20,39 +33,75 @@ The table below shows pure humanoid capacity (`fixed_main_calls = 0`, before sub
 
 | Rig (calls/person) | Pass Model | Tier B Mode | World Reserve (60) | AI Target (80) | Hard Ceiling (87) | Spec Caps (12A + 24B) |
 |---:|---|---|---:|---:|---:|---|
-| 15 | Main only (1.0×) | Individual rigs | 4 (4A + 0B) | 5 (5A + 0B) | 5 (5A + 0B) | OVER |
-| 15 | Main only (1.0×) | Baked MultiMesh | 3 A + 24 B | 5 A + 24 B | 5 A + 24 B | OVER |
-| 15 | Main+Shadow (1.5×) | Individual rigs | 2 (2A + 0B) | 3 (3A + 0B) | 3 (3A + 0B) | OVER |
-| 15 | Main+Shadow (1.5×) | Baked MultiMesh | 2 A + 24 B | 3 A + 24 B | 3 A + 24 B | OVER |
-| 7 | Main only (1.0×) | Individual rigs | 8 (8A + 0B) | 11 (11A + 0B) | 12 (12A + 0B) | OVER |
-| 7 | Main only (1.0×) | Baked MultiMesh | 8 A + 24 B | 11 A + 24 B | 12 A + 24 B | Fits 87 |
-| 7 | Main+Shadow (1.5×) | Individual rigs | 5 (5A + 0B) | 7 (7A + 0B) | 8 (8A + 0B) | OVER |
-| 7 | Main+Shadow (1.5×) | Baked MultiMesh | 5 A + 24 B | 7 A + 24 B | 7 A + 24 B | OVER |
-| 1 | Main only (1.0×) | Individual rigs | 60 (12A + 24B) | 80 (12A + 24B) | 87 (12A + 24B) | Fits 60 |
-| 1 | Main only (1.0×) | Baked MultiMesh | 58 A + 24 B | 78 A + 24 B | 85 A + 24 B | Fits 60 |
-| 1 | Main+Shadow (1.5×) | Individual rigs | 40 (12A + 24B) | 53 (12A + 24B) | 58 (12A + 24B) | Fits 60 |
-| 1 | Main+Shadow (1.5×) | Baked MultiMesh | 38 A + 24 B | 51 A + 24 B | 56 A + 24 B | Fits 60 |
+| 15 | Main only (nobody casts) | Individual rigs | 4 (4A + 0B) | 5 (5A + 0B) | 5 (5A + 0B) | OVER |
+| 15 | Main only (nobody casts) | Baked MultiMesh | 3 A + 24 B | 5 A + 24 B | 5 A + 24 B | OVER |
+| 15 | Everyone casts (5× = 1 + 4 cascades) | Individual rigs | 0 (0A + 0B) | 1 (1A + 0B) | 1 (1A + 0B) | OVER |
+| 15 | Everyone casts (5× = 1 + 4 cascades) | Baked MultiMesh | 0 A + 24 B | 0 A + 24 B | 0 A + 24 B | OVER |
+| 15 | Nearest 6 cast (4 cascades) | Individual rigs | 0 (0A + 0B) | 1 (1A + 0B) | 1 (1A + 0B) | OVER |
+| 15 | Nearest 6 cast (4 cascades) | Baked MultiMesh | 0 A + 24 B | 0 A + 24 B | 0 A + 24 B | OVER |
+| 7 | Main only (nobody casts) | Individual rigs | 8 (8A + 0B) | 11 (11A + 0B) | 12 (12A + 0B) | OVER |
+| 7 | Main only (nobody casts) | Baked MultiMesh | 8 A + 24 B | 11 A + 24 B | 12 A + 24 B | Fits 87 |
+| 7 | Everyone casts (5× = 1 + 4 cascades) | Individual rigs | 1 (1A + 0B) | 2 (2A + 0B) | 2 (2A + 0B) | OVER |
+| 7 | Everyone casts (5× = 1 + 4 cascades) | Baked MultiMesh | 1 A + 24 B | 1 A + 24 B | 2 A + 24 B | OVER |
+| 7 | Nearest 6 cast (4 cascades) | Individual rigs | 1 (1A + 0B) | 2 (2A + 0B) | 2 (2A + 0B) | OVER |
+| 7 | Nearest 6 cast (4 cascades) | Baked MultiMesh | 1 A + 24 B | 1 A + 24 B | 2 A + 24 B | OVER |
+| 1 | Main only (nobody casts) | Individual rigs | 60 (12A + 24B) | 80 (12A + 24B) | 87 (12A + 24B) | Fits 60 |
+| 1 | Main only (nobody casts) | Baked MultiMesh | 58 A + 24 B | 78 A + 24 B | 85 A + 24 B | Fits 60 |
+| 1 | Everyone casts (5× = 1 + 4 cascades) | Individual rigs | 12 (12A + 0B) | 16 (12A + 4B) | 17 (12A + 5B) | OVER |
+| 1 | Everyone casts (5× = 1 + 4 cascades) | Baked MultiMesh | 10 A + 24 B | 14 A + 24 B | 15 A + 24 B | Fits 80 |
+| 1 | Nearest 6 cast (4 cascades) | Individual rigs | 36 (12A + 24B) | 56 (12A + 24B) | 63 (12A + 24B) | Fits 60 |
+| 1 | Nearest 6 cast (4 cascades) | Baked MultiMesh | 26 A + 24 B | 46 A + 24 B | 53 A + 24 B | Fits 60 |
 
-### Key Takeaway on the Three Rig Modes
-- **15 calls/person (legacy `VoxelRig`):** 12 Tier A people alone cost **180 main calls** (**270 with 1.5× shadows**). Even inside the 87-call hard ceiling, only **5** humanoids fit on main pass (**3** with shadows).
-- **7 calls/person (valley compaction):** 12 Tier A people alone cost **84 main calls** (**126 with 1.5× shadows**), already past AI's 80-call target. Pair with **Tier B MultiMesh** + lower Tier A cap (**D-8 fallback: Tier A ≤ 8** fits 80 main-only, or **Tier A ≤ 5–6** once 1.5× shadows + carts + wildlife + hero are counted).
-- **1 call/person (Gear `G-1` single-draw rig):** All **12 Tier A + 24 Tier B = 36 humanoids** cost **36 main / 54 with shadows** — fitting inside World §3.6's strict **60-call** character reserve even without Tier B MultiMesh! Pairing **G-1 + Tier B MultiMesh** drops 12A + 24B to **14 main / 21 with shadows**, leaving generous room for 4 carts, 30 wildlife, hero, and lanterns (**40 calls**, **47 calls** of total frame headroom vs 350).
+### Key Takeaway on the Rig Modes
+- **15 calls/person (legacy `VoxelRig`):** 12 Tier A people cost **180 main calls** before any shadow; each one that casts adds **60** more. Saturated caps: **1063** calls.
+- **7 calls/person (valley compaction):** 12 Tier A people cost **84 main calls**; each caster adds **28**. Saturated caps: **509** calls.
+- **1 call/person (single skinned mesh):** 12 Tier A + 24 Tier B = **36 main calls**. If all 36 cast through 4 cascades that is **180** calls, three times the 60-call reserve; the flat 1.5× model claimed 54. With the caster cap the saturated scene costs **86** (main 50 + shadow 36); with Tier B as MultiMesh **64**.
+- **As built (`CrowdRig` people, the hero still on the Gear rig):** saturated caps cost **151** (main 59 + shadow 92). The hero's own rig is the largest single item; a single-draw hero rig is a Gear request.
 
-## 3. Valley Scenarios (Main + 1.5× Shadow Pass, Plus 263 Non-Character World Calls)
+## 3. Valley Scenarios (Main + 4 Shadow Passes on the Casting Meshes, Plus 263 Non-Character World Calls)
 
-| Scenario | Legacy (15) | Compact (7) | Fallback D-8 (7 + B MM) | Gear G-1 (1) | G-1 + B MM |
-|---|---:|---:|---:|---:|---:|
-| Belorgard Market Peak (12:00) | 494 / 757 (OVER) | 234 / 497 (OVER) | 130 / 393 (OVER) | 38 / 301 (OK(60)) | 26 / 289 (OK(60)) |
-| Belorgard Dusk Square (18:00, outdoors) | 269 / 532 (OVER) | 129 / 392 (OVER) | 99 / 362 (OVER) | 23 / 286 (OK(60)) | 21 / 284 (OK(60)) |
-| Sunken Flagon Peak (20:00, indoors) | 315 / 578 (OVER) | 147 / 410 (OVER) | 141 / 404 (OVER) | 21 / 284 (OK(60)) | 23 / 286 (OK(60)) |
-| Belorgard Night Watch (00:00) | 98 / 361 (OVER) | 48 / 311 (OK(60)) | 42 / 305 (OK(60)) | 11 / 274 (OK(60)) | 13 / 276 (OK(60)) |
-| Crossroads Road Traffic Peak (10:00) | 449 / 712 (OVER) | 219 / 482 (OVER) | 127 / 390 (OVER) | 41 / 304 (OK(60)) | 32 / 295 (OK(60)) |
-| Watchtower Bandit Camp Combat | 156 / 419 (OVER) | 76 / 339 (OK(80)) | 57 / 320 (OK(60)) | 15 / 278 (OK(60)) | 15 / 278 (OK(60)) |
-| Deepwood Wolf Pack Combat | 96 / 359 (OVER) | 48 / 311 (OK(60)) | 42 / 305 (OK(60)) | 11 / 274 (OK(60)) | 12 / 275 (OK(60)) |
-| AI §6.1 Caps Fully Saturated (Worst Case) | 901 / 1164 (OVER) | 431 / 694 (OVER) | 171 / 434 (OVER) | 73 / 336 (OK(80)) | 40 / 303 (OK(60)) |
-| Fallback D-8 Caps Saturated (Tier A=8, Tier B=24) | 811 / 1074 (OVER) | 389 / 652 (OVER) | 129 / 392 (OVER) | 67 / 330 (OK(80)) | 34 / 297 (OK(60)) |
+| Scenario | Legacy (15) | Compact (7) | Fallback D-8 (7 + B MM) | Gear G-1 (1) | G-1 + B MM | As built (CrowdRig) |
+|---|---:|---:|---:|---:|---:|---:|
+| Belorgard Market Peak (12:00) | 791 / 1054 (OVER) | 377 / 640 (OVER) | 300 / 563 (OVER) | 62 / 325 (OK(80)) | 54 / 317 (OK(60)) | 133 / 396 (OVER) |
+| Belorgard Dusk Square (18:00, outdoors) | 641 / 904 (OVER) | 307 / 570 (OVER) | 279 / 542 (OVER) | 52 / 315 (OK(60)) | 51 / 314 (OK(60)) | 123 / 386 (OVER) |
+| Sunken Flagon Peak (20:00, indoors) | 630 / 893 (OVER) | 294 / 557 (OVER) | 290 / 553 (OVER) | 42 / 305 (OK(60)) | 43 / 306 (OK(60)) | 112 / 375 (OVER) |
+| Belorgard Night Watch (00:00) | 248 / 511 (OVER) | 118 / 381 (OVER) | 114 / 377 (OVER) | 21 / 284 (OK(60)) | 22 / 285 (OK(60)) | 92 / 355 (OVER) |
+| Crossroads Road Traffic Peak (10:00) | 761 / 1024 (OVER) | 367 / 630 (OVER) | 298 / 561 (OVER) | 64 / 327 (OK(80)) | 58 / 321 (OK(60)) | 129 / 392 (OVER) |
+| Watchtower Bandit Camp Combat | 386 / 649 (OVER) | 188 / 451 (OVER) | 167 / 430 (OVER) | 35 / 298 (OK(60)) | 35 / 298 (OK(60)) | 106 / 369 (OVER) |
+| Deepwood Wolf Pack Combat | 246 / 509 (OVER) | 121 / 384 (OVER) | 117 / 380 (OVER) | 24 / 287 (OK(60)) | 25 / 288 (OK(60)) | 95 / 358 (OVER) |
+| AI §6.1 Caps Fully Saturated (Worst Case) | 1063 / 1326 (OVER) | 509 / 772 (OVER) | 328 / 591 (OVER) | 86 / 349 (TIGHT) | 64 / 327 (OK(80)) | 151 / 414 (OVER) |
+| Fallback D-8 Caps Saturated (Tier A=8, Tier B=24) | 1003 / 1266 (OVER) | 481 / 744 (OVER) | 300 / 563 (OVER) | 82 / 345 (TIGHT) | 60 / 323 (OK(60)) | 147 / 410 (OVER) |
 
 *(Cell format: `AI+hero calls / total frame calls (status)` where `OK(60)` <= World reserve 60, `OK(80)` <= AI cap 80, `TIGHT` <= 350, `OVER` > 350.)*
+
+### As Built: Main and Shadow Split per Scenario
+
+| Scenario | Main | Casting meshes | Shadow calls | Total | Shadow if every mesh cast |
+|---|---:|---:|---:|---:|---:|
+| Belorgard Market Peak (12:00) | 41 | 23 | 92 | 133 | 148 |
+| Belorgard Dusk Square (18:00, outdoors) | 31 | 23 | 92 | 123 | 108 |
+| Sunken Flagon Peak (20:00, indoors) | 28 | 21 | 84 | 112 | 112 |
+| Belorgard Night Watch (00:00) | 24 | 17 | 68 | 92 | 72 |
+| Crossroads Road Traffic Peak (10:00) | 37 | 23 | 92 | 129 | 132 |
+| Watchtower Bandit Camp Combat | 26 | 20 | 80 | 106 | 88 |
+| Deepwood Wolf Pack Combat | 23 | 18 | 72 | 95 | 76 |
+| AI §6.1 Caps Fully Saturated (Worst Case) | 59 | 23 | 92 | 151 | 212 |
+| Fallback D-8 Caps Saturated (Tier A=8, Tier B=24) | 55 | 23 | 92 | 147 | 196 |
+
+### Measured in the Real Game
+
+Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').
+
+| Measurement | Draw calls |
+|---|---:|
+| Square (baseline camera), whole frame | 278 |
+| Square, AI characters hidden | 246 |
+| Square, AI characters (difference) | 32 |
+| Standing in the market stalls, whole frame | 408 |
+| Market stalls, AI characters hidden | 356 |
+| Market stalls, AI characters (difference) | 52 |
+
+AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden.
 
 ## 4. Belorgard Schedule Population Cross-Check (`docs/ai-schedules/golden.json`)
 
@@ -69,11 +118,15 @@ The table below shows pure humanoid capacity (`fixed_main_calls = 0`, before sub
 - **WARNING W04:** Sunken Flagon at 20:00 has 13 residents inside (golden.json), exceeding Tier A cap 12 by 1
 - **WARNING W01:** AI spec 6.2 target (80 calls) exceeds World spec 3.6 character reserve (60 calls) by 20, consuming 20/27 of global headroom (hard ceiling before 350 is 87)
 - **INFO I01:** Tier A alone (main pass, 12 humanoids): 15-call=180, 7-call=84, 1-call G-1=12
-- **WARNING W02:** Legacy 15-call rig blows the 350 budget at saturated caps: AI+hero=901 (frame=1164, over by 814)
-- **WARNING W03:** Valley 7-call compaction without Tier B MultiMesh still exceeds 350 at saturated caps: AI+hero=431 (frame=694, over by 344)
-- **WARNING W05:** Fallback D-8 (7-call Tier A=8 + Tier B MultiMesh) with all 4 carts + 30 wildlife + 2 lanterns + hero = 129 calls (frame=392, exceeds 350 by 42 under 1.5x shadow mult); under main-only or without full 4-cart saturation it fits cleanly, or cap Tier A at 5-6 when shadows are on
-- **INFO I02:** Gear G-1 (1 call/person) saturated caps: AI+hero=73 (frame=336/350, headroom=14); G-1 + Tier B MultiMesh: AI+hero=40 (frame=303/350, headroom=47, fits World spec 3.6 60-call reserve: True)
+- **WARNING W02:** Legacy 15-call rig blows the 350 budget at saturated caps: AI+hero=1063 (frame=1326, over by 976)
+- **WARNING W03:** Valley 7-call compaction without Tier B MultiMesh still exceeds 350 at saturated caps: AI+hero=509 (frame=772, over by 422)
+- **WARNING W05:** Fallback D-8 (7-call Tier A=8 + Tier B MultiMesh) with all 4 carts + 30 wildlife + 2 lanterns + hero = 300 calls (frame=563, exceeds 350 by 213 with 4 shadow passes on 53 casting meshes)
+- **INFO I02:** Gear G-1 (1 call/person) saturated caps: AI+hero=86 (frame=349/350, headroom=1); G-1 + Tier B MultiMesh: AI+hero=64 (frame=327/350, headroom=23, fits World spec 3.6 60-call reserve: False)
+- **WARNING W06:** Shadow cost is per cascade: at 1 call/person the saturated caps cost 50 main + 180 shadow = 230 if every mesh casts through 4 passes (the flat 1.5x model said 75); the 60-call reserve only holds with a caster cap (6 humanoids + hero + 1 cart: 36 shadow calls, total 86)
+- **WARNING W07:** As built (CrowdRig people, 15-call hero rig), saturated caps cost 151 (main 59 + shadow 92): over the 60-call reserve by 91; the hero's own rig is 75 of it
+- **INFO I03:** As built, Belorgard market peak (12:00): main 41 + shadow 92 = 133 AI+hero calls (23 casting meshes x 4 passes); worst case with 5 passes: 156. The hero's rig alone is 75 of that; AI characters alone: 58
+- **INFO I04:** Measured in the real valley (Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').): AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden.
 
 ### Live-Play Counter Calibration (`OVERHAUL_PREWORK.md`)
 1. Measure `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in F3 with 0 NPCs vs 10 NPCs to confirm the actual per-rig delta and whether Forward+ depth prepass doubles opaque counts (`--depth-prepass-mult 2.0`).
-2. If depth prepass doubles opaque calls in F3, re-run `solve --rig-calls 1 --budget 60 --shadow-mult 1.5 --depth-prepass-mult 2.0 --tier-b-multimesh` and adjust World §3.6's 350 ceiling or Tier A cap accordingly.
+2. If depth prepass doubles opaque calls in F3, re-run `solve --rig-calls 1 --budget 60 --shadow-passes 4 --shadow-casters 6 --depth-prepass-mult 2.0 --tier-b-multimesh` and adjust World §3.6's 350 ceiling or Tier A cap accordingly.

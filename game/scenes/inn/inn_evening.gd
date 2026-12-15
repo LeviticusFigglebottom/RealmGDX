@@ -1226,20 +1226,7 @@ func _surface_for_actor(_actor: RigActor, at: Vector3) -> int:
 
 
 static func _ensure_screen_actions() -> void:
-	var extra_keys := {
-		&"open_companions": "KEY_P",
-		&"open_council": "KEY_O",
-		&"open_crime": "KEY_U",
-	}
-	for act: StringName in extra_keys.keys():
-		if not InputMap.has_action(act):
-			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
-			var ev := InputBinder.key_token_to_event(String(extra_keys[act]))
-			if ev != null:
-				InputMap.action_add_event(act, ev)
-	for act_only: StringName in [&"open_market", &"open_crafting"]:
-		if not InputMap.has_action(act_only):
-			InputMap.add_action(act_only, InputBinder.DEFAULT_DEADZONE)
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 
 func _build_local_player() -> void:
@@ -1681,7 +1668,7 @@ func _on_hearth_activity_opened(_sl: int, _station_id: String) -> void:
 	if pc != null:
 		pc.input_enabled = false
 	if not headless_mode():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"station", true)
 	if caption_strip != null:
 		caption_strip.set_suppressed(true)
 	if hud != null:
@@ -1712,8 +1699,7 @@ func _on_hearth_activity_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		if not headless_mode() and not _is_automated_test_run():
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.hold(self, &"station", false)
 	_help_before_activity_modal = false
 
 
@@ -1792,7 +1778,7 @@ func _on_patron_tales_gear_opened(_sl: int, _station_id: String) -> void:
 	if pc != null:
 		pc.input_enabled = false
 	if not headless_mode():
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"tales_gear", true)
 	if caption_strip != null:
 		caption_strip.set_suppressed(true)
 	if hud != null:
@@ -1823,8 +1809,7 @@ func _on_patron_tales_gear_closed(_sl: int, _station_id: String) -> void:
 			if pc != null and is_instance_valid(pc.actor):
 				hud.update_from(pc.actor, 0.0)
 		BarkLabel.set_all_visible(true)
-		if not headless_mode() and not _is_automated_test_run():
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.hold(self, &"tales_gear", false)
 	_help_before_tales_modal = false
 
 
@@ -2061,8 +2046,7 @@ func _process(delta: float) -> void:
 	var activity_open := is_inn_activity_open()
 	var tales_open := is_inn_tales_gear_open()
 	pc.input_enabled = not talking and not pause_open and not world_modal and not activity_open and not tales_open and not bubble.resting
-	if (talking or activity_open or tales_open) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseCaptureOwner.hold(self, &"dialogue", talking or activity_open or tales_open)
 	_dialogue_camera(talking)
 	if autosave_manager != null:
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_DIALOGUE, talking)

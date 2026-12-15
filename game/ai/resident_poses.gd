@@ -1,0 +1,201 @@
+class_name ResidentPoses
+extends RefCounted
+## Activity pose loops for town people (AI spec 2.5). Each loop is added on top of the RigAnimator base pose (idle
+## breathing, the walk cycle or the seated pose), in radians, and is a pure function of the loop's own time `t`, so a
+## person's hammer blows do not depend on the frame rate. Conventions (rig_style_defaults.gd): upper arm -x swings the
+## arm forward and up, lower arm -x bends the elbow, torso +x leans forward, head +x nods down, upper leg -x lifts the
+## thigh forward, lower leg +x bends the knee.
+
+const D := PI / 180.0
+
+
+static func _put(p: Dictionary, bone: StringName, deg: Vector3) -> void:
+	p[bone] = deg * D
+
+
+static func _plus(p: Dictionary, bone: StringName, deg: Vector3) -> void:
+	p[bone] = (p.get(bone, Vector3.ZERO) as Vector3) + deg * D
+
+
+## 0..1..0 over a window [a, b] of a cycle position u (0..1), eased.
+static func _pulse(u: float, a: float, b: float) -> float:
+	if u <= a or u >= b:
+		return 0.0
+	var x := (u - a) / (b - a)
+	return sin(x * PI)
+
+
+static func _ease_out(x: float) -> float:
+	var c := clampf(x, 0.0, 1.0)
+	return 1.0 - (1.0 - c) * (1.0 - c)
+
+
+## True for loops that replace the arms entirely (so the walk swing must not be added under them).
+static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float = 0.5) -> Dictionary:
+	match kind:
+		&"hammer":
+			# 1.1 s: raise 0.5 s, strike, rest (spec 2.5).
+			var u := fposmod(t, 1.1) / 1.1
+			var raise := _ease_out(u / 0.45) if u < 0.45 else (1.0 - _ease_out((u - 0.45) / 0.08) if u < 0.53 else 0.0)
+			var struck := 1.0 if (u >= 0.50 and u < 0.62) else 0.0
+			_put(p, &"upper_arm_r", Vector3(-28.0 - 108.0 * raise, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-24.0 - 52.0 * raise, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-42.0, 0.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-48.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(12.0 - 8.0 * raise + 10.0 * struck, -6.0 * raise, 0.0))
+			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
+		&"quench":
+			_put(p, &"upper_arm_r", Vector3(-52.0, 0.0, -6.0))
+			_put(p, &"lower_arm_r", Vector3(-18.0 + 6.0 * sin(t * 2.4), 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-20.0, 0.0, 8.0))
+			_plus(p, &"torso", Vector3(26.0, 0.0, 0.0))
+			_plus(p, &"head", Vector3(16.0, 0.0, 0.0))
+		&"stoke":
+			var s := sin(t * 2.1)
+			_put(p, &"upper_arm_r", Vector3(-58.0 - 12.0 * s, 0.0, -6.0))
+			_put(p, &"lower_arm_r", Vector3(-30.0 + 14.0 * s, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-46.0 - 8.0 * s, 0.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-52.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(20.0 + 4.0 * s, 0.0, 0.0))
+			_plus(p, &"head", Vector3(10.0, 0.0, 0.0))
+		&"sweep":
+			var s := sin(t * 2.6)
+			_put(p, &"upper_arm_r", Vector3(-40.0, 14.0 * s, -10.0))
+			_put(p, &"lower_arm_r", Vector3(-46.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-58.0, 14.0 * s, 10.0))
+			_put(p, &"lower_arm_l", Vector3(-70.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(16.0, 16.0 * s, 0.0))
+			_plus(p, &"head", Vector3(18.0, -8.0 * s, 0.0))
+		&"sit_drink", &"stand_drink":
+			# A pull at the tankard every 7 s; the cup rests on the knee or at the belt between.
+			var u := fposmod(t, 7.0) / 7.0
+			var lift := _pulse(u, 0.05, 0.30)
+			_put(p, &"upper_arm_r", Vector3(-30.0 - 38.0 * lift, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-62.0 - 62.0 * lift, 0.0, 0.0))
+			_plus(p, &"head", Vector3(-12.0 * lift, 18.0 * sin(t * 0.37), 0.0))
+			_plus(p, &"torso", Vector3(-4.0 * lift, 6.0 * sin(t * 0.37), 0.0))
+		&"sit_give":
+			var u := fposmod(t, 9.0) / 9.0
+			var reach := _pulse(u, 0.10, 0.45)
+			_put(p, &"upper_arm_l", Vector3(-28.0 - 44.0 * reach, 0.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-50.0 + 22.0 * reach, 0.0, 0.0))
+			_plus(p, &"head", Vector3(6.0, 24.0 * reach, 0.0))
+			_plus(p, &"torso", Vector3(8.0 * reach, 10.0 * reach, 0.0))
+		&"carry":
+			_put(p, &"upper_arm_r", Vector3(-30.0, 0.0, -10.0))
+			_put(p, &"lower_arm_r", Vector3(-84.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-30.0, 0.0, 10.0))
+			_put(p, &"lower_arm_l", Vector3(-84.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(-4.0, 0.0, 0.0))
+		&"idle_look":
+			_plus(p, &"head", Vector3(2.0 * sin(t * 0.9), 32.0 * sin(t * 0.33), 0.0))
+			_plus(p, &"torso", Vector3(0.0, 8.0 * sin(t * 0.33), 2.0 * sin(t * 0.5)))
+			_plus(p, &"upper_arm_l", Vector3(-8.0, 0.0, 6.0))
+		&"hawk":
+			# Calls the square: an open-hand beckon every 4 s, the other hand on the counter.
+			var u := fposmod(t, 4.0) / 4.0
+			var wave := _pulse(u, 0.0, 0.5)
+			_put(p, &"upper_arm_r", Vector3(-34.0 - 60.0 * wave, 0.0, -14.0 - 18.0 * wave))
+			_put(p, &"lower_arm_r", Vector3(-50.0 - 28.0 * wave + 14.0 * sin(t * 9.0) * wave, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-36.0, 0.0, 8.0))
+			_put(p, &"lower_arm_l", Vector3(-58.0, 0.0, 0.0))
+			_plus(p, &"head", Vector3(-4.0 * wave, 26.0 * sin(t * 0.45), 0.0))
+			_plus(p, &"torso", Vector3(4.0, 10.0 * sin(t * 0.45), 0.0))
+		&"pack":
+			var s := sin(t * 1.7)
+			_put(p, &"upper_arm_r", Vector3(-48.0 + 16.0 * s, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-40.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-48.0 - 16.0 * s, 0.0, 8.0))
+			_put(p, &"lower_arm_l", Vector3(-40.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(24.0 + 6.0 * absf(s), 8.0 * s, 0.0))
+			_plus(p, &"head", Vector3(14.0, 0.0, 0.0))
+		&"kneel":
+			# Both knees on the ground, hands together, head bowed; a slow breath only.
+			p[&"hips_offset"] = Vector3(0.0, -leg_drop_m, 0.0)
+			_put(p, &"upper_leg_r", Vector3(4.0, 0.0, -3.0))
+			_put(p, &"upper_leg_l", Vector3(4.0, 0.0, 3.0))
+			_put(p, &"lower_leg_r", Vector3(88.0, 0.0, 0.0))
+			_put(p, &"lower_leg_l", Vector3(88.0, 0.0, 0.0))
+			_put(p, &"foot_r", Vector3(40.0, 0.0, 0.0))
+			_put(p, &"foot_l", Vector3(40.0, 0.0, 0.0))
+			_put(p, &"upper_arm_r", Vector3(-38.0, 22.0, -4.0))
+			_put(p, &"lower_arm_r", Vector3(-96.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-38.0, -22.0, 4.0))
+			_put(p, &"lower_arm_l", Vector3(-96.0, 0.0, 0.0))
+			_put(p, &"torso", Vector3(12.0 + 2.0 * sin(t * 0.8), 0.0, 0.0))
+			_put(p, &"head", Vector3(24.0, 0.0, 0.0))
+		&"tend":
+			var s := sin(t * 1.3)
+			_put(p, &"upper_arm_r", Vector3(-56.0 + 10.0 * s, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-38.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-44.0 - 10.0 * s, 0.0, 8.0))
+			_put(p, &"lower_arm_l", Vector3(-48.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(18.0, 6.0 * s, 0.0))
+			_plus(p, &"head", Vector3(12.0, 0.0, 0.0))
+		&"hoe":
+			# Stooped, a chop every 1.8 s (the walk carries the farmer down the row).
+			var u := fposmod(t, 1.8) / 1.8
+			var up := _pulse(u, 0.0, 0.55)
+			_put(p, &"upper_arm_r", Vector3(-46.0 - 50.0 * up, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-30.0 - 20.0 * up, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-40.0 - 44.0 * up, 0.0, 8.0))
+			_put(p, &"lower_arm_l", Vector3(-42.0 - 14.0 * up, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
+			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
+		&"drill":
+			# A practice cut every 2.4 s: a raise that holds, the cut, the recovery.
+			var u := fposmod(t, 2.4) / 2.4
+			var raise := 0.0
+			var cut := 0.0
+			if u < 0.35:
+				raise = _ease_out(u / 0.25)
+			elif u < 0.45:
+				raise = 1.0 - (u - 0.35) / 0.10
+				cut = (u - 0.35) / 0.10
+			elif u < 0.70:
+				cut = 1.0 - _ease_out((u - 0.45) / 0.25)
+			_put(p, &"upper_arm_r", Vector3(-40.0 - 95.0 * raise + 50.0 * cut, -20.0 * raise + 30.0 * cut, -12.0))
+			_put(p, &"lower_arm_r", Vector3(-40.0 - 10.0 * raise + 22.0 * cut, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-30.0, 0.0, 14.0))
+			_put(p, &"lower_arm_l", Vector3(-70.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(-8.0 * raise + 14.0 * cut, -18.0 * raise + 24.0 * cut, 0.0))
+			_plus(p, &"upper_leg_l", Vector3(-14.0, 0.0, 0.0))
+			_plus(p, &"upper_leg_r", Vector3(10.0, 0.0, 0.0))
+		&"guard":
+			_put(p, &"upper_arm_r", Vector3(-22.0, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-72.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(6.0, 0.0, 14.0))
+			_put(p, &"lower_arm_l", Vector3(-30.0, 0.0, 0.0))
+			_plus(p, &"head", Vector3(0.0, 38.0 * sin(t * 0.28), 0.0))
+		&"patrol":
+			_put(p, &"upper_arm_r", Vector3(-22.0, 0.0, -8.0))
+			_put(p, &"lower_arm_r", Vector3(-72.0, 0.0, 0.0))
+			_plus(p, &"head", Vector3(0.0, 22.0 * sin(t * 0.4), 0.0))
+		&"lantern":
+			_put(p, &"upper_arm_l", Vector3(-46.0, 0.0, 12.0))
+			_put(p, &"lower_arm_l", Vector3(-42.0, 0.0, 0.0))
+		&"talk":
+			var s := sin(t * 1.9)
+			var g := _pulse(fposmod(t, 3.4) / 3.4, 0.0, 0.5)
+			_put(p, &"upper_arm_l", Vector3(-26.0 - 34.0 * g, 0.0, 10.0 + 10.0 * g))
+			_put(p, &"lower_arm_l", Vector3(-50.0 - 30.0 * g, 0.0, 0.0))
+			_plus(p, &"head", Vector3(6.0 * s * g, 8.0 * sin(t * 0.6), 0.0))
+			_plus(p, &"torso", Vector3(2.0 * s * g, 0.0, 0.0))
+		&"tally":
+			_put(p, &"upper_arm_l", Vector3(-34.0, 0.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-88.0, 0.0, 0.0))
+			_put(p, &"upper_arm_r", Vector3(-40.0, 18.0, -6.0))
+			_put(p, &"lower_arm_r", Vector3(-84.0 + 5.0 * sin(t * 7.0), 0.0, 0.0))
+			_plus(p, &"head", Vector3(20.0 - 20.0 * _pulse(fposmod(t, 6.0) / 6.0, 0.6, 0.95), 0.0, 0.0))
+		&"run_play":
+			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
+			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))
+		_:
+			pass
+	return p
+
+
+static func is_known(kind: StringName) -> bool:
+	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"stand_drink", &"sit_give", &"carry",
+		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"patrol", &"lantern", &"talk",
+		&"tally", &"run_play", &"sit", &""]

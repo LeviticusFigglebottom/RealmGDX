@@ -48,7 +48,7 @@ func _set_res(res: Vector2i) -> void:
 
 
 func _save(name: String) -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	if img.get_size() != _res:

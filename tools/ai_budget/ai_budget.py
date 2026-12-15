@@ -44,6 +44,7 @@ class CapacitySolution:
     rig_calls_per_person: int
     budget_limit: int
     shadow_mult: float
+    shadow_caster_cap: int | None
     depth_prepass_mult: float
     fixed_main_calls: int
     tier_b_multimesh: bool
@@ -69,6 +70,9 @@ class ScenarioResult:
     rig_label: str
     main_calls: int
     shadow_calls: int
+    shadow_calls_if_all_cast: int
+    shadow_passes: int
+    shadow_casting_meshes: int
     total_ai_and_hero_calls: int
     total_frame_calls: int
     world_non_character_calls: int
@@ -85,12 +89,25 @@ def load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _effective_total(main_calls: int, shadow_mult: float, depth_prepass_mult: float = 1.0) -> int:
-    """Convert main-pass draw calls into total draw calls including shadow splits and optional depth prepass.
+def shadow_mult_for_passes(shadow_passes: int) -> float:
+    """Total-over-main multiplier for a mesh that casts a shadow: its main-pass call plus one call per shadow pass.
 
-    World §3.6 budgets characters as 40 main + 20 shadow = 60 total (shadow_mult = 1.5).
-    When depth_prepass_mult > 1.0 (e.g. 2.0 if Godot's opaque depth prepass counts as an extra draw in F3),
-    opaque main draws scale by depth_prepass_mult while shadow draws stay at (shadow_mult - 1.0) * main_calls.
+    A shadow-casting mesh is drawn again in every directional-shadow cascade whose volume it touches (and once more
+    for each shadowed local light that reaches it). At 1080p High the sun uses 4 cascades, so a caster next to the
+    camera costs up to 1 + 4 = 5 calls, and 1 + 5 = 6 beside a shadowed lantern. The first version of this tool used a
+    flat 1.5x (World 3.6: 40 main + 20 shadow), which under-counts a casting mesh by a factor of three or more.
+    """
+    if shadow_passes < 0:
+        raise ValueError("shadow_passes must be >= 0")
+    return 1.0 + float(shadow_passes)
+
+
+def _effective_total(main_calls: int, shadow_mult: float, depth_prepass_mult: float = 1.0) -> int:
+    """Convert main-pass draw calls of shadow-casting meshes into total draw calls.
+
+    shadow_mult = 1 + shadow passes per casting mesh (see shadow_mult_for_passes): 1.0 for meshes that cast nothing,
+    5.0 for a caster inside all four sun cascades. When depth_prepass_mult > 1.0 the opaque main draws scale by it
+    while the shadow draws stay at (shadow_mult - 1.0) * main_calls.
     """
     if main_calls <= 0:
         return 0
@@ -98,11 +115,31 @@ def _effective_total(main_calls: int, shadow_mult: float, depth_prepass_mult: fl
     return int(math.ceil(main_calls * (depth_prepass_mult + shadow_fraction) - 1e-9))
 
 
+def _people_total(
+    n: int,
+    rig_calls: int,
+    fixed_main: int,
+    shadow_mult: float,
+    depth_prepass_mult: float,
+    shadow_caster_cap: int | None,
+) -> int:
+    """Total draw calls of `fixed_main` fixed casting calls plus n humanoids, of whom at most the cap cast shadows."""
+    shadow_fraction = max(0.0, shadow_mult - 1.0)
+    casters = n if shadow_caster_cap is None else min(n, shadow_caster_cap)
+    total = (
+        fixed_main * (depth_prepass_mult + shadow_fraction)
+        + n * rig_calls * depth_prepass_mult
+        + casters * rig_calls * shadow_fraction
+    )
+    return int(math.ceil(total - 1e-9))
+
+
 def solve_capacity(
     rig_calls: int,
     budget_limit: int,
     *,
-    shadow_mult: float = 1.5,
+    shadow_mult: float = 5.0,
+    shadow_caster_cap: int | None = None,
     depth_prepass_mult: float = 1.0,
     fixed_main_calls: int = 0,
     tier_b_multimesh: bool = False,
@@ -111,7 +148,11 @@ def solve_capacity(
     tier_b_cap: int = 24,
     d8_tier_a_cap: int = 8,
 ) -> CapacitySolution:
-    """Compute exact Tier A / B / C humanoid capacities inside a draw-call budget."""
+    """Compute exact Tier A / B / C humanoid capacities inside a draw-call budget.
+
+    shadow_mult is 1 + shadow passes per casting mesh (default 5.0: four sun cascades). shadow_caster_cap is the
+    number of humanoids allowed to cast a shadow at all (None: every one of them casts).
+    """
     if rig_calls <= 0:
         raise ValueError("rig_calls must be >= 1")
     if budget_limit < 0:
@@ -120,48 +161,40 @@ def solve_capacity(
         raise ValueError("shadow_mult must be >= 1.0")
     if depth_prepass_mult < 1.0:
         raise ValueError("depth_prepass_mult must be >= 1.0")
+    if shadow_caster_cap is not None and shadow_caster_cap < 0:
+        raise ValueError("shadow_caster_cap must be >= 0")
 
     shadow_fraction = max(0.0, shadow_mult - 1.0)
-    per_main_mult = depth_prepass_mult + shadow_fraction
-    eff_per_person = rig_calls * per_main_mult
+    eff_per_person = rig_calls * (depth_prepass_mult + shadow_fraction)
 
     # Fixed overhead includes non-AI-humanoid actors (hero, wildlife batches, carts, lanterns)
     # plus Tier B MultiMesh batches when Tier B uses baked-pose MultiMesh instancing.
     batch_main = tier_b_multimesh_batches if tier_b_multimesh else 0
-    fixed_eff = _effective_total(fixed_main_calls + batch_main, shadow_mult, depth_prepass_mult)
+    fixed_all = fixed_main_calls + batch_main
+    fixed_eff = _effective_total(fixed_all, shadow_mult, depth_prepass_mult)
     remaining = max(0, budget_limit - fixed_eff)
 
-    # Exact integer search over total non-Tier-C drawn humanoids using the same ceil rule as _effective_total
-    def _max_people_for_budget(avail_budget: int, extra_fixed_main: int) -> int:
-        # Largest n >= 0 such that _effective_total(extra_fixed_main + n * rig_calls) <= avail_budget
-        lo, hi = 0, max(0, avail_budget // rig_calls + 1)
-        while lo < hi:
-            mid = (lo + hi + 1) // 2
-            if _effective_total(extra_fixed_main + mid * rig_calls, shadow_mult, depth_prepass_mult) <= avail_budget:
-                lo = mid
-            else:
-                hi = mid - 1
-        return lo
+    def _total(n: int) -> int:
+        return _people_total(n, rig_calls, fixed_all, shadow_mult, depth_prepass_mult, shadow_caster_cap)
 
-    max_unconstrained = _max_people_for_budget(budget_limit, fixed_main_calls + batch_main)
+    # Largest n >= 0 with _total(n) <= budget (the total is monotonic in n).
+    lo, hi = 0, max(0, budget_limit // rig_calls + 1)
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if _total(mid) <= budget_limit:
+            lo = mid
+        else:
+            hi = mid - 1
+    max_unconstrained = lo if _total(0) <= budget_limit else 0
+
     if tier_b_multimesh:
-        # Tier B uses fixed MultiMesh batches already accounted for in batch_main,
-        # so all remaining per-person budget goes exclusively to Tier A!
+        # Tier B rides the fixed MultiMesh batches, so the per-person budget all goes to Tier A.
         max_tier_a_alone = max_unconstrained
         max_tier_a_capped = min(tier_a_cap, max_tier_a_alone)
-        # Tier B up to tier_b_cap fits whenever the fixed MultiMesh batch overhead itself fits
-        max_tier_b_with_full_a = tier_b_cap if max_tier_a_alone >= tier_a_cap else (
-            tier_b_cap if fixed_eff <= budget_limit else 0
-        )
+        max_tier_b_with_full_a = tier_b_cap if fixed_eff <= budget_limit else 0
         max_tier_b_capped = tier_b_cap if fixed_eff <= budget_limit else 0
-        fits_full = (
-            _effective_total(fixed_main_calls + batch_main + tier_a_cap * rig_calls, shadow_mult, depth_prepass_mult)
-            <= budget_limit
-        )
-        fits_d8 = (
-            _effective_total(fixed_main_calls + batch_main + d8_tier_a_cap * rig_calls, shadow_mult, depth_prepass_mult)
-            <= budget_limit
-        )
+        fits_full = _total(tier_a_cap) <= budget_limit
+        fits_d8 = _total(d8_tier_a_cap) <= budget_limit
     else:
         max_tier_a_alone = max_unconstrained
         max_tier_a_capped = min(tier_a_cap, max_unconstrained)
@@ -174,6 +207,7 @@ def solve_capacity(
         rig_calls_per_person=rig_calls,
         budget_limit=budget_limit,
         shadow_mult=shadow_mult,
+        shadow_caster_cap=shadow_caster_cap,
         depth_prepass_mult=depth_prepass_mult,
         fixed_main_calls=fixed_main_calls,
         tier_b_multimesh=tier_b_multimesh,
@@ -197,13 +231,21 @@ def evaluate_scenario(
     scenario: dict[str, Any],
     rig_mode_key: str,
     *,
-    shadow_mult: float | None = None,
+    shadow_passes: int | None = None,
     depth_prepass_mult: float = 1.0,
 ) -> ScenarioResult:
-    """Compute draw-call usage for one valley scenario under a given rig mode."""
+    """Compute draw-call usage for one valley scenario under a given rig mode.
+
+    Shadows are counted per casting mesh and per shadow pass. Who casts follows other_caps: the hero, the nearest
+    `shadow_caster_humanoids` Tier A people, every wolf, and one cart with its mule. Tier B people, wildlife batches
+    and lantern glow cast nothing. `shadow_calls_if_all_cast` shows the cost without that policy.
+    """
     fb = spec["frame_budget"]
+    other = spec.get("other_caps", {})
     mode = spec["rig_modes"][rig_mode_key]
-    sm = fb["shadow_multiplier_default"] if shadow_mult is None else shadow_mult
+    passes = int(fb["shadow_passes_default"]) if shadow_passes is None else int(shadow_passes)
+    caster_cap = int(other.get("shadow_caster_humanoids", 6))
+    cart_casters = int(other.get("shadow_caster_carts", 1))
 
     hero_main = int(scenario.get("hero", 1)) * int(mode["hero_main_calls"])
     tier_a_n = int(scenario.get("tier_a_humanoids", 0))
@@ -214,23 +256,30 @@ def evaluate_scenario(
     wildlife_n = int(scenario.get("wildlife", 0))
     lanterns_n = int(scenario.get("lanterns", 0))
 
-    tier_a_main = tier_a_n * int(mode["humanoid_main_calls"])
+    per_person = int(mode["humanoid_main_calls"])
+    tier_a_main = tier_a_n * per_person
     if mode.get("tier_b_multimesh", False):
         tier_b_main = int(mode.get("tier_b_multimesh_batches", 3)) if tier_b_n > 0 else 0
     else:
         tier_b_main = tier_b_n * int(mode["humanoid_tier_b_main_calls"])
 
     wolves_main = wolves_n * int(mode["wolf_main_calls"])
-    carts_main = carts_n * int(mode["cart_plus_mule_main_calls"])
+    per_cart = int(mode["cart_plus_mule_main_calls"])
+    if mode.get("carts_batched", False):
+        # Every cart shares one MultiMesh and every mule another: the cost does not grow with the number of carts.
+        carts_main = per_cart if carts_n > 0 else 0
+        carts_cast_main = per_cart if (carts_n > 0 and cart_casters > 0) else 0
+    else:
+        carts_main = carts_n * per_cart
+        carts_cast_main = min(carts_n, cart_casters) * per_cart
     # Wildlife uses MultiMesh batches (capped by wildlife_batched_main_calls when wildlife > 0)
     wildlife_main = int(mode["wildlife_batched_main_calls"]) if wildlife_n > 0 else 0
     lanterns_main = lanterns_n * int(mode["lantern_glow_main_calls"])
 
     main_calls = hero_main + tier_a_main + tier_b_main + wolves_main + carts_main + wildlife_main + lanterns_main
-    # Lantern glow surfaces & wildlife cover do not cast shadows; scale shadowable actors cleanly
-    shadowable_main = hero_main + tier_a_main + tier_b_main + wolves_main + carts_main
-    shadow_fraction = max(0.0, sm - 1.0)
-    shadow_calls = int(math.ceil(shadowable_main * shadow_fraction - 1e-9))
+    casting_main = hero_main + min(tier_a_n, caster_cap) * per_person + wolves_main + carts_cast_main
+    all_cast_main = hero_main + tier_a_main + tier_b_main + wolves_main + carts_main
+    shadow_calls = casting_main * passes
     main_with_prepass = int(math.ceil(main_calls * depth_prepass_mult - 1e-9))
     total_ai_hero = main_with_prepass + shadow_calls
 
@@ -245,6 +294,9 @@ def evaluate_scenario(
         rig_label=str(mode["label"]),
         main_calls=main_with_prepass,
         shadow_calls=shadow_calls,
+        shadow_calls_if_all_cast=all_cast_main * passes,
+        shadow_passes=passes,
+        shadow_casting_meshes=casting_main,
         total_ai_and_hero_calls=total_ai_hero,
         total_frame_calls=total_frame,
         world_non_character_calls=world_non_char,
@@ -329,6 +381,26 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
             "ERROR", "B01",
             f"World §3.6 sum mismatch: {world_non_char} + {char_reserve} + {headroom} != {total}",
         ))
+    # Shadow model: one draw call per casting mesh per shadow pass (never a flat fraction of the main pass).
+    cascades = int(fb.get("shadow_cascades_high", 0))
+    passes_default = int(fb.get("shadow_passes_default", -1))
+    passes_max = int(fb.get("shadow_passes_max", -1))
+    if cascades < 1 or passes_default < 1 or passes_default > cascades or passes_max < cascades:
+        findings.append(Finding(
+            "ERROR", "B06",
+            f"shadow model invalid: cascades={cascades}, passes_default={passes_default}, passes_max={passes_max} "
+            f"(need 1 <= passes_default <= cascades <= passes_max)",
+        ))
+        passes_default = max(1, passes_default)
+        passes_max = max(passes_default, passes_max)
+    if abs(float(fb.get("shadow_multiplier_default", 0.0)) - shadow_mult_for_passes(passes_default)) > 1e-9:
+        findings.append(Finding(
+            "ERROR", "B06",
+            f"shadow_multiplier_default ({fb.get('shadow_multiplier_default')}) must equal 1 + shadow_passes_default "
+            f"({shadow_mult_for_passes(passes_default)}): a casting mesh costs one call per shadow pass",
+        ))
+    if int(other.get("shadow_caster_humanoids", -1)) < 0 or int(other.get("shadow_caster_carts", -1)) < 0:
+        findings.append(Finding("ERROR", "B06", "other_caps.shadow_caster_humanoids / shadow_caster_carts missing"))
     if tiers.get("tier_c", {}).get("draw_calls_per_actor") != 0:
         findings.append(Finding("ERROR", "B02", "Tier C must cost 0 draw calls (sim-only)"))
 
@@ -338,6 +410,7 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
         "valley_compacted": 7,
         "valley_compacted_d8": 7,
         "single_draw_g1": 1,
+        "crowd_rig_built": 1,
     }
     for key, want_calls in expected_calls.items():
         if key not in modes:
@@ -414,10 +487,17 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
         f"Tier A alone (main pass, {tier_a_cap} humanoids): 15-call={legacy_12}, 7-call={compact_12}, 1-call G-1={g1_12}",
     ))
 
-    # Capacity matrix for 15, 7, 1 draw calls/person
+    # Capacity matrix for 15, 7, 1 draw calls/person under three pass models:
+    #   main only; every humanoid casts through all default passes; only the capped nearest ones cast.
+    caster_cap = int(other.get("shadow_caster_humanoids", 6))
+    sm_default = shadow_mult_for_passes(passes_default)
     capacity_rows: list[dict[str, Any]] = []
     for rig_calls in RIG_COMPARE_CALLS:
-        for shadow_mult in (1.0, float(fb["shadow_multiplier_default"])):
+        for pass_model, shadow_mult, cap in (
+            ("main_only", 1.0, None),
+            ("all_cast", sm_default, None),
+            ("capped_casters", sm_default, caster_cap),
+        ):
             for tier_b_mm in (False, True):
                 for budget_name, limit in (
                     ("world_reserve_60", char_reserve),
@@ -428,6 +508,7 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
                         rig_calls,
                         limit,
                         shadow_mult=shadow_mult,
+                        shadow_caster_cap=cap,
                         fixed_main_calls=0,
                         tier_b_multimesh=tier_b_mm,
                         tier_b_multimesh_batches=3 if rig_calls >= 7 else 2,
@@ -437,6 +518,7 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
                     )
                     row = asdict(sol)
                     row["budget_name"] = budget_name
+                    row["pass_model"] = pass_model
                     capacity_rows.append(row)
 
     # Check saturated scenario under each rig mode
@@ -468,8 +550,7 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
         findings.append(Finding(
             "WARNING", "W05",
             f"Fallback D-8 (7-call Tier A=8 + Tier B MultiMesh) with all 4 carts + 30 wildlife + 2 lanterns + hero = "
-            f"{sat_d8.total_ai_and_hero_calls} calls (frame={sat_d8.total_frame_calls}, exceeds 350 by {-sat_d8.headroom_vs_350} under 1.5x shadow mult); "
-            f"under main-only or without full 4-cart saturation it fits cleanly, or cap Tier A at 5-6 when shadows are on",
+            f"{sat_d8.total_ai_and_hero_calls} calls (frame={sat_d8.total_frame_calls}, exceeds 350 by {-sat_d8.headroom_vs_350} with {passes_default} shadow passes on {sat_d8.shadow_casting_meshes} casting meshes)",
         ))
     findings.append(Finding(
         "INFO", "I02",
@@ -479,12 +560,48 @@ def run_check(spec_path: Path = DEFAULT_SPEC, repo_root: Path = REPO_ROOT) -> tu
         f"(frame={sat_g1_mm.total_frame_calls}/350, headroom={sat_g1_mm.headroom_vs_350}, fits World spec 3.6 60-call reserve: {sat_g1_mm.within_world_reserve_60})",
     ))
 
+    # The shadow pass is where the first model was wrong: say so with numbers.
+    sat_built = next(r for r in scenario_results if r.scenario_id == "spec_caps_saturated" and r.rig_mode == "crowd_rig_built")
+    noon_built = next(r for r in scenario_results if r.scenario_id == "belorgard_noon" and r.rig_mode == "crowd_rig_built")
+    old_flat = int(math.ceil((sat_g1.main_calls) * 1.5 - 1e-9))
+    hero_built = int(modes["crowd_rig_built"]["hero_main_calls"])
+    findings.append(Finding(
+        "WARNING", "W06",
+        f"Shadow cost is per cascade: at 1 call/person the saturated caps cost {sat_g1.main_calls} main + "
+        f"{sat_g1.shadow_calls_if_all_cast} shadow = {sat_g1.main_calls + sat_g1.shadow_calls_if_all_cast} if every mesh casts through "
+        f"{passes_default} passes (the flat 1.5x model said {old_flat}); the 60-call reserve only holds with a caster cap "
+        f"({caster_cap} humanoids + hero + 1 cart: {sat_g1.shadow_calls} shadow calls, total {sat_g1.total_ai_and_hero_calls})",
+    ))
+    if not sat_built.within_world_reserve_60:
+        findings.append(Finding(
+            "WARNING", "W07",
+            f"As built (CrowdRig people, {modes['crowd_rig_built']['hero_main_calls']}-call hero rig), saturated caps cost "
+            f"{sat_built.total_ai_and_hero_calls} (main {sat_built.main_calls} + shadow {sat_built.shadow_calls}): over the 60-call reserve by "
+            f"{sat_built.total_ai_and_hero_calls - 60}; the hero's own rig is {int(modes['crowd_rig_built']['hero_main_calls']) * (1 + passes_default)} of it",
+        ))
+    findings.append(Finding(
+        "INFO", "I03",
+        f"As built, Belorgard market peak (12:00): main {noon_built.main_calls} + shadow {noon_built.shadow_calls} = "
+        f"{noon_built.total_ai_and_hero_calls} AI+hero calls ({noon_built.shadow_casting_meshes} casting meshes x {noon_built.shadow_passes} passes); "
+        f"worst case with {passes_max} passes: {noon_built.main_calls + noon_built.shadow_casting_meshes * passes_max}. "
+        f"The hero's rig alone is {hero_built * (1 + passes_default)} of that; AI characters alone: "
+        f"{noon_built.total_ai_and_hero_calls - hero_built * (1 + passes_default)}",
+    ))
+    measured = spec.get("measured", {})
+    if measured:
+        findings.append(Finding(
+            "INFO", "I04",
+            f"Measured in the real valley ({measured.get('where', '?')}): {measured.get('summary', '?')}",
+        ))
+
     summary = {
         "schema": "realm-ai-budget-report/1",
         "frame_budget": fb,
         "lod_tiers": tiers,
         "other_caps": other,
         "data_stats": data_stats,
+        "measured": spec.get("measured", {}),
+        "rig_mode_labels": {k: v.get("label", k) for k, v in modes.items()},
         "capacity_matrix": capacity_rows,
         "scenarios": [asdict(r) for r in scenario_results],
         "findings": [asdict(f) for f in findings],
@@ -505,6 +622,9 @@ def render_markdown(summary: dict[str, Any]) -> str:
     ai_target = fb["ai_spec_target_total"]
     hard_ceil = total - world_non
     sm = fb["shadow_multiplier_default"]
+    passes = int(fb["shadow_passes_default"])
+    passes_max = int(fb["shadow_passes_max"])
+    caster_cap = int(summary["other_caps"]["shadow_caster_humanoids"])
 
     lines: list[str] = [
         "# AI Draw-Call & LOD Tier Budget Calculator",
@@ -519,9 +639,26 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "|---|---:|---|",
         f"| Total frame target (`OVERHAUL_PREWORK.md`) | {total} | 60 FPS 1% lows at 1080p High |",
         f"| Non-character world subtotal (`World §3.6`) | {world_non} | {fb['world_non_character_main']} main + {fb['world_non_character_shadow']} shadow (terrain, town, foliage, vignettes, UI, FX) |",
-        f"| **World §3.6 character/mount/cart reserve** | **{reserve}** | {fb['world_character_reserve_main']} main + {fb['world_character_reserve_shadow']} shadow (1.5× shadow factor); preserves full {headroom}-call global headroom |",
+        f"| **World §3.6 character/mount/cart reserve** | **{reserve}** | {fb['world_character_reserve_main']} main + {fb['world_character_reserve_shadow']} shadow as written in World §3.6 (a 0.5 shadow call per main call, which no real caster costs: see §1a); preserves full {headroom}-call global headroom |",
         f"| **AI §6.2 target budget** | **{ai_target}** | Consumes {ai_target - reserve} of the {headroom}-call global headroom ({hard_ceil - ai_target} left) |",
         f"| **Hard ceiling before 350** | **{hard_ceil}** | {total} − {world_non}; zero global headroom remaining |",
+        "",
+        "## 1a. Shadow Model: One Call per Casting Mesh per Cascade",
+        "",
+        f"A mesh that casts a shadow is drawn once in the main pass and once more in every shadow pass that covers it. At 1080p High the sun has "
+        f"**{fb['shadow_cascades_high']} cascades**, so a caster costs up to **1 + {passes} = {1 + passes} calls**, and **{1 + passes_max}** beside a shadowed local light. "
+        "The first version of this tool multiplied the main pass by a flat 1.5; that under-counts every casting mesh by three calls or more. "
+        "A mesh with shadow casting off costs exactly 1.",
+        "",
+        "| Mesh | Main | Shadow passes | Total |",
+        "|---|---:|---:|---:|",
+        "| Casts no shadow (Tier B person, rabbit and bird batches, props, lantern glow) | 1 | 0 | 1 |",
+        f"| Casts, default ({passes} sun cascades) | 1 | {passes} | {1 + passes} |",
+        f"| Casts, worst case ({passes_max} passes) | 1 | {passes_max} | {1 + passes_max} |",
+        "| Old flat model (wrong) | 1 | 0.5 | 1.5 |",
+        "",
+        f"The budget therefore limits **who casts**: the hero, the nearest **{caster_cap}** Tier A people, combat enemies, and "
+        f"**{summary['other_caps']['shadow_caster_carts']}** cart with its mule. Everything else is drawn without a shadow.",
         "",
         "## 2. Humanoid Headcount Capacity by Rig Mode (Tiers A, B, and C)",
         "",
@@ -532,17 +669,21 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "|---:|---|---|---:|---:|---:|---|",
     ]
 
-    cap_by_key: dict[tuple[int, float, bool, str], dict[str, Any]] = {}
+    cap_by_key: dict[tuple[int, str, bool, str], dict[str, Any]] = {}
     for row in summary["capacity_matrix"]:
-        key = (row["rig_calls_per_person"], row["shadow_mult"], row["tier_b_multimesh"], row["budget_name"])
+        key = (row["rig_calls_per_person"], row["pass_model"], row["tier_b_multimesh"], row["budget_name"])
         cap_by_key[key] = row
 
     for rig_calls in RIG_COMPARE_CALLS:
-        for shadow_val, pass_label in ((1.0, "Main only (1.0×)"), (sm, f"Main+Shadow ({sm:.1f}×)")):
+        for pass_model, pass_label in (
+            ("main_only", "Main only (nobody casts)"),
+            ("all_cast", f"Everyone casts ({sm:.0f}× = 1 + {passes} cascades)"),
+            ("capped_casters", f"Nearest {caster_cap} cast ({passes} cascades)"),
+        ):
             for mm_flag, tb_label in ((False, "Individual rigs"), (True, "Baked MultiMesh")):
-                r60 = cap_by_key[(rig_calls, shadow_val, mm_flag, "world_reserve_60")]
-                r80 = cap_by_key[(rig_calls, shadow_val, mm_flag, "ai_target_80")]
-                r87 = cap_by_key[(rig_calls, shadow_val, mm_flag, "hard_ceiling_87")]
+                r60 = cap_by_key[(rig_calls, pass_model, mm_flag, "world_reserve_60")]
+                r80 = cap_by_key[(rig_calls, pass_model, mm_flag, "ai_target_80")]
+                r87 = cap_by_key[(rig_calls, pass_model, mm_flag, "hard_ceiling_87")]
 
                 def _fmt(r: dict[str, Any]) -> str:
                     if mm_flag:
@@ -563,17 +704,26 @@ def render_markdown(summary: dict[str, Any]) -> str:
         r for r in summary["scenarios"]
         if r["scenario_id"] == "spec_caps_saturated" and r["rig_mode"] == "single_draw_g1_multimesh_b"
     )
+    def _sat(mode_key: str) -> dict[str, Any]:
+        return next(
+            r for r in summary["scenarios"] if r["scenario_id"] == "spec_caps_saturated" and r["rig_mode"] == mode_key
+        )
+
+    sat15, sat7, sat1, sat_built = _sat("legacy_uncompacted"), _sat("valley_compacted"), _sat("single_draw_g1"), _sat("crowd_rig_built")
     lines.extend([
         "",
-        "### Key Takeaway on the Three Rig Modes",
-        "- **15 calls/person (legacy `VoxelRig`):** 12 Tier A people alone cost **180 main calls** (**270 with 1.5× shadows**). Even inside the 87-call hard ceiling, only **5** humanoids fit on main pass (**3** with shadows).",
-        "- **7 calls/person (valley compaction):** 12 Tier A people alone cost **84 main calls** (**126 with 1.5× shadows**), already past AI's 80-call target. Pair with **Tier B MultiMesh** + lower Tier A cap (**D-8 fallback: Tier A ≤ 8** fits 80 main-only, or **Tier A ≤ 5–6** once 1.5× shadows + carts + wildlife + hero are counted).",
-        f"- **1 call/person (Gear `G-1` single-draw rig):** All **12 Tier A + 24 Tier B = 36 humanoids** cost **36 main / 54 with shadows** — fitting inside World §3.6's strict **60-call** character reserve even without Tier B MultiMesh! Pairing **G-1 + Tier B MultiMesh** drops 12A + 24B to **14 main / 21 with shadows**, leaving generous room for 4 carts, 30 wildlife, hero, and lanterns (**{sat_g1_mm_row['total_ai_and_hero_calls']} calls**, **{sat_g1_mm_row['headroom_vs_350']} calls** of total frame headroom vs 350).",
+        "### Key Takeaway on the Rig Modes",
+        f"- **15 calls/person (legacy `VoxelRig`):** 12 Tier A people cost **180 main calls** before any shadow; each one that casts adds **{15 * passes}** more. Saturated caps: **{sat15['total_ai_and_hero_calls']}** calls.",
+        f"- **7 calls/person (valley compaction):** 12 Tier A people cost **84 main calls**; each caster adds **{7 * passes}**. Saturated caps: **{sat7['total_ai_and_hero_calls']}** calls.",
+        f"- **1 call/person (single skinned mesh):** 12 Tier A + 24 Tier B = **36 main calls**. If all 36 cast through {passes} cascades that is **{36 * (1 + passes)}** calls, three times the 60-call reserve; the flat 1.5× model claimed 54. "
+        f"With the caster cap the saturated scene costs **{sat1['total_ai_and_hero_calls']}** (main {sat1['main_calls']} + shadow {sat1['shadow_calls']}); with Tier B as MultiMesh **{sat_g1_mm_row['total_ai_and_hero_calls']}**.",
+        f"- **As built (`CrowdRig` people, the hero still on the Gear rig):** saturated caps cost **{sat_built['total_ai_and_hero_calls']}** (main {sat_built['main_calls']} + shadow {sat_built['shadow_calls']}). "
+        "The hero's own rig is the largest single item; a single-draw hero rig is a Gear request.",
         "",
-        f"## 3. Valley Scenarios (Main + {sm:.1f}× Shadow Pass, Plus 263 Non-Character World Calls)",
+        f"## 3. Valley Scenarios (Main + {passes} Shadow Passes on the Casting Meshes, Plus 263 Non-Character World Calls)",
         "",
-        "| Scenario | Legacy (15) | Compact (7) | Fallback D-8 (7 + B MM) | Gear G-1 (1) | G-1 + B MM |",
-        "|---|---:|---:|---:|---:|---:|",
+        "| Scenario | Legacy (15) | Compact (7) | Fallback D-8 (7 + B MM) | Gear G-1 (1) | G-1 + B MM | As built (CrowdRig) |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ])
 
     by_sc: dict[str, dict[str, dict[str, Any]]] = {}
@@ -599,6 +749,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "valley_compacted_d8",
         "single_draw_g1",
         "single_draw_g1_multimesh_b",
+        "crowd_rig_built",
     )
     for sid, label in sc_order:
         cells = [_cell(by_sc[sid][m]) for m in mode_cols]
@@ -607,6 +758,32 @@ def render_markdown(summary: dict[str, Any]) -> str:
     lines.append("")
     lines.append("*(Cell format: `AI+hero calls / total frame calls (status)` where `OK(60)` <= World reserve 60, `OK(80)` <= AI cap 80, `TIGHT` <= 350, `OVER` > 350.)*")
     lines.append("")
+    lines.extend([
+        "### As Built: Main and Shadow Split per Scenario",
+        "",
+        "| Scenario | Main | Casting meshes | Shadow calls | Total | Shadow if every mesh cast |",
+        "|---|---:|---:|---:|---:|---:|",
+    ])
+    for sid, label in sc_order:
+        r = by_sc[sid]["crowd_rig_built"]
+        lines.append(
+            f"| {label} | {r['main_calls']} | {r['shadow_casting_meshes']} | {r['shadow_calls']} | "
+            f"{r['total_ai_and_hero_calls']} | {r['shadow_calls_if_all_cast']} |"
+        )
+    lines.append("")
+    measured = summary.get("measured", {})
+    if measured:
+        lines.extend([
+            "### Measured in the Real Game",
+            "",
+            f"{measured.get('where', '')}",
+            "",
+            "| Measurement | Draw calls |",
+            "|---|---:|",
+        ])
+        for row in measured.get("rows", []):
+            lines.append(f"| {row[0]} | {row[1]} |")
+        lines.extend(["", str(measured.get("summary", "")), ""])
 
     # Golden schedule cross-check table
     peaks = summary.get("data_stats", {}).get("golden_schedule_peaks", {})
@@ -633,7 +810,7 @@ def render_markdown(summary: dict[str, Any]) -> str:
         "",
         "### Live-Play Counter Calibration (`OVERHAUL_PREWORK.md`)",
         "1. Measure `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in F3 with 0 NPCs vs 10 NPCs to confirm the actual per-rig delta and whether Forward+ depth prepass doubles opaque counts (`--depth-prepass-mult 2.0`).",
-        "2. If depth prepass doubles opaque calls in F3, re-run `solve --rig-calls 1 --budget 60 --shadow-mult 1.5 --depth-prepass-mult 2.0 --tier-b-multimesh` and adjust World §3.6's 350 ceiling or Tier A cap accordingly.",
+        "2. If depth prepass doubles opaque calls in F3, re-run `solve --rig-calls 1 --budget 60 --shadow-passes 4 --shadow-casters 6 --depth-prepass-mult 2.0 --tier-b-multimesh` and adjust World §3.6's 350 ceiling or Tier A cap accordingly.",
         "",
     ])
     return "\n".join(lines)
@@ -687,10 +864,12 @@ def _cmd_report(args: argparse.Namespace) -> int:
 
 
 def _cmd_solve(args: argparse.Namespace) -> int:
+    shadow_mult = args.shadow_mult if args.shadow_mult is not None else shadow_mult_for_passes(args.shadow_passes)
     sol = solve_capacity(
         rig_calls=args.rig_calls,
         budget_limit=args.budget,
-        shadow_mult=args.shadow_mult,
+        shadow_mult=shadow_mult,
+        shadow_caster_cap=args.shadow_casters,
         depth_prepass_mult=args.depth_prepass_mult,
         fixed_main_calls=args.fixed_calls,
         tier_b_multimesh=args.tier_b_multimesh,
@@ -704,7 +883,7 @@ def _cmd_solve(args: argparse.Namespace) -> int:
 
     print(
         f"rig={sol.rig_calls_per_person} calls/person | budget={sol.budget_limit} | "
-        f"shadow_mult={sol.shadow_mult} | prepass_mult={sol.depth_prepass_mult} | "
+        f"shadow_mult={sol.shadow_mult} | shadow_casters={sol.shadow_caster_cap} | prepass_mult={sol.depth_prepass_mult} | "
         f"fixed_main={sol.fixed_main_calls} | tier_b_multimesh={sol.tier_b_multimesh}"
     )
     print(
@@ -742,7 +921,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_solve = sub.add_parser("solve", help="Solve max Tier A / B / C headcounts for a rig and budget")
     p_solve.add_argument("--rig-calls", type=int, required=True, help="Main-pass draw calls per humanoid (15, 7, or 1)")
     p_solve.add_argument("--budget", type=int, default=60, help="Draw-call budget envelope (60, 80, or 87)")
-    p_solve.add_argument("--shadow-mult", type=float, default=1.5, help="Shadow multiplier (1.0 main-only, 1.5 World §3.6)")
+    p_solve.add_argument("--shadow-passes", type=int, default=4, help="Shadow passes per casting mesh (0 none, 4 sun cascades on High, 5 beside a shadowed light)")
+    p_solve.add_argument("--shadow-casters", type=int, default=None, help="How many humanoids may cast a shadow (default: all of them)")
+    p_solve.add_argument("--shadow-mult", type=float, default=None, help="Override: total-over-main multiplier for a casting mesh (1 + shadow passes)")
     p_solve.add_argument("--depth-prepass-mult", type=float, default=1.0, help="Opaque depth-prepass multiplier (1.0 or 2.0)")
     p_solve.add_argument("--fixed-calls", type=int, default=0, help="Fixed main-pass calls (hero, carts, wildlife, lanterns)")
     p_solve.add_argument("--tier-b-multimesh", action="store_true", help="Model Tier B humanoids as baked-pose MultiMesh")

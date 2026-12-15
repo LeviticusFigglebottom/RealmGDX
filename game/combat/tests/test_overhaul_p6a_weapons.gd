@@ -93,34 +93,32 @@ func _test_weapon_factory_archetypes_and_tiers() -> void:
 			and base_l != null and tip_l != null
 			and seg_len > 0.15
 			and tris >= 80
-			and surfs >= 2
+			and surfs >= 1 and mesh_mi.mesh.get_surface_count() == 1
 		)
 		if not ok_one:
 			all_valid = false
 			printerr("    invalid weapon %s: tris=%d surfs=%d seg=%.3f" % [arch, tris, surfs, seg_len])
 
-		# Verify genuine metallic PBR ShaderMaterial (OrganicPropMaterials pbr_surface_triplanar.gdshader)
-		var found_metal_pbr := false
+		# Voxel gear (VOXEL_GEAR_SPEC 4, G-1): one surface, and the one shared rig material, so a weapon
+		# is one draw. (Before the overhaul this asserted a smooth multi-surface triplanar PBR mesh.)
+		var found_metal_pbr := true
 		for mi_node: Node in _find_mesh_instances(node):
 			var mi := mi_node as MeshInstance3D
 			if mi.mesh == null:
 				continue
 			for si in mi.mesh.get_surface_count():
-				var m := mi.mesh.surface_get_material(si)
-				if m is ShaderMaterial:
-					var sm := m as ShaderMaterial
-					var mk: Variant = sm.get_shader_parameter(&"material_kind")
-					var met: Variant = sm.get_shader_parameter(&"metallic_base")
-					if mk != null and int(mk) == OrganicPropMaterials.KIND_METAL and float(met) >= 0.85:
-						found_metal_pbr = true
-		if not found_metal_pbr:
+				if mi.mesh.surface_get_material(si) != RigBake.material():
+					found_metal_pbr = false
+		if not found_metal_pbr or not bool(node.get_meta(&"gear_voxel", false)):
 			all_pbr = false
-			printerr("    missing metallic>=0.85 triplanar PBR material on %s" % arch)
+			printerr("    %s is not voxel gear on the shared rig material" % arch)
 
 		if int(WeaponMeshFactory.ARCHETYPE_HANDS[arch]) >= 2:
-			if node.get_node_or_null("GripL") == null:
+			# The bow's second hand is on the string (StringNock), every other 2H weapon's on the haft (GripL).
+			var off_hand := "StringNock" if arch == "recurve_bow" else "GripL"
+			if node.get_node_or_null(off_hand) == null:
 				two_hand_grip_ok = false
-				printerr("    missing GripL marker on 2H weapon %s" % arch)
+				printerr("    missing %s marker on 2H weapon %s" % [off_hand, arch])
 
 		stats[arch] = {
 			"tris": tris,
@@ -130,56 +128,63 @@ func _test_weapon_factory_archetypes_and_tiers() -> void:
 		print("    weapon %-18s | tris=%4d | surfaces=%d | sweep_len=%.3f m" % [arch, tris, surfs, seg_len])
 		node.free()
 
-	_check(all_valid, "All 12 weapon archetypes build valid multi-surface rigs with BaseSocket/TipSocket & >=80 tris")
-	_check(all_pbr, "All 12 weapon archetypes use OrganicPropMaterials PBR ShaderMaterial with metallic >= 0.85")
-	_check(two_hand_grip_ok, "All 2-handed archetypes expose GripL off-hand IK socket")
+	_check(all_valid, "All 12 weapon archetypes build valid single-surface voxel rigs with BaseSocket/TipSocket & >=80 tris")
+	_check(all_pbr, "All 12 weapon archetypes are voxel gear drawn with the one shared rig material (RigBake.material)")
+	_check(two_hand_grip_ok, "All 2-handed archetypes expose an off-hand IK socket (GripL; StringNock on the bow)")
 
 	# Verify all 5 material finish tiers + masterwork rune inlay glow
 	var tiers := WeaponMeshFactory.list_material_tiers()
 	var tier_albedos := {}
 	var tier_ok := tiers.size() == 5
 	var masterwork_has_glow := false
+	var gear_mats: Array = VoxelGear.item("spell_staff").get("materials", [])
 	for tier: String in tiers:
 		var sw := WeaponMeshFactory.build_weapon("arming_sword", tier)
 		var mi := sw.get_node("Mesh") as MeshInstance3D
-		var found_blade := false
-		for si in mi.mesh.get_surface_count():
-			var sn := (mi.mesh as ArrayMesh).surface_get_name(si)
-			if sn == "blade":
-				var sm := mi.mesh.surface_get_material(si) as ShaderMaterial
-				if sm != null:
-					var col: Color = sm.get_shader_parameter(&"albedo_color")
-					tier_albedos[tier] = [snappedf(col.r, 0.01), snappedf(col.g, 0.01), snappedf(col.b, 0.01)]
-					found_blade = float(sm.get_shader_parameter(&"metallic_base")) >= 0.85
-			elif sn == "glow" and tier == "masterwork_gilt":
-				masterwork_has_glow = true
-		if not found_blade:
+		# The tier is baked into the voxels' vertex colours: record the mean colour of the mesh per tier.
+		var cols: PackedColorArray = mi.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var sum := Color(0, 0, 0)
+		for col: Color in cols:
+			sum += col
+		var n := maxf(float(cols.size()), 1.0)
+		tier_albedos[tier] = [snappedf(sum.r / n, 0.01), snappedf(sum.g / n, 0.01), snappedf(sum.b / n, 0.01)]
+		if cols.is_empty() or String(sw.get_meta(&"material_tier", "")) != tier:
 			tier_ok = false
 		sw.free()
-	_check(tier_ok and masterwork_has_glow, "All 5 material tiers (iron/steel/bronze/silvered/masterwork_gilt) build with distinct PBR & masterwork rune glow")
+	var distinct := {}
+	for tier: String in tier_albedos:
+		distinct[str(tier_albedos[tier])] = true
+	tier_ok = tier_ok and distinct.size() == tiers.size()
+	for gm: Dictionary in gear_mats:
+		if bool(gm.get("glow", false)):
+			masterwork_has_glow = true     # glow is a voxel material now (the staff's crystal), not a rune surface
+	_check(tier_ok and masterwork_has_glow, "All 5 material tiers (iron/steel/bronze/silvered/masterwork_gilt) build with distinct voxel colours & the staff crystal is a glow material",
+		"albedos=%s" % [tier_albedos])
 
-	# Verify Recurve Bow live set_draw_amount() limb flex & string pullback
-	var bow := WeaponMeshFactory.build_weapon("recurve_bow", "steel") as WeaponMeshFactory.RecurveBowRig
-	var nock_z0 := bow.arrow_node.position.z
-	var limb_rot0 := bow.upper_limb_node.rotation.x
+	# Verify Recurve Bow live set_draw_amount(): the string and nocked arrow come back, the limbs change frame
+	var bow := WeaponMeshFactory.build_weapon("recurve_bow", "steel") as VoxelGear.BowRig
+	var nock0 := bow.nock.position
+	var mesh0 := bow.mesh_inst.mesh
 	bow.set_draw_amount(1.0)
-	var nock_z1 := bow.arrow_node.position.z
-	var limb_rot1 := bow.upper_limb_node.rotation.x
-	var bow_ok := bow != null and nock_z1 < nock_z0 - 0.30 and limb_rot1 > limb_rot0 + 0.08 and WeaponMeshFactory.count_mesh_triangles(bow.string_mesh_inst.mesh) > 0
-	_check(bow_ok, "RecurveBowRig.set_draw_amount(1.0) pulls arrow back, flexes limbs & updates taut bowstring",
-		"nock_z=%.3f->%.3f limb_rot=%.3f->%.3f" % [nock_z0, nock_z1, limb_rot0, limb_rot1])
+	var nock1 := bow.nock.position
+	var bow_ok := bow != null and nock0.distance_to(nock1) > 0.20 and bow.mesh_inst.mesh != mesh0 \
+		and bow.frames.size() == 3 and bow.arrow_node != null and bow.arrow_node.visible \
+		and bow.arrow_node.position.is_equal_approx(nock1)
+	_check(bow_ok, "BowRig.set_draw_amount(1.0) pulls the nocked arrow back with the string & swaps to the drawn limb frame",
+		"nock=%s->%s frames=%d" % [nock0, nock1, bow.frames.size()])
 	bow.free()
 
-	# Verify Spell Staff live set_charge_amount() emissive pulse & scale swell
-	var staff := WeaponMeshFactory.build_weapon("spell_staff", "masterwork_gilt") as WeaponMeshFactory.SpellStaffRig
-	var e0 := staff.crystal_material.emission_energy_multiplier
-	var sc0 := staff.crystal_mesh_inst.scale.x
+	# Verify Spell Staff live set_charge_amount(): the crystal's glow voxels brighten
+	var staff := WeaponMeshFactory.build_weapon("spell_staff", "masterwork_gilt") as VoxelGear.StaffRig
+	root.add_child(staff)
+	staff.set_charge_amount(0.0)
+	var e0 := float(staff.mesh_inst.get_instance_shader_parameter(&"glow_boost"))
 	staff.set_charge_amount(1.0)
-	var e1 := staff.crystal_material.emission_energy_multiplier
-	var sc1 := staff.crystal_mesh_inst.scale.x
-	var staff_ok := staff != null and e1 > e0 * 3.0 and sc1 > sc0 + 0.10
-	_check(staff_ok, "SpellStaffRig.set_charge_amount(1.0) pulses focus crystal emissive energy & scale",
-		"energy=%.2f->%.2f scale=%.2f->%.2f" % [e0, e1, sc0, sc1])
+	var e1 := float(staff.mesh_inst.get_instance_shader_parameter(&"glow_boost"))
+	var staff_ok := staff != null and e1 > e0 * 3.0
+	_check(staff_ok, "StaffRig.set_charge_amount(1.0) brightens the focus crystal's glow voxels",
+		"glow_boost=%.2f->%.2f" % [e0, e1])
+	root.remove_child(staff)
 	staff.free()
 
 	_digest_payload["weapons"] = stats
@@ -202,14 +207,14 @@ func _test_shields_factory() -> void:
 			and sh.get_node_or_null("TipSocket") is Marker3D
 			and sh.get_node_or_null("ShieldCenter") is Marker3D
 			and tris >= 80
-			and surfs >= 3
+			and surfs == 1 and bool(sh.get_meta(&"gear_voxel", false))
 		)
 		if not ok:
 			all_ok = false
 		sh_stats[sk] = {"tris": tris, "surfs": surfs}
 		print("    shield %-18s | tris=%4d | surfaces=%d" % [sk, tris, surfs])
 		sh.free()
-	_check(all_ok, "All 3 off-hand shields build valid multi-surface PBR rigs with markers & >=80 tris")
+	_check(all_ok, "All 3 off-hand shields build valid single-surface voxel rigs with markers & >=80 tris")
 	_digest_payload["shields"] = sh_stats
 
 
@@ -256,15 +261,18 @@ func _test_weapon_kit_bridge() -> void:
 	var bridge_ok := (
 		blade.get_node_or_null("Mesh") is MeshInstance3D
 		and heavy.get_node_or_null("Mesh") is MeshInstance3D
-		and b_base.is_equal_approx(Vector3(0.0, 0.0, 0.25))
-		and b_tip.is_equal_approx(Vector3(0.0, 0.0, 1.125))
-		and h_base.is_equal_approx(Vector3(0.0, 0.0, 0.9375))
-		and h_tip.is_equal_approx(Vector3(0.0, -0.3125, 1.375))
-		and h_gripl.is_equal_approx(Vector3(0.0, 0.0, 0.25))
+		# Voxel gear at 1/16 m (VOXEL_GEAR_SPEC 4.3): the grip is the origin, the hitting segment runs up
+		# +z ahead of the fist, and the forward (left) hand's GripL is ahead of the rear hand (PR5). The old
+		# metre-long smooth blade's exact socket numbers went with it.
+		and absf(b_base.x) < 0.001 and absf(b_tip.x) < 0.001
+		and b_base.z > 0.05 and b_tip.z > b_base.z + 0.3 and b_tip.z < 0.8
+		and h_base.z > 0.3 and h_tip.z >= h_base.z and h_tip.distance_to(h_base) > 0.3
+		and h_gripl.z > 0.1 and h_gripl.z < h_base.z and absf(h_gripl.x) < 0.001
 		and WeaponKit.list_archetypes().size() == 12
 		and WeaponKit.list_shields().size() == 3
 	)
-	_check(bridge_ok, "WeaponKit.make(&'blade'/&'heavy') preserves exact legacy sockets & exposes new factory helpers")
+	_check(bridge_ok, "WeaponKit.make(&'blade'/&'heavy') keeps the socket convention (grip at origin, segment up +z, GripL ahead) & exposes factory helpers",
+		"blade %s..%s heavy %s..%s gripL %s" % [b_base, b_tip, h_base, h_tip, h_gripl])
 	blade.free()
 	heavy.free()
 
@@ -272,7 +280,7 @@ func _test_weapon_kit_bridge() -> void:
 	var heater := WeaponKit.make_shield("heater_shield", "masterwork_gilt")
 	_check(
 		WeaponMeshFactory.count_node_triangles(halberd) >= 100 and WeaponMeshFactory.count_node_triangles(heater) >= 100,
-		"WeaponKit.make_archetype() & make_shield() build detailed PBR meshes"
+		"WeaponKit.make_archetype() & make_shield() build detailed voxel meshes"
 	)
 	halberd.free()
 	heater.free()

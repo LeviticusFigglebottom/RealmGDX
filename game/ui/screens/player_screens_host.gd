@@ -13,7 +13,7 @@ extends Control
 ##
 ## Guarantees:
 ##   - Tab order and hotkeys never change with the skin.
-##   - InputMap / InputBinder actions only (no raw key checks); it never writes Input.mouse_mode.
+##   - InputMap / InputBinder actions only (no raw key checks); the cursor goes through MouseCaptureOwner, never Input.mouse_mode.
 ##   - No player singletons: slot 0 and slot 1 can each own a host with no shared state.
 
 signal screen_opened(player_slot: int, screen_id: StringName)
@@ -99,7 +99,7 @@ var is_dark_place: bool = false
 var is_rot_site: bool = false
 var text_scale: float = 1.0
 var viewport_h_override: int = 0
-## Kept for callers that set it; the host never writes Input.mouse_mode (the scene's input owner does).
+## When true the host holds a MouseCaptureOwner reason while a screen is open (never writes Input.mouse_mode).
 var manage_mouse_mode: bool = true
 var input_enabled: bool = true
 ## Embedded in another layout (contact sheets): no scrim, the window fills the host's own rect.
@@ -528,6 +528,7 @@ func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
 	if not _screens.has(screen_id):
 		return false
+	var was_open: bool = _open
 	_open = true
 	_active_screen_id = screen_id
 
@@ -543,6 +544,9 @@ func open_screen(screen_id: StringName) -> bool:
 	_sync_visibility()
 	_apply_embed_layout()
 	_floor_dirty = true
+
+	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
+		MouseCaptureOwner.hold(self, &"screen", true, player_slot)
 
 	screen_opened.emit(player_slot, screen_id)
 	return true
@@ -565,6 +569,9 @@ func close() -> void:
 	for sid: StringName in SCREEN_ORDER:
 		(_screens[sid] as Control).visible = false
 	_sync_visibility()
+
+	MouseCaptureOwner.hold(self, &"screen", false, player_slot)
+
 	screen_closed.emit(player_slot, prev)
 
 

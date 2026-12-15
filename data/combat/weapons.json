@@ -698,9 +698,9 @@
     {
       "id": "wpn.blunt.warhammer",
       "family": "blunt",
-      "hands": 1,
+      "hands": 2,
       "mass_kg": 1.4,
-      "reach_m": 0.8,
+      "reach_m": 1.25,
       "speed": 0.95,
       "swing": {
         "crush": 18,

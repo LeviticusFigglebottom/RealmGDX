@@ -34,24 +34,12 @@ const _ValleyCombatEncounters = preload("res://scenes/valley/valley_combat_encou
 const _GraphicsQuality = preload("res://polish/graphics_quality.gd")
 const _ConfigValidator = preload("res://core/config_override_validator.gd")
 const SWEEP_HARD_CAP_SECONDS := 90
-const PARRY_WINDOW_SEC := 0.22
+const PARRY_WINDOW_SEC := 0.22      # legacy: the live window comes from CombatProfiles.parry_window_sec
 
-## Valley-specific shortcut actions registered lazily via OS.find_keycode_from_string()
-## whenever not already defined in Godot's InputMap (zero hardcoded key enums).
-const _VALLEY_SHORTCUT_SPECS: Array[Dictionary] = [
-	{"action": &"valley_chronicle_book", "keys": [{"name": "B"}]},
-	{"action": &"valley_worldline", "keys": [
-		{"name": "F8"},
-		{"name": "W", "shift": true},
-		{"name": "W", "ctrl": true},
-	]},
-	{"action": &"valley_deed_burn", "keys": [{"name": "F1"}]},
-	{"action": &"valley_deed_grain", "keys": [{"name": "F2"}]},
-	{"action": &"valley_deed_raiders", "keys": [{"name": "F3"}]},
-	{"action": &"valley_toggle_dungeon", "keys": [{"name": "F4"}]},
-	{"action": &"valley_cycle_hamlet", "keys": [{"name": "F5"}]},
-	{"action": &"valley_quick_save", "keys": [{"name": "F6"}]},
-]
+## Developer shortcuts (deeds, dungeon, hamlet cycle, worldline) are `debug_*` actions in
+## data/input/actions.json and are read only when the valley runs with `--dev-shortcuts`, so no player key
+## (F1 help, F5 quick save) is ever shadowed by one.
+const DEV_SHORTCUT_ARG := "--dev-shortcuts"
 
 @export var valley_seed := 1
 @export var jump_in_year := 2
@@ -110,6 +98,8 @@ var autosave_manager: AutosaveManager
 var last_autosave_result: Dictionary = {}
 var weather_sim: WeatherClimateSim = null
 var atmosphere_rig: AtmosphereRig = null
+## AI track: residents on their daily schedule, road traffic, wildlife and the one-caption bark gate (game/ai/).
+var ai_director: AiDirector = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
@@ -135,6 +125,17 @@ var _last_swing_id_resolved := -1
 var _bow_draw_t := 0.0
 var _staff_charge_t := 0.0
 var _slot_swap_frame := -100
+var _dev_shortcuts := false
+var aim_hud: AimHudAdapter = null
+var combat_feedback_vfx: CombatFeedbackVfx = null
+var last_melee_swing: Dictionary = {}
+var last_enemy_attack_event: Dictionary = {}
+var _downed_t := -1.0
+var _revive_grace_t := 0.0
+var _target_bar_t := 0.0
+var _telegraph_cued: Dictionary = {}
+var _probe_exclude_t := 0.0
+var _lock_plate_on := false
 
 var _check_boot := false
 var _sweep_mode := false
@@ -235,26 +236,9 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 
 
 func _ensure_valley_actions() -> void:
-	for spec: Dictionary in _VALLEY_SHORTCUT_SPECS:
-		var action_id: StringName = spec["action"]
-		if InputMap.has_action(action_id):
-			continue
-		InputMap.add_action(action_id, InputBinder.DEFAULT_DEADZONE)
-		var keys: Array = spec.get("keys", [])
-		for kd_v: Variant in keys:
-			if not (kd_v is Dictionary):
-				continue
-			var kd: Dictionary = kd_v
-			var kc: Key = OS.find_keycode_from_string(String(kd.get("name", "")))
-			if kc == 0:
-				continue
-			var ev := InputEventKey.new()
-			ev.keycode = kc
-			ev.physical_keycode = kc
-			ev.shift_pressed = bool(kd.get("shift", false))
-			ev.ctrl_pressed = bool(kd.get("ctrl", false))
-			ev.alt_pressed = bool(kd.get("alt", false))
-			InputMap.action_add_event(action_id, ev)
+	# Every action, the valley's included, comes from data/input/actions.json.
+	PlayerController._ensure_actions(input_binder, local_slot)
+	_dev_shortcuts = OS.get_cmdline_user_args().has(DEV_SHORTCUT_ARG) or OS.get_cmdline_args().has(DEV_SHORTCUT_ARG)
 
 
 func _init_input_and_prefs() -> void:
@@ -449,6 +433,7 @@ func _ready() -> void:
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	_mount_ai_stack()
 	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
 		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
 		if not init_enc_st.is_empty():
@@ -468,8 +453,8 @@ func _ready() -> void:
 	_ready_done = true
 	if _sweep_mode:
 		_run_test_sweep.call_deferred()
-	elif DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		MouseCaptureOwner.gameplay(self, true, local_slot)
 		call_deferred(&"_ensure_live_mouse_captured")
 
 
@@ -478,8 +463,7 @@ func _ensure_live_mouse_captured() -> void:
 		return
 	if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
-	if DisplayServer.get_name() != "headless" and not _is_any_modal_open():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	sync_modal_input_state(true)
 
 
 func _can_recapture_live_mouse() -> bool:
@@ -541,6 +525,11 @@ func prepare_for_teardown() -> void:
 
 	if player_ctrl != null and is_instance_valid(player_ctrl):
 		player_ctrl.can_recapture_mouse = Callable()
+	if is_inside_tree():
+		var mo_td := MouseCaptureOwner.of(self, local_slot)
+		if mo_td != null:
+			mo_td.pop_all_for(self)
+			mo_td.set_gameplay_capture(false)
 	if player_actor != null and is_instance_valid(player_actor) and player_actor.executed.is_connected(_on_player_actor_executed):
 		player_actor.executed.disconnect(_on_player_actor_executed)
 
@@ -604,6 +593,7 @@ func prepare_for_teardown() -> void:
 			wilderness_sites.get_parent().remove_child(wilderness_sites)
 		wilderness_sites.free()
 	wilderness_sites = null
+	_unmount_ai_stack()
 	last_wilderness_receipt.clear()
 
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -1235,10 +1225,10 @@ func _spawn_local_player() -> void:
 	var glow := StandardMaterial3D.new()
 	glow.vertex_color_use_as_albedo = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, RigParts.villager(), &"", 1001 + local_slot)
+	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
+	var hero_desc: Dictionary = GearLayers.hero_desc(GearLayers.kit_for_slot(local_slot))
+	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
-	if player_actor.rig != null:
-		player_actor.rig.scale = Vector3(1.26, 1.36, 1.26)
 	world.add_player_body(player_actor)
 
 	player_ctrl = PlayerController.new()
@@ -1249,12 +1239,11 @@ func _spawn_local_player() -> void:
 		"input_binder": input_binder,
 	})
 	player_ctrl.can_recapture_mouse = Callable(self, &"_can_recapture_live_mouse")
-	player_ctrl.tp_height = 1.62
-	player_ctrl.tp_distance = 2.65
-	player_ctrl.tp_shoulder = 0.46
-	player_ctrl.tp_fov_offset = -4.0
-	player_ctrl.cam_pitch = -0.09
-	player_ctrl.set_view(&"tp")
+	# Camera numbers are PlayerController's own now (framed for a scale-1.0 hero); the valley adds nothing.
+	player_ctrl.host_owns_weapon_swap = true
+	player_ctrl.cam_pitch = PlayerController.TP_INITIAL_PITCH
+	player_ctrl.set_view(_starting_view())
+	_bind_lock_on_and_aim_hud()
 	if player_ctrl.cam != null and player_ctrl.cam.is_inside_tree():
 		player_ctrl.cam.make_current()
 	if not player_actor.executed.is_connected(_on_player_actor_executed):
@@ -1278,6 +1267,37 @@ func _spawn_local_player() -> void:
 		move_child(road_encounters, -1)
 	if wilderness_sites != null and is_instance_valid(wilderness_sites):
 		move_child(wilderness_sites, -1)
+
+
+## Third person unless the player chose first person. The `camera.perspective` row still defaults to
+## first_person (the lead owns client_prefs.json); until it flips, the stored value cannot tell "chose"
+## from "never set", so it is honoured only once the row's default is third_person.
+func _starting_view() -> StringName:
+	if prefs_store != null and prefs_store.has_pref("camera.perspective"):
+		var def := prefs_store.get_pref_def("camera.perspective")
+		if String(def.get("default", "")) == "third_person" and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
+			return &"fp"
+	return &"tp"
+
+
+func _lock_on_candidates(p_slot: int = 0) -> Array:
+	if _in_dungeon or combat_encounters == null or not is_instance_valid(combat_encounters):
+		return []
+	return LockOnEncounterAdapter.candidates(combat_encounters, p_slot)
+
+
+func _bind_lock_on_and_aim_hud() -> void:
+	if player_ctrl != null and player_ctrl.lock != null:
+		player_ctrl.lock.add_provider(Callable(self, &"_lock_on_candidates"))
+	if aim_hud == null or not is_instance_valid(aim_hud):
+		aim_hud = AimHudAdapter.new(local_slot)
+		add_child(aim_hud)
+		# The UI track's HUD widget takes over as soon as the HUD offers one.
+		if hud != null:
+			aim_hud.bind_widget(hud)
+	if combat_feedback_vfx == null or not is_instance_valid(combat_feedback_vfx):
+		combat_feedback_vfx = CombatFeedbackVfx.new()
+		add_child(combat_feedback_vfx)
 
 
 func _process(dt: float) -> void:
@@ -1320,6 +1340,8 @@ func _process(dt: float) -> void:
 		road_encounters.tick_encounters(dt)
 
 	_tick_live_combat(dt)
+	if ai_director != null and is_instance_valid(ai_director):
+		ai_director.tick(dt, _in_dungeon)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -1407,12 +1429,26 @@ func sync_modal_input_state(recapture_mouse := true) -> void:
 
 	if player_ctrl != null:
 		player_ctrl.input_enabled = not any_modal
+	if aim_hud != null and is_instance_valid(aim_hud):
+		aim_hud.set_suppressed(any_modal or (hud_orchestrator != null and hud_orchestrator.is_hud_suppressed()))
 
-	if DisplayServer.get_name() != "headless" and not is_automated_mode():
-		if any_modal:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		elif recapture_mouse:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# The cursor: one reason per open modal, held on the slot's MouseCaptureOwner. It is the only thing
+	# that writes the OS cursor; `recapture_mouse` is kept for callers and no longer needed (closing the
+	# last modal recaptures by itself).
+	var mo := MouseCaptureOwner.of(self, local_slot)
+	if mo != null:
+		mo.os_writes_enabled = not is_automated_mode()
+		mo.set_reason(&"pause", self, pause_open)
+		mo.set_reason(&"valley_overlay", self, valley_overlay_open)
+		mo.set_reason(&"station", self, station_open)
+		mo.set_reason(&"road_encounter", self, encounter_open)
+		mo.set_reason(&"wilderness_site", self, wild_open)
+		mo.set_reason(&"photo", self, photo_open)
+		mo.set_reason(&"codex", self, codex_open)
+		mo.set_reason(&"notice_board", self, notice_open)
+		mo.set_reason(&"atlas", self, atlas_open)
+		mo.set_reason(&"screen", self, hud_orchestrator != null and hud_orchestrator.is_screens_open())
+		mo.set_reason(&"console", self, hud_orchestrator != null and hud_orchestrator.is_dev_console_open())
 
 
 func _close_activity_station_if_open() -> void:
@@ -1874,6 +1910,7 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		_bind_wilderness_sites()
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, DisplayServer.get_name() != "headless")
+	_mount_ai_stack()
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
@@ -2215,11 +2252,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
-	if _action_pressed(event, &"valley_chronicle_book"):
-		action_toggle_book()
-		get_viewport().set_input_as_handled()
-		return
-	if _action_pressed(event, &"valley_worldline", true):
+	if _dev_shortcuts and _action_pressed(event, &"debug_worldline"):
 		action_toggle_worldline()
 		get_viewport().set_input_as_handled()
 		return
@@ -2236,27 +2269,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		action_context_interact()
 	elif _action_pressed(event, &"swap_weapon"):
 		action_cycle_weapon_slot(1)
-	elif _action_pressed(event, &"stance_guard"):
+	elif _action_pressed(event, &"weapon_slot_1"):
 		action_select_weapon_slot(1)
-	elif _action_pressed(event, &"stance_flow"):
+	elif _action_pressed(event, &"weapon_slot_2"):
 		action_select_weapon_slot(2)
-	elif _action_pressed(event, &"stance_press"):
+	elif _action_pressed(event, &"weapon_slot_3"):
 		action_select_weapon_slot(3)
-	elif _action_pressed(event, &"spell_slot_1"):
+	elif _action_pressed(event, &"weapon_slot_4"):
 		action_select_weapon_slot(4)
 	elif _action_pressed(event, &"cast_bolt"):
-		action_cast_spell_bolt(1.0, "arcane")
-	elif _action_pressed(event, &"valley_deed_burn"):
+		# G casts only with the staff in hand (spec 4.3 F); otherwise a short "no focus" shake.
+		if weapon_loadout != null and String(weapon_loadout.get_active_loadout().get("archetype", "")) == "spell_staff":
+			action_cast_spell_bolt(1.0, "arcane")
+		elif player_actor != null and player_actor.anim != null:
+			player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.15), 0.2)
+	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_burn"):
 		action_perform_deed("burn_granary")
-	elif _action_pressed(event, &"valley_deed_grain"):
+	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_grain"):
 		action_perform_deed("deliver_grain")
-	elif _action_pressed(event, &"valley_deed_raiders"):
+	elif _dev_shortcuts and _action_pressed(event, &"debug_deed_raiders"):
 		action_perform_deed("kill_bandit_captain")
-	elif _action_pressed(event, &"valley_toggle_dungeon"):
+	elif _dev_shortcuts and _action_pressed(event, &"debug_toggle_dungeon"):
 		action_toggle_dungeon()
-	elif _action_pressed(event, &"valley_cycle_hamlet"):
+	elif _dev_shortcuts and _action_pressed(event, &"debug_cycle_hamlet"):
 		action_cycle_hamlet()
-	elif _action_pressed(event, &"valley_quick_save") or _action_pressed(event, &"quick_save"):
+	elif _action_pressed(event, &"quick_save"):
 		action_quick_save()
 	elif _action_pressed(event, &"quick_load"):
 		action_quick_load()
@@ -2299,6 +2336,41 @@ func _mount_combat_stack() -> void:
 		combat_encounters.spar_completed.connect(_on_spar_completed)
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+
+
+## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
+func _ai_stack_enabled() -> bool:
+	return bool(session_config.get("ai_stack", true))
+
+
+func _mount_ai_stack(force_visuals: bool = false) -> void:
+	_unmount_ai_stack()
+	if not _ai_stack_enabled() or world == null or not is_instance_valid(world):
+		return
+	var st: Dictionary = session.get_structure_state(world.settlement_id) if session != null else {}
+	ai_director = AiDirector.new()
+	add_child(ai_director)
+	ai_director.setup(self, world, {
+		"world_seed": valley_seed + _hamlet_idx * 97,
+		"visuals": force_visuals or DisplayServer.get_name() != "headless",
+		"local_slot": local_slot,
+		"combat": combat_encounters,
+		"caption_strip": caption_strip,
+		"ai_clock": String(session_config.get("ai_clock", "follow")),
+		"ai_residents": bool(session_config.get("ai_residents", true)),
+		"ai_traffic": bool(session_config.get("ai_traffic", true)),
+		"ai_wildlife": bool(session_config.get("ai_wildlife", true)),
+		"bandits_cleared": bool(st.get("bandits_cleared", false)),
+	})
+
+
+func _unmount_ai_stack() -> void:
+	if ai_director != null and is_instance_valid(ai_director):
+		ai_director.teardown()
+		if ai_director.get_parent() != null:
+			ai_director.get_parent().remove_child(ai_director)
+		ai_director.free()
+	ai_director = null
 
 
 func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:
@@ -2465,31 +2537,133 @@ func _sync_hud_weapon_bar() -> void:
 	hud.set_weapon_loadout(weapon_loadout.get_active_slot(), labels, full_title)
 
 
+## The ray under the crosshair (the lens through the screen centre, either view). With no camera (headless
+## input-only runs) it falls back to the hero's facing.
 func _player_aim_ray() -> Dictionary:
-	if player_ctrl != null and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
-		var cam := player_ctrl.cam
-		var has_actor := player_actor != null and is_instance_valid(player_actor)
-		var cam_stale := has_actor and cam.global_position.distance_to(player_actor.global_position) > 4.5
-		if not cam_stale:
-			var aim_origin := cam.global_position
-			if has_actor and player_ctrl.view == &"tp":
-				aim_origin = player_actor.global_position + Vector3(0.0, 1.45, 0.0)
-			return {
-				"origin": aim_origin,
-				"forward": (-cam.global_basis.z).normalized(),
-			}
+	if player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.actor != null:
+		return player_ctrl.aim_ray()
 	if player_actor != null and is_instance_valid(player_actor):
 		var fy := player_actor.face_yaw
 		var pitch := player_actor.aim_pitch
 		var fwd := Vector3(sin(fy) * cos(pitch), sin(pitch), cos(fy) * cos(pitch)).normalized()
 		return {
-			"origin": player_actor.global_position + Vector3(0.0, 1.38, 0.0),
+			"origin": player_actor.global_position + Vector3(0.0, 1.34, 0.0),
 			"forward": fwd,
 		}
 	return {"origin": Vector3(0.0, 1.4, 0.0), "forward": Vector3(0.0, 0.0, -1.0)}
 
 
-## Performs a live melee combo swing using WeaponLoadoutController + WeaponTrailVfx + ValleyCombatEncounters.
+func _active_combat_profile() -> String:
+	return CombatProfiles.view_profile(player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp")
+
+
+func _active_archetype() -> String:
+	if weapon_loadout == null:
+		return CombatProfiles.ARCHETYPE_DEFAULT
+	return String(weapon_loadout.get_active_loadout().get("archetype", CombatProfiles.ARCHETYPE_DEFAULT))
+
+
+## Everything a shot from the player must pass through: his body and his own hurtboxes.
+func _player_shot_exclude() -> Array[RID]:
+	var out: Array[RID] = []
+	if player_actor == null or not is_instance_valid(player_actor):
+		return out
+	out.append(player_actor.get_rid())
+	for hb_v: Variant in player_actor._hurt_areas():
+		if hb_v is CollisionObject3D:
+			out.append((hb_v as CollisionObject3D).get_rid())
+	return out
+
+
+func _toward_camera(from: Vector3) -> Vector3:
+	if player_ctrl != null and player_ctrl.cam != null and is_instance_valid(player_ctrl.cam) and player_ctrl.cam.is_inside_tree():
+		var d := player_ctrl.cam.global_position - from
+		if d.length_squared() > 0.0001:
+			return d.normalized()
+	return Vector3.UP
+
+
+## Where a shot should leave from and how fast, so that it lands under the crosshair (AimSolver, spec 5.2):
+## {muzzle, velocity, aim_point, aim_hit, soft_locked}.
+func _solve_shot(speed: float, gravity: float, muzzle_forward := 0.55) -> Dictionary:
+	var aim := _player_aim_ray()
+	var origin: Vector3 = aim["origin"]
+	var fwd: Vector3 = (aim["forward"] as Vector3).normalized()
+	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
+	var exclude := _player_shot_exclude()
+	var chest := player_actor.global_position + Vector3(0.0, 1.20, 0.0)
+	var ap := AimSolver.aim_point(space, origin, fwd, exclude, chest)
+	var aim_pt: Vector3 = ap["point"]
+	var soft := false
+	# Soft-lock (spec 5.3): locked in third person the shot goes to the lock point; otherwise a target within
+	# 2.5 degrees of the crosshair pulls the aim point onto itself. The camera never turns.
+	if player_ctrl != null and player_ctrl.lock != null and player_ctrl.aim_assist > 0.0:
+		if player_ctrl.is_locked() and player_ctrl.view == &"tp":
+			aim_pt = player_ctrl.lock.target_point()
+			soft = true
+		else:
+			var soft_excl := exclude.duplicate()
+			soft_excl.append_array(player_ctrl.probe_exclude)
+			var row := player_ctrl.lock.soft_lock(get_tree(), origin, fwd, space, soft_excl, LockOnTargeter.SOFT_LOCK_DEG * player_ctrl.aim_assist)
+			if not row.is_empty():
+				aim_pt = row["point"]
+				soft = true
+	# Muzzle: the weapon hand, a little forward of the chest along the hero's facing; the chest itself if a
+	# wall stands between.
+	var face := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+	var wanted := chest + face * muzzle_forward + Vector3(0.0, 0.12, 0.0)
+	var muzzle := AimSolver.clear_muzzle(space, chest, wanted, exclude)
+	var vel := AimSolver.launch_velocity(muzzle, aim_pt, speed, gravity)
+	return {"muzzle": muzzle, "velocity": vel, "aim_point": aim_pt, "aim_hit": bool(ap["hit"]), "soft_locked": soft}
+
+
+## Which encounter target a swing reaches: inside the weapon's reach (capsule centre to tip, plus the
+## target's radius), inside the swing arc in front of the hero, and with no wall between (HitSweeper).
+## The locked target wins when it qualifies; otherwise the nearest. {} = the swing hits air.
+func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
+	if player_actor == null or combat_encounters == null or not is_instance_valid(combat_encounters):
+		return {}
+	var hero := player_actor.global_position
+	var chest := hero + Vector3(0.0, 1.10, 0.0)
+	var face := Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+	var fp := player_ctrl != null and player_ctrl.view == &"fp"
+	if fp:
+		var cf: Vector3 = _player_aim_ray()["forward"]
+		cf.y = 0.0
+		if cf.length_squared() > 0.0001:
+			face = cf.normalized()
+	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
+	var locked_id := player_ctrl.lock.target_id if (player_ctrl != null and player_ctrl.lock != null) else ""
+	var sight_excl := _player_shot_exclude()
+	if player_ctrl != null:
+		sight_excl.append_array(player_ctrl.probe_exclude)      # fighters' own bodies sit on layer 1 too
+	var best: Dictionary = {}
+	var best_d := INF
+	for row_v: Variant in LockOnEncounterAdapter.candidates(combat_encounters, local_slot, false):
+		var row: Dictionary = row_v
+		if not bool(row.get("valid", false)):
+			continue
+		var feet: Vector3 = row.get("feet", row["point"])
+		var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
+		var dist := to.length()
+		if dist > reach + float(row.get("radius", 0.45)):
+			continue
+		if absf(feet.y - hero.y) > 1.8:
+			continue
+		if dist > 0.25 and (to / dist).dot(face) < arc_cos:
+			continue
+		if space != null and HitSweeper.world_blocks(space, chest, row["point"] as Vector3, sight_excl):
+			continue
+		if String(row["id"]) == locked_id:
+			return row
+		if dist < best_d:
+			best_d = dist
+			best = row
+	return best
+
+
+## One melee swing against the valley's encounter targets, resolved on the first ACTIVE frame. Reach, poise
+## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it.
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	if player_actor == null or weapon_loadout == null or combat_encounters == null:
 		return {"hit": false}
@@ -2506,24 +2680,58 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	if audio_bridge != null and is_instance_valid(audio_bridge):
 		audio_bridge.on_weapon_swing(StringName(String(swing_mv.get("audio_family", "blade"))), player_actor.global_position, heavy, local_slot, player_actor.actor_id)
 
-	var aim := _player_aim_ray()
-	var res := combat_encounters.apply_player_melee_hit(
-		aim["origin"] as Vector3,
-		aim["forward"] as Vector3,
-		swing_mv,
-		player_actor.global_position
-	)
+	var prof := _active_combat_profile()
+	var arch := _active_archetype()
+	var tuned := CombatProfiles.resolve(arch, prof)
+	var rules := CombatProfiles.view_rules(prof)
+	var reach := float(mv.get("reach_m", 1.0)) + float(CombatProfiles.doc().get("reach_offset_m", 0.55))
+	if tuned.get("reach_m", null) != null:
+		reach = float(tuned["reach_m"])
+	reach += float(rules.get("forgiveness_capsule_m", 0.0))
+	var kind := "heavy" if heavy else "light"
+	var hit_stop_ms := int((tuned.get("hitstop_ms", {}) as Dictionary).get(kind, mv.get("hit_stop_ms", 60)))
+	var row := _pick_melee_target(reach, 0.5)
+	last_melee_swing = {"hit": false, "reach_m": reach, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
+	if row.is_empty():
+		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
+
+	var hero := player_actor.global_position
+	var feet: Vector3 = row.get("feet", row["point"])
+	var to := Vector3(feet.x - hero.x, 0.0, feet.z - hero.z)
+	var dist := to.length()
+	var dir := to / dist if dist > 0.01 else Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw))
+	# Family rules: a dagger in the back doubles, a polearm point-blank halves (spec 4.3 C and D).
+	var extras := CombatProfiles.family_extras(arch, prof)
+	if extras.has("backstab"):
+		var bs: Dictionary = extras["backstab"]
+		var t_face := Vector3(sin(float(row.get("yaw", 0.0))), 0.0, cos(float(row.get("yaw", 0.0))))
+		if t_face.dot(dir) >= cos(deg_to_rad(float(bs.get("arc_deg", 60.0)))):
+			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(bs.get("damage_mult", 2.0))
+	if extras.has("point_blank"):
+		var pb: Dictionary = extras["point_blank"]
+		if dist < float(pb.get("within_m", 1.0)):
+			swing_mv["dmg_mult"] = float(swing_mv["dmg_mult"]) * float(pb.get("damage_mult", 0.5))
+	if tuned.has("poise"):
+		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
+	swing_mv["hit_stop_ms"] = hit_stop_ms
+	# The encounter resolver adds 1.15 m to reach_m and tests a cone; our test above already decided, so hand
+	# it the direction to the chosen target and just enough reach to agree.
+	swing_mv["reach_m"] = maxf(reach - 1.15, 0.55) + 0.05
+	var res := combat_encounters.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero)
 	if bool(res.get("hit", false)):
-		_hitstop_t = clampf(float(res.get("hit_stop_ms", 60)) / 1000.0, 0.045, 0.090)
-		if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx) and int(res.get("sparks_spawned", 0)) > 0:
-			var sm := weapon_trail_vfx.get_sparks_multimesh()
-			if sm != null:
-				sm.visible = true
-			weapon_trail_vfx.spawn_clash_sparks(res["spark_pos"] as Vector3, -(aim["forward"] as Vector3))
+		var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
+		_hitstop_t = hs
+		if player_actor.fsm != null:
+			player_actor.fsm.hitstop = hs            # the attacker freezes too (spec 4.4 item 4)
+		if heavy and player_ctrl != null:
+			player_ctrl.add_shake(0.22)
+	last_melee_swing["hit"] = bool(res.get("hit", false))
+	last_melee_swing["target_id"] = String(res.get("target_id", ""))
+	last_melee_swing["hit_stop_ms"] = hit_stop_ms
 	return res
 
 
-## Launches a live ballistic Recurve Bow arrow (with limb flex & bowstring draw feedback).
+## Looses an arrow that lands under the crosshair (ballistic solve from the bow hand).
 func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "arrow") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -2535,19 +2743,18 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 	var dmg := snappedf(float(mv.get("base_damage", 28.0)) * lerpf(0.65, 1.25, clamped_draw), 0.1)
 	var ap := 0.35 if arrow_variant == "bodkin" else float(mv.get("armor_pierce", 0.25))
 
-	var aim := _player_aim_ray()
-	var fwd: Vector3 = aim["forward"] as Vector3
-	var spawn_origin: Vector3 = (aim["origin"] as Vector3) + fwd * 0.55
+	var shot := _solve_shot(speed, RangedArrowProjectile.GRAVITY)
 	var proj := RangedArrowProjectile.create_launched(
-		spawn_origin,
-		fwd * speed,
+		shot["muzzle"] as Vector3,
+		shot["velocity"] as Vector3,
 		arrow_variant,
 		tier,
 		dmg,
 		ap,
 		player_actor.actor_id
 	)
-	proj.exclude_rids.append(player_actor.get_rid())
+	for rid: RID in _player_shot_exclude():
+		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
@@ -2568,11 +2775,13 @@ func action_fire_recurve_bow(draw_amount: float = 1.0, arrow_variant: String = "
 		"damage": dmg,
 		"armor_pierce": ap,
 		"projectile": proj,
+		"aim_point": shot["aim_point"],
+		"muzzle": shot["muzzle"],
 	}
 	return last_projectile_fired
 
 
-## Channels and launches a luminous elemental Spell Staff bolt!
+## Casts a staff bolt that lands under the crosshair.
 func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcane") -> Dictionary:
 	if player_actor == null or weapon_loadout == null or player_projectiles_root == null:
 		return {"ok": false}
@@ -2580,15 +2789,15 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 	_set_staff_rig_charge(clamped_c)
 	var mv := weapon_loadout.get_active_moveset()
 	var tier := String(weapon_loadout.get_active_loadout().get("material_tier", "masterwork_gilt"))
-	var speed := 34.0
+	var bolt: Dictionary = CombatProfiles.family_extras("spell_staff", _active_combat_profile()).get("bolt", {})
+	var speed := float(bolt.get("speed_mps", 34.0))
+	var grav := float(bolt.get("gravity_scale", 1.2))
 	var dmg := snappedf(float(mv.get("base_damage", 24.0)) * lerpf(0.8, 1.3, clamped_c), 0.1)
 
-	var aim := _player_aim_ray()
-	var fwd: Vector3 = aim["forward"] as Vector3
-	var spawn_origin: Vector3 = (aim["origin"] as Vector3) + fwd * 0.65
+	var shot := _solve_shot(speed, grav, 0.65)
 	var proj := RangedArrowProjectile.create_launched(
-		spawn_origin,
-		fwd * speed,
+		shot["muzzle"] as Vector3,
+		shot["velocity"] as Vector3,
 		"spell_bolt",
 		tier,
 		dmg,
@@ -2596,7 +2805,9 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		player_actor.actor_id,
 		element
 	)
-	proj.exclude_rids.append(player_actor.get_rid())
+	proj.gravity = grav
+	for rid: RID in _player_shot_exclude():
+		proj.exclude_rids.append(rid)
 	proj.impacted.connect(_on_player_projectile_impacted)
 	player_projectiles_root.add_child(proj)
 	_active_projectiles.append(proj)
@@ -2618,6 +2829,8 @@ func action_cast_spell_bolt(charge_amount: float = 1.0, element: String = "arcan
 		"speed_mps": speed,
 		"damage": dmg,
 		"projectile": proj,
+		"aim_point": shot["aim_point"],
+		"muzzle": shot["muzzle"],
 	}
 	return last_projectile_fired
 
@@ -2643,32 +2856,45 @@ func _tick_live_combat(dt: float) -> void:
 	if player_actor == null or not is_instance_valid(player_actor) or weapon_loadout == null:
 		return
 
-	if _hitstop_t > 0.0:
+	# Hit-stop freezes the fighters (ActionFSM.hitstop and the encounter tick below), never this function:
+	# the trail, the sparks, the telegraphs and the HUD keep running through it.
+	var frozen := _hitstop_t > 0.0
+	if frozen:
 		_hitstop_t = maxf(0.0, _hitstop_t - dt)
-		return
 
 	var fsm := player_actor.fsm
-	var active_arch := String(weapon_loadout.get_active_loadout().get("archetype", "arming_sword"))
+	var active_arch := _active_archetype()
+	var prof := _active_combat_profile()
 	var has_shield := bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+	var view: StringName = player_ctrl.view if (player_ctrl != null and is_instance_valid(player_ctrl)) else &"tp"
+	# One FSM, tuned per weapon and per view from data/combat/profiles.json (a change waits for the swing to end).
+	if fsm != null and CombatProfiles.has_archetype(active_arch):
+		CombatProfiles.bind(fsm, active_arch, view)
 	var is_blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 
 	if is_blocking and not _was_blocking:
-		_parry_window_t = PARRY_WINDOW_SEC
+		_parry_window_t = CombatProfiles.parry_window_sec(active_arch, prof, player_actor.stance)
 	_was_blocking = is_blocking
 	if _parry_window_t > 0.0:
 		_parry_window_t = maxf(0.0, _parry_window_t - dt)
+	if not is_blocking:
+		_parry_window_t = 0.0
 
 	if player_actor.anim != null:
 		player_actor.anim.shield_raised = is_blocking and has_shield
 
-	# Live Bow Draw / Staff Charge / Melee Swing resolution synced with ActionFSM
-	if fsm != null:
+	# Bow draw, staff charge and melee swings follow the FSM.
+	var ranged := active_arch == "recurve_bow" or active_arch == "spell_staff"
+	var drawing := false
+	if fsm != null and not frozen:
 		if active_arch == "recurve_bow" and fsm.state == ActionFSM.State.WINDUP:
-			_bow_draw_t = clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
+			drawing = true
+			_bow_draw_t = fsm.draw_amount() if not fsm.tuning.is_empty() else clampf(_bow_draw_t + dt * 1.4, 0.0, 1.0)
 			_set_bow_rig_draw(_bow_draw_t)
 			if player_actor.anim != null:
 				player_actor.anim.bow_draw_weight = _bow_draw_t
 		elif active_arch == "spell_staff" and fsm.state == ActionFSM.State.WINDUP:
+			drawing = true
 			_staff_charge_t = clampf(_staff_charge_t + dt * 2.2, 0.0, 1.0)
 			_set_staff_rig_charge(_staff_charge_t)
 
@@ -2682,6 +2908,11 @@ func _tick_live_combat(dt: float) -> void:
 				action_perform_melee_swing(fsm.heavy)
 		elif fsm.state != ActionFSM.State.ACTIVE and weapon_trail_vfx != null and weapon_trail_vfx.emitting:
 			weapon_trail_vfx.end_swing()
+	elif fsm != null and frozen and fsm.state == ActionFSM.State.WINDUP and ranged:
+		drawing = true
+	if player_ctrl != null and is_instance_valid(player_ctrl):
+		player_ctrl.ranged_aiming = drawing
+		player_ctrl.ranged_draw = (_bow_draw_t if active_arch == "recurve_bow" else _staff_charge_t) if drawing else 0.0
 
 	if weapon_trail_vfx != null and is_instance_valid(weapon_trail_vfx):
 		weapon_trail_vfx.step_trail(dt)
@@ -2697,23 +2928,141 @@ func _tick_live_combat(dt: float) -> void:
 				live_p.append(p)
 		_active_projectiles = live_p
 
-	# Tick all 4 ValleyCombatEncounters (with 95 m AI distance culling) when on the surface
-	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
-		var c_res := combat_encounters.tick_encounters(
-			dt,
-			player_actor.global_position,
-			is_blocking,
-			_parry_window_t > 0.0,
-			player_actor.sprint
-		)
-		var dmg_taken := float(c_res.get("player_damage", 0.0))
-		if dmg_taken > 0.0 and player_actor.vitals != null:
-			player_actor.vitals.hp = maxf(1.0, player_actor.vitals.hp - dmg_taken)
+	# Downed: 0 HP puts the hero on the ground; he gets up after 2.5 s at 40% HP with 1 s of grace.
+	if _downed_t >= 0.0:
+		_downed_t += dt
+		if _downed_t >= 2.5:
+			_downed_t = -1.0
+			_revive_grace_t = 1.0
+			player_actor.get_up(0.4)
+			if hud != null:
+				hud.show_toast("You get back on your feet.")
 			_hud_last_sig = ""
+	if _revive_grace_t > 0.0:
+		_revive_grace_t = maxf(0.0, _revive_grace_t - dt)
+
+	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
+	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
+		if not frozen:
+			var untouchable := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (fsm != null and fsm.invulnerable())
+			last_enemy_attack_event = {}
+			var c_res := combat_encounters.tick_encounters(
+				dt,
+				player_actor.global_position,
+				is_blocking,
+				_parry_window_t > 0.0,
+				player_actor.sprint
+			)
+			var dmg_taken := float(c_res.get("player_damage", 0.0))
+			if untouchable:
+				dmg_taken = 0.0          # dodge i-frames, or already down
+			if dmg_taken > 0.0 and player_actor.vitals != null:
+				var res := String(last_enemy_attack_event.get("result", "hit"))
+				player_actor.vitals.hp = maxf(0.0, player_actor.vitals.hp - dmg_taken)
+				if res == "hit":
+					if player_ctrl != null:
+						player_ctrl.add_shake(clampf(dmg_taken / 40.0, 0.12, 0.45))
+					if player_actor.anim != null:
+						player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.25), 0.3)
+					if fsm != null and not fsm.hyper_armour() and fsm.state != ActionFSM.State.DODGE:
+						fsm.stagger(0.35)
+				if player_actor.vitals.hp <= 0.0:
+					_downed_t = 0.0
+					player_actor._down(Vector3.ZERO)
+					if player_ctrl != null and player_ctrl.lock != null:
+						player_ctrl.lock.clear()
+				_hud_last_sig = ""
+		_tick_combat_feedback(dt)
+
+
+## Fighters' hit bodies sit on layer 1 as well as layer 5 (AI track; request filed), so the spring arm would
+## pull in whenever one stepped behind the hero. The camera is told to ignore them.
+func _refresh_camera_probe_exclude() -> void:
+	if player_ctrl == null or not is_instance_valid(player_ctrl):
+		return
+	var rids: Array[RID] = []
+	var stack: Array[Node] = [combat_encounters]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is CollisionObject3D and ((n as CollisionObject3D).collision_layer & (1 << 4)) != 0:
+			rids.append((n as CollisionObject3D).get_rid())
+		for c: Node in n.get_children():
+			stack.append(c)
+	player_ctrl.probe_exclude = rids
+
+
+## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
+func _tick_combat_feedback(dt: float) -> void:
+	_probe_exclude_t -= dt
+	if _probe_exclude_t <= 0.0:
+		_probe_exclude_t = 1.0
+		_refresh_camera_probe_exclude()
+	var rows := LockOnEncounterAdapter.candidates(combat_encounters, local_slot, false)
+	var hero := player_actor.global_position
+	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
+		var winding: Dictionary = {}
+		for row_v: Variant in rows:
+			var row: Dictionary = row_v
+			if not bool(row.get("valid", false)) or String(row.get("state", "")) != "windup":
+				continue
+			var feet: Vector3 = row.get("feet", row["point"])
+			if feet.distance_squared_to(hero) > 30.0 * 30.0:
+				continue
+			var id := String(row["id"])
+			winding[id] = true
+			combat_feedback_vfx.set_telegraph(id, feet, float(row.get("windup_frac", 0.0)), bool(row.get("heavy", false)), float(row.get("height", 1.7)))
+			# One audio tell at the start of each windup.
+			if not _telegraph_cued.has(id):
+				_telegraph_cued[id] = true
+				if audio_bridge != null and is_instance_valid(audio_bridge):
+					audio_bridge.on_weapon_swing(&"blade", feet, bool(row.get("heavy", false)), local_slot, 0)
+		for id_v: Variant in _telegraph_cued.keys():
+			if not winding.has(id_v):
+				_telegraph_cued.erase(id_v)
+		combat_feedback_vfx.step(dt)
+
+	if player_ctrl == null or not is_instance_valid(player_ctrl):
+		return
+	var locked := player_ctrl.is_locked()
+	if aim_hud != null and is_instance_valid(aim_hud):
+		var arch := _active_archetype()
+		var ranged := arch == "recurve_bow" or arch == "spell_staff"
+		var fp := player_ctrl.view == &"fp"
+		# Crosshair: always in first person, in third person with a ranged weapon out or while aiming.
+		aim_hud.set_crosshair(fp or ranged or player_ctrl.ranged_aiming, player_ctrl.ranged_draw, not fp)
+		aim_hud.set_lock_marker(locked, player_ctrl.lock.target_point() if locked else Vector3.ZERO, player_ctrl.cam)
+	# Target bar: the locked target's name and health stay up for as long as the lock holds.
+	if locked and hud != null:
+		_target_bar_t -= dt
+		if _target_bar_t <= 0.0:
+			_target_bar_t = 0.25
+			var cur := player_ctrl.lock.current()
+			if not cur.is_empty():
+				var sub := "Winding up" if String(cur.get("state", "")) == "windup" else "Locked"
+				var hp_r := float(cur.get("hp", 0.0)) / maxf(float(cur.get("max_hp", 1.0)), 1.0)
+				if aim_hud == null or not aim_hud.set_lock_target(true, String(cur.get("name", "Target")), hp_r, 1.0, sub):
+					hud.show_combat_target(String(cur.get("name", "Target")), hp_r, sub, 0.6)
+	elif _lock_plate_on and aim_hud != null and is_instance_valid(aim_hud):
+		aim_hud.set_lock_target(false)
+	_lock_plate_on = locked
 
 
 func _on_combat_hit(hit_info: Dictionary) -> void:
 	last_combat_hit = hit_info.duplicate(true)
+	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
+		var h_at: Vector3 = hit_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
+		var h_src := "player:" + String(hit_info.get("target_id", ""))
+		if bool(hit_info.get("guard_broken", false)):
+			combat_feedback_vfx.spawn_guard_break(h_at, h_src)
+		elif bool(hit_info.get("blocked", false)):
+			combat_feedback_vfx.spawn_block_spark(h_at, _toward_camera(h_at), false, h_src)
+		else:
+			combat_feedback_vfx.spawn_hit(h_at, _toward_camera(h_at), String(hit_info.get("impact_material", "flesh")), h_src)
+			for row_v: Variant in LockOnEncounterAdapter.rows(combat_encounters):
+				if row_v is Dictionary and String((row_v as Dictionary).get("id", "")) == String(hit_info.get("target_id", "")):
+					var tn: Variant = (row_v as Dictionary).get("node", null)
+					if tn is Node:
+						combat_feedback_vfx.flash_target(tn as Node)
 	if hud != null:
 		var tname := String(hit_info.get("target_name", ""))
 		var hp_val := float(hit_info.get("hp", 0.0))
@@ -2733,7 +3082,12 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 
 func _on_parry_triggered(parry_info: Dictionary) -> void:
 	last_parry_event = parry_info.duplicate(true)
-	_hitstop_t = clampf(float(parry_info.get("hit_stop_ms", 85)) / 1000.0, 0.045, 0.090)
+	_hitstop_t = clampf(float(parry_info.get("hit_stop_ms", 85)) / 1000.0, 0.045, 0.130)
+	if player_actor != null and player_actor.fsm != null:
+		player_actor.fsm.hitstop = _hitstop_t          # both sides freeze (spec 4.4 item 4)
+	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx) and player_actor != null:
+		var p_at: Vector3 = parry_info.get("spark_pos", player_actor.global_position + Vector3(0.0, 1.2, 0.0))
+		combat_feedback_vfx.spawn_parry_spark(p_at, _toward_camera(p_at), String(parry_info.get("attacker_id", "enemy")))
 	if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 		player_ctrl.vm.trigger_block_impact(1.4)
 	if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
@@ -2763,15 +3117,64 @@ func _on_spar_completed(spar_info: Dictionary) -> void:
 
 
 func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
+	last_enemy_attack_event = event_info.duplicate(true)
 	var res := String(event_info.get("result", ""))
+	var at: Vector3 = event_info.get("spark_pos", event_info.get("hit_pos", Vector3.ZERO))
+	if at == Vector3.ZERO and player_actor != null:
+		at = player_actor.global_position + Vector3(0.0, 1.2, 0.0)
+	var src := String(event_info.get("attacker_id", "enemy"))
+	# The blow lands on the guard, on the attacker's side of the hero, not in the middle of his chest.
+	if player_actor != null and combat_encounters != null and is_instance_valid(combat_encounters):
+		for row_v: Variant in LockOnEncounterAdapter.rows(combat_encounters):
+			if row_v is Dictionary and String((row_v as Dictionary).get("id", "")) == src and (row_v as Dictionary).has("pos"):
+				var to_att: Vector3 = ((row_v as Dictionary)["pos"] as Vector3) - player_actor.global_position
+				to_att.y = 0.0
+				if to_att.length_squared() > 0.01:
+					# Shoulder height and well out in front: lower or closer and the hero's own back hides it
+					# from a camera behind him (seen in the first capture passes).
+					var k_body := absf(player_actor.rig.scale.y) if player_actor.rig != null else 1.0
+					# In first person the same spot would be at the eye: there it sits at guard height instead.
+					var fp_view := player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp"
+					at = player_actor.global_position + Vector3(0.0, (1.05 if fp_view else 1.45) * k_body, 0.0) + to_att.normalized() * minf(to_att.length() * 0.5, 0.9)
+				break
+	var vfx_ok := combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx)
 	if res == "blocked" or res == "guard_broken":
-		if player_ctrl != null and player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
-			player_ctrl.vm.trigger_block_impact(1.6 if res == "guard_broken" else 0.9)
+		var has_shield := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
+		if player_actor != null and player_actor.vitals != null:
+			player_actor.vitals.spend(float(event_info.get("stamina_cost", 8.0)))      # blocking costs stamina
+		_hitstop_t = clampf(float(event_info.get("hit_stop_ms", 45)) / 1000.0, 0.02, 0.10)
+		if player_actor != null and player_actor.fsm != null:
+			player_actor.fsm.hitstop = _hitstop_t
+			if res == "guard_broken":
+				player_actor.fsm.stagger(0.7)
+		if vfx_ok:
+			if res == "guard_broken":
+				combat_feedback_vfx.spawn_guard_break(at, src)
+			else:
+				# Up and toward a camera behind the hero; in first person up and away, never into the eye.
+				var spark_n := _toward_camera(at) * (-0.6 if (player_ctrl != null and is_instance_valid(player_ctrl) and player_ctrl.view == &"fp") else 0.6)
+				combat_feedback_vfx.spawn_block_spark(at, (spark_n + Vector3.UP).normalized(), has_shield, src)
+		if player_ctrl != null and is_instance_valid(player_ctrl):
+			player_ctrl.add_shake(0.30 if res == "guard_broken" else 0.12)
+			if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
+				player_ctrl.vm.trigger_block_impact(1.6 if res == "guard_broken" else 0.9)
 		if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
 			var was_m := AudioServer.is_bus_mute(0)
-			audio_bridge.on_combat_block("metal", player_actor.global_position, res == "guard_broken", local_slot, player_actor.actor_id)
+			audio_bridge.on_combat_block("timber" if has_shield else "metal", player_actor.global_position, res == "guard_broken", local_slot, player_actor.actor_id)
 			if was_m or DisplayServer.get_name() == "headless":
 				AudioServer.set_bus_mute(0, true)
+	elif res == "hit":
+		var dodged := player_actor != null and player_actor.fsm != null and player_actor.fsm.invulnerable()
+		if not dodged and _downed_t < 0.0 and _revive_grace_t <= 0.0:
+			if vfx_ok:
+				combat_feedback_vfx.spawn_hit(at, _toward_camera(at), "flesh", src)
+				if player_actor != null:
+					combat_feedback_vfx.flash_target(player_actor.rig)
+			if audio_bridge != null and is_instance_valid(audio_bridge) and player_actor != null:
+				var was_m2 := AudioServer.is_bus_mute(0)
+				audio_bridge.on_combat_hit("leather", at, local_slot)
+				if was_m2 or DisplayServer.get_name() == "headless":
+					AudioServer.set_bus_mute(0, true)
 
 
 func _sync_district_banner(force: bool = false) -> bool:

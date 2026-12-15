@@ -45,7 +45,6 @@ Wary at 1.6 x the flee radius.
 - WARNING T04 on average 9.7 groups are inside the 160 m ring near (10,30), 10 to 29 people against the cap of 12, so the spawner queues there
 - WARNING T04 on average 4.4 carts are inside the ring near (50,-50); cap 4
 - INFO    T04 worst case with the 40 m wobble: 12 groups near (-110,-30), 6 carts near (-200,0) (caps 12 people, 4 carts)
-- INFO    T05 data/world/roadside_vignettes.json not present (PR #35); world_key not checked
 - INFO    T05 the anchor contract (spec 3.6) and World's catalogue name 4 types differently: shrine=wayside_shrine, hunter_leanto=hunters_leanto, charcoal=charcoal_clearing, campfire=roadside_campfire
 - INFO    T05 south_watchtower_switchback: 125 of 228 m is in the camp's 80 m empty zone until bandits_cleared
 - WARNING T05 south_watchtower_switchback ends inside the camp zone, so its groups must turn back at the zone's edge (in view of a player there) until bandits_cleared
@@ -58,4 +57,4 @@ Wary at 1.6 x the flee radius.
 - INFO    W04 temperate_meadow fauna with no flee row: butterfly, field_mouse, hedgehog
 - INFO    W05 58 of 64 64 m cells inside the bounds can hold wildlife
 - INFO    W05 the woodland_stags herd's 28 m range comes within 29 m of the wolf den
-- INFO    W06 stags today flee at 9 m walking and 16 m sprinting; the spec makes it 11 / 22 m, and 6 m sneaking
+- INFO    W06 stags flee by gait from this table: 6 m sneaking, 11 m walking, 14 m running, 22 m sprinting (the old 9 / 16 m rule is removed)

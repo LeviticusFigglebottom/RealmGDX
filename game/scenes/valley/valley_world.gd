@@ -83,6 +83,9 @@ var farmland_pos: Vector3 = Vector3.ZERO
 var quarry_pos: Vector3 = Vector3.ZERO
 var waterfall_pos: Vector3 = Vector3.ZERO
 var doors: Array[Dictionary] = []
+## AI track: the townsfolk and road traffic are drawn by game/ai/ai_director.gd (mounted by LivingValley). The five
+## route-walking villagers and the two looping wagons that used to be built here are deleted; `villagers` and
+## `caravan_nodes` stay as empty lists for the build summary.
 var fire_sources: Array[Vector3] = []
 var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
@@ -756,48 +759,6 @@ func _build_villagers() -> void:
 	_npc_root = Node3D.new()
 	_npc_root.name = "ValleyVillagers"
 	add_child(_npc_root)
-
-	var roles: Array[StringName] = [&"merchant", &"baker", &"artisan", &"farmer", &"guard"]
-	var routes: Array[Array] = [
-		[Vector2(-4.0, -4.0), Vector2(4.0, -8.0), Vector2(10.0, -4.0), Vector2(2.0, 2.0)],
-		[Vector2(-12.0, -10.0), Vector2(-6.0, -12.0), Vector2(-4.0, -2.0), Vector2(-10.0, 4.0)],
-		[Vector2(14.0, -12.0), Vector2(8.0, -8.0), Vector2(8.0, 6.0), Vector2(16.0, 10.0)],
-		[Vector2(-16.0, 4.0), Vector2(-28.0, 5.0), Vector2(-42.0, 6.0), Vector2(-24.0, 2.0)],
-		[Vector2(6.0, 12.0), Vector2(6.0, 26.0), Vector2(-2.0, 18.0), Vector2(4.0, 4.0)],
-	]
-
-	var base_seed := int(session.world_seed) if session != null else 1
-	for i in roles.size():
-		var p_seed := base_seed * 7919 + settlement_id * 17 + i * 131
-		var look: NpcLook = NpcAssembler.look_for({
-			person_seed = p_seed,
-			lineage_seed = p_seed / 3,
-			culture = culture_id,
-			role = roles[i],
-			wealth = &"common",
-			sex = &"m" if (i % 2 == 0) else &"f",
-			age_band = &"adult",
-		}, {culture = culture_id, wealth = &"common", variety = 1.0, gore = "low"})
-		var pts_2d: Array = routes[i]
-		var pts := PackedVector3Array()
-		for p2_v: Variant in pts_2d:
-			var p2 := p2_v as Vector2
-			pts.append(Vector3(p2.x, ground_y_at(p2.x, p2.y), p2.y))
-
-		var rig := VoxelRig.new()
-		rig.build(NpcAssembler.build_rig_desc(look), _npc_mat, _npc_glow)
-		rig.position = pts[0]
-		_npc_root.add_child(rig)
-		var anim := RigAnimator.new(_style)
-		villagers.append({
-			"id": i,
-			"role": String(roles[i]),
-			"rig": rig,
-			"anim": anim,
-			"pts": pts,
-			"phase": float(i) * 0.19,
-			"goal_label": "routine",
-		})
 	_refresh_villager_schedules()
 
 
@@ -819,7 +780,7 @@ func _refresh_villager_schedules() -> void:
 	villager_schedule_hash = "|".join(parts).sha256_text()
 
 
-## Syncs physical PBR timber-and-canvas caravan wagons travelling smoothly along the East Caravan Highroad!
+## Resets the (now empty) caravan root. Road traffic is game/ai/road_traffic.gd.
 func sync_caravans_from_session() -> void:
 	if _caravan_root != null and is_instance_valid(_caravan_root):
 		if _caravan_root.get_parent() != null:
@@ -829,72 +790,6 @@ func sync_caravans_from_session() -> void:
 	_caravan_root.name = "PhysicalCaravans"
 	add_child(_caravan_root)
 	caravan_nodes.clear()
-	if session == null or session.valley_map == null:
-		return
-
-	var road_pts: PackedVector2Array = landscape.road_splines.get("east_caravan_highroad", PackedVector2Array())
-	var road_caravans := session.valley_map.active_road_caravans(2)
-	for ci in road_caravans.size():
-		var c: Dictionary = road_caravans[ci]
-		var wagon := _build_pbr_caravan_wagon(c, ci)
-		var prog := clampf(float(c.get("progress", 0.35)) + float(ci) * 0.32, 0.14, 0.86)
-		var pos_dir := _sample_road_point(road_pts, prog)
-		wagon.position = pos_dir["pos"] as Vector3
-		wagon.rotation.y = float(pos_dir["yaw"])
-		_caravan_root.add_child(wagon)
-		caravan_nodes.append({
-			"caravan_id": int(c["id"]),
-			"origin_name": String(c["origin_name"]),
-			"dest_name": String(c["dest_name"]),
-			"cargo_total": float(c["cargo_total"]),
-			"guard_strength": float(c["guard_strength"]),
-			"status": String(c["status"]),
-			"node": wagon,
-			"base_prog": prog,
-		})
-
-
-func _sample_road_point(pts: PackedVector2Array, t_norm: float) -> Dictionary:
-	if pts.size() < 2:
-		return {"pos": Vector3(40.0, ground_y_at(40.0, -4.0), -4.0), "yaw": PI * 0.5}
-	var clamped := clampf(t_norm, 0.0, 0.9999)
-	var fidx := clamped * float(pts.size() - 1)
-	var i := mini(pts.size() - 2, int(floor(fidx)))
-	var frac := fidx - float(i)
-	var p2 := pts[i].lerp(pts[i + 1], frac)
-	var d2 := pts[i + 1] - pts[i]
-	var yaw := atan2(d2.x, d2.y) if d2.length_squared() > 1e-6 else 0.0
-	return {"pos": Vector3(p2.x, ground_y_at(p2.x, p2.y), p2.y), "yaw": yaw}
-
-
-func _build_pbr_caravan_wagon(c: Dictionary, idx: int) -> Node3D:
-	var wroot := Node3D.new()
-	wroot.name = "Caravan_%d" % int(c["id"])
-	if build_visuals_enabled:
-		var wb := _LandscapeBuilderT._MaterialBatcher.new()
-		# Oak wagon bed, side slats, shafts & 4 iron-rimmed spoked wheels (3 draw calls total per wagon!).
-		wb.add_box("oak_timber", Vector3(0.0, 0.82, 0.0), Vector3(1.85, 0.24, 3.45))
-		wb.add_box("oak_timber", Vector3(-0.88, 1.28, 0.0), Vector3(0.14, 0.72, 3.45))
-		wb.add_box("oak_timber", Vector3(0.88, 1.28, 0.0), Vector3(0.14, 0.72, 3.45))
-		wb.add_box("oak_timber", Vector3(0.0, 1.28, -1.66), Vector3(1.85, 0.72, 0.14))
-		# Arched linen canvas hoop canopy (plaster_cream provides tactile woven parchment/canvas look)
-		wb.add_gable_roof("plaster_cream", "plaster_cream", Vector3(0.0, 1.64, -0.05), 1.88, 3.15, 1.15, 0.05, 0.0)
-		# Four forged-iron rimmed wheels
-		for wx: float in [-0.98, 0.98]:
-			for wz: float in [-1.05, 1.05]:
-				wb.add_cylinder("forged_iron", Vector3(wx - 0.08, 0.56, wz), 0.56, 0.56, 0.16, 10, 0.0, 0.0, -PI * 0.5)
-		wb.commit_to(wroot, "Wagon", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
-
-	if build_visuals_enabled and idx == 0:
-		var m_look: NpcLook = NpcAssembler.look_for({
-			person_seed = int(c["id"]) + idx * 19, culture = culture_id,
-			role = &"merchant", wealth = &"wealthy", sex = &"m", age_band = &"adult",
-		}, {culture = culture_id, wealth = &"wealthy", variety = 1.0, gore = "low"})
-		var m_rig := VoxelRig.new()
-		m_rig.build(NpcAssembler.build_rig_desc(m_look), _npc_mat, _npc_glow)
-		m_rig.position = Vector3(1.45, 0.0, 1.2)
-		wroot.add_child(m_rig)
-	return wroot
 
 
 func _process(dt: float) -> void:
@@ -903,41 +798,6 @@ func _process(dt: float) -> void:
 	# Rotate the undershot wooden watermill paddlewheel smoothly in the river current!
 	if mill_wheel != null and is_instance_valid(mill_wheel):
 		mill_wheel.rotation.x -= dt * 0.78
-
-	# Animate villagers along their grounded Belorgard routes.
-	for v: Dictionary in villagers:
-		var rig: Node3D = v["rig"]
-		var anim: RigAnimator = v["anim"]
-		var pts: PackedVector3Array = v["pts"]
-		if not is_instance_valid(rig) or pts.size() < 2:
-			continue
-		var t := pingpong(_sim_time * 0.045 + float(v["phase"]), 1.0)
-		var seg_f := t * float(pts.size() - 1)
-		var idx := mini(pts.size() - 2, int(floor(seg_f)))
-		var frac := seg_f - float(idx)
-		var next_w := pts[idx].lerp(pts[idx + 1], frac)
-		next_w.y = ground_y_at(next_w.x, next_w.z)
-		var delta := next_w - rig.position
-		rig.position = next_w
-		var flat := Vector2(delta.x, delta.z)
-		if flat.length() > 0.0005:
-			rig.rotation.y = atan2(flat.x, flat.y)
-		if anim != null and rig is VoxelRig:
-			anim.speed = clampf(flat.length() / maxf(dt, 0.001), 0.0, 1.4)
-			anim.on_floor = true
-			(rig as VoxelRig).set_pose(anim.evaluate(dt))
-
-	# Move physical caravan wagons smoothly along the curved East Caravan Highroad!
-	if landscape != null and not caravan_nodes.is_empty():
-		var road_pts: PackedVector2Array = landscape.road_splines.get("east_caravan_highroad", PackedVector2Array())
-		for cn: Dictionary in caravan_nodes:
-			var node: Node3D = cn["node"]
-			if not is_instance_valid(node):
-				continue
-			var prog := 0.14 + fposmod(float(cn["base_prog"]) - 0.14 + _sim_time * 0.0045, 0.72)
-			var sample := _sample_road_point(road_pts, prog)
-			node.position = sample["pos"] as Vector3
-			node.rotation.y = float(sample["yaw"])
 
 
 # ===================================================================== Native MatterSim Arson Proof (Pillar P1)

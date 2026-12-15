@@ -1,6 +1,6 @@
 {
   "schema": "realm-ai-budget/1",
-  "version": 1,
+  "version": 2,
   "doc": "Draw-call and LOD tier capacity budget for AI_BEHAVIOR_AUDIT_SPEC §6, cross-checked against VOXEL_WORLD_OVERHAUL_SPEC §3.6, OVERHAUL_PREWORK.md, and data/ai/*.json. Used by tools/ai_budget/ai_budget.py.",
   "frame_budget": {
     "total_draw_calls": 350,
@@ -15,12 +15,18 @@
     "world_character_reserve_total": 60,
     "global_headroom": 27,
     "ai_spec_target_total": 80,
-    "shadow_multiplier_default": 1.5,
-    "shadow_multiplier_doc": "World §3.6 budgets 40 main + 20 shadow = 60 for characters/mounts/carts (1.5x main). Depth-prepass calibration may raise opaque draw counts; check F3 PerfTelemetryHud in live play."
+    "shadow_cascades_high": 4,
+    "shadow_passes_default": 4,
+    "shadow_passes_max": 5,
+    "shadow_multiplier_default": 5.0,
+    "shadow_multiplier_doc": "A mesh that casts a shadow is drawn once in the main pass and once per shadow pass that covers it. 1080p High uses DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS (game/polish/graphics_quality.gd), so a caster costs up to 1 + 4 = 5 calls, and 6 beside a shadowed local light. shadow_multiplier_default = 1 + shadow_passes_default. World 3.6 wrote the character reserve as 40 main + 20 shadow (a flat 1.5x); no casting mesh costs that little. Budget who casts, not a fraction."
   },
   "lod_tiers": {
     "tier_a": {
-      "range_m": [0, 40],
+      "range_m": [
+        0,
+        40
+      ],
       "hysteresis_m": 5,
       "update_hz": 10,
       "cap": 12,
@@ -28,14 +34,20 @@
       "body": "Full rig + collision + combat FSM/HitSweeper + head-look"
     },
     "tier_b": {
-      "range_m": [40, 120],
+      "range_m": [
+        40,
+        120
+      ],
       "hysteresis_m": 5,
       "update_hz": 2,
       "cap": 24,
       "body": "Reduced rig pose loop (or baked-pose MultiMesh in Fallback #3), kinematic path, no collision"
     },
     "tier_c": {
-      "range_m": [120, null],
+      "range_m": [
+        120,
+        null
+      ],
       "hysteresis_m": 5,
       "update_hz": 1,
       "cap": null,
@@ -47,7 +59,10 @@
     "wildlife_drawn": 30,
     "carts_drawn": 4,
     "lit_lanterns_night_watch": 2,
-    "road_people_max": 12
+    "road_people_max": 12,
+    "shadow_caster_humanoids": 6,
+    "shadow_caster_carts": 1,
+    "shadow_caster_doc": "5 residents (ValleyResidents.SHADOW_CASTERS) + 1 road group (RoadTraffic.SHADOW_CASTERS) cast; the hero and combat enemies always cast; Tier B people, rabbits, birds, props and lantern glow never do."
   },
   "rig_modes": {
     "legacy_uncompacted": {
@@ -110,6 +125,19 @@
       "wolf_main_calls": 1,
       "cart_plus_mule_main_calls": 2,
       "wildlife_batched_main_calls": 3,
+      "lantern_glow_main_calls": 1
+    },
+    "crowd_rig_built": {
+      "label": "As built: CrowdRig (1 skinned mesh/person), batched carts",
+      "source": "game/ai/crowd_rig.gd; game/ai/road_traffic.gd; game/ai/wildlife_herds.gd; hero stays on the Gear VoxelRig",
+      "humanoid_main_calls": 1,
+      "humanoid_tier_b_main_calls": 1,
+      "tier_b_multimesh": false,
+      "hero_main_calls": 15,
+      "wolf_main_calls": 1,
+      "cart_plus_mule_main_calls": 2,
+      "carts_batched": true,
+      "wildlife_batched_main_calls": 4,
       "lantern_glow_main_calls": 1
     }
   },
@@ -235,5 +263,35 @@
       "wildlife": 30,
       "lanterns": 2
     }
-  ]
+  ],
+  "measured": {
+    "where": "Real LivingValley, windowed 1920x1080, High preset, AMD Radeon RX 9070 XT, seed 1, 12:00 (market peak: 14 residents drawn, 12 road people, 2 carts). RenderingServer total draw calls in frame, mean of 20 frames, with the AI characters shown and then hidden (game/ai/tools/capture_ai.gd, shot 'perf').",
+    "rows": [
+      [
+        "Square (baseline camera), whole frame",
+        278
+      ],
+      [
+        "Square, AI characters hidden",
+        246
+      ],
+      [
+        "Square, AI characters (difference)",
+        32
+      ],
+      [
+        "Standing in the market stalls, whole frame",
+        408
+      ],
+      [
+        "Market stalls, AI characters hidden",
+        356
+      ],
+      [
+        "Market stalls, AI characters (difference)",
+        52
+      ]
+    ],
+    "summary": "AI characters cost 32 draw calls from the square and 52 from inside the stalls: inside the 60-call character reserve. The model's worst case is higher because it assumes every caster sits inside all four cascades and nothing is frustum-culled. From the stalls the frame is 408, over 350, and 356 of that is world and hero with every AI character hidden."
+  }
 }
