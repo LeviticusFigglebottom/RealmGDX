@@ -82,6 +82,58 @@ func _run() -> void:
 	check(mi.material_overlay == null, "and is taken off 0.09 s later")
 	check(CombatFeedbackVfx.snap(Vector3(0.07, 0.10, -0.02)).is_equal_approx(Vector3(0.0625, 0.125, 0.0)), "cubes sit on the 1/16 m grid")
 	body.free()
+	# Near the lens (first person): no burst cube is drawn inside NEAR_CULL_M, and none is larger than one
+	# voxel per NEAR_VOXEL_STEP_M of distance. From a boom's length the same spark keeps its 3-voxel cubes.
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.make_current()
+	await process_frame
+	vfx.clear_all()
+	var worst_frac := 0.0
+	var too_near := 0
+	var drawn := 0
+	for dist: float in [0.4, 1.0, 1.4, 2.0]:
+		vfx.spawn_block_spark(Vector3(0, 0, -dist), Vector3.UP, false, "near%.1f" % dist)
+		vfx.spawn_hit(Vector3(0.1, 0, -dist), Vector3.UP, "flesh", "nearhit%.1f" % dist)
+	for i in 30:
+		vfx.step(1.0 / 60.0)
+		for row: Dictionary in vfx.debug_drawn_cubes():
+			if row["kind"] != "burst":
+				continue
+			var d := (row["pos"] as Vector3).length()
+			drawn += 1
+			if d < CombatFeedbackVfx.NEAR_CULL_M - 0.07:      # a cube snaps to the grid: allow one voxel
+				too_near += 1
+			worst_frac = maxf(worst_frac, float(row["size"]) / (2.0 * maxf(d, 0.01) * tan(deg_to_rad(cam.fov) * 0.5)))
+	check(drawn > 0 and too_near == 0, "sparks thrown 0.4 to 2.0 m from the lens: none of %d drawn cubes is inside the near cull" % drawn)
+	check(worst_frac <= 0.065, "and the largest covers %.1f%% of the screen height (limit 6.5%%; it was 19%%)" % (worst_frac * 100.0))
+	vfx.clear_all()
+	vfx.spawn_block_spark(Vector3(0, 0, -4.2), Vector3.UP, false, "far")
+	vfx.step(1.0 / 60.0)
+	var far_max := 0.0
+	for row: Dictionary in vfx.debug_drawn_cubes():
+		far_max = maxf(far_max, float(row["size"]))
+	check(is_equal_approx(far_max, 4.0 * CombatFeedbackVfx.VOXEL), "from 4.2 m the contact flash is still 4 voxels across (%.3f m)" % far_max)
+	# A dying cube cools to ember; it never darkens to brown.
+	vfx.clear_all()
+	vfx.spawn_block_spark(Vector3(0, 0, -6.0), Vector3.UP, false, "cool")
+	var min_red := 1.0
+	for i in 26:
+		vfx.step(1.0 / 60.0)
+		for row: Dictionary in vfx.debug_drawn_cubes():
+			min_red = minf(min_red, (row["color"] as Color).r)
+	check(min_red >= 0.75, "a spark's red channel never falls under 0.75 as it dies (%.2f)" % min_red)
+	# The tell is one plaque: four boxes over the head, the fill never wider than its track.
+	vfx.clear_all()
+	vfx.set_telegraph("plaque", Vector3(0, 0, -3.0), 0.5, false)
+	vfx.step(1.0 / 60.0)
+	var parts := vfx.debug_drawn_cubes()
+	var base := CombatFeedbackVfx.RING_CUBES * 2
+	var slab: Vector3 = parts[base]["scale"]
+	var fill: Vector3 = parts[base + 2]["scale"]
+	check(is_equal_approx(slab.x, 10.0 * CombatFeedbackVfx.VOXEL) and is_equal_approx(fill.x, 4.0 * CombatFeedbackVfx.VOXEL),
+		"half way through a windup the plaque is 10 voxels wide and its fill 4 of 8")
+	cam.free()
 	vfx.free()
 	await process_frame
 	print("COMBAT FEEDBACK VFX: %d checks, %d failed" % [checks, fails])

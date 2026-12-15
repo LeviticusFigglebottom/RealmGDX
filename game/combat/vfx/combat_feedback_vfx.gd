@@ -3,14 +3,24 @@ extends Node3D
 ## Voxel-cohesive combat feedback (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 6.1): everything is cubes on the
 ## 1/16 m grid, unlit, shadowless, in two MultiMeshes (one draw call each).
 ##
-##   - Telegraph: while an enemy winds up, a ring of ember cubes closes on its weapon shoulder (on the ground at its feet when the eye is close) and a bar of
-##     cubes over its head fills; amber for a light attack, red for a heavy one, white on the last frames.
-##     Every ring cube sits on a soot-dark cube, so the ring reads on sunlit grass, on sky and on stone
-##     alike (amber alone washed out to pale yellow on grass).
+##   - Telegraph: while an enemy winds up, an ember ring closes on it and a tell plaque over its head fills;
+##     amber for a light attack, red for a heavy one, white on the last frames.
+##       The ring, seen from a boom's length, is 12 ember cubes round the weapon shoulder, each on a soot cube
+##       so it reads on sunlit grass, sky and stone alike. As the eye comes close (first person) it sinks to
+##       the ground and flattens into 12 ember tiles on soot tiles: a circle drawn round the enemy's feet,
+##       not cubes hanging between the player and the face he has to read.
+##       The plaque is one soot slab facing the camera with a cold-iron track, an ember fill that grows in
+##       whole voxels and a notch under its middle that points at its owner: four boxes, one marker.
 ##     It is driven every frame from the enemy's own windup timer, so it lasts exactly as long as the windup
 ##     (never under the 0.40 s floor in feedback.json).
 ##   - Block spark: 6 hot gold cubes (3 voxels each; a timber shield adds 2 wood chips) thrown wide, plus
 ##     one white contact flash cube 4 voxels across: it has to read at arm's length in a fight.
+##   - Near the eye a burst cube is never larger than the lens can take: its edge is one voxel per
+##     NEAR_VOXEL_STEP_M of distance (1 voxel inside 1.8 m, 2 inside 2.7 m, ...), and nothing is drawn inside
+##     NEAR_CULL_M. Unshaded 19 cm cubes a metre from a first-person lens were flat tan rectangles a seventh
+##     of the screen tall (measured by tools/visual_audit/fp_combat_frames.gd).
+##   - A dying cube keeps its heat: it shrinks a voxel and cools from its colour to ember red in three steps.
+##     (Stepping the brightness down turned hot gold into flat brown.)
 ##   - Parry spark: 6 bright cubes in a 60 degree cone plus the contact flash.
 ##   - Hit: 3 cubes of the target's material colour plus a 0.09 s white overlay on the target's meshes.
 ##   - Guard break: 8 cubes in a ring.
@@ -25,11 +35,13 @@ const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
 const RING_CUBES := 12
-const BAR_CUBES := 8
-const TELEGRAPH_CUBES := RING_CUBES * 2 + BAR_CUBES      # per enemy: the ring, its soot backing, the bar
+const BAR_STEPS := 8                      # the plaque's fill grows in this many whole-voxel steps
+const PLAQUE_PARTS := 4                   # slab, track, fill, notch
+const TELEGRAPH_CUBES := RING_CUBES * 2 + PLAQUE_PARTS   # per enemy: the ring, its soot backing, the plaque
 const BLOCK_SPARK_CUBES := 6
 const NEAR_CULL_M := 0.9
-const RING_LIFT_M := 4.0 * VOXEL          # the amber ring cube's centre above the enemy's feet when the eye is close
+const NEAR_VOXEL_STEP_M := 0.9            # a burst cube's edge is at most one voxel per this much distance
+const RING_LIFT_M := 1.0 * VOXEL          # the ember tile's centre above the enemy's feet when the eye is close
 const RING_DROP_NEAR_M := 2.6            # eye to enemy: the ring is on the ground inside this
 const RING_DROP_FAR_M := 3.8             # ... and round the weapon shoulder beyond this
 const GOLDEN_ANGLE := 2.39996323
@@ -40,6 +52,8 @@ const COLOR_TELEGRAPH_LIGHT := Color(1.0, 0.52, 0.04)
 const COLOR_TELEGRAPH_HEAVY := Color(0.92, 0.12, 0.06)
 const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.94, 0.78)
 const COLOR_TELEGRAPH_SOOT := Color(0.10, 0.06, 0.04)
+const COLOR_TELEGRAPH_TRACK := Color(0.24, 0.21, 0.20)   # cold iron: the unfilled part of the plaque
+const COLOR_EMBER := Color(0.78, 0.20, 0.05)             # what every burst cube cools to
 const COLOR_BLOCK_METAL := Color(1.0, 0.78, 0.30)
 const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
 const COLOR_PARRY := Color(1.0, 0.95, 0.70)
@@ -65,6 +79,10 @@ var _event_times: Dictionary = {}           # source id -> Array[float] of recen
 var _flashes: Array[Dictionary] = []        # {nodes: Array, t: float}
 var _clock := 0.0
 var _overlay_mat: StandardMaterial3D
+var _drawn_kind := PackedByteArray()      # what the last step drew (see debug_drawn_cubes)
+var _drawn_pos := PackedVector3Array()
+var _drawn_scale := PackedVector3Array()
+var _drawn_col := PackedColorArray()
 var events_spawned := 0
 var events_dropped := 0
 
@@ -125,6 +143,27 @@ func telegraph_cube_count() -> int:
 
 func has_telegraph(id: String) -> bool:
 	return _telegraphs.has(id)
+
+
+## Every box drawn by the last step(): [{kind: "burst"|"telegraph", pos, size, scale, color}] (size is the
+## longest edge in metres). Kept beside the MultiMeshes because a headless renderer stores no instance data.
+## For audits and tests; nothing in play reads it.
+func debug_drawn_cubes() -> Array:
+	var out: Array = []
+	for i in _drawn_pos.size():
+		var sc := _drawn_scale[i]
+		out.append({"kind": "burst" if _drawn_kind[i] == 0 else "telegraph", "pos": _drawn_pos[i],
+			"size": maxf(sc.x, maxf(sc.y, sc.z)), "scale": sc, "color": _drawn_col[i]})
+	return out
+
+
+func _put(mm: MultiMesh, index: int, kind: int, basis: Basis, scale: Vector3, pos: Vector3, col: Color) -> void:
+	mm.set_instance_transform(index, Transform3D(basis.scaled_local(scale), pos))
+	mm.set_instance_color(index, col)
+	_drawn_kind.append(kind)
+	_drawn_pos.append(pos)
+	_drawn_scale.append(scale)
+	_drawn_col.append(col)
 
 
 func _event_allowed(source: String) -> bool:
@@ -296,17 +335,26 @@ func step(dt: float) -> void:
 	# A cube closer to the eye than NEAR_CULL_M is not drawn: in first person a hit on the player throws its
 	# cubes from his own chest, and a 9 cm cube 20 cm from the lens fills a tenth of the screen.
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	_drawn_kind.resize(0)
+	_drawn_pos.resize(0)
+	_drawn_scale.resize(0)
+	_drawn_col.resize(0)
 	for i in _cubes.size():
 		var c: Dictionary = _cubes[i]
 		if cam != null and cam.global_position.distance_to(c["pos"] as Vector3) < NEAR_CULL_M:
 			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0)))
 			continue
 		var frac := float(c["life"]) / maxf(float(c["max_life"]), 0.001)
-		# Fade in 3 steps, not smoothly: the cube keeps its size and steps down in brightness.
-		var step_f := ceilf(frac * 3.0) / 3.0
-		var col: Color = c["color"]
-		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(c["size"])), snap(c["pos"] as Vector3)))
-		mm.set_instance_color(i, Color(col.r * step_f, col.g * step_f, col.b * step_f, 1.0))
+		# Three steps, not a smooth fade: full size and colour, then a voxel smaller and half way to ember,
+		# then one voxel of ember. It stays a glowing thing to the end.
+		var stage := clampi(int(ceilf(frac * 3.0)), 1, 3)
+		var edge_vox := maxf(1.0, roundf(float(c["size"]) / VOXEL) - float(3 - stage))
+		if stage == 1:
+			edge_vox = 1.0
+		if cam != null:
+			edge_vox = minf(edge_vox, maxf(1.0, floorf(cam.global_position.distance_to(c["pos"] as Vector3) / NEAR_VOXEL_STEP_M)))
+		var col: Color = (c["color"] as Color).lerp(COLOR_EMBER, float(3 - stage) * 0.5)
+		_put(mm, i, 0, Basis.IDENTITY, Vector3.ONE * (edge_vox * VOXEL), snap(c["pos"] as Vector3), Color(col.r, col.g, col.b, 1.0))
 	mm.visible_instance_count = _cubes.size()
 	_burst_mmi.visible = not _cubes.is_empty()
 
@@ -335,31 +383,38 @@ func step(dt: float) -> void:
 		if tele_cam != null:
 			near = smoothstep(RING_DROP_NEAR_M, RING_DROP_FAR_M, tele_cam.global_position.distance_to(at + Vector3(0.0, h * 0.72, 0.0)))
 		var ring_y := lerpf(RING_LIFT_M, h * 0.72, near)
+		# Far: 2-voxel cubes on soot cubes. Near: 2 x 0.5 x 2 voxel ember tiles on 3 x 0.5 x 3 soot tiles.
+		var tile_h := lerpf(0.5, 2.0, near) * VOXEL
+		var soot_w := lerpf(3.0, 2.0, near) * VOXEL
+		var soot_h := lerpf(0.5, 2.0, near) * VOXEL
 		for i in RING_CUBES:
-			if n >= MAX_TELEGRAPH_CUBES:
+			if n + 1 >= MAX_TELEGRAPH_CUBES:
 				break
 			var a := TAU * float(i) / float(RING_CUBES) + p * PI * 0.5
-			var pos := at + Vector3(cos(a) * radius, ring_y, sin(a) * radius)
-			tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL)), snap(pos)))
-			tm.set_instance_color(n, col)
+			var pos := snap(at + Vector3(cos(a) * radius, ring_y, sin(a) * radius))
+			_put(tm, n, 1, Basis.IDENTITY, Vector3(2.0 * VOXEL, tile_h, 2.0 * VOXEL), pos, col)
 			n += 1
-			if n < MAX_TELEGRAPH_CUBES:
-				tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL)), snap(pos) - Vector3(0.0, 2.0 * VOXEL, 0.0)))
-				tm.set_instance_color(n, COLOR_TELEGRAPH_SOOT)
-				n += 1
-		# The bar over the head fills left to right in whole cubes.
-		var lit := int(ceilf(p * float(BAR_CUBES)))
-		for i in BAR_CUBES:
-			if n >= MAX_TELEGRAPH_CUBES:
-				break
-			var on := i < lit
-			var bpos := at + Vector3(0.0, h + 0.38, 0.0)
-			# The bar faces the camera: a billboard would smear the grid, so it is laid along the view's right.
-			var right := _view_right()
-			bpos += right * ((float(i) - float(BAR_CUBES - 1) * 0.5) * 2.0 * VOXEL)
-			tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL if on else VOXEL)), bpos))
-			tm.set_instance_color(n, col if on else COLOR_TELEGRAPH_SOOT)
+			_put(tm, n, 1, Basis.IDENTITY, Vector3(soot_w, soot_h, soot_w), pos - Vector3(0.0, (tile_h + soot_h) * 0.5, 0.0), COLOR_TELEGRAPH_SOOT)
 			n += 1
+		# The tell plaque over the head: a slab that faces the camera (turned about the vertical only, so
+		# its voxels stay upright), 10 x 4 x 1 voxels, with an 8 x 2 track, a fill that grows from the
+		# left in whole voxels, and a notch under the middle.
+		if n + PLAQUE_PARTS > MAX_TELEGRAPH_CUBES:
+			continue
+		var right := _view_right()
+		var facing := Basis(right, Vector3.UP, right.cross(Vector3.UP))   # z points at the viewer
+		var centre := at + Vector3(0.0, h + 0.44, 0.0)
+		var lit := int(ceilf(p * float(BAR_STEPS)))
+		_put(tm, n, 1, facing, Vector3(10.0, 4.0, 1.0) * VOXEL, centre, COLOR_TELEGRAPH_SOOT)
+		n += 1
+		_put(tm, n, 1, facing, Vector3(float(BAR_STEPS), 2.0, 0.5) * VOXEL, centre + facing.z * (0.5 * VOXEL), COLOR_TELEGRAPH_TRACK)
+		n += 1
+		var fill_w := maxf(float(lit), 0.01)
+		var fill_at := centre + facing.x * ((fill_w - float(BAR_STEPS)) * 0.5 * VOXEL) + facing.z * (0.75 * VOXEL)
+		_put(tm, n, 1, facing, Vector3(fill_w, 2.0, 0.5) * VOXEL, fill_at, col)
+		n += 1
+		_put(tm, n, 1, facing, Vector3(2.0, 1.0, 1.0) * VOXEL, centre - Vector3(0.0, 2.5 * VOXEL, 0.0), col if p >= 0.85 else COLOR_TELEGRAPH_SOOT)
+		n += 1
 	for id: Variant in stale:
 		_telegraphs.erase(id)
 	tm.visible_instance_count = n
