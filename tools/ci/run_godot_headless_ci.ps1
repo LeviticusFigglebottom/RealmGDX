@@ -1,0 +1,143 @@
+<#
+.SYNOPSIS
+    Unified strictly-headless Godot + Python hygiene regression runner for RealmGDX (Windows).
+
+.DESCRIPTION
+    Runs core engine, persistence, determinism, audio, UI-skin, release-smoke, and static
+    hygiene gates in one reproducible command with zero GUI windows. Useful both for local
+    CI checks and for Phase 3 overhaul integration sign-off.
+
+.EXAMPLE
+    powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1
+    powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -Profile full
+    powershell -ExecutionPolicy Bypass -File tools/ci/run_godot_headless_ci.ps1 -SkipPython
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet("core", "full")]
+    [string]$Profile = "core",
+    [string]$GodotExe = "",
+    [string]$PythonExe = "python",
+    [switch]$SkipPython,
+    [switch]$FailFast
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Continue"
+
+$repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot "..\..")).Path
+$gameDir = Join-Path $repoRoot "game"
+
+function Resolve-GodotConsole {
+    param([string]$Requested)
+    if ($Requested -and (Test-Path -LiteralPath $Requested)) {
+        return (Resolve-Path -LiteralPath $Requested).Path
+    }
+    if ($env:GODOT_EXE -and (Test-Path -LiteralPath $env:GODOT_EXE)) {
+        return (Resolve-Path -LiteralPath $env:GODOT_EXE).Path
+    }
+    $glob = Join-Path $env:USERPROFILE "Tools\godot-*\Godot*_win64_console.exe"
+    $found = @(Get-ChildItem -Path $glob -ErrorAction SilentlyContinue | Sort-Object FullName -Descending)
+    if ($found.Count -gt 0) {
+        return $found[0].FullName
+    }
+    throw "Could not locate Godot 4.8+ console executable. Pass -GodotExe or set `$env:GODOT_EXE."
+}
+
+$godot = Resolve-GodotConsole -Requested $GodotExe
+
+$godotSuites = @(
+    @{ Name = "lint_player_singleton"; Script = "res://actors/player/tests/lint_player_singleton.gd" },
+    @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
+    @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
+    @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
+    @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
+    @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
+    @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
+    @{ Name = "test_world_audio_bridge"; Script = "res://audio/tests/test_world_audio_bridge.gd" },
+    @{ Name = "test_ui_skin"; Script = "res://ui/tests/test_ui_skin.gd" },
+    @{ Name = "test_phase_r0_ui_triage"; Script = "res://tests/test_phase_r0_ui_triage.gd" },
+    @{ Name = "test_release_readiness"; Script = "res://tests/release_smoke/test_release_readiness.gd" }
+)
+
+if ($Profile -eq "full") {
+    $godotSuites += @(
+        @{ Name = "test_l10n_string_table"; Script = "res://tests/l10n/test_l10n_string_table.gd" },
+        @{ Name = "test_ui_reskin"; Script = "res://scenes/inn/tests/test_ui_reskin.gd" },
+        @{ Name = "test_m6_integrated"; Script = "res://scenes/menu/tests/test_m6_integrated.gd" },
+        @{ Name = "test_hamlet_integration"; Script = "res://scenes/hamlet/tests/test_hamlet_integration.gd" },
+        @{ Name = "test_valley_polish"; Script = "res://scenes/valley/tests/test_valley_polish.gd" },
+        @{ Name = "test_overhaul_p1_ui_detox"; Script = "res://tests/test_overhaul_p1_ui_detox.gd" },
+        @{ Name = "test_overhaul_p2_perf_and_viewmodel"; Script = "res://polish/tests/test_overhaul_p2_perf_and_viewmodel.gd" },
+        @{ Name = "test_live_play_fixes_a"; Script = "res://tests/test_live_play_fixes_a.gd" },
+        @{ Name = "test_live_play_fixes_b"; Script = "res://tests/test_live_play_fixes_b.gd" },
+        @{ Name = "test_m14_ship_quality"; Script = "res://polish/tests/test_m14_ship_quality.gd" }
+    )
+}
+
+$pythonChecks = @(
+    @{ Name = "input_lint --strict-raw"; Args = @("-I", "-B", "tools/input_lint/input_lint.py", "--data", "data/input/actions.json", "--scan", "game", "--strict-raw") },
+    @{ Name = "raw_rng_lint check"; Args = @("-I", "-B", "tools/determinism_lint/raw_rng_lint.py", "check") },
+    @{ Name = "mouse_capture_lint check"; Args = @("-I", "-B", "tools/input_lint/mouse_capture_lint.py", "check") },
+    @{ Name = "shortcut_clash_lint check"; Args = @("-I", "-B", "tools/input_lint/shortcut_clash_lint.py", "check") },
+    @{ Name = "verify_release_readiness --strict"; Args = @("-I", "-B", "tools/release_pkg/verify_release_readiness.py", "--root", ".", "--strict") }
+)
+
+Write-Host "=========================================================================="
+Write-Host "REALMGDX HEADLESS GODOT + HYGIENE CI (profile=$Profile)"
+Write-Host "Godot: $godot"
+Write-Host "Repo:  $repoRoot"
+Write-Host "=========================================================================="
+
+$results = New-Object System.Collections.Generic.List[object]
+$failed = 0
+$totalSw = [System.Diagnostics.Stopwatch]::StartNew()
+
+Push-Location $repoRoot
+try {
+    if (-not $SkipPython) {
+        foreach ($c in $pythonChecks) {
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            Write-Host ""
+            Write-Host "== [PY] $($c.Name)"
+            & $PythonExe @($c.Args)
+            $rc = $LASTEXITCODE
+            $sw.Stop()
+            $ok = ($rc -eq 0)
+            if (-not $ok) { $failed++ }
+            $results.Add([PSCustomObject]@{ Kind = "PY"; Name = $c.Name; Status = $(if ($ok) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1) })
+            if (-not $ok -and $FailFast) { break }
+        }
+    }
+
+    if (-not ($FailFast -and $failed -gt 0)) {
+        foreach ($s in $godotSuites) {
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            Write-Host ""
+            Write-Host "== [GODOT] $($s.Name) ($($s.Script))"
+            & $godot --headless --path $gameDir --script $s.Script
+            $rc = $LASTEXITCODE
+            $sw.Stop()
+            $ok = ($rc -eq 0)
+            if (-not $ok) { $failed++ }
+            $results.Add([PSCustomObject]@{ Kind = "GODOT"; Name = $s.Name; Status = $(if ($ok) { "PASS" } else { "FAIL" }); ExitCode = $rc; Seconds = [Math]::Round($sw.Elapsed.TotalSeconds, 1) })
+            if (-not $ok -and $FailFast) { break }
+        }
+    }
+} finally {
+    Pop-Location
+}
+
+$totalSw.Stop()
+$passed = $results.Count - $failed
+
+Write-Host ""
+Write-Host "=========================================================================="
+Write-Host "SUMMARY ($passed/$($results.Count) passed, $([Math]::Round($totalSw.Elapsed.TotalSeconds, 1)) s)"
+Write-Host "=========================================================================="
+$results | Format-Table -AutoSize
+
+if ($failed -gt 0) {
+    exit 1
+}
+exit 0

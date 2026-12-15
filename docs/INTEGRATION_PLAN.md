@@ -1,21 +1,21 @@
 <!-- integration-map:milestone-facts:begin -->
 | Spike | Milestone | New classes | Shared modules it carries (copies of game/) | Native libs | Command clashes | class_name clashes | Save formats | Per-slot methods |
 |---|---|---:|---|---|---|---|---|---:|
-| `spikes/perf` | M0 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@dc51dbcbb2b5 | none | 28 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd) | 0 |
+| `spikes/perf` | M0 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@dc51dbcbb2b5 | none | 34 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd) | 0 |
 | `spikes/chronicle_view` | M1 | 0 | none | chronicle@a44979759d8b | none | none | none | 0 |
-| `spikes/world` | M1 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@cb9f6ae4b7ce | none | 28 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd), user-file:user://walk.json (scenes/walk/walk.gd) | 0 |
-| `spikes/rig` | M2 | 0 | actors (1), actors/critters (8), actors/player (3), audio (1), combat (5), rendering (13), rig (8), scenes (1), world (33) | realm_voxel@1e1b176e6ec5 | none | 46 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd); 3 to_dict/from_dict | 0 |
+| `spikes/world` | M1 | 0 | actors (1), actors/critters (8), audio (1), rendering (13), scenes (1), world (28) | realm_voxel@cb9f6ae4b7ce | none | 34 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd), user-file:user://walk.json (scenes/walk/walk.gd) | 0 |
+| `spikes/rig` | M2 | 0 | actors (1), actors/critters (8), actors/player (3), audio (1), combat (5), rendering (13), rig (8), scenes (1), world (33) | realm_voxel@1e1b176e6ec5 | none | 53 (see clashes table) | user-file:user://dungeon_cache.bin (scenes/dungeon/dungeon.gd); 3 to_dict/from_dict | 0 |
 | `spikes/cottages` | M3 | 3 | world (10) | realm_voxel@2719b496aca7 | none | 11 (see clashes table) | none; 1 to_dict/from_dict | 0 |
-| `spikes/hamlet` | M3 | 4 | actors (1), actors/critters (8), actors/player (5), combat (10), core/commands (5), matter (8), nav (1), people (16), rig (8), scenes (3), world (48) | chronicle@16d3371834e6, realm_voxel@58e8c6466afd | none | 66 (see clashes table) | binary-delta (BlameTable), binary-delta (PersonStore), binary-delta (RigActor); 5 to_dict/from_dict | 10 |
+| `spikes/hamlet` | M3 | 4 | actors (1), actors/critters (8), actors/player (5), combat (10), core/commands (5), matter (8), nav (1), people (16), rig (8), scenes (3), world (48) | chronicle@16d3371834e6, realm_voxel@58e8c6466afd | none | 68 (see clashes table) | binary-delta (BlameTable), binary-delta (PersonStore), binary-delta (RigActor); 5 to_dict/from_dict | 10 |
 | `spikes/nav` | M3 | 0 | nav (1), world (33) | realm_voxel@56a521c5ed90 | none | 24 (see clashes table) | none; 3 to_dict/from_dict | 0 |
 | `spikes/stream` | M3 | 1 | world (2) | realm_voxel@56a521c5ed90 | none | `BiomeLoader`, `VoxelPalette` | none | 0 |
 | `spikes/villagers` | M3 | 1 | actors (1), combat (1), people (5), rig (4), world (10) | realm_voxel@2719b496aca7 | none | 19 (see clashes table) | none; 1 to_dict/from_dict | 0 |
-| `spikes/m4_dungeon` | M4 | 0 | actors/player (1), combat (9), core/commands (5), rendering (2), rig (6), scenes (1), surfaces (4), world (19) | realm_voxel@2719b496aca7 | `swim` | 35 (see clashes table) | binary-delta (RigActor); 3 to_dict/from_dict | 18 |
+| `spikes/m4_dungeon` | M4 | 0 | actors/player (1), combat (9), core/commands (5), rendering (2), rig (6), scenes (1), surfaces (4), world (19) | realm_voxel@2719b496aca7 | `swim` | 37 (see clashes table) | binary-delta (RigActor); 3 to_dict/from_dict | 18 |
 | `spikes/m4_quests` | M4 | 1 | core (2), quests (3), ui (2) | chronicle@157772d4c41b | none | `ChronicleBook`, `ChronicleFormat`, `DataRoot`, `PlayerQuestLog`, `QuestData`, `QuestDirector`, `WorldlineView` | json-snapshot (ValleySave), rlmsave (ValleySave), tag:realm-m4-player-quest-log (PlayerQuestLog), tag:realm-m4-quest-director (QuestDirector); 2 to_dict/from_dict | 12 |
 | `spikes/m4_structures` | M4 | 0 | world (21) | realm_voxel@2719b496aca7 | none | 14 (see clashes table) | none; 2 to_dict/from_dict | 0 |
 | `spikes/m5_bestiary` | M5 | 0 | monsters (6) | realm_voxel@2719b496aca7 | none | `LairSim`, `MonsterAI`, `MonsterData`, `MonsterPalette`, `MonsterRigBuilder`, `SimReactor` | none; 2 to_dict/from_dict | 4 |
 | `spikes/m5_crafting` | M5 | 1 | crafting (5) | none (pure GDScript) | `add_container`, `add_loot_hoard`, `assay_material`, `brew_potion`, `cook_dish`, `corrode_item`, `equip_item`, `forge_item`, `name_item`, `observe_npc_craft`, `record_slay`, `remove_from_container`, `repair_item`, `save_pattern`, `set_discovery_mode`, `store_in_container`, `transfer_item`, `unequip_item`, `wear_item` | `CraftProfile`, `CraftingData`, `ItemLedger`, `ItemModel`, `LootRoller` | json-snapshot (ItemLedger); 1 to_dict/from_dict | 4 |
-| `spikes/m5_dungeons` | M5 | 0 | core/commands (5), rendering (1), rig (2), scenes (1), world (20) | realm_voxel@2719b496aca7 | `swim` | 23 (see clashes table) | json-snapshot (DungeonMechanics); 3 to_dict/from_dict | 12 |
+| `spikes/m5_dungeons` | M5 | 0 | core/commands (5), rendering (1), rig (2), scenes (1), world (20) | realm_voxel@2719b496aca7 | `swim` | 24 (see clashes table) | json-snapshot (DungeonMechanics); 3 to_dict/from_dict | 12 |
 | `spikes/m5_quests_director` | M5 | 3 | quests (3) | chronicle@157772d4c41b | none | `M5BeatEngine`, `M5QuestCatalog`, `SituationDensityDirector` | json-snapshot (SituationDensityDirector), tag:realm-m5-beat-engine (M5BeatEngine), tag:realm-m5-density-director (SituationDensityDirector); 2 to_dict/from_dict | 6 |
 | `spikes/m5_stealth_gather` | M5 | 1 | gather (4), stealth (2) | realm_voxel@2719b496aca7 | none | `DigMine`, `ForageHunt`, `PickpocketSim`, `SgData`, `SgSession`, `StealthSim` | json-snapshot (SgSession); 4 to_dict/from_dict | 20 |
 | `spikes/m5_structures` | M5 | 0 | world (22) | realm_voxel@2719b496aca7 | none | 14 (see clashes table) | none; 2 to_dict/from_dict | 0 |
@@ -52,11 +52,13 @@
 | `unequip_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `wear_item` | same name: different argument shape, different route (SIM/local) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `cast_council_vote` | overlaps cast: 'cast_council_vote' (game) looks like 'cast' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
+| `culinary_cook_dish` | overlaps cook_dish: 'culinary_cook_dish' (game) looks like 'cook_dish' (game, spikes/m5_crafting) | game (dispatch, local) |
 | `disguise_equip` | overlaps equip: 'disguise_equip' (game) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
 | `equip_item` | overlaps equip: 'equip_item' (game, spikes/m5_crafting) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `fence_sell` | overlaps sell: 'fence_sell' (game) looks like 'sell' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (register, SIM) |
 | `market_buy` | overlaps buy: 'market_buy' (spikes/m4_dungeon) looks like 'buy' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `market_sell` | overlaps sell: 'market_sell' (spikes/m4_dungeon) looks like 'sell' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
+| `mining_shore_and_equip` | overlaps equip: 'mining_shore_and_equip' (game) looks like 'equip' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local) |
 | `observe_npc_craft` | overlaps craft: 'observe_npc_craft' (game, spikes/m5_crafting) looks like 'craft' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | game (dispatch, local); game (register, SIM); spikes/m5_crafting (dispatch, local) |
 | `pay_fine` | overlaps pay: 'pay_fine' (spikes/m4_dungeon) looks like 'pay' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
 | `sleep_rest` | overlaps rest: 'sleep_rest' (spikes/m4_dungeon) looks like 'rest' (game, spikes/hamlet, spikes/m4_dungeon, spikes/m5_dungeons) | spikes/m4_dungeon (register-list, SIM) |
@@ -86,12 +88,15 @@
 | `CottageInterior` | 4 | cottages*, game, hamlet*, m4_structures*, m5_structures*, nav, rig |
 | `CraftProfile` | 2 | game, m5_crafting* |
 | `CraftingData` | 2 | game, m5_crafting* |
-| `Crawlers` | 2 | game, hamlet*, perf, rig, world |
+| `Crawlers` | 3 | game, hamlet*, perf*, rig*, world* |
 | `CultureDress` | 3 | game, hamlet*, villagers* |
 | `DataRoot` | 2 | game, m4_quests* |
 | `DigMine` | 2 | game, m5_stealth_gather* |
 | `DisguiseSim` | 2 | game, m7_craft_crime* |
+| `Drips` | 2 | game, perf*, rig*, world* |
+| `DungeonAudio` | 2 | game, perf*, rig*, world* |
 | `DungeonBuilder` | 4 | game, hamlet, m4_dungeon*, m4_structures, m5_dungeons*, m5_structures, nav, perf*, rig, world* |
+| `DungeonDoor` | 2 | game, hamlet*, m4_dungeon*, m5_dungeons*, perf*, rig*, world* |
 | `DungeonGrammar` | 2 | game, m4_dungeon* |
 | `DungeonInn` | 3 | game, hamlet, m4_structures*, m5_structures*, nav, perf*, rig, world* |
 | `DungeonKit` | 5 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav, perf, rig, world |
@@ -101,7 +106,7 @@
 | `FeatureOverlay` | 2 | game, perf*, rig*, world* |
 | `FireResponse` | 2 | game, hamlet* |
 | `Flora` | 3 | game, hamlet*, m4_structures, m5_structures, nav, perf*, rig, world* |
-| `Flyers` | 2 | game, hamlet*, perf, rig, world |
+| `Flyers` | 3 | game, hamlet*, perf*, rig*, world* |
 | `ForageHunt` | 2 | game, m5_stealth_gather* |
 | `GameCommand` | 2 | game, hamlet*, m4_dungeon*, m5_dungeons* |
 | `GoblinPriestBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
@@ -120,6 +125,8 @@
 | `ItemLedger` | 2 | game, m5_crafting* |
 | `ItemModel` | 2 | game, m5_crafting* |
 | `LairSim` | 2 | game, m5_bestiary* |
+| `LightPool` | 2 | game, m4_dungeon*, perf*, rig*, world* |
+| `LightningFX` | 2 | game, perf*, rig*, world* |
 | `LootRoller` | 2 | game, m5_crafting* |
 | `M4BiomeData` | 3 | game, m4_structures*, m5_structures* |
 | `M4StructureBuilder` | 2 | game, m4_structures* |
@@ -157,14 +164,14 @@
 | `PrisonerBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `QuestData` | 2 | game, m4_quests* |
 | `QuestDirector` | 2 | game, m4_quests* |
-| `RatPack` | 2 | game, hamlet*, perf, rig, world |
+| `RatPack` | 3 | game, hamlet*, perf*, rig*, world* |
 | `RegionBuilder` | 2 | game, hamlet, nav, perf*, rig, world* |
 | `RegionSchedules` | 2 | game, m8_scale_travel* |
 | `RegionStructures` | 2 | game, hamlet, nav, perf*, rig, world* |
 | `RigActor` | 4 | game, hamlet*, m4_dungeon*, rig* |
-| `RigAnimator` | 3 | game, hamlet, m4_dungeon*, rig*, villagers |
+| `RigAnimator` | 4 | game, hamlet*, m4_dungeon*, rig*, villagers* |
 | `RigArena` | 2 (different file names) | game, hamlet, rig* |
-| `RigParts` | 2 | game, hamlet, m4_dungeon, m5_dungeons, rig*, villagers |
+| `RigParts` | 3 | game, hamlet*, m4_dungeon*, m5_dungeons*, rig*, villagers* |
 | `RigStyleDefaults` | 3 | game, hamlet, m4_dungeon*, rig* |
 | `RigWorld` | 3 | game, hamlet, m4_dungeon*, rig* |
 | `SgData` | 2 | game, m5_stealth_gather* |
@@ -175,7 +182,7 @@
 | `SituationDensityDirector` | 2 | game, m5_quests_director* |
 | `SkeletonBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `SliceBuilder` | 2 | game, hamlet, nav, perf*, rig, world* |
-| `Spiders` | 2 | game, hamlet*, perf, rig, world |
+| `Spiders` | 3 | game, hamlet*, perf*, rig*, world* |
 | `StealthSim` | 2 | game, m5_stealth_gather* |
 | `SwimController` | 2 | game, m4_dungeon* |
 | `TraderBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
@@ -183,21 +190,23 @@
 | `TrialSim` | 2 | game, m7_craft_crime* |
 | `UnderworldSim` | 2 | game, m7_craft_crime* |
 | `ValleySurfaces` | 2 | game, m4_dungeon* |
+| `ViewModel` | 2 | game, hamlet*, rig* |
 | `VillagerBodyBuilder` | 2 | game, hamlet, villagers* |
 | `VillagerBuilder` | 2 | game, hamlet, m4_dungeon, m5_dungeons, nav, perf*, rig, villagers, world* |
 | `VillagerPalette` | 2 | game, hamlet*, villagers* |
-| `VoxelNpc` | 2 | game, hamlet*, perf, rig, villagers, world |
+| `VoxelFlame` | 2 | game, perf*, rig*, world* |
+| `VoxelNpc` | 3 | game, hamlet*, perf*, rig*, villagers*, world* |
 | `VoxelPalette` | 8 | cottages*, game, hamlet*, m4_dungeon*, m4_structures*, m5_dungeons*, m5_structures*, nav*, perf*, rig*, stream*, villagers*, world* |
 | `VoxelRig` | 2 | game, hamlet, m4_dungeon, m5_dungeons, rig*, villagers |
 | `WarbandBattle` | 2 | game, m8_scale_travel* |
 | `WaterRipples` | 2 | game, perf*, rig*, world* |
 | `WaterStyle` | 2 | game, m4_dungeon*, m5_dungeons*, perf, rig, world |
-| `WeaponKit` | 2 | game, hamlet, m4_dungeon, rig* |
-| `Weather` | 2 | game, hamlet*, nav, perf, rig, world |
+| `WeaponKit` | 3 | game, hamlet*, m4_dungeon*, rig* |
+| `Weather` | 3 | game, hamlet*, nav*, perf*, rig*, world* |
 | `WorldSilhouettes` | 2 | game, m8_scale_travel* |
 | `WorldlineView` | 2 | game, m4_quests* |
 
-Identical copies (no conflict, just delete the spare copies): 63 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `Drips`, `DungeonAudio`, `DungeonChapel`, `DungeonDoor`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `HamletNpcActor`, `HamletPalette`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `LightPool`, `LightningFX`, `M4Ops`, `M5DarkBuilders`, `M5Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `ViewModel`, `VillagerRosters`, `Vitals`, `VoxelFlame`, `WaterBodies`.
+Identical copies (no conflict, just delete the spare copies): 56 class_names: `ActorHost`, `AirFX`, `Atmosphere`, `BlameTable`, `BuildingState`, `CombatDeeds`, `CombatRules`, `CommandBus`, `CommandSource`, `CottageShowcase`, `CrimeWitness`, `CritterModels`, `CritterRig`, `CritterWorld`, `Critters`, `DeedJudge`, `DefeatRules`, `DoorBuilder`, `DungeonChapel`, `DungeonLife`, `DungeonPrison`, `DungeonShop`, `DungeonUndercroft`, `HamletNpcActor`, `HamletPalette`, `HamletPlanAdapter`, `HamletSchedule`, `InnLayout`, `InnPresenter`, `InnRooms`, `InnSeed`, `M4Ops`, `M5DarkBuilders`, `M5Ops`, `MatterActors`, `MatterDeeds`, `MatterRegion`, `MatterWatch`, `NavHelpers`, `NpcLook`, `Opening`, `PeopleData`, `PeopleEnums`, `PeopleRng`, `PeopleSim`, `PersonStore`, `PlayerSlots`, `RainFX`, `RenderFeatures`, `RigStyle`, `RigVillage`, `SurfaceConditions`, `Underwater`, `VillagerRosters`, `Vitals`, `WaterBodies`.
 
 **Shared core copies** (one canonical copy each; JOB-029 reports the drift in detail):
 
