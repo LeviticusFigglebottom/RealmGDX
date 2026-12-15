@@ -152,6 +152,83 @@ func _free_cam(eye: Vector3, target: Vector3, fov := 55.0) -> void:
 	await _frames(6)
 
 
+## A camera that can see `target`: tries directions round it (starting at `pref`, then swinging either way) and
+## distances. Rays to the subject's middle and top must meet no collision. The voxel trunks and canopies have no
+## collision, so when `hide` is given the subject is also measured in the frame itself: the view is rendered with and
+## without `hide` (only for the measurement) and the share of the frame that changes is the subject's visible area.
+## The first view showing at least `min_share` of the frame is taken, else the best one tried.
+func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref: Vector3, fov := 50.0, hide: Node3D = null, min_share := 0.012) -> bool:
+	var space := (_lv as Node3D).get_world_3d().direct_space_state
+	var base := Vector3(pref.x, 0.0, pref.z)
+	base = base.normalized() if base.length() > 0.01 else Vector3.BACK
+	var aims: Array[Vector3] = [target + Vector3(0, sub_h * 0.5, 0), target + Vector3(0, sub_h * 0.95, 0)]
+	var best_eye := Vector3.INF
+	var best_share := -1.0
+	var tried := 0
+	for scale_d: float in [1.0, 0.75, 1.35]:
+		for k in 13:
+			var ang := (float((k + 1) / 2) * 0.42) * (1.0 if k % 2 == 1 else -1.0)
+			var dir := base.rotated(Vector3.UP, ang)
+			var eye := target + dir * dist * scale_d
+			var gy := float(_world().call("ground_y_at", eye.x, eye.z))
+			eye.y = maxf(target.y + height, gy + 0.9)
+			var clear := true
+			for aim: Vector3 in aims:
+				var q := PhysicsRayQueryParameters3D.create(eye, aim, 1)
+				if not space.intersect_ray(q).is_empty():
+					clear = false
+					break
+			if not clear:
+				continue
+			if hide == null:
+				await _free_cam(eye, aims[0], fov)
+				_note("view: ray-clear at %.0f deg, %.1f m" % [rad_to_deg(ang), dist * scale_d])
+				return true
+			await _free_cam(eye, aims[0], fov)
+			var share := await _subject_share(hide)
+			tried += 1
+			if share > best_share:
+				best_share = share
+				best_eye = eye
+			if share >= min_share:
+				_note("view: subject fills %.1f%% at %.0f deg, %.1f m (%d tried)" % [share * 100.0, rad_to_deg(ang), dist * scale_d, tried])
+				return true
+			if tried >= 24:
+				break
+	if best_eye != Vector3.INF:
+		await _free_cam(best_eye, aims[0], fov)
+		_note("view: best of %d tried, subject fills %.1f%%" % [tried, best_share * 100.0])
+		return false
+	var e0 := target + base * dist
+	e0.y = maxf(target.y + height, float(_world().call("ground_y_at", e0.x, e0.z)) + 0.9)
+	await _free_cam(e0, aims[0], fov)
+	_note("view: no clear line to the subject; preferred eye kept")
+	return false
+
+
+## Share of the frame (0..1) that changes when `hide` is hidden: the part of the picture the subject (and its shadow)
+## takes up from the current camera. `hide` is shown again before this returns.
+func _subject_share(hide: Node3D) -> float:
+	await _frames(2)
+	await RenderingServer.frame_post_draw
+	var a := root.get_texture().get_image()
+	hide.visible = false
+	await _frames(2)
+	await RenderingServer.frame_post_draw
+	var b := root.get_texture().get_image()
+	hide.visible = true
+	a.resize(192, 108, Image.INTERPOLATE_BILINEAR)
+	b.resize(192, 108, Image.INTERPOLATE_BILINEAR)
+	var changed := 0
+	for y in 108:
+		for x in 192:
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			if absf(ca.r - cb.r) + absf(ca.g - cb.g) + absf(ca.b - cb.b) > 0.08:
+				changed += 1
+	return float(changed) / float(192 * 108)
+
+
 func _g(x: float, z: float, up := 0.0) -> Vector3:
 	return Vector3(x, float(_world().call("ground_y_at", x, z)) + up, z)
 
@@ -289,7 +366,7 @@ func _run() -> void:
 		await _set_hour(10.0)
 		var cart: RoadTraffic.Group = null
 		for g: RoadTraffic.Group in d.traffic.groups:
-			if g.is_cart and not g.wagon:
+			if g.is_cart and not g.wagon and (cart == null or g.road == "east_caravan_highroad"):
 				cart = g
 		if cart != null:
 			var fwd := Vector3(sin(cart.yaw), 0.0, cos(cart.yaw))
@@ -299,21 +376,22 @@ func _run() -> void:
 			await _seconds(1.5)
 			fwd = Vector3(sin(cart.yaw), 0.0, cos(cart.yaw))
 			side = Vector3(fwd.z, 0.0, -fwd.x)
-			await _free_cam(cart.pos + fwd * 6.5 + side * 4.0 + Vector3(0, 1.9, 0), cart.pos - fwd * 1.5 + Vector3(0, 1.0, 0), 55.0)
+			await _clear_cam(cart.pos - fwd * 1.0, 1.6, 8.0, 1.6, fwd * 0.8 + side * 0.6, 55.0, d.traffic, 0.04)
 			await _save("road_1000_cart_and_carter")
+			_note("cart on %s: mules=%d people=%d names=%s" % [cart.road, cart.mules, cart.people, str(cart.names)])
 		var walker: RoadTraffic.Group = null
 		for g: RoadTraffic.Group in d.traffic.groups:
-			if not g.is_cart and g.moving and g.mules == 0:
+			if not g.is_cart and g.moving and g.mules == 0 and (walker == null or g.road == "east_caravan_highroad"):
 				walker = g
-				break
 		if walker != null:
 			var wf := Vector3(sin(walker.yaw), 0.0, cos(walker.yaw))
 			var hp2 := walker.pos + wf * 9.0
 			await _place(hp2.x, hp2.z, Vector2(walker.pos.x, walker.pos.z))
 			await _seconds(1.2)
 			wf = Vector3(sin(walker.yaw), 0.0, cos(walker.yaw))
-			await _free_cam(walker.pos + wf * 4.5 + Vector3(1.0, 1.6, 0.0), walker.pos + Vector3(0, 1.0, 0), 55.0)
+			await _clear_cam(walker.pos, 1.7, 5.5, 1.0, wf.rotated(Vector3.UP, 0.35), 52.0, d.traffic, 0.03)
 			await _save("road_1000_%s" % walker.type)
+			_note("walkers on %s: %s people=%d names=%s" % [walker.road, walker.type, walker.people, str(walker.names)])
 
 	if _want("wagon"):
 		# The four-wheel wagon behind its pair, and whoever is on foot nearest to it.
@@ -380,16 +458,22 @@ func _run() -> void:
 		if an == null:
 			_note("no %s in this valley" % sp_name)
 			continue
-		var far := 26.0 if sp_name in ["boar", "fox"] else 14.0
+		var big := sp_name in ["boar", "fox"]
+		var far := 22.0 if big else 14.0
 		await _place(an.pos.x + far, an.pos.y + far * 0.3, an.pos)
 		await _seconds(2.5)
-		var close := 3.4 if sp_name in ["boar", "fox"] else 2.3
-		await _free_cam(_g(an.pos.x + close, an.pos.y + close * 0.55, 0.75 if sp_name in ["boar", "fox"] else 1.0), _g(an.pos.x, an.pos.y, 0.35 if sp_name in ["boar", "fox"] else 0.15), 40.0 if sp_name in ["boar", "fox"] else 30.0)
+		var sub_h := {"boar": 0.95, "fox": 0.55, "crow": 0.35, "rabbit": 0.4}[sp_name] as float
+		var at := Vector3(an.pos.x, an.y, an.pos.y)
+		# Three-quarters to the animal's face.
+		var face := Vector3(sin(an.yaw), 0.0, cos(an.yaw)).rotated(Vector3.UP, 0.6)
+		await _clear_cam(at, sub_h, 3.8 if big else 2.4, 0.9 if big else 0.45, face, 42.0 if big else 34.0, d.wildlife, 0.03 if big else 0.012)
 		await _save("wildlife_1200_%s" % sp_name)
 		_note("%s: state=%d frame=%s head_down=%s" % [sp_name, an.state, WildlifeHerds.frame_of(an), str(an.head_down)])
-		# A few seconds on: the same animals, to see them step.
+		# A few seconds on: the same animal and its fellows, wider, to see them step.
 		await _seconds(4.0)
-		await _free_cam(_g(an.pos.x + close * 1.5, an.pos.y + close * 0.8, 1.1 if sp_name in ["boar", "fox"] else 0.5), _g(an.pos.x, an.pos.y, 0.3), 46.0)
+		at = Vector3(an.pos.x, an.y, an.pos.y)
+		face = Vector3(sin(an.yaw), 0.0, cos(an.yaw)).rotated(Vector3.UP, -0.7)
+		await _clear_cam(at, sub_h, 6.5 if big else 3.6, 1.6 if big else 0.8, face, 48.0, d.wildlife, 0.015 if big else 0.008)
 		await _save("wildlife_1200_%s_b" % sp_name)
 
 	if _want("deer"):
@@ -398,7 +482,8 @@ func _run() -> void:
 		if deer != null:
 			await _place(deer.pos.x + 26.0, deer.pos.y + 8.0, deer.pos)
 			await _seconds(1.5)
-			await _free_cam(_g(deer.pos.x + 9.0, deer.pos.y + 4.0, 1.5), _g(deer.pos.x, deer.pos.y, 0.7), 45.0)
+			var dat := Vector3(deer.pos.x, deer.y, deer.pos.y)
+			await _clear_cam(dat, 1.5, 9.0, 1.3, _actor().global_position - dat, 45.0, d.wildlife, 0.02)
 			await _save("wildlife_0800_deer_grazing")
 			var a := _actor()
 			_world().call("teleport_player", a, _g(deer.pos.x + 7.0, deer.pos.y + 2.0, 0.4))
@@ -414,7 +499,8 @@ func _run() -> void:
 					herd_n += 1
 			herd_c /= float(maxi(1, herd_n))
 			var flee := Vector3(herd_c.x - a.global_position.x, 0.0, herd_c.z - a.global_position.z).normalized()
-			await _free_cam(herd_c + Vector3(flee.z, 0.0, -flee.x) * 6.0 + flee * 7.0 + Vector3(0, 1.4, 0), herd_c + flee * 3.0 + Vector3(0, 0.8, 0), 60.0)
+			# Ahead of the herd and to one side, so the deer run towards the lens with the hero behind them.
+			await _clear_cam(herd_c + flee * 3.0, 1.4, 9.0, 1.2, Vector3(flee.z, 0.0, -flee.x) * 0.8 + flee, 58.0, d.wildlife, 0.015)
 			await _save("wildlife_0800_deer_bolting")
 			a.set("sprint", false)
 			a.set("velocity", Vector3.ZERO)
@@ -586,11 +672,16 @@ func _wolf_pack_shots() -> void:
 	if wolves.is_empty():
 		return
 	pack_c /= float(wolves.size())
-	for k in mini(3, wolves.size()):
+	# The whole pack from the side the hero came in on, then one wolf close with the others beyond it.
+	var from_hero := _actor().global_position - pack_c
+	await _clear_cam(pack_c, 0.9, 8.5, 1.6, from_hero, 52.0, ce as Node3D, 0.035)
+	await _seconds(0.4)
+	await _save("wildlife_1200_wolf_pack_at_the_den_a")
+	for k in mini(2, wolves.size()):
 		var wp: Vector3 = (wolves[k] as Dictionary)["pos"]
 		var out := Vector3(wp.x - pack_c.x, 0.0, wp.z - pack_c.z)
-		out = out.normalized() if out.length() > 0.3 else Vector3.BACK
-		await _free_cam(wp + out.rotated(Vector3.UP, 0.55) * 3.0 + Vector3(0, 1.0, 0), wp.lerp(pack_c, 0.25) + Vector3(0, 0.5, 0), 55.0)
-		await _seconds(0.4)
-		await _save("wildlife_1200_wolf_pack_at_the_den_%s" % "abc"[k])
+		out = out.normalized() if out.length() > 0.3 else from_hero
+		await _clear_cam(wp, 0.9, 3.4, 0.8, out.rotated(Vector3.UP, 0.55), 50.0, ce as Node3D, 0.04)
+		# Saved at once: the view was measured on the frame just drawn, and the wolf walks on.
+		await _save("wildlife_1200_wolf_pack_at_the_den_%s" % "bc"[k])
 	_note("wolf pack: %d alive, states=%s" % [wolves.size(), str(wolves.map(func(w: Dictionary) -> String: return String(w["state"])))])

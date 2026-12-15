@@ -185,12 +185,12 @@ func _place_all(landmarks: Dictionary) -> void:
 			elif roll < 0.86:
 				species = "crow"          # a few crows walking the open ground
 				n = cur.next_int_range(2, 4)
-			elif roll < 0.93:
+			elif roll < 0.90:
 				species = "boar"          # a sounder rooting at a wood edge
 				n = cur.next_int_range(1, 3)
 			else:
-				species = "fox"
-				n = 1
+				species = "fox"           # a fox alone or a pair (D-47)
+				n = cur.next_int_range(1, 2)
 			var centre := Vector2((float(cx) + cur.next_range(0.2, 0.8)) * cell, (float(cz) + cur.next_range(0.2, 0.8)) * cell)
 			if not _place_ok(centre):
 				continue
