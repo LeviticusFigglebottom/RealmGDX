@@ -22,6 +22,7 @@
 #  (16) client_prefs tests + check      35 client/host prefs schema, world-knob collision & actions check
 #  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
 #  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene
+#  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
 #
@@ -243,6 +244,7 @@ gate "audio_audit tests"                                          pytest_suite t
 gate "audio_audit coverage (--strict)"                            $PY -I -B tools/audio_audit/audio_audit.py --data data --sounds game/audio/sounds.json --assets game/audio --requests data/audio/sound_requests.json --out "$OUT/audio.md" --json "$OUT/audio.json" --strict
 gate "release_pkg tests"                                          pytest_suite tools/release_pkg/tests
 gate "release_pkg readiness (--strict)"                           $PY -I -B tools/release_pkg/verify_release_readiness.py --root . --strict --out "$OUT/release_readiness.md" --json "$OUT/release_readiness.json"
+gate "visual_audit tests"                                         pytest_suite tools/visual_audit/tests
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
