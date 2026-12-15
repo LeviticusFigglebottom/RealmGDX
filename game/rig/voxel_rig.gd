@@ -8,7 +8,10 @@ extends Node3D
 ##                        └ upper_leg_r ─ lower_leg_r ─ foot_r ...
 ## A pose is {bone: Vector3 euler radians (YXZ, Godot's default)} plus optional
 ##   &"hips_offset": Vector3 metres (bob, crouch, sit), &"root_rot": Vector3 radians (whole-body lean/topple
-##   about the feet), &"root_pivot": Vector3 metres (the point root_rot turns about; default the feet).
+##   about the feet), &"root_pivot": Vector3 metres (the point root_rot turns about; default the feet),
+##   &"shoulder_r" / &"shoulder_l": Vector3 metres (the shoulder rolling toward a far grip, torso frame),
+##   &"gear_ik": Vector3 (x > 0.5: the left fist closes on the main weapon's "GripL" marker, if it has one;
+##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match).
 ##
 ## Bind (kit figures): a figure drawn already posed (a seated patron, the hung skeleton) carries
 ## `desc.bind` = {bone: Basis}, the authored world orientation of each bone relative to the neutral
@@ -18,18 +21,46 @@ extends Node3D
 ## and `desc.authored_pose` (radians) reproduces the figure exactly as the builder drew it. Villagers are
 ## drawn neutral: no bind, identical to the spike.
 
+##
+## Drawing (VOXEL_GEAR_SPEC G-1, single-draw rigs): the 15 limb meshes are folded into ONE rigidly skinned
+## mesh with ONE material (RigBake), driven by a RenderingServer skeleton whose bone transforms are the bone
+## nodes' transforms relative to the rig. The bone Node3D tree stays the source of truth: poses, sockets,
+## hurtboxes and IK work exactly as before, and nothing imports an animation. `meshes` keeps one hidden
+## MeshInstance3D per bone (its mesh's AABB is the part's box in bone space) for tools, tests and the
+## clearance probe; they are never drawn. Parts moved to other render layers (set_part_layers: the local
+## player's head, chest and arms, hidden from the 1st-person camera) bake into a second skin mesh, so the
+## local player is two draws and everybody else one.
+
 const S := 1.0 / 16.0
+## Fist centre below the wrist joint, in voxels (fist rows are the 3 under the wrist): where a grip sits.
+const GRIP_REACH := 7.75         # voxels a shoulder can put a fist from its rest joint (arm 5.5 + roll)
+const GRIP_MIN := 2.5            # closest the forward hand slides to the rear one on a haft (voxels)
+const FIST_DROP := 1.5
+## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
+const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
+
+## `display.legacy_gear` (OVERHAUL_PREWORK): true draws the old way (15 limb meshes with the caller's
+## materials, Craft_* overlays, smooth weapons, the stretched hero). Read by RigParts, VoxelGear and the
+## valley's player spawn too. Removed with the old code once the Gear gates pass.
+static var legacy_gear := false
 
 var bones := {}          # bone -> Node3D
 var rest := {}           # bone -> rest local position (metres)
-var meshes := {}         # bone -> MeshInstance3D
+var meshes := {}         # bone -> MeshInstance3D (hidden per-bone source mesh; see "Drawing" above)
 var sockets := {}        # name -> Node3D
+var skins: Array[MeshInstance3D] = []   # the drawn meshes (one per render-layer group)
 var height := 1.625
 var eye_local := Vector3.ZERO     # the eye point in head-bone space (metres)
 var desc: Dictionary
 var bind := {}           # bone -> Basis (authored orientation); empty = neutral figure
 var _bind_inv := {}
 var _body: Node3D        # the whole body (root_rot turns this about the feet)
+var _hands_posed := false
+var _in_gear_ik := false
+var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
+var _bone_list: Array[Node3D] = []      # RigParts.BONES order
+var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
+var _skin_dirty := false
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -59,18 +90,106 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
 			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, p.offset)
-			for i in mi.mesh.get_surface_count():
-				mi.set_surface_override_material(i, glow if mi.mesh.surface_get_name(i) == "glow" else mat)
+			mi.visible = legacy_gear
+			if legacy_gear:
+				for i in mi.mesh.get_surface_count():
+					mi.set_surface_override_material(i, glow if mi.mesh.surface_get_name(i) == "glow" else mat)
 			n.add_child(mi)
 			meshes[b] = mi
+	var fist_grip: bool = d.get("archetype", &"villager") == &"villager" and bind.is_empty()
 	for s: StringName in d.sockets:
 		var sd: Array = d.sockets[s]
 		var sn := Node3D.new()
 		sn.name = String(s)
 		sn.position = ((sd[1] as Vector3) - (joints[sd[0]] as Vector3)) * S
+		if fist_grip and (s == &"weapon_r" or s == &"weapon_l"):
+			# One grip point for every builder (spec 5.1): the centre of the fist.
+			sn.position = Vector3(0.0, -FIST_DROP * S, 0.0)
 		(bones[sd[0]] as Node3D).add_child(sn)
 		sockets[s] = sn
+	if not sockets.has(&"shield_l") and bones.has(&"lower_arm_l"):
+		var sh := Node3D.new()
+		sh.name = "shield_l"
+		sh.position = SHIELD_MOUNT * S
+		(bones[&"lower_arm_l"] as Node3D).add_child(sh)
+		sockets[&"shield_l"] = sh
 	eye_local = ((d.eye as Vector3) - (joints[&"head"] as Vector3)) * S
+	for b: StringName in RigParts.BONES:
+		_bone_list.append(bones[b] as Node3D)
+		_parent_idx.append(RigParts.BONES.find(RigParts.PARENT[b]))
+	process_priority = 1000          # after everything that poses this frame
+	_rebake()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _skeleton.is_valid():
+		RenderingServer.free_rid(_skeleton)
+		_skeleton = RID()
+
+
+## (Re)builds the drawn skin meshes from the hidden per-bone meshes, one per render-layer group.
+func _rebake() -> void:
+	for sk in skins:
+		if is_instance_valid(sk):
+			remove_child(sk)
+			sk.free()
+	skins.clear()
+	if legacy_gear:
+		return
+	if not _skeleton.is_valid():
+		_skeleton = RenderingServer.skeleton_create()
+		RenderingServer.skeleton_allocate_data(_skeleton, RigParts.BONES.size())
+	var groups := {}                 # layers -> [parts]
+	for i in RigParts.BONES.size():
+		var b: StringName = RigParts.BONES[i]
+		var mi: MeshInstance3D = meshes.get(b, null)
+		if mi == null or mi.mesh == null:
+			continue
+		if not groups.has(mi.layers):
+			groups[mi.layers] = []
+		(groups[mi.layers] as Array).append({mesh = mi.mesh, bone = i})
+	for layers: int in groups:
+		var sk := MeshInstance3D.new()
+		sk.name = "Skin" if skins.is_empty() else "Skin%d" % skins.size()
+		sk.mesh = RigBake.merge(groups[layers], true)
+		sk.layers = layers
+		sk.skeleton = NodePath("")
+		# A posed limb can reach about 0.6 m past the rest box (an overhead swing, a topple): pad the cull box.
+		sk.extra_cull_margin = 0.75
+		add_child(sk, false, Node.INTERNAL_MODE_BACK)
+		skins.append(sk)
+		# MeshInstance3D detaches any skeleton when it enters the tree, so attach after that, every time.
+		sk.tree_entered.connect(_attach_skeleton.bind(sk))
+		if sk.is_inside_tree():
+			_attach_skeleton(sk)
+	sync_skin()
+
+
+func _attach_skeleton(sk: MeshInstance3D) -> void:
+	if _skeleton.is_valid() and is_instance_valid(sk):
+		RenderingServer.instance_attach_skeleton(sk.get_instance(), _skeleton)
+		_skin_dirty = true
+
+
+func _process(_dt: float) -> void:
+	if is_visible_in_tree():
+		sync_skin()
+
+
+## Copies the bone nodes' transforms (relative to the rig) into the skin skeleton. Runs once a frame after
+## everything that poses; call it yourself only when you pose and render in the same instant (captures).
+func sync_skin() -> void:
+	if not _skeleton.is_valid() or _body == null:
+		return
+	var g: Array[Transform3D] = []
+	g.resize(_bone_list.size())
+	var body := _body.transform
+	for i in _bone_list.size():
+		var pi := _parent_idx[i]
+		var x := (body if pi < 0 else g[pi]) * _bone_list[i].transform
+		g[i] = x
+		RenderingServer.skeleton_bone_set_transform(_skeleton, i, x)
+	_skin_dirty = false
 
 
 ## Applies a pose; bones missing from it go back to rest.
@@ -86,32 +205,98 @@ func set_pose(pose: Dictionary) -> void:
 			n.basis = pb * Basis.from_euler(r) * (_bind_inv.get(b, Basis.IDENTITY) as Basis)
 		n.position = rest[b]
 	(bones[&"hips"] as Node3D).position = (rest[&"hips"] as Vector3) + (pose.get(&"hips_offset", Vector3.ZERO) as Vector3)
+	if pose.has(&"shoulder_r"):
+		(bones[&"upper_arm_r"] as Node3D).position = (rest[&"upper_arm_r"] as Vector3) + (pose[&"shoulder_r"] as Vector3)
+	if pose.has(&"shoulder_l"):
+		(bones[&"upper_arm_l"] as Node3D).position = (rest[&"upper_arm_l"] as Vector3) + (pose[&"shoulder_l"] as Vector3)
 	var rr: Vector3 = pose.get(&"root_rot", Vector3.ZERO)
 	var pivot: Vector3 = pose.get(&"root_pivot", Vector3.ZERO)
 	var bas := Basis.from_euler(rr)
 	_body.transform = Transform3D(bas, pivot - bas * pivot)
+	# A pose that carries gear_ik decides what the hands do with the gear; without it nothing changes.
+	_hands_posed = pose.has(&"gear_ik")
+	if _hands_posed:
+		_in_gear_ik = true
+		_gear_ik(pose[&"gear_ik"])
+		_in_gear_ik = false
+
+
+## Hands that must meet the gear they hold (the pose asks, the held items decide; see set_pose).
+func _gear_ik(g: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var torso: Node3D = bones[&"torso"]
+	if g.x > 0.5:
+		var main := held(&"weapon_r")
+		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null
+		if grip != null:
+			# The forward hand slides along the haft toward the rear hand until it can reach (never closer
+			# than GRIP_MIN): hands move on a haft, and these arms are short. The marker moves with it, so
+			# anything else that reads "GripL" sees where the hand really is.
+			var sh: Vector3 = (bones[&"upper_arm_l"] as Node3D).get_parent().global_transform * (rest[&"upper_arm_l"] as Vector3)
+			var z_full := float(main.get_meta(&"grip_l_z", grip.position.z))
+			var z := z_full
+			var limit := (GRIP_REACH * S) * global_transform.basis.get_scale().y
+			while z > GRIP_MIN * S and sh.distance_to(main.global_transform * Vector3(0, 0, z)) > limit:
+				z -= 0.5 * S
+			grip.position = Vector3(0, 0, maxf(z, minf(GRIP_MIN * S, z_full)))
+			reach(&"_l", grip.global_position, torso.global_transform * Vector3(0.35, -0.3, -0.2), FIST_DROP * S, 2.5 * S)
+	var bow := _held_with(&"set_draw_amount")
+	if bow != null:
+		if not is_equal_approx(float(bow.get(&"draw_amount")), g.y):
+			bow.call(&"set_draw_amount", g.y)
+		var nock := bow.get_node_or_null("StringNock") as Node3D
+		if nock != null and g.y > 0.02:
+			reach(&"_r", nock.global_position, torso.global_transform * Vector3(-0.5, 0.2, -0.35), FIST_DROP * S, 2.5 * S)
+
+
+func _held_with(method: StringName) -> Node3D:
+	for sname: StringName in sockets:
+		for c in (sockets[sname] as Node3D).get_children():
+			if c.has_method(method) and not c.is_queued_for_deletion():
+				return c as Node3D
+	return null
 
 
 ## Puts a part's mesh on given render layers (e.g. hide the player's own head from the 1st-person camera).
 func set_part_layers(parts: Array, layers: int) -> void:
+	var changed := false
 	for b: StringName in parts:
-		if meshes.has(b):
+		if meshes.has(b) and (meshes[b] as MeshInstance3D).layers != layers:
 			(meshes[b] as MeshInstance3D).layers = layers
+			changed = true
+	if changed:
+		_rebake()
 
 
 ## Attaches a held item (a Node3D, e.g. a weapon) to a socket, replacing what was there.
+## A hand slot (&"weapon_r" = main hand, &"weapon_l" = off hand) holds one item, but the item says where it
+## is carried: gear built by VoxelGear has meta `gear_mount` (a bow goes to the left fist whichever hand slot
+## it was given to; a strapped shield goes to the forearm mount &"shield_l").
 func hold(socket: StringName, item: Node3D) -> void:
-	var s: Node3D = sockets[socket]
-	for c in s.get_children():
+	for c in _slot_items(socket):
+		c.get_parent().remove_child(c)
 		c.queue_free()
-		s.remove_child(c)
 	if item:
-		s.add_child(item)
+		var mount: StringName = item.get_meta(&"gear_mount", socket)
+		if not sockets.has(mount):
+			mount = socket
+		item.set_meta(&"held_slot", socket)
+		(sockets[mount] as Node3D).add_child(item)
 
 
 func held(socket: StringName) -> Node3D:
-	var s: Node3D = sockets[socket]
-	return s.get_child(0) if s.get_child_count() > 0 else null
+	var items := _slot_items(socket)
+	return items[0] if not items.is_empty() else null
+
+
+func _slot_items(slot: StringName) -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for sname: StringName in sockets:
+		for c in (sockets[sname] as Node3D).get_children():
+			if c is Node3D and not c.is_queued_for_deletion() and c.get_meta(&"held_slot", sname) == slot:
+				out.append(c as Node3D)
+	return out
 
 
 ## The eye point in world space.
@@ -123,7 +308,11 @@ func eye_global() -> Vector3:
 ## wrist) reaches `target` (world), elbow bending toward `pole` (world); the hand straightens along the
 ## forearm. Barony-proportioned arms are short (shoulder to fist 6 voxels), so the shoulder may slide up to
 ## `protract` metres toward the target first, the way a shoulder rolls forward on a two-handed grip.
+## When the pose just set carried &"gear_ik" the hands already hold what the stance says they hold (or are
+## deliberately free, like a caster's left hand): a reach asked from outside is then ignored.
 func reach(side: StringName, target: Vector3, pole: Vector3, fist := 2.0 * S, protract := 3.0 * S) -> void:
+	if _hands_posed and not _in_gear_ik:
+		return
 	var up: Node3D = bones[StringName("upper_arm" + side)]
 	var lo: Node3D = bones[StringName("lower_arm" + side)]
 	var hand: Node3D = bones[StringName("hand" + side)]

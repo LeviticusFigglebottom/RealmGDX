@@ -604,7 +604,7 @@ static func craft_material(role: StringName, tunic_group: StringName = &"") -> M
 ## VoxelRig's bones using OrganicPropMaterials PBR shading while leaving rd.parts voxel volumes intact.
 static func apply_visual_craft(rig: VoxelRig, rig_desc: Dictionary, options: Dictionary = {}) -> Dictionary:
 	var attached := {}
-	if rig == null or rig.bones.is_empty():
+	if rig == null or rig.bones.is_empty() or not VoxelRig.legacy_gear:
 		return attached
 	# Idempotent: clear prior Craft_* nodes before rebuilding.
 	for b_key in rig.bones:

@@ -15,8 +15,12 @@ extends RefCounted
 ## Set the inputs, then evaluate(dt) -> pose (radians) for VoxelRig.set_pose().
 
 const S := 1.0 / 16.0
-const UPPER := [&"torso", &"head", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
-const ARMS := [&"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l"]
+const UPPER := [&"torso", &"head", &"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l",
+	&"shoulder_r", &"shoulder_l"]
+## Keys a pose REPLACES (blended toward) rather than adds: the arm bones and the shoulders' roll (voxels).
+const ARMS := [&"upper_arm_r", &"lower_arm_r", &"hand_r", &"upper_arm_l", &"lower_arm_l", &"hand_l", &"shoulder_r", &"shoulder_l"]
+## Stances held in two hands: the left fist closes on the weapon's GripL (VoxelRig gear_ik).
+const TWO_HAND_STANCES: Array[StringName] = [&"blade_2h", &"heavy_2h", &"polearm"]
 const LIMP := [&"upper_arm_r", &"lower_arm_r", &"upper_arm_l", &"lower_arm_l", &"head"]
 
 const FOOTSTEP_NONE := 0
@@ -67,6 +71,8 @@ var air_w := 0.0
 var land_t := 0.0
 var land_k := 0.0
 var block_w := 0.0
+var ready_w := 1.0            # 0 weapon carried (rest) .. 1 on guard (ready), smoothed
+var attack_w := 0.0           # 1 while a swing clip plays: the stance's body turn makes way for the clip's
 var yield_w := 0.0
 var stance_w := {}            # stance -> weight (smoothed over the switch time)
 var hit := Vector3.ZERO       # additive hit reaction: x = side, z = front/back (figure frame), decays
@@ -86,6 +92,9 @@ var _last := {}               # last output pose (degrees), for cross-fades
 var _last_weapon_stance := &""
 var _ws_xfade := 0.0
 var _ws_xfrom := {}
+var _stance_arms := {}        # the arm targets of the current weapon stance (what a swing starts from and returns to)
+var _stance_key := ""
+var _stance_solved := {}
 
 
 func _init(s: RigStyle, f: ActionFSM = null) -> void:
@@ -182,7 +191,7 @@ func evaluate(dt: float) -> Dictionary:
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
 		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
 		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
-		if fp and family != &"" and sit_w < 0.5:
+		if fp and family != &"" and sit_w < 0.5 and VoxelRig.legacy_gear:
 			var lift := style.t(&"fp_arm_raise", -14.0)
 			_add(p, &"upper_arm_r", Vector3(lift, 0, 0))
 			_add(p, &"lower_arm_r", Vector3(style.t(&"fp_forearm", -12.0), 0, 0))
@@ -337,7 +346,7 @@ func _base(dt: float) -> Dictionary:
 
 ## Procedural upper-body stance poses for all 8 Phase 5/6 weapon families.
 ## Strictly modifies UPPER bones so lower-body walking/sprinting gait stays fluid underneath.
-func _weapon_family_pose(ws: StringName) -> Dictionary:
+func _legacy_family_pose(ws: StringName) -> Dictionary:
 	var carry_scale := 1.0 if ready else 0.55
 	match ws:
 		&"blade_1h":
@@ -442,7 +451,98 @@ func _weapon_family_pose(ws: StringName) -> Dictionary:
 	return {}
 
 
+## The weapon stance right now as blendable targets (RigPoseKit.canon form): rest and ready by ready_w, the
+## bow's draw, block on top by block_w. Authored in RigStances.
+func _stance_spec(ws: StringName) -> Dictionary:
+	var sp := RigPoseKit.mix(RigStances.stance_spec(ws, &"rest"), RigStances.stance_spec(ws, &"ready"), ready_w)
+	if ws == &"bow_draw" and bow_draw_weight > 0.01:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(ws, &"drawn"), smoothstep(0.0, 0.35, clampf(bow_draw_weight, 0.0, 1.0)))
+	if block_w > 0.0:
+		sp = RigPoseKit.mix(sp, RigStances.stance_spec(ws, &"block"), block_w)
+	return sp
+
+
+## The same, solved to bone angles (degrees; shoulders and hips_offset in voxels).
+func _weapon_family_pose(ws: StringName) -> Dictionary:
+	return RigPoseKit.pose(_stance_spec(ws))
+
+
 func _stance(p: Dictionary, dt: float) -> void:
+	if VoxelRig.legacy_gear:
+		_legacy_stance(p, dt)
+		return
+	if sit_w > 0.5:
+		return
+	var ws := get_effective_weapon_stance()
+	if ws == &"shield_guard" and weapon_stance != &"shield_guard" and not shield_raised:
+		ws = &"blade_1h"
+	var k := 1.0 - exp(-12.0 * dt) if dt > 0.0 else 1.0
+	ready_w = _settle(lerpf(ready_w, 1.0 if ready else 0.0, k), 1.0 if ready else 0.0)
+	var attacking := fsm != null and fsm.is_attack()
+	attack_w = lerpf(attack_w, 1.0 if attacking else 0.0, 1.0 - exp(-18.0 * dt) if dt > 0.0 else 1.0)
+	# Block: the FSM's block state, or a shield held raised (PR3: the shield pose only with a shield stance).
+	var blocking := (fsm != null and fsm.state == ActionFSM.State.BLOCK) or (shield_raised and ws == &"shield_guard")
+	block_w = _settle(lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt) if dt > 0.0 else 1.0), 1.0 if blocking else 0.0)
+	if ws == &"":
+		_last_weapon_stance = ws
+		_stance_arms = {}
+		return
+	if ws != _last_weapon_stance:
+		_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
+		_ws_xfade = 1.0 if (dt > 0.0 and not _ws_xfrom.is_empty()) else 0.0
+		_last_weapon_stance = ws
+	var spec := _stance_spec(ws)
+	_stance_arms = {}
+	for side: String in ["r", "l"]:
+		if spec.has(side):
+			_stance_arms[side] = spec[side]
+	# Solving costs two arm solves; a fighter standing in a settled stance reuses the last one.
+	var key := "%s|%s|%s|%s" % [ws, ready_w, block_w, bow_draw_weight if ws == &"bow_draw" else 0.0]
+	if key != _stance_key:
+		_stance_key = key
+		_stance_solved = RigPoseKit.pose(spec)
+	var wsp := _stance_solved
+	var free_w := 1.0 - sit_w
+	var body_w := free_w * (1.0 - attack_w)          # a swing clip brings its own torso and head turn
+	for b in wsp:
+		var v: Vector3 = wsp[b]
+		if b in ARMS:
+			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, free_w)
+		elif b == &"hips":
+			# A side-on stance turns the hips while standing; walking, the legs face the way they go and the
+			# torso takes the whole turn instead.
+			_add(p, &"hips", v * body_w * (1.0 - gait_w))
+			_add(p, &"torso", v * body_w * gait_w)
+		elif b == &"hips_offset":
+			_add(p, b, v * S * body_w)
+		elif b == &"gear_ik":
+			pass
+		else:
+			_add(p, b, v * body_w)
+	# What the hands do with the gear (VoxelRig.set_pose): x = the left hand on a two-handed haft, y = the
+	# bow's draw. Always present under a weapon stance, so a free hand stays free.
+	p[&"gear_ik"] = Vector3(1.0 if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
+		clampf(bow_draw_weight, 0.0, 1.0) if ws == &"bow_draw" else 0.0, 0.0)
+	if _ws_xfade > 0.0 and dt > 0.0:
+		_ws_xfade = maxf(0.0, _ws_xfade - dt / 0.14)
+		var xk := _ws_xfade * _ws_xfade
+		for b: StringName in UPPER:
+			if _ws_xfrom.has(b):
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _ws_xfrom[b], xk)
+	# Stance silhouettes: additive, blended toward the current stance over the switch time.
+	for sid: StringName in [&"guard", &"flow", &"press"]:
+		var target := 1.0 if stance == sid and ready else 0.0
+		var w := lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
+		stance_w[sid] = w
+		if w > 0.001:
+			var sp := style.pose(StringName("stance_%s" % sid))
+			for b in sp:
+				if b in ARMS:
+					continue                 # the arms hold the weapon where the stance put it (no clipping)
+				_add(p, b, (sp[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0) * (1.0 - sit_w))
+
+
+func _legacy_stance(p: Dictionary, dt: float) -> void:
 	if sit_w > 0.5:
 		return
 	var ws := get_effective_weapon_stance()
@@ -452,7 +552,7 @@ func _stance(p: Dictionary, dt: float) -> void:
 			_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
 			_ws_xfade = 1.0 if (dt > 0.0 and not _ws_xfrom.is_empty()) else 0.0
 			_last_weapon_stance = ws
-		var wsp := _weapon_family_pose(ws)
+		var wsp := _legacy_family_pose(ws)
 		# Keep subtle gait carry-through (12%) in shoulders while walking so upper body stays alive.
 		var overlay_w := (1.0 - sit_w) * (0.88 if gait_w > 0.25 else 1.0)
 		_overlay_upper(p, wsp, overlay_w)
@@ -484,9 +584,9 @@ func _stance(p: Dictionary, dt: float) -> void:
 	var blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
 	block_w = lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt))
 	if block_w > 0.001:
-		var blk_pose := _weapon_family_pose(&"shield_guard") if use_explicit_ws else style.pose(StringName("%s_block" % family))
+		var blk_pose := _legacy_family_pose(&"shield_guard") if use_explicit_ws else style.pose(StringName("%s_block" % family))
 		if blk_pose.is_empty():
-			blk_pose = _weapon_family_pose(&"shield_guard")
+			blk_pose = _legacy_family_pose(&"shield_guard")
 		_overlay_upper(p, blk_pose, block_w)
 
 
@@ -516,7 +616,7 @@ func _clip_layer(p: Dictionary, dt: float) -> void:
 		var k := _xfade * _xfade
 		for b in _xfrom:
 			if b in UPPER:
-				p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(_xfrom[b], k)
+				p[b] = _lerp_near(p.get(b, Vector3.ZERO), _xfrom[b], k)
 
 
 ## Samples a clip's keyframes at time ct (smoothstep between keys).
@@ -524,16 +624,71 @@ func _sample(c: Dictionary, ct: float) -> Dictionary:
 	var keys: Array = c.keys
 	if keys.is_empty():
 		return {}
+	if not VoxelRig.legacy_gear and not _stance_arms.is_empty() and keys.size() > 1 and not RigStances.attack_spec(keys[1][1]).is_empty():
+		return _sample_targets(keys, ct)
 	if ct <= float(keys[0][0]):
-		return style.pose(keys[0][1])
+		return _key_pose(keys[0][1])
 	for i in range(keys.size() - 1):
 		var a: Array = keys[i]
 		var b: Array = keys[i + 1]
 		if ct <= float(b[0]):
 			var f := (ct - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.0001)
 			f = f * f * (3.0 - 2.0 * f)
-			return _lerp_pose(style.pose(a[1]), style.pose(b[1]), f)
-	return style.pose(keys[-1][1])
+			return _lerp_pose(_key_pose(a[1]), _key_pose(b[1]), f)
+	return _key_pose(keys[-1][1])
+
+
+## A swing clip sampled on its fist targets (RigStances.ATTACKS) and solved: the fist moves in straight lines
+## between keys, so a swing authored clear of the body stays clear between keys. The first and last key
+## ("<family>_ready") are the stance the fighter is actually standing in.
+func _sample_targets(keys: Array, ct: float) -> Dictionary:
+	var sp: Dictionary
+	if ct <= float(keys[0][0]):
+		sp = _key_spec(keys[0][1])
+	elif ct >= float(keys[-1][0]):
+		sp = _key_spec(keys[-1][1])
+	else:
+		for i in range(keys.size() - 1):
+			var a: Array = keys[i]
+			var b: Array = keys[i + 1]
+			if ct <= float(b[0]):
+				var f := (ct - float(a[0])) / maxf(float(b[0]) - float(a[0]), 0.0001)
+				f = f * f * (3.0 - 2.0 * f)
+				sp = RigPoseKit.mix(_key_spec(a[1]), _key_spec(b[1]), f)
+				break
+	var out := RigPoseKit.pose(sp)
+	out.erase(&"gear_ik")
+	return out
+
+
+## A swing key's targets. "<family>_ready" is the stance being stood in; a stance may bring its own swing
+## (RigStances.STANCE_SWINGS: the staff is swung one-handed, whatever its family says).
+func _key_spec(name: StringName) -> Dictionary:
+	var sp := RigStances.attack_spec(name)
+	if sp.is_empty():
+		return _stance_arms
+	var own: String = RigStances.STANCE_SWINGS.get(_last_weapon_stance, "")
+	if own != "":
+		var part := String(name).get_slice("_", String(name).get_slice_count("_") - 1)
+		var alt := RigStances.attack_spec(StringName("%s_%s" % [own, part]))
+		if not alt.is_empty():
+			return alt
+	return sp
+
+
+func _key_pose(name: StringName) -> Dictionary:
+	return style.pose(name)
+
+
+static func _settle(w: float, target: float) -> float:
+	return target if absf(w - target) < 0.004 else w
+
+
+## Blend toward `to` taking each Euler angle the short way round.
+static func _lerp_near(from: Vector3, to: Vector3, k: float) -> Vector3:
+	var n := Vector3(to.x + roundf((from.x - to.x) / 360.0) * 360.0, to.y + roundf((from.y - to.y) / 360.0) * 360.0,
+		to.z + roundf((from.z - to.z) / 360.0) * 360.0)
+	return from.lerp(n, k)
 
 
 # ---------- 5. death ----------
@@ -639,7 +794,8 @@ func _scaled_pose(name: StringName, w: float) -> Dictionary:
 static func _scaled(pose: Dictionary, k: float) -> Dictionary:
 	var out := {}
 	for b in pose:
-		out[b] = (pose[b] as Vector3) * (1.0 if b == &"hips_offset" else k)
+		# Only the body winds deeper; an arm's angles are a solved grip, not an amount.
+		out[b] = (pose[b] as Vector3) * (1.0 if (b == &"hips_offset" or b in ARMS) else k)
 	return out
 
 
@@ -701,10 +857,12 @@ static func _to_radians(p: Dictionary) -> Dictionary:
 	var out := {}
 	for b in p:
 		var v: Vector3 = p[b]
-		if b == &"hips_offset" or b == &"root_pivot":
+		if b == &"hips_offset" or b == &"root_pivot" or b == &"gear_ik":
 			out[b] = v
 		elif b == &"root_rot":
 			out[b] = v
+		elif b == &"shoulder_r" or b == &"shoulder_l":
+			out[b] = v * S
 		else:
 			out[b] = Vector3(deg_to_rad(v.x), deg_to_rad(v.y), deg_to_rad(v.z))
 	return out

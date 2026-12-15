@@ -168,6 +168,10 @@ static func _default() -> RigStyle:
 		upper_leg_r = _v(-90, 0, -4), lower_leg_r = _v(90), foot_r = _v(0),
 		upper_leg_l = _v(-20, 0, 4), lower_leg_l = _v(120), foot_l = _v(-30),
 		upper_arm_r = _v(10, 0, -10), lower_arm_r = _v(-10), upper_arm_l = _v(-120, 0, 10), lower_arm_l = _v(-30)}
+	# The swing keys are authored as fist targets (RigStances) and solved here; they replace the Euler guesses
+	# above, which clipped (VOXEL_GEAR_SPEC 5.6).
+	if not VoxelRig.legacy_gear:
+		p.merge(RigStances.attack_poses(), true)
 	s.poses = p
 
 	var c := {}
@@ -212,7 +216,7 @@ static func _brutify(s: RigStyle) -> void:
 		var p: Dictionary = s.poses[name]
 		if String(name).ends_with("_wind"):
 			for b in p:
-				if b != &"hips_offset":
+				if b != &"hips_offset" and not b in RigAnimator.ARMS:
 					p[b] = (p[b] as Vector3) * 1.12
 		if name in [&"blade_ready", &"heavy_ready", &"blade_carry", &"heavy_carry"]:
 			p[&"torso"] = (p.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(10, 0, 0)

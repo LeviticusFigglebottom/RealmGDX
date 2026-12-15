@@ -1237,8 +1237,8 @@ func _spawn_local_player() -> void:
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, RigParts.villager(), &"", 1001 + local_slot)
 	player_actor.slot = local_slot
-	if player_actor.rig != null:
-		player_actor.rig.scale = Vector3(1.26, 1.36, 1.26)
+	if player_actor.rig != null and VoxelRig.legacy_gear:
+		player_actor.rig.scale = Vector3(1.26, 1.36, 1.26)   # overhaul-legacy: removed with display.legacy_gear
 	world.add_player_body(player_actor)
 
 	player_ctrl = PlayerController.new()

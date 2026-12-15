@@ -323,6 +323,8 @@ static func build_weapon(archetype: String, material_tier: String = "steel") -> 
 	if not is_valid_archetype(arch):
 		arch = map_weapon_id_to_archetype(arch)
 	var tier := normalize_material_tier(material_tier)
+	if not VoxelRig.legacy_gear:
+		return VoxelGear.build_weapon(arch, tier)
 
 	if arch == "recurve_bow":
 		return _build_recurve_bow(tier)
@@ -382,6 +384,8 @@ static func build_shield(
 	if not is_valid_shield(kind):
 		kind = map_shield_id_to_kind(kind)
 	var tier := normalize_material_tier(material_tier)
+	if not VoxelRig.legacy_gear:
+		return VoxelGear.build_shield(kind, tier)
 
 	var root := Node3D.new()
 	root.name = "Shield_" + kind
