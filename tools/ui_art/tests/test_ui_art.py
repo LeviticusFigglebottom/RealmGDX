@@ -106,4 +106,5 @@ def test_generator_is_deterministic_and_matches_checked_in_art():
     assert first == second
     for name in ("menu_gilt/card_selected", "manuscript/link", "hud_iron/link", "forge_iron/plate"):
         path = os.path.join(TEX, name + ".png")
-        assert hashlib.sha256(open(path, "rb").read()).hexdigest() == first[name], name
+        # Pixels, not file bytes: zlib and Pillow versions compress the same pixels differently.
+        assert gen._same_pixels(open(path, "rb").read(), gen.png_bytes(gen.IMAGES[name])), name
