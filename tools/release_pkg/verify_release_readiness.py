@@ -59,11 +59,25 @@ REQUIRED_DATA_FILES: tuple[str, ...] = (
     "data/input/actions.json",
     "data/surfacing/channels.json",
     "data/magic/materials.json",
+    "data/combat/profiles.json",
+    "data/combat/voxel_gear_volumes.json",
+    "data/world/roadside_vignettes.json",
 )
 
 REQUIRED_DATA_GLOBS: dict[str, tuple[str, tuple[str, ...]]] = {
     "ui_skins": ("data/themes/fantasy/ui", ("neutral.json", "dark.json")),
     "cultures": ("data/cultures", ("_index.json", "hearthfolk.json")),
+    "ai_tables": (
+        "data/ai",
+        (
+            "valley_clock.json",
+            "belorgard_places.json",
+            "belorgard_residents.json",
+            "combat_enemies.json",
+            "road_traffic.json",
+            "wildlife.json",
+        ),
+    ),
 }
 
 REQUIRED_EXCLUDE_TOKENS: tuple[str, ...] = (
@@ -756,7 +770,8 @@ def check_data_roots(root: Path, findings: list[Finding]) -> CheckResult:
         ok=ok,
         summary=(
             f"Validated {json_checked} required data JSON file(s) "
-            f"(ui_skins={glob_counts.get('ui_skins', 0)}, cultures={glob_counts.get('cultures', 0)})"
+            f"(ui_skins={glob_counts.get('ui_skins', 0)}, cultures={glob_counts.get('cultures', 0)}, "
+            f"ai_tables={glob_counts.get('ai_tables', 0)})"
         ),
         details={"json_files_checked": json_checked, "group_counts": glob_counts},
     )

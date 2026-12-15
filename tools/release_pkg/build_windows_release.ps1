@@ -333,7 +333,12 @@ $requiredStaged = @(
     "data\input\actions.json",
     "data\l10n\ui_en.json",
     "data\surfacing\channels.json",
-    "data\themes\fantasy\ui\neutral.json"
+    "data\themes\fantasy\ui\neutral.json",
+    "data\ai\belorgard_residents.json",
+    "data\ai\combat_enemies.json",
+    "data\combat\profiles.json",
+    "data\combat\voxel_gear_volumes.json",
+    "data\world\roadside_vignettes.json"
 )
 foreach ($rel in $requiredStaged) {
     $full = Join-Path $OutDir $rel

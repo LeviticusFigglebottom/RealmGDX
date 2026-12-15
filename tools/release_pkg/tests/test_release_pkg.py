@@ -96,6 +96,19 @@ def _make_valid_repo(root: Path) -> Path:
             json.dumps({"id": name[:-5]}) + "\n",
         )
 
+    for name in (
+        "valley_clock.json",
+        "belorgard_places.json",
+        "belorgard_residents.json",
+        "combat_enemies.json",
+        "road_traffic.json",
+        "wildlife.json",
+    ):
+        _write(
+            root / "data" / "ai" / name,
+            json.dumps({"schema": "realm-ai/1", "id": name[:-5]}) + "\n",
+        )
+
     return root
 
 
@@ -339,6 +352,10 @@ def test_build_windows_release_script_exists_and_clean() -> None:
     assert "HOW_TO_PLAY.txt" in content
     assert "PLAY_REALMGDX.bat" in content
     assert r"data\l10n\ui_en.json" in content
+    assert r"data\ai\combat_enemies.json" in content
+    assert r"data\combat\profiles.json" in content
+    assert r"data\combat\voxel_gear_volumes.json" in content
+    assert r"data\world\roadside_vignettes.json" in content
     assert "chronicle*.dll" in content
     assert "realm_voxel*.dll" in content
     assert "[switch]$SmokeTest" in content
@@ -448,3 +465,18 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
     ):
         assert token in content, f"test_exported_exe_smoke.ps1 missing expected check token: {token}"
     _assert_release_kit_hygiene(smoke, content)
+
+
+def test_negative_missing_ai_table_or_combat_profile_fails_strict(tmp_path: Path) -> None:
+    repo = _make_valid_repo(tmp_path)
+    (repo / "data" / "ai" / "combat_enemies.json").unlink()
+    (repo / "data" / "combat" / "profiles.json").write_text("{not valid json", encoding="utf-8")
+
+    rc = vrr.main(["--root", str(repo), "--strict", "--quiet"])
+    report = vrr.run_audit(repo)
+    assert rc == 1
+    assert report["ok"] is False
+    msgs = [f["message"] for f in report["findings"] if f["check"] == "data_roots" and f["severity"] == "error"]
+    assert any("combat_enemies.json" in m for m in msgs)
+    assert any("profiles.json" in m for m in msgs)
+

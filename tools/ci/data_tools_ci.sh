@@ -22,6 +22,9 @@
 #  (16) client_prefs tests + check      35 client/host prefs schema, world-knob collision & actions check
 #  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
 #  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene
+#  (19) overhaul data/lint prep tools   visual_audit, gear_grids, world_grammar, combat_profiles, ai_schedules,
+#                                       ai_combat, ai_traffic, mouse_capture_lint, shortcut_clash_lint,
+#                                       camera_framing, raw_rng_lint, and ai_budget (tests + check gates)
 #  (19) visual_audit tests              12-shot contact-sheet list, capture folder check & sheet builder
 # Each pytest suite runs in its own invocation because the tools' tests/conftest.py files clash.
 # Every gate runs even if an earlier one failed; the script exits 1 if any gate failed.
@@ -245,6 +248,28 @@ gate "audio_audit coverage (--strict)"                            $PY -I -B tool
 gate "release_pkg tests"                                          pytest_suite tools/release_pkg/tests
 gate "release_pkg readiness (--strict)"                           $PY -I -B tools/release_pkg/verify_release_readiness.py --root . --strict --out "$OUT/release_readiness.md" --json "$OUT/release_readiness.json"
 gate "visual_audit tests"                                         pytest_suite tools/visual_audit/tests
+gate "gear_grids tests"                                           pytest_suite tools/gear_grids/tests
+gate "gear_grids check"                                           $PY -I -B tools/gear_grids/gear_grids.py check
+gate "gear_grids export --check"                                  $PY -I -B tools/gear_grids/gear_grids.py export --check
+gate "world_grammar tests"                                        pytest_suite tools/world_grammar/tests
+gate "world_grammar check"                                        $PY -I -B tools/world_grammar/plan_vignettes.py check
+gate "combat_profiles tests"                                      pytest_suite tools/combat_profiles/tests
+gate "combat_profiles check"                                      $PY -I -B tools/combat_profiles/profiles.py check
+gate "ai_schedules tests"                                         pytest_suite tools/ai_schedules/tests
+gate "ai_schedules check"                                         $PY -I -B tools/ai_schedules/schedules.py check
+gate "ai_combat tests"                                            pytest_suite tools/ai_combat/tests
+gate "ai_combat check"                                            $PY -I -B tools/ai_combat/enemies.py check
+gate "ai_traffic tests"                                           pytest_suite tools/ai_traffic/tests
+gate "ai_traffic check"                                           $PY -I -B tools/ai_traffic/traffic.py check
+gate "mouse_capture_lint check"                                   $PY -I -B tools/input_lint/mouse_capture_lint.py check
+gate "shortcut_clash_lint check"                                  $PY -I -B tools/input_lint/shortcut_clash_lint.py check
+gate "camera_framing tests"                                       pytest_suite tools/camera_framing/tests
+gate "camera_framing check"                                       $PY -I -B tools/camera_framing/framing.py check
+gate "determinism_lint tests"                                     pytest_suite tools/determinism_lint/tests
+gate "raw_rng_lint check"                                         $PY -I -B tools/determinism_lint/raw_rng_lint.py check
+gate "ai_budget tests"                                            pytest_suite tools/ai_budget/tests
+gate "ai_budget check"                                            $PY -I -B tools/ai_budget/ai_budget.py check
+gate "ai_budget report --check"                                   $PY -I -B tools/ai_budget/ai_budget.py report --out docs/ai-budget --check
 
 echo
 echo "== summary ($PASSED/$TOTAL passed, $((SECONDS - T0)) s, reports in $OUT)"
