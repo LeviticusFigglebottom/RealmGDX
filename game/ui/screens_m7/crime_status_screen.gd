@@ -17,6 +17,7 @@ signal trial_resolved(player_slot: int, result: Dictionary)
 signal disguise_cleared(player_slot: int, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TAB_ORDER: Array[StringName] = [&"overview", &"bounties", &"disguise", &"underworld", &"docket"]
@@ -845,7 +846,7 @@ func _render_current_view() -> void:
 
 	if _session == null or not _session.is_slot_active(player_slot):
 		_left_sec_lbl.text = tr_key("ui.crime.sec_left")
-		_left_list.add_child(_make_small_label(tr_key("ui.crime.empty_session"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.empty_session"), "SubtitleLabel")))
 		_right_box.add_child(_make_small_label(tr_key("ui.crime.no_trial"), "SubtitleLabel"))
 		return
 
@@ -979,7 +980,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sep_r)
 
 	if _cached_fences.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.crime.no_fences"), "SubtitleLabel", -2))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.crime.no_fences"), "SubtitleLabel", -2)))
 	else:
 		for f: Dictionary in _cached_fences:
 			var lock_s := "✕ LOCKDOWN" if bool(f["locked_down"]) else "● OPEN"

@@ -723,7 +723,7 @@ func _render_current_view() -> void:
 		empty_lbl.text = tr_key(empty_key)
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.custom_minimum_size = Vector2(80, 0)
-		_left_list.add_child(empty_lbl)
+		_left_list.add_child(Page.empty_state(empty_lbl))
 	else:
 		for r: Dictionary in rows:
 			var rid: String = String(r.get("_row_id", ""))
@@ -778,7 +778,7 @@ func _render_detail_pane() -> void:
 		rest_lbl.text = tr_key("ui.journal.empty_selection")
 		rest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rest_lbl.custom_minimum_size = Vector2(80, 0)
-		_right_box.add_child(rest_lbl)
+		_right_box.add_child(Page.empty_state(rest_lbl))
 		return
 
 	var rk: String = String(_selected_entry.get("_row_kind", ""))
@@ -968,7 +968,7 @@ func _render_chronicle_tab() -> void:
 		el.text = tr_key("ui.journal.empty_chronicle")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
-		_left_list.add_child(el)
+		_left_list.add_child(Page.empty_state(el))
 		var rl := Label.new()
 		rl.theme_type_variation = "SubtitleLabel"
 		rl.text = tr_key("ui.journal.why_root")
@@ -1012,7 +1012,7 @@ func _render_chronicle_tab() -> void:
 		var none_lbl := Label.new()
 		none_lbl.theme_type_variation = "SubtitleLabel"
 		none_lbl.text = "No annals recorded yet."
-		_right_box.add_child(none_lbl)
+		_right_box.add_child(Page.empty_state(none_lbl))
 	else:
 		for e_v in recent:
 			if not (e_v is Dictionary):

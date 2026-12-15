@@ -909,7 +909,7 @@ func _render_slate() -> void:
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
 		el.add_theme_color_override("font_color", chalk_muted)
-		_slate_list.add_child(el)
+		_slate_list.add_child(Page.empty_state(el))
 		return
 
 	for g: Dictionary in _goods_rows:
@@ -993,7 +993,7 @@ func _render_office() -> void:
 			el.text = tr_key("ui.market.empty_board")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			el.custom_minimum_size = Vector2(80, 0)
-			_office_box.add_child(el)
+			_office_box.add_child(Page.empty_state(el))
 			return
 		var glbl := Label.new()
 		glbl.theme_type_variation = "HeadingLabel"
@@ -1053,7 +1053,7 @@ func _render_office() -> void:
 			el.text = tr_key("ui.market.empty_sell")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			el.custom_minimum_size = Vector2(80, 0)
-			_office_box.add_child(el)
+			_office_box.add_child(Page.empty_state(el))
 			return
 		for e: Dictionary in _sell_entries:
 			var ekey: String = String(e["key"])
