@@ -363,6 +363,7 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"handcart": out = _handcart(seed_v)
 		"tree_ring": out = _tree_ring(seed_v)
 		"notice_board": out = _notice_board(seed_v)
+		"market_fountain": out = _fountain(seed_v)
 		"flower_tubs": out = _flower_tubs(seed_v)
 		"hitching_rail": out = _hitching_rail(seed_v)
 		"waygate": out = _waygate(seed_v)
@@ -1272,6 +1273,64 @@ func _tree_ring(sd: int) -> Dictionary:
 	p.slab(&"stone", 9, 0, 20, 12, 6, 25, 3)
 	p.slab(&"plank", -14, 7, 19, 14, 8, 26, 1)
 	p.hook("sit", 0, 28)
+	return _finish(p)
+
+
+## The square's fountain: a stepped ashlar basin 4.4 m across with a coping course, still dark water, a pier with a
+## carved bowl that spills four ropes of water, an iron lantern on the finial, moss in the joints and tufts at the
+## foot. The water is the tunic group's three teals (the overworld kit has no water group).
+func _fountain(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 84, 64, 84, sd)
+	p.drum(&"cobble", 0, 0, 0, 0, 38.0)
+	p.drum(&"ashlar", 0, 0, 1, 2, 36.0, 31.0)
+	p.drum(&"ashlar", 0, 0, 1, 10, 33.0, 28.5)
+	p.drum(&"stone", 0, 0, 11, 11, 34.0, 27.5)
+	p.drum(&"dark", 0, 0, 1, 5, 28.5)
+	var deep := p.one(&"tunic", 2)
+	var mid := p.one(&"tunic", 1)
+	var pale := p.one(&"tunic", 0)
+	p.disc(deep, 0, 0, 6, 7, 28.5)
+	# Ripples: a few pale rings where the spouts fall.
+	for k in 4:
+		var a := float(k) * TAU / 4.0 + 0.785
+		var rx := int(round(cos(a) * 15.0))
+		var rz := int(round(sin(a) * 15.0))
+		p.disc(mid, rx, rz, 7, 7, 4.0)
+		p.disc(pale, rx, rz, 7, 7, 1.5)
+	# The pier, the bowl and its water.
+	p.slab(&"ashlar", -5, 1, -5, 5, 26, 5, 4)
+	p.drum(&"stone", 0, 0, 27, 28, 8.0)
+	p.drum(&"ashlar", 0, 0, 29, 32, 13.0, 9.5)
+	p.drum(&"stone", 0, 0, 29, 29, 9.5)
+	p.disc(mid, 0, 0, 31, 31, 9.5)
+	for k in 4:
+		var a2 := float(k) * TAU / 4.0 + 0.785
+		var sx := int(round(cos(a2) * 12.0))
+		var sz := int(round(sin(a2) * 12.0))
+		p.fill(p.one(&"stone", 1), sx - 1, 32, sz - 1, sx + 1, 33, sz + 1)          # carved lip
+		for y in range(8, 32):
+			var t := float(32 - y) / 24.0
+			var ox := int(round(cos(a2) * (12.0 + 3.0 * t)))
+			var oz := int(round(sin(a2) * (12.0 + 3.0 * t)))
+			p.fill(pale if (y % 5) != 0 else mid, ox, y, oz, ox, y, oz)
+	# Finial and lantern.
+	p.slab(&"ashlar", -2, 33, -2, 2, 42, 2, 3)
+	p.drum(&"stone", 0, 0, 43, 44, 3.5)
+	p.fill(p.one(&"iron", 0), -2, 45, -2, 2, 45, 2)
+	p.fill(p.one(&"lamp", 0), -1, 46, -1, 1, 49, 1)
+	for c: Vector2i in [Vector2i(-2, -2), Vector2i(2, -2), Vector2i(-2, 2), Vector2i(2, 2)]:
+		p.fill(p.one(&"iron", 1), c.x, 46, c.y, c.x, 49, c.y)
+	p.fill(p.one(&"iron", 0), -2, 50, -2, 2, 50, 2)
+	p.fill(p.one(&"iron", 0), 0, 51, 0, 0, 52, 0)
+	p.light(p.cx, 48 + p.gy, p.cz, Color(1.0, 0.76, 0.42), 1.4, 7.0)
+	# Moss in the coping's joints and tufts at the basin's foot.
+	for k in 9:
+		var a3 := float(k) * TAU / 9.0 + p.r(k) * 0.4
+		p.fill(p.one(&"moss", k), int(cos(a3) * 31.0) - 1, 11, int(sin(a3) * 31.0) - 1, int(cos(a3) * 31.0) + 1, 11, int(sin(a3) * 31.0) + 1)
+	for k in 6:
+		var a4 := float(k) * TAU / 6.0 + 0.3 + p.r(k + 40) * 0.5
+		p.tuft(int(cos(a4) * 37.0), int(sin(a4) * 37.0), 3 + (k % 2), &"tuft", &"flower" if k == 2 else &"")
+	p.hook("drink", 0, 36)
 	return _finish(p)
 
 

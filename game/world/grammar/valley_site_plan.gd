@@ -34,6 +34,8 @@ const MILL_DAM := Vector2(-89.25, 20.5)
 const JETTY_POS := Vector2(-63.25, 30.25)
 const SHRINE_POS := Vector2(88.0, -16.0)
 const TAVERN_POS := Vector2(-23.0, -22.25)
+## The square's floor (m): every pad on the paving takes it.
+const SQUARE_Y := 3.25
 
 
 static func quarter(dir: Vector2) -> int:
@@ -110,6 +112,9 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 		_prop("tree_ring_" + String(tr[0]), "tree_ring", tr[1], 0, int(tr[3]), 1.5)
 		sites[-1]["over_road"] = true
 		town_trees.append({"pos": (tr[1] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(tr[2])})
+	# The middle of the square: a fountain with a lantern, ringed by flagstones (it was 30 m of bare setts).
+	_prop("market_fountain", "market_fountain", F.SQUARE_C, 0, 74, 2.75, F.Mat.FLAG)
+	sites[-1]["over_road"] = true
 	_prop("sign_tavern", "sign", Vector2(-26.75, -18.0), 0, 0, 0.0)
 	_prop("sign_smithy", "sign", Vector2(20.25, 9.75), 0, 1, 0.0)
 	_prop("barrels_tavern", "barrels", Vector2(-17.5, -20.75), 1, 46, 0.0)
@@ -175,14 +180,17 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 ## VoxelTerrainField pads: [centre, radius, material or -1, height or NAN, half extents or ZERO, apron (m)].
 func pads() -> Array:
 	var out: Array = []
-	# The square is one level floor (lots and stalls on it set their own pads after).
-	out.append([F.SQUARE_C, 0.0, -1, 3.25, F.SQUARE_R * 0.78, 4.0])
+	# The square is one level floor out to its flagged rim; lots and stalls on the paving keep that level (a pad at
+	# the ground's own height left 0.25 m ledges across the setts), the rest set their own pads after.
+	out.append([F.SQUARE_C, 0.0, -1, SQUARE_Y, F.SQUARE_R, 4.0])
 	for s: Dictionary in sites:
 		var half: Vector2 = s.get("half", Vector2.ZERO)
+		var p: Vector2 = s["pos"]
+		var hgt := SQUARE_Y if F.square_weight(p.x, p.y) > 0.0 else NAN
 		if half != Vector2.ZERO:
-			out.append([s["pos"], 0.0, int(s["pad_mat"]), NAN, half])
+			out.append([p, 0.0, int(s["pad_mat"]), hgt, half])
 		elif float(s["radius"]) > 0.0:
-			out.append([s["pos"], float(s["radius"]), int(s["pad_mat"]), NAN, Vector2.ZERO])
+			out.append([p, float(s["radius"]), int(s["pad_mat"]), hgt, Vector2.ZERO])
 	out.append_array(extra_pads)
 	return out
 

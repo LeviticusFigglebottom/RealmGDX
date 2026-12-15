@@ -657,7 +657,10 @@ func _tile_task(t: int) -> void:
 				else:
 					dd = sqrt(pdx * pdx + pdz * pdz)
 				var ap := float(pd[7])
-				if dd < pr + ap and not on_road:
+				# Roads keep their own bed, except where they cross the square: its floor is laid over them (a road
+				# bed left a 0.25 m hump across the setts at the crossroads).
+				var square_pad := float(pd[5]) == SQUARE_R.x and float(pd[6]) == SQUARE_R.y
+				if dd < pr + ap and (not on_road or square_pad):
 					h = lerpf(float(pd[3]), h, _sstep(pr, pr + ap, dd))
 					if dd <= pr:
 						unit = 1

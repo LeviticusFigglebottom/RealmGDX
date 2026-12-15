@@ -966,6 +966,7 @@ const SITE_RECORDS := {
 	"waygate": [2.7, 0.6, 3.4, "Belorgard Village"],
 	"quarry_crane": [3.8, 3.8, 9.4, "Northern Pine Uplands & Quarry"],
 	"village_well": [0.9, 0.9, 2.9, "Belorgard Village"],
+	"market_fountain": [2.2, 2.2, 1.0, "Belorgard Village"],
 	"tree_ring": [1.3, 1.3, 3.0, "Belorgard Village"],
 	"notice_board": [1.2, 0.3, 2.7, "Belorgard Village"],
 }
