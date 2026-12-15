@@ -84,6 +84,8 @@ def metal(mask, depth=1.0, strength=1.0, kind="iron", seed=7):
             "green_cloth": (CLOTH_GREEN, rgb("#5e9a66"), rgb("#0e2412")),
             "vellum": (VELLUM, rgb("#fff8e0"), rgb("#8a7a54")),
             "glass": (rgb("#7a3a3a"), rgb("#ffb0a0"), rgb("#2a0a0a")),
+            # neutral relief: the game multiplies it by a culture's metal colour
+            "tint": (rgb("#c8c8c8"), rgb("#ffffff"), rgb("#484848")),
             }[kind]
     w, h = mask.size
     grain = (white_noise(w, h, seed) - 0.5) * (0.22 if kind in ("iron", "dark_iron") else 0.08)
@@ -674,7 +676,7 @@ def gen_menu_gilt():
     img.alpha_composite(mirror_h(metal(cm, 0.7, 1.1, "gilt")))
     gem(img, 200, 22, 5.0, "ruby")
     gem(img, 200, H - 22, 3.4, "sapphire")
-    save("menu_gilt/arch", img, margin=[0, TOP, 0, BOT], period=MID, content=[44, 150, 44, 84])
+    save("menu_gilt/arch", img, margin=[0, TOP, 0, BOT], period=MID, tile_x=False, content=[44, 150, 44, 84])
 
     # carved plaques (buttons)
     def plaque(name, fill, kind, glow=None, press=False):
@@ -1177,6 +1179,196 @@ def gen_manuscript():
 
 
 # -------------------------------------------------------------------------------------- driver
+# ----------------------------------------------------------------------------------- culture frames
+def gen_culture():
+    """Frames and small parts for the culture skins, as neutral relief (white metal, black shadow). The game
+    tints each with the culture's metal colour and lays it over the culture's ground colour and material detail.
+    Every frame is 96 du square: 32 du corners, 32 du edge period, so corners from different frames fit together
+    (the goblin skin takes one corner from each)."""
+    C, Pd = 32, 32
+    S_ = 2 * C + Pd
+
+    def base(rules):
+        m = new_l(S_, S_)
+        rect(D(m), 2, 2, S_ - 2, S_ - 2)
+        dist = dist_in(m)
+        img = new_rgba(S_, S_)
+        img.alpha_composite(masked(shadow(m, 2.2, (0.0, 1.4), 0.7), ImageChops.invert(m)))
+        # worn inner edge: the ground darkens toward the frame and never tiles
+        edge = np.clip(1.0 - dist / 14.0, 0, 1) ** 2 * 0.42 * (dist > 0)
+        img.alpha_composite(solid(Image.fromarray((edge * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
+        for (a0, a1, depth) in rules:
+            put(img, band(dist, a0, a1), "tint", depth, 1.0, sh=0.5, sh_blur=0.6, sh_off=(0.2, 0.5))
+        return img, dist
+
+    def finish_frame(name, img, corner_mask, edge_mask=None, corner_depth=0.8):
+        if edge_mask is not None:
+            put(img, edge_mask, "tint", 0.6, 1.0, sh=0.6, sh_blur=0.5, sh_off=(0.2, 0.5))
+        corner = new_rgba(C, C)
+        put(corner, corner_mask, "tint", corner_depth, 1.1, sh=0.7, sh_blur=0.7)
+        four_corners(img, corner)
+        save("culture/frame_" + name, img, margin=[C, C, C, C], period=Pd, content=[30, 30, 30, 30])
+
+    def edges(fn):
+        """Mask for the four edge strips from fn(d, t, flip) drawn along the top edge (t = du along the edge);
+        the other three are rotations."""
+        top = new_l(S_, S_)
+        fn(D(top))
+        out = top
+        for k in (1, 2, 3):
+            out = lmax(out, top.rotate(90 * k))
+        return out
+
+    # anglo: double rule with brass scrollwork
+    img, dist = base([(2.0, 4.4, 0.8), (7.0, 8.0, 0.4)])
+    cm = new_l(C, C)
+    scroll_corner(D(cm), 8.0, 8.0, 0.62)
+    finish_frame("double_rule", img, cm)
+
+    # norse: two interlaced strands in a channel, a ring knot in each corner
+    img, dist = base([(2.0, 3.6, 0.6), (11.4, 12.4, 0.4)])
+
+    def knot_edge(d):
+        for ph in (0.0, math.pi):
+            pts = [(x / 4.0, 7.5 + 2.4 * math.sin(2 * math.pi * (x / 4.0) / 16.0 + ph)) for x in range(C * 4 - 24, (C + Pd) * 4 + 25)]
+            line(d, pts, 1.5)
+    em = edges(knot_edge)
+    cm = new_l(C, C)
+    dcm = D(cm)
+    ring(dcm, 13.0, 13.0, 7.0, 1.7)
+    line(dcm, [(13, 3.5), (22.5, 13), (13, 22.5), (3.5, 13)], 1.6, closed=True)
+    circle(dcm, 13.0, 13.0, 1.8)
+    line(dcm, [(20, 7.5), (26, 7.5)], 1.5)
+    line(dcm, [(7.5, 20), (7.5, 26)], 1.5)
+    finish_frame("knotwork", img, cm, em)
+
+    # latin: Greek key in a channel, a keyed square with a boss in each corner
+    img, dist = base([(2.0, 3.4, 0.6), (11.6, 12.6, 0.4)])
+
+    def key_edge(d):
+        x = float(C)
+        while x < C + Pd - 0.1:
+            line(d, [(x, 10.0), (x, 5.2), (x + 6.0, 5.2), (x + 6.0, 8.0), (x + 3.0, 8.0)], 1.2)
+            line(d, [(x, 10.0), (x + 8.0, 10.0)], 1.2)
+            x += 8.0
+    em = edges(key_edge)
+    cm = new_l(C, C)
+    dcm = D(cm)
+    line(dcm, [(5, 5), (20, 5), (20, 20), (5, 20)], 1.5, closed=True)
+    line(dcm, [(9, 9), (16, 9), (16, 16), (9, 16), (9, 12.5), (12.5, 12.5)], 1.3)
+    line(dcm, [(20, 7.5), (30, 7.5)], 1.2)
+    line(dcm, [(7.5, 20), (7.5, 30)], 1.2)
+    finish_frame("meander", img, cm, em)
+
+    # fey and wild: a fine rule with hand stitches, thorn sprigs in the corners
+    img, dist = base([(3.0, 4.0, 0.4)])
+
+    def stitch_edge(d):
+        x = C + 2.0
+        while x < C + Pd:
+            line(d, [(x, 9.4), (x + 3.6, 6.6)], 1.1)
+            x += 8.0
+    em = edges(stitch_edge)
+    cm = new_l(C, C)
+    dcm = D(cm)
+    line(dcm, bezier((5, 5), (14, 9), (27, 6.5), 14), 1.3)
+    line(dcm, bezier((5, 5), (9, 14), (6.5, 27), 14), 1.3)
+    for (lx, ly, ang) in ((13, 7.2, -0.9), (20, 7.4, 0.8), (7.2, 13, 2.5), (7.4, 20, 0.8)):
+        poly(dcm, leaf(lx, ly, 6.0, 2.4, ang))
+    poly(dcm, [(5, 5), (12.5, 10.5), (10.5, 12.5)])
+    circle(dcm, 28.2, 6.6, 1.2)
+    circle(dcm, 6.6, 28.2, 1.2)
+    finish_frame("stitched", img, cm, em)
+
+    # dark: a plain iron band with rivets, cut plates over the corners
+    img, dist = base([(2.0, 6.0, 1.2), (8.2, 9.0, 0.3)])
+
+    def rivet_edge(d):
+        for x in (C + 8.0, C + 24.0):
+            circle(d, x, 4.0, 1.25)
+    em = edges(rivet_edge)
+    cm = new_l(C, C)
+    dcm = D(cm)
+    poly(dcm, [(1.5, 1.5), (19, 1.5), (19, 6.5), (6.5, 6.5), (6.5, 19), (1.5, 19)])
+    poly(dcm, [(6.5, 6.5), (13, 6.5), (6.5, 13)])
+    finish_frame("iron", img, cm, em, corner_depth=1.1)
+    rv = new_rgba(S_, S_)
+    rm = new_l(S_, S_)
+    for (cx, cy) in ((4.2, 4.2), (S_ - 4.2, 4.2), (4.2, S_ - 4.2), (S_ - 4.2, S_ - 4.2)):
+        circle(D(rm), cx, cy, 1.5)
+    put(rv, rm, "tint", 0.8, 1.0, sh=0.6, sh_blur=0.4, sh_off=(0.2, 0.4))
+    IMAGES["culture/frame_iron"] = Image.alpha_composite(IMAGES["culture/frame_iron"], finish(rv))
+
+    # small parts cut for every culture: a raised rim (buttons), a sunk well (lists, slots), a tab, a rule
+    def part(name, w, h, mg, build, **meta):
+        img = new_rgba(w, h)
+        build(img, w, h)
+        save("culture/" + name, img, margin=[mg, mg, mg, mg], **meta)
+
+    def rim(img, w, h, press=False):
+        m = new_l(w, h)
+        poly(D(m), chamfer_pts(1.5, 1.5, w - 1.5, h - 1.5, 3.0))
+        dist = dist_in(m)
+        img.alpha_composite(shadow(m, 1.4, (0.0, 0.3 if press else 1.0), 0.6))
+        img.alpha_composite(solid(band(dist, 0.0, 1.6), (255, 255, 255), 0.0))
+        put(img, band(dist, 0.0, 1.5), "tint", 0.6, -1.0 if press else 1.0, sh=0)
+        put(img, band(dist, 2.6, 3.1), "tint", 0.25, 0.8, sh=0)
+        lit = np.clip(1.0 - dist / 6.0, 0, 1) * (dist > 3.2) * (0.22 if press else 0.0)
+        img.alpha_composite(solid(Image.fromarray((lit * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
+
+    part("button_rim", 48, 24, 8, lambda i, w, h: rim(i, w, h), content=[14, 6, 14, 7])
+    part("button_rim_pressed", 48, 24, 8, lambda i, w, h: rim(i, w, h, True), content=[14, 7, 14, 6])
+
+    def well(img, w, h):
+        m = new_l(w, h)
+        rect(D(m), 1, 1, w - 1, h - 1)
+        dist = dist_in(m)
+        sh_arr = np.clip(1.0 - dist / 7.0, 0, 1) ** 1.6 * 0.6 * (dist > 0)
+        img.alpha_composite(solid(m, (0, 0, 0), 0.20))
+        img.alpha_composite(solid(Image.fromarray((sh_arr * 255).astype(np.uint8), "L"), (0, 0, 0), 1.0))
+        put(img, band(dist, 0.0, 1.0), "tint", 0.3, -0.9, sh=0)
+    part("recess", 48, 48, 10, well, content=[10, 8, 10, 8])
+
+    def tab(img, w, h, active=False):
+        m = new_l(w, h)
+        poly(D(m), [(1.5, h), (1.5, 6), (6, 1.5), (w - 6, 1.5), (w - 1.5, 6), (w - 1.5, h)])
+        dist = dist_in(m)
+        if not active:
+            img.alpha_composite(solid(m, (0, 0, 0), 0.28))
+        put(img, lsub(band(dist, 0.0, 1.4), Image.fromarray((np.tile((np.arange(px(h)) > px(h - 1.6))[:, None], (1, px(w))) * 255).astype(np.uint8), "L")),
+            "tint", 0.5, 1.0, sh=0)
+        if active:
+            um = new_l(w, h)
+            rect(D(um), 8, 3.4, w - 8, 4.6)
+            put(img, um, "tint", 0.3, 1.0, sh=0)
+    part("tab", 48, 26, 10, lambda i, w, h: tab(i, w, h), content=[14, 6, 14, 4])
+    part("tab_active", 48, 26, 10, lambda i, w, h: tab(i, w, h, True), content=[14, 6, 14, 4])
+
+    def rule(img, w, h):
+        m = new_l(w, h)
+        d = D(m)
+        rect(d, 10, 2.6, w - 10, 3.4)
+        poly(d, [(w / 2 - 3.2, 3), (w / 2, 0.6), (w / 2 + 3.2, 3), (w / 2, 5.4)])
+        circle(d, 7, 3, 1.1)
+        circle(d, w - 7, 3, 1.1)
+        put(img, m, "tint", 0.3, 1.0, sh=0.5, sh_blur=0.4, sh_off=(0.1, 0.4))
+    img = new_rgba(96, 6)
+    rule(img, 96, 6)
+    save("culture/rule", img, margin=[40, 0, 40, 0])
+
+    def bar(img, w, h, fill=False):
+        m = new_l(w, h)
+        rect(D(m), 1, 1, w - 1, h - 1)
+        dist = dist_in(m)
+        if fill:
+            put(img, inset(dist, 1.4), "tint", 1.2, 0.7, sh=0)
+        else:
+            img.alpha_composite(solid(m, (0, 0, 0), 0.5))
+            put(img, band(dist, 0.0, 1.0), "tint", 0.3, -0.9, sh=0)
+    part("bar_track", 32, 12, 4, lambda i, w, h: bar(i, w, h))
+    part("bar_fill", 32, 12, 4, lambda i, w, h: bar(i, w, h, True))
+
+
 def build_all():
     ASSETS.clear()
     IMAGES.clear()
@@ -1195,6 +1387,7 @@ def build_all():
         gen_menu_gilt()
         gen_forge_iron()
         gen_manuscript()
+        gen_culture()
     finally:
         globals()["save"] = orig_save
 

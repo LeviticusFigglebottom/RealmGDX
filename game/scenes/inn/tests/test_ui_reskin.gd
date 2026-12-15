@@ -337,7 +337,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 		})
 	var drained: Array[Dictionary] = bar0.drain_arrival_digest(77, "Pons Durum", "imperial")
 	ok(
-		drained.size() == 5 and bar0.visible_digest_line_count() == 5 and bar0.digest_skin_id == "imperial" and bar0._digest_lines[-1].begins_with("◆ [Your Deed]"),
+		drained.size() == 5 and bar0.visible_digest_line_count() == 5 and bar0.digest_skin_id == "imperial" and bar0._digest_lines[-1].begins_with("Your deed: "),
 		"NoticeToastBar renders Arrival Digest capped at 5 lines in destination culture skin with player_caused last",
 		"lines=%d skin=%s last='%s'" % [bar0.visible_digest_line_count(), bar0.digest_skin_id, bar0._digest_lines[-1] if not bar0._digest_lines.is_empty() else ""]
 	)

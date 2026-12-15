@@ -548,11 +548,36 @@ Tiling check (acceptance 7) runs on PNGs, not in the walk: crop the panel's grou
 
 ---
 
-## 7. Decisions left to the local session
+## 7. Decisions (settled by the UI track, December 2026)
 
-- Whether the hamlet, inn and dungeon scenes get the shared HUD and pause or leave the launcher's player choices (S32).
-- The title wordmark ("REALM" in code, "RealmGDX" on the plate).
-- Ultrawide default (`16_9` HUD frame proposed).
-- Label floor 11 du versus 12 du after the 720p check.
-- Whether the stamina bar length grows with the max stamina stat (Souls-style) or stays fixed.
-- Exact pause dim (45-60%) after looking at noon and night captures.
+Each line is the decision and its reason. The build follows these; where an earlier section says otherwise, this
+section wins.
+
+- **S32 scene-local HUDs:** the hamlet, inn and dungeon scenes keep their own scene HUDs for now; only the valley
+  (the game a player gets from New Journey) is on the shared HUD and pause. Their files belong to other tracks.
+- **Title wordmark:** "REALM". It is what the code and the save files say; "RealmGDX" is the repository's name.
+- **Ultrawide default:** `16_9` HUD frame, centred. `ValleyHUD.set_hud_frame_mode("full")` moves the clusters to
+  the canvas edges; windows always centre on the canvas.
+- **Label floor:** 12 du, not 11. At 1280x720 a du is 0.8 px, so 11 du is 8.8 px and Cinzel's thin strokes break
+  up; 12 du is 9.6 px and holds. Body floor 16 du, HUD numbers 13 du.
+- **Stamina bar length:** fixed (214 du). The player's stats do not change maximum stamina in this build, so a
+  growing bar would never grow.
+- **Pause dim:** 50%. (To be re-checked against the noon and night captures; 45-60% was the allowed range.)
+- **Calm HUD opacity:** vitals 0.35, weapon strip 0.45 when full and out of combat; the compass stays at full
+  strength because it is a navigation tool. Earlier code and one test used 0.25, which made the bars unreadable
+  on snow and noon sand.
+- **Target bar and place name share one slot** under the compass; the target bar wins while a target is shown.
+- **Action feedback line:** the HUD keeps one feedback line ("Journey saved", "You rest until dawn") at bottom
+  centre above the caption. The live game calls it from about 23 places; the spec's inventory missed it.
+- **Bottom-centre stack**, measured from the safe frame's bottom edge: interact prompt at 8 du, caption pill at
+  64 du (37 du tall), feedback line at 116 du. They never overlap at text sizes up to 1.35.
+- **Captions:** one at a time, on one line. Spoken dialogue beats a directed bark beats an ambient bark; a line
+  that cannot have the pill waits up to 1.5 s and is then dropped. The earlier strip stacked three.
+- **Caption speaker:** a role id is shown as a name ("merchant" becomes "Merchant"); the strip does this itself
+  so no caller has to change.
+- **HUD layer:** 10; hints 12, captions 14, dialogue 20, windows 30, pause 40, fades 50, developer 60
+  (`game/ui/kit/ui_metrics.gd`).
+- **Art resolution:** textures are drawn at 2 px per du, so they are 1:1.2 at 1080p and still above 1:1 at 1440p;
+  at 4K they are magnified 1.2 times with mipmapped linear filtering.
+- **No import files for UI art:** the PNGs are loaded directly on a source checkout, and through the resource
+  loader in an exported build, the same way `UiSkin.load_font` loads fonts.

@@ -144,7 +144,7 @@ func _run() -> void:
 	var arch := Panel.new()
 	arch.add_theme_stylebox_override(&"panel", Art.slice("menu_gilt/arch"))
 	arch.position = Vector2(1140, 590)
-	arch.size = Vector2(400, 300)
+	arch.size = Vector2(400, 300)  # caps only; the pause column is 400 x 836
 	layer.add_child(arch)
 	var cov := Panel.new()
 	cov.add_theme_stylebox_override(&"panel", Art.slice("manuscript/cover"))

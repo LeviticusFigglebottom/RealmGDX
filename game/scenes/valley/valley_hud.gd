@@ -1,37 +1,58 @@
 class_name ValleyHUD
 extends CanvasLayer
-## Minimal Diegetic Living Valley RPG HUD + On-Demand Modals (Chronicle Book, Worldline, Local Map & Journal).
+## The gameplay HUD (surface S06), drawn in `hud_iron`: dark forged iron, low and sharp, no panels.
 ##
-## Ambient Gameplay Surface (Skyrim / KCD calm discipline):
-##   - Top-center:    Thin translucent cardinal Compass Ribbon (`N · NE · E · SE · S · SW · W · NW`)
-##                    with subtle discovered landmark pips — zero colored pill boxes.
-##   - Bottom-left:   Slim Health (crimson), Stamina (warm amber-forest), Focus (sapphire) bars +
-##                    minimal active weapon label. Auto-fades to 25% opacity when full & calm;
-##                    brightens smoothly to 100% in combat, sprint, swimming, or low stats.
-##   - Bottom-center: Contextual interaction prompt (`[E] Talk to Marta`, `[E] Inspect ...`),
-##                    hidden unless within proximity of an interactable or explicitly shown.
-##   - Upper-center:  Transient Location / Time-of-Day arrival banner (`"Belorgard · Golden Afternoon"`),
-##                    fades in gracefully, holds 3.5 s on arrival/transition, then fades completely away.
+##   top centre     compass blade with a gilt heading notch; under it the lock-on target bar or, on arrival,
+##                  the place name in gilt letters between two flourishes (they share one slot)
+##   bottom left    forged crest and three enamel bars (health, stamina, focus), each with a glyph stud
+##   bottom right   four diamond weapon sockets on an iron rail, the weapon in hand in the lit socket
+##   bottom centre  interact prompt (key cap + words) and, above the caption line, the action feedback line
+##   centre         crosshair; lock-on marker projected onto the locked target
 ##
-## Zero permanent price board, zero permanent status dump card, zero permanent hotkey wall!
-## Strictly MULTIPLAYER_READY: keyed by `active_slot: int` (zero player singletons, zero raw RNG).
+## Every cluster is anchored inside the safe frame (32 du; held to 16:9 in the middle of wider screens) and
+## sizes itself from its content. Text sits on a soft wash with an outline, so it holds 4.5:1 over sky and snow.
+## Chronicle book, worldline and the local map open as centred windows, never full screen.
+##
+## Camera and combat API (see docs/visual-audit/ui/README.md): set_crosshair(), set_crosshair_spread(),
+## set_lock_on_world(), set_lock_on_canvas(), clear_lock_on(), show_combat_target(), set_target_poise().
+## One HUD per player: keyed by `active_slot` (no player singletons, no RNG).
 
 const _SkinLib = preload("res://ui/ui_skin.gd")
 const _NoticeToastBar = preload("res://ui/notice_toast_bar.gd")
 const _ChronicleBook = preload("res://ui/chronicle_book.gd")
 const _WorldlineView = preload("res://ui/worldline_view.gd")
+const _Art = preload("res://ui/kit/ui_art.gd")
+const _Metrics = preload("res://ui/kit/ui_metrics.gd")
+const _UiWindow = preload("res://ui/kit/ui_window.gd")
 
-const CALM_VITALS_ALPHA := 0.25
+const CALM_VITALS_ALPHA := 0.35
 const ACTIVE_VITALS_ALPHA := 1.0
+const CALM_WEAPONS_ALPHA := 0.45
 const LOCATION_BANNER_DURATION_S := 3.5
 const LOCATION_FADE_IN_S := 0.40
 const LOCATION_FADE_OUT_S := 0.85
 const PROXIMITY_PROMPT_RADIUS_M := 3.0
 
+const INK := Color("#f2e8d2")
+const INK_MUTED := Color("#d8ccb0")
+const GILT := Color("#f0d48c")
+const INK_DARK_PLACE := Color("#dce4ec")
+const GILT_DARK_PLACE := Color("#b9c8d6")
+const COL_HEALTH := Color("#c23a30")
+const COL_STAMINA := Color("#6aa84a")
+const COL_FOCUS := Color("#4f82c4")
+
+## Crosshair styles for set_crosshair().
+const CROSSHAIR_NONE := &"none"
+const CROSSHAIR_DOT := &"dot"        # first person, hands free
+const CROSSHAIR_AIM := &"aim"        # bow drawn or staff raised: ticks close in as spread falls
+
 var active_slot: int = 0
 var show_hints: bool = false
 var text_scale: float = 1.0
 var external_orchestrator_active: bool = false
+## `16_9` keeps the clusters in the middle 16:9 of a wider screen; `full` spreads them to the safe edges.
+var hud_frame_mode: String = "16_9"
 
 var toast_bar: _NoticeToastBar
 
@@ -41,7 +62,9 @@ var _in_dungeon: bool = false
 var _culture_id: String = "hearthfolk"
 var _external_suppressed: bool = false
 
-# Diegetic ambient HUD widgets
+var _root: Control
+var _frame: Control
+
 var _compass_ribbon: _CompassRibbon
 var _location_banner: PanelContainer
 var _location_title_lbl: Label
@@ -50,15 +73,12 @@ var _location_timer: float = 0.0
 var _location_duration: float = LOCATION_BANNER_DURATION_S
 var _last_banner_key: String = ""
 
-var _vitals_box: VBoxContainer
-var _health_bar: _SlimVitalBar
-var _stamina_bar: _SlimVitalBar
-var _focus_bar: _SlimVitalBar
-var _weapon_lbl: Label
+var _vitals_box: HBoxContainer
+var _crest: _ArtPiece
+var _health_bar: _VitalBar
+var _stamina_bar: _VitalBar
+var _focus_bar: _VitalBar
 var _condition_lbl: Label
-var _weapon_slots_row: HBoxContainer
-var _weapon_slot_lbls: Array[Label] = []
-var _last_weapon_bar_sig: String = ""
 var _vitals_health: float = 1.0
 var _vitals_stamina: float = 1.0
 var _vitals_focus: float = 1.0
@@ -66,18 +86,28 @@ var _vitals_in_combat: bool = false
 var _vitals_sprinting: bool = false
 var _vitals_in_water: bool = false
 var _vitals_alpha: float = CALM_VITALS_ALPHA
+
+var _weapon_box: VBoxContainer
+var _weapon_lbl: Label
+var _weapon_slots_row: HBoxContainer
+var _weapon_slots: Array[_WeaponSlot] = []
+var _last_weapon_bar_sig: String = ""
 var _weapon_name: String = "Arming Sword"
+var _weapons_alpha: float = CALM_WEAPONS_ALPHA
 
 var _target_panel: PanelContainer
 var _target_name_lbl: Label
 var _target_sub_lbl: Label
-var _target_hp_bar: _SlimVitalBar
+var _target_hp_bar: _VitalBar
+var _target_poise_bar: _PoiseLine
 var _target_timer: float = 0.0
+var _target_locked: bool = false
 
 var refresh_count: int = 0
 var _last_district_name: String = ""
 
 var _prompt_panel: PanelContainer
+var _prompt_key: _KeyCap
 var _prompt_lbl: Label
 var _prompt_text: String = ""
 var _manual_prompt_active: bool = false
@@ -86,12 +116,19 @@ var _status_toast_panel: PanelContainer
 var _status_toast_lbl: Label
 var _status_toast_timer: float = 0.0
 
-# On-demand modals (opened explicitly via hotkeys / pause menu)
-var _book_modal: PanelContainer
+var _crosshair: _Crosshair
+var _crosshair_style: StringName = CROSSHAIR_NONE
+var _lock_marker: _ArtPiece
+var _lock_active: bool = false
+var _lock_world: Vector3 = Vector3.ZERO
+var _lock_use_world: bool = false
+
+# On-demand windows (centred, never full screen)
+var _book_modal: Control
 var _book_ctrl: _ChronicleBook
-var _wl_modal: PanelContainer
+var _wl_modal: Control
 var _wl_ctrl: _WorldlineView
-var _map_modal: PanelContainer
+var _map_modal: Control
 var _map_canvas: Control
 var _map_quests_lbl: Label
 var _map_journal_lbl: Label
@@ -100,7 +137,7 @@ var _cached_session: ValleySession = null
 
 
 func _ready() -> void:
-	layer = 15
+	layer = _Metrics.LAYER_HUD
 	# Godot 4.8-beta5 headless quirk: DisplayServerHeadless reports root.size == (0, 0),
 	# leaving a singular (det == 0) canvas_items stretch_transform that zeroes push_input mouse motion.
 	# Disable stretch strictly on a 0x0 headless root Window while preserving live graphical scaling.
@@ -124,16 +161,30 @@ func _exit_tree() -> void:
 
 
 func _viewport_size() -> Vector2:
-	var vp := get_viewport()
-	if vp != null:
-		var sz := vp.get_visible_rect().size
-		if is_finite(sz.x) and is_finite(sz.y) and sz.x >= 320.0 and sz.y >= 240.0:
-			return sz
-	return Vector2(1600.0, 900.0)
+	return _Metrics.canvas_size(get_viewport())
 
 
 func _on_viewport_resized() -> void:
-	_apply_skins()
+	_layout()
+
+
+func _hud_scale() -> float:
+	return _Metrics.hud_text_scale(text_scale)
+
+
+## Accessibility text size (0.85 to 1.75). HUD clusters follow it up to 1.35; prompt and feedback follow it fully.
+func set_text_scale(v: float) -> void:
+	var nv := _Metrics.text_scale(v)
+	if is_equal_approx(nv, text_scale):
+		return
+	text_scale = nv
+	if _root != null:
+		_apply_skins()
+		_layout()
+
+
+func set_hud_frame_mode(mode: String) -> void:
+	hud_frame_mode = "full" if mode == "full" else "16_9"
 	_layout()
 
 
@@ -160,7 +211,6 @@ func set_external_orchestrator_active(active: bool) -> void:
 		if active:
 			toast_bar.clear_toasts()
 			toast_bar.set_suppressed(true)
-	_layout()
 	_sync_ambient_visibility()
 
 
@@ -187,6 +237,11 @@ func is_prompt_visible() -> bool:
 	return _prompt_panel != null and _prompt_panel.visible
 
 
+## The prompt as it was given, key marker included (for example "[E] Talk to Marta").
+func prompt_text() -> String:
+	return _prompt_text
+
+
 func is_location_banner_visible() -> bool:
 	return _location_banner != null and _location_banner.visible and _location_banner.modulate.a > 0.01
 
@@ -206,28 +261,47 @@ func _sync_ambient_visibility() -> void:
 		_compass_ribbon.visible = not hide_ambient
 	if _vitals_box != null:
 		_vitals_box.visible = not hide_ambient
+	if _weapon_box != null:
+		_weapon_box.visible = not hide_ambient
 	if _prompt_panel != null:
 		_prompt_panel.visible = (not hide_ambient) and (_prompt_text.strip_edges() != "")
-	if _location_banner != null:
-		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0)
+	var target_on := _target_timer > 0.0 or _target_locked
 	if _target_panel != null:
-		_target_panel.visible = (not hide_ambient) and (_target_timer > 0.0)
+		_target_panel.visible = (not hide_ambient) and target_on
+	if _location_banner != null:
+		# The place name and the target bar share one slot; the target wins.
+		_location_banner.visible = (not hide_ambient) and (_location_timer > 0.0) and not target_on
 	if _status_toast_panel != null:
 		_status_toast_panel.visible = (not hide_ambient) and (_status_toast_timer > 0.0)
+	if _crosshair != null:
+		_crosshair.visible = (not hide_ambient) and _crosshair_style != CROSSHAIR_NONE
+	if _lock_marker != null:
+		_lock_marker.visible = (not hide_ambient) and _lock_active
 	if toast_bar != null:
 		toast_bar.set_suppressed(external_orchestrator_active or hide_ambient)
 
 
+static func _canvas_rect(c: Control) -> Rect2:
+	return c.get_global_rect()
+
+
+## Canvas-space rects (du) of the visible clusters.
 func ambient_panel_rects() -> Dictionary:
 	var out: Dictionary = {}
 	if _compass_ribbon != null and _compass_ribbon.visible:
-		out["compass_ribbon"] = Rect2(_compass_ribbon.position, _compass_ribbon.size)
+		out["compass_ribbon"] = _canvas_rect(_compass_ribbon)
 	if _vitals_box != null and _vitals_box.visible:
-		out["vitals_cluster"] = Rect2(_vitals_box.position, _vitals_box.size)
+		out["vitals_cluster"] = _canvas_rect(_vitals_box)
+	if _weapon_box != null and _weapon_box.visible:
+		out["weapon_strip"] = _canvas_rect(_weapon_box)
 	if _prompt_panel != null and _prompt_panel.visible:
-		out["context_prompt"] = Rect2(_prompt_panel.position, _prompt_panel.size)
+		out["context_prompt"] = _canvas_rect(_prompt_panel)
 	if _location_banner != null and _location_banner.visible:
-		out["location_banner"] = Rect2(_location_banner.position, _location_banner.size)
+		out["location_banner"] = _canvas_rect(_location_banner)
+	if _target_panel != null and _target_panel.visible:
+		out["target_bar"] = _canvas_rect(_target_panel)
+	if _status_toast_panel != null and _status_toast_panel.visible:
+		out["action_feedback"] = _canvas_rect(_status_toast_panel)
 	return out
 
 
@@ -248,20 +322,31 @@ func show_arrival_digest(items: Array, settlement_name: String, settlement_cultu
 		toast_bar.show_arrival_digest(items, settlement_name, settlement_culture)
 
 
-func show_prompt(prompt_text: String) -> void:
-	_prompt_text = prompt_text.strip_edges()
-	_manual_prompt_active = (_prompt_text != "")
-	if _prompt_lbl != null:
-		_prompt_lbl.text = _prompt_text
-	_layout()
-	_sync_ambient_visibility()
+func show_prompt(prompt: String) -> void:
+	_manual_prompt_active = prompt.strip_edges() != ""
+	_apply_prompt(prompt)
 
 
 func clear_prompt() -> void:
-	_prompt_text = ""
 	_manual_prompt_active = false
+	_apply_prompt("")
+
+
+## Splits "[E] Talk to Marta" into the key cap and the words.
+func _apply_prompt(raw: String) -> void:
+	_prompt_text = raw.strip_edges()
 	if _prompt_lbl != null:
-		_prompt_lbl.text = ""
+		var key := ""
+		var words := _prompt_text
+		if words.begins_with("["):
+			var close := words.find("]")
+			if close > 1:
+				key = words.substr(1, close - 1).strip_edges()
+				words = words.substr(close + 1).strip_edges()
+		_prompt_lbl.text = words
+		_prompt_lbl.tooltip_text = _prompt_text
+		_prompt_key.set_key(key)
+		_prompt_key.visible = key != ""
 	_sync_ambient_visibility()
 
 
@@ -272,13 +357,17 @@ func show_location_banner(location_title: String, subtitle: String = "", duratio
 	if clean_title == "":
 		return
 	var clean_sub := subtitle.strip_edges()
-	_location_title_lbl.text = "%s · %s" % [clean_title, clean_sub] if clean_sub != "" else clean_title
-	if _location_sub_lbl != null:
-		_location_sub_lbl.visible = false
+	# Older callers pass "Place · Time of day" in one string.
+	if clean_sub == "" and clean_title.contains(" · "):
+		var parts := clean_title.split(" · ", true, 1)
+		clean_title = parts[0].strip_edges()
+		clean_sub = parts[1].strip_edges()
+	_location_title_lbl.text = clean_title
+	_location_sub_lbl.text = clean_sub
+	_location_sub_lbl.visible = clean_sub != ""
 	_location_duration = maxf(0.5, duration_s)
 	_location_timer = _location_duration
 	_location_banner.modulate.a = 1.0
-	_layout()
 	_sync_ambient_visibility()
 
 
@@ -299,6 +388,8 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 	return true
 
 
+## slot_labels: short names for sockets 1..4 ("Sword", "Dane Axe", "Bow", "Staff"); the picture is chosen from
+## the name. Key caps come from the input bindings (`weapon_slot_1..4` when the action exists).
 func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: String = "") -> void:
 	var sig := "%d|%s|%s" % [active_slot_num, active_title, "|".join(PackedStringArray(slot_labels))]
 	if sig == _last_weapon_bar_sig:
@@ -307,16 +398,27 @@ func set_weapon_loadout(active_slot_num: int, slot_labels: Array, active_title: 
 	if active_title.strip_edges() != "":
 		_weapon_name = active_title.strip_edges()
 		if _weapon_lbl != null:
-			_weapon_lbl.text = _weapon_name.to_upper()
-	for i in _weapon_slot_lbls.size():
-		var lbl := _weapon_slot_lbls[i]
+			_weapon_lbl.text = _weapon_name
+	for i in _weapon_slots.size():
 		var short_txt := String(slot_labels[i]) if i < slot_labels.size() else ""
-		var is_cur := (i + 1) == active_slot_num
-		lbl.text = "%d:%s" % [i + 1, short_txt] if short_txt != "" else str(i + 1)
-		lbl.add_theme_color_override(&"font_color", Color("#f4d998") if is_cur else Color("#9e9584"))
-	_layout()
+		_weapon_slots[i].configure(short_txt, _slot_key_text(i + 1), (i + 1) == active_slot_num)
 
 
+static func _slot_key_text(slot_num: int) -> String:
+	var action := StringName("weapon_slot_%d" % slot_num)
+	if InputMap.has_action(action):
+		for ev: InputEvent in InputMap.action_get_events(action):
+			if ev is InputEventKey:
+				var k := ev as InputEventKey
+				var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+				var txt := OS.get_keycode_string(code)
+				if txt != "":
+					return txt
+	return str(slot_num)
+
+
+## Shows the target bar: name between flourishes, health, and a thin poise line. Called on a hit (it fades after
+## `duration_s`) or held while a target is locked (see set_lock_target).
 func show_combat_target(target_name: String, hp_ratio: float, subtitle: String = "", duration_s: float = 3.2) -> void:
 	if _target_panel == null:
 		return
@@ -325,25 +427,107 @@ func show_combat_target(target_name: String, hp_ratio: float, subtitle: String =
 		clear_combat_target()
 		return
 	_target_name_lbl.text = clean_t
-	_target_sub_lbl.text = subtitle.strip_edges()
+	_target_sub_lbl.text = subtitle.strip_edges().capitalize() if subtitle == subtitle.to_upper() else subtitle.strip_edges()
 	_target_sub_lbl.visible = not subtitle.strip_edges().is_empty()
 	if _target_hp_bar != null:
 		_target_hp_bar.set_ratio(clampf(hp_ratio, 0.0, 1.0))
 	_target_timer = maxf(0.4, duration_s)
 	_target_panel.modulate.a = 1.0
-	_layout()
 	_sync_ambient_visibility()
 
 
 func clear_combat_target() -> void:
 	_target_timer = 0.0
+	_target_locked = false
 	if _target_panel != null:
 		_target_panel.visible = false
 		_target_panel.modulate.a = 0.0
+	_sync_ambient_visibility()
 
 
 func is_combat_target_visible() -> bool:
 	return _target_panel != null and _target_panel.visible and _target_panel.modulate.a > 0.01
+
+
+# ----------------------------------------------------------------------------- camera and combat API
+
+## Crosshair at the screen centre. style: CROSSHAIR_NONE, CROSSHAIR_DOT or CROSSHAIR_AIM. The camera and combat
+## track owns the policy (first person, or aiming a bow or staff in third person); the HUD only draws.
+func set_crosshair(style: StringName) -> void:
+	_crosshair_style = style if style in [CROSSHAIR_DOT, CROSSHAIR_AIM] else CROSSHAIR_NONE
+	if _crosshair != null:
+		_crosshair.style = _crosshair_style
+		_crosshair.queue_redraw()
+	_sync_ambient_visibility()
+
+
+func is_crosshair_visible() -> bool:
+	return _crosshair != null and _crosshair.visible
+
+
+## 0 = steady (ticks closed), 1 = widest spread. Only CROSSHAIR_AIM shows it.
+func set_crosshair_spread(spread: float) -> void:
+	if _crosshair != null:
+		_crosshair.set_spread(clampf(spread, 0.0, 1.0))
+
+
+## Lock-on marker on a world point (the target's chest). The HUD projects it through the viewport's current
+## Camera3D every frame and hides it while the point is behind the camera. Call clear_lock_on() to drop it.
+func set_lock_on_world(world_pos: Vector3) -> void:
+	_lock_active = true
+	_lock_use_world = true
+	_lock_world = world_pos
+	_update_lock_marker()
+	_sync_ambient_visibility()
+
+
+## Lock-on marker at a canvas position in du (for callers that already projected the point).
+func set_lock_on_canvas(canvas_pos: Vector2) -> void:
+	_lock_active = true
+	_lock_use_world = false
+	if _lock_marker != null:
+		_lock_marker.position = canvas_pos - _lock_marker.size * 0.5
+	_sync_ambient_visibility()
+
+
+func clear_lock_on() -> void:
+	_lock_active = false
+	_sync_ambient_visibility()
+
+
+func is_lock_on_visible() -> bool:
+	return _lock_marker != null and _lock_marker.visible
+
+
+## Holds the target bar while a target is locked (no timeout). Pass locked = false to let it fade.
+func set_lock_target(locked: bool, target_name: String = "", hp_ratio: float = 1.0, poise_ratio: float = -1.0, subtitle: String = "") -> void:
+	_target_locked = locked
+	if locked and target_name.strip_edges() != "":
+		show_combat_target(target_name, hp_ratio, subtitle, 0.6)
+		set_target_poise(poise_ratio)
+	_sync_ambient_visibility()
+
+
+## Poise under the target's health, 0..1; a negative value hides the line.
+func set_target_poise(ratio: float) -> void:
+	if _target_poise_bar != null:
+		_target_poise_bar.set_ratio(ratio)
+
+
+func _update_lock_marker() -> void:
+	if _lock_marker == null or not _lock_active or not _lock_use_world:
+		return
+	var vp := get_viewport()
+	var cam := vp.get_camera_3d() if vp != null else null
+	if cam == null or cam.is_position_behind(_lock_world):
+		_lock_marker.modulate.a = 0.0
+		return
+	_lock_marker.modulate.a = 1.0
+	# unproject_position is in viewport pixels; the HUD canvas is in du.
+	var px := cam.unproject_position(_lock_world)
+	var xf := vp.get_final_transform() if vp is Window else Transform2D.IDENTITY
+	var canvas_pos: Vector2 = xf.affine_inverse() * px if xf.determinant() != 0.0 else px
+	_lock_marker.position = canvas_pos - _lock_marker.size * 0.5
 
 
 func set_vitals(
@@ -370,25 +554,18 @@ func set_vitals(
 		_stamina_bar.set_ratio(_vitals_stamina)
 	if _focus_bar != null:
 		_focus_bar.set_ratio(_vitals_focus)
-	var text_changed := false
-	if _weapon_lbl != null:
-		var next_wep := _weapon_name.to_upper()
-		if _weapon_lbl.text != next_wep:
-			_weapon_lbl.text = next_wep
-			text_changed = true
+	if _weapon_lbl != null and _weapon_lbl.text != _weapon_name:
+		_weapon_lbl.text = _weapon_name
 	if _condition_lbl != null:
 		var clean_cond := condition_tag.strip_edges()
-		var next_vis := (clean_cond != "")
-		if _condition_lbl.text != clean_cond or _condition_lbl.visible != next_vis:
+		if _condition_lbl.text != clean_cond:
 			_condition_lbl.text = clean_cond
-			_condition_lbl.visible = next_vis
-			text_changed = true
+		# Keeps its row when empty so the bars do not jump.
+		_condition_lbl.self_modulate.a = 1.0 if clean_cond != "" else 0.0
 	var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
 	_vitals_alpha = target_a
 	if _vitals_box != null:
 		_vitals_box.modulate.a = _vitals_alpha
-	if text_changed:
-		_layout()
 
 
 func update_state(state: Dictionary) -> void:
@@ -419,12 +596,18 @@ func update_state(state: Dictionary) -> void:
 		)
 
 
+## Action feedback line (save, rest, deed), bottom centre above the caption.
 func show_toast(msg: String, duration := 3.5) -> void:
 	if _status_toast_panel == null:
 		return
-	_status_toast_lbl.text = _humanize_toast(msg)
+	var text := _humanize_toast(msg)
+	_status_toast_lbl.text = text
+	# Bounded wrap: the line is as wide as its words up to 520 du, then it wraps.
+	var font := _status_toast_lbl.get_theme_font(&"font")
+	var fs := _status_toast_lbl.get_theme_font_size(&"font_size")
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else 320.0
+	_status_toast_lbl.custom_minimum_size = Vector2(clampf(ceilf(w) + 2.0, 80.0, 520.0), 0.0)
 	_status_toast_timer = duration
-	_layout()
 	_sync_ambient_visibility()
 
 
@@ -444,6 +627,7 @@ func tick_hud_effects(dt: float) -> void:
 		if _status_toast_timer <= 0.0 and _status_toast_panel != null:
 			_status_toast_panel.visible = false
 
+	var target_on := _target_timer > 0.0 or _target_locked
 	if _location_timer > 0.0 and _location_banner != null:
 		_location_timer = maxf(0.0, _location_timer - step)
 		if _location_timer <= 0.0:
@@ -457,9 +641,9 @@ func tick_hud_effects(dt: float) -> void:
 			elif _location_timer < LOCATION_FADE_OUT_S:
 				a = clampf(_location_timer / LOCATION_FADE_OUT_S, 0.0, 1.0)
 			_location_banner.modulate.a = a
-			_location_banner.visible = not is_ambient_suppressed()
+			_location_banner.visible = not is_ambient_suppressed() and not target_on
 
-	if _target_timer > 0.0 and _target_panel != null:
+	if _target_panel != null and not _target_locked and _target_timer > 0.0:
 		_target_timer = maxf(0.0, _target_timer - step)
 		if _target_timer <= 0.0:
 			_target_panel.visible = false
@@ -468,17 +652,31 @@ func tick_hud_effects(dt: float) -> void:
 			var ta := clampf(_target_timer / 0.45, 0.0, 1.0) if _target_timer < 0.45 else 1.0
 			_target_panel.modulate.a = ta
 			_target_panel.visible = not is_ambient_suppressed()
+	elif _target_panel != null and _target_locked:
+		_target_panel.modulate.a = 1.0
 
+	var calm := _is_vitals_calm()
 	if _vitals_box != null:
-		var target_a := CALM_VITALS_ALPHA if _is_vitals_calm() else ACTIVE_VITALS_ALPHA
+		var target_a := CALM_VITALS_ALPHA if calm else ACTIVE_VITALS_ALPHA
 		var speed := 5.5 if target_a > _vitals_alpha else 2.2
 		_vitals_alpha = move_toward(_vitals_alpha, target_a, speed * step)
 		_vitals_box.modulate.a = _vitals_alpha
+	if _weapon_box != null:
+		var wa := CALM_WEAPONS_ALPHA if (calm and not target_on) else 1.0
+		var wspeed := 5.5 if wa > _weapons_alpha else 2.2
+		_weapons_alpha = move_toward(_weapons_alpha, wa, wspeed * step)
+		_weapon_box.modulate.a = _weapons_alpha
+	if _health_bar != null:
+		_health_bar.tick(step)
+		_stamina_bar.tick(step)
+		_focus_bar.tick(step)
+		_target_hp_bar.tick(step)
 
 
 func _process(dt: float) -> void:
 	tick_hud_effects(dt)
 	_sync_compass_and_prompt_from_parent()
+	_update_lock_marker()
 
 
 func _sync_compass_and_prompt_from_parent() -> void:
@@ -520,11 +718,7 @@ func _sync_compass_and_prompt_from_parent() -> void:
 	if not _manual_prompt_active and not _in_dungeon:
 		var near_prompt := _resolve_parent_proximity_prompt(p, actor.global_position)
 		if near_prompt != _prompt_text:
-			_prompt_text = near_prompt
-			if _prompt_lbl != null:
-				_prompt_lbl.text = _prompt_text
-			_layout()
-			_sync_ambient_visibility()
+			_apply_prompt(near_prompt)
 
 
 func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -> String:
@@ -625,554 +819,278 @@ static func _poetic_time_of_day(chronicle: Object) -> String:
 	return "Starlit Night"
 
 
-static func _lock_top_left_anchors(ctrl: Control) -> void:
-	ctrl.anchor_left = 0.0
-	ctrl.anchor_top = 0.0
-	ctrl.anchor_right = 0.0
-	ctrl.anchor_bottom = 0.0
-	ctrl.grow_horizontal = Control.GROW_DIRECTION_END
-	ctrl.grow_vertical = Control.GROW_DIRECTION_END
-	ctrl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	ctrl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+
+static func _pin(c: Control, ax: float, ay: float, off: Vector2) -> void:
+	c.anchor_left = ax
+	c.anchor_right = ax
+	c.anchor_top = ay
+	c.anchor_bottom = ay
+	c.grow_horizontal = Control.GROW_DIRECTION_END if ax <= 0.0 else (Control.GROW_DIRECTION_BEGIN if ax >= 1.0 else Control.GROW_DIRECTION_BOTH)
+	c.grow_vertical = Control.GROW_DIRECTION_END if ay <= 0.0 else (Control.GROW_DIRECTION_BEGIN if ay >= 1.0 else Control.GROW_DIRECTION_BOTH)
+	c.offset_left = off.x
+	c.offset_right = off.x
+	c.offset_top = off.y
+	c.offset_bottom = off.y
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-static func _clamp_to_safe_zone(
-	pos: Vector2,
-	sz: Vector2,
-	vs: Vector2,
-	pad_x: float = 24.0,
-	pad_top: float = 14.0,
-	pad_bottom: float = 20.0
-) -> Vector2:
-	var max_x := maxf(pad_x, vs.x - sz.x - pad_x)
-	var max_y := maxf(pad_top, vs.y - sz.y - pad_bottom)
-	return Vector2(clampf(pos.x, pad_x, max_x), clampf(pos.y, pad_top, max_y))
+func _hud_label(base_du: float, font_path: String, floor_du: int = _Metrics.FLOOR_HUD_NUMBER) -> Label:
+	var l := Label.new()
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.set_meta(&"hud_font_base", base_du)
+	l.set_meta(&"hud_font_floor", floor_du)
+	var f: Font = _SkinLib.load_font(font_path)
+	if f != null:
+		l.add_theme_font_override(&"font", f)
+	_Art.outline_label(l, 5)
+	return l
 
 
 func _build_hud() -> void:
-	# 1. Top-center thin translucent Cardinal Compass Ribbon (zero colored pill boxes)
+	_root = Control.new()
+	_root.name = "HudRoot"
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	add_child(_root)
+	_frame = Control.new()
+	_frame.name = "HudFrame"
+	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(_frame)
+
+	# 1. Compass blade, top centre
 	_compass_ribbon = _CompassRibbon.new()
 	_compass_ribbon.name = "CompassRibbon"
-	_compass_ribbon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_compass_ribbon.rotation = 0.0
-	_lock_top_left_anchors(_compass_ribbon)
-	add_child(_compass_ribbon)
+	_frame.add_child(_compass_ribbon)
+	_pin(_compass_ribbon, 0.5, 0.0, Vector2.ZERO)
 
-	# 2. Upper-center transient Location / Time-of-Day arrival banner (auto-fades after 3.5 s)
+	# 2. Place name on arrival: gilt letters between two flourishes on a wash (shares the target bar's slot)
 	_location_banner = PanelContainer.new()
-	_location_banner.name = "LocationBanner"
+	_location_banner.name = "LocationArrivalBanner"
 	_location_banner.visible = false
-	_location_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_location_banner.rotation = 0.0
-	_lock_top_left_anchors(_location_banner)
-	var loc_sb := StyleBoxFlat.new()
-	loc_sb.bg_color = Color(0.08, 0.07, 0.06, 0.54)
-	loc_sb.border_color = Color(0.78, 0.64, 0.36, 0.72)
-	loc_sb.border_width_top = 1
-	loc_sb.border_width_bottom = 1
-	loc_sb.border_width_left = 0
-	loc_sb.border_width_right = 0
-	loc_sb.content_margin_left = 26
-	loc_sb.content_margin_right = 26
-	loc_sb.content_margin_top = 8
-	loc_sb.content_margin_bottom = 8
-	_location_banner.add_theme_stylebox_override(&"panel", loc_sb)
-	add_child(_location_banner)
-
-	var loc_vb := VBoxContainer.new()
-	loc_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	loc_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	loc_vb.add_theme_constant_override(&"separation", 2)
-	loc_vb.rotation = 0.0
-	_location_banner.add_child(loc_vb)
-
-	_location_title_lbl = Label.new()
-	_location_title_lbl.name = "LocationBannerTitle"
+	_location_banner.modulate.a = 0.0
+	_frame.add_child(_location_banner)
+	_pin(_location_banner, 0.5, 0.0, Vector2(0, 38))
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override(&"separation", -2)
+	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_location_banner.add_child(lv)
+	var lrow := HBoxContainer.new()
+	lrow.alignment = BoxContainer.ALIGNMENT_CENTER
+	lrow.add_theme_constant_override(&"separation", 14)
+	lrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lv.add_child(lrow)
+	var lf1 := _ArtPiece.new("hud_iron/flourish_gilt", 1.0, false)
+	lf1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lrow.add_child(lf1)
+	_location_title_lbl = _hud_label(34, _Art.FONT_TITLE)
+	_location_title_lbl.name = "PlaceName"
 	_location_title_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_location_title_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_location_title_lbl.rotation = 0.0
-	var title_font := _SkinLib.load_font(_SkinLib.FONT_TITLE_CINZEL_SEMIBOLD)
-	if title_font != null:
-		_location_title_lbl.add_theme_font_override(&"font", title_font)
-	_location_title_lbl.add_theme_font_size_override(&"font_size", 19)
-	_location_title_lbl.add_theme_color_override(&"font_color", Color("#f4ead4"))
-	loc_vb.add_child(_location_title_lbl)
-
-	_location_sub_lbl = Label.new()
-	_location_sub_lbl.name = "LocationBannerSubtitle"
+	lrow.add_child(_location_title_lbl)
+	var lf2 := _ArtPiece.new("hud_iron/flourish_gilt", 1.0, true)
+	lf2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lrow.add_child(lf2)
+	_location_sub_lbl = _hud_label(18, _Art.FONT_BODY_ITALIC, _Metrics.FLOOR_BODY)
+	_location_sub_lbl.name = "PlaceSubtitle"
 	_location_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_location_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_location_sub_lbl.visible = false
-	_location_sub_lbl.rotation = 0.0
-	loc_vb.add_child(_location_sub_lbl)
+	lv.add_child(_location_sub_lbl)
 
-	# 3. Bottom-left auto-fading slim Vitals (Health, Stamina, Focus) + minimal active weapon label
-	_vitals_box = VBoxContainer.new()
-	_vitals_box.name = "VitalsCluster"
-	_vitals_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_vitals_box.add_theme_constant_override(&"separation", 5)
-	_vitals_box.modulate = Color(1.0, 1.0, 1.0, CALM_VITALS_ALPHA)
-	_vitals_box.rotation = 0.0
-	_lock_top_left_anchors(_vitals_box)
-	add_child(_vitals_box)
-
-	_health_bar = _SlimVitalBar.new(Color("#a8322c"), Color("#261211"), Color("#9a7e4a"))
-	_health_bar.name = "HealthBar"
-	_health_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_vitals_box.add_child(_health_bar)
-
-	_stamina_bar = _SlimVitalBar.new(Color("#9e7d34"), Color("#1b1a11"), Color("#857548"))
-	_stamina_bar.name = "StaminaBar"
-	_stamina_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_vitals_box.add_child(_stamina_bar)
-
-	_focus_bar = _SlimVitalBar.new(Color("#3a6ca8"), Color("#111724"), Color("#637694"))
-	_focus_bar.name = "FocusBar"
-	_focus_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_vitals_box.add_child(_focus_bar)
-
-	var wep_row := HBoxContainer.new()
-	wep_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	wep_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	wep_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wep_row.add_theme_constant_override(&"separation", 10)
-	wep_row.rotation = 0.0
-	_vitals_box.add_child(wep_row)
-
-	var label_font := _SkinLib.tracked_font(_SkinLib.FONT_LABEL_REGULAR, 2)
-	_weapon_lbl = Label.new()
-	_weapon_lbl.name = "ActiveWeaponLabel"
-	_weapon_lbl.text = _weapon_name.to_upper()
-	_weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_weapon_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_weapon_lbl.rotation = 0.0
-	if label_font != null:
-		_weapon_lbl.add_theme_font_override(&"font", label_font)
-	_weapon_lbl.add_theme_font_size_override(&"font_size", 11)
-	_weapon_lbl.add_theme_color_override(&"font_color", Color("#e8dec6"))
-	wep_row.add_child(_weapon_lbl)
-
-	_condition_lbl = Label.new()
-	_condition_lbl.name = "ConditionTagLabel"
-	_condition_lbl.text = ""
-	_condition_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_condition_lbl.visible = false
-	_condition_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_condition_lbl.rotation = 0.0
-	if label_font != null:
-		_condition_lbl.add_theme_font_override(&"font", label_font)
-	_condition_lbl.add_theme_font_size_override(&"font_size", 11)
-	_condition_lbl.add_theme_color_override(&"font_color", Color("#c8dcf0"))
-	wep_row.add_child(_condition_lbl)
-
-	# Sleek compact 4-slot quick-swap strip nested right inside the auto-fading vitals cluster
-	_weapon_slots_row = HBoxContainer.new()
-	_weapon_slots_row.name = "WeaponSlotsRow"
-	_weapon_slots_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	_weapon_slots_row.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_weapon_slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_weapon_slots_row.add_theme_constant_override(&"separation", 8)
-	_weapon_slots_row.rotation = 0.0
-	_vitals_box.add_child(_weapon_slots_row)
-	_weapon_slot_lbls.clear()
-	var default_slots := ["1:Sword", "2:Axe", "3:Bow", "4:Staff"]
-	for si in 4:
-		var sl_lbl := Label.new()
-		sl_lbl.name = "WeaponSlot_%d" % (si + 1)
-		sl_lbl.text = default_slots[si]
-		sl_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		sl_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sl_lbl.rotation = 0.0
-		if label_font != null:
-			sl_lbl.add_theme_font_override(&"font", label_font)
-		sl_lbl.add_theme_font_size_override(&"font_size", 10)
-		sl_lbl.add_theme_color_override(&"font_color", Color("#f4d998") if si == 0 else Color("#9e9584"))
-		_weapon_slots_row.add_child(sl_lbl)
-		_weapon_slot_lbls.append(sl_lbl)
-
-	# 3B. Transient Combat Target Health Indicator (hidden completely during peaceful exploration!)
+	# 3. Target bar: name between flourishes, health groove, poise line
 	_target_panel = PanelContainer.new()
-	_target_panel.name = "CombatTargetBanner"
+	_target_panel.name = "CombatTargetBar"
 	_target_panel.visible = false
-	_target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_target_panel.rotation = 0.0
-	_lock_top_left_anchors(_target_panel)
-	var tgt_sb := StyleBoxFlat.new()
-	tgt_sb.bg_color = Color(0.08, 0.06, 0.06, 0.62)
-	tgt_sb.border_color = Color(0.72, 0.38, 0.30, 0.72)
-	tgt_sb.border_width_top = 1
-	tgt_sb.border_width_bottom = 1
-	tgt_sb.border_width_left = 0
-	tgt_sb.border_width_right = 0
-	tgt_sb.content_margin_left = 18
-	tgt_sb.content_margin_right = 18
-	tgt_sb.content_margin_top = 5
-	tgt_sb.content_margin_bottom = 6
-	_target_panel.add_theme_stylebox_override(&"panel", tgt_sb)
-	add_child(_target_panel)
-
-	var tgt_vb := VBoxContainer.new()
-	tgt_vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	tgt_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tgt_vb.add_theme_constant_override(&"separation", 3)
-	tgt_vb.rotation = 0.0
-	_target_panel.add_child(tgt_vb)
-
-	var tgt_top := HBoxContainer.new()
-	tgt_top.alignment = BoxContainer.ALIGNMENT_CENTER
-	tgt_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tgt_top.add_theme_constant_override(&"separation", 8)
-	tgt_top.rotation = 0.0
-	tgt_vb.add_child(tgt_top)
-
-	_target_name_lbl = Label.new()
-	_target_name_lbl.name = "CombatTargetName"
-	_target_name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_target_name_lbl.rotation = 0.0
-	if title_font != null:
-		_target_name_lbl.add_theme_font_override(&"font", title_font)
-	_target_name_lbl.add_theme_font_size_override(&"font_size", 13)
-	_target_name_lbl.add_theme_color_override(&"font_color", Color("#f5ebd6"))
-	tgt_top.add_child(_target_name_lbl)
-
-	_target_sub_lbl = Label.new()
-	_target_sub_lbl.name = "CombatTargetDetail"
-	_target_sub_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_target_sub_lbl.rotation = 0.0
+	_target_panel.modulate.a = 0.0
+	_frame.add_child(_target_panel)
+	_pin(_target_panel, 0.5, 0.0, Vector2(0, 36))
+	var tv := VBoxContainer.new()
+	tv.add_theme_constant_override(&"separation", 2)
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_target_panel.add_child(tv)
+	var trow := HBoxContainer.new()
+	trow.alignment = BoxContainer.ALIGNMENT_CENTER
+	trow.add_theme_constant_override(&"separation", 10)
+	trow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(trow)
+	var tf1 := _ArtPiece.new("hud_iron/flourish", 0.8, false)
+	tf1.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(tf1)
+	_target_name_lbl = _hud_label(16, _Art.FONT_LABEL)
+	_target_name_lbl.name = "TargetName"
+	trow.add_child(_target_name_lbl)
+	var tf2 := _ArtPiece.new("hud_iron/flourish", 0.8, true)
+	tf2.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(tf2)
+	_target_hp_bar = _VitalBar.new(COL_HEALTH, "", 340.0, 16.0)
+	_target_hp_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tv.add_child(_target_hp_bar)
+	_target_poise_bar = _PoiseLine.new(300.0)
+	_target_poise_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tv.add_child(_target_poise_bar)
+	_target_sub_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_target_sub_lbl.name = "TargetNote"
+	_target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_target_sub_lbl.visible = false
-	if label_font != null:
-		_target_sub_lbl.add_theme_font_override(&"font", label_font)
-	_target_sub_lbl.add_theme_font_size_override(&"font_size", 11)
-	_target_sub_lbl.add_theme_color_override(&"font_color", Color("#e8c37a"))
-	tgt_top.add_child(_target_sub_lbl)
+	tv.add_child(_target_sub_lbl)
 
-	_target_hp_bar = _SlimVitalBar.new(Color("#b5342e"), Color("#221212"), Color("#8e6b46"))
-	_target_hp_bar.name = "CombatTargetHpBar"
-	_target_hp_bar.custom_minimum_size = Vector2(210.0, 6.0)
-	tgt_vb.add_child(_target_hp_bar)
+	# 4. Vitals, bottom left: crest and three enamel bars with glyph studs
+	_vitals_box = HBoxContainer.new()
+	_vitals_box.name = "VitalsCluster"
+	_vitals_box.add_theme_constant_override(&"separation", 6)
+	_vitals_box.modulate.a = _vitals_alpha
+	_frame.add_child(_vitals_box)
+	_pin(_vitals_box, 0.0, 1.0, Vector2.ZERO)
+	_crest = _ArtPiece.new("hud_iron/crest", 0.9, false)
+	_crest.size_flags_vertical = Control.SIZE_SHRINK_END
+	_vitals_box.add_child(_crest)
+	var bars := VBoxContainer.new()
+	bars.alignment = BoxContainer.ALIGNMENT_END
+	bars.add_theme_constant_override(&"separation", 2)
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vitals_box.add_child(bars)
+	_condition_lbl = _hud_label(14, _Art.FONT_BODY_ITALIC)
+	_condition_lbl.name = "Condition"
+	_condition_lbl.self_modulate.a = 0.0
+	bars.add_child(_condition_lbl)
+	_health_bar = _VitalBar.new(COL_HEALTH, "hud_iron/stud_heart", 250.0, 18.0)
+	_health_bar.show_ghost = true
+	bars.add_child(_health_bar)
+	_stamina_bar = _VitalBar.new(COL_STAMINA, "hud_iron/stud_chevron", 214.0, 16.0)
+	_stamina_bar.show_recover = true
+	bars.add_child(_stamina_bar)
+	_focus_bar = _VitalBar.new(COL_FOCUS, "hud_iron/stud_star", 214.0, 16.0)
+	bars.add_child(_focus_bar)
 
-	# 4. Bottom-center contextual interaction prompt (hidden unless proximity / non-empty)
+	# 5. Weapon strip, bottom right: four diamond sockets on a rail, the weapon in hand named under them
+	_weapon_box = VBoxContainer.new()
+	_weapon_box.name = "WeaponStrip"
+	_weapon_box.add_theme_constant_override(&"separation", 0)
+	_weapon_box.modulate.a = _weapons_alpha
+	_frame.add_child(_weapon_box)
+	_pin(_weapon_box, 1.0, 1.0, Vector2.ZERO)
+	_weapon_slots_row = HBoxContainer.new()
+	_weapon_slots_row.alignment = BoxContainer.ALIGNMENT_END
+	_weapon_slots_row.add_theme_constant_override(&"separation", 2)
+	_weapon_slots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_weapon_box.add_child(_weapon_slots_row)
+	var defaults := ["Sword", "Axe", "Bow", "Staff"]
+	for i in 4:
+		var ws := _WeaponSlot.new()
+		ws.configure(defaults[i], _slot_key_text(i + 1), i == 0)
+		_weapon_slots_row.add_child(ws)
+		_weapon_slots.append(ws)
+	_weapon_lbl = _hud_label(14, _Art.FONT_LABEL)
+	_weapon_lbl.name = "WeaponInHand"
+	_weapon_lbl.text = _weapon_name
+	_weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_weapon_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_weapon_lbl.clip_text = true
+	_weapon_box.add_child(_weapon_lbl)
+
+	# 6. Interact prompt, bottom centre: key cap and words on a wash
 	_prompt_panel = PanelContainer.new()
-	_prompt_panel.name = "ContextPrompt"
+	_prompt_panel.name = "ProximityPrompt"
 	_prompt_panel.visible = false
-	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt_panel.rotation = 0.0
-	_lock_top_left_anchors(_prompt_panel)
-	var pr_sb := StyleBoxFlat.new()
-	pr_sb.bg_color = Color(0.09, 0.08, 0.07, 0.78)
-	pr_sb.border_color = Color(0.76, 0.62, 0.36, 0.72)
-	pr_sb.set_border_width_all(1)
-	pr_sb.set_corner_radius_all(2)
-	pr_sb.content_margin_left = 18
-	pr_sb.content_margin_right = 18
-	pr_sb.content_margin_top = 7
-	pr_sb.content_margin_bottom = 7
-	_prompt_panel.add_theme_stylebox_override(&"panel", pr_sb)
-	add_child(_prompt_panel)
+	_frame.add_child(_prompt_panel)
+	_pin(_prompt_panel, 0.5, 1.0, Vector2(0, -8))
+	var prow := HBoxContainer.new()
+	prow.alignment = BoxContainer.ALIGNMENT_CENTER
+	prow.add_theme_constant_override(&"separation", 10)
+	prow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_panel.add_child(prow)
+	_prompt_key = _KeyCap.new()
+	_prompt_key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	prow.add_child(_prompt_key)
+	_prompt_lbl = _hud_label(_Metrics.PROMPT_FONT + 1, _Art.FONT_BODY_SEMI, _Metrics.FLOOR_BODY)
+	_prompt_lbl.name = "PromptWords"
+	_prompt_lbl.set_meta(&"hud_font_full_scale", true)
+	prow.add_child(_prompt_lbl)
 
-	_prompt_lbl = Label.new()
-	_prompt_lbl.name = "ContextPromptLabel"
-	_prompt_lbl.text = ""
-	_prompt_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_prompt_lbl.rotation = 0.0
-	var body_semi := _SkinLib.load_font(_SkinLib.FONT_BODY_SEMIBOLD)
-	if body_semi != null:
-		_prompt_lbl.add_theme_font_override(&"font", body_semi)
-	_prompt_lbl.add_theme_font_size_override(&"font_size", 16)
-	_prompt_lbl.add_theme_color_override(&"font_color", Color("#f5ecd8"))
-	_prompt_panel.add_child(_prompt_lbl)
-
-	# 5. Canonical NoticeToastBar (suppressed automatically when WorldHudOrchestrator owns it)
+	# 7. Notice toasts (only when no WorldHudOrchestrator owns them)
 	toast_bar = _NoticeToastBar.new()
 	toast_bar.max_visible_toasts = 2
 	toast_bar.toast_duration_s = 5.5
 	add_child(toast_bar)
 
-	# 6. Bottom-center transient action feedback banner (Save / Rest / Deed confirmation)
+	# 8. Action feedback line (save, rest, deed): above the caption line, an iron ring and words on a wash
 	_status_toast_panel = PanelContainer.new()
 	_status_toast_panel.name = "ActionFeedbackBanner"
-	_status_toast_panel.rotation = 0.0
 	_status_toast_panel.visible = false
-	_status_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_toast_panel.clip_contents = true
-	_lock_top_left_anchors(_status_toast_panel)
-	add_child(_status_toast_panel)
-	_status_toast_lbl = Label.new()
-	_status_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_frame.add_child(_status_toast_panel)
+	_pin(_status_toast_panel, 0.5, 1.0, Vector2(0, -116))
+	var srow := HBoxContainer.new()
+	srow.alignment = BoxContainer.ALIGNMENT_CENTER
+	srow.add_theme_constant_override(&"separation", 10)
+	srow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_toast_panel.add_child(srow)
+	var ring := _ArtPiece.new("hud_iron/ring", 0.85, false)
+	ring.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	srow.add_child(ring)
+	_status_toast_lbl = _hud_label(17, _Art.FONT_BODY, _Metrics.FLOOR_BODY)
+	_status_toast_lbl.name = "FeedbackWords"
+	_status_toast_lbl.set_meta(&"hud_font_full_scale", true)
 	_status_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status_toast_lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_status_toast_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_status_toast_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_toast_lbl.rotation = 0.0
-	_status_toast_panel.add_child(_status_toast_lbl)
+	_status_toast_lbl.custom_minimum_size = Vector2(320, 0)
+	_status_toast_lbl.max_lines_visible = 3
+	srow.add_child(_status_toast_lbl)
 
-	# 7. In-Inn Chronicle Book modal (`B`)
-	_book_modal = PanelContainer.new()
-	_book_modal.name = "ChronicleBookModal"
-	_book_modal.rotation = 0.0
-	_book_modal.visible = false
-	add_child(_book_modal)
-	_book_ctrl = _ChronicleBook.new()
-	_book_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_book_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_book_modal.add_child(_book_ctrl)
-
-	# 8. Dev Worldline Divergence modal (`F8` / `Shift+W`)
-	_wl_modal = PanelContainer.new()
-	_wl_modal.name = "WorldlineModal"
-	_wl_modal.rotation = 0.0
-	_wl_modal.visible = false
-	add_child(_wl_modal)
-	_wl_ctrl = _WorldlineView.new()
-	_wl_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_wl_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_wl_modal.add_child(_wl_ctrl)
-
-	# 9. On-demand Local Valley Map, Journal, Quests & Market Ledger modal (`M`)
-	_map_modal = PanelContainer.new()
-	_map_modal.name = "ValleyMapModal"
-	_map_modal.rotation = 0.0
-	_map_modal.visible = false
-	add_child(_map_modal)
-
-	var mh := HBoxContainer.new()
-	mh.add_theme_constant_override(&"separation", 18)
-	mh.rotation = 0.0
-	_map_modal.add_child(mh)
-
-	_map_canvas = Control.new()
-	_map_canvas.custom_minimum_size = Vector2(500, 540)
-	_map_canvas.rotation = 0.0
-	_map_canvas.draw.connect(_draw_valley_map)
-	mh.add_child(_map_canvas)
-
-	var rv := VBoxContainer.new()
-	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rv.add_theme_constant_override(&"separation", 8)
-	rv.rotation = 0.0
-	mh.add_child(rv)
-
-	var q_hdr := Label.new()
-	q_hdr.text = "ACTIVE RUMOURS & TASKS"
-	q_hdr.theme_type_variation = &"SectionLabel"
-	q_hdr.rotation = 0.0
-	rv.add_child(q_hdr)
-
-	_map_quests_lbl = Label.new()
-	_map_quests_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_map_quests_lbl.rotation = 0.0
-	rv.add_child(_map_quests_lbl)
-
-	var sep_m1 := HSeparator.new()
-	sep_m1.rotation = 0.0
-	rv.add_child(sep_m1)
-
-	var m_hdr := Label.new()
-	m_hdr.text = "LOCAL MARKET PRICES"
-	m_hdr.theme_type_variation = &"SectionLabel"
-	m_hdr.rotation = 0.0
-	rv.add_child(m_hdr)
-
-	_map_market_lbl = Label.new()
-	_map_market_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_map_market_lbl.rotation = 0.0
-	rv.add_child(_map_market_lbl)
-
-	var sep_m2 := HSeparator.new()
-	sep_m2.rotation = 0.0
-	rv.add_child(sep_m2)
-
-	var j_hdr := Label.new()
-	j_hdr.text = "TRAVELER'S JOURNAL"
-	j_hdr.theme_type_variation = &"SectionLabel"
-	j_hdr.rotation = 0.0
-	rv.add_child(j_hdr)
-
-	_map_journal_lbl = Label.new()
-	_map_journal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_map_journal_lbl.rotation = 0.0
-	rv.add_child(_map_journal_lbl)
+	# 9. Crosshair (screen centre) and lock-on marker (projected); both hidden until the camera track asks
+	_crosshair = _Crosshair.new()
+	_crosshair.name = "Crosshair"
+	_crosshair.visible = false
+	_root.add_child(_crosshair)
+	_pin(_crosshair, 0.5, 0.5, Vector2.ZERO)
+	_lock_marker = _ArtPiece.new("hud_iron/lock_on", 1.0, false)
+	_lock_marker.name = "LockOnMarker"
+	_lock_marker.visible = false
+	_root.add_child(_lock_marker)
 
 
 func _apply_skins() -> void:
-	var vs := _viewport_size()
-	var vh := int(round(vs.y))
-	var hud_ctx := {"is_dark_place": _in_dungeon, "dark_place": _in_dungeon}
-	_hud_skin_id = _SkinLib.resolve_skin_id("hud", hud_ctx)
-	var hud_theme := _SkinLib.build_theme(_hud_skin_id, text_scale, vh)
-	var neutral_theme := _SkinLib.build_theme("neutral", text_scale, vh)
-
-	var mkt_ctx := {
-		"settlement_culture": _culture_id,
-		"is_dark_place": _in_dungeon,
-		"dark_place": _in_dungeon,
-	}
-	_market_skin_id = _SkinLib.resolve_skin_id("price_board", mkt_ctx)
-
-	var book_skin := _SkinLib.resolve_skin_id("chronicle", mkt_ctx)
-	var book_theme := _SkinLib.build_theme(book_skin, text_scale, vh)
-
-	var map_skin := _SkinLib.resolve_skin_id("map", {"origin_culture": _culture_id, "is_dark_place": _in_dungeon})
-	var map_theme := _SkinLib.build_theme(map_skin, text_scale, vh)
-
-	if _status_toast_panel != null:
-		_status_toast_panel.theme = hud_theme
-		var toast_sb := StyleBoxFlat.new()
-		if _hud_skin_id == "dark":
-			toast_sb.bg_color = Color(0.05, 0.06, 0.07, 0.84)
-			toast_sb.border_color = Color(0.56, 0.66, 0.74, 0.55)
-		else:
-			toast_sb.bg_color = Color(0.07, 0.06, 0.05, 0.82)
-			toast_sb.border_color = Color(0.78, 0.64, 0.38, 0.55)
-		toast_sb.border_width_top = 1
-		toast_sb.border_width_bottom = 1
-		toast_sb.border_width_left = 0
-		toast_sb.border_width_right = 0
-		toast_sb.set_corner_radius_all(3)
-		toast_sb.content_margin_left = 18.0
-		toast_sb.content_margin_right = 18.0
-		toast_sb.content_margin_top = 8.0
-		toast_sb.content_margin_bottom = 8.0
-		_status_toast_panel.add_theme_stylebox_override(&"panel", toast_sb)
-		_status_toast_lbl.add_theme_font_size_override(&"font_size", 14)
-	if _book_modal != null:
-		_book_modal.theme = book_theme
-	if _wl_modal != null:
-		_wl_modal.theme = neutral_theme
-	if _map_modal != null:
-		_map_modal.theme = map_theme
-	if toast_bar != null:
-		toast_bar.set_dark_override(_in_dungeon, false)
+	var s := _hud_scale()
+	var full := _Metrics.text_scale(text_scale)
+	var dark := _in_dungeon
+	var ink := INK_DARK_PLACE if dark else INK
+	var gilt := GILT_DARK_PLACE if dark else GILT
+	var wash_mod := Color(0.8, 0.86, 1.0, 1.0) if dark else Color.WHITE
+	# UiSkin ids for the HUD context (the material is hud_iron in both; a dark place only swaps the ink).
+	_hud_skin_id = "dark" if dark else "neutral"
+	_market_skin_id = "dark" if dark else _culture_id
+	for lbl: Label in [_location_title_lbl, _location_sub_lbl, _target_name_lbl, _target_sub_lbl, _condition_lbl,
+			_weapon_lbl, _prompt_lbl, _status_toast_lbl]:
+		if lbl == null:
+			continue
+		var sc := full if bool(lbl.get_meta(&"hud_font_full_scale", false)) else s
+		lbl.add_theme_font_size_override(&"font_size",
+				_Metrics.font(float(lbl.get_meta(&"hud_font_base", 14.0)), sc, int(lbl.get_meta(&"hud_font_floor", 13))))
+		lbl.add_theme_color_override(&"font_color", ink)
+	_location_title_lbl.add_theme_color_override(&"font_color", gilt)
+	_target_name_lbl.add_theme_color_override(&"font_color", gilt)
+	_condition_lbl.add_theme_color_override(&"font_color", INK_MUTED if not dark else INK_DARK_PLACE)
+	_location_banner.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(34, 12, 34, 14)}))
+	_target_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 10, 30, 12)}))
+	_prompt_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
+	_status_toast_panel.add_theme_stylebox_override(&"panel", _Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(30, 9, 30, 9)}))
+	_compass_ribbon.apply(s, ink, gilt)
+	_crest.set_art_scale(0.9 * s)
+	for b: _VitalBar in [_health_bar, _stamina_bar, _focus_bar, _target_hp_bar]:
+		b.set_bar_scale(s)
+	_target_poise_bar.set_bar_scale(s)
+	for ws: _WeaponSlot in _weapon_slots:
+		ws.apply(s, ink)
+	_weapon_lbl.custom_minimum_size = Vector2(240.0 * s, 0.0)
+	_prompt_key.apply(full, ink)
+	_crosshair.apply(s)
 
 
+## The one place that writes a position: the HUD frame follows the canvas (safe rect, 16:9 on wide screens).
+## Everything inside it is anchored and sizes itself.
 func _layout() -> void:
-	var vs := _viewport_size()
-
-	# 1. Top-center thin Cardinal Compass Ribbon
-	if _compass_ribbon != null:
-		_lock_top_left_anchors(_compass_ribbon)
-		var cw := clampf(vs.x * 0.28, 320.0, minf(440.0, maxf(320.0, vs.x - 48.0)))
-		var ch := 28.0
-		_compass_ribbon.size = Vector2(cw, ch)
-		_compass_ribbon.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - cw) * 0.5), 14.0), Vector2(cw, ch), vs)
-
-	# 2. Upper-center transient Location / Time-of-Day Banner
-	if _location_banner != null:
-		_lock_top_left_anchors(_location_banner)
-		_location_banner.custom_minimum_size = Vector2(280.0, 0.0)
-		_location_banner.reset_size()
-		var lmin := _location_banner.get_combined_minimum_size()
-		var lw := clampf(maxf(280.0, maxf(_location_banner.size.x, lmin.x)), 280.0, maxf(280.0, vs.x - 48.0))
-		var lh := clampf(maxf(36.0, maxf(_location_banner.size.y, lmin.y)), 36.0, 96.0)
-		_location_banner.size = Vector2(lw, lh)
-		_location_banner.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - lw) * 0.5), 62.0), Vector2(lw, lh), vs)
-
-	# 2B. Upper-center transient Combat Target Indicator (only visible in active combat)
-	if _target_panel != null:
-		_lock_top_left_anchors(_target_panel)
-		_target_panel.custom_minimum_size = Vector2(246.0, 0.0)
-		_target_panel.reset_size()
-		var tmin := _target_panel.get_combined_minimum_size()
-		var tw := clampf(maxf(246.0, maxf(_target_panel.size.x, tmin.x)), 246.0, maxf(246.0, vs.x - 48.0))
-		var th := clampf(maxf(36.0, maxf(_target_panel.size.y, tmin.y)), 36.0, 84.0)
-		_target_panel.size = Vector2(tw, th)
-		_target_panel.position = _clamp_to_safe_zone(Vector2(roundf((vs.x - tw) * 0.5), 48.0), Vector2(tw, th), vs)
-
-	# 3. Bottom-left slim auto-fading Vitals & Weapon cluster (strictly left-anchored inside safe zone)
-	if _vitals_box != null:
-		_lock_top_left_anchors(_vitals_box)
-		var bw := clampf(vs.x * 0.13, 168.0, 210.0)
-		for bar: _SlimVitalBar in [_health_bar, _stamina_bar, _focus_bar]:
-			if bar != null:
-				bar.custom_minimum_size = Vector2(bw, 7.0)
-		_vitals_box.reset_size()
-		var vmin := _vitals_box.get_combined_minimum_size()
-		var vw_box := clampf(maxf(bw, maxf(_vitals_box.size.x, vmin.x)), bw, maxf(bw, vs.x - 48.0))
-		var vh_box := clampf(maxf(54.0, maxf(_vitals_box.size.y, vmin.y)), 54.0, 120.0)
-		_vitals_box.size = Vector2(vw_box, vh_box)
-		_vitals_box.position = _clamp_to_safe_zone(
-			Vector2(24.0, vs.y - vh_box - 22.0),
-			Vector2(vw_box, vh_box),
-			vs,
-			24.0,
-			14.0,
-			20.0
-		)
-
-	# 4. Bottom-center contextual interact prompt
-	if _prompt_panel != null:
-		_lock_top_left_anchors(_prompt_panel)
-		_prompt_panel.custom_minimum_size = Vector2(180.0, 0.0)
-		_prompt_panel.reset_size()
-		var pmin := _prompt_panel.get_combined_minimum_size()
-		var pw := clampf(maxf(180.0, maxf(_prompt_panel.size.x, pmin.x)), 180.0, maxf(180.0, vs.x - 48.0))
-		var ph := clampf(maxf(34.0, maxf(_prompt_panel.size.y, pmin.y)), 34.0, 84.0)
-		_prompt_panel.size = Vector2(pw, ph)
-		_prompt_panel.position = _clamp_to_safe_zone(
-			Vector2(roundf((vs.x - pw) * 0.5), vs.y - ph - 48.0),
-			Vector2(pw, ph),
-			vs,
-			24.0,
-			14.0,
-			20.0
-		)
-
-	# 5. Bottom-center transient feedback banner (strictly above prompt; explicit inner width prevents 2-pass inflation)
-	if _status_toast_panel != null:
-		_lock_top_left_anchors(_status_toast_panel)
-		var sw := clampf(vs.x * 0.34, 320.0, minf(560.0, maxf(320.0, vs.x - 48.0)))
-		var inner_sw := maxf(200.0, sw - 36.0)
-		if _status_toast_lbl != null:
-			_status_toast_lbl.custom_minimum_size = Vector2(inner_sw, 0.0)
-			_status_toast_lbl.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			_status_toast_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		var est_sh := 38.0
-		if _status_toast_lbl != null and not _status_toast_lbl.text.is_empty():
-			var f: Font = _status_toast_lbl.get_theme_font(&"font")
-			var line_h := maxf(18.0, f.get_height(14) if f != null else 18.0)
-			if f != null:
-				var ms := f.get_multiline_string_size(
-					_status_toast_lbl.text,
-					HORIZONTAL_ALIGNMENT_CENTER,
-					inner_sw,
-					14,
-					-1,
-					TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND
-				)
-				est_sh = maxf(line_h, ms.y) + 16.0
-			else:
-				est_sh = line_h + 16.0
-		var sh_actual := clampf(ceilf(est_sh), 36.0, 96.0)
-		_status_toast_panel.custom_minimum_size = Vector2(sw, 0.0)
-		_status_toast_panel.size = Vector2(sw, sh_actual)
-		_status_toast_panel.position = _clamp_to_safe_zone(
-			Vector2(roundf((vs.x - sw) * 0.5), vs.y - sh_actual - 96.0),
-			Vector2(sw, sh_actual),
-			vs,
-			24.0,
-			14.0,
-			20.0
-		)
-
-	# 6. Modals
-	if _book_modal != null:
-		var bw := clampf(vs.x * 0.60, 820.0, 960.0)
-		var bh := clampf(vs.y * 0.80, 620.0, 740.0)
-		_book_modal.position = Vector2((vs.x - bw) * 0.5, (vs.y - bh) * 0.5)
-		_book_modal.size = Vector2(bw, bh)
-
-	if _wl_modal != null:
-		var ww := clampf(vs.x * 0.88, 1080.0, 1440.0)
-		var wh := clampf(vs.y * 0.86, 680.0, 790.0)
-		_wl_modal.position = Vector2((vs.x - ww) * 0.5, (vs.y - wh) * 0.5)
-		_wl_modal.size = Vector2(ww, wh)
-
-	if _map_modal != null:
-		var mpw := clampf(vs.x * 0.74, 980.0, 1180.0)
-		var mph := clampf(vs.y * 0.76, 600.0, 690.0)
-		_map_modal.position = Vector2((vs.x - mpw) * 0.5, (vs.y - mph) * 0.5)
-		_map_modal.size = Vector2(mpw, mph)
+	if _frame == null:
+		return
+	var canvas := _viewport_size()
+	var r := _Metrics.hud_frame(canvas, hud_frame_mode == "full")
+	_frame.position = r.position
+	_frame.size = r.size
 
 
 func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in_dungeon: bool) -> void:
@@ -1245,25 +1163,113 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 
 	if _map_modal != null and _map_modal.visible:
 		_refresh_map_modal(session)
-	_layout()
+
+
+
+# ------------------------------------------------------------------------- on-demand windows
+
+func _ensure_windows() -> void:
+	if _book_modal != null:
+		return
+	var win_layer := CanvasLayer.new()
+	win_layer.name = "HudWindows"
+	win_layer.layer = _Metrics.LAYER_WINDOW
+	add_child(win_layer)
+
+	# Chronicle book: a leather-bound book, centred
+	var book := _UiWindow.new()
+	book.name = "ChronicleBookModal"
+	book.configure({realm_material = "manuscript", frame_art = "manuscript/cover", max_size = Vector2(1180, 780), scrim_alpha = 0.5})
+	book.visible = false
+	win_layer.add_child(book)
+	book.set_title("")
+	book.header_row.visible = false
+	book.close_requested.connect(_close_windows_from_ui)
+	_book_ctrl = _ChronicleBook.new()
+	_book_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_book_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	book.content().add_child(_book_ctrl)
+	_book_modal = book
+
+	# Worldline (developer tool)
+	var wl := _UiWindow.new()
+	wl.name = "WorldlineModal"
+	wl.configure({realm_material = "forge_iron", max_size = Vector2(1180, 760), scrim_alpha = 0.5})
+	wl.visible = false
+	win_layer.add_child(wl)
+	wl.set_title("Worldline", "What follows from a deed")
+	wl.close_requested.connect(_close_windows_from_ui)
+	_wl_ctrl = _WorldlineView.new()
+	_wl_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_wl_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wl.content().add_child(_wl_ctrl)
+	_wl_modal = wl
+
+	# Local valley sketch with rumours, prices and journal lines
+	var mp := _UiWindow.new()
+	mp.name = "ValleyMapModal"
+	mp.configure({realm_material = "manuscript", max_size = Vector2(1180, 740), scrim_alpha = 0.5})
+	mp.visible = false
+	win_layer.add_child(mp)
+	mp.set_title("The Living Valley", "Roads, rumours and prices as you know them")
+	mp.close_requested.connect(_close_windows_from_ui)
+	var mh := HBoxContainer.new()
+	mh.add_theme_constant_override(&"separation", 18)
+	mh.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mp.content().add_child(mh)
+	_map_canvas = Control.new()
+	_map_canvas.custom_minimum_size = Vector2(500, 520)
+	_map_canvas.draw.connect(_draw_valley_map)
+	mh.add_child(_map_canvas)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	mh.add_child(scroll)
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override(&"separation", 8)
+	scroll.add_child(rv)
+	_map_quests_lbl = _map_section(rv, "Rumours and tasks")
+	_map_market_lbl = _map_section(rv, "Market prices here")
+	_map_journal_lbl = _map_section(rv, "Traveller's journal")
+	_map_modal = mp
+
+
+func _map_section(parent: Control, title: String) -> Label:
+	var hdr := Label.new()
+	hdr.text = title
+	hdr.theme_type_variation = &"SectionLabel"
+	parent.add_child(hdr)
+	var body := Label.new()
+	# Bounded: the column gets its width from the window through the scroll container.
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(320, 0)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parent.add_child(body)
+	return body
+
+
+func _close_windows_from_ui() -> void:
+	close_all_overlays()
+	var p := get_parent()
+	if p != null and p.has_method(&"sync_modal_input_state"):
+		p.call(&"sync_modal_input_state")
 
 
 func toggle_chronicle_book(session: ValleySession) -> bool:
-	if _book_modal == null:
-		return false
+	_ensure_windows()
 	var next_vis := not _book_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
 		_book_ctrl.open_for_settlement(session.chronicle, session.active_settlement_id, active_slot, session.quest_log)
 		_book_modal.visible = true
-		_layout()
 		_sync_ambient_visibility()
 	return _book_modal.visible
 
 
 func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bool:
-	if _wl_modal == null:
-		return false
+	_ensure_windows()
 	var next_vis := not _wl_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
@@ -1278,21 +1284,18 @@ func toggle_worldline(session: ValleySession, deed_name := "burn_granary") -> bo
 		})
 		_wl_ctrl.display_report(rep)
 		_wl_modal.visible = true
-		_layout()
 		_sync_ambient_visibility()
 	return _wl_modal.visible
 
 
 func toggle_local_map(session: ValleySession) -> bool:
-	if _map_modal == null:
-		return false
+	_ensure_windows()
 	var next_vis := not _map_modal.visible
 	close_all_overlays()
 	if next_vis and session != null:
 		_cached_session = session
 		_refresh_map_modal(session)
 		_map_modal.visible = true
-		_layout()
 		_sync_ambient_visibility()
 		_map_canvas.queue_redraw()
 	return _map_modal.visible
@@ -1361,7 +1364,7 @@ func _draw_valley_map() -> void:
 		_map_canvas.draw_line(to_px.call(r["a"]), to_px.call(r["b"]), Color(0.64, 0.56, 0.40, 0.8), 3.0)
 
 	var font := ThemeDB.fallback_font
-	_map_canvas.draw_string(font, Vector2(14, 24), "THE LIVING VALLEY", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.62))
+	_map_canvas.draw_string(font, Vector2(14, 24), "", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.96, 0.86, 0.62))
 
 	for h: Dictionary in vm.hamlets:
 		var pt: Vector2 = to_px.call(h["pos_m"])
@@ -1384,10 +1387,47 @@ func _draw_valley_map() -> void:
 		_map_canvas.draw_circle(pt, 5.5, Color(0.98, 0.82, 0.26))
 
 
+
 # ==============================================================================
-# Diegetic Custom-Drawn Widgets (Zero Pill Boxes, 100% Upright)
+# hud_iron widgets. Each is a plain Control that draws checked-in art; none is a box with a border.
 # ==============================================================================
 
+## One piece of art at its du size times a scale; optionally mirrored.
+class _ArtPiece extends Control:
+	var art: String = ""
+	var art_scale: float = 1.0
+	var flip_h: bool = false
+
+	func _init(p_art: String = "", p_scale: float = 1.0, p_flip: bool = false) -> void:
+		art = p_art
+		art_scale = p_scale
+		flip_h = p_flip
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_resize()
+
+	func set_art_scale(s: float) -> void:
+		if not is_equal_approx(s, art_scale):
+			art_scale = s
+			_resize()
+
+	func _resize() -> void:
+		if art == "":
+			return
+		custom_minimum_size = _Art.size_du(art) * art_scale
+		size = custom_minimum_size
+		queue_redraw()
+
+	func _draw() -> void:
+		if art == "":
+			return
+		var r := Rect2(Vector2.ZERO, size)
+		if flip_h:
+			r = Rect2(Vector2(size.x, 0.0), Vector2(-size.x, size.y))
+		draw_texture_rect(_Art.tex(art), r, false)
+
+
+## The compass: a thin iron blade with points, cardinal letters above it, a gilt notch for the heading.
 class _CompassRibbon extends Control:
 	const CARDINALS: Array[Dictionary] = [
 		{"deg": 0.0, "label": "N", "major": true},
@@ -1402,13 +1442,27 @@ class _CompassRibbon extends Control:
 	var heading_rad: float = 0.0
 	var landmarks: Array = []
 	var _font: Font = null
+	var _s: float = 1.0
+	var _ink: Color = Color("#f2e8d2")
+	var _gilt: Color = Color("#f0d48c")
+	var _blade: StyleBox
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rotation = 0.0
-		_font = _SkinLib.load_font(_SkinLib.FONT_LABEL_REGULAR)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_font = _SkinLib.load_font(_Art.FONT_LABEL)
 		if _font == null:
 			_font = ThemeDB.fallback_font
+		apply(1.0, _ink, _gilt)
+
+	func apply(s: float, ink: Color, gilt: Color) -> void:
+		_s = s
+		_ink = ink
+		_gilt = gilt
+		_blade = _Art.slice("hud_iron/compass_blade", {scale = s})
+		custom_minimum_size = Vector2(420.0, 30.0) * s
+		size = custom_minimum_size
+		queue_redraw()
 
 	func set_heading(yaw_rad: float, p_landmarks: Array = []) -> void:
 		var changed := absf(yaw_rad - heading_rad) > 0.002 or p_landmarks.size() != landmarks.size()
@@ -1422,31 +1476,21 @@ class _CompassRibbon extends Control:
 		if sz.x < 40.0 or sz.y < 12.0:
 			return
 		var mid_x := sz.x * 0.5
-		# Soft translucent ribbon backdrop + fine gilt rules
-		draw_rect(Rect2(0.0, 2.0, sz.x, sz.y - 4.0), Color(0.06, 0.05, 0.04, 0.34))
-		draw_line(Vector2(18.0, 2.0), Vector2(sz.x - 18.0, 2.0), Color(0.76, 0.63, 0.38, 0.45), 1.0)
-		draw_line(Vector2(18.0, sz.y - 2.0), Vector2(sz.x - 18.0, sz.y - 2.0), Color(0.76, 0.63, 0.38, 0.32), 1.0)
-
-		# Center brass heading notch
-		draw_polygon(
-			PackedVector2Array([Vector2(mid_x - 4.0, 0.0), Vector2(mid_x + 4.0, 0.0), Vector2(mid_x, 5.0)]),
-			PackedColorArray([Color(0.90, 0.76, 0.46, 0.85)])
-		)
-
+		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
+		var blade_y := sz.y - 5.5 * _s
 		var heading_deg := fposmod(rad_to_deg(-heading_rad), 360.0)
 		var px_per_deg := sz.x / 170.0
+		var edge := 26.0 * _s
+		var dark := Color(0.03, 0.025, 0.02, 0.9)
 
-		# Fine 15-degree tick marks
 		for t_deg in range(0, 360, 15):
 			var diff := wrapf(float(t_deg) - heading_deg, -180.0, 180.0)
 			var x := mid_x + diff * px_per_deg
-			if x < 16.0 or x > sz.x - 16.0:
+			if x < edge or x > sz.x - edge or t_deg % 45 == 0:
 				continue
-			var edge_fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.48), 0.0, 1.0)
-			if t_deg % 45 != 0:
-				draw_line(Vector2(x, sz.y - 7.0), Vector2(x, sz.y - 3.0), Color(0.84, 0.78, 0.64, 0.36 * edge_fade), 1.0)
+			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.48), 0.0, 1.0)
+			draw_line(Vector2(x, blade_y - 6.0 * _s), Vector2(x, blade_y - 2.0 * _s), Color(_ink.r, _ink.g, _ink.b, 0.6 * fade), maxf(1.0, _s))
 
-		# Subtle discovered landmark diamond pips
 		for lm_v: Variant in landmarks:
 			if not (lm_v is Dictionary):
 				continue
@@ -1454,59 +1498,310 @@ class _CompassRibbon extends Control:
 			var b_deg := fposmod(rad_to_deg(float(lm.get("bearing", 0.0))), 360.0)
 			var diff := wrapf(b_deg - heading_deg, -180.0, 180.0)
 			var x := mid_x + diff * px_per_deg
-			if x < 18.0 or x > sz.x - 18.0:
+			if x < edge or x > sz.x - edge:
 				continue
-			var edge_fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
-			var py := sz.y - 6.0
-			var pip_col := Color(0.92, 0.76, 0.42, 0.85 * edge_fade)
-			draw_polygon(
-				PackedVector2Array([Vector2(x, py - 3.5), Vector2(x + 3.5, py), Vector2(x, py + 3.5), Vector2(x - 3.5, py)]),
-				PackedColorArray([pip_col])
-			)
+			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
+			var py := blade_y
+			var r := 3.6 * _s
+			var pts := PackedVector2Array([Vector2(x, py - r), Vector2(x + r, py), Vector2(x, py + r), Vector2(x - r, py)])
+			var rim := PackedVector2Array([Vector2(x, py - r - 1.2), Vector2(x + r + 1.2, py), Vector2(x, py + r + 1.2), Vector2(x - r - 1.2, py)])
+			draw_colored_polygon(rim, Color(dark.r, dark.g, dark.b, 0.9 * fade))
+			draw_colored_polygon(pts, Color(_gilt.r, _gilt.g, _gilt.b, 0.95 * fade))
 
-		# Cardinal & intercardinal labels
-		var f := _font if _font != null else ThemeDB.fallback_font
+		var f := _font
 		for c: Dictionary in CARDINALS:
-			var c_deg := float(c["deg"])
-			var diff := wrapf(c_deg - heading_deg, -180.0, 180.0)
+			var diff := wrapf(float(c["deg"]) - heading_deg, -180.0, 180.0)
 			var x := mid_x + diff * px_per_deg
-			if x < 18.0 or x > sz.x - 18.0:
+			if x < edge or x > sz.x - edge:
 				continue
-			var edge_fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
+			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
 			var lbl := String(c["label"])
 			var is_maj := bool(c["major"])
-			var fsz := 12 if is_maj else 10
-			var col := Color(0.96, 0.89, 0.72, 0.92 * edge_fade) if is_maj else Color(0.84, 0.79, 0.68, 0.70 * edge_fade)
+			var fsz := _Metrics.font(15.0 if is_maj else 13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+			var col := (_ink if is_maj else Color(_ink.r, _ink.g, _ink.b, 0.86))
+			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
-			draw_string(f, Vector2(x - tw * 0.5, 17.5), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
+			var pos := Vector2(x - tw * 0.5, blade_y - 8.5 * _s)
+			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 5, Color(dark.r, dark.g, dark.b, 0.9 * fade))
+			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
+
+		var notch := _Art.tex("hud_iron/compass_notch")
+		var nsz := _Art.size_du("hud_iron/compass_notch") * _s
+		draw_texture_rect(notch, Rect2(Vector2(mid_x - nsz.x * 0.5, blade_y - 2.0 * _s), nsz), false)
 
 
-class _SlimVitalBar extends Control:
+## An enamel bar in an iron groove that ends in a spear point, with an optional glyph stud at the hilt.
+## The part just lost shows pale for a moment; a bar that is filling shows a hatched lead.
+class _VitalBar extends Control:
 	var fill_color: Color
-	var bg_color: Color
-	var border_color: Color
+	var stud: String = ""
 	var ratio: float = 1.0
+	var show_ghost: bool = false
+	var show_recover: bool = false
+	var _ghost: float = 1.0
+	var _ghost_hold: float = 0.0
+	var _recover_t: float = 0.0
+	var _base: Vector2
+	var _s: float = 1.0
+	var _track: StyleBox
 
-	func _init(p_fill: Color = Color("#a8322c"), p_bg: Color = Color("#1a1412"), p_border: Color = Color("#8c7344")) -> void:
+	func _init(p_fill: Color = Color("#c23a30"), p_stud: String = "", w: float = 240.0, h: float = 16.0) -> void:
 		fill_color = p_fill
-		bg_color = p_bg
-		border_color = p_border
+		stud = p_stud
+		_base = Vector2(w, h)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rotation = 0.0
-		custom_minimum_size = Vector2(184.0, 7.0)
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		set_bar_scale(1.0)
+
+	func set_bar_scale(s: float) -> void:
+		_s = s
+		_track = _Art.slice("hud_iron/bar_track", {scale = s})
+		custom_minimum_size = _base * s
+		size = custom_minimum_size
+		queue_redraw()
 
 	func set_ratio(r: float) -> void:
 		var nr := clampf(r, 0.0, 1.0)
-		if absf(nr - ratio) > 0.002:
-			ratio = nr
+		if absf(nr - ratio) <= 0.002:
+			return
+		if nr < ratio:
+			_ghost = maxf(_ghost, ratio)
+			_ghost_hold = 0.55
+		else:
+			_recover_t = 0.6
+		ratio = nr
+		queue_redraw()
+
+	func tick(dt: float) -> void:
+		var dirty := false
+		if _ghost > ratio:
+			if _ghost_hold > 0.0:
+				_ghost_hold -= dt
+			else:
+				_ghost = maxf(ratio, _ghost - dt * 0.9)
+				dirty = true
+		if _recover_t > 0.0:
+			_recover_t -= dt
+			if _recover_t <= 0.0:
+				dirty = true
+		if dirty:
 			queue_redraw()
 
 	func _draw() -> void:
 		var sz := size
-		if sz.x <= 2.0 or sz.y <= 2.0:
+		if sz.x <= 8.0 or sz.y <= 4.0:
 			return
-		draw_rect(Rect2(Vector2.ZERO, sz), bg_color)
-		var fill_w := maxf(0.0, (sz.x - 2.0) * ratio)
-		if fill_w > 0.5:
-			draw_rect(Rect2(1.0, 1.0, fill_w, maxf(1.0, sz.y - 2.0)), fill_color)
-		draw_rect(Rect2(Vector2.ZERO, sz), Color(border_color.r, border_color.g, border_color.b, 0.68), false, 1.0)
+		var stud_w := 0.0
+		if stud != "":
+			var ssz := _Art.size_du(stud) * _s
+			stud_w = ssz.x - 3.0 * _s
+			draw_texture_rect(_Art.tex(stud), Rect2(Vector2(0.0, (sz.y - ssz.y) * 0.5), ssz), false)
+		var th := 16.0 * _s
+		var tr := Rect2(stud_w, (sz.y - th) * 0.5, sz.x - stud_w, th)
+		_track.draw(get_canvas_item(), tr)
+		var inset: Array = _Art.meta("hud_iron/bar_track").get("fill_inset", [3.2, 5.0, 17.0, 5.0])
+		var fr := Rect2(tr.position.x + float(inset[0]) * _s, tr.position.y + float(inset[1]) * _s,
+				tr.size.x - (float(inset[0]) + float(inset[2])) * _s, tr.size.y - (float(inset[1]) + float(inset[3])) * _s)
+		if fr.size.x <= 0.0:
+			return
+		var fill_tex := _Art.tex("hud_iron/bar_fill")
+		if show_ghost and _ghost > ratio + 0.003:
+			draw_texture_rect(fill_tex, Rect2(fr.position.x + fr.size.x * ratio, fr.position.y, fr.size.x * (_ghost - ratio), fr.size.y),
+					false, Color(1.0, 0.92, 0.86, 0.8))
+		if ratio > 0.002:
+			draw_texture_rect(fill_tex, Rect2(fr.position, Vector2(fr.size.x * ratio, fr.size.y)), false, fill_color)
+		if show_recover and _recover_t > 0.0 and ratio < 0.995:
+			var lead := minf(1.0 - ratio, 0.10)
+			var hatch := _Art.tex("hud_iron/bar_hatch")
+			var hr := Rect2(fr.position.x + fr.size.x * ratio, fr.position.y, fr.size.x * lead, fr.size.y)
+			var hsz := Vector2(hatch.get_width(), hatch.get_height())
+			draw_texture_rect_region(hatch, hr, Rect2(Vector2.ZERO, Vector2(minf(hsz.x, hr.size.x / _s * 2.0), hsz.y)),
+					Color(fill_color.r, fill_color.g, fill_color.b, 0.75))
+
+
+## Poise under the target's health: a thin pale line that empties from the right. Hidden when ratio < 0.
+class _PoiseLine extends Control:
+	var ratio: float = -1.0
+	var _w: float
+	var _s: float = 1.0
+
+	func _init(w: float = 300.0) -> void:
+		_w = w
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_bar_scale(1.0)
+
+	func set_bar_scale(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(_w, 4.0) * s
+		size = custom_minimum_size
+		queue_redraw()
+
+	func set_ratio(r: float) -> void:
+		ratio = clampf(r, -1.0, 1.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		if ratio < 0.0:
+			return
+		var fill := _Art.tex("hud_iron/bar_fill")
+		draw_texture_rect(fill, Rect2(Vector2.ZERO, size), false, Color(0.05, 0.05, 0.05, 0.75))
+		draw_texture_rect(fill, Rect2(Vector2(0.0, 1.0 * _s), Vector2(size.x * ratio, size.y - 2.0 * _s)), false, Color(0.92, 0.88, 0.74, 0.95))
+
+
+## A small iron key cap with its key written on it.
+class _KeyCap extends Control:
+	var key: String = ""
+	var _s: float = 1.0
+	var _ink: Color = Color("#f2e8d2")
+	var _font: Font
+	var _cap: StyleBox
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_font = _SkinLib.load_font(_Art.FONT_LABEL)
+		if _font == null:
+			_font = ThemeDB.fallback_font
+		apply(1.0, _ink)
+
+	func apply(s: float, ink: Color) -> void:
+		_s = s
+		_ink = ink
+		_cap = _Art.slice("hud_iron/keycap", {scale = s})
+		_resize()
+
+	func set_key(k: String) -> void:
+		if k == key:
+			return
+		key = k
+		_resize()
+
+	func _font_px() -> int:
+		return _Metrics.font(14.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+
+	func _resize() -> void:
+		var tw := _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, _font_px()).x if key != "" else 0.0
+		custom_minimum_size = Vector2(maxf(28.0 * _s, tw + 18.0 * _s), 26.0 * _s)
+		size = custom_minimum_size
+		queue_redraw()
+
+	func _draw() -> void:
+		if key == "":
+			return
+		_cap.draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
+		var fs := _font_px()
+		var tsz := _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+		var base := Vector2((size.x - tsz.x) * 0.5, (size.y - 3.0 * _s) * 0.5 + _font.get_ascent(fs) * 0.5 - _font.get_descent(fs) * 0.5)
+		draw_string(_font, base, key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink)
+
+
+## A diamond socket on the rail with the weapon's picture (upright) and its key cap. The weapon in hand sits
+## in a larger socket with an ember rim.
+class _WeaponSlot extends Control:
+	var label: String = ""
+	var key: String = ""
+	var active: bool = false
+	var _s: float = 1.0
+	var _ink: Color = Color("#f2e8d2")
+	var _font: Font
+	var _cap: StyleBox
+	var _rail: StyleBox
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_font = _SkinLib.load_font(_Art.FONT_LABEL)
+		if _font == null:
+			_font = ThemeDB.fallback_font
+		apply(1.0, _ink)
+
+	func apply(s: float, ink: Color) -> void:
+		_s = s
+		_ink = ink
+		_cap = _Art.slice("hud_iron/keycap", {scale = s * 0.82})
+		_rail = _Art.slice("hud_iron/rail", {scale = s})
+		custom_minimum_size = Vector2(64.0, 74.0) * s
+		size = custom_minimum_size
+		queue_redraw()
+
+	func configure(p_label: String, p_key: String, p_active: bool) -> void:
+		label = p_label
+		key = p_key
+		active = p_active
+		tooltip_text = p_label
+		queue_redraw()
+
+	static func icon_for(name: String) -> String:
+		var n := name.to_lower()
+		if n == "":
+			return ""
+		for pair: Array in [["bow", "bow"], ["staff", "staff"], ["wand", "staff"], ["spear", "staff"], ["halberd", "axe"],
+				["axe", "axe"], ["hammer", "axe"], ["mace", "axe"], ["shield", "shield"], ["draught", "draught"],
+				["potion", "draught"], ["fist", "fist"], ["unarmed", "fist"], ["sword", "sword"], ["dagger", "sword"],
+				["falchion", "sword"], ["blade", "sword"]]:
+			if n.contains(String(pair[0])):
+				return "hud_iron/icon_" + String(pair[1])
+		return "hud_iron/icon_sword"
+
+	func _draw() -> void:
+		var sz := size
+		var c := Vector2(sz.x * 0.5, 30.0 * _s)
+		_rail.draw(get_canvas_item(), Rect2(0.0, 54.0 * _s, sz.x, 8.0 * _s))
+		var sock := "hud_iron/socket_active" if active else "hud_iron/socket"
+		var ssz := _Art.size_du(sock) * _s * (0.92 if active else 0.9)
+		draw_texture_rect(_Art.tex(sock), Rect2(c - ssz * 0.5, ssz), false)
+		var icon := icon_for(label)
+		if icon != "":
+			var isz := Vector2(48.0, 48.0) * _s * (0.74 if active else 0.60)
+			draw_texture_rect(_Art.tex(icon), Rect2(c - isz * 0.5, isz), false, Color.WHITE if active else Color(0.82, 0.82, 0.82, 0.92))
+		if key != "":
+			var fs := _Metrics.font(13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+			var tsz := _font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
+			var cw := maxf(22.0 * _s, tsz.x + 12.0 * _s)
+			var cr := Rect2(c.x - cw * 0.5, 52.0 * _s, cw, 21.0 * _s)
+			_cap.draw(get_canvas_item(), cr)
+			var base := Vector2(cr.position.x + (cr.size.x - tsz.x) * 0.5,
+					cr.position.y + (cr.size.y - 2.0 * _s) * 0.5 + (_font.get_ascent(fs) - _font.get_descent(fs)) * 0.5)
+			draw_string(_font, base, key, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, _ink if active else Color(_ink.r, _ink.g, _ink.b, 0.85))
+
+
+## Crosshair: a dot (first person) or four ticks and a dot that open with spread (aiming).
+class _Crosshair extends Control:
+	var style: StringName = &"none"
+	var _spread: float = 0.0
+	var _s: float = 1.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		apply(1.0)
+
+	func apply(s: float) -> void:
+		_s = s
+		custom_minimum_size = Vector2(28.0, 28.0) * s
+		size = custom_minimum_size
+		pivot_offset = size * 0.5
+		queue_redraw()
+
+	func set_spread(v: float) -> void:
+		if absf(v - _spread) > 0.004:
+			_spread = v
+			queue_redraw()
+
+	func _draw() -> void:
+		if style == &"none":
+			return
+		var tex := _Art.tex("hud_iron/crosshair")
+		var tsz := Vector2(tex.get_width(), tex.get_height())
+		var k := tsz.x / 28.0     # texture px per du
+		var c := size * 0.5
+		# centre dot: the middle 8 du of the art
+		draw_texture_rect_region(tex, Rect2(c - Vector2(4, 4) * _s, Vector2(8, 8) * _s), Rect2(Vector2(10, 10) * k, Vector2(8, 8) * k))
+		if style != &"aim":
+			return
+		var out := _spread * 9.0 * _s
+		# four ticks, each a 10 x 8 du strip of the art, pushed out by the spread
+		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, -14) * _s + Vector2(0, -out), Vector2(8, 10) * _s), Rect2(Vector2(10, 0) * k, Vector2(8, 10) * k))
+		draw_texture_rect_region(tex, Rect2(c + Vector2(-4, 4) * _s + Vector2(0, out), Vector2(8, 10) * _s), Rect2(Vector2(10, 18) * k, Vector2(8, 10) * k))
+		draw_texture_rect_region(tex, Rect2(c + Vector2(-14, -4) * _s + Vector2(-out, 0), Vector2(10, 8) * _s), Rect2(Vector2(0, 10) * k, Vector2(10, 8) * k))
+		draw_texture_rect_region(tex, Rect2(c + Vector2(4, -4) * _s + Vector2(out, 0), Vector2(10, 8) * _s), Rect2(Vector2(18, 10) * k, Vector2(10, 8) * k))
