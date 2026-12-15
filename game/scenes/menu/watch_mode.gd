@@ -1,5 +1,7 @@
 class_name M6WatchMode
 extends RefCounted
+
+const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Live Watch Mode Engine, Map Modes (Political/Terrain/Provinces), Event Cards with
 ## `why()` Causal Trees & Procedural Voxel Postcards, and 3-Preset Story Differentiation Analyzer.
 ## Built on canonical Step 0 `DataRoot`, `RealmRng`, `MenuFormat`, and live `Chronicle` DLL.
@@ -688,14 +690,14 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	pause_btn.text = "Paused" if paused else "Playing"
 	pause_btn.toggle_mode = true
 	pause_btn.button_pressed = not paused
-	pause_btn.add_theme_font_size_override(&"font_size", 11)
+	pause_btn.add_theme_font_size_override(&"font_size", 12)
 	ctrl_row.add_child(pause_btn)
 
 	var step_btns := {}
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
 		sb.text = "+%dy" % yr_step
-		sb.add_theme_font_size_override(&"font_size", 11)
+		sb.add_theme_font_size_override(&"font_size", 12)
 		ctrl_row.add_child(sb)
 		step_btns[yr_step] = sb
 
@@ -763,7 +765,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	cards_outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cards_outer.add_theme_constant_override(&"separation", 6)
 	cards_panel.add_child(cards_outer)
-	cards_outer.add_child(_make_label("CHRONICLE EVENTS (LIVE why() CAUSES & POSTCARDS)", 11, Color("#d4b47a")))
+	cards_outer.add_child(_make_label("RECENT EVENTS AND THEIR CAUSES", 11, Color("#d4b47a")))
 	var cards_scroll := ScrollContainer.new()
 	cards_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1066,31 +1068,28 @@ static func _tag_accent(tag: String) -> Color:
 		_: return Color("#9c8f7a")
 
 
+## Kit recess (no flat boxes); `tint` colours it for status pills.
+static func _recess_box(pad_x: float, pad_y: float, tint: Color = Color.WHITE) -> StyleBox:
+	return Art.slice("menu_gilt/recess", {"content": Vector4(pad_x, pad_y, pad_x, pad_y), "modulate": tint})
+
+
+static func _pill_tint(bg: Color) -> Color:
+	return Color.WHITE.lerp(bg.lightened(0.35), 0.8)
+
+
 static func _styled_panel(bg: Color, bdr: Color, pad: int) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = bdr
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(pad)
-	p.add_theme_stylebox_override(&"panel", sb)
+	# bg/bdr are kept in the signature for callers; the kit recess is the ground.
+	p.add_theme_stylebox_override(&"panel", _recess_box(maxf(8.0, float(pad)), maxf(6.0, float(pad))))
 	return p
 
 
 static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
-	p.add_theme_stylebox_override(&"panel", sb)
+	p.add_theme_stylebox_override(&"panel", _recess_box(8.0, 3.0, _pill_tint(bg)))
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p
@@ -1099,7 +1098,7 @@ static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", sz)
+	l.add_theme_font_size_override(&"font_size", maxi(16 if wrap else 12, sz))
 	l.add_theme_color_override(&"font_color", col)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -1,5 +1,7 @@
 class_name M6SchemaConfig
 extends RefCounted
+
+const Art := preload("res://ui/kit/ui_art.gd")
 ## Integrated M6 Schema-Driven Config Model, 6-Preset Loader, Dynamic UI Generator & Live Forecast Validator.
 ## Built on canonical Step 0 `DataRoot` + `GameSession.validate_config_overrides` + live `Chronicle` DLL.
 ## Reads `data/config/schema.json` (all 275 knobs, 25 groups, 10 types, 24 rules) and all 6 canonical presets
@@ -1242,7 +1244,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 			for opt_s: String in allowed:
 				var cb := CheckBox.new()
 				cb.text = opt_s
-				cb.add_theme_font_size_override(&"font_size", 11)
+				cb.add_theme_font_size_override(&"font_size", 12)
 				cb.toggled.connect(func(_on: bool) -> void:
 					if bool(state_box["syncing"]):
 						return
@@ -1287,7 +1289,7 @@ func _create_knob_row(kd: Dictionary, compact: bool, ui_handle: Dictionary) -> D
 		"weights", "biome_set", "seed":
 			var le := LineEdit.new()
 			le.custom_minimum_size = Vector2(158, 24)
-			le.add_theme_font_size_override(&"font_size", 11)
+			le.add_theme_font_size_override(&"font_size", 12)
 			le.text_submitted.connect(func(txt: String) -> void:
 				if bool(state_box["syncing"]):
 					return
@@ -1434,18 +1436,13 @@ func display_forecast_in_ui(ui_handle: Dictionary, fc: Dictionary) -> void:
 	var st_lbl: Label = ui_handle["forecast_status_label"]
 	var st_pnl: PanelContainer = ui_handle["forecast_status_panel"]
 	st_lbl.text = status
-	var sb := StyleBoxFlat.new()
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 7
-	sb.content_margin_right = 7
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
+	var sb_bg := Color("#26593a")
 	match status:
-		"HEALTHY": sb.bg_color = Color("#26593a")
-		"WARNINGS", "ADJUSTED": sb.bg_color = Color("#8f5616")
-		"REJECTED", "NO_DLL": sb.bg_color = Color("#872424")
-		_: sb.bg_color = Color("#3a3026")
-	st_pnl.add_theme_stylebox_override(&"panel", sb)
+		"HEALTHY": sb_bg = Color("#26593a")
+		"WARNINGS", "ADJUSTED": sb_bg = Color("#8f5616")
+		"REJECTED", "NO_DLL": sb_bg = Color("#872424")
+		_: sb_bg = Color("#3a3026")
+	st_pnl.add_theme_stylebox_override(&"panel", _recess_box(8.0, 3.0, _pill_tint(sb_bg)))
 
 	var der: Dictionary = fc.get("derived", {})
 	var der_parts: Array[String] = []
@@ -1613,31 +1610,28 @@ static func _parse_json_file(path: String) -> Dictionary:
 	return {"ok": true, "error": "", "data": jp.data}
 
 
+## Kit recess (no flat boxes); `tint` colours it for status pills.
+static func _recess_box(pad_x: float, pad_y: float, tint: Color = Color.WHITE) -> StyleBox:
+	return Art.slice("menu_gilt/recess", {"content": Vector4(pad_x, pad_y, pad_x, pad_y), "modulate": tint})
+
+
+static func _pill_tint(bg: Color) -> Color:
+	return Color.WHITE.lerp(bg.lightened(0.35), 0.8)
+
+
 static func _styled_panel(bg: Color, bdr: Color, pad: int) -> PanelContainer:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = bdr
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(3)
-	sb.set_content_margin_all(pad)
-	p.add_theme_stylebox_override(&"panel", sb)
+	# bg/bdr are kept in the signature for callers; the kit recess is the ground.
+	p.add_theme_stylebox_override(&"panel", _recess_box(maxf(8.0, float(pad)), maxf(6.0, float(pad))))
 	return p
 
 
 static func _make_badge(txt: String, bg: Color, fg: Color) -> Dictionary:
 	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.set_corner_radius_all(3)
-	sb.content_margin_left = 6
-	sb.content_margin_right = 6
-	sb.content_margin_top = 2
-	sb.content_margin_bottom = 2
-	p.add_theme_stylebox_override(&"panel", sb)
+	p.add_theme_stylebox_override(&"panel", _recess_box(8.0, 3.0, _pill_tint(bg)))
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return {"panel": p, "label": l}
@@ -1646,7 +1640,7 @@ static func _make_badge(txt: String, bg: Color, fg: Color) -> Dictionary:
 static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", sz)
+	l.add_theme_font_size_override(&"font_size", maxi(16 if wrap else 12, sz))
 	l.add_theme_color_override(&"font_color", col)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

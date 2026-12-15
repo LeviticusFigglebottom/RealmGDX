@@ -320,10 +320,13 @@ func _test_main_menu_detox() -> void:
 	_ok("MENU", adv_hidden_init and adv_open and not adv_drawer.visible,
 		"New Journey opens cleanly with Advanced World Rules tucked in collapsible drawer")
 
-	# 1F. 4-Tab Human-Readable Settings with ZERO raw dot-keys & Graphics Quality controls
+	# 1F. Human-Readable Settings with ZERO raw dot-keys & Graphics Quality controls.
+	# UI overhaul: the title mounts the shared settings window (res://ui/settings_window.gd) instead of its own
+	# form, so the tabs are that window's tab row (display, audio, controls, accessibility, gameplay).
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
 	await process_frame
-	var tabs_container := menu.find_child("SettingsTabBar", true, false) as Control
+	var settings_win := menu.settings_window()
+	var tabs_container := (settings_win.find_child("TabRow", true, false) as Control) if settings_win != null else null
 	var tab_btns: Array[Button] = []
 	if tabs_container != null:
 		for ch: Node in tabs_container.get_children():
@@ -351,8 +354,9 @@ func _test_main_menu_detox() -> void:
 		and menu.graphics_widget_registry.has("foliage_density")
 		and menu.graphics_widget_registry.has("fps_cap")
 	)
-	_ok("SETTINGS", tab_btns.size() == 4 and dot_key_hits.is_empty() and gfx_ok and menu.settings_widget_registry.size() == 35,
-		"Settings has 4 clean tabs (%s), Graphics Quality controls, 35 prefs bound, and ZERO raw dot-keys (hits=%s)" % [
+	var want_tabs := menu.settings_tab_ids().size()
+	_ok("SETTINGS", want_tabs >= 4 and tab_btns.size() == want_tabs and dot_key_hits.is_empty() and gfx_ok and menu.settings_widget_registry.size() == 35,
+		"Shared settings window shows its clean tabs (%s), Graphics Quality choices, 35 prefs bound, and ZERO raw dot-keys (hits=%s)" % [
 			", ".join(tab_labels), str(dot_key_hits)
 		])
 
