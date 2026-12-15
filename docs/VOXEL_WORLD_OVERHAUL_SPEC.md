@@ -913,3 +913,8 @@ Round two (the smooth path is gone; decision 4 is void):
 39. Belorgard's square holds five stalls, three bunting runs, a notice board, a hitching rail, flower tubs at three doors and three ringed trees (hand-planted, outside the flora scatter); plot fences are site-plan boundary runs.
 40. `test_landmarks_dry.gd` is the dry-landmark gate: anchors, approach points 14 m towards the square, doors and jetty decks must be on solid ground above water with room for the capsule; the two water bodies themselves are exempt as anchors.
 41. `ValleyWorld.build_timings` records the milliseconds of each build stage; the load budget is read from it.
+42. The square's middle holds a stepped ashlar fountain (`market_fountain`, 4.4 m basin, lantern on the finial) on a flagged surround, with one nav box; its water is the tunic group's teals because the overworld palette kit has no water group.
+43. The square is one floor at 3.25 m out to its flagged rim: its pad is the whole paved ellipse, every pad on the paving takes that height, and the square pad alone is laid over road beds (roads keep their own bed everywhere else).
+44. Hedges are 2 x 2 x 2 leaf clumps in the bush shades with clumps knocked out of the faces and a ragged fern top.
+45. Flora keeps off the 14 m approach to every landmark more than 20 m from the crossroads (circles of 2 m every 2 m along the line to the crossroads).
+46. On the fall's face one band in three carries a white rope; the others are dark sheet with a sparse thin thread; plunge-pool foam rafts are about 2 m across and gather at the foot.
