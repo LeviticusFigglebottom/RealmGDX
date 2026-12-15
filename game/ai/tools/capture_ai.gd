@@ -113,7 +113,7 @@ func _place(x: float, z: float, look: Vector2, pitch := -0.09) -> void:
 
 ## Frames the residents doing one of `activities` from the town-cross side (buildings ring the cross, so this looks at
 ## their fronts). `turn` swings the camera round them; the hero stands out of frame behind the camera.
-func _shoot_activity(activities: Variant, dist: float, height: float, name: String, turn := 0.0) -> void:
+func _shoot_activity(activities: Variant, dist: float, height: float, name: String, turn := 0.0, measure := true) -> void:
 	var d := _director()
 	var want: Array = activities if activities is Array else [activities]
 	var who: Array[ValleyResidents.Agent] = []
@@ -131,9 +131,18 @@ func _shoot_activity(activities: Variant, dist: float, height: float, name: Stri
 	var eye := centre + out * dist
 	var hero := eye + out * 4.0
 	_world().call("teleport_player", _actor(), _g(hero.x, hero.z, 0.4))
-	await _seconds(1.2)
-	await _free_cam(Vector3(eye.x, centre.y + height, eye.z), centre + Vector3(0.0, 0.85, 0.0), 52.0)
-	await _seconds(0.6)
+	await _seconds(1.8)
+	if measure:
+		# The people must be seen: walls, stalls and posts stand round the work spots. Only their own bodies are
+		# hidden for the measurement.
+		var rigs: Array = []
+		for a: ValleyResidents.Agent in who:
+			if a.rig != null:
+				rigs.append(a.rig)
+		await _clear_cam(centre, 1.7, dist, height, out, 52.0, rigs, 0.012, 0.3)
+	else:
+		await _free_cam(Vector3(eye.x, centre.y + height, eye.z), centre + Vector3(0.0, 0.85, 0.0), 52.0)
+		await _seconds(0.6)
 	await _save(name)
 	for a: ValleyResidents.Agent in who:
 		_note("%s is %s (%s) pose=%s holding=%s" % [a.speaker, a.activity, a.zone, String(a.pose_kind), String(a.held_r)])
@@ -156,8 +165,9 @@ func _free_cam(eye: Vector3, target: Vector3, fov := 55.0) -> void:
 ## distances. Rays to the subject's middle and top must meet no collision. The voxel trunks and canopies have no
 ## collision, so when `hide` is given the subject is also measured in the frame itself: the view is rendered with and
 ## without `hide` (only for the measurement) and the share of the frame that changes is the subject's visible area.
-## The first view showing at least `min_share` of the frame is taken, else the best one tried.
-func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref: Vector3, fov := 50.0, hide: Node3D = null, min_share := 0.012) -> bool:
+## The first view showing between `min_share` and `max_share` of the frame is taken (more is an animal that walked up
+## to the lens), else the best one tried.
+func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref: Vector3, fov := 50.0, hide: Variant = null, min_share := 0.012, max_share := 0.22) -> bool:
 	var space := (_lv as Node3D).get_world_3d().direct_space_state
 	var base := Vector3(pref.x, 0.0, pref.z)
 	base = base.normalized() if base.length() > 0.01 else Vector3.BACK
@@ -187,17 +197,18 @@ func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref:
 			await _free_cam(eye, aims[0], fov)
 			var share := await _subject_share(hide)
 			tried += 1
-			if share > best_share:
-				best_share = share
+			var score := share if share <= max_share else max_share - (share - max_share)
+			if score > best_share:
+				best_share = score
 				best_eye = eye
-			if share >= min_share:
+			if share >= min_share and share <= max_share:
 				_note("view: subject fills %.1f%% at %.0f deg, %.1f m (%d tried)" % [share * 100.0, rad_to_deg(ang), dist * scale_d, tried])
 				return true
 			if tried >= 24:
 				break
 	if best_eye != Vector3.INF:
 		await _free_cam(best_eye, aims[0], fov)
-		_note("view: best of %d tried, subject fills %.1f%%" % [tried, best_share * 100.0])
+		_note("view: best of %d tried (score %.1f%%)" % [tried, best_share * 100.0])
 		return false
 	var e0 := target + base * dist
 	e0.y = maxf(target.y + height, float(_world().call("ground_y_at", e0.x, e0.z)) + 0.9)
@@ -206,17 +217,23 @@ func _clear_cam(target: Vector3, sub_h: float, dist: float, height: float, pref:
 	return false
 
 
-## Share of the frame (0..1) that changes when `hide` is hidden: the part of the picture the subject (and its shadow)
-## takes up from the current camera. `hide` is shown again before this returns.
-func _subject_share(hide: Node3D) -> float:
+## Share of the frame (0..1) that changes when `hide` (a node or an array of nodes) is hidden: the part of the picture
+## the subject (and its shadow) takes up from the current camera. Everything is shown again before this returns.
+func _subject_share(hide: Variant) -> float:
+	var nodes: Array[Node3D] = []
+	for n_v: Variant in (hide as Array if hide is Array else [hide]):
+		if n_v is Node3D and is_instance_valid(n_v) and (n_v as Node3D).visible:
+			nodes.append(n_v as Node3D)
 	await _frames(2)
 	await RenderingServer.frame_post_draw
 	var a := root.get_texture().get_image()
-	hide.visible = false
+	for n in nodes:
+		n.visible = false
 	await _frames(2)
 	await RenderingServer.frame_post_draw
 	var b := root.get_texture().get_image()
-	hide.visible = true
+	for n in nodes:
+		n.visible = true
 	a.resize(192, 108, Image.INTERPOLATE_BILINEAR)
 	b.resize(192, 108, Image.INTERPOLATE_BILINEAR)
 	var changed := 0
@@ -286,8 +303,8 @@ func _run() -> void:
 
 	if _want("forge"):
 		await _place(14.0, 8.0, P.zone_origin("forge"))
-		await _set_hour(9.0)
-		await _shoot_activity("smith_hammering", 4.2, 1.6, "forge_0900_smith_at_the_anvil", 0.9)
+		await _set_hour(9.5)
+		await _shoot_activity("smith_hammering", 4.2, 1.6, "forge_0930_smith_at_the_anvil", 0.9)
 
 	if _want("market"):
 		await _place(-3.0, 9.0, Vector2(17.0, -4.0))
@@ -303,14 +320,14 @@ func _run() -> void:
 		await _set_hour(19.0)
 		await _seconds(1.5)
 		var drinking := ["inn_tables", "inn_bar"]
-		await _shoot_activity(drinking, 9.5, 3.4, "tavern_1900_benches", 0.25)
-		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", 1.1)
+		await _shoot_activity(drinking, 9.5, 3.4, "tavern_1900_benches", 0.25, false)
+		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", 1.1, false)
 
 	if _want("yard"):
 		var y := P.zone_origin("yard")
 		await _place(y.x - 9.0, y.y + 2.0, y)
 		await _set_hour(12.0)
-		await _shoot_activity(["yard"], 6.0, 1.7, "yard_1200_drilling_recruits", 0.5)
+		await _shoot_activity(["yard"], 6.0, 1.7, "yard_1200_drilling_recruits", 0.5, false)
 
 	if _want("shrine"):
 		var s := P.zone_origin("shrine")
@@ -339,7 +356,7 @@ func _run() -> void:
 			await _place(best.pos.x + 5.0, best.pos.z + 5.0, Vector2(best.pos.x, best.pos.z))
 			await _seconds(1.0)
 			var fwd := Vector3(sin(best.yaw), 0.0, cos(best.yaw))
-			await _free_cam(best.pos + fwd * 4.0 + Vector3(1.2, 1.6, 0.0), best.pos + Vector3(0, 1.1, 0), 55.0)
+			await _clear_cam(best.pos, 1.7, 4.2, 1.4, fwd.rotated(Vector3.UP, 0.3), 55.0, [best.rig], 0.02, 0.3)
 			await _save("night_0000_watch_with_lantern")
 
 	if _want("caption"):

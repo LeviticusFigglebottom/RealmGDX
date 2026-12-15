@@ -36,7 +36,7 @@ FUR_MULE = {"coat": ("#6b5646", "MATTE"), "back": ("#503f32", "MATTE"), "belly":
             "blanket": ("#6d3a30", "CLOTH"), "blanket_d": ("#54292a", "CLOTH")}
 FUR_RABBIT = {"coat": ("#85745f", "MATTE"), "back": ("#6a5b49", "MATTE"), "belly": ("#c0b49f", "MATTE"),
               "ear": ("#a48f7c", "MATTE"), "eye": ("#16120f", "MATTE"), "tail": ("#e4ded0", "MATTE"),
-              "nose": ("#4a3a33", "MATTE")}
+              "nose": ("#8a6a62", "MATTE")}
 FEATHER_SONG = {"back": ("#5d5343", "MATTE"), "wing": ("#463e33", "MATTE"), "breast": ("#a1603b", "MATTE"),
                 "belly": ("#c9bda6", "MATTE"), "beak": ("#3b3129", "STONE"), "eye": ("#0e0c0b", "MATTE"),
                 "foot": ("#4d3c2e", "MATTE")}
@@ -274,7 +274,7 @@ def rabbit():
         z = int(math.floor(c[0]))
         y = int(math.floor(c[1]))
         s.put(0, y - 1, z + 2, "nose")
-        hit = s.skin(0, y, z + 1, (1, 0, 0))
+        hit = s.skin(0, y, z, (1, 0, 0))                              # eyes on the sides, a row behind the cheek
         if hit:
             s.put(hit[0], hit[1], hit[2], "eye")
             s.put(-hit[0], hit[1], hit[2], "eye")
