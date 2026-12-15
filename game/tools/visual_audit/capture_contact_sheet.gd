@@ -171,6 +171,7 @@ func _set_hour(hour: int) -> void:
 	var c := _actor().global_position
 	var rig: Variant = _lv.get("atmosphere_rig")
 	if rig != null:
+		rig.call("set_hour", float(hour), true)
 		rig.call("apply_snapshot", snap, {"target_center": Vector3(c.x, c.y - 1.2, c.z), "volume_radius": 18.0, "volume_height": 13.0,
 			"apply_shader_globals": true, "precip_density_scale": 1.0})
 	await _frames(4)

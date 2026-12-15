@@ -45,6 +45,7 @@ const _LandscapeBuilderT := preload("res://scenes/valley/valley_landscape_builde
 const _FoliageScatterT := preload("res://world/foliage/organic_foliage_scatter.gd")
 const _PropMatsT := preload("res://world/foliage/organic_prop_materials.gd")
 const _GraphicsQualityT := preload("res://polish/graphics_quality.gd")
+const _VoxelOverworldT := preload("res://world/grammar/voxel_overworld.gd")
 
 const SURFACE_STREAM_BIOMES := [
 	"temperate_meadow",
@@ -89,6 +90,13 @@ var shrines: Array[Vector3] = []
 var mill_wheel: Node3D = null
 var foliage_scatter: OrganicFoliageScatter = null
 var foliage_stats: Dictionary = {}
+
+## world.terrain_mode (docs/VOXEL_WORLD_OVERHAUL_SPEC.md 4.3): "voxel" (default) or "organic" (the old smooth
+## heightfield, kept until the World gates pass). Resolved per build from opts.terrain_mode, then the command
+## line (`-- terrain_mode=organic`), then `default_terrain_mode` (the host pref row sets this).
+static var default_terrain_mode := "voxel"
+var terrain_mode := "voxel"
+var overworld: _VoxelOverworldT = null
 
 ## Legacy Compatibility Fields (preserved 100% for LivingValley, Stations, Waystones & Tests)
 var volume: VoxelVolume
@@ -226,7 +234,9 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	volume.create(Vector3i(16, 16, 16))
 
 	# 2. Prepare continuous deterministic 512 m x 512 m sculpted heightfield, hydrology, splines & landmarks!
+	terrain_mode = resolve_terrain_mode(opts)
 	landscape = _LandscapeBuilderT.new()
+	landscape.terrain_mode = terrain_mode
 	landscape.prepare(world_seed_val, biome_id)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
@@ -248,13 +258,19 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		_terrain_root = Node3D.new()
 		_terrain_root.name = "ValleyTerrain"
 		add_child(_terrain_root)
-		var terr_info := landscape.build_terrain_chunks(_terrain_root)
-		shared_terrain_mat = terr_info.get("material", null) as Material
-
 		_vista_root = Node3D.new()
 		_vista_root.name = "ValleyMountainVista"
 		add_child(_vista_root)
-		landscape.build_mountain_vista_skirt(_vista_root, shared_terrain_mat)
+		if terrain_mode == "voxel":
+			overworld = _VoxelOverworldT.new()
+			overworld.name = "VoxelOverworld"
+			overworld.focus_fn = _overworld_focus_points
+			_terrain_root.add_child(overworld)
+			overworld.build(landscape, landscape.voxel_field, {"seed": world_seed_val})
+		else:
+			var terr_info := landscape.build_terrain_chunks(_terrain_root)
+			shared_terrain_mat = terr_info.get("material", null) as Material
+			landscape.build_mountain_vista_skirt(_vista_root, shared_terrain_mat)
 
 		_water_root = Node3D.new()
 		_water_root.name = "ValleyRiverWater"
@@ -279,7 +295,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	npc_spawns = landscape.npc_spawns.duplicate()
 
 	# 6. Populate GPU-instanced OrganicFoliageScatter across the entire 512 m x 512 m valley (<= 13 draw calls!).
-	if build_visuals_enabled:
+	if build_visuals_enabled and terrain_mode != "voxel":
 		_foliage_root = Node3D.new()
 		_foliage_root.name = "ValleyOrganicFoliage"
 		add_child(_foliage_root)
@@ -377,6 +393,7 @@ func _clear_roots() -> void:
 	_dungeon_root = null
 	mill_wheel = null
 	foliage_scatter = null
+	overworld = null
 	if terrain_streamer != null:
 		terrain_streamer.clear()
 		terrain_streamer = null
@@ -389,6 +406,29 @@ func _clear_roots() -> void:
 		if is_instance_valid(a) and not a.is_queued_for_deletion():
 			alive.append(a)
 	players = alive
+
+
+## Picks the terrain mode for a build: opts, then a `terrain_mode=<value>` user argument, then the default.
+static func resolve_terrain_mode(opts: Dictionary = {}) -> String:
+	var mode := default_terrain_mode
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("terrain_mode="):
+			mode = a.substr(13)
+		elif a.begins_with("--terrain-mode="):
+			mode = a.substr(15)
+	mode = String(opts.get("terrain_mode", mode))
+	return "organic" if mode == "organic" else "voxel"
+
+
+## Camera positions the voxel overworld switches detail around: one per local player (never a singleton).
+func _overworld_focus_points() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for a in players:
+		if is_instance_valid(a):
+			var vp := a.get_viewport()
+			var cam := vp.get_camera_3d() if vp != null else null
+			out.append(cam.global_position if cam != null else a.global_position)
+	return out
 
 
 # ===================================================================== Ground Table, Anchors & Public Spatial API

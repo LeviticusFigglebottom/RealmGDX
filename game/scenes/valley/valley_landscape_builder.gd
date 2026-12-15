@@ -22,6 +22,7 @@ extends RefCounted
 
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const _FoliageScatter := preload("res://world/foliage/organic_foliage_scatter.gd")
+const _VoxelFieldT := preload("res://world/grammar/voxel_terrain_field.gd")
 
 const PLAYABLE_HALF_EXTENT := 256.0
 const PLAYABLE_SIZE := 512.0
@@ -56,6 +57,11 @@ var road_kind_grid := PackedByteArray()  # 0=none, 1=cobble highroad, 2=dirt lan
 
 var min_height: float = 0.0
 var max_height: float = 0.0
+
+## world.terrain_mode: "voxel" builds `voxel_field` (0.25 m terraces) and every ground query answers from it,
+## so props, NPCs and collision all stand on the voxel ground. "organic" is the old smooth heightfield.
+var terrain_mode := "organic"
+var voxel_field: _VoxelFieldT = null
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
 var river_spline := PackedVector2Array()
@@ -366,6 +372,12 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow") -> void
 
 	_build_splines_and_buckets()
 	_precompute_terrain_grid()
+	voxel_field = null
+	if terrain_mode == "voxel":
+		voxel_field = _VoxelFieldT.new()
+		voxel_field.build(self, seed_val)
+		min_height = minf(min_height, voxel_field.min_h)
+		max_height = maxf(max_height, voxel_field.max_h)
 	_populate_landmarks_and_anchors()
 
 
@@ -784,6 +796,8 @@ func sample_vista_height(x: float, z: float) -> float:
 
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
+	if voxel_field != null:
+		return voxel_field.height_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)
@@ -1288,21 +1302,29 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	body.collision_mask = 0
 
 	var shape := HeightMapShape3D.new()
-	shape.map_width = GRID_VERTS
-	shape.map_depth = GRID_VERTS
-	# Use uniform scale (CELL_SIZE, CELL_SIZE, CELL_SIZE) with heights / CELL_SIZE so GodotPhysics & Jolt
+	var col_cell := CELL_SIZE
+	var src := height_grid
+	var side := GRID_VERTS
+	if voxel_field != null:
+		# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall.
+		col_cell = 0.5
+		side = 1025
+		src = voxel_field.collision_heights()
+	shape.map_width = side
+	shape.map_depth = side
+	# Use uniform scale (col_cell, col_cell, col_cell) with heights / col_cell so GodotPhysics & Jolt
 	# never complain about non-uniform scale on CollisionShape3D while preserving exact world heights!
 	var scaled_h := PackedFloat32Array()
-	scaled_h.resize(height_grid.size())
-	var inv_s := 1.0 / CELL_SIZE
-	for i in height_grid.size():
-		scaled_h[i] = height_grid[i] * inv_s
+	scaled_h.resize(src.size())
+	var inv_s := 1.0 / col_cell
+	for i in src.size():
+		scaled_h[i] = src[i] * inv_s
 	shape.map_data = scaled_h
 
 	var cs := CollisionShape3D.new()
 	cs.name = "ValleyHeightMapShape"
 	cs.shape = shape
-	cs.scale = Vector3(CELL_SIZE, CELL_SIZE, CELL_SIZE)
+	cs.scale = Vector3(col_cell, col_cell, col_cell)
 	body.add_child(cs)
 
 	# Perimeter boundary walls around [-256, +256]^2 so players stay smoothly inside the playable valley.
