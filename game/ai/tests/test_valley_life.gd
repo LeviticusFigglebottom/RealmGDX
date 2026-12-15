@@ -186,13 +186,16 @@ func _run() -> void:
 	for a: ValleyResidents.Agent in d.residents.agents:
 		if a.rig != null:
 			rigs += 1
-			var meshes := a.rig.find_children("*", "MeshInstance3D", true, false).size()
-			var props := (1 if a.held_r != &"" else 0) + (1 if a.held_l != &"" else 0)
-			if meshes - props != 1 or a.rig.body_mesh.mesh.get_surface_count() < 1 or a.rig.body_mesh.mesh.get_surface_count() > 2:
+			# The rig keeps hidden per-bone source meshes for its bake; what is DRAWN is its skin list.
+			var drawn_n := 0
+			for sk: MeshInstance3D in a.rig.skins:
+				if sk.visible:
+					drawn_n += 1
+			if drawn_n != 1 or a.rig.body_mesh.mesh.get_surface_count() != 1 or not a.rig.is_in_group(VoxelRig.GROUP):
 				multi += 1
 	var shadow_n := int(d.residents.counts.get("shadow", 0))
 	_gate("LIFE-07", rigs >= 10 and multi == 0 and shadow_n <= ValleyResidents.SHADOW_CASTERS,
-		"A drawn resident is one skinned mesh; at most %d cast shadows" % ValleyResidents.SHADOW_CASTERS,
+		"A drawn resident is one skinned draw in the VoxelRig group; at most %d cast shadows" % ValleyResidents.SHADOW_CASTERS,
 		"rigs=%d not_single=%d shadow_casters=%d drawn_meshes=%d counts=%s" % [rigs, multi, shadow_n, d.drawn_mesh_count(), str(d.residents.counts)])
 
 	# ---- captions: never two at once, never a role id ----

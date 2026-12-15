@@ -187,6 +187,41 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"upper_arm_r", Vector3(-40.0, 18.0, -6.0))
 			_put(p, &"lower_arm_r", Vector3(-84.0 + 5.0 * sin(t * 7.0), 0.0, 0.0))
 			_plus(p, &"head", Vector3(20.0 - 20.0 * _pulse(fposmod(t, 6.0) / 6.0, 0.6, 0.95), 0.0, 0.0))
+		&"warm_hands":
+			# Standing at a fire: both palms out and low, a slow rub now and then, weight shifting.
+			var rub := _pulse(fposmod(t, 6.0) / 6.0, 0.55, 0.85) * sin(t * 9.0)
+			_put(p, &"upper_arm_r", Vector3(-52.0 + 3.0 * rub, 14.0, -4.0))
+			_put(p, &"lower_arm_r", Vector3(-22.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-52.0 - 3.0 * rub, -14.0, 4.0))
+			_put(p, &"lower_arm_l", Vector3(-22.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(9.0, 0.0, 2.0 * sin(t * 0.5)))
+			_plus(p, &"head", Vector3(12.0, 8.0 * sin(t * 0.23), 0.0))
+		&"crouch_fire":
+			# One knee down by the fire, a hand out to it, the other on the raised knee.
+			p[&"hips_offset"] = Vector3(0.0, -leg_drop_m * 0.86, 0.0)
+			_put(p, &"upper_leg_r", Vector3(6.0, 0.0, -3.0))
+			_put(p, &"lower_leg_r", Vector3(92.0, 0.0, 0.0))
+			_put(p, &"foot_r", Vector3(40.0, 0.0, 0.0))
+			_put(p, &"upper_leg_l", Vector3(-84.0, 0.0, 4.0))
+			_put(p, &"lower_leg_l", Vector3(86.0, 0.0, 0.0))
+			_put(p, &"foot_l", Vector3(0.0, 0.0, 0.0))
+			_put(p, &"upper_arm_r", Vector3(-58.0 + 4.0 * sin(t * 0.9), 6.0, -4.0))
+			_put(p, &"lower_arm_r", Vector3(-16.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-46.0, -8.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-58.0, 0.0, 0.0))
+			_put(p, &"torso", Vector3(14.0 + 2.0 * sin(t * 0.7), 0.0, 0.0))
+			_plus(p, &"head", Vector3(8.0, 10.0 * sin(t * 0.31), 0.0))
+		&"lean_rest":
+			# Weight on one leg beside a milestone, arms folded, looking up and down the road.
+			_put(p, &"upper_leg_l", Vector3(-10.0, 0.0, 5.0))
+			_put(p, &"lower_leg_l", Vector3(20.0, 0.0, 0.0))
+			_put(p, &"upper_arm_r", Vector3(-34.0, 30.0, -6.0))
+			_put(p, &"lower_arm_r", Vector3(-98.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-30.0, -30.0, 6.0))
+			_put(p, &"lower_arm_l", Vector3(-92.0, 0.0, 0.0))
+			_plus(p, &"hips", Vector3(0.0, 0.0, -4.0))
+			_plus(p, &"torso", Vector3(-3.0 + 1.5 * sin(t * 0.8), 0.0, 5.0))
+			_plus(p, &"head", Vector3(0.0, 34.0 * sin(t * 0.28), 0.0))
 		&"run_play":
 			_plus(p, &"upper_arm_r", Vector3(0.0, 0.0, -18.0))
 			_plus(p, &"upper_arm_l", Vector3(0.0, 0.0, 18.0))
@@ -198,4 +233,4 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 static func is_known(kind: StringName) -> bool:
 	return kind in [&"hammer", &"quench", &"stoke", &"sweep", &"sit_drink", &"stand_drink", &"sit_give", &"carry",
 		&"idle_look", &"hawk", &"pack", &"kneel", &"tend", &"hoe", &"drill", &"guard", &"patrol", &"lantern", &"talk",
-		&"tally", &"run_play", &"sit", &""]
+		&"tally", &"run_play", &"sit", &"warm_hands", &"crouch_fire", &"lean_rest", &""]

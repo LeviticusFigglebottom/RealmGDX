@@ -2,8 +2,12 @@ class_name RoadTraffic
 extends Node3D
 ## People and carts on the valley's six roads (AI spec 3, data/ai/road_traffic.json). Every group rides a slot on its
 ## road; the slot's place is a pure function of the valley time, so traffic is the same on every run of a seed and
-## exists whether or not anybody is drawn (tier C). Groups inside the spawn ring are drawn: a walker is one CrowdRig
-## draw call, every cart in the valley is one MultiMesh draw call and every mule another.
+## exists whether or not anybody is drawn (tier C). Groups inside the spawn ring are drawn: a walker is one rig draw
+## call; carts, their wheels and each mule pose frame are voxel models (AiVoxelModels), one MultiMesh each.
+##
+## Wayside stops: a walker passing one of World's roadside vignettes may leave the road for it: stand or crouch at a
+## campfire, kneel at a shrine, lean by a milestone, read a signpost. The group's slot waits for it (s_offset), so
+## the conveyor stays a function of time plus what each group has lost to players and stops.
 ##
 ## Decisions recorded in AI_BEHAVIOR_AUDIT_SPEC.md (D-12..D-15): groups ping-pong along the road instead of handing
 ## over at the map edge; one cart per arterial road (3 carts, cap 4); the switchback is cut 80 m short of the bandit
@@ -14,6 +18,16 @@ const TOWN_START_M := 30.0
 const ROAD_END_MARGIN_M := 12.0
 const TIER_A_M := 40.0
 const SHADOW_CASTERS := 1
+const WHEEL_RADIUS_M := 0.5
+const CART_BEHIND_M := 2.1          # cart origin (axle) behind the mule in its shafts
+const STOP_BLEND_S := 2.2           # walking off the road to the spot, and back
+## Per stop kind: who may stop, the chance per pass, how long (real seconds), and the pose of each person.
+const STOP_KINDS := {
+	"campfire": {"chance": 0.6, "dwell": [30.0, 55.0], "poses": [&"warm_hands", &"crouch_fire"]},
+	"shrine": {"chance": 0.4, "pilgrim_chance": 1.0, "dwell": [20.0, 40.0], "poses": [&"kneel", &"kneel", &"idle_look"]},
+	"milestone": {"chance": 0.4, "dwell": [12.0, 24.0], "poses": [&"lean_rest", &"idle_look"]},
+	"signpost": {"chance": 0.35, "dwell": [8.0, 14.0], "poses": [&"idle_look", &"talk"]},
+}
 const GROUP_WEIGHTS := {
 	"arterial": [["traveller", 5], ["mule_train", 2], ["pilgrim", 2], ["hunter", 1]],
 	"lane": [["traveller", 5], ["pilgrim", 1], ["hunter", 2]],
@@ -52,6 +66,12 @@ class Group extends RefCounted:
 	var dist := INF
 	var t := 0.0
 	var pose_accum := 0.0
+	var travel := 0.0          # metres rolled (wheel turn, mule stride)
+	var stop_i := -1           # index into the road's stops while at one
+	var stop_t := 0.0
+	var stop_dwell := 0.0
+	var last_stop := -1        # the stop just passed or used (one decision per pass)
+	var stop_n := 0
 
 
 var world: Object = null
@@ -63,7 +83,9 @@ var culture: StringName = &"hearthfolk"
 var bandits_cleared := false
 var groups: Array[Group] = []
 var roads: Dictionary = {}      # id -> {pts: PackedVector2Array, cum: PackedFloat32Array, s0, s1, klass}
-var counts := {"groups": 0, "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0}
+var counts := {"groups": 0, "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
+var stops: Dictionary = {}      # road id -> [{kind, s, pos: Vector3, yaw, spots: [{pos, yaw}], busy: group id or 0, id}]
+var stops_made := 0
 var keep_out: Array = []        # [{c: Vector2, r: float, road: String}] for tests
 
 var _doc: Dictionary = {}
@@ -76,7 +98,9 @@ var _cart_slow := 8.0
 var _cart_stop := 4.0
 var _aside_m := 1.2
 var _cart_mm: MultiMeshInstance3D = null
-var _mule_mm: MultiMeshInstance3D = null
+var _wheel_mm: MultiMeshInstance3D = null
+var _mule_mm: Dictionary = {}   # model frame -> MultiMeshInstance3D
+var _mule_n: Dictionary = {}
 var _rig_root: Node3D = null
 var _mat: Material = null
 var _glow: Material = null
@@ -111,12 +135,16 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	_build_roads(opts.get("road_splines", {}) as Dictionary)
 	_build_groups()
+	_build_stops(opts.get("vignettes", null))
 	if visuals:
 		_rig_root = Node3D.new()
 		_rig_root.name = "RoadPeople"
 		add_child(_rig_root)
-		_cart_mm = _make_mm("Carts", _cart_mesh(), 8, true)
-		_mule_mm = _make_mm("Mules", _mule_mesh(), 16, false)
+		_cart_mm = _make_mm("Carts", "cart_body", 8, true)
+		_wheel_mm = _make_mm("CartWheels", "cart_wheel", 16, false)
+		for f: String in ["mule_stand", "mule_walk_a", "mule_walk_b", "mule_pack_stand", "mule_pack_walk_a", "mule_pack_walk_b"]:
+			_mule_mm[f] = _make_mm("Mules_" + f, f, 16, f.begins_with("mule_pack"))
+			_mule_n[f] = 0
 	_time_s = clock.minute_f() * 60.0 / maxf(clock.time_scale, 0.001) if clock != null else 0.0
 	tick(0.0, [])
 
@@ -134,7 +162,9 @@ func teardown() -> void:
 		remove_child(c)
 		c.free()
 	_cart_mm = null
-	_mule_mm = null
+	_wheel_mm = null
+	_mule_mm.clear()
+	stops.clear()
 	_rig_root = null
 	world = null
 	_mat = null
@@ -146,76 +176,11 @@ func _exit_tree() -> void:
 	teardown()
 
 
-func _make_mm(n: String, mesh: Mesh, cap: int, shadow: bool) -> MultiMeshInstance3D:
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = mesh
-	mm.instance_count = cap
-	mm.visible_instance_count = 0
-	var mi := MultiMeshInstance3D.new()
-	mi.name = n
-	mi.multimesh = mm
-	mi.material_override = AiProps.material()
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func _make_mm(n: String, model: String, cap: int, shadow: bool) -> MultiMeshInstance3D:
+	var mi := AiVoxelModels.make_multimesh(n, model, cap, shadow)
 	mi.custom_aabb = AABB(Vector3(-300, -40, -300), Vector3(600, 120, 600))
 	add_child(mi)
 	return mi
-
-
-static func _cart_mesh() -> ArrayMesh:
-	# A covered trade wagon on the voxel grid: bed, sides, four wheels, hoops and a linen tilt. Origin: axle centre on the ground, +z forward.
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var wood := AiProps.WOOD
-	var dark := AiProps.WOOD_DARK
-	var linen := Color(0.80, 0.75, 0.62)
-	AiProps.add_box(st, Vector3(0, 13, 0), Vector3(26, 2, 50), wood)
-	AiProps.add_box(st, Vector3(-12.5, 18, 0), Vector3(1, 8, 50), dark)
-	AiProps.add_box(st, Vector3(12.5, 18, 0), Vector3(1, 8, 50), dark)
-	AiProps.add_box(st, Vector3(0, 18, -24.5), Vector3(24, 8, 1), dark)
-	AiProps.add_box(st, Vector3(0, 16, 24.5), Vector3(24, 4, 1), dark)
-	for wz: float in [-15.0, 15.0]:
-		for wx: float in [-15.0, 15.0]:
-			AiProps.add_box(st, Vector3(wx, 8, wz), Vector3(2, 16, 6), dark)
-			AiProps.add_box(st, Vector3(wx, 8, wz), Vector3(2, 6, 16), dark)
-			AiProps.add_box(st, Vector3(wx, 8, wz), Vector3(2.5, 11, 11), wood)
-			AiProps.add_box(st, Vector3(wx * 1.05, 8, wz), Vector3(1, 3, 3), AiProps.IRON)
-	# The tilt: stepped linen arch.
-	AiProps.add_box(st, Vector3(-11, 27, -2), Vector3(2, 10, 40), linen)
-	AiProps.add_box(st, Vector3(11, 27, -2), Vector3(2, 10, 40), linen)
-	AiProps.add_box(st, Vector3(-8, 34, -2), Vector3(6, 4, 40), linen)
-	AiProps.add_box(st, Vector3(8, 34, -2), Vector3(6, 4, 40), linen)
-	AiProps.add_box(st, Vector3(0, 37, -2), Vector3(12, 2, 40), linen)
-	# Shafts to the mule.
-	AiProps.add_box(st, Vector3(-6, 12, 38), Vector3(1, 1, 28), wood)
-	AiProps.add_box(st, Vector3(6, 12, 38), Vector3(1, 1, 28), wood)
-	# Cargo seen under the tilt.
-	AiProps.add_box(st, Vector3(-4, 18, 12), Vector3(8, 8, 8), AiProps.WOOD_PALE)
-	AiProps.add_box(st, Vector3(5, 17, 2), Vector3(7, 6, 9), AiProps.CLOTH)
-	return st.commit()
-
-
-static func _mule_mesh() -> ArrayMesh:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var coat := Color(0.36, 0.29, 0.23)
-	var dark := Color(0.22, 0.17, 0.14)
-	var muzzle := Color(0.62, 0.56, 0.48)
-	AiProps.add_box(st, Vector3(0, 17, 0), Vector3(7, 8, 20), coat)
-	for lz: float in [-8.0, 8.0]:
-		for lx: float in [-2.5, 2.5]:
-			AiProps.add_box(st, Vector3(lx, 6.5, lz), Vector3(2, 13, 2), dark)
-	AiProps.add_box(st, Vector3(0, 22, 11), Vector3(4, 9, 5), coat)
-	AiProps.add_box(st, Vector3(0, 26, 15), Vector3(4, 5, 8), coat)
-	AiProps.add_box(st, Vector3(0, 24.5, 19.5), Vector3(3, 3, 2), muzzle)
-	AiProps.add_box(st, Vector3(-1.5, 30.5, 12.5), Vector3(1, 4, 1), dark)
-	AiProps.add_box(st, Vector3(1.5, 30.5, 12.5), Vector3(1, 4, 1), dark)
-	AiProps.add_box(st, Vector3(0, 16, -10.5), Vector3(1, 7, 1), dark)
-	# Pack saddle and two panniers.
-	AiProps.add_box(st, Vector3(0, 21.5, -1), Vector3(8, 1, 9), AiProps.LEATHER)
-	AiProps.add_box(st, Vector3(-5, 17, -1), Vector3(3, 6, 8), AiProps.CLOTH)
-	AiProps.add_box(st, Vector3(5, 17, -1), Vector3(3, 6, 8), AiProps.CLOTH)
-	return st.commit()
 
 
 # ------------------------------------------------------------------ roads and slots
@@ -265,6 +230,156 @@ func _build_roads(given: Dictionary) -> void:
 		if s1 - s0 < 20.0:
 			continue
 		roads[id] = {"pts": pts, "cum": cum, "s0": s0, "s1": s1, "klass": String(r["class"]), "len": total}
+
+
+## The wayside stops on each road, from World's vignette anchors (WorldGrammar.get_vignette_anchors, contract W-1)
+## or a test's own list. A stop's place along the road is the nearest point of the road line to the vignette.
+func _build_stops(given: Variant) -> void:
+	var anchors: Array = []
+	if given is Array:
+		anchors = given as Array
+	elif world != null:
+		var ls: Variant = world.get(&"landscape")
+		var plan: Variant = (ls as Object).get(&"site_plan") if ls != null else null
+		var grammar: Variant = (plan as Object).get(&"grammar") if plan != null else null
+		if grammar != null and (grammar as Object).has_method(&"get_vignette_anchors"):
+			anchors = (grammar as Object).call(&"get_vignette_anchors") as Array
+		if ls != null:
+			var lm: Dictionary = (ls as Object).get(&"landmarks") as Dictionary
+			if lm.has("wayside_shrine"):
+				var sp: Vector3 = lm["wayside_shrine"]
+				var have := false
+				for a_v: Variant in anchors:
+					var ap: Vector3 = (a_v as Dictionary)["pos"]
+					if String((a_v as Dictionary).get("type", "")) in ["shrine", "wayside_shrine"] and ap.distance_to(sp) < 12.0:
+						have = true
+				if not have:
+					anchors = anchors.duplicate()
+					anchors.append({"id": "wayside_shrine", "type": "shrine", "pos": sp, "yaw": INF})
+	var sid := 0
+	for a_v: Variant in anchors:
+		var a := a_v as Dictionary
+		var kind := ""
+		match String(a.get("type", "")):
+			"campfire", "roadside_campfire", "cart_rest": kind = "campfire"
+			"shrine", "wayside_shrine": kind = "shrine"
+			"milestone": kind = "milestone"
+			"junction_signpost": kind = "signpost"
+		if kind == "" or (kind == "campfire" and a.get("fire", null) == null and String(a.get("type", "")) != "campfire"):
+			continue
+		var ap: Vector3 = a["pos"]
+		var a2 := Vector2(ap.x, ap.z)
+		# The nearest road (the anchor names one, but a junction's vignette may sit nearer another).
+		var best_road := ""
+		var best_s := 0.0
+		var best_d := 14.0
+		for rid: String in roads.keys():
+			var r: Dictionary = roads[rid]
+			var pts: PackedVector2Array = r["pts"]
+			var cum: PackedFloat32Array = r["cum"]
+			for i in range(1, pts.size()):
+				var q := Geometry2D.get_closest_point_to_segment(a2, pts[i - 1], pts[i])
+				var d := q.distance_to(a2)
+				var sq := cum[i - 1] + q.distance_to(pts[i - 1])
+				if d < best_d and sq > float(r["s0"]) + 3.0 and sq < float(r["s1"]) - 3.0:
+					best_d = d
+					best_road = rid
+					best_s = sq
+		if best_road == "":
+			continue
+		var rp := road_point(best_road, best_s)
+		var to_road := (rp["p"] as Vector2) - a2
+		var fwd2 := to_road.normalized() if to_road.length() > 0.2 else Vector2(0, 1)
+		var fwd := Vector3(fwd2.x, 0.0, fwd2.y)             # from the vignette toward the road
+		var right := Vector3(fwd.z, 0.0, -fwd.x)
+		var face_in := atan2(-fwd.x, -fwd.z)               # looking at the vignette from the road side
+		var spots: Array = []
+		match kind:
+			"campfire":
+				var fire: Vector3 = a["fire"] if a.get("fire", null) is Vector3 else ap
+				for off: Vector2 in [Vector2(0.55, 1.75), Vector2(-0.95, 1.5)]:
+					var sp := fire + right * off.x + fwd * off.y
+					spots.append({"pos": sp, "yaw": atan2(fire.x - sp.x, fire.z - sp.z)})
+			"shrine":
+				for off: Vector2 in [Vector2(0.0, 1.25), Vector2(0.8, 1.55), Vector2(-0.9, 2.0)]:
+					var sp := ap + right * off.x + fwd * off.y
+					spots.append({"pos": sp, "yaw": atan2(ap.x - sp.x, ap.z - sp.z)})
+			"milestone":
+				spots.append({"pos": ap + right * 0.62 + fwd * 0.1, "yaw": atan2(fwd.x, fwd.z) + 0.35})
+				spots.append({"pos": ap - right * 0.9 + fwd * 0.7, "yaw": atan2(fwd.x, fwd.z) - 0.6})
+			"signpost":
+				spots.append({"pos": ap + fwd * 1.0 + right * 0.3, "yaw": face_in})
+				spots.append({"pos": ap + fwd * 1.3 - right * 0.6, "yaw": face_in + 0.5})
+		for sp_d: Dictionary in spots:
+			var sp: Vector3 = sp_d["pos"]
+			sp.y = _ground(sp.x, sp.z)
+			sp_d["pos"] = sp
+		sid += 1
+		if not stops.has(best_road):
+			stops[best_road] = []
+		(stops[best_road] as Array).append({"kind": kind, "s": best_s, "pos": ap, "spots": spots, "busy": 0, "id": sid, "anchor": String(a.get("id", ""))})
+
+
+## Starts and ends wayside stops for a group on foot.
+func _tick_stop(g: Group, dt: float, minute: float) -> void:
+	var list: Array = stops.get(g.road, []) as Array
+	if g.stop_i >= 0:
+		g.stop_t += dt
+		if g.stop_t >= g.stop_dwell or g.stop_i >= list.size():
+			_end_stop(g)
+		return
+	if g.is_cart or g.mules > 0 or list.is_empty():
+		return
+	for i in list.size():
+		var st: Dictionary = list[i]
+		var d := absf(g.s - float(st["s"]))
+		if g.last_stop == i:
+			if d > 8.0:
+				g.last_stop = -1
+			continue
+		if d > maxf(1.0, g.speed * dt * 1.5) or int(st["busy"]) != 0:
+			continue
+		g.last_stop = i
+		g.stop_n += 1
+		var k: Dictionary = STOP_KINDS[String(st["kind"])]
+		var chance := float(k["chance"])
+		if g.type == "pilgrim" and k.has("pilgrim_chance"):
+			chance = float(k["pilgrim_chance"])
+		if String(st["kind"]) == "campfire" and (minute >= 17.0 * 60.0 or minute < 8.0 * 60.0):
+			chance = 0.9                               # a fire draws people in the cold hours
+		if not RealmRng.draw_chance(world_seed, g.id, RealmRng.STREAM_TRV_ENCOUNTER, 100 + g.stop_n, i, chance):
+			continue
+		var dw: Array = k["dwell"]
+		g.stop_i = i
+		g.stop_t = 0.0
+		g.stop_dwell = RealmRng.draw_float_range(world_seed, g.id, RealmRng.STREAM_TRV_ENCOUNTER, 100 + g.stop_n, i + 64, float(dw[0]), float(dw[1]))
+		st["busy"] = g.id
+		stops_made += 1
+		return
+
+
+func _end_stop(g: Group) -> void:
+	var list: Array = stops.get(g.road, []) as Array
+	if g.stop_i >= 0 and g.stop_i < list.size():
+		(list[g.stop_i] as Dictionary)["busy"] = 0
+	g.stop_i = -1
+	g.stop_t = 0.0
+
+
+## 0 on the road .. 1 at the spot.
+func _stop_blend(g: Group) -> float:
+	if g.stop_i < 0:
+		return 0.0
+	return smoothstep(0.0, 1.0, minf(g.stop_t, g.stop_dwell - g.stop_t) / STOP_BLEND_S)
+
+
+## What a test or a capture needs to find a stop: [{road, kind, pos, s, busy}].
+func stop_roster() -> Array:
+	var out: Array = []
+	for rid: String in stops.keys():
+		for st: Dictionary in (stops[rid] as Array):
+			out.append({"road": rid, "kind": st["kind"], "pos": st["pos"], "s": st["s"], "busy": st["busy"], "anchor": st["anchor"]})
+	return out
 
 
 func road_point(id: String, s: float) -> Dictionary:
@@ -362,7 +477,9 @@ func tick(dt: float, players: Array) -> void:
 	var minute := clock.minute_f()
 	var share := moving_share(minute)
 	var night := clock.is_night()
-	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0}
+	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
+	for f: String in _mule_n.keys():
+		_mule_n[f] = 0
 	var carts := 0
 	var mules := 0
 	var people := 0
@@ -374,10 +491,15 @@ func tick(dt: float, players: Array) -> void:
 		if not g.moving:
 			c["camped"] += 1
 			g.dist = INF
+			if g.stop_i >= 0:
+				_end_stop(g)
 			_set_drawn(g, false)
 			continue
 		c["moving"] += 1
 		_place(g, dt, players)
+		_tick_stop(g, dt, minute)
+		if g.stop_i >= 0:
+			c["stopped"] += 1
 		order.append(g)
 	order.sort_custom(func(a: Group, b: Group) -> bool: return a.dist < b.dist)
 	for g: Group in order:
@@ -395,23 +517,41 @@ func tick(dt: float, players: Array) -> void:
 			shadows += 1
 		var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
 		if g.is_cart and carts < 8:
-			var cart_pos := g.pos - fwd * 3.4
+			var cart_pos := g.pos - fwd * CART_BEHIND_M
 			cart_pos.y = _ground(cart_pos.x, cart_pos.z)
-			_cart_mm.multimesh.set_instance_transform(carts, Transform3D(Basis(Vector3.UP, g.yaw), cart_pos))
+			var cb := Basis(Vector3.UP, g.yaw)
+			_cart_mm.multimesh.set_instance_transform(carts, Transform3D(cb, cart_pos))
+			# Two wheels on the axle; wheel turn = distance rolled / wheel radius.
+			var roll := Basis(Vector3.RIGHT, g.travel / WHEEL_RADIUS_M)
+			for side in 2:
+				var hub := Vector3((13.0 if side == 0 else -13.0) / 16.0, WHEEL_RADIUS_M, -0.5 / 16.0)
+				_wheel_mm.multimesh.set_instance_transform(carts * 2 + side, Transform3D(cb * roll, cart_pos + cb * hub))
 			carts += 1
 		for m in g.mules:
 			if mules >= 16:
 				break
 			var back := 0.0 if g.is_cart else 1.8 + 2.6 * float(m)
 			var mp := g.pos - fwd * back
-			mp.y = _ground(mp.x, mp.z) + absf(sin(g.t * 5.0 + float(m))) * 0.015 * g.slow
-			_mule_mm.multimesh.set_instance_transform(mules, Transform3D(Basis(Vector3.UP, g.yaw), mp))
+			mp.y = _ground(mp.x, mp.z)
+			# Two walk frames a stride (1.1 m); standing when the group has stopped for somebody.
+			var frame := "stand"
+			if g.slow > 0.08:
+				frame = "walk_a" if fmod(g.travel / 1.1 + float(m) * 0.5, 1.0) < 0.5 else "walk_b"
+			var key := ("mule_" if g.is_cart else "mule_pack_") + frame
+			var k := int(_mule_n[key])
+			if k < 16:
+				(_mule_mm[key] as MultiMeshInstance3D).multimesh.set_instance_transform(k, Transform3D(Basis(Vector3.UP, g.yaw), mp))
+				_mule_n[key] = k + 1
 			mules += 1
 	if visuals and _cart_mm != null:
 		_cart_mm.multimesh.visible_instance_count = carts
 		_cart_mm.visible = carts > 0
-		_mule_mm.multimesh.visible_instance_count = mules
-		_mule_mm.visible = mules > 0
+		_wheel_mm.multimesh.visible_instance_count = carts * 2
+		_wheel_mm.visible = carts > 0
+		for f: String in _mule_mm.keys():
+			var mmi := _mule_mm[f] as MultiMeshInstance3D
+			mmi.multimesh.visible_instance_count = int(_mule_n[f])
+			mmi.visible = int(_mule_n[f]) > 0
 	c["drawn_people"] = people
 	c["drawn_carts"] = carts
 	c["drawn_mules"] = mules
@@ -434,6 +574,10 @@ func _place(g: Group, dt: float, players: Array) -> void:
 	var base := (float(g.slot) + g.phase * 0.6) / n * span * 2.0 + (span if g.dir == 1 else 0.0)
 	if g.slow < 1.0:
 		g.s_offset += g.speed * (1.0 - g.slow) * dt
+	if g.stop_i >= 0:
+		g.s_offset += g.speed * g.slow * dt          # the slot waits while its people are at a wayside stop
+	else:
+		g.travel += g.speed * g.slow * dt
 	var u := fposmod(base + g.speed * _time_s - g.s_offset, span * 2.0)
 	g.s_dir = 1.0 if u < span else -1.0
 	g.s = s0 + (u if u < span else span * 2.0 - u)
@@ -491,6 +635,10 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 	var pdt := g.pose_accum
 	if do_pose:
 		g.pose_accum = 0.0
+	var blend := _stop_blend(g)
+	var stop: Dictionary = {}
+	if g.stop_i >= 0:
+		stop = (stops[g.road] as Array)[g.stop_i]
 	for i in g.rigs.size():
 		var rig := g.rigs[i]
 		var off := Vector3.ZERO
@@ -501,18 +649,41 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 		else:
 			off = fwd * (-1.1 * float(i)) + right * (0.5 * float(i % 2))
 		var p := g.pos + off
+		var yaw := g.yaw
+		var walk := g.speed * g.slow
+		var stop_pose: StringName = &""
+		if blend > 0.0:
+			var spots: Array = stop["spots"]
+			var spot: Dictionary = spots[i % spots.size()]
+			var sp: Vector3 = spot["pos"]
+			if i >= spots.size():
+				sp += Vector3(0.7, 0.0, 0.5)
+			var leg := sp - p
+			if blend >= 0.999:
+				yaw = float(spot["yaw"])
+				walk = 0.0
+				var poses: Array = (STOP_KINDS[String(stop["kind"])] as Dictionary)["poses"]
+				stop_pose = poses[i % poses.size()]
+			else:
+				var leaving := g.stop_t > g.stop_dwell * 0.5
+				var to_yaw := atan2(-leg.x, -leg.z) if leaving else atan2(leg.x, leg.z)
+				yaw = lerp_angle(g.yaw, to_yaw, clampf(blend * 4.0, 0.0, 1.0)) if not leaving else lerp_angle(g.yaw, to_yaw, clampf(blend * 4.0, 0.0, 1.0))
+				walk = clampf(leg.length() / STOP_BLEND_S * 1.5, 0.5, 1.4)
+			p = p.lerp(sp, blend)
 		p.y = _ground(p.x, p.z)
 		rig.position = p
-		rig.rotation.y = g.yaw
+		rig.rotation.y = yaw
 		rig.set_casts_shadow(shadow and i == 0)
 		if do_pose:
 			var anim := g.anims[i]
-			anim.speed = g.speed * g.slow
-			anim.local_vel = Vector3(0.0, 0.0, g.speed * g.slow)
+			anim.speed = walk
+			anim.local_vel = Vector3(0.0, 0.0, walk)
 			anim.on_floor = true
 			var pose := anim.evaluate(pdt)
 			pose = NpcAssembler.apply_posture(pose, g.looks[i], false, 7.0)
-			if g.type == "hunter":
+			if stop_pose != &"":
+				ResidentPoses.apply(pose, stop_pose, g.t + float(i) * 1.7, rig.leg_drop_m)
+			elif g.type == "hunter":
 				ResidentPoses.apply(pose, &"patrol", g.t)
 			elif g.type == "pilgrim" and night:
 				ResidentPoses.apply(pose, &"lantern", g.t)
@@ -552,6 +723,8 @@ func _build_people(g: Group) -> void:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"spear"))
 		elif g.type == "traveller" and i == 0:
 			rig.hold(&"weapon_r", AiProps.make_prop(&"sack"))
+		elif g.type == "pilgrim" and i == 0:
+			rig.hold(&"weapon_r", AiProps.make_prop(&"staff"))
 		g.rigs.append(rig)
 		g.anims.append(RigAnimator.new(_style))
 		g.looks.append(look)
@@ -576,7 +749,7 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 func roster() -> Array:
 	var out: Array = []
 	for g: Group in groups:
-		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving,
+		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving, "stop": g.stop_i,
 			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow})
 	return out
 
@@ -587,7 +760,8 @@ func drawn_mesh_count() -> int:
 		if g.drawn:
 			n += g.rigs.size()
 	if _cart_mm != null and _cart_mm.visible:
-		n += 1
-	if _mule_mm != null and _mule_mm.visible:
-		n += 1
+		n += 2                      # the bodies and the wheels
+	for f: String in _mule_mm.keys():
+		if (_mule_mm[f] as MultiMeshInstance3D).visible:
+			n += 1
 	return n
