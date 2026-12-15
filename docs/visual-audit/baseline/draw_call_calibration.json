@@ -1,0 +1,17 @@
+{
+  "boxes_100_same_mesh_and_material_no_shadow": 1,
+  "boxes_100_sun_no_shadow": 100,
+  "boxes_100_sun_shadow_1_split": 200,
+  "boxes_100_sun_shadow_4_splits": 452,
+  "boxes_100_unique_materials_no_light": 100,
+  "depth_prepass_setting": true,
+  "empty_scene": 0,
+  "hero_visible_mesh_instances": 29,
+  "renderer": "forward_plus",
+  "shadowed_directional_lights": 1,
+  "valley_estimate_function": 234,
+  "valley_spawn_high": 624,
+  "valley_spawn_high_hero_hidden": 459,
+  "valley_spawn_high_no_sun_shadow": 135,
+  "valley_spawn_high_no_sun_shadow_hero_hidden": 102
+}

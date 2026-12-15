@@ -1,0 +1,171 @@
+{
+  "api": "1.4.359",
+  "gpu": "AMD Radeon RX 9070 XT",
+  "preset": "High",
+  "renderer": "forward_plus",
+  "rows": [
+    {
+      "draw_calls_max": 64,
+      "draw_calls_p50": 64,
+      "fps_1pct_low": 101.4,
+      "fps_avg": 269.6,
+      "fps_min": 61.1,
+      "frame_ms_max": 16.36,
+      "frame_ms_p50": 4.79,
+      "frame_ms_p95": 7.12,
+      "frames": 8081,
+      "label": "Title screen",
+      "primitives_max": 183246,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 1315,
+      "draw_calls_p50": 678,
+      "fps_1pct_low": 90.7,
+      "fps_avg": 132.4,
+      "fps_min": 75.0,
+      "frame_ms_max": 13.33,
+      "frame_ms_p50": 7.6,
+      "frame_ms_p95": 9.12,
+      "frames": 3966,
+      "label": "Valley, Belorgard square, third person (walk a circle, camera orbits)",
+      "primitives_max": 14279169,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 1434,
+      "draw_calls_p50": 832,
+      "fps_1pct_low": 81.1,
+      "fps_avg": 131.3,
+      "fps_min": 49.8,
+      "frame_ms_max": 20.07,
+      "frame_ms_p50": 7.62,
+      "frame_ms_p95": 9.33,
+      "frames": 3932,
+      "label": "Valley, Belorgard square, third person (walk a circle, camera orbits)",
+      "primitives_max": 21291594,
+      "resolution": [
+        2560,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 640,
+      "draw_calls_p50": 243,
+      "fps_1pct_low": 69.7,
+      "fps_avg": 133.9,
+      "fps_min": 8.5,
+      "frame_ms_max": 117.0,
+      "frame_ms_p50": 7.38,
+      "frame_ms_p95": 9.42,
+      "frames": 4013,
+      "label": "Valley, east highroad at speed (crossroads to the east edge, 8 m/s)",
+      "primitives_max": 14108253,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 305,
+      "draw_calls_p50": 222,
+      "fps_1pct_low": 90.7,
+      "fps_avg": 136.0,
+      "fps_min": 77.4,
+      "frame_ms_max": 12.92,
+      "frame_ms_p50": 7.36,
+      "frame_ms_p95": 8.99,
+      "frames": 4074,
+      "label": "Valley, Deepwood trail end to end",
+      "primitives_max": 7091109,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 1006,
+      "draw_calls_p50": 409,
+      "fps_1pct_low": 85.4,
+      "fps_avg": 131.6,
+      "fps_min": 57.6,
+      "frame_ms_max": 17.36,
+      "frame_ms_p50": 7.64,
+      "frame_ms_p95": 9.09,
+      "frames": 3941,
+      "label": "Combat encounter (bandit camp, blocking, camera orbits)",
+      "primitives_max": 6518369,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 9504,
+      "draw_calls_p50": 9438,
+      "fps_1pct_low": 4.3,
+      "fps_avg": 5.1,
+      "fps_min": 4.3,
+      "frame_ms_max": 232.7,
+      "frame_ms_p50": 195.45,
+      "frame_ms_p95": 214.31,
+      "frames": 147,
+      "label": "Hamlet scene, standing where it starts",
+      "primitives_max": 52151070,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 2535,
+      "draw_calls_p50": 2503,
+      "fps_1pct_low": 37.8,
+      "fps_avg": 69.4,
+      "fps_min": 33.7,
+      "frame_ms_max": 29.68,
+      "frame_ms_p50": 14.27,
+      "frame_ms_p95": 16.47,
+      "frames": 2075,
+      "label": "Inn scene, standing where it starts",
+      "primitives_max": 23953308,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    },
+    {
+      "draw_calls_max": 2402,
+      "draw_calls_p50": 2376,
+      "fps_1pct_low": 61.7,
+      "fps_avg": 80.6,
+      "fps_min": 28.8,
+      "frame_ms_max": 34.77,
+      "frame_ms_p50": 12.36,
+      "frame_ms_p95": 13.39,
+      "frames": 2413,
+      "label": "Dungeon scene, standing where it starts",
+      "primitives_max": 25555522,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "seconds": 30.0
+    }
+  ],
+  "vsync": "off"
+}

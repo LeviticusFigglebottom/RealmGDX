@@ -1,0 +1,327 @@
+extends SceneTree
+## Phase 0 route walk and performance paths, through the real launcher (res://scenes/launcher.tscn).
+##   godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [perf=0] [route=0]
+## Route: title -> every title screen -> New Journey -> valley -> quick save -> return to title -> Continue -> hamlet -> inn.
+## Perf: fixed 30 s camera paths at 1920x1080 (and one at 2560x1080) on the High preset, vsync off. Writes route.json,
+## perf.json and x7*/x8* PNGs. Saves and prefs go to the folders given, never the player's own.
+
+const PATH_SECONDS := 30.0
+
+var _out := "user://visual_audit"
+var _do_perf := true
+var _do_route := true
+var _launcher: Node
+var _route: Array = []
+var _perf: Array = []
+var _res := Vector2i(1920, 1080)
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			_out = a.substr(4)
+		elif a == "perf=0":
+			_do_perf = false
+		elif a == "route=0":
+			_do_route = false
+	call_deferred("_run")
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _seconds(t: float) -> void:
+	var end := Time.get_ticks_msec() + int(t * 1000.0)
+	while Time.get_ticks_msec() < end:
+		await process_frame
+
+
+func _set_res(res: Vector2i) -> void:
+	_res = res
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_BORDERLESS, true)
+	DisplayServer.window_set_position(Vector2i(0, 0))
+	DisplayServer.window_set_size(res)
+	await _frames(8)
+
+
+func _save(name: String) -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await RenderingServer.frame_post_draw
+	var img := root.get_texture().get_image()
+	if img.get_size() != _res:
+		img.resize(_res.x, _res.y, Image.INTERPOLATE_LANCZOS)
+	img.save_png("%s/%s_%dx%d.png" % [_out, name, _res.x, _res.y])
+	print("route_perf: saved ", name)
+
+
+func _step(route: String, ok: bool, how: String) -> void:
+	_route.append({"route": route, "ok": ok, "how": how})
+	print("route_perf: [%s] %s - %s" % ["ok" if ok else "FAIL", route, how])
+
+
+func _find(pred: Callable, n: Node = null) -> Node:
+	if n == null:
+		n = root
+	if pred.call(n):
+		return n
+	for c in n.get_children():
+		var r := _find(pred, c)
+		if r != null:
+			return r
+	return null
+
+
+func _menu() -> Node:
+	return _find(func(n: Node) -> bool: return n.has_method("launch_new_world") and n.has_method("show_screen"))
+
+
+func _valley() -> Node:
+	return _find(func(n: Node) -> bool: return n.has_method("action_open_realm_hub") and n.has_method("action_quick_save"))
+
+
+func _world_named(file: String) -> Node:
+	return _find(func(n: Node) -> bool: return String(n.scene_file_path).ends_with(file))
+
+
+func _write(name: String, doc: Variant) -> void:
+	var f := FileAccess.open("%s/%s" % [_out, name], FileAccess.WRITE)
+	f.store_string(JSON.stringify(doc, "  "))
+	f.close()
+
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("route_perf: needs a real window")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(_out)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	await _set_res(Vector2i(1920, 1080))
+	_launcher = (load("res://scenes/launcher.tscn") as PackedScene).instantiate()
+	root.add_child(_launcher)
+	await _seconds(4.0)
+	var menu := _menu()
+	_step("Launcher shows the title screen", menu != null and menu.is_inside_tree(), "launcher.tscn mounts MainMenu" if menu != null else "no MainMenu found")
+	if menu == null:
+		_finish()
+		return
+	if _do_perf:
+		await _perf_static("Title screen", 1920, 1080)
+	if _do_route:
+		await _title_screens(menu)
+	# New Journey, as the wizard's last button does it.
+	menu.call("start_new_game_flow", 1)
+	await _seconds(1.0)
+	var res: Dictionary = menu.call("launch_new_world")
+	await _seconds(9.0)
+	var lv := _valley()
+	_step("Title -> New Journey -> Living Valley", lv != null and bool(res.get("ok", false)),
+		"launch_new_world: settlement %s, mode %s" % [res.get("settlement_name", "?"), res.get("mode", "?")] if lv != null else "error: %s" % str(res.get("error", res)).left(200))
+	if lv == null:
+		_finish()
+		return
+	var pc: Variant = lv.get("player_ctrl")
+	pc.set("input_enabled", false)
+	var q := load("res://polish/graphics_quality.gd")
+	var start_quality := str(q.call("get_current_preset_name"))
+	q.call("apply_preset", "High", lv, root)
+	var ws: Variant = lv.get("session").get("weather_sim")
+	_step("New journey: time of day and quality at the first frame", true, "hour %s, weather %s, graphics preset %s" % [ws.get("hour"), ws.call("get_snapshot").get("state", "?"), start_quality])
+	if _do_route:
+		await _save("x70_new_journey_first_frame")
+		await _valley_route(lv)
+	lv = _valley()
+	if _do_perf and lv != null:
+		(lv.get("player_ctrl") as Object).set("input_enabled", false)
+		q.call("apply_preset", "High", lv, root)
+		await _valley_perf(lv)
+	await _other_scenes()
+	_finish()
+
+
+func _finish() -> void:
+	_write("route.json", _route)
+	_write("perf.json", {"gpu": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
+		"renderer": str(ProjectSettings.get_setting("rendering/renderer/rendering_method")), "vsync": "off", "preset": "High", "rows": _perf})
+	quit()
+
+
+func _title_screens(menu: Node) -> void:
+	await _save("x71_title_via_launcher")
+	for scr: String in ["new_game", "load_game", "settings", "coop", "codex", "credits"]:
+		menu.call("show_screen", scr)
+		await _seconds(0.8)
+		await _save("x72_title_" + scr)
+		if scr == "new_game":
+			for i in 6:
+				menu.call("set_wizard_step", i)
+				await _seconds(0.5)
+				await _save("x73_new_journey_step%d" % i)
+		if scr == "settings":
+			for tab: String in ["graphics", "audio", "controls", "gameplay", "accessibility"]:
+				menu.call("select_settings_tab", tab)
+				await _seconds(0.4)
+				await _save("x74_title_settings_" + tab)
+		_step("Title -> " + scr, String(menu.get("current_screen")) == scr, "show_screen")
+	menu.call("show_screen", "title")
+	await _seconds(0.5)
+
+
+func _valley_route(lv: Node) -> void:
+	var sv: Dictionary = lv.call("action_quick_save", true)
+	_step("Valley -> quick save", bool(sv.get("ok", false)), str(sv).left(160))
+	var before: Vector3 = (lv.get("player_actor") as Node3D).global_position
+	var can := bool(lv.call("can_return_to_menu"))
+	lv.call("request_return_to_menu")
+	await _seconds(4.0)
+	var menu := _menu()
+	var back := menu != null and _valley() == null
+	_step("Valley -> quit to title", back, "request_return_to_menu (can_return_to_menu=%s)" % can)
+	if not back:
+		return
+	await _save("x75_title_after_return")
+	var cont: Dictionary = menu.call("trigger_continue")
+	await _seconds(9.0)
+	var lv2 := _valley()
+	var ok := lv2 != null and bool(cont.get("ok", false))
+	var how := str(cont.get("error", "")) if not ok else "Continue loads %s; hero at %s (saved at %s)" % [String(cont.get("path", "")).get_file(),
+		(lv2.get("player_actor") as Node3D).global_position.snappedf(0.1), before.snappedf(0.1)]
+	_step("Title -> Continue (load that save)", ok, how)
+	if lv2 != null:
+		(lv2.get("player_ctrl") as Object).set("input_enabled", false)
+		await _save("x76_after_continue")
+
+
+func _other_scenes() -> void:
+	for sc: Array in [["hamlet", "hamlet_demo.tscn"], ["inn", "inn_evening.tscn"], ["dungeon", "dungeon.tscn"]]:
+		var r: Dictionary = _launcher.call("travel_to_realm", String(sc[0]), {})
+		await _seconds(10.0)
+		var w := _world_named(String(sc[1]))
+		_step("Travel -> %s scene" % sc[0], w != null, str(r).left(180))
+		if w != null and _do_route:
+			await _save("x77_scene_" + String(sc[0]))
+			if _do_perf:
+				await _perf_static("%s scene, standing where it starts" % String(sc[0]).capitalize(), 1920, 1080)
+
+
+# ---------------------------------------------------------------- performance
+
+func _sample(label: String, seconds: float, per_frame: Callable) -> void:
+	var frames: Array[float] = []
+	var calls: Array[int] = []
+	var prims := 0
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	await process_frame
+	while true:
+		var now := Time.get_ticks_usec()
+		var t := float(now - t0) / 1e6
+		if t >= seconds:
+			break
+		if per_frame.is_valid():
+			per_frame.call(t / seconds, t)
+		await process_frame
+		var after := Time.get_ticks_usec()
+		frames.append(float(after - last) / 1000.0)
+		last = after
+		calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		prims = maxi(prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	if frames.size() > 10:
+		frames = frames.slice(5)   # drop the first frames after the teleport
+		calls = calls.slice(5)
+	var s := frames.duplicate()
+	s.sort()
+	var n := s.size()
+	var worst := s.slice(maxi(0, n - maxi(1, n / 100)))
+	var worst_avg := 0.0
+	for v: float in worst:
+		worst_avg += v
+	worst_avg /= float(worst.size())
+	var total := 0.0
+	for v: float in s:
+		total += v
+	var cs := calls.duplicate()
+	cs.sort()
+	var row := {"label": label, "resolution": [_res.x, _res.y], "seconds": seconds, "frames": n,
+		"frame_ms_p50": snappedf(s[n / 2], 0.01), "frame_ms_p95": snappedf(s[int(n * 0.95)], 0.01), "frame_ms_max": snappedf(s[n - 1], 0.01),
+		"fps_avg": snappedf(1000.0 * n / total, 0.1), "fps_1pct_low": snappedf(1000.0 / worst_avg, 0.1), "fps_min": snappedf(1000.0 / s[n - 1], 0.1),
+		"draw_calls_max": cs[cs.size() - 1], "draw_calls_p50": cs[cs.size() / 2], "primitives_max": prims}
+	_perf.append(row)
+	print("route_perf: PERF ", JSON.stringify(row))
+
+
+func _perf_static(label: String, w: int, h: int) -> void:
+	await _set_res(Vector2i(w, h))
+	await _sample(label, PATH_SECONDS, Callable())
+
+
+func _valley_perf(lv: Node) -> void:
+	var world: Variant = lv.get("world")
+	var actor := lv.get("player_actor") as Node3D
+	var pc: Variant = lv.get("player_ctrl")
+	# noon, clear: the same light as the contact sheet
+	lv.call("set_live_weather", "clear")
+	var snap: Dictionary = (lv.get("session").call("sync_weather_to_world", String(world.get("biome_id")), -1, true) as Dictionary).duplicate(true)
+	snap["hour"] = 12
+	snap["minute"] = 0
+	var relight := func() -> void:
+		var c := actor.global_position
+		lv.get("atmosphere_rig").call("apply_snapshot", snap, {"target_center": Vector3(c.x, c.y - 1.2, c.z), "volume_radius": 18.0,
+			"volume_height": 13.0, "apply_shader_globals": true, "precip_density_scale": 1.0})
+	var put := func(x: float, z: float, yaw_dir: Vector2) -> void:
+		var y := float(world.call("ground_y_at", x, z)) + 0.05
+		world.call("teleport_player", actor, Vector3(x, maxf(y, actor.global_position.y - 0.5) if absf(actor.global_position.x - x) < 1.0 and absf(actor.global_position.z - z) < 1.0 else y + 0.3, z))
+		var d := yaw_dir.normalized()
+		actor.set("face_yaw", atan2(d.x, d.y))
+		pc.set("cam_yaw", atan2(-d.x, -d.y))
+	# 1. Belorgard square: walk a 7 m circle while the camera orbits once.
+	var square := func(u: float, _t: float) -> void:
+		var a := u * TAU
+		put.call(sin(a) * 7.0, -3.0 + cos(a) * 7.0, Vector2(cos(a * 2.0), sin(a * 2.0)))
+	put.call(0.0, 4.0, Vector2(0, -1))
+	await _seconds(2.0)
+	relight.call()
+	await _set_res(Vector2i(1920, 1080))
+	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", PATH_SECONDS, square)
+	await _set_res(Vector2i(2560, 1080))
+	await _sample("Valley, Belorgard square, third person (walk a circle, camera orbits)", PATH_SECONDS, square)
+	await _set_res(Vector2i(1920, 1080))
+	# 2. East highroad at speed: 8 m/s from the crossroads to x = 240.
+	var roads: Dictionary = world.call("get_road_splines")
+	var hr: PackedVector2Array = roads.get("east_caravan_highroad", PackedVector2Array())
+	var along := func(pts: PackedVector2Array, u: float) -> Array:
+		var f := clampf(u, 0.0, 0.999) * float(pts.size() - 1)
+		var i := int(f)
+		var p := pts[i].lerp(pts[i + 1], f - float(i))
+		return [p, pts[i + 1] - pts[i]]
+	put.call(hr[0].x, hr[0].y, hr[1] - hr[0])
+	await _seconds(1.5)
+	relight.call()
+	await _sample("Valley, east highroad at speed (crossroads to the east edge, 8 m/s)", PATH_SECONDS, func(u: float, _t: float) -> void:
+		var r: Array = along.call(hr, u)
+		put.call((r[0] as Vector2).x, (r[0] as Vector2).y, r[1]))
+	# 3. Deepwood trail.
+	var dw: PackedVector2Array = roads.get("deepwood_glade_trail", PackedVector2Array())
+	put.call(dw[0].x, dw[0].y, dw[1] - dw[0])
+	await _seconds(1.5)
+	relight.call()
+	await _sample("Valley, Deepwood trail end to end", PATH_SECONDS, func(u: float, _t: float) -> void:
+		var r: Array = along.call(dw, u)
+		put.call((r[0] as Vector2).x, (r[0] as Vector2).y, r[1]))
+	# 4. Combat: stand in the bandit camp with the shield up, camera orbiting.
+	var camp: Vector3 = (world.call("get_combat_anchors") as Dictionary).get("watchtower_bandit_camp", {}).get("center", Vector3(-42, 20.6, 172))
+	put.call(camp.x + 5.0, camp.z - 5.0, Vector2(-1, 1))
+	await _seconds(1.5)
+	relight.call()
+	var fsm: Variant = actor.get("fsm")
+	if fsm != null:
+		fsm.call("set_block", true)
+	await _sample("Combat encounter (bandit camp, blocking, camera orbits)", PATH_SECONDS, func(u: float, _t: float) -> void:
+		pc.set("cam_yaw", u * TAU))
+	if fsm != null:
+		fsm.call("set_block", false)
+	put.call(0.0, 4.0, Vector2(0, -1))
+	await _seconds(1.0)
