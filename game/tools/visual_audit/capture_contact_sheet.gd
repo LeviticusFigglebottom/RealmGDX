@@ -521,12 +521,27 @@ func _turn_sheet(name: String, node: Node3D, front: float) -> void:
 	var sheet := Image.create(1920, 1080, false, Image.FORMAT_RGB8)
 	for i in 8:
 		await _orbit_node(node, front, float(i) * PI * 0.25, 3.1, 1.0, 0.86)
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# Passers-by walk between the lens and the subject at this range; hide any other rig within 7 m for
+		# the frame (the sheet is a study of one figure, and the README says so).
+		var hidden: Array[Node3D] = []
+		var stack: Array[Node] = [root]
+		while not stack.is_empty():
+			var n: Node = stack.pop_back()
+			if n is VoxelRig and n != node and not node.is_ancestor_of(n) and not n.is_ancestor_of(node) \
+					and (n as Node3D).visible and (n as Node3D).global_position.distance_to(node.global_position) < 7.0:
+				(n as Node3D).visible = false
+				hidden.append(n)
+				continue
+			stack.append_array(n.get_children())
+		await process_frame
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
 		img.convert(Image.FORMAT_RGB8)
 		var sz := img.get_size()
 		sheet.blit_rect(img, Rect2i((sz.x - 480) / 2, (sz.y - 540) / 2, 480, 540), Vector2i((i % 4) * 480, (i / 4) * 540))
+		for h in hidden:
+			if is_instance_valid(h):
+				h.visible = true
 	var path := "%s/%s_1920x1080.png" % [_out, name]
 	var err := sheet.save_png(path)
 	_note("%s %s" % ["saved" if err == OK else "FAILED", path])

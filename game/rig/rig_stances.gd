@@ -99,7 +99,7 @@ const STANCES := {
 		# Bow low in the left hand, arrow hand easy.
 		rest = {l = {fist = Vector3(8.0, 1.2, 2.4), fwd = Vector3(0.10, 0.60, 0.80), up = Vector3(-0.1, 0.8, -0.6), out = Vector3(1.0, 0.0, 0.0)}, r = _R_CARRY},
 		ready = {hips = Vector3(0, -30, 0), torso = Vector3(0, -22, 0), head = Vector3(0, 46, 0),
-			l = {fist = Vector3(8.2, 3.8, 3.6), fwd = Vector3(0.10, 0.95, 0.30), up = Vector3(-0.95, 0.1, 0.0), out = Vector3(1.0, 0.0, 0.0)},
+			l = {fist = Vector3(8.6, 2.4, 3.8), fwd = Vector3(0.22, 0.82, 0.53), up = Vector3(-0.95, 0.25, 0.0), out = Vector3(1.0, 0.0, 0.0)},
 			r = {fist = Vector3(-6.8, 2.2, 3.4), fwd = Vector3(0.2, 0.3, 0.93), up = Vector3(0.0, 1.0, -0.3)}},
 		block = {torso = Vector3(0, 6, 0),
 			l = {fist = Vector3(8.0, 4.6, 3.8), fwd = Vector3(0.0, 1.0, 0.1), up = Vector3(-0.95, 0.0, 0.3), out = Vector3(1.0, 0.0, 0.0)},
