@@ -498,7 +498,7 @@ func _ensure_ui() -> void:
 	_ui_built = true
 
 	var leather := PanelContainer.new()
-	leather.set_anchors_preset(Control.PRESET_FULL_RECT)
+	leather.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills its own control, which sits inside the centred ChronicleBookModal window
 	var sb_leather := StyleBoxFlat.new()
 	sb_leather.bg_color = Color("#3b2314")
 	sb_leather.border_color = Color("#8f6b3a")

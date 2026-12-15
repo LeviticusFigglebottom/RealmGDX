@@ -879,7 +879,7 @@ func _layout() -> void:
 			_body_lbl.custom_minimum_size = Vector2.ZERO
 		if _hint_lbl != null:
 			_hint_lbl.custom_minimum_size = Vector2.ZERO
-		_card.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_card.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: embed mode only, the card fills the hub page slot it is embedded in
 		_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		return

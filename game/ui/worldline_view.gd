@@ -605,7 +605,7 @@ func _ensure_ui() -> void:
 
 	var bg := ColorRect.new()
 	bg.color = Color("#10141d")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: developer view, fills its own control inside the centred WorldlineModal window
 	add_child(bg)
 
 	var margin := MarginContainer.new()
