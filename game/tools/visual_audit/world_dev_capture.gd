@@ -25,12 +25,22 @@ func _initialize() -> void:
 			_quality = a.substr(8)
 		elif a == "hero=1":
 			_hero = true
+		elif a == "breakdown=1":
+			_breakdown = true
+		elif a.begins_with("fly="):
+			for seg in a.substr(4).split(";", false):
+				var ff := seg.split(",")
+				_flights.append(PackedFloat32Array([float(ff[0]), float(ff[1]), float(ff[2]), float(ff[3]), float(ff[4])]))
 		elif a.begins_with("poses="):
 			for s in a.substr(6).split(";", false):
 				var kv := s.split(":")
 				var f := kv[1].split(",")
 				_poses.append({name = kv[0], x = float(f[0]), z = float(f[1]), h = float(f[2]), lx = float(f[3]), lz = float(f[4]), lh = float(f[5])})
 	call_deferred("_run")
+
+
+var _breakdown := false
+var _flights: Array[PackedFloat32Array] = []
 
 
 func _frames(n: int) -> void:
@@ -99,7 +109,99 @@ func _run() -> void:
 		print("dev_capture: %s draws=%d prims=%d frame_ms_p50=%.2f p95=%.2f" % [p.name,
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 			int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)), ft[20], ft[38]])
+		if _breakdown:
+			await _report_breakdown(w)
+	for fl: PackedFloat32Array in _flights:
+		await _fly(w, actor, cam, fl)
 	quit()
+
+
+## Draw calls each world layer costs at the current pose: hide it, count, show it again.
+func _report_breakdown(w: Variant) -> void:
+	var ow := (w as Node).find_child("VoxelOverworld", true, false)
+	if ow == null:
+		return
+	var layers := {"terrain": [], "ring": [], "trees_near": [], "trees_far": [], "undergrowth": [], "cover": [], "craft": [],
+		"boundary": [], "water": [], "pbr_arch": [], "lights": []}
+	for n: Node in ow.find_children("*", "GeometryInstance3D", true, false):
+		var nm := String(n.name)
+		var parent := String(n.get_parent().name)
+		if parent == "VoxelTerrain":
+			layers["terrain"].append(n)
+		elif nm == "MountainHorizonVista2km":
+			layers["ring"].append(n)
+		elif nm == "VoxelWater":
+			layers["water"].append(n)
+		elif nm.begins_with("Craft_"):
+			layers["craft"].append(n)
+		elif nm.begins_with("Boundary_"):
+			layers["boundary"].append(n)
+		elif parent == "VoxelFlora":
+			if nm.contains("_far_"):
+				layers["trees_far"].append(n)
+			elif nm.begins_with("thicket") or nm.begins_with("rocks") or nm.begins_with("deadfall"):
+				layers["undergrowth"].append(n)
+			elif nm.contains("_c"):
+				layers["cover"].append(n)
+			else:
+				layers["trees_near"].append(n)
+	var arch := (w as Node).find_child("ValleyArchitecture", true, false)
+	if arch != null:
+		layers["pbr_arch"].append(arch)
+	await _frames(4)
+	var base := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
+	var line := "dev_capture: breakdown total=%d" % base
+	for k: String in layers:
+		var list: Array = layers[k]
+		if list.is_empty():
+			continue
+		var was: Array = []
+		for n: Node3D in list:
+			was.append(n.visible)
+			n.visible = false
+		await _frames(4)
+		line += " %s=%d(n=%d)" % [k, base - int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), list.size()]
+		for i in list.size():
+			(list[i] as Node3D).visible = was[i]
+	await _frames(4)
+	print(line)
+
+
+## Flies the camera (and the parked hero) along a line at a fixed speed and reports every frame over 25 ms.
+func _fly(w: Variant, actor: Node3D, cam: Camera3D, fl: PackedFloat32Array) -> void:
+	var a := Vector2(fl[0], fl[1])
+	var b := Vector2(fl[2], fl[3])
+	var speed := fl[4]
+	var total := a.distance_to(b)
+	var dir := (b - a).normalized()
+	var d := 0.0
+	var worst := 0.0
+	var spikes: Array[String] = []
+	var ft: Array[float] = []
+	var last := Time.get_ticks_usec()
+	var frame := 0
+	while d < total:
+		var p := a + dir * d
+		var gy := float(w.call("ground_y_at", p.x, p.y))
+		if frame % 20 == 0:
+			w.call("teleport_player", actor, Vector3(p.x - dir.x * 3.0, float(w.call("ground_y_at", p.x - dir.x * 3.0, p.y - dir.y * 3.0)) + 0.3, p.y - dir.y * 3.0))
+		cam.global_position = Vector3(p.x, gy + 2.0, p.y)
+		cam.look_at(Vector3(p.x + dir.x * 30.0, gy + 1.0, p.y + dir.y * 30.0))
+		cam.make_current()
+		await process_frame
+		var now := Time.get_ticks_usec()
+		var ms := float(now - last) / 1000.0
+		last = now
+		frame += 1
+		if frame > 5:
+			ft.append(ms)
+			worst = maxf(worst, ms)
+			if ms > 25.0:
+				spikes.append("%.0fms@(%.0f,%.0f)" % [ms, p.x, p.y])
+		d += speed * minf(ms, 50.0) / 1000.0
+	ft.sort()
+	print("dev_capture: fly (%.0f,%.0f)->(%.0f,%.0f) %.0f m/s frames=%d p50=%.2f p99=%.2f worst=%.1f ms 1%%low=%.1f fps spikes=%s" % [a.x, a.y, b.x, b.y,
+		speed, ft.size(), ft[ft.size() / 2], ft[int(float(ft.size()) * 0.99)], worst, 1000.0 / ft[int(float(ft.size()) * 0.99)], str(spikes.slice(0, 12))])
 
 
 func _set_hour() -> void:

@@ -27,6 +27,7 @@ var bank: Bank
 var craft: Craft
 var vignette_root: Node3D
 var ground_layer: Array = []        # [variant name, Transform3D] of every undergrowth and cover instance (gate dumps)
+var _craft_cells: Array = []        # [{mi, centre}] craft meshes per 64 m tile; shadows by distance
 var _tree_mmis: Array = []          # [{mmi, centre: Vector3}] tree instances per 128 m region; shadows by distance
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 
@@ -57,6 +58,9 @@ func build(p_landscape: ValleyLandscapeBuilder, p_field: F, opts: Dictionary = {
 	_build_terrain()
 	stats["terrain_ms"] = Time.get_ticks_msec() - t0
 	_build_far_ring()
+	t0 = Time.get_ticks_msec()
+	_build_water()
+	stats["water_ms"] = Time.get_ticks_msec() - t0
 	t0 = Time.get_ticks_msec()
 	_build_dressing()
 	stats["dressing_ms"] = Time.get_ticks_msec() - t0
@@ -94,7 +98,7 @@ func _build_terrain() -> void:
 		mi.mesh = mesh
 		# Terraces are too low to need a cast shadow; only tiles with real relief (crag, quarry, falls) cast.
 		var aabb := mesh.get_aabb()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if aabb.size.y > 6.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if aabb.size.y > 10.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_terrain_root.add_child(mi)
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
@@ -201,7 +205,7 @@ func _build_far_ring() -> void:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, material())
 	var mi := MeshInstance3D.new()
-	mi.name = "FarRing"
+	mi.name = "MountainHorizonVista2km"     # the 2 km horizon tier; the Phase 4 valley test finds it by this name
 	mi.mesh = mesh
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
@@ -211,7 +215,8 @@ func _build_far_ring() -> void:
 # ------------------------------------------------------------------ flora and ground cover
 
 const REGION_M := 128.0
-const TREE_SHADOW_M := 72.0
+const TREE_SHADOW_M := 56.0
+const CRAFT_SHADOW_M := 90.0
 const TREE_NEAR_M := 200.0
 const COVER_RANGE_M := 66.0
 const UNDER_RANGE_M := 150.0
@@ -290,11 +295,9 @@ func _build_flora() -> void:
 				var pick := _h2(gi, gj, s + 4)
 				match String(b["tree_species"]):
 					"pine": vname = "pine_a" if pick < 0.4 else ("pine_b" if pick < 0.8 else "birch_a")
-					"spruce": vname = "pine_c" if pick < 0.5 else "pine_b"
-					"willow": vname = "birch_b" if pick < 0.5 else "oak_c"
-					_: vname = "oak_a" if pick < 0.36 else ("oak_b" if pick < 0.7 else ("oak_c" if pick < 0.86 else "birch_a"))
-				if _h2(gi, gj, s + 5) < 0.025:
-					vname = "dead_a"
+					"spruce": vname = "pine_b" if pick < 0.6 else "pine_a"
+					"willow": vname = "birch_a" if pick < 0.5 else "oak_b"
+					_: vname = "oak_a" if pick < 0.45 else ("oak_b" if pick < 0.86 else "birch_a")
 			else:
 				var p_under := fw * 0.30 + (0.10 if copse > 0.7 else 0.012) + float(b["rock_weight"]) * 0.05
 				if roll < p_tree + p_under and _clear_of_keepouts(x, z, 1.5):
@@ -304,7 +307,12 @@ func _build_flora() -> void:
 			if vname == "":
 				continue
 			var hr := field.height_range(x, z, 0.7, 0.7)
-			if hr.y - hr.x > 0.55:
+			# Trees may straddle a step (the trunk foot is buried); undergrowth stands on one plateau, or a terrace
+			# would cut it into loose bits.
+			if is_tree:
+				if hr.y - hr.x > 0.55:
+					continue
+			elif not field.is_flat(x, z, 1.5, 1.5):
 				continue
 			var xf := _xf(x, z, int(_h2(gi, gj, s + 7) * 4.0))
 			xf.origin.y = hr.x - (0.0 if hr.x == hr.y else 0.06)
@@ -373,7 +381,7 @@ func _cover_task(t: int, out: Array) -> void:
 	var s := world_seed
 	var ti := t % F.TILES
 	var tj := t / F.TILES
-	var fam := {"grass": [], "grass_tall": [], "flowers": [], "ferns": [], "reeds": [], "wheat": [], "crop": []}
+	var fam := {"grass": [], "flowers": [], "ferns": [], "reeds": [], "wheat": [], "crop": []}
 	for pj in 32:
 		for pi in 32:
 			var gi := ti * 32 + pi
@@ -388,13 +396,13 @@ func _cover_task(t: int, out: Array) -> void:
 			match mat:
 				F.Mat.MEADOW:
 					p = 0.78
-					vname = "flowers" if pick < 0.22 else ("grass_tall" if pick < 0.5 else "grass")
+					vname = "flowers" if pick < 0.22 else "grass"
 				F.Mat.LUSH:
 					p = 0.9
-					vname = "flowers" if pick < 0.38 else ("grass_tall" if pick < 0.7 else "grass")
+					vname = "flowers" if pick < 0.38 else "grass"
 				F.Mat.DRY:
 					p = 0.55
-					vname = "grass_tall" if pick < 0.3 else "grass"
+					vname = "grass"
 				F.Mat.VERGE:
 					p = 0.7
 					vname = "flowers" if pick < 0.3 else "grass"
@@ -461,6 +469,19 @@ func _process(dt: float) -> void:
 		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if mmi.cast_shadow != want:
 			mmi.cast_shadow = want
+	for rec2: Dictionary in _craft_cells:
+		var c2: Vector3 = rec2["centre"]
+		var near2 := false
+		for f2 in focus:
+			var dx2 := maxf(absf(f2.x - c2.x) - CELL_M * 0.5, 0.0)
+			var dz2 := maxf(absf(f2.z - c2.z) - CELL_M * 0.5, 0.0)
+			if dx2 * dx2 + dz2 * dz2 < CRAFT_SHADOW_M * CRAFT_SHADOW_M:
+				near2 = true
+				break
+		var mi3: MeshInstance3D = rec2["mi"]
+		var want2 := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near2 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mi3.cast_shadow != want2:
+			mi3.cast_shadow = want2
 
 
 # ------------------------------------------------------------------ buildings, vignettes, boundaries
@@ -486,7 +507,16 @@ func _build_dressing() -> void:
 	vignette_root.name = "RoadsideVignettes"
 	root.add_child(vignette_root)
 	var light_n := 0
-	var sites: Array = plan.get("sites")
+	var sites: Array = []
+	var skipped := 0
+	for s0: Dictionary in plan.get("sites"):
+		# Town dressing never stands on a carriageway (a planned spot can land on one when a road is re-routed).
+		var p0: Vector2 = s0["pos"]
+		if String(s0["kind"]) == "prop" and not bool(s0["vignette"]) and field.road_edge_at(p0.x, p0.y) < 0.6:
+			skipped += 1
+			continue
+		sites.append(s0)
+	stats["sites_skipped_on_road"] = skipped
 	# 1. Unique prefabs are grown on worker threads (each owns its volume); the cache is only written here.
 	var uniq := {}
 	for st0: Dictionary in sites:
@@ -668,6 +698,7 @@ func _build_dressing() -> void:
 		mi.mesh = bt.commit(material(), glow_material())
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		root.add_child(mi)
+		_craft_cells.append({"mi": mi, "centre": Vector3((float(key % 8) + 0.5) * CELL_M - 256.0, 0.0, (float(key / 8) + 0.5) * CELL_M - 256.0)})
 		var faces: PackedVector3Array = cols[key]
 		if not faces.is_empty():
 			var body := StaticBody3D.new()
@@ -692,3 +723,164 @@ func _build_dressing() -> void:
 		mi2.visibility_range_end_margin = 10.0
 		root.add_child(mi2)
 	stats["t_commit"] = Time.get_ticks_msec() - tt
+
+
+# ------------------------------------------------------------------ water
+
+const FALLS_TOP_Z := -176.0
+const FALLS_FOOT_Z := -162.5
+const UPPER_WATER_Y := 10.95
+
+
+## River, millpond and the northern falls as one stepped mesh on the 0.5 m lattice (1 draw call, no shadows).
+## Still water is flat at the water level; the falls are a quarter-metre sheet over the terraced cliff, so the water
+## really steps down it, and voxel_water.gdshader drops white streaks down every riser.
+func _build_water() -> void:
+	var tiles := F.TILES * F.TILES
+	var out: Array = []
+	out.resize(tiles)
+	var grp := WorkerThreadPool.add_group_task(_water_task.bind(out), tiles, -1, true, "voxel water")
+	WorkerThreadPool.wait_for_group_task_completion(grp)
+	var batch := Kit.Batch.new()
+	for t in tiles:
+		var a: Array = out[t]
+		if not a.is_empty():
+			batch.add_arrays(a, Transform3D.IDENTITY)
+	if batch.is_empty():
+		return
+	var wm := ShaderMaterial.new()
+	wm.shader = load("res://world/grammar/voxel_water.gdshader")
+	var mi := MeshInstance3D.new()
+	mi.name = "VoxelWater"
+	mi.mesh = batch.commit(wm, wm)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	stats["water_verts"] = batch.v.size()
+
+
+## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.
+func _water_top(li: int, lj: int) -> float:
+	var lo := 1 << 30
+	var hi := -(1 << 30)
+	for dj in 2:
+		for di in 2:
+			var h := field.cell_h(li * 2 + di, lj * 2 + dj)
+			lo = mini(lo, h)
+			hi = maxi(hi, h)
+	var x := (float(li) + 0.5) * 0.5 - 256.0
+	var z := (float(lj) + 0.5) * 0.5 - 256.0
+	var ground_lo := float(lo) * 0.25
+	if z < FALLS_FOOT_Z and absf(x - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+		var re := field.river_edge_at(x, z)
+		if z < FALLS_TOP_Z:
+			return UPPER_WATER_Y if (re < 3.0 and ground_lo < UPPER_WATER_Y - 0.1) else -1000.0
+		if re < 0.6:
+			return maxf(float(hi) * 0.25 + 0.25, field.water_level)
+	return field.water_level if ground_lo < field.water_level - 0.1 else -1000.0
+
+
+func _water_task(t: int, out: Array) -> void:
+	var ti := t % F.TILES
+	var tj := t / F.TILES
+	const L := 128
+	# Dry tiles (nothing near the water level, not on the falls) are skipped without looking at every cell.
+	var th: PackedInt32Array = field.tiles_h[t]
+	var mn := 1 << 30
+	for k in range(0, th.size(), 5):
+		mn = mini(mn, th[k])
+	var tx0 := float(ti) * 64.0 - 256.0
+	var tz0 := float(tj) * 64.0 - 256.0
+	var near_falls := tz0 < FALLS_FOOT_Z + 1.0 and tx0 < ValleyLandscapeBuilder.WATERFALL_CENTER.x + 41.0 and tx0 + 64.0 > ValleyLandscapeBuilder.WATERFALL_CENTER.x - 41.0
+	if float(mn) * 0.25 > field.water_level + 0.75 and not near_falls:
+		out[t] = []
+		return
+	var tops := PackedFloat32Array()
+	tops.resize((L + 2) * (L + 2))
+	var any := false
+	for j in L + 2:
+		for i in L + 2:
+			var li := ti * L + i - 1
+			var lj := tj * L + j - 1
+			var w := -1000.0
+			if li >= 0 and lj >= 0 and li < 1024 and lj < 1024:
+				w = _water_top(li, lj)
+			tops[j * (L + 2) + i] = w
+			if w > -999.0:
+				any = true
+	if not any:
+		out[t] = []
+		return
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var uv := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var quad := func(p0: Vector3, p1: Vector3, p2: Vector3, p3: Vector3, nr: Vector3, col: Color) -> void:
+		var b := v.size()
+		v.append(p0); v.append(p1); v.append(p2); v.append(p3)
+		for _k in 4:
+			n.append(nr)
+			c.append(col)
+			uv.append(Vector2.ZERO)
+		ix.append(b); ix.append(b + 1); ix.append(b + 2); ix.append(b); ix.append(b + 2); ix.append(b + 3)
+	var wl := field.water_level
+	for j in L:
+		var z0 := float(tj * L + j) * 0.5 - 256.0
+		var i := 0
+		while i < L:
+			var w: float = tops[(j + 1) * (L + 2) + i + 1]
+			if w < -999.0:
+				i += 1
+				continue
+			var x0 := float(ti * L + i) * 0.5 - 256.0
+			var zc := z0 + 0.25
+			var falls := w > wl + 0.01 and w < UPPER_WATER_Y - 0.01 or (zc < FALLS_FOOT_Z and zc >= FALLS_TOP_Z and w > wl + 0.01)
+			var churn := 0.0
+			if falls:
+				churn = 1.0
+			elif zc < -148.0 and zc >= FALLS_FOOT_Z - 2.0 and absf(x0 - ValleyLandscapeBuilder.WATERFALL_CENTER.x) < 40.0:
+				churn = (1.0 - smoothstep(-162.0, -148.0, zc)) * 0.88
+			elif zc < FALLS_TOP_Z:
+				churn = 0.25
+			var bed := float(field.cell_h((ti * L + i) * 2, (tj * L + j) * 2)) * 0.25
+			var depth := clampf((w - bed) / 1.6, 0.0, 1.0)
+			var col := Color(snappedf(depth, 0.25), snappedf(churn, 0.125), 0.0, 1.0)
+			# Run of equal cells along x (flat water only; cascade cells stay single so each can drop).
+			var run := 1
+			if not falls:
+				while i + run < L:
+					var w2: float = tops[(j + 1) * (L + 2) + i + run + 1]
+					if absf(w2 - w) > 0.001:
+						break
+					var bed2 := float(field.cell_h((ti * L + i + run) * 2, (tj * L + j) * 2)) * 0.25
+					if absf(snappedf(clampf((w2 - bed2) / 1.6, 0.0, 1.0), 0.25) - col.r) > 0.01:
+						break
+					run += 1
+			var x1 := x0 + 0.5 * float(run)
+			quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3.UP, col)
+			if falls or w > wl + 0.01:
+				# Risers down to lower neighbours (to their water top, or to the water level when they are dry).
+				var fc := Color(col.r, 1.0, 0.0, 1.0)
+				for d: Array in [[0, 1, Vector3(0, 0, 1)], [0, -1, Vector3(0, 0, -1)], [1, 0, Vector3(1, 0, 0)], [-1, 0, Vector3(-1, 0, 0)]]:
+					var nw: float = tops[(j + 1 + int(d[1])) * (L + 2) + i + 1 + int(d[0])]
+					if nw < -999.0 or nw >= w - 0.001:
+						continue
+					var nr: Vector3 = d[2]
+					if int(d[1]) == 1:
+						quad.call(Vector3(x1, w, z0 + 0.5), Vector3(x0, w, z0 + 0.5), Vector3(x0, nw, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), nr, fc)
+					elif int(d[1]) == -1:
+						quad.call(Vector3(x0, w, z0), Vector3(x1, w, z0), Vector3(x1, nw, z0), Vector3(x0, nw, z0), nr, fc)
+					elif int(d[0]) == 1:
+						quad.call(Vector3(x1, w, z0), Vector3(x1, w, z0 + 0.5), Vector3(x1, nw, z0 + 0.5), Vector3(x1, nw, z0), nr, fc)
+					else:
+						quad.call(Vector3(x0, w, z0 + 0.5), Vector3(x0, w, z0), Vector3(x0, nw, z0), Vector3(x0, nw, z0 + 0.5), nr, fc)
+			i += run
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = n
+	arr[Mesh.ARRAY_COLOR] = c
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv
+	arr[Mesh.ARRAY_INDEX] = ix
+	out[t] = arr

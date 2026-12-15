@@ -866,3 +866,21 @@ New input actions (`world_draw_breakdown`, `world_tile_overlay`) go in `data/inp
 - Upright text: milestone and signpost lettering faces the road and reads left to right from the road side.
 - WCAG 4.5:1 applies to any world label or prompt drawn by UI (owned by `docs/UI_STYLE.md`).
 - No orphan nodes: every streamed tile is freed with `queue_free()` and W7 checks it.
+
+## 8. Decisions taken by the World track while building (one line each)
+
+1. The first slice is the **east** highroad from the crossroads (the owner's complaint is about 130 to 220 m on it), not the west road of section 6.
+2. The 512 m basin is built whole at load as 64 static 64 m tiles; there is **no terrain streaming**, so there is no streaming hitch to measure. Section 2.6's tile manager is not built.
+3. Terrain cells are 0.25 m; step height follows slope (0.25 m on flats and road beds, 0.5 m, 1.0 m, 1.5 m on cliffs). Road beds are flat across the carriageway.
+4. `world.terrain_mode` is `voxel` (default) or `organic`; `world.town_mode` is `voxel` (default, needs voxel terrain) or `pbr`. Each resolves from `opts`, then `-- terrain_mode=` / `-- town_mode=` on the command line, then `ValleyWorld.default_terrain_mode` / `default_town_mode` (the host pref row sets these).
+5. All ground queries (`sample_grid_height`, `ground_y_at`) and the collision heightmap (0.5 m grid) answer from the voxel field, so other tracks' props and NPCs stand on the voxel ground without changes.
+6. Trees are the hamlet's `Flora` trees, re-meshed greedy at 1/8 m near and 1/4 m beyond 200 m, instanced per 128 m region; they turn only in quarter turns. Tree shadows are on within 72 m of a local player's camera.
+7. Ground cover is 2 m patches of connected tufts (never single columns), instanced per 64 m tile with a 66 m visibility range and no shadows.
+8. Buildings, vignette props and landmark craft are merged into one mesh per 64 m tile (one opaque and one glow surface). Every site gets a level terrain pad with a 3 m stepped apron.
+9. Vignette yaw is snapped to quarter turns so props share the voxel grid; positions are exactly the planner's.
+10. The day clock lives in `AtmosphereRig`: 30 real minutes per day, start 08:30. `data/ai/valley_clock.json` (scale 20, start 08:00) disagrees; see the requests file.
+11. The valley's light rig is about 3.6 times brighter on a sunlit flat than the hamlet set, so overworld voxel materials use `albedo_gain = 0.5` (new uniform in `voxel.gdshader`, default 1.0) instead of retuning the rig under the Gear track's characters.
+12. Shot 10 is redefined in `tools/visual_audit/shots.json` (Deepwood trail, fallen-tree detour, standing stones beyond): the shrine and the watchtower are 180 m apart, and the 25 m spacing rule leaves no room for a second shrine on that trail.
+13. The Deepwood wolf-pack anchor moved 4 m back along the trail, (108, 136) to (105, 133.3), so it is 26 m from both the fallen-tree detour and the standing stones (the `road_vignettes` minimum is 25 m).
+14. Water in voxel mode is one stepped mesh on the 0.5 m lattice with its own shader (`game/world/grammar/voxel_water.gdshader`); the falls are a sheet over the terraced cliff with voxel streaks dropping down each riser.
+15. The valley's ground-confetti dump is a 64 m window at 1/16 m (`game/tests/world/valley_confetti_probe.gd`), because the whole basin does not fit one volume.

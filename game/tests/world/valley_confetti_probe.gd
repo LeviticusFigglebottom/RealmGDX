@@ -66,7 +66,8 @@ func _initialize() -> void:
 	for rec: Array in ow.get("ground_layer"):
 		var xf: Transform3D = rec[1]
 		var o := xf.origin
-		if o.x < x0 - 3.0 or o.z < z0 - 3.0 or o.x > x0 + size_m + 3.0 or o.z > z0 + size_m + 3.0:
+		# Whole instances only: one cut by the window edge would leave a false speck.
+		if o.x < x0 + 1.6 or o.z < z0 + 1.6 or o.x > x0 + size_m - 1.6 or o.z > z0 + size_m - 1.6:
 			continue
 		if not voxels.has(rec[0]):
 			continue

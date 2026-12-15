@@ -12,25 +12,20 @@ const S := 1.0 / 16.0
 const SPECS := {
 	"oak_a": {kind = "oak", down = 2, canon = true, seed = 5},
 	"oak_b": {kind = "oak", down = 2, canon = true, seed = 23},
-	"oak_c": {kind = "oak", down = 2, canon = true, seed = 71},
 	"birch_a": {kind = "birch", down = 2, canon = true, seed = 9},
-	"birch_b": {kind = "birch", down = 2, canon = true, seed = 44},
 	"pine_a": {kind = "pine", down = 2, canon = true, seed = 3},
 	"pine_b": {kind = "pine", down = 2, canon = true, seed = 17},
-	"pine_c": {kind = "pine", down = 2, canon = true, seed = 58},
-	"dead_a": {kind = "dead", down = 2, canon = true, seed = 12},
 	"thicket": {kind = "thicket", down = 1, canon = false, seed = 31},
 	"rocks": {kind = "rocks", down = 1, canon = false, seed = 37},
 	"deadfall": {kind = "deadfall", down = 1, canon = false, seed = 41},
 	"grass": {kind = "grass", down = 1, canon = false, seed = 51},
-	"grass_tall": {kind = "grass_tall", down = 1, canon = false, seed = 52},
 	"flowers": {kind = "flowers", down = 1, canon = false, seed = 53},
 	"ferns": {kind = "ferns", down = 1, canon = false, seed = 54},
 	"reeds": {kind = "reeds", down = 1, canon = false, seed = 55},
 	"wheat": {kind = "wheat", down = 1, canon = false, seed = 56},
 	"crop": {kind = "crop", down = 1, canon = false, seed = 57},
 }
-const TREES: Array[String] = ["oak_a", "oak_b", "oak_c", "birch_a", "birch_b", "pine_a", "pine_b", "pine_c", "dead_a"]
+const TREES: Array[String] = ["oak_a", "oak_b", "birch_a", "pine_a", "pine_b"]
 const FAR_SUFFIX := "@far"      # trees also get a 1/4 m mesh for regions far from every camera
 
 var arrays := {}        # name -> mesh arrays
@@ -100,13 +95,15 @@ func _build_variant(vname: String) -> Array:
 			fl.stump(c + 9, gy, c + 7, sd + 1)
 			fl.mushrooms(c + 6, gy, c + 10, sd + 2)
 			fl.fern(c - 8, gy, c + 9, sd + 3)
-		"grass": _tufts(vol, sd, 7, 2, 4, &"tuft", &"")
+		"grass": _tufts(vol, sd, 8, 2, 6, &"tuft", &"")
 		"grass_tall": _tufts(vol, sd, 6, 3, 8, &"tuft", &"")
 		"flowers": _tufts(vol, sd, 6, 2, 6, &"tuft", &"flower")
 		"ferns": _tufts(vol, sd, 5, 4, 5, &"fern", &"")
 		"reeds": _tufts(vol, sd, 5, 3, 12, &"reed", &"")
 		"wheat": _tufts(vol, sd, 9, 3, 13, &"wheat", &"")
 		"crop": _tufts(vol, sd, 6, 2, 5, &"crop", &"")
+	if int(spec.down) == 1:
+		_drop_specks(vol, size, gy + 1)
 	var arr: Array = Kit.greedy(vol.get_data(), size, pal._entries, 4 if far else int(spec.down), Vector3(float(c) + 0.5, float(gy + 1), float(c) + 0.5), bool(spec.canon))
 	if int(spec.down) != 1:
 		return [arr]
@@ -152,3 +149,35 @@ func _tufts(vol: VoxelVolume, sd: int, count: int, r: int, tall: int, group: Str
 			var top := vol.get_column_top(cx, cz)
 			var cid: int = caps[(sd + t) % caps.size()]
 			vol.fill_box(Vector3i(cx, top + 1, cz), Vector3i(cx, top + 2, cz), cid)
+
+
+## Removes every 26-connected piece of 4 voxels or fewer (loose frond tips, lone berries): the ground layer carries
+## no specks (the ground_confetti gate counts pieces of 1 to 4 voxels).
+func _drop_specks(vol: VoxelVolume, size: Vector3i, y_from: int) -> void:
+	var data := vol.get_data()
+	var cells := {}
+	for y in range(y_from, size.y):
+		for z in size.z:
+			var row := size.x * (z + size.z * y)
+			for x in size.x:
+				if data[row + x] != 0:
+					cells[Vector3i(x, y, z)] = false
+	for start: Vector3i in cells:
+		if cells[start]:
+			continue
+		var comp: Array[Vector3i] = [start]
+		cells[start] = true
+		var head := 0
+		while head < comp.size():
+			var c := comp[head]
+			head += 1
+			for dy in range(-1, 2):
+				for dz in range(-1, 2):
+					for dx in range(-1, 2):
+						var nb := c + Vector3i(dx, dy, dz)
+						if cells.has(nb) and not cells[nb]:
+							cells[nb] = true
+							comp.append(nb)
+		if comp.size() <= 4:
+			for c2 in comp:
+				vol.set_voxel(c2.x, c2.y, c2.z, 0)

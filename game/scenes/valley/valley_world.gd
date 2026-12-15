@@ -281,7 +281,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		_water_root = Node3D.new()
 		_water_root.name = "ValleyRiverWater"
 		add_child(_water_root)
-		landscape.build_river_water_mesh(_water_root)
+		if terrain_mode != "voxel":      # the voxel overworld builds its own stepped water and falls
+			landscape.build_river_water_mesh(_water_root)
 
 		_arch_root = Node3D.new()
 		_arch_root.name = "ValleyArchitecture"
