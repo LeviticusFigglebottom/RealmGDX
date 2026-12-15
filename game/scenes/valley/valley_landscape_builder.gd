@@ -22,6 +22,8 @@ extends RefCounted
 
 const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const _FoliageScatter := preload("res://world/foliage/organic_foliage_scatter.gd")
+const _SitePlanT := preload("res://world/grammar/valley_site_plan.gd")
+const _VoxelFieldT := preload("res://world/grammar/voxel_terrain_field.gd")
 
 const PLAYABLE_HALF_EXTENT := 256.0
 const PLAYABLE_SIZE := 512.0
@@ -56,6 +58,15 @@ var road_kind_grid := PackedByteArray()  # 0=none, 1=cobble highroad, 2=dirt lan
 
 var min_height: float = 0.0
 var max_height: float = 0.0
+
+## world.terrain_mode: "voxel" builds `voxel_field` (0.25 m terraces) and every ground query answers from it,
+## so props, NPCs and collision all stand on the voxel ground. "organic" is the old smooth heightfield.
+var terrain_mode := "organic"
+var voxel_field: _VoxelFieldT
+## world.town_mode: "voxel" builds Belorgard and the landmarks as voxel craft (VoxelOverworld); "pbr" keeps the
+## batched box architecture. Voxel town needs voxel terrain.
+var town_mode := "voxel"
+var site_plan: _SitePlanT = null
 
 ## Pre-sampled Catmull-Rom polylines for river and roads.
 var river_spline := PackedVector2Array()
@@ -366,7 +377,31 @@ func prepare(p_seed: int = 1, p_biome: StringName = &"temperate_meadow") -> void
 
 	_build_splines_and_buckets()
 	_precompute_terrain_grid()
+	voxel_field = null
+	if terrain_mode == "voxel":
+		voxel_field = _VoxelFieldT.new()
+		voxel_field.build(self, seed_val)
+		min_height = minf(min_height, voxel_field.min_h)
+		max_height = maxf(max_height, voxel_field.max_h)
 	_populate_landmarks_and_anchors()
+	site_plan = null
+	if voxel_field != null:
+		site_plan = _SitePlanT.new()
+		site_plan.compute(self, seed_val, town_mode == "voxel")
+		voxel_field.add_pads(site_plan.pads())
+		# The pads moved some ground: snap the landmarks and anchors again (nothing else has filled these yet).
+		landmarks.clear()
+		combat_anchors.clear()
+		campfires.clear()
+		shrines.clear()
+		npc_spawns.clear()
+		fire_sources.clear()
+		light_specs.clear()
+		doors.clear()
+		clearance_rects.clear()
+		clearance_circles.clear()
+		building_records.clear()
+		_populate_landmarks_and_anchors()
 
 
 static func _hash2(ix: int, iz: int, s: int) -> float:
@@ -784,6 +819,8 @@ func sample_vista_height(x: float, z: float) -> float:
 
 ## Fast terrain grid lookup (matches HeightMapShape3D and visual mesh vertices cleanly).
 func sample_grid_height(x: float, z: float) -> float:
+	if voxel_field != null:
+		return voxel_field.height_at(x, z)
 	if height_grid.is_empty():
 		return sample_height(x, z)
 	var fx := clampf((x + PLAYABLE_HALF_EXTENT) / CELL_SIZE, 0.0, float(GRID_CELLS) - 0.0001)
@@ -1138,7 +1175,9 @@ func _populate_landmarks_and_anchors() -> void:
 		},
 		"deepwood_wolf_pack": {
 			"district": "Deepwood Glade",
-			"center": g.call(108.0, 136.0),
+			# 4 m back along the trail from (108, 136): 26 m from the fallen-tree detour and from the standing
+			# stones, so the road_vignettes spacing rule (25 m near a settlement) holds on the Deepwood trail.
+			"center": g.call(105.0, 133.3),
 			"patrol_points": [
 				g.call(98.0, 130.0),
 				g.call(114.0, 142.0),
@@ -1288,21 +1327,29 @@ func build_terrain_collision(parent: Node3D) -> StaticBody3D:
 	body.collision_mask = 0
 
 	var shape := HeightMapShape3D.new()
-	shape.map_width = GRID_VERTS
-	shape.map_depth = GRID_VERTS
-	# Use uniform scale (CELL_SIZE, CELL_SIZE, CELL_SIZE) with heights / CELL_SIZE so GodotPhysics & Jolt
+	var col_cell := CELL_SIZE
+	var src := height_grid
+	var side := GRID_VERTS
+	if voxel_field != null:
+		# Voxel ground: a 0.5 m node grid, so a 0.25 m terrace is a short ramp and a cliff is a wall.
+		col_cell = 0.5
+		side = 1025
+		src = voxel_field.collision_heights()
+	shape.map_width = side
+	shape.map_depth = side
+	# Use uniform scale (col_cell, col_cell, col_cell) with heights / col_cell so GodotPhysics & Jolt
 	# never complain about non-uniform scale on CollisionShape3D while preserving exact world heights!
 	var scaled_h := PackedFloat32Array()
-	scaled_h.resize(height_grid.size())
-	var inv_s := 1.0 / CELL_SIZE
-	for i in height_grid.size():
-		scaled_h[i] = height_grid[i] * inv_s
+	scaled_h.resize(src.size())
+	var inv_s := 1.0 / col_cell
+	for i in src.size():
+		scaled_h[i] = src[i] * inv_s
 	shape.map_data = scaled_h
 
 	var cs := CollisionShape3D.new()
 	cs.name = "ValleyHeightMapShape"
 	cs.shape = shape
-	cs.scale = Vector3(CELL_SIZE, CELL_SIZE, CELL_SIZE)
+	cs.scale = Vector3(col_cell, col_cell, col_cell)
 	body.add_child(cs)
 
 	# Perimeter boundary walls around [-256, +256]^2 so players stay smoothly inside the playable valley.
@@ -1831,27 +1878,43 @@ func build_all_architecture(
 		col_body.collision_mask = 0
 		col_root.add_child(col_body)
 
+	# world.town_mode == "voxel": VoxelOverworld builds these as voxel craft (ValleySitePlan). The calls still run
+	# for their records (doors, building_records, clearances, fire sources); their boxes, collision and lights
+	# go nowhere. `vb` / `vglow` / `vcol` are the real batchers in "pbr" mode.
+	var voxel_town := town_mode == "voxel" and voxel_field != null
+	var vb := b
+	var vglow := glow_b
+	var vcol := col_body
+	if voxel_town:
+		vb = _MaterialBatcher.new()
+		vglow = _MaterialBatcher.new()
+		vcol = null
+	var lights_before := light_specs.size()
+
 	# ------------------------------------------------------------------
 	# DISTRICT 1: Belorgard Village Core (spaced naturally across ~90 m!)
 	# ------------------------------------------------------------------
 	# 1A. The Sunken Flagon Tavern & Inn (-28, -24) facing SE toward Crossroads
-	_add_timber_house(b, col_body, glow_b, "sunken_flagon_tavern", "Belorgard Village", -28.0, -24.0, 12.6, 8.8, 6.2, 3.8, 0.68, "plaster_cream", "roof_slate", true, true, true)
+	_add_timber_house(vb, vcol, vglow, "sunken_flagon_tavern", "Belorgard Village", -28.0, -24.0, 12.6, 8.8, 6.2, 3.8, 0.68, "plaster_cream", "roof_slate", true, true, true)
 
 	# 1B. Village Smithy & Forge (+22, +16) — open heavy-timber forge awning + glowing hearth + anvil!
-	_build_smithy(b, col_body, glow_b, 22.0, 16.0, -2.35)
+	_build_smithy(vb, vcol, vglow, 22.0, 16.0, -2.35)
 
 	# 1C. Village Training Yard (+34, +16) — Phase 6B sparring ring & pells!
-	_build_training_yard(b, col_body, 34.0, 16.0)
+	_build_training_yard(vb, vcol, 34.0, 16.0)
 
 	# 1D. Market Cross Monument (-2.5, -13.5) + 3 spaced Canopy Market Stalls + Stone Village Well (-8.5, +6.5)
-	_build_market_cross_and_stalls(b, col_body, glow_b)
-	_build_village_well(b, col_body, -8.5, 6.5)
+	_build_market_cross_and_stalls(vb, vcol, vglow)
+	_build_village_well(vb, vcol, -8.5, 6.5)
 
 	# 1E. 4 Timber-and-Plaster Cottages spaced comfortably around the village perimeter!
-	_add_timber_house(b, col_body, glow_b, "cottage_nw", "Belorgard Village", -36.0, 8.0, 8.6, 6.4, 3.4, 2.7, 1.32, "plaster_ochre", "roof_thatch", false, true, false)
-	_add_timber_house(b, col_body, glow_b, "cottage_n", "Belorgard Village", -6.0, -36.0, 9.2, 6.6, 3.5, 2.9, 0.12, "plaster_cream", "roof_slate", false, true, false)
-	_add_timber_house(b, col_body, glow_b, "cottage_ne", "Belorgard Village", 38.0, -10.0, 8.4, 6.2, 3.4, 2.7, -1.78, "plaster_ochre", "roof_thatch", false, true, false)
-	_add_timber_house(b, col_body, glow_b, "cottage_s", "Belorgard Village", -20.0, 32.0, 8.8, 6.4, 3.4, 2.8, 2.72, "plaster_cream", "roof_thatch", false, true, false)
+	_add_timber_house(vb, vcol, vglow, "cottage_nw", "Belorgard Village", -36.0, 8.0, 8.6, 6.4, 3.4, 2.7, 1.32, "plaster_ochre", "roof_thatch", false, true, false)
+	_add_timber_house(vb, vcol, vglow, "cottage_n", "Belorgard Village", -6.0, -36.0, 9.2, 6.6, 3.5, 2.9, 0.12, "plaster_cream", "roof_slate", false, true, false)
+	_add_timber_house(vb, vcol, vglow, "cottage_ne", "Belorgard Village", 38.0, -10.0, 8.4, 6.2, 3.4, 2.7, -1.78, "plaster_ochre", "roof_thatch", false, true, false)
+	_add_timber_house(vb, vcol, vglow, "cottage_s", "Belorgard Village", -20.0, 32.0, 8.8, 6.4, 3.4, 2.8, 2.72, "plaster_cream", "roof_thatch", false, true, false)
+
+	if voxel_town:
+		light_specs.resize(lights_before)
 
 	# 1F. Barrow Trailhead Stone Waygate (+14.0, +22.0) marking south trail to Sunken Barrow
 	_build_trailhead_waygate(b, glow_b, 14.0, 22.0)
@@ -1870,17 +1933,20 @@ func build_all_architecture(
 	# ------------------------------------------------------------------
 	# DISTRICT 4: East Terraced Farmlands — Barn, Stone Walls, Haystacks & Wayside Shrine
 	# ------------------------------------------------------------------
-	_build_farmlands_district(b, col_body, glow_b)
+	lights_before = light_specs.size()
+	_build_farmlands_district(vb, vcol, vglow)
 
 	# ------------------------------------------------------------------
 	# DISTRICT 5: Deepwood Glade — 7 Elder Standing Stones & Altar (+136, +152)
 	# ------------------------------------------------------------------
-	_build_standing_stones(b, col_body, glow_b, 136.0, 152.0)
+	_build_standing_stones(vb, vcol, vglow, 136.0, 152.0)
 
 	# ------------------------------------------------------------------
 	# DISTRICT 6: Watchtower Crag — Ruined Watchtower (-42, +172) & Sunken Barrow Arch (-14, +136)
 	# ------------------------------------------------------------------
-	_build_watchtower_outpost(b, col_body, glow_b, -42.0, 172.0)
+	_build_watchtower_outpost(vb, vcol, vglow, -42.0, 172.0)
+	if voxel_town:
+		light_specs.resize(lights_before)
 	_build_sunken_barrow_archway(b, col_body, glow_b, -14.0, 136.0)
 
 	# Register Dynamic Tithe Granary footprint clearance (+28, -26)
@@ -1892,18 +1958,19 @@ func build_all_architecture(
 	if build_visuals and arch_root != null:
 		arch_draw_calls += b.commit_to(arch_root, "ValleyArch", GeometryInstance3D.SHADOW_CASTING_SETTING_ON)
 		arch_draw_calls += glow_b.commit_to(arch_root, "ValleyEmissive", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-		granary_root = Node3D.new()
-		granary_root.name = "DynamicTitheGranary"
-		arch_root.add_child(granary_root)
-		arch_draw_calls += rebuild_dynamic_granary(granary_root, col_body, granary_state)
-		wheat_mmi = build_wheat_fields_multimesh(arch_root)
-		if wheat_mmi != null:
-			arch_draw_calls += 1
-	else:
+		if not voxel_town:
+			granary_root = Node3D.new()
+			granary_root.name = "DynamicTitheGranary"
+			arch_root.add_child(granary_root)
+			arch_draw_calls += rebuild_dynamic_granary(granary_root, col_body, granary_state)
+			wheat_mmi = build_wheat_fields_multimesh(arch_root)
+			if wheat_mmi != null:
+				arch_draw_calls += 1
+	if voxel_town or not (build_visuals and arch_root != null):
 		# Still register Granary collision & building record in headless mode!
 		var gy := _min_corner_y(28.0, -26.0, 5.5, 4.2)
 		var gtop := _max_corner_y(28.0, -26.0, 5.5, 4.2) + 0.25
-		_add_col_box(col_body, Vector3(28.0, gtop + 2.2, -26.0), Vector3(10.6, 5.0, 7.8), -0.65)
+		_add_col_box(vcol, Vector3(28.0, gtop + 2.2, -26.0), Vector3(10.6, 5.0, 7.8), -0.65)
 		building_records.append({
 			"name": "tithe_granary",
 			"district": "Belorgard Village",

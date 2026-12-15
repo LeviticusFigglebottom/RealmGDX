@@ -15,6 +15,66 @@ extends Node3D
 ##   - Clean zero-leak `teardown()` freeing every owned node & resource.
 ##
 ## Strictly MULTIPLAYER_READY: ZERO player singletons, ZERO raw RNG, ZERO raw keys.
+##
+## DAY CLOCK. The rig owns the time of day that lights the world: `hour_of_day`, a float in 0..24. It is state of
+## this rig (one per world scene), not of a player, and it only ever moves by the `delta` handed to `_process` /
+## `advance_clock` (no wall-clock reads), so headless runs are repeatable.
+##   - A snapshot whose tick sits exactly on midnight (the Chronicle tick of a journey only moves in whole days) or
+##     that carries no time at all starts the clock at `start_hour` (08:30) and the rig runs it from there.
+##   - A snapshot whose tick has a real time of day starts the clock at that time; later tick jumps that are not whole
+##     days (a dev-console time skip) move the clock by the same amount.
+##   - A snapshot with an authored hour (its "hour"/"minute" disagree with its own "tick", or it has an "hour" and no
+##     "tick"), or a call to `set_hour(h, true)`, sets exactly that hour and HOLDS it until `resume_clock()`.
+##   - While the clock runs, sun, sky and fog are re-applied at most every `RELIGHT_INTERVAL_S`; precipitation meshes
+##     and wind/cloud globals are only rebuilt by `apply_snapshot`.
+
+## Morning start of a new journey (08:30).
+const DEFAULT_START_HOUR := 8.5
+## Real minutes per game day: `time.day_length_min`, default 30 (GAME_PLAN 4, SIM_CONTRACT 1).
+const DEFAULT_DAY_LENGTH_MIN := 30.0
+const RELIGHT_INTERVAL_S := 0.25
+## Smallest clock movement (game hours) worth a relight: 0.002 h = 7 game seconds.
+const RELIGHT_HOUR_EPSILON := 0.002
+const MINUTES_PER_DAY := 1440
+
+## Current time of day, 0..24. Read it with `get_hour()`; write it with `set_hour()`.
+var hour_of_day: float = DEFAULT_START_HOUR
+var start_hour: float = DEFAULT_START_HOUR
+var day_length_min: float = DEFAULT_DAY_LENGTH_MIN
+## False stops the rig advancing the clock on its own (for an owner that drives `set_hour(h, false)` itself).
+var clock_running: bool = true
+## True while an authored hour is held (capture tools, `set_hour(h, true)`).
+var clock_paused: bool = false
+
+var _clock_started: bool = false
+var _last_snap_tick: int = -1
+var _relight_accum: float = 0.0
+var _lit_hour: float = -1.0
+
+# Weather inputs of the last `apply_snapshot`, kept so the clock can relight without a new snapshot.
+var _has_weather: bool = false
+var _w_state: String = "clear"
+var _season: String = "Spring"
+var _vis_m: int = 800
+var _is_sub: bool = false
+var _sky_tint: Color = Color("#9cc8ee")
+var _light_tint: Color = Color("#fff2d8")
+var _yaw_override_deg: float = NAN
+var _apply_globals: bool = true
+
+# Results of the last `_apply_lighting`, read by the telemetry.
+var _key_elev_deg: float = 0.0
+var _sun_alt_deg: float = 0.0
+var _night_t: float = 0.0
+var _sun_energy_now: float = 0.0
+var _amb_energy_now: float = 0.0
+var _fog_on_now: bool = false
+var _fog_dens_now: float = 0.0
+var _vfog_on_now: bool = false
+var _vfog_dens_now: float = 0.0
+var _sky_top_now: Color = Color.BLACK
+var _sky_hor_now: Color = Color.BLACK
+var _sun_col_now: Color = Color.WHITE
 
 var world_env: WorldEnvironment = null
 var sun_light: DirectionalLight3D = null
@@ -33,6 +93,158 @@ var _built: bool = false
 func _ready() -> void:
 	name = "AtmosphereRig"
 	ensure_built()
+
+
+func _process(delta: float) -> void:
+	advance_clock(delta)
+
+
+# ------------------------------------------------------------------------------
+# Day clock
+# ------------------------------------------------------------------------------
+
+func get_hour() -> float:
+	return hour_of_day
+
+
+## The banner wording `ValleyHud` already uses, by the rig's hour.
+func get_time_of_day_label() -> String:
+	return time_of_day_label_for_hour(hour_of_day)
+
+
+static func time_of_day_label_for_hour(hour_f: float) -> String:
+	var h := int(floor(fposmod(hour_f, 24.0) + 0.0001))
+	if h >= 5 and h <= 7:
+		return "Early Dawn"
+	if h >= 8 and h <= 11:
+		return "Crisp Morning"
+	if h >= 12 and h <= 14:
+		return "High Sun"
+	if h >= 15 and h <= 17:
+		return "Golden Afternoon"
+	if h >= 18 and h <= 20:
+		return "Amber Dusk"
+	return "Starlit Night"
+
+
+## Sets the time of day and relights at once. `hold = true` (the default) freezes the clock there until
+## `resume_clock()`: what a capture tool wants. `hold = false` lets it run on from `hour`.
+func set_hour(hour: float, hold: bool = true) -> void:
+	hour_of_day = fposmod(hour, 24.0)
+	clock_paused = hold
+	_clock_started = true
+	_relight()
+
+
+func resume_clock() -> void:
+	clock_paused = false
+
+
+func is_clock_held() -> bool:
+	return clock_paused
+
+
+## Real minutes per game day (`time.day_length_min`; the schema range is 10..120).
+func set_day_length_min(minutes: float) -> void:
+	day_length_min = clampf(minutes, 1.0, 1440.0)
+
+
+## True altitude of the sun in degrees: positive by day, negative at night. This is not the key light's elevation,
+## which stays above the horizon at night because the same light then plays the moon.
+func get_sun_altitude_deg() -> float:
+	return sun_altitude_deg_for(hour_of_day, _season)
+
+
+static func sun_altitude_deg_for(hour_f: float, season: String = "Spring") -> float:
+	var bias := _season_elev_bias(season)
+	var h := fposmod(hour_f, 24.0)
+	if h >= 5.5 and h <= 19.0:
+		return sin((h - 5.5) / 13.5 * PI) * (56.0 + bias)
+	return -sin(fposmod(h - 19.0, 24.0) / 10.5 * PI) * (34.0 - bias)
+
+
+## Advances the clock by `delta_s` real seconds and relights if it is due. Returns true when it relit.
+func advance_clock(delta_s: float) -> bool:
+	if not clock_running or clock_paused or not _clock_started or delta_s <= 0.0:
+		return false
+	hour_of_day = fposmod(hour_of_day + delta_s * 24.0 / (maxf(day_length_min, 0.01) * 60.0), 24.0)
+	_relight_accum += delta_s
+	if _relight_accum < RELIGHT_INTERVAL_S:
+		return false
+	if absf(hour_of_day - _lit_hour) < RELIGHT_HOUR_EPSILON:
+		return false
+	return _relight()
+
+
+## Re-applies sun, sky and fog for the current hour from the last snapshot's weather. No nodes or meshes are made.
+func _relight() -> bool:
+	_relight_accum = 0.0
+	if not _has_weather or not _built or world_env == null or sun_light == null:
+		return false
+	_apply_lighting(hour_of_day)
+	_write_clock_telemetry()
+	return true
+
+
+func _write_clock_telemetry() -> void:
+	if _last_telemetry.is_empty():
+		return
+	_last_telemetry["hour"] = int(floor(hour_of_day + 0.0001)) % 24
+	_last_telemetry["hour_f"] = snappedf(hour_of_day, 0.001)
+	_last_telemetry["clock_held"] = clock_paused
+	_last_telemetry["time_of_day"] = get_time_of_day_label()
+	_last_telemetry["sun_elevation_deg"] = snappedf(_key_elev_deg, 0.1)
+	_last_telemetry["sun_altitude_deg"] = snappedf(_sun_alt_deg, 0.1)
+	_last_telemetry["night_factor"] = snappedf(_night_t, 0.01)
+	_last_telemetry["sun_energy"] = snappedf(_sun_energy_now, 0.01)
+	_last_telemetry["ambient_energy"] = snappedf(_amb_energy_now, 0.01)
+	_last_telemetry["fog_enabled"] = _fog_on_now
+	_last_telemetry["fog_density"] = snappedf(_fog_dens_now, 0.00005)
+	_last_telemetry["volumetric_fog_enabled"] = _vfog_on_now
+	_last_telemetry["volumetric_fog_density"] = snappedf(_vfog_dens_now, 0.00005)
+	_last_telemetry["sky_top_hex"] = "#" + _sky_top_now.to_html(false)
+	_last_telemetry["sky_horizon_hex"] = "#" + _sky_hor_now.to_html(false)
+
+
+## Decides what the snapshot means for the clock (see the class notes).
+func _resolve_clock(snapshot: Dictionary) -> void:
+	var has_hour := snapshot.has("hour")
+	var has_tick := snapshot.has("tick")
+	var tick := int(snapshot.get("tick", 0))
+	var tick_min := posmod(tick, MINUTES_PER_DAY)
+	var snap_min := clampi(int(snapshot.get("hour", 0)), 0, 23) * 60 + clampi(int(snapshot.get("minute", 0)), 0, 59)
+	if has_hour and (not has_tick or snap_min != tick_min):
+		# An authored hour: exactly this, and it holds.
+		hour_of_day = float(snap_min) / 60.0
+		clock_paused = true
+		_clock_started = true
+	elif not _clock_started:
+		hour_of_day = (float(tick_min) / 60.0) if (has_tick and tick_min != 0) else fposmod(start_hour, 24.0)
+		_clock_started = true
+	elif has_tick and _last_snap_tick >= 0 and not clock_paused:
+		var moved := posmod(tick - _last_snap_tick, MINUTES_PER_DAY)
+		if moved != 0:
+			hour_of_day = fposmod(hour_of_day + float(moved) / 60.0, 24.0)
+	if has_tick:
+		_last_snap_tick = tick
+
+
+static func _season_elev_bias(season: String) -> float:
+	return 8.0 if season == "Summer" else (-10.0 if season == "Winter" else (-3.0 if season == "Autumn" else 2.0))
+
+
+## 1 in full night, 0 by day, smooth through dawn (04:42-05:54) and dusk (18:54-20:06).
+static func night_factor_for_hour(hour_f: float) -> float:
+	if hour_f < 12.0:
+		return 1.0 - smoothstep(4.7, 5.9, hour_f)
+	return smoothstep(18.9, 20.1, hour_f)
+
+
+## Golden-hour weight: tents peaking at 06:36 and 17:12, zero at their feet so nothing pops as the clock passes.
+static func golden_factor_for_hour(hour_f: float) -> float:
+	if hour_f < 12.0:
+		return clampf(1.0 - absf(hour_f - 6.6) / 1.8, 0.0, 1.0)
+	return clampf(1.0 - absf(hour_f - 17.2) / 2.2, 0.0, 1.0)
 
 
 func ensure_built() -> void:
@@ -88,15 +300,16 @@ func ensure_built() -> void:
 ## }
 func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	ensure_built()
+	_resolve_clock(snapshot)
 
 	var w_state := String(snapshot.get("weather_state", "clear")).to_lower()
 	var season := String(snapshot.get("season", "Spring"))
+	# The snapshot's own hour still seeds the wind phase and the precipitation layout, so those stay a pure
+	# function of the snapshot. Light comes from the rig's clock.
 	var hour := clampi(int(snapshot.get("hour", 12)), 0, 23)
-	var minute := clampi(int(snapshot.get("minute", 0)), 0, 59)
 	var precip_bps := clampi(int(snapshot.get("precipitation_bps", 0)), 0, 10000)
 	var wind_dkts := clampi(int(snapshot.get("wind_speed_dkts", 80)), 0, 550)
 	var wind_az := posmod(int(snapshot.get("wind_azimuth_deg", 240)), 360)
-	var vis_m := clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
 	var cloud_bps := clampi(int(snapshot.get("cloud_coverage_bps", 2500)), 0, 10000)
 	var is_sub := bool(snapshot.get("surface_precipitation_blocked", false))
 	var w_seed := int(snapshot.get("world_seed", 1))
@@ -104,28 +317,94 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var sky_tint_hex := String(snapshot.get("sky_tint", "#9cc8ee"))
 	var light_tint_hex := String(snapshot.get("light_tint", "#fff2d8"))
 
-	var sky_tint := Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee")
-	var light_tint := Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8")
+	_w_state = w_state
+	_season = season
+	_vis_m = clampi(int(snapshot.get("visibility_m", 800)), 12, 800)
+	_is_sub = is_sub
+	_sky_tint = Color.html(sky_tint_hex) if Color.html_is_valid(sky_tint_hex) else Color("#9cc8ee")
+	_light_tint = Color.html(light_tint_hex) if Color.html_is_valid(light_tint_hex) else Color("#fff2d8")
+	_yaw_override_deg = float(opts["sun_yaw_override_deg"]) if opts.has("sun_yaw_override_deg") else NAN
+	_apply_globals = bool(opts.get("apply_shader_globals", true))
+	_has_weather = true
+	_relight_accum = 0.0
 
-	var hour_f := float(hour) + float(minute) / 60.0
+	# 1-2. Sun, sky and fog for the clock's hour (also sets the sun and sky shader globals).
+	_apply_lighting(hour_of_day)
+
+	# 3. Wind and cloud shader globals (`voxel.gdshader` + `clouds.gdshaderinc`)
+	var az_rad := deg_to_rad(float(wind_az))
+	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
+	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
+	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
+	if _apply_globals:
+		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
+		RenderingServer.global_shader_parameter_set(&"wind_scroll", wind_dir * wind_str * 1.4)
+		RenderingServer.global_shader_parameter_set(&"cloud_coverage", cloud_cov)
+		RenderingServer.global_shader_parameter_set(&"cloud_offset", wind_dir * float(day_i % 100) * 4.0)
+
+	# 4. Deterministic lightweight 3D precipitation & mist cues (strictly RealmRng, 0 raw RNG!)
+	var center: Vector3 = opts.get("target_center", Vector3.ZERO)
+	var radius: float = maxf(4.0, float(opts.get("volume_radius", 13.0)))
+	var height: float = maxf(4.0, float(opts.get("volume_height", 11.0)))
+	var shelter_aabb: AABB = opts.get("shelter_aabb", AABB())
+	var exclude_pos: Vector3 = opts.get("exclude_near_pos", Vector3(1e9, 1e9, 1e9))
+	var exclude_rad: float = maxf(0.0, float(opts.get("exclude_near_radius", 0.0)))
+	var phase_seed: int = int(opts.get("phase_seed", day_i * 24 + hour))
+	var dens_scale: float = clampf(float(opts.get("precip_density_scale", 1.0)), 0.0, 2.5)
+	var counts := _rebuild_precip_cues(w_state, season, precip_bps, wind_dir, wind_str, is_sub, center, radius, height, shelter_aabb, exclude_pos, exclude_rad, w_seed, phase_seed, dens_scale)
+
+	# The first fifteen keys keep their original order; `_write_clock_telemetry` fills the lighting ones and
+	# appends the clock ones.
+	_last_telemetry = {
+		"weather_state": w_state,
+		"season": season,
+		"hour": 0,
+		"sun_elevation_deg": 0.0,
+		"sun_energy": 0.0,
+		"ambient_energy": 0.0,
+		"fog_enabled": false,
+		"fog_density": 0.0,
+		"volumetric_fog_enabled": false,
+		"volumetric_fog_density": 0.0,
+		"sky_top_hex": "",
+		"sky_horizon_hex": "",
+		"cloud_coverage": snappedf(cloud_cov, 0.01),
+		"precip_counts": counts,
+		"subterranean": is_sub,
+	}
+	_write_clock_telemetry()
+	return _last_telemetry.duplicate(true)
+
+
+## Sun/moon light, fill light, sky, fog and the sun/sky shader globals for `hour_f` and the cached weather.
+## Every term is continuous in `hour_f`, so the running clock never pops. Cheap: property sets only.
+func _apply_lighting(hour_f: float) -> void:
+	var w_state := _w_state
+	var season := _season
+	var is_sub := _is_sub
+	var vis_m := _vis_m
+	var sky_tint := _sky_tint
+	var light_tint := _light_tint
 	var env := world_env.environment
 	var sky_mat := env.sky.sky_material as ProceduralSkyMaterial
 
-	# 1. Solar elevation & time-of-day grading (06:00 sunrise, 12:30 zenith, 19:00 sunset)
-	var season_elev_bias := 8.0 if season == "Summer" else (-10.0 if season == "Winter" else (-3.0 if season == "Autumn" else 2.0))
+	# 1. Solar elevation & time-of-day grading (05:30 sunrise, 12:15 zenith, 19:00 sunset)
+	var season_elev_bias := _season_elev_bias(season)
 	var day_arc := clampf(sin(clampf((hour_f - 5.5) / 13.5, 0.0, 1.0) * PI), 0.0, 1.0)
-	var sun_elev_deg := clampf(8.0 + day_arc * (48.0 + season_elev_bias), 7.0, 66.0)
-	if hour_f < 5.5 or hour_f > 19.8:
-		sun_elev_deg = 12.0 # moonlight elevation
-	var is_golden := (hour_f >= 5.5 and hour_f <= 8.0) or (hour_f >= 15.8 and hour_f <= 19.2)
-	var is_night := (hour_f < 5.3 or hour_f > 20.0)
-	var golden_t := 0.0
-	if hour_f >= 15.5 and hour_f <= 19.2:
-		golden_t = clampf(1.0 - absf(hour_f - 17.2) / 2.2, 0.0, 1.0)
-	elif hour_f >= 5.5 and hour_f <= 8.2:
-		golden_t = clampf(1.0 - absf(hour_f - 6.6) / 1.8, 0.0, 1.0)
+	var night_t := night_factor_for_hour(hour_f)
+	var golden_t := golden_factor_for_hour(hour_f)
+	# 0..1: how far the warm low-sun look is in (full from golden_t 0.3 up).
+	var warm_t := smoothstep(0.0, 0.3, golden_t)
+	# The key light is the sun by day and the moon (12 degrees up) by night.
+	var sun_elev_deg := lerpf(clampf(8.0 + day_arc * (48.0 + season_elev_bias), 7.0, 66.0), 12.0, night_t)
 
-	var sun_yaw_deg := float(opts.get("sun_yaw_override_deg", lerpf(-48.0, 52.0, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))))
+	# By day the light swings east to west; by night it eases back, so its yaw never jumps at midnight.
+	var sun_yaw_deg := lerpf(-48.0, 52.0, clampf((hour_f - 6.0) / 13.0, 0.0, 1.0))
+	if hour_f > 19.0 or hour_f < 6.0:
+		var night_h := (hour_f - 19.0) if hour_f > 19.0 else (hour_f + 5.0)
+		sun_yaw_deg = lerpf(52.0, -48.0, smoothstep(0.0, 11.0, night_h))
+	if not is_nan(_yaw_override_deg):
+		sun_yaw_deg = _yaw_override_deg
 	if w_state == "fog" and season == "Autumn":
 		sun_elev_deg = minf(sun_elev_deg, 17.5)
 		golden_t = maxf(golden_t, 0.88)
@@ -156,7 +435,7 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var vfog_albedo := Color("#c8d6e0")
 	var vfog_emiss := Color("#080c12")
 	var vfog_aniso := 0.35
-	var sky_night_val := 0.72 if is_night else 0.0
+	var sky_night_val := 0.72 * night_t
 
 	if is_sub:
 		env.background_mode = Environment.BG_COLOR
@@ -216,54 +495,52 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				fog_sky_aff = 0.24
 				fog_aerial = 0.40
 			"fog":
-				if season == "Autumn" or is_golden:
-					# Warm harvest amber mist & low golden sun!
-					sky_top = Color("#5a4d5c")
-					sky_hor = Color("#e8a85e")
-					gnd_bot = Color("#4a3420")
-					gnd_hor = Color("#c88a46")
-					sun_col = Color("#ffba62")
-					sun_energy = 1.45
-					fill_col = Color("#d89452")
-					fill_energy = 0.28
-					amb_energy = 0.50
-					exposure = 1.01
-					glow_int = 0.62
-					glow_bloom = 0.08
-					fog_on = true
-					fog_col = Color("#dfa664")
-					fog_dens = 0.011
-					fog_sky_aff = 0.48
-					fog_scatter = 0.68
-					fog_aerial = 0.42
-					vfog_on = true
-					vfog_dens = 0.012
-					vfog_albedo = Color("#f0bd78")
-					vfog_emiss = Color("#38210c")
-					vfog_aniso = 0.64
-				else:
-					sky_top = Color("#586876")
-					sky_hor = Color("#bcc8ce")
-					gnd_bot = Color("#34403a")
-					gnd_hor = Color("#7d8e8a")
-					sun_col = Color("#e8ece6")
-					sun_energy = 0.96
-					fill_col = Color("#9fb2be")
-					fill_energy = 0.28
-					amb_energy = 0.52
-					exposure = 1.00
-					glow_int = 0.48
-					glow_bloom = 0.06
-					fog_on = true
-					fog_col = Color("#b4c4cc")
-					fog_dens = 0.0055
-					fog_sky_aff = 0.42
-					fog_aerial = 0.42
-					vfog_on = true
-					vfog_dens = 0.0055
-					vfog_albedo = Color("#c4d2d8")
-					vfog_emiss = Color("#161d22")
-					vfog_aniso = 0.46
+				# Cool grey mist...
+				sky_top = Color("#586876")
+				sky_hor = Color("#bcc8ce")
+				gnd_bot = Color("#34403a")
+				gnd_hor = Color("#7d8e8a")
+				sun_col = Color("#e8ece6")
+				sun_energy = 0.96
+				fill_col = Color("#9fb2be")
+				fill_energy = 0.28
+				amb_energy = 0.52
+				exposure = 1.00
+				glow_int = 0.48
+				glow_bloom = 0.06
+				fog_on = true
+				fog_col = Color("#b4c4cc")
+				fog_dens = 0.0055
+				fog_sky_aff = 0.42
+				fog_aerial = 0.42
+				vfog_on = true
+				vfog_dens = 0.0055
+				vfog_albedo = Color("#c4d2d8")
+				vfog_emiss = Color("#161d22")
+				vfog_aniso = 0.46
+				# ...blended into warm harvest amber mist & low golden sun: all the way in Autumn, and by the
+				# golden-hour weight in other seasons (a blend, so the palette does not switch as the hour passes).
+				var amber_t := 1.0 if season == "Autumn" else warm_t
+				if amber_t > 0.0:
+					sky_top = sky_top.lerp(Color("#5a4d5c"), amber_t)
+					sky_hor = sky_hor.lerp(Color("#e8a85e"), amber_t)
+					gnd_bot = gnd_bot.lerp(Color("#4a3420"), amber_t)
+					gnd_hor = gnd_hor.lerp(Color("#c88a46"), amber_t)
+					sun_col = sun_col.lerp(Color("#ffba62"), amber_t)
+					sun_energy = lerpf(sun_energy, 1.45, amber_t)
+					fill_col = fill_col.lerp(Color("#d89452"), amber_t)
+					amb_energy = lerpf(amb_energy, 0.50, amber_t)
+					exposure = lerpf(exposure, 1.01, amber_t)
+					glow_int = lerpf(glow_int, 0.62, amber_t)
+					glow_bloom = lerpf(glow_bloom, 0.08, amber_t)
+					fog_col = fog_col.lerp(Color("#dfa664"), amber_t)
+					fog_dens = lerpf(fog_dens, 0.011, amber_t)
+					fog_sky_aff = lerpf(fog_sky_aff, 0.48, amber_t)
+					fog_scatter = lerpf(fog_scatter, 0.68, amber_t)
+					vfog_dens = lerpf(vfog_dens, 0.012, amber_t)
+					vfog_albedo = vfog_albedo.lerp(Color("#f0bd78"), amber_t)
+					vfog_emiss = vfog_emiss.lerp(Color("#38210c"), amber_t)
+					vfog_aniso = lerpf(vfog_aniso, 0.64, amber_t)
 			"rain":
 				sky_top = Color("#2e3c4c")
 				sky_hor = Color("#6f8090")
@@ -399,33 +676,43 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				fog_scatter = 0.58
 
 		# Apply dawn/dusk golden-hour blending on clear/overcast
-		if golden_t > 0.05 and (w_state == "clear" or w_state == "overcast"):
+		if golden_t > 0.0 and (w_state == "clear" or w_state == "overcast"):
 			sky_top = sky_top.lerp(Color("#1d2b58"), golden_t * 0.55)
 			sky_hor = sky_hor.lerp(Color("#ef8d48"), golden_t * 0.72)
 			sun_col = sun_col.lerp(Color("#ffab58"), golden_t * 0.75)
 			sun_energy *= lerpf(1.0, 0.78, golden_t)
 			sky_night_val = maxf(sky_night_val, golden_t * 0.16)
 
-		# Night darkening
-		if is_night:
-			sky_top = sky_top.lerp(Color("#080d1e"), 0.82)
-			sky_hor = sky_hor.lerp(Color("#162238"), 0.80)
-			sun_col = Color("#88a8d8")
-			sun_energy = minf(sun_energy, 0.32)
-			amb_energy = minf(amb_energy, 0.26)
+		# Night darkening, eased in through dusk and out through dawn
+		if night_t > 0.0:
+			sky_top = sky_top.lerp(Color("#080d1e"), 0.82 * night_t)
+			sky_hor = sky_hor.lerp(Color("#162238"), 0.80 * night_t)
+			sun_col = sun_col.lerp(Color("#88a8d8"), night_t)
+			sun_energy = lerpf(sun_energy, minf(sun_energy, 0.32), night_t)
+			amb_energy = lerpf(amb_energy, minf(amb_energy, 0.26), night_t)
 
 		# Scale fog subtly with visibility_m
 		var vis_scale := clampf(160.0 / float(maxi(18, vis_m)), 0.55, 1.45)
 		if fog_on and w_state != "clear":
 			fog_dens = clampf(fog_dens * lerpf(0.85, 1.15, clampf((vis_scale - 0.55) / 0.9, 0.0, 1.0)), 0.001, 0.045)
 
-		sky_mat.sky_top_color = sky_top
-		sky_mat.sky_horizon_color = sky_hor
-		sky_mat.sky_curve = 0.24 if (w_state == "clear" or w_state == "heatwave") else 0.32
-		sky_mat.ground_bottom_color = gnd_bot
-		sky_mat.ground_horizon_color = gnd_hor
-		sky_mat.sun_angle_max = 16.0 if (is_golden or w_state == "fog") else 8.0
-		sky_mat.sun_curve = 0.12
+		# Only touch the sky material when a value moved: every change re-renders the sky's radiance.
+		var sky_curve := 0.24 if (w_state == "clear" or w_state == "heatwave") else 0.32
+		var sun_angle_max := 16.0 if w_state == "fog" else lerpf(8.0, 16.0, warm_t)
+		if sky_mat.sky_top_color != sky_top:
+			sky_mat.sky_top_color = sky_top
+		if sky_mat.sky_horizon_color != sky_hor:
+			sky_mat.sky_horizon_color = sky_hor
+		if sky_mat.sky_curve != sky_curve:
+			sky_mat.sky_curve = sky_curve
+		if sky_mat.ground_bottom_color != gnd_bot:
+			sky_mat.ground_bottom_color = gnd_bot
+		if sky_mat.ground_horizon_color != gnd_hor:
+			sky_mat.ground_horizon_color = gnd_hor
+		if sky_mat.sun_angle_max != sun_angle_max:
+			sky_mat.sun_angle_max = sun_angle_max
+		if sky_mat.sun_curve != 0.12:
+			sky_mat.sun_curve = 0.12
 
 	env.ambient_light_energy = amb_energy
 	env.tonemap_exposure = exposure
@@ -454,53 +741,29 @@ func apply_snapshot(snapshot: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	fill_light.light_energy = fill_energy
 	fill_light.rotation_degrees = Vector3(-28.0, sun_yaw_deg + 165.0, 0.0)
 
-	# 3. Sync canonical RenderingServer global shader parameters (`voxel.gdshader` + `clouds.gdshaderinc`)
-	var sun_fwd := -sun_light.global_transform.basis.z if sun_light.is_inside_tree() else (Basis.from_euler(Vector3(deg_to_rad(-sun_elev_deg), deg_to_rad(sun_yaw_deg), 0.0)) * Vector3(0.0, 0.0, -1.0))
-	var to_sun := (-sun_fwd).normalized()
-	var az_rad := deg_to_rad(float(wind_az))
-	var wind_dir := Vector2(-sin(az_rad), cos(az_rad)).normalized()
-	var wind_str := clampf(float(wind_dkts) / 110.0, 0.12, 2.8)
-	var cloud_cov := clampf(float(cloud_bps) / 10000.0, 0.0, 1.0)
-	if bool(opts.get("apply_shader_globals", true)):
-		RenderingServer.global_shader_parameter_set(&"wind", Vector4(wind_dir.x, wind_dir.y, wind_str, float(day_i % 64) * 1.7 + float(hour) * 0.45))
-		RenderingServer.global_shader_parameter_set(&"wind_scroll", wind_dir * wind_str * 1.4)
-		RenderingServer.global_shader_parameter_set(&"cloud_coverage", cloud_cov)
-		RenderingServer.global_shader_parameter_set(&"cloud_offset", wind_dir * float(day_i % 100) * 4.0)
+	# Sun and sky shader globals (`voxel.gdshader` + `clouds.gdshaderinc`)
+	if _apply_globals:
+		var sun_fwd := -sun_light.global_transform.basis.z if sun_light.is_inside_tree() else (Basis.from_euler(Vector3(deg_to_rad(-sun_elev_deg), deg_to_rad(sun_yaw_deg), 0.0)) * Vector3(0.0, 0.0, -1.0))
+		var to_sun := (-sun_fwd).normalized()
 		RenderingServer.global_shader_parameter_set(&"sun_dir", to_sun)
 		RenderingServer.global_shader_parameter_set(&"sky_zenith", Vector3(sky_top.r, sky_top.g, sky_top.b))
 		RenderingServer.global_shader_parameter_set(&"sky_horizon", Vector3(sky_hor.r, sky_hor.g, sky_hor.b))
 		RenderingServer.global_shader_parameter_set(&"sky_sun", Vector4(sun_col.r, sun_col.g, sun_col.b, sun_energy))
 		RenderingServer.global_shader_parameter_set(&"sky_night", sky_night_val)
 
-	# 4. Deterministic lightweight 3D precipitation & mist cues (strictly RealmRng, 0 raw RNG!)
-	var center: Vector3 = opts.get("target_center", Vector3.ZERO)
-	var radius: float = maxf(4.0, float(opts.get("volume_radius", 13.0)))
-	var height: float = maxf(4.0, float(opts.get("volume_height", 11.0)))
-	var shelter_aabb: AABB = opts.get("shelter_aabb", AABB())
-	var exclude_pos: Vector3 = opts.get("exclude_near_pos", Vector3(1e9, 1e9, 1e9))
-	var exclude_rad: float = maxf(0.0, float(opts.get("exclude_near_radius", 0.0)))
-	var phase_seed: int = int(opts.get("phase_seed", day_i * 24 + hour))
-	var dens_scale: float = clampf(float(opts.get("precip_density_scale", 1.0)), 0.0, 2.5)
-	var counts := _rebuild_precip_cues(w_state, season, precip_bps, wind_dir, wind_str, is_sub, center, radius, height, shelter_aabb, exclude_pos, exclude_rad, w_seed, phase_seed, dens_scale)
-
-	_last_telemetry = {
-		"weather_state": w_state,
-		"season": season,
-		"hour": hour,
-		"sun_elevation_deg": snappedf(sun_elev_deg, 0.1),
-		"sun_energy": snappedf(sun_energy, 0.01),
-		"ambient_energy": snappedf(amb_energy, 0.01),
-		"fog_enabled": fog_on,
-		"fog_density": snappedf(fog_dens, 0.00005),
-		"volumetric_fog_enabled": vfog_on,
-		"volumetric_fog_density": snappedf(vfog_dens, 0.00005),
-		"sky_top_hex": "#" + sky_top.to_html(false),
-		"sky_horizon_hex": "#" + sky_hor.to_html(false),
-		"cloud_coverage": snappedf(cloud_cov, 0.01),
-		"precip_counts": counts,
-		"subterranean": is_sub,
-	}
-	return _last_telemetry.duplicate(true)
+	_lit_hour = hour_f
+	_key_elev_deg = sun_elev_deg
+	_sun_alt_deg = sun_altitude_deg_for(hour_f, season)
+	_night_t = night_t
+	_sun_energy_now = sun_energy
+	_amb_energy_now = amb_energy
+	_fog_on_now = fog_on
+	_fog_dens_now = fog_dens
+	_vfog_on_now = vfog_on
+	_vfog_dens_now = vfog_dens
+	_sky_top_now = sky_top
+	_sky_hor_now = sky_hor
+	_sun_col_now = sun_col
 
 
 func get_rig_telemetry() -> Dictionary:
@@ -722,4 +985,5 @@ func teardown() -> void:
 		world_env.free()
 	world_env = null
 	_last_telemetry.clear()
+	_has_weather = false
 	_built = false

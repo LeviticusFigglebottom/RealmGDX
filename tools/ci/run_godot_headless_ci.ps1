@@ -51,6 +51,8 @@ $godotSuites = @(
     @{ Name = "test_step0_core"; Script = "res://core/tests/test_step0_core.gd" },
     @{ Name = "test_commands"; Script = "res://core/commands/tests/test_commands.gd" },
     @{ Name = "test_zero_raw_rng_determinism"; Script = "res://tests/test_zero_raw_rng_determinism.gd" },
+    @{ Name = "test_world_grammar"; Script = "res://tests/world/test_world_grammar.gd" },
+    @{ Name = "test_day_clock"; Script = "res://tests/world/test_day_clock.gd" },
     @{ Name = "test_config_validator_and_calendar_hud"; Script = "res://tests/config_calendar/test_config_validator_and_calendar_hud.gd" },
     @{ Name = "test_audio_bank"; Script = "res://audio/tests/test_audio_bank.gd" },
     @{ Name = "test_audio_pack_146"; Script = "res://audio/tests/test_audio_pack_146.gd" },
