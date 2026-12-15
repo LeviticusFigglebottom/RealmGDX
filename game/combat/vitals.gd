@@ -59,6 +59,13 @@ func is_winded() -> bool:
 	return winded > 0.0
 
 
+## The stamina gate (COMBAT_CONTROLS_AUDIT_SPEC 4.4 item 2, profiles.json shared.stamina_gate_share): an
+## attack, dodge or blocked hit may start only with at least `share` of its cost in hand. Used by actors
+## whose FSM runs a profiles.json table; the old rule (anything above 0) stays for everyone else.
+func can_start(cost: float, share := 0.5) -> bool:
+	return winded <= 0.0 and stamina >= cost * clampf(share, 0.0, 1.0) and stamina > 0.0
+
+
 ## Spends stamina. Returns false (and spends nothing) while winded. Hitting 0 winds the actor.
 func spend(cost: float) -> bool:
 	if winded > 0.0:

@@ -99,6 +99,6 @@ func overlap_sphere(space: PhysicsDirectSpaceState3D, at: Vector3, radius: float
 
 
 ## True if the world blocks the straight line between two points (a swing does not cut through walls).
-static func world_blocks(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER)
+static func world_blocks(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID] = []) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_LAYER, exclude)
 	return not space.intersect_ray(q).is_empty()

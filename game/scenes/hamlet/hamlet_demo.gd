@@ -199,7 +199,7 @@ func _fail_fast(msg: String, exit_code := 2) -> void:
 	if DisplayServer.get_name() == "headless" or is_automated_mode():
 		get_tree().quit(exit_code)
 		return
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseCaptureOwner.gameplay(self, false)
 	_show_error_modal("Missing Game Data", msg, exit_code)
 
 
@@ -342,7 +342,7 @@ func _ready() -> void:
 	elif _shot_path != "":
 		_run_shot_capture.call_deferred()
 	elif DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.gameplay(self, true)
 
 
 func _exit_tree() -> void:
@@ -402,20 +402,7 @@ func _is_automated_test_run() -> bool:
 
 
 static func _ensure_screen_actions() -> void:
-	var extra_keys := {
-		&"open_companions": "KEY_P",
-		&"open_council": "KEY_O",
-		&"open_crime": "KEY_U",
-	}
-	for act: StringName in extra_keys.keys():
-		if not InputMap.has_action(act):
-			InputMap.add_action(act, InputBinder.DEFAULT_DEADZONE)
-			var ev := InputBinder.key_token_to_event(String(extra_keys[act]))
-			if ev != null:
-				InputMap.action_add_event(act, ev)
-	for act_only: StringName in [&"open_market", &"open_crafting"]:
-		if not InputMap.has_action(act_only):
-			InputMap.add_action(act_only, InputBinder.DEFAULT_DEADZONE)
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 
 func _setup_audio_stack() -> void:
@@ -893,7 +880,7 @@ func _rebuild_history_async(next_ignite: int) -> void:
 	_update_hud()
 	_rebuilding = false
 	if DisplayServer.get_name() != "headless" and not is_automated_mode():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.gameplay(self, true)
 
 
 func set_day_time(t: float) -> void:
@@ -1178,7 +1165,7 @@ func _run_shot_capture() -> void:
 	if player_ctrl != null:
 		player_ctrl.input_enabled = false
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.gameplay(self, false)
 	for _i in 12:
 		await get_tree().physics_frame
 	for _j in 4:

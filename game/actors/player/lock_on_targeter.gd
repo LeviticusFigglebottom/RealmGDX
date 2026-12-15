@@ -1,0 +1,277 @@
+class_name LockOnTargeter
+extends RefCounted
+## Lock-on for one player slot (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 2.5). One per PlayerController; it only
+## picks and keeps a target. The controller turns the camera and the hero; a HUD adapter draws the marker.
+##
+## Candidates come from two places:
+##   - nodes in group `lock_on_target` that expose `lock_on_point() -> Vector3` and
+##     `is_lock_on_valid(slot: int) -> bool` (and optionally `lock_on_id() -> String`);
+##   - `providers`: Callables returning Array[Dictionary] for things that are not nodes (the valley's
+##     encounter enemies are dictionaries today; see LockOnEncounterAdapter).
+## A candidate is {id: String, point: Vector3, valid: bool} plus anything the provider adds
+## (name, hp, max_hp, state, windup_frac ...), which the HUD and the telegraph VFX read.
+##
+## Acquire: within 15 m of the hero, inside +/-35 degrees of the camera's flat forward, with a clear line
+## on world collision (layer 1) from the camera. Score = angle in degrees + 2 x metres; lowest wins; ties
+## go to the smaller id, never to chance. Break: beyond 20 m, no line of sight for 1.5 s, target invalid
+## (then the nearest valid one within 8 m is taken, else the lock drops), or the button again.
+
+signal target_changed(slot: int, target_id: String)
+
+const GROUP := &"lock_on_target"
+const ACQUIRE_RANGE_M := 15.0
+const ACQUIRE_HALF_ANGLE_DEG := 35.0
+const BREAK_RANGE_M := 20.0
+const LOS_BREAK_SEC := 1.5
+const RETARGET_RANGE_M := 8.0
+const SWITCH_FLICK_PX := 120.0
+const SWITCH_FLICK_SEC := 0.15
+const SWITCH_MAX_ANGLE_DEG := 100.0
+const SOFT_LOCK_DEG := 2.5
+const SOFT_LOCK_RANGE_M := 40.0
+const WORLD_MASK := 1
+
+var slot := 0
+var target_id := ""
+var providers: Array[Callable] = []
+var side_sign := 1.0             # which side the locked camera sits on (kept for the whole lock)
+var _current: Dictionary = {}
+var _los_lost_t := 0.0
+var _flick_x := 0.0
+var _flick_t := 0.0
+var _switch_cool := 0.0
+
+
+func _init(p_slot := 0) -> void:
+	slot = p_slot
+
+
+func has_target() -> bool:
+	return target_id != ""
+
+
+## The current target's candidate row as of the last update ({} when not locked).
+func current() -> Dictionary:
+	return _current
+
+
+func target_point() -> Vector3:
+	return _current.get("point", Vector3.ZERO) as Vector3
+
+
+func clear() -> void:
+	if target_id == "":
+		return
+	target_id = ""
+	_current = {}
+	_los_lost_t = 0.0
+	target_changed.emit(slot, "")
+
+
+func add_provider(p: Callable) -> void:
+	if p.is_valid() and not providers.has(p):
+		providers.append(p)
+
+
+## Every candidate this slot may lock, valid or not.
+func candidates(tree: SceneTree) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if tree != null:
+		for n: Node in tree.get_nodes_in_group(GROUP):
+			if not is_instance_valid(n) or not n.has_method(&"lock_on_point"):
+				continue
+			var nid := String(n.call(&"lock_on_id")) if n.has_method(&"lock_on_id") else "node:%d" % n.get_instance_id()
+			var ok := bool(n.call(&"is_lock_on_valid", slot)) if n.has_method(&"is_lock_on_valid") else true
+			out.append({"id": nid, "point": n.call(&"lock_on_point") as Vector3, "valid": ok, "node": n})
+	var live: Array[Callable] = []
+	for p: Callable in providers:
+		if not p.is_valid():
+			continue
+		live.append(p)
+		var rows: Variant = p.call(slot)
+		if rows is Array:
+			for r_v: Variant in (rows as Array):
+				if r_v is Dictionary and (r_v as Dictionary).has("id") and (r_v as Dictionary).has("point"):
+					out.append(r_v as Dictionary)
+	providers = live
+	return out
+
+
+static func _flat(v: Vector3) -> Vector3:
+	var f := Vector3(v.x, 0.0, v.z)
+	return f.normalized() if f.length_squared() > 0.000001 else Vector3.ZERO
+
+
+static func _has_los(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	if space == null:
+		return true
+	var q := PhysicsRayQueryParameters3D.create(from, to, WORLD_MASK, exclude)
+	return space.intersect_ray(q).is_empty()
+
+
+## Signed flat angle in degrees from `fwd` to the direction hero -> point (+ = to the right of `fwd`).
+static func side_angle_deg(hero: Vector3, fwd: Vector3, point: Vector3) -> float:
+	var f := _flat(fwd)
+	var d := _flat(point - hero)
+	if f == Vector3.ZERO or d == Vector3.ZERO:
+		return 0.0
+	var right := Vector3(-f.z, 0.0, f.x)
+	return rad_to_deg(atan2(d.dot(right), d.dot(f)))
+
+
+## The acquire rule. Returns the winning candidate or {}.
+func pick(rows: Array[Dictionary], hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID], max_range := ACQUIRE_RANGE_M,
+		half_angle_deg := ACQUIRE_HALF_ANGLE_DEG, skip_id := "") -> Dictionary:
+	var best: Dictionary = {}
+	var best_score := INF
+	for r: Dictionary in rows:
+		if not bool(r.get("valid", true)) or String(r["id"]) == skip_id:
+			continue
+		var pt: Vector3 = r["point"]
+		var dist := Vector2(pt.x - hero.x, pt.z - hero.z).length()
+		if dist > max_range:
+			continue
+		var ang := absf(side_angle_deg(hero, cam_fwd, pt))
+		if ang > half_angle_deg:
+			continue
+		if not _has_los(space, cam_pos, pt, exclude):
+			continue
+		var score := ang + 2.0 * dist
+		if score < best_score - 0.0001 or (absf(score - best_score) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
+			best = r
+			best_score = score
+	return best
+
+
+## `lock_on` pressed with no target. True if something was locked.
+func acquire(tree: SceneTree, hero: Vector3, cam_pos: Vector3, cam_fwd: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
+	var got := pick(candidates(tree), hero, cam_pos, cam_fwd, space, exclude)
+	if got.is_empty():
+		return false
+	_set_target(got)
+	# The camera stays on the side of the hero-target line it is already on, so locking never swings it across.
+	var ang := side_angle_deg(hero, cam_fwd, got["point"] as Vector3)
+	side_sign = 1.0 if ang >= 0.0 else -1.0
+	return true
+
+
+func _set_target(row: Dictionary) -> void:
+	target_id = String(row["id"])
+	_current = row
+	_los_lost_t = 0.0
+	target_changed.emit(slot, target_id)
+
+
+## Switch to the nearest candidate by flat angle on one side (-1 left, +1 right) of the current target.
+func switch_target(tree: SceneTree, dir_sign: float, hero: Vector3, cam_pos: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> bool:
+	if target_id == "" or _switch_cool > 0.0:
+		return false
+	var to_cur := _flat(target_point() - hero)
+	if to_cur == Vector3.ZERO:
+		return false
+	var best: Dictionary = {}
+	var best_ang := INF
+	for r: Dictionary in candidates(tree):
+		if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+			continue
+		var pt: Vector3 = r["point"]
+		if Vector2(pt.x - hero.x, pt.z - hero.z).length() > BREAK_RANGE_M:
+			continue
+		var ang := side_angle_deg(hero, to_cur, pt)
+		if ang * dir_sign <= 0.5 or absf(ang) > SWITCH_MAX_ANGLE_DEG:
+			continue                                  # the wrong side, or behind the hero
+		if not _has_los(space, cam_pos, pt, exclude):
+			continue
+		if absf(ang) < best_ang - 0.0001 or (absf(absf(ang) - best_ang) <= 0.0001 and String(r["id"]) < String(best.get("id", "~"))):
+			best = r
+			best_ang = absf(ang)
+	if best.is_empty():
+		return false
+	_set_target(best)
+	_switch_cool = 0.25
+	return true
+
+
+## Mouse motion while locked: a flick of more than 120 px inside 0.15 s asks for a switch. Returns -1, 0, +1.
+func feed_flick(rel_x: float) -> int:
+	if target_id == "":
+		return 0
+	if _flick_t <= 0.0 or signf(rel_x) != signf(_flick_x):
+		_flick_x = 0.0
+		_flick_t = SWITCH_FLICK_SEC
+	_flick_x += rel_x
+	if absf(_flick_x) >= SWITCH_FLICK_PX:
+		var s := int(signf(_flick_x))
+		_flick_x = 0.0
+		_flick_t = 0.0
+		return s
+	return 0
+
+
+## Once per frame: refresh the target row and apply the break rules.
+func update(dt: float, tree: SceneTree, hero: Vector3, cam_pos: Vector3,
+		space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> void:
+	_flick_t = maxf(0.0, _flick_t - dt)
+	_switch_cool = maxf(0.0, _switch_cool - dt)
+	if target_id == "":
+		return
+	var rows := candidates(tree)
+	var row: Dictionary = {}
+	for r: Dictionary in rows:
+		if String(r["id"]) == target_id:
+			row = r
+			break
+	if row.is_empty() or not bool(row.get("valid", true)):
+		# Dead, downed or gone: take the nearest valid one within 8 m, else release.
+		var near: Dictionary = {}
+		var near_d := INF
+		for r: Dictionary in rows:
+			if not bool(r.get("valid", true)) or String(r["id"]) == target_id:
+				continue
+			var pt: Vector3 = r["point"]
+			var d := Vector2(pt.x - hero.x, pt.z - hero.z).length()
+			if d <= RETARGET_RANGE_M and (d < near_d - 0.0001 or (absf(d - near_d) <= 0.0001 and String(r["id"]) < String(near.get("id", "~")))):
+				near = r
+				near_d = d
+		if near.is_empty():
+			clear()
+		else:
+			_set_target(near)
+		return
+	_current = row
+	var p: Vector3 = row["point"]
+	if Vector2(p.x - hero.x, p.z - hero.z).length() > BREAK_RANGE_M:
+		clear()
+		return
+	if _has_los(space, cam_pos, p, exclude):
+		_los_lost_t = 0.0
+	else:
+		_los_lost_t += dt
+		if _los_lost_t >= LOS_BREAK_SEC:
+			clear()
+
+
+## Soft-lock for aiming (spec 5.3): the valid candidate nearest the aim ray within `deg` degrees and 40 m,
+## with line of sight, or {}. Never turns the camera.
+func soft_lock(tree: SceneTree, origin: Vector3, forward: Vector3, space: PhysicsDirectSpaceState3D,
+		exclude: Array[RID], deg := SOFT_LOCK_DEG) -> Dictionary:
+	if deg <= 0.0:
+		return {}
+	var best: Dictionary = {}
+	var best_ang := deg
+	var f := forward.normalized()
+	for r: Dictionary in candidates(tree):
+		if not bool(r.get("valid", true)):
+			continue
+		var to: Vector3 = (r["point"] as Vector3) - origin
+		var dist := to.length()
+		if dist < 0.5 or dist > SOFT_LOCK_RANGE_M:
+			continue
+		var ang := rad_to_deg(acos(clampf(to.normalized().dot(f), -1.0, 1.0)))
+		if ang <= best_ang and _has_los(space, origin, r["point"] as Vector3, exclude):
+			best = r
+			best_ang = ang
+	return best

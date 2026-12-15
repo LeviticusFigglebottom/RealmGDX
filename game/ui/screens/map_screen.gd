@@ -911,11 +911,7 @@ class _MapCanvas:
 	const ACTION_SELECT_SITE := &"map_select_site"
 
 	static func _ensure_input_actions() -> void:
-		if not InputMap.has_action(ACTION_SELECT_SITE):
-			InputMap.add_action(ACTION_SELECT_SITE)
-			var ev := InputBinder.key_token_to_event("MOUSE_BUTTON_LEFT")
-			if ev != null:
-				InputMap.action_add_event(ACTION_SELECT_SITE, ev)
+		PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
 
 	func _init() -> void:
 		clip_contents = true

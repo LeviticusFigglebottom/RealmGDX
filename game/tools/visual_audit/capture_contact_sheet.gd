@@ -74,7 +74,7 @@ func _set_res(res: Vector2i) -> void:
 
 
 func _save(name: String) -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseCaptureOwner.of_tree(self).set_reason(&"capture_tool", root, true)
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	var path := "%s/%s_%dx%d.png" % [_out, name, _res.x, _res.y]
@@ -177,7 +177,7 @@ func _set_hour(hour: int) -> void:
 
 
 ## Puts the hero at (x, z) on the ground, looking toward `look` (x, z), with the game's own third-person camera.
-func _place(x: float, z: float, look: Vector2, pitch := -0.09) -> void:
+func _place(x: float, z: float, look: Vector2, pitch := PlayerController.TP_INITIAL_PITCH) -> void:
 	var w: Variant = _world()
 	var y := float(w.call("ground_y_at", x, z)) + 0.4
 	var a := _actor()
@@ -398,15 +398,23 @@ func _combat_shots() -> void:
 		if d.length() > 0.05:
 			var n := d.normalized()
 			a.set("face_yaw", atan2(n.x, n.y))
-			pc.set("cam_yaw", atan2(-n.x, -n.y))
+			# Locked on, the game's own camera frames both fighters; until the lock takes, look at the enemy.
+			if not bool(pc.call("is_locked")):
+				pc.set("cam_yaw", atan2(-n.x, -n.y))
+				if d.length() < 14.0:
+					pc.call("press_lock_on")
 		var st := String(e.get("state", ""))
 		if st == "windup" and not got_windup and d.length() < 4.5:
 			await _frames(6)
 			await _save("11a_combat_windup")
 			got_windup = true
 			a.get("fsm").call("set_block", true)
-		elif got_windup and not got_block and prev_state == "active" and st != "active":
-			await _frames(2)
+		elif got_windup and not got_block and String((_lv.get("last_enemy_attack_event") as Dictionary).get("result", "")) in ["blocked", "guard_broken"]:
+			# The blow has just landed on the guard: the spark lives 0.34 s, so save while it is in the air.
+			await _frames(3)
+			var fx: Variant = _lv.get("combat_feedback_vfx")
+			var ev: Dictionary = _lv.get("last_enemy_attack_event")
+			_note("shot 11b: %s by %s, %d spark cubes live, %d fps" % [ev.get("result", ""), ev.get("attacker_id", ""), int(fx.call("live_cube_count")) if fx != null else -1, int(Engine.get_frames_per_second())])
 			await _save("11b_combat_block_spark")
 			got_block = true
 		prev_state = st
@@ -419,10 +427,47 @@ func _combat_shots() -> void:
 		await _seconds(0.5)
 		await _save("11b_combat_block_spark")
 	a.get("fsm").call("set_block", false)
+	await _first_person_combat_shot(c)
 	var vit: Variant = a.get("vitals")
 	_note("combat: enemy state at end %s, parry event %s" % [prev_state, str(_lv.get("last_parry_event"))])
 	if vit != null:
 		_note("combat: player vitals %s" % str(vit))
+
+
+## The same fight through the hero's eyes: first person, an enemy winding up, its telegraph and the crosshair.
+func _first_person_combat_shot(c: Vector3) -> void:
+	var pc: Variant = _pc()
+	var a := _actor()
+	if bool(pc.call("is_locked")):
+		pc.call("press_lock_on")
+	pc.call("set_view", &"fp")
+	a.get("fsm").call("set_block", true)       # guard up between shots so the hero lives to see the wind-up
+	var end := Time.get_ticks_msec() + 30000
+	var got := false
+	while Time.get_ticks_msec() < end and not got:
+		await process_frame
+		var e := _nearest_enemy("bandit")
+		if e.is_empty():
+			break
+		var ep: Vector3 = e.get("pos", c)
+		var d := Vector2(ep.x - a.global_position.x, ep.z - a.global_position.z)
+		if d.length() > 0.05:
+			var n := d.normalized()
+			a.set("face_yaw", atan2(n.x, n.y))
+			pc.set("cam_yaw", atan2(-n.x, -n.y))
+			pc.set("cam_pitch", -0.05)
+		if String(e.get("state", "")) == "windup" and d.length() < 4.5:
+			a.get("fsm").call("set_block", false)
+			await _frames(8)
+			var fx: Variant = _lv.get("combat_feedback_vfx")
+			_note("shot 11c: %d telegraph cubes, %d spark cubes live" % [int(fx.call("telegraph_cube_count")) if fx != null else -1, int(fx.call("live_cube_count")) if fx != null else -1])
+			await _save("11c_first_person_windup")
+			got = true
+	if not got:
+		_note("WARNING shot 11c: no bandit wind-up in first person within 30 s; saving the frame as it stands")
+		await _save("11c_first_person_windup")
+	a.get("fsm").call("set_block", false)
+	pc.call("set_view", &"tp")
 
 
 # ---------------------------------------------------------------- extras (surface list evidence, not part of the 12)

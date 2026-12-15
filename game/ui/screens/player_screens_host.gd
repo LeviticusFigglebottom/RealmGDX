@@ -599,9 +599,7 @@ func open_screen(screen_id: StringName) -> bool:
 	_sync_visibility()
 
 	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
-		_prev_mouse_mode = Input.mouse_mode
-		if _prev_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"screen", true, player_slot)
 
 	screen_opened.emit(player_slot, screen_id)
 	return true
@@ -625,9 +623,7 @@ func close() -> void:
 		(_screens[sid] as Control).visible = false
 	_sync_visibility()
 
-	if manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
-		if _prev_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = _prev_mouse_mode
+	MouseCaptureOwner.hold(self, &"screen", false, player_slot)
 
 	screen_closed.emit(player_slot, prev)
 

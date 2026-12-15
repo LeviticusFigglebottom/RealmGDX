@@ -3,6 +3,8 @@
   "id": "feedback",
   "version": 1,
   "doc": "Combat feel and the P3 ledger. Every combat variable named here has a way of being seen or heard within seconds. hit_stop scales with combat.hit_stop (live). Sound tags are 'a_on_b' material pairs resolved by the audio layer.",
+  "telegraph_min_ms": 400,
+  "telegraph_doc": "Floor for every enemy attack windup a player faces, after all speed modifiers (COMBAT_CONTROLS_AUDIT_SPEC 4.4 item 5). ActionFSM clamps NPC windups to it; the AI track clamps encounter windups to it. This is the one source; profiles.json copies it for its checker.",
   "hit_stop_ms": {
     "light": 45,
     "heavy": 85,

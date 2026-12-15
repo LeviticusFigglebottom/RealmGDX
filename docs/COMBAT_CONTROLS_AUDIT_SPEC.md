@@ -1,6 +1,6 @@
 # Camera, controls and combat: audit and spec (Package D)
 
-Status: proposal, written 2026-12-14 against origin/main `fb3428b` (Godot 4.8-beta5). Nothing here was run or rendered; the GDExtensions are Windows-only. Every claim below cites the code it came from. Anything that needs eyes on a running game is marked **VERIFY IN LIVE PLAY**.
+Status: revised 2026-12-15 against the Phase 0 baseline and built on `claude/overhaul-camera` (section 0 lists what changed). Originally a proposal, written 2026-12-14 against origin/main `fb3428b` (Godot 4.8-beta5). Nothing here was run or rendered; the GDExtensions are Windows-only. Every claim below cites the code it came from. Anything that needs eyes on a running game is marked **VERIFY IN LIVE PLAY**.
 
 Scope (track: Camera and combat): camera, lock-on and aiming in `game/actors/player/**` and `game/rig/view_model.gd`; `game/combat/{action_fsm, hit_sweeper, vitals, ranged_arrow_projectile, weapon_loadout_controller}.gd`; `game/combat/vfx/**`. The Gear track owns the rig, `weapon_kit.gd`, the mesh factory and the spawn/loadout functions in `living_valley.gd`. The AI track owns `valley_combat_encounters.gd`. Where a change here needs a line in a file another track owns, section 8 says so and names the file.
 
@@ -16,6 +16,41 @@ Contents
 7. Input
 8. Prioritised code changes, acceptance lines and captures
 9. Decisions for the local session (live play)
+
+---
+
+## 0. Phase 1 revision against the baseline (2026-12-15, camera and combat track)
+
+Written after reading `docs/visual-audit/BASELINE.md` and its frames, and after building sections 2 to 7 on branch `claude/overhaul-camera`. Where this section and the text below disagree, this section is what was built. Numbers with a tool name after them were measured by that tool; `docs/visual-audit/camera/README.md` has every gate.
+
+What the baseline showed, against section 1: the third-person camera is centred and close and the hero covers the middle third of every frame, the bandit in `11a` included (1.2 and 1.13 were right; the stretch to 1.36 makes it worse than 1.1 computed); no target bar, telegraph or block spark is visible in `11a` or `11b` (1.11 was right); the title backdrop camera is inside geometry (not in the audit; not in this track's files, requested).
+
+Decisions, one line each:
+
+1. **Camera numbers.** Pivot 1.40 m, boom 4.0 m (wheel 2.0 to 4.5), default pitch -0.24 rad, vertical FOV 52, and a look-above tilt of 0.10 rad (the lens looks 0.10 rad above the boom's line). `framing.py`: head top 45% up the frame, feet 6%, crosshair above the head, 0 warnings.
+1a. **A stretched hero keeps the framing.** Pivot, boom and shoulder are multiplied by the rig's height scale (`PlayerController.body_scale`), so the valley's 1.36 hero fills the same share of the frame as a scale-1.0 one; when the Gear track removes the stretch the camera needs no change.
+1b. **Ground clearance.** The lens is lifted to stay 0.40 m above the collision under it (`TP_GROUND_CLEAR`), because paving and plinths are drawn above their colliders; it cut the frames inside drawn paving from 211 to 132 in the windowed sweep.
+1c. **Where a block spark goes.** At the hero's shoulder height, half-way to the attacker but at most 0.9 m out (guard height in first person), thrown up and toward a camera behind the hero, up and away in first person; at the chest centre the hero's own back hid it.
+2. **Why the tilt and not the spec's -0.16 pitch.** At 3.8 m and -0.16 the head top sits at 56%, on the crosshair, and `framing.py` flagged it (F02); only a tilt or a lower pivot moves the hero down without moving the camera into the ground, and the tilt keeps the boom turning about the head.
+3. **Locked framing.** The locked camera sits 0.50 rad to one side of the hero-target line with a 0.70 m shoulder on that side, and keeps the side it was on when the lock was taken; the spec's midpoint rule put the hero on top of the target.
+4. **Lock switch.** A switch never takes a target more than 100 degrees round from the current one (the spec had no limit and would lock a target behind the hero).
+5. **Interior rule dropped.** No ceiling ray and no 2.4 m interior cap (2.3): the probe, the lens guard and the Tight profile handle rooms; `framing.py` showed the cap still put the boom through 2.5 to 3.5 m ceilings when looking down.
+6. **Actors and the camera.** The spring arm probes world collision only (2.4 as written); the actor fade near the lens is not built. The hero's own head, chest and arms hide under a 0.9 m boom.
+7. **Warhammer row.** `lucerne_warhammer` is two-handed heavy with 1.25 m reach; `data/combat/weapons.json` `wpn.blunt.warhammer` was changed from `hands: 1, reach_m: 0.8` to match. `profiles.py check`: 0 errors, 0 warnings.
+8. **Telegraph floor.** 0.40 s, as `telegraph_min_ms: 400` in `data/combat/feedback.json`; `ActionFSM` applies it to NPC windups (`CombatProfiles.bind(fsm, key, view, true)`); the valley's five encounter windups are 0.44 s or longer and a test scans them.
+9. **NPCs fight on the third-person table** whatever view the player is in (the tighter first-person table is for the player's own feel).
+10. **A view change mid-swing** keeps the running table; the next swing uses the new view's.
+11. **Stamina gate.** An action starts with half its cost in hand and may take stamina to zero; under that the hero is winded (short shake, no swing).
+12. **Downed, not immortal.** The valley's 1 HP floor is gone: at 0 HP the hero goes down, gets up after 2.5 s at 40% HP with 1 s of grace.
+13. **Where a shot goes.** Aim point = first hit of the camera's centre ray on layers 1 and 5, starting abreast of the hero; the arrow leaves the bow hand on the low ballistic arc through that point (`AimSolver`, `RangedArrowProjectile.solve_launch`). Flight is integrated in closed form, so 60 Hz stepping adds no drift. Worst miss 0.0003 m at 10 m and at 30 m (`test_projectile_aim.gd`, 450 shots).
+14. **Bow.** Holding does not release (the 0.8 s `MAX_CHARGE` auto-release does not apply to a ranged draw); G casts only with the staff out.
+15. **Prefs.** The five new rows of 7.3 are read behind `has_pref(...)` and requested from the lead (the 35/29/6 pref counts are asserted in files outside this track); until `camera.perspective` defaults to `third_person` the valley starts in third person regardless.
+16. **Keys.** As 7.1, with these changes: `lock_on_switch_left` / `_right` default to `,` and `.` (the lint requires a default key); `open_market` `;` and `open_crafting` `'` for the same reason; valley deeds on F2 / F3 / F4, dungeon F6, hamlet cycle F10, worldline F8; `debug_quick_save_valley` not added (`quick_save` F5 works now); render feature toggles moved from F1-F11 to the numeric keypad; the slice showcase's views and mouse drags are `slice_*` rows in the `debug` context. 122 actions.
+17. **Developer shortcuts are opt-in.** The valley reads its `debug_*` deeds only when run with `--dev-shortcuts`, so a player cannot burn the granary by reaching for F2.
+18. **Dodge** stays on Alt plus Mouse 4; **lock-on** is a toggle by default; **`toggle_view`** has no pad button (section 9 items 2, 3, 4).
+19. **Cursor.** `MouseCaptureOwner` lives under the tree root, one per slot, and is the only writer of `Input.mouse_mode`; 45 writes in 14 files became calls to it; the lint baseline is empty. A click that recaptures the cursor is swallowed until the button comes up.
+20. **VFX.** Telegraph = a ring of 12 cubes closing on the enemy plus an 8-cube bar over its head, amber (light) or red (heavy), white for the last 15%; block spark 4 cubes of 2 voxels (a timber shield adds 2 chips), parry 6, hit 3 plus a 0.09 s white flash on the target, guard break 8; at most 48 live burst cubes, 120 telegraph cubes and 3 events a second per source; fixed golden-angle fan, no RNG.
+21. **Not built:** per-family rig and view-model poses (C7; the Gear track owns the family mapping), the actor fade (2.4), the gamepad right-stick switch flick (keys and mouse flick work), enemy blows resolved through `RigActor.receive_hit` (C4, AI track file; the valley filters them for i-frames and charges block stamina instead).
 
 ---
 
@@ -167,8 +202,8 @@ All numbers are for a scale-1.0 hero (head top 1.625 m). They become the `Player
 |---|---|---|---|
 | View on spawn | from `camera.perspective`; new default `third_person` | forced `tp` in the valley; pref default `first_person` | The decision makes third person the default; the pref must win when set. |
 | Pivot height above feet | 1.40 m | 1.62 (valley), 1.52 (default) | Between eye (1.31) and head top (1.625), so the boom rotates around the head, not the crown. |
-| Boom distance | 3.8 m, wheel range 2.0-4.5 | 2.65, range 1.6-5.0 | See framing below. Max 4.5 keeps the camera within the old staleness check while that check exists. |
-| Default pitch | -0.16 rad (camera looks 9 degrees down) | -0.09 | Puts the camera at about 2.0 m, 0.38 m above the head. |
+| Boom distance | 4.0 m, wheel range 2.0-4.5 (was 3.8 in the proposal; section 0 item 1) | 2.65, range 1.6-5.0 | See framing below. Max 4.5 keeps the camera within the old staleness check while that check exists. |
+| Default pitch | -0.24 rad with a 0.10 rad look-above tilt (was -0.16, no tilt; section 0 item 2) | -0.09 | Puts the camera at about 2.0 m, 0.38 m above the head. |
 | Pitch limits | -1.05 to +0.60 rad | -1.15 to +0.75 | Above +0.60 the boom is in the ground and only pulls in. |
 | Vertical FOV | 52 degrees (new pref `camera.tp_fov_deg`, range 40-70) | 64 | About 82 degrees horizontal at 16:9. First-person FOV stays its own pref. |
 | Shoulder offset | 0.0 m (new pref `camera.tp_shoulder_offset_m`, range -0.40 to +0.40) | 0.46 right | Default is centred by decision. |
@@ -180,7 +215,7 @@ All numbers are for a scale-1.0 hero (head top 1.625 m). They become the `Player
 | Recovery | waits 0.25 s after the path is clear, then rate 4.0 | rate 6.5, no wait | Stops the camera snapping out and back while walking past posts. |
 | Minimum boom | 0.30 m | 0.25 | |
 
-Framing check at the defaults (pivot 1.40, distance 3.8, pitch -0.16, vertical FOV 52): camera at 2.01 m height, 3.75 m behind. Feet appear about 15% up from the bottom of the frame, the head top about 56% up, so the hero spans about 41% of the frame height and sits slightly below centre, leaving the screen centre (crosshair) just above the head line. **VERIFY IN LIVE PLAY**: compare against a Souls reference frame and adjust distance first (each 0.2 m changes the span by about 2%), FOV second.
+Framing check at the built defaults (pivot 1.40, distance 4.0, pitch -0.24, tilt 0.10, vertical FOV 52; `tools/camera_framing/framing.py check`, 0 warnings): camera at 2.35 m height, 3.89 m behind. Feet appear 6% up from the bottom of the frame, the head top 45% up, so the hero spans 39% of the frame height below centre and the screen centre (crosshair) is above his head. (The proposal's numbers, 3.8 m and -0.16, put the head top at 56%, on the crosshair.) **VERIFY IN LIVE PLAY**: compare against a Souls reference frame and adjust distance first (each 0.2 m changes the span by about 2%), FOV second.
 
 ### 2.2 Third-person sub-profiles
 
@@ -188,8 +223,8 @@ The camera blends between these over 0.18 s (rate 12) by setting targets for piv
 
 | Profile | When | Pivot | Distance | Shoulder | Vertical FOV |
 |---|---|---|---|---|---|
-| Explore | default | 1.40 | 3.8 (wheel) | pref (0) | 52 |
-| Locked | lock-on active (2.5) | 1.45 | 4.0 | 0 | 52 |
+| Explore | default | 1.40 | 4.0 (wheel) | pref (0) | 52 |
+| Locked | lock-on active (2.5) | 1.45 | 4.0 | 0.70 on the camera's side | 52 |
 | Aim | bow drawing, or staff charging, held more than 0.12 s | 1.45 | 1.9 | +0.55 x sign(pref), right if pref is 0 | 44 |
 | Tight | probe distance under 1.2 m for 0.35 s, or interior (2.3) | 1.30 | as probe allows | 0 | +4 over current |
 
@@ -225,7 +260,7 @@ New file `game/actors/player/lock_on_targeter.gd` (class `LockOnTargeter`, RefCo
 - If nothing qualifies, the press recentres the camera behind the hero over 0.2 s (Souls behaviour).
 - Switch: mouse flick of more than 120 px horizontally within 0.15 s, or right stick past 0.7 then back under 0.3. Pick the nearest candidate by screen angle on that side.
 - Break: target beyond 20 m; no line of sight for 1.5 s; target dead or downed (then auto-retarget within 8 m by the acquire rule, else release); `lock_on` pressed again.
-- Camera while locked (third person): yaw tracks the midpoint between hero and target, yaw rate capped at 6 rad/s; pitch clamped to -0.6..+0.35 and aimed at the target's chest; mouse look is ignored except for the switch flick.
+- Camera while locked (third person): yaw looks 0.50 rad to one side of the hero-target line (section 0 item 3), yaw rate capped at 6 rad/s; pitch -0.30 plus 0.6 x the target's elevation, clamped to -0.6..+0.35; mouse look is ignored except for the switch flick.
 - Hero while locked: faces the target; movement becomes strafe (forward = toward target). Sprint breaks the facing while held, as in Souls.
 - First person: lock-on only marks the target (marker and soft-lock for aiming, 5.3). It never turns the camera.
 - Marker: a small brass-ringed diamond at `lock_on_point`, drawn as a HUD Control projected from 3D, using the inn crosshair ink and backing colours (`inn_hud.gd:152-170`). Hidden when the HUD is suppressed.
@@ -660,13 +695,13 @@ All new actions go into `data/input/actions.json` with the full schema (id, labe
 | `weapon_slot_1` .. `weapon_slot_4` | world | KEY_1 .. KEY_4 | none (dpad-left `swap_weapon` cycles) | press | new; replaces the valley's reuse of stance and spell keys |
 | `spell_slot_1` .. `spell_slot_3` | world | KEY_5 .. KEY_7 | unchanged (none) | press | moved from 4-6 |
 | `stance_guard` / `stance_flow` / `stance_press` | world | KEY_8 / KEY_9 / KEY_0 | none (`stance_cycle` Y) | press | moved from 1-3 |
-| `lock_on_switch_left` / `_right` | world | none (mouse flick) | none (right-stick flick) | press | new, remappable, no default; for players who want keys |
-| `debug_deed_burn` / `_grain` / `_raiders` | debug | KEY_F1 / KEY_F2 / KEY_F3 | none | press | moved from `_VALLEY_SHORTCUT_SPECS`; debug context only, so F1 no longer collides with `toggle_help` in world |
-| `debug_toggle_dungeon` / `debug_cycle_hamlet` / `debug_quick_save_valley` | debug | KEY_F4 / KEY_F7 / KEY_F6 | none | press | cycle hamlet moves off F5 so `quick_save` works |
+| `lock_on_switch_left` / `_right` | world | KEY_COMMA / KEY_PERIOD (and the mouse flick) | none | press | new, remappable |
+| `debug_deed_burn` / `_grain` / `_raiders` | debug | KEY_F2 / KEY_F3 / KEY_F4 (read only with `--dev-shortcuts`) | none | press | moved from `_VALLEY_SHORTCUT_SPECS`; debug context only, so F1 no longer collides with `toggle_help` in world |
+| `debug_toggle_dungeon` / `debug_cycle_hamlet` | debug | KEY_F6 / KEY_F10 (`debug_quick_save_valley` not added) | none | press | cycle hamlet moves off F5 so `quick_save` works |
 | `debug_worldline` | debug | KEY_F8 | none | press | Shift+W / Ctrl+W dropped: `actions.json` has no modifier syntax |
 | `valley_chronicle_book` (B) | | | | | removed: `open_chronicle` (L) already opens the chronicle |
 
-Net count: 79 + `lock_on` + 4 weapon slots + 2 lock-on switch + 7 debug moves = 93. Update `docs/INPUT.md` (lines 8 and 40) and `game/actors/player/tests/test_input_and_prefs_wiring.gd` (lines 5, 93, 116-117).
+Net count as built: 122 (79 + `lock_on` + 2 lock-on switch + 4 weapon slots + 5 screen hotkeys + `open_travel` + `map_select_site` + 11 render feature toggles + 12 slice showcase rows + 6 valley debug rows); the proposal counted 93 because it did not know the other scenes' hidden registrations. Update `docs/INPUT.md` (lines 8 and 40) and `game/actors/player/tests/test_input_and_prefs_wiring.gd` (lines 5, 93, 116-117).
 
 `input_binder.gd` already turns `MOUSE_BUTTON_XBUTTON1/2` tokens into events and `input_lint.py` accepts them (both checked).
 
@@ -682,7 +717,7 @@ Net count: 79 + `lock_on` + 4 weapon slots + 2 lock-on switch + 7 debug moves = 
 | `camera.fov_deg` | float | 55-90 | **62** (was 68, range 55-110) |
 | `camera.tp_fov_deg` | float | 40-70 | 52 (new) |
 | `camera.tp_shoulder_offset_m` | float | -0.40 to 0.40 | 0.0 (new) |
-| `camera.tp_distance_m` | float | 2.0-4.5 | 3.8 (new; the wheel writes it) |
+| `camera.tp_distance_m` | float | 2.0-4.5 | 4.0 (new; the wheel writes it) |
 | `camera.lock_on_toggle` | bool | | true (new; false = hold to lock) |
 | `gameplay.aim_assist` | float | 0-1 | 1.0 (new) |
 
@@ -801,6 +836,8 @@ Each change lists the files, the owning track if not this one, the acceptance li
 ---
 
 ## 9. Decisions for the local session (live play)
+
+Decided by the camera track on 2026-12-15 (section 0): item 1 is 4.0 m and 52; item 2 none; item 3 Alt plus Mouse 4; item 4 toggle; item 8 actors out of the probe, no fade yet; item 9 1.0. Items 5, 6 and 7 are untouched and still want a hand on the mouse.
 
 1. Default third-person distance 3.8 m and vertical FOV 52: right, or adjust (distance first)?
 2. Whether `toggle_view` keeps a gamepad binding once the right-stick click becomes `lock_on` (options: none, hold Back, or hold right-stick click 0.5 s).

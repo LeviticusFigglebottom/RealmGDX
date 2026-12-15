@@ -10,6 +10,15 @@ extends RefCounted
 ## until release_attack(). Held past HOLD_T the attack becomes heavy (slower, deeper windup, more damage,
 ## staggers; a heavy-family heavy breaks a guard and has hyper-armour in its active frames).
 ## Only RigActor.execute() (commands) and the actor's own hit resolution call this API.
+##
+## Tuning (docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 4): when `set_tuning()` has given the FSM a table from
+## data/combat/profiles.json (CombatProfiles.resolve), every duration, cancel window, dodge i-frame count,
+## chain point and hyper-armour rule comes from that table, in 60 fps frames, and the clip is stretched to
+## fit. The player's FSM gets the "tp" table in third person (Souls-like: committed windups, late cancels,
+## long roll i-frames) and the "fp" table in first person (Skyrim-like: cancel any frame, short step). A new
+## table takes effect at the next state entry, never mid-swing. NPC actors use "tp" and their windups are
+## clamped up to `telegraph_min` (feedback.json telegraph_min_ms, 0.40 s). With no table the FSM behaves
+## exactly as before (RigStyle clip timings), which is what NPC RigActors and the old tests use.
 
 signal swing_started(dir: StringName, heavy: bool)
 signal state_changed(from: State, to: State)
@@ -22,6 +31,9 @@ const COMBO_AT := 0.45        # fraction of the recover after which the next att
 const HITSTUN_T := 0.28       # vitals.poise.hitstun.time
 const DODGE_IFRAMES := 0.28   # movesets.dodge.iframes
 const BLOCK_STUN := 0.16
+const FRAME := 1.0 / 60.0     # profiles.json counts in 60 fps frames
+const BOW_NOCK_F := 12        # a tapped bow shot still takes this long to nock and loose
+const EPS := 0.00001
 
 var style: RigStyle
 var family := &"blade"
@@ -41,6 +53,14 @@ var speed := 1.0              # attack speed (stance attack_speed x weapon speed
 var stagger_len := 0.85       # how long the current stagger lasts (guard break 0.9, recoil 0.45, ...)
 var next_windup := 1.0        # one-shot windup multiplier for the next attack (guard stance counter: 0.6)
 var _queued: Array = []       # [dir, heavy] started during a combo window
+var tuning: Dictionary = {}   # CombatProfiles.resolve() table in use; empty = clip timings (legacy)
+var tuning_key := ""          # "archetype|profile" of the table in use or pending
+var tuning_shared: Dictionary = {}   # profiles.json shared.<profile> (dodge cooldown and stamina, shove, swap)
+var is_npc := false           # NPC actors: third-person table and the telegraph floor
+var telegraph_min := 0.0      # seconds; windups shorter than this are stretched (NPCs only)
+var stance_speed := 1.0       # stance attack speed while a table is in use (weapon speed is in the table)
+var dodge_cd := 0.0           # seconds until the next dodge may start
+var _pending_tuning: Array = []      # [table, shared, telegraph] waiting for the next state entry
 
 
 func _init(s: RigStyle) -> void:
@@ -64,17 +84,144 @@ func is_down() -> bool:
 
 
 func invulnerable() -> bool:
-	return state == State.DODGE and state_t < DODGE_IFRAMES
+	return state == State.DODGE and state_t < iframes_sec()
+
+
+## Dodge i-frames in seconds: the table's value for this weapon and view, else movesets.dodge.iframes.
+func iframes_sec() -> float:
+	if tuning.has("dodge"):
+		return float((tuning["dodge"] as Dictionary).get("iframes_ms", DODGE_IFRAMES * 1000.0)) / 1000.0
+	return DODGE_IFRAMES
 
 
 ## Heavy-family heavies have hyper-armour in their active frames (movesets heavy.hyper_armour_active).
+## With a table: the family's rule (two-handed heavy in third person: ACTIVE of light and heavy, and the
+## heavy windup from a set frame; nothing in first person).
 func hyper_armour() -> bool:
+	if not tuning.is_empty():
+		var ha: Dictionary = tuning.get("hyper_armour", {})
+		if ha.is_empty():
+			return false
+		if state == State.ACTIVE and (ha.get("active", []) as Array).has("heavy" if heavy else "light"):
+			return true
+		return heavy and state == State.WINDUP and ha.has("heavy_windup_from_f") and state_t >= float(ha["heavy_windup_from_f"]) * FRAME - EPS
 	return heavy and state == State.ACTIVE and family == &"heavy"
+
+
+## Gives the FSM a resolved profiles.json table (see the class comment). Applied now when idle, otherwise at
+## the next state entry.
+func set_tuning(table: Dictionary, key := "", shared := {}, telegraph_floor := 0.0) -> void:
+	tuning_key = key
+	if state == State.IDLE or state == State.BLOCK:
+		_pending_tuning = []
+		tuning = table
+		tuning_shared = shared
+		telegraph_min = telegraph_floor
+	else:
+		_pending_tuning = [table, shared, telegraph_floor]
+
+
+func clear_tuning() -> void:
+	tuning = {}
+	tuning_shared = {}
+	tuning_key = ""
+	telegraph_min = 0.0
+	_pending_tuning = []
+
+
+func is_ranged_draw() -> bool:
+	return tuning.has("draw_full_f")
+
+
+## Bow: how far the string is drawn, 0..1 (hold time over the table's draw-to-full time).
+func draw_amount() -> float:
+	if not is_ranged_draw():
+		return 0.0
+	return clampf(hold / maxf(float(tuning["draw_full_f"]) * FRAME, 0.05), 0.0, 1.0)
+
+
+## The table's [windup, active, recovery] frames for the swing in progress ({} with no table).
+func attack_frames() -> Dictionary:
+	if tuning.is_empty():
+		return {}
+	if is_ranged_draw():
+		return {"w": BOW_NOCK_F, "a": int(tuning.get("release_a_f", 1)), "r": int(tuning.get("recovery_f", 18))}
+	return tuning.get("heavy" if heavy else "light", {}) as Dictionary
+
+
+## Windup seconds the current swing plays (after the NPC telegraph floor).
+func windup_sec() -> float:
+	var row := attack_frames()
+	if row.is_empty():
+		var c := style.clip(clip)
+		return float(c.get("windup", 0.2)) * (style.t(&"heavy_windup", 1.8) if heavy else 1.0) / maxf(speed, 0.05)
+	return maxf(float(row.get("w", 12)) * FRAME, telegraph_min)
+
+
+## Stamina the table charges for a light or heavy swing (-1 with no table: the caller uses CombatRules).
+func tuned_stamina(is_heavy: bool) -> float:
+	if tuning.is_empty():
+		return -1.0
+	var st: Dictionary = tuning.get("stamina", {})
+	if is_ranged_draw():
+		return float(st.get("draw", 12))
+	return float(st.get("heavy" if is_heavy else "light", 10))
+
+
+## Movement multiplier while attacking (-1 with no table).
+func tuned_move_mult() -> float:
+	if tuning.is_empty():
+		return -1.0
+	if is_ranged_draw():
+		return 0.40 if tuning.get("profile", "tp") == "tp" else 0.50
+	return float(tuning.get("move_mult", 0.75))
+
+
+## Dodge travel in metres (-1 with no table).
+func tuned_dodge_distance() -> float:
+	if not tuning.has("dodge"):
+		return -1.0
+	return float((tuning["dodge"] as Dictionary).get("distance_m", 1.4))
+
+
+## Frames of recovery played so far (table frames).
+func recover_frames() -> float:
+	var row := attack_frames()
+	return _recover_frac() * float(row.get("r", 0)) if not row.is_empty() else 0.0
+
+
+## May the swing in progress be cancelled into `into` (&"dodge" or &"block") this tick?
+func can_cancel(into: StringName) -> bool:
+	if tuning.is_empty():
+		return state == State.WINDUP
+	if not tuning.has("cancel"):
+		return state in [State.WINDUP, State.RECOVER]        # bow: any frame (the draw resets)
+	var cancel: Dictionary = tuning["cancel"]
+	if state == State.WINDUP:
+		var wc: Variant = cancel.get("windup", "none")
+		if wc is Array:
+			if cancel.has("windup_by") and String(cancel["windup_by"]) != String(into):
+				return false
+			var f := state_t / FRAME
+			return f >= float((wc as Array)[0]) - EPS and f <= float((wc as Array)[1]) + EPS
+		return String(wc) == "all"
+	if state == State.RECOVER:
+		var rf: Variant = cancel.get("recovery_from", null)
+		if rf == null:
+			return false
+		return recover_frames() >= float(rf) - 0.001
+	return false
+
+
+func _chain_open() -> bool:
+	if tuning.has("chain_from_f"):
+		return recover_frames() >= float(tuning["chain_from_f"]) - 0.001
+	return _recover_frac() >= COMBO_AT
 
 
 ## Start a swing. charging = the button is still down (release_attack() lets it go).
 func begin_attack(d: StringName, is_charging := false, is_heavy := false) -> bool:
-	if state == State.RECOVER and _recover_frac() >= COMBO_AT:
+	if state == State.RECOVER and _chain_open():
 		pass
 	elif state != State.IDLE and state != State.BLOCK:
 		if state == State.RECOVER or state == State.ACTIVE:
@@ -118,7 +265,7 @@ func feint() -> bool:
 
 
 func set_block(on: bool) -> void:
-	if on and (state == State.IDLE or state == State.WINDUP):
+	if on and (state == State.IDLE or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"block"))):
 		_end_clip()
 		_enter(State.BLOCK)
 	elif not on and state == State.BLOCK and block_stun <= 0.0:
@@ -126,10 +273,18 @@ func set_block(on: bool) -> void:
 
 
 func dodge() -> bool:
-	if state in [State.IDLE, State.WINDUP, State.BLOCK]:
+	if dodge_cd > 0.0:
+		return false
+	if state in [State.IDLE, State.BLOCK] or (state in [State.WINDUP, State.RECOVER] and can_cancel(&"dodge")):
+		_queued = []
+		charging = false
+		heavy = false
 		clip = &"dodge"
 		clip_t = 0.0
 		_enter(State.DODGE)
+		if not tuning.is_empty():
+			# The cooldown runs from the end of the dodge (profiles.json shared.dodge_cooldown_f).
+			dodge_cd = float(style.clip(&"dodge").get("length", 0.42)) + float(tuning_shared.get("dodge_cooldown_f", 15)) * FRAME
 		return true
 	return false
 
@@ -202,6 +357,8 @@ func revive() -> void:
 ## Time scale of the clip's current segment (heavies are slower to wind and to recover; the stance's
 ## attack speed and a guard counter shorten it).
 func _scale() -> float:
+	if not tuning.is_empty() and is_attack():
+		return _tuned_scale()
 	var k := 1.0 / maxf(speed, 0.05)
 	if is_attack():
 		var c := style.clip(clip)
@@ -217,6 +374,29 @@ func _scale() -> float:
 	return k * style.t(&"heavy_recover", 1.35)
 
 
+## With a table: seconds of real time per second of clip for the segment the swing is in, so that windup,
+## active and recovery last exactly the table's frames (x 1 / stance speed, x the guard counter).
+func _tuned_scale() -> float:
+	var c := style.clip(clip)
+	var row := attack_frames()
+	var w := float(c.windup)
+	var a1 := float(c.active[1])
+	var k := 1.0 / maxf(stance_speed, 0.05)
+	if clip_t < w - EPS:
+		return k * next_windup * maxf(float(row.get("w", 12)) * FRAME, telegraph_min) / maxf(w, 0.001)
+	if clip_t < a1 - EPS:
+		return k * float(row.get("a", 6)) * FRAME / maxf(a1 - w, 0.001)
+	return k * float(row.get("r", 12)) * FRAME / maxf(float(c.length) - a1, 0.001)
+
+
+func _heavy_min_hold() -> float:
+	if not heavy:
+		return 0.0
+	if not tuning.is_empty():
+		return windup_sec() / maxf(stance_speed, 0.05) - EPS
+	return float(style.clip(clip).windup) * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05)
+
+
 func tick(dt: float) -> void:
 	clip_t_prev = clip_t
 	if hitstop > 0.0:
@@ -224,9 +404,11 @@ func tick(dt: float) -> void:
 		return
 	state_t += dt
 	block_stun = maxf(0.0, block_stun - dt)
+	dodge_cd = maxf(0.0, dodge_cd - dt)
 	if charging:
 		hold += dt
-		if hold >= MAX_CHARGE:
+		# A drawn bow is held as long as the player likes (spec 4.3 E); everything else auto-releases.
+		if hold >= MAX_CHARGE and not is_ranged_draw():
 			release_attack()
 	match state:
 		State.WINDUP, State.ACTIVE, State.RECOVER:
@@ -238,26 +420,26 @@ func tick(dt: float) -> void:
 					clip_t = minf(clip_t + adv, w)          # hold the wound-up pose
 				else:
 					# A heavy keeps winding for at least the heavy windup time.
-					var min_hold := w * style.t(&"heavy_windup", 1.8) / maxf(speed, 0.05) if heavy else 0.0
-					if clip_t >= w and state_t < min_hold:
+					var min_hold := _heavy_min_hold()
+					if clip_t >= w - EPS and state_t < min_hold:
 						pass
 					else:
 						clip_t = minf(clip_t + adv, w)
-						if clip_t >= w and state_t >= min_hold:
+						if clip_t >= w - EPS and state_t >= min_hold:
 							next_windup = 1.0
 							_enter(State.ACTIVE)
 			else:
 				clip_t += adv
 				var a1 := float(c.active[1])
-				if state == State.ACTIVE and clip_t >= a1:
+				if state == State.ACTIVE and clip_t >= a1 - EPS:
 					_enter(State.RECOVER)
 				if state == State.RECOVER:
-					if not _queued.is_empty() and _recover_frac() >= COMBO_AT:
+					if not _queued.is_empty() and _chain_open():
 						var q: Array = _queued
 						_queued = []
 						_enter(State.IDLE)
 						begin_attack(q[0], false, q[1])
-					elif clip_t >= float(c.length):
+					elif clip_t >= float(c.length) - EPS:
 						_end_clip()
 						_enter(State.IDLE)
 		State.SHOVE, State.DODGE:
@@ -307,6 +489,11 @@ func charge() -> float:
 func _enter(s: State) -> void:
 	if s == state and s != State.WINDUP:
 		return
+	if not _pending_tuning.is_empty() and s != State.ACTIVE and s != State.RECOVER:
+		tuning = _pending_tuning[0]
+		tuning_shared = _pending_tuning[1]
+		telegraph_min = float(_pending_tuning[2])
+		_pending_tuning = []
 	var from := state
 	state = s
 	state_t = 0.0

@@ -454,7 +454,7 @@ def test_exported_exe_smoke_script_exists_and_clean() -> None:
         "MANIFEST.sha256",
         "--check-boot",
         "REALM_LAUNCHER_BOOT_CHECK",
-        "input=79/79",
+        "input=122/122",
         "prefs=35",
         "--quit-after",
         "valley",

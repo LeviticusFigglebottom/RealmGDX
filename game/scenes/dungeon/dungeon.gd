@@ -190,7 +190,7 @@ func prepare_for_teardown() -> void:
 	_dungeon_tracked_bodies.clear()
 	dungeon_fall_net = null
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.gameplay(self, false)
 
 
 func _ground_altar_voxel_y(xz: Vector2i) -> float:
@@ -239,7 +239,7 @@ func action_open_reliquary(slot_id: int = -1) -> Dictionary:
 		_reliquary_paused_walk = false
 	_look = false
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"dungeon_panel", true)
 	return reliquary_bridge.open_puzzle_panel(sid)
 
 
@@ -257,7 +257,7 @@ func _on_reliquary_panel_closed(_slot_id: int) -> void:
 			_walker.velocity = Vector3.ZERO
 			_cam_y = _walker.global_position.y + _eye
 		if DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			MouseCaptureOwner.hold(self, &"dungeon_panel", false)
 
 
 func _try_interact_reliquary() -> bool:
@@ -338,7 +338,7 @@ func _hazards_pause_walk_for_panel() -> void:
 		_hazards_paused_walk = false
 	_look = false
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"dungeon_panel", true)
 
 
 func action_open_trap_disarm(trap_id: String, slot_id: int = -1) -> Dictionary:
@@ -371,7 +371,7 @@ func _hazards_on_panel_closed(_slot_id: int) -> void:
 			_walker.velocity = Vector3.ZERO
 			_cam_y = _walker.global_position.y + _eye
 		if DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			MouseCaptureOwner.hold(self, &"dungeon_panel", false)
 
 
 func _hazards_try_interact() -> bool:
@@ -437,7 +437,7 @@ func _alcove_pause_walk_for_panel() -> void:
 		_alcove_paused_walk = false
 	_look = false
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"dungeon_panel", true)
 
 
 func action_open_alchemy_alcove(station_id: String = "alchemy_bench", slot_id: int = -1) -> Dictionary:
@@ -462,7 +462,7 @@ func _alcove_on_panel_closed(_slot_id: int) -> void:
 			_walker.velocity = Vector3.ZERO
 			_cam_y = _walker.global_position.y + _eye
 		if DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			MouseCaptureOwner.hold(self, &"dungeon_panel", false)
 
 
 func _alcove_try_interact() -> bool:
@@ -1406,9 +1406,9 @@ func _toggle_walk() -> void:
 		_cam_y = _walker.global_position.y + _eye
 		register_fall_net_body(_walker, _walker.global_position)
 		notify_body_teleported(_walker, _walker.global_position)
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		MouseCaptureOwner.gameplay(self, true)
 	else:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.gameplay(self, false)
 
 
 func _walk(delta: float) -> void:

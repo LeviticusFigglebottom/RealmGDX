@@ -370,7 +370,7 @@ func open() -> void:
 	if demo.player_ctrl != null:
 		demo.player_ctrl.input_enabled = false
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"pause", true)
 	visible = true
 	get_tree().paused = true
 
@@ -382,8 +382,7 @@ func close(recapture := true) -> void:
 	get_tree().paused = false
 	if demo != null and demo.player_ctrl != null:
 		demo.player_ctrl.input_enabled = true
-	if recapture and DisplayServer.get_name() != "headless" and (demo == null or not demo.is_automated_mode()):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	MouseCaptureOwner.hold(self, &"pause", false)
 
 
 func _on_toggle_history() -> void:

@@ -745,7 +745,9 @@ func _test_player_controller_camera_feel() -> void:
 	wall.queue_free()
 	await _frames(3)
 	var rec_dists: Array[float] = []
-	for _i in 50:
+	# The new spring arm holds for PlayerController.TP_RECOVER_DELAY (0.25 s) once the way is clear, then
+	# eases out at 4 m/s, so a pillar passing behind the hero does not pump the boom. 100 frames cover it.
+	for _i in 100:
 		pc.update_camera(DT)
 		rec_dists.append(pc.cam_hit_distance)
 	var rec_monotonic := true
@@ -753,13 +755,13 @@ func _test_player_controller_camera_feel() -> void:
 		if rec_dists[i] < rec_dists[i - 1] - 0.001:
 			rec_monotonic = false
 			break
-	var no_pop := rec_dists[0] < pc.tp_distance - 0.5 and rec_dists[5] > rec_dists[0] + 0.15
+	var no_pop := rec_dists[0] < pc.tp_distance - 0.5 and rec_dists[5] < rec_dists[0] + 0.05 and rec_dists[40] > rec_dists[0] + 0.15
 	var reached_full := absf(rec_dists[-1] - pc.tp_distance) < 0.08
 	_gate("P5-06E",
 		pulled_dist < pc.tp_distance * 0.65 and rec_monotonic and no_pop and reached_full,
 		"3rd-person camera pulls in immediately on wall contact and recovers smoothly without popping",
-		"pulled=%.2f f0=%.2f f5=%.2f f49=%.2f target=%.2f" % [
-			pulled_dist, rec_dists[0], rec_dists[5], rec_dists[-1], pc.tp_distance
+		"pulled=%.2f f0=%.2f f5=%.2f f40=%.2f f99=%.2f target=%.2f" % [
+			pulled_dist, rec_dists[0], rec_dists[5], rec_dists[40], rec_dists[-1], pc.tp_distance
 		])
 
 	_release_all()
