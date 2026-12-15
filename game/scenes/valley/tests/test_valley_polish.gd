@@ -288,7 +288,11 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var cal_r_nat := Rect2(orch.calendar_hud.position, orch.calendar_hud.size)
 	var toast_stack: Control = orch.notice_toast_bar.get_node_or_null("ToastStack") as Control
 	var toast_top_nat := (orch.notice_toast_bar.position.y + toast_stack.position.y) if toast_stack != null else 0.0
-	var cal_toast_ok := toast_stack != null and toast_top_nat >= cal_r_nat.end.y - 0.5
+	# Overhaul HUD: the ambient calendar is hidden in the valley, so the toasts hang from the HUD frame's top
+	# (32 du); they only drop below the calendar when the calendar is showing.
+	var cal_showing := orch.calendar_hud.visible
+	var cal_toast_ok := toast_stack != null and (
+		(toast_top_nat >= cal_r_nat.end.y - 0.5) if cal_showing else (toast_top_nat >= 32.0 - 0.5))
 
 	orch.viewport_h_override = 900
 	if orch.onboarding_overlay != null:
@@ -308,9 +312,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var no_overlap := cal_toast_ok \
 		and (not has_clutter) \
 		and (not compass_r.intersects(vitals_r)) \
-		and (not compass_r.intersects(cal_r)) \
+		and ((not cal_showing) or (not compass_r.intersects(cal_r))) \
 		and (not vitals_r.intersects(onboard_r)) \
-		and (not vitals_r.intersects(cal_r))
+		and ((not cal_showing) or (not vitals_r.intersects(cal_r)))
 	_ok("HUD", "zero_overlap_diegetic_hud_onboarding_calendar_toasts", no_overlap,
 		"compass=%s vitals=%s onboard=%s cal=%s toast_y=%.1f>=%.1f" % [str(compass_r), str(vitals_r), str(onboard_r), str(cal_r), toast_top_nat, cal_r_nat.end.y],
 		"no_overlap=%s" % str(no_overlap))

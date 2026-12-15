@@ -5,6 +5,9 @@ extends Label3D
 ##   BarkLabel.spawn(parent_node3d, head_pos, text, duration, priority) -> BarkLabel
 ## Crime / alarm barks (priority >= 80) are tinted red-gold; quirk tells (asterisk text) in italic grey.
 
+const SkinLib := preload("res://ui/ui_skin.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+
 var _t := 0.0
 var _dur := 3.5
 static var _by_speaker: Dictionary = {}   # speaker id -> the label currently over their head
@@ -25,9 +28,13 @@ static func spawn(parent: Node, at: Vector3, txt: String, duration: float = 3.5,
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.fixed_size = true
 	l.pixel_size = 0.0011
-	l.font_size = 26
-	l.outline_size = 10
-	l.outline_modulate = Color(0, 0, 0, 0.85)
+	# Upright (billboarded), the kit's reading face, and an outline in place of a box behind the words.
+	var body_font: Font = SkinLib.load_font(Art.FONT_BODY_SEMI)
+	if body_font != null:
+		l.font = body_font
+	l.font_size = 28
+	l.outline_size = 12
+	l.outline_modulate = Color(0.03, 0.025, 0.02, 0.92)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.width = 520.0
 	l.no_depth_test = true

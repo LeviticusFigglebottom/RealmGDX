@@ -35,6 +35,8 @@ signal season_almanac_toggled(player_slot: int, expanded: bool)
 signal ui_audio_played(player_slot: int, action: StringName, receipt: Dictionary)
 signal perf_telemetry_toggled(player_slot: int, enabled: bool)
 signal locale_changed(player_slot: int, locale: String, rebound_count: int)
+signal interaction_card_toggled(player_slot: int, is_open: bool)
+signal interaction_card_choice(player_slot: int, choice_id: String)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
@@ -55,6 +57,13 @@ const NoticeBoardViewT := preload("res://quests/emergent/notice_board_view.gd")
 const AtlasCompassOverlayT := preload("res://ui/hud/atlas_compass_overlay.gd")
 const PerfTelemetryHudT := preload("res://polish/perf_telemetry_hud.gd")
 const L10nRuntimeBridgeT := preload("res://ui/l10n_runtime_bridge.gd")
+const UiWindowT := preload("res://ui/kit/ui_window.gd")
+const UiArtT := preload("res://ui/kit/ui_art.gd")
+const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
+const InteractionCardT := preload("res://ui/interaction_card.gd")
+## Codex, atlas and notice board share one window size (docs/UI_GODOT_AUDIT_SPEC.md 3.7): the world stays visible round it.
+const SURFACE_WINDOW_MAX := Vector2(1180.0, 780.0)
+const SURFACE_SCRIM_ALPHA := 0.45
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
 const DEV_CONSOLE_ACTION := &"dev_console"
@@ -184,6 +193,14 @@ var _prompt_nodes: Array[Control] = []
 var _prompt_saved_visible: Dictionary = {}    # instance_id (int) -> bool
 var _connected_dialogue: Node = null
 var _connected_pause: Node = null
+var _window_layer: CanvasLayer = null    # layer 30: codex, atlas, notice board, interaction card
+var _dev_layer: CanvasLayer = null       # layer 60: dev console (developer toggle only)
+var _atlas_window: Control = null
+var interaction_card: Control = null
+var _card_open: bool = false
+var _caption_suppressed_by_window: bool = false
+var _text_floor_pending: bool = false
+var _tree_hooked: bool = false
 
 
 func _init() -> void:
@@ -235,6 +252,9 @@ func prepare_for_teardown() -> void:
 	_teardown_codex_overlay()
 	_teardown_notice_board_overlay()
 	_teardown_atlas_overlay()
+	_teardown_interaction_card()
+	_unhook_tree_for_text_floor()
+	_text_floor_pending = false
 	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		calendar_season_hud.teardown()
 	_season_hud_host = null
@@ -305,6 +325,18 @@ func _ensure_built() -> void:
 	hud_root.rotation = 0.0
 	add_child(hud_root)
 
+	# Windows draw above the HUD and the dialogue panel, developer surfaces above everything (UiMetrics layers).
+	_window_layer = CanvasLayer.new()
+	_window_layer.name = "WindowLayer"
+	_window_layer.layer = UiMetricsT.LAYER_WINDOW
+	add_child(_window_layer)
+	_dev_layer = CanvasLayer.new()
+	_dev_layer.name = "DevLayer"
+	_dev_layer.layer = UiMetricsT.LAYER_DEV
+	add_child(_dev_layer)
+	if not visibility_changed.is_connected(_on_self_visibility_changed):
+		visibility_changed.connect(_on_self_visibility_changed)
+
 	# 1. Non-blocking OnboardingOverlay (bottom-left)
 	onboarding_overlay = OnboardingOverlayT.new()
 	onboarding_overlay.name = "OnboardingOverlay"
@@ -344,33 +376,31 @@ func _ensure_built() -> void:
 	dev_console.player_slot = player_slot
 	dev_console.visible = false
 	dev_console.rotation = 0.0
-	hud_root.add_child(dev_console)
+	_dev_layer.add_child(dev_console)
 
 	# 5B. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (hidden unless enabled)
 	atlas_status_pill = PanelContainer.new()
 	atlas_status_pill.name = "AstronomyCartographyPill"
 	atlas_status_pill.visible = false
 	atlas_status_pill.rotation = 0.0
-	var pill_sb := StyleBoxFlat.new()
-	pill_sb.bg_color = Color(0.10, 0.12, 0.19, 0.84)
-	pill_sb.border_color = Color(0.75, 0.59, 0.30, 0.88)
-	pill_sb.set_border_width_all(1)
-	pill_sb.set_corner_radius_all(14)
-	pill_sb.content_margin_left = 12
-	pill_sb.content_margin_right = 12
-	pill_sb.content_margin_top = 4
-	pill_sb.content_margin_bottom = 4
-	atlas_status_pill.add_theme_stylebox_override(&"panel", pill_sb)
+	atlas_status_pill.mouse_filter = Control.MOUSE_FILTER_PASS
+	atlas_status_pill.theme = UiArtT.theme("hud_iron", text_scale)
+	atlas_status_pill.add_theme_stylebox_override(&"panel", _atlas_pill_stylebox(Color.WHITE))
 	hud_root.add_child(atlas_status_pill)
 
 	_atlas_pill_btn = Button.new()
 	_atlas_pill_btn.name = "AtlasPillButton"
 	_atlas_pill_btn.flat = true
 	_atlas_pill_btn.focus_mode = Control.FOCUS_NONE
-	_atlas_pill_btn.text = "Moon · Clear · (32, 32) · [M] Atlas"
-	_atlas_pill_btn.add_theme_font_size_override(&"font_size", 13)
-	_atlas_pill_btn.add_theme_color_override(&"font_color", Color(0.96, 0.93, 0.84))
-	_atlas_pill_btn.add_theme_color_override(&"font_hover_color", Color(1.0, 0.88, 0.58))
+	_atlas_pill_btn.text = "Full Moon · Clear"
+	_atlas_pill_btn.clip_text = true
+	_atlas_pill_btn.add_theme_font_size_override(&"font_size", UiMetricsT.font(14.0, UiMetricsT.hud_text_scale(text_scale), UiMetricsT.FLOOR_HUD_NUMBER))
+	_atlas_pill_btn.add_theme_color_override(&"font_color", UiArtT.ink("hud_iron"))
+	_atlas_pill_btn.add_theme_color_override(&"font_hover_color", UiArtT.accent("hud_iron"))
+	_atlas_pill_btn.add_theme_color_override(&"font_pressed_color", UiArtT.accent("hud_iron"))
+	for sb_name: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled"]:
+		_atlas_pill_btn.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
+	UiArtT.outline_label(_atlas_pill_btn, 4)
 	_atlas_pill_btn.rotation = 0.0
 	_atlas_pill_btn.pressed.connect(func() -> void: toggle_atlas())
 	atlas_status_pill.add_child(_atlas_pill_btn)
@@ -1087,7 +1117,7 @@ func set_culture_context(
 	if codex_screen != null and is_instance_valid(codex_screen):
 		codex_screen.apply_skin(_codex_skin_id, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
-		atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+		atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	if calendar_season_hud != null and is_instance_valid(calendar_season_hud):
 		_season_hud_culture_override = ""
 		var csh_cult := p_settlement_culture if p_settlement_culture.strip_edges() != "" else p_origin_culture
@@ -1121,6 +1151,14 @@ func apply_client_prefs(prefs_store: ClientPrefsStore) -> void:
 				calendar_season_hud.apply_client_prefs(prefs_store, player_slot)
 			if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
 				perf_telemetry_hud.set_text_scale(clampf(text_scale * 0.88, 0.75, 1.35), int(_effective_viewport_size().y))
+			for surface_win: Control in [_codex_overlay, _notice_board_overlay, _atlas_window]:
+				if surface_win != null and is_instance_valid(surface_win):
+					surface_win.call(&"configure", {text_scale = text_scale})
+			if interaction_card != null and is_instance_valid(interaction_card):
+				interaction_card.set(&"text_scale", text_scale)
+			if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
+				atlas_status_pill.theme = UiArtT.theme("hud_iron", text_scale)
+				_atlas_pill_btn.add_theme_font_size_override(&"font_size", UiMetricsT.font(14.0, UiMetricsT.hud_text_scale(text_scale), UiMetricsT.FLOOR_HUD_NUMBER))
 			_layout_hud()
 	if _built and music_director != null and is_instance_valid(music_director):
 		var was_muted := AudioServer.is_bus_mute(0)
@@ -1328,7 +1366,7 @@ func is_atlas_open() -> bool:
 
 
 func is_any_modal_open() -> bool:
-	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open
+	return _dialogue_open or _pause_open or is_screens_open() or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open or _card_open
 
 
 func is_hud_suppressed() -> bool:
@@ -1353,6 +1391,8 @@ func get_active_suppression_reasons() -> Array[StringName]:
 		out.append(&"notice_board")
 	if _atlas_open:
 		out.append(&"atlas")
+	if _card_open:
+		out.append(&"interaction_card")
 	return out
 
 
@@ -1368,6 +1408,7 @@ func get_suppression_state() -> Dictionary:
 		"codex_open": _codex_open,
 		"notice_board_open": _notice_board_open,
 		"atlas_open": _atlas_open,
+		"interaction_card_open": _card_open,
 		"hud_suppressed": _hud_suppressed,
 		"reasons": get_active_suppression_reasons(),
 		"onboarding_visible": onboarding_overlay.is_effectively_visible(player_slot) if onboarding_overlay != null else false,
@@ -1392,6 +1433,10 @@ func _close_screens_and_console() -> void:
 		_set_notice_board_visible_internal(false)
 	if _atlas_open:
 		_set_atlas_visible_internal(false)
+	if _card_open:
+		_card_open = false
+		if interaction_card != null and is_instance_valid(interaction_card):
+			interaction_card.call(&"close")
 	if _photo_mode_open and photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active:
 		photo_mode.deactivate()
 	_syncing_modals = false
@@ -1400,6 +1445,293 @@ func _close_screens_and_console() -> void:
 # ------------------------------------------------------------------------------
 # Live Illustrated World Codex & Emergent Notice-Board Modal Overlays (Lazy, 0 Leaks)
 # ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
+# Shared window shell for codex / atlas / notice board, text floors, interaction card
+# ------------------------------------------------------------------------------
+
+func _on_self_visibility_changed() -> void:
+	if _window_layer != null and is_instance_valid(_window_layer):
+		_window_layer.visible = visible
+	if _dev_layer != null and is_instance_valid(_dev_layer):
+		_dev_layer.visible = visible
+
+
+## Text scale handed to the views a surface window hosts (they were built for a full screen at 0.86).
+func _surface_text_scale() -> float:
+	return clampf(text_scale * 0.9, 0.8, 1.30)
+
+
+## One manuscript window, centred inside the safe frame, hidden until its surface opens.
+func _make_surface_window(node_name: String, title: String, on_close: Callable) -> Control:
+	var win := UiWindowT.new()
+	win.name = node_name
+	win.configure({
+		realm_material = "manuscript", max_size = SURFACE_WINDOW_MAX, dock = UiWindowT.DOCK_CENTER,
+		scrim_alpha = SURFACE_SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+	})
+	win.visible = false
+	win.rotation = 0.0
+	_window_layer.add_child(win)
+	win.set_title(title)
+	win.close_requested.connect(on_close)
+	return win
+
+
+## The slot a hosted view fills (the views anchor themselves full-rect to their parent). The views were laid out
+## for a full screen and some need more room than the window has: the slot scrolls rather than cut them off.
+func _make_surface_wrap(win: Control, node_name: String) -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.name = node_name + "Scroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.follow_focus = true
+	scroll.rotation = 0.0
+	(win.call(&"content") as VBoxContainer).add_child(scroll)
+	var wrap := Control.new()
+	wrap.name = node_name
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wrap.mouse_filter = Control.MOUSE_FILTER_PASS
+	wrap.rotation = 0.0
+	scroll.add_child(wrap)
+	return wrap
+
+
+## Smallest size a hosted view can be drawn at without its own containers spilling out of it.
+static func _hosted_min_size(node: Control) -> Vector2:
+	if node is Container:
+		return node.get_combined_minimum_size()
+	var out := node.get_combined_minimum_size()
+	for ch in node.get_children():
+		var cc := ch as Control
+		if cc != null and cc.visible:
+			var m := _hosted_min_size(cc)
+			out = Vector2(maxf(out.x, m.x), maxf(out.y, m.y))
+	return out
+
+
+## Developer wording the hosted views print on their own pages (build names, slot numbers, hashes, engine notes).
+const _DEV_TEXT_PATTERN := "REALMGDX|UISKIN|UiSkin|SPLITMIX|\\$i64|SINGLETON|RAW KEYS|Chronicle Seed|SLOT ISOLATION|^ID 0x|\\bSLOT \\d|\\(Slot_\\d|Claim Guard|C\\+\\+ Chronicle"
+static var _dev_text_re: RegEx = null
+
+
+static func _is_dev_text(txt: String) -> bool:
+	if _dev_text_re == null:
+		_dev_text_re = RegEx.new()
+		_dev_text_re.compile(_DEV_TEXT_PATTERN)
+	return txt != "" and _dev_text_re.search(txt) != null
+
+
+func _hide_dev_text_in(node: Node) -> void:
+	var lbl := node as Label
+	if lbl != null and lbl.visible and _is_dev_text(lbl.text):
+		lbl.visible = false
+	for ch in node.get_children():
+		_hide_dev_text_in(ch)
+
+
+## The hosted views were built as full-screen pages with their own backdrop, frame and masthead. Inside a window
+## the window is the frame: drop the views' outer chrome and their developer wording (they keep their content).
+func _dress_hosted_views() -> void:
+	if codex_screen != null and is_instance_valid(codex_screen) and codex_screen.is_visible_in_tree():
+		var light := _skin_is_light(codex_screen.get_active_skin_id())
+		var folio := codex_screen.get_node_or_null("CodexOuterFolio") as PanelContainer
+		if folio != null:
+			if light:
+				folio.add_theme_stylebox_override(&"panel", _bare_stylebox(2.0))
+			else:
+				folio.remove_theme_stylebox_override(&"panel")
+			var masthead := folio.get_node_or_null("CodexRootVBox/MastheadRow") as Control
+			if masthead != null:
+				masthead.visible = false   # the window header carries the title and the recorded count
+		_hide_dev_text_in(codex_screen)
+	if atlas_overlay != null and is_instance_valid(atlas_overlay) and atlas_overlay.is_visible_in_tree():
+		var backdrop := atlas_overlay.get_node_or_null("AtlasBackdrop") as Control
+		if backdrop != null:
+			backdrop.visible = false   # the window's scrim already dims the world
+		var margin := atlas_overlay.get_node_or_null("AtlasMargin") as MarginContainer
+		if margin != null:
+			for side: StringName in [&"margin_left", &"margin_right", &"margin_top", &"margin_bottom"]:
+				margin.add_theme_constant_override(side, 0)
+			var folio_a := margin.get_node_or_null("AtlasFolioPanel") as PanelContainer
+			if folio_a != null and _skin_is_light(_codex_skin_id):
+				folio_a.add_theme_stylebox_override(&"panel", _bare_stylebox(2.0))
+		# The window header already carries the title and the close button (M / Esc still close it).
+		for dup_name: String in ["AtlasTitle", "CloseAtlasBtn"]:
+			var dup := atlas_overlay.find_child(dup_name, true, false) as Control
+			if dup != null:
+				dup.visible = false
+		# The sky lines are one long sentence each: let them wrap instead of forcing the page wider than the window.
+		for long_name: String in ["LunarPhaseLabel", "TideStateLabel", "ZenithConstellationLabel"]:
+			var long_lbl := atlas_overlay.find_child(long_name, true, false) as Label
+			if long_lbl != null and long_lbl.autowrap_mode == TextServer.AUTOWRAP_OFF:
+				long_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				long_lbl.custom_minimum_size = Vector2(maxf(long_lbl.custom_minimum_size.x, 360.0), 0.0)
+				long_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_hide_dev_text_in(atlas_overlay)
+	if notice_board_view != null and is_instance_valid(notice_board_view) and notice_board_view.is_visible_in_tree():
+		_hide_dev_text_in(notice_board_view)
+
+
+static func _bare_stylebox(pad: float) -> StyleBoxEmpty:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = pad
+	sb.content_margin_right = pad
+	sb.content_margin_top = pad
+	sb.content_margin_bottom = pad
+	return sb
+
+
+## True when a culture skin writes dark ink on a light ground (it can sit straight on the vellum page).
+static func _skin_is_light(skin_id: String) -> bool:
+	var spec: Dictionary = UiSkin.get_skin_spec(skin_id)
+	var ground: Color = spec.get("ground_color", Color.html("#e9dcb9"))
+	var ink: Color = spec.get("ink_color", Color.html("#2a1c10"))
+	return ground.get_luminance() > ink.get_luminance()
+
+
+func _fit_surface_wraps() -> void:
+	for view: Control in [codex_screen, notice_board_view, atlas_overlay]:
+		if view == null or not is_instance_valid(view) or not view.is_visible_in_tree():
+			continue
+		var wrap := view.get_parent() as Control
+		if wrap != null and wrap.get_parent() is ScrollContainer:
+			var need := _hosted_min_size(view).ceil()
+			if not wrap.custom_minimum_size.is_equal_approx(need):
+				wrap.custom_minimum_size = need
+
+
+func _on_surface_content_changed() -> void:
+	_queue_text_floor_pass()
+
+
+func _hook_tree_for_text_floor() -> void:
+	if _tree_hooked or not is_inside_tree():
+		return
+	_tree_hooked = true
+	get_tree().node_added.connect(_on_tree_node_added)
+
+
+func _unhook_tree_for_text_floor() -> void:
+	if not _tree_hooked:
+		return
+	_tree_hooked = false
+	var tr := get_tree()
+	if tr != null and tr.node_added.is_connected(_on_tree_node_added):
+		tr.node_added.disconnect(_on_tree_node_added)
+
+
+func _on_tree_node_added(n: Node) -> void:
+	if _text_floor_pending or not (n is Control):
+		return
+	if not (_codex_open or _notice_board_open or _atlas_open):
+		return
+	if _window_layer != null and _window_layer.is_ancestor_of(n):
+		_queue_text_floor_pass()
+
+
+func _queue_text_floor_pass() -> void:
+	_hook_tree_for_text_floor()
+	if _text_floor_pending or not is_inside_tree():
+		return
+	_text_floor_pending = true
+	_apply_text_floors.call_deferred()
+
+
+## The hosted codex / atlas / notice board views set their own font sizes (some under 10 du). Until those views
+## are rebuilt on the kit this keeps every piece of text they show at the floors: 12 du labels, 16 du reading text.
+func _apply_text_floors() -> void:
+	_text_floor_pending = false
+	for win: Control in [_codex_overlay, _notice_board_overlay, _atlas_window]:
+		if win != null and is_instance_valid(win) and win.visible:
+			_floor_text_in(win)
+	_dress_hosted_views()
+	_fit_surface_wraps()
+
+
+func _floor_text_in(node: Node) -> void:
+	if node is RichTextLabel:
+		var rtl := node as RichTextLabel
+		for fs_name: StringName in [&"normal_font_size", &"bold_font_size", &"italics_font_size", &"bold_italics_font_size", &"mono_font_size"]:
+			if rtl.get_theme_font_size(fs_name) < UiMetricsT.FLOOR_BODY:
+				rtl.add_theme_font_size_override(fs_name, UiMetricsT.FLOOR_BODY)
+	elif node is Label:
+		var lbl := node as Label
+		var floor_px := UiMetricsT.FLOOR_BODY if lbl.autowrap_mode != TextServer.AUTOWRAP_OFF else UiMetricsT.FLOOR_LABEL
+		if lbl.get_theme_font_size(&"font_size") < floor_px:
+			lbl.add_theme_font_size_override(&"font_size", floor_px)
+	elif node is Button or node is LineEdit:
+		var ctl := node as Control
+		if ctl.get_theme_font_size(&"font_size") < UiMetricsT.FLOOR_LABEL:
+			ctl.add_theme_font_size_override(&"font_size", UiMetricsT.FLOOR_LABEL)
+	for ch in node.get_children():
+		_floor_text_in(ch)
+
+
+## The shared right-side interaction card (res://ui/interaction_card.gd), hosted on the window layer for this slot.
+func ensure_interaction_card() -> Control:
+	_ensure_built()
+	if interaction_card != null and is_instance_valid(interaction_card):
+		return interaction_card
+	var card := InteractionCardT.new()
+	card.name = "InteractionCard"
+	card.text_scale = text_scale
+	card.handle_cancel_action = false   # the orchestrator routes the close actions
+	_window_layer.add_child(card)
+	card.choice_selected.connect(func(id: String) -> void: interaction_card_choice.emit(player_slot, id))
+	card.dismissed.connect(func() -> void: close_interaction_card())
+	interaction_card = card
+	return card
+
+
+## Opens the card with `spec` (see InteractionCard.configure_card). Other modals of this slot close first.
+func open_interaction_card(spec: Dictionary) -> Dictionary:
+	_ensure_built()
+	if exclusive_modals and (_dialogue_open or _pause_open or _photo_mode_open):
+		return {"ok": false, "error": "blocked by active dialogue, pause menu, or photo mode"}
+	var was_open := _card_open
+	if exclusive_modals:
+		_close_screens_and_console()
+	var card := ensure_interaction_card()
+	card.call(&"configure_card", spec)
+	card.call(&"open")
+	_card_open = true
+	if not was_open:
+		play_ui_foley(&"panel_open")
+		_sync_console_mouse_mode(true)
+	_sync_suppression()
+	if not was_open:
+		interaction_card_toggled.emit(player_slot, true)
+	return {"ok": true, "open": true, "rect": card.call(&"card_rect")}
+
+
+func close_interaction_card() -> Dictionary:
+	_ensure_built()
+	if not _card_open:
+		return {"ok": true, "open": false}
+	_card_open = false
+	if interaction_card != null and is_instance_valid(interaction_card):
+		interaction_card.call(&"close")
+	play_ui_foley(&"panel_close")
+	_sync_console_mouse_mode(false)
+	_sync_suppression()
+	interaction_card_toggled.emit(player_slot, false)
+	return {"ok": true, "open": false}
+
+
+func is_interaction_card_open() -> bool:
+	return _card_open
+
+
+func _teardown_interaction_card() -> void:
+	_card_open = false
+	if interaction_card != null and is_instance_valid(interaction_card):
+		if interaction_card.get_parent() != null:
+			interaction_card.get_parent().remove_child(interaction_card)
+		interaction_card.free()
+	interaction_card = null
+
 
 func _world_seed_for_sims() -> int:
 	if _valley_session_ref != null:
@@ -1443,70 +1775,12 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 		return codex_screen
 
 	_teardown_codex_overlay()
-	_codex_overlay = Control.new()
-	_codex_overlay.name = "WorldCodexOverlay"
-	_codex_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_codex_overlay.visible = false
-	_codex_overlay.rotation = 0.0
-	hud_root.add_child(_codex_overlay)
-
-	var dimmer := ColorRect.new()
-	dimmer.name = "CodexBackdrop"
-	dimmer.color = Color(0.05, 0.04, 0.03, 0.78)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dimmer.rotation = 0.0
-	_codex_overlay.add_child(dimmer)
-
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override(&"margin_left", 24)
-	margin.add_theme_constant_override(&"margin_right", 24)
-	margin.add_theme_constant_override(&"margin_top", 16)
-	margin.add_theme_constant_override(&"margin_bottom", 16)
-	margin.rotation = 0.0
-	_codex_overlay.add_child(margin)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override(&"separation", 6)
-	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.rotation = 0.0
-	margin.add_child(vb)
-
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override(&"separation", 10)
-	top_bar.rotation = 0.0
-	vb.add_child(top_bar)
-
-	var neutral_th := UiSkin.build_theme("neutral", text_scale, int(_effective_viewport_size().y))
-	var top_lbl := Label.new()
-	top_lbl.text = "IN-WORLD ILLUSTRATED CODEX · SLOT %d · %d LIVE ENTRIES · %d CHAPTERS" % [
-		player_slot, model.total_entry_count(), model.get_chapter_order().size(),
-	]
-	top_lbl.theme = neutral_th
-	top_lbl.theme_type_variation = &"SectionLabel"
-	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_lbl.rotation = 0.0
-	top_bar.add_child(top_lbl)
-
-	var close_btn := Button.new()
-	close_btn.name = "CodexCloseButton"
-	close_btn.text = "Close Codex"
-	close_btn.theme = neutral_th
-	close_btn.rotation = 0.0
-	close_btn.pressed.connect(func() -> void: close_codex())
-	top_bar.add_child(close_btn)
-
-	var screen_wrap := Control.new()
-	screen_wrap.name = "CodexScreenWrap"
-	screen_wrap.clip_contents = true
-	screen_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	screen_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	screen_wrap.rotation = 0.0
-	vb.add_child(screen_wrap)
+	var codex_win := _make_surface_window("CodexWindow", "Codex", func() -> void: close_codex())
+	_codex_overlay = codex_win
+	var screen_wrap := _make_surface_wrap(codex_win, "CodexScreenWrap")
 
 	var eff_h := int(_effective_viewport_size().y)
-	var eff_sc := clampf(text_scale * 0.86, 0.75, 1.30)
+	var eff_sc := _surface_text_scale()
 	codex_screen = WorldCodexScreenT.new(model, player_slot, _codex_skin_id, false)
 	codex_screen.name = "WorldCodexScreen"
 	codex_screen.active_text_scale = eff_sc
@@ -1515,7 +1789,17 @@ func _ensure_codex_overlay() -> WorldCodexScreen:
 	screen_wrap.add_child(codex_screen)
 	codex_screen.apply_skin(_codex_skin_id, eff_sc, eff_h)
 	codex_screen.refresh_all()
+	for sig: StringName in [&"entry_selected", &"chapter_changed", &"skin_changed"]:
+		codex_screen.connect(sig, _on_surface_content_changed.unbind(1))
+	_refresh_codex_window_title()
 	return codex_screen
+
+
+func _refresh_codex_window_title() -> void:
+	if _codex_overlay == null or not is_instance_valid(_codex_overlay) or codex_model == null:
+		return
+	var seen := codex_model.get_slot_discovered_ids(player_slot).size()
+	_codex_overlay.call(&"set_title", "Codex", "%d of %d entries recorded" % [seen, codex_model.total_entry_count()])
 
 
 func _set_codex_visible_internal(open_now: bool) -> void:
@@ -1559,12 +1843,14 @@ func open_codex(chapter_id: String = "", skin_id: String = "") -> Dictionary:
 	var norm_skin := skin_id.strip_edges().to_lower()
 	if norm_skin in WorldCodexScreen.SUPPORTED_QUICK_SKINS:
 		_codex_skin_id = norm_skin
-		scr.apply_skin(norm_skin, clampf(text_scale * 0.86, 0.75, 1.30), int(_effective_viewport_size().y))
+		scr.apply_skin(norm_skin, _surface_text_scale(), int(_effective_viewport_size().y))
 	var norm_ch := chapter_id.strip_edges().to_lower()
 	var valid_chapters: Array[String] = codex_model.get_chapter_order() if codex_model != null else WorldCodexModel.CHAPTER_ORDER_ALL
 	if norm_ch in valid_chapters:
 		scr.select_chapter(norm_ch)
+	_refresh_codex_window_title()
 	_set_codex_visible_internal(true)
+	_queue_text_floor_pass()
 	play_ui_foley(&"parchment_turn")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()
@@ -1621,67 +1907,9 @@ func _ensure_notice_board_overlay() -> NoticeBoardView:
 		return notice_board_view
 
 	_teardown_notice_board_overlay()
-	_notice_board_overlay = Control.new()
-	_notice_board_overlay.name = "NoticeBoardOverlay"
-	_notice_board_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_notice_board_overlay.visible = false
-	_notice_board_overlay.rotation = 0.0
-	hud_root.add_child(_notice_board_overlay)
-
-	var dimmer := ColorRect.new()
-	dimmer.name = "NoticeBoardBackdrop"
-	dimmer.color = Color(0.06, 0.04, 0.02, 0.80)
-	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dimmer.rotation = 0.0
-	_notice_board_overlay.add_child(dimmer)
-
-	var margin := MarginContainer.new()
-	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override(&"margin_left", 16)
-	margin.add_theme_constant_override(&"margin_right", 16)
-	margin.add_theme_constant_override(&"margin_top", 12)
-	margin.add_theme_constant_override(&"margin_bottom", 12)
-	margin.rotation = 0.0
-	_notice_board_overlay.add_child(margin)
-
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override(&"separation", 6)
-	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	vb.rotation = 0.0
-	margin.add_child(vb)
-
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override(&"separation", 10)
-	top_bar.rotation = 0.0
-	vb.add_child(top_bar)
-
-	var neutral_th := UiSkin.build_theme("neutral", text_scale, int(_effective_viewport_size().y))
-	var top_lbl := Label.new()
-	top_lbl.text = "EMERGENT NOTICE-BOARD & CLUE DEDUCTION WEB · SLOT %d · %d LIVE CONTRACTS" % [
-		player_slot, eng.list_contracts().size(),
-	]
-	top_lbl.theme = neutral_th
-	top_lbl.theme_type_variation = &"SectionLabel"
-	top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_lbl.rotation = 0.0
-	top_bar.add_child(top_lbl)
-
-	var close_btn := Button.new()
-	close_btn.name = "NoticeBoardCloseButton"
-	close_btn.text = "Close Notice-Board"
-	close_btn.theme = neutral_th
-	close_btn.rotation = 0.0
-	close_btn.pressed.connect(func() -> void: close_notice_board())
-	top_bar.add_child(close_btn)
-
-	var view_wrap := Control.new()
-	view_wrap.name = "NoticeBoardViewWrap"
-	view_wrap.clip_contents = true
-	view_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	view_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	view_wrap.rotation = 0.0
-	vb.add_child(view_wrap)
+	var board_win := _make_surface_window("NoticeBoardWindow", "Notice Board", func() -> void: close_notice_board())
+	_notice_board_overlay = board_win
+	var view_wrap := _make_surface_wrap(board_win, "NoticeBoardViewWrap")
 
 	notice_board_view = NoticeBoardViewT.new()
 	notice_board_view.name = "NoticeBoardView"
@@ -1689,7 +1917,18 @@ func _ensure_notice_board_overlay() -> NoticeBoardView:
 	notice_board_view.command_requested.connect(_on_notice_board_command_requested)
 	view_wrap.add_child(notice_board_view)
 	notice_board_view.bind_engine(eng, player_slot, skin_id, ledger, _notice_feed, int(_effective_viewport_size().y))
+	notice_board_view.contract_selected.connect(_on_surface_content_changed.unbind(1))
+	_refresh_notice_board_window_title()
 	return notice_board_view
+
+
+func _refresh_notice_board_window_title() -> void:
+	if _notice_board_overlay == null or not is_instance_valid(_notice_board_overlay):
+		return
+	var writs := rumour_engine.list_contracts().size() if rumour_engine != null else 0
+	var where := _last_place_name.strip_edges()
+	var sub := ("%d writs posted" % writs) if writs != 1 else "1 writ posted"
+	_notice_board_overlay.call(&"set_title", "Notice Board", ("%s · %s" % [where, sub]) if where != "" else sub)
 
 
 func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, req_slot: int) -> void:
@@ -1711,6 +1950,7 @@ func _on_notice_board_command_requested(op_name: StringName, args: Dictionary, r
 			rumour_engine.claim_bounty(sl, cid, ledger)
 	if notice_board_view != null and is_instance_valid(notice_board_view):
 		notice_board_view.refresh()
+	_queue_text_floor_pass()
 
 
 func _set_notice_board_visible_internal(open_now: bool) -> void:
@@ -1757,7 +1997,9 @@ func open_notice_board(contract_id: int = 0) -> Dictionary:
 	var nb := _ensure_notice_board_overlay()
 	if contract_id != 0:
 		nb.select_contract(contract_id)
+	_refresh_notice_board_window_title()
 	_set_notice_board_visible_internal(true)
+	_queue_text_floor_pass()
 	play_ui_foley(&"panel_open")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()
@@ -2041,7 +2283,7 @@ func _sync_suppression() -> void:
 		return
 	var scr_open: bool = screens_host != null and screens_host.is_open()
 	var prev_suppressed: bool = _hud_suppressed
-	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open
+	_hud_suppressed = _dialogue_open or _pause_open or scr_open or _dev_console_open or _photo_mode_open or _codex_open or _notice_board_open or _atlas_open or _card_open
 
 	# 1. OnboardingOverlay suppression reasons
 	if onboarding_overlay != null:
@@ -2053,6 +2295,7 @@ func _sync_suppression() -> void:
 		onboarding_overlay.set_suppressed_reason(&"codex", _codex_open)
 		onboarding_overlay.set_suppressed_reason(&"notice_board", _notice_board_open)
 		onboarding_overlay.set_suppressed_reason(&"atlas", _atlas_open)
+		onboarding_overlay.set_suppressed_reason(&"interaction_card", _card_open)
 
 	# 2. NoticeToastBar suppression
 	if notice_toast_bar != null:
@@ -2061,7 +2304,8 @@ func _sync_suppression() -> void:
 	# 3. Ambient CalendarHud (hidden by default) + Atlas Pill (hidden by default) + Seasonal Almanac (on-demand)
 	if calendar_hud != null:
 		if show_ambient_calendar_hud:
-			calendar_hud.visible = (not _hud_suppressed) if hide_calendar_in_modals else true
+			# Any window, card or dialogue of this slot hides the ambient calendar (it would sit under the scrim).
+			calendar_hud.visible = not _hud_suppressed
 		else:
 			calendar_hud.visible = false
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
@@ -2070,7 +2314,7 @@ func _sync_suppression() -> void:
 		calendar_season_hud.set_paused_hidden(_pause_open)
 		calendar_season_hud.set_photo_mode_hidden(_photo_mode_open)
 		var want_season_hud_vis := show_season_calendar_hud or calendar_season_hud.almanac_expanded
-		var modal_hide_csh := (not want_season_hud_vis) or _dialogue_open or scr_open or _dev_console_open or _codex_open or _notice_board_open or _atlas_open
+		var modal_hide_csh := (not want_season_hud_vis) or _dialogue_open or scr_open or _dev_console_open or _codex_open or _notice_board_open or _atlas_open or _card_open
 		calendar_season_hud.set_modal_hidden(modal_hide_csh)
 		if _season_hud_host != null and is_instance_valid(_season_hud_host):
 			_season_hud_host.visible = calendar_season_hud.visible
@@ -2082,6 +2326,7 @@ func _sync_suppression() -> void:
 		perf_telemetry_hud.set_suppressed(_codex_open, &"codex")
 		perf_telemetry_hud.set_suppressed(_notice_board_open, &"notice_board")
 		perf_telemetry_hud.set_suppressed(_atlas_open, &"atlas")
+		perf_telemetry_hud.set_suppressed(_card_open, &"interaction_card")
 
 	# 4. Registered world HUD prompts
 	if _hud_suppressed != prev_suppressed:
@@ -2093,12 +2338,24 @@ func _sync_suppression() -> void:
 
 	# 5. Disable PlayerScreensHost hotkeys while Dialogue, PauseMenu, DevConsole, Codex, Notice-Board, Atlas, or Photo Mode owns input
 	if screens_host != null:
-		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open) and (not _codex_open) and (not _notice_board_open) and (not _atlas_open)
+		screens_host.input_enabled = (not _dialogue_open) and (not _pause_open) and (not _dev_console_open) and (not _photo_mode_open) and (not _codex_open) and (not _notice_board_open) and (not _atlas_open) and (not _card_open)
 
 	var reasons: Array[StringName] = get_active_suppression_reasons()
 	if _hud_suppressed != prev_suppressed:
 		suppression_changed.emit(player_slot, _hud_suppressed, reasons)
 	modal_state_changed.emit(player_slot, get_suppression_state())
+
+	# 6. Captions: a window, card or dialogue of this slot covers the caption pill's place, so the strip rests
+	#    while one is open. Done after the signals so a scene that also drives the strip hears the final word here.
+	if _caption_strip != null and is_instance_valid(_caption_strip):
+		var cover_open := scr_open or _codex_open or _notice_board_open or _atlas_open or _card_open or _photo_mode_open
+		if cover_open:
+			_caption_strip.set_suppressed(true)
+			_caption_suppressed_by_window = true
+		elif _caption_suppressed_by_window:
+			_caption_suppressed_by_window = false
+			if not _hud_suppressed:
+				_caption_strip.set_suppressed(false)
 
 
 func _apply_prompts_suppression(suppress_now: bool) -> void:
@@ -2165,6 +2422,11 @@ func handle_input_action(action_id: StringName) -> bool:
 			close_atlas()
 			return true
 		return false
+	if _card_open:
+		if action_id in CLOSE_ACTIONS:
+			close_interaction_card()
+			return true
+		return false
 	if _dialogue_open or _pause_open:
 		return false
 	if route_open_map_to_atlas and action_id == ATLAS_MAP_ACTION:
@@ -2227,6 +2489,12 @@ func dispatch_input_event(event: InputEvent) -> bool:
 		for c_act: StringName in CLOSE_ACTIONS:
 			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
 				close_atlas()
+				return true
+		return false
+	if _card_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_interaction_card()
 				return true
 		return false
 	if _dialogue_open or _pause_open:
@@ -2315,6 +2583,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				if vp6 != null:
 					vp6.set_input_as_handled()
 				return
+	if _card_open:
+		for c_act: StringName in CLOSE_ACTIONS:
+			if InputMap.has_action(c_act) and event.is_action_pressed(c_act):
+				close_interaction_card()
+				var vp7 := get_viewport()
+				if vp7 != null:
+					vp7.set_input_as_handled()
+				return
 
 
 # ------------------------------------------------------------------------------
@@ -2340,28 +2616,36 @@ func _layout_hud() -> void:
 	if not _built:
 		return
 	var vs: Vector2 = _effective_viewport_size()
+	# Ambient HUD pieces live inside the 16:9 HUD frame (UiMetrics.hud_frame), 32 du from every canvas edge.
+	# The valley HUD owns: compass top centre (420x30), vitals bottom-left, weapon strip bottom-right, caption
+	# pill bottom centre; notice toasts hang top-right from the frame's top edge.
+	var frame: Rect2 = UiMetricsT.hud_frame(vs, false)
+	var compass_bottom: float = frame.position.y + 30.0
 
-	# 1. CalendarHud top-right (20 px from right edge, 16 px from top edge)
-	var cal_bottom: float = 16.0
+	# 1. CalendarHud top-right of the HUD frame (only shown when the scene asks for the ambient calendar)
+	var cal_bottom: float = frame.position.y
+	var cal_visible: bool = calendar_hud != null and calendar_hud.visible
 	if calendar_hud != null:
 		var cal_min: Vector2 = calendar_hud.get_combined_minimum_size()
-		var cal_w: float = maxf(cal_min.x, clampf(vs.x * 0.21, 260.0, 380.0))
-		var cal_h: float = maxf(cal_min.y, 120.0)
-		calendar_hud.position = Vector2(vs.x - cal_w - 20.0, 16.0)
+		var cal_w: float = minf(maxf(cal_min.x, clampf(vs.x * 0.2, 260.0, 320.0)), frame.size.x)
+		var cal_h: float = maxf(cal_min.y, 96.0)
+		calendar_hud.position = Vector2(frame.end.x - cal_w, frame.position.y)
 		calendar_hud.size = Vector2(cal_w, cal_h)
 		calendar_hud.rotation = 0.0
-		cal_bottom = calendar_hud.position.y + cal_h
+		if cal_visible:
+			cal_bottom = calendar_hud.position.y + cal_h
 
-	# 1B. PerfTelemetryHud tucked cleanly underneath CalendarHud (top-right, ZERO overlap!)
+	# 1B. PerfTelemetryHud (developer toggle) under the calendar
 	var right_col_bottom: float = cal_bottom
 	if perf_telemetry_hud != null and is_instance_valid(perf_telemetry_hud):
 		perf_telemetry_hud.apply_viewport_size(vs)
 		var ph_root := perf_telemetry_hud.get_hud_root()
 		var ph_margin := ph_root.get_node_or_null("PerfTelemetryMargin") as MarginContainer if ph_root != null else null
-		var perf_top: float = (cal_bottom + 14.0) if (calendar_hud != null and calendar_hud.visible) else 16.0
+		# Developer readout: it always keeps clear of the calendar's slot, shown or not.
+		var perf_top: float = (calendar_hud.position.y + calendar_hud.size.y + 14.0) if calendar_hud != null else frame.position.y
 		if ph_margin != null:
 			ph_margin.add_theme_constant_override(&"margin_top", int(round(perf_top)))
-			ph_margin.add_theme_constant_override(&"margin_right", 20)
+			ph_margin.add_theme_constant_override(&"margin_right", int(round(vs.x - frame.end.x)))
 			ph_margin.reset_size()
 		if perf_telemetry_hud.is_hud_visible():
 			var ph_panel := perf_telemetry_hud.get_hud_panel()
@@ -2370,55 +2654,55 @@ func _layout_hud() -> void:
 				ph_h = maxf(ph_panel.size.y, ph_panel.get_combined_minimum_size().y)
 			right_col_bottom = perf_top + ph_h
 
-	# 2. NoticeToastBar tucked cleanly underneath CalendarHud (and PerfTelemetryHud when visible)
+	# 2. NoticeToastBar: its own layout hangs it from the frame's top-right; push it under the calendar / perf
+	#    readout only when one of them is showing.
 	if notice_toast_bar != null:
 		var toast_stack := notice_toast_bar.get_node_or_null("ToastStack") as Control
-		var default_toast_top: float = toast_stack.position.y if toast_stack != null else clampf(vs.y * 0.11, 78.0, 128.0)
-		var desired_top: float = right_col_bottom + 12.0
-		var y_offset: float = maxf(0.0, desired_top - default_toast_top)
+		var default_toast_top: float = toast_stack.position.y if toast_stack != null else frame.position.y
+		var y_offset: float = 0.0
+		if right_col_bottom > frame.position.y:
+			y_offset = maxf(0.0, right_col_bottom + 12.0 - default_toast_top)
 		notice_toast_bar.position = Vector2(0.0, y_offset)
 		notice_toast_bar.rotation = 0.0
 
-	# 3. DevConsole top-center drop-down
+	# 3. DevConsole (developer layer): top centre, inside the safe frame
 	if dev_console != null:
-		var con_w: float = clampf(vs.x * 0.56, 560.0, 960.0)
-		var con_h: float = clampf(vs.y * 0.44, 340.0, 520.0)
-		dev_console.position = Vector2((vs.x - con_w) * 0.5, 16.0)
+		var safe: Rect2 = UiMetricsT.safe_rect(vs)
+		var con_w: float = minf(clampf(vs.x * 0.56, 560.0, 960.0), safe.size.x)
+		var con_h: float = minf(clampf(vs.y * 0.44, 340.0, 520.0), safe.size.y)
+		dev_console.position = Vector2((vs.x - con_w) * 0.5, safe.position.y)
 		dev_console.size = Vector2(con_w, con_h)
 		dev_console.rotation = 0.0
 
-	# 4. Subtle top-center Astronomy Moon/Weather & Cartography Coords Pill (ZERO overlap!)
-	var pill_bottom: float = 16.0
+	# 4. Sky line (moon phase and weather) under the compass, top centre
+	var pill_bottom: float = compass_bottom
 	if atlas_status_pill != null and is_instance_valid(atlas_status_pill):
-		var pill_w: float = clampf(vs.x * 0.30, 340.0, 470.0)
-		var pill_h: float = 34.0
-		atlas_status_pill.position = Vector2((vs.x - pill_w) * 0.5, 16.0)
+		var pill_w: float = minf(360.0, frame.size.x)
+		var pill_h: float = 32.0
+		atlas_status_pill.position = Vector2(frame.position.x + (frame.size.x - pill_w) * 0.5, compass_bottom + 8.0)
 		atlas_status_pill.size = Vector2(pill_w, pill_h)
 		atlas_status_pill.rotation = 0.0
-		pill_bottom = atlas_status_pill.position.y + pill_h
+		pill_bottom = atlas_status_pill.position.y + pill_h   # the ribbon keeps clear of the sky line's slot
 
-	# 5. Live G-48 CalendarSeasonHud Ribbon tucked cleanly in the center gap below Atlas Pill (ZERO overlap!)
+	# 5. Seasonal calendar ribbon: centre column, under the compass and the sky line
 	if _season_hud_host != null and is_instance_valid(_season_hud_host) and calendar_season_hud != null and is_instance_valid(calendar_season_hud):
-		var left_clear: float = clampf(vs.x * 0.30, 380.0, 520.0) + 28.0
-		var right_limit: float = (calendar_hud.position.x - 14.0) if calendar_hud != null else (vs.x - 20.0)
-		var avail_w: float = maxf(460.0, right_limit - left_clear)
-		var csh_w: float = minf(avail_w, clampf(vs.x * 0.43, 648.0, 700.0))
-		var csh_x: float = left_clear + maxf(0.0, (avail_w - csh_w) * 0.5)
-		var csh_y: float = (pill_bottom + 6.0) if show_atlas_pill else 16.0
+		var side_clear: float = 320.0 + 16.0   # toast / calendar column on the right, mirrored on the left
+		var avail_w: float = maxf(420.0, frame.size.x - 2.0 * side_clear)
+		var csh_w: float = minf(avail_w, 700.0)
+		var csh_x: float = frame.position.x + (frame.size.x - csh_w) * 0.5
+		var csh_y: float = pill_bottom + 8.0
 		_season_hud_host.position = Vector2(csh_x, csh_y)
 		_season_hud_host.custom_minimum_size = Vector2(csh_w, 0.0)
 		_season_hud_host.size = Vector2(csh_w, 0.0)
 		_season_hud_host.rotation = 0.0
 		calendar_season_hud.rotation = 0.0
 
-	# 6. Keep OnboardingOverlay card cleanly above bottom-left diegetic VitalsCluster (ZERO overlap!)
-	if onboarding_overlay != null and is_instance_valid(onboarding_overlay):
-		var ob_card := onboarding_overlay.get_node_or_null("OnboardingAnchor/OnboardingCard") as Control
-		if ob_card != null:
-			var ob_h := maxf(ob_card.size.y, ob_card.get_combined_minimum_size().y)
-			var max_ob_y := maxf(64.0, vs.y - 96.0 - ob_h)
-			if ob_card.position.y > max_ob_y:
-				ob_card.position = Vector2(ob_card.position.x, max_ob_y)
+	# 6. The onboarding hint lays itself out bottom-left of the HUD frame, above the vitals (onboarding_overlay.gd).
+
+
+## The sky line's ground: the HUD wash, tinted for an omen. Art, not a bordered panel.
+func _atlas_pill_stylebox(tint: Color) -> StyleBox:
+	return UiArtT.slice("hud_iron/wash", {modulate = tint, content = Vector4(22.0, 4.0, 22.0, 6.0)})
 
 
 func is_all_upright() -> bool:
@@ -4643,33 +4927,26 @@ func refresh_atlas_pill() -> void:
 	var is_eclipse := bool(ev.get("is_solar_eclipse", false))
 	var is_comet := bool(ev.get("is_comet_passage", false))
 
-	var sky_tag := "%s %d%%" % [phase_lbl, illum_pct]
-	var border_col := Color(0.75, 0.59, 0.30, 0.90)
-	var bg_col := Color(0.10, 0.12, 0.19, 0.86)
+	# Player-facing words only: the moon and the weather. Grid coordinates stay on the developer console.
+	var sky_tag := phase_lbl
+	var tint := Color.WHITE
+	var ink_col: Color = UiArtT.ink("hud_iron")
 	if is_blood:
-		sky_tag = "BLOOD MOON"
-		border_col = Color(0.92, 0.36, 0.32, 0.98)
-		bg_col = Color(0.28, 0.08, 0.09, 0.90)
+		sky_tag = "Blood Moon"
+		tint = Color(1.0, 0.55, 0.5, 1.0)
+		ink_col = Color(1.0, 0.84, 0.8)
 	elif is_eclipse:
-		sky_tag = "SOLAR ECLIPSE"
-		border_col = Color(0.90, 0.68, 0.28, 0.98)
-		bg_col = Color(0.20, 0.10, 0.26, 0.90)
+		sky_tag = "Solar Eclipse"
+		tint = Color(1.0, 0.86, 0.6, 1.0)
+		ink_col = Color(1.0, 0.92, 0.72)
 	elif is_comet:
-		sky_tag = "COMET OMEN"
-		border_col = Color(0.55, 0.82, 0.98, 0.98)
-		bg_col = Color(0.10, 0.18, 0.30, 0.90)
-
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg_col
-	sb.border_color = border_col
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(14)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 4
-	sb.content_margin_bottom = 4
-	atlas_status_pill.add_theme_stylebox_override(&"panel", sb)
-	_atlas_pill_btn.text = "%s · %s · (%d, %d) · [M] Atlas" % [sky_tag, weather_lbl, gx, gz]
+		sky_tag = "Comet Omen"
+		tint = Color(0.7, 0.88, 1.0, 1.0)
+		ink_col = Color(0.86, 0.94, 1.0)
+	atlas_status_pill.add_theme_stylebox_override(&"panel", _atlas_pill_stylebox(tint))
+	_atlas_pill_btn.add_theme_color_override(&"font_color", ink_col)
+	_atlas_pill_btn.text = "%s · %s" % [sky_tag, weather_lbl]
+	_atlas_pill_btn.tooltip_text = "Open the atlas"
 
 
 func _ensure_atlas_overlay() -> AtlasCompassOverlay:
@@ -4681,24 +4958,26 @@ func _ensure_atlas_overlay() -> AtlasCompassOverlay:
 		atlas_overlay.astronomy_sim = asim
 		atlas_overlay.viewer_slot = player_slot
 		atlas_overlay.place_name = _last_place_name
-		atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+		atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 		return atlas_overlay
 
+	var atlas_win := _make_surface_window("AtlasWindow", "Atlas", func() -> void: close_atlas())
+	_atlas_window = atlas_win
+	var atlas_wrap := _make_surface_wrap(atlas_win, "AtlasWrap")
 	atlas_overlay = AtlasCompassOverlayT.new(null, null, player_slot, _codex_skin_id)
 	atlas_overlay.name = "AtlasCompassOverlay"
-	atlas_overlay.visible = false
 	atlas_overlay.rotation = 0.0
 	atlas_overlay.close_requested.connect(func() -> void: close_atlas())
 	atlas_overlay.survey_requested.connect(func(_sl: int, _gx: int, _gz: int) -> void: survey_area_for_slot())
 	atlas_overlay.pin_requested.connect(func(_sl: int, gx: int, gz: int, pt: String, lbl: String) -> void: place_atlas_pin(pt, lbl, gx, gz))
-	hud_root.add_child(atlas_overlay)
+	atlas_wrap.add_child(atlas_overlay)
 	# Keep canonical InputMap action catcher last in hud_root so `open_map`/`menu_back` stay authoritative.
 	if _atlas_action_catcher != null and is_instance_valid(_atlas_action_catcher):
 		hud_root.move_child(_atlas_action_catcher, hud_root.get_child_count() - 1)
 	atlas_overlay.cartography_sim = csim
 	atlas_overlay.astronomy_sim = asim
 	atlas_overlay.place_name = _last_place_name
-	atlas_overlay.apply_skin(_codex_skin_id, clampf(text_scale * 0.88, 0.75, 1.30), int(_effective_viewport_size().y))
+	atlas_overlay.apply_skin(_codex_skin_id, _surface_text_scale(), int(_effective_viewport_size().y))
 	return atlas_overlay
 
 
@@ -4706,6 +4985,8 @@ func _set_atlas_visible_internal(open_now: bool) -> void:
 	_atlas_open = open_now
 	if atlas_overlay != null and is_instance_valid(atlas_overlay):
 		atlas_overlay.visible = open_now
+	if _atlas_window != null and is_instance_valid(_atlas_window):
+		_atlas_window.visible = open_now
 
 
 func _teardown_atlas_overlay() -> void:
@@ -4716,6 +4997,11 @@ func _teardown_atlas_overlay() -> void:
 			atlas_overlay.get_parent().remove_child(atlas_overlay)
 		atlas_overlay.free()
 	atlas_overlay = null
+	if _atlas_window != null and is_instance_valid(_atlas_window):
+		if _atlas_window.get_parent() != null:
+			_atlas_window.get_parent().remove_child(_atlas_window)
+		_atlas_window.free()
+	_atlas_window = null
 
 
 func open_atlas() -> Dictionary:
@@ -4739,7 +5025,10 @@ func open_atlas() -> Dictionary:
 	var ov := _ensure_atlas_overlay()
 	ov.set_place_name(_last_place_name)
 	ov.refresh()
+	if _atlas_window != null and is_instance_valid(_atlas_window):
+		_atlas_window.call(&"set_title", "Atlas", _last_place_name.strip_edges())
 	_set_atlas_visible_internal(true)
+	_queue_text_floor_pass()
 	play_ui_foley(&"panel_open")
 	_sync_console_mouse_mode(true)
 	_sync_suppression()

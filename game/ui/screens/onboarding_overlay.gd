@@ -27,6 +27,11 @@ signal onboarding_dismissed(slot: int)
 signal contextual_hint_shown(slot: int, hint_id: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+## The hint card never grows past this (du); the vitals sit under it, so it is anchored above them.
+const CARD_MAX_H := 216.0
+const CARD_CLEAR_BOTTOM := 176.0
 
 const SCHEMA_VERSION := 1
 const MAX_SLOT := 254
@@ -790,82 +795,55 @@ func _refresh_theme() -> void:
 	active_skin_id = SkinLib.resolve_skin_id("hud", ctx)
 	var rot_flag: bool = active_skin_id == "dark" and SkinLib.is_rot_ground_context("hud", ctx)
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
-	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
-
-	# Sleek translucent dark-ink card override (replaces heavy brown brocade wallpaper while
-	# keeping `active_theme` intact for UiSkin contract checks).
-	var card_sb := StyleBoxFlat.new()
-	if active_skin_id == "dark":
-		card_sb.bg_color = Color(0.05, 0.06, 0.08, 0.84)
-		card_sb.border_color = Color(0.56, 0.65, 0.74, 0.45)
-	else:
-		card_sb.bg_color = Color(0.05, 0.045, 0.04, 0.80)
-		card_sb.border_color = Color(0.84, 0.69, 0.40, 0.45)
-	card_sb.border_width_left = 2
-	card_sb.border_width_top = 1
-	card_sb.border_width_right = 1
-	card_sb.border_width_bottom = 1
-	card_sb.set_corner_radius_all(3)
-	card_sb.content_margin_left = 14.0
-	card_sb.content_margin_right = 14.0
-	card_sb.content_margin_top = 10.0
-	card_sb.content_margin_bottom = 10.0
+	# A HUD hint (docs/UI_GODOT_AUDIT_SPEC.md 3.3): hud_iron words on a soft wash, no bordered or parchment panel.
+	active_theme = Art.theme("hud_iron", text_scale)
+	var wash_mod := Color(0.8, 0.86, 1.0, 1.0) if active_skin_id == "dark" else Color.WHITE
+	var card_sb := Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(24.0, 12.0, 24.0, 14.0)})
 
 	if _card != null:
 		_card.theme = active_theme
 		_card.add_theme_stylebox_override(&"panel", card_sb)
 		_card.rotation = 0.0
 
-	var eff_sc := clampf(text_scale, 0.85, 1.15)
+	var hs := Metrics.hud_text_scale(text_scale)
+	var pal := Art.palette("hud_iron")
 	if _eyebrow_lbl != null:
-		_eyebrow_lbl.add_theme_font_size_override(&"font_size", 10)
-		_eyebrow_lbl.add_theme_color_override(&"font_color", Color(0.86, 0.73, 0.46, 0.90))
+		_eyebrow_lbl.add_theme_font_size_override(&"font_size", Metrics.font(12.0, hs, Metrics.FLOOR_LABEL))
+		_eyebrow_lbl.add_theme_color_override(&"font_color", pal["accent"])
 	if _progress_lbl != null:
-		_progress_lbl.add_theme_font_size_override(&"font_size", 10)
-		_progress_lbl.add_theme_color_override(&"font_color", Color(0.76, 0.71, 0.62, 0.82))
+		_progress_lbl.add_theme_font_size_override(&"font_size", Metrics.font(12.0, hs, Metrics.FLOOR_LABEL))
+		_progress_lbl.add_theme_color_override(&"font_color", pal["muted"])
 	if _title_lbl != null:
-		_title_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(16.0 * eff_sc)), 15, 19))
-		_title_lbl.add_theme_color_override(&"font_color", Color.html("#f5ebd2"))
+		_title_lbl.add_theme_font_size_override(&"font_size", Metrics.font(19.0, hs, Metrics.FLOOR_BODY))
+		_title_lbl.add_theme_color_override(&"font_color", pal["ink"])
 	if _body_lbl != null:
-		_body_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(13.0 * eff_sc)), 12, 15))
-		_body_lbl.add_theme_color_override(&"font_color", Color(0.89, 0.85, 0.78, 0.94))
+		_body_lbl.add_theme_font_size_override(&"font_size", Metrics.font(16.0, hs, Metrics.FLOOR_BODY))
+		_body_lbl.add_theme_color_override(&"font_color", pal["ink"])
 	if _hint_lbl != null:
-		_hint_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(12.0 * eff_sc)), 11, 14))
-		_hint_lbl.add_theme_color_override(&"font_color", Color(0.90, 0.79, 0.54, 0.92))
+		_hint_lbl.add_theme_font_size_override(&"font_size", Metrics.font(16.0, hs, Metrics.FLOOR_BODY))
+		_hint_lbl.add_theme_color_override(&"font_color", pal["accent"])
+	for lbl: Label in [_eyebrow_lbl, _progress_lbl, _title_lbl, _body_lbl, _hint_lbl]:
+		if lbl != null:
+			Art.outline_label(lbl, 4)
 	if _next_btn != null:
 		_apply_compact_btn(_next_btn, 9, 2)
 	if _dismiss_btn != null:
 		_apply_compact_btn(_dismiss_btn, 9, 2)
 
 
-func _apply_compact_btn(btn: Button, px_h: int = 9, px_v: int = 2) -> void:
-	var sb_norm := StyleBoxFlat.new()
-	sb_norm.bg_color = Color(0.14, 0.12, 0.10, 0.72)
-	sb_norm.border_color = Color(0.78, 0.65, 0.39, 0.42)
-	sb_norm.set_border_width_all(1)
-	sb_norm.set_corner_radius_all(2)
-	sb_norm.content_margin_left = float(px_h)
-	sb_norm.content_margin_right = float(px_h)
-	sb_norm.content_margin_top = float(px_v)
-	sb_norm.content_margin_bottom = float(px_v)
-
-	var sb_hov := sb_norm.duplicate() as StyleBoxFlat
-	sb_hov.bg_color = Color(0.24, 0.19, 0.13, 0.90)
-	sb_hov.border_color = Color(0.92, 0.78, 0.48, 0.82)
-
-	btn.add_theme_font_size_override(&"font_size", 11)
-	btn.add_theme_color_override(&"font_color", Color.html("#ebe2cf"))
-	btn.add_theme_color_override(&"font_hover_color", Color.html("#ffe8aa"))
-	btn.add_theme_stylebox_override(&"normal", sb_norm)
-	btn.add_theme_stylebox_override(&"hover", sb_hov)
-	btn.add_theme_stylebox_override(&"pressed", sb_hov)
-	btn.add_theme_stylebox_override(&"focus", sb_norm)
+## Next / Dismiss: outlined words (the theme's flat choice button), no boxed chrome on the HUD.
+func _apply_compact_btn(btn: Button, _px_h: int = 9, _px_v: int = 2) -> void:
+	btn.theme_type_variation = &"FlatChoiceButton"
+	btn.add_theme_font_size_override(&"font_size", Metrics.font(13.0, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_LABEL))
+	btn.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+	btn.add_theme_color_override(&"font_hover_color", Art.accent("hud_iron"))
+	Art.outline_label(btn, 4)
 
 
 func _on_card_resized() -> void:
 	if _snapping_card or embed_mode or not _ui_built or _card == null:
 		return
-	if _card.size.y > 195.0:
+	if _card.size.y > CARD_MAX_H:
 		_snap_card_height()
 
 
@@ -874,16 +852,18 @@ func _snap_card_height() -> void:
 		return
 	_snapping_card = true
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 380.0, 460.0)
+	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
 	var content_h: float = _card.get_combined_minimum_size().y
-	var card_h: float = clampf(content_h, 96.0, 195.0)
+	var card_h: float = clampf(content_h, 96.0, CARD_MAX_H)
 	_card.anchor_left = 0.0
 	_card.anchor_top = 0.0
 	_card.anchor_right = 0.0
 	_card.anchor_bottom = 0.0
 	_card.size = Vector2(card_w, card_h)
-	var card_y: float = clampf(vs.y - 104.0 - card_h, 64.0, maxf(64.0, vs.y - card_h - 96.0))
-	_card.position = Vector2(24.0, card_y)
+	# Bottom-left of the 16:9 HUD frame, clear of the vitals cluster below it.
+	var frame := Metrics.hud_frame(vs, false)
+	var card_y: float = clampf(vs.y - CARD_CLEAR_BOTTOM - card_h, Metrics.SAFE + 40.0, maxf(Metrics.SAFE + 40.0, vs.y - card_h - CARD_CLEAR_BOTTOM))
+	_card.position = Vector2(frame.position.x, card_y)
 	_snapping_card = false
 
 
@@ -904,9 +884,9 @@ func _layout() -> void:
 		_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		return
 	var vs := _effective_viewport_size()
-	var card_w: float = clampf(vs.x * 0.30, 380.0, 460.0)
-	var inner_w: float = maxf(240.0, card_w - 30.0)
-	var hint_w: float = maxf(160.0, inner_w - 136.0)
+	var card_w: float = clampf(vs.x * 0.30, 400.0, 480.0)
+	var inner_w: float = maxf(240.0, card_w - 48.0)
+	var hint_w: float = maxf(160.0, inner_w - 150.0)
 
 	# Explicit inner widths on all autowrapped labels prevent Godot's 2-pass HBox/Label
 	# layout from computing a narrow 1-word-per-line minimum height (~750-905px stretch bug!).

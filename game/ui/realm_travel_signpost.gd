@@ -29,6 +29,12 @@ signal overlay_closed(slot_id: int, current_scene: String)
 signal journey_recorded(slot_id: int, entry: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+## The waypost folio is a docked card, never a full-screen form (docs/UI_GODOT_AUDIT_SPEC.md S23): at most this
+## wide, inside the safe frame, with the world visible beside it.
+const FOLIO_MAX_W := 700.0
+const FOLIO_COMPACT_W := 640.0
 
 const SCHEMA_FORMAT := "realm_travel_signpost/1"
 const SCHEMA_VERSION := 1
@@ -1159,18 +1165,10 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	var th: Theme = SkinLib.build_theme(_active_skin_id, clampf(text_scale, 0.85, 1.15), vh)
 	_overlay_panel.theme = th
 
-	# Keep Hearthfolk/Dark frame lush (>= 26px at 1080p) while tightening cleanly at 720p so 0 clipping occurs.
-	if compact:
-		var orig_sb := th.get_stylebox(&"panel", &"PanelContainer")
-		if orig_sb != null:
-			var c_sb: StyleBox = orig_sb.duplicate() as StyleBox
-			c_sb.content_margin_left = 18.0
-			c_sb.content_margin_right = 18.0
-			c_sb.content_margin_top = 14.0
-			c_sb.content_margin_bottom = 14.0
-			_overlay_panel.add_theme_stylebox_override(&"panel", c_sb)
-	else:
-		_overlay_panel.remove_theme_stylebox_override(&"panel")
+	# Frame art from the kit: a vellum page for the daylight skins, an iron plate for dark places.
+	var frame_pad := 20.0 if compact else 28.0
+	_overlay_panel.add_theme_stylebox_override(&"panel", Art.slice("forge_iron/plate" if is_dark else "manuscript/page",
+		{content = Vector4(frame_pad + (4.0 if is_dark else 38.0), frame_pad, frame_pad + 4.0, frame_pad)}))   # the page's vine border runs down its left edge
 
 	var spec := SkinLib.get_skin_spec(_active_skin_id)
 	var ink_col: Color = spec.get("ink_color", Color("#efe8d8") if is_dark else Color("#221e1a"))
@@ -1179,17 +1177,12 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	var metal_col: Color = spec.get("metal_color", Color("#8a7e64") if is_dark else Color("#9a7632"))
 
 	# Style compact top-center Signpost Pill
-	var pill_sb := StyleBoxFlat.new()
-	pill_sb.bg_color = Color(0.11, 0.12, 0.14, 0.90) if is_dark else Color(0.16, 0.12, 0.09, 0.90)
-	pill_sb.border_color = Color("#b8954c") if not is_dark else Color("#8f7e60")
-	pill_sb.set_border_width_all(1)
-	pill_sb.border_width_bottom = 2
-	pill_sb.set_corner_radius_all(3)
-	pill_sb.content_margin_left = 12
-	pill_sb.content_margin_right = 12
-	pill_sb.content_margin_top = 4
-	pill_sb.content_margin_bottom = 4
-	_pill_panel.add_theme_stylebox_override(&"panel", pill_sb)
+	# The pill is HUD furniture: outlined words on the hud_iron wash, no bordered box.
+	_pill_panel.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {content = Vector4(22.0, 4.0, 22.0, 6.0)}))
+	for sb_name: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+		_pill_btn.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
+	_pill_btn.add_theme_font_size_override(&"font_size", Metrics.font(13.0, Metrics.hud_text_scale(text_scale), Metrics.FLOOR_HUD_NUMBER))
+	Art.outline_label(_pill_btn, 4)
 	_pill_btn.add_theme_color_override(&"font_color", Color("#f5ebd2"))
 	_pill_btn.add_theme_color_override(&"font_hover_color", Color("#ffd97d"))
 	_pill_btn.add_theme_color_override(&"font_pressed_color", Color("#ffd97d"))
@@ -1201,20 +1194,21 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	_routes_hdr_lbl.add_theme_color_override(&"font_color", Color("#e6c36e") if is_dark else accent_col)
 	_footer_lbl.add_theme_color_override(&"font_color", muted_col)
 
-	var target_w := minf(686.0 if not compact else 630.0, vs.x - 36.0)
-	var inner_w := target_w - (44.0 if compact else 64.0)
+	var safe: Rect2 = Metrics.safe_rect(vs)
+	var target_w := minf(FOLIO_MAX_W if not compact else FOLIO_COMPACT_W, safe.size.x)
+	var inner_w := target_w - 2.0 * (frame_pad + 4.0)
 	var card_w := floorf((inner_w - (7.0 if compact else 10.0)) * 0.5) - (18.0 if compact else 24.0)
 
 	_banner_sb.bg_color = Color("#1c1f26") if is_dark else Color("#d9cca9")
 	_banner_sb.border_color = Color("#c89e48") if is_dark else accent_col
 	_banner_loc_lbl.add_theme_color_override(&"font_color", ink_col)
-	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 14 if compact else 16)
+	_banner_loc_lbl.add_theme_font_size_override(&"font_size", 16 if compact else 17)
 	_banner_loc_lbl.custom_minimum_size = Vector2(inner_w - 22.0, 20.0 if compact else 24.0)
 	_banner_loc_lbl.size = Vector2(inner_w - 22.0, 20.0 if compact else 24.0)
 	_banner_stats_lbl.add_theme_color_override(&"font_color", Color("#d8c89e") if is_dark else Color("#5c2818"))
-	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 9 if compact else 10)
-	_banner_stats_lbl.custom_minimum_size = Vector2(inner_w - 22.0, 14.0 if compact else 16.0)
-	_banner_stats_lbl.size = Vector2(inner_w - 22.0, 14.0 if compact else 16.0)
+	_banner_stats_lbl.add_theme_font_size_override(&"font_size", 12)
+	_banner_stats_lbl.custom_minimum_size = Vector2(inner_w - 22.0, 17.0)
+	_banner_stats_lbl.size = Vector2(inner_w - 22.0, 17.0)
 
 	# 4 Route Cards palette & compact spacing
 	_overlay_vbox.add_theme_constant_override(&"separation", 5 if compact else 8)
@@ -1254,15 +1248,21 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 
 		here_lbl.add_theme_color_override(&"font_color", Color("#f2cf74") if is_dark else Color("#7a2a22"))
 		name_lbl.add_theme_color_override(&"font_color", ink_col)
-		name_lbl.add_theme_font_size_override(&"font_size", 13 if compact else 15)
+		name_lbl.add_theme_font_size_override(&"font_size", 16 if compact else 17)
 		dist_lbl.add_theme_color_override(&"font_color", card_accent if not is_here else (Color("#f2cf74") if is_dark else Color("#6e241c")))
-		dist_lbl.add_theme_font_size_override(&"font_size", 11 if compact else 13)
+		dist_lbl.add_theme_font_size_override(&"font_size", 12 if compact else 13)
 		atmo_lbl.add_theme_color_override(&"font_color", muted_col)
-		atmo_lbl.add_theme_font_size_override(&"font_size", 11 if compact else 13)
-		atmo_lbl.custom_minimum_size = Vector2(card_w, 34.0 if compact else 42.0)
-		atmo_lbl.size = Vector2(card_w, 34.0 if compact else 42.0)
-		btn.custom_minimum_size = Vector2(0.0, 24.0 if compact else 30.0)
-		btn.add_theme_font_size_override(&"font_size", 10 if compact else 11)
+		atmo_lbl.add_theme_font_size_override(&"font_size", 16)
+		atmo_lbl.custom_minimum_size = Vector2(card_w, 44.0)
+		atmo_lbl.size = Vector2(card_w, 44.0)
+		atmo_lbl.clip_text = true
+		atmo_lbl.max_lines_visible = 2
+		atmo_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		here_lbl.add_theme_font_size_override(&"font_size", 12)
+		if w.get("badge_lbl") is Label:
+			(w["badge_lbl"] as Label).add_theme_font_size_override(&"font_size", 12)
+		btn.custom_minimum_size = Vector2(0.0, 28.0 if compact else 32.0)
+		btn.add_theme_font_size_override(&"font_size", 12 if compact else 13)
 
 	# Journey Itinerary Log ledger panel (dark walnut / deep iron slate, high-contrast parchment ink)
 	_log_sb.bg_color = Color("#14171d") if is_dark else Color("#241b14")
@@ -1270,31 +1270,28 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 	_log_sb.content_margin_top = 5 if compact else 8
 	_log_sb.content_margin_bottom = 5 if compact else 8
 	for i in _log_entry_labels.size():
-		_log_entry_labels[i].add_theme_font_size_override(&"font_size", 11 if compact else 13)
-		_log_entry_labels[i].custom_minimum_size = Vector2(inner_w - 22.0, 15.0 if compact else 19.0)
-		if compact and i >= 3:
+		_log_entry_labels[i].add_theme_font_size_override(&"font_size", 13 if compact else 14)
+		_log_entry_labels[i].custom_minimum_size = Vector2(inner_w - 22.0, 18.0 if compact else 20.0)
+		if i >= (2 if compact else 3):
 			_log_entry_labels[i].visible = false
-	_footer_lbl.custom_minimum_size = Vector2(inner_w, 16.0)
+	_footer_lbl.custom_minimum_size = Vector2(inner_w, 17.0)
+	for small: Control in [_eyebrow_lbl, _close_btn, _routes_hdr_lbl, _log_hdr_lbl, _log_visited_lbl, _footer_lbl]:
+		if small != null:
+			small.add_theme_font_size_override(&"font_size", 12)
 
 	# Position top-center compact pill
 	var pill_min := _pill_panel.get_combined_minimum_size()
 	var pill_w := maxf(240.0, pill_min.x)
 	var pill_h := maxf(30.0, pill_min.y)
 	_pill_panel.size = Vector2(pill_w, pill_h)
-	_pill_panel.position = Vector2(roundf((vs.x - pill_w) * 0.5), 12.0)
+	# Under the compass (top centre, 30 du tall from the safe edge), never on top of it.
+	_pill_panel.position = Vector2(roundf((vs.x - pill_w) * 0.5), Metrics.SAFE + 30.0 + 8.0)
 
 	# Position Waypost Overlay panel (right-docked folio at 1080p/720p, 0 clipping!)
 	_overlay_panel.custom_minimum_size = Vector2(target_w, 0.0)
 	_overlay_panel.size = Vector2(target_w, 1.0)
 	_overlay_panel.reset_size()
-	var ov_min := _overlay_panel.get_combined_minimum_size()
-	var ov_w := maxf(target_w, minf(ov_min.x, vs.x - 24.0))
-	var ov_h := minf(ov_min.y, vs.y - 24.0)
-	_overlay_panel.size = Vector2(ov_w, ov_h)
-	var ox: float = (vs.x - ov_w - (28.0 if not compact else 18.0)) if dock_right else roundf((vs.x - ov_w) * 0.5)
-	ox = clampf(ox, 12.0, maxf(12.0, vs.x - ov_w - 12.0))
-	var oy: float = clampf(roundf((vs.y - ov_h) * 0.5), 12.0, maxf(12.0, vs.y - ov_h - 12.0))
-	_overlay_panel.position = Vector2(ox, oy)
+	_place_overlay(vs, target_w)
 	if is_inside_tree():
 		_fit_overlay_deferred.call_deferred(vs, compact)
 
@@ -1302,17 +1299,23 @@ func _apply_theme_and_layout(viewport_override: Vector2 = Vector2.ZERO) -> void:
 func _fit_overlay_deferred(vs: Vector2, compact: bool) -> void:
 	if _torn_down or _overlay_panel == null or not is_instance_valid(_overlay_panel):
 		return
-	var target_w := minf(686.0 if not compact else 630.0, vs.x - 36.0)
+	var target_w := minf(FOLIO_MAX_W if not compact else FOLIO_COMPACT_W, Metrics.safe_rect(vs).size.x)
 	_overlay_panel.custom_minimum_size = Vector2(target_w, 0.0)
 	_overlay_panel.size = Vector2(target_w, 1.0)
+	_place_overlay(vs, target_w)
+
+
+## Docked right (or centred) inside the safe frame: 32 du clear of every canvas edge.
+func _place_overlay(vs: Vector2, target_w: float) -> void:
+	var safe: Rect2 = Metrics.safe_rect(vs)
 	var ov_min := _overlay_panel.get_combined_minimum_size()
-	var ov_w := maxf(target_w, minf(ov_min.x, vs.x - 24.0))
-	var ov_h := minf(ov_min.y, vs.y - 24.0)
+	var ov_w := maxf(target_w, minf(ov_min.x, safe.size.x))
+	var ov_h := minf(ov_min.y, safe.size.y)
 	_overlay_panel.size = Vector2(ov_w, ov_h)
-	var ox: float = (vs.x - ov_w - (28.0 if not compact else 18.0)) if dock_right else roundf((vs.x - ov_w) * 0.5)
-	ox = clampf(ox, 12.0, maxf(12.0, vs.x - ov_w - 12.0))
-	var oy: float = clampf(roundf((vs.y - ov_h) * 0.5), 12.0, maxf(12.0, vs.y - ov_h - 12.0))
-	_overlay_panel.position = Vector2(ox, oy)
+	var ox: float = (safe.end.x - ov_w) if dock_right else roundf(safe.position.x + (safe.size.x - ov_w) * 0.5)
+	ox = clampf(ox, safe.position.x, maxf(safe.position.x, safe.end.x - ov_w))
+	var oy: float = clampf(roundf((vs.y - ov_h) * 0.5), safe.position.y, maxf(safe.position.y, safe.end.y - ov_h))
+	_overlay_panel.position = Vector2(roundf(ox), oy)
 
 
 # ==============================================================================

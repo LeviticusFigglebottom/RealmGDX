@@ -625,7 +625,9 @@ func _render_ui() -> void:
 		float(book_data.get("unrest", 0.0)) * 100.0,
 		famine_flag,
 	]
-	_slot_label.text = "Reader: Slot %d" % active_slot
+	# Player-facing page: no slot numbers (developer detail stays on the dev console).
+	_slot_label.text = ""
+	_slot_label.visible = false
 
 	for ci in _tab_buttons.size():
 		var b: Button = _tab_buttons[ci]
@@ -744,8 +746,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 			var card := _parchment_card(Color("#f7ebd0"), Color("#cbb284"))
 			@warning_ignore("integer_division")
 			var pct_progress := int(c["progress"]) / 10
-			var txt := "Caravan #%d  |  %s → %s  |  Status: %s  |  Progress: %d%%  |  Guards: %d (str %.1f)" % [
-				int(c["id"]) & 0xFFFFFFFF,
+			var txt := "Caravan  |  %s → %s  |  Status: %s  |  Progress: %d%%  |  Guards: %d (str %.1f)" % [
 				String(c["origin_name"]),
 				String(c["dest_name"]),
 				String(c["status"]).to_upper(),
