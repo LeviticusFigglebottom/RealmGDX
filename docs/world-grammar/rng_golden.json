@@ -1,0 +1,253 @@
+{
+ "doc": "RealmRng test vectors from tools/world_grammar/realm_rng.py. Hex is RealmRng.to_hex64 of the int64.",
+ "splitmix64": [
+  {
+   "x": 0,
+   "hex": "e220a8397b1dcdaf"
+  },
+  {
+   "x": 1,
+   "hex": "910a2dec89025cc1"
+  },
+  {
+   "x": -1,
+   "hex": "e4d971771b652c20"
+  },
+  {
+   "x": 42,
+   "hex": "bdd732262feb6e95"
+  }
+ ],
+ "hash_string": [
+  {
+   "s": "",
+   "hex": "4ea0537ff367da6b"
+  },
+  {
+   "s": "west_bridge_mill",
+   "hex": "98ca9de8518b8ecc"
+  },
+  {
+   "s": "east_caravan_highroad",
+   "hex": "23b49722db3a17fb"
+  },
+  {
+   "s": "deepwood_glade_trail",
+   "hex": "7a5a91c5c25c97ec"
+  }
+ ],
+ "draw_u64": [
+  {
+   "seed": 0,
+   "entity_id": 0,
+   "stream": 0,
+   "key": 0,
+   "n": 0,
+   "hex": "3be92a51b011bcf4"
+  },
+  {
+   "seed": 1,
+   "entity_id": 0,
+   "stream": 267,
+   "key": 0,
+   "n": 0,
+   "hex": "03048a746432dcf1"
+  },
+  {
+   "seed": 12345,
+   "entity_id": 99,
+   "stream": 2562,
+   "key": 7,
+   "n": 0,
+   "hex": "9a6bcbb931763727"
+  },
+  {
+   "seed": 1,
+   "entity_id": -7436958213522878772,
+   "stream": 267,
+   "key": 0,
+   "n": 0,
+   "hex": "805bd84ffe422a61"
+  },
+  {
+   "seed": 1,
+   "entity_id": -7436958213522878772,
+   "stream": 267,
+   "key": 3,
+   "n": 2,
+   "hex": "9f80c353a35eed42"
+  },
+  {
+   "seed": -1,
+   "entity_id": -7046029254386353131,
+   "stream": 267,
+   "key": 12,
+   "n": 5,
+   "hex": "bfea192c792aa39a"
+  }
+ ],
+ "draw_f01": [
+  {
+   "seed": 0,
+   "entity_id": 0,
+   "stream": 0,
+   "key": 0,
+   "n": 0,
+   "value": "0.23402657026605922"
+  },
+  {
+   "seed": 1,
+   "entity_id": 0,
+   "stream": 267,
+   "key": 0,
+   "n": 0,
+   "value": "0.011788037696713771"
+  },
+  {
+   "seed": 12345,
+   "entity_id": 99,
+   "stream": 2562,
+   "key": 7,
+   "n": 0,
+   "value": "0.6032073332912311"
+  },
+  {
+   "seed": 1,
+   "entity_id": -7436958213522878772,
+   "stream": 267,
+   "key": 0,
+   "n": 0,
+   "value": "0.5014014430328265"
+  },
+  {
+   "seed": 1,
+   "entity_id": -7436958213522878772,
+   "stream": 267,
+   "key": 3,
+   "n": 2,
+   "value": "0.6230585173792594"
+  },
+  {
+   "seed": -1,
+   "entity_id": -7046029254386353131,
+   "stream": 267,
+   "key": 12,
+   "n": 5,
+   "value": "0.749665807111493"
+  }
+ ],
+ "pick_weighted": [
+  {
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 0,
+   "n": 2,
+   "index": 2
+  },
+  {
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 1,
+   "n": 2,
+   "index": 2
+  },
+  {
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 2,
+   "n": 2,
+   "index": 2
+  },
+  {
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 3,
+   "n": 2,
+   "index": 2
+  },
+  {
+   "weights": [
+    0.0,
+    0.6,
+    0.0,
+    1.8,
+    0.4
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 0,
+   "n": 2,
+   "index": 3
+  },
+  {
+   "weights": [
+    0.0,
+    0.6,
+    0.0,
+    1.8,
+    0.4
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 1,
+   "n": 2,
+   "index": 3
+  },
+  {
+   "weights": [
+    0.0,
+    0.6,
+    0.0,
+    1.8,
+    0.4
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 2,
+   "n": 2,
+   "index": 4
+  },
+  {
+   "weights": [
+    0.0,
+    0.6,
+    0.0,
+    1.8,
+    0.4
+   ],
+   "seed": 1,
+   "entity_id": 77,
+   "stream": 267,
+   "key": 3,
+   "n": 2,
+   "index": 4
+  }
+ ]
+}
