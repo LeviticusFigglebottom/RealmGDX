@@ -765,13 +765,31 @@ func t_death_respawn() -> void:
 	var d: NpcDummy = pd[1]
 	d.respawn_time = 2.0
 	var tries := 0
+	# Measured (combat/tests/measure_weapon_reach.gd): the voxel Dane axe's tip reaches 1.37 m from the hero's
+	# axis, and a heavy (WeaponKit.FAMILY.heavy.knock 2.2 m/s) moves a standing dummy about 0.42 m. The rule
+	# the knockback is sized by: a second heavy from the same spot still lands. After that the dummy is out of
+	# reach and the player has to step in, on the real movement keys.
+	var spot := p.global_position
+	await _click(30)
+	await _frames(70)
+	tries += 1
+	var n1 := p.hits_log.size()
+	var gap1 := _flat(p.global_position, d.global_position)
+	check(n1 >= 1 and gap1 < 1.15 + 0.50, "first heavy lands and knocks the dummy back to %.2f m (from 1.15)" % gap1)
+	if not d.is_down():
+		await _click(30)
+		await _frames(70)
+		tries += 1
+		check(p.hits_log.size() > n1, "a second heavy from the same spot still reaches (dummy at %.2f m, player moved %.2f m)" % [gap1, _flat(p.global_position, spot)])
 	while not d.is_down() and tries < 6:
-		# A heavy knocks the dummy back about 0.7 m. The voxel Dane axe reaches about 1.3 m (the smooth one
-		# it replaced reached 1.9 m and could strike again from where it stood), so close the distance first.
-		if p.global_position.distance_to(d.global_position) > 1.2:
-			p.global_position = d.global_position + Vector3(0, 0, 1.15)
-			p.velocity = Vector3.ZERO
-			await _frames(4)
+		if _flat(p.global_position, d.global_position) > 1.10:
+			Input.action_press(&"move_forward")
+			var walk := 0
+			while _flat(p.global_position, d.global_position) > 1.10 and walk < 120:
+				await _frames(1)
+				walk += 1
+			Input.action_release(&"move_forward")
+			await _frames(8)
 		await _click(30)
 		await _frames(70)
 		tries += 1

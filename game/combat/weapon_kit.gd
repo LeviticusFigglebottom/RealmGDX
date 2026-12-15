@@ -14,13 +14,17 @@ const S := 1.0 / 16.0
 
 ## Per family: spike damage (light, heavy; live numbers come from CombatRules over data/combat),
 ## knockback m/s (light, heavy), sweep radius (m), and whether a heavy breaks a weapon block.
+## Knockback is sized to the voxel weapons' reach (data/combat/profiles.json knockback_doc): a blow moves a
+## standing target about 0.19 m per m/s, and a heavy landed from 80% of reach must leave the target inside
+## reach of the next swing from the same spot (moved <= 0.2 x reach + 0.15 m). Measured by
+## combat/tests/measure_weapon_reach.gd.
 const FAMILY := {
-	&"blade": {light = 18.0, heavy = 32.0, knock = [1.2, 2.6], radius = 0.05, guard_break = false},
-	&"heavy": {light = 26.0, heavy = 45.0, knock = [2.0, 3.8], radius = 0.08, guard_break = true},
-	&"fist": {light = 6.0, heavy = 10.0, knock = [1.0, 2.0], radius = 0.07, guard_break = false},
-	&"short": {light = 11.0, heavy = 20.0, knock = [0.8, 1.8], radius = 0.04, guard_break = false},
-	&"blunt": {light = 19.0, heavy = 36.0, knock = [1.8, 3.6], radius = 0.07, guard_break = true},
-	&"polearm": {light = 20.0, heavy = 36.0, knock = [1.6, 3.2], radius = 0.06, guard_break = false},
+	&"blade": {light = 18.0, heavy = 32.0, knock = [1.0, 2.0], radius = 0.05, guard_break = false},
+	&"heavy": {light = 26.0, heavy = 45.0, knock = [1.4, 2.2], radius = 0.08, guard_break = true},
+	&"fist": {light = 6.0, heavy = 10.0, knock = [0.8, 1.6], radius = 0.07, guard_break = false},
+	&"short": {light = 11.0, heavy = 20.0, knock = [0.7, 1.5], radius = 0.04, guard_break = false},
+	&"blunt": {light = 19.0, heavy = 36.0, knock = [1.3, 2.2], radius = 0.07, guard_break = true},
+	&"polearm": {light = 20.0, heavy = 36.0, knock = [1.2, 2.0], radius = 0.06, guard_break = false},
 	&"ranged": {light = 14.0, heavy = 26.0, knock = [0.9, 1.8], radius = 0.05, guard_break = false},
 	&"magic": {light = 16.0, heavy = 30.0, knock = [1.4, 2.8], radius = 0.06, guard_break = false},
 	&"shield": {light = 8.0, heavy = 14.0, knock = [2.2, 3.6], radius = 0.12, guard_break = false},

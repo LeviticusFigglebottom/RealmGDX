@@ -169,6 +169,14 @@ func tuned_stamina(is_heavy: bool) -> float:
 
 
 ## Movement multiplier while attacking (-1 with no table).
+## Metres the attacker steps into a swing during ACTIVE (third person only; 0 with no table or in first
+## person, where the player walks instead).
+func tuned_lunge_m() -> float:
+	if tuning.is_empty() or is_ranged_draw() or String(tuning.get("profile", "tp")) != "tp":
+		return 0.0
+	return float(tuning.get("lunge_m", 0.0))
+
+
 func tuned_move_mult() -> float:
 	if tuning.is_empty():
 		return -1.0

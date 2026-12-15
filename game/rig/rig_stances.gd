@@ -26,9 +26,10 @@ static func _v(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
 
 
-# Shared pieces. Right arm, one-handed: carried low beside the thigh; the low guard, point up at the foe.
+# Shared pieces. Right arm, one-handed: carried low beside the thigh; the low guard, hand before the hip,
+# blade down and forward (the point never rises across the helm: from the camera behind, the head stays clear).
 const _R_CARRY := {fist = Vector3(-7.2, 0.6, 1.6), fwd = Vector3(0.05, -0.35, 0.94), up = Vector3(0.0, 1.0, 0.35)}
-const _R_LOW_GUARD := {fist = Vector3(-6.9, 2.4, 3.6), fwd = Vector3(0.15, 0.55, 0.82), up = Vector3(0.0, 1.0, -0.6)}
+const _R_LOW_GUARD := {fist = Vector3(-6.8, 2.6, 4.2), fwd = Vector3(0.16, -0.30, 0.94), up = Vector3(0.0, 0.95, 0.30)}
 # Left arm, empty or strapped: hanging; forearm level and forward (a strapped shield then stands upright
 # beside the body, face out).
 const _L_HANG := {wrist = Vector3(6.2, 2.3, 1.4), out = Vector3(1.0, 0.0, 0.0)}
@@ -51,7 +52,7 @@ const STANCES := {
 		# Raised: the forearm comes across the chest, the left shoulder turns in and the board covers chest
 		# and chin; the sword waits cocked beside it.
 		block = {torso = Vector3(4, -26, 0), head = Vector3(-3, 24, 0),
-			r = {fist = Vector3(-6.9, 3.2, 2.8), fwd = Vector3(0.2, 0.6, 0.77), up = Vector3(0.0, 1.0, -0.6)}, l = _L_SHIELD_UP},
+			r = {fist = Vector3(-6.9, 3.0, 2.8), fwd = Vector3(0.2, 0.05, 0.98), up = Vector3(0.0, 1.0, -0.05)}, l = _L_SHIELD_UP},
 	},
 	&"blade_2h": {
 		# Longsword: hands before the belt, point up and across to the left.
@@ -96,10 +97,11 @@ const STANCES := {
 			l = {fist = Vector3(7.4, 5.0, 4.6), fwd = Vector3(0.0, 1.0, 0.15), up = Vector3(-0.25, 0.0, -1.0), out = Vector3(1.0, 0.0, 0.2)}},
 	},
 	&"bow_draw": {
-		# Bow low in the left hand, arrow hand easy.
+		# Bow low in the left hand, arrow hand easy. Ready, the stave is canted out to the left and forward,
+		# its upper limb below the chin: it never stands in front of the face.
 		rest = {l = {fist = Vector3(8.0, 1.2, 2.4), fwd = Vector3(0.10, 0.60, 0.80), up = Vector3(-0.1, 0.8, -0.6), out = Vector3(1.0, 0.0, 0.0)}, r = _R_CARRY},
 		ready = {hips = Vector3(0, -30, 0), torso = Vector3(0, -22, 0), head = Vector3(0, 46, 0),
-			l = {fist = Vector3(8.6, 2.4, 3.8), fwd = Vector3(0.22, 0.82, 0.53), up = Vector3(-0.95, 0.25, 0.0), out = Vector3(1.0, 0.0, 0.0)},
+			l = {fist = Vector3(8.8, 1.8, 3.6), fwd = Vector3(0.48, 0.50, 0.72), up = Vector3(-0.83, 0.52, 0.19), out = Vector3(1.0, 0.0, 0.0)},
 			r = {fist = Vector3(-6.8, 2.2, 3.4), fwd = Vector3(0.2, 0.3, 0.93), up = Vector3(0.0, 1.0, -0.3)}},
 		block = {torso = Vector3(0, 6, 0),
 			l = {fist = Vector3(8.0, 4.6, 3.8), fwd = Vector3(0.0, 1.0, 0.1), up = Vector3(-0.95, 0.0, 0.3), out = Vector3(1.0, 0.0, 0.0)},

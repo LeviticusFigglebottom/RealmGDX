@@ -1269,14 +1269,11 @@ func _spawn_local_player() -> void:
 		move_child(wilderness_sites, -1)
 
 
-## Third person unless the player chose first person. The `camera.perspective` row still defaults to
-## first_person (the lead owns client_prefs.json); until it flips, the stored value cannot tell "chose"
-## from "never set", so it is honoured only once the row's default is third_person.
+## The player's `camera.perspective` pref: third person by default, first person when he chose it.
 func _starting_view() -> StringName:
-	if prefs_store != null and prefs_store.has_pref("camera.perspective"):
-		var def := prefs_store.get_pref_def("camera.perspective")
-		if String(def.get("default", "")) == "third_person" and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
-			return &"fp"
+	if prefs_store != null and prefs_store.has_pref("camera.perspective") \
+			and String(prefs_store.get_pref(local_slot, "camera.perspective")) == "first_person":
+		return &"fp"
 	return &"tp"
 
 
@@ -2488,6 +2485,8 @@ func _apply_active_weapon_loadout_to_player(play_sfx: bool = false) -> void:
 		if player_ctrl.vm != null and is_instance_valid(player_ctrl.vm):
 			vm_wpn = weapon_loadout.build_active_weapon_node()
 			player_ctrl.vm.set_weapon(vm_wpn, rig_fam)
+			# First person carries what the body carries: the shield rides the view model's left forearm.
+			player_ctrl.vm.set_shield(weapon_loadout.build_active_shield_node())
 			_equipped_vm_weapon = vm_wpn
 		else:
 			_equipped_vm_weapon = null
@@ -2662,8 +2661,10 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	return best
 
 
-## One melee swing against the valley's encounter targets, resolved on the first ACTIVE frame. Reach, poise
-## damage and hit-stop come from data/combat/profiles.json for the weapon and the view; walls block it.
+## One melee swing against the valley's encounter targets, resolved on the first ACTIVE frame. Reach, the hit
+## cone, the lunge, poise damage and hit-stop come from data/combat/profiles.json for the weapon and the view;
+## walls block it. Reach and cone are what the voxel weapon's tip was measured to cover (profiles.json
+## reach_doc), so a swing that visibly connects hits and one that visibly falls short does not.
 func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	if player_actor == null or weapon_loadout == null or combat_encounters == null:
 		return {"hit": false}
@@ -2688,10 +2689,25 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	if tuned.get("reach_m", null) != null:
 		reach = float(tuned["reach_m"])
 	reach += float(rules.get("forgiveness_capsule_m", 0.0))
+	# Third person: the hero steps into the swing (lunge_m) during ACTIVE; half of that step is reach.
+	var lunge := float(tuned.get("lunge_m", 0.0)) if prof == "tp" else 0.0
+	reach += lunge * 0.5
+	var arc_cos := cos(deg_to_rad(float(tuned.get("arc_deg", 120.0)) * 0.5))
 	var kind := "heavy" if heavy else "light"
 	var hit_stop_ms := int((tuned.get("hitstop_ms", {}) as Dictionary).get(kind, mv.get("hit_stop_ms", 60)))
-	var row := _pick_melee_target(reach, 0.5)
-	last_melee_swing = {"hit": false, "reach_m": reach, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
+	var row := _pick_melee_target(reach, arc_cos)
+	last_melee_swing = {"hit": false, "reach_m": reach, "arc_deg": float(tuned.get("arc_deg", 120.0)), "lunge_m": 0.0, "heavy": heavy, "profile": prof, "archetype": arch, "target_id": ""}
+	# The step in: the full lunge at air, less when the target is already close (never into its body). It is an
+	# impulse on the actor's own knock channel (about 0.19 m per m/s), so walls and ledges stop it as usual.
+	if lunge > 0.0 and player_actor.is_on_floor():
+		var step_m := lunge
+		if not row.is_empty():
+			var t_feet: Vector3 = row.get("feet", row["point"])
+			var gap := Vector2(t_feet.x - player_actor.global_position.x, t_feet.z - player_actor.global_position.z).length()
+			step_m = clampf(gap - float(row.get("radius", 0.45)) - 0.55, 0.0, lunge)
+		if step_m > 0.01:
+			player_actor.knock += Vector3(sin(player_actor.face_yaw), 0.0, cos(player_actor.face_yaw)) * (step_m / 0.19)
+			last_melee_swing["lunge_m"] = step_m
 	if row.is_empty():
 		return {"hit": false, "target_id": "", "damage": 0.0, "hit_stop_ms": 0}
 

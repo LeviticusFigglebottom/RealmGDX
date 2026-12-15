@@ -1,0 +1,149 @@
+extends SceneTree
+## Measures what each weapon's swing really covers, on the hero's own rig with the voxel weapon in hand.
+## For each of the 12 archetypes it equips the hero as the valley does (family by hands, the moveset's stance,
+## the third-person profile), plays every swing direction light and heavy through the real ActionFSM and
+## RigAnimator, and on each ACTIVE physics frame records the weapon's Tip in the hero's own frame
+## (x = his left, z = forward, origin between the feet).
+##   tip_len_m   fist to Tip along the weapon
+##   reach_m     farthest the Tip gets from the hero's axis, flat, during ACTIVE (any direction it points)
+##   fwd_m       farthest the Tip gets straight ahead (z) during ACTIVE
+##   arc_deg     [min, max] bearing of the Tip from straight ahead while it is at least 60% of reach_m out
+##               (+ = the hero's left)
+## The numbers in data/combat/profiles.json (reach_m, arc_deg) are set from this table.
+## Run: godot --headless --fixed-fps 60 --path game --script res://combat/tests/measure_weapon_reach.gd [-- out=<json>]
+
+const DIRS: Array[StringName] = [&"right", &"left", &"overhead", &"thrust"]
+
+var _out := "res://../docs/combat-profiles/measured_reach.json"
+
+
+func _initialize() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			_out = a.substr(4)
+	_run.call_deferred()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _run() -> void:
+	AudioServer.set_bus_mute(0, true)
+	var arena := RigArena.new()
+	arena.empty = true
+	root.add_child(arena)
+	await _frames(2)
+	var a := RigWorld.spawn_actor(arena, arena.ground(96, 96, 0.5), 0.0, arena.mat, arena.glow, GearLayers.hero_desc(), &"blade")
+	await _frames(20)
+	var lo := WeaponLoadoutController.new(0)
+	var rows := {}
+	for arch: String in WeaponKit.list_archetypes():
+		lo.equip_slot(1, arch, "steel", "")
+		lo.select_slot(1)
+		var mv := lo.get_active_moveset()
+		var fam: StringName = &"heavy" if int(mv.get("hands", 1)) >= 2 else &"blade"
+		a.family = fam
+		a.fsm.family = fam
+		a.anim.family = fam
+		a.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
+		var w := lo.build_active_weapon_node()
+		a.rig.hold(&"weapon_r", w)
+		a.weapon = w
+		CombatProfiles.bind(a.fsm, arch, &"tp")
+		await _frames(30)
+		var tip := w.get_node("Tip") as Node3D
+		var row := {"family_rig": String(fam), "stance": String(mv.get("stance_id", "")), "tip_len_m": snappedf(tip.position.length(), 0.001),
+			"chain": [], "swings": {}}
+		for d: StringName in CombatData.simple_chain(fam):
+			(row["chain"] as Array).append(String(d))
+		var best := 0.0
+		var best_fwd := 0.0
+		var lo_b := 999.0
+		var hi_b := -999.0
+		for heavy: bool in [false, true]:
+			for d: StringName in DIRS:
+				if arch == "recurve_bow":
+					continue                      # no melee swing: the bow draws and looses
+				a.vitals.stamina = a.vitals.max_stamina
+				a.fsm.begin_attack(d, heavy)
+				var pts: Array[Vector3] = []
+				var guard := 0
+				while a.fsm.is_attack() and guard < 400:
+					await physics_frame
+					guard += 1
+					if a.fsm.state == ActionFSM.State.ACTIVE:
+						a.rig.sync_skin()
+						pts.append(a.global_transform.affine_inverse() * tip.global_position)
+				a.fsm.release_attack()
+				await _frames(24)
+				var r := 0.0
+				var f := 0.0
+				for p: Vector3 in pts:
+					r = maxf(r, Vector2(p.x, p.z).length())
+					f = maxf(f, p.z)
+				var b0 := 999.0
+				var b1 := -999.0
+				for p: Vector3 in pts:
+					if Vector2(p.x, p.z).length() >= r * 0.6 and p.z > 0.0:
+						var b := rad_to_deg(atan2(p.x, p.z))
+						b0 = minf(b0, b)
+						b1 = maxf(b1, b)
+				(row["swings"] as Dictionary)["%s_%s" % ["heavy" if heavy else "light", d]] = {"frames": pts.size(), "reach_m": snappedf(r, 0.01),
+					"fwd_m": snappedf(f, 0.01), "arc_deg": [snappedf(b0, 1.0), snappedf(b1, 1.0)]}
+				if String(d) in (row["chain"] as Array) or (heavy and d == &"overhead"):
+					best = maxf(best, r)
+					best_fwd = maxf(best_fwd, f)
+					lo_b = minf(lo_b, b0)
+					hi_b = maxf(hi_b, b1)
+		row["reach_m"] = snappedf(best, 0.01) if best > 0.0 else null
+		row["fwd_m"] = snappedf(best_fwd, 0.01) if best > 0.0 else null
+		row["arc_deg"] = [snappedf(lo_b, 1.0), snappedf(hi_b, 1.0)] if best > 0.0 else null
+		rows[arch] = row
+		print("%-18s %-6s len %.2f  reach %.2f  fwd %.2f  arc %s  chain %s" % [arch, fam, row["tip_len_m"], best, best_fwd, str(row["arc_deg"]), str(row["chain"])])
+		if arch == "recurve_bow":
+			row["swings"] = {}
+		for k: String in row["swings"]:
+			print("    %-16s %s" % [k, str(row["swings"][k])])
+	# Knockback: how far one landed blow really moves a standing dummy (RigActor path; WeaponKit.FAMILY.knock).
+	var knocks := {}
+	for case: Array in [["arming_sword", false], ["arming_sword", true], ["great_dane_axe", false], ["great_dane_axe", true],
+			["rondel_dagger", false], ["rondel_dagger", true], ["flanged_mace", true], ["ash_spear", true]]:
+		var arch2: String = case[0]
+		lo.equip_slot(1, arch2, "steel", "")
+		lo.select_slot(1)
+		var mv2 := lo.get_active_moveset()
+		var fam2: StringName = &"heavy" if int(mv2.get("hands", 1)) >= 2 else &"blade"
+		a.family = fam2
+		a.fsm.family = fam2
+		a.anim.family = fam2
+		a.set_weapon_stance(StringName(String(mv2.get("stance_id", "blade_1h"))))
+		var w2 := lo.build_active_weapon_node()
+		a.rig.hold(&"weapon_r", w2)
+		a.weapon = w2
+		a._seg_prev = []
+		CombatProfiles.bind(a.fsm, arch2, &"tp")
+		var stand := float((rows[arch2] as Dictionary)["reach_m"]) * 0.8
+		var at := a.global_position + a.global_transform.basis.z * stand
+		var dm := RigWorld.spawn_dummy(arena, at, a.rotation.y + PI, arena.mat, arena.glow, RigWorld.look(2), 2)
+		dm.max_hp = 9999.0
+		dm.vitals.hp = 9999.0
+		await _frames(20)
+		var p0 := dm.global_position
+		var n0 := a.hits_log.size()
+		a.vitals.stamina = a.vitals.max_stamina
+		a.fsm.begin_attack(&"right", case[1])
+		await _frames(150)
+		var moved := Vector2(dm.global_position.x - p0.x, dm.global_position.z - p0.z).length()
+		var res := String(a.hits_log[-1].result) if a.hits_log.size() > n0 else "miss"
+		var key := "%s_%s" % [arch2, "heavy" if case[1] else "light"]
+		knocks[key] = {"stand_off_m": snappedf(stand, 0.01), "result": res, "moved_m": snappedf(moved, 0.01), "knock_mps": float(a.hits_log[-1].knock) if a.hits_log.size() > n0 else 0.0}
+		print("knock %-26s %s" % [key, str(knocks[key])])
+		dm.queue_free()
+		await _frames(10)
+	var f2 := FileAccess.open(_out, FileAccess.WRITE)
+	if f2 != null:
+		f2.store_string(JSON.stringify({"doc": "game/combat/tests/measure_weapon_reach.gd: the Tip of each voxel weapon during ACTIVE frames, hero frame, metres and degrees.", "archetypes": rows, "knockback": knocks}, "  ") + "\n")
+		f2.close()
+	quit(0)

@@ -248,6 +248,7 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 		&"age_band": age,
 		&"role": role,
 		&"wealth": wealth,
+		&"gear_kit": StringName(String(person.get("gear_kit", ""))),
 		&"lineage_seed": raw_lin,
 		&"has_lineage": has_lineage,
 		&"wounds": wounds,
@@ -263,6 +264,7 @@ static func look_for(person: Dictionary, ctx: Dictionary = {}) -> NpcLook:
 static func build_volume(look_in: Variant, debug: Dictionary = {}) -> Dictionary:
 	var look := _resolve_look(look_in)
 	var pal := VillagerPalette.shared()
+	GearLayers.register_groups(pal, GearLayers.NPC_GROUPS)   # the worn armour ramps: in the palette before anything is built
 	var builder := VillagerBodyBuilder.new(look, pal)
 	builder.debug = debug
 	var vol := builder.build()
@@ -302,7 +304,20 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 				return &"torso"
 		return bn
 
-	var sp := RigParts.split(vol, pal, classify)
+	# Those who carry arms for a living wear a voxel armour layer over their culture's dress (GearLayers):
+	# the body's voxels repainted, plus a few added ones (spaulders) that ride their own bones.
+	var kit := GearLayers.npc_kit_for(look)
+	var gear: Dictionary = GearLayers.dress_npc(kit, b, vol, pal, classify) if kit != &"" else {}
+	var sp: Dictionary
+	if gear.is_empty():
+		sp = RigParts.split(vol, pal, classify)
+	else:
+		var tagged: Dictionary = gear.tags
+		sp = RigParts.split_sources([
+			{volume = vol, offset = Vector3i.ZERO, classify = classify},
+			{volume = gear.volume, offset = gear.offset, classify = func(x: int, y: int, z: int) -> StringName:
+				return tagged.get(Vector3i(x, y, z), &"")},
+		], pal)
 	var joints := b.joints()
 	var sockets := {
 		&"weapon_r": [&"hand_r", Vector3(0.0 + b.OX, b.ty + 2.5, 5.5 + b.OZ)],
@@ -315,6 +330,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 			rd.parts[&"upper_leg_r"].offset = (rd.parts[&"upper_leg_r"].offset as Vector3) + Vector3(0.0, 4.5, 0.0)
 	rd.palette = pal
 	rd.look = look
+	rd.gear_kit = kit
 	rd.voxel_hash = built.hash
 	rd.held = built.held
 	rd.posture_pose = posture_pose(look)

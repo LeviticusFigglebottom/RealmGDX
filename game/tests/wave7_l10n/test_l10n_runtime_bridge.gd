@@ -119,10 +119,10 @@ func _run_sync_gates() -> void:
 	var ps_count := bridge.table.key_count("pseudo")
 	var parity := bridge.table.audit_locale_parity("en", "pseudo")
 
-	# G01: Bridge initializes canonical 375-key en + pseudo tables at 100% parity
+	# G01: Bridge initializes canonical 380-key en + pseudo tables at 100% parity
 	_gate(
 		"G01_bridge_init_canonical_tables",
-		en_count >= 375 and ps_count == en_count and bool(parity["ok"]) and float(parity["parity_pct"]) == 100.0,
+		en_count >= 380 and ps_count == en_count and bool(parity["ok"]) and float(parity["parity_pct"]) == 100.0,
 		"en=%d pseudo=%d parity=%.1f%%" % [en_count, ps_count, float(parity["parity_pct"])]
 	)
 

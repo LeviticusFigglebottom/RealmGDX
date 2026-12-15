@@ -351,8 +351,8 @@ func _test_main_menu_detox() -> void:
 		and menu.graphics_widget_registry.has("foliage_density")
 		and menu.graphics_widget_registry.has("fps_cap")
 	)
-	_ok("SETTINGS", tab_btns.size() == 4 and dot_key_hits.is_empty() and gfx_ok and menu.settings_widget_registry.size() == 35,
-		"Settings has 4 clean tabs (%s), Graphics Quality controls, 35 prefs bound, and ZERO raw dot-keys (hits=%s)" % [
+	_ok("SETTINGS", tab_btns.size() == 4 and dot_key_hits.is_empty() and gfx_ok and menu.settings_widget_registry.size() == 40,
+		"Settings has 4 clean tabs (%s), Graphics Quality controls, 40 prefs bound, and ZERO raw dot-keys (hits=%s)" % [
 			", ".join(tab_labels), str(dot_key_hits)
 		])
 

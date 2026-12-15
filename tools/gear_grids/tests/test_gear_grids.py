@@ -328,28 +328,33 @@ def test_export_materials_surface_and_colors():
 def test_export_colors_resolve_ramps_variants_and_overrides():
     mat = lambda iid, ch: next(m for m in OUT["items"][iid]["materials"] if m["char"] == ch)
     pal = gg.load_json(gg.PALETTES)["ramps"]
+    # The feel pass dulled the kit: steel and iron blades take the /grey variant, their fittings tarnished
+    # pewter and scaled iron (no brass); the heater's rim is blackened and its field the weathered shade.
     e = mat("arming_sword", "E")["colors"]
-    assert e["steel"] == pal["metal.steel"]["hex"][0] and e["iron"] == pal["metal.iron"]["hex"][0]
+    assert e["steel"] == pal["metal.steel"]["variants"]["grey"][0] and e["iron"] == pal["metal.iron"]["variants"]["grey"][0]
     assert e["silvered"] == pal["metal.silver"]["hex"][0] and e["masterwork_gilt"] == pal["metal.steel"]["hex"][0]
-    assert mat("arming_sword", "F")["colors"]["steel"] == pal["metal.steel"]["hex"][3]
+    assert mat("arming_sword", "F")["colors"]["steel"] == pal["metal.steel"]["variants"]["grey"][3]
     k = mat("battle_axe", "K")["colors"]
     assert k["steel"] == pal["metal.steel"]["variants"]["blackened"][1]            # the /blackened variant
     assert k["bronze"] == pal["metal.bronze"]["hex"][1]
     b = mat("arming_sword", "B")["colors"]
-    assert b["steel"] == "#9a7632"                                                # world:brass, stored dark to light: shade 1 of 3
-    assert mat("arming_sword", "G")["colors"]["steel"] == "#c49c4a"               # shade 0 = the lightest brass
-    assert mat("arming_sword", "b")["colors"]["iron"] == "#6a4c1e"
+    assert b["steel"] == pal["metal.silver"]["variants"]["tarnish"][1]
+    assert mat("arming_sword", "G")["colors"]["steel"] == pal["metal.silver"]["variants"]["tarnish"][0]
+    assert mat("arming_sword", "b")["colors"]["iron"] == pal["metal.iron"]["variants"]["scaled"][2]
     assert b["masterwork_gilt"] == pal["metal.gold"]["hex"][1] and b["silvered"] == pal["metal.silver"]["hex"][1]
-    assert mat("heater_shield", "r")["colors"]["steel"] == "#8a3224"              # people:madder shade 1
-    assert mat("heater_shield", "g")["colors"]["iron"] == "#cc9830"               # people:saffron shade 1
-    assert mat("kite_shield", "n")["colors"]["steel"] == "#283262"                # role_overrides: people:indigo
+    resolve = gg.load_palettes()
+    assert resolve("world:brass")[:2] == ["#c49c4a", "#9a7632"]                   # world: ramps, stored dark to light, come back lit first
+    assert mat("heater_shield", "n")["colors"]["steel"] == "#6c261c"              # people:madder shade 2 (weathered)
+    assert mat("heater_shield", "g")["colors"]["iron"] == "#b5a78a"               # role_overrides: people:undyed shade 1
+    assert mat("heater_shield", "B")["colors"]["steel"] == pal["metal.steel"]["variants"]["blackened"][1]  # fitting -> dark
+    assert mat("kite_shield", "n")["colors"]["steel"] == "#1e264c"                # role_overrides: people:indigo, shade 2
     assert mat("kite_shield", "u")["colors"]["steel"] == "#cfc2a4"                # people:undyed shade 0
     assert mat("kite_shield", "B")["colors"]["steel"] == pal["metal.steel"]["variants"]["blackened"][1]   # fitting -> dark
     assert mat("heater_shield", "O")["colors"]["steel"] == pal["wood.oak"]["hex"][1]
     assert mat("spell_staff", "*")["colors"]["steel"] == pal["glow.storm"]["hex"][0]
     assert mat("spell_staff", "*")["glow"] is True
     assert mat("recurve_bow", "H")["colors"]["steel"] == pal["bone"]["hex"][2]
-    assert mat("rondel_dagger", "E")["colors"]["steel"] == pal["metal.steel"]["hex"][0]      # the trim point is blade steel
+    assert mat("rondel_dagger", "E")["colors"]["steel"] == pal["metal.steel"]["variants"]["grey"][0]   # the trim point is blade steel
 
 
 def test_shade_clamps_to_the_ramp_length():
