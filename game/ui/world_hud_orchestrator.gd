@@ -37,6 +37,8 @@ signal perf_telemetry_toggled(player_slot: int, enabled: bool)
 signal locale_changed(player_slot: int, locale: String, rebound_count: int)
 signal interaction_card_toggled(player_slot: int, is_open: bool)
 signal interaction_card_choice(player_slot: int, choice_id: String)
+## The card was handed from one presenter to another without closing (previous may be null).
+signal interaction_card_owner_changed(player_slot: int, previous_owner: Object, new_owner: Object)
 
 const CalendarHudT := preload("res://ui/calendar_hud.gd")
 const CalendarSeasonHudT := preload("res://ui/hud/calendar_season_hud.gd")
@@ -198,6 +200,8 @@ var _dev_layer: CanvasLayer = null       # layer 60: dev console (developer togg
 var _atlas_window: Control = null
 var interaction_card: Control = null
 var _card_open: bool = false
+## Who is showing something on the card (the `owner` given in the spec), so several world systems can share it.
+var interaction_card_owner: Object = null
 var _caption_suppressed_by_window: bool = false
 var _text_floor_pending: bool = false
 var _tree_hooked: bool = false
@@ -1419,7 +1423,7 @@ func get_suppression_state() -> Dictionary:
 	}
 
 
-func _close_screens_and_console() -> void:
+func _close_screens_and_console(keep_card: bool = false) -> void:
 	_syncing_modals = true
 	if screens_host != null and screens_host.is_open():
 		screens_host.close()
@@ -1433,10 +1437,12 @@ func _close_screens_and_console() -> void:
 		_set_notice_board_visible_internal(false)
 	if _atlas_open:
 		_set_atlas_visible_internal(false)
-	if _card_open:
+	if _card_open and not keep_card:
 		_card_open = false
+		interaction_card_owner = null
 		if interaction_card != null and is_instance_valid(interaction_card):
 			interaction_card.call(&"close")
+		interaction_card_toggled.emit(player_slot, false)
 	if _photo_mode_open and photo_mode != null and is_instance_valid(photo_mode) and photo_mode.active:
 		photo_mode.deactivate()
 	_syncing_modals = false
@@ -1692,11 +1698,21 @@ func open_interaction_card(spec: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "blocked by active dialogue, pause menu, or photo mode"}
 	var was_open := _card_open
 	if exclusive_modals:
-		_close_screens_and_console()
+		_close_screens_and_console(true)   # the card itself stays: this call refreshes it or hands it to a new owner
 	var card := ensure_interaction_card()
-	card.call(&"configure_card", spec)
+	var card_spec := spec
+	var new_owner: Object = null
+	if spec.has("owner"):
+		new_owner = spec["owner"] as Object
+		card_spec = spec.duplicate()
+		card_spec.erase("owner")
+	var prev_owner := interaction_card_owner if (interaction_card_owner != null and is_instance_valid(interaction_card_owner)) else null
+	interaction_card_owner = new_owner
+	card.call(&"configure_card", card_spec)
 	card.call(&"open")
 	_card_open = true
+	if was_open and prev_owner != new_owner:
+		interaction_card_owner_changed.emit(player_slot, prev_owner, new_owner)
 	if not was_open:
 		play_ui_foley(&"panel_open")
 		_sync_console_mouse_mode(true)
@@ -1711,6 +1727,7 @@ func close_interaction_card() -> Dictionary:
 	if not _card_open:
 		return {"ok": true, "open": false}
 	_card_open = false
+	interaction_card_owner = null
 	if interaction_card != null and is_instance_valid(interaction_card):
 		interaction_card.call(&"close")
 	play_ui_foley(&"panel_close")

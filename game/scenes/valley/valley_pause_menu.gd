@@ -18,6 +18,7 @@ const DEFAULT_PLACE := "The Living Valley"
 
 var scene: Node
 var text_scale: float = 1.0
+var dark_place: bool = false
 var _dim: ColorRect
 var _panel: PanelContainer
 var _root_vbox: VBoxContainer
@@ -286,7 +287,7 @@ func _apply_theme() -> void:
 	if _panel == null:
 		return
 	var rect := _column_rect()
-	var arch := Art.slice("menu_gilt/arch")
+	var arch := Art.slice("menu_gilt/arch_dark" if dark_place else "menu_gilt/arch")
 	_panel.add_theme_stylebox_override(&"panel", arch)
 	var inner := rect.size - arch.get_minimum_size()
 	# Honour the player's text size as far as the arch allows: first tighten the spacing, then step the size down.
@@ -459,6 +460,15 @@ func _format_time_of_day() -> String:
 
 # ------------------------------------------------------------------ open / close
 
+## The dark-place variant (crypts, rot sites): the arch tarnished to cold iron. `open()` reads it from the scene
+## (`_in_dungeon`) when the scene has one; a scene without it sets this itself.
+func set_dark_place(on: bool) -> void:
+	if dark_place == on:
+		return
+	dark_place = on
+	_apply_theme()
+
+
 func open() -> void:
 	if visible or scene == null:
 		return
@@ -473,6 +483,8 @@ func open() -> void:
 		scene.hud.set_suppressed(true)
 	if DisplayServer.get_name() != "headless":
 		MouseCaptureOwner.hold(self, &"pause", true)
+	if scene != null and scene.get(&"_in_dungeon") != null:
+		set_dark_place(bool(scene.get(&"_in_dungeon")))
 	visible = true
 	_play_pause_foley(&"panel_open")
 	get_tree().paused = true

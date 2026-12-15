@@ -447,23 +447,34 @@ func _on_l10n_locale_changed(slot_id: int, locale: String, rebound_count: int) -
 	_sync_calm_title_copy()
 	locale_changed.emit(player_slot, locale, rebound_count)
 
+## The title's own wording (the catalog rows for these keys still carry the earlier wording, which other screens
+## and tests read). English shows it as written; the pseudo locale shows the same strings pseudo-localised, so the
+## stress pass measures the words the player will see.
+const CALM_TITLE_COPY: Dictionary = {
+	"wordmark": "REALM",
+	"subtitle": "A realm that remembers what happened in it.",
+	"continue": "Continue",
+	"new": "New Journey",
+	"load": "Load Journey",
+	"settings": "Settings",
+	"quit": "Quit",
+}
+
+
 func _sync_calm_title_copy() -> void:
-	if get_active_locale() != L10nRuntimeBridgeT.DEFAULT_LOCALE:
-		return
-	if _wordmark_lbl != null:
-		_wordmark_lbl.text = "REALM"
-	if _title_subtitle_lbl != null:
-		_title_subtitle_lbl.text = "A realm that remembers what happened in it."
-	if _continue_btn != null:
-		_continue_btn.text = "Continue"
-	if _new_game_btn != null:
-		_new_game_btn.text = "New Journey"
-	if _load_btn != null:
-		_load_btn.text = "Load Journey"
-	if _settings_btn != null:
-		_settings_btn.text = "Settings"
-	if _quit_btn != null:
-		_quit_btn.text = "Quit"
+	var pseudo := get_active_locale() == L10nRuntimeBridgeT.PSEUDO_LOCALE
+	var targets: Dictionary = {
+		"wordmark": _wordmark_lbl, "subtitle": _title_subtitle_lbl, "continue": _continue_btn, "new": _new_game_btn,
+		"load": _load_btn, "settings": _settings_btn, "quit": _quit_btn,
+	}
+	for k: String in targets.keys():
+		var c: Control = targets[k]
+		if c == null or not is_instance_valid(c):
+			continue
+		var text := String(CALM_TITLE_COPY[k])
+		if pseudo:
+			text = L10nRuntimeBridgeT.L10nT.generate_pseudo_string(text)
+		c.set(&"text", text)
 
 
 func _refresh_locale_toggle_chrome() -> void:
@@ -1431,11 +1442,13 @@ func _card_toggle(selected: bool, tip: String = "") -> Button:
 	return b
 
 
-## Shows a card as chosen (full strength, a wax seal on its corner) or not (dimmed, no seal).
+## Shows a card as chosen (the kit's lit card art, full strength, a wax seal on its corner) or not (plain card, dimmed).
 func _mark_card(card: Control, selected: bool) -> void:
 	if card == null or not is_instance_valid(card):
 		return
-	card.modulate = Color(1, 1, 1, 1) if selected else Color(0.66, 0.64, 0.62, 1)
+	card.modulate = Color(1, 1, 1, 1) if selected else Color(0.72, 0.70, 0.68, 1)
+	if card is PanelContainer:
+		card.theme_type_variation = &"SelectedCardPanel" if selected else &"CardPanel"
 	var holder := card.get_node_or_null(^"Chosen") as Control
 	if holder == null:
 		holder = Control.new()
@@ -1588,7 +1601,7 @@ func _build_title_view() -> void:
 	_coop_link_btn.name = "CoopLinkButton"
 	_coop_link_btn.text = "Co-op"
 	_coop_link_btn.tooltip_text = "Host or join a shared journey."
-	_coop_link_btn.theme_type_variation = &"FlatChoiceButton"
+	_coop_link_btn.theme_type_variation = &"TextLinkButton"
 	_coop_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"panel_open")
 		coop_dev_details_open = false
@@ -1599,7 +1612,7 @@ func _build_title_view() -> void:
 	_credits_link_btn.name = "CreditsLinkButton"
 	_credits_link_btn.text = "Credits"
 	_credits_link_btn.tooltip_text = "The people and works behind this game."
-	_credits_link_btn.theme_type_variation = &"FlatChoiceButton"
+	_credits_link_btn.theme_type_variation = &"TextLinkButton"
 	_credits_link_btn.pressed.connect(func() -> void:
 		_play_menu_foley(&"parchment_turn")
 		show_screen(SCREEN_CREDITS))
@@ -1873,11 +1886,10 @@ func _preset_picture(pid: String) -> Texture2D:
 func _build_realm_page() -> void:
 	var theme_ids := registered_theme_ids()
 	if theme_ids.size() > 1:
-		var trow := HFlowContainer.new()
+		var trow := HBoxContainer.new()
 		trow.name = "SettingRow"
 		trow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		trow.add_theme_constant_override(&"h_separation", 10)
-		trow.add_theme_constant_override(&"v_separation", 8)
+		trow.add_theme_constant_override(&"separation", 10)
 		_wizard_body.add_child(trow)
 		var tl := _label("Setting", &"SectionLabel")
 		tl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -1886,8 +1898,11 @@ func _build_realm_page() -> void:
 			var pack := theme_registry.get_pack(tid)
 			var tb := Button.new()
 			tb.name = "ThemeSelectButton_%s" % tid
-			tb.text = String(pack.get("name", tid.capitalize()))
-			tb.tooltip_text = _theme_tagline_for_pack(pack)
+			var full_name := String(pack.get("name", tid.capitalize()))
+			# "Steampunk: Age of Brass & Steam" is a button too wide for the row; the button carries the setting's
+			# short name and the rest is in its tooltip.
+			tb.text = full_name.get_slice(":", 0).strip_edges()
+			tb.tooltip_text = ("%s. %s" % [full_name, _theme_tagline_for_pack(pack)]).strip_edges()
 			tb.toggle_mode = true
 			tb.set_pressed_no_signal(tid == active_theme_id)
 			tb.theme_type_variation = &"PrimaryButton" if tid == active_theme_id else &""
@@ -2906,6 +2921,18 @@ static func parse_credits_markdown(md: String) -> Array[Dictionary]:
 	return out
 
 
+## "1. Original REALM Author (First Credit — Owner Decision 1)" -> "Original REALM Author".
+static func _credits_heading(text: String) -> String:
+	var t := text.strip_edges()
+	var dot := t.find(". ")
+	if dot > 0 and dot <= 3 and t.substr(0, dot).is_valid_int():
+		t = t.substr(dot + 2)
+	var paren := t.rfind(" (")
+	if paren > 0 and t.ends_with(")") and (t.find("Decision", paren) >= 0 or t.find("docs/", paren) >= 0):
+		t = t.substr(0, paren)
+	return t.strip_edges()
+
+
 func _refresh_credits_view() -> void:
 	var md := load_credits_markdown()
 	if _credits_list_vb == null or not is_instance_valid(_credits_list_vb):
@@ -2918,8 +2945,14 @@ func _refresh_credits_view() -> void:
 		return
 	var body_px := _fs(17, Metrics.FLOOR_BODY)
 	var first_h1 := true
+	var seen_h2 := false
 	for blk: Dictionary in parse_credits_markdown(md):
-		match String(blk.get("kind", "")):
+		var kind := String(blk.get("kind", ""))
+		# The ledger opens with a note to its maintainers (which plan rows it satisfies); the player's credits
+		# start at the first heading.
+		if not seen_h2 and kind in ["para", "rule", "bullet"]:
+			continue
+		match kind:
 			"h1":
 				if first_h1:
 					# The document's own title is the window's title already.
@@ -2930,7 +2963,8 @@ func _refresh_credits_view() -> void:
 				var gap := Control.new()
 				gap.custom_minimum_size = Vector2(0, 8)
 				_credits_list_vb.add_child(gap)
-				_credits_list_vb.add_child(_label(String(blk.get("text", "")), &"HeadingLabel", true))
+				seen_h2 = true
+				_credits_list_vb.add_child(_label(_credits_heading(String(blk.get("text", ""))), &"HeadingLabel", true))
 				var rule := Panel.new()
 				rule.custom_minimum_size = Vector2(0, 14)
 				rule.mouse_filter = Control.MOUSE_FILTER_IGNORE

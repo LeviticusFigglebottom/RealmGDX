@@ -36,6 +36,11 @@ var close_text: String = "Close"
 var theme_override: Theme = null
 ## Optional frame art name (e.g. "manuscript/cover"); defaults to the material's frame.
 var frame_art: String = ""
+## Lines the title may take. 1 clips with an ellipsis; 2 lets a long name ("Captain's Tilting Pell & Sparring
+## Ring") wrap instead of losing its end.
+var title_lines: int = 1
+## True: the window is as tall as its contents need, up to max_size.y (cards). False: always max_size.
+var fit_height: bool = false
 
 var scrim: ColorRect
 var panel: PanelContainer
@@ -52,6 +57,7 @@ var _content: VBoxContainer
 var _tabs: Array = []
 var _active_tab: String = ""
 var _built: bool = false
+var _layout_queued: bool = false
 
 
 func configure(opts: Dictionary) -> void:
@@ -213,6 +219,10 @@ func set_title(title: String, subtitle: String = "") -> void:
 	_build()
 	title_label.text = title
 	title_label.tooltip_text = title
+	var wrap := title_lines > 1
+	title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	title_label.max_lines_visible = title_lines if wrap else -1
+	title_label.clip_text = not wrap
 	subtitle_label.text = subtitle
 	subtitle_label.visible = subtitle.strip_edges() != ""
 
@@ -280,6 +290,15 @@ func window_rect() -> Rect2:
 	return Rect2(panel.position, panel.size) if panel != null else Rect2()
 
 
+func _queue_layout() -> void:
+	if _layout_queued or not is_inside_tree():
+		return
+	_layout_queued = true
+	(func() -> void:
+		_layout_queued = false
+		_layout()).call_deferred()
+
+
 func _layout() -> void:
 	if panel == null or not is_inside_tree():
 		return
@@ -289,6 +308,10 @@ func _layout() -> void:
 	if dock == DOCK_RIGHT_OF:
 		area = Rect2(safe.position.x + dock_reserve, safe.position.y, safe.size.x - dock_reserve, safe.size.y)
 	var sz := Vector2(minf(max_size.x, area.size.x), minf(max_size.y, area.size.y))
+	if fit_height:
+		if not panel.minimum_size_changed.is_connected(_queue_layout):
+			panel.minimum_size_changed.connect(_queue_layout)
+		sz.y = minf(sz.y, ceilf(panel.get_combined_minimum_size().y))
 	var pos := area.position + (area.size - sz) * 0.5
 	if dock == DOCK_LEFT:
 		pos.x = safe.position.x

@@ -461,7 +461,12 @@ func _run() -> void:
 		await _render_frames(2)
 		var j_after := nf.get_journal(0).size()
 		var t_after := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
-		var open_now := orch.is_codex_open()
+		# UI overhaul: the waystone opens its interaction card; the codex opens from the card's choice, not uninvited.
+		var card_first := phub.is_card_open() and not orch.is_codex_open()
+		if phub.get_card_button(0) != null:
+			phub.get_card_button(0).pressed.emit()
+			await _render_frames(2)
+		var open_now := card_first and orch.is_codex_open()
 		var active_ch := orch.codex_screen.active_chapter if (orch.codex_screen != null and is_instance_valid(orch.codex_screen)) else ""
 		var rec := valley.last_waystone_receipt
 		var filter_ok := true

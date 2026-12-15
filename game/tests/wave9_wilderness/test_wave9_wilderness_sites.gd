@@ -260,7 +260,10 @@ func _run() -> void:
 	valley.player_actor.global_position = (phub.get_waystone("grand_guild_post")["world_pos"] as Vector3) + Vector3(0.0, 0.1, 1.0)
 	_dispatch_action(valley, &"interact")
 	await _render_frames(1)
-	var reg_ws_ok := orch.is_codex_open() and not valley.is_wilderness_site_open()
+	# UI overhaul: the waystone opens its interaction card, never the codex uninvited.
+	var reg_ws_ok := phub.is_card_open() and (not orch.is_codex_open()) and not valley.is_wilderness_site_open()
+	phub.close_card()
+	valley.sync_modal_input_state(true)
 	valley.action_close_codex()
 
 	valley.player_actor.global_position = (enc.get_encounter("salt_caravan")["world_pos"] as Vector3) + Vector3(0.0, 0.1, 1.2)
@@ -680,7 +683,9 @@ func _run() -> void:
 			var rect := wild.apply_layout_for_size(res_v)
 			var in_bounds := rect.position.x >= 0.0 and rect.position.y >= 0.0 \
 				and rect.end.x <= res_v.x + 0.5 and rect.end.y <= res_v.y + 0.5 \
-				and rect.size.x >= 480.0 and rect.size.y >= 260.0
+				and rect.size.x >= 520.0 * res_v.y / 900.0 - 1.0 and rect.size.y >= 260.0 * res_v.y / 900.0
+			# UI overhaul: the overlay is the shared interaction card, 520 du wide on the 900-du canvas (416 px at
+			# 720p, 624 px at 1080p) and as tall as its contents; the old fixed pixel minimums are scaled to match.
 			var upright := wild.is_modal_upright()
 			if not in_bounds or not upright:
 				layout_ok = false
@@ -746,23 +751,20 @@ func _run() -> void:
 		"W9-29 Full modal mutual exclusion holds across PauseMenu, ActivityStations, RoadEncounters & WorldCodex"
 	)
 
-	# Switcher tab navigation across all 4 sites
+	# The site is on the shared interaction card, which has no quick-switcher tabs (docs/UI_GODOT_AUDIT_SPEC.md
+	# section 7): opening another site replaces what the one card shows.
 	valley.action_open_wilderness_site("herbalist_glade", 0)
 	await _render_frames(1)
 	var tabs_ok := true
 	for sid_s: String in ValleyWildernessSites.SITE_ORDER:
-		var tb: Button = wild._tab_buttons.get(sid_s) as Button
-		if tb == null:
-			tabs_ok = false
-			continue
-		tb.pressed.emit()
+		valley.action_open_wilderness_site(sid_s, 0)
 		await _render_frames(1)
-		if wild.active_site_id() != sid_s or not wild.is_modal_upright():
+		if wild.active_site_id() != sid_s or not wild.is_modal_upright() or not orch.is_interaction_card_open():
 			tabs_ok = false
 	valley.action_close_wilderness_site(false)
 	_ok(
 		tabs_ok,
-		"W9-30 Overlay 4-site quick-switcher tabs transition cleanly across all 4 landmarks"
+		"W9-30 The one interaction card switches cleanly across all 4 landmarks"
 	)
 
 	# --------------------------------------------------------------------------

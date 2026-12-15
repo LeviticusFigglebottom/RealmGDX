@@ -908,13 +908,18 @@ func _test_caption_strip_and_prefs() -> void:
 	strip0.step(0.5)   # expired
 	_check(strip0.visible_caption_count() == 0 and not strip0.is_effectively_visible(), "caption.auto_fade_expired_hidden")
 
-	# 5G. A newer spoken line replaces the one showing (one caption at a time) + dark override WCAG >= 4.5:1
+	# 5G. One caption at a time: of five lines handed over in the same instant the first is on the line and the
+	# newest waits; once the first has been up long enough to read, a new line replaces it. Dark override WCAG >= 4.5:1
 	prefs.set_pref(0, "accessibility.subtitles", true)
 	bridge.sync_prefs(prefs, 0)
 	for k in 5:
 		bank.emit_subtitle(0, StringName("dlg_cap_%d" % k), "Line %d" % k, "")
-	_check(strip0.visible_caption_count() == 1 and strip0.active_caption_texts() == ["Line 4"],
-		"caption.stack_cap_evicts_oldest", str(strip0.active_caption_texts()))
+	_check(strip0.visible_caption_count() == 1 and strip0.held_caption_texts() == ["Line 0", "Line 4"],
+		"caption.stack_cap_evicts_oldest", str(strip0.held_caption_texts()))
+	strip0.step(0.5)
+	bank.emit_subtitle(0, &"dlg_cap_next", "Line 5", "")
+	_check(strip0.visible_caption_count() == 1 and strip0.active_caption_texts() == ["Line 5"],
+		"caption.newer_line_replaces_read_line", str(strip0.held_caption_texts()))
 	strip0.set_dark_override(true, true)
 	_check(strip0.active_skin_id == "dark" and strip0.contrast_ratio() >= UiSkin.MIN_WCAG_BODY_CONTRAST and strip0.all_controls_upright(),
 		"caption.dark_rot_override_wcag_and_upright", "ratio=%.2f" % strip0.contrast_ratio())

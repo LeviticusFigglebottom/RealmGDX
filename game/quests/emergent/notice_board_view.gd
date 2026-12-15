@@ -1,31 +1,29 @@
 class_name NoticeBoardView
 extends Control
-## Upright `UiSkin`-themed Tavern Notice-Board, Investigation Clue Web & 3-Outcome Consequence Ledger
-## (`game/quests/emergent/notice_board_view.gd`).
+## The notice board (`game/quests/emergent/notice_board_view.gd`): the writs posted in this settlement on the
+## left, and the writ being read on the right with its clue web, what the reader has learned and what they can do.
 ##
-## Features:
-##   - Authentic live `UiSkin.build_theme()` styling (`hearthfolk` / culture skin for parchment
-##     Notice-Board & Investigation Clue Web; `neutral` leather ledger for Consequence Log).
-##   - Pinned parchment contract cards with custom-drawn wax-seal bounty badges.
-##   - Live Investigation Clue Web (`_ClueWebCanvas`) linking evidence nodes (`RUMOUR`, `WITNESS`,
-##     `LEDGER`, `PHYSICAL`, plus refuted `RED HERRING` badges) to 3..4 real Chronicle suspects,
-##     highlighting the deduced culprit vs verified cleared alibis with upright typography only.
-##   - Live 3-Outcome Consequence Ledger (True Conviction vs False Accusation vs Bribe Cover-Up)
-##     and 2-Player (`slot 0` vs `slot 1`) isolation telemetry.
+## Built on the UI kit (res://ui/kit): the manuscript theme, kit panels and buttons, text at the kit's floors.
+## It draws no backdrop of its own; the window that hosts it (WorldHudOrchestrator's "Notice Board" window, or any
+## panel in a tool) is the page. Wax seals and the clue web are drawn by hand, upright.
 ##
-## Strictly MULTIPLAYER_READY: ZERO player singletons (explicit `viewer_slot: int`),
-## ZERO raw `KEY_*` / `MOUSE_BUTTON_*` checks, ZERO raw RNG, ZERO `to_dict` / `from_dict`.
+## Per `viewer_slot`; commands go out as `command_requested` and are never applied here. No raw keys, no raw RNG.
 
 signal contract_selected(contract_id: int)
 signal command_requested(op_name: StringName, args: Dictionary, player_slot: int)
 
 const _Skin = preload("res://ui/ui_skin.gd")
+const _Art = preload("res://ui/kit/ui_art.gd")
+const _Metrics = preload("res://ui/kit/ui_metrics.gd")
+
+const LIST_WIDTH := 320.0
+const MIN_SIZE := Vector2(940.0, 540.0)
 
 const CLUE_KIND_LABELS := {
-	"rumour_corroboration": "RUMOUR",
-	"witness_testimony": "WITNESS",
-	"ledger_audit": "LEDGER",
-	"physical_evidence": "PHYSICAL",
+	"rumour_corroboration": "Rumour",
+	"witness_testimony": "Witness",
+	"ledger_audit": "Ledger",
+	"physical_evidence": "Found thing",
 }
 
 const CLUE_KIND_COLORS := {
@@ -61,8 +59,9 @@ var _clue_web: _ClueWebCanvas = null
 var _evidence_notes_box: VBoxContainer = null
 var _action_row: HBoxContainer = null
 
-var _consequence_box: VBoxContainer = null
-var _slot_telemetry_box: VBoxContainer = null
+var _outcome_panel: PanelContainer = null
+var _outcome_title: Label = null
+var _outcome_text: Label = null
 
 
 # ==============================================================================
@@ -72,13 +71,13 @@ var _slot_telemetry_box: VBoxContainer = null
 class _WaxSealBadge extends Control:
 	var seal_color: Color = Color.html("#8a221c")
 	var coin_text: String = "250"
-	var sub_text: String = "CP"
+	var sub_text: String = "cp"
 	var is_escalated: bool = false
 	var label_font: Font = null
 	var body_font: Font = null
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(54, 54)
+		custom_minimum_size = Vector2(58, 58)
 		size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -97,8 +96,8 @@ class _WaxSealBadge extends Control:
 		var f_num: Font = body_font if body_font != null else ThemeDB.fallback_font
 		var f_sub: Font = label_font if label_font != null else f_num
 		var ink := Color.html("#f8eedb")
-		draw_string(f_num, Vector2(0.0, c.y + 1.0), coin_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, ink)
-		draw_string(f_sub, Vector2(0.0, c.y + 13.0), sub_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 9, Color.html("#f0d8a8"))
+		draw_string(f_num, Vector2(0.0, c.y + 1.0), coin_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, ink)
+		draw_string(f_sub, Vector2(0.0, c.y + 15.0), sub_text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color.html("#f8e6c0"))
 
 
 class _ClueWebCanvas extends Control:
@@ -206,16 +205,16 @@ class _ClueWebCanvas extends Control:
 		var leg_y := 22.0
 		var lx := 14.0
 		draw_circle(Vector2(lx + 4.0, leg_y - 4.0), 4.0, Color.html("#8e201a"))
-		draw_string(f_lbl, Vector2(lx + 13.0, leg_y), "IMPLICATES", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.html("#221a14"))
+		draw_string(f_lbl, Vector2(lx + 13.0, leg_y), "Points to", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.html("#221a14"))
 		lx += 116.0
 		draw_circle(Vector2(lx + 4.0, leg_y - 4.0), 4.0, Color.html("#226040"))
-		draw_string(f_lbl, Vector2(lx + 13.0, leg_y), "VERIFIES ALIBI (CLEARS)", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.html("#221a14"))
+		draw_string(f_lbl, Vector2(lx + 13.0, leg_y), "Clears", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.html("#221a14"))
 		lx += 196.0
 		_draw_dashed_line(Vector2(lx, leg_y - 4.0), Vector2(lx + 18.0, leg_y - 4.0), Color.html("#9a5b14"), 2.2, 5.0, 3.0)
-		draw_string(f_lbl, Vector2(lx + 24.0, leg_y), "RED HERRING (REFUTED)", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.html("#221a14"))
+		draw_string(f_lbl, Vector2(lx + 24.0, leg_y), "False trail", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.html("#221a14"))
 
 		if case_obj == null:
-			draw_string(f_semi, Vector2(0.0, h * 0.5), "Select a contract to inspect its Investigation Clue Web", HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color.html("#3a2d20"))
+			draw_string(f_semi, Vector2(0.0, h * 0.5), "Choose a writ to see what is known about it", HORIZONTAL_ALIGNMENT_CENTER, w, 16, Color.html("#3a2d20"))
 			return
 
 		var clues := case_obj.clues
@@ -324,8 +323,8 @@ class _ClueWebCanvas extends Control:
 			# Header band
 			var hdr_rect := Rect2(r.position.x, r.position.y, r.size.x, 20.0)
 			draw_rect(hdr_rect, k_col if gathered else k_col.darkened(0.15), true)
-			var hdr_txt := "RED HERRING" if is_rh else k_lbl
-			draw_string(f_lbl, Vector2(r.position.x + 6.0, r.position.y + 14.0), hdr_txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12.0, 10, Color.html("#faf2e2"))
+			var hdr_txt := "False trail" if (is_rh and is_refuted) else k_lbl
+			draw_string(f_lbl, Vector2(r.position.x + 6.0, r.position.y + 15.0), hdr_txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12.0, 12, Color.html("#faf2e2"))
 
 			# Brass pin tack at top center
 			draw_circle(Vector2(r.position.x + r.size.x * 0.5, r.position.y - 1.0), 4.0, Color.html("#c49a44"))
@@ -344,19 +343,19 @@ class _ClueWebCanvas extends Control:
 			var foot_txt := ""
 			var foot_col := Color.html("#216341")
 			if not gathered:
-				foot_txt = "UNEXPLORED"
+				foot_txt = "Not yet followed"
 				foot_col = Color.html("#5e4d38")
 			elif is_rh and is_refuted:
-				foot_txt = "REFUTED BY ALIBI"
+				foot_txt = "Disproved"
 				foot_col = Color.html("#8a221c")
 			elif is_rh:
-				foot_txt = "UNVERIFIED (%d%%)" % rel_pct
+				foot_txt = "Unproven"
 				foot_col = Color.html("#9a5b14")
 			else:
 				var has_ex := not (c.get("exonerates_suspect_ids", []) as Array).is_empty()
-				foot_txt = "VERIFIED %d%% · ALIBI" % rel_pct if has_ex else "VERIFIED %d%%" % rel_pct
+				foot_txt = "Holds, and clears a name" if has_ex else "Holds"
 				foot_col = Color.html("#1f5a3a")
-			draw_string(f_lbl, Vector2(r.position.x + 7.0, r.position.y + r.size.y - 10.0), _clip_text(foot_txt, max_ch + 4), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 14.0, 9, foot_col)
+			draw_string(f_lbl, Vector2(r.position.x + 7.0, r.position.y + r.size.y - 10.0), _clip_text(foot_txt, max_ch + 4), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 14.0, 12, foot_col)
 
 			# Bottom thread tack
 			draw_circle(clue_pins[cid], 3.5, k_col)
@@ -381,14 +380,14 @@ class _ClueWebCanvas extends Control:
 			# Status banner bar across top of suspect card
 			var banner_h := 22.0
 			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, banner_h), border_col, true)
-			var badge_txt := "DEDUCED CULPRIT" if is_culprit else ("ALIBI CLEARED" if is_ex else "ACTIVE SUSPECT")
-			draw_string(f_lbl, Vector2(r.position.x + 8.0, r.position.y + 15.0), badge_txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 10, Color.html("#faf2e2"))
+			var badge_txt := "The evidence points here" if is_culprit else ("Cleared" if is_ex else "Suspect")
+			draw_string(f_lbl, Vector2(r.position.x + 8.0, r.position.y + 16.0), badge_txt, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 12, Color.html("#faf2e2"))
 
 			# Suspect name, role, score & alibi/motive line (strictly upright!)
 			var max_ch := maxi(16, int((r.size.x - 16.0) / 6.8))
 			draw_string(f_semi, Vector2(r.position.x + 8.0, r.position.y + 42.0), _clip_text(String(s["name"]), max_ch), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 15, Color.html("#1a140f"))
 
-			var role_sc := "%s · Score %+d" % [String(s["role"]), sc]
+			var role_sc := String(s["role"])
 			draw_string(f_reg, Vector2(r.position.x + 8.0, r.position.y + 60.0), _clip_text(role_sc, max_ch + 4), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 13, Color.html("#463626"))
 
 			var detail_txt := ""
@@ -398,17 +397,13 @@ class _ClueWebCanvas extends Control:
 				for ecid in ex_ids:
 					var ec := case_obj.clue_by_id(String(ecid))
 					ex_names.append(String(CLUE_KIND_LABELS.get(String(ec.get("kind", "")), "CLUE")))
-				detail_txt = "Cleared: %s alibi" % (", ".join(ex_names) if not ex_names.is_empty() else "Verified")
+				detail_txt = "Cleared by: %s" % (", ".join(ex_names).to_lower() if not ex_names.is_empty() else "their alibi")
 			elif is_culprit:
-				detail_txt = "Alibi broken · Sole match"
+				detail_txt = "Their alibi does not hold"
 			else:
 				detail_txt = String(s.get("alibi_claim", ""))
 			draw_string(f_reg, Vector2(r.position.x + 8.0, r.position.y + 80.0), _clip_text(detail_txt, max_ch + 6), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 12, Color.html("#2e241b"))
 
-			# Real Chronicle 64-bit ID tag (P3 visible transparency)
-			var h64 := RealmRng.to_hex64(sid)
-			var id_hex := "ID 0x%s..%s" % [h64.substr(0, 4), h64.substr(12, 4)]
-			draw_string(f_lbl, Vector2(r.position.x + 8.0, r.position.y + r.size.y - 10.0), id_hex, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 16.0, 9, Color.html("#64513b"))
 
 
 # ==============================================================================
@@ -451,223 +446,125 @@ func _ensure_ui() -> void:
 		return
 	_ui_built = true
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	theme = _Art.theme("manuscript", 1.0)
+	_board_theme = theme
+	_ledger_theme = theme
 
-	_board_theme = _Skin.build_theme(culture_skin_id, 0.90, viewport_height)
-	_ledger_theme = _Skin.build_theme("neutral", 0.90, viewport_height)
-
-	# Rich dark tavern oak tabletop backdrop
-	var bg := ColorRect.new()
-	bg.color = Color.html("#1a120b")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-
-	var outer := MarginContainer.new()
-	outer.set_anchors_preset(Control.PRESET_FULL_RECT)
-	outer.add_theme_constant_override("margin_left", 18)
-	outer.add_theme_constant_override("margin_right", 18)
-	outer.add_theme_constant_override("margin_top", 12)
-	outer.add_theme_constant_override("margin_bottom", 12)
-	add_child(outer)
-
-	var root_v := VBoxContainer.new()
-	root_v.add_theme_constant_override("separation", 10)
-	outer.add_child(root_v)
-
-	# Top Showcase / In-Game Header Banner
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 14)
-	root_v.add_child(hdr)
-
-	var title_lbl := Label.new()
-	title_lbl.text = "REALMGDX · TAVERN NOTICE-BOARD & EMERGENT INVESTIGATION WEB"
-	title_lbl.theme = _ledger_theme
-	title_lbl.theme_type_variation = "SectionLabel"
-	title_lbl.add_theme_font_size_override("font_size", 14)
-	title_lbl.add_theme_color_override("font_color", Color.html("#dfbc74"))
-	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr.add_child(title_lbl)
-
-	_banner_sub = Label.new()
-	_banner_sub.text = "Live C++ Chronicle · Hearthfolk Vellum UiSkin · Upright Text"
-	_banner_sub.theme = _ledger_theme
-	_banner_sub.theme_type_variation = "SubtitleLabel"
-	_banner_sub.add_theme_font_size_override("font_size", 15)
-	_banner_sub.add_theme_color_override("font_color", Color.html("#cabaa0"))
-	hdr.add_child(_banner_sub)
-
-	# Main 3-Column Layout (strictly fits 1600px width: 396 + 12 + 744 + 12 + 400 + 36 outer = 1600)
 	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 12)
-	cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_v.add_child(cols)
+	cols.name = "Columns"
+	cols.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cols.custom_minimum_size = MIN_SIZE
+	cols.add_theme_constant_override("separation", 20)
+	add_child(cols)
 
-	# ---------------- COLUMN 1: PINNED PARCHMENT NOTICE-BOARD ----------------
-	var left_panel := PanelContainer.new()
-	left_panel.theme = _board_theme
-	left_panel.custom_minimum_size = Vector2(396, 0)
-	left_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_child(left_panel)
-
-	var lv := VBoxContainer.new()
-	lv.add_theme_constant_override("separation", 7)
-	left_panel.add_child(lv)
-
-	var l_hdr_row := HBoxContainer.new()
-	lv.add_child(l_hdr_row)
-	var l_tag := Label.new()
-	l_tag.text = "TAVERN NOTICE-BOARD"
-	l_tag.theme_type_variation = "SectionLabel"
-	l_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l_hdr_row.add_child(l_tag)
-
+	# ---- left: the writs posted here
+	var left := VBoxContainer.new()
+	left.name = "Writs"
+	left.custom_minimum_size = Vector2(LIST_WIDTH, 0.0)
+	left.add_theme_constant_override("separation", 8)
+	cols.add_child(left)
+	var l_head := HBoxContainer.new()
+	left.add_child(l_head)
+	var l_title := Label.new()
+	l_title.text = "Writs posted"
+	l_title.theme_type_variation = "SectionLabel"
+	l_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l_head.add_child(l_title)
 	_board_count_lbl = Label.new()
-	_board_count_lbl.text = "6 CONTRACTS"
-	_board_count_lbl.theme_type_variation = "SectionLabel"
-	l_hdr_row.add_child(_board_count_lbl)
-
-	var l_sub := Label.new()
-	l_sub.text = "Wax-sealed writs anchored to live Chronicle deeds & crises."
-	l_sub.theme_type_variation = "SubtitleLabel"
-	l_sub.add_theme_font_size_override("font_size", 14)
-	lv.add_child(l_sub)
-	lv.add_child(HSeparator.new())
-
+	_board_count_lbl.theme_type_variation = "SubtitleLabel"
+	_board_count_lbl.add_theme_font_size_override("font_size", 14)
+	l_head.add_child(_board_count_lbl)
+	left.add_child(HSeparator.new())
+	var l_scroll := ScrollContainer.new()
+	l_scroll.name = "WritScroll"
+	l_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	l_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	l_scroll.follow_focus = true
+	left.add_child(l_scroll)
 	_contract_list_box = VBoxContainer.new()
-	_contract_list_box.add_theme_constant_override("separation", 7)
-	_contract_list_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	lv.add_child(_contract_list_box)
+	_contract_list_box.name = "WritCards"
+	_contract_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_contract_list_box.add_theme_constant_override("separation", 8)
+	l_scroll.add_child(_contract_list_box)
 
-	# ---------------- COLUMN 2: INVESTIGATION CLUE WEB ----------------
-	var mid_panel := PanelContainer.new()
-	mid_panel.theme = _board_theme
-	mid_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mid_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_child(mid_panel)
-
-	var mv := VBoxContainer.new()
-	mv.add_theme_constant_override("separation", 8)
-	mid_panel.add_child(mv)
-
-	var m_top := HBoxContainer.new()
-	m_top.add_theme_constant_override("separation", 10)
-	mv.add_child(m_top)
-
-	var m_tag := Label.new()
-	m_tag.text = "INVESTIGATION CLUE WEB & ALIBI DEDUCTION"
-	m_tag.theme_type_variation = "SectionLabel"
-	m_tag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m_top.add_child(m_tag)
-
-	_case_conf_lbl = Label.new()
-	_case_conf_lbl.text = "CERTAINTY: 100%"
-	_case_conf_lbl.theme_type_variation = "SectionLabel"
-	m_top.add_child(_case_conf_lbl)
-
+	# ---- right: the writ being read
+	var right := VBoxContainer.new()
+	right.name = "Case"
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 8)
+	cols.add_child(right)
 	_case_title_lbl = Label.new()
-	_case_title_lbl.text = "Active Investigation Case"
-	_case_title_lbl.theme_type_variation = "TitleLabel"
+	_case_title_lbl.name = "CaseTitle"
+	_case_title_lbl.theme_type_variation = "HeadingLabel"
 	_case_title_lbl.add_theme_font_size_override("font_size", 22)
 	_case_title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mv.add_child(_case_title_lbl)
-
+	_case_title_lbl.custom_minimum_size = Vector2(420.0, 0.0)
+	right.add_child(_case_title_lbl)
 	_case_meta_lbl = Label.new()
-	_case_meta_lbl.text = "Chronicle Settlement · Faction · Escrow"
+	_case_meta_lbl.name = "CaseMeta"
 	_case_meta_lbl.theme_type_variation = "SubtitleLabel"
-	_case_meta_lbl.add_theme_font_size_override("font_size", 13)
+	_case_meta_lbl.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
 	_case_meta_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mv.add_child(_case_meta_lbl)
-
+	_case_meta_lbl.custom_minimum_size = Vector2(420.0, 0.0)
+	right.add_child(_case_meta_lbl)
+	var conf_row := HBoxContainer.new()
+	conf_row.add_theme_constant_override("separation", 12)
+	right.add_child(conf_row)
 	_case_conf_bar = ProgressBar.new()
+	_case_conf_bar.name = "Certainty"
 	_case_conf_bar.min_value = 0.0
 	_case_conf_bar.max_value = 100.0
-	_case_conf_bar.value = 0.0
 	_case_conf_bar.show_percentage = false
-	_case_conf_bar.custom_minimum_size = Vector2(0, 10)
-	mv.add_child(_case_conf_bar)
+	_case_conf_bar.custom_minimum_size = Vector2(160.0, 12.0)
+	_case_conf_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_case_conf_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	conf_row.add_child(_case_conf_bar)
+	_case_conf_lbl = Label.new()
+	_case_conf_lbl.name = "CertaintyLabel"
+	_case_conf_lbl.add_theme_font_size_override("font_size", 14)
+	conf_row.add_child(_case_conf_lbl)
 
 	_clue_web = _ClueWebCanvas.new()
-	mv.add_child(_clue_web)
+	_clue_web.name = "ClueWeb"
+	_clue_web.custom_minimum_size = Vector2(520.0, 250.0)
+	right.add_child(_clue_web)
 
-	var ev_hdr := Label.new()
-	ev_hdr.text = "GATHERED EVIDENCE DOSSIER"
-	ev_hdr.theme_type_variation = "SectionLabel"
-	mv.add_child(ev_hdr)
-
-	var ev_recess := PanelContainer.new()
-	ev_recess.theme_type_variation = "InnerRecessPanel"
-	mv.add_child(ev_recess)
-
+	var know := Label.new()
+	know.text = "What you know"
+	know.theme_type_variation = "SectionLabel"
+	right.add_child(know)
 	_evidence_notes_box = VBoxContainer.new()
-	_evidence_notes_box.add_theme_constant_override("separation", 4)
-	ev_recess.add_child(_evidence_notes_box)
+	_evidence_notes_box.name = "Evidence"
+	_evidence_notes_box.add_theme_constant_override("separation", 2)
+	right.add_child(_evidence_notes_box)
+
+	_outcome_panel = PanelContainer.new()
+	_outcome_panel.name = "Outcome"
+	_outcome_panel.theme_type_variation = "InnerRecessPanel"
+	_outcome_panel.visible = false
+	right.add_child(_outcome_panel)
+	var o_col := VBoxContainer.new()
+	o_col.add_theme_constant_override("separation", 2)
+	_outcome_panel.add_child(o_col)
+	_outcome_title = Label.new()
+	_outcome_title.theme_type_variation = "SectionLabel"
+	o_col.add_child(_outcome_title)
+	_outcome_text = Label.new()
+	_outcome_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_outcome_text.custom_minimum_size = Vector2(400.0, 0.0)
+	o_col.add_child(_outcome_text)
 
 	_action_row = HBoxContainer.new()
-	_action_row.add_theme_constant_override("separation", 8)
-	mv.add_child(_action_row)
-
-	# ---------------- COLUMN 3: 3-OUTCOME CONSEQUENCE LEDGER ----------------
-	var right_panel := PanelContainer.new()
-	right_panel.theme = _ledger_theme
-	right_panel.custom_minimum_size = Vector2(400, 0)
-	right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_child(right_panel)
-
-	var rv := VBoxContainer.new()
-	rv.add_theme_constant_override("separation", 8)
-	right_panel.add_child(rv)
-
-	var r_tag := Label.new()
-	r_tag.text = "3-OUTCOME CONSEQUENCE LEDGER"
-	r_tag.theme_type_variation = "SectionLabel"
-	rv.add_child(r_tag)
-
-	var r_sub := Label.new()
-	r_sub.text = "Conviction · False Accusation · Bribe Cover-Up"
-	r_sub.theme_type_variation = "SubtitleLabel"
-	r_sub.add_theme_font_size_override("font_size", 14)
-	rv.add_child(r_sub)
-	rv.add_child(HSeparator.new())
-
-	_consequence_box = VBoxContainer.new()
-	_consequence_box.add_theme_constant_override("separation", 8)
-	_consequence_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rv.add_child(_consequence_box)
-
-	rv.add_child(HSeparator.new())
-
-	var sl_hdr := Label.new()
-	sl_hdr.text = "2-PLAYER SLOT ISOLATION & ESCROW GUARD"
-	sl_hdr.theme_type_variation = "SectionLabel"
-	rv.add_child(sl_hdr)
-
-	var sl_recess := PanelContainer.new()
-	sl_recess.theme_type_variation = "InnerRecessPanel"
-	rv.add_child(sl_recess)
-
-	_slot_telemetry_box = VBoxContainer.new()
-	_slot_telemetry_box.add_theme_constant_override("separation", 4)
-	sl_recess.add_child(_slot_telemetry_box)
-
-	# Bottom Footer Rule Bar
-	var foot := Label.new()
-	foot.text = "UPRIGHT UISKIN · 6 EMERGENT ARCHETYPES · PURE-INT SPLITMIX64 · LOSSLESS $i64 CHRONICLE ANCHORS · 0 RAW KEYS · 0 PLAYER SINGLETONS"
-	foot.theme = _ledger_theme
-	foot.theme_type_variation = "SectionLabel"
-	foot.add_theme_font_size_override("font_size", 10)
-	foot.add_theme_color_override("font_color", Color.html("#aa9a7e"))
-	root_v.add_child(foot)
+	_action_row.name = "Actions"
+	_action_row.add_theme_constant_override("separation", 10)
+	right.add_child(_action_row)
 
 
 func refresh() -> void:
 	if not _ui_built or engine == null:
 		return
-
 	var all_contracts := engine.list_contracts()
-	_board_count_lbl.text = "%d ARCHETYPES" % engine.list_archetypes_present().size()
-	_banner_sub.text = "Chronicle Seed %d · %d Settlements · %d Contracts · Slot %d · Skin: %s" % [
-		engine.world_seed, engine.settlements.size(), all_contracts.size(), viewer_slot, culture_skin_id.capitalize()
-	]
+	_board_count_lbl.text = "%d in all" % all_contracts.size()
 
 	if selected_contract_id == 0 or engine.get_contract(selected_contract_id).is_empty():
 		if showcase_highlight_contract_id != 0 and not engine.get_contract(showcase_highlight_contract_id).is_empty():
@@ -677,8 +574,7 @@ func refresh() -> void:
 
 	_rebuild_contract_cards(all_contracts)
 	_rebuild_clue_web_panel()
-	_rebuild_consequence_ledger()
-	_rebuild_slot_telemetry()
+	_rebuild_outcome()
 
 
 func _clear_children(node: Node) -> void:
@@ -687,12 +583,21 @@ func _clear_children(node: Node) -> void:
 		ch.queue_free()
 
 
+## "RELIC INQUEST" -> "Relic inquest"
+static func _sentence(text: String) -> String:
+	var t := text.strip_edges()
+	if t == "" or t != t.to_upper():
+		return t
+	t = t.to_lower()
+	return t.left(1).to_upper() + t.substr(1)
+
+
 func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 	_clear_children(_contract_list_box)
 	var f_lbl: Font = _Skin.tracked_font(_Skin.FONT_LABEL_REGULAR, 1)
 	var f_semi: Font = _Skin.load_font(_Skin.FONT_BODY_SEMIBOLD)
 
-	# Prioritize showing 1 pinned card for each of the 6 distinct archetypes (preferring selected / resolved writs)
+	# One card for each kind of writ on the board (the chosen or the settled one of a kind first).
 	var by_arch: Dictionary = {}
 	for c: Dictionary in all_contracts:
 		var arch := String(c.get("archetype", ""))
@@ -712,7 +617,6 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 	for arch: String in RumourContractEngine.ARCHETYPE_ORDER:
 		if by_arch.has(arch):
 			shown.append(by_arch[arch] as Dictionary)
-	# Put selected contract at the very top for crisp visual focus
 	shown.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var asel := 0 if int(a["contract_id"]) == selected_contract_id else 1
 		var bsel := 0 if int(b["contract_id"]) == selected_contract_id else 1
@@ -728,74 +632,54 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 		var cid := int(c["contract_id"])
 		var is_sel := (cid == selected_contract_id)
 		var card := PanelContainer.new()
+		card.name = "Writ_%d" % cid
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color.html("#efe4cd") if is_sel else Color.html("#e6d9be")
-		sb.border_color = Color.html("#8a221c") if is_sel else Color.html("#9a7a44")
-		sb.set_border_width_all(2 if is_sel else 1)
-		sb.set_corner_radius_all(2)
-		sb.content_margin_left = 8
-		sb.content_margin_right = 8
-		sb.content_margin_top = 6
-		sb.content_margin_bottom = 6
-		card.add_theme_stylebox_override("panel", sb)
+		card.theme_type_variation = "LeafPanel" if is_sel else "InnerRecessPanel"
 
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 9)
+		row.add_theme_constant_override("separation", 10)
 		card.add_child(row)
 
 		var seal := _WaxSealBadge.new()
 		seal.seal_color = Color.html(String(c.get("seal_color", "#8a221c")))
 		seal.coin_text = str(int(c["escrow_coin_cp"]))
-		seal.sub_text = "CP"
 		seal.is_escalated = bool(c.get("escalated", false))
 		seal.label_font = f_lbl
 		seal.body_font = f_semi
+		seal.tooltip_text = "Reward: %d copper" % int(c["escrow_coin_cp"])
 		row.add_child(seal)
 
 		var info := VBoxContainer.new()
-		info.add_theme_constant_override("separation", 2)
+		info.add_theme_constant_override("separation", 0)
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
 
-		var top_line := HBoxContainer.new()
-		top_line.add_theme_constant_override("separation", 6)
-		info.add_child(top_line)
-
-		var badge_lbl := Label.new()
-		badge_lbl.text = String(c.get("badge", "CONTRACT"))
-		badge_lbl.theme_type_variation = "SectionLabel"
-		badge_lbl.add_theme_font_size_override("font_size", 10)
-		badge_lbl.add_theme_color_override("font_color", Color.html(String(c.get("seal_color", "#7a2a22"))))
-		badge_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top_line.add_child(badge_lbl)
-
-		var st_lbl := Label.new()
-		st_lbl.text = _format_status_pill(c)
-		st_lbl.theme_type_variation = "SectionLabel"
-		st_lbl.add_theme_font_size_override("font_size", 9)
-		st_lbl.add_theme_color_override("font_color", _status_color(c))
-		top_line.add_child(st_lbl)
+		var kind_lbl := Label.new()
+		kind_lbl.text = "%s · %s" % [_sentence(String(c.get("badge", "Writ"))), _format_status_pill(c)]
+		kind_lbl.theme_type_variation = "SectionLabel"
+		kind_lbl.add_theme_font_size_override("font_size", _Metrics.FLOOR_LABEL)
+		kind_lbl.add_theme_color_override("font_color", _status_color(c))
+		kind_lbl.clip_text = true
+		kind_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		info.add_child(kind_lbl)
 
 		var title_btn := Button.new()
+		title_btn.name = "Read"
 		title_btn.text = String(c["title"])
+		title_btn.tooltip_text = String(c["title"])
 		title_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		title_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title_btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		title_btn.theme_type_variation = "FlatChoiceButton"
-		title_btn.add_theme_font_size_override("font_size", 14)
+		title_btn.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
+		title_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title_btn.pressed.connect(func() -> void: select_contract(cid))
 		info.add_child(title_btn)
 
 		var meta := Label.new()
-		meta.text = "%s · %s · %d Suspects · %d Clues" % [
-			String(c["settlement_name"]),
-			String(c["faction_name"]),
-			(c.get("suspect_ids", []) as Array).size(),
-			int(c["clue_count"]),
-		]
-		meta.add_theme_font_size_override("font_size", 12)
-		meta.add_theme_color_override("font_color", Color.html("#4a3826"))
+		meta.text = String(c["settlement_name"])
+		meta.theme_type_variation = "SubtitleLabel"
+		meta.add_theme_font_size_override("font_size", 14)
+		meta.clip_text = true
 		meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		info.add_child(meta)
 
@@ -805,9 +689,13 @@ func _rebuild_contract_cards(all_contracts: Array[Dictionary]) -> void:
 func _rebuild_clue_web_panel() -> void:
 	var c := engine.get_contract(selected_contract_id)
 	var ic := engine.get_case(selected_contract_id)
+	_clear_children(_evidence_notes_box)
+	_clear_children(_action_row)
 	if c.is_empty() or ic == null:
-		_case_title_lbl.text = "No Active Contract Selected"
-		_case_meta_lbl.text = "Generate contracts from Chronicle to begin investigating."
+		_case_title_lbl.text = "No writ chosen"
+		_case_meta_lbl.text = "Nothing is posted here yet."
+		_case_conf_bar.value = 0.0
+		_case_conf_lbl.text = ""
 		_clue_web.bind_case(null, {}, {}, null, null, null)
 		return
 
@@ -819,48 +707,53 @@ func _rebuild_clue_web_panel() -> void:
 	var g_cnt := int(ded.get("gathered_count", 0))
 	var tot_cnt := int(ded.get("total_clues", ic.clues.size()))
 	_case_title_lbl.text = String(c["title"])
-	var ev_h64 := RealmRng.to_hex64(int(c["source_event_id"]))
-	_case_meta_lbl.text = "%s (%s) · Issuer: %s · Escrow %dcp (+%dcp Proof Bonus) · Anchor 0x%s..%s" % [
+	_case_meta_lbl.text = "Posted by %s at %s, %s. Reward %d copper, and %d more for full proof." % [
+		String(c["issuer_name"]),
 		String(c["settlement_name"]),
 		String(c["faction_name"]),
-		String(c["issuer_name"]),
 		int(c["escrow_coin_cp"]),
 		int(c["full_evidence_bonus_cp"]),
-		ev_h64.substr(0, 4),
-		ev_h64.substr(12, 4),
 	]
 	_case_conf_bar.value = float(conf_pct)
-	_case_conf_lbl.text = "CLUES %d/%d · CERTAINTY %d%%" % [g_cnt, tot_cnt, conf_pct]
+	_case_conf_lbl.text = "%d of %d leads followed · %d%% sure" % [g_cnt, tot_cnt, conf_pct]
 
 	var f_body: Font = _Skin.load_font(_Skin.FONT_BODY_REGULAR)
 	var f_bold: Font = _Skin.load_font(_Skin.FONT_BODY_SEMIBOLD)
 	var f_lbl: Font = _Skin.tracked_font(_Skin.FONT_LABEL_REGULAR, 1)
 	_clue_web.bind_case(ic, ded, c, f_body, f_bold, f_lbl)
 
-	# Evidence dossier highlights
-	_clear_children(_evidence_notes_box)
+	# What the reader has learned
 	var gathered_ids: Array = ded.get("gathered_clue_ids", [])
 	if gathered_ids.is_empty():
 		var empty_l := Label.new()
-		empty_l.text = "No clues gathered by Slot %d yet. Accept this writ and follow local leads." % viewer_slot
-		empty_l.add_theme_font_size_override("font_size", 13)
+		empty_l.text = "Nothing yet. Take the writ and follow a lead."
+		empty_l.theme_type_variation = "SubtitleLabel"
+		empty_l.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
 		_evidence_notes_box.add_child(empty_l)
 	else:
 		var refuted_rh: Array = ded.get("refuted_red_herrings", [])
-		var max_lines := mini(4, gathered_ids.size())
+		var max_lines := mini(3, gathered_ids.size())
 		for i in max_lines:
 			var cid_s := String(gathered_ids[i])
 			var cl := ic.clue_by_id(cid_s)
-			var tag_s := "RED HERRING · REFUTED" if (bool(cl.get("is_red_herring", false)) and (cid_s in refuted_rh)) else String(CLUE_KIND_LABELS.get(String(cl.get("kind", "")), "CLUE"))
+			var false_trail := bool(cl.get("is_red_herring", false)) and (cid_s in refuted_rh)
+			var tag_s := "False trail" if false_trail else String(CLUE_KIND_LABELS.get(String(cl.get("kind", "")), "Clue"))
 			var line := Label.new()
-			line.text = "[%s] %s — %s" % [tag_s, String(cl["title"]), String(cl["summary"])]
-			line.add_theme_font_size_override("font_size", 12)
+			line.text = "%s: %s. %s" % [tag_s, String(cl["title"]), String(cl["summary"])]
+			line.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			line.add_theme_color_override("font_color", Color.html("#7c2520") if tag_s.begins_with("RED") else Color.html("#221c16"))
+			line.custom_minimum_size = Vector2(400.0, 0.0)
+			if false_trail:
+				line.add_theme_color_override("font_color", Color.html("#7c2520"))
 			_evidence_notes_box.add_child(line)
+		if gathered_ids.size() > max_lines:
+			var more := Label.new()
+			more.text = "and %d more on the web above" % (gathered_ids.size() - max_lines)
+			more.theme_type_variation = "SubtitleLabel"
+			more.add_theme_font_size_override("font_size", 14)
+			_evidence_notes_box.add_child(more)
 
-	# Slot-scoped action buttons (emit pure command requests, ZERO direct mutation or raw keys!)
-	_clear_children(_action_row)
+	# What the reader can do (requests only; the engine decides)
 	var is_open := String(c["status"]) == "open"
 	var deduced_id := int(ded.get("deduced_culprit_id", 0))
 	var next_clue_id := ""
@@ -869,233 +762,98 @@ func _rebuild_clue_web_panel() -> void:
 		if not (clid in gathered_ids):
 			next_clue_id = clid
 			break
-
-	var b_acc := Button.new()
-	b_acc.text = "ACCEPT"
-	b_acc.add_theme_font_size_override("font_size", 11)
-	b_acc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b_acc.disabled = not is_open
-	b_acc.pressed.connect(func() -> void:
-		command_requested.emit(&"emergent_accept_contract", {"contract_id": selected_contract_id}, viewer_slot)
-	)
-	_action_row.add_child(b_acc)
-
-	var b_clue := Button.new()
-	b_clue.text = "GATHER CLUE"
-	b_clue.add_theme_font_size_override("font_size", 11)
-	b_clue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b_clue.disabled = (not is_open) or next_clue_id.is_empty()
-	b_clue.pressed.connect(func() -> void:
-		command_requested.emit(&"emergent_investigate_clue", {"contract_id": selected_contract_id, "clue_id": next_clue_id}, viewer_slot)
-	)
-	_action_row.add_child(b_clue)
-
-	var b_deduce := Button.new()
-	b_deduce.text = "CONVICT"
-	b_deduce.theme_type_variation = "PrimaryButton"
-	b_deduce.add_theme_font_size_override("font_size", 11)
-	b_deduce.add_theme_color_override("font_disabled_color", Color.html("#efe4ce"))
-	b_deduce.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b_deduce.disabled = (not is_open) or deduced_id == 0
-	b_deduce.pressed.connect(func() -> void:
-		command_requested.emit(&"emergent_deduce_culprit", {"contract_id": selected_contract_id, "accused_suspect_id": deduced_id}, viewer_slot)
-	)
-	_action_row.add_child(b_deduce)
-
-	var b_bribe := Button.new()
-	b_bribe.text = "COVER UP"
-	b_bribe.add_theme_font_size_override("font_size", 11)
-	b_bribe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b_bribe.disabled = not is_open
-	b_bribe.pressed.connect(func() -> void:
-		command_requested.emit(&"emergent_cover_up", {"contract_id": selected_contract_id}, viewer_slot)
-	)
-	_action_row.add_child(b_bribe)
-
-	var b_claim := Button.new()
-	b_claim.text = "CLAIM BOUNTY"
-	b_claim.add_theme_font_size_override("font_size", 11)
-	b_claim.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b_claim.disabled = (String(c["resolution_kind"]) != "true_conviction") or bool(c["bounty_claimed"])
-	b_claim.pressed.connect(func() -> void:
-		command_requested.emit(&"emergent_claim_bounty", {"contract_id": selected_contract_id}, viewer_slot)
-	)
-	_action_row.add_child(b_claim)
+	var accused_name := ""
+	for sus_v: Variant in ic.suspects:
+		if sus_v is Dictionary and int((sus_v as Dictionary).get("suspect_id", 0)) == deduced_id:
+			accused_name = String((sus_v as Dictionary).get("name", ""))
+	var contract_id := selected_contract_id
+	_add_action("Take", "Take the Writ", "Put your name to this writ.", not is_open, false,
+		&"emergent_accept_contract", {"contract_id": contract_id})
+	_add_action("Lead", "Follow a Lead", "Look into the next lead on the web.", (not is_open) or next_clue_id.is_empty(), false,
+		&"emergent_investigate_clue", {"contract_id": contract_id, "clue_id": next_clue_id})
+	_add_action("Accuse", "Accuse" if accused_name == "" else "Accuse %s" % accused_name.get_slice(" ", 0),
+		"Name the one the evidence points to. A wrong name ruins an innocent.", (not is_open) or deduced_id == 0, conf_pct >= 50,
+		&"emergent_deduce_culprit", {"contract_id": contract_id, "accused_suspect_id": deduced_id})
+	_add_action("Bribe", "Take the Bribe", "Bury the matter for hush money. The culprit goes free.", not is_open, false,
+		&"emergent_cover_up", {"contract_id": contract_id})
+	if String(c["resolution_kind"]) == "true_conviction" and not bool(c["bounty_claimed"]):
+		_add_action("Claim", "Claim the Reward", "Collect what the writ promised.", false, true,
+			&"emergent_claim_bounty", {"contract_id": contract_id})
 
 
-func _rebuild_consequence_ledger() -> void:
-	_clear_children(_consequence_box)
-
-	var true_rec := {}
-	var false_rec := {}
-	var cover_rec := {}
-	var restrike_rec := {}
-	for rec: Dictionary in engine.world_consequences:
-		match String(rec.get("outcome", "")):
-			"true_conviction":
-				true_rec = rec
-			"false_accusation":
-				false_rec = rec
-			"bribe_cover_up":
-				cover_rec = rec
-	# Match re-strike specifically to the covered-up culprit when present!
-	var cov_cid := int(cover_rec.get("contract_id", -1))
-	for rec: Dictionary in engine.world_consequences:
-		if String(rec.get("outcome", "")) == "culprit_restrike":
-			if int(rec.get("prior_contract_id", 0)) == cov_cid:
-				restrike_rec = rec
-				break
-			if restrike_rec.is_empty():
-				restrike_rec = rec
-
-	# Card 1: True Conviction
-	var conv_body := "Awaiting lawful conviction — clears crisis, pays escrow + faction standing, and mints a promoted ItemLedger relic."
-	var conv_meta := "STATUS: PENDING"
-	if not true_rec.is_empty():
-		var c_con := engine.get_contract(int(true_rec["contract_id"]))
-		var item_txt := ""
-		var iid := int(c_con.get("provenance_item_id", 0))
-		if iid != 0 and ledger != null:
-			var it := ledger.get_item(int(true_rec["player_slot"]), iid)
-			if it != null:
-				var ih64 := RealmRng.to_hex64(iid)
-				item_txt = "\nRelic Minted: %s (0x%s..%s)" % [it.display_name, ih64.substr(0, 4), ih64.substr(12, 4)]
-		conv_body = "Convicted %s in %s (%d/%d clues). Crisis cleared & settlement order raised.%s" % [
-			String(true_rec["accused_name"]),
-			String(true_rec["settlement_name"]),
-			int(true_rec["clues_gathered"]),
-			int(true_rec["total_clues"]),
-			item_txt,
-		]
-		conv_meta = "SLOT %d · +%d STANDING · +%d REP · ESCROW PAID" % [
-			int(true_rec["player_slot"]), int(true_rec["standing_delta"]), int(true_rec["reputation_delta"])
-		]
-	_consequence_box.add_child(_make_outcome_card("I. TRUE CONVICTION · LAW & PROVENANCE", conv_meta, conv_body, Color.html("#52b377")))
-
-	# Card 2: False Accusation
-	var false_body := "Premature accusation against an innocent notable harms them, sparks a NoticeFeed scandal, and leaves the culprit loose."
-	var false_meta := "STATUS: NEGATIVE CONTROL"
-	if not false_rec.is_empty():
-		false_body = "Innocent %s wrongfully disgraced in %s! NoticeFeed scandal broadcast; true culprit slipped free and unrest spiked." % [
-			String(false_rec["accused_name"]),
-			String(false_rec["settlement_name"]),
-		]
-		false_meta = "SLOT %d · %d STANDING · %d REP · +%d INFAMY" % [
-			int(false_rec["player_slot"]), int(false_rec["standing_delta"]), int(false_rec["reputation_delta"]), int(false_rec["infamy_delta"])
-		]
-	_consequence_box.add_child(_make_outcome_card("II. FALSE ACCUSATION · SCANDAL & HARM", false_meta, false_body, Color.html("#df6b5f")))
-
-	# Card 3: Bribe Cover-Up (+ Re-Strike Escalation)
-	var cover_body := "Accepting hush money fills the purse while shielding the true culprit so they strike again with an escalated crisis."
-	var cover_meta := "STATUS: CORRUPT PATH"
-	if not cover_rec.is_empty():
-		var rs_line := ""
-		if not restrike_rec.is_empty():
-			rs_line = "\nRE-STRIKE: %s struck %s again — Escalated Warrant posted!" % [
-				String(restrike_rec["culprit_name"]), String(restrike_rec["settlement_name"])
-			]
-		cover_body = "Took %dcp hush money to bury inquest in %s; %s remained active.%s" % [
-			int(cover_rec["hush_money_cp"]),
-			String(cover_rec["settlement_name"]),
-			String(cover_rec["culprit_name"]),
-			rs_line,
-		]
-		cover_meta = "SLOT %d · +%dCP HUSH MONEY · +28 INFAMY · THREAT ACTIVE" % [
-			int(cover_rec["player_slot"]), int(cover_rec["hush_money_cp"])
-		]
-	_consequence_box.add_child(_make_outcome_card("III. BRIBE COVER-UP · HUSH MONEY & RE-STRIKE", cover_meta, cover_body, Color.html("#e4b04a")))
+func _add_action(node_name: String, text: String, hint: String, off: bool, primary: bool, op: StringName, args: Dictionary) -> void:
+	var b := Button.new()
+	b.name = node_name
+	b.text = text
+	b.tooltip_text = hint
+	b.disabled = off
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.add_theme_font_size_override("font_size", 14)
+	b.custom_minimum_size = Vector2(0.0, 40.0)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if primary and not off:
+		b.theme_type_variation = "PrimaryButton"
+	b.pressed.connect(func() -> void: command_requested.emit(op, args, viewer_slot))
+	_action_row.add_child(b)
 
 
-func _make_outcome_card(heading: String, meta_line: String, body_text: String, stripe_col: Color) -> PanelContainer:
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color.html("#211a13")
-	sb.border_color = stripe_col
-	sb.border_width_left = 4
-	sb.border_width_top = 1
-	sb.border_width_right = 1
-	sb.border_width_bottom = 1
-	sb.set_corner_radius_all(2)
-	sb.content_margin_left = 10
-	sb.content_margin_right = 10
-	sb.content_margin_top = 7
-	sb.content_margin_bottom = 7
-	p.add_theme_stylebox_override("panel", sb)
-
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 3)
-	p.add_child(v)
-
-	var h_lbl := Label.new()
-	h_lbl.text = heading
-	h_lbl.theme_type_variation = "SectionLabel"
-	h_lbl.add_theme_font_size_override("font_size", 12)
-	h_lbl.add_theme_color_override("font_color", stripe_col.lightened(0.42))
-	h_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(h_lbl)
-
-	var m_lbl := Label.new()
-	m_lbl.text = meta_line
-	m_lbl.theme_type_variation = "SectionLabel"
-	m_lbl.add_theme_font_size_override("font_size", 10)
-	m_lbl.add_theme_color_override("font_color", Color.html("#f4e8ce"))
-	m_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(m_lbl)
-
-	var b_lbl := Label.new()
-	b_lbl.text = body_text
-	b_lbl.add_theme_font_size_override("font_size", 13)
-	b_lbl.add_theme_color_override("font_color", Color.html("#f0e8d8"))
-	b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(b_lbl)
-
-	return p
-
-
-func _rebuild_slot_telemetry() -> void:
-	_clear_children(_slot_telemetry_box)
-	var slot_keys := RumourContractEngine._sorted_int_keys(engine.slots)
-	for sl_id: int in slot_keys:
-		var st := engine.get_slot_state(sl_id)
-		var notes_count := 0
-		for nk in (st.get("investigation_notes", {}) as Dictionary).values():
-			if nk is Dictionary:
-				notes_count += (nk.get("gathered_clue_ids", []) as Array).size()
-		var line := Label.new()
-		line.text = "Slot %d (%s): %dcp · Rep %+d · Inf %d · Clues %d · Relics %d" % [
-			sl_id,
-			String(st["name"]),
-			int(st["coin_cp"]),
-			int(st["reputation"]),
-			int(st["infamy"]),
-			notes_count,
-			(st.get("provenance_item_ids", []) as Array).size(),
-		]
-		line.add_theme_font_size_override("font_size", 12)
-		line.add_theme_color_override("font_color", Color.html("#ebe2d0"))
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_slot_telemetry_box.add_child(line)
-
-	var guard_lbl := Label.new()
-	guard_lbl.text = "Exclusive Claim Guard: Slot 1 double-claim -> rejected (already_resolved) · Private clue notes isolated."
-	guard_lbl.add_theme_font_size_override("font_size", 11)
-	guard_lbl.add_theme_color_override("font_color", Color.html("#c8b796"))
-	guard_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_slot_telemetry_box.add_child(guard_lbl)
+## How the chosen writ ended, once it has: one plain paragraph, from the engine's own record of it.
+func _rebuild_outcome() -> void:
+	_outcome_panel.visible = false
+	var rec: Dictionary = {}
+	var restrike: Dictionary = {}
+	for r: Dictionary in engine.world_consequences:
+		if int(r.get("contract_id", -1)) == selected_contract_id and String(r.get("outcome", "")) != "culprit_restrike":
+			rec = r
+		if String(r.get("outcome", "")) == "culprit_restrike" and int(r.get("prior_contract_id", 0)) == selected_contract_id:
+			restrike = r
+	if rec.is_empty():
+		return
+	var title := ""
+	var text := ""
+	match String(rec.get("outcome", "")):
+		"true_conviction":
+			title = "Justice done"
+			text = "%s was convicted in %s on %d of %d leads. The trouble is over and the town thinks better of you." % [
+				String(rec.get("accused_name", "The culprit")), String(rec.get("settlement_name", "the town")),
+				int(rec.get("clues_gathered", 0)), int(rec.get("total_clues", 0))]
+			var c_con := engine.get_contract(selected_contract_id)
+			var iid := int(c_con.get("provenance_item_id", 0))
+			if iid != 0 and ledger != null:
+				var it := ledger.get_item(int(rec.get("player_slot", viewer_slot)), iid)
+				if it != null:
+					text += " You were given %s." % it.display_name
+		"false_accusation":
+			title = "An innocent disgraced"
+			text = "%s was wrongly named in %s. The scandal is on every tongue, and the true culprit walked free." % [
+				String(rec.get("accused_name", "An innocent")), String(rec.get("settlement_name", "the town"))]
+		"bribe_cover_up":
+			title = "Buried for coin"
+			text = "You took %d copper to bury the matter in %s. %s is still at large." % [
+				int(rec.get("hush_money_cp", 0)), String(rec.get("settlement_name", "the town")), String(rec.get("culprit_name", "The culprit"))]
+			if not restrike.is_empty():
+				text += " They have struck %s again, and a harsher writ is posted." % String(restrike.get("settlement_name", "the town"))
+		_:
+			return
+	_outcome_title.text = title
+	_outcome_text.text = text
+	_outcome_text.add_theme_font_size_override("font_size", _Metrics.FLOOR_BODY)
+	_outcome_panel.visible = true
 
 
 static func _format_status_pill(c: Dictionary) -> String:
 	if bool(c.get("escalated", false)) and String(c["status"]) == "open":
-		return "ESCALATED · OPEN"
+		return "Urgent"
 	match String(c.get("resolution_kind", "")):
 		"true_conviction":
-			return "CONVICTED · PAID" if bool(c.get("bounty_claimed", false)) else "CONVICTED"
+			return "Settled and paid" if bool(c.get("bounty_claimed", false)) else "Settled"
 		"false_accusation":
-			return "FALSE ACCUSATION"
+			return "Wrongly settled"
 		"bribe_cover_up":
-			return "COVERED UP"
+			return "Buried"
 		_:
-			return "OPEN WRIT"
+			return "Open"
 
 
 static func _status_color(c: Dictionary) -> Color:

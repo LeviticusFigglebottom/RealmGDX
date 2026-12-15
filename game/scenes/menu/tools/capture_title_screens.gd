@@ -111,7 +111,11 @@ func _run() -> void:
 		menu.call(&"show_screen", "title")
 		await _save("t08_title_with_save")
 		menu.call(&"show_screen", "settings")
-		await _save("t09_settings")
+		var sw: Variant = menu.call(&"settings_window")
+		for tab: String in ["display", "audio", "controls", "accessibility", "gameplay"]:
+			if sw != null:
+				sw.call(&"select_tab", tab)
+			await _save("t09_settings_" + tab)
 		menu.call(&"show_screen", "credits")
 		await _save("t10_credits")
 		menu.call(&"show_screen", "coop")

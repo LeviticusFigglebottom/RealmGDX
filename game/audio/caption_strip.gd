@@ -21,6 +21,7 @@ const DEFAULT_MAX_VISIBLE := 1
 const AUTO_DURATION := -1.0
 const DEFAULT_FADE_S := 0.3
 const QUEUE_WAIT_S := 1.5
+const FRESH_LINE_S := 0.4   # a spoken line younger than this has not been read yet
 const PILL_PAD_H := 22.0
 const PILL_HEIGHT := 37.0
 ## Distance from the safe frame's bottom edge to the pill's bottom edge (the prompt sits under it).
@@ -217,11 +218,7 @@ func _fit_line() -> void:
 	var font: Font = _line_lbl.get_theme_font(&"font")
 	var fs := _line_lbl.get_theme_font_size(&"font_size")
 	var text := _line_lbl.text
-	var speaker_w := 0.0
-	if _speaker_lbl.visible and _speaker_lbl.text != "":
-		var sf: Font = _speaker_lbl.get_theme_font(&"font")
-		speaker_w = sf.get_string_size(_speaker_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _speaker_lbl.get_theme_font_size(&"font_size")).x + 12.0
-	var room := maxf(120.0, max_pill_width() - PILL_PAD_H * 2.0 - speaker_w)
+	var room := _line_room()
 	var text_w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x if font != null else room
 	var wrap := Metrics.text_scale(text_scale) > WRAP_ABOVE_SCALE and text_w > room
 	_line_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
@@ -385,6 +382,51 @@ static func display_speaker(speaker: String) -> String:
 	return s
 
 
+## A spoken line always has a name beside it. A source that gave none ("bark_merchant", "voice_town_guard")
+## is named from its cue; a voice with nothing to go on is "A voice". Sound captions ("[Rain on the roof]") have none.
+static func speaker_from_cue(cue_name: StringName, bus: StringName, text: String) -> String:
+	if bus != SoundBank.BUS_VOICE or text.begins_with("["):
+		return ""
+	var c := String(cue_name).to_lower()
+	for prefix: String in ["bark_directed_", "bark_to_player_", "bark_", "voice_"]:
+		if c.begins_with(prefix):
+			c = c.substr(prefix.length())
+			break
+	c = c.strip_edges()
+	if c == "" or c == "line" or c.is_valid_int() or c.contains(".") or c.contains("/"):
+		return "A voice"
+	return c
+
+
+## Cuts a line that is too wide for the pill into parts that each fit, at sentence ends first and word gaps
+## otherwise. The strip shows the parts one after another, so a long line is read whole and never wraps.
+static func split_to_fit(text: String, font: Font, font_size: int, room: float) -> PackedStringArray:
+	var out := PackedStringArray()
+	if font == null or room <= 0.0 or font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= room:
+		out.append(text)
+		return out
+	var words := text.split(" ", false)
+	var cur := ""
+	for i in words.size():
+		var w := words[i]
+		var trial := w if cur == "" else cur + " " + w
+		var more := i < words.size() - 1
+		var shown := trial + (" …" if more else "")
+		if cur != "" and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room:
+			out.append(cur + " …")
+			cur = w
+		else:
+			cur = trial
+			# A sentence end past the half-way mark is a better place to stop than the last word that fits.
+			if more and (w.ends_with(".") or w.ends_with("!") or w.ends_with("?")) \
+					and font.get_string_size(cur, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > room * 0.5:
+				out.append(cur)
+				cur = ""
+	if cur != "":
+		out.append(cur)
+	return out
+
+
 static func caption_priority(cue_name: StringName, is_dialogue: bool) -> int:
 	if is_dialogue:
 		return PRIORITY_DIALOGUE
@@ -423,7 +465,7 @@ func push_caption(
 		"slot": player_slot,
 		"cue_name": cue_name,
 		"raw_text": clean,
-		"speaker": display_speaker(speaker),
+		"speaker": display_speaker(speaker if speaker.strip_edges() != "" else speaker_from_cue(cue_name, bus, clean)),
 		"display_text": "",
 		"bus": bus,
 		"is_dialogue": is_dialogue,
@@ -437,7 +479,10 @@ func push_caption(
 		_activate(rec)
 		return true
 	var cur: Dictionary = _active_captions[0]
-	if int(rec["priority"]) > int(cur["priority"]) or (is_dialogue and bool(cur["is_dialogue"])):
+	# A new spoken line takes over from the one before it, as dialogue advancing does. Two lines handed over in the
+	# same moment (an exchange between two companions) are both shown: the second waits for the first.
+	var cur_fresh := float(cur["age"]) < FRESH_LINE_S
+	if int(rec["priority"]) > int(cur["priority"]) or (is_dialogue and bool(cur["is_dialogue"]) and not cur_fresh):
 		_remove_caption_at(0, false)
 		_pending = {}
 		_activate(rec)
@@ -476,7 +521,16 @@ func _show_active() -> void:
 	_speaker_lbl.text = sp
 	_speaker_lbl.visible = show_names and sp != ""
 	# The speaker has its own label; the line label carries the words (or the bracketed sound caption).
-	_line_lbl.text = raw if _speaker_lbl.visible else String(rec["display_text"])
+	var full := raw if _speaker_lbl.visible else String(rec["display_text"])
+	var parts := PackedStringArray([full])
+	if Metrics.text_scale(text_scale) <= WRAP_ABOVE_SCALE:
+		parts = split_to_fit(full, _line_lbl.get_theme_font(&"font"), _line_lbl.get_theme_font_size(&"font_size"), _line_room())
+	rec["parts"] = parts
+	var life := 0.0
+	for part: String in parts:
+		life += auto_duration(part)
+	rec["auto_life"] = life
+	_line_lbl.text = parts[_part_index(rec)]
 	_panel.modulate.a = 1.0
 
 
@@ -493,6 +547,34 @@ static func _format_caption_text(
 	if (not is_dialogue) and bus != SoundBank.BUS_VOICE and not raw_text.begins_with("["):
 		return "[%s]" % raw_text
 	return raw_text
+
+
+## Which part of a long line is on show at the record's age.
+func _part_index(rec: Dictionary) -> int:
+	var parts: PackedStringArray = rec.get("parts", PackedStringArray()) as PackedStringArray
+	if parts.size() <= 1:
+		return 0
+	var total := maxf(0.1, caption_duration_s if caption_duration_s > 0.0 else float(rec["auto_life"]))
+	var auto_total := maxf(0.1, float(rec["auto_life"]))
+	var t := float(rec["age"]) / total * auto_total
+	for i in parts.size():
+		t -= auto_duration(parts[i])
+		if t < 0.0:
+			return i
+	return parts.size() - 1
+
+
+## The words on show now (one part of a long line), for tools and tests.
+func visible_line_text() -> String:
+	return _line_lbl.text if _line_lbl != null else ""
+
+
+func _line_room() -> float:
+	var speaker_w := 0.0
+	if _speaker_lbl != null and _speaker_lbl.visible and _speaker_lbl.text != "":
+		var sf: Font = _speaker_lbl.get_theme_font(&"font")
+		speaker_w = sf.get_string_size(_speaker_lbl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _speaker_lbl.get_theme_font_size(&"font_size")).x + 12.0
+	return maxf(120.0, max_pill_width() - PILL_PAD_H * 2.0 - speaker_w)
 
 
 func _remove_caption_at(idx: int, emit_expired: bool = true) -> void:
@@ -525,7 +607,7 @@ func step(delta: float) -> void:
 		return
 	if not _pending.is_empty():
 		_pending["wait"] = float(_pending["wait"]) + delta
-		if float(_pending["wait"]) > QUEUE_WAIT_S and not _active_captions.is_empty():
+		if float(_pending["wait"]) > QUEUE_WAIT_S and not _active_captions.is_empty() and not bool(_pending["is_dialogue"]):
 			_pending = {}
 	if _active_captions.is_empty():
 		if not _pending.is_empty():
@@ -548,11 +630,23 @@ func step(delta: float) -> void:
 		else:
 			_show_active()
 	elif motion_reduction_enabled():
+		_step_part(rec)
 		_panel.modulate.a = 1.0
 	else:
+		_step_part(rec)
 		var fade_start := total_life - fade_span
 		_panel.modulate.a = 1.0 if age < fade_start else clampf(1.0 - (age - fade_start) / fade_span, 0.0, 1.0)
 	_sync_visibility()
+
+
+func _step_part(rec: Dictionary) -> void:
+	var parts: PackedStringArray = rec.get("parts", PackedStringArray()) as PackedStringArray
+	if parts.size() <= 1 or _line_lbl == null:
+		return
+	var want := parts[_part_index(rec)]
+	if _line_lbl.text != want:
+		_line_lbl.text = want
+		_fit_line()
 
 
 func _sync_visibility() -> void:
@@ -590,6 +684,20 @@ func active_labels() -> Array[Label]:
 
 func has_pending_caption() -> bool:
 	return not _pending.is_empty()
+
+
+## The caption on the line and the one waiting behind it, in that order: what this slot has been given and not
+## yet finished showing.
+func held_caption_texts() -> Array[String]:
+	var out := active_caption_texts()
+	if not suppressed and not _pending.is_empty():
+		out.append(String(_pending.get("display_text", "")))
+	return out
+
+
+## The caption waiting for its turn on the one line ("" when none waits).
+func pending_caption_text() -> String:
+	return "" if _pending.is_empty() else String(_pending.get("display_text", ""))
 
 
 func active_font_size() -> int:

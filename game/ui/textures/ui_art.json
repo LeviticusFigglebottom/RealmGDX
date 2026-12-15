@@ -986,7 +986,45 @@
    ],
    "tile_x": false
   },
+  "menu_gilt/arch_dark": {
+   "content": [
+    44,
+    150,
+    44,
+    84
+   ],
+   "margin": [
+    0,
+    168,
+    0,
+    96
+   ],
+   "period": 48,
+   "size": [
+    400.0,
+    312.0
+   ],
+   "tile_x": false
+  },
   "menu_gilt/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "menu_gilt/card_selected": {
    "content": [
     14,
     12,
@@ -1079,6 +1117,42 @@
    "size": [
     96.0,
     40.0
+   ]
+  },
+  "menu_gilt/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "menu_gilt/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
    ]
   },
   "menu_gilt/medallion": {

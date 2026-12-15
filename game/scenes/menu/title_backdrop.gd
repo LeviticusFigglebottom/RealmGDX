@@ -13,7 +13,7 @@ extends Control
 const BakeT := preload("res://scenes/menu/backdrop/title_backdrop_bake.gd")
 const BAKE_PATH := "res://scenes/menu/backdrop/title_backdrop.res"
 const S := 1.0 / 16.0
-const CHUNK := 64
+const CHUNK := 256
 ## Eye heights above the local ground that are tried, metres (first that passes with the best view wins).
 const EYE_HEIGHTS: Array[float] = [2.3, 2.7, 3.2, 1.9]
 ## Half-width of the side-to-side drift, metres (halved, then dropped, if the full sweep does not pass).

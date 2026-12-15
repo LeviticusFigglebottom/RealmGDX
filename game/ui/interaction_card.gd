@@ -7,8 +7,9 @@ extends Control
 ##   var card := InteractionCard.new()
 ##   parent.add_child(card)
 ##   card.configure_card({title = "The Smithy", subtitle = "Belorgard", body = "The forge is hot.",
+##       facts = [{k = "Forge", v = "Hot"}], notice = {title = "Done", text = "You drew out a bar."},
 ##       choices = [{id = "work", text = "Work the bellows", enabled = true, hint = "Costs an hour"}],
-##       footer = "Esc to step away", realm_material = "forge_iron"})
+##       show_hints = true, footer = "Esc to step away", realm_material = "forge_iron"})
 ##   card.choice_selected.connect(_on_choice)
 ##   card.open()
 ##
@@ -36,11 +37,21 @@ var window: UiWindow = null
 var body_label: Label = null
 var choice_box: VBoxContainer = null
 var footer_label: Label = null
+## Short "what is true here" rows under the body (a label in the material's accent, a value in its ink).
+var facts_box: VBoxContainer = null
+## What the last choice did: a recessed panel with a heading and a line or two.
+var notice_panel: PanelContainer = null
+var notice_title: Label = null
+var notice_text: Label = null
 var _scroll: ScrollContainer = null
 var _body_col: VBoxContainer = null
 var _spec: Dictionary = {}
 var _choice_buttons: Array[Button] = []
+var _choice_hints: Array[Label] = []
+var _choice_sig: String = ""
 var _built: bool = false
+var _fit_queued: bool = false
+var _fitting: bool = false
 
 
 func _init() -> void:
@@ -63,6 +74,7 @@ func _ensure_built() -> void:
 	window.configure({
 		realm_material = realm_material, max_size = MAX_SIZE, dock = UiWindow.DOCK_RIGHT,
 		scrim_alpha = SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Leave",
+		title_lines = 2, fit_height = true,
 	})
 	add_child(window)
 	window.close_requested.connect(_on_close_requested)
@@ -79,6 +91,7 @@ func _ensure_built() -> void:
 	_body_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body_col.add_theme_constant_override(&"separation", 12)
 	_scroll.add_child(_body_col)
+	_body_col.minimum_size_changed.connect(_queue_fit_body)
 
 	body_label = Label.new()
 	body_label.name = "Body"
@@ -87,6 +100,35 @@ func _ensure_built() -> void:
 	body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_body_col.add_child(body_label)
+
+	facts_box = VBoxContainer.new()
+	facts_box.name = "Facts"
+	facts_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	facts_box.add_theme_constant_override(&"separation", 8)
+	facts_box.visible = false
+	_body_col.add_child(facts_box)
+
+	notice_panel = PanelContainer.new()
+	notice_panel.name = "Notice"
+	notice_panel.theme_type_variation = &"InnerRecessPanel"
+	notice_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	notice_panel.visible = false
+	_body_col.add_child(notice_panel)
+	var notice_col := VBoxContainer.new()
+	notice_col.add_theme_constant_override(&"separation", 2)
+	notice_panel.add_child(notice_col)
+	notice_title = Label.new()
+	notice_title.name = "NoticeTitle"
+	notice_title.theme_type_variation = &"SectionLabel"
+	notice_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice_col.add_child(notice_title)
+	notice_text = Label.new()
+	notice_text.name = "NoticeText"
+	notice_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice_text.custom_minimum_size = Vector2(_inner_width() - 40.0, 0.0)
+	notice_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice_col.add_child(notice_text)
 
 	choice_box = VBoxContainer.new()
 	choice_box.name = "Choices"
@@ -127,11 +169,15 @@ func _apply_fonts() -> void:
 		body_label.add_theme_font_size_override(&"font_size", body_px)
 		body_label.custom_minimum_size = Vector2(_inner_width(), 0.0)
 	if footer_label != null:
-		footer_label.add_theme_font_size_override(&"font_size", Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_LABEL))
+		footer_label.add_theme_font_size_override(&"font_size", Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY))
 		footer_label.custom_minimum_size = Vector2(_inner_width(), 0.0)
+	if notice_text != null:
+		notice_text.add_theme_font_size_override(&"font_size", Metrics.font(BODY_FONT_DU - 1.0, text_scale, Metrics.FLOOR_BODY))
+		notice_title.add_theme_font_size_override(&"font_size", Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY))
 
 
-## spec: {title, subtitle, body, choices: [{id, text, enabled, hint}], footer, realm_material, theme_override, text_scale}
+## spec: {title, subtitle, body, facts: [{k, v}], notice: {title, text}, choices: [{id, text, enabled, hint}],
+## show_hints, footer, realm_material, theme_override, text_scale}
 func configure_card(spec: Dictionary) -> void:
 	_spec = spec.duplicate(true)
 	if spec.has("theme_override"):
@@ -151,27 +197,97 @@ func _apply_spec() -> void:
 	footer_label.text = String(_spec.get("footer", ""))
 	footer_label.visible = footer_label.text.strip_edges() != ""
 	_apply_fonts()
+	_rebuild_facts(_spec.get("facts", []) as Array)
+	var note: Dictionary = _spec.get("notice", {}) as Dictionary
+	notice_title.text = String(note.get("title", ""))
+	notice_title.visible = notice_title.text.strip_edges() != ""
+	notice_text.text = String(note.get("text", ""))
+	notice_text.visible = notice_text.text.strip_edges() != ""
+	notice_panel.visible = notice_title.visible or notice_text.visible
 	_rebuild_choices(_spec.get("choices", []) as Array)
+	_queue_fit_body()
+
+
+func _queue_fit_body() -> void:
+	if _fit_queued or _fitting or not is_inside_tree():
+		return
+	_fit_queued = true
+	_fit_body.call_deferred()
+
+
+## The card is as tall as what it says: the scrolling body takes the height its text needs, up to what is left
+## of MAX_SIZE once the title, the choices and the frame have theirs. Past that the body scrolls.
+func _fit_body() -> void:
+	_fit_queued = false
+	if _scroll == null or window == null or window.panel == null or not is_inside_tree():
+		return
+	_fitting = true
+	_scroll.custom_minimum_size.y = 0.0
+	var base := window.panel.get_combined_minimum_size().y
+	var need := _body_col.get_combined_minimum_size().y
+	var canvas := Metrics.canvas_size(get_viewport())
+	var cap := minf(MAX_SIZE.y, Metrics.safe_rect(canvas).size.y)
+	_scroll.custom_minimum_size.y = clampf(need, 0.0, maxf(0.0, cap - base))
+	_fitting = false
+
+
+func _rebuild_facts(facts: Array) -> void:
+	for ch in facts_box.get_children():
+		facts_box.remove_child(ch)
+		ch.queue_free()
+	var key_px := Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY)
+	var val_px := Metrics.font(BODY_FONT_DU - 1.0, text_scale, Metrics.FLOOR_BODY)
+	for f_v: Variant in facts:
+		if not (f_v is Dictionary):
+			continue
+		var f := f_v as Dictionary
+		var row := VBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 0)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var k := Label.new()
+		k.text = String(f.get("k", ""))
+		k.theme_type_variation = &"SectionLabel"
+		k.add_theme_font_size_override(&"font_size", key_px)
+		k.clip_text = true
+		k.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(k)
+		var v := Label.new()
+		v.text = String(f.get("v", ""))
+		v.add_theme_font_size_override(&"font_size", val_px)
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.custom_minimum_size = Vector2(_inner_width(), 0.0)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(v)
+		facts_box.add_child(row)
+	facts_box.visible = facts_box.get_child_count() > 0
 
 
 func _rebuild_choices(choices: Array) -> void:
-	for b: Button in _choice_buttons:
-		if is_instance_valid(b):
-			choice_box.remove_child(b)
-			b.queue_free()
+	var show_hints := bool(_spec.get("show_hints", false))
+	var sig := "h" if show_hints else "t"
+	var rows: Array[Dictionary] = []
+	for c_v: Variant in choices:
+		if c_v is Dictionary:
+			rows.append(c_v as Dictionary)
+			sig += "|" + String((c_v as Dictionary).get("id", ""))
+	# The same choices again (a refresh after an action): update them in place so focus and hover stay put.
+	if sig == _choice_sig and rows.size() == _choice_buttons.size():
+		for i in rows.size():
+			_fill_choice(_choice_buttons[i], _choice_hints[i] if i < _choice_hints.size() else null, rows[i])
+		return
+	_choice_sig = sig
+	for ch in choice_box.get_children():
+		choice_box.remove_child(ch)
+		ch.queue_free()
 	_choice_buttons.clear()
+	_choice_hints.clear()
 	var btn_px := Metrics.font(16.0, text_scale, Metrics.FLOOR_BODY)
 	var first := true
-	for c_v: Variant in choices:
-		if not (c_v is Dictionary):
-			continue
-		var c := c_v as Dictionary
+	for c: Dictionary in rows:
 		var id := String(c.get("id", ""))
 		var b := Button.new()
 		b.name = "Choice_%s" % (id if id != "" else str(_choice_buttons.size()))
-		b.text = String(c.get("text", id))
-		b.tooltip_text = String(c.get("hint", ""))
-		b.disabled = not bool(c.get("enabled", true))
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.custom_minimum_size = Vector2(0.0, 44.0)
 		b.clip_text = true
@@ -183,9 +299,46 @@ func _rebuild_choices(choices: Array) -> void:
 		first = false
 		b.set_meta(&"choice_id", id)
 		b.pressed.connect(_on_choice_pressed.bind(id))
-		choice_box.add_child(b)
+		var hint: Label = null
+		if show_hints:
+			var cell := VBoxContainer.new()
+			cell.name = "ChoiceRow_%d" % _choice_buttons.size()
+			cell.add_theme_constant_override(&"separation", 2)
+			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			choice_box.add_child(cell)
+			cell.add_child(b)
+			hint = Label.new()
+			hint.name = "Hint"
+			hint.theme_type_variation = &"SubtitleLabel"
+			hint.add_theme_font_size_override(&"font_size", Metrics.font(HINT_FONT_DU, text_scale, Metrics.FLOOR_BODY))
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			hint.custom_minimum_size = Vector2(_inner_width(), 0.0)
+			hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cell.add_child(hint)
+		else:
+			choice_box.add_child(b)
 		_choice_buttons.append(b)
+		_choice_hints.append(hint)
+		_fill_choice(b, hint, c)
 	choice_box.visible = not _choice_buttons.is_empty()
+
+
+func _fill_choice(b: Button, hint: Label, c: Dictionary) -> void:
+	if b == null or not is_instance_valid(b):
+		return
+	b.text = String(c.get("text", String(c.get("id", ""))))
+	b.tooltip_text = String(c.get("hint", ""))
+	b.disabled = not bool(c.get("enabled", true))
+	if hint != null and is_instance_valid(hint):
+		hint.text = String(c.get("hint", ""))
+		hint.visible = hint.text.strip_edges() != ""
+
+
+## The n-th choice button in the order given (null past the end).
+func choice_button_at(index: int) -> Button:
+	if index < 0 or index >= _choice_buttons.size():
+		return null
+	return _choice_buttons[index]
 
 
 func choice_button(id: String) -> Button:

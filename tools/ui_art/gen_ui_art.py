@@ -639,6 +639,34 @@ def gen_menu_gilt():
     put(img, band(dist, 3.2, 3.8), "gilt", 0.3, 0.9, sh=0)
     save("menu_gilt/card", img, margin=[C2, C2, C2, C2], content=[14, 12, 14, 12])
 
+    # the chosen card: the same cut, a heavier gilt moulding, a warm glow inside the rim, gilt studs in the corners
+    m = new_l(S2, S2)
+    poly(D(m), chamfer_pts(2, 2, S2 - 2, S2 - 2, 5))
+    dist = dist_in(m)
+    img = new_rgba(S2, S2)
+    img.alpha_composite(shadow(m, 2.2, (0.0, 1.0), 0.8, colour=(230, 170, 70)))
+    img.alpha_composite(solid(m, rgb("#2c0a0c"), 0.97))
+    glow_in = np.clip(1.0 - dist / 9.0, 0, 1) ** 2 * 0.36 * (dist > 0)
+    img.alpha_composite(solid(Image.fromarray((glow_in * 255).astype(np.uint8), "L"), rgb("#e6b25a"), 1.0))
+    put(img, band(dist, 0.0, 2.6), "gilt", 0.9, 1.25, sh=0)
+    put(img, band(dist, 4.0, 4.7), "gilt", 0.3, 1.0, sh=0)
+    studs = new_l(S2, S2)
+    for (sx, sy) in ((7.5, 7.5), (S2 - 7.5, 7.5), (7.5, S2 - 7.5), (S2 - 7.5, S2 - 7.5)):
+        poly(D(studs), [(sx, sy - 2.4), (sx + 2.4, sy), (sx, sy + 2.4), (sx - 2.4, sy)])
+    put(img, studs, "gilt", 0.8, 1.3, sh=0.6, sh_blur=0.6)
+    save("menu_gilt/card_selected", img, margin=[C2, C2, C2, C2], content=[14, 12, 14, 12])
+
+    # text link: a hairline gilt rule under the words, tapering at both ends; brighter with a glow when pointed at
+    for nm, strength, glow_a in (("link", 0.75, 0.0), ("link_hover", 1.25, 0.5)):
+        LW, LH = 64, 28
+        img = new_rgba(LW, LH)
+        if glow_a > 0:
+            img.alpha_composite(soft_wash(LW, LH, 20, 10, glow_a * 0.6, colour=(230, 188, 102)))
+        m = new_l(LW, LH)
+        poly(D(m), [(4, LH - 5.2), (14, LH - 5.9), (LW - 14, LH - 5.9), (LW - 4, LH - 5.2), (LW - 14, LH - 4.5), (14, LH - 4.5)])
+        put(img, m, "gilt", 0.3, strength, sh=0.8, sh_blur=0.7, sh_off=(0.0, 0.6))
+        save("menu_gilt/" + nm, img, margin=[16, 0, 16, 8], content=[6, 4, 6, 9])
+
     # pause arch: pointed crown, pointed foot; three-slice vertically at a fixed 400 du width
     W, TOP, MID, BOT = 400, 168, 48, 96
     H = TOP + MID + BOT
@@ -677,6 +705,17 @@ def gen_menu_gilt():
     gem(img, 200, 22, 5.0, "ruby")
     gem(img, 200, H - 22, 3.4, "sapphire")
     save("menu_gilt/arch", img, margin=[0, TOP, 0, BOT], period=MID, tile_x=False, content=[44, 150, 44, 84])
+    # the same arch for dark places (crypts, rot sites; UI_STYLE dark override): the gilt tarnished to cold
+    # silver-iron and the velvet gone to near black, the gems left burning
+    a = np.asarray(img).astype(np.float32)
+    lum = (a[..., 0] * 0.299 + a[..., 1] * 0.587 + a[..., 2] * 0.114)[..., None]
+    cold = lum * np.array([0.74, 0.80, 0.90], np.float32) * 0.82
+    rgbf = a[..., :3]
+    sat = (rgbf.max(axis=2) - rgbf.min(axis=2))[..., None] / 255.0
+    is_gem = ((sat > 0.55) & (lum > 60.0)).astype(np.float32)   # ruby and sapphire keep their colour
+    out_rgb = cold * (1.0 - is_gem) + rgbf * is_gem
+    dark = np.concatenate([np.clip(out_rgb, 0, 255), a[..., 3:4]], axis=2).astype(np.uint8)
+    save("menu_gilt/arch_dark", Image.fromarray(dark, "RGBA"), margin=[0, TOP, 0, BOT], period=MID, tile_x=False, content=[44, 150, 44, 84])
 
     # carved plaques (buttons)
     def plaque(name, fill, kind, glow=None, press=False):
@@ -1146,7 +1185,7 @@ def gen_manuscript():
     mbutton("button_pressed", rgb("#c8ba92"), SEPIA)
     mbutton("button_disabled", rgb("#cfc5a6"), rgb("#8a7c5c"))
     mbutton("button_primary", VERMILION, rgb("#e6bc66"))
-    mbutton("button_primary_hover", rgb("#d6452c"), rgb("#fff4cc"), glow=rgb("#ffd88a"))
+    mbutton("button_primary_hover", rgb("#c63a24"), rgb("#fff4cc"), glow=rgb("#ffd88a"))
 
     for nm, act in (("tab", False), ("tab_active", True)):
         w, h = 80, 36

@@ -26,6 +26,7 @@ func _init() -> void:
 	_test_all_13_skins_and_contrast()
 	_test_dark_rot_ground_and_goblin_scavenged()
 	_test_negative_contrast_control()
+	_test_kit_contrast()
 	_test_scaling_and_margins()
 	_test_resolve_skin_id()
 	_test_external_json_override()
@@ -280,6 +281,100 @@ func _test_negative_contrast_control() -> void:
 	# Known exact WCAG sanity: white on black == 21.0:1
 	var wb: float = SkinLib.contrast_ratio(Color.WHITE, Color.BLACK)
 	ok(absf(wb - 21.0) < 0.05, "WCAG white-on-black contrast == 21.0:1 (got %.2f)" % wb)
+
+
+## The mean colour of the middle of a kit stylebox's art (where its text sits), over `ground` where the art is clear.
+func _kit_fill(sb: StyleBox, ground: Color) -> Color:
+	if sb == null:
+		return ground
+	var tex: Texture2D = sb.get("texture") as Texture2D
+	if tex == null:
+		return ground
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return ground
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var r := 0.0
+	var g := 0.0
+	var b := 0.0
+	var n := 0
+	for y in range(int(h * 0.35), maxi(int(h * 0.35) + 1, int(h * 0.65))):
+		for x in range(int(w * 0.35), maxi(int(w * 0.35) + 1, int(w * 0.65))):
+			var px := img.get_pixel(x, y)
+			r += px.r * px.a + ground.r * (1.0 - px.a)
+			g += px.g * px.a + ground.g * (1.0 - px.a)
+			b += px.b * px.a + ground.b * (1.0 - px.a)
+			n += 1
+	return Color(r / n, g / n, b / n, 1.0) if n > 0 else ground
+
+
+## WCAG AA (4.5:1) for every text colour the kit's four realm-material themes set, against what it is drawn on:
+## the material's ground for labels, the art's own fill for buttons, tabs, fields, popups and panels.
+## Disabled text is reported, not gated (WCAG 1.4.3 exempts inactive controls).
+func _test_kit_contrast() -> void:
+	var KitArt: GDScript = load("res://ui/kit/ui_art.gd")
+	var pairs := 0
+	var worst := 99.0
+	var worst_what := ""
+	var bad: Array[String] = []
+	var disabled_low: Array[String] = []
+	for mat: String in KitArt.MATERIALS:
+		var th: Theme = KitArt.theme(mat, 1.0)
+		var ground: Color = th.get_meta("ground_color")
+		var rows: Array = []   # [what, ink, background]
+		for type: String in th.get_type_list():
+			if type == "TooltipLabel":
+				rows.append(["TooltipLabel", th.get_color("font_color", type), _kit_fill(th.get_stylebox("panel", "TooltipPanel"), ground)])
+				continue
+			if type == "PopupMenu":
+				var pf := _kit_fill(th.get_stylebox("panel", type), ground)
+				for c: String in ["font_color", "font_hover_color"]:
+					if th.has_color(c, type):
+						rows.append(["PopupMenu." + c, th.get_color(c, type), pf if c == "font_color" else _kit_fill(th.get_stylebox("hover", type), pf)])
+				continue
+			if type == "RichTextLabel" and th.has_color("default_color", type):
+				rows.append(["RichTextLabel.default_color", th.get_color("default_color", type), ground])
+			for pair: Array in [["font_color", "normal"], ["font_hover_color", "hover"], ["font_pressed_color", "pressed"],
+					["font_focus_color", "focus"], ["font_disabled_color", "disabled"], ["font_placeholder_color", "normal"]]:
+				if not th.has_color(String(pair[0]), type):
+					continue
+				var bg := ground
+				if th.has_stylebox(String(pair[1]), type):
+					bg = _kit_fill(th.get_stylebox(String(pair[1]), type), ground)
+				rows.append(["%s.%s" % [type, pair[0]], th.get_color(String(pair[0]), type), bg])
+		# Panels: body, muted and label ink on each dark panel the theme offers; the leaf (parchment) takes dark ink.
+		for pv: String in ["PanelContainer", "InnerRecessPanel", "CardPanel", "SelectedCardPanel", "LeafPanel"]:
+			if not th.has_stylebox("panel", pv):
+				continue
+			var fill := _kit_fill(th.get_stylebox("panel", pv), ground)
+			if fill.get_luminance() < 0.35:
+				rows.append(["%s body ink" % pv, th.get_color("font_color", "Label"), fill])
+				rows.append(["%s muted ink" % pv, th.get_color("font_color", "SubtitleLabel"), fill])
+				rows.append(["%s label ink" % pv, th.get_color("font_color", "SectionLabel"), fill])
+			else:
+				rows.append(["%s dark ink" % pv, Color("#2a1c10"), fill])
+		for row: Array in rows:
+			var ink: Color = row[1]
+			var bg: Color = row[2]
+			var shown := Color(ink.r * ink.a + bg.r * (1.0 - ink.a), ink.g * ink.a + bg.g * (1.0 - ink.a), ink.b * ink.a + bg.b * (1.0 - ink.a), 1.0)
+			var ratio: float = SkinLib.contrast_ratio(shown, bg)
+			var what := "%s %s" % [mat, String(row[0])]
+			if what.contains("disabled") or what.contains("placeholder"):
+				if ratio < 4.5:
+					disabled_low.append("%s %.2f" % [what, ratio])
+				continue
+			pairs += 1
+			if ratio < worst:
+				worst = ratio
+				worst_what = what
+			if ratio < 4.5:
+				bad.append("%s %.2f:1 (ink #%s on #%s)" % [what, ratio, shown.to_html(false), bg.to_html(false)])
+	ok(pairs >= 60, "kit contrast: %d text/background pairs measured across %d realm materials" % [pairs, KitArt.MATERIALS.size()])
+	ok(bad.is_empty(), "kit contrast: every pair >= 4.5:1 (worst %.2f:1 at %s; failing=%s)" % [worst, worst_what, str(bad)])
+	print("info kit contrast: inactive text under 4.5:1 (exempt, WCAG 1.4.3): %s" % str(disabled_low))
 
 
 func _test_scaling_and_margins() -> void:

@@ -368,6 +368,10 @@ func show_location_banner(location_title: String, subtitle: String = "", duratio
 	_location_duration = maxf(0.5, duration_s)
 	_location_timer = _location_duration
 	_location_banner.modulate.a = 1.0
+	# The place name and the target bar share one slot. A locked target keeps it; a bar that is only lingering
+	# after the last blow gives way to the news of arriving somewhere.
+	if not _target_locked:
+		_target_timer = 0.0
 	_sync_ambient_visibility()
 
 
@@ -382,7 +386,7 @@ func notify_district_change(district_name: String, chronicle: Object = null, in_
 	if clean_name == "" or clean_name == _last_district_name:
 		return false
 	_last_district_name = clean_name
-	var sub := "Beneath the Stones" if in_dungeon else _poetic_time_of_day(chronicle)
+	var sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(chronicle)
 	_last_banner_key = "%s|%s" % [clean_name, "dungeon" if in_dungeon else "surface"]
 	show_location_banner(clean_name, sub, LOCATION_BANNER_DURATION_S)
 	return true
@@ -801,11 +805,29 @@ func _resolve_parent_proximity_prompt(parent_scene: Node, player_pos: Vector3) -
 	return best_txt
 
 
-static func _poetic_time_of_day(chronicle: Object) -> String:
-	if chronicle == null or not chronicle.has_method(&"get_tick"):
-		return "Golden Afternoon"
-	var tick := int(chronicle.call(&"get_tick"))
-	var hour := (tick / 60) % 24
+## The banner's time of day comes from the sky the player is standing under: the scene's atmosphere rig
+## (`get_time_of_day_label()` or `get_hour()` when it has them, else the hour of the last snapshot it applied).
+## The Chronicle tick moves in whole days, so it is only the fallback for scenes with no rig.
+func _banner_time_of_day(chronicle: Object) -> String:
+	var scene := get_parent()
+	var rig: Variant = scene.get(&"atmosphere_rig") if scene != null else null
+	if rig is Object and is_instance_valid(rig):
+		var rig_o := rig as Object
+		if rig_o.has_method(&"get_time_of_day_label"):
+			var lbl := String(rig_o.call(&"get_time_of_day_label"))
+			if lbl.strip_edges() != "":
+				return lbl
+		if rig_o.has_method(&"get_hour"):
+			return time_of_day_for_hour(float(rig_o.call(&"get_hour")))
+		if rig_o.has_method(&"get_rig_telemetry"):
+			var tel: Variant = rig_o.call(&"get_rig_telemetry")
+			if tel is Dictionary and (tel as Dictionary).has("hour"):
+				return time_of_day_for_hour(float((tel as Dictionary)["hour"]) + float((tel as Dictionary).get("minute", 0)) / 60.0)
+	return _poetic_time_of_day(chronicle)
+
+
+static func time_of_day_for_hour(hour_f: float) -> String:
+	var hour := int(floor(fposmod(hour_f, 24.0)))
 	if hour >= 5 and hour <= 7:
 		return "Early Dawn"
 	if hour >= 8 and hour <= 11:
@@ -817,6 +839,13 @@ static func _poetic_time_of_day(chronicle: Object) -> String:
 	if hour >= 18 and hour <= 20:
 		return "Amber Dusk"
 	return "Starlit Night"
+
+
+static func _poetic_time_of_day(chronicle: Object) -> String:
+	if chronicle == null or not chronicle.has_method(&"get_tick"):
+		return "Golden Afternoon"
+	var tick := int(chronicle.call(&"get_tick"))
+	return time_of_day_for_hour(float((tick / 60) % 24))
 
 
 
@@ -1109,7 +1138,7 @@ func refresh(session: ValleySession, _world: ValleyWorld, _cam_label: String, in
 
 	# Trigger transient 3.5 s Location / Time-of-Day banner on arrival or transition
 	var loc_name := "Hollowbone Barrow" if in_dungeon else (_last_district_name if _last_district_name != "" else sname)
-	var loc_sub := "Beneath the Stones" if in_dungeon else _poetic_time_of_day(session.chronicle)
+	var loc_sub := "Beneath the Stones" if in_dungeon else _banner_time_of_day(session.chronicle)
 	var banner_key := "%s|%s" % [loc_name, "dungeon" if in_dungeon else "surface"]
 	if banner_key != _last_banner_key:
 		_last_banner_key = banner_key

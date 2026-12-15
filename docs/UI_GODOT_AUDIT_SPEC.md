@@ -581,3 +581,26 @@ section wins.
   at 4K they are magnified 1.2 times with mipmapped linear filtering.
 - **No import files for UI art:** the PNGs are loaded directly on a source checkout, and through the resource
   loader in an exported build, the same way `UiSkin.load_font` loads fonts.
+- **Interaction card (S26-S28 and the waystone):** one card, `game/ui/interaction_card.gd`, shown through
+  `InteractionCardPresenter`. 520 du wide, as tall as its contents up to 700 du (section 3.7 said 560; a station
+  with four facts, three choices and their hints is 670 du tall in the 1080p capture). Title on up to two lines.
+- **Card material:** `forge_iron` for stations, road encounters, wilderness sites and the waystone. The `hud_iron`
+  wash is see-through, so the contrast of body text on it depends on the sky behind; the plate does not.
+- **Waystone:** the interact key opens its card; the codex opens only from the card's "Read more in the codex".
+- **Card choices carry no number prefix** ("Execute Perfect Parry", not "1. Execute..."): the card has no number keys.
+- **Notice board:** rebuilt on the kit (manuscript). Writs on the left, the writ being read on the right; the
+  three-outcome ledger and the two-player slot readout are gone, and a settled writ says how it ended in one paragraph.
+- **Accuse is always allowed once a writ is open,** and is drawn as the main button only at 50% certainty or more.
+- **Long caption lines are shown in parts,** one line at a time, instead of being cut with an ellipsis. Above
+  text size 1.25 a line may wrap to two lines as before.
+- **A spoken caption always has a name:** from the caller, else from the cue ("bark_merchant" gives "Merchant"),
+  else "A voice". Sound captions in brackets have none.
+- **Region banner time of day** comes from the scene's atmosphere rig (the hour of the sky on screen); the
+  Chronicle tick is the fallback only where a scene has no rig.
+- **Pause in dark places:** the same arch, tarnished to cold iron (`menu_gilt/arch_dark`), chosen when the scene
+  reports it is underground.
+- **Words on a lit line** (hovered or focused text buttons, over the gilt glow) use the brightest ink on dark
+  materials and the rubric red on the page; the accent gold on the glow measured 2.88-4.48:1.
+- **World rules (Advanced):** rule names and descriptions are written for a player; the dotted keys show only
+  with "Expert: show rule keys".
+- **Worldline view** is a developer view: `debug_worldline`, live only with the developer-shortcut launch flag.

@@ -663,7 +663,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var hdr_row := HBoxContainer.new()
 	hdr_row.add_theme_constant_override(&"separation", 8)
 	top_vb.add_child(hdr_row)
-	var year_lbl := _make_label("WATCH MODE — Year 0", 15, Color("#ece4d4"))
+	var year_lbl := _make_label("Year 0", 18, Color("#ece4d4"))
 	hdr_row.add_child(year_lbl)
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -675,36 +675,42 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 		mb.text = String(MAP_MODE_LABELS[m])
 		mb.toggle_mode = true
 		mb.button_pressed = (m == map_mode)
-		mb.add_theme_font_size_override(&"font_size", 12)
+		mb.add_theme_font_size_override(&"font_size", 14)
 		hdr_row.add_child(mb)
 		mode_btns[m] = mb
 
+	var summary_lbl := _make_label("", 14, Color("#c7bca7"))
+	summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	summary_lbl.clip_text = true
+	summary_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	top_vb.add_child(summary_lbl)
 	var ctrl_row := HBoxContainer.new()
 	ctrl_row.add_theme_constant_override(&"separation", 6)
 	top_vb.add_child(ctrl_row)
-	var summary_lbl := _make_label("", 11, Color("#c7bca7"))
-	summary_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ctrl_row.add_child(summary_lbl)
+	var pass_lbl := _make_label("Let time pass", 14, Color("#d4b47a"))
+	pass_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ctrl_row.add_child(pass_lbl)
 
 	var pause_btn := Button.new()
-	pause_btn.text = "Paused" if paused else "Playing"
+	pause_btn.text = "Time: Stopped" if paused else "Time: Running"
 	pause_btn.toggle_mode = true
 	pause_btn.button_pressed = not paused
-	pause_btn.add_theme_font_size_override(&"font_size", 12)
+	pause_btn.add_theme_font_size_override(&"font_size", 14)
 	ctrl_row.add_child(pause_btn)
 
 	var step_btns := {}
 	for yr_step: int in [1, 5, 10]:
 		var sb := Button.new()
-		sb.text = "+%dy" % yr_step
-		sb.add_theme_font_size_override(&"font_size", 12)
+		sb.text = "+%d year%s" % [yr_step, "" if yr_step == 1 else "s"]
+		sb.tooltip_text = "Let %d year%s pass." % [yr_step, "" if yr_step == 1 else "s"]
+		sb.add_theme_font_size_override(&"font_size", 14)
 		ctrl_row.add_child(sb)
 		step_btns[yr_step] = sb
 
 	var jump_btn: Button = null
 	if on_jump_in is Callable and (on_jump_in as Callable).is_valid():
 		jump_btn = Button.new()
-		jump_btn.text = "Jump In Now"
+		jump_btn.text = "Begin Here"
 		jump_btn.theme_type_variation = &"PrimaryButton"
 		jump_btn.pressed.connect(func() -> void:
 			(on_jump_in as Callable).call()
@@ -751,7 +757,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	var legend_vb := VBoxContainer.new()
 	legend_vb.add_theme_constant_override(&"separation", 3)
 	legend_panel.add_child(legend_vb)
-	legend_vb.add_child(_make_label("LIVING REALMS & BORDERS", 11, Color("#d4b47a")))
+	legend_vb.add_child(_make_label("Realms", 11, Color("#d4b47a")))
 	var legend_list := VBoxContainer.new()
 	legend_list.add_theme_constant_override(&"separation", 2)
 	legend_vb.add_child(legend_list)
@@ -765,7 +771,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 	cards_outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cards_outer.add_theme_constant_override(&"separation", 6)
 	cards_panel.add_child(cards_outer)
-	cards_outer.add_child(_make_label("RECENT EVENTS AND THEIR CAUSES", 11, Color("#d4b47a")))
+	cards_outer.add_child(_make_label("What has happened, and why", 11, Color("#d4b47a")))
 	var cards_scroll := ScrollContainer.new()
 	cards_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cards_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -814,7 +820,7 @@ func build_watch_ui(parent: Control, comparison := {}, opts := {}) -> Dictionary
 		)
 	pause_btn.toggled.connect(func(playing: bool) -> void:
 		paused = not playing
-		pause_btn.text = "Playing" if playing else "Paused"
+		pause_btn.text = "Time: Running" if playing else "Time: Stopped"
 	)
 	for yr_step: int in [1, 5, 10]:
 		(step_btns[yr_step] as Button).pressed.connect(func() -> void:
@@ -838,14 +844,8 @@ func refresh_watch_ui(handle: Dictionary) -> void:
 		(mode_btns[m] as Button).button_pressed = (int(m) == map_mode)
 
 	var summ: Dictionary = ch.get_summary()
-	(handle["year_label"] as Label).text = "WATCH MODE — Year %d (%s)  [%s]" % [
-		int(ch.get_year()),
-		MenuFormat.format_date_short(String(ch.get_date()), int(ch.get_tick())),
-		String(MAP_MODE_LABELS[map_mode]),
-	]
-	(handle["summary_label"] as Label).text = "%s  |  Seed %d  |  Pop %s  |  %d Realms  |  %d Settlements  |  %d Events" % [
-		active_preset_id,
-		int(ch.get_seed()),
+	(handle["year_label"] as Label).text = "The realm in year %d" % int(ch.get_year())
+	(handle["summary_label"] as Label).text = "%s souls · %d realms · %d settlements · %d things have happened" % [
 		MenuFormat.format_int_commas(int(summ.get("population", 0))),
 		int(summ.get("realms", 0)),
 		int(summ.get("settlements", 0)),
@@ -874,13 +874,18 @@ func refresh_watch_ui(handle: Dictionary) -> void:
 		sw.color = Color(rd["color"])
 		sw.custom_minimum_size = Vector2(11, 11)
 		row.add_child(sw)
-		var txt := "%s — %d towns, pop %s (%s)" % [
+		var txt := "%s: %d towns, %s souls" % [
 			MenuFormat.capitalize_first(String(rd["name"])),
 			int(rd["settlements"]),
 			MenuFormat.format_int_commas(int(rd["population"])),
-			String(rd["leader_name"]),
 		]
-		row.add_child(_make_label(txt, 11, Color("#ece4d4")))
+		var leg := _make_label(txt, 14, Color("#ece4d4"))
+		leg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		leg.clip_text = true
+		leg.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		leg.tooltip_text = txt
+		leg.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(leg)
 		legend_list.add_child(row)
 
 	var draw_cache: Dictionary = handle["draw_cache"]
@@ -925,12 +930,12 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 6)
 	vb.add_child(top)
-	top.add_child(_make_pill(String(card.get("tag_label", "Event")).to_upper(), accent.darkened(0.50), Color("#fff5e6")))
+	top.add_child(_make_pill(String(card.get("tag_label", "Event")).capitalize(), accent.darkened(0.50), Color("#fff5e6")))
 	top.add_child(_make_label(String(card.get("date", "")), 11, Color("#c7bca7")))
 	var place_s := String(card.get("place_name", ""))
 	var biome_s := String(card.get("biome", "")).replace("_", " ").capitalize()
 	if not place_s.is_empty():
-		top.add_child(_make_label("@ %s (%s)" % [place_s, biome_s], 11, Color("#d4b47a")))
+		top.add_child(_make_label("at %s, %s" % [place_s, biome_s.to_lower()], 11, Color("#d4b47a")))
 
 	vb.add_child(_make_label(String(card.get("headline", "")), 12, Color("#ece4d4"), true))
 
@@ -938,7 +943,7 @@ func _build_event_card_widget(card: Dictionary) -> PanelContainer:
 	if why_lines.size() >= 2:
 		vb.add_child(_make_label("Cause: " + String(why_lines[1]), 11, Color("#a9d0b4"), true))
 	elif why_lines.size() == 1:
-		vb.add_child(_make_label("Root Chronicle event", 11, Color("#b5aa98"), true))
+		vb.add_child(_make_label("Nothing before it brought this on.", 11, Color("#b5aa98"), true))
 
 	return pnl
 
@@ -1089,7 +1094,7 @@ static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	p.add_theme_stylebox_override(&"panel", _recess_box(8.0, 3.0, _pill_tint(bg)))
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 12)
+	l.add_theme_font_size_override(&"font_size", 14)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p
@@ -1098,7 +1103,7 @@ static func _make_pill(txt: String, bg: Color, fg: Color) -> PanelContainer:
 static func _make_label(txt: String, sz: int, col: Color, wrap := false) -> Label:
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", maxi(16 if wrap else 12, sz))
+	l.add_theme_font_size_override(&"font_size", maxi(16 if wrap else 14, sz))
 	l.add_theme_color_override(&"font_color", col)
 	if wrap:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

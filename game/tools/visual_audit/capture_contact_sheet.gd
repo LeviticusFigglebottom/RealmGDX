@@ -25,6 +25,7 @@ var _hour := -1
 var _cam_local := Transform3D.IDENTITY
 var _cam_local_saved := false
 var _extras := false
+var _extras_ui_only := false
 var _turn: Array[String] = []
 
 
@@ -37,6 +38,9 @@ func _initialize() -> void:
 				_only.append(s)
 		elif a == "extras=1":
 			_extras = true
+		elif a == "extras=ui":   # the UI surfaces only (x10 hub pages .. x26), without the world walk
+			_extras = true
+			_extras_ui_only = true
 		elif a.begins_with("turn="):
 			for s in a.substr(5).split(",", false):
 				_turn.append(s)
@@ -269,9 +273,18 @@ func _valley_shots() -> void:
 		await _save("02a_pause_column")
 		pm.call("_show_settings_view", true, false)
 		await _seconds(0.5)
-		# The valley pause menu has ONE settings view (no tabs) at baseline: b-e are the same view, scrolled if it scrolls.
-		for part: String in ["02b_pause_settings_graphics", "02c_pause_settings_audio", "02d_pause_settings_controls", "02e_pause_settings_gameplay"]:
-			await _save(part)
+		# One shot per settings tab when the pause menu's settings is the tabbed window (res://ui/settings_window.gd);
+		# a build whose settings is a single view gets the same view four times, as the baseline did.
+		var sw: Variant = pm.call("settings_window") if pm.has_method("settings_window") else null
+		for part: Array in [["02b_pause_settings_graphics", "display"], ["02c_pause_settings_audio", "audio"],
+				["02d_pause_settings_controls", "controls"], ["02e_pause_settings_gameplay", "gameplay"],
+				["02f_pause_settings_accessibility", "accessibility"]]:
+			if sw != null and sw.has_method("select_tab"):
+				sw.call("select_tab", String(part[1]))
+				await _frames(4)
+			elif String(part[1]) == "accessibility":
+				continue
+			await _save(String(part[0]))
 		pm.call("_show_settings_view", false, false)
 		await _close_everything()
 
@@ -487,6 +500,15 @@ func _first_person_combat_shot(c: Vector3) -> void:
 
 # ---------------------------------------------------------------- extras (surface list evidence, not part of the 12)
 
+func _first_id(system: Variant, lister: String) -> String:
+	if system == null or not (system is Object) or not (system as Object).has_method(lister):
+		return ""
+	var rows: Variant = (system as Object).call(lister)
+	if rows is Array and not (rows as Array).is_empty() and (rows as Array)[0] is Dictionary:
+		return String(((rows as Array)[0] as Dictionary).get("id", ""))
+	return ""
+
+
 func _extra_shots() -> void:
 	await _set_hour(12)
 	await _place(0.0, 7.0, Vector2(0.0, -6.0))
@@ -507,19 +529,30 @@ func _extra_shots() -> void:
 		await _save(String(c[0]))
 		_lv.call(String(c[2]))
 		await _frames(6)
-	_lv.call("action_interact_waystone", "", true)
+	# The waystone, as the interact key opens it (the first one the hub lists).
+	var hub: Variant = _lv.get("pillar_hub")
+	var ws_id := _first_id(hub, "list_waystones")
+	var wr: Variant = _lv.call("action_interact_waystone", ws_id, false)
 	await _seconds(0.6)
 	await _save("x23_waystone")
+	_note("extra x23_waystone (%s) -> ok=%s" % [ws_id, str((wr as Dictionary).get("ok", false)) if wr is Dictionary else str(wr)])
+	if hub != null and hub.has_method("close_card"):
+		hub.call("close_card")
 	_lv.call("action_close_codex")
-	for st: Array in [["x24_station", "action_open_activity_station", "action_close_activity_station", "smithy"],
-			["x25_road_encounter", "action_open_road_encounter", "action_close_road_encounter", "salt_caravan"],
-			["x26_wilderness_site", "action_open_wilderness_site", "action_close_wilderness_site", "herbalist_glade"]]:
-		var r: Variant = _lv.call(String(st[1]), String(st[3]))
+	await _frames(6)
+	# Stations, road encounters and wilderness sites are named by the systems themselves (ids differ per build).
+	for st: Array in [["x24_station", "action_open_activity_station", "action_close_activity_station", "activity_stations", "list_stations"],
+			["x25_road_encounter", "action_open_road_encounter", "action_close_road_encounter", "road_encounters", "list_encounters"],
+			["x26_wilderness_site", "action_open_wilderness_site", "action_close_wilderness_site", "wilderness_sites", "list_sites"]]:
+		var sid := _first_id(_lv.get(String(st[3])), String(st[4]))
+		var r: Variant = _lv.call(String(st[1]), sid)
 		await _seconds(0.6)
 		await _save(String(st[0]))
-		_note("extra %s -> %s" % [st[0], str(r).left(160)])
+		_note("extra %s (%s) -> %s" % [st[0], sid, str(r).left(160)])
 		_lv.call(String(st[2]))
 		await _frames(6)
+	if _extras_ui_only:
+		return
 	# first person
 	_pc().call("set_view", &"fp")
 	await _seconds(0.8)

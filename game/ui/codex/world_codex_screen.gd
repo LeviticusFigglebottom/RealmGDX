@@ -297,7 +297,7 @@ func _ensure_ui() -> void:
 	_slot_tag_lbl = Label.new()
 	_slot_tag_lbl.theme_type_variation = "SectionLabel"
 	_slot_tag_lbl.clip_text = true
-	_slot_tag_lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	_slot_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	_slot_tag_lbl.text = "REALM: LIVING WORLD · SLOT 0"
 	hdr_left.add_child(_slot_tag_lbl)
 
@@ -311,7 +311,7 @@ func _ensure_ui() -> void:
 	_subtitle_lbl = Label.new()
 	_subtitle_lbl.theme_type_variation = "SubtitleLabel"
 	_subtitle_lbl.clip_text = true
-	_subtitle_lbl.add_theme_font_size_override("font_size", 11 if compact_inset_mode else 13)
+	_subtitle_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
 	_subtitle_lbl.text = "Six-Chapter Field Compendium aggregated live from canonical world systems."
 	hdr_left.add_child(_subtitle_lbl)
 
@@ -329,7 +329,7 @@ func _ensure_ui() -> void:
 
 		var skin_lbl := Label.new()
 		skin_lbl.theme_type_variation = "SectionLabel"
-		skin_lbl.add_theme_font_size_override("font_size", 10)
+		skin_lbl.add_theme_font_size_override("font_size", 12)
 		skin_lbl.text = "SKIN:"
 		skin_row.add_child(skin_lbl)
 
@@ -346,14 +346,14 @@ func _ensure_ui() -> void:
 
 	_overall_tag_lbl = Label.new()
 	_overall_tag_lbl.theme_type_variation = "SectionLabel"
-	_overall_tag_lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	_overall_tag_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	_overall_tag_lbl.text = "CHAPTER MASTERY" if compact_inset_mode else "COMPENDIUM"
 	_overall_tag_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prog_top.add_child(_overall_tag_lbl)
 
 	_overall_pct_lbl = Label.new()
 	_overall_pct_lbl.theme_type_variation = "SectionLabel"
-	_overall_pct_lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	_overall_pct_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	_overall_pct_lbl.text = "0 / 0 (0.0%)"
 	prog_top.add_child(_overall_pct_lbl)
 
@@ -393,7 +393,7 @@ func _ensure_ui() -> void:
 
 	_chapter_pct_lbl = Label.new()
 	_chapter_pct_lbl.theme_type_variation = "SectionLabel"
-	_chapter_pct_lbl.add_theme_font_size_override("font_size", 10)
+	_chapter_pct_lbl.add_theme_font_size_override("font_size", 12)
 	_chapter_pct_lbl.text = "0 / 0 (0.0%)"
 	_chapter_prog_row.add_child(_chapter_pct_lbl)
 
@@ -409,7 +409,7 @@ func _ensure_ui() -> void:
 	_inset_summary_lbl = Label.new()
 	_inset_summary_lbl.theme_type_variation = "SectionLabel"
 	_inset_summary_lbl.clip_text = true
-	_inset_summary_lbl.add_theme_font_size_override("font_size", 9)
+	_inset_summary_lbl.add_theme_font_size_override("font_size", 12)
 	_inset_summary_lbl.visible = compact_inset_mode
 	_root_vbox.add_child(_inset_summary_lbl)
 
@@ -477,7 +477,7 @@ func _ensure_ui() -> void:
 	_index_count_lbl = Label.new()
 	_index_count_lbl.theme_type_variation = "SectionLabel"
 	_index_count_lbl.clip_text = true
-	_index_count_lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	_index_count_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	_index_count_lbl.text = "INDEX · 0 ENTRIES"
 	idx_outer_v.add_child(_index_count_lbl)
 
@@ -553,7 +553,7 @@ func _ensure_ui() -> void:
 	_detail_sub_lbl.theme_type_variation = "SubtitleLabel"
 	_detail_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_detail_sub_lbl.add_theme_font_size_override("font_size", 11 if compact_inset_mode else 13)
+	_detail_sub_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
 	hero_meta.add_child(_detail_sub_lbl)
 
 	var act_row := HBoxContainer.new()
@@ -591,7 +591,7 @@ func _ensure_ui() -> void:
 	_blazon_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_blazon_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_blazon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_blazon_lbl.add_theme_font_size_override("font_size", 11 if compact_inset_mode else 13)
+	_blazon_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
 	_blazon_banner.add_child(_blazon_lbl)
 
 	var det_sep := HSeparator.new()
@@ -610,7 +610,7 @@ func _ensure_ui() -> void:
 	# Field Notes Section
 	_notes_header_lbl = Label.new()
 	_notes_header_lbl.theme_type_variation = "SectionLabel"
-	_notes_header_lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	_notes_header_lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	_notes_header_lbl.text = "ILLUMINATED FIELD NOTES"
 	_detail_vbox.add_child(_notes_header_lbl)
 
@@ -621,7 +621,7 @@ func _ensure_ui() -> void:
 	_notes_rtl.scroll_active = true
 	_notes_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_notes_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_notes_rtl.add_theme_font_size_override("normal_font_size", 11 if compact_inset_mode else 14)
+	_notes_rtl.add_theme_font_size_override("normal_font_size", 12 if compact_inset_mode else 14)
 	_detail_vbox.add_child(_notes_rtl)
 
 
@@ -650,11 +650,11 @@ func _make_compact_btn_sb(is_primary: bool, pad_x: int = 8, pad_y: int = 4) -> S
 	return sb
 
 
-func _style_chrome_button(btn: Button, is_primary: bool, font_px: int = 10, pad_x: int = 8, pad_y: int = 4) -> void:
+func _style_chrome_button(btn: Button, is_primary: bool, font_px: int = 12, pad_x: int = 8, pad_y: int = 4) -> void:
 	var sb := _make_compact_btn_sb(is_primary, pad_x, pad_y)
 	var ink: Color = _active_spec.get("ink_color", Color.html("#221912"))
 	var fg := _best_contrast_ink(sb.bg_color) if is_primary else _best_contrast_for_ground(ink, sb.bg_color)
-	btn.add_theme_font_size_override("font_size", font_px)
+	btn.add_theme_font_size_override("font_size", maxi(font_px, 12))
 	btn.add_theme_color_override("font_color", fg)
 	btn.add_theme_color_override("font_hover_color", fg)
 	btn.add_theme_color_override("font_focus_color", fg)
@@ -841,7 +841,7 @@ func _refresh_sub_pills() -> void:
 
 	var lbl := Label.new()
 	lbl.theme_type_variation = "SectionLabel"
-	lbl.add_theme_font_size_override("font_size", 10)
+	lbl.add_theme_font_size_override("font_size", 12)
 	_sub_pills_box.add_child(lbl)
 
 	if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE:
@@ -1087,7 +1087,7 @@ func _rebuild_index_list() -> void:
 			btn.text = "%s%s (%d)" % [prefix, title, tcnt]
 		else:
 			btn.text = "%s%s [%s]" % [prefix, title, badge] if badge != "" else (prefix + title)
-		btn.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 11)
+		btn.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 
 		var sb := StyleBoxFlat.new()
 		sb.set_corner_radius_all(2)
@@ -1130,7 +1130,7 @@ func _rebuild_index_list() -> void:
 		var more_lbl := Label.new()
 		more_lbl.theme_type_variation = "SubtitleLabel"
 		more_lbl.text = "+ %d more matching entries (refine search or filter pills)" % (_visible_entries.size() - shown.size())
-		more_lbl.add_theme_font_size_override("font_size", 11)
+		more_lbl.add_theme_font_size_override("font_size", 12)
 		_index_vbox.add_child(more_lbl)
 
 
@@ -1426,7 +1426,7 @@ func _add_badge(text_val: String, bg_col: Color) -> void:
 	var lbl := Label.new()
 	lbl.theme_type_variation = "SectionLabel"
 	lbl.text = text_val
-	lbl.add_theme_font_size_override("font_size", 9 if compact_inset_mode else 10)
+	lbl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	lbl.add_theme_color_override("font_color", fg)
 	pc.add_child(lbl)
 	_detail_badges_row.add_child(pc)
@@ -1457,7 +1457,7 @@ func _add_fact_cell(k_text: String, v_text: String, ground: Color, ink: Color, m
 	kl.theme_type_variation = "SectionLabel"
 	kl.text = k_text
 	kl.clip_text = true
-	kl.add_theme_font_size_override("font_size", 8 if compact_inset_mode else 9)
+	kl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 12)
 	var k_fg := _ensure_readable_muted(ink, sb.bg_color)
 	kl.add_theme_color_override("font_color", k_fg)
 	v.add_child(kl)
@@ -1466,7 +1466,7 @@ func _add_fact_cell(k_text: String, v_text: String, ground: Color, ink: Color, m
 	vl.text = v_text
 	vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vl.add_theme_font_size_override("font_size", 11 if compact_inset_mode else 13)
+	vl.add_theme_font_size_override("font_size", 12 if compact_inset_mode else 13)
 	var v_fg := _best_contrast_for_ground(ink, sb.bg_color)
 	vl.add_theme_color_override("font_color", v_fg)
 	v.add_child(vl)

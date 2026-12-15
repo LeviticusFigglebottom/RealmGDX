@@ -194,7 +194,7 @@ static func outline_label(lbl: Control, size_px: int = 4) -> void:
 
 ## Theme for one realm material. Carries the same type variations as UiSkin.build_theme (TitleLabel,
 ## SubtitleLabel, SectionLabel, PrimaryButton, FlatChoiceButton, InnerRecessPanel) plus TabButton,
-## TabButtonActive, LeafPanel and CardPanel, so a screen built against a culture skin can wear a realm material.
+## TabButtonActive, TextLinkButton, LeafPanel, CardPanel and SelectedCardPanel, so a screen built against a culture skin can wear a realm material.
 static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	var mat := material if PALETTES.has(material) else "menu_gilt"
 	var ts := Metrics.text_scale(text_scale)
@@ -238,6 +238,9 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	th.set_stylebox("panel", "InnerRecessPanel", slice(String(p["recess"])))
 	th.set_type_variation("CardPanel", "PanelContainer")
 	th.set_stylebox("panel", "CardPanel", slice("menu_gilt/card") if mat == "menu_gilt" else slice(String(p["recess"])))
+	# The chosen card of a set (a realm, a saved journey, an origin): heavier moulding, lit from inside.
+	th.set_type_variation("SelectedCardPanel", "PanelContainer")
+	th.set_stylebox("panel", "SelectedCardPanel", slice("menu_gilt/card_selected") if mat == "menu_gilt" else slice(String(p["recess"])))
 	th.set_type_variation("LeafPanel", "PanelContainer")
 	th.set_stylebox("panel", "LeafPanel", slice("manuscript/leaf" if mat == "manuscript" else "menu_gilt/leaf"))
 
@@ -278,13 +281,19 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	_button_set(th, "Button", bp, "", label, btn_px, btn_ink, muted)
 	th.set_type_variation("PrimaryButton", "Button")
 	_button_set(th, "PrimaryButton", bp, "_primary", label, btn_px, p["primary_ink"], muted)
+	if not has(bp + "_primary_pressed"):   # the pressed art is the plain button's, so its ink is too
+		th.set_color("font_pressed_color", "PrimaryButton", btn_ink)
+		th.set_color("font_hover_pressed_color", "PrimaryButton", btn_ink)
+	# Words on the lit line (the gilt glow behind a hovered or focused text button): the brightest ink on the
+	# dark materials, the rubric red on the page. Measured by ui/tests/test_ui_skin.gd (kit contrast).
+	var lit_ink: Color = accent_c if mat == "manuscript" else (p["primary_ink"] as Color)
 	# Menu line: text only; the chosen line carries a glow (gilt) or an underline rule.
 	th.set_type_variation("FlatChoiceButton", "Button")
 	th.set_font("font", "FlatChoiceButton", title)
 	th.set_font_size("font_size", "FlatChoiceButton", Metrics.font(22, ts))
 	th.set_color("font_color", "FlatChoiceButton", ink_c)
 	for c: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		th.set_color(c, "FlatChoiceButton", accent_c)
+		th.set_color(c, "FlatChoiceButton", lit_ink)
 	th.set_color("font_disabled_color", "FlatChoiceButton", Color(muted.r, muted.g, muted.b, 0.6))
 	var glow := slice("menu_gilt/line_glow", {content = Vector4(18, 6, 18, 6)})
 	var empty := StyleBoxEmpty.new()
@@ -297,6 +306,22 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	th.set_stylebox("hover", "FlatChoiceButton", glow)
 	th.set_stylebox("focus", "FlatChoiceButton", glow)
 	th.set_stylebox("pressed", "FlatChoiceButton", glow)
+
+	# Text link: small words over a hairline rule, for the quiet entries beside a screen's main buttons.
+	th.set_type_variation("TextLinkButton", "Button")
+	th.set_font("font", "TextLinkButton", title)
+	th.set_font_size("font_size", "TextLinkButton", Metrics.font(18, ts))
+	th.set_color("font_color", "TextLinkButton", ink_c)
+	for c: String in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		th.set_color(c, "TextLinkButton", lit_ink)
+	th.set_color("font_disabled_color", "TextLinkButton", Color(muted.r, muted.g, muted.b, 0.6))
+	var link_n := slice("menu_gilt/link")
+	var link_h := slice("menu_gilt/link_hover")
+	th.set_stylebox("normal", "TextLinkButton", link_n)
+	th.set_stylebox("disabled", "TextLinkButton", link_n)
+	th.set_stylebox("hover", "TextLinkButton", link_h)
+	th.set_stylebox("focus", "TextLinkButton", link_h)
+	th.set_stylebox("pressed", "TextLinkButton", link_h)
 
 	# Tabs: cloth pennants (gilt), forged tabs (forge), page tabs (manuscript).
 	var tp := String(p["tab"])
@@ -361,7 +386,7 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 		th.set_color("font_hover_color", cls, accent_c)
 		th.set_color("font_pressed_color", cls, ink_c)
 		th.set_color("font_hover_pressed_color", cls, accent_c)
-		th.set_color("font_focus_color", cls, accent_c)
+		th.set_color("font_focus_color", cls, lit_ink)   # focus draws the lit line behind the words
 		for st: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 			th.set_stylebox(st, cls, StyleBoxEmpty.new())
 		th.set_stylebox("focus", cls, slice("menu_gilt/line_glow"))

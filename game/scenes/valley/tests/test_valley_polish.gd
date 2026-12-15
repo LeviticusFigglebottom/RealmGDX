@@ -365,12 +365,18 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	# - H toggles hints; F1 burns granary; E interacts!
 	sc._unhandled_input(_make_key_event("W", false, false))
 	var plain_w_ignored := not sc.hud.is_any_overlay_open()
+	# The worldline view and the deed keys are developer shortcuts (docs/UI_GODOT_AUDIT_SPEC.md section 7): a player's
+	# Shift+W opens nothing; with the developer-shortcut launch flag it opens the worldline window.
+	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("W", true, false))
-	var shift_w_opened := sc.hud._wl_modal.visible and (not orch.screens_host.input_enabled) and (not sc.player_ctrl.input_enabled)
+	plain_w_ignored = plain_w_ignored and not sc.hud.is_any_overlay_open()
+	sc._dev_shortcuts = true
+	sc._unhandled_input(_make_key_event("W", true, false))
+	var shift_w_opened: bool = sc.hud._wl_modal != null and sc.hud._wl_modal.visible and (not orch.screens_host.input_enabled) and (not sc.player_ctrl.input_enabled)
 	sc._unhandled_input(_make_key_event("F8", false, false))
 	var f8_closed := (not sc.hud.is_any_overlay_open()) and orch.screens_host.input_enabled and sc.player_ctrl.input_enabled
 	sc._unhandled_input(_make_key_event("B", false, false))
-	var b_opened := sc.hud._book_modal.visible
+	var b_opened: bool = sc.hud._book_modal != null and sc.hud._book_modal.visible
 	sc.pause_menu._unhandled_input(_make_action_event(&"pause"))
 	var esc_closed_book := (not sc.hud.is_any_overlay_open()) and (not sc.pause_menu.visible) and sc.player_ctrl.input_enabled
 	var hints_before := sc.hud.show_hints
