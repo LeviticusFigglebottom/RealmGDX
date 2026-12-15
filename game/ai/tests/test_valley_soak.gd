@@ -2,8 +2,13 @@ extends SceneTree
 ## AI track gate: five minutes of the real LivingValley running its own _process, with a fight in it. The hero stands
 ## in the square while the day passes, walks into the bandit camp and trades blows, goes on to the wolf den, then
 ## runs for the leash and comes home. Zero script errors, never more than one caption, nothing left behind.
+## In the fight the hero takes turns: he swings, he holds his guard up, he raises it at the last moment of an enemy
+## wind-up (a parry) and he dodges through a swing. The enemy's blows are swept against his own body, so those are
+## answered by his real block, parry window and dodge i-frames; SOAK-08 counts each.
 ##   Godot --headless --path game --script res://ai/tests/test_valley_soak.gd            (5 game minutes, time x5)
+##   Godot --headless --path game --script res://ai/tests/test_valley_soak.gd -- x1      (5 real minutes, no window)
 ##   Godot --path game --script res://ai/tests/test_valley_soak.gd -- real              (windowed, 5 real minutes)
+## The parry and the dodge are timed to a tenth of a second, so SOAK-08 is only judged at real speed (x1 or real).
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
 const _Log := preload("res://ai/tests/ai_test_log.gd")
@@ -35,7 +40,8 @@ func _settle(n := 3) -> void:
 
 
 func _run() -> void:
-	var real := "real" in OS.get_cmdline_user_args()
+	var windowed := "real" in OS.get_cmdline_user_args()
+	var real := windowed or "x1" in OS.get_cmdline_user_args()
 	var log_sink: Logger = _Log.new()
 	OS.add_logger(log_sink)
 	await _settle(2)
@@ -74,6 +80,11 @@ func _run() -> void:
 	var swing_t := 0.0
 	var peak_drawn := 0
 	var combat_after_leash := true
+	var mode := ""
+	var guard_up := false
+	var dodge_cd := 0.0
+	var dodges_started := 0
+	var hero: RigActor = lv.player_actor
 	ce.connect(&"enemy_attack_resolved", func(ev: Dictionary) -> void:
 		results[String(ev.get("result", "?"))] = int(results.get(String(ev.get("result", "?")), 0)) + 1
 )
@@ -120,27 +131,62 @@ func _run() -> void:
 							at = a.pos + Vector3(2.0, 0.0, 2.0)
 							break
 					lv.world.teleport_player(lv.player_actor, Vector3(at.x, lv.world.ground_y_at(at.x, at.z) + 0.4, at.z))
-		# In a fight the hero swings at the nearest enemy every 1.3 s.
+		# In a fight the hero takes four-second turns: swinging, parrying, dodging, holding his guard.
+		var want_guard := false
 		if phase == "bandits" or phase == "wolves":
-			swing_t -= dt
-			if swing_t <= 0.0:
-				swing_t = 1.3
-				var pp: Vector3 = lv.player_actor.global_position
-				var best := INF
-				var best_pos := Vector3.ZERO
-				for f: Dictionary in (ce.get(&"_fighters") as Array) + (ce.get(&"_wolves") as Array):
-					if bool(f["alive"]) and String(f["kind"]) != "duelist":
-						var dd := (f["pos"] as Vector3).distance_to(pp)
-						if dd < best:
-							best = dd
-							best_pos = f["pos"]
-				if best < 30.0:
-					var to := best_pos - pp
-					lv.player_actor.face_yaw = atan2(to.x, to.z)
-					var res: Dictionary = lv.action_perform_melee_swing(false)
-					swings += 1
-					if bool(res.get("hit", false)) or int(res.get("hits", 0)) > 0:
-						hits_dealt += 1
+			mode = ["swing", "parry", "dodge", "swing", "block", "dodge", "swing", "parry"][int(t / 4.0) % 8]
+			var pp: Vector3 = hero.global_position
+			var best := INF
+			var best_pos := Vector3.ZERO
+			var threat_left := INF          # seconds until the nearest wind-up aimed at him lands
+			var threat_pos := Vector3.ZERO
+			var threat_live := false        # somebody is in wind-up or mid-swing at him
+			for f: Dictionary in (ce.get(&"_fighters") as Array) + (ce.get(&"_wolves") as Array):
+				if not bool(f["alive"]) or String(f["kind"]) == "duelist":
+					continue
+				var fp: Vector3 = f["pos"]
+				var dd := fp.distance_to(pp)
+				if dd < best:
+					best = dd
+					best_pos = fp
+				var fst := String(f["state"])
+				if dd < 4.5 and fst in ["windup", "active"] and String(f.get("attack_token", "melee")) != "ranged":
+					threat_live = true
+					var left := 0.0 if fst == "active" else maxf(0.0, float(f.get("windup_sec", 0.5)) - float(f.get("windup_clock", f.get("state_t", 0.0))))
+					if left < threat_left:
+						threat_left = left
+						threat_pos = fp
+			var face_at := threat_pos if threat_live else best_pos
+			if best < 30.0:
+				var to := face_at - pp
+				hero.face_yaw = atan2(to.x, to.z)
+			dodge_cd -= dt
+			match mode:
+				"swing":
+					swing_t -= dt
+					if swing_t <= 0.0 and best < 30.0:
+						swing_t = 1.0
+						var res: Dictionary = lv.action_perform_melee_swing(false)
+						swings += 1
+						if bool(res.get("hit", false)) or int(res.get("hits", 0)) > 0:
+							hits_dealt += 1
+				"block":
+					want_guard = best < 6.0
+				"parry":
+					# Up in the last instant of the wind-up, down again when the swing is over.
+					want_guard = threat_live and threat_left <= 0.05
+				"dodge":
+					if threat_live and threat_left <= 0.08 and dodge_cd <= 0.0:
+						# Into and past the attacker, through the swing: the i-frames have to do the work.
+						var into := (threat_pos - pp)
+						into.y = 0.0
+						var side := (into.normalized() + Vector3(into.z, 0.0, -into.x).normalized() * 0.45).normalized() if into.length() > 0.05 else Vector3.RIGHT
+						if hero.dodge(side):
+							dodges_started += 1
+							dodge_cd = 0.9
+		if want_guard != guard_up and not hero.is_down():
+			guard_up = want_guard
+			hero._set_block(guard_up, &"")
 		# What every frame must hold.
 		if strip != null:
 			peak_captions = maxi(peak_captions, int(strip.call(&"visible_caption_count")))
@@ -176,6 +222,14 @@ func _run() -> void:
 	_gate("SOAK-04", not combat_after_leash, "Running 80 m from the den ends combat", "in_combat_after_leash=%s" % str(combat_after_leash))
 	_gate("SOAK-05", strip != null and peak_captions <= 1 and d.gate.shown >= 1, "Never more than one caption on screen in any frame",
 		"peak=%d shown=%d dropped=%d caption_strip=%s" % [peak_captions, d.gate.shown, d.gate.dropped, "present" if strip != null else "missing"])
+	var sr: Dictionary = ce.get(&"swing_results")
+	var n_block := int(sr.get("blocked", 0)) + int(sr.get("guard_broken", 0))
+	var n_parry := int(sr.get("parry", 0))
+	var n_dodge := int(sr.get("dodged", 0))
+	_gate("SOAK-08", (n_block >= 1 and n_parry >= 1 and n_dodge >= 1) or not real,
+		"The hero's own block, parry and dodge answered swept enemy swings" + ("" if real else " (counted only: timing needs real speed)"),
+		"blocked=%d (guard broken %d) parried=%d dodged=%d hit=%d swept_blows=%d dodges_started=%d" % [
+			int(sr.get("blocked", 0)), int(sr.get("guard_broken", 0)), n_parry, n_dodge, int(sr.get("hit", 0)), int(ce.get(&"swept_blows")), dodges_started])
 	_gate("SOAK-06", walked > 0 and peak_drawn > 0 and peak_drawn <= 60, "Residents walked their routines and the AI drew at most 60 meshes",
 		"walking_samples=%d peak_drawn_meshes=%d" % [walked, peak_drawn])
 

@@ -311,6 +311,74 @@ func _run() -> void:
 			await _free_cam(walker.pos + wf * 4.5 + Vector3(1.0, 1.6, 0.0), walker.pos + Vector3(0, 1.0, 0), 55.0)
 			await _save("road_1000_%s" % walker.type)
 
+	if _want("wagon"):
+		# The four-wheel wagon behind its pair, and whoever is on foot nearest to it.
+		await _set_hour(10.0)
+		var wg: RoadTraffic.Group = null
+		for g: RoadTraffic.Group in d.traffic.groups:
+			if g.wagon:
+				wg = g
+		if wg != null:
+			var wfw := Vector3(sin(wg.yaw), 0.0, cos(wg.yaw))
+			var hp3 := wg.pos + wfw * 16.0
+			await _place(hp3.x, hp3.z, Vector2(wg.pos.x, wg.pos.z))
+			await _seconds(2.0)
+			wfw = Vector3(sin(wg.yaw), 0.0, cos(wg.yaw))
+			var wside := Vector3(wfw.z, 0.0, -wfw.x)
+			await _free_cam(wg.pos + wfw * 5.0 + wside * 5.5 + Vector3(0, 2.0, 0), wg.pos - wfw * 2.2 + Vector3(0, 1.0, 0), 55.0)
+			await _save("road_1000_wagon_and_pair")
+			await _free_cam(wg.pos - wfw * 3.2 + wside * 3.6 + Vector3(0, 1.1, 0), wg.pos - wfw * 3.0 + Vector3(0, 0.8, 0), 50.0)
+			await _save("road_1000_wagon_wheels_close")
+			_note("wagon on %s: mules=%d people=%d drawn=%s" % [wg.road, wg.mules, wg.people, str(wg.drawn)])
+		else:
+			_note("no wagon group")
+
+	if _want("stop"):
+		# Travellers who have stopped at a wayside vignette.
+		await _set_hour(13.0)
+		var halted: RoadTraffic.Group = null
+		var endt := Time.get_ticks_msec() + 45000
+		while Time.get_ticks_msec() < endt and halted == null:
+			await _seconds(0.5)
+			for g: RoadTraffic.Group in d.traffic.groups:
+				if g.stop_i >= 0 and g.stop_t > 1.0 and g.stop_dwell - g.stop_t > 12.0:
+					halted = g
+					break
+			if halted == null:
+				# Nobody has reached one yet: let the road run on.
+				for _k in 40:
+					d.traffic.tick(0.25, [])
+		if halted != null:
+			var hf := Vector3(sin(halted.yaw), 0.0, cos(halted.yaw))
+			var hp4 := halted.pos + hf * 12.0 + Vector3(hf.z, 0.0, -hf.x) * 6.0
+			await _place(hp4.x, hp4.z, Vector2(halted.pos.x, halted.pos.z))
+			await _seconds(1.5)
+			await _free_cam(halted.pos + hf * 4.0 + Vector3(hf.z, 0.0, -hf.x) * 4.0 + Vector3(0, 1.7, 0), halted.pos + Vector3(0, 0.9, 0), 55.0)
+			var kind_s := String((((d.traffic.stops[halted.road] as Array)[halted.stop_i]) as Dictionary)["kind"]) if halted.stop_i >= 0 else "wayside"
+			await _save("road_1300_travellers_stopped_at_%s" % kind_s)
+		else:
+			_note("no group stopped at a vignette in 45 s")
+
+	for sp_name: String in ["boar", "fox", "crow", "rabbit"]:
+		if not _want(sp_name) and not _want("beasts"):
+			continue
+		await _set_hour(8.0)
+		var an := d.wildlife.nearest(sp_name, Vector3(0, 0, 0))
+		if an == null:
+			_note("no %s in this valley" % sp_name)
+			continue
+		var far := 26.0 if sp_name in ["boar", "fox"] else 14.0
+		await _place(an.pos.x + far, an.pos.y + far * 0.3, an.pos)
+		await _seconds(2.5)
+		var close := 3.4 if sp_name in ["boar", "fox"] else 1.6
+		await _free_cam(_g(an.pos.x + close, an.pos.y + close * 0.55, 0.75 if sp_name in ["boar", "fox"] else 0.4), _g(an.pos.x, an.pos.y, 0.35 if sp_name in ["boar", "fox"] else 0.15), 40.0)
+		await _save("wildlife_0800_%s" % sp_name)
+		_note("%s: state=%d frame=%s head_down=%s" % [sp_name, an.state, WildlifeHerds.frame_of(an), str(an.head_down)])
+		# A few seconds on: the same animals, to see them step.
+		await _seconds(4.0)
+		await _free_cam(_g(an.pos.x + close * 1.5, an.pos.y + close * 0.8, 1.1 if sp_name in ["boar", "fox"] else 0.5), _g(an.pos.x, an.pos.y, 0.3), 46.0)
+		await _save("wildlife_0800_%s_b" % sp_name)
+
 	if _want("deer"):
 		await _set_hour(8.0)
 		var deer := d.wildlife.nearest("deer", Vector3(60, 0, -90))
@@ -397,6 +465,52 @@ func _combat_shots() -> void:
 				await _save("combat_bandit_windup_%s" % String(f.get("attack_id", "attack")))
 				break
 	_note("combat: alert_seen=%s windup_seen=%s in_combat=%s" % [str(saved_alert), str(saved_windup), str(ce.call("is_player_in_combat"))])
+	# Mid-fight: the hero stands his ground with his guard up, swings between their blows, and the camera stands off
+	# to the side so the outlaw kit on all three can be read.
+	var hero := _actor() as RigActor
+	var shots := 0
+	var swing_cd := 0.0
+	end = Time.get_ticks_msec() + 30000
+	var last := Time.get_ticks_msec()
+	while Time.get_ticks_msec() < end and shots < 3:
+		await process_frame
+		var dtm := float(Time.get_ticks_msec() - last) / 1000.0
+		last = Time.get_ticks_msec()
+		var near: Dictionary = {}
+		var nd := INF
+		var centre := hero.global_position
+		var alive := 0
+		for f: Dictionary in (ce.get("_fighters") as Array):
+			if String(f["kind"]) != "bandit" or not bool(f["alive"]):
+				continue
+			alive += 1
+			centre += f["pos"] as Vector3
+			var dd := (f["pos"] as Vector3).distance_to(hero.global_position)
+			if dd < nd:
+				nd = dd
+				near = f
+		if near.is_empty():
+			break
+		centre /= float(alive + 1)
+		var to := (near["pos"] as Vector3) - hero.global_position
+		hero.face_yaw = atan2(to.x, to.z)
+		swing_cd -= dtm
+		var threat := String(near["state"]) in ["windup", "active"]
+		if threat:
+			hero._set_block(true, &"")
+		else:
+			hero._set_block(false, &"")
+			if swing_cd <= 0.0 and nd < 2.4:
+				swing_cd = 1.6
+				_lv.call("action_perform_melee_swing", false)
+		if threat and nd < 3.0 and float(near.get("windup_clock", 0.0)) >= float(near["windup_sec"]) * 0.7 and swing_cd < 1.0:
+			var across := Vector3(to.z, 0.0, -to.x).normalized()
+			await _free_cam(centre + across * (5.2 + float(shots)) + Vector3(0, 1.7 + 0.5 * float(shots), 0), centre + Vector3(0, 1.0, 0), 55.0)
+			await _save("combat_bandit_camp_midfight_%d" % (shots + 1))
+			shots += 1
+			swing_cd = 2.2
+	hero._set_block(false, &"")
+	_note("combat: midfight_shots=%d swing_results=%s bandit_kits=%s" % [shots, str(ce.get("swing_results")), str((ce.get("_fighters") as Array).map(func(f: Dictionary) -> String: return String(f.get("gear_kit", "?"))))])
 	# The wolves: circle and lunge.
 	var den := Vector2(108.0, 136.0)
 	await _place(den.x - 12.0, den.y - 10.0, den)

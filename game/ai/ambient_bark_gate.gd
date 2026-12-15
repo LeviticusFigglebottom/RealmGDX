@@ -27,6 +27,7 @@ var caption_life_s := 4.5
 var overhead_labels := true
 var label_radius_m := 6.0
 var labels_shown := 0
+var _label: Label3D = null      # the over-head line that is up now (at most one; a strip caption takes it down)
 
 var world_seed := 1
 var now_s := 0.0
@@ -90,7 +91,20 @@ func unbind() -> void:
 	_strip = null
 
 
+## True while an over-head line is up.
+func label_visible() -> bool:
+	return _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion()
+
+
+## One line on screen: whatever goes to the strip takes the over-head line down.
+func _drop_label() -> void:
+	if _label != null and is_instance_valid(_label) and not _label.is_queued_for_deletion():
+		_label.queue_free()
+	_label = null
+
+
 func _on_any_caption(_record: Dictionary) -> void:
+	_drop_label()
 	# A caption from anywhere (a shop, the combat feel line) starts the ambient gap too.
 	_last_caption_end_s = maxf(_last_caption_end_s, now_s + caption_life_s)
 
@@ -178,8 +192,10 @@ func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
 	if overhead:
 		# Parented to the speaker's own rig, so it walks with them and leaves with them.
 		labels_shown += 1
-		BarkLabel.spawn(head_v as Node3D, Vector3(0.0, float(opts.get("head_height", 1.7)), 0.0), line, caption_life_s, 20, sp.hash())
+		_drop_label()
+		_label = BarkLabel.spawn(head_v as Node3D, Vector3(0.0, float(opts.get("head_height", 1.7)), 0.0), line, caption_life_s, 20, sp.hash())
 		return true
+	_drop_label()
 	if _strip != null and is_instance_valid(_strip) and _strip.has_method(&"push_caption"):
 		var cue: StringName = opts.get("cue", &"bark_ambient")
 		if priority > PRIORITY_BARK and _strip.has_method(&"clear_captions"):
