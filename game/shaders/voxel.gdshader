@@ -16,6 +16,7 @@ uniform float sway_hang_root = 0.95; // VoxelPalette sway of hanging strands (th
 uniform float sky_occlusion = 1.0;   // 0 = off: COLOR.a is the baked sky openness (VoxelVolume.bake_sky)
 uniform float sky_floor = 0.28;      // fill left in fully enclosed spots (light scattered in from the sides)
 uniform float translucency = 1.0;    // light passing through leaves toward the viewer (0 = off)
+uniform float albedo_gain = 1.0;     // overworld: the valley rig lights far harder than the hamlet set, so its voxels sit darker
 uniform float conditions = 1.0;      // 0 = off: ignore the simulated wetness
 uniform sampler3D wetness_grid : filter_linear, repeat_disable;
 uniform vec3 grid_origin;            // world position of the grid's (0,0,0) corner
@@ -103,7 +104,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 alb = COLOR.rgb;
+	vec3 alb = COLOR.rgb * albedo_gain;
 	float rough = 0.92;
 	float spec = 0.25;
 	if (conditions > 0.5) {

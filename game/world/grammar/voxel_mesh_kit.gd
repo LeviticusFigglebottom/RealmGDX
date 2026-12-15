@@ -263,16 +263,14 @@ class Batch:
 		var ai: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		var tv := xf * av
 		var tn: PackedVector3Array = Transform3D(xf.basis, Vector3.ZERO) * an
+		# UV2 is the voxel centre (x, z): it takes the same turn about Y and the same shift, as one 2D transform.
 		var u2 := PackedVector2Array()
-		u2.resize(cnt)
-		if au2 != null and not xf.basis.is_equal_approx(Basis.IDENTITY):
-			for i in cnt:
-				u2[i] = Vector2(tv[i].x, tv[i].z)
-		elif au2 != null:
-			var src: PackedVector2Array = au2
-			var off := Vector2(xf.origin.x, xf.origin.z)
-			for i in cnt:
-				u2[i] = src[i] + off
+		if au2 != null:
+			var bx := xf.basis.x
+			var bz := xf.basis.z
+			u2 = Transform2D(Vector2(bx.x, bx.z), Vector2(bz.x, bz.z), Vector2(xf.origin.x, xf.origin.z)) * (au2 as PackedVector2Array)
+		else:
+			u2.resize(cnt)
 		var base := gv.size() if glow else v.size()
 		var idx := ai.duplicate()
 		if base != 0:

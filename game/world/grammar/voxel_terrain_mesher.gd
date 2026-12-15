@@ -9,6 +9,7 @@ extends RefCounted
 
 const F := preload("res://world/grammar/voxel_terrain_field.gd")
 const AO_LEVEL: Array[float] = [0.52, 0.70, 0.86, 1.0]
+const TONE := 0.85               # terrain albedo scale: flats face the sun and sky squarely, so they need a darker base
 const KIND_STONE := 2.0
 const KIND_SOIL := 6.0
 const KIND_MUD := 9.0
@@ -58,7 +59,7 @@ static func ensure_tables() -> void:
 	for m: int in RAMPS:
 		var ramp: Array = RAMPS[m]
 		for s in 4:
-			top[m * 4 + s] = Color(String(ramp[s])).srgb_to_linear()
+			top[m * 4 + s] = Color(String(ramp[s])).srgb_to_linear() * Color(TONE, TONE, TONE, 1.0)
 		var k := KIND_GRASS
 		var c := 0
 		match m:
@@ -75,10 +76,10 @@ static func ensure_tables() -> void:
 		cls[m] = c
 	var st := PackedColorArray()
 	for hx in STRATA:
-		st.append(Color(hx).srgb_to_linear())
+		st.append(Color(hx).srgb_to_linear() * Color(0.8, 0.8, 0.8, 1.0))
 	var ea := PackedColorArray()
 	for hx in EARTH:
-		ea.append(Color(hx).srgb_to_linear())
+		ea.append(Color(hx).srgb_to_linear() * Color(0.8, 0.8, 0.8, 1.0))
 	_strata = st
 	_earth = ea
 	_kind = kind

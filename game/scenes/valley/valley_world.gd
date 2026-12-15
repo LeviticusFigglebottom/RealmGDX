@@ -96,6 +96,10 @@ var foliage_stats: Dictionary = {}
 ## line (`-- terrain_mode=organic`), then `default_terrain_mode` (the host pref row sets this).
 static var default_terrain_mode := "voxel"
 var terrain_mode := "voxel"
+## world.town_mode: "voxel" (default; needs voxel terrain) or "pbr" (the batched box architecture). Same
+## resolution order as terrain_mode (`opts.town_mode`, `-- town_mode=pbr`, `default_town_mode`).
+static var default_town_mode := "voxel"
+var town_mode := "voxel"
 var overworld: _VoxelOverworldT = null
 
 ## Legacy Compatibility Fields (preserved 100% for LivingValley, Stations, Waystones & Tests)
@@ -237,6 +241,8 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	terrain_mode = resolve_terrain_mode(opts)
 	landscape = _LandscapeBuilderT.new()
 	landscape.terrain_mode = terrain_mode
+	town_mode = resolve_town_mode(opts) if terrain_mode == "voxel" else "pbr"
+	landscape.town_mode = town_mode
 	landscape.prepare(world_seed_val, biome_id)
 	water_level = _LandscapeBuilderT.WATER_LEVEL
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
@@ -418,6 +424,17 @@ static func resolve_terrain_mode(opts: Dictionary = {}) -> String:
 			mode = a.substr(15)
 	mode = String(opts.get("terrain_mode", mode))
 	return "organic" if mode == "organic" else "voxel"
+
+
+static func resolve_town_mode(opts: Dictionary = {}) -> String:
+	var mode := default_town_mode
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("town_mode="):
+			mode = a.substr(10)
+		elif a.begins_with("--town-mode="):
+			mode = a.substr(12)
+	mode = String(opts.get("town_mode", mode))
+	return "pbr" if mode == "pbr" else "voxel"
 
 
 ## Camera positions the voxel overworld switches detail around: one per local player (never a singleton).

@@ -78,7 +78,7 @@
     {
       "id": "10", "slug": "deepwood_shrine_tower", "title": "Deepwood, shrine and ruined watchtower",
       "scene": "res://scenes/valley/living_valley.tscn",
-      "frame": "On a forest trail with the wayside shrine near and the watchtower ruin behind, golden daylight.",
+      "frame": "On the Deepwood trail looking along it: milestone behind, the fallen-tree detour ahead, the standing stones beyond, golden daylight. (Redefined by the World track: the wayside shrine is on the east highroad and the watchtower ruin 180 m south-west, so no frame holds both, and the road-vignette spacing rule leaves no room for a second shrine on this trail.)",
       "criteria": "Layered tree canopies, stepped cliffs and trails, clean distance haze.",
       "gates": ["ground_confetti", "VOXEL_WORLD_OVERHAUL_SPEC"]
     },
