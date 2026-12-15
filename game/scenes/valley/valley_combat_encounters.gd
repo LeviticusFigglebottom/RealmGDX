@@ -33,8 +33,6 @@ const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const AI_TICK_RADIUS_M := 95.0
 const BANDIT_AGGRO_RADIUS_M := 22.0
 const WOLF_AGGRO_RADIUS_M := 18.0
-const STAG_SPRINT_FLEE_RADIUS_M := 16.0
-const STAG_WALK_FLEE_RADIUS_M := 9.0
 const SPAR_YIELD_HP_RATIO := 0.15
 const HIT_COLLIDER_LAYER := 1 | (1 << 4)
 const MAX_ACTIVE_ENEMY_ARROWS := 12
@@ -98,9 +96,7 @@ var _last_hit_target_id: String = ""
 var _last_hit_event: Dictionary = {}
 var _torn_down: bool = false
 
-## AI track: enemy rules from data/ai/combat_enemies.json (game/ai/combat_brain.gd). `legacy_brains = true` runs the
-## old hard-coded fighters and wolves instead.
-var legacy_brains := false
+## AI track: enemy rules from data/ai/combat_enemies.json (game/ai/combat_brain.gd).
 var _brain: CombatBrain = null
 var _tokens: CombatBrain.TokenPool = null        # the bandits' and Ser Aldric's pool for the local target
 var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the pack
@@ -1184,7 +1180,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
 			target["state"] = "staggered"
-			target["stagger_t"] = 0.95 if (legacy_brains or _brain == null) else maxf(0.95, _brain.stagger_min_s())
+			target["stagger_t"] = maxf(0.95, _brain.stagger_min_s()) if _brain != null else 0.95
 			target["blocking"] = false
 			staggered = true
 
@@ -1463,7 +1459,7 @@ const _ATTACK_WIDE_HALF_ARC_DEG := 85.0
 ## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
 ## so a player who leaves by waystone or at a sprint still drops out of combat when the leash runs out.
 func _brain_still_busy(f: Dictionary) -> bool:
-	if legacy_brains or _brain == null:
+	if _brain == null:
 		return false
 	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
 
@@ -1583,8 +1579,8 @@ func _tick_humanoid_fighter(
 	player_blocking: bool,
 	player_parry_window: bool
 ) -> Dictionary:
-	if legacy_brains or _brain == null:
-		return _tick_humanoid_fighter_legacy(f, dt, player_pos, player_blocking, player_parry_window)
+	if _brain == null:
+		return {}
 	_brain_init(f)
 	if not bool(f.get("present", true)):
 		return {}
@@ -1871,8 +1867,8 @@ func _tick_wolf(
 	player_blocking: bool,
 	player_parry_window: bool
 ) -> Dictionary:
-	if legacy_brains or _brain == null:
-		return _tick_wolf_legacy(w, dt, player_pos, player_blocking, player_parry_window)
+	if _brain == null:
+		return {}
 	_brain_init(w)
 	var id := String(w["id"])
 	var pos: Vector3 = w["pos"] as Vector3
@@ -2098,148 +2094,6 @@ func _wolf_pack_break_off() -> void:
 		o["darting"] = ""
 
 
-## The old hard-coded fighter (kept behind `legacy_brains` until the AI gates pass).
-func _tick_humanoid_fighter_legacy(
-	f: Dictionary,
-	dt: float,
-	player_pos: Vector3,
-	player_blocking: bool,
-	player_parry_window: bool
-) -> Dictionary:
-	var pos: Vector3 = f["pos"] as Vector3
-	var dist := _flat_dist(pos, player_pos)
-	var state := String(f["state"])
-	var kind := String(f["kind"])
-	var event_out: Dictionary = {}
-
-	# Auto-aggro hostile bandits within 22 m
-	if kind == "bandit" and not bool(f["aggro"]) and dist <= BANDIT_AGGRO_RADIUS_M:
-		f["aggro"] = true
-		_alert_bandit_camp()
-
-	var engaged := (kind == "duelist" and bool(f["spar_active"])) or (kind == "bandit" and bool(f["aggro"]))
-	var move_speed_actual := 0.0
-	f["cooldown_t"] = maxf(0.0, float(f["cooldown_t"]) - dt)
-	f["state_t"] = float(f["state_t"]) + dt
-
-	if state == "staggered":
-		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
-		f["blocking"] = false
-		if float(f["stagger_t"]) <= 0.0:
-			f["state"] = "chase" if engaged else "idle"
-			f["state_t"] = 0.0
-	elif state == "yielded":
-		f["blocking"] = false
-		if float(f["state_t"]) >= 3.5:
-			f["state"] = "idle"
-			f["state_t"] = 0.0
-	elif engaged:
-		var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-		var yaw_to_p := atan2(to_p.x, to_p.z) if to_p.length_squared() > 1e-5 else float(f["yaw"])
-		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
-
-		var is_ranged := bool(f.get("ranged", false))
-		var reach := float(f["reach_m"])
-
-		if state == "windup":
-			f["blocking"] = false
-			if float(f["state_t"]) >= float(f["windup_sec"]):
-				f["state"] = "active"
-				f["state_t"] = 0.0
-				f["attack_connected"] = false
-				if is_ranged:
-					_fire_marksman_arrow(f, player_pos)
-					f["attack_connected"] = true
-				elif f.get("trail") is WeaponTrailVfx:
-					(f["trail"] as WeaponTrailVfx).begin_swing()
-		elif state == "active":
-			if not bool(f["attack_connected"]) and not is_ranged and dist <= reach + 0.45:
-				f["attack_connected"] = true
-				if player_blocking or player_parry_window:
-					event_out = try_player_block_or_parry(
-						float(f["attack_damage"]),
-						float(f["attack_poise"]),
-						player_parry_window,
-						String(f["id"]),
-						player_pos + Vector3(0.0, 1.25, 0.0)
-					)
-				else:
-					event_out = {
-						"result": "hit",
-						"attacker_id": String(f["id"]),
-						"attacker_name": String(f["display_name"]),
-						"player_damage": float(f["attack_damage"]),
-						"hit_pos": player_pos + Vector3(0.0, 1.15, 0.0),
-					}
-				enemy_attack_resolved.emit(event_out)
-			if float(f["state_t"]) >= float(f["active_sec"]):
-				if String(f["state"]) == "active":
-					f["state"] = "recover"
-					f["state_t"] = 0.0
-				if f.get("trail") is WeaponTrailVfx:
-					(f["trail"] as WeaponTrailVfx).end_swing()
-		elif state == "recover":
-			if float(f["state_t"]) >= float(f["recover_sec"]):
-				f["state"] = "chase"
-				f["state_t"] = 0.0
-				f["cooldown_t"] = 0.65 if kind == "duelist" else 0.85
-		else:
-			# Chase, flank, block, or initiate telegraphed attack
-			if is_ranged:
-				if dist < 9.5 and to_p.length_squared() > 1e-4:
-					var back := -to_p.normalized()
-					pos += back * float(f["move_speed"]) * 0.72 * dt
-					move_speed_actual = float(f["move_speed"]) * 0.72
-				elif dist > 20.0 and to_p.length_squared() > 1e-4:
-					var fwd := to_p.normalized()
-					pos += fwd * float(f["move_speed"]) * 0.85 * dt
-					move_speed_actual = float(f["move_speed"]) * 0.85
-				if dist <= reach and float(f["cooldown_t"]) <= 0.0:
-					f["state"] = "windup"
-					f["state_t"] = 0.0
-			else:
-				var desired := reach * 0.82
-				if dist > desired and to_p.length_squared() > 1e-4:
-					var fwd := to_p.normalized()
-					pos += fwd * float(f["move_speed"]) * dt
-					move_speed_actual = float(f["move_speed"])
-				elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
-					f["blocking"] = true
-				if dist <= reach and float(f["cooldown_t"]) <= 0.0:
-					f["blocking"] = false
-					f["state"] = "windup"
-					f["state_t"] = 0.0
-	else:
-		# Unengaged patrol for bandits or calm ready posture for Ser Aldric
-		f["blocking"] = false
-		var ppts: Array = f["patrol_points"] as Array
-		if kind == "bandit" and ppts.size() >= 2:
-			var pidx := int(f["patrol_idx"]) % ppts.size()
-			var tgt_p: Vector3 = ppts[pidx] as Vector3
-			var to_wp := Vector3(tgt_p.x - pos.x, 0.0, tgt_p.z - pos.z)
-			if to_wp.length() < 0.85:
-				f["patrol_idx"] = (pidx + 1) % ppts.size()
-			else:
-				var d_wp := to_wp.normalized()
-				pos += d_wp * (float(f["move_speed"]) * 0.52) * dt
-				f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(d_wp.x, d_wp.z), 5.5 * dt)
-				move_speed_actual = float(f["move_speed"]) * 0.52
-		elif kind == "duelist":
-			var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-			if to_p.length() <= 10.0 and to_p.length() > 0.1:
-				f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(to_p.x, to_p.z), 4.0 * dt)
-
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
-	f["pos"] = pos
-	var n3: Node3D = f.get("node", null) as Node3D
-	if n3 != null and is_instance_valid(n3):
-		n3.position = pos
-		n3.rotation.y = float(f["yaw"])
-
-	_animate_humanoid_fighter(f, dt, move_speed_actual)
-	return event_out
-
-
 func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> void:
 	var rig: Node3D = f.get("rig", null) as Node3D
 	var anim: RigAnimator = f.get("anim", null) as RigAnimator
@@ -2266,7 +2120,7 @@ func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> voi
 	if st == "windup" and not ranged_now:
 		var windup := maxf(0.1, float(f["windup_sec"]))
 		var u0 := clampf(st_t / windup, 0.0, 1.0)
-		var k := u0 * u0 * (3.0 - 2.0 * u0) if (legacy_brains or _brain == null) else _brain.pose_weight(st_t, windup)
+		var k := _brain.pose_weight(st_t, windup) if _brain != null else u0
 		match aid:
 			"sweep":
 				# Axe drawn far back to the right, body coiled: a wide flat cut is coming.
@@ -2402,120 +2256,14 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 			op.free()
 
 
-## The old homing wolf (kept behind `legacy_brains` until the AI gates pass).
-func _tick_wolf_legacy(
-	w: Dictionary,
-	dt: float,
-	player_pos: Vector3,
-	player_blocking: bool,
-	player_parry_window: bool
-) -> Dictionary:
-	var pos: Vector3 = w["pos"] as Vector3
-	var dist := _flat_dist(pos, player_pos)
-	var event_out: Dictionary = {}
-
-	if not bool(w["aggro"]) and dist <= WOLF_AGGRO_RADIUS_M:
-		w["aggro"] = true
-		_alert_wolf_pack()
-
-	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
-	w["state_t"] = float(w["state_t"]) + dt
-	var state := String(w["state"])
-	var move_spd := 0.0
-
-	if state == "staggered":
-		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
-		if float(w["stagger_t"]) <= 0.0:
-			w["state"] = "chase" if bool(w["aggro"]) else "patrol"
-			w["state_t"] = 0.0
-	elif bool(w["aggro"]):
-		var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-		var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3.FORWARD
-		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(dir_p.x, dir_p.z), 9.0 * dt)
-
-		if state == "windup":
-			if float(w["state_t"]) >= float(w["windup_sec"]):
-				w["state"] = "active"
-				w["state_t"] = 0.0
-				w["attack_connected"] = false
-		elif state == "active":
-			pos += dir_p * (float(w["move_speed"]) * 1.45) * dt
-			move_spd = float(w["move_speed"]) * 1.45
-			if not bool(w["attack_connected"]) and _flat_dist(pos, player_pos) <= float(w["reach_m"]):
-				w["attack_connected"] = true
-				if player_blocking or player_parry_window:
-					event_out = try_player_block_or_parry(
-						float(w["attack_damage"]),
-						float(w["attack_poise"]),
-						player_parry_window,
-						String(w["id"]),
-						player_pos + Vector3(0.0, 0.9, 0.0)
-					)
-				else:
-					event_out = {
-						"result": "hit",
-						"attacker_id": String(w["id"]),
-						"attacker_name": String(w["display_name"]),
-						"player_damage": float(w["attack_damage"]),
-						"hit_pos": player_pos + Vector3(0.0, 0.85, 0.0),
-					}
-				enemy_attack_resolved.emit(event_out)
-			if float(w["state_t"]) >= float(w["active_sec"]):
-				if String(w["state"]) == "active":
-					w["state"] = "recover"
-					w["state_t"] = 0.0
-		elif state == "recover":
-			if float(w["state_t"]) >= float(w["recover_sec"]):
-				w["state"] = "chase"
-				w["state_t"] = 0.0
-				w["cooldown_t"] = 1.05
-		else:
-			# Circle & close in for a telegraphed lunge
-			var tangent := Vector3(-dir_p.z, 0.0, dir_p.x) * float(w["strafe_sign"])
-			if dist > 4.2:
-				pos += (dir_p * 0.85 + tangent * 0.25).normalized() * float(w["move_speed"]) * dt
-				move_spd = float(w["move_speed"])
-			elif float(w["cooldown_t"]) <= 0.0 and dist <= 4.5:
-				w["state"] = "windup"
-				w["state_t"] = 0.0
-			else:
-				pos += tangent * (float(w["move_speed"]) * 0.65) * dt
-				move_spd = float(w["move_speed"]) * 0.65
-	else:
-		var ppts: Array = w["patrol_points"] as Array
-		if ppts.size() >= 2:
-			var pidx := int(w["patrol_idx"]) % ppts.size()
-			var tgt_p: Vector3 = ppts[pidx] as Vector3
-			var to_wp := Vector3(tgt_p.x - pos.x, 0.0, tgt_p.z - pos.z)
-			if to_wp.length() < 1.1:
-				w["patrol_idx"] = (pidx + 1) % ppts.size()
-			else:
-				var d_wp := to_wp.normalized()
-				pos += d_wp * 1.95 * dt
-				w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(d_wp.x, d_wp.z), 5.0 * dt)
-				move_spd = 1.95
-
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
-	w["pos"] = pos
-	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
-	var wn: Node3D = w.get("node", null) as Node3D
-	if wn != null and is_instance_valid(wn):
-		var crouch_y := -0.09 if String(w["state"]) == "windup" else (0.06 * absf(sin(float(w["gait_phase"]))) if move_spd > 0.3 else 0.0)
-		wn.position = pos + Vector3(0.0, crouch_y, 0.0)
-		wn.rotation = Vector3(-0.18 if String(w["state"]) == "windup" else 0.0, float(w["yaw"]), 0.0)
-	return event_out
-
-
 func _tick_stag(s: Dictionary, dt: float, player_pos: Vector3, player_sprinting: bool) -> void:
 	var pos: Vector3 = s["pos"] as Vector3
 	var dist := _flat_dist(pos, player_pos)
-	var flee_thresh := STAG_SPRINT_FLEE_RADIUS_M if player_sprinting else STAG_WALK_FLEE_RADIUS_M
-	if not legacy_brains:
-		# Flee radius by the player's gait (data/ai/wildlife.json red_deer: sneak 6, walk 11, run 14, sprint 22 m).
-		var gait := player_gait if player_gait != "" else "walk"
-		if player_sprinting:
-			gait = "sprint"
-		flee_thresh = float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
+	# Flee radius by the player's gait (data/ai/wildlife.json red_deer: sneak 6, walk 11, run 14, sprint 22 m).
+	var gait := player_gait if player_gait != "" else "walk"
+	if player_sprinting:
+		gait = "sprint"
+	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
 
 	if dist <= flee_thresh:
 		var away := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
@@ -3038,7 +2786,7 @@ func _alert_bandit_camp(spotter_id: String = "") -> void:
 		n += 1
 		var was := bool(f["aggro"])
 		f["aggro"] = true
-		if legacy_brains or _brain == null:
+		if _brain == null:
 			continue
 		_brain_init(f)
 		var st := String(f["state"])
@@ -3059,7 +2807,7 @@ func _alert_wolf_pack(spotter_id: String = "") -> void:
 		n += 1
 		var was := bool(w["aggro"])
 		w["aggro"] = true
-		if legacy_brains or _brain == null:
+		if _brain == null:
 			continue
 		_brain_init(w)
 		var st := String(w["state"])

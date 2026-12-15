@@ -5,9 +5,10 @@ Track: AI. This document owns `game/scenes/valley/valley_combat_encounters.gd`, 
 wildlife code in `game/scenes/valley/valley_world.gd` and `game/scenes/valley/living_valley.gd`
 (both shared with the World track), new files under `game/ai/` and `data/ai/`, and this spec.
 
-Nothing here was run or rendered. The GDExtensions build only on Windows, so every number that
-depends on frame time, look or feel is marked **VERIFY IN LIVE PLAY**. Line numbers refer to
-`fb3428b`.
+Sections 1 to 8 were written from code alone, before anything was run; line numbers there refer to
+`fb3428b`, and numbers that depend on frame time, look or feel are marked **VERIFY IN LIVE PLAY**.
+**Revision 2** (branch `claude/overhaul-ai`, Godot 4.8-beta5 on the PC) is section 0a: the spec
+checked against the live baseline, what was built, what was measured, and every decision taken.
 
 Tone target (from Aaron): "whimsical, but not cartoony; serious and dark fantasy in some places,
 beautiful and regal in others, like a true immersion rpg." For AI this means people with names,
@@ -60,6 +61,89 @@ here to match rather than keeping two values.
 6. **One data value breaks the 0.4 s telegraph floor.** `data/monsters/archetypes.json`
    `pack_hunter` bite has a 0.35 s windup. In all, 15 archetype attacks are under 0.4 s. The valley
    wolves themselves use 0.48 s and pass.
+
+## 0a. Revision 2: checked against the live baseline, built, and measured
+
+Sections 1 to 8 were written from code without a run. This section records what the Phase 0 baseline
+showed (`docs/visual-audit/BASELINE.md`), what is now built on `claude/overhaul-ai`, each conflict
+that was settled and each open decision, one line each. Where this section and a later section
+disagree, this section wins; the tables in 6 and 8 have been updated to match.
+
+### 0a.1 What the baseline showed
+
+| Baseline observation | Cause | State now |
+|---|---|---|
+| A few villagers standing; nobody sits, works or walks a routine (`07_belorgard_square`) | Five rigs on `pingpong(_sim_time)` routes with no clock (finding 1) | 19 named residents on the schedule table; they walk, sit, work and sleep (`game/ai/valley_residents.gd`) |
+| Clock stuck at hour 0 | The valley's own clock never advanced; nothing drove the sky | AI reads the hour the sky shows (D-10). A running sky clock is World's (request W-2) |
+| `Attempt to call function 'is_queued_for_deletion' in base 'previously freed'` every tick during a fight | `tick_encounters` kept freed `RangedArrowProjectile` references in typed arrays | Fixed (`fadee43`); `game/ai/tests/test_freed_arrow_regression.gd` 9/9 |
+| Captions stacked three deep, wrapped, with role ids as speakers | Finding 4 | The gate holds the strip to one caption; AI lines carry the speaker's name; other systems' captions are a UI request (UI-2) |
+| Enemies attack the instant they see the player, all at once | Finding 3 | ALERT beat, attack tokens, 0.40 s floor, leash, morale (section 5; `game/ai/combat_brain.gd`) |
+
+### 0a.2 Conflicts settled
+
+| Conflict | Settled as |
+|---|---|
+| **Inn seats.** Thirteen people in the Sunken Flagon at 20:00 against 8 table seats and a Tier A cap of 12 (`ai_budget` W04, `ai_schedules` A07) | The tavern is a shell with no interior, so the evening is held on the forecourt: 12 bench seats at two tables (`data/ai/belorgard_places.json`), 12 seated drinkers, Marta on her feet serving. 12 seated = 12 seats = the Tier A cap. A07 is now info ("12 of 12 seats") |
+| **W04** (ai_budget still counts 13 "inside" at 20:00) | Kept as a warning on purpose: `golden.json` has 13 in the two inn zones and the cap is 12. The 13th (Marta) is Tier A only when she is one of the 12 nearest; otherwise she is drawn as Tier B. Nobody is dropped |
+| **Traffic.** Spec 3.3 slot ring (about 9 groups per km) against the caps in 6.1 (4 carts, 12 road people) | The caps win. 12 groups ride fixed slots on the four roads; at most one cart per arterial road (3 carts, cap 4); at most 12 road people are drawn, nearest first |
+| **Traffic** through hostile ground | The watchtower switchback stops 80 m short of the bandit camp until the camp is cleared; the deepwood trail stops 40 m short of the wolf den; roads start 30 m from the town cross so residents own the square |
+| **Wildlife.** Spec 4 moves the red stags into the herd system; the stags are also combat targets | The stags stay in `valley_combat_encounters.gd` (they can be hunted there) and take the gait radii from `wildlife.json` `red_deer`. `game/ai/wildlife_herds.gd` owns deer, rabbits and birds only. Boar and fox are in the data and not spawned (no rigs) |
+| **Wildlife** cap of 30 drawn against per-instance draw calls | Animals are MultiMesh batches: 4 draw calls for every deer, rabbit and bird in range. The cap of 30 is kept as a count, not a cost |
+| **Ser Aldric** is both a resident with a schedule and the yard's sparring duelist | One man: the duelist stands in the yard only while his schedule has him drilling there; at other hours the yard is empty and the duel is not offered |
+| **Shadows.** `ai_budget` used a flat 1.5x for shadows | One draw call per casting mesh per cascade (4 at High). Six people at most cast. See 6.2 |
+
+### 0a.3 Decisions
+
+One line each. D-1 to D-8 are in section 8 with their outcome.
+
+| Id | Decision |
+|---|---|
+| D-9 | Market day is every seventh day (index modulo 7 = 6); a new journey starts on an ordinary day. |
+| D-10 | The AI clock follows the sky: `atmosphere_rig.get_hour()` when World provides it, else the rig's telemetry hour, else `weather_sim`. `session_config.ai_clock = "free"` runs it at the time scale in `valley_clock.json` instead. |
+| D-11 | The inn evening is outdoors on the tavern forecourt (12 seats) until World builds an interior; indoors means Tier C. |
+| D-12 | Marta wipes down from 23:30 to 00:30 so the 00:00 sample has her at the bar, then sleeps. |
+| D-13 | Stall keepers stand inside the stall boxes; customers stand on the road side. |
+| D-14 | Benches, tables, tools, tankards, lanterns, carts, mules, deer, rabbits and birds are AI stand-in meshes (flat-colour boxes) until World and Gear deliver models. |
+| D-15 | Residents are one skinned mesh each (`game/ai/crowd_rig.gd`), built from the `VoxelRig` description with the same pose names; no Gear file was edited. Gear's single-draw rig replaces it when it lands (G-1). |
+| D-16 | Tier A is 40 m with a cap of 12, Tier B is 120 m with a cap of 24, hysteresis 5 m; beyond 120 m, indoors or asleep is sim only. |
+| D-17 | Five residents and one road group cast shadows; everybody else is drawn without one. |
+| D-18 | Two lit lanterns at most (the night watch). |
+| D-19 | Road groups ride deterministic slots and turn round at the ends (no despawn in view); a group in camp is not drawn. |
+| D-20 | Carts slow at 8 m and stop at 4 m for a player on the road; walkers step aside. |
+| D-21 | Deer, rabbits and birds keep 60 m from the town, 40 m from the bandit camp and the wolf den. |
+| D-22 | Combat keeps the encounter's own state machine, now driven by `CombatBrain` from `data/ai/combat_enemies.json`. The port to RigActor, ActionFSM and HitSweeper (AI-5) is not done: it needs Gear and Combat files. |
+| D-23 | The wind-up floor is applied in code (`max(data, 0.40)`) as well as checked in the data. |
+| D-24 | One melee enemy per target may be in wind-up or active; an arrow takes a ranged token and is exempt from that limit. |
+| D-25 | A wolf's lunge line is fixed at 60% of the wind-up and travels a straight 2.5 m; stepping aside after that point avoids it. |
+| D-26 | Bandits leash at 40 m from the camp (or 10 s out of reach), wolves at 35 m from the den; both walk home and recover full health (D-6). |
+| D-27 | An enemy in a fight or on its way home is ticked at any distance, so leaving by waystone ends combat. |
+| D-28 | With half the camp down, or under 20% health with no ally within 10 m, a bandit runs for the camp, regroups once at 40% health and then stands. |
+| D-29 | The pack breaks off when two wolves are dead or under 40% health. |
+| D-30 | Ambient lines: at most 48 characters, 6 s gap, 25 s per speaker, 40 s per line, within 12 m. The gate sets `max_visible_captions = 1` on the strip it is bound to. |
+| D-31 | A speaker is always a person's name. Road travellers get a given and family name from `ambient_barks.json`; a role id is refused by the gate. |
+| D-32 | Every random choice goes through `RealmRng` (streams in 6.3); `raw_rng_lint` reports 0 new uses. |
+| D-33 | `session_config.ai_stack = false` leaves the valley with no residents, traffic or wildlife. The old route-walkers, looping wagons and hard-coded enemy ticks are deleted. |
+
+### 0a.4 Gates, measured
+
+Windowed, 1920x1080, High, Radeon RX 9070 XT. Tests are under `game/ai/tests/`.
+
+| Gate | Result |
+|---|---|
+| Zero script errors in a five-minute valley run with a fight | 0 errors, 0 orphan nodes: `test_valley_soak.gd` 7/7 (155 s in combat, 32 enemy wind-ups, 8 blows landed on the hero) |
+| Schedules at 06:00, 12:00, 18:00, 00:00 | 76 of 76 cells match `docs/ai-schedules/golden.json`; four different scenes; captures in `docs/visual-audit/ai/after/` (`test_valley_life.gd` 12/12, `test_resident_schedules.gd` 13/13) |
+| Every enemy telegraph at least 0.40 s | 14 attacks in the data, shortest 0.40 s; shortest played in a 70 s fight 0.417 s (`test_combat_brains.gd` 17/17) |
+| At most one caption at any time | Peak 1 over four minutes of town life and over the five-minute soak |
+| Character draw calls at market peak | AI characters: 32 from the square, 52 from inside the stalls (budget 60). Whole frame 278 and 408; the 408 is 356 without any AI character |
+
+### 0a.5 Not built
+
+- AI-5 (RigActor, ActionFSM, HitSweeper port; per-slot targets). `tick_encounters` still takes one player position.
+- Swept hits, dodge i-frames and block facing (AI-2, second half). Hits are reach plus a facing arc.
+- Vignette hooks on the roads (3.4) and seat re-routing when the player takes a seat (2.6).
+- Boar and fox; arrow-impact and cart-pass reactions (4.2, 4.3).
+- Over-head bark labels (D-7).
+- Recruits for Ser Aldric to drill: at 12:00 he drills alone.
 
 ---
 
@@ -255,6 +339,9 @@ New file: `game/ai/valley_clock.gd`.
   **VERIFY IN LIVE PLAY**.
 - Headless tests set the minute directly.
 - All AI reads `minute_of_day()`. Nothing reads `_sim_time` for schedules.
+- **Revision 2:** in the Living Valley the clock follows the hour the sky shows (D-10), so the
+  time scale above applies only with `ai_clock = "free"`. The baseline sky did not advance; a
+  running sky clock is World's.
 
 ### 2.2 Places
 
@@ -826,7 +913,7 @@ the distance.
 |---|---|
 | AI CPU (all brains, director, gate) | ≤ 2.0 ms per frame, p95 |
 | AI physics (capsule moves, sweeps) | ≤ 1.0 ms per frame, p95 |
-| AI draw calls | ≤ 80 of the 350 total |
+| AI draw calls | ≤ 60 of the 350 total (the World 3.6 character reserve; revision 2, was 80) |
 | Frame rate | 60 FPS 1% lows at 1080p High (project bar) |
 
 Draw-call arithmetic:
@@ -841,6 +928,23 @@ Draw-call arithmetic:
   3. Tier B humanoids as baked-pose MultiMesh.
 
 **VERIFY IN LIVE PLAY** with the profiler.
+
+**Revision 2, measured.**
+
+- Shadows are not a fraction of the main pass. A mesh that casts a shadow is drawn once in the
+  main pass and once more in every shadow cascade that covers it: 4 cascades at High
+  (`game/polish/graphics_quality.gd`), 5 passes beside a shadowed light. A casting person on a
+  single-mesh rig costs up to 5 or 6 draw calls, not 1.5. `tools/ai_budget` now models this and
+  `docs/ai-budget/BUDGET.md` is regenerated.
+- So the budget limits who casts: five residents and one road group (D-17). Tier B people,
+  rabbits, birds, props and lantern glow cast nothing.
+- People are one skinned mesh each (D-15); carts and mules are two MultiMesh batches; wildlife is
+  four.
+- Measured at the 12:00 market peak (14 residents, 12 road people, 2 carts drawn): the AI
+  characters cost **32** draw calls from the square and **52** from inside the stalls. The worst
+  case in the model for the same scene is 58.
+- Measured, and not AI's: from inside the stalls the frame is 408 draw calls, 356 of them with
+  every AI character hidden.
 
 ### 6.3 Determinism
 
@@ -896,6 +1000,13 @@ handoff AI gate. Every check is a script assertion or a screenshot.
 | G-3 | Gear | Animated cart (wheel bones) and pack mule (walk and graze loops) from `CaravanVoxelBuilder` |
 | W-1 | World | Anchor contract in 3.6: road spline API, vignette anchors, town seats, stand and work points |
 | C-1 | Combat | Confirm the numbers in 5.9, the 120° block cone and the per-view scaling rule; own the player HP floor at `living_valley.gd:2711` |
+| W-2 | World | Revision 2: a sky clock that advances and exposes `get_hour()` and a day counter; AI follows it (D-10) |
+| UI-2 | UI | Revision 2: captions pushed by other systems still carry role ids ("Traveller:", "Wayfarer:") and long lines; route them through `AmbientBarkGate.say` or give them a named speaker and 48 characters |
+
+Revision 2 status: UI-1 is met from the AI side by setting `max_visible_captions = 1` on the bound
+strip. G-1 is stood in for by `CrowdRig` (D-15). G-2, G-3 and W-1 are stood in for by AI box meshes
+and anchors in `data/ai/belorgard_places.json` (D-14). The full list with file names is in the
+track's request file.
 
 ### 7.2 Required captures
 
@@ -939,11 +1050,15 @@ These cannot be checked headless or from code:
 
 | Id | Decision | Default in this spec |
 |---|---|---|
-| D-1 | Valley time scale | 20 |
+| D-1 | Valley time scale | 20 in free-running mode only; in play the AI follows the sky clock (D-10) |
 | D-2 | Belorgard culture: hearthfolk (valley today) or imperial (Chronicle) | Follow the Chronicle (imperial); names and dress follow that |
 | D-3 | Marta Quillfeather and the Brackenford inn regulars as Belorgard residents | Yes, because the valley inn is already the Sunken Flagon |
 | D-4 | Road density | Arterial 220 m spacing, about 9 groups per km |
 | D-5 | Animal grid: 1/32 m (current wolf and deer rigs, allowed for critters by STYLE_RULES.md:34) or 1/16 m | Keep 1/32 m for animals |
 | D-6 | Enemies regain full HP on leash reset | Yes |
 | D-7 | Over-head bark labels as an option | Offered, default off |
-| D-8 | How far to take the skinned rig (G-1) before shipping AI-7 | Ship AI-7 with 7-call compaction and a Tier A cap of 8 if G-1 is not ready |
+| D-8 | How far to take the skinned rig (G-1) before shipping AI-7 | Revision 2: not needed. AI-7 ships on a one-mesh `CrowdRig` (D-15) with the full Tier A cap of 12 |
+
+Revision 2 outcomes for the others: D-2 the names and dress come from the Chronicle through
+`NpcAssembler`; D-3 yes; D-4 replaced by the caps (0a.2, traffic); D-5 animals are AI stand-ins
+until Gear's rigs (D-14); D-6 yes (D-26); D-7 not built. Decisions D-9 to D-33 are in 0a.3.

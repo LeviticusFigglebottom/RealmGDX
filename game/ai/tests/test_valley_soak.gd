@@ -158,7 +158,7 @@ func _run() -> void:
 		peak_in_swing = maxi(peak_in_swing, swinging)
 		if frames % 30 == 0:
 			peak_drawn = maxi(peak_drawn, d.drawn_mesh_count())
-			for r: Dictionary in d.residents.snapshot():
+			for r: Dictionary in d.residents.roster():
 				if String(r.get("phase", "")) == "walk":
 					walked += 1
 	Engine.time_scale = 1.0

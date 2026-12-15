@@ -573,7 +573,7 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 		g.near_last = near
 
 
-func snapshot() -> Array:
+func roster() -> Array:
 	var out: Array = []
 	for g: Group in groups:
 		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving,

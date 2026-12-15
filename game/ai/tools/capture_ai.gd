@@ -43,7 +43,6 @@ func _seconds(t: float) -> void:
 
 
 func _save(name: String) -> void:
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await RenderingServer.frame_post_draw
 	var img := root.get_texture().get_image()
 	if img.get_size() != _res:
@@ -364,13 +363,7 @@ func _run() -> void:
 			with_ai, without_ai, with_ai - without_ai, int(Engine.get_frames_per_second()), tel])
 		await _save("perf_market_peak_1200")
 
-	var f := FileAccess.open(_out + "/capture_log.txt", FileAccess.WRITE if _only.is_empty() else FileAccess.READ_WRITE)
-	if f == null:
-		f = FileAccess.open(_out + "/capture_log.txt", FileAccess.WRITE)
-	if f != null:
-		f.seek_end()
-		f.store_string("\n".join(_log) + "\n")
-		f.close()
+	# The log goes to stdout as "capture: ..." lines; the caller keeps it.
 	quit()
 
 

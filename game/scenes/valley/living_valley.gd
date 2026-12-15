@@ -408,7 +408,6 @@ func _ready() -> void:
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
 	world = ValleyWorld.new()
-	world.legacy_townsfolk = not _ai_stack_enabled()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
 		build_visuals = DisplayServer.get_name() != "headless",

@@ -816,7 +816,7 @@ func nearest_working_name(at: Vector3, activities: Array = ["stall_front", "clos
 	return best
 
 
-func snapshot() -> Array:
+func roster() -> Array:
 	var out: Array = []
 	for a: Agent in agents:
 		out.append({

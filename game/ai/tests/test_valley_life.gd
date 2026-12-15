@@ -41,7 +41,7 @@ func _sim(d: AiDirector, seconds: float, step := 0.1) -> void:
 
 func _scene_sig(d: AiDirector) -> String:
 	var parts: PackedStringArray = []
-	for r: Dictionary in d.residents.snapshot():
+	for r: Dictionary in d.residents.roster():
 		parts.append("%s=%s/%s" % [String(r["key"]), String(r["zone"]), String(r["activity"])])
 	return "|".join(parts)
 
@@ -81,7 +81,7 @@ func _run() -> void:
 		sigs[hour] = _scene_sig(d)
 		var out := 0
 		var seated := 0
-		for r: Dictionary in d.residents.snapshot():
+		for r: Dictionary in d.residents.roster():
 			if String(r["phase"]) in ["at", "walk"]:
 				out += 1
 			if bool(r["seated"]):
@@ -120,7 +120,7 @@ func _run() -> void:
 	var awake := 0
 	var worst := ""
 	var in_wall := 0
-	for r: Dictionary in d.residents.snapshot():
+	for r: Dictionary in d.residents.roster():
 		if not (String(r["phase"]) in ["at", "walk"]):
 			continue
 		awake += 1
@@ -152,7 +152,7 @@ func _run() -> void:
 	var seated_n := 0
 	var seat_ids := {}
 	var seat_far := 0
-	for r: Dictionary in d.residents.snapshot():
+	for r: Dictionary in d.residents.roster():
 		if bool(r["seated"]):
 			seated_n += 1
 			seat_ids[String(r["seat"])] = true
@@ -171,7 +171,7 @@ func _run() -> void:
 		if not d.gate.is_real_name(a.speaker) or seen.has(a.speaker):
 			bad_names.append(a.speaker)
 		seen[a.speaker] = true
-	for g: Dictionary in d.traffic.snapshot():
+	for g: Dictionary in d.traffic.roster():
 		for n_v: Variant in (g["names"] as Array):
 			if not d.gate.is_real_name(String(n_v)):
 				bad_names.append(String(n_v))
@@ -229,7 +229,7 @@ func _run() -> void:
 	var in_keep_out := 0
 	var peak_people := 0
 	var peak_carts := 0
-	for g: Dictionary in d.traffic.snapshot():
+	for g: Dictionary in d.traffic.roster():
 		if String(g["type"]) == "cart":
 			carts += 1
 	for i in 3000:
@@ -237,7 +237,7 @@ func _run() -> void:
 		peak_people = maxi(peak_people, int(d.traffic.counts["drawn_people"]))
 		peak_carts = maxi(peak_carts, int(d.traffic.counts["drawn_carts"]))
 		if i % 25 == 0:
-			for g: Dictionary in d.traffic.snapshot():
+			for g: Dictionary in d.traffic.roster():
 				var gp: Vector3 = g["pos"]
 				for ko: Dictionary in d.traffic.keep_out:
 					if bool(g["moving"]) and String(g["road"]) == String(ko["road"]) and Vector2(gp.x, gp.z).distance_to(ko["c"] as Vector2) < float(ko["r"]) - 1.5:
