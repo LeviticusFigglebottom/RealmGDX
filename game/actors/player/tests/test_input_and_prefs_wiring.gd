@@ -439,7 +439,7 @@ func _test_pause_menus_and_uiskin() -> void:
 	await process_frame
 
 	var th_pm: Theme = pm.active_theme
-	var sb_pm: StyleBoxTexture = th_pm.get_stylebox("panel", "PanelContainer") as StyleBoxTexture if th_pm != null else null
+	var sb_pm: StyleBox = th_pm.get_stylebox("panel", "PanelContainer") if th_pm != null else null
 	ok(pm.active_skin_id == "neutral" and th_pm != null and String(th_pm.get_meta("source", "")) == "data_json"
 		and sb_pm != null and sb_pm.content_margin_left >= 26.0
 		and float(th_pm.get_meta("body_contrast", 0.0)) >= 4.5 and _all_upright(pm._root),
@@ -493,7 +493,7 @@ func _test_pause_menus_and_uiskin() -> void:
 	await process_frame
 
 	var th_h: Theme = hpm.active_theme
-	var sb_h: StyleBoxTexture = th_h.get_stylebox("panel", "PanelContainer") as StyleBoxTexture if th_h != null else null
+	var sb_h: StyleBox = th_h.get_stylebox("panel", "PanelContainer") if th_h != null else null
 	ok(hpm.active_skin_id == "neutral" and th_h != null and String(th_h.get_meta("source", "")) == "data_json"
 		and sb_h != null and sb_h.content_margin_left >= 26.0
 		and float(th_h.get_meta("body_contrast", 0.0)) >= 4.5 and _all_upright(hpm._root),

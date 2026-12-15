@@ -21,6 +21,7 @@ signal bookmark_saved(player_slot: int, settlement_id: int, chapter_idx: int, pa
 signal entry_selected(player_slot: int, entry: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 
@@ -55,15 +56,15 @@ const ITEMS_PER_PAGE := 6
 
 const STRINGS := {
 	"ui.chron.title_fallback": "Chronicle of the Realm",
-	"ui.chron.sec_why": "CAUSAL CHAIN (WHY?)",
-	"ui.chron.why_root": "First recorded link in this causal chain.",
-	"ui.chron.empty_chronicle": "No chronicle ledger is bound for this realm yet.",
+	"ui.chron.sec_why": "WHY IT CAME TO THIS",
+	"ui.chron.why_root": "Nothing earlier is recorded; it begins here.",
+	"ui.chron.empty_chronicle": "This realm's chronicle has not been opened yet.",
 	"ui.chron.empty_search": "No entries match your search or filter in this chapter.",
 	"ui.chron.empty_chapter": "No entries have been inked into this chapter yet.",
-	"ui.chron.empty_selection": "Select an entry on the left folio to inspect its record and causal chain.",
+	"ui.chron.empty_selection": "Choose an entry on the left to read it and what led to it.",
 	"ui.chron.search_placeholder": "Search annals, houses, goods, deeds...",
-	"ui.chron.prev": "< PREV",
-	"ui.chron.next": "NEXT >",
+	"ui.chron.prev": "< Back",
+	"ui.chron.next": "On >",
 }
 
 var player_slot: int = 0
@@ -77,6 +78,11 @@ var active_skin_id: String = "hearthfolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Set by the hub host: the realm material this page is drawn in ("" = standing alone in its culture skin),
+## and whether the page wears its culture skin inside the hub.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 
 var _chronicle: Object = null
 var _quest_log: PlayerQuestLog = null
@@ -98,7 +104,7 @@ var _local_bookmarks: Dictionary = {}       # player_slot: int -> { settlement_i
 
 var _ui_built: bool = false
 var _syncing_search: bool = false
-var _frame: PanelContainer
+var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _bookmark_lbl: Label
 var _title_lbl: Label
@@ -311,8 +317,8 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
 	_frame.rotation = 0.0
 	_render_all()
 	return active_skin_id
@@ -734,6 +740,21 @@ func _effective_viewport_h() -> int:
 	return 900
 
 
+## The Theme this page is drawn with (the hub window's material, or the culture skin when it stands alone).
+func page_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+func page_title() -> String:
+	if _book_data.is_empty():
+		return tr_key("ui.chron.title_fallback")
+	return "Chronicle of %s" % String(_book_data.get("settlement_name", "the Realm"))
+
+
+func page_subtitle() -> String:
+	return _vitals_lbl.text if (_vitals_lbl != null and not _book_data.is_empty()) else ""
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -741,9 +762,12 @@ func _ensure_ui() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	_frame = PanelContainer.new()
+	# The hub window is the frame and the title bar; this container only lays the page out.
+	_frame = MarginContainer.new()
 	_frame.name = "ChronicleFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.anchor_right = 1.0
+	_frame.anchor_bottom = 1.0
+	Page.bare_frame(_frame)
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0
@@ -753,38 +777,26 @@ func _ensure_ui() -> void:
 	root_v.name = "ChronicleColumn"
 	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_v.add_theme_constant_override("separation", 6)
+	root_v.add_theme_constant_override("separation", 8)
 	_frame.add_child(root_v)
 
-	# Header eyebrow + Slot Bookmark badge
-	var hdr_top := HBoxContainer.new()
-	hdr_top.add_theme_constant_override("separation", 8)
-	root_v.add_child(hdr_top)
-
+	# Kept for callers that read them; the window shows the title and the settlement's state.
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "ChronicleEyebrow"
-	_eyebrow_lbl.theme_type_variation = "SectionLabel"
-	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
-	hdr_top.add_child(_eyebrow_lbl)
-
+	_eyebrow_lbl.visible = false
+	root_v.add_child(_eyebrow_lbl)
 	_bookmark_lbl = Label.new()
 	_bookmark_lbl.name = "BookmarkBadge"
-	_bookmark_lbl.theme_type_variation = "SectionLabel"
-	_bookmark_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hdr_top.add_child(_bookmark_lbl)
-
+	_bookmark_lbl.visible = false
+	root_v.add_child(_bookmark_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "ChronicleTitle"
-	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.text = tr_key("ui.chron.title_fallback")
-	_title_lbl.clip_text = true
+	_title_lbl.visible = false
 	root_v.add_child(_title_lbl)
-
 	_vitals_lbl = Label.new()
 	_vitals_lbl.name = "SettlementVitals"
-	_vitals_lbl.theme_type_variation = "SubtitleLabel"
-	_vitals_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_vitals_lbl.visible = false
 	root_v.add_child(_vitals_lbl)
 
 	_error_panel = PanelContainer.new()
@@ -796,6 +808,7 @@ func _ensure_ui() -> void:
 	_error_lbl = Label.new()
 	_error_lbl.name = "ErrorText"
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
 
 	# 4 Chapter tabs
@@ -834,26 +847,26 @@ func _ensure_ui() -> void:
 	_filter_btn = Button.new()
 	_filter_btn.name = "FilterCycleBtn"
 	_filter_btn.text = String(FILTER_LABELS[&"all"])
+	_filter_btn.custom_minimum_size = Vector2(170, 0)
 	_filter_btn.pressed.connect(cycle_filter_mode)
 	search_row.add_child(_filter_btn)
 
 	_clear_btn = Button.new()
 	_clear_btn.name = "ClearSearchBtn"
 	_clear_btn.text = "Clear"
+	_clear_btn.custom_minimum_size = Vector2(96, 0)
 	_clear_btn.pressed.connect(func() -> void:
 		_filter_mode = &"all"
 		set_search_query("")
 	)
 	search_row.add_child(_clear_btn)
 
-	root_v.add_child(HSeparator.new())
-
 	# Two-folio spread: Left Chapter Entries + Pagination | Right Inspector & Why? Causal Chain
 	var spread := HBoxContainer.new()
 	spread.name = "ChronicleSpread"
 	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spread.add_theme_constant_override("separation", 12)
+	spread.add_theme_constant_override("separation", 14)
 	root_v.add_child(spread)
 
 	var left_v := VBoxContainer.new()
@@ -867,20 +880,15 @@ func _ensure_ui() -> void:
 	_left_sec_lbl = Label.new()
 	_left_sec_lbl.name = "ChapterHeading"
 	_left_sec_lbl.theme_type_variation = "SectionLabel"
+	_left_sec_lbl.clip_text = true
 	left_v.add_child(_left_sec_lbl)
 
-	_left_scroll = ScrollContainer.new()
+	var folio_well: Dictionary = Page.well("FolioWell", "InnerRecessPanel", 2)
+	_left_scroll = folio_well["scroll"]
 	_left_scroll.name = "FolioListScroll"
-	_left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_v.add_child(_left_scroll)
-
-	_left_list = VBoxContainer.new()
+	_left_list = folio_well["list"]
 	_left_list.name = "FolioEntries"
-	_left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_left_list.add_theme_constant_override("separation", 4)
-	_left_scroll.add_child(_left_list)
+	left_v.add_child(folio_well["panel"] as Control)
 
 	# Pagination footer
 	var pag := HBoxContainer.new()
@@ -891,6 +899,7 @@ func _ensure_ui() -> void:
 	_prev_btn = Button.new()
 	_prev_btn.name = "PrevFolioBtn"
 	_prev_btn.text = tr_key("ui.chron.prev")
+	_prev_btn.custom_minimum_size = Vector2(110, 0)
 	_prev_btn.pressed.connect(prev_page)
 	pag.add_child(_prev_btn)
 
@@ -900,18 +909,21 @@ func _ensure_ui() -> void:
 	_folio_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_folio_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_folio_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_folio_lbl.clip_text = true
 	pag.add_child(_folio_lbl)
 
 	_next_btn = Button.new()
 	_next_btn.name = "NextFolioBtn"
 	_next_btn.text = tr_key("ui.chron.next")
+	_next_btn.custom_minimum_size = Vector2(110, 0)
 	_next_btn.pressed.connect(next_page)
 	pag.add_child(_next_btn)
 
 	# Right pane: Entry & Causal Chain (WHY?) Inspector
 	_right_panel = PanelContainer.new()
 	_right_panel.name = "WhyInspectorPanel"
-	_right_panel.theme_type_variation = "InnerRecessPanel"
+	_right_panel.theme_type_variation = "LeafPanel"
+	_right_panel.clip_contents = true
 	_right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right_panel.size_flags_stretch_ratio = 1.08
@@ -928,23 +940,12 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "WhyInspectorBody"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_right_box.add_theme_constant_override("separation", 4)
+	_right_box.add_theme_constant_override("separation", 5)
 	_right_scroll.add_child(_right_box)
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
-	if active_theme == null:
-		return
-	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	Page.compact(btn, page_theme(), px_h, px_v)
 
 
 func _clear_box(box: Node) -> void:
@@ -957,7 +958,7 @@ func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
 	_error_panel.visible = _error_message != ""
-	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+	_error_lbl.text = _error_message
 
 
 func _render_all() -> void:
@@ -965,10 +966,8 @@ func _render_all() -> void:
 		return
 	_sync_error_banner()
 
-	var skin_label := String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label := String(active_spec.get("register", "whimsical")).to_upper()
-	_eyebrow_lbl.text = "CHRONICLE · %s · %s" % [skin_label, reg_label]
-	_bookmark_lbl.text = "SLOT %d · BOOKMARK CH.%d P.%d" % [player_slot, _chapter_idx + 1, _page_idx + 1]
+	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
+	_bookmark_lbl.text = "Bookmark: chapter %d, folio %d" % [_chapter_idx + 1, _page_idx + 1]
 
 	if _book_data.is_empty():
 		_title_lbl.text = tr_key("ui.chron.title_fallback")
@@ -979,11 +978,11 @@ func _render_all() -> void:
 		_title_lbl.text = "Chronicle of %s" % sname
 		var flags: Array[String] = []
 		if bool(_book_data.get("famine", false)):
-			flags.append("[! FAMINE]")
+			flags.append("famine")
 		if bool(_book_data.get("fire", false)):
-			flags.append("[! FIRE]")
-		var flag_s := ("  ·  " + " ".join(flags)) if not flags.is_empty() else ""
-		_vitals_lbl.text = "%s  ·  %s  ·  Pop %s  ·  Food %.0f%%  ·  Unrest %.0f%%%s" % [
+			flags.append("fire")
+		var flag_s := (" · " + " and ".join(flags)) if not flags.is_empty() else ""
+		_vitals_lbl.text = "%s · %s · %s souls · granaries %.0f%% · unrest %.0f%%%s" % [
 			rname,
 			String(_book_data.get("date", "")),
 			FormatLib.format_int_commas(int(_book_data.get("population", 0))),
@@ -992,28 +991,15 @@ func _render_all() -> void:
 			flag_s,
 		]
 
-	var tab_sz: int = clampi(SkinLib.label_font_size(_effective_viewport_h(), text_scale) - 1, 9, 13)
 	for ci in _chapter_buttons.size():
 		var cb: Button = _chapter_buttons[ci]
-		cb.theme_type_variation = "PrimaryButton" if ci == _chapter_idx else ""
-		cb.add_theme_font_size_override("font_size", tab_sz)
-		_apply_compact_btn(cb, 5, 4)
+		Page.toolbar_button(cb, page_theme(), text_scale, ci == _chapter_idx)
 
 	_filter_btn.text = String(FILTER_LABELS.get(_filter_mode, "All Entries"))
-	_filter_btn.theme_type_variation = "PrimaryButton" if _filter_mode != &"all" else ""
-	_filter_btn.add_theme_font_size_override("font_size", tab_sz)
-	_clear_btn.add_theme_font_size_override("font_size", tab_sz)
-	_apply_compact_btn(_filter_btn, 7, 4)
-	_apply_compact_btn(_clear_btn, 7, 4)
-	_apply_compact_btn(_prev_btn, 8, 4)
-	_apply_compact_btn(_next_btn, 8, 4)
-
-	if _search_edit != null and not active_spec.is_empty():
-		var ink_c: Color = active_spec.get("ink_color", Color.html("#221e1a"))
-		var muted_c: Color = active_spec.get("muted_ink_color", Color.html("#4a3826"))
-		_search_edit.add_theme_color_override("font_color", ink_c)
-		_search_edit.add_theme_color_override("font_placeholder_color", muted_c)
-		_search_edit.add_theme_color_override("caret_color", ink_c)
+	Page.toolbar_button(_filter_btn, page_theme(), text_scale, _filter_mode != &"all")
+	Page.toolbar_button(_clear_btn, page_theme(), text_scale, false)
+	Page.toolbar_button(_prev_btn, page_theme(), text_scale, false)
+	Page.toolbar_button(_next_btn, page_theme(), text_scale, false)
 
 	_render_entry_list()
 	_render_inspector()
@@ -1034,6 +1020,7 @@ func _render_entry_list() -> void:
 		el.theme_type_variation = "SubtitleLabel"
 		el.text = tr_key("ui.chron.empty_chronicle")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(el)
 		return
 
@@ -1043,33 +1030,25 @@ func _render_entry_list() -> void:
 		ef.theme_type_variation = "SubtitleLabel"
 		ef.text = tr_key("ui.chron.empty_search") if (_search_query != "" or _filter_mode != &"all") else tr_key("ui.chron.empty_chapter")
 		ef.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ef.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(ef)
 		return
 
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(13, active_theme.default_font_size - 1) if active_theme != null else 14
 	var start := _page_idx * ITEMS_PER_PAGE
 	var end := mini(_filtered_rows.size(), start + ITEMS_PER_PAGE)
 	for i in range(start, end):
 		var r: Dictionary = _filtered_rows[i]
 		var rid := String(r.get("_row_id", ""))
 		var is_sel := (rid == _selected_row_id)
-		var wl_mark := "★ [WORLDLINE] " if bool(r.get("worldline", false)) else ""
+		var wl_mark := "★ " if bool(r.get("worldline", false)) else ""
 		var tag_s := String(r.get("tag", ""))
 		var title_s := String(r.get("title", ""))
 		if title_s.length() > 74:
 			title_s = title_s.substr(0, 71) + "..."
 		var btn := Button.new()
 		btn.name = "ChronRow_%d" % i
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
-		if body_font != null:
-			btn.add_theme_font_override("font", body_font)
-		btn.add_theme_font_size_override("font_size", body_sz)
-		_apply_compact_btn(btn, 8, 5)
-		btn.text = "%s[%s] %s" % [wl_mark, tag_s, title_s]
+		Page.list_row(btn, page_theme(), text_scale, is_sel)
+		btn.text = "%s%s%s" % [wl_mark, (Page.plain_name(tag_s) + ": ") if tag_s != "" else "", title_s]
 		btn.pressed.connect(select_entry_by_id.bind(rid))
 		_left_list.add_child(btn)
 
@@ -1081,12 +1060,13 @@ func _render_inspector() -> void:
 		el.theme_type_variation = "SubtitleLabel"
 		el.text = tr_key("ui.chron.empty_selection")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(el)
 		return
 
 	var is_wl := bool(_selected_entry.get("worldline", false))
 	var tag_s := String(_selected_entry.get("tag", "RECORD"))
-	var wl_badge := " · ★ WORLDLINE DEED" if is_wl else ""
+	var wl_badge := " · ★ A DEED THAT TURNED THE VALLEY" if is_wl else ""
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
 	hdr.text = "%s%s" % [tag_s, wl_badge]
@@ -1094,15 +1074,17 @@ func _render_inspector() -> void:
 
 	var t_lbl := Label.new()
 	t_lbl.name = "InspectorTitle"
-	t_lbl.theme_type_variation = "TitleLabel"
+	t_lbl.theme_type_variation = "HeadingLabel"
 	t_lbl.text = String(_selected_entry.get("title", ""))
 	t_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t_lbl.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(t_lbl)
 
 	var sub_lbl := Label.new()
 	sub_lbl.theme_type_variation = "SubtitleLabel"
 	sub_lbl.text = String(_selected_entry.get("subtitle", ""))
 	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub_lbl.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(sub_lbl)
 
 	_right_box.add_child(HSeparator.new())
@@ -1113,16 +1095,18 @@ func _render_inspector() -> void:
 		var body_lbl := Label.new()
 		body_lbl.text = body_txt
 		body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(body_lbl)
 	elif body_txt != "":
 		var ctx_lbl := Label.new()
 		var place_nm := String(_selected_entry.get("place_name", "the Realm"))
 		var date_s := String(_selected_entry.get("date", ""))
-		ctx_lbl.text = "Inked in the annals of %s (%s). Inspect the causal lineage below to trace how this came to pass." % [
+		ctx_lbl.text = "Inked in the annals of %s (%s). What led to it is set down below." % [
 			place_nm if place_nm != "" else "the Realm",
 			date_s if date_s != "" else "current year",
 		]
 		ctx_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ctx_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(ctx_lbl)
 
 	var details: Array = _selected_entry.get("details", []) if _selected_entry.get("details") is Array else []
@@ -1130,6 +1114,7 @@ func _render_inspector() -> void:
 		var dl := Label.new()
 		dl.text = "• " + String(d_v)
 		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		dl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(dl)
 
 	# Causal Chain (WHY?) section
@@ -1146,13 +1131,15 @@ func _render_inspector() -> void:
 		root_l.theme_type_variation = "SubtitleLabel"
 		root_l.text = tr_key("ui.chron.why_root")
 		root_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		root_l.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(root_l)
 	else:
 		for wi in mini(6, why_chain.size()):
-			var prefix := "◆ " if wi == 0 else "  ↳ Cause %d: " % wi
+			var prefix := "◆ " if wi == 0 else "  ↳ "
 			var wl := Label.new()
 			wl.name = "WhyStep_%d" % wi
 			wl.theme_type_variation = "" if wi == 0 else "SubtitleLabel"
 			wl.text = prefix + why_chain[wi]
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			wl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(wl)

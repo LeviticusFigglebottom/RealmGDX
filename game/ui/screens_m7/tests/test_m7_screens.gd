@@ -71,7 +71,7 @@ func _theme_passes_hard_rules(th: Theme, label: String) -> bool:
 	if th == null:
 		return false
 	var sb: StyleBox = th.get_stylebox("panel", "PanelContainer")
-	var sbt := sb as StyleBoxTexture
+	var sbt: StyleBox = sb  # texture-art skins are a nine-slice StyleBox, not a StyleBoxTexture
 	var margin_ok: bool = sbt != null \
 		and sbt.content_margin_left >= 26.0 \
 		and sbt.content_margin_right >= 26.0 \

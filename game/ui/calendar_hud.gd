@@ -15,6 +15,8 @@ extends Control
 ##     WCAG 2.1 AA contrast for all body labels and seasonal accents across every active skin.
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
 
 const TICKS_PER_HOUR := 60
 const TICKS_PER_DAY := 1440
@@ -206,6 +208,8 @@ func _ensure_built() -> void:
 	_place_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_place_label.rotation = 0.0
 	_place_label.visible = false
+	_place_label.clip_text = true
+	_place_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_root_col.add_child(_place_label)
 
 	_tags_label = Label.new()
@@ -214,6 +218,8 @@ func _ensure_built() -> void:
 	_tags_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tags_label.rotation = 0.0
 	_tags_label.visible = false
+	_tags_label.clip_text = true
+	_tags_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_root_col.add_child(_tags_label)
 
 
@@ -235,7 +241,7 @@ func _layout() -> void:
 	if not _built or _frame == null:
 		return
 	var vs := _viewport_size()
-	var w := clampf(vs.x * 0.21, 260.0, 380.0)
+	var w := clampf(vs.x * 0.2, 260.0, 320.0)
 	_frame.custom_minimum_size = Vector2(w, 0.0)
 	_frame.position = Vector2(0.0, 0.0)
 	_frame.size = Vector2(w, _frame.get_combined_minimum_size().y)
@@ -292,11 +298,37 @@ func _refresh_theme() -> void:
 	}
 	active_skin_id = SkinLib.resolve_skin_id("hud", ctx)
 	var rot_flag := use_rot_ground and active_skin_id == "dark"
-	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", rot_flag)
+	# HUD furniture (docs/UI_GODOT_AUDIT_SPEC.md 3.3): hud_iron words with an outline on a soft wash, never a
+	# bordered panel. The culture spec is still resolved: it supplies the ground the season accent is checked against.
+	active_theme = Art.theme("hud_iron", text_scale)
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", rot_flag)
 	theme = active_theme
 	if _frame != null:
 		_frame.theme = active_theme
+		var wash_mod := Color(0.8, 0.86, 1.0, 1.0) if active_skin_id == "dark" else Color.WHITE
+		_frame.add_theme_stylebox_override(&"panel", Art.slice("hud_iron/wash", {modulate = wash_mod, content = Vector4(22.0, 10.0, 22.0, 12.0)}))
+	var hs := Metrics.hud_text_scale(text_scale)
+	var label_px := Metrics.font(13.0, hs, Metrics.FLOOR_HUD_NUMBER)
+	var body_px := Metrics.font(16.0, hs, Metrics.FLOOR_BODY)
+	for lbl: Label in [_season_label, _year_label, _phase_label, _tags_label]:
+		if lbl != null:
+			lbl.add_theme_font_size_override(&"font_size", label_px)
+			Art.outline_label(lbl, 4)
+	for lbl: Label in [_date_label, _place_label]:
+		if lbl != null:
+			lbl.add_theme_font_size_override(&"font_size", body_px)
+			lbl.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+			Art.outline_label(lbl, 4)
+	if _clock_label != null:
+		_clock_label.add_theme_font_size_override(&"font_size", Metrics.font(20.0, hs, Metrics.FLOOR_BODY))
+		_clock_label.add_theme_color_override(&"font_color", Art.ink("hud_iron"))
+		Art.outline_label(_clock_label, 4)
+	if _year_label != null:
+		_year_label.add_theme_color_override(&"font_color", Art.accent("hud_iron"))
+	if _tags_label != null:
+		_tags_label.add_theme_color_override(&"font_color", Art.accent("hud_iron"))
+	if _phase_label != null:
+		_phase_label.add_theme_color_override(&"font_color", Art.palette("hud_iron")["muted"])
 	var cur_season := String(_last_state.get("season", "Spring"))
 	_apply_season_accent(cur_season)
 

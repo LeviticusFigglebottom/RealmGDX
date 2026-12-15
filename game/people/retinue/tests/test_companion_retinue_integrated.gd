@@ -397,8 +397,9 @@ func _run() -> void:
 	sim.trigger_campfire_banter(0, "friar_vs_poacher")
 	sim.set_formation(1, "ambush_crescent")
 
-	var s0_texts := strip0.active_caption_texts()
-	var s1_texts := strip1.active_caption_texts()
+	# The strip shows one caption and holds the next (docs/UI_GODOT_AUDIT_SPEC.md section 7): both count as delivered.
+	var s0_texts := strip0.held_caption_texts()
+	var s1_texts := strip1.held_caption_texts()
 	var strip_iso_ok := (
 		s0_texts.size() == 2
 		and s1_texts.size() == 1

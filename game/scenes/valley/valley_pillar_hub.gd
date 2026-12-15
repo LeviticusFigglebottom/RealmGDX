@@ -88,6 +88,10 @@ var _waystones: Array[Dictionary] = []
 var _by_id: Dictionary = {}
 var _visual_nodes: Array[Node3D] = []
 var _interaction_counts: Dictionary = {}   # waystone_id -> int
+## The waystone speaks through the shared right-side interaction card; the codex opens only if the player asks.
+var _presenter: InteractionCardPresenter = null
+var _card_ws_id: String = ""
+var _card_orchestrator: WorldHudOrchestrator = null
 
 
 func _ready() -> void:
@@ -109,6 +113,9 @@ func teardown() -> void:
 	for ch in get_children():
 		remove_child(ch)
 		ch.free()
+	_presenter = null
+	_card_ws_id = ""
+	_card_orchestrator = null
 	_waystones.clear()
 	_by_id.clear()
 
@@ -350,7 +357,8 @@ func interact_waystone(
 	orchestrator: WorldHudOrchestrator,
 	session: ValleySession,
 	audio_bridge: WorldAudioBridge = null,
-	open_codex_overlay: bool = true
+	open_codex_overlay: bool = false,
+	show_card: bool = true
 ) -> Dictionary:
 	var ws := get_waystone(ws_id)
 	if ws.is_empty():
@@ -431,6 +439,11 @@ func interact_waystone(
 			if bool(codex_res.get("ok", false)) and kf != "" and kf != "all" and orchestrator.codex_screen != null and is_instance_valid(orchestrator.codex_screen):
 				orchestrator.codex_screen.set_sub_filter(kf)
 
+	# 4. The waystone's own words on the interaction card (never the codex uninvited).
+	var card_res: Dictionary = {"ok": false}
+	if show_card and not open_codex_overlay and orchestrator != null:
+		card_res = _present_waystone_card(ws, slot, orchestrator, discovered_count)
+
 	_interaction_counts[ws_id] = int(_interaction_counts.get(ws_id, 0)) + 1
 	var receipt := {
 		"ok": true,
@@ -444,7 +457,69 @@ func interact_waystone(
 		"audio_receipt": audio_receipt,
 		"discovered_count": discovered_count,
 		"codex_res": codex_res,
+		"card_res": card_res,
 		"interaction_count": int(_interaction_counts[ws_id]),
 	}
 	waystone_interacted.emit(slot, ws_id, receipt)
 	return receipt
+
+
+# ==============================================================================
+# The waystone on the shared interaction card
+# ==============================================================================
+
+func is_card_open() -> bool:
+	return _presenter != null and is_instance_valid(_presenter) and _presenter.is_open()
+
+
+## The card's choice button (0 = "Read more in the codex"), or null when the card is not open.
+func get_card_button(index: int) -> Button:
+	return _presenter.choice_button_at(index) if is_card_open() else null
+
+
+func close_card() -> void:
+	if _presenter != null and is_instance_valid(_presenter):
+		_presenter.dismiss()
+	_card_ws_id = ""
+
+
+func _present_waystone_card(ws: Dictionary, slot: int, orchestrator: WorldHudOrchestrator, discovered_count: int) -> Dictionary:
+	if _presenter == null or not is_instance_valid(_presenter):
+		_presenter = InteractionCardPresenter.new()
+		_presenter.name = "WaystoneCardPresenter"
+		add_child(_presenter)
+		_presenter.choice_selected.connect(_on_waystone_choice)
+		_presenter.dismissed.connect(func() -> void: _card_ws_id = "")
+	_presenter.bind(orchestrator, slot)
+	_card_orchestrator = orchestrator
+	_card_ws_id = String(ws["id"])
+
+	var facts: Array[Dictionary] = []
+	var notice: Dictionary = {}
+	if discovered_count > 0:
+		notice = {"title": "Learned", "text": "%d new page%s for your codex." % [discovered_count, "" if discovered_count == 1 else "s"]}
+	return _presenter.present({
+		"title": String(ws["title"]),
+		"subtitle": String(ws.get("short_label", "")),
+		"body": String(ws["motto"]),
+		"facts": facts,
+		"notice": notice,
+		"choices": [
+			{"id": "open_codex", "text": "Read more in the codex", "hint": "Opens the codex at this waystone's chapter.", "enabled": true},
+		],
+		"realm_material": "forge_iron",
+	})
+
+
+func _on_waystone_choice(choice_id: String) -> void:
+	if choice_id != "open_codex" or _card_ws_id == "":
+		return
+	var ws := get_waystone(_card_ws_id)
+	var orch := _card_orchestrator
+	close_card()
+	if ws.is_empty() or orch == null or not is_instance_valid(orch):
+		return
+	var res := orch.open_codex(String(ws["chapter"]))
+	var kf := String(ws.get("kind_filter", "all"))
+	if bool(res.get("ok", false)) and kf != "" and kf != "all" and orch.codex_screen != null and is_instance_valid(orch.codex_screen):
+		orch.codex_screen.set_sub_filter(kf)

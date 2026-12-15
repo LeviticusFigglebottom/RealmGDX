@@ -268,7 +268,7 @@ func _run() -> void:
 	pm.set_text_scale(1.0)
 	await _render_frames(3)
 	var rect_720 := pm.get_panel_rect()
-	var fits_720 := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720.size.x <= 1280.0 and rect_720.size.y <= 720.0
+	var fits_720 := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720.end.x <= 1600.0 and rect_720.end.y <= 900.0  # canvas du: a 1280x720 window is a 1600x900 du canvas (keep_height)
 	_ok(
 		fits_720,
 		"SR-09 Compact 2-column ValleyPauseMenu fits strictly inside 1280x720 at text_scale=1.00 with 0 clipping",
@@ -278,7 +278,7 @@ func _run() -> void:
 	pm.set_text_scale(1.50)
 	await _render_frames(3)
 	var rect_720_big := pm.get_panel_rect()
-	var fits_720_big := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720_big.size.x <= 1280.0 and rect_720_big.size.y <= 720.0
+	var fits_720_big := pm.fits_viewport(Vector2(1280.0, 720.0)) and rect_720_big.end.x <= 1600.0 and rect_720_big.end.y <= 900.0  # canvas du: a 1280x720 window is a 1600x900 du canvas (keep_height)
 	_ok(
 		fits_720_big,
 		"SR-10 Compact 2-column ValleyPauseMenu fits strictly inside 1280x720 even at text_scale=1.50 with 0 overflow",

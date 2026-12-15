@@ -231,7 +231,10 @@ func _run() -> void:
 	valley.player_actor.global_position = ws_pos + Vector3(0.0, 0.1, 1.0)
 	_dispatch_action(valley, &"interact")
 	await _render_frames(1)
-	var ws_opened := orch.is_codex_open() and not valley.is_road_encounter_open()
+	# UI overhaul: the waystone opens its interaction card, never the codex uninvited.
+	var ws_opened := phub.is_card_open() and (not orch.is_codex_open()) and not valley.is_road_encounter_open()
+	phub.close_card()
+	valley.sync_modal_input_state(true)
 	valley.action_close_codex()
 	await _render_frames(1)
 	_ok(
@@ -478,7 +481,7 @@ func _run() -> void:
 	await _render_frames(2)
 	_ok(
 		opened_bard and enc.is_modal_upright()
-		and enc.get_action_button(2).visible and (not enc._action_rows[3].visible),
+		and enc.get_action_button(2).visible and enc.get_action_button(3) == null,
 		"W8-20 Walking within 4.5m of Wandering Minstrel + `interact` opens upright 3-action overlay"
 	)
 
@@ -644,7 +647,9 @@ func _run() -> void:
 			var rect := enc.apply_layout_for_size(res_v)
 			var in_bounds := rect.position.x >= 0.0 and rect.position.y >= 0.0 \
 				and rect.end.x <= res_v.x + 0.5 and rect.end.y <= res_v.y + 0.5 \
-				and rect.size.x >= 460.0 and rect.size.y >= 260.0
+				and rect.size.x >= 520.0 * res_v.y / 900.0 - 1.0 and rect.size.y >= 260.0 * res_v.y / 900.0
+			# UI overhaul: the overlay is the shared interaction card, 520 du wide on the 900-du canvas (416 px at
+			# 720p, 624 px at 1080p) and as tall as its contents; the old fixed pixel minimums are scaled to match.
 			var upright := enc.is_modal_upright()
 			if not in_bounds or not upright:
 				layout_ok = false

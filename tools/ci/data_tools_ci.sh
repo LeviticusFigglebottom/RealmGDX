@@ -18,6 +18,7 @@
 #  (12) surfacing_lint tests + strict   --strict coverage of all Deed/Situation/Event kinds
 #  (13) save_audit tests + mapping      --check docs/SAVES.md (all persistence entry points mapped)
 #  (14) ui_skin_lint tests + strict     13 culture/neutral/dark UI skins WCAG >= 4.5:1 & palette check
+#  (14b) ui_art tests + contrast      kit pieces, texture sizes, determinism (needs scipy) & WCAG >= 4.5:1 over texture pixels
 #  (15) input_lint tests + audit        122-action table schema & raw-key call-site report
 #  (16) client_prefs tests + check      40 client/host prefs schema, world-knob collision & actions check
 #  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
@@ -241,6 +242,8 @@ gate "save_audit tests"                                           pytest_suite t
 gate "save_audit mapping (--check docs/SAVES.md)"                 $PY -I -B tools/save_audit/save_audit.py --root . --check docs/SAVES.md --out "$OUT/saves.md" --json "$OUT/saves.json"
 gate "ui_skin_lint tests"                                         pytest_suite tools/ui_skin_lint/tests
 gate "ui_skin_lint skins (--strict)"                              $PY -I -B tools/ui_skin_lint/ui_skin_lint.py --skins data/themes/fantasy/ui --cultures data/cultures --out "$OUT/ui_skins.md" --json "$OUT/ui_skins.json" --strict
+gate "ui_art tests"                                               pytest_suite tools/ui_art/tests
+gate "ui_art contrast (every text colour over the real texture pixels, >= 4.5:1)"  $PY -I -B tools/ui_art/contrast_check.py --write "$OUT/ui_contrast.md"
 gate "input_lint tests"                                           pytest_suite tools/input_lint/tests
 gate "input_lint schema & raw-key audit"                          $PY -I -B tools/input_lint/input_lint.py --data data/input/actions.json --scan game spikes/hamlet --out "$OUT/input.md" --json "$OUT/input.json"
 gate "client_prefs tests"                                         pytest_suite tools/client_prefs/tests

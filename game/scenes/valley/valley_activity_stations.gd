@@ -266,23 +266,10 @@ var _total_actions: int = 0
 var _last_action_receipt: Dictionary = {}
 
 ## Interactive UiSkin Activity Modal (CanvasLayer).
-var _modal_layer: CanvasLayer = null
-var _modal_panel: PanelContainer = null
-var _modal_eyebrow: Label = null
-var _modal_title: Label = null
-var _modal_subtitle: Label = null
-var _modal_motto: Label = null
-var _modal_close_btn: Button = null
-var _station_tab_buttons: Dictionary = {}  # station_id -> Button
-var _telemetry_grid: GridContainer = null
-var _telemetry_labels: Array[Dictionary] = []  # [{k_lbl, v_lbl, card}]
-var _action_buttons: Array[Button] = []
-var _action_hints: Array[Label] = []
-var _feed_panel: PanelContainer = null
-var _feed_badge_lbl: Label = null
-var _feed_detail_lbl: Label = null
-var _feed_audio_lbl: Label = null
-var _footer_lbl: Label = null
+## This system's modal is the shared right-side interaction card (res://ui/interaction_card_presenter.gd).
+var _presenter: InteractionCardPresenter = null
+## The card the modal is shown on, for tools and tests that walk its text (null before the first open).
+var _modal_layer: Node = null
 
 var _active_station_id: String = ""
 var _active_slot_id: int = 0
@@ -412,27 +399,12 @@ func clear_stations() -> void:
 
 	_clear_visual_nodes()
 
-	if _modal_layer != null and is_instance_valid(_modal_layer):
-		if _modal_layer.get_parent() != null:
-			_modal_layer.get_parent().remove_child(_modal_layer)
-		_modal_layer.free()
+	if _presenter != null and is_instance_valid(_presenter):
+		if _presenter.get_parent() != null:
+			_presenter.get_parent().remove_child(_presenter)
+		_presenter.free()
+	_presenter = null
 	_modal_layer = null
-	_modal_panel = null
-	_modal_eyebrow = null
-	_modal_title = null
-	_modal_subtitle = null
-	_modal_motto = null
-	_modal_close_btn = null
-	_station_tab_buttons.clear()
-	_telemetry_grid = null
-	_telemetry_labels.clear()
-	_action_buttons.clear()
-	_action_hints.clear()
-	_feed_panel = null
-	_feed_badge_lbl = null
-	_feed_detail_lbl = null
-	_feed_audio_lbl = null
-	_footer_lbl = null
 
 	for ch in get_children():
 		remove_child(ch)
@@ -1552,7 +1524,7 @@ func _dispatch_station_notice(slot_id: int, station_id: String, notice_line: Str
 # ==============================================================================
 
 func is_modal_open() -> bool:
-	return _modal_open and _modal_layer != null and is_instance_valid(_modal_layer) and _modal_layer.visible
+	return _modal_open and _presenter != null and is_instance_valid(_presenter) and _presenter.is_open()
 
 
 func active_station_id() -> String:
@@ -1581,10 +1553,11 @@ func open_station(station_id: String, slot_id: int = -1, skin_override: String =
 	_active_station_id = st_id
 	_active_slot_id = sid
 	_modal_open = true
-	_apply_modal_theme()
 	_refresh_modal()
-	if _modal_layer != null:
-		_modal_layer.visible = true
+	if not is_modal_open():
+		_modal_open = false
+		_active_station_id = ""
+		return {"ok": false, "error": "interaction_card_blocked"}
 
 	var open_audio := _dispatch_station_audio(sid, "ui_panel_open", "")
 	station_opened.emit(sid, st_id)
@@ -1604,8 +1577,8 @@ func close_station(play_foley: bool = false) -> Dictionary:
 		return {"ok": true, "was_open": false}
 	_modal_open = false
 	_active_station_id = ""
-	if _modal_layer != null and is_instance_valid(_modal_layer):
-		_modal_layer.visible = false
+	if _presenter != null and is_instance_valid(_presenter):
+		_presenter.dismiss()
 	if play_foley:
 		_dispatch_station_audio(prev_slot, "ui_panel_close", "")
 	station_closed.emit(prev_slot, prev_id)
@@ -1613,21 +1586,21 @@ func close_station(play_foley: bool = false) -> Dictionary:
 
 
 func get_modal_rect() -> Rect2:
-	if _modal_panel == null or not is_instance_valid(_modal_panel):
+	if _presenter == null or not is_instance_valid(_presenter):
 		return Rect2()
-	return _modal_panel.get_global_rect()
+	return _presenter.rect()
 
 
 func get_action_button(index: int) -> Button:
-	if index < 0 or index >= _action_buttons.size():
+	if _presenter == null or not is_instance_valid(_presenter) or not is_modal_open():
 		return null
-	return _action_buttons[index]
+	return _presenter.choice_button_at(index)
 
 
 func is_modal_upright() -> bool:
-	if _modal_layer == null or not is_instance_valid(_modal_layer):
+	if _presenter == null or not is_instance_valid(_presenter):
 		return true
-	return _subtree_upright(_modal_layer)
+	return _presenter.is_upright()
 
 
 static func _subtree_upright(node: Node) -> bool:
@@ -1652,307 +1625,30 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _ensure_modal_built() -> void:
-	if _modal_layer != null and is_instance_valid(_modal_layer):
+	if _presenter != null and is_instance_valid(_presenter):
+		_presenter.bind(_orchestrator, _active_slot_id)
 		return
-
-	_modal_layer = CanvasLayer.new()
-	_modal_layer.name = "ValleyActivityStationModal"
-	_modal_layer.layer = 28
-	_modal_layer.visible = false
-	add_child(_modal_layer)
-
-	_modal_panel = PanelContainer.new()
-	_modal_panel.name = "ActivityStationPanel"
-	_modal_panel.rotation = 0.0
-	_modal_layer.add_child(_modal_panel)
-
-	var root_vb := VBoxContainer.new()
-	root_vb.name = "StationRootColumn"
-	root_vb.add_theme_constant_override(&"separation", 8)
-	root_vb.rotation = 0.0
-	_modal_panel.add_child(root_vb)
-
-	# Header bar: Eyebrow + Close button
-	var hdr_top := HBoxContainer.new()
-	hdr_top.add_theme_constant_override(&"separation", 8)
-	hdr_top.rotation = 0.0
-	root_vb.add_child(hdr_top)
-
-	_modal_eyebrow = Label.new()
-	_modal_eyebrow.name = "StationEyebrowLabel"
-	_modal_eyebrow.text = "VILLAGE GREEN"
-	_modal_eyebrow.theme_type_variation = &"SectionLabel"
-	_modal_eyebrow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_modal_eyebrow.rotation = 0.0
-	hdr_top.add_child(_modal_eyebrow)
-
-	_modal_close_btn = Button.new()
-	_modal_close_btn.name = "CloseStationButton"
-	_modal_close_btn.text = "Close [Esc]"
-	_modal_close_btn.custom_minimum_size = Vector2(104.0, 26.0)
-	_modal_close_btn.add_theme_font_size_override(&"font_size", 12)
-	_modal_close_btn.rotation = 0.0
-	_modal_close_btn.pressed.connect(func() -> void: close_station(true))
-	hdr_top.add_child(_modal_close_btn)
-
-	_modal_title = Label.new()
-	_modal_title.name = "StationTitleLabel"
-	_modal_title.text = "Activity Station"
-	_modal_title.theme_type_variation = &"TitleLabel"
-	_modal_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_modal_title.rotation = 0.0
-	root_vb.add_child(_modal_title)
-
-	_modal_subtitle = Label.new()
-	_modal_subtitle.name = "StationSimSubtitleLabel"
-	_modal_subtitle.text = ""
-	_modal_subtitle.theme_type_variation = &"SubtitleLabel"
-	_modal_subtitle.rotation = 0.0
-	root_vb.add_child(_modal_subtitle)
-
-	_modal_motto = Label.new()
-	_modal_motto.name = "StationMottoLabel"
-	_modal_motto.text = ""
-	_modal_motto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_modal_motto.rotation = 0.0
-	root_vb.add_child(_modal_motto)
-
-	# 6-Station quick switcher strip (2 rows of 3)
-	var tab_grid := GridContainer.new()
-	tab_grid.name = "StationSwitcherGrid"
-	tab_grid.columns = 3
-	tab_grid.add_theme_constant_override(&"h_separation", 6)
-	tab_grid.add_theme_constant_override(&"v_separation", 5)
-	tab_grid.rotation = 0.0
-	root_vb.add_child(tab_grid)
-
-	_station_tab_buttons.clear()
-	for spec: Dictionary in STATION_SPECS:
-		var sid_k := String(spec["id"])
-		var tb := Button.new()
-		tb.name = "Tab_%s" % sid_k
-		tb.text = String(spec["short_label"])
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.custom_minimum_size = Vector2(0.0, 26.0)
-		tb.clip_text = true
-		tb.add_theme_font_size_override(&"font_size", 11)
-		tb.rotation = 0.0
-		tb.pressed.connect(func() -> void: open_station(sid_k, _active_slot_id))
-		tab_grid.add_child(tb)
-		_station_tab_buttons[sid_k] = tb
-
-	var sep1 := HSeparator.new()
-	sep1.rotation = 0.0
-	root_vb.add_child(sep1)
-
-	# Current Station Status (2x2 crisp cards)
-	var tel_hdr := Label.new()
-	tel_hdr.text = "CURRENT STATUS"
-	tel_hdr.theme_type_variation = &"SectionLabel"
-	tel_hdr.rotation = 0.0
-	root_vb.add_child(tel_hdr)
-
-	_telemetry_grid = GridContainer.new()
-	_telemetry_grid.name = "StationTelemetryGrid"
-	_telemetry_grid.columns = 2
-	_telemetry_grid.add_theme_constant_override(&"h_separation", 8)
-	_telemetry_grid.add_theme_constant_override(&"v_separation", 6)
-	_telemetry_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_telemetry_grid.rotation = 0.0
-	root_vb.add_child(_telemetry_grid)
-
-	_telemetry_labels.clear()
-	for i in 4:
-		var tile := PanelContainer.new()
-		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tile.rotation = 0.0
-		var tsb := StyleBoxFlat.new()
-		tsb.bg_color = Color.html("#1e1914")
-		tsb.border_color = Color.html("#8c6f3e")
-		tsb.set_border_width_all(1)
-		tsb.border_width_left = 3
-		tsb.set_corner_radius_all(3)
-		tsb.content_margin_left = 10
-		tsb.content_margin_right = 8
-		tsb.content_margin_top = 6
-		tsb.content_margin_bottom = 6
-		tile.add_theme_stylebox_override(&"panel", tsb)
-
-		var tvb := VBoxContainer.new()
-		tvb.add_theme_constant_override(&"separation", 2)
-		tvb.rotation = 0.0
-		tile.add_child(tvb)
-
-		var kl := Label.new()
-		kl.text = "METRIC %d" % (i + 1)
-		kl.theme_type_variation = &"SectionLabel"
-		kl.add_theme_font_size_override(&"font_size", 11)
-		kl.add_theme_color_override(&"font_color", Color.html("#e7c36a"))
-		kl.rotation = 0.0
-		tvb.add_child(kl)
-
-		var vl := Label.new()
-		vl.text = "--"
-		vl.add_theme_font_size_override(&"font_size", 14)
-		vl.add_theme_color_override(&"font_color", Color.html("#f4ecdc"))
-		vl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vl.rotation = 0.0
-		tvb.add_child(vl)
-
-		_telemetry_grid.add_child(tile)
-		_telemetry_labels.append({"card": tile, "sb": tsb, "k": kl, "v": vl})
-
-	var sep2 := HSeparator.new()
-	sep2.rotation = 0.0
-	root_vb.add_child(sep2)
-
-	# 3 Interactive Action Buttons
-	var act_hdr := Label.new()
-	act_hdr.text = "ACTIONS"
-	act_hdr.theme_type_variation = &"SectionLabel"
-	act_hdr.rotation = 0.0
-	root_vb.add_child(act_hdr)
-
-	_action_buttons.clear()
-	_action_hints.clear()
-	for i in 3:
-		var avb := VBoxContainer.new()
-		avb.add_theme_constant_override(&"separation", 2)
-		avb.rotation = 0.0
-		root_vb.add_child(avb)
-
-		var btn := Button.new()
-		btn.name = "StationActionButton%d" % i
-		btn.text = "Action %d" % (i + 1)
-		btn.custom_minimum_size = Vector2(0.0, 34.0)
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.rotation = 0.0
-		if i == 0:
-			btn.theme_type_variation = &"PrimaryButton"
-		var cap_idx := i
-		btn.pressed.connect(func() -> void: _on_action_button_pressed(cap_idx))
-		avb.add_child(btn)
-		_action_buttons.append(btn)
-
-		var hlbl := Label.new()
-		hlbl.name = "StationActionHint%d" % i
-		hlbl.text = ""
-		hlbl.theme_type_variation = &"SubtitleLabel"
-		hlbl.add_theme_font_size_override(&"font_size", 12)
-		hlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hlbl.rotation = 0.0
-		avb.add_child(hlbl)
-		_action_hints.append(hlbl)
-
-	# Live Outcome & Audio/Caption Feed Box
-	_feed_panel = PanelContainer.new()
-	_feed_panel.name = "StationOutcomeFeed"
-	_feed_panel.rotation = 0.0
-	var fsb := StyleBoxFlat.new()
-	fsb.bg_color = Color.html("#191410")
-	fsb.border_color = Color.html("#c49a48")
-	fsb.set_border_width_all(2)
-	fsb.set_corner_radius_all(4)
-	fsb.content_margin_left = 12
-	fsb.content_margin_right = 12
-	fsb.content_margin_top = 8
-	fsb.content_margin_bottom = 8
-	_feed_panel.add_theme_stylebox_override(&"panel", fsb)
-	root_vb.add_child(_feed_panel)
-
-	var fvb := VBoxContainer.new()
-	fvb.add_theme_constant_override(&"separation", 3)
-	fvb.rotation = 0.0
-	_feed_panel.add_child(fvb)
-
-	_feed_badge_lbl = Label.new()
-	_feed_badge_lbl.name = "StationOutcomeBadge"
-	_feed_badge_lbl.text = "READY"
-	_feed_badge_lbl.theme_type_variation = &"SectionLabel"
-	_feed_badge_lbl.add_theme_font_size_override(&"font_size", 12)
-	_feed_badge_lbl.add_theme_color_override(&"font_color", Color.html("#f4cf6b"))
-	_feed_badge_lbl.rotation = 0.0
-	fvb.add_child(_feed_badge_lbl)
-
-	_feed_detail_lbl = Label.new()
-	_feed_detail_lbl.name = "StationOutcomeDetail"
-	_feed_detail_lbl.text = "Choose an activity above to drill, tend your gear, or take counsel."
-	_feed_detail_lbl.add_theme_font_size_override(&"font_size", 13)
-	_feed_detail_lbl.add_theme_color_override(&"font_color", Color.html("#f0e7d6"))
-	_feed_detail_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_feed_detail_lbl.rotation = 0.0
-	fvb.add_child(_feed_detail_lbl)
-
-	_feed_audio_lbl = Label.new()
-	_feed_audio_lbl.name = "StationOutcomeAudio"
-	_feed_audio_lbl.text = ""
-	_feed_audio_lbl.visible = false
-	_feed_audio_lbl.theme_type_variation = &"SubtitleLabel"
-	_feed_audio_lbl.add_theme_font_size_override(&"font_size", 11)
-	_feed_audio_lbl.add_theme_color_override(&"font_color", Color.html("#b5d69c"))
-	_feed_audio_lbl.rotation = 0.0
-	fvb.add_child(_feed_audio_lbl)
-
-	_footer_lbl = Label.new()
-	_footer_lbl.name = "StationFooterLabel"
-	_footer_lbl.text = "E Interact · Esc Close"
-	_footer_lbl.theme_type_variation = &"SubtitleLabel"
-	_footer_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_footer_lbl.add_theme_font_size_override(&"font_size", 11)
-	_footer_lbl.rotation = 0.0
-	root_vb.add_child(_footer_lbl)
-
-	_apply_modal_theme()
+	_presenter = InteractionCardPresenter.new()
+	_presenter.name = "ModalCardPresenter"
+	add_child(_presenter)
+	_presenter.bind(_orchestrator, _active_slot_id)
+	_presenter.choice_selected.connect(_on_card_choice)
+	_presenter.dismissed.connect(func() -> void: close_station(true))
 
 
-func _on_action_button_pressed(idx: int) -> void:
+func _on_card_choice(choice_id: String) -> void:
 	if not is_modal_open() or not _by_id.has(_active_station_id):
 		return
-	var acts: Array = (_by_id[_active_station_id] as Dictionary).get("actions", []) as Array
-	if idx < 0 or idx >= acts.size():
-		return
-	var act_id := String((acts[idx] as Dictionary).get("id", ""))
-	if act_id != "":
-		perform_station_action(_active_station_id, act_id, _active_slot_id)
+	perform_station_action(_active_station_id, choice_id, _active_slot_id)
 
 
 func _on_viewport_resized() -> void:
-	if _modal_panel != null and is_instance_valid(_modal_panel):
-		_apply_modal_theme()
+	pass   # the card's window lays itself out for the viewport
 
 
-func _apply_modal_theme() -> void:
-	if _modal_panel == null or not is_instance_valid(_modal_panel):
-		return
-	var vp := get_viewport()
-	var vs := vp.get_visible_rect().size if vp != null else Vector2(1600.0, 900.0)
-	if vs.x < 320.0 or vs.y < 240.0:
-		vs = Vector2(1600.0, 900.0)
-	var vh := int(round(vs.y))
-	var resolved_skin := _SkinLib.resolve_skin_id("settlement", {"settlement_culture": _modal_skin_id})
-	var th := _SkinLib.build_theme(resolved_skin, clampf(_text_scale, 0.85, 1.15), vh)
-	_modal_panel.theme = th
-
-	var panel_w := clampf(vs.x * 0.37, 540.0, 680.0)
-	var margin_r := 28.0
-	var margin_t := 54.0 if vs.y >= 880.0 else 24.0
-	_modal_panel.custom_minimum_size = Vector2(panel_w, 0.0)
-	_modal_panel.reset_size()
-	var min_sz := _modal_panel.get_combined_minimum_size()
-	var eff_w := minf(vs.x - 40.0, maxf(panel_w, min_sz.x))
-	_modal_panel.custom_minimum_size = Vector2(eff_w, 0.0)
-	_modal_panel.size = Vector2(eff_w, 0.0)
-	_modal_panel.reset_size()
-	var final_sz := _modal_panel.get_combined_minimum_size()
-	var max_h := vs.y - margin_t - (144.0 if vs.y >= 980.0 else 24.0)
-	_modal_panel.size = Vector2(eff_w, minf(max_h, final_sz.y))
-	_modal_panel.position = Vector2(maxf(20.0, vs.x - eff_w - margin_r), margin_t)
-
-	if _modal_title != null:
-		_modal_title.add_theme_font_size_override(&"font_size", 22 if vh >= 900 else 19)
-	if _modal_motto != null:
-		_modal_motto.add_theme_font_size_override(&"font_size", 13)
+## Kept for callers; the shared card takes its look from its realm material.
+func _apply_modal_theme(_size_override: Vector2 = Vector2.ZERO) -> void:
+	pass
 
 
 func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionary]:
@@ -2045,70 +1741,61 @@ func _build_telemetry_tiles(station_id: String, slot_id: int) -> Array[Dictionar
 
 
 func _refresh_modal() -> void:
-	if _modal_panel == null or not is_instance_valid(_modal_panel) or not _by_id.has(_active_station_id):
+	if not _modal_open or not _by_id.has(_active_station_id):
 		return
+	_ensure_modal_built()
 	var spec: Dictionary = _by_id[_active_station_id] as Dictionary
 	var slot_rec := ensure_slot_initialized(_active_slot_id)
-	var accent := Color.html(String(spec["accent_hex"]))
 
-	_modal_eyebrow.text = "%s · VILLAGE GREEN" % [
-		_session.settlement_name().to_upper() if _session != null else "DRAIDOR",
-	]
-	_modal_title.text = String(spec["title"])
-	_modal_subtitle.text = String(spec["sim_label"])
-	_modal_motto.text = String(spec["motto"])
+	var facts: Array[Dictionary] = []
+	for td: Dictionary in _build_telemetry_tiles(_active_station_id, _active_slot_id):
+		facts.append({"k": _card_words(String(td["k"])), "v": _card_value(String(td["v"]))})
 
-	var short_tabs := {
-		"sparring_ring": "Sparring",
-		"travellers_hearth": "Hearth",
-		"guild_strongbox": "Strongbox",
-		"royal_stables": "Stables",
-		"war_council_table": "War Council",
-		"hunters_trailhead": "Trailhead",
-	}
-	var counts: Dictionary = slot_rec["action_counts"]
-	for sid_k: String in STATION_ORDER:
-		if not _station_tab_buttons.has(sid_k):
-			continue
-		var tb: Button = _station_tab_buttons[sid_k] as Button
-		var cnt := int(counts.get(sid_k, 0))
-		var mark := "▸ " if sid_k == _active_station_id else ""
-		tb.text = "%s%s (%d)" % [mark, String(short_tabs.get(sid_k, sid_k)), cnt]
-		tb.theme_type_variation = &"PrimaryButton" if sid_k == _active_station_id else &""
+	var choices: Array[Dictionary] = []
+	for ad_v: Variant in (spec.get("actions", []) as Array):
+		var ad: Dictionary = ad_v as Dictionary
+		choices.append({"id": String(ad.get("id", "")), "text": _choice_words(String(ad.get("label", ""))), "hint": String(ad.get("hint", "")), "enabled": true})
 
-	var tiles := _build_telemetry_tiles(_active_station_id, _active_slot_id)
-	for i in mini(_telemetry_labels.size(), tiles.size()):
-		var row: Dictionary = _telemetry_labels[i] as Dictionary
-		var td: Dictionary = tiles[i] as Dictionary
-		(row["k"] as Label).text = String(td["k"])
-		(row["v"] as Label).text = String(td["v"])
-		(row["sb"] as StyleBoxFlat).border_color = accent
-
-	var acts: Array = spec.get("actions", []) as Array
-	for i in _action_buttons.size():
-		if i < acts.size():
-			var ad: Dictionary = acts[i] as Dictionary
-			_action_buttons[i].visible = true
-			_action_buttons[i].text = String(ad["label"])
-			_action_hints[i].visible = true
-			_action_hints[i].text = "  %s" % String(ad["hint"])
-		else:
-			_action_buttons[i].visible = false
-			_action_hints[i].visible = false
-
+	var notice: Dictionary = {}
 	var last_badge := String((slot_rec["last_badge_by_station"] as Dictionary).get(_active_station_id, ""))
-	var last_detail := String((slot_rec["last_summary_by_station"] as Dictionary).get(_active_station_id, ""))
 	if last_badge != "":
-		_feed_badge_lbl.text = last_badge
-		_feed_detail_lbl.text = last_detail
-		_feed_audio_lbl.text = ""
-		_feed_audio_lbl.visible = false
-	else:
-		_feed_badge_lbl.text = String(spec["short_label"]).to_upper()
-		_feed_detail_lbl.text = "Select an action above at the %s." % String(spec["short_label"])
-		_feed_audio_lbl.text = ""
-		_feed_audio_lbl.visible = false
-	_apply_modal_theme()
+		notice = {"title": _card_words(last_badge), "text": String((slot_rec["last_summary_by_station"] as Dictionary).get(_active_station_id, ""))}
+
+	var place := _session.settlement_name() if _session != null else ""
+	_presenter.present({
+		"title": String(spec["title"]),
+		"subtitle": ("%s, the village green" % place) if place != "" else String(spec["sim_label"]),
+		"body": String(spec["motto"]),
+		"facts": facts,
+		"notice": notice,
+		"choices": choices,
+		"show_hints": true,
+		"realm_material": "forge_iron",
+		"text_scale": _text_scale,
+	})
+	_modal_layer = _presenter.card()
+
+
+## "1. Execute Perfect Parry & Counter" -> "Execute Perfect Parry & Counter": the card has no number keys.
+static func _choice_words(text: String) -> String:
+	var re := RegEx.create_from_string("^\\s*\\d+[.)]\\s*")
+	return re.sub(text, "")
+
+
+## A value as a player reads it: glyph tokens ("[triangle_up]") and a leading empty bracket dropped.
+static func _card_value(text: String) -> String:
+	var re := RegEx.create_from_string("\\s*\\[[a-z0-9_]+\\]")
+	var t := re.sub(text, "", true).strip_edges()
+	return t.replace("Stam ", "Stamina ")
+
+
+## "PERFECT PARRIES / RIPOSTES" -> "Perfect parries / ripostes": the card sets its labels in small capitals itself.
+static func _card_words(text: String) -> String:
+	var t := text.strip_edges()
+	if t == "" or t != t.to_upper():
+		return t
+	t = t.to_lower()
+	return t.left(1).to_upper() + t.substr(1)
 
 
 # ==============================================================================

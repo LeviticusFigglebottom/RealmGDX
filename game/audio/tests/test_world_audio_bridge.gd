@@ -853,7 +853,7 @@ func _test_caption_strip_and_prefs() -> void:
 	bridge.attach_caption_bar(1, func(_slot: int, _cue: StringName, text: String, _bus: StringName) -> void: cb1_lines.append(text))
 
 	# Verify UiSkin neutral theme, WCAG >= 4.5:1, upright text, non-focus-stealing, hidden when empty
-	_check(strip0.active_skin_id == "neutral" and strip1.active_skin_id == "neutral", "caption.uiskin_neutral")
+	_check(strip0.active_skin_id == "hud_iron" and strip1.active_skin_id == "hud_iron", "caption.uiskin_neutral")
 	_check(strip0.contrast_ratio() >= UiSkin.MIN_WCAG_BODY_CONTRAST and strip0.muted_contrast_ratio() >= UiSkin.MIN_WCAG_BODY_CONTRAST,
 		"caption.wcag_aa_pass", "body=%.2f muted=%.2f" % [strip0.contrast_ratio(), strip0.muted_contrast_ratio()])
 	_check(strip0.all_controls_upright() and strip1.all_controls_upright(), "caption.upright_text")
@@ -865,8 +865,9 @@ func _test_caption_strip_and_prefs() -> void:
 	# 5C. Emit dialogue + bark on slot 0 -> ONLY strip0 & cb0 receive them!
 	bank.emit_subtitle(0, &"dlg_miller", "The millwheel froze at dawn.", "Miller")
 	bank.emit_bark_caption(0, &"bark_guard", "Move along.", "Guard")
-	_check(strip0.visible_caption_count() == 2 and strip0.is_effectively_visible(), "caption.slot0_shows_two", str(strip0.active_caption_texts()))
-	_check(strip0.active_caption_texts() == ["Miller: The millwheel froze at dawn.", "Guard: Move along."],
+	# One caption at a time (UI spec 3.6): the spoken line holds the pill, the bark waits behind it.
+	_check(strip0.visible_caption_count() == 1 and strip0.has_pending_caption() and strip0.is_effectively_visible(), "caption.slot0_shows_two", str(strip0.active_caption_texts()))
+	_check(strip0.active_caption_texts() == ["Miller: The millwheel froze at dawn."],
 		"caption.slot0_speaker_prefixes", str(strip0.active_caption_texts()))
 	_check(strip1.visible_caption_count() == 0 and cb1_lines.is_empty(), "caption.slot1_isolated_from_slot0")
 	_check(cb0_lines.size() == 2, "caption.cb0_received_two")
@@ -886,7 +887,7 @@ func _test_caption_strip_and_prefs() -> void:
 	_check(not bark1_ok and sub1_ok, "caption.slot1_bark_off_sub_on")
 	_check(strip1.visible_caption_count() == 1 and strip1.active_caption_texts() == ["Pay the toll before sundown."],
 		"caption.slot1_no_speaker_prefix", str(strip1.active_caption_texts()))
-	_check(strip0.visible_caption_count() == 2 and cb1_lines == ["Pay the toll before sundown."],
+	_check(strip0.visible_caption_count() == 1 and cb1_lines == ["Pay the toll before sundown."],
 		"caption.slot0_untouched_by_slot1")
 
 	# 5E. Live ClientPrefsStore toggles via bridge.sync_prefs prune disabled categories & rescale text
@@ -907,13 +908,18 @@ func _test_caption_strip_and_prefs() -> void:
 	strip0.step(0.5)   # expired
 	_check(strip0.visible_caption_count() == 0 and not strip0.is_effectively_visible(), "caption.auto_fade_expired_hidden")
 
-	# 5G. Caption stack cap eviction (max_visible_captions=3) + dark override WCAG >= 4.5:1
+	# 5G. One caption at a time: of five lines handed over in the same instant the first is on the line and the
+	# newest waits; once the first has been up long enough to read, a new line replaces it. Dark override WCAG >= 4.5:1
 	prefs.set_pref(0, "accessibility.subtitles", true)
 	bridge.sync_prefs(prefs, 0)
 	for k in 5:
 		bank.emit_subtitle(0, StringName("dlg_cap_%d" % k), "Line %d" % k, "")
-	_check(strip0.visible_caption_count() == 3 and strip0.active_caption_texts() == ["Line 2", "Line 3", "Line 4"],
-		"caption.stack_cap_evicts_oldest", str(strip0.active_caption_texts()))
+	_check(strip0.visible_caption_count() == 1 and strip0.held_caption_texts() == ["Line 0", "Line 4"],
+		"caption.stack_cap_evicts_oldest", str(strip0.held_caption_texts()))
+	strip0.step(0.5)
+	bank.emit_subtitle(0, &"dlg_cap_next", "Line 5", "")
+	_check(strip0.visible_caption_count() == 1 and strip0.active_caption_texts() == ["Line 5"],
+		"caption.newer_line_replaces_read_line", str(strip0.held_caption_texts()))
 	strip0.set_dark_override(true, true)
 	_check(strip0.active_skin_id == "dark" and strip0.contrast_ratio() >= UiSkin.MIN_WCAG_BODY_CONTRAST and strip0.all_controls_upright(),
 		"caption.dark_rot_override_wcag_and_upright", "ratio=%.2f" % strip0.contrast_ratio())

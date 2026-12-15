@@ -533,8 +533,11 @@ static func audit_client_prefs_and_captions() -> Dictionary:
 		errors.append("SoundBank failed to emit subtitle or bark caption for enabled slot 0")
 	if sub_s1_blocked:
 		errors.append("SoundBank emitted subtitle despite slot 1 subtitles=false")
-	if strip0.visible_caption_count() != 2:
-		errors.append("CaptionStrip slot 0 expected 2 captions, got %d" % strip0.visible_caption_count())
+	# The HUD strip shows one caption at a time and holds the next one (docs/UI_GODOT_AUDIT_SPEC.md section 7):
+	# the subtitle and the bark are both delivered when one is on screen and the other is waiting.
+	var delivered0 := strip0.visible_caption_count() + (1 if strip0.has_pending_caption() else 0)
+	if delivered0 != 2:
+		errors.append("CaptionStrip slot 0 expected 2 captions, got %d" % delivered0)
 	if strip1.visible_caption_count() != 0:
 		errors.append("CaptionStrip slot 1 bled captions from slot 0 (count=%d)" % strip1.visible_caption_count())
 	if strip0.contrast_ratio() < WCAG_AA_TEXT or not strip0.all_controls_upright():

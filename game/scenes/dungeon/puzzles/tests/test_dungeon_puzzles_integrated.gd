@@ -303,7 +303,8 @@ func _run() -> void:
 	eng.step_off_portcullis_plate(1)
 	var before_c2 := cap2.visible_caption_count()
 	eng.step_on_portcullis_plate(1, "plate_b")
-	_check(cap0.visible_caption_count() >= 2 and cap1.visible_caption_count() >= 2 and cap2.visible_caption_count() == before_c2,
+	# One caption shows and the next waits (docs/UI_GODOT_AUDIT_SPEC.md section 7): both count as delivered.
+	_check(cap0.held_caption_texts().size() >= 2 and cap1.held_caption_texts().size() >= 2 and cap2.visible_caption_count() == before_c2,
 		"Co-op dual-plate notification reaches participating Slot 0 & Slot 1 without bleeding to uninvolved Slot 2",
 		"c0=%d c1=%d c2=%d" % [cap0.visible_caption_count(), cap1.visible_caption_count(), cap2.visible_caption_count()])
 

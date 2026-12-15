@@ -288,7 +288,11 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var cal_r_nat := Rect2(orch.calendar_hud.position, orch.calendar_hud.size)
 	var toast_stack: Control = orch.notice_toast_bar.get_node_or_null("ToastStack") as Control
 	var toast_top_nat := (orch.notice_toast_bar.position.y + toast_stack.position.y) if toast_stack != null else 0.0
-	var cal_toast_ok := toast_stack != null and toast_top_nat >= cal_r_nat.end.y - 0.5
+	# Overhaul HUD: the ambient calendar is hidden in the valley, so the toasts hang from the HUD frame's top
+	# (32 du); they only drop below the calendar when the calendar is showing.
+	var cal_showing := orch.calendar_hud.visible
+	var cal_toast_ok := toast_stack != null and (
+		(toast_top_nat >= cal_r_nat.end.y - 0.5) if cal_showing else (toast_top_nat >= 32.0 - 0.5))
 
 	orch.viewport_h_override = 900
 	if orch.onboarding_overlay != null:
@@ -308,9 +312,9 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var no_overlap := cal_toast_ok \
 		and (not has_clutter) \
 		and (not compass_r.intersects(vitals_r)) \
-		and (not compass_r.intersects(cal_r)) \
+		and ((not cal_showing) or (not compass_r.intersects(cal_r))) \
 		and (not vitals_r.intersects(onboard_r)) \
-		and (not vitals_r.intersects(cal_r))
+		and ((not cal_showing) or (not vitals_r.intersects(cal_r)))
 	_ok("HUD", "zero_overlap_diegetic_hud_onboarding_calendar_toasts", no_overlap,
 		"compass=%s vitals=%s onboard=%s cal=%s toast_y=%.1f>=%.1f" % [str(compass_r), str(vitals_r), str(onboard_r), str(cal_r), toast_top_nat, cal_r_nat.end.y],
 		"no_overlap=%s" % str(no_overlap))
@@ -356,24 +360,41 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 		"supp=%s closed=%s" % [str(pause_supp), str(pause_closed)],
 		"pause=%s" % str(pause_supp and pause_closed))
 
-	# Valley InputMap shortcut routing (ZERO raw keys!):
-	# - Plain W must NOT trigger worldline; Shift+W & F8 DO trigger worldline; B triggers Chronicle Book; Esc closes it;
-	# - H toggles hints; F1 burns granary; E interacts!
+	# Valley InputMap shortcut routing (ZERO raw keys!), as decided in docs/COMBAT_CONTROLS_AUDIT_SPEC.md 7.2 and
+	# docs/UI_GODOT_AUDIT_SPEC.md section 7:
+	# - W, Shift+W and B open nothing (the old chords are gone: they fired while sprinting forward);
+	# - the worldline is a developer view on `debug_worldline` (F8): nothing for a player, a window with --dev-shortcuts;
+	# - the chronicle book opens through the scene's action and the pause key closes it;
+	# - H toggles hints; F1 is Help, so the burn deed is `debug_deed_burn` (F2) and only with --dev-shortcuts; E interacts.
+	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("W", false, false))
 	var plain_w_ignored := not sc.hud.is_any_overlay_open()
 	sc._unhandled_input(_make_key_event("W", true, false))
-	var shift_w_opened := sc.hud._wl_modal.visible and (not orch.screens_host.input_enabled) and (not sc.player_ctrl.input_enabled)
+	sc._unhandled_input(_make_key_event("F8", false, false))
+	sc._unhandled_input(_make_key_event("B", false, false))
+	plain_w_ignored = plain_w_ignored and not sc.hud.is_any_overlay_open()
+	sc._dev_shortcuts = true
+	sc._unhandled_input(_make_key_event("W", true, false))
+	plain_w_ignored = plain_w_ignored and not sc.hud.is_any_overlay_open()
+	sc._unhandled_input(_make_key_event("F8", false, false))
+	var shift_w_opened: bool = sc.hud._wl_modal != null and sc.hud._wl_modal.visible and (not orch.screens_host.input_enabled) and (not sc.player_ctrl.input_enabled)
 	sc._unhandled_input(_make_key_event("F8", false, false))
 	var f8_closed := (not sc.hud.is_any_overlay_open()) and orch.screens_host.input_enabled and sc.player_ctrl.input_enabled
-	sc._unhandled_input(_make_key_event("B", false, false))
-	var b_opened := sc.hud._book_modal.visible
+	sc.action_toggle_book()
+	var b_opened: bool = sc.hud._book_modal != null and sc.hud._book_modal.visible
 	sc.pause_menu._unhandled_input(_make_action_event(&"pause"))
 	var esc_closed_book := (not sc.hud.is_any_overlay_open()) and (not sc.pause_menu.visible) and sc.player_ctrl.input_enabled
 	var hints_before := sc.hud.show_hints
 	sc._unhandled_input(_make_key_event("H", false, false))
 	var hints_toggled := sc.hud.show_hints != hints_before
+	sc._dev_shortcuts = false
 	sc._unhandled_input(_make_key_event("F1", false, false))
-	var f1_burned := bool(sc.session.get_structure_state().get("granary_burned", false))
+	sc._unhandled_input(_make_key_event("F2", false, false))
+	var player_keys_burn_nothing := not bool(sc.session.get_structure_state().get("granary_burned", false))
+	sc._dev_shortcuts = true
+	sc._unhandled_input(_make_key_event("F2", false, false))
+	var f1_burned := player_keys_burn_nothing and bool(sc.session.get_structure_state().get("granary_burned", false))
+	sc._dev_shortcuts = false
 	var shifts_before := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
 	sc._unhandled_input(_make_action_event(&"interact"))
 	var shifts_after := int(sc.session.surfaces.player_state(sc.local_slot).get("shifts_worked", 0))
@@ -384,7 +405,7 @@ func _test_2_orchestrator_layout_suppression_and_inputs() -> void:
 	var input_ok := plain_w_ignored and shift_w_opened and f8_closed and b_opened and esc_closed_book \
 		and hints_toggled and f1_burned and shifts_after == shifts_before + 1 and grain_after == grain_before + 1
 	_ok("INPUT", "zero_raw_key_inputmap_action_routing_verified", input_ok,
-		"plainW=%s shiftW=%s f8=%s B=%s esc=%s H=%s F1=%s E_shift=%d->%d E_grain=%d->%d" % [
+		"player_keys_open_nothing=%s dev_f8_opens=%s f8_closes=%s book=%s esc=%s H=%s dev_f2_only_burns=%s E_shift=%d->%d E_grain=%d->%d" % [
 			str(plain_w_ignored), str(shift_w_opened), str(f8_closed), str(b_opened),
 			str(esc_closed_book), str(hints_toggled), str(f1_burned), shifts_before, shifts_after, grain_before, grain_after
 		],

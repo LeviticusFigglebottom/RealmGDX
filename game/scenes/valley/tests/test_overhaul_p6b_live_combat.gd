@@ -487,10 +487,13 @@ func _run() -> void:
 	await _settle(2, 3)
 
 	# Also verify MainMenu 3D Golden-Hour Vista diorama mounts & tears down with 0 leaked orphans!
-	var vista_3d: Control = _MainMenu._GoldenHourValleyVista3D.new()
+	# (The title backdrop is now the live Belorgard green in scenes/menu/title_backdrop.gd; `build_live()` meshes
+	# the baked hamlet crop and places its checked camera, headless included.)
+	var vista_3d: Control = (load("res://scenes/menu/title_backdrop.gd") as GDScript).new()
 	root.add_child(vista_3d)
 	await _settle(2, 2)
-	var vista_ok := vista_3d.find_child("VistaCamera", true, false) != null and vista_3d.find_child("VistaHills", true, false) != null
+	var vista_live := bool(vista_3d.call(&"build_live"))
+	var vista_ok := vista_live and vista_3d.find_child("TitleBackdropCamera", true, false) != null and vista_3d.find_child("TitleBackdropVoxels", true, false) != null
 	vista_3d.call(&"teardown")
 	root.remove_child(vista_3d)
 	vista_3d.free()

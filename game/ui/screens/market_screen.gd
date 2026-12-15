@@ -17,6 +17,7 @@ signal trade_command_emitted(player_slot: int, cmd: GameCommand)
 signal trade_completed(player_slot: int, op: StringName, payload: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 
 const MODE_BUY := &"buy"
@@ -62,6 +63,11 @@ var active_skin_id: String = "imperial"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Set by the hub host: the realm material this page is drawn in ("" = standing alone in its culture skin),
+## and whether the page wears its culture skin inside the hub.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 
 var _ledger: ItemLedger = null
 var _chronicle: Object = null
@@ -80,7 +86,7 @@ var _qty: int = 1
 var _error_message: String = ""
 
 var _ui_built: bool = false
-var _frame: PanelContainer
+var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _purse_lbl: Label
 var _title_lbl: Label
@@ -239,8 +245,8 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
 	_frame.rotation = 0.0
 	_style_chalk_slate()
 	_render_all()
@@ -683,6 +689,19 @@ func _effective_viewport_h() -> int:
 	return 900
 
 
+## The Theme this page is drawn with (the hub window's material, or the culture skin when it stands alone).
+func page_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+func page_title() -> String:
+	return String(_market_state.get("market_name", tr_key("ui.market.title")))
+
+
+func page_subtitle() -> String:
+	return "Your purse %d cp · the stall holds %d cp" % [get_player_coin(), get_merchant_coin()]
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -690,9 +709,12 @@ func _ensure_ui() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	_frame = PanelContainer.new()
+	# The hub window is the frame and the title bar; this container only lays the page out.
+	_frame = MarginContainer.new()
 	_frame.name = "MarketFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.anchor_right = 1.0
+	_frame.anchor_bottom = 1.0
+	Page.bare_frame(_frame)
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0
@@ -702,61 +724,53 @@ func _ensure_ui() -> void:
 	root_v.name = "MarketColumn"
 	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_v.add_theme_constant_override("separation", 6)
+	root_v.add_theme_constant_override("separation", 8)
 	_frame.add_child(root_v)
 
-	# Header
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	root_v.add_child(top_row)
-
+	# Kept for callers that read them; the window shows the market's name and the purses.
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "MarketEyebrow"
-	_eyebrow_lbl.theme_type_variation = "SectionLabel"
-	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
-	top_row.add_child(_eyebrow_lbl)
-
+	_eyebrow_lbl.visible = false
+	root_v.add_child(_eyebrow_lbl)
 	_purse_lbl = Label.new()
 	_purse_lbl.name = "MarketPurseLabel"
-	_purse_lbl.theme_type_variation = "SectionLabel"
-	_purse_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top_row.add_child(_purse_lbl)
-
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 10)
-	root_v.add_child(title_row)
-
+	_purse_lbl.visible = false
+	root_v.add_child(_purse_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "MarketTitle"
-	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.text = tr_key("ui.market.title")
-	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_title_lbl)
+	_title_lbl.visible = false
+	root_v.add_child(_title_lbl)
 
+	# Toolbar: buy or sell, then the market's charter and the day's word.
 	var mode_row := HBoxContainer.new()
 	mode_row.name = "TradeModeRow"
-	mode_row.add_theme_constant_override("separation", 4)
-	mode_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(mode_row)
+	mode_row.add_theme_constant_override("separation", 6)
+	root_v.add_child(mode_row)
 
 	_btn_mode_buy = Button.new()
 	_btn_mode_buy.name = "BuyModeButton"
 	_btn_mode_buy.text = tr_key("ui.market.tab_buy")
+	_btn_mode_buy.custom_minimum_size = Vector2(120, 0)
 	_btn_mode_buy.pressed.connect(set_mode.bind(MODE_BUY))
 	mode_row.add_child(_btn_mode_buy)
 
 	_btn_mode_sell = Button.new()
 	_btn_mode_sell.name = "SellModeButton"
 	_btn_mode_sell.text = tr_key("ui.market.tab_sell")
+	_btn_mode_sell.custom_minimum_size = Vector2(120, 0)
 	_btn_mode_sell.pressed.connect(set_mode.bind(MODE_SELL))
 	mode_row.add_child(_btn_mode_sell)
 
 	_sub_lbl = Label.new()
 	_sub_lbl.name = "MarketSubtitle"
 	_sub_lbl.theme_type_variation = "SubtitleLabel"
-	_sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	root_v.add_child(_sub_lbl)
+	_sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_sub_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_sub_lbl.clip_text = true
+	_sub_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	mode_row.add_child(_sub_lbl)
 
 	_error_panel = PanelContainer.new()
 	_error_panel.name = "ErrorBanner"
@@ -767,26 +781,27 @@ func _ensure_ui() -> void:
 	_error_lbl = Label.new()
 	_error_lbl.name = "ErrorText"
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
 
-	root_v.add_child(HSeparator.new())
-
-	# Main split: Left Chalk Slate Price Board | Right Merchant Trade Office
+	# Main split: the chalked price slate on the left, the merchant's ledger on the right.
 	var split := HBoxContainer.new()
 	split.name = "MarketSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 12)
+	split.add_theme_constant_override("separation", 14)
 	root_v.add_child(split)
 
 	_slate_panel = PanelContainer.new()
 	_slate_panel.name = "ChalkPriceSlate"
 	_slate_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_slate_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_slate_panel.size_flags_stretch_ratio = 1.38
+	_slate_panel.size_flags_stretch_ratio = 1.30
+	_slate_panel.clip_contents = true
 	split.add_child(_slate_panel)
 
 	var slate_scroll := ScrollContainer.new()
+	slate_scroll.name = "SlateScroll"
 	slate_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slate_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	slate_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -795,12 +810,13 @@ func _ensure_ui() -> void:
 	_slate_list = VBoxContainer.new()
 	_slate_list.name = "PriceBoardRows"
 	_slate_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_slate_list.add_theme_constant_override("separation", 4)
+	_slate_list.add_theme_constant_override("separation", 2)
 	slate_scroll.add_child(_slate_list)
 
 	_office_panel = PanelContainer.new()
 	_office_panel.name = "MerchantOfficePanel"
-	_office_panel.theme_type_variation = "InnerRecessPanel"
+	_office_panel.theme_type_variation = "LeafPanel"
+	_office_panel.clip_contents = true
 	_office_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_office_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_office_panel.size_flags_stretch_ratio = 0.86
@@ -819,43 +835,22 @@ func _ensure_ui() -> void:
 	office_scroll.add_child(_office_box)
 
 
+## The price board is a dark slate whatever the page wears: chalk colours are tuned to it.
 func _style_chalk_slate() -> void:
 	if _slate_panel == null:
 		return
-	var metal: Color = active_spec.get("metal_color", Color.html("#9e7a47")) as Color
-	var radius: int = clampi(int(active_spec.get("radius", 0)), 0, SkinLib.MAX_RADIUS_PX)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color.html("#1c2124")
-	sb.border_color = Color(metal.r, metal.g, metal.b, 0.85)
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	_slate_panel.add_theme_stylebox_override("panel", sb)
+	_slate_panel.add_theme_stylebox_override("panel", Page.Art.slice("forge_iron/recess"))
 
 
 func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
 	_error_panel.visible = _error_message != ""
-	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+	_error_lbl.text = _error_message
 
 
 func _compact_btn(btn: Button, px_h: int = 10, px_v: int = 4) -> void:
-	if active_theme == null:
-		return
-	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	Page.compact(btn, page_theme(), px_h, px_v)
 
 
 func _clear_box(box: Node) -> void:
@@ -869,10 +864,8 @@ func _render_all() -> void:
 		return
 	_sync_error_banner()
 
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "regal")).to_upper()
-	_eyebrow_lbl.text = "MARKET BOARD · %s · %s · SLOT %d" % [skin_label, reg_label, player_slot]
-	_purse_lbl.text = "YOUR PURSE: %d CP · STALL: %d CP" % [get_player_coin(), get_merchant_coin()]
+	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
+	_purse_lbl.text = "Your purse %d cp · the stall holds %d cp" % [get_player_coin(), get_merchant_coin()]
 
 	var m_name: String = String(_market_state.get("market_name", tr_key("ui.market.title")))
 	_title_lbl.text = m_name
@@ -880,8 +873,8 @@ func _render_all() -> void:
 	var quote: String = String(_market_state.get("quote", ""))
 	_sub_lbl.text = "%s%s" % [licence, (" · “%s”" % quote) if quote != "" else ""]
 
-	_btn_mode_buy.theme_type_variation = "PrimaryButton" if _mode == MODE_BUY else ""
-	_btn_mode_sell.theme_type_variation = "PrimaryButton" if _mode == MODE_SELL else ""
+	Page.toolbar_button(_btn_mode_buy, page_theme(), text_scale, _mode == MODE_BUY)
+	Page.toolbar_button(_btn_mode_sell, page_theme(), text_scale, _mode == MODE_SELL)
 
 	_render_slate()
 	_render_office()
@@ -905,6 +898,7 @@ func _render_slate() -> void:
 		var cl := Label.new()
 		cl.text = "⊘ " + tr_key("ui.market.closed")
 		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.custom_minimum_size = Vector2(80, 0)
 		cl.add_theme_color_override("font_color", chalk_dear)
 		_slate_list.add_child(cl)
 		return
@@ -913,6 +907,7 @@ func _render_slate() -> void:
 		var el := Label.new()
 		el.text = tr_key("ui.market.empty_board")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size = Vector2(80, 0)
 		el.add_theme_color_override("font_color", chalk_muted)
 		_slate_list.add_child(el)
 		return
@@ -937,37 +932,39 @@ func _render_slate() -> void:
 		var cause_s: String = String(g.get("cause", "")).strip_edges()
 		var cause_tag: String = (" — " + cause_s) if cause_s != "" else ""
 		var stock_s: String = "OUT" if int(g["stock"]) <= 0 else ("%d in stock" % int(g["stock"]))
-		row_btn.text = "%s  ·  %d cp (%.2fx)  ·  %s  ·  %s%s" % [
+		row_btn.text = "%s  ·  %d cp  ·  %s  ·  %s%s" % [
 			String(g["label"]),
 			int(g["price_cp"]),
-			float(g["index_ratio"]),
 			String(g["band_label"]),
 			stock_s,
 			cause_tag,
 		]
-		var rsb := StyleBoxFlat.new()
-		rsb.bg_color = Color.html("#2d353a") if is_sel else Color(0, 0, 0, 0)
-		rsb.border_width_bottom = 1
-		rsb.border_color = b_col if is_sel else Color(chalk_muted.r, chalk_muted.g, chalk_muted.b, 0.25)
-		rsb.content_margin_left = 6
-		rsb.content_margin_right = 6
-		rsb.content_margin_top = 4
-		rsb.content_margin_bottom = 4
-		row_btn.add_theme_stylebox_override("normal", rsb)
-		row_btn.add_theme_stylebox_override("hover", rsb)
-		row_btn.add_theme_stylebox_override("focus", rsb)
-		row_btn.add_theme_stylebox_override("pressed", rsb)
+		var rsb: StyleBox = _slate_row_style(is_sel)
+		for st: String in ["normal", "hover", "focus", "pressed"]:
+			row_btn.add_theme_stylebox_override(st, rsb if st == "normal" else _slate_row_style(true))
 		row_btn.add_theme_color_override("font_color", b_col)
 		row_btn.add_theme_color_override("font_hover_color", chalk_ink)
 		row_btn.add_theme_color_override("font_focus_color", chalk_ink)
 		row_btn.add_theme_color_override("font_pressed_color", chalk_ink)
-		if active_theme != null:
-			var bf: Font = active_theme.get_font("font", "Label")
-			if bf != null:
-				row_btn.add_theme_font_override("font", bf)
-			row_btn.add_theme_font_size_override("font_size", maxi(13, active_theme.default_font_size - 2))
+		row_btn.custom_minimum_size = Vector2(120, 0)
+		var bf: Font = page_theme().get_font("font", "Label") if page_theme() != null else null
+		if bf != null:
+			row_btn.add_theme_font_override("font", bf)
+		row_btn.add_theme_font_size_override("font_size", Page.body_px(text_scale))
 		row_btn.pressed.connect(select_good.bind(gid))
 		_slate_list.add_child(row_btn)
+
+
+## A slate row draws no box; the chosen row carries the kit's glow line.
+func _slate_row_style(selected: bool) -> StyleBox:
+	if selected:
+		return Page.Art.slice("menu_gilt/line_glow", {content = Vector4(12, 6, 12, 6)})
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	return sb
 
 
 func _render_office() -> void:
@@ -984,6 +981,7 @@ func _render_office() -> void:
 		cl.theme_type_variation = "SubtitleLabel"
 		cl.text = tr_key("ui.market.closed")
 		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.custom_minimum_size = Vector2(80, 0)
 		_office_box.add_child(cl)
 		return
 
@@ -994,26 +992,29 @@ func _render_office() -> void:
 			el.theme_type_variation = "SubtitleLabel"
 			el.text = tr_key("ui.market.empty_board")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			el.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(el)
 			return
 		var glbl := Label.new()
-		glbl.theme_type_variation = "TitleLabel"
+		glbl.theme_type_variation = "HeadingLabel"
 		glbl.text = String(g["label"])
 		_office_box.add_child(glbl)
 
 		var ginfo := Label.new()
-		ginfo.text = "Price: %d cp (base %d cp, %s)\nStorehouse Stock: %d" % [
+		ginfo.text = "Today %d cp (a fair price is %d cp; %s)\nIn the storehouse: %d" % [
 			int(g["price_cp"]), int(g["base_cp"]), String(g["band_label"]), int(g["stock"])
 		]
 		ginfo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ginfo.custom_minimum_size = Vector2(80, 0)
 		_office_box.add_child(ginfo)
 
 		var cause_s: String = String(g.get("cause", "")).strip_edges()
 		if cause_s != "":
 			var clbl := Label.new()
 			clbl.theme_type_variation = "SubtitleLabel"
-			clbl.text = "Why: " + cause_s
+			clbl.text = "Word is: " + cause_s
 			clbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			clbl.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(clbl)
 
 		var step_row := HBoxContainer.new()
@@ -1023,11 +1024,11 @@ func _render_office() -> void:
 		var b_dec := Button.new()
 		b_dec.text = "-"
 		b_dec.pressed.connect(func() -> void: adjust_qty(-1))
-		_compact_btn(b_dec, 10, 4)
+		b_dec.custom_minimum_size = Vector2(44, 0)
 		step_row.add_child(b_dec)
 
 		var q_lbl := Label.new()
-		q_lbl.text = "Qty %d · Total %d cp" % [_qty, int(g["price_cp"]) * _qty]
+		q_lbl.text = "%d for %d cp" % [_qty, int(g["price_cp"]) * _qty]
 		q_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		q_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		step_row.add_child(q_lbl)
@@ -1035,13 +1036,13 @@ func _render_office() -> void:
 		var b_inc := Button.new()
 		b_inc.text = "+"
 		b_inc.pressed.connect(func() -> void: adjust_qty(1))
-		_compact_btn(b_inc, 10, 4)
+		b_inc.custom_minimum_size = Vector2(44, 0)
 		step_row.add_child(b_inc)
 
 		var buy_btn := Button.new()
 		buy_btn.name = "ConfirmBuyButton"
 		buy_btn.theme_type_variation = "PrimaryButton"
-		buy_btn.text = "%s (%d CP)" % [tr_key("ui.market.btn_buy"), int(g["price_cp"]) * _qty]
+		buy_btn.text = "%s (%d cp)" % [tr_key("ui.market.btn_buy"), int(g["price_cp"]) * _qty]
 		buy_btn.disabled = int(g["stock"]) <= 0
 		buy_btn.pressed.connect(func() -> void: buy_good())
 		_office_box.add_child(buy_btn)
@@ -1051,18 +1052,16 @@ func _render_office() -> void:
 			el.theme_type_variation = "SubtitleLabel"
 			el.text = tr_key("ui.market.empty_sell")
 			el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			el.custom_minimum_size = Vector2(80, 0)
 			_office_box.add_child(el)
 			return
 		for e: Dictionary in _sell_entries:
 			var ekey: String = String(e["key"])
 			var is_sel: bool = (ekey == _selected_sell_key)
-			var stolen_s: String = " [⚑ STOLEN]" if bool(e.get("stolen", false)) else ""
+			var stolen_s: String = " (stolen)" if bool(e.get("stolen", false)) else ""
 			var cnt_s: String = (" ×%d" % int(e["count"])) if int(e["count"]) > 1 else ""
 			var sb := Button.new()
-			sb.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			sb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			sb.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
+			Page.list_row(sb, page_theme(), text_scale, is_sel)
 			sb.text = "%s%s · %d cp%s" % [String(e["label"]), cnt_s, int(e["sell_price_cp"]), stolen_s]
 			sb.pressed.connect(select_sell_entry.bind(ekey))
 			_office_box.add_child(sb)

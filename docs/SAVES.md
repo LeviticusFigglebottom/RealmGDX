@@ -389,6 +389,8 @@ folders) to a chunk.
 | `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |
 | `game/scenes/inn/player_prefs.gd` | `none:client-prefs` | - | MULTIPLAYER_READY rule 10 |
 | `game/rig/tools/make_styles.gd` | `none:tooling` | - | |
+| `game/scenes/menu/tools/bake_title_backdrop.gd` | `none:tooling` | - | writes the title backdrop crop (`res://scenes/menu/backdrop/title_backdrop.res`) |
+| `game/scenes/menu/tools/capture_title_screens.gd` | `none:tooling` | - | scratch saves under the capture folder, never the player's |
 | `game/tools/golden.gd` | `none:tooling` | - | |
 | `game/tools/golden/oracle.gd` | `none:tooling` | - | |
 | `game/tools/visual_audit/capture_contact_sheet.gd` | `none:tooling` | - | |

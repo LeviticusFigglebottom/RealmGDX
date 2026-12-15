@@ -51,7 +51,7 @@ const STRINGS := {
 	"ui.bc.empty_bank": "No accounts, loans, or Letters of Credit held at any Counting House.",
 	"ui.bc.empty_sieges": "● Roads & gates open — no active embargoes or sieges.",
 	"ui.bc.empty_motions": "Council docket is clear — no motions open for ballot.",
-	"ui.bc.empty_succession": "No realm succession or notable ambitions bound.",
+	"ui.bc.empty_succession": "The succession is settled, and no one of note is reaching for more.",
 }
 
 var player_slot: int = 0
@@ -702,6 +702,9 @@ func _clear_container(box: Node) -> void:
 func _apply_compact_btn(btn: Button, px_h: int = 7, px_v: int = 3) -> void:
 	if active_theme == null:
 		return
+	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
+	px_h = maxi(px_h, 12)
+	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
 		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
@@ -736,7 +739,7 @@ func _ensure_ui() -> void:
 
 	_frame = PanelContainer.new()
 	_frame.name = "BankingCouncilFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills the hub window's content slot, not the screen
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0

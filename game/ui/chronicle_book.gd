@@ -498,7 +498,7 @@ func _ensure_ui() -> void:
 	_ui_built = true
 
 	var leather := PanelContainer.new()
-	leather.set_anchors_preset(Control.PRESET_FULL_RECT)
+	leather.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills its own control, which sits inside the centred ChronicleBookModal window
 	var sb_leather := StyleBoxFlat.new()
 	sb_leather.bg_color = Color("#3b2314")
 	sb_leather.border_color = Color("#8f6b3a")
@@ -625,7 +625,9 @@ func _render_ui() -> void:
 		float(book_data.get("unrest", 0.0)) * 100.0,
 		famine_flag,
 	]
-	_slot_label.text = "Reader: Slot %d" % active_slot
+	# Player-facing page: no slot numbers (developer detail stays on the dev console).
+	_slot_label.text = ""
+	_slot_label.visible = false
 
 	for ci in _tab_buttons.size():
 		var b: Button = _tab_buttons[ci]
@@ -744,8 +746,7 @@ func _render_ledger(ledger: Dictionary) -> void:
 			var card := _parchment_card(Color("#f7ebd0"), Color("#cbb284"))
 			@warning_ignore("integer_division")
 			var pct_progress := int(c["progress"]) / 10
-			var txt := "Caravan #%d  |  %s → %s  |  Status: %s  |  Progress: %d%%  |  Guards: %d (str %.1f)" % [
-				int(c["id"]) & 0xFFFFFFFF,
+			var txt := "Caravan  |  %s → %s  |  Status: %s  |  Progress: %d%%  |  Guards: %d (str %.1f)" % [
 				String(c["origin_name"]),
 				String(c["dest_name"]),
 				String(c["status"]).to_upper(),
@@ -925,7 +926,7 @@ static func _pill_badge(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	p.add_theme_stylebox_override(&"panel", sb)
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p
