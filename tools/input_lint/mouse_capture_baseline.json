@@ -1,0 +1,74 @@
+{
+  "doc": "Cursor-mode writes in game/ outside MouseCaptureOwner and tests, by file and function, when the lint was added (Combat spec 1.4). The lint fails on any write not listed here or beyond its count. Only shrink it: run mouse_capture_lint.py shrink after moving a scene to the owner.",
+  "writes": {
+    "game/actors/player/player_controller.gd": {
+      "_input": 1,
+      "_unhandled_input": 2
+    },
+    "game/scenes/dungeon/dungeon.gd": {
+      "_alcove_on_panel_closed": 1,
+      "_alcove_pause_walk_for_panel": 1,
+      "_hazards_on_panel_closed": 1,
+      "_hazards_pause_walk_for_panel": 1,
+      "_on_reliquary_panel_closed": 1,
+      "_toggle_walk": 2,
+      "action_open_reliquary": 1,
+      "prepare_for_teardown": 1
+    },
+    "game/scenes/hamlet/hamlet_activity_stations.gd": {
+      "close_modal": 1,
+      "open_station": 1
+    },
+    "game/scenes/hamlet/hamlet_demo.gd": {
+      "_fail_fast": 1,
+      "_ready": 1,
+      "_rebuild_history_async": 1,
+      "_run_shot_capture": 1
+    },
+    "game/scenes/hamlet/hamlet_living_events.gd": {
+      "close_modal": 1,
+      "open_event": 1
+    },
+    "game/scenes/hamlet/hamlet_pause_menu.gd": {
+      "close": 1,
+      "open": 1
+    },
+    "game/scenes/inn/inn_evening.gd": {
+      "_on_hearth_activity_closed": 1,
+      "_on_hearth_activity_opened": 1,
+      "_on_patron_tales_gear_closed": 1,
+      "_on_patron_tales_gear_opened": 1,
+      "_process": 1
+    },
+    "game/scenes/inn/pause_menu.gd": {
+      "close": 1,
+      "open": 1
+    },
+    "game/scenes/launcher.gd": {
+      "enter_menu": 1,
+      "return_to_menu": 1
+    },
+    "game/scenes/valley/living_valley.gd": {
+      "_ensure_live_mouse_captured": 1,
+      "_ready": 1,
+      "sync_modal_input_state": 2
+    },
+    "game/scenes/valley/valley_pause_menu.gd": {
+      "close": 1,
+      "open": 1
+    },
+    "game/ui/realm_travel_signpost.gd": {
+      "close_overlay": 1,
+      "open_overlay": 1
+    },
+    "game/ui/screens/player_screens_host.gd": {
+      "close": 1,
+      "open_screen": 1
+    },
+    "game/ui/world_hud_orchestrator.gd": {
+      "_on_photo_mode_toggled": 1,
+      "_sync_console_mouse_mode": 2,
+      "enter_photo_mode": 1
+    }
+  }
+}
