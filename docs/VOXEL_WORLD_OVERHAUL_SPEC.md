@@ -918,3 +918,5 @@ Round two (the smooth path is gone; decision 4 is void):
 44. Hedges are 2 x 2 x 2 leaf clumps in the bush shades with clumps knocked out of the faces and a ragged fern top.
 45. Flora keeps off the 14 m approach to every landmark more than 20 m from the crossroads (circles of 2 m every 2 m along the line to the crossroads).
 46. On the fall's face one band in three carries a white rope; the others are dark sheet with a sparse thin thread; plunge-pool foam rafts are about 2 m across and gather at the foot.
+47. Grown building volumes (cottage grammar and M4 builders; M5 is not cached) are kept in `user://cache/craft_<key>.bin`, the key hashing every script under res://world plus the biome, culture and structure data; a hit is byte-identical to a fresh grow (checked for all seven cached town types). Scene ready falls from 36.4 s to 26.5 s on a warm cache.
+48. The tree shadow set is written as one MultiMesh buffer per species per refresh instead of one server call per tree.

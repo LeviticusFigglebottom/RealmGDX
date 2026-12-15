@@ -232,9 +232,14 @@ func structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 
 ## Uncached and safe to call from worker threads (touches nothing shared but the read-only palette).
 func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
+	return finish_structure(grow_structure(kind, seed_v, ctx))
+
+
+## The slow half of a building: its grammar fills a volume. Returns {vol, meta}; meta holds only ints, floats,
+## strings, arrays and dictionaries of them (it is written as JSON by the craft job's cache).
+func grow_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Dictionary:
 	var biome := StringName(String(ctx.get("biome", "temperate_meadow")))
 	var culture := StringName(String(ctx.get("culture", "hearthfolk")))
-	var out := {}
 	var kn := StringName(kind)
 	if kn in M4StructureBuilder.ALL_TYPES or kn in M5StructureBuilder.ALL_TYPES:
 		var m5 := kn in M5StructureBuilder.ALL_TYPES
@@ -260,47 +265,77 @@ func build_structure(kind: String, seed_v: int, ctx: Dictionary = {}) -> Diction
 			for px in lot.x + 4:
 				if vol.get_column_top(px, pz) <= gy + 1:
 					vol.fill_box(Vector3i(px, 0, pz), Vector3i(px, gy + 1, pz), 0)
-		var off := Vector3(-float(lot.x + 4) * 0.5, -float(gy), -float(lot.z + 4) * 0.5) * S
+		var meta := {"m": 1, "m5": m5, "lot": [lot.x, lot.y, lot.z], "gy": gy, "lights": []}
 		for op: Variant in res.get("ops_placed", []):
 			if op is Dictionary and String((op as Dictionary).get("op", "")) == "waterwheel":
 				# The wheel turns: it is its own mesh (mill_wheel), so the builder's still one comes out.
 				var lo_p := Vector3i((op as Dictionary)["min_p"])
 				var hi_p := Vector3i((op as Dictionary)["max_p"])
 				vol.fill_box(Vector3i(lo_p.x, 0, lo_p.z), hi_p, 0)
-				out["wheel"] = {"axle": (Vector3(lo_p + hi_p) * 0.5 + Vector3(0.5, 0.5, 0.5)) * S + off,
-					"radius": float(hi_p.y - lo_p.y + 1) * 0.5 * S, "width": float(hi_p.x - lo_p.x + 1) * S}
-		var lights: Array = []
+				meta["wheel"] = [lo_p.x, lo_p.y, lo_p.z, hi_p.x, hi_p.y, hi_p.z]
 		for l: Variant in res.get("lights", []):
 			if l is Dictionary and (l as Dictionary).has("pos"):
 				var lp: Variant = (l as Dictionary)["pos"]
 				var v3 := Vector3(lp) if (lp is Vector3 or lp is Vector3i) else Vector3.ZERO
-				lights.append({"pos": v3 * S + off, "color": (l as Dictionary).get("color", Color(1.0, 0.72, 0.4)),
-					"energy": 1.5, "range": 6.0})
+				var lc: Color = (l as Dictionary).get("color", Color(1.0, 0.72, 0.4))
+				(meta["lights"] as Array).append([v3.x, v3.y, v3.z, lc.r, lc.g, lc.b, lc.a])
+		if res.has("door_world_pos"):
+			var dw := Vector3i(res["door_world_pos"])
+			meta["door"] = [dw.x, dw.y, dw.z]
+		return {"vol": vol, "meta": meta}
+	var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+	if CottageGrammar.plan_refused(plan2) != "":
+		plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
+	var pf := CottageGrammar.prefab(plan2)
+	var sz: Vector3i = pf.size
+	var lo: Vector3i = pf.lo
+	var hi: Vector3i = pf.hi
+	return {"vol": pf.vol, "meta": {"m": 2, "size": [sz.x, sz.y, sz.z], "lo": [lo.x, lo.y, lo.z], "hi": [hi.x, hi.y, hi.z], "y0": int(pf.y0)}}
+
+
+static func _v3i(a: Variant) -> Vector3i:
+	var arr: Array = a
+	return Vector3i(int(arr[0]), int(arr[1]), int(arr[2]))
+
+
+## The fast half: mesh, collision, lights, door and chimney from a grown volume.
+func finish_structure(g: Dictionary) -> Dictionary:
+	var vol: VoxelVolume = g["vol"]
+	var meta: Dictionary = g["meta"]
+	if int(meta["m"]) == 1:
+		var lot := _v3i(meta["lot"])
+		var gy := int(meta["gy"])
+		var off := Vector3(-float(lot.x + 4) * 0.5, -float(gy), -float(lot.z + 4) * 0.5) * S
+		var out := {}
+		if meta.has("wheel"):
+			var w: Array = meta["wheel"]
+			var lo_p := Vector3i(int(w[0]), int(w[1]), int(w[2]))
+			var hi_p := Vector3i(int(w[3]), int(w[4]), int(w[5]))
+			out["wheel"] = {"axle": (Vector3(lo_p + hi_p) * 0.5 + Vector3(0.5, 0.5, 0.5)) * S + off,
+				"radius": float(hi_p.y - lo_p.y + 1) * 0.5 * S, "width": float(hi_p.x - lo_p.x + 1) * S}
+		var lights: Array = []
+		for l: Array in meta["lights"]:
+			lights.append({"pos": Vector3(float(l[0]), float(l[1]), float(l[2])) * S + off,
+				"color": Color(float(l[3]), float(l[4]), float(l[5]), float(l[6])), "energy": 1.5, "range": 6.0})
 		var scol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S)
 		solid_slices(vol, off, scol)
 		out.merge({"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(lot.x + 4, lot.z + 4), S, off / S),
 			"col": scol,
 			"size": Vector3(lot) * S, "lights": lights, "hooks": [], "top": _chimney_top(vol, off)})
-		if res.has("door_world_pos"):
-			out["door"] = Vector3(Vector3i(res["door_world_pos"])) * S + off
-	else:
-		var plan2 := CottageGrammar.plan_for({type = kind, plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
-		if CottageGrammar.plan_refused(plan2) != "":
-			plan2 = CottageGrammar.plan_for({type = "cottage", plan_seed = seed_v}, {culture = String(culture), biome = String(biome)})
-		var pf := CottageGrammar.prefab(plan2)
-		var sz: Vector3i = pf.size
-		var vol2: VoxelVolume = pf.vol
-		var lo: Vector3i = pf.lo
-		var hi: Vector3i = pf.hi
-		var y0 := int(pf.y0)
-		var off2 := Vector3(-float(lo.x + hi.x + 1) * 0.5, -float(y0), -float(lo.z + hi.z + 1) * 0.5) * S
-		var ccol: PackedVector3Array = vol2.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
-		solid_slices(vol2, off2, ccol)
-		out = {"mesh": vol2.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
-			"col": ccol,
-			"size": Vector3(hi - lo + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
-			"hooks": [], "top": _chimney_top(vol2, off2)}
-	return out
+		if meta.has("door"):
+			out["door"] = Vector3(_v3i(meta["door"])) * S + off
+		return out
+	var sz := _v3i(meta["size"])
+	var lo2 := _v3i(meta["lo"])
+	var hi2 := _v3i(meta["hi"])
+	var y0 := int(meta["y0"])
+	var off2 := Vector3(-float(lo2.x + hi2.x + 1) * 0.5, -float(y0), -float(lo2.z + hi2.z + 1) * 0.5) * S
+	var ccol: PackedVector3Array = vol.build_collision(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S)
+	solid_slices(vol, off2, ccol)
+	return {"mesh": vol.build_mesh(Vector2i(0, 0), Vector2i(sz.x, sz.z), S, off2 / S),
+		"col": ccol,
+		"size": Vector3(hi2 - lo2 + Vector3i.ONE) * S, "lights": [{"pos": Vector3(0.0, 1.4, 0.0), "color": Color(1.0, 0.70, 0.38), "energy": 1.4, "range": 6.5}],
+		"hooks": [], "top": _chimney_top(vol, off2)}
 
 
 ## Where smoke leaves a building: the centre of its highest voxels when that is a chimney-sized cap (m, prefab

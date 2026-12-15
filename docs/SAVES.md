@@ -385,6 +385,7 @@ folders) to a chunk.
 | `**/world/plans/dungeon_plan.gd` | `none:plan-cache` | - | §15.4 |
 | `**/world/plans/npc_look.gd` | `none:plan-cache` | - | regenerated from the person's seed |
 | `**/scenes/dungeon/dungeon.gd` | `none:cache` | - | region build cache (`store_var`) |
+| `game/world/grammar/voxel_craft_job.gd` | `none:cache` | - | grown building volumes (`user://cache/craft_<key>.bin`, zstd), keyed by every script under res://world and the biome, culture and structure data; rebuilt when missing |
 | `game/world/grammar/voxel_terrain_field.gd` | `none:cache` | - | valley voxel field cache (`user://cache/voxel_field_<key>.bin`, zstd), keyed by its inputs; rebuilt when missing |
 | `**/actors/player/fall_net.gd` | `none:debug-log` | - | |
 | `spikes/rig/scenes/rig/rig_village.gd` | `none:debug-log` | - | fall log |

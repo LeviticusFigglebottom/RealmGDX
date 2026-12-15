@@ -769,10 +769,15 @@ func _refresh_tree_shadows(focus: Array[Vector3]) -> void:
 		return
 	_shadow_focus = focus.duplicate()
 	var reach := TREE_SHADOW_M + SHADOW_REFRESH_M
+	var r2 := reach * reach
 	for tn: String in _tree_shadow:
 		var smi: MultiMeshInstance3D = _tree_shadow[tn]
 		var mm := smi.multimesh
 		var hash: Dictionary = _tree_hash[tn]
+		# One buffer write per species (12 floats a tree, rows of the 3 x 4 transform) instead of a server call per
+		# tree: a refill on the highroad at 8 m/s comes about every 0.75 s.
+		var buf := PackedFloat32Array()
+		buf.resize(SHADOW_CAP * 12)
 		var n := 0
 		var seen := {}
 		for f in focus:
@@ -785,22 +790,31 @@ func _refresh_tree_shadows(focus: Array[Vector3]) -> void:
 						continue
 					var list: Array = hash[ck]
 					for k in list.size():
+						if n >= SHADOW_CAP:
+							break
 						var tx: Transform3D = list[k]
 						var dx := tx.origin.x - f.x
 						var dz := tx.origin.z - f.z
-						if dx * dx + dz * dz > reach * reach or n >= SHADOW_CAP:
+						if dx * dx + dz * dz > r2:
 							continue
-						var sk := Vector3i(ci, cj, k)
-						if seen.has(sk):
-							continue
-						seen[sk] = true
-						mm.set_instance_transform(n, tx)
+						if focus.size() > 1:
+							var sk := Vector3i(ci, cj, k)
+							if seen.has(sk):
+								continue
+							seen[sk] = true
+						var o := n * 12
+						var b := tx.basis
+						buf[o] = b.x.x; buf[o + 1] = b.y.x; buf[o + 2] = b.z.x; buf[o + 3] = tx.origin.x
+						buf[o + 4] = b.x.y; buf[o + 5] = b.y.y; buf[o + 6] = b.z.y; buf[o + 7] = tx.origin.y
+						buf[o + 8] = b.x.z; buf[o + 9] = b.y.z; buf[o + 10] = b.z.z; buf[o + 11] = tx.origin.z
 						n += 1
 		# Slots past the count are not drawn but still widen the MultiMesh's box: park them on a camera.
-		var park := Transform3D(Basis.IDENTITY, focus[0])
-		var was := int(_shadow_used.get(tn, SHADOW_CAP))
-		for k2 in range(n, was):
-			mm.set_instance_transform(k2, park)
+		var park := focus[0]
+		for k2 in range(n, SHADOW_CAP):
+			var o2 := k2 * 12
+			buf[o2] = 1.0; buf[o2 + 5] = 1.0; buf[o2 + 10] = 1.0
+			buf[o2 + 3] = park.x; buf[o2 + 7] = park.y; buf[o2 + 11] = park.z
+		mm.buffer = buf
 		_shadow_used[tn] = n
 		mm.visible_instance_count = n
 
