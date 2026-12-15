@@ -292,7 +292,7 @@ func _test_client_prefs_live_and_legacy() -> void:
 		await frames(1)
 
 	# 3A. Live FOV (FP and TP +4 deg offset)
-	ok(is_equal_approx(pc.cam.fov, 68.0), "Default 1st-person FOV matches schema (68.0 deg)", "fov=%.1f" % pc.cam.fov)
+	ok(is_equal_approx(pc.cam.fov, 62.0), "Default 1st-person FOV matches schema (62.0 deg)", "fov=%.1f" % pc.cam.fov)
 	ps.set_pref(s0, "camera.fov_deg", 92.0)
 	pc.apply_client_prefs()
 	var fp_fov := pc.cam.fov

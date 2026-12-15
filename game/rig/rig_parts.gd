@@ -527,25 +527,3 @@ static func capsule_classifier(caps: Dictionary) -> Callable:
 				bd = d
 				best = b
 		return best
-
-
-# ---------- the retired Craft_* overlays ----------
-# Clothing and armour used to be smooth overlay meshes ("Craft_Surcoat", "Craft_Pauldron_R", ...) parented to
-# the bones. They are gone: gear is voxels on the body's own grid (GearLayers) inside the one baked rig mesh.
-# These four entry points stay as no-ops only because RigActor.setup, PlayerController and one test still
-# call them (files of other tracks; see requests/gear.md) and can be deleted with those calls.
-
-static func apply_visual_craft(_rig: VoxelRig, _rig_desc: Dictionary, _options: Dictionary = {}) -> Dictionary:
-	return {}
-
-
-static func set_craft_layers(_rig: VoxelRig, _parts: Array, _layers: int) -> void:
-	pass
-
-
-static func get_craft_meshes(_rig: VoxelRig) -> Array[MeshInstance3D]:
-	return []
-
-
-static func clear_craft_caches() -> void:
-	pass

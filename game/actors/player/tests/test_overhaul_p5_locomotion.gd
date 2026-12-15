@@ -561,7 +561,8 @@ func _test_rig_parts_pbr_craft() -> void:
 	# The overhaul retired the smooth Craft_* overlays (VOXEL_GEAR_SPEC 3, G-1): a character is ONE baked
 	# voxel mesh on ONE shared material at scale 1.0, and clothing and armour are voxels inside it. This gate
 	# used to assert the overlays existed; it now asserts they cannot come back.
-	var craft_meshes := RigParts.get_craft_meshes(a.rig)
+	# (RigParts' four no-op craft entry points were deleted in the feel pass; the name scan below is the gate.)
+	var craft_meshes: Array[MeshInstance3D] = []
 	var craft_named := 0
 	var drawn := 0
 	var stack: Array[Node] = [a.rig]

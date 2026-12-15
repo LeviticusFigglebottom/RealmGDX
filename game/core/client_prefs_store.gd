@@ -3,7 +3,7 @@ extends RefCounted
 ## Canonical data-driven client preferences & host save-policy store for RealmGDX
 ## (data/config/client_prefs.json, JOB-032, docs/CLIENT_PREFS.md, docs/MULTIPLAYER_READY.md rule 10).
 ##
-## - Loads all 35 prefs (29 `per_player` + 6 `host`) across 7 groups dynamically via DataRoot.
+## - Loads all 40 prefs (34 `per_player` + 6 `host`) across 7 groups dynamically via DataRoot.
 ## - Strictly validates types, clamps ranges, enforces enum domains, and rejects NaN/Inf.
 ## - Persists per-slot `prefs_<slot>.cfg` and host `host_prefs.cfg` cleanly OUTSIDE world saves
 ##   (migrating legacy `m2_prefs_<slot>.cfg` keys automatically on first read).
@@ -20,6 +20,12 @@ var storage_cfg: Dictionary = {
 	"host": "user://host_prefs.cfg",
 	"legacy_per_player": "user://m2_prefs_<slot>.cfg",
 }
+## Defaults that changed with the camera overhaul (COMBAT_CONTROLS_AUDIT_SPEC 7.3): key -> the old default.
+## A prefs file written before the overhaul (it has no FLIP_MARKER_KEY row) that still holds the old default
+## is read as "never set" (see load_slot).
+const FLIPPED_DEFAULTS := {"camera.perspective": "first_person", "camera.fov_deg": 68.0}
+const FLIP_MARKER_KEY := "camera.tp_distance_m"
+
 var storage_dir: String = "user://"
 
 var groups_ordered: Array[Dictionary] = []
@@ -406,6 +412,7 @@ func load_slot(slot: int) -> Dictionary:
 
 	var clamped_keys: Array[String] = []
 	var defaulted_keys: Array[String] = []
+	var stale_defaults := not migrated_legacy and not cf.has_section_key("prefs", FLIP_MARKER_KEY)
 	for key: String in per_player_keys:
 		var pd: Dictionary = prefs_by_key[key]
 		var found := false
@@ -418,6 +425,11 @@ func load_slot(slot: int) -> Dictionary:
 			if cf.has_section_key("prefs", lk):
 				raw_val = cf.get_value("prefs", lk, pd["default"])
 				found = true
+		if found and stale_defaults and FLIPPED_DEFAULTS.has(key) and raw_val == FLIPPED_DEFAULTS[key]:
+			# save_slot writes every key, so a file from before the flip holds the OLD default whether or not
+			# the player ever chose it. Such a value takes the new default, once (the next save has the marker).
+			found = false
+			defaulted_keys.append(key)
 		if found:
 			var vr := validate_value(key, raw_val, true)
 			if bool(vr["ok"]):

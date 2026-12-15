@@ -38,6 +38,8 @@ const GRIP_MIN := 2.5            # closest the forward hand slides to the rear o
 const FIST_DROP := 1.5
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
 const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
+## Every built rig is in this group, so a camera can find the figures it may need to fade (ActorFader).
+const GROUP := &"voxel_rig"
 
 var bones := {}          # bone -> Node3D
 var rest := {}           # bone -> rest local position (metres)
@@ -56,6 +58,8 @@ var _skeleton := RID()   # RenderingServer skeleton shared by the skin meshes
 var _bone_list: Array[Node3D] = []      # RigParts.BONES order
 var _parent_idx := PackedInt32Array()   # index into _bone_list, -1 = child of _body
 var _skin_dirty := false
+var fade := 0.0          # 0 solid .. 1 gone (rig_voxel.gdshader `fade`): the largest any asker wants
+var _fade_asks := {}     # asker key (a player slot) -> amount
 
 
 func build(d: Dictionary, mat: Material, glow: Material) -> void:
@@ -110,6 +114,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 		_bone_list.append(bones[b] as Node3D)
 		_parent_idx.append(RigParts.BONES.find(RigParts.PARENT[b]))
 	process_priority = 1000          # after everything that poses this frame
+	add_to_group(GROUP)
 	_rebake()
 
 
@@ -152,6 +157,8 @@ func _rebake() -> void:
 		sk.tree_entered.connect(_attach_skeleton.bind(sk))
 		if sk.is_inside_tree():
 			_attach_skeleton(sk)
+		if fade > 0.0:
+			sk.set_instance_shader_parameter(&"fade", fade)
 	sync_skin()
 
 
@@ -259,6 +266,35 @@ func set_part_layers(parts: Array, layers: int) -> void:
 		_rebake()
 
 
+## Dither-fades the whole figure and what it holds (0 solid .. 1 gone; no extra draw, shadows unchanged).
+## `asker` keys the request (a player slot), so two cameras never undo each other: the rig shows the
+## largest amount asked.
+func set_fade(amount: float, asker: int = 0) -> void:
+	amount = clampf(amount, 0.0, 1.0)
+	if amount <= 0.001:
+		_fade_asks.erase(asker)
+	else:
+		_fade_asks[asker] = amount
+	var top := 0.0
+	for a: float in _fade_asks.values():
+		top = maxf(top, a)
+	if is_equal_approx(top, fade):
+		return
+	fade = top
+	for sk in skins:
+		if is_instance_valid(sk):
+			sk.set_instance_shader_parameter(&"fade", fade)
+	for sname: StringName in sockets:
+		_fade_tree(sockets[sname] as Node, fade)
+
+
+static func _fade_tree(n: Node, amount: float) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).set_instance_shader_parameter(&"fade", amount)
+	for c in n.get_children():
+		_fade_tree(c, amount)
+
+
 ## Attaches a held item (a Node3D, e.g. a weapon) to a socket, replacing what was there.
 ## A hand slot (&"weapon_r" = main hand, &"weapon_l" = off hand) holds one item, but the item says where it
 ## is carried: gear built by VoxelGear has meta `gear_mount` (a bow goes to the left fist whichever hand slot
@@ -273,6 +309,8 @@ func hold(socket: StringName, item: Node3D) -> void:
 			mount = socket
 		item.set_meta(&"held_slot", socket)
 		(sockets[mount] as Node3D).add_child(item)
+		if fade > 0.0:
+			_fade_tree(item, fade)
 
 
 func held(socket: StringName) -> Node3D:

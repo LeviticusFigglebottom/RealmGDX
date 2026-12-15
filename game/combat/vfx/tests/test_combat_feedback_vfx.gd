@@ -31,20 +31,20 @@ func _run() -> void:
 		vfx.step(1.0 / 60.0)
 		frames += 1
 		t += 1.0 / 60.0
-		if vfx.telegraph_cube_count() != CombatFeedbackVfx.RING_CUBES + CombatFeedbackVfx.BAR_CUBES:
+		if vfx.telegraph_cube_count() != CombatFeedbackVfx.TELEGRAPH_CUBES:
 			fails += 1
-	check(frames >= 24 and vfx.has_telegraph("enc:bandit"), "a 0.40 s windup shows its telegraph for all %d frames (%d cubes each frame)" % [frames, CombatFeedbackVfx.RING_CUBES + CombatFeedbackVfx.BAR_CUBES])
+	check(frames >= 24 and vfx.has_telegraph("enc:bandit"), "a 0.40 s windup shows its telegraph for all %d frames (%d cubes each frame)" % [frames, CombatFeedbackVfx.TELEGRAPH_CUBES])
 	vfx.step(1.0 / 60.0)
 	vfx.step(1.0 / 60.0)
 	check(not vfx.has_telegraph("enc:bandit") and vfx.telegraph_cube_count() == 0, "the tell is gone the frame after the enemy stops winding up")
 	for i in 5:
 		vfx.set_telegraph("e%d" % i, Vector3(float(i), 0, 0), 0.5, i % 2 == 0)
 	vfx.step(1.0 / 60.0)
-	check(vfx.telegraph_cube_count() <= CombatFeedbackVfx.MAX_TELEGRAPH_CUBES and vfx.telegraph_count() == 5, "five enemies winding up at once: %d cubes, cap %d" % [vfx.telegraph_cube_count(), CombatFeedbackVfx.MAX_TELEGRAPH_CUBES])
+	check(vfx.telegraph_cube_count() == 5 * CombatFeedbackVfx.TELEGRAPH_CUBES and vfx.telegraph_cube_count() <= CombatFeedbackVfx.MAX_TELEGRAPH_CUBES and vfx.telegraph_count() == 5, "five enemies winding up at once: %d cubes, cap %d" % [vfx.telegraph_cube_count(), CombatFeedbackVfx.MAX_TELEGRAPH_CUBES])
 	vfx.clear_all()
 	# Bursts.
 	var n_block := vfx.spawn_block_spark(Vector3(0, 1, 0), Vector3.UP, false, "a")
-	check(n_block == 5 and vfx.live_cube_count() == 5, "block spark: 4 cubes and a contact flash (%d)" % n_block)
+	check(n_block == CombatFeedbackVfx.BLOCK_SPARK_CUBES + 1 and vfx.live_cube_count() == n_block, "block spark: 6 cubes and a contact flash (%d)" % n_block)
 	var n_parry := vfx.spawn_parry_spark(Vector3(0, 1, 0), Vector3.UP, "a")
 	check(n_parry == 7, "parry spark: 6 cubes and a contact flash (%d)" % n_parry)
 	var n_hit := vfx.spawn_hit(Vector3(0, 1, 0), Vector3.UP, "flesh", "a")

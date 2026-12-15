@@ -16,7 +16,7 @@ This guide covers playing RealmGDX directly from the editor, auditing release pa
   ```
 - **Direct world boot or fast boot diagnostics:**
   ```powershell
-  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 35 prefs, MainMenu)
+  # Headless startup health check (DataRoot, Chronicle, realm_voxel, 122 actions, 40 prefs, MainMenu)
   & $GODOT --headless --path game res://scenes/launcher.tscn -- --check-boot
 
   # Jump straight into a specific playable scene (valley | hamlet | inn | dungeon | menu)
@@ -143,7 +143,7 @@ powershell -ExecutionPolicy Bypass -File tools/release_pkg/test_exported_exe_smo
 What `test_exported_exe_smoke.ps1` verifies directly against the exported `RealmGDX.exe` + `RealmGDX.pck` (prints a structured PASS/FAIL summary table and exits `0` only on full PASS):
 1. **Staged artifacts & PE headers:** `RealmGDX.exe`, `RealmGDX.pck`, `chronicle*.dll`, `realm_voxel*.dll`, `HOW_TO_PLAY.txt`, `PLAY_REALMGDX.bat`, `MANIFEST.sha256`, and sibling `data/` (including `data/l10n/ui_en.json`).
 2. **Full SHA-256 manifest audit:** verifies every single entry in `MANIFEST.sha256` on disk (including `HOW_TO_PLAY.txt` and `PLAY_REALMGDX.bat`).
-3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `122/122` InputMap actions, `35` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
+3. **Exported-EXE `--check-boot`:** launches `RealmGDX.exe --headless -- --check-boot` and verifies exit `0`, staged sibling `DataRoot`, native `Chronicle` + `realm_voxel` GDExtensions, `122/122` InputMap actions, `40` client preferences, live `MainMenu`, and all 4 playable worlds (`valley`, `hamlet`, `inn`, `dungeon`).
 4. **4-Scene headless `.pck` smoke probes:** launches `RealmGDX.exe --headless --quit-after 120 -- --scene <valley|inn|hamlet|dungeon>` with timeout protection and verifies clean exit `0` and **zero fatal GDScript / engine errors**.
 
 Quick manual boot-check command:

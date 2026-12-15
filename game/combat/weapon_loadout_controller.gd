@@ -21,7 +21,7 @@ const ARCHETYPE_DEFAULT_WEAPON_ID := {
 	"battle_axe": "wpn.heavy.axe",
 	"great_dane_axe": "wpn.heavy.great_axe",
 	"flanged_mace": "wpn.blunt.mace",
-	"lucerne_warhammer": "wpn.blunt.warhammer",
+	"lucerne_warhammer": "wpn.polearm.lucerne",
 	"ash_spear": "wpn.polearm.spear",
 	"halberd": "wpn.polearm.halberd",
 	"rondel_dagger": "wpn.short.dagger",
@@ -51,6 +51,7 @@ const FALLBACK_WEAPONS := {
 	"wpn.heavy.great_axe": {"id": "wpn.heavy.great_axe", "family": "heavy", "hands": 2, "reach_m": 1.30, "speed": 1.0, "swing": {"cut": 26, "crush": 4}, "ap": 0.15, "poise": 1.80, "stamina": 1.40, "block_eff": 0.55, "parry": 0.50},
 	"wpn.blunt.mace": {"id": "wpn.blunt.mace", "family": "blunt", "hands": 1, "reach_m": 0.80, "speed": 1.0, "swing": {"crush": 19}, "ap": 0.35, "poise": 1.50, "stamina": 1.10, "block_eff": 0.45, "parry": 0.60},
 	"wpn.blunt.warhammer": {"id": "wpn.blunt.warhammer", "family": "blunt", "hands": 2, "reach_m": 1.25, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.50, "parry": 0.55},
+	"wpn.polearm.lucerne": {"id": "wpn.polearm.lucerne", "family": "polearm", "hands": 2, "reach_m": 1.90, "speed": 0.90, "swing": {"crush": 24, "pierce": 8}, "thrust": {"pierce": 16}, "ap": 0.45, "poise": 1.75, "stamina": 1.30, "block_eff": 0.50, "parry": 0.55},
 	"wpn.polearm.spear": {"id": "wpn.polearm.spear", "family": "polearm", "hands": [1, 2], "reach_m": 2.00, "speed": 1.0, "swing": {"cut": 8}, "thrust": {"pierce": 20}, "ap": 0.20, "poise": 1.00, "stamina": 1.00, "block_eff": 0.50, "parry": 0.80},
 	"wpn.polearm.halberd": {"id": "wpn.polearm.halberd", "family": "polearm", "hands": 2, "reach_m": 2.20, "speed": 0.85, "swing": {"cut": 26, "crush": 4}, "thrust": {"pierce": 20}, "ap": 0.30, "poise": 1.70, "stamina": 1.35, "block_eff": 0.55, "parry": 0.70},
 	"wpn.short.dagger": {"id": "wpn.short.dagger", "family": "short", "hands": 1, "reach_m": 0.50, "speed": 1.15, "swing": {"cut": 11}, "thrust": {"pierce": 15}, "ap": 0.15, "poise": 0.50, "stamina": 0.75, "block_eff": 0.35, "parry": 0.90},
@@ -205,7 +206,7 @@ func reset_default_loadout() -> void:
 	combo_index = 0
 
 
-## Equips any of the 12 archetypes OR any of the 41 weapons.json IDs into slot `1..4`,
+## Equips any of the 12 archetypes OR any of the 42 weapons.json IDs into slot `1..4`,
 ## with an optional material finish tier and off-hand shield kind/ID.
 func equip_slot(
 	slot_num: int,

@@ -42,7 +42,7 @@ const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"han
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
 const FP_EYE := Vector3(0.0, 3.5, -2.5) / 16.0  # head-bone space: behind the neck (see update_camera)
-const FP_FOV := 68.0             # used when no prefs store is bound; the pref camera.fov_deg wins
+const FP_FOV := 62.0             # used when no prefs store is bound; the pref camera.fov_deg wins (default 62)
 const TP_FOV := 52.0             # third-person vertical FOV (pref camera.tp_fov_deg when the store has it)
 const TP_FOV_OFFSET := TP_FOV - FP_FOV
 const TP_PITCH_MIN := -1.05
@@ -110,6 +110,7 @@ var can_recapture_mouse: Callable = Callable()   # kept for hosts that still set
 var force_captured_input_for_test: bool = false
 var mouse_owner: MouseCaptureOwner   # the cursor mode's one writer for this slot (found on first use)
 var lock: LockOnTargeter          # lock-on state for this slot
+var fader: ActorFader             # fades figures between the third-person lens and the hero (spec 2.4)
 var lock_toggle := true           # false: hold lock_on to stay locked (pref camera.lock_on_toggle)
 var aim_assist := 1.0             # scales the soft-lock angles (pref gameplay.aim_assist)
 var ranged_aiming := false        # a host sets this while the bow is drawn or the staff charges
@@ -280,7 +281,6 @@ func _setup_cameras() -> void:
 	vm.look_sway_enabled = not motion_reduction
 	vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * effective_head_bob(), 0.0, 1.2)
 	actor.rig.set_part_layers(FP_HIDE_PARTS, FP_HIDE_LAYER)
-	RigParts.set_craft_layers(actor.rig, FP_HIDE_PARTS, FP_HIDE_LAYER)
 	_ensure_probe()
 	_reset_tp_blend()
 	_cam_root = Node3D.new()
@@ -709,7 +709,15 @@ func poll(dt: float) -> void:
 	# Analog/keyboard look axes (gamepad right stick or remapped look_* actions)
 	var lx := _strength(&"look_right") - _strength(&"look_left")
 	var ly := _strength(&"look_down") - _strength(&"look_up")
-	if absf(lx) > 0.001 or absf(ly) > 0.001:
+	if view == &"tp" and is_locked():
+		# Locked: the camera follows the target, so the right stick only switches targets: past 0.7 to one
+		# side switches once, and it must come back under 0.3 before it switches again (spec 2.5).
+		var stick := lock.feed_stick(lx)
+		if stick != 0:
+			_switch_lock(float(stick))
+		if combat != null and (absf(lx) > 0.001 or absf(ly) > 0.001):
+			combat.mouse(Vector2(lx, ly) * 18.0)
+	elif absf(lx) > 0.001 or absf(ly) > 0.001:
 		var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
 		var look_scale := LOOK_ACTION_SPEED * sens_scale * dt
 		var y_sign := -1.0 if invert_y else 1.0
@@ -843,6 +851,29 @@ func _process(delta: float) -> void:
 		return
 	update_camera(delta)
 	_update_vm(delta)
+	_update_actor_fade(delta)
+
+
+## Third person only: figures in front of the lens go to a dither ghost (ActorFader). First person, or a
+## tool holding the camera, lets them all come back.
+func _update_actor_fade(dt: float) -> void:
+	if cam == null or actor.rig == null or not is_inside_tree():
+		return
+	if fader == null:
+		fader = ActorFader.new(slot)
+	if camera_override:
+		fader.release()
+		return
+	var keep: Array = []
+	if is_locked():
+		keep.append(lock.current().get("node", null))
+	var chest := actor.global_position + Vector3(0.0, 1.0 * body_scale, 0.0)
+	fader.step(dt, get_tree(), view == &"tp" and cam.is_inside_tree(), cam.global_position, chest, actor.rig, keep)
+
+
+func _exit_tree() -> void:
+	if fader != null:
+		fader.release()
 
 
 var ranged_draw := 0.0            # 0..1 bow draw or staff charge, set by the host with `ranged_aiming`

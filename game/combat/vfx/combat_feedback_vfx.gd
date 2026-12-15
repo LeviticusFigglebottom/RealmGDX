@@ -3,12 +3,14 @@ extends Node3D
 ## Voxel-cohesive combat feedback (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 6.1): everything is cubes on the
 ## 1/16 m grid, unlit, shadowless, in two MultiMeshes (one draw call each).
 ##
-##   - Telegraph: while an enemy winds up, a ring of ember cubes closes on its weapon shoulder and a bar of
+##   - Telegraph: while an enemy winds up, a ring of ember cubes closes on its weapon shoulder (on the ground at its feet when the eye is close) and a bar of
 ##     cubes over its head fills; amber for a light attack, red for a heavy one, white on the last frames.
+##     Every ring cube sits on a soot-dark cube, so the ring reads on sunlit grass, on sky and on stone
+##     alike (amber alone washed out to pale yellow on grass).
 ##     It is driven every frame from the enemy's own windup timer, so it lasts exactly as long as the windup
 ##     (never under the 0.40 s floor in feedback.json).
-##   - Block spark: 4 pale gold cubes (2 voxels each; a timber shield adds 2 wood chips) plus one white
-##     contact flash cube.
+##   - Block spark: 6 hot gold cubes (3 voxels each; a timber shield adds 2 wood chips) thrown wide, plus
+##     one white contact flash cube 4 voxels across: it has to read at arm's length in a fight.
 ##   - Parry spark: 6 bright cubes in a 60 degree cone plus the contact flash.
 ##   - Hit: 3 cubes of the target's material colour plus a 0.09 s white overlay on the target's meshes.
 ##   - Guard break: 8 cubes in a ring.
@@ -19,17 +21,26 @@ extends Node3D
 
 const VOXEL := 1.0 / 16.0
 const MAX_BURST_CUBES := 48
-const MAX_TELEGRAPH_CUBES := 120
+const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
 const RING_CUBES := 12
 const BAR_CUBES := 8
+const TELEGRAPH_CUBES := RING_CUBES * 2 + BAR_CUBES      # per enemy: the ring, its soot backing, the bar
+const BLOCK_SPARK_CUBES := 6
+const NEAR_CULL_M := 0.9
+const RING_LIFT_M := 4.0 * VOXEL          # the amber ring cube's centre above the enemy's feet when the eye is close
+const RING_DROP_NEAR_M := 2.6            # eye to enemy: the ring is on the ground inside this
+const RING_DROP_FAR_M := 3.8             # ... and round the weapon shoulder beyond this
 const GOLDEN_ANGLE := 2.39996323
 
-const COLOR_TELEGRAPH_LIGHT := Color(1.0, 0.66, 0.18)
-const COLOR_TELEGRAPH_HEAVY := Color(1.0, 0.22, 0.12)
-const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.96, 0.86)
-const COLOR_BLOCK_METAL := Color(1.0, 0.84, 0.46)
+## Colours are sRGB as written (the cube material reads vertex colour as sRGB; before, these were taken as
+## linear light and the amber came out pale yellow).
+const COLOR_TELEGRAPH_LIGHT := Color(1.0, 0.52, 0.04)
+const COLOR_TELEGRAPH_HEAVY := Color(0.92, 0.12, 0.06)
+const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.94, 0.78)
+const COLOR_TELEGRAPH_SOOT := Color(0.10, 0.06, 0.04)
+const COLOR_BLOCK_METAL := Color(1.0, 0.78, 0.30)
 const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
 const COLOR_PARRY := Color(1.0, 0.95, 0.70)
 const COLOR_FLASH := Color(1.0, 1.0, 0.94)
@@ -77,6 +88,7 @@ static func _make_mmi(node_name: String, count: int) -> MultiMeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
 	mat.disable_receive_shadows = true
 	box.material = mat
 	var mm := MultiMesh.new()
@@ -159,17 +171,17 @@ func _burst(at: Vector3, normal: Vector3, color: Color, count: int, cone_deg: fl
 func _flash_cube(at: Vector3) -> void:
 	if _cubes.size() >= MAX_BURST_CUBES:
 		return
-	_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.10, "max_life": 0.10, "size": 4.0 * VOXEL,
+	_cubes.append({"pos": at, "vel": Vector3.ZERO, "life": 0.12, "max_life": 0.12, "size": 4.0 * VOXEL,
 		"color": COLOR_FLASH, "hang": 1.0})
 
 
-## A blocked hit: 4 cubes off the shield or blade and a contact flash.
+## A blocked hit: 6 cubes off the shield or blade and a contact flash.
 func spawn_block_spark(at: Vector3, normal: Vector3, timber := false, source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
 	_flash_cube(at)
-	# Pale gold reads against timber, cloth and grass alike; a timber shield throws two wood chips with it.
-	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, 4, 110.0, 2.4, 0.34, 2.0, 0.08)
+	# Hot gold reads against timber, cloth and grass alike; a timber shield throws two wood chips with it.
+	var n := 1 + _burst(at, normal, COLOR_BLOCK_METAL, BLOCK_SPARK_CUBES, 130.0, 3.0, 0.45, 3.0, 0.10)
 	if timber:
 		n += _burst(at, -normal + Vector3.UP, COLOR_BLOCK_TIMBER, 2, 60.0, 1.6, 0.34, 1.0, 0.04)
 	return n
@@ -281,8 +293,14 @@ func step(dt: float) -> void:
 		c["pos"] = (c["pos"] as Vector3) + vel * dt
 		kept.append(c)
 	_cubes = kept
+	# A cube closer to the eye than NEAR_CULL_M is not drawn: in first person a hit on the player throws its
+	# cubes from his own chest, and a 9 cm cube 20 cm from the lens fills a tenth of the screen.
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	for i in _cubes.size():
 		var c: Dictionary = _cubes[i]
+		if cam != null and cam.global_position.distance_to(c["pos"] as Vector3) < NEAR_CULL_M:
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.0001), Vector3(0.0, -4000.0, 0.0)))
+			continue
 		var frac := float(c["life"]) / maxf(float(c["max_life"]), 0.001)
 		# Fade in 3 steps, not smoothly: the cube keeps its size and steps down in brightness.
 		var step_f := ceilf(frac * 3.0) / 3.0
@@ -294,6 +312,7 @@ func step(dt: float) -> void:
 
 	# Telegraphs
 	var tm := _tele_mmi.multimesh
+	var tele_cam := cam
 	var n := 0
 	var stale: Array = []
 	for id: Variant in _telegraphs.keys():
@@ -307,9 +326,15 @@ func step(dt: float) -> void:
 		var h := float(t["height"])
 		var base_col: Color = COLOR_TELEGRAPH_HEAVY if bool(t["heavy"]) else COLOR_TELEGRAPH_LIGHT
 		var col: Color = COLOR_TELEGRAPH_STRIKE if p >= 0.85 else base_col
-		# The ring closes from 0.95 m to 0.35 m around the weapon shoulder and turns a quarter as it does.
+		# The ring closes from 0.95 m to 0.35 m and turns a quarter as it does. Seen from a boom's length it
+		# is round the weapon shoulder, where it reads over cover and other bodies; as the eye comes inside
+		# RING_DROP_FAR_M (first person, or a camera pushed in by a wall) it sinks to the enemy's feet, because
+		# at shoulder height it stood between the player and the face and weapon he has to read.
 		var radius := lerpf(0.95, 0.35, p)
-		var ring_y := h * 0.72
+		var near := 1.0
+		if tele_cam != null:
+			near = smoothstep(RING_DROP_NEAR_M, RING_DROP_FAR_M, tele_cam.global_position.distance_to(at + Vector3(0.0, h * 0.72, 0.0)))
+		var ring_y := lerpf(RING_LIFT_M, h * 0.72, near)
 		for i in RING_CUBES:
 			if n >= MAX_TELEGRAPH_CUBES:
 				break
@@ -318,6 +343,10 @@ func step(dt: float) -> void:
 			tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL)), snap(pos)))
 			tm.set_instance_color(n, col)
 			n += 1
+			if n < MAX_TELEGRAPH_CUBES:
+				tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL)), snap(pos) - Vector3(0.0, 2.0 * VOXEL, 0.0)))
+				tm.set_instance_color(n, COLOR_TELEGRAPH_SOOT)
+				n += 1
 		# The bar over the head fills left to right in whole cubes.
 		var lit := int(ceilf(p * float(BAR_CUBES)))
 		for i in BAR_CUBES:
@@ -329,7 +358,7 @@ func step(dt: float) -> void:
 			var right := _view_right()
 			bpos += right * ((float(i) - float(BAR_CUBES - 1) * 0.5) * 2.0 * VOXEL)
 			tm.set_instance_transform(n, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (2.0 * VOXEL if on else VOXEL)), bpos))
-			tm.set_instance_color(n, col if on else Color(0.16, 0.12, 0.10))
+			tm.set_instance_color(n, col if on else COLOR_TELEGRAPH_SOOT)
 			n += 1
 	for id: Variant in stale:
 		_telegraphs.erase(id)

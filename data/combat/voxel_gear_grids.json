@@ -42,15 +42,15 @@
     "*": {"role": "glow", "shade": 0, "glow": true},
     ":": {"role": "trim", "shade": 1, "trim": true, "doc": "1/32 m trim (bowstring, dagger point): a half-voxel cell, never in the 1/16 m volume. An item's trim_material names the legend character the cells take (default ':', linen)"},
     "r": {"role": "field", "shade": 1, "doc": "heraldry field tincture; arrow fletching"},
-    "n": {"role": "field", "shade": 1},
+    "n": {"role": "field", "shade": 2, "doc": "field tincture, weathered (the paint a season old)"},
     "g": {"role": "charge", "shade": 1, "doc": "heraldry charge tincture"},
     "u": {"role": "charge", "shade": 0}
   },
   "role_ramps": {
     "doc": "Ramp per role and material tier (WeaponMeshFactory.MATERIAL_TIERS). Ids name data/crafting/palettes.json ramps ('metal.steel/blackened' = a variant); 'people:<group>' names a VillagerPalette group and 'world:<group>' a VoxelPalette group. Weapon volumes get their own palette (VOXEL_GEAR_SPEC 4.1).",
     "tiers": {
-      "iron": {"blade": "metal.iron", "dark": "metal.iron/blackened", "fitting": "world:brass"},
-      "steel": {"blade": "metal.steel", "dark": "metal.steel/blackened", "fitting": "world:brass"},
+      "iron": {"blade": "metal.iron/grey", "dark": "metal.iron/blackened", "fitting": "metal.iron/scaled"},
+      "steel": {"blade": "metal.steel/grey", "dark": "metal.steel/blackened", "fitting": "metal.silver/tarnish"},
       "bronze": {"blade": "metal.bronze", "dark": "metal.bronze", "fitting": "metal.bronze"},
       "silvered": {"blade": "metal.silver", "dark": "metal.steel/blackened", "fitting": "metal.silver"},
       "masterwork_gilt": {"blade": "metal.steel", "dark": "metal.steel/blackened", "fitting": "metal.gold"}
@@ -285,7 +285,7 @@
     "lucerne_warhammer": {
       "kind": "weapon",
       "spec_ref": "VOXEL_GEAR_SPEC 4.4.7",
-      "data_row": null,
+      "data_row": "wpn.polearm.lucerne",
       "data_row_status": "proposed polearm row 'lucerne' (VOXEL_GEAR_SPEC 8); not in weapons.json yet, so length is checked against proposed_reach_m",
       "proposed_reach_m": 1.9,
       "polearm": true,
@@ -678,16 +678,16 @@
       "socket": "shield_l",
       "rows": [
         "GGGGGGGGG",
-        "BrrrrrrrB",
-        "BrorgrorB",
-        "BrrgggrrB",
-        "BrgggggrB",
-        "BrrgggrrB",
-        "BrrrgrrrB",
-        ".BorrroB.",
-        ".BrrrrrB.",
-        "..BrrrB..",
-        "...BrB...",
+        "BnnnnnnnB",
+        "BnonnnonB",
+        "BnnngnnnB",
+        "BnngngnnB",
+        "BngnnngnB",
+        "BnnnnnnnB",
+        ".BonnnoB.",
+        ".BnnnnnB.",
+        "..BnnnB..",
+        "...BnB...",
         "....B...."
       ],
       "layers": {
@@ -723,9 +723,10 @@
       "layer_docs": {
         "straps": "leather enarmes behind the board: the forearm strap at y 9, the hand grip at y 4",
         "back": "the board's oak back layer (seven planks; the rim binding and the strap rivets pass through)",
-        "front": "the board's painted front layer (madder field, saffron lozenge, brass rim binding, flush strap rivets)"
+        "front": "the board's painted front layer (weathered madder field, a five-voxel undyed chevron, blackened iron rim binding, flush strap rivets)"
       },
-      "notes": ["Flat board 2 deep plus the straps: total depth 3, nothing proud of the paint. The rivets on the face are the ends of the enarmes on the back. Heraldry example: madder, a lozenge saffron; the charge stays clear of the brass rim so it reads at range."]
+      "role_overrides": {"fitting": "dark", "charge": "people:undyed"},
+      "notes": ["Flat board 2 deep plus the straps: total depth 3, nothing proud of the paint. The rivets on the face are the ends of the enarmes on the back. Heraldry: madder, a chevron of undyed linen five voxels long, the same badge the soldier wears on the breast; the charge stays clear of the blackened rim so it reads at range."]
     },
     "kite_shield": {
       "kind": "shield",

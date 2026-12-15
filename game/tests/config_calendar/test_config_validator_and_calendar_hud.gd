@@ -82,7 +82,7 @@ func _run() -> void:
 	var hp_cnt := val.host_pref_count()
 	_gate(
 		"G01", "Live schema.json & client_prefs.json loaded cleanly via DataRoot",
-		val.is_ready() and val.schema_load_errors.is_empty() and w_cnt >= 250 and cp_cnt == 35 and pp_cnt == 29 and hp_cnt == 6 and val.known_biomes.size() >= 30,
+		val.is_ready() and val.schema_load_errors.is_empty() and w_cnt >= 250 and cp_cnt == 40 and pp_cnt == 34 and hp_cnt == 6 and val.known_biomes.size() >= 30,
 		"world_knobs=%d client_prefs=%d (per_player=%d host=%d) biomes=%d" % [w_cnt, cp_cnt, pp_cnt, hp_cnt, val.known_biomes.size()]
 	)
 
@@ -173,9 +173,9 @@ func _run() -> void:
 		(not bool(r_nan["ok"]))
 		and _has_diag_code(r_nan["diagnostics"] as Array, ConfigOverrideValidator.DIAG_NON_FINITE, "camera.fov_deg")
 		and _has_diag_code(r_nan["diagnostics"] as Array, ConfigOverrideValidator.DIAG_NON_FINITE, "audio.master_volume")
-		and is_equal_approx(float((r_nan["validated_per_player"] as Dictionary)["camera.fov_deg"]), 68.0)
+		and is_equal_approx(float((r_nan["validated_per_player"] as Dictionary)["camera.fov_deg"]), 62.0)
 		and is_equal_approx(float((r_nan["validated_per_player"] as Dictionary)["audio.master_volume"]), 1.0),
-		"NaN->68.0, Inf->1.0"
+		"NaN->62.0, Inf->1.0"
 	)
 
 	# G07: Invalid enum choice rejection + deprecated option migration
@@ -190,7 +190,7 @@ func _run() -> void:
 		and _has_diag_code(r_enum_w["diagnostics"] as Array, ConfigOverrideValidator.DIAG_OPTION_MIGRATED, "magic.schools")
 		and (not bool(r_enum_c["ok"]))
 		and _has_diag_code(r_enum_c["diagnostics"] as Array, ConfigOverrideValidator.DIAG_INVALID_ENUM, "camera.perspective")
-		and String((r_enum_c["validated_per_player"] as Dictionary)["camera.perspective"]) == "first_person",
+		and String((r_enum_c["validated_per_player"] as Dictionary)["camera.perspective"]) == "third_person",
 		"enum_default_restored + pyre->heat"
 	)
 

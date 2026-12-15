@@ -190,6 +190,9 @@
         "guard_post": "watchman's bill"
       }
     },
+    "wpn.polearm.lucerne": {
+      "name": "lucerne hammer"
+    },
     "wpn.polearm.pitchfork": {
       "name": "pitchfork",
       "variants": {

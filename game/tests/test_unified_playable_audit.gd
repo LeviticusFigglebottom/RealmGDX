@@ -238,7 +238,7 @@ func _test_2_main_menu_ux_and_direct_world_entry() -> void:
 	# Interactive screen navigation: Settings (35 prefs) -> Credits (CREDITS.md) -> Load -> Title
 	btn_set.pressed.emit()
 	await _render_frames(1)
-	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and menu.settings_widget_registry.size() == 35
+	var settings_ok := menu.current_screen == MainMenu.SCREEN_SETTINGS and menu.settings_widget_registry.size() == 40
 	var sv_prefs := menu.apply_and_save_settings()
 	btn_cred.pressed.emit()
 	await _render_frames(1)
