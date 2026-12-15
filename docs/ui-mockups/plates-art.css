@@ -87,7 +87,8 @@
 .a-forge_iron-plate::before{content:'';inset:calc(var(--du)*10);background:url(../../game/ui/textures/grounds/iron.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-forge_iron-plate{width:calc(var(--du)*120);height:calc(var(--du)*120);background-image:url(../../game/ui/textures/forge_iron/plate.png)}
 .a-forge_iron-recess{padding:calc(var(--du)*10) calc(var(--du)*14) calc(var(--du)*10) calc(var(--du)*14)}
-.a-forge_iron-recess::after{border-image:url(../../game/ui/textures/forge_iron/recess.png) 40 40 40 40 fill / calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) / 0 stretch stretch}
+.a-forge_iron-recess::after{border-image:url(../../game/ui/textures/forge_iron/recess.png) 40 40 40 40 / calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) / 0 stretch stretch}
+.a-forge_iron-recess::before{content:'';inset:calc(var(--du)*3);background:url(../../game/ui/textures/grounds/slate.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-forge_iron-recess{width:calc(var(--du)*72);height:calc(var(--du)*72);background-image:url(../../game/ui/textures/forge_iron/recess.png)}
 .a-forge_iron-tab{padding:calc(var(--du)*8) calc(var(--du)*16) calc(var(--du)*8) calc(var(--du)*16)}
 .a-forge_iron-tab::after{border-image:url(../../game/ui/textures/forge_iron/tab.png) 24 24 12 24 fill / calc(var(--du)*12) calc(var(--du)*12) calc(var(--du)*6) calc(var(--du)*12) / 0 stretch stretch}
@@ -147,7 +148,8 @@
 .i-hud_iron-rail{width:calc(var(--du)*48);height:calc(var(--du)*8);background-image:url(../../game/ui/textures/hud_iron/rail.png)}
 .i-hud_iron-ring{width:calc(var(--du)*26);height:calc(var(--du)*26);background-image:url(../../game/ui/textures/hud_iron/ring.png)}
 .a-hud_iron-slate{padding:calc(var(--du)*18) calc(var(--du)*22) calc(var(--du)*18) calc(var(--du)*22)}
-.a-hud_iron-slate::after{border-image:url(../../game/ui/textures/hud_iron/slate.png) 48 48 48 48 fill / calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) / 0 stretch stretch}
+.a-hud_iron-slate::after{border-image:url(../../game/ui/textures/hud_iron/slate.png) 48 48 48 48 / calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) / 0 stretch stretch}
+.a-hud_iron-slate::before{content:'';inset:calc(var(--du)*9);background:url(../../game/ui/textures/grounds/slate.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-hud_iron-slate{width:calc(var(--du)*96);height:calc(var(--du)*96);background-image:url(../../game/ui/textures/hud_iron/slate.png)}
 .i-hud_iron-socket{width:calc(var(--du)*52);height:calc(var(--du)*52);background-image:url(../../game/ui/textures/hud_iron/socket.png)}
 .i-hud_iron-socket_active{width:calc(var(--du)*72);height:calc(var(--du)*72);background-image:url(../../game/ui/textures/hud_iron/socket_active.png)}
@@ -188,7 +190,7 @@
 .i-manuscript-initial{width:calc(var(--du)*60);height:calc(var(--du)*60);background-image:url(../../game/ui/textures/manuscript/initial.png)}
 .a-manuscript-leaf{padding:calc(var(--du)*20) calc(var(--du)*24) calc(var(--du)*20) calc(var(--du)*24)}
 .a-manuscript-leaf::after{border-image:url(../../game/ui/textures/manuscript/leaf.png) 48 48 48 48 / calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) calc(var(--du)*24) / 0 stretch stretch}
-.a-manuscript-leaf::before{content:'';inset:calc(var(--du)*10);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
+.a-manuscript-leaf::before{content:'';inset:calc(var(--du)*3);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-manuscript-leaf{width:calc(var(--du)*80);height:calc(var(--du)*80);background-image:url(../../game/ui/textures/manuscript/leaf.png)}
 .a-manuscript-link{padding:calc(var(--du)*4) calc(var(--du)*6) calc(var(--du)*9) calc(var(--du)*6)}
 .a-manuscript-link::after{border-image:url(../../game/ui/textures/manuscript/link.png) 0 32 16 32 fill / 0 calc(var(--du)*16) calc(var(--du)*8) calc(var(--du)*16) / 0 stretch stretch}
@@ -198,7 +200,7 @@
 .i-manuscript-link_hover{width:calc(var(--du)*64);height:calc(var(--du)*28);background-image:url(../../game/ui/textures/manuscript/link_hover.png)}
 .a-manuscript-page{padding:calc(var(--du)*30) calc(var(--du)*34) calc(var(--du)*30) calc(var(--du)*66)}
 .a-manuscript-page::after{border-image:url(../../game/ui/textures/manuscript/page.png) 60 60 60 120 / calc(var(--du)*30) calc(var(--du)*30) calc(var(--du)*30) calc(var(--du)*60) / 0 round round}
-.a-manuscript-page::before{content:'';inset:calc(var(--du)*12);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
+.a-manuscript-page::before{content:'';inset:calc(var(--du)*3);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-manuscript-page{width:calc(var(--du)*154);height:calc(var(--du)*124);background-image:url(../../game/ui/textures/manuscript/page.png)}
 .a-manuscript-recess{padding:calc(var(--du)*10) calc(var(--du)*14) calc(var(--du)*10) calc(var(--du)*14)}
 .a-manuscript-recess::after{border-image:url(../../game/ui/textures/manuscript/recess.png) 40 40 40 40 fill / calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) / 0 stretch stretch}
@@ -231,7 +233,7 @@
 .i-menu_gilt-laurel{width:calc(var(--du)*36);height:calc(var(--du)*22);background-image:url(../../game/ui/textures/menu_gilt/laurel.png)}
 .a-menu_gilt-leaf{padding:calc(var(--du)*16) calc(var(--du)*20) calc(var(--du)*16) calc(var(--du)*20)}
 .a-menu_gilt-leaf::after{border-image:url(../../game/ui/textures/menu_gilt/leaf.png) 40 40 40 40 / calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) calc(var(--du)*20) / 0 stretch stretch}
-.a-menu_gilt-leaf::before{content:'';inset:calc(var(--du)*10);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
+.a-menu_gilt-leaf::before{content:'';inset:calc(var(--du)*3);background:url(../../game/ui/textures/grounds/vellum.png) 0 0/calc(var(--du)*256) calc(var(--du)*256)}
 .i-menu_gilt-leaf{width:calc(var(--du)*72);height:calc(var(--du)*72);background-image:url(../../game/ui/textures/menu_gilt/leaf.png)}
 .a-menu_gilt-line_glow{padding:calc(var(--du)*16) calc(var(--du)*40) calc(var(--du)*16) calc(var(--du)*40)}
 .a-menu_gilt-line_glow::after{border-image:url(../../game/ui/textures/menu_gilt/line_glow.png) 32 80 32 80 fill / calc(var(--du)*16) calc(var(--du)*40) calc(var(--du)*16) calc(var(--du)*40) / 0 stretch stretch}

@@ -652,7 +652,7 @@ def gen_hud_iron():
     # text link: words on a small wash with a gilt hair under them (as the caption pill); lit, the hair brightens
     for nm, strength, glow_a in (("link", 0.8, 0.0), ("link_hover", 1.3, 0.5)):
         LW, LH = 64, 28
-        img = soft_wash(LW, LH, 15, 7, 0.72)
+        img = soft_wash(LW, LH, 9, 5, 0.94)
         if glow_a > 0:
             img.alpha_composite(soft_wash(LW, LH, 20, 10, glow_a * 0.5, colour=(226, 116, 42)))
         put(img, taper_rule(LW, LH, LH - 5.2, 0.6, 4, LW - 4, 10), "gilt", 0.3, strength, sh=0.8, sh_blur=0.7, sh_off=(0.0, 0.6))
