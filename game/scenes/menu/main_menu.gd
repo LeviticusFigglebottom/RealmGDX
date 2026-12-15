@@ -1640,7 +1640,8 @@ func _tools_button(parent: Container, node_name: String, text: String, on_press:
 	b.text = text
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.custom_minimum_size = Vector2(0, 44)
-	b.clip_text = true
+	# A label that outgrows its column (the +35% pseudo locale) wraps to a second line instead of being cut.
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.pressed.connect(on_press)
 	parent.add_child(b)
 	return b

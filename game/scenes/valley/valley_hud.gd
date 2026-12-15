@@ -1230,10 +1230,17 @@ func _ensure_windows() -> void:
 	win_layer.add_child(wl)
 	wl.set_title("Worldline", "What follows from a deed")
 	wl.close_requested.connect(_close_windows_from_ui)
+	# The report is taller than any window: it scrolls inside the frame instead of running off the screen.
+	var wl_scroll := ScrollContainer.new()
+	wl_scroll.name = "WorldlineScroll"
+	wl_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wl_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wl_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	wl.content().add_child(wl_scroll)
 	_wl_ctrl = _WorldlineView.new()
 	_wl_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_wl_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	wl.content().add_child(_wl_ctrl)
+	wl_scroll.add_child(_wl_ctrl)
 	_wl_modal = wl
 
 	# Local valley sketch with rumours, prices and journal lines

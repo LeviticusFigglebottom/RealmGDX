@@ -1,8 +1,9 @@
 extends SceneTree
 ## The UI track's owed windowed shots, through the real launcher (title -> New Journey -> valley):
 ##   - a walk of the valley's screens at 1280x720, 1920x1080, 2560x1080 and 3840x2160 (HUD, pause, three hub
-##     pages, codex, notice board, atlas, one interaction card). A size the monitor cannot hold is shown in a
+##     pages, codex, notice board, atlas). A size the monitor cannot hold is shown in a
 ##     window of the same aspect that fits and saved scaled up to the target; the log line says which
+##   - Realm Tools with the locale button in English and pseudo (the live stand-in for the language pill)
 ##   - the realm travel signpost, the season almanac open, the pause menu in the real dungeon (entered through
 ##     the scene, nothing forced on the menu), and the developer worldline key with and without `--dev-shortcuts`
 ##   godot --path game --script res://tools/visual_audit/ui_owed_shots.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [--dev-shortcuts] [walk=0]
@@ -117,6 +118,19 @@ func _run() -> void:
 		_note("launcher shows the title", false, "no MainMenu")
 		_finish()
 		return
+	# The language toggle: the live game has no separate language pill; the menu's locale button sits in Realm
+	# Tools. Shot open, in English and in the +35% pseudo locale (the title's own words grow with it).
+	menu.call("set_realm_tools_open", true)
+	await _seconds(0.5)
+	await _save("l01_realm_tools_en")
+	var lr: Dictionary = menu.call("toggle_locale")
+	await _seconds(0.5)
+	var audit: Dictionary = menu.call("audit_l10n_layout")
+	_note("locale toggle to pseudo", bool(lr.get("ok", false)), "toggle_locale -> %s; audit_l10n_layout -> %s" % [str(lr).left(120), str(audit).left(300)])
+	await _save("l02_realm_tools_pseudo")
+	menu.call("toggle_locale")
+	menu.call("set_realm_tools_open", false)
+	await _seconds(0.3)
 	menu.call("start_new_game_flow", 1)
 	await _seconds(1.0)
 	menu.call("launch_new_world")
