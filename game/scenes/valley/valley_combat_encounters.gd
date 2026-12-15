@@ -1309,7 +1309,9 @@ func try_player_block_or_parry(
 # ==============================================================================
 
 ## Who the enemies may fight: one row per player slot, {slot, actor: RigActor, sprinting, gait, untouchable}. Call it
-## before tick_encounters (every frame is fine). `untouchable` marks a body that is getting up: blows pass through.
+## before EVERY tick_encounters: the rows are good for that one tick and then dropped, so a caller that stops
+## registering (a tool or a test that drives tick_encounters with a position) gets the stand-in body again, never a
+## stale actor. `untouchable` marks a body that is getting up: blows pass through.
 func set_player_targets(rows: Array) -> void:
 	_player_targets = rows
 
@@ -1601,6 +1603,7 @@ func tick_encounters(
 	_damage_applied = 0.0
 	_proxy_damage = 0.0
 	var rows := _target_rows(player_pos, player_blocking, player_parry_window, player_sprinting)
+	_player_targets = []
 	_rows = rows
 
 	# 1. Step Armor Test Dummy spring wobble oscillations

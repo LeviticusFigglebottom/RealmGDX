@@ -134,7 +134,6 @@ var _downed_t := -1.0
 var _revive_grace_t := 0.0
 var _target_bar_t := 0.0
 var _telegraph_cued: Dictionary = {}
-var _probe_exclude_t := 0.0
 var _lock_plate_on := false
 
 var _check_boot := false
@@ -1280,7 +1279,7 @@ func _starting_view() -> StringName:
 func _lock_on_candidates(p_slot: int = 0) -> Array:
 	if _in_dungeon or combat_encounters == null or not is_instance_valid(combat_encounters):
 		return []
-	return LockOnEncounterAdapter.candidates(combat_encounters, p_slot)
+	return combat_encounters.get_lock_on_candidates(p_slot)
 
 
 func _bind_lock_on_and_aim_hud() -> void:
@@ -1345,7 +1344,7 @@ func _process(dt: float) -> void:
 	if autosave_manager != null and enable_autosave and not is_automated_mode() and session.game_session != null:
 		var combat_busy := (player_actor != null and is_instance_valid(player_actor) \
 			and player_actor.fsm != null and player_actor.fsm.is_attack()) \
-			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat())
+			or (combat_encounters != null and is_instance_valid(combat_encounters) and combat_encounters.is_player_in_combat(local_slot))
 		autosave_manager.set_slot_blocked(local_slot, AutosaveManager.BLOCK_COMBAT, combat_busy)
 		autosave_manager.tick_timer(dt, session.game_session)
 		if autosave_manager.has_pending() and autosave_manager.can_trigger_now():
@@ -2645,11 +2644,9 @@ func _pick_melee_target(reach: float, arc_cos: float) -> Dictionary:
 	var space: PhysicsDirectSpaceState3D = player_actor.get_world_3d().direct_space_state if player_actor.is_inside_tree() else null
 	var locked_id := player_ctrl.lock.target_id if (player_ctrl != null and player_ctrl.lock != null) else ""
 	var sight_excl := _player_shot_exclude()
-	if player_ctrl != null:
-		sight_excl.append_array(player_ctrl.probe_exclude)      # fighters' own bodies sit on layer 1 too
 	var best: Dictionary = {}
 	var best_d := INF
-	for row_v: Variant in LockOnEncounterAdapter.candidates(combat_encounters, local_slot, false):
+	for row_v: Variant in combat_encounters.get_lock_on_candidates(local_slot, false):
 		var row: Dictionary = row_v
 		if not bool(row.get("valid", false)):
 			continue
@@ -2741,10 +2738,12 @@ func action_perform_melee_swing(heavy: bool = false) -> Dictionary:
 	if tuned.has("poise"):
 		swing_mv["poise_damage"] = float((tuned["poise"] as Dictionary).get(kind, 14)) / 18.0
 	swing_mv["hit_stop_ms"] = hit_stop_ms
-	# The encounter resolver adds 1.15 m to reach_m and tests a cone; our test above already decided, so hand
-	# it the direction to the chosen target and just enough reach to agree.
-	swing_mv["reach_m"] = maxf(reach - 1.15, 0.55) + 0.05
-	var res := combat_encounters.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero)
+	# The reach, arc and wall test above already chose: the encounter is told which target, and the same resolved
+	# reach and arc, so the two can never disagree.
+	swing_mv["target_id"] = String(row["id"])
+	swing_mv["reach_total_m"] = reach
+	swing_mv["arc_deg"] = float(tuned.get("arc_deg", 120.0))
+	var res := combat_encounters.apply_player_melee_hit(hero + Vector3(0.0, 1.10, 0.0), dir, swing_mv, hero, local_slot)
 	if bool(res.get("hit", false)):
 		var hs := clampf(float(hit_stop_ms) / 1000.0, 0.02, 0.16)
 		_hitstop_t = hs
@@ -2971,8 +2970,15 @@ func _tick_live_combat(dt: float) -> void:
 	# Tick the encounters (frozen during hit-stop: both sides hold the frame).
 	if not _in_dungeon and combat_encounters != null and is_instance_valid(combat_encounters):
 		if not frozen:
-			var untouchable := _downed_t >= 0.0 or _revive_grace_t > 0.0 or (fsm != null and fsm.invulnerable())
+			# The enemies fight the hero's own body: their swings are swept against his hurtboxes and land through
+			# RigActor.receive_hit, which is where his block, parry and dodge i-frames answer, where the health and
+			# stamina come off, and where he staggers or goes down. Nothing is applied a second time here.
 			last_enemy_attack_event = {}
+			combat_encounters.set_player_targets([{
+				"slot": local_slot, "actor": player_actor, "sprinting": player_actor.sprint,
+				"gait": WildlifeHerds.gait_of(player_actor),
+				"untouchable": _downed_t >= 0.0 or _revive_grace_t > 0.0,
+			}])
 			var c_res := combat_encounters.tick_encounters(
 				dt,
 				player_actor.global_position,
@@ -2980,51 +2986,19 @@ func _tick_live_combat(dt: float) -> void:
 				_parry_window_t > 0.0,
 				player_actor.sprint
 			)
-			var dmg_taken := float(c_res.get("player_damage", 0.0))
-			if untouchable:
-				dmg_taken = 0.0          # dodge i-frames, or already down
-			if dmg_taken > 0.0 and player_actor.vitals != null:
-				var res := String(last_enemy_attack_event.get("result", "hit"))
-				player_actor.vitals.hp = maxf(0.0, player_actor.vitals.hp - dmg_taken)
-				if res == "hit":
-					if player_ctrl != null:
-						player_ctrl.add_shake(clampf(dmg_taken / 40.0, 0.12, 0.45))
-					if player_actor.anim != null:
-						player_actor.anim.hit_react(Vector3(0.0, 0.0, -0.25), 0.3)
-					if fsm != null and not fsm.hyper_armour() and fsm.state != ActionFSM.State.DODGE:
-						fsm.stagger(0.35)
-				if player_actor.vitals.hp <= 0.0:
-					_downed_t = 0.0
-					player_actor._down(Vector3.ZERO)
-					if player_ctrl != null and player_ctrl.lock != null:
-						player_ctrl.lock.clear()
+			if float(c_res.get("player_damage_applied", 0.0)) > 0.0:
+				_hud_last_sig = ""
+			if _downed_t < 0.0 and player_actor.is_down():
+				_downed_t = 0.0
+				if player_ctrl != null and player_ctrl.lock != null:
+					player_ctrl.lock.clear()
 				_hud_last_sig = ""
 		_tick_combat_feedback(dt)
 
 
-## Fighters' hit bodies sit on layer 1 as well as layer 5 (AI track; request filed), so the spring arm would
-## pull in whenever one stepped behind the hero. The camera is told to ignore them.
-func _refresh_camera_probe_exclude() -> void:
-	if player_ctrl == null or not is_instance_valid(player_ctrl):
-		return
-	var rids: Array[RID] = []
-	var stack: Array[Node] = [combat_encounters]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is CollisionObject3D and ((n as CollisionObject3D).collision_layer & (1 << 4)) != 0:
-			rids.append((n as CollisionObject3D).get_rid())
-		for c: Node in n.get_children():
-			stack.append(c)
-	player_ctrl.probe_exclude = rids
-
-
 ## Telegraphs, the lock marker, the crosshair and the target bar, every frame.
 func _tick_combat_feedback(dt: float) -> void:
-	_probe_exclude_t -= dt
-	if _probe_exclude_t <= 0.0:
-		_probe_exclude_t = 1.0
-		_refresh_camera_probe_exclude()
-	var rows := LockOnEncounterAdapter.candidates(combat_encounters, local_slot, false)
+	var rows: Array = combat_encounters.get_lock_on_candidates(local_slot, false)
 	var hero := player_actor.global_position
 	if combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx):
 		var winding: Dictionary = {}
@@ -3085,7 +3059,7 @@ func _on_combat_hit(hit_info: Dictionary) -> void:
 			combat_feedback_vfx.spawn_block_spark(h_at, _toward_camera(h_at), false, h_src)
 		else:
 			combat_feedback_vfx.spawn_hit(h_at, _toward_camera(h_at), String(hit_info.get("impact_material", "flesh")), h_src)
-			for row_v: Variant in LockOnEncounterAdapter.rows(combat_encounters):
+			for row_v: Variant in combat_encounters.get_lock_on_candidates(local_slot, false):
 				if row_v is Dictionary and String((row_v as Dictionary).get("id", "")) == String(hit_info.get("target_id", "")):
 					var tn: Variant = (row_v as Dictionary).get("node", null)
 					if tn is Node:
@@ -3152,7 +3126,7 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	var src := String(event_info.get("attacker_id", "enemy"))
 	# The blow lands on the guard, on the attacker's side of the hero, not in the middle of his chest.
 	if player_actor != null and combat_encounters != null and is_instance_valid(combat_encounters):
-		for row_v: Variant in LockOnEncounterAdapter.rows(combat_encounters):
+		for row_v: Variant in combat_encounters.get_lock_on_candidates(local_slot, false):
 			if row_v is Dictionary and String((row_v as Dictionary).get("id", "")) == src and (row_v as Dictionary).has("pos"):
 				var to_att: Vector3 = ((row_v as Dictionary)["pos"] as Vector3) - player_actor.global_position
 				to_att.y = 0.0
@@ -3167,13 +3141,10 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	var vfx_ok := combat_feedback_vfx != null and is_instance_valid(combat_feedback_vfx)
 	if res == "blocked" or res == "guard_broken":
 		var has_shield := weapon_loadout != null and bool(weapon_loadout.get_active_loadout().get("has_shield", false))
-		if player_actor != null and player_actor.vitals != null:
-			player_actor.vitals.spend(float(event_info.get("stamina_cost", 8.0)))      # blocking costs stamina
+		# receive_hit has already charged the guard its stamina and staggered a broken one.
 		_hitstop_t = clampf(float(event_info.get("hit_stop_ms", 45)) / 1000.0, 0.02, 0.10)
 		if player_actor != null and player_actor.fsm != null:
 			player_actor.fsm.hitstop = _hitstop_t
-			if res == "guard_broken":
-				player_actor.fsm.stagger(0.7)
 		if vfx_ok:
 			if res == "guard_broken":
 				combat_feedback_vfx.spawn_guard_break(at, src)
@@ -3193,6 +3164,8 @@ func _on_enemy_attack_resolved(event_info: Dictionary) -> void:
 	elif res == "hit":
 		var dodged := player_actor != null and player_actor.fsm != null and player_actor.fsm.invulnerable()
 		if not dodged and _downed_t < 0.0 and _revive_grace_t <= 0.0:
+			if player_ctrl != null and is_instance_valid(player_ctrl):
+				player_ctrl.add_shake(clampf(float(event_info.get("damage_applied", 0.0)) / 40.0, 0.12, 0.45))
 			if vfx_ok:
 				combat_feedback_vfx.spawn_hit(at, _toward_camera(at), "flesh", src)
 				if player_actor != null:
@@ -3229,7 +3202,7 @@ func _compute_hud_dirty_signature() -> String:
 	var w_slot := weapon_loadout.get_active_slot() if weapon_loadout != null else 1
 	var w_arch := String(weapon_loadout.get_active_loadout().get("archetype", "")) if weapon_loadout != null else ""
 	var w_tier := String(weapon_loadout.get_active_loadout().get("material_tier", "")) if weapon_loadout != null else ""
-	var in_c := 1 if (atk_b == 1 or (combat_encounters != null and combat_encounters.is_player_in_combat())) else 0
+	var in_c := 1 if (atk_b == 1 or (combat_encounters != null and combat_encounters.is_player_in_combat(local_slot))) else 0
 	var sst: Dictionary = session.swim.state_of(local_slot) if (session != null and session.swim != null) else {}
 	var br_i := int(roundf(float(sst.get("breath", 100.0))))
 	var wat_b := 1 if bool(sst.get("in_water", false)) else 0

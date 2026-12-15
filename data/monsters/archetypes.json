@@ -76,7 +76,7 @@
           "id": "bite",
           "as_family": "short",
           "reach_m": 1.2,
-          "windup_s": 0.35,
+          "windup_s": 0.45,
           "damage_mult": 1.0
         },
         {
@@ -173,7 +173,7 @@
           "id": "rake",
           "as_family": "blade",
           "reach_m": 1.4,
-          "windup_s": 0.3,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         },
         {
@@ -339,7 +339,7 @@
           "id": "lunge_bite",
           "as_family": "short",
           "reach_m": 2.5,
-          "windup_s": 0.25,
+          "windup_s": 0.4,
           "damage_mult": 1.4,
           "grab": true
         },
@@ -600,7 +600,7 @@
           "id": "sting",
           "as_family": "short",
           "reach_m": 0.5,
-          "windup_s": 0.15,
+          "windup_s": 0.4,
           "damage_mult": 1.0,
           "applies": "venom"
         }
@@ -678,7 +678,7 @@
           "id": "peck_bite",
           "as_family": "short",
           "reach_m": 0.4,
-          "windup_s": 0.1,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         }
       ],
@@ -748,7 +748,7 @@
           "id": "fang",
           "as_family": "short",
           "reach_m": 1.2,
-          "windup_s": 0.3,
+          "windup_s": 0.4,
           "damage_mult": 1.0,
           "applies": "venom"
         },
@@ -846,7 +846,7 @@
           "id": "beak",
           "as_family": "short",
           "reach_m": 1.2,
-          "windup_s": 0.3,
+          "windup_s": 0.4,
           "damage_mult": 1.1
         },
         {
@@ -923,7 +923,7 @@
           "id": "claw_flurry",
           "as_family": "blade",
           "reach_m": 1.5,
-          "windup_s": 0.25,
+          "windup_s": 0.4,
           "damage_mult": 1.0,
           "chain": 3
         },
@@ -1013,7 +1013,7 @@
           "id": "nip",
           "as_family": "short",
           "reach_m": 0.3,
-          "windup_s": 0.15,
+          "windup_s": 0.4,
           "damage_mult": 1.0,
           "applies": "illness_chance"
         }
@@ -1082,7 +1082,7 @@
           "id": "latch",
           "as_family": "short",
           "reach_m": 0.3,
-          "windup_s": 0.2,
+          "windup_s": 0.4,
           "damage_mult": 0.3,
           "applies": "drain"
         }
@@ -1158,7 +1158,7 @@
           "id": "stab",
           "as_family": "short",
           "reach_m": 1.0,
-          "windup_s": 0.3,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         },
         {
@@ -1995,7 +1995,7 @@
           "id": "bite",
           "as_family": "short",
           "reach_m": 1.2,
-          "windup_s": 0.35,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         },
         {
@@ -2411,7 +2411,7 @@
           "id": "pinch_prick",
           "as_family": "short",
           "reach_m": 0.5,
-          "windup_s": 0.15,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         },
         {
@@ -3102,7 +3102,7 @@
           "id": "ritual_blade",
           "as_family": "short",
           "reach_m": 1.0,
-          "windup_s": 0.3,
+          "windup_s": 0.4,
           "damage_mult": 1.0
         },
         {
@@ -3341,7 +3341,7 @@
           "id": "snap",
           "as_family": "short",
           "reach_m": 1.0,
-          "windup_s": 0.2,
+          "windup_s": 0.4,
           "damage_mult": 1.6,
           "grab": true
         },
