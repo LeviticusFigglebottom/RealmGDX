@@ -605,7 +605,7 @@ func _ensure_ui() -> void:
 
 	var bg := ColorRect.new()
 	bg.color = Color("#10141d")
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: developer view, fills its own control inside the centred WorldlineModal window
 	add_child(bg)
 
 	var margin := MarginContainer.new()
@@ -963,7 +963,7 @@ static func _badge(txt: String, bg: Color, fg: Color) -> PanelContainer:
 	p.add_theme_stylebox_override(&"panel", sb)
 	var l := Label.new()
 	l.text = txt
-	l.add_theme_font_size_override(&"font_size", 11)
+	l.add_theme_font_size_override(&"font_size", 12)
 	l.add_theme_color_override(&"font_color", fg)
 	p.add_child(l)
 	return p

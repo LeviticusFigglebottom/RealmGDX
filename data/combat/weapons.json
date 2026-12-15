@@ -949,6 +949,45 @@
       "note": "Axe, spike and hook. Town guards' weapon; chops doors like a heavy (voxel_power 1.8)."
     },
     {
+      "id": "wpn.polearm.lucerne",
+      "family": "polearm",
+      "hands": 2,
+      "mass_kg": 2.6,
+      "reach_m": 1.9,
+      "speed": 0.9,
+      "swing": {
+        "crush": 24,
+        "pierce": 8
+      },
+      "thrust": {
+        "pierce": 16
+      },
+      "ap": 0.45,
+      "poise": 1.75,
+      "stamina": 1.3,
+      "block_eff": 0.5,
+      "parry": 0.55,
+      "durability": 500,
+      "voxel_power": 1.6,
+      "materials": [
+        "gear.ferrous",
+        "gear.ferrous_fine",
+        "gear.alloy_soft"
+      ],
+      "tags": [
+        "two_handed",
+        "anti_armour",
+        "noble"
+      ],
+      "verbs": [
+        "dent",
+        "pierce_plate",
+        "brace"
+      ],
+      "value": 1.7,
+      "note": "Lucerne hammer: a pole-hammer, four-pronged face, back spike and top spike on a 1.5 m haft (VOXEL_GEAR_SPEC 8). The player's lucerne_warhammer archetype; wpn.blunt.warhammer stays the short horseman's hammer."
+    },
+    {
       "id": "wpn.polearm.pitchfork",
       "family": "polearm",
       "hands": 2,

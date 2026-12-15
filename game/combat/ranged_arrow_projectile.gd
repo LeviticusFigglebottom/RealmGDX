@@ -26,6 +26,7 @@ enum State {
 }
 
 const GRAVITY := 9.8
+const VOXEL := 1.0 / 16.0             # the gear grid; half of it is the trim grid
 const LODGE_DURATION_SEC := 18.0
 const MAX_LODGED_POOL := 24
 const MAX_FLIGHT_SEC := 10.0
@@ -128,6 +129,7 @@ static func create_launched(
 ## Launches the projectile from `origin` with world velocity `initial_velocity`.
 func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 	_ensure_visual()
+	_set_visual_layers(self, 1)          # a relaunched arrow is back on the world layer (see lodge_at)
 	_remove_from_pool(self)
 	position = origin
 	velocity = initial_velocity
@@ -269,6 +271,11 @@ func lodge_at(
 		var col_node := collider as Node3D
 		if col_node.is_inside_tree() and col_node != get_parent():
 			reparent(col_node, true)
+	if _is_players_body(collider):
+		# An arrow standing in the player's own chest is a few centimetres from his first-person lens and
+		# fills a tenth of the screen. It goes on the layer his own head, chest and weapon are on, which the
+		# first-person camera does not draw; third person and every other viewer still see it.
+		_set_visual_layers(self, PlayerController.FP_HIDE_LAYER)
 
 	_register_in_pool(self)
 
@@ -286,6 +293,22 @@ func lodge_at(
 	}
 	impacted.emit(last_hit_info)
 	return last_hit_info
+
+
+static func _is_players_body(collider: Object) -> bool:
+	var n := collider as Node
+	while n != null:
+		if n.has_method(&"is_player"):
+			return bool(n.call(&"is_player"))
+		n = n.get_parent()
+	return false
+
+
+static func _set_visual_layers(n: Node, layers: int) -> void:
+	for c: Node in n.get_children():
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).layers = layers
+		_set_visual_layers(c, layers)
 
 
 func get_forward_direction() -> Vector3:
@@ -427,6 +450,39 @@ static func _resolve_impact_material(collider: Object) -> String:
 	return "stone"
 
 
+## Axis-aligned cubes as one unlit-looking glowing mesh: [[centre, edge length, colour], ...].
+static func _cube_mesh(cubes: Array, glow: Color, energy: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for c: Array in cubes:
+		var o: Vector3 = c[0]
+		var h := float(c[1]) * 0.5
+		st.set_color(c[2])
+		for face: Array in [[Vector3.RIGHT, Vector3.UP, Vector3.BACK], [Vector3.LEFT, Vector3.UP, Vector3.FORWARD],
+				[Vector3.UP, Vector3.BACK, Vector3.RIGHT], [Vector3.DOWN, Vector3.FORWARD, Vector3.RIGHT],
+				[Vector3.BACK, Vector3.UP, Vector3.LEFT], [Vector3.FORWARD, Vector3.UP, Vector3.RIGHT]]:
+			var n: Vector3 = face[0]
+			var u: Vector3 = face[1]
+			var v: Vector3 = n.cross(u)
+			var quad := [o + (n - u - v) * h, o + (n + u - v) * h, o + (n + u + v) * h, o + (n - u + v) * h]
+			for k: int in [0, 1, 2, 0, 2, 3]:
+				st.set_normal(n)
+				st.add_vertex(quad[k])
+	var mesh := st.commit()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color.WHITE
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 0.12
+	mat.emission_enabled = true
+	mat.emission = glow
+	mat.emission_energy_multiplier = energy
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mesh.surface_set_name(0, "glow")
+	mesh.surface_set_material(0, mat)
+	return mesh
+
+
 func _ensure_visual() -> void:
 	if _built:
 		return
@@ -446,44 +502,34 @@ func _ensure_visual() -> void:
 
 
 func _build_arrow_visual() -> Node3D:
-	# Reuses WeaponMeshFactory's detailed feathered steel-broadhead arrow, shifted so tip is near z = +0.04
+	# VoxelGear's arrow (the same one the bow nocks), shifted so its tip is near z = +0.04.
 	var arrow := WeaponMeshFactory._build_nocked_arrow_node(material_tier)
 	arrow.position = Vector3(0.0, 0.0, -0.73)
 	if variant == "fire_arrow":
+		# The ember: one glowing voxel on the head and a half-voxel spark behind it.
 		var ember := MeshInstance3D.new()
 		ember.name = "FireTip"
-		var b := WeaponMeshFactory._make_buckets()
-		WeaponMeshFactory._add_bevel_box(b["glow"], Vector3(0.0, 0.0, 0.71), Vector3(0.014, 0.014, 0.032), Color(1.0, 0.56, 0.16), WeaponMeshFactory.UV_KIND_CRYSTAL, 0.25)
-		ember.mesh = WeaponMeshFactory._commit_buckets(b, "masterwork_gilt")
+		ember.mesh = _cube_mesh([
+			[Vector3(0.0, 0.0, 0.71), VOXEL, Color(1.0, 0.56, 0.16)],
+			[Vector3(0.0, VOXEL * 0.5, 0.71 - VOXEL * 0.75), VOXEL * 0.5, Color(1.0, 0.82, 0.40)],
+		], Color(1.0, 0.56, 0.16), 3.0)
+		ember.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		arrow.add_child(ember)
 	return arrow
 
 
+## The spell bolt's tracer: a white-hot voxel, one voxel of the element's colour behind it and three
+## half-voxel embers trailing off. Cubes on the gear's 1/16 m and 1/32 m grids, one mesh, one draw.
 func _build_spell_bolt_visual() -> Node3D:
 	var root := Node3D.new()
 	var col: Color = SPELL_COLORS.get(spell_element, SPELL_COLORS["arcane"]) as Color
-	var b := WeaponMeshFactory._make_buckets()
-	var rings: Array = [
-		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, -0.34), 0.002, 0.002, 6, col * 0.65),
-		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, -0.06), 0.022, 0.022, 6, col * 0.95),
-		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, 0.04), 0.028, 0.028, 6, Color.WHITE),
-		WeaponMeshFactory._ellipse_ring(Vector3(0, 0, 0.14), 0.002, 0.002, 6, Color.WHITE),
-	]
-	WeaponMeshFactory._add_loft(b["glow"], rings, true, true, WeaponMeshFactory.UV_KIND_CRYSTAL, true)
-
-	var st := b["glow"]["st"] as SurfaceTool
-	st.index()
-	var mesh := st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = col
-	mat.roughness = 0.12
-	mat.emission_enabled = true
-	mat.emission = col
-	mat.emission_energy_multiplier = 4.2
-	mat.vertex_color_use_as_albedo = true
-	if mesh.get_surface_count() > 0:
-		mesh.surface_set_name(0, "glow")
-		mesh.surface_set_material(0, mat)
+	var mesh := _cube_mesh([
+		[Vector3(0, 0, 0.04), VOXEL, Color.WHITE],
+		[Vector3(0, 0, 0.04 - VOXEL), VOXEL, col],
+		[Vector3(0, 0, 0.04 - VOXEL * 1.75), VOXEL * 0.5, col * 0.9],
+		[Vector3(0, VOXEL * 0.25, 0.04 - VOXEL * 2.75), VOXEL * 0.5, col * 0.75],
+		[Vector3(0, -VOXEL * 0.25, 0.04 - VOXEL * 4.0), VOXEL * 0.5, col * 0.6],
+	], col, 4.2)
 
 	var mi := MeshInstance3D.new()
 	mi.name = "BoltMesh"

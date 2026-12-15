@@ -52,9 +52,9 @@ const STRINGS := {
 	"ui.char.btn_promote": "PROMOTE RANK",
 	"ui.char.btn_invoke": "INVOKE VERB",
 	"ui.char.dummy_cap_hint": "Live combat builds mastery (training dummy capped at Lv 15).",
-	"ui.char.empty_world": "No character progression ledger is bound for this slot.",
+	"ui.char.empty_world": "Nothing is written of your arms yet.",
 	"ui.char.empty_skills": "Unproven hand — fight live foes to build weapon mastery and unlock perks.",
-	"ui.char.empty_factions": "No faction records exist for this slot yet.",
+	"ui.char.empty_factions": "No guild, court or company counts you among its own yet.",
 	"ui.char.empty_honours": "No personal honours yet — earn weapon mastery, faction rank, or deeds of note.",
 }
 
@@ -568,6 +568,9 @@ func _clear_container(box: Node) -> void:
 func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
 	if active_theme == null:
 		return
+	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
+	px_h = maxi(px_h, 12)
+	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
 		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
@@ -602,7 +605,7 @@ func _ensure_ui() -> void:
 
 	_frame = PanelContainer.new()
 	_frame.name = "CharacterFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills the hub window's content slot, not the screen
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0

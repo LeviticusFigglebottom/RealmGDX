@@ -26,6 +26,7 @@ func _init() -> void:
 	_test_all_13_skins_and_contrast()
 	_test_dark_rot_ground_and_goblin_scavenged()
 	_test_negative_contrast_control()
+	_test_kit_contrast()
 	_test_scaling_and_margins()
 	_test_resolve_skin_id()
 	_test_external_json_override()
@@ -138,9 +139,27 @@ func _test_all_13_skins_and_contrast() -> void:
 		var th: Theme = SkinLib.build_theme(sid, 1.0, 1080)
 		ok(th != null and String(th.get_meta("source")) == "data_json", "skin '%s' builds Theme from data_json" % sid)
 		var sb: StyleBox = th.get_stylebox("panel", "PanelContainer")
-		ok(sb is StyleBoxTexture, "skin '%s' PanelContainer uses StyleBoxTexture" % sid)
-		var sbt := sb as StyleBoxTexture
-		ok(sbt.texture != null and sbt.texture.get_width() == Materials.TEX_SIZE, "skin '%s' has %dpx procedural texture" % [sid, Materials.TEX_SIZE])
+		# Texture-art skins: a nine-slice over checked-in frame art (2 px per du), the culture's ground colour
+		# and its material's detail tile. The frame comes from the skin's style group.
+		var sbt: StyleBox = sb
+		var frame_tex: Texture2D = sb.get("texture") as Texture2D
+		var detail_tex: Texture2D = sb.get("ground") as Texture2D
+		ok(sb != null and not (sb is StyleBoxFlat) and frame_tex != null and frame_tex.get_width() == 192,
+			"skin '%s' PanelContainer is a nine-slice over 192 px (96 du) frame art" % sid)
+		ok(detail_tex != null and detail_tex.get_width() >= 256 and (sb.get("ground_color") as Color).a > 0.99,
+			"skin '%s' has a ground colour and a material detail tile" % sid)
+		var grp := String(th.get_meta("style_group", ""))
+		ok(grp != "" and SkinLib.GROUP_FRAMES.has(grp) and String(th.get_meta("group_frame", "")) == String(SkinLib.GROUP_FRAMES[grp]),
+			"skin '%s' takes its frame from style group '%s'" % [sid, grp])
+		for btn_type: String in ["Button", "PrimaryButton"]:
+			var bsb: StyleBox = th.get_stylebox("normal", btn_type)
+			var fill: Color = bsb.get("ground_color") if bsb != null and not (bsb is StyleBoxFlat) else Color.BLACK
+			var bc: float = SkinLib.contrast_ratio(th.get_color("font_color", btn_type), fill)
+			ok(bsb != null and not (bsb is StyleBoxFlat) and bc >= 4.5, "skin '%s' %s is cut art with ink contrast %.2f:1 >= 4.5:1" % [sid, btn_type, bc])
+		ok(th.get_font_size("font_size", "Label") >= 16 and th.get_font_size("font_size", "SectionLabel") >= 12
+			and th.get_font_size("font_size", "Button") >= 16,
+			"skin '%s' text floors hold: body %d >= 16, label %d >= 12, button %d >= 16" % [
+				sid, th.get_font_size("font_size", "Label"), th.get_font_size("font_size", "SectionLabel"), th.get_font_size("font_size", "Button")])
 		ok(
 			sbt.content_margin_left >= 26.0
 			and sbt.content_margin_right >= 26.0
@@ -155,6 +174,25 @@ func _test_all_13_skins_and_contrast() -> void:
 		var label_f: Font = th.get_font("font", "SectionLabel")
 		var body_f: Font = th.get_font("font", "Label")
 		ok(title_f != null and label_f != null and body_f != null, "skin '%s' sets TitleLabel, SectionLabel, and body Label fonts" % sid)
+	# Style groups: seven groups cover the 13 skins; the goblin frame is four stolen corners on iron.
+	var groups := {}
+	for gsid: String in SkinLib.known_skin_ids():
+		groups[SkinLib.style_group(gsid)] = true
+	ok(groups.size() == 7, "13 skins fall into 7 style groups (got %d: %s)" % [groups.size(), str(groups.keys())])
+	var gob: StyleBox = SkinLib.build_theme("goblin_warren", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var corners: Array = gob.get("corner_textures") if gob != null else []
+	var distinct := {}
+	for ct: Variant in corners:
+		if ct != null:
+			distinct[(ct as Texture2D).get_rid()] = true
+	ok(corners.size() == 4 and distinct.size() == 4 and (gob.get("corner_modulates") as PackedColorArray).size() == 4,
+		"goblin_warren frame has four corners from four different frames, each its own metal (distinct=%d)" % distinct.size())
+	var hearth_sb: StyleBox = SkinLib.build_theme("hearthfolk", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var fjord_sb: StyleBox = SkinLib.build_theme("fjordfolk", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var imp_sb: StyleBox = SkinLib.build_theme("imperial", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	ok((hearth_sb.get("texture") as Texture2D) != (fjord_sb.get("texture") as Texture2D)
+		and (fjord_sb.get("texture") as Texture2D) != (imp_sb.get("texture") as Texture2D),
+		"anglo, norse and latin groups draw different frames")
 	ok(live_json_count == 13, "all 13/13 canonical skins loaded from real data/themes/fantasy/ui/*.json (got %d/13)" % live_json_count)
 
 
@@ -245,13 +283,109 @@ func _test_negative_contrast_control() -> void:
 	ok(absf(wb - 21.0) < 0.05, "WCAG white-on-black contrast == 21.0:1 (got %.2f)" % wb)
 
 
+## The mean colour of the middle of a kit stylebox's art (where its text sits), over `ground` where the art is clear.
+func _kit_fill(sb: StyleBox, ground: Color) -> Color:
+	if sb == null:
+		return ground
+	var tex: Texture2D = sb.get("texture") as Texture2D
+	if tex == null:
+		return ground
+	var img := tex.get_image()
+	if img == null or img.is_empty():
+		return ground
+	if img.is_compressed():
+		img.decompress()
+	var w := img.get_width()
+	var h := img.get_height()
+	var r := 0.0
+	var g := 0.0
+	var b := 0.0
+	var n := 0
+	for y in range(int(h * 0.35), maxi(int(h * 0.35) + 1, int(h * 0.65))):
+		for x in range(int(w * 0.35), maxi(int(w * 0.35) + 1, int(w * 0.65))):
+			var px := img.get_pixel(x, y)
+			r += px.r * px.a + ground.r * (1.0 - px.a)
+			g += px.g * px.a + ground.g * (1.0 - px.a)
+			b += px.b * px.a + ground.b * (1.0 - px.a)
+			n += 1
+	return Color(r / n, g / n, b / n, 1.0) if n > 0 else ground
+
+
+## WCAG AA (4.5:1) for every text colour the kit's four realm-material themes set, against what it is drawn on:
+## the material's ground for labels, the art's own fill for buttons, tabs, fields, popups and panels.
+## Disabled text is reported, not gated (WCAG 1.4.3 exempts inactive controls).
+func _test_kit_contrast() -> void:
+	var KitArt: GDScript = load("res://ui/kit/ui_art.gd")
+	var pairs := 0
+	var worst := 99.0
+	var worst_what := ""
+	var bad: Array[String] = []
+	var disabled_low: Array[String] = []
+	for mat: String in KitArt.MATERIALS:
+		var th: Theme = KitArt.theme(mat, 1.0)
+		var ground: Color = th.get_meta("ground_color")
+		var rows: Array = []   # [what, ink, background]
+		for type: String in th.get_type_list():
+			if type == "TooltipLabel":
+				rows.append(["TooltipLabel", th.get_color("font_color", type), _kit_fill(th.get_stylebox("panel", "TooltipPanel"), ground)])
+				continue
+			if type == "PopupMenu":
+				var pf := _kit_fill(th.get_stylebox("panel", type), ground)
+				for c: String in ["font_color", "font_hover_color"]:
+					if th.has_color(c, type):
+						rows.append(["PopupMenu." + c, th.get_color(c, type), pf if c == "font_color" else _kit_fill(th.get_stylebox("hover", type), pf)])
+				continue
+			if type == "RichTextLabel" and th.has_color("default_color", type):
+				rows.append(["RichTextLabel.default_color", th.get_color("default_color", type), ground])
+			for pair: Array in [["font_color", "normal"], ["font_hover_color", "hover"], ["font_pressed_color", "pressed"],
+					["font_focus_color", "focus"], ["font_disabled_color", "disabled"], ["font_placeholder_color", "normal"]]:
+				if not th.has_color(String(pair[0]), type):
+					continue
+				var bg := ground
+				if th.has_stylebox(String(pair[1]), type):
+					bg = _kit_fill(th.get_stylebox(String(pair[1]), type), ground)
+				rows.append(["%s.%s" % [type, pair[0]], th.get_color(String(pair[0]), type), bg])
+		# Panels: body, muted and label ink on each dark panel the theme offers; the leaf (parchment) takes dark ink.
+		for pv: String in ["PanelContainer", "InnerRecessPanel", "CardPanel", "SelectedCardPanel", "LeafPanel"]:
+			if not th.has_stylebox("panel", pv):
+				continue
+			var fill := _kit_fill(th.get_stylebox("panel", pv), ground)
+			if fill.get_luminance() < 0.35:
+				rows.append(["%s body ink" % pv, th.get_color("font_color", "Label"), fill])
+				rows.append(["%s muted ink" % pv, th.get_color("font_color", "SubtitleLabel"), fill])
+				rows.append(["%s label ink" % pv, th.get_color("font_color", "SectionLabel"), fill])
+			else:
+				rows.append(["%s dark ink" % pv, Color("#2a1c10"), fill])
+		for row: Array in rows:
+			var ink: Color = row[1]
+			var bg: Color = row[2]
+			var shown := Color(ink.r * ink.a + bg.r * (1.0 - ink.a), ink.g * ink.a + bg.g * (1.0 - ink.a), ink.b * ink.a + bg.b * (1.0 - ink.a), 1.0)
+			var ratio: float = SkinLib.contrast_ratio(shown, bg)
+			var what := "%s %s" % [mat, String(row[0])]
+			if what.contains("disabled") or what.contains("placeholder"):
+				if ratio < 4.5:
+					disabled_low.append("%s %.2f" % [what, ratio])
+				continue
+			pairs += 1
+			if ratio < worst:
+				worst = ratio
+				worst_what = what
+			if ratio < 4.5:
+				bad.append("%s %.2f:1 (ink #%s on #%s)" % [what, ratio, shown.to_html(false), bg.to_html(false)])
+	ok(pairs >= 60, "kit contrast: %d text/background pairs measured across %d realm materials" % [pairs, KitArt.MATERIALS.size()])
+	ok(bad.is_empty(), "kit contrast: every pair >= 4.5:1 (worst %.2f:1 at %s; failing=%s)" % [worst, worst_what, str(bad)])
+	print("info kit contrast: inactive text under 4.5:1 (exempt, WCAG 1.4.3): %s" % str(disabled_low))
+
+
 func _test_scaling_and_margins() -> void:
 	var b1080: int = SkinLib.body_font_size(1080, 1.0)
 	var d1080: int = SkinLib.dialogue_font_size(1080, 1.0)
 	var l1080: int = SkinLib.label_font_size(1080, 1.0)
 	ok(b1080 >= 17 and b1080 <= 23, "1080p body font size in 17..23 px (got %d)" % b1080)
 	ok(d1080 == 27, "1080p dialogue font size matches vs.y/40 == 27 (got %d)" % d1080)
-	ok(l1080 >= 11 and l1080 <= 14, "1080p Cinzel label size in 11..14 px (got %d)" % l1080)
+	ok(l1080 >= 12 and l1080 <= 14, "1080p Cinzel label size in 12..14 px (got %d)" % l1080)
+	ok(SkinLib.label_font_size(900, 1.0) >= 12 and SkinLib.body_font_size(900, 0.75) >= 16,
+		"text floors on the 900 du canvas: label %d >= 12, body at 0.75 scale %d >= 16" % [SkinLib.label_font_size(900, 1.0), SkinLib.body_font_size(900, 0.75)])
 	ok(SkinLib.body_font_size(1080, 1.35) > b1080, "accessibility text_scale enlarges body text")
 	for vh: int in [720, 900, 1080, 1440, 2160]:
 		ok(SkinLib.content_margin_px(vh, 1.0) >= 26, "content_margin >= 26 px at %dp (got %d)" % [vh, SkinLib.content_margin_px(vh, 1.0)])

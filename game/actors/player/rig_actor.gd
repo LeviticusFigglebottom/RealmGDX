@@ -178,7 +178,6 @@ func setup(rig_desc: Dictionary, s: RigStyle, mat: Material, glow: Material, wea
 	rig.name = "Rig"
 	add_child(rig)
 	rig.build(rig_desc, mat, glow)
-	RigParts.apply_visual_craft(rig, rig_desc)
 	fsm = ActionFSM.new(s)
 	anim = RigAnimator.new(s, fsm)
 	anim.authored = rig_desc.get("authored_pose", {})
@@ -791,14 +790,8 @@ func _animate(dt: float) -> void:
 
 
 func _pose(pose: Dictionary) -> void:
+	# The pose carries gear_ik: VoxelRig closes the left hand on a two-handed haft and the right on a bowstring.
 	rig.set_pose(pose)
-	# Two-handed weapons: the left hand grips the haft.
-	if family in [&"heavy", &"heavy_2h", &"blade_2h", &"polearm"] and weapon and not is_down() and sitting == &"":
-		var grip := weapon.get_node_or_null("GripL") as Node3D
-		if grip:
-			var torso: Node3D = rig.bones[&"torso"]
-			var pole := torso.global_transform * Vector3(0.35, -0.3, -0.2)
-			rig.reach(&"_l", grip.global_position, pole, 2.0 * S, 4.0 * S)
 
 
 ## Poses the body at clip time `ct` of the current clip without advancing anything (dt = 0), for the

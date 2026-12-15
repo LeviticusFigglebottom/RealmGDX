@@ -12,6 +12,9 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
+// 0 = solid .. 1 = gone: an ordered-dither cut (no blending, no sorting, no extra draw), set per character
+// by ActorFader when the figure stands between a third-person camera and its hero. Shadows stay whole.
+instance uniform float fade = 0.0;
 uniform float metal_rough = 0.62;
 uniform float metal_spec = 0.32;
 
@@ -31,6 +34,13 @@ void vertex() {
 }
 
 void fragment() {
+	if (fade > 0.001 && !IN_SHADOW_PASS) {
+		const mat4 bayer = mat4(vec4(0.0, 12.0, 3.0, 15.0), vec4(8.0, 4.0, 11.0, 7.0), vec4(2.0, 14.0, 1.0, 13.0), vec4(10.0, 6.0, 9.0, 5.0));
+		ivec2 cell = ivec2(FRAGCOORD.xy) & ivec2(3);
+		if (fade > (bayer[cell.x][cell.y] + 0.5) / 16.0) {
+			discard;
+		}
+	}
 	float rough = 0.92;
 	float spec = 0.25;
 	if (abs(kind - KIND_METAL) < 0.5) {

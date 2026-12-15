@@ -166,11 +166,13 @@ func _test_main_menu_borderless() -> void:
 		and nav_sb.content_margin_left >= 26.0
 		and vignette != null and vignette.visible and (vignette.texture is GradientTexture2D)
 		and eyebrow != null and (not eyebrow.visible)
-		and new_btn != null and (new_norm_sb is StyleBoxEmpty) and new_btn.alignment == HORIZONTAL_ALIGNMENT_LEFT
+		# UI overhaul S01: the title actions are gilt plaques from the kit (never a flat box), text at 18 du or more.
+		and new_btn != null and new_norm_sb != null and not (new_norm_sb is StyleBoxEmpty) and not (new_norm_sb is StyleBoxFlat)
+		and new_btn.get_theme_font_size(&"font_size") >= 18
 		and _is_upright(menu)
 	)
 	_ok("MENU", borderless_ok,
-		"MainMenu NavPanel uses borderless StyleBoxEmpty over feathered GradientTexture2D vignette with borderless serif buttons",
+		"MainMenu NavPanel uses borderless StyleBoxEmpty over feathered GradientTexture2D vignette with kit plaque buttons (>= 18 du text)",
 		"nav_empty=%s|vig=%s|eyebrow_vis=%s" % [str(nav_sb is StyleBoxEmpty), str(vignette != null and vignette.visible), str(eyebrow != null and eyebrow.visible)])
 
 	var tools_hidden_ok := tools_btn != null and (not tools_btn.visible) and vis_btns <= 5 and vis_btns == 4
@@ -208,11 +210,11 @@ func _test_main_menu_borderless() -> void:
 
 
 # ------------------------------------------------------------------------------
-# 2. ValleyPauseMenu Sleek Borderless Styling (Zero Formal "PAUSED" Box)
+# 2. ValleyPauseMenu Gilt Arch Column (kit art, no flat boxes, no "PAUSED" banner)
 # ------------------------------------------------------------------------------
 
 func _test_pause_menu_borderless() -> void:
-	print("\n-- 2. ValleyPauseMenu Sleek Borderless Styling & Zero 'PAUSED' Box Chrome --")
+	print("\n-- 2. ValleyPauseMenu Gilt Arch Column (kit art) & Zero 'PAUSED' Banner --")
 	var pm: ValleyPauseMenu = ValleyPauseMenuT.new()
 	root.add_child(pm)
 	pm.visible = true
@@ -222,7 +224,9 @@ func _test_pause_menu_borderless() -> void:
 	var panel_sb := panel.get_theme_stylebox(&"panel", &"PanelContainer") if panel != null else null
 	var eyebrow := pm.find_child("PauseEyebrow", true, false) as Label
 	var res_btn := pm.find_child("ResumeButton", true, false) as Button
-	var res_sb := res_btn.get_theme_stylebox(&"normal", &"Button") if res_btn != null else null
+	var res_sb := res_btn.get_theme_stylebox(&"normal") if res_btn != null else null
+	var dim := pm.find_child("PauseDim", true, false) as ColorRect
+	var panel_rect := pm.get_panel_rect()
 
 	var texts: Array[String] = []
 	_collect_visible_texts(pm, texts)
@@ -231,18 +235,24 @@ func _test_pause_menu_borderless() -> void:
 		if t.to_upper() == "PAUSED":
 			has_paused_spam = true
 
+	# UI overhaul S05: the column is the kit's gilt arch (drawn nine-slice art, never a StyleBoxFlat/Empty box),
+	# docked at the left safe edge (400 du wide, 32 du in) over a 50% dim; Resume is the lacquered primary plaque.
+	var art_panel := panel_sb != null and not (panel_sb is StyleBoxFlat) and not (panel_sb is StyleBoxEmpty)
+	var art_resume := res_sb != null and not (res_sb is StyleBoxFlat) and not (res_sb is StyleBoxEmpty)
 	var ok_pm := (
 		panel != null
-		and (panel_sb is StyleBoxEmpty)
-		and eyebrow != null and (not eyebrow.visible)
+		and art_panel
+		and dim != null and is_equal_approx(dim.color.a, 0.5)
+		and is_equal_approx(panel_rect.size.x, 400.0) and panel_rect.position.x >= 32.0 and panel_rect.size.y <= 836.0
+		and eyebrow != null and eyebrow.text.to_upper() != "PAUSED"
 		and (not has_paused_spam)
-		and res_btn != null and (res_sb is StyleBoxEmpty)
+		and res_btn != null and art_resume and res_btn.theme_type_variation == &"PrimaryButton"
 		and pm.fits_viewport(Vector2(1280, 720))
 		and _is_upright(pm)
 	)
 	_ok("PAUSE", ok_pm,
-		"ValleyPauseMenu uses borderless StyleBoxEmpty over dark-smoke scrim with zero 'PAUSED' eyebrow chrome & fits 720p",
-		"empty=%s|paused_spam=%s" % [str(panel_sb is StyleBoxEmpty), str(has_paused_spam)])
+		"ValleyPauseMenu is a gilt arch column (kit art) docked left over a 50% dim with zero 'PAUSED' banner & fits 720p",
+		"art_panel=%s|art_resume=%s|rect=%s|paused_spam=%s" % [str(art_panel), str(art_resume), str(panel_rect), str(has_paused_spam)])
 
 	root.remove_child(pm)
 	pm.free()
@@ -290,7 +300,7 @@ func _test_onboarding_compact() -> void:
 
 	var ok_ov := (
 		card != null
-		and (card_sb is StyleBoxFlat)
+		and card_sb != null and not (card_sb is StyleBoxFlat)   # overhaul: the hud_iron wash art, never a bordered flat panel
 		and anchors_ok
 		and max_h > 80.0 and max_h <= 220.0
 		and max_min_h <= 220.0
@@ -298,7 +308,7 @@ func _test_onboarding_compact() -> void:
 		and _is_upright(ov)
 	)
 	_ok("ONBOARD", ok_ov,
-		"OnboardingCard stays compact across all 5 beats (max_h=%.1fpx, max_min_h=%.1fpx <= 220px), translucent dark-ink flat card, 0 'SLOT' text" % [
+		"OnboardingCard stays compact across all 5 beats (max_h=%.1fpx, max_min_h=%.1fpx <= 220px), hud_iron wash card (no flat bordered panel), 0 'SLOT' text" % [
 			max_h, max_min_h
 		],
 		"h=%.0f|minh=%.0f|slot_hits=%d" % [max_h, max_min_h, slot_text_hits])

@@ -25,7 +25,13 @@ var _hour := -1
 var _cam_local := Transform3D.IDENTITY
 var _cam_local_saved := false
 var _extras := false
+var _extras_ui_only := false
 var _turn: Array[String] = []
+
+
+## Where the gear and pose shots stand: on the east highroad, clear of the villagers' walking routes (the
+## first spot, 7.5 m west of here, had people walking through the frame).
+const POSE_SPOT := Vector2(13.5, -0.6)
 
 
 func _initialize() -> void:
@@ -37,6 +43,9 @@ func _initialize() -> void:
 				_only.append(s)
 		elif a == "extras=1":
 			_extras = true
+		elif a == "extras=ui":   # the UI surfaces only (x10 hub pages .. x26), without the world walk
+			_extras = true
+			_extras_ui_only = true
 		elif a.begins_with("turn="):
 			for s in a.substr(5).split(",", false):
 				_turn.append(s)
@@ -140,8 +149,9 @@ func _run() -> void:
 	if not _turn.is_empty():
 		await _set_res(Vector2i(1920, 1080))
 		await _turnarounds()
-		_finish()
-		return
+		if _only.is_empty():
+			_finish()
+			return
 	for res: Vector2i in resolutions:
 		await _set_res(res)
 		await _valley_shots()
@@ -270,9 +280,18 @@ func _valley_shots() -> void:
 		await _save("02a_pause_column")
 		pm.call("_show_settings_view", true, false)
 		await _seconds(0.5)
-		# The valley pause menu has ONE settings view (no tabs) at baseline: b-e are the same view, scrolled if it scrolls.
-		for part: String in ["02b_pause_settings_graphics", "02c_pause_settings_audio", "02d_pause_settings_controls", "02e_pause_settings_gameplay"]:
-			await _save(part)
+		# One shot per settings tab when the pause menu's settings is the tabbed window (res://ui/settings_window.gd);
+		# a build whose settings is a single view gets the same view four times, as the baseline did.
+		var sw: Variant = pm.call("settings_window") if pm.has_method("settings_window") else null
+		for part: Array in [["02b_pause_settings_graphics", "display"], ["02c_pause_settings_audio", "audio"],
+				["02d_pause_settings_controls", "controls"], ["02e_pause_settings_gameplay", "gameplay"],
+				["02f_pause_settings_accessibility", "accessibility"]]:
+			if sw != null and sw.has_method("select_tab"):
+				sw.call("select_tab", String(part[1]))
+				await _frames(4)
+			elif String(part[1]) == "accessibility":
+				continue
+			await _save(String(part[0]))
 		pm.call("_show_settings_view", false, false)
 		await _close_everything()
 
@@ -291,7 +310,7 @@ func _valley_shots() -> void:
 
 	if _want("04") or _want("05") or _want("06"):
 		await _set_hour(12)
-		await _place(6.0, -0.4, Vector2(20.0, -1.3))   # on the east highroad just outside the crossroads
+		await _place(POSE_SPOT.x, POSE_SPOT.y, Vector2(POSE_SPOT.x + 14.0, POSE_SPOT.y - 0.9))   # on the east highroad just outside the crossroads
 		if _want("04"):
 			await _equip(1, "arming_sword", "heater_shield")
 			var names := ["04a_turnaround_front", "04c_turnaround_left", "04b_turnaround_back", "04d_turnaround_right"]
@@ -314,10 +333,27 @@ func _valley_shots() -> void:
 			for k: Array in kits:
 				await _equip(2, String(k[1]))
 				if k[1] == "recurve_bow":
-					_lv.call("_set_bow_rig_draw", 1.0)
-					var an: Variant = _actor().get("anim")
-					if an != null:
-						an.set("bow_draw_weight", 1.0)
+					# The ready stance first (06d), then a draw held the way the game holds one: the attack
+					# button down, the FSM waiting at the end of its wind-up (06f side-on, 06g as played).
+					await _orbit_cam(-0.6, 3.0)
+					await _save(String(k[0]))
+					var fsm: Variant = _actor().get("fsm")
+					fsm.call("begin_attack", &"right", true)
+					await _seconds(1.6)
+					_note("shot 06f: bow fsm state %s draw %.2f rig draw %.2f" % [str(fsm.get("state")), float(fsm.call("draw_amount")), float(_actor().get("anim").get("bow_draw_weight"))])
+					await _orbit_cam(-1.35, 3.0)
+					await _save("06f_poses_bow_drawn")
+					var pcb: Variant = _pc()
+					(pcb.get("cam") as Camera3D).transform = _cam_local
+					_cam_local_saved = false
+					pcb.set("camera_override", false)
+					await _seconds(0.8)
+					await _save("06g_bow_drawn_in_play")
+					fsm.call("feint")
+					await _seconds(0.3)
+					_lv.call("_set_bow_rig_draw", 0.0)
+					_actor().get("anim").set("bow_draw_weight", 0.0)
+					continue
 				elif k[1] == "spell_staff":
 					_lv.call("_set_staff_rig_charge", 1.0)
 				await _seconds(0.5)
@@ -327,7 +363,7 @@ func _valley_shots() -> void:
 				_lv.call("_set_staff_rig_charge", 0.0)
 			# put the default loadout back in slot 2
 			_lv.call("action_equip_weapon_in_slot", 2, "great_dane_axe", "steel", "")
-		await _place(6.0, -0.4, Vector2(20.0, -1.3))
+		await _place(POSE_SPOT.x, POSE_SPOT.y, Vector2(POSE_SPOT.x + 14.0, POSE_SPOT.y - 0.9))
 		await _equip(1)
 
 	if _want("07"):
@@ -360,6 +396,9 @@ func _valley_shots() -> void:
 	if _want("11"):
 		await _set_hour(12)
 		await _combat_shots()
+
+	if _want("13"):
+		await _first_person_family_shots()
 
 	if _want("12"):
 		await _set_hour(12)
@@ -486,7 +525,81 @@ func _first_person_combat_shot(c: Vector3) -> void:
 	pc.call("set_view", &"tp")
 
 
+## First person at rest and on guard with each weapon family (VOXEL_GEAR_SPEC G-9): the view model's
+## forearms, weapon and shield, with how much of the screen they cover and where.
+func _first_person_family_shots() -> void:
+	await _set_hour(12)
+	await _place(POSE_SPOT.x, POSE_SPOT.y, Vector2(POSE_SPOT.x + 14.0, POSE_SPOT.y - 0.9))
+	var pc: Variant = _pc()
+	var kits := [["13a_fp_sword_shield", 1, "arming_sword", "heater_shield"], ["13b_fp_dane_axe", 2, "great_dane_axe", ""],
+		["13c_fp_spear", 2, "ash_spear", ""], ["13d_fp_bow", 2, "recurve_bow", ""], ["13e_fp_staff", 2, "spell_staff", ""],
+		["13f_fp_dagger", 2, "rondel_dagger", ""]]
+	for k: Array in kits:
+		await _equip(int(k[1]), String(k[2]), String(k[3]))
+		pc.call("set_view", &"fp")
+		pc.set("cam_pitch", -0.06)
+		await _seconds(0.8)
+		_note("shot %s: %s" % [k[0], _vm_cover()])
+		await _save(String(k[0]))
+		if String(k[2]) == "arming_sword":
+			_actor().get("fsm").call("set_block", true)
+			await _seconds(0.6)
+			_note("shot 13a2_fp_sword_shield_block: %s" % _vm_cover())
+			await _save("13a2_fp_sword_shield_block")
+			_actor().get("fsm").call("set_block", false)
+			await _seconds(0.4)
+		elif String(k[2]) == "recurve_bow":
+			var fsm: Variant = _actor().get("fsm")
+			fsm.call("begin_attack", &"right", true)
+			await _seconds(1.6)
+			_note("shot 13d2_fp_bow_drawn: %s" % _vm_cover())
+			await _save("13d2_fp_bow_drawn")
+			fsm.call("feint")
+			await _seconds(0.3)
+			fsm.call("set_block", false)
+			_lv.call("_set_bow_rig_draw", 0.0)
+			_actor().get("anim").set("bow_draw_weight", 0.0)
+		pc.call("set_view", &"tp")
+		await _seconds(0.3)
+	_lv.call("action_equip_weapon_in_slot", 2, "great_dane_axe", "steel", "")
+	await _equip(1, "arming_sword", "heater_shield")
+
+
+## The view model's screen coverage, measured from its own triangles: whole screen, the lower third, the
+## middle ninth (where the crosshair and the target are).
+func _vm_cover() -> String:
+	var vm := _pc().get("vm") as ViewModel
+	if vm == null:
+		return "no view model"
+	var asp := float(_res.x) / float(_res.y)
+	var cov: Dictionary = vm.coverage(Vector2i(160, 90), asp)
+	var cells: PackedByteArray = cov.cells
+	var low := 0
+	var mid := 0
+	var all := 0
+	for gy in 90:
+		for gx in 160:
+			if cells[gy * 160 + gx] == 0:
+				continue
+			all += 1
+			if gy < 30:
+				low += 1                      # grid y runs up from the bottom of the screen
+			if gy >= 30 and gy < 60 and gx >= 53 and gx < 107:
+				mid += 1
+	return "view model covers %.1f%% of the screen, %.1f%% of its cover is in the lower third, %.2f%% of the middle ninth is covered" % [
+		100.0 * all / 14400.0, 100.0 * low / maxf(all, 1.0), 100.0 * mid / (30.0 * 54.0)]
+
+
 # ---------------------------------------------------------------- extras (surface list evidence, not part of the 12)
+
+func _first_id(system: Variant, lister: String) -> String:
+	if system == null or not (system is Object) or not (system as Object).has_method(lister):
+		return ""
+	var rows: Variant = (system as Object).call(lister)
+	if rows is Array and not (rows as Array).is_empty() and (rows as Array)[0] is Dictionary:
+		return String(((rows as Array)[0] as Dictionary).get("id", ""))
+	return ""
+
 
 func _extra_shots() -> void:
 	await _set_hour(12)
@@ -508,19 +621,30 @@ func _extra_shots() -> void:
 		await _save(String(c[0]))
 		_lv.call(String(c[2]))
 		await _frames(6)
-	_lv.call("action_interact_waystone", "", true)
+	# The waystone, as the interact key opens it (the first one the hub lists).
+	var hub: Variant = _lv.get("pillar_hub")
+	var ws_id := _first_id(hub, "list_waystones")
+	var wr: Variant = _lv.call("action_interact_waystone", ws_id, false)
 	await _seconds(0.6)
 	await _save("x23_waystone")
+	_note("extra x23_waystone (%s) -> ok=%s" % [ws_id, str((wr as Dictionary).get("ok", false)) if wr is Dictionary else str(wr)])
+	if hub != null and hub.has_method("close_card"):
+		hub.call("close_card")
 	_lv.call("action_close_codex")
-	for st: Array in [["x24_station", "action_open_activity_station", "action_close_activity_station", "smithy"],
-			["x25_road_encounter", "action_open_road_encounter", "action_close_road_encounter", "salt_caravan"],
-			["x26_wilderness_site", "action_open_wilderness_site", "action_close_wilderness_site", "herbalist_glade"]]:
-		var r: Variant = _lv.call(String(st[1]), String(st[3]))
+	await _frames(6)
+	# Stations, road encounters and wilderness sites are named by the systems themselves (ids differ per build).
+	for st: Array in [["x24_station", "action_open_activity_station", "action_close_activity_station", "activity_stations", "list_stations"],
+			["x25_road_encounter", "action_open_road_encounter", "action_close_road_encounter", "road_encounters", "list_encounters"],
+			["x26_wilderness_site", "action_open_wilderness_site", "action_close_wilderness_site", "wilderness_sites", "list_sites"]]:
+		var sid := _first_id(_lv.get(String(st[3])), String(st[4]))
+		var r: Variant = _lv.call(String(st[1]), sid)
 		await _seconds(0.6)
 		await _save(String(st[0]))
-		_note("extra %s -> %s" % [st[0], str(r).left(160)])
+		_note("extra %s (%s) -> %s" % [st[0], sid, str(r).left(160)])
 		_lv.call(String(st[2]))
 		await _frames(6)
+	if _extras_ui_only:
+		return
 	# first person
 	_pc().call("set_view", &"fp")
 	await _seconds(0.8)
@@ -595,7 +719,7 @@ func _turn_sheet(name: String, node: Node3D, front: float) -> void:
 
 func _turnarounds() -> void:
 	await _set_hour(12)
-	await _place(6.0, -0.4, Vector2(20.0, -1.3))   # where shots 04-06 stand
+	await _place(POSE_SPOT.x, POSE_SPOT.y, Vector2(POSE_SPOT.x + 14.0, POSE_SPOT.y - 0.9))   # where shots 04-06 stand
 	var hud: Variant = _lv.get("hud_orchestrator")
 	for spec: String in _turn:
 		if spec.begins_with("hero:"):
@@ -626,6 +750,42 @@ func _turnarounds() -> void:
 			await _seconds(0.4)
 			await _turn_sheet("turn_patron", rig, 0.0)
 			rig.queue_free()
+		elif spec == "guard":
+			# The hamlet's own watchman (valley_world's villager with the guard role), as the game built him.
+			var gr: Node3D = null
+			for v: Dictionary in _world().get("villagers"):
+				if String(v.get("role", "")) == "guard":
+					gr = v.get("rig") as Node3D
+			if gr != null:
+				await _place(gr.global_position.x + 4.0, gr.global_position.z + 4.0, Vector2(gr.global_position.x, gr.global_position.z))
+				await _turn_sheet("turn_guard", gr, gr.rotation.y)
+			else:
+				_note("WARNING turn: no guard villager found")
+		elif spec == "duelist":
+			var de := _nearest_enemy("duelist")
+			var dr := de.get("rig") as Node3D
+			if dr != null:
+				var dp := dr.global_position
+				await _place(dp.x + 5.0, dp.z + 5.0, Vector2(dp.x, dp.z))
+				await _turn_sheet("turn_duelist", dr, dr.rotation.y)
+			else:
+				_note("WARNING turn: no duelist rig found")
+		elif spec == "outlaw":
+			# NOT a valley spawn: NpcAssembler's outlaw kit on a figure the tool builds (the camp's bandits
+			# get it once the encounter file passes role or gear_kit; see requests/feel.md).
+			var olook: NpcLook = NpcAssembler.look_for({person_seed = 811, lineage_seed = 270, culture = &"hearthfolk",
+				role = &"bandit", wealth = &"poor", sex = &"m", age_band = &"adult"}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
+			# He stands exactly where the hero's own turnaround is taken (open paving all round); the hero
+			# steps 7 m up the east road, out of every tile.
+			await _place(POSE_SPOT.x, POSE_SPOT.y, Vector2(POSE_SPOT.x + 14.0, POSE_SPOT.y - 0.9))
+			var oat := _actor().global_position
+			await _place(POSE_SPOT.x + 7.0, POSE_SPOT.y, Vector2(POSE_SPOT.x, POSE_SPOT.y))
+			var orig := NpcAssembler.spawn(olook, _world() as Node)
+			oat.y = float(_world().call("ground_y_at", oat.x, oat.z))
+			orig.global_position = oat
+			await _seconds(0.4)
+			await _turn_sheet("turn_outlaw_kit", orig, 0.0)
+			orig.queue_free()
 		elif spec == "bandit":
 			var ca: Dictionary = _world().call("get_combat_anchors")
 			var camp: Dictionary = ca.get("watchtower_bandit_camp", {})

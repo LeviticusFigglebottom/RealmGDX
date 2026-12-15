@@ -24,6 +24,21 @@ const FRAMES: PackedStringArray = [
 	"double_rule", "knotwork", "meander", "stitched", "stepped", "scavenged"
 ]
 
+## Texture-art skins (game/ui/textures/culture + detail): the frame art each legacy frame name maps to.
+const _Art := preload("res://ui/kit/ui_art.gd")
+const ART_FRAMES: PackedStringArray = ["double_rule", "knotwork", "meander", "stitched", "iron"]
+const ART_FRAME_FOR := {
+	"double_rule": "double_rule", "knotwork": "knotwork", "meander": "meander", "stitched": "stitched",
+	"stepped": "meander", "scavenged": "double_rule", "iron": "iron",
+}
+## The four frames a goblin screen steals a corner from, and the metal each was made of.
+const SCAVENGED_SOURCES: Array[Dictionary] = [
+	{"frame": "meander", "metal": "#c9a24a"},      # imperial gilt
+	{"frame": "knotwork", "metal": "#8f9aa6"},     # fjord steel
+	{"frame": "double_rule", "metal": "#a8763a"},  # hearthfolk brass
+	{"frame": "stitched", "metal": "#6f8a54"},     # verdigris from the hedge
+]
+
 static var _panel_tex_cache: Dictionary = {}  # key -> ImageTexture
 static var _panel_img_cache: Dictionary = {}  # key -> Image
 
@@ -944,3 +959,106 @@ static func _blend_edge4(buf: PackedByteArray, w: int, h: int, p: int, d: int, c
 static func _blend_edge4_sym(buf: PackedByteArray, w: int, h: int, p: int, d: int, col: Color, alpha: float) -> void:
 	_blend_edge4(buf, w, h, p, d, col, alpha)
 	_blend_edge4(buf, w, h, w - 1 - p, d, col, alpha)
+
+
+# ==============================================================================
+# Texture-art skins: checked-in relief art tinted per culture (UI spec 2.3-2.5)
+# ==============================================================================
+
+## The relief art is mid-grey 0.78; this is the tint that makes its flats the culture's metal colour.
+static func relief_tint(metal: Color, gain: float = 1.0) -> Color:
+	return Color(metal.r / 0.78 * gain, metal.g / 0.78 * gain, metal.b / 0.78 * gain, metal.a)
+
+
+static func art_frame_name(frame_name: String) -> String:
+	return String(ART_FRAME_FOR.get(frame_name, "double_rule"))
+
+
+## A culture panel: the ground colour, the material's detail tile over it, and the group's frame in the
+## culture's metal. `scavenged_seed` >= 0 gives the goblin frame: tarnished iron edges and one stolen corner
+## from each of four other frames, the order fixed by the seed.
+static func build_art_panel_stylebox(
+	ground: Color,
+	metal: Color,
+	material_name: String,
+	frame_name: String,
+	content_margin: int = 30,
+	scavenged_seed: int = -1
+) -> StyleBox:
+	var mat: String = material_name if material_name in MATERIALS else "vellum"
+	var art := "culture/frame_" + art_frame_name(frame_name)
+	var is_dark := ground.get_luminance() < 0.3
+	var opts := {modulate = relief_tint(metal)}
+	if scavenged_seed >= 0:
+		art = "culture/frame_iron"
+		opts = {modulate = relief_tint(Color("#6a6458"))}
+	var sb: StyleBox = _Art.slice(art, opts)
+	sb.set(&"ground_color", ground)
+	sb.set(&"ground", _Art.tex("detail/" + mat))
+	sb.set(&"ground_scale", 0.5)
+	sb.set(&"ground_inset", 2.0)
+	# The detail overlay is black and white flecks with alpha: visible grain, well short of a pattern.
+	sb.set(&"ground_modulate", Color(1, 1, 1, 0.5 if is_dark else 0.55))
+	if scavenged_seed >= 0:
+		var texs: Array[Texture2D] = []
+		var mods := PackedColorArray()
+		for i in 4:
+			var src: Dictionary = SCAVENGED_SOURCES[(i + scavenged_seed) % SCAVENGED_SOURCES.size()]
+			texs.append(_Art.tex("culture/frame_" + String(src["frame"])))
+			mods.append(relief_tint(Color(String(src["metal"]))))
+		sb.set(&"corner_textures", texs)
+		sb.set(&"corner_modulates", mods)
+	var cm := float(maxi(26, content_margin))
+	sb.content_margin_left = cm
+	sb.content_margin_right = cm
+	sb.content_margin_top = cm
+	sb.content_margin_bottom = cm
+	return sb
+
+
+## A sunk well cut into the panel (lists, slots, line edits).
+static func build_art_recess_stylebox(metal: Color) -> StyleBox:
+	return _Art.slice("culture/recess", {modulate = relief_tint(metal, 0.8)})
+
+
+## A raised plaque with the culture's metal rim. state: normal, hover, focus, pressed, disabled.
+static func build_art_button_stylebox(ground: Color, accent: Color, metal: Color, state: String, primary: bool = false) -> StyleBox:
+	var is_dark := ground.get_luminance() < 0.3
+	var fill := ground.lerp(metal, 0.16) if is_dark else ground.lerp(metal, 0.22)
+	if primary:
+		fill = accent
+	var rim := metal
+	match state:
+		"hover", "focus":
+			fill = fill.lerp(accent if not primary else Color.WHITE, 0.22 if not primary else 0.10)
+			rim = metal.lightened(0.25)
+		"pressed":
+			fill = fill.darkened(0.22)
+		"disabled":
+			fill = fill.lerp(ground, 0.6)
+			fill.a = 0.55
+			rim = Color(metal.r, metal.g, metal.b, 0.45)
+	var sb: StyleBox = _Art.slice("culture/button_rim_pressed" if state == "pressed" else "culture/button_rim", {modulate = relief_tint(rim)})
+	sb.set(&"ground_color", fill)
+	sb.set(&"ground_inset", 2.0)
+	return sb
+
+
+static func art_button_fill(ground: Color, accent: Color, metal: Color, primary: bool) -> Color:
+	if primary:
+		return accent
+	return ground.lerp(metal, 0.16) if ground.get_luminance() < 0.3 else ground.lerp(metal, 0.22)
+
+
+static func build_art_tab_stylebox(ground: Color, metal: Color, active: bool, hover: bool = false) -> StyleBox:
+	var sb: StyleBox = _Art.slice("culture/tab_active" if active else "culture/tab",
+			{modulate = relief_tint(metal.lightened(0.2) if (active or hover) else metal)})
+	if active:
+		var is_dark := ground.get_luminance() < 0.3
+		sb.set(&"ground_color", ground.lightened(0.10) if is_dark else ground.darkened(0.06))
+		sb.set(&"ground_inset", 2.0)
+	return sb
+
+
+static func build_art_bar_stylebox(metal: Color, fill: bool) -> StyleBox:
+	return _Art.slice("culture/bar_fill" if fill else "culture/bar_track", {modulate = relief_tint(metal)})

@@ -73,7 +73,7 @@ def test_members_must_match_archetypes():
     assert "P02" in _codes(_check(doc))
 
 
-def test_reach_follows_fallback_plus_offset():
+def test_reach_follows_the_measured_tip():
     doc = _doc()
     for a in doc["archetypes"]:
         if a["key"] == "ash_spear":
@@ -131,6 +131,7 @@ def test_fallback_parser_reads_all_twelve():
     for a in _doc()["archetypes"]:
         assert a["weapon_id"] in fb
     assert fb["wpn.blunt.warhammer"]["reach_m"] == 1.25
+    assert fb["wpn.polearm.lucerne"]["reach_m"] == 1.9
     assert fb["wpn.ranged.longbow"]["draw_time"] == 0.85
 
 
@@ -138,3 +139,22 @@ def test_cli_check_exit_code(capsys):
     assert P.main(["check"]) == 0
     out = capsys.readouterr().out
     assert "0 errors" in out
+
+
+def test_hit_cone_no_wider_than_the_tip_sweeps():
+    doc = _doc()
+    doc["families"]["staff"]["arc_deg"] = 150
+    assert "P07" in _codes(_check(doc))
+    doc = _doc()
+    del doc["families"]["dagger"]["arc_deg"]
+    assert "P07" in _codes(_check(doc))
+
+
+def test_reach_is_checked_against_the_measurement_file():
+    measured = copy.deepcopy(P.load_json(P.MEASURED)["archetypes"])
+    measured["great_dane_axe"]["reach_m"] = 1.9
+    rep = P.check(_doc(), P.load_weapons_json(), P.load_fallback_weapons(), P.load_json(P.FEEDBACK), measured)
+    assert any(c == "P07" and "great_dane_axe" in t for l, c, t in rep.items if l == "error")
+    res = P.resolve_all(_doc())["archetypes"]
+    assert res["arming_sword"]["tp"]["arc_deg"] == 140 and res["arming_sword"]["tp"]["reach_m"] == 1.25
+    assert "arc_deg" not in res["recurve_bow"]["tp"]

@@ -20,7 +20,7 @@ extends SceneTree
 ##                            Subsystems, 5 Grounded ValleyPillarHub Waystones, G-48 CalendarSeasonHud,
 ##                            Gap #10 ConfigOverrideValidator (clamping + Rule 10 non-host protection)
 ##                          - JOB-034 / G-26: SoundBank 146/146 on-disk MP3 pack across all 7 domains
-##                          - G-35: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale
+##                          - G-35: L10nStringTable 380 keys, 19 ICU plurals, +35% pseudo-locale
 ##                          - G-32: OpeningArrivalDirector 5 presets, 2P isolation, live Inn polish
 ##                          - Windows Release: export_presets.cfg x86_64 & bootable launcher.tscn
 ##                          - Core Playable RPG Pillars: CombatFeelDirector, WildlifeEcologySim,
@@ -2123,6 +2123,10 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 				await _settle_render(2)
 				var ja := nf.get_journal(0).size()
 				var ta := nf.get_toasts(0).size() + nf.get_pending_toasts(0).size()
+				# UI overhaul: the waystone opens its interaction card; the codex opens from the card's choice.
+				if phub.is_card_open() and (not orch.is_codex_open()) and phub.get_card_button(0) != null:
+					phub.get_card_button(0).pressed.emit()
+					await _settle_render(2)
 				var rec := valley.last_waystone_receipt
 				var act_ch := orch.codex_screen.active_chapter if (orch.codex_screen != null and is_instance_valid(orch.codex_screen)) else ""
 				var flt_ok := (exp_flt == "") or (orch.codex_screen != null and orch.codex_screen.sub_filter == exp_flt)
@@ -2380,7 +2384,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 	}
 
 	# --------------------------------------------------------------------------
-	# G33: G-35 Localisation String-Table (375 keys, 19 ICU Plurals, +35% Pseudo, 100% Parity & 0 Clipping)
+	# G33: G-35 Localisation String-Table (380 keys, 19 ICU Plurals, +35% Pseudo, 100% Parity & 0 Clipping)
 	# --------------------------------------------------------------------------
 	var l10n := L10nStringTable.new(true)
 	var en_rep := l10n.load_locale("en", true)
@@ -2455,7 +2459,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g33_ok := (
 		bool(en_rep.get("ok", false)) and bool(ps_rep.get("ok", false))
-		and en_keys == 375 and ps_keys == 375 and plural_count == 19
+		and en_keys == 380 and ps_keys == 380 and plural_count == 19
 		and bool(parity.get("ok", false)) and float(parity.get("parity_pct", 0.0)) == 100.0
 		and (parity.get("placeholder_mismatches", []) as Array).is_empty()
 		and bool(exp_stats.get("all_ge_135", false)) and float(exp_stats.get("min_ratio", 0.0)) >= 1.35
@@ -2466,7 +2470,7 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 		and clip_errs == 0 and wider_btns == 6 and l10n_orph_delta == 0
 	)
 	_gate("G33", "Pillar 5", g33_ok,
-		"G-35 Localisation: L10nStringTable 375 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated)",
+		"G-35 Localisation: L10nStringTable 380 keys, 19 ICU plurals, +35% pseudo-locale (100% parity, 0 clipping, 2P isolated)",
 		"keys=%d plurals=%d min_exp=%.2fx clip=%d orphans=%d" % [
 			en_keys, plural_count, float(exp_stats.get("min_ratio", 0.0)), clip_errs, l10n_orph_delta
 		])
@@ -2654,11 +2658,11 @@ func _run_pillar_5_post_wave4_and_rpg_pillars() -> void:
 
 	var g35_ok := (
 		main_sc == LAUNCHER_SCENE and preset_ok and sc7_present == 7
-		and rel_pref_cnt == 35 and rel_act_cnt == 122
+		and rel_pref_cnt == 40 and rel_act_cnt == 122
 		and rel_boot_ok and rel_orph_delta == 0
 	)
 	_gate("G35", "Pillar 5", g35_ok,
-		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (35 prefs/122 actions) & bootable launcher.tscn",
+		"Windows Release Readiness: export_presets.cfg (x86_64), 7/7 scenes, DataRoot (40 prefs/122 actions) & bootable launcher.tscn",
 		"main=%s preset=%s scenes=%d/7 boot=%s orphans=%d" % [main_sc, str(preset_ok), sc7_present, str(rel_boot_ok), rel_orph_delta])
 	_metrics["windows_release_ready"] = g35_ok
 	_digest_records["g35_windows_release"] = {"main_scene": main_sc, "preset_ok": preset_ok, "scenes": sc7_present, "boot_ok": rel_boot_ok}

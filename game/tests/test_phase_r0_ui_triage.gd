@@ -151,11 +151,13 @@ func _test_caption_strip_multires() -> void:
 		max_one_h = maxf(max_one_h, r1.size.y)
 		max_ratio_pct = maxf(max_ratio_pct, pct1)
 		var ok1 := (
-			(pill_sb is StyleBoxFlat)
+			(pill_sb != null)
 			and r1.size.y > 20.0
-			and r1.size.y <= 56.0
+			and r1.size.y <= 48.0
 			and pct1 <= 15.0
-			and _rect_in_bounds(r1, vs, 16.0, 16.0, 16.0)
+			and _rect_in_bounds(r1, vs, 20.0, 20.0, 20.0)
+			and strip.active_caption_texts() == ["Merchant: Fine goods, fair weight."]
+			and strip._line_lbl.get_line_count() == 1
 			and absf((r1.position.x + r1.size.x * 0.5) - vs.x * 0.5) <= 2.0
 			and strip.all_controls_upright()
 			and strip.all_controls_non_focus_stealing()
@@ -165,7 +167,7 @@ func _test_caption_strip_multires() -> void:
 			one_line_ok = false
 			printerr("    CaptionStrip 1-line FAIL at %s: rect=%s pct=%.1f%%" % [str(vp_sz), str(r1), pct1])
 
-		# 3 simultaneous barks
+		# 3 lines at once: still one pill, one line; spoken dialogue takes it from the bark
 		strip.push_caption(&"bark_guard", "Keep your steel sheathed in the square.", SoundBank.BUS_VOICE, "guard", false)
 		strip.push_caption(&"dlg_marta", "Warm broth on the hearth if the wind bites.", SoundBank.BUS_VOICE, "Marta", true)
 		await _settle(3)
@@ -174,11 +176,13 @@ func _test_caption_strip_multires() -> void:
 		max_three_h = maxf(max_three_h, r3.size.y)
 		max_ratio_pct = maxf(max_ratio_pct, pct3)
 		var ok3 := (
-			r3.size.y > r1.size.y
-			and r3.size.y <= 130.0
+			is_equal_approx(r3.size.y, r1.size.y)
+			and r3.size.y <= 48.0
 			and pct3 <= 15.0
-			and _rect_in_bounds(r3, vs, 16.0, 16.0, 16.0)
-			and strip.visible_caption_count() == 3
+			and _rect_in_bounds(r3, vs, 20.0, 20.0, 20.0)
+			and strip.visible_caption_count() == 1
+			and strip.active_caption_texts() == ["Marta: Warm broth on the hearth if the wind bites."]
+			and strip._line_lbl.get_line_count() == 1
 			and strip.all_controls_upright()
 			and strip.all_controls_non_focus_stealing()
 		)
@@ -197,14 +201,14 @@ func _test_caption_strip_multires() -> void:
 	_gate(
 		"R0-01",
 		one_line_ok,
-		"CaptionStrip 1-line bark ('merchant: Fine goods, fair weight.') stays <=56px translucent pill inside [16..vs-16] across 4 viewports",
+		"CaptionStrip 1-line bark ('merchant: Fine goods, fair weight.') shows as 'Merchant: ...' on one line in a <=48px pill, 20px inside every edge, across 4 viewports",
 		"max_1line_h=%.1fpx" % max_one_h,
 		"1L=%.0f" % max_one_h
 	)
 	_gate(
 		"R0-02",
 		three_line_ok,
-		"CaptionStrip 3 simultaneous barks stay <=130px and <15% viewport height inside safe bounds across 4 viewports",
+		"CaptionStrip given 3 lines at once still shows one one-line pill <=48px (dialogue wins) across 4 viewports",
 		"max_3line_h=%.1fpx max_vp_pct=%.1f%%" % [max_three_h, max_ratio_pct],
 		",".join(tok_parts)
 	)
@@ -352,21 +356,21 @@ func _test_valley_hud_multires() -> void:
 		hud.show_toast("Journey saved safely in Belorgard before dusk, with all deeds recorded in the ledger.", 3.5)
 		await _settle(3)
 
-		var vitals_r := Rect2(hud._vitals_box.position, hud._vitals_box.size)
-		var compass_r := Rect2(hud._compass_ribbon.position, hud._compass_ribbon.size)
-		var prompt_r := Rect2(hud._prompt_panel.position, hud._prompt_panel.size)
-		var loc_r := Rect2(hud._location_banner.position, hud._location_banner.size)
-		var toast_r := Rect2(hud._status_toast_panel.position, hud._status_toast_panel.size)
+		var vitals_r := hud._vitals_box.get_global_rect()
+		var compass_r := hud._compass_ribbon.get_global_rect()
+		var prompt_r := hud._prompt_panel.get_global_rect()
+		var loc_r := hud._location_banner.get_global_rect()
+		var toast_r := hud._status_toast_panel.get_global_rect()
 
 		min_left_x = minf(min_left_x, vitals_r.position.x)
 		max_toast_h = maxf(max_toast_h, toast_r.size.y)
 
 		var vp_ok := (
-			_rect_in_bounds(vitals_r, vs, 20.0, 12.0, 16.0)
-			and _rect_in_bounds(compass_r, vs, 20.0, 12.0, 16.0)
-			and _rect_in_bounds(prompt_r, vs, 20.0, 12.0, 16.0)
-			and _rect_in_bounds(loc_r, vs, 20.0, 12.0, 16.0)
-			and _rect_in_bounds(toast_r, vs, 20.0, 12.0, 16.0)
+			_rect_in_bounds(vitals_r, vs, 20.0, 20.0, 20.0)
+			and _rect_in_bounds(compass_r, vs, 20.0, 20.0, 20.0)
+			and _rect_in_bounds(prompt_r, vs, 20.0, 20.0, 20.0)
+			and _rect_in_bounds(loc_r, vs, 20.0, 20.0, 20.0)
+			and _rect_in_bounds(toast_r, vs, 20.0, 20.0, 20.0)
 			and toast_r.size.y <= 96.0
 			and _is_upright(hud)
 		)
@@ -455,14 +459,14 @@ func _test_notice_toast_bar_multires() -> void:
 				cards_ok = false
 				printerr("    NoticeToast card height FAIL at %s: size=%s" % [str(vp_sz), str(card.size)])
 
-		var stack_r := Rect2(bar._toast_stack.position, bar._toast_stack.size)
-		var digest_r := Rect2(bar._digest_panel.position, bar._digest_panel.size)
+		var stack_r := bar._toast_stack.get_global_rect()
+		var digest_r := bar._digest_panel.get_global_rect()
 		max_digest_h = maxf(max_digest_h, digest_r.size.y)
 
 		var vp_ok := (
 			cards_ok
-			and _rect_in_bounds(stack_r, vs, 16.0, 16.0, 16.0)
-			and _rect_in_bounds(digest_r, vs, 16.0, 16.0, 16.0)
+			and _rect_in_bounds(stack_r, vs, 20.0, 20.0, 20.0)
+			and _rect_in_bounds(digest_r, vs, 20.0, 20.0, 20.0)
 			and digest_r.size.y <= 390.0
 			and _is_upright(bar)
 		)

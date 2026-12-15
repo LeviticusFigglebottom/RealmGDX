@@ -42,7 +42,7 @@ const STRINGS := {
 	"ui.crime.btn_pay_fine": "PAY FINE",
 	"ui.crime.btn_drop_cover": "DROP COVER",
 	"ui.crime.btn_resolve": "RESOLVE TRIAL",
-	"ui.crime.empty_session": "No crime or justice session bound for this slot.",
+	"ui.crime.empty_session": "No court has your name on its rolls.",
 	"ui.crime.clean_writ": "✓ Clean writ — no active bounties in any jurisdiction.",
 	"ui.crime.no_trial": "● No pending summons or active court trial.",
 	"ui.crime.no_disguise": "◇ Undisguised — walking under your own face.",
@@ -627,6 +627,9 @@ func _clear_container(box: Node) -> void:
 func _apply_compact_btn(btn: Button, px_h: int = 6, px_v: int = 3) -> void:
 	if active_theme == null:
 		return
+	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
+	px_h = maxi(px_h, 12)
+	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
 		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
@@ -661,7 +664,7 @@ func _ensure_ui() -> void:
 
 	_frame = PanelContainer.new()
 	_frame.name = "CrimeStatusFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills the hub window's content slot, not the screen
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0

@@ -233,7 +233,7 @@
     {
       "key": "camera.perspective",
       "type": "enum",
-      "default": "first_person",
+      "default": "third_person",
       "values": [
         "first_person",
         "third_person"
@@ -242,12 +242,12 @@
       "scope": "per_player",
       "per_player": true,
       "legacy_key": "camera",
-      "doc": "Preferred starting and active camera view. Exact match to game/scenes/inn/player_prefs.gd (CAMERAS, default first_person, legacy key camera); seeded from world schema camera.default without key collision."
+      "doc": "Preferred starting and active camera view (default third_person, COMBAT_CONTROLS_AUDIT_SPEC 7.3). Same values as game/scenes/inn/player_prefs.gd (CAMERAS, legacy key camera); seeded from world schema camera.default without key collision."
     },
     {
       "key": "camera.fov_deg",
       "type": "float",
-      "default": 68.0,
+      "default": 62.0,
       "range": [
         55.0,
         110.0
@@ -257,7 +257,7 @@
       "group": "camera",
       "scope": "per_player",
       "per_player": true,
-      "doc": "Base vertical field of view in degrees (matches PlayerController.FP_FOV = 68.0; third-person applies its +4 deg shoulder offset relative to this; GAPS G-33)."
+      "doc": "First-person vertical field of view in degrees (PlayerController.FP_FOV = 62.0). Third person has its own row, camera.tp_fov_deg (GAPS G-33; COMBAT_CONTROLS_AUDIT_SPEC 2.6)."
     },
     {
       "key": "camera.head_bob",
@@ -273,6 +273,60 @@
       "scope": "per_player",
       "per_player": true,
       "doc": "First-person stride camera bob intensity (0.0 = off, 1.0 = full). Forced to 0.0 whenever accessibility.motion_reduction is true (GAPS G-33)."
+    },
+    {
+      "key": "camera.tp_fov_deg",
+      "type": "float",
+      "default": 52.0,
+      "range": [
+        40.0,
+        70.0
+      ],
+      "step": 1.0,
+      "unit": "deg",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person vertical field of view in degrees (PlayerController.TP_FOV = 52.0; the Aim and Tight sub-profiles add their own offsets; COMBAT_CONTROLS_AUDIT_SPEC 7.3)."
+    },
+    {
+      "key": "camera.tp_shoulder_offset_m",
+      "type": "float",
+      "default": 0.0,
+      "range": [
+        -0.4,
+        0.4
+      ],
+      "step": 0.05,
+      "unit": "m",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3)."
+    },
+    {
+      "key": "camera.tp_distance_m",
+      "type": "float",
+      "default": 4.0,
+      "range": [
+        2.0,
+        4.5
+      ],
+      "step": 0.1,
+      "unit": "m",
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3)."
+    },
+    {
+      "key": "camera.lock_on_toggle",
+      "type": "bool",
+      "default": true,
+      "group": "camera",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3)."
     },
     {
       "key": "display.render_distance",
@@ -422,6 +476,21 @@
       "per_player": true,
       "legacy_key": "content.gore",
       "doc": "Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash."
+    },
+    {
+      "key": "gameplay.aim_assist",
+      "type": "float",
+      "default": 1.0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "step": 0.05,
+      "unit": "scale",
+      "group": "gameplay",
+      "scope": "per_player",
+      "per_player": true,
+      "doc": "Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3)."
     },
     {
       "key": "save.autosave_slots",

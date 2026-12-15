@@ -156,7 +156,7 @@ func _test_dialogue_panel_skins_and_rules() -> void:
 		await process_frame
 		var th: Theme = panel.active_theme
 		var sb: StyleBox = th.get_stylebox("panel", "PanelContainer") if th != null else null
-		var sbt: StyleBoxTexture = sb as StyleBoxTexture
+		var sbt: StyleBox = sb
 		var margin_ok: bool = sbt != null and sbt.content_margin_left >= 26.0 and sbt.content_margin_right >= 26.0 and sbt.content_margin_top >= 26.0 and sbt.content_margin_bottom >= 26.0
 		var contrast: float = float(th.get_meta("body_contrast", 0.0)) if th != null else 0.0
 		var source_ok: bool = th != null and String(th.get_meta("source", "")) == "data_json"
@@ -217,7 +217,7 @@ func _test_pause_menu_standalone() -> void:
 	await process_frame
 
 	var th: Theme = pm.active_theme
-	var sb: StyleBoxTexture = th.get_stylebox("panel", "PanelContainer") as StyleBoxTexture if th != null else null
+	var sb: StyleBox = th.get_stylebox("panel", "PanelContainer") if th != null else null
 	ok(
 		pm.active_skin_id == "neutral" and th != null and String(th.get_meta("source", "")) == "data_json",
 		"PauseMenu uses live data_json 'neutral' UiSkin theme",
@@ -259,7 +259,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 	bar1.bind_feed(feed, 1)
 
 	ok(
-		bar0.active_skin_id == "neutral" and bar0.active_theme != null and String(bar0.active_theme.get_meta("source", "")) == "data_json",
+		bar0.active_skin_id == "neutral" and bar0.active_theme != null and String(bar0.active_spec.get("source", "")) == "data_json",
 		"NoticeToastBar defaults to live data_json 'neutral' UiSkin"
 	)
 	ok(
@@ -309,7 +309,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 	# Dark variant override
 	bar0.set_dark_override(true, true)
 	ok(
-		bar0.active_skin_id == "dark" and bool(bar0.active_theme.get_meta("rot_ground_active", false)),
+		bar0.active_skin_id == "dark" and bool(bar0.active_spec.get("rot_ground_active", false)),
 		"NoticeToastBar supports dark + rot_ground override"
 	)
 	bar0.set_dark_override(false)
@@ -337,7 +337,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 		})
 	var drained: Array[Dictionary] = bar0.drain_arrival_digest(77, "Pons Durum", "imperial")
 	ok(
-		drained.size() == 5 and bar0.visible_digest_line_count() == 5 and bar0.digest_skin_id == "imperial" and bar0._digest_lines[-1].begins_with("◆ [Your Deed]"),
+		drained.size() == 5 and bar0.visible_digest_line_count() == 5 and bar0.digest_skin_id == "imperial" and bar0._digest_lines[-1].begins_with("Your deed: "),
 		"NoticeToastBar renders Arrival Digest capped at 5 lines in destination culture skin with player_caused last",
 		"lines=%d skin=%s last='%s'" % [bar0.visible_digest_line_count(), bar0.digest_skin_id, bar0._digest_lines[-1] if not bar0._digest_lines.is_empty() else ""]
 	)

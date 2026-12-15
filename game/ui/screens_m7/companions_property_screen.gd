@@ -50,7 +50,7 @@ const STRINGS := {
 	"ui.cp.btn_lease": "LEASE",
 	"ui.cp.btn_end_lease": "END LEASE",
 	"ui.cp.btn_transfer": "TRANSFER",
-	"ui.cp.empty_world": "No retinue or deeds ledger is bound for this slot.",
+	"ui.cp.empty_world": "You keep no retinue and hold no deeds yet.",
 	"ui.cp.empty_party": "You ride alone — recruit up to 4 sworn companions at hearths and halls.",
 	"ui.cp.empty_properties": "No deeds held in your name yet. Buy a dwelling or settle probate.",
 }
@@ -612,6 +612,9 @@ func _clear_container(box: Node) -> void:
 func _apply_compact_btn(btn: Button, px_h: int = 7, px_v: int = 3) -> void:
 	if active_theme == null:
 		return
+	# Cut-art plaques keep room for their corners: a 2 du margin squashes the rim.
+	px_h = maxi(px_h, 12)
+	px_v = maxi(px_v, 6)
 	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
 	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
 		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
@@ -646,7 +649,7 @@ func _ensure_ui() -> void:
 
 	_frame = PanelContainer.new()
 	_frame.name = "CompanionsPropertyFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)  # overhaul-ok: fills the hub window's content slot, not the screen
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0

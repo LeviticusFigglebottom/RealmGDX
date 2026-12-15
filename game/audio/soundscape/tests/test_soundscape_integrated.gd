@@ -329,6 +329,9 @@ func _test_weather_occlusion_presets_and_captions() -> void:
 	_check(dir.caption_count_for_slot(0) == cap_count_before_spam, "flow.caption_dedup_no_spam", "%d vs %d" % [dir.caption_count_for_slot(0), cap_count_before_spam])
 
 	# Phase C: Step indoors into sheltered timber interior during the SAME storm!
+	# The strip shows one caption at a time and holds one more (docs/UI_GODOT_AUDIT_SPEC.md section 7), so the
+	# thunder line is let run out here and the checks below read the shown caption and the waiting one.
+	strip.step(30.0)
 	sim.set_slot_shelter(0, 7800)
 	dir.sync_from_weather(sim, SpatialAcousticsDirector.PRESET_TIMBER_INTERIOR, true, 0, true)
 	for _i in 45:
@@ -344,6 +347,7 @@ func _test_weather_occlusion_presets_and_captions() -> void:
 	_check(in_hearth > 0.55, "flow.indoor_hearth_rises", "hearth=%.3f" % in_hearth)
 	_check(in_room > 0.30, "flow.indoor_reverb_room_size_rises", "room=%.3f" % in_room)
 	var cap_texts := strip.active_caption_texts()
+	cap_texts.append(strip.pending_caption_text())
 	_check("[Rain patters against the roof]" in cap_texts, "flow.caption_roof_rain_visible", str(cap_texts))
 	_check("[Hearth fire crackles warmly]" in cap_texts, "flow.caption_hearth_visible", str(cap_texts))
 
@@ -358,7 +362,9 @@ func _test_weather_occlusion_presets_and_captions() -> void:
 	_check(dir.layer_gain(&"rain_patter_steady") < 0.005, "flow.underdeep_blocks_rain")
 	_check(dir.layer_gain(&"storm_thunder_rumble") < 0.005, "flow.underdeep_blocks_thunder")
 	_check(float((st_underdeep["dsp"] as Dictionary)["room_size"]) > 0.80, "flow.underdeep_crypt_large_reverb")
-	_check("[Cavern water drips in the dark]" in strip.active_caption_texts(), "flow.caption_cavern_drips", str(strip.active_caption_texts()))
+	var drip_texts := strip.active_caption_texts()
+	drip_texts.append(strip.pending_caption_text())
+	_check("[Cavern water drips in the dark]" in drip_texts, "flow.caption_cavern_drips", str(drip_texts))
 
 	# Phase E: Night crickets & severe alpine blizzard / desert sandstorm
 	sim.set_biome("temperate_meadow", true)

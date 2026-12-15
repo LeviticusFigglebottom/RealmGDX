@@ -116,6 +116,8 @@ static func resolve(archetype: String, profile: String) -> Dictionary:
 		"profile": profile,
 		"reach_m": arch.get("reach_m", null),
 	}
+	if fam.has("arc_deg"):
+		out["arc_deg"] = fam["arc_deg"]
 	if bool(fam.get("ranged", false)) and p.has("draw_full_f"):
 		out["draw_full_f"] = roundi(float(p["draw_full_f"]) * fm)
 		out["release_a_f"] = int(p["release_a_f"])

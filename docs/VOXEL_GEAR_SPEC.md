@@ -259,17 +259,27 @@ A shader requirement on the World track: `voxel.gdshader` gives every surface ki
 
 `game/rig/gear/gear_layers.gd` (`GearLayers`). `hero_desc(kit)` returns a rig description for the reference villager body wearing the kit; `kit_for_slot(slot)` / `set_kit_for_slot(slot, kit)` hold the choice per player slot (default `soldier`). A kit either repaints the body's own voxels (mail, a surcoat, bracers: 0 proud) or adds voxels one layer proud of it in a second padded volume, each tagged with the bone it rides on. Both volumes are split per bone and baked into the one rig mesh, so armour costs no draw.
 
-Rules every kit keeps: **L1** nothing smooth, every face on the voxel grid in its bone's frame. **L2** an added voxel never sits against another bone's voxels (rule P1). **L3** added shells are one voxel thick on trunk and limbs, two at most on a helm crown or brim. **L4** the face stays readable in every kit but the knight's closed helm.
+Rules every kit keeps: **L1** nothing smooth, every face on the voxel grid in its bone's frame. **L2** an added voxel never sits against another bone's voxels (rule P1). **L3** added shells are one voxel thick. **L4** helms are painted on the head, not built round it: the head stays the villagers' size (the kettle hat's brim made the hero's head 9 wide and 11 tall, which read as a toy), and the face stays readable in every kit but the knight's closed visor.
 
-| Kit | Pieces | Palette groups | Baked triangles (bare body 3,304) |
+| Kit | Pieces | Palette groups | Triangles (all of the built rig's meshes, feel pass count) |
 |---|---|---|---|
-| traveller | quilted wool jerkin, leather bracers and gloves, belt with a brass buckle, a green hood thrown back on the shoulders | `gear_wool`, `gear_leather`, `gear_brass`, `gear_green` | 3,352 |
-| **soldier** (default) | mail sleeves and collar under a madder surcoat with a saffron cross and hem, leather cuffs and gloves, belt, steel spaulders, greaves and kettle hat | `gear_mail`, `gear_madder`, `gear_saffron`, `gear_steel`, `gear_leather`, `gear_brass` | 3,744 |
-| knight | steel plate from collar to foot with brass edges, mail at the neck and knee, a raised breast ridge, large spaulders, a dark belt, a closed great helm | `gear_steel`, `gear_mail`, `gear_dark`, `gear_brass` | 4,668 |
+| traveller | undyed wool, an oiled leather jerkin laced down the front, leather bracers, a woad mantle on the shoulders with its hood rolled behind the neck, hide boots; bare head and hands | `gear_undyed`, `gear_leather`, `gear_hide`, `gear_woad`, `gear_hose`, `gear_iron` (buckle) | 6,704 |
+| **soldier** (default) | quilted gambeson sleeves, a mail collar and shoulder, a short madder surcoat with a darker hem and a three-voxel undyed chevron on the left breast, leather gloves and boots, a belt with an iron buckle, iron spaulders, a nasal helm over a mail coif painted on the head (no added height) | `gear_undyed`, `gear_mail`, `gear_madder`, `gear_iron`, `gear_leather`, `gear_hose`, `gear_bone` | 6,848 |
+| knight | plate drawn plate by plate (sabaton, greave, poleyn, cuisse, two fauld lames, plackart, breastplate with a lit ridge, rerebrace, couter, vambrace, gauntlet), each with a lit top edge, a flat face and a dark line where the next plate starts; mail at the throat; two-lame spaulders; a bascinet with the visor down, a dark sight, two breaths and a latten brow band | `gear_iron`, `gear_mail`, `gear_dark`, `gear_latten`, `gear_leather` | 6,880 |
 
-Not built: the peasant, bandit, town guard, raider, rider and cultist kits of the draft. Valley villagers and bandits are built by `NpcAssembler` (not a Gear file) and wear what `VillagerBodyBuilder` gives them; putting them in `GearLayers` kits is a request to that file's owner.
+People's kits (`NPC_KITS`, put on by `NpcAssembler.build_rig_desc` through `GearLayers.dress_npc`; `npc_kit_for(look)` picks by role, or the person names one with `gear_kit`):
 
-Tone: the soldier is the plain middle (worn mail, one heraldic colour). The knight is where the regal side shows. Nothing glows.
+| Kit | Who | Pieces |
+|---|---|---|
+| watch | role `guard`, wealth poor or common | the culture's own tabard and hat, repainted in the worn ramp of the same hue; quilted undyed sleeves and flanks; a mail collar and coif under the helmet; leather gloves and boots; iron spaulders |
+| sergeant | role `guard`, wealthy or noble (the duelist) | the toned tabard over a full mail shirt, iron bracers and shin plates, two-lame spaulders, mail coif |
+| outlaw | role `bandit`, `outlaw`, `brigand`, or `gear_kit = &"outlaw"` | a hide jack with dark seams over rag sleeves, hide bracers, a rope belt, one rusted spaulder on the left shoulder, a kerchief over the mouth |
+
+Everyone else wears what their culture's dress table gives them: a baker in mail would be wrong. Inn patrons (`RigParts.patron`, `PatronBuilder`) are seated capsule-kit figures, not `VillagerBodyBuilder` bodies; `GearLayers` works on that body only, so patrons are unchanged (see section 8).
+
+Palette budget: the hero's palette is his own (all 15 `gear_*` ramps, 57 entries). The villagers' shared palette had 24 free entries, so the people's kits register five ramps (`gear_iron`, `gear_mail`, `gear_madder`, `gear_woad`, `gear_undyed`: 21 entries, 3 left) and borrow the rest from ramps the villagers already carry (`GearLayers.NPC_BORROW`).
+
+Tone (feel pass): every ramp is a dull, road-worn material, authored dark and grey because the valley's noon sun lifts a mid tone by about 40 %. Heraldry is a badge of three voxels on the soldier and five on his shield, not a field. Nothing is speckled: a repaint keeps the form shade the body's builder gave each voxel (lit front, shadowed flanks and undersides); mail is shaded by row, plate by plate. The knight is where the regal side shows, and it shows as clean plate and one latten band. Nothing glows.
 
 ---
 
@@ -529,6 +539,18 @@ Rules:
 
 Measured by the probe (2,025 rows: 15 items, 9 scenarios, every bone): deepest penetration 1.0 vox, 0 pairs past the limit, 0 shield-against-torso pairs. The margin is exactly the limit, so any change to a key needs a probe run.
 
+### 5.9 First-person framing (as built in the feel pass)
+
+`game/rig/view_model.gd`. The view model is its own small rig in camera space: two forearms built from the hero's kit (so the sleeve and glove are the ones he wears), the held weapon under the right hand's socket, a strapped shield on the left forearm or a bow in the left hand. Poses are data, in anchor units where the visible region at depth 1 is |x| < 1.07, |y| < 0.60:
+
+- `KIT_POSES[kit]` gives the right fist (`grip`) and the weapon's direction (`blade`) for `ready`, `block` and `lowered`; kits are `one_hand`, `shield`, `two_hand`, `polearm`, `staff`, `dagger`, `bow`, chosen by `ViewModel.kit_for(weapon, family, has_shield)` from the item's own `family` and `hands` meta.
+- `OFF_POSES[kit]` gives the left fist, the hand's up (a shield's top edge, a bow's upper limb) and the way the forearm leaves it, for `shield`, `buckler`, `empty` and `bow` (`ready`, `drawn`).
+- Both forearms come from shoulders below the bottom corners of the screen, so an arm always enters from the frame edge and never floats; the wrist is flexed 0.55 rad so the weapon is not a straight extension of the forearm.
+- A two-handed weapon's left hand closes on its `GripL` marker. The bow's string hand goes to `StringNock` as the draw rises.
+- Rules the frames keep: at rest everything but a staff head or a raised axe is in the lower third; the crosshair is never covered; a shield at rest shows its top edge at the bottom left and on guard rises to cover the lower left, below the crosshair.
+
+Gate G-9 (7.2) measures every weapon. Frames: `docs/visual-audit/feel/after/13*.png`.
+
 ---
 
 ## 6. Hero versus villager height
@@ -546,6 +568,8 @@ Measured by the probe (2,025 rows: 15 items, 9 scenarios, every bone): deepest p
 | Patron (inn) | ≈ 30.8 | ≈ 1.92 | `patron_builder.gd` (estimate; **VERIFY IN LIVE PLAY**) |
 
 The hero is one of the villagers. Height and heroism are read through the camera, the gear and the props, not through scale.
+
+Measured in the feel pass (60 hearthfolk adults through `NpcAssembler.build_volume`, five roles, both sexes): bare height 25 voxels for 13 of them, 26 for 12, 27 for 17, 28 for 18; head 8 voxels for all; torso 9 wide for 17, 11 for 33, 13 for 10. The hero is 26 tall, head 8, torso 11: inside the villagers' range on every axis and at the mode for width, so his proportions are not changed. What made him read as a toy was on top of the body: the kettle hat's brim (head 9 wide and 11 tall), saturated dyes and per-voxel speckle. Those are gone (3.5).
 
 ### 6.2 Prop reference sizes (from code)
 
@@ -592,6 +616,8 @@ That spec owns the numbers (it proposes a 1.40 m third-person pivot, between the
 | Valley at spawn, hero hidden | 459 | 235 |
 | Valley at spawn, no sun shadow | 135 | 76 |
 
+Remeasured at the end of the feel pass (same tool, same settings): hero 2 mesh instances; valley at spawn 232 with the hero, 216 without (the hero costs 16 calls), 72 with no sun shadow.
+
 How it is drawn (`rig_bake.gd`, `voxel_rig.gd`, `rig_voxel.gdshader`): each bone still builds its own voxel mesh, kept hidden as the part's box for tools and the probe. `RigBake.merge` folds them into one `ArrayMesh` with one surface, each vertex weighted to one bone. A `RenderingServer` skeleton is filled from the bone nodes' transforms every frame, so the bone `Node3D` tree stays the source of truth: poses, sockets, hurtboxes and IK are unchanged and nothing imports an animation. Every rig and every held item uses the one `RigBake.material()` (surface kind and glow ride in vertex data), so a character is one draw and each held item one more. The local player is two draws: the parts hidden from the first-person camera (head, chest, arms) are on their own render layer and bake into a second skin.
 
 Every valley villager and bandit is a `VoxelRig`, so they went from 15 draws to 1 each as well; that is most of the 459 → 235 drop with the hero hidden.
@@ -612,7 +638,7 @@ Each line is checked by a script or a screenshot.
 | G-6 | Heights: bare-head rig AABB height 26 ± 1 vox; with helm ≤ 28; first-person eye 21.5 ± 0.5. | Script. |
 | G-7 | Palette: every figure volume ≤ 255 ids; every item volume ≤ 4 ramps + 1 accent and ≤ 3 glow voxels; no raw RGB. | Palette lint script. |
 | G-8 | Weapon lengths equal `parts.json` `length_from_reach` within ±1 vox; markers `Base`, `Tip`, `BaseSocket`, `TipSocket` on every weapon, `GripL` on two-handed ones, `ShieldCenter` on shields, `StringNock` on the bow. | Script. |
-| G-9 | `ViewModel.coverage()` ≤ 15 % for every weapon. | Script (`view_model.gd:624`). |
+| G-9 | `ViewModel.coverage()` ≤ 15 % for every weapon. | Script (`game/rig/tests/test_viewmodel_coverage.gd`). |
 | G-10 | Draw calls: ≤ 17 per armed character on the default path; total ≤ 350 in the capture scenes at 1080p High. | `Performance` monitor in the capture runs. |
 | G-11 | Captures in §7.3 exist in `docs/visual-audit/gear/before/` and `docs/visual-audit/gear/after/`. | File check. |
 
@@ -628,7 +654,7 @@ Status of these lines on `claude/overhaul-gear`:
 | G-6 | Not scripted. The body is the 26-vox reference villager; helms are built to add one voxel (rule L3 allows two on a crown or brim). |
 | G-7 | Pass for items (`gear_grids.py check`). Not scripted for figures. |
 | G-8 | Pass for markers (`test_overhaul_p6a_weapons.gd`). Lengths follow §4.3. |
-| G-9 | Not measured in this pass. |
+| G-9 | Pass (feel pass). `game/rig/tests/test_viewmodel_coverage.gd`: 12 archetypes, the four one-handed ones with and without the heater, ready and block frames (the bow: rest and full draw), 32 frames; worst 14.4 % (falchion and heater at rest), crosshair clear in all 32. The first build of the per-family poses measured 16.3 % for the halberd and the shield on guard; those frames were lowered. |
 | G-10 | Pass: hero 2 instances, 20 calls with shadows; valley at spawn 255. |
 | G-11 | Pass: `docs/visual-audit/gear/before/` and `after/`. |
 
@@ -689,3 +715,16 @@ Before (switch on, today's look) and after (default path), same camera and light
 10. **Two-handed grip.** Right hand rear, left hand forward, for every two-handed weapon (PR5).
 11. **Bow hand.** The bow is always in the left hand; `VoxelRig.hold` enforces it from the item's `gear_mount`.
 12. **Old path.** Deleted, with no switch left.
+
+Feel pass (2026-12-15, `claude/overhaul-feel`), one line each:
+
+13. **Tone.** Road-worn, natural-dyed ramps authored dark and grey (madder `#74352a` at its lightest, hose `#6b6252`); the saffron cross, brass edging and green hood are gone; no per-voxel speckle anywhere (3.5).
+14. **Helms are painted on the head.** No brim, no added height: the soldier's nasal helm and the knight's bascinet keep the villagers' 8-voxel head.
+15. **Heraldry is a badge.** Three undyed voxels on the soldier's breast, a five-voxel chevron on the heater; the shield's rim is blackened iron, not brass.
+16. **Blades are dull.** Iron tier is the grey ramp with scaled fittings, steel a grey blade with tarnished-silver fittings; the lit edge is the only bright line.
+17. **Proportions unchanged.** Measured against 60 villagers (6.1): the hero is inside their range on every axis.
+18. **People's kits** (watch, sergeant, outlaw) are put on in `NpcAssembler.build_rig_desc`; a person's own dress is kept and only toned (bright dye ramps are mapped by hue to their worn ramp). Patrons are not `VillagerBodyBuilder` bodies and are unchanged.
+19. **Villager palette.** Five gear ramps (21 entries) are registered in the shared palette, 252 of 255 used; the other kit colours borrow ramps the villagers already have.
+20. **Rest pose.** One-handed ready is a low guard, blade down and forward; the bow rests below the chin, off the face from behind, and draws to the jaw.
+21. **First person.** Per-family frames (5.9); G-9 measured (7.2).
+22. **Dead code removed.** `RigParts.apply_visual_craft`, `set_craft_layers`, `get_craft_meshes`, `clear_craft_caches`, RigActor's own two-handed reach (the pose's `gear_ik` does it), and the factory's loft, bevel and triplanar-material code.

@@ -16,10 +16,10 @@ Client preferences and host save-policy settings are intentionally separated fro
 
 | Scope | `per_player` | Count | Storage | Owner & Multiplayer Rule |
 |---|---|---|---|---|
-| `per_player` | `true` | 29 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
+| `per_player` | `true` | 34 | `user://prefs_<slot>.cfg` | Local to each player slot; never broadcast as world config (`docs/MULTIPLAYER_READY.md` rule 10). |
 | `host` | `false` | 6 | `user://host_prefs.cfg` | Session-host policy (`docs/SAVES.md` §3 & §6 Q8). Single-player is its own host; in multiplayer only the host reads and applies it. |
 
-**Totals:** 35 preferences across 7 groups (29 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
+**Totals:** 40 preferences across 7 groups (34 `per_player`, 6 `host`; 4 mapped from legacy `player_prefs.gd`, 6 linked to `JOB-031` hold actions).
 
 ---
 
@@ -59,9 +59,13 @@ Perspective, vertical field of view, and first-person camera bob (GAPS G-33, doc
 
 | Key | Type | Range / Values | Default | Scope | `per_player` | Details | Description |
 |---|---|---|---|---|---|---|---|
-| `camera.perspective` | `enum` | `first_person` \| `third_person` | `"first_person"` | `per_player` | `true` | legacy `camera` | Preferred starting and active camera view. Exact match to game/scenes/inn/player_prefs.gd (CAMERAS, default first_person, legacy key camera); seeded from world schema camera.default without key collision. |
-| `camera.fov_deg` | `float` | `55.0`..`110.0` (deg) | `68.0` | `per_player` | `true` | step `1.0` | Base vertical field of view in degrees (matches PlayerController.FP_FOV = 68.0; third-person applies its +4 deg shoulder offset relative to this; GAPS G-33). |
+| `camera.perspective` | `enum` | `first_person` \| `third_person` | `"third_person"` | `per_player` | `true` | legacy `camera` | Preferred starting and active camera view (default third_person, COMBAT_CONTROLS_AUDIT_SPEC 7.3). Same values as game/scenes/inn/player_prefs.gd (CAMERAS, legacy key camera); seeded from world schema camera.default without key collision. |
+| `camera.fov_deg` | `float` | `55.0`..`110.0` (deg) | `62.0` | `per_player` | `true` | step `1.0` | First-person vertical field of view in degrees (PlayerController.FP_FOV = 62.0). Third person has its own row, camera.tp_fov_deg (GAPS G-33; COMBAT_CONTROLS_AUDIT_SPEC 2.6). |
 | `camera.head_bob` | `float` | `0.0`..`1.0` (scale) | `0.5` | `per_player` | `true` | step `0.05` | First-person stride camera bob intensity (0.0 = off, 1.0 = full). Forced to 0.0 whenever accessibility.motion_reduction is true (GAPS G-33). |
+| `camera.tp_fov_deg` | `float` | `40.0`..`70.0` (deg) | `52.0` | `per_player` | `true` | step `1.0` | Third-person vertical field of view in degrees (PlayerController.TP_FOV = 52.0; the Aim and Tight sub-profiles add their own offsets; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
+| `camera.tp_shoulder_offset_m` | `float` | `-0.4`..`0.4` (m) | `0.0` | `per_player` | `true` | step `0.05` | Third-person camera offset to the hero's right in metres (negative = left; 0.0 = centred behind the hero). Presentation only: shots are solved through the crosshair, so the offset never moves a hit (COMBAT_CONTROLS_AUDIT_SPEC 2.1, 7.3). |
+| `camera.tp_distance_m` | `float` | `2.0`..`4.5` (m) | `4.0` | `per_player` | `true` | step `0.1` | Third-person camera distance behind the hero in metres; the mouse wheel writes it (PlayerController.TP_DISTANCE = 4.0; COMBAT_CONTROLS_AUDIT_SPEC 7.3). |
+| `camera.lock_on_toggle` | `bool` | `true` / `false` | `true` | `per_player` | `true` | - | When true, lock_on toggles the target lock; when false the lock holds only while lock_on is held (COMBAT_CONTROLS_AUDIT_SPEC 2.5, 7.3). |
 
 ### Display (`display`)
 
@@ -95,6 +99,7 @@ Per-player melee input style and gore presentation level, matching game/scenes/i
 |---|---|---|---|---|---|---|---|
 | `gameplay.combat_style` | `enum` | `simple` \| `directional` | `"simple"` | `per_player` | `true` | legacy `combat.style` | Per-player melee input mode (simple = tap light / hold heavy; directional = mouse-direction swings). Exact match to game/scenes/inn/player_prefs.gd (STYLES, default simple, legacy key combat.style). Reaches the actor via the prefs command only (MULTIPLAYER_READY rule 10). |
 | `gameplay.gore` | `enum` | `off` \| `low` \| `full` | `"low"` | `per_player` | `true` | legacy `content.gore` | Per-player gore presentation level (off = bloodless/empty cages; low = dried stains and bones; full = fresh blood and gibs; never on children). Exact match to game/scenes/inn/player_prefs.gd (GORE, default low, legacy key content.gore). Purely presentation; never affects sim hash. |
+| `gameplay.aim_assist` | `float` | `0.0`..`1.0` (scale) | `1.0` | `per_player` | `true` | step `0.05` | Scales the ranged soft-lock cone (0.0 = off, 1.0 = the full 2.5 degrees). The camera never turns; only the solved aim point moves (COMBAT_CONTROLS_AUDIT_SPEC 5.3, 7.3). |
 
 ### Host Save Policy (`save`)
 
@@ -118,7 +123,7 @@ Host-owned autosave slot rotation, cadence, debounce, and trigger toggles (docs/
 | Client Pref Key | Legacy `ConfigFile` Key | Default | Valid Range / Values | Notes |
 |---|---|---|---|---|
 | `input.mouse_sensitivity` | `mouse_sensitivity` | `1.0` | `0.2`..`4.0` (x) | Matches `player_prefs.gd` default `1.0` and clamp `[0.2, 4.0]` (`pause_menu.gd` slider uses step `0.05` and currently caps at `3.0`). |
-| `camera.perspective` | `camera` | `"first_person"` | `first_person` \| `third_person` | Avoids colliding with world knob `camera.default` in `data/config/schema.json`; matches `CAMERAS` in `player_prefs.gd`. |
+| `camera.perspective` | `camera` | `"third_person"` | `first_person` \| `third_person` | Avoids colliding with world knob `camera.default` in `data/config/schema.json`; matches `CAMERAS` in `player_prefs.gd`. |
 | `gameplay.combat_style` | `combat.style` | `"simple"` | `simple` \| `directional` | Avoids colliding with world knob `combat.style` in `data/config/schema.json`; matches `STYLES` in `player_prefs.gd`. |
 | `gameplay.gore` | `content.gore` | `"low"` | `off` \| `low` \| `full` | Avoids colliding with world knob `content.gore` in `data/config/schema.json`; matches `GORE` in `player_prefs.gd`. |
 

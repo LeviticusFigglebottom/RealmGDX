@@ -548,11 +548,70 @@ Tiling check (acceptance 7) runs on PNGs, not in the walk: crop the panel's grou
 
 ---
 
-## 7. Decisions left to the local session
+## 7. Decisions (settled by the UI track, December 2026)
 
-- Whether the hamlet, inn and dungeon scenes get the shared HUD and pause or leave the launcher's player choices (S32).
-- The title wordmark ("REALM" in code, "RealmGDX" on the plate).
-- Ultrawide default (`16_9` HUD frame proposed).
-- Label floor 11 du versus 12 du after the 720p check.
-- Whether the stamina bar length grows with the max stamina stat (Souls-style) or stays fixed.
-- Exact pause dim (45-60%) after looking at noon and night captures.
+Each line is the decision and its reason. The build follows these; where an earlier section says otherwise, this
+section wins.
+
+- **S32 scene-local HUDs:** the hamlet, inn and dungeon scenes keep their own scene HUDs for now; only the valley
+  (the game a player gets from New Journey) is on the shared HUD and pause. Their files belong to other tracks.
+- **Title wordmark:** "REALM". It is what the code and the save files say; "RealmGDX" is the repository's name.
+- **Ultrawide default:** `16_9` HUD frame, centred. `ValleyHUD.set_hud_frame_mode("full")` moves the clusters to
+  the canvas edges; windows always centre on the canvas.
+- **Label floor:** 12 du, not 11. At 1280x720 a du is 0.8 px, so 11 du is 8.8 px and Cinzel's thin strokes break
+  up; 12 du is 9.6 px and holds. Body floor 16 du, HUD numbers 13 du.
+- **Stamina bar length:** fixed (214 du). The player's stats do not change maximum stamina in this build, so a
+  growing bar would never grow.
+- **Pause dim:** 50%. (To be re-checked against the noon and night captures; 45-60% was the allowed range.)
+- **Calm HUD opacity:** vitals 0.35, weapon strip 0.45 when full and out of combat; the compass stays at full
+  strength because it is a navigation tool. Earlier code and one test used 0.25, which made the bars unreadable
+  on snow and noon sand.
+- **Target bar and place name share one slot** under the compass; the target bar wins while a target is shown.
+- **Action feedback line:** the HUD keeps one feedback line ("Journey saved", "You rest until dawn") at bottom
+  centre above the caption. The live game calls it from about 23 places; the spec's inventory missed it.
+- **Bottom-centre stack**, measured from the safe frame's bottom edge: interact prompt at 8 du, caption pill at
+  64 du (37 du tall), feedback line at 116 du. They never overlap at text sizes up to 1.35.
+- **Captions:** one at a time, on one line. Spoken dialogue beats a directed bark beats an ambient bark; a line
+  that cannot have the pill waits up to 1.5 s and is then dropped. The earlier strip stacked three.
+- **Caption speaker:** a role id is shown as a name ("merchant" becomes "Merchant"); the strip does this itself
+  so no caller has to change.
+- **HUD layer:** 10; hints 12, captions 14, dialogue 20, windows 30, pause 40, fades 50, developer 60
+  (`game/ui/kit/ui_metrics.gd`).
+- **Art resolution:** textures are drawn at 2 px per du, so they are 1:1.2 at 1080p and still above 1:1 at 1440p;
+  at 4K they are magnified 1.2 times with mipmapped linear filtering.
+- **No import files for UI art:** the PNGs are loaded directly on a source checkout, and through the resource
+  loader in an exported build, the same way `UiSkin.load_font` loads fonts.
+- **Interaction card (S26-S28 and the waystone):** one card, `game/ui/interaction_card.gd`, shown through
+  `InteractionCardPresenter`. 520 du wide, as tall as its contents up to 700 du (section 3.7 said 560; a station
+  with four facts, three choices and their hints is 670 du tall in the 1080p capture). Title on up to two lines.
+- **Card material:** `forge_iron` for stations, road encounters, wilderness sites and the waystone. The `hud_iron`
+  wash is see-through, so the contrast of body text on it depends on the sky behind; the plate does not.
+- **Waystone:** the interact key opens its card; the codex opens only from the card's "Read more in the codex".
+- **Card choices carry no number prefix** ("Execute Perfect Parry", not "1. Execute..."): the card has no number keys.
+- **Notice board:** rebuilt on the kit (manuscript). Writs on the left, the writ being read on the right; the
+  three-outcome ledger and the two-player slot readout are gone, and a settled writ says how it ended in one paragraph.
+- **Accuse is always allowed once a writ is open,** and is drawn as the main button only at 50% certainty or more.
+- **Long caption lines are shown in parts,** one line at a time, instead of being cut with an ellipsis. Above
+  text size 1.25 a line may wrap to two lines as before.
+- **A spoken caption always has a name:** from the caller, else from the cue ("bark_merchant" gives "Merchant"),
+  else "A voice". Sound captions in brackets have none.
+- **Region banner time of day** comes from the scene's atmosphere rig (the hour of the sky on screen); the
+  Chronicle tick is the fallback only where a scene has no rig.
+- **Pause in dark places:** the same arch, tarnished to cold iron (`menu_gilt/arch_dark`), chosen when the scene
+  reports it is underground.
+- **Words on a lit line** (hovered or focused text buttons, over the gilt glow) use the brightest ink on dark
+  materials and the rubric red on the page; the accent gold on the glow measured 2.88-4.48:1.
+- **World rules (Advanced):** rule names and descriptions are written for a player; the dotted keys show only
+  with "Expert: show rule keys".
+- **Worldline view** is a developer view: `debug_worldline`, live only with the developer-shortcut launch flag.
+- **Codex chapter tabs carry no count when all ten share a row** ("III. Beasts", not "III. Beasts (20"): the count is
+  in the tab's tooltip and the open chapter's count is in the progress line under the tabs.
+- **Camera rows in Settings:** `camera.fov_deg` reads "First-Person Field of View" (55 to 110, the range of the pref
+  row and of `PlayerController`), and the five rows the camera track added read "Third-Person Field of View",
+  "Shoulder Offset", "Camera Distance", "Toggle Target Lock" and "Aim Assist". Metre values stepped under 1 m show
+  decimals ("0.05 m", "4.0 m"). Sliders take their range from the schema; the window holds no clamp of its own.
+- **Title backdrop draw calls are bounded by what is built:** 256-voxel chunks, two sun splits to 48 m, and only
+  chunks within 72 m of the eye cast; the bound (surfaces + 2 x casting surfaces + 4) is kept at or under 350 by
+  turning casters off, farthest first. Built today: 28 surfaces, bound 88.
+- **12 du is the floor everywhere, including computed sizes:** the realm signpost, the season almanac and the
+  language pill no longer go to 9-11 du. `ui/tests/test_ui_safe_zone.gd` scans every UI script for a smaller size.

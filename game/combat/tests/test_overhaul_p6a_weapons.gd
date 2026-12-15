@@ -1,6 +1,6 @@
 extends SceneTree
 ## Phase 6A Verification Suite: 12-Archetype PBR Weapon Arsenal, 3 Off-Hand Shields,
-## 5 Smithing Material Tiers, 41-Weapon Mapping, WeaponKit Backward Compatibility,
+## 5 Smithing Material Tiers, 42-Weapon Mapping, WeaponKit Backward Compatibility,
 ## WeaponTrailVfx Ribbon & Sparks, RangedArrowProjectile Ballistics & Lodge Pool,
 ## WeaponLoadoutController 4-Slot Registry, Zero-Orphan Teardown & Bit-Identical Digest.
 ##
@@ -52,7 +52,7 @@ func _run() -> void:
 
 	_test_weapon_factory_archetypes_and_tiers()
 	_test_shields_factory()
-	_test_41_weapons_and_shields_mapping()
+	_test_42_weapons_and_shields_mapping()
 	_test_weapon_kit_bridge()
 	_test_loadout_controller()
 	_test_weapon_trail_vfx()
@@ -218,10 +218,10 @@ func _test_shields_factory() -> void:
 	_digest_payload["shields"] = sh_stats
 
 
-func _test_41_weapons_and_shields_mapping() -> void:
-	print("\n=== 3. Complete 41-Weapon (weapons.json) & 6-Shield (shields.json) Mapping ===")
+func _test_42_weapons_and_shields_mapping() -> void:
+	print("\n=== 3. Complete 42-Weapon (weapons.json) & 6-Shield (shields.json) Mapping ===")
 	var all_weapons := WeaponLoadoutController.get_all_weapon_entries()
-	_check(all_weapons.size() == 41, "Loaded all 41 weapon entries from data/combat/weapons.json", "loaded=%d" % all_weapons.size())
+	_check(all_weapons.size() == 42, "Loaded all 42 weapon entries from data/combat/weapons.json", "loaded=%d" % all_weapons.size())
 
 	var mapped_counts := {}
 	var bad_ids: Array[String] = []
@@ -233,7 +233,7 @@ func _test_41_weapons_and_shields_mapping() -> void:
 			bad_ids.append(wid)
 		else:
 			mapped_counts[arch] = int(mapped_counts.get(arch, 0)) + 1
-	_check(bad_ids.is_empty(), "All 41 weapons.json entries map cleanly to valid archetypes & material tiers",
+	_check(bad_ids.is_empty(), "All 42 weapons.json entries map cleanly to valid archetypes & material tiers",
 		"bad=%s" % [bad_ids])
 
 	var all_shields := WeaponLoadoutController.get_all_shield_entries()

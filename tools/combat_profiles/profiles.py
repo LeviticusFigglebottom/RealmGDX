@@ -36,6 +36,9 @@ PROFILES = os.path.join(ROOT, "data", "combat", "profiles.json")
 WEAPONS = os.path.join(ROOT, "data", "combat", "weapons.json")
 FEEDBACK = os.path.join(ROOT, "data", "combat", "feedback.json")
 LOADOUT_GD = os.path.join(ROOT, "game", "combat", "weapon_loadout_controller.gd")
+# What the voxel weapons really cover, written by game/combat/tests/measure_weapon_reach.gd.
+MEASURED = os.path.join(ROOT, "docs", "combat-profiles", "measured_reach.json")
+REACH_TOLERANCE_M = 0.05
 
 PROFILE_KEYS = ("tp", "fp")
 MELEE_ATTACKS = ("light", "heavy")
@@ -153,6 +156,8 @@ def resolve_one(doc: dict, arch: dict, prof: str) -> dict:
         "profile": prof,
         "reach_m": arch["reach_m"],
     }
+    if "arc_deg" in fam:
+        out["arc_deg"] = fam["arc_deg"]
     if fam.get("ranged") and "draw_full_f" in p:
         out["draw_full_f"] = roundi(p["draw_full_f"] * fm)
         out["release_a_f"] = p["release_a_f"]
@@ -221,10 +226,12 @@ def _is_frames(v) -> bool:
 
 
 def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
-          feedback: dict | None = None) -> Report:
+          feedback: dict | None = None, measured: dict | None = None) -> Report:
     rep = Report()
     weapons = weapons or {}
     fallback = fallback or {}
+    if measured is None:
+        measured = load_json(MEASURED).get("archetypes", {}) if os.path.exists(MEASURED) else {}
 
     # P01 header
     for k, want in (("schema", "realm-combat/1"), ("id", "profiles")):
@@ -347,7 +354,15 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
         rep.add("error", "P06", "npc_profile must be tp (spec 4.1)")
 
     # P07 archetypes against the weapon data
-    off = doc.get("reach_offset_m", 0.55)
+    if not measured:
+        rep.add("warning", "P07", "docs/combat-profiles/measured_reach.json is missing: reach is not checked "
+                "(run game/combat/tests/measure_weapon_reach.gd)")
+    for fkey, fam in fams.items():
+        if fam.get("ranged") and "draw_full_f" in fam.get("tp", {}):
+            continue
+        arc = fam.get("arc_deg")
+        if not isinstance(arc, (int, float)) or not 30 <= arc <= 180:
+            rep.add("error", "P07", "%s: arc_deg %r must be a hit cone of 30 to 180 degrees" % (fkey, arc))
     for a in archs:
         wid = a["weapon_id"]
         fam = fams[a["family"]]
@@ -368,14 +383,26 @@ def check(doc: dict, weapons: dict | None = None, fallback: dict | None = None,
                 rep.add("warning", "P07", "%s: tp hold %d f, weapons.json hold_time %.2f s"
                         % (a["key"], fam["tp"]["hold_before_sway_f"], w["hold_time"]))
             continue
-        if fb is not None and "reach_m" in fb:
-            want = round(fb["reach_m"] + off, 3)
-            if abs(a["reach_m"] - want) > 0.005:
-                rep.add("error", "P07", "%s: reach %.2f m, FALLBACK_WEAPONS reach_m %.2f + %.2f = %.2f"
-                        % (a["key"], a["reach_m"], fb["reach_m"], off, want))
+        m = measured.get(a["key"]) if measured else None
+        if measured and m is None:
+            rep.add("warning", "P07", "%s: no row in measured_reach.json" % a["key"])
+        if a["reach_m"] is None:
+            rep.add("error", "P07", "%s: a melee archetype needs reach_m" % a["key"])
+            continue
+        if m is not None:
+            if abs(a["reach_m"] - m["reach_m"]) > REACH_TOLERANCE_M + 1e-9:
+                rep.add("error", "P07", "%s: reach %.2f m, the voxel weapon's tip was measured at %.2f m (within %.2f)"
+                        % (a["key"], a["reach_m"], m["reach_m"], REACH_TOLERANCE_M))
+            arc = fam.get("arc_deg")
+            if isinstance(arc, (int, float)) and m.get("arc_deg"):
+                lo, hi = m["arc_deg"]
+                swept = 2.0 * max(abs(lo), abs(hi))
+                if arc > swept + 10.0:
+                    rep.add("error", "P07", "%s: family cone %d degrees is wider than the tip sweeps (%.0f measured)"
+                            % (a["key"], arc, swept))
         w = weapons.get(wid)
         if w is not None and "reach_m" in w and fb is not None and "reach_m" in fb and abs(w["reach_m"] - fb["reach_m"]) > 1e-9:
-            rep.add("warning", "P07", "%s: weapons.json reach_m %.2f differs from FALLBACK_WEAPONS %.2f (spec reach follows the fallback)"
+            rep.add("warning", "P07", "%s: weapons.json reach_m %.2f differs from FALLBACK_WEAPONS %.2f (the nominal reach must agree)"
                     % (a["key"], w["reach_m"], fb["reach_m"]))
         if w is not None and a["hands"] not in hands_list(w.get("hands", a["hands"])):
             rep.add("warning", "P07", "%s: spec says %d-handed, weapons.json hands %s"

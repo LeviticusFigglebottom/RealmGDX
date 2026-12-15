@@ -1,7 +1,7 @@
 extends SceneTree
 ## Integrated Headless Test Suite for Step 4a:
 ##   - InputBinder (122 actions, 6 toggleable hold actions, rebinding, conflicts, 2-slot isolation)
-##   - ClientPrefsStore (35 prefs: 29 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
+##   - ClientPrefsStore (40 prefs: 34 per_player + 6 host, ranges, enums, persistence, PLYR mirror)
 ##   - M6SchemaConfig (275 knobs, 25 groups, 6 presets, dynamic knob, GameSession parity, live forecast)
 ##   - M6WatchMode & M6SpawnPicker (3 map modes, 3-preset distinct stories, why() + postcards, 2-slot spawn)
 ##   - MainMenu scene (UiSkin neutral + hearthfolk, Continue/Load .rlmsav, New Game wizard -> start_world,
@@ -150,14 +150,14 @@ func _test_input_binder() -> void:
 
 
 # ------------------------------------------------------------------------------
-# T2: ClientPrefsStore (35 prefs, clamping, host guard, legacy migration, PLYR)
+# T2: ClientPrefsStore (40 prefs, clamping, host guard, legacy migration, PLYR)
 # ------------------------------------------------------------------------------
 
 func _test_client_prefs_store() -> void:
 	var tmp := _make_temp_dir("prefs")
 	var ps := ClientPrefsStore.new(true, "", tmp)
-	_check(ps.pref_count() == 35, "prefs_35_total", "got %d" % ps.pref_count())
-	_check(ps.per_player_count() == 29, "prefs_29_per_player", "got %d" % ps.per_player_count())
+	_check(ps.pref_count() == 40, "prefs_40_total", "got %d" % ps.pref_count())
+	_check(ps.per_player_count() == 34, "prefs_34_per_player", "got %d" % ps.per_player_count())
 	_check(ps.host_count() == 6, "prefs_6_host", "got %d" % ps.host_count())
 	_check(ps.groups_ordered.size() == 7, "prefs_7_groups", "got %d" % ps.groups_ordered.size())
 
@@ -470,9 +470,9 @@ func _test_main_menu_scene() -> void:
 	_check(bool(cont_res["ok"]) and loaded_events.size() == 1, "menu_continue_emits_load_world")
 	_check(not bool(menu.trigger_load_save(sav_bad)["ok"]), "menu_corrupt_save_refused")
 
-	# Verify Settings panel (all 35 prefs generated, live update & persistence outside world saves)
+	# Verify Settings panel (all 40 prefs generated, live update & persistence outside world saves)
 	menu.show_screen(MainMenu.SCREEN_SETTINGS)
-	_check(menu.settings_widget_registry.size() == 35, "menu_settings_all_35_widgets", "got %d" % menu.settings_widget_registry.size())
+	_check(menu.settings_widget_registry.size() == 40, "menu_settings_all_40_widgets", "got %d" % menu.settings_widget_registry.size())
 	menu.select_settings_tab("accessibility")
 	menu.prefs_store.set_pref(0, "accessibility.text_size", 1.15)
 	var sv_res := menu.apply_and_save_settings()

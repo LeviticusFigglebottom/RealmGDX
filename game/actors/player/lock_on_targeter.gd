@@ -26,6 +26,8 @@ const LOS_BREAK_SEC := 1.5
 const RETARGET_RANGE_M := 8.0
 const SWITCH_FLICK_PX := 120.0
 const SWITCH_FLICK_SEC := 0.15
+const SWITCH_STICK_ON := 0.7      # right stick past this to one side asks for a switch
+const SWITCH_STICK_REARM := 0.3   # and must come back under this before it can ask again
 const SWITCH_MAX_ANGLE_DEG := 100.0
 const SOFT_LOCK_DEG := 2.5
 const SOFT_LOCK_RANGE_M := 40.0
@@ -40,6 +42,7 @@ var _los_lost_t := 0.0
 var _flick_x := 0.0
 var _flick_t := 0.0
 var _switch_cool := 0.0
+var _stick_armed := true
 
 
 func _init(p_slot := 0) -> void:
@@ -208,6 +211,21 @@ func feed_flick(rel_x: float) -> int:
 		_flick_x = 0.0
 		_flick_t = 0.0
 		return s
+	return 0
+
+
+## The look stick's horizontal axis (-1..1) while locked, once per poll: pushed past SWITCH_STICK_ON it asks
+## for one switch to that side, then nothing until it has come back under SWITCH_STICK_REARM. Returns -1, 0, +1.
+func feed_stick(axis_x: float) -> int:
+	if target_id == "":
+		_stick_armed = true
+		return 0
+	var mag := absf(axis_x)
+	if mag < SWITCH_STICK_REARM:
+		_stick_armed = true
+	elif _stick_armed and mag >= SWITCH_STICK_ON:
+		_stick_armed = false
+		return int(signf(axis_x))
 	return 0
 
 

@@ -1,0 +1,1650 @@
+{
+ "assets": {
+  "culture/bar_fill": {
+   "margin": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "size": [
+    32.0,
+    12.0
+   ]
+  },
+  "culture/bar_track": {
+   "margin": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "size": [
+    32.0,
+    12.0
+   ]
+  },
+  "culture/button_rim": {
+   "content": [
+    14,
+    6,
+    14,
+    7
+   ],
+   "margin": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "size": [
+    48.0,
+    24.0
+   ]
+  },
+  "culture/button_rim_pressed": {
+   "content": [
+    14,
+    7,
+    14,
+    6
+   ],
+   "margin": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "size": [
+    48.0,
+    24.0
+   ]
+  },
+  "culture/frame_double_rule": {
+   "content": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "margin": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "period": 32,
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "culture/frame_iron": {
+   "content": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "margin": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "period": 32,
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "culture/frame_knotwork": {
+   "content": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "margin": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "period": 32,
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "culture/frame_meander": {
+   "content": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "margin": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "period": 32,
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "culture/frame_stitched": {
+   "content": [
+    30,
+    30,
+    30,
+    30
+   ],
+   "margin": [
+    32,
+    32,
+    32,
+    32
+   ],
+   "period": 32,
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "culture/recess": {
+   "content": [
+    10,
+    8,
+    10,
+    8
+   ],
+   "margin": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "culture/rule": {
+   "margin": [
+    40,
+    0,
+    40,
+    0
+   ],
+   "size": [
+    96.0,
+    6.0
+   ]
+  },
+  "culture/tab": {
+   "content": [
+    14,
+    6,
+    14,
+    4
+   ],
+   "margin": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "size": [
+    48.0,
+    26.0
+   ]
+  },
+  "culture/tab_active": {
+   "content": [
+    14,
+    6,
+    14,
+    4
+   ],
+   "margin": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "size": [
+    48.0,
+    26.0
+   ]
+  },
+  "detail/leather": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/ledger": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/plank": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/plaster": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/slate": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/stone": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/vellum": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "detail/weave": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "forge_iron/button": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/button_disabled": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/button_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/button_pressed": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/button_primary": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/button_primary_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "forge_iron/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "forge_iron/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "forge_iron/hearth_glow": {
+   "size": [
+    256.0,
+    128.0
+   ]
+  },
+  "forge_iron/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "forge_iron/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "forge_iron/plate": {
+   "content": [
+    36,
+    36,
+    36,
+    36
+   ],
+   "ground": "grounds/iron",
+   "ground_inset": 10,
+   "margin": [
+    44,
+    44,
+    44,
+    44
+   ],
+   "period": 32,
+   "size": [
+    120.0,
+    120.0
+   ]
+  },
+  "forge_iron/recess": {
+   "content": [
+    14,
+    10,
+    14,
+    10
+   ],
+   "ground": "grounds/slate",
+   "ground_inset": 3,
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    72.0,
+    72.0
+   ]
+  },
+  "forge_iron/tab": {
+   "content": [
+    16,
+    8,
+    16,
+    8
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    6
+   ],
+   "size": [
+    80.0,
+    36.0
+   ]
+  },
+  "forge_iron/tab_active": {
+   "content": [
+    16,
+    8,
+    16,
+    8
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    6
+   ],
+   "size": [
+    80.0,
+    36.0
+   ]
+  },
+  "grounds/iron": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "grounds/plum_leather": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "grounds/slate": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "grounds/vellum": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "grounds/velvet": {
+   "size": [
+    256.0,
+    256.0
+   ],
+   "tile": true
+  },
+  "hud_iron/bar_fill": {
+   "margin": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "size": [
+    8.0,
+    6.0
+   ]
+  },
+  "hud_iron/bar_hatch": {
+   "size": [
+    8.0,
+    6.0
+   ],
+   "tile": true
+  },
+  "hud_iron/bar_track": {
+   "fill_inset": [
+    3.2,
+    5.0,
+    17.0,
+    5.0
+   ],
+   "margin": [
+    6,
+    4,
+    18,
+    4
+   ],
+   "size": [
+    80.0,
+    16.0
+   ]
+  },
+  "hud_iron/caption_pill": {
+   "margin": [
+    44,
+    8,
+    44,
+    8
+   ],
+   "size": [
+    120.0,
+    37.0
+   ]
+  },
+  "hud_iron/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "hud_iron/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "hud_iron/compass_blade": {
+   "margin": [
+    44,
+    0,
+    44,
+    0
+   ],
+   "size": [
+    128.0,
+    28.0
+   ]
+  },
+  "hud_iron/compass_notch": {
+   "size": [
+    16.0,
+    12.0
+   ]
+  },
+  "hud_iron/crest": {
+   "size": [
+    64.0,
+    76.0
+   ]
+  },
+  "hud_iron/crosshair": {
+   "size": [
+    28.0,
+    28.0
+   ]
+  },
+  "hud_iron/flourish": {
+   "size": [
+    72.0,
+    20.0
+   ]
+  },
+  "hud_iron/flourish_gilt": {
+   "size": [
+    72.0,
+    20.0
+   ]
+  },
+  "hud_iron/horn": {
+   "size": [
+    40.0,
+    24.0
+   ]
+  },
+  "hud_iron/icon_axe": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_bow": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_draught": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_fist": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_shield": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_staff": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/icon_sword": {
+   "size": [
+    48.0,
+    48.0
+   ]
+  },
+  "hud_iron/keycap": {
+   "margin": [
+    9,
+    9,
+    9,
+    9
+   ],
+   "size": [
+    28.0,
+    26.0
+   ]
+  },
+  "hud_iron/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "hud_iron/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "hud_iron/lock_on": {
+   "size": [
+    44.0,
+    44.0
+   ]
+  },
+  "hud_iron/rail": {
+   "margin": [
+    8,
+    0,
+    8,
+    0
+   ],
+   "size": [
+    48.0,
+    8.0
+   ]
+  },
+  "hud_iron/ring": {
+   "size": [
+    26.0,
+    26.0
+   ]
+  },
+  "hud_iron/slate": {
+   "content": [
+    22,
+    18,
+    22,
+    18
+   ],
+   "ground": "grounds/slate",
+   "ground_inset": 9,
+   "margin": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "size": [
+    96.0,
+    96.0
+   ]
+  },
+  "hud_iron/socket": {
+   "size": [
+    52.0,
+    52.0
+   ]
+  },
+  "hud_iron/socket_active": {
+   "size": [
+    72.0,
+    72.0
+   ]
+  },
+  "hud_iron/stud_chevron": {
+   "size": [
+    18.0,
+    18.0
+   ]
+  },
+  "hud_iron/stud_heart": {
+   "size": [
+    18.0,
+    18.0
+   ]
+  },
+  "hud_iron/stud_star": {
+   "size": [
+    18.0,
+    18.0
+   ]
+  },
+  "hud_iron/wash": {
+   "margin": [
+    32,
+    22,
+    32,
+    22
+   ],
+   "size": [
+    96.0,
+    64.0
+   ]
+  },
+  "manuscript/button": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/button_disabled": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/button_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/button_pressed": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/button_primary": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/button_primary_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "manuscript/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "manuscript/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "manuscript/cover": {
+   "content": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "ground": "grounds/plum_leather",
+   "ground_inset": 10,
+   "margin": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "period": 32,
+   "size": [
+    112.0,
+    112.0
+   ]
+  },
+  "manuscript/initial": {
+   "size": [
+    60.0,
+    60.0
+   ]
+  },
+  "manuscript/leaf": {
+   "content": [
+    24,
+    20,
+    24,
+    20
+   ],
+   "ground": "grounds/vellum",
+   "ground_inset": 3,
+   "margin": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "size": [
+    80.0,
+    80.0
+   ]
+  },
+  "manuscript/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "manuscript/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "manuscript/page": {
+   "content": [
+    66,
+    30,
+    34,
+    30
+   ],
+   "ground": "grounds/vellum",
+   "ground_inset": 3,
+   "margin": [
+    60,
+    30,
+    30,
+    30
+   ],
+   "period": 64,
+   "size": [
+    154.0,
+    124.0
+   ]
+  },
+  "manuscript/recess": {
+   "content": [
+    14,
+    10,
+    14,
+    10
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    72.0,
+    72.0
+   ]
+  },
+  "manuscript/tab": {
+   "content": [
+    16,
+    9,
+    16,
+    7
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    6
+   ],
+   "size": [
+    80.0,
+    36.0
+   ]
+  },
+  "manuscript/tab_active": {
+   "content": [
+    16,
+    9,
+    16,
+    7
+   ],
+   "margin": [
+    12,
+    12,
+    12,
+    6
+   ],
+   "size": [
+    80.0,
+    36.0
+   ]
+  },
+  "menu_gilt/arch": {
+   "content": [
+    44,
+    150,
+    44,
+    84
+   ],
+   "margin": [
+    0,
+    168,
+    0,
+    96
+   ],
+   "period": 48,
+   "size": [
+    400.0,
+    312.0
+   ],
+   "tile_x": false
+  },
+  "menu_gilt/arch_dark": {
+   "content": [
+    44,
+    150,
+    44,
+    84
+   ],
+   "margin": [
+    0,
+    168,
+    0,
+    96
+   ],
+   "period": 48,
+   "size": [
+    400.0,
+    312.0
+   ],
+   "tile_x": false
+  },
+  "menu_gilt/card": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "menu_gilt/card_selected": {
+   "content": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    64.0,
+    64.0
+   ]
+  },
+  "menu_gilt/frame": {
+   "content": [
+    40,
+    40,
+    40,
+    40
+   ],
+   "ground": "grounds/velvet",
+   "ground_inset": 12,
+   "margin": [
+    48,
+    48,
+    48,
+    48
+   ],
+   "period": 48,
+   "size": [
+    144.0,
+    144.0
+   ]
+  },
+  "menu_gilt/gem_emerald": {
+   "size": [
+    24.0,
+    24.0
+   ]
+  },
+  "menu_gilt/gem_ruby": {
+   "size": [
+    24.0,
+    24.0
+   ]
+  },
+  "menu_gilt/gem_sapphire": {
+   "size": [
+    24.0,
+    24.0
+   ]
+  },
+  "menu_gilt/laurel": {
+   "size": [
+    36.0,
+    22.0
+   ]
+  },
+  "menu_gilt/leaf": {
+   "content": [
+    20,
+    16,
+    20,
+    16
+   ],
+   "ground": "grounds/vellum",
+   "ground_inset": 3,
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    72.0,
+    72.0
+   ]
+  },
+  "menu_gilt/line_glow": {
+   "margin": [
+    40,
+    16,
+    40,
+    16
+   ],
+   "size": [
+    96.0,
+    40.0
+   ]
+  },
+  "menu_gilt/link": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "menu_gilt/link_hover": {
+   "content": [
+    6,
+    4,
+    6,
+    9
+   ],
+   "margin": [
+    16,
+    0,
+    16,
+    8
+   ],
+   "size": [
+    64.0,
+    28.0
+   ]
+  },
+  "menu_gilt/medallion": {
+   "size": [
+    104.0,
+    104.0
+   ]
+  },
+  "menu_gilt/pennant": {
+   "content": [
+    14,
+    8,
+    14,
+    15
+   ],
+   "margin": [
+    12,
+    8,
+    12,
+    16
+   ],
+   "size": [
+    96.0,
+    46.0
+   ]
+  },
+  "menu_gilt/pennant_active": {
+   "content": [
+    14,
+    8,
+    14,
+    15
+   ],
+   "margin": [
+    12,
+    8,
+    12,
+    16
+   ],
+   "size": [
+    96.0,
+    46.0
+   ]
+  },
+  "menu_gilt/pennant_hover": {
+   "content": [
+    14,
+    8,
+    14,
+    15
+   ],
+   "margin": [
+    12,
+    8,
+    12,
+    16
+   ],
+   "size": [
+    96.0,
+    46.0
+   ]
+  },
+  "menu_gilt/plaque": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/plaque_disabled": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/plaque_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/plaque_pressed": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/plaque_primary": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/plaque_primary_hover": {
+   "content": [
+    18,
+    9,
+    18,
+    10
+   ],
+   "margin": [
+    14,
+    12,
+    14,
+    12
+   ],
+   "size": [
+    72.0,
+    40.0
+   ]
+  },
+  "menu_gilt/recess": {
+   "content": [
+    14,
+    10,
+    14,
+    10
+   ],
+   "margin": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "size": [
+    72.0,
+    72.0
+   ]
+  },
+  "menu_gilt/ribbon": {
+   "content": [
+    34,
+    5,
+    34,
+    11
+   ],
+   "margin": [
+    30,
+    0,
+    30,
+    0
+   ],
+   "size": [
+    120.0,
+    38.0
+   ]
+  },
+  "menu_gilt/rod": {
+   "margin": [
+    14,
+    0,
+    14,
+    0
+   ],
+   "size": [
+    64.0,
+    14.0
+   ]
+  },
+  "menu_gilt/scroll_grabber": {
+   "margin": [
+    0,
+    8,
+    0,
+    8
+   ],
+   "size": [
+    10.0,
+    32.0
+   ]
+  },
+  "menu_gilt/slider_fill": {
+   "margin": [
+    6,
+    0,
+    6,
+    0
+   ],
+   "size": [
+    48.0,
+    12.0
+   ]
+  },
+  "menu_gilt/slider_groove": {
+   "margin": [
+    6,
+    0,
+    6,
+    0
+   ],
+   "size": [
+    48.0,
+    12.0
+   ]
+  },
+  "menu_gilt/switch_off": {
+   "size": [
+    56.0,
+    28.0
+   ]
+  },
+  "menu_gilt/switch_on": {
+   "size": [
+    56.0,
+    28.0
+   ]
+  },
+  "menu_gilt/wax_seal": {
+   "size": [
+    44.0,
+    44.0
+   ]
+  }
+ },
+ "px_per_du": 2
+}

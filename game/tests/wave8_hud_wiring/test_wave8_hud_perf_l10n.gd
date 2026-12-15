@@ -573,17 +573,25 @@ func _section_2_main_menu_locale_switcher(base_orphans: int) -> void:
 		"new='%s' settings='%s'" % [new_btn.text, settings_btn.text]
 	)
 
-	# W8D-19: UiSkin >= 26px margin & uprightness preserved on NavPanel & WorldPreviewCard
+	# W8D-19 (UI overhaul, docs/UI_GODOT_AUDIT_SPEC.md title screen): the title no longer has a plate round the
+	# nav column or a WorldPreviewCard; the column stands straight on the backdrop. What the gate protects is the
+	# same thing in the new design: the column keeps >= 26 px clear of every viewport edge, the windows the title
+	# opens keep >= 26 px of content margin, and every control stays upright across locale toggles.
 	var nav_panel := menu.find_child("NavPanel", true, false) as PanelContainer
-	var card_panel := menu.find_child("WorldPreviewCard", true, false) as PanelContainer
-	var nav_sb := nav_panel.get_theme_stylebox(&"panel", &"PanelContainer") if nav_panel != null else null
-	var card_sb := card_panel.get_theme_stylebox(&"panel", &"PanelContainer") if card_panel != null else null
+	var card_panel := menu.find_child("WorldPreviewCard", true, false)
+	var nav_rect := nav_panel.get_global_rect() if nav_panel != null else Rect2()
+	var vp_size := stage.size
+	var nav_clear := nav_panel != null and nav_rect.size.x > 0.0 \
+		and nav_rect.position.x >= 26.0 and nav_rect.position.y >= 26.0 \
+		and nav_rect.end.x <= float(vp_size.x) - 26.0 and nav_rect.end.y <= float(vp_size.y) - 26.0
+	var win_sb := menu.theme.get_stylebox(&"panel", &"PanelContainer") if menu.theme != null else null
 	_gate(
 		"W8D-19",
-		nav_sb != null and nav_sb.content_margin_left >= 26.0 and nav_sb.content_margin_top >= 26.0
-		and card_sb != null and card_sb.content_margin_left >= 26.0
+		nav_clear and card_panel == null
+		and win_sb != null and win_sb.content_margin_left >= 26.0 and win_sb.content_margin_top >= 26.0
 		and _subtree_upright(menu),
-		"MainMenu preserves UiSkin >= 26px margins and 100% upright controls across locale toggles"
+		"MainMenu keeps its nav column >= 26px inside the viewport, window margins >= 26px and 100% upright controls across locale toggles",
+		"nav=%s vp=%s window_margin=%.0f" % [str(nav_rect), str(vp_size), win_sb.content_margin_left if win_sb != null else -1.0]
 	)
 
 	var menu_l10n_dig := menu.l10n_bridge.state_digest()

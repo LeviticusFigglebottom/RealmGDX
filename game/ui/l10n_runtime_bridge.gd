@@ -947,7 +947,7 @@ func build_locale_switcher_panel(
 	var pill_lbl := Label.new()
 	pill_lbl.name = "StatusPillLabel"
 	pill_lbl.theme_type_variation = "SectionLabel"
-	pill_lbl.add_theme_font_size_override("font_size", maxi(11, lbl_px - 1))
+	pill_lbl.add_theme_font_size_override("font_size", maxi(12, lbl_px - 1))
 	pill_lbl.add_theme_color_override("font_color", ink_col)
 	pill_box.add_child(pill_lbl)
 

@@ -1628,7 +1628,7 @@ func _apply_state_to_ui(st: Dictionary) -> void:
 	if _omen_lbl != null:
 		_omen_lbl.text = omen_txt
 		_omen_lbl.add_theme_color_override(&"font_color", Color.html("#f8f3e6"))
-		_omen_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(10.0 * text_scale)), 10, 16))
+		_omen_lbl.add_theme_font_size_override(&"font_size", clampi(int(round(12.0 * text_scale)), 12, 16))
 
 	# Cultural holiday & observances bar
 	var hol: Dictionary = st.get("holiday_tracker", {}) as Dictionary
@@ -1701,7 +1701,7 @@ func _refresh_almanac_drawer(
 		hdr.add_theme_font_size_override(&"font_size", sub_px)
 
 		months_l.add_theme_color_override(&"font_color", muted)
-		months_l.add_theme_font_size_override(&"font_size", maxi(10, sub_px - 1))
+		months_l.add_theme_font_size_override(&"font_size", maxi(12, sub_px - 1))
 
 		var sc_info: Dictionary = season_climates.get(sname, {}) as Dictionary
 		clima_l.text = "Mean %s · %s" % [String(sc_info.get("mean_temp_str", "12.0°C")), String(sc_info.get("dominant_weather", "Clear"))]
