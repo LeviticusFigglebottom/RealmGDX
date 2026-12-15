@@ -48,17 +48,20 @@ void fragment() {
 		float band = floor(across / 4.0);
 		float wide = 1.0 + floor(h21(vec2(band, 11.0)) * 2.99);
 		float in_rope = step(across - band * 4.0, wide - 1.0);
+		// Only about one band in three carries a rope; the rest is dark sheet with a thin pale thread now and then.
+		float roped = step(h21(vec2(band, 7.0)), 0.34);
 		float speed = 5.0 + 3.0 * h21(vec2(band, 3.0));
-		float run = floor((wpos.y * 8.0 + TIME * speed) / 28.0);
+		float run = floor((wpos.y * 8.0 + TIME * speed) / 40.0);
 		float drop = clamp((fall_top_y - wpos.y) / max(fall_top_y - pool_y, 0.1), 0.0, 1.0);    // 0 at the lip, 1 at the pool
-		float white = in_rope * step(mix(0.62, 0.20, drop), h21(vec2(band, run)));
+		float white = roped * in_rope * step(mix(0.55, 0.08, drop), h21(vec2(band, run)));
+		float thread = (1.0 - roped) * step(across - band * 4.0, 0.0) * step(0.62, h21(vec2(band, run + 17.0))) * step(0.3, drop);
 		// Broad darker and lighter panels, metres wide, so the sheet has body.
 		float panel = floor(vnoise(vec2(floor(across / 12.0) * 0.7, 2.0)) * 3.0) / 2.0;
-		vec3 sheet = mix(deep_color, shallow_color, 0.35 + 0.4 * panel) * 1.15;
-		// Whole-voxel flecks ride down the sheet, sparse.
-		float fleck = step(0.95, h21(vec2(across, floor((wpos.y * 8.0 + TIME * (speed + 2.0)) / 3.0))));
+		vec3 sheet = mix(deep_color, shallow_color, 0.25 + 0.35 * panel) * 1.1;
+		// Whole-voxel flecks ride down the sheet, very sparse.
+		float fleck = step(0.985, h21(vec2(across, floor((wpos.y * 8.0 + TIME * (speed + 2.0)) / 3.0))));
 		vec3 spray = vec3(1.0, 0.985, 0.95);        // warm white: the fall faces away from the sun and takes the sky's blue
-		col = mix(sheet, spray * 1.25, max(white, fleck * 0.5));
+		col = mix(sheet, spray * 1.25, max(white, max(fleck, thread) * 0.45));
 		// Foam at the foot: the lowest metre and a half boils white, in two stepped bands with a ragged top.
 		float foot = wpos.y - pool_y;
 		float ragged = floor(h21(vec2(floor(across / 2.0), floor(TIME * 3.0))) * 3.0) / 8.0;
@@ -80,10 +83,10 @@ void fragment() {
 		col *= mix(1.0, 0.78, pool);
 		// Foam sits on the quarter-metre lattice: rafts of several cells, never single flecks.
 		vec2 fc = floor(wpos.xz * 4.0) / 4.0;
-		float blob = vnoise(fc * 0.9 + vec2(TIME * 0.07, -TIME * 0.2)) * 0.7 + vnoise(fc * 2.3 + vec2(-TIME * 0.1, TIME * 0.24)) * 0.3;
+		float blob = vnoise(fc * 0.45 + vec2(TIME * 0.05, -TIME * 0.12)) * 0.75 + vnoise(fc * 1.1 + vec2(-TIME * 0.06, TIME * 0.14)) * 0.25;
 		// Dense only in the first metres from the foot; further out a few rafts drift off and thin away.
 		float c4 = churn * churn * churn * churn;
-		float foam = step(mix(1.02, 0.34, c4) - 0.12 * churn, blob);
+		float foam = step(mix(1.02, 0.46, c4) - 0.08 * churn, blob);
 		col = mix(col, foam_color * mix(0.80, 1.0, blob), foam * mix(0.75, 1.0, c4));
 		alpha = mix(alpha, 0.97, max(foam, pool * 0.5));
 		rough = mix(0.30, 0.6, max(foam, churn));

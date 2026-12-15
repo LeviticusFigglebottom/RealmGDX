@@ -988,6 +988,17 @@ func _build_dressing() -> void:
 			keep_rects.append(Rect2(ec - eh, eh * 2.0))
 		else:
 			keep_clear.append(Vector3(ec.x, ec.y, float(ep[1])))
+	# The walk up to each landmark (14 m towards the crossroads, where the traveller and the x40 shots stand) is
+	# kept clear of trees and thickets, so the landmark is seen and the approach is ground, not a trunk.
+	for lk: String in landscape.landmarks:
+		var lv: Vector3 = landscape.landmarks[lk]
+		var l2 := Vector2(lv.x, lv.z)
+		if l2.length() < 20.0:
+			continue
+		var toward := -l2.normalized()
+		for k in range(1, 8):
+			var cp := l2 + toward * (2.0 * float(k))
+			keep_clear.append(Vector3(cp.x, cp.y, 2.0))
 	stats["sites"] = sites.size()
 	stats["craft_lights"] = light_n
 	# Collision for every craft chunk (also in headless runs: the bridge deck, the jetty, walls to walk round).

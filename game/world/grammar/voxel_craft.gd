@@ -405,11 +405,26 @@ func boundary_piece(kind: String, variant: int) -> Array:
 			var ids2: Array = pal.groups[&"bush"]
 			var ids3: Array = pal.groups[&"fern"]
 			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 2, 5), pal.groups[&"wood"][0])
-			p.vol.fill_box(Vector3i(0, p.gy + 3, 0), Vector3i(7, p.gy + top - 4, 7), ids2[variant % ids2.size()])
-			p.vol.fill_box(Vector3i(0, p.gy + top - 3, 0), Vector3i(7, p.gy + top - 2, 7), ids3[variant % ids3.size()])
-			p.vol.fill_box(Vector3i(1 + variant % 2, p.gy + top - 1, 1), Vector3i(6, p.gy + top, 6 - variant % 2), ids3[(variant + 1) % ids3.size()])
+			# Leaf mass in 2 x 2 x 2 clumps of the bush shades (never one flat colour per piece), a few clumps
+			# knocked out of the faces, and a ragged top of fern clumps at three heights.
+			for cy in range(3, top - 3, 2):
+				for cz in range(0, 8, 2):
+					for cx in range(0, 8, 2):
+						var hv := VoxelVolume.hash3(cx + variant * 13, cy, cz + 300)
+						var shell := cx == 0 or cx == 6 or cz == 0 or cz == 6
+						if shell and hv > 0.84:
+							continue
+						p.vol.fill_box(Vector3i(cx, p.gy + cy, cz), Vector3i(cx + 1, p.gy + mini(cy + 1, top - 4), cz + 1),
+							ids2[int(hv * 97.0) % ids2.size()])
+			for cz2 in range(0, 8, 2):
+				for cx2 in range(0, 8, 2):
+					var ht := VoxelVolume.hash3(cx2 + variant * 7, 77, cz2)
+					var cap := top - 3 + int(ht * 3.0)
+					p.vol.fill_box(Vector3i(cx2, p.gy + top - 4, cz2), Vector3i(cx2 + 1, p.gy + cap, cz2 + 1),
+						ids3[int(ht * 89.0) % ids3.size()])
 			if variant == 1:
-				p.box(&"flower", 3, top + 1, 3, 4, top + 1, 4)
+				var fcap := top - 3 + int(VoxelVolume.hash3(2 + variant * 7, 77, 2) * 3.0)
+				p.box(&"flower", 2, fcap + 1, 2, 3, fcap + 1, 3)
 		"fence_post":
 			p.vol.fill_box(Vector3i(2, p.gy, 2), Vector3i(5, p.gy + 17, 5), pal.groups[&"oak"][0])
 			p.vol.fill_box(Vector3i(0, p.gy + 7, 3), Vector3i(7, p.gy + 8, 4), pal.groups[&"plank"][0])
