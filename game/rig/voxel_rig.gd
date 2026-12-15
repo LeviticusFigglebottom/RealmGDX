@@ -39,11 +39,6 @@ const FIST_DROP := 1.5
 ## Shield mount on the left forearm, from the elbow joint (voxels): the middle of the forearm's outer face.
 const SHIELD_MOUNT := Vector3(1.0, -1.0, 0.0)
 
-## `display.legacy_gear` (OVERHAUL_PREWORK): true draws the old way (15 limb meshes with the caller's
-## materials, Craft_* overlays, smooth weapons, the stretched hero). Read by RigParts, VoxelGear and the
-## valley's player spawn too. Removed with the old code once the Gear gates pass.
-static var legacy_gear := false
-
 var bones := {}          # bone -> Node3D
 var rest := {}           # bone -> rest local position (metres)
 var meshes := {}         # bone -> MeshInstance3D (hidden per-bone source mesh; see "Drawing" above)
@@ -90,10 +85,7 @@ func build(d: Dictionary, mat: Material, glow: Material) -> void:
 			var mi := MeshInstance3D.new()
 			mi.name = "Mesh"
 			mi.mesh = v.build_mesh(Vector2i.ZERO, Vector2i(sz.x, sz.z), S, p.offset)
-			mi.visible = legacy_gear
-			if legacy_gear:
-				for i in mi.mesh.get_surface_count():
-					mi.set_surface_override_material(i, glow if mi.mesh.surface_get_name(i) == "glow" else mat)
+			mi.visible = false               # a source for the bake and a box for tools; never drawn
 			n.add_child(mi)
 			meshes[b] = mi
 	var fist_grip: bool = d.get("archetype", &"villager") == &"villager" and bind.is_empty()
@@ -134,8 +126,6 @@ func _rebake() -> void:
 			remove_child(sk)
 			sk.free()
 	skins.clear()
-	if legacy_gear:
-		return
 	if not _skeleton.is_valid():
 		_skeleton = RenderingServer.skeleton_create()
 		RenderingServer.skeleton_allocate_data(_skeleton, RigParts.BONES.size())

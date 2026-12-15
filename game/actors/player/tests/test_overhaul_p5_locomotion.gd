@@ -503,7 +503,9 @@ func _test_animator_footsteps_and_stances() -> void:
 		a2.ready = true
 		a2.set_weapon_stance(ws)
 		var pose := {}
-		for _f in 32:
+		# A side-on guard turns the hips only while standing; that turn moves to the torso as the gait
+		# comes in (RigAnimator._stance), so let the gait settle fully before comparing the legs.
+		for _f in 126:
 			pose = a2.evaluate(DT)
 		# Snapshot upper-body signature
 		var uvec: Array[Vector3] = []
@@ -545,50 +547,73 @@ func _test_animator_footsteps_and_stances() -> void:
 
 
 # ==============================================================================
-# P5-05: RigParts sculpted medieval craft & OrganicPropMaterials PBR shading
+# P5-05: the single-draw voxel rig (the retired Craft_* overlays must stay gone)
 # ==============================================================================
 
 func _test_rig_parts_pbr_craft() -> void:
-	print("\n=== P5-05: RigParts Sculpted Proportions, Beveled Craft & PBR Materials ===")
+	print("\n=== P5-05: Single-Draw Voxel Rig, No Craft Overlays, Voxel Armour Kits ===")
 	var world := Node3D.new()
 	root.add_child(world)
 	_make_box_body(world, Vector3(0.0, -0.5, 0.0), Vector3(20.0, 1.0, 20.0))
 	await _frames(2)
 
 	var a := _make_actor(world, Vector3(0.0, 0.05, 0.0), 0.0, 5501)
+	# The overhaul retired the smooth Craft_* overlays (VOXEL_GEAR_SPEC 3, G-1): a character is ONE baked
+	# voxel mesh on ONE shared material at scale 1.0, and clothing and armour are voxels inside it. This gate
+	# used to assert the overlays existed; it now asserts they cannot come back.
 	var craft_meshes := RigParts.get_craft_meshes(a.rig)
-	var pbr_count := 0
-	var names_found := {}
-	for mi: MeshInstance3D in craft_meshes:
-		names_found[mi.name] = true
-		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var sm := mi.get_surface_override_material(0)
-			if sm is ShaderMaterial and (sm as ShaderMaterial).shader != null:
-				if (sm as ShaderMaterial).shader.resource_path.ends_with("pbr_surface_triplanar.gdshader"):
-					pbr_count += 1
-	var has_all_pieces := (
-		names_found.has("Craft_PauldronR") and names_found.has("Craft_PauldronL")
-		and names_found.has("Craft_Surcoat") and names_found.has("Craft_Belt")
-		and names_found.has("Craft_CloakCollar") and names_found.has("Craft_Greave_R")
-		and names_found.has("Craft_BootCap_R") and names_found.has("Craft_HelmVisor")
-	)
+	var craft_named := 0
+	var drawn := 0
+	var stack: Array[Node] = [a.rig]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if String(n.name).begins_with(RigParts.CRAFT_PREFIX):
+			craft_named += 1
+		if n is MeshInstance3D and (n as MeshInstance3D).visible and (n as MeshInstance3D).mesh != null \
+				and not (a.weapon != null and (n == a.weapon or a.weapon.is_ancestor_of(n))):
+			drawn += 1      # every mesh of the body that can draw (held gear is its own draw)
+		stack.append_array(n.get_children(true))   # the skin is an internal child of the rig
+	var one_skin := a.rig.skins.size() == 1 and drawn == 1 \
+		and (a.rig.skins[0] as MeshInstance3D).mesh.get_surface_count() == 1 \
+		and (a.rig.skins[0] as MeshInstance3D).mesh.surface_get_material(0) == RigBake.material()
+	var proxies_hidden := true
+	for b: StringName in a.rig.meshes:
+		if (a.rig.meshes[b] as MeshInstance3D).visible:
+			proxies_hidden = false
 
-	# Attach PlayerController and confirm upper-body craft meshes move to FP_HIDE_LAYER
+	# The dressed hero: every armour kit builds on the same 15 bones and adds voxels to the body.
+	var plain_tris := RigBake.triangle_count((a.rig.skins[0] as MeshInstance3D).mesh)
+	var kits_ok := true
+	var kit_tris := {}
+	for kit: String in GearLayers.KITS:
+		var hero := VoxelRig.new()
+		world.add_child(hero)
+		hero.build(GearLayers.hero_desc(kit), null, null)
+		var tris := RigBake.triangle_count((hero.skins[0] as MeshInstance3D).mesh) if hero.skins.size() == 1 else 0
+		kit_tris[kit] = tris
+		if hero.skins.size() != 1 or hero.bones.size() != 15 or tris <= plain_tris or hero.scale != Vector3.ONE:
+			kits_ok = false
+		world.remove_child(hero)
+		hero.free()
+
+	# Attach PlayerController: the upper body moves to FP_HIDE_LAYER as a second skin (still no overlays)
 	var pc := PlayerController.new()
 	pc.hosted = true
 	world.add_child(pc)
 	pc.attach(a, null, 0)
-	var head_craft_hidden := false
-	for ch in (a.rig.bones[&"head"] as Node3D).get_children():
-		if ch is MeshInstance3D and String(ch.name) == "Craft_HelmVisor":
-			head_craft_hidden = (ch as MeshInstance3D).layers == PlayerController.FP_HIDE_LAYER
+	var head_craft_hidden := a.rig.skins.size() == 2
+	var layers_seen := {}
+	for sk: MeshInstance3D in a.rig.skins:
+		layers_seen[sk.layers] = true
+	head_craft_hidden = head_craft_hidden and layers_seen.has(PlayerController.FP_HIDE_LAYER)
 
 	_gate("P5-05A",
-		has_all_pieces and pbr_count == craft_meshes.size() and craft_meshes.size() >= 10
+		craft_meshes.is_empty() and craft_named == 0 and one_skin and proxies_hidden and kits_ok
+		and a.rig.scale == Vector3.ONE
 		and a.rig.bones.size() == 15 and a.rig.meshes.size() == 15 and head_craft_hidden,
-		"RigParts attaches beveled medieval armor/garment craft with triplanar PBR & 1st-person layer hygiene",
-		"craft=%d pbr=%d bones=%d meshes=%d fp_hidden=%s" % [
-			craft_meshes.size(), pbr_count, a.rig.bones.size(), a.rig.meshes.size(), str(head_craft_hidden)
+		"Rig is one baked voxel mesh on the shared rig material at scale 1.0: no Craft_* overlays, armour kits are voxels, 1st-person layer hygiene",
+		"craft=%d craft_named=%d skins_drawn=%d bones=%d meshes=%d kits=%s (plain %d tris) fp_hidden=%s" % [
+			craft_meshes.size(), craft_named, drawn, a.rig.bones.size(), a.rig.meshes.size(), kit_tris, plain_tris, str(head_craft_hidden)
 		])
 
 	world.queue_free()

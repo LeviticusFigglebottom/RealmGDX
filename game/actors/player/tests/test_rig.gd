@@ -763,6 +763,12 @@ func t_death_respawn() -> void:
 	d.respawn_time = 2.0
 	var tries := 0
 	while not d.is_down() and tries < 6:
+		# A heavy knocks the dummy back about 0.7 m. The voxel Dane axe reaches about 1.3 m (the smooth one
+		# it replaced reached 1.9 m and could strike again from where it stood), so close the distance first.
+		if p.global_position.distance_to(d.global_position) > 1.2:
+			p.global_position = d.global_position + Vector3(0, 0, 1.15)
+			p.velocity = Vector3.ZERO
+			await _frames(4)
 		await _click(30)
 		await _frames(70)
 		tries += 1

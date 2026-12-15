@@ -191,12 +191,6 @@ func evaluate(dt: float) -> Dictionary:
 		var lead_deg := rad_to_deg(torso_lead_rad) * free_w
 		_add(p, &"torso", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_torso", 0.35), lead_deg, bank_deg))
 		_add(p, &"head", Vector3(-rad_to_deg(aim_pitch) * style.t(&"aim_head", 0.65), clampf(-yaw_rate * 4.0 + lead_deg * 0.45, -24.0, 24.0), -bank_deg * 0.45))
-		if fp and family != &"" and sit_w < 0.5 and VoxelRig.legacy_gear:
-			var lift := style.t(&"fp_arm_raise", -14.0)
-			_add(p, &"upper_arm_r", Vector3(lift, 0, 0))
-			_add(p, &"lower_arm_r", Vector3(style.t(&"fp_forearm", -12.0), 0, 0))
-			if family == &"blade":
-				_add(p, &"upper_arm_l", Vector3(lift * 0.6, 0, 0))
 	# Hit reaction: the chest and head are knocked along the blow, then spring back.
 	hit = hit * exp(-style.t(&"hit_decay", 7.0) * dt)
 	var amp := style.t(&"hit_amp", 24.0)
@@ -344,113 +338,6 @@ func _base(dt: float) -> Dictionary:
 
 # ---------- 2-3. stance, weapon-family upper-body split, clips, block ----------
 
-## Procedural upper-body stance poses for all 8 Phase 5/6 weapon families.
-## Strictly modifies UPPER bones so lower-body walking/sprinting gait stays fluid underneath.
-func _legacy_family_pose(ws: StringName) -> Dictionary:
-	var carry_scale := 1.0 if ready else 0.55
-	match ws:
-		&"blade_1h":
-			if not ready:
-				return {
-					&"torso": Vector3(0.0, -4.0, 0.0),
-					&"upper_arm_r": Vector3(-8.0, 0.0, -6.0),
-					&"lower_arm_r": Vector3(-25.0, 0.0, 0.0),
-					&"hand_r": Vector3(70.0, 0.0, 0.0),
-					&"upper_arm_l": Vector3(-10.0, 0.0, 8.0),
-					&"lower_arm_l": Vector3(-28.0, 0.0, 0.0),
-				}
-			return {
-				&"torso": Vector3(0.0, -8.0, 0.0),
-				&"head": Vector3(0.0, 8.0, 0.0),
-				&"upper_arm_r": Vector3(-30.0, 0.0, -8.0),
-				&"lower_arm_r": Vector3(-60.0, 0.0, 0.0),
-				&"hand_r": Vector3(15.0, 0.0, 0.0),
-				&"upper_arm_l": Vector3(-14.0, 0.0, 10.0),
-				&"lower_arm_l": Vector3(-36.0, 0.0, 0.0),
-			}
-		&"blade_2h":
-			return {
-				&"torso": Vector3(2.0, -16.0 * carry_scale, 0.0),
-				&"head": Vector3(-2.0, 14.0 * carry_scale, 0.0),
-				&"upper_arm_r": Vector3(lerpf(-28.0, -58.0, carry_scale), 22.0, -14.0),
-				&"lower_arm_r": Vector3(-68.0, 0.0, 0.0),
-				&"hand_r": Vector3(12.0, 24.0, 0.0),
-				&"upper_arm_l": Vector3(lerpf(-24.0, -52.0, carry_scale), -32.0, 10.0),
-				&"lower_arm_l": Vector3(-72.0, 0.0, 0.0),
-				&"hand_l": Vector3(10.0, -22.0, 0.0),
-			}
-		&"heavy_2h":
-			return {
-				&"torso": Vector3(7.0, -20.0 * carry_scale, 0.0),
-				&"head": Vector3(-5.0, 18.0 * carry_scale, 0.0),
-				&"upper_arm_r": Vector3(-32.0, 42.0, -8.0),
-				&"lower_arm_r": Vector3(-54.0, 0.0, 0.0),
-				&"hand_r": Vector3(6.0, 42.0, 0.0),
-				&"upper_arm_l": Vector3(-36.0, -24.0, 14.0),
-				&"lower_arm_l": Vector3(-46.0, 0.0, 0.0),
-				&"hand_l": Vector3(0.0, -18.0, 0.0),
-			}
-		&"polearm":
-			return {
-				&"torso": Vector3(4.0, -26.0 * carry_scale, 0.0),
-				&"head": Vector3(-2.0, 24.0 * carry_scale, 0.0),
-				&"upper_arm_r": Vector3(22.0, -10.0, -16.0),
-				&"lower_arm_r": Vector3(-82.0, 0.0, 0.0),
-				&"hand_r": Vector3(68.0, 0.0, 0.0),
-				&"upper_arm_l": Vector3(-64.0, -14.0, 10.0),
-				&"lower_arm_l": Vector3(-32.0, 0.0, 0.0),
-				&"hand_l": Vector3(20.0, -12.0, 0.0),
-			}
-		&"dagger":
-			return {
-				&"torso": Vector3(11.0, -14.0 * carry_scale, 0.0),
-				&"head": Vector3(-9.0, 12.0 * carry_scale, 0.0),
-				&"upper_arm_r": Vector3(-16.0, 18.0, -18.0),
-				&"lower_arm_r": Vector3(-98.0, 0.0, 0.0),
-				&"hand_r": Vector3(-24.0, 14.0, 0.0),
-				&"upper_arm_l": Vector3(-44.0, -26.0, 16.0),
-				&"lower_arm_l": Vector3(-88.0, 0.0, 0.0),
-				&"hand_l": Vector3(-12.0, -16.0, 0.0),
-			}
-		&"bow_draw":
-			var dw := clampf(bow_draw_weight if bow_draw_weight > 0.01 else 0.85, 0.0, 1.0)
-			var twist := 0.65 + 0.35 * dw
-			return {
-				&"torso": Vector3(0.0, 42.0 * twist, 0.0),
-				&"head": Vector3(-2.0, -38.0 * twist, 0.0),
-				&"upper_arm_l": Vector3(-86.0, -36.0, 8.0),
-				&"lower_arm_l": Vector3(-8.0, 0.0, 0.0),
-				&"hand_l": Vector3(0.0, 0.0, 0.0),
-				&"upper_arm_r": Vector3(lerpf(-52.0, -78.0, dw), lerpf(-22.0, -56.0, dw), lerpf(-16.0, -32.0, dw)),
-				&"lower_arm_r": Vector3(lerpf(-65.0, -118.0, dw), 0.0, 0.0),
-				&"hand_r": Vector3(0.0, -18.0, 0.0),
-			}
-		&"staff_channel":
-			var hover := sin(t * 2.4) * 3.5
-			return {
-				&"torso": Vector3(-4.0, -8.0, 0.0),
-				&"head": Vector3(2.0, 8.0, 0.0),
-				&"upper_arm_r": Vector3(-66.0, -10.0, -20.0),
-				&"lower_arm_r": Vector3(-38.0, 0.0, 0.0),
-				&"hand_r": Vector3(-16.0, 0.0, 0.0),
-				&"upper_arm_l": Vector3(-72.0 + hover, -12.0, 18.0),
-				&"lower_arm_l": Vector3(-48.0 - hover * 0.6, 0.0, 0.0),
-				&"hand_l": Vector3(-34.0, 0.0, 0.0),
-			}
-		&"shield_guard":
-			return {
-				&"torso": Vector3(8.0, 18.0, 0.0),
-				&"head": Vector3(-6.0, -16.0, 0.0),
-				&"upper_arm_l": Vector3(-64.0, -38.0, 12.0),
-				&"lower_arm_l": Vector3(-82.0, 0.0, 0.0),
-				&"hand_l": Vector3(0.0, -48.0, 0.0),
-				&"upper_arm_r": Vector3(-38.0, -18.0, -20.0),
-				&"lower_arm_r": Vector3(-76.0, 0.0, 0.0),
-				&"hand_r": Vector3(26.0, 0.0, 0.0),
-			}
-	return {}
-
-
 ## The weapon stance right now as blendable targets (RigPoseKit.canon form): rest and ready by ready_w, the
 ## bow's draw, block on top by block_w. Authored in RigStances.
 func _stance_spec(ws: StringName) -> Dictionary:
@@ -468,9 +355,6 @@ func _weapon_family_pose(ws: StringName) -> Dictionary:
 
 
 func _stance(p: Dictionary, dt: float) -> void:
-	if VoxelRig.legacy_gear:
-		_legacy_stance(p, dt)
-		return
 	if sit_w > 0.5:
 		return
 	var ws := get_effective_weapon_stance()
@@ -542,54 +426,6 @@ func _stance(p: Dictionary, dt: float) -> void:
 				_add(p, b, (sp[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0) * (1.0 - sit_w))
 
 
-func _legacy_stance(p: Dictionary, dt: float) -> void:
-	if sit_w > 0.5:
-		return
-	var ws := get_effective_weapon_stance()
-	var use_explicit_ws := (weapon_stance != &"" and weapon_stance in WEAPON_STANCES) or shield_raised or (ws != &"" and not family in [&"", &"blade", &"heavy"])
-	if use_explicit_ws:
-		if ws != _last_weapon_stance:
-			_ws_xfrom = _last.duplicate() if dt > 0.0 else {}
-			_ws_xfade = 1.0 if (dt > 0.0 and not _ws_xfrom.is_empty()) else 0.0
-			_last_weapon_stance = ws
-		var wsp := _legacy_family_pose(ws)
-		# Keep subtle gait carry-through (12%) in shoulders while walking so upper body stays alive.
-		var overlay_w := (1.0 - sit_w) * (0.88 if gait_w > 0.25 else 1.0)
-		_overlay_upper(p, wsp, overlay_w)
-		if _ws_xfade > 0.0 and dt > 0.0:
-			_ws_xfade = maxf(0.0, _ws_xfade - dt / 0.14)
-			var xk := _ws_xfade * _ws_xfade
-			for b: StringName in UPPER:
-				if _ws_xfrom.has(b):
-					p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(_ws_xfrom[b], xk)
-	else:
-		_last_weapon_stance = ws
-		_ws_xfade = 0.0
-		if family == &"":
-			return
-		var st := style.pose(StringName("%s_%s" % [family, &"ready" if ready else &"carry"]))
-		if fp and ready and style.poses.has(StringName("%s_ready_fp" % family)):
-			st = style.pose(StringName("%s_ready_fp" % family))
-		var overlay_w := (1.0 - sit_w) * (0.88 if (gait_w > 0.25 and not fp and (fsm == null or not fsm.is_attack())) else 1.0)
-		_overlay(p, st, overlay_w)
-	# Stance silhouettes: additive, blended toward the current stance over the switch time.
-	for sid: StringName in [&"guard", &"flow", &"press"]:
-		var target := 1.0 if stance == sid and ready else 0.0
-		var w := lerpf(float(stance_w.get(sid, 0.0)), target, 1.0 - exp(-10.0 * dt))
-		stance_w[sid] = w
-		if w > 0.001:
-			var sp := style.pose(StringName("stance_%s" % sid))
-			for b in sp:
-				_add(p, b, (sp[b] as Vector3) * w * (S if b == &"hips_offset" else 1.0) * (1.0 - sit_w))
-	var blocking := fsm != null and fsm.state == ActionFSM.State.BLOCK
-	block_w = lerpf(block_w, 1.0 if blocking else 0.0, 1.0 - exp(-22.0 * dt))
-	if block_w > 0.001:
-		var blk_pose := _legacy_family_pose(&"shield_guard") if use_explicit_ws else style.pose(StringName("%s_block" % family))
-		if blk_pose.is_empty():
-			blk_pose = _legacy_family_pose(&"shield_guard")
-		_overlay_upper(p, blk_pose, block_w)
-
-
 func _clip_layer(p: Dictionary, dt: float) -> void:
 	var name := fsm.clip if fsm else &""
 	if name != _last_clip:
@@ -624,7 +460,7 @@ func _sample(c: Dictionary, ct: float) -> Dictionary:
 	var keys: Array = c.keys
 	if keys.is_empty():
 		return {}
-	if not VoxelRig.legacy_gear and not _stance_arms.is_empty() and keys.size() > 1 and not RigStances.attack_spec(keys[1][1]).is_empty():
+	if not _stance_arms.is_empty() and keys.size() > 1 and not RigStances.attack_spec(keys[1][1]).is_empty():
 		return _sample_targets(keys, ct)
 	if ct <= float(keys[0][0]):
 		return _key_pose(keys[0][1])
@@ -656,8 +492,30 @@ func _sample_targets(keys: Array, ct: float) -> Dictionary:
 				f = f * f * (3.0 - 2.0 * f)
 				sp = RigPoseKit.mix(_key_spec(a[1]), _key_spec(b[1]), f)
 				break
+	sp = _aim_low(sp)
 	var out := RigPoseKit.pose(sp)
 	out.erase(&"gear_ik")
+	return out
+
+
+## A one-handed cut follows the eyes down: looking at the feet swings the arc about the shoulder toward
+## them (the torso's own aim lean carries the rest), so a low cut lands low. Two-handed swings are left
+## alone: their arc lives on the hips.
+func _aim_low(sp: Dictionary) -> Dictionary:
+	if aim_pitch > -0.12 or not sp.has("r") or _last_weapon_stance in TWO_HAND_STANCES:
+		return sp
+	var r: Dictionary = sp["r"]
+	if not (r.has("fist") and r.has("pole") and r.has("shoulder")):
+		r = RigPoseKit.arm(-1, r).canon
+	var rot := Basis(Vector3.RIGHT, clampf(-aim_pitch * 0.22, 0.0, 0.35))
+	var sh := Vector3(-RigPoseKit.SHOULDER.x, RigPoseKit.SHOULDER.y, RigPoseKit.SHOULDER.z)
+	var low := r.duplicate()
+	low.fist = sh + rot * ((r.fist as Vector3) - sh)
+	for k: String in ["fwd", "up", "pole", "out"]:
+		if low.has(k):
+			low[k] = rot * (r[k] as Vector3)
+	var out := sp.duplicate()
+	out["r"] = low
 	return out
 
 
@@ -820,20 +678,6 @@ func _overlay(p: Dictionary, pose: Dictionary, w: float) -> void:
 			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, w)
 		elif b == &"hips_offset":
 			_add(p, b, v * S * w)
-		else:
-			_add(p, b, v * w)
-
-
-## Strictly upper-body overlay (UPPER bones only) — guarantees zero mutation of lower-body gait bones.
-func _overlay_upper(p: Dictionary, pose: Dictionary, w: float) -> void:
-	if w <= 0.0001:
-		return
-	for b in pose:
-		if not (b in UPPER):
-			continue
-		var v: Vector3 = pose[b]
-		if b in ARMS:
-			p[b] = (p.get(b, Vector3.ZERO) as Vector3).lerp(v, w)
 		else:
 			_add(p, b, v * w)
 

@@ -12,8 +12,8 @@ render_mode diffuse_lambert, specular_schlick_ggx;
 
 uniform float glow_energy = 1.7;
 instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
-uniform float metal_rough = 0.42;
-uniform float metal_spec = 0.85;
+uniform float metal_rough = 0.62;
+uniform float metal_spec = 0.32;
 
 const float KIND_METAL = 4.0;
 const float KIND_GLASS = 5.0;

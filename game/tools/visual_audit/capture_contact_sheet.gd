@@ -4,6 +4,10 @@ extends SceneTree
 ## shot, part and resolution, named as `python tools/visual_audit/contact_sheet.py list` prints them.
 ## Run (never headless):
 ##   godot --path game --script res://tools/visual_audit/capture_contact_sheet.gd -- out=<dir> [only=03,07] [res=1920x1080]
+## Gear turnarounds (8 angles of one figure tiled into one 1920x1080 sheet, native pixels), instead of the shots:
+##   ... -- out=<dir> turn=hero:arming_sword+heater_shield,hero:great_dane_axe,villager,patron,bandit [armour=soldier]
+##   hero:<archetype>[+<shield>] is the player; villager and bandit are the nearest live ones; patron is an inn
+##   patron's rig stood in the valley (patrons live in the inn bubble, which the valley does not load).
 ## Nothing here stages a diorama: every shot is the scene a player gets, with the player moved and the clock set.
 
 const RES_ALL: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1280, 720)]
@@ -21,6 +25,7 @@ var _hour := -1
 var _cam_local := Transform3D.IDENTITY
 var _cam_local_saved := false
 var _extras := false
+var _turn: Array[String] = []
 
 
 func _initialize() -> void:
@@ -32,6 +37,11 @@ func _initialize() -> void:
 				_only.append(s)
 		elif a == "extras=1":
 			_extras = true
+		elif a.begins_with("turn="):
+			for s in a.substr(5).split(",", false):
+				_turn.append(s)
+		elif a.begins_with("armour="):
+			GearLayers.set_kit_for_slot(0, StringName(a.substr(7)))
 		elif a.begins_with("res="):
 			for s in a.substr(4).split(",", false):
 				var p := s.split("x")
@@ -95,7 +105,7 @@ func _run() -> void:
 		ProjectSettings.get_setting("rendering/renderer/rendering_method")])
 	var resolutions: Array[Vector2i] = RES_ALL if _res_filter.is_empty() else _res_filter
 	# Shot 01: the title screen, alone, as it first appears.
-	var do_title := _only.is_empty() or "01" in _only
+	var do_title := (_only.is_empty() and _turn.is_empty()) or "01" in _only
 	if do_title:
 		var menu: Node = (load("res://scenes/menu/main_menu.tscn") as PackedScene).instantiate()
 		root.add_child(menu)
@@ -127,6 +137,11 @@ func _run() -> void:
 	_note("quality for the sheet: %s" % str(q.call("get_current_preset_name")))
 	await _frames(10)
 
+	if not _turn.is_empty():
+		await _set_res(Vector2i(1920, 1080))
+		await _turnarounds()
+		_finish()
+		return
 	for res: Vector2i in resolutions:
 		await _set_res(res)
 		await _valley_shots()
@@ -482,3 +497,84 @@ func _extra_shots() -> void:
 	await _set_hour(0)
 	await _place(0.0, 7.0, Vector2(0.0, -6.0))
 	await _save("x60_square_midnight")
+
+
+# ---------------------------------------------------------------- gear turnarounds (turn=...)
+
+## Camera `dist` metres from `node`'s chest, `angle` radians round from its front (yaw `front`).
+func _orbit_node(node: Node3D, front: float, angle: float, dist: float, height: float, look_height: float) -> void:
+	var pc: Variant = _pc()
+	var cam := pc.get("cam") as Camera3D
+	if not _cam_local_saved:
+		_cam_local = cam.transform
+		_cam_local_saved = true
+	pc.set("camera_override", true)
+	var fwd := Vector3(sin(front + angle), 0.0, cos(front + angle))
+	var eye := node.global_position + fwd * dist + Vector3(0, height, 0)
+	cam.global_transform = Transform3D(Basis.IDENTITY, eye).looking_at(node.global_position + Vector3(0, look_height, 0), Vector3.UP)
+	cam.make_current()
+	await _frames(5)
+
+
+## Eight views of `node`, 45 degrees apart starting at its front, tiled 4 x 2 at native pixels and saved.
+func _turn_sheet(name: String, node: Node3D, front: float) -> void:
+	var sheet := Image.create(1920, 1080, false, Image.FORMAT_RGB8)
+	for i in 8:
+		await _orbit_node(node, front, float(i) * PI * 0.25, 3.1, 1.0, 0.86)
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		await RenderingServer.frame_post_draw
+		var img := root.get_texture().get_image()
+		img.convert(Image.FORMAT_RGB8)
+		var sz := img.get_size()
+		sheet.blit_rect(img, Rect2i((sz.x - 480) / 2, (sz.y - 540) / 2, 480, 540), Vector2i((i % 4) * 480, (i / 4) * 540))
+	var path := "%s/%s_1920x1080.png" % [_out, name]
+	var err := sheet.save_png(path)
+	_note("%s %s" % ["saved" if err == OK else "FAILED", path])
+
+
+func _turnarounds() -> void:
+	await _set_hour(12)
+	await _place(6.0, -0.4, Vector2(20.0, -1.3))   # where shots 04-06 stand
+	var hud: Variant = _lv.get("hud_orchestrator")
+	for spec: String in _turn:
+		if spec.begins_with("hero:"):
+			var kit := spec.substr(5).split("+")
+			await _equip(1, kit[0], kit[1] if kit.size() > 1 else "")
+			await _seconds(0.6)
+			var a := _actor()
+			await _turn_sheet("turn_hero_" + spec.substr(5).replace("+", "_"), a, float(a.get("face_yaw")))
+		elif spec == "villager":
+			var best: Node3D = null
+			for v: Dictionary in _world().get("villagers"):
+				var r := v.get("rig") as Node3D
+				if r != null and (best == null or r.global_position.distance_to(_actor().global_position) < best.global_position.distance_to(_actor().global_position)):
+					best = r
+			if best != null:
+				await _turn_sheet("turn_villager", best, best.rotation.y)
+			else:
+				_note("WARNING turn: no villager found")
+		elif spec == "patron":
+			var rig := VoxelRig.new()
+			var look := NpcLook.from_reference_patron(NpcLook.patron_recipes()[2][0])
+			look.recipe[&"pose"] = &"stand"
+			rig.build(RigParts.patron(look), StandardMaterial3D.new(), StandardMaterial3D.new())
+			var at := _actor().global_position + Vector3(2.5, 0.0, 2.5)
+			at.y = float(_world().call("ground_y_at", at.x, at.z))
+			(_world() as Node).add_child(rig)
+			rig.global_position = at
+			await _seconds(0.4)
+			await _turn_sheet("turn_patron", rig, 0.0)
+			rig.queue_free()
+		elif spec == "bandit":
+			var ca: Dictionary = _world().call("get_combat_anchors")
+			var camp: Dictionary = ca.get("watchtower_bandit_camp", {})
+			var c: Vector3 = camp.get("center", Vector3(-42, 20.6, 172))
+			await _place(c.x + 16.0, c.z - 16.0, Vector2(c.x, c.z))
+			var e := _nearest_enemy("bandit")
+			var br := e.get("rig") as Node3D
+			if br != null:
+				await _turn_sheet("turn_bandit", br, br.rotation.y)
+			else:
+				_note("WARNING turn: no bandit rig found")
+	if hud == null:
+		_note("turn: no hud orchestrator")
