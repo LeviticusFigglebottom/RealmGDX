@@ -364,6 +364,10 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 			if fp.distance_to(target) > 0.05:
 				a.target_yaw = atan2(fp.x - target.x, fp.y - target.y)
 				a.face_yaw_set = true
+		if a.slot_key == "" and cnt2 > 1:
+			# Every spot is taken (four stall keepers, three stalls): work beside the one claimed, not inside them.
+			var fw := Vector2(sin(a.target_yaw), cos(a.target_yaw)) if a.face_yaw_set else Vector2(0.0, 1.0)
+			target += Vector2(fw.y, -fw.x) * 0.9
 	a.target = target
 	if snap:
 		a.pos = places.ground(target)

@@ -307,12 +307,27 @@ func _run() -> void:
 		await _shoot_activity("smith_hammering", 4.2, 1.6, "forge_0930_smith_at_the_anvil", 0.9)
 
 	if _want("market"):
-		await _place(-3.0, 9.0, Vector2(17.0, -4.0))
+		# World's three stalls round the market cross; a keeper behind each counter.
+		var mc := P.zone_origin("market")
+		await _place(mc.x + 16.0, mc.y + 12.0, mc)
 		await _set_hour(10.0)
-		await _free_cam(_g(0.0, 5.0, 3.6), _g(17.0, -3.5, 1.0), 62.0)
+		await _free_cam(_g(mc.x + 15.0, mc.y + 11.0, 4.2), _g(mc.x + 1.0, mc.y - 1.0, 0.8), 60.0)
 		await _seconds(1.0)
 		await _save("market_1000_stalls_open")
-		await _shoot_activity("stall_front", 4.5, 1.6, "market_1000_vendor_calling", 0.3)
+		# One keeper from the customer's side of the counter.
+		var keeper: ValleyResidents.Agent = null
+		for a: ValleyResidents.Agent in d.residents.agents:
+			if a.activity == "stall_front" and a.phase == ValleyResidents.PH_AT and a.rig != null:
+				keeper = a
+				break
+		if keeper != null:
+			var kf := Vector3(sin(keeper.target_yaw), 0.0, cos(keeper.target_yaw))
+			var hp5 := keeper.pos + kf * 9.0
+			_world().call("teleport_player", _actor(), _g(hp5.x, hp5.z, 0.4))
+			await _seconds(1.2)
+			await _clear_cam(keeper.pos, 1.7, 3.4, 1.0, kf.rotated(Vector3.UP, 0.35), 50.0, [keeper.rig], 0.02, 0.3)
+			await _save("market_1000_vendor_calling")
+			_note("keeper: %s at %s" % [keeper.speaker, str(Vector2(keeper.pos.x, keeper.pos.z))])
 
 	if _want("inn"):
 		var inn := P.zone_origin("inn_tables")
