@@ -33,8 +33,6 @@ const _PropMats := preload("res://world/foliage/organic_prop_materials.gd")
 const AI_TICK_RADIUS_M := 95.0
 const BANDIT_AGGRO_RADIUS_M := 22.0
 const WOLF_AGGRO_RADIUS_M := 18.0
-const STAG_SPRINT_FLEE_RADIUS_M := 16.0
-const STAG_WALK_FLEE_RADIUS_M := 9.0
 const SPAR_YIELD_HP_RATIO := 0.15
 const HIT_COLLIDER_LAYER := 1 | (1 << 4)
 const MAX_ACTIVE_ENEMY_ARROWS := 12
@@ -98,6 +96,20 @@ var _last_hit_target_id: String = ""
 var _last_hit_event: Dictionary = {}
 var _torn_down: bool = false
 
+## AI track: enemy rules from data/ai/combat_enemies.json (game/ai/combat_brain.gd).
+var _brain: CombatBrain = null
+var _tokens: CombatBrain.TokenPool = null        # the bandits' and Ser Aldric's pool for the local target
+var _wolf_tokens: CombatBrain.TokenPool = null   # one lunge at a time for the pack
+var _bandit_home := Vector3.ZERO
+var _wolf_home := Vector3.ZERO
+var _wolf_front_angle := 0.0
+## Set by the AiDirector from the player's RigActor each tick: sneak, walk, run or sprint ("" = use the sprint flag).
+var player_gait := ""
+var _stag_flee_m: Dictionary = {"sneak": 6.0, "walk": 11.0, "run": 14.0, "sprint": 22.0}
+## Shortest wind-up any enemy has actually played, and the most enemies seen in wind-up or active at once (tests).
+var min_windup_played_s := INF
+var peak_simultaneous_swings := 0
+
 
 func _exit_tree() -> void:
 	prepare_for_teardown()
@@ -122,6 +134,14 @@ func build_encounters(world: ValleyWorld, p_seed: int = 1, build_visuals: bool =
 	_armory_tier_idx = 0
 	_last_hit_target_id = ""
 	_last_hit_event.clear()
+	_brain = CombatBrain.new(p_seed)
+	for an_v: Variant in (AiData.load_doc("wildlife").get("animals", []) as Array):
+		if String((an_v as Dictionary).get("id", "")) == "red_deer":
+			_stag_flee_m = (an_v as Dictionary)["flee_m"] as Dictionary
+	_tokens = _brain.new_token_pool("normal")
+	_wolf_tokens = _brain.new_token_pool("normal")
+	min_windup_played_s = INF
+	peak_simultaneous_swings = 0
 
 	_init_shared_resources()
 
@@ -166,8 +186,8 @@ func prepare_for_teardown() -> void:
 
 	# Release any active enemy projectiles cleanly (and drop from lodged pool).
 	for arr_rec: Dictionary in _enemy_arrows:
-		var proj: RangedArrowProjectile = arr_rec.get("node", null) as RangedArrowProjectile
-		if proj != null and is_instance_valid(proj):
+		var proj := _live_arrow(arr_rec)
+		if proj != null:
 			if proj.get_parent() != null:
 				proj.get_parent().remove_child(proj)
 			proj.free()
@@ -199,6 +219,9 @@ func prepare_for_teardown() -> void:
 	_loot_drops.clear()
 	_targets_by_id.clear()
 	_world = null
+	_brain = null
+	_tokens = null
+	_wolf_tokens = null
 	_npc_mat = null
 	_npc_glow = null
 	_wildlife_mat = null
@@ -437,6 +460,7 @@ func _build_bandit_outpost(anchor: Dictionary) -> void:
 	_encounters_root.add_child(camp_root)
 
 	var center: Vector3 = anchor["center"] as Vector3
+	_bandit_home = center
 	var pts: Array = anchor.get("patrol_points", []) as Array
 	var p0: Vector3 = pts[0] as Vector3 if pts.size() > 0 else Vector3(center.x, _ground_y(center.x, center.z - 8.0, center.y), center.z - 8.0)
 	var p1: Vector3 = pts[1] as Vector3 if pts.size() > 1 else Vector3(center.x + 8.0, _ground_y(center.x + 8.0, center.z, center.y), center.z)
@@ -549,7 +573,7 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 	f_root.position = pos
 	parent.add_child(f_root)
 
-	var rig: VoxelRig = null
+	var rig: Node3D = null        # a CrowdRig: one skinned mesh, one draw call (plus one per shadow cascade)
 	var anim: RigAnimator = null
 	var w_node: Node3D = null
 	var s_node: Node3D = null
@@ -570,19 +594,23 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 			sex = &"m",
 			age_band = &"adult",
 		}, {culture = &"hearthfolk", wealth = &"common", variety = 1.0, gore = "low"})
-		rig = VoxelRig.new()
+		var desc := NpcAssembler.build_rig_desc(look)
+		rig = CrowdRig.from_desc(desc, _npc_mat, _npc_glow)
+		if rig == null:
+			var vr := VoxelRig.new()
+			vr.build(desc, _npc_mat, _npc_glow)
+			_compact_voxel_rig_meshes(vr)
+			rig = vr
 		rig.name = "Rig"
-		rig.build(NpcAssembler.build_rig_desc(look), _npc_mat, _npc_glow)
-		_compact_voxel_rig_meshes(rig)
 		f_root.add_child(rig)
 
 		w_node = WeaponKit.make_archetype(arch, tier)
 		if w_node != null:
-			rig.hold(&"weapon_r", w_node)
+			rig.call(&"hold", &"weapon_r", w_node)
 		if not sh_kind.is_empty():
 			s_node = WeaponKit.make_shield(sh_kind, tier)
 			if s_node != null:
-				rig.hold(&"weapon_l", s_node)
+				rig.call(&"hold", &"weapon_l", s_node)
 
 		if bool(spec.get("with_trail", false)) and w_node != null:
 			trail = WeaponTrailVfx.new()
@@ -599,7 +627,7 @@ func _spawn_humanoid_fighter(parent: Node3D, spec: Dictionary) -> Dictionary:
 			var mv := WeaponLoadoutController.get_moveset_profile(arch, "", not sh_kind.is_empty(), tier)
 			anim.set_weapon_stance(StringName(String(mv.get("stance_id", "blade_1h"))))
 			anim.on_floor = true
-			rig.set_pose(anim.evaluate(0.016))
+			rig.call(&"set_pose", anim.evaluate(0.016))
 
 	var body := _create_hit_collider(
 		String(spec["id"]),
@@ -725,6 +753,7 @@ func _build_wolf_pack(anchor: Dictionary) -> void:
 	_encounters_root.add_child(pack_root)
 
 	var center: Vector3 = anchor["center"] as Vector3
+	_wolf_home = center
 	var pts: Array = anchor.get("patrol_points", []) as Array
 	var names: Array[String] = ["Timber Wolf Alpha", "Deepwood Stalker", "Timber Pack-Runner"]
 	var ids: Array[String] = ["wolf_alpha", "wolf_stalker", "wolf_runner"]
@@ -1083,6 +1112,8 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 	var hit_stop_ms := int(params.get("hit_stop_ms", 60))
 
 	# Friendly duelist auto-enters spar if struck cleanly during practice.
+	if kind == "duelist" and not bool(target.get("present", true)):
+		return {"hit": false, "target_id": tid, "reason": "away"}
 	if kind == "duelist" and not bool(target.get("spar_active", false)):
 		target["spar_active"] = true
 		target["state"] = "chase"
@@ -1149,7 +1180,7 @@ func _apply_damage_to_target(target: Dictionary, params: Dictionary) -> Dictiona
 		if float(target["poise"]) <= 0.0:
 			target["poise"] = float(target["max_poise"])
 			target["state"] = "staggered"
-			target["stagger_t"] = 0.95
+			target["stagger_t"] = maxf(0.95, _brain.stagger_min_s()) if _brain != null else 0.95
 			target["blocking"] = false
 			staggered = true
 
@@ -1316,7 +1347,7 @@ func tick_encounters(
 		if not bool(f["alive"]):
 			continue
 		var dist := _flat_dist(f["pos"] as Vector3, player_pos)
-		if dist > AI_TICK_RADIUS_M:
+		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(f):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
@@ -1331,7 +1362,7 @@ func tick_encounters(
 		if not bool(w["alive"]):
 			continue
 		var dist := _flat_dist(w["pos"] as Vector3, player_pos)
-		if dist > AI_TICK_RADIUS_M:
+		if dist > AI_TICK_RADIUS_M and not _brain_still_busy(w):
 			culled_ai_count += 1
 			continue
 		active_ai_count += 1
@@ -1362,8 +1393,8 @@ func tick_encounters(
 		var keep_arrows: Array[Dictionary] = []
 		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
 		for arec: Dictionary in _enemy_arrows:
-			var proj: RangedArrowProjectile = arec.get("node", null) as RangedArrowProjectile
-			if proj == null or not is_instance_valid(proj) or proj.state == RangedArrowProjectile.State.EXPIRED:
+			var proj := _live_arrow(arec)
+			if proj == null or proj.state == RangedArrowProjectile.State.EXPIRED:
 				continue
 			if proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
@@ -1413,6 +1444,134 @@ func tick_encounters(
 	}
 
 
+# ==============================================================================
+# AI track: data-driven brains (data/ai/combat_enemies.json through CombatBrain)
+# ==============================================================================
+
+const _ATTACK_DAMAGE_MULT := {
+	"light_slash": 1.0, "combo_second": 1.15, "buckler_bash": 0.4, "overhead_chop": 1.0, "sweep": 0.8,
+	"bow_loose": 1.0, "kick": 0.4, "strike": 1.0, "lunge": 1.0, "nip": 0.5,
+}
+const _ATTACK_HALF_ARC_DEG := 55.0
+const _ATTACK_WIDE_HALF_ARC_DEG := 85.0
+
+
+## An enemy that is in a fight, or on its way home from one, is ticked whatever the distance to the player (spec 6.1),
+## so a player who leaves by waystone or at a sprint still drops out of combat when the leash runs out.
+func _brain_still_busy(f: Dictionary) -> bool:
+	if _brain == null:
+		return false
+	return bool(f.get("aggro", false)) or String(f["state"]) in ["return", "flee", "howl", "alert", "windup", "active", "recover", "staggered"]
+
+
+func _brain_init(f: Dictionary) -> void:
+	if f.has("brain_ready"):
+		return
+	f["brain_ready"] = true
+	var id := String(f["id"])
+	f["eid"] = AiData.key_id(id)
+	f["base_damage"] = float(f["attack_damage"])
+	f["base_poise"] = float(f["attack_poise"])
+	f["attack_id"] = ""
+	f["last_attack"] = ""
+	f["alert_t"] = 0.0
+	f["shots"] = 0
+	f["relocate_t"] = 0.0
+	f["player_blocks"] = 0
+	f["rallied"] = false
+	f["far_t"] = 0.0
+	f["strafe_t"] = 0.0
+	f["hit_arc_deg"] = _ATTACK_HALF_ARC_DEG
+	if not f.has("strafe_sign"):
+		f["strafe_sign"] = 1.0 if (int(f["eid"]) & 1) == 0 else -1.0
+	if not f.has("present"):
+		f["present"] = true
+	if String(f["kind"]) == "wolf":
+		f["role"] = String(_brain.enemy(id).get("pack_role", "runner"))
+		f["lunge_dir"] = Vector3.FORWARD
+	_brain_select_attack(f, "")
+
+
+## Loads the next attack of the enemy's pattern into the fighter record (wind-up with the 0.40 s floor applied).
+func _brain_select_attack(f: Dictionary, forced_id: String) -> void:
+	var id := String(f["id"])
+	var a: Dictionary = _brain.attack(id, forced_id) if forced_id != "" else _brain.next_attack(id, String(f.get("last_attack", "")), int(f.get("player_blocks", 0)))
+	if a.is_empty():
+		f["windup_sec"] = maxf(float(f["windup_sec"]), _brain.floor_s)
+		return
+	var aid := String(a["id"])
+	f["attack_id"] = aid
+	f["windup_sec"] = float(a["windup_s"])
+	f["active_sec"] = float(a["active_s"])
+	f["recover_sec"] = float(a["recover_s"])
+	f["attack_token"] = String(a.get("token", "melee"))
+	f["attack_damage"] = snappedf(float(f["base_damage"]) * float(_ATTACK_DAMAGE_MULT.get(aid, 1.0)), 0.1)
+	f["attack_poise"] = float(f["base_poise"]) * (2.0 if bool(a.get("poise_damage", false)) else 1.0)
+	if String(f["kind"]) != "wolf":
+		f["guard_break"] = bool(a.get("guard_break", false))
+		f["hit_arc_deg"] = _ATTACK_WIDE_HALF_ARC_DEG if String(a.get("arc", "")) == "wide" else _ATTACK_HALF_ARC_DEG
+
+
+func _brain_begin_windup(f: Dictionary, pool: CombatBrain.TokenPool) -> bool:
+	if not pool.request(String(f["id"]), String(f.get("attack_token", "melee")), sim_time):
+		return false
+	f["state"] = "windup"
+	f["state_t"] = 0.0
+	f["blocking"] = false
+	f["attack_connected"] = false
+	min_windup_played_s = minf(min_windup_played_s, float(f["windup_sec"]))
+	peak_simultaneous_swings = maxi(peak_simultaneous_swings, pool.swinging.size())
+	return true
+
+
+func _brain_separate(f: Dictionary, pos: Vector3, others: Array[Dictionary]) -> Vector3:
+	var sep := _brain.separation_m()
+	for o: Dictionary in others:
+		if o == f or not bool(o["alive"]):
+			continue
+		var op: Vector3 = o["pos"]
+		var d := Vector3(pos.x - op.x, 0.0, pos.z - op.z)
+		var dist := d.length()
+		if dist < sep and dist > 0.001:
+			pos += d / dist * (sep - dist) * 0.5
+	return pos
+
+
+## True when the target stands inside the attacker's swing: within reach and inside the arc it is facing. The facing
+## is fixed for the active frames, so stepping round the blow avoids it.
+func _brain_in_swing(f: Dictionary, pos: Vector3, target: Vector3, reach: float) -> bool:
+	var to := Vector3(target.x - pos.x, 0.0, target.z - pos.z)
+	var dist := to.length()
+	if dist > reach:
+		return false
+	if dist < 0.35:
+		return true
+	var yaw := float(f["yaw"])
+	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	return rad_to_deg(acos(clampf(fwd.dot(to / dist), -1.0, 1.0))) <= float(f.get("hit_arc_deg", _ATTACK_HALF_ARC_DEG))
+
+
+## Ser Aldric is one man. The AiDirector calls this from his schedule: he stands on the yard post only while he is
+## drilling there. A duel in progress is never interrupted. Returns true while this encounter is showing him.
+func set_duelist_present(on: bool) -> bool:
+	var f: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
+	if f.is_empty():
+		return false
+	var want := on or bool(f.get("spar_active", false)) or String(f.get("state", "")) == "yielded"
+	if bool(f.get("present", true)) != want:
+		f["present"] = want
+		var n3: Node3D = f.get("node", null) as Node3D
+		if n3 != null and is_instance_valid(n3):
+			n3.visible = want
+		var col: StaticBody3D = f.get("collider", null) as StaticBody3D
+		if col != null and is_instance_valid(col):
+			col.collision_layer = HIT_COLLIDER_LAYER if want else 0
+		if want:
+			f["pos"] = f["home_pos"]
+			f["state"] = "idle"
+	return want and visuals_built
+
+
 func _tick_humanoid_fighter(
 	f: Dictionary,
 	dt: float,
@@ -1420,68 +1579,121 @@ func _tick_humanoid_fighter(
 	player_blocking: bool,
 	player_parry_window: bool
 ) -> Dictionary:
+	if _brain == null:
+		return {}
+	_brain_init(f)
+	if not bool(f.get("present", true)):
+		return {}
+	var id := String(f["id"])
 	var pos: Vector3 = f["pos"] as Vector3
 	var dist := _flat_dist(pos, player_pos)
 	var state := String(f["state"])
 	var kind := String(f["kind"])
 	var event_out: Dictionary = {}
+	var is_bandit := kind == "bandit"
+	var home: Vector3 = _bandit_home if is_bandit else (f["home_pos"] as Vector3)
 
-	# Auto-aggro hostile bandits within 22 m
-	if kind == "bandit" and not bool(f["aggro"]) and dist <= BANDIT_AGGRO_RADIUS_M:
-		f["aggro"] = true
-		_alert_bandit_camp()
+	# Bandits notice a player within 22 m; the camp then takes its ALERT beat before anybody attacks.
+	if is_bandit and not bool(f["aggro"]) and state != "return" and dist <= BANDIT_AGGRO_RADIUS_M:
+		_alert_bandit_camp(id)
+		state = String(f["state"])
 
-	var engaged := (kind == "duelist" and bool(f["spar_active"])) or (kind == "bandit" and bool(f["aggro"]))
+	var engaged := (kind == "duelist" and bool(f["spar_active"])) or (is_bandit and bool(f["aggro"]))
 	var move_speed_actual := 0.0
 	f["cooldown_t"] = maxf(0.0, float(f["cooldown_t"]) - dt)
 	f["state_t"] = float(f["state_t"]) + dt
+	var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
+	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(f["yaw"])), 0.0, cos(float(f["yaw"])))
+	var yaw_to_p := atan2(dir_p.x, dir_p.z)
+	var speed := float(f["move_speed"])
 
 	if state == "staggered":
+		_tokens.release(id, sim_time)
 		f["stagger_t"] = maxf(0.0, float(f["stagger_t"]) - dt)
 		f["blocking"] = false
 		if float(f["stagger_t"]) <= 0.0:
 			f["state"] = "chase" if engaged else "idle"
 			f["state_t"] = 0.0
+			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.5)
 	elif state == "yielded":
+		_tokens.release(id, sim_time)
 		f["blocking"] = false
 		if float(f["state_t"]) >= 3.5:
 			f["state"] = "idle"
 			f["state_t"] = 0.0
+	elif state == "alert":
+		# Turn, call out, raise the weapon. No attack can start from here.
+		f["blocking"] = false
+		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 6.0 * dt)
+		if float(f["state_t"]) >= float(f["alert_t"]):
+			f["state"] = "chase"
+			f["state_t"] = 0.0
+			f["cooldown_t"] = maxf(float(f["cooldown_t"]), 0.35)
+	elif state == "return" or state == "flee":
+		# Walking home on the leash, or running for the camp with morale gone. Neither attacks.
+		f["blocking"] = false
+		var to_h := Vector3((f["home_pos"] as Vector3).x - pos.x, 0.0, (f["home_pos"] as Vector3).z - pos.z)
+		var lz_r: Dictionary = _brain.leash("bandit")
+		var sp := float(lz_r.get("return_speed_mps", 2.2)) if state == "return" else speed * 1.25
+		if to_h.length() <= 1.0:
+			if state == "return":
+				f["hp"] = float(f["max_hp"])
+				f["poise"] = float(f["max_poise"])
+				f["state"] = "idle"
+				f["rallied"] = false
+			else:
+				# Regrouped at the camp: stands its ground from here, with its wind back.
+				f["rallied"] = true
+				f["hp"] = maxf(float(f["hp"]), float(f["max_hp"]) * 0.4)
+				f["poise"] = float(f["max_poise"])
+				f["state"] = "chase"
+				f["cooldown_t"] = 1.0
+			f["state_t"] = 0.0
+		else:
+			var dh := to_h.normalized()
+			pos += dh * sp * dt
+			move_speed_actual = sp
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(dh.x, dh.z), 7.0 * dt)
 	elif engaged:
-		var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-		var yaw_to_p := atan2(to_p.x, to_p.z) if to_p.length_squared() > 1e-5 else float(f["yaw"])
-		f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
-
 		var is_ranged := bool(f.get("ranged", false))
 		var reach := float(f["reach_m"])
+		var beh: Dictionary = _brain.behaviour(id)
 
 		if state == "windup":
 			f["blocking"] = false
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, _brain.turn_rate("windup", float(f["state_t"]), float(f["windup_sec"])) * dt)
 			if float(f["state_t"]) >= float(f["windup_sec"]):
 				f["state"] = "active"
 				f["state_t"] = 0.0
 				f["attack_connected"] = false
-				if is_ranged:
+				if String(f.get("attack_token", "melee")) == "ranged":
 					_fire_marksman_arrow(f, player_pos)
 					f["attack_connected"] = true
+					f["shots"] = int(f["shots"]) + 1
 				elif f.get("trail") is WeaponTrailVfx:
 					(f["trail"] as WeaponTrailVfx).begin_swing()
 		elif state == "active":
-			if not bool(f["attack_connected"]) and not is_ranged and dist <= reach + 0.45:
+			# The facing is fixed while the blow lands.
+			var melee := String(f.get("attack_token", "melee")) != "ranged"
+			var swing_reach := (1.6 if String(f["attack_id"]) == "kick" else reach) + 0.45
+			if not bool(f["attack_connected"]) and melee and _brain_in_swing(f, pos, player_pos, swing_reach):
 				f["attack_connected"] = true
 				if player_blocking or player_parry_window:
 					event_out = try_player_block_or_parry(
 						float(f["attack_damage"]),
 						float(f["attack_poise"]),
 						player_parry_window,
-						String(f["id"]),
+						id,
 						player_pos + Vector3(0.0, 1.25, 0.0)
 					)
+					f["player_blocks"] = int(f["player_blocks"]) + 1
 				else:
+					f["player_blocks"] = 0
 					event_out = {
 						"result": "hit",
-						"attacker_id": String(f["id"]),
+						"attacker_id": id,
 						"attacker_name": String(f["display_name"]),
+						"attack_id": String(f["attack_id"]),
 						"player_damage": float(f["attack_damage"]),
 						"hit_pos": player_pos + Vector3(0.0, 1.15, 0.0),
 					}
@@ -1490,44 +1702,120 @@ func _tick_humanoid_fighter(
 				if String(f["state"]) == "active":
 					f["state"] = "recover"
 					f["state_t"] = 0.0
+				_tokens.swing_ended(id, sim_time)
 				if f.get("trail") is WeaponTrailVfx:
 					(f["trail"] as WeaponTrailVfx).end_swing()
 		elif state == "recover":
 			if float(f["state_t"]) >= float(f["recover_sec"]):
-				f["state"] = "chase"
-				f["state_t"] = 0.0
-				f["cooldown_t"] = 0.65 if kind == "duelist" else 0.85
+				var done := String(f["attack_id"])
+				f["last_attack"] = done
+				var chained := false
+				if _brain.chains_into_next(id, done) and dist <= reach + 1.4:
+					# The second blow of a pair follows without the token going back.
+					_brain_select_attack(f, "")
+					chained = _brain_begin_windup(f, _tokens)
+				if not chained:
+					_tokens.release(id, sim_time)
+					f["state"] = "chase"
+					f["state_t"] = 0.0
+					f["cooldown_t"] = 0.65 if kind == "duelist" else (1.4 if bool(beh.get("pushes_forward", false)) else 1.1)
+					if done == "kick":
+						f["relocate_t"] = 1.6      # back off after the kick
+					_brain_select_attack(f, "")
 		else:
-			# Chase, flank, block, or initiate telegraphed attack
-			if is_ranged:
-				if dist < 9.5 and to_p.length_squared() > 1e-4:
-					var back := -to_p.normalized()
-					pos += back * float(f["move_speed"]) * 0.72 * dt
-					move_speed_actual = float(f["move_speed"]) * 0.72
-				elif dist > 20.0 and to_p.length_squared() > 1e-4:
-					var fwd := to_p.normalized()
-					pos += fwd * float(f["move_speed"]) * 0.85 * dt
-					move_speed_actual = float(f["move_speed"]) * 0.85
-				if dist <= reach and float(f["cooldown_t"]) <= 0.0:
-					f["state"] = "windup"
+			f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 8.0 * dt)
+			var left := false
+			# Leash: the camp does not follow a player across the valley.
+			if is_bandit:
+				var lz: Dictionary = _brain.leash("bandit")
+				f["far_t"] = float(f["far_t"]) + dt if dist > 30.0 else 0.0
+				if _flat_dist(player_pos, home) > float(lz.get("leash_target_from_home_m", 40.0)) \
+						or float(f["far_t"]) >= float(lz.get("leash_no_sight_no_damage_s", 10.0)):
+					_tokens.release(id, sim_time)
+					f["state"] = "return"
 					f["state_t"] = 0.0
+					f["aggro"] = false
+					f["far_t"] = 0.0
+					left = true
+				elif not bool(f["rallied"]) and _brain_morale_broken(f, pos):
+					_tokens.release(id, sim_time)
+					f["state"] = "flee"
+					f["state_t"] = 0.0
+					left = true
+			if left:
+				pass
+			elif is_ranged:
+				var keep: Array = beh.get("keep_m", [10.0, 22.0]) as Array
+				var kick_m := float(beh.get("kick_within_m", 2.5))
+				var tangent_r := Vector3(-dir_p.z, 0.0, dir_p.x) * float(f["strafe_sign"])
+				if float(f["relocate_t"]) > 0.0:
+					# Two shots loosed (or a kick landed): move to a new place before drawing again.
+					f["relocate_t"] = float(f["relocate_t"]) - dt
+					var away := -dir_p if dist < float(keep[0]) + 2.0 else Vector3.ZERO
+					pos += (tangent_r + away).normalized() * speed * 0.9 * dt
+					move_speed_actual = speed * 0.9
+					if float(f["relocate_t"]) <= 0.0:
+						f["shots"] = 0
+						f["strafe_sign"] = -float(f["strafe_sign"])
+				elif dist <= kick_m and float(f["cooldown_t"]) <= 0.0 and _brain.has_attack(id, "kick"):
+					_brain_select_attack(f, "kick")
+					if not _brain_begin_windup(f, _tokens):
+						_brain_select_attack(f, "bow_loose")
+				elif dist < float(keep[0]):
+					pos -= dir_p * speed * 0.72 * dt
+					move_speed_actual = speed * 0.72
+				elif dist > float(keep[1]):
+					pos += dir_p * speed * 0.85 * dt
+					move_speed_actual = speed * 0.85
+				elif int(f["shots"]) >= int(beh.get("relocate_after_shots", 2)):
+					f["relocate_t"] = 2.4
+				elif float(f["cooldown_t"]) <= 0.0:
+					_brain_select_attack(f, "bow_loose")
+					_brain_begin_windup(f, _tokens)
 			else:
-				var desired := reach * 0.82
-				if dist > desired and to_p.length_squared() > 1e-4:
-					var fwd := to_p.normalized()
-					pos += fwd * float(f["move_speed"]) * dt
-					move_speed_actual = float(f["move_speed"])
-				elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
-					f["blocking"] = true
-				if dist <= reach and float(f["cooldown_t"]) <= 0.0:
-					f["blocking"] = false
-					f["state"] = "windup"
-					f["state_t"] = 0.0
+				var ring: Array = _brain.ring_wait_m()
+				var strafe: Array = beh.get("strafe_m", ring) as Array
+				var pushes := bool(beh.get("pushes_forward", false))
+				var tangent := Vector3(-dir_p.z, 0.0, dir_p.x) * float(f["strafe_sign"])
+				f["strafe_t"] = float(f["strafe_t"]) - dt
+				if float(f["strafe_t"]) <= 0.0:
+					f["strafe_t"] = RealmRng.draw_float_range(world_seed, int(f["eid"]), RealmRng.STREAM_MON_HUNT, 5, int(sim_time * 10.0) & 0xFFFF, 2.0, 4.0)
+					f["strafe_sign"] = -float(f["strafe_sign"])
+				var ready := float(f["cooldown_t"]) <= 0.0
+				if ready and dist <= reach:
+					if not _brain_begin_windup(f, _tokens):
+						# No token: hold the ring and wait, never attack.
+						f["cooldown_t"] = 0.25
+				elif ready:
+					pos += dir_p * speed * dt
+					move_speed_actual = speed
+				elif pushes or kind == "duelist":
+					# The cleaver keeps the pressure on: he closes and stands in the player's face.
+					if dist > reach * 0.82:
+						pos += dir_p * speed * (0.7 if pushes else 1.0) * dt
+						move_speed_actual = speed * (0.7 if pushes else 1.0)
+					elif not String(f["shield_kind"]).is_empty() and float(f["cooldown_t"]) > 0.25:
+						f["blocking"] = true
+				else:
+					# Between attacks: back to strafing range, circle, shield up.
+					var lo := float(strafe[0])
+					var hi := float(strafe[1])
+					var radial := 0.0
+					if dist < lo:
+						radial = -0.6
+					elif dist > hi:
+						radial = 0.9
+					pos += (dir_p * radial + tangent * 0.55).normalized() * speed * 0.6 * dt
+					move_speed_actual = speed * 0.6
+					if not String(f["shield_kind"]).is_empty():
+						f["blocking"] = true
+		pos = _brain_separate(f, pos, _fighters)
 	else:
 		# Unengaged patrol for bandits or calm ready posture for Ser Aldric
+		_tokens.release(id, sim_time)
 		f["blocking"] = false
 		var ppts: Array = f["patrol_points"] as Array
-		if kind == "bandit" and ppts.size() >= 2:
+		if is_bandit and ppts.size() >= 2:
 			var pidx := int(f["patrol_idx"]) % ppts.size()
 			var tgt_p: Vector3 = ppts[pidx] as Vector3
 			var to_wp := Vector3(tgt_p.x - pos.x, 0.0, tgt_p.z - pos.z)
@@ -1535,13 +1823,12 @@ func _tick_humanoid_fighter(
 				f["patrol_idx"] = (pidx + 1) % ppts.size()
 			else:
 				var d_wp := to_wp.normalized()
-				pos += d_wp * (float(f["move_speed"]) * 0.52) * dt
+				pos += d_wp * (speed * 0.52) * dt
 				f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(d_wp.x, d_wp.z), 5.5 * dt)
-				move_speed_actual = float(f["move_speed"]) * 0.52
+				move_speed_actual = speed * 0.52
 		elif kind == "duelist":
-			var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
 			if to_p.length() <= 10.0 and to_p.length() > 0.1:
-				f["yaw"] = _lerp_angle_step(float(f["yaw"]), atan2(to_p.x, to_p.z), 4.0 * dt)
+				f["yaw"] = _lerp_angle_step(float(f["yaw"]), yaw_to_p, 4.0 * dt)
 
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	f["pos"] = pos
@@ -1554,8 +1841,261 @@ func _tick_humanoid_fighter(
 	return event_out
 
 
+## Bandit morale (spec 5.4): half the camp down, or badly hurt with nobody near.
+func _brain_morale_broken(f: Dictionary, pos: Vector3) -> bool:
+	var mr: Dictionary = _brain.morale()
+	var total := 0
+	var lost := 0
+	var ally_near := false
+	for o: Dictionary in _fighters:
+		if String(o["kind"]) != "bandit":
+			continue
+		total += 1
+		if not bool(o["alive"]):
+			lost += 1
+		elif o != f and _flat_dist(o["pos"] as Vector3, pos) <= float(mr.get("flee_hp_rule_needs_no_ally_within_m", 10.0)):
+			ally_near = true
+	if total > 0 and float(lost) / float(total) >= float(mr.get("flee_when_group_lost_frac", 0.5)):
+		return true
+	return float(f["hp"]) < float(f["max_hp"]) * float(mr.get("flee_when_hp_frac_below", 0.2)) and not ally_near
+
+
+func _tick_wolf(
+	w: Dictionary,
+	dt: float,
+	player_pos: Vector3,
+	player_blocking: bool,
+	player_parry_window: bool
+) -> Dictionary:
+	if _brain == null:
+		return {}
+	_brain_init(w)
+	var id := String(w["id"])
+	var pos: Vector3 = w["pos"] as Vector3
+	var dist := _flat_dist(pos, player_pos)
+	var event_out: Dictionary = {}
+	var pk: Dictionary = _brain.pack("deepwood")
+	var role := String(w["role"])
+	var state := String(w["state"])
+
+	if not bool(w["aggro"]) and state != "return" and dist <= WOLF_AGGRO_RADIUS_M:
+		_alert_wolf_pack(id)
+		state = String(w["state"])
+
+	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
+	w["state_t"] = float(w["state_t"]) + dt
+	var move_spd := 0.0
+	var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
+	var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+	var yaw_to_p := atan2(dir_p.x, dir_p.z)
+	var pitch := 0.0
+	var crouch := 0.0
+
+	if state == "staggered":
+		_wolf_tokens.release(id, sim_time)
+		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
+		if float(w["stagger_t"]) <= 0.0:
+			w["state"] = "circle" if bool(w["aggro"]) else "patrol"
+			w["state_t"] = 0.0
+			w["darting"] = ""
+	elif state == "howl":
+		# The alpha stands and howls; the pack turns to the player. Nobody attacks during the howl.
+		w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 5.0 * dt)
+		if role == "alpha" and float(w["state_t"]) <= float(pk.get("howl_s", 1.2)):
+			pitch = -0.5
+		if float(w["state_t"]) >= float(w["alert_t"]):
+			w["state"] = "circle"
+			w["state_t"] = 0.0
+			w["cooldown_t"] = maxf(float(w["cooldown_t"]), 0.6 if role == "runner" else 1.6)
+	elif state == "return":
+		# Broke off or leashed: trot back to the den, lick wounds, then prowl again.
+		var lz_r: Dictionary = _brain.leash("wolf")
+		var to_h := Vector3((w["home_pos"] as Vector3).x - pos.x, 0.0, (w["home_pos"] as Vector3).z - pos.z)
+		if to_h.length() <= 1.2:
+			w["hp"] = float(w["max_hp"])
+			w["poise"] = float(w["max_poise"])
+			w["state"] = "patrol"
+			w["state_t"] = 0.0
+		else:
+			var dh := to_h.normalized()
+			move_spd = float(lz_r.get("return_speed_mps", 3.0))
+			pos += dh * move_spd * dt
+			w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(dh.x, dh.z), 6.0 * dt)
+	elif bool(w["aggro"]):
+		if state == "windup":
+			# Crouch, hackles, snarl. The line of the lunge is fixed at the commit point.
+			var wu := float(w["windup_sec"])
+			w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, _brain.turn_rate("windup", float(w["state_t"]), wu) * dt)
+			var k := _brain.pose_weight(float(w["state_t"]), wu)
+			crouch = -0.12 * k
+			pitch = -0.2 * k
+			if not bool(w.get("committed", false)) and float(w["state_t"]) >= wu * _brain.commit_frac():
+				w["committed"] = true
+				w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+			if float(w["state_t"]) >= wu:
+				if not bool(w.get("committed", false)):
+					w["lunge_dir"] = Vector3(sin(float(w["yaw"])), 0.0, cos(float(w["yaw"])))
+				w["state"] = "active"
+				w["state_t"] = 0.0
+				w["attack_connected"] = false
+				w["lunge_left"] = float(_brain.attack(id, String(w["attack_id"])).get("fixed_path_m", 0.0))
+		elif state == "active":
+			var a: Dictionary = _brain.attack(id, String(w["attack_id"]))
+			var path := float(a.get("fixed_path_m", 0.0))
+			var ldir: Vector3 = w["lunge_dir"] as Vector3
+			if path > 0.0:
+				# A straight, fixed 2.5 m: no homing. A sidestep after the commit point is a clean dodge.
+				move_spd = path / maxf(0.05, float(w["active_sec"]))
+				var step_m := minf(move_spd * dt, float(w.get("lunge_left", 0.0)))
+				w["lunge_left"] = float(w.get("lunge_left", 0.0)) - step_m
+				pos += ldir * step_m
+				w["yaw"] = atan2(ldir.x, ldir.z)
+			var bite_reach := 1.15 if path > 0.0 else 1.6
+			var tp := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
+			if not bool(w["attack_connected"]) and tp.length() <= bite_reach and (tp.length() < 0.4 or ldir.dot(tp.normalized()) > 0.35):
+				w["attack_connected"] = true
+				if player_blocking or player_parry_window:
+					event_out = try_player_block_or_parry(
+						float(w["attack_damage"]),
+						float(w["attack_poise"]),
+						player_parry_window,
+						id,
+						player_pos + Vector3(0.0, 0.9, 0.0)
+					)
+				else:
+					event_out = {
+						"result": "hit",
+						"attacker_id": id,
+						"attacker_name": String(w["display_name"]),
+						"attack_id": String(w["attack_id"]),
+						"player_damage": float(w["attack_damage"]),
+						"hit_pos": player_pos + Vector3(0.0, 0.85, 0.0),
+					}
+				enemy_attack_resolved.emit(event_out)
+			if float(w["state_t"]) >= float(w["active_sec"]):
+				if String(w["state"]) == "active":
+					w["state"] = "recover"
+					w["state_t"] = 0.0
+				_wolf_tokens.swing_ended(id, sim_time)
+		elif state == "recover":
+			if float(w["state_t"]) >= float(w["recover_sec"]):
+				_wolf_tokens.release(id, sim_time)
+				w["last_attack"] = String(w["attack_id"])
+				w["state"] = "circle"
+				w["state_t"] = 0.0
+				w["committed"] = false
+				w["cooldown_t"] = 1.4 if role == "runner" else (3.2 if role == "alpha" else 2.4)
+		else:
+			# Circling. The alpha holds the player's front, the stalker and the runner take the flanks at 70 degrees.
+			var lz: Dictionary = _brain.leash("wolf")
+			var wounded := 0
+			for o: Dictionary in _wolves:
+				if not bool(o["alive"]) or float(o["hp"]) < float(o["max_hp"]) * float(pk.get("break_off_hp_frac", 0.4)):
+					wounded += 1
+			if _flat_dist(player_pos, _wolf_home) > float(lz.get("leash_target_from_home_m", 35.0)) \
+					or wounded >= int(pk.get("break_off_wounded_count", 2)):
+				_wolf_pack_break_off()
+			else:
+				w["yaw"] = _lerp_angle_step(float(w["yaw"]), yaw_to_p, 7.0 * dt)
+				var ring: Array = pk.get("circle_ring_m", [4.5, 6.0]) as Array
+				var flank := deg_to_rad(float(pk.get("flank_angle_deg", 70.0)))
+				var from_player := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
+				if role == "alpha":
+					_wolf_front_angle = atan2(from_player.x, from_player.z)
+				w["strafe_t"] = float(w["strafe_t"]) - dt
+				if float(w["strafe_t"]) <= 0.0:
+					var sw: Array = pk.get("circle_switch_dir_s", [3.0, 6.0]) as Array
+					w["strafe_t"] = RealmRng.draw_float_range(world_seed, int(w["eid"]), RealmRng.STREAM_MON_HUNT, 6, int(sim_time * 10.0) & 0xFFFF, float(sw[0]), float(sw[1]))
+					w["strafe_sign"] = -float(w["strafe_sign"])
+				var slot_ang := _wolf_front_angle
+				var radius := float(ring[0])
+				if role == "stalker":
+					slot_ang += flank + 0.35 * float(w["strafe_sign"])
+					radius = float(ring[1])
+				elif role == "runner":
+					slot_ang -= flank + 0.35 * float(w["strafe_sign"])
+					radius = (float(ring[0]) + float(ring[1])) * 0.5
+				else:
+					# The alpha paces a little across the player's front so the pack never stands still.
+					slot_ang += 0.25 * float(w["strafe_sign"])
+				var slot := Vector3(player_pos.x + sin(slot_ang) * radius, pos.y, player_pos.z + cos(slot_ang) * radius)
+				var to_slot := Vector3(slot.x - pos.x, 0.0, slot.z - pos.z)
+				var far := dist > float(pk.get("chase_beyond_m", 8.0))
+				var sp := float(pk.get("chase_speed_mps", 5.4)) if far else float(pk.get("circle_speed_mps", 2.4))
+				# One wolf at a time: the pack's single lunge token. The runner asks most often. The wolf whose turn it
+				# is darts in from the ring to lunge range (the lunge carries 2.5 m), crouches, then springs.
+				var lunge_from := 3.1
+				var my_turn := float(w["cooldown_t"]) <= 0.0 and not far \
+					and (_wolf_tokens.swinging.is_empty() and (String(w.get("darting", "")) != "" or _wolf_darter() == ""))
+				if my_turn:
+					w["darting"] = "1"
+					var want := "nip" if (role == "stalker" and dist <= 1.9) else "lunge"
+					if dist > lunge_from and want == "lunge":
+						pos += dir_p * float(pk.get("chase_speed_mps", 5.4)) * 0.8 * dt
+						move_spd = float(pk.get("chase_speed_mps", 5.4)) * 0.8
+					elif _brain.has_attack(id, want):
+						_brain_select_attack(w, want)
+						w["committed"] = false
+						w["darting"] = ""
+						if not _brain_begin_windup(w, _wolf_tokens):
+							w["cooldown_t"] = 0.3
+				elif far:
+					w["darting"] = ""
+					pos += dir_p * sp * dt
+					move_spd = sp
+				elif to_slot.length() > 0.35:
+					pos += to_slot.normalized() * minf(sp * dt, to_slot.length())
+					move_spd = sp
+			pos = _brain_separate(w, pos, _wolves)
+	else:
+		_wolf_tokens.release(id, sim_time)
+		var ppts: Array = w["patrol_points"] as Array
+		if ppts.size() >= 2:
+			var pidx := int(w["patrol_idx"]) % ppts.size()
+			var tgt_p: Vector3 = ppts[pidx] as Vector3
+			var to_wp := Vector3(tgt_p.x - pos.x, 0.0, tgt_p.z - pos.z)
+			if to_wp.length() < 1.1:
+				w["patrol_idx"] = (pidx + 1) % ppts.size()
+			else:
+				var d_wp := to_wp.normalized()
+				pos += d_wp * 1.95 * dt
+				w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(d_wp.x, d_wp.z), 5.0 * dt)
+				move_spd = 1.95
+
+	pos.y = _ground_y(pos.x, pos.z, pos.y)
+	w["pos"] = pos
+	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
+	var wn: Node3D = w.get("node", null) as Node3D
+	if wn != null and is_instance_valid(wn):
+		var bob := 0.06 * absf(sin(float(w["gait_phase"]))) if (move_spd > 0.3 and crouch == 0.0) else 0.0
+		wn.position = pos + Vector3(0.0, crouch + bob, 0.0)
+		wn.rotation = Vector3(pitch, float(w["yaw"]), 0.0)
+	return event_out
+
+
+## The id of the wolf already running in for its lunge ("" when the ring is whole).
+func _wolf_darter() -> String:
+	for o: Dictionary in _wolves:
+		if bool(o["alive"]) and String(o.get("darting", "")) != "" and String(o["state"]) == "circle":
+			return String(o["id"])
+	return ""
+
+
+func _wolf_pack_break_off() -> void:
+	for o: Dictionary in _wolves:
+		if not bool(o["alive"]):
+			continue
+		_wolf_tokens.release(String(o["id"]), sim_time)
+		o["aggro"] = false
+		if String(o["state"]) != "staggered":
+			o["state"] = "return"
+			o["state_t"] = 0.0
+		o["committed"] = false
+		o["darting"] = ""
+
+
 func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> void:
-	var rig: VoxelRig = f.get("rig", null) as VoxelRig
+	var rig: Node3D = f.get("rig", null) as Node3D
 	var anim: RigAnimator = f.get("anim", null) as RigAnimator
 	if rig == null or anim == null or not is_instance_valid(rig):
 		return
@@ -1564,26 +2104,94 @@ func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> voi
 	anim.shield_raised = bool(f.get("blocking", false))
 	var st := String(f["state"])
 	var st_t := float(f["state_t"])
+	var aid := String(f.get("attack_id", ""))
+	var ranged_now := bool(f.get("ranged", false)) and aid != "kick"
 	if bool(f.get("ranged", false)):
-		var draw_w := clampf(st_t / maxf(0.1, float(f["windup_sec"])), 0.0, 1.0) if st == "windup" else 0.0
+		var draw_w := clampf(st_t / maxf(0.1, float(f["windup_sec"])), 0.0, 1.0) if (st == "windup" and ranged_now) else 0.0
 		anim.bow_draw_weight = draw_w
 		var wnode: Node3D = f.get("weapon_node", null) as Node3D
 		if wnode != null and wnode.has_method(&"set_draw_amount"):
 			wnode.call(&"set_draw_amount", draw_w)
 
 	var pose := anim.evaluate(dt)
-	# Clear, readable melee attack telegraph & cleave poses!
-	if st == "windup" and not bool(f.get("ranged", false)):
-		var u := clampf(st_t / maxf(0.1, float(f["windup_sec"])), 0.0, 1.0)
-		var ease_u := u * u * (3.0 - 2.0 * u)
-		pose[&"upper_arm_r"] = Vector3(deg_to_rad(-135.0 * ease_u), deg_to_rad(-22.0 * ease_u), deg_to_rad(-18.0 * ease_u))
-		pose[&"lower_arm_r"] = Vector3(deg_to_rad(-42.0 * ease_u), 0.0, 0.0)
-		pose[&"torso"] = Vector3(deg_to_rad(-10.0 * ease_u), deg_to_rad(-20.0 * ease_u), 0.0)
-	elif st == "active" and not bool(f.get("ranged", false)):
+	var D := PI / 180.0
+	# Readable telegraphs: the pose is half way up by 0.2 s (ease-out), then holds until the blow (spec 5.3). Each
+	# attack has its own silhouette so the player can tell which one is coming.
+	if st == "windup" and not ranged_now:
+		var windup := maxf(0.1, float(f["windup_sec"]))
+		var u0 := clampf(st_t / windup, 0.0, 1.0)
+		var k := _brain.pose_weight(st_t, windup) if _brain != null else u0
+		match aid:
+			"sweep":
+				# Axe drawn far back to the right, body coiled: a wide flat cut is coming.
+				pose[&"upper_arm_r"] = Vector3(-70.0 * k, -75.0 * k, -40.0 * k) * D
+				pose[&"lower_arm_r"] = Vector3(-30.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(6.0 * k, -42.0 * k, 0.0) * D
+			"buckler_bash":
+				# Shield arm cocked back at the shoulder, body turned behind it.
+				pose[&"upper_arm_l"] = Vector3(-50.0 * k, 40.0 * k, 30.0 * k) * D
+				pose[&"lower_arm_l"] = Vector3(-95.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(-6.0 * k, 28.0 * k, 0.0) * D
+			"kick":
+				pose[&"upper_leg_r"] = Vector3(-70.0 * k, 0.0, 0.0) * D
+				pose[&"lower_leg_r"] = Vector3(95.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(-12.0 * k, 0.0, 0.0) * D
+			"combo_second":
+				# The backhand: sword across the body to the left shoulder.
+				pose[&"upper_arm_r"] = Vector3(-95.0 * k, 55.0 * k, 0.0) * D
+				pose[&"lower_arm_r"] = Vector3(-80.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(0.0, 30.0 * k, 0.0) * D
+			"overhead_chop":
+				# Both hands high over the head, back arched.
+				pose[&"upper_arm_r"] = Vector3(-165.0 * k, 0.0, -8.0 * k) * D
+				pose[&"lower_arm_r"] = Vector3(-35.0 * k, 0.0, 0.0) * D
+				pose[&"upper_arm_l"] = Vector3(-150.0 * k, 0.0, 12.0 * k) * D
+				pose[&"lower_arm_l"] = Vector3(-50.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(-16.0 * k, 0.0, 0.0) * D
+				pose[&"head"] = Vector3(-8.0 * k, 0.0, 0.0) * D
+			_:
+				pose[&"upper_arm_r"] = Vector3(-135.0 * k, -22.0 * k, -18.0 * k) * D
+				pose[&"lower_arm_r"] = Vector3(-42.0 * k, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(-10.0 * k, -20.0 * k, 0.0) * D
+	elif st == "active" and not ranged_now:
 		var u := clampf(st_t / maxf(0.05, float(f["active_sec"])), 0.0, 1.0)
-		pose[&"upper_arm_r"] = Vector3(deg_to_rad(lerpf(-135.0, 35.0, u)), deg_to_rad(lerpf(-22.0, 34.0, u)), 0.0)
-		pose[&"lower_arm_r"] = Vector3(deg_to_rad(-18.0), 0.0, 0.0)
-		pose[&"torso"] = Vector3(deg_to_rad(14.0 * u), deg_to_rad(lerpf(-20.0, 26.0, u)), 0.0)
+		match aid:
+			"sweep":
+				pose[&"upper_arm_r"] = Vector3(-70.0, lerpf(-75.0, 70.0, u), lerpf(-40.0, 0.0, u)) * D
+				pose[&"lower_arm_r"] = Vector3(-14.0, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(8.0, lerpf(-42.0, 40.0, u), 0.0) * D
+			"buckler_bash":
+				pose[&"upper_arm_l"] = Vector3(lerpf(-50.0, -85.0, u), lerpf(40.0, -10.0, u), 0.0) * D
+				pose[&"lower_arm_l"] = Vector3(lerpf(-95.0, -20.0, u), 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(10.0 * u, lerpf(28.0, -18.0, u), 0.0) * D
+			"kick":
+				pose[&"upper_leg_r"] = Vector3(lerpf(-70.0, -88.0, u), 0.0, 0.0) * D
+				pose[&"lower_leg_r"] = Vector3(lerpf(95.0, 6.0, u), 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(-16.0, 0.0, 0.0) * D
+			"combo_second":
+				pose[&"upper_arm_r"] = Vector3(lerpf(-95.0, -60.0, u), lerpf(55.0, -50.0, u), 0.0) * D
+				pose[&"lower_arm_r"] = Vector3(lerpf(-80.0, -12.0, u), 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(8.0 * u, lerpf(30.0, -28.0, u), 0.0) * D
+			"overhead_chop":
+				pose[&"upper_arm_r"] = Vector3(lerpf(-165.0, -30.0, u), 0.0, 0.0) * D
+				pose[&"lower_arm_r"] = Vector3(-14.0, 0.0, 0.0) * D
+				pose[&"upper_arm_l"] = Vector3(lerpf(-150.0, -34.0, u), 0.0, 8.0) * D
+				pose[&"lower_arm_l"] = Vector3(-30.0, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(lerpf(-16.0, 32.0, u), 0.0, 0.0) * D
+			_:
+				pose[&"upper_arm_r"] = Vector3(lerpf(-135.0, 35.0, u), lerpf(-22.0, 34.0, u), 0.0) * D
+				pose[&"lower_arm_r"] = Vector3(-18.0, 0.0, 0.0) * D
+				pose[&"torso"] = Vector3(14.0 * u, lerpf(-20.0, 26.0, u), 0.0) * D
+	elif st == "alert":
+		# Weapon levelled at the intruder, head up: seen, not yet attacking.
+		var k2 := clampf(st_t / 0.25, 0.0, 1.0)
+		pose[&"upper_arm_r"] = Vector3(-78.0 * k2, -10.0 * k2, 0.0) * D
+		pose[&"lower_arm_r"] = Vector3(-12.0 * k2, 0.0, 0.0) * D
+		pose[&"head"] = Vector3(-10.0 * k2, 0.0, 0.0) * D
+		pose[&"torso"] = Vector3(-4.0 * k2, 0.0, 0.0) * D
+	elif st == "flee":
+		pose[&"torso"] = Vector3(18.0, 0.0, 0.0) * D
+		pose[&"head"] = Vector3(8.0, 0.0, 0.0) * D
 	elif st == "staggered":
 		pose[&"torso"] = Vector3(deg_to_rad(-22.0), deg_to_rad(14.0), deg_to_rad(10.0))
 		pose[&"head"] = Vector3(deg_to_rad(-16.0), 0.0, 0.0)
@@ -1592,11 +2200,23 @@ func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> voi
 	elif st == "yielded":
 		pose[&"torso"] = Vector3(deg_to_rad(24.0), 0.0, 0.0)
 		pose[&"head"] = Vector3(deg_to_rad(18.0), 0.0, 0.0)
-	rig.set_pose(pose)
+	rig.call(&"set_pose", pose)
 
 	var trail: WeaponTrailVfx = f.get("trail", null) as WeaponTrailVfx
 	if trail != null and is_instance_valid(trail):
 		trail.step_trail(dt)
+
+
+## The arrow node of an enemy-arrow record, or null when it is gone. An arrow frees itself when
+## its lodge lifetime ends, so the record can outlive the node: the Variant has to be checked with
+## is_instance_valid BEFORE any cast ("Trying to cast a freed object" otherwise, every tick).
+func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
+	var node_v: Variant = rec.get("node", null)
+	if typeof(node_v) != TYPE_OBJECT or not is_instance_valid(node_v):
+		return null
+	if not (node_v is RangedArrowProjectile) or (node_v as Node).is_queued_for_deletion():
+		return null
+	return node_v as RangedArrowProjectile
 
 
 func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
@@ -1629,120 +2249,21 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	_enemy_arrows.append({"node": proj, "attacker_id": String(f["id"])})
 	while _enemy_arrows.size() > MAX_ACTIVE_ENEMY_ARROWS:
 		var old: Dictionary = _enemy_arrows.pop_front() as Dictionary
-		var op: RangedArrowProjectile = old.get("node", null) as RangedArrowProjectile
-		if op != null and is_instance_valid(op):
+		var op := _live_arrow(old)
+		if op != null:
 			if op.get_parent() != null:
 				op.get_parent().remove_child(op)
 			op.free()
 
 
-func _tick_wolf(
-	w: Dictionary,
-	dt: float,
-	player_pos: Vector3,
-	player_blocking: bool,
-	player_parry_window: bool
-) -> Dictionary:
-	var pos: Vector3 = w["pos"] as Vector3
-	var dist := _flat_dist(pos, player_pos)
-	var event_out: Dictionary = {}
-
-	if not bool(w["aggro"]) and dist <= WOLF_AGGRO_RADIUS_M:
-		w["aggro"] = true
-		_alert_wolf_pack()
-
-	w["cooldown_t"] = maxf(0.0, float(w["cooldown_t"]) - dt)
-	w["state_t"] = float(w["state_t"]) + dt
-	var state := String(w["state"])
-	var move_spd := 0.0
-
-	if state == "staggered":
-		w["stagger_t"] = maxf(0.0, float(w["stagger_t"]) - dt)
-		if float(w["stagger_t"]) <= 0.0:
-			w["state"] = "chase" if bool(w["aggro"]) else "patrol"
-			w["state_t"] = 0.0
-	elif bool(w["aggro"]):
-		var to_p := Vector3(player_pos.x - pos.x, 0.0, player_pos.z - pos.z)
-		var dir_p := to_p.normalized() if to_p.length_squared() > 1e-5 else Vector3.FORWARD
-		w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(dir_p.x, dir_p.z), 9.0 * dt)
-
-		if state == "windup":
-			if float(w["state_t"]) >= float(w["windup_sec"]):
-				w["state"] = "active"
-				w["state_t"] = 0.0
-				w["attack_connected"] = false
-		elif state == "active":
-			pos += dir_p * (float(w["move_speed"]) * 1.45) * dt
-			move_spd = float(w["move_speed"]) * 1.45
-			if not bool(w["attack_connected"]) and _flat_dist(pos, player_pos) <= float(w["reach_m"]):
-				w["attack_connected"] = true
-				if player_blocking or player_parry_window:
-					event_out = try_player_block_or_parry(
-						float(w["attack_damage"]),
-						float(w["attack_poise"]),
-						player_parry_window,
-						String(w["id"]),
-						player_pos + Vector3(0.0, 0.9, 0.0)
-					)
-				else:
-					event_out = {
-						"result": "hit",
-						"attacker_id": String(w["id"]),
-						"attacker_name": String(w["display_name"]),
-						"player_damage": float(w["attack_damage"]),
-						"hit_pos": player_pos + Vector3(0.0, 0.85, 0.0),
-					}
-				enemy_attack_resolved.emit(event_out)
-			if float(w["state_t"]) >= float(w["active_sec"]):
-				if String(w["state"]) == "active":
-					w["state"] = "recover"
-					w["state_t"] = 0.0
-		elif state == "recover":
-			if float(w["state_t"]) >= float(w["recover_sec"]):
-				w["state"] = "chase"
-				w["state_t"] = 0.0
-				w["cooldown_t"] = 1.05
-		else:
-			# Circle & close in for a telegraphed lunge
-			var tangent := Vector3(-dir_p.z, 0.0, dir_p.x) * float(w["strafe_sign"])
-			if dist > 4.2:
-				pos += (dir_p * 0.85 + tangent * 0.25).normalized() * float(w["move_speed"]) * dt
-				move_spd = float(w["move_speed"])
-			elif float(w["cooldown_t"]) <= 0.0 and dist <= 4.5:
-				w["state"] = "windup"
-				w["state_t"] = 0.0
-			else:
-				pos += tangent * (float(w["move_speed"]) * 0.65) * dt
-				move_spd = float(w["move_speed"]) * 0.65
-	else:
-		var ppts: Array = w["patrol_points"] as Array
-		if ppts.size() >= 2:
-			var pidx := int(w["patrol_idx"]) % ppts.size()
-			var tgt_p: Vector3 = ppts[pidx] as Vector3
-			var to_wp := Vector3(tgt_p.x - pos.x, 0.0, tgt_p.z - pos.z)
-			if to_wp.length() < 1.1:
-				w["patrol_idx"] = (pidx + 1) % ppts.size()
-			else:
-				var d_wp := to_wp.normalized()
-				pos += d_wp * 1.95 * dt
-				w["yaw"] = _lerp_angle_step(float(w["yaw"]), atan2(d_wp.x, d_wp.z), 5.0 * dt)
-				move_spd = 1.95
-
-	pos.y = _ground_y(pos.x, pos.z, pos.y)
-	w["pos"] = pos
-	w["gait_phase"] = fmod(float(w["gait_phase"]) + dt * (2.2 + move_spd * 2.4), TAU * 16.0)
-	var wn: Node3D = w.get("node", null) as Node3D
-	if wn != null and is_instance_valid(wn):
-		var crouch_y := -0.09 if String(w["state"]) == "windup" else (0.06 * absf(sin(float(w["gait_phase"]))) if move_spd > 0.3 else 0.0)
-		wn.position = pos + Vector3(0.0, crouch_y, 0.0)
-		wn.rotation = Vector3(-0.18 if String(w["state"]) == "windup" else 0.0, float(w["yaw"]), 0.0)
-	return event_out
-
-
 func _tick_stag(s: Dictionary, dt: float, player_pos: Vector3, player_sprinting: bool) -> void:
 	var pos: Vector3 = s["pos"] as Vector3
 	var dist := _flat_dist(pos, player_pos)
-	var flee_thresh := STAG_SPRINT_FLEE_RADIUS_M if player_sprinting else STAG_WALK_FLEE_RADIUS_M
+	# Flee radius by the player's gait (data/ai/wildlife.json red_deer: sneak 6, walk 11, run 14, sprint 22 m).
+	var gait := player_gait if player_gait != "" else "walk"
+	if player_sprinting:
+		gait = "sprint"
+	var flee_thresh := float(_stag_flee_m.get(gait, _stag_flee_m.get("run", 14.0)))
 
 	if dist <= flee_thresh:
 		var away := Vector3(pos.x - player_pos.x, 0.0, pos.z - player_pos.z)
@@ -1938,7 +2459,8 @@ func get_nearest_interactable(player_pos: Vector3, player_fwd: Vector3, max_dist
 
 	# 3. Live Sparring Duelist (Ser Aldric of Belorgard)
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
-	if not duelist.is_empty() and bool(duelist.get("alive", false)) and not bool(duelist.get("spar_active", false)):
+	if not duelist.is_empty() and bool(duelist.get("alive", false)) and not bool(duelist.get("spar_active", false)) \
+			and bool(duelist.get("present", true)):
 		var dpos: Vector3 = duelist["pos"] as Vector3
 		var dd := _flat_dist(player_pos, dpos)
 		if dd <= max_dist:
@@ -1971,6 +2493,8 @@ func start_sparring_duel() -> Dictionary:
 	var duelist: Dictionary = _targets_by_id.get("duelist_ser_aldric", {}) as Dictionary
 	if duelist.is_empty():
 		return {"ok": false, "error": "duelist_missing"}
+	if not bool(duelist.get("present", true)):
+		return {"ok": false, "error": "duelist_away", "notice": "Ser Aldric is not in the yard at this hour."}
 	duelist["hp"] = float(duelist["max_hp"])
 	duelist["poise"] = float(duelist["max_poise"])
 	duelist["spar_active"] = true
@@ -2252,16 +2776,49 @@ func _all_targets() -> Array:
 	return out
 
 
-func _alert_bandit_camp() -> void:
+## The camp wakes: every bandit takes an ALERT beat (0.6 to 1.2 s, turn and call out) before anyone may attack. The
+## one who saw the player starts at once, the others 0.2 to 0.8 s later (spec 5.2).
+func _alert_bandit_camp(spotter_id: String = "") -> void:
+	var n := 0
 	for f: Dictionary in _fighters:
-		if String(f["kind"]) == "bandit" and bool(f["alive"]):
-			f["aggro"] = true
+		if String(f["kind"]) != "bandit" or not bool(f["alive"]):
+			continue
+		n += 1
+		var was := bool(f["aggro"])
+		f["aggro"] = true
+		if _brain == null:
+			continue
+		_brain_init(f)
+		var st := String(f["state"])
+		if st == "return":
+			f["state"] = "chase"       # hit on the way home: back into it, no second alert
+			f["state_t"] = 0.0
+		elif not was and st in ["idle", "patrol", "chase"]:
+			f["state"] = "alert"
+			f["state_t"] = 0.0
+			f["alert_t"] = _brain.alert_time(int(f["eid"]), n) + (0.0 if String(f["id"]) == spotter_id else _brain.wake_delay(int(f["eid"]), n))
 
 
-func _alert_wolf_pack() -> void:
+func _alert_wolf_pack(spotter_id: String = "") -> void:
+	var n := 0
 	for w: Dictionary in _wolves:
-		if bool(w["alive"]):
-			w["aggro"] = true
+		if not bool(w["alive"]):
+			continue
+		n += 1
+		var was := bool(w["aggro"])
+		w["aggro"] = true
+		if _brain == null:
+			continue
+		_brain_init(w)
+		var st := String(w["state"])
+		if st == "return":
+			w["state"] = "circle"
+			w["state_t"] = 0.0
+		elif not was and st in ["patrol", "chase", "idle"]:
+			var howl := float(_brain.pack("deepwood").get("howl_s", 1.2))
+			w["state"] = "howl"
+			w["state_t"] = 0.0
+			w["alert_t"] = howl + (0.0 if String(w["role"]) == "alpha" else _brain.wake_delay(int(w["eid"]), n))
 
 
 func _emit_clash_sparks(world_pos: Vector3, normal: Vector3, col: Color, count: int) -> int:

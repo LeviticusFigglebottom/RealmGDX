@@ -1,0 +1,221 @@
+class_name AmbientBarkGate
+extends RefCounted
+## The one door between an AI line and the caption strip (AI spec 2.8, OVERHAUL_PREWORK caption ruling): at most ONE
+## caption on screen, one line of at most 48 characters, always under the speaker's real name and never a role id,
+## with a gap after the last caption, a cooldown per speaker and per line, a distance limit and a priority order.
+##
+## The strip itself belongs to the UI track (game/audio/caption_strip.gd). The gate does not edit it: it sets the
+## strip's public `max_visible_captions` to 1 when bound, so captions pushed past the gate by other systems still
+## cannot stack, and it listens to `caption_displayed` so an ambient bark waits its gap after ANY caption.
+
+const PRIORITY_SFX := 0
+const PRIORITY_BARK := 1
+const PRIORITY_COMBAT := 2
+const PRIORITY_DIALOGUE := 3
+
+var max_chars := 48
+var gap_after_caption_s := 6.0
+var speaker_cooldown_s := 25.0
+var same_line_cooldown_s := 40.0
+var caption_radius_m := 12.0
+var behind_radius_m := 6.0
+var merchant_transaction_s := 20.0
+var caption_life_s := 4.5
+
+var world_seed := 1
+var now_s := 0.0
+var shown := 0
+var dropped := 0
+var last_record: Dictionary = {}
+var log: Array[Dictionary] = []          # every caption the gate let through (bounded), for tests and the caption log
+var max_seen_visible := 0
+
+var _doc: Dictionary = {}
+var _role_ids: Dictionary = {}
+var _strip: Object = null
+var _speaker_last: Dictionary = {}
+var _line_last: Dictionary = {}
+var _last_caption_end_s := -1000.0
+var _current_priority := -1
+var _current_until_s := -1000.0
+var _pick_n := 0
+
+
+func _init(p_world_seed: int = 1) -> void:
+	world_seed = p_world_seed
+	_doc = AiData.load_doc("ambient_barks")
+	var rules: Dictionary = _doc.get("rules", {}) as Dictionary
+	max_chars = int(rules.get("max_chars", 48))
+	gap_after_caption_s = float(rules.get("gap_after_caption_s", 6.0))
+	speaker_cooldown_s = float(rules.get("speaker_cooldown_s", 25.0))
+	same_line_cooldown_s = float(rules.get("same_line_cooldown_s", 40.0))
+	caption_radius_m = float(rules.get("caption_radius_m", 12.0))
+	behind_radius_m = float(rules.get("behind_camera_radius_m", 6.0))
+	merchant_transaction_s = float(rules.get("merchant_transaction_s", 20.0))
+	for r_v: Variant in (_doc.get("role_ids", []) as Array):
+		_role_ids[String(r_v)] = true
+
+
+func rules() -> Dictionary:
+	return _doc.get("rules", {}) as Dictionary
+
+
+## Binds the valley's caption strip (may be null in a headless test: the gate then only keeps its own log).
+func bind_strip(strip: Object) -> void:
+	_strip = strip if (strip != null and is_instance_valid(strip)) else null
+	if _strip == null:
+		return
+	_strip.set(&"max_visible_captions", 1)
+	# The strip only evicts when the next caption arrives; anything already stacked goes now.
+	if _strip.has_method(&"visible_caption_count") and _strip.has_method(&"clear_captions") \
+			and int(_strip.get(&"_active_captions").size() if _strip.get(&"_active_captions") is Array else 0) > 1:
+		_strip.call(&"clear_captions")
+	var life: Variant = _strip.get(&"caption_duration_s")
+	if life is float or life is int:
+		caption_life_s = float(life)
+	if _strip.has_signal(&"caption_displayed") and not _strip.is_connected(&"caption_displayed", _on_any_caption):
+		_strip.connect(&"caption_displayed", _on_any_caption)
+
+
+func unbind() -> void:
+	if _strip != null and is_instance_valid(_strip) and _strip.is_connected(&"caption_displayed", _on_any_caption):
+		_strip.disconnect(&"caption_displayed", _on_any_caption)
+	_strip = null
+
+
+func _on_any_caption(_record: Dictionary) -> void:
+	# A caption from anywhere (a shop, the combat feel line) starts the ambient gap too.
+	_last_caption_end_s = maxf(_last_caption_end_s, now_s + caption_life_s)
+
+
+func tick(dt: float) -> void:
+	now_s += dt
+	var n := visible_count()
+	if n > max_seen_visible:
+		max_seen_visible = n
+
+
+func visible_count() -> int:
+	if _strip != null and is_instance_valid(_strip) and _strip.has_method(&"visible_caption_count"):
+		return int(_strip.call(&"visible_caption_count"))
+	return 1 if now_s < _current_until_s else 0
+
+
+## A role id, a placeholder or nothing is never a caption speaker.
+func is_real_name(speaker: String) -> bool:
+	var s := speaker.strip_edges()
+	if s.length() < 2 or _role_ids.has(s.to_lower()):
+		return false
+	if s.contains("_") or s.contains("(") or s == s.to_lower():
+		return false
+	return true
+
+
+## Asks to show `text` under `speaker`. opts: priority (PRIORITY_*), speaker_pos + listener_pos + listener_forward
+## (Vector3, the distance rule), line_id (cooldown key; defaults to the text), cue (StringName), is_dialogue.
+## Returns true when the caption went up.
+func say(speaker: String, text: String, opts: Dictionary = {}) -> bool:
+	var sp := speaker.strip_edges()
+	var line := text.strip_edges()
+	var priority := int(opts.get("priority", PRIORITY_BARK))
+	if line.is_empty() or not is_real_name(sp):
+		dropped += 1
+		return false
+	if ("%s: %s" % [sp, line]).length() > max_chars or line.contains("\n"):
+		dropped += 1
+		return false
+	if opts.has("speaker_pos") and opts.has("listener_pos"):
+		var sp_pos: Vector3 = opts["speaker_pos"]
+		var l_pos: Vector3 = opts["listener_pos"]
+		var to := sp_pos - l_pos
+		var dist := to.length()
+		var fwd: Vector3 = opts.get("listener_forward", Vector3.ZERO)
+		var in_front := fwd == Vector3.ZERO or to.normalized().dot(fwd.normalized()) > 0.0
+		if dist > caption_radius_m or (not in_front and dist > behind_radius_m):
+			dropped += 1
+			return false
+	var busy := visible_count() > 0 or now_s < _current_until_s
+	if priority <= PRIORITY_BARK:
+		# Ambient lines never interrupt, and wait their gap after the last caption has left.
+		if busy or now_s < _last_caption_end_s + gap_after_caption_s:
+			dropped += 1
+			return false
+		if now_s < float(_speaker_last.get(sp, -1000.0)) + speaker_cooldown_s:
+			dropped += 1
+			return false
+		var lid := String(opts.get("line_id", line))
+		if now_s < float(_line_last.get(lid, -1000.0)) + same_line_cooldown_s:
+			dropped += 1
+			return false
+		_line_last[lid] = now_s
+	elif busy and priority <= _current_priority:
+		# Same or lower priority than what is up: dropped, never queued.
+		dropped += 1
+		return false
+	_speaker_last[sp] = now_s
+	_current_priority = priority
+	_current_until_s = now_s + caption_life_s
+	_last_caption_end_s = _current_until_s
+	shown += 1
+	last_record = {"speaker": sp, "text": line, "priority": priority, "t": now_s}
+	log.append(last_record)
+	if log.size() > 64:
+		log.pop_front()
+	if _strip != null and is_instance_valid(_strip) and _strip.has_method(&"push_caption"):
+		var cue: StringName = opts.get("cue", &"bark_ambient")
+		if priority > PRIORITY_BARK and _strip.has_method(&"clear_captions"):
+			_strip.call(&"clear_captions")
+		_strip.call(&"push_caption", cue, line, SoundBank.BUS_VOICE, sp, bool(opts.get("is_dialogue", priority >= PRIORITY_DIALOGUE)))
+	return true
+
+
+## One transaction bark per merchant per 20 s (spec 2.8), under the merchant's name.
+func say_transaction(merchant_name: String, text: String, opts: Dictionary = {}) -> bool:
+	var key := "txn:" + merchant_name
+	if now_s < float(_line_last.get(key, -1000.0)) + merchant_transaction_s:
+		dropped += 1
+		return false
+	var o := opts.duplicate()
+	o["line_id"] = key
+	return say(merchant_name, text, o)
+
+
+## Picks a line for an activity (or a greeting for the hour when the activity has none) that fits under `speaker`.
+func pick_line(speaker: String, activity: String, hour_f: float, entity_id: int) -> String:
+	var pool: Array = ((_doc.get("by_activity", {}) as Dictionary).get(activity, []) as Array).duplicate()
+	var greet: Dictionary = _doc.get("greetings", {}) as Dictionary
+	var band := "day"
+	if hour_f < 5.5 or hour_f >= 20.5:
+		band = "night"
+	elif hour_f < 8.0:
+		band = "dawn"
+	elif hour_f >= 17.5:
+		band = "dusk"
+	pool.append_array(greet.get(band, []) as Array)
+	return _pick_fitting(speaker, pool, entity_id)
+
+
+func pick_road_line(speaker: String, group_type: String, entity_id: int) -> String:
+	return _pick_fitting(speaker, ((_doc.get("road", {}) as Dictionary).get(group_type, []) as Array), entity_id)
+
+
+func _pick_fitting(speaker: String, pool: Array, entity_id: int) -> String:
+	var fits: Array = []
+	for l_v: Variant in pool:
+		var l := String(l_v)
+		if ("%s: %s" % [speaker, l]).length() <= max_chars and now_s >= float(_line_last.get(l, -1000.0)) + same_line_cooldown_s:
+			fits.append(l)
+	if fits.is_empty():
+		return ""
+	_pick_n += 1
+	return String(RealmRng.pick_from(fits, world_seed, entity_id, RealmRng.STREAM_CNT_TEXT, int(now_s), _pick_n))
+
+
+## A name for a road person: never a role id (spec: "a real speaker name").
+func road_name(entity_id: int) -> String:
+	var names: Dictionary = _doc.get("road_names", {}) as Dictionary
+	var given: Array = names.get("given", ["Aldous"]) as Array
+	var family: Array = names.get("family", ["Reeve"]) as Array
+	var g := String(RealmRng.pick_from(given, world_seed, entity_id, RealmRng.STREAM_GEN_NAME, 0, 0))
+	var f := String(RealmRng.pick_from(family, world_seed, entity_id, RealmRng.STREAM_GEN_NAME, 1, 0))
+	return "%s %s" % [g, f]

@@ -99,8 +99,16 @@ def test_landmark_position_mismatch_is_an_error():
 
 
 def test_inn_overflow_is_reported():
+    # Settled in the data (AI track): the tavern forecourt has 12 bench seats for the 12 evening drinkers, so the
+    # real model no longer overflows...
     rep = S.check(_model())
-    assert any(c == "A07" and l == "warning" and "inn_tables" in t for l, c, t in rep.items)
+    assert not any(c == "A07" and l == "warning" for l, c, t in rep.items)
+    assert any(c == "A07" and l == "info" and "inn_tables: 12 of 12 seats" in t for l, c, t in rep.items)
+    # ...and the check still reports it when a seat goes missing.
+    m = _model()
+    m.places["zones"]["inn_tables"]["seats"] = m.places["zones"]["inn_tables"]["seats"][:8]
+    rep = S.check(m)
+    assert any(c == "A07" and l == "warning" and "inn_tables" in t and "4 stand" in t for l, c, t in rep.items)
 
 
 def test_generated_files_are_current():

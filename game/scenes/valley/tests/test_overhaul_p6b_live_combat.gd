@@ -271,6 +271,11 @@ func _run() -> void:
 	# ------------------------------------------------------------------
 	# 6. Timed Parry & Non-Lethal Sparring Duel vs Ser Aldric of Belorgard
 	# ------------------------------------------------------------------
+	# Ser Aldric keeps a schedule now (AI track, game/ai): he drills in the yard in the early morning and from late morning to early afternoon, and is at
+	# home asleep at midnight, when a new journey starts. The duel is asked for at noon.
+	if lv.ai_director != null and is_instance_valid(lv.ai_director):
+		lv.ai_director.set_hour(12.0)
+		lv.ai_director.tick(0.1)
 	lv.action_select_weapon_slot(1)
 	var aldric_st := lv.combat_encounters.get_target_status("duelist_ser_aldric")
 	var aldric_p: Vector3 = aldric_st["pos"] as Vector3
