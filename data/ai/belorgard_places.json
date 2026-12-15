@@ -293,60 +293,60 @@
         -22
       ],
       "frame_yaw_rad": 0.0,
-      "frame_doc": "The three stalls stand away from the cross, at (-15.5,-6), (18.5,-9) and (18.5,2.5); vendor = behind the counter, stall_front = the customer's side.",
+      "frame_doc": "The three timber stalls of World's site plan (game/world/grammar/valley_site_plan.gd): stall_a at (5,-27) facing -X, stall_b at (1.5,-17) facing +Z, stall_c at (-14,-27.5) facing +X. vendor = 0.7 m behind the stall centre (behind the counter), stall_front = 1.4 m in front of it (the stall's trade_spot side).",
       "anchors": {
         "stall_vendor": [
           [
-            -9.8,
-            15.6
+            11.7,
+            -5.0
           ],
           [
-            24.8,
-            12.6
+            7.5,
+            4.3
           ],
           [
-            25.0,
-            24.44
+            -8.7,
+            -5.5
           ]
         ],
         "stall_front": [
           [
-            -8.47,
-            17.35
+            9.6,
+            -5.0
           ],
           [
-            23.47,
-            14.35
+            7.5,
+            6.4
           ],
           [
-            22.81,
-            24.7
+            -6.6,
+            -5.5
           ]
         ],
         "browse": [
           [
-            -7.3,
-            18.3
+            9.2,
+            -6.4
           ],
           [
-            -9.6,
-            18.0
+            9.0,
+            -3.6
           ],
           [
-            22.3,
-            15.2
+            6.1,
+            6.9
           ],
           [
-            24.4,
-            15.6
+            8.9,
+            6.8
           ],
           [
-            21.6,
-            23.6
+            -6.2,
+            -6.9
           ],
           [
-            21.9,
-            26.0
+            -6.3,
+            -4.1
           ],
           [
             -2.0,

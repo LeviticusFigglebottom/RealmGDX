@@ -531,7 +531,12 @@ func _run() -> void:
 	if _want("perf"):
 		await _place(0.0, 7.0, square)
 		await _set_hour(12.0)
-		await _seconds(2.0)
+		# Market peak: noon on a market day (D-9), the clock pinned there with the sky at noon.
+		var mday := d.clock.day()
+		mday += posmod(d.clock.market_day_offset - mday, d.clock.market_day_every)
+		d.set_hour(12.0, mday)
+		_note("perf: day %d market_day=%s" % [d.clock.day(), str(d.clock.is_market_day())])
+		await _seconds(3.0)
 		var with_ai := await _draw_calls()
 		var tel := str(d.telemetry())
 		d.set_characters_visible(false)
