@@ -18,7 +18,7 @@
 #  (12) surfacing_lint tests + strict   --strict coverage of all Deed/Situation/Event kinds
 #  (13) save_audit tests + mapping      --check docs/SAVES.md (all persistence entry points mapped)
 #  (14) ui_skin_lint tests + strict     13 culture/neutral/dark UI skins WCAG >= 4.5:1 & palette check
-#  (15) input_lint tests + audit        79-action table schema & raw-key call-site report
+#  (15) input_lint tests + audit        122-action table schema & raw-key call-site report
 #  (16) client_prefs tests + check      35 client/host prefs schema, world-knob collision & actions check
 #  (17) audio_audit tests + strict      existing sounds + Batch-1 sound_requests coverage & prompt hygiene
 #  (18) release_pkg tests + strict      Windows export preset, GDExtensions, 7 playable scenes, data roots & hygiene

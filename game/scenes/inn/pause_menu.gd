@@ -550,8 +550,7 @@ func _on_visibility_changed() -> void:
 func open() -> void:
 	refresh_controls()
 	_apply_theme()
-	_was_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	MouseCaptureOwner.hold(self, &"pause", true)
 	visible = true
 	if scene != null and scene.get("hud") != null and not keep_prompts:
 		scene.hud.world_prompts(false)
@@ -566,8 +565,7 @@ func close() -> void:
 	if scene != null and scene.get("hud") != null:
 		scene.hud.world_prompts(true)
 	BarkLabel.set_all_visible(true)
-	if _was_captured and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	MouseCaptureOwner.hold(self, &"pause", false)
 
 
 ## Live preference update entry point for UI widgets and tests; accepts both canonical ClientPrefsStore

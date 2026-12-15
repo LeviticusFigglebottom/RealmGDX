@@ -6,14 +6,21 @@ extends Node
 ## one controller per local slot, and remote players have no controller at all (their commands arrive
 ## from the network into the same bus).
 ##
-## Cameras (owner decision 2): 1st person by default (eye inside the hidden head, the ViewModel arm and
-## weapon on their own layer), V toggles a 3rd-person over-the-shoulder orbit pulled in by the world and
-## by other actors' capsules. Camera, FOV and view mode are presentation (per-player prefs), not commands.
+## Cameras (docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 2). Third person is a spring arm centred behind
+## and slightly above the hero: the boom turns about a pivot at head height (1.40 m), sits 4.0 m back, and
+## the lens looks a little above the boom line (TP_LOOK_ABOVE) so the hero stands in the lower half of the
+## frame and what he faces shows over his shoulders. A 0.20 m probe on world collision only (layer 1) pulls
+## the boom in at once and lets it out after a pause; actors never push the camera. Sub-profiles blend in:
+## Locked (lock-on: the camera swings a little to one side so both fighters are in frame), Aim (bow drawn
+## or staff charging: over the shoulder, closer, narrower) and Tight (boom squeezed under 1.2 m). First
+## person (V) puts the eye inside the hidden head with the ViewModel arm and weapon on their own layer.
+## Camera, FOV, shoulder offset and view mode are presentation (per-player prefs), not commands.
 ##
 ## Controls: WASD move, mouse look, Shift sprint, C / Ctrl crouch, Space jump, V 1st/3rd person,
-## LMB attack (tap light, hold heavy), RMB block, Alt dodge, F shove, Q swap blade / two-handed axe,
-## B combat.style simple <-> directional, R cycle stance (1 / 2 / 3 = guard / flow / press), hold Y to
-## yield, X sit down / stand up, Esc frees the mouse, wheel = 3rd-person distance.
+## LMB attack (tap light, hold heavy), RMB block, Alt / Mouse 4 dodge, F shove, middle mouse lock-on
+## (flick the mouse to switch target), B combat.style simple <-> directional, R cycle stance
+## (8 / 9 / 0 = guard / flow / press), hold Y to yield, X sit down / stand up, wheel = 3rd-person distance.
+## The cursor mode belongs to MouseCaptureOwner; this script never writes it.
 ##
 ## Inputs go through canonical InputMap actions registered via InputBinder (data/input/actions.json),
 ## honoring per-slot remaps, per-slot hold-vs-toggle modes, and per-slot ClientPrefsStore settings
@@ -26,7 +33,7 @@ const ACTIONS: Array[StringName] = [
 	&"dodge", &"shove", &"swap_weapon", &"toggle_style", &"sit",
 	&"stance_cycle", &"stance_guard", &"stance_flow", &"stance_press",
 	&"yield", &"attack", &"heavy_attack", &"block", &"spell_radial",
-	&"camera_zoom_in", &"camera_zoom_out",
+	&"camera_zoom_in", &"camera_zoom_out", &"lock_on", &"lock_on_switch_left", &"lock_on_switch_right",
 	&"look_up", &"look_down", &"look_left", &"look_right",
 	&"pause",
 ]
@@ -35,24 +42,54 @@ const FP_HIDE_PARTS := [&"head", &"torso", &"upper_arm_r", &"lower_arm_r", &"han
 const SENS := 0.0028
 const LOOK_ACTION_SPEED := 2.4   # rad/s for gamepad right-stick / keyboard look actions
 const FP_EYE := Vector3(0.0, 3.5, -2.5) / 16.0  # head-bone space: behind the neck (see update_camera)
-const FP_FOV := 68.0
-const TP_FOV := 72.0
+const FP_FOV := 68.0             # used when no prefs store is bound; the pref camera.fov_deg wins
+const TP_FOV := 52.0             # third-person vertical FOV (pref camera.tp_fov_deg when the store has it)
 const TP_FOV_OFFSET := TP_FOV - FP_FOV
-const TP_PITCH_MIN := -1.15
-const TP_PITCH_MAX := 0.75
-const TP_INITIAL_PITCH := -0.09
-const TP_ZOOM_MIN := 1.6
-const TP_ZOOM_MAX := 5.0
+const TP_PITCH_MIN := -1.05
+const TP_PITCH_MAX := 0.60
+const TP_INITIAL_PITCH := -0.24  # the camera sits about 0.95 m above the pivot and looks 14 degrees down
+const TP_ZOOM_MIN := 2.0
+const TP_ZOOM_MAX := 4.5
+const TP_PIVOT_HEIGHT := 1.40    # metres above the feet of a scale-1.0 hero (head top 1.625)
+const TP_DISTANCE := 4.0
+const TP_LOOK_ABOVE := 0.10      # rad the lens looks above the boom line: the hero sits low in the frame
+const TP_PROBE_RADIUS := 0.20
+const TP_PROBE_MASK := 1         # world collision only; actors never move the camera (spec 2.4)
+const TP_PULL_MARGIN := 0.05
+const TP_MIN_BOOM := 0.30
+const TP_RECOVER_DELAY := 0.25   # seconds the path must stay clear before the boom lets out again
+const TP_HEAD_HIDE_BOOM := 0.90  # boom shorter than this: hide the hero's head and torso
+const TP_NEAR := 0.05
+const FP_NEAR := 0.03
+const TP_NEAR_GUARD := 0.12      # a sphere this big at the lens must be clear of world collision
+const TP_PROFILE_RATE := 12.0    # blend rate between sub-profiles (about 0.18 s)
+const TP_TIGHT_DISTANCE := 1.2
+const TP_TIGHT_SEC := 0.35
+const TP_AIM_HOLD_SEC := 0.12
+const LOCK_YAW_RATE := 6.0       # rad/s cap while the locked camera follows
+const TP_GROUND_CLEAR := 0.40      # the lens stays this far above the ground under it (m)
+const LOCK_SIDE_ANGLE := 0.50    # rad the locked camera sits off the hero-target line
+const LOCK_PITCH := -0.30
+const LOCK_PITCH_MIN := -0.60
+const LOCK_PITCH_MAX := 0.35
+const FP_AIM_ZOOM_DEG := -8.0
+## Sub-profile targets: pivot height, boom, shoulder (metres to the right), vertical FOV offset from the
+## third-person FOV, look-above. "explore" takes its boom from the wheel and its shoulder from the pref.
+const TP_PROFILES := {
+	&"explore": {"pivot": 1.40, "distance": 4.0, "shoulder": 0.0, "fov_add": 0.0, "look_above": 0.10},
+	&"locked": {"pivot": 1.45, "distance": 4.0, "shoulder": 0.70, "fov_add": 0.0, "look_above": 0.10},
+	&"aim": {"pivot": 1.45, "distance": 1.9, "shoulder": 0.55, "fov_add": -8.0, "look_above": 0.0},
+	&"tight": {"pivot": 1.30, "distance": 4.0, "shoulder": 0.0, "fov_add": 4.0, "look_above": 0.04},
+}
 const YIELD_HOLD := 1.0
 const BOB_AMP_Y := 0.032
 const BOB_AMP_X := 0.018
 const FOOT_PLANT_DIP_Y := 0.008
 const STRAFE_TILT_MAX_DEG := 1.5
-const SPRINT_FOV_BOOST_DEG := 4.0
-const TP_FOLLOW_HORIZ_RATE := 16.0
-const TP_FOLLOW_VERT_RATE := 10.5
-const TP_RECOVER_RATE := 6.5
-const TP_SHOULDER_AIM_MULT := 1.15
+const SPRINT_FOV_BOOST_DEG := 3.0
+const TP_FOLLOW_HORIZ_RATE := 18.0
+const TP_FOLLOW_VERT_RATE := 9.0
+const TP_RECOVER_RATE := 4.0
 
 var actor: RigActor
 var source: CommandSource
@@ -64,14 +101,25 @@ var prefs_store: ClientPrefsStore
 var cam: Camera3D
 var cam_yaw := 0.0                # camera yaw (the camera looks along -z rotated by this)
 var cam_pitch := 0.0
-var tp_distance := 2.75
-var tp_shoulder := 0.48
-var tp_height := 1.52
-var tp_fov_offset: float = TP_FOV_OFFSET
-var can_recapture_mouse: Callable = Callable()
+var tp_distance := TP_DISTANCE     # the Explore boom; the wheel changes it (2.0 to 4.5)
+var tp_shoulder := 0.0            # Explore shoulder offset, metres to the right (pref, -0.40 to 0.40)
+var tp_height := TP_PIVOT_HEIGHT  # Explore pivot height above the feet
+var tp_fov_deg := TP_FOV          # third-person vertical FOV before profile and sprint offsets
+var tp_fov_offset: float = 0.0    # extra degrees a host may add in third person (kept for old callers)
+var can_recapture_mouse: Callable = Callable()   # kept for hosts that still set it; MouseCaptureOwner decides
 var force_captured_input_for_test: bool = false
+var mouse_owner: MouseCaptureOwner   # the cursor mode's one writer for this slot (found on first use)
+var lock: LockOnTargeter          # lock-on state for this slot
+var lock_toggle := true           # false: hold lock_on to stay locked (pref camera.lock_on_toggle)
+var aim_assist := 1.0             # scales the soft-lock angles (pref gameplay.aim_assist)
+var ranged_aiming := false        # a host sets this while the bow is drawn or the staff charges
+var probe_exclude: Array[RID] = []   # bodies the spring arm ignores (a host lists fighters that sit on layer 1)
+var host_owns_weapon_swap := false   # a host with a weapon loadout handles swap_weapon itself
+var _tp_lift_cur := 0.0
+var body_scale := 1.0             # the rig's height scale; the third-person numbers are multiplied by it
+var tp_profile := &"explore"      # explore | locked | aim | tight (what the camera is blending toward)
 var cam_hit_distance := 0.0       # 3rd person: actual camera distance after collision + smooth recovery
-var tp_target_distance := 2.75    # 3rd person: raw target distance before spring recovery
+var tp_target_distance := TP_DISTANCE   # 3rd person: raw target distance before spring recovery
 var mouse_sensitivity := 1.0      # ClientPrefsStore input.mouse_sensitivity (0.2..4.0)
 var invert_y := false             # ClientPrefsStore input.invert_y
 var fov_deg := FP_FOV             # ClientPrefsStore camera.fov_deg (55..110)
@@ -97,8 +145,24 @@ var _heavy_hold_t := 0.0
 var _weapon_seen: Node3D
 var _tp_pivot_pos := Vector3.ZERO
 var _tp_pivot_init := false
-var _tp_smooth_dist := 2.75
-var _tp_shoulder_cur := 0.48
+var _tp_smooth_dist := TP_DISTANCE
+var _tp_shoulder_cur := 0.0
+var _tp_pivot_h_cur := TP_PIVOT_HEIGHT
+var _tp_dist_goal_cur := TP_DISTANCE
+var _tp_fov_add_cur := 0.0
+var _tp_look_above_cur := TP_LOOK_ABOVE
+var _tp_clear_t := 0.0
+var _tp_tight_t := 0.0
+var _tp_aim_t := 0.0
+var _tp_head_hidden := false
+var _tp_guard_shape: SphereShape3D
+var _tp_guard_query: PhysicsShapeQueryParameters3D
+var _fp_aim_zoom_cur := 0.0
+var _recentre_t := 0.0
+var _recentre_yaw := 0.0
+var _mouse_bound := false
+var _shake := 0.0
+var _shake_seq := 0
 var _tp_probe_shape: SphereShape3D
 var _tp_probe_query: PhysicsShapeQueryParameters3D
 var _last_swing_id_seen := 0
@@ -132,6 +196,9 @@ func attach(a: RigActor, bus: CommandBus = null, p_slot := 0, prefs := {}) -> vo
 	if cameras:
 		_setup_cameras()
 	cam_yaw = a.rotation.y + PI
+	if lock == null:
+		lock = LockOnTargeter.new(slot)
+	lock.slot = slot
 
 
 ## Attaches external per-slot ClientPrefsStore and/or InputBinder instances and applies them live.
@@ -158,6 +225,17 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 	mouse_sensitivity = clampf(float(prefs_store.get_pref(slot, "input.mouse_sensitivity")), 0.2, 4.0)
 	invert_y = bool(prefs_store.get_pref(slot, "input.invert_y"))
 	fov_deg = clampf(float(prefs_store.get_pref(slot, "camera.fov_deg")), 55.0, 110.0)
+	# The third-person rows are read when the store has them (spec 7.3); until then the defaults above hold.
+	if prefs_store.has_pref("camera.tp_fov_deg"):
+		tp_fov_deg = clampf(float(prefs_store.get_pref(slot, "camera.tp_fov_deg")), 40.0, 70.0)
+	if prefs_store.has_pref("camera.tp_shoulder_offset_m"):
+		tp_shoulder = clampf(float(prefs_store.get_pref(slot, "camera.tp_shoulder_offset_m")), -0.40, 0.40)
+	if prefs_store.has_pref("camera.tp_distance_m"):
+		tp_distance = clampf(float(prefs_store.get_pref(slot, "camera.tp_distance_m")), TP_ZOOM_MIN, TP_ZOOM_MAX)
+	if prefs_store.has_pref("camera.lock_on_toggle"):
+		lock_toggle = bool(prefs_store.get_pref(slot, "camera.lock_on_toggle"))
+	if prefs_store.has_pref("gameplay.aim_assist"):
+		aim_assist = clampf(float(prefs_store.get_pref(slot, "gameplay.aim_assist")), 0.0, 1.0)
 	motion_reduction = bool(prefs_store.get_pref(slot, "accessibility.motion_reduction"))
 	head_bob = prefs_store.effective_head_bob(slot)
 	if motion_reduction or head_bob <= 0.0:
@@ -183,8 +261,16 @@ func apply_client_prefs(sync_input_map: bool = false) -> void:
 
 
 func _effective_cam_fov() -> float:
-	var base := fov_deg if view == &"fp" else (fov_deg + tp_fov_offset)
-	return clampf(base + current_fov_offset, 50.0, 120.0)
+	var base := (fov_deg + _fp_aim_zoom_cur) if view == &"fp" else (tp_fov_deg + tp_fov_offset + _tp_fov_add_cur)
+	return clampf(base + current_fov_offset, 30.0, 120.0)
+
+
+## Sets the third-person shoulder offset (metres to the right, -0.40 to 0.40) and stores it when the prefs
+## store has the row.
+func set_shoulder_offset(metres: float) -> void:
+	tp_shoulder = clampf(metres, -0.40, 0.40)
+	if prefs_store != null and prefs_store.has_pref("camera.tp_shoulder_offset_m"):
+		prefs_store.set_pref(slot, "camera.tp_shoulder_offset_m", tp_shoulder)
 
 
 func _setup_cameras() -> void:
@@ -195,22 +281,15 @@ func _setup_cameras() -> void:
 	vm.sway_strength = 0.0 if motion_reduction else clampf(0.4 + 0.6 * effective_head_bob(), 0.0, 1.2)
 	actor.rig.set_part_layers(FP_HIDE_PARTS, FP_HIDE_LAYER)
 	RigParts.set_craft_layers(actor.rig, FP_HIDE_PARTS, FP_HIDE_LAYER)
-	_tp_probe_shape = SphereShape3D.new()
-	_tp_probe_shape.radius = 0.16
-	_tp_probe_query = PhysicsShapeQueryParameters3D.new()
-	_tp_probe_query.shape = _tp_probe_shape
-	_tp_probe_query.collision_mask = 1 | RigActor.ACTOR_LAYER
-	_tp_smooth_dist = tp_distance
-	tp_target_distance = tp_distance
-	_tp_shoulder_cur = tp_shoulder
-	_tp_pivot_init = false
+	_ensure_probe()
+	_reset_tp_blend()
 	_cam_root = Node3D.new()
 	_cam_root.name = "PlayerCamera"
 	_cam_root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_cam_root)
 	cam = Camera3D.new()
 	cam.fov = _effective_cam_fov()
-	cam.near = 0.03
+	cam.near = FP_NEAR
 	cam.far = 400.0
 	_cam_root.add_child(cam)
 	if cam.is_inside_tree():
@@ -218,13 +297,14 @@ func _setup_cameras() -> void:
 	set_view(&"fp")
 
 
-## Ensures all 79 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
+## Ensures all 122 canonical actions from data/input/actions.json exist in Godot's InputMap (idempotent, fast).
 ## Does not clobber already-registered custom bindings unless `force_apply` is true.
 static func _ensure_actions(binder: InputBinder = null, p_slot: int = -1, force_apply: bool = false) -> void:
 	if not force_apply:
 		if (InputMap.has_action(&"move_forward") and InputMap.has_action(&"camera_zoom_in")
 				and InputMap.has_action(&"pause") and InputMap.has_action(&"menu_back")
-				and InputMap.has_action(&"dialogue_close") and InputMap.has_action(&"debug_time_step_forward")):
+				and InputMap.has_action(&"dialogue_close") and InputMap.has_action(&"debug_time_step_forward")
+				and InputMap.has_action(&"lock_on") and InputMap.has_action(&"debug_worldline")):
 			return
 	var ib: InputBinder = binder if binder != null else InputBinder.new(true)
 	if ib.action_count() == 0:
@@ -298,12 +378,11 @@ func set_view(v: StringName) -> void:
 		if is_zero_approx(cam_pitch):
 			cam_pitch = TP_INITIAL_PITCH
 		cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
-		_tp_pivot_init = false
-		_tp_smooth_dist = tp_distance
-		tp_target_distance = tp_distance
-		_tp_shoulder_cur = tp_shoulder
+		_reset_tp_blend()
 		cam_roll_rad = 0.0
+	cam.near = FP_NEAR if v == &"fp" else TP_NEAR
 	cam.fov = _effective_cam_fov()
+	_tp_head_hidden = false
 	cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if v == &"fp" else 0xFFFFF) & ~ViewModel.VM_LAYER
 	if cam.is_inside_tree():
 		cam.make_current()
@@ -313,6 +392,102 @@ func set_view(v: StringName) -> void:
 
 func toggle_view() -> void:
 	set_view(&"tp" if view == &"fp" else &"fp")
+
+
+func _ensure_probe() -> void:
+	if _tp_probe_shape == null:
+		_tp_probe_shape = SphereShape3D.new()
+		_tp_probe_shape.radius = TP_PROBE_RADIUS
+	if _tp_probe_query == null:
+		_tp_probe_query = PhysicsShapeQueryParameters3D.new()
+		_tp_probe_query.shape = _tp_probe_shape
+		_tp_probe_query.collision_mask = TP_PROBE_MASK
+	if _tp_guard_shape == null:
+		_tp_guard_shape = SphereShape3D.new()
+		_tp_guard_shape.radius = TP_NEAR_GUARD
+	if _tp_guard_query == null:
+		_tp_guard_query = PhysicsShapeQueryParameters3D.new()
+		_tp_guard_query.shape = _tp_guard_shape
+		_tp_guard_query.collision_mask = TP_PROBE_MASK
+
+
+func _reset_tp_blend() -> void:
+	_tp_pivot_init = false
+	_tp_smooth_dist = tp_distance
+	tp_target_distance = tp_distance
+	_tp_shoulder_cur = tp_shoulder
+	_tp_pivot_h_cur = tp_height
+	_tp_dist_goal_cur = tp_distance
+	_tp_fov_add_cur = 0.0
+	_tp_look_above_cur = TP_LOOK_ABOVE
+	_tp_clear_t = 0.0
+	_tp_tight_t = 0.0
+	_tp_aim_t = 0.0
+
+
+## The ray under the crosshair: from the lens through the screen centre, in either view. Shots are solved to
+## pass through the first thing this ray meets (spec 5.2), so a shoulder offset never moves the hit.
+func aim_ray() -> Dictionary:
+	if cam != null and is_instance_valid(cam) and cam.is_inside_tree():
+		return {"origin": cam.global_position, "forward": (-cam.global_basis.z).normalized(), "from_camera": true}
+	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
+	var at := actor.global_position + Vector3(0.0, 1.34, 0.0) if actor != null else Vector3.ZERO
+	return {"origin": at, "forward": (-cb.z).normalized(), "from_camera": false}
+
+
+## A short camera kick for a hit taken or a guard break (feedback.json camera_shake). Nothing under motion
+## reduction.
+func add_shake(strength: float) -> void:
+	if motion_reduction:
+		return
+	_shake = clampf(maxf(_shake, strength), 0.0, 1.0)
+
+
+func _bind_mouse_owner() -> void:
+	if _mouse_bound or not is_inside_tree():
+		return
+	_mouse_bound = true
+	mouse_owner = MouseCaptureOwner.of(self, slot)
+	# A scene that never says so (a bare test or tool scene with a camera) still wants live-play capture,
+	# after one click, as before.
+	if mouse_owner != null and cameras and not mouse_owner.gameplay_wants_capture and DisplayServer.get_name() != "headless":
+		mouse_owner.set_gameplay_capture(true)
+		mouse_owner.user_release()
+
+
+## The lock-on button: drop the lock, take the best target, or (nothing to take) swing the camera behind
+## the hero.
+func press_lock_on() -> void:
+	if lock == null or actor == null:
+		return
+	if lock.has_target():
+		lock.clear()
+		return
+	var space: PhysicsDirectSpaceState3D = actor.get_world_3d().direct_space_state if actor.is_inside_tree() else null
+	var cam_pos := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+	var fwd := Vector3(-sin(cam_yaw), 0.0, -cos(cam_yaw))
+	if not lock.acquire(get_tree() if is_inside_tree() else null, actor.global_position, cam_pos, fwd, space, _sight_exclude()):
+		if view == &"tp":
+			_recentre_yaw = actor.face_yaw + PI
+			_recentre_t = 0.2
+
+
+func _switch_lock(dir_sign: float) -> void:
+	if lock == null or not lock.has_target() or actor == null or not actor.is_inside_tree():
+		return
+	var cam_pos := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+	lock.switch_target(get_tree(), dir_sign, actor.global_position, cam_pos, actor.get_world_3d().direct_space_state, _sight_exclude())
+
+
+## Bodies a line of sight passes through: the hero and whatever the host listed in `probe_exclude`.
+func _sight_exclude() -> Array[RID]:
+	var out: Array[RID] = [actor.get_rid()]
+	out.append_array(probe_exclude)
+	return out
+
+
+func is_locked() -> bool:
+	return lock != null and lock.has_target()
 
 
 static func _layer_all(n: Node, layers: int) -> void:
@@ -345,6 +520,14 @@ func _pitch_max() -> float:
 
 func _apply_mouse_motion(motion: InputEventMouseMotion) -> void:
 	var rel: Vector2 = motion.relative
+	if view == &"tp" and is_locked():
+		# Locked: the camera follows the target; the mouse only flicks between targets (spec 2.5).
+		var flick := lock.feed_flick(rel.x)
+		if flick != 0:
+			_switch_lock(float(flick))
+		if combat != null:
+			combat.mouse(rel)
+		return
 	var sens_scale := clampf(mouse_sensitivity, 0.2, 4.0)
 	var eff_sens := SENS * sens_scale
 	var y_sign := -1.0 if invert_y else 1.0
@@ -360,7 +543,14 @@ func _is_mouse_captured() -> bool:
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or force_captured_input_for_test
 
 
+func _zoom(factor: float) -> void:
+	tp_distance = clampf(tp_distance * factor, TP_ZOOM_MIN, TP_ZOOM_MAX)
+	if prefs_store != null and prefs_store.has_pref("camera.tp_distance_m"):
+		prefs_store.set_pref(slot, "camera.tp_distance_m", tp_distance)
+
+
 func _input(event: InputEvent) -> void:
+	_bind_mouse_owner()
 	if not input_enabled or camera_override:
 		return
 	if event is InputEventMouseMotion:
@@ -370,19 +560,14 @@ func _input(event: InputEvent) -> void:
 			if vp != null:
 				vp.set_input_as_handled()
 		return
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			var allow_recap := (not can_recapture_mouse.is_valid()) or bool(can_recapture_mouse.call())
-			if allow_recap:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if _is_mouse_captured():
 		if event.is_action_pressed(&"camera_zoom_in"):
-			tp_distance = clampf(tp_distance * 0.9, TP_ZOOM_MIN, TP_ZOOM_MAX)
+			_zoom(0.9)
 			var vp_in := get_viewport()
 			if vp_in != null:
 				vp_in.set_input_as_handled()
 		elif event.is_action_pressed(&"camera_zoom_out"):
-			tp_distance = clampf(tp_distance * 1.1, TP_ZOOM_MIN, TP_ZOOM_MAX)
+			_zoom(1.1)
 			var vp_out := get_viewport()
 			if vp_out != null:
 				vp_out.set_input_as_handled()
@@ -392,20 +577,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not input_enabled or camera_override:
 		return
 	if event is InputEventMouseMotion:
-		if DisplayServer.get_name() == "headless" or not _is_mouse_captured():
+		# A free cursor never turns the camera (it used to, on the way to the taskbar). Headless tests push
+		# motion events with no cursor at all, and those still count.
+		if DisplayServer.get_name() == "headless" and not _is_mouse_captured():
 			_apply_mouse_motion(event as InputEventMouseMotion)
 		return
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
-		if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			var allow_recap := (not can_recapture_mouse.is_valid()) or bool(can_recapture_mouse.call())
-			if allow_recap:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed(&"camera_zoom_in"):
-		tp_distance = clampf(tp_distance * 0.9, TP_ZOOM_MIN, TP_ZOOM_MAX)
+		_zoom(0.9)
 	elif event.is_action_pressed(&"camera_zoom_out"):
-		tp_distance = clampf(tp_distance * 1.1, TP_ZOOM_MIN, TP_ZOOM_MAX)
+		_zoom(1.1)
 	elif event.is_action_pressed(&"pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		# Nobody took Esc (no pause menu in this scene): free the cursor; the next click takes it back.
+		if mouse_owner != null:
+			mouse_owner.user_release()
 
 
 func _pressed(a: StringName) -> bool:
@@ -536,9 +720,22 @@ func poll(dt: float) -> void:
 		if combat != null:
 			combat.mouse(Vector2(lx, ly) * 18.0)
 
+	_bind_mouse_owner()
 	if _edge(&"toggle_view"):
 		toggle_view()
-	if _edge(&"swap_weapon") and not actor.fsm.is_busy():
+	var lock_edge := _edge(&"lock_on")
+	if lock_edge:
+		press_lock_on()
+	elif not lock_toggle and is_locked() and not _pressed(&"lock_on"):
+		lock.clear()                       # hold-to-lock: released
+	if _edge(&"lock_on_switch_left"):
+		_switch_lock(-1.0)
+	if _edge(&"lock_on_switch_right"):
+		_switch_lock(1.0)
+	if lock != null and actor.is_inside_tree():
+		var lock_cam := cam.global_position if (cam != null and cam.is_inside_tree()) else actor.global_position + Vector3(0.0, 1.4, 0.0)
+		lock.update(dt, get_tree() if is_inside_tree() else null, actor.global_position, lock_cam, actor.get_world_3d().direct_space_state, _sight_exclude())
+	if _edge(&"swap_weapon") and not actor.fsm.is_busy() and not host_owns_weapon_swap:
 		_send(&"equip", {"family": &"heavy" if actor.family == &"blade" else &"blade"})
 	if _edge(&"toggle_style"):
 		combat.style = &"directional" if combat.style == &"simple" else &"simple"
@@ -567,6 +764,10 @@ func poll(dt: float) -> void:
 	var crouch_active := _hold_action_active(&"crouch")
 	var attack_active := _hold_action_active(&"attack")
 	var block_active := _hold_action_active(&"block")
+	if mouse_owner != null and mouse_owner.swallowing_buttons():
+		# The click that took the cursor back is not an attack or a block (spec 3.3).
+		attack_active = false
+		block_active = false
 	spell_radial_active = _hold_action_active(&"spell_radial")
 
 	if _edge(&"heavy_attack") and _heavy_hold_t <= 0.0:
@@ -580,6 +781,17 @@ func poll(dt: float) -> void:
 	var jump_edge := _edge(&"jump")
 	var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
+	# Locked in third person: forward is toward the target, so left and right circle it (spec 2.5).
+	var lock_dir := Vector3.ZERO
+	if view == &"tp" and is_locked():
+		lock_dir = lock.target_point() - actor.global_position
+		lock_dir.y = 0.0
+		if lock_dir.length_squared() > 0.01:
+			lock_dir = lock_dir.normalized()
+			fwd = lock_dir
+			right = Vector3(-lock_dir.z, 0.0, lock_dir.x)
+		else:
+			lock_dir = Vector3.ZERO
 	var ax := _strength(&"move_right") - _strength(&"move_left")
 	var az := _strength(&"move_forward") - _strength(&"move_back")
 	var d := fwd * az + right * ax
@@ -611,13 +823,17 @@ func poll(dt: float) -> void:
 	var fighting := f.is_attack() or f.state in [ActionFSM.State.BLOCK, ActionFSM.State.SHOVE] or eff_attack or block_active
 	var yaw := actor.face_yaw
 	var rate := 40.0
-	if view == &"fp" or fighting:
+	if view == &"tp" and lock_dir != Vector3.ZERO and not sprint:
+		# Locked: the hero faces the target; holding sprint lets him turn and run (as in Souls).
+		yaw = atan2(lock_dir.x, lock_dir.z)
+		rate = 16.0
+	elif view == &"fp" or fighting or ranged_aiming:
 		yaw = cam_yaw + PI
 		rate = 40.0 if view == &"fp" else 14.0
 	elif move_dir != Vector3.ZERO:
 		yaw = atan2(move_dir.x, move_dir.z)
 		rate = 10.0
-	var pitch := cam_pitch if (view == &"fp" or fighting) else 0.0
+	var pitch := cam_pitch if (view == &"fp" or fighting or ranged_aiming) else 0.0
 	_state(&"look", {"yaw": snappedf(yaw, 0.0001), "pitch": snappedf(pitch, 0.0001), "rate": rate})
 	_update_camera_feel(dt)
 
@@ -629,14 +845,62 @@ func _process(delta: float) -> void:
 	_update_vm(delta)
 
 
-## Places the camera: footstep-coupled eye (1st person), or smooth over-the-shoulder orbit with
-## anti-popping collision pull-in and damped spring recovery (3rd person).
+var ranged_draw := 0.0            # 0..1 bow draw or staff charge, set by the host with `ranged_aiming`
+var _tp_blocked := false
+
+
+func _shake_offset(eff_dt: float) -> Vector3:
+	if _shake <= 0.0005 or motion_reduction:
+		_shake = 0.0
+		return Vector3.ZERO
+	# Two sines that never line up: the kick is presentation, not simulation, and uses no RNG.
+	_shake_seq += 1
+	var ph := float(_shake_seq)
+	var off := Vector3(sin(ph * 1.7), cos(ph * 2.3), 0.0) * 0.035 * _shake
+	_shake = maxf(0.0, _shake - eff_dt * 3.5)
+	return off
+
+
+## Which third-person sub-profile the camera should be blending toward (spec 2.2).
+func _pick_tp_profile(eff_dt: float) -> StringName:
+	_tp_aim_t = _tp_aim_t + eff_dt if ranged_aiming else 0.0
+	if _tp_aim_t >= TP_AIM_HOLD_SEC:
+		return &"aim"
+	if is_locked():
+		return &"locked"
+	if _tp_tight_t >= TP_TIGHT_SEC:
+		return &"tight"
+	return &"explore"
+
+
+## Locked: swing the camera to sit a little to one side of the hero-target line, looking past the hero at
+## the target, pitched down enough that the target stands clear above the hero's shoulders.
+func _drive_locked_camera(body_origin: Vector3, eff_dt: float) -> void:
+	var tp_pt := lock.target_point()
+	var flat := Vector3(tp_pt.x - body_origin.x, 0.0, tp_pt.z - body_origin.z)
+	var dist := flat.length()
+	if dist < 0.2:
+		return
+	var look := (flat / dist).rotated(Vector3.UP, LOCK_SIDE_ANGLE * lock.side_sign)
+	var want_yaw := atan2(-look.x, -look.z)
+	var dy := wrapf(want_yaw - cam_yaw, -PI, PI)
+	var step := LOCK_YAW_RATE * eff_dt
+	cam_yaw += clampf(dy * minf(1.0, 10.0 * eff_dt), -step, step) if eff_dt > 0.0 else dy
+	var elev := atan2(tp_pt.y - (body_origin.y + 1.1), maxf(dist, 1.0))
+	var want_pitch := clampf(LOCK_PITCH + elev * 0.6, LOCK_PITCH_MIN, LOCK_PITCH_MAX)
+	cam_pitch = lerpf(cam_pitch, want_pitch, 1.0 - exp(-6.0 * eff_dt)) if eff_dt > 0.0 else want_pitch
+
+
+## Places the camera: the eye inside the hidden head (1st person), or the spring arm (3rd person): smoothed
+## pivot, sub-profile blend, probe pull-in on world collision, delayed recovery, and a last check that the
+## lens itself is clear.
 func update_camera(dt: float = -1.0) -> void:
 	if cam == null or not actor.is_inside_tree() or camera_override:
 		return
 	var eff_dt := dt if dt >= 0.0 else (get_process_delta_time() if is_inside_tree() else (1.0 / 60.0))
 	eff_dt = clampf(eff_dt, 0.0, 0.05)
 	var body := actor.get_global_transform_interpolated() if Engine.is_in_physics_frame() == false else actor.global_transform
+	var shake_off := _shake_offset(eff_dt)
 	if view == &"fp":
 		# The 1st-person eye sits inside the (hidden) head, 2.5 voxels behind the neck rather than at the
 		# face: Barony-proportioned arms are short (shoulder to fist 6 voxels), so from the face the guard
@@ -646,21 +910,59 @@ func update_camera(dt: float = -1.0) -> void:
 		var eye := head.global_transform * FP_EYE
 		if head_bob_offset != Vector3.ZERO or absf(landing_dip_offset) > 0.00001:
 			eye += cb_fp.x * head_bob_offset.x + cb_fp.y * (head_bob_offset.y + landing_dip_offset)
+		# Bow drawn past 60%: a short zoom (spec 2.6).
+		var want_zoom := FP_AIM_ZOOM_DEG if (ranged_aiming and ranged_draw > 0.6) else 0.0
+		_fp_aim_zoom_cur = lerpf(_fp_aim_zoom_cur, want_zoom, 1.0 - exp(-eff_dt / 0.05)) if eff_dt > 0.0 else want_zoom
 		_cam_root.global_transform = Transform3D(cb_fp, eye)
-		cam.position = Vector3.ZERO
+		cam.position = shake_off
+		cam.rotation = Vector3.ZERO
 		cam.fov = _effective_cam_fov()
 		cam_hit_distance = 0.0
 		return
 
-	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
-	var f := actor.fsm
-	var aiming := f != null and (f.is_attack() or f.state in [ActionFSM.State.BLOCK, ActionFSM.State.SHOVE])
-	var want_shoulder := tp_shoulder * (TP_SHOULDER_AIM_MULT if aiming else 1.0)
-	_tp_shoulder_cur = want_shoulder if (not _tp_pivot_init or eff_dt <= 0.0) else lerpf(_tp_shoulder_cur, want_shoulder, 1.0 - exp(-10.0 * eff_dt))
+	_ensure_probe()
+	var snap := not _tp_pivot_init or eff_dt <= 0.0
 
-	# Smooth horizontal follow damping + gentle vertical step/slope smoothing (eliminates terrain bump jitter).
-	var target_base := body.origin + Vector3(0.0, tp_height + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
-	if not _tp_pivot_init or target_base.distance_to(_tp_pivot_pos) > 2.5 or eff_dt <= 0.0:
+	# 1. Sub-profile targets, blended.
+	tp_profile = _pick_tp_profile(eff_dt)
+	var prof: Dictionary = TP_PROFILES[tp_profile]
+	var want_pivot_h := float(prof["pivot"]) + (tp_height - TP_PIVOT_HEIGHT)
+	var want_dist := tp_distance if (tp_profile == &"explore" or tp_profile == &"tight") else float(prof["distance"])
+	var want_shoulder := tp_shoulder
+	if tp_profile == &"aim":
+		want_shoulder = float(prof["shoulder"]) * (signf(tp_shoulder) if absf(tp_shoulder) > 0.01 else 1.0)
+	elif tp_profile == &"locked":
+		want_shoulder = float(prof["shoulder"]) * lock.side_sign
+	elif tp_profile == &"tight":
+		want_shoulder = 0.0
+	# The numbers are for a scale-1.0 hero (head top 1.625 m). A host that stretches the rig gets the same
+	# framing: pivot, boom and shoulder grow with the body, so the hero fills the same share of the frame.
+	body_scale = clampf(absf(actor.rig.scale.y), 0.5, 2.5) if actor.rig != null else 1.0
+	want_pivot_h *= body_scale
+	want_dist *= body_scale
+	want_shoulder *= body_scale
+	var kb := 1.0 if snap else 1.0 - exp(-TP_PROFILE_RATE * eff_dt)
+	_tp_pivot_h_cur = lerpf(_tp_pivot_h_cur, want_pivot_h, kb)
+	_tp_dist_goal_cur = lerpf(_tp_dist_goal_cur, want_dist, kb)
+	_tp_shoulder_cur = lerpf(_tp_shoulder_cur, want_shoulder, kb)
+	_tp_fov_add_cur = lerpf(_tp_fov_add_cur, float(prof["fov_add"]), kb)
+	_tp_look_above_cur = lerpf(_tp_look_above_cur, float(prof["look_above"]), kb)
+
+	# 2. Who turns the camera: the locked target, a recentre, or the player (already applied to cam_yaw).
+	if is_locked():
+		_drive_locked_camera(body.origin, eff_dt)
+		_recentre_t = 0.0
+	elif _recentre_t > 0.0 and eff_dt > 0.0:
+		var k_re := clampf(eff_dt / _recentre_t, 0.0, 1.0)
+		cam_yaw = lerp_angle(cam_yaw, _recentre_yaw, k_re)
+		cam_pitch = lerpf(cam_pitch, TP_INITIAL_PITCH, k_re)
+		_recentre_t = maxf(0.0, _recentre_t - eff_dt)
+	cam_pitch = clampf(cam_pitch, TP_PITCH_MIN, TP_PITCH_MAX)
+	var cb := Basis.from_euler(Vector3(cam_pitch, cam_yaw, 0.0))
+
+	# 3. Pivot: follows the head, tighter side to side than up and down (steps and landings do not bob).
+	var target_base := body.origin + Vector3(0.0, _tp_pivot_h_cur + actor.step_smooth + landing_dip_offset * 0.65, 0.0)
+	if snap or target_base.distance_to(_tp_pivot_pos) > 2.5:
 		_tp_pivot_pos = target_base
 		_tp_pivot_init = true
 	else:
@@ -671,44 +973,101 @@ func update_camera(dt: float = -1.0) -> void:
 		_tp_pivot_pos.y = lerpf(_tp_pivot_pos.y, target_base.y, kv)
 
 	var space := actor.get_world_3d().direct_space_state
-	if _tp_probe_shape == null:
-		_tp_probe_shape = SphereShape3D.new()
-		_tp_probe_shape.radius = 0.16
-	if _tp_probe_query == null:
-		_tp_probe_query = PhysicsShapeQueryParameters3D.new()
-		_tp_probe_query.shape = _tp_probe_shape
-		_tp_probe_query.collision_mask = 1 | RigActor.ACTOR_LAYER
-	_tp_probe_query.exclude = [actor.get_rid()]
+	var excl: Array[RID] = [actor.get_rid()]
+	excl.append_array(probe_exclude)
+	_tp_probe_query.exclude = excl
+	_tp_guard_query.exclude = excl
 
-	# Keep the over-the-shoulder right offset clear of side walls.
+	# 4. Leash: the smoothed pivot lags the hero and can cut a corner. Sweep to it from a point that is
+	#    always inside the hero's own capsule, and stop short of anything in between.
+	var anchor := body.origin + Vector3(0.0, minf(_tp_pivot_h_cur, 1.0), 0.0)
+	var pivot := _tp_pivot_pos
+	var to_pivot := _tp_pivot_pos - anchor
+	if to_pivot.length_squared() > 0.0001:
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, anchor)
+		_tp_probe_query.motion = to_pivot
+		var lr := space.cast_motion(_tp_probe_query)
+		if lr.size() == 2 and float(lr[0]) < 1.0:
+			pivot = anchor + to_pivot * float(lr[0])
+			_tp_pivot_pos = pivot
+
+	# 5. Shoulder offset, kept clear of side walls.
 	var shoulder_vec := cb.x * _tp_shoulder_cur
-	var pivot := _tp_pivot_pos + shoulder_vec
 	if shoulder_vec.length_squared() > 0.0001:
-		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, _tp_pivot_pos)
+		_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
 		_tp_probe_query.motion = shoulder_vec
 		var sr := space.cast_motion(_tp_probe_query)
+		var sf := 1.0
 		if sr.size() == 2 and float(sr[0]) < 1.0:
-			pivot = _tp_pivot_pos + shoulder_vec * maxf(0.0, float(sr[0]) - 0.05)
+			sf = float(sr[0])
+		pivot += shoulder_vec * sf
 
-	# Sphere-cast behind the shoulder against world geometry & other actors' capsules.
-	var want := cb.z * tp_distance
-	var raw_dist := tp_distance
+	# 6. Boom: sphere-cast back from the pivot on world collision only.
+	var want := cb.z * _tp_dist_goal_cur
+	var raw_dist := _tp_dist_goal_cur
+	var hit := false
 	_tp_probe_query.transform = Transform3D(Basis.IDENTITY, pivot)
 	_tp_probe_query.motion = want
 	var r := space.cast_motion(_tp_probe_query)
 	if r.size() == 2 and float(r[0]) < 1.0:
-		raw_dist = maxf(0.25, tp_distance * float(r[0]))
+		hit = true
+		raw_dist = maxf(TP_MIN_BOOM, _tp_dist_goal_cur * float(r[0]) - TP_PULL_MARGIN)
 	tp_target_distance = raw_dist
+	_tp_tight_t = _tp_tight_t + eff_dt if (hit and raw_dist < TP_TIGHT_DISTANCE) else 0.0
 
-	# Anti-popping collision pull-in: immediate clamp inward on contact, smooth damped spring recovery outward.
-	if raw_dist <= _tp_smooth_dist or eff_dt <= 0.0:
+	# Pull-in is immediate. Letting out waits until the path has been clear for a moment, then eases, so the
+	# camera does not pump in and out while the hero walks past posts and trunks.
+	if snap or raw_dist <= _tp_smooth_dist:
 		_tp_smooth_dist = raw_dist
+		if hit:
+			_tp_blocked = true
+			_tp_clear_t = 0.0
+	elif _tp_blocked:
+		if hit:
+			_tp_clear_t = 0.0
+		else:
+			_tp_clear_t += eff_dt
+		if _tp_clear_t >= TP_RECOVER_DELAY or hit:
+			_tp_smooth_dist = lerpf(_tp_smooth_dist, raw_dist, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
+			if absf(raw_dist - _tp_smooth_dist) < 0.01:
+				_tp_smooth_dist = raw_dist
+				_tp_blocked = hit
 	else:
-		_tp_smooth_dist = lerpf(_tp_smooth_dist, raw_dist, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
-		if absf(raw_dist - _tp_smooth_dist) < 0.002:
-			_tp_smooth_dist = raw_dist
+		_tp_smooth_dist = raw_dist      # nothing was in the way: follow the blended goal (wheel, profile)
 
-	cam_hit_distance = _tp_smooth_dist
+	# 7. The lens itself must be clear: step in until a small sphere around it touches nothing.
+	var boom := _tp_smooth_dist
+	for _i in 5:
+		_tp_guard_query.transform = Transform3D(Basis.IDENTITY, pivot + cb.z * boom)
+		if space.intersect_shape(_tp_guard_query, 1).is_empty():
+			break
+		boom = maxf(0.0, boom - 0.10)
+		if boom <= 0.0:
+			break
+	if boom < _tp_smooth_dist:
+		_tp_smooth_dist = boom
+		_tp_blocked = true
+		_tp_clear_t = 0.0
+
+	# A boom this short would fill the frame with the back of the hero's head: hide head, chest and arms.
+	var hide_head := boom < TP_HEAD_HIDE_BOOM * body_scale
+	if hide_head != _tp_head_hidden:
+		_tp_head_hidden = hide_head
+		cam.cull_mask = (0xFFFFF & ~FP_HIDE_LAYER if hide_head else 0xFFFFF) & ~ViewModel.VM_LAYER
+
+	# 8. Paving, plinths and steps are often drawn a little above their collision. Looking up from low down,
+	#    keep the lens a clear height above the ground under it, so it never sinks into what is drawn there.
+	var lens := pivot + cb.z * boom
+	var gq := PhysicsRayQueryParameters3D.create(lens + Vector3(0.0, 0.15, 0.0), lens - Vector3(0.0, TP_GROUND_CLEAR, 0.0), 1, excl)
+	var gh := space.intersect_ray(gq)
+	var lift := 0.0
+	if not gh.is_empty():
+		lift = maxf(0.0, (gh["position"] as Vector3).y + TP_GROUND_CLEAR - lens.y)
+	_tp_lift_cur = lift if (snap or lift > _tp_lift_cur) else lerpf(_tp_lift_cur, lift, 1.0 - exp(-TP_RECOVER_RATE * eff_dt))
+
+	cam_hit_distance = boom
 	_cam_root.global_transform = Transform3D(cb, pivot)
-	cam.position = Vector3(0.0, 0.0, _tp_smooth_dist)
+	cam.position = Vector3(0.0, 0.0, boom) + shake_off
+	cam.global_position += Vector3(0.0, _tp_lift_cur, 0.0)
+	cam.rotation = Vector3(_tp_look_above_cur, 0.0, 0.0)
 	cam.fov = _effective_cam_fov()

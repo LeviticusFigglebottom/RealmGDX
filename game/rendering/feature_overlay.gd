@@ -41,22 +41,16 @@ func _ready() -> void:
 
 
 static func _ensure_debug_actions() -> void:
-	if not InputMap.has_action(ACTION_TOGGLE_OVERLAY):
-		var ib := InputBinder.new(true)
-		var def := ib.get_action_def(String(ACTION_TOGGLE_OVERLAY))
-		InputMap.add_action(ACTION_TOGGLE_OVERLAY)
-		var keys: Array = def.get("default_keys", ["KEY_F12"])
-		for kt_v in keys:
-			var ev := InputBinder.key_token_to_event(String(kt_v))
-			if ev != null:
-				InputMap.action_add_event(ACTION_TOGGLE_OVERLAY, ev)
-	for i in FEATURE_ACTIONS.size():
-		var act := FEATURE_ACTIONS[i]
-		if not InputMap.has_action(act):
-			InputMap.add_action(act)
-			var ev := InputBinder.key_token_to_event("KEY_F%d" % (i + 1))
-			if ev != null:
-				InputMap.action_add_event(act, ev)
+	PlayerController._ensure_actions()      # keys come from data/input/actions.json, nowhere else
+
+
+## The key bound to feature `i`, as the player would read it (from the InputMap, so remaps show).
+static func _feature_key_text(i: int) -> String:
+	if i >= 0 and i < FEATURE_ACTIONS.size() and InputMap.has_action(FEATURE_ACTIONS[i]):
+		for ev: InputEvent in InputMap.action_get_events(FEATURE_ACTIONS[i]):
+			if ev is InputEventKey:
+				return (ev as InputEventKey).as_text_physical_keycode() if (ev as InputEventKey).keycode == 0 else (ev as InputEventKey).as_text_keycode()
+	return "--"
 
 
 func _process(_delta: float) -> void:
@@ -65,7 +59,7 @@ func _process(_delta: float) -> void:
 	var lines := PackedStringArray(["GPU %.2f ms   %d fps" % [_gpu_ms, Engine.get_frames_per_second()]])
 	var names := features.names()
 	for i in names.size():
-		lines.append("F%d  %s  %s" % [i + 1, "on " if features.is_enabled(names[i]) else "off", names[i]])
+		lines.append("%s  %s  %s" % [_feature_key_text(i), "on " if features.is_enabled(names[i]) else "off", names[i]])
 	_label.text = "\n".join(lines)
 
 

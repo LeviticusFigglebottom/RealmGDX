@@ -119,11 +119,13 @@ func _run() -> void:
 	var tp_ok := (
 		pc != null
 		and pc.view == &"tp"
-		and pc.tp_distance <= 3.0 and pc.tp_distance >= 1.8
-		and pc.tp_shoulder >= 0.40
-		and pc.tp_height >= 1.50
-		and absf(pc.cam_pitch) <= 0.20
-		and pc.cam != null and pc.cam.fov <= 66.0
+		# Camera overhaul (docs/COMBAT_CONTROLS_AUDIT_SPEC.md section 0): centred behind the hero, boom 4.0 m,
+		# pivot 1.40 m, default pitch -0.24, vertical FOV 52. The old gate asked for the close over-shoulder rig.
+		and is_equal_approx(pc.tp_distance, PlayerController.TP_DISTANCE)
+		and absf(pc.tp_shoulder) < 0.01
+		and is_equal_approx(pc.tp_height, PlayerController.TP_PIVOT_HEIGHT)
+		and absf(pc.cam_pitch) <= 0.30
+		and pc.cam != null and pc.cam.fov <= 56.0
 	)
 	var scale_ok := (
 		pa != null and pa.rig != null
@@ -132,7 +134,7 @@ func _run() -> void:
 		and absf(pa.rig.position.y) < 0.05
 	)
 	_gate("LFA-01", cam_ok and tp_ok and scale_ok,
-		"LivingValley defaults to close Skyrim/Souls 3rd-person, active Camera3D & heroic rig stature",
+		"LivingValley defaults to centred Souls-like 3rd-person (boom 4.0 m, FOV 52), active Camera3D & heroic rig stature",
 		"view=%s dist=%.2f sh=%.2f h=%.2f pitch=%.3f fov=%.1f cur=%s rig_scale=%s" % [
 			String(pc.view) if pc != null else "none",
 			pc.tp_distance if pc != null else -1.0,

@@ -88,7 +88,14 @@ def test_unknown_weapon_is_an_error():
 
 
 def test_warhammer_mismatch_is_reported_as_warning():
+    # Settled by the camera and combat track: weapons.json now says two-handed, so the repo file is clean...
     rep = _check(_doc())
+    assert not any("lucerne_warhammer" in t for l, c, t in rep.items if l == "warning" and c == "P07")
+    # ...and a weapons table that disagrees is still reported.
+    weapons = copy.deepcopy(P.load_weapons_json())
+    wid = next(a["weapon_id"] for a in _doc()["archetypes"] if a["key"] == "lucerne_warhammer")
+    weapons[wid]["hands"] = 1
+    rep = P.check(_doc(), weapons, P.load_fallback_weapons(), P.load_json(P.FEEDBACK))
     texts = [t for l, c, t in rep.items if l == "warning" and c == "P07"]
     assert any("lucerne_warhammer" in t for t in texts)
 

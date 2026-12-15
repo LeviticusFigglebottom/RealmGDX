@@ -7,7 +7,7 @@ extends SceneTree
 ##     (6 canonical presets, live Chronicle forecast, live Political Map + settlement/army overlay,
 ##      top living realms legend, and live Chronicle event cards with voxel postcards & `why()` causes).
 ##   - Bottom-Right: Live Data-Driven Settings panel
-##     (`ClientPrefsStore` 35 prefs + `InputBinder` 79 actions / 6 hold-or-toggle bindings on `UiSkin` neutral).
+##     (`ClientPrefsStore` 35 prefs + `InputBinder` 122 actions / 6 hold-or-toggle bindings on `UiSkin` neutral).
 ##
 ## Run with:
 ##   godot --path game --fixed-fps 30 --resolution 1600x900 --script res://scenes/menu/tests/capture_main_menu.gd

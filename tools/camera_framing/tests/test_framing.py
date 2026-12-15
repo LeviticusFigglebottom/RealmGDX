@@ -24,16 +24,21 @@ def test_spec_is_structurally_clean():
 
 def test_explore_matches_the_spec_framing_check():
     f = fr.frame(fr.profiles(SPEC)["explore"], SPEC)
-    assert abs(f["cam_height"] - 2.01) < 0.01 and abs(f["cam_back"] - 3.75) < 0.01
-    assert round(f["feet_pct"]) == 15 and round(f["head_pct"]) == 56 and round(f["span_pct"]) == 41
+    # Camera track revision: pivot 1.40, distance 4.0, pitch -0.24, look-above tilt 0.10.
+    assert abs(f["cam_height"] - 2.35) < 0.01 and abs(f["cam_back"] - 3.89) < 0.01
+    assert round(f["feet_pct"]) == 6 and round(f["head_pct"]) == 45 and round(f["span_pct"]) == 39
     assert abs(f["hfov_16_9"] - 82) < 0.5
 
 
 def test_screen_centre_is_the_pivot_when_centred():
     for name in ("explore", "locked", "tight"):
-        p = fr.profiles(SPEC)[name]
+        p = dict(fr.profiles(SPEC)[name], tilt=0.0, shoulder=0.0)
         assert abs(fr.screen_y(p, p["pivot"]) - 50) < 1e-9
         assert abs(fr.screen_x(p, 0.0) - 50) < 1e-9
+        # With the look-above tilt the pivot drops below the screen centre.
+        tilted = fr.profiles(SPEC)[name]
+        if tilted.get("tilt", 0.0) > 0:
+            assert fr.screen_y(tilted, tilted["pivot"]) < 50
 
 
 def test_shoulder_moves_hero_left():
@@ -47,9 +52,13 @@ def test_stretched_hero_is_taller():
 
 
 def test_crosshair_claim_is_flagged():
-    fs = fr.findings(SPEC)
-    warns = [m for c, m in fs if c.startswith("WARN")]
-    assert len(warns) == 1 and "crosshair_above_head" in warns[0]
+    # The revised spec (look-above tilt) makes the claim true: no warnings.
+    assert [m for c, m in fr.findings(SPEC) if c.startswith("WARN")] == []
+    # Without the tilt the screen centre sits on the hero's head and the claim is flagged again.
+    flat = copy.deepcopy(SPEC)
+    flat["spec"]["explore"]["tilt"] = 0.0
+    warns = [m for c, m in fr.findings(flat) if c.startswith("WARN")]
+    assert any("crosshair_above_head" in m for m in warns)
 
 
 def test_solver_tilt_and_pivot_put_head_at_target():
@@ -58,7 +67,9 @@ def test_solver_tilt_and_pivot_put_head_at_target():
     h = fr.hero_dims(SPEC, "scale_1")
     assert abs(fr.screen_y(dict(p, tilt=s["tilt"]), h["head_top"]) - 46) < 0.01
     assert abs(fr.screen_y(dict(p, pivot=s["pivot"]), h["head_top"]) - 46) < 0.01
-    assert s["pitch"] is None and s["distance"] is None
+    assert s["pitch"] is None
+    # A target no distance in range can reach is reported as None.
+    assert fr.solve(SPEC, "explore", 40)["distance"] is None
 
 
 def test_ceiling_pitch():

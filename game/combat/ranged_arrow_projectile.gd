@@ -7,6 +7,10 @@ extends Node3D
 ##     luminous faceted elemental spell-bolt variant ("spell_bolt" for "spell_staff").
 ##   - True ballistic physics (`gravity = 9.8 m/s^2`, tangent-aligned velocity orientation, and
 ##     per-tick `PhysicsRayQueryParameters3D` swept collision so fast arrows never tunnel).
+##   - Drag-free flight is integrated in closed form, p(t) = p0 + v0 t + g t^2 / 2, so the path does not
+##     depend on the tick rate (semi-implicit Euler was 0.087 m low at 30 m and 28 m/s). `solve_launch()`
+##     gives the low-arc launch velocity that passes through an aim point, which is how the bow and the
+##     staff land a shot under the crosshair (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 5.2).
 ##   - Physical surface lodging on impact for `LODGE_DURATION_SEC` (18 s) governed by a bounded
 ##     deterministic ring pool (`MAX_LODGED_POOL = 24`) with zero orphan node leaks.
 ##   - Emits `impacted(hit_info: Dictionary)` carrying:
@@ -59,6 +63,11 @@ var last_hit_info: Dictionary = {}
 
 var _visual_root: Node3D = null
 var _built: bool = false
+var _p0: Vector3 = Vector3.ZERO        # closed-form flight: launch point,
+var _v0: Vector3 = Vector3.ZERO        # launch velocity,
+var _t: float = 0.0                    # and seconds since launch
+var _expect_pos: Vector3 = Vector3.ZERO
+var _expect_vel: Vector3 = Vector3.ZERO
 
 
 func _init(p_variant: String = "arrow", p_tier: String = "steel", p_element: String = "arcane") -> void:
@@ -126,7 +135,41 @@ func launch(origin: Vector3, initial_velocity: Vector3) -> void:
 	lodge_timer = 0.0
 	last_hit_info.clear()
 	state = State.FLYING
+	_rebase(origin, initial_velocity)
 	_align_to_velocity()
+
+
+func _rebase(at: Vector3, vel: Vector3) -> void:
+	_p0 = at
+	_v0 = vel
+	_t = 0.0
+	_expect_pos = at
+	_expect_vel = vel
+
+
+## Low-arc launch velocity from `from` that passes through `to` at `speed` under `p_gravity` (drag-free).
+## Returns {ok, velocity, flight_time}. Out of range: ok false and a 45 degree shot toward the target.
+static func solve_launch(from: Vector3, to: Vector3, speed: float, p_gravity: float = GRAVITY) -> Dictionary:
+	var d := to - from
+	var flat := Vector3(d.x, 0.0, d.z)
+	var dx := flat.length()
+	var v := maxf(speed, 0.01)
+	if dx < 0.0001:
+		var up := Vector3.UP if d.y >= 0.0 else Vector3.DOWN
+		return {"ok": true, "velocity": up * v, "flight_time": absf(d.y) / v}
+	var dir := flat / dx
+	if p_gravity <= 0.00001:
+		var straight := d.normalized() * v
+		return {"ok": true, "velocity": straight, "flight_time": d.length() / v}
+	var v2 := v * v
+	var disc := v2 * v2 - p_gravity * (p_gravity * dx * dx + 2.0 * d.y * v2)
+	if disc < 0.0:
+		var lob := (dir + Vector3.UP).normalized() * v
+		return {"ok": false, "velocity": lob, "flight_time": dx / maxf(lob.dot(dir), 0.01)}
+	var tan_theta := (v2 - sqrt(disc)) / (p_gravity * dx)
+	var cos_theta := 1.0 / sqrt(1.0 + tan_theta * tan_theta)
+	var vel := dir * (v * cos_theta) + Vector3.UP * (v * cos_theta * tan_theta)
+	return {"ok": true, "velocity": vel, "flight_time": dx / maxf(v * cos_theta, 0.01)}
 
 
 func _physics_process(delta: float) -> void:
@@ -152,11 +195,21 @@ func step_ballistic(dt: float, space: PhysicsDirectSpaceState3D = null) -> bool:
 	flight_time += safe_dt
 	var pos_from := global_position if is_inside_tree() else position
 
-	# True ballistic integration: gravity pulls -Y; optional gentle air drag
-	velocity.y -= gravity * safe_dt
+	var pos_to: Vector3
 	if air_drag > 0.0:
+		# Dragged flight has no closed form here: semi-implicit Euler, as before.
+		velocity.y -= gravity * safe_dt
 		velocity *= maxf(0.0, 1.0 - air_drag * safe_dt)
-	var pos_to := pos_from + velocity * safe_dt
+		pos_to = pos_from + velocity * safe_dt
+	else:
+		# Something outside moved or redirected the projectile since the last step: restart the arc there.
+		if not pos_from.is_equal_approx(_expect_pos) or not velocity.is_equal_approx(_expect_vel):
+			_rebase(pos_from, velocity)
+		_t += safe_dt
+		pos_to = _p0 + _v0 * _t + Vector3(0.0, -0.5 * gravity * _t * _t, 0.0)
+		velocity = _v0 + Vector3(0.0, -gravity * _t, 0.0)
+		_expect_pos = pos_to
+		_expect_vel = velocity
 
 	# Swept anti-tunneling raycast from pos_from -> pos_to
 	if space != null and pos_from.distance_squared_to(pos_to) > 1e-10:

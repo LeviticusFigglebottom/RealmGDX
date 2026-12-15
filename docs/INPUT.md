@@ -5,7 +5,7 @@
 
 **Files:**
 
-- `data/input/actions.json` — single canonical action table (79 actions across 4 contexts and 9 groups).
+- `data/input/actions.json` — single canonical action table (122 actions across 4 contexts and 9 groups).
 - `tools/input_lint/input_lint.py` — schema validator (including same-context key and gamepad collision checks) and
   GDScript raw-key scanner (`KEY_*` / `MOUSE_BUTTON_*` outside the designated input layer).
 - `tools/input_lint/tests/test_input_lint.py` — pytest suite covering schema rules, collision checks, and raw-key scanning.
@@ -25,19 +25,19 @@
    keybinds stay identical across all 13 UI skins.
 4. **Zero default collisions within any context.** Actions are scoped to one or more modal contexts (`world`,
    `dialogue`, `menu`, `debug`). Within any single context, no two actions may share a default keyboard/mouse token or
-   a default non-null gamepad token. Cross-context reuse (for example `KEY_1` for `stance_guard` in `world` and
+   a default non-null gamepad token. Cross-context reuse (for example `KEY_1` for `weapon_slot_1` in `world` and
    `dialogue_choice_1` in `dialogue`, or `KEY_ESCAPE` across `world` / `dialogue` / `menu`) is intentional and allowed.
 
 ### Contexts
 
 | Context | Active when | Actions active |
 |---|---|---:|
-| `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 48 |
+| `world` | Live 3D play (movement, camera, combat, magic, world interaction, screen hotkeys, plus global debug toggles) | 61 |
 | `dialogue` | `DialoguePanel` has focus; supersedes `world` so `1`–`9` pick replies and `Esc`/`Tab` bids farewell | 13 |
-| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 10 |
-| `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 10 |
+| `menu` | Any modal UI screen (pause, settings, inventory, journal, map, character, chronicle, trade) has focus | 11 |
+| `debug` | Developer overlays and prototype/demo showcase controls (includes 2 shared `world`+`debug` global toggles) | 39 |
 
-*(79 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
+*(122 unique actions total; `dev_console` and `debug_render_overlay` are active in both `world` and `debug`.)*
 
 ### Schema fields (`data/input/actions.json`)
 
@@ -80,7 +80,7 @@ Every action entry in `actions[]` declares:
 
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
-| `toggle_view` | Toggle 1st / 3rd Person Camera | `KEY_V` | `JOY_BUTTON_RIGHT_STICK` | `toggle` | no | yes | `PlayerController.ACTIONS` |
+| `toggle_view` | Toggle 1st / 3rd Person Camera | `KEY_V` | — | `toggle` | no | yes | `PlayerController.ACTIONS` |
 | `camera_zoom_in` | Camera Zoom In | `MOUSE_BUTTON_WHEEL_UP` | — | `press` | no | yes | `PlayerController._unhandled_input` |
 | `camera_zoom_out` | Camera Zoom Out | `MOUSE_BUTTON_WHEEL_DOWN` | — | `press` | no | yes | `PlayerController._unhandled_input` |
 | `look_up` | Look Up / Overhead Aim | `KEY_UP` | `JOY_AXIS_RIGHT_Y_NEG` | `hold` | no | yes | Right stick / keyboard directional overhead |
@@ -93,16 +93,16 @@ Every action entry in `actions[]` declares:
 | Action ID | Label | Default keys | Gamepad | Mode | Hold-toggle | Remap | Notes |
 |---|---|---|---|---|---|---|---|
 | `attack` | Attack (Tap Light / Hold Heavy) | `MOUSE_BUTTON_LEFT` | `JOY_AXIS_TRIGGER_RIGHT` | `hold` | **yes** | yes | `PlayerController.ACTIONS`; >0.22 s hold = heavy |
-| `heavy_attack` | Heavy Attack (Dedicated) | `MOUSE_BUTTON_MIDDLE` | — | `press` | no | yes | Single-press heavy alternative (G-33) |
+| `heavy_attack` | Heavy Attack (Dedicated) | `MOUSE_BUTTON_XBUTTON2` | — | `press` | no | yes | Single-press heavy alternative (G-33) |
 | `block` | Block / Parry / Directional Guard | `MOUSE_BUTTON_RIGHT` | `JOY_AXIS_TRIGGER_LEFT` | `hold` | **yes** | yes | `PlayerController.ACTIONS`; feint in directional |
-| `dodge` | Dodge | `KEY_ALT` | `JOY_BUTTON_B` | `press` | no | yes | `PlayerController.ACTIONS` |
+| `dodge` | Dodge | `KEY_ALT`, `MOUSE_BUTTON_XBUTTON1` | `JOY_BUTTON_B` | `press` | no | yes | `PlayerController.ACTIONS` |
 | `shove` | Shove / Bash | `KEY_F` | `JOY_BUTTON_RIGHT_SHOULDER` | `press` | no | yes | `PlayerController.ACTIONS`; `F + LMB` grapple |
 | `swap_weapon` | Swap Weapon | `KEY_Q` | `JOY_BUTTON_DPAD_LEFT` | `press` | no | yes | `PlayerController.ACTIONS` |
 | `toggle_style` | Toggle Combat Style | `KEY_B` | — | `toggle` | no | yes | `PlayerController.ACTIONS` (`simple` <-> `directional`) |
 | `stance_cycle` | Cycle Stance | `KEY_R` | `JOY_BUTTON_Y` | `press` | no | yes | `PlayerController.ACTIONS` (Guard -> Flow -> Press) |
-| `stance_guard` | Stance: Guard | `KEY_1` | — | `press` | no | yes | `PlayerController.ACTIONS` |
-| `stance_flow` | Stance: Flow | `KEY_2` | — | `press` | no | yes | `PlayerController.ACTIONS` |
-| `stance_press` | Stance: Press | `KEY_3` | — | `press` | no | yes | `PlayerController.ACTIONS` |
+| `stance_guard` | Stance: Guard | `KEY_8` | — | `press` | no | yes | `PlayerController.ACTIONS` |
+| `stance_flow` | Stance: Flow | `KEY_9` | — | `press` | no | yes | `PlayerController.ACTIONS` |
+| `stance_press` | Stance: Press | `KEY_0` | — | `press` | no | yes | `PlayerController.ACTIONS` |
 | `yield` | Yield / Surrender | `KEY_Y` | — | `hold` | **yes** | yes | `PlayerController.ACTIONS` (hold 1.0 s `YIELD_HOLD`) |
 
 #### Magic (`group: magic`)
@@ -111,9 +111,9 @@ Every action entry in `actions[]` declares:
 |---|---|---|---|---|---|---|---|
 | `cast_bolt` | Cast Spell (Bolt / Ranged) | `KEY_G` | `JOY_BUTTON_LEFT_SHOULDER` | `press` | no | yes | Replaces raw `KEY_G` in `inn_evening.gd` |
 | `cast_touch` | Cast Spell (Touch / Close) | `KEY_H` | `JOY_BUTTON_DPAD_UP` | `press` | no | yes | Replaces raw `KEY_H` in `inn_evening.gd` |
-| `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_4` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
-| `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
-| `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
+| `spell_slot_1` | Spell Slot 1 (Flame) | `KEY_5` | — | `press` | no | yes | Replaces raw `KEY_4` in `inn_evening.gd` |
+| `spell_slot_2` | Spell Slot 2 (Tide) | `KEY_6` | — | `press` | no | yes | Replaces raw `KEY_5` in `inn_evening.gd` |
+| `spell_slot_3` | Spell Slot 3 (Storm) | `KEY_7` | — | `press` | no | yes | Replaces raw `KEY_6` in `inn_evening.gd` |
 | `spell_radial` | Spell & Belt Radial / Cycle | `KEY_TAB` | `JOY_BUTTON_DPAD_RIGHT` | `hold` | **yes** | yes | Tap cycles spell; hold opens radial wheel (G-34) |
 
 #### World interaction (`group: world`)
@@ -347,3 +347,61 @@ gate "input_lint schema & raw-key audit"                          $PY -I -B tool
 ```
 
 *(Once the PC finishes rewiring all non-debug scenes to `InputMap`, add `--strict-raw` to the second gate for `game/scenes/inn`, `game/dialogue`, and `spikes/hamlet/scenes`.)*
+
+---
+
+## Camera and combat overhaul additions (43 actions)
+
+Added with the third-person camera, lock-on and the single cursor owner. Every key a scene used to add to the
+`InputMap` by itself (the valley shortcuts, the slice showcase views, the render feature toggles, the screen
+hotkeys in the hamlet and the inn, the travel signpost, the map click) is now a row here, so
+`tools/input_lint/shortcut_clash_lint.py` runs with an empty baseline. Moved defaults: `heavy_attack` to Mouse 5
+(Mouse 3 is `lock_on`), `dodge` gains Mouse 4, stances to `8` `9` `0`, spell slots to `5` `6` `7` (`1`-`4` are
+weapon slots), `toggle_view` loses its pad button (right stick click is `lock_on`). The valley `debug_*` deeds are
+read only when the game runs with `--dev-shortcuts`.
+
+| Action | Label | Default keys | Gamepad | Context | Mode | Remappable |
+|---|---|---|---|---|---|---|
+| `lock_on` | Lock On / Release Target | `MOUSE_BUTTON_MIDDLE` | `JOY_BUTTON_RIGHT_STICK` | `world` | `press` | yes |
+| `lock_on_switch_left` | Lock On: Target to the Left | `KEY_COMMA` | — | `world` | `press` | yes |
+| `lock_on_switch_right` | Lock On: Target to the Right | `KEY_PERIOD` | — | `world` | `press` | yes |
+| `weapon_slot_1` | Weapon Slot 1 | `KEY_1` | — | `world` | `press` | yes |
+| `weapon_slot_2` | Weapon Slot 2 | `KEY_2` | — | `world` | `press` | yes |
+| `weapon_slot_3` | Weapon Slot 3 | `KEY_3` | — | `world` | `press` | yes |
+| `weapon_slot_4` | Weapon Slot 4 | `KEY_4` | — | `world` | `press` | yes |
+| `open_companions` | Open Companions | `KEY_P` | — | `world` | `toggle` | yes |
+| `open_council` | Open Council | `KEY_O` | — | `world` | `toggle` | yes |
+| `open_crime` | Open Standing | `KEY_U` | — | `world` | `toggle` | yes |
+| `open_market` | Open Market | `KEY_SEMICOLON` | — | `world` | `toggle` | yes |
+| `open_crafting` | Open Crafting | `KEY_APOSTROPHE` | — | `world` | `toggle` | yes |
+| `open_travel` | Open Waypost Travel | `KEY_F7` | — | `world` | `toggle` | yes |
+| `map_select_site` | Map: Select Site | `MOUSE_BUTTON_LEFT` | — | `menu` | `press` | no |
+| `debug_render_feature_1` | Render Feature 1 (Debug) | `KEY_KP_1` | — | `debug` | `toggle` | no |
+| `debug_render_feature_2` | Render Feature 2 (Debug) | `KEY_KP_2` | — | `debug` | `toggle` | no |
+| `debug_render_feature_3` | Render Feature 3 (Debug) | `KEY_KP_3` | — | `debug` | `toggle` | no |
+| `debug_render_feature_4` | Render Feature 4 (Debug) | `KEY_KP_4` | — | `debug` | `toggle` | no |
+| `debug_render_feature_5` | Render Feature 5 (Debug) | `KEY_KP_5` | — | `debug` | `toggle` | no |
+| `debug_render_feature_6` | Render Feature 6 (Debug) | `KEY_KP_6` | — | `debug` | `toggle` | no |
+| `debug_render_feature_7` | Render Feature 7 (Debug) | `KEY_KP_7` | — | `debug` | `toggle` | no |
+| `debug_render_feature_8` | Render Feature 8 (Debug) | `KEY_KP_8` | — | `debug` | `toggle` | no |
+| `debug_render_feature_9` | Render Feature 9 (Debug) | `KEY_KP_9` | — | `debug` | `toggle` | no |
+| `debug_render_feature_10` | Render Feature 10 (Debug) | `KEY_KP_0` | — | `debug` | `toggle` | no |
+| `debug_render_feature_11` | Render Feature 11 (Debug) | `KEY_KP_PERIOD` | — | `debug` | `toggle` | no |
+| `slice_camera_orbit` | Slice: Orbit Camera (Debug) | `MOUSE_BUTTON_LEFT` | — | `debug` | `hold` | no |
+| `slice_camera_pan` | Slice: Pan Camera (Debug) | `MOUSE_BUTTON_RIGHT` | — | `debug` | `hold` | no |
+| `slice_view_overview` | Slice: View Overview (Debug) | `KEY_1` | — | `debug` | `press` | no |
+| `slice_view_village` | Slice: View Village (Debug) | `KEY_2` | — | `debug` | `press` | no |
+| `slice_view_close` | Slice: View Close (Debug) | `KEY_3` | — | `debug` | `press` | no |
+| `slice_view_region` | Slice: View Region (Debug) | `KEY_4` | — | `debug` | `press` | no |
+| `slice_view_lake` | Slice: View Lake (Debug) | `KEY_5` | — | `debug` | `press` | no |
+| `slice_view_forest` | Slice: View Forest (Debug) | `KEY_6` | — | `debug` | `press` | no |
+| `slice_view_underwater` | Slice: View Underwater (Debug) | `KEY_U` | — | `debug` | `press` | no |
+| `slice_view_falls` | Slice: View Falls (Debug) | `KEY_7` | — | `debug` | `press` | no |
+| `slice_view_farm` | Slice: View Farm (Debug) | `KEY_8` | — | `debug` | `press` | no |
+| `slice_view_bridge` | Slice: View Bridge (Debug) | `KEY_9` | — | `debug` | `press` | no |
+| `debug_deed_burn` | Deed: Burn Granary (Debug) | `KEY_F2` | — | `debug` | `press` | no |
+| `debug_deed_grain` | Deed: Deliver Grain (Debug) | `KEY_F3` | — | `debug` | `press` | no |
+| `debug_deed_raiders` | Deed: Kill Bandit Captain (Debug) | `KEY_F4` | — | `debug` | `press` | no |
+| `debug_toggle_dungeon` | Toggle Dungeon (Debug) | `KEY_F6` | — | `debug` | `press` | no |
+| `debug_cycle_hamlet` | Cycle Hamlet (Debug) | `KEY_F10` | — | `debug` | `press` | no |
+| `debug_worldline` | Worldline Overlay (Debug) | `KEY_F8` | — | `debug` | `press` | no |

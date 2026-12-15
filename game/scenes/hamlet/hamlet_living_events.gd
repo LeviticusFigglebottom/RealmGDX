@@ -2020,7 +2020,7 @@ func open_event(event_id: String, slot_id: int = -1) -> Dictionary:
 		_refresh_modal()
 		_modal_layer.visible = true
 	if manage_mouse_mode and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"living_event", true)
 
 	var audio_rec := _dispatch_verified_audio(sid, "ui_panel_open", key, "", true)
 	if not was_open:
@@ -2043,8 +2043,7 @@ func close_modal(recapture_mouse: bool = true) -> void:
 	if _modal_layer != null and is_instance_valid(_modal_layer):
 		_modal_layer.visible = false
 	_dispatch_verified_audio(prev_slot, "ui_panel_close", prev_event, "", true)
-	if recapture_mouse and manage_mouse_mode and DisplayServer.get_name() != "headless" and not _is_pause_open():
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	MouseCaptureOwner.hold(self, &"living_event", false)
 	event_modal_toggled.emit(false, prev_event, prev_slot)
 
 

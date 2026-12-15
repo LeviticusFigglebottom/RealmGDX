@@ -395,7 +395,10 @@ func t_tp_camera_actors() -> void:
 	var back := (pc.cam.global_position - p.global_position) * Vector3(1, 0, 1)
 	var d := _dummy(p.global_position + back.normalized() * 1.6 + Vector3(0, 0.05, 0), p.global_position, 4)
 	await _frames(20)
-	check(pc.cam_hit_distance < pc.tp_distance * 0.8, "orbit camera pulled in by the NPC (%.2f of %.2f m)" % [pc.cam_hit_distance, pc.tp_distance])
+	# The spring arm probes world collision only (PlayerController.TP_PROBE_MASK): a fighter stepping behind the
+	# hero no longer pumps the boom in and out, which is what made melee unreadable. The lens still may not
+	# sit inside him (the two checks below).
+	check(pc.cam_hit_distance > pc.tp_distance * 0.95, "orbit camera keeps its distance with an NPC behind (%.2f of %.2f m)" % [pc.cam_hit_distance, pc.tp_distance])
 	var space := p.get_world_3d().direct_space_state
 	var q := PhysicsPointQueryParameters3D.new()
 	q.position = pc.cam.global_position

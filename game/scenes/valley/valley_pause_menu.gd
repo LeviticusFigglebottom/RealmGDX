@@ -669,7 +669,7 @@ func open() -> void:
 	if scene.hud != null:
 		scene.hud.set_suppressed(true)
 	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		MouseCaptureOwner.hold(self, &"pause", true)
 	visible = true
 	_play_pause_foley(&"panel_open")
 	get_tree().paused = true
@@ -682,6 +682,7 @@ func close(recapture := true) -> void:
 	visible = false
 	_play_pause_foley(&"panel_close")
 	get_tree().paused = false
+	MouseCaptureOwner.hold(self, &"pause", false)
 	if scene != null and scene.has_method(&"sync_modal_input_state"):
 		scene.call(&"sync_modal_input_state", recapture)
 	else:
@@ -689,8 +690,6 @@ func close(recapture := true) -> void:
 			scene.player_ctrl.input_enabled = true
 		if scene != null and scene.hud != null:
 			scene.hud.set_suppressed(false)
-		if recapture and DisplayServer.get_name() != "headless" and (scene == null or not scene.is_automated_mode()):
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _unhandled_input(event: InputEvent) -> void:
