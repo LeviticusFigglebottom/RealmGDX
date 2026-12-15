@@ -129,8 +129,10 @@ const ATTACKS := {
 		r = {fist = Vector3(-8.2, 6.4, 1.0), fwd = Vector3(-0.25, 0.65, -0.72), up = Vector3(0.7, 0.0, 0.7)}},
 	&"blade_right_mid": {torso = Vector3(6, 0, 0), head = Vector3(-6, 0, 0),
 		r = {fist = Vector3(-6.6, 5.2, 5.4), fwd = Vector3(0.05, 0.05, 1.0), up = Vector3(-1.0, 0.0, 0.0)}},
+	# The cut falls through to low left: the blade points down and across, so the pommel rises in front of
+	# the right shoulder instead of folding back through the upper arm (gear clearance, per hero kit).
 	&"blade_right_end": {torso = Vector3(0, 38, 0), head = Vector3(0, -28, 0),
-		r = {fist = Vector3(-3.6, 4.6, 5.6), fwd = Vector3(0.80, -0.10, 0.60), up = Vector3(-0.6, 0.0, 0.8)}},
+		r = {fist = Vector3(-3.6, 4.6, 5.6), fwd = Vector3(0.55, -0.55, 0.62), up = Vector3(-0.75, 0.0, 0.66)}},
 	&"blade_left_wind": {torso = Vector3(4, 38, 0), head = Vector3(0, -28, 0),
 		r = {fist = Vector3(-1.5, 6.0, 5.8), fwd = Vector3(0.90, 0.42, 0.10), up = Vector3(-0.1, 0.0, -1.0)}},
 	&"blade_left_mid": {torso = Vector3(10, 4, 0), head = Vector3(-8, 0, 0),
@@ -138,7 +140,8 @@ const ATTACKS := {
 	&"blade_left_end": {torso = Vector3(0, -35, 0), head = Vector3(0, 25, 0),
 		r = {fist = Vector3(-8.4, 4.6, 3.0), fwd = Vector3(-0.75, -0.10, 0.65), up = Vector3(0.65, 0.0, 0.75)}},
 	&"blade_overhead_wind": {torso = Vector3(-12, -10, 0), head = Vector3(10, 10, 0),
-		r = {fist = Vector3(-7.2, 10.2, 1.0), fwd = Vector3(-0.30, 0.75, -0.59), up = Vector3(0.0, -0.6, -0.8)}},
+		# The fist is lifted a little ahead of the shoulder, so the pommel hangs in front of the upper arm.
+		r = {fist = Vector3(-7.2, 10.2, 2.2), fwd = Vector3(-0.30, 0.75, -0.59), up = Vector3(0.0, -0.6, -0.8)}},
 	&"blade_overhead_mid": {torso = Vector3(0, 10, 0),
 		r = {fist = Vector3(-6.6, 9.0, 5.0), fwd = Vector3(-0.10, 0.70, 0.70), up = Vector3(0.0, 0.7, -0.7)}},
 	&"blade_overhead_end": {torso = Vector3(22, 12, 0), head = Vector3(-15, -10, 0),
