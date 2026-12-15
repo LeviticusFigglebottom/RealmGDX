@@ -166,8 +166,8 @@ func prepare_for_teardown() -> void:
 
 	# Release any active enemy projectiles cleanly (and drop from lodged pool).
 	for arr_rec: Dictionary in _enemy_arrows:
-		var proj: RangedArrowProjectile = arr_rec.get("node", null) as RangedArrowProjectile
-		if proj != null and is_instance_valid(proj):
+		var proj := _live_arrow(arr_rec)
+		if proj != null:
 			if proj.get_parent() != null:
 				proj.get_parent().remove_child(proj)
 			proj.free()
@@ -1362,8 +1362,8 @@ func tick_encounters(
 		var keep_arrows: Array[Dictionary] = []
 		var space: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state if (is_inside_tree() and get_world_3d() != null) else null
 		for arec: Dictionary in _enemy_arrows:
-			var proj: RangedArrowProjectile = arec.get("node", null) as RangedArrowProjectile
-			if proj == null or not is_instance_valid(proj) or proj.state == RangedArrowProjectile.State.EXPIRED:
+			var proj := _live_arrow(arec)
+			if proj == null or proj.state == RangedArrowProjectile.State.EXPIRED:
 				continue
 			if proj.is_flying():
 				proj.step_ballistic(safe_dt, space)
@@ -1599,6 +1599,18 @@ func _animate_humanoid_fighter(f: Dictionary, dt: float, move_spd: float) -> voi
 		trail.step_trail(dt)
 
 
+## The arrow node of an enemy-arrow record, or null when it is gone. An arrow frees itself when
+## its lodge lifetime ends, so the record can outlive the node: the Variant has to be checked with
+## is_instance_valid BEFORE any cast ("Trying to cast a freed object" otherwise, every tick).
+func _live_arrow(rec: Dictionary) -> RangedArrowProjectile:
+	var node_v: Variant = rec.get("node", null)
+	if typeof(node_v) != TYPE_OBJECT or not is_instance_valid(node_v):
+		return null
+	if not (node_v is RangedArrowProjectile) or (node_v as Node).is_queued_for_deletion():
+		return null
+	return node_v as RangedArrowProjectile
+
+
 func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	if _projectiles_root == null or not is_instance_valid(_projectiles_root):
 		return
@@ -1629,8 +1641,8 @@ func _fire_marksman_arrow(f: Dictionary, player_pos: Vector3) -> void:
 	_enemy_arrows.append({"node": proj, "attacker_id": String(f["id"])})
 	while _enemy_arrows.size() > MAX_ACTIVE_ENEMY_ARROWS:
 		var old: Dictionary = _enemy_arrows.pop_front() as Dictionary
-		var op: RangedArrowProjectile = old.get("node", null) as RangedArrowProjectile
-		if op != null and is_instance_valid(op):
+		var op := _live_arrow(old)
+		if op != null:
 			if op.get_parent() != null:
 				op.get_parent().remove_child(op)
 			op.free()
