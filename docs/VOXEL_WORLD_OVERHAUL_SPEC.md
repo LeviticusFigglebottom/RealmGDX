@@ -903,3 +903,13 @@ Round two (the smooth path is gone; decision 4 is void):
 29. AI town navigation reads one box per building from `ValleyLandscapeBuilder.build_nav_footprints` (a body on no layer), not the craft trimesh.
 30. The valley's rvxd dump is shared code (`game/tests/world/valley_confetti_dump.gd`) used by both the World probe and `terrain_dump_probe.gd::_valley()`; its header carries the 50 m bare-cell census.
 31. P4-06 is the voxel scene budget (mesh surfaces, ranged MultiMeshes, lamps, flora, bare cells); per-frame draw calls are gated by `route_perf.gd` only.
+32. Terrain tiles with under 10 m of relief are merged four to a 128 m block and cast no shadow; tiles with real relief (crag, quarry, falls) stay single and cast only within 48 m of a local camera.
+33. Tree shadows come from five shadow-only MultiMeshes (one per species) refilled with the trees within 44 m of a local camera whenever a camera has moved 6 m; the per-region tree MultiMeshes never cast.
+34. Undergrowth and field boundaries are one merged mesh per 128 m block; every lamp pane, ember and lit window in the valley is one glow mesh outside all shadow passes.
+35. The near tree mesh is drawn to 150 m (was 200 m); craft cells cast shadows within 60 m (was 90 m).
+36. The voxel field is cached in `user://cache/voxel_field_<key>.bin` (zstd), the key being a hash of the four scripts that shape it, the seed, the biome and the pads; `REALM_NO_FIELD_CACHE=1` turns it off; four files are kept.
+37. The fall's face is dark river water with white ropes that crowd towards a foam band at the foot, not a pale wall; the plunge pool is darker than the river.
+38. Meadow and lush ground are muted two steps towards olive; pale-barked trunks (birch) carry dark dashes; puddles on dirt are rarer and duller.
+39. Belorgard's square holds five stalls, three bunting runs, a notice board, a hitching rail, flower tubs at three doors and three ringed trees (hand-planted, outside the flora scatter); plot fences are site-plan boundary runs.
+40. `test_landmarks_dry.gd` is the dry-landmark gate: anchors, approach points 14 m towards the square, doors and jetty decks must be on solid ground above water with room for the capsule; the two water bodies themselves are exempt as anchors.
+41. `ValleyWorld.build_timings` records the milliseconds of each build stage; the load budget is read from it.
