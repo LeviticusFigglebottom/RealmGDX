@@ -1,0 +1,523 @@
+{
+  "schema": "realm-ai/1",
+  "id": "belorgard_places",
+  "version": 1,
+  "doc": "Belorgard schedule zones (AI spec 2.2): landmark id from valley_landscape_builder.gd landmarks, its (x, z), the anchors World must provide (3.6) and placeholder offsets from the landmark centre until World's anchor contract lands. Offsets are inferred placeholders, not design.",
+  "zones": {
+    "forge": {
+      "landmark": "smithy",
+      "pos": [
+        22,
+        16
+      ],
+      "anchors": {
+        "anvil": [
+          [
+            1.5,
+            0
+          ]
+        ],
+        "quench_trough": [
+          [
+            3,
+            1.5
+          ]
+        ],
+        "stand": [
+          [
+            0,
+            2.5
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "forge_bench",
+          "kind": "bench",
+          "offset": [
+            -2.5,
+            2
+          ],
+          "yaw_deg": 90
+        }
+      ]
+    },
+    "inn_bar": {
+      "landmark": "tavern",
+      "pos": [
+        -28,
+        -24
+      ],
+      "anchors": {
+        "bar": [
+          [
+            2,
+            0
+          ]
+        ],
+        "door": [
+          [
+            13.5,
+            9.5
+          ]
+        ]
+      },
+      "seats": [],
+      "doc": "The door is the tavern_door landmark at (-14.5, -14.5)."
+    },
+    "inn_tables": {
+      "landmark": "tavern",
+      "pos": [
+        -28,
+        -24
+      ],
+      "anchors": {
+        "door": [
+          [
+            13.5,
+            9.5
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "table_0",
+          "kind": "chair",
+          "offset": [
+            -3,
+            -2
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_1",
+          "kind": "chair",
+          "offset": [
+            -1,
+            -2
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_2",
+          "kind": "chair",
+          "offset": [
+            1,
+            -2
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "table_3",
+          "kind": "chair",
+          "offset": [
+            -3,
+            1
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_4",
+          "kind": "chair",
+          "offset": [
+            -1,
+            1
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "table_5",
+          "kind": "chair",
+          "offset": [
+            1,
+            1
+          ],
+          "yaw_deg": 180
+        },
+        {
+          "id": "hearth_seat",
+          "kind": "stool",
+          "offset": [
+            -5,
+            1
+          ],
+          "yaw_deg": 90
+        }
+      ]
+    },
+    "market": {
+      "landmark": "market_cross",
+      "pos": [
+        -6,
+        -22
+      ],
+      "anchors": {
+        "stall_front": [
+          [
+            -4,
+            -2
+          ],
+          [
+            -1.5,
+            -3
+          ],
+          [
+            1.5,
+            -3
+          ],
+          [
+            4,
+            -2
+          ]
+        ],
+        "haggle_pair": [
+          [
+            [
+              -2,
+              2
+            ],
+            [
+              -0.8,
+              2
+            ]
+          ],
+          [
+            [
+              2,
+              2
+            ],
+            [
+              3.2,
+              2
+            ]
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "market_bench_0",
+          "kind": "bench",
+          "offset": [
+            -5,
+            3
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "market_bench_1",
+          "kind": "bench",
+          "offset": [
+            0,
+            4.5
+          ],
+          "yaw_deg": 0
+        },
+        {
+          "id": "market_bench_2",
+          "kind": "bench",
+          "offset": [
+            5,
+            3
+          ],
+          "yaw_deg": 0
+        }
+      ]
+    },
+    "well": {
+      "landmark": "village_well",
+      "pos": [
+        -8.5,
+        6.5
+      ],
+      "anchors": {
+        "stand": [
+          [
+            1.6,
+            0
+          ],
+          [
+            -1.6,
+            0
+          ]
+        ],
+        "play": [
+          [
+            3,
+            3
+          ],
+          [
+            -3,
+            4
+          ],
+          [
+            0,
+            -4
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "well_bench",
+          "kind": "bench",
+          "offset": [
+            0,
+            3
+          ],
+          "yaw_deg": 180
+        }
+      ]
+    },
+    "yard": {
+      "landmark": "training_yard",
+      "pos": [
+        34,
+        16
+      ],
+      "anchors": {
+        "drill": [
+          [
+            -3,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            3,
+            0
+          ]
+        ],
+        "aldric_post": [
+          [
+            0,
+            -4
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "granary": {
+      "landmark": "granary",
+      "pos": [
+        28,
+        -26
+      ],
+      "anchors": {
+        "door": [
+          [
+            0,
+            4
+          ]
+        ],
+        "cart_bay": [
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "fields": {
+      "landmark": "wheat_terraces",
+      "pos": [
+        136,
+        48
+      ],
+      "anchors": {
+        "row": [
+          [
+            [
+              -24,
+              -6
+            ],
+            [
+              -6,
+              -6
+            ]
+          ],
+          [
+            [
+              -24,
+              -2
+            ],
+            [
+              -6,
+              -2
+            ]
+          ],
+          [
+            [
+              -24,
+              2
+            ],
+            [
+              -6,
+              2
+            ]
+          ],
+          [
+            [
+              -24,
+              6
+            ],
+            [
+              -6,
+              6
+            ]
+          ]
+        ]
+      },
+      "seats": [],
+      "doc": "Rows run between the terraces and farmland_barn (112, 18)."
+    },
+    "mill": {
+      "landmark": "watermill",
+      "pos": [
+        -102,
+        26
+      ],
+      "anchors": {
+        "door": [
+          [
+            3,
+            0
+          ]
+        ],
+        "sack_pile": [
+          [
+            4,
+            2
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "jetty": {
+      "landmark": "fishing_jetty",
+      "pos": [
+        -66,
+        29
+      ],
+      "anchors": {
+        "rod": [
+          [
+            1,
+            3
+          ],
+          [
+            -1,
+            3
+          ]
+        ]
+      },
+      "seats": []
+    },
+    "shrine": {
+      "landmark": "wayside_shrine",
+      "pos": [
+        88,
+        -6
+      ],
+      "anchors": {
+        "kneel": [
+          [
+            0,
+            1.5
+          ]
+        ]
+      },
+      "seats": [
+        {
+          "id": "shrine_bench",
+          "kind": "bench",
+          "offset": [
+            2.5,
+            2.5
+          ],
+          "yaw_deg": 200
+        }
+      ]
+    },
+    "crossroads": {
+      "landmark": "belorgard_crossroads",
+      "pos": [
+        0,
+        0
+      ],
+      "anchors": {
+        "watch_post": [
+          [
+            2,
+            2
+          ]
+        ]
+      },
+      "seats": [],
+      "doc": "The spec names the landmark 'crossroads'; the builder's id is 'belorgard_crossroads' (village_center is the same point)."
+    },
+    "homes": {
+      "landmark": null,
+      "pos": null,
+      "anchors": {
+        "door": "per lot, from the town builder",
+        "bed": "per lot"
+      },
+      "seats": [],
+      "doc": "Lot doors come from the town builder; sleeping residents are inside and not drawn."
+    },
+    "east_road": {
+      "landmark": null,
+      "pos": null,
+      "anchors": {},
+      "seats": [],
+      "doc": "Road traffic (spec section 3); not a fixed place."
+    }
+  },
+  "patrol_loops": {
+    "A": {
+      "posts": [
+        [
+          0,
+          0
+        ],
+        [
+          -14.5,
+          -14.5
+        ],
+        [
+          -6,
+          -22
+        ],
+        [
+          22,
+          16
+        ]
+      ],
+      "doc": "inferred posts: crossroads, tavern door, market cross, smithy"
+    },
+    "B": {
+      "posts": [
+        [
+          0,
+          0
+        ],
+        [
+          -8.5,
+          6.5
+        ],
+        [
+          34,
+          16
+        ],
+        [
+          28,
+          -26
+        ]
+      ],
+      "doc": "inferred posts: crossroads, well, training yard, granary"
+    }
+  },
+  "patrol_doc": "Spec 2.5: walk a 4-post loop at 1.2 m/s, stop 8 s at each post facing the road. The posts are inferred until World's anchors land."
+}
