@@ -58,7 +58,7 @@ const STRINGS := {
 	"ui.chron.title_fallback": "Chronicle of the Realm",
 	"ui.chron.sec_why": "WHY IT CAME TO THIS",
 	"ui.chron.why_root": "Nothing earlier is recorded; it begins here.",
-	"ui.chron.empty_chronicle": "No chronicle ledger is bound for this realm yet.",
+	"ui.chron.empty_chronicle": "This realm's chronicle has not been opened yet.",
 	"ui.chron.empty_search": "No entries match your search or filter in this chapter.",
 	"ui.chron.empty_chapter": "No entries have been inked into this chapter yet.",
 	"ui.chron.empty_selection": "Choose an entry on the left to read it and what led to it.",

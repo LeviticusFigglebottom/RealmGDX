@@ -48,7 +48,7 @@ const STRINGS := {
 	"ui.journal.empty_active": "Nothing is owed of you yet. Listen at the hearth or check the gate board.",
 	"ui.journal.empty_settled": "No quests have closed yet — active matters still turn on their clocks.",
 	"ui.journal.empty_rumours": "No whispers or notices have reached your ears.",
-	"ui.journal.empty_chronicle": "No chronicle ledger is bound for this settlement yet.",
+	"ui.journal.empty_chronicle": "Nothing has been set down about this place yet.",
 	"ui.journal.empty_selection": "Select an entry on the left page to inspect its record.",
 	"ui.journal.why_root": "First link in the chain.",
 }
