@@ -52,6 +52,9 @@ const WINDOW_MAX_SIZE := Vector2(1180, 780)
 const SCRIM_ALPHA := 0.45
 ## Tab id of the tab that switches between the Journey and the Realm group.
 const GROUP_SWITCH_TAB := "__group"
+## The one frame every page is shown in. The window, its header and its tab row are this material on all ten
+## tabs and never move or change size between them; only the page area inside follows the page.
+const WINDOW_MATERIAL := "forge_iron"
 ## Realm material per page: worked goods on forged iron, written things on the manuscript page.
 const SCREEN_MATERIALS := {
 	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",
@@ -141,6 +144,7 @@ var _seq_provider: Callable = Callable()
 var _win: UiWindow
 var _hint_lbl: Label
 var _content_stack: Control
+var _page_ground: PanelContainer
 var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
 var _group_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control
@@ -191,8 +195,9 @@ func _ensure_ui() -> void:
 	_win = UiWindow.new()
 	_win.name = "HubWindow"
 	_win.configure({
-		realm_material = "manuscript", max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
+		realm_material = WINDOW_MATERIAL, max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
 		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+		reserve_subtitle = true, title_lines = 1,
 	})
 	add_child(_win)
 	_win.content()
@@ -230,7 +235,15 @@ func _ensure_ui() -> void:
 	_content_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_content_stack.clip_contents = true
 	_content_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_win.content().add_child(_content_stack)
+	# The page area: one rectangle for every page, wearing the ground of the page that is shown.
+	_page_ground = PanelContainer.new()
+	_page_ground.name = "PageGround"
+	_page_ground.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_page_ground.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_page_ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page_ground.clip_contents = true
+	_win.content().add_child(_page_ground)
+	_page_ground.add_child(_content_stack)
 
 	journal_screen = JournalScreenT.new()
 	inventory_screen = InventoryScreenT.new()
@@ -937,12 +950,15 @@ func _sync_host_skin_to_active() -> void:
 		active_theme = own["theme"] as Theme
 	window_theme = _page_themes.get(sid, null) as Theme
 
+	# The window keeps its one frame; the page area takes the page's ground.
 	var material: String = String(SCREEN_MATERIALS.get(sid, "manuscript"))
 	var use_culture: bool = (sid in culture_skinned_screens) or active_skin_id == "dark"
-	var override_theme: Theme = window_theme if (use_culture and window_theme != null) else null
-	if _win.realm_material != material or _win.theme_override != override_theme or not is_equal_approx(_win.text_scale, text_scale):
-		_win.configure({realm_material = material, theme_override = override_theme, text_scale = text_scale})
+	if _win.realm_material != WINDOW_MATERIAL or _win.theme_override != null or not is_equal_approx(_win.text_scale, text_scale):
+		_win.configure({realm_material = WINDOW_MATERIAL, theme_override = null, text_scale = text_scale})
 		_apply_embed_layout()
+	if _page_ground != null:
+		_page_ground.add_theme_stylebox_override(&"panel", Page.page_ground(material, use_culture, window_theme))
+		_page_ground.set_meta(&"page_material", "culture:" + active_skin_id if use_culture else material)
 	_sync_window_titles()
 	skin_updated.emit(player_slot, sid, active_skin_id)
 

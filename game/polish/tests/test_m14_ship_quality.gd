@@ -435,7 +435,7 @@ func _test_accessibility_verifier() -> void:
 	var gp: Dictionary = report["gamepad"]
 	_check(bool(gp["ok"]), "a11y.gamepad_coverage_ok", str(gp.get("errors", [])))
 	_check(int(gp["conflict_count"]) == 0, "a11y.gamepad_zero_conflicts")
-	_check(String(gp["menu_direct_coverage"]) == "10/10", "a11y.gamepad_menu_10_of_10")
+	_check(String(gp["menu_direct_coverage"]) == "11/11", "a11y.gamepad_menu_11_of_11")   # the ten menu actions and map_select_site (R3)
 	_check(int(gp["direct_gamepad_bound"]) >= 38, "a11y.gamepad_direct_38_plus")
 	_check((gp["uncovered_actions"] as Array).is_empty(), "a11y.gamepad_zero_uncovered_gameplay_actions")
 

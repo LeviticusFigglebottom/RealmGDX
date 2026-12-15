@@ -41,6 +41,9 @@ var frame_art: String = ""
 var title_lines: int = 1
 ## True: the window is as tall as its contents need, up to max_size.y (cards). False: always max_size.
 var fit_height: bool = false
+## True: the subtitle line keeps its height when a page has no subtitle, so a tabbed window's tab row and
+## content sit at the same place on every tab.
+var reserve_subtitle: bool = false
 
 var scrim: ColorRect
 var panel: PanelContainer
@@ -224,7 +227,7 @@ func set_title(title: String, subtitle: String = "") -> void:
 	title_label.max_lines_visible = title_lines if wrap else -1
 	title_label.clip_text = not wrap
 	subtitle_label.text = subtitle
-	subtitle_label.visible = subtitle.strip_edges() != ""
+	subtitle_label.visible = reserve_subtitle or subtitle.strip_edges() != ""
 
 
 ## tabs: [{id: String, text: String, tooltip?: String}]

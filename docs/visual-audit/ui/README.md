@@ -263,6 +263,10 @@ not looked into. It asserts 35 prefs on this branch; integration `ac7b49f` chang
 
 ## Windowed runs owed
 
+**Done on `claude/overhaul-polish` (2026-12-15):** all six runs below were made with
+`game/tools/visual_audit/ui_owed_shots.gd` and the contact sheet; results and images in
+`docs/visual-audit/polish/README.md` (layout probe 0 findings over 2392 rects at four sizes; title 91 draw calls).
+
 Nothing below was run in the second sitting: no Godot window was allowed. Each needs the render lock.
 
 1. **Layout probe**, all four resolutions (1280x720, 1920x1080, 2560x1080, 3840x2160), 19 screens each:

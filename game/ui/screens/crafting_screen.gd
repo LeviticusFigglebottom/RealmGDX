@@ -1221,7 +1221,7 @@ func _render_blueprint_list() -> void:
 		el.text = tr_key("ui.craft.empty_blueprints")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
-		_bp_list.add_child(el)
+		_bp_list.add_child(Page.empty_state(el))
 		return
 
 	for bp: Dictionary in _filtered_blueprints:

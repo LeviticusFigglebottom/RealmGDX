@@ -18,6 +18,7 @@ signal promotion_requested(player_slot: int, faction_id: String, result: Diction
 signal rank_verb_invoked(player_slot: int, faction_id: String, verb_id: String, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TAB_ORDER: Array[StringName] = [&"overview", &"skills", &"factions", &"honours"]
@@ -794,8 +795,8 @@ func _render_current_view() -> void:
 
 	if _prog == null or not _prog.has_slot(player_slot):
 		_left_sec_lbl.text = tr_key("ui.char.sec_skills")
-		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_world"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_world"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel")))
 		return
 
 	match _active_tab:
@@ -893,7 +894,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sec_f)
 
 	if _cached_factions.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel")))
 	else:
 		var shown_f := mini(2, _cached_factions.size())
 		for i in shown_f:
@@ -914,7 +915,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sec_h)
 
 	if _cached_honours.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel")))
 	else:
 		var shown_h := mini(3, _cached_honours.size())
 		for i in shown_h:
@@ -929,7 +930,7 @@ func _render_skills_tab() -> void:
 	_render_skill_list(false)
 	var sk := _find_selected_skill()
 	if sk.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_skills"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_skills"), "SubtitleLabel")))
 		return
 
 	var hdr := Label.new()
@@ -960,8 +961,8 @@ func _render_factions_tab() -> void:
 	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
 
 	if _cached_factions.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_factions"), "SubtitleLabel")))
 		return
 
 	var sel_f: Dictionary = {}
@@ -1034,8 +1035,8 @@ func _render_factions_tab() -> void:
 func _render_honours_tab() -> void:
 	_left_sec_lbl.text = tr_key("ui.char.sec_honours")
 	if _cached_honours.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.char.empty_honours"), "SubtitleLabel")))
 		return
 
 	for h: Dictionary in _cached_honours:

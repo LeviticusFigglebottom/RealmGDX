@@ -139,10 +139,18 @@ def static_scan(root: str, cfg: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------- runtime probe
+TOUCH_PX = 0.5
+CONTAIN_SHARE = 0.999
+
+
 def _overlap(a: list[float], b: list[float]) -> float:
+    """Overlap area in px2. The probe snaps rects to 0.1 px, so two stacked controls that touch can read as
+    overlapping by 0.1 px along their whole width: under TOUCH_PX in either direction is touching, not overlap."""
     w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
     h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
-    return max(w, 0.0) * max(h, 0.0)
+    if w < TOUCH_PX or h < TOUCH_PX:
+        return 0.0
+    return w * h
 
 
 def evaluate_probe(probe: dict, cfg: dict) -> list[str]:
@@ -177,7 +185,9 @@ def evaluate_probe(probe: dict, cfg: dict) -> list[str]:
                 for j in range(i + 1, len(kids)):
                     a, b = kids[i], kids[j]
                     ov = _overlap(a["rect"], b["rect"])
-                    if ov > 4.0 and ov < min(a["rect"][2] * a["rect"][3], b["rect"][2] * b["rect"][3]):
+                    # One sibling inside the other (a window on its scrim) is containment, not overlap; rounding
+                    # can leave the overlap a hair under the smaller rect's area.
+                    if ov > 4.0 and ov < CONTAIN_SHARE * min(a["rect"][2] * a["rect"][3], b["rect"][2] * b["rect"][3]):
                         findings.append(f"{tag}: siblings {a['path']} and {b['path']} overlap by {ov:.0f} px2")
         bark = run.get("bark")
         if (w, h) == (1920, 1080) and bark:

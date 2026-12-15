@@ -1021,7 +1021,7 @@ func _render_entry_list() -> void:
 		el.text = tr_key("ui.chron.empty_chronicle")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
-		_left_list.add_child(el)
+		_left_list.add_child(Page.empty_state(el))
 		return
 
 	if _filtered_rows.is_empty():
@@ -1031,7 +1031,7 @@ func _render_entry_list() -> void:
 		ef.text = tr_key("ui.chron.empty_search") if (_search_query != "" or _filter_mode != &"all") else tr_key("ui.chron.empty_chapter")
 		ef.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		ef.custom_minimum_size = Vector2(80, 0)
-		_left_list.add_child(ef)
+		_left_list.add_child(Page.empty_state(ef))
 		return
 
 	var start := _page_idx * ITEMS_PER_PAGE
@@ -1061,7 +1061,7 @@ func _render_inspector() -> void:
 		el.text = tr_key("ui.chron.empty_selection")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		el.custom_minimum_size = Vector2(80, 0)
-		_right_box.add_child(el)
+		_right_box.add_child(Page.empty_state(el))
 		return
 
 	var is_wl := bool(_selected_entry.get("worldline", false))

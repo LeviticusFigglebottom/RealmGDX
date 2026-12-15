@@ -129,12 +129,13 @@ func _run() -> void:
 	)
 	var scale_ok := (
 		pa != null and pa.rig != null
-		and pa.rig.scale.y >= 1.25
-		and pa.rig.scale.x >= 1.20
+		# Decided stature (docs/visual-audit/feel/README.md): the hero is measured against 60 villagers and
+		# stays at scale 1.0, uniform. The old gate asked for the 1.25x "heroic" rig.
+		and pa.rig.scale.is_equal_approx(Vector3.ONE)
 		and absf(pa.rig.position.y) < 0.05
 	)
 	_gate("LFA-01", cam_ok and tp_ok and scale_ok,
-		"LivingValley defaults to centred Souls-like 3rd-person (boom 4.0 m, FOV 52), active Camera3D & heroic rig stature",
+		"LivingValley defaults to centred Souls-like 3rd-person (boom 4.0 m, FOV 52), active Camera3D & a hero at scale 1.0",
 		"view=%s dist=%.2f sh=%.2f h=%.2f pitch=%.3f fov=%.1f cur=%s rig_scale=%s" % [
 			String(pc.view) if pc != null else "none",
 			pc.tp_distance if pc != null else -1.0,

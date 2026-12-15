@@ -866,11 +866,11 @@ func _render_bag_list() -> void:
 	if _cached_items.is_empty() and _cached_commodities.is_empty():
 		var el := Page.line(tr_key("ui.inv.empty_pack"), "SubtitleLabel")
 		el.name = "EmptySatchelLabel"
-		_bag_list.add_child(el)
+		_bag_list.add_child(Page.empty_state(el))
 		return
 
 	if _cached_filtered.is_empty() and (_active_filter != &"all" and _active_filter != &"curios"):
-		_bag_list.add_child(Page.line(tr_key("ui.inv.empty_filter"), "SubtitleLabel"))
+		_bag_list.add_child(Page.empty_state(Page.line(tr_key("ui.inv.empty_filter"), "SubtitleLabel")))
 		return
 
 	for it: ItemModel in _cached_filtered:
@@ -946,7 +946,7 @@ func _render_item_card() -> void:
 		empty_hdr.theme_type_variation = "SectionLabel"
 		empty_hdr.text = "MAKER'S TAG"
 		_card_box.add_child(empty_hdr)
-		_card_box.add_child(Page.line(tr_key("ui.inv.empty_tag"), "SubtitleLabel"))
+		_card_box.add_child(Page.empty_state(Page.line(tr_key("ui.inv.empty_tag"), "SubtitleLabel")))
 		return
 
 	var card_spec: Dictionary = SkinLib.get_skin_spec(active_card_skin_id, "", card_rot)

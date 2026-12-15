@@ -405,8 +405,10 @@ func _stance(p: Dictionary, dt: float) -> void:
 			_add(p, b, v * body_w)
 	# What the hands do with the gear (VoxelRig.set_pose): x = the left hand on a two-handed haft, y = the
 	# bow's draw. Always present under a weapon stance, so a free hand stays free.
+	# z = how far up the haft the main hand holds it (voxels, from the stance; a swing takes its own grip).
+	var slide := (spec.get("gear_ik", Vector3.ZERO) as Vector3).z * free_w * (1.0 - attack_w)
 	p[&"gear_ik"] = Vector3(1.0 if (ws in TWO_HAND_STANCES and not (fsm != null and fsm.is_down())) else 0.0,
-		clampf(bow_draw_weight, 0.0, 1.0) if ws == &"bow_draw" else 0.0, 0.0)
+		clampf(bow_draw_weight, 0.0, 1.0) if ws == &"bow_draw" else 0.0, slide)
 	if _ws_xfade > 0.0 and dt > 0.0:
 		_ws_xfade = maxf(0.0, _ws_xfade - dt / 0.14)
 		var xk := _ws_xfade * _ws_xfade

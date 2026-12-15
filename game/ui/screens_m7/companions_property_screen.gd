@@ -19,6 +19,7 @@ signal property_leased(player_slot: int, building_id: int, lease_info: Dictionar
 signal property_transferred(player_slot: int, building_id: int, to_slot: int, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TAB_ORDER: Array[StringName] = [&"overview", &"companions", &"properties"]
@@ -832,8 +833,8 @@ func _render_current_view() -> void:
 
 	if _prog == null or not _prog.has_slot(player_slot):
 		_left_sec_lbl.text = tr_key("ui.cp.sec_companions")
-		_left_list.add_child(_make_small_label(tr_key("ui.cp.empty_world"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_world"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
 		return
 
 	match _active_tab:
@@ -852,7 +853,7 @@ func _render_companion_rows(include_orders: bool) -> void:
 	var body_sz: int = maxi(12, active_theme.default_font_size - 2) if active_theme != null else 13
 
 	if _cached_party.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel")))
 		return
 
 	for c: Dictionary in _cached_party:
@@ -921,7 +922,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(p_hdr)
 
 	if _cached_deeds.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
 		return
 
 	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
@@ -991,7 +992,7 @@ func _render_companions_tab() -> void:
 	_render_companion_rows(false)
 	var sel := _find_selected_companion()
 	if sel.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_party"), "SubtitleLabel")))
 		return
 
 	var hdr := Label.new()
@@ -1033,8 +1034,8 @@ func _render_companions_tab() -> void:
 func _render_properties_tab() -> void:
 	_left_sec_lbl.text = "%s (%d)" % [tr_key("ui.cp.sec_properties"), _cached_deeds.size()]
 	if _cached_deeds.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.cp.empty_properties"), "SubtitleLabel")))
 		return
 
 	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null

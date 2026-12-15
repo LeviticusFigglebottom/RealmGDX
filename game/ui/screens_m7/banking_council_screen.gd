@@ -19,6 +19,7 @@ signal bank_action_completed(player_slot: int, action: String, result: Dictionar
 signal ambition_backed(player_slot: int, notable_id: int, ambition_id: String, result: Dictionary)
 signal command_emitted(player_slot: int, cmd: GameCommand)
 
+const Page := preload("res://ui/screens/hub_page.gd")
 const SkinLib := preload("res://ui/ui_skin.gd")
 
 const TAB_ORDER: Array[StringName] = [&"overview", &"banking", &"council", &"succession"]
@@ -937,7 +938,7 @@ func _render_banking_column(compact: bool) -> void:
 	var has_bank := (not deps.is_empty()) or (not loans.is_empty()) or (not _cached_locs.is_empty())
 
 	if _economy == null or not has_bank:
-		_left_list.add_child(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel")))
 	else:
 		var tot_dep := float(_cached_bank.get("total_deposits", 0.0))
 		var int_tot := float(_cached_bank.get("interest_earned_total", 0.0))
@@ -972,7 +973,7 @@ func _render_banking_column(compact: bool) -> void:
 	sep_l.add_theme_constant_override("separation", 4)
 	_left_list.add_child(sep_l)
 	if _cached_sieges.is_empty() and _cached_embargoes.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.bc.empty_sieges"), "SubtitleLabel", -2))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_sieges"), "SubtitleLabel", -2)))
 	else:
 		var max_s := 2 if compact else _cached_sieges.size()
 		for i in mini(max_s, _cached_sieges.size()):
@@ -1001,7 +1002,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(c_hdr)
 
 	if _cached_motions.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel", -2))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel", -2)))
 	else:
 		var mot := _resolve_motion_target("", "")
 		var m_stat := String(mot["status"]).to_upper()
@@ -1034,7 +1035,7 @@ func _render_overview_tab() -> void:
 	_right_box.add_child(sep_r)
 
 	if _cached_succession.is_empty() and _cached_ambitions.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel", -2))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel", -2)))
 		return
 
 	if not _cached_succession.is_empty():
@@ -1065,7 +1066,7 @@ func _render_banking_tab() -> void:
 	hdr.text = "COUNTING HOUSE OPERATIONS"
 	_right_box.add_child(hdr)
 	if _economy == null:
-		_right_box.add_child(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_bank"), "SubtitleLabel")))
 		return
 	var bounty_tot := int(_cached_bank.get("total_bounty", 0))
 	_right_box.add_child(_make_small_label(
@@ -1092,8 +1093,8 @@ func _render_banking_tab() -> void:
 func _render_council_tab() -> void:
 	_left_sec_lbl.text = "COUNCIL MOTIONS & BALLOTS"
 	if _cached_motions.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel"))
-		_right_box.add_child(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel")))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_motions"), "SubtitleLabel")))
 		return
 	for m: Dictionary in _cached_motions:
 		var btn := Button.new()
@@ -1135,7 +1136,7 @@ func _render_council_tab() -> void:
 func _render_succession_tab() -> void:
 	_left_sec_lbl.text = "REALM SUCCESSION & LAWS"
 	if _cached_succession.is_empty():
-		_left_list.add_child(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel"))
+		_left_list.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
 	else:
 		for r: Dictionary in _cached_succession:
 			_left_list.add_child(_make_small_label(
@@ -1154,7 +1155,7 @@ func _render_succession_tab() -> void:
 	hdr.text = "NOTABLE AMBITIONS"
 	_right_box.add_child(hdr)
 	if _cached_ambitions.is_empty():
-		_right_box.add_child(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel"))
+		_right_box.add_child(Page.empty_state(_make_small_label(tr_key("ui.bc.empty_succession"), "SubtitleLabel")))
 		return
 	for a: Dictionary in _cached_ambitions.slice(0, mini(4, _cached_ambitions.size())):
 		var pct := int(round(clampf(float(a["progress"]), 0.0, 1.0) * 100.0))

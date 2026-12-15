@@ -355,7 +355,15 @@ func _valley_shots() -> void:
 					_actor().get("anim").set("bow_draw_weight", 0.0)
 					continue
 				elif k[1] == "spell_staff":
+					# The bow shots end in a feint, which leaves the guard up: 06e used to show the staff's block.
+					var sf: Variant = _actor().get("fsm")
+					sf.call("set_block", false)
+					await _seconds(0.6)
+					_note("shot 06e: staff fsm state %s block_w %.2f" % [str(sf.get("state")), float(_actor().get("anim").get("block_w"))])
 					_lv.call("_set_staff_rig_charge", 1.0)
+					await _seconds(0.5)
+					await _orbit_cam(-1.35, 3.0)
+					await _save("06h_poses_staff_side")
 				await _seconds(0.5)
 				await _orbit_cam(-0.6, 3.0)
 				await _save(String(k[0]))

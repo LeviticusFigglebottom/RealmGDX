@@ -900,7 +900,7 @@ func _build_hud() -> void:
 	_location_banner.visible = false
 	_location_banner.modulate.a = 0.0
 	_frame.add_child(_location_banner)
-	_pin(_location_banner, 0.5, 0.0, Vector2(0, 38))
+	_pin(_location_banner, 0.5, 0.0, Vector2(0, 50))
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override(&"separation", -2)
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -931,7 +931,7 @@ func _build_hud() -> void:
 	_target_panel.visible = false
 	_target_panel.modulate.a = 0.0
 	_frame.add_child(_target_panel)
-	_pin(_target_panel, 0.5, 0.0, Vector2(0, 36))
+	_pin(_target_panel, 0.5, 0.0, Vector2(0, 48))
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override(&"separation", 2)
 	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1008,7 +1008,8 @@ func _build_hud() -> void:
 		ws.configure(defaults[i], _slot_key_text(i + 1), i == 0)
 		_weapon_slots_row.add_child(ws)
 		_weapon_slots.append(ws)
-	_weapon_lbl = _hud_label(14, _Art.FONT_LABEL)
+	# 18 du: at 14 the weapon in hand was the smallest text on the HUD and did not read at 1080p.
+	_weapon_lbl = _hud_label(18, _Art.FONT_LABEL, _Metrics.FLOOR_BODY)
 	_weapon_lbl.name = "WeaponInHand"
 	_weapon_lbl.text = _weapon_name
 	_weapon_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1107,7 +1108,7 @@ func _apply_skins() -> void:
 	_target_poise_bar.set_bar_scale(s)
 	for ws: _WeaponSlot in _weapon_slots:
 		ws.apply(s, ink)
-	_weapon_lbl.custom_minimum_size = Vector2(240.0 * s, 0.0)
+	_weapon_lbl.custom_minimum_size = Vector2(320.0 * s, 0.0)
 	_prompt_key.apply(full, ink)
 	_crosshair.apply(s)
 
@@ -1229,10 +1230,17 @@ func _ensure_windows() -> void:
 	win_layer.add_child(wl)
 	wl.set_title("Worldline", "What follows from a deed")
 	wl.close_requested.connect(_close_windows_from_ui)
+	# The report is taller than any window: it scrolls inside the frame instead of running off the screen.
+	var wl_scroll := ScrollContainer.new()
+	wl_scroll.name = "WorldlineScroll"
+	wl_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wl_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	wl_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	wl.content().add_child(wl_scroll)
 	_wl_ctrl = _WorldlineView.new()
 	_wl_ctrl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_wl_ctrl.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	wl.content().add_child(_wl_ctrl)
+	wl_scroll.add_child(_wl_ctrl)
 	_wl_modal = wl
 
 	# Local valley sketch with rumours, prices and journal lines
@@ -1457,7 +1465,9 @@ class _ArtPiece extends Control:
 		draw_texture_rect(_Art.tex(art), r, false)
 
 
-## The compass: a thin iron blade with points, cardinal letters above it, a gilt notch for the heading.
+## The compass: an iron blade with points on a soot wash, cardinal letters above it (north in gilt), a gilt
+## notch for the heading. The wash is what lets the letters read on a noon sky: without it the compass was a
+## thin grey bar with letters that could not be told from cloud.
 class _CompassRibbon extends Control:
 	const CARDINALS: Array[Dictionary] = [
 		{"deg": 0.0, "label": "N", "major": true},
@@ -1476,6 +1486,7 @@ class _CompassRibbon extends Control:
 	var _ink: Color = Color("#f2e8d2")
 	var _gilt: Color = Color("#f0d48c")
 	var _blade: StyleBox
+	var _wash: StyleBox
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1490,7 +1501,8 @@ class _CompassRibbon extends Control:
 		_ink = ink
 		_gilt = gilt
 		_blade = _Art.slice("hud_iron/compass_blade", {scale = s})
-		custom_minimum_size = Vector2(420.0, 30.0) * s
+		_wash = _Art.slice("hud_iron/wash", {scale = s})
+		custom_minimum_size = Vector2(480.0, 42.0) * s
 		size = custom_minimum_size
 		queue_redraw()
 
@@ -1506,6 +1518,7 @@ class _CompassRibbon extends Control:
 		if sz.x < 40.0 or sz.y < 12.0:
 			return
 		var mid_x := sz.x * 0.5
+		_wash.draw(get_canvas_item(), Rect2(-18.0 * _s, -4.0 * _s, sz.x + 36.0 * _s, sz.y + 2.0 * _s))
 		_blade.draw(get_canvas_item(), Rect2(0.0, sz.y - 28.0 * _s, sz.x, 28.0 * _s))
 		var blade_y := sz.y - 5.5 * _s
 		var heading_deg := fposmod(rad_to_deg(-heading_rad), 360.0)
@@ -1519,7 +1532,7 @@ class _CompassRibbon extends Control:
 			if x < edge or x > sz.x - edge or t_deg % 45 == 0:
 				continue
 			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.48), 0.0, 1.0)
-			draw_line(Vector2(x, blade_y - 6.0 * _s), Vector2(x, blade_y - 2.0 * _s), Color(_ink.r, _ink.g, _ink.b, 0.6 * fade), maxf(1.0, _s))
+			draw_line(Vector2(x, blade_y - 8.0 * _s), Vector2(x, blade_y - 2.0 * _s), Color(_ink.r, _ink.g, _ink.b, 0.85 * fade), maxf(1.5, 1.5 * _s))
 
 		for lm_v: Variant in landmarks:
 			if not (lm_v is Dictionary):
@@ -1547,16 +1560,18 @@ class _CompassRibbon extends Control:
 			var fade := clampf((1.0 - absf(x - mid_x) / (sz.x * 0.47)) * 2.4, 0.0, 1.0)
 			var lbl := String(c["label"])
 			var is_maj := bool(c["major"])
-			var fsz := _Metrics.font(15.0 if is_maj else 13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
-			var col := (_ink if is_maj else Color(_ink.r, _ink.g, _ink.b, 0.86))
+			var fsz := _Metrics.font(20.0 if is_maj else 15.0, _s, _Metrics.FLOOR_HUD_NUMBER)
+			var col := (_ink if is_maj else Color(_ink.r, _ink.g, _ink.b, 0.9))
+			if lbl == "N":
+				col = _gilt
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
-			var pos := Vector2(x - tw * 0.5, blade_y - 8.5 * _s)
+			var pos := Vector2(x - tw * 0.5, blade_y - 10.5 * _s)
 			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
 
 		var notch := _Art.tex("hud_iron/compass_notch")
-		var nsz := _Art.size_du("hud_iron/compass_notch") * _s
+		var nsz := _Art.size_du("hud_iron/compass_notch") * _s * 1.35
 		draw_texture_rect(notch, Rect2(Vector2(mid_x - nsz.x * 0.5, blade_y - 2.0 * _s), nsz), false)
 
 

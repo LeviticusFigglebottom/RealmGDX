@@ -11,7 +11,10 @@ extends Node3D
 ##   about the feet), &"root_pivot": Vector3 metres (the point root_rot turns about; default the feet),
 ##   &"shoulder_r" / &"shoulder_l": Vector3 metres (the shoulder rolling toward a far grip, torso frame),
 ##   &"gear_ik": Vector3 (x > 0.5: the left fist closes on the main weapon's "GripL" marker, if it has one;
-##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match).
+##   y = bow draw 0..1: the right fist takes the string at the bow's "StringNock" and the bow draws to match;
+##   z = voxels the main hand holds its weapon above the weapon's own grip: the item slides down through the
+##   fist by that much, never more than the item's own meta `grip_slide_vox` (0 for all but a staff), so a
+##   walking staff's butt reaches the ground).
 ##
 ## Bind (kit figures): a figure drawn already posed (a seated patron, the hung skeleton) carries
 ## `desc.bind` = {bone: Basis}, the authored world orientation of each bone relative to the neutral
@@ -223,6 +226,9 @@ func _gear_ik(g: Vector3) -> void:
 	if not is_inside_tree():
 		return
 	var torso: Node3D = bones[&"torso"]
+	var carried := held(&"weapon_r")
+	if carried != null and carried.get_parent() == sockets.get(&"weapon_r", null):
+		carried.position = Vector3(0.0, 0.0, -minf(g.z, float(carried.get_meta(&"grip_slide_vox", 0.0))) * S)
 	if g.x > 0.5:
 		var main := held(&"weapon_r")
 		var grip := main.get_node_or_null("GripL") as Node3D if main != null else null

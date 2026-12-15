@@ -229,6 +229,82 @@ static func list_row(btn: Button, th: Theme, text_scale: float, selected: bool) 
 	compact(btn, th, 12, 6)
 
 
+## The designed empty state of a list or a detail pane: air above, a centred iron (or gilt, on a dark ground)
+## flourish rule, and the line itself centred under it (the rule is drawn once per pane). `lbl` is the page's own label, already worded and
+## named; it is kept as it is apart from its alignment, so a page (or a test) still finds it by name.
+## One empty pane then looks like every other, and none looks like a page that failed to load.
+static func empty_state(lbl: Label) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = "EmptyState"
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override(&"separation", 10)
+	var air := Control.new()
+	air.name = "Air"
+	air.custom_minimum_size = Vector2(0, 28)
+	air.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(air)
+	var rule := HBoxContainer.new()
+	rule.name = "Flourish"
+	rule.alignment = BoxContainer.ALIGNMENT_CENTER
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.add_theme_constant_override(&"separation", 2)
+	var left := Art.image("hud_iron/flourish")
+	var right := Art.image("hud_iron/flourish")
+	right.flip_h = true
+	rule.add_child(left)
+	rule.add_child(right)
+	box.add_child(rule)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if lbl.custom_minimum_size.x < 80.0:
+		lbl.custom_minimum_size.x = 80.0
+	box.add_child(lbl)
+	# The rule takes the metal that reads on the ground it lies on: gilt under pale ink, iron under dark.
+	box.set_meta(&"hub_empty_state", true)
+	var settle := func() -> void:
+		if not is_instance_valid(lbl) or not is_instance_valid(left):
+			return
+		# One flourish to a pane: a second quiet line under the first is a line, not another ornament.
+		var first := true
+		var holder := box.get_parent()
+		if holder != null:
+			for sib in holder.get_children():
+				if sib == box:
+					break
+				if sib.has_meta(&"hub_empty_state"):
+					first = false
+					break
+		air.visible = first
+		rule.visible = first
+		var ink: Color = lbl.get_theme_color(&"font_color")
+		var art := "hud_iron/flourish_gilt" if ink.get_luminance() > 0.5 else "hud_iron/flourish"
+		left.texture = Art.tex(art)
+		right.texture = Art.tex(art)
+	lbl.ready.connect(settle)
+	lbl.theme_changed.connect(settle)
+	return box
+
+
+## The stylebox of the page area inside the hub window, by what the page is:
+##   a culture-skinned page (or any page in a dark place) lies on its people's own panel;
+##   a written page lies on the illuminated vellum leaf;
+##   a page of worked goods lies on the window's own iron.
+## Whatever it is, its outer rectangle is the same: the window, its header and its tab row never move.
+static func page_ground(material: String, use_culture: bool, page_theme: Theme) -> StyleBox:
+	if use_culture and page_theme != null and page_theme.has_stylebox("panel", "PanelContainer"):
+		return page_theme.get_stylebox("panel", "PanelContainer")
+	if material == "manuscript":
+		return Art.slice("manuscript/page")
+	var bare := StyleBoxEmpty.new()
+	bare.content_margin_left = 4
+	bare.content_margin_right = 4
+	bare.content_margin_top = 6
+	bare.content_margin_bottom = 2
+	return bare
+
+
 ## A wrapped text line for a detail pane. `variation` "" is body text.
 static func line(text: String, variation: String = "") -> Label:
 	var lbl := Label.new()
