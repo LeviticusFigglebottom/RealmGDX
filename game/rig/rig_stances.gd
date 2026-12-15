@@ -36,6 +36,8 @@ const _L_HANG := {wrist = Vector3(6.2, 2.3, 1.4), out = Vector3(1.0, 0.0, 0.0)}
 const _L_GUARD := {wrist = Vector3(6.4, 3.9, 2.9), out = Vector3(1.0, 0.0, 0.1), pole = Vector3(0.3, -0.3, -1.0)}
 const _L_SHIELD_UP := {wrist = Vector3(4.0, 4.4, 4.2), out = Vector3(0.1, 0.0, 1.0), pole = Vector3(1.0, -0.5, 0.3), shoulder = Vector3(0.0, -0.3, 2.2)}
 const _TWO_HAND := Vector3(1.0, 0.0, 0.0)
+const _STAFF_PLANTED := Vector3(0.0, 0.0, 2.5)
+const _R_STAFF := {fist = Vector3(-9.0, 1.4, 3.9), fwd = Vector3(0.0, 1.0, 0.0), up = Vector3(0.0, 0.0, -1.0)}
 
 const STANCES := {
 	&"blade_1h": {
@@ -88,9 +90,11 @@ const STANCES := {
 	},
 	&"staff_channel": {
 		# A walking staff at rest; channelling, it is planted forward and the free hand is raised to cast.
-		rest = {r = {fist = Vector3(-7.2, 2.8, 2.2), fwd = Vector3(0.0, 1.0, 0.06), up = Vector3(0.0, 0.0, -1.0)}, l = _L_HANG},
-		ready = {torso = Vector3(-3, -8, 0), head = Vector3(2, 8, 0),
-			r = {fist = Vector3(-6.8, 3.8, 4.2), fwd = Vector3(0.10, 0.95, 0.28), up = Vector3(0.0, 0.3, -1.0)},
+		# Upright at the right side, butt on the ground, the hand choked up the haft (gear_ik.z, voxels):
+		# a hanging arm ends above where the staff's own grip would let the butt reach the ground. Ready is
+		# the same planted staff with the free hand raised. Only the block brings it across the body.
+		rest = {gear_ik = _STAFF_PLANTED, r = _R_STAFF, l = _L_HANG},
+		ready = {gear_ik = _STAFF_PLANTED, torso = Vector3(0, -6, 0), head = Vector3(0, 6, 0), r = _R_STAFF,
 			l = {fist = Vector3(7.6, 5.8, 5.2), fwd = Vector3(0.0, 1.0, 0.15), up = Vector3(-0.25, 0.0, -1.0), out = Vector3(1.0, 0.0, 0.2)}},
 		block = {torso = Vector3(0, 6, 0),
 			r = {fist = Vector3(-6.0, 4.5, 6.0), fwd = Vector3(0.35, 0.90, 0.25), up = Vector3(0.0, 0.2, -1.0)},
