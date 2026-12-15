@@ -472,9 +472,10 @@ func _run() -> void:
 # ==============================================================================
 func _test_ten_screens_host(fx: Dictionary) -> void:
 	print("-- 1. PlayerScreensHost: All 10 Tabs, bind_m7_m8, Live Data & 1280x720 / 1600x900 Fit --")
-	var box := Control.new()
-	box.position = Vector2.ZERO
-	box.size = Vector2(1280.0, 720.0)
+	# The hub window lays itself out against its viewport's canvas, so each size is a real canvas.
+	var box := SubViewport.new()
+	box.size = Vector2i(1280, 720)
+	box.disable_3d = true
 	root.add_child(box)
 	_cleanup_nodes.append(box)
 
@@ -542,33 +543,12 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 		and host_alt.get_tab_order().size() == 10
 	_ok("TEN", alt_ok, "bind_m7_m8 accepts raw M8EconomySiege and auto-wraps NotablesV2Sim when PoliticalActions is null")
 
-	# Verify ZERO horizontal clipping across all 10 tabs at BOTH 1280x720 and 1600x900!
-	host.open_screen(&"character")
-	var fit_1280 := true
-	box.size = Vector2(1280.0, 720.0)
-	for _f in 3:
-		await process_frame
-	for sid: StringName in expected_order:
-		var tb: Button = host.get_tab_button(sid)
-		var gr: Rect2 = tb.get_global_rect()
-		var min_w: float = tb.get_combined_minimum_size().x
-		if tb.size.x + 0.5 < min_w or gr.position.x < -0.5 or gr.end.x > 1280.5 or gr.end.y > 720.5:
-			fit_1280 = false
-			print("    [1280 CLIP] tab=%s size=%.1f min=%.1f rect=%s" % [String(sid), tb.size.x, min_w, str(gr)])
-
-	var fit_1600 := true
-	box.size = Vector2(1600.0, 900.0)
-	for _f in 3:
-		await process_frame
-	for sid: StringName in expected_order:
-		var tb: Button = host.get_tab_button(sid)
-		var gr: Rect2 = tb.get_global_rect()
-		var min_w: float = tb.get_combined_minimum_size().x
-		if tb.size.x + 0.5 < min_w or gr.position.x < -0.5 or gr.end.x > 1600.5 or gr.end.y > 900.5:
-			fit_1600 = false
-			print("    [1600 CLIP] tab=%s size=%.1f min=%.1f rect=%s" % [String(sid), tb.size.x, min_w, str(gr)])
+	# One tab row, inside the window, at both canvases: every page's tab is shown when its page is open,
+	# is never narrower than its text needs, and the window stays inside the safe frame and its maximum size.
+	var fit_1280: bool = await _hub_tabs_fit(host, box, Vector2i(1280, 720), expected_order)
+	var fit_1600: bool = await _hub_tabs_fit(host, box, Vector2i(1600, 900), expected_order)
 	_ok("TEN", fit_1280 and fit_1600 and _all_upright(host),
-		"2-tier Cinzel 10-tab bar fits cleanly inside BOTH 1280x720 and 1600x900 with ZERO horizontal clipping")
+		"One tab row fits inside the hub window (<= 1180 x 780, inside the safe frame) at BOTH 1280x720 and 1600x900")
 
 	# Cross-screen navigation & cycling across all 10 tabs
 	host.open_screen(&"journal")
@@ -593,6 +573,30 @@ func _test_ten_screens_host(fx: Dictionary) -> void:
 		"fit_1600": fit_1600,
 		"cycle_wraps": cycle_wraps,
 	}
+
+
+func _hub_tabs_fit(host: PlayerScreensHost, vp: SubViewport, canvas: Vector2i, order: Array[StringName]) -> bool:
+	vp.size = canvas
+	for _f in 3:
+		await process_frame
+	var ok := true
+	for sid: StringName in order:
+		host.open_screen(sid)
+		for _f in 2:
+			await process_frame
+		var win: Control = host.get_node("HubWindow/Window") as Control
+		var wr: Rect2 = win.get_global_rect()
+		var win_ok: bool = wr.size.x <= 1180.5 and wr.size.y <= 780.5 and wr.position.x >= 31.5 and wr.position.y >= 31.5 \
+			and wr.end.x <= float(canvas.x) - 31.5 and wr.end.y <= float(canvas.y) - 31.5
+		var tb: Button = host.get_tab_button(sid)
+		var gr: Rect2 = tb.get_global_rect()
+		var tab_ok: bool = tb.is_visible_in_tree() and tb.get_theme_font_size("font_size") >= 13 \
+			and tb.size.x + 0.5 >= tb.get_minimum_size().x and wr.grow(0.5).encloses(gr) \
+			and tb.get_theme_font("font").get_string_size(tb.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tb.get_theme_font_size("font_size")).x <= tb.size.x - 8.0
+		if not (win_ok and tab_ok):
+			ok = false
+			print("    [%dx%d FIT] tab=%s window=%s tab_rect=%s visible=%s" % [canvas.x, canvas.y, String(sid), str(wr), str(gr), str(tb.is_visible_in_tree())])
+	return ok
 
 
 # ==============================================================================
@@ -652,13 +656,14 @@ func _test_inputmap_action_routing(fx: Dictionary) -> void:
 	# Verify live InputBinder per-slot rebinding reflects on tab badge
 	binder.rebind_keys(0, "open_character", ["KEY_H"], true)
 	host.set_input_binder(binder)
-	var rebind_lbl_ok: bool = host.get_tab_button(&"character").text == "CHARACTER [H]"
+	var rebind_lbl_ok: bool = host.get_tab_button(&"character").tooltip_text == "Character [H]" \
+		and host.get_tab_button(&"character").text == "Character"
 	binder.reset_slot(0)
 	binder.apply_slot_to_input_map(0)
 	host.set_input_binder(binder)
-	var reset_lbl_ok: bool = host.get_tab_button(&"character").text == "CHARACTER [K]"
+	var reset_lbl_ok: bool = host.get_tab_button(&"character").tooltip_text == "Character [K]"
 	_ok("INP", rebind_lbl_ok and reset_lbl_ok,
-		"InputBinder per-slot rebinding updates tab button keycap badge live (K -> H -> K)")
+		"InputBinder per-slot rebinding updates the tab's key hint live (K -> H -> K); the tab text stays the page name")
 
 	_digest_payload["input_routing"] = {
 		"all_10_actions": all_actions_ok,
@@ -787,8 +792,11 @@ func _test_world_hud_orchestrator_suppression(fx: Dictionary) -> void:
 	var cal_rect: Rect2 = orch.calendar_hud.get_global_rect()
 	var toast_stack: Control = orch.notice_toast_bar.get_node_or_null("ToastStack") as Control
 	var toast_top_y: float = toast_stack.get_global_rect().position.y if toast_stack != null else 0.0
-	_ok("ORCH", toast_stack != null and toast_top_y >= cal_rect.end.y - 0.5,
-		"NoticeToastBar (y=%.1f) sits cleanly below CalendarHud bottom (y=%.1f) with ZERO overlap" % [toast_top_y, cal_rect.end.y])
+	# The ambient calendar is opt-in: toasts hang under it while it shows, else from the HUD frame's top edge (32 du).
+	var cal_showing: bool = orch.calendar_hud.is_visible_in_tree()
+	var toast_floor_y: float = (cal_rect.end.y - 0.5) if cal_showing else 32.0
+	_ok("ORCH", toast_stack != null and toast_top_y >= toast_floor_y,
+		"NoticeToastBar (y=%.1f) sits cleanly below CalendarHud bottom (y=%.1f, showing=%s) with ZERO overlap" % [toast_top_y, cal_rect.end.y, str(cal_showing)])
 
 	# A. Mutual suppression: Opening ANY of the 10 PlayerScreens suppresses Onboarding + Toasts + Prompts & restores on close
 	var scr_supp_ok := true

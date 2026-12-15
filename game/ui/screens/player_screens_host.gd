@@ -1,34 +1,30 @@
 class_name PlayerScreensHost
 extends Control
-## Unified Per-Slot 10-Screen Modal Player Screens Host (docs/UI_STYLE.md §1–§4 & §9, docs/UI_SCREENS.md).
+## The hub window: one framed window per `player_slot` that holds the ten player screens as pages
+## (docs/UI_GODOT_AUDIT_SPEC.md S10-S19, 3.4, 3.7; docs/UI_STYLE.md).
 ##
-## Manages all 10 RealmGDX player screens for one `player_slot: int`:
-##   Tier 1 (Core):
-##     1. &"journal"    -> JournalScreen            (G-31)
-##     2. &"inventory"  -> InventoryScreen          (G-30)
-##     3. &"map"        -> MapScreen                (G-10 & G-29)
-##     4. &"market"     -> MarketScreen             (G-55)
-##     5. &"crafting"   -> CraftingScreen           (Forge & Anvil)
-##     6. &"chronicle"  -> ChronicleViewerScreen    (Chronicle Book & Why? Inspector)
-##   Tier 2 (Realm & M7/M8):
-##     7. &"character"  -> CharacterScreen          (Weapon Mastery, Faction Ranks & Honours)
-##     8. &"companions" -> CompanionsPropertyScreen (Companions & Property Deeds)
-##     9. &"council"    -> BankingCouncilScreen     (Counting House, Council & Succession)
-##    10. &"crime"      -> CrimeStatusScreen        (Bounties, Disguise, Fences & Trial Docket)
+##   Journey pages: journal, inventory, map, market, crafting, chronicle
+##   Realm pages:   character, companions, council, crime
+##
+## The window (res://ui/kit/ui_window.gd) is at most 1180 x 780 du, centred in the safe frame over a 45% scrim,
+## so the world stays visible around it. It has one tab row: the pages of the open group plus one tab that
+## switches to the other group. Title and subtitle follow the open page; the window wears the page's realm
+## material (forge_iron or manuscript), or the page's culture skin where the page belongs to a place.
 ##
 ## Guarantees:
-##   - Culture-Skin Rule: identical tab bar order, layout geometry, and hotkeys across ALL 13
-##     live JOB-036 skins + dark_rot — ONLY the UiSkin Theme changes!
-##   - Responsive 2-tier Cinzel tab bar fits inside 1280x720 and 1600x900 with ZERO clipping.
-##   - Strictly InputMap / InputBinder action routing (ZERO raw KEY_* / MOUSE_BUTTON_* checks).
-##   - Strictly MULTIPLAYER_READY: zero player singletons; Slot 0 and Slot 1 can instantiate
-##     independent PlayerScreensHost trees simultaneously with zero cross-slot bleed.
+##   - Tab order and hotkeys never change with the skin.
+##   - InputMap / InputBinder actions only (no raw key checks); it never writes Input.mouse_mode.
+##   - No player singletons: slot 0 and slot 1 can each own a host with no shared state.
 
 signal screen_opened(player_slot: int, screen_id: StringName)
 signal screen_closed(player_slot: int, prev_screen_id: StringName)
 signal skin_updated(player_slot: int, screen_id: StringName, skin_id: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const UiWindow := preload("res://ui/kit/ui_window.gd")
+const Art := preload("res://ui/kit/ui_art.gd")
+const Metrics := preload("res://ui/kit/ui_metrics.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const JournalScreenT := preload("res://ui/screens/journal_screen.gd")
 const InventoryScreenT := preload("res://ui/screens/inventory_screen.gd")
 const MapScreenT := preload("res://ui/screens/map_screen.gd")
@@ -51,17 +47,29 @@ const SCREEN_ORDER: Array[StringName] = [
 	&"character", &"companions", &"council", &"crime",
 ]
 
+## Largest window (spec 3.7); it shrinks to the safe canvas on smaller canvases and the pages scroll.
+const WINDOW_MAX_SIZE := Vector2(1180, 780)
+const SCRIM_ALPHA := 0.45
+## Tab id of the tab that switches between the Journey and the Realm group.
+const GROUP_SWITCH_TAB := "__group"
+## Realm material per page: worked goods on forged iron, written things on the manuscript page.
+const SCREEN_MATERIALS := {
+	&"journal": "manuscript", &"inventory": "forge_iron", &"map": "manuscript", &"market": "forge_iron",
+	&"crafting": "forge_iron", &"chronicle": "manuscript", &"character": "forge_iron",
+	&"companions": "manuscript", &"council": "manuscript", &"crime": "manuscript",
+}
+
 const TAB_SPECS: Array[Dictionary] = [
-	{"id": &"journal", "tier": 1, "label": "JOURNAL", "hotkey": "J", "action": &"open_journal", "aliases": [&"ui_journal"]},
-	{"id": &"inventory", "tier": 1, "label": "INVENTORY", "hotkey": "I", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
-	{"id": &"map", "tier": 1, "label": "MAP", "hotkey": "M", "action": &"open_map", "aliases": [&"ui_map"]},
-	{"id": &"market", "tier": 1, "label": "MARKET", "hotkey": "B", "action": &"open_market", "aliases": [&"ui_market"]},
-	{"id": &"crafting", "tier": 1, "label": "CRAFTING", "hotkey": "C", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
-	{"id": &"chronicle", "tier": 1, "label": "CHRONICLE", "hotkey": "L", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
-	{"id": &"character", "tier": 2, "label": "CHARACTER", "hotkey": "K", "action": &"open_character", "aliases": [&"ui_character"]},
-	{"id": &"companions", "tier": 2, "label": "COMPANIONS", "hotkey": "P", "action": &"open_companions", "aliases": [&"ui_companions"]},
-	{"id": &"council", "tier": 2, "label": "COUNCIL", "hotkey": "O", "action": &"open_council", "aliases": [&"ui_council"]},
-	{"id": &"crime", "tier": 2, "label": "CRIME", "hotkey": "U", "action": &"open_crime", "aliases": [&"ui_crime"]},
+	{"id": &"journal", "tier": 1, "label": "Journal", "hotkey": "J", "action": &"open_journal", "aliases": [&"ui_journal"]},
+	{"id": &"inventory", "tier": 1, "label": "Inventory", "hotkey": "I", "action": &"open_inventory", "aliases": [&"ui_inventory"]},
+	{"id": &"map", "tier": 1, "label": "Map", "hotkey": "M", "action": &"open_map", "aliases": [&"ui_map"]},
+	{"id": &"market", "tier": 1, "label": "Market", "hotkey": "B", "action": &"open_market", "aliases": [&"ui_market"]},
+	{"id": &"crafting", "tier": 1, "label": "Crafting", "hotkey": "C", "action": &"open_crafting", "aliases": [&"ui_crafting"]},
+	{"id": &"chronicle", "tier": 1, "label": "Chronicle", "hotkey": "L", "action": &"open_chronicle", "aliases": [&"ui_chronicle"]},
+	{"id": &"character", "tier": 2, "label": "Character", "hotkey": "K", "action": &"open_character", "aliases": [&"ui_character"]},
+	{"id": &"companions", "tier": 2, "label": "Companions", "hotkey": "P", "action": &"open_companions", "aliases": [&"ui_companions"]},
+	{"id": &"council", "tier": 2, "label": "Council", "hotkey": "O", "action": &"open_council", "aliases": [&"ui_council"]},
+	{"id": &"crime", "tier": 2, "label": "Crime", "hotkey": "U", "action": &"open_crime", "aliases": [&"ui_crime"]},
 ]
 
 const CLOSE_ACTIONS: Array[StringName] = [&"menu_back", &"ui_cancel"]
@@ -91,13 +99,21 @@ var is_dark_place: bool = false
 var is_rot_site: bool = false
 var text_scale: float = 1.0
 var viewport_h_override: int = 0
+## Kept for callers that set it; the host never writes Input.mouse_mode (the scene's input owner does).
 var manage_mouse_mode: bool = true
 var input_enabled: bool = true
+## Embedded in another layout (contact sheets): no scrim, the window fills the host's own rect.
 var embed_mode: bool = false
+## Pages that wear their culture skin instead of the realm material (they belong to a place, not to the
+## player). A dark place puts every page in the dark skin.
+var culture_skinned_screens: Array[StringName] = [&"market", &"council", &"crime"]
 
+## Culture skin of the open page (UiSkin resolution; unchanged by the window's material).
 var active_skin_id: String = "hearthfolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
+## The Theme the window and the open page are drawn with.
+var window_theme: Theme = null
 
 var journal_screen: JournalScreen
 var inventory_screen: InventoryScreen
@@ -112,7 +128,6 @@ var crime_screen: CrimeStatusScreen
 
 var _open: bool = false
 var _active_screen_id: StringName = &""
-var _prev_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 var _ui_built: bool = false
 var _m7_tabs_active: bool = true
 var _m7_bound: bool = false
@@ -123,20 +138,17 @@ var _command_bus: CommandBus = null
 var _actor_id: int = 0
 var _seq_provider: Callable = Callable()
 
-var _scrim: ColorRect
-var _shell_margin: MarginContainer
-var _shell_col: VBoxContainer
-var _tab_bar_panel: PanelContainer
-var _tab_bar_col: VBoxContainer
-var _core_tab_row: HBoxContainer
-var _m7_tab_row: HBoxContainer
-var _m7_tier_lbl: Label
-var _cycle_hint_lbl: Label
-var _tab_buttons: Dictionary = {}        # StringName -> Button
-var _close_btn: Button
-var _slot_tag_lbl: Label
+var _win: UiWindow
+var _hint_lbl: Label
 var _content_stack: Control
+var _tab_buttons: Dictionary = {}        # StringName -> Button (the window's tab buttons)
+var _group_btn: Button
 var _screens: Dictionary = {}            # StringName -> Control
+var _culture: Dictionary = {}            # StringName -> {skin: String, rot: bool, theme: Theme}
+var _page_themes: Dictionary = {}        # StringName -> Theme
+var _shown_title: String = ""
+var _shown_subtitle: String = ""
+var _floor_dirty: bool = false
 
 
 func _ready() -> void:
@@ -145,121 +157,80 @@ func _ready() -> void:
 	_ensure_ui()
 	_apply_embed_layout()
 	_sync_visibility()
+	if not resized.is_connected(_apply_embed_layout):
+		resized.connect(_apply_embed_layout)
+
+
+func _enter_tree() -> void:
+	var tree := get_tree()
+	if tree != null and not tree.node_added.is_connected(_on_tree_node_added):
+		tree.node_added.connect(_on_tree_node_added)
+
+
+func _exit_tree() -> void:
+	var tree := get_tree()
+	if tree != null and tree.node_added.is_connected(_on_tree_node_added):
+		tree.node_added.disconnect(_on_tree_node_added)
 
 
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
 	_ui_built = true
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	offset_left = 0.0
+	offset_top = 0.0
+	offset_right = 0.0
+	offset_bottom = 0.0
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rotation = 0.0
 
-	_scrim = ColorRect.new()
-	_scrim.name = "ModalScrim"
-	_scrim.color = Color(0.05, 0.04, 0.03, 0.72)
-	_scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_scrim)
+	_win = UiWindow.new()
+	_win.name = "HubWindow"
+	_win.configure({
+		realm_material = "manuscript", max_size = WINDOW_MAX_SIZE, dock = UiWindow.DOCK_CENTER,
+		scrim_alpha = 0.0 if embed_mode else SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+	})
+	add_child(_win)
+	_win.content()
+	_win.close_requested.connect(close)
+	_win.tab_selected.connect(_on_window_tab_selected)
 
-	_shell_margin = MarginContainer.new()
-	_shell_margin.name = "ModalMargin"
-	_shell_margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shell_margin.add_theme_constant_override("margin_left", 32)
-	_shell_margin.add_theme_constant_override("margin_right", 32)
-	_shell_margin.add_theme_constant_override("margin_top", 18)
-	_shell_margin.add_theme_constant_override("margin_bottom", 18)
-	add_child(_shell_margin)
-
-	_shell_col = VBoxContainer.new()
-	_shell_col.name = "ModalColumn"
-	_shell_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_shell_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_shell_col.add_theme_constant_override("separation", 8)
-	_shell_margin.add_child(_shell_col)
-
-	# Unified 2-Tier Top Tab Bar (layout, order & hotkeys NEVER change across cultures!)
-	_tab_bar_panel = PanelContainer.new()
-	_tab_bar_panel.name = "UnifiedTabBar"
-	_tab_bar_panel.theme_type_variation = "InnerRecessPanel"
-	_tab_bar_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tab_bar_panel.rotation = 0.0
-	_shell_col.add_child(_tab_bar_panel)
-
-	_tab_bar_col = VBoxContainer.new()
-	_tab_bar_col.name = "TabBarTiers"
-	_tab_bar_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tab_bar_col.add_theme_constant_override("separation", 6)
-	_tab_bar_panel.add_child(_tab_bar_col)
-
-	# Tier 1: Core 6 screens + slot badge + close button
-	_core_tab_row = HBoxContainer.new()
-	_core_tab_row.name = "TabButtonRow"
-	_core_tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_core_tab_row.add_theme_constant_override("separation", 6)
-	_tab_bar_col.add_child(_core_tab_row)
-
-	# Tier 2: Realm & M7/M8 4 screens (Character, Companions, Council, Crime)
-	_m7_tab_row = HBoxContainer.new()
-	_m7_tab_row.name = "RealmTabButtonRow"
-	_m7_tab_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_m7_tab_row.add_theme_constant_override("separation", 6)
-	_m7_tab_row.visible = _m7_tabs_active
-	_tab_bar_col.add_child(_m7_tab_row)
-
-	_m7_tier_lbl = Label.new()
-	_m7_tier_lbl.name = "RealmTierTag"
-	_m7_tier_lbl.theme_type_variation = "SectionLabel"
-	_m7_tier_lbl.text = "REALM ·"
-	_m7_tier_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_m7_tier_lbl.rotation = 0.0
-	_m7_tab_row.add_child(_m7_tier_lbl)
-
+	# One tab row: the pages of the open group and a tab that switches group. Order and hotkeys never change.
+	var tabs: Array = []
 	for spec: Dictionary in TAB_SPECS:
-		var sid: StringName = spec["id"]
-		var tier: int = int(spec["tier"])
-		var tb := Button.new()
-		tb.name = "HostTab_%s" % String(sid)
-		tb.text = _format_tab_text(spec)
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.rotation = 0.0
-		tb.pressed.connect(open_screen.bind(sid))
-		if tier == 1:
-			_core_tab_row.add_child(tb)
+		tabs.append({"id": String(spec["id"]), "text": String(spec["label"])})
+	tabs.append({"id": GROUP_SWITCH_TAB, "text": "Realm >"})
+	_win.set_tabs(tabs, String(SCREEN_ORDER[0]))
+	for ch in _win.tab_row.get_children():
+		var tb := ch as Button
+		if tb == null:
+			continue
+		var tid := String(tb.get_meta(&"tab_id", ""))
+		if tid == GROUP_SWITCH_TAB:
+			_group_btn = tb
+			tb.name = "HostTab_group"
 		else:
-			_m7_tab_row.add_child(tb)
-		_tab_buttons[sid] = tb
+			tb.name = "HostTab_%s" % tid
+			_tab_buttons[StringName(tid)] = tb
 
-	_slot_tag_lbl = Label.new()
-	_slot_tag_lbl.name = "HostSlotTag"
-	_slot_tag_lbl.theme_type_variation = "SectionLabel"
-	_slot_tag_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_slot_tag_lbl.rotation = 0.0
-	_core_tab_row.add_child(_slot_tag_lbl)
+	_hint_lbl = Label.new()
+	_hint_lbl.name = "TabKeysHint"
+	_hint_lbl.theme_type_variation = &"SectionLabel"
+	_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_win.header_extra.add_child(_hint_lbl)
 
-	_close_btn = Button.new()
-	_close_btn.name = "HostCloseButton"
-	_close_btn.text = "CLOSE [ESC]"
-	_close_btn.rotation = 0.0
-	_close_btn.pressed.connect(close)
-	_core_tab_row.add_child(_close_btn)
-
-	_cycle_hint_lbl = Label.new()
-	_cycle_hint_lbl.name = "CycleHintTag"
-	_cycle_hint_lbl.theme_type_variation = "SectionLabel"
-	_cycle_hint_lbl.text = "[ / ] TABS"
-	_cycle_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_cycle_hint_lbl.rotation = 0.0
-	_m7_tab_row.add_child(_cycle_hint_lbl)
-
-	# Screen content stack (all 10 screens)
+	# Page stack: a plain Control, so a page's minimum size can never push the window past its maximum.
 	_content_stack = Control.new()
 	_content_stack.name = "ScreenStack"
 	_content_stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_content_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_content_stack.rotation = 0.0
-	_shell_col.add_child(_content_stack)
+	_content_stack.clip_contents = true
+	_content_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_win.content().add_child(_content_stack)
 
 	journal_screen = JournalScreenT.new()
 	inventory_screen = InventoryScreenT.new()
@@ -286,12 +257,16 @@ func _ensure_ui() -> void:
 	}
 	for sid: StringName in SCREEN_ORDER:
 		var scr: Control = _screens[sid]
-		scr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		if "page_material" in scr:
+			scr.set("page_material", String(SCREEN_MATERIALS[sid]))
+		scr.anchor_right = 1.0
+		scr.anchor_bottom = 1.0
 		scr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		scr.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		scr.visible = false
 		scr.rotation = 0.0
 		_content_stack.add_child(scr)
+		_adopt_page(sid)
 
 	# Cross-screen navigation & live sync
 	journal_screen.show_on_map_requested.connect(func(_slot: int, sid: int, _qid: String) -> void:
@@ -328,17 +303,12 @@ func set_embed_mode(enabled: bool) -> void:
 
 
 func _apply_embed_layout() -> void:
-	if not _ui_built:
+	if not _ui_built or _win == null:
 		return
-	if _scrim != null:
-		_scrim.visible = _open and not embed_mode
-	if _shell_margin != null:
-		var mh: int = 0 if embed_mode else 32
-		var mv: int = 0 if embed_mode else 18
-		_shell_margin.add_theme_constant_override("margin_left", mh)
-		_shell_margin.add_theme_constant_override("margin_right", mh)
-		_shell_margin.add_theme_constant_override("margin_top", mv)
-		_shell_margin.add_theme_constant_override("margin_bottom", mv)
+	_win.set_scrim_alpha(0.0 if embed_mode else SCRIM_ALPHA)
+	if embed_mode and _win.panel != null:
+		_win.panel.position = Vector2.ZERO
+		_win.panel.size = size
 
 
 func set_input_binder(binder: InputBinder) -> void:
@@ -351,8 +321,6 @@ func set_m7_tabs_enabled(enabled: bool) -> void:
 	_m7_tabs_explicit = true
 	_m7_tabs_active = enabled
 	_ensure_ui()
-	if _m7_tab_row != null:
-		_m7_tab_row.visible = _m7_tabs_active
 	_sync_tab_bar()
 
 
@@ -427,9 +395,6 @@ func bind_all(ctx: Dictionary) -> void:
 		# Preserve legacy 6-tab surface when a caller binds only core Step 4b/4d systems.
 		_m7_tabs_active = false
 
-	if _m7_tab_row != null:
-		_m7_tab_row.visible = _m7_tabs_active
-
 	_apply_all_skins()
 
 
@@ -447,8 +412,6 @@ func bind_m7_m8(
 	_ensure_ui()
 	_m7_bound = true
 	_m7_tabs_active = true
-	if _m7_tab_row != null:
-		_m7_tab_row.visible = true
 
 	if extra_ctx.has("player_slot"):
 		player_slot = int(extra_ctx["player_slot"])
@@ -565,43 +528,21 @@ func open_screen(screen_id: StringName) -> bool:
 	_ensure_ui()
 	if not _screens.has(screen_id):
 		return false
-	var was_open: bool = _open
 	_open = true
 	_active_screen_id = screen_id
 
 	for sid: StringName in SCREEN_ORDER:
 		(_screens[sid] as Control).visible = (sid == screen_id)
 
-	match screen_id:
-		&"journal":
-			journal_screen.refresh()
-		&"inventory":
-			inventory_screen.refresh()
-		&"map":
-			map_screen.refresh()
-		&"market":
-			market_screen.refresh()
-		&"crafting":
-			crafting_screen.refresh()
-		&"chronicle":
-			chronicle_screen.refresh()
-		&"character":
-			character_screen.refresh()
-		&"companions":
-			companions_screen.refresh()
-		&"council":
-			council_screen.refresh()
-		&"crime":
-			crime_screen.refresh()
+	_restore_page_theme(screen_id)
+	(_screens[screen_id] as Control).call("refresh")
+	_adopt_page(screen_id)
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
 	_sync_visibility()
-
-	if not was_open and manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
-		_prev_mouse_mode = Input.mouse_mode
-		if _prev_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_apply_embed_layout()
+	_floor_dirty = true
 
 	screen_opened.emit(player_slot, screen_id)
 	return true
@@ -624,11 +565,6 @@ func close() -> void:
 	for sid: StringName in SCREEN_ORDER:
 		(_screens[sid] as Control).visible = false
 	_sync_visibility()
-
-	if manage_mouse_mode and not DisplayServer.get_name().to_lower().contains("headless"):
-		if _prev_mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = _prev_mouse_mode
-
 	screen_closed.emit(player_slot, prev)
 
 
@@ -858,111 +794,219 @@ func _apply_all_skins() -> void:
 	var c_cult: String = crafting_culture if crafting_culture.strip_edges() != "" else m_cult
 	var w_cult: String = writer_culture if writer_culture.strip_edges() != "" else m_cult
 	var j_cult: String = jurisdiction_culture if jurisdiction_culture.strip_edges() != "" else m_cult
-
-	journal_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	inventory_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	map_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	market_screen.apply_skin(m_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	crafting_screen.apply_skin(c_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	chronicle_screen.apply_skin(w_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	character_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	companions_screen.apply_skin(origin_culture, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	council_screen.apply_skin(m_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
-	crime_screen.apply_skin(j_cult, is_dark_place, is_rot_site, text_scale, viewport_h_override)
+	var cultures := {
+		&"journal": origin_culture, &"inventory": origin_culture, &"map": origin_culture, &"market": m_cult,
+		&"crafting": c_cult, &"chronicle": w_cult, &"character": origin_culture, &"companions": origin_culture,
+		&"council": m_cult, &"crime": j_cult,
+	}
+	for sid: StringName in SCREEN_ORDER:
+		var scr: Control = _screens[sid]
+		if "page_culture_skin" in scr:
+			scr.set("page_culture_skin", sid in culture_skinned_screens)
+		scr.call("apply_skin", String(cultures[sid]), is_dark_place, is_rot_site, text_scale, viewport_h_override)
+		_capture_page_skin(sid)
 
 	_sync_host_skin_to_active()
 	_sync_tab_bar()
+	_floor_dirty = true
+
+
+## Reads the culture skin a page just resolved, then settles the Theme it is drawn with.
+func _capture_page_skin(sid: StringName) -> void:
+	var scr: Control = _screens[sid]
+	var culture_theme: Theme = scr.get("active_theme") as Theme
+	_culture[sid] = {
+		"skin": String(scr.get("active_skin_id")),
+		"rot": bool(scr.get("active_rot_ground")),
+		"theme": culture_theme,
+	}
+	var page_theme: Theme = null
+	if scr.has_method("page_theme"):
+		page_theme = scr.call("page_theme") as Theme
+	else:
+		# A page that does not know the hub yet: hand it the page Theme where its own code looks for one.
+		var use_culture: bool = (sid in culture_skinned_screens) or String(scr.get("active_skin_id")) == "dark"
+		page_theme = Page.resolve_theme(String(SCREEN_MATERIALS[sid]), use_culture, culture_theme, text_scale)
+		if page_theme != null:
+			scr.set("active_theme", page_theme)
+			scr.theme = page_theme
+			var fr: Control = scr.get("_frame") as Control
+			if fr != null:
+				fr.theme = page_theme
+	_page_themes[sid] = page_theme
+	Page.cull_all(scr)
+	_adopt_page(sid)
+
+
+## A page may re-resolve its own skin between host calls (a new jurisdiction, a re-bind). Catch up before it
+## is shown again.
+func _restore_page_theme(sid: StringName) -> void:
+	var scr: Control = _screens[sid]
+	if scr.has_method("page_theme"):
+		_page_themes[sid] = scr.call("page_theme") as Theme
+		var own: Dictionary = _culture.get(sid, {})
+		own["skin"] = String(scr.get("active_skin_id"))
+		own["rot"] = bool(scr.get("active_rot_ground"))
+		own["theme"] = scr.get("active_theme") as Theme
+		_culture[sid] = own
+		return
+	var cur: Theme = scr.get("active_theme") as Theme
+	if cur != null and cur != _page_themes.get(sid, null):
+		_capture_page_skin(sid)
+
+
+## The window is the frame and the title bar: a page keeps neither.
+func _adopt_page(sid: StringName) -> void:
+	var scr: Control = _screens.get(sid, null) as Control
+	if scr == null or scr.has_method("page_theme"):
+		return
+	var fr: Control = scr.get("_frame") as Control
+	if fr != null:
+		Page.bare_frame(fr)
+	for prop: String in ["_eyebrow_lbl", "_slot_badge_lbl", "_title_lbl"]:
+		var lbl: Control = scr.get(prop) as Control
+		if lbl != null:
+			lbl.visible = false
+
+
+func _page_title(sid: StringName) -> String:
+	var scr: Control = _screens.get(sid, null) as Control
+	var fallback: String = _tab_label(sid)
+	if scr == null:
+		return fallback
+	var t: String = ""
+	if scr.has_method("page_title"):
+		t = String(scr.call("page_title"))
+	else:
+		var lbl: Label = scr.get("_title_lbl") as Label
+		t = lbl.text if lbl != null else ""
+	t = t.strip_edges()
+	if t == "" or t.to_lower().begins_with("slot "):
+		return fallback
+	return t
+
+
+func _page_subtitle(sid: StringName) -> String:
+	var scr: Control = _screens.get(sid, null) as Control
+	if scr == null:
+		return ""
+	if scr.has_method("page_subtitle"):
+		return String(scr.call("page_subtitle")).strip_edges()
+	var lbl: Label = scr.get("_slot_badge_lbl") as Label
+	return _plain_badge(lbl.text) if lbl != null else ""
+
+
+## "SLOT 0 · PARTY 2/3 · 140 CP" -> "Party 2/3 · 140 cp" (no slot numbers on the player path).
+static func _plain_badge(raw: String) -> String:
+	var parts: PackedStringArray = []
+	for seg: String in raw.split("·"):
+		var p := seg.strip_edges()
+		if p == "" or p.to_upper().begins_with("SLOT"):
+			continue
+		p = p.to_lower()
+		parts.append(p.substr(0, 1).to_upper() + p.substr(1))
+	return " · ".join(parts)
+
+
+func _tab_label(sid: StringName) -> String:
+	for spec: Dictionary in TAB_SPECS:
+		if spec["id"] == sid:
+			return String(spec["label"])
+	return String(sid).capitalize()
+
+
+func _is_realm_page(sid: StringName) -> bool:
+	return sid in M7_SCREEN_ORDER
 
 
 func _sync_host_skin_to_active() -> void:
 	if not _ui_built:
 		return
 	var sid: StringName = _active_screen_id if _active_screen_id != &"" else &"journal"
-	match sid:
-		&"journal":
-			active_skin_id = journal_screen.active_skin_id
-			active_rot_ground = journal_screen.active_rot_ground
-			active_theme = journal_screen.active_theme
-		&"inventory":
-			active_skin_id = inventory_screen.active_skin_id
-			active_rot_ground = inventory_screen.active_rot_ground
-			active_theme = inventory_screen.active_theme
-		&"map":
-			active_skin_id = map_screen.active_skin_id
-			active_rot_ground = map_screen.active_rot_ground
-			active_theme = map_screen.active_theme
-		&"market":
-			active_skin_id = market_screen.active_skin_id
-			active_rot_ground = market_screen.active_rot_ground
-			active_theme = market_screen.active_theme
-		&"crafting":
-			active_skin_id = crafting_screen.active_skin_id
-			active_rot_ground = crafting_screen.active_rot_ground
-			active_theme = crafting_screen.active_theme
-		&"chronicle":
-			active_skin_id = chronicle_screen.active_skin_id
-			active_rot_ground = chronicle_screen.active_rot_ground
-			active_theme = chronicle_screen.active_theme
-		&"character":
-			active_skin_id = character_screen.active_skin_id
-			active_rot_ground = character_screen.active_rot_ground
-			active_theme = character_screen.active_theme
-		&"companions":
-			active_skin_id = companions_screen.active_skin_id
-			active_rot_ground = companions_screen.active_rot_ground
-			active_theme = companions_screen.active_theme
-		&"council":
-			active_skin_id = council_screen.active_skin_id
-			active_rot_ground = council_screen.active_rot_ground
-			active_theme = council_screen.active_theme
-		&"crime":
-			active_skin_id = crime_screen.active_skin_id
-			active_rot_ground = crime_screen.active_rot_ground
-			active_theme = crime_screen.active_theme
-	if active_theme != null:
-		theme = active_theme
-		_tab_bar_panel.theme = active_theme
-		_tab_bar_panel.rotation = 0.0
+	var own: Dictionary = _culture.get(sid, {})
+	active_skin_id = String(own.get("skin", active_skin_id))
+	active_rot_ground = bool(own.get("rot", false))
+	if own.get("theme", null) is Theme:
+		active_theme = own["theme"] as Theme
+	window_theme = _page_themes.get(sid, null) as Theme
+
+	var material: String = String(SCREEN_MATERIALS.get(sid, "manuscript"))
+	var use_culture: bool = (sid in culture_skinned_screens) or active_skin_id == "dark"
+	var override_theme: Theme = window_theme if (use_culture and window_theme != null) else null
+	if _win.realm_material != material or _win.theme_override != override_theme or not is_equal_approx(_win.text_scale, text_scale):
+		_win.configure({realm_material = material, theme_override = override_theme, text_scale = text_scale})
+		_apply_embed_layout()
+	_sync_window_titles()
 	skin_updated.emit(player_slot, sid, active_skin_id)
 
 
-func _style_tab_button(btn: Button, is_primary: bool) -> void:
-	btn.theme_type_variation = "PrimaryButton" if is_primary else ""
-	btn.rotation = 0.0
-	if active_theme == null:
+func _sync_window_titles() -> void:
+	if _win == null:
 		return
-	var type_name: String = "PrimaryButton" if is_primary else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, type_name)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = 10
-			dup.content_margin_right = 10
-			dup.content_margin_top = 5
-			dup.content_margin_bottom = 5
-			btn.add_theme_stylebox_override(st, dup)
+	var sid: StringName = _active_screen_id if _active_screen_id != &"" else &"journal"
+	var t: String = _page_title(sid)
+	var st: String = _page_subtitle(sid)
+	if t != _shown_title or st != _shown_subtitle:
+		_shown_title = t
+		_shown_subtitle = st
+		_win.set_title(t, st)
 
 
 func _sync_tab_bar() -> void:
 	if not _ui_built:
 		return
-	if _m7_tab_row != null:
-		_m7_tab_row.visible = _m7_tabs_active
+	var shown: StringName = _active_screen_id if _active_screen_id != &"" else SCREEN_ORDER[0]
+	var realm_group: bool = _m7_tabs_active and _is_realm_page(shown)
+	var tab_px: int = Metrics.font(14, minf(text_scale, 1.1), 13)
 	for spec: Dictionary in TAB_SPECS:
 		var sid: StringName = spec["id"]
 		var tb: Button = _tab_buttons[sid]
-		tb.text = _format_tab_text(spec)
-		_style_tab_button(tb, _open and sid == _active_screen_id)
-	if _close_btn != null:
-		_close_btn.text = "CLOSE [%s]" % _resolved_action_label(&"menu_back", "ESC")
-		_style_tab_button(_close_btn, false)
-	var dark_tag: String = " · ROT" if (is_dark_place and active_rot_ground) else (" · DARK" if is_dark_place else "")
-	_slot_tag_lbl.text = "SLOT %d · %s%s" % [player_slot, active_skin_id.to_upper(), dark_tag]
+		tb.text = String(spec["label"])
+		tb.tooltip_text = _format_tab_text(spec)
+		tb.visible = _is_realm_page(sid) == realm_group
+		tb.add_theme_font_size_override(&"font_size", tab_px)
+	if _group_btn != null:
+		_group_btn.visible = _m7_tabs_active
+		_group_btn.text = "< Journey" if realm_group else "Realm >"
+		_group_btn.tooltip_text = "Journal, Inventory, Map, Market, Crafting, Chronicle" if realm_group \
+			else "Character, Companions, Council, Crime"
+		_group_btn.add_theme_font_size_override(&"font_size", tab_px)
+	_win.select_tab(String(shown), false)
+	_win.close_button.tooltip_text = "Close [%s]" % _resolved_action_label(&"menu_back", "ESC")
+	if _hint_lbl != null:
+		_hint_lbl.text = "%s / %s  Pages" % [_resolved_action_label(&"menu_tab_prev", "["), _resolved_action_label(&"menu_tab_next", "]")]
+		_hint_lbl.tooltip_text = "Previous page / next page"
+
+
+func _on_window_tab_selected(id: String) -> void:
+	if id == GROUP_SWITCH_TAB:
+		var shown: StringName = _active_screen_id if _active_screen_id != &"" else SCREEN_ORDER[0]
+		open_screen(CORE_SCREEN_ORDER[0] if _is_realm_page(shown) else M7_SCREEN_ORDER[0])
+		return
+	open_screen(StringName(id))
 
 
 func _sync_visibility() -> void:
 	visible = _open
-	if _scrim != null:
-		_scrim.visible = _open and not embed_mode
-	if _shell_margin != null:
-		_shell_margin.visible = _open
+	if _win != null:
+		_win.visible = _open
+	set_process(_open)
+
+
+func _process(_dt: float) -> void:
+	if not _open:
+		return
+	_sync_window_titles()
+	if _floor_dirty:
+		_floor_dirty = false
+		for sid: StringName in M7_SCREEN_ORDER:
+			var scr: Control = _screens[sid]
+			if scr.visible and not scr.has_method("page_theme"):
+				Page.enforce_text_floor(scr)
+				_adopt_page(sid)
+
+
+## Pages rebuild their rows as the player clicks; re-check the text floor after any rebuild.
+func _on_tree_node_added(n: Node) -> void:
+	if _open and not _floor_dirty and _content_stack != null and n is Control and _content_stack.is_ancestor_of(n):
+		_floor_dirty = true

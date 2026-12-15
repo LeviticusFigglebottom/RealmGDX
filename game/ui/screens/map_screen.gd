@@ -20,6 +20,7 @@ signal zoom_mode_changed(player_slot: int, zoom_mode: StringName)
 signal pin_added(player_slot: int, pin: Dictionary)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 
 const ZOOM_LOCAL := &"local"
@@ -28,15 +29,15 @@ const ZOOM_WORLD := &"world"
 const STRINGS := {
 	"ui.map.title_world": "Cartographer's Chart",
 	"ui.map.title_local": "Local Survey",
-	"ui.map.mode_local": "LOCAL",
-	"ui.map.mode_world": "WORLD",
+	"ui.map.mode_local": "Near",
+	"ui.map.mode_world": "Whole valley",
 	"ui.map.sec_legend": "LEGEND",
 	"ui.map.sec_inspector": "SITE INSPECTOR",
-	"ui.map.sec_alerts": "MAP MARKERS & RUMOURS",
-	"ui.map.btn_travel": "TRAVEL HERE",
+	"ui.map.sec_alerts": "WORD FROM THE ROAD",
+	"ui.map.btn_travel": "Travel here",
 	"ui.map.btn_add_pin": "DROP PIN",
 	"ui.map.uncharted": "Uncharted — travel, ask for rumours, or buy a chart.",
-	"ui.map.no_alerts": "Roads are quiet; no active markers for this place.",
+	"ui.map.no_alerts": "The roads are quiet; no word from this place.",
 	"ui.map.err_same_place": "You are already here.",
 	"ui.map.err_unreachable": "No open road or ferry route to this place.",
 }
@@ -53,6 +54,11 @@ var active_skin_id: String = "neutral"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Set by the hub host: the realm material this page is drawn in ("" = standing alone in its culture skin),
+## and whether the page wears its culture skin inside the hub.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 
 var _notice_feed: NoticeFeed = null
 var _chronicle: Object = null
@@ -72,7 +78,7 @@ var _current_site_id: int = 0
 var _error_message: String = ""
 
 var _ui_built: bool = false
-var _frame: PanelContainer
+var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _slot_lbl: Label
 var _title_lbl: Label
@@ -225,8 +231,8 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
 	_frame.rotation = 0.0
 	_render_all()
 	return active_skin_id
@@ -596,6 +602,32 @@ func _effective_viewport_h() -> int:
 	return 900
 
 
+## The Theme this page is drawn with (the hub window's material, or the culture skin when it stands alone).
+func page_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+func page_title() -> String:
+	return tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
+
+
+func page_subtitle() -> String:
+	var site: Dictionary = get_selected_site()
+	return String(site.get("name", "")) if not site.is_empty() else ""
+
+
+## Chart colours: the realm material's page and ink in the hub, the culture skin's when standing alone.
+func _chart_colors() -> Dictionary:
+	var th: Theme = page_theme()
+	if th != null and th.has_meta("realm_material"):
+		return {
+			"ground_color": th.get_meta("ground_color"), "ink_color": th.get_meta("ink_color"),
+			"muted_ink_color": th.get_meta("muted_ink_color"), "accent_color": th.get_meta("accent_color"),
+			"metal_color": Color("#8a6a2c"),
+		}
+	return active_spec
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -603,9 +635,12 @@ func _ensure_ui() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	_frame = PanelContainer.new()
+	# The hub window is the frame and the title bar; this container only lays the page out.
+	_frame = MarginContainer.new()
 	_frame.name = "MapFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.anchor_right = 1.0
+	_frame.anchor_bottom = 1.0
+	Page.bare_frame(_frame)
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0
@@ -615,53 +650,48 @@ func _ensure_ui() -> void:
 	root_v.name = "MapColumn"
 	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_v.add_theme_constant_override("separation", 6)
+	root_v.add_theme_constant_override("separation", 8)
 	_frame.add_child(root_v)
 
-	# Header bar
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	root_v.add_child(top_row)
-
+	# Kept for callers that read them; the window shows the title.
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "MapEyebrow"
-	_eyebrow_lbl.theme_type_variation = "SectionLabel"
-	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
-	top_row.add_child(_eyebrow_lbl)
-
+	_eyebrow_lbl.visible = false
+	root_v.add_child(_eyebrow_lbl)
 	_slot_lbl = Label.new()
 	_slot_lbl.name = "MapSlotLabel"
-	_slot_lbl.theme_type_variation = "SectionLabel"
-	_slot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top_row.add_child(_slot_lbl)
-
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 10)
-	root_v.add_child(title_row)
-
+	_slot_lbl.visible = false
+	root_v.add_child(_slot_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "MapTitle"
-	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.text = tr_key("ui.map.title_world")
-	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_title_lbl)
+	_title_lbl.visible = false
+	root_v.add_child(_title_lbl)
 
+	# Toolbar: how near the chart is drawn.
 	var zoom_row := HBoxContainer.new()
 	zoom_row.name = "ZoomToggleRow"
-	zoom_row.add_theme_constant_override("separation", 4)
-	zoom_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(zoom_row)
+	zoom_row.add_theme_constant_override("separation", 6)
+	root_v.add_child(zoom_row)
+
+	var zoom_cap := Label.new()
+	zoom_cap.name = "ZoomCaption"
+	zoom_cap.theme_type_variation = "SectionLabel"
+	zoom_cap.text = "CHART"
+	zoom_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	zoom_row.add_child(zoom_cap)
 
 	_btn_local = Button.new()
 	_btn_local.name = "LocalZoomButton"
 	_btn_local.text = tr_key("ui.map.mode_local")
+	_btn_local.custom_minimum_size = Vector2(150, 0)
 	_btn_local.pressed.connect(set_zoom_mode.bind(ZOOM_LOCAL))
 	zoom_row.add_child(_btn_local)
 
 	_btn_world = Button.new()
 	_btn_world.name = "WorldZoomButton"
 	_btn_world.text = tr_key("ui.map.mode_world")
+	_btn_world.custom_minimum_size = Vector2(150, 0)
 	_btn_world.pressed.connect(set_zoom_mode.bind(ZOOM_WORLD))
 	zoom_row.add_child(_btn_world)
 
@@ -674,16 +704,15 @@ func _ensure_ui() -> void:
 	_error_lbl = Label.new()
 	_error_lbl.name = "ErrorText"
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
-
-	root_v.add_child(HSeparator.new())
 
 	# Split body: Left Cartographic Canvas | Right Legend & Selected-Site Inspector
 	var split := HBoxContainer.new()
 	split.name = "MapSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 12)
+	split.add_theme_constant_override("separation", 14)
 	root_v.add_child(split)
 
 	_canvas_panel = PanelContainer.new()
@@ -692,6 +721,7 @@ func _ensure_ui() -> void:
 	_canvas_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_canvas_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_canvas_panel.size_flags_stretch_ratio = 1.30
+	_canvas_panel.clip_contents = true
 	split.add_child(_canvas_panel)
 
 	_map_canvas = _MapCanvas.new()
@@ -704,7 +734,8 @@ func _ensure_ui() -> void:
 
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "SiteInspectorPanel"
-	_inspector_panel.theme_type_variation = "InnerRecessPanel"
+	_inspector_panel.theme_type_variation = "LeafPanel"
+	_inspector_panel.clip_contents = true
 	_inspector_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_inspector_panel.size_flags_stretch_ratio = 0.90
@@ -720,7 +751,7 @@ func _ensure_ui() -> void:
 	_inspector_box = VBoxContainer.new()
 	_inspector_box.name = "InspectorBody"
 	_inspector_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_inspector_box.add_theme_constant_override("separation", 3)
+	_inspector_box.add_theme_constant_override("separation", 5)
 	_inspector_scroll.add_child(_inspector_box)
 
 
@@ -728,7 +759,7 @@ func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
 	_error_panel.visible = _error_message != ""
-	_error_lbl.text = "⚠ " + _error_message if _error_message != "" else ""
+	_error_lbl.text = _error_message
 
 
 func _clear_box(box: Node) -> void:
@@ -741,26 +772,26 @@ func _render_all() -> void:
 	if not _ui_built:
 		return
 	_sync_error_banner()
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	_eyebrow_lbl.text = "CARTOGRAPHY · %s · %s VIEW" % [skin_label, String(_zoom_mode).to_upper()]
-	_slot_lbl.text = "SLOT %d · %d MARKERS" % [player_slot, _all_map_markers.size()]
+	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
+	_slot_lbl.text = "%d markers" % _all_map_markers.size()
 	_title_lbl.text = tr_key("ui.map.title_local") if _zoom_mode == ZOOM_LOCAL else tr_key("ui.map.title_world")
-	_btn_local.theme_type_variation = "PrimaryButton" if _zoom_mode == ZOOM_LOCAL else ""
-	_btn_world.theme_type_variation = "PrimaryButton" if _zoom_mode == ZOOM_WORLD else ""
+	Page.toolbar_button(_btn_local, page_theme(), text_scale, _zoom_mode == ZOOM_LOCAL)
+	Page.toolbar_button(_btn_world, page_theme(), text_scale, _zoom_mode == ZOOM_WORLD)
 
 	# Update custom-drawn map canvas
 	if _map_canvas != null:
-		var lbl_font: Font = active_theme.get_font("font", "SectionLabel") if active_theme != null else null
-		var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
+		var lbl_font: Font = page_theme().get_font("font", "SectionLabel") if page_theme() != null else null
+		var body_font: Font = page_theme().get_font("font", "Label") if page_theme() != null else null
 		_map_canvas.configure(
 			_sites,
 			get_manual_pins(),
 			_selected_site_id,
 			_current_site_id,
 			_zoom_mode,
-			active_spec,
+			_chart_colors(),
 			lbl_font,
-			body_font
+			body_font,
+			text_scale
 		)
 
 	_render_inspector()
@@ -779,6 +810,7 @@ func _render_inspector() -> void:
 	leg_line.theme_type_variation = "SubtitleLabel"
 	leg_line.text = "◆ Town  ·  ▼ Crypt  ·  ! Crisis  ·  ● Here"
 	leg_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	leg_line.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(leg_line)
 
 	_inspector_box.add_child(HSeparator.new())
@@ -790,6 +822,7 @@ func _render_inspector() -> void:
 		empty_lbl.theme_type_variation = "SubtitleLabel"
 		empty_lbl.text = tr_key("ui.map.uncharted")
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_lbl.custom_minimum_size = Vector2(80, 0)
 		_inspector_box.add_child(empty_lbl)
 		return
 
@@ -800,14 +833,15 @@ func _render_inspector() -> void:
 
 	var shdr := Label.new()
 	shdr.theme_type_variation = "SectionLabel"
-	shdr.text = "%s %s · STATUS: %s" % [badge_sym, kind_s.to_upper(), status_s.to_upper()]
+	shdr.text = "%s %s · %s" % [badge_sym, kind_s.to_upper(), status_s.to_upper()]
 	_inspector_box.add_child(shdr)
 
 	var stitle := Label.new()
 	stitle.name = "SelectedSiteTitle"
-	stitle.theme_type_variation = "TitleLabel"
+	stitle.theme_type_variation = "HeadingLabel"
 	stitle.text = String(site.get("name", "Unknown Place"))
 	stitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stitle.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(stitle)
 
 	var biome_s: String = String(site.get("biome", "Valley"))
@@ -815,13 +849,14 @@ func _render_inspector() -> void:
 	var pop_v: int = int(site.get("population", 0))
 	var meta_parts: Array[String] = [biome_s, cult_s]
 	if pop_v > 0:
-		meta_parts.append("Pop %s" % FormatLib.format_int_commas(pop_v))
+		meta_parts.append("%s souls" % FormatLib.format_int_commas(pop_v))
 	if bool(site.get("is_current", false)) or int(site.get("id", 0)) == _current_site_id:
-		meta_parts.append("● Current")
+		meta_parts.append("you are here")
 	var sub := Label.new()
 	sub.theme_type_variation = "SubtitleLabel"
 	sub.text = " · ".join(meta_parts)
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size = Vector2(80, 0)
 	_inspector_box.add_child(sub)
 
 	# Local rumour & live map_marker alerts
@@ -837,6 +872,7 @@ func _render_inspector() -> void:
 		quiet.theme_type_variation = "SubtitleLabel"
 		quiet.text = tr_key("ui.map.no_alerts")
 		quiet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		quiet.custom_minimum_size = Vector2(80, 0)
 		_inspector_box.add_child(quiet)
 	else:
 		for m_v in markers:
@@ -844,14 +880,16 @@ func _render_inspector() -> void:
 				continue
 			var m: Dictionary = m_v
 			var ml := Label.new()
-			ml.text = "! [%s] %s" % [String(m.get("marker_kind", "crisis")).to_upper(), String(m.get("text", ""))]
+			ml.text = "! %s: %s" % [Page.plain_name(String(m.get("marker_kind", "crisis"))), String(m.get("text", ""))]
 			ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ml.custom_minimum_size = Vector2(80, 0)
 			_inspector_box.add_child(ml)
 		if rumour_s != "":
 			var rl := Label.new()
 			rl.theme_type_variation = "SubtitleLabel"
 			rl.text = "“%s”" % rumour_s
 			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rl.custom_minimum_size = Vector2(80, 0)
 			_inspector_box.add_child(rl)
 
 	# Travel action row
@@ -863,7 +901,7 @@ func _render_inspector() -> void:
 	var travel_btn := Button.new()
 	travel_btn.name = "TravelHereButton"
 	travel_btn.theme_type_variation = "PrimaryButton"
-	travel_btn.text = "● HERE" if is_here else tr_key("ui.map.btn_travel")
+	travel_btn.text = "You are here" if is_here else tr_key("ui.map.btn_travel")
 	travel_btn.disabled = is_here
 	travel_btn.pressed.connect(func() -> void: request_travel_to_selected())
 	act_row.add_child(travel_btn)
@@ -874,8 +912,10 @@ func _render_inspector() -> void:
 		ch_hdr.theme_type_variation = "SectionLabel"
 		ch_hdr.text = "CHARTED PLACES"
 		_inspector_box.add_child(ch_hdr)
-		var wrap := HBoxContainer.new()
-		wrap.add_theme_constant_override("separation", 4)
+		var wrap := GridContainer.new()
+		wrap.columns = 2
+		wrap.add_theme_constant_override("h_separation", 6)
+		wrap.add_theme_constant_override("v_separation", 6)
 		_inspector_box.add_child(wrap)
 		for i in mini(4, _sites.size()):
 			var s: Dictionary = _sites[i]
@@ -884,7 +924,7 @@ func _render_inspector() -> void:
 			sb.text = String(s.get("name", "Site"))
 			sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			sb.clip_text = true
-			sb.theme_type_variation = "PrimaryButton" if sid == _selected_site_id else ""
+			Page.toolbar_button(sb, page_theme(), text_scale, sid == _selected_site_id)
 			sb.pressed.connect(select_site.bind(sid))
 			wrap.add_child(sb)
 
@@ -907,6 +947,8 @@ class _MapCanvas:
 	var _label_font: Font = null
 	var _body_font: Font = null
 	var _hit_rects: Array[Dictionary] = []
+	var _name_px: int = 15
+	var _mark_px: int = 12
 
 	const ACTION_SELECT_SITE := &"map_select_site"
 
@@ -931,7 +973,8 @@ class _MapCanvas:
 		p_zoom: StringName,
 		p_spec: Dictionary,
 		p_label_font: Font,
-		p_body_font: Font
+		p_body_font: Font,
+		p_text_scale: float = 1.0
 	) -> void:
 		_sites = p_sites
 		_pins = p_pins
@@ -941,6 +984,8 @@ class _MapCanvas:
 		_spec = p_spec
 		_label_font = p_label_font
 		_body_font = p_body_font
+		_name_px = Page.Metrics.font(15, p_text_scale, 13)
+		_mark_px = Page.Metrics.font(12, p_text_scale, 12)
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
@@ -1034,12 +1079,12 @@ class _MapCanvas:
 			draw_arc(fc, 38.0, 0.0, TAU, 32, Color(metal.r, metal.g, metal.b, 0.40), 1.5)
 			if _label_font != null:
 				for lm: Array in [["GATE", Vector2(-48, -24)], ["MARKET", Vector2(36, -18)], ["BRIDGE", Vector2(26, 26)]]:
-					draw_string(_label_font, fc + (lm[1] as Vector2), String(lm[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, muted)
+					draw_string(_label_font, fc + (lm[1] as Vector2), String(lm[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, muted)
 
 		# Empty chart notice if no sites
 		if _sites.is_empty():
 			if _body_font != null:
-				draw_string(_body_font, Vector2(18.0, r.size.y * 0.5), MapScreen.tr_key("ui.map.uncharted"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36.0, 14, muted)
+				draw_string(_body_font, Vector2(18.0, r.size.y * 0.5), MapScreen.tr_key("ui.map.uncharted"), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36.0, _name_px, muted)
 		else:
 			# Draw site pins & upright labels
 			for s: Dictionary in _sites:
@@ -1077,7 +1122,7 @@ class _MapCanvas:
 				if is_crisis:
 					nm_txt = "! " + nm_txt
 				if _body_font != null:
-					var fsize: int = 13
+					var fsize: int = _name_px
 					var tsz: Vector2 = _body_font.get_string_size(nm_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
 					var tx: float = clampf(sp.x - tsz.x * 0.5, 8.0, maxf(8.0, r.size.x - tsz.x - 8.0))
 					var ty: float = clampf(sp.y + 22.0, 18.0, r.size.y - 26.0)
@@ -1092,14 +1137,14 @@ class _MapCanvas:
 			var pp: Vector2 = _to_screen(p.get("pos", Vector2(0.5, 0.5)) as Vector2, r)
 			draw_arc(pp, 6.0, 0.0, TAU, 16, accent, 1.5)
 			if _label_font != null:
-				draw_string(_label_font, pp + Vector2(8.0, 4.0), "? " + String(p.get("label", "Pin")), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
+				draw_string(_label_font, pp + Vector2(8.0, 4.0), "? " + String(p.get("label", "Pin")), HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, ink)
 
 		# Reserved bottom-left Compass Rose (never overlaps labels)
 		var cc := Vector2(24.0, r.size.y - 22.0)
 		draw_line(cc + Vector2(0, -10), cc + Vector2(0, 10), metal, 1.5)
 		draw_line(cc + Vector2(-8, 0), cc + Vector2(8, 0), metal, 1.2)
 		if _label_font != null:
-			draw_string(_label_font, cc + Vector2(-4, -12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, ink)
+			draw_string(_label_font, cc + Vector2(-4, -12), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, ink)
 
 		# Reserved bottom-right Scale Bar
 		var sx1: float = r.size.x - 14.0
@@ -1110,4 +1155,5 @@ class _MapCanvas:
 		draw_line(Vector2(sx1, sy - 4), Vector2(sx1, sy + 2), ink, 1.4)
 		if _label_font != null:
 			var sc_txt: String = "400 M" if _zoom_mode == &"local" else "20 LEAGUES"
-			draw_string(_label_font, Vector2(sx0 - 4.0, sy - 6.0), sc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, muted)
+			var sc_w: float = _label_font.get_string_size(sc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px).x
+			draw_string(_label_font, Vector2(sx1 - sc_w, sy - 6.0), sc_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, _mark_px, muted)

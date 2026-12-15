@@ -25,6 +25,7 @@ signal blueprint_selected(player_slot: int, base_id: String)
 signal craft_failed(player_slot: int, reason: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 
 const CATEGORY_ORDER: Array[StringName] = [&"all", &"weapons", &"armour"]
@@ -34,11 +35,11 @@ const STRINGS := {
 	"ui.craft.cat_all": "All",
 	"ui.craft.cat_weapons": "Weapons",
 	"ui.craft.cat_armour": "Armour",
-	"ui.craft.sec_blueprints": "BLUEPRINTS & FORMS",
-	"ui.craft.sec_bench": "MATERIALS & PROCESS",
+	"ui.craft.sec_blueprints": "FORMS",
+	"ui.craft.sec_bench": "AT THE BENCH",
 	"ui.craft.sec_preview": "MAKER'S TAG PREVIEW",
-	"ui.craft.btn_forge": "FORGE ITEM",
-	"ui.craft.btn_save_pattern": "SAVE PATTERN",
+	"ui.craft.btn_forge": "Forge it",
+	"ui.craft.btn_save_pattern": "Keep pattern",
 	"ui.craft.empty_blueprints": "No craftable forms available for this category.",
 	"ui.craft.empty_ledger": "Bind an active satchel ledger to forge items.",
 	"ui.craft.err_unknown_recipe": "Unknown craftable blueprint or recipe.",
@@ -58,6 +59,11 @@ var active_skin_id: String = "forgefolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Set by the hub host: the realm material this page is drawn in ("" = standing alone in its culture skin),
+## and whether the page wears its culture skin inside the hub.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 var active_preview_skin_id: String = "forgefolk"
 var active_preview_theme: Theme = null
 
@@ -98,7 +104,7 @@ var _error_message: String = ""
 
 var _ui_built: bool = false
 var _syncing_controls: bool = false
-var _frame: PanelContainer
+var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _skill_lbl: Label
 var _title_lbl: Label
@@ -289,8 +295,8 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
 	_frame.rotation = 0.0
 	_render_all()
 	return active_skin_id
@@ -879,6 +885,24 @@ func _effective_viewport_h() -> int:
 	return 900
 
 
+## The Theme this page is drawn with (the hub window's material, or the culture skin when it stands alone).
+func page_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+func page_title() -> String:
+	return tr_key("ui.craft.title")
+
+
+func page_subtitle() -> String:
+	if _ledger == null or not _ledger.is_slot_active(player_slot):
+		return ""
+	return "Craft %.0f · iron %d · timber %d · %d cp" % [
+		_slot_craft_skill(), _get_slot_good_count("iron"), _get_slot_good_count("timber"),
+		int(_ledger.slot_state(player_slot).get("coin", 0)),
+	]
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -886,9 +910,12 @@ func _ensure_ui() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	_frame = PanelContainer.new()
+	# The hub window is the frame and the title bar; this container only lays the page out.
+	_frame = MarginContainer.new()
 	_frame.name = "CraftingFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_frame.anchor_right = 1.0
+	_frame.anchor_bottom = 1.0
+	Page.bare_frame(_frame)
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_frame.rotation = 0.0
@@ -901,42 +928,24 @@ func _ensure_ui() -> void:
 	root_v.add_theme_constant_override("separation", 6)
 	_frame.add_child(root_v)
 
-	# Eyebrow row
-	var top_row := HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
-	root_v.add_child(top_row)
-
+	# Kept for callers that read them; the window shows the title, skill and stock.
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "CraftingEyebrow"
-	_eyebrow_lbl.theme_type_variation = "SectionLabel"
-	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
-	top_row.add_child(_eyebrow_lbl)
-
+	_eyebrow_lbl.visible = false
+	root_v.add_child(_eyebrow_lbl)
 	_skill_lbl = Label.new()
 	_skill_lbl.name = "CraftSkillLabel"
-	_skill_lbl.theme_type_variation = "SectionLabel"
-	_skill_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	top_row.add_child(_skill_lbl)
-
-	# Title row
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 8)
-	root_v.add_child(title_row)
-
+	_skill_lbl.visible = false
+	root_v.add_child(_skill_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "CraftingTitle"
-	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.text = tr_key("ui.craft.title")
-	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_title_lbl)
-
+	_title_lbl.visible = false
+	root_v.add_child(_title_lbl)
 	_stock_lbl = Label.new()
 	_stock_lbl.name = "StockSummaryLabel"
-	_stock_lbl.theme_type_variation = "SectionLabel"
-	_stock_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_stock_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title_row.add_child(_stock_lbl)
+	_stock_lbl.visible = false
+	root_v.add_child(_stock_lbl)
 
 	# Error & status banners
 	_error_panel = PanelContainer.new()
@@ -948,31 +957,31 @@ func _ensure_ui() -> void:
 	_error_lbl = Label.new()
 	_error_lbl.name = "ErrorText"
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
 
 	_status_lbl = Label.new()
 	_status_lbl.name = "CraftStatusLabel"
 	_status_lbl.theme_type_variation = "SubtitleLabel"
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status_lbl.custom_minimum_size = Vector2(120, 0)
 	_status_lbl.visible = false
 	root_v.add_child(_status_lbl)
 
-	root_v.add_child(HSeparator.new())
-
-	# Main split: Left Blueprints & Process Rack | Right Live Maker's Tag Preview
+	# Three columns: what to make, how to work it, and what will come off the anvil.
 	var split := HBoxContainer.new()
 	split.name = "CraftingSplit"
 	split.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	split.add_theme_constant_override("separation", 12)
+	split.add_theme_constant_override("separation", 14)
 	root_v.add_child(split)
 
 	var left_col := VBoxContainer.new()
 	left_col.name = "BenchColumn"
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left_col.size_flags_stretch_ratio = 1.05
-	left_col.add_theme_constant_override("separation", 5)
+	left_col.size_flags_stretch_ratio = 0.95
+	left_col.add_theme_constant_override("separation", 6)
 	split.add_child(left_col)
 
 	# Category filter row
@@ -990,57 +999,55 @@ func _ensure_ui() -> void:
 		cat_row.add_child(cb)
 		_cat_buttons[cid] = cb
 
-	# Blueprint list inside ScrollContainer
-	_bp_scroll = ScrollContainer.new()
+	# Forms scroll inside a recessed well.
+	var bp_well: Dictionary = Page.well("BlueprintWell", "InnerRecessPanel", 2)
+	_bp_scroll = bp_well["scroll"]
 	_bp_scroll.name = "BlueprintScroll"
-	_bp_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bp_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_bp_scroll.size_flags_stretch_ratio = 1.15
-	_bp_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_col.add_child(_bp_scroll)
-
-	_bp_list = VBoxContainer.new()
+	_bp_list = bp_well["list"]
 	_bp_list.name = "BlueprintList"
-	_bp_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bp_list.add_theme_constant_override("separation", 3)
-	_bp_scroll.add_child(_bp_list)
+	left_col.add_child(bp_well["panel"] as Control)
 
-	# Bench Material / Finish / Process Controls in Recessed Panel
+	# Bench: material, finish and process, scrolling in its own well.
 	var bench_panel := PanelContainer.new()
 	bench_panel.name = "BenchControlsPanel"
 	bench_panel.theme_type_variation = "InnerRecessPanel"
 	bench_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left_col.add_child(bench_panel)
+	bench_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bench_panel.size_flags_stretch_ratio = 1.0
+	bench_panel.clip_contents = true
+	split.add_child(bench_panel)
+
+	var bench_scroll := ScrollContainer.new()
+	bench_scroll.name = "BenchScroll"
+	bench_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bench_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	bench_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bench_panel.add_child(bench_scroll)
 
 	var bench_v := VBoxContainer.new()
-	bench_v.add_theme_constant_override("separation", 4)
-	bench_panel.add_child(bench_v)
+	bench_v.name = "BenchBody"
+	bench_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bench_v.add_theme_constant_override("separation", 6)
+	bench_scroll.add_child(bench_v)
 
 	var bench_hdr := Label.new()
 	bench_hdr.theme_type_variation = "SectionLabel"
 	bench_hdr.text = tr_key("ui.craft.sec_bench")
 	bench_v.add_child(bench_hdr)
 
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 4)
-	bench_v.add_child(grid)
-
-	_mat_opt = _add_opt_field(grid, "MATERIAL", "MaterialSelect")
+	_mat_opt = _add_opt_field(bench_v, "MATERIAL", "MaterialSelect")
 	_mat_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _material_ids.size():
 			select_material(_material_ids[idx])
 	)
 
-	_cult_opt = _add_opt_field(grid, "FINISH STYLE", "CultureFinishSelect")
+	_cult_opt = _add_opt_field(bench_v, "FINISH STYLE", "CultureFinishSelect")
 	_cult_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _culture_ids.size():
 			select_finish_culture(_culture_ids[idx])
 	)
 
-	_add_opt = _add_opt_field(grid, "FLUX / DUST", "AdditiveSelect")
+	_add_opt = _add_opt_field(bench_v, "FLUX / DUST", "AdditiveSelect")
 	_add_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls:
 			if idx <= 0:
@@ -1049,19 +1056,19 @@ func _ensure_ui() -> void:
 				select_additive(_additive_ids[idx - 1])
 	)
 
-	_heat_opt = _add_opt_field(grid, "HEAT SOURCE", "HeatSelect")
+	_heat_opt = _add_opt_field(bench_v, "HEAT SOURCE", "HeatSelect")
 	_heat_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _heat_ids.size():
 			select_process(_heat_ids[idx])
 	)
 
-	_quench_opt = _add_opt_field(grid, "QUENCH", "QuenchSelect")
+	_quench_opt = _add_opt_field(bench_v, "QUENCH", "QuenchSelect")
 	_quench_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _quench_ids.size():
 			select_process("", _quench_ids[idx])
 	)
 
-	_temper_opt = _add_opt_field(grid, "TEMPER", "TemperSelect")
+	_temper_opt = _add_opt_field(bench_v, "TEMPER", "TemperSelect")
 	_temper_opt.item_selected.connect(func(idx: int) -> void:
 		if not _syncing_controls and idx >= 0 and idx < _temper_ids.size():
 			select_process("", "", _temper_ids[idx])
@@ -1082,6 +1089,9 @@ func _ensure_ui() -> void:
 	_folds_lbl.name = "FoldsLabel"
 	_folds_lbl.theme_type_variation = "SectionLabel"
 	_folds_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_folds_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_folds_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_folds_lbl.clip_text = true
 	fold_row.add_child(_folds_lbl)
 
 	_folds_inc_btn = Button.new()
@@ -1093,13 +1103,14 @@ func _ensure_ui() -> void:
 	_bellows_btn = Button.new()
 	_bellows_btn.name = "BellowsToggle"
 	_bellows_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bellows_btn.clip_text = true
 	_bellows_btn.pressed.connect(func() -> void: select_process("", "", "", -1, not _use_bellows))
-	fold_row.add_child(_bellows_btn)
+	bench_v.add_child(_bellows_btn)
 
 	# Dedicated custom name row (never squeezed or clipped)
 	_name_edit = LineEdit.new()
 	_name_edit.name = "CustomNameInput"
-	_name_edit.placeholder_text = "Inscribe optional blade name..."
+	_name_edit.placeholder_text = "Give it a name, if you wish"
 	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.text_changed.connect(func(new_t: String) -> void:
 		if not _syncing_controls:
@@ -1108,12 +1119,14 @@ func _ensure_ui() -> void:
 	)
 	bench_v.add_child(_name_edit)
 
-	# Right Pane: Live Maker's Tag Preview (dynamically wears finish_culture skin!)
+	# Right pane: the maker's tag as it will be written.
 	_preview_panel = PanelContainer.new()
 	_preview_panel.name = "CraftPreviewCard"
+	_preview_panel.theme_type_variation = "LeafPanel"
+	_preview_panel.clip_contents = true
 	_preview_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_preview_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_preview_panel.size_flags_stretch_ratio = 0.95
+	_preview_panel.size_flags_stretch_ratio = 1.1
 	_preview_panel.custom_minimum_size = Vector2(200, 0)
 	_preview_panel.rotation = 0.0
 	split.add_child(_preview_panel)
@@ -1128,11 +1141,11 @@ func _ensure_ui() -> void:
 	_preview_box = VBoxContainer.new()
 	_preview_box.name = "CraftPreviewBody"
 	_preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_preview_box.add_theme_constant_override("separation", 4)
+	_preview_box.add_theme_constant_override("separation", 5)
 	_preview_scroll.add_child(_preview_box)
 
 
-func _add_opt_field(grid: GridContainer, label_txt: String, opt_name: String) -> OptionButton:
+func _add_opt_field(grid: Container, label_txt: String, opt_name: String) -> OptionButton:
 	var cell := VBoxContainer.new()
 	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cell.add_theme_constant_override("separation", 1)
@@ -1141,6 +1154,7 @@ func _add_opt_field(grid: GridContainer, label_txt: String, opt_name: String) ->
 	var lbl := Label.new()
 	lbl.theme_type_variation = "SectionLabel"
 	lbl.text = label_txt
+	lbl.clip_text = true
 	cell.add_child(lbl)
 
 	var ob := OptionButton.new()
@@ -1154,18 +1168,7 @@ func _add_opt_field(grid: GridContainer, label_txt: String, opt_name: String) ->
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 8, px_v: int = 4) -> void:
-	if active_theme == null:
-		return
-	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	Page.compact(btn, page_theme(), px_h, px_v)
 
 
 func _clear_box(box: Node) -> void:
@@ -1178,9 +1181,9 @@ func _sync_banners() -> void:
 	if not _ui_built:
 		return
 	_error_panel.visible = _error_message != ""
-	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+	_error_lbl.text = _error_message
 	_status_lbl.visible = _status_message != "" and _error_message == ""
-	_status_lbl.text = "✦ " + _status_message if _status_lbl.visible else ""
+	_status_lbl.text = _status_message if _status_lbl.visible else ""
 
 
 func _render_all() -> void:
@@ -1190,27 +1193,19 @@ func _render_all() -> void:
 
 	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
 	var st_noun: String = _data.process_noun("stations", _selected_station_id).to_upper() if _data != null else "FORGE"
-	_eyebrow_lbl.text = "CRAFTING · %s · SLOT %d" % [skin_label, player_slot]
-	_skill_lbl.text = "CRAFT %.0f · %s" % [_slot_craft_skill(), st_noun]
+	_eyebrow_lbl.text = skin_label
+	_skill_lbl.text = "Craft %.0f · %s" % [_slot_craft_skill(), st_noun.to_lower()]
 
 	var iron_n := _get_slot_good_count("iron")
 	var wood_n := _get_slot_good_count("timber")
 	var coin_n := int(_ledger.slot_state(player_slot).get("coin", 0)) if (_ledger != null and _ledger.is_slot_active(player_slot)) else 0
-	_stock_lbl.text = "IRON %d · TIMBER %d · %d CP" % [iron_n, wood_n, coin_n]
+	_stock_lbl.text = "iron %d · timber %d · %d cp" % [iron_n, wood_n, coin_n]
 
-	var cat_sz: int = clampi(SkinLib.label_font_size(_effective_viewport_h(), text_scale) - 1, 9, 14)
+	var cat_sz: int = Page.button_px(text_scale)
 	for cid: StringName in CATEGORY_ORDER:
 		var cb: Button = _cat_buttons[cid]
-		cb.theme_type_variation = "PrimaryButton" if cid == _active_category else ""
+		Page.toolbar_button(cb, page_theme(), text_scale, cid == _active_category)
 		cb.add_theme_font_size_override("font_size", cat_sz)
-		_apply_compact_btn(cb, 6, 4)
-
-	if _name_edit != null and not active_spec.is_empty():
-		var ink_c: Color = active_spec.get("ink_color", Color.html("#ede6d6"))
-		var muted_c: Color = active_spec.get("muted_ink_color", Color.html("#c4b69e"))
-		_name_edit.add_theme_color_override("font_color", ink_c)
-		_name_edit.add_theme_color_override("font_placeholder_color", muted_c)
-		_name_edit.add_theme_color_override("caret_color", ink_c)
 
 	_render_blueprint_list()
 	_sync_bench_controls()
@@ -1225,33 +1220,25 @@ func _render_blueprint_list() -> void:
 		el.theme_type_variation = "SubtitleLabel"
 		el.text = tr_key("ui.craft.empty_blueprints")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size = Vector2(80, 0)
 		_bp_list.add_child(el)
 		return
 
-	var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-	var body_sz: int = maxi(13, active_theme.default_font_size - 1) if active_theme != null else 14
 	for bp: Dictionary in _filtered_blueprints:
 		var bid := String(bp["id"])
 		var is_sel := (bid == _selected_base_id)
 		var req := get_material_requirement(bid, _selected_material_id)
-		var kind_tag := "ARMOUR" if String(bp["kind"]) == "armour" else String(bp["family"]).to_upper()
-		var mark := "●" if bool(req["sufficient"]) else "!"
+		var kind_tag := "armour" if String(bp["kind"]) == "armour" else Page.plain_name(String(bp["family"])).to_lower()
+		var mark := "" if bool(req["sufficient"]) else "  (you lack it)"
 		var btn := Button.new()
 		btn.name = "BpRow_%s" % bid.replace(".", "_")
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.clip_text = true
-		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
-		if body_font != null:
-			btn.add_theme_font_override("font", body_font)
-		btn.add_theme_font_size_override("font_size", body_sz)
-		_apply_compact_btn(btn, 8, 4)
-		btn.text = "%s %s  ·  %s  ·  %d %s" % [
-			mark,
+		Page.list_row(btn, page_theme(), text_scale, is_sel)
+		btn.text = "%s  ·  %s  ·  %d %s%s" % [
 			String(bp["label"]),
 			kind_tag,
 			int(req["required"]),
 			String(req["good"]),
+			mark,
 		]
 		btn.pressed.connect(select_blueprint.bind(bid))
 		_bp_list.add_child(btn)
@@ -1284,7 +1271,7 @@ func _sync_bench_controls() -> void:
 			_cult_opt.select(cult_idx)
 
 		_add_opt.clear()
-		_add_opt.add_item("None (Pure Base)")
+		_add_opt.add_item("None")
 		var add_idx := 0
 		for i in _additive_ids.size():
 			var aid := _additive_ids[i]
@@ -1324,11 +1311,10 @@ func _sync_bench_controls() -> void:
 			_temper_opt.select(t_idx)
 
 	_folds_lbl.text = "FOLDS: %d" % _selected_folds
-	_bellows_btn.text = "BELLOWS: ON" if _use_bellows else "BELLOWS: OFF"
-	_bellows_btn.theme_type_variation = "PrimaryButton" if _use_bellows else ""
-	_apply_compact_btn(_folds_dec_btn, 8, 3)
-	_apply_compact_btn(_folds_inc_btn, 8, 3)
-	_apply_compact_btn(_bellows_btn, 8, 3)
+	_bellows_btn.text = "Bellows working" if _use_bellows else "Bellows idle"
+	Page.toolbar_button(_bellows_btn, page_theme(), text_scale, _use_bellows)
+	_folds_dec_btn.custom_minimum_size = Vector2(44, 0)
+	_folds_inc_btn.custom_minimum_size = Vector2(44, 0)
 	_syncing_controls = false
 
 
@@ -1347,7 +1333,7 @@ func _render_preview_card() -> void:
 	active_preview_skin_id = SkinLib.resolve_skin_id("item_card", card_ctx)
 	var card_rot: bool = active_preview_skin_id == "dark" and SkinLib.is_rot_ground_context("item_card", card_ctx)
 	active_preview_theme = SkinLib.build_theme(active_preview_skin_id, text_scale, _effective_viewport_h(), "", card_rot)
-	_preview_panel.theme = active_preview_theme
+	_preview_panel.theme = Page.tag_theme(page_material, page_culture_skin or active_skin_id == "dark", active_preview_theme, text_scale)
 	_preview_panel.rotation = 0.0
 
 	var card_spec: Dictionary = SkinLib.get_skin_spec(active_preview_skin_id, "", card_rot)
@@ -1356,15 +1342,16 @@ func _render_preview_card() -> void:
 
 	var hdr := Label.new()
 	hdr.theme_type_variation = "SectionLabel"
-	hdr.text = "MAKER'S TAG · %s · %s" % [maker_disp, "ARMOUR" if is_arm else "WEAPON"]
+	hdr.text = "MAKER'S TAG · %s WORK" % maker_disp
 	hdr.clip_text = true
 	_preview_box.add_child(hdr)
 
 	var title_l := Label.new()
 	title_l.name = "PreviewItemTitle"
-	title_l.theme_type_variation = "TitleLabel"
+	title_l.theme_type_variation = "HeadingLabel"
 	title_l.text = _predicted_display_name()
 	title_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title_l.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(title_l)
 
 	var maker_nm := "Master Smith"
@@ -1379,8 +1366,9 @@ func _render_preview_card() -> void:
 
 	var prov := Label.new()
 	prov.theme_type_variation = "SubtitleLabel"
-	prov.text = "By %s · %s · Yr %d" % [maker_nm, setl_nm, yr_n]
+	prov.text = "By %s · %s · Year %d" % [maker_nm, setl_nm, yr_n]
 	prov.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	prov.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(prov)
 
 	_preview_box.add_child(HSeparator.new())
@@ -1388,8 +1376,9 @@ func _render_preview_card() -> void:
 	if not bool(_preview_profile.get("ok", false)):
 		var errs: Array = _preview_profile.get("errors", ["Invalid recipe configuration."])
 		var err_l := Label.new()
-		err_l.text = "! " + "; ".join(errs)
+		err_l.text = "; ".join(errs)
 		err_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		err_l.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(err_l)
 		return
 
@@ -1407,7 +1396,7 @@ func _render_preview_card() -> void:
 	# Quality bar
 	var q_lbl := Label.new()
 	q_lbl.theme_type_variation = "SectionLabel"
-	q_lbl.text = "PREDICTED QUALITY · %s (Q %d / 255)" % [band.to_upper(), q_val]
+	q_lbl.text = "LIKELY QUALITY · %s" % band.to_upper()
 	_preview_box.add_child(q_lbl)
 
 	var q_bar := ProgressBar.new()
@@ -1419,23 +1408,23 @@ func _render_preview_card() -> void:
 	_preview_box.add_child(q_bar)
 
 	var lines: Array[String] = [
-		"Material: %s  |  Value: %.2fx" % [mat_noun, val_mult],
-		"Mass: %.2f kg  |  Durability: %d hits" % [mass_kg, dur_hits],
+		"%s · worth %.1f times a plain piece" % [mat_noun, val_mult],
+		"Weight %.2f kg · lasts about %d blows" % [mass_kg, dur_hits],
 	]
 	if is_arm:
-		lines.append("Cut %.0f%% · Pierce %.0f%% · Crush %.0f%% · Poise %.1f" % [
+		lines.append("Turns cuts %.0f%% · thrusts %.0f%% · blows %.0f%% · poise %.1f" % [
 			float(stats.get("cut_reduce", 0.0)) * 100.0,
 			float(stats.get("pierce_reduce", 0.0)) * 100.0,
 			float(stats.get("crush_reduce", 0.0)) * 100.0,
 			float(stats.get("poise", 0.0)),
 		])
 	else:
-		lines.append("Light Damage: %.1f  |  Block: %.0f%%" % [
+		lines.append("Damage %.1f · blocks %.0f%%" % [
 			float(stats.get("light_damage", 14.0)),
 			float(stats.get("block_eff", 0.5)) * 100.0,
 		])
 
-	lines.append("Hard %.2f · Tough %.2f · Edge %.2f · Purity %.2f" % [
+	lines.append("Hardness %.2f · toughness %.2f · edge %.2f · purity %.2f" % [
 		float(prop_tbl.get("hardness", 0.0)),
 		float(prop_tbl.get("toughness", 0.0)),
 		float(prop_tbl.get("edge", 0.0)),
@@ -1444,15 +1433,16 @@ func _render_preview_card() -> void:
 
 	if heat_d.get("peak_c", null) != null and heat_d.get("work_c", null) is Array:
 		var wc: Array = heat_d["work_c"]
-		lines.append("Forge Heat: %d°C (Window %d–%d°C)" % [int(heat_d["peak_c"]), int(wc[0]), int(wc[1])])
+		lines.append("Forge heat %d°C (it works best at %d to %d°C)" % [int(heat_d["peak_c"]), int(wc[0]), int(wc[1])])
 	var proc_s := String(_preview_profile.get("process_summary", ""))
 	if proc_s != "":
-		lines.append("Process: " + proc_s)
+		lines.append(proc_s)
 
 	for ln: String in lines:
 		var l := Label.new()
 		l.text = ln
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(l)
 
 	# Quirks & Near-Misses
@@ -1468,12 +1458,14 @@ func _render_preview_card() -> void:
 		ql.theme_type_variation = "SectionLabel"
 		ql.text = "QUIRKS · " + " · ".join(q_tags)
 		ql.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ql.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(ql)
 	elif not nmisses.is_empty() and nmisses[0] is Dictionary:
 		var nml := Label.new()
 		nml.theme_type_variation = "SubtitleLabel"
-		nml.text = "Near-miss: " + String((nmisses[0] as Dictionary).get("hint", ""))
+		nml.text = "Nearly: " + String((nmisses[0] as Dictionary).get("hint", ""))
 		nml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		nml.custom_minimum_size = Vector2(80, 0)
 		_preview_box.add_child(nml)
 
 	# Material Stock Requirement Status (never colour-only)
@@ -1483,16 +1475,17 @@ func _render_preview_card() -> void:
 	req_l.name = "MaterialCostLabel"
 	req_l.theme_type_variation = "SectionLabel"
 	if not require_materials:
-		req_l.text = "● SANDBOX BENCH · MATERIALS UNRESTRICTED"
+		req_l.text = "THE BENCH IS STOCKED FOR YOU"
 	elif stock_ok:
-		req_l.text = "● STOCK READY · COST %d %s (HAVE %d)" % [
+		req_l.text = "COSTS %d %s (YOU HAVE %d)" % [
 			int(req["required"]), String(req["label"]).to_upper(), int(req["available"])
 		]
 	else:
-		req_l.text = "[!] INSUFFICIENT %s · NEED %d (HAVE %d)" % [
+		req_l.text = "NOT ENOUGH %s · NEED %d (YOU HAVE %d)" % [
 			String(req["label"]).to_upper(), int(req["required"]), int(req["available"])
 		]
 	req_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	req_l.custom_minimum_size = Vector2(80, 0)
 	_preview_box.add_child(req_l)
 
 	# Forge + Save Pattern action row
@@ -1506,7 +1499,8 @@ func _render_preview_card() -> void:
 	forge_btn.text = tr_key("ui.craft.btn_forge")
 	forge_btn.disabled = (_ledger == null) or (not _ledger.is_slot_active(player_slot)) or (not stock_ok)
 	forge_btn.pressed.connect(func() -> void: execute_craft())
-	_apply_preview_btn_pad(forge_btn, 10, 5)
+	forge_btn.clip_text = true
+	forge_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	act_row.add_child(forge_btn)
 
 	var pat_btn := Button.new()
@@ -1514,20 +1508,10 @@ func _render_preview_card() -> void:
 	pat_btn.text = tr_key("ui.craft.btn_save_pattern")
 	pat_btn.disabled = (_ledger == null) or (not _ledger.is_slot_active(player_slot))
 	pat_btn.pressed.connect(func() -> void: save_active_pattern())
-	_apply_preview_btn_pad(pat_btn, 8, 5)
+	pat_btn.clip_text = true
+	pat_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	act_row.add_child(pat_btn)
 
 
 func _apply_preview_btn_pad(btn: Button, px_h: int = 8, px_v: int = 5) -> void:
-	if active_preview_theme == null:
-		return
-	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_preview_theme.get_stylebox(st, vtype)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	Page.compact(btn, _preview_panel.theme if _preview_panel != null else page_theme(), px_h, px_v)

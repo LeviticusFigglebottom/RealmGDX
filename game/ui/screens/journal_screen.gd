@@ -19,6 +19,7 @@ signal open_chronicle_requested(player_slot: int, settlement_id: int)
 signal hint_level_changed(player_slot: int, hint_level: String)
 
 const SkinLib := preload("res://ui/ui_skin.gd")
+const Page := preload("res://ui/screens/hub_page.gd")
 const FormatLib := preload("res://core/chronicle_format.gd")
 const BookLib := preload("res://ui/chronicle_book.gd")
 
@@ -31,19 +32,19 @@ const STRINGS := {
 	"ui.journal.tab_settled": "Settled",
 	"ui.journal.tab_rumours": "Rumours & Notices",
 	"ui.journal.tab_chronicle": "Chronicle",
-	"ui.journal.hint_full": "FULL",
-	"ui.journal.hint_light": "LIGHT",
-	"ui.journal.hint_none": "NONE",
+	"ui.journal.hint_full": "Full",
+	"ui.journal.hint_light": "Light",
+	"ui.journal.hint_none": "None",
 	"ui.journal.sec_active": "ACTIVE SITUATIONS",
 	"ui.journal.sec_settled": "SETTLED, ONE WAY OR ANOTHER",
 	"ui.journal.sec_rumours": "WHISPERS & NOTICES",
 	"ui.journal.sec_chronicle": "CHRONICLE BOOK SUMMARY",
 	"ui.journal.sec_what_you_know": "WHAT YOU KNOW",
-	"ui.journal.sec_why": "CAUSAL CHAIN (WHY?)",
-	"ui.journal.btn_pin": "PIN QUEST",
-	"ui.journal.btn_unpin": "UNPIN",
-	"ui.journal.btn_show_map": "SHOW ON MAP",
-	"ui.journal.btn_open_book": "OPEN CHRONICLE BOOK",
+	"ui.journal.sec_why": "WHY IT CAME TO THIS",
+	"ui.journal.btn_pin": "Pin",
+	"ui.journal.btn_unpin": "Unpin",
+	"ui.journal.btn_show_map": "Show on map",
+	"ui.journal.btn_open_book": "Open the chronicle",
 	"ui.journal.empty_active": "Nothing is owed of you yet. Listen at the hearth or check the gate board.",
 	"ui.journal.empty_settled": "No quests have closed yet — active matters still turn on their clocks.",
 	"ui.journal.empty_rumours": "No whispers or notices have reached your ears.",
@@ -63,6 +64,11 @@ var active_skin_id: String = "hearthfolk"
 var active_rot_ground: bool = false
 var active_theme: Theme = null
 var active_spec: Dictionary = {}
+## Set by the hub host: the realm material this page is drawn in ("" = standing alone in its culture skin),
+## and whether the page wears its culture skin inside the hub.
+var page_material: String = ""
+var page_culture_skin: bool = false
+var _page_theme: Theme = null
 
 var _quest_log: PlayerQuestLog = null
 var _notice_feed: NoticeFeed = null
@@ -81,7 +87,7 @@ var _cached_chronicle: Dictionary = {}
 var _selected_entry: Dictionary = {}
 
 var _ui_built: bool = false
-var _frame: PanelContainer
+var _frame: MarginContainer
 var _eyebrow_lbl: Label
 var _title_lbl: Label
 var _slot_badge_lbl: Label
@@ -220,8 +226,8 @@ func apply_skin(
 	active_spec = SkinLib.get_skin_spec(active_skin_id, "", active_rot_ground)
 	active_theme = SkinLib.build_theme(active_skin_id, text_scale, vh, "", active_rot_ground)
 
-	theme = active_theme
-	_frame.theme = active_theme
+	_page_theme = Page.resolve_theme(page_material, page_culture_skin or active_skin_id == "dark", active_theme, text_scale)
+	theme = _page_theme
 	_frame.rotation = 0.0
 	_update_header_text()
 	_render_current_view()
@@ -474,6 +480,19 @@ func _effective_viewport_h() -> int:
 	return 900
 
 
+## The Theme this page is drawn with (the hub window's material, or the culture skin when it stands alone).
+func page_theme() -> Theme:
+	return _page_theme if _page_theme != null else active_theme
+
+
+func page_title() -> String:
+	return "Journal"
+
+
+func page_subtitle() -> String:
+	return "%s · %d open, %d settled" % [tr_key("ui.journal.title"), _cached_active.size(), _cached_settled.size()]
+
+
 func _ensure_ui() -> void:
 	if _ui_built:
 		return
@@ -481,11 +500,12 @@ func _ensure_ui() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
-	_frame = PanelContainer.new()
+	# The hub window is the frame and the title bar; this container only lays the page out.
+	_frame = MarginContainer.new()
 	_frame.name = "JournalFrame"
-	_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.anchor_right = 1.0
+	_frame.anchor_bottom = 1.0
+	Page.bare_frame(_frame)
 	_frame.rotation = 0.0
 	add_child(_frame)
 
@@ -493,49 +513,58 @@ func _ensure_ui() -> void:
 	root_v.name = "JournalColumn"
 	root_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	root_v.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root_v.add_theme_constant_override("separation", 6)
+	root_v.add_theme_constant_override("separation", 8)
 	_frame.add_child(root_v)
 
-	# Header bar (reserved flex cells — decals/tabs never cover text)
-	var hdr_top := HBoxContainer.new()
-	hdr_top.add_theme_constant_override("separation", 8)
-	root_v.add_child(hdr_top)
-
+	# Kept for callers that read them; the window shows the title.
 	_eyebrow_lbl = Label.new()
 	_eyebrow_lbl.name = "JournalEyebrow"
-	_eyebrow_lbl.theme_type_variation = "SectionLabel"
-	_eyebrow_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_eyebrow_lbl.clip_text = true
-	hdr_top.add_child(_eyebrow_lbl)
-
+	_eyebrow_lbl.visible = false
+	root_v.add_child(_eyebrow_lbl)
 	_slot_badge_lbl = Label.new()
 	_slot_badge_lbl.name = "SlotBadge"
-	_slot_badge_lbl.theme_type_variation = "SectionLabel"
-	_slot_badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	hdr_top.add_child(_slot_badge_lbl)
-
-	var title_row := HBoxContainer.new()
-	title_row.add_theme_constant_override("separation", 10)
-	root_v.add_child(title_row)
-
+	_slot_badge_lbl.visible = false
+	root_v.add_child(_slot_badge_lbl)
 	_title_lbl = Label.new()
 	_title_lbl.name = "JournalTitle"
-	_title_lbl.theme_type_variation = "TitleLabel"
 	_title_lbl.text = tr_key("ui.journal.title")
-	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_row.add_child(_title_lbl)
+	_title_lbl.visible = false
+	root_v.add_child(_title_lbl)
 
-	# Cloth hint-level tabs (Full | Light | None) in reserved top-right cell
+	# One toolbar: the four sections, then how much the journal spells out.
+	var tab_row := HBoxContainer.new()
+	tab_row.name = "JournalTabRow"
+	tab_row.add_theme_constant_override("separation", 6)
+	root_v.add_child(tab_row)
+
+	for tid: StringName in TAB_ORDER:
+		var tb := Button.new()
+		tb.name = "Tab_%s" % String(tid)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.size_flags_stretch_ratio = 1.5 if tid == &"rumours" else 1.0
+		tb.pressed.connect(select_tab.bind(tid))
+		tab_row.add_child(tb)
+		_tab_buttons[tid] = tb
+
+	var hint_cap := Label.new()
+	hint_cap.name = "HintCaption"
+	hint_cap.theme_type_variation = "SectionLabel"
+	hint_cap.text = "  HINTS"
+	hint_cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tab_row.add_child(hint_cap)
+
 	var hint_row := HBoxContainer.new()
 	hint_row.name = "HintLevelRow"
 	hint_row.add_theme_constant_override("separation", 4)
-	hint_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	title_row.add_child(hint_row)
+	hint_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint_row.size_flags_stretch_ratio = 2.0
+	tab_row.add_child(hint_row)
 
 	for lvl: String in HINT_LEVELS:
 		var hb := Button.new()
 		hb.name = "Hint_%s" % lvl
 		hb.text = tr_key("ui.journal.hint_" + lvl)
+		hb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		hb.pressed.connect(set_hint_level.bind(lvl))
 		hint_row.add_child(hb)
 		_hint_buttons[lvl] = hb
@@ -550,66 +579,45 @@ func _ensure_ui() -> void:
 	_error_lbl = Label.new()
 	_error_lbl.name = "ErrorText"
 	_error_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_error_lbl.custom_minimum_size = Vector2(120, 0)
 	_error_panel.add_child(_error_lbl)
 
-	# Section subtabs (identical order across all 13 cultures)
-	var tab_row := HBoxContainer.new()
-	tab_row.name = "JournalTabRow"
-	tab_row.add_theme_constant_override("separation", 6)
-	root_v.add_child(tab_row)
-
-	for tid: StringName in TAB_ORDER:
-		var tb := Button.new()
-		tb.name = "Tab_%s" % String(tid)
-		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tb.pressed.connect(select_tab.bind(tid))
-		tab_row.add_child(tb)
-		_tab_buttons[tid] = tb
-
-	root_v.add_child(HSeparator.new())
-
-	# Open-book two-page split
+	# Two pages: the list on the left, the chosen entry on the right.
 	var spread := HBoxContainer.new()
 	spread.name = "BookSpread"
 	spread.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spread.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	spread.add_theme_constant_override("separation", 12)
+	spread.add_theme_constant_override("separation", 14)
 	root_v.add_child(spread)
 
-	# Left page: section list
 	var left_col := VBoxContainer.new()
 	left_col.name = "LeftPage"
 	left_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left_col.size_flags_stretch_ratio = 0.95
-	left_col.add_theme_constant_override("separation", 4)
+	left_col.add_theme_constant_override("separation", 6)
 	spread.add_child(left_col)
 
 	_left_sec_lbl = Label.new()
 	_left_sec_lbl.name = "LeftSectionHeader"
 	_left_sec_lbl.theme_type_variation = "SectionLabel"
+	_left_sec_lbl.clip_text = true
 	left_col.add_child(_left_sec_lbl)
 
-	_left_scroll = ScrollContainer.new()
+	var left_well: Dictionary = Page.well("LeftWell", "InnerRecessPanel", 2)
+	_left_scroll = left_well["scroll"]
 	_left_scroll.name = "LeftScroll"
-	_left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	left_col.add_child(_left_scroll)
-
-	_left_list = VBoxContainer.new()
+	_left_list = left_well["list"]
 	_left_list.name = "LeftEntries"
-	_left_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_left_list.add_theme_constant_override("separation", 4)
-	_left_scroll.add_child(_left_list)
+	left_col.add_child(left_well["panel"] as Control)
 
-	# Right page: selected entry detail inside recessed card
 	_right_panel = PanelContainer.new()
 	_right_panel.name = "RightPage"
-	_right_panel.theme_type_variation = "InnerRecessPanel"
+	_right_panel.theme_type_variation = "LeafPanel"
 	_right_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_right_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_right_panel.size_flags_stretch_ratio = 1.25
+	_right_panel.clip_contents = true
 	spread.add_child(_right_panel)
 
 	_right_scroll = ScrollContainer.new()
@@ -622,48 +630,35 @@ func _ensure_ui() -> void:
 	_right_box = VBoxContainer.new()
 	_right_box.name = "RightDetail"
 	_right_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_right_box.add_theme_constant_override("separation", 3)
+	_right_box.add_theme_constant_override("separation", 5)
 	_right_scroll.add_child(_right_box)
 
 
 func _update_header_text() -> void:
 	if not _ui_built:
 		return
-	var skin_label: String = String(active_spec.get("display_name", active_skin_id)).to_upper()
-	var reg_label: String = String(active_spec.get("register", "whimsical")).to_upper()
-	_eyebrow_lbl.text = "JOURNAL · %s · %s" % [skin_label, reg_label]
-	_slot_badge_lbl.text = "SLOT %d · HINTS: %s" % [player_slot, _hint_level.to_upper()]
+	_eyebrow_lbl.text = String(active_spec.get("display_name", active_skin_id))
+	_slot_badge_lbl.text = "Hints: %s" % _hint_level
 	_sync_hint_buttons()
 
 
 func _apply_compact_btn(btn: Button, px_h: int = 10, px_v: int = 5) -> void:
-	if active_theme == null:
-		return
-	var vtype: String = btn.theme_type_variation if btn.theme_type_variation != "" else "Button"
-	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
-		var sb: StyleBox = active_theme.get_stylebox(st, vtype)
-		if sb != null:
-			var dup: StyleBox = sb.duplicate()
-			dup.content_margin_left = px_h
-			dup.content_margin_right = px_h
-			dup.content_margin_top = px_v
-			dup.content_margin_bottom = px_v
-			btn.add_theme_stylebox_override(st, dup)
+	Page.compact(btn, page_theme(), px_h, px_v)
 
 
 func _sync_hint_buttons() -> void:
 	for lvl: String in HINT_LEVELS:
 		if _hint_buttons.has(lvl):
 			var b: Button = _hint_buttons[lvl]
-			b.theme_type_variation = "PrimaryButton" if lvl == _hint_level else ""
-			_apply_compact_btn(b, 10, 5)
+			Page.toolbar_button(b, page_theme(), text_scale, lvl == _hint_level)
+			b.tooltip_text = "How much the journal spells out"
 
 
 func _sync_error_banner() -> void:
 	if not _ui_built:
 		return
 	_error_panel.visible = _error_message != ""
-	_error_lbl.text = "! " + _error_message if _error_message != "" else ""
+	_error_lbl.text = _error_message
 
 
 func _clear_container(box: Node) -> void:
@@ -690,8 +685,7 @@ func _render_current_view() -> void:
 		var base_lbl: String = tr_key("ui.journal.tab_" + String(tid))
 		var cnt: int = int(counts.get(tid, 0))
 		tb.text = "%s (%d)" % [base_lbl, cnt] if tid != &"chronicle" else base_lbl
-		tb.theme_type_variation = "PrimaryButton" if tid == _active_tab else ""
-		_apply_compact_btn(tb, 10, 5)
+		Page.toolbar_button(tb, page_theme(), text_scale, tid == _active_tab)
 
 	_clear_container(_left_list)
 	var rows: Array[Dictionary] = []
@@ -728,23 +722,15 @@ func _render_current_view() -> void:
 		empty_lbl.theme_type_variation = "SubtitleLabel"
 		empty_lbl.text = tr_key(empty_key)
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_lbl.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(empty_lbl)
 	else:
-		var body_font: Font = active_theme.get_font("font", "Label") if active_theme != null else null
-		var body_sz: int = maxi(13, active_theme.default_font_size - 1) if active_theme != null else 14
 		for r: Dictionary in rows:
 			var rid: String = String(r.get("_row_id", ""))
 			var is_sel: bool = (rid == _selected_id)
 			var btn := Button.new()
 			btn.name = "Row_%s" % rid.replace(":", "_")
-			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			btn.theme_type_variation = "PrimaryButton" if is_sel else "FlatChoiceButton"
-			if body_font != null:
-				btn.add_theme_font_override("font", body_font)
-			btn.add_theme_font_size_override("font_size", body_sz)
-			_apply_compact_btn(btn, 8, 5)
+			Page.list_row(btn, page_theme(), text_scale, is_sel)
 			btn.text = _format_row_button_text(r)
 			btn.pressed.connect(select_entry_by_id.bind(rid))
 			_left_list.add_child(btn)
@@ -791,6 +777,7 @@ func _render_detail_pane() -> void:
 		rest_lbl.theme_type_variation = "SubtitleLabel"
 		rest_lbl.text = tr_key("ui.journal.empty_selection")
 		rest_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rest_lbl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(rest_lbl)
 		return
 
@@ -822,9 +809,10 @@ func _render_quest_detail(q: Dictionary) -> void:
 
 	var dtitle := Label.new()
 	dtitle.name = "SelectedTitle"
-	dtitle.theme_type_variation = "TitleLabel"
+	dtitle.theme_type_variation = "HeadingLabel"
 	dtitle.text = String(q.get("title", "Untitled"))
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
 
 	var giver: String = String(q.get("giver_name", "")).strip_edges()
@@ -837,6 +825,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		FormatLib.format_tick_short(int(q.get("accepted_tick", 0))),
 	])
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(sub)
 
 	_right_box.add_child(HSeparator.new())
@@ -844,7 +833,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 	# Hint-level filtered knowledge block (Full / Light / None per UI_SCREENS.md §3.2)
 	var know_hdr := Label.new()
 	know_hdr.theme_type_variation = "SectionLabel"
-	know_hdr.text = "%s (%s HINTS)" % [tr_key("ui.journal.sec_what_you_know"), _hint_level.to_upper()]
+	know_hdr.text = tr_key("ui.journal.sec_what_you_know")
 	_right_box.add_child(know_hdr)
 
 	var notes: Array = q.get("notes", [])
@@ -853,6 +842,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		var minimal := Label.new()
 		minimal.text = plea_text if plea_text != "" else ("Heard in %s." % place)
 		minimal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		minimal.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(minimal)
 	else:
 		if _hint_level == "full":
@@ -861,6 +851,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 				var obj_lbl := Label.new()
 				obj_lbl.text = "Objective: " + obj_s
 				obj_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				obj_lbl.custom_minimum_size = Vector2(80, 0)
 				_right_box.add_child(obj_lbl)
 		for n_v in notes:
 			var nt: String = String(n_v).strip_edges()
@@ -869,6 +860,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			var nl := Label.new()
 			nl.text = "• " + nt
 			nl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(nl)
 		var comp_s: String = String(q.get("complication_note", "")).strip_edges()
 		if _hint_level == "full" and comp_s != "":
@@ -876,6 +868,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			cl.theme_type_variation = "SubtitleLabel"
 			cl.text = "▲ Complication: " + comp_s
 			cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(cl)
 
 	# Closure / outcome / moot line
@@ -886,6 +879,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 		var mline: String = String(q.get("moot_line", ""))
 		ml.text = "⊘ %s%s" % [mline if mline != "" else "Resolved by other hands.", (" — " + mc) if mc != "" else ""]
 		ml.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ml.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(ml)
 	elif st in ["completed", "failed"]:
 		var out_s: String = String(q.get("outcome_note", "")).strip_edges()
@@ -894,6 +888,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			ol.theme_type_variation = "SubtitleLabel"
 			ol.text = ("✓ " if st == "completed" else "✕ ") + out_s
 			ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ol.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(ol)
 
 	# Why? causal chain formatted cleanly via ChronicleFormat
@@ -907,6 +902,7 @@ func _render_quest_detail(q: Dictionary) -> void:
 			var wl := Label.new()
 			wl.text = "↳ " + FormatLib.format_why_line(String(why_arr[wi]))
 			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			wl.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(wl)
 
 	# Action buttons row
@@ -920,7 +916,6 @@ func _render_quest_detail(q: Dictionary) -> void:
 		pin_btn.theme_type_variation = "PrimaryButton"
 		pin_btn.text = tr_key("ui.journal.btn_unpin") if bool(q.get("is_pinned", false)) else tr_key("ui.journal.btn_pin")
 		pin_btn.pressed.connect(pin_selected_quest)
-		_apply_compact_btn(pin_btn, 10, 4)
 		act_row.add_child(pin_btn)
 
 	var map_btn := Button.new()
@@ -929,7 +924,6 @@ func _render_quest_detail(q: Dictionary) -> void:
 	var q_sid: int = int(q.get("settlement_id", _settlement_id))
 	var q_id: String = String(q.get("quest_id", ""))
 	map_btn.pressed.connect(func() -> void: show_on_map_requested.emit(player_slot, q_sid, q_id))
-	_apply_compact_btn(map_btn, 10, 4)
 	act_row.add_child(map_btn)
 
 
@@ -944,9 +938,10 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	_right_box.add_child(bdg)
 
 	var dtitle := Label.new()
-	dtitle.theme_type_variation = "TitleLabel"
+	dtitle.theme_type_variation = "HeadingLabel"
 	dtitle.text = String(item.get("title", "Notice"))
 	dtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dtitle.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(dtitle)
 
 	_right_box.add_child(HSeparator.new())
@@ -954,6 +949,7 @@ func _render_rumour_notice_detail(item: Dictionary) -> void:
 	var body := Label.new()
 	body.text = String(item.get("text", ""))
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.custom_minimum_size = Vector2(80, 0)
 	_right_box.add_child(body)
 
 	var sid: int = int(item.get("settlement_id", 0))
@@ -971,11 +967,13 @@ func _render_chronicle_tab() -> void:
 		el.theme_type_variation = "SubtitleLabel"
 		el.text = tr_key("ui.journal.empty_chronicle")
 		el.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		el.custom_minimum_size = Vector2(80, 0)
 		_left_list.add_child(el)
 		var rl := Label.new()
 		rl.theme_type_variation = "SubtitleLabel"
 		rl.text = tr_key("ui.journal.why_root")
 		rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rl.custom_minimum_size = Vector2(80, 0)
 		_right_box.add_child(rl)
 		return
 
@@ -989,10 +987,11 @@ func _render_chronicle_tab() -> void:
 	var bm_pg: int = int(_cached_chronicle.get("bookmark_page", 0))
 
 	var sum_lbl := Label.new()
-	sum_lbl.text = "%s (%s)\n%s · Pop %s\nAnnals: %d · Worldline Deeds: %d\nBookmark (Slot %d): Ch %d, Folio %d" % [
-		sname, rname, dt, FormatLib.format_int_commas(pop), ann_cnt, wl_cnt, player_slot, bm_ch + 1, bm_pg + 1
+	sum_lbl.text = "%s (%s)\n%s · %s souls\n%d annals · %d deeds that turned the valley\nBookmark: chapter %d, folio %d" % [
+		sname, rname, dt, FormatLib.format_int_commas(pop), ann_cnt, wl_cnt, bm_ch + 1, bm_pg + 1
 	]
 	sum_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sum_lbl.custom_minimum_size = Vector2(80, 0)
 	_left_list.add_child(sum_lbl)
 
 	var open_btn := Button.new()
@@ -1019,10 +1018,11 @@ func _render_chronicle_tab() -> void:
 			if not (e_v is Dictionary):
 				continue
 			var e: Dictionary = e_v
-			var wl_pref: String = "◆ [WORLDLINE] " if bool(e.get("worldline", false)) else "• "
+			var wl_pref: String = "◆ " if bool(e.get("worldline", false)) else "• "
 			var eline := Label.new()
 			eline.text = "%s%s — %s" % [wl_pref, String(e.get("date", "")), String(e.get("body", e.get("text", "")))]
 			eline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			eline.custom_minimum_size = Vector2(80, 0)
 			_right_box.add_child(eline)
 
 
