@@ -138,9 +138,27 @@ func _test_all_13_skins_and_contrast() -> void:
 		var th: Theme = SkinLib.build_theme(sid, 1.0, 1080)
 		ok(th != null and String(th.get_meta("source")) == "data_json", "skin '%s' builds Theme from data_json" % sid)
 		var sb: StyleBox = th.get_stylebox("panel", "PanelContainer")
-		ok(sb is StyleBoxTexture, "skin '%s' PanelContainer uses StyleBoxTexture" % sid)
-		var sbt := sb as StyleBoxTexture
-		ok(sbt.texture != null and sbt.texture.get_width() == Materials.TEX_SIZE, "skin '%s' has %dpx procedural texture" % [sid, Materials.TEX_SIZE])
+		# Texture-art skins: a nine-slice over checked-in frame art (2 px per du), the culture's ground colour
+		# and its material's detail tile. The frame comes from the skin's style group.
+		var sbt: StyleBox = sb
+		var frame_tex: Texture2D = sb.get("texture") as Texture2D
+		var detail_tex: Texture2D = sb.get("ground") as Texture2D
+		ok(sb != null and not (sb is StyleBoxFlat) and frame_tex != null and frame_tex.get_width() == 192,
+			"skin '%s' PanelContainer is a nine-slice over 192 px (96 du) frame art" % sid)
+		ok(detail_tex != null and detail_tex.get_width() >= 256 and (sb.get("ground_color") as Color).a > 0.99,
+			"skin '%s' has a ground colour and a material detail tile" % sid)
+		var grp := String(th.get_meta("style_group", ""))
+		ok(grp != "" and SkinLib.GROUP_FRAMES.has(grp) and String(th.get_meta("group_frame", "")) == String(SkinLib.GROUP_FRAMES[grp]),
+			"skin '%s' takes its frame from style group '%s'" % [sid, grp])
+		for btn_type: String in ["Button", "PrimaryButton"]:
+			var bsb: StyleBox = th.get_stylebox("normal", btn_type)
+			var fill: Color = bsb.get("ground_color") if bsb != null and not (bsb is StyleBoxFlat) else Color.BLACK
+			var bc: float = SkinLib.contrast_ratio(th.get_color("font_color", btn_type), fill)
+			ok(bsb != null and not (bsb is StyleBoxFlat) and bc >= 4.5, "skin '%s' %s is cut art with ink contrast %.2f:1 >= 4.5:1" % [sid, btn_type, bc])
+		ok(th.get_font_size("font_size", "Label") >= 16 and th.get_font_size("font_size", "SectionLabel") >= 12
+			and th.get_font_size("font_size", "Button") >= 16,
+			"skin '%s' text floors hold: body %d >= 16, label %d >= 12, button %d >= 16" % [
+				sid, th.get_font_size("font_size", "Label"), th.get_font_size("font_size", "SectionLabel"), th.get_font_size("font_size", "Button")])
 		ok(
 			sbt.content_margin_left >= 26.0
 			and sbt.content_margin_right >= 26.0
@@ -155,6 +173,25 @@ func _test_all_13_skins_and_contrast() -> void:
 		var label_f: Font = th.get_font("font", "SectionLabel")
 		var body_f: Font = th.get_font("font", "Label")
 		ok(title_f != null and label_f != null and body_f != null, "skin '%s' sets TitleLabel, SectionLabel, and body Label fonts" % sid)
+	# Style groups: seven groups cover the 13 skins; the goblin frame is four stolen corners on iron.
+	var groups := {}
+	for gsid: String in SkinLib.known_skin_ids():
+		groups[SkinLib.style_group(gsid)] = true
+	ok(groups.size() == 7, "13 skins fall into 7 style groups (got %d: %s)" % [groups.size(), str(groups.keys())])
+	var gob: StyleBox = SkinLib.build_theme("goblin_warren", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var corners: Array = gob.get("corner_textures") if gob != null else []
+	var distinct := {}
+	for ct: Variant in corners:
+		if ct != null:
+			distinct[(ct as Texture2D).get_rid()] = true
+	ok(corners.size() == 4 and distinct.size() == 4 and (gob.get("corner_modulates") as PackedColorArray).size() == 4,
+		"goblin_warren frame has four corners from four different frames, each its own metal (distinct=%d)" % distinct.size())
+	var hearth_sb: StyleBox = SkinLib.build_theme("hearthfolk", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var fjord_sb: StyleBox = SkinLib.build_theme("fjordfolk", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	var imp_sb: StyleBox = SkinLib.build_theme("imperial", 1.0, 1080).get_stylebox("panel", "PanelContainer")
+	ok((hearth_sb.get("texture") as Texture2D) != (fjord_sb.get("texture") as Texture2D)
+		and (fjord_sb.get("texture") as Texture2D) != (imp_sb.get("texture") as Texture2D),
+		"anglo, norse and latin groups draw different frames")
 	ok(live_json_count == 13, "all 13/13 canonical skins loaded from real data/themes/fantasy/ui/*.json (got %d/13)" % live_json_count)
 
 
@@ -251,7 +288,9 @@ func _test_scaling_and_margins() -> void:
 	var l1080: int = SkinLib.label_font_size(1080, 1.0)
 	ok(b1080 >= 17 and b1080 <= 23, "1080p body font size in 17..23 px (got %d)" % b1080)
 	ok(d1080 == 27, "1080p dialogue font size matches vs.y/40 == 27 (got %d)" % d1080)
-	ok(l1080 >= 11 and l1080 <= 14, "1080p Cinzel label size in 11..14 px (got %d)" % l1080)
+	ok(l1080 >= 12 and l1080 <= 14, "1080p Cinzel label size in 12..14 px (got %d)" % l1080)
+	ok(SkinLib.label_font_size(900, 1.0) >= 12 and SkinLib.body_font_size(900, 0.75) >= 16,
+		"text floors on the 900 du canvas: label %d >= 12, body at 0.75 scale %d >= 16" % [SkinLib.label_font_size(900, 1.0), SkinLib.body_font_size(900, 0.75)])
 	ok(SkinLib.body_font_size(1080, 1.35) > b1080, "accessibility text_scale enlarges body text")
 	for vh: int in [720, 900, 1080, 1440, 2160]:
 		ok(SkinLib.content_margin_px(vh, 1.0) >= 26, "content_margin >= 26 px at %dp (got %d)" % [vh, SkinLib.content_margin_px(vh, 1.0)])

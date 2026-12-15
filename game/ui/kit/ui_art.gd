@@ -214,7 +214,7 @@ static func theme(material: String, text_scale: float = 1.0) -> Theme:
 	var body_px := Metrics.font(19, ts, Metrics.FLOOR_BODY)
 	var label_px := Metrics.font(13, ts)
 	var title_px := Metrics.font(30, ts)
-	var btn_px := Metrics.font(15, ts)
+	var btn_px := Metrics.font(16, ts, Metrics.FLOOR_BODY)
 
 	var th := Theme.new()
 	th.default_font = body

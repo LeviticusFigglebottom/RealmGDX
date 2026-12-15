@@ -156,7 +156,7 @@ func _test_dialogue_panel_skins_and_rules() -> void:
 		await process_frame
 		var th: Theme = panel.active_theme
 		var sb: StyleBox = th.get_stylebox("panel", "PanelContainer") if th != null else null
-		var sbt: StyleBoxTexture = sb as StyleBoxTexture
+		var sbt: StyleBox = sb
 		var margin_ok: bool = sbt != null and sbt.content_margin_left >= 26.0 and sbt.content_margin_right >= 26.0 and sbt.content_margin_top >= 26.0 and sbt.content_margin_bottom >= 26.0
 		var contrast: float = float(th.get_meta("body_contrast", 0.0)) if th != null else 0.0
 		var source_ok: bool = th != null and String(th.get_meta("source", "")) == "data_json"
@@ -217,7 +217,7 @@ func _test_pause_menu_standalone() -> void:
 	await process_frame
 
 	var th: Theme = pm.active_theme
-	var sb: StyleBoxTexture = th.get_stylebox("panel", "PanelContainer") as StyleBoxTexture if th != null else null
+	var sb: StyleBox = th.get_stylebox("panel", "PanelContainer") if th != null else null
 	ok(
 		pm.active_skin_id == "neutral" and th != null and String(th.get_meta("source", "")) == "data_json",
 		"PauseMenu uses live data_json 'neutral' UiSkin theme",

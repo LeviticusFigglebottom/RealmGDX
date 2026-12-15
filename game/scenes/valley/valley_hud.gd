@@ -410,7 +410,7 @@ static func _slot_key_text(slot_num: int) -> String:
 		for ev: InputEvent in InputMap.action_get_events(action):
 			if ev is InputEventKey:
 				var k := ev as InputEventKey
-				var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+				var code := k.physical_keycode if int(k.physical_keycode) != 0 else k.keycode
 				var txt := OS.get_keycode_string(code)
 				if txt != "":
 					return txt
@@ -842,7 +842,8 @@ func _hud_label(base_du: float, font_path: String, floor_du: int = _Metrics.FLOO
 	var f: Font = _SkinLib.load_font(font_path)
 	if f != null:
 		l.add_theme_font_override(&"font", f)
-	_Art.outline_label(l, 5)
+	# A heavy outline smears small capitals: 3 px under 16 du, 4 px above.
+	_Art.outline_label(l, 3 if base_du < 16.0 else 4)
 	return l
 
 
@@ -1514,7 +1515,7 @@ class _CompassRibbon extends Control:
 			var x := mid_x + diff * px_per_deg
 			if x < edge or x > sz.x - edge:
 				continue
-			var fade := clampf(1.0 - absf(x - mid_x) / (sz.x * 0.47), 0.0, 1.0)
+			var fade := clampf((1.0 - absf(x - mid_x) / (sz.x * 0.47)) * 2.4, 0.0, 1.0)
 			var lbl := String(c["label"])
 			var is_maj := bool(c["major"])
 			var fsz := _Metrics.font(15.0 if is_maj else 13.0, _s, _Metrics.FLOOR_HUD_NUMBER)
@@ -1522,7 +1523,7 @@ class _CompassRibbon extends Control:
 			col.a *= fade
 			var tw := f.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x
 			var pos := Vector2(x - tw * 0.5, blade_y - 8.5 * _s)
-			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 5, Color(dark.r, dark.g, dark.b, 0.9 * fade))
+			draw_string_outline(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, 4, Color(dark.r, dark.g, dark.b, 0.9 * fade))
 			draw_string(f, pos, lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz, col)
 
 		var notch := _Art.tex("hud_iron/compass_notch")

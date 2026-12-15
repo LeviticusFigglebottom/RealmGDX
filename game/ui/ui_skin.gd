@@ -76,11 +76,44 @@ const ROT_PLACE_KINDS: PackedStringArray = [
 	"plague_pit",
 ]
 
+## One skin per style group first (UI spec 2.5). Colours, material and title font stay the culture's own; the
+## frame and its corner ornament come from the group. Lives here until the skin JSONs carry "style_group".
+const STYLE_GROUPS := {
+	"neutral": "realm",
+	"dark": "dark",
+	"hearthfolk": "anglo", "fenfolk": "anglo", "clanfolk": "anglo",
+	"fjordfolk": "norse", "forgefolk": "norse",
+	"imperial": "latin", "wellfolk": "latin",
+	"hedgefolk": "fey", "canopy_kin": "fey", "steppe_riders": "fey",
+	"goblin_warren": "goblin",
+}
+const GROUP_FRAMES := {
+	"realm": "double_rule", "anglo": "double_rule", "norse": "knotwork", "latin": "meander", "fey": "stitched",
+	"dark": "iron", "goblin": "scavenged",
+}
+## Texture-art skins (the default). Off = the earlier GDScript-baked 160 px panels, kept as the switch
+## until the UI gates pass; `set_art_skins_enabled(false)` brings them back.
+static var art_skins_enabled: bool = true
+
 static var _font_cache: Dictionary = {}       # path -> FontFile
 static var _variation_cache: Dictionary = {}  # key -> FontVariation
 static var _palette_cache: Dictionary = {}    # group_name -> Array[Color]
 static var _palette_loaded := false
 static var _theme_cache: Dictionary = {}      # cache_key -> Theme
+
+
+static func style_group(skin_id: String) -> String:
+	return String(STYLE_GROUPS.get(_norm_id(skin_id), "realm"))
+
+
+static func group_frame(skin_id: String) -> String:
+	return String(GROUP_FRAMES.get(style_group(skin_id), "double_rule"))
+
+
+static func set_art_skins_enabled(on: bool) -> void:
+	if on != art_skins_enabled:
+		art_skins_enabled = on
+		_theme_cache.clear()
 
 
 static func clear_cache() -> void:
@@ -214,21 +247,21 @@ static func passes_wcag_aa(fg: Color, bg: Color, min_ratio: float = MIN_WCAG_BOD
 static func body_font_size(viewport_h: int = 1080, text_scale: float = 1.0) -> int:
 	var ts: float = clampf(text_scale, 0.75, 1.75)
 	var base: float = clampf(float(viewport_h) / 48.0, 15.0, 44.0)
-	return maxi(14, int(round(base * ts)))
+	return maxi(16, int(round(base * ts)))
 
 
 ## §4 dialogue text size: vs.y / 40 scaled by accessibility text_scale.
 static func dialogue_font_size(viewport_h: int = 1080, text_scale: float = 1.0) -> int:
 	var ts: float = clampf(text_scale, 0.75, 1.75)
 	var base: float = clampf(float(viewport_h) / 40.0, 16.0, 48.0)
-	return maxi(15, int(round(base * ts)))
+	return maxi(17, int(round(base * ts)))
 
 
 ## §4 uppercase Cinzel label size: 11..14 px at 1080p, scaled cleanly by viewport & text_scale.
 static func label_font_size(viewport_h: int = 1080, text_scale: float = 1.0) -> int:
 	var ts: float = clampf(text_scale, 0.75, 1.75)
 	var vp_scale: float = clampf(float(viewport_h) / 1080.0, 0.72, 2.2)
-	return clampi(int(round(13.0 * vp_scale * ts)), 11, 28)
+	return clampi(int(round(13.0 * vp_scale * ts)), 12, 28)
 
 
 ## Culture display title size: authoritative header over EB Garamond body.
@@ -898,6 +931,12 @@ static func build_theme_from_spec(spec: Dictionary, text_scale: float = 1.0, vie
 	theme.set_meta("spec_margin_px", spec_margin)
 	theme.set_meta("radius", radius)
 	theme.set_meta("upright_text", bool(resolved.get("upright_text", true)))
+	var skin_id_n: String = _norm_id(String(resolved.get("id", "neutral")))
+	theme.set_meta("style_group", style_group(skin_id_n))
+	theme.set_meta("group_frame", group_frame(skin_id_n))
+	if art_skins_enabled:
+		_apply_art_skin(theme, resolved, skin_id_n, text_scale, viewport_h)
+		return theme
 
 	# 1. Framed PanelContainer & Panel (9-slice procedural texture + handmade border)
 	var panel_sb: StyleBoxTexture = Materials.build_panel_stylebox(
@@ -1013,6 +1052,142 @@ static func build_theme_from_spec(spec: Dictionary, text_scale: float = 1.0, vie
 	theme.set_stylebox("fill", "ProgressBar", Materials.build_progress_fill_stylebox(metal))
 
 	return theme
+
+
+## The texture-art build of a culture skin: same type variations as before, drawn from checked-in art.
+static func _apply_art_skin(theme: Theme, resolved: Dictionary, skin_id: String, text_scale: float, viewport_h: int) -> void:
+	var ground: Color = resolved["ground_color"]
+	var ink: Color = resolved["ink_color"]
+	var muted_ink: Color = resolved["muted_ink_color"]
+	var label_ink: Color = resolved["label_ink_color"]
+	var accent: Color = resolved["accent_color"]
+	var metal: Color = resolved["metal_color"]
+	var mat: String = String(resolved.get("material", "vellum"))
+	var is_dark: bool = relative_luminance(ground) < 0.25
+	var group: String = style_group(skin_id)
+	var frame: String = group_frame(skin_id)
+	var body_px: int = body_font_size(viewport_h, text_scale)
+	var dial_px: int = dialogue_font_size(viewport_h, text_scale)
+	var lbl_px: int = label_font_size(viewport_h, text_scale)
+	var title_px: int = title_font_size(viewport_h, text_scale)
+	var spec_margin: int = int(resolved.get("margin_px", BASE_CONTENT_MARGIN_1080P))
+	var margin_px: int = content_margin_px(viewport_h, text_scale, spec_margin)
+
+	var body_reg: FontFile = load_font(String(resolved.get("body_font", FONT_BODY_REGULAR)))
+	if body_reg == null:
+		body_reg = load_font(FONT_BODY_REGULAR)
+	var body_ital: FontFile = load_font(String(resolved.get("body_font_italic", FONT_BODY_ITALIC)))
+	if body_ital == null:
+		body_ital = load_font(FONT_BODY_ITALIC)
+	var body_semi: FontFile = load_font(String(resolved.get("body_font_semibold", FONT_BODY_SEMIBOLD)))
+	if body_semi == null:
+		body_semi = load_font(FONT_BODY_SEMIBOLD)
+	var label_font_path: String = String(resolved.get("label_font", FONT_LABEL_REGULAR))
+	var label_font: FontVariation = tracked_font(label_font_path if load_font(label_font_path) != null else FONT_LABEL_REGULAR, 1)
+	var title_font: FontFile = load_font(String(resolved.get("title_font", FONT_TITLE_CINZEL_SEMIBOLD)))
+	if title_font == null:
+		title_font = load_font(FONT_TITLE_CINZEL_SEMIBOLD)
+	var runic_path: String = String(resolved.get("rune_font", resolved.get("runic_font", FONT_RUNIC)))
+
+	# The goblin's stolen corners: the order is fixed per screen kind, so one ledger always looks the same.
+	var scav_seed := -1
+	if group == "goblin":
+		scav_seed = absi(hash(String(resolved.get("screen_kind", skin_id)))) % 4
+	var panel_sb: StyleBox = Materials.build_art_panel_stylebox(ground, metal, mat, frame, margin_px, scav_seed)
+	theme.set_stylebox("panel", "PanelContainer", panel_sb)
+	theme.set_stylebox("panel", "Panel", panel_sb)
+	theme.set_stylebox("panel", "PopupPanel", panel_sb)
+	var recess_sb: StyleBox = Materials.build_art_recess_stylebox(metal)
+	for v: String in ["InnerRecessPanel", "CardPanel", "LeafPanel"]:
+		theme.set_type_variation(v, "PanelContainer")
+		theme.set_stylebox("panel", v, recess_sb)
+
+	if body_reg != null:
+		theme.default_font = body_reg
+		theme.set_font("font", "Label", body_reg)
+	theme.set_font_size("font_size", "Label", body_px)
+	theme.set_color("font_color", "Label", ink)
+	theme.set_color("font_shadow_color", "Label", Color(0, 0, 0, 0))
+	for pair: Array in [["TitleLabel", title_px], ["HeadingLabel", maxi(20, int(round(float(title_px) * 0.66)))]]:
+		theme.set_type_variation(String(pair[0]), "Label")
+		if title_font != null:
+			theme.set_font("font", String(pair[0]), title_font)
+		theme.set_font_size("font_size", String(pair[0]), int(pair[1]))
+		theme.set_color("font_color", String(pair[0]), ink)
+	theme.set_type_variation("SubtitleLabel", "Label")
+	if body_ital != null:
+		theme.set_font("font", "SubtitleLabel", body_ital)
+	theme.set_font_size("font_size", "SubtitleLabel", maxi(16, body_px - 2))
+	theme.set_color("font_color", "SubtitleLabel", muted_ink)
+	theme.set_type_variation("SectionLabel", "Label")
+	theme.set_font("font", "SectionLabel", label_font)
+	theme.set_font_size("font_size", "SectionLabel", lbl_px)
+	theme.set_color("font_color", "SectionLabel", label_ink)
+	var runic_var: FontVariation = tracked_font(runic_path if load_font(runic_path) != null else FONT_RUNIC, 4)
+	theme.set_type_variation("RunicBandLabel", "Label")
+	theme.set_font("font", "RunicBandLabel", runic_var)
+	theme.set_font_size("font_size", "RunicBandLabel", maxi(14, body_px - 1))
+	theme.set_color("font_color", "RunicBandLabel", label_ink)
+
+	if body_reg != null:
+		theme.set_font("normal_font", "RichTextLabel", body_reg)
+	if body_ital != null:
+		theme.set_font("italics_font", "RichTextLabel", body_ital)
+	if body_semi != null:
+		theme.set_font("bold_font", "RichTextLabel", body_semi)
+		theme.set_font("bold_italics_font", "RichTextLabel", body_ital if body_ital != null else body_semi)
+	for k: String in ["normal_font_size", "italics_font_size", "bold_font_size", "bold_italics_font_size"]:
+		theme.set_font_size(k, "RichTextLabel", dial_px)
+	theme.set_color("default_color", "RichTextLabel", ink)
+
+	# Buttons: a plaque cut from the panel's own ground with the culture's metal rim.
+	var btn_px: int = clampi(int(round(float(lbl_px) * 1.3)), 16, 28)
+	var btn_ink: Color = _ensure_contrast(ink, Materials.art_button_fill(ground, accent, metal, false), _best_contrast_ink(ground), MIN_WCAG_BODY_CONTRAST)
+	var prim_ink: Color = _best_contrast_ink(accent)
+	for v: String in ["Button", "PrimaryButton", "OptionButton"]:
+		var primary := v == "PrimaryButton"
+		if v != "Button":
+			theme.set_type_variation(v, "Button") if v == "PrimaryButton" else null
+		theme.set_font("font", v, label_font)
+		theme.set_font_size("font_size", v, btn_px)
+		var c: Color = prim_ink if primary else btn_ink
+		for ck: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			theme.set_color(ck, v, c)
+		theme.set_color("font_disabled_color", v, Color(c.r, c.g, c.b, 0.55))
+		for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+			theme.set_stylebox(st, v, Materials.build_art_button_stylebox(ground, accent, metal, st, primary))
+	theme.set_type_variation("FlatChoiceButton", "Button")
+	if title_font != null:
+		theme.set_font("font", "FlatChoiceButton", title_font)
+	theme.set_font_size("font_size", "FlatChoiceButton", maxi(17, body_px))
+	theme.set_color("font_color", "FlatChoiceButton", ink)
+	for ck: String in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
+		theme.set_color(ck, "FlatChoiceButton", label_ink)
+	for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+		theme.set_stylebox(st, "FlatChoiceButton", Materials.build_choice_stylebox(accent, metal, st))
+	for v: String in ["TabButton", "TabButtonActive"]:
+		var active := v == "TabButtonActive"
+		theme.set_type_variation(v, "Button")
+		theme.set_font("font", v, label_font)
+		theme.set_font_size("font_size", v, maxi(13, lbl_px))
+		for ck: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+			theme.set_color(ck, v, ink if active else muted_ink)
+		for st: String in ["normal", "hover", "focus", "pressed", "disabled"]:
+			theme.set_stylebox(st, v, Materials.build_art_tab_stylebox(ground, metal, active or st == "pressed", st == "hover" or st == "focus"))
+
+	if body_reg != null:
+		theme.set_font("font", "LineEdit", body_reg)
+	theme.set_font_size("font_size", "LineEdit", maxi(16, body_px - 1))
+	theme.set_color("font_color", "LineEdit", ink)
+	theme.set_stylebox("normal", "LineEdit", recess_sb)
+	theme.set_stylebox("focus", "LineEdit", recess_sb)
+	theme.set_stylebox("separator", "HSeparator", Materials.build_separator_stylebox(metal))
+	theme.set_constant("separation", "HSeparator", 12)
+	theme.set_stylebox("background", "ProgressBar", Materials.build_art_bar_stylebox(metal, false))
+	theme.set_stylebox("fill", "ProgressBar", Materials.build_art_bar_stylebox(metal.lightened(0.15), true))
+	theme.set_color("font_color", "ProgressBar", ink)
+	if is_dark:
+		theme.set_color("font_outline_color", "ProgressBar", Color(0, 0, 0, 0.8))
 
 
 # ------------------------------------------------------------------------------
