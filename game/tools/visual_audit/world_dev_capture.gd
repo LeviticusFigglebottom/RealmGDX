@@ -2,7 +2,9 @@ extends SceneTree
 ## World-track capture: the REAL living valley scene with a free camera at named poses (hero parked out of frame
 ## unless hero=1). Prints draw calls and frame time per pose. Never headless.
 ##   godot --path game --script res://tools/visual_audit/world_dev_capture.gd -- out=<dir> hour=10 res=1280x720
-##       poses="name:x,z,height,look_x,look_z,look_height;..." [terrain_mode=organic] [hero=1] [quality=High]
+##       poses="name:x,z,height,look_x,look_z,look_height;..." [hero=1] [quality=High] [breakdown=1] [fly=x0,z0,x1,z1,speed;...]
+const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
+
 var _out := "user://world_dev"
 var _hour := 10.0
 var _res := Vector2i(1280, 720)
@@ -60,10 +62,17 @@ func _run() -> void:
 	DisplayServer.window_set_size(_res)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var t0 := Time.get_ticks_msec()
-	_lv = (load("res://scenes/valley/living_valley.tscn") as PackedScene).instantiate()
+	var packed := load("res://scenes/valley/living_valley.tscn") as PackedScene
+	print("dev_capture: scene resource loaded in %d ms" % (Time.get_ticks_msec() - t0))
+	_lv = packed.instantiate()
 	root.add_child(_lv)
 	await _frames(4)
 	print("dev_capture: scene ready in %d ms" % (Time.get_ticks_msec() - t0))
+	var w0: Variant = _lv.get("world")
+	if w0 != null and w0.get("overworld") != null:
+		print("dev_capture: overworld stats ", JSON.stringify((w0.get("overworld") as Object).get("stats")))
+		print("dev_capture: field build_ms ", (w0.get("landscape") as Object).get("voxel_field").get("build_ms"))
+		print("dev_capture: world build stages ", JSON.stringify(w0.get("build_timings")))
 	var end := Time.get_ticks_msec() + 4000
 	while Time.get_ticks_msec() < end:
 		await process_frame
@@ -116,55 +125,10 @@ func _run() -> void:
 	quit()
 
 
-## Draw calls each world layer costs at the current pose: hide it, count, show it again.
+## Draw calls each layer costs at the current pose (draw_breakdown.gd).
 func _report_breakdown(w: Variant) -> void:
-	var ow := (w as Node).find_child("VoxelOverworld", true, false)
-	if ow == null:
-		return
-	var layers := {"terrain": [], "ring": [], "trees_near": [], "trees_far": [], "undergrowth": [], "cover": [], "craft": [],
-		"boundary": [], "water": [], "pbr_arch": [], "lights": []}
-	for n: Node in ow.find_children("*", "GeometryInstance3D", true, false):
-		var nm := String(n.name)
-		var parent := String(n.get_parent().name)
-		if parent == "VoxelTerrain":
-			layers["terrain"].append(n)
-		elif nm == "MountainHorizonVista2km":
-			layers["ring"].append(n)
-		elif nm == "VoxelWater":
-			layers["water"].append(n)
-		elif nm.begins_with("Craft_"):
-			layers["craft"].append(n)
-		elif nm.begins_with("Boundary_"):
-			layers["boundary"].append(n)
-		elif parent == "VoxelFlora":
-			if nm.contains("_far_"):
-				layers["trees_far"].append(n)
-			elif nm.begins_with("thicket") or nm.begins_with("rocks") or nm.begins_with("deadfall"):
-				layers["undergrowth"].append(n)
-			elif nm.contains("_c"):
-				layers["cover"].append(n)
-			else:
-				layers["trees_near"].append(n)
-	var arch := (w as Node).find_child("ValleyArchitecture", true, false)
-	if arch != null:
-		layers["pbr_arch"].append(arch)
-	await _frames(4)
-	var base := int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
-	var line := "dev_capture: breakdown total=%d" % base
-	for k: String in layers:
-		var list: Array = layers[k]
-		if list.is_empty():
-			continue
-		var was: Array = []
-		for n: Node3D in list:
-			was.append(n.visible)
-			n.visible = false
-		await _frames(4)
-		line += " %s=%d(n=%d)" % [k, base - int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), list.size()]
-		for i in list.size():
-			(list[i] as Node3D).visible = was[i]
-	await _frames(4)
-	print(line)
+	var res: Dictionary = await _BreakdownT.measure(self, _lv, w as Node)
+	print("dev_capture: breakdown ", res["text"])
 
 
 ## Flies the camera (and the parked hero) along a line at a fixed speed and reports every frame over 25 ms.

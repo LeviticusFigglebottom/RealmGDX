@@ -1,15 +1,20 @@
 extends SceneTree
 ## Phase 0 route walk and performance paths, through the real launcher (res://scenes/launcher.tscn).
-##   godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [perf=0] [route=0]
+##   godot --path game --script res://tools/visual_audit/route_perf.gd -- out=<dir> --saves-root=<dir> --prefs-dir=<dir> [perf=0] [route=0] [scenes=0] [breakdown=1] [hide=<node name>,...]
 ## Route: title -> every title screen -> New Journey -> valley -> quick save -> return to title -> Continue -> hamlet -> inn.
 ## Perf: fixed 30 s camera paths at 1920x1080 (and one at 2560x1080) on the High preset, vsync off. Writes route.json,
 ## perf.json and x7*/x8* PNGs. Saves and prefs go to the folders given, never the player's own.
 
 const PATH_SECONDS := 30.0
+const _BreakdownT := preload("res://tools/visual_audit/draw_breakdown.gd")
 
 var _out := "user://visual_audit"
 var _do_perf := true
 var _do_route := true
+var _do_scenes := true
+var _do_breakdown := false
+var _hide: Array[String] = []
+var _lv_for_breakdown: Node = null
 var _launcher: Node
 var _route: Array = []
 var _perf: Array = []
@@ -24,6 +29,13 @@ func _initialize() -> void:
 			_do_perf = false
 		elif a == "route=0":
 			_do_route = false
+		elif a == "breakdown=1":    # after each valley path: go back to its worst frame and print draw calls by layer
+			_do_breakdown = true
+		elif a.begins_with("hide="):   # hide nodes by name for the valley paths (what the frame costs without them)
+			for nm in a.substr(5).split(",", false):
+				_hide.append(nm)
+		elif a == "scenes=0":       # skip the hamlet, inn and dungeon rows (the World track's valley-only runs)
+			_do_scenes = false
 	call_deferred("_run")
 
 
@@ -138,7 +150,8 @@ func _run() -> void:
 		(lv.get("player_ctrl") as Object).set("input_enabled", false)
 		q.call("apply_preset", "High", lv, root)
 		await _valley_perf(lv)
-	await _other_scenes()
+	if _do_scenes:
+		await _other_scenes()
 	_finish()
 
 
@@ -213,6 +226,12 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 	var frames: Array[float] = []
 	var calls: Array[int] = []
 	var prims := 0
+	var worst_calls := -1
+	var worst_u := 0.0
+	var worst_t := 0.0
+	var slow_ms := 0.0
+	var slow_u := 0.0
+	var over_33: Array[String] = []
 	var t0 := Time.get_ticks_usec()
 	var last := t0
 	await process_frame
@@ -228,6 +247,18 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 		frames.append(float(after - last) / 1000.0)
 		last = after
 		calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		if calls[calls.size() - 1] > worst_calls and calls.size() > 5:
+			worst_calls = calls[calls.size() - 1]
+			worst_u = t / seconds
+			worst_t = t
+		if frames[frames.size() - 1] > slow_ms and frames.size() > 5:
+			slow_ms = frames[frames.size() - 1]
+			slow_u = t / seconds
+		if frames[frames.size() - 1] > 33.0 and frames.size() > 5:
+			var hero: Node3D = null
+			if _lv_for_breakdown != null:
+				hero = _lv_for_breakdown.get("player_actor") as Node3D
+			over_33.append("%.1f ms at u=%.3f%s" % [frames[frames.size() - 1], t / seconds, (" hero (%.0f, %.0f)" % [hero.global_position.x, hero.global_position.z]) if hero != null else ""])
 		prims = maxi(prims, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 	if frames.size() > 10:
 		frames = frames.slice(5)   # drop the first frames after the teleport
@@ -249,6 +280,18 @@ func _sample(label: String, seconds: float, per_frame: Callable) -> void:
 		"frame_ms_p50": snappedf(s[n / 2], 0.01), "frame_ms_p95": snappedf(s[int(n * 0.95)], 0.01), "frame_ms_max": snappedf(s[n - 1], 0.01),
 		"fps_avg": snappedf(1000.0 * n / total, 0.1), "fps_1pct_low": snappedf(1000.0 / worst_avg, 0.1), "fps_min": snappedf(1000.0 / s[n - 1], 0.1),
 		"draw_calls_max": cs[cs.size() - 1], "draw_calls_p50": cs[cs.size() / 2], "primitives_max": prims}
+	row["worst_calls_at_u"] = snappedf(worst_u, 0.001)
+	row["slowest_frame_at_u"] = snappedf(slow_u, 0.001)
+	row["frames_over_33ms"] = over_33.size()
+	row["frames_over_33ms_where"] = over_33.slice(0, 12)
+	if _do_breakdown and per_frame.is_valid() and _lv_for_breakdown != null:
+		per_frame.call(worst_u, worst_t)
+		await _frames(30)
+		var bd: Dictionary = await _BreakdownT.measure(self, _lv_for_breakdown, _lv_for_breakdown.get("world") as Node)
+		row["breakdown_at_worst"] = bd["layers"]
+		row["world_only_at_worst"] = bd["world_only"]
+		row["total_at_worst_replayed"] = bd["total"]
+		print("route_perf: BREAKDOWN %s | u=%.3f | %s" % [label.left(40), worst_u, bd["text"]])
 	_perf.append(row)
 	print("route_perf: PERF ", JSON.stringify(row))
 
@@ -259,6 +302,11 @@ func _perf_static(label: String, w: int, h: int) -> void:
 
 
 func _valley_perf(lv: Node) -> void:
+	_lv_for_breakdown = lv
+	for nm: String in _hide:
+		for hn: Node in root.find_children(nm, "Node3D", true, false):
+			(hn as Node3D).visible = false
+			print("route_perf: hidden for this run: ", hn.get_path())
 	var world: Variant = lv.get("world")
 	var actor := lv.get("player_actor") as Node3D
 	var pc: Variant = lv.get("player_ctrl")
