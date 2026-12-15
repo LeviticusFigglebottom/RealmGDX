@@ -65,6 +65,7 @@ const UiMetricsT := preload("res://ui/kit/ui_metrics.gd")
 const InteractionCardT := preload("res://ui/interaction_card.gd")
 ## Codex, atlas and notice board share one window size (docs/UI_GODOT_AUDIT_SPEC.md 3.7): the world stays visible round it.
 const SURFACE_WINDOW_MAX := Vector2(1180.0, 780.0)
+const SURFACE_WINDOW_MATERIAL := "forge_iron"   # the hub's frame (PlayerScreensHost.WINDOW_MATERIAL)
 const SURFACE_SCRIM_ALPHA := 0.45
 const STEAMPUNK_PACK_PATH := "res://themes/steampunk/steampunk_pack.gd"
 
@@ -1463,18 +1464,23 @@ func _on_self_visibility_changed() -> void:
 		_dev_layer.visible = visible
 
 
-## Text scale handed to the views a surface window hosts (they were built for a full screen at 0.86).
+## Text scale handed to the views a surface window hosts. They were built for a full screen at 0.86 and
+## were shown at 0.9, which left the codex index, the notice board's lead cards and the atlas ledger under
+## 16 px at 1080p; they are shown at the player's own scale now and the slot scrolls where a view needs it.
 func _surface_text_scale() -> float:
-	return clampf(text_scale * 0.9, 0.8, 1.30)
+	return clampf(text_scale, 0.9, 1.30)
 
 
-## One manuscript window, centred inside the safe frame, hidden until its surface opens.
+## One window, placed by the hub's rule (PlayerScreensHost): the same iron frame, the same size, centred in the
+## safe frame over a dimmed world, the header the same height. What it holds is a written thing, so its page
+## area is the manuscript leaf (see _make_surface_wrap). Hidden until its surface opens.
 func _make_surface_window(node_name: String, title: String, on_close: Callable) -> Control:
 	var win := UiWindowT.new()
 	win.name = node_name
 	win.configure({
-		realm_material = "manuscript", max_size = SURFACE_WINDOW_MAX, dock = UiWindowT.DOCK_CENTER,
+		realm_material = SURFACE_WINDOW_MATERIAL, max_size = SURFACE_WINDOW_MAX, dock = UiWindowT.DOCK_CENTER,
 		scrim_alpha = SURFACE_SCRIM_ALPHA, text_scale = text_scale, show_close = true, close_text = "Close",
+		reserve_subtitle = true, title_lines = 1,
 	})
 	win.visible = false
 	win.rotation = 0.0
@@ -1487,13 +1493,23 @@ func _make_surface_window(node_name: String, title: String, on_close: Callable) 
 ## The slot a hosted view fills (the views anchor themselves full-rect to their parent). The views were laid out
 ## for a full screen and some need more room than the window has: the slot scrolls rather than cut them off.
 func _make_surface_wrap(win: Control, node_name: String) -> Control:
+	# The page area: a manuscript leaf inside the iron frame, with the manuscript Theme for everything on it.
+	var ground := PanelContainer.new()
+	ground.name = node_name + "Ground"
+	ground.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ground.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ground.mouse_filter = Control.MOUSE_FILTER_PASS
+	ground.clip_contents = true
+	ground.theme = UiArtT.theme("manuscript", text_scale)
+	ground.add_theme_stylebox_override(&"panel", UiArtT.slice("manuscript/page"))
+	(win.call(&"content") as VBoxContainer).add_child(ground)
 	var scroll := ScrollContainer.new()
 	scroll.name = node_name + "Scroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.follow_focus = true
 	scroll.rotation = 0.0
-	(win.call(&"content") as VBoxContainer).add_child(scroll)
+	ground.add_child(scroll)
 	var wrap := Control.new()
 	wrap.name = node_name
 	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1646,7 +1662,10 @@ func _queue_text_floor_pass() -> void:
 
 
 ## The hosted codex / atlas / notice board views set their own font sizes (some under 10 du). Until those views
-## are rebuilt on the kit this keeps every piece of text they show at the floors: 12 du labels, 16 du reading text.
+## are rebuilt on the kit this keeps every piece of text they show at the floors: SURFACE_FLOOR_LABEL for labels
+## and buttons, 16 du for reading text. The label floor is 14 du here, not the kit's 12: these three windows are
+## lists of names to read (index rows, lead cards, ledger lines), and at 12 du they were 14 px tall at 1080p.
+const SURFACE_FLOOR_LABEL := 14
 func _apply_text_floors() -> void:
 	_text_floor_pending = false
 	for win: Control in [_codex_overlay, _notice_board_overlay, _atlas_window]:
@@ -1664,13 +1683,13 @@ func _floor_text_in(node: Node) -> void:
 				rtl.add_theme_font_size_override(fs_name, UiMetricsT.FLOOR_BODY)
 	elif node is Label:
 		var lbl := node as Label
-		var floor_px := UiMetricsT.FLOOR_BODY if lbl.autowrap_mode != TextServer.AUTOWRAP_OFF else UiMetricsT.FLOOR_LABEL
+		var floor_px := UiMetricsT.FLOOR_BODY if lbl.autowrap_mode != TextServer.AUTOWRAP_OFF else SURFACE_FLOOR_LABEL
 		if lbl.get_theme_font_size(&"font_size") < floor_px:
 			lbl.add_theme_font_size_override(&"font_size", floor_px)
 	elif node is Button or node is LineEdit:
 		var ctl := node as Control
-		if ctl.get_theme_font_size(&"font_size") < UiMetricsT.FLOOR_LABEL:
-			ctl.add_theme_font_size_override(&"font_size", UiMetricsT.FLOOR_LABEL)
+		if ctl.get_theme_font_size(&"font_size") < SURFACE_FLOOR_LABEL:
+			ctl.add_theme_font_size_override(&"font_size", SURFACE_FLOOR_LABEL)
 	for ch in node.get_children():
 		_floor_text_in(ch)
 
