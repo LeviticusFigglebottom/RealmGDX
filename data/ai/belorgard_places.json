@@ -845,7 +845,12 @@
       "prop": "poker",
       "alt_anchor": "stand",
       "alt_pose": "sweep",
-      "alt_prop": "broom"
+      "alt_prop": "broom",
+      "dwell_s": [
+        10,
+        16
+      ],
+      "alt_dwell_s": 8.0
     },
     "smith_hammering": {
       "anchor": "anvil",
@@ -853,7 +858,13 @@
       "pose": "hammer",
       "prop": "hammer",
       "alt_anchor": "quench_trough",
-      "alt_pose": "quench"
+      "alt_pose": "quench",
+      "dwell_s": [
+        7,
+        11
+      ],
+      "alt_dwell_s": 3.0,
+      "doc": "6 to 10 strikes at 1.1 s each, then two or three seconds at the quench trough (spec 2.5)"
     },
     "seated_drinking": {
       "seat_zone": true,

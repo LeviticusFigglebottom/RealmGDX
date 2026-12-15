@@ -83,6 +83,9 @@ var farmland_pos: Vector3 = Vector3.ZERO
 var quarry_pos: Vector3 = Vector3.ZERO
 var waterfall_pos: Vector3 = Vector3.ZERO
 var doors: Array[Dictionary] = []
+## AI track switch: false when game/ai/ai_director.gd draws the townsfolk and road traffic (LivingValley sets it
+## before build_valley). The five route-walking villagers and the two looping wagons below are the old system.
+var legacy_townsfolk := true
 var fire_sources: Array[Vector3] = []
 var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
@@ -756,6 +759,9 @@ func _build_villagers() -> void:
 	_npc_root = Node3D.new()
 	_npc_root.name = "ValleyVillagers"
 	add_child(_npc_root)
+	if not legacy_townsfolk:
+		_refresh_villager_schedules()
+		return
 
 	var roles: Array[StringName] = [&"merchant", &"baker", &"artisan", &"farmer", &"guard"]
 	var routes: Array[Array] = [
@@ -829,7 +835,7 @@ func sync_caravans_from_session() -> void:
 	_caravan_root.name = "PhysicalCaravans"
 	add_child(_caravan_root)
 	caravan_nodes.clear()
-	if session == null or session.valley_map == null:
+	if session == null or session.valley_map == null or not legacy_townsfolk:
 		return
 
 	var road_pts: PackedVector2Array = landscape.road_splines.get("east_caravan_highroad", PackedVector2Array())

@@ -110,6 +110,8 @@ var autosave_manager: AutosaveManager
 var last_autosave_result: Dictionary = {}
 var weather_sim: WeatherClimateSim = null
 var atmosphere_rig: AtmosphereRig = null
+## AI track: residents on their daily schedule, road traffic, wildlife and the one-caption bark gate (game/ai/).
+var ai_director: AiDirector = null
 
 var _hamlet_idx := 0
 var _in_dungeon := false
@@ -406,6 +408,7 @@ func _ready() -> void:
 		session.perform_deed(local_slot, _sweep_deed, {advance_days = 3})
 
 	world = ValleyWorld.new()
+	world.legacy_townsfolk = not _ai_stack_enabled()
 	add_child(world)
 	world.build_valley(session, _hamlet_idx, {
 		build_visuals = DisplayServer.get_name() != "headless",
@@ -449,6 +452,7 @@ func _ready() -> void:
 	_bind_activity_stations()
 	_bind_road_encounters()
 	_bind_wilderness_sites()
+	_mount_ai_stack()
 	if session != null and session.last_voxel_state_summary.get("road_encounters_state") is Dictionary:
 		var init_enc_st: Dictionary = session.last_voxel_state_summary["road_encounters_state"] as Dictionary
 		if not init_enc_st.is_empty():
@@ -604,6 +608,7 @@ func prepare_for_teardown() -> void:
 			wilderness_sites.get_parent().remove_child(wilderness_sites)
 		wilderness_sites.free()
 	wilderness_sites = null
+	_unmount_ai_stack()
 	last_wilderness_receipt.clear()
 
 	if road_encounters != null and is_instance_valid(road_encounters):
@@ -1320,6 +1325,8 @@ func _process(dt: float) -> void:
 		road_encounters.tick_encounters(dt)
 
 	_tick_live_combat(dt)
+	if ai_director != null and is_instance_valid(ai_director):
+		ai_director.tick(dt, _in_dungeon)
 	_sync_district_banner(false)
 
 	# Advance host AutosaveManager timer & flush any pending autosave cleanly at tick boundary.
@@ -1874,6 +1881,7 @@ func _rebuild_world_for_hamlet(idx: int) -> void:
 		_bind_wilderness_sites()
 	if combat_encounters != null and is_instance_valid(combat_encounters):
 		combat_encounters.build_encounters(world, valley_seed + _hamlet_idx * 97, DisplayServer.get_name() != "headless")
+	_mount_ai_stack()
 	_disable_world_static_atmosphere()
 	apply_live_weather_to_scene()
 	_apply_initial_graphics_quality()
@@ -2299,6 +2307,41 @@ func _mount_combat_stack() -> void:
 		combat_encounters.spar_completed.connect(_on_spar_completed)
 	if not combat_encounters.enemy_attack_resolved.is_connected(_on_enemy_attack_resolved):
 		combat_encounters.enemy_attack_resolved.connect(_on_enemy_attack_resolved)
+
+
+## AI track. `session_config.ai_stack = false` leaves the valley without residents, traffic and wildlife.
+func _ai_stack_enabled() -> bool:
+	return bool(session_config.get("ai_stack", true))
+
+
+func _mount_ai_stack(force_visuals: bool = false) -> void:
+	_unmount_ai_stack()
+	if not _ai_stack_enabled() or world == null or not is_instance_valid(world):
+		return
+	var st: Dictionary = session.get_structure_state(world.settlement_id) if session != null else {}
+	ai_director = AiDirector.new()
+	add_child(ai_director)
+	ai_director.setup(self, world, {
+		"world_seed": valley_seed + _hamlet_idx * 97,
+		"visuals": force_visuals or DisplayServer.get_name() != "headless",
+		"local_slot": local_slot,
+		"combat": combat_encounters,
+		"caption_strip": caption_strip,
+		"ai_clock": String(session_config.get("ai_clock", "follow")),
+		"ai_residents": bool(session_config.get("ai_residents", true)),
+		"ai_traffic": bool(session_config.get("ai_traffic", true)),
+		"ai_wildlife": bool(session_config.get("ai_wildlife", true)),
+		"bandits_cleared": bool(st.get("bandits_cleared", false)),
+	})
+
+
+func _unmount_ai_stack() -> void:
+	if ai_director != null and is_instance_valid(ai_director):
+		ai_director.teardown()
+		if ai_director.get_parent() != null:
+			ai_director.get_parent().remove_child(ai_director)
+		ai_director.free()
+	ai_director = null
 
 
 func rebuild_combat_encounters(build_visuals: bool) -> Dictionary:

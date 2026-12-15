@@ -1,0 +1,250 @@
+{
+  "schema": "realm-ai/1",
+  "id": "ambient_barks",
+  "version": 1,
+  "doc": "Ambient lines for the valley's named people (AI spec 2.8). game/ai/ambient_bark_gate.gd shows at most one caption at a time, always under the speaker's own name, and drops a line whose 'Name: line' is longer than max_chars. Lines are picked through RealmRng STREAM_CNT_TEXT. Keep lines short: the longest speaker name leaves about 24 characters.",
+  "rules": {
+    "max_visible": 1,
+    "max_chars": 48,
+    "gap_after_caption_s": 6.0,
+    "speaker_cooldown_s": 25.0,
+    "same_line_cooldown_s": 40.0,
+    "caption_radius_m": 12.0,
+    "behind_camera_radius_m": 6.0,
+    "merchant_transaction_s": 20.0,
+    "lower_priority_wait_s": 2.0,
+    "priority": {
+      "dialogue": 3,
+      "combat": 2,
+      "bark": 1,
+      "sfx": 0
+    },
+    "player_pass": {
+      "range_m": 3.0,
+      "chance": 0.3
+    },
+    "hawker": {
+      "range_m": 12.0,
+      "chance": 0.25,
+      "every_s": 10.0
+    },
+    "guard_patrol": {
+      "range_m": 10.0,
+      "chance": 0.15
+    },
+    "idle_role": {
+      "range_m": 8.0,
+      "chance": 0.12,
+      "every_s": 12.0
+    },
+    "doc": "Numbers from spec 2.8 and data/dialogue/barks.json (speaker 25 s, same line 40 s, player_pass 3 m at 0.30, hawker 0.25, guard_patrol 0.15, idle_role 0.12)."
+  },
+  "role_ids": [
+    "merchant",
+    "baker",
+    "artisan",
+    "farmer",
+    "guard",
+    "smith",
+    "blacksmith",
+    "innkeeper",
+    "tavernkeep",
+    "priest",
+    "noble",
+    "official",
+    "healer",
+    "child",
+    "commoner",
+    "villager",
+    "resident",
+    "bandit",
+    "wolf",
+    "traveller",
+    "carter",
+    "pilgrim",
+    "hunter",
+    "drover",
+    "npc"
+  ],
+  "greetings": {
+    "dawn": [
+      "Early to rise, I see.",
+      "Morning. Dew's still down."
+    ],
+    "day": [
+      "Good day to you.",
+      "Fair weather for it.",
+      "Mind how you go."
+    ],
+    "dusk": [
+      "Evening.",
+      "Light's going. Mind the road."
+    ],
+    "night": [
+      "Late to be abroad.",
+      "Keep to the lamps."
+    ]
+  },
+  "by_activity": {
+    "smith_hammering": [
+      "Mind the sparks.",
+      "Iron won't wait.",
+      "Blade or plough?"
+    ],
+    "lighting_forge": [
+      "Fire first, then iron.",
+      "She draws well today."
+    ],
+    "stall_front": [
+      "Fresh this morning!",
+      "Fine goods, fair weight.",
+      "Come, have a look."
+    ],
+    "closing_stall": [
+      "Shutting up for the day.",
+      "Come back tomorrow."
+    ],
+    "browsing": [
+      "Prices climb each week.",
+      "Is that the best cut?",
+      "I'll take two."
+    ],
+    "innkeeper_tending": [
+      "Another round, is it?",
+      "Stew's on. Sit down.",
+      "Mind the bench."
+    ],
+    "wiping_down": [
+      "Last orders are done.",
+      "We're shut. Tomorrow."
+    ],
+    "seated_drinking": [
+      "To the harvest!",
+      "One more, then home.",
+      "Marta, another!"
+    ],
+    "watch_patrol": [
+      "All quiet.",
+      "Keep to the road.",
+      "Seen wolves by the wood."
+    ],
+    "posting_watch": [
+      "Day watch, to your posts."
+    ],
+    "handing_over": [
+      "Quiet day. It's yours."
+    ],
+    "taking_watch": [
+      "I have the watch."
+    ],
+    "kneeling_prayer": [
+      "Light keep this road."
+    ],
+    "tending_shrine": [
+      "Leave a coin for luck."
+    ],
+    "bench_alms": [
+      "Bread for any in need."
+    ],
+    "bench_tending": [
+      "Hold still, little one."
+    ],
+    "bench_sitting": [
+      "Sit. The day is long."
+    ],
+    "seated_home_door": [
+      "My knees know rain."
+    ],
+    "home_doors": [
+      "Tag! You're it!",
+      "Not fair, you peeked!"
+    ],
+    "children_playing": [
+      "Can't catch me!",
+      "Tag! You're it!"
+    ],
+    "farmer_rows": [
+      "Good soil this year.",
+      "Rain by dusk, I say."
+    ],
+    "drilling": [
+      "Again. Feet first.",
+      "Guard up!"
+    ],
+    "tallying": [
+      "Forty sacks. No, more.",
+      "Short again."
+    ],
+    "loading_cart": [
+      "Mind the axle.",
+      "Heave!"
+    ],
+    "hitching_mule": [
+      "Easy, girl. Easy."
+    ],
+    "checking_caravan": [
+      "Papers and tally."
+    ]
+  },
+  "road": {
+    "traveller": [
+      "Well met on the road.",
+      "Is the inn far?"
+    ],
+    "cart": [
+      "Make way for the cart!",
+      "Whoa. Easy now."
+    ],
+    "pilgrim": [
+      "Light on your road."
+    ],
+    "hunter": [
+      "Deer are shy today."
+    ],
+    "mule_train": [
+      "Hup! Walk on."
+    ]
+  },
+  "road_names": {
+    "doc": "Names for road people (never a role id in a caption). Drawn through RealmRng STREAM_GEN_NAME by slot.",
+    "given": [
+      "Aldous",
+      "Bera",
+      "Cuthbert",
+      "Dunna",
+      "Edric",
+      "Fenna",
+      "Godric",
+      "Hilda",
+      "Ivo",
+      "Joan",
+      "Kenric",
+      "Leofa",
+      "Mabel",
+      "Osbert",
+      "Runa",
+      "Sibyl",
+      "Tobias",
+      "Una",
+      "Wystan",
+      "Ysolde"
+    ],
+    "family": [
+      "Ashdown",
+      "Barley",
+      "Cobb",
+      "Dray",
+      "Fenn",
+      "Garth",
+      "Hollis",
+      "Marlow",
+      "Pell",
+      "Reeve",
+      "Stow",
+      "Tanner",
+      "Underhill",
+      "Wainwright",
+      "Yarrow"
+    ]
+  }
+}
