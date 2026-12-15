@@ -259,7 +259,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 	bar1.bind_feed(feed, 1)
 
 	ok(
-		bar0.active_skin_id == "neutral" and bar0.active_theme != null and String(bar0.active_theme.get_meta("source", "")) == "data_json",
+		bar0.active_skin_id == "neutral" and bar0.active_theme != null and String(bar0.active_spec.get("source", "")) == "data_json",
 		"NoticeToastBar defaults to live data_json 'neutral' UiSkin"
 	)
 	ok(
@@ -309,7 +309,7 @@ func _test_notice_toast_bar_isolation_and_digest() -> void:
 	# Dark variant override
 	bar0.set_dark_override(true, true)
 	ok(
-		bar0.active_skin_id == "dark" and bool(bar0.active_theme.get_meta("rot_ground_active", false)),
+		bar0.active_skin_id == "dark" and bool(bar0.active_spec.get("rot_ground_active", false)),
 		"NoticeToastBar supports dark + rot_ground override"
 	)
 	bar0.set_dark_override(false)

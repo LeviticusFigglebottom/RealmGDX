@@ -480,7 +480,7 @@ func refresh() -> void:
 		_slot_badge_lbl.text = "SLOT %d  |  %.1f%% CHARTED" % [viewer_slot, cov_pct]
 
 	if _coords_lbl != null:
-		_coords_lbl.text = "POSITION: Grid (%d, %d) · %s · Elev %dm" % [gx, gz, _humanize(biome_id), elev_m]
+		_coords_lbl.text = "You stand in %s, %d m up." % [_humanize(biome_id).to_lower(), elev_m]
 	if _sight_lbl != null:
 		_sight_lbl.text = "SIGHT: %.1f tiles (%dm) · %s · Weather %d%%" % [
 			float(sight_tenths) / 10.0, sight_m, vantage_lbl, weather_bps / 100,
@@ -867,7 +867,7 @@ func _rebuild_pins_list(pins: Array[Dictionary]) -> void:
 		var px := int(p.get("x", 0))
 		var pz := int(p.get("z", 0))
 		var row := Label.new()
-		row.text = "[%s] %s  (%d, %d)" % [pt.to_upper(), lbl_txt, px, pz]
+		row.text = "%s: %s" % [pt.capitalize(), lbl_txt]
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_theme_font_size_override(&"font_size", 13)
 		row.add_theme_color_override(&"font_color", ink_primary)

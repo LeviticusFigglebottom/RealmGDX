@@ -807,7 +807,7 @@ func _refresh_inset_summary_strip() -> void:
 		var parts: Array[String] = []
 		for r: String in StructureRegistry.ROLLOUT_ORDER:
 			parts.append("%s:%d" % [r, int(by_r.get(r, 0))])
-		_inset_summary_lbl.text = "ROLLOUTS (132): " + " · ".join(parts)
+		_inset_summary_lbl.text = "By age: " + " · ".join(parts)
 	elif active_chapter == WorldCodexModel.CHAPTER_BIOMES:
 		var by_b: Dictionary = stats.get("biomes_by_climate_band", {})
 		var by_a: Dictionary = stats.get("biomes_by_acoustic_family", {})
@@ -845,7 +845,7 @@ func _refresh_sub_pills() -> void:
 	_sub_pills_box.add_child(lbl)
 
 	if active_chapter == WorldCodexModel.CHAPTER_ARCHITECTURE:
-		lbl.text = "ROLLOUT:"
+		lbl.text = "AGE:"
 		var all_b := Button.new()
 		all_b.text = "ALL (132)"
 		_style_chrome_button(all_b, rollout_filter == "", 9, 6, 3)
@@ -1268,7 +1268,7 @@ func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:
 		var rooms_arr: Array = entry.get("rooms", [])
 		var room_s := ", ".join(rooms_arr.slice(0, 3)) if (disc and not rooms_arr.is_empty()) else ("Explore to map interior" if not disc else "Open shell")
 		return [
-			["ROLLOUT & GROUP", "%s · %s (%s)" % [String(meta.get("rollout", "")), WorldCodexModel._titleize_slug(String(meta.get("group", ""))), WorldCodexModel._titleize_slug(String(meta.get("role", "")))]],
+			["AGE AND KIND", "%s · %s (%s)" % [String(meta.get("rollout", "")), WorldCodexModel._titleize_slug(String(meta.get("group", ""))), WorldCodexModel._titleize_slug(String(meta.get("role", "")))]],
 			["NATIVE BUILDER", "%s · %s" % [String(meta.get("builder_key", "")), WorldCodexModel._titleize_slug(String(meta.get("setting", "")))]],
 			["VOXEL FOOTPRINT", "%s vox" % String(meta.get("lot_vox", "—"))],
 			["NOTABLE ROOMS", room_s],
@@ -1331,7 +1331,7 @@ func _build_fact_pairs(entry: Dictionary, disc: bool) -> Array:
 			]
 		return [
 			["ARCANE KIND", WorldCodexModel._titleize_slug(ak)],
-			["ROLLOUT", String(entry.get("rollout", "M9"))],
+			["AGE", String(entry.get("rollout", "M9"))],
 			["CLASSIFICATION", String(entry.get("badge_primary", ""))],
 			["SPECIFICATION", String(entry.get("subtitle", ""))],
 		]
