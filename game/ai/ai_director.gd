@@ -6,7 +6,8 @@ extends Node3D
 ##
 ## Switches (session_config, all optional): ai_clock = "follow" (default: people keep the hour the sky shows) |
 ## "free" (the AI clock runs on its own at valley_clock.json's time scale); ai_residents / ai_traffic / ai_wildlife =
-## false to leave a system out.
+## false to leave a system out; ai_bark_labels = false to send every ambient line to the caption strip instead of
+## over the speaker's head when the listener is within 6 m.
 
 var clock: ValleyClock = null
 var places: BelorgardPlaces = null
@@ -48,6 +49,7 @@ func setup(p_valley: Node, p_world: Node3D, opts: Dictionary = {}) -> void:
 
 	gate = AmbientBarkGate.new(world_seed)
 	gate.bind_strip(opts.get("caption_strip", null) as Object)
+	gate.overhead_labels = visuals and bool(opts.get("ai_bark_labels", true))
 
 	places = BelorgardPlaces.new()
 	places.setup(world)
@@ -184,15 +186,22 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 	var actors := _players()
 	var pts: Array = []
 	var threats: Array = []
+	var sitters: Array = []
 	for a_v: Variant in actors:
 		var a := a_v as Node3D
 		pts.append(a.global_position)
 		threats.append({"pos": a.global_position, "gait": WildlifeHerds.gait_of(a)})
-	# The red stags of the combat encounters read the same gait as the herds (the encounter takes one player position).
+		var sit_v: Variant = a.get(&"sitting")
+		if sit_v is StringName and (sit_v as StringName) != &"":
+			var slot_v: Variant = a.get(&"slot")
+			sitters.append({"slot": int(slot_v) if (slot_v is int) else sitters.size(), "pos": a.global_position})
+	# The red stags of the combat encounters read each slot's own gait from the target rows the valley hands the
+	# encounter; this is the fallback for a caller that hands it none.
 	if combat != null and is_instance_valid(combat) and not threats.is_empty() and &"player_gait" in combat:
 		combat.set(&"player_gait", String((threats[0] as Dictionary)["gait"]))
 	if residents != null:
 		_sync_duelist()
+		residents.set_player_sitters(sitters)
 		residents.tick(dt, pts)
 	if traffic != null:
 		traffic.tick(dt, pts)
@@ -215,8 +224,8 @@ func tick(dt: float, in_dungeon: bool = false) -> void:
 func _listener() -> Dictionary:
 	for a_v: Variant in _players():
 		var a := a_v as Node3D
-		var slot: Variant = a.get(&"player_slot")
-		if slot == null or int(slot) == local_slot:
+		var slot: Variant = a.get(&"slot")
+		if slot == null or int(slot) < 0 or int(slot) == local_slot:
 			var fy: Variant = a.get(&"face_yaw")
 			var yaw := float(fy) if (fy is float or fy is int) else a.rotation.y
 			return {"pos": a.global_position, "fwd": Vector3(sin(yaw), 0.0, cos(yaw))}
@@ -268,6 +277,8 @@ func telemetry() -> Dictionary:
 		"traffic": traffic.counts.duplicate() if traffic != null else {},
 		"wildlife": wildlife.counts.duplicate() if wildlife != null else {},
 		"captions_shown": gate.shown if gate != null else 0, "captions_dropped": gate.dropped if gate != null else 0,
+		"labels_shown": gate.labels_shown if gate != null else 0,
+		"reseats": residents.reseats if residents != null else 0,
 		"max_captions_visible": gate.max_seen_visible if gate != null else 0,
 		"drawn_meshes": drawn_mesh_count(),
 	}

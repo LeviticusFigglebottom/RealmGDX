@@ -18,8 +18,10 @@ const TOWN_START_M := 30.0
 const ROAD_END_MARGIN_M := 12.0
 const TIER_A_M := 40.0
 const SHADOW_CASTERS := 1
-const WHEEL_RADIUS_M := 0.5
 const CART_BEHIND_M := 2.1          # cart origin (axle) behind the mule in its shafts
+const WAGON_BEHIND_M := 3.15        # wagon origin behind its pair (the pole runs between them)
+const PAIR_HALF_M := 0.48           # a wagon's two mules stand this far either side of the pole
+const VEHICLE_CAP := 4
 const STOP_BLEND_S := 2.2           # walking off the road to the spot, and back
 ## Per stop kind: who may stop, the chance per pass, how long (real seconds), and the pose of each person.
 const STOP_KINDS := {
@@ -49,6 +51,7 @@ class Group extends RefCounted:
 	var people := 1
 	var mules := 0
 	var is_cart := false
+	var wagon := false         # a four-wheel tilt wagon behind a pair (one of the arterial carts)
 	var names: Array[String] = []
 	var s := 0.0
 	var s_dir := 1.0
@@ -97,8 +100,9 @@ var _max_people := 12
 var _cart_slow := 8.0
 var _cart_stop := 4.0
 var _aside_m := 1.2
-var _cart_mm: MultiMeshInstance3D = null
-var _wheel_mm: MultiMeshInstance3D = null
+var _veh_mm: Dictionary = {}    # model ("cart_body", "cart_wheel", "wagon_body", "wagon_wheel_front") -> MultiMeshInstance3D
+var _veh_n: Dictionary = {}
+var _assemblies: Dictionary = {}   # "cart" | "wagon" -> [{model, at: Vector3 metres, radius}] (body first)
 var _mule_mm: Dictionary = {}   # model frame -> MultiMeshInstance3D
 var _mule_n: Dictionary = {}
 var _rig_root: Node3D = null
@@ -140,8 +144,21 @@ func setup(p_world: Object, p_clock: ValleyClock, p_gate: AmbientBarkGate, opts:
 		_rig_root = Node3D.new()
 		_rig_root.name = "RoadPeople"
 		add_child(_rig_root)
-		_cart_mm = _make_mm("Carts", "cart_body", 8, true)
-		_wheel_mm = _make_mm("CartWheels", "cart_wheel", 16, false)
+		# Vehicles are assemblies from the data (voxel_props.json assemblies): a body and its wheels at the hub
+		# markers. Each model is one mesh shared by every cart through one MultiMesh.
+		for an: String in ["cart", "wagon"]:
+			var parts: Array = []
+			for p_v: Variant in ((AiVoxelModels.doc().get("assemblies", {}) as Dictionary).get(an, []) as Array):
+				var pd := p_v as Dictionary
+				var model := String(pd["model"])
+				var at: Array = pd["at"]
+				var is_body := parts.is_empty()
+				parts.append({"model": model, "at": Vector3(float(at[0]), float(at[1]), float(at[2])) * AiVoxelModels.S,
+					"radius": 0.0 if is_body else AiVoxelModels.size_m(model).y * 0.5})
+				if not _veh_mm.has(model):
+					_veh_mm[model] = _make_mm("Vehicle_" + model, model, VEHICLE_CAP * (1 if is_body else 4), is_body)
+					_veh_n[model] = 0
+			_assemblies[an] = parts
 		for f: String in ["mule_stand", "mule_walk_a", "mule_walk_b", "mule_pack_stand", "mule_pack_walk_a", "mule_pack_walk_b"]:
 			_mule_mm[f] = _make_mm("Mules_" + f, f, 16, f.begins_with("mule_pack"))
 			_mule_n[f] = 0
@@ -161,8 +178,9 @@ func teardown() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.free()
-	_cart_mm = null
-	_wheel_mm = null
+	_veh_mm.clear()
+	_veh_n.clear()
+	_assemblies.clear()
 	_mule_mm.clear()
 	stops.clear()
 	_rig_root = null
@@ -403,6 +421,7 @@ func road_point(id: String, s: float) -> Dictionary:
 func _build_groups() -> void:
 	var classes: Dictionary = _doc.get("classes", {}) as Dictionary
 	var gid := 0
+	var arterial_carts := 0
 	for id: String in roads.keys():
 		var r: Dictionary = roads[id]
 		var klass := String(r["klass"])
@@ -418,9 +437,12 @@ func _build_groups() -> void:
 				g.klass = klass
 				g.dir = dir
 				g.slot = slot
-				# One cart per arterial road (the outbound slot 0); everything else is on foot.
+				# One cart per arterial road (the outbound slot 0); everything else is on foot. The second arterial
+				# road's is a four-wheel tilt wagon behind a pair.
 				if klass == "arterial" and dir == 0 and slot == 0:
 					g.type = "cart"
+					g.wagon = arterial_carts == 1
+					arterial_carts += 1
 				else:
 					var weights: Array = GROUP_WEIGHTS.get(klass, GROUP_WEIGHTS["lane"])
 					var total := 0
@@ -440,7 +462,7 @@ func _build_groups() -> void:
 				var stream := RealmRng.STREAM_ECO_CARAVAN if g.is_cart else RealmRng.STREAM_TRV_ENCOUNTER
 				g.people = RealmRng.draw_int_range(world_seed, g.id, stream, 1, 0, int(ppl[0]), int(ppl[1]))
 				if g.is_cart:
-					g.mules = 1
+					g.mules = 2 if g.wagon else 1
 				elif td.has("mules"):
 					var mr: Array = td["mules"] as Array
 					g.mules = RealmRng.draw_int_range(world_seed, g.id, stream, 2, 0, int(mr[0]), int(mr[1]))
@@ -480,6 +502,8 @@ func tick(dt: float, players: Array) -> void:
 	var c := {"groups": groups.size(), "moving": 0, "drawn_groups": 0, "drawn_people": 0, "drawn_carts": 0, "drawn_mules": 0, "camped": 0, "stopped": 0}
 	for f: String in _mule_n.keys():
 		_mule_n[f] = 0
+	for f: String in _veh_n.keys():
+		_veh_n[f] = 0
 	var carts := 0
 	var mules := 0
 	var people := 0
@@ -516,22 +540,37 @@ func tick(dt: float, players: Array) -> void:
 		if g.dist <= TIER_A_M:
 			shadows += 1
 		var fwd := Vector3(sin(g.yaw), 0.0, cos(g.yaw))
-		if g.is_cart and carts < 8:
-			var cart_pos := g.pos - fwd * CART_BEHIND_M
+		if g.is_cart and carts < VEHICLE_CAP:
+			var cart_pos := g.pos - fwd * (WAGON_BEHIND_M if g.wagon else CART_BEHIND_M)
 			cart_pos.y = _ground(cart_pos.x, cart_pos.z)
-			var cb := Basis(Vector3.UP, g.yaw)
-			_cart_mm.multimesh.set_instance_transform(carts, Transform3D(cb, cart_pos))
-			# Two wheels on the axle; wheel turn = distance rolled / wheel radius.
-			var roll := Basis(Vector3.RIGHT, g.travel / WHEEL_RADIUS_M)
-			for side in 2:
-				var hub := Vector3((13.0 if side == 0 else -13.0) / 16.0, WHEEL_RADIUS_M, -0.5 / 16.0)
-				_wheel_mm.multimesh.set_instance_transform(carts * 2 + side, Transform3D(cb * roll, cart_pos + cb * hub))
+			# The bed follows the slope between where the team stands and where the wheels are.
+			var rise := g.pos.y - cart_pos.y
+			var tilt := -atan2(rise, WAGON_BEHIND_M if g.wagon else CART_BEHIND_M)
+			var cb := Basis(Vector3.UP, g.yaw) * Basis(Vector3.RIGHT, clampf(tilt, -0.3, 0.3))
+			var first := true
+			for part: Dictionary in (_assemblies["wagon" if g.wagon else "cart"] as Array):
+				var model := String(part["model"])
+				var k := int(_veh_n[model])
+				var mm := (_veh_mm[model] as MultiMeshInstance3D).multimesh
+				if k >= mm.instance_count:
+					continue
+				if first:
+					mm.set_instance_transform(k, Transform3D(cb, cart_pos))
+					first = false
+				else:
+					# A wheel on its hub marker; wheel turn = distance rolled / its own radius.
+					var roll := Basis(Vector3.RIGHT, g.travel / maxf(float(part["radius"]), 0.1))
+					mm.set_instance_transform(k, Transform3D(cb * roll, cart_pos + cb * (part["at"] as Vector3)))
+				_veh_n[model] = k + 1
 			carts += 1
+		var right_v := Vector3(fwd.z, 0.0, -fwd.x)
 		for m in g.mules:
 			if mules >= 16:
 				break
 			var back := 0.0 if g.is_cart else 1.8 + 2.6 * float(m)
 			var mp := g.pos - fwd * back
+			if g.wagon:
+				mp += right_v * (PAIR_HALF_M if m == 0 else -PAIR_HALF_M)
 			mp.y = _ground(mp.x, mp.z)
 			# Two walk frames a stride (1.1 m); standing when the group has stopped for somebody.
 			var frame := "stand"
@@ -543,11 +582,11 @@ func tick(dt: float, players: Array) -> void:
 				(_mule_mm[key] as MultiMeshInstance3D).multimesh.set_instance_transform(k, Transform3D(Basis(Vector3.UP, g.yaw), mp))
 				_mule_n[key] = k + 1
 			mules += 1
-	if visuals and _cart_mm != null:
-		_cart_mm.multimesh.visible_instance_count = carts
-		_cart_mm.visible = carts > 0
-		_wheel_mm.multimesh.visible_instance_count = carts * 2
-		_wheel_mm.visible = carts > 0
+	if visuals:
+		for f: String in _veh_mm.keys():
+			var vmi := _veh_mm[f] as MultiMeshInstance3D
+			vmi.multimesh.visible_instance_count = int(_veh_n[f])
+			vmi.visible = int(_veh_n[f]) > 0
 		for f: String in _mule_mm.keys():
 			var mmi := _mule_mm[f] as MultiMeshInstance3D
 			mmi.multimesh.visible_instance_count = int(_mule_n[f])
@@ -643,7 +682,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 		var rig := g.rigs[i]
 		var off := Vector3.ZERO
 		if g.is_cart:
-			off = right * -1.3 + fwd * -1.2       # the carter walks at the mule's near side
+			off = right * (-1.75 if g.wagon else -1.3) + fwd * -1.2       # the carter walks at the team's near side
 		elif g.mules > 0:
 			off = fwd * 1.4
 		else:
@@ -692,15 +731,7 @@ func _draw_group(g: Group, dt: float, night: bool, shadow: bool) -> void:
 
 func _build_people(g: Group) -> void:
 	if _mat == null:
-		var sm := ShaderMaterial.new()
-		sm.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
-		sm.set_shader_parameter(&"conditions", 0.0)
-		sm.set_shader_parameter(&"sky_occlusion", 0.0)
-		_mat = sm
-	if _glow == null:
-		var gm := ShaderMaterial.new()
-		gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
-		_glow = gm
+		_mat = RigBake.material()      # the rig material: what the camera's actor fade dithers
 	var role := {"cart": &"merchant", "mule_train": &"merchant", "pilgrim": &"priest", "hunter": &"hunter"}.get(g.type, &"commoner") as StringName
 	for i in g.people:
 		var pid := g.id * 4 + i
@@ -742,7 +773,9 @@ func tick_barks(listener_pos: Vector3, listener_forward: Vector3) -> void:
 			if RealmRng.draw_chance(world_seed, g.id, RealmRng.STREAM_CNT_TEXT, int(clock.minute_of_day()), 0, 0.5):
 				var line := gate.pick_road_line(g.names[0], g.type, g.id)
 				if line != "":
-					gate.say(g.names[0], line, {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward})
+					var head: CrowdRig = g.rigs[0] if (g.drawn and not g.rigs.is_empty()) else null
+					gate.say(g.names[0], line, {"speaker_pos": g.pos, "listener_pos": listener_pos, "listener_forward": listener_forward,
+						"head_node": head, "head_height": head.height if head != null else 1.7})
 		g.near_last = near
 
 
@@ -750,7 +783,7 @@ func roster() -> Array:
 	var out: Array = []
 	for g: Group in groups:
 		out.append({"id": g.id, "road": g.road, "type": g.type, "dir": g.dir, "s": g.s, "pos": g.pos, "moving": g.moving, "stop": g.stop_i,
-			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow})
+			"drawn": g.drawn, "people": g.people, "mules": g.mules, "names": g.names, "slow": g.slow, "wagon": g.wagon, "yaw": g.yaw})
 	return out
 
 
@@ -759,8 +792,9 @@ func drawn_mesh_count() -> int:
 	for g: Group in groups:
 		if g.drawn:
 			n += g.rigs.size()
-	if _cart_mm != null and _cart_mm.visible:
-		n += 2                      # the bodies and the wheels
+	for f: String in _veh_mm.keys():
+		if (_veh_mm[f] as MultiMeshInstance3D).visible:
+			n += 1
 	for f: String in _mule_mm.keys():
 		if (_mule_mm[f] as MultiMeshInstance3D).visible:
 			n += 1

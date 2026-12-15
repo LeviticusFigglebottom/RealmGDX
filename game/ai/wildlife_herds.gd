@@ -1,12 +1,14 @@
 class_name WildlifeHerds
 extends Node3D
-## Deer, rabbits, birds, boar and foxes in the valley's wilds (AI spec 4, data/ai/wildlife.json). Animals are
+## Deer, rabbits, songbirds, crows, boar and foxes in the valley's wilds (AI spec 4, data/ai/wildlife.json). Animals are
 ## placed once per 64 m cell from the world seed, graze, lift their heads when somebody comes near, and bolt at a
 ## distance that depends on how the nearest player is moving: a sneaking hunter gets to 6 m of a deer, a sprinting
 ## one is seen at 21 m. A boar sometimes stands and faces instead (stand_and_face_chance).
 ##
-## Drawing: every animal is a voxel model in a few pose frames (AiVoxelModels: deer_stand, deer_graze, deer_run_a,
-## deer_run_b ...). Each frame in use is ONE MultiMesh, so a bolting herd is two draw calls and a grazing one two.
+## Drawing: every animal is a voxel model in a few pose frames (AiVoxelModels: deer_stand, deer_graze, deer_walk_a,
+## deer_walk_b, deer_run_a, deer_run_b ...). Each frame in use is ONE MultiMesh, so a bolting herd is two draw calls
+## and a grazing one two or three. Between mouthfuls an animal ambles a few steps on its walk frames; a rabbit sits
+## up when wary; birds peck.
 ##
 ## The stag herd and the wolf pack stay in valley_combat_encounters.gd (they can be hunted and can fight); this
 ## file gives them the same gait radii through flee_radius().
@@ -14,12 +16,14 @@ extends Node3D
 const GRAZE := 0
 const WARY := 1
 const FLEE := 2
-const SPECIES := ["deer", "rabbit", "birds", "boar", "fox"]
-const DRAW_RADIUS_M := {"deer": 150.0, "rabbit": 60.0, "birds": 90.0, "boar": 120.0, "fox": 90.0}
-const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "boar": 16, "fox": 12}
+const SPECIES := ["deer", "rabbit", "birds", "crow", "boar", "fox"]
+const DRAW_RADIUS_M := {"deer": 150.0, "rabbit": 60.0, "birds": 90.0, "crow": 110.0, "boar": 120.0, "fox": 90.0}
+const MM_CAP := {"deer": 48, "rabbit": 48, "birds": 96, "crow": 32, "boar": 16, "fox": 12}
 ## The model each species is drawn with, and which of them cast a shadow (one more draw per cascade and frame).
-const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "boar": "boar", "fox": "fox"}
+const MODEL := {"deer": "deer", "rabbit": "rabbit", "birds": "bird", "crow": "crow", "boar": "boar", "fox": "fox"}
 const CASTS := {"deer": true, "boar": true}
+## An amble between mouthfuls: speed, metres per walk-frame pair, and how many of the data's steps one amble is.
+const AMBLE := {"deer": [0.85, 1.0, 4.0], "boar": [0.7, 0.8, 4.0], "fox": [1.1, 0.6, 6.0], "crow": [0.45, 0.3, 2.0], "rabbit": [1.6, 0.55, 2.0]}
 
 
 class Animal extends RefCounted:
@@ -41,13 +45,15 @@ class Animal extends RefCounted:
 	var calm := 0.0
 	var n := 0
 	var stood := false        # a boar that turned to face the threat instead of running
+	var walk_to := Vector2.INF  # ambling there between mouthfuls (INF = standing)
+	var walked := 0.0         # metres ambled (the walk frames' phase)
 
 
 var world: Object = null
 var world_seed := 1
 var visuals := true
 var animals: Array[Animal] = []
-var counts := {"deer": 0, "rabbit": 0, "birds": 0, "boar": 0, "fox": 0, "fleeing": 0, "wary": 0, "drawn": 0, "stood_ground": 0}
+var counts := {"deer": 0, "rabbit": 0, "birds": 0, "crow": 0, "boar": 0, "fox": 0, "fleeing": 0, "wary": 0, "drawn": 0, "stood_ground": 0, "ambling": 0}
 var keep_out: Array = []       # [{c: Vector2, r: float, what}]
 var flee_events := 0
 
@@ -97,7 +103,7 @@ func _frame_mm(species: String, frame: String) -> MultiMeshInstance3D:
 	if _mm.has(key):
 		return _mm[key] as MultiMeshInstance3D
 	if not AiVoxelModels.has_model(key):
-		key = String(MODEL[species]) + "_stand"
+		key = String(MODEL[species]) + ("_perch" if species in ["birds", "crow"] else ("_sit" if species == "rabbit" else "_stand"))
 		if _mm.has(key):
 			return _mm[key] as MultiMeshInstance3D
 	var mi := AiVoxelModels.make_multimesh("Wild_" + key, key, int(MM_CAP[species]), bool(CASTS.get(species, false)))
@@ -173,9 +179,12 @@ func _place_all(landmarks: Dictionary) -> void:
 			elif roll < 0.50:
 				species = "rabbit"
 				n = cur.next_int_range(1, 3)
-			elif roll < 0.86:
+			elif roll < 0.78:
 				species = "birds"
 				n = cur.next_int_range(3, 6)
+			elif roll < 0.86:
+				species = "crow"          # a few crows walking the open ground
+				n = cur.next_int_range(2, 4)
 			elif roll < 0.93:
 				species = "boar"          # a sounder rooting at a wood edge
 				n = cur.next_int_range(1, 3)
@@ -186,7 +195,7 @@ func _place_all(landmarks: Dictionary) -> void:
 			if not _place_ok(centre):
 				continue
 			herd += 1
-			var spread := 5.0 if species == "deer" else (2.5 if species == "rabbit" else (4.0 if species == "boar" else 3.5))
+			var spread := 5.0 if species == "deer" else (2.5 if species == "rabbit" else (4.0 if species in ["boar", "crow"] else 3.5))
 			for i in n:
 				if int(counts[species]) >= int(MM_CAP[species]):
 					break
@@ -246,6 +255,7 @@ func tick(dt: float, threats: Array) -> void:
 	var combat_r := float(tr.get("combat_flee_m", 30.0))
 	var fleeing := 0
 	var wary := 0
+	var ambling := 0
 	var bolted: Dictionary = {}     # herd -> position of the first to bolt this tick
 	for a: Animal in animals:
 		a.t += dt
@@ -269,6 +279,11 @@ func tick(dt: float, threats: Array) -> void:
 				near_p = Vector2(_combat_at.x, _combat_at.z)
 		match a.state:
 			GRAZE:
+				if a.walk_to != Vector2.INF and near > radius * _wary_mult:
+					ambling += 1
+					_amble(a, dt)
+					continue
+				a.walk_to = Vector2.INF
 				if near <= radius and _stands_ground(a):
 					a.state = WARY
 					a.t = 0.0
@@ -321,7 +336,7 @@ func tick(dt: float, threats: Array) -> void:
 				a.pos += dir * minf(dist, a.flee_speed * dt)
 				a.yaw = atan2(dir.x, dir.y)
 				a.y = _ground(a.pos.x, a.pos.y)
-				if a.species == "birds":
+				if a.species == "birds" or a.species == "crow":
 					a.lift = minf(9.0, a.lift + dt * 5.0) if dist > 8.0 else maxf(0.0, a.lift - dt * 6.0)
 	# The rest of a herd follows the first to bolt, 0.3 s behind.
 	if not bolted.is_empty():
@@ -332,6 +347,7 @@ func tick(dt: float, threats: Array) -> void:
 	_combat_at = Vector3.INF
 	counts["fleeing"] = fleeing
 	counts["wary"] = wary
+	counts["ambling"] = ambling
 	if visuals:
 		_draw(threats)
 
@@ -357,19 +373,44 @@ func _graze(a: Animal, dt: float, re: Dictionary) -> void:
 	var span: Array = (g.get("head_down_s", [4, 10]) if a.head_down else g.get("head_up_s", [1, 2])) as Array
 	a.beat = RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_BESTIARY, a.n, 0, float(span[0]), float(span[1]))
 	if a.head_down:
-		# A step or two between mouthfuls, never far from where the herd was placed.
+		# A few steps between mouthfuls, never far from where the herd was placed. Animals with walk frames
+		# amble there; a songbird flits (it has no walk).
 		var step: Array = g.get("step_m", [0.5, 1.0]) as Array
+		var amb: Array = AMBLE.get(a.species, []) as Array
 		var ang := RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_BESTIARY, a.n, 1, 0.0, TAU)
 		var d := RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_BESTIARY, a.n, 2, float(step[0]), float(step[1]))
+		if not amb.is_empty():
+			d *= float(amb[2])
 		var p := a.pos + Vector2(sin(ang), cos(ang)) * d
-		if p.distance_to(a.home) < 6.0 and _place_ok(p):
-			a.pos = p
-			a.yaw = ang
-			a.y = _ground(p.x, p.y)
+		if p.distance_to(a.home) < 8.0 and _place_ok(p):
+			if amb.is_empty():
+				a.pos = p
+				a.yaw = ang
+				a.y = _ground(p.x, p.y)
+			else:
+				a.walk_to = p
+				a.head_down = false
+
+
+## One step of an amble: turn, walk, arrive and put the head back down.
+func _amble(a: Animal, dt: float) -> void:
+	var amb: Array = AMBLE[a.species]
+	var to := a.walk_to - a.pos
+	var dist := to.length()
+	if dist < 0.08:
+		a.walk_to = Vector2.INF
+		a.head_down = true
+		return
+	var dir := to / dist
+	var step := minf(dist, float(amb[0]) * dt)
+	a.pos += dir * step
+	a.walked += step
+	a.yaw = lerp_angle(a.yaw, atan2(dir.x, dir.y), clampf(dt * 4.0, 0.0, 1.0))
+	a.y = _ground(a.pos.x, a.pos.y)
 
 
 func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
-	var key := "flee_rabbit" if a.species == "rabbit" else ("flee_birds" if a.species == "birds" else "flee_deer")
+	var key := "flee_rabbit" if a.species == "rabbit" else ("flee_birds" if a.species in ["birds", "crow"] else "flee_deer")
 	var r: Dictionary = re.get(key, {}) as Dictionary
 	var dr: Array = r.get("distance_m", [20, 40]) as Array
 	a.n += 1
@@ -388,10 +429,11 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 	var sp: Array = r.get("speed_mps", [7, 9]) as Array
 	if a.species == "rabbit" or a.species == "boar":
 		sp = [6, 8]
-	elif a.species == "birds" or a.species == "fox":
+	elif a.species in ["birds", "crow", "fox"]:
 		sp = [8, 11]
 	a.flee_speed = RealmRng.draw_float_range(world_seed, a.id, RealmRng.STREAM_MON_HUNT, a.n, 2, float(sp[0]), float(sp[1]))
 	a.state = FLEE
+	a.walk_to = Vector2.INF
 	a.t = 0.0
 	a.delay = delay
 	a.head_down = false
@@ -401,23 +443,41 @@ func _bolt(a: Animal, from: Vector2, delay: float, re: Dictionary) -> void:
 ## The pose frame an animal shows now.
 static func frame_of(a: Animal) -> String:
 	var moving := a.state == FLEE and a.delay <= 0.0
+	var ambling := a.state == GRAZE and a.walk_to != Vector2.INF
+	var pair: Array = AMBLE.get(a.species, [0.0, 1.0, 1.0]) as Array
+	var step_a := fmod(a.walked / maxf(float(pair[1]), 0.05), 1.0) < 0.5
 	match a.species:
-		"birds":
+		"birds", "crow":
 			if moving and a.lift > 0.25:
 				return "fly_a" if fmod(a.t * 7.0 + float(a.id & 7) * 0.3, 1.0) < 0.5 else "fly_b"
+			if ambling:
+				return "walk_a" if step_a else "walk_b"
+			if a.state == GRAZE and a.head_down:
+				# Pecking: head down for a beat, up for a beat.
+				return "peck" if fmod(a.t * 1.6 + float(a.id & 7) * 0.21, 1.0) < 0.55 else "perch"
 			return "perch"
 		"rabbit":
-			return "hop" if (moving and fmod(a.t * 5.0, 1.0) < 0.55) else "sit"
+			if moving:
+				return "hop" if fmod(a.t * 5.0, 1.0) < 0.5 else "hop_b"
+			if ambling:
+				return "hop" if step_a else "hop_b"
+			return "alert" if a.state == WARY else "sit"
 		"fox":
 			if moving:
 				return "run_a" if fmod(a.t * 4.2 + float(a.id & 3) * 0.25, 1.0) < 0.5 else "run_b"
+			if ambling:
+				return "walk_a" if step_a else "walk_b"
 			return "sit" if (a.state == GRAZE and not a.head_down) else "stand"
 		"boar":
 			if moving:
 				return "run_a" if fmod(a.t * 4.0 + float(a.id & 3) * 0.25, 1.0) < 0.5 else "run_b"
+			if ambling:
+				return "walk_a" if step_a else "walk_b"
 			return "root" if (a.state == GRAZE and a.head_down) else "stand"
 	if moving:
 		return "run_a" if fmod(a.t * 3.4 + float(a.id & 3) * 0.25, 1.0) < 0.5 else "run_b"
+	if ambling:
+		return "walk_a" if step_a else "walk_b"
 	return "graze" if (a.state == GRAZE and a.head_down) else "stand"
 
 
@@ -437,11 +497,10 @@ func _draw(threats: Array) -> void:
 		var bob := 0.0
 		if a.state == FLEE and a.delay <= 0.0:
 			# A bounding gait: the body rocks and leaves the ground between the two run frames.
+			var winged := a.species == "birds" or a.species == "crow"
 			var ph := a.t * (TAU * 3.4 if a.species == "deer" else 12.0) + float(a.id)
-			pitch = sin(ph) * (0.10 if a.species == "deer" else (0.0 if a.species == "birds" else 0.14))
-			bob = absf(sin(ph * 0.5)) * (0.26 if a.species == "deer" else (0.0 if a.species == "birds" else 0.10))
-		elif a.species == "birds" and a.head_down and a.state == GRAZE:
-			pitch = 0.5           # pecking
+			pitch = sin(ph) * (0.10 if a.species == "deer" else (0.0 if winged else 0.14))
+			bob = absf(sin(ph * 0.5)) * (0.26 if a.species == "deer" else (0.0 if winged else 0.10))
 		var mi := _frame_mm(a.species, frame_of(a))
 		var key := String(mi.name).trim_prefix("Wild_")
 		var i := int(_mm_n[key])

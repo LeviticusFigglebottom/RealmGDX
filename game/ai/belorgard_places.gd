@@ -223,6 +223,16 @@ func claim_seat(zone: String, who: String, near: Vector2 = Vector2.INF) -> Dicti
 	return seats[best] as Dictionary
 
 
+## Gives one named seat to `who` if nobody holds it (a player sitting down on it). False when it is held.
+func take_seat(seat_id: String, who: String) -> bool:
+	if not seats.has(seat_id) or String((seats[seat_id] as Dictionary)["holder"]) != "":
+		return false
+	release_seat(who)
+	(seats[seat_id] as Dictionary)["holder"] = who
+	_holder_seat[who] = seat_id
+	return true
+
+
 func release_seat(who: String) -> void:
 	if _holder_seat.has(who):
 		(seats[_holder_seat[who]] as Dictionary)["holder"] = ""

@@ -142,6 +142,16 @@ static func apply(p: Dictionary, kind: StringName, t: float, leg_drop_m: float =
 			_put(p, &"lower_arm_l", Vector3(-42.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"torso", Vector3(30.0 - 14.0 * up, 0.0, 0.0))
 			_plus(p, &"head", Vector3(8.0, 0.0, 0.0))
+		&"mow":
+			# The scythe: a slow wind to the right, a level sweep across to the left, 2.2 s a stroke.
+			var u := fposmod(t, 2.2) / 2.2
+			var sw := (_ease_out(u / 0.5) if u < 0.5 else 1.0 - _ease_out((u - 0.5) / 0.5)) * 2.0 - 1.0     # -1 wound .. +1 swept
+			_put(p, &"upper_arm_r", Vector3(-38.0, 0.0, -10.0 - 16.0 * sw))
+			_put(p, &"lower_arm_r", Vector3(-48.0, 0.0, 0.0))
+			_put(p, &"upper_arm_l", Vector3(-52.0, 0.0, 14.0 - 12.0 * sw))
+			_put(p, &"lower_arm_l", Vector3(-30.0, 0.0, 0.0))
+			_plus(p, &"torso", Vector3(20.0, 26.0 * sw, 0.0))
+			_plus(p, &"head", Vector3(10.0, -10.0 * sw, 0.0))
 		&"drill":
 			# A practice cut every 2.4 s: a raise that holds, the cut, the recovery.
 			var u := fposmod(t, 2.4) / 2.4
