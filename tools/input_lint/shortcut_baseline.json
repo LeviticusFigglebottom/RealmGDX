@@ -1,0 +1,62 @@
+{
+  "doc": "Actions that get keys (or no key) from GDScript instead of data/input/actions.json, per file, when the lint was added (Combat spec 1.12). The lint fails on any action not listed here. Only shrink it: move an action into actions.json, then run shortcut_clash_lint.py shrink.",
+  "hidden": {
+    "game/rendering/feature_overlay.gd": [
+      "debug_render_feature_1",
+      "debug_render_feature_10",
+      "debug_render_feature_11",
+      "debug_render_feature_2",
+      "debug_render_feature_3",
+      "debug_render_feature_4",
+      "debug_render_feature_5",
+      "debug_render_feature_6",
+      "debug_render_feature_7",
+      "debug_render_feature_8",
+      "debug_render_feature_9"
+    ],
+    "game/scenes/hamlet/hamlet_demo.gd": [
+      "open_companions",
+      "open_council",
+      "open_crafting",
+      "open_crime",
+      "open_market"
+    ],
+    "game/scenes/inn/inn_evening.gd": [
+      "open_companions",
+      "open_council",
+      "open_crafting",
+      "open_crime",
+      "open_market"
+    ],
+    "game/scenes/slice/slice.gd": [
+      "slice_camera_orbit",
+      "slice_camera_pan",
+      "slice_view_bridge",
+      "slice_view_close",
+      "slice_view_falls",
+      "slice_view_farm",
+      "slice_view_forest",
+      "slice_view_lake",
+      "slice_view_overview",
+      "slice_view_region",
+      "slice_view_underwater",
+      "slice_view_village"
+    ],
+    "game/scenes/valley/living_valley.gd": [
+      "valley_chronicle_book",
+      "valley_cycle_hamlet",
+      "valley_deed_burn",
+      "valley_deed_grain",
+      "valley_deed_raiders",
+      "valley_quick_save",
+      "valley_toggle_dungeon",
+      "valley_worldline"
+    ],
+    "game/ui/realm_travel_signpost.gd": [
+      "open_travel"
+    ],
+    "game/ui/screens/map_screen.gd": [
+      "map_select_site"
+    ]
+  }
+}
