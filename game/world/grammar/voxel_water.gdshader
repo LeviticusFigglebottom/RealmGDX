@@ -3,14 +3,16 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled, shadows_disabled;
 // Voxel water for the overworld (VoxelOverworld._build_water): a stepped surface on the 0.5 m lattice.
 // Still water is tinted by depth in four steps and carries slow ripple lines; nothing on it is decided cell by
 // cell, so it never reads as a checkerboard. Under the falls the pool is darker and foam gathers in blobs of
-// several voxels that thin out downstream. A falling face is long white ropes, two or three voxels wide, sliding
-// down in runs of six rows or more with blue water between them.
+// several voxels that thin out downstream. A falling face is the river's dark water under long white ropes that
+// crowd together on the way down and end in a band of foam at the pool.
 // COLOR.r = depth (0 shallow, 1 deep), COLOR.g = churn (1 on a cascade, less in a plunge pool).
 
 uniform vec3 deep_color : source_color = vec3(0.045, 0.13, 0.17);
 uniform vec3 shallow_color : source_color = vec3(0.16, 0.34, 0.33);
 uniform vec3 foam_color : source_color = vec3(0.80, 0.88, 0.90);
 uniform float gain = 0.6;
+uniform float pool_y = -1.6;        // the water level at the foot of the falls
+uniform float fall_top_y = 10.95;    // the upper river
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -38,20 +40,33 @@ void fragment() {
 	float alpha = mix(0.58, 0.95, depth);
 	float rough = 0.30;
 	if (abs(wnrm.y) < 0.5) {
-		// A falling face: a pale sheet with long white ropes. A rope is two to four 1/8 m voxels wide and runs
-		// three metres or more before it breaks; between ropes the sheet is only a shade darker, so the fall
-		// reads as one body of water and never as a chequer.
+		// A falling face: the river's own dark water, with long white ropes over it. A rope is two to four 1/8 m
+		// voxels wide and runs three metres or more before it breaks. Ropes are thin at the lip, crowd together on
+		// the way down and close into a band of foam where the fall meets the pool, so the fall reads as one body
+		// of water with a bright foot, never as a pale wall or a chequer.
 		float across = floor((wpos.x + wpos.z) * 8.0);
 		float band = floor(across / 4.0);
-		float wide = 2.0 + floor(h21(vec2(band, 11.0)) * 2.99);
+		float wide = 1.0 + floor(h21(vec2(band, 11.0)) * 2.99);
 		float in_rope = step(across - band * 4.0, wide - 1.0);
 		float speed = 5.0 + 3.0 * h21(vec2(band, 3.0));
 		float run = floor((wpos.y * 8.0 + TIME * speed) / 28.0);
-		float white = in_rope * step(0.22, h21(vec2(band, run)));
-		vec3 sheet = mix(shallow_color, foam_color, 0.62);
+		float drop = clamp((fall_top_y - wpos.y) / max(fall_top_y - pool_y, 0.1), 0.0, 1.0);    // 0 at the lip, 1 at the pool
+		float white = in_rope * step(mix(0.62, 0.20, drop), h21(vec2(band, run)));
+		// Broad darker and lighter panels, metres wide, so the sheet has body.
+		float panel = floor(vnoise(vec2(floor(across / 12.0) * 0.7, 2.0)) * 3.0) / 2.0;
+		vec3 sheet = mix(deep_color, shallow_color, 0.35 + 0.4 * panel) * 1.15;
 		// Whole-voxel flecks ride down the sheet, sparse.
-		float fleck = step(0.93, h21(vec2(across, floor((wpos.y * 8.0 + TIME * (speed + 2.0)) / 3.0))));
-		col = mix(sheet, foam_color * 1.12, max(white, fleck * 0.6));
+		float fleck = step(0.95, h21(vec2(across, floor((wpos.y * 8.0 + TIME * (speed + 2.0)) / 3.0))));
+		vec3 spray = vec3(1.0, 0.985, 0.95);        // warm white: the fall faces away from the sun and takes the sky's blue
+		col = mix(sheet, spray * 1.25, max(white, fleck * 0.5));
+		// Foam at the foot: the lowest metre and a half boils white, in two stepped bands with a ragged top.
+		float foot = wpos.y - pool_y;
+		float ragged = floor(h21(vec2(floor(across / 2.0), floor(TIME * 3.0))) * 3.0) / 8.0;
+		if (foot < 0.5 + ragged) {
+			col = spray * 1.6;
+		} else if (foot < 1.25 + ragged * 2.0) {
+			col = mix(col, spray * 1.5, 0.6);
+		}
 		alpha = 1.0;
 		rough = 0.55;
 	} else {
@@ -62,12 +77,14 @@ void fragment() {
 		col = mix(col, col * 1.55 + vec3(0.012, 0.02, 0.02), line * mix(0.55, 0.2, churn));
 		// The plunge pool: darker where the water is driven down, foam in blobs that break up downstream.
 		float pool = smoothstep(0.15, 0.6, churn);
-		col *= mix(1.0, 0.62, pool);
+		col *= mix(1.0, 0.78, pool);
 		// Foam sits on the quarter-metre lattice: rafts of several cells, never single flecks.
 		vec2 fc = floor(wpos.xz * 4.0) / 4.0;
 		float blob = vnoise(fc * 0.9 + vec2(TIME * 0.07, -TIME * 0.2)) * 0.7 + vnoise(fc * 2.3 + vec2(-TIME * 0.1, TIME * 0.24)) * 0.3;
-		float foam = step(mix(1.02, 0.30, churn * churn), blob);
-		col = mix(col, foam_color * mix(0.86, 1.1, blob), foam);
+		// Dense only in the first metres from the foot; further out a few rafts drift off and thin away.
+		float c4 = churn * churn * churn * churn;
+		float foam = step(mix(1.02, 0.34, c4) - 0.12 * churn, blob);
+		col = mix(col, foam_color * mix(0.80, 1.0, blob), foam * mix(0.75, 1.0, c4));
 		alpha = mix(alpha, 0.97, max(foam, pool * 0.5));
 		rough = mix(0.30, 0.6, max(foam, churn));
 	}

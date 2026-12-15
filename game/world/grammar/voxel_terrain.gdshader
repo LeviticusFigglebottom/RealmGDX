@@ -128,14 +128,14 @@ void fragment() {
 			vec3 detail = mix(stone, joint, s.x);
 			// Puddled low spots: blobs of several stones, a damp rim then standing water.
 			float p = vnoise(floor(v / 2.0) * 0.045 + 11.0) * 0.7 + vnoise(floor(v / 2.0) * 0.16 + 3.0) * 0.3;
-			if (p > 0.745) {
+			if (p > 0.765) {
 				detail *= 0.74;
 				rough = 0.62;
-				if (p > 0.79) {
+				if (p > 0.815) {
 					// Standing water: dark, the setts still showing through, a dull sheen (not a mirror of the sky).
-					detail = mix(detail, vec3(0.045, 0.06, 0.065), 0.72);
-					rough = 0.30;
-					spec = 0.40;
+					detail = mix(detail, vec3(0.045, 0.055, 0.055), 0.66);
+					rough = 0.46;
+					spec = 0.30;
 				}
 			}
 			alb = mix(alb * 0.93, detail, fade);

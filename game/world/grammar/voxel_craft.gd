@@ -361,6 +361,10 @@ func build_prop(kind: String, seed_v: int = 1) -> Dictionary:
 		"garden": out = _garden(seed_v)
 		"forge_yard": out = _forge_yard(seed_v)
 		"handcart": out = _handcart(seed_v)
+		"tree_ring": out = _tree_ring(seed_v)
+		"notice_board": out = _notice_board(seed_v)
+		"flower_tubs": out = _flower_tubs(seed_v)
+		"hitching_rail": out = _hitching_rail(seed_v)
 		"waygate": out = _waygate(seed_v)
 		"quarry_crane": out = _quarry_crane(seed_v)
 		"barrow_arch": out = _barrow_arch(seed_v)
@@ -1249,6 +1253,91 @@ func _handcart(sd: int) -> Dictionary:
 	p.fill(p.one(&"canvas", 1), -15, 11, 2, -7, 15, 7)
 	p.fill(p.one(&"canvas", 2), -6, 11, -5, 2, 15, 3)
 	p.fill(p.one(&"hay", 1), 4, 11, -7, 11, 14, 7)
+	return _finish(p)
+
+
+## A town tree's bed: a ring of kerb stones round turned earth, herbs and flowers in it, a plank seat on the south
+## side. The tree itself is a flora instance (ValleySitePlan.town_trees) standing in the middle.
+func _tree_ring(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 64, 24, 64, sd)
+	p.drum(&"cobble", 0, 0, 0, 4, 19.0, 15.5)
+	p.drum(&"ashlar", 0, 0, 5, 5, 19.0, 15.5)
+	p.drum(&"soil", 0, 0, 0, 3, 15.5)
+	for k in 7:
+		var a := float(k) * 0.9 + p.r(k) * 0.5
+		var rr := 9.0 + p.r(k + 20) * 4.0
+		p.tuft(int(cos(a) * rr), int(sin(a) * rr), 3 + (k % 3), &"tuft", &"flower" if (k % 3) == 0 else &"")
+	# Seat boards on two stone blocks against the kerb.
+	p.slab(&"stone", -12, 0, 20, -9, 6, 25, 3)
+	p.slab(&"stone", 9, 0, 20, 12, 6, 25, 3)
+	p.slab(&"plank", -14, 7, 19, 14, 8, 26, 1)
+	p.hook("sit", 0, 28)
+	return _finish(p)
+
+
+## The crossroads notice board: two oak posts, a plank board with pinned papers, a thatch cap and a lantern.
+func _notice_board(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 56, 56, 24, sd)
+	for px: int in [-17, 16]:
+		p.drum(&"cobble", px, 0, 0, 1, 3.0)
+		p.box(&"oak", px, 0, -1, px + 1, 40, 0)
+	p.slab(&"plank", -15, 14, -1, 15, 34, 0, 4)
+	p.fill(p.one(&"oak", 0), -15, 34, -1, 15, 35, 0)
+	p.fill(p.one(&"oak", 0), -15, 13, -1, 15, 14, 0)
+	# Cap: two courses of thatch, wider than the board.
+	p.slab(&"thatch", -21, 41, -4, 20, 41, 3, 1)
+	p.slab(&"thatch", -19, 42, -2, 18, 42, 1, 1)
+	p.fill(p.one(&"oak", 1), -19, 40, -2, 18, 40, 1)
+	# Papers (each 4 x 5 voxels or more), one with a wax seal.
+	var papers: Array = [[-12, 24, 5, 7], [-5, 19, 6, 9], [3, 25, 5, 6], [9, 17, 5, 8], [-12, 16, 5, 6], [3, 17, 4, 6]]
+	for k in papers.size():
+		var q: Array = papers[k]
+		p.fill(p.one(&"canvas" if (k & 1) == 0 else &"plast", k), int(q[0]), int(q[1]), 1, int(q[0]) + int(q[2]) - 1, int(q[1]) + int(q[3]) - 1, 1)
+	p.fill(p.one(&"paint", 0), -3, 20, 2, -2, 21, 2)
+	p.fill(p.one(&"iron", 0), 19, 36, 1, 19, 39, 1)
+	p.fill(p.one(&"lamp", 0), 18, 32, 0, 20, 35, 2)
+	p.fill(p.one(&"iron", 0), 18, 31, 0, 20, 31, 2)
+	p.light(p.cx + 19, 33 + p.gy, p.cz + 3, Color(1.0, 0.76, 0.42), 1.3, 5.0)
+	p.hook("read", 0, 12)
+	return _finish(p)
+
+
+## Two half-barrel tubs of flowers with a bench between them: stands by a door or against a wall.
+func _flower_tubs(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 80, 32, 32, sd)
+	for side: int in [-1, 1]:
+		var x := side * 28
+		p.drum(&"plank", x, 0, 0, 7, 5.6)
+		p.drum(&"iron", x, 0, 2, 2, 6.0, 5.2)
+		p.drum(&"iron", x, 0, 6, 6, 6.0, 5.2)
+		p.drum(&"soil", x, 0, 7, 8, 4.6)
+		p.fill(p.one(&"crop", sd + side), x - 3, 9, -3, x + 3, 11, 3)
+		p.fill(p.one(&"crop", sd), x - 2, 12, -2, x + 2, 13, 2)
+		p.fill(p.one(&"flower", sd + (1 if side > 0 else 0)), x - 3, 12, 1, x - 2, 14, 2)
+		p.fill(p.one(&"flower", sd + (1 if side > 0 else 0)), x + 1, 13, -3, x + 2, 15, -2)
+		p.fill(p.one(&"flower", sd + 2), x, 14, 0, x + 1, 16, 1)
+	p.box(&"oak", -14, 0, -3, -12, 7, 3)
+	p.box(&"oak", 12, 0, -3, 14, 7, 3)
+	p.slab(&"plank", -16, 8, -4, 16, 9, 4, 1)
+	p.slab(&"plank", -16, 10, -4, 16, 16, -4, 3)
+	p.hook("sit", 0, 6)
+	return _finish(p)
+
+
+## A hitching rail with a water trough, a hay net and a mounting block.
+func _hitching_rail(sd: int) -> Dictionary:
+	var p := Pen.new(pal, 96, 40, 40, sd)
+	for px: int in [-34, -1, 32]:
+		p.box(&"oak", px, 0, -1, px + 2, 18, 1)
+	p.box(&"oak", -36, 16, -1, 36, 18, 1)
+	p.slab(&"plank", -30, 0, 6, -4, 7, 14, 4)
+	p.clear(-28, 3, 8, -6, 7, 12)
+	p.fill(p.one(&"lead", 0), -28, 3, 8, -6, 5, 12)
+	p.slab(&"hay", 8, 0, 5, 22, 8, 14, 3)
+	p.fill(p.one(&"rope", 0), 8, 4, 5, 22, 4, 14)
+	p.slab(&"stone", 28, 0, 6, 38, 3, 14, 2)
+	p.slab(&"stone", 32, 4, 6, 38, 7, 14, 2)
+	p.drum(&"plank", -38, 10, 0, 5, 2.6)
 	return _finish(p)
 
 

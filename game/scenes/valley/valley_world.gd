@@ -90,6 +90,8 @@ var fire_sources: Array[Vector3] = []
 var campfires: Array[Vector3] = []
 var shrines: Array[Vector3] = []
 var mill_wheel: Node3D = null
+var build_timings: Dictionary = {}   # stage -> ms of the last build_valley (see _stage)
+var _stage_t := 0
 var foliage_stats: Dictionary = {}
 
 ## The voxel ground, water, flora, town and landmarks (docs/VOXEL_WORLD_OVERHAUL_SPEC.md). The smooth heightfield
@@ -186,6 +188,8 @@ func build(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionar
 
 ## Builds the complete 512 m x 512 m sculpted Living Valley + 2 km mountain horizon scene!
 func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Dictionary = {}) -> Dictionary:
+	build_timings.clear()
+	_stage_t = Time.get_ticks_msec()
 	_init_materials()
 	session = p_session
 	build_visuals_enabled = bool(opts.get("build_visuals", DisplayServer.get_name() != "headless"))
@@ -232,14 +236,17 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	world_bounds = _LandscapeBuilderT.WORLD_BOUNDS
 	kill_y = landscape.min_height - 14.0
 
+	_stage("prepare_field")
 	# 3. Populate legacy ground lookup table (fast 0.5 m subsampled fill over [-24, +24]^2) & anchors/landmarks.
 	_rebuild_ground_table()
 	_populate_world_anchors_and_structures()
 
+	_stage("ground_table_anchors")
 	# 4. Terrain collision (HeightMapShape3D on the voxel ground) + FallNet (omitted when legacy_no_collision).
 	if build_collision:
 		_setup_collision_and_fallnet()
 
+	_stage("terrain_collision")
 	# 5. The voxel overworld: terrain tiles, far ring, stepped water, flora, the town and every landmark as voxel
 	#    craft, with the craft's collision. Headless builds get the craft collision only (bridge deck, jetty, walls).
 	var st_state: Dictionary = session.get_structure_state(settlement_id) if session != null else {}
@@ -259,6 +266,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if want_col and _col_root != null:
 		_arch_col_body = landscape.build_nav_footprints(_col_root)
 
+	_stage("overworld_and_nav_boxes")
 	# Copy populated doors, campfires, fire_sources, shrines & npc_spawns from landscape.
 	doors = landscape.doors.duplicate(true)
 	fire_sources = landscape.fire_sources.duplicate()
@@ -281,6 +289,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 			"landscape_digest": landscape_digest,
 		}
 
+	_stage("hashes")
 	# 8. Spawn scheduled villagers walking Belorgard's sunlit green & physical PBR caravan wagons on the East Highroad!
 	if build_nav:
 		_build_villagers()
@@ -288,6 +297,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		_refresh_villager_schedules()
 	sync_caravans_from_session()
 
+	_stage("villagers_caravans")
 	# 9. Build golden-hour sky & valley atmosphere, warm culled lighting, and optional embedded dungeon.
 	_build_environment()
 	if build_visuals_enabled:
@@ -295,6 +305,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	if build_dungeon and session != null:
 		_build_embedded_dungeon()
 
+	_stage("environment_lighting_dungeon")
 	# Enforce distance fade & shadowed light cap on 100% of OmniLight3Ds across BOTH Valley AND Dungeon!
 	_GraphicsQualityT.optimize_lights(self, 18.0, 10.0, 2)
 
@@ -305,6 +316,7 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 	# 10. Initialize native MatterSim material table for live physics-to-deed arson proof.
 	_setup_matter_sim()
 
+	_stage("lights_matter_sim")
 	return {
 		"ok": true,
 		"settlement_id": settlement_id,
@@ -320,6 +332,13 @@ func build_valley(p_session: ValleySession = null, hamlet_idx: int = 0, opts: Di
 		"draw_calls": get_draw_call_estimate(),
 		"foliage_stats": foliage_stats,
 	}
+
+
+## Closes a build stage: milliseconds since the last one, under `tag` in build_timings (the load-time budget).
+func _stage(tag: String) -> void:
+	var now := Time.get_ticks_msec()
+	build_timings[tag] = now - _stage_t
+	_stage_t = now
 
 
 func _clear_roots() -> void:

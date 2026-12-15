@@ -47,6 +47,7 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 	var omni_shadowed := 0
 	var confetti_cubes := 0
 	var unranged_multimeshes := 0
+	var shadow_sets := 0
 	var stack: Array[Node] = [root_node]
 	while not stack.is_empty():
 		var cur := stack.pop_back() as Node
@@ -64,7 +65,11 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 			if mmi.visible and mmi.multimesh != null and mmi.multimesh.mesh != null and mmi.multimesh.instance_count > 0:
 				multimesh_nodes += 1
 				draw_calls += mmi.multimesh.mesh.get_surface_count()
-				if mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
+				# The tree shadow sets (one per species, shadows only, a few hundred trees near the cameras) have
+				# no range by design; everything drawn has one.
+				if mmi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+					shadow_sets += 1
+				elif mmi.visibility_range_end <= 0.0 and mmi.visibility_range_begin <= 0.0:
 					unranged_multimeshes += 1
 		elif cur is OmniLight3D:
 			var ol := cur as OmniLight3D
@@ -84,6 +89,7 @@ func _count_tree_metrics(root_node: Node) -> Dictionary:
 		"omni_shadowed": omni_shadowed,
 		"confetti_cubes": confetti_cubes,
 		"unranged_multimeshes": unranged_multimeshes,
+		"shadow_sets": shadow_sets,
 	}
 
 
@@ -272,10 +278,11 @@ func _run() -> void:
 		"%d|%d" % [ray_hits, ray_matched])
 
 	# P4-06: the voxel build's scene budget. What a frame draws is gated in the real game by route_perf.gd (350 draw
-	# calls at the worst frame); this gate holds the scene graph that makes that possible: few mesh nodes (64
-	# terrain tiles, the far ring, the water, one craft chunk per 64 m and one for the whole town), every
-	# MultiMesh behind a visibility range, every lamp distance-faded and shadowless, no single-voxel cubes, a
-	# living amount of flora, and no bare 50 m cell anywhere in the basin.
+	# calls at the worst frame); this gate holds the scene graph that makes that possible: few mesh nodes (terrain
+	# in 128 m blocks plus the tiles with real relief, the far ring, the water, one craft chunk per 64 m and one
+	# for the whole town, one glow mesh, undergrowth and boundaries merged per 128 m), every drawn MultiMesh
+	# behind a visibility range, at most five shadow-only tree sets, every lamp distance-faded and shadowless, no
+	# single-voxel cubes, a living amount of flora, and no bare 50 m cell anywhere in the basin.
 	var metrics := _count_tree_metrics(vw)
 	var dc := int(metrics["draw_calls"])
 	var dc_est := vw.get_draw_call_estimate()
@@ -283,15 +290,15 @@ func _run() -> void:
 	var mesh_surfaces := dc - int(metrics["multimesh_nodes"])
 	var bare: Dictionary = vw.overworld.bare_cells() if vw.overworld != null else {"cells": 0, "bare": -1, "least": 0}
 	_gate("P4-06",
-		mesh_surfaces <= 170 and int(metrics["multimesh_nodes"]) <= 720 and dc == dc_est
-		and int(metrics["unranged_multimeshes"]) == 0 and int(metrics["omni_unculled"]) == 0
+		mesh_surfaces <= 120 and int(metrics["multimesh_nodes"]) <= 560 and dc == dc_est
+		and int(metrics["unranged_multimeshes"]) == 0 and int(metrics["shadow_sets"]) <= 5 and int(metrics["omni_unculled"]) == 0
 		and int(metrics["omni_total"]) >= 4 and int(metrics["omni_shadowed"]) == 0
 		and int(metrics["confetti_cubes"]) == 0
 		and int(fs.get("trees", 0)) >= 8000 and int(fs.get("cover_patches", 0)) >= 6000 and int(fs.get("undergrowth", 0)) >= 300
 		and int(bare["cells"]) >= 90 and int(bare["bare"]) == 0,
-		"Voxel scene budget: <= 170 mesh surfaces, <= 720 ranged MultiMeshes, 0 unculled or shadowed lamps, 0 confetti, flora, 0 bare 50 m cells",
-		"mesh_surfaces=%d multimeshes=%d (unranged=%d) omnis=%d (unculled=%d shadowed=%d) confetti=%d trees=%d cover=%d undergrowth=%d cells50=%d bare=%d least=%d" % [
-			mesh_surfaces, int(metrics["multimesh_nodes"]), int(metrics["unranged_multimeshes"]),
+		"Voxel scene budget: <= 120 mesh surfaces, <= 560 MultiMeshes (all ranged but <= 5 shadow sets), 0 unculled or shadowed lamps, 0 confetti, flora, 0 bare 50 m cells",
+		"mesh_surfaces=%d multimeshes=%d (unranged=%d shadow_sets=%d) omnis=%d (unculled=%d shadowed=%d) confetti=%d trees=%d cover=%d undergrowth=%d cells50=%d bare=%d least=%d" % [
+			mesh_surfaces, int(metrics["multimesh_nodes"]), int(metrics["unranged_multimeshes"]), int(metrics["shadow_sets"]),
 			int(metrics["omni_total"]), int(metrics["omni_unculled"]), int(metrics["omni_shadowed"]),
 			int(metrics["confetti_cubes"]), int(fs.get("trees", 0)), int(fs.get("cover_patches", 0)), int(fs.get("undergrowth", 0)),
 			int(bare["cells"]), int(bare["bare"]), int(bare["least"]),

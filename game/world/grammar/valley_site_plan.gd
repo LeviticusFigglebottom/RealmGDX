@@ -23,6 +23,7 @@ var runs: Array[Dictionary] = []        # field boundaries: {type: wall|hedge|fe
 var extra_pads: Array = []              # ground only (forecourt, mill dam, the dry spit at the falls): VoxelTerrainField pads
 var decks: Array[Dictionary] = []       # walkable craft above the ground: {rect: Rect2, y} (the jetty)
 var smoke: Array[String] = []           # site ids whose chimney smokes
+var town_trees: Array[Dictionary] = []  # {pos: Vector2, variant}: trees planted by hand (VoxelOverworld instances them)
 var grammar: Grammar
 
 ## Where the hero's landmark shots stand (tools/visual_audit: landmark + 14 m toward the crossroads). These spots and
@@ -83,6 +84,32 @@ func compute(landscape: ValleyLandscapeBuilder, world_seed: int) -> void:
 	for b: Array in [[Vector2(0.5, -15.5), 0, 61], [Vector2(10.5, -3.25), 1, 62], [Vector2(-9.5, -1.5), 1, 63]]:
 		_prop("bunting_%d" % int(b[2]), "bunting", b[0], int(b[1]), int(b[2]), 0.0)
 		sites[-1]["over_road"] = true
+	# The market fills the square: two more stalls inside the bunting, a second line of flags, the notice board by
+	# the north road, tubs and benches against the walls, a hitching rail at the west entry.
+	_prop("stall_d", "market_stall", Vector2(10.5, -16.0), 0, 46, 0.0)
+	_prop("stall_e", "market_stall", Vector2(-5.5, -10.0), 0, 47, 0.0)
+	for k in 2:
+		sites[-1 - k]["over_road"] = true
+	for b2: Array in [[Vector2(-9.5, -13.5), 1, 64], [Vector2(1.5, -25.5), 0, 65]]:
+		_prop("bunting_%d" % int(b2[2]), "bunting", b2[0], int(b2[1]), int(b2[2]), 0.0)
+		sites[-1]["over_road"] = true
+	_prop("notice_board", "notice_board", Vector2(6.5, -22.5), 0, 66, 0.0)
+	sites[-1]["over_road"] = true
+	_prop("hitching_rail", "hitching_rail", Vector2(-21.0, -4.5), 1, 67, 0.0)
+	_prop("tubs_tavern", "flower_tubs", Vector2(-19.5, -17.25), 0, 68, 0.0)
+	_prop("tubs_granary", "flower_tubs", Vector2(19.0, -22.75), 3, 69, 0.0)
+	_prop("tubs_smithy", "flower_tubs", Vector2(19.5, 4.5), 3, 70, 0.0)
+	_prop("crates_stall_e", "crates", Vector2(-9.0, -11.5), 2, 52, 0.0)
+	_prop("barrels_stall_d", "barrels", Vector2(14.25, -17.25), 0, 47, 0.0)
+	for k in 2:
+		sites[-1 - k]["over_road"] = true
+	_prop("handcart_n", "handcart", Vector2(4.5, -14.5), 3, 56, 0.0)
+	sites[-1]["over_road"] = true
+	# Three trees on the square's rim, each in a kerbed bed with a seat (flora instances, see town_trees).
+	for tr: Array in [["nw", Vector2(-14.5, -19.5), "oak_a", 71], ["ne", Vector2(15.5, -20.0), "oak_b", 72], ["sw", Vector2(-15.5, 8.25), "birch_a", 73]]:
+		_prop("tree_ring_" + String(tr[0]), "tree_ring", tr[1], 0, int(tr[3]), 1.5)
+		sites[-1]["over_road"] = true
+		town_trees.append({"pos": (tr[1] as Vector2).snapped(Vector2(0.25, 0.25)), "variant": String(tr[2])})
 	_prop("sign_tavern", "sign", Vector2(-26.75, -18.0), 0, 0, 0.0)
 	_prop("sign_smithy", "sign", Vector2(20.25, 9.75), 0, 1, 0.0)
 	_prop("barrels_tavern", "barrels", Vector2(-17.5, -20.75), 1, 46, 0.0)
@@ -243,3 +270,14 @@ func _boundaries() -> void:
 				s += 1.0
 			if cur.size() >= 6:
 				runs.append({"type": type, "pts": cur, "road": rid})
+	# Yard fences between the cottages on the town's outer ring (pieces on a road are left out, so gates open
+	# where the roads pass).
+	for fr: Array in [[Vector2(-36.5, -7.0), Vector2(-36.5, 8.0)], [Vector2(-5.0, -36.5), Vector2(5.5, -36.5)], [Vector2(37.75, -6.5), Vector2(37.75, 9.5)],
+			[Vector2(-27.5, 20.0), Vector2(-22.0, 26.5)], [Vector2(15.5, -34.5), Vector2(27.5, -27.0)]]:
+		var fa: Vector2 = fr[0]
+		var fb: Vector2 = fr[1]
+		var fp := PackedVector2Array()
+		var fn := int(ceil(fa.distance_to(fb)))
+		for k in fn + 1:
+			fp.append(fa.lerp(fb, float(k) / float(fn)))
+		runs.append({"type": "fence", "pts": fp, "road": "town"})

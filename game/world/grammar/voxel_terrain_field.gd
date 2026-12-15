@@ -50,6 +50,7 @@ var tiles_m: Array = []                 # TILES*TILES PackedByteArray
 var min_h := 0.0
 var max_h := 0.0
 var build_ms := 0
+var build_steps := {}              # design_ms, tiles_ms, bumps_ms of the last build
 ## Level pads under buildings and vignettes: [x, z, radius, height (m), material or -1, half x, half z]. A pad with
 ## half extents is a rectangle (radius is then unused). Given to build().
 var pads: Array = []
@@ -69,13 +70,30 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	seed_val = p_seed
 	water_level = ValleyLandscapeBuilder.WATER_LEVEL
 	_prepare_road_beds()
-	_build_design_grids()
 	_set_pads(pad_list)
-	tiles_h.resize(TILES * TILES)
-	tiles_m.resize(TILES * TILES)
-	var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
-	WorkerThreadPool.wait_for_group_task_completion(grp)
-	_fix_bumps()
+	# The field is a pure function of the seed, the pads and four scripts. It takes 8 to 10 s to compute and a
+	# quarter of a second to read back, so it is kept on disk under a key made of exactly those inputs.
+	var cache_path := _cache_path(pad_list)
+	build_steps = {"cached": false}
+	if cache_path == "" or not _cache_read(cache_path):
+		var t1 := Time.get_ticks_msec()
+		_build_design_grids()
+		build_steps["design_ms"] = Time.get_ticks_msec() - t1
+		tiles_h.clear()
+		tiles_m.clear()
+		tiles_h.resize(TILES * TILES)
+		tiles_m.resize(TILES * TILES)
+		t1 = Time.get_ticks_msec()
+		var grp := WorkerThreadPool.add_group_task(_tile_task, TILES * TILES, -1, true, "voxel terrain field")
+		WorkerThreadPool.wait_for_group_task_completion(grp)
+		build_steps["tiles_ms"] = Time.get_ticks_msec() - t1
+		t1 = Time.get_ticks_msec()
+		_fix_bumps()
+		build_steps["bumps_ms"] = Time.get_ticks_msec() - t1
+		if cache_path != "":
+			_cache_write(cache_path)
+	else:
+		build_steps["cached"] = true
 	var lo := 1 << 30
 	var hi := -(1 << 30)
 	for t in TILES * TILES:
@@ -86,6 +104,110 @@ func build(p_landscape: ValleyLandscapeBuilder, p_seed: int, pad_list: Array = [
 	min_h = float(lo) * CELL - 1.0
 	max_h = float(hi) * CELL + 1.0
 	build_ms = Time.get_ticks_msec() - t0
+
+
+# ------------------------------------------------------------------ disk cache
+
+const CACHE_DIR := "user://cache"
+const CACHE_PREFIX := "voxel_field_"
+const CACHE_MAGIC := 0x56464C32         # "VFL2"
+const CACHE_KEEP := 4                   # files kept (other worktrees and seeds share the folder)
+const CACHE_INPUTS: Array[String] = [
+	"res://world/grammar/voxel_terrain_field.gd", "res://scenes/valley/valley_landscape_builder.gd",
+	"res://world/grammar/valley_site_plan.gd", "res://world/grammar/world_grammar.gd",
+]
+
+## "" when the cache cannot be trusted: a script's source is not readable (an export without sources), or the
+## environment sets REALM_NO_FIELD_CACHE.
+func _cache_path(pad_list: Array) -> String:
+	if OS.get_environment("REALM_NO_FIELD_CACHE") != "":
+		return ""
+	var ctx := HashingContext.new()
+	ctx.start(HashingContext.HASH_SHA256)
+	for p: String in CACHE_INPUTS:
+		var sc := load(p) as GDScript
+		if sc == null or sc.source_code.length() < 64:
+			return ""
+		ctx.update(sc.source_code.to_utf8_buffer())
+	ctx.update(("%d|%s|%s" % [seed_val, String(landscape.biome_id), var_to_str(pad_list)]).to_utf8_buffer())
+	return "%s/%s%s.bin" % [CACHE_DIR, CACHE_PREFIX, ctx.finish().hex_encode().substr(0, 24)]
+
+
+func _cache_floats() -> Array:
+	return [d_h, d_road, d_bed, d_river, d_slope, d_hw]
+
+
+func _cache_read(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open_compressed(path, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	if f == null or f.get_32() != CACHE_MAGIC:
+		return false
+	var want := DG * DG
+	var fl: Array = []
+	for k in 6:
+		var a := f.get_buffer(want * 4).to_float32_array()
+		if a.size() != want:
+			return false
+		fl.append(a)
+	var kind := f.get_buffer(want)
+	var dir := f.get_buffer(want)
+	if kind.size() != want or dir.size() != want:
+		return false
+	var th: Array = []
+	var tm: Array = []
+	for t in TILES * TILES:
+		var h := f.get_buffer(TILE * TILE * 4).to_int32_array()
+		var m := f.get_buffer(TILE * TILE)
+		if h.size() != TILE * TILE or m.size() != TILE * TILE:
+			return false
+		th.append(h)
+		tm.append(m)
+	if f.get_32() != CACHE_MAGIC:
+		return false
+	d_h = fl[0]
+	d_road = fl[1]
+	d_bed = fl[2]
+	d_river = fl[3]
+	d_slope = fl[4]
+	d_hw = fl[5]
+	d_kind = kind
+	d_dir = dir
+	tiles_h = th
+	tiles_m = tm
+	return true
+
+
+## Written beside the final name and renamed, so two processes building the same field cannot tear the file.
+func _cache_write(path: String) -> void:
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	var tmp := "%s.%d.tmp" % [path, OS.get_process_id()]
+	var f := FileAccess.open_compressed(tmp, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	if f == null:
+		return
+	f.store_32(CACHE_MAGIC)
+	for a: PackedFloat32Array in _cache_floats():
+		f.store_buffer(a.to_byte_array())
+	f.store_buffer(d_kind)
+	f.store_buffer(d_dir)
+	for t in TILES * TILES:
+		f.store_buffer((tiles_h[t] as PackedInt32Array).to_byte_array())
+		f.store_buffer(tiles_m[t] as PackedByteArray)
+	f.store_32(CACHE_MAGIC)
+	f.close()
+	var dir := DirAccess.open(CACHE_DIR)
+	if dir == null:
+		return
+	if dir.rename(tmp.get_file(), path.get_file()) != OK:
+		dir.remove(tmp.get_file())
+	# Keep the newest few.
+	var olds: Array = []
+	for fname in dir.get_files():
+		if fname.begins_with(CACHE_PREFIX) and fname.ends_with(".bin"):
+			olds.append([FileAccess.get_modified_time(CACHE_DIR + "/" + fname), fname])
+	olds.sort()
+	for k in maxi(olds.size() - CACHE_KEEP, 0):
+		dir.remove(String(olds[k][1]))
 
 
 ## Pads are levelled while the tiles are built (one pass). p: [Vector2 centre, radius, material or -1,

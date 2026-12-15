@@ -29,8 +29,12 @@ var bank: Bank
 var craft: Craft
 var vignette_root: Node3D
 var ground_layer: Array = []        # [variant name, Transform3D] of every undergrowth and cover instance (gate dumps)
+var _relief_tiles: Array = []       # [{mi, centre, half}] terrain tiles with real relief; shadows by distance
 var _craft_cells: Array = []        # [{mi, centre}] craft meshes per 64 m tile; shadows by distance
-var _tree_mmis: Array = []          # [{mmi, centre: Vector3}] tree instances per 128 m region; shadows by distance
+var _tree_hash := {}                # species -> {Vector2i (32 m cell): [Transform3D]} of every tree, world space
+var _tree_shadow := {}              # species -> MultiMeshInstance3D (shadows only): the trees near the cameras
+var _shadow_focus: Array[Vector3] = []
+var _shadow_used := {}             # species -> slots written at the last refresh
 var keep_clear: Array = []          # [Vector3(x, z, radius)] circles flora and cover stay out of (vignettes, buildings)
 var keep_rects: Array = []          # [Rect2] lots and yards flora and cover stay out of
 var mill_wheel: Node3D = null       # the watermill's wheel (ValleyWorld turns it)
@@ -109,22 +113,46 @@ func _build_terrain() -> void:
 		n, -1, true, "voxel terrain mesh")
 	WorkerThreadPool.wait_for_group_task_completion(grp)
 	var verts := 0
+	# Tiles with real relief (crag, quarry, falls) stay their own mesh and cast a shadow. The rest are terraces too
+	# low to need one: they are merged four to a 128 m block, so the open valley is a handful of draw calls.
+	var blocks := {}                    # Vector2i (128 m block) -> Kit.Batch
+	var block_n := 0
 	for t in n:
 		var arrays: Array = out[t]
 		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		if v.is_empty():
 			continue
 		verts += v.size()
-		var mesh := ArrayMesh.new()
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(0, terrain_material())
-		var mi := MeshInstance3D.new()
-		mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
-		mi.mesh = mesh
-		# Terraces are too low to need a cast shadow; only tiles with real relief (crag, quarry, falls) cast.
-		var aabb := mesh.get_aabb()
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if aabb.size.y > 10.0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_terrain_root.add_child(mi)
+		var lo := INF
+		var hi := -INF
+		for k in range(0, v.size(), 7):
+			lo = minf(lo, v[k].y)
+			hi = maxf(hi, v[k].y)
+		if hi - lo > 10.0:
+			var mesh := ArrayMesh.new()
+			mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			mesh.surface_set_material(0, terrain_material())
+			var mi := MeshInstance3D.new()
+			mi.name = "Tile_%d_%d" % [t % F.TILES, t / F.TILES]
+			mi.mesh = mesh
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_terrain_root.add_child(mi)
+			# A cliff's shadow matters where the player is near it; _process turns it on within RELIEF_SHADOW_M.
+			_relief_tiles.append({"mi": mi, "centre": Vector3((float(t % F.TILES) + 0.5) * F.TILE_M - 256.0, 0.0, (float(t / F.TILES) + 0.5) * F.TILE_M - 256.0), "half": F.TILE_M * 0.5})
+			block_n += 1
+		else:
+			var bk := Vector2i((t % F.TILES) / 2, (t / F.TILES) / 2)
+			if not blocks.has(bk):
+				blocks[bk] = Kit.Batch.new()
+			(blocks[bk] as Kit.Batch).add_arrays(arrays, Transform3D.IDENTITY)
+	for bk2: Vector2i in blocks:
+		var mi2 := MeshInstance3D.new()
+		mi2.name = "Block_%d_%d" % [bk2.x, bk2.y]
+		mi2.mesh = (blocks[bk2] as Kit.Batch).commit(terrain_material(), terrain_material())
+		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_terrain_root.add_child(mi2)
+		block_n += 1
+	stats["terrain_meshes"] = block_n
 	stats["terrain_verts"] = verts
 	stats["terrain_tiles"] = n
 
@@ -172,11 +200,13 @@ func _build_far_ring() -> void:
 		ix.append_array(PackedInt32Array([b, b + 1, b + 2, b, b + 2, b + 3]))
 	var colour := func(h: int, i: int, j: int, side: bool) -> Color:
 		var y := float(h) * RING_STEP
-		var band := clampi(int((y + _h2(i >> 1, j >> 1, 5) * 9.0) / 30.0), 0, RING_COLS.size() - 1)
+		# Bands drift over hundreds of metres (a slow noise, never a per-cell hash: that speckled the slopes).
+		var drift := ValleyLandscapeBuilder._vnoise(float(i) * 0.045 + 3.0, float(j) * 0.045 - 7.0, 905)
+		var band := clampi(int((y + drift * 22.0) / 30.0), 0, RING_COLS.size() - 1)
 		var c: Color = cols[band]
 		var d := maxf(absf((float(i) + 0.5) * RING_CELL - 1024.0), absf((float(j) + 0.5) * RING_CELL - 1024.0))
 		c = c.lerp(haze, clampf((d - 256.0) / 1100.0, 0.0, 0.62))
-		return c * (0.78 if side else 1.0)
+		return c * (0.9 if side else 1.0)
 	for j in RING_N:
 		var row: PackedInt32Array = rows[j]
 		var z0 := float(j) * RING_CELL - 1024.0
@@ -240,9 +270,13 @@ func _build_far_ring() -> void:
 # ------------------------------------------------------------------ flora and ground cover
 
 const REGION_M := 128.0
-const TREE_SHADOW_M := 56.0
-const CRAFT_SHADOW_M := 90.0
-const TREE_NEAR_M := 200.0
+const TREE_SHADOW_M := 44.0          # trees this near a local camera cast a shadow
+const SHADOW_CELL_M := 32.0
+const SHADOW_CAP := 640              # trees per species in the shadow set
+const SHADOW_REFRESH_M := 6.0        # the set is rebuilt when a camera has moved this far
+const CRAFT_SHADOW_M := 60.0
+const RELIEF_SHADOW_M := 48.0
+const TREE_NEAR_M := 150.0
 const COVER_RANGE_M := 66.0
 const UNDER_RANGE_M := 150.0
 
@@ -357,38 +391,95 @@ func _build_flora() -> void:
 			else:
 				under_n += 1
 				_count(x, z, "undergrowth")
+	# Trees planted by hand (the square's three, each in its kerbed bed).
+	var plan_t: RefCounted = landscape.site_plan
+	if plan_t != null:
+		for tt: Dictionary in plan_t.get("town_trees"):
+			var tp: Vector2 = tt["pos"]
+			var txf := _xf(tp.x, tp.y, int(_h2(int(tp.x), int(tp.y), s + 7) * 4.0))
+			txf.origin.y += 0.2          # the bed's earth
+			txf.basis = txf.basis.scaled(Vector3.ONE * Bank.TREE_SCALE)
+			var tkey := "%d|%d|%s" % [int((tp.x + 256.0) / REGION_M), int((tp.y + 256.0) / REGION_M), String(tt["variant"])]
+			if not buckets.has(tkey):
+				buckets[tkey] = []
+			(buckets[tkey] as Array).append(txf)
+			tree_n += 1
+			_tree_cells[Vector2i(int(floor(tp.x / 4.0)), int(floor(tp.y / 4.0)))] = true
+			_count(tp.x, tp.y, "tree")
 	_build_flora_collision(buckets)
 	if not visuals:
 		stats["trees"] = tree_n
 		stats["undergrowth"] = under_n
 		return
+	var under := {}                     # "rx|rz" -> Kit.Batch: a region's thickets, rocks and deadfall as one mesh
+	var tri_near := 0
 	for key: String in buckets:
 		var parts := key.split("|")
-		if not (parts[2] in Bank.TREES):
-			for tx0: Transform3D in buckets[key]:
-				ground_layer.append([parts[2], tx0])
 		var vname2 := parts[2]
 		var is_tree2 := vname2 in Bank.TREES
-		var centre := Vector3((float(int(parts[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(parts[1])) + 0.5) * REGION_M - 256.0)
 		var list2: Array = buckets[key]
-		if is_tree2:
-			# Instances are stored relative to the region centre, so the visibility ranges measure from there.
-			for i in list2.size():
-				var tx: Transform3D = list2[i]
-				tx.origin -= centre
-				list2[i] = tx
+		if not is_tree2:
+			var rk := "%s|%s" % [parts[0], parts[1]]
+			if not under.has(rk):
+				under[rk] = Kit.Batch.new()
+			for tx0: Transform3D in list2:
+				ground_layer.append([vname2, tx0])
+				(under[rk] as Kit.Batch).add_arrays(bank.arrays[vname2] as Array, tx0)
+			continue
+		var centre := Vector3((float(int(parts[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(parts[1])) + 0.5) * REGION_M - 256.0)
+		# The shadow set (see _refresh_tree_shadows) reads world transforms from a 32 m hash.
+		if not _tree_hash.has(vname2):
+			_tree_hash[vname2] = {}
+		var hash: Dictionary = _tree_hash[vname2]
+		tri_near += list2.size() * ((bank.arrays[vname2] as Array)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		# Instances are stored relative to the region centre, so the visibility ranges measure from there.
+		for i in list2.size():
+			var tx: Transform3D = list2[i]
+			var hk := Vector2i(int(floor(tx.origin.x / SHADOW_CELL_M)), int(floor(tx.origin.z / SHADOW_CELL_M)))
+			if not hash.has(hk):
+				hash[hk] = []
+			(hash[hk] as Array).append(tx)
+			tx.origin -= centre
+			list2[i] = tx
 		var mmi := _mmi(root, "%s_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2] as Mesh, list2)
-		if is_tree2:
-			_tree_mmis.append({"mmi": mmi, "centre": centre})
-			mmi.position = centre
-			mmi.visibility_range_end = TREE_NEAR_M
-			var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
-			far.position = centre
-			far.visibility_range_begin = TREE_NEAR_M
-		else:
-			mmi.visibility_range_end = UNDER_RANGE_M + REGION_M * 0.71
-			mmi.visibility_range_end_margin = 12.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		mmi.position = centre
+		mmi.visibility_range_end = TREE_NEAR_M
+		var far := _mmi(root, "%s_far_%s_%s" % [vname2, parts[0], parts[1]], bank.meshes[vname2 + Bank.FAR_SUFFIX] as Mesh, list2)
+		far.position = centre
+		far.visibility_range_begin = TREE_NEAR_M
+	for rk2: String in under:
+		var rp := rk2.split("|")
+		var ucentre := Vector3((float(int(rp[0])) + 0.5) * REGION_M - 256.0, 0.0, (float(int(rp[1])) + 0.5) * REGION_M - 256.0)
+		var ub: Kit.Batch = under[rk2]
+		if ub.is_empty():
+			continue
+		# Vertices are in world space; the node sits at the region centre so its range measures from there.
+		var umi := MeshInstance3D.new()
+		umi.name = "under_%s_%s" % [rp[0], rp[1]]
+		ub.shift(-ucentre)
+		umi.mesh = ub.commit(material(), glow_material())
+		umi.position = ucentre
+		umi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		umi.visibility_range_end = UNDER_RANGE_M + REGION_M * 0.71
+		umi.visibility_range_end_margin = 12.0
+		umi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		root.add_child(umi)
+	# Tree shadows: one shadow-only MultiMesh per species, holding the trees near the local players' cameras.
+	for tn: String in Bank.TREES:
+		if not _tree_hash.has(tn):
+			continue
+		var smm := MultiMesh.new()
+		smm.transform_format = MultiMesh.TRANSFORM_3D
+		smm.mesh = bank.meshes[tn] as Mesh
+		smm.instance_count = SHADOW_CAP
+		smm.visible_instance_count = 0
+		var smi := MultiMeshInstance3D.new()
+		smi.name = "%s_shadow" % tn
+		smi.multimesh = smm
+		smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		root.add_child(smi)
+		_tree_shadow[tn] = smi
+	stats["tree_tris_if_all_near"] = tri_near
 	stats["trees"] = tree_n
 	stats["undergrowth"] = under_n
 	# Walls, hedges and fences gather grass along their feet.
@@ -638,27 +729,21 @@ func _process(dt: float) -> void:
 		focus = focus_fn.call()
 	if focus.is_empty():
 		return
-	for rec: Dictionary in _tree_mmis:
-		var c: Vector3 = rec["centre"]
-		var near := false
-		for f in focus:
-			var dx := maxf(absf(f.x - c.x) - REGION_M * 0.5, 0.0)
-			var dz := maxf(absf(f.z - c.z) - REGION_M * 0.5, 0.0)
-			if dx * dx + dz * dz < TREE_SHADOW_M * TREE_SHADOW_M:
-				near = true
-				break
-		var mmi: MultiMeshInstance3D = rec["mmi"]
-		var want := GeometryInstance3D.SHADOW_CASTING_SETTING_ON if near else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mmi.cast_shadow != want:
-			mmi.cast_shadow = want
-	for rec2: Dictionary in _craft_cells:
+	_refresh_tree_shadows(focus)
+	_shadows_by_distance(_craft_cells, focus, CRAFT_SHADOW_M)
+	_shadows_by_distance(_relief_tiles, focus, RELIEF_SHADOW_M)
+
+
+## Turns a mesh's shadow on while a local camera is within `reach` metres of its box (centre, half), off beyond.
+func _shadows_by_distance(list: Array, focus: Array[Vector3], reach: float) -> void:
+	for rec2: Dictionary in list:
 		var c2: Vector3 = rec2["centre"]
 		var near2 := false
 		for f2 in focus:
 			var half2 := float(rec2["half"])
 			var dx2 := maxf(absf(f2.x - c2.x) - half2, 0.0)
 			var dz2 := maxf(absf(f2.z - c2.z) - half2, 0.0)
-			if dx2 * dx2 + dz2 * dz2 < CRAFT_SHADOW_M * CRAFT_SHADOW_M:
+			if dx2 * dx2 + dz2 * dz2 < reach * reach:
 				near2 = true
 				break
 		var mi3: MeshInstance3D = rec2["mi"]
@@ -667,10 +752,63 @@ func _process(dt: float) -> void:
 			mi3.cast_shadow = want2
 
 
+## Fills the shadow-only tree MultiMeshes with the trees within TREE_SHADOW_M of a local camera. The region
+## MultiMeshes never cast: a region is 128 m and would put every tree of five species into every cascade. This set
+## is at most five draw calls per cascade wherever the players stand.
+func _refresh_tree_shadows(focus: Array[Vector3]) -> void:
+	if _tree_shadow.is_empty():
+		return
+	var moved := focus.size() != _shadow_focus.size()
+	if not moved:
+		for i in focus.size():
+			var d := focus[i] - _shadow_focus[i]
+			if d.x * d.x + d.z * d.z > SHADOW_REFRESH_M * SHADOW_REFRESH_M:
+				moved = true
+				break
+	if not moved:
+		return
+	_shadow_focus = focus.duplicate()
+	var reach := TREE_SHADOW_M + SHADOW_REFRESH_M
+	for tn: String in _tree_shadow:
+		var smi: MultiMeshInstance3D = _tree_shadow[tn]
+		var mm := smi.multimesh
+		var hash: Dictionary = _tree_hash[tn]
+		var n := 0
+		var seen := {}
+		for f in focus:
+			var c0 := Vector2i(int(floor((f.x - reach) / SHADOW_CELL_M)), int(floor((f.z - reach) / SHADOW_CELL_M)))
+			var c1 := Vector2i(int(floor((f.x + reach) / SHADOW_CELL_M)), int(floor((f.z + reach) / SHADOW_CELL_M)))
+			for cj in range(c0.y, c1.y + 1):
+				for ci in range(c0.x, c1.x + 1):
+					var ck := Vector2i(ci, cj)
+					if not hash.has(ck):
+						continue
+					var list: Array = hash[ck]
+					for k in list.size():
+						var tx: Transform3D = list[k]
+						var dx := tx.origin.x - f.x
+						var dz := tx.origin.z - f.z
+						if dx * dx + dz * dz > reach * reach or n >= SHADOW_CAP:
+							continue
+						var sk := Vector3i(ci, cj, k)
+						if seen.has(sk):
+							continue
+						seen[sk] = true
+						mm.set_instance_transform(n, tx)
+						n += 1
+		# Slots past the count are not drawn but still widen the MultiMesh's box: park them on a camera.
+		var park := Transform3D(Basis.IDENTITY, focus[0])
+		var was := int(_shadow_used.get(tn, SHADOW_CAP))
+		for k2 in range(n, was):
+			mm.set_instance_transform(k2, park)
+		_shadow_used[tn] = n
+		mm.visible_instance_count = n
+
+
 # ------------------------------------------------------------------ buildings, vignettes, boundaries
 
 const LIGHT_FADE_M := 46.0
-const BOUNDARY_RANGE_M := 170.0
+const BOUNDARY_RANGE_M := 230.0       # from the centre of a 128 m block
 
 
 const TOWN_KEY := 64
@@ -871,7 +1009,7 @@ func _build_dressing() -> void:
 		body.add_child(cs)
 		root.add_child(body)
 	stats["craft_col_tris"] = col_tris
-	# ---- field boundaries: pieces on the 0.5 m lattice, one batch per cell with a visibility range
+	# ---- field boundaries: pieces on the 0.5 m lattice, one batch per 128 m block with a visibility range
 	var b_batches := {}
 	var b_cols := {}
 	var seen := {}
@@ -929,7 +1067,7 @@ func _build_dressing() -> void:
 					else:
 						arr = craft.boundary_piece("fence_rail_x", hsh % 2)
 						rot = 0 if along_x else 1
-			var key2 := clampi(int((wz + 256.0) / CELL_M), 0, 7) * 8 + clampi(int((wx + 256.0) / CELL_M), 0, 7)
+			var key2 := clampi(int((wz + 256.0) / REGION_M), 0, 3) * 4 + clampi(int((wx + 256.0) / REGION_M), 0, 3)
 			if not b_batches.has(key2):
 				b_batches[key2] = Kit.Batch.new()
 				b_cols[key2] = PackedVector3Array()
@@ -944,11 +1082,12 @@ func _build_dressing() -> void:
 	stats["boundary_pieces"] = piece_n
 	stats["t_bound"] = Time.get_ticks_msec() - tt
 	tt = Time.get_ticks_msec()
+	var all_glow := Kit.Batch.new()
 	for key: int in batches:
 		var bt: Kit.Batch = batches[key]
 		if bt.is_empty() or not visuals:
 			continue
-		var glow_mesh := bt.take_glow(glow_material())
+		bt.move_glow_to(all_glow)
 		var centre := _cell_centre(key)
 		if not bt.is_empty():
 			var mi := MeshInstance3D.new()
@@ -957,13 +1096,14 @@ func _build_dressing() -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 			root.add_child(mi)
 			_craft_cells.append({"mi": mi, "centre": centre, "half": TOWN_R if key == TOWN_KEY else CELL_M * 0.5})
-		if glow_mesh != null:
-			# Lamp panes, embers and lit windows: their own mesh, out of every shadow pass.
-			var gmi := MeshInstance3D.new()
-			gmi.name = "CraftGlow_%02d" % key
-			gmi.mesh = glow_mesh
-			gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(gmi)
+	# Lamp panes, embers and lit windows of the whole valley: one mesh, out of every shadow pass.
+	var glow_mesh := all_glow.take_glow(glow_material())
+	if glow_mesh != null and visuals:
+		var gmi := MeshInstance3D.new()
+		gmi.name = "CraftGlow_all"
+		gmi.mesh = glow_mesh
+		gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(gmi)
 	for key3: int in b_batches:
 		var bb: Kit.Batch = b_batches[key3]
 		if not bb.is_empty():
@@ -1061,12 +1201,19 @@ func _build_water() -> void:
 		return
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://world/grammar/voxel_water.gdshader")
+	wm.set_shader_parameter(&"pool_y", field.water_level)
+	wm.set_shader_parameter(&"fall_top_y", UPPER_WATER_Y)
 	var mi := MeshInstance3D.new()
 	mi.name = "VoxelWater"
 	mi.mesh = batch.commit(wm, wm)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	stats["water_verts"] = batch.v.size()
+
+
+## Water surface height (m) at a world point, or -1000 where the water mesh has no cell.
+func water_top_at(x: float, z: float) -> float:
+	return _water_top(int(floor((x + 256.0) * 2.0)), int(floor((z + 256.0) * 2.0)))
 
 
 ## Water top (m) of a lattice cell, or -1000 when dry. Lattice cell (li, lj) covers terrain cells 2li..2li+1.

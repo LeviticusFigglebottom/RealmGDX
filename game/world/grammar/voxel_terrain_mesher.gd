@@ -17,8 +17,8 @@ const KIND_GRASS := 10.0
 
 ## sRGB hex ramps, light to dark (STYLE_RULES J1: jitter goes darker only). Greens follow VoxelPalette "grass".
 const RAMPS := {
-	F.Mat.MEADOW: ["#66882f", "#5f812d", "#587a2b", "#517228"],
-	F.Mat.LUSH: ["#5a8a30", "#53822d", "#4c7a2a", "#467227"],
+	F.Mat.MEADOW: ["#5f7c31", "#59752f", "#536e2c", "#4d672a"],
+	F.Mat.LUSH: ["#527a30", "#4c722d", "#466a2a", "#406227"],
 	F.Mat.DRY: ["#7c8a38", "#748235", "#6c7a32", "#64722f"],
 	F.Mat.FOREST: ["#4c5626", "#465022", "#40481f", "#3a421c"],
 	F.Mat.DIRT: ["#8a6a44", "#836440", "#7d5f3c", "#775a38"],
