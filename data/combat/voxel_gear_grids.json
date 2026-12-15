@@ -1,15 +1,17 @@
 {
   "schema": "realm-combat/1",
   "id": "voxel_gear_grids",
-  "version": 1,
-  "status": "design data, not read by any game code yet. The Gear track of the visual overhaul wires it (VoxelVolume per item at 1/16 m). Generated volumes: data/combat/voxel_gear_volumes.json (python3 tools/gear_grids/gear_grids.py export).",
-  "doc": "The 12 weapons and 3 shields of docs/VOXEL_GEAR_SPEC.md section 4.4 as machine-readable grids, so nobody re-types them. Rows copy the spec's grids top-down (tip first for weapons, top rim first for shields); rows the spec elides with '...' are written out. Thickness rules turn each 2D grid into a 3D volume. Values marked 'inferred' in an item's notes are not in the spec and are the Gear track's to change. Validate and render with tools/gear_grids/gear_grids.py (see its README).",
+  "version": 2,
+  "status": "source data for the gear sculpts. Generated volumes: data/combat/voxel_gear_volumes.json (python3 tools/gear_grids/gear_grids.py export), which game/rig/gear/voxel_gear.gd reads. Edit this file, never the volumes.",
+  "doc": "The 12 weapons, 3 shields and the arrow of docs/VOXEL_GEAR_SPEC.md section 4.4 as hand-authored grids. 'rows' is the side view (weapons: tip first, one character per voxel) or the front view (shields: top rim first). Weapons become 3D through thickness rules, 'layers' (a side view for named x layers, '_' erases, z_top = the z of its first row) and 'sections' (a top view, rows = x from 0, columns = y, that IS the cross-section at those z). Shields are a stack of depth layers: layers.straps (d -1), layers.back (d 0 when board_depth is 2), rows (the front of the board), layers.relief (one grid per layer in front). The bow has two more authored frames (half and full draw) and a 'string' block that is rasterised at 1/32 m. Validate and render with tools/gear_grids/gear_grids.py (see its README).",
   "voxel_m": 0.0625,
   "trim_voxel_m": 0.03125,
   "axes": {
     "weapon": "grid columns = volume y (column 0 = -y, the striking edge); grid rows = volume z (pommel or butt at z 0, tip at the top); volume x = thickness, cells centred in the item's x_size (start = floor((x_size - t) / 2))",
-    "bow": "grid columns = volume y (+y toward the archer, string at column 5); rows = volume z up the limb; x = thickness. The mount rotates it (VOXEL_GEAR_SPEC 5.1 'Bow basis')",
-    "shield": "grid columns = volume x across the face; grid rows = volume y (point or bottom at y 0); depth d: d 0 is the board, +d toward the front (relief), -d behind the board (grips)"
+    "bow": "grid columns = volume y (+y toward the archer); rows = volume z up the limb; x = thickness. The mount rotates it (VOXEL_GEAR_SPEC 5.1 'Bow basis')",
+    "arrow": "grid columns = volume y; rows = volume z (nock at z 0, head at the top); x = thickness",
+    "shield": "grid columns = volume x across the face as drawn from the front; grid rows = volume y (point or bottom at y 0); depth d: -1 straps behind the board, 0 the board's back layer, then forward to the front layer and the relief",
+    "markers": "weapons, bow, arrow: [y, z] with y a column index (centre at y + 0.5) and z a volume coordinate. Shields: [x, y] or [x, y, d] in column, row and depth-layer indices"
   },
   "legend": {
     ".": {"role": null, "doc": "air"},
@@ -17,7 +19,10 @@
     "S": {"role": "blade", "shade": 1, "doc": "flat"},
     "s": {"role": "blade", "shade": 2, "doc": "flat, darker"},
     "F": {"role": "blade", "shade": 3, "doc": "fuller, midrib"},
+    "D": {"role": "dark", "shade": 0, "doc": "dark metal, worn highlight"},
     "K": {"role": "dark", "shade": 1, "doc": "dark metal: blackened variant of the tier ramp (heads, sockets, langets)"},
+    "k": {"role": "dark", "shade": 2, "doc": "dark metal, shadow"},
+    "G": {"role": "fitting", "shade": 0, "doc": "fitting highlight (quillon tips, pommel cap, top rim)"},
     "B": {"role": "fitting", "shade": 1, "doc": "guard, pommel, rim"},
     "b": {"role": "fitting", "shade": 2},
     "o": {"role": "fitting", "shade": 2, "accent": true, "doc": "J5 rivet"},
@@ -26,13 +31,17 @@
     "R": {"role": "cord", "shade": 2},
     "W": {"role": "wood", "shade": 0},
     "w": {"role": "wood", "shade": 1},
+    "v": {"role": "wood", "shade": 2, "doc": "haft grain, carved grip rings"},
     "Y": {"role": "yew", "shade": 1},
     "y": {"role": "yew", "shade": 2},
+    "O": {"role": "oak", "shade": 1, "doc": "shield board back, plank"},
+    "q": {"role": "oak", "shade": 2, "doc": "shield board back, the next plank"},
     "H": {"role": "horn", "shade": 2},
     "C": {"role": "crystal", "shade": 1},
+    "c": {"role": "crystal", "shade": 2},
     "*": {"role": "glow", "shade": 0, "glow": true},
-    ":": {"role": "trim", "trim": true, "doc": "1/32 m trim, a second small volume parented at the marker (bowstring, dagger point)"},
-    "r": {"role": "field", "shade": 1, "doc": "heraldry field tincture"},
+    ":": {"role": "trim", "shade": 1, "trim": true, "doc": "1/32 m trim (bowstring, dagger point): a half-voxel cell, never in the 1/16 m volume. An item's trim_material names the legend character the cells take (default ':', linen)"},
+    "r": {"role": "field", "shade": 1, "doc": "heraldry field tincture; arrow fletching"},
     "n": {"role": "field", "shade": 1},
     "g": {"role": "charge", "shade": 1, "doc": "heraldry charge tincture"},
     "u": {"role": "charge", "shade": 0}
@@ -51,6 +60,7 @@
       "cord": "fibre.linen",
       "wood": "wood.ash",
       "yew": "wood.yew",
+      "oak": "wood.oak",
       "horn": "bone",
       "crystal": "stone.crystal",
       "glow": "glow.storm",
@@ -68,27 +78,30 @@
       "hands": 1,
       "length_vox": 14,
       "axis_column": 2,
-      "x_size": 2,
+      "x_size": 3,
       "markers": {"pivot": [2, 2.5], "Base": [2, 5.0], "Tip": [2, 14.0]},
       "socket": "weapon_r",
       "rows": [
         "..E..",
         ".ES..",
-        ".ESs.",
-        ".EFs.",
-        ".EFs.",
-        ".EFs.",
-        ".EFs.",
-        ".EFs.",
-        ".ESs.",
-        "BBBBB",
+        ".EFS.",
+        ".EFS.",
+        ".EFS.",
+        ".EFS.",
+        ".EFS.",
+        ".EFS.",
+        ".EFS.",
+        "GBbBG",
         "..L..",
         "..l..",
         "..L..",
-        ".bBb."
+        ".bGb."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [4, 4], "thickness": 2, "doc": "bar guard 2 thick (spec)"}, {"z": [0, 0], "thickness": 2, "doc": "wheel pommel 2 thick (spec)"}]},
-      "notes": ["x_size 2 puts the 1-thick blade on x 0, half a voxel off the guard's centre; the mesher may offset it by S/2 (inferred)."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [4, 4], "y": [1, 3], "thickness": 3, "doc": "straight bar guard: the block over the grip is 3 thick, the quillon tips 1"},
+        {"z": [0, 0], "y": [2, 2], "thickness": 3, "doc": "wheel pommel: a plus in cross-section"}
+      ]},
+      "notes": ["Blade 1 thick on the centre layer (x 1), so the fuller column F shows on both flats: lit edge, dark fuller, mid back edge."]
     },
     "bastard_longsword": {
       "kind": "weapon",
@@ -98,30 +111,33 @@
       "hands": 2,
       "length_vox": 17,
       "axis_column": 3,
-      "x_size": 2,
+      "x_size": 3,
       "markers": {"pivot": [3, 4.5], "GripL": [3, 1.5], "Base": [3, 7.0], "Tip": [3, 17.0]},
       "socket": "weapon_r",
       "rows": [
         "...E...",
         "..ES...",
-        "..ESs..",
-        "..EFs..",
-        "..EFs..",
-        "..EFs..",
-        "..EFs..",
-        "..EFs..",
-        "..EFs..",
-        "b.ESs.b",
-        ".BBBBB.",
+        "..EFS..",
+        "..EFS..",
+        "..EFS..",
+        "..EFS..",
+        "..EFS..",
+        "..EFS..",
+        "..EFS..",
+        "G.SSS.G",
+        "bBBoBBb",
         "...L...",
         "...l...",
+        "...b...",
         "...L...",
         "...l...",
-        "...L...",
-        "..bKb.."
+        "..bGb.."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [6, 6], "thickness": 2, "doc": "crescent guard, 2 thick like the arming sword (inferred)"}, {"z": [7, 7], "chars": "b", "thickness": 2, "doc": "guard ends (inferred)"}, {"z": [0, 0], "thickness": 2, "doc": "wheel pommel (inferred)"}]},
-      "notes": ["Guard and pommel thickness copied from the arming sword (inferred)."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [6, 6], "y": [2, 4], "thickness": 3, "doc": "guard block with the rivet; the arms stay 1 thick"},
+        {"z": [0, 0], "y": [3, 3], "thickness": 3, "doc": "pommel: a plus in cross-section"}
+      ]},
+      "notes": ["Regal next to the arming sword: a 7-wide guard with upswept lit tips, a plain ricasso under a long fuller, a two-hand grip with a riser ring between the hands."]
     },
     "falchion": {
       "kind": "weapon",
@@ -129,29 +145,34 @@
       "data_row": "wpn.blade.curved",
       "family": "one_hand_shield",
       "hands": 1,
+      "blade_cap": 4,
       "length_vox": 14,
       "axis_column": 3,
-      "x_size": 2,
-      "markers": {"pivot": [3, 2.5], "Base": [3, 5.0], "Tip": [0.5, 14.0]},
+      "x_size": 3,
+      "markers": {"pivot": [3, 2.5], "Base": [3, 5.0], "Tip": [0, 14.0]},
       "socket": "weapon_r",
       "rows": [
-        ".EE..",
-        ".EsS.",
-        ".EsS.",
-        ".EsS.",
-        ".EsS.",
-        ".EsS.",
-        "..ES.",
-        "..ES.",
-        "..ES.",
-        "..BBB",
+        "E....",
+        "ESS..",
+        "ESSs.",
+        "ESSs.",
+        "ESSs.",
+        ".ESs.",
+        ".ESs.",
+        "..Es.",
+        "..Es.",
+        "bBBBB",
         "...L.",
         "...l.",
         "...L.",
-        "..bBb"
+        "..GB."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [4, 4], "thickness": 2, "doc": "short bar guard (inferred)"}, {"z": [0, 0], "thickness": 2, "doc": "disc pommel (inferred)"}]},
-      "notes": ["Tip sits 2.5 vox toward -y from the axis (spec)."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [4, 4], "y": [2, 4], "thickness": 3, "doc": "guard block; the long forward quillon stays 1 thick"},
+        {"z": [0, 0], "y": [3, 3], "thickness": 3, "doc": "hooked pommel, the beak toward the edge"}
+      ]},
+      "extra_voxels": [[1, 0, 5, "G"]],
+      "notes": ["Single-edged: lit edge, flat, dark spine. The blade flares from 2 to 4 wide (blade_cap 4) and the spine is clipped in two steps to a point at the edge corner (Tip at column 0). The forward quillon curls up one voxel (extra voxel at y 0, z 5)."]
     },
     "battle_axe": {
       "kind": "weapon",
@@ -166,11 +187,11 @@
       "markers": {"pivot": [4, 2.5], "Base": [0, 7.0], "Tip": [0, 13.0]},
       "socket": "weapon_r",
       "rows": [
-        "EKK.K..",
-        "EKKKKK.",
-        "EKKKKKK",
-        "EKKKKK.",
-        "EK..W..",
+        "E...W..",
+        "EDKKKK.",
+        "EDKKKK.",
+        "EDK.W..",
+        "ED..W..",
         "E...W..",
         "....W..",
         "....w..",
@@ -180,8 +201,11 @@
         "....L..",
         "...wWw."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [9, 12], "y": [4, 4], "thickness": 3, "doc": "eye, a ring round the haft (spec: eye 3)"}, {"z": [0, 0], "y": [4, 4], "thickness": 3, "doc": "swelled butt (inferred)"}]},
-      "notes": ["Edge and cheeks 1 thick, eye 3 (spec)."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [10, 11], "y": [3, 5], "thickness": 3, "doc": "eye and poll, a block round the haft"},
+        {"z": [0, 0], "y": [4, 4], "thickness": 3, "doc": "swelled butt"}
+      ]},
+      "notes": ["Bearded: flat top line, the bit hangs three rows below the eye, clear of the haft. Blackened head, worn cheek, lit edge."]
     },
     "great_dane_axe": {
       "kind": "weapon",
@@ -192,18 +216,18 @@
       "length_vox": 20,
       "axis_column": 5,
       "x_size": 3,
-      "head_rows": [13, 19],
-      "markers": {"pivot": [5, 2.5], "GripL": [5, 7.5], "Base": [0, 13.0], "Tip": [0, 20.0]},
+      "head_rows": [12, 19],
+      "markers": {"pivot": [5, 2.5], "GripL": [5, 7.5], "Base": [0, 12.0], "Tip": [0, 20.0]},
       "socket": "weapon_r",
       "rows": [
-        "EE...K",
+        "E....K",
+        "ES...K",
         "ESs..K",
         "ESsKKK",
         "ESsKKK",
-        "ESsKKK",
         "ESs..K",
-        "EE...K",
-        ".....K",
+        "ES...K",
+        "E....K",
         ".....o",
         ".....K",
         ".....W",
@@ -217,8 +241,10 @@
         ".....L",
         ".....K"
       ],
-      "thickness": {"default": 1, "rules": [{"z": [14, 18], "y": [5, 5], "thickness": 3, "doc": "eye round the haft (spec 5.2 head box is 3 thick)"}]},
-      "notes": []
+      "thickness": {"default": 1, "rules": [
+        {"z": [14, 17], "y": [5, 5], "thickness": 3, "doc": "eye round the haft; the langets above and below stay 1 thick"}
+      ]},
+      "notes": ["Wide thin crescent of bright steel on a narrow neck, horns up and down; the blade is 1 thick."]
     },
     "flanged_mace": {
       "kind": "weapon",
@@ -233,10 +259,10 @@
       "markers": {"pivot": [2, 2.5], "Base": [2, 8.0], "Tip": [2, 12.0]},
       "socket": "weapon_r",
       "rows": [
-        ".sEs.",
-        "EsEsE",
-        "EsEsE",
-        ".EsE.",
+        "..E..",
+        "EsKsE",
+        "EsKsE",
+        ".sKs.",
         ".bBb.",
         "..K..",
         "..K..",
@@ -244,10 +270,17 @@
         "..L..",
         "..l..",
         "..L..",
-        ".bBb."
+        ".bGb."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [7, 11], "mode": "radial", "doc": "head 5 x 5 x 4 and collar ring: the side view turned about the axis (lit flanges where either axis is lit)"}, {"z": [0, 0], "mode": "radial", "doc": "knob pommel (inferred)"}]},
-      "notes": ["Radial mode makes the head a 5 x 5 cross-section from the side view, giving flange lines and recessed corners rather than seven exact flanges (inferred)."]
+      "thickness": {"default": 1, "rules": []},
+      "sections": [
+        {"z": 11, "rows": [".....", "..s..", ".sEs.", "..s..", "....."], "doc": "crown: the flanges taper in, a lit finial"},
+        {"z": [9, 10], "rows": ["..E..", ".EsE.", "EsKsE", ".EsE.", "..E.."], "doc": "eight flanges: four in + reaching 2, four in x as the lit corners of the core"},
+        {"z": 8, "rows": [".....", "..s..", ".sKs.", "..s..", "....."], "doc": "the flanges taper back to the neck"},
+        {"z": 7, "rows": [".....", "..b..", ".bBb.", "..b..", "....."], "doc": "collar"},
+        {"z": 0, "rows": [".....", "..b..", ".bGb.", "..b..", "....."], "doc": "knob"}
+      ],
+      "notes": ["The head is authored as cross-sections (top views), not turned from the side view."]
     },
     "lucerne_warhammer": {
       "kind": "weapon",
@@ -266,11 +299,11 @@
       "socket": "weapon_r",
       "rows": [
         "...E...",
+        "...E...",
         "...S...",
-        "..sSs..",
-        "EKKKKK.",
-        ".KKKKKs",
-        "EKKK..E",
+        "..KKK..",
+        ".KKKKSE",
+        "..KKK.E",
         "...K...",
         "...K...",
         "...K...",
@@ -290,8 +323,13 @@
         "...K...",
         "...E..."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [18, 20], "chars": "K", "y": [0, 5], "thickness": 3, "doc": "hammer body (inferred, matches the 3-thick polearm heads)"}, {"z": [18, 20], "chars": "E", "y": [0, 0], "x": [0, 2], "doc": "four prongs at x 0 and 2, z 18 and 20 (spec)"}, {"z": [21, 21], "mode": "radial", "doc": "spike root (inferred)"}]},
-      "notes": []
+      "thickness": {"default": 1, "rules": [
+        {"z": [18, 20], "y": [1, 4], "chars": "K", "thickness": 3, "doc": "hammer body and face plate"}
+      ]},
+      "layers": [
+        {"x": [0, 2], "z_top": 20, "rows": ["EK.....", ".......", "EK....."], "doc": "the four prongs of the hammer face, at the corners (x 0 and 2, z 18 and 20)"}
+      ],
+      "notes": ["Four-prong hammer face toward -y, a drooping raven's beak behind, a long top spike."]
     },
     "ash_spear": {
       "kind": "weapon",
@@ -302,23 +340,23 @@
       "hands": 2,
       "length_vox": 26,
       "axis_column": 1,
-      "x_size": 1,
-      "head_rows": [21, 25],
-      "markers": {"pivot": [1, 3.5], "GripL": [1, 9.5], "Base": [1, 21.0], "Tip": [1, 26.0]},
+      "x_size": 3,
+      "head_rows": [18, 25],
+      "markers": {"pivot": [1, 3.5], "GripL": [1, 9.5], "Base": [1, 20.0], "Tip": [1, 26.0]},
       "socket": "weapon_r",
       "rows": [
         ".E.",
-        "EFE",
-        "EFE",
-        "EFE",
-        ".s.",
-        ".K.",
+        ".E.",
+        "EsE",
+        "EsE",
+        "EsE",
+        ".S.",
+        "KKK",
         ".K.",
         ".b.",
         ".W.",
         ".W.",
-        ".W.",
-        ".W.",
+        ".w.",
         ".W.",
         ".W.",
         ".W.",
@@ -326,7 +364,7 @@
         ".R.",
         ".R.",
         ".W.",
-        ".W.",
+        ".w.",
         ".W.",
         ".R.",
         ".R.",
@@ -334,8 +372,11 @@
         ".W.",
         ".K."
       ],
-      "thickness": {"default": 1, "rules": []},
-      "notes": ["Rows 11-17 and 5-7 are the spec's elided ash rows, written out. Grain (shade 2 every 5th row) is left to the mesher's J-rules."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [21, 23], "y": [1, 1], "thickness": 3, "doc": "the midrib stands proud of both flats"},
+        {"z": [18, 19], "y": [1, 1], "thickness": 3, "doc": "socket"}
+      ]},
+      "notes": ["Leaf head: a two-voxel point, three rows of lit edges either side of a darker raised midrib, a neck, then blackened lugs on the socket and a brass ring."]
     },
     "halberd": {
       "kind": "weapon",
@@ -352,14 +393,14 @@
       "socket": "weapon_r",
       "rows": [
         "....E..",
+        "....E..",
         "....S..",
-        "....S..",
-        "E...S..",
-        "ESsKKKK",
-        "ESsKK.K",
-        "ESsKK.E",
+        ".E..S..",
         "ESsKK..",
+        "ESsKKKS",
+        "ESsKK.E",
         ".EsKK..",
+        "..EKK..",
         "....K..",
         "....K..",
         "....K..",
@@ -371,7 +412,7 @@
         "....l..",
         "....L..",
         "....W..",
-        "....W..",
+        "....w..",
         "....W..",
         "....W..",
         "....L..",
@@ -380,8 +421,10 @@
         "....W..",
         "....K.."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [19, 23], "y": [3, 4], "chars": "K", "thickness": 3, "doc": "socket where blade and fluke join (spec 5.2 head box is 3 thick)"}]},
-      "notes": ["Rows 5-7 are the spec's elided ash rows, written out."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [19, 23], "y": [3, 4], "chars": "K", "thickness": 3, "doc": "socket where blade, spike and fluke join"}
+      ]},
+      "notes": ["Axe blade with swept corners, a four-row top spike, a back fluke that hooks down."]
     },
     "rondel_dagger": {
       "kind": "weapon",
@@ -391,6 +434,7 @@
       "hands": 1,
       "length_vox": 8,
       "trim_rows": 1,
+      "trim_material": "E",
       "axis_column": 1,
       "x_size": 3,
       "markers": {"pivot": [1, 2.5], "Base": [1, 5.0], "Tip": [1, 8.5]},
@@ -400,14 +444,17 @@
         ".E.",
         ".E.",
         ".S.",
-        "BKB",
+        "DDD",
         ".L.",
         ".l.",
         ".L.",
-        "BKB"
+        "KKK"
       ],
-      "thickness": {"default": 1, "rules": [{"z": [4, 4], "mode": "radial", "doc": "rondel guard disc 3 x 3 (spec)"}, {"z": [0, 0], "mode": "radial", "doc": "rondel pommel disc 3 x 3 (spec)"}]},
-      "notes": ["The top row is the 1/32 m trim point: not part of the 1/16 m volume; length_vox counts the 8 voxel rows below it."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [4, 4], "thickness": 3, "doc": "rondel guard disc 3 x 3"},
+        {"z": [0, 0], "thickness": 3, "doc": "rondel pommel disc 3 x 3"}
+      ]},
+      "notes": ["The top row is the 1/32 m trim point (one half-voxel cell of the blade's lit shade): not part of the 1/16 m volume; length_vox counts the 8 voxel rows below it."]
     },
     "recurve_bow": {
       "kind": "bow",
@@ -419,29 +466,83 @@
       "axis_column": 2,
       "x_size": 1,
       "markers": {"pivot": [2, 9.0], "StringNock": [5, 9.0]},
+      "string": {"nocks": [[5, 16.0], [5, 2.0]], "nock_point": [5, 9.0]},
       "socket": "weapon_l",
       "rows": [
-        "...HH.",
-        "....YH",
-        "....Y:",
-        "...Yy:",
-        "...Y.:",
-        "..Yy.:",
-        "..Y..:",
-        ".yY..:",
-        ".LL..:",
-        ".LL..:",
-        ".yY..:",
-        "..Y..:",
-        "..Yy.:",
-        "...Y.:",
-        "...Yy:",
-        "....Y:",
-        "....YH",
-        "...HH."
+        "..HH...",
+        "...HHH.",
+        "....Y..",
+        "....Y..",
+        "...Yy..",
+        "...Y...",
+        "..Yy...",
+        ".yY....",
+        ".LL....",
+        ".LL....",
+        ".yY....",
+        "..Yy...",
+        "...Y...",
+        "...Yy..",
+        "....Y..",
+        "....Y..",
+        "...HHH.",
+        "..HH..."
       ],
+      "frames": {
+        "half": {
+          "markers": {"pivot": [2, 9.0], "StringNock": [7.5, 9.0]},
+          "string": {"nocks": [[6, 16.0], [6, 2.0]], "nock_point": [7.5, 9.0]},
+          "rows": [
+            "...HH..",
+            "....HHH",
+            ".....Y.",
+            "....Yy.",
+            "...Yy..",
+            "...Y...",
+            "..Yy...",
+            ".yY....",
+            ".LL....",
+            ".LL....",
+            ".yY....",
+            "..Yy...",
+            "...Y...",
+            "...Yy..",
+            "....Yy.",
+            ".....Y.",
+            "....HHH",
+            "...HH.."
+          ]
+        },
+        "full": {
+          "markers": {"pivot": [2, 9.0], "StringNock": [10, 9.0]},
+          "string": {"nocks": [[6, 16.0], [6, 2.0]], "nock_point": [10, 9.0]},
+          "rows": [
+            "...HH..",
+            "....HHH",
+            ".....Y.",
+            ".....Y.",
+            "....Yy.",
+            "...Yy..",
+            "..Yy...",
+            ".yY....",
+            ".LL....",
+            ".LL....",
+            ".yY....",
+            "..Yy...",
+            "...Yy..",
+            "....Yy.",
+            ".....Y.",
+            ".....Y.",
+            "....HHH",
+            "...HH.."
+          ]
+        }
+      },
       "thickness": {"default": 1, "rules": []},
-      "notes": ["Rest pose only. Half and full draw are two more authored frames (spec), not written here. The ':' column is the string, a 1 x 1 x 30 trim volume at 1/32 m from nock to nock."]
+      "notes": [
+        "Three authored frames: rest, half draw, full draw. The horn nocks sit at column 5 at rest and flex one voxel toward the archer (column 6) in both drawn frames; at full draw the limb bends from lower down.",
+        "string: nocks [y, z] are the inner faces of the two nock voxels, nock_point is the StringNock marker. The exporter rasterises it at 1/32 m as two straight segments, one half-voxel thick, on the bow's centre plane. StringNock is column 5 at rest (brace 3), 7.5 at half draw (half the travel), 10 at full draw (8 behind the grip column)."
+      ]
     },
     "spell_staff": {
       "kind": "weapon",
@@ -457,21 +558,21 @@
       "socket": "weapon_r",
       "rows": [
         "KK.KK",
+        "K.*.K",
         "KC*CK",
         "KC*CK",
-        "KC*CK",
-        ".KKK.",
+        "KBBBK",
         "..W..",
         ".WW..",
         ".W...",
         ".WW..",
-        "..R..",
-        "..R..",
-        "..R..",
+        "..v..",
+        "..w..",
+        "..v..",
         "..W..",
-        "..R..",
-        "..R..",
-        "..R..",
+        "..v..",
+        "..w..",
+        "..v..",
         "..W..",
         "..WW.",
         "...W.",
@@ -481,54 +582,150 @@
         "..b..",
         "..K.."
       ],
-      "thickness": {"default": 1, "rules": [{"z": [20, 23], "chars": "K", "x": [0], "doc": "the two near prongs (side view)"}, {"z": [19, 19], "mode": "radial", "doc": "collar ring (inferred)"}]},
-      "extra_voxels": [[2, 2, 20, "K"], [2, 2, 21, "K"], [2, 2, 22, "K"], [2, 2, 23, "K"]],
-      "notes": ["Third prong on the far side at x 2, y 2 (spec), added as extra voxels."]
+      "thickness": {"default": 1, "rules": [
+        {"z": [19, 19], "y": [1, 3], "thickness": 3, "doc": "collar ring (brass; gold on masterwork_gilt)"}
+      ]},
+      "extra_voxels": [[0, 1, 16, "w"], [2, 3, 5, "w"], [0, 1, 20, "K"], [2, 3, 20, "K"]],
+      "notes": ["Two tall claws in the crystal's plane curl in over it and two short ones grip its flats off-centre (x 0 at y 1, x 2 at y 3; extra voxels), so the cage is not flat; the crystal is a shard with the three glow voxels down its centre, visible from both flats. The haft drifts a column twice; each drift carries a knot that also bulges in x (extra voxels). Hand positions are carved grip rings, not cord, which keeps the staff inside the 4 ramps + 1 accent budget."]
+    },
+    "arrow": {
+      "kind": "arrow",
+      "spec_ref": "VOXEL_GEAR_SPEC 4.4.11",
+      "data_row": null,
+      "family": "bow",
+      "length_vox": 9,
+      "axis_column": 1,
+      "x_size": 1,
+      "markers": {"pivot": [1, 0.0], "Tip": [1, 9.0]},
+      "socket": "weapon_r",
+      "rows": [
+        ".E.",
+        ".Y.",
+        ".y.",
+        ".Y.",
+        ".Y.",
+        ".y.",
+        ".Y.",
+        ".Y.",
+        "rYr"
+      ],
+      "thickness": {"default": 1, "rules": []},
+      "notes": ["1 x 1 x 9 shaft; the madder fletching makes the last row 3 wide in y, so the exported size is [1, 3, 9]. The pivot is the nock end (z 0); the nock sits on the bow's StringNock."]
     },
     "buckler": {
       "kind": "shield",
       "spec_ref": "VOXEL_GEAR_SPEC 4.4.13",
       "data_row": "shd.buckler",
       "size_wh": [7, 7],
+      "board_depth": 1,
       "markers": {"ShieldCenter": [3, 3], "pivot": [3, 3, -1]},
       "socket": "weapon_l",
       "rows": [
-        "..SSS..",
-        ".SKKKS.",
-        "SKKSKKS",
-        "SKSESKS",
-        "SKKSKKS",
-        ".SKKKS.",
-        "..SSS.."
+        "..EEE..",
+        ".EKKKS.",
+        "EKKKKKS",
+        "SKKKKKs",
+        "SKKKKKs",
+        ".SKKKs.",
+        "..sss.."
       ],
-      "depth": {"default": 1, "rules": [{"chars": "SE", "depth": 2, "doc": "rolled rim and plus boss stand +1 to the front (spec)"}]},
-      "back_voxels": [[3, 2, "K"], [3, 3, "K"], [3, 4, "K"]],
-      "notes": ["back_voxels: the 1 x 3 fist grip bar behind the boss (spec), as [x, y, char] at d -1. The buckler's S/E/K use the blade/dark roles of its tier (all steel)."]
+      "layers": {
+        "straps": [
+          ".......",
+          ".......",
+          "...K...",
+          "...K...",
+          "...K...",
+          ".......",
+          "......."
+        ],
+        "relief": [
+          [
+            ".......",
+            ".......",
+            "...S...",
+            "..SSS..",
+            "...s...",
+            ".......",
+            "......."
+          ],
+          [
+            ".......",
+            ".......",
+            ".......",
+            "...E...",
+            ".......",
+            ".......",
+            "......."
+          ]
+        ]
+      },
+      "layer_docs": {
+        "straps": "the fist grip bar behind the boss (the pivot)",
+        "front": "the board: rolled rim (lit on its upper arc) round the dished, blackened face",
+        "relief": "the boss",
+        "relief2": "the boss's dome"
+      },
+      "notes": ["All steel (blade and dark roles of the tier). Round: the rim is flush with the face, lit on its upper arc and dark on the lower, so a dark ring of face shows between rim and boss; only the plus-shaped boss and its dome stand proud."]
     },
     "heater_shield": {
       "kind": "shield",
       "spec_ref": "VOXEL_GEAR_SPEC 4.4.14",
       "data_row": "shd.heater",
       "size_wh": [9, 12],
-      "markers": {"ShieldCenter": [4, 6.5]},
+      "board_depth": 2,
+      "markers": {"ShieldCenter": [4, 6.5], "StrapCenter": [4, 6.5]},
       "socket": "shield_l",
       "rows": [
-        "BBBBBBBBB",
+        "GGGGGGGGG",
+        "BrrrrrrrB",
+        "BrorgrorB",
+        "BrrgggrrB",
+        "BrgggggrB",
+        "BrrgggrrB",
         "BrrrgrrrB",
-        "BrrrgrrrB",
-        "BrrrgrrrB",
-        "BrrrgrrrB",
-        "BrrrgrrrB",
-        "BrrrgrrrB",
-        ".BrrgrrB.",
-        ".BrrgrrB.",
-        "..BrgrB..",
-        "...BgB...",
+        ".BorrroB.",
+        ".BrrrrrB.",
+        "..BrrrB..",
+        "...BrB...",
         "....B...."
       ],
-      "depth": {"default": 1, "rules": [{"x": [4, 4], "depth": 2, "doc": "curve: the centre column stands +1 to the front (spec)"}]},
-      "back_voxels": [[3, 9, "L"], [4, 9, "L"], [5, 9, "L"], [3, 4, "L"], [4, 4, "L"], [5, 4, "L"]],
-      "notes": ["Enarmes at y 9 (forearm strap) and y 4 (hand grip) per spec; 3 voxels wide each (inferred). The back of the boards is wood.oak in the spec, but one voxel takes one colour: show it by making the board 2 deep with an oak back layer if wanted (Gear track's call)."]
+      "layers": {
+        "straps": [
+          ".........",
+          ".........",
+          "...lLl...",
+          ".........",
+          ".........",
+          ".........",
+          ".........",
+          "...lLl...",
+          ".........",
+          ".........",
+          ".........",
+          "........."
+        ],
+        "back": [
+          "BBBBBBBBB",
+          "BOqOqOqOB",
+          "BOoOqOoOB",
+          "BOqOqOqOB",
+          "BOqOqOqOB",
+          "BOqOqOqOB",
+          "BOqOqOqOB",
+          ".BoOqOoB.",
+          ".BqOqOqB.",
+          "..BOqOB..",
+          "...BqB...",
+          "....B...."
+        ]
+      },
+      "layer_docs": {
+        "straps": "leather enarmes behind the board: the forearm strap at y 9, the hand grip at y 4",
+        "back": "the board's oak back layer (seven planks; the rim binding and the strap rivets pass through)",
+        "front": "the board's painted front layer (madder field, saffron lozenge, brass rim binding, flush strap rivets)"
+      },
+      "notes": ["Flat board 2 deep plus the straps: total depth 3, nothing proud of the paint. The rivets on the face are the ends of the enarmes on the back. Heraldry example: madder, a lozenge saffron; the charge stays clear of the brass rim so it reads at range."]
     },
     "kite_shield": {
       "kind": "shield",
@@ -536,11 +733,12 @@
       "data_row": "shd.tower",
       "data_row_status": "no kite row in shields.json; shd.tower used today (VOXEL_GEAR_SPEC 8)",
       "size_wh": [11, 17],
-      "markers": {"ShieldCenter": [5, 9.5]},
+      "board_depth": 2,
+      "markers": {"ShieldCenter": [5, 9.5], "StrapCenter": [5, 9.5]},
       "socket": "shield_l",
       "rows": [
-        "...BBBBB...",
-        ".BBnnnnnBB.",
+        "...GGGGG...",
+        ".GBnnnnnBG.",
         "BnnnnunnnnB",
         "BnnnnunnnnB",
         "BnnnnunnnnB",
@@ -557,10 +755,75 @@
         "....BBB....",
         ".....B....."
       ],
-      "depth": {"default": 1, "rules": [{"x": [5, 5], "depth": 2, "doc": "curve: centre column +1 (spec)"}]},
-      "back_voxels": [[4, 12, "L"], [5, 12, "L"], [6, 12, "L"], [4, 7, "L"], [5, 7, "L"], [6, 7, "L"]],
+      "layers": {
+        "straps": [
+          "...........",
+          "...........",
+          "...........",
+          "...........",
+          "....lLl....",
+          "...........",
+          "...........",
+          "...........",
+          "...........",
+          "....lLl....",
+          "...........",
+          "...........",
+          "...........",
+          "...........",
+          "...........",
+          "...........",
+          "..........."
+        ],
+        "back": [
+          "...BBBBB...",
+          ".BBOqOqOBB.",
+          "BOqOqOqOqOB",
+          "BOqOqOqOqOB",
+          "BOqOqOqOqOB",
+          "BOqOqOqOqOB",
+          "BOqOqOqOqOB",
+          "BOqOqOqOqOB",
+          ".BqOqOqOqB.",
+          ".BqOqOqOqB.",
+          "..BOqOqOB..",
+          "..BOqOqOB..",
+          "...BqOqB...",
+          "...BqOqB...",
+          "....BOB....",
+          "....BBB....",
+          ".....B....."
+        ],
+        "relief": [
+          [
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            ".....D.....",
+            "....DDK....",
+            ".....K.....",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "...........",
+            "..........."
+          ]
+        ]
+      },
+      "layer_docs": {
+        "straps": "leather enarmes behind the board: the forearm strap at y 12, the hand grip at y 7",
+        "back": "the board's oak back layer (planks; the rim binding wraps it)",
+        "front": "the board's painted front layer (indigo field, undyed cross, blackened rim binding)",
+        "relief": "the blackened boss on the crossing, proud by one"
+      },
       "role_overrides": {"fitting": "dark", "field": "people:indigo", "charge": "people:undyed"},
-      "notes": ["Blackened rim, indigo field and undyed cross (spec's example tinctures)."]
+      "notes": ["Blackened rim, indigo field and undyed cross (spec's example tinctures), a small blackened boss where the cross arms meet."]
     }
   }
 }

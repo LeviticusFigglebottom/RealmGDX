@@ -1,0 +1,68 @@
+shader_type spatial;
+// Voxel characters and the gear they hold: ONE material for every rig, weapon and shield, so a person is one
+// draw call per pass (VOXEL_GEAR_SPEC G-1). Same lighting model and the same numbers as shaders/voxel.gdshader
+// with `conditions` and `sky_occlusion` off (what the valley gave its villagers), plus two things the world
+// shader has no room for on a merged character mesh:
+//   - glow voxels (staff crystals, lantern cores) live in the same surface: UV.x > 0.5 marks them;
+//   - METAL has a dry response, so steel reads as steel and not as grey paint.
+// Vertex colour carries the palette shade with baked AO (linear). UV.y is VoxelPalette.Surface.
+render_mode diffuse_lambert, specular_schlick_ggx;
+
+#include "res://shaders/include/clouds.gdshaderinc"
+
+uniform float glow_energy = 1.7;
+instance uniform float glow_boost = 1.0;   // VoxelGear.StaffRig: the crystal brightens with charge
+uniform float metal_rough = 0.62;
+uniform float metal_spec = 0.32;
+
+const float KIND_METAL = 4.0;
+const float KIND_GLASS = 5.0;
+
+varying vec3 world_pos;
+varying float kind;
+varying float glow;
+varying float v_spec;
+varying float v_rough;
+
+void vertex() {
+	kind = UV.y;
+	glow = UV.x;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float rough = 0.92;
+	float spec = 0.25;
+	if (abs(kind - KIND_METAL) < 0.5) {
+		rough = metal_rough;
+		spec = metal_spec;
+	} else if (abs(kind - KIND_GLASS) < 0.5) {
+		rough = 0.3;
+		spec = 0.7;
+	}
+	if (glow > 0.5) {
+		ALBEDO = vec3(0.0);
+		EMISSION = COLOR.rgb * glow_energy * glow_boost;
+		rough = 1.0;
+		spec = 0.0;
+	} else {
+		ALBEDO = COLOR.rgb;
+	}
+	ROUGHNESS = rough;
+	SPECULAR = spec;
+	v_spec = spec;
+	v_rough = rough;
+	AO_LIGHT_AFFECT = 0.0;
+}
+
+void light() {
+	float shade = 1.0;
+	if (LIGHT_IS_DIRECTIONAL) {
+		shade = cloud_shadow(world_pos, normalize((INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz));
+	}
+	float ndl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+	vec3 h = normalize(VIEW + LIGHT);
+	float s = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(8.0, 64.0, 1.0 - v_rough)) * v_spec * 0.35;
+	SPECULAR_LIGHT += s * ndl * ATTENUATION * LIGHT_COLOR / PI * shade;
+}

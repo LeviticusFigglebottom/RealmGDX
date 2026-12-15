@@ -1,0 +1,205 @@
+class_name RigPoseKit
+extends RefCounted
+## Authoring arm poses by WHERE THE FIST IS and WHERE THE WEAPON POINTS, instead of by guessing Euler angles.
+##
+## The old pose keys were hand-typed Euler triples per bone. With Barony-proportioned arms (shoulder to fist
+## is 5.5 voxels) a few degrees decide whether a fist is beside the chest or inside it, and nobody can read
+## that off three angles: the baseline had 28 item/bone pairs clipping, up to 4 voxels deep (VOXEL_GEAR_SPEC
+## 5.6, rules PR1, PR2 and PR4). Here a pose says, in the torso's own frame and in voxels:
+##   fist  - the centre of the gripping fist                  (x + = the figure's left, y up, z forward)
+##   fwd   - the direction the weapon points (its +z)
+##   up    - the weapon's back (its +y; the striking edge faces the opposite way, the forearm lies this way)
+##   pole  - roughly where the elbow goes (a direction from the shoulder)
+##   out   - where the forearm's outer face looks: a strapped shield's face (optional; default: the hand's)
+##   shoulder - a deliberate shoulder roll (voxels) on top of the automatic one, e.g. the shield shoulder
+##           brought forward so the forearm can lie across the chest
+## and arm() solves the two-bone chain on the reference skeleton and returns the same Euler-degree keys the
+## animator has always blended (plus a shoulder protraction offset when the target is past the arm's reach).
+## Because targets are torso-relative, a torso twist carries the arms with it.
+##
+## An arm that holds nothing can be given by its WRIST instead: {wrist, out[, pole]}; the hand then simply
+## continues the forearm.
+##
+## Blends between poses are done on these targets (mix), not on the solved angles: a fist travels a straight
+## line between two keys and the weapon turns the short way, so what is authored clear of the body stays
+## clear in between. canon() turns either spec form into the full target form mix needs.
+
+## Reference skeleton (voxels, torso-joint frame): RigParts.VILLAGER_JOINTS.
+const SHOULDER := Vector3(5.5, 6.0, 0.5)     # left; the right is mirrored in x
+const UPPER := 2.0
+const LOWER := 2.0
+const FIST := 1.5                            # wrist joint to fist centre (VoxelRig.FIST_DROP)
+const MAX_PROTRACT := 2.5                    # how far a shoulder may roll toward a far target (voxels)
+const BODY_KEYS: Array[String] = ["torso", "head", "hips", "hips_offset"]
+
+
+## side: -1 right arm, +1 left arm. spec: see the header.
+## Returns {upper_arm_X, lower_arm_X, hand_X: Vector3 degrees, shoulder_X: Vector3 voxels} for X = _r / _l,
+## plus "reach": voxels the target lies past the arm after protraction (0 = reached) and "canon": the full
+## target form of the spec ({fist, fwd, up, pole, out}).
+static func arm(side: int, spec: Dictionary, max_protract := MAX_PROTRACT) -> Dictionary:
+	var sfx := "_r" if side < 0 else "_l"
+	var roll: Vector3 = spec.get("shoulder", Vector3.ZERO)
+	var s0 := Vector3(SHOULDER.x * float(side), SHOULDER.y, SHOULDER.z) + roll
+	var wrist: Vector3
+	var hand := Basis.IDENTITY
+	var has_hand := spec.has("fist")
+	if has_hand:
+		var z := (spec.fwd as Vector3).normalized()
+		var up: Vector3 = spec.get("up", Vector3.UP)
+		var y := up - z * up.dot(z)
+		if y.length_squared() < 1e-6:
+			y = Vector3.UP - z * Vector3.UP.dot(z) if absf(z.y) < 0.95 else Vector3.BACK - z * Vector3.BACK.dot(z)
+		y = y.normalized()
+		hand = Basis(y.cross(z), y, z)
+		wrist = (spec.fist as Vector3) + y * FIST
+	else:
+		wrist = spec.wrist
+	var to := wrist - s0
+	var total := UPPER + LOWER
+	var shift := Vector3.ZERO
+	var excess := to.length() - total * 0.985
+	if excess > 0.0:
+		shift = to.normalized() * minf(excess, max_protract)
+	var sh := s0 + shift
+	to = wrist - sh
+	var miss := maxf(0.0, to.length() - total)
+	var d := clampf(to.length(), 0.05, total - 0.001)
+	var a := acos(clampf((UPPER * UPPER + d * d - LOWER * LOWER) / (2.0 * UPPER * d), -1.0, 1.0))
+	var dir := to.normalized()
+	var pole: Vector3 = spec.get("pole", Vector3(0.6 * float(side), -0.6, -0.5))
+	var side_axis := dir.cross(pole)
+	if side_axis.length_squared() < 1e-5:
+		side_axis = dir.cross(Vector3(float(side), 0, 0))
+	side_axis = side_axis.normalized()
+	var upper_dir := dir.rotated(side_axis, a)
+	var elbow := sh + upper_dir * UPPER
+	var lower_dir := (sh + dir * d - elbow).normalized()
+	var ub := _hang(upper_dir, side_axis)
+	var fb: Basis
+	if has_hand:
+		fb = _hang(lower_dir, spec.get("out", hand.x))   # by default the forearm twists with the hand
+	else:
+		fb = _hang(lower_dir, spec.get("out", side_axis))
+		hand = fb
+	var out := {}
+	out[StringName("upper_arm" + sfx)] = _deg(ub.get_euler())
+	out[StringName("lower_arm" + sfx)] = _deg((ub.inverse() * fb).get_euler())
+	out[StringName("hand" + sfx)] = _deg((fb.inverse() * hand).get_euler())
+	out[StringName("shoulder" + sfx)] = roll + shift
+	out["reach"] = miss
+	out["canon"] = {fist = wrist - hand.y * FIST, fwd = hand.z, up = hand.y, pole = pole, out = fb.x, shoulder = roll}
+	return out
+
+
+## A whole spec in the form mix() needs: body keys as given, arms as full targets.
+static func canon(spec: Dictionary) -> Dictionary:
+	var c := {}
+	for k in spec:
+		if k == "r" or k == "l":
+			c[k] = arm(-1 if k == "r" else 1, spec[k]).canon
+		else:
+			c[k] = spec[k]
+	return c
+
+
+## Blend of two canon() specs. Body keys missing on one side count as zero; an arm missing on one side is
+## taken from the other (that arm is not this pose's business).
+static func mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	if t <= 0.0:
+		return a
+	var out := {}
+	for k: String in BODY_KEYS:
+		if a.has(k) or b.has(k):
+			out[k] = (a.get(k, Vector3.ZERO) as Vector3).lerp(b.get(k, Vector3.ZERO), t)
+	for k: String in ["r", "l"]:
+		if a.has(k) and b.has(k):
+			var x: Dictionary = a[k]
+			var y: Dictionary = b[k]
+			out[k] = {fist = (x.fist as Vector3).lerp(y.fist, t), fwd = _dir_lerp(x.fwd, y.fwd, t), up = _dir_lerp(x.up, y.up, t),
+				pole = (x.pole as Vector3).lerp(y.pole, t), out = _dir_lerp(x.out, y.out, t),
+				shoulder = (x.shoulder as Vector3).lerp(y.shoulder, t)}
+		elif a.has(k):
+			out[k] = a[k]
+		elif b.has(k):
+			out[k] = b[k]
+	if a.has("gear_ik") or b.has("gear_ik"):
+		out["gear_ik"] = (a.get("gear_ik", Vector3.ZERO) as Vector3).lerp(b.get("gear_ik", Vector3.ZERO), t)
+	return out
+
+
+## A whole upper-body pose from a spec: {r: arm spec, l: arm spec, torso: deg, head: deg, hips: deg,
+## hips_offset: vox, gear_ik: Vector3}. Arms left out are left out of the pose (they keep what the layer
+## below gave them).
+static func pose(spec: Dictionary) -> Dictionary:
+	var p := {}
+	for k: String in BODY_KEYS:
+		if spec.has(k):
+			p[StringName(k)] = spec[k]
+	if spec.has("gear_ik"):
+		p[&"gear_ik"] = spec.gear_ik
+	for pair: Array in [["r", -1], ["l", 1]]:
+		if spec.has(pair[0]):
+			var a := arm(pair[1], spec[pair[0]])
+			a.erase("reach")
+			a.erase("canon")
+			p.merge(a)
+	return p
+
+
+## Worst reach miss of a spec's arms (voxels): 0 when both targets are reachable.
+static func reach_miss(spec: Dictionary) -> float:
+	var worst := 0.0
+	for pair: Array in [["r", -1], ["l", 1]]:
+		if spec.has(pair[0]):
+			worst = maxf(worst, float(arm(pair[1], spec[pair[0]]).reach))
+	return worst
+
+
+## Each key's Euler angles moved by whole turns to the values nearest the previous pose's, so a short
+## cross-fade between two solved poses never spins a limb the long way round.
+static func unwrap(prev: Dictionary, next: Dictionary) -> Dictionary:
+	var out := next.duplicate()
+	for b in next:
+		if b == &"hips_offset" or b == &"gear_ik" or String(b).begins_with("shoulder"):
+			continue
+		var v: Vector3 = next[b]
+		var p: Vector3 = prev.get(b, Vector3.ZERO)
+		out[b] = Vector3(_near(v.x, p.x), _near(v.y, p.y), _near(v.z, p.z))
+	return out
+
+
+static func _dir_lerp(a: Vector3, b: Vector3, t: float) -> Vector3:
+	var an := a.normalized()
+	var bn := b.normalized()
+	var d := an.dot(bn)
+	if d > 0.9995:
+		return bn
+	if d < -0.9995:
+		# Opposite: turn about any axis square to both.
+		var ax := an.cross(Vector3.UP)
+		if ax.length_squared() < 1e-4:
+			ax = an.cross(Vector3.RIGHT)
+		return an.rotated(ax.normalized(), PI * t)
+	return an.slerp(bn, t)
+
+
+static func _near(a: float, ref: float) -> float:
+	return a + roundf((ref - a) / 360.0) * 360.0
+
+
+## A bone hangs along its local -y: a basis whose -y is `down` and whose +x is as near `side` as it can be.
+static func _hang(down: Vector3, side: Vector3) -> Basis:
+	var y := -down.normalized()
+	var x := side - y * side.dot(y)
+	if x.length_squared() < 1e-6:
+		x = Vector3.RIGHT - y * Vector3.RIGHT.dot(y)
+		if x.length_squared() < 1e-6:
+			x = Vector3.BACK - y * Vector3.BACK.dot(y)
+	x = x.normalized()
+	var z := x.cross(y).normalized()
+	return Basis(x, y, z)
+
+
+static func _deg(r: Vector3) -> Vector3:
+	return Vector3(rad_to_deg(r.x), rad_to_deg(r.y), rad_to_deg(r.z))

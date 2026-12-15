@@ -1221,10 +1221,10 @@ func _spawn_local_player() -> void:
 	var glow := StandardMaterial3D.new()
 	glow.vertex_color_use_as_albedo = true
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, RigParts.villager(), &"", 1001 + local_slot)
+	# The hero is the villagers' body at the villagers' size (scale 1.0), dressed in voxels (GearLayers).
+	var hero_desc: Dictionary = GearLayers.hero_desc(GearLayers.kit_for_slot(local_slot))
+	player_actor = RigWorld.spawn_actor(world, spawn_w, PI, mat, glow, hero_desc, &"", 1001 + local_slot)
 	player_actor.slot = local_slot
-	if player_actor.rig != null:
-		player_actor.rig.scale = Vector3(1.26, 1.36, 1.26)
 	world.add_player_body(player_actor)
 
 	player_ctrl = PlayerController.new()

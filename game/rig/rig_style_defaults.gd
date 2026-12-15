@@ -94,38 +94,7 @@ static func _default() -> RigStyle:
 		upper_arm_l = _v(-20, 0, 12), lower_arm_l = _v(-50)}
 	# Cuts from the side are aimed at the chest and arms (GAME_PLAN §4.6 zones): the arm stays below the
 	# horizontal and the chest bows into the cut, so the edge crosses the target at ~0.8-1.0 m.
-	p[&"blade_right_wind"] = {torso = _v(4, -40), head = _v(0, 30),
-		upper_arm_r = _v(-68, -50, -10), lower_arm_r = _v(-25), hand_r = _v(88),
-		upper_arm_l = _v(-35, 0, 25), lower_arm_l = _v(-40)}
-	p[&"blade_right_mid"] = _with(L_GUARD, {torso = _v(6), head = _v(-6), upper_arm_r = _v(-79, 5), lower_arm_r = _v(-8), hand_r = _v(90)})
-	p[&"blade_right_end"] = {torso = _v(0, 38), head = _v(0, -28),
-		upper_arm_r = _v(-75, 65), lower_arm_r = _v(-25), hand_r = _v(80),
-		upper_arm_l = _v(-10, 0, 10), lower_arm_l = _v(-20)}
-	p[&"blade_left_wind"] = {torso = _v(4, 38), head = _v(0, -28),
-		upper_arm_r = _v(-66, 75, -5), lower_arm_r = _v(-50), hand_r = _v(92),
-		upper_arm_l = _v(-10, 0, 10), lower_arm_l = _v(-20)}
-	p[&"blade_left_mid"] = _with(L_GUARD, {torso = _v(12), head = _v(-10), upper_arm_r = _v(-68), lower_arm_r = _v(-8), hand_r = _v(92)})
-	p[&"blade_left_end"] = {torso = _v(0, -35), head = _v(0, 25),
-		upper_arm_r = _v(-80, -55, -10), lower_arm_r = _v(-15), hand_r = _v(80),
-		upper_arm_l = _v(-35, 0, 25), lower_arm_l = _v(-40)}
-	p[&"blade_overhead_wind"] = {torso = _v(-12, -10), head = _v(10, 10),
-		upper_arm_r = _v(-165, 10, -12), lower_arm_r = _v(-35), hand_r = _v(35),
-		upper_arm_l = _v(-60, 0, 15), lower_arm_l = _v(-40)}
-	p[&"blade_overhead_mid"] = _with(L_GUARD, {torso = _v(0, 10), upper_arm_r = _v(-105, 22, -5), lower_arm_r = _v(-5), hand_r = _v(95)})
-	p[&"blade_overhead_end"] = _with(L_GUARD, {torso = _v(22, 12), head = _v(-15, -10),
-		upper_arm_r = _v(-40, 20, -5), hand_r = _v(45)})
-	p[&"blade_thrust_wind"] = _with(L_GUARD, {torso = _v(0, -30), head = _v(0, 25),
-		upper_arm_r = _v(15, 25, -10), lower_arm_r = _v(-100), hand_r = _v(95)})
 	# The thrust drives at the middle of the chest: the arm swings in across the body to the centre line.
-	p[&"blade_thrust_mid"] = _with(L_GUARD, {torso = _v(5, 5), upper_arm_r = _v(-55, 32, -5), lower_arm_r = _v(-45), hand_r = _v(100)})
-	p[&"blade_thrust_end"] = _with(L_GUARD, {torso = _v(12, 15), head = _v(-8, -12),
-		upper_arm_r = _v(-80, 30), hand_r = _v(88)})
-	p[&"blade_shove_wind"] = {torso = _v(0, 18), head = _v(0, -15),
-		upper_arm_r = _v(-25, 0, -10), lower_arm_r = _v(-55), hand_r = _v(15),
-		upper_arm_l = _v(-30, 0, 10), lower_arm_l = _v(-100)}
-	p[&"blade_shove_hit"] = {torso = _v(8, -12), head = _v(0, 10),
-		upper_arm_r = _v(-25, 0, -10), lower_arm_r = _v(-55), hand_r = _v(15),
-		upper_arm_l = _v(-88, -12), lower_arm_l = _v(-5), hand_l = _v(-20)}
 	# ---------- heavy (two-handed: right hand low on the haft, the left reaches up it by IK) ----------
 	p[&"heavy_ready"] = {torso = _v(0, -15), head = _v(0, 15),
 		upper_arm_r = _v(-35, 40, -5), lower_arm_r = _v(-55), hand_r = _v(5, 40)}
@@ -133,28 +102,6 @@ static func _default() -> RigStyle:
 	p[&"heavy_carry"] = {upper_arm_r = _v(-10, 0, -6), lower_arm_r = _v(-35), hand_r = _v(30)}
 	p[&"heavy_block"] = {torso = _v(0, 10), head = _v(0, -10),
 		upper_arm_r = _v(-55, 30, -10), lower_arm_r = _v(-50), hand_r = _v(0, 90)}
-	p[&"heavy_right_wind"] = {torso = _v(4, -55), head = _v(0, 40),
-		upper_arm_r = _v(-64, -55, -10), lower_arm_r = _v(-30), hand_r = _v(80)}
-	p[&"heavy_right_mid"] = {torso = _v(8), head = _v(-8), upper_arm_r = _v(-70, 25), lower_arm_r = _v(-10), hand_r = _v(86)}
-	p[&"heavy_right_end"] = {torso = _v(0, 50), head = _v(0, -38),
-		upper_arm_r = _v(-70, 60), lower_arm_r = _v(-25), hand_r = _v(80)}
-	p[&"heavy_left_wind"] = {torso = _v(4, 50), head = _v(0, -38),
-		upper_arm_r = _v(-60, 70, -5), lower_arm_r = _v(-45), hand_r = _v(92)}
-	p[&"heavy_left_mid"] = {torso = _v(14), head = _v(-12), upper_arm_r = _v(-62, 25), lower_arm_r = _v(-10), hand_r = _v(92)}
-	p[&"heavy_left_end"] = {torso = _v(0, -50), head = _v(0, 38),
-		upper_arm_r = _v(-75, -55, -10), lower_arm_r = _v(-20), hand_r = _v(80)}
-	p[&"heavy_overhead_wind"] = {torso = _v(-18, -5), head = _v(15),
-		upper_arm_r = _v(-170, 20, -8), lower_arm_r = _v(-30), hand_r = _v(25)}
-	p[&"heavy_overhead_mid"] = {torso = _v(5, 10), upper_arm_r = _v(-110, 25, -5), lower_arm_r = _v(-5), hand_r = _v(100)}
-	p[&"heavy_overhead_end"] = {hips_offset = _v(0, -2, 1), torso = _v(32, 10), head = _v(-25),
-		upper_arm_r = _v(-35, 25, -5), hand_r = _v(15)}
-	p[&"heavy_thrust_wind"] = {torso = _v(0, -25), head = _v(0, 20),
-		upper_arm_r = _v(15, 30, -10), lower_arm_r = _v(-100), hand_r = _v(95)}
-	p[&"heavy_thrust_mid"] = {torso = _v(6), upper_arm_r = _v(-52, 38), lower_arm_r = _v(-40), hand_r = _v(100)}
-	p[&"heavy_thrust_end"] = {torso = _v(10, 10), head = _v(-6, -10),
-		upper_arm_r = _v(-88, 22), lower_arm_r = _v(-5), hand_r = _v(92)}
-	p[&"heavy_shove_wind"] = {torso = _v(0, 8), upper_arm_r = _v(-30, 20, -5), lower_arm_r = _v(-90), hand_r = _v(0, 90)}
-	p[&"heavy_shove_hit"] = {torso = _v(10), upper_arm_r = _v(-80, 20), lower_arm_r = _v(-10), hand_r = _v(0, 90)}
 
 	# Stance overlays (COMBAT §5, readable silhouettes): additive on top of the family's ready pose.
 	# Guard = weapon high and forward, Press = leaning in with the weapon cocked, Flow = side-on, weapon low.
@@ -168,6 +115,8 @@ static func _default() -> RigStyle:
 		upper_leg_r = _v(-90, 0, -4), lower_leg_r = _v(90), foot_r = _v(0),
 		upper_leg_l = _v(-20, 0, 4), lower_leg_l = _v(120), foot_l = _v(-30),
 		upper_arm_r = _v(10, 0, -10), lower_arm_r = _v(-10), upper_arm_l = _v(-120, 0, 10), lower_arm_l = _v(-30)}
+	# The swing keys are authored as fist targets (RigStances) and solved here (VOXEL_GEAR_SPEC 5.7).
+	p.merge(RigStances.attack_poses(), true)
 	s.poses = p
 
 	var c := {}
@@ -212,7 +161,7 @@ static func _brutify(s: RigStyle) -> void:
 		var p: Dictionary = s.poses[name]
 		if String(name).ends_with("_wind"):
 			for b in p:
-				if b != &"hips_offset":
+				if b != &"hips_offset" and not b in RigAnimator.ARMS:
 					p[b] = (p[b] as Vector3) * 1.12
 		if name in [&"blade_ready", &"heavy_ready", &"blade_carry", &"heavy_carry"]:
 			p[&"torso"] = (p.get(&"torso", Vector3.ZERO) as Vector3) + Vector3(10, 0, 0)
