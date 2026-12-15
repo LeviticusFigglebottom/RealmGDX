@@ -748,6 +748,10 @@ func _tick_recruits(dt: float, rows: Array) -> void:
 		var near_m := INF
 		for row: Dictionary in rows:
 			near_m = minf(near_m, _flat_dist(rp, row["pos"] as Vector3))
+		# Nobody near: not drawn at all past 90 m, and only the first casts a shadow, only within 25 m (each caster
+		# is one more draw per shadow cascade).
+		rig.visible = near_m <= 90.0
+		rig.set_casts_shadow(rig.name == &"Recruit_0" and near_m <= 25.0)
 		if near_m > 70.0:
 			continue
 		r["t"] = float(r["t"]) + dt
@@ -2588,7 +2592,9 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 		s["state"] = "fleeing"
 
 	var move_spd := 0.0
+	var walking := bool(s.get("walking", false))
 	if bool(s["fleeing"]):
+		walking = false
 		s["flee_timer"] = maxf(0.0, float(s["flee_timer"]) - dt)
 		var fdir: Vector3 = s["flee_dir"] as Vector3
 		var next_p := pos + fdir * float(s["move_speed"]) * dt
@@ -2605,14 +2611,28 @@ func _tick_stag(s: Dictionary, dt: float, near: Dictionary) -> void:
 			s["fleeing"] = false
 			s["state"] = "grazing"
 	else:
-		s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
 		s["state"] = "grazing"
+		# Calm again: a stag that bolted walks back to the herd's ground (on its walk frames) before it grazes.
+		var home: Vector3 = s["home_pos"] as Vector3
+		var back := Vector3(home.x - pos.x, 0.0, home.z - pos.z)
+		if back.length() > (2.0 if walking else 7.0) and dist > flee_thresh * 1.6:
+			walking = true
+			var bdir := back.normalized()
+			pos += bdir * 1.15 * dt
+			s["yaw"] = _lerp_angle_step(float(s["yaw"]), atan2(bdir.x, bdir.z), 4.0 * dt)
+			s["walk_m"] = float(s.get("walk_m", 0.0)) + 1.15 * dt
+		else:
+			walking = false
+			s["graze_phase"] = fmod(float(s["graze_phase"]) + dt * 0.85, TAU * 16.0)
+	s["walking"] = walking
 
 	pos.y = _ground_y(pos.x, pos.z, pos.y)
 	s["pos"] = pos
 	s["gait_phase"] = fmod(float(s["gait_phase"]) + dt * (1.2 + move_spd * 2.1), TAU * 16.0)
 	if move_spd > 0.5:
 		s["frame"] = "run_a" if fmod(float(s["gait_phase"]) / TAU, 1.0) < 0.5 else "run_b"
+	elif walking:
+		s["frame"] = "walk_a" if fmod(float(s["walk_m"]) / 1.1, 1.0) < 0.5 else "walk_b"
 	else:
 		s["frame"] = "graze" if sin(float(s["graze_phase"]) * 0.5) > 0.1 else "stand"
 	var sn: Node3D = s.get("node", null) as Node3D

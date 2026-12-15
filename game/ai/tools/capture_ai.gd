@@ -77,6 +77,10 @@ func _set_hour(hour: float) -> void:
 	if rig != null:
 		rig.call("apply_snapshot", snap, {"target_center": Vector3(c.x, c.y - 1.2, c.z), "volume_radius": 18.0, "volume_height": 13.0,
 			"apply_shader_globals": true, "precip_density_scale": 1.0})
+		# The rig's own day clock (World): a snapshot at midnight means "no time given" to it, so the hour is set
+		# and held directly.
+		if (rig as Object).has_method("set_hour"):
+			rig.call("set_hour", hour, true)
 	# Minutes are not in the rig's telemetry, so a part-hour is pinned on the AI clock directly.
 	var d := _director()
 	if d != null:
@@ -223,7 +227,7 @@ func _run() -> void:
 		await _seconds(1.5)
 		var drinking := ["inn_tables", "inn_bar"]
 		await _shoot_activity(drinking, 9.5, 3.4, "tavern_1900_benches", 0.25)
-		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", -0.5)
+		await _shoot_activity(drinking, 5.5, 1.7, "tavern_1900_close", 1.1)
 
 	if _want("yard"):
 		var y := P.zone_origin("yard")
@@ -285,7 +289,7 @@ func _run() -> void:
 		await _set_hour(10.0)
 		var cart: RoadTraffic.Group = null
 		for g: RoadTraffic.Group in d.traffic.groups:
-			if g.is_cart and g.road == "east_caravan_highroad":
+			if g.is_cart and not g.wagon:
 				cart = g
 		if cart != null:
 			var fwd := Vector3(sin(cart.yaw), 0.0, cos(cart.yaw))
@@ -325,7 +329,7 @@ func _run() -> void:
 			await _seconds(2.0)
 			wfw = Vector3(sin(wg.yaw), 0.0, cos(wg.yaw))
 			var wside := Vector3(wfw.z, 0.0, -wfw.x)
-			await _free_cam(wg.pos + wfw * 5.0 + wside * 5.5 + Vector3(0, 2.0, 0), wg.pos - wfw * 2.2 + Vector3(0, 1.0, 0), 55.0)
+			await _free_cam(wg.pos + wfw * 5.0 - wside * 5.5 + Vector3(0, 2.0, 0), wg.pos - wfw * 2.2 + Vector3(0, 1.0, 0), 55.0)
 			await _save("road_1000_wagon_and_pair")
 			await _free_cam(wg.pos - wfw * 3.2 + wside * 3.6 + Vector3(0, 1.1, 0), wg.pos - wfw * 3.0 + Vector3(0, 0.8, 0), 50.0)
 			await _save("road_1000_wagon_wheels_close")
@@ -349,11 +353,20 @@ func _run() -> void:
 				for _k in 40:
 					d.traffic.tick(0.25, [])
 		if halted != null:
-			var hf := Vector3(sin(halted.yaw), 0.0, cos(halted.yaw))
-			var hp4 := halted.pos + hf * 12.0 + Vector3(hf.z, 0.0, -hf.x) * 6.0
-			await _place(hp4.x, hp4.z, Vector2(halted.pos.x, halted.pos.z))
+			var st_d: Dictionary = (d.traffic.stops[halted.road] as Array)[halted.stop_i]
+			var sp_at: Vector3 = st_d["pos"]
+			for spot: Dictionary in (st_d["spots"] as Array):
+				sp_at = sp_at.lerp(spot["pos"] as Vector3, 0.34)
+			var rp2: Vector2 = d.traffic.road_point(halted.road, float(st_d["s"]))["p"]
+			var rp_at := Vector3(rp2.x, 0.0, rp2.y)
+			var out_v := Vector3(rp_at.x - sp_at.x, 0.0, rp_at.z - sp_at.z)
+			out_v = out_v.normalized() if out_v.length() > 0.3 else Vector3(sin(halted.yaw), 0.0, cos(halted.yaw))
+			var hp4 := sp_at + out_v * 16.0
+			await _place(hp4.x, hp4.z, Vector2(sp_at.x, sp_at.z))
 			await _seconds(1.5)
-			await _free_cam(halted.pos + hf * 4.0 + Vector3(hf.z, 0.0, -hf.x) * 4.0 + Vector3(0, 1.7, 0), halted.pos + Vector3(0, 0.9, 0), 55.0)
+			# From beyond the vignette, looking back at the people's faces and the road behind them.
+			await _free_cam(sp_at - out_v.rotated(Vector3.UP, 0.45) * 4.6 + Vector3(0, 1.8, 0), sp_at + Vector3(0, 0.8, 0), 55.0)
+			_note("stop: %s on %s, group %d drawn=%s people=%d dwell left %.0f s" % [String(st_d["kind"]), halted.road, halted.id, str(halted.drawn), halted.people, halted.stop_dwell - halted.stop_t])
 			var kind_s := String((((d.traffic.stops[halted.road] as Array)[halted.stop_i]) as Dictionary)["kind"]) if halted.stop_i >= 0 else "wayside"
 			await _save("road_1300_travellers_stopped_at_%s" % kind_s)
 		else:
@@ -362,7 +375,7 @@ func _run() -> void:
 	for sp_name: String in ["boar", "fox", "crow", "rabbit"]:
 		if not _want(sp_name) and not _want("beasts"):
 			continue
-		await _set_hour(8.0)
+		await _set_hour(12.0)
 		var an := d.wildlife.nearest(sp_name, Vector3(0, 0, 0))
 		if an == null:
 			_note("no %s in this valley" % sp_name)
@@ -370,14 +383,14 @@ func _run() -> void:
 		var far := 26.0 if sp_name in ["boar", "fox"] else 14.0
 		await _place(an.pos.x + far, an.pos.y + far * 0.3, an.pos)
 		await _seconds(2.5)
-		var close := 3.4 if sp_name in ["boar", "fox"] else 1.6
-		await _free_cam(_g(an.pos.x + close, an.pos.y + close * 0.55, 0.75 if sp_name in ["boar", "fox"] else 0.4), _g(an.pos.x, an.pos.y, 0.35 if sp_name in ["boar", "fox"] else 0.15), 40.0)
-		await _save("wildlife_0800_%s" % sp_name)
+		var close := 3.4 if sp_name in ["boar", "fox"] else 2.3
+		await _free_cam(_g(an.pos.x + close, an.pos.y + close * 0.55, 0.75 if sp_name in ["boar", "fox"] else 1.0), _g(an.pos.x, an.pos.y, 0.35 if sp_name in ["boar", "fox"] else 0.15), 40.0 if sp_name in ["boar", "fox"] else 30.0)
+		await _save("wildlife_1200_%s" % sp_name)
 		_note("%s: state=%d frame=%s head_down=%s" % [sp_name, an.state, WildlifeHerds.frame_of(an), str(an.head_down)])
 		# A few seconds on: the same animals, to see them step.
 		await _seconds(4.0)
 		await _free_cam(_g(an.pos.x + close * 1.5, an.pos.y + close * 0.8, 1.1 if sp_name in ["boar", "fox"] else 0.5), _g(an.pos.x, an.pos.y, 0.3), 46.0)
-		await _save("wildlife_0800_%s_b" % sp_name)
+		await _save("wildlife_1200_%s_b" % sp_name)
 
 	if _want("deer"):
 		await _set_hour(8.0)
@@ -391,10 +404,23 @@ func _run() -> void:
 			_world().call("teleport_player", a, _g(deer.pos.x + 7.0, deer.pos.y + 2.0, 0.4))
 			a.set("sprint", true)
 			a.set("velocity", Vector3(-5.0, 0.0, 0.0))
-			await _seconds(0.9)
+			await _seconds(0.45)
+			# From the side of the herd's line of flight, the hero out of the way.
+			var herd_c := Vector3.ZERO
+			var herd_n := 0
+			for o: WildlifeHerds.Animal in d.wildlife.animals:
+				if o.species == "deer" and o.herd == deer.herd:
+					herd_c += Vector3(o.pos.x, o.y, o.pos.y)
+					herd_n += 1
+			herd_c /= float(maxi(1, herd_n))
+			var flee := Vector3(herd_c.x - a.global_position.x, 0.0, herd_c.z - a.global_position.z).normalized()
+			await _free_cam(herd_c + Vector3(flee.z, 0.0, -flee.x) * 6.0 + flee * 7.0 + Vector3(0, 1.4, 0), herd_c + flee * 3.0 + Vector3(0, 0.8, 0), 60.0)
 			await _save("wildlife_0800_deer_bolting")
 			a.set("sprint", false)
 			a.set("velocity", Vector3.ZERO)
+
+	if _want("wolfpack"):
+		await _wolf_pack_shots()
 
 	if _want("combat"):
 		await _combat_shots()
@@ -425,10 +451,14 @@ func _run() -> void:
 		d.set_characters_visible(false)
 		await _frames(8)
 		without_ai = await _draw_calls()
+		ce.visible = false
+		await _frames(8)
+		without_all = await _draw_calls()
+		ce.visible = true
 		d.set_characters_visible(true)
 		await _frames(8)
-		_note("PERF market peak 12:00 in the stalls: draw_calls=%.0f without_ai_characters=%.0f -> ai_characters=%.0f fps=%d | %s" % [
-			with_ai, without_ai, with_ai - without_ai, int(Engine.get_frames_per_second()), tel])
+		_note("PERF market peak 12:00 in the stalls: draw_calls=%.0f without_ai_characters=%.0f without_ai_and_combat_npcs=%.0f -> ai_characters=%.0f combat_npcs=%.0f fps=%d | %s" % [
+			with_ai, without_ai, without_all, with_ai - without_ai, without_ai - without_all, int(Engine.get_frames_per_second()), tel])
 		await _save("perf_market_peak_1200")
 
 	# The log goes to stdout as "capture: ..." lines; the caller keeps it.
@@ -472,7 +502,7 @@ func _combat_shots() -> void:
 	var swing_cd := 0.0
 	end = Time.get_ticks_msec() + 30000
 	var last := Time.get_ticks_msec()
-	while Time.get_ticks_msec() < end and shots < 3:
+	while Time.get_ticks_msec() < end and shots < 2:
 		await process_frame
 		var dtm := float(Time.get_ticks_msec() - last) / 1000.0
 		last = Time.get_ticks_msec()
@@ -491,7 +521,7 @@ func _combat_shots() -> void:
 				near = f
 		if near.is_empty():
 			break
-		centre /= float(alive + 1)
+		centre = (hero.global_position + (near["pos"] as Vector3)) * 0.5
 		var to := (near["pos"] as Vector3) - hero.global_position
 		hero.face_yaw = atan2(to.x, to.z)
 		swing_cd -= dtm
@@ -505,12 +535,16 @@ func _combat_shots() -> void:
 				_lv.call("action_perform_melee_swing", false)
 		if threat and nd < 3.0 and float(near.get("windup_clock", 0.0)) >= float(near["windup_sec"]) * 0.7 and swing_cd < 1.0:
 			var across := Vector3(to.z, 0.0, -to.x).normalized()
-			await _free_cam(centre + across * (5.2 + float(shots)) + Vector3(0, 1.7 + 0.5 * float(shots), 0), centre + Vector3(0, 1.0, 0), 55.0)
+			if shots == 1:
+				across = -across
+			elif shots == 2:
+				across = (across - to.normalized() * 1.2).normalized()      # from behind the hero's shoulder
+			await _free_cam(centre + across * (4.2 + 1.3 * float(shots)) + Vector3(0, 1.6 + 0.4 * float(shots), 0), centre + Vector3(0, 1.0, 0), 55.0)
 			await _save("combat_bandit_camp_midfight_%d" % (shots + 1))
 			shots += 1
 			swing_cd = 2.2
 	hero._set_block(false, &"")
-	_note("combat: midfight_shots=%d swing_results=%s bandit_kits=%s" % [shots, str(ce.get("swing_results")), str((ce.get("_fighters") as Array).map(func(f: Dictionary) -> String: return String(f.get("gear_kit", "?"))))])
+	_note("combat: midfight_shots=%d swing_results=%s" % [shots, str(ce.get("swing_results"))])
 	# The wolves: circle and lunge.
 	var den := Vector2(108.0, 136.0)
 	await _place(den.x - 12.0, den.y - 10.0, den)
@@ -528,7 +562,35 @@ func _combat_shots() -> void:
 				var ap := _actor().global_position
 				var wp: Vector3 = w["pos"]
 				var back := Vector3(ap.x - wp.x, 0.0, ap.z - wp.z).normalized().rotated(Vector3.UP, 0.7)
-				await _free_cam(ap + back * 4.2 + Vector3(0.0, 2.1, 0.0), (ap + wp) * 0.5 + Vector3(0, 0.7, 0), 62.0)
+				await _free_cam((ap + wp) * 0.5 + back.rotated(Vector3.UP, 0.9) * 3.4 + Vector3(0.0, 2.9, 0.0), (ap + wp) * 0.5 + Vector3(0, 0.5, 0), 58.0)
 				await _save("combat_wolves_flank_and_lunge_windup")
 				break
 	_note("combat: wolves_seen=%s" % str(wolf_saved))
+
+
+## The pack at the den, from outside their notice: one wolf close, the others beyond it.
+func _wolf_pack_shots() -> void:
+	var ce: Node = _lv.get("combat_encounters")
+	if ce == null:
+		return
+	await _set_hour(12.0)
+	var den := Vector2(108.0, 136.0)
+	await _place(den.x - 26.0, den.y - 22.0, den)
+	await _seconds(1.0)
+	var wolves: Array = []
+	var pack_c := Vector3.ZERO
+	for w: Dictionary in (ce.get("_wolves") as Array):
+		if bool(w["alive"]):
+			wolves.append(w)
+			pack_c += w["pos"] as Vector3
+	if wolves.is_empty():
+		return
+	pack_c /= float(wolves.size())
+	for k in mini(3, wolves.size()):
+		var wp: Vector3 = (wolves[k] as Dictionary)["pos"]
+		var out := Vector3(wp.x - pack_c.x, 0.0, wp.z - pack_c.z)
+		out = out.normalized() if out.length() > 0.3 else Vector3.BACK
+		await _free_cam(wp + out.rotated(Vector3.UP, 0.55) * 3.0 + Vector3(0, 1.0, 0), wp.lerp(pack_c, 0.25) + Vector3(0, 0.5, 0), 55.0)
+		await _seconds(0.4)
+		await _save("wildlife_1200_wolf_pack_at_the_den_%s" % "abc"[k])
+	_note("wolf pack: %d alive, states=%s" % [wolves.size(), str(wolves.map(func(w: Dictionary) -> String: return String(w["state"])))])

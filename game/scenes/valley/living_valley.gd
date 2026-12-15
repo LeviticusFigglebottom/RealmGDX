@@ -2367,6 +2367,7 @@ func _mount_ai_stack(force_visuals: bool = false) -> void:
 		"ai_residents": bool(session_config.get("ai_residents", true)),
 		"ai_traffic": bool(session_config.get("ai_traffic", true)),
 		"ai_wildlife": bool(session_config.get("ai_wildlife", true)),
+		"ai_bark_labels": bool(session_config.get("ai_bark_labels", true)),
 		"bandits_cleared": bool(st.get("bandits_cleared", false)),
 	})
 

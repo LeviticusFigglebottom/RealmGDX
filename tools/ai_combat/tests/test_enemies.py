@@ -61,10 +61,24 @@ def test_home_drift_from_code_is_an_error():
 
 
 def test_unlisted_archetype_under_floor_is_an_error():
-    d, *rest = ctx()
+    # The checked-in archetypes meet the floor since round two, so the fault is put back in a copy:
+    # pack_hunter bite at 0.35 s and no row for it in the raise list.
+    d, group, behaviours, archetypes, code = ctx()
     d = copy.deepcopy(d)
-    d["archetype_floor"]["raise"] = d["archetype_floor"]["raise"][1:]
-    assert "E07" in codes(en.check(d, *rest))
+    archetypes = copy.deepcopy(archetypes)
+    bite = next(a for a in archetypes["archetypes"]["pack_hunter"]["attacks"] if a["id"] == "bite")
+    bite["windup_s"] = 0.35
+    assert "E07" not in codes(x for x in en.check(d, group, behaviours, archetypes, code) if x.level == "error")
+    d["archetype_floor"]["raise"] = [r for r in d["archetype_floor"]["raise"] if r["archetype"] != "pack_hunter"]
+    assert "E07" in codes(x for x in en.check(d, group, behaviours, archetypes, code) if x.level == "error")
+
+
+def test_checked_in_archetypes_meet_the_floor():
+    d, group, behaviours, archetypes, code = ctx()
+    floor = d["telegraph"]["windup_floor_s"]
+    under = [(k, a["id"], a["windup_s"]) for k, v in archetypes["archetypes"].items() for a in v.get("attacks", [])
+             if isinstance(a.get("windup_s"), (int, float)) and a["windup_s"] < floor]
+    assert under == []
 
 
 def test_code_reader_finds_every_enemy_and_home():

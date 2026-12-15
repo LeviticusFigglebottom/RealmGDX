@@ -123,6 +123,19 @@ One line each. D-1 to D-8 are in section 8 with their outcome.
 | D-31 | A speaker is always a person's name. Road travellers get a given and family name from `ambient_barks.json`; a role id is refused by the gate. |
 | D-32 | Every random choice goes through `RealmRng` (streams in 6.3); `raw_rng_lint` reports 0 new uses. |
 | D-33 | `session_config.ai_stack = false` leaves the valley with no residents, traffic or wildlife. The old route-walkers, looping wagons and hard-coded enemy ticks are deleted. |
+| D-34 | Over-head bark labels are on by default (`session_config.ai_bark_labels`): an ambient line from a speaker within 6 m of the listener is written over the speaker's head and is not put on the strip. A strip caption from anywhere takes the label down, so one line is on screen. Supersedes D-7 "off by default". |
+| D-35 | A sitting player within 0.8 m of a seat holds it as `player:<slot>`. The resident who had it takes the nearest free seat in the same zone, or stands at the zone's stand anchor when there is none. The seat is free when the player stands. |
+| D-36 | `set_player_targets(rows)` is good for one `tick_encounters` call. A caller that hands no rows gets the stand-in body at the position it passes, so there is one way a blow is resolved. |
+| D-37 | Enemy blows land through `RigActor.receive_hit` on the player's own body. `living_valley.gd` does not subtract damage, spend block stamina or stagger the hero; it only runs the 2.5 s get-up. |
+| D-38 | Enemy reach is the weapon's `reach_m` from `data/combat/profiles.json` (read by `EncounterActor.reach_m`); a swing starts at reach + 0.15 m, the shield bash at 1.0 m, the kick at 1.15 m, a wolf's bite at 0.92 m. The hit itself is the swept segment. |
+| D-39 | The encounter throws no sparks of its own; `CombatFeedbackVfx` draws them from the `parry_triggered` and `enemy_attack_resolved` events. |
+| D-40 | The archetype file is `data/monsters/archetypes.json` (the round-two brief names `data/combat/archetypes.json`, which does not exist). Its 15 wind-ups under 0.40 s are raised to the values in `combat_enemies.json` `archetype_floor`. |
+| D-41 | Vehicles are the data's assemblies (`voxel_props.json` `assemblies`): body, then wheels on the hub markers, each model one MultiMesh. The second arterial road's cart is the four-wheel wagon behind two mules. |
+| D-42 | A table is never scaled. A table longer than the model is `round(length / 1.75 m)` models end to end (1 to 3). |
+| D-43 | Crates, barrels and goods baskets stand beside each stall keeper, the bar and the granary tally post, in the same merged mesh as the seats. Every second field hand mows with the scythe. |
+| D-44 | Crows are 8% of wildlife cells (2 to 4 birds), with a flee row set by hand (4 / 7 / 9 / 14 m). Deer, boar, fox, crow and rabbit amble 2 to 6 of the data's steps on their walk frames between mouthfuls; a wary rabbit shows `rabbit_alert`; songbirds and crows peck on the peck frame. |
+| D-45 | `test_overhaul_p6b_live_combat.gd` P6B-02 leaves the voxel terrain's nodes out of its tree-walk draw estimate (World's terrain is 450 nodes; the 280 limit was written for the old terrain). P6B-06 counts the feedback VFX's spark cubes. |
+| D-46 | `test_valley_soak.gd` SOAK-08 (blocked, parried, dodged at least once each) is judged at real speed only (`-- x1` or `-- real`); at time x5 the counts are printed. |
 
 ### 0a.4 Gates, measured
 
