@@ -1,0 +1,216 @@
+class_name TownNav
+extends RefCounted
+## Walking routes for town and road people on the valley heightfield (AI spec 1.2: the valley has no VoxelNav, so
+## agents steer over the ground between anchors). Obstacles are the oriented collision boxes the town builder already
+## made for its buildings, stalls and well, read at run time, so a route follows whatever the World track builds.
+## A route is a short visibility-graph path round the corners of those boxes.
+
+const INFLATE_M := 0.55        # keep a body's half width off every wall
+const CORNER_M := 0.95         # route corners stand this far out from a box corner
+const MAX_BOX_HALF_M := 40.0
+const MAX_NODES_EXPANDED := 400
+
+var boxes: Array[Dictionary] = []     # {c: Vector2, hx, hz, ax: Vector2 (local +x in world), az: Vector2}
+var _corners: PackedVector2Array = PackedVector2Array()
+
+
+## Reads every box collision shape under `body` (the town's static architecture body).
+func build_from_body(body: Node) -> int:
+	boxes.clear()
+	_corners.clear()
+	if body == null or not is_instance_valid(body):
+		return 0
+	for c: Node in body.get_children():
+		var cs := c as CollisionShape3D
+		if cs == null or cs.disabled or not (cs.shape is BoxShape3D):
+			continue
+		var sz := (cs.shape as BoxShape3D).size
+		var xf := cs.global_transform if cs.is_inside_tree() else cs.transform
+		add_box(Vector2(xf.origin.x, xf.origin.z), sz.x * 0.5, sz.z * 0.5,
+			Vector2(xf.basis.x.x, xf.basis.x.z), Vector2(xf.basis.z.x, xf.basis.z.z))
+	return boxes.size()
+
+
+func add_box(center: Vector2, hx: float, hz: float, axis_x: Vector2, axis_z: Vector2) -> void:
+	if hx > MAX_BOX_HALF_M or hz > MAX_BOX_HALF_M or hx <= 0.01 or hz <= 0.01:
+		return
+	var ax := axis_x.normalized() if axis_x.length_squared() > 1e-6 else Vector2(1, 0)
+	var az := axis_z.normalized() if axis_z.length_squared() > 1e-6 else Vector2(0, 1)
+	boxes.append({"c": center, "hx": hx, "hz": hz, "ax": ax, "az": az})
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			_corners.append(center + ax * sx * (hx + CORNER_M) + az * sz * (hz + CORNER_M))
+
+
+func add_circle(center: Vector2, radius: float) -> void:
+	add_box(center, radius, radius, Vector2(1, 0), Vector2(0, 1))
+
+
+static func _local(b: Dictionary, p: Vector2) -> Vector2:
+	var d := p - (b["c"] as Vector2)
+	return Vector2(d.dot(b["ax"] as Vector2), d.dot(b["az"] as Vector2))
+
+
+func box_index_at(p: Vector2, inflate: float = INFLATE_M) -> int:
+	for i in boxes.size():
+		var b: Dictionary = boxes[i]
+		var l := _local(b, p)
+		if absf(l.x) < float(b["hx"]) + inflate and absf(l.y) < float(b["hz"]) + inflate:
+			return i
+	return -1
+
+
+## The nearest point just outside box `i` from `p` (the side a body would step out through).
+func exit_point(i: int, p: Vector2) -> Vector2:
+	var b: Dictionary = boxes[i]
+	var l := _local(b, p)
+	var ex := float(b["hx"]) + CORNER_M
+	var ez := float(b["hz"]) + CORNER_M
+	var dx := ex - absf(l.x)
+	var dz := ez - absf(l.y)
+	if dx < dz:
+		l.x = ex * (1.0 if l.x >= 0.0 else -1.0)
+	else:
+		l.y = ez * (1.0 if l.y >= 0.0 else -1.0)
+	return (b["c"] as Vector2) + (b["ax"] as Vector2) * l.x + (b["az"] as Vector2) * l.y
+
+
+static func _seg_hits_box(b: Dictionary, a: Vector2, c: Vector2, inflate: float) -> bool:
+	var la := _local(b, a)
+	var lc := _local(b, c)
+	var hx := float(b["hx"]) + inflate
+	var hz := float(b["hz"]) + inflate
+	var d := lc - la
+	var t0 := 0.0
+	var t1 := 1.0
+	for axis in 2:
+		var o := la.x if axis == 0 else la.y
+		var dd := d.x if axis == 0 else d.y
+		var h := hx if axis == 0 else hz
+		if absf(dd) < 1e-7:
+			if absf(o) >= h:
+				return false
+		else:
+			var ta := (-h - o) / dd
+			var tb := (h - o) / dd
+			if ta > tb:
+				var tmp := ta
+				ta = tb
+				tb = tmp
+			t0 = maxf(t0, ta)
+			t1 = minf(t1, tb)
+			if t0 >= t1:
+				return false
+	return true
+
+
+func is_clear(a: Vector2, c: Vector2, ignore_a: int = -1, ignore_b: int = -1) -> bool:
+	for i in boxes.size():
+		if i == ignore_a or i == ignore_b:
+			continue
+		if _seg_hits_box(boxes[i], a, c, INFLATE_M):
+			return false
+	return true
+
+
+## Waypoints from `from` to `to` (the last one is `to`). Always returns at least [to]: if no route is found the walker
+## goes straight, which is what the valley did before.
+func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var start := from
+	var goal := to
+	var pre := PackedVector2Array()
+	var post := PackedVector2Array()
+	var bi := box_index_at(from)
+	if bi >= 0:
+		start = exit_point(bi, from)
+		pre.append(start)
+	var gi := box_index_at(to)
+	if gi >= 0:
+		goal = exit_point(gi, to)
+		post.append(to)
+	if is_clear(start, goal):
+		out.append_array(pre)
+		out.append(goal)
+		out.append_array(post)
+		return _dedupe(out)
+
+	# A* over the box corners that are themselves in the open.
+	var nodes := PackedVector2Array([start, goal])
+	for c: Vector2 in _corners:
+		if box_index_at(c) < 0:
+			nodes.append(c)
+	var n := nodes.size()
+	var g := PackedFloat32Array()
+	g.resize(n)
+	g.fill(INF)
+	var came := PackedInt32Array()
+	came.resize(n)
+	came.fill(-1)
+	var closed := PackedByteArray()
+	closed.resize(n)
+	g[0] = 0.0
+	var open: Array[int] = [0]
+	var expanded := 0
+	var found := false
+	while not open.is_empty() and expanded < MAX_NODES_EXPANDED:
+		var best_k := 0
+		var best_f := INF
+		for k in open.size():
+			var idx := open[k]
+			var fcost := g[idx] + nodes[idx].distance_to(goal)
+			if fcost < best_f:
+				best_f = fcost
+				best_k = k
+		var cur := open[best_k]
+		open.remove_at(best_k)
+		if cur == 1:
+			found = true
+			break
+		if closed[cur] == 1:
+			continue
+		closed[cur] = 1
+		expanded += 1
+		for j in n:
+			if closed[j] == 1 or j == cur:
+				continue
+			var step := nodes[cur].distance_to(nodes[j])
+			var ng := g[cur] + step
+			if ng >= g[j]:
+				continue
+			if not is_clear(nodes[cur], nodes[j]):
+				continue
+			g[j] = ng
+			came[j] = cur
+			open.append(j)
+	out.append_array(pre)
+	if found:
+		var chain: Array[int] = []
+		var at := 1
+		while at > 0:
+			chain.append(at)
+			at = came[at]
+		chain.reverse()
+		for idx: int in chain:
+			out.append(nodes[idx])
+	else:
+		out.append(goal)
+	out.append_array(post)
+	return _dedupe(out)
+
+
+static func _dedupe(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in pts:
+		if out.is_empty() or out[out.size() - 1].distance_to(p) > 0.05:
+			out.append(p)
+	return out
+
+
+static func path_length(from: Vector2, pts: PackedVector2Array) -> float:
+	var total := 0.0
+	var prev := from
+	for p: Vector2 in pts:
+		total += prev.distance_to(p)
+		prev = p
+	return total

@@ -1,0 +1,53 @@
+class_name AiData
+extends RefCounted
+## Loads the AI design data in data/ai/*.json (through DataRoot, so an exported build reads the folder beside the exe).
+## One parse per file per run; every reader gets the same Dictionary and must treat it as read-only.
+
+static var _cache: Dictionary = {}
+
+
+static func load_doc(id: String) -> Dictionary:
+	if _cache.has(id):
+		return _cache[id] as Dictionary
+	var path := DataRoot.dir().path_join("ai").path_join(id + ".json")
+	var doc: Dictionary = {}
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f != null:
+		var parsed: Variant = JSON.parse_string(f.get_as_text())
+		f.close()
+		if parsed is Dictionary:
+			doc = parsed as Dictionary
+	if doc.is_empty():
+		push_error("AiData: cannot read %s" % path)
+	_cache[id] = doc
+	return doc
+
+
+static func clear_cache() -> void:
+	_cache.clear()
+
+
+## "HH:MM" -> minute of day.
+static func parse_hm(s: String) -> int:
+	var p := s.split(":")
+	if p.size() != 2:
+		return 0
+	return posmod(int(p[0]) * 60 + int(p[1]), 1440)
+
+
+## [start, end) on a 24-hour clock; a window may wrap past midnight.
+static func in_window(minute: int, start: int, end: int) -> bool:
+	if start <= end:
+		return minute >= start and minute < end
+	return minute >= start or minute < end
+
+
+static func v2(a: Variant, fallback := Vector2.ZERO) -> Vector2:
+	if a is Array and (a as Array).size() >= 2:
+		return Vector2(float(a[0]), float(a[1]))
+	return fallback
+
+
+## A stable 63-bit id for a string key (RealmRng entity ids).
+static func key_id(key: String) -> int:
+	return RealmRng.hash_string(key) & 0x7FFFFFFFFFFFFFFF

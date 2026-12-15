@@ -1,8 +1,8 @@
 {
   "schema": "realm-ai/1",
   "id": "belorgard_residents",
-  "version": 1,
-  "doc": "Belorgard's scheduled cast (AI_BEHAVIOR_AUDIT_SPEC sections 2.3-2.4). game/ai/resident_schedule_table.gd wraps NpcBrain.evaluate_base_routine (npc_brain.gd:343) and maps each brain state and brain zone to a Belorgard zone and activity with zone_map; a resident's overrides replace the brain's answer inside their window, for the spec rows the brain does not produce. spec_samples are the spec's 06:00 / 12:00 / 18:00 / 00:00 table, which the acceptance test checks on an ordinary (non-market) day. Override windows are inferred around the spec's sample times. Check with tools/ai_schedules/schedules.py. Not read by game code yet.",
+  "version": 2,
+  "doc": "Belorgard's scheduled cast (AI_BEHAVIOR_AUDIT_SPEC sections 2.3-2.4). game/ai/resident_schedule_table.gd wraps NpcBrain.evaluate_base_routine (npc_brain.gd:343) and maps each brain state and brain zone to a Belorgard zone and activity with zone_map; a resident's overrides replace the brain's answer inside their window, for the spec rows the brain does not produce. spec_samples are the spec's 06:00 / 12:00 / 18:00 / 00:00 table, which the acceptance test checks on an ordinary (non-market) day. Override windows are inferred around the spec's sample times. Check with tools/ai_schedules/schedules.py. Read by game/ai/resident_schedule_table.gd; `home` names a door record of the town, `look` feeds NpcAssembler, `speaker` is the name a caption shows, `name_pool` names generated people.",
   "seated_activities": [
     "seated_drinking",
     "bench_sitting",
@@ -170,7 +170,15 @@
           "text": "asleep"
         }
       },
-      "overrides": []
+      "overrides": [],
+      "home": "cottage_n",
+      "look": {
+        "role": "smith",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Orin Forge"
     },
     {
       "key": "marta_quillfeather",
@@ -223,7 +231,15 @@
           "why": "Spec samples her at the bar at 00:00 but also says she closes and sleeps at 23:30; this keeps the 00:00 sample. The lead should pick one.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "sunken_flagon_tavern",
+      "look": {
+        "role": "innkeeper",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Marta Quillfeather"
     },
     {
       "key": "maelis_coin",
@@ -268,7 +284,15 @@
           "why": "Spec 18:00 has her closing the stall; NpcBrain sends merchants to the tavern at 18:00.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_n",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Maelis Coin"
     },
     {
       "key": "vela_loom",
@@ -304,7 +328,15 @@
           "text": "asleep"
         }
       },
-      "overrides": []
+      "overrides": [],
+      "home": "cottage_n",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Vela Loom"
     },
     {
       "key": "dain_copper",
@@ -341,7 +373,15 @@
           "text": "asleep"
         }
       },
-      "overrides": []
+      "overrides": [],
+      "home": "cottage_s",
+      "look": {
+        "role": "merchant",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Dain Copper"
     },
     {
       "key": "tessa_road",
@@ -394,7 +434,15 @@
           "why": "Spec 12:00 checking a caravan in.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_s",
+      "look": {
+        "role": "merchant",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Tessa Road"
     },
     {
       "key": "wendel_marsh",
@@ -431,7 +479,15 @@
           "text": "asleep"
         }
       },
-      "overrides": []
+      "overrides": [],
+      "home": "cottage_nw",
+      "look": {
+        "role": "farmer",
+        "sex": "m",
+        "age_band": "elder",
+        "wealth": "common"
+      },
+      "speaker": "Wendel Marsh"
     },
     {
       "key": "harl_tenpenny",
@@ -485,7 +541,15 @@
           "why": "Spec 12:00: on the east road with his cart (road traffic, spec section 3).",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "merchant",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Harl Tenpenny"
     },
     {
       "key": "odile_vane",
@@ -530,7 +594,15 @@
           "why": "Spec 12:00 almsgiving at a market bench; NpcBrain keeps priests at the chapel except on market days.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "priest",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Odile Vane"
     },
     {
       "key": "ser_aldric",
@@ -592,7 +664,15 @@
           "why": "Spec 18:00 seated on the well bench.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "noble",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "wealthy"
+      },
+      "speaker": "Ser Aldric"
     },
     {
       "key": "torwald_reed",
@@ -646,7 +726,15 @@
           "why": "Spec 18:00; NpcBrain's day watch patrols until 19:30.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Torwald Reed"
     },
     {
       "key": "garren_pike",
@@ -692,7 +780,15 @@
           "why": "Spec 18:00 handover to the night watch.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Garren Pike"
     },
     {
       "key": "lyra_fenwick",
@@ -746,7 +842,15 @@
           "why": "Spec 18:00.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "speaker": "Lyra Fenwick"
     },
     {
       "key": "night_watch",
@@ -802,7 +906,21 @@
           "why": "Spec 18:00.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_ne",
+      "look": {
+        "role": "guard",
+        "sex": "m",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Watchman Bram Holt",
+        "Watchman Osric Thorn",
+        "Watchman Hale Dunmore",
+        "Watchman Jory Wick"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     },
     {
       "key": "rowan_ash",
@@ -848,7 +966,15 @@
           "why": "Spec 12:00 clerk tallying sacks; NpcBrain's noble browses the market.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_n",
+      "look": {
+        "role": "official",
+        "sex": "m",
+        "age_band": "youth",
+        "wealth": "common"
+      },
+      "speaker": "Rowan Ash"
     },
     {
       "key": "edyth_barrow",
@@ -910,7 +1036,15 @@
           "why": "Spec 18:00 seated at her door; NpcBrain's priest prays. The healer variant may want its own brain role.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_nw",
+      "look": {
+        "role": "healer",
+        "sex": "f",
+        "age_band": "elder",
+        "wealth": "common"
+      },
+      "speaker": "Edyth Barrow"
     },
     {
       "key": "baker",
@@ -965,7 +1099,20 @@
           "why": "Spec 18:00 at home; NpcBrain sends the baker to the market.",
           "inferred_window": true
         }
-      ]
+      ],
+      "home": "cottage_s",
+      "look": {
+        "role": "baker",
+        "sex": "f",
+        "age_band": "adult",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Goodwife Hilde Crumb",
+        "Goodwife Annis Oatley",
+        "Goodwife Berta Rye"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     },
     {
       "key": "children",
@@ -1004,7 +1151,21 @@
           "text": "asleep"
         }
       },
-      "overrides": []
+      "overrides": [],
+      "home": "cottage_nw",
+      "look": {
+        "role": "commoner",
+        "sex": "m",
+        "age_band": "child",
+        "wealth": "common"
+      },
+      "name_pool": [
+        "Pip Marsh",
+        "Wren Marsh",
+        "Tam Barrow",
+        "Nell Barrow"
+      ],
+      "name_pool_doc": "one name per generated person, drawn without repeats through RealmRng STREAM_GEN_NAME (world seed, resident key); a caption never shows the row's placeholder name"
     }
   ]
 }
