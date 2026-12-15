@@ -2,7 +2,7 @@
 """Generates the RealmGDX UI texture art (docs/UI_GODOT_AUDIT_SPEC.md 2.3 and 2.4).
 
     python -I -B tools/ui_art/gen_ui_art.py            # writes game/ui/textures/** and ui_art.json
-    python -I -B tools/ui_art/gen_ui_art.py --check    # regenerates in memory, fails if a PNG differs
+    python -I -B tools/ui_art/gen_ui_art.py --check    # regenerates in memory, fails if a PNG's pixels differ
 
 Four realm materials, drawn as art and cut as nine-slices (never a flat box with a border):
   hud_iron    dark forged iron for the HUD: crest, enamel bars with spear points, diamond sockets, blade compass,
@@ -1852,6 +1852,25 @@ def png_bytes(img: Image.Image) -> bytes:
     return buf.getvalue()
 
 
+def _same_pixels(on_disk: bytes, fresh: bytes) -> bool:
+    """True when two PNG files decode to the same size, mode and pixels.
+
+    The check compares pixels, not file bytes: zlib and Pillow versions compress the same pixels to different
+    bytes, so a byte compare reported 103 of 123 textures as changed on a PC whose textures were pixel-identical
+    to the ones generated in the cloud."""
+    if on_disk == fresh:
+        return True
+    import io
+    try:
+        a = Image.open(io.BytesIO(on_disk))
+        b = Image.open(io.BytesIO(fresh))
+        a.load()
+        b.load()
+    except Exception:
+        return False
+    return a.size == b.size and a.mode == b.mode and a.tobytes() == b.tobytes()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="fail if a checked-in PNG or ui_art.json differs")
@@ -1864,7 +1883,7 @@ def main(argv=None) -> int:
         path = os.path.join(a.out, name + ".png")
         data = png_bytes(img)
         if a.check:
-            if not os.path.exists(path) or open(path, "rb").read() != data:
+            if not os.path.exists(path) or not _same_pixels(open(path, "rb").read(), data):
                 print("DIFFERS: " + name)
                 bad += 1
         else:
