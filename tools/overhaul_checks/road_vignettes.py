@@ -4,9 +4,10 @@
 Input is a world layout: road centre lines plus vignette sites (anything a traveller would stop and look
 at: shrine, milestone, ruin, camp, bridge, mill ...), each with a type.
   - Static (default, runs anywhere): read from the road_defs, landmarks and combat_anchors literals in
-    game/scenes/valley/valley_landscape_builder.gd, with the same Catmull-Rom sampling the game uses.
-    Runtime-placed props (waystones, activity stations, road encounters) are not literals, so the static
-    layout undercounts them; use the probe layout for the full picture.
+    game/scenes/valley/valley_landscape_builder.gd, with the same Catmull-Rom sampling the game uses, plus the
+    world grammar's seeded plan (config static_plan, docs/world-grammar/valley_plan_seed1.json: the placed
+    roadside vignettes the game builds at those exact positions). Other runtime props (waystones, activity
+    stations, road encounters) are not counted; use the probe layout for the full picture.
   - Probe (`--layout file.json`): written on the PC by game/tests/overhaul_checks/world_layout_probe.gd
     from the built world. Schema: {"roads": [{"id", "points": [[x, z], ...]}],
                                    "vignettes": [{"id", "type", "x", "z"}], "exclude_circles": [...]}.
@@ -114,7 +115,20 @@ def extract_static(root: str, cfg: dict) -> dict:
             p = _xz(cm.group(1), consts) if cm else None
             if p:
                 vignettes.append({"id": m.group(1), "type": m.group(1), "x": p[0], "z": p[1], "from": "combat_anchors"})
-    return {"source": "static:" + rc["static_source"], "roads": roads, "vignettes": vignettes,
+    # The world grammar's seeded plan: the game reproduces it exactly (test_world_grammar WG-13/WG-14 compare the
+    # live planner with this file) and the site plan builds every placement at the planner's position, so its
+    # placed list is the roadside vignettes the static tables alone miss.
+    plan_rel = rc.get("static_plan", "")
+    plan_path = os.path.join(root, plan_rel) if plan_rel else ""
+    sources = [rc["static_source"]]
+    if plan_path and os.path.isfile(plan_path):
+        with open(plan_path, encoding="utf-8") as f:
+            plan = json.load(f)
+        for pl in plan.get("placed", []):
+            vignettes.append({"id": str(pl["id"]), "type": str(pl["type"]), "x": float(pl["x"]), "z": float(pl["z"]),
+                              "from": "plan"})
+        sources.append(plan_rel)
+    return {"source": "static:" + "+".join(sources), "roads": roads, "vignettes": vignettes,
             "exclude_circles": rc["exclude_circles"]}
 
 
@@ -263,8 +277,8 @@ def evaluate(layout: dict, cfg: dict) -> oc.CheckResult:
         limits={"min_gap_m": lo, "min_gap_near_m": lo_near, "near_settlement_m": near_m, "max_gap_m": hi, "repeat_m": rep, "corridor_m": corridor, "merge_m": merge_m},
         findings=findings,
         source=layout.get("source", "layout"),
-        notes=(["static layout: runtime-placed props (waystones, stations, road encounters) are not counted; "
-                "run world_layout_probe.gd on the PC for the full layout"]
+        notes=(["static layout: literal tables plus the world grammar's seeded plan; other runtime props (waystones, "
+                "stations, road encounters) are not counted; world_layout_probe.gd (headless) gives the full layout"]
                if str(layout.get("source", "")).startswith("static:") else []),
     )
 

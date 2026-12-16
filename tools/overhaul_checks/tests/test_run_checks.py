@@ -8,7 +8,16 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _overhaul_load import config, load, write  # noqa: E402
 
+import pytest  # noqa: E402
+
 rc = load("run_checks")
+
+
+@pytest.fixture(autouse=True)
+def _no_probe_dir_from_the_shell(monkeypatch):
+    # run_checks reads OVERHAUL_PROBE_DIR as its --probe-dir default. These tests build their own repos and
+    # probe dirs; a probe dir exported for the real gate run (overhaul_checks_ci.sh) must not leak into them.
+    monkeypatch.delenv("OVERHAUL_PROBE_DIR", raising=False)
 
 
 def clean_repo(tmp_path):

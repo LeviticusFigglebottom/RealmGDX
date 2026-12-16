@@ -34,6 +34,7 @@ const int M_MUD = 16;
 const int M_YARD = 17;
 const int M_COBBLE_Z = 19;
 const int M_KERB = 20;
+const int M_WET = 21;
 
 float h1(float n) {
 	return fract(sin(n * 91.3458) * 47453.5453);
@@ -173,10 +174,14 @@ void fragment() {
 			vec3 d = mix(alb * 0.92, alb * 1.14, a);
 			d = mix(d, alb * 0.76, b * (1.0 - a));
 			alb = mix(alb, d, fade);
-		} else if (mat == M_ROCK) {
+		} else if (mat == M_ROCK || mat == M_WET) {
 			// Bedding: slabs with fine cracks.
 			vec3 s = slabs(v, vec2(14.0, 9.0));
 			alb = mix(alb, mix(alb * (1.0 + s.y * 0.05), alb * 0.70, s.x), fade);
+			if (mat == M_WET) {
+				rough = 0.42;                // spray-wet: a dull sheen
+				spec = 0.38;
+			}
 		} else if (mat == M_SAND || mat == M_SILT) {
 			float ripple = mod(floor((v.x + floor(vnoise(v * 0.05) * 6.0)) / 3.0), 2.0);
 			alb = mix(alb, alb * (0.96 + 0.07 * ripple), fade);
