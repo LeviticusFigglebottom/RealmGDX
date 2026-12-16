@@ -84,6 +84,7 @@
       }
     ],
     "static_source": "game/scenes/valley/valley_landscape_builder.gd",
+    "static_plan": "docs/world-grammar/valley_plan_seed1.json",
     "catmull_rom_segs": 8,
     "ignore_vignette_types": [
       "village_center",
