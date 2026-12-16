@@ -110,6 +110,12 @@ func _run() -> void:
 	for _i in 20:
 		lv._process(0.1)
 	u.check(true, "the presenter ticks (barks, the watch, proclamations) without error")
+	# ---- ws6b: the valley's spells feed this presenter, and the spell HUD sits on the HUD orchestrator ----
+	var sp: ValleySpellCaster = lv._valley_spells()
+	u.check(sp.deed_sink.is_valid() and sp.deed_sink.get_object() == lv.deeds_presenter and sp.deed_sink.get_method() == &"on_matter_deed",
+		"ws6b: the valley's spell caster sends its matter deeds to ws5's presenter (on_matter_deed)", sp.deed_sink)
+	u.check(sp.async_step and lv.spell_hud != null and lv.spell_hud.get_parent() == lv.hud_orchestrator.hud_root and lv.spell_hud.caster == sp,
+		"ws6b: the matter steps on a worker, and the spell HUD is on the HUD orchestrator bound to the caster", lv.spell_hud)
 	# ---- teardown ----
 	lv.prepare_for_teardown()
 	root.remove_child(lv)

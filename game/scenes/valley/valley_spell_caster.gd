@@ -759,7 +759,8 @@ func _on_deed(site: ValleyMatterSite, d: Dictionary) -> void:
 		var sd: Dictionary = sunk if sunk is Dictionary else {}
 		if String(sd.get("chronicle", "")) != "":
 			rec["chronicle"] = {"ok": bool(sd.get("chronicle_ok", false)), "action": "DEED_BURN_BUILDING", "via": "deed_sink",
-				"deed": String(sd.get("chronicle", "")), "result": sd.get("chronicle_result", {}), "site": site.site_id}
+				"deed": String(sd.get("chronicle", "")), "tick": int((sd.get("chronicle_result", {}) as Dictionary).get("tick", 0)),
+				"site": site.site_id}
 			chronicle_log.append(rec["chronicle"])
 		else:
 			rec["chronicle"] = _submit_burn(ps, site, rec)
