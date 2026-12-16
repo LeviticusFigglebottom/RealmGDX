@@ -63,6 +63,11 @@ var last_voxel_state_summary: Dictionary = {}
 ## wizard_state_hash, adopted_wizard_chronicle}. Empty for quick launches and old saves. Saved in TRVL as `journey`.
 var journey: Dictionary = {}
 
+## WS5 (docs/slice/ws5-deeds/README.md): Belorgard's people and the deed path (crime, witnesses, rumours, the watch),
+## and the notice board's quest loop (QuestDirector + SituationDensityDirector/M5BeatEngine). Both follow sync_all.
+var deeds: ValleyDeeds = null
+var quest_board: ValleyQuestBoard = null
+
 var _valley_adapter: _ValleyStateSaveAdapter
 var _econ_adapter: _EconSaveAdapter
 
@@ -463,6 +468,8 @@ func boot(opts: Dictionary = {}) -> Dictionary:
 		req_setl = int((setls[0] as Dictionary)["id"]) if not setls.is_empty() else ((3 << 56) | 1)
 
 	active_settlement_id = req_setl
+	deeds = ValleyDeeds.new(self)
+	quest_board = ValleyQuestBoard.new(self)
 	structure_states.clear()
 	deed_history.clear()
 	slot_locations.clear()
@@ -667,6 +674,10 @@ func sync_all() -> Dictionary:
 	valley_map.sync_from_chronicle(chronicle, structure_states)
 	var q_sync := quest_director.sync(chronicle, quest_log, 0)
 	_sync_market_prices_from_chronicle(active_settlement_id)
+	if quest_board != null:
+		quest_board.on_sync(q_sync)
+	if deeds != null:
+		deeds.sync()
 	return q_sync
 
 
