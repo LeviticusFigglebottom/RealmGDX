@@ -737,6 +737,7 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 		root.add_child(mi)
 		var twin := ShadowProxyT.sway_twin(m, _mat_voxel)
 		if twin != null:
+			twin.layers = LightCasterSetsT.AREA_LAYER   # the pooled omnis cast their own sway (light_caster_sets.gd)
 			root.add_child(twin)
 	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
 	# it is built even without collision.
@@ -780,6 +781,7 @@ func _build_shadow_soups(root: Node3D, sz: Vector3i, cols: Array[Rect2i], faces:
 	for c: Rect2i in cols:
 		boxes.append(AABB((Vector3(c.position.x, 0, c.position.y) + off) * sc, Vector3(c.size.x, sz.y, c.size.y) * sc))
 	light_caster_sets = LightCasterSetsT.new().setup(lights, boxes, faces, self)
+	light_caster_sets.call(&"set_sway_source", builder.volume, sc, off, _mat_voxel)
 	root.add_child(light_caster_sets)
 
 

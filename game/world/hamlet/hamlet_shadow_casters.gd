@@ -6,7 +6,7 @@ extends Node
 ## RADIUS + HYST and while it is still among the nearest NEAREST + 2, so a shadow does not flicker at the edge.
 ## Re-evaluated EVERY_S; nothing else about a resident changes.
 
-const NEAREST := 8
+const NEAREST := 5                 # as the valley (ai/valley_residents.gd SHADOW_CASTERS)
 const RADIUS := 32.0
 const HYST := 6.0
 const EVERY_S := 0.25

@@ -1531,7 +1531,7 @@ func _build_3d_sanctuary_props() -> void:
 	_build_alchemy_bench(_station_positions["alchemy_bench"] as Vector3)
 	_build_sanctified_font(_station_positions["sanctified_font"] as Vector3)
 	_build_crypt_lectern(_station_positions["crypt_lectern"] as Vector3)
-	PropBakerT.bake_owned(_world_root, self, true, true)   # WS9: one mesh per moving part; WS9b: + per held material
+	PropBakerT.bake_owned(_world_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
 
 
 func _build_alchemy_bench(world_pos: Vector3) -> void:

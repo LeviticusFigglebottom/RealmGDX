@@ -16,9 +16,9 @@ const S := 1.0 / 16.0
 const CHUNK := 64
 ## Visual mesh tiles (voxels). WS9: 64-vox (4 m) tiles made ~570 meshes, each drawn once per pass and once per
 ## shadow split (~3,650 of the hamlet's ~5,800 draw calls); 256-vox (16 m) tiles are 16x fewer. Collision keeps CHUNK.
-## WS9b: 512-vox (32 m) tiles, which no longer cast (world/shadow_proxy.gd): each one's sway twin is drawn once per
+## WS9b: 1024-vox (64 m) tiles, which no longer cast (world/shadow_proxy.gd): each one's sway twin is drawn once per
 ## sun split, so fewer, larger tiles. The solid voxels cast through SHADOW_AREA soups made from the collision chunks.
-const VIS_CHUNK := 512
+const VIS_CHUNK := 1024
 ## Solid-voxel shadow casters (voxels a side): the collision chunks' greedy face soup merged per area (~550k
 ## position-only triangles for the whole hamlet against 11.7M visual ones), each drawn once per sun split.
 const SHADOW_AREA := 1024

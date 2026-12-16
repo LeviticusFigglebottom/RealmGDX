@@ -1828,7 +1828,7 @@ func _build_3d_world_props() -> void:
 		_build_single_trap(tid, _trap_positions[tid] as Vector3)
 
 	_build_vault_warden(_warden_position)
-	PropBakerT.bake_owned(_world_root, self, true, true)   # WS9: one mesh per moving part; WS9b: + per held material
+	PropBakerT.bake_owned(_world_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
 
 
 func _build_single_brazier(brazier_id: String, world_pos: Vector3) -> void:

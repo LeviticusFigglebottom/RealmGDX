@@ -15,3 +15,10 @@ func _case() -> void:
 		"geometry": 470, "materials": 15, "unmerged_box_leaves": 10, "min_baked_parts": 275,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
 	}
+
+
+## In play: the middle of the taproom floor (between the hearth wall and the bar), standing, facing the hearth.
+func _in_play_eye(s: Node) -> Array:
+	var mid := Vector3(float(DungeonInn.LO.x + DungeonInn.BAR_X0) * 0.5, float(DungeonInn.FY), float(DungeonInn.HEARTH_Z))
+	var p: Vector3 = s.call(&"vpos", mid)
+	return [p + Vector3(0, 1.6, 0), -PI * 0.5]

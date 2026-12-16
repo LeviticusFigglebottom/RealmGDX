@@ -83,6 +83,7 @@ func _run() -> void:
 		_mount_waypost(s)
 	await _focus(s)
 	await process_frame
+	_flush_async()
 	var c: Dictionary = _BreakdownT.census(s)
 	var eye := _eye()
 	var cam := Camera3D.new()
@@ -101,6 +102,10 @@ func _run() -> void:
 	print("WS9_PASSES %s main %d sun %d omni %d spot %d" % [scene_id, est["main"], est["sun"], est["omni"], est["spot"]])
 	for g: String in groups.slice(0, 15):
 		print("WS9_GROUP %s %6d  %s  (main/sun/omni/spot %s)" % [scene_id, int(bg[g]), g, str(bp.get(g, []))])
+	var by_main: Array = bp.keys()
+	by_main.sort_custom(func(a: String, b: String) -> bool: return int(bp[a][0]) > int(bp[b][0]))
+	for g: String in by_main.slice(0, 10):
+		print("WS9_MAIN %s %4d  %s" % [scene_id, int(bp[g][0]), g])
 	var worst := 0
 	for k in 8:
 		var y := yaw + TAU * float(k) / 8.0
@@ -156,6 +161,13 @@ func _run() -> void:
 	for _i in 3:
 		await process_frame
 	_finish()
+
+
+## Shadow casters built on workers (world/light_caster_sets.gd) finish before the census measures, so it counts
+## the steady state rather than a frame where a light still falls back to the area casters.
+func _flush_async() -> void:
+	for n: Node in get_nodes_in_group(&"ws9b_async_casters"):
+		n.call(&"flush_pending")
 
 
 ## The launcher's _mount_realm_travel_for_world: the route_perf rows travel through the launcher, so they draw it.

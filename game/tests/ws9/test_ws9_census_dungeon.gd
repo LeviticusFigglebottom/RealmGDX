@@ -15,3 +15,12 @@ func _case() -> void:
 		"geometry": 620, "materials": 65, "unmerged_box_leaves": 112, "min_baked_parts": 340,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
 	}
+
+
+## In play: the great hall under the daylight shaft (where its fights happen), standing, looking along the hall.
+func _in_play_eye(s: Node) -> Array:
+	var cfg: Object = s.call(&"_ensure_scene_config")
+	var b: Object = s.get("builder")
+	var sh: Vector3i = (b.get("anchors") as Dictionary).get("shaft", Vector3i(cfg.get("shaft_target").x, cfg.get("floor_y"), cfg.get("shaft_target").y))
+	var p: Vector3 = s.call(&"vpos", Vector3(float(sh.x) + 0.5, float(cfg.get("floor_y")), float(sh.z) + 0.5))
+	return [p + Vector3(0, 1.6, 0), 0.0]

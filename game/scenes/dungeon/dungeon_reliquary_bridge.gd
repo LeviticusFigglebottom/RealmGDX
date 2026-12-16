@@ -1070,7 +1070,7 @@ func _build_3d_altar() -> void:
 	_beacon_light.omni_range = 6.2
 	_beacon_light.shadow_enabled = false
 	_altar_root.add_child(_beacon_light)
-	PropBakerT.bake_owned(_altar_root, self, true, true)   # WS9: one mesh per moving part; WS9b: + per held material
+	PropBakerT.bake_owned(_altar_root, self, true, true, 0.15)   # WS9: one mesh per moving part; WS9b: + per held material; tiny parts cast none
 
 
 func _sync_3d_altar_from_engine() -> void:

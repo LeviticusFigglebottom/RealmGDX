@@ -53,7 +53,9 @@ static func bake(root: Node3D, keep: Array = [], flatten := false, cast_shadow_m
 ## may turn or hide it) and the boxes under it bake into its own mesh. Everything else under `root` is merged as
 ## bake() does.
 ## `merge_shared` (WS9b): also merge the parts drawn with a held material, per material (see _bake_shared).
-static func bake_owned(root: Node3D, holder: Object, flatten := true, merge_shared := false) -> Dictionary:
+## `small_shadow_radius` (WS9b): afterwards, a visible mesh under `root` smaller than this (bounding radius, m) casts
+## no shadow: gems, phials, glyphs, dart tips, coals; each was a draw call in every shadow face its light has.
+static func bake_owned(root: Node3D, holder: Object, flatten := true, merge_shared := false, small_shadow_radius := 0.0) -> Dictionary:
 	var keep_set := {}
 	var pivot_set := {}
 	var mats := {}
@@ -69,7 +71,25 @@ static func bake_owned(root: Node3D, holder: Object, flatten := true, merge_shar
 		var sh := _bake_shared(root, keep_set, pivot_set, flatten, mats)
 		st["shared_groups"] = sh["groups"]
 		st["shared_merged"] = sh["merged"]
+	if small_shadow_radius > 0.0:
+		st["small_shadows_off"] = small_shadows_off(root, small_shadow_radius)
 	return st
+
+
+## Turns the shadow off for every visible mesh under `root` whose bounding radius (in its own scale) is below
+## `radius` metres. Returns how many.
+static func small_shadows_off(root: Node3D, radius: float) -> int:
+	var n := 0
+	for c: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		if mi.mesh == null or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var sc := mi.global_basis.get_scale() if mi.is_inside_tree() else mi.basis.get_scale()
+		var box := mi.get_aabb()
+		if (box.size * sc).length() * 0.5 < radius:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			n += 1
+	return n
 
 
 ## WS9b: the leaves bake() leaves alone only because they draw with a material the script holds (it lights or
