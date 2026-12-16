@@ -330,7 +330,7 @@ func ensure_core_initialized() -> Dictionary:
 			if theme_registry != null and theme_registry.has_pack(active_theme_id):
 				theme_registry.switch_theme(active_theme_id)
 	return {
-		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 40 and input_binder.action_count() == 122,
+		"ok": prefs_store != null and input_binder != null and prefs_store.pref_count() == 40 and input_binder.action_count() == 126,
 		"slot": slot,
 		"action_count": input_binder.action_count() if input_binder != null else 0,
 		"pref_count": prefs_store.pref_count() if prefs_store != null else 0,
