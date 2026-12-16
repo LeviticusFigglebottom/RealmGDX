@@ -546,6 +546,9 @@ func _sync_card() -> void:
 	var l := line()
 	if l != null and l.has_slot(slot):
 		ov.call(&"set_quest_beat", slot, {} if bool(b.get("hidden", false)) else b)
+		# The valley starts with the arrival beats off the card (LivingValley._bind_hud_orchestrator); while the line
+		# owns the card it is shown, and it goes quiet again when the line ends.
+		ov.call(&"set_suppressed_reason", &"live_clean_start", not l.is_active(slot))
 
 
 func _wire_ui() -> void:

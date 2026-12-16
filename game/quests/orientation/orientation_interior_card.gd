@@ -1,0 +1,70 @@
+class_name OrientationInteriorCard
+extends Node
+## The orientation card inside an interior (the Sunken Flagon's inn scene, entered by its door): the valley's line is
+## read once from the realm-travel snapshot the launcher keeps (`active_journey.valley_snapshot`), and the current
+## step goes on the interior's orientation card instead of the five arrival beats. Read-only: the line moves in the
+## valley (the door's way back out counts Marta's welcome there). One-line hook: `OrientationInteriorCard.tick(self)`
+## in the interior's `_process`. Per local slot; no singletons.
+
+const NODE_NAME := "OrientationInteriorCard"
+const LineT := preload("res://quests/orientation/orientation_line.gd")
+
+var host: Node = null
+var beat: Dictionary = {}
+var _done := false
+
+
+static func tick(interior: Node) -> void:
+	var n := interior.get_node_or_null(NODE_NAME)
+	if n == null:
+		n = OrientationInteriorCard.new()
+		n.name = NODE_NAME
+		(n as OrientationInteriorCard).host = interior
+		interior.add_child(n)
+	(n as OrientationInteriorCard)._sync()
+
+
+func _sync() -> void:
+	if _done or host == null:
+		return
+	var orch: Variant = host.get(&"world_hud")
+	if orch == null or not is_instance_valid(orch) or (orch as Object).get(&"onboarding_overlay") == null:
+		return
+	_done = true
+	var launcher := FlagonDoor.launcher_of(host)
+	if launcher == null:
+		return
+	var aj: Variant = launcher.get(&"active_journey")
+	var snap: Dictionary = (aj as Dictionary).get("valley_snapshot", {}) if aj is Dictionary and (aj as Dictionary).get("valley_snapshot") is Dictionary else {}
+	var slot := int(host.get(&"local_slot")) if host.get(&"local_slot") != null else 0
+	var d := LineT.read_slot_from_save(String(snap.get("path", "")), slot)
+	if d.is_empty():
+		return
+	var l := LineT.new()
+	if not bool(l.from_dict(slot, d).get("ok", false)) or not l.is_active(slot):
+		return
+	l.set_card_hidden(slot, false)
+	beat = l.beat(slot, Callable(self, &"_resolve"))
+	if beat.is_empty():
+		return
+	if String(beat.get("step_id", "")) == "offer":
+		beat = l.beat(slot, Callable(self, &"_resolve")) if l.begin(slot) else beat
+	# Inside, the card only informs: both buttons put it away (the choices are made outside, or in the journal).
+	beat["next_label"] = "Hide"
+	beat["next_action"] = "hide"
+	beat["dismiss_label"] = "Hide"
+	beat["dismiss_action"] = "hide"
+	var ov: Object = (orch as Object).get(&"onboarding_overlay")
+	ov.call(&"set_quest_beat", slot, beat)
+	if ov.has_signal(&"quest_beat_action") and not ov.is_connected(&"quest_beat_action", _on_action):
+		ov.connect(&"quest_beat_action", _on_action)
+
+
+func _on_action(slot: int, _action: String) -> void:
+	var orch: Variant = host.get(&"world_hud") if host != null else null
+	if orch != null and is_instance_valid(orch):
+		((orch as Object).get(&"onboarding_overlay") as Object).call(&"set_quest_beat", slot, {})
+
+
+func _resolve(t: String) -> String:
+	return t.replace("{interact}", "E").replace("{move}", "WASD").replace("{open_journal}", "J")

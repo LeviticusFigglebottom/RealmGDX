@@ -714,3 +714,20 @@ func beat(slot: int, resolve: Callable = Callable()) -> Dictionary:
 		"step_index": int(_slots[slot]["step"]),
 		"step_count": step_count(),
 	}
+
+
+## The line's state for `slot` as saved in an envelope file (a save, or the valley's realm-travel snapshot), {} when
+## there is none. Interiors (the Sunken Flagon's inn scene) read it to put the current step on their card.
+static func read_slot_from_save(path: String, slot: int) -> Dictionary:
+	if path == "" or not FileAccess.file_exists(path):
+		return {}
+	var rec: Dictionary = SaveGame.load_file_with_recovery(path, "")
+	if not bool(rec.get("ok", false)):
+		return {}
+	var env: Dictionary = rec.get("envelope", {})
+	var plyr: Dictionary = (env.get("chunks_by_tag", {}) as Dictionary).get("PLYR", {})
+	var sec: Variant = (plyr.get("decoded_sections", {}) as Dictionary).get(str(slot), (plyr.get("decoded_sections", {}) as Dictionary).get(slot, {}))
+	if not (sec is Dictionary):
+		return {}
+	var d: Variant = (sec as Dictionary).get(SUB_NAME, {})
+	return (d as Dictionary).duplicate(true) if d is Dictionary else {}

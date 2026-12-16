@@ -378,6 +378,7 @@ folders) to a chunk.
 | `game/stealth/pickpocket.gd` | `BUBL/STLH` | world | stealth pickpocket state; crime records leave as Deeds |
 | `game/stealth/stealth_sim.gd` | `BUBL/STLH` | world | light, sound, and witness awareness state |
 | `game/quests/player_quest_log.gd` | `PLYR` | slot | per-slot quest journal, bookmarks, and rumours |
+| `game/quests/orientation/orientation_line.gd` | `PLYR` | slot | prod-quest: the orientation questline "The Road In" (subsystem `orientation`): per-slot step, counters, discipline flavour, steps done / set aside, rewards paid (coin total, item ids as hex), pins; canonical JSON, no `var_to_bytes`; `read_slot_from_save` reads it back from a save for the Flagon's interior card |
 | `game/quests/quest_director.gd` | `QDIR` | mixed | shared Chronicle situation-to-quest bindings |
 | `game/quests/m5_beat_engine.gd` | `QDIR` | mixed | multi-beat quest stage progression and resolutions |
 | `game/quests/density_director.gd` | `QDIR` | mixed | shared density director + per-slot pacing state |
