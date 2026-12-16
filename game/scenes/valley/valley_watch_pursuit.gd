@@ -1,0 +1,118 @@
+class_name ValleyWatchPursuit
+extends RefCounted
+## The watch comes for a wanted player (WS5b; docs/slice/ws5b/README.md). Belorgard's PersonStore gives one guard the
+## warrant for a crime (ValleyDeeds.arrest_goal); this walks that guard's drawn body (ValleyResidents) to the player
+## along the town's TownNav, at a purposeful stride, until they stand at speaking distance. ValleyDeedsPresenter
+## opens the arrest card when the guard is within GUARD_REACH_M (3 m), as before.
+## The guard's schedule is held while he walks (ValleyResidents.external_hold, the hook ws6's bucket crew uses); when
+## the warrant is closed (a fine paid, gone quietly) or the player is no longer wanted, the hold is released and the
+## guard is sent back to where his schedule had him. A player who is not wanted is never pursued.
+## Per player slot; one pursuer per slot (the guard named by the warrant).
+
+const STRIDE_MPS := 2.1          # a guard on an errand: brisker than the town's 1.44 m/s walk, not a run
+const STOP_M := 1.7              # where he stops, facing the player
+const REPATH_S := 1.0            # a new route at most once a second ...
+const REPATH_MOVE_M := 1.5       # ... and only when the player has moved this far from the last one's end
+
+var player_slot := 0
+var guard_key := ""              # the guard walking now ("" when nobody is)
+var eid := 0
+var path := PackedVector2Array()
+var path_i := 0
+var path_goal := Vector2.INF
+var repath_t := 0.0
+var walked_m := 0.0              # tests: how far he has walked this pursuit
+var arrived := false
+
+
+## One frame. `deeds` ValleyDeeds, `residents` ValleyResidents (or null), `player_pos` the slot's body (INF if none).
+## Returns {pursuing, guard_key, distance}.
+func tick(dt: float, deeds: Object, residents: Object, player_pos: Vector3) -> Dictionary:
+	var g: Dictionary = deeds.arrest_goal(player_slot) if deeds != null else {}
+	if g.is_empty() or residents == null or not is_instance_valid(residents) or player_pos == Vector3.INF:
+		release(residents)
+		return {"pursuing": false}
+	var key := String(g.get("guard_key", ""))
+	if key != guard_key:
+		release(residents)
+	var a: Object = residents.call(&"agent", key)
+	if a == null:
+		return {"pursuing": false}
+	if guard_key == "":
+		_take(residents, a, key)
+	var here := Vector2((a.pos as Vector3).x, (a.pos as Vector3).z)
+	var goal := Vector2(player_pos.x, player_pos.z)
+	var dist := here.distance_to(goal)
+	repath_t -= dt
+	if dist <= STOP_M:
+		arrived = true
+		a.speed_now = 0.0
+		a.yaw = atan2(goal.x - here.x, goal.y - here.y)
+		return {"pursuing": true, "guard_key": key, "distance": dist}
+	arrived = false
+	if path_i >= path.size() or (repath_t <= 0.0 and path_goal.distance_to(goal) > REPATH_MOVE_M):
+		var nav: Variant = residents.get(&"nav")
+		path = (nav as Object).call(&"find_path", here, goal) if nav != null else PackedVector2Array([goal])
+		if path.is_empty():
+			path = PackedVector2Array([goal])
+		path_i = 0
+		path_goal = goal
+		repath_t = REPATH_S
+	var step := STRIDE_MPS * dt
+	while step > 0.0 and path_i < path.size():
+		var wp := path[path_i]
+		var d := here.distance_to(wp)
+		if d <= step:
+			here = wp
+			step -= d
+			walked_m += d
+			path_i += 1
+		else:
+			var dir := (wp - here) / d
+			here += dir * step
+			walked_m += step
+			a.yaw = atan2(dir.x, dir.y)
+			step = 0.0
+		if here.distance_to(goal) <= STOP_M:
+			break
+	var places: Variant = residents.get(&"places")
+	a.pos = (places as Object).call(&"ground", here) if places != null else Vector3(here.x, (a.pos as Vector3).y, here.y)
+	a.speed_now = STRIDE_MPS
+	return {"pursuing": true, "guard_key": key, "distance": here.distance_to(goal)}
+
+
+func _take(residents: Object, a: Object, key: String) -> void:
+	guard_key = key
+	eid = int(a.eid)
+	(residents.get(&"external_hold") as Dictionary)[eid] = true
+	# Out of doors and on his feet: a seated or indoor guard gets up and comes out.
+	a.phase = ValleyResidents.PH_WALK
+	a.seated = false
+	a.pose_kind = &""
+	path = PackedVector2Array()
+	path_i = 0
+	path_goal = Vector2.INF
+	repath_t = 0.0
+	walked_m = 0.0
+	arrived = false
+
+
+## Lets the guard go back to his schedule (also when the warrant closes or the slot leaves).
+func release(residents: Object) -> void:
+	if guard_key == "":
+		return
+	if residents != null and is_instance_valid(residents):
+		(residents.get(&"external_hold") as Dictionary).erase(eid)
+		var a: Object = residents.call(&"agent", guard_key)
+		if a != null:
+			a.speed_now = 0.0
+			a.zone = ""                  # the schedule plans him again on its next pass (within a second)
+			residents.call(&"_route", a, a.target)
+	guard_key = ""
+	eid = 0
+	path = PackedVector2Array()
+	arrived = false
+
+
+func is_pursuing() -> bool:
+	return guard_key != ""

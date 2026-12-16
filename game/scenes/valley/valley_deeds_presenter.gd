@@ -7,7 +7,8 @@ extends Node
 ##     lift something while the keeper looks away). Each is a question on the shared interaction card.
 ##   - `on_combat_hit(hit)` (one line in LivingValley._on_combat_hit): a crag bandit falling is a Kill deed; the
 ##     captain's is the M4 deed.
-##   - `tick(dt)` : crime barks from the witnesses, the watch coming for a wanted player (the arrest card), and new
+##   - `tick(dt)` : crime barks from the witnesses, the watch coming for a wanted player (the guard walks to them,
+##     ValleyWatchPursuit, and the arrest card opens at 3 m), and new
 ##     proclamations announced as they are posted.
 ## Witnesses are the drawn residents (ValleyResidents agents) by facing cone, hearing and a physics ray.
 
@@ -30,11 +31,14 @@ var _announced_arrest := 0
 var _proclaimed_seen := 0
 var _last_proclaim_head := ""
 var _board_day := -1
+## WS5b: the guard holding this slot's warrant walks to the player (valley_watch_pursuit.gd).
+var pursuit := ValleyWatchPursuit.new()
 
 
 func bind(p_valley: Node, slot: int = 0) -> void:
 	valley = p_valley
 	player_slot = slot
+	pursuit.player_slot = slot
 
 
 func _session() -> Object:
@@ -320,6 +324,7 @@ func tick(dt: float) -> void:
 			var l: Dictionary = dl.barks.log.pop_front()
 			if String(l.get("kind", "")) == "crime":
 				_toast("%s: %s" % [dl.store.first_name(int(l.speaker)), String(l.text)])
+	pursuit.tick(dt, dl, _residents(), pos)
 	_tick_acc += dt
 	if _tick_acc < 0.5:
 		return
