@@ -52,7 +52,8 @@ static func bake(root: Node3D, keep: Array = [], flatten := false, cast_shadow_m
 ## material or mesh resource (the script may recolour, light or resize it), is left as it is; a held Node3D stays its own pivot (the script
 ## may turn or hide it) and the boxes under it bake into its own mesh. Everything else under `root` is merged as
 ## bake() does.
-static func bake_owned(root: Node3D, holder: Object, flatten := true) -> Dictionary:
+## `merge_shared` (WS9b): also merge the parts drawn with a held material, per material (see _bake_shared).
+static func bake_owned(root: Node3D, holder: Object, flatten := true, merge_shared := false) -> Dictionary:
 	var keep_set := {}
 	var pivot_set := {}
 	var mats := {}
@@ -63,7 +64,198 @@ static func bake_owned(root: Node3D, holder: Object, flatten := true) -> Diction
 			keep_set[o] = true
 		else:
 			pivot_set[o] = true
-	return _bake(root, keep_set, pivot_set, flatten, 0.0, 0.0, mats)
+	var st := _bake(root, keep_set, pivot_set, flatten, 0.0, 0.0, mats)
+	if merge_shared:
+		var sh := _bake_shared(root, keep_set, pivot_set, flatten, mats)
+		st["shared_groups"] = sh["groups"]
+		st["shared_merged"] = sh["merged"]
+	return st
+
+
+## WS9b: the leaves bake() leaves alone only because they draw with a material the script holds (it lights or
+## recolours them: a brazier's coals, a lamp's glass) are merged too, per pivot and per material: one mesh with
+## the parts' own geometry (normals, UVs, vertex colours as built) drawn with that SAME material object, so what the
+## script does to the material still shows on every part. Only opaque StandardMaterial3Ds that do not depend on the
+## object's own space (no billboard, triplanar, normal map, ...); a held mesh or node is still left as it is.
+static func _bake_shared(root: Node3D, keep_set: Dictionary, pivot_set: Dictionary, flatten: bool, held_mats: Dictionary) -> Dictionary:
+	var stats := {"groups": 0, "merged": 0}
+	if root == null or held_mats.is_empty():
+		return stats
+	var groups := {}       # key -> [pivot, material, Array of [leaf, xf]]
+	var order: Array[String] = []
+	var stack: Array = [[root, root, Transform3D.IDENTITY]]
+	while not stack.is_empty():
+		var e: Array = stack.pop_back()
+		var n: Node3D = e[0]
+		var pivot: Node3D = e[1]
+		var xf: Transform3D = e[2]
+		for c in n.get_children():
+			if keep_set.has(c) or not (c is Node3D):
+				continue
+			if c is MeshInstance3D:
+				var mi := c as MeshInstance3D
+				var m := _shared_material(mi, held_mats)
+				if m != null:
+					var k := "%d:%d:%d:%d:%d:%s" % [pivot.get_instance_id(), m.get_instance_id(), int(mi.cast_shadow), mi.layers,
+							int(mi.gi_mode), _format_key(mi.mesh)]
+					if not groups.has(k):
+						groups[k] = [pivot, m, []]
+						order.append(k)
+					(groups[k][2] as Array).append([mi, xf * mi.transform])
+				continue
+			if c is VisualInstance3D or c.get_script() != null:
+				continue
+			if flatten and (c as Node3D).visible and not (c as Node3D).top_level and not pivot_set.has(c):
+				stack.append([c, pivot, xf * (c as Node3D).transform])
+			else:
+				stack.append([c, c, Transform3D.IDENTITY])
+	for k: String in order:
+		var g: Array = groups[k]
+		var leaves: Array = g[2]
+		if leaves.size() < 2:
+			continue
+		var first: MeshInstance3D = leaves[0][0]
+		var shadow := first.cast_shadow
+		var layers := first.layers
+		var gi := first.gi_mode
+		var mi := _merge_shared(g[0], leaves, g[1])
+		if mi == null:
+			continue
+		mi.cast_shadow = shadow
+		mi.layers = layers
+		mi.gi_mode = gi
+		stats["groups"] = int(stats["groups"]) + 1
+		stats["merged"] = int(stats["merged"]) + leaves.size()
+	return stats
+
+
+## The one held material every surface of `mi` draws with, if `mi` may merge with others drawn with it; else null.
+static func _shared_material(mi: MeshInstance3D, held_mats: Dictionary) -> Material:
+	if mi.get_child_count() > 0 or mi.get_script() != null or mi.mesh == null or not mi.visible or mi.top_level:
+		return null
+	if mi.material_overlay != null or mi.transparency > 0.0 or mi.skin != null or not mi.skeleton.is_empty():
+		return null
+	if mi.visibility_range_begin > 0.0 or mi.visibility_range_end > 0.0 or held_mats.has(mi.mesh):
+		return null
+	if not (mi.mesh is PrimitiveMesh or mi.mesh is ArrayMesh) or mi.mesh.get_surface_count() != 1:
+		return null
+	if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).get_blend_shape_count() > 0:
+		return null
+	var m: Material = null
+	for s in mi.mesh.get_surface_count():
+		if mi.mesh is ArrayMesh and (mi.mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
+			return null
+		var ms := _mat_of(mi, s)
+		if ms == null or (m != null and ms != m):
+			return null
+		m = ms
+	if not held_mats.has(m) or not (m is StandardMaterial3D) or m.next_pass != null:
+		return null
+	var sm := m as StandardMaterial3D
+	if sm.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA or sm.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS:
+		return null   # sorted per object: merging would change their order
+	if sm.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or sm.uv1_triplanar or sm.uv2_triplanar or sm.grow:
+		return null
+	if sm.get_feature(BaseMaterial3D.FEATURE_NORMAL_MAPPING) or sm.get_feature(BaseMaterial3D.FEATURE_HEIGHT_MAPPING) \
+			or sm.get_feature(BaseMaterial3D.FEATURE_DETAIL) or sm.proximity_fade_enabled \
+			or sm.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED:
+		return null
+	if sm.get_flag(BaseMaterial3D.FLAG_USE_POINT_SIZE) or sm.get_flag(BaseMaterial3D.FLAG_FIXED_SIZE) \
+			or sm.get_flag(BaseMaterial3D.FLAG_PARTICLE_TRAILS_MODE):
+		return null
+	return m
+
+
+## Which attributes a mesh's surfaces carry (parts merge only with parts that carry the same).
+static func _format_key(mesh: Mesh) -> String:
+	var a := mesh.surface_get_arrays(0)
+	var k := ""
+	for i in [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
+		k += "1" if a[i] != null and a[i].size() > 0 else "0"
+	return k
+
+
+## Merges parts drawn with one shared material: positions, normals and tangents into `p`'s space, everything else as
+## built; the material is the parts' own. Frees the originals; meta "baked_parts" counts them.
+static func _merge_shared(p: Node3D, group: Array, mat: Material) -> MeshInstance3D:
+	var verts := PackedVector3Array()
+	var norms := PackedVector3Array()
+	var tans := PackedFloat32Array()
+	var cols := PackedColorArray()
+	var uvs := PackedVector2Array()
+	var uv2s := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var fk := _format_key((group[0][0] as MeshInstance3D).mesh)
+	for l: Array in group:
+		var mi: MeshInstance3D = l[0]
+		var xf: Transform3D = l[1]
+		var nb := xf.basis.inverse().transposed()
+		var flip := xf.basis.determinant() < 0.0
+		for s in mi.mesh.get_surface_count():
+			var arr := mi.mesh.surface_get_arrays(s)
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var base := verts.size()
+			for i in v.size():
+				verts.append(xf * v[i])
+			if fk[0] == "1":
+				for nv: Vector3 in (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array):
+					norms.append((nb * nv).normalized())
+			if fk[1] == "1":
+				var t: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT]
+				for i in t.size() / 4:
+					var tv := (xf.basis * Vector3(t[i * 4], t[i * 4 + 1], t[i * 4 + 2])).normalized()
+					tans.append_array([tv.x, tv.y, tv.z, t[i * 4 + 3] * (-1.0 if flip else 1.0)])
+			if fk[2] == "1":
+				cols.append_array(arr[Mesh.ARRAY_COLOR])
+			if fk[3] == "1":
+				uvs.append_array(arr[Mesh.ARRAY_TEX_UV])
+			if fk[4] == "1":
+				uv2s.append_array(arr[Mesh.ARRAY_TEX_UV2])
+			var n_idx := PackedInt32Array()
+			var ix: Variant = arr[Mesh.ARRAY_INDEX]
+			if ix is PackedInt32Array and not (ix as PackedInt32Array).is_empty():
+				n_idx = ix
+			else:
+				n_idx.resize(v.size())
+				for j in v.size():
+					n_idx[j] = j
+			for t in range(0, n_idx.size() - 2, 3):
+				idx.append(base + n_idx[t])
+				if flip:
+					idx.append(base + n_idx[t + 2])
+					idx.append(base + n_idx[t + 1])
+				else:
+					idx.append(base + n_idx[t + 1])
+					idx.append(base + n_idx[t + 2])
+	if verts.is_empty():
+		return null
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	if fk[0] == "1":
+		arrays[Mesh.ARRAY_NORMAL] = norms
+	if fk[1] == "1":
+		arrays[Mesh.ARRAY_TANGENT] = tans
+	if fk[2] == "1":
+		arrays[Mesh.ARRAY_COLOR] = cols
+	if fk[3] == "1":
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+	if fk[4] == "1":
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2s
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var out := MeshInstance3D.new()
+	out.name = BAKED_NAME + "Shared"
+	out.mesh = mesh
+	out.material_override = mat
+	out.set_meta(&"baked_parts", group.size())
+	p.add_child(out)
+	for l: Array in group:
+		var mi: MeshInstance3D = l[0]
+		mi.get_parent().remove_child(mi)
+		mi.free()
+	return out
 
 
 ## Every Node, Material and Mesh held in `holder`'s script variables, directly or up to three levels inside Arrays and

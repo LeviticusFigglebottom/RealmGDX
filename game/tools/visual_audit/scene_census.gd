@@ -130,26 +130,28 @@ static func estimate(top: Node, cam: Camera3D) -> Dictionary:
 		if not li.is_visible_in_tree() or not li.shadow_enabled:
 			continue
 		if li is DirectionalLight3D:
-			suns.append(_sun_spheres(li as DirectionalLight3D, cam))
+			suns.append([_sun_spheres(li as DirectionalLight3D, cam), li.shadow_caster_mask])
 		elif li is OmniLight3D:
 			var o := li as OmniLight3D
 			if _sphere_in_frustum(planes, o.global_position, o.omni_range):
-				omnis.append([o.global_position, o.omni_range, o.omni_shadow_mode])
+				omnis.append([o.global_position, o.omni_range, o.omni_shadow_mode, o.shadow_caster_mask])
 		elif li is SpotLight3D:
 			var sp := li as SpotLight3D
-			spots.append([sp.global_position, sp.spot_range, -sp.global_basis.z, deg_to_rad(sp.spot_angle)])
+			spots.append([sp.global_position, sp.spot_range, -sp.global_basis.z, deg_to_rad(sp.spot_angle), sp.shadow_caster_mask])
 	var main := 0
 	var sun := 0
 	var omni := 0
 	var spot := 0
 	var by_group := {}
+	var by_pass := {}   # group -> [main, sun, omni, spot]
 	for n: Node in top.find_children("*", "GeometryInstance3D", true, false):
 		var g := n as GeometryInstance3D
 		if not g.is_visible_in_tree():
 			continue
-		var surf := _surfaces(g)
-		if surf == 0:
+		var ps := _BreakdownT.pass_surfaces(g)
+		if ps.x == 0 and ps.y == 0:
 			continue
+		var surf := ps.y
 		var box := g.global_transform * g.get_aabb()
 		var c := box.get_center()
 		var r := box.size.length() * 0.5
@@ -157,25 +159,31 @@ static func estimate(top: Node, cam: Camera3D) -> Dictionary:
 		if g.visibility_range_end > 0.0 and d - r > g.visibility_range_end + g.visibility_range_end_margin:
 			continue
 		var calls := 0
-		if _sphere_in_frustum(planes, c, r):
-			calls += surf
-			main += surf
-		if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
-			for spheres: Array in suns:
-				for sp: Array in spheres:
+		var m0 := main
+		var s0 := sun
+		var o0 := omni
+		var p0 := spot
+		if ps.x > 0 and _sphere_in_frustum(planes, c, r):
+			calls += ps.x
+			main += ps.x
+		if ps.y > 0:
+			for sl: Array in suns:
+				if (int(sl[1]) & g.layers) == 0:   # Light3D.shadow_caster_mask
+					continue
+				for sp: Array in sl[0]:
 					if _in_sun_split(c, r, sp):
 						calls += surf
 						sun += surf
 			for o: Array in omnis:
 				var dv: Vector3 = c - (o[0] as Vector3)
-				if dv.length() - r > float(o[1]):
+				if dv.length() - r > float(o[1]) or (int(o[3]) & g.layers) == 0:
 					continue
 				var faces := _cube_faces(dv, r) if int(o[2]) == OmniLight3D.SHADOW_CUBE else 2
 				calls += faces * surf
 				omni += faces * surf
 			for s: Array in spots:
 				var dv: Vector3 = c - (s[0] as Vector3)
-				if dv.length() - r > float(s[1]):
+				if dv.length() - r > float(s[1]) or (int(s[4]) & g.layers) == 0:
 					continue
 				if dv.length() > r and (dv.normalized()).dot(s[2]) < cos(float(s[3]) + asin(clampf(r / dv.length(), 0.0, 1.0))):
 					continue
@@ -184,25 +192,14 @@ static func estimate(top: Node, cam: Camera3D) -> Dictionary:
 		if calls > 0:
 			var k := _key(g, top)
 			by_group[k] = int(by_group.get(k, 0)) + calls
-	return {"total": main + sun + omni + spot, "main": main, "sun": sun, "omni": omni, "spot": spot, "by_group": by_group}
-
-
-static func _surfaces(g: GeometryInstance3D) -> int:
-	if g is MeshInstance3D:
-		var m := (g as MeshInstance3D).mesh
-		return m.get_surface_count() if m != null else 0
-	if g is MultiMeshInstance3D:
-		var mm := (g as MultiMeshInstance3D).multimesh
-		if mm == null or mm.mesh == null or mm.visible_instance_count == 0 or mm.instance_count == 0:
-			return 0
-		return mm.mesh.get_surface_count()
-	if g is GPUParticles3D:
-		return (g as GPUParticles3D).draw_passes
-	if g is Label3D or g is SpriteBase3D:
-		return 1
-	if g is CPUParticles3D:
-		return 1
-	return 1
+			var bp: Array = by_pass.get(k, [0, 0, 0, 0])
+			bp[0] += main - m0
+			bp[1] += sun - s0
+			bp[2] += omni - o0
+			bp[3] += spot - p0
+			by_pass[k] = bp
+	return {"total": main + sun + omni + spot, "main": main, "sun": sun, "omni": omni, "spot": spot, "by_group": by_group,
+		"by_pass": by_pass}
 
 
 static func _sphere_in_frustum(planes: Array[Plane], c: Vector3, r: float) -> bool:

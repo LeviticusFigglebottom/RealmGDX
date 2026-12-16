@@ -18,8 +18,15 @@ const JUMP := 3.6              # default jump m/s (lifted into DungeonSceneConfi
 const CACHE := "user://dungeon_cache_v2.bin"
 ## WS9: voxel meshes draw in tiles of this many voxels (16 m) while collision keeps the config's chunk_size (4 m).
 ## 4 m tiles made ~110 mesh instances, each drawn once per pass and once per shadow split or omni face it falls in.
-const VISUAL_CHUNK := 256
+const VISUAL_CHUNK := 512
 var visual_chunk_voxels: int = VISUAL_CHUNK   # <= the config's chunk_size: the old one-mesh-per-chunk path
+## WS9b: side (voxels) of the squares the solid voxels' shadow casters are merged over (world/shadow_proxy.gd).
+var shadow_area_voxels: int = VISUAL_CHUNK
+var _flame_field: MultiMeshInstance3D = null  # WS9b: rendering/voxel_flame_field.gd
+var light_caster_sets: Node3D = null         # WS9b: world/light_caster_sets.gd (the tiled path makes it)
+const ShadowProxyT := preload("res://world/shadow_proxy.gd")
+const LightCasterSetsT := preload("res://world/light_caster_sets.gd")
+const VoxelFlameFieldT := preload("res://rendering/voxel_flame_field.gd")
 
 const _DUNGEON_CANONICAL_ACTIONS: Array[StringName] = [
 	&"move_forward",
@@ -726,9 +733,13 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 		mi.mesh = m
 		for i in m.get_surface_count():
 			mi.set_surface_override_material(i, _mat_glow if m.surface_get_name(i) == "glow" else _mat_voxel)
+		ShadowProxyT.visual_only(mi)
 		root.add_child(mi)
-	if not cfg.collision_enabled:
-		return
+		var twin := ShadowProxyT.sway_twin(m, _mat_voxel)
+		if twin != null:
+			root.add_child(twin)
+	# The collision chunks' greedy face soup is also what the solid voxels cast (WS9b, world/shadow_proxy.gd), so
+	# it is built even without collision.
 	var cols := _xz_tiles(sz, cfg.chunk_size)
 	var faces: Array = []
 	faces.resize(cols.size())
@@ -736,9 +747,40 @@ func _build_meshes_tiled(cfg: DungeonSceneConfig, root: Node3D) -> void:
 		faces[i] = vol.build_collision(cols[i].position, cols[i].end, sc, off),
 		cols.size(), -1, true, "dungeon collision")
 	WorkerThreadPool.wait_for_group_task_completion(cgrp)
+	_build_shadow_soups(root, sz, cols, faces, sc, off)
+	if not cfg.collision_enabled:
+		return
 	for f: PackedVector3Array in faces:
 		if not f.is_empty():
 			root.add_child(_dungeon_chunk_body(f, cfg))
+
+
+## WS9b: one shadow-only caster per shadow_area_voxels square, from the collision chunks inside it (their face soups
+## concatenated): the solid voxels' shadows in one position-only draw per light face instead of two or three per
+## visual tile.
+func _build_shadow_soups(root: Node3D, sz: Vector3i, cols: Array[Rect2i], faces: Array, sc: float, off: Vector3) -> void:
+	var step := maxi(shadow_area_voxels, 1)
+	var gx := ceili(float(sz.x) / step)
+	var per := {}
+	for i in cols.size():
+		var k := (cols[i].position.x / step) + (cols[i].position.y / step) * gx
+		if not per.has(k):
+			per[k] = []
+		(per[k] as Array).append(faces[i])
+	var keys: Array = per.keys()
+	keys.sort()
+	for k: int in keys:
+		var m := ShadowProxyT.soup_mesh(ShadowProxyT.merge_faces(per[k]))
+		if m != null:
+			var mi := ShadowProxyT.soup_instance(m, "ShadowSoup_%d" % k)
+			mi.layers = LightCasterSetsT.AREA_LAYER   # suns and spots cast it; the pooled omnis cast their own
+			root.add_child(mi)
+	# The pooled omni lights cast per-light soups of the chunks within their range (world/light_caster_sets.gd).
+	var boxes: Array[AABB] = []
+	for c: Rect2i in cols:
+		boxes.append(AABB((Vector3(c.position.x, 0, c.position.y) + off) * sc, Vector3(c.size.x, sz.y, c.size.y) * sc))
+	light_caster_sets = LightCasterSetsT.new().setup(lights, boxes, faces, self)
+	root.add_child(light_caster_sets)
 
 
 ## XZ rectangles of `step` voxels covering the volume, row by row (build_chunks' order).
@@ -1075,6 +1117,10 @@ func _flame(p: Vector3, size: float, cubes: int) -> void:
 	f.cubes = cubes
 	f.voxel = cfg.voxel_scale
 	f.position = vpos(p)
+	if _flame_field == null:                     # WS9b: all flames in one MultiMesh (rendering/voxel_flame_field.gd)
+		_flame_field = VoxelFlameFieldT.new()
+		add_child(_flame_field)
+	f.field = _flame_field
 	add_child(f)
 
 

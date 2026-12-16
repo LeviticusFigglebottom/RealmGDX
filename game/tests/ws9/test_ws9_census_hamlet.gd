@@ -15,3 +15,13 @@ func _case() -> void:
 		"geometry": 165, "materials": 10, "unmerged_box_leaves": 25, "min_baked_parts": 450,
 		"RealmTravelWaypost3D.mesh_surfaces": 9, "RealmTravelWaypost3D.shadow_surfaces": 1, "min_RealmTravelWaypost3D.baked_parts": 70,
 	}
+
+
+## In play: standing on the green (the hamlet's middle, where the fair, the crier and most residents are), at eye
+## height on the ground, looking back toward the road the player came in on.
+func _in_play_eye(s: Node) -> Array:
+	var w: HamletWorld = s.get("world")
+	var gc: Vector3i = w.hamlet.anchors.green_centre
+	var sp: Vector3i = w.hamlet.anchors.spawn_road
+	var p := w.world_pos(Vector3(float(gc.x) + 0.5, float(w.gh(gc.x, gc.z) + 1), float(gc.z) + 0.5))
+	return [p + Vector3(0, 1.6, 0), atan2(float(sp.x - gc.x), float(sp.z - gc.z))]
