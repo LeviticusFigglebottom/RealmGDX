@@ -39,8 +39,8 @@ func _run() -> void:
 	for _i in 3:
 		await process_frame
 
-	var hud: WorldHudOrchestrator = d.world_hud
-	var ctx: Dictionary = d.world_hud_ctx
+	var hud: WorldHudOrchestrator = d.vault_hud
+	var ctx: Dictionary = d.vault_hud_ctx
 	var ql: PlayerQuestLog = ctx.get("quest_log", null)
 	var quests_n := 0
 	if ql != null:
