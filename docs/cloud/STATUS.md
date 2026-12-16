@@ -4,7 +4,7 @@ The cloud session overwrites the "Now" section and appends to "Log" (newest at t
 `claude/cloud-hub`. Only the cloud session edits this file.
 
 ## Now
-Updated 2026-12-16 11:05 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
+Updated 2026-12-16 11:35 UTC. Lanes from `claude/overhaul-integration` @ `528b684`; PC lanes continue on their own branches (INBOX 02:15).
 
 | Lane | Branch | Last commit | State | Gates passing | Frames owed |
 |---|---|---|---|---|---|
@@ -20,12 +20,12 @@ Updated 2026-12-16 11:05 UTC. Lanes from `claude/overhaul-integration` @ `528b68
 | PC overhaul-ai | `claude/overhaul-ai` | 841585b | **merged** into integration `3ed944b` (INBOX 07:30) | test_ai_round_three 9/9 (new, core), valley_life 17/17 (LIFE-04 15/15), valley_soak 9/9 x5, resident_schedules 13/13, core 28/28 (two reruns alone after OOM / one exit 139), data_tools 54/55 (FORK_DRIFT only), overhaul_checks OK | route_perf AI rows windowed; windowed 5-min soak; 5 recaptures; deer bolting 08:00; hind + cart 10:00; noon/23:30 caption pair; camera sweep SeatsAndTables |
 | PC overhaul-polish | `claude/overhaul-polish` | 9dea3ea | **merged** into integration `3ed944b` (INBOX 07:30) | hub_empty_states 36/36 (contrast 5.87-7.59:1), windup_pose_face 28/28, combat_feedback_vfx 27/27, hub_window_rule 32/32, m7_screens 28/28, gear clearance PASS, overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR, grand e2e 43/44 (G35 = action count, fixed on integ-fix), playable_slice_release SR-01..31 pass then OOM-killed; full core list not run here | shots 04-06, 11; hub pages empty + bound; bandit backhand pose; earlier owed list in README |
 | PC slice-ws9 | `claude/slice-ws9` | f99ff5f | running: WIP review + headless census | pending | tbd |
-| valley-crash | `claude/cloud-valley-crash` | 4010b10 | **ready to merge** (base 799aa17; merges clean onto integration de00776) | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
-| ws5b | `claude/cloud-ws5b` | d7fcea0 | **ready to merge** (contains integration 633f181; **merge valley-crash first**) | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
+| valley-crash | `claude/cloud-valley-crash` | 4010b10 | **merged** into integration `e3e22e2` | test_valley_load_stress PASS (new, core; re-verified by the cloud lead on a merge with de00776), long version 2/2 (full profile), core 28/28, valley_polish 21/21, data_tools 55/55, overhaul_checks exit 0; world digests unchanged | none |
+| ws5b | `claude/cloud-ws5b` | d7fcea0 | **merged** into integration `d654cf3` | ws5b_granary_mesh 19/19, ws5b_people_save 17/17 (re-verified), ws5b_watch_pursuit 14/14, ws5b_market_price 3/3, valley_deeds_live 16/16 after the orphan fix (re-verified); core 44/45 before that fix; data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | granary 11:00 / after arson (index-buffer hide on the real renderer) / next day / scorched; walk into the ruin; guard at +0/+5/+10 s; arrest card; Continue after a deed; Market sale |
 | integ-fix | `claude/cloud-integ-fix` | b285261 (= integration) | **done**; integration checks now cloud B's | b285261: core 48/48, data_tools 55/55, valley_residents.gd parse OK | none |
-| PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **ready to merge** (contains integration 633f181 + overhaul-world 3d7fea2) | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
+| PC slice-ws2 | `claude/slice-ws2` | 2debd9b | **merged** into integration `d654cf3` | test_first_ten_minutes 9/9 (4 runs, same hash 8d850909a87af198), test_flagon_door 12/12 (re-verified by the cloud lead), test_world_furnished_inn 4/4; core 45/46 before the people_hold fix (TM09; fixed, suite re-run alone); data_tools 54/55 (FORK_DRIFT); overhaul_checks exit 0 | tavern door outside 18:00; first interior frame; 30 s and 2 min from the door; walk back out (one command: tools/visual_audit/ws2_flagon_frames.gd) |
 | PC slice-ws3 | `claude/slice-ws3` | 9c40f32 | running: DialoguePanel S09 in the valley and hamlet, resident topic talk, real-name barks, no silent E (= slice-ws2 + integration de00776) | pending | tbd |
-| inn-purse | `claude/cloud-inn-purse` | 9c40f32 | running: the Flagon uses the journey purse and ledger through the door; apply the background's starting coin/kit | pending | tbd |
+| ws7b (was inn-purse) | `claude/cloud-ws7b` | 9c40f32 | running: Flagon uses the journey purse/ledger; inn deeds reach Belorgard's people on leaving; background starting coin/kit | pending | tbd |
 | ws5c | `claude/cloud-ws5c` | (base: ws5b + valley-crash + de00776) | running: pay the fine through the one purse; burnt granary lights | pending | tbd |
 | WS10 headless | `claude/cloud-ws10` | 6276d12 | **merged** into integration `2c4ec10`; lens-in-mesh count owed on the PC | test_rig 174/0, test_swing_contact 30/0, test_village 10/0, test_bow_draw_pose 8/0, test_npc_kits 8/0, test_figures 95/0; core 47/47 (journey_continuity OOM in batch, passes alone); data_tools 55/55; overhaul_checks 65/65 with and without OVERHAUL_PROBE_DIR | shots 04-06h, 11; windowed lens sweep + 3 spot frames; NPC kits at market 12:00, forge 09:30, inn 19:00; character draw calls |
 
@@ -569,3 +569,14 @@ README is `docs/slice/ws6b/README.md`.
 Started inn-purse on `claude/cloud-inn-purse`, from `9c40f32` (slice-ws2 + integration):
 - The inn uses the valley purse and ledger on a door entry and hands changes back in `leave_interior`.
 - The background's starting coin and kit, recorded by WS1 but never applied, are applied at journey start.
+
+### 2026-12-16 11:35 UTC
+INBOX 05:40-06:20 acted on. Integration is at `d654cf3`.
+- **Props collision:** added to polish-r4 (one box shape per prop from its voxel bounds, for the 14 props and the
+  waystones).
+- **ws7b:** the inn-purse lane is renamed ws7b. It now pushes to `claude/cloud-ws7b`; `claude/cloud-inn-purse` is
+  abandoned at its base commit, with nothing on it. Added to its scope: inn deeds reach Belorgard's people store on
+  leaving, so a theft in the Flagon is a second-hand line in the valley the next day.
+- **Bases:** WS3, ws5c and ws7b were told to merge integration `d654cf3`. Their bases already held the same commits
+  except valley-crash, ws5b and ws2, which they now take in.
+- **Q3 design accepted:** noted.
