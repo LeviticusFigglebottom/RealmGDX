@@ -305,11 +305,12 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 		return bn
 
 	# Those who carry arms for a living wear a voxel armour layer over their culture's dress (GearLayers):
-	# the body's voxels repainted, plus a few added ones (spaulders) that ride their own bones.
+	# the body's voxels repainted, plus a few added ones (spaulders) that ride their own bones. Everyone else
+	# wears working dress over it (GearLayers.CIVIL_KITS: repaints only).
 	var kit := GearLayers.npc_kit_for(look)
 	var gear: Dictionary = GearLayers.dress_npc(kit, b, vol, pal, classify) if kit != &"" else {}
 	var sp: Dictionary
-	if gear.is_empty():
+	if (gear.get("tags", {}) as Dictionary).is_empty():
 		sp = RigParts.split(vol, pal, classify)
 	else:
 		var tagged: Dictionary = gear.tags
@@ -331,6 +332,7 @@ static func build_rig_desc(look_in: Variant, debug: Dictionary = {}) -> Dictiona
 	rd.palette = pal
 	rd.look = look
 	rd.gear_kit = kit
+	rd.gear_painted = int(gear.get("painted", 0))
 	rd.voxel_hash = built.hash
 	rd.held = built.held
 	rd.posture_pose = posture_pose(look)

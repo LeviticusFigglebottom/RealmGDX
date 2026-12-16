@@ -649,6 +649,14 @@
           "inferred_window": true
         },
         {
+          "from": "07:30",
+          "to": "08:30",
+          "zone": "shrine",
+          "activity": "kneeling_prayer",
+          "why": "The 30-minute day (valley_clock.json time_scale 48): the walk from the homes to the wayside shrine is about 100 m, some 55 in-game minutes, so he sets out at 07:30 to be kneeling well before 09:00 instead of at 08:30 (round three, LIFE-04).",
+          "inferred_window": true
+        },
+        {
           "from": "10:00",
           "to": "13:00",
           "zone": "yard",
@@ -958,6 +966,14 @@
         }
       },
       "overrides": [
+        {
+          "from": "07:30",
+          "to": "08:30",
+          "zone": "shrine",
+          "activity": "kneeling_prayer",
+          "why": "The 30-minute day (valley_clock.json time_scale 48): the walk from the homes to the wayside shrine is about 100 m, some 55 in-game minutes, so he sets out at 07:30 to be kneeling well before 09:00 instead of at 08:30 (round three, LIFE-04).",
+          "inferred_window": true
+        },
         {
           "from": "10:00",
           "to": "13:00",

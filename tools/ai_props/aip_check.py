@@ -16,14 +16,17 @@ check(doc) returns a list of (model, rule, message). Rules:
   frames     every animal has its idle frame and two cycle frames, and its frames stay near the idle's volume
   required   the models the valley needs are all present
   assembly   models that stand only together (cart and wheels) form one piece that rests on y = 0
+  placed     every grounded prop the game places (the `placed` table: models merged into one mesh) names
+             known models or assemblies, with whole-voxel offsets on the ground and quarter turns
 """
 from aip_sculpt import FACES, components
 
 SURFACES = ("MATTE", "LEAF", "STONE", "WOOD", "METAL", "GLASS", "SOIL", "CLOTH", "SKIN")
-KINDS = ("animal", "vehicle", "part", "furniture", "goods", "held")
+KINDS = ("animal", "vehicle", "part", "furniture", "goods", "held", "station")
 STANCES = ("ground", "feet", "stride", "air", "held", "part")
 MAX_SIZE = {"animal": (20, 48, 48), "vehicle": (32, 48, 96), "part": (8, 20, 20), "furniture": (40, 20, 40),
-            "goods": (16, 16, 16), "held": (9, 16, 40)}
+            "goods": (16, 16, 16), "held": (9, 16, 40),
+            "station": (96, 64, 96)}
 MAX_MATERIALS = 16
 MAX_GLOW = 12
 MAX_CHROMA = 0.45
@@ -246,6 +249,33 @@ def check_assemblies(doc):
     return out
 
 
+def check_placed(doc):
+    out = []
+    models = doc.get("models", {})
+    asm = doc.get("assemblies", {})
+    placed = doc.get("placed", {})
+    if not isinstance(placed, dict):
+        return [("(document)", "placed", "placed must be a table of prop name -> parts")]
+    for name, parts in placed.items():
+        if not isinstance(parts, list) or not parts:
+            out.append((name, "placed", "no parts"))
+            continue
+        for p in parts:
+            m = p.get("model") if isinstance(p, dict) else None
+            at = p.get("at") if isinstance(p, dict) else None
+            known = isinstance(m, str) and ((m.startswith("@") and m[1:] in asm) or m in models)
+            if not known:
+                out.append((name, "placed", "unknown model or assembly %r" % (m,)))
+                continue
+            if not (isinstance(at, list) and len(at) == 3 and all(isinstance(v, int) for v in at)) or at[1] != 0:
+                out.append((name, "placed", "%s: offset %r must be whole voxels on the ground (y = 0)" % (m, at)))
+            if not isinstance(p.get("turn", 0), int):
+                out.append((name, "placed", "%s: turn must be whole quarter turns" % m))
+            if not m.startswith("@") and models[m].get("stance") not in ("ground",):
+                out.append((name, "placed", "%s stands %r; a placed prop part must stand on the ground" % (m, models[m].get("stance"))))
+    return out
+
+
 def check(doc):
     out = []
     models = doc.get("models")
@@ -258,4 +288,5 @@ def check(doc):
     if not any(r[1] == "shape" for r in out):
         out.extend(check_frames(models))
         out.extend(check_assemblies(doc))
+        out.extend(check_placed(doc))
     return out

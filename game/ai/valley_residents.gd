@@ -23,7 +23,6 @@ const MAKE_WAY_M := 1.25
 const HEAD_LOOK_M := 6.0
 const HEAD_YAW_MAX := deg_to_rad(70.0)
 const HEAD_SLEW := 4.0
-const RIG_BUILDS_PER_TICK := 1
 const WALK_SPEED := {"child": 1.25, "youth": 1.52, "adult": 1.44, "elder": 1.18}
 
 const PH_INDOORS := &"indoors"
@@ -99,6 +98,8 @@ var by_key: Dictionary = {}
 var counts := {"drawn": 0, "tier_a": 0, "tier_b": 0, "tier_c": 0, "shadow": 0, "lanterns": 0, "indoors": 0, "walking": 0, "seated": 0}
 
 var _style: RigStyle = null
+var _rigs: CrowdRigFactory = null
+var _own_rigs := false              # no director handed a factory: this one is ours (its frame budget too)
 var _mat: Material = null
 var _glow: Material = null
 var _rig_root: Node3D = null
@@ -114,6 +115,8 @@ var reseats := 0                      # residents sent to another seat because a
 ## Residents whose body something else is walking for now (eid -> true): the valley's bucket response
 ## (scenes/valley/valley_fire_crew.gd). Their schedule waits; the holder writes pos / yaw / speed_now.
 var external_hold: Dictionary = {}
+## What this tick did (AiDirector's frame notes): rig builds, schedule re-plans, path queries, settles, and their usec.
+var _fs := {}
 
 
 func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_nav: TownNav, p_table: ResidentScheduleTable,
@@ -129,6 +132,10 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 	culture = StringName(String(opts.get("culture", "hearthfolk")))
 	_mat = opts.get("npc_mat", null) as Material
 	_glow = opts.get("npc_glow", null) as Material
+	_rigs = opts.get("rigs", null) as CrowdRigFactory
+	if _rigs == null and visuals:
+		_rigs = CrowdRigFactory.new(false, culture)
+		_own_rigs = true
 	_style = ResourceLoader.load("res://rig/styles/default.tres") as RigStyle
 	_rig_root = Node3D.new()
 	_rig_root.name = "Residents"
@@ -145,6 +152,16 @@ func setup(p_world: Object, p_clock: ValleyClock, p_places: BelorgardPlaces, p_n
 		agents.append(a)
 		by_key[a.key] = a
 	settle()
+	if visuals:
+		# Everybody's figure is described on the worker from the start, nearest first; each is built on the main
+		# thread when it is first wanted on screen.
+		var order := agents.duplicate()
+		var pts := _player_points()
+		if not pts.is_empty():
+			var p0 := pts[0] as Vector3
+			order.sort_custom(func(x: Agent, y: Agent) -> bool: return x.pos.distance_squared_to(p0) < y.pos.distance_squared_to(p0))
+		for a: Agent in order:
+			_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 
 
 func teardown() -> void:
@@ -162,6 +179,9 @@ func teardown() -> void:
 	for c in get_children():
 		remove_child(c)
 		c.free()
+	if _own_rigs and _rigs != null:
+		_rigs.close()
+	_rigs = null
 	_rig_root = null
 	_furniture = null
 	world = null
@@ -200,9 +220,11 @@ func _build_furniture() -> void:
 			var yaw := float((places.zones[zk] as Dictionary)["yaw"])
 			var back := BelorgardPlaces._to_world(Vector2.ZERO, yaw, Vector2(0.0, -0.75))
 			table_list.append({"pos": places.ground(bar + back), "yaw": yaw, "size": Vector2(1.5, 0.5)})
-	var mesh := AiProps.build_furniture(seat_list, table_list, _goods_list())
+	var placements := AiProps.furniture_placements(seat_list, table_list, _goods_list())
+	var mesh := AiVoxelModels.merged(placements)
 	if mesh == null:
 		return
+	add_child(AiProps.build_colliders(placements, "SeatsAndTablesColliders"))
 	_furniture = MeshInstance3D.new()
 	_furniture.name = "SeatsAndTables"
 	_furniture.mesh = mesh
@@ -210,26 +232,12 @@ func _build_furniture() -> void:
 	add_child(_furniture)
 
 
-## Standing goods where people work: a crate, a barrel and a basket beside each stall keeper, casks by Marta's
-## serving board, crates and a barrel at the granary bay. Each is set to one side of the worker (never between the
-## keeper and the customer) and is in the same merged mesh as the seats, so they cost no draw call.
+## Standing goods where people work: casks by Marta's serving board, crates and a barrel at the granary bay. Each is
+## set to one side of the worker and is in the same merged mesh as the seats, so they cost no draw call.
 func _goods_list() -> Array:
 	var out: Array = []
-	if places.zones.has("market"):
-		var n := places.anchor_count("market", "stall_vendor")
-		for i in n:
-			var v := places.anchor("market", "stall_vendor", i)
-			var f := places.anchor("market", "stall_front", i) if places.has_anchor("market", "stall_front") else v + Vector2(0, 1)
-			var fwd := (f - v).normalized() if f.distance_to(v) > 0.05 else Vector2(0, 1)
-			var side := Vector2(-fwd.y, fwd.x)
-			var yaw := atan2(fwd.x, fwd.y)
-			var kit: Array = [["crate", side * 0.95 - fwd * 0.35, 0.2], ["barrel", side * -1.0 - fwd * 0.45, 0.0], ["basket_goods", side * 1.05 + fwd * 0.45, -0.3]]
-			if i == 1:
-				kit = [["barrel", side * 0.95 - fwd * 0.4, 0.0], ["barrel", side * 1.55 - fwd * 0.75, 0.7], ["crate", side * -1.0 - fwd * 0.3, -0.15]]
-			elif i == 2:
-				kit = [["basket_goods", side * 0.9 + fwd * 0.3, 0.4], ["crate", side * -0.95 - fwd * 0.4, 0.1], ["crate", side * -1.0 - fwd * 1.0, 0.5]]
-			for k: Array in kit:
-				out.append({"model": String(k[0]), "pos": places.ground(v + (k[1] as Vector2)), "yaw": yaw + float(k[2])})
+	# The market stalls are World's (voxel_craft.gd _stall): each carries its own crates, sacks and barrel at the
+	# ends, so nothing is added beside the keepers behind the counter.
 	if places.zones.has("inn_bar"):
 		var bar := places.anchor("inn_bar", "bar")
 		var yaw_b := float((places.zones["inn_bar"] as Dictionary)["yaw"])
@@ -402,7 +410,11 @@ func _begin(a: Agent, plan: Dictionary, snap: bool) -> void:
 func _route(a: Agent, target: Vector2) -> void:
 	a.target = target
 	var from := Vector2(a.pos.x, a.pos.z)
+	var tp := Time.get_ticks_usec()
 	a.path = nav.find_path(from, target) if nav != null else PackedVector2Array([target])
+	if not _fs.is_empty():
+		_fs["path"] = int(_fs["path"]) + 1
+		_fs["path_us"] = int(_fs["path_us"]) + Time.get_ticks_usec() - tp
 	a.path_i = 0
 	a.phase = PH_WALK
 	a.seated = false
@@ -499,9 +511,14 @@ func _player_points() -> Array:
 func tick(dt: float, players: Array = []) -> void:
 	if _torn_down or clock == null:
 		return
+	if _own_rigs:
+		_rigs.begin_frame()
+	_fs = {"build": 0, "build_us": 0, "begin": 0, "path": 0, "path_us": 0, "settle_us": 0, "pose": 0, "pose_us": 0, "props": 0}
 	var pts: Array = players if not players.is_empty() else _player_points()
 	if clock.consume_jump():
+		var ts := Time.get_ticks_usec()
 		settle()
+		_fs["settle_us"] = Time.get_ticks_usec() - ts
 	var minute := clock.minute_of_day()
 	_plan_t += dt
 	if minute != _last_minute or _plan_t >= 1.0:
@@ -511,27 +528,33 @@ func tick(dt: float, players: Array = []) -> void:
 		for a: Agent in agents:
 			var plan := table.at_person(a.person, minute, market)
 			if String(plan.get("zone", "")) != a.zone or String(plan.get("activity", "")) != a.activity:
+				_fs["begin"] = int(_fs.get("begin", 0)) + 1
 				_begin(a, plan, false)
 	_tier_t += dt
 	if _tier_t >= 0.5:
 		_tier_t = 0.0
 		_assign_tiers(pts)
-	var builds := RIG_BUILDS_PER_TICK
 	var night := clock.is_night()
 	for a: Agent in agents:
 		_tick_agent(a, dt, pts)
 		if not visuals:
 			continue
 		var want_draw := a.tier != TIER_C and (a.phase == PH_WALK or a.phase == PH_AT) and not a.hidden_as_duelist
-		if want_draw and a.rig == null and builds > 0:
-			builds -= 1
+		if want_draw and a.rig == null:
+			var tb := Time.get_ticks_usec()
 			_build_rig(a)
+			if a.rig != null:
+				_fs["build"] = int(_fs["build"]) + 1
+				_fs["build_us"] = int(_fs["build_us"]) + Time.get_ticks_usec() - tb
 		if a.rig != null:
 			if a.rig.visible != want_draw:
 				a.rig.visible = want_draw
 			a.drawn = want_draw
 			if want_draw:
+				var tq := Time.get_ticks_usec()
 				_pose_agent(a, dt, pts, night)
+				_fs["pose"] = int(_fs["pose"]) + 1
+				_fs["pose_us"] = int(_fs["pose_us"]) + Time.get_ticks_usec() - tq
 		else:
 			a.drawn = false
 
@@ -738,18 +761,32 @@ func _assign_tiers(pts: Array) -> void:
 
 # ------------------------------------------------------------------ bodies
 
-func _build_rig(a: Agent) -> void:
+func _rig_id(a: Agent) -> String:
+	return "resident:" + a.key
+
+
+func _look_person(a: Agent) -> Dictionary:
 	var lk: Dictionary = a.person.get("look", {}) as Dictionary
-	var p_seed := world_seed * 7919 + (a.eid & 0xFFFFFF)
-	a.look = NpcAssembler.look_for({
-		person_seed = p_seed,
+	return {
+		person_seed = world_seed * 7919 + (a.eid & 0xFFFFFF),
 		lineage_seed = (AiData.key_id(String(a.person.get("home", ""))) & 0xFFFF) + 1,
 		culture = culture,
 		role = StringName(String(lk.get("role", "commoner"))),
 		wealth = StringName(String(lk.get("wealth", "common"))),
 		sex = StringName(String(lk.get("sex", "m"))),
 		age_band = StringName(String(lk.get("age_band", "adult"))),
-	}, {culture = culture, wealth = StringName(String(lk.get("wealth", "common"))), variety = 1.0, gore = "off"})
+	}
+
+
+func _look_ctx(a: Agent) -> Dictionary:
+	var lk: Dictionary = a.person.get("look", {}) as Dictionary
+	return {culture = culture, wealth = StringName(String(lk.get("wealth", "common"))), variety = 1.0, gore = "off"}
+
+
+## Takes the resident's figure from the rig factory once it is described and this frame's build budget allows.
+func _build_rig(a: Agent) -> void:
+	if not _rigs.is_requested(_rig_id(a)):
+		_rigs.request(_rig_id(a), _look_person(a), _look_ctx(a))
 	if _mat == null:
 		var sm := ShaderMaterial.new()
 		sm.shader = ResourceLoader.load("res://shaders/voxel.gdshader") as Shader
@@ -760,9 +797,13 @@ func _build_rig(a: Agent) -> void:
 		var gm := ShaderMaterial.new()
 		gm.shader = ResourceLoader.load("res://shaders/voxel_glow.gdshader") as Shader
 		_glow = gm
-	var rig := CrowdRig.from_desc(NpcAssembler.build_rig_desc(a.look), _mat, _glow)
+	var got := _rigs.take(_rig_id(a), _mat, _glow)
+	if got.is_empty():
+		return
+	var rig := got["rig"] as CrowdRig
 	if rig == null:
 		return
+	a.look = got["look"] as NpcLook
 	rig.name = "Resident_" + a.key
 	rig.set_meta(&"resident_key", a.key)
 	rig.set_meta(&"speaker", a.speaker)
@@ -787,6 +828,8 @@ func _sync_props(a: Agent, night: bool) -> void:
 	if a.prop == &"ledger":
 		want_l = &"ledger"
 		want_r = &""
+	if want_r != a.held_r or want_l != a.held_l:
+		_fs["props"] = int(_fs.get("props", 0)) + 1
 	if want_r != a.held_r:
 		a.rig.hold(&"weapon_r", AiProps.make_prop(want_r) if want_r != &"" else null)
 		a.held_r = want_r
@@ -919,6 +962,15 @@ func tick_barks(dt: float, listener_pos: Vector3, listener_forward: Vector3) -> 
 
 
 # ------------------------------------------------------------------ queries (tests, director, captures)
+
+## The last tick's work, for AiDirector's slow-frame notes.
+func frame_note() -> String:
+	var bits: Array[String] = []
+	for k: String in _fs.keys():
+		if int(_fs[k]) != 0:
+			bits.append("%s %s" % [k, ("%.1fms" % (float(_fs[k]) / 1000.0)) if k.ends_with("_us") else str(_fs[k])])
+	return " ".join(bits)
+
 
 func agent(key: String) -> Agent:
 	return by_key.get(key, null) as Agent

@@ -3,14 +3,17 @@ extends Node3D
 ## Voxel-cohesive combat feedback (docs/COMBAT_CONTROLS_AUDIT_SPEC.md 6.1): everything is cubes on the
 ## 1/16 m grid, unlit, shadowless, in two MultiMeshes (one draw call each).
 ##
-##   - Telegraph: while an enemy winds up, an ember ring closes on it and a tell plaque over its head fills;
-##     amber for a light attack, red for a heavy one, white on the last frames.
-##       The ring, seen from a boom's length, is 12 ember cubes round the weapon shoulder, each on a soot cube
-##       so it reads on sunlit grass, sky and stone alike. As the eye comes close (first person) it sinks to
-##       the ground and flattens into 12 ember tiles on soot tiles: a circle drawn round the enemy's feet,
-##       not cubes hanging between the player and the face he has to read.
-##       The plaque is one soot slab facing the camera with a cold-iron track, an ember fill that grows in
-##       whole voxels and a notch under its middle that points at its owner: four boxes, one marker.
+##   - Telegraph: one marker per enemy winding up, the same in first and third person. Over the head, facing
+##     the camera, a thin wind-up arc of ARC_SEGMENTS notched segments (cold iron) lights from both ends
+##     toward its crown as the windup runs, so the time left reads as the gap still dark; under the crown a
+##     chevron points down at the one who is about to strike. At the weapon (the blade of a fighter, the
+##     jaws of a beast) a small glint pip sits from the start and opens into a four-point glint on the
+##     last frames, when the whole marker turns white: "now".
+##       Light attack amber, heavy red; with the colour-vision cue pref on, sky blue and vermillion. The
+##       kind never rests on colour alone: a heavy blow has a thicker arc and a double chevron.
+##       Every part is a camera-facing bar on a soot backing one voxel wider, so it reads on sunlit grass,
+##       sky and stone alike, and nothing hangs between the eye and the body: the arc is above the head and
+##       the glint is on the weapon (hidden inside NEAR_CULL_M of the lens).
 ##     It is driven every frame from the enemy's own windup timer, so it lasts exactly as long as the windup
 ##     (never under the 0.40 s floor in feedback.json).
 ##   - Block spark: 6 hot gold cubes (3 voxels each; a timber shield adds 2 wood chips) thrown wide, plus
@@ -22,7 +25,8 @@ extends Node3D
 ##   - A dying cube keeps its heat: it shrinks a voxel and cools from its colour to ember red in three steps.
 ##     (Stepping the brightness down turned hot gold into flat brown.)
 ##   - Parry spark: 6 bright cubes in a 60 degree cone plus the contact flash.
-##   - Hit: 3 cubes of the target's material colour plus a 0.09 s white overlay on the target's meshes.
+##   - Hit: 3 cubes of the target's material colour, thrown fast and gone in 0.16 s, plus a 0.09 s white
+##     overlay on the target's meshes.
 ##   - Guard break: 8 cubes in a ring.
 ##
 ## Budget: at most 8 cubes per event, at most 48 live burst cubes, at most 3 spark events per source per
@@ -34,25 +38,32 @@ const MAX_BURST_CUBES := 48
 const MAX_TELEGRAPH_CUBES := 192
 const MAX_PER_EVENT := 8
 const MAX_EVENTS_PER_SEC := 3
-const RING_CUBES := 12
-const BAR_STEPS := 8                      # the plaque's fill grows in this many whole-voxel steps
-const PLAQUE_PARTS := 4                   # slab, track, fill, notch
-const TELEGRAPH_CUBES := RING_CUBES * 2 + PLAQUE_PARTS   # per enemy: the ring, its soot backing, the plaque
+const ARC_SEGMENTS := 9                   # the wind-up arc: lights from both ends, 5 steps to its crown
+const ARC_RADIUS_VOX := 6.0
+const ARC_SPAN := 3.4                     # radians; a little more than a half circle, open below
+const ARC_LIFT_M := 0.22                  # the arc's centre above the top of the head
+const STRIKE_FRAC := 0.85                 # windup fraction from which the marker shows "now"
+const GLINT_PARTS := 4                    # two crossed bars, each on a soot backing
+const CHEVRON_PARTS := 4                  # two bars, each on a soot backing; a heavy blow has two chevrons
+const TELEGRAPH_CUBES := ARC_SEGMENTS * 2 + CHEVRON_PARTS + GLINT_PARTS             # a light blow's marker
+const TELEGRAPH_CUBES_HEAVY := ARC_SEGMENTS * 2 + CHEVRON_PARTS * 2 + GLINT_PARTS   # a heavy blow's
 const BLOCK_SPARK_CUBES := 6
+const HIT_LIFE_S := 0.16
 const NEAR_CULL_M := 0.9
 const NEAR_VOXEL_STEP_M := 0.9            # a burst cube's edge is at most one voxel per this much distance
-const RING_LIFT_M := 1.0 * VOXEL          # the ember tile's centre above the enemy's feet when the eye is close
-const RING_DROP_NEAR_M := 2.6            # eye to enemy: the ring is on the ground inside this
-const RING_DROP_FAR_M := 3.8             # ... and round the weapon shoulder beyond this
 const GOLDEN_ANGLE := 2.39996323
 
 ## Colours are sRGB as written (the cube material reads vertex colour as sRGB; before, these were taken as
 ## linear light and the amber came out pale yellow).
 const COLOR_TELEGRAPH_LIGHT := Color(1.0, 0.52, 0.04)
 const COLOR_TELEGRAPH_HEAVY := Color(0.92, 0.12, 0.06)
-const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.94, 0.78)
+## With `accessibility.colour_blind_cues` on (any mode): Okabe-Ito sky blue and vermillion, apart for every
+## common colour-vision type and apart in lightness too.
+const COLOR_TELEGRAPH_LIGHT_CB := Color(0.34, 0.71, 0.91)
+const COLOR_TELEGRAPH_HEAVY_CB := Color(0.84, 0.37, 0.0)
+const COLOR_TELEGRAPH_STRIKE := Color(1.0, 0.98, 0.92)
 const COLOR_TELEGRAPH_SOOT := Color(0.10, 0.06, 0.04)
-const COLOR_TELEGRAPH_TRACK := Color(0.24, 0.21, 0.20)   # cold iron: the unfilled part of the plaque
+const COLOR_TELEGRAPH_TRACK := Color(0.30, 0.27, 0.25)   # cold iron: the arc not yet lit
 const COLOR_EMBER := Color(0.78, 0.20, 0.05)             # what every burst cube cools to
 const COLOR_BLOCK_METAL := Color(1.0, 0.78, 0.30)
 const COLOR_BLOCK_TIMBER := Color(0.62, 0.42, 0.22)
@@ -85,6 +96,7 @@ var _drawn_scale := PackedVector3Array()
 var _drawn_col := PackedColorArray()
 var events_spawned := 0
 var events_dropped := 0
+var colour_blind := false                 # set_colour_blind_mode
 
 
 func _init() -> void:
@@ -234,12 +246,13 @@ func spawn_parry_spark(at: Vector3, normal: Vector3, source := "player") -> int:
 	return 1 + _burst(at, normal, COLOR_PARRY, 6, 60.0, 3.2, 0.30, 2.0, 0.06)
 
 
-## A landed hit: 3 cubes in the target's material colour and a contact flash.
+## A landed hit: 3 cubes in the target's material colour and a contact flash. They fly at once and are gone
+## in HIT_LIFE_S: dark red cubes that hung for 0.3 s read as debris stuck in the air, not as a blow.
 func spawn_hit(at: Vector3, normal: Vector3, material := "flesh", source := "player") -> int:
 	if not _event_allowed(source):
 		return 0
 	_flash_cube(at)
-	return 1 + _burst(at, normal, MATERIAL_COLORS.get(material, MATERIAL_COLORS["cloth"]) as Color, 3, 70.0, 2.2, 0.28, 1.5)
+	return 1 + _burst(at, normal, MATERIAL_COLORS.get(material, MATERIAL_COLORS["cloth"]) as Color, 3, 70.0, 3.4, HIT_LIFE_S, 1.5, 0.0)
 
 
 ## A guard break: 8 cubes in a ring.
@@ -270,9 +283,40 @@ static func _collect_meshes(n: Node, out: Array) -> void:
 		_collect_meshes(c, out)
 
 
-## Call every frame an enemy is winding up. `progress` 0..1 through the windup; `at` its feet.
-func set_telegraph(id: String, at: Vector3, progress: float, heavy := false, height := 1.7) -> void:
-	_telegraphs[id] = {"at": at, "progress": clampf(progress, 0.0, 1.0), "heavy": heavy, "height": height, "seen": true}
+## Call every frame an enemy is winding up. `progress` 0..1 through the windup; `at` its feet; `body` the
+## enemy's node, if any: the glint goes on its weapon (a RigActor's `weapon`) or, for a beast, at its jaws.
+func set_telegraph(id: String, at: Vector3, progress: float, heavy := false, height := 1.7, body: Node3D = null) -> void:
+	_telegraphs[id] = {"at": at, "progress": clampf(progress, 0.0, 1.0), "heavy": heavy, "height": height,
+		"body": body, "seen": true}
+
+
+## `accessibility.colour_blind_cues` for the player who sees these: anything but "off" swaps the palette.
+func set_colour_blind_mode(mode: String) -> void:
+	colour_blind = mode != "" and mode != "off"
+
+
+## The colour of a telegraph of this kind at this point of its windup.
+func telegraph_color(heavy: bool, progress: float) -> Color:
+	if progress >= STRIKE_FRAC:
+		return COLOR_TELEGRAPH_STRIKE
+	if colour_blind:
+		return COLOR_TELEGRAPH_HEAVY_CB if heavy else COLOR_TELEGRAPH_LIGHT_CB
+	return COLOR_TELEGRAPH_HEAVY if heavy else COLOR_TELEGRAPH_LIGHT
+
+
+## Where the glint sits: a little way up a fighter's weapon from the grip, a beast's jaws, else the crown
+## of the arc.
+static func glint_point(body: Node3D, at: Vector3, height: float) -> Vector3:
+	if body != null and is_instance_valid(body) and body.is_inside_tree():
+		var w: Variant = body.get("weapon") if "weapon" in body else null
+		if w is Node3D and is_instance_valid(w) and (w as Node3D).is_inside_tree():
+			var wx := (w as Node3D).global_transform
+			return wx * Vector3(0.0, 0.0, 9.0 * VOXEL)
+		var fwd := body.global_basis.z
+		fwd.y = 0.0
+		if fwd.length_squared() > 0.0001:
+			return at + fwd.normalized() * 0.55 + Vector3(0.0, height * 0.62, 0.0)
+	return at + Vector3(0.0, height + ARC_LIFT_M + ARC_RADIUS_VOX * VOXEL, 0.0)
 
 
 func clear_telegraph(id: String) -> void:
@@ -372,53 +416,59 @@ func step(dt: float) -> void:
 		var p := float(t["progress"])
 		var at: Vector3 = t["at"]
 		var h := float(t["height"])
-		var base_col: Color = COLOR_TELEGRAPH_HEAVY if bool(t["heavy"]) else COLOR_TELEGRAPH_LIGHT
-		var col: Color = COLOR_TELEGRAPH_STRIKE if p >= 0.85 else base_col
-		# The ring closes from 0.95 m to 0.35 m and turns a quarter as it does. Seen from a boom's length it
-		# is round the weapon shoulder, where it reads over cover and other bodies; as the eye comes inside
-		# RING_DROP_FAR_M (first person, or a camera pushed in by a wall) it sinks to the enemy's feet, because
-		# at shoulder height it stood between the player and the face and weapon he has to read.
-		var radius := lerpf(0.95, 0.35, p)
-		var near := 1.0
-		if tele_cam != null:
-			near = smoothstep(RING_DROP_NEAR_M, RING_DROP_FAR_M, tele_cam.global_position.distance_to(at + Vector3(0.0, h * 0.72, 0.0)))
-		var ring_y := lerpf(RING_LIFT_M, h * 0.72, near)
-		# Far: 2-voxel cubes on soot cubes. Near: 2 x 0.5 x 2 voxel ember tiles on 3 x 0.5 x 3 soot tiles.
-		var tile_h := lerpf(0.5, 2.0, near) * VOXEL
-		var soot_w := lerpf(3.0, 2.0, near) * VOXEL
-		var soot_h := lerpf(0.5, 2.0, near) * VOXEL
-		for i in RING_CUBES:
-			if n + 1 >= MAX_TELEGRAPH_CUBES:
-				break
-			var a := TAU * float(i) / float(RING_CUBES) + p * PI * 0.5
-			var pos := snap(at + Vector3(cos(a) * radius, ring_y, sin(a) * radius))
-			_put(tm, n, 1, Basis.IDENTITY, Vector3(2.0 * VOXEL, tile_h, 2.0 * VOXEL), pos, col)
-			n += 1
-			_put(tm, n, 1, Basis.IDENTITY, Vector3(soot_w, soot_h, soot_w), pos - Vector3(0.0, (tile_h + soot_h) * 0.5, 0.0), COLOR_TELEGRAPH_SOOT)
-			n += 1
-		# The tell plaque over the head: a slab that faces the camera (turned about the vertical only, so
-		# its voxels stay upright), 10 x 4 x 1 voxels, with an 8 x 2 track, a fill that grows from the
-		# left in whole voxels, and a notch under the middle.
-		if n + PLAQUE_PARTS > MAX_TELEGRAPH_CUBES:
+		var heavy := bool(t["heavy"])
+		var strike := p >= STRIKE_FRAC
+		var col := telegraph_color(heavy, p)
+		var parts := TELEGRAPH_CUBES_HEAVY if heavy else TELEGRAPH_CUBES
+		if n + parts > MAX_TELEGRAPH_CUBES:
 			continue
+		# Every part faces the camera, turned about the vertical only, so the marker stays upright.
 		var right := _view_right()
 		var facing := Basis(right, Vector3.UP, right.cross(Vector3.UP))   # z points at the viewer
-		var centre := at + Vector3(0.0, h + 0.44, 0.0)
-		var lit := int(ceilf(p * float(BAR_STEPS)))
-		_put(tm, n, 1, facing, Vector3(10.0, 4.0, 1.0) * VOXEL, centre, COLOR_TELEGRAPH_SOOT)
-		n += 1
-		_put(tm, n, 1, facing, Vector3(float(BAR_STEPS), 2.0, 0.5) * VOXEL, centre + facing.z * (0.5 * VOXEL), COLOR_TELEGRAPH_TRACK)
-		n += 1
-		var fill_w := maxf(float(lit), 0.01)
-		var fill_at := centre + facing.x * ((fill_w - float(BAR_STEPS)) * 0.5 * VOXEL) + facing.z * (0.75 * VOXEL)
-		_put(tm, n, 1, facing, Vector3(fill_w, 2.0, 0.5) * VOXEL, fill_at, col)
-		n += 1
-		_put(tm, n, 1, facing, Vector3(2.0, 1.0, 1.0) * VOXEL, centre - Vector3(0.0, 2.5 * VOXEL, 0.0), col if p >= 0.85 else COLOR_TELEGRAPH_SOOT)
-		n += 1
+		var centre := at + Vector3(0.0, h + ARC_LIFT_M, 0.0)
+		var r := ARC_RADIUS_VOX * VOXEL
+		# The arc: segments from the left end over the crown to the right end; they light in pairs from both
+		# ends inward, the crown last.
+		@warning_ignore("integer_division")
+		var half := (ARC_SEGMENTS + 1) / 2
+		var lit := int(ceilf(p * float(half)))
+		var thick := 1.5 if heavy else 1.0
+		var seg_len := r * ARC_SPAN / float(ARC_SEGMENTS) / VOXEL - 0.45
+		for i in ARC_SEGMENTS:
+			var a := PI * 0.5 + ARC_SPAN * 0.5 - ARC_SPAN * (float(i) + 0.5) / float(ARC_SEGMENTS)
+			var from_end := mini(i, ARC_SEGMENTS - 1 - i)
+			var seg_col := col if (strike or from_end < lit) else COLOR_TELEGRAPH_TRACK
+			var pos := centre + facing.x * (cos(a) * r) + facing.y * (sin(a) * r)
+			n = _bar(tm, n, facing, pos, a + PI * 0.5, seg_len, thick, seg_col)
+		# The chevron under the crown, its point just over the head; a heavy blow has a second one over it.
+		for k in (2 if heavy else 1):
+			var tip := centre + facing.y * ((-2.0 + 2.2 * float(k)) * VOXEL)
+			for side: float in [-1.0, 1.0]:
+				var mid := tip + (facing.x * (side * 1.1) + facing.y * 1.1) * VOXEL
+				n = _bar(tm, n, facing, mid, PI * 0.25 * side, 3.0, 1.0, col)
+		# The glint at the weapon: a small pip while the blow gathers, a four-point glint at "now". Not drawn
+		# inside the near cull (a first-person blade a hand from the lens).
+		var g := glint_point(t.get("body", null) as Node3D, at, h)
+		if tele_cam != null and tele_cam.global_position.distance_to(g) < NEAR_CULL_M + 0.05:
+			continue
+		# Upright like a star's glint (long vertical, short horizontal); never an X, which reads as "no".
+		n = _bar(tm, n, facing, g, PI * 0.5, 6.0 if strike else 2.0, 1.0, col)
+		n = _bar(tm, n, facing, g, 0.0, 3.0 if strike else 1.0, 1.0, col)
 	for id: Variant in stale:
 		_telegraphs.erase(id)
 	tm.visible_instance_count = n
 	_tele_mmi.visible = n > 0
+
+
+## One camera-facing bar `length` x `thick` voxels at `pos`, turned `angle` in the facing plane, on a soot
+## backing one voxel larger each way and half a voxel behind it. Returns the next free index.
+func _bar(tm: MultiMesh, n: int, facing: Basis, pos: Vector3, angle: float, length: float, thick: float, col: Color) -> int:
+	var bx := facing.x * cos(angle) + facing.y * sin(angle)
+	var by := -facing.x * sin(angle) + facing.y * cos(angle)
+	var b := Basis(bx, by, facing.z)
+	_put(tm, n, 1, b, Vector3(length, thick, 0.5) * VOXEL, pos + facing.z * (0.25 * VOXEL), col)
+	_put(tm, n + 1, 1, b, Vector3(length + 1.0, thick + 1.0, 0.5) * VOXEL, pos - facing.z * (0.25 * VOXEL), COLOR_TELEGRAPH_SOOT)
+	return n + 2
 
 
 func _view_right() -> Vector3:

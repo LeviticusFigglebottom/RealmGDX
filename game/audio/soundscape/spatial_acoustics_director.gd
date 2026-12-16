@@ -166,6 +166,14 @@ var override_asset_dir: String = ""
 var allow_studio_aliases: bool = false
 var caption_cooldown_s: float = DEFAULT_CAPTION_COOLDOWN_S
 var auto_tick: bool = true
+## The real clock: returns the hour (0..24) the sky shows, or a negative value when it has none. When set, it wins over
+## the `hour` a caller passes (the weather sim's snapshot hour stays at its start value in the Living Valley, which
+## put night crickets in the midday caption), and tick() re-evaluates the scene when the hour turns. The valley's
+## AiDirector binds it to its clock, which follows the AtmosphereRig.
+var hour_source: Callable = Callable()
+var _hour_check_t := 0.0
+var _last_emit_captions := true
+var _last_slot := -1
 var suppress_procedural_audio_in_live_play: bool = false:
 	set(v):
 		suppress_procedural_audio_in_live_play = v
@@ -680,6 +688,11 @@ func set_environment(
 	_ensure_bus_effects()
 
 	var slot := _listener_slot if target_slot < 0 else maxi(0, target_slot)
+	var real_hour := _real_hour()
+	if real_hour >= 0:
+		hour = real_hour
+	_last_emit_captions = emit_captions
+	_last_slot = target_slot
 	var synth := get_synth()
 	var prof := synth.resolve_biome_profile(biome_id)
 	var prev_biome := _current_biome_id
@@ -912,6 +925,16 @@ func _set_overlay_target(layer_id: StringName, target_gain: float) -> void:
 			p.play()
 
 
+## The hour from `hour_source` (0..23), or -1 when there is no real clock.
+func _real_hour() -> int:
+	if not hour_source.is_valid():
+		return -1
+	var h: Variant = hour_source.call()
+	if not (h is float or h is int) or float(h) < 0.0:
+		return -1
+	return posmod(int(floor(float(h))), 24)
+
+
 ## Deterministic smooth crossfade, occlusion LPF, and reverb interpolation step.
 func tick(delta: float) -> void:
 	if delta <= 0.0 or not is_finite(delta):
@@ -919,6 +942,14 @@ func tick(delta: float) -> void:
 	if not _initialized:
 		setup()
 	_sim_clock += delta
+	_hour_check_t += delta
+	if _hour_check_t >= 1.0:
+		_hour_check_t = 0.0
+		var real_hour := _real_hour()
+		if real_hour >= 0 and real_hour != _current_hour:
+			# The day moved on (dawn, dusk): the diurnal layers and their caption follow the real hour.
+			set_environment(_current_biome_id, _current_weather_state, _current_preset_id, real_hour, _current_wind_knots,
+				_current_precip_01, _current_roof_factor, _current_has_hearth, _current_lightning_01, _last_slot, _last_emit_captions)
 	var step := delta * DEFAULT_FADE_RATE
 	var smooth := clampf(delta * 2.8, 0.0, 1.0)
 

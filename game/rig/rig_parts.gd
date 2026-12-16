@@ -406,7 +406,7 @@ static func prisoner(look: NpcLook = null) -> Dictionary:
 
 
 ## An inn patron (PatronBuilder recipe; seated on a bench or standing), girth from the recipe.
-static func patron(look: NpcLook) -> Dictionary:
+static func patron(look: NpcLook, dressed := true) -> Dictionary:
 	var b := PatronBuilder.new(look)
 	b.build()
 	var pal: VoxelPalette = b.pal
@@ -458,6 +458,8 @@ static func patron(look: NpcLook) -> Dictionary:
 		j[StringName("hand" + s)] = wr
 	var rd := kit_figure(p, pal, {joints = j, caps = caps, posture = &"sit" if seated else &"stand"}, &"patron")
 	rd.look = look
+	if dressed:
+		GearLayers.dress_parts(rd, &"working")   # shoes and a belt over the patron's clothes (WS10)
 	return rd
 
 

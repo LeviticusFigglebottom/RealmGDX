@@ -30,6 +30,16 @@ const REHOSTS: Array[Dictionary] = [
 	{"kind": "station", "id": "travellers_hearth", "anchor": "campfire", "prop": "a roadside campfire"},
 	{"kind": "site", "id": "standing_stone_shrine", "anchor": "shrine", "prop": "the wayside shrine"},
 	{"kind": "site", "id": "quarry_outcrop", "anchor": "quarry", "prop": "the old quarry face"},
+	# Props lane: the mechanics that had no grounded prop now stand on their own (ValleyGroundedProps, anchor
+	# "prop:<id>" = that prop's use point).
+	{"kind": "station", "id": "sparring_ring", "anchor": "prop:sparring_ring", "prop": "the drill ring's tilting pell"},
+	{"kind": "station", "id": "guild_strongbox", "anchor": "prop:guild_strongbox", "prop": "the guild's practice strongbox"},
+	{"kind": "station", "id": "war_council_table", "anchor": "prop:war_council_table", "prop": "the retinue's map table"},
+	{"kind": "station", "id": "hunters_trailhead", "anchor": "prop:hunters_trailhead", "prop": "the hunter's spoor post"},
+	{"kind": "site", "id": "herbalist_glade", "anchor": "prop:herbalist_glade", "prop": "the herbalist's beds"},
+	{"kind": "site", "id": "wildlife_tracking_blind", "anchor": "prop:hunters_blind", "prop": "the hunter's blind"},
+	{"kind": "encounter", "id": "road_patrol", "anchor": "prop:road_patrol", "prop": "the road watch's checkpoint"},
+	{"kind": "encounter", "id": "wandering_minstrel", "anchor": "prop:wandering_minstrel", "prop": "the minstrel's stool"},
 ]
 
 var host: Node = null
@@ -254,6 +264,7 @@ func after_world_ready() -> void:
 		if not enc.loot_dropped.is_connected(_on_loot_dropped):
 			enc.loot_dropped.connect(_on_loot_dropped)
 	apply_restored()
+	ValleyGroundedProps.of(host).build(host.get("world") as ValleyWorld)  # props lane: grounded props for Q5
 	if session != null and session.purse != null:
 		session.purse.reconcile(_slot())
 
@@ -261,7 +272,7 @@ func after_world_ready() -> void:
 func _traffic_roster() -> Array:
 	var ai: Variant = host.get("ai_director") if host != null else null
 	if ai is AiDirector and (ai as AiDirector).traffic != null and is_instance_valid((ai as AiDirector).traffic):
-		return (ai as AiDirector).traffic.roster()
+		return ValleyGroundedProps.of(host).fix_roster((ai as AiDirector).traffic.roster())  # wrecks by the verge
 	return []
 
 
@@ -457,6 +468,8 @@ func _rehost_anchor(anchor: String, near: Vector3) -> Variant:
 	if not (w is ValleyWorld):
 		return null
 	var world := w as ValleyWorld
+	if anchor.begins_with("prop:"):
+		return ValleyGroundedProps.use_point_of(host, anchor.substr(5))
 	match anchor:
 		"smithy":
 			return world.smithy_pos
@@ -509,6 +522,9 @@ func open_rehost(rh: Dictionary) -> bool:
 		"site":
 			var r2: Variant = host.call(&"action_open_wilderness_site", id)
 			return r2 is Dictionary and bool((r2 as Dictionary).get("ok", false))
+		"encounter":
+			var r3: Variant = host.call(&"action_open_road_encounter", id)
+			return r3 is Dictionary and bool((r3 as Dictionary).get("ok", false))
 	return false
 
 
