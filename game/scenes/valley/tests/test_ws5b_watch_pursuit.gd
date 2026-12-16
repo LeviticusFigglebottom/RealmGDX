@@ -4,7 +4,7 @@ extends SceneTree
 ##   - WANTED: after the granary burns before witnesses and the watch takes the warrant, the player stands d metres
 ##     from the guard; the guard walks to them along the town's TownNav and is within 3 m in bounded time (d at his
 ##     stride, plus slack), and the arrest card opens.
-##   - RELEASE: paying the fine closes the warrant; the guard goes back to his schedule. Zero errors, zero orphans.
+##   - RELEASE: going quietly closes the warrant; the guard goes back to his schedule. Zero errors, zero orphans.
 ##   godot --headless --path game --script res://scenes/valley/tests/test_ws5b_watch_pursuit.gd
 
 const VALLEY_SCENE := "res://scenes/valley/living_valley.tscn"
@@ -136,7 +136,7 @@ func _run() -> void:
 	u.check(reached and took <= bound_s, "WANTED: in bounded time (d / stride x 1.8 + 10 s)", "%.1f s of %.1f s" % [took, bound_s])
 	u.check(walked >= d - ValleyWatchPursuit.STOP_M - 1.0, "WANTED: he walked there (not placed)", "%.1f m" % walked)
 
-	# ---- RELEASE: pay the fine ----
+	# ---- RELEASE: go quietly ----
 	var ids: Array = []
 	var card: Control = lv.hud_orchestrator.interaction_card
 	for i in 8:
@@ -144,9 +144,12 @@ func _run() -> void:
 		if bt != null:
 			ids.append(String(bt.get_meta(&"choice_id", "")))
 	print("  arrest card choices: %s" % str(ids))
-	var paid := _press(lv, "arrest:pay") or _press(lv, "arrest:jail")
+	# Go quietly (the fine needs coin in Belorgard's own ledger, which a fresh traveller does not hold there).
+	var paid := _press(lv, "arrest:jail")
+	await _settle(2)
+	dl.advance_minutes(5)            # the fine is the store's at its next tick (as the living clock moves on)
 	await _settle(4)
-	u.check(paid and dl.arrest_goal(lv.local_slot).is_empty(), "the fine is paid (or the player goes quietly) and the warrant closes")
+	u.check(paid and dl.arrest_goal(lv.local_slot).is_empty(), "the player goes quietly and the warrant closes")
 	await _settle(4)
 	u.check(not pres.pursuit.is_pursuing() and not res.external_hold.has(a.eid), "RELEASE: the guard goes back to his schedule")
 	_finish(u, lv, base_orphans)
